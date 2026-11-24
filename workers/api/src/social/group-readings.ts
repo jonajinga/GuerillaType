@@ -183,7 +183,7 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext, g
   const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM group_members WHERE group_id = ? AND joined = 1`)
     .bind(groupId).first<{ n: number }>();
   if ((n?.n ?? 0) < 2) throw new HttpError(409, "alone", "Reading together needs two people. Invite a friend first.");
-  if (await openReading(env, groupId)) throw new HttpError(409, "open", "This group is already reading a book.");
+  if (await openReading(env, groupId)) throw new HttpError(409, "open", "This camp is already reading a book.");
   const id = randomToken(12);
   await env.DB.prepare(
     `INSERT INTO group_readings (id, group_id, starter_id, book, chapters, starts, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,

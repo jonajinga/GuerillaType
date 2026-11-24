@@ -2,14 +2,14 @@
 {
   layout: "layouts/base.njk",
   title: "Boss",
-  description: "A boss the people in a group fight together for a week, with their ranked runs, duels and races. Only the group sees it.",
+  description: "A boss the people in a camp fight together for a week, with their ranked runs, duels and races. Only the camp sees it.",
   pageSlug: "groups-boss",
   noindex: true,
   eleventyExcludeFromCollections: true,
   hideBreadcrumbs: true,
   hidePageHeader: true,
   eleventyComputed: {
-    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/group-boss/" : false),
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/camp-boss/" : false),
   },
 }
 ---
@@ -28,9 +28,9 @@
     signed in, and wired by pages/boss-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="groups-boss">
-  {{ you.title("Boss", "Groups", "/groups/", "boss-help", "How a shared boss works") }}
+  {{ you.title("Boss", "Camps", "/camps/", "boss-help", "How a shared boss works") }}
 
-  {{ you.signedOut("A shared boss belongs to a group of accounts, so the site knows whose runs count.") }}
+  {{ you.signedOut("A shared boss belongs to a camp of accounts, so the site knows whose runs count.") }}
 
   <div id="account-signed-in" class="glist" hidden aria-busy="true">
     <p class="glist__footnote" id="boss-status" role="status" hidden></p>
@@ -49,7 +49,7 @@
         <li class="glist__row" id="boss-mine-row"><span class="glist__label">Your part this week</span><span class="glist__value" id="boss-mine"></span></li>
         <li class="glist__row" id="boss-wins-row" hidden><span class="glist__label">Bosses beaten</span><span class="glist__value" id="boss-wins"></span></li>
       </ul>
-      <p class="glist__footnote" id="boss-you-note">Only counted runs do damage. The group's total is shown, not a ranking.</p>
+      <p class="glist__footnote" id="boss-you-note">Only counted runs do damage. The camp's total is shown, not a ranking.</p>
     </div>
 
     {#- No boss: the maker starts one, as drawn. -#}
@@ -61,7 +61,7 @@
         <div class="glist__row"><span class="glist__label">Starts</span><span class="glist__value" id="boss-starts"></span></div>
         <button type="button" class="glist__row" id="boss-go"><span class="glist__label">Start the boss</span></button>
       </div>
-      <p class="glist__footnote">The boss is the group's every week, Monday to Sunday, until you stop it. If it falls by Sunday, the group keeps a mark. If not, nothing is lost, and a new week starts.</p>
+      <p class="glist__footnote">The boss is the camp's every week, Monday to Sunday, until you stop it. If it falls by Sunday, the camp keeps a mark. If not, nothing is lost, and a new week starts.</p>
     </section>
 
     <div class="glist__group" id="boss-stop-group" hidden>
@@ -74,8 +74,8 @@
     {#- A group that is gone, or no group named: the one row to Groups. -#}
     <div class="glist__group" id="boss-groups" hidden>
       <div class="glist__rows">
-        <a class="glist__row" href="/groups/">
-          <span class="glist__label">Groups</span>
+        <a class="glist__row" href="/camps/">
+          <span class="glist__label">Camps</span>
           <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
         </a>
       </div>
@@ -83,10 +83,10 @@
   </div>
 
   {{ you.help("boss-help", "How a shared boss works", [
-    ["Starting", "The person who made a group picks a boss from Boss Battle. It first comes on a Monday, and then every week, until they stop it."],
-    ["Health", "2,000 for each member of the group, so a small group can win."],
-    ["Damage", "Each character you type correctly in a counted run does one point of damage, up to 500 a run. A counted run is one the site replays to check: a ranked run, a duel or a group race."],
-    ["The week", "Monday to Sunday (UTC). If the boss falls by Sunday, the group keeps a mark. If not, nothing is lost, and it comes back at full health on Monday."],
-    ["Private", "Only the people in the group see the boss. Each of you sees the group's total and your own part, never anyone else's."]
+    ["Starting", "The person who made a camp picks a boss from Boss Battle. It first comes on a Monday, and then every week, until they stop it."],
+    ["Health", "2,000 for each member of the camp, so a small camp can win."],
+    ["Damage", "Each character you type correctly in a counted run does one point of damage, up to 500 a run. A counted run is one the site replays to check: a ranked run, a duel or a camp race."],
+    ["The week", "Monday to Sunday (UTC). If the boss falls by Sunday, the camp keeps a mark. If not, nothing is lost, and it comes back at full health on Monday."],
+    ["Private", "Only the people in the camp see the boss. Each of you sees the camp's total and your own part, never anyone else's."]
   ]) }}
 </div>

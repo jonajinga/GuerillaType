@@ -56,7 +56,7 @@ const LIST = [
   { id: "a-2027-06-21-solstice", start: "2027-06-21", end: "2027-06-27", text: "The longest days of the year. Try a long test: ten minutes, or a whole chapter.", href: "/practice/", label: "Practice" },
   { id: "a-2027-06-28-backgrounds", start: "2027-06-28", end: "2027-07-04", text: "Put a picture behind the text you type: choose a background in Settings.", href: "/settings/#look", label: "Settings" },
   { id: "a-2027-07-05-plays", start: "2027-07-05", end: "2027-07-11", text: "Type a play, a scene at a time.", href: "/plays/", label: "Plays" },
-  { id: "a-2027-07-12-groups", start: "2027-07-12", end: "2027-07-18", text: "Make a group for your friends, and race each other on your own board.", href: "/groups/", label: "Groups", accounts: true },
+  { id: "a-2027-07-12-groups", start: "2027-07-12", end: "2027-07-18", text: "Make a camp for your friends, and race each other on your own board.", href: "/camps/", label: "Camps", accounts: true },
   { id: "a-2027-07-19-roadmap", start: "2027-07-19", end: "2027-07-25", text: "See what is planned next, and what just shipped, in the Battle Plans.", href: "/roadmap/", label: "Battle Plans" },
   { id: "a-2027-07-26-songs", start: "2027-07-26", end: "2027-08-01", text: "Old songs and nursery rhymes to type, all in the public domain.", href: "/songs/", label: "Songs" },
   { id: "a-2027-08-02-whats-new", start: "2027-08-02", end: "2027-08-08", text: "Every change to the site is listed on The Wire.", href: "/changelog/", label: "The Wire" },

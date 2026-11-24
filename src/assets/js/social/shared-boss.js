@@ -82,7 +82,7 @@ export const perMemberText = (n = HEALTH_PER_MEMBER) => `${count(n)} per member`
 export function healthText(boss) {
   if (!boss) return "";
   const left = Math.max(0, (Number(boss.health) || 0) - (Number(boss.damage) || 0));
-  return `Health left: ${count(boss.won ? 0 : left)} of ${count(boss.health)}. The group has done ${count(boss.damage)} damage this week.`;
+  return `Health left: ${count(boss.won ? 0 : left)} of ${count(boss.health)}. The camp has done ${count(boss.damage)} damage this week.`;
 }
 
 /* The share of health left, 0 to 1, for the bar. */
@@ -107,7 +107,7 @@ export function stateText(boss, now = Date.now()) {
   const b = bossById(boss.id);
   const name = b ? b.name : "The boss";
   if (!boss.active) return `${name} comes on ${mondayText(boss.from)}.`;
-  if (boss.won) return `The group beat ${name} this week. It comes back at full health on Monday.`;
+  if (boss.won) return `The camp beat ${name} this week. It comes back at full health on Monday.`;
   return daysText(boss.endsAt, now);
 }
 

@@ -1,5 +1,5 @@
 {
-  "page": "/group-boss/",
+  "page": "/camp-boss/",
   "final": false,
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 46, "first": 13, "screens": 1.6, "tabs": 5 },

@@ -140,7 +140,7 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext, g
   const done = await env.DB.prepare(
     `INSERT INTO group_bosses (group_id, boss, from_week, at) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING`,
   ).bind(groupId, body.boss, firstWeek(nowMs), new Date(nowMs).toISOString()).run();
-  if (!done.meta.changes) throw new HttpError(409, "open", "This group already has a boss. Stop it to start another.");
+  if (!done.meta.changes) throw new HttpError(409, "open", "This camp already has a boss. Stop it to start another.");
   return json(await bossView(env, g, user.id, nowMs), request, env);
 }
 

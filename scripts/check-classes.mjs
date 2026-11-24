@@ -165,7 +165,7 @@ console.log("\n## C. The site");
   const nav = read("src/_data/navigation.js");
   chk(/label: "Teams"[^\n]*\n[\s\S]*?\{ label: "Classes", href: "\/classes\/"/.test(nav), "a Classes row in Learn's Together group, after Teams (release 76, S.7 A; Learn's since release 125)");
   const groups = read("src/groups.njk");
-  chk(!groups.includes('id="groups-classes"'), "Groups has no row of its own to Classes: the menu has it");
+  chk(!groups.includes('id="groups-classes"'), "Camps has no row of its own to Classes: the menu has it");
   chk(["src/classes-class.njk", "src/classes-join.njk"].every((p) => /you\.itemTitle\(/.test(read(p)) && !/hideBreadcrumbs/.test(read(p))), "a class and joining one go back to Classes by the breadcrumb");
   const main = read("src/assets/js/main.js");
   chk(/inClass = !!localStorage\.getItem\("tt:classes"\)/.test(main) && /if \(inClass \|\| inFamily\) \{[\s\S]*?class-work-card\.js[\s\S]*?gt:run-recorded[\s\S]*?class-place\.js/.test(main),
@@ -462,9 +462,9 @@ if (B && built) {
         if (q.path === "/friends") return { body: { following: [], followers: [] } };
         if (q.path === "/groups/time") return { body: { ok: true, kept: true } };
         return null;
-      }, { url: "/groups/" });
+      }, { url: "/camps/" });
       await p.waitForTimeout(600);
-      chk(await p.locator("#groups-classes").count() === 0, "Groups draws no row to Classes: the menu has it");
+      chk(await p.locator("#groups-classes").count() === 0, "Camps draws no row to Classes: the menu has it");
       await ctx.close();
     }
     {

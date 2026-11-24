@@ -69,40 +69,40 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 const squash = (s) => s.replace(/\s+/g, " ");
 
 /* The sentences the page, the guide and the privacy page hold. */
-const PAGE_NOTE = "A group's score is the characters its members typed correctly in ranked runs this week, divided by its size. Every group of 5 or more is placed unless its maker turned this off. No member is named.";
+const PAGE_NOTE = "A camp's score is the characters its members typed correctly in ranked runs this week, divided by its size. Every camp of 5 or more is placed unless its maker turned this off. No member is named.";
 const GUIDE = [
-  "Each group on Groups has a Group league row, which opens the Group league.",
-  "Every group of 5 or more is in it unless the person who made the group turns off Enter the group league there.",
-  "Each week a group's score is the characters its members typed correctly in ranked runs, divided by the number of members, whether they typed or not, so a bigger group has no edge.",
-  "Everyone signed in sees each group's name, place and score, and nobody sees who is in a group or how many.",
-  "Until a group first enters, the person who made it can get a new name for it; after that, the name stays.",
+  "Each camp on Camps has a Camp league row, which opens the Camp league.",
+  "Every camp of 5 or more is in it unless the person who made the camp turns off Enter the camp league there.",
+  "Each week a camp's score is the characters its members typed correctly in ranked runs, divided by the number of members, whether they typed or not, so a bigger camp has no edge.",
+  "Everyone signed in sees each camp's name, place and score, and nobody sees who is in a camp or how many.",
+  "Until a camp first enters, the person who made it can get a new name for it; after that, the name stays.",
 ];
 const PRIVACY = [
-  "nobody else sees the group at all, except by its name in the group league, which every group of 5 or more is in unless the person who made it turns that off (see The group league).",
-  "Every group of 5 or more is in the group league unless the person who made it turns it off, on the Group league page.",
-  "While a group you are in is in the league, the account service keeps, for each week, the characters you typed correctly in the ranked runs it replayed and how many runs, nothing else about them.",
-  "Everyone signed in sees each group in the league by its generated name, with its place and its score, its members' characters that week divided by the number of members; nobody sees who is in a group, how many are, or anyone's own typing.",
-  "Until a group first enters, the person who made it can get a new generated name for it; after that, the name stays.",
-  "Turning the league off deletes the week's typing of every member who is in no other group in the league.",
-  "A week's typing for the group league is deleted within an hour of the end of that week, or within an hour once you are in no group in the league.",
+  "Nobody else sees the camp at all, except by its name in the camp league, which every camp of 5 or more is in unless the person who made it turns that off (see The camp league).",
+  "Every camp of 5 or more is in the camp league unless the person who made it turns it off, on the Camp league page.",
+  "While a camp you are in is in the league, the account service keeps, for each week, the characters you typed correctly in the ranked runs it replayed and how many runs, nothing else about them.",
+  "Everyone signed in sees each camp in the league by its generated name, with its place and its score, its members' characters that week divided by the number of members; nobody sees who is in a camp, how many are, or anyone's own typing.",
+  "Until a camp first enters, the person who made it can get a new generated name for it; after that, the name stays.",
+  "Turning the league off deletes the week's typing of every member who is in no other camp in the league.",
+  "A week's typing for the camp league is deleted within an hour of the end of that week, or within an hour once you are in no camp in the league.",
 ];
 
 console.log("\n## A. The rules");
 {
-  chk(MIN_MEMBERS === 5, "a group needs 5 members to be placed (67.1 A)");
+  chk(MIN_MEMBERS === 5, "a camp needs 5 members to be placed (67.1 A)");
   chk(scoreOf(5000, 5) === 1000 && scoreOf(8000, 8) === 1000 && scoreOf(5000, 8) === 625 && scoreOf(5000, 4) === null,
-    "a score is the characters over every member, and a group of 4 has none (67.2 A)");
+    "a score is the characters over every member, and a camp of 4 has none (67.2 A)");
   chk(scoreOf(1001, 6) === 167 && Number.isInteger(scoreOf(1000, 7)), "a score is whole, so it does not give the size away");
   const r = rankGroups([
     { id: "a", name: "Amber Fox", chars: 5000, size: 5 }, { id: "b", name: "Blue Owl", chars: 8000, size: 8 },
     { id: "c", name: "Calm Elk", chars: 9000, size: 6 }, { id: "d", name: "Dark Yak", chars: 90000, size: 4 },
   ]);
-  chk(r.map((g) => `${g.id} ${g.score} ${g.place}`).join(", ") === "c 1500 1, a 1000 2, b 1000 2", "highest first; equal scores share a place; a group under 5 is not placed", JSON.stringify(r));
-  chk(r.every((g) => JSON.stringify(Object.keys(g)) === '["id","name","score","place"]'), "a placed group carries its id, name, score and place, nothing of its size");
+  chk(r.map((g) => `${g.id} ${g.score} ${g.place}`).join(", ") === "c 1500 1, a 1000 2, b 1000 2", "highest first; equal scores share a place; a camp under 5 is not placed", JSON.stringify(r));
+  chk(r.every((g) => JSON.stringify(Object.keys(g)) === '["id","name","score","place"]'), "a placed camp carries its id, name, score and place, nothing of its size");
   chk(scoreText(4210) === "4,210 characters each" && scoreText(1) === "1 character each" && scoreText(0) === "None yet", "a score reads 4,210 characters each, or None yet");
   chk(["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "103rd"].join() === [1, 2, 3, 4, 11, 12, 13, 21, 22, 103].map(placeText).join(), "places read 1st, 2nd, 3rd, 11th, 21st");
   chk(weekText("2026-11-16") === "Week of November 16, 2026" && weekText(null) === "This week", "the week reads Week of November 16, 2026", weekText("2026-11-16"));
-  chk(madeText({ on: true, enough: true, place: 2 }) === "2nd this week." && madeText({ on: true, enough: false }) === "Not placed this week: a group needs at least 5 members." && madeText({ on: false }) === "",
+  chk(madeText({ on: true, enough: true, place: 2 }) === "2nd this week." && madeText({ on: true, enough: false }) === "Not placed this week: a camp needs at least 5 members." && madeText({ on: false }) === "",
     "the maker's line: its place, or why it is not placed");
   chk(MAX_LISTED === 50 && MAX_RUN_CHARS === 20000, "the page lists 50, and a run past 20,000 characters counts nothing");
 }
@@ -113,7 +113,7 @@ console.log("\n## B. The account service");
   const routes = read("workers/api/src/lb/routes.ts");
   const stand = svc.slice(svc.indexOf("async function standings"), svc.indexOf("/* What GET /groups/league answers"));
   chk(/LEFT JOIN group_league l ON l\.group_id = g\.id/.test(stand) && /WHERE COALESCE\(l\.on_now, 1\) = 1/.test(stand) && /HAVING COUNT\(m\.user_id\) >= \?2/.test(stand) && /\.bind\(week, MIN_MEMBERS, MAX_POOL\)/.test(stand),
-    "only groups that are on, as every group starts, with 5 members, are read for the league (the plan's gate)");
+    "only camps that are on, as every camp starts, with 5 members, are read for the league (the plan's gate)");
   chk(/JOIN group_members m ON m\.group_id = g\.id AND m\.joined = 1/.test(stand) && /LEFT JOIN group_league_typing t/.test(stand) && !/t\.chars > 0|chars > 0/.test(stand) && /return rankGroups\(/.test(stand),
     "every joined member is the divisor, typing or not, and scores go out only through rankGroups (fair to size, 67.2 A)");
   const sub = routes.slice(routes.indexOf("export async function submit"), routes.indexOf("async function rankOf"));
@@ -121,52 +121,52 @@ console.log("\n## B. The account service");
   chk(at > sub.indexOf('return refuse("too_quick"') && at > sub.indexOf('return refuse("mismatch"') && /if \(v\.flags\.length\) return refuse/.test(sub),
     "a ranked run counts only after every refusal, by the replay's own characters");
   chk(!/recordGroupLeagueRun\([^)]*claimed/.test(routes), "never by a number the browser claims");
-  chk(/SELECT \?1, \?2, \?3, 1 WHERE EXISTS \(\$\{IN_LEAGUE\}\)/.test(svc) && /m\.joined = 1 AND COALESCE\(l\.on_now, 1\) = 1/.test(svc), "a run counts only for someone in a group in the league");
+  chk(/SELECT \?1, \?2, \?3, 1 WHERE EXISTS \(\$\{IN_LEAGUE\}\)/.test(svc) && /m\.joined = 1 AND COALESCE\(l\.on_now, 1\) = 1/.test(svc), "a run counts only for someone in a camp in the league");
   const view = svc.slice(svc.indexOf("async function view"), svc.indexOf("/* GET /groups/league"));
   chk(/\.map\(\(g\) => \(\{ name: g\.name, score: g\.score, place: g\.place, \.\.\.\(mine\.has\(g\.id\) \? \{ yours: true \} : \{\}\) \}\)\)/.test(view),
-    "each group in the league goes out as its name, score and place, and yours");
+    "each camp in the league goes out as its name, score and place, and yours");
   chk(/return \{ week, resetsAt, min: MIN_MEMBERS, groups, made, version: 1 \}/.test(view) && !/handle|size: g\.size|members:/.test(view), "and no member, no handle and no size");
   chk(/export async function get[\s\S]*?requireUser/.test(svc), "only signed in");
   chk(/async function ownGroup[\s\S]*?if \(g\.owner_id !== me\) throw notOwner\(\)/.test(svc) && /export async function put[\s\S]*?await ownGroup\(/.test(svc) && /export async function rename[\s\S]*?await ownGroup\(/.test(svc),
-    "only the group's maker turns it on or draws a name");
-  chk(/HAVING COUNT\(m\.user_id\) >= \?2/.test(stand) && /throw new HttpError\(409, "named"/.test(svc), "a group under 5 is not placed, and a name is drawn only before the first entry (67.4 A)");
-  chk(!/putNotice|putAsk|INSERT INTO notices|spendSend/.test(svc), "the group league's routes send nothing to anyone");
+    "only the camp's maker turns it on or draws a name");
+  chk(/HAVING COUNT\(m\.user_id\) >= \?2/.test(stand) && /throw new HttpError\(409, "named"/.test(svc), "a camp under 5 is not placed, and a name is drawn only before the first entry (67.4 A)");
+  chk(!/putNotice|putAsk|INSERT INTO notices|spendSend/.test(svc), "the camp league's routes send nothing to anyone");
   const idx = read("workers/api/src/index.ts");
   chk(/m === "GET" && pathname === "\/groups\/league"\) return groupLeague\.get/.test(idx) && /match\(pathname, "\/groups\/:id\/league"\)/.test(idx) && /match\(pathname, "\/groups\/:id\/name"\)/.test(idx)
     && idx.indexOf('"/groups/league"') < idx.indexOf('match(pathname, "/groups/:id")'), "GET /groups/league, PUT /groups/:id/league and POST /groups/:id/name are routed");
   chk(/await sweepGroupLeague\(env, nowMs\)/.test(read("workers/api/src/sweep.ts")), "the hourly sweep deletes ended weeks");
-  chk(/\.\.\.\(inLeague \? \{ league: inLeague\.has\(g\.id\) \} : \{\}\)/.test(read("workers/api/src/social/groups.ts")), "GET /groups says whether each group is in the league");
+  chk(/\.\.\.\(inLeague \? \{ league: inLeague\.has\(g\.id\) \} : \{\}\)/.test(read("workers/api/src/social/groups.ts")), "GET /groups says whether each camp is in the league");
   const mig = existsSync(join(ROOT, "workers/api/migrations/0039_group_league.sql")) ? read("workers/api/migrations/0039_group_league.sql") : "";
   chk(/CREATE TABLE group_league \(/.test(mig) && /CREATE TABLE group_league_typing \(/.test(mig) && (mig.match(/ON DELETE CASCADE/g) || []).length === 2,
-    "migration 0039 makes both tables, each gone with its group or account");
+    "migration 0039 makes both tables, each gone with its camp or account");
 }
 
 console.log("\n## C. The site's source");
 {
-  chk(!/group-league/.test(read("src/_data/navigation.js")), "no menu row: what a group does stays on its own rows inside Groups (release 76, M.4), and each group on Groups links the page");
+  chk(!/camp-league/.test(read("src/_data/navigation.js")), "no menu row: what a camp does stays on its own rows inside Camps (release 76, M.4), and each camp on Camps links the page");
   const page = read("src/group-league.njk");
-  chk(/permalink: \(data\) => \(data\.site && data\.site\.accounts && data\.site\.accounts\.enabled \? "\/group-league\/" : false\)/.test(page), "the page is built only with accounts");
+  chk(/permalink: \(data\) => \(data\.site && data\.site\.accounts && data\.site\.accounts\.enabled \? "\/camp-league\/" : false\)/.test(page), "the page is built only with accounts");
   chk(/data-you-page="group-league"/.test(page) && /you\.signedOut\(/.test(page), "signed out, the page says it needs an account");
   chk(squash(page).includes(PAGE_NOTE), "the page says how a score is made, as drawn");
   const body = page.replace(/\{#-?[\s\S]*?-?#\}/g, "");
   chk(!/handle|data-members|data-size/i.test(body), "the page has no place for a handle, a member list or a size");
   const script = read("src/assets/js/pages/group-league-page.js");
-  chk(/"Enter the group league"/.test(script) && /"Get a new name"/.test(script) && /if \(!g\.named\)/.test(script), "a group you made: Enter the group league, and Get a new name until it first enters");
+  chk(/"Enter the camp league"/.test(script) && /"Get a new name"/.test(script) && /if \(!g\.named\)/.test(script), "a camp you made: Enter the camp league, and Get a new name until it first enters");
   chk(!/\.(size|members|handle)\b/.test(script.replace(/\/\*[\s\S]*?\*\//g, "")), "the page's script reads no size, no member and no handle");
   const groups = read("src/assets/js/pages/groups-page.js");
-  chk(/if \(typeof g\.league === "boolean"\)/.test(groups) && /a\.href = "\/group-league\/"/.test(groups) && /g\.league \? "On" : "Off"/.test(groups),
-    "Groups draws a Group league row, On or Off, only when the service says");
+  chk(/if \(typeof g\.league === "boolean"\)/.test(groups) && /a\.href = "\/camp-league\/"/.test(groups) && /g\.league \? "On" : "Off"/.test(groups),
+    "Camps draws a Camp league row, On or Off, only when the service says");
   const api = read("src/assets/js/net/groups-api.js");
-  chk(/"The group league is not ready yet\. Try again later\."/.test(api), "an older service: the league is not ready, said plainly");
-  const guide = squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md").replace(/\[Group league\]\(\/group-league\/\)/g, "Group league"));
+  chk(/"The camp league is not ready yet\. Try again later\."/.test(api), "an older service: the league is not ready, said plainly");
+  const guide = squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md").replace(/\[Camp league\]\(\/camp-league\/\)/g, "Camp league"));
   const missingG = GUIDE.filter((s) => !guide.includes(s));
-  chk(!missingG.length, "the guide says how the group league works", missingG.join(" | "));
+  chk(!missingG.length, "the guide says how the camp league works", missingG.join(" | "));
   chk(/site\.accounts\.enabled %\}\{% include "partials\/guide\/accounts-leaderboards-and-public-profiles\.md" %\}/.test(read("src/guide.md")), "and only in the build with accounts");
   const priv = squash(read("src/privacy.md"));
   const missingP = PRIVACY.filter((s) => !priv.includes(s));
   chk(!missingP.length, "the privacy page says what is kept, who sees it, and for how long", missingP.join(" | "));
   const on = priv.indexOf('<h2 id="site-totals">'), end = priv.indexOf("{% endif %}## Cookies");
-  const where = priv.indexOf("**The group league.**");
+  const where = priv.indexOf("**The camp league.**");
   chk(on > 0 && where > on && where < end, "and only in the build with accounts");
   const entry = read("src/changelog/release-67.md");
   chk(/^accounts: true$/m.test(entry) && /^order: 82$/m.test(entry), "67's entry on What's new is about accounts, order 82");
@@ -194,18 +194,18 @@ if (!built) {
   const guide = text(site("guide/index.html"));
   const priv = text(site("privacy/index.html"));
   const changes = existsSync(join(SITE, "changelog", "index.html")) ? text(site("changelog/index.html")) : "";
-  const page = join(SITE, "group-league", "index.html");
+  const page = join(SITE, "camp-league", "index.html");
   if (!API) {
-    chk(!existsSync(page), "no Group league page");
-    chk(!/\/group-league\//.test(site("guide/index.html")), "no link to it");
-    chk(!/group league|Group against group/i.test(guide + priv + changes), "the guide, the privacy page and What's new say nothing of the group league");
+    chk(!existsSync(page), "no Camp league page");
+    chk(!/\/camp-league\//.test(site("guide/index.html")), "no link to it");
+    chk(!/group league|camp league|Group against group/i.test(guide + priv + changes), "the guide, the privacy page and What's new say nothing of the camp league");
   } else {
     chk(existsSync(page), "the page is built");
-    const html = existsSync(page) ? site("group-league/index.html") : "";
+    const html = existsSync(page) ? site("camp-league/index.html") : "";
     chk(text(html).includes(PAGE_NOTE), "with its note on the score");
     const ids = [...html.matchAll(/\sid="?([\w-]+)"?/g)].map((m) => m[1]);
     chk(ids.length === new Set(ids).size, "no id twice in the page", ids.filter((x, i) => ids.indexOf(x) !== i).slice(0, 5).join(" "));
-    chk(GUIDE.every((s) => guide.includes(s)) && /href="?\/group-league\/"?/.test(site("guide/index.html")), "the guide's paragraph is there, with its link");
+    chk(GUIDE.every((s) => guide.includes(s)) && /href="?\/camp-league\/"?/.test(site("guide/index.html")), "the guide's paragraph is there, with its link");
     chk(PRIVACY.every((s) => priv.includes(s)), "and the privacy paragraph", PRIVACY.filter((s) => !priv.includes(s)).join(" | "));
     chk(/Group against group/.test(changes), "67's entry is on What's new");
   }
@@ -234,7 +234,7 @@ if (B && built && API) {
 
   /* `answer(method, path, body)` -> { status, body } for the league's
      routes and Groups'. */
-  async function open(answer, { signedIn = false, url = "/group-league/" } = {}) {
+  async function open(answer, { signedIn = false, url = "/camp-league/" } = {}) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
     const p = await ctx.newPage();
     p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
@@ -287,19 +287,19 @@ if (B && built && API) {
       return null;
     }, { signedIn: true });
     chk((await txt(p, "#league-week-h")) === "Week of November 16, 2026", "This week is headed by its week");
-    chk(JSON.stringify(await table(p)) === JSON.stringify(["1. Calm Elk = 5,100 characters each", "2. Amber FoxYour group = 4,210 characters each", "2. Blue Owl = 4,210 characters each", "4. Dark Yak = None yet"]),
-      "every group in the league, highest first, equal scores sharing a place, yours marked", JSON.stringify(await table(p)));
-    chk((await p.$$("#league-table [aria-current]")).length === 1 && !(await p.$("#league-table a, #league-table button")), "only your group is marked, and a row has nothing to press");
+    chk(JSON.stringify(await table(p)) === JSON.stringify(["1. Calm Elk = 5,100 characters each", "2. Amber FoxYour camp = 4,210 characters each", "2. Blue Owl = 4,210 characters each", "4. Dark Yak = None yet"]),
+      "every camp in the league, highest first, equal scores sharing a place, yours marked", JSON.stringify(await table(p)));
+    chk((await p.$$("#league-table [aria-current]")).length === 1 && !(await p.$("#league-table a, #league-table button")), "only your camp is marked, and a row has nothing to press");
     chk(!/QuietOtter|u-1/.test(await txt(p, "#account-signed-in")), "no handle on the page");
     chk((await txt(p, '[data-league-group="g-1"] h2')) === "Amber Fox" && !(await p.isChecked("[data-league-on]")) && await vis(p, "[data-league-name]"),
-      "a group you made, whose maker turned it off before it entered: its name, Enter the group league off, and Get a new name");
+      "a camp you made, whose maker turned it off before it entered: its name, Enter the camp league off, and Get a new name");
     await p.click("[data-league-name]");
     await p.waitForTimeout(400);
-    chk(asked.includes("POST /groups/g-1/name") && (await txt(p, "#league-status")) === "The group is now Quiet Heron." && (await txt(p, '[data-league-group="g-1"] h2')) === "Quiet Heron",
+    chk(asked.includes("POST /groups/g-1/name") && (await txt(p, "#league-status")) === "The camp is now Quiet Heron." && (await txt(p, '[data-league-group="g-1"] h2')) === "Quiet Heron",
       "Get a new name asks the service, and the new name shows", asked.join(" | "));
     await p.click('[data-league-group="g-1"] label:has([data-league-on])');
     await p.waitForTimeout(400);
-    chk(asked.includes('PUT /groups/g-1/league {"on":true}') && await p.isChecked("[data-league-on]"), "Enter the group league turns it on", asked.join(" | "));
+    chk(asked.includes('PUT /groups/g-1/league {"on":true}') && await p.isChecked("[data-league-on]"), "Enter the camp league turns it on", asked.join(" | "));
     chk(!(await vis(p, "[data-league-name]")) && /^2nd this week\. /.test(await txt(p, '[data-league-group="g-1"] .glist__footnote')) && /Its name stays now that it has entered\.$/.test(await txt(p, '[data-league-group="g-1"] .glist__footnote')),
       "once in, its place this week shows, and Get a new name is gone", await txt(p, '[data-league-group="g-1"] .glist__footnote'));
     await ctx.close();
@@ -307,18 +307,18 @@ if (B && built && API) {
   {
     const { ctx, p } = await open((m, path) => {
       if (path === "/groups/league") return { body: VIEW([MADE({ enough: false })]) };
-      if (m === "PUT") return { status: 409, body: { error: "too_small", message: "A group needs at least 5 members to enter the group league." } };
+      if (m === "PUT") return { status: 409, body: { error: "too_small", message: "A camp needs at least 5 members to enter the camp league." } };
       return null;
     }, { signedIn: true });
     await p.click('[data-league-group="g-1"] label:has([data-league-on])');
     await p.waitForTimeout(400);
-    chk((await txt(p, "#league-status")) === "A group needs at least 5 members to enter. Invite more friends first." && !(await p.isChecked("[data-league-on]")),
-      "a group too small is refused in plain words, and the switch goes back off");
+    chk((await txt(p, "#league-status")) === "A camp needs at least 5 members to enter. Invite more friends first." && !(await p.isChecked("[data-league-on]")),
+      "a camp too small is refused in plain words, and the switch goes back off");
     await ctx.close();
   }
   {
     const { ctx, p } = await open((m, path) => (path === "/groups/league" ? { body: VIEW([], { groups: [] }) } : null), { signedIn: true });
-    chk(JSON.stringify(await table(p)) === '["No group is in the league yet this week."]' && !(await p.$("[data-league-group]")), "an empty league says so, and someone who made no group has no switch");
+    chk(JSON.stringify(await table(p)) === '["No camp is in the league yet this week."]' && !(await p.$("[data-league-group]")), "an empty league says so, and someone who made no camp has no switch");
     await ctx.close();
   }
   {
@@ -330,20 +330,20 @@ if (B && built && API) {
       return null;
     };
     for (const [league, value] of [[true, "On"], [false, "Off"]]) {
-      const { ctx, p } = await open(answer(league), { signedIn: true, url: "/groups/" });
+      const { ctx, p } = await open(answer(league), { signedIn: true, url: "/camps/" });
       await p.waitForSelector('#groups-list [data-group-action="league"]', { timeout: 5000 }).catch(() => {});
       const row = await p.$eval('#groups-list [data-group-action="league"]', (a) => [a.getAttribute("href"), a.querySelector(".glist__label").textContent, a.querySelector(".glist__value").textContent]).catch(() => null);
-      chk(JSON.stringify(row) === JSON.stringify(["/group-league/", "Group league", value]), `Groups: a Group league row, ${value}, to the page`, JSON.stringify(row));
+      chk(JSON.stringify(row) === JSON.stringify(["/camp-league/", "Camp league", value]), `Camps: a Camp league row, ${value}, to the page`, JSON.stringify(row));
       await ctx.close();
     }
-    const { ctx, p } = await open(answer(undefined), { signedIn: true, url: "/groups/" });
+    const { ctx, p } = await open(answer(undefined), { signedIn: true, url: "/camps/" });
     await p.waitForSelector("#groups-list section", { timeout: 5000 }).catch(() => {});
-    chk(!!(await p.$("#groups-list section")) && !(await p.$('#groups-list [data-group-action="league"]')), "a service from before release 67: Groups has no league row");
+    chk(!!(await p.$("#groups-list section")) && !(await p.$('#groups-list [data-group-action="league"]')), "a service from before release 67: Camps has no league row");
     await ctx.close();
   }
   {
     const { ctx, p } = await open(() => OLD, { signedIn: true });
-    chk((await txt(p, "#league-status")) === "The group league is not ready yet. Try again later.", "a service from before release 67: not ready, said plainly");
+    chk((await txt(p, "#league-status")) === "The camp league is not ready yet. Try again later.", "a service from before release 67: not ready, said plainly");
     chk(!(await vis(p, "#league-week")) && !(await p.$("[data-league-group]")), "and nothing else shows");
     await ctx.close();
   }

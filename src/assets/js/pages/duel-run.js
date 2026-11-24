@@ -206,19 +206,19 @@ function raceSoFar(r) {
   return r.of > 1 ? `${mine}, ${placeText(r.place, r.of)} so far.` : `${mine}. You are the first to type it.`;
 }
 const GROUP_RACE = {
-  prefix: "tt-grouprace", label: "Group race",
+  prefix: "tt-grouprace", label: "Camp race",
   api: () => import("../net/groups-api.js"),
   load: (m, id) => m.getRace(id),
   send: (m, id, log) => m.sendRaceRun(id, log),
   errorText: (m, e) => m.raceErrorText(e),
-  back: `<a class="btn btn--primary" href="/groups/race/">Open Group race</a>`,
-  notHere: ["Group races are not available here", "Group races are not part of this version of the site."],
-  needAccount: ["A group race needs an account", "A group race is between accounts, so the site knows who typed what."],
-  gone: ["This race is gone", "Its link is not one the site made.", "It was deleted, or you are no longer in its group.", "Its text is not one this version of the site has."],
+  back: `<a class="btn btn--primary" href="/camps/race/">Open Camp race</a>`,
+  notHere: ["Camp races are not available here", "Camp races are not part of this version of the site."],
+  needAccount: ["A camp race needs an account", "A camp race is between accounts, so the site knows who typed what."],
+  gone: ["This race is gone", "Its link is not one the site made.", "It was deleted, or you are no longer in its camp.", "Its text is not one this version of the site has."],
   closed: (r) => (r.typed
     ? ["You have typed this race", `You typed ${raceSoFar(r)}`]
     : ["This race has ended", "A race stays open for a day."]),
-  name: (r) => (r && r.group && r.group.name ? `Race in ${r.group.name}` : "Group race"),
+  name: (r) => (r && r.group && r.group.name ? `Race in ${r.group.name}` : "Camp race"),
   sent: (r) => `Sent. ${raceSoFar(r)}`,
 };
 
@@ -246,7 +246,7 @@ const BRACKET = {
   back: backTo("/bracket/", "Open Bracket"),
   notHere: ["Brackets are not available here", "Brackets are not part of this version of the site."],
   needAccount: ["A bracket needs an account", "A bracket is played between accounts, so the site knows who typed what."],
-  gone: ["This duel is gone", "Its link is not one the site made.", "Its bracket was deleted, or you are no longer in its group.", "Its text is not one this version of the site has."],
+  gone: ["This duel is gone", "Its link is not one the site made.", "Its bracket was deleted, or you are no longer in its camp.", "Its text is not one this version of the site has."],
   closed: (d) => (d.mine ? ["You have typed this duel", bracketResult(d)] : ["This duel is over", bracketResult(d)]),
   name: (d) => (d && d.group ? `${roundName(d.round, d.rounds)} of the bracket in ${d.group.name}` : "Bracket"),
   sent: (d) => `Sent. ${bracketResult(d)}`,
@@ -264,7 +264,7 @@ const RELAY = {
   back: backTo("/relay/", "Open Relay"),
   notHere: ["Relays are not available here", "Relays are not part of this version of the site."],
   needAccount: ["A relay needs an account", "A relay is typed by accounts, so the site knows who typed which part."],
-  gone: ["This relay is gone", "Its link is not one the site made.", "It was deleted, or you are no longer in its group.", "Its text is not one this version of the site has."],
+  gone: ["This relay is gone", "Its link is not one the site made.", "It was deleted, or you are no longer in its camp.", "Its text is not one this version of the site has."],
   closed: (d) => (d.ended
     ? ["This relay has ended", d.finished ? `Every part is typed: ${timeText(d.totalMs)} in all.` : "It ended before every part was typed."]
     : (d.list || []).some((p) => p.typed && p.holder && p.holder.me)

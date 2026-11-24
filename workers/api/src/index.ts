@@ -290,6 +290,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/groups") return groups.list(request, env, ctx);
   if (m === "POST" && pathname === "/groups") return groups.create(request, env, ctx);
   if (m === "PUT" && pathname === "/groups/time") return groups.putTime(request, env, ctx);
+  // Camps (release camps): a camp's color and Count me in camp totals.
+  if (m === "PUT" && pathname === "/groups/counting") return groups.putCounting(request, env, ctx);
+  const campColor = match(pathname, "/groups/:id/color");
+  if (campColor && m === "PUT") return groups.putColor(request, env, ctx, campColor.id!);
   // Group races (release 41e). See src/social/group-races.ts.
   if (m === "GET" && pathname === "/groups/races") return groupRaces.list(request, env, ctx);
   const groupRace = match(pathname, "/groups/:id/race");

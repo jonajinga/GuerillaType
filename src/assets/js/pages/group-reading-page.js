@@ -135,8 +135,8 @@ export function mountGroupReading() {
     sec.append(h);
     if (ul.children.length) sec.append(ul);
     const lines = reading
-      ? [scheduleText(reading), "Only members see this. When everyone finishes, the group earns a mark."]
-      : group.mine ? [] : ["No book yet. The person who made the group chooses one."];
+      ? [scheduleText(reading), "Only members see this. When everyone finishes, the camp earns a mark."]
+      : group.mine ? [] : ["No book yet. The person who made the camp chooses one."];
     if (lines.length) {
       const p = document.createElement("p");
       p.className = "glist__footnote";

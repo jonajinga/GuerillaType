@@ -119,7 +119,7 @@ export function mountRelay() {
       totalGroup.hidden = false;
       leaveGroup.hidden = r.ended || !r.playing;
     } else {
-      parts.push(section("Parts", "relay-parts-h", [row(group.mine ? "No relay yet." : "No relay yet. The person who made the group starts one.")]));
+      parts.push(section("Parts", "relay-parts-h", [row(group.mine ? "No relay yet." : "No relay yet. The person who made the camp starts one.")]));
     }
     startGroup.hidden = !(group.mine && (!r || r.ended));
     list.replaceChildren(...parts);
@@ -128,7 +128,7 @@ export function mountRelay() {
 
   async function drawGroups(m) {
     hideAll();
-    if (back) back.textContent = "Groups";
+    if (back) back.textContent = "Camps";
     const data = await m.getGroups();
     const groups = (data && data.groups) || [];
     const rows = groups.map((g) => {
@@ -143,7 +143,7 @@ export function mountRelay() {
       li.append(a);
       return li;
     });
-    list.replaceChildren(section("Your groups", "relay-groups", rows.length ? rows : [row("You are in no group. Make one on Groups.")]));
+    list.replaceChildren(section("Your camps", "relay-groups", rows.length ? rows : [row("You are in no camp. Make one on Camps.")]));
     list.setAttribute("aria-busy", "false");
   }
 
@@ -161,7 +161,7 @@ export function mountRelay() {
       if (mine !== seq) return;
       list.setAttribute("aria-busy", "false");
       if (e && e.status === 404 && !m.notReady(e)) {
-        say("That group is gone, or you are no longer in it.");
+        say("That camp is gone, or you are no longer in it.");
         try { await drawGroups(m); } catch {}
         return;
       }

@@ -246,7 +246,7 @@ export function suggestion(n, names = {}) {
 
 /* Where each ask is answered (15 November 2026): the notice points there. */
 export const ASK_PAGES = {
-  group_invite: { href: "/groups/", aria: "Open Groups, to join or decline" },
+  group_invite: { href: "/camps/", aria: "Open Camps, to join or decline" },
   partner_ask: { href: "/menu/you/", aria: "Open You, to answer" },
   book_ask: { href: "/you/books/", aria: "Open Books together, to join or decline" },
 };
@@ -313,7 +313,7 @@ export function noticeText(n, titles, names) {
       return [`Duel: you ${speed(mine)}, ${them} ${speed(theirs)}. ${verdict}`, sub(said, day)];
     }
     case "group_invite":
-      return [`${who} invites you to the group ${d.name || ""}.`, day];
+      return [`${who} invites you to the camp ${d.name || ""}.`, day];
     case "partner_ask":
       return [`${who} asks you to be study partners.`, day];
     case "friend_ask":
@@ -329,7 +329,7 @@ export function noticeText(n, titles, names) {
         ? (n.typed ? `The race ended. You were ${placeText(n.place, n.of)}.` : "The race ended.")
         : n.typed ? `You typed it: ${placeText(n.place, n.of)} so far.`
         : `Open until ${untilText(n.endsAt)}`;
-      return [`${from ? `${from} started` : "Someone started"} a race in ${d.name || "your group"}.`, sub(state, day)];
+      return [`${from ? `${from} started` : "Someone started"} a race in ${d.name || "your camp"}.`, sub(state, day)];
     }
     case "bracket": {
       /* One notice for the whole bracket (release 68), as it is now; it
@@ -337,7 +337,7 @@ export function noticeText(n, titles, names) {
       const by = d.mine ? "You" : who;
       const state = n.ended ? (n.won ? "The bracket has ended. You won it." : "The bracket has ended.")
         : n.match ? `A duel of yours is open until ${untilText(n.endsAt)}.` : "";
-      return [`${by} started a bracket in ${d.name || "your group"}.`, sub(state, day)];
+      return [`${by} started a bracket in ${d.name || "your camp"}.`, sub(state, day)];
     }
     case "relay": {
       /* One notice for the whole relay (release 68); it comes back unread
@@ -345,7 +345,7 @@ export function noticeText(n, titles, names) {
       const by = d.mine ? "You" : who;
       const state = n.ended ? (n.finished ? `The relay is done: ${relayTime(n.totalMs)} in all.` : "The relay has ended.")
         : n.turn ? `Your part is open until ${untilText(n.turnEndsAt)}.` : "";
-      return [`${by} started a relay in ${d.name || "your group"}.`, sub(state, day)];
+      return [`${by} started a relay in ${d.name || "your camp"}.`, sub(state, day)];
     }
     case "message":
       /* My reply to a message you sent (release 46): one notice a thread. */
@@ -558,7 +558,7 @@ export function mountInbox() {
     } else if (n.kind === "group_race" && n.open) {
       box.append(action("Type it", "grouprace", { href: `/practice/?grouprace=${encodeURIComponent(n.race)}` }));
     } else if (n.kind === "group_race") {
-      box.append(action("Open", "open", { href: "/groups/race/", aria: "Open Group race" }));
+      box.append(action("Open", "open", { href: "/camps/race/", aria: "Open Camp race" }));
     } else if (n.kind === "bracket" && n.match) {
       box.append(action("Type it", "bracket", { href: `/practice/?bracket=${encodeURIComponent(n.match)}` }));
     } else if (n.kind === "relay" && n.turn) {

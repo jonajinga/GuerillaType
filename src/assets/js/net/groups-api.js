@@ -1,4 +1,4 @@
-/* The friend group, feed, study partner and books together routes of
+/* The camp (a friend group, release 39; camps since release camps), feed, study partner and books together routes of
    the account API, as functions (workers/api/src/social/groups.ts,
    feed.ts, partners.ts and together.ts; release 39), the group race's
    (group-races.ts, release 41e), reading together's (group-readings.ts,
@@ -26,8 +26,13 @@ export const inviteTo = (id, to) => apiFetch(`/groups/${enc(id)}/invite`, { meth
 export const joinGroup = (id) => apiFetch(`/groups/${enc(id)}/join`, { method: "POST" });
 /* DELETE /groups/:id/members/:handle -> { ok } */
 export const removeMember = (id, handle) => apiFetch(`/groups/${enc(id)}/members/${enc(handle)}`, { method: "DELETE" });
-/* PUT /groups/time { secs } -> { ok, kept } */
-export const putWeekTime = (secs) => apiFetch("/groups/time", { method: "PUT", body: JSON.stringify({ secs }), quiet: true });
+/* PUT /groups/time { secs, runs?, best? } -> { ok, kept }: a number, or
+   the week camps.js memberWeek counts (camps, with runs and best) */
+export const putWeekTime = (week) => apiFetch("/groups/time", { method: "PUT", body: JSON.stringify(typeof week === "number" ? { secs: week } : week), quiet: true });
+/* Camps: PUT /groups/:id/color { color } -> { ok, color }: the maker only */
+export const setCampColor = (id, color) => apiFetch(`/groups/${enc(id)}/color`, { method: "PUT", body: JSON.stringify({ color }) });
+/* Camps: PUT /groups/counting { on } -> { ok, on }: Count me in camp totals */
+export const setCounting = (on) => apiFetch("/groups/counting", { method: "PUT", body: JSON.stringify({ on: !!on }) });
 
 /* Group races (release 41e; workers/api/src/social/group-races.ts). */
 /* POST /groups/:id/race -> the race: the group's maker starts one */
@@ -127,8 +132,8 @@ export function groupErrorText(err) {
   switch (err && err.code) {
     case "daily_limit": return "You can send 20 a day. Try again tomorrow.";
     case "rate_limited": return "Too many requests just now. Wait a minute and try again.";
-    case "unauthenticated": return "You are signed out. Sign in again to use groups.";
-    case "not_found": return "That group is gone.";
+    case "unauthenticated": return "You are signed out. Sign in again to use camps.";
+    case "not_found": return "That camp is gone.";
     default: return (err && err.message) || "Something went wrong. Try again.";
   }
 }
@@ -137,10 +142,10 @@ export function groupErrorText(err) {
 export function readingErrorText(err) {
   if (notReady(err)) return "Reading together is not ready yet. Try again later.";
   switch (err && err.code) {
-    case "open": return "This group is already reading a book.";
+    case "open": return "This camp is already reading a book.";
     case "alone": return "Reading together needs two people. Invite a friend first.";
     case "bad_start": return "The first chapter opens this week or next. Choose again.";
-    case "not_owner": return "Only the person who made the group can do that.";
+    case "not_owner": return "Only the person who made the camp can do that.";
     default: return groupErrorText(err);
   }
 }
@@ -150,13 +155,13 @@ export function readingErrorText(err) {
 export function bracketErrorText(err) {
   if (notReady(err)) return "Brackets are not ready yet. Try again later.";
   switch (err && err.code) {
-    case "open": return "This group already has a bracket under way.";
+    case "open": return "This camp already has a bracket under way.";
     case "alone": return "A bracket needs two people. Invite a friend first.";
     case "typed": return "You have already typed this duel.";
     case "ended": return (err && err.message) || "This duel is over.";
     case "no_average": return "A handicap bracket needs your average. Type a few tests first.";
-    case "not_owner": return "Only the person who made the group can start a bracket.";
-    /* "That bracket is gone." or "That group is gone." */
+    case "not_owner": return "Only the person who made the camp can start a bracket.";
+    /* "That bracket is gone." or "That camp is gone." */
     case "not_found": return (err && err.message) || "That bracket is gone.";
     default: return groupErrorText(err);
   }
@@ -165,11 +170,11 @@ export function bracketErrorText(err) {
 /* An ApiError from the group league routes, as a sentence. An account
    service from before release 67 answers 404 to every one. */
 export function leagueErrorText(err) {
-  if (notReady(err)) return "The group league is not ready yet. Try again later.";
+  if (notReady(err)) return "The camp league is not ready yet. Try again later.";
   switch (err && err.code) {
-    case "too_small": return `A group needs at least ${MIN_MEMBERS} members to enter. Invite more friends first.`;
-    case "named": return "The name stays once the group has entered the group league.";
-    case "not_owner": return "Only the person who made the group can do that.";
+    case "too_small": return `A camp needs at least ${MIN_MEMBERS} members to enter. Invite more friends first.`;
+    case "named": return "The name stays once the camp has entered the camp league.";
+    case "not_owner": return "Only the person who made the camp can do that.";
     default: return groupErrorText(err);
   }
 }
@@ -178,11 +183,11 @@ export function leagueErrorText(err) {
 export function relayErrorText(err) {
   if (notReady(err)) return "Relays are not ready yet. Try again later.";
   switch (err && err.code) {
-    case "open": return "This group already has a relay under way.";
+    case "open": return "This camp already has a relay under way.";
     case "alone": return "A relay needs two people. Invite a friend first.";
     case "not_turn": return "It is not your turn.";
     case "ended": return "This relay has ended.";
-    case "not_owner": return "Only the person who made the group can start a relay.";
+    case "not_owner": return "Only the person who made the camp can start a relay.";
     case "not_found": return (err && err.message) || "That relay is gone.";
     default: return groupErrorText(err);
   }
@@ -191,11 +196,11 @@ export function relayErrorText(err) {
 /* An ApiError from the group race routes, as a sentence. */
 export function raceErrorText(err) {
   switch (err && err.code) {
-    case "open": return "This group already has a race open.";
+    case "open": return "This camp already has a race open.";
     case "alone": return "A race needs two people. Invite a friend first.";
     case "typed": return "You have already typed this race.";
     case "ended": return "This race has ended.";
-    /* "That race is gone." or, starting one, "That group is gone." */
+    /* "That race is gone." or, starting one, "That camp is gone." */
     case "not_found": return (err && err.message) || "That race is gone.";
     default: return groupErrorText(err);
   }
@@ -206,11 +211,11 @@ export function raceErrorText(err) {
 export function bossErrorText(err) {
   if (notReady(err)) return "Shared bosses are not ready yet. Try again later.";
   switch (err && err.code) {
-    case "open": return "This group already has a boss. Stop it to start another.";
+    case "open": return "This camp already has a boss. Stop it to start another.";
     case "alone": return "A boss needs two people. Invite a friend first.";
     case "bad_boss": return "Choose a boss from the list.";
-    case "not_owner": return "Only the person who made the group can do that.";
-    case "not_found": return "That group is gone.";
+    case "not_owner": return "Only the person who made the camp can do that.";
+    case "not_found": return "That camp is gone.";
     default: return groupErrorText(err);
   }
 }

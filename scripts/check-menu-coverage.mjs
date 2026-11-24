@@ -900,7 +900,7 @@ const ROWS = [
     ["compete", "Duels", ["Open duel"]],
     ["compete", "Leaderboards", ["Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues", "Game boards"]],
     ["compete", "This week", ["Weekly hour", "Your rival"]],
-    ["you", "Together", ["Groups", "Teams", "Classes", "Families"]],
+    ["you", "Together", ["Camps", "Teams", "Classes", "Families"]],
     ["you", "People", ["Friends", "Books together", "Your public page"]],
   ] : []),
   /* Ideas and problems is the Assembly since 22 November 2026 (the owner),
@@ -931,8 +931,8 @@ chk(wrongRows.length === 0, "G. the rows of Practice, Training, Browse, Together
   chk(want.every((g) => inPlay.includes(g.url)) && JSON.stringify(gamesRows) === JSON.stringify(["Missions", ...want.map((g) => g.title), "All games"]) && inPlay.includes("/games/") && !panelItems.some((i) => i.section === "learn" && (i.href === "/games/" || games.some((g) => g.url === i.href))),
     "G. Play's Games holds Missions first (the owner, 23 November 2026), every game, in games.js's order, and All games, and Learn holds none (release 125)", gamesRows.join(", "));
 }
-chk(!panelItems.some((i) => ["/groups/race/"].includes(i.href)) && !panelItems.some((i) => i.href === "/totals/") && !panelItems.some((i) => i.section === "you" && i.href === "/you/rival/") && nav.sections.some((s) => s.id === "compete") === !!site.accounts.enabled,
-  `G. Group race is not a menu row (M.4), Site totals is in the footer (the owner, 22 November 2026), ${site.accounts.enabled ? "Your rival is Compete's, and Compete is a section" : "and there is no Compete"}`);
+chk(!panelItems.some((i) => ["/camps/race/"].includes(i.href)) && !panelItems.some((i) => i.href === "/totals/") && !panelItems.some((i) => i.section === "you" && i.href === "/you/rival/") && nav.sections.some((s) => s.id === "compete") === !!site.accounts.enabled,
+  `G. Camp race is not a menu row (M.4), Site totals is in the footer (the owner, 22 November 2026), ${site.accounts.enabled ? "Your rival is Compete's, and Compete is a section" : "and there is no Compete"}`);
 /* A link the header showed as a button of its own would not be in a
    panel; none is, so the panels hold all 52 (72 with accounts on). */
 const inPanels = total - panelItems.filter((i) => i.headerButton).length;
@@ -1033,7 +1033,7 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
     const html = await readFile(join(ROOT, u, "index.html"), "utf8");
     const navs = [...html.matchAll(/<nav\b([^>]*)>([\s\S]*?)<\/nav>/g)].filter((m) => /\bbreadcrumbs\b/.test(attr(m[1], "class") || "") || attr(m[1], "aria-label") === "Breadcrumb");
     const m = /^(\/[a-z-]+\/)[^/]+\/$/.exec(u);
-    /* A page a menu links to itself (Group race at /groups/race/, 41e) is a
+    /* A page a menu links to itself (Group race at /camps/race/, 41e) is a
        section page beside its neighbor, not an item of it. */
     const named = panelItems.some((i) => i.href === u);
     /* A group's page of Settings (release 128) has its own way back,

@@ -2,7 +2,7 @@
 {
   layout: "layouts/base.njk",
   title: "Relay",
-  description: "Each member of a group types one part of the same text, and the times add up. Only the group sees it.",
+  description: "Each member of a camp types one part of the same text, and the times add up. Only the camp sees it.",
   pageSlug: "relay",
   noindex: true,
   eleventyExcludeFromCollections: true,
@@ -27,7 +27,7 @@
     pages/relay-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="relay">
-  {{ you.title("Relay", "Groups", "/groups/", "relay-help", "How a relay works") }}
+  {{ you.title("Relay", "Camps", "/camps/", "relay-help", "How a relay works") }}
 
   {{ you.signedOut("A relay is typed by accounts, so the site knows who typed which part.") }}
 
@@ -68,10 +68,10 @@
   </div>
 
   {{ you.help("relay-help", "How a relay works", [
-    ["Starting", "The person who made a group starts a relay. The site picks 100 common words and splits them into one part for each member, in an order it draws at random."],
+    ["Starting", "The person who made a camp starts a relay. The site picks 100 common words and splits them into one part for each member, in an order it draws at random."],
     ["Your turn", "The parts go in order. When the part before yours is typed, yours opens, and your Field Post says so. You have a day to type it."],
     ["The time", "The site replays your keystrokes to measure the time of your part. The relay's time is the sum of the parts."],
     ["Leaving", "Anyone can leave at any time. The next member in the order takes the part of anyone who leaves, or whose day runs out."],
-    ["Private", "Only the people in the group see the relay."]
+    ["Private", "Only the people in the camp see the relay."]
   ]) }}
 </div>

@@ -126,7 +126,7 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext, g
   const nowMs = Date.now();
   const now = new Date(nowMs).toISOString();
   const open = await env.DB.prepare(`SELECT 1 FROM group_races WHERE group_id = ? AND ends_at > ?`).bind(groupId, now).first();
-  if (open) throw new HttpError(409, "open", "This group already has a race open.");
+  if (open) throw new HttpError(409, "open", "This camp already has a race open.");
   await spendSend(env, user.id);
   const id = randomToken(12);
   const seed = crypto.getRandomValues(new Uint32Array(1))[0]!;

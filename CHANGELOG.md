@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release camps: Camps (2026-11-24)
+
+Camps (plans/guerrilla-theme.md, item 7), with accounts only. Recorded in plans/boards.md, "Camps".
+- Friend groups are called camps everywhere a visitor reads them: the menu (Together: Camps, teams, classes, and families), page titles, buttons, help sheets, the guide, the privacy page, Field Post dispatches, notifications and the account service's answers. Pages moved to /camps/, /camps/race/, /camps/reading/, /camp-league/ and /camp-boss/; src/_redirects sends each old address there (301). Tables, routes, ids and slugs keep their names.
+- A banner for each camp: the mark's bandana alone (lib/og/picture.js, bannerSvg) in the camp's color, ink and paper the theme's. The color is one of the eight free bandana colors (social/camps.js); the site picks one from the camp's id, and the maker chooses another under Banner.
+- This week on each camp: time typed, runs and best run, added up over the members who count, nobody named. Each browser sends its week (time, runs, best counted run, Monday to Sunday); the account service keys it by its UTC Monday, as time typed always was. Members are listed by codename, no longer most time first.
+- Count me in camp totals, on unless turned off, at the foot of Camps (opt_outs, camp_totals): off deletes the week's numbers and keeps none.
+- Migration 0070 (additive): camp_colors and camp_week, also made on first use. GET /groups adds color, totals and counting; PUT /groups/time takes runs and best; new PUT /groups/:id/color and PUT /groups/counting. Tests: workers/api/test/camps.test.ts.
+- Gate: camps (both builds). Gates that pinned the old words and addresses changed with them.
+
 ## Release 170: The Trading Post (2026-11-24)
 
 The owner's Trading Post (plans/guerrilla-theme.md, "The Trading Post"), with accounts only. Recorded in plans/boards.md, "The Trading Post".

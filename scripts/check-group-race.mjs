@@ -7,7 +7,7 @@
    workers/api/test/group-race.test.ts.
 
    Accounts OFF:
-     O. /groups/race/ is not built; no page links to it; the practice
+     O. /camps/race/ is not built; no page links to it; the practice
         page's ?grouprace= says group races are not part of this version;
         the privacy page and the guide say nothing of a group race.
 
@@ -15,7 +15,7 @@
    against the real Worker started here with a throwaway local D1:
      S. Signed out: no Group race row in Compete's panel or page since
         release 76 (M.4), and html[data-in-group] is never set;
-        /groups/race/ offers Sign in, and its one way back is the
+        /camps/race/ offers Sign in, and its one way back is the
         breadcrumb to Groups, the page it is an item of.
      N. Signed in, in no group: the page says to make a group on Groups.
      Y. In a group: the group on Groups has a Group race row, to its
@@ -42,7 +42,7 @@ import { chromium } from "./lib/gate-browser.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
-const RACE = "/groups/race/";
+const RACE = "/camps/race/";
 
 let pass = 0, fail = 0;
 function chk(ok, label, detail = "") {
@@ -115,8 +115,8 @@ if (!API) {
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(String(e)));
   const res = await page.request.get(B + RACE);
-  chk(res.status() === 404, "/groups/race/ is not built", String(res.status()));
-  chk(!existsSync(join(ROOT, "_site", "groups", "race", "index.html")), "and there is no file for it");
+  chk(res.status() === 404, "/camps/race/ is not built", String(res.status()));
+  chk(!existsSync(join(ROOT, "_site", "camps", "race", "index.html")), "and there is no file for it");
   for (const url of ["/", "/menu/practice/", "/menu/you/", "/sitemap/"]) {
     await page.goto(B + url, { waitUntil: "load" });
     const n = await page.evaluate((href) => document.querySelectorAll(`a[href="${href}"], [data-group-only]`).length, RACE);
@@ -128,7 +128,7 @@ if (!API) {
   for (const url of ["/privacy/", "/guide/"]) {
     await page.goto(B + url, { waitUntil: "load" });
     const words = await page.evaluate(() => document.querySelector("main").textContent);
-    chk(!/group race/i.test(words), `${url} says nothing of a group race`);
+    chk(!/(group|camp) race/i.test(words), `${url} says nothing of a camp race`);
   }
   await ctx.close();
   chk(!errors.length, "no page errors", errors.join(" | "));
@@ -160,9 +160,9 @@ console.log("## S. Signed out");
   chk(mark && !mark.ever, "and the page is never marked as in a group", JSON.stringify(mark));
   await page.goto(B + RACE, { waitUntil: "load" });
   await page.waitForTimeout(500);
-  chk(await page.isVisible("#account-signed-out"), "/groups/race/ signed out offers Sign in");
+  chk(await page.isVisible("#account-signed-out"), "/camps/race/ signed out offers Sign in");
   const crumb = await page.evaluate(() => [...document.querySelectorAll('nav[aria-label="Breadcrumb"] a')].map((a) => [a.textContent.trim(), a.getAttribute("href")]));
-  chk(JSON.stringify(crumb) === '[["Groups","/groups/"]]', "and its one way back is Groups, the page it is an item of", JSON.stringify(crumb));
+  chk(JSON.stringify(crumb) === '[["Camps","/camps/"]]', "and its one way back is Camps, the page it is an item of", JSON.stringify(crumb));
   await ctx.close();
 }
 
@@ -274,10 +274,10 @@ try {
   console.log("\n## Y. In a group, its Group race row");
   /* Release 76 (M.4): each group on Groups has a Group race row, to its
      part of the Group race page; Compete's menu has none. */
-  await pA.goto(B + "/groups/", { waitUntil: "load" });
+  await pA.goto(B + "/camps/", { waitUntil: "load" });
   await pA.waitForSelector('#groups-list [data-group-action="race-page"]', { timeout: 15000 });
   const y = await pA.$$eval('#groups-list [data-group-action="race-page"]', (as) => as.map((a) => [a.querySelector(".glist__label").textContent, a.getAttribute("href")]));
-  chk(JSON.stringify(y) === JSON.stringify([["Group race", `/groups/race/#race-${g1.id}-h`]]), "the group on Groups has a Group race row, to its part of the Group race page", JSON.stringify(y));
+  chk(JSON.stringify(y) === JSON.stringify([["Camp race", `/camps/race/#race-${g1.id}-h`]]), "the camp on Camps has a Camp race row, to its part of the Camp race page", JSON.stringify(y));
   await Promise.all([pA.waitForURL((u) => u.pathname === RACE), pA.click('#groups-list [data-group-action="race-page"]')]);
   chk(new URL(pA.url()).pathname === RACE, "and the row opens it");
   await pA.goto(B + "/menu/you/", { waitUntil: "load" });
@@ -286,7 +286,7 @@ try {
   chk(!yc.page && !yc.panel, "You still has no Group race row", JSON.stringify(yc));
 
   console.log("\n## G. Start a race, on Groups");
-  await pA.goto(B + "/groups/", { waitUntil: "load" });
+  await pA.goto(B + "/camps/", { waitUntil: "load" });
   await pA.waitForSelector('#groups-list [data-group-action="race"]', { timeout: 15000 });
   const labels = await pA.$$eval(`#groups-list section .glist__row, #groups-list section .ap-pair .btn`, (els) => els.map((e) => e.textContent.trim()));
   chk(labels.includes("Duel") && labels.includes("Type a book together") && labels.includes("Start a race") && labels.includes("Invite a friend"),

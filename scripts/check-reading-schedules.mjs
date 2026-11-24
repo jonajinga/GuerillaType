@@ -63,15 +63,15 @@ const squash = (s) => s.replace(/\s+/g, " ");
 
 /* The sentences the privacy page and the guide hold, accounts on. */
 const PRIVACY = [
-  "Reading together keeps the book a group types, its number of chapters and the Monday it began, and for each member the furthest chapter they have reached and whether they typed the book to its end.",
+  "Reading together keeps the book a camp types, its number of chapters and the Monday it began, and for each member the furthest chapter they have reached and whether they typed the book to its end.",
   "Your browser works yours out from your own typing in that book, and sends it after you type in it or open the Reading together page.",
-  "Only the group sees it, and nobody is sent a message.",
-  "When everyone in the group has typed the book to its end, the group keeps the book and the date as its mark, and everyone's place in it is deleted.",
-  "Your place in a book a group is reading is deleted when you leave the group, when the person who made it stops the book, or when everyone has finished it, and Block deletes it in the other's groups; a group's marks stay until the group is closed.",
+  "Only the camp sees it, and nobody is sent a message.",
+  "When everyone in the camp has typed the book to its end, the camp keeps the book and the date as its mark, and everyone's place in it is deleted.",
+  "Your place in a book a camp is reading is deleted when you leave the camp, when the person who made it stops the book, or when everyone has finished it, and Block deletes it in the other's camps; a camp's marks stay until the camp is closed.",
 ];
 const GUIDE = [
-  "Reading together, in each group, is a book the group types one chapter a week: the person who made the group chooses it, a new chapter opens each Monday (UTC), and the chapters before it stay open.",
-  "Each member sees the others' chapter, and when everyone has typed the book to its end, the group earns a mark.",
+  "Reading together, in each camp, is a book the camp types one chapter a week: the person who made the camp chooses it, a new chapter opens each Monday (UTC), and the chapters before it stay open.",
+  "Each member sees the others' chapter, and when everyone has typed the book to its end, the camp earns a mark.",
 ];
 
 /* ================================================================ A */
@@ -132,19 +132,19 @@ console.log("\n## C. The account service");
 console.log("\n## D. The site");
 {
   const tpl = read("src/groups-reading.njk");
-  chk(/permalink: \(data\) => \(data\.site && data\.site\.accounts && data\.site\.accounts\.enabled \? "\/groups\/reading\/" : false\)/.test(tpl), "the page is built only with accounts");
+  chk(/permalink: \(data\) => \(data\.site && data\.site\.accounts && data\.site\.accounts\.enabled \? "\/camps\/reading\/" : false\)/.test(tpl), "the page is built only with accounts");
   chk(!/hideBreadcrumbs/.test(tpl) && !/page-title__back/.test(tpl), "it is an item of Groups: the breadcrumb is its one link back, as drawn");
   const nav = read("src/_data/navigation.js");
-  chk(!nav.includes("/groups/reading/"), "no menu row names it");
+  chk(!nav.includes("/camps/reading/"), "no menu row names it");
   const groupsPage = read("src/assets/js/pages/groups-page.js");
-  chk(/ra\.href = `\/groups\/reading\/#reading-\$\{encodeURIComponent\(g\.id\)\}`/.test(groupsPage) && groupsPage.includes('rl.textContent = "Reading together";'), "each group on Groups has Reading together, to its part of the page");
+  chk(/ra\.href = `\/camps\/reading\/#reading-\$\{encodeURIComponent\(g\.id\)\}`/.test(groupsPage) && groupsPage.includes('rl.textContent = "Reading together";'), "each group on Groups has Reading together, to its part of the page");
   const feed = read("src/assets/js/social/feed-share.js");
   chk(/import\("\.\/reading-send\.js"\)\.then\(\(m\) => m\.sendReadingProgress\(\)\)/.test(feed), "a run of a book sends the place");
   chk(read("src/assets/js/auth/session.js").includes('localStorage.removeItem("gt:reading")'), "signing out forgets which books the groups are reading");
   const priv = squash(read("src/privacy.md"));
   const missing = PRIVACY.filter((s) => !priv.includes(s));
   chk(!missing.length, "the privacy page's sentences on reading together are as pinned", missing.join(" | "));
-  const on = priv.indexOf("**Groups.**");
+  const on = priv.indexOf("**Camps.**");
   const before = priv.lastIndexOf("{% if site.accounts.enabled %}", on);
   chk(on > 0 && before > 0 && priv.indexOf("{% endif %}", before) > on, "and they sit in the part only the build with accounts has");
   const guide = squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md"));
@@ -173,15 +173,15 @@ if (!built) {
     .replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/[‘’]/g, "'"));
   const guide = text(site("guide/index.html"));
   const priv = text(site("privacy/index.html"));
-  const page = join(SITE, "groups", "reading", "index.html");
+  const page = join(SITE, "camps", "reading", "index.html");
   if (!API) {
     chk(!existsSync(page), "no Reading together page");
     chk(!/Reading together/.test(guide) && !/Reading together/.test(priv), "the guide and the privacy page say nothing of it");
   } else {
     chk(existsSync(page), "the page is built");
-    const html = existsSync(page) ? site("groups/reading/index.html") : "";
+    const html = existsSync(page) ? site("camps/reading/index.html") : "";
     const crumbs = [...html.matchAll(/<nav\b[^>]*aria-label="?Breadcrumb"?[^>]*>([\s\S]*?)<\/nav>/g)];
-    chk(crumbs.length === 1 && /href="?\/groups\/"?/.test(crumbs[0][1]) && /Groups/.test(crumbs[0][1]), "with one link back, to Groups");
+    chk(crumbs.length === 1 && /href="?\/camps\/"?/.test(crumbs[0][1]) && /Camps/.test(crumbs[0][1]), "with one link back, to Camps");
     chk(/id="?reading-set"?/.test(html) && /id="?reading-book"?/.test(html) && /id="?reading-starts"?/.test(html), "and the maker's sheet");
     chk(GUIDE.every((s) => guide.includes(s)), "the guide's sentences are there", GUIDE.filter((s) => !guide.includes(s)).join(" | "));
     chk(PRIVACY.every((s) => priv.includes(s)), "and the privacy page's", PRIVACY.filter((s) => !priv.includes(s)).join(" | "));
@@ -207,7 +207,7 @@ if (B && built && API) {
     members: [member("QuietOtter", 1, false, true), member("BraveFinch", 4), member("CalmHeron", null), member("DeftWren", CHAPTERS - 1, true)], ...extra,
   });
 
-  async function open(handler, { signedIn = true, url = "/groups/reading/" } = {}) {
+  async function open(handler, { signedIn = true, url = "/camps/reading/" } = {}) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
     const p = await ctx.newPage();
     p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
@@ -268,7 +268,7 @@ if (B && built && API) {
       "each member's chapter, you first (66.4 A)", JSON.stringify(s && s.members));
     chk(s && s.members[3].bar === "100%" && s.members[2].bar === "0%" && s.members.every((m) => m.hidden === "true"), "with a bar each, which screen readers skip for the words beside it", JSON.stringify(s && s.members));
     chk(s && s.type && s.type.label === "Type chapter 2" && s.type.href === `/practice/?book=${BOOK}&ch=1`, "Type chapter 2, the week's chapter", JSON.stringify(s && s.type));
-    chk(s && s.note === `Week 2: chapter 2. The next chapter opens ${dayText(addWeeks(monday, 1))}. Only members see this. When everyone finishes, the group earns a mark.`, "the week's line, and that only members see it", s && s.note);
+    chk(s && s.note === `Week 2: chapter 2. The next chapter opens ${dayText(addWeeks(monday, 1))}. Only members see this. When everyone finishes, the camp earns a mark.`, "the week's line, and that only members see it", s && s.note);
     chk(s && s.buttons.length === 0, "a member who did not make the group has nothing else to press", JSON.stringify(s && s.buttons));
     chk(!asked.some((a) => a.method !== "GET"), "a profile that typed none of the book sends nothing", JSON.stringify(asked.filter((a) => a.method !== "GET")));
     await ctx.close();
@@ -307,10 +307,10 @@ if (B && built && API) {
       if (q.path === "/friends") return { body: { following: [], followers: [] } };
       if (q.path === "/groups/time") return { body: { ok: true, kept: true } };
       return null;
-    }, { url: "/groups/" });
+    }, { url: "/camps/" });
     await p.waitForSelector('#groups-list [data-group-action="reading"]', { timeout: 15000 }).catch(() => {});
     const href = await p.getAttribute('#groups-list [data-group-action="reading"]', "href").catch(() => null);
-    chk(href === "/groups/reading/#reading-g1", "Groups: each group has Reading together, to its part of the page", href);
+    chk(href === "/camps/reading/#reading-g1", "Groups: each group has Reading together, to its part of the page", href);
     await ctx.close();
   }
   {

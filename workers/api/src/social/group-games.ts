@@ -16,8 +16,8 @@ export const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]!;
 
 export type GroupRow = { id: string; name: string; owner_id: string };
 
-export const groupGone = () => new HttpError(404, "not_found", "That group is gone.");
-export const notMaker = () => new HttpError(403, "not_owner", "Only the person who made the group can do that.");
+export const groupGone = () => new HttpError(404, "not_found", "That camp is gone.");
+export const notMaker = () => new HttpError(403, "not_owner", "Only the person who made the camp can do that.");
 
 export async function groupRow(env: Env, id: string): Promise<GroupRow | null> {
   return env.DB.prepare(`SELECT id, name, owner_id FROM friend_groups WHERE id = ?`).bind(id).first<GroupRow>();

@@ -29,7 +29,7 @@
         the gate).
    Browser (BASE_URL; the service is answered by the gate itself, in
    whichever build was made, read from the page's gt-api tag):
-     E. Accounts off: no /group-boss/ and no /groups/.
+     E. Accounts off: no /camp-boss/ and no /groups/.
      F. Accounts on: signed out, the one Sign in row and nothing asked;
         a member's view, as drawn; the maker's Start a boss and what it
         sends; a boss to come; a boss beaten; an older service; no group
@@ -61,21 +61,21 @@ const squash = (s) => s.replace(/\s+/g, " ");
 
 /* The sentences the guide and the privacy page hold, accounts on. */
 const GUIDE = [
-  "**A shared boss.** Each group on You → Together → Groups has a Boss row.",
-  "The person who made the group picks one of Boss Battle's five bosses, and it comes every week, Monday to Sunday (UTC), until they stop it.",
-  "Its health is 2,000 for each member, so a small group can win.",
+  "**A shared boss.** Each camp on You → Together → Camps has a Boss row.",
+  "The person who made the camp picks one of Boss Battle's five bosses, and it comes every week, Monday to Sunday (UTC), until they stop it.",
+  "Its health is 2,000 for each member, so a small camp can win.",
   "Each character you type correctly in a counted run does one point of damage, up to 500 a run, so one long run cannot carry the week.",
-  "A counted run is one the site replays to check: a ranked run (not one sent to a quote's own board), a duel or a group race.",
-  "Each member sees the group's total and their own part, never anyone else's.",
-  "If the boss falls by Sunday, the group keeps a mark, under Bosses beaten. If not, nothing is lost, and it comes back at full health on Monday.",
+  "A counted run is one the site replays to check: a ranked run (not one sent to a quote's own board), a duel or a camp race.",
+  "Each member sees the camp's total and their own part, never anyone else's.",
+  "If the boss falls by Sunday, the camp keeps a mark, under Bosses beaten. If not, nothing is lost, and it comes back at full health on Monday.",
 ];
 const PRIVACY = [
-  "**A shared boss.** When the person who made a group starts a boss, the account service keeps which of Boss Battle's bosses it is and the Monday it first came.",
-  "For each member it keeps one number a week: the damage done by their ranked runs, duels and group race runs, which the server counts by replaying the keystrokes it already checks.",
+  "**A shared boss.** When the person who made a camp starts a boss, the account service keeps which of Boss Battle's bosses it is and the Monday it first came.",
+  "For each member it keeps one number a week: the damage done by their ranked runs, duels and camp race runs, which the server counts by replaying the keystrokes it already checks.",
   "Nothing else about those runs is kept for it, and nothing is sent for it.",
-  "Only the group sees the boss, and each member sees the group's total and their own part, never anyone else's.",
-  "The weeks the boss fell are kept as the group's mark.",
-  "Your damage to a group's boss is deleted within an hour of the end of its week, or as soon as you leave the group; stopping the boss deletes the week's damage, and the group's mark stays until the group is closed.",
+  "Only the camp sees the boss, and each member sees the camp's total and their own part, never anyone else's.",
+  "The weeks the boss fell are kept as the camp's mark.",
+  "Your damage to a camp's boss is deleted within an hour of the end of its week, or as soon as you leave the camp; stopping the boss deletes the week's damage, and the camp's mark stays until the camp is closed.",
 ];
 
 console.log("## A. The rules");
@@ -84,12 +84,12 @@ console.log("## A. The rules");
     "the list is Boss Battle's five, with the game's names and icons, in its order (69.4 A)", JSON.stringify(BOSS_LIST.map((b) => b.name)));
   chk(new Set(BOSS_LIST.map((b) => b.id)).size === BOSS_LIST.length && BOSS_LIST.every((b) => /^[a-z][a-z-]{1,23}$/.test(b.id)), "each has an id of its own");
   chk(isBossId("typo") && !isBossId("dragon") && !isBossId(null) && bossById("deadline").name === "The Deadline", "only the list's ids are bosses");
-  chk(HEALTH_PER_MEMBER === 2000 && healthOf(1) === 2000 && healthOf(5) === 10000 && healthOf(0) === 0, "2,000 health for each member, so a small group can win (69.1 A)");
+  chk(HEALTH_PER_MEMBER === 2000 && healthOf(1) === 2000 && healthOf(5) === 10000 && healthOf(0) === 0, "2,000 health for each member, so a small camp can win (69.1 A)");
   chk(RUN_CAP === 500 && damageOf(120) === 120 && damageOf(499.7) === 499 && damageOf(501) === 500 && damageOf(90000) === 500 && damageOf(0) === 0 && damageOf(-5) === 0 && damageOf(NaN) === 0,
     "one point for each correct character, at most 500 a run (69.2 A)");
   chk(MIN_MEMBERS === 2, "a boss needs two people, as a race does");
   const wed = Date.parse("2026-11-18T12:00:00Z"), mon = Date.parse("2026-11-23T00:30:00Z"), sun = Date.parse("2026-11-22T23:59:00Z");
-  chk(weekOf(wed) === "2026-11-16" && weekOf(sun) === "2026-11-16" && weekOf(mon) === "2026-11-23", "a week runs Monday to Sunday (UTC), as the groups' weeks");
+  chk(weekOf(wed) === "2026-11-16" && weekOf(sun) === "2026-11-16" && weekOf(mon) === "2026-11-23", "a week runs Monday to Sunday (UTC), as the camps' weeks");
   chk(firstWeek(wed) === "2026-11-23" && firstWeek(sun) === "2026-11-23" && firstWeek(mon) === "2026-11-23", "a new boss first comes on the next Monday, or today on a Monday");
   chk(weekEnd("2026-11-16") === "2026-11-23T00:00:00.000Z", "and its week ends at the next Monday's first moment");
 }
@@ -99,16 +99,16 @@ console.log("\n## B. The words");
   chk(mondayText("2026-11-23") === "Monday, November 23, 2026", "a Monday reads as a date in full", mondayText("2026-11-23"));
   chk(perMemberText() === "2,000 per member", "the health per member, as drawn");
   const live = { id: "slow-key", active: true, from: "2026-11-16", endsAt: "2026-11-23T00:00:00.000Z", health: 6000, damage: 3800, mine: 640, won: false };
-  chk(healthText(live) === "Health left: 2,200 of 6,000. The group has done 3,800 damage this week.", "the health left and the group's total, as drawn", healthText(live));
+  chk(healthText(live) === "Health left: 2,200 of 6,000. The camp has done 3,800 damage this week.", "the health left and the camp's total, as drawn", healthText(live));
   chk(Math.abs(leftShare(live) - 2200 / 6000) < 1e-9 && leftShare({ ...live, won: true }) === 0, "the bar is the share left");
   const at = (d) => Date.parse("2026-11-23T00:00:00Z") - d;
   chk(daysText(live.endsAt, at(3 * 86400000 + 1000)) === "Falls by Sunday, or it stays. 3 days left." && daysText(live.endsAt, at(86400000 + 5)) === "Falls by Sunday, or it stays. 1 day left."
     && daysText(live.endsAt, at(3600000)) === "Falls by Sunday, or it stays. Less than a day left.", "the days left", daysText(live.endsAt, at(3 * 86400000 + 1000)));
   chk(stateText({ ...live, active: false, from: "2026-11-23" }) === "The Slow Key comes on Monday, November 23, 2026.", "a boss to come says when", stateText({ ...live, active: false, from: "2026-11-23" }));
-  chk(stateText({ ...live, won: true }) === "The group beat The Slow Key this week. It comes back at full health on Monday.", "a boss beaten says so");
+  chk(stateText({ ...live, won: true }) === "The camp beat The Slow Key this week. It comes back at full health on Monday.", "a boss beaten says so");
   chk(winsText(0) === "" && winsText(3) === "3", "Bosses beaten shows only from the first");
   chk(rowText({ id: "typo", active: true, won: false }) === "The Typo" && rowText({ id: "typo", active: true, won: true }) === "Beaten this week" && rowText({ id: "typo", active: false, won: false }) === "From Monday" && rowText(null) === "" && rowText({ id: "nope", active: true }) === "",
-    "the Groups row says how the boss stands");
+    "the Camps row says how the boss stands");
   const api = read("src/assets/js/net/groups-api.js");
   chk(/if \(notReady\(err\)\) return "Shared bosses are not ready yet\. Try again later\.";/.test(api), "an older service: not ready, said plainly");
 }
@@ -125,7 +125,7 @@ console.log("\n## C. The account service");
   chk(duelRun.indexOf("await recordBossDamage(env, user.id, correctChars);") > duelRun.indexOf('throw new HttpError(409, "typed"'), "a duel's run does damage once it is accepted");
   const races = read("workers/api/src/social/group-races.ts");
   const raceRun = races.slice(races.indexOf("export async function run"));
-  chk(raceRun.indexOf("await recordBossDamage(env, user.id, correctChars);") > raceRun.indexOf('throw new HttpError(409, "typed"'), "a group race's run does damage once it is accepted");
+  chk(raceRun.indexOf("await recordBossDamage(env, user.id, correctChars);") > raceRun.indexOf('throw new HttpError(409, "typed"'), "a camp race's run does damage once it is accepted");
   chk(/correctChars: v\.correctChars \}/.test(read("workers/api/src/social/replay.ts")), "the correct characters are the replay's, not the browser's");
   const callers = ["lb/routes.ts", "social/duels.ts", "social/group-races.ts"];
   const others = ["social/groups.ts", "social/routes.ts", "social/inbox.ts", "totals/routes.ts", "sync/routes.ts", "index.ts"].filter((f) => /recordBossDamage\(/.test(read(`workers/api/src/${f}`)));
@@ -145,21 +145,21 @@ console.log("\n## C. The account service");
   chk(/DELETE FROM group_boss_parts WHERE user_id = \? AND group_id IN \(SELECT id FROM friend_groups WHERE owner_id = \?\)/.test(read("workers/api/src/social/routes.ts")), "a block deletes the part with the place");
   const mig = "workers/api/migrations/0041_shared_boss.sql";
   chk(existsSync(join(ROOT, mig)) && ["group_bosses", "group_boss_parts", "group_boss_wins"].every((t) => new RegExp(`CREATE TABLE ${t} \\(`).test(read(mig)))
-    && (read(mig).match(/ON DELETE CASCADE/g) || []).length === 4, "migration 0041 makes the three tables, each gone with its group or account");
+    && (read(mig).match(/ON DELETE CASCADE/g) || []).length === 4, "migration 0041 makes the three tables, each gone with its camp or account");
 }
 
 console.log("\n## D. The site's source");
 {
   const page = read("src/groups-boss.njk");
-  chk(/permalink: \(data\) => \(data\.site && data\.site\.accounts && data\.site\.accounts\.enabled \? "\/group-boss\/" : false\)/.test(page), "the page is built only with accounts");
-  chk(/you\.title\("Boss", "Groups", "\/groups\/", "boss-help"/.test(page), "it goes back to Groups");
-  chk(page.includes(`"2,000 for each member of the group, so a small group can win."`) && HEALTH_PER_MEMBER === 2000 && page.includes("up to 500 a run") && RUN_CAP === 500, "its help says the rules' numbers");
+  chk(/permalink: \(data\) => \(data\.site && data\.site\.accounts && data\.site\.accounts\.enabled \? "\/camp-boss\/" : false\)/.test(page), "the page is built only with accounts");
+  chk(/you\.title\("Boss", "Camps", "\/camps\/", "boss-help"/.test(page), "it goes back to Camps");
+  chk(page.includes(`"2,000 for each member of the camp, so a small camp can win."`) && HEALTH_PER_MEMBER === 2000 && page.includes("up to 500 a run") && RUN_CAP === 500, "its help says the rules' numbers");
   chk(/id="boss-type" href="\/ranked\/"[^>]*>Type to hurt the boss</.test(page), "Type to hurt the boss opens the ranked runs");
-  chk(!/\/group-boss\//.test(read("src/_data/navigation.js")), "no menu row: what a group does stays on its own rows inside Groups (release 76, M.4)");
+  chk(!/\/camp-boss\//.test(read("src/_data/navigation.js")), "no menu row: what a camp does stays on its own rows inside Camps (release 76, M.4)");
   const gp = read("src/assets/js/pages/groups-page.js");
-  chk(/if \("boss" in g\)/.test(gp) && /a\.href = `\/group-boss\/\?group=\$\{encodeURIComponent\(g\.id\)\}`;/.test(gp), "each group on Groups has a Boss row to its boss, when the service sends one");
+  chk(/if \("boss" in g\)/.test(gp) && /a\.href = `\/camp-boss\/\?group=\$\{encodeURIComponent\(g\.id\)\}`;/.test(gp), "each camp on Camps has a Boss row to its boss, when the service sends one");
   chk(/"groups-boss": \(\) => import\("\.\/pages\/you-boot\.js" \+ _v\)/.test(read("src/assets/js/main.js")) && /data-you-page="groups-boss"/.test(read("src/assets/js/pages/you-boot.js")), "the page is wired");
-  chk(/slug: "groups-boss", url: "\/group-boss\/", builds: ON/.test(read("scripts/lib/calm/pages.mjs")), "the calm gate measures it");
+  chk(/slug: "groups-boss", url: "\/camp-boss\/", builds: ON/.test(read("scripts/lib/calm/pages.mjs")), "the calm gate measures it");
   const icons = read("src/assets/js/util/icons.js");
   chk(BOSS_LIST.every((b) => new RegExp(`(^|\\s)"?${b.icon}"?: '`, "m").test(icons)), "each boss's picture is a Lucide icon the site has");
   const guide = squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md"));
@@ -169,7 +169,7 @@ console.log("\n## D. The site's source");
   const missingP = PRIVACY.filter((s) => !priv.includes(s));
   chk(!missingP.length, "the privacy page says what is kept, who sees it, and for how long", missingP.join(" | "));
   const on = priv.indexOf('<h2 id="site-totals">'), end = priv.indexOf("{% endif %}## Cookies");
-  const at = priv.indexOf("**A shared boss.**"), long = priv.indexOf("Your damage to a group's boss");
+  const at = priv.indexOf("**A shared boss.**"), long = priv.indexOf("Your damage to a camp's boss");
   chk(on > 0 && at > on && at < end && long > on && long < end, "and only in the build with accounts");
   const entry = read("src/changelog/release-69.md");
   chk(/^accounts: true$/m.test(entry) && /^order: 84$/m.test(entry) && /^release: 69$/m.test(entry), "69's entry on What's new is about accounts, order 84");
@@ -190,7 +190,7 @@ if (B) {
   if (!API) {
     console.log("\n## E. Accounts off");
     const p = await browser.newPage();
-    for (const path of ["/group-boss/", "/groups/"]) {
+    for (const path of ["/camp-boss/", "/camps/"]) {
       const res = await p.goto(`${B}${path}`, { waitUntil: "load" });
       chk(!res || res.status() === 404, `there is no ${path}`, res && res.status());
     }
@@ -227,7 +227,7 @@ if (B) {
           if (req.method() === "DELETE") return send(200, VIEW({ group: { ...GROUP, mine: true } }));
           return send(200, boss);
         }
-        if (/\/boss$/.test(u.pathname)) { asked.push(req.method()); return send(404, { error: "not_found", message: "That group is gone." }); }
+        if (/\/boss$/.test(u.pathname)) { asked.push(req.method()); return send(404, { error: "not_found", message: "That camp is gone." }); }
         if (u.pathname === "/groups" && groups) return send(200, groups);
         if (u.pathname === "/groups/time") return send(200, { ok: true, kept: true });
         if (u.pathname === "/friends") return send(200, { following: [], followers: [] });
@@ -238,7 +238,7 @@ if (B) {
         await p.evaluate((s) => localStorage.setItem("tt:session.v1", s), session());
       }
       await p.goto(`${B}${url}`, { waitUntil: "load" });
-      if (signedIn && url.startsWith("/group-boss/")) {
+      if (signedIn && url.startsWith("/camp-boss/")) {
         await p.waitForFunction(() => document.getElementById("account-signed-in").getAttribute("aria-busy") === "false", null, { timeout: 10000 }).catch(() => {});
       }
       return { ctx, p, asked, posted };
@@ -264,7 +264,7 @@ if (B) {
     });
 
     {
-      const { ctx, p, asked } = await open("/group-boss/?group=g1", { signedIn: false });
+      const { ctx, p, asked } = await open("/camp-boss/?group=g1", { signedIn: false });
       await p.waitForTimeout(600);
       const s = await state(p);
       chk(s.signedOut && !s.now && !s.start, "signed out: the one Sign in row", JSON.stringify(s).slice(0, 300));
@@ -272,18 +272,18 @@ if (B) {
       await ctx.close();
     }
     {
-      const { ctx, p } = await open("/group-boss/?group=g1", { boss: VIEW({ boss: LIVE }) });
+      const { ctx, p } = await open("/camp-boss/?group=g1", { boss: VIEW({ boss: LIVE }) });
       const s = await state(p);
-      chk(s.back === "Amber Harbor", "the back link carries the group's name, as drawn", s.back);
+      chk(s.back === "Amber Harbor", "the back link carries the camp's name, as drawn", s.back);
       chk(s.now && s.face && /icon--turtle/.test(s.faceIcon) && s.name === "The Slow Key", "the boss's picture and name, from Boss Battle", JSON.stringify([s.faceIcon, s.name]));
-      chk(s.health === "Health left: 2,200 of 6,000. The group has done 3,800 damage this week." && /^Falls by Sunday, or it stays\. /.test(s.when), "the health left, the group's total and the days left", `${s.health} | ${s.when}`);
+      chk(s.health === "Health left: 2,200 of 6,000. The camp has done 3,800 damage this week." && /^Falls by Sunday, or it stays\. /.test(s.when), "the health left, the camp's total and the days left", `${s.health} | ${s.when}`);
       chk(s.type === "/ranked/" && s.mine === "640", "Type to hurt the boss, and your own part this week", JSON.stringify([s.type, s.mine]));
       chk(!s.text.includes(ME.handle) && !s.stop && !s.start && s.wins === null, "no handle, no ranking, nothing to stop or start for a member", JSON.stringify(s).slice(0, 300));
       await ctx.close();
     }
     {
       const scheduled = { ...LIVE, id: "deadline", active: false, from: nextWeek, week: nextWeek, endsAt: weekEnd(nextWeek), damage: 0, mine: 0 };
-      const { ctx, p, posted } = await open("/group-boss/?group=g1", { boss: VIEW({ group: { ...GROUP, mine: true } }), onPost: (b) => VIEW({ group: { ...GROUP, mine: true }, boss: { ...scheduled, id: b.boss } }) });
+      const { ctx, p, posted } = await open("/camp-boss/?group=g1", { boss: VIEW({ group: { ...GROUP, mine: true } }), onPost: (b) => VIEW({ group: { ...GROUP, mine: true }, boss: { ...scheduled, id: b.boss } }) });
       let s = await state(p);
       chk(s.start && JSON.stringify(s.options) === JSON.stringify(BOSS_LIST.map((b) => b.name)), "the maker, with no boss: Start a boss, from Boss Battle's five (69.4 A)", JSON.stringify(s.options));
       chk(s.per === "2,000 per member" && s.starts === mondayText(firstWeek()), "the health per member and the Monday it starts, as drawn", `${s.per} | ${s.starts}`);
@@ -297,33 +297,33 @@ if (B) {
       await ctx.close();
     }
     {
-      const { ctx, p } = await open("/group-boss/?group=g1", { boss: VIEW({ wins: 2, boss: { ...LIVE, damage: 6000, won: true } }) });
+      const { ctx, p } = await open("/camp-boss/?group=g1", { boss: VIEW({ wins: 2, boss: { ...LIVE, damage: 6000, won: true } }) });
       const s = await state(p);
-      chk(s.when === "The group beat The Slow Key this week. It comes back at full health on Monday." && s.type === null && s.wins === "2", "a boss beaten: said so, no button, and the mark (69.5 A)", JSON.stringify(s).slice(0, 300));
+      chk(s.when === "The camp beat The Slow Key this week. It comes back at full health on Monday." && s.type === null && s.wins === "2", "a boss beaten: said so, no button, and the mark (69.5 A)", JSON.stringify(s).slice(0, 300));
       await ctx.close();
     }
     {
-      const { ctx, p } = await open("/group-boss/?group=g1", { boss: VIEW() });
+      const { ctx, p } = await open("/camp-boss/?group=g1", { boss: VIEW() });
       const s = await state(p);
-      chk(s.status === "No boss yet. The person who made the group starts one." && !s.start && !s.now, "a member, with no boss: who starts one", s.status);
+      chk(s.status === "No boss yet. The person who made the camp starts one." && !s.start && !s.now, "a member, with no boss: who starts one", s.status);
       await ctx.close();
     }
     {
-      const { ctx, p } = await open("/group-boss/?group=g1", { boss: 404 });
+      const { ctx, p } = await open("/camp-boss/?group=g1", { boss: 404 });
       const s = await state(p);
       chk(s.status === "Shared bosses are not ready yet. Try again later." && !s.now && !s.start && !s.groups && !s.stop, "an older service: not ready, and nothing else shows", JSON.stringify(s).slice(0, 300));
       await ctx.close();
     }
     {
-      const { ctx, p, asked } = await open("/group-boss/");
+      const { ctx, p, asked } = await open("/camp-boss/");
       const s = await state(p);
-      chk(s.status === "Open a group's boss from Groups." && s.groups && asked.length === 0, "no group named: the row to Groups, and nothing asked", JSON.stringify([s.status, asked]));
+      chk(s.status === "Open a camp's boss from Camps." && s.groups && asked.length === 0, "no camp named: the row to Camps, and nothing asked", JSON.stringify([s.status, asked]));
       await ctx.close();
     }
     {
-      const { ctx, p } = await open("/group-boss/?group=gone");
+      const { ctx, p } = await open("/camp-boss/?group=gone");
       const s = await state(p);
-      chk(s.status === "That group is gone." && s.groups, "a group that is gone says so, with the row to Groups", s.status);
+      chk(s.status === "That camp is gone." && s.groups, "a camp that is gone says so, with the row to Camps", s.status);
       await ctx.close();
     }
     {
@@ -333,16 +333,16 @@ if (B) {
         { id: "g2", name: "Cedar Lantern", mine: true, members: [member(ME.handle, true)], invited: [], boss: null, bossWins: 0 },
         { id: "g3", name: "Quiet Meadow", mine: false, members: [member(ME.handle, true)] },
       ] };
-      const { ctx, p } = await open("/groups/", { groups });
+      const { ctx, p } = await open("/camps/", { groups });
       await p.waitForFunction(() => document.getElementById("groups-list").getAttribute("aria-busy") === "false", null, { timeout: 10000 }).catch(() => {});
       const rows = await p.evaluate(() => [...document.querySelectorAll("#groups-list section")].map((s) => ({
         name: s.querySelector(".glist__title").textContent,
         boss: (() => { const a = s.querySelector('a[data-group-action="boss"]'); return a ? { href: a.getAttribute("href"), value: (a.querySelector(".glist__value") || {}).textContent || "" } : null; })(),
         beaten: [...s.querySelectorAll(".glist__row")].filter((r) => /^Bosses beaten/.test(r.textContent)).map((r) => r.querySelector(".glist__value").textContent),
       })));
-      chk(rows[0] && rows[0].boss && rows[0].boss.href === "/group-boss/?group=g1" && rows[0].boss.value === "The Slow Key" && JSON.stringify(rows[0].beaten) === '["2"]',
-        "Groups: a Boss row to the group's boss, with its name, and Bosses beaten (69.5 A)", JSON.stringify(rows[0]));
-      chk(rows[1] && rows[1].boss && rows[1].boss.value === "Start one" && !rows[1].beaten.length, "the maker of a group with no boss: Start one", JSON.stringify(rows[1]));
+      chk(rows[0] && rows[0].boss && rows[0].boss.href === "/camp-boss/?group=g1" && rows[0].boss.value === "The Slow Key" && JSON.stringify(rows[0].beaten) === '["2"]',
+        "Camps: a Boss row to the camp's boss, with its name, and Bosses beaten (69.5 A)", JSON.stringify(rows[0]));
+      chk(rows[1] && rows[1].boss && rows[1].boss.value === "Start one" && !rows[1].beaten.length, "the maker of a camp with no boss: Start one", JSON.stringify(rows[1]));
       chk(rows[2] && rows[2].boss === null, "an older service, which sends no boss: no Boss row", JSON.stringify(rows[2]));
       await ctx.close();
     }

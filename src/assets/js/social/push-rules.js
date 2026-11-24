@@ -216,7 +216,7 @@ export function lineFor(n, who) {
   const by = typeof who === "string" && HANDLE.test(who) ? who : "Someone";
   const d = n && n.data && typeof n.data === "object" ? n.data : {};
   const name = nameOf(d);
-  const inGroup = name ? ` in ${name}` : " in your group";
+  const inGroup = name ? ` in ${name}` : " in your camp";
   switch (n && n.kind) {
     case "race": return `${by} raced your run.`;
     case "reaction": return `${by} reacted to your ${d.about === "duel" ? "duel" : "race"}.`;
@@ -225,7 +225,7 @@ export function lineFor(n, who) {
     case "duel": return d.handicap ? `${by} invites you to a handicap duel.` : `${by} sent you a duel.`;
     case "duel_result": return `Your duel with ${by === "Someone" ? "a friend" : by} has a result.`;
     case "duel_declined": return `${by} declined your handicap duel.`;
-    case "group_invite": return name ? `${by} invites you to the group ${name}.` : `${by} invites you to a group.`;
+    case "group_invite": return name ? `${by} invites you to the camp ${name}.` : `${by} invites you to a camp.`;
     case "partner_ask": return `${by} asks you to be study partners.`;
     case "book_ask": return `${by} asks you to type a book together.`;
     case "friend_ask": return `${by} asks to be your friend.`;

@@ -85,7 +85,7 @@ export function mountBoss() {
         go.disabled = false;
         startBox.hidden = false;
       } else {
-        say("No boss yet. The person who made the group starts one.");
+        say("No boss yet. The person who made the camp starts one.");
       }
     }
     stopBox.hidden = !(b && v.group && v.group.mine);
@@ -106,7 +106,7 @@ export function mountBoss() {
     if (!id) {
       hideAll();
       groups.hidden = false;
-      say("Open a group's boss from Groups.");
+      say("Open a camp's boss from Camps.");
       root.setAttribute("aria-busy", "false");
       return;
     }

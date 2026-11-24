@@ -377,6 +377,14 @@ html[data-age13="no"] .signin-under{display:flex}
 .grp__line{margin:-4px 0 0;font-size:var(--fs-300);color:var(--fg-2)}
 .grp .ap-pair{max-width:none;margin-bottom:var(--space-2)}
 .grp__week{margin-bottom:var(--space-2)}
+/* Camps: the banner above the name, the bandana in the camp's color;
+   ink and paper follow the theme (lib/og/picture.js, bannerSvg). This
+   week, the camp's totals, sits quietly above the members. */
+.grp__banner{display:flex;margin:0 0 calc(var(--space-1) * -1);--pic-ink:var(--fg-0);--pic-paper:var(--bg-0)}
+.grp__banner svg{display:block;width:112px;height:auto}
+.grp__totals[hidden]{display:none}
+.grp__swatch{flex:none;display:inline-flex;width:44px;--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.grp__swatch svg{display:block;width:44px;height:auto}
 /* A friend request (pages/feed-page.js; the board's F3): the person on
    one line, then Decline and Accept as two equal buttons. */
 .glist__row.friend-req{flex-wrap:wrap;row-gap:var(--space-3);padding-block:var(--space-3)}

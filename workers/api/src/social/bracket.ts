@@ -216,7 +216,7 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext, g
   const members = [...(await joinedIds(env, groupId))];
   if (members.length < MIN_PLAYERS) throw new HttpError(409, "alone", "A bracket needs two people. Invite a friend first.");
   const latest = await latestOf(env, groupId);
-  if (latest && !(await settle(env, latest)).ended_at) throw new HttpError(409, "open", "This group already has a bracket under way.");
+  if (latest && !(await settle(env, latest)).ended_at) throw new HttpError(409, "open", "This camp already has a bracket under way.");
   await spendSend(env, user.id);
   const id = randomToken(12);
   const nowMs = Date.now();
