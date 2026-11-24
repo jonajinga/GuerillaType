@@ -2,7 +2,7 @@ import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { requireUser } from "../auth/session.js";
 import { randomToken } from "../crypto.js";
 import { limitUser, readJsonObject } from "./common.js";
-import { blockedEitherWay, putNotice } from "./inbox.js";
+import { blockedEitherWay, prefsOf, putNotice } from "./inbox.js";
 import { forSale, priceOf, itemById } from "../../../../src/assets/js/engine/depot.js";
 import {
   AUDIENCES, COOLDOWN_HOURS, COOLDOWN_MS, DEFAULT_AUDIENCE, LISTING_CAP, OFFER_CAP,
@@ -137,6 +137,14 @@ async function mustNotHold(env: Env, who: string, t: Terms, mine: boolean): Prom
 /* ---------------------------------------------------------------- *
  * The swap                                                            *
  * ---------------------------------------------------------------- */
+
+/* A trade's dispatch, made only while its recipient's Trading Post
+   switch is on (0066). Turned off, the trade still happens; nothing
+   tells the other side. */
+async function tradeNotice(env: Env, to: string, from: string, kind: "trade", data: Record<string, unknown>, ref: string): Promise<void> {
+  if (!(await prefsOf(env, to)).trades) return;
+  await putNotice(env, to, from, kind, data, ref);
+}
 
 /* One trade, in one D1 batch. The lister `a` gives item `x`; the other
    side `b` gives item `y` or `n` coins. The first statement writes the
@@ -463,7 +471,7 @@ export async function offer(request: Request, env: Env, ctx: ExecutionContext, i
         listingId: l.id, offerId: null, expect: null, a: l.user_id, x: l.item, b: user.id,
         y: "item" in give ? give.item : null, n: "coins" in give ? give.coins : null,
       }, nowMs);
-      await putNotice(env, l.user_id, user.id, "trade", { what: "done", item: l.item }, l.id);
+      await tradeNotice(env, l.user_id, user.id, "trade", { what: "done", item: l.item }, l.id);
       return json({ ...(await view(env, user.id, nowMs)), traded }, request, env);
     }
     const live = await env.DB.prepare(`SELECT COUNT(*) AS n, SUM(listing_id = ?) AS here FROM trade_offers WHERE from_id = ? AND state IN ('open', 'countered')`)
@@ -473,7 +481,7 @@ export async function offer(request: Request, env: Env, ctx: ExecutionContext, i
     const offerId = randomToken(12);
     await env.DB.prepare(`INSERT INTO trade_offers (id, listing_id, from_id, give_item, give_coins, state, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'open', ?, ?)`)
       .bind(offerId, l.id, user.id, "item" in give ? give.item : null, "coins" in give ? give.coins : null, now, now).run();
-    await putNotice(env, l.user_id, user.id, "trade", { what: "offer", item: l.item }, offerId);
+    await tradeNotice(env, l.user_id, user.id, "trade", { what: "offer", item: l.item }, offerId);
     return json({ ...(await view(env, user.id, nowMs)), offered: offerId }, request, env);
   });
 }
@@ -506,7 +514,7 @@ export async function accept(request: Request, env: Env, ctx: ExecutionContext, 
       y: "item" in terms ? terms.item : null, n: "coins" in terms ? terms.coins : null,
     }, nowMs);
     const other = user.id === l.user_id ? o.from_id : l.user_id;
-    await putNotice(env, other, user.id, "trade", { what: "done", item: l.item }, o.id);
+    await tradeNotice(env, other, user.id, "trade", { what: "done", item: l.item }, o.id);
     return json({ ...(await view(env, user.id, nowMs)), traded }, request, env);
   });
 }
@@ -531,7 +539,7 @@ export async function counter(request: Request, env: Env, ctx: ExecutionContext,
     if ("item" in ask) await canGive(env, o.from_id, ask, nowMs, false);
     await env.DB.prepare(`UPDATE trade_offers SET counter_item = ?, counter_coins = ?, state = 'countered', updated_at = ? WHERE id = ? AND state = 'open'`)
       .bind("item" in ask ? ask.item : null, "coins" in ask ? ask.coins : null, iso(nowMs), o.id).run();
-    await putNotice(env, o.from_id, user.id, "trade", { what: "counter", item: l.item }, o.id);
+    await tradeNotice(env, o.from_id, user.id, "trade", { what: "counter", item: l.item }, o.id);
     return json(await view(env, user.id, nowMs), request, env);
   });
 }

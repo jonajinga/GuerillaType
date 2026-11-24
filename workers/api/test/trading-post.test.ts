@@ -126,6 +126,15 @@ describe("a fair trade", () => {
     expect((await view(b)).listings.find((l: any) => l.id === lid)).toBeUndefined();
   });
 
+  it("the Trading Post switch off: the trade still happens, and no dispatch is made", async () => {
+    const { a, b } = await traders();
+    expect((await call("PUT", "/inbox/prefs", a.h, { trades: false })).status).toBe(200);
+    const listed = await (await listIt(a, "frame-rope", { coins: 30 })).json<any>();
+    expect((await offer(b, listed.mine[0].id, { coins: 30 })).status).toBe(200);
+    expect(await holdings(b)).toEqual(["frame-rope", "neck-tags"]);
+    expect(await dispatches(a)).toEqual([]);
+  });
+
   it("an item for an item, offered, countered once and taken", async () => {
     const { a, b } = await traders();
     const lid = (await (await listIt(a, "head-cap", { coins: 80 })).json<any>()).mine[0].id;

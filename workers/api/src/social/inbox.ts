@@ -94,8 +94,9 @@ import type { Env } from "../env.js";
      your listing, a counter to your offer, or a trade finished by the
      other side. It names the other trader, whose codename the listing
      or the offer already showed you, and holds only what is said and
-     the listed item's id. It needs no switch: it comes only from a
-     trade you joined.
+     the listed item's id. It has its own switch, Trading Post (0066),
+     on to begin with; turned off, the trade still happens and only
+     its dispatch is not made.
 
    Every switch is the recipient's, on the Inbox page (R10). Race
    notices start on, because a notice reaches only its recipient and
@@ -167,21 +168,21 @@ export async function putAsk(env: Env, to: string, from: string, kind: typeof AS
   return putNotice(env, to, from, kind, data, ref);
 }
 
-export type Prefs = { race: boolean; reactions: boolean; runs: boolean; duels: boolean; suggestions: boolean; posts: boolean; boards: boolean };
+export type Prefs = { race: boolean; reactions: boolean; runs: boolean; duels: boolean; suggestions: boolean; posts: boolean; boards: boolean; trades: boolean };
 /* Every switch starts on (the owner, 23 November 2026: "turn on all
    notifications and all features as default"; social/defaults.ts). A
    person turns off what they do not want. */
-export const DEFAULT_PREFS: Prefs = { race: true, reactions: true, runs: true, duels: true, suggestions: true, posts: true, boards: true };
+export const DEFAULT_PREFS: Prefs = { race: true, reactions: true, runs: true, duels: true, suggestions: true, posts: true, boards: true, trades: true };
 /* What each switch started as before then. A row written before then
    holds every switch; one still at an old default of off was never
    touched, and reads as on. */
-export const OLD_PREFS: Prefs = { race: true, reactions: false, runs: false, duels: false, suggestions: false, posts: true, boards: false };
+export const OLD_PREFS: Prefs = { race: true, reactions: false, runs: false, duels: false, suggestions: false, posts: true, boards: false, trades: true };
 const PREF_KEYS = Object.keys(DEFAULT_PREFS) as (keyof Prefs)[];
 
 export async function prefsOf(env: Env, userId: string): Promise<Prefs> {
   await ensureStars(env);
   const [r, written] = await Promise.all([
-    env.DB.prepare(`SELECT race, reactions, runs, duels, suggestions, posts, boards FROM inbox_prefs WHERE user_id = ?`)
+    env.DB.prepare(`SELECT race, reactions, runs, duels, suggestions, posts, boards, trades FROM inbox_prefs WHERE user_id = ?`)
       .bind(userId).first<Record<keyof Prefs, number>>(),
     prefsWritten(env, userId, "inbox"),
   ]);
@@ -393,7 +394,7 @@ export async function remove(request: Request, env: Env, ctx: ExecutionContext, 
   return json({ ok: true }, request, env);
 }
 
-/* PUT /inbox/prefs { race?, reactions?, runs?, duels?, suggestions?, posts?, boards? } -> { prefs } */
+/* PUT /inbox/prefs { race?, reactions?, runs?, duels?, suggestions?, posts?, boards?, trades? } -> { prefs } */
 export async function putPrefs(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
@@ -406,10 +407,10 @@ export async function putPrefs(request: Request, env: Env, ctx: ExecutionContext
     next[k] = body[k] as boolean;
   }
   await env.DB.prepare(
-    `INSERT INTO inbox_prefs (user_id, race, reactions, runs, duels, suggestions, posts, boards, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO inbox_prefs (user_id, race, reactions, runs, duels, suggestions, posts, boards, trades, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (user_id) DO UPDATE SET race = excluded.race, reactions = excluded.reactions,
-       runs = excluded.runs, duels = excluded.duels, suggestions = excluded.suggestions, posts = excluded.posts, boards = excluded.boards, at = excluded.at`,
-  ).bind(user.id, +next.race, +next.reactions, +next.runs, +next.duels, +next.suggestions, +next.posts, +next.boards, nowIso()).run();
+       runs = excluded.runs, duels = excluded.duels, suggestions = excluded.suggestions, posts = excluded.posts, boards = excluded.boards, trades = excluded.trades, at = excluded.at`,
+  ).bind(user.id, +next.race, +next.reactions, +next.runs, +next.duels, +next.suggestions, +next.posts, +next.boards, +next.trades, nowIso()).run();
   /* Every value in the row is now the person's own: the ones they did
      not send were written as they read, on unless turned off. */
   await markPrefsWritten(env, user.id, "inbox").run();

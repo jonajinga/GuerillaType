@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 171: A switch for the Trading Post (2026-11-24)
+
+- The Field Post's What can reach you has a Trading Post switch, on to begin with. Turned off, the account service makes no dispatch for an offer, a counter or a finished trade to that person, so no notification goes to their devices either; the trade itself is unchanged. Migration 0066 adds the column, on by default. Until now a trade's dispatch had no switch of its own, which broke the rule that every notification can be turned off.
+
 ## Release 170: The Trading Post (2026-11-24)
 
 The owner's Trading Post (plans/guerrilla-theme.md, "The Trading Post"), with accounts only. Recorded in plans/boards.md, "The Trading Post".
