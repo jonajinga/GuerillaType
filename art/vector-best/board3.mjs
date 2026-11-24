@@ -90,6 +90,25 @@ const strips = (ids, names) => {
 };
 
 const SHEETS = {
+  "3-original"() {
+    const today = (sz, cut) => markSvg({ cut, face: "original", band: "own", size: sz, disc: cut === "head", ink: "var(--vb-flat-ink)", paper: cut === "head" ? "var(--vb-disc)" : "var(--vb-flat-paper)" });
+    const S4 = [256, 128, 64, 24];
+    let body = `<p class="note" style="margin-bottom:12px">The owner, on the second pass: "No, I still like the original face's head, chin, frown and nose. Not a fan of the new default's shape for those elements." So the head outline, the chin and jaw, the brow with its frown and the nose are the mark's own, exactly as lib/og/picture.js draws them, in the original profile. What is kept sits inside those shapes: the shading that follows the form (lo and hi tones, light from the upper left, the dark theme's own tones); an eye that fits the original socket under the original brow, a little clearer than the sliver, with a pupil and a glint; the original closed smile and lip, refined only in finish; and the realistic keyboard and keycap sets on the whole body.</p>`;
+    for (const dark of [false, true]) {
+      const line = (lbl, fn) => `<div class="sr"><span class="lbl">${lbl}</span><div class="sizes">${S4.map((s) => fig(fn(s, "head"), s)).join("")}<span style="width:20px"></span>${S4.map((s) => fig(fn(s, "whole"), s)).join("")}</div></div>`;
+      body += `<h2>${dark ? "Dark" : "Light"}: head and whole body at 256, 128, 64 and 24 px</h2>` + panel(dark,
+        line("Today", (s, cut) => today(s, cut))
+        + line("The original, refined", (s, cut) => cut === "head" ? G.gorilla({ cut: "head", size: s }) : MK.mark({ size: s }))
+        + line("Sketch: a far eye past the brow", (s, cut) => cut === "head" ? G.gorilla({ cut: "head", size: s, farEye: true }) : MK.mark({ size: s, farEye: true }))
+        + line("Second pass (set aside)", (s, cut) => cut === "head" ? T.gorilla({ cut: "head", size: s, expr: "determined" }) : MK.mark({ size: s, view: "two", expr: "determined" })));
+    }
+    const close = (svg) => svg.replace(/viewBox="[^"]*"/, 'viewBox="360 132 52 36"').replace(/width="[^"]*" height="[^"]*"/, 'width="300" height="208"');
+    body += `<h2>The eye, close</h2><div class="two">` + [false, true].map((dark) => panel(dark, `<div class="sizes">${fig(close(today(300, "head")), "Today: the sliver")}${fig(close(G.gorilla({ cut: "head", size: 300 })), "Refined: the same place, a clearer shape, a pupil and a glint")}${fig(close(G.gorilla({ cut: "head", size: 300, farEye: true })), "Sketch: the far eye past the brow")}</div>`)).join("") + `</div>`;
+    body += `<p class="note">The far eye can show without moving any outline, but only as a sliver in the ink between the brow's front end and the edge of the face. It reads at 128 px and up as a second eye looking past the nose; at 64 px it is a fleck, and at 24 px it is gone (the small sizes leave it out). It is offered as a sketch only: I would keep the mark one-eyed, as the original is, and let the far eye stay a choice for large pictures if the owner likes it.</p>`;
+    body += `<h2>The expressions on the original face</h2>`;
+    for (const dark of [false, true]) body += panel(dark, `<div class="sizes">${G.EXPRESSION_IDS.map((e) => fig(G.gorilla({ cut: "head", size: 150, expr: e }), G.EXPRESSIONS[e].name)).join("")}</div>`);
+    return sheet("The original face, refined", "The mark's own head, chin, brow and nose, with only the refinements that fit inside them, beside today's mark and the second pass.", body);
+  },
   default() {
     const today = (sz, cut) => markSvg({ cut, face: "original", band: "own", size: sz, disc: cut === "head", ink: "var(--vb-flat-ink)", paper: cut === "head" ? "var(--vb-disc)" : "var(--vb-flat-paper)" });
     let body = `<p class="note" style="margin-bottom:12px">The owner, on the two-eyed whole-body gorilla with its open laugh: "I want the expression to be more serious like the original, good start though." The default is now the original's closed smile (with its hook at the back of the mouth and a thin band of teeth), a firmer, lower brow, and eyes looking ahead with focus: determined and capable, a fighter at the keyboard. The open laugh stays in the set, for a personal best. Every sheet of this set now uses the new default.</p>`;
@@ -143,26 +162,26 @@ const SHEETS = {
     return sheet("The keyboard", "The owner: \"we can probably make the keyboard that is on the whole gorilla logo much better as well. like more realistic and plan to make it custom colors on the keys and inside the body too.\"", body);
   },
   body() {
-    let body = `<h2>The two-eyed face and the new eye on the whole body; hands on the keys; a lean into the keyboard</h2>`;
-    for (const dark of [false, true]) body += panel(dark, `<div class="sizes">${fig(MK.mark({ size: 300 }), "The face and eye carried over")}${fig(MK.mark({ size: 300, hands: "rest" }), "Hands resting on the home row")}${fig(MK.mark({ size: 300, hands: "stroke" }), "Mid-keystroke: one finger up, one key down")}${fig(MK.mark({ size: 300, hands: "rest", lean: 3 }), "Leaning in, 3 degrees")}</div>`);
-    body += `<p class="note">The lean turns the whole drawing 3 degrees about the feet, so the shoulders come forward over the keyboard. The left hand rests on Caps, A, S and the next key, the right on the bottom row, both thumbs on the space bar; in the keystroke, the right index lifts while the left index presses its key down onto its side.</p>`;
+    let body = `<h2>The original face on the whole body; hands on the keys; a lean into the keyboard</h2>`;
+    for (const dark of [false, true]) body += panel(dark, `<div class="sizes">${fig(MK.mark({ size: 300 }), "The original face, refined, and the real keyboard")}${fig(MK.mark({ size: 300, hands: "rest" }), "Hands resting on the home row")}${fig(MK.mark({ size: 300, hands: "stroke" }), "Mid-keystroke: one finger up, one key down")}${fig(MK.mark({ size: 300, hands: "rest", lean: 3 }), "Leaning in, 3 degrees")}</div>`);
+    body += `<p class="note">The lean turns the whole drawing 3 degrees about the feet, so the shoulders come forward over the keyboard. The hands, redrawn: a gorilla's hand seen from the back, four thick fingers side by side with a knuckle at the root and a crease across the middle, the broad back of the hand over the roots, the thumb along the side and the wrist back to the arm. The left hand rests on Caps, A and S, the right on the bottom row, both thumbs toward the space bar; in the keystroke the right index lifts while the left index presses S down onto its side.</p>`;
     body += `<h2>Garments on the torso</h2>`;
     for (const dark of [false, true]) body += panel(dark, `<div class="sizes">${Object.entries(MK.GARMENTS).map(([id, g]) => fig(MK.mark({ size: 280, hands: "rest", garment: id, set: id === "jacket" ? "olive" : id === "vest" ? "classic" : "navy" }), g.name)).join("")}${fig(MK.mark({ size: 280, garment: "jacket", lean: 3, hands: "rest", set: "camo" }), "With the camouflage set")}</div>`);
     body += `<div class="panel" style="margin-top:16px"><ul class="note" style="margin:0;padding-left:18px">
-      <li><b>Depot slots on the whole body.</b> Headgear (it now sits on the new dome over the bandana), eyewear (two anchors), neck (dog tags, scarves) and the bandana work as they do on the head. Two slots are new and need the body: Torso (jackets, vests, field shirts) and Keyboard (keycap sets, plates, cable, rest, artisan keys).</li>
+      <li><b>Depot slots on the whole body.</b> Headgear (over the bandana), eyewear (one anchor on the original eye), neck (dog tags, scarves) and the bandana work as they do on the head. Two slots are new and need the body: Torso (jackets, vests, field shirts) and Keyboard (keycap sets, plates, cable, rest, artisan keys).</li>
       <li>Frames, backgrounds and nameplates stay picture-level, as today. Badges and patches can sit on a garment's pocket.</li>
       <li>The logo never wears a garment: it is the mark's own, as above.</li></ul></div>`;
-    return sheet("The whole body", "The two-eyed head and its eye carried into the whole-body mark, hands on the keys, a clearer pose, and garments.", body);
+    return sheet("The whole body", "The original face on the whole-body mark with the real keyboard, hands on the keys, a clearer pose, and garments.", body);
   },
   small() {
-    const zoom = (px, k, o = {}) => MK.smallMark(px, { ...o, size: px * k });
+    const zoom = (px, k, o = {}) => MK.smallOriginal(px, { ...o, size: px * k });
     let body = `<h2>Purpose-drawn at 16 and 24 px, not shrunk</h2>`;
     for (const dark of [false, true]) body += panel(dark, `<div class="sizes">${fig(zoom(16, 1), "16")}${fig(zoom(16, 2), "16 at 2x")}${fig(zoom(16, 8), "16 at 8x: every edge on a pixel")}${fig(zoom(24, 1), "24")}${fig(zoom(24, 2), "24 at 2x")}${fig(zoom(24, 8), "24 at 8x")}</div>`
-      + `<div class="sizes" style="margin-top:12px">${fig(T.gorilla({ cut: "head", size: 16, disc: false }), "The large head shrunk to 16")}${fig(T.gorilla({ cut: "head", size: 24, disc: false }), "...to 24")}${fig(zoom(16, 1), "Drawn for 16")}${fig(zoom(24, 1), "Drawn for 24")}</div>`);
-    body += `<p class="note">The small mark is the two-eyed head alone: the dome, the bandana's paper line, one paper bar for the brow, two eyes (a paper square with a one-pixel pupil at 16 px; with the pupil set inward at 24), the muzzle and the grin. Its edges land on whole pixels, so it stays crisp in a tab and in the system's own icon sizes.</p>`;
-    body += `<h2>In a browser tab</h2><div class="row">` + [false, true].map((dark) => `<div class="${dark ? "dk" : ""}"><div class="tabbar"><div class="tab on">${MK.smallMark(16, { ink: dark ? "#EDEDED" : "#111", paper: dark ? "#35363a" : "#fff" })}<span>GuerillaType: free typing practice</span></div><div class="tab"><span style="width:16px;height:16px;border-radius:50%;background:#9aa0a6;display:inline-block"></span><span>New tab</span></div></div><div class="urlbar">guerillatype.com</div></div>`).join("") + `</div>`;
+      + `<div class="sizes" style="margin-top:12px">${fig(MK.smallMark(16), "The two-eyed small mark of the second pass, 16 (set aside)")}${fig(MK.smallMark(24), "...and 24")}${fig(zoom(16, 1), "The original face, 16")}${fig(zoom(24, 1), "The original face, 24")}</div>`);
+    body += `<p class="note">With the owner's return to the original face, the small sizes are the original head drawn flat and cut close (no shading below 48 px), with the clearer eye; the second pass's purpose-drawn two-eyed small mark is shown for the record and set aside. A pixel-snapped redraw of the original profile at 16 px is the next step; this is today's drawing at that size.</p>`;
+    body += `<h2>In a browser tab</h2><div class="row">` + [false, true].map((dark) => `<div class="${dark ? "dk" : ""}"><div class="tabbar"><div class="tab on"><span class="vb${dark ? " vb--dark" : ""}" style="display:inline-flex">${MK.smallOriginal(16)}</span><span>GuerillaType: free typing practice</span></div><div class="tab"><span style="width:16px;height:16px;border-radius:50%;background:#9aa0a6;display:inline-block"></span><span>New tab</span></div></div><div class="urlbar">guerillatype.com</div></div>`).join("") + `</div>`;
     body += `<h2>As an app icon</h2>`;
-    const icons = (bg, ink, paper) => [180, 120, 60, 40].map((s) => `<span class="icon" style="width:${s}px;height:${s}px;background:${bg}">${s >= 60 ? MK.headMark(Math.round(s * 0.8)) : MK.smallMark(24, { size: Math.round(s * 0.8), ink, paper })}</span>`).join("");
+    const icons = (bg, ink, paper) => [180, 120, 60, 40].map((s) => `<span class="icon" style="width:${s}px;height:${s}px;background:${bg}">${s >= 60 ? MK.headMark(Math.round(s * 0.8)) : MK.smallOriginal(24, { size: Math.round(s * 0.8) })}</span>`).join("");
     body += `<div class="two">${panel(false, `<div class="sizes vb">${icons("#F1EFE9", "#111", "#fff")}</div><p class="note">Light: the head on warm paper, a rounded square (22 percent corners). Below 60 px the purpose-drawn small mark takes over.</p>`)}${panel(true, `<div class="sizes vb vb--dark">${icons("#1B1B1B", "#EDEDED", "#111")}</div><p class="note">Dark: the dark theme's tones, the same rounded square.</p>`)}</div>`;
     return sheet("The small mark", "A mark drawn for 16 and 24 px (the browser tab, the app icon, the header), not a shrunk large one.", body);
   },
@@ -171,7 +190,7 @@ const SHEETS = {
     for (const dark of [false, true]) {
       body += `<h2>Stances, ${dark ? "dark" : "light"}</h2>` + panel(dark, `<div class="sizes">${["typing", "cheering", "waving", "trophy", "reading", "desk"].map((id) => fig(R.rig(id, { size: 230 }), R.STANCES[id].name)).join("")}</div>`);
     }
-    body += `<p class="note">One rig draws every stance: a torso, two short legs, the two-eyed head on a neck pivot, and arms that turn at the shoulder and the elbow (the near arm in front of the body, the far arm behind). A stance is six angles, a nod and a lean; a held thing (the trophy, the book) is drawn in the hand's own frame and turns with it. At the desk the gorilla types on the quarters desk's keyboard, so it can sit in the room.</p>`;
+    body += `<p class="note">One rig draws every stance: a torso, two short legs, the original face's head on a neck pivot, and arms that turn at the shoulder and the elbow (the near arm in front of the body, the far arm behind). A stance is six angles, a nod and a lean; a held thing (the trophy, the book) is drawn in the hand's own frame and turns with it. At the desk the gorilla types on the quarters desk's keyboard, so it can sit in the room.</p>`;
     return sheet("Stances", "Typing, cheering, waving, holding a trophy, reading a book and sitting at the desk, from one rig in the shape language.", body);
   },
   "body-motion"() {
@@ -195,9 +214,9 @@ const SHEETS = {
     const clear = `<svg viewBox="0 0 520 260" width="520" height="260"><rect x="0" y="0" width="520" height="260" fill="none"/><rect x="40" y="40" width="440" height="180" fill="none" stroke="#C8372D" stroke-dasharray="5 4"/><rect x="80" y="80" width="360" height="100" fill="none" stroke="#9B9B9B"/>`
       + `<text x="56" y="34" font-size="12" fill="#C8372D">clear space: x on every side</text><text x="86" y="198" font-size="11" fill="#777">x = half the head's height</text></svg>`;
     let body = `<h2>Clear space and minimum sizes</h2><div class="two">${panel(false, `<div style="padding:30px"><div style="display:inline-block;padding:32px;outline:1.5px dashed #C8372D;position:relative"><span style="position:absolute;top:-22px;left:0;font-size:12px;color:#C8372D">clear space x on every side; x = half the head's height</span><div style="outline:1px solid #9B9B9B">${MK.lockup({ size: 64 })}</div></div></div>`)}`
-      + panel(false, `<div class="sizes">${fig(MK.smallMark(16), "16 px: the small mark")}${fig(MK.smallMark(24), "24 px: the small mark")}${fig(T.gorilla({ cut: "head", size: 32, disc: false }), "32 px: the head")}${fig(MK.mark({ size: 48 }), "48 px: the whole mark, simplest")}${fig(MK.mark({ size: 96 }), "96 px: the whole mark, full detail")}</div><p class="note">The clear space around the lockup is half the head's height on every side. Minimums: the small mark from 16 px; the head from 32 px; the whole mark from 48 px; the lockup's name never below 12 px.</p>`) + `</div>`;
+      + panel(false, `<div class="sizes">${fig(MK.smallOriginal(16), "16 px: the head, flat")}${fig(MK.smallOriginal(24), "24 px: the head, flat")}${fig(MK.headMark(32), "32 px: the head")}${fig(MK.mark({ size: 48 }), "48 px: the whole mark, simplest")}${fig(MK.mark({ size: 96 }), "96 px: the whole mark, full detail")}</div><p class="note">The clear space around the lockup is half the head's height on every side. Minimums: the small mark from 16 px; the head from 32 px; the whole mark from 48 px; the lockup's name never below 12 px.</p>`) + `</div>`;
     body += `<h2>The fixed-color logo and the customizable character</h2>`;
-    for (const dark of [false, true]) body += panel(dark, `<div class="sizes">${fig(MK.mark({ size: 220 }), "The logo: fixed. The theme's ink and paper, the mark's own bandana, the default keyboard")}${fig(MK.mark({ size: 220, band: "teal", set: "teal", hands: "rest" }), "A person's mascot: their bandana and keycaps")}${fig(MK.mark({ size: 220, band: "red", set: "camo", garment: "jacket", hands: "rest" }), "Dressed: a jacket and a keycap set")}${fig(T.character("orangutan-pads", { size: 160, band: "gold", items: ["aviators"] }), "A picture: any character")}</div>`);
+    for (const dark of [false, true]) body += panel(dark, `<div class="sizes">${fig(MK.mark({ size: 220 }), "The logo: fixed. The theme's ink and paper, the mark's own bandana, the default keyboard")}${fig(MK.mark({ size: 220, band: "teal", set: "teal", hands: "rest" }), "A person's mascot: their bandana and keycaps")}${fig(MK.mark({ size: 220, band: "red", set: "camo", garment: "jacket", hands: "rest" }), "Dressed: a jacket and a keycap set")}${fig(G.character("orangutan-pads", { size: 160, band: "gold" }), "A picture: any character")}</div>`);
     body += `<h2>Light and dark versions, and on a busy picture</h2>`;
     const photo = (img, dark) => `<div class="photo" style="background-image:url(/src/assets/img/backgrounds/${img})"><div class="${dark ? "dk-chip vb vb--dark" : "chip vb"}">${MK.lockup({ size: 56 })}</div></div>`;
     body += `<div class="two">${photo("lake-louise-1-wide.jpg", false)}${photo("mount-desert-fog-1-wide.jpg", true)}</div>`;
@@ -226,7 +245,7 @@ async function main() {
     await page.goto(`${base}/page/sheet.html`, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(250);
-    const out = join(HERE, `vector-best-2-${name}.png`);
+    const out = join(HERE, `vector-best-${name.startsWith("3-") ? name : "2-" + name}.png`);
     await page.screenshot({ path: out, fullPage: true });
     console.log("wrote", out);
   }

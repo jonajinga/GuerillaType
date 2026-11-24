@@ -44,7 +44,9 @@ export const EXPRESSIONS = {
      with its hook at the back, a firmer, lower brow, and eyes looking
      ahead with focus. Determined and capable; the open laugh is kept
      for a personal best. */
-  default:   { name: "Determined (the default)", today: "original", eye: { kind: "open", top: [0.24, 0.34], low: 0.18, pupil: [1.5, 0.3] }, brow: [0, 2.8, 2] },
+  default:   { name: "The original (the default)", today: "original", eye: { kind: "open", top: [0.1, 0.16], low: 0.14, pupil: [0.9, 0.2] }, brow: [0, 0, 0] },
+  // the second pass's default, kept for the comparison sheet
+  determined: { name: "Determined (second pass)", today: "original", eye: { kind: "open", top: [0.24, 0.34], low: 0.18, pupil: [1.5, 0.3] }, brow: [0, 2.8, 2] },
   grin:      { name: "Laugh (a personal best)", today: "grin", eye: { kind: "open", top: [0.08, 0.08], low: 0.26, pupil: [0.6, 0] }, brow: [0, -0.5, 0] },
   focused:   { name: "Focused", today: "determined", eye: { kind: "open", top: [0.16, 0.34], low: 0.14, pupil: [1.6, 0.3], iris: 0.95 }, brow: [0, 2.6, 5] },
   surprised: { name: "Surprised", today: "surprised", eye: { kind: "round", iris: 0.8 }, brow: [0, -4.5, -4] },
@@ -186,7 +188,16 @@ const G_FACE = Object.fromEntries(MARK_FACE.map(([id, , d]) => [id, d]));
 export const OPEN_BROW = [0, -4, -2.5];
 export const BROW_PIVOT = [366, 143];
 export const G_EYE = { cx: 388.6, cy: 152.6, w: 19, ht: 6, hb: 4.8, r: 3.7, tilt: -10 };
-const browT = (ex, base = OPEN_BROW, pv = BROW_PIVOT) => `translate(${base[0] + ex.brow[0]} ${base[1] + ex.brow[1]}) rotate(${base[2] + ex.brow[2]} ${pv[0]} ${pv[1]})`;
+/* The third pass (the owner: "I still like the original face's head,
+   chin, frown and nose"): the original's brow where it is, and an eye
+   that fits the original socket under it, a little clearer than the
+   sliver, with a pupil and a glint. */
+export const G_EYE0 = { cx: 389.2, cy: 155.3, w: 14, ht: 3.4, hb: 2.6, r: 2.3, tilt: -20 };
+export const FAR_EYE0 = { cx: 401.4, cy: 152.4, w: 5.6, ht: 2, hb: 1.5, r: 1.2, tilt: -32 };
+const NO_OPEN = [0, 0, 0];
+/* The head alone, for the rig: the body's outline kept to the head. */
+const HEAD_CLIP = "M226,78 C250,62 300,52 346,52 C394,52 430,90 432,150 C434,206 414,250 356,256 C318,258 282,236 268,196 C264,180 262,150 262,132 L226,128 Z";
+const browT = (ex, base = NO_OPEN, pv = BROW_PIVOT) => `translate(${base[0] + ex.brow[0]} ${base[1] + ex.brow[1]}) rotate(${base[2] + ex.brow[2]} ${pv[0]} ${pv[1]})`;
 /* Hand-drawn forms of the gorilla. */
 const CREST = "M298,93 C304,80 316,70 331,67.5 C340,66.5 347,68.5 352,72.5 C340,72 329,75 319,81 C311,86 304,91 298,93 Z";
 const ARM_LINE = "M361,258 C375,271 383,298 385.5,328 C387,347 384,362 378,373 C379.5,352 379.5,330 376,305 C373,285 368,269 361,258 Z";
@@ -208,14 +219,16 @@ export function gorillaBody(o = {}) {
   const ex = o.ex || EXPRESSIONS[o.expr || "default"] || EXPRESSIONS.default;
   const ink = tier ? "var(--vb-ink)" : "var(--vb-flat-ink)", paper = tier ? "var(--vb-paper)" : "var(--vb-flat-paper)";
   const iL = "var(--vb-ink-lo)";
+  const E = o.opened ? G_EYE : G_EYE0, base = o.opened ? OPEN_BROW : NO_OPEN;
   let s = form(BODY, "ink", tier, { flat: ink, lo: { W: 15, power: 1.15 }, hi: { W: 6, power: 1.4 }, extra: tier >= 2 ? `<path d="${CREST}" fill="var(--vb-ink-hi)"/>` + (cut === "whole" ? `<path d="${ARM_LINE}" fill="${iL}"/>` : "") : (tier === 1 && cut === "whole" ? `<path d="${ARM_LINE}" fill="${iL}"/>` : "") });
   if (tier >= 2) s += rim(BODY, 338, 152, 96, [250, 40, 430, 150]) + (cut === "whole" ? rim(BODY, 250, 300, 170, [90, 150, 300, 300], 14) : "");
+  if (o.afterBody) s += o.afterBody;
   if (tier >= 1) {
     s += cast(BAND, BODY, iL, 3, 7) + cast(G_FACE.muzzle, BODY, iL, 6, 12);
     if (cut === "whole") s += cast(KEYBOARD, BODY, iL, 10, 11);
     // the eye's hollow, and the brow's soft shadow falling into it
-    if (ex.eye.kind !== "happy") s += inside(BODY, SOCKET(G_EYE));
-    if (tier >= 2) s += softShade(BODY, ell(384, 146, 22, 10), 140, 156, 0.85);
+    if (ex.eye.kind !== "happy") s += inside(BODY, SOCKET(E));
+    if (tier >= 2) s += softShade(BODY, ell(386, 148, 20, 9), o.opened ? 140 : 145, o.opened ? 156 : 158, 0.85);
   }
   s += form(EAR, "paper", tier, { flat: paper, lo: 2.2 });
   s += bandana(o.band || "own", tier, { tail: o.tail || 0 });
@@ -224,9 +237,11 @@ export function gorillaBody(o = {}) {
   s += `<path d="${G_FACE.nose}" fill="${ink}"/><path d="${G_FACE["nostril-left"]}" fill="${ink}"/><path d="${G_FACE["nostril-right"]}" fill="${ink}"/><path d="${G_FACE.crease}" fill="${ink}"/>`;
   if (tier >= 2) s += `<path d="${ell(367.6, 166, 1.3, 4.5)}" fill="var(--vb-ink-hi)" transform="rotate(-18 367.6 166)"/>`;
   s += mouth(ex.today, tier);
-  s += eye(G_EYE, ex.eye, { ground: ink, tier, blink: o.blink || 0 }).svg;
-  s += `<g data-move="brow" transform="${browT(ex)}">` + form(G_FACE.brow, "paper", tier, { flat: paper, lo: { W: 4, power: 1 }, hi: { W: 3, power: 1.2 } }) + `</g>`;
-  if (cut === "whole") {
+  if (o.farEye && tier >= 1) s += eye(FAR_EYE0, ex.eye, { ground: ink, tier: Math.min(tier, 1), blink: o.blink || 0 }).svg;
+  s += eye(E, ex.eye, { ground: ink, tier, blink: o.blink || 0 }).svg;
+  s += `<g data-move="brow" transform="${browT(ex, base)}">` + form(G_FACE.brow, "paper", tier, { flat: paper, lo: { W: 4, power: 1 }, hi: { W: 3, power: 1.2 } }) + `</g>`;
+  if (o.noBody) { const id = uid("hc"); s = `<clipPath id="${id}"><path d="${HEAD_CLIP}"/></clipPath><g clip-path="url(#${id})">${s}</g>`; }
+  if (cut === "whole" && !o.noKeyboard) {
     // the keyboard is a made thing: an even bevel
     s += tier ? shape(KEYBOARD, "paper", { tier, lo: [7, 7], hi: [3, 3] }) + shape(KEYS_INK, "ink", { tier, hi: [1.5, 1.5] }) + MARK_KEYS.map(([x, y, w, h]) => shape(rect(x, y, w, h, 3), "ink", { tier, hi: [1.4, 1.4] })).join("")
       : `<path d="${KEYBOARD}" fill="${paper}"/><path d="${KEYS_INK}" fill="${ink}"/>` + MARK_KEYS.map(([x, y, w, h]) => `<path d="${rect(x, y, w, h, 3)}" fill="${ink}"/>`).join("");
@@ -300,11 +315,12 @@ export function characterBody(who, o = {}) {
     art.eyes.forEach((sp, k) => { s += eye(big(sp, k ? 1.18 : 1.14), ex.eye, { ground: sp.ground === "paper" ? paper : ink, groundKind: sp.ground, tier, blink: o.blink || 0 }).svg; });
   } else {
     const [dx, dy, k] = art.eyeAt;
-    s += eye({ ...G_EYE, cx: G_EYE.cx + dx, cy: G_EYE.cy + dy + 1, w: G_EYE.w * k * 0.96, ht: G_EYE.ht * k * 0.96, hb: G_EYE.hb * k * 0.96, r: G_EYE.r * k * 0.96 }, ex.eye, { ground: ink, tier, blink: o.blink || 0 }).svg;
+    const GE = o.opened ? G_EYE : G_EYE0;
+    s += eye({ ...GE, cx: GE.cx + dx, cy: GE.cy + dy + 1, w: GE.w * k * 0.96, ht: GE.ht * k * 0.96, hb: GE.hb * k * 0.96, r: GE.r * k * 0.96 }, ex.eye, { ground: ink, tier, blink: o.blink || 0 }).svg;
   }
   if (face.brow) {
     const [x0, y0, x1, y1] = bbox(face.brow.d);
-    s += `<g data-move="brow" transform="${browT(ex, cfg.open, [x0 + 8, (y0 + y1) / 2])}">` + form(face.brow.d, "paper", tier, { flat: paper, lo: { W: 3.6, power: 1 }, hi: { W: 2.6, power: 1.2 } }) + `</g>`;
+    s += `<g data-move="brow" transform="${browT(ex, o.opened ? cfg.open : NO_OPEN, [x0 + 8, (y0 + y1) / 2])}">` + form(face.brow.d, "paper", tier, { flat: paper, lo: { W: 3.6, power: 1 }, hi: { W: 2.6, power: 1.2 } }) + `</g>`;
   }
   return s;
 }
@@ -340,7 +356,7 @@ export const CHARACTERS = [
 export function faceLines({ open = true, size = 300 } = {}) {
   const ex = EXPRESSIONS.original;
   const st = `fill="none" stroke-linejoin="round"`;
-  const parts = ["brow", "cheek", "muzzle", "nose"].map((id) => id === "brow" && open ? `<g transform="${browT(ex)}"><path d="${G_FACE.brow}" ${st}/></g>` : `<path d="${G_FACE[id]}" ${st}/>`).join("");
+  const parts = ["brow", "cheek", "muzzle", "nose"].map((id) => id === "brow" && open ? `<g transform="${browT(ex, OPEN_BROW)}"><path d="${G_FACE.brow}" ${st}/></g>` : `<path d="${G_FACE[id]}" ${st}/>`).join("");
   const eyeD = open ? `<g transform="translate(${G_EYE.cx} ${G_EYE.cy}) rotate(${G_EYE.tilt})"><path d="${almond(G_EYE.w, G_EYE.ht, G_EYE.hb)}" ${st}/></g>` : `<path d="${G_FACE.eye}" ${st}/>`;
   return parts + eyeD;
 }

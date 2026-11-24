@@ -80,15 +80,15 @@ const today = (o) => markSvg({ cut: o.cut || "whole", face: G.EXPRESSIONS[o.expr
 const SIZES = [24, 32, 64, 128, 192, 256];
 
 const RULES = [
-  "<b>Silhouette first.</b> The head and body outline is the mark's, point for point. The face is opened inside it: the brow 4 units higher and turned up 2.5 degrees at the front, so the eye has a socket of its own.",
+  "<b>The original face.</b> The head outline, the chin and jaw, the brow with its frown and the nose are the mark's own, exactly as lib/og/picture.js draws them, in profile (the owner, 24 November 2026). Every refinement sits inside those shapes.",
   "<b>No outlines on a character.</b> Parts are told apart by tone. The one keyline is the theme's ink where two fixed colors meet (a colored bandana on warm hair), 5 units wide.",
   "<b>One light, upper left,</b> 37 degrees above the horizontal. Never a second light, except a lamp or a fire inside a scene, which only adds glow.",
   "<b>Shading follows the form.</b> A living thing's lo and hi bands widen where its surface turns from or toward the light and taper to points where it turns side-on. Made things (a keyboard, a frame, a shelf, a book) keep an even bevel, because that is what a made edge looks like.",
   "<b>Three tones per material</b> (hi, base, lo), all CSS custom properties with their own values in dark. A fixed color (a bandana, warm hair, fire, a book's cloth) makes its hi and lo by mixing toward warm white and deep brown, never black.",
   "<b>Gradients only where they earn it:</b> the rim light at the crown and shoulder (strong in dark, a whisper in light), the brow's shadow falling into the eye's hollow, a lamp's or a fire's glow, and window light. Nowhere else.",
-  "<b>The eye:</b> a white almond tilted with the face, an iris ring, a pupil, one glint at the iris's upper left and a tiny second glint at the lower right from 96 px, a lid of the face's own tone with its shadow on the eye, a lower lid that rises for a smile, and the hollow of the socket around it. The brow is drawn after the eye, so a lowered brow is the lid.",
-  "<b>Two eyes</b> (recommended, sheet 2-eyes): the head turned three-quarters toward us; the far eye 0.77 the near eye's width and a little shorter, tilted the other way; one brow ridge over both; items that sit on the eyes take two anchors.",
-  "<b>The default face</b> is determined, not cheerful: the original's closed smile with its hook and a thin band of teeth, a firm low brow, eyes looking ahead. The open laugh is for a personal best.",
+  "<b>The eye:</b> a white almond tilted with the face (the original's tilt and place), an iris ring, a pupil, one glint at the iris's upper left and a tiny second glint at the lower right from 96 px, a lid of the face's own tone with its shadow on the eye, a lower lid that rises for a smile, and the hollow of the socket around it. The brow is drawn after the eye, so a lowered brow is the lid.",
+  "<b>One eye, as the original.</b> The eye sits in the original socket under the original brow, a little clearer than the sliver, with a pupil and a glint. A far eye past the brow's front end is a sketch for large pictures only (sheet 3-original); the two-eyed head of sheet 2-eyes is set aside.",
+  "<b>The default face</b> is the original's: its closed smile and lip, its frown. The open laugh is for a personal best.",
   "<b>The brow</b> is one ridge with its hair along the lower edge. An expression only moves it and turns it about its back end.",
   "<b>The mouth:</b> filled shapes, never strokes. A closed smile is a crescent with tapered ends; an open mouth is ink with the teeth a paper band and the tongue the ink's hi tone; the lower lip its own crescent.",
   "<b>Corners:</b> living forms are all curves. Made things: 3 units in the mark's 512 box (the keys, the keyboard), 1 to 2.5 units in a scene's 400 box (furniture, frames, books). Points only at the brow's hair, a tail's tip, a flame's tip and a pennant's end.",

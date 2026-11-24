@@ -42,6 +42,7 @@ const BROW_PIVOT = [365, 132];
    band, the lower lip its own crescent. */
 const LIP = "M360,232 C370,235.5 386,235.5 396,231 C390,238 370,239 360,232 Z";
 const MOUTHS = {
+  get determined() { return this.default; },
   // the default: the original's closed smile, turned, with its hook at
   // the back of the mouth, a thin band of teeth and the lower lip
   default: { ink: "M336,186 C337,181 340,177 345,175 L348,177.4 C345.6,179.6 345,182.6 346,185.4 C356,196 372,201 388,200 C398,199 406,195 412,190 L414,195 C408,204 396,210 384,211 C366,212 350,205 342,194 C340,190.6 338,188 336,186 Z",

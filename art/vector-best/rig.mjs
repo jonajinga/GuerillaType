@@ -12,6 +12,7 @@ import { shape, rect, ell, r2, uid, inside } from "./shade.mjs";
 import { bandTones } from "./tokens.mjs";
 import { form } from "./chars2.mjs";
 import * as T from "./threeq.mjs";
+import * as G from "./chars2.mjs";
 
 const TORSO = "M168,214 C156,250 154,300 166,350 C178,392 220,406 262,406 C306,406 346,392 358,350 C370,300 364,246 348,214 C332,190 298,178 258,178 C220,178 184,190 168,214 Z";
 const CHEST = "M206,226 C222,214 246,212 262,220 C252,238 234,250 212,252 C204,246 202,236 206,226 Z M274,220 C292,212 318,214 332,228 C334,240 330,250 320,254 C300,252 284,240 274,220 Z";
@@ -62,7 +63,7 @@ export const STANCES = {
   bandana: { name: "Adjusting the bandana", N: [4, -6], F: [-150, -62], head: -4, lean: 0 },
 };
 
-const HEAD_AT = `translate(${JOINTS.neck[0] - 338 * 0.78} ${JOINTS.neck[1] - 238 * 0.78}) scale(.78)`;
+const HEAD_AT = `translate(${JOINTS.neck[0] - 342 * 0.9} ${JOINTS.neck[1] - 236 * 0.9}) scale(.9)`;
 
 /* The rig. s: a stance id or an object of angles. */
 export function rigBody(s, o = {}) {
@@ -75,7 +76,7 @@ export function rigBody(s, o = {}) {
   out += `<g data-joint="liftF" transform="translate(0 ${lift})">${arm("F", st.F, tier, st.propF ? PROPS[st.propF]("F") : "")}</g>`;
   out += form(LEG_L, "ink", tier, { flat: "var(--vb-flat-ink)", lo: { W: 10, power: 1 }, hi: { W: 4, power: 1.3 } }) + form(LEG_R, "ink", tier, { flat: "var(--vb-flat-ink)", lo: { W: 10, power: 1 }, hi: { W: 4, power: 1.3 } });
   out += form(TORSO, "ink", tier, { flat: "var(--vb-flat-ink)", lo: { W: 18, power: 1.1 }, hi: { W: 7, power: 1.3 }, extra: tier >= 2 ? `<path d="${CHEST}" fill="var(--vb-ink-hi)" fill-opacity=".55"/>` : "" });
-  out += `<g data-joint="head" transform="rotate(${st.head || 0} ${nx} ${ny})"><g transform="${HEAD_AT}">${T.gorillaBody({ cut: "head", noBody: true, tier, expr: o.expr || "default", band: o.band || "own", tail: o.tail || 0, blink: o.blink })}</g></g>`;
+  out += `<g data-joint="head" transform="rotate(${st.head || 0} ${nx} ${ny})"><g transform="${HEAD_AT}">${G.gorillaBody({ cut: "head", noBody: true, tier, expr: o.expr || "default", band: o.band || "own", tail: o.tail || 0, blink: o.blink })}</g></g>`;
   if (st.desk === "desk") out += deskFront();
   if (st.desk === "keyboard") out += lapKeyboard();
   if (st.chest === "book") out += chestBook();

@@ -7,6 +7,7 @@ import { MARK_HEAD } from "../../lib/og/picture.js";
 import { shape, inside, cast, rect, ell, r2, uid, poly, smooth } from "./shade.mjs";
 import { bandTones } from "./tokens.mjs";
 import { form, tierFor } from "./chars2.mjs";
+import * as G from "./chars2.mjs";
 import * as T from "./threeq.mjs";
 import { keyboard, CASE, KEY_RECTS } from "./keyboard.mjs";
 
@@ -16,28 +17,40 @@ const BODY = MARK_HEAD.find((p) => p[0] === "body")[2];
 function capsule([x0, y0], [x1, y1], w0, w1 = w0 * 0.86) {
   const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy), nx = -dy / l, ny = dx / l;
   const a = [x0 + nx * w0 / 2, y0 + ny * w0 / 2], b = [x1 + nx * w1 / 2, y1 + ny * w1 / 2], c = [x1 - nx * w1 / 2, y1 - ny * w1 / 2], d = [x0 - nx * w0 / 2, y0 - ny * w0 / 2];
-  return `M${r2(a[0])},${r2(a[1])} L${r2(b[0])},${r2(b[1])} A${r2(w1 / 2)},${r2(w1 / 2)} 0 0 1 ${r2(c[0])},${r2(c[1])} L${r2(d[0])},${r2(d[1])} Z`;
+  return `M${r2(a[0])},${r2(a[1])} L${r2(b[0])},${r2(b[1])} A${r2(w1 / 2)},${r2(w1 / 2)} 0 0 0 ${r2(c[0])},${r2(c[1])} L${r2(d[0])},${r2(d[1])} Z`;
 }
-/* A hand on the keys: the palm, the wrist back to the arm, four fingers
-   whose tips rest on keys, the thumb on the space bar. lift: one finger
-   (by its index) raised off the keys. */
-function hand({ palm, wrist, tips, bases, thumb, lift = -1 }, tier) {
-  const ink = tier ? "ink" : "ink";
-  const flat = "var(--vb-flat-ink)";
-  let s = form(wrist, ink, tier, { flat, lo: { W: 8, power: 1 }, hi: { W: 4, power: 1.3 } });
-  s += form(palm, ink, tier, { flat, lo: { W: 7, power: 1 }, hi: { W: 3.4, power: 1.3 } });
-  tips.forEach((t, i) => {
-    const tip = i === lift ? [t[0] + 2, t[1] - 11] : t;
-    s += `<g data-finger="${i}">` + form(capsule(bases[i], tip, 14.5, 12.6), ink, tier, { flat, lo: { W: 3.2, power: 1 }, hi: { W: 1.8, power: 1.2 } }) + `</g>`;
+/* A hand on the keys, drawn as a gorilla's hand seen from the back:
+   four thick fingers side by side, each a rounded column whose tip
+   rests on a key, a knuckle at its root and a crease across its middle;
+   the broad back of the hand over the finger roots with its row of
+   knuckles; the thumb along the side; the wrist back to the arm. lift:
+   one finger (by its index) raised off its key. */
+function finger(x, tipY, rootY, w, tier) {
+  const r = w / 2;
+  const d = `M${r2(x - r)},${r2(rootY)} V${r2(tipY + r)} A${r2(r)},${r2(r)} 0 0 1 ${r2(x + r)},${r2(tipY + r)} V${r2(rootY)} Z`;
+  let s = form(d, "ink", tier, { flat: "var(--vb-flat-ink)", lo: { W: 3.4, power: 0.9 }, hi: { W: 2.2, power: 1.2 } });
+  if (tier >= 1) s += `<path d="${rect(x - r + 2, (tipY + rootY) / 2 - 0.6, w - 4, 1.6, 0.8)}" fill="var(--vb-ink-lo)"/>`;
+  if (tier >= 2) s += `<path d="${ell(x - 1, tipY + r * 0.9, r * 0.5, r * 0.32)}" fill="var(--vb-ink-hi)" fill-opacity=".7"/>`;
+  return s;
+}
+function hand(h, tier, lift = -1) {
+  let s = form(h.wrist, "ink", tier, { flat: "var(--vb-flat-ink)", lo: { W: 7, power: 1 }, hi: { W: 3.4, power: 1.3 } });
+  h.fingers.forEach(([x, tip], i) => {
+    const t = i === lift ? tip - 11 : tip;
+    s += `<g data-finger="${i}">${finger(x, t, h.root, 13.6, tier)}</g>`;
   });
-  if (thumb) s += form(capsule(thumb[0], thumb[1], 15, 12.6), ink, tier, { flat, lo: { W: 3.2, power: 1 }, hi: { W: 1.8, power: 1.2 } });
+  s += form(h.back, "ink", tier, { flat: "var(--vb-flat-ink)", lo: { W: 8, power: 1 }, hi: { W: 4, power: 1.3 } });
+  if (tier >= 1) s += h.fingers.map(([x]) => `<path d="${ell(x, h.root + 1.4, 5.4, 2.6)}" fill="var(--vb-ink-hi)" fill-opacity="${tier >= 2 ? 0.4 : 0.3}"/>`).join("");
+  s += form(capsule(h.thumb[0], h.thumb[1], 15, 12.8), "ink", tier, { flat: "var(--vb-flat-ink)", lo: { W: 3.4, power: 1 }, hi: { W: 2, power: 1.2 } });
   return s;
 }
 export const HANDS = {
-  left: { palm: "M170,316 C168,302 180,294 196,293 C214,292 236,294 244,304 C250,314 244,330 226,334 C206,338 180,334 170,316 Z", wrist: "M150,318 C158,308 170,306 180,312 L184,334 C174,342 160,346 148,342 Z",
-    tips: [[182, 282], [204, 280], [226, 280], [248, 284]], bases: [[186, 302], [203, 299], [220, 299], [237, 303]], thumb: [[232, 324], [251, 331]] },
-  right: { palm: "M276,334 C274,322 288,314 306,313 C324,312 342,316 348,328 C352,340 344,352 326,354 C304,356 282,350 276,334 Z", wrist: "M342,334 C352,328 362,330 368,338 L370,360 C362,366 350,364 342,358 Z",
-    tips: [[266, 304], [288, 302], [310, 303], [331, 306]], bases: [[280, 323], [297, 319], [314, 319], [330, 323]], thumb: [[290, 342], [271, 335]] },
+  left: { fingers: [[182, 279], [196.5, 276], [211, 276.5], [225.5, 280]], root: 310,
+    back: "M170,310 C170,302 177,298 186,298 H222 C231,298 238,303 238,311 C238,324 228,334 210,336 C190,338 172,331 170,320 Z",
+    wrist: "M150,322 C156,310 166,306 176,310 L180,336 C170,344 158,346 148,340 Z", thumb: [[232, 322], [250, 334]] },
+  right: { fingers: [[268, 300], [282.5, 298], [297, 298.5], [311.5, 302]], root: 332,
+    back: "M256,332 C256,324 263,320 272,320 H308 C317,320 324,325 324,333 C324,346 314,356 296,358 C276,360 258,352 256,342 Z",
+    wrist: "M318,336 C328,328 342,328 352,336 L358,360 C348,366 330,364 318,356 Z", thumb: [[262, 346], [246, 354]] },
 };
 
 /* Garments on the torso: what shows of it beside the keyboard. */
@@ -83,11 +96,17 @@ function hat(id, tier) {
    extras (more SVG on top). */
 export function markBody(o = {}) {
   const tier = o.tier ?? 2;
-  let s = T.gorillaBody({ cut: "head", tier, expr: o.expr || "default", band: o.band || "own", blink: o.blink });
-  if (o.garment) s = s.replace(/(<g transform="translate\(-16 12\)">)/, garment(o.garment, tier) + "$1");
-  if (tier >= 1) s += cast(CASE, BODY, "var(--vb-ink-lo)", 9, 11);
-  s += keyboard({ set: o.set || "logo", tier, artisan: o.artisan, pressed: o.hands === "stroke" ? { 21: 1 } : null });
-  if (o.hands === "rest" || o.hands === "stroke") s += hand(HANDS.left, tier) + hand({ ...HANDS.right, lift: o.hands === "stroke" ? 0 : -1 }, tier);
+  let s;
+  if (o.view === "two") {
+    s = T.gorillaBody({ cut: "head", tier, expr: o.expr || "default", band: o.band || "own", blink: o.blink });
+    if (o.garment) s = s.replace(/(<g transform="translate\(-16 12\)">)/, garment(o.garment, tier) + "$1");
+    if (tier >= 1) s += cast(CASE, BODY, "var(--vb-ink-lo)", 9, 11);
+  } else {
+    // the original face: the mark's own head, chin, brow and nose
+    s = G.gorillaBody({ cut: "whole", noKeyboard: true, tier, expr: o.expr || "default", band: o.band || "own", blink: o.blink, opened: o.opened, farEye: o.farEye, afterBody: o.garment ? garment(o.garment, tier) : "" });
+  }
+  s += keyboard({ set: o.set || "logo", tier, artisan: o.artisan, pressed: o.hands === "stroke" ? { 17: 1 } : null });
+  if (o.hands === "rest" || o.hands === "stroke") s += hand(HANDS.left, tier) + hand(HANDS.right, tier, o.hands === "stroke" ? 0 : -1);
   if (o.hat === "santa") s += hat("santa", tier);
   if (o.extras) s += o.extras;
   if (o.lean) s = `<g transform="rotate(${o.lean} 256 452)">${s}</g>`;
@@ -105,6 +124,11 @@ export function mark(o = {}) {
 /* At 16 and 24 px the mark is not shrunk: it is the head alone, drawn
    on the pixel grid so its edges land on whole pixels: the dome, the
    bandana's paper line, the brow, two eyes, the muzzle and the grin. */
+/* The small sizes of the original face: the head drawn flat, with the
+   clearer eye, cut close. */
+export function smallOriginal(px, o = {}) {
+  return G.gorilla({ cut: "head", size: o.size || px, tier: 0, disc: false }).replace(/viewBox="[^"]*"/, 'viewBox="262 60 164 164"');
+}
 export function smallMark(px, o = {}) {
   const ink = o.ink || "var(--vb-flat-ink)", paper = o.paper || "var(--vb-flat-paper)", bg = o.bg;
   let s = bg ? `<rect width="${px}" height="${px}" rx="${o.rx || 0}" fill="${bg}"/>` : "";
@@ -141,5 +165,6 @@ export function lockup(o = {}) {
 /* The head alone, with no shoulders: for the lockup and the app icon. */
 export function headMark(h, o = {}) {
   const tier = o.tier ?? (h < 48 ? 0 : h < 96 ? 1 : 2);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="230 50 200 204" width="${Math.round(h * 200 / 204)}" height="${h}" aria-hidden="true">${T.gorillaBody({ cut: "head", noBody: true, tier, expr: o.expr || "default", band: o.band || "own" })}</svg>`;
+  if (o.view === "two") return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="230 50 200 204" width="${Math.round(h * 200 / 204)}" height="${h}" aria-hidden="true">${T.gorillaBody({ cut: "head", noBody: true, tier, expr: o.expr || "default", band: o.band || "own" })}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="226 50 210 210" width="${h}" height="${h}" aria-hidden="true">${G.gorillaBody({ cut: "head", noBody: true, tier, expr: o.expr || "default", band: o.band || "own" })}</svg>`;
 }
