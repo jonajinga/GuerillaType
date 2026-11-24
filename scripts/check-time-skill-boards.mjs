@@ -260,7 +260,9 @@ if (B && built && API) {
     const rows = await p.evaluate(() => ["time-typed", "skill"].map((t) => { const a = document.querySelector(`[data-hub-test="${t}"]`); return `${a.querySelector(".lb-hub__name").textContent} | ${a.querySelector("[data-hub-lead]").textContent.replace(/\s+/g, " ").trim()} | ${a.querySelector("[data-hub-count]").textContent} | ${a.getAttribute("href")}`; }));
     chk(rows[0] === `Time typed | 11st: BraveFinch, ${timeText(TIME[0].ms)} | 8 people | /leaderboards/?board=time-typed` && rows[1] === "Skill | 11st: BraveFinch, 9,800 XP | 8 people | /leaderboards/?board=skill",
       "the hub's two rows: leader with time or XP, how many, a link to the board", rows.join(" || "));
-    chk(asked.length === 1 && asked[0].path === "/lb/hub?lang=en", "still one request for the whole hub", asked.map((a) => a.path).join(", "));
+    /* The test boards' one request; the game boards (release 169) and the
+       endless boards (release 178) ask for their own rows. */
+    chk(asked.filter((a) => /^\/lb\/hub\b/.test(a.path)).length === 1 && asked.some((a) => a.path === "/lb/hub?lang=en") && asked.every((a) => /^\/lb\/(hub\?|games\/hub$|sequences\/hub$)/.test(a.path)), "still one request for the whole hub, beside the game and endless boards' own", asked.map((a) => a.path).join(", "));
     await ctx.close();
   }
   {
