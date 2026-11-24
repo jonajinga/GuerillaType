@@ -399,6 +399,8 @@ const PAGE_CSS_RULES = [
   [/^\/(404\.html|s\/|sw-reset\/)$/, "notfound"],
   [/^\/menu\//, "section"],
   [/^\/(endurance|long-run|dictation)\/$/, "tools"],
+  // The quiz modes (release quizzes): a setup list, then a prompt and a box.
+  [/^\/modes\/(capitals|elements|spelling-bee|word-chain)\/$/, "tools"],
   // Today's picks (src/today.njk): a short grouped list, as a section page is.
   [/^\/today\/$/, "section"],
   // The collections (src/collections.njk): a short grouped list too.

@@ -1,0 +1,132 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: quizPages
+  size: 1
+  alias: qz
+  addAllPagesToCollections: true
+permalink: "/modes/{{ qz.slug }}/"
+pageSlug: modes-quiz
+eleventyComputed:
+  title: "{{ qz.title }}"
+  description: "{{ qz.description }}"
+---
+{#- The quiz modes on /modes/ (release quizzes; puzzles/quizzes.js,
+    puzzles/chain.js, pages/quiz-page.js): Capitals, Element symbols,
+    Spelling bee and Word chain, a page each. The page opens on its
+    choices and Start, a setup page of the quiet redesign (plans/
+    quiet.md, decisions 2 and 3); a run takes the page's place, and its
+    results take the run's. How each works is told in the guide, behind
+    the information button. -#}
+{% import "partials/apple.njk" as apple %}
+<div class="section-page quiz-page" id="quiz" data-quiz="{{ qz.id }}"{% if qz.chain %} data-chain{% endif %}>
+  {{ apple.title(qz.title, { back: "More modes", backHref: "/modes/", info: { label: "About " + qz.title, guide: qz.guide }, lede: qz.lede }) }}
+
+  {#- The choices and Start. -#}
+  <form class="quiz-setup" id="quiz-setup" action="/modes/{{ qz.slug }}/" method="get">
+    <button type="submit" class="btn btn--primary btn--big btn--block" id="quiz-start">Start</button>
+    <div class="glist">
+      {%- if qz.picks.length or qz.lengths.length %}
+      <div class="glist__group">
+        <div class="glist__rows">
+          {%- if qz.picks.length %}
+          <label class="glist__row">
+            <span class="glist__label">{{ qz.pickLabel }}</span>
+            <select name="pick" id="quiz-pick">
+              {%- for p in qz.picks %}
+              <option value="{{ p.id }}"{% if loop.first %} selected{% endif %}>{{ p.label }}</option>
+              {%- endfor %}
+            </select>
+          </label>
+          {%- endif %}
+          {%- if qz.lengths.length %}
+          <label class="glist__row">
+            <span class="glist__label">Length</span>
+            <select name="length" id="quiz-length">
+              {%- for l in qz.lengths %}
+              <option value="{{ l.id }}"{% if loop.first %} selected{% endif %}>{{ l.label }}</option>
+              {%- endfor %}
+            </select>
+          </label>
+          {%- endif %}
+        </div>
+        <p class="glist__footnote quiz-best" id="quiz-best" aria-live="polite"></p>
+      </div>
+      {%- endif %}
+      {%- if qz.voice %}
+      <section class="glist__group" aria-labelledby="quiz-voice-title">
+        <h2 class="glist__title" id="quiz-voice-title">Voice</h2>
+        <ul class="glist__rows">
+          <li><button type="button" class="glist__row" id="quiz-sample"><span class="glist__label">Hear the voice</span></button></li>
+          <li><a class="glist__row" href="/settings/#spoken-words"><span class="glist__label">Voice and speed</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+        </ul>
+        <p class="glist__footnote" id="quiz-voice" role="status"></p>
+      </section>
+      {%- endif %}
+      {%- if qz.chain %}
+      <section class="glist__group quiz-rules" aria-labelledby="quiz-rules-title">
+        <h2 class="glist__title" id="quiz-rules-title">The rules</h2>
+        <p class="glist__footnote">Start draws the first letter. Each word starts with the last letter of the word before, and any word in the dictionary counts, once a chain. The chain ends when you press End, or after a minute with no key.</p>
+        <p class="glist__footnote quiz-best" id="quiz-best" aria-live="polite"></p>
+      </section>
+      {%- endif %}
+      <p class="glist__footnote quiz-credit">{{ qz.countText }}{% if qz.chain and site.accounts.enabled %} Signed in, your chain goes on the <a href="/leaderboards/games/?board=chain">Word chain board</a> when it ends.{% endif %}</p>
+    </div>
+  </form>
+  <p class="quiz-missing" id="quiz-missing" role="alert" hidden></p>
+
+  {#- A run: the prompt, the answer box, and what the last answer was. -#}
+  <section class="quiz-run" id="quiz-run" aria-labelledby="quiz-run-title" hidden>
+    <h2 class="visually-hidden" id="quiz-run-title">{{ qz.title }}</h2>
+    <p class="quiz-meter" id="quiz-meter" aria-hidden="true"><span id="quiz-where"></span><span id="quiz-clock"></span></p>
+    <div class="quiz-ask" id="quiz-ask">
+      <p class="quiz-ask__label" id="quiz-ask-label" aria-hidden="true"></p>
+      <p class="quiz-ask__prompt" id="quiz-prompt" aria-hidden="true"></p>
+      <p class="visually-hidden" id="quiz-said" aria-live="polite"></p>
+      <p class="quiz-ask__line" id="quiz-line"></p>
+    </div>
+    <form class="quiz-answer" id="quiz-form" autocomplete="off">
+      <label class="visually-hidden" for="quiz-input" id="quiz-input-label">{% if qz.chain %}Your next word{% else %}Your answer{% endif %}</label>
+      <input class="quiz-answer__input" id="quiz-input" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-describedby="quiz-said quiz-line">
+      <button type="submit" class="btn btn--primary quiz-answer__go" id="quiz-go">Enter</button>
+    </form>
+    <p class="quiz-status" id="quiz-status" role="status"></p>
+    {%- if qz.chain %}
+    <ol class="quiz-chain" id="quiz-chain" aria-label="Your chain"></ol>
+    {%- endif %}
+    <div class="quiz-acts">
+      {%- if qz.voice %}
+      <button type="button" class="btn" id="quiz-again" aria-keyshortcuts="Shift+Enter">{% inlineSvg "volume-2" %}<span>Say it again</span></button>
+      {%- endif %}
+      {%- if not qz.chain %}
+      <button type="button" class="btn" id="quiz-pass" aria-keyshortcuts="Control+Enter Meta+Enter">Pass</button>
+      {%- endif %}
+      <button type="button" class="btn" id="quiz-end" aria-keyshortcuts="Escape">End</button>
+    </div>
+  </section>
+
+  {#- The results. -#}
+  <section class="quiz-results" id="quiz-results" aria-labelledby="quiz-results-title" hidden>
+    <h2 class="quiz-results__title" id="quiz-results-title" tabindex="-1"></h2>
+    {% call apple.tiles({ id: "quiz-tiles", cls: "quiz-tiles" }) %}
+      {{ apple.tile("Right" if not qz.chain else "Words", '<span id="quiz-t1"></span>', "", '<span id="quiz-t1-sub"></span>') }}
+      {{ apple.tile("Time", '<span id="quiz-t2"></span>', "", '<span id="quiz-t2-sub"></span>') }}
+      {{ apple.tile("Accuracy" if not qz.chain else "Not counted", '<span id="quiz-t3"></span>', "", '<span id="quiz-t3-sub"></span>') }}
+    {% endcall %}
+    <p class="quiz-results__line" id="quiz-best-line"></p>
+    {%- if qz.chain and site.accounts.enabled %}
+    <p class="quiz-results__line" id="quiz-board-line" role="status" hidden></p>
+    {%- endif %}
+    <div class="glist quiz-review" id="quiz-review" hidden>
+      <section class="glist__group" aria-labelledby="quiz-review-title">
+        <h3 class="glist__title" id="quiz-review-title"></h3>
+        <ol class="glist__rows" id="quiz-review-rows"></ol>
+      </section>
+    </div>
+    <div class="ap-pair quiz-results__acts">
+      <button type="button" class="btn btn--primary" id="quiz-replay">Again</button>
+      <button type="button" class="btn" id="quiz-change">Change</button>
+    </div>
+  </section>
+</div>
+<script type="application/json" id="quiz-data">{{ qz | dump | safe }}</script>

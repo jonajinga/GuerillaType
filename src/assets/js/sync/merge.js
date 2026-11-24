@@ -300,6 +300,14 @@ export function maxTries(a, b) {
   }
   return out;
 }
+/* A best of a mode on /modes/: a typing mode's by its speed; a quiz's
+   and Word chain's (puzzles/quizzes.js, puzzles/chain.js) by their
+   score, which holds answers right or words and then time. */
+/* The bests of the modes on /modes/: a quiz's by its score, mental
+   math's by problems right a minute (pages/puzzle-run.js), the rest by
+   speed. */
+export const puzzleRank = (r) => (r && r.score != null ? r.score : r && r.ppm != null ? r.ppm : r && r.wpm);
+export const mergePuzzleBests = (a, b) => maxByField(a, b, puzzleRank);
 export function maxByField(a, b, field = "wpm") {
   const out = {};
   for (const k of keysOf(a, b)) {
@@ -311,15 +319,11 @@ export function maxByField(a, b, field = "wpm") {
   }
   return out;
 }
-/* The bests of the modes on /modes/: by speed, but mental math's by
-   problems right a minute (pages/puzzle-run.js). */
-const isMathBest = (k) => k === "math" || k.startsWith("math:");
-const part = (m, keep) => Object.fromEntries(Object.entries(obj(m)).filter(([k]) => keep(k)));
-export function mergePuzzleBests(a, b) {
-  return { ...maxByField(part(a, (k) => !isMathBest(k)), part(b, (k) => !isMathBest(k))), ...maxByField(part(a, isMathBest), part(b, isMathBest), "ppm") };
-}
+/* field: the name of the number that ranks two records, or a function
+   that reads it from one. */
 function betterRecord(y, x, field) {
-  if (num(y[field]) !== num(x[field])) return num(y[field]) > num(x[field]);
+  const v = typeof field === "function" ? (r) => num(field(r)) : (r) => num(r[field]);
+  if (v(y) !== v(x)) return v(y) > v(x);
   if (str(y.at) !== str(x.at)) return !!str(y.at) && (!str(x.at) || str(y.at) < str(x.at));
   return JSON.stringify(y) < JSON.stringify(x);
 }
@@ -805,7 +809,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
     dailies = mergeDailies(dailies, r.dailyChallenges);
     yearText = maxByField(yearText, r.yearText);
     enduranceBests = maxByField(enduranceBests, r.enduranceBests);
-    puzzleBests = mergePuzzleBests(puzzleBests, r.puzzleBests);
+    puzzleBests = maxByField(puzzleBests, r.puzzleBests, puzzleRank);
     lessonBests = maxByField(lessonBests, r.lessonBests);
     achievements = unionSet(achievements, r.achievements);
     achievementDates = earliestDates(achievementDates, obj(r.achievementDates));

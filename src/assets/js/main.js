@@ -462,6 +462,9 @@ const map = {
   drills: () => import("./pages/drills-boot.js" + _v),
   wordlists: () => import("./pages/wordlists-boot.js" + _v),
   custom: () => import("./pages/custom-boot.js" + _v),
+  /* The quiz modes on /modes/ (release quizzes): Capitals, Element
+     symbols, Spelling bee and Word chain, a page each. */
+  "modes-quiz": () => import("./pages/quiz-page.js" + _v),
   /* These two also open over any page (panel-links.js, panels.js), so
      their modules wait to be called. */
   settings: () => import("./pages/settings-boot.js" + _v).then((m) => m.mountSettings()),

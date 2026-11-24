@@ -56,9 +56,9 @@ function fill(data) {
       const mark = span(rank <= 3 ? `lb__medal lb__medal--${rank}` : "lb-hub__place", String(rank));
       mark.setAttribute("aria-hidden", "true");
       r.lead.replaceChildren(mark, span("visually-hidden", `${ordinal(rank)}: `), codenameNode(l.handle, l.rankNo, "lb-hub__who"), document.createTextNode(", "),
-        span("lb-hub__speed", scoreText(top.b.board, l.score)), document.createTextNode(`, ${modeName(top.b)}`));
+        span("lb-hub__speed", scoreText(top.b.board, l.score)), document.createTextNode(top.b.only ? "" : `, ${modeName(top.b)}`));
     } else {
-      r.lead.replaceChildren(document.createTextNode(GAME_BOARDS[top.b.board].daily ? "No rounds yet today. Be the first." : "No rounds yet this week. Be the first."));
+      r.lead.replaceChildren(document.createTextNode(GAME_BOARDS[top.b.board].daily ? "No rounds yet today. Be the first." : top.b.board === "chain" ? "No chains yet this week. Be the first." : "No rounds yet this week. Be the first."));
     }
     const n = Number(top.d.total) || 0;
     r.count.textContent = n ? `${n.toLocaleString("en-US")} ${n === 1 ? "person" : "people"}` : "";

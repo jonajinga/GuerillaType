@@ -46,6 +46,9 @@ export const PAGES = [
      sentence of a usual length (release 105). */
   { slug: "dictation", url: "/dictation/", builds: BOTH, steady: { "#dictation-voice": "The English voice on this device is Samantha." } },
   { slug: "modes", url: "/modes/", builds: BOTH },
+  /* The quiz modes (release quizzes): one template, four pages; Capitals
+     opens on its choices and Start. */
+  { slug: "modes-quiz", url: "/modes/capitals/", builds: BOTH },
   { slug: "custom", url: "/custom/", builds: BOTH },
   /* Learn */
   { slug: "lessons", url: "/lessons/", builds: BOTH },

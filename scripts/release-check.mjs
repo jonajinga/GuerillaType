@@ -279,6 +279,9 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
   /* Camps (plans/guerrilla-theme.md, item 7): with accounts the page
      against a stand-in service, and without them nothing of it. */
   "camps",
+  /* The quiz modes and Word chain (release quizzes): every page is in
+     both builds, and Word chain's board only in the one with accounts. */
+  "quizzes",
   /* A book's page and an author's, the Apple way (plans/apple-sitewide.md,
      phase 1): every sentence on them must be true in both builds. */
   "book-page",

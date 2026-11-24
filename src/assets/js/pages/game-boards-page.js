@@ -33,6 +33,7 @@ const HOW = {
   replay: "The server draws each round again from its ticket and plays its keys on the game's rules, so every score here is its own.",
   race: "The server works out each speed again from the times of the keys, and takes only a win over the ghost.",
   bounds: "The server checks that each score is one its keys could earn, typed at a person's speed, in the time the mode allows. It cannot play the round again, since where the words fell is not kept.",
+  chain: "The server draws each chain's first letter again from its ticket and types its keys again into words, each checked against the same dictionary, so every count here is its own.",
 };
 const WINDOW_NAMES = { week: "This week", day: "Today", all: "All time" };
 
@@ -41,6 +42,8 @@ const find = (id) => {
   return null;
 };
 const modeName = (b) => (b.ghost ? speedText(b.ghost, UNIT) : b.label);
+/* "Ciphers, Sprint"; a game's one board (Word chain) by the game alone. */
+const boardName = (f) => (f.b.only ? f.g.title : `${f.g.title}, ${modeName(f.b)}`);
 
 let board = (() => { const b = new URLSearchParams(location.search).get("board"); return gameBoard(b) && find(b) ? b : (games[0] && games[0].boards[0].board) || "ciphers-classic"; })();
 let win = (() => { const w = new URLSearchParams(location.search).get("window"); return (gameBoard(board).windows || []).includes(w) ? w : gameBoard(board).windows[0]; })();
@@ -62,7 +65,7 @@ function paintControls() {
   const windows = GAME_BOARDS[board].windows;
   el.window.replaceChildren(...windows.map((w) => { const o = document.createElement("option"); o.value = w; o.textContent = WINDOW_NAMES[w]; return o; }));
   el.window.value = win;
-  el.heading.textContent = `${f.g.title}, ${modeName(f.b)}`;
+  el.heading.textContent = boardName(f);
   el.sub.textContent = WINDOW_NAMES[win];
   /* A game's first mode is its page with no mode in the address. */
   el.play.href = f.g.url + (f.b.mode === f.g.boards[0].mode ? "" : `?mode=${encodeURIComponent(f.b.mode)}`);
