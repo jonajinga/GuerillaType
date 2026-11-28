@@ -265,7 +265,7 @@ console.log("\n## F. The site's source");
   const open = news.replace(/\{% if site\.accounts\.enabled -%\}[\s\S]*?\{% endif -%\}/g, "");
   chk(/^date: 2026-11-24$/m.test(news) && !/\b(leader)?boards?\b|\bserver\b/i.test(open) && /\{% if site\.accounts\.enabled -%\}\n- New: Every endless run and its sudden death has a leaderboard/.test(news), "What's new: the boards' line only with accounts");
   const now = read("src/changelog/release-182.md");
-  chk(/^date: 2026-11-24$/m.test(now) && !/\b(leader)?boards?\b|\bserver\b/i.test(now.replace(/\{% if site\.accounts\.enabled -%\}[\s\S]*?\{% endif -%\}/g, "")), "What's new of release 182: no board outside the accounts build");
+  chk(/^date: 2026-11-28$/m.test(now) && !/\b(leader)?boards?\b|\bserver\b/i.test(now.replace(/\{% if site\.accounts\.enabled -%\}[\s\S]*?\{% endif -%\}/g, "")), "What's new of release 182: no board outside the accounts build");
   chk(/id="pi-day-line" hidden/.test(read("src/index.njk")) && /<a href="\/practice\/\?mode=pi">Type pi<\/a>/.test(read("src/index.njk")) && /getMonth\(\)===2&&d\.getDate\(\)===14/.test(read("src/index.njk")), "the home page's Pi Day line shows on March 14 alone, and links to the new address");
   const words = [guide, news, now, page, read("src/leaderboards-endless.njk"), modes, read("src/_includes/partials/practice/shell/endless.njk"), read("src/_includes/partials/practice/shell/mode-pick.njk")].join("\n").replace(/\{#[\s\S]*?#\}/g, "");
   chk(!DASH.test(words) && !/\bApple\b/.test(words), "no dash, and no Apple, in their words");

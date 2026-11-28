@@ -307,7 +307,7 @@ console.log("\n## F. The site's source");
   chk(/\{% if site\.accounts\.enabled %\} Signed in, a chain goes on the \[Word chain board\]/.test(quizPart) && !/board/i.test(quizPart.replace(/\{% if site\.accounts\.enabled %\}[\s\S]*?\{% endif %\}/g, "")), "the guide names the board only with accounts");
   chk(/\*\*Word chain\.\*\*/.test(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md")) && /a run of Word chain, asks the account service/.test(read("src/privacy.md")), "Game boards says how a chain is checked, and the privacy page that it posts as a round does");
   const labels = (await import("../src/_data/changeLabels.js")).default.labels.map((l) => l.id);
-  for (const [n, date, board] of [[177, "2026-11-24", true], [183, "2026-11-24", false]]) {
+  for (const [n, date, board] of [[177, "2026-11-24", true], [183, "2026-11-28", false]]) {
     const entry = read(`src/changelog/release-${n}.md`);
     const fm = (entry.match(/^labels: \[([^\]]+)\]$/m) || [, ""])[1].split(",").map((s) => s.trim());
     const lines = entry.split("\n").filter((l) => l.startsWith("- "));
