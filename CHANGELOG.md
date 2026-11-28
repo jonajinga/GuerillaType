@@ -17,9 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 189: Choosing a mode on a phone (2026-11-28)
+
+The owner's report of November 28, 2026, on an iPhone: in the Test sheet, pressing a mode in the Mode list did nothing ("choosing does nothing"); and the list opened under the row as two uneven columns, 1,323 px long, pushing the test's own choices away. The owner's approved Mode Picker Design:
+
+- The Mode row (one line: Mode, the mode's name and a chevron) opens a page of its own inside the sheet: the first page slides left in 250 ms (none with reduced motion) and the Mode page slides in, with Test at its top left, Mode as its title, and one column below, grouped as the panel is (src/_data/modePanel.js), each group a rounded list, each row a 44 px button on one line, a check on the current mode, scrolling on its own.
+- Each row is a button, not a link, with its handler on the button itself; it chooses the mode by applyChoice (the eight tests), chooseSeq (endless runs) or chooseQuiz (quizzes), closes the sheet and starts the test; a mode this page does not type opens its address once the sheet has closed. The document's pointerdown and the group's focusout never see it.
+- Escape on the Mode page goes back; focus moves to Back when it opens and to the Mode row when it closes. The Mode page is labelled Mode and the current row has aria-current.
+- On a computer the bar's Mode button and its panel are as they were. check-mode-bar's section E follows the new design and section S tests it at 390 by 844 with touch.
+
 ## Release 188: Quieter menus (2026-11-28)
 
-The owner's design of November 28, 2026: the header's menus show less, in his order, and gear moves to You.
+The owner's design of November 28, 2026: the header's menus show less, in the owner's order, and gear moves to You.
 
 - The sections run Practice, Compete (with accounts), Library, Play, Learn in the header, the phone's bar and menu; the footer's directory runs Practice, Play and Compete, Library, Learn, The site.
 - Each header menu (src/_data/navigation.js, `panel` and `at` on an item) holds two large places, four or five rows, and a last row: "Everything in <section>", which opens /menu/<section>/ and keeps every link; Play's last row is All games. Check-menu-coverage now counts the panels from the data and checks that every item of every section is on its section's page, in both builds, and that no panel link wraps at 1024 and 1440 px.

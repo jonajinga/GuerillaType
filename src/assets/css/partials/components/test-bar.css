@@ -221,7 +221,13 @@ html[data-bg-sound] .test-bar__sound{display:none}
 .mode-sheet .mode-pick{display:block;width:100%}
 .mode-sheet .mode-pick__btn{display:flex;width:100%;justify-content:space-between}
 .mode-sheet .mode-pick__label{position:static;width:auto;height:auto;margin:0 auto 0 0;overflow:visible;clip:auto}
-.mode-sheet .mode-pick__panel{position:static;width:100%;max-height:none;box-shadow:none;padding:var(--space-2) 0}
+/* Release 189: the row is one line, Mode at the left, the mode's name and a
+   chevron at the right; it opens the sheet's Mode page (pages/practice.css),
+   and the panel under it is for a computer's bar. */
+.mode-sheet .mode-pick__panel{display:none}
+.mode-sheet .mode-bar .mode-pick__btn{gap:var(--space-2);padding-inline:var(--space-4);white-space:nowrap}
+.mode-sheet .mode-pick__name{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--fg-2);font-weight:var(--fw-regular,400)}
+.mode-sheet .mode-pick__btn .icon{width:18px;height:18px;transform:rotate(-90deg)}
 /* In the bar, the mode's name shows only for a mode from More modes;
    hidden, it gives the group after it no gap or line, so a word test's
    bar is as wide as it was before release 182 (check-combinations: at

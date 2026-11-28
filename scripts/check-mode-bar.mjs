@@ -88,6 +88,17 @@
         sheet opens, and Escape closing it with focus back on the mode
         button. From 768 px it still rises from the bottom.
 
+     S. The sheet's Mode page (release 189; the owner's report of November
+        28, 2026, "choosing does nothing", on his iPhone, and his approved
+        Mode Picker Design). At 390 by 844 with touch: the Mode row is one
+        line and names the mode; a press slides in a page of its own with
+        Test at its top left, Mode as its title and one column of buttons
+        (not links), grouped as the panel is, 44 px each on one line, the
+        current one marked; a press on a test, an endless run, a quiz and a
+        More mode that reloads each changes the mode and closes the sheet;
+        Back and Escape return to the first page, with focus on the Mode
+        row; no wrap or sideways scroll at 360, 390 and 430.
+
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-mode-bar.mjs
           (npm run mode-bar; needs _site served, an OG_SKIP=1 build is fine) */
 import { chromium } from "./lib/gate-browser.mjs";
@@ -532,10 +543,13 @@ for (const path of ["/", "/practice/"]) {
     return { pick: !!pick && pick.offsetParent !== null, name: pick ? pick.querySelector("#tt-mode-pick-name").textContent : "", grid: !!grid && getComputedStyle(grid).display !== "none" };
   });
   chk(r187.pick && r187.name === "Time" && !r187.grid, "E. release 187: the sheet's first choice is the Mode row, naming the test, and no grid of tests", JSON.stringify(r187));
-  /* Release 187: a test is chosen from the Mode row's panel. */
+  /* Release 187: a test is chosen from the Mode row. Release 189 (the
+     owner's report of November 28, 2026, "choosing does nothing", and his
+     approved Mode Picker Design): the row opens the sheet's Mode page, and
+     a test is a button on it (section S). */
   await p.tap("#tt-mode-sheet #tt-mode-pick");
-  await p.waitForTimeout(150);
-  await p.tap('#tt-mode-sheet [data-mode-row="words"]');
+  await p.waitForTimeout(400);
+  await p.tap('#tt-mode-sheet #tt-mode-page [data-mode-row="words"]');
   await p.waitForTimeout(700);
   await ready(p);
   chk(!(await isOpen()) && (await query(p)).mode === "words" && await p.evaluate(() => document.getElementById("tt-mode-summary-text").textContent) === "Words · 25", "E. a choice closes it, starts that test, and the button says so", JSON.stringify(await query(p)));
@@ -1060,6 +1074,171 @@ for (const path of ["/", "/practice/"]) {
       const after = await look();
       chk(await p.evaluate(() => !document.getElementById("tt-results").hidden) && after.acts.every((x) => !x) && after.modeSeen, "Q. End test shows the card, the run's line is empty again, and the mode controls are back", JSON.stringify({ acts: after.acts, modes: after.modeSeen }));
     }
+    await ctx.close();
+  }
+}
+
+/* ── S: the sheet's Mode page (release 189) ─────────────────────── */
+{
+  console.log("\nS. the sheet's Mode page, on a phone with touch (the owner's report of November 28, 2026: choosing does nothing)");
+  const openPage = async (p) => {
+    await p.tap("#tt-mode-summary");
+    await p.waitForSelector("#tt-mode-sheet[open]", { timeout: 5000 });
+    await p.waitForTimeout(350);
+    await p.tap("#tt-mode-sheet #tt-mode-pick");
+    await p.waitForTimeout(450);
+  };
+  const isOpen = (p) => p.evaluate(() => document.getElementById("tt-mode-sheet").open);
+  const modeNow = (p) => p.evaluate(() => (window.__tt && window.__tt.mode) || new URLSearchParams(location.search).get("mode"));
+  /* The page itself, and the row. */
+  {
+    const ctx = await browser.newContext(PHONE);
+    const p = await ctx.newPage();
+    const errs = [];
+    p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+    await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
+    await ready(p);
+    await p.tap("#tt-mode-summary");
+    await p.waitForSelector("#tt-mode-sheet[open]", { timeout: 5000 });
+    await p.waitForTimeout(350);
+    const row = await p.evaluate(() => {
+      const b = document.getElementById("tt-mode-pick"), r = b.getBoundingClientRect();
+      const label = b.querySelector(".mode-pick__label").getBoundingClientRect(), name = b.querySelector("#tt-mode-pick-name").getBoundingClientRect(), icon = b.querySelector(".icon").getBoundingClientRect();
+      const tops = new Set([label, name, icon].map((q) => Math.round(q.top + q.height / 2)));
+      return { h: Math.round(r.height), label: b.querySelector(".mode-pick__label").textContent.trim(), name: b.querySelector("#tt-mode-pick-name").textContent.trim(), says: b.getAttribute("aria-label"), oneLine: [...tops].every((t) => Math.abs(t - [...tops][0]) <= 2), order: label.left < name.left && name.right <= icon.left + 1, leftPad: Math.round(label.left - r.left), rightEdge: Math.round(r.right - icon.right) };
+    });
+    chk(row.h >= 44 && row.label === "Mode" && row.name === "Time" && /Mode: Time/.test(row.says) && row.oneLine && row.order && row.leftPad >= 8 && row.rightEdge >= 8, "S. the Mode row is one line: Mode at the left, the name and a chevron at the right, and says its value", JSON.stringify(row));
+    await p.tap("#tt-mode-sheet #tt-mode-pick");
+    await p.waitForTimeout(450);
+    const pg = await p.evaluate(() => {
+      const s = document.getElementById("tt-mode-sheet"), page = document.getElementById("tt-mode-page"), pr = page.getBoundingClientRect(), sr = s.getBoundingClientRect();
+      const back = document.getElementById("tt-mode-page-back"), br = back.getBoundingClientRect();
+      const rows = [...page.querySelectorAll("button[data-mode-row]")];
+      const groups = [...page.querySelectorAll(".mode-list__group")].map((g) => g.querySelector("h3").textContent.trim());
+      const cv = document.createElement("canvas").getContext("2d");
+      const cut = rows.filter((r) => { const n = r.querySelector(".mode-list__name"); return n.scrollWidth > n.clientWidth + 1 || n.getClientRects().length !== 1; }).map((r) => r.textContent.trim());
+      const cur = page.querySelectorAll('[aria-current="true"]');
+      const list = document.getElementById("tt-mode-page-list");
+      const ck = cur[0] && getComputedStyle(cur[0].querySelector(".icon")).visibility;
+      return {
+        open: s.dataset.page === "mode", covers: Math.abs(pr.left - sr.left) <= 1 && Math.abs(pr.width - sr.width) <= 1, labelled: page.getAttribute("role") === "group" && document.getElementById(page.getAttribute("aria-labelledby")).textContent.trim() === "Mode",
+        back: back.textContent.trim(), isButton: back.tagName === "BUTTON", backH: Math.round(br.height), backLeft: Math.round(br.left - pr.left), title: document.getElementById("tt-mode-page-title").textContent.trim(),
+        rows: rows.length, tags: [...new Set(rows.map((r) => r.tagName + r.getAttribute("type")))], links: page.querySelectorAll("a").length,
+        minH: Math.min(...rows.map((r) => r.getBoundingClientRect().height)), maxH: Math.max(...rows.map((r) => r.getBoundingClientRect().height)),
+        groups, cut, cur: cur.length, curId: cur[0] && cur[0].dataset.modeRow, ck, scrolls: list.scrollHeight > list.clientHeight + 1, listOnlyScroll: s.scrollHeight <= s.clientHeight + 1,
+        mainInert: document.getElementById("tt-mode-sheet-main").inert, pageInert: page.inert, focus: document.activeElement && document.activeElement.id, expanded: document.getElementById("tt-mode-pick").getAttribute("aria-expanded"),
+        lefts: new Set(rows.map((r) => Math.round(r.getBoundingClientRect().left))).size,
+      };
+    });
+    chk(pg.open && pg.covers && pg.labelled && pg.mainInert && !pg.pageInert, "S. a press on the Mode row opens a page of its own, labelled Mode, over the sheet's first page", JSON.stringify(pg));
+    chk(pg.isButton && pg.back === "Test" && pg.title === "Mode" && pg.backH >= 44 && pg.backLeft < 24 && pg.focus === "tt-mode-page-back", "S. it has Test at its top left (a button) and Mode as its title, and focus is on Back", JSON.stringify({ b: pg.back, t: pg.title, h: pg.backH, l: pg.backLeft, f: pg.focus }));
+    chk(pg.rows >= 30 && pg.tags.length === 1 && pg.tags[0] === "BUTTONbutton" && pg.links === 0 && pg.minH === 44 && pg.maxH === 44 && pg.cut.length === 0 && pg.lefts === 1, "S. one column of buttons, none a link, each 44 px and one line", JSON.stringify({ rows: pg.rows, tags: pg.tags, links: pg.links, minH: pg.minH, maxH: pg.maxH, cut: pg.cut, lefts: pg.lefts }));
+    chk(JSON.stringify(pg.groups.slice(0, 2)) === JSON.stringify(["Tests", "Words and sayings"]) && pg.groups.includes("Endless runs") && pg.groups.includes("Quizzes"), "S. grouped as the panel is: Tests first, then More modes' groups", JSON.stringify(pg.groups));
+    chk(pg.cur === 1 && pg.curId === "time" && pg.ck === "visible", "S. the current mode has aria-current and a check", JSON.stringify({ cur: pg.cur, id: pg.curId, ck: pg.ck }));
+    chk(pg.scrolls && pg.listOnlyScroll, "S. the list scrolls on its own", JSON.stringify({ scrolls: pg.scrolls, sheet: pg.listOnlyScroll }));
+    /* Back returns, with focus on the Mode row. */
+    await p.tap("#tt-mode-page-back");
+    await p.waitForTimeout(450);
+    const back = await p.evaluate(() => ({ page: document.getElementById("tt-mode-sheet").dataset.page || "", open: document.getElementById("tt-mode-sheet").open, focus: document.activeElement && document.activeElement.id, expanded: document.getElementById("tt-mode-pick").getAttribute("aria-expanded"), pageInert: document.getElementById("tt-mode-page").inert, mainInert: document.getElementById("tt-mode-sheet-main").inert }));
+    chk(back.page === "" && back.open && back.focus === "tt-mode-pick" && back.expanded === "false" && back.pageInert && !back.mainInert, "S. Test goes back to the sheet's first page, with focus on the Mode row", JSON.stringify(back));
+    /* Escape on the page goes back; a second one closes the sheet. */
+    await p.tap("#tt-mode-sheet #tt-mode-pick");
+    await p.waitForTimeout(450);
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(450);
+    const esc = await p.evaluate(() => ({ page: document.getElementById("tt-mode-sheet").dataset.page || "", open: document.getElementById("tt-mode-sheet").open, focus: document.activeElement && document.activeElement.id }));
+    chk(esc.page === "" && esc.open && esc.focus === "tt-mode-pick", "S. Escape on the Mode page goes back to the first page, and the sheet stays", JSON.stringify(esc));
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(450);
+    chk(!(await isOpen(p)), "S. Escape on the first page closes the sheet");
+    /* The keyboard: Tab reaches the rows, Enter chooses. */
+    await p.tap("#tt-mode-summary");
+    await p.waitForSelector("#tt-mode-sheet[open]", { timeout: 5000 });
+    await p.waitForTimeout(350);
+    await p.focus("#tt-mode-pick");
+    await p.keyboard.press("Enter");
+    await p.waitForTimeout(450);
+    await p.keyboard.press("Tab");
+    const tabbed = await p.evaluate(() => { const a = document.activeElement; return { row: !!(a && a.matches("#tt-mode-page [data-mode-row]")), id: a && a.dataset.modeRow }; });
+    chk(tabbed.row, "S. Tab moves from Back to the rows", JSON.stringify(tabbed));
+    await p.focus('#tt-mode-page [data-mode-row="zen"]');
+    await p.keyboard.press("Enter");
+    await p.waitForTimeout(800);
+    await ready(p);
+    chk(!(await isOpen(p)) && (await modeNow(p)) === "zen", "S. Enter on a row chooses it, from the keyboard", JSON.stringify({ mode: await modeNow(p) }));
+    chk(errs.length === 0, "S. no page errors", errs.join(" | "));
+    await ctx.close();
+  }
+  /* Each kind of row, pressed by touch: the mode changes and the sheet closes. */
+  const KINDS = [
+    ["a test", "/practice/?mode=time&duration=30", "words", (m) => m === "words", (p) => p.evaluate(() => new URLSearchParams(location.search).get("mode") === "words" || window.__tt.mode === "words")],
+    ["an endless run", "/practice/?mode=time&duration=30", "pi", (m) => m === "pi" || m === "seq", (p) => p.evaluate(() => document.getElementById("tt-mode-bar").dataset.mode === "seq" && document.getElementById("tt-mode-pick-name").textContent.trim() === "Pi")],
+    ["a quiz", "/practice/?mode=time&duration=30", "capitals", (m) => m === "capitals" || m === "quiz", (p) => p.evaluate(() => document.getElementById("tt-mode-bar").dataset.mode === "quiz" && /Capitals/.test(document.getElementById("tt-mode-pick-name").textContent))],
+    ["a More mode that reloads", "/practice/?mode=time&duration=30", "proverb", null, null],
+  ];
+  for (const [kind, url, id, , verify] of KINDS) {
+    const ctx = await browser.newContext(PHONE);
+    const p = await ctx.newPage();
+    const errs = [];
+    p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+    await p.goto(B + url, { waitUntil: "load" });
+    await ready(p);
+    await openPage(p);
+    const href = await p.evaluate((i) => document.querySelector(`#tt-mode-page [data-mode-row="${i}"]`).dataset.href, id);
+    await p.tap(`#tt-mode-sheet #tt-mode-page [data-mode-row="${id}"]`);
+    await p.waitForTimeout(1200);
+    if (verify) {
+      /* An endless run or a quiz has no typed text to wait for: wait for the bar to name it. */
+      for (let i = 0; i < 40 && !(await verify(p).catch(() => false)); i++) await p.waitForTimeout(200);
+      chk(!(await isOpen(p)) && await verify(p), `S. pressing ${kind} (${id}) changes the mode and closes the sheet`, JSON.stringify({ open: await isOpen(p), url: p.url() }));
+    } else {
+      /* A mode this page does not type in place: its address opens. */
+      await p.waitForURL((u) => u.toString().includes(`mode=${id}`), { timeout: 8000 }).catch(() => {});
+      await ready(p).catch(() => {});
+      chk(p.url().includes(`mode=${id}`) && !(await isOpen(p)) && await p.evaluate((i) => document.getElementById("tt-mode-pick-name").textContent.trim().length > 0, id), `S. pressing ${kind} (${id}) opens its address, with the sheet closed`, `${href} -> ${p.url()}`);
+    }
+    chk(await p.evaluate(() => !!document.querySelector("#tt-mode-slot #tt-mode-bar")), `S. after ${kind}, the mode bar is back in its place`);
+    chk(errs.length === 0, `S. after ${kind}: no page errors`, errs.join(" | "));
+    await ctx.close();
+  }
+  /* The row now names the mode, and the page marks it, after a choice. */
+  {
+    const ctx = await browser.newContext(PHONE);
+    const p = await ctx.newPage();
+    await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
+    await ready(p);
+    await openPage(p);
+    await p.tap('#tt-mode-sheet #tt-mode-page [data-mode-row="quote"]');
+    await p.waitForTimeout(1000);
+    await ready(p);
+    await openPage(p);
+    const now = await p.evaluate(() => ({ name: document.getElementById("tt-mode-pick-name").textContent.trim(), cur: [...document.querySelectorAll('#tt-mode-page [aria-current="true"]')].map((b) => b.dataset.modeRow) }));
+    chk(now.cur.length === 1 && now.cur[0] === "quote", "S. the page marks the mode last chosen", JSON.stringify(now));
+    await ctx.close();
+  }
+  /* Fit: no wrap, no sideways scroll, at 360, 390 and 430. */
+  for (const [w, h] of [[360, 780], [390, 844], [430, 932]]) {
+    const ctx = await browser.newContext({ ...PHONE, viewport: { width: w, height: h } });
+    const p = await ctx.newPage();
+    await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
+    await ready(p);
+    const rowFit = await (async () => {
+      await p.tap("#tt-mode-summary");
+      await p.waitForSelector("#tt-mode-sheet[open]", { timeout: 5000 });
+      await p.waitForTimeout(350);
+      return p.evaluate(() => { const s = document.getElementById("tt-mode-sheet"), b = document.getElementById("tt-mode-pick"); return { side: s.scrollWidth <= s.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1, rowH: Math.round(b.getBoundingClientRect().height) }; });
+    })();
+    await p.tap("#tt-mode-sheet #tt-mode-pick");
+    await p.waitForTimeout(450);
+    const m = await p.evaluate(() => {
+      const s = document.getElementById("tt-mode-sheet"), list = document.getElementById("tt-mode-page-list"), page = document.getElementById("tt-mode-page");
+      const names = [...page.querySelectorAll(".mode-list__name")];
+      const wrap = names.filter((n) => n.scrollWidth > n.clientWidth + 1 || n.getClientRects().length !== 1).map((n) => n.textContent);
+      const rows = [...page.querySelectorAll("button[data-mode-row]")];
+      const out = rows.filter((r) => { const q = r.getBoundingClientRect(); return q.right > innerWidth + 0.5 || q.left < -0.5; }).length;
+      return { side: s.scrollWidth <= s.clientWidth + 1 && list.scrollWidth <= list.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1, wrap, out, small: rows.filter((r) => r.getBoundingClientRect().height < 43.5).length };
+    });
+    chk(rowFit.side && rowFit.rowH >= 44 && m.side && m.wrap.length === 0 && m.out === 0 && m.small === 0, `S. at ${w} px: no wrap, no sideways scroll, every row 44 px`, JSON.stringify({ rowFit, m }));
     await ctx.close();
   }
 }
