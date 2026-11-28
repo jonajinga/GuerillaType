@@ -6,9 +6,11 @@
 
      light   a paper almond, an ink iris, a paper catchlight at the upper
              left (the light's side)
-     dark    built for dark (E1, option b): the almond takes the dark
-             paper, the iris is lit (the light ink), a dark pupil sits in
-             it, and the catchlight is light; the eye reads on a dark face
+     dark    built for dark (E1, option b), by its shapes: swapped, a
+             sliver of an eye turns into a dark slit and the face looks
+             blind. So the almond takes the dark paper, and a ring of the
+             light ink sits in it as the iris, with a dark pupil and a light
+             catchlight inside: two values, and the eye still looks out
 
    What the size carries (ppu: pixels per unit of the mark's 96 grid):
      under 1     the almond alone
@@ -29,8 +31,15 @@ export const eyeTones = (t) => (t.dark
   ? { white: t.paper, iris: t.ink, pupil: t.paper, glint: t.ink }
   : { white: t.paper, iris: t.ink, pupil: t.ink, glint: t.paper });
 
-export function eye(ctx, t, { refine = 2, ppu = 2 } = {}) {
+export function eye(ctx, t, { refine = 2, ppu = 2, grow = 0 } = {}) {
   const T = eyeTones(t);
+  // grown for a small size: drawn larger about its center, and in dark
+  // kept as the light ring's dot so the swapped eye is never a blank hole
+  if (grow > 0) {
+    const k = 1 + grow / 1.8, c = [77.5, 25.5];
+    const big = EYE.map(([x, y, ...r]) => [c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k, ...r]);
+    return `<path d="${path(big)}" fill="${T.white}"/>` + (t.dark ? `<path d="${ell(c[0] + 0.5, c[1], 0.45 * k, 0.45 * k)}" fill="${T.iris}"/>` : "");
+  }
   if (refine < 2) return `<path d="${path(EYE_TODAY)}" fill="${T.white}"/>`;
   const d = path(EYE);
   const { cx, cy, r } = IRIS;

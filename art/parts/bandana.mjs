@@ -20,7 +20,7 @@ export const KNOT = [[51.5, 15.3], [53.1, 13.85], [55.1, 14.35], [55.7, 16.3], [
 /* The knot's crease: a paper sliver where the cloth folds over itself. */
 export const KNOT_CREASE = [[52.9, 14.75, 0], [53.85, 15.95], [53.45, 17.45, 0], [53.25, 16.0]];
 
-export function bandana(ctx, t, { refine = 2, tier = 3, band = null, ppu = 2 } = {}) {
+export function bandana(ctx, t, { refine = 2, tier = 3, band = null, ppu = 2, lineGrow = 0 } = {}) {
   const c = band && FIXED.bandana[band];
   const tn = c ? fixedTones(c) : [t.ink, t.ink, t.ink];
   const o = () => ({ tier: 0 });
@@ -28,7 +28,8 @@ export function bandana(ctx, t, { refine = 2, tier = 3, band = null, ppu = 2 } =
   s += ctx.form(path(TAIL_LO), tn, o());
   s += ctx.form(path(TAIL_UP), tn, o());
   s += ctx.form(path(BAND), tn, o());
-  s += `<path d="${path(BAND_LINE)}" fill="${c ? tn[0] : t.paper}"${c ? ' fill-opacity=".75"' : ""}/>`;
+  const lf = c ? tn[0] : t.paper;
+  s += lineGrow > 0 ? `<path d="${path(BAND_LINE)}" fill="${lf}" stroke="${lf}" stroke-width="${lineGrow.toFixed(2)}" stroke-linejoin="round"/>` : `<path d="${path(BAND_LINE)}" fill="${lf}"${c ? ' fill-opacity=".75"' : ""}/>`;
   // the knot: a round of cloth at the tails' root, with its crease
   if (refine >= 3 && ppu >= 0.9) s += ctx.form(path(KNOT), tn, o()) + `<path d="${path(KNOT_CREASE)}" fill="${c ? tn[0] : t.paper}"/>`;
   return s;

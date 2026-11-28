@@ -41,9 +41,14 @@ export function path(pts, { closed = true, k = 1 } = {}) {
 export const move = (pts, dx, dy) => pts.map((p) => [p[0] + dx, p[1] + dy, ...p.slice(2)]);
 export const scaleAbout = (pts, cx, cy, s) => pts.map((p) => [cx + (p[0] - cx) * s, cy + (p[1] - cy) * s, ...p.slice(2)]);
 export const ell = (cx, cy, rx, ry) => `M${f(cx - rx)},${f(cy)} A${f(rx)},${f(ry)} 0 1 0 ${f(cx + rx)},${f(cy)} A${f(rx)},${f(ry)} 0 1 0 ${f(cx - rx)},${f(cy)} Z`;
-export const rect = (x, y, w, h, r = 0) => r
-  ? `M${f(x + r)},${f(y)} H${f(x + w - r)} A${f(r)},${f(r)} 0 0 1 ${f(x + w)},${f(y + r)} V${f(y + h - r)} A${f(r)},${f(r)} 0 0 1 ${f(x + w - r)},${f(y + h)} H${f(x + r)} A${f(r)},${f(r)} 0 0 1 ${f(x)},${f(y + h - r)} V${f(y + r)} A${f(r)},${f(r)} 0 0 1 ${f(x + r)},${f(y)} Z`
-  : `M${f(x)},${f(y)} H${f(x + w)} V${f(y + h)} H${f(x)} Z`;
+/* A rounded rectangle; a side whose straight part is nothing (a capsule)
+   is left out, so no segment has zero length. */
+export const rect = (x, y, w, h, r = 0) => {
+  if (!r) return `M${f(x)},${f(y)} H${f(x + w)} V${f(y + h)} H${f(x)} Z`;
+  r = Math.min(r, w / 2, h / 2);
+  const H = w - 2 * r > 1e-6, V = h - 2 * r > 1e-6, a = `A${f(r)},${f(r)} 0 0 1`;
+  return `M${f(x + r)},${f(y)}${H ? ` H${f(x + w - r)}` : ""} ${a} ${f(x + w)},${f(y + r)}${V ? ` V${f(y + h - r)}` : ""} ${a} ${f(x + w - r)},${f(y + h)}${H ? ` H${f(x + r)}` : ""} ${a} ${f(x)},${f(y + h - r)}${V ? ` V${f(y + r)}` : ""} ${a} ${f(x + r)},${f(y)} Z`;
+};
 export const poly = (pts) => "M" + pts.map(([x, y]) => `${f(x)},${f(y)}`).join(" L") + " Z";
 
 /* A drawing context: one per <svg>, so ids never clash on a page. */
@@ -92,3 +97,54 @@ export class Ctx {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${f(w)}" height="${f(h)}" ${a11y}>${this.defs.length ? `<defs>${this.defs.join("")}</defs>` : ""}${body}</svg>`;
   }
 }
+
+/* Consecutive plain paths of one fill, merged into one path: the same
+   drawing in fewer bytes. Only paths with nothing but d and fill join. */
+export function mergeRuns(svg) {
+  return svg.replace(/(?:<path d="[^"]*" fill="#[0-9A-Fa-f]{6}"\/>){2,}/g, (run) => {
+    const parts = [...run.matchAll(/<path d="([^"]*)" fill="(#[0-9A-Fa-f]{6})"\/>/g)].map((m) => [m[1], m[2]]);
+    let out = "", cur = null;
+    for (const [d, fill] of parts) {
+      if (cur && cur.fill === fill) cur.d += " " + d;
+      else { if (cur) out += `<path d="${cur.d}" fill="${cur.fill}"/>`; cur = { d, fill }; }
+    }
+    return out + `<path d="${cur.d}" fill="${cur.fill}"/>`;
+  });
+}
+
+/* A path's data written short: relative commands, two decimals, no
+   spaces a reader does not need. The same outline in about half the
+   bytes (art/STANDARD.md, section 8: the mark under 8 KB a size). */
+export function compact(d) {
+  const tok = d.match(/[MLHVCAZmlhvcaz]|-?\d*\.?\d+(?:e[-+]?\d+)?/g) || [];
+  let i = 0, cmd = "", x = 0, y = 0, sx = 0, sy = 0, out = "", last = "";
+  const n = () => parseFloat(tok[i++]);
+  const num = (v) => { let r = (Math.round(v * 100) / 100).toString(); if (r === "-0") r = "0"; return r.replace(/^(-?)0\./, "$1."); };
+  const emit = (c, vals) => {
+    if (!(c === last && c !== "m")) out += c;
+    for (const v of vals) {
+      const t = num(v);
+      // a space only where the two numbers would otherwise run together
+      const prev = (out.match(/-?\d*\.?\d+$/) || [""])[0];
+      const need = prev && !t.startsWith("-") && !(t.startsWith(".") && prev.includes("."));
+      out += (need ? " " : "") + t;
+    }
+    last = c;
+  };
+  while (i < tok.length) {
+    if (/[A-Za-z]/.test(tok[i])) cmd = tok[i++];
+    const C = cmd.toUpperCase(), rel = cmd !== C;
+    const ox = rel ? x : 0, oy = rel ? y : 0;
+    if (C === "M") { const a = n() + ox, b = n() + oy; emit("m", [a - x, b - y]); x = sx = a; y = sy = b; cmd = rel ? "l" : "L"; last = "m-done"; }
+    else if (C === "L") { const a = n() + ox, b = n() + oy; emit("l", [a - x, b - y]); x = a; y = b; }
+    else if (C === "H") { const a = n() + ox; emit("h", [a - x]); x = a; }
+    else if (C === "V") { const b = n() + oy; emit("v", [b - y]); y = b; }
+    else if (C === "C") { const v = [n() + ox, n() + oy, n() + ox, n() + oy, n() + ox, n() + oy]; emit("c", [v[0] - x, v[1] - y, v[2] - x, v[3] - y, v[4] - x, v[5] - y]); x = v[4]; y = v[5]; }
+    else if (C === "A") { const v = [n(), n(), n(), n(), n(), n() + ox, n() + oy]; emit("a", [v[0], v[1], v[2], v[3], v[4], v[5] - x, v[6] - y]); x = v[5]; y = v[6]; }
+    else if (C === "Z") { out += "z"; last = "z"; x = sx; y = sy; }
+    else i++;
+  }
+  return out;
+}
+/* Every d in an SVG string written short. */
+export const compactSvg = (svg) => svg.replace(/ d="([^"]*)"/g, (m, d) => ` d="${compact(d)}"`);

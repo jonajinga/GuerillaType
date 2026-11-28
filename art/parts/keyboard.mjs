@@ -16,10 +16,12 @@ export const CASE = LAYERS.keyboard.subs[0];
 export const NOTCH = LAYERS.keys.subs[0];
 export { KEYS };
 
-export function keyboard(ctx, t) {
+/* keys: today's ten keys, or the same layout moved to whole pixels for
+   a small size (phase0/small.mjs). */
+export function keyboard(ctx, t, { keys = null } = {}) {
   let s = `<path d="${path(CASE)}" fill="${t.paper}"/>`;
   s += `<path d="${path(NOTCH)}" fill="${t.ink}"/>`;
-  for (const [x, y, w, h] of KEYS) s += `<path d="${rect(x, y, w, h, 0.67)}" fill="${t.ink}"/>`;
+  s += `<path d="${(keys || KEYS).map(([x, y, w, h]) => rect(x, y, w, h, keys ? 0 : 0.67)).join(" ")}" fill="${t.ink}"/>`;
   return s;
 }
 

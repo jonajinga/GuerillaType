@@ -128,6 +128,16 @@ export function rebuild(sub, fn, tol = 0.3) {
     const last = out[out.length - 1];
     if (!last || Math.hypot(q[0] - last[0], q[1] - last[1]) >= 0.3) out.push(q);
   }
+  // and the last against the first, round the close
+  while (out.length > 3 && Math.hypot(out[out.length - 1][0] - out[0][0], out[out.length - 1][1] - out[0][1]) < 0.3) out.pop();
+  // every outline turns clockwise on the page, so shapes of one color can
+  // share one path and overlap without cutting holes in each other
+  let area = 0;
+  for (let i = 0; i < out.length; i++) { const a = out[i], b = out[(i + 1) % out.length]; area += a[0] * b[1] - b[0] * a[1]; }
+  if (area < 0) {
+    const rev = out.slice().reverse().map((p) => (p[2] === "t" ? [p[0], p[1], "t", Math.round((((p[3] + Math.PI + Math.PI) % (2 * Math.PI)) - Math.PI) * 10000) / 10000] : p));
+    return [rev[rev.length - 1], ...rev.slice(0, -1)];
+  }
   return out;
 }
 

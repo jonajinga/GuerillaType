@@ -14,11 +14,11 @@
    At 16 and 24 px the features are drawn again for the size (small.mjs),
    still vector, their edges on whole pixels. */
 
-import { Ctx, path } from "../parts/geom.mjs";
+import { Ctx, path, mergeRuns, compactSvg } from "../parts/geom.mjs";
 import { BODY, HEAD, face } from "../parts/head.mjs";
 import { keyboard } from "../parts/keyboard.mjs";
 import { theme } from "../tokens.mjs";
-import { smallHead, smallWhole } from "./small.mjs";
+import { reduction, snappedKeys } from "./small.mjs";
 import * as P from "../../lib/og/picture.js";
 
 export const SIZES = [16, 24, 32, 48, 96, 256];
@@ -37,29 +37,28 @@ export const FRAME = { whole: [0, 0, 96], head: [40.6, 3.4, 45] };
 const fur = (t, d) => `<path d="${d}" fill="${t.ink}"${(d.match(/M/g) || []).length > 1 ? ' fill-rule="evenodd"' : ""}/>`;
 
 export function markBody(ctx, t, { cut = "whole", refine = 2, size = 96, band = null } = {}) {
-  const tier = tierFor(size);
   const [, , side] = FRAME[cut];
   const ppu = size / side;
-  const o = { refine, tier, ppu, band };
+  const red = reduction(ppu);
+  const o = { refine, ppu, band, red: red || undefined };
   if (cut === "head") return fur(t, path(HEAD)) + face(ctx, t, o);
-  return fur(t, BODY.map((p) => path(p)).join(" ")) + face(ctx, t, o) + keyboard(ctx, t);
-  return s;
+  // under a pixel wide, the holes between the legs close
+  const body = red ? path(BODY[0]) : BODY.map((p) => path(p)).join(" ");
+  return fur(t, body) + face(ctx, t, o) + keyboard(ctx, t, { keys: cut === "whole" ? snappedKeys(size) : null });
 }
 
 /* An <svg> of the mark. */
 export function mark(themeName, { cut = "whole", refine = 2, size = 96, band = null, label } = {}) {
   const t = typeof themeName === "string" ? theme(themeName) : themeName;
-  if (size <= 24) return cut === "head" ? smallHead(t, size, { refine }) : smallWhole(t, size, { refine });
   const ctx = new Ctx(`m${cut[0]}${refine}`);
   const [x, y, s] = FRAME[cut];
-  return ctx.svg(markBody(ctx, t, { cut, refine, size, band }), { vb: `${x} ${y} ${s} ${s}`, w: size, h: size, label });
+  return compactSvg(ctx.svg(mergeRuns(markBody(ctx, t, { cut, refine, size, band })), { vb: `${x} ${y} ${s} ${s}`, w: size, h: size, label }));
 }
 
 /* Today's mark, from the site's own layers (lib/og/picture.js), in the
-   same frames, for the comparison and the overlay. Today's dark rule is
-   the swap; it has no drawn-for-dark version. */
+   same frames, for the comparison and the overlay. */
 export function today(themeName, { cut = "whole", size = 96, overlay } = {}) {
-  const t = theme(themeName === "dark-drawn" ? "dark-swap" : themeName);
+  const t = theme(themeName);
   const ink = overlay || t.ink, paper = overlay ? "none" : t.paper;
   const fill = (cls) => (cls === "ink" || cls === "band" ? ink : paper);
   const p = ([, cls, d]) => `<path fill="${fill(cls)}"${cls === "ink" ? ' fill-rule="evenodd"' : ""} d="${d}"/>`;

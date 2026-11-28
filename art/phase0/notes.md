@@ -38,3 +38,46 @@ of our own, not a new character.
   curve on a rounder muzzle, the nose a notch at its top.
 - The knot first had a paper ring round it: it read as a bolt. Now it is
   a round of cloth with one paper crease, and only in refinement 3.
+
+## Round 2: two values, and small sizes that are the same drawing
+
+- The owner: "no grey, just black and white logos/faces/models etc." The
+  drawn-for-dark treatment (gray fur, edge light, amber eye) is gone.
+  Every face is the theme's ink and paper; dark is the swap. Built for
+  dark now means the eye's shapes: swapped, today's sliver becomes a dark
+  slit, so the redrawn eye keeps a ring of light ink in the dark almond,
+  with a dark pupil and a light catchlight.
+- The owner: "why do some of these look like a dang cyclops?" The 16 and
+  24 px forms had been drawn as new shapes (a face block with a bar in
+  it read as one huge eye; the keyboard as bars). Thrown away. Below
+  1 px a unit the mark is now the master drawing reduced: nostrils and
+  lip go first, then the crease; the paper of the brow and muzzle is
+  pulled in from its edge so the ink between pieces stays near a pixel;
+  the eye, the grin and the band's line grow by what they need to reach
+  a pixel, capped in units so the smallest whole mark does not bloat;
+  the holes between the legs close; today's ten keys move to whole
+  pixels (three rows at 16 px). Checked at true pixels beside today's
+  live icons (gt-icon-16, 32 and 48): the same mark, cleaner.
+- The checks found paper meeting the ground at 16 and 24 px (the muzzle
+  ran past the front of the head): every reduced feature is now kept
+  inside the fur. They also found one point 0.22 units from its
+  neighbor (today's upper tail closes with a 1 px step; the tracer now
+  drops a point that close round the close) and zero-length sides in
+  capsule rectangles (rect() leaves them out).
+- File size: the whole mark was 9 to 11 KB, over the 8 KB budget. Every
+  traced outline now turns clockwise, so plain paths of one color merge
+  into one; and path data is written as short relative commands. Now
+  4 to 7.5 KB at every size.
+
+## Round 3: the board
+
+- Looked at the whole board at device scale 2. The eye close-ups were
+  cropped onto the band; recentered on the eye with the brow and muzzle
+  around it. The light and dark lockups floated in a corner of wide
+  panels; now centered, two columns. The stretched example did not look
+  stretched; now plainly so. The outline example outlined only the body;
+  now every shape. The scarf was lost at the neck; broader, with a
+  fringe that reads on both themes.
+- The parts: the hand's knuckle arcs read as scales and its wrist was a
+  stiff block; arcs gone, wrist flared. The keycap's G legend and inset
+  top face read at 24 px.

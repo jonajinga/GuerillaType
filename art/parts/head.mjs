@@ -30,25 +30,38 @@ export const HEAD = [...BODY[0].slice(2, 20), [64.4, 47.4], [57.6, 46.6], [51.4,
    to both corners, with the hook at the back of the cheek. */
 export const GRIN = [[67, 32.67, 0], [67.82, 31.14], [69.18, 30.02, 0], [69.92, 30.46, 0], [69.24, 31.96], [71.2, 33.36], [73.8, 34.3], [77.2, 34.3], [81.25, 33.12, 0], [81.66, 34.24, 0], [77.6, 35.42], [73.6, 35.6], [70.3, 34.42], [68.7, 32.86]];
 
-export function face(ctx, t, { refine = 2, tier = 3, ppu = 2, band = null } = {}) {
-  // the mark is two tones: the theme's ink and paper, nothing between
-  const ft = 0, edge = null, F = [t.paper, t.paper, t.paper];
+/* How the face is reduced for a small size (the owner, November 28,
+   2026): the same face, with detail taken away in this order only, the
+   nostrils and the lip first, then the crease; the face mask, the eye
+   and the grin's curve are never taken away, only made thicker so they
+   live at the size. red, in pixels as shown:
+     erode  how far the paper of the brow and the muzzle is pulled in
+            from its edge, so the ink between two pieces stays a pixel
+     grin   how much thicker the grin is drawn
+     eye    how much larger the eye is drawn
+     band   how much thicker the band's paper line is drawn */
+export const NO_REDUCTION = { erode: 0, grin: 0, eye: 0, band: 0 };
+
+const thick = (d, fill, w) => (w > 0 ? `<path d="${d}" fill="${fill}" stroke="${fill}" stroke-width="${(w).toFixed(2)}" stroke-linejoin="round"/>` : `<path d="${d}" fill="${fill}"/>`);
+
+export function face(ctx, t, { refine = 2, ppu = 2, band = null, red = NO_REDUCTION } = {}) {
+  // pixels as shown, in units, never more than cap: on the smallest
+  // whole mark a pixel is six units, more than the brow is tall
+  const u = (px, cap = 1.2) => Math.min(px / ppu, cap);
   let s = "";
   // the ear
-  s += ctx.form(path(L("ear")), F, { tier: ft, lo: [0.3, 0.3] });
-  s += bandana(ctx, t, { refine, tier, band, ppu });
-  // the brow, the cheek and the muzzle, paper on the fur
+  s += `<path d="${path(L("ear"))}" fill="${t.paper}"/>`;
+  s += bandana(ctx, t, { refine, band, ppu, lineGrow: u(red.band, 1.0) });
+  // the face mask: the brow, the cheek and the muzzle, paper on the fur
   const brow = path(L("brow")), muz = path(L("muzzle")), cheek = path(L("cheek"));
-  s += ctx.form(cheek, F, { tier: ft, lo: [0.2, 0.4] });
-  s += ctx.form(muz, F, { tier: ft, lo: [0.9, 0.9], hi: [0.4, 0.4], edge });
-  s += ctx.form(brow, F, { tier: ft, lo: [0.15, 0.6], hi: [0.3, 0.3], edge });
-  // the nose and the nostrils, the crease, the grin, the lip
-  const feat = t.ink;
-  s += `<path d="${path(L("nose"))}" fill="${feat}"/>`;
-  if (ppu >= 0.7) s += `<path d="${path(L("nostril-left"))}" fill="${feat}"/><path d="${path(L("nostril-right"))}" fill="${feat}"/>`;
-  if (ppu >= 1.2) s += `<path d="${path(L("crease"))}" fill="${feat}"/>`;
-  s += `<path d="${path(refine >= 2 ? GRIN : L("smile"))}" fill="${feat}"/>`;
-  if (ppu >= 0.8) s += `<path d="${path(L("lip"))}" fill="${feat}"/>`;
-  s += eye(ctx, t, { refine, ppu });
+  const paper = (d) => `<path d="${d}" fill="${t.paper}"/>` + (red.erode ? ctx.inside(d, `<path d="${d}" fill="none" stroke="${t.ink}" stroke-width="${(u(red.erode, 0.8) * 2).toFixed(2)}"/>`) : "");
+  s += `<path d="${cheek}" fill="${t.paper}"/>` + paper(muz) + paper(brow);
+  // the nose; the nostrils and the lip go first as the size falls, then the crease
+  s += `<path d="${path(L("nose"))}" fill="${t.ink}"/>`;
+  if (ppu >= 0.9) s += `<path d="${path(L("nostril-left"))}" fill="${t.ink}"/><path d="${path(L("nostril-right"))}" fill="${t.ink}"/>`;
+  if (ppu >= 1.2) s += `<path d="${path(L("crease"))}" fill="${t.ink}"/>`;
+  s += thick(path(refine >= 2 ? GRIN : L("smile")), t.ink, u(red.grin, 1.4));
+  if (ppu >= 0.9) s += `<path d="${path(L("lip"))}" fill="${t.ink}"/>`;
+  s += eye(ctx, t, { refine, ppu, grow: u(red.eye, 1.4) });
   return s;
 }
