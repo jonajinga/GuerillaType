@@ -80,8 +80,8 @@ figure{margin:0;display:flex;flex-direction:column;gap:4px;align-items:flex-star
 <h1>Badges and bosses, phase 4</h1>
 <p class="lead">Every achievement's badge, redrawn as one family: one brass medal, its group's emblem or its step's number, and its grade, for each of the ${count} achievements and the profile's Early adopter, at every size the site shows, earned and not yet earned, in the light and the dark theme. And the five bosses of Boss Battle as characters in the heads' own ink and paper, each in the five states the game needs. Today's drawing is beside each.</p>
 <ul class="stats"><li><b>${count}</b> achievement badges, every id kept, and the <b>3</b> old ids</li><li><b>${Object.keys(EMBLEMS).length}</b> emblems</li><li><b>${BOSSES.length}</b> bosses in <b>${STATES.length}</b> states</li><li>Checks: ${C.pass ? "all pass" : `${C.fails.length} fail`}</li><li><b>${n}</b> files written</li></ul>
-<h2>Decisions</h2><p>Each with what I recommend.</p>
-${DECISIONS.map(([t, why, rec], i) => `<div class="q"><h3>${i + 1}. ${t}</h3><p>${why}</p><p class="rec">I recommend: ${rec}</p></div>`).join("")}
+<h2>Decisions</h2><p>Decided: the owner approved every recommendation on November 28, 2026.</p>
+${DECISIONS.map(([t, why, rec], i) => `<div class="q"><h3>${i + 1}. ${t}</h3><p>${why}</p><p class="rec">Decided: ${rec}</p></div>`).join("")}
 
 <h2>The medal</h2><p>Earned, a brass medal lit from the top left with a stamped face; not yet earned, paper in an ink ring. A ladder's step shows its number and one to three grade marks. Each size is drawn for itself.</p>
 ${ladderSample.map((it) => `<div class="item"><h3>${esc(it.name)} <small>(${esc(it.id)}, grade ${it.tier} of 3)</small></h3><div class="themes">${TH.map((th) => groupRow(it, th)).join("")}</div></div>`).join("")}

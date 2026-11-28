@@ -33,6 +33,7 @@ import { eyeSheet, eyeTones } from "./parts/eye.mjs";
 import { Ctx } from "./parts/geom.mjs";
 import { runItemChecks, runFit } from "./depot/items1/check.mjs";
 import { runBadgeChecks } from "./badges/check.mjs";
+import { runSlotChecks } from "./slots/check.mjs";
 
 /* ---- points ---- */
 export function pathPoints(d) {
@@ -130,9 +131,12 @@ export async function runChecks({ refine = 3, only = "" } = {}) {
   const page = await browser.newPage({ deviceScaleFactor: 1 });
   const out = { marks: [], pictures: [], parts: [], tokens: [], items: [], fit: [], badges: null };
   // phase 2's items (art/depot/items1/check.mjs)
-  if (only !== "badges") { out.items = await runItemChecks(page, { pointCheck, edgeContrast }); out.fit = await runFit(page); }
+  if (only !== "badges" && only !== "slots") { out.items = await runItemChecks(page, { pointCheck, edgeContrast }); out.fit = await runFit(page); }
   // phase 4's badges and bosses (art/badges/check.mjs)
-  if (only !== "items") out.badges = await runBadgeChecks(page, { pointCheck, edgeContrast });
+  if (only !== "items" && only !== "slots") out.badges = await runBadgeChecks(page, { pointCheck, edgeContrast });
+  // phase 6's slots (art/slots/check.mjs)
+  if (!only || only === "slots") out.slots = await runSlotChecks(page, { pointCheck, edgeContrast });
+  if (only === "slots") { await browser.close(); out.fails = out.slots.fails; out.pass = out.slots.pass; return out; }
   if (only === "badges") { await browser.close(); out.fails = out.badges.fails; out.pass = out.badges.pass; return out; }
   if (only === "items") { await browser.close(); out.fails = [...out.items, ...out.fit].filter((m) => !m.pass); out.pass = out.fails.length === 0; return out; }
   for (const th of ["light", "dark"]) {
@@ -176,6 +180,7 @@ export async function runChecks({ refine = 3, only = "" } = {}) {
     ...out.items.filter((m) => !m.pass),
     ...out.fit.filter((m) => !m.pass),
     ...(out.badges ? out.badges.fails : []),
+    ...(out.slots ? out.slots.fails : []),
   ];
   out.pass = fails.length === 0;
   out.fails = fails;
@@ -185,6 +190,7 @@ export async function runChecks({ refine = 3, only = "" } = {}) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const r = await runChecks({ only: process.argv[2] || "" });
   const pad = (s, n) => String(s).padEnd(n);
+  if (r.slots) { const Z = r.slots; console.log(`SLOTS   fit ${Z.fit.filter((x) => x.pass).length} of ${Z.fit.length} (six garments on ten heads); pictures ${Z.pictures.filter((x) => x.pass).length} of ${Z.pictures.length}, largest ${Math.max(...Z.pictures.map((x) => x.bytes))} bytes, lowest edge ${Math.min(...Z.pictures.map((x) => x.edge)).toFixed(2)}; legends ${Z.legends.filter((x) => x.pass).length} of ${Z.legends.length}`); for (const x of Z.fails.slice(0, 30)) console.log("SLOT    " + JSON.stringify(x)); }
   if (r.badges) { const B = r.badges; console.log(`BADGES  ${B.ids.length ? "missing " + JSON.stringify(B.ids.slice(0, 5)) : "every id at every size"}; static fails ${B.badges.length}; largest ${B.worstBadge} bytes; edge ${B.edges.filter((e) => e.pass).length} of ${B.edges.length}, lowest ${Math.min(...B.edges.map((e) => e.edge)).toFixed(2)}`); for (const e of B.edges.filter((e) => !e.pass)) console.log("BADGE   " + JSON.stringify(e)); for (const e of B.badges.slice(0, 10)) console.log("BADGE   " + JSON.stringify(e)); for (const b of B.bosses) console.log("BOSS    " + `${b.id} ${b.state}`.padEnd(26) + `${b.body} bytes, edge ${b.edge.light.toFixed(1)} ${b.edge.dark.toFixed(1)} ` + (b.fails.length ? b.fails.join("; ") : "ok")); }
   if (r.fit && r.fit.length) console.log(`FIT     ${r.fit.filter((m) => m.pass).length} of ${r.fit.length} fit (back, neck and flag pieces on all ten heads, and inside the picture)`);
   for (const m of r.fit.filter((m) => !m.pass)) console.log("FIT     " + JSON.stringify(m));
