@@ -36,7 +36,7 @@ export const FRAME = { whole: [0, 0, 96], head: [40.6, 3.4, 45] };
 /* The fur: one flat shape of ink (the holes between the legs cut out). */
 const fur = (t, d) => `<path d="${d}" fill="${t.ink}"${(d.match(/M/g) || []).length > 1 ? ' fill-rule="evenodd"' : ""}/>`;
 
-export function markBody(ctx, t, { cut = "whole", refine = 2, size = 96, band = null, far = null, farSmall = true, kb = null } = {}) {
+export function markBody(ctx, t, { cut = "whole", refine = 2, size = 96, band = null, far = "L2", farSmall = true, kb = null } = {}) {
   const [, , side] = FRAME[cut];
   const ppu = size / side;
   const red = reduction(ppu);
@@ -59,7 +59,7 @@ export function markBody(ctx, t, { cut = "whole", refine = 2, size = 96, band = 
 }
 
 /* An <svg> of the mark. */
-export function mark(themeName, { cut = "whole", refine = 2, size = 96, band = null, label, far = null, farSmall = true, kb = null } = {}) {
+export function mark(themeName, { cut = "whole", refine = 2, size = 96, band = null, label, far = "L2", farSmall = true, kb = null } = {}) {
   const t = typeof themeName === "string" ? theme(themeName) : themeName;
   const ctx = new Ctx(`m${cut[0]}${refine}`);
   const [x, y, s] = FRAME[cut];
