@@ -13,7 +13,7 @@ A drawing passes when all of these hold:
 3. **It is right in both themes.** Not inverted: drawn for each (section 6). Contrast of every part against both grounds is measured.
 4. **It fits.** An item fits every head it can be worn on, in every expression; a slot never fights another slot.
 5. **It is clean.** No stray points, no hairline gaps, no overlaps that alias, whole-pixel alignment of straight edges at the sizes they are shown, the fewest points that hold the curve.
-6. **It is original.** Drawn fresh for the site; no trace of another drawing, logo or stock art (the master mark is redrawn from scratch for this reason: E6).
+6. **It is original.** Drawn fresh for the site; no trace of another drawing, logo or stock art. The master mark is redrawn as new paths of its own existing design for this reason (E6), keeping the design exactly.
 7. **It has character.** A face that looks like someone; an object that looks like it was made, worn and used. This is the owner's eye, not a measure: key pieces come with two or three variants.
 
 ## 2. Construction
@@ -77,7 +77,7 @@ Every family comes to the owner as a design page: each piece at 16, 32, 64 and 1
 
 ## 10. The phases
 
-0. This standard, the master mark redrawn (E6), the eye and the face built for dark (E1), the logo rules (E4).
+0. This standard, the master mark redrawn (E6), the eye and the face built for dark (E1), the logo rules (E4). The owner, November 28, 2026, on a first draft that drew a new head: "this is not anywhere near what i wanted I wanted close to the original logo." The master mark is today's mark, redrawn as clean paths of the same design (same silhouette, proportions, profile, grin, eye, bandana and keyboard body) with only its quality improved; never a new character. The same holds for every existing drawing: refine, do not reinvent, unless the owner asks for a new one.
 1. The ten characters finished in the style, the far eye as a choice for large pictures (E2), the mandrill (J23).
 2. The 72 items by family (C1 to C6).
 3. The Supply Depot page (B1 to B24, D1), its purchase records first.
