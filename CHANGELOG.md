@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 195: Your quarters (2026-11-28)
+
+Phase Q1 of plans/quarters.md: quarters boards 1 and 2 and the art/quarters drawings, approved by the owner on November 28, 2026.
+
+- Your quarters at /you/quarters/, in You → Gear beside the Supply Depot and Your cache, in both builds: the field quarters' room at your step, what the next step needs and Build, the eight places of the room as rows that open a sheet of what you own, the path of five, and the field quarters from outside.
+- Steps (decision 2): Tent from the first run, then Hut, Bungalow, Lodge and Field headquarters for 250, 1,000, 3,000 and 8,000 coins and the days and hours achievements. Kept as `q:step-<n>` in depot.bought, priced from the table (engine/quarters.js); the Depot's ledger counts it.
+- The Supply Depot sells 59 quarters things in a sheet its Quarters row opens, by place (drawn on first opening, as the flags are, so the Depot loads no quarters drawing until then; its "come later" footnote went, the guide keeps it), Standard 50, Rare 150 and Unique 400, all at once (D1). Kept as `q:<id>` in depot.bought, so sync carries them as a union; places are preferences.quarters, synced with a time and kept on Reset.
+- The drawings are art/quarters's own code, written into src/assets/js/quarters/art by scripts/quarters-art.mjs (with the catalog, engine/quarters-catalog.js, and the tokens and motion, pages/quarters-art.css); the browser draws the room. The wall shows the person's own picture (decision 8), drawn by lib/og/outfit.js.
+- The desk has a Keyboard place (the owner, November 28, 2026): it reads the Depot's own items whose slot is "keyboard", so one purchase covers wearing a keyboard and placing it on the desk; empty until desk keyboards (art/keyboards) are in the Depot. The desk's places (lamp, keyboard, open book, the desk's thing) are one shared definition, `DESK` in art/quarters/room.mjs, so a keyboard never covers the book.
+- Decided for this release: the field quarters only; the desk lamp comes with the desk and is not sold; quarters things are not tradable, and while the Trading Post keeps an account's coins they are not sold, in one line, until the service learns them (Q2).
+- New gate: `npm run quarters` (scripts/check-quarters.mjs). Calm ceilings for /you/quarters/.
+
 ## Release 191: Small answers from November 24, kept (2026-11-28)
 
 The owner's answers of November 24, 2026 (notes/decisions-2026-11-24.md), the small ones.

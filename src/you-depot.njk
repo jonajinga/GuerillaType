@@ -2,7 +2,7 @@
 {
   layout: "layouts/base.njk",
   title: "Supply Depot",
-  description: "Spend the GuerillaCoin you earn from missions, campaigns and supply drops on gear for your picture. Coins are earned, never bought.",
+  description: "Spend the GuerillaCoin you earn from missions, campaigns and supply drops on gear for your picture and things for your quarters. Coins are earned, never bought.",
   pageSlug: "you-depot",
   permalink: "/you/depot/",
   noindex: true,
@@ -54,13 +54,28 @@
 
   <p class="you-notice" id="depot-status" role="status" hidden></p>
   <div class="depot-catalog" data-depot-catalog></div>
-  <p class="glist__footnote depot-later">Gear of the rarer grades, backgrounds, cursors, nameplates and personal best effects come later.</p>
+  <div class="glist depot-later">
+    <div class="glist__group">
+      <div class="glist__rows">
+        {#- Things for your quarters (plans/quarters.md, Q1): by place, in a
+            sheet drawn by pages/depot-page.js on its first opening, as the
+            flags are, so the Depot itself draws none of them. -#}
+        <button type="button" class="glist__row" data-opens="depot-quarters" data-depot-quarters-open>
+          <span class="glist__label">Quarters</span>
+          <span class="glist__value">{{ depotArt.quarters }} things</span>
+          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+        </button>
+      </div>
+    </div>
+  </div>
   <noscript><p class="lib-empty">The Supply Depot needs JavaScript: your coins are counted in your browser.</p></noscript>
 
   {#- The marks each card copies (pages/depot-page.js). -#}
   <template id="depot-marks">
     <span data-mark="coin">{{ depotArt.coin(16) | safe }}</span>
     <span data-mark="standard">{{ depotArt.grade("standard") | safe }}</span>
+    <span data-mark="rare">{{ depotArt.grade("rare") | safe }}</span>
+    <span data-mark="unique">{{ depotArt.grade("unique") | safe }}</span>
   </template>
 
   {#- Country flags: found by name, then listed by letter. -#}
@@ -75,6 +90,20 @@
       <input type="search" id="depot-flags-search" class="depot-flags__search" placeholder="Find a flag" aria-label="Find a flag by the name of its country or territory" aria-describedby="depot-flags-note" autocomplete="off" data-depot-flags-search>
       <p class="depot-flags__status" id="depot-flags-status" role="status" data-depot-flags-status></p>
       <div class="depot-flags__list" data-depot-flags-list></div>
+    </div>
+  </dialog>
+
+  {#- Things for your quarters, by place. -#}
+  <dialog class="sheet dialog depot-flags depot-quarters" id="depot-quarters" aria-labelledby="depot-quarters-title">
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head dialog__head">
+      <h2 class="sheet__title dialog__title" id="depot-quarters-title" tabindex="-1">Quarters</h2>
+      <button type="button" class="sheet__close dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="sheet__body">
+      <p class="depot-flags__note" id="depot-quarters-note">Things for your quarters, each for one place in the room: Standard 50 GuerillaCoin, Rare 150, Unique 400. Place what you buy in Your quarters.</p>
+      <p class="depot-flags__status" id="depot-quarters-status" role="status" data-depot-quarters-status></p>
+      <div class="depot-quarters__list" data-depot-quarters-list></div>
     </div>
   </dialog>
 
@@ -95,10 +124,10 @@
   </dialog>
 
   {%- set depotHelp = [
-    ["GuerillaCoin", "Coins you earn by typing. They are never sold for money, and the site takes no payments of any kind. They buy only gear for your picture, and nothing they buy changes how the site works."],
+    ["GuerillaCoin", "Coins you earn by typing. They are never sold for money, and the site takes no payments of any kind. They buy gear for your picture and your quarters, and nothing they buy changes how the site works."],
     ["Earning", "A daily mission 10, a weekly mission 50, a monthly mission 200, the year's mission 1,000, and a week's campaign 100. Each mission counts once."],
     ["Supply drops", "Now and then after a good run, a crate on the results card holds 5 to 25 coins: at most one a day. A good run is a personal best, or a run at your usual speed or faster at 96% accuracy or better, of at least 20 words."],
-    ["Prices", "Standard gear costs 50. Holiday gear is sold only in its season. You buy each item once, and it is yours to wear in your cache."],
+    ["Prices", "Standard gear costs 50. Holiday gear is sold only in its season. You buy each item once, and wear it in your cache."],
     ["Country flags", "The flag of every country and territory in the ISO 3166-1 list, at 50 each, to fly in place of a camp flag. A flag says nothing about where you live: anyone may fly any flag, and none is shown unless you put it on."],
     ["Counted here", "Your coins are worked out in your browser from your missions and the runs your profile keeps."]
   ] %}

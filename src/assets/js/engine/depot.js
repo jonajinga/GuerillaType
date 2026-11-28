@@ -3,7 +3,8 @@
 
    GuerillaCoin is earned, never bought. No coin is ever sold for money,
    and the site takes no payments of any kind (CLAUDE.md). Coins buy only
-   flair: things your picture wears.
+   flair: things your picture wears, and things for your quarters
+   (engine/quarters.js).
 
    The balance is worked out from data, never kept as a number:
 
@@ -11,7 +12,8 @@
                (engine/missions.js and its ids: daily:<day> 10,
                weekly:<Monday> 50, monthly:<yyyy-mm> 200, annual:<yyyy>
                1,000, campaign:<Monday> 100), plus each supply drop
-     spent   = the price of every item bought
+     spent   = the price of every item bought, and of every step and
+               thing of your quarters (engine/quarters.js)
      balance = earned - spent, and never below zero
 
    Missions are counted again from the profile's runs and days each time.
@@ -52,6 +54,7 @@
 import { ITEMS, SEASON_NAMES } from "./depot-catalog.js";
 import { indexProfile, missionOf, progressOf, campaignOf, weekStart, usualSpeed, hash, KINDS } from "./missions.js";
 import { localDayIso } from "../util/format.js";
+import { spentOf as quartersSpent } from "./quarters.js";
 
 export { ITEMS, SEASON_NAMES };
 
@@ -281,9 +284,12 @@ export function ledgerOf(profile, now = new Date()) {
   }
   const traded = Object.entries(dep.trades).map(([tid, t]) => cleanTrade(tid, t)).filter(Boolean).reduce((a, t) => a + t.coins, 0);
   const earnedTotal = earned.reduce((a, e) => a + e.coins, 0) + drops.reduce((a, d) => a + d.coins, 0);
-  const spentTotal = bought.reduce((a, b) => a + b.price, 0);
+  /* Quarters (engine/quarters.js) keeps its steps and things in the same
+     record, as "q:" ids, each priced from its own tables. */
+  const quarters = quartersSpent(profile);
+  const spentTotal = bought.reduce((a, b) => a + b.price, 0) + quarters;
   const fresh = [...counted].filter((id) => !dep.banked[id] && idKind(id, today));
-  return { earned, drops, bought, earnedTotal, spentTotal, traded, balance: Math.max(0, earnedTotal - spentTotal + traded), fresh };
+  return { earned, drops, bought, quarters, earnedTotal, spentTotal, traded, balance: Math.max(0, earnedTotal - spentTotal + traded), fresh };
 }
 
 export const owns = (profile, id) => heldOf(depotOf(profile)).has(id);

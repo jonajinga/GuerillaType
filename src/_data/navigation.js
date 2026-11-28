@@ -665,10 +665,14 @@ const sections = [
       {
         id: "gear",
         label: "Gear",
-        line: ACCOUNTS ? "The Supply Depot, your cache, and the Trading Post" : "The Supply Depot and your cache",
+        line: ACCOUNTS ? "Supply Depot, your cache, your quarters, and the Trading Post" : "The Supply Depot, your cache, and your quarters",
         items: [
           { label: "Supply Depot", href: "/you/depot/", keywords: "supply depot shop store guerillacoin coins coin gear flair buy hats frames bandanas face paint holiday gear" },
           { label: "Your cache", href: "/you/cache/", keywords: "your cache the cache inventory gear owned outfit outfitting wear kits loadout equip picture items" },
+          /* Your quarters (plans/quarters.md, phase Q1), in both builds: a
+             place of your own that grows in five steps, furnished from the
+             Supply Depot. */
+          { label: "Your quarters", href: "/you/quarters/", keywords: "your quarters quarters room home house tent hut bungalow lodge headquarters furnishings furniture trophy shelf library shelf decorate build step" },
           /* The Trading Post (plans/guerrilla-theme.md), with accounts
              only: gear changes hands between accounts. */
           ...(ACCOUNTS ? [{ label: "Trading Post", href: "/you/trading-post/", keywords: "trading post trade trades swap barter exchange offer offers listing listings sell gear guerillacoin rare unique revolutionary" }] : []),

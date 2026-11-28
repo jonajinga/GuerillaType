@@ -318,10 +318,11 @@ if (B && built) {
         const targets = [...document.querySelectorAll(".depot-page a, .depot-page button")].filter((a) => a.getClientRects().length && !a.closest("dialog")).map((a) => { const r = a.getBoundingClientRect(); return [a.textContent.trim().slice(0, 30) || a.getAttribute("aria-label"), Math.round(r.height), Math.round(r.width)]; });
         return {
           balance: document.querySelector("[data-depot-balance]").textContent,
-          cards: [...document.querySelectorAll(".depot-card")].map((c) => c.id.replace(/^item-/, "")),
+          /* Quarters things have their own group and gate (check-quarters). */
+          cards: [...document.querySelectorAll(".depot-card:not([id^='item-q-'])")].map((c) => c.id.replace(/^item-/, "")),
           owned: !!document.querySelector("#item-frame-rope[data-owned] .depot-card__owned"),
-          names: [...document.querySelectorAll(".depot-card__buy")].every((b) => /^Buy .+ for 50 GuerillaCoin$/.test(b.getAttribute("aria-label"))),
-          art: [...document.querySelectorAll(".depot-card__art svg")].length,
+          names: [...document.querySelectorAll(".depot-card__buy")].every((b) => /^Buy .+ for (50|150|400) GuerillaCoin$/.test(b.getAttribute("aria-label"))),
+          art: [...document.querySelectorAll(".depot-card:not([id^='item-q-']) .depot-card__art svg")].length,
           small44: targets.filter((t) => t[1] < 44 || t[2] < 44),
           wide: document.documentElement.scrollWidth > window.innerWidth + 1,
         };

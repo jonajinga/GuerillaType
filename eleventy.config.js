@@ -237,6 +237,8 @@ const CSS_ORDER = [
   "pages/search.css",
   /* Phase 6's You pages and public profile (a stub until then). */
   "pages/profile.css",
+  "pages/quarters-art.css",
+  "pages/quarters.css",
   /* The section pages under /menu/ (phase 2; plans/quiet.md, N7). */
   "pages/section-page.css",
   /* The site's own pages, the Apple way (family G, 23 November 2026):
@@ -282,7 +284,7 @@ const PAGE_BUNDLES = {
   leaderboards: ["pages/apple.css", "pages/leaderboards.css", "pages/profile.css", "pages/list-controls.css"],
   /* A public profile (release 23 gave it a sheet of its own, with the
      list rows and covers of quotes.css for its library). */
-  profile: ["pages/apple.css", "pages/contribution-grid.css", "pages/public-profile.css", "pages/quotes.css", "pages/profile.css"],
+  profile: ["pages/apple.css", "pages/contribution-grid.css", "pages/public-profile.css", "pages/quotes.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css"],
   /* Your picture (release 38): the You pages' rows, the background
      picker for its sheet, and its own tiles. */
   picture: ["pages/apple.css", "pages/profile.css", "pages/background-picker.css", "pages/picture.css"],

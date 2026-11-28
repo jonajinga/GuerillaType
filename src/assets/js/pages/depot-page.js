@@ -19,8 +19,19 @@ import { byName, flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { wireOpens } from "../util/opens.js";
+import { THINGS, PLACES as Q_PLACES, priceOfThing, ownsThing, GRADE_NAMES as Q_GRADES } from "../engine/quarters.js";
+import { buyQuartersThing } from "../social/my-quarters.js";
 
 wireOpens();
+
+/* Quarters (plans/quarters.md, Q1): its things drawn by the approved
+   drawings' own code, loaded when their sheet first opens. */
+let qart = null, qartLoading = null;
+const loadQart = () => (qartLoading ||= Promise.all([import("../quarters/art/items.js"), import("../quarters/art/kit.js")]).then(([I, K]) => {
+  const byId = new Map(I.ITEMS.map((it) => [it.id, it]));
+  qart = (id, band) => { const it = byId.get(id); return it ? K.keyed(() => it.draw({ ctx: true, band })) : ""; };
+  paintQuarters();
+}).catch(() => {}));
 
 /* With accounts, once the Trading Post has started for this account,
    its coins are the account service's and a purchase goes through it
@@ -90,7 +101,7 @@ function paint() {
 
   const w = wearer();
   const items = catalogNow(new Date());
-  const html = SLOTS.map((s) => {
+  let html = SLOTS.map((s) => {
     /* Country flags have their own sheet (paintFlags), not cards. */
     const list = items.filter((it) => it.slot === s.id && !it.country);
     if (!list.length) return "";
@@ -123,6 +134,57 @@ function paint() {
     if (f) f.focus();
   }
   if (flagsDrawn) paintFlags();
+  if (quartersDrawn) paintQuarters();
+}
+
+/* ---- Quarters (plans/quarters.md, Q1) ----
+   The things for your quarters, by place: Standard, Rare and Unique, all
+   sold at once (the owner's answer D1). Each card draws the thing with
+   its keyline, as it stands alone on the page. */
+const qArt = (id) => (qart ? `<svg viewBox="0 0 48 48" width="112" height="112" aria-hidden="true" focusable="false">${qart(id, "teal")}</svg>` : "");
+function quartersHtml(p, l) {
+  const groups = Q_PLACES.map((pl) => {
+    const list = THINGS.filter((t) => t.place === pl.id);
+    if (!list.length) return "";
+    const cards = list.map((t) => {
+      const price = priceOfThing(t), mine = ownsThing(p, t.id);
+      const action = mine
+        ? `<a class="depot-card__owned" href="/you/quarters/">${icon("check")}<span>Owned</span><span class="visually-hidden">: ${htmlEscape(t.name)}, in your quarters</span></a>`
+        : purse ? ""
+        : `<button type="button" class="btn btn--small depot-card__buy" data-buy-q="${htmlEscape(t.id)}" aria-label="Buy ${htmlEscape(t.name)} for ${n(price)} GuerillaCoin"${l.balance < price ? " data-short" : ""}>Buy</button>`;
+      return `<li class="depot-card" id="item-q-${htmlEscape(t.id)}"${mine ? " data-owned" : ""}>`
+        + `<span class="depot-card__art qart" aria-hidden="true">${qArt(t.id)}</span>`
+        + `<span class="depot-card__name">${htmlEscape(t.name)}</span>`
+        + `<span class="depot-card__meta"><span class="depot-grade">${mark(t.grade)}<span>${Q_GRADES[t.grade]}</span></span>`
+        + `<span class="depot-price">${mark("coin")}<span>${n(price)}<span class="visually-hidden"> GuerillaCoin</span></span></span></span>`
+        + action + `</li>`;
+    }).join("");
+    return `<section class="depot-group" aria-labelledby="depot-q-${pl.id}-h"><h3 class="glist__title" id="depot-q-${pl.id}-h">${htmlEscape(pl.name)}</h3>`
+      + `<ul class="depot-grid" aria-labelledby="depot-q-${pl.id}-h">${cards}</ul></section>`;
+  }).join("");
+  return (purse ? `<p class="glist__footnote">While the Trading Post keeps your coins, quarters things wait for a later release.</p>` : "") + groups;
+}
+const quartersSheet = document.getElementById("depot-quarters");
+let quartersDrawn = false;
+function paintQuarters() {
+  if (!quartersSheet) return;
+  quartersDrawn = true;
+  /* The drawing code loads on the sheet's first opening. */
+  if (!qart) loadQart();
+  const l = { ...(myLedger() || { balance: 0 }), balance: balanceNow() };
+  const box = quartersSheet.querySelector("[data-depot-quarters-list]");
+  const focusId = document.activeElement && box.contains(document.activeElement) ? (document.activeElement.closest(".depot-card") || {}).id : "";
+  box.innerHTML = quartersHtml(getActive(), l);
+  if (focusId) { const again = document.getElementById(focusId); const f = again && again.querySelector("button, a"); if (f) f.focus(); }
+}
+if (quartersSheet) {
+  document.querySelector("[data-depot-quarters-open]").addEventListener("click", () => { if (!quartersDrawn) paintQuarters(); });
+  quartersSheet.addEventListener("click", (e) => {
+    const bq = e.target.closest("[data-buy-q]");
+    if (bq) { opener = bq.closest(".depot-card").id; askQ(bq.dataset.buyQ); }
+  });
+  /* Your quarters' rows lead here: /you/depot/#quarters opens the sheet. */
+  if (location.hash === "#quarters") { paintQuarters(); quartersSheet.showModal(); }
 }
 
 /* ---- Country flags (release flags; plans/guerrilla-theme.md, "Country
@@ -210,14 +272,44 @@ function ask(id) {
 function close() {
   if (dlg.open) dlg.close();
 }
+/* A quarters thing, asked once more in the same dialog. */
+let pendingQ = null;
+function askQ(id) {
+  const t = THINGS.find((x) => x.id === id);
+  if (!t) return;
+  const balance = balanceNow(), price = priceOfThing(t);
+  pendingQ = t;
+  const short = balance < price;
+  document.getElementById("depot-confirm-title").textContent = short ? "Not enough coins yet" : `Buy the ${t.name.replace(/^./, (c) => c.toLowerCase())}?`;
+  document.getElementById("depot-confirm-text").textContent = short
+    ? `${t.name} costs ${n(price)} GuerillaCoin, and you have ${n(balance)}. Missions and supply drops earn more.`
+    : `${t.name} costs ${n(price)} GuerillaCoin. You have ${n(balance)}, and will have ${n(balance - price)} left. Place it in your quarters.`;
+  dlg.querySelector("[data-depot-confirm-art]").innerHTML = qArt(t.id).replace('width="112" height="112"', 'width="120" height="120"');
+  dlg.querySelector("[data-depot-confirm-art]").classList.add("qart");
+  document.getElementById("depot-confirm-buy").hidden = short;
+  dlg.showModal();
+  document.getElementById(short ? "depot-confirm-title" : "depot-confirm-buy").focus();
+}
 dlg.addEventListener("close", () => {
   const back = opener && document.getElementById(opener);
   const f = back && back.querySelector("button, a");
   if (f) f.focus();
   pending = null;
+  pendingQ = null;
 });
 for (const b of dlg.querySelectorAll("[data-depot-cancel]")) b.addEventListener("click", close);
 document.getElementById("depot-confirm-buy").addEventListener("click", async () => {
+  if (pendingQ && !busy) {
+    const t = pendingQ;
+    const r = buyQuartersThing(t.id);
+    if (r.ok) say(`Bought: ${t.name.replace(/^./, (c) => c.toLowerCase())}. ${n(r.balance != null ? r.balance : balanceNow())} GuerillaCoin left. Place it in your quarters.`);
+    else if (r.reason === "short") say("Not enough coins for that yet. Missions and supply drops earn more.");
+    else say("This browser could not save that, so nothing was spent. Try again.");
+    close();
+    paint();
+    if (quartersSheet && quartersSheet.open) quartersSheet.querySelector("[data-depot-quarters-status]").textContent = status.textContent;
+    return;
+  }
   if (!pending || busy) return;
   busy = true;
   const it = pending;

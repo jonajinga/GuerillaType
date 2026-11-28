@@ -1,0 +1,55 @@
+# Quarters: the plan to ship it
+
+Your quarters are a place of your own that grows in five steps, furnished with things bought with GuerillaCoin. The design is quarters boards 1 and 2 (notes/wip/quarters-board and quarters-more-board, decisions 1 to 79) and the drawings of art/quarters (board-2, two passes), all approved by the owner on November 28, 2026 (notes/decisions-2026-11-24.md, D1, D2 and E5, and the answers to the board's twelve recommendations). This plan cuts that design into releases, smallest first. Each release stands alone and is true in both builds.
+
+## The rules every phase keeps
+
+- Free for everyone, earned with practice: coins are never sold, and nothing in quarters changes how the site works (decision 1).
+- Accounts are optional and lock nothing. Quarters work without an account, kept in the profile in this browser as coins and gear are (engine/depot.js). With accounts they sync as the Depot does: purchases in the depot record as a union, places as a preference with its time.
+- Every feature starts on and can be turned off; the privacy page says how, once anything shows a person to others (Show my quarters, decision 11).
+- The drawings come into the site as code the browser runs (scripts/quarters-art.mjs writes assets/js/quarters/art from art/quarters), not as files per drawing. A change to a drawing is made in art/quarters and written across by the script; check-quarters fails while the site's copy is stale.
+- Coins and practice together build a step; no step is ever lost (decisions 2 and 3).
+
+## Q1. Your quarters (this release)
+
+- **Your quarters page,** /you/quarters/, under You in the Gear group, beside the Supply Depot and Your cache: the field quarters' room large at your step, its step under it, what the next step needs (coins, then each achievement, then Build), the nine places of the room (Trophy shelf, Library shelf, Desk, Keyboard, Wall, Window, Floor, Lighting, Pet's bed), the path of five, and the field quarters from outside.
+- **The steps** (decision 2): Tent from the first run; Hut 250 coins and Ten days of practice; Bungalow 1,000, Thirty days of practice and Five hours; Lodge 3,000, A hundred days of practice and Twenty-five hours in all; Field headquarters 8,000, 250 days of practice and One hundred hours. Built steps are kept as `q:step-<n>` in depot.bought, priced from the table.
+- **The room** at each step, from the same frame (art second pass): a canvas tent with a crate and a bedroll at step 1, a window, a shelf and your picture from the Hut, a desk, a rug and a low bookcase from the Bungalow, the bookcase from the Lodge. The trophy shelf holds your achievements, as many as the step allows (decision 4); the desk lamp is lit on a day you typed (decision 45); your own picture with its gear hangs on the wall from the Hut up (decision 8), drawn by the site's own picture code.
+- **The Supply Depot sells quarters things** beside gear, in a sheet its Quarters row opens, by place: 59 things, Standard 50, Rare 150, Unique 400, all on sale at once (D1). Bought things are kept as `q:<id>` in depot.bought, so the Depot's ledger counts them and sync carries them.
+- **Places, not free placement** (decision 6): each place is a row that opens a sheet of what you own for it, with Nothing first.
+- **The desk's Keyboard place** (the owner, November 28, 2026): keyboards are bought with GuerillaCoin in the Supply Depot, and one purchase covers wearing it in your picture and placing it on the desk. The place reads the Depot's own items (engine/depot.js, those whose slot is "keyboard"), not quarters things, so the desk keyboards being drawn now (art/keyboards, on art/items-1, each defined by a JSON schema) drop in when the Depot sells them, with their drawing on the desk beside the book. The owner, November 28, 2026: the open book is never covered, so the lamp, the keyboard, the book and the desk's thing each have their own place on the desk, on every kind and every step with a desk (the Bungalow up), set in one shared definition, `DESK` in art/quarters/room.mjs, which the desk keyboards' drawings read too. Until then the place is empty and its sheet says you own no keyboard yet.
+- **Motion** of the drawings that already have it (the lamp lights once, hanging things sway, the fire flickers, steam rises), stopped when the device asks for less.
+- **Decided for this release** by the standing rules: the field quarters only (the kinds follow in Q2); the desk lamp comes with the desk and is not sold (the owner's answer); quarters things are not tradable, and while the Trading Post keeps an account's coins (accounts only, after opening it) quarters things are not sold, said in one line, until the account service learns them (Q2); the wall picture is the person's own picture, not the mark, since decision 8 says so.
+
+## Q2. Kinds, outside places, and the public view
+
+- The twelve kinds of board 2 (decisions 49 to 56): a Kind row opening a sheet of every kind at your step, had once each at their grade (Airship and Submarine earned with 100 wpm and Year of practice). Changing kind keeps every step.
+- The styles of the field quarters' steps (57, 58) and an Outside row.
+- Door, Roof and Yard (decision 60), drawn outside.
+- The public view (decisions 10, 11, 19, 26, 56): with accounts, the room at 320 px on your public page under the figures, the first three trophies and Reading now and Finished, with Show my quarters on from the start on Your public page, and a line on the privacy page. The public summary gains a `quarters` part (additive).
+- The account service learns quarters purchases: the Trading Post's import counts their price, and with the Trading Post open a quarters thing is bought through the service.
+
+## Q3. Finishes, views, seasons and the rest of motion
+
+- Wallpaper and Flooring (decision 62) and the twelve window views (63).
+- Seasonal sets on their dates (64), sold only in season and out each year on those dates, and the free garland with Decorate for the seasons (41).
+- The single plays: a page turns once after you typed in your book, a new trophy shines twice the first time you see it (67), and the flag's cloth wave on anime.js. Moving pictures in Settings under Motion (68).
+
+## Q4. The shelves in full
+
+- The trophy shelf by group shape (cups, medals, plaques), rare marks, Choose what stands here and the cabinet (decisions 13 to 20), with pins growing to eight.
+- The library shelf: the book on the desk, finished books as spines, short works, Show on the shelf (21 to 27), and the new achievement Cover to cover (15).
+
+## Q5. Celebrations and the camp ground
+
+- Celebrations with fireworks.js for a new step, a rare trophy, a good week, a best and a first place (71 to 76), replacing Fireworks on a new best.
+- The camp ground (decisions 28 to 39), with accounts only, as camps are.
+
+## Later: partner keyboards
+
+- Keyboards made with partners, defined by the same JSON schema as the desk keyboards, loaded from the account service at run time rather than written into the site, so their names are never in the public repository. The owner adds them from the desk (notes/, the owner's desk), and they appear in the Supply Depot and on the desk's Keyboard place like any other keyboard. With accounts off they are not there; nothing else changes.
+
+## What is measured
+
+- `npm run quarters` (scripts/check-quarters.mjs): the art copy is current, the engine's rules in node (steps, prices, buying twice buys once, the ledger counts quarters spending, places hold only what is owned), and in a browser in both builds: the page loads with no console errors, buying in the Depot and placing in the room work on the device, reduced motion stops every animation, phone and computer widths, every row on one line at 360 px, and every control named for a screen reader.
+- `npm run calm` with first ceilings for /you/quarters/.
