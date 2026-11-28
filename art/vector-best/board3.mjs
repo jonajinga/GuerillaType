@@ -235,7 +235,7 @@ async function main() {
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   const base = `http://127.0.0.1:${server.address().port}`;
   const { chromium } = require("playwright");
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.GT_CHROMIUM_PATH || undefined });
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 1200 }, deviceScaleFactor: 2 });
   const page = await ctx.newPage();
   for (const [name, build] of Object.entries(SHEETS)) {
