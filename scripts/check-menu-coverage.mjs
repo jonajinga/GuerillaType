@@ -618,7 +618,11 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
         if (!(firstBig && JSON.stringify(bigs.map((r) => r.label)) === JSON.stringify(wantBig) && bigs.every((r) => r.px >= 22 && r.h >= 43.5) && shownRows.filter((r) => r.kind !== "big").every((r) => r.px < 22 && r.h >= 43.5)))
           bad.big.push(`${where}: ${JSON.stringify(shownRows.map((r) => [r.label, r.kind, r.px, Math.round(r.h)]))}`);
         if (got.filled) bad.primary.push(`${where}: ${got.filled} filled buttons`);
-        if (size.name === "390x844" && !(got.scroll <= 0 && shownRows.every((r) => r.bottom <= got.barTop + 0.5))) bad.fit.push(`${where}: scrolls ${got.scroll} px, last link ends at ${Math.round(Math.max(...shownRows.map((r) => r.bottom)))} with the bar at ${Math.round(got.barTop)}`);
+        /* The Practice menu is the one bar's page that may scroll on a
+           phone: the owner chose to expand it to 23 links (24 November
+           2026, plans/boards.md, decisions 16 to 18: "we can definitely
+           expand this menu here"), which is more than 390 by 844 holds. */
+        if (size.name === "390x844" && m.href !== "/menu/practice/" && !(got.scroll <= 0 && shownRows.every((r) => r.bottom <= got.barTop + 0.5))) bad.fit.push(`${where}: scrolls ${got.scroll} px, last link ends at ${Math.round(Math.max(...shownRows.map((r) => r.bottom)))} with the bar at ${Math.round(got.barTop)}`);
         if (size.touch && shownRows.some((r) => r.wraps)) bad.rowFit.push(`${where}: ${shownRows.filter((r) => r.wraps).map((r) => r.label).join(", ")} wrap`);
       }
       if (JSON.stringify(got.groups.map((g) => [g.id, g.title])) !== JSON.stringify(wantGroups) || !got.groups.every((g) => g.named)) bad.groups.push(`${where}: ${JSON.stringify(got.groups)}`);
@@ -662,7 +666,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   chk(bad.rowSize.length === 0, "J. every row of You's page is as wide as its list, which is as wide as the page's, and at least 44 px tall (48 px on a touch screen)", bad.rowSize.slice(0, 3).join(" | "));
   chk(rowsAt390 > 8 && bad.rowFit.length === 0, `J. at 390 px (and 320 on the bar's pages) no label wraps and no value is cut short (${rowsAt390} rows of You's)`, bad.rowFit.slice(0, 4).join(" | "));
   chk(bad.big.length === 0, "J. on the bar's pages the large places come first, each at least 22 px, and every other link is smaller; each is a 44 px target", bad.big.slice(0, 2).join(" | "));
-  chk(bad.fit.length === 0, "J. at 390 by 844 each bar's page fits one screen: nothing to scroll, and every link above the bar", bad.fit.slice(0, 3).join(" | "));
+  chk(bad.fit.length === 0, "J. at 390 by 844 each bar's page but Practice fits one screen: nothing to scroll, and every link above the bar", bad.fit.slice(0, 3).join(" | "));
   chk(bad.primary.length === 0, "J. no filled button on a section's page: Start typing and Next lesson are large places (the Apple way)", bad.primary.slice(0, 2).join(" | "));
   chk(bad.back.length === 0, "J. a section's page has no way back", bad.back.slice(0, 2).join(" | "));
   chk(bad.sideways.length === 0, "J. no sideways scroll at 320, 390 and 1440 px", bad.sideways.join(" | "));

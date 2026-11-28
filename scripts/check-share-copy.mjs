@@ -332,7 +332,7 @@ const MUST = [
   ["/privacy/", "Block hides a person's entries from you and ends any follow between you", "on"],
   /* The inbox (release 35): what a notice is, what it keeps, who can
      send which, the daily limit, and how long a notice lasts. */
-  ["/privacy/", "Nothing in a dispatch is words anybody wrote: it is numbers, a phrase from the site's own short list, a run's link, a group's generated name, a book of the library, or which of the site's own things a friend suggests.", "on"],
+  ["/privacy/", "Nothing in a dispatch is words anybody wrote: it is numbers, a phrase from the site's own short list, a run's link, a camp's generated name, a book of the library, or which of the site's own things a friend suggests.", "on"],
   ["/privacy/", "the end of the race offers them Tell, and nothing is sent unless they press it.", "on"],
   ["/privacy/", "Your Field Post names the sender only if you are friends; anyone else shows as Someone.", "on"],
   ["/privacy/", "Race dispatches are on until you turn them off on the Field Post.", "on"],
@@ -343,10 +343,10 @@ const MUST = [
   ["/privacy/", "At most 5 of them can be suggestions, counted the same way.", "on"],
   /* Handicap duels (release 58): the average kept, and who sees it. */
   ["/privacy/", "The other player sees your average only after you accept the handicap, and declining ends the duel.", "on"],
-  ["/privacy/", "One account can send at most 20 dispatches, group invitations and asks to be a study partner or to type a book together a day, friend requests among them", "on"],
+  ["/privacy/", "One account can send at most 20 dispatches, camp invitations and asks to be a study partner or to type a book together a day, friend requests among them", "on"],
   ["/privacy/", "A dispatch in the Field Post, a duel, or a best of three is deleted 30 days after it was made", "on"],
   ["/privacy/", "a run of your own text never can.", "on"],
-  ["/privacy/", "The Field Post's Tell, Send to a friend, a duel, and a group race send a run only when you use them", "on"],
+  ["/privacy/", "The Field Post's Tell, Send to a friend, a duel, and a camp race send a run only when you use them", "on"],
   ["/you/inbox/", "A dispatch is deleted after 30 days. Nobody can send more than 20 a day.", "on"],
   /* The friends feed and groups (release 39; plans/boards.md, F2, F3,
      F7 and F8): sharing is off until turned on, what an event carries,
@@ -361,13 +361,13 @@ const MUST = [
   ["/privacy/", "your friends see a personal best, a book finished or an achievement only after you turn on Share with friends", "on"],
   /* Release 67: a group whose maker enters it in the group league is
      seen by name, score and place. */
-  ["/privacy/", "The people in a group see each other's codenames and time typed this week, and nobody else sees the group at all, except by its name in the group league, which every group of 5 or more is in unless the person who made it turns that off (see The group league).", "on"],
-  ["/privacy/", "the account service keeps it, a number of seconds for the week, only while you are in a group.", "on"],
-  ["/privacy/", "a week's time typed is deleted two weeks after the week began, or as soon as you are in no group.", "on"],
+  ["/privacy/", "Nobody else sees the camp at all, except by its name in the camp league, which every camp of 5 or more is in unless the person who made it turns that off (see The camp league).", "on"],
+  ["/privacy/", "three numbers for the week. The account service keeps them only while you are in a camp, and only while Count me in camp totals is on.", "on"],
+  ["/privacy/", "a week's time typed, runs and best run for your camps are deleted two weeks after the week began, as soon as you are in no camp, or when you turn off Count me in camp totals.", "on"],
   /* A group race (release 41e): what it keeps, who sees it, how long. */
-  ["/privacy/", "A group race keeps each member's speed, which the server works out by replaying the keystrokes, and only the group sees it.", "on"],
+  ["/privacy/", "A camp race keeps each member's speed, which the server works out by replaying the keystrokes, and only the camp sees it.", "on"],
   ["/privacy/", "and a race in it is deleted 30 days after it began;", "on"],
-  ["/guide/", "Each group has a Group race row:", "on"],
+  ["/guide/", "Each camp has a Camp race row:", "on"],
   ["/you/friends/", "On from the start. Your friends see the kinds you leave on beneath it. Turning it, or one kind, off deletes what it shared.", "on"],
   ["/you/friends/", "Each item is deleted after 14 days.", "on"],
   /* Study partners and books together (release 39, F9 and F10). */

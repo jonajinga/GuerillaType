@@ -38,7 +38,7 @@
       <fieldset class="glist__group rules-levels rules-endless" id="tt-rules-endless">
         <legend class="visually-hidden">Rules of an endless run</legend>
         <div class="glist__rows">
-          <label class="glist__row rules-level"><span class="glist__label">Stop on error<span class="glist__sub">A wrong key holds the cursor until you type the right one.</span></span><input type="radio" name="endless-rule" value="stop" checked></label>
+          <label class="glist__row rules-level"><span class="glist__label">{{ settingsCopy.label("pref-stopOnErrorMode") | safe }}<span class="glist__sub">A wrong key holds the cursor until you type the right one.</span></span><input type="radio" name="endless-rule" value="stop" checked></label>
           <label class="glist__row rules-level"><span class="glist__label">Sudden death<span class="glist__sub">The first wrong key ends the run.</span></span><input type="radio" name="endless-rule" value="death"></label>
         </div>
         <p class="glist__footnote">Each keeps its own personal bests.</p>
