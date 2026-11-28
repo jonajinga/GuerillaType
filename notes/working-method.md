@@ -28,6 +28,16 @@ The owner, November 22 and 28, 2026: run only the gates the change needs.
 - A chosen run draws the 3,600 link-preview cards only when a chosen gate reads them; `--list` says which.
 - Before choosing, ask which gates read the changed files: a gate for each mode touched, `voice` and `changelog` for new words, `anchors` for the guide, `calm` for a page whose controls or words change, `typing-perf` for anything on the typing page.
 
+## Iterating fast (the owner, November 28, 2026: "I have to iterate much much much faster")
+
+A full release run took over two hours here and buried real faults among false ones from load. So:
+
+- Never run the full release run in this container. Build both versions yourself with `OG_SKIP=1` (about 5 minutes side by side), serve each on its own port, and run only the gates the change touches, a few at a time.
+- For a mode or a page, narrow a gate further where it allows it (`COMBO_ONLY`, `calm --only=<page>`).
+- A gate run in the accounts copy needs `GT_ACCOUNTS=1` in its own environment, and a gate that serves `_site` itself needs its own `PORT`.
+- A failure that passes when the gate runs alone is load, not the site. Before fixing a failure, check whether its files changed since main (`git diff origin/main --stat`); if not, it is older, and is fixed only when it is quick.
+- Ship when the touched gates pass. The release run is for the owner's machine, before a change that reaches every page.
+
 ## This container
 
 Cloud sessions run in a fresh container, so each of these comes up again.
