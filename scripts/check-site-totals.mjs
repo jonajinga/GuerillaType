@@ -260,7 +260,7 @@ if (B) {
       }));
       const got = await read();
       const extra = await p.evaluate(() => ({
-        paragraphs: [...document.querySelectorAll("[data-totals] p")].filter((e) => !e.matches("[data-totals-status], [aria-hidden]") && e.textContent.trim()).length,
+        paragraphs: [...document.querySelectorAll("[data-totals] p")].filter((e) => !e.matches("[data-totals-status], [aria-hidden], .page-title__lede") && e.textContent.trim()).length,
         info: (document.querySelector("[data-totals] .info-btn") || {}).href || "",
         targets: [...document.querySelectorAll("[data-period-pick], [data-span-from], [data-span-to], .totals__show")].map((e) => { const r = e.getBoundingClientRect(); return [e.textContent.trim() || e.name, Math.round(r.width), Math.round(r.height)]; }),
         labels: [...document.querySelectorAll("[data-span-from], [data-span-to]")].map((e) => (e.labels && e.labels[0] ? e.labels[0].textContent : "")).join(),

@@ -23,7 +23,9 @@ The results card did not fit a 360 by 640 phone on its fullest form, a quote's R
 
 - On a phone 700 px tall or less (results-card.css), the speed is drawn a little smaller (9svh, never under 52 px) and the card's gaps are closer, so the whole card, the Assembly's line under the actions included, fits the first screen. Taller phones and computers are unchanged.
 - (For the record: the test bar fault that 182 brought, Options against the restart button at 1440 px, was fixed before 182 to 185 shipped, in commit ceaf62c4; no visitor saw it.)
-- Gates: check-sync-engine maps src/assets/js/og/ to lib/og/, as the build serves it, so the profiles code that names a country flag loads in node; check-star-shooter stops reading a round that ended between its state and its snapshot; check-calm waits for a practice page's test bar to settle before it measures, so a quiz's choices are counted.
+- Strength in Numbers hides a chart or list with nothing to show (totals-boot.js), so on Day the shares and the spread, which count the days before today, are not shown (the owner, November 28, 2026). check-site-totals holds it, and now reads the guide's Strength in Numbers address and passes over the page's one-line subtitle.
+- The account service keeps active_days, one row an account a UTC day, written with the session touch (auth/session.ts), kept 400 days by the sweep and deleted with the account; GET /desk/insights adds the retention figures (migration 0071; the owner, November 28, 2026: "Yes add what it takes to answer the do they come back question"). The privacy page says so.
+- Gates: check-sync-engine maps src/assets/js/og/ to lib/og/, as the build serves it, so the profiles code that names a country flag loads in node; check-star-shooter stops reading a round that ended between its state and its snapshot, and waits for an asteroid to time while the slow lasts; check-calm waits for a practice page's test bar to settle before it measures, so a quiz's choices are counted.
 
 ## Release 185: Every mode, one list (2026-11-28)
 

@@ -307,8 +307,16 @@ console.log("\n## 8. Survival: the power-ups");
         /* The same asteroid, over game time: half its own speed. The one
            furthest from the ground, so it is still in the air half a
            second later (the first could land, or be the next target). */
-        const r = a.rocks.filter((x) => !x.power).sort((x, y) => x.p - y.p)[0];
+        /* Typing the power-up can leave the sky empty: wait, while the
+           slow lasts, for the next asteroid, and time that one (the
+           check gave up on an empty sky; November 28, 2026). */
+        let a2 = a, r = null;
+        for (let k = 0; k < 40 && !r && a2.slowMs > 1500; k++) {
+          r = a2.rocks.filter((x) => !x.power).sort((x, y) => x.p - y.p)[0] || null;
+          if (!r) { await p.waitForTimeout(100); a2 = await snap(p); }
+        }
         if (r) {
+          const a = a2;
           await p.waitForTimeout(500);
           const b = await snap(p);
           const r2 = b.rocks.find((x) => x.text === r.text);
