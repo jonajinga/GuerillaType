@@ -68,7 +68,7 @@ Run by art/check.mjs on every drawing, at every size, in both themes:
 - fits every head it can be worn on, in every expression (check-depot-fit's rules);
 - outer-edge contrast against both grounds; meaning-carrying parts against their own;
 - no path with a point closer than 0.25 units to the next, no zero-length segment, no unclosed fill;
-- file size under the budget for its kind (an item under 6 KB, a character under 16 KB, the mark under 8 KB at each size);
+- file size under the budget for its kind (an item under 6 KB, a character under 16 KB, the mark under 8 KB at each size; a whole figure wearing a keyboard or a garment under 16 KB below 192 px and 24 KB from 192 px, and one wearing both under 20 KB and 32 KB);
 - a picture at each size compared with the last approved one, with the difference shown on the board.
 
 ## 9. The review
@@ -95,4 +95,5 @@ A garment and a keyboard, or a garment and the G board, are one picture, not two
 - **The G stays a G.** The G board's bar shows the garment through it, in the cloth's color with its shaded edge and the bar's smoothed shape, never a flat block; with no garment it shows the body (the orangutans' warm hair).
 - **Color.** Ink and paper go with every garment. Each garment has a recommended keycap set and case (the board lists them), but any set may go on any garment, and every pair is checked.
 - **The full keyboard takes the G board's place,** with the same footprint and corner language: one smooth corner curve, every key inside the case in a key bed with an even margin, the corner keys clear of the radius. The check measures every key against the case outline at 48, 96, 192 and 256 px and fails on any overlap or a margin under one pixel.
+- **Size.** A whole figure wearing both a keyboard and a garment is held to 20 KB below 192 px and 32 KB from 192 px (section 8); each alone keeps 16 and 24 KB.
 - **Small sizes.** At 48 px and under the garment keeps only its color and collar, the sling and the folds drop, and the keys simplify to rows a pixel inside the case; the board still reads.

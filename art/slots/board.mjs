@@ -31,7 +31,7 @@ const DECIDED = [
   ["Items and add-ons", "A keyboard first, 60 or 75 percent, then its add-ons."],
   ["Blank keycaps and the tilt stand", "Free settings of any keyboard, not things to buy."],
   ["Prices", "By grade, as listed on each card: Standard 50, Rare 150, Unique 400."],
-  ["Size", "Phase 0b's budget for a figure with one item: 16 KB under 192 px, 24 KB from 192 px. Question 4 below asks about a figure wearing both."],
+  ["Size", "Phase 0b's budget for a figure with one item: 16 KB under 192 px, 24 KB from 192 px; a figure wearing both a keyboard and a garment, 20 and 32 KB (decided in this pass)."],
   ["The try-on", "Phase 0b's customizer is the keyboard's try-on in the Depot."],
 ];
 const QUESTIONS = [
@@ -93,9 +93,9 @@ table{border-collapse:collapse;font-size:13.5px;margin:8px 0} td,th{border-botto
 <h1>Keyboard and Torso, phase 6, second pass</h1>
 <p class="lead">The two new body slots (E3). The Keyboard slot is the full QWERTY of phase 0b, bought with GuerillaCoin and made your own with add-ons: keycap sets, cases, artisan keys, cables and wrist rests. It takes the G board's place in a person's whole figure, never in the site's mark. The Torso slot is six garments worn on the body, fitted to each of the ten characters. Every item has its grade and price.</p>
 <ul class="stats"><li><b>${KEYBOARD.length}</b> keyboard items (2 keyboards, ${KEYBOARD.length - 2} add-ons)</li><li><b>${TORSO.length}</b> garments</li><li>Fit: <b>${C.fit.filter((x) => x.pass).length}</b> of ${C.fit.length} (every garment on ten heads)</li><li>Pictures: <b>${C.pictures.filter((x) => x.pass).length}</b> of ${C.pictures.length} pass</li><li>Legends: <b>${C.legends.filter((x) => x.pass).length}</b> of ${C.legends.length} at 3:1</li><li>Whole figures: <b>${C.figures.filter((x) => x.pass).length}</b> of ${C.figures.length}</li><li>Keyboard and garment pairs: <b>${C.combos.filter((x) => x.pass).length}</b> of ${C.combos.length}</li><li>Corners: <b>${C.corners.filter((x) => x.pass).length}</b> of ${C.corners.length}</li></ul>
-<h2>New questions</h2><p>From this pass, each with what I recommend.</p>
-${QUESTIONS.map(([t, why, rec], i) => `<div class="q"><h3>${i + 1}. ${t}</h3><p>${why}</p><p class="rec">I recommend: ${rec}</p></div>`).join("")}
-<h2>Decided</h2><p>Phase 6's eight questions, each decided as recommended.</p>
+<h2>Decided in this pass</h2><p>The six questions of the second pass, each decided as recommended.</p>
+${QUESTIONS.map(([t, why, rec], i) => `<div class="q"><h3>${i + 1}. ${t}<span class="done">Decided</span></h3><p>${why}</p><p class="rec">Decided: ${rec}</p></div>`).join("")}
+<h2>Decided in phase 6</h2><p>Phase 6's eight questions, each decided as recommended.</p>
 ${DECIDED.map(([t, d], i) => `<div class="q"><h3>${i + 1}. ${t}<span class="done">Decided</span></h3><p>${d}</p></div>`).join("")}
 <h2>The ten whole figures</h2><p>The nine new figures on the gorilla's body, each with its phase 1 head and the G board in the body, at 256, 96 and 48 px. Checks: ${C.figures.filter((x) => x.pass).length} of ${C.figures.length} pass (size, points, grays, and the edge with the G board, a keyboard, the jacket, and both); the eyes and the mouth untouched by every item on all ten: ${C.figFit.filter((x) => x.pass).length} of ${C.figFit.length}.</p>
 ${panel("At 256 px", (th) => HEAD_IDS.map((w) => fig(figure(w, th, 256), short(w))).join(""))}
