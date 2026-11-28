@@ -232,3 +232,7 @@ Sum of old gate times: 8206 s. New, run 5 (cold cards): sum 8349 s, wall 2954 s.
 - search: "/" then typing at once lost the first letters under load
   ("frost" became "ost") in one run. It passed alone. It may be a real
   race on slow machines; not changed.
+
+## Link-preview cards only when a gate reads them (November 28, 2026)
+
+A chosen run (`--only` or `--changed`) drew all of the roughly 3,600 link-preview cards for the build without accounts, even when no chosen gate looked at one, and in a fresh container the card cache is empty, so every card was drawn again. Release-check now draws them only in the release run, or when a chosen gate reads them in its own file or in a `scripts/lib` module it imports; otherwise it builds with `OG_SKIP=1`, which keeps any cards already in `_site/og`. `--list` says which it will do. The owner agreed to the change on November 28, 2026.

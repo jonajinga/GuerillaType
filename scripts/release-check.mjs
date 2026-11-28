@@ -18,7 +18,8 @@
  *   --no-upgrade    leave out check-upgrade (never in a release run)
  *   --ports=A-B     the ports it may use (default 8800-8819, or the
  *                   RELEASE_CHECK_PORTS environment variable)
- *   --list          print the gates this run would take, and why, and stop
+ *   --list          print the gates this run would take, and why, and
+ *                   whether it draws the link-preview cards, and stop
  *
  * What one release run does, and why it is faster than the old script:
  *
@@ -561,9 +562,29 @@ for (const g of [...selected]) {
   else if (g === LAST && (opt("no-upgrade") || (CHANGED && !opt("only")))) reason = CHANGED ? "not in a --changed run (the release run always has it)" : "left out with --no-upgrade";
   if (reason) { skipped.push({ gate: g, reason }); selected = selected.filter((x) => x !== g); }
 }
+/* The link-preview cards (about 3,600) are drawn for the build without
+   accounts only when a run needs them: always in the release run, and
+   otherwise only when a chosen gate reads them, in its own file or in a
+   scripts/lib module it imports. Drawing them took most of a chosen run
+   in a fresh container, whose card cache is empty, for gates that never
+   look at a card. Without them the build runs with OG_SKIP=1, which
+   keeps any cards already in _site/og. Reading too wide only draws
+   cards a run did not need; reading too narrow would fail a gate, so
+   the test is a broad one. */
+const CARD_WORDS = /_site\/og|\/og\/|og-cards|og:image|og-image|lib\/og/;
+const readsCards = (g) => {
+  const text = src(g);
+  if (CARD_WORDS.test(text)) return true;
+  for (const m of text.matchAll(/from\s+["']\.\/lib\/([\w./-]+)["']/g)) {
+    try { if (CARD_WORDS.test(readFileSync(join(ROOT, "scripts", "lib", m[1]), "utf8"))) return true; } catch { /* not a file we can read */ }
+  }
+  return false;
+};
+const needCards = RELEASE || selected.some(readsCards);
 if (opt("list")) {
   for (const g of selected) console.log(`${g.padEnd(26)} ${usesBrowser(g) ? "browser" : "node   "}  ${reasons.get(g) || (CORE.includes(g) && CHANGED ? "core set" : "")}`);
   for (const s of skipped) console.log(`${s.gate.padEnd(26)} skipped  ${s.reason}`);
+  console.log(`link-preview cards: ${needCards ? "drawn" : "not drawn (no chosen gate reads them)"}`);
   process.exit(0);
 }
 if (RELEASE && skipped.some((s) => s.gate === LAST)) console.log("release-check: NOTE this run leaves out check-upgrade, so it is not a release run.");
@@ -636,7 +657,10 @@ try {
   const HTML_CACHE = join(ROOT, ".cache", "html-min");
   let offBuilt = Promise.resolve(), onBuilt = Promise.resolve();
   if (!NO_BUILD) {
-    if (needOff) offBuilt = build(ROOT, { OG_CACHE: ".cache/og-cards", HTML_MIN_CACHE: HTML_CACHE, OG_SKIP: "", GT_ACCOUNTS: "", GT_API_ORIGIN: "" }, "site");
+    if (needOff) {
+      if (!needCards) stamp("link-preview cards: not drawn, since no chosen gate reads them (OG_SKIP=1)");
+      offBuilt = build(ROOT, { OG_CACHE: ".cache/og-cards", HTML_MIN_CACHE: HTML_CACHE, OG_SKIP: needCards ? "" : "1", GT_ACCOUNTS: "", GT_API_ORIGIN: "" }, "site");
+    }
     if (needOn) {
       const t = Date.now();
       syncTree(ROOT, MIRROR);
