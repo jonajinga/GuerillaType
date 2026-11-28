@@ -57,6 +57,10 @@ function paintRuns(t) {
   if (title) title.textContent = STEP_TITLE[t.step] || STEP_TITLE.day;
   if (!list) return;
   const max = bars.reduce((m, b) => Math.max(m, b.runs || 0), 0);
+  /* A chart with nothing to show is not shown (the owner, November 28,
+     2026). */
+  const group = list.closest(".glist__group");
+  if (group) group.hidden = max === 0;
   list.style.setProperty("--n", String(Math.max(1, bars.length)));
   list.replaceChildren(...bars.map((b) => {
     const li = document.createElement("li");
@@ -93,14 +97,17 @@ function paint(t) {
     wpm: (b) => (b === "150" ? "150 wpm and faster" : `${b} to ${Number(b) + 9} wpm`),
     acc: (b) => (b === "0" ? "Under 80%" : b === "99" ? "99% and over" : `${b}% to under ${({ 80: 85, 85: 90, 90: 92, 92: 94, 94: 95, 95: 96, 96: 97, 97: 98, 98: 99 })[b]}%`),
   };
-  /* A span of today alone has no day before today: its shares come
-     tomorrow, and the lists say so. */
-  const empty = t.sharesTo ? "No runs counted yet." : "Today's runs show here tomorrow.";
+  /* A span of today alone has no day before today, so its shares and its
+     spread come tomorrow. A chart or a list with nothing to show is not
+     shown at all, rather than an empty frame (the owner, November 28,
+     2026). */
+  const showGroup = (el, on) => { const g = el && el.closest(".glist__group"); if (g) g.hidden = !on; };
   /* Speed and accuracy: a bar a band, a hidden line for each. */
   const BANDS = { wpm: Array.from({ length: 16 }, (_, i) => String(i * 10)), acc: ["0", "80", "85", "90", "92", "94", "95", "96", "97", "98", "99"] };
   for (const key of ["wpm", "acc"]) {
     const shares = new Map((Array.isArray(t[key]) ? t[key] : []).map((x) => [x.band, x.share]));
     const top = Math.max(0, ...shares.values());
+    showGroup(root.querySelector(`[data-hist="${key}"]`), top > 0);
     root.querySelectorAll(`[data-hist="${key}"] .totals__day`).forEach((li, i) => {
       const band = BANDS[key][i];
       const sh = shares.get(band);
@@ -124,9 +131,8 @@ function paint(t) {
       const other = merged.find((y) => y.name === "Other");
       if (other) other.share += rest; else merged.push({ name: "Other", share: rest });
     }
-    body.innerHTML = merged.length
-      ? merged.map((x) => `<li class="totals__share"><span class="totals__share-name">${x.name.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</span><span class="totals__bar" style="--w:${x.share.toFixed(4)}"></span><span class="totals__pct">${pct(x.share)}</span></li>`).join("")
-      : `<li class="totals__share totals__empty">${empty}</li>`;
+    showGroup(body, merged.length > 0);
+    body.innerHTML = merged.map((x) => `<li class="totals__share"><span class="totals__share-name">${x.name.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</span><span class="totals__bar" style="--w:${x.share.toFixed(4)}"></span><span class="totals__pct">${pct(x.share)}</span></li>`).join("");
   }
 }
 

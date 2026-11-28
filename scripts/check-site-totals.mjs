@@ -283,7 +283,7 @@ if (B) {
 
       /* Each period by keyboard: focus its button, press Enter. */
       const want = {
-        day: { done: "5", title: "Runs by day", bars: 1, from: TODAY, status: "November 22, 2026.", modes: "Today's runs show here tomorrow." },
+        day: { done: "5", title: "Runs by day", bars: 1, from: TODAY, status: "November 22, 2026.", modes: "" },
         week: { done: "25", title: "Runs by day", bars: 7, from: agoDay(6), status: "November 16 to November 22, 2026.", modes: "Timed tests" },
         month: { done: "55", title: "Runs by day", bars: 30, from: agoDay(29), status: "October 24 to November 22, 2026.", modes: "Timed tests" },
         year: { done: "95", title: "Runs by week", bars: 53, from: agoDay(364), status: "November 23, 2025 to November 22, 2026.", modes: "Timed tests" },
@@ -297,6 +297,10 @@ if (B) {
         chk(asked.includes(`period=${period}`) && g.pressed === period && g.done === x.done && g.title === x.title && g.bars === x.bars && g.from === x.from && g.to === TODAY && g.status === x.status && (g.modes[0] || "").startsWith(x.modes),
           `${w}px: ${period}: asked for, pressed, and every chart follows (${x.done} runs, ${x.bars} bars)`, JSON.stringify({ ...g, speed: undefined, barText: g.barText.slice(-1) }));
         chk(Math.abs(g.daysHeight - got.daysHeight) < 1, `${w}px: ${period}: the runs chart keeps its height`, `${g.daysHeight} ${got.daysHeight}`);
+        /* A chart with nothing to show is not shown (the owner, November
+           28, 2026): today alone has no shares and no spread yet. */
+        const shown = await p.evaluate(() => ["modes", "langs", "layouts"].map((k) => document.querySelector(`[data-shares="${k}"]`)).concat(["wpm", "acc"].map((k) => document.querySelector(`[data-hist="${k}"]`))).map((el) => !el.closest(".glist__group").hidden));
+        chk(period === "day" ? shown.every((v) => !v) : shown.every(Boolean), `${w}px: ${period}: ${period === "day" ? "the shares and the spread, with nothing to show, are not shown" : "the shares and the spread are shown"}`, JSON.stringify(shown));
       }
       {
         const g = await read();

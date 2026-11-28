@@ -6,3 +6,6 @@ title: "The results card on a small phone"
 labels: [typing-test]
 ---
 - Fixed: On a small phone, the results card fits the screen, with More about this run in view, even after a repeated quote.
+{% if site.accounts.enabled -%}
+- Better: Strength in Numbers shows a chart only when it has something to show. A day's shares and spread come the next day, so on Day those charts are not shown.
+{% endif -%}

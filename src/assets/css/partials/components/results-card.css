@@ -529,6 +529,7 @@
   .results--run .results__lead{margin-bottom:var(--space-1)}
   .results--run .results__title{font-size:clamp(3.25rem, min(22vw, 8svh), 5.5rem)}
   .results--run .results__side{margin-top:var(--space-2)}
+  .results--run .results__side .results__value{font-size:var(--fs-500)}
   .results--run :is(.results__achievements, .results__details){margin-top:0}
   .results--run .results__assembly{margin-top:var(--space-1)}
   .results--run #tt-quote-best{margin-bottom:var(--space-1)}
