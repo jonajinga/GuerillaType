@@ -34,13 +34,13 @@ import { handsOver } from "./hands.mjs";
    lamp and the open book, which keeps its place and is never covered.
    At steps 1 and 2 the desk is a crate, and the keyboard has a crate of
    its own. The board is seen from above at three quarters (its depth
-   drawn at 0.45, leaning back a little), its front face below, as wide
+   drawn at 0.62, the open book's own tilt, leaning back a little), its front face below, as wide
    as its place allows (a wide board's keys smaller). Detailed at room
    size: sculpted caps with their dish, every legend, the case's bevel
    catching the lamp, the lamp's reflection on the nearest caps, the
    cable running off the desk's back edge, the artisan key, the wrist
    rest when owned; at a profile's size it simplifies by the ladder. */
-export const DESK = { unit: 4.4, depth: 0.45, lean: 0.14, lamp: [132, 115] };
+export const DESK = { unit: 4.4, depth: 0.62, lean: 0.14, lamp: [132, 115] };
 const REST_D = 2.8;
 export function desk(def, { th = "light", roomPx = 800, layout, box = DESK_LAYOUT.desk.keyboard } = {}) {
   const { W } = capsFor(def.form || "60", layout || def.layout || "qwerty");
@@ -67,7 +67,7 @@ export function desk(def, { th = "light", roomPx = 800, layout, box = DESK_LAYOU
   out += `<path d="M${r2(x0 + 0.6)},${r2(fy - 0.4)}H${r2(x0 + wR - 0.6)}Q${r2(x0 + wR)},${r2(fy)} ${r2(x0 + wR - 0.4)},${r2(fy + fh * 0.7)}L${r2(x0 + wR - 1.2)},${r2(fy + fh)}H${r2(x0 + 1.2)}L${r2(x0 + 0.4)},${r2(fy + fh * 0.7)}Q${r2(x0)},${r2(fy)} ${r2(x0 + 0.6)},${r2(fy - 0.4)}Z" fill="${C.two ? t.ink : C.case[2]}"/>`;
   out += `<g transform="${m}">${k.svg}</g>`;
   // the lamp's light on the keys: warm, strongest toward the lamp, held to the case
-  out += `<clipPath id="${id}"><path d="${caseD(k.B)}" transform="${m}"/></clipPath><g clip-path="url(#${id})" class="lamp-light"><ellipse cx="${r2(Math.max(x0 + 4, DESK.lamp[0] + 14))}" cy="${r2(y0 + hR * 0.4)}" rx="${r2(Math.min(30, wR * 0.5))}" ry="${r2(hR * 1.1)}" fill="#FFE7A0" fill-opacity=".3"/></g>`;
+  out += `<clipPath id="${id}"><path d="${caseD(k.B)}" transform="${m}"/></clipPath><g clip-path="url(#${id})" class="lamp-light"><ellipse cx="${r2(Math.max(x0 + 4, DESK.lamp[0] + 14))}" cy="${r2(y0 + hR * 0.4)}" rx="${r2(Math.min(30, wR * 0.5))}" ry="${r2(hR * 1.1)}" fill="#FFE7A0" fill-opacity=".2"/></g>`;
   // the wrist rest, in front of the board
   if (rest) { const T = fixedTones(rest.color), rw = wR * 0.9, rx = x0 + (wR - rw) / 2, ry = box.front - REST_D + 0.3; out += `<rect x="${r2(rx)}" y="${r2(ry)}" width="${r2(rw)}" height="${r2(REST_D - 0.6)}" rx="1" fill="${T[1]}"/><rect x="${r2(rx + 0.4)}" y="${r2(ry)}" width="${r2(rw - 0.8)}" height=".6" rx=".3" fill="${T[0]}"/><rect x="${r2(rx)}" y="${r2(ry + REST_D - 1.1)}" width="${r2(rw)}" height=".5" rx=".25" fill="${T[2]}"/>`; }
   // the board's outline on the desk, for the check that it keeps clear of the book and the lamp
