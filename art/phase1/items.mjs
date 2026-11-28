@@ -34,7 +34,7 @@ function shaded(ctx, d, tones, { lo = 0.55, hi = 0.35 } = {}) {
    (so the lower right of the shape is covered: the shadow) and moved down-
    right (the upper left: the highlight). The halo ignores these. */
 function render(ctx, t, shapes, ppu) {
-  const plain = shapes.filter(([, , e = ""]) => !/clip-path|^G\|/.test(e));
+  const plain = shapes.filter(([, , e = ""]) => !/clip-path|^G\||data-nohalo/.test(e));
   const toned = shapes;
   const w = Math.max(0.9, 1.6 / ppu), k = w + Math.max(0.7, 1.4 / ppu);
   // an ink keyline outside a paper halo: on the fur the keyline is lost in
@@ -101,12 +101,18 @@ function glasses(kind) {
     return render(ctx, t, sh, ppu);
   };
 }
+/* The monocle is worn on the left eye as you see it: the second eye (L2,
+   the owner, November 28, 2026), its chain hanging from the lens's foot
+   down the cheek. */
 function monocle(metal) {
   return (ctx, t, A, ppu) => {
-    const R = lens(A.R, 1.08), w = lw(ppu, 0.36), M = MAT[metal];
+    const R = lens(A.L, 1.08), w = lw(ppu, 0.36), M = MAT[metal];
     const d = ring(R.cx, R.cy, R.rx, R.ry * 1.2);
-    const chain = `M${f(R.cx - R.rx * 0.3)},${f(R.cy + R.ry * 1.18)} C${f(R.cx - 1.5)},${f(R.cy + 4)} ${f(R.cx - 4)},${f(R.cy + 6)} ${f(R.cx - 6)},${f(R.cy + 9)}`;
-    const sh = [[chain, "none", `stroke="${M[1]}" stroke-width="${f(w * 0.8)}" stroke-dasharray="${f(w * 0.9)} ${f(w * 0.5)}"`], [d, "none", `stroke="${M[1]}" stroke-width="${f(w * 1.4)}" data-lens=""`]];
+    // the chain: fine links, no halo (a halo would make it a handle),
+    // falling from the lens's foot and swinging a little back to the cheek
+    const x0 = R.cx - R.rx * 0.15, y0 = R.cy + R.ry * 1.2;
+    const chain = `M${f(x0)},${f(y0)} C${f(x0 + 0.5)},${f(y0 + 2.6)} ${f(x0 - 0.2)},${f(y0 + 5.4)} ${f(x0 - 2.2)},${f(y0 + 7.4)}`;
+    const sh = [[chain, "none", `stroke="${M[1]}" stroke-width="${f(w * 0.7)}" stroke-linecap="round" stroke-dasharray="${f(w * 0.75)} ${f(w * 0.45)}" data-nohalo=""`], [d, "none", `stroke="${M[1]}" stroke-width="${f(w * 1.4)}" data-lens=""`]];
     if (ppu >= 1.2) sh.push([ring(R.cx, R.cy, R.rx + w * 0.55, R.ry * 1.2 + w * 0.55), "none", `stroke="${M[0]}" stroke-width="${f(w * 0.35)}" stroke-dasharray="${f(R.rx * 1.2)} ${f(R.rx * 9)}"`], [`M${f(R.cx - R.rx * 0.55)},${f(R.cy - R.ry * 0.2)} q${f(R.rx * 0.2)},${f(-R.ry * 0.5)} ${f(R.rx * 0.6)},${f(-R.ry * 0.6)}`, "none", `stroke="#BFD7E2" stroke-width="${f(w * 0.7)}" stroke-linecap="round"`]);
     return render(ctx, t, sh, ppu);
   };
@@ -139,6 +145,10 @@ const crownT = (A) => `translate(${A.crown.x} ${A.crown.y}) rotate(${A.crown.til
 /* A point of the head (the ear, the mouth) in the crown's frame. */
 const toLocal = (A, x, y) => { const a = (-A.crown.tilt * Math.PI) / 180, dx = x - A.crown.x, dy = y - A.crown.y, k = A.crown.k || 1; return [(dx * Math.cos(a) - dy * Math.sin(a)) / k, (dx * Math.sin(a) + dy * Math.cos(a)) / k]; };
 const hat = (build) => (ctx, t, A, ppu) => `<g transform="${crownT(A)}">${render(ctx, t, build(ctx, t, A, ppu), ppu)}</g>`;
+/* A hat that stands on the crown (the party hat): at the head's own peak
+   (A.top), at the head's angle. */
+const topT = (A) => `translate(${A.top.x} ${A.top.y}) rotate(${A.crown.tilt}) scale(${A.crown.k || 1})`;
+const standing = (build) => (ctx, t, A, ppu) => `<g transform="${topT(A)}">${render(ctx, t, build(ctx, t, A, ppu), ppu)}</g>`;
 const dome = (x0, x1, top, y0 = 1.2) => path([[x0, y0, 0], [x0 + 0.6, y0 - 3.4], [x0 + (x1 - x0) * 0.25, top + 1.6], [(x0 + x1) / 2, top], [x1 - (x1 - x0) * 0.25, top + 1.4], [x1 - 0.4, y0 - 3.6], [x1, y0, 0]]);
 const tone = (ctx, d, M, lo = 0.6, hi = 0.35) => shaded(ctx, d, M, { lo, hi });
 
@@ -217,13 +227,14 @@ const HATS = {
     for (let i = -5; i <= 5; i++) sh.push([`M${f(i * 2.4)},${f(-1.6)} v3.8`, "none", `stroke="${MAT.white[2]}" stroke-width=".25"`]);
     return sh;
   } },
-  party: { name: "Party hat", grade: "standard", season: "newyear", build: (ctx) => {
-    const cone = path([[-6.4, 0.6, 0], [3.2, -15.2, 0], [9, 1.4, 0]]);
+  party: { name: "Party hat", grade: "standard", season: "newyear", seat: "crown", build: (ctx) => {
+    // stands on the crown's peak (A.top), its base nestled 1 unit into the fur
+    const cone = path([[-4.6, 1, 0], [0.4, -8, 0], [5, 1, 0]]);
     const id = ctx.id();
     ctx.defs.push(`<clipPath id="${id}"><path d="${cone}"/></clipPath>`);
     const sh = [[cone, MAT.party1[1]]];
-    for (let i = 0; i < 4; i++) sh.push([`M-12,${f(-1 - i * 4)} L14,${f(-5 - i * 4)} L14,${f(-3.4 - i * 4)} L-12,${f(0.6 - i * 4)} Z`, MAT.party2[1], `clip-path="url(#${id})"`]);
-    sh.push(...tone(ctx, ell(3.2, -15.4, 1.6, 1.6), MAT.red));
+    for (let i = 0; i < 4; i++) sh.push([`M-8,${f(0 - i * 2.6)} L9,${f(-2.6 - i * 2.6)} L9,${f(-1.5 - i * 2.6)} L-8,${f(1.1 - i * 2.6)} Z`, MAT.party2[1], `clip-path="url(#${id})"`]);
+    sh.push(...tone(ctx, ell(0.4, -8.3, 1.1, 1.1), MAT.red));
     return sh;
   } },
 };
@@ -253,5 +264,8 @@ export const FACE_ITEMS = [
   { id: "quill", name: "Quill behind the ear", grade: "standard", layer: "over", draw: quill },
   { id: "earring", name: "Key cap earring", grade: "standard", layer: "face", draw: earring },
 ];
-export const HEADGEAR = Object.entries(HATS).map(([id, h]) => ({ id, name: h.name, grade: h.grade, season: h.season, layer: "over", draw: hat(h.build) }));
+export const HEADGEAR = Object.entries(HATS).map(([id, h]) => ({ id, name: h.name, grade: h.grade, season: h.season, layer: "over", draw: (h.seat === "crown" ? standing : hat)(h.build) }));
+/* Each hat's seat, for art/phase1/seat.mjs: "crown" stands on the peak;
+   the rest sit on the bandana's band. */
+export const HAT_SEAT = Object.fromEntries(Object.entries(HATS).map(([id, h]) => [id, h.seat || "band"]));
 export const GRADES = { standard: ["Standard", 50], rare: ["Rare", 150], unique: ["Unique", 400] };
