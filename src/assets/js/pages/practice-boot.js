@@ -6203,7 +6203,17 @@ function renderResults(r) {
   // the sticky site header + practice toolbar so the card's heading isn't
   // hidden underneath them. No smooth scroll for someone who has asked
   // for less motion.
-  requestAnimationFrame(() => {
+  /* Placed once in the next frame, and again when the card has settled
+     (its chart drawn, the text's area gone above it), unless the
+     visitor has scrolled since: placed once, a quote's Repeat ended
+     with its first line under the header (check-results-card, K;
+     release 186). */
+  let moved = false;
+  const mark = () => { moved = true; };
+  window.addEventListener("wheel", mark, { once: true, passive: true });
+  window.addEventListener("touchmove", mark, { once: true, passive: true });
+  const placeCard = (again) => {
+    if (again && (moved || resultsEl.hidden || !resultsEl.isConnected)) return;
     const headerH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 58;
     /* The card takes the text's place, under the test bar. The bar stays
        in view with it when the card's first screen still fits below it;
@@ -6217,8 +6227,14 @@ function renderResults(r) {
       if (need <= window.innerHeight - headerH - 24) top = barTop;
     }
     const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: Math.max(0, top), behavior: still ? "auto" : "smooth" });
-  });
+    window.scrollTo({ top: Math.max(0, top), behavior: still || again ? "auto" : "smooth" });
+  };
+  requestAnimationFrame(() => placeCard(false));
+  setTimeout(() => {
+    placeCard(true);
+    window.removeEventListener("wheel", mark);
+    window.removeEventListener("touchmove", mark);
+  }, 700);
   /* What an account adds, once a week after a good run, signed out (release 106). */
   offerAccount(resultsEl, r);
   /* Fireworks on any new personal best: the test's, an endurance length's
