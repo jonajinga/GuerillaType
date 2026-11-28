@@ -1,4 +1,5 @@
-        {#- The mode, by name (release 182; art/more-modes/plan.md,
+        {#- Release 187: in the phone's sheet this row is the first choice for every test and mode, and the eight-test grid is not shown there (the owner's screenshots of November 28, 2026); in the bar on a computer it still shows only for More modes (components/test-bar.css).
+            The mode, by name (release 182; art/more-modes/plan.md,
             decision 5, board C): for a mode from More modes, the bar's
             first button names it and opens the panel of every mode,
             each row one press to its mode in the typing test
@@ -9,7 +10,7 @@
             release 184 it names Proverbs, Riddles, Numbers and dates,
             Mental math, Morse code and Fill in the blank too, in place
             of "Back to more modes" (decision 19). -#}
-        <div class="mode-bar__group mode-pick" data-group="pick" data-for="seq quiz puzzle">
+        <div class="mode-bar__group mode-pick" data-group="pick" data-for="time words quote dialogue dictionary zen adaptive letters seq quiz puzzle">
           <button type="button" class="mode-bar__opt mode-pick__btn" id="tt-mode-pick" aria-expanded="false" aria-controls="tt-mode-panel"><span class="mode-pick__label">Mode</span><span class="mode-pick__name" id="tt-mode-pick-name">Pi</span>{% inlineSvg "chevron-down" %}</button>
           <div class="mode-pick__panel" id="tt-mode-panel" role="group" aria-label="Every mode" hidden>
             <div class="mode-pick__groups">

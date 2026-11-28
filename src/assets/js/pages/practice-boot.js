@@ -7135,6 +7135,17 @@ function syncModeBar() {
   const optGroup = modeBar.querySelector(".mode-bar__options");
   if (optGroup) optGroup.hidden = ownPuzzle && state.mode !== "math" && state.mode !== "morse";
   if (ownPuzzle) syncPuzzleBar();
+  /* The Mode row in the phone's sheet names a test too (release 187). */
+  if (plain) {
+    const nmRow = modePanel && modePanel.querySelector(`[data-mode-row="${m}"]`);
+    const nm = nmRow ? nmRow.textContent.trim() : m;
+    const pickName = document.getElementById("tt-mode-pick-name");
+    if (pickName) pickName.textContent = nm;
+    if (modePickBtn) modePickBtn.setAttribute("aria-label", `Mode: ${nm}. Every mode`);
+    if (modePanel) for (const a of modePanel.querySelectorAll("[data-mode-row]")) {
+      if (a.dataset.modeRow === m) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    }
+  }
   const check = (attr, val) => {
     const opts = modeBar.querySelectorAll(`[role="radio"][${attr}]`);
     let hit = null;
@@ -7767,7 +7778,9 @@ function openModeSheet() {
   sheet.showModal();
   summaryBtn && summaryBtn.setAttribute("aria-expanded", "true");
   try { history.pushState({ ttSheet: true }, "", location.href); sheetHistory = true; } catch { sheetHistory = false; }
-  const first = modeBar.querySelector('[role="radio"][aria-checked="true"]') || modeBar.querySelector(".mode-bar__opt");
+  /* The Mode row is the sheet's first choice (release 187); a lesson, a
+     book or a drill has no such row, and starts on its current test. */
+  const first = (modePickBtn && modePickBtn.offsetParent ? modePickBtn : null) || modeBar.querySelector('[role="radio"][aria-checked="true"]') || modeBar.querySelector(".mode-bar__opt");
   if (first) first.focus();
 }
 /* Closes the sheet, and settles once the history entry it added is
