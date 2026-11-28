@@ -178,9 +178,11 @@ export async function runChecks({ refine = 3 } = {}) {
                cap) is the theme's exact ink and paper, and nothing in the
                file fades the theme's ink or paper: no grays
      edge      an item's outer edge against the page and a card, in light
-               and dark, on the rendered pixels: the median edge pixel at
-               3:1 or more (a shaded form's lit edge is lighter by design;
-               the median says the silhouette reads)
+               and dark, pixel by pixel on the rendered drawing (at 192 px,
+               and a 16 px version at its own 16 px): every pixel of the
+               silhouette's rim, as it shows over the ground; 99 percent
+               at 3:1 or more, so no stretch of weak edge hides under a
+               good median
    and the quarters tokens that carry meaning, from their values. */
 const QBUDGET = { item: 6144, scene: 32768, room: 98304 };
 export function inkCheck(svg) {
@@ -200,25 +202,32 @@ export function inkCheck(svg) {
 }
 async function edgeStats(page, svg, ground, dark) {
   await page.emulateMedia({ colorScheme: dark ? "dark" : "light", reducedMotion: "reduce" });
-  await page.setContent(`<body style="margin:0;background:transparent"><div id="x" style="display:inline-block;line-height:0">${svg.replace(/width="96" height="96"/, 'width="192" height="192"')}</div></body>`);
+  // a glow is light and a shadow is cast: neither is the thing, so both
+  // are set aside for the measure
+  await page.setContent(`<style>.glow,[data-shadow]{display:none}</style><body style="margin:0;background:transparent"><div id="x" style="display:inline-block;line-height:0">${svg.replace(/width="96" height="96"/, 'width="192" height="192"')}</div></body>`);
   const shot = await page.locator("#x").screenshot({ omitBackground: true });
+  // every pixel of the silhouette's rim (at least half covered, with a
+  // neighbor less than half covered), as it shows over the ground: its
+  // color laid over the ground by its own coverage
   return page.evaluate(async ([b64, ground]) => {
     const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode();
     const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
     const g = c.getContext("2d"); g.drawImage(img, 0, 0);
     const { data, width: W, height: H } = g.getImageData(0, 0, c.width, c.height);
     const a = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 0 : data[(y * W + x) * 4 + 3]);
-    const L = (r, gg, b) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(gg) + 0.0722 * f(b); };
-    const gl = L(parseInt(ground.slice(1, 3), 16), parseInt(ground.slice(3, 5), 16), parseInt(ground.slice(5, 7), 16));
+    const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    const G = [1, 3, 5].map((i) => parseInt(ground.slice(i, i + 2), 16));
+    const L = (r, gg, b) => 0.2126 * f(r) + 0.7152 * f(gg) + 0.0722 * f(b), gl = L(...G);
     const vals = [];
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      if (a(x, y) < 250) continue;
-      if (a(x - 1, y) > 20 && a(x + 1, y) > 20 && a(x, y - 1) > 20 && a(x, y + 1) > 20) continue;
-      const o = (y * W + x) * 4, l = L(data[o], data[o + 1], data[o + 2]);
+      if (a(x, y) < 128) continue;
+      if (a(x - 1, y) >= 128 && a(x + 1, y) >= 128 && a(x, y - 1) >= 128 && a(x, y + 1) >= 128) continue;
+      const o = (y * W + x) * 4, al = data[o + 3] / 255, m = (k) => data[o + k] * al + G[k] * (1 - al);
+      const l = L(m(0), m(1), m(2));
       vals.push((Math.max(l, gl) + 0.05) / (Math.min(l, gl) + 0.05));
     }
     vals.sort((p, q) => p - q);
-    return { n: vals.length, p50: vals.length ? vals[Math.floor(vals.length / 2)] : 21 };
+    return { n: vals.length, p50: vals.length ? vals[Math.floor(vals.length / 2)] : 21, p01: vals.length ? vals[Math.floor(vals.length / 100)] : 21, weak: vals.filter((v) => v < 3).length / Math.max(1, vals.length) };
   }, [shot.toString("base64"), ground]);
 }
 export async function runQuarterChecks(dir, files) {
@@ -236,19 +245,23 @@ export async function runQuarterChecks(dir, files) {
     // grid is 0.125; today's mark, nested, is checked by the mark's checks
     const pts = pointCheck(svg.replace(/<svg x="[^"]*"[^>]*>[\s\S]*?<\/svg>/g, ""), 0.5);
     const ink = inkCheck(svg);
-    let edge = null;
+    let edge = null, weak = null;
     // a celebration is light over a scene, not a thing on the page
     if (f.kind === "item" && !f.rel.includes("/celebrations/")) {
       const r = [];
-      for (const dark of [false, true]) for (const g of Object.values(GROUNDS[dark ? "dark" : "light"])) r.push((await edgeStats(page, svg, g, dark)).p50);
-      edge = Math.min(...r);
+      for (const dark of [false, true]) for (const g of Object.values(GROUNDS[dark ? "dark" : "light"])) r.push(await edgeStats(page, svg, g, dark));
+      edge = Math.min(...r.map((x) => x.p01));
+      weak = Math.max(...r.map((x) => x.weak));
     }
     const why = [];
-    if (f.bytes > budget) why.push("size");
+    // a thing that carries the mark (the gorilla vane) is held to its own
+    // budget without the mark, which the mark's checks hold to its own
+    const markBytes = Buffer.byteLength((svg.match(/<mask data-mark[\s\S]*?<\/mask>/) || [""])[0]);
+    if (f.bytes - markBytes > budget) why.push("size");
     if (!pts.pass) why.push(`points (close ${pts.close}, zero ${pts.zero}, open ${pts.open})`);
     if (!ink.pass) why.push("ink");
     if (edge != null && edge < 3) why.push("edge");
-    out.files.push({ ...f, budget, pts, ink: ink.parts ? ink : ink.pass ? null : ink, edge, why, pass: why.length === 0 });
+    out.files.push({ ...f, budget, pts, ink: ink.parts ? ink : ink.pass ? null : ink, edge, weak, why, pass: why.length === 0 });
   }
   await browser.close();
   const { VARS } = await import("./quarters/kit.mjs");

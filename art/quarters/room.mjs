@@ -104,10 +104,10 @@ function beam() {
 }
 
 /* ---- the fixed parts of the room ------------------------------------ */
-function pictureFrame() {
+function pictureFrame(px = 2) {
   return `<path d="${rect(131, 61, 42, 46, 2)}" fill="var(--vb-shadow)"/>` + ln("M149,50L132,62M149,50L166,62", C("woodDark", 2), 0.9) + fl(ell(149, 50, 1.6), "brass")
     + sh(rect(128, 58, 42, 46, 2), "woodDark", { lo: [2, 2], hi: [1.2, 1.2] }) + `<path d="${rect(132.5, 62.5, 33, 37)}" fill="var(--q-paper)"/>`
-    + markAt(133, 66, 32) + metal(rect(140, 96, 18, 2.4, 1), "brass");
+    + markAt(133, 66, 32, 32 * px) + metal(rect(140, 96, 18, 2.4, 1), "brass");
 }
 function lamp(level = 1) {
   return `<g class="lamp-light" style="opacity:${level}">${glow(214, 118, 56, "#FFD978", 0.75)}<path d="${poly([[206, 116], [222, 112], [262, 140], [214, 140]])}" fill="#FFE7A0" fill-opacity=".28"/></g>`
@@ -144,13 +144,13 @@ export const SLOTS = {
   top: { label: "Along the top", box: [0, 0, 400, 14] },
   wallpaper: { label: "Wallpaper", box: [124, 112, 50, 24] }, flooring: { label: "Flooring", box: [150, 230, 60, 18] },
 };
-function place(item, slot, o) {
+function place(item, slot, o, at2 = null) {
   if (!item) return "";
   const body = item.draw({ band: o.band });
   if (item.anchor === "window") { const k = GL.w / WINDOW_BOX.w; return `<g transform="translate(${r2(GL.x - WINDOW_BOX.x * k)} ${r2(GL.y - WINDOW_BOX.y * k)}) scale(${r2(k)})">${body}</g>`; }
   if (item.anchor === "top") return item.wide ? item.wide(4, W - 4, slot === "light" ? 4 : 12) : "";
-  const S = SLOTS[slot]; let [x, y] = S.at, k = S.s;
-  if (slot === "light" && (item.anchor === "desk" || item.anchor === "floor")) { x = 100; y = 122; k = 0.62; }
+  const S = SLOTS[slot]; let [x, y] = at2 || S.at, k = S.s;
+  if (slot === "light" && (item.anchor === "desk" || item.anchor === "floor")) { x = at2 ? 176 : 100; y = at2 ? 186 : 122; k = 0.62; }
   const dy = (item.anchor === "desk" || item.anchor === "floor") ? 44 : item.anchor === "hang" ? 2 : 0;
   const dx = 24;
   return `<g transform="translate(${r2(x - dx * k)} ${r2(y - dy * k)}) scale(${k})">${body}</g>`;
@@ -158,34 +158,87 @@ function place(item, slot, o) {
 
 /* The trophies on the shelf: as many as the step holds (decision 4). */
 const TROPHY_ROW = [(x, y) => cup(x, y, 1.05, true), (x, y) => medal(x, y, "#C8372D"), (x, y) => plaque(x, y), (x, y) => cup(x, y, 0.82), (x, y) => medal(x, y, "#1F8585", 1, true), (x, y) => plaque(x, y, 0.85, true), (x, y) => cup(x, y, 0.9), (x, y) => medal(x, y, "#8350C8")];
-function trophies(kind, n) {
-  const y = kind === "crate" ? 92 : kind === "glass" ? 92 : 86, x0 = 184, w = 122;
+function trophies(kind, n, step = 5) {
+  const y = kind === "crate" ? 92 : kind === "glass" ? 92 : 86, w = step >= 4 ? 122 : step === 3 ? 84 : 66, x0 = 184 + (122 - w) / 2;
   let s = trophyShelf(kind, x0, y, w);
-  for (let i = 0; i < n; i++) s += `<g${i === 0 ? ` class="shine-host"` : ""}>` + TROPHY_ROW[i](x0 + 8 + i * ((w - 16) / Math.max(1, 7)), y) + `</g>`;
+  for (let i = 0; i < n; i++) s += `<g${i === 0 ? ` class="shine-host"` : ""}>` + TROPHY_ROW[i](x0 + 8 + i * ((w - 16) / Math.max(1, (step >= 4 ? 7 : n - 1))), y) + `</g>`;
   return s;
 }
 
+/* What each step holds (the first board's decision 4): trophies and
+   books, and so the furniture the room has room for. */
+export const STEP = {
+  1: { trophies: 1, books: 3 }, 2: { trophies: 3, books: 8 }, 3: { trophies: 4, books: 14 }, 4: { trophies: 6, books: 22 }, 5: { trophies: 8, books: 30 },
+};
+/* The first step is a shelter, not yet a room: the same frame, its wall
+   the shelter's own. tent: an A-frame of canvas seen from inside; open:
+   under the sky, the view all round (a platform, a raft, a beacon); cave:
+   a rock wall; bell: a riveted shell. */
+function shelter(o) {
+  const kind = o.shelter || "tent";
+  if (kind === "open") return `<g class="qv">${viewBody(o.view || "view-jungle", 0, -40, W, FY + 60)}</g>` + at(1, ln(`M0,${FY - 40}Q200,${FY - 30} 400,${FY - 40}`, C("rope"), 1.4) + [40, 120, 200, 280, 360].map((x) => sh(rect(x - 2, FY - 44, 4, 44, 1), "wood", { lo: [1, 0], hi: [0.6, 0] })).join(""));
+  if (kind === "cave") return wallFill("wall-stone", 0, 0, W, FY) + `<path d="M150,${FY}V110Q200,60 250,110V${FY}Z" fill="${C("hole")}"/>` + `<path d="M0,0H400V30Q300,60 200,48Q100,60 0,30Z" fill="${C("stone", 2)}"/>`;
+  if (kind === "bell") return wallFill("wall-rivets", 0, 0, W, FY) + `<path d="M0,0H400V24Q200,70 0,24Z" fill="${C("steel", 2)}"/>`;
+  // a tent: the back wall a triangle, the two sides falling toward us
+  const mat = o.tent || "canvas", A = [200, 14];
+  let t = fl(rect(0, 0, W, FY), C(mat, 2)) + fl(poly([[A[0], A[1]], [372, FY], [28, FY]]), C(mat))
+    + fl(poly([[0, 0], [A[0], A[1]], [28, FY], [0, FY]]), C(mat, 2)) + fl(poly([[400, 0], [A[0], A[1]], [372, FY], [400, FY]]), mat === "canvas" ? C(mat, 2) : C(mat, 2));
+  if (o.stripes) t += inside(poly([[A[0], A[1]], [372, FY], [28, FY]]), [0, 1, 2, 3, 4, 5].map((i) => fl(poly([[A[0] - 6 + i * 3, A[1]], [A[0] + i * 3, A[1]], [-60 + i * 92 + 46, FY], [-60 + i * 92, FY]]), "red")).join(""));
+  t += at(1, fl(poly([[A[0], A[1]], [A[0] + 4, A[1] + 4], [40, FY], [28, FY]]), C(mat, 0)));
+  return t + sh(rect(198.4, 0, 3.2, FY), "woodDark", { lo: [1, 0], hi: [0.6, 0] }) + ln(`M${A[0]},${A[1]}L0,0M${A[0]},${A[1]}L400,0`, C("woodDark"), 2.4);
+}
+function crateDesk(x, by) {
+  return `<path d="${poly([[x - 2, by], [x + 64, by], [x + 72, by + 5], [x + 4, by + 5]])}" fill="var(--vb-shadow)"/>` + sh(rect(x, by - 30, 62, 30, 1), "wood", { lo: [1.6, 1.6], hi: [1, 1] })
+    + at(1, fl(rect(x + 2, by - 16, 58, 1.2) + rect(x + 2, by - 28, 58, 1), "wood-lo") + ln(`M${x + 4},${by - 26}L${x + 58},${by - 4}`, C("wood", 2), 1.4));
+}
+function bookStack(x, by, n) {
+  let s = ""; for (let i = 0; i < n; i++) s += sh(rect(x + (i % 2) * 2, by - (i + 1) * 4.6, 26 - i * 2, 4.4, 0.8), ["#7A3029", "#2F5272", "#5A6630", "#8A6A12"][i % 4], { lo: [0, 1.2], hi: [0, 0.6] }) + at(1, fl(rect(x + (i % 2) * 2 + 24 - i * 2, by - (i + 1) * 4.6 + 0.8, 1.2, 2.8), "page"));
+  return s;
+}
+function bedroll(x, by) {
+  return contact(x + 30, by, 34, 2.4) + sh(rect(x, by - 12, 54, 12, 6), "olive", { lo: [1, 1.4], hi: [0.8, 0.8] }) + sh(ell(x + 54, by - 7, 6, 7), "olive", { lo: [1, 1], hi: [0.6, 0.6] }) + at(1, ln(ell(x + 54, by - 7, 3, 3.6), C("olive", 2), 0.8)) + fl(rect(x + 12, by - 12, 3, 12) + rect(x + 36, by - 12, 3, 12), "leather");
+}
+/* A short shelf on the wall with a row of books (the Hut). */
+function wallShelf(x, y, w, n) { return castOn(rect(x, y, w, 3)) + bookRow(x + 2, x + 2 + n * 3.6, y, 22, 2) + plank(x, y, w, 3.4, "woodDark") + sh(poly([[x + 4, y + 3], [x + 9, y + 3], [x + 4, y + 9]]), "woodDark", { lo: [0.8, 0], hi: 0 }) + sh(poly([[x + w - 9, y + 3], [x + w - 4, y + 3], [x + w - 4, y + 9]]), "woodDark", { lo: [0.8, 0], hi: 0 }); }
+
 export function roomBody(o = {}) {
   const pl = o.places || {}, get = (p) => BYID[pl[p]];
-  const n = o.trophies ?? 8;
-  let s = wallFill(o.wall || "wall-logs", 0, 0, W, FY) + floorFill(o.floor || "floor-planks", 0, FY, W, H - FY);
+  const step = o.step || 5, ST = STEP[step];
+  const n = o.trophies ?? ST.trophies;
+  const px = (o.w || 800) / W;
+  const shelfKind = { "shelf-bamboo": "bamboo", "shelf-crate": "crate", "shelf-brass": "brass", "shelf-glass": "glass" }[pl.shelf] || "plain";
+  let s;
+  if (step === 1 && !o.empty) {
+    s = shelter(o) + floorFill(o.shelter === "tent" ? "floor-reed" : o.shelter === "cave" ? "floor-rock" : o.shelter === "bell" ? "floor-metal" : o.floor || "floor-planks", 0, FY, W, H - FY);
+    s += `<path d="${rect(0, FY, W, 5)}" fill="var(--vb-shadow)"/>`;
+    s += bedroll(40, 232) + crateDesk(196, 186) + bookStack(204, 156, ST.books) + cup(246, 156, 1.2);
+    s += place(get("light") || BYID["light-lantern"], "light", { ...o }, [200, o.shelter === "tent" ? 14 : 0]);
+    for (const p of ["floor", "pet"]) s += place(get(p), p, o);
+    if (pl.desk) s += place(get("desk"), "desk", o, [262, 156]);
+    return s;
+  }
+  s = wallFill(o.wall || "wall-logs", 0, 0, W, FY) + floorFill(o.floor || "floor-planks", 0, FY, W, H - FY);
   s += `<path d="${rect(0, FY, W, 5)}" fill="var(--vb-shadow)"/>` + sh(rect(0, FY - 6, W, 6), "woodDark", { lo: [0, 2], hi: [0, 1.2] });
   s += beam() + windowAt(o);
   if (!o.empty) s += place(get("window"), "window", o);
-  s += pictureFrame();
-  const shelfKind = { "shelf-bamboo": "bamboo", "shelf-crate": "crate", "shelf-brass": "brass", "shelf-glass": "glass" }[pl.shelf] || "plain";
-  s += trophies(o.empty ? "plain" : shelfKind, o.empty ? 0 : n);
-  // the library: the bookcase comes with the step; a crate bookcase
-  // takes its place; the rest go with it
-  s += pl.library === "lib-crate" && !o.empty ? `<g transform="translate(308 32) scale(3 3.24) translate(-10 -10)">${BYID["lib-crate"].draw({})}</g>` : bookcase(308, 22, 84, 164, 3, 0);
+  s += pictureFrame(px);
+  s += trophies(o.empty ? "plain" : shelfKind, o.empty ? 0 : n, step);
+  // the library: a wall shelf at the Hut, a low case at the Bungalow,
+  // the bookcase from the Lodge; a crate bookcase takes its place; the
+  // rest go with it
+  if (step === 2) s += wallShelf(316, 70, 72, ST.books);
+  else if (step === 3) s += bookcase(308, 104, 84, 82, 2, 0);
+  else s += pl.library === "lib-crate" && !o.empty ? `<g transform="translate(308 32) scale(3 3.24) translate(-10 -10)">${BYID["lib-crate"].draw({})}</g>` : bookcase(308, 22, 84, 164, 3, 0);
   if (!o.empty && pl.library === "lib-globe") s += `<g transform="translate(${r2(300 - 24 * 1.3)} ${r2(192 - 44 * 1.3)}) scale(1.3)">${BYID["lib-globe"].draw({})}</g>`;
-  if (!o.empty && pl.library === "lib-ladder") s += `<g transform="translate(296 0) scale(4) translate(-24 4)">${BYID["lib-ladder"].draw({})}</g>`;
-  if (!o.empty && pl.library === "lib-bookends") s += `<g transform="translate(${r2(350 - 24 * 0.9)} ${r2(22 - 40 * 0.9)}) scale(.9)">${BYID["lib-bookends"].draw({})}</g>`;
-  s += rug(178, 222, 118, 20, o.band || "teal");
+  if (!o.empty && step >= 4 && pl.library === "lib-ladder") s += `<g transform="translate(296 0) scale(4) translate(-24 4)">${BYID["lib-ladder"].draw({})}</g>`;
+  if (!o.empty && step >= 4 && pl.library === "lib-bookends") s += `<g transform="translate(${r2(350 - 24 * 0.9)} ${r2(22 - 40 * 0.9)}) scale(.9)">${BYID["lib-bookends"].draw({})}</g>`;
+  if (step >= 3) s += rug(178, 222, 118, 20, o.band || "teal");
   s += `<path d="${poly([[104, 202], [186, 200], [236, 250], [118, 250]])}" fill="var(--vb-shaft)" fill-opacity=".5"/>`;
-  s += desk() + openBook() + lamp(o.lamp ?? 1);
+  if (step === 2) s += crateDesk(196, 186) + bookStack(204, 156, 2) + place(get("desk"), "desk", o, [250, 156]);
+  else s += desk() + openBook() + lamp(o.lamp ?? 1);
   if (!o.empty) {
-    for (const p of ["wall", "desk", "floor", "pet", "light"]) s += place(get(p), p, o);
+    for (const p of ["wall", "floor", "pet", "light"]) s += place(get(p) || (p === "wall" && step === 3 ? BYID["wall-notice"] : null), p, o);
+    if (step >= 3) s += place(get("desk"), "desk", o);
     if (o.season) for (const it of ITEMS.filter((i) => i.season === o.season)) {
       const slot = it.place === "top" ? "top" : it.place;
       if (["door", "roof", "yard"].includes(slot)) continue;

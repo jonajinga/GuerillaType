@@ -128,22 +128,29 @@ export const INK = "var(--q-ink)", PAPER = "var(--q-paper)";
    room or outside, where the scene is the ground. */
 let KEY = null;
 const KW = 2.4;
-export function keyed(fn) {
-  const body = fn();
-  return `<g data-part="ink" fill="${INK}" stroke="${INK}" stroke-width="${KW}" stroke-linejoin="round" stroke-linecap="round">${keyCopy(body)}</g>` + body;
+export function keyed(fn, kw = KW) {
+  let body = fn();
+  // the shadows a thing casts go under its keyline, so they never dull it
+  const shadows = []; body = body.replace(/<path data-shadow="1"[^>]*\/>/g, (m) => { shadows.push(m); return ""; });
+  return shadows.join("") + `<g data-part="ink" fill="${INK}" stroke="${INK}" stroke-width="${kw}" stroke-linejoin="round" stroke-linecap="round">${keyCopy(body, kw)}</g>` + body;
 }
 /* The keyline: the drawing's own elements, so it follows every turn and
    every sway; glows, shadows, overlays, masks and the nested mark
    dropped; each form filled with ink and stroked a little wider. */
-export function keyCopy(b) {
+export function keyCopy(b, kw = KW) {
+  // what lives only in the keyline (a cut-out's outline) shows there
+  b = b.replace(/<g data-keyonly="1" display="none"><svg id="([^"]+)"[\s\S]*?<\/svg><\/g>/g, (m, kid) => `<use href="#${kid}"/>`);
   b = b.replace(/<g data-in="1">[\s\S]*?<\/g><!--in-->/g, "").replace(/<defs>[\s\S]*?<\/defs>/g, "").replace(/<(radialGradient|linearGradient|clipPath|mask)\b[\s\S]*?<\/\1>/g, "").replace(/<svg\b[\s\S]*?<\/svg>/g, "");
   return b.replace(/<(path|use)\b([^>]*?)\/>/g, (m, tag, a) => {
-    if (/opacity|mask=|fill="(url\(#[^"]*glow|rgba|var\(--vb-(shadow|shaft|star|text-line|sun)\)|var\(--q-sheen\)|#fff")/.test(a) || /stroke="rgba/.test(a)) return "";
+    if (!/ d="|href=/.test(a)) return m;
+    // glass and water, though clear, are the thing's form: they keep it
+    const clear = /fill="var\(--vb-(glass|water)[^"]*\)"/.test(a);
+    if ((!clear && /opacity/.test(a)) || /mask=|class="glow"|fill="(url\(#[^"]*glow|rgba|var\(--vb-(shadow|shaft|star|text-line|sun)\)|var\(--q-sheen\)|#fff")/.test(a) || /stroke="rgba/.test(a)) return "";
     const none = /fill="none"/.test(a), w = parseFloat((a.match(/stroke-width="([^"]*)"/) || [0, 0])[1]);
     if (none && !w) return "";
     a = a.replace(/ (fill|stroke|stroke-width|stroke-linecap|stroke-linejoin|data-part)="[^"]*"/g, "");
-    return `<${tag}${a}${none ? ` fill="none"` : ""}${w ? ` stroke-width="${r2(w + KW)}"` : ""}/>`;
-  }).replace(/ class="(lamp-bulb)"/g, "").replace(/<g[^>]*><\/g>/g, "");
+    return `<${tag}${a}${none ? ` fill="none"` : ""}${w ? ` stroke-width="${r2(w + kw)}"` : ""}/>`;
+  }).replace(/ class="(lamp-bulb)"/g, "").replace(/ fill-opacity="[^"]*"/g, "").replace(/<g[^>]*><\/g>/g, "");
 }
 const keep = () => {};
 export function sh(d, mat, o = {}) {
@@ -154,7 +161,7 @@ export function sh(d, mat, o = {}) {
   if (TIER === 0 || (!lo && !hi)) { keep(`<path d="${d}"${/transform="[^"]*"/.test(a) ? " " + a.match(/transform="[^"]*"/)[0] : ""}/>`); return `<path d="${d}" fill="${B}"${a}/>`; }
   const id = uid("s");
   keep(`<use href="#${id}"/>`);
-  let defs = `<path id="${id}" d="${d}"/>`, out = `<use href="#${id}" fill="${B}"${a}/>`;
+  let defs = `<path id="${id}" d="${d}"${o.defAttr || ""}/>`, out = `<use href="#${id}" fill="${B}"${a}/>`;
   if (lo) { defs += `<mask id="${id}l"><use href="#${id}" fill="#fff"/><use href="#${id}" transform="translate(${r2(-lo[0])} ${r2(-lo[1])})"/></mask>`; out += `<use href="#${id}" fill="${L}" mask="url(#${id}l)"/>`; }
   if (hi && TIER >= 2) { defs += `<mask id="${id}h"><use href="#${id}" fill="#fff"/><use href="#${id}" transform="translate(${r2(hi[0])} ${r2(hi[1])})"/></mask>`; out += `<use href="#${id}" fill="${H}" mask="url(#${id}h)"/>`; }
   return `<defs>${defs}</defs>${out}`;
@@ -169,13 +176,13 @@ export const ln = (d, color, w = 0.8, extra = "") => { if (!/opacity|dasharray/.
 /* Kept inside a shape. */
 export function inside(d, body) { const id = uid("c"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${body}</g>`; }
 /* The contact shadow where a thing meets what it stands on (section 3). */
-export const contact = (cx, cy, rx, ry = 1.6) => `<path d="${ell(cx, cy, rx, ry)}" fill="var(--vb-shadow)"/>`;
+export const contact = (cx, cy, rx, ry = 1.6) => `<path data-shadow="1" d="${ell(cx, cy, rx, ry)}" fill="var(--vb-shadow)"/>`;
 /* A shadow cast on the wall behind a hung thing: the shape, moved down
    and right, in the wall's shade. */
-export const castOn = (d, dx = 1.4, dy = 1.2) => at(1, `<path d="${d}" fill="var(--vb-shadow)" transform="translate(${dx} ${dy})"/>`);
+export const castOn = (d, dx = 1.4, dy = 1.2) => at(1, `<path data-shadow="1" d="${d}" fill="var(--vb-shadow)" transform="translate(${dx} ${dy})"/>`);
 /* Light: a soft radial glow. Light, not form, so a gradient is right. */
 export function glow(cx, cy, r, color = "#FFD978", a = 0.6, id = uid("glow")) {
-  return `<radialGradient id="${id}"><stop offset="0" stop-color="${color}" stop-opacity="${a}"/><stop offset=".5" stop-color="${color}" stop-opacity="${r2(a * 0.4)}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient><path d="${ell(cx, cy, r, r)}" fill="url(#${id})"/>`;
+  return `<radialGradient id="${id}"><stop offset="0" stop-color="${color}" stop-opacity="${a}"/><stop offset=".5" stop-color="${color}" stop-opacity="${r2(a * 0.4)}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient><path class="glow" d="${ell(cx, cy, r, r)}" fill="url(#${id})"/>`;
 }
 /* Metal and glass may have a gradient of two or three stops (section 3). */
 export function metal(d, mat = "brass", dir = [0, 0, 1, 1]) {
@@ -416,29 +423,73 @@ export function water(x, y, w, h, mat = "water") {
   if (TIER >= 1) { let o = ""; for (let i = 0; i < Math.floor(w / 14); i++) { const xx = x + 4 + i * 14 + ((i * 5) % 7), yy = y + 4 + ((i * 7) % Math.max(1, h - 6)); o += rect(xx, yy, 6 + (i % 3) * 2, 0.7); } s += `<path d="${o}" fill="${C(mat, 0)}"/>`; }
   return s;
 }
-/* A flag on a pole in a bandana's color, the sky's wind from the left. */
+/* Cloth in the wind: a flag's two edges as the same number of points at
+   every phase, the wave travelling from the pole to the fly and pulling
+   the fly in a little at each crest (vector-best's cloth, scenes2.mjs,
+   made self-contained). It is written with no outside names, so the
+   board hands this very function to anime.js to make the frames of the
+   wave (decision 70): one drawing, still or moving. */
+export function clothPath(x0, y0, L, H, ph, amp) {
+  const N = 8, A = 1.5 * amp, r = (v) => Math.round(v * 100) / 100;
+  const wv = (u, p) => A * Math.pow(u, 0.85) * Math.sin(2 * Math.PI * (1.1 * u - p));
+  const top = [], bot = [];
+  for (let i = 0; i <= N; i++) {
+    const u = i / N, x = x0 + L * u - amp * 0.9 * u * (1 + Math.cos(2 * Math.PI * (1.1 * u - ph))) / 2;
+    top.push([x, y0 + wv(u, ph) + 0.6 * u]); bot.push([x, y0 + H * (1 - 0.08 * u) + wv(u, ph - 0.04)]);
+  }
+  const seg = (pts) => { let d = ""; for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)]; d += "C" + r(p1[0] + (p2[0] - p0[0]) / 6) + "," + r(p1[1] + (p2[1] - p0[1]) / 6) + " " + r(p2[0] - (p3[0] - p1[0]) / 6) + "," + r(p2[1] - (p3[1] - p1[1]) / 6) + " " + r(p2[0]) + "," + r(p2[1]); } return d; };
+  const rb = bot.slice().reverse();
+  return "M" + r(top[0][0]) + "," + r(top[0][1]) + seg(top) + "L" + r(rb[0][0]) + "," + r(rb[0][1]) + seg(rb) + "Z";
+}
+/* Any cloth flag: its cloth waves, and what is printed on it (stripes,
+   a canton) is clipped to the cloth, so it waves too. */
+export function flagCloth(x0, y0, w, H, mat, overlay = "") {
+  const body = sh(clothPath(x0, y0, w, H, 0.15, 0.7), mat, { lo: [0, 1.2], hi: [0, 0.6], defAttr: ` data-cloth="${x0},${y0},${w},${H}"` });
+  if (!overlay) return body;
+  const id = (body.match(/<path id="([^"]+)"/) || [])[1], c = uid("c");
+  return body + (id ? `<clipPath id="${c}"><use href="#${id}"/></clipPath><g clip-path="url(#${c})">${overlay}</g>` : "");
+}
+/* A flag on a pole in a bandana's color. Still, it hangs at phase 0.15
+   in a light air; data-cloth tells the page how to wave it. */
 export function flagPole(x, by, h, color, w = 16) {
-  const t = bandTones(bandHex(color)), y = by - h;
-  return sh(rect(x - 0.8, y, 1.6, h, 0.6), "steel", { lo: [0.5, 0], hi: [0.3, 0] }) + fl(ell(x, y - 0.4, 1.4), "brass")
-    + `<g class="flag" style="transform-origin:${r2(x)}px ${r2(y + 5)}px">` + sh(`M${r2(x + 0.8)},${r2(y + 1)}C${r2(x + w * 0.3)},${r2(y - 0.6)} ${r2(x + w * 0.6)},${r2(y + 2.4)} ${r2(x + w)},${r2(y + 1)}V${r2(y + 10)}C${r2(x + w * 0.6)},${r2(y + 11.4)} ${r2(x + w * 0.3)},${r2(y + 8.4)} ${r2(x + 0.8)},${r2(y + 10)}Z`, t, { lo: [0, 1.4], hi: [0, 0.8] }) + `</g>`;
+  const t = bandTones(bandHex(color)), y = by - h, x0 = r2(x + 0.8), y0 = r2(y + 1), H = 9;
+  return sh(rect(x - 0.8, y, 1.6, h, 0.6), "steel", { lo: [0.5, 0], hi: 0 }) + fl(ell(x, y - 0.4, 1.4), "brass")
+    + flagCloth(x0, y0, w, H, t);
 }
-/* Your picture in a frame: today's mark, exactly (lib/og/picture.js by
-   way of art/phase0/mark.mjs today()), its ink and paper the theme's.
-   The face is not redrawn: the second eye is not decided yet. */
-let MARK_HEAD_SVG = null;
-export async function loadMark() { const { today } = await import("../phase0/mark.mjs"); MARK_HEAD_SVG = today("light", { cut: "head", size: 96 }); }
-export function markAt(x, y, s) {
-  if (!MARK_HEAD_SVG) throw new Error("call loadMark() first");
-  const inner = MARK_HEAD_SVG.replace(/fill="#111111"/g, `fill="${INK}"`).replace(/fill="#FFFFFF"/g, `fill="${PAPER}"`).replace(/ width="96" height="96" aria-hidden="true"/, "");
-  return `<g data-part="ink">` + inner.replace("<svg ", `<svg x="${r2(x)}" y="${r2(y)}" width="${r2(s)}" height="${r2(s)}" `) + `</g>`;
+/* Your picture in a frame: the master mark (art/phase0/mark.mjs, the
+   two-eyed L2 the owner approved), its ink and paper the theme's. The
+   mark keeps its own rule at small sizes: the second eye only where it is
+   2 px wide or more as shown, so px (the head's size on screen) picks the
+   mark's own drawing for that size. Nothing of the face is redrawn here. */
+let MARKMOD = null;
+let MARKGEOM = null;
+export async function loadMark() { MARKMOD = await import("../phase0/mark.mjs"); MARKGEOM = await import("../parts/geom.mjs"); }
+const scoped = (svg, pre) => svg.replace(/ id="([^"]+)"/g, ` id="${pre}$1"`).replace(/(href="#|url\(#)([^")]+)/g, `$1${pre}$2`);
+const markSvg = (t, px) => { if (!MARKMOD) throw new Error("call loadMark() first"); return MARKMOD.mark(t, { cut: "head", size: Math.max(16, Math.round(px)) }); };
+const place = (svg, x, y, s) => svg.replace(/ width="\d+" height="\d+"/, "").replace(/ aria-hidden="true"/, "").replace("<svg ", `<svg x="${r2(x)}" y="${r2(y)}" width="${r2(s)}" height="${r2(s)}" `);
+export function markAt(x, y, s, px = s * 2) {
+  const svg = scoped(markSvg("light", px), uid("k")).replace(/(fill|stroke)="#111111"/g, `$1="${INK}"`).replace(/(fill|stroke)="#FFFFFF"/g, `$1="${PAPER}"`);
+  return `<g data-part="ink">${place(svg, x, y, s)}</g>`;
 }
-/* The mark's head as a silhouette, its outline only (the weather vane). */
-export async function markSilhouette() {
-  const P = await import("../../lib/og/picture.js");
-  const ink = [...P.MARK_HEAD, ...P.MARK_BANDANA].filter(([, cls]) => cls === "ink" || cls === "band").map(([, , d]) => d);
-  // the face's paper parts, exactly as the mark has them: cut through
-  const holes = [...P.MARK_HEAD, ...P.faceParts("original")].filter(([, cls]) => cls === "paper").map(([, , d]) => d);
-  return { ink, holes };
+/* The mark as a cut-out (the gorilla weather vane): its fur cut from a
+   material and its face pierced through, from the same paths. */
+export function markCut(x, y, s, mat = "iron", px = s * 2) {
+  const t = { name: "light", dark: false, ground: "#FFFFFF", card: "#FFFFFF", ink: "#FFFFFF", paper: "#000000" };
+  const id = uid("k");
+  // a cut-out needs no finer than a tenth of the mark's unit
+  const svg = scoped(MARKGEOM.compactSvg(markSvg(t, px), 1), id);
+  // its keyline: the mark's own fur outline (the first path of the mark),
+  // drawn only in the keyline, so the cut-out reads on the page too
+  // every part in the mark's ink (fur, bandana, tails, their strokes):
+  // all but the paper and the clips
+  const vb = (svg.match(/viewBox="([^"]+)"/) || [])[1];
+  const k = parseFloat((vb || "0 0 45").split(" ")[2]) / s, sw = r2(KW * k);
+  const parts = [...svg.replace(/<clipPath[\s\S]*?<\/clipPath>/g, "").matchAll(/<path\b([^>]*)>/g)].map((m) => m[1]).filter((a) => !/fill="#000000"/.test(a) && / d="/.test(a)).map((a) => {
+    const d = a.match(/ d="([^"]+)"/)[1], w = parseFloat((a.match(/stroke-width="([^"]+)"/) || [0, 0])[1]);
+    return /fill="none"/.test(a) ? `<path d="${d}" fill="none" stroke-width="${r2(w + KW * k)}"/>` : `<path d="${d}" stroke-width="${sw}"/>`;
+  }).join("");
+  const keyOnly = parts ? `<g data-keyonly="1" display="none"><svg id="${id}f" x="${r2(x)}" y="${r2(y)}" width="${r2(s)}" height="${r2(s)}" viewBox="${vb}">${parts}</svg></g>` : "";
+  return keyOnly + `<mask data-mark="1" id="${id}m" maskUnits="userSpaceOnUse" x="${r2(x)}" y="${r2(y)}" width="${r2(s)}" height="${r2(s)}">${place(svg, x, y, s)}</mask><path d="${rect(x, y, s, s)}" fill="${C(mat)}" mask="url(#${id}m)"/>`;
 }
 
 /* ---- motion (board 2, decision 67) ----------------------------------
@@ -454,7 +505,6 @@ export const MOTION_RULES = [
   ".smoke{animation:q-smoke 3s ease-out infinite}@keyframes q-smoke{0%{transform:translateY(2px);opacity:0}30%{opacity:1}100%{transform:translateY(-8px);opacity:0}}",
   ".twinkle{animation:q-tw 1.6s ease-in-out infinite alternate}@keyframes q-tw{from{opacity:.35}to{opacity:1}}",
   ".rain{animation:q-rain 1.2s linear infinite}.snow{animation:q-rain 6s linear infinite}@keyframes q-rain{to{transform:translate(var(--dx,0),var(--dy,0))}}",
-  ".flag{animation:q-flag 1.6s ease-in-out infinite}@keyframes q-flag{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(-5deg) scaleX(.93)}}",
   ".prop{animation:q-prop .35s linear infinite}@keyframes q-prop{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.15)}}",
   ".lamp-light{animation:q-lamp .7s ease-out 1 both}@keyframes q-lamp{from{opacity:0}}",
   ".page-turn{animation:q-page .9s ease-in-out .4s 1 both}@keyframes q-page{0%{transform:scaleX(1)}50%{transform:scaleX(0)}100%{transform:scaleX(-1)}}",

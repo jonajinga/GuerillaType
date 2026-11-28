@@ -24,10 +24,12 @@ import { ITEMS, VIEWS, CELEBRATIONS, FAMILIES, PLACES, GRADE, PRICE, SEASONS, ho
 import { KINDS, STYLES, scene, sceneBody, W as SW, H as SH } from "./kinds.mjs";
 import { room, roomBody, openBook, WALLPAPERS, FLOORINGS, wallFill, floorFill, SLOTS } from "./room.mjs";
 import { runQuarterChecks } from "../check.mjs";
+import { SMALL, SMALL_NAMES } from "./small.mjs";
+import { STEP } from "./room.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 await K.loadMark();
-setSilhouette(await K.markSilhouette());
+
 
 /* ---- the drawings on the 48 square --------------------------------- */
 const keyRect = (r = 1.4) => `<path data-part="ink" d="${K.rect(4, 4, 40, 40, r)}" fill="var(--q-ink)" stroke="var(--q-ink)" stroke-width="2.4" stroke-linejoin="round"/>`;
@@ -74,6 +76,8 @@ for (const s of STYLES) { K.idSpace(`t${files.length}_`); out(`styles/${s.id}.sv
 const FULL = { places: { window: "win-curtains", wall: "wall-clock", desk: "desk-mug", floor: "floor-palm", pet: "pet-dog", light: "light-lantern", shelf: "shelf-brass", library: "lib-globe" }, band: "red" };
 const roomOf = (k, extra = {}) => ({ ...k.room, ...extra });
 for (const k of KINDS) { K.idSpace(`r${files.length}_`); out(`rooms/${k.id}.svg`, svgFile("0 0 400 250", 800, 500, `${k.name}, the room`, roomBody(roomOf(k, { ...FULL, band: "teal" }))), "room", { id: k.id }); }
+for (const k of KINDS) for (const st of [1, 3]) { K.idSpace(`r${files.length}_`); out(`rooms/${k.id}-step${st}.svg`, svgFile("0 0 400 250", 800, 500, `${k.name}, the room at step ${st}, ${k.steps[st - 1]}`, roomBody(roomOf(k, { ...FULL, band: "teal", step: st }))), "room", { id: `${k.id}-step${st}` }); }
+for (const [id, fn] of Object.entries(SMALL)) { K.idSpace(`m${files.length}_`); out(`items/small/${id}.svg`, svgFile("0 0 16 16", 16, 16, `${SMALL_NAMES[id]}, at 16 px`, K.keyed(() => fn({ band: "teal" }), 2)), "item", { id, name: SMALL_NAMES[id], fam: "small" }); }
 K.idSpace("rf_"); out("rooms/room-furnished.svg", svgFile("0 0 400 250", 800, 500, "The room, fully furnished", roomBody(FULL)), "room", { id: "furnished" });
 K.idSpace("re_"); out("rooms/room-empty.svg", svgFile("0 0 400 250", 800, 500, "The room, empty, with its places", roomBody({ empty: true })), "room", { id: "empty" });
 
@@ -86,7 +90,7 @@ K.idSpace("b");
 const pair = (fn) => `<div class="pair"><div class="ql th"><span class="tag">Light</span>${fn("light")}</div><div class="qd th"><span class="tag">Dark</span>${fn("dark")}</div></div>`;
 const isvg = (body, vb = "0 0 48 48", w = 96, cls = "") => `<svg viewBox="${vb}" width="${w}" ${cls ? `class="${cls}" ` : ""}aria-hidden="true">${body}</svg>`;
 const priceOf = (g) => (PRICE[g] ? `${GRADE[g]}, ${PRICE[g]} GuerillaCoin` : GRADE[g] || g);
-const checkLine = (rel) => { const c = byRel[rel]; if (!c) return ""; return `<p class="chk ${c.pass ? "ok" : "no"}">${(c.bytes / 1024).toFixed(1)} KB of ${c.budget / 1024}${c.edge != null ? ` · edge ${c.edge.toFixed(1)}:1` : ""} · points ${c.pts.pass ? "clean" : "fix"}${c.ink ? " · ink " + (c.ink.pass ? "pure" : "gray") : ""}${c.pass ? "" : " · " + c.why.join(", ")}</p>`; };
+const checkLine = (rel) => { const c = byRel[rel]; if (!c) return ""; return `<p class="chk ${c.pass ? "ok" : "no"}">${(c.bytes / 1024).toFixed(1)} KB of ${c.budget / 1024}${c.edge != null ? ` · edge ${c.edge.toFixed(1)}:1 at the 1st percentile` : ""} · points ${c.pts.pass ? "clean" : "fix"}${c.ink ? " · ink " + (c.ink.pass ? "pure" : "gray") : ""}${c.pass ? "" : " · " + c.why.join(", ")}</p>`; };
 
 function itemCard(it) {
   const big = (th) => isvg(it.body(), "0 0 48 48", 96);
@@ -113,14 +117,15 @@ function kindCard(k) {
   const g = k.grade === "free" ? "Everyone's" : k.grade === "revolutionary" ? `Revolutionary. ${k.how}` : priceOf(k.grade);
   const prof = (n) => pair(() => K.atTier(1, () => isvg(sceneBody(k, n, { band: "red", places: n === 5 ? { door: "door-arch", roof: "roof-vane", yard: "yard-firering" } : {} }), `0 0 ${SW} ${SH}`, 320, "prof")));
   const strip = (th) => `<div class="steps ${th === "light" ? "ql" : "qd"} th">${[1, 2, 3, 4, 5].map((n) => `<figure>${K.atTier(1, () => isvg(sceneBody(k, n, { band: "red" }), `0 0 ${SW} ${SH}`, 180))}<figcaption>${n}. ${k.steps[n - 1]}</figcaption></figure>`).join("")}</div>`;
-  const rm = pair(() => isvg(roomBody(roomOf(k, { ...FULL, band: "teal" })), "0 0 400 250", 560, "large"));
+  const rm = pair(() => isvg(roomBody(roomOf(k, { ...FULL, band: "teal", w: 560 })), "0 0 400 250", 560, "large"));
+  const climb = [1, 3].map((st) => `<h4>Inside at step ${st}, ${k.steps[st - 1]}: ${STEP[st].trophies} ${STEP[st].trophies === 1 ? "trophy" : "trophies"}, ${STEP[st].books} books</h4>` + pair(() => K.atTier(1, () => isvg(roomBody(roomOf(k, { ...FULL, band: "teal", step: st, w: 420 })), "0 0 400 250", 420, "large")))).join("");
   return `<article class="kind" id="${k.id}"><header><h3>${k.name}</h3><p>${g}. Steps: ${k.steps.join(", ")}. Its room: ${WALLPAPERS.concat([{ id: "wall-logs", name: "log walls" }, { id: "wall-plaster", name: "plaster" }, { id: "wall-rivets", name: "riveted steel" }]).find((w) => w.id === k.room.wall).name.toLowerCase()}, ${(FLOORINGS.concat([{ id: "floor-rock", name: "rock" }, { id: "floor-metal", name: "metal grating" }]).find((w) => w.id === k.room.floor) || {}).name?.toLowerCase()}, a ${k.room.win} window, ${VIEWS.find((v) => v.id === k.room.view).name.toLowerCase()}.</p></header>`
-    + `<h4>Outside at step 5, at the size it shows on a profile (320 px)</h4>${prof(5)}<h4>The five steps</h4>${strip("light")}${strip("dark")}<h4>Inside, the large view</h4>${rm}</article>`;
+    + `<h4>Outside at step 5, at the size it shows on a profile (320 px)</h4>${prof(5)}<h4>The five steps</h4>${strip("light")}${strip("dark")}${climb}<h4>Inside at step 5, ${k.steps[4]}, the large view</h4>${rm}</article>`;
 }
 
 const MOTIONS = [
   ["The fire flickers", "0.9 second loop", ITEMS.find((i) => i.id === "yard-firering"), "Still: the fire at rest."],
-  ["Your flag in the wind", "1.6 second loop", null, "Still: the flag hanging.", () => K.flagPole(18, 44, 36, "red", 22)],
+  ["Your flag in the wind", "1.6 second loop, drawn by anime.js: the cloth's wave travels from the pole to the fly", null, "Still: the flag hanging in a light air.", () => K.flagPole(16, 44, 36, "red", 26)],
   ["The desk lamp lights", "0.7 seconds, once, on a day you typed", ITEMS.find((i) => i.id === "desk-lamp"), "Still: lit. Dark on a day you did not type."],
   ["Hanging things sway", "2.4 second loop, each a little out of step", ITEMS.find((i) => i.id === "wall-pennants"), "Still: hanging straight."],
   ["Steam from the tin mug", "2.2 second loop", ITEMS.find((i) => i.id === "desk-mug"), "Still: two wisps above the mug."],
@@ -143,10 +148,10 @@ const QUESTIONS = [
   ["The desk lamp: sold, or part of the desk", "Board 1 sells a lamp, and decision 45 lights the lamp on a day you typed. One lamp cannot be both a choice and the sign of your day.", "Make the desk lamp part of the desk from the Bungalow up, not sold. The Lighting place keeps its six lights for sale."],
   ["Which seasonal sets are Rare", "Decision 64 says Standard or Rare by the set without naming them. I made Day of the Dead, New Year and Lunar New Year Rare (150), the other six Standard (50).", "Approve this split, or name your own."],
   ["Grades of the furnishings", "Board 2 named the places, not the grade of each thing. I used the grades from the board 2 drafts: most Standard; a few Rare (typewriter, field telephone, bonsai, barometer, star chart, framed key cap, bird feeder, hammock, wood stove, arched door, satellite dish, bicycle, signpost, firefly jar, parrot perch, brass rail shelf, ladder, globe); Unique only for the glass case, the ship's wheel and the gorilla weather vane.", "Approve, since D1 sells all three grades at once."],
-  ["The gorilla weather vane and your picture use today's mark", "Both use today's mark exactly, from the site's own paths: the vane cuts its outline in iron, the frame shows the head. When the master mark is approved they change with it, since both read the one shared part.", "Approve as drawn; nothing to redo when the mark changes."],
-  ["Motion as CSS loops", "Decision 70 names anime.js. These loops are simple turns, fades and steps, which CSS does with no script, and the device's less-motion setting stops them with one rule. The flag here sways as one piece.", "Use CSS for these loops, and keep anime.js for the cloth wave of the camp flag (vector-best), the one motion that needs a morph."],
+  ["The gorilla weather vane and your picture read one shared mark part", "Both read the mark through one part (kit.mjs markAt and markCut): the vane cuts the head from iron with the face pierced through, and the frame shows the head. In this pass they read the master mark with two eyes (L2), with its rule kept: one eye where the second would be under 2 px.", "Approve as drawn; nothing to redo when the mark changes."],
+  ["Motion as CSS loops", "Decision 70 names anime.js. These loops are simple turns, fades and steps, which CSS does with no script, and the device's less-motion setting stops them with one rule. Your flag's cloth wave is a morph, so it is anime.js (done in this pass).", "Use CSS for these loops, and anime.js for the cloth wave of a flag, the one motion that needs a morph."],
   ["A keyline around a thing shown alone", "A thing on its card or in the Supply Depot sits on the page, not in a room. Shaded wood, iron and brass fell below 3:1 against the page in one theme or the other. Each now has a thin outline in the theme's ink where its form meets the page, which the standard allows. In a room or outside there is no keyline: the scene is the ground.", "Approve the keyline for things shown alone."],
-  ["Size budgets for scenes and rooms", "The standard sets 6 KB for an item but nothing for a scene. I set an outside under 32 KB and a room under 96 KB, since a room holds a dozen items and a full bookcase. Every file is within.", "Approve these two budgets and add them to the standard."],
+  ["Size budgets for scenes and rooms", "The standard sets 6 KB for an item but nothing for a scene. I set an outside under 32 KB and a room under 96 KB, since a room holds a dozen items and a full bookcase. Every file is within.", "Approve these two budgets and add them to the standard (added, section 8)."],
   ["The desert outpost's first step", "The Desert outpost's first step, the Desert tent, is the same drawing as the field quarters' Desert tent style.", "Keep one drawing for both: the same thing should look the same everywhere."],
 ];
 
@@ -170,33 +175,34 @@ figcaption{font-size:13px;margin-top:6px}figcaption b{display:block}figcaption s
 @media (prefers-color-scheme:dark){.chk.ok{color:#7BC98A}.chk.no{color:#F2958C}}
 .mos{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:10px}.mo .sw{grid-template-columns:repeat(4,1fr)}.mo .sw .th{display:block;padding:20px 4px 4px}.mo .sw svg{width:100%;height:auto}.still *{animation:none!important}
 .styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}.styles .card .pair{grid-template-columns:1fr}
-.q{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:12px 14px;margin:10px 0}.q b{display:block}.q .rec{font-weight:600}
+.q.done{border-left-color:#2D7A3E}.q{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:12px 14px;margin:10px 0}.q b{display:block}.q .rec{font-weight:600}
 table{border-collapse:collapse;font-size:13px;width:100%;max-width:760px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}th{font-weight:600}
+.smalls{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.row16{display:flex;gap:10px;align-items:center;margin-bottom:6px}.vs{opacity:.9}
 .quiet{display:flex;align-items:center;gap:8px;font-size:15px;padding:4px 2px}.pair .quiet svg{flex:none;width:20px;height:20px}
 .method{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.method div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
 @media (max-width:700px){.mos{grid-template-columns:1fr}h1{font-size:24px}.pair,.big2{grid-template-columns:1fr}.steps{grid-template-columns:repeat(3,1fr)}.mo .sw{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr 1fr}.sw{grid-template-columns:1fr}}
 </style></head><body><main>
 <p class="mut">GuerillaType art, phase 5 · a review board, not served · November 28, 2026</p>
 <h1>Quarters, every kind and every thing, drawn to the standard</h1>
-<p class="lede">You approved quarters board 2 on one condition: draw every item and every quarters with best-in-class vector methods, built to expand later. This board shows all of it for your approval before anything goes live (E5). Nothing here is on the site.</p>
+<p class="lede">You approved quarters board 2 on one condition: draw every item and every quarters with best-in-class vector methods, built to expand later. This board shows all of it before anything goes live (E5). Your answers of November 28, 2026 are marked at the end, and this second pass follows them. Nothing here is on the site.</p>
 <p>${KINDS.length} kinds in five steps each, ${STYLES.length} styles, the room furnished and empty, and ${nItems} things, each its own SVG file. Every drawing is shown in light and dark. ${checks.pass ? "Every check passes." : `${fail.length} of ${checks.files.length} files miss a check; each is marked in red under its drawing.`}</p>
-<nav><a href="#method">How it is built</a><a href="#room">The room</a><a href="#kinds">Kinds</a><a href="#styles">Styles</a>${FAMILIES.map(([f, t]) => `<a href="#${f}">${t}</a>`).join("")}<a href="#motion">Motion</a><a href="#checks">Checks</a><a href="#questions">Your decisions</a></nav>
+<nav><a href="#method">How it is built</a><a href="#room">The room</a><a href="#kinds">Kinds</a><a href="#styles">Styles</a>${FAMILIES.map(([f, t]) => `<a href="#${f}">${t}</a>`).join("")}<a href="#small">At 16 px</a><a href="#motion">Motion</a><a href="#checks">Checks</a><a href="#questions">Your decisions</a></nav>
 
 <h2 id="method">How it is built</h2>
 <div class="method">
 <div><b>Shared parts</b><p>One kit (art/quarters/kit.mjs) draws planks, logs, stone, thatch, windows, doors, books, pots, leaves, flames, trophies, pennants and glass. A shelf, a window or a trophy is drawn once and used in the room, outside and on its card.</p></div>
 <div><b>Tokens</b><p>Every color is a named token with a light and a dark value: the theme's ink and paper, and materials such as wood, brass, stone, water and straw. No color is typed into a drawing except a thing's own named color.</p></div>
 <div><b>Shading</b><p>One light, upper left. Each form has its base, a shade on the far side and a highlight on the near side, cut from the form itself, so it stays crisp at any size. Gradients only in metal, glass and light.</p></div>
-<div><b>Ink and paper follow the theme</b><p>Your picture on the wall is today's mark, exactly, in the theme's ink and paper. The pets are drawn the same way. Color stays only where it belongs: a bandana, brass, a thing's own paint.</p></div>
+<div><b>Ink and paper follow the theme</b><p>Your picture on the wall is the master mark, with two eyes where both read, in the theme's ink and paper. The pets are drawn the same way. Color stays only where it belongs: a bandana, brass, a thing's own paint.</p></div>
 <div><b>Slots, built to expand</b><p>The room is a frame with fixed places. Each thing knows how it hangs or stands, so any new thing fits every kind with no change to the room, and a new kind is one more entry.</p></div>
 <div><b>Sizes</b><p>Large views carry every tone. At profile size the highlights drop; at 24 px only the base tones stay. Each size is the same drawing with detail removed.</p></div>
 </div>
 
 <h2 id="room">The room</h2>
 <p>The same frame for every kind. Fully furnished, then empty, so you can see the frame and its places.</p>
-<h4>Fully furnished, large</h4>${pair(() => isvg(roomBody(FULL), "0 0 400 250", 600, "large"))}
+<h4>Fully furnished, large</h4>${pair(() => isvg(roomBody({ ...FULL, w: 600 }), "0 0 400 250", 600, "large"))}
 <h4>Empty, with every place outlined</h4>${pair(() => isvg(roomBody({ empty: true }), "0 0 400 250", 600, "large"))}
-<h4>At the size it shows on a profile (320 px)</h4>${pair(() => K.atTier(1, () => isvg(roomBody(FULL), "0 0 400 250", 320, "prof")))}
+<h4>At the size it shows on a profile (320 px): the picture on the wall is 26 px there, so the mark keeps one eye, by its own rule</h4>${pair(() => K.atTier(1, () => isvg(roomBody({ ...FULL, w: 320 }), "0 0 400 250", 320, "prof")))}
 <h4>In season: Christmas in the treehouse</h4>${pair(() => isvg(roomBody({ ...KINDS[1].room, season: "christmas", places: { shelf: "shelf-bamboo", library: "lib-ladder", pet: "pet-cat", desk: "desk-typewriter" }, band: "green" }), "0 0 400 250", 600, "large"))}
 
 <h2 id="kinds">Kinds</h2>
@@ -210,6 +216,10 @@ ${KINDS.map(kindCard).join("")}
 ${FAMILIES.map(([f, t]) => `<h2 id="${f}">${t}</h2><p>${famNote[f]}</p><p class="mut">Each card: 96 px in light and dark, then 32 and 24 px. Under it, the file's checks.</p><div class="grid">${famItems(f).map(itemCard).join("")}</div>`
   + (f === "celebrations" ? `<h4>The quiet line, with less motion or Celebrations off</h4>${pair(() => `<div class="quiet"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>Built today, November 24, 2026.</div>`)}<p class="mut">The icon is Lucide's sparkles. The date is an example.</p>` : "")).join("")}
 
+<h2 id="small">At 16 px</h2>
+<p>Drawn again for the size, not shrunk: the silhouette and the one feature that names each thing, flat, every straight edge on a whole pixel, and a one-pixel keyline. These are the trophies in a row of achievements and the icon at the head of each place's row on the Quarters page.</p>
+<div class="smalls">${Object.entries(SMALL).map(([id, fn]) => { const it = ALL.find((i) => i.id === id); const big = it ? K.atTier(0, () => isvg(it.body(), "0 0 48 48", 16)) : ""; const sm = isvg(K.keyed(() => fn({ band: "teal" }), 2), "0 0 16 16", 16), sm4 = isvg(K.keyed(() => fn({ band: "teal" }), 2), "0 0 16 16", 64); return `<figure class="card"><div class="sw"><div class="ql th"><div class="row16">${sm}${big ? `<span class="vs">${big}</span>` : ""}</div>${sm4}</div><div class="qd th"><div class="row16">${sm}${big ? `<span class="vs">${big}</span>` : ""}</div>${sm4}</div></div><figcaption><b>${SMALL_NAMES[id]}</b><span>16 px, then the same drawing at 64 px${big ? ". Beside it, small: the large drawing shrunk, for comparison" : ""}</span>${checkLine(`items/small/${id}.svg`)}</figcaption></figure>`; }).join("")}</div>
+
 <h2 id="motion">Motion</h2>
 <p>The eight motions of decision 67, each moving and as its still. When your device asks for less motion, every drawing shows its still. Motion pauses when the page is hidden, never runs where you type, and nothing flashes more than once a second.</p>
 <div class="mos">${MOTIONS.map(motionRow).join("")}</div>
@@ -220,15 +230,44 @@ ${FAMILIES.map(([f, t]) => `<h2 id="${f}">${t}</h2><p>${famNote[f]}</p><p class=
 <tr><td>Size</td><td>An item under 6 KB (the standard), an outside under 32 KB, a room under 96 KB</td><td>${checks.files.filter((c) => c.bytes <= c.budget).length} of ${checks.files.length} within</td></tr>
 <tr><td>Points</td><td>No point closer than a quarter unit to the next, no zero-length segment, every fill closed</td><td>${checks.files.filter((c) => c.pts.pass).length} of ${checks.files.length} clean</td></tr>
 <tr><td>Ink parts</td><td>The mark, the pets and every ink part are the theme's exact ink and paper: no grays, no fading</td><td>${checks.files.filter((c) => !c.ink || c.ink.pass).length} of ${checks.files.length} pure</td></tr>
-<tr><td>Edge contrast</td><td>Each thing's outer edge against the page and a card, in light and dark: half its edge at 3:1 or more</td><td>${checks.files.filter((c) => c.edge != null && c.edge >= 3).length} of ${checks.files.filter((c) => c.edge != null).length} things (a celebration is light over a scene, so it is not measured)</td></tr>
+<tr><td>Edge contrast</td><td>Each thing's outer edge against the page and a card, in light and dark, pixel by pixel: 99 percent of its edge pixels at 3:1 or more (the 16 px drawings at 16 px)</td><td>${checks.files.filter((c) => c.edge != null && c.edge >= 3).length} of ${checks.files.filter((c) => c.edge != null).length} things (a celebration is light over a scene, so it is not measured)</td></tr>
 <tr><td>Tokens</td><td>Lit windows against the night wall, ink against paper, brass against wood: 3:1 or more</td><td>${checks.tokens.filter((t) => t.ratio >= 3).length} of ${checks.tokens.length}</td></tr></table>
 ${fail.length ? `<h4>Files that miss a check</h4><p>${fail.map((c) => `${c.rel} (${c.why.join(", ")})`).join("; ")}</p>` : ""}
 
-<h2 id="questions">Your decisions</h2>
-<p>Each can be answered on its own. My recommendation is under each.</p>
-${QUESTIONS.map(([t, why, rec], i) => `<div class="q"><b>${i + 1}. ${t}</b><p>${why}</p><p class="rec">Recommendation: ${rec}</p></div>`).join("")}
-<p class="mut">Drawn by art/quarters (kit.mjs, items.mjs, room.mjs, kinds.mjs), built by node art/quarters/build.mjs. All drawn fresh for the site.</p>
-</main></body></html>`;
+<h2 id="questions">Decided</h2>
+<p>You approved every recommendation on November 28, 2026. Each stands as recommended.</p>
+${QUESTIONS.map(([t, why, rec], i) => `<div class="q done"><b>${i + 1}. ${t}</b><p>${why}</p><p class="rec">Decided as recommended: ${rec}</p></div>`).join("")}
+<h4>The second pass, from those answers</h4>
+<ul><li>The picture on the wall and the gorilla weather vane read the master mark with two eyes (L2), and keep its rule: one eye where the second would be under 2 px.</li><li>Each kind is drawn inside at steps 1 and 3 as well as 5, from the same frame, so the room grows as you climb.</li><li>Your flag's cloth waves with anime.js, and is still when your device asks for less motion.</li><li>The trophies and the place icons have their own 16 px drawings, and every edge is checked pixel by pixel.</li><li>The Lodge, the field quarters' fourth step, is its own drawing.</li></ul>
+<p class="mut">Drawn by art/quarters (kit.mjs, items.mjs, room.mjs, kinds.mjs, small.mjs), built by node art/quarters/build.mjs. All drawn fresh for the site. The flag's wave runs on anime.js, the site's own copy (src/assets/vendor/animejs-4.5.0, MIT).</p>
+</main>${flagScript()}</body></html>`;
+}
+/* The flag's wave, with anime.js (decision 70): the site's own copy,
+   inlined so the board stands alone, and the very function that draws the
+   still (kit.mjs clothPath) making the frames. It never starts when the
+   device asks for less motion, and pauses out of view or in a hidden tab. */
+function flagScript() {
+  const anime = readFileSync(join(HERE, "../../src/assets/vendor/animejs-4.5.0/anime.js"), "utf8");
+  const m = anime.match(/export\s*\{\s*([\w$]+) as animate\s*\};?\s*$/m);
+  if (!m) throw new Error("anime.js: no animate export");
+  const lib = anime.replace(m[0], `const animate = ${m[1]};`).replace(/<\/script/gi, "<\\/script");
+  return `<script type="module">${lib}
+const clothPath = ${K.clothPath.toString()};
+const less = matchMedia("(prefers-reduced-motion: reduce)");
+if (!less.matches) {
+  const runs = [];
+  for (const el of document.querySelectorAll("[data-cloth]")) {
+    if (el.closest(".still")) continue;
+    const [x0, y0, w, H] = el.dataset.cloth.split(",").map(Number);
+    const d = Array.from({ length: 13 }, (_, i) => clothPath(x0, y0, w, H, 0.15 + i / 12, 1));
+    const run = animate(el, { d, duration: 1600, ease: "linear", loop: true });
+    runs.push(run);
+    const host = el.ownerSVGElement;
+    if (host) new IntersectionObserver(([e]) => (e.isIntersecting && !document.hidden ? run.play() : run.pause())).observe(host);
+  }
+  document.addEventListener("visibilitychange", () => runs.forEach((r) => (document.hidden ? r.pause() : r.play())));
+}
+</script>`;
 }
 mkdirSync(join(HERE, "board-2"), { recursive: true });
 const raw = board(), cf = compactFills(raw, "z");

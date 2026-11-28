@@ -21,7 +21,7 @@
    flat, as the characters are (STANDARD, the owner's rule: no grays). */
 
 import {
-  within, boxes, sh, fl, ln, at, C, INK, PAPER, ell, rect, poly, line, smooth, star, heart, sagAt, r2, inside, contact, castOn, glow, metal, glint,
+  flagCloth, markCut, within, boxes, sh, fl, ln, at, C, INK, PAPER, ell, rect, poly, line, smooth, star, heart, sagAt, r2, inside, contact, castOn, glow, metal, glint,
   plank, book, bookRow, pot, leaf, leaves, frond, fronds, flame, cup, medal, plaque, pennant, pane, bandHex, bandTones, BAND_IDS, mix, SPINES, TIER, markAt, uid, broadleaf, pine, palm, cloud,
 } from "./kit.mjs";
 import { keycap } from "../parts/keyboard.mjs";
@@ -94,7 +94,7 @@ export function trophyShelf(kind, x, y, w) {
 /* The library place: the bookcase that comes with the step, and the
    things that go with it. A bookcase from x, top y, w by h. */
 export function bookcase(x, y, w, h, rows = 3, seed = 0, mat = "woodDark") {
-  let s = `<path d="${rect(x + 3, y + 3, w, h, 1)}" fill="var(--vb-shadow)"/>` + sh(rect(x, y, w, h, 1), mat, { lo: [1.6, 1.6], hi: [1, 1] }) + fl(rect(x + 2.4, y + 2.4, w - 4.8, h - 4.8), C(mat, 2));
+  let s = `<path data-shadow="1" d="${rect(x + 3, y + 3, w, h, 1)}" fill="var(--vb-shadow)"/>` + sh(rect(x, y, w, h, 1), mat, { lo: [1.6, 1.6], hi: [1, 1] }) + fl(rect(x + 2.4, y + 2.4, w - 4.8, h - 4.8), C(mat, 2));
   const rh = (h - 4.8) / rows;
   for (let r = 0; r < rows; r++) {
     const by = y + 2.4 + rh * (r + 1);
@@ -107,7 +107,7 @@ const crateCase = (x, y, w, h) => {
   let s = "";
   for (let i = 0; i < 2; i++) {
     const yy = y + i * (h / 2), hh = h / 2;
-    s += `<path d="${rect(x + 2, yy + 2, w, hh)}" fill="var(--vb-shadow)"/>` + sh(rect(x, yy, w, hh, 0.6), "wood", { lo: [1.2, 1.2], hi: [0.8, 0.8] }) + fl(rect(x + 1.8, yy + 1.8, w - 3.6, hh - 3.6), "wood-lo")
+    s += `<path data-shadow="1" d="${rect(x + 2, yy + 2, w, hh)}" fill="var(--vb-shadow)"/>` + sh(rect(x, yy, w, hh, 0.6), "wood", { lo: [1.2, 1.2], hi: [0.8, 0.8] }) + fl(rect(x + 1.8, yy + 1.8, w - 3.6, hh - 3.6), "wood-lo")
       + bookRow(x + 2.4, x + w - 2.4 - i * 6, yy + hh - 1.8, hh - 6, 3 + i * 5) + at(2, fl(rect(x + 2, yy + hh * 0.5, w - 4, 0.5), "wood-hi"));
   }
   return s;
@@ -136,7 +136,7 @@ const jar = (cx, by, w, h, body = "") => {
     + `<path d="${d}" fill="none" stroke="var(--vb-glass-lo)" stroke-width=".7"/>` + at(1, `<path d="${rect(cx - w / 2 + 1.2, by - h + 3, 1.2, h - 5, 0.6)}" fill="#fff" fill-opacity=".5"/>`)
     + sh(rect(cx - w / 2 - 0.4, by - h - 1, w + 0.8, 2.4, 0.6), "iron", { lo: [0, 0.6], hi: 0 });
 };
-const candle = (cx, by, h, w = 4, mat = "cream", lit = true, halo = true) => contact(cx, by, w) + sh(rect(cx - w / 2, by - h, w, h, 0.8), mat, { lo: [w * 0.3, 0], hi: [w * 0.18, 0] })
+const candle = (cx, by, h, w = 4, mat = "cream", lit = true, halo = true) => contact(cx, by, w) + sh(rect(cx - w / 2, by - h, w, h, 0.8), mat, { lo: [w * 0.3, 0], hi: 0 })
   + fl(rect(cx - 0.25, by - h - 1.4, 0.5, 1.6), "iron") + (lit ? (halo ? glow(cx, by - h - 3, 6, "#FFD978", 0.55) : "") + flame(cx, by - h - 1, 4.4, 1.6, "flicker") : "");
 const hook = (x, y) => fl(ell(x, y, 0.9), "iron");
 const bird = (x, y, k = 1, flip = 1) => `<g data-part="ink" transform="translate(${x} ${y}) scale(${flip * k} ${k})"><path d="M-4,0C-4,-3 -1,-4.4 1,-3.6C1.6,-5 3.4,-5.4 4.4,-4.4L6.4,-4L4.6,-3C4.8,-1 3.6,1.6 1,2L-2,2.4L-5.6,4L-4,0Z" fill="${INK}"/><path d="${ell(3.4, -3.8, 0.45)}" fill="${PAPER}"/></g>`;
@@ -185,7 +185,7 @@ export const ITEMS = [
 
   /* ===== Furniture: the desk (decision 59) ===== */
   it({ id: "desk-mug", fam: "furniture", place: "desk", name: "Tin mug", grade: "standard", anchor: "desk", motion: "steam",
-    draw: () => contact(23, 44, 9) + `<g class="steam">${at(1, `<path d="M20,22c-2,-3 2,-5 0,-8M25,23c-2,-3 2,-5 0,-9" fill="none" stroke="var(--vb-stone-hi)" stroke-opacity=".85" stroke-width="1.4" stroke-linecap="round"/>`)}</g>`
+    draw: () => contact(23, 44, 9) + `<g class="steam">${at(1, `<path d="M20,22c-2,-3 2,-5 0,-8M25,23c-2,-3 2,-5 0,-9" fill="none" stroke="var(--vb-stone-hi)" stroke-opacity=".45" stroke-width="1.4" stroke-linecap="round"/>`)}</g>`
       + sh(`M31,30C37,30 37,40 31,40V37.4C33.6,37.4 33.6,32.6 31,32.6Z`, "steel", { lo: [0.6, 0.6], hi: 0 }) + sh(rect(15, 27, 16, 17, 1.6), "steel", { lo: [2.2, 0], hi: [1.4, 0] })
       + fl(ell(23, 27.2, 8, 1.8), "hole") + at(2, fl(rect(15, 30, 16, 1), "steel-lo")) }),
   it({ id: "desk-typewriter", fam: "furniture", place: "desk", name: "Typewriter", grade: "rare", anchor: "desk",
@@ -226,11 +226,11 @@ export const ITEMS = [
       + `<g transform="rotate(24 23 28)">` + ln("M23,30L23,4", C("iron"), 0.7) + sh(`M23,28C19,22 19,12 23,3C27,12 27,22 23,28Z`, "cream", { lo: [1.2, 0], hi: [0.8, 0] }) + at(2, ln("M23,27L23,5", C("cream", 2), 0.5)) + `</g>` }),
   it({ id: "desk-fan", fam: "furniture", place: "desk", name: "Desk fan", grade: "standard", anchor: "desk",
     draw: () => contact(24, 44, 11) + sh(`M15,44C15,41 19,40 24,40C29,40 33,41 33,44Z`, "iron", { lo: [0.8, 0.6], hi: [0.5, 0.4] }) + sh(rect(22.6, 28, 2.8, 13), "iron", { lo: [0.8, 0], hi: 0 })
-      + `<path d="${ell(24, 22, 13)}" fill="var(--vb-steel-lo)" fill-opacity=".25"/>` + [0, 1, 2].map((i) => `<path transform="rotate(${i * 120 + 20} 24 22)" d="M24,22C22,16 24,11 28,10.4C30,14 28,19 24,22Z" fill="${C("steel")}"/>`).join("")
+      + fl(ell(24, 22, 13), "steel-hi") + [0, 1, 2].map((i) => `<path transform="rotate(${i * 120 + 20} 24 22)" d="M24,22C22,16 24,11 28,10.4C30,14 28,19 24,22Z" fill="${C("steel")}"/>`).join("")
       + ln(ell(24, 22, 13), C("steel", 2), 0.8) + at(1, ln(`M11,22H37M24,9V35`, C("steel", 2), 0.4)) + sh(ell(24, 22, 2.4), "brass", { lo: [0.5, 0.5], hi: 0 }) }),
   /* from board 1: the desk's own */
   it({ id: "desk-lamp", fam: "furniture", place: "desk", name: "Desk lamp", grade: "standard", anchor: "desk", motion: "lamp", how: "50 GuerillaCoin in the Supply Depot (board 1). Lit on a day you typed, dark on a day you did not",
-    draw: () => `<g class="lamp-light">${glow(32, 30, 18, "#FFD978", 0.7)}<path d="M28,30L36,27L46,44H30Z" fill="#FFE7A0" fill-opacity=".35"/></g>` + contact(14, 44, 9)
+    draw: () => `<g class="lamp-light">${glow(32, 30, 18, "#FFD978", 0.7)}<path class="glow" d="M28,30L36,27L46,44H30Z" fill="#FFE7A0" fill-opacity=".35"/></g>` + contact(14, 44, 9)
       + metal(`M6,44C6,42 10,41 14,41C18,41 22,42 22,44Z`, "brass") + ln("M14,42L16,20L29,16", C("brass"), 1.6) + sh(ell(16, 20, 1.6), "brass", { hi: 0 })
       + `<path class="lamp-bulb" d="${ell(32.4, 28, 3, 2.2)}" fill="#FFF2BF" transform="rotate(30 32.4 28)"/>` + sh(`M22,17C24,12 30,11 34,14L41,21C39,25 33,30 29,31Z`, "#2A6450", { lo: [1.6, 1.6], hi: [1, 1] }) }),
   it({ id: "desk-radio", fam: "furniture", place: "desk", name: "Radio", grade: "standard", anchor: "desk", how: "50 GuerillaCoin in the Supply Depot (board 1). Off the air until the site's stations exist",
@@ -318,7 +318,7 @@ export const ITEMS = [
     draw: () => hook(2, 14) + hook(46, 14) + `<g class="sway" style="transform-origin:24px 6px">` + ln("M2,14L9,26M2,14L8,30M46,14L39,26M46,14L40,30", C("rope"), 0.5)
       + sh(`M8,26Q24,46 40,26L40,30Q24,48 8,30Z`, bandTones(bandHex("green")), { lo: [0, 1.4], hi: [0, 0.8] }) + at(1, ln("M10,28Q24,44 38,28", bandTones(bandHex("green"))[0], 0.6)) + `</g>` + contact(24, 46, 14) }),
   it({ id: "floor-stove", fam: "furniture", place: "floor", name: "Wood stove", grade: "rare", anchor: "floor", motion: "flicker",
-    draw: () => contact(24, 44, 14) + sh(rect(21, 0, 6, 16), "iron", { lo: [1.2, 0], hi: [0.6, 0] }) + sh(`M12,44V22C12,18 15,16 19,16H29C33,16 36,18 36,22V44H33V41H15V44Z`, "iron", { lo: [1.6, 1.4], hi: [1, 0.8] })
+    draw: () => contact(24, 44, 14) + sh(rect(21, 1.6, 6, 14.4), "iron", { lo: [1.2, 0], hi: [0.6, 0] }) + sh(`M12,44V22C12,18 15,16 19,16H29C33,16 36,18 36,22V44H33V41H15V44Z`, "iron", { lo: [1.6, 1.4], hi: [1, 0.8] })
       + fl(rect(16, 24, 16, 12, 1.4), "hole") + `<g class="fire-glow">${glow(24, 32, 10, "#FFB347", 0.6)}</g>` + inside(rect(16, 24, 16, 12, 1.4), flame(24, 36, 10, 6, "flicker")) + ln(`M18,24V36M22,24V36M26,24V36M30,24V36`, C("iron"), 0.8)
       + metal(rect(20, 19, 8, 1.6, 0.8), "brass") }),
   it({ id: "floor-palm", fam: "furniture", place: "floor", name: "Potted palm", grade: "standard", anchor: "floor",
@@ -346,7 +346,7 @@ export const ITEMS = [
   it({ id: "roof-vane", fam: "places", place: "roof", name: "Arrow weather vane", grade: "standard", anchor: "roof",
     draw: (o) => (o.ctx ? roofCtx() : "") + vane(24, 40, false) }),
   it({ id: "roof-gorilla", fam: "places", place: "roof", name: "Gorilla weather vane", grade: "unique", anchor: "roof", how: "400 GuerillaCoin in the Supply Depot. The mark's own outline, cut from iron",
-    draw: (o) => (o.ctx ? roofCtx() : "") + vane(24, 40, true) }),
+    draw: (o) => (o.ctx ? roofCtx() : "") + vane(24, 40, true, o) }),
   it({ id: "roof-solar", fam: "places", place: "roof", name: "Solar panel", grade: "standard", anchor: "roof",
     draw: (o) => (o.ctx ? roofCtx() : "") + fl(poly([[12, 38], [14, 40], [34, 30], [32, 28]]), "steel") + sh(poly([[6, 34], [30, 22], [42, 28], [18, 40]]), "#24345C", { lo: [0.6, 1], hi: [0.4, 0.6] })
       + at(1, ln("M12,31L36,25M18,28L24,37M24,25L30,34M30,22L36,31", "#5B6E9A", 0.5)) + at(2, `<path d="${poly([[10, 32], [22, 26], [24, 27], [12, 33]])}" fill="#fff" fill-opacity=".3"/>`) }),
@@ -387,7 +387,7 @@ export const ITEMS = [
   it({ id: "light-candles", fam: "places", place: "light", name: "Candles", grade: "standard", anchor: "desk", motion: "flicker",
     draw: () => sh(`M8,44C8,41 14,40 24,40C34,40 40,41 40,44Z`, "brass", { lo: [0, 0.8], hi: 0 }) + glow(24, 22, 16, "#FFD978", 0.5) + candle(16, 41, 16, 4, "cream", true, false) + candle(24, 41, 22, 4, "cream", true, false) + candle(32, 41, 12, 4, "cream", true, false) }),
   it({ id: "light-fireflies", fam: "places", place: "light", name: "Firefly jar", grade: "rare", anchor: "desk", motion: "twinkle",
-    draw: () => glow(24, 30, 14, "#E8F59A", 0.45) + jar(24, 44, 16, 24, [[20, 28], [27, 24], [24, 34], [29, 36], [19, 38]].map(([x, y], i) => `<g class="twinkle" style="animation-delay:-${i * 0.37}s">${fl(ell(x, y, 2.4), "rgba(232,245,154,.45)")}${fl(ell(x, y, 1), "#F4FFC0")}</g>`).join("")) }),
+    draw: () => glow(24, 30, 14, "#E8F59A", 0.45) + jar(24, 44, 16, 24, [[20, 28], [27, 24], [24, 34], [29, 36], [19, 38]].map(([x, y], i) => `<g class="twinkle" style="animation-delay:-${i * 0.37}s">${fl(ell(x, y, 2.4), "rgba(232,245,154,.45)", ` class="glow"`)}${fl(ell(x, y, 1), "#F4FFC0")}</g>`).join("")) }),
   it({ id: "light-paper", fam: "places", place: "light", name: "Paper lantern", grade: "standard", anchor: "hang", motion: "sway",
     draw: () => hook(24, 2) + `<g class="sway" style="transform-origin:24px 2px">` + ln("M24,2V10", C("iron"), 0.5) + glow(24, 24, 15, "#FFD978", 0.4) + sh(smooth([[24, 10], [33, 13], [36, 24], [33, 35], [24, 38], [15, 35], [12, 24], [15, 13]]), "cloth", { lo: [1.6, 1.6], hi: [1, 1] })
       + at(1, [16, 21, 26, 31].map((y) => ln(`M${y < 24 ? 14 + (21 - y) * 0.2 : 13}, ${y}Q24,${y + 1.4} ${y < 24 ? 34 - (21 - y) * 0.2 : 35},${y}`, C("cloth", 2), 0.5)).join("")) + sh(rect(20, 9, 8, 2.4, 0.6), "iron", { lo: 0, hi: 0 }) + sh(rect(20, 37, 8, 2.4, 0.6), "iron", { lo: 0, hi: 0 }) + `</g>` }),
@@ -457,18 +457,15 @@ function shipBell(cx, y) {
     + metal(`M${cx - 2},${y + 2}C${cx - 2},${y + 6} ${cx - 4},${y + 10} ${cx - 5},${y + 12}H${cx + 5}C${cx + 4},${y + 10} ${cx + 2},${y + 6} ${cx + 2},${y + 2}Z`, "brass") + fl(ell(cx, y + 12.6, 1.4), "iron")
     + ln(`M${cx},${y + 13}V${y + 18}`, C("rope"), 0.6) + `</g>`;
 }
-let SIL = null;
-export function setSilhouette(paths) { SIL = paths; }
-function vane(cx, by, gorilla) {
-  let s = sh(rect(cx - 0.8, by - 26, 1.6, 26), "iron", { lo: [0.5, 0], hi: 0 }) + ln(`M${cx - 7},${by - 12}H${cx + 7}M${cx},${by - 18}V${by - 6}`, C("iron"), 0.7)
-    + fl(ell(cx - 9, by - 12, 0.6) + ell(cx + 9, by - 12, 0.6), "iron") + fl(ell(cx, by - 26, 1.4), "brass");
-  if (gorilla && SIL) {
-    // the mark's own head, in iron: its outline only, so the face is not redrawn
-    // the mark's head cut from iron, its face pierced through, as a vane
-    // is cut: today's paths, nothing redrawn, cut flat at the neck
-    const id = uid("v");
-    s += `<mask id="${id}" maskUnits="userSpaceOnUse" x="223" y="55" width="202" height="182"><path d="${rect(223, 55, 202, 182)}" fill="#fff"/>${SIL.holes.map((d) => `<path d="${d}" fill="#000"/>`).join("")}</mask>`
-      + `<g transform="translate(${cx - 9.6} 0.4) scale(.074) translate(-223 -55)">` + inside(rect(223, 55, 202, 182), `<g mask="url(#${id})">${SIL.ink.map((d) => `<path d="${d}" fill="${C("iron")}"/>`).join("")}</g>`) + `</g>`;
+export function setSilhouette() {}
+function vane(cx, by, gorilla, o = {}) {
+  let s = sh(rect(cx - 0.8, by - (gorilla ? 27 : 26), 1.6, gorilla ? 27 : 26), "iron", { lo: [0.5, 0], hi: 0 }) + ln(`M${cx - 7},${by - 12}H${cx + 7}M${cx},${by - 18}V${by - 6}`, C("iron"), 0.7)
+    + fl(ell(cx - 9, by - 12, 0.6) + ell(cx + 9, by - 12, 0.6), "iron") + (gorilla ? "" : fl(ell(cx, by - 26, 1.4), "brass"));
+  if (gorilla) {
+    // the master mark's head cut from iron, its face pierced through: the
+    // mark's own paths at the size the vane shows, nothing redrawn; cut
+    // flat at the neck as a vane is
+    s += inside(rect(cx - 13, -1, 26, 15.6), markCut(cx - 10.2, -0.6, 19, "iron", o.px || 32));
   } else s += sh(`M${cx - 15},${by - 28}H${cx + 10}L${cx + 10},${by - 31}L${cx + 16},${by - 27}L${cx + 10},${by - 23}V${by - 26}H${cx - 15}L${cx - 18},${by - 23}V${by - 31}Z`, "iron", { lo: [0, 0.6], hi: 0 });
   return s;
 }
@@ -481,7 +478,7 @@ export function stringLights(x0, y0, x1, y1, sag, n, colors, cls = "twinkle") {
   let s = ln(`M${x0},${y0}Q${(x0 + x1) / 2},${y0 + sag * 2} ${x1},${y1}`, C("iron"), 0.5);
   for (let i = 0; i < n; i++) {
     const [x, y] = sagAt(x0, y0, x1, y1, sag, (i + 0.5) / n), c = colors[i % colors.length];
-    s += `<g class="${cls}" style="animation-delay:-${(i * 0.41).toFixed(2)}s">${fl(ell(x, y + 3, 3.4), c.replace(/^#(..)(..)(..)$/, (m, a, b, cc) => `rgba(${parseInt(a, 16)},${parseInt(b, 16)},${parseInt(cc, 16)},.35)`))}</g>` + fl(rect(x - 0.7, y, 1.4, 1.2), "iron") + fl(ell(x, y + 2.6, 1.3, 1.8), c);
+    s += `<g class="${cls}" style="animation-delay:-${(i * 0.41).toFixed(2)}s">${fl(ell(x, y + 3, 3.4), c.replace(/^#(..)(..)(..)$/, (m, a, b, cc) => `rgba(${parseInt(a, 16)},${parseInt(b, 16)},${parseInt(cc, 16)},.35)`), ` class="glow"`)}</g>` + fl(rect(x - 0.7, y, 1.4, 1.2), "iron") + fl(ell(x, y + 2.6, 1.3, 1.8), c);
   }
   return s;
 }
@@ -512,7 +509,7 @@ function seasonal() {
   return [
     ...S("july4", "standard", [
       ["bunting", "Star bunting", "top", "top", top("stars"), "sway"],
-      ["flag", "Flag on the porch", "door", "door", (o) => (o.ctx ? doorCtx() + within(doorAt(14, 6, 20, 38, "plank")) : "") + `<g transform="rotate(-30 6 40)">` + fl(rect(5.4, 12, 1.2, 30), "woodDark") + `<g class="flag" style="transform-origin:6px 14px">` + sh(rect(6.6, 13, 18, 11), "#F1E6C8", { lo: [0, 1], hi: 0 }) + [0, 2, 4].map((k) => fl(rect(6.6, 13 + k * 1.6 + (k ? 1.6 : 0), 18, 1.6), "#B8322B")).join("") + fl(rect(6.6, 13, 7.4, 6.4), "#2F5C9A") + at(1, fl(star(10.3, 16.2, 1.4), "#F1E6C8")) + `</g></g>`, "flag"],
+      ["flag", "Flag on the porch", "door", "door", (o) => (o.ctx ? doorCtx() + within(doorAt(14, 6, 20, 38, "plank")) : "") + `<g transform="translate(9 0) rotate(-24 6 40)">` + fl(rect(5.4, 12, 1.2, 30), "woodDark") + flagCloth(6.6, 13, 18, 11, "#F1E6C8", [0, 2, 4].map((k) => fl(rect(4, 13 + k * 1.6 + (k ? 1.6 : 0), 24, 1.6), "#B8322B")).join("") + fl(rect(4, 12, 10, 7.4), "#2F5C9A") + at(1, fl(star(10.3, 16.2, 1.4), "#F1E6C8"))) + `</g>`, "flag"],
       ["sparklers", "Sparkler jar", "desk", "desk", () => jar(24, 44, 14, 14, "") + [[-3, -64], [0, -90], [3, -112]].map(([dx, a]) => { const r = (a * Math.PI) / 180, x = 24 + dx + Math.cos(r) * 18, y = 31 + Math.sin(r) * 18; return ln(`M${24 + dx},31L${r2(x)},${r2(y)}`, C("steel"), 0.6) + `<g class="twinkle">` + ln(Array.from({ length: 8 }, (_, i) => { const b = (i * 45 * Math.PI) / 180; return `M${r2(x)},${r2(y)}l${r2(Math.cos(b) * 3.4)},${r2(Math.sin(b) * 3.4)}`; }).join(""), "#FFE58F", 0.5) + fl(ell(x, y, 1), "#FFF6D8") + `</g>`; }).join(""), "twinkle"],
     ]),
     ...S("halloween", "standard", [
@@ -533,7 +530,7 @@ function seasonal() {
       ["leaves", "Autumn leaf garland", "top", "top", top("leaves"), null],
       ["basket", "Harvest basket", "floor", "floor", () => contact(24, 44, 17) + [[16, 26, "pumpkin", 5], [24, 24, "red", 4.4], [31, 26, "#E2B227", 4.6], [20, 22, "#3E8E4F", 3.6], [28, 21, "#8350C8", 3]].map(([x, y, c, r]) => sh(ell(x, y, r), c, { lo: [0.8, 0.8], hi: [0.5, 0.5] })).join("")
         + sh(`M7,28H41L37,44H11Z`, "straw", { lo: [1.4, 1], hi: [0.8, 0.6] }) + at(1, [32, 36, 40].map((y) => fl(rect(8 + (y - 28) * 0.24, y, 32 - (y - 28) * 0.5, 0.8), "straw-lo")).join("")) + ln("M9,28C9,12 39,12 39,28", C("straw", 2), 1.6), null],
-      ["corn", "Corn by the door", "door", "door", (o) => (o.ctx ? doorCtx() + within(doorAt(14, 6, 20, 38, "plank")) : "") + [[-4, -14], [0, 0], [4, 14]].map(([dx, rot]) => `<g transform="rotate(${rot} 39 10)">` + leaves([[39, 10, 90 + rot * 0.2 - 30, 14, 2.6], [39, 10, 90 + rot * 0.2 + 30, 14, 2.6]], "straw") + sh(`M${37 + dx * 0.2},12C${36 + dx * 0.2},18 ${37 + dx * 0.2},26 ${39 + dx * 0.2},30C${41 + dx * 0.2},26 ${42 + dx * 0.2},18 ${41 + dx * 0.2},12Z`, ["marigold", "red", "#8A3B2E"][rot === 0 ? 0 : rot < 0 ? 1 : 2], { lo: [0.8, 0], hi: [0.5, 0] }) + `</g>`).join("") + ln("M39,4V12", C("rope"), 0.8), null],
+      ["corn", "Corn by the door", "door", "door", (o) => (o.ctx ? doorCtx() + within(doorAt(14, 6, 20, 38, "plank")) : "") + [[-4, -14], [0, 0], [4, 14]].map(([dx, rot]) => `<g transform="rotate(${rot} 36 10)">` + leaves([[36, 10, 90 + rot * 0.2 - 30, 14, 2.6], [36, 10, 90 + rot * 0.2 + 30, 14, 2.6]], "straw") + sh(`M${34 + dx * 0.2},12C${33 + dx * 0.2},18 ${34 + dx * 0.2},26 ${33 + dx * 0.2},30C${41 + dx * 0.2},26 ${42 + dx * 0.2},18 ${41 + dx * 0.2},12Z`, ["marigold", "red", "#8A3B2E"][rot === 0 ? 0 : rot < 0 ? 1 : 2], { lo: [0.8, 0], hi: [0.5, 0] }) + `</g>`).join("") + ln("M36,4V12", C("rope"), 0.8), null],
     ]),
     ...S("christmas", "standard", [
       ["lights", "String lights", "top", "top", top("lights"), "twinkle"],
