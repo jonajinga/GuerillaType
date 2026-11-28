@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 187: One way to choose a mode on a phone (2026-11-28)
+
+The owner's phone screenshots of November 28, 2026: in a quiz the Test sheet showed a Mode chooser and, under it, the eight tests again as a second Mode group; an ordinary test's sheet could not reach More modes at all; and the quiz's Ask choice was cut off.
+
+- In the phone's sheet, the Mode row (shell/mode-pick.njk) shows for every test and mode and names it; it opens the panel of every mode, the tests first. The eight-test grid is not shown in the sheet. On a computer the bar is unchanged. A lesson, a book or a drill, which has no mode of the panel, keeps the grid.
+- A quiz's choices in the sheet sit two to a row (practice.css), so each label is whole at 360 px.
+- Gates: check-mode-bar (the sheet's Mode row, no grid, section R), check-mental-math and check-morse (the row's data-for).
+
 ## Release 186: The results card on a small phone (2026-11-28)
 
 The results card did not fit a 360 by 640 phone on its fullest form, a quote's Repeat on the day's first card: More about this run ended 31 px below the screen (check-results-card, K). The fault was older than release 182.
