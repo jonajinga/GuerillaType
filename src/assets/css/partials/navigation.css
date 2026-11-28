@@ -627,10 +627,10 @@ html:has(.phone-menu[open]){overflow:hidden}
 .section-panel--cols .section-panel__label{height:24px;margin:0;padding:0;font-size:.75rem;font-weight:var(--fw-semibold);line-height:24px;color:var(--fg-2);white-space:nowrap}
 .section-panel--cols .section-panel__group .section-panel__list{display:grid;grid-template-rows:repeat(4,44px);grid-auto-flow:column;grid-auto-columns:max-content;gap:0 var(--space-6)}
 .section-panel--cols .section-panel__row:not([hidden]){display:block}
-.section-panel--cols .section-panel__link{height:44px;min-height:0;font-size:.9375rem;font-weight:var(--fw-medium);white-space:nowrap;overflow:visible}
+.section-panel--cols .section-panel__link{height:44px;line-height:44px;min-height:0;font-size:.9375rem;font-weight:var(--fw-medium);white-space:nowrap;overflow:visible}
 @media (max-width:1099.98px){.section-panel--cols .section-panel__link{font-size:.875rem}}
 .section-panel--cols .section-panel__more{height:44px;margin:0;display:flex;justify-content:flex-end;align-items:center;border-top:1px solid var(--rule-soft)}
-.section-panel--cols .section-panel__more .section-panel__link{height:44px;gap:2px;font-size:.75rem;font-weight:var(--fw-semibold);color:var(--fg-2)}
+.section-panel--cols .section-panel__more .section-panel__link{height:44px;line-height:44px;gap:2px;font-size:.75rem;font-weight:var(--fw-semibold);color:var(--fg-2)}
 .section-panel--cols .section-panel__more .section-panel__link:hover{color:var(--fg-0)}
 .section-panel--cols .section-panel__more .section-panel__link svg{width:14px;height:14px;flex:0 0 auto}
 
