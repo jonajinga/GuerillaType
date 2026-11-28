@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 192: Letter and adaptive practice live in Learn (2026-11-28)
+
+- Adaptive and Letters are no longer choices in any Mode list of the typing test, on a phone or a computer (the owner, November 28, 2026: they are practice, not test modes). They stay in Learn's Training group as Letter practice and Adaptive practice, and their addresses still run; in them, the Mode button names the mode and opens the list with no row checked. The guide points to Learn.
+
 ## Release 191: Small answers from November 24, kept (2026-11-28)
 
 The owner's answers of November 24, 2026 (notes/decisions-2026-11-24.md), the small ones.

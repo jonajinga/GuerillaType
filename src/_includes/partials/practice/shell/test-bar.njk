@@ -48,15 +48,9 @@
               Unabridged Dictionary (1913), its word, part of speech and
               first definition (engine/dictionary.js). -#}
           <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="dictionary">Dictionary</button>
-          {#- The five tests (Dialogue since release 82, Dictionary since 90), then the three kinds of practice the bar
-              also starts (the owner's decision of 1 November 2026): zen,
-              adaptive and letters (9 November) set no test best, which
-              the guide says (data-practice marks them for the command
-              line's index). -#}
+          {#- The five tests (Dialogue since release 82, Dictionary since 90), then zen, which sets no test best (the guide says; data-practice marks it for the command line's index). Adaptive and letters are practice, chosen from Learn since release 192; /practice/?mode=adaptive and ?mode=letters still run, and the mode button names them (the Mode chooser has no row for them). -#}
           <span class="mode-bar__divider" aria-hidden="true"></span>
           <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="zen" data-practice>Zen</button>
-          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="adaptive" data-practice>Adaptive</button>
-          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="letters" data-practice>Letters</button>
         </div>
 
         <div class="mode-bar__cluster" data-for="time">

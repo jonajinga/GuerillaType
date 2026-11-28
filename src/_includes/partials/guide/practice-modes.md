@@ -1,6 +1,6 @@
 ## Practice modes
 
-The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up: the mode (time, words, quote, dialogue or dictionary, and after a thin line zen, adaptive and letters, which are practice and set no test best), the length for that mode, a custom length of your own, and **Options**. Options holds punctuation and numbers, the word list, the rules, named in one word (standard, assisted, strict, expert, or master), the modifiers, and three switches for this kind of test: **Auto-advance**, **Tape** and **Pin**.
+The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up: the mode (time, words, quote, dialogue or dictionary, and after a thin line zen, which is practice and sets no test best; [Letter practice](/practice/?mode=letters) and [Adaptive practice](/practice/?mode=adaptive) are chosen from Learn), the length for that mode, a custom length of your own, and **Options**. Options holds punctuation and numbers, the word list, the rules, named in one word (standard, assisted, strict, expert, or master), the modifiers, and three switches for this kind of test: **Auto-advance**, **Tape** and **Pin**.
 
 Press **Rules** to change the rules in **Test rules**. On a phone one button names the test, such as "Time · 30 s", and opens the same choices in a sheet. Beside them sit Restart (on a phone, once you start typing) and the sound button, which turns every sound on or off, or plays and pauses the background sound while one is chosen.
 

@@ -2,7 +2,8 @@
    decision 5, board C): the test bar's first button names the mode the
    test is typing and opens this panel, each row one press to its mode
    in the typing test. The tests first, then the groups of More modes;
-   the names come from the modes' own modules. A default export only
+   the names come from the modes' own modules. Adaptive and letters are
+   not here: they are practice, and live under Learn (release 192). A default export only
    (see src/_data/quotes.js). */
 import { KINDS } from "../assets/js/puzzles/kinds.js";
 import endless from "./endless.js";
@@ -20,7 +21,6 @@ export default {
       row("time", "Time", "/practice/?mode=time"), row("words", "Words", "/practice/?mode=words"),
       row("quote", "Quote", "/practice/?mode=quote"), row("dialogue", "Dialogue", "/practice/?mode=dialogue"),
       row("dictionary", "Dictionary", "/practice/?mode=dictionary"), row("zen", "Zen", "/practice/?mode=zen"),
-      row("adaptive", "Adaptive", "/practice/?mode=adaptive"), row("letters", "Letters", "/practice/?mode=letters"),
     ] },
     { id: "sayings", title: "Words and sayings", rows: ["proverb", "riddle", "blank", "morse"].map(kind) },
     { id: "numbers", title: "Numbers", rows: ["numbers", "math"].map(kind) },

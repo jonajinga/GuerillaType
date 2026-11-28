@@ -927,6 +927,9 @@ const publicParam = (v, fallback = "other") => {
    words before this module loads (see writeFirstTest below); the two
    read it by the same rules. */
 const FIRST_TEST_KEY = "tt:first-test";
+/* Adaptive and letters have no row in the Mode chooser (release 192); the
+   mode button names them as Learn does. */
+const PRACTICE_NAMES = { adaptive: "Adaptive practice", letters: "Letter practice" };
 const PLAIN_MODES = new Set(["time", "words", "quote", "dialogue", "dictionary", "zen", "adaptive", "letters"]);
 let remembered = (() => {
   try {
@@ -7138,7 +7141,7 @@ function syncModeBar() {
   /* The Mode row in the phone's sheet names a test too (release 187). */
   if (plain) {
     const nmRow = modePanel && modePanel.querySelector(`[data-mode-row="${m}"]`);
-    const nm = nmRow ? nmRow.textContent.trim() : m;
+    const nm = nmRow ? nmRow.textContent.trim() : (PRACTICE_NAMES[m] || m);
     const pickName = document.getElementById("tt-mode-pick-name");
     if (pickName) pickName.textContent = nm;
     if (modePickBtn) modePickBtn.setAttribute("aria-label", `Mode: ${nm}. Every mode`);
@@ -7206,7 +7209,7 @@ var modePanel = document.getElementById("tt-mode-panel");
 /* The mode's name, as the panel of every mode has it: "Pi". */
 function seqModeName() {
   const row = modePanel && modePanel.querySelector(`[data-mode-row="${state.mode}"]`);
-  return row ? row.textContent.trim() : state.mode;
+  return row ? row.textContent.trim() : (PRACTICE_NAMES[state.mode] || state.mode);
 }
 /* "Pi · Shown", "Pi · Memory", "Count up". */
 function seqPill() { return seqChoice ? pillText(seqChoice.seq, seqModeName()) : seqModeName(); }

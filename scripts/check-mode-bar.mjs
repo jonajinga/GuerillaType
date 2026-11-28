@@ -60,11 +60,13 @@
         again (the same words if it had not begun) and the row follows;
         the arrow keys move inside a group and Escape closes, back on
         Options. A lesson has no modes, so there the bar holds Options
-        alone, with Test rules in it (release 80). Zen, adaptive and
-        letters sit after a thin line. On a
+        alone, with Test rules in it (release 80). Zen sits after a thin line; adaptive and
+        letters are chosen from Learn, not here (T). On a
         phone the sheet holds the row, and it opens the same dialog.
      P. The bar is one line at 1024 px, every control in it at least
         44 px tall and wide, and the sheet fits 320 px.
+     T. Neither adaptive nor letters is in the chooser or the phone's
+        Mode page; at their addresses the button names them (release 192).
      Q. Restart, Pause, End test and sound in the run's own line above
         the text on a computer while a run goes (release 80, H.2, H.3 and
         H.5; before it, the owner's request of 8 November 2026 put Pause
@@ -155,7 +157,7 @@ for (const path of ["/", "/practice/"]) {
   chk(geo.barBottom <= geo.textTop && geo.textTop - geo.barBottom < 90 && geo.barTop > 0 && geo.barTop < geo.vh / 2, "A. the bar sits directly above the text, near the top", JSON.stringify(geo));
 
   // A. Every mode, one click; the address and the memory follow.
-  for (const mode of ["words", "quote", "dialogue", "dictionary", "zen", "adaptive", "letters", "time"]) {
+  for (const mode of ["words", "quote", "dialogue", "dictionary", "zen", "time"]) {
     await p.click(`#tt-mode-bar [data-mode="${mode}"]`);
     await settled(p, (m) => window.__tt && window.__tt.mode === m, mode);
     const q = await query(p);
@@ -757,8 +759,8 @@ for (const path of ["/", "/practice/"]) {
     const tips = [...g.querySelectorAll("[data-tip]")].length;
     return { kids: kids.join(" "), tips, names: [...g.querySelectorAll("[data-mode]")].map((b) => b.textContent.trim()).join(" ") };
   });
-  chk(order.kids === "time words quote dialogue dictionary | zen adaptive letters" && order.names === "Time Words Quote Dialogue Dictionary Zen Adaptive Letters" && order.tips === 0,
-    "O. zen, adaptive and letters sit after a thin line; each mode shows its name and has no tooltip", JSON.stringify(order));
+  chk(order.kids === "time words quote dialogue dictionary | zen" && order.names === "Time Words Quote Dialogue Dictionary Zen" && order.tips === 0,
+    "O. zen sits after a thin line (adaptive and letters are chosen from Learn, release 192); each mode shows its name and has no tooltip", JSON.stringify(order));
   const before = await p.evaluate(() => window.__tt.target);
   await openOptions(p);
   await p.click("#tt-rules");
@@ -1239,6 +1241,67 @@ for (const path of ["/", "/practice/"]) {
       return { side: s.scrollWidth <= s.clientWidth + 1 && list.scrollWidth <= list.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1, wrap, out, small: rows.filter((r) => r.getBoundingClientRect().height < 43.5).length };
     });
     chk(rowFit.side && rowFit.rowH >= 44 && m.side && m.wrap.length === 0 && m.out === 0 && m.small === 0, `S. at ${w} px: no wrap, no sideways scroll, every row 44 px`, JSON.stringify({ rowFit, m }));
+    await ctx.close();
+  }
+}
+
+/* ── T: adaptive and letters are not in the Mode chooser (release 192) ── */
+{
+  console.log("\nT. adaptive and letters are chosen from Learn, not from the Mode chooser, and still run");
+  const NAMES = { adaptive: "Adaptive practice", letters: "Letter practice" };
+  /* The panel and the phone's Mode page list neither. */
+  {
+    const ctx = await browser.newContext(DESK);
+    const p = await ctx.newPage();
+    const errs = [];
+    p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+    p.on("console", (m) => { if (m.type() === "error") errs.push(m.text().slice(0, 160)); });
+    await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
+    await ready(p);
+    const own = await p.evaluate(() => ({
+      bar: [...document.querySelectorAll('#tt-mode-bar [data-group="mode"] [data-mode]')].map((b) => b.dataset.mode),
+      rows: [...document.querySelectorAll("[data-mode-row]")].map((r) => r.dataset.modeRow),
+    }));
+    chk(!own.bar.includes("adaptive") && !own.bar.includes("letters") && own.bar.includes("zen") && !own.rows.includes("adaptive") && !own.rows.includes("letters") && own.rows.includes("zen"), "T. neither mode is in the desktop bar, the desktop chooser or the phone's Mode page", JSON.stringify(own));
+    for (const mode of ["adaptive", "letters"]) {
+      await p.goto(B + `/practice/?mode=${mode}`, { waitUntil: "load" });
+      await ready(p);
+      const st = await p.evaluate(() => {
+        const b = document.getElementById("tt-mode-pick");
+        return { running: window.__tt.mode, shown: !!b && !!b.offsetParent, name: document.getElementById("tt-mode-pick-name").textContent.trim(), says: b.getAttribute("aria-label"), checked: [...document.querySelectorAll("[data-mode-row][aria-current]")].length, groupShown: [...document.querySelectorAll('#tt-mode-bar [data-group="mode"]')].some((g) => g.offsetParent) };
+      });
+      chk(st.running === mode && st.shown && st.name === NAMES[mode] && /^Mode: .+\. Every mode$/.test(st.says) && !/undefined/.test(st.says) && st.checked === 0 && !st.groupShown, `T. ?mode=${mode} runs, and the mode button names it "${NAMES[mode]}" with no row checked`, JSON.stringify(st));
+      await p.click("#tt-mode-pick");
+      const open = await p.evaluate(() => ({ expanded: document.getElementById("tt-mode-pick").getAttribute("aria-expanded"), panel: !document.getElementById("tt-mode-panel").hidden }));
+      chk(open.expanded === "true" && open.panel, `T. ?mode=${mode}: the button opens the chooser`, JSON.stringify(open));
+      await p.keyboard.press("Escape");
+      /* Choosing a row leaves for that mode. */
+      await p.click("#tt-mode-pick");
+      await p.click('#tt-mode-panel [data-mode-row="words"]');
+      await settled(p, () => window.__tt && window.__tt.mode === "words");
+      chk((await query(p)).mode === "words", `T. ?mode=${mode}: choosing Words from the chooser leaves for it`);
+    }
+    chk(errs.length === 0, "T. no console errors or page errors at either address", errs.join(" | "));
+    await ctx.close();
+  }
+  /* On a phone: the Mode page, and the row names the mode. */
+  {
+    const ctx = await browser.newContext(PHONE);
+    const p = await ctx.newPage();
+    const errs = [];
+    p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+    p.on("console", (m) => { if (m.type() === "error") errs.push(m.text().slice(0, 160)); });
+    await p.goto(B + "/practice/?mode=adaptive", { waitUntil: "load" });
+    await ready(p);
+    await p.tap("#tt-mode-summary");
+    await p.waitForSelector("#tt-mode-sheet[open]", { timeout: 5000 });
+    await p.waitForTimeout(350);
+    const row = await p.evaluate(() => ({ name: document.querySelector("#tt-mode-sheet #tt-mode-pick-name").textContent.trim(), shown: !!document.querySelector("#tt-mode-sheet #tt-mode-pick").offsetParent }));
+    await p.tap("#tt-mode-sheet #tt-mode-pick");
+    await p.waitForTimeout(450);
+    const pg = await p.evaluate(() => ({ rows: [...document.querySelectorAll("#tt-mode-page [data-mode-row]")].map((r) => r.dataset.modeRow), current: document.querySelectorAll("#tt-mode-page [aria-current]").length }));
+    chk(row.shown && row.name === "Adaptive practice" && !pg.rows.includes("adaptive") && !pg.rows.includes("letters") && pg.rows.includes("zen") && pg.current === 0, "T. on a phone, the Mode row names Adaptive practice, and the Mode page lists neither mode and checks nothing", JSON.stringify({ row, pg }));
+    chk(errs.length === 0, "T. on a phone: no console errors", errs.join(" | "));
     await ctx.close();
   }
 }

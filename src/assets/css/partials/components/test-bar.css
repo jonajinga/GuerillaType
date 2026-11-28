@@ -188,6 +188,7 @@ html[data-bg-sound] .test-bar__sound{display:none}
 .mode-bar[data-mode="letters"] [data-for]:not([data-for~="letters"]),
 .mode-bar[data-mode="seq"] [data-for]:not([data-for~="seq"]),
 .mode-bar[data-mode="seq"] :is([data-group="mode"],[data-group="setup"]),
+.mode-bar:is([data-mode="adaptive"],[data-mode="letters"]) [data-group="mode"],
 .mode-bar[data-mode="quiz"] [data-for]:not([data-for~="quiz"]),
 .mode-bar[data-mode="quiz"] :is([data-group="mode"],[data-group="setup"]),
 .mode-bar[data-mode="puzzle"] [data-for]:not([data-for~="puzzle"]),
@@ -232,8 +233,8 @@ html[data-bg-sound] .test-bar__sound{display:none}
    hidden, it gives the group after it no gap or line, so a word test's
    bar is as wide as it was before release 182 (check-combinations: at
    1440 px Options had reached the restart button). */
-.test-bar__modes .mode-bar:not([data-mode="seq"],[data-mode="quiz"],[data-mode="puzzle"]) > .mode-pick{display:none}
-.test-bar__modes .mode-bar:not([data-mode="seq"],[data-mode="quiz"],[data-mode="puzzle"]) > .mode-pick:first-child + *{margin-left:0;padding-left:0;border-left:0}
+.test-bar__modes .mode-bar:not([data-mode="seq"],[data-mode="quiz"],[data-mode="puzzle"],[data-mode="adaptive"],[data-mode="letters"]) > .mode-pick{display:none}
+.test-bar__modes .mode-bar:not([data-mode="seq"],[data-mode="quiz"],[data-mode="puzzle"],[data-mode="adaptive"],[data-mode="letters"]) > .mode-pick:first-child + *{margin-left:0;padding-left:0;border-left:0}
 /* A group's name is for a screen reader in the bar, and shown in the sheet. */
 .mode-bar__label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
