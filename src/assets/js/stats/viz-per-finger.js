@@ -39,7 +39,7 @@ export function renderPerFinger(svg, perFinger) {
   errHead.textContent = "← error rate";
   svg.appendChild(errHead);
   const msHead = el("text", { x: MS_X0 + 6, y: 14, class: "chart__tick", "text-anchor": "start" });
-  msHead.textContent = "avg ms · samples →";
+  msHead.textContent = "avg ms · samples";
   svg.appendChild(msHead);
 
   const maxAvg = Math.max(...rows.map((r) => r.avgMs), 1);

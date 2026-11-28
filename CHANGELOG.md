@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 196: Standard text sizes, more contrast, finer icons (2026-11-28)
+
+The owner approved the design of November 28, 2026 ("go with all Apple's scale and iOS text size followed, contrast as drawn, icons 1.75"), and asked that the default Light and Dark be the high-contrast look.
+
+- Type scale: tokens.css takes Apple's sizes (11 caption 2, 12, 13, 15, 16, 17 body, 20, 22, 28, 34); --fs-50 is new for ticks and counts. On iOS the root takes the system body size, so Text Size scales the site.
+- Light and Dark: muted text is nearly the body color, rule-soft and rule show, and quiet buttons have a solid fill.
+- Every .icon is drawn at stroke 1.75.
+- Decorative arrows are gone from labels; a link to another site gets a small external-link icon.
+- Take the tour is at the top of the Field Manual and beside it in the phone menu, no longer at the foot of Settings.
+
 ## Release 187: One way to choose a mode on a phone (2026-11-28)
 
 The owner's phone screenshots of November 28, 2026: in a quiz the Test sheet showed a Mode chooser and, under it, the eight tests again as a second Mode group; an ordinary test's sheet could not reach More modes at all; and the quiz's Ask choice was cut off.

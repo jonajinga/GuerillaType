@@ -113,3 +113,8 @@ a.glist__row:active,button.glist__row:active{background:var(--bg-3)}
 .glist--plain .glist__row::before{display:none}
 .glist--plain .glist__title{padding-inline:var(--space-3)}
 
+
+/* A grouped list inside an article (the Field Manual's Take the tour row,
+   release 196): the article's own bullets stay off it. */
+.prose .glist__rows,.article-body .glist__rows{list-style:none;padding:0;margin:0}
+.prose .glist__rows > li,.article-body .glist__rows > li{list-style:none;margin:0}

@@ -77,7 +77,7 @@ export async function renderMissedWordsD3(host, missedWordsMap) {
       <button type="button" class="missed-d3__sort" data-sort="score" data-tip="Recency-weighted score (default).">By score</button>
       <button type="button" class="missed-d3__sort" data-sort="n" data-tip="Sort by raw miss count.">By count</button>
       <button type="button" class="missed-d3__sort" data-sort="recent" data-tip="Most-recent first.">By recency</button>
-      <button type="button" class="missed-d3__sort" data-sort="alpha" data-tip="Alphabetical.">A → Z</button>
+      <button type="button" class="missed-d3__sort" data-sort="alpha" data-tip="Alphabetical.">A to Z</button>
     </div>
     <div class="missed-d3__scroll">
       <svg class="missed-d3__svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMinYMin meet"></svg>

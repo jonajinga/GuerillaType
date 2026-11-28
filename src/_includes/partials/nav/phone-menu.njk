@@ -117,6 +117,16 @@
             <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
           </a>
         </li>
+        {#- Take the tour, beside the Field Manual (release 196, the owner,
+            November 28, 2026: it left the foot of Settings). -#}
+        {%- if i.href == "/guide/" %}
+        <li>
+          <a class="glist__row" href="/?tour" data-tour-start>
+            <span class="glist__label">Take the tour</span>
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </a>
+        </li>
+        {%- endif %}
         {%- endfor %}
       </ul>
     </section>

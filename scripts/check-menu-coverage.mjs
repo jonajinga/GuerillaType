@@ -1016,7 +1016,7 @@ chk(JSON.stringify(footShown.map((i) => [i.label, i.href])) === JSON.stringify(F
      them (signed out, one Sign in row for the account's), Settings among
      them; then the footer's links. */
   const youP = nav.sectionPages.find((s) => s.id === "you").page;
-  const menuWant = [...(site.accounts.enabled ? ["/you/account/"] : []), ...youP.groups.filter((g) => !(site.accounts.enabled && g.signedIn)).flatMap((g) => g.items.filter((i) => !(site.accounts.enabled && i.signedIn) && i.phoneMenu !== false).map((i) => i.href)), ...nav.footer.map((i) => i.href)];
+  const menuWant = [...(site.accounts.enabled ? ["/you/account/"] : []), ...youP.groups.filter((g) => !(site.accounts.enabled && g.signedIn)).flatMap((g) => g.items.filter((i) => !(site.accounts.enabled && i.signedIn) && i.phoneMenu !== false).map((i) => i.href)), ...nav.footer.flatMap((i) => i.href === "/guide/" ? [i.href, "/?tour"] : [i.href])];  /* Take the tour sits beside the Field Manual (release 196, the owner, November 28, 2026). */
   const bar = firstByWidth["390x844"], side = firstByWidth["740x360"];
   chk(JSON.stringify(bar.tabs) === JSON.stringify(secHrefs) && bar.barButtons === 0,
     "H. the bar's tabs are the section pages but You's, one for each, and no tab is a button or has a sheet", `${bar.tabs.join(" ")}; ${bar.barButtons} buttons or sheets`);

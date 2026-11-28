@@ -155,18 +155,21 @@ function own(id, name, mode, bg, fg, accent, more = {}) {
 }
 
 const themes = [
-  /* -- the two originals, the same as tokens.css. Black and white since
+  /* -- the two originals, the same as tokens.css. Release 196 (the owner,
+     November 28, 2026: "have the defaults light/dark themes be light high
+     contrast/dark high contrast"): muted text is nearly the body color
+     and the hairlines show. Black and white since
      31 October 2026 (plans/app.md, decision 4): white paper, neutral
      grey panels for the flat look, which fills surfaces instead of
      drawing borders round them; the warm newsprint paper went with it. -- */
   T({ id: "light", name: "Light", mode: "light", family: "GuerillaType",
     bg: "#FFFFFF", bgAlt: "#F4F4F3", bgInset: "#EBEBE9", bgDeep: "#DEDEDB",
-    fg: "#111111", fgSoft: "#333333", muted: "#5C5C5C", border: "#8A8A86", borderSoft: "#E6E6E3",
+    fg: "#111111", fgSoft: "#333333", muted: "#3A3A3F", border: "#5E5E63", borderSoft: "#6B6B70",
     accent: "#111111", accentSoft: "#333333", accentDeep: "#000000", secondary: "#5A5A5A", secondarySoft: "#333333",
     good: "#2E6B3F", bad: "#B3261E", warn: "#8A6A1F", focus: "#1E6AE8" }),
   T({ id: "dark", name: "Dark", mode: "dark", family: "GuerillaType",
     bg: "#111111", bgAlt: "#1B1B1B", bgInset: "#242424", bgDeep: "#2F2F2F",
-    fg: "#EDEDED", fgSoft: "#C8C8C8", muted: "#9B9B9B", border: "#707070", borderSoft: "#2A2A2A",
+    fg: "#EDEDED", fgSoft: "#C8C8C8", muted: "#C8C8CC", border: "#8E8E93", borderSoft: "#6E6E73",
     accent: "#EDEDED", accentSoft: "#C8C8C8", accentDeep: "#FFFFFF", secondary: "#8E877C", secondarySoft: "#C9C2B3",
     good: "#8FBF90", bad: "#E06A5E", warn: "#D9B46A", focus: "#4F7FA8" }),
 

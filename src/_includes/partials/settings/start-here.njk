@@ -22,15 +22,6 @@
         {%- endfor %}
       </ul>
     </div>
-    {#- Take the tour, at the foot of Settings (the owner, 22 November
-        2026: "remove take the tour from Learn and place it in the
-        settings menu at the bottom"). A group of its own, so it is never
-        taken for a group of settings. -#}
-    <div class="glist__group settings-tour">
-      <ul class="glist__rows">
-        <li><a class="glist__row" href="/?tour" data-tour-start><span class="glist__icon">{% inlineSvg "compass" %}</span><span class="glist__label">Take the tour</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
-      </ul>
-    </div>
     <p class="settings-changed-none" id="settings-changed-none" hidden>Every setting is at its default. Turn off Show only changed to see every group.</p>
   </div>
 </nav>

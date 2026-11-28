@@ -1023,7 +1023,7 @@ function renderPicker(id) {
     <div class="seg-picker__pager">
       <button type="button" class="btn btn--small" data-picker="prev"${st.page === 0 ? " disabled" : ""}>← Previous</button>
       <span class="seg-picker__page">Page ${nf.format(st.page + 1)} of ${nf.format(pageCount)}</span>
-      <button type="button" class="btn btn--small" data-picker="next"${st.page >= pageCount - 1 ? " disabled" : ""}>Next →</button>
+      <button type="button" class="btn btn--small" data-picker="next"${st.page >= pageCount - 1 ? " disabled" : ""}>Next</button>
     </div>`;
 
   const filter = st.host.querySelector(".seg-picker__filter");
