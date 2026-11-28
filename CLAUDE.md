@@ -12,6 +12,16 @@ A free typing tutor at guerillatype.com. It is an Eleventy 3 static site: pages 
 - Settings, the typing test's shell and the guide are each a parent file and its parts (`src/_includes/partials/settings/`, `partials/practice/shell/`, `partials/guide/`). A gate that reads one as text reads it through `scripts/lib/page-source.mjs`. `npm run anchors` fails if an id on Settings or a heading id in the guide is lost without an alias.
 - `notes/`: records kept out of the build, such as the word-filter removals and the screen reader hand tests.
 
+## How a session works
+
+Read `notes/working-method.md` at the start of every session, then the newest `notes/handoff-*.md`. In short (owner, November 28, 2026):
+
+- The session's own model plans, reviews every diff, and decides; agents on smaller models write code from exact briefs and run gates, returning only results. Small jobs are done directly.
+- Only the gates a change needs run.
+- In a cloud container, `npm ci` at the root and in `workers/api`, and set `GT_CHROMIUM_PATH=/opt/pw-browsers/chromium` for gate runs.
+- Work ahead in a git worktree while a gate run reads the main tree.
+- A private progress page with screenshots shows the owner the work, and the handoff is kept current as the work moves.
+
 ## Commands
 
 - `npm run build` builds everything. `OG_SKIP=1 npm run build` skips the 3,600 link-preview images, which is much faster and keeps any already in `_site/og`.

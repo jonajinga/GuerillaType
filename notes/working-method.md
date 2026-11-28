@@ -1,0 +1,53 @@
+# How a session works
+
+The owner's standing instructions for working sessions (November 28, 2026), and what each session learned about running the work here. Kept out of the build. Read it at the start of every session, after CLAUDE.md, and add to it when something new is learned.
+
+## Start of a session
+
+1. Read CLAUDE.md, this note, and the newest `notes/handoff-*.md`. The handoff names what is live, what is in progress, and where unfinished work is saved.
+2. Read `notes/decisions-2026-11-24.md`, "The owner's answers". An answer there overrides a recommendation and any older plan.
+3. Check `git log` and `git status` against the handoff before trusting it.
+
+## Saving usage: who does what
+
+The owner asked that work be split so the costly model does only what needs judgment.
+
+- **The session's own model:** reads the plan once, writes a short and exact brief for each agent (files to read, what to build, what is out of scope, how to tell it is done), reviews every diff against the owner's rules, writes the What's new and CHANGELOG lines, makes the decisions the plan leaves open or asks the owner, and commits.
+- **The middle model, as an agent:** writes code from a brief. When a second task depends on the first, it waits; when two touch different files, they run at once.
+- **The smallest model, as an agent:** mechanical work with long output, above all a first gate run, returning only pass, fail, and the failing lines.
+- **Do it directly** when it takes two or three commands, or when the output is short (reading a gate run's summary with `grep`). An agent reads everything again from nothing, so it costs more than it saves on small jobs.
+- Continue an agent with a message rather than starting a new one; it keeps what it read.
+- Never ask an agent to review its own work or to confirm an idea; review the diff yourself.
+- A forked agent runs on the session's own model and saves nothing.
+
+## Gates: only the necessary ones
+
+The owner, November 22 and 28, 2026: run only the gates the change needs.
+
+- Choose them with `npm run release-check -- --only=a,b` and check the choice with `--list`. The full release run is for a change that reaches every page.
+- A chosen run draws the 3,600 link-preview cards only when a chosen gate reads them; `--list` says which.
+- Before choosing, ask which gates read the changed files: a gate for each mode touched, `voice` and `changelog` for new words, `anchors` for the guide, `calm` for a page whose controls or words change, `typing-perf` for anything on the typing page.
+
+## This container
+
+Cloud sessions run in a fresh container, so each of these comes up again.
+
+- `node_modules` is missing at first: run `npm ci` at the root and in `workers/api` (release-check links both).
+- The container's Chromium is a newer build than the project's Playwright expects. Set `GT_CHROMIUM_PATH=/opt/pw-browsers/chromium` for every gate run; `scripts/lib/gate-browser.mjs` reads it.
+- The accounts build lives in a copy of the tree, `.cache/release-check/accounts`. With `--no-build`, that copy keeps its old `scripts/`; copy the current ones in first (`rm -rf .cache/release-check/accounts/scripts && cp -a scripts .cache/release-check/accounts/scripts`). There is no `rsync`.
+- The site's fonts come from fonts.bunny.net, which the sandbox blocks: screenshots show a fallback face, and `look` cannot pass here.
+- Never rebuild `_site` or edit files a gate reads while a gate run is going. Work ahead in a git worktree (`git worktree add -b ahead ../gt-ahead HEAD`, with `node_modules` linked in) and bring the commits across when the run ends.
+- Wait for a long run with one background command that ends when the run does; do not poll.
+
+## Showing the owner the work
+
+- Keep a progress page as a private artifact: the releases and their state, screenshots of what changed (taken at device scale 2 from the local build), the checks and their results, and what waits on the owner. Update the same page as work moves, rather than making a new one. Say what is verified and what is not.
+- Screenshots: serve `_site` on a free port, open it through Playwright with the Chromium above, and answer fonts.bunny.net and Umami with an empty reply.
+- Questions for the owner go on the page and in the reply; the owner decides, and the answer is recorded in the handoff.
+
+## Commits and pushes
+
+- Commit to the session's branch as work is done, so nothing lives only in the container; push only to that branch.
+- Nothing goes to main without the owner's word, since main goes live within minutes.
+- Model names stay out of everything pushed: commit messages, code, and notes. The required co-author lines are the exception.
+- Update the day's handoff whenever the state changes, not only at the end.
