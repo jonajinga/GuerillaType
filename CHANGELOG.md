@@ -28,6 +28,8 @@ The owner's answers of November 24, 2026 (notes/decisions-2026-11-24.md), the sm
 - F15: nothing to change: the terms page no longer has "a gift to the site's maintainer".
 - F8: scripts/lib/calm/measure.mjs leaves fixed and sticky bars out of the crowding test; every other measure is unchanged.
 - The account service's quizzes test (see the test's own comment) no longer fails on some runs.
+- The header's column menus (release 188) had 36 px links and a 17 px foot link; the quiet standard says a finished page has no control under 44 px, so every link is a 44 px row and the menus are 284 px tall. Calm now skips a box that cannot be seen (the phone's Mode page in the test sheet, release 189), and the You and phone menus' ceilings rise for Gear (release 188). check-shared-test sets aside the site's totals as it set aside the spread.
+
 ## Release 190: The owner's desk, made again (2026-11-28)
 
 The owner approved the design on November 28, 2026 (.cache/design.html, "Desk Design") and asked for "as many stats as possible ... so I can really see how people are using it and how they stick around". The desk is the owner's private page, never linked and noindex, so this release has no public What's new entry (NO_ENTRY in scripts/check-changelog.mjs).

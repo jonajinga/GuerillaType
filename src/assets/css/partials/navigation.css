@@ -630,9 +630,9 @@ html:has(.phone-menu[open]){overflow:hidden}
 .section-panel--cols .section-panel__link{height:44px;line-height:44px;min-height:0;font-size:.9375rem;font-weight:var(--fw-medium);white-space:nowrap;overflow:visible}
 @media (max-width:1099.98px){.section-panel--cols .section-panel__link{font-size:.875rem}}
 .section-panel--cols .section-panel__more{height:44px;margin:0;display:flex;justify-content:flex-end;align-items:center;border-top:1px solid var(--rule-soft)}
-.section-panel--cols .section-panel__more .section-panel__link{height:44px;line-height:44px;gap:2px;font-size:.75rem;font-weight:var(--fw-semibold);color:var(--fg-2)}
+.section-panel--cols .section-panel__more .section-panel__link{height:44px;line-height:15px;box-sizing:border-box;align-items:flex-start;padding-top:14px;gap:2px;font-size:.75rem;font-weight:var(--fw-semibold);color:var(--fg-2)}
 .section-panel--cols .section-panel__more .section-panel__link:hover{color:var(--fg-0)}
-.section-panel--cols .section-panel__more .section-panel__link svg{width:14px;height:14px;flex:0 0 auto}
+.section-panel--cols .section-panel__more .section-panel__link svg{width:15px;height:15px;flex:0 0 auto}
 
 /* Opening a menu unrolls it from under the header in about 220 ms, and
    closing rolls it back up; the panel lies over the page, so nothing
