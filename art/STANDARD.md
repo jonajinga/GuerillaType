@@ -44,7 +44,7 @@ The mark (the logo), every face and every character are black and white only: in
 | 96 to 128 px | Full detail: three tones, contact shadows, stitching, keycap legends as shapes. |
 | 192 px and up | Full detail plus texture where it earns its place (fur strands at the edge, wood grain). |
 
-A drawing has its own versions for 16, 32 and 96 where the ladder says it changes; each is drawn, not scaled.
+A drawing has its own versions for 16, 32 and 96 where the ladder says it changes; each is drawn, not scaled. A small version is the SAME drawing with detail taken away, never a new simplified design: a face keeps its mask, its eye in its place and the main curve of its mouth at every size, thickened to survive, and loses only inner lines (nostrils, teeth, inner brow). The owner, November 28, 2026, on small heads rebuilt as blocks: "why do some of these look like a dang cyclops? this isnt right at all." Every size is checked side by side and overlaid with today's drawing at that size.
 
 ## 5. Weights and corners
 
