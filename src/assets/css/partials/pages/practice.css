@@ -106,6 +106,12 @@ html[data-puzzle-hide] #tt-read-btn{display:none}
    line under the place being typed and under no other, so the length of
    an answer gives nothing away. pages/puzzle-run.js marks the place
    (.tt-char--slot) and the rest keep their room, drawn with no line. */
+/* Mental math's answers sit under the problem (the owner, November 28,
+   2026: "line the answer up under the problem"): the text is a short
+   column, centered as the problem is, so the first answer starts below
+   it and later answers wrap inside it. Line width in Settings still
+   caps it on a narrow screen. */
+html[data-puzzle="math"] .tt-text{max-width:min(var(--typing-max-width, 100%), 12ch)}
 html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--incorrect):not(.tt-char--told):not(.tt-char--space):not(.tt-char--slot){box-shadow:none}
 /* Morse code (release 117): a dot and a dash drawn, not typed, so the
    code reads the same in every typing font. */

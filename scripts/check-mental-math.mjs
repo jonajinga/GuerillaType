@@ -412,9 +412,17 @@ if (B) {
         lines: lined.filter((c) => c.line && !c.typed && !c.space).map((c) => c.i),
         item: parseFloat(getComputedStyle(document.querySelector("#tt-puzzle-prompt .tt-puzzle__item")).fontSize),
         body: parseFloat(getComputedStyle(document.body).fontSize),
+        text: (({ left, right }) => ({ left, right }))(document.getElementById("tt-text").getBoundingClientRect()),
+        prob: (({ left, right }) => ({ left, right }))(document.querySelector("#tt-puzzle-prompt .tt-puzzle__item").getBoundingClientRect()),
+        first: chars.length ? chars[0].getBoundingClientRect().left : null,
       };
     });
     let l = await look();
+    /* The owner, November 28, 2026: "line the answer up under the
+       problem". The text is a column centered on the problem, and the
+       first answer starts within the problem's width. */
+    const mid = (b) => (b.left + b.right) / 2;
+    chk(Math.abs(mid(l.text) - mid(l.prob)) <= 4 && l.first !== null && l.first >= l.prob.left - 2 && l.first <= l.prob.right, "the answer lines up under the problem", JSON.stringify({ text: l.text, prob: l.prob, first: l.first }));
     chk(l.slots.join() === String(l.cur) && l.lines.join() === String(l.cur), "the answer is one slot: a line under the place typed and under no other letter", JSON.stringify({ cur: l.cur, slots: l.slots, lines: l.lines.slice(0, 6) }));
     chk(l.item >= 24 && l.item >= l.body * 1.5, "the problem is large above the area", JSON.stringify({ item: l.item, body: l.body }));
     const want = mathRound({ ops: ["mul"], size: 3, len: "t60" }, 7);

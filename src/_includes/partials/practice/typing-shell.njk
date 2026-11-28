@@ -248,6 +248,10 @@
         if (fromUrl && /^(proverb|riddle|numbers|morse|blank|math)$/.test(mode)) {
           bar.setAttribute("data-plain", "true");
           mb.setAttribute("data-mode", "puzzle");
+          /* Mental math's answers sit in a short column under the
+             problem from the first frame (practice.css); puzzle-run.js
+             sets the same mark once it runs. */
+          if (mode === "math") d.documentElement.setAttribute("data-puzzle", "math");
           var prow = d.querySelector('#tt-mode-panel [data-mode-row="' + mode + '"]'), pnm = d.getElementById("tt-mode-pick-name");
           var pname = prow ? prow.textContent : mode;
           if (pnm) pnm.textContent = pname;
