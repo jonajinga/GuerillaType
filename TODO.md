@@ -361,6 +361,7 @@ The order can change at any time; the owner says which release comes next.
 
 ## 0c. Owner's ideas for later (13 November 2026)
 
+- **Print exports of the art (owner, November 28, 2026: a later task, not started).** One script in `art/` that writes each master drawing (the mark, the ten heads, the bosses) as print files: a version for light garments and one for dark (the paper parts printed white), transparent PNGs at print size (about 4500 by 5400 px at 300 dpi), vector PDFs with fixed colors, a one-color version and a simpler embroidery version; the files themselves kept out of the repository. First confirm where the original mark came from (decision E6).
 - **Race notices.** When someone races one of your shared runs, you hear of it in an inbox on the site, with a switch to turn it off. People would find friends to follow this way, and race each other on their own time. Fits the social plan's phase 2 (release 35: "beat my run" links and duels).
 - **Profiles you can shape.** Choose what a profile shows: your keyboard and layout, your language, a favorite book, quote, poem or other text from the site, favorite modifiers, settings, and more. Fits release 23 and the profiles plan.
 - **More badges, and better-looking ones.** Many more achievements, so progress feels good, drawn as badges in the manner of GitHub's achievement badges, in the colors of the person's chosen theme.
