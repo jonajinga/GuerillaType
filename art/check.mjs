@@ -16,7 +16,8 @@
      today       each mark size against today's at the same size: the share
                  of pixels that differ, shown so a change is never hidden
 
-   Run: node art/check.mjs (prints the table; exits 1 on a failure).
+   Run: node art/check.mjs (prints the table; exits 1 on a failure);
+   node art/check.mjs --quarters for the quarters files (below).
    The board (art/phase0/board.mjs) calls runChecks() and prints it. */
 
 import { createRequire } from "node:module";
@@ -167,7 +168,114 @@ export async function runChecks({ refine = 3 } = {}) {
   return out;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+/* ---- quarters (phase 5, board 2) ------------------------------------
+   Every file art/quarters/build.mjs writes:
+     size      an item under 6 KB (the standard's), an outside scene under
+               32 KB and a room under 96 KB (new: a scene places many items)
+     points    as above, on the drawing's own grid (an item's 48 square is
+               half the 96 grid, so a quarter unit is 0.125 of its units)
+     ink       every ink part (data-part="ink": the mark, the pets, a key
+               cap) is the theme's exact ink and paper, and nothing in the
+               file fades the theme's ink or paper: no grays
+     edge      an item's outer edge against the page and a card, in light
+               and dark, on the rendered pixels: the median edge pixel at
+               3:1 or more (a shaded form's lit edge is lighter by design;
+               the median says the silhouette reads)
+   and the quarters tokens that carry meaning, from their values. */
+const QBUDGET = { item: 6144, scene: 32768, room: 98304 };
+export function inkCheck(svg) {
+  let parts = 0, bad = 0;
+  const ok = /^(var\(--q-ink\)|var\(--q-paper\)|none|#111111|#FFFFFF|#EDEDED)$/i;
+  for (const m of svg.matchAll(/<g data-part="ink"[^>]*>/g)) {
+    parts++;
+    let depth = 1, i = m.index + m[0].length; const re = /<(\/?)(g|svg)\b[^>]*?(\/?)>/g; re.lastIndex = i; let t;
+    while (depth && (t = re.exec(svg))) depth += t[1] ? -1 : t[3] ? 0 : 1;
+    const inner = svg.slice(i, t ? t.index : svg.length);
+    for (const c of inner.matchAll(/\b(fill|stroke)="([^"]*)"/g)) if (!ok.test(c[2])) bad++;
+    if (/opacity/.test(inner)) bad++;
+  }
+  // nowhere may the theme's ink or paper be faded
+  for (const e of svg.matchAll(/<[^>]*var\(--q-(?:ink|paper)\)[^>]*>/g)) if (/opacity/.test(e[0])) bad++;
+  return { parts, bad, pass: bad === 0 };
+}
+async function edgeStats(page, svg, ground, dark) {
+  await page.emulateMedia({ colorScheme: dark ? "dark" : "light", reducedMotion: "reduce" });
+  await page.setContent(`<body style="margin:0;background:transparent"><div id="x" style="display:inline-block;line-height:0">${svg.replace(/width="96" height="96"/, 'width="192" height="192"')}</div></body>`);
+  const shot = await page.locator("#x").screenshot({ omitBackground: true });
+  return page.evaluate(async ([b64, ground]) => {
+    const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode();
+    const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+    const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+    const { data, width: W, height: H } = g.getImageData(0, 0, c.width, c.height);
+    const a = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 0 : data[(y * W + x) * 4 + 3]);
+    const L = (r, gg, b) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(gg) + 0.0722 * f(b); };
+    const gl = L(parseInt(ground.slice(1, 3), 16), parseInt(ground.slice(3, 5), 16), parseInt(ground.slice(5, 7), 16));
+    const vals = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (a(x, y) < 250) continue;
+      if (a(x - 1, y) > 20 && a(x + 1, y) > 20 && a(x, y - 1) > 20 && a(x, y + 1) > 20) continue;
+      const o = (y * W + x) * 4, l = L(data[o], data[o + 1], data[o + 2]);
+      vals.push((Math.max(l, gl) + 0.05) / (Math.min(l, gl) + 0.05));
+    }
+    vals.sort((p, q) => p - q);
+    return { n: vals.length, p50: vals.length ? vals[Math.floor(vals.length / 2)] : 21 };
+  }, [shot.toString("base64"), ground]);
+}
+export async function runQuarterChecks(dir, files) {
+  const { readFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { chromium } = createRequire(import.meta.url)("playwright");
+  const browser = await chromium.launch({ executablePath: process.env.GT_CHROMIUM_PATH || "/opt/pw-browsers/chromium" });
+  const page = await browser.newPage({ deviceScaleFactor: 1 });
+  const out = { files: [], tokens: [] };
+  for (const f of files) {
+    const svg = readFileSync(join(dir, f.rel), "utf8");
+    const budget = QBUDGET[f.kind];
+    // every quarters drawing is built on the 48 item square (a room and a
+    // scene place items at their own scale), so a quarter unit of the 96
+    // grid is 0.125; today's mark, nested, is checked by the mark's checks
+    const pts = pointCheck(svg.replace(/<svg x="[^"]*"[^>]*>[\s\S]*?<\/svg>/g, ""), 0.5);
+    const ink = inkCheck(svg);
+    let edge = null;
+    // a celebration is light over a scene, not a thing on the page
+    if (f.kind === "item" && !f.rel.includes("/celebrations/")) {
+      const r = [];
+      for (const dark of [false, true]) for (const g of Object.values(GROUNDS[dark ? "dark" : "light"])) r.push((await edgeStats(page, svg, g, dark)).p50);
+      edge = Math.min(...r);
+    }
+    const why = [];
+    if (f.bytes > budget) why.push("size");
+    if (!pts.pass) why.push(`points (close ${pts.close}, zero ${pts.zero}, open ${pts.open})`);
+    if (!ink.pass) why.push("ink");
+    if (edge != null && edge < 3) why.push("edge");
+    out.files.push({ ...f, budget, pts, ink: ink.parts ? ink : ink.pass ? null : ink, edge, why, pass: why.length === 0 });
+  }
+  await browser.close();
+  const { VARS } = await import("./quarters/kit.mjs");
+  for (const th of ["light", "dark"]) {
+    const v = VARS[th], w = th === "light" ? "Light" : "Dark";
+    out.tokens.push({ what: "Ink against paper", where: w, ratio: contrast(v["q-ink"], v["q-paper"]) });
+    out.tokens.push({ what: "Lit window against the night wall", where: w, ratio: contrast(th === "dark" ? "#F2C25A" : "#CFE6EE", th === "dark" ? v["vb-wood"] : v["vb-woodDark"]) });
+    out.tokens.push({ what: "Brass against dark wood", where: w, ratio: contrast(v["vb-brass"], v["vb-woodDark"]) });
+    out.tokens.push({ what: "Paper of a page against its cloth", where: w, ratio: contrast(v["vb-page"], "#7A3029") });
+  }
+  out.pass = out.files.every((f) => f.pass) && out.tokens.every((t) => t.ratio >= 3);
+  return out;
+}
+
+if (import.meta.url === `file://${process.argv[1]}` && process.argv.includes("--quarters")) {
+  const { readdirSync, statSync } = await import("node:fs");
+  const { join, relative } = await import("node:path");
+  const dir = new URL("./quarters/", import.meta.url).pathname, files = [];
+  const walk = (d) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else if (n.endsWith(".svg")) files.push(p); } };
+  for (const sub of ["items", "scenes", "styles", "rooms"]) walk(join(dir, sub));
+  const list = files.map((p) => { const rel = relative(dir, p); return { rel, kind: rel.startsWith("items") ? "item" : rel.startsWith("rooms") ? "room" : "scene", bytes: statSync(p).size }; });
+  const r = await runQuarterChecks(dir, list);
+  for (const f of r.files) if (!f.pass) console.log("FAIL " + f.rel + "  " + f.why.join(", ") + `  (${f.bytes} B, edge ${f.edge?.toFixed(2)})`);
+  for (const t of r.tokens) console.log("TOKEN   " + t.where.padEnd(8) + t.what.padEnd(40) + t.ratio.toFixed(2));
+  console.log(r.pass ? `PASS (${r.files.length} quarters files)` : `FAIL: ${r.files.filter((f) => !f.pass).length} of ${r.files.length}`);
+  process.exit(r.pass ? 0 : 1);
+} else if (import.meta.url === `file://${process.argv[1]}`) {
   const r = await runChecks();
   const pad = (s, n) => String(s).padEnd(n);
   console.log("MARKS  theme      cut    size  bytes  edge   points  spacing  changed");

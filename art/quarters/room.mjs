@@ -1,0 +1,210 @@
+/* The room inside your quarters: one frame for every kind, with fixed
+   places (the first board's decision 6, and board 2's decisions 59 to
+   65). 400 by 250, the floor at 186, light through the window from the
+   upper left, as vector-best's room (scenes2.mjs) set it.
+
+   The room is a frame and its slots. A kind brings its wallpaper, floor,
+   window shape and view (decision 55); a person's things go in the
+   slots, each drawn by its own item (items.mjs) and placed by its
+   anchor, so a new thing or a new kind needs no change here.
+
+   o: kind (an id of KINDS in kinds.mjs), wall, floor, view, win (the
+   window's shape), places ({ <place>: <item id> }), trophies (0 to 8),
+   season (a season id: its pieces go to their places), band, lamp (1
+   lit, 0 dark), empty (show the slots as outlines, with their names). */
+
+import { mergeFills, boxes, sh, fl, ln, at, C, ell, rect, poly, r2, inside, contact, castOn, glow, metal, plank, book, bookRow, cup, medal, plaque, markAt, TIER, bandHex, flame } from "./kit.mjs";
+import { ITEMS, WINDOW_BOX, viewBody, trophyShelf, bookcase, rug, garland, globe } from "./items.mjs";
+
+export const W = 400, H = 250, FY = 186;
+const BYID = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
+
+/* ---- the finishes (decision 62) ------------------------------------ */
+export const WALLPAPERS = [
+  { id: "wall-whitewash", name: "Whitewash", grade: "standard" }, { id: "wall-bamboo", name: "Bamboo slats", grade: "standard" },
+  { id: "wall-palms", name: "Palm leaf paper", grade: "standard" }, { id: "wall-maps", name: "Map paper", grade: "rare" },
+  { id: "wall-ticking", name: "Ticking stripes", grade: "standard" }, { id: "wall-camo", name: "Camouflage", grade: "rare" },
+  { id: "wall-planks", name: "Painted planks", grade: "standard" }, { id: "wall-stone", name: "Stone blocks", grade: "rare" },
+].map((w) => ({ ...w, fam: "finishes", place: "wallpaper" }));
+export const FLOORINGS = [
+  { id: "floor-planks", name: "Wide planks", grade: "standard" }, { id: "floor-reed", name: "Reed matting", grade: "standard" },
+  { id: "floor-tile", name: "Terracotta tile", grade: "rare" }, { id: "floor-check", name: "Checkerboard", grade: "rare" },
+  { id: "floor-flag", name: "Flagstones", grade: "standard" }, { id: "floor-herring", name: "Herringbone", grade: "unique" },
+].map((w) => ({ ...w, fam: "finishes", place: "flooring" }));
+
+/* A wall's pattern in its own tones (the lo and hi of its material), so
+   it reads in both themes without a gray. x, y, w, h: the box. */
+export function wallFill(id, x, y, w, h) {
+  const box = rect(x, y, w, h);
+  const P = (s) => inside(box, mergeFills(s));
+  switch (id) {
+    case "wall-logs": { let s = fl(box, "wall"); for (let yy = y - 2; yy < y + h; yy += 17) s += fl(rect(x, yy + 1, w, 3), "wall-hi") + fl(rect(x, yy + 12.5, w, 4.5), "wall-lo") + at(2, [0, 1].map((k) => { const xx = x + ((yy * 97 + k * 181 + 40) % (w - 20)) + 10; return fl(ell(xx, yy + 8, 4, 2.2), "wall-lo"); }).join("")); return P(s); }
+    case "wall-whitewash": { let s = fl(box, "plaster-hi"); if (TIER >= 2) for (let i = 0; i < 14; i++) s += fl(ell(x + ((i * 71) % w), y + ((i * 43) % h), 9 + (i % 3) * 4, 3), "plaster"); return P(s); }
+    case "wall-plaster": { let s = fl(box, "plaster"); if (TIER >= 1) for (let i = 0; i < 10; i++) s += fl(ell(x + ((i * 89) % w), y + ((i * 57) % h), 12, 4), "plaster-hi"); return P(s); }
+    case "wall-bamboo": { let s = fl(box, "bamboo"); for (let xx = x; xx < x + w; xx += 9) { s += fl(rect(xx, y, 1.2, h), "bamboo-lo") + at(1, fl(rect(xx + 2, y, 2, h), "bamboo-hi")); if (TIER >= 1) for (let yy = y + ((xx * 7) % 30); yy < y + h; yy += 34) s += fl(rect(xx, yy, 9, 1.4), "bamboo-lo"); } return P(s); }
+    case "wall-palms": { let s = fl(box, "cream"); if (TIER >= 1) for (let r = 0; r < Math.ceil(h / 40); r++) for (let c = 0; c < Math.ceil(w / 40) + 1; c++) { const cx = x + c * 40 + (r % 2) * 20, cy = y + r * 40 + 14; s += [[-120, 14], [-70, 16], [-20, 13], [200, 12]].map(([a, l]) => { const rr = (a * Math.PI) / 180; return `<path d="M${cx},${cy}Q${r2(cx + Math.cos(rr - 0.4) * l * 0.6)},${r2(cy + Math.sin(rr - 0.4) * l * 0.6)} ${r2(cx + Math.cos(rr) * l)},${r2(cy + Math.sin(rr) * l)}Q${r2(cx + Math.cos(rr + 0.4) * l * 0.6)},${r2(cy + Math.sin(rr + 0.4) * l * 0.6)} ${cx},${cy}Z" fill="${C("leaf", 0)}"/>`; }).join(""); } return P(s); }
+    case "wall-maps": { let s = fl(box, "cream"); if (TIER >= 1) { for (let xx = x; xx < x + w; xx += 50) s += fl(rect(xx, y, 0.8, h), "cream-lo"); for (let yy = y; yy < y + h; yy += 50) s += fl(rect(x, yy, w, 0.8), "cream-lo"); for (let i = 0; i < 6; i++) s += `<path d="M${x + ((i * 83) % w)},${y + ((i * 61) % h) + 10}c10,-8 24,-6 28,2c8,-2 14,6 8,12c4,8 -8,14 -16,8c-10,6 -22,-2 -20,-8c-8,-2 -8,-12 0,-14z" fill="${C("cream", 2)}"/>`; } return P(s); }
+    case "wall-ticking": { let s = fl(box, "cloth-hi"); for (let xx = x + 4; xx < x + w; xx += 14) s += fl(rect(xx, y, 2.4, h), "blue") + at(1, fl(rect(xx + 4, y, 0.8, h), "blue")); return P(s); }
+    case "wall-camo": { let s = fl(box, "canvas"); for (let i = 0; i < Math.round((w * h) / 1400); i++) { const cx = x + ((i * 67) % w), cy = y + ((i * 41) % h); s += `<path d="M${cx},${cy}c8,-6 18,-4 20,2c6,0 8,8 2,10c-4,6 -14,6 -18,2c-8,2 -12,-8 -4,-14z" fill="${C(i % 3 === 0 ? "olive" : i % 3 === 1 ? "canvas" : "leather", i % 3 === 1 ? 2 : 1)}"/>`; } return P(s); }
+    case "wall-planks": { let s = fl(box, "#5F8A8B"); for (let xx = x; xx < x + w; xx += 16) s += fl(rect(xx, y, 1, h), "#466A6B") + at(2, fl(rect(xx + 2, y, 1.6, h), "#79A3A4")); return P(s); }
+    case "wall-stone": return stonesWall(x, y, w, h, "stone");
+    case "wall-rivets": { let s = fl(box, "steel"); for (let xx = x; xx < x + w; xx += 50) { s += fl(rect(xx, y, 1.2, h), "steel-lo") + at(1, fl(rect(xx + 1.2, y, 1.2, h), "steel-hi")); if (TIER >= 1) for (let yy = y + 6; yy < y + h; yy += 12) s += fl(ell(xx + 5, yy, 1.1), "steel-lo") + fl(ell(xx - 4, yy, 1.1), "steel-lo"); } return P(s); }
+  }
+  return fl(box, "wall");
+}
+function stonesWall(x, y, w, h, mat) {
+  const list = [];
+  for (let r = 0, yy = y; yy < y + h; r++, yy += 18) for (let xx = x - (r % 2) * 16; xx < x + w; xx += 32) list.push([Math.max(x, xx + 1), yy + 1, Math.min(x + w, xx + 31) - Math.max(x, xx + 1), Math.min(16, y + h - yy - 1)]);
+  return inside(rect(x, y, w, h), fl(rect(x, y, w, h), C(mat, 2)) + boxes(list.filter((b) => b[2] > 1 && b[3] > 1), mat, [2, 2], [1.2, 1.2]));
+}
+export function floorFill(id, x, y, w, h) {
+  const box = rect(x, y, w, h), P = (s) => inside(box, mergeFills(s));
+  const persp = (i, step) => { const x0 = x + i * step, x1 = x + w / 2 + (x0 - x - w / 2) * 1.45; return [x0, x1]; };
+  switch (id) {
+    case "floor-planks": case "floor-wood": { let s = fl(box, "floor"); for (let i = -3; i < w / 34 + 3; i++) { const [x0, x1] = persp(i, 34); s += fl(poly([[x0, y], [x0 + 1, y], [x1 + 1.6, y + h], [x1, y + h]]), "floor-lo") + at(1, fl(poly([[x0 + 1, y], [x0 + 4, y], [x1 + 6, y + h], [x1 + 1.6, y + h]]), "floor-hi")); } return P(s); }
+    case "floor-reed": { let s = fl(box, "straw"); for (let r = 0; r * 6 < h; r++) for (let c = -2; c < w / 12 + 2; c++) s += fl(rect(x + c * 12 + (r % 2) * 6, y + r * 6, 6, 6), "straw-lo"); return P(s); }
+    case "floor-tile": { let s = fl(box, "clay"); for (let i = -6; i < w / 26 + 6; i++) { const [x0, x1] = persp(i, 26); s += fl(poly([[x0, y], [x0 + 1, y], [x1 + 1.4, y + h], [x1, y + h]]), "clay-lo"); } for (let yy = y + 8; yy < y + h; yy += 8 + (yy - y) * 0.25) s += fl(rect(x, yy, w, 1), "clay-lo"); return P(s); }
+    case "floor-check": { let s = fl(box, "cream"); let row = 0; for (let yy = y, hh = 8; yy < y + h; yy += hh, hh *= 1.25, row++) for (let i = -8; i < 20; i++) if ((i + row) % 2) { const a = x + w / 2 + (i * 30 - w / 2) * (1 + (yy - y) / h * 0.45), b = x + w / 2 + ((i + 1) * 30 - w / 2) * (1 + (yy - y) / h * 0.45), yb = yy + hh, a2 = x + w / 2 + (i * 30 - w / 2) * (1 + (yb - y) / h * 0.45), b2 = x + w / 2 + ((i + 1) * 30 - w / 2) * (1 + (yb - y) / h * 0.45); s += fl(poly([[a, yy], [b, yy], [b2, yb], [a2, yb]]), "#2F3B33"); } return P(s); }
+    case "floor-flag": { const list = []; for (let r = 0, yy = y; yy < y + h; r++, yy += 14 + r * 3) for (let xx = x - (r % 2) * 18; xx < x + w; xx += 36 + r * 4) list.push([xx + 1.2, yy + 1.2, 34 + r * 4, 12 + r * 3]); return P(fl(box, "stone-lo") + boxes(list, "stone", [1.4, 1.4], [0.8, 0.8])); }
+    case "floor-herring": { let s = fl(box, "wood"); for (let r = 0, yy = y; yy < y + h; r++, yy += 8) for (let xx = x - 20; xx < x + w + 20; xx += 16) s += fl(poly([[xx, yy], [xx + 8, yy + 8], [xx + 8, yy + 10.4], [xx, yy + 2.4]]), "wood-lo") + fl(poly([[xx + 8, yy + 8], [xx + 16, yy], [xx + 16, yy + 2.4], [xx + 8, yy + 10.4]]), "wood-hi"); return P(s); }
+    case "floor-metal": { let s = fl(box, "steel-lo"); for (let r = 0; r * 8 < h; r++) for (let c = 0; c < w / 14; c++) s += fl(rect(x + c * 14 + (r % 2) * 7, y + r * 8 + 2, 5, 1.4), "steel"); return P(s); }
+    case "floor-rock": { let s = fl(box, "stone"); for (let i = 0; i < 14; i++) s += fl(ell(x + ((i * 61) % w), y + 6 + ((i * 23) % (h - 6)), 14, 3), i % 2 ? "stone-lo" : "stone-hi"); return P(s); }
+  }
+  return fl(box, "floor");
+}
+
+/* ---- the window ----------------------------------------------------- */
+const GL = { x: 36, y: 46, w: 68, h: 70 };
+export function windowShape(shape) {
+  const { x, y, w, h } = GL;
+  if (shape === "round") return ell(x + w / 2, y + h / 2, 33);
+  if (shape === "arch") return `M${x},${y + h}V${y + w / 2}A${w / 2},${w / 2} 0 0 1 ${x + w},${y + w / 2}V${y + h}Z`;
+  if (shape === "long") return rect(x - 6, y + 10, w + 12, h - 22, 8);
+  if (shape === "gondola") return rect(x - 4, y + 4, w + 8, h - 10, 14);
+  return rect(x, y, w, h);
+}
+function windowAt(o) {
+  const shape = o.win || "square", d = windowShape(shape), { x, y, w, h } = GL;
+  const frameMat = shape === "round" ? "brass" : "woodDark";
+  // the frame is the glass grown by 8
+  const grow = (dd) => `<path d="${dd}" fill="${C(frameMat)}" stroke="${C(frameMat)}" stroke-width="16" stroke-linejoin="round"/>`;
+  let s = castOn(d, 4, 4).replace(`fill="var(--vb-shadow)"`, `fill="var(--vb-shadow)" stroke="var(--vb-shadow)" stroke-width="16" stroke-linejoin="round"`)
+    + grow(d);
+  s += inside(d, viewBody(o.view || "view-jungle", x - 10, y - 4, w + 20, h + 8) + `<g class="qv">${at(1, `<path d="${poly([[x - 10, y + 24], [x + 22, y - 6], [x + 34, y - 6], [x - 10, y + 36]])}" fill="#fff" fill-opacity=".2"/>`)}</g>`);
+  if (shape === "square") s += sh(rect(x + w / 2 - 1.5, y, 3, h), "woodDark", { lo: [1, 0], hi: [0.6, 0] }) + sh(rect(x, y + h / 2 - 1.5, w, 3), "woodDark", { lo: [0, 1], hi: [0, 0.6] });
+  if (shape === "arch") s += sh(rect(x + w / 2 - 1.5, y + 4, 3, h - 4), "woodDark", { lo: [1, 0], hi: [0.6, 0] });
+  if (shape === "round") s += [0, 60, 120, 180, 240, 300].map((a) => fl(ell(x + w / 2 + Math.cos(a * Math.PI / 180) * 37.6, y + h / 2 + Math.sin(a * Math.PI / 180) * 37.6, 1.6), "brass-lo")).join("");
+  if (shape === "long" || shape === "gondola") s += sh(rect(x + w / 2 - 1.2, y + 6, 2.4, h - 14), frameMat, { lo: [0.8, 0], hi: 0 });
+  // the sill
+  s += sh(rect(24, 122, 92, 7, 2), "wood", { lo: [1.5, 2], hi: [1, 1] });
+  return s;
+}
+function beam() {
+  return `<path d="${poly([[36, 46], [104, 46], [236, 250], [118, 250], [36, 116]])}" fill="var(--vb-shaft)" fill-opacity=".55"/>`;
+}
+
+/* ---- the fixed parts of the room ------------------------------------ */
+function pictureFrame() {
+  return `<path d="${rect(131, 61, 42, 46, 2)}" fill="var(--vb-shadow)"/>` + ln("M149,50L132,62M149,50L166,62", C("woodDark", 2), 0.9) + fl(ell(149, 50, 1.6), "brass")
+    + sh(rect(128, 58, 42, 46, 2), "woodDark", { lo: [2, 2], hi: [1.2, 1.2] }) + `<path d="${rect(132.5, 62.5, 33, 37)}" fill="var(--q-paper)"/>`
+    + markAt(133, 66, 32) + metal(rect(140, 96, 18, 2.4, 1), "brass");
+}
+function lamp(level = 1) {
+  return `<g class="lamp-light" style="opacity:${level}">${glow(214, 118, 56, "#FFD978", 0.75)}<path d="${poly([[206, 116], [222, 112], [262, 140], [214, 140]])}" fill="#FFE7A0" fill-opacity=".28"/></g>`
+    + metal(ell(196, 139, 10, 2.6), "brass") + sh("M194.6,138L196.2,110.5L210,104L211,106.2L198.4,112.2L197.4,138Z", "brass", { lo: [1, 0.6], hi: [0.6, 0.4] })
+    + `<path class="lamp-bulb" d="${ell(216, 115.4, 4.4, 3)}" fill="${level ? "#FFF2BF" : "#CFC6B0"}" transform="rotate(32 216 115.4)"/>`
+    + sh("M201,104C203,98 210,96 215,99L225,108C223,113 216,118 211,119Z", "#2A6450", { lo: [2, 2], hi: [1.2, 1.2] });
+}
+export function openBook() {
+  let s = contact(258, 141, 34, 3.2) + sh("M224,131.5Q240,128 256,133Q272,128 288,131.5L289,141.5Q272,139 256,143Q240,139 223,141.5Z", "#7A3029", { lo: [0, 1.2], hi: 0 })
+    + sh("M256,132Q241,126.4 227,129.4L225.6,139Q241,136.4 256,141Z", "page", { lo: [0, 1.2], hi: [0.8, 0.8] })
+    + `<g class="page-turn" style="transform-origin:256px 136px">` + sh("M256,132Q271,126.4 285,129.4L286.4,139Q271,136.4 256,141Z", "page", { lo: [1.6, 1.2], hi: 0 }) + `</g>`;
+  if (TIER >= 2) for (let i = 0; i < 4; i++) s += fl(rect(259, 131.6 + i * 2, 22 - (i === 3 ? 8 : 0), 0.7), "var(--vb-text-line)") + fl(rect(231, 131.6 + i * 2, 22 - (i === 3 ? 8 : 0), 0.7), "var(--vb-text-line)");
+  return s + sh("M266,133L268.4,133L268.4,147L267.2,145.6L266,147Z", "#C8372D", { lo: [0.6, 0], hi: 0 });
+}
+function desk() {
+  return `<path d="${poly([[178, 186], [304, 186], [318, 196], [190, 196]])}" fill="var(--vb-shadow)"/>`
+    + sh(rect(183, 157, 7, 29, 1), "wood", { lo: [2, 0], hi: [1, 0] }) + sh(rect(290, 157, 7, 29, 1), "wood", { lo: [2, 0], hi: [1, 0] })
+    + sh(rect(180, 146, 120, 13, 1.5), "wood", { lo: [1.5, 2.5], hi: [0.8, 0.8] }) + sh(rect(222, 149.5, 36, 7.5, 1.5), "wood", { lo: [-1, -1], hi: 0 }) + fl(ell(240, 153.2, 1.8), "brass")
+    + plank(176, 140, 128, 7, "wood", { r: 2 });
+}
+
+/* ---- slots: where each place's thing goes ---------------------------
+   An item drawn on its 48 square is placed by its anchor: the point of
+   the square that meets the slot, and the size. */
+export const SLOTS = {
+  window: { label: "Window", box: [24, 34, 92, 100] },
+  wall: { label: "Wall", at: [214, 16], s: 0.95, box: [214, 16, 46, 46] },
+  desk: { label: "Desk", at: [272, 140], s: 0.62, base: true, box: [272, 110, 30, 30] },
+  floor: { label: "Floor", at: [40, 238], s: 1.25, base: true, box: [40, 184, 60, 56] },
+  light: { label: "Lighting", at: [272, 0], s: 1.05, box: [272, 0, 50, 46] },
+  pet: { label: "Pet's bed", at: [318, 244], s: 1.05, base: true, box: [318, 202, 52, 44] },
+  shelf: { label: "Trophy shelf", box: [184, 56, 122, 40] },
+  library: { label: "Library shelf", box: [308, 22, 84, 164] },
+  top: { label: "Along the top", box: [0, 0, 400, 14] },
+  wallpaper: { label: "Wallpaper", box: [124, 112, 50, 24] }, flooring: { label: "Flooring", box: [150, 230, 60, 18] },
+};
+function place(item, slot, o) {
+  if (!item) return "";
+  const body = item.draw({ band: o.band });
+  if (item.anchor === "window") { const k = GL.w / WINDOW_BOX.w; return `<g transform="translate(${r2(GL.x - WINDOW_BOX.x * k)} ${r2(GL.y - WINDOW_BOX.y * k)}) scale(${r2(k)})">${body}</g>`; }
+  if (item.anchor === "top") return item.wide ? item.wide(4, W - 4, slot === "light" ? 4 : 12) : "";
+  const S = SLOTS[slot]; let [x, y] = S.at, k = S.s;
+  if (slot === "light" && (item.anchor === "desk" || item.anchor === "floor")) { x = 100; y = 122; k = 0.62; }
+  const dy = (item.anchor === "desk" || item.anchor === "floor") ? 44 : item.anchor === "hang" ? 2 : 0;
+  const dx = 24;
+  return `<g transform="translate(${r2(x - dx * k)} ${r2(y - dy * k)}) scale(${k})">${body}</g>`;
+}
+
+/* The trophies on the shelf: as many as the step holds (decision 4). */
+const TROPHY_ROW = [(x, y) => cup(x, y, 1.05, true), (x, y) => medal(x, y, "#C8372D"), (x, y) => plaque(x, y), (x, y) => cup(x, y, 0.82), (x, y) => medal(x, y, "#1F8585", 1, true), (x, y) => plaque(x, y, 0.85, true), (x, y) => cup(x, y, 0.9), (x, y) => medal(x, y, "#8350C8")];
+function trophies(kind, n) {
+  const y = kind === "crate" ? 92 : kind === "glass" ? 92 : 86, x0 = 184, w = 122;
+  let s = trophyShelf(kind, x0, y, w);
+  for (let i = 0; i < n; i++) s += `<g${i === 0 ? ` class="shine-host"` : ""}>` + TROPHY_ROW[i](x0 + 8 + i * ((w - 16) / Math.max(1, 7)), y) + `</g>`;
+  return s;
+}
+
+export function roomBody(o = {}) {
+  const pl = o.places || {}, get = (p) => BYID[pl[p]];
+  const n = o.trophies ?? 8;
+  let s = wallFill(o.wall || "wall-logs", 0, 0, W, FY) + floorFill(o.floor || "floor-planks", 0, FY, W, H - FY);
+  s += `<path d="${rect(0, FY, W, 5)}" fill="var(--vb-shadow)"/>` + sh(rect(0, FY - 6, W, 6), "woodDark", { lo: [0, 2], hi: [0, 1.2] });
+  s += beam() + windowAt(o);
+  if (!o.empty) s += place(get("window"), "window", o);
+  s += pictureFrame();
+  const shelfKind = { "shelf-bamboo": "bamboo", "shelf-crate": "crate", "shelf-brass": "brass", "shelf-glass": "glass" }[pl.shelf] || "plain";
+  s += trophies(o.empty ? "plain" : shelfKind, o.empty ? 0 : n);
+  // the library: the bookcase comes with the step; a crate bookcase
+  // takes its place; the rest go with it
+  s += pl.library === "lib-crate" && !o.empty ? `<g transform="translate(308 32) scale(3 3.24) translate(-10 -10)">${BYID["lib-crate"].draw({})}</g>` : bookcase(308, 22, 84, 164, 3, 0);
+  if (!o.empty && pl.library === "lib-globe") s += `<g transform="translate(${r2(300 - 24 * 1.3)} ${r2(192 - 44 * 1.3)}) scale(1.3)">${BYID["lib-globe"].draw({})}</g>`;
+  if (!o.empty && pl.library === "lib-ladder") s += `<g transform="translate(296 0) scale(4) translate(-24 4)">${BYID["lib-ladder"].draw({})}</g>`;
+  if (!o.empty && pl.library === "lib-bookends") s += `<g transform="translate(${r2(350 - 24 * 0.9)} ${r2(22 - 40 * 0.9)}) scale(.9)">${BYID["lib-bookends"].draw({})}</g>`;
+  s += rug(178, 222, 118, 20, o.band || "teal");
+  s += `<path d="${poly([[104, 202], [186, 200], [236, 250], [118, 250]])}" fill="var(--vb-shaft)" fill-opacity=".5"/>`;
+  s += desk() + openBook() + lamp(o.lamp ?? 1);
+  if (!o.empty) {
+    for (const p of ["wall", "desk", "floor", "pet", "light"]) s += place(get(p), p, o);
+    if (o.season) for (const it of ITEMS.filter((i) => i.season === o.season)) {
+      const slot = it.place === "top" ? "top" : it.place;
+      if (["door", "roof", "yard"].includes(slot)) continue;
+      if (slot === "top") s += place(it, "top", o);
+      else if (!pl[slot] || slot === "window") s += place(it, slot === "window" ? "window" : slot, o);
+    }
+  }
+  if (o.empty) s += slotsOverlay(o);
+  return s;
+}
+/* The slots, drawn over an empty room for the owner. */
+function slotsOverlay() {
+  let s = "";
+  for (const [id, S] of Object.entries(SLOTS)) {
+    let [x, y, w, h] = S.box;
+    if (S.at && S.base) { x = S.at[0] - w / 2; } else if (S.at) { x = S.at[0] - w / 2; }
+    s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#1F8585" fill-opacity=".10" stroke="#1F8585" stroke-width="1.2" stroke-dasharray="4 3"/>`
+      + `<text x="${x + 3}" y="${y + 9}" font-family="system-ui,sans-serif" font-size="8.5" font-weight="600" fill="#0F5E5E" paint-order="stroke" stroke="#fff" stroke-width="2.4">${S.label}</text>`;
+  }
+  return s;
+}
+export const room = (o = {}) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label || "Your quarters, inside"}">${roomBody(o)}</svg>`;
