@@ -46,7 +46,7 @@
    Usage: node scripts/check-mental-math.mjs
           BASE_URL=http://127.0.0.1:8765 node scripts/check-mental-math.mjs */
 
-import { OPS, SIZES, DEFAULTS, LENGTHS, TIMED_PROBLEMS, mathRound, normalChoices, choiceKey, choicesFromParams, scoreRun, perMinute, timeWords, lengthOf } from "../src/assets/js/puzzles/math.js";
+import { OPS, SIZES, DEFAULTS, LENGTHS, TIMED_PROBLEMS, maxAnswerLength, mathRound, normalChoices, choiceKey, choicesFromParams, scoreRun, perMinute, timeWords, lengthOf } from "../src/assets/js/puzzles/math.js";
 import { bestKey } from "../src/assets/js/puzzles/kinds.js";
 import { mergePuzzleBests } from "../src/assets/js/sync/merge.js";
 import { mathAddress, mathFromParams, keptMath, toggleOp, hasMathChoices, mathPill } from "../src/assets/js/puzzles/puzzle-bar.js";
@@ -132,6 +132,17 @@ console.log("\n## A. The problems");
   const merged = mergePuzzleBests({ "math:add-1-p-n10:standard": { ppm: 30, wpm: 20 }, "proverb:standard": { wpm: 50 } }, { "math:add-1-p-n10:standard": { ppm: 25, wpm: 60 }, "proverb:standard": { wpm: 55 } });
   chk(merged["math:add-1-p-n10:standard"].ppm === 30 && merged["proverb:standard"].wpm === 55, "two devices' bests merge: mental math's by problems a minute, the others' by speed", JSON.stringify(merged));
   chk(perMinute(12, 60000) === 12 && perMinute(5, 30000) === 10 && timeWords(60000) === "1 minute" && timeWords(125000) === "2 minutes 5 seconds" && timeWords(30000) === "30 seconds", "problems right a minute, and the time in words");
+}
+
+console.log("\n## A1. The room for an answer");
+{
+  let short = 0;
+  for (const size of SIZES) for (const neg of [false, true]) for (const op of OPS) {
+    const room = maxAnswerLength({ ops: [op], size, neg });
+    for (const seed of [1, 2, 3, 4096]) for (const it of mathRound({ ops: [op], size, neg, len: "n50" }, seed).items) if (it.typed.length > room) short++;
+  }
+  chk(short === 0, "the room for an answer holds the longest answer each operation can give, with its sign", String(short));
+  chk(maxAnswerLength({ ops: ["sq"], size: 3 }) === 6 && maxAnswerLength({ ops: ["add", "sub"], size: 2 }) === 3 && maxAnswerLength({ ops: ["mul"], size: 3, neg: true }) === 6, "and is six figures for a square of three digits, three for the start's");
 }
 
 console.log("\n## A2. The bar's address, and the shell");
@@ -430,6 +441,33 @@ if (B) {
     await p.keyboard.type(want.items[0].typed.slice(0, 2), { delay: 60 });
     l = await look();
     chk(l.cur === 2 && l.slots.join() === "2" && l.lines.join() === "2", "the slot moves on with the cursor", JSON.stringify({ cur: l.cur, slots: l.slots, lines: l.lines.slice(0, 6) }));
+    /* Every answer starts at one place, whatever its length. */
+    const lens = want.items.map((it) => it.typed.length);
+    const j = lens.findIndex((n, k) => k > 0 && n !== lens[0]);
+    const xs = await p.evaluate((idx) => { const ws = [...document.querySelectorAll("#tt-text .tt-word")]; return idx.map((k) => ws[k] && ws[k].querySelector(".tt-char").getBoundingClientRect().left); }, [0, j]);
+    chk(j > 0 && xs.every((x) => x !== null && x !== undefined) && Math.abs(xs[0] - xs[1]) <= 1, "two answers of different lengths start at the same place", JSON.stringify({ lens: [lens[0], lens[j]], xs }));
+    await ctx.close();
+  }
+  {
+    /* The start stays within the problem's width, at the start's choices. */
+    const { ctx, p } = await page();
+    await p.goto(B + "/practice/?mode=math&pz=11", { waitUntil: "load" });
+    await ready(p);
+    const g = await p.evaluate(() => { const pr = document.querySelector("#tt-puzzle-prompt .tt-puzzle__item").getBoundingClientRect(); return { l: pr.left, r: pr.right, x: document.querySelector("#tt-text .tt-word .tt-char").getBoundingClientRect().left }; });
+    chk(g.x >= g.l - 1 && g.x <= g.r, "the answers start within the problem's width", JSON.stringify(g));
+    await ctx.close();
+  }
+  {
+    /* The line that says how to type an answer is for the first three runs. */
+    const { ctx, p } = await page();
+    await p.goto(B + "/practice/?mode=math&pz=12", { waitUntil: "load" });
+    await ready(p);
+    const line = "Type each answer in figures, then a space.";
+    chk((await p.textContent("#tt-puzzle-status")) === line, "with no runs the line is shown", await p.textContent("#tt-puzzle-status"));
+    await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((a) => { a.sessions = a.sessions || []; for (let i = 0; i < 3; i++) a.sessions.unshift({ mode: "math", at: Date.now() - i }); return a; }); });
+    await p.goto(B + "/practice/?mode=math&pz=12", { waitUntil: "load" });
+    await ready(p);
+    chk((await p.textContent("#tt-puzzle-status")) === "", "after three runs it is not", await p.textContent("#tt-puzzle-status"));
     await ctx.close();
   }
 

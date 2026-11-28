@@ -197,3 +197,15 @@ export function choicesSaid(c) {
   const list = names.length < 3 ? names.join(" and ") : `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
   return `${list}, ${SIZE_NAMES[n.size].toLowerCase()}${n.neg ? ", with negatives" : ""}, ${LENGTH_NAMES[n.len]}`;
 }
+
+/* The most characters an answer can have under these choices: the room
+   the answer's slot keeps (pages/puzzle-run.js), the same for every
+   problem so its start gives nothing away. A sign counts where a number
+   may be below zero. */
+export function maxAnswerLength(choices) {
+  const c = normalChoices(choices);
+  const d = c.size, small = Math.max(1, d - 1);
+  const digits = { add: d + 1, sub: d + 1, mul: d + small, div: d, sq: 2 * d, root: d, pct: d + 1 };
+  const signed = { add: 1, sub: 1, mul: 1, div: 1, sq: 0, root: 0, pct: 0 };
+  return Math.max(...c.ops.map((k) => digits[k] + (c.neg ? signed[k] : 0)));
+}

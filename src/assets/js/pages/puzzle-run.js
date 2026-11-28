@@ -30,7 +30,7 @@ import { getActive, updateActive } from "../profiles.js";
 import { numbersRound, NUMBER_CHOICES, seeded } from "../puzzles/numbers.js";
 import { blankSaid } from "../puzzles/blank.js";
 import { morseRound, MORSE_CHOICES, SPEEDS, HOW, saidCode, schedule, scheduleMs } from "../puzzles/morse.js";
-import { mathRound, choicesFromParams, scoreRun, perMinute, timeWords, choicesSaid } from "../puzzles/math.js";
+import { mathRound, choicesFromParams, maxAnswerLength, scoreRun, perMinute, timeWords, choicesSaid } from "../puzzles/math.js";
 
 const files = new Map();
 function load(url) {
@@ -144,6 +144,15 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
   let slot = null, refusal = "";
   const lastIds = {};
 
+  /* The line that says how to type an answer: for mental math, only for
+     a person's first three runs, counted from the runs the profile
+     already holds (a session of the mode "math"). No profile, no runs. */
+  function startLineNow() {
+    if (kind.id !== "math") return kind.startLine || "";
+    let runs = 0;
+    try { runs = ((getActive() || {}).sessions || []).filter((x) => x && x.mode === "math").length; } catch { runs = 0; }
+    return runs < 3 ? kind.startLine || "" : "";
+  }
   const on = () => isPuzzleMode(state.mode) && !!round && !(blocked && blocked());
   /* While the text is hidden, a screen reader is kept out of it too. */
   const hideText = (yes) => { const t = el("tt-text"); if (!t) return; if (yes) t.setAttribute("aria-hidden", "true"); else t.removeAttribute("aria-hidden"); };
@@ -375,7 +384,10 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
       if (kind.hides) root.setAttribute("data-puzzle-hide", ""); else root.removeAttribute("data-puzzle-hide");
       hideText(kind.hides || kind.srPrompt);
       drawPrompt();
-      status(kind.hides ? (kind.startLine || "") : "");
+      /* Mental math's room for an answer is one width, the longest the
+         choices can give (practice.css). */
+      if (kind.id === "math") root.style.setProperty("--math-w", `${maxAnswerLength(round.choices)}ch`); else root.style.removeProperty("--math-w");
+      status(kind.hides ? startLineNow() : "");
       for (const id of ["tt-puzzle-show"]) {
         const b = el(id);
         if (!b) continue;

@@ -12,3 +12,4 @@ labels: [typing-test]
 - Better: Morse code's choices of words or letters, and of the code shown, played, or both, are in the test bar. The speed is under Options.
 - Better: Proverbs, riddles, numbers, Morse code, and fill in the blank name their mode in the first button of the test bar, which opens every mode. Back to more modes is gone.
 - Better: The blank for an answer in mental math no longer shows how many figures it has.
+- Better: The line that explains how to type an answer shows for your first three runs, then steps aside.

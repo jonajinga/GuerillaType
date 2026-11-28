@@ -111,10 +111,11 @@ html[data-puzzle-hide] #tt-read-btn{display:none}
    column, centered as the problem is, so the first answer starts below
    it and later answers wrap inside it. Line width in Settings still
    caps it on a narrow screen. */
-html[data-puzzle="math"] .tt-text{max-width:min(var(--typing-max-width, 100%), 12ch)}
-/* One answer to a line, centered, so the first starts under the middle of
-   the problem and not at the column's edge. */
-html[data-puzzle="math"] .tt-text .tt-word{display:block;text-align:center}
+html[data-puzzle="math"] .tt-text{max-width:min(var(--typing-max-width, 100%), max(12ch, var(--math-w, 12ch)))}
+/* One answer to a line, in a box of one width (the longest answer the
+   choices can give) centered under the problem, so every answer starts at
+   the same place whatever its length. */
+html[data-puzzle="math"] .tt-text .tt-word{display:block;width:var(--math-w, 4ch);margin-inline:auto;text-align:left}
 html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--incorrect):not(.tt-char--told):not(.tt-char--space):not(.tt-char--slot){box-shadow:none}
 /* Morse code (release 117): a dot and a dash drawn, not typed, so the
    code reads the same in every typing font. */
