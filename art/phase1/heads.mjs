@@ -118,6 +118,14 @@ export function head(who, themeName = "light", { size = 128, items = [], band = 
   return ctx.svg(cut + over, { vb: `${f(view.x)} ${f(view.y)} ${f(view.s)} ${f(view.s)}`, w: size, h: size, label });
 }
 
+/* Each head's crown peak inside its disc, where a standing hat (the party
+   hat) stands: measured from the drawing by art/phase1/seat.mjs, which
+   fails if a head's peak moves away from it. */
+export const TOP = {
+  gorilla: [66.03, 6.71], "gorilla-female": [65.08, 9.01], "gorilla-female-tuft": [64.48, 6.71],
+  orangutan: [65.43, 6.71], "orangutan-warm": [65.43, 6.71], "orangutan-flanged": [65.43, 6.71], "orangutan-flanged-warm": [65.43, 6.71],
+  chimpanzee: [66.73, 9.11], mandrill: [64.98, 7.21], "mandrill-color": [64.98, 7.21],
+};
 /* Where items sit on a head: the eyes (each eye's center and width), the
    ear, the mouth, and the crown (the bandana's band, shared by every
    head, so a hat sits the same on all ten). */
@@ -125,5 +133,5 @@ export function anchors(who) {
   const c = CATALOG[who];
   const ctr = (e) => { const xs = e.pts.map((q) => q[0]), ys = e.pts.map((q) => q[1]); return { cx: (Math.min(...xs) + Math.max(...xs)) / 2, cy: (Math.min(...ys) + Math.max(...ys)) / 2, w: Math.max(...xs) - Math.min(...xs) }; };
   const [dx, dy, k] = c.mouthAt;
-  return { who, R: ctr(c.eyes.R), L: ctr(c.eyes.L), ear: { x: c.ear[0], y: c.ear[1] }, mouth: { x: ux(376) + u(dx) + 4 * k, y: uy(196) + u(dy) }, crown: { x: 64.4, y: 15.2, tilt: -5.7, k: 1.08 }, ring: !!c.ring };
+  return { who, R: ctr(c.eyes.R), L: ctr(c.eyes.L), ear: { x: c.ear[0], y: c.ear[1] }, mouth: { x: ux(376) + u(dx) + 4 * k, y: uy(196) + u(dy) }, crown: { x: 64.4, y: 15.2, tilt: -5.7, k: 1.08 }, top: { x: TOP[who][0], y: TOP[who][1] }, ring: !!c.ring };
 }

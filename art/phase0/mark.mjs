@@ -36,11 +36,12 @@ export const FRAME = { whole: [0, 0, 96], head: [40.6, 3.4, 45] };
 /* The fur: one flat shape of ink (the holes between the legs cut out). */
 const fur = (t, d) => `<path d="${d}" fill="${t.ink}"${(d.match(/M/g) || []).length > 1 ? ' fill-rule="evenodd"' : ""}/>`;
 
-export function markBody(ctx, t, { cut = "whole", refine = 2, size = 96, band = null, far = "L2", farSmall = true, kb = null } = {}) {
+export function markBody(ctx, t, { cut = "whole", refine = 2, size = 96, band = null, far = "L2", farSmall = true, kb = null, bodyPts = null } = {}) {
   const [, , side] = FRAME[cut];
   const ppu = size / side;
   const red = reduction(ppu);
-  const ol = outlines(far);
+  // bodyPts: another fur outline (the board's before: BODY_TODAY)
+  const ol = outlines(far, bodyPts || undefined);
   // a keyboard may bring its own body (qwerty.mjs: the body widened)
   if (kb && kb.widen) ol.body = ol.body.map((q, i) => kb.widen(q, i));
   // under a pixel wide, the holes between the legs close
@@ -59,13 +60,13 @@ export function markBody(ctx, t, { cut = "whole", refine = 2, size = 96, band = 
 }
 
 /* An <svg> of the mark. */
-export function mark(themeName, { cut = "whole", refine = 2, size = 96, band = null, label, far = "L2", farSmall = true, kb = null } = {}) {
+export function mark(themeName, { cut = "whole", refine = 2, size = 96, band = null, label, far = "L2", farSmall = true, kb = null, body = null } = {}) {
   const t = typeof themeName === "string" ? theme(themeName) : themeName;
   const ctx = new Ctx(`m${cut[0]}${refine}`);
   const [x, y, s] = FRAME[cut];
   // a person's mascot with a keyboard is written to a tenth of a unit (a
   // quarter pixel at 256 px), so it stays in its 16 KB
-  return compactSvg(ctx.svg(mergeRuns(markBody(ctx, t, { cut, refine, size, band, far, farSmall, kb })), { vb: `${x} ${y} ${s} ${s}`, w: size, h: size, label }), kb || cut === "whole" ? 1 : 2);
+  return compactSvg(ctx.svg(mergeRuns(markBody(ctx, t, { cut, refine, size, band, far, farSmall, kb, bodyPts: body })), { vb: `${x} ${y} ${s} ${s}`, w: size, h: size, label }), kb || cut === "whole" ? 1 : 2);
 }
 
 /* Today's mark, from the site's own layers (lib/og/picture.js), in the

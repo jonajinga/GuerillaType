@@ -119,9 +119,15 @@ export function mergeRuns(svg) {
    bytes (art/STANDARD.md, section 8: the mark under 8 KB a size). */
 export function compact(d, dp = 2) {
   const tok = d.match(/[MLHVCQAZmlhvcqaz]|-?\d*\.?\d+(?:e[-+]?\d+)?/g) || [];
-  let i = 0, cmd = "", x = 0, y = 0, sx = 0, sy = 0, out = "", last = "";
+  // x, y: where the path truly is; px, py: where the written path is, the
+  // sum of the rounded steps. Each step is taken from the written place,
+  // so rounding never adds up along a long outline (it did: a hundred
+  // steps at one decimal left the closing point off its start, and the
+  // close drew a sliver; the owner's nape, November 28, 2026).
+  let i = 0, cmd = "", x = 0, y = 0, sx = 0, sy = 0, px = 0, py = 0, spx = 0, spy = 0, out = "", last = "";
+  const q = 10 ** dp, rd = (v) => Math.round(v * q) / q;
   const n = () => parseFloat(tok[i++]);
-  const num = (v) => { const q = 10 ** dp; let r = (Math.round(v * q) / q).toString(); if (r === "-0") r = "0"; return r.replace(/^(-?)0\./, "$1."); };
+  const num = (v) => { let r = rd(v).toString(); if (r === "-0") r = "0"; return r.replace(/^(-?)0\./, "$1."); };
   const emit = (c, vals) => {
     if (!(c === last && c !== "m")) out += c;
     for (const v of vals) {
@@ -133,18 +139,22 @@ export function compact(d, dp = 2) {
     }
     last = c;
   };
+  // steps from the written place to the true point (a, b); the written
+  // place moves by the rounded step
+  const step = (a, b) => [rd(a - px), rd(b - py)];
+  const go = (dx, dy) => { px = rd(px + dx); py = rd(py + dy); };
   while (i < tok.length) {
     if (/[A-Za-z]/.test(tok[i])) cmd = tok[i++];
     const C = cmd.toUpperCase(), rel = cmd !== C;
     const ox = rel ? x : 0, oy = rel ? y : 0;
-    if (C === "M") { const a = n() + ox, b = n() + oy; emit("m", [a - x, b - y]); x = sx = a; y = sy = b; cmd = rel ? "l" : "L"; last = "m-done"; }
-    else if (C === "L") { const a = n() + ox, b = n() + oy; emit("l", [a - x, b - y]); x = a; y = b; }
-    else if (C === "H") { const a = n() + ox; emit("h", [a - x]); x = a; }
-    else if (C === "V") { const b = n() + oy; emit("v", [b - y]); y = b; }
-    else if (C === "C") { const v = [n() + ox, n() + oy, n() + ox, n() + oy, n() + ox, n() + oy]; emit("c", [v[0] - x, v[1] - y, v[2] - x, v[3] - y, v[4] - x, v[5] - y]); x = v[4]; y = v[5]; }
-    else if (C === "Q") { const v = [n() + ox, n() + oy, n() + ox, n() + oy]; emit("q", [v[0] - x, v[1] - y, v[2] - x, v[3] - y]); x = v[2]; y = v[3]; }
-    else if (C === "A") { const v = [n(), n(), n(), n(), n(), n() + ox, n() + oy]; emit("a", [v[0], v[1], v[2], v[3], v[4], v[5] - x, v[6] - y]); x = v[5]; y = v[6]; }
-    else if (C === "Z") { out += "z"; last = "z"; x = sx; y = sy; }
+    if (C === "M") { const a = n() + ox, b = n() + oy; const [dx, dy] = step(a, b); emit("m", [dx, dy]); go(dx, dy); x = sx = a; y = sy = b; spx = px; spy = py; cmd = rel ? "l" : "L"; last = "m-done"; }
+    else if (C === "L") { const a = n() + ox, b = n() + oy; const [dx, dy] = step(a, b); emit("l", [dx, dy]); go(dx, dy); x = a; y = b; }
+    else if (C === "H") { const a = n() + ox; const dx = rd(a - px); emit("h", [dx]); go(dx, 0); x = a; }
+    else if (C === "V") { const b = n() + oy; const dy = rd(b - py); emit("v", [dy]); go(0, dy); y = b; }
+    else if (C === "C") { const v = [n() + ox, n() + oy, n() + ox, n() + oy, n() + ox, n() + oy]; const [dx, dy] = step(v[4], v[5]); emit("c", [v[0] - px, v[1] - py, v[2] - px, v[3] - py, dx, dy]); go(dx, dy); x = v[4]; y = v[5]; }
+    else if (C === "Q") { const v = [n() + ox, n() + oy, n() + ox, n() + oy]; const [dx, dy] = step(v[2], v[3]); emit("q", [v[0] - px, v[1] - py, dx, dy]); go(dx, dy); x = v[2]; y = v[3]; }
+    else if (C === "A") { const v = [n(), n(), n(), n(), n(), n() + ox, n() + oy]; const [dx, dy] = step(v[5], v[6]); emit("a", [v[0], v[1], v[2], v[3], v[4], dx, dy]); go(dx, dy); x = v[5]; y = v[6]; }
+    else if (C === "Z") { out += "z"; last = "z"; x = sx; y = sy; px = spx; py = spy; }
     else i++;
   }
   return out;

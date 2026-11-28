@@ -12,6 +12,9 @@ import { FACE_ITEMS, HEADGEAR, GRADES } from "./items.mjs";
 import { picture as todayHead, STYLE as TODAY_STYLE } from "../primates/draw.mjs";
 import { runChecks1 } from "./checks.mjs";
 import { coinSvg } from "../depot/draw.mjs";
+import { head as headBefore } from "./before-r1/heads.mjs";
+import { BODY_TODAY } from "../parts/head.mjs";
+import { FACE_ITEMS as FACE_BEFORE, HEADGEAR as HATS_BEFORE } from "./before-r1/items.mjs";
 
 const HERE = new URL(".", import.meta.url).pathname;
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -82,6 +85,20 @@ th{font-weight:600;color:var(--muted)}td.ok{color:var(--ok)}td.bad{color:var(--b
 <div class="dec"><h3>The quill and the earring fit every head (C6)</h3><p>On a head with no ear to see, the orangutans and the mandrills, the quill tucks in where the ear would be and the earring hangs there.</p></div>
 <div class="dec"><h3>Items keep their materials' colors, with an ink keyline</h3><p>A hat or a quill that breaks the picture's circle meets the page. So every item has an ink keyline outside its paper halo: lost in the fur, it outlines the item on the page. This is the standard's one outline, where a form meets the ground.</p></div>
 
+<h2>The neck, fixed</h2>
+<p>Your note of November 28, 2026: "In certain pictures it looks like a chunk of the neck is missing." The back ran flat from the shoulder and turned up into the skull in a hard corner, so the page showed in a wedge between the back of the head and the case. The back now rises in one line from the top of the shoulder to the back of the skull: one mass from the skull down the nape into the back. The case, the keys, the G's bar, the bandana and the head are where they were. A second cause is gone too: the outline was written with rounded steps that added up, so its end missed its start and the closing line cut a sliver into the back. Each step is now taken from where the written outline is.</p>
+<p>The check (art/phase1/nape.mjs) reads each picture's pixels: no page under the line from the shoulder to the skull above the case, and no step in the back's top. Before on the left of each pair, after on the right.</p>
+${["light", "dark"].map((th) => panel(th === "dark", `<div class="row">${[256, 96, 48, 32, 24, 16].map((sz) => `<div class="pair">${cell(mark(th, { cut: "whole", size: sz, body: BODY_TODAY }), `Before, ${sz}`)}${cell(mark(th, { cut: "whole", size: sz }), `After, ${sz}`)}</div>`).join("")}</div><div class="row" style="margin-top:10px">${[256, 96, 48, 32, 24, 16].map((sz) => cell(mark(th, { cut: "head", size: sz }), `Head, ${sz}`)).join("")}</div>`)).join("")}
+<h3>The check, each size in both themes</h3>
+<div class="tablewrap"><table><thead><tr><th>Theme</th><th>Size</th><th>Page pixels between head and case</th><th>Largest step in the back</th><th>Passes</th></tr></thead><tbody>${checks.nape.rows.map((x) => `<tr><td>${x.theme === "light" ? "Light" : "Dark"}</td><td>${x.size} px</td><td>${x.wedge}</td><td>${x.drop.toFixed(2)} units</td><td class="${okc(x.ok)}">${x.ok ? "Yes" : "No"}</td></tr>`).join("")}</tbody></table></div>
+
+<h2>Fixed after your review</h2>
+<p>Your notes of November 28, 2026: the monocle goes on the left eye as you see it, the second eye; and every hat must sit properly on its head, the party hat being "way too low". Before on the left of each pair, after on the right, on all ten heads.</p>
+<div class="dec"><h3>The monocles, brass and silver</h3><p>Now on the left eye, sized to that eye (about one and a half times its width) and centered on it. The chain falls from the lens's foot and swings a little back toward the cheek, in fine links with no white halo, so it reads as a chain and not as a handle.</p></div>
+<div class="dec"><h3>The party hat</h3><p>It stood on the bandana and covered the whole crown. It now stands on each head's own peak, smaller, at the head's angle, its base set a unit into the fur.</p></div>
+<div class="dec"><h3>The other hats</h3><p>I measured every hat on every head, and none needed to move: each touches the head, sits on the bandana line, and stays clear of the brow and the eyes. The check now runs on every build of this board (art/phase1/seat.mjs): it fails a hat that reaches below the brow line across the eyes, one that floats above the crown, and a standing hat that sinks into the crown or leaves it; and a monocle that is off the left eye or narrower than it.</p></div>
+${[[FACE_BEFORE, FACE_ITEMS, /monocle/], [HATS_BEFORE, HEADGEAR, /^party$/]].map(([B, A, re]) => A.filter((it) => re.test(it.id)).map((it) => { const b = B.find((x) => x.id === it.id); return `<h4>${esc(it.name)}</h4>${panel(false, row(HEAD_IDS.map((who) => `<div class="pair">${cell(headBefore(who, "light", { size: 88, items: [b] }), "Before")}${cell(head(who, "light", { size: 88, items: [it] }), "After")}</div>`)))}${panel(true, row(HEAD_IDS.slice(0, 4).map((who) => `<div class="pair">${cell(headBefore(who, "dark", { size: 88, items: [b] }), "Before")}${cell(head(who, "dark", { size: 88, items: [it] }), "After")}</div>`)))}`; }).join("")).join("")}
+
 <h2>2. The mark, with two eyes</h2>
 ${["light", "dark"].map((th) => panel(th === "dark", `<div class="row">${SIZES.slice().reverse().map((s) => cell(mark(th, { cut: "head", size: s }), `Head, ${s}`)).join("")}</div><div class="row" style="margin-top:10px">${SIZES.slice().reverse().map((s) => cell(mark(th, { cut: "whole", size: s }), `Whole, ${s}`)).join("")}</div>`)).join("")}
 
@@ -90,13 +107,13 @@ ${["light", "dark"].map((th) => panel(th === "dark", `<div class="row">${SIZES.s
 ${["light", "dark"].map((th) => panel(th === "dark", HEAD_IDS.map((who) => `<div class="row" style="margin:6px 0">${cell(today(who, th, 160), `Today: ${CATALOG[who].name}`)}${cell(head(who, th, { size: 160 }), "New")}${[96, 48, 32].map((s) => cell(head(who, th, { size: s }), `${s} px`)).join("")}</div>`).join(""))).join("")}
 
 <h2>4. Face items on every head</h2>
-<p>Eyewear sits on both eyes of each head; the monocle on the right eye; the quill and the earring at the ear.</p>
+<p>Eyewear sits on both eyes of each head; the monocle on the left eye as you see it, the second eye; the quill and the earring at the ear.</p>
 ${itemGrid(FACE_ITEMS, "light")}
 <h3>In dark</h3>
 ${itemGrid(FACE_ITEMS.slice(0, 2), "dark")}
 
 <h2>5. Headgear on every head</h2>
-<p>Every hat sits on the bandana's band, which every head shares, so it fits all ten. Seasonal hats show only on their dates.</p>
+<p>Every hat but one sits on the bandana's band, which every head shares, at the head's angle. The party hat stands on each head's own crown. Seasonal hats show only on their dates.</p>
 ${itemGrid(HEADGEAR, "light")}
 <h3>In dark</h3>
 ${itemGrid(HEADGEAR.filter((h) => /beret-owner|boonie|straw/.test(h.id)), "dark")}
@@ -109,6 +126,8 @@ ${itemGrid(HEADGEAR.filter((h) => /beret-owner|boonie|straw/.test(h.id)), "dark"
 <div class="tablewrap"><table><thead><tr><th>Item</th><th>Head</th><th>Theme</th><th>Edge contrast</th><th>Points</th><th>File, budget 16 KB</th></tr></thead><tbody>${checks.items.map((h) => `<tr><td>${esc(h.name)}</td><td>${esc(CATALOG[h.who].name)}</td><td>${h.theme === "light" ? "Light" : "Dark"}</td><td class="${okc(h.edge >= 3)}">${fmt(h.edge)} to 1</td><td class="${okc(h.pts.pass)}">${h.pts.pass ? "Clean" : "See notes"}</td><td class="${okc(h.bytes <= 16384)}">${fmt(h.bytes / 1024)} KB</td></tr>`).join("")}</tbody></table></div>
 <h3>The fit: both eyes on one line, with room for a bridge</h3>
 <div class="tablewrap"><table><thead><tr><th>Head</th><th>Eyes off level</th><th>Space between the eyes</th><th>Fits</th></tr></thead><tbody>${checks.fit.map((x) => `<tr><td>${esc(CATALOG[x.who].name)}</td><td>${x.eyesLevel.toFixed(2)} units</td><td>${fmt(x.gap)} units</td><td class="${okc(x.ok)}">${x.ok ? "Yes" : "No"}</td></tr>`).join("")}</tbody></table></div>
+<h3>The seats: every hat and the monocle on every head</h3>
+<div class="tablewrap"><table><thead><tr><th>Item</th><th>Head</th><th>Seat</th><th>Below the brow line</th><th>Gap over the crown</th><th>Fits</th></tr></thead><tbody>${checks.seats.rows.map((x) => `<tr><td>${esc(x.id)}</td><td>${esc(CATALOG[x.who].name)}</td><td>${x.kind === "monocle" ? "Left eye" : x.seat === "crown" ? "On the crown" : "On the band"}</td><td>${x.kind === "monocle" ? `${x.off.toFixed(2)} units off the eye` : `${x.cover.toFixed(1)} units`}</td><td>${x.kind === "monocle" ? `lens ${x.lensW.toFixed(1)}, eye ${x.eyeW.toFixed(1)}` : x.gap <= 0 ? "None, it overlaps" : `${x.gap.toFixed(1)} units`}</td><td class="${okc(x.ok)}">${x.ok ? "Yes" : esc(x.why)}</td></tr>`).join("")}</tbody></table></div>
 <h3>Colors that keep their color</h3>
 <div class="tablewrap"><table><thead><tr><th>Pair</th><th>Theme</th><th>Contrast</th></tr></thead><tbody>${checks.colors.map((c) => `<tr><td>${esc(c.what)}</td><td>${c.theme === "light" ? "Light" : "Dark"}</td><td>${fmt(c.ratio)} to 1</td></tr>`).join("")}</tbody></table></div>
 </main>

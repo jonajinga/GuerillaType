@@ -20,7 +20,22 @@ import { bandana } from "./bandana.mjs";
 import { FAR, turnOutline, browFor } from "./fareye.mjs";
 
 const L = (id) => LAYERS[id].subs[0];
-export const BODY = LAYERS.body.subs;            // the whole mark's fur: the outline and the two holes between the legs
+/* The nape (the owner, November 28, 2026: "it looks like a chunk of the
+   neck is missing"). Today's back ran flat at y 28 from the shoulder to
+   the skull and turned up there in a hard corner, so the page showed in a
+   wedge between the back of the head and the back. The back now rises in
+   one line from the top of the shoulder to the back of the skull, on the
+   chord between them: one mass from the skull down the nape into the
+   back. Only the outline's first two points and its last move; points 2
+   to 19 (the head, which HEAD and the keys' miniature read) stay. */
+export const NAPE = { from: [23.44, 28.89], to: [47.75, 24.75] };
+const napePts = (o) => {
+  const [x0, y0] = NAPE.from, [x1, y1] = NAPE.to, at = (x) => y0 + ((x - x0) * (y1 - y0)) / (x1 - x0);
+  const ang = Math.atan2(y1 - y0, x1 - x0);
+  return [[33.5, +at(33.5).toFixed(2), "t", +ang.toFixed(4)], [42.5, +at(42.5).toFixed(2)], ...o.slice(2, -1)];
+};
+export const BODY_TODAY = LAYERS.body.subs;
+export const BODY = [napePts(LAYERS.body.subs[0]), ...LAYERS.body.subs.slice(1)];   // the whole mark's fur: the outline and the two holes between the legs
 /* The head alone (the 32 px head and the lockup): the body's outline
    from the back of the neck over the crown, down the face to the chin,
    closed by a new curve round the jaw and the nape. */
@@ -28,11 +43,11 @@ const HEAD_CLOSE = [[64.4, 47.4], [57.6, 46.6], [51.4, 43.2], [46.8, 37.8], [44.
 export const HEAD = [...BODY[0].slice(2, 20), ...HEAD_CLOSE];
 /* The outlines for a far eye version (fareye.mjs): the front of the face
    turned toward us by the version's amount; the same outlines without. */
-export function outlines(far) {
+export function outlines(far, body = BODY) {
   const v = typeof far === "string" ? FAR[far] : far;
   const turn = v ? v.turn : 0;
-  const body0 = turnOutline(BODY[0], turn);
-  return { body: [body0, ...BODY.slice(1)], head: [...body0.slice(2, 20), ...HEAD_CLOSE] };
+  const body0 = turnOutline(body[0], turn);
+  return { body: [body0, ...body.slice(1)], head: [...body0.slice(2, 20), ...HEAD_CLOSE] };
 }
 
 /* The grin, evened (refine 2): today's mouth line, its two ends kept,
