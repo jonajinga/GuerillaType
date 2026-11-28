@@ -52,3 +52,34 @@ checks are art/phase0b/checks.mjs, using art/check.mjs's measures.
   colors.
 - The far eye under a pixel wide (A at 48 px and below) is left out
   automatically, and kept inside the fur with an ink rim near it.
+
+## Round 2: the board, looked at
+
+- The customizer: the page carries the keyboard's own modules and
+  imports them from blob URLs, so the form redraws with the same code as
+  the board. Driven in Chromium (preset, layout, a color, artisan, theme):
+  no errors. A person's own colors could make a legend unreadable; each
+  legend now takes ink or paper where its color falls under 3:1.
+- "ESC" drew as "ES<": at a legend that small the quarter-unit point
+  rule dropped the C's corners. Legends are now drawn on their glyphs'
+  own grid and scaled in place, so every corner stays; the check learned
+  that a path takes fill="none" from its group.
+- The anatomy's markers sat on the legends; each is now on a key's
+  corner.
+- Bytes again (the transforms): the hand's fingers and the plate are
+  <rect>s; the lit edges are written short.
+
+## Round 3: the details
+
+- The resin artisan read as a puck with a band, not as our gorilla. It is
+  now the mark's own head in miniature (the outline, the tails, the
+  band's line and the muzzle), thinned to every other smooth point at that
+  size.
+- The stand angle barely showed between 0 and 12. The keycaps' front
+  walls and the case's front lip now deepen twice as fast.
+- The hand's shapes are defined once and used for both the paper keyline
+  and the ink, which brought the busiest board (75 percent, navy, with the
+  artisan key, 256 px) back to 15.8 KB.
+- Looked again at every section in light and dark: the far eye versions
+  at every size, the keyboard ladder in true pixels, the six colorways at
+  48, 96 and 256 px. All checks pass, phase 0's included.

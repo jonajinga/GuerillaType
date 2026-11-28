@@ -24,6 +24,9 @@ export const HAND_SHAPE = (() => {
   return [wrist, back, fingers, thumb];
 })();
 
+/* keyline: true (a paper keyline round the hand), false (none), "shapes"
+   (only the hand's shapes, unfilled, to be used twice), "details" (only
+   the gaps and the thumb's line, for a hand whose shapes are used). */
 export function hand(t, { ppu = 4, keys = true, wrist = 2, keyline = true, creases = true } = {}) {
   const small = ppu < 1.6;
   const key = small ? 1.1 / ppu : 0.8;
@@ -43,8 +46,9 @@ export function hand(t, { ppu = 4, keys = true, wrist = 2, keyline = true, creas
   // fewer bytes)
   const fingerEls = FINGERS.map(([x, tip]) => `<rect x="${f(x - FW / 2)}" y="${ROOT}" width="${FW}" height="${f(tip - ROOT)}" rx="${f(FW / 2)}"/>`).join("");
   const shapes = `<path d="${wrist_}"/><path d="${back}"/>${fingerEls}<path d="${thumb}"/>`;
-  if (keyline) s += `<g fill="${t.paper}" stroke="${t.paper}" stroke-width="${f(key * 2)}" stroke-linejoin="round">${shapes}</g>`;
-  s += `<g fill="${t.ink}">${shapes}</g>`;
+  if (keyline === "shapes") return shapes;
+  if (keyline === true) s += `<g fill="${t.paper}" stroke="${t.paper}" stroke-width="${f(key * 2)}" stroke-linejoin="round">${shapes}</g>`;
+  if (keyline !== "details") s += `<g fill="${t.ink}">${shapes}</g>`;
   // the gaps between the fingers
   const gap = small ? Math.max(0.5, 1 / ppu) : 0.55;
   const from = small ? 14.6 : 10.8;

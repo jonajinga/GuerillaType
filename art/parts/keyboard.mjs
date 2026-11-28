@@ -189,12 +189,14 @@ function artisan(kind, k, t) {
     return `<path d="M${f(cx - r)},${f(cy - r * 0.2)} C${f(cx - r * 0.5)},${f(cy + r * 0.9)} ${f(cx + r * 0.7)},${f(cy + r * 0.8)} ${f(cx + r)},${f(cy - r * 0.6)} C${f(cx + r * 0.5)},${f(cy + r * 0.25)} ${f(cx - r * 0.4)},${f(cy + r * 0.3)} ${f(cx - r)},${f(cy - r * 0.2)} Z" fill="${y1}" stroke="${y2}" stroke-width="${f(r * 0.08)}" stroke-linejoin="round"/>`
       + `<path d="M${f(cx + r * 0.92)},${f(cy - r * 0.55)} L${f(cx + r * 1.12)},${f(cy - r * 0.9)}" stroke="${y2}" stroke-width="${f(r * 0.16)}" stroke-linecap="round"/>`;
   }
-  // a tiny gorilla head in resin: the mark's head as three shapes
-  return `<path d="${ellipse(cx, cy, r, r * 0.92)}" fill="${t.ink}"/>`
-    + `<path d="${ellipse(cx + r * 0.3, cy + r * 0.28, r * 0.55, r * 0.44)}" fill="${t.paper}"/>`
-    + `<path d="M${f(cx - r * 0.95)},${f(cy - r * 0.3)} L${f(cx + r * 0.95)},${f(cy - r * 0.48)} L${f(cx + r * 0.9)},${f(cy - r * 0.2)} L${f(cx - r * 0.95)},${f(cy - r * 0.02)} Z" fill="${t.paper}"/>`
-    + `<path d="${ellipse(cx + r * 0.1, cy + r * 0.04, r * 0.12, r * 0.12)}" fill="${t.paper}"/>`
-    + `<path d="M${f(cx + r * 0.05)},${f(cy + r * 0.5)} Q${f(cx + r * 0.35)},${f(cy + r * 0.66)} ${f(cx + r * 0.68)},${f(cy + r * 0.42)}" fill="none" stroke="${t.ink}" stroke-width="${f(r * 0.1)}" stroke-linecap="round"/>`;
+  // the mark's own head in miniature, cast in the key: its outline, the
+  // band and its line, the brow and the muzzle, scaled into the key's top
+  const sc = Math.min(k.w, k.h) * 0.9 / 45, ox = cx - (40.6 + 22.5) * sc, oy = k.y + k.h * 0.05 - 3.4 * sc;
+  const P2 = (id) => path(LAYERS[id].subs[0]);
+  // at a few pixels across, every other smooth point holds the outline
+  const thin = (pts) => pts.filter((p, i) => p[2] !== undefined || i % 2 === 0);
+  const head = path(thin([...LAYERS.body.subs[0].slice(2, 20), [64.4, 47.4], [57.6, 46.6], [51.4, 43.2], [46.8, 37.8], [44.8, 32.4], [45.6, 27.6]]));
+  return `<g transform="translate(${f(ox)} ${f(oy)}) scale(${sc.toFixed(4)})"><path d="${head} ${P2("tail-upper")} ${P2("tail-lower")}" fill="${t.ink}"/><path d="${P2("band-line")} ${path(thin(LAYERS.muzzle.subs[0]))}" fill="${t.paper}"/></g>`;
 }
 
 /* The keycaps' layers, gathered by color so a board is a few paths, not
@@ -228,12 +230,12 @@ function cap(k, F, o, t, ppu, Ls) {
   if (ppu < 1.6) {
     // the cap and its front wall
     Ls.box("skirt", F.two ? T[1] : T[2], k.x, k.y, k.w, k.h, r);
-    if (!F.two) Ls.box("top", T[1], k.x, k.y, k.w, k.h * (0.8 - stand * 0.012), r);
+    if (!F.two) Ls.box("top", T[1], k.x, k.y, k.w, k.h * (0.82 - stand * 0.02), r);
     return;
   }
   // sculpted: the skirt (side and front walls), the top face set up and to
   // the left with its lit edge, and the legend on the top face
-  const front = k.h * (0.2 + stand * 0.012), side = k.w > k.h * 1.6 ? k.h * 0.12 : k.w * 0.12;
+  const front = k.h * (0.18 + stand * 0.02), side = k.w > k.h * 1.6 ? k.h * 0.12 : k.w * 0.12;
   const tx = k.x + side * 0.45, ty = k.y + k.h * 0.06, tw = k.w - side * 1.35, th = k.h - front - k.h * 0.06;
   Ls.box("skirt", T[2], k.x, k.y, k.w, k.h, r);
   Ls.box("top", T[1], tx, ty, tw, th, r * 0.8);
@@ -323,7 +325,7 @@ export function mech(opts = {}) {
     if (!F.two && ppu >= 0.8) {
       // the lit lip at the top and left, the body, the front lip that deepens
       // with the stand angle
-      s += inCase(`${use(`fill="${F.case[0]}"`)}${use(`fill="${F.case[1]}" transform="translate(0.9 0.9)"`)}<path d="M0,${f(73.56 - 1.1 - (o.stand || 0) * 0.09)} H96 V96 H0 Z" fill="${F.case[2]}"/>`);
+      s += inCase(`${use(`fill="${F.case[0]}"`)}${use(`fill="${F.case[1]}" transform="translate(0.9 0.9)"`)}<path d="M0,${f(73.56 - 0.9 - (o.stand || 0) * 0.17)} H96 V96 H0 Z" fill="${F.case[2]}"/>`);
       // the plate: a recess under the keys, in the case's shade
       const rowsOf = {};
       for (const k of keys) (rowsOf[k.row] ||= []).push(k);
@@ -355,10 +357,13 @@ export const HAND_PLACES = {
 };
 export function hands(ctx, t, ppu, inCase = (b) => ctx.inside(path(CASE), b)) {
   const scale = HAND_PLACES.left.scale, hp = ppu * scale;
-  const bid = ctx.id(), kid = ctx.id();
-  const body = hand(t, { ppu: hp, keys: false, wrist: 18, keyline: false, creases: false });
-  const line = hand(t, { ppu: hp, keys: false, wrist: 18, keyline: true, creases: false }).split("</g>")[0] + "</g>";
-  ctx.defs.push(`<g id="${bid}">${body}</g><g id="${kid}">${line}</g>`);
+  const sid = ctx.id(), did = ctx.id();
+  const shapes = hand(t, { ppu: hp, keys: false, wrist: 18, keyline: "shapes", creases: false });
+  const details = hand(t, { ppu: hp, keys: false, wrist: 18, keyline: "details", creases: false });
+  const key = hp < 1.6 ? 1.1 / hp : 0.8;
+  ctx.defs.push(`<g id="${sid}">${shapes}</g><g id="${did}">${details}</g>`);
+  const line = `<use href="#${sid}" fill="${t.paper}" stroke="${t.paper}" stroke-width="${f(key * 2)}" stroke-linejoin="round"/>`;
+  const body = `<use href="#${sid}" fill="${t.ink}"/><use href="#${did}"/>`;
   // the hands stay above the gap between the legs
   const cl = ctx.id();
   ctx.defs.push(`<clipPath id="${cl}"><path d="M0,0 H96 V76.4 H0 Z"/></clipPath>`);
@@ -367,7 +372,7 @@ export function hands(ctx, t, ppu, inCase = (b) => ctx.inside(path(CASE), b)) {
     const { at, turn } = HAND_PLACES[side];
     const flip = side === "right" ? " scale(-1 1)" : "";
     const g = `translate(${at[0]} ${at[1]}) rotate(${turn})${flip} scale(${scale}) translate(-11.5 -10)`;
-    s += inCase(`<use href="#${kid}" transform="${g}"/>`) + `<use href="#${bid}" transform="${g}"/>`;
+    s += inCase(`<g transform="${g}">${line}</g>`) + `<g transform="${g}">${body}</g>`;
   }
   return `<g clip-path="url(#${cl})">${s}</g>`;
 }
