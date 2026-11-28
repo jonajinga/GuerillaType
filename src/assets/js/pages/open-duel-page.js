@@ -111,7 +111,7 @@ function mineRows(mine) {
     const t = document.createElement("a");
     t.className = "od-mine__text";
     t.href = m.made ? `/d/${encodeURIComponent(m.code)}` : `/practice/?open=${encodeURIComponent(m.code)}`;
-    t.textContent = m.made ? joinLine("Your open duel", testName(m), speed(m.wpm), m.listed ? "" : "not listed") : joinLine("Your open duel", "type it first");
+    t.textContent = m.made ? joinLine("Your open duel", speed(m.wpm), testName(m), m.listed ? "" : "not listed") : joinLine("Your open duel", "type it first");
     row.append(t);
     const b = document.createElement(m.made ? "button" : "a");
     b.className = "btn";
