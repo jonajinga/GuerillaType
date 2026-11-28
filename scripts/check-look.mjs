@@ -78,21 +78,27 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
   const papers = await page.evaluate((ids) => ids.map((id) => { document.documentElement.setAttribute("data-theme", id); return getComputedStyle(document.documentElement).getPropertyValue("--bg-0").trim(); }), themes);
   chk(new Set(papers).size >= themes.length * 0.8 && papers.every(Boolean), "every theme id resolves to its own paper colour");
   await page.evaluate(() => { document.documentElement.setAttribute("data-theme", "dracula"); });
-  await page.waitForFunction(() => document.getElementById("header-theme").getAttribute("aria-checked") === "true", null, { timeout: 3000 }).catch(() => {});
-  const onDark = await page.evaluate(() => document.getElementById("header-theme").getAttribute("aria-checked"));
-  chk(onDark === "true", "on a dark preset the header's Dark theme switch is on", onDark);
+  /* Since release 192 the light and dark choice is Theme in the Settings
+     window of your picture's menu. */
+  await page.click("#section-button-you");
+  await page.click("#pm-settings-open");
+  await page.waitForFunction(() => document.querySelector('[data-pm-theme="dark"]').getAttribute("aria-pressed") === "true", null, { timeout: 5000 }).catch(() => {});
+  const onDark = await page.evaluate(() => document.querySelector('[data-pm-theme="dark"]').getAttribute("aria-pressed"));
+  chk(onDark === "true", "on a dark preset Dark is chosen in the Theme of your picture's menu", onDark);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
   /* The themes are chosen in Settings (decision 8 of 31 October);
      the header's button only switches light and dark, and never drops
      a chosen theme: each side keeps the theme last used on it. */
   await page.goto(BASE + "/privacy/");
   const btn = await page.evaluate(() => {
-    const b = document.getElementById("header-theme");
-    return { tag: b.tagName, name: b.textContent.trim(), role: b.getAttribute("role"), inYou: !!b.closest("#section-panel-you"), picker: !!document.querySelector(".theme-picker, #theme-picker-menu, .site-header [role=menuitemradio]") };
+    const seg = [...document.querySelectorAll("#pm-settings [data-pm-theme]")];
+    return { tags: seg.map((b) => b.tagName).join(), names: seg.map((b) => b.textContent.trim()).join(), inMenu: seg.every((b) => !!b.closest("#pm-settings")), picker: !!document.querySelector(".theme-picker, #theme-picker-menu, .site-header [role=menuitemradio], #picture-menu [role=menuitemradio]") };
   });
   /* Since the quiet redesign (plans/quiet.md, N6) the header's choice
      is the Dark theme switch in You's panel, which switches sides as
      the old button did. */
-  chk(btn.tag === "BUTTON" && btn.name === "Dark theme" && btn.role === "switch" && btn.inYou && !btn.picker, "the header has one Dark theme switch, in You's panel, and no menu of themes", JSON.stringify(btn));
+  chk(btn.tags === "BUTTON,BUTTON,BUTTON" && btn.names === "Light,Dark,System" && btn.inMenu && !btn.picker, "the light and dark choice is Light, Dark and System, in the Settings window of your picture's menu, with no menu of themes", JSON.stringify(btn));
   await switchSide(page, "light");
   const toLight = await page.evaluate(() => ({ theme: document.documentElement.getAttribute("data-theme") }));
   chk(toLight.theme === "light", "from Nord it switches to Light", JSON.stringify(toLight));

@@ -11,10 +11,10 @@
    B. The same on /practice/.
    C. The closed menu drawer kept about twenty invisible controls in the
       Tab order, ahead of the main content on every page. Its successor,
-      the phone menu, is a native dialog: nothing in it is reachable
-      while it is closed, opening it puts focus on its heading, and
-      closing it returns focus to the Menu tab. From 1280 px there is no
-      menu button at all (plans/navigation.md, phases 2 and 3).
+      the phone menu, was a native dialog, and so is your picture's menu,
+      which took its place at every width in release 192: nothing in it
+      is reachable while it is closed, opening it puts focus on the
+      dialog, and closing it returns focus to your picture.
    D. On /practice/ the page sent every key to the typing input, arrows
       included, which broke arrow keys in the header's menus. Only keys
       that type something are sent now, and never from inside an open
@@ -38,25 +38,21 @@
       key does.
    J. The features page no longer claims what the site does not do.
    K. The header's sections are disclosures (navigation.md, section 5):
-      Tab stops before the page: skip link, logo, Practice, Learn,
-      Library, Play, Compete (accounts), Sign in (accounts, signed out),
-      Search, Settings, You (release 125: Settings an icon button
-      beside You again); Enter opens a panel and nothing opens on
+      Tab stops before the page: skip link, logo, Practice, Compete
+      (accounts), Library, Play, Learn, and your picture (release 192:
+      Search, Settings and Sign in are in its menu); Enter opens a panel and nothing opens on
       hover; Down opens and moves to the first link; every group shows
       side by side, as columns (M.6, back since release 125), and Up,
       Down, Home and End move through the links; Escape closes and
       returns focus to the button; Tab past the last link closes the
-      panel and goes on to the next. You at the right does the same,
-      and Space opens it too; after its groups come the switches; one
-      panel is open at a time.
+      panel and goes on to the next. Your picture at the right opens
+      its menu, a dialog, by Space or Enter; Down moves inside it and
+      Escape closes it, focus back on the picture; one is open at a time.
    L. During a run, Escape with a panel open closes the panel and the run
       goes on; a second Escape ends the run.
 
-   Since release 125 the header has Practice, Learn, Library, Play and,
-   with accounts, Compete, then Search, Settings and You; each panel
-   shows its groups side by side as columns, every link in view, as from
-   release 76 to release 118. With accounts on, signed out, Sign in is
-   one more Tab stop.
+   Since release 192 the header has Practice, Compete (with accounts),
+   Library, Play and Learn, then your picture.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-keyboard-paths.mjs
    (needs _site served; an OG_SKIP=1 build is fine; run with the same
@@ -86,7 +82,7 @@ const browser = await chromium.launch();
 const fresh = (opts = {}) => browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block", ...opts });
 const active = (p) => p.evaluate(() => {
   const a = document.activeElement;
-  return a ? { id: a.id || "", tag: a.tagName, inPanel: !!(a.closest && a.closest("#phone-menu")) } : null;
+  return a ? { id: a.id || "", tag: a.tagName, inPanel: !!(a.closest && a.closest("#picture-menu")) } : null;
 });
 
 for (const [label, path] of [["A. home", "/"], ["B. /practice/", "/practice/?mode=time&duration=30"]]) {
@@ -119,33 +115,28 @@ for (const [label, path] of [["A. home", "/"], ["B. /practice/", "/practice/?mod
   }
 }
 
-console.log("\nC. the closed phone menu is out of the Tab order");
+console.log("\nC. your picture's closed menu is out of the Tab order");
 {
+  /* Release 192: your picture's menu took the phone menu's place, at
+     every width. */
   const ctx = await fresh({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const p = await ctx.newPage();
   await p.goto(B + "/privacy/", { waitUntil: "load" });
-  chk(await p.evaluate(() => { const m = document.getElementById("phone-menu"); return m && m.tagName === "DIALOG" && !m.open; }), "the phone menu is a closed native dialog");
+  chk(await p.evaluate(() => { const m = document.getElementById("picture-menu"); return m && m.tagName === "DIALOG" && !m.open && !document.getElementById("phone-menu"); }), "the menu is a closed native dialog, and there is no phone menu");
   let inPanel = 0;
   for (let i = 0; i < 40; i++) { await p.keyboard.press("Tab"); const a = await active(p); if (a && a.inPanel) inPanel++; }
   chk(inPanel === 0, "forty Tabs from the top never land inside it", `${inPanel} did`);
-  await p.focus("#header-menu");
+  await p.focus("#section-button-you");
   await p.keyboard.press("Enter");
-  await until(p, () => document.getElementById("phone-menu").open && document.activeElement.id === "phone-menu-title");
-  const opened = await p.evaluate(() => ({ open: document.getElementById("phone-menu").open, focus: document.activeElement.id, modal: document.getElementById("phone-menu").matches(":modal") }));
+  await until(p, () => document.getElementById("picture-menu").open);
+  const opened = await p.evaluate(() => ({ open: document.getElementById("picture-menu").open, focus: document.activeElement.id, modal: document.getElementById("picture-menu").matches(":modal") }));
   chk(opened.open && opened.modal, "open, it is a modal dialog", JSON.stringify(opened));
-  chk(opened.focus === "phone-menu-title", "and focus starts on its heading", opened.focus);
+  chk(opened.focus === "picture-menu", "and focus starts on the dialog itself, so no field raises the keyboard", opened.focus);
   await p.keyboard.press("Escape");
-  await until(p, () => !document.getElementById("phone-menu").open && document.activeElement.id === "header-menu");
-  const closed = await p.evaluate(() => ({ open: document.getElementById("phone-menu").open, back: document.activeElement.id === "header-menu" }));
-  chk(!closed.open && closed.back, "Escape closes it and focus is back on the Menu tab", JSON.stringify(closed));
+  await until(p, () => !document.getElementById("picture-menu").open && document.activeElement.id === "section-button-you");
+  const closed = await p.evaluate(() => ({ open: document.getElementById("picture-menu").open, back: document.activeElement.id === "section-button-you" }));
+  chk(!closed.open && closed.back, "Escape closes it and focus is back on your picture", JSON.stringify(closed));
   await ctx.close();
-
-  const wide = await fresh();
-  const w = await wide.newPage();
-  await w.goto(B + "/privacy/", { waitUntil: "load" });
-  const shown = await w.evaluate(() => [...document.querySelectorAll("[data-menu-open]")].filter((b) => b.offsetParent !== null || getComputedStyle(b).position === "fixed" && b.getClientRects().length).length);
-  chk(shown === 0, "at 1280 px no menu button shows", `${shown} shown`);
-  await wide.close();
 }
 
 console.log("\nD. arrow keys stay with the header's menus on /practice/, and the theme list is in Settings");
@@ -345,9 +336,11 @@ console.log("\nI. shortcuts");
     await p.waitForFunction(() => window.__tt && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 15000 });
     await p.focus("#tt-input");
     await p.keyboard.press("Slash");
-    await until(p, () => !!document.getElementById("site-search")?.open && /site-search__input/.test((document.activeElement && document.activeElement.className) || ""));
-    sl = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, running: document.body.hasAttribute("data-running"), focus: document.activeElement && document.activeElement.className }));
-    chk(sl.open && !sl.running && /site-search__input/.test(sl.focus || ""), `${path === "/" ? "the home page" : "/practice/"}: "/" in the typing test before the first key opens search, focus in its field, and starts nothing`, JSON.stringify(sl));
+    /* Since release 192 "/" opens your picture's menu with focus in its
+       search field, which hands what is typed to the search. */
+    await until(p, () => !!document.getElementById("picture-menu")?.open && /pm-search__input/.test((document.activeElement && document.activeElement.className) || ""));
+    sl = await p.evaluate(() => ({ open: !!document.getElementById("picture-menu")?.open, running: document.body.hasAttribute("data-running"), focus: document.activeElement && document.activeElement.className }));
+    chk(sl.open && !sl.running && /pm-search__input/.test(sl.focus || ""), `${path === "/" ? "the home page" : "/practice/"}: "/" in the typing test before the first key opens search, focus in its field, and starts nothing`, JSON.stringify(sl));
     await p.keyboard.press("Escape");
   }
   await ctx.close();
@@ -385,19 +378,18 @@ console.log("\nK. the header's sections are disclosures");
   const p = await ctx.newPage();
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   const stops = [];
-  /* Practice, (Compete,) Library, Play, Learn, Search, Settings, You (the owner's order since release 188)
-     (plans/quiet.md, N6; release 125: Play and Compete, and Settings an
-     icon button beside You again). */
+  /* Practice, (Compete,) Library, Play, Learn (the owner's order since
+     release 188), then your picture, the header's one tool since release
+     192: Search, Settings and Sign in are in its menu. */
   const SECTIONS = ["practice", ...(ACCOUNTS ? ["compete"] : []), "library", "play", "learn"].map((x) => `section-button-${x}`);
-  /* Signed out with accounts, Sign in comes first among the tools (release 106). */
-  const ORDER = [...SECTIONS, ...(ACCOUNTS ? ["header-signin"] : []), "header-search", "header-settings", "section-button-you"];
+  const ORDER = [...SECTIONS, "section-button-you"];
   for (let i = 0; i < ORDER.length + 3; i++) {
     await p.keyboard.press("Tab");
     stops.push(await p.evaluate(() => { const a = document.activeElement; return a.id || a.className.split(" ")[0] || a.tagName; }));
   }
   const header = await p.evaluate(() => !!document.activeElement.closest(".site-header, .skip-link"));
   chk(stops.slice(2, ORDER.length + 2).join() === ORDER.join() && !header,
-    `${ORDER.length + 2} Tab stops before the page: skip link, logo, Practice, ${ACCOUNTS ? "Compete, " : ""}Library, Play, Learn, ${ACCOUNTS ? "Sign in, " : ""}Search, Settings, You`, stops.join(" > "));
+    `${ORDER.length + 2} Tab stops before the page: skip link, logo, Practice, ${ACCOUNTS ? "Compete, " : ""}Library, Play, Learn, your picture`, stops.join(" > "));
   /* With a mouse, resting on a section's name opens its panel, as
      Apple's do (the owner, 22 November 2026); moving off it closes
      it. The keys below work as before. */
@@ -436,50 +428,33 @@ console.log("\nK. the header's sections are disclosures");
   chk(tabbed.hidden && tabbed.focus === (ACCOUNTS ? "section-button-compete" : "section-button-library"), `Tab past the last link closes it and goes on to ${ACCOUNTS ? "Compete" : "Library"}`, JSON.stringify(tabbed));
   chk(await p.evaluate(() => !document.querySelector(".site-header [role=menu], .site-header [role=menuitem], .site-header h2, .site-header h3")), "no ARIA menu and no heading in the header");
 
-  /* You, at the top right: the same disclosure. */
+  /* Your picture, at the top right: a menu button for a dialog (release
+     192), opened by Space or Enter, closed by Escape. */
   await p.focus("#section-button-you");
   await p.keyboard.press("Space");
-  const youOpen = await p.evaluate(() => ({ exp: document.getElementById("section-button-you").getAttribute("aria-expanded"), shown: !document.getElementById("section-panel-you").hidden }));
-  chk(youOpen.exp === "true" && youOpen.shown, "Space on You opens its panel and says so", JSON.stringify(youOpen));
-  await p.keyboard.press("Escape");
-  const youEsc = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-you").hidden, focus: document.activeElement.id }));
-  chk(youEsc.hidden && youEsc.focus === "section-button-you", "Escape closes You's panel and focus returns to You", JSON.stringify(youEsc));
-  await p.keyboard.press("ArrowDown");
-  const youFirst = await p.evaluate(() => ({ text: document.activeElement.textContent.trim(), inPanel: !!document.activeElement.closest("#section-panel-you") }));
-  /* With accounts on, the inbox is You's first row (release 35, R1). */
-  /* Messages (release 46) leads You without accounts; Inbox leads it with them. */
-  const youTop = ACCOUNTS ? "Field Post" : "Dispatches";
-  chk(youFirst.inPanel && youFirst.text === youTop, `Down on You opens it at ${youTop}`, JSON.stringify(youFirst));
-  const youLinks = await p.evaluate(() => [...document.querySelectorAll("#section-panel-you a")].map((a) => a.getAttribute("href")));
-  chk(!youLinks.includes("/settings/") && youLinks.includes("/highlights/") && !youLinks.includes("/inbox/"), "You's panel keeps Highlights and notes, has no Inbox, and leaves Settings to its button (release 125)", youLinks.join(" "));
-  /* After its links: Sound, Sound settings, Dark theme, Look settings
-     (N6). The arrow keys move through the switches as through the
-     links; a switch pressed leaves the panel open and focus on it. */
-  const rows = await p.evaluate(() => [...document.querySelectorAll("#section-panel-you .section-panel__list--tools .section-panel__link")].map((e) => [e.tagName, e.getAttribute("role") || "", e.textContent.trim(), e.getAttribute("href") || ""].join(":")));
-  chk(rows.join() === "BUTTON:switch:Sound:,A::Sound settings:/settings/#sound,BUTTON:switch:Dark theme:,A::Look settings:/settings/#theme", "then Sound and Dark theme, a switch each, and a link to each one's settings", rows.join());
-  await p.keyboard.press("End");
-  const youEnd = await p.evaluate(() => document.activeElement.textContent.trim());
-  await p.keyboard.press("ArrowUp");
-  const sw = await p.evaluate(() => ({ id: document.activeElement.id, role: document.activeElement.getAttribute("role"), was: document.activeElement.getAttribute("aria-checked") }));
-  await p.keyboard.press("Space");
-  await p.waitForFunction((was) => document.getElementById("header-theme").getAttribute("aria-checked") !== was, sw.was, { timeout: 5000 }).catch(() => {});
-  const swNow = await p.evaluate(() => ({ now: document.getElementById("header-theme").getAttribute("aria-checked"), dark: getComputedStyle(document.documentElement).colorScheme === "dark", focus: document.activeElement.id, open: !document.getElementById("section-panel-you").hidden }));
-  chk(youEnd === "Look settings" && sw.id === "header-theme" && sw.role === "switch" && swNow.now !== sw.was && (swNow.now === "true") === swNow.dark && swNow.focus === "header-theme" && swNow.open,
-    "End is Look settings, Up is the Dark theme switch, and Space works it with the panel still open", JSON.stringify({ youEnd, sw, swNow }));
-  await p.keyboard.press("Space");
-  await p.waitForFunction((v) => document.getElementById("header-theme").getAttribute("aria-checked") === v, sw.was, { timeout: 5000 }).catch(() => {});
-  await p.keyboard.press("End");
+  await until(p, () => document.getElementById("picture-menu").open);
+  const youOpen = await p.evaluate(() => ({ exp: document.getElementById("section-button-you").getAttribute("aria-expanded"), shown: document.getElementById("picture-menu").open, popup: document.getElementById("section-button-you").getAttribute("aria-haspopup") }));
+  chk(youOpen.exp === "true" && youOpen.shown && youOpen.popup === "dialog", "Space on your picture opens its menu and says so", JSON.stringify(youOpen));
   await p.keyboard.press("Tab");
-  const youTab = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-you").hidden, inHeader: !!document.activeElement.closest(".site-header") }));
-  chk(youTab.hidden && !youTab.inHeader, "Tab past You's last row closes it and goes on to the page", JSON.stringify(youTab));
-  /* One panel at a time, You included. */
+  await p.keyboard.press("ArrowDown");
+  const youRow = await p.evaluate(() => ({ id: document.activeElement.id, inPanel: !!document.activeElement.closest("#picture-menu") }));
+  chk(youRow.inPanel && youRow.id === "pm-settings-open", "Tab reaches its search field, and Down moves on to Settings", JSON.stringify(youRow));
+  await p.keyboard.press("End");
+  const youEnd = await p.evaluate(() => ({ text: document.activeElement.textContent.trim(), inPanel: !!document.activeElement.closest("#picture-menu") }));
+  chk(youEnd.inPanel && (youEnd.text === "Everything in You" || youEnd.text === "Sign in"), "End goes to its last row", JSON.stringify(youEnd));
+  await p.keyboard.press("Escape");
+  await until(p, () => !document.getElementById("picture-menu").open);
+  const youEsc = await p.evaluate(() => ({ open: document.getElementById("picture-menu").open, focus: document.activeElement.id }));
+  chk(!youEsc.open && youEsc.focus === "section-button-you", "Escape closes the menu and focus returns to your picture", JSON.stringify(youEsc));
+  /* One at a time: opening your menu closes a section's panel. */
   await p.click("#section-button-learn");
   await p.click("#section-button-you");
   const oneAtATime = await p.evaluate(() => [...document.querySelectorAll("[data-section-panel]")].filter((x) => !x.hidden).map((x) => x.id));
-  chk(oneAtATime.join() === "section-panel-you", "opening You closes Learn: one panel at a time", oneAtATime.join());
+  chk(oneAtATime.length === 0 && (await p.evaluate(() => document.getElementById("picture-menu").open)), "opening your menu closes Learn: one at a time", oneAtATime.join());
+  await p.keyboard.press("Escape");
   await p.click("#section-button-practice");
   const oneAgain = await p.evaluate(() => [...document.querySelectorAll("[data-section-panel]")].filter((x) => !x.hidden).map((x) => x.id));
-  chk(oneAgain.join() === "section-panel-practice", "and opening Practice closes You", oneAgain.join());
+  chk(oneAgain.join() === "section-panel-practice", "and Practice opens after it", oneAgain.join());
   await p.keyboard.press("Escape");
   await ctx.close();
 }

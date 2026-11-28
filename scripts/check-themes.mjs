@@ -137,9 +137,12 @@ ok(light >= 60 && dark >= 60, `at least 60 light and 60 dark themes (have ${ligh
 
 // The pickers and the generator must agree with the data file.
 const header = fs.readFileSync(path.join(root, "src/_includes/partials/nav/header.njk"), "utf8");
-/* The themes are chosen in Settings (decision 8 of 31 October); the
-   header keeps only the light and dark switch, and no list of its own. */
-ok(header.includes('id="header-theme" role="switch"') && header.includes("data-theme-switch") && !header.includes("{% set themes = [") && !header.includes("theme-picker"), "the header has the Dark theme switch, in You's panel, and no theme list of its own");
+const pictureMenu = fs.readFileSync(path.join(root, "src/_includes/partials/nav/picture-menu.njk"), "utf8");
+/* The themes are chosen in Settings (decision 8 of 31 October); since
+   release 192 the light and dark choice is Theme in the Settings window
+   of your picture's menu (Light, Dark, System), and neither it nor the
+   header has a list of themes. */
+ok(['data-pm-theme="light"', 'data-pm-theme="dark"', 'data-pm-theme="system"'].every((x) => pictureMenu.includes(x)) && !header.includes("{% set themes = [") && !header.includes("theme-picker") && !pictureMenu.includes("{% set themes = [") && !pictureMenu.includes("theme-picker"), "your picture's menu has Theme as Light, Dark and System, and neither it nor the header has a theme list of its own");
 const settings = pageSource("src/settings.njk");
 /* Since 16 November 2026 the page carries one row of data a theme and
    settings-themes.js draws the cards from it (Settings loaded slowly);

@@ -580,7 +580,8 @@ await category("While you type", async () => {
   await setting("Test bar, Without the modes", "pref-testBar", { pick: "modes" }, { path: "p.hideToolbar", value: true, effect: async () => {
     await openPractice();
     const r = { bar: await seen(".mode-bar"), restart: await seen("#tt-restart"), sound: await seen("#tt-sound") };
-    return [!r.bar && r.restart && r.sound, "the mode bar goes, Restart and sound stay", JSON.stringify(r)];
+    /* Sound left the bar for your picture's menu in release 192. */
+    return [!r.bar && r.restart && !r.sound, "the mode bar goes, Restart stays", JSON.stringify(r)];
   } });
   await setting("Auto-scroll, off", "pref-autoScroll", { click: true }, { path: "p.autoScroll", value: false, def: [true, undefined], effect: async () => {
     await openPractice("/practice/?book=a-christmas-carol&ch=0&page=0");

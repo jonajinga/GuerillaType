@@ -1,10 +1,11 @@
 /* The background sound's button (bg-sound-ui.js), on every page. Its
    icon says whether the sound plays: the volume on, or crossed off.
 
-   On a page with no sound button of its own (only the typing pages and
-   the reader have one), the same button sits in the bottom left corner
-   while a sound plays on from the last page or waits for a press, so it
-   can always be paused. Above the phone's tab bar, clear of the
+   On a page with no sound button of its own (only the reader has one),
+   the same button sits in the bottom left corner while a sound plays on
+   from the last page or waits for a press, so it can always be paused;
+   on the typing pages, whose test bar held it until release 192, it is
+   there whenever a sound is chosen. Above the phone's tab bar, clear of the
    back-to-top button on the right, under every menu and dialog. */
 .bg-btn__icon{display:inline-flex}
 [aria-pressed="false"] > .bg-btn__icon--on,[aria-pressed="true"] > .bg-btn__icon--off{display:none}
@@ -25,4 +26,6 @@
   .bg-float{bottom:calc(56px + env(safe-area-inset-bottom) + var(--space-3))}
 }
 html[data-zen] .bg-float{display:none}
+/* From 768 px a run's own line holds the sound's button while a run goes. */
+@media (min-width:768px){body[data-running] .bg-float{display:none}}
 @media print{.bg-float{display:none !important}}

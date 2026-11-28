@@ -193,6 +193,17 @@ export function readSetting(row) {
   return w ? w.get() : undefined;
 }
 
+/* Change one setting by its row, as Enter on its command does, with no
+   toast: for the Settings and Sound windows of your picture's menu
+   (picture-menu-windows.js), so they save each setting by the same
+   writer, into the same field, and tell the page the same way.
+   Resolves to whether it was made. */
+export function changeSetting(row, value) {
+  const w = writerFor(row);
+  if (!w) return Promise.resolve(false);
+  return make(change(row.name, () => w.set(value)), { quietToast: true });
+}
+
 /* How each kind of setting is read and saved, by its id, as
    settings-boot.js saves it. A setting not described here is opened in
    Settings instead. */

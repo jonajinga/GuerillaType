@@ -116,17 +116,19 @@ const NOT_ALONE = /<a class="section-panel__link"[^>]*>[^<]*<(?!\/a>|svg)/;
    rows, whose values (the Inbox's count, Stats' line, who is signed
    in, the Sign in row's Optional) sit at their right, as on the You
    page: a value, not a second line. */
-const PHONE_MENU = /<dialog\b[^>]*\bid="?phone-menu\b[\s\S]*?<\/dialog>/;
+/* Your picture's menu took the phone menu's place in release 192, at
+   every width. */
+const PHONE_MENU = /<dialog\b[^>]*\bid="?picture-menu\b[\s\S]*?<\/dialog>/;
 const MORE_WORDS = /glist__(?:sub|footnote)/;
 for (const f of pages) {
   const h = await readFile(f, "utf8");
   if (h.includes("section-panel__link")) withPanels++;
   const menu = (h.match(PHONE_MENU) || [""])[0];
-  if (menu.includes("glist__row")) withMenu++;
+  if (menu.includes("pm-row")) withMenu++;
   if (NOT_ALONE.test(h) || MORE_WORDS.test(menu) || h.includes("mega__desc") || h.includes("nav-panel__item-desc")) { extra++; if (extraOn.length < 3) extraOn.push(f.slice(ROOT.length)); }
 }
-chk(withPanels > 100 && withMenu > 100, "A. the section panels and the phone menu are on the pages (sanity)", `${pages.length} pages, panels on ${withPanels}, phone menu on ${withMenu}`);
-chk(extra === 0, "A. no page renders anything but the label inside a panel link, or a second line in a row of the phone menu", extra ? `${extra} pages, e.g. ${extraOn.join(" ")}` : "");
+chk(withPanels > 100 && withMenu > 100, "A. the section panels and your picture's menu are on the pages (sanity)", `${pages.length} pages, panels on ${withPanels}, your picture's menu on ${withMenu}`);
+chk(extra === 0, "A. no page renders anything but the label inside a panel link, or a second line in a row of your picture's menu", extra ? `${extra} pages, e.g. ${extraOn.join(" ")}` : "");
 
 // ------------------------------------------------------------ browser
 const browser = await chromium.launch();
@@ -144,7 +146,9 @@ await page.goto(`${B}/privacy/`, { waitUntil: "load" });
    since the Apple way (22 November 2026) after the section's large
    places and the small link under them (page.panel.lead). */
 const curly = (t) => smartQuotes(" " + t).slice(1);
-const panelSections = nav.sections.filter((s) => s.page);
+/* The sections of the header's row; You's is your picture's menu
+   (release 192), checked below. */
+const panelSections = nav.sections.filter((s) => s.page && !s.tool);
 const leadLinks = (l) => (l ? [...l.items, ...(l.under ? [l.under] : [])] : []);
 /* Release 188 (the owner, November 28, 2026): a section of the header's
    row shows titled columns of up to four links and its last row; You's
@@ -168,22 +172,22 @@ chk(JSON.stringify(rendered) === JSON.stringify(expected), "E. same labels and h
     "F. each panel's columns are its data's, in order, each a plain title naming its list of links (M.6, back since release 125; release 188)", `${titles.length} of ${titlesWant.length}`);
   chk(await page.evaluate(() => !document.querySelector("[data-panel-head], .section-panel__line, .section-panel__head, [data-panel-links]")), "F. no group is a button, and no group has a line under it");
 }
-const buttonsExpected = items.filter((i) => i.headerButton).map((i) => [i.label, i.href]);
 const buttonsRendered = await page.$$eval("[data-header-link]", (els) => els.map((a) => [a.getAttribute("aria-label"), a.getAttribute("href")]));
-chk(JSON.stringify(buttonsRendered) === JSON.stringify(buttonsExpected) && JSON.stringify(buttonsExpected) === JSON.stringify([["Settings", "/settings/"]]), "E. Settings is a header button of its own, named by its label, and not in You's panel (release 125)", JSON.stringify(buttonsRendered));
+chk(buttonsRendered.length === 0 && items.filter((i) => i.headerButton).length === 0, "E. the header has no link of its own: Settings is a button in your picture's menu (release 192)", JSON.stringify(buttonsRendered));
+/* Your picture's menu (release 192): the sections (shown only where the
+   phone's bar is not), You's groups Yours, People and Gear, Everything
+   in You and, with accounts, Sign in, each row its icon and its label. */
 const youSec = nav.sectionPages.find((s) => s.id === "you");
 const phoneExpected = [
   ...nav.barSections.map((s) => [s.label, s.page.href]),
-  ...(site.accounts.enabled ? [["Sign in", "/you/account/"]] : []),
-  ...youSec.page.groups.flatMap((g) => g.items).filter((i) => i.phoneMenu !== false).map((i) => [curly(i.label), i.href]),
-  ...nav.footer.map((i) => [smartQuotes(" " + i.label).slice(1), i.href]),
+  ...youSec.page.panel.blocks.flatMap((b) => b.items).map((i) => [curly(i.label), i.href]),
+  [youSec.page.panel.last.label, youSec.page.panel.last.href],
+  ...(site.accounts.enabled ? [["Sign in", "/you/account/?from=%2Fprivacy%2F"]] : []),
 ];
-const phoneRendered = await page.$$eval("#phone-menu a.glist__row", (els) => els.map((a) => [a.querySelector(".glist__label").textContent.trim(), a.getAttribute("href")]));
-chk(JSON.stringify(phoneRendered) === JSON.stringify(phoneExpected), `E. and in the phone menu: the section pages, ${site.accounts.enabled ? "Sign in, " : ""}You's rows (Settings among them), then More`, `${phoneRendered.length} of ${phoneExpected.length}`);
-/* The Sign in row says Optional, as on the You page; You's rows write
-   a value only once there is one (none for a new visitor). */
-const phoneWords = await page.$$eval("#phone-menu .glist__row", (els) => els.filter((r) => r.getAttribute("href") !== "/you/account/" || !r.closest("[data-signed-out-only]")).filter((r) => r.textContent.replace(/\s+/g, " ").trim() !== r.querySelector(".glist__label").textContent.trim()).map((r) => r.textContent.trim()));
-chk(phoneWords.length === 0, "A. a row of the phone menu holds no words but its label, the Sign in row's Optional aside", phoneWords.join(" | "));
+const phoneRendered = await page.$$eval("#picture-menu a.pm-row", (els) => els.map((a) => [a.querySelector(".pm-row__label").textContent.trim(), a.getAttribute("href")]));
+chk(JSON.stringify(phoneRendered) === JSON.stringify(phoneExpected), `E. and in your picture's menu: the section pages, You's groups, Everything in You${site.accounts.enabled ? " and Sign in" : ""}`, `${phoneRendered.length} of ${phoneExpected.length}: ${JSON.stringify(phoneRendered)}`);
+const phoneWords = await page.$$eval("#picture-menu .pm-row", (els) => els.filter((r) => r.textContent.replace(/\s+/g, " ").trim() !== r.querySelector(".pm-row__label").textContent.trim()).map((r) => r.textContent.trim()));
+chk(phoneWords.length === 0, "A. a row of your picture's menu holds no words but its label", phoneWords.join(" | "));
 
 // B. the old description words find their pages through the site search
 const thin = items.concat(nav.footer).filter((i) => !(typeof i.keywords === "string" && i.keywords.length > i.label.length + 2));
@@ -236,29 +240,29 @@ const phone = await browser.newPage({ viewport: { width: 375, height: 800 }, ser
 phone.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 160)));
 await phone.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
 await phone.goto(`${B}/`, { waitUntil: "load" });
-await phone.click("#header-menu");
-await phone.waitForTimeout(300);
-const rows = await phone.$$eval("#phone-menu .glist__row", (els) => els.filter((a) => a.getClientRects().length > 0).map((a) => Math.round(a.getBoundingClientRect().height)));
-/* Search, Sign in (accounts), You's rows as a new visitor sees them
-   (release 125), Sound and Dark theme, then the footer's links (What's
-   new since release 42). */
-const youShown = nav.youSection.page.groups.filter((g) => !(site.accounts.enabled && g.signedIn)).flatMap((g) => g.items.filter((i) => !(site.accounts.enabled && i.signedIn) && i.phoneMenu !== false));
-chk(rows.length === 3 + (site.accounts.enabled ? 1 : 0) + youShown.length + nav.footer.length && rows.every((h) => h >= 48), "D. every phone menu row is at least 48 px tall at 375 px", `${rows.length} rows, smallest ${Math.min(...rows)}`);
+await phone.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
+await phone.click("#section-button-you");
+await phone.waitForTimeout(400);
+const rows = await phone.$$eval("#picture-menu .pm-row", (els) => els.filter((a) => a.getClientRects().length > 0).map((a) => Math.round(a.getBoundingClientRect().height)));
+/* You's groups, Everything in You and Sign in (accounts). */
+const youShown = nav.youSection.page.panel.blocks.flatMap((b) => b.items);
+chk(rows.length === youShown.length + 1 + (site.accounts.enabled ? 1 : 0) && rows.every((h) => h >= 48), "D. every row of your picture's menu is at least 48 px tall at 375 px", `${rows.length} rows, smallest ${Math.min(...rows)}`);
 await phone.close();
 
 const land = await browser.newPage({ viewport: { width: 568, height: 320 }, serviceWorkers: "block", hasTouch: true, isMobile: true });
 await land.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
 await land.goto(`${B}/`, { waitUntil: "load" });
-const btn = await land.$("#header-menu");
-chk(!!btn && await btn.isVisible(), "D. on a landscape phone the header has its Menu button");
+await land.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
+const btn = await land.$("#section-button-you");
+chk(!!btn && await btn.isVisible(), "D. on a landscape phone the header has your picture");
 if (btn) {
   await btn.click();
   await land.waitForTimeout(300);
   const unreachable = await land.evaluate(async () => {
-    const menu = document.getElementById("phone-menu");
-    const top = menu.querySelector(".phone-menu__top").getBoundingClientRect().bottom;
+    const menu = document.getElementById("picture-menu");
+    const top = menu.querySelector(".pm__top").getBoundingClientRect().bottom;
     const out = [];
-    for (const a of [...menu.querySelectorAll(".glist__row")].filter((e) => e.getClientRects().length > 0)) {
+    for (const a of [...menu.querySelectorAll(".pm-row")].filter((e) => e.getClientRects().length > 0)) {
       a.scrollIntoView({ block: "center" });
       await new Promise((r) => requestAnimationFrame(r));
       const r = a.getBoundingClientRect();
@@ -267,7 +271,7 @@ if (btn) {
     }
     return out;
   });
-  chk(unreachable.length === 0, "D. at 568x320 every row of the phone menu can be scrolled to and pressed", unreachable.join(", "));
+  chk(unreachable.length === 0, "D. at 568x320 every row of your picture's menu can be scrolled to and pressed", unreachable.join(", "));
 }
 
 await browser.close();

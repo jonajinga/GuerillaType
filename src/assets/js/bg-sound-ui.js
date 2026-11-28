@@ -171,6 +171,9 @@ export function pauseBg() {
 }
 export function nextBg() { if (engine) engine.bgNext(); }
 export function bgStatus() { return state(); }
+/* A control of the caller's own, told of every change: Play in the Sound
+   window of your picture's menu (picture-menu-windows.js). */
+export function watchBg(paint) { wirePage(); controls.add(paint); paintAll(); return () => controls.delete(paint); }
 
 /* A preference changed (Settings, Quick settings, the command line):
    put it on the page. A new sound replaces the one playing; Off stops
@@ -362,11 +365,14 @@ function mountZenCorner() {
 
 /* Every other page: the same button in the bottom corner, shown while
    the sound plays or waits for a press, and kept once shown, so a sound
-   paused here can be played again. Not on the typing pages and the
-   reader, which have their own. */
+   paused here can be played again. Not on the reader, which has its own. */
 let floatBtn = null;
+/* The typing pages have had none of their own since release 192, when
+   the test bar's sound icon moved into your picture's menu: the corner's
+   button serves them too, shown there whenever a sound is chosen, and
+   out of the way of the run's own line while a run goes (bg-sound.css). */
 function hasOwnButton() {
-  return !!document.getElementById("tt-bg-btn") || document.body.dataset.page === "read" || !!document.querySelector(".reader__bg");
+  return document.body.dataset.page === "read" || !!document.querySelector(".reader__bg");
 }
 function mountFloat() {
   if (floatBtn || !document.body || hasOwnButton()) return;
@@ -375,11 +381,14 @@ function mountFloat() {
   btn.addEventListener("click", (e) => { e.preventDefault(); toggleBg(); });
   document.body.appendChild(btn);
   floatBtn = btn;
+  /* On a typing page it shows whenever a sound is chosen, as the test
+     bar's button did until release 192, so one press plays it there. */
+  const typing = !!document.getElementById("tt-input");
   let shown = false;
   controls.add((s) => {
     paintButton(btn, s);
     if (s.p.sound === "off" || !s.row) shown = false;
-    else if (s.playing || s.offer) shown = true;
+    else if (s.playing || s.offer || typing) shown = true;
     if (btn.hidden === shown) btn.hidden = !shown;
   });
 }
@@ -398,6 +407,7 @@ export function mountPracticeBg() {
     controls.add((s) => paintButton(btn, s));
   }
   wireFirstKey(document.getElementById("tt-input"));
+  mountFloat();
   mountZenCorner();
   const p = prefs();
   mirror(p.sound);

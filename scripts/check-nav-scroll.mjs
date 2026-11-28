@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* The header's section panels and the phone menu must fit the window
+/* The header's section panels and your picture's menu must fit the window
    and scroll (plans/navigation.md, phases 2 and 3).
 
    The old panels were a fixed 760px tall with overflow:hidden, anchored
@@ -12,26 +12,21 @@
    45 px tall there).
 
    Header panels at 1440x768, 1440x600, 1024x600, 768x1024 (touch) and
-   844x390 (touch, a landscape phone wide enough for the header). The
-   phone menu at 568x320 and 740x360 (touch). You's panel hangs from the
-   right edge of its button at the top right (the owner's request of 7
-   November 2026) and stays inside the window like the others.
+   844x390 (touch, a landscape phone wide enough for the header).
 
-   The header itself fits (plans/quiet.md, N6: Search and You are its
-   only tools, and You's panel holds Settings, Sound and Dark theme):
-   at 768x1024 (touch), 1024x768, 1280x800 and 1600x900, on a page and
-   during a run, in a light and a dark theme, every control in it is
-   whole, inside the window, at least 44 px each way (the mark too)
-   and clear of every other, the name beside the mark is not cut
-   short, and the page does not scroll sideways. On a phone (390x844
-   and 360x640, touch) it holds the mark and the name, Search, your
-   picture (a link to You, in the Settings gear's place since 23
-   November 2026) and Menu, each 44 px, the name giving way under 390
-   px while Sign in shows; on the test's page the test's controls take
-   the place of the name, of Search and of the picture.
+   The header itself fits: at 768x1024 (touch), 1024x768, 1280x800 and
+   1600x900, on a page and during a run, in a light and a dark theme,
+   every control in it is whole, inside the window, at least 44 px each
+   way (the mark too) and clear of every other, the name beside the
+   mark is not cut short, and the page does not scroll sideways. On a
+   phone (390x844 and 360x640, touch) it holds the mark and the name,
+   and your picture, which opens your menu (release 192), each 44 px;
+   on the test's page the test's controls take the place of the name.
+   Held sideways (568x320, 740x360), your picture's menu opens as a
+   sheet that scrolls to its last row, its top row staying put.
 
-   Since release 125 the header holds Practice, Learn, Library, Play
-   and, with accounts, Compete, then Search, Settings and You, each
+   Since release 192 the header holds Practice, Compete (with
+   accounts), Library, Play and Learn, then your picture, each
    section with a panel of its own that shows all its groups side by
    side as columns (release 76, M.6; the owner, 22 November 2026).
    Since the Apple way (the owner, 22 November 2026) a section's panel
@@ -46,10 +41,11 @@ import { chromium } from "./lib/gate-browser.mjs";
 
 const site = (await import(pathToFileURL(resolve("src/_data/site.js")).href)).default;
 const ACCOUNTS = site.accounts.enabled;
-/* The header's sections: Practice, Learn, Library, Play, Compete (with
-   accounts), You. */
-const SECTIONS = ACCOUNTS ? 6 : 5;
-const SECTIONS_SAID = ACCOUNTS ? "six section buttons, Play, Compete and You among them" : "five section buttons, Play and You among them";
+/* The header's sections: Practice, Compete (with accounts), Library,
+   Play, Learn. Your picture opens a menu of its own since release 192
+   (check-picture-menu). */
+const SECTIONS = ACCOUNTS ? 5 : 4;
+const SECTIONS_SAID = ACCOUNTS ? "five section buttons, Play and Compete among them" : "four section buttons, Play among them";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -183,8 +179,8 @@ for (const size of [{ width: 768, height: 1024, touch: true }, { width: 1024, he
       const r = await p.evaluate(HEADER_FIT);
       const scheme = await p.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
       const running = where === "a run" ? await p.evaluate(() => document.body.hasAttribute("data-running")) : true;
-      chk(running && scheme.includes(theme) && r.order === "header-search,header-settings,section-button-you" && r.ids.includes("section-button-practice") && r.ids.includes("section-button-play") && r.ids.includes("section-button-compete") === ACCOUNTS,
-        `${label}, ${where}: the header shows Practice, Learn, Library, Play${ACCOUNTS ? ", Compete" : ""}, then Search, Settings and You, and nothing else`, `${scheme} ${running} ${r.ids.join(" ")}`);
+      chk(running && scheme.includes(theme) && r.order === "section-button-play,section-button-learn,section-button-you" && r.ids.includes("section-button-practice") && r.ids.includes("section-button-play") && r.ids.includes("section-button-compete") === ACCOUNTS && r.ids.length === SECTIONS + 2,
+        `${label}, ${where}: the header shows Practice, ${ACCOUNTS ? "Compete, " : ""}Library, Play, Learn, then your picture, and nothing else`, `${scheme} ${running} ${r.ids.join(" ")}`);
       chk(!r.outside.length && !r.overlaps.length && !r.scrollX, `${label}, ${where}: nothing in the header runs off the window or overlaps`, JSON.stringify({ outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX }));
       chk(!r.small.length && r.nameWhole, `${label}, ${where}: every button is at least 44 px and the name is whole`, JSON.stringify({ small: r.small, name: r.nameWhole }));
     }
@@ -192,33 +188,26 @@ for (const size of [{ width: 768, height: 1024, touch: true }, { width: 1024, he
   }
 }
 
-/* A phone's header (decision 5): the mark and the name, Search,
-   your picture (23 November 2026) and Menu. On the test's page the test's bar is
-   in the row, so the mark stands alone and Search and Settings are in
-   the menu. */
+/* A phone's header (decision 5): the mark and the name, and your
+   picture, which opens your menu (release 192). On the test's page the
+   test's bar is in the row, so the mark stands alone beside it. */
 for (const size of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
   const label = `${size.width}x${size.height}`;
   const ctx = await b.newContext({ viewport: size, hasTouch: true, isMobile: true, serviceWorkers: "block" });
   const p = await ctx.newPage();
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   let r = await p.evaluate(HEADER_FIT);
-  /* Since 23 November 2026 your picture, a link to You, takes the
-     Settings gear's place (Settings is on You and in the menu). Under
-     390 px, while Sign in shows, the name gives way and the mark stands
-     alone. */
-  const wantIds = "site-brand,header-search,header-you,header-menu";
-  const short = ACCOUNTS && size.width < 390;
-  chk(r.ids.join() === wantIds && (short ? !r.nameShown : r.nameWhole), `${label}: the header holds the mark${short ? "" : " and the name"}, Search, your picture and Menu${ACCOUNTS ? ", with Sign in signed out" : ""}`, `${r.ids.join(" ")} name ${r.nameWhole}`);
+  chk(r.ids.join() === "site-brand,section-button-you" && r.nameWhole, `${label}: the header holds the mark and the name, and your picture`, `${r.ids.join(" ")} name ${r.nameWhole}`);
   chk(!r.small.length && !r.outside.length && !r.overlaps.length && !r.scrollX, `${label}: each is at least 44 px, whole and clear of the others`, JSON.stringify({ small: r.small, outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX }));
-  const wired = await p.evaluate(() => { const m = document.getElementById("header-menu"); return { controls: m.getAttribute("aria-controls"), exp: m.getAttribute("aria-expanded"), name: m.getAttribute("aria-label"), opener: m.hasAttribute("data-menu-open"), signin: !!document.getElementById("header-signin") }; });
-  chk(wired.controls === "phone-menu" && wired.exp === "false" && wired.name === "Menu" && wired.opener && wired.signin === ACCOUNTS, `${label}: Menu is the phone menu's button${ACCOUNTS ? ", and Sign in is beside it signed out (release 106)" : ", and there is no Sign in button"}`, JSON.stringify(wired));
+  const wired = await p.evaluate(() => { const m = document.getElementById("section-button-you"); const s = document.getElementById("header-signin"); return { controls: m.getAttribute("aria-controls"), exp: m.getAttribute("aria-expanded"), name: m.getAttribute("aria-label"), popup: m.getAttribute("aria-haspopup"), signinInHeader: !!(s && s.closest(".site-header")), menu: !!document.getElementById("header-menu") }; });
+  chk(wired.controls === "picture-menu" && wired.exp === "false" && wired.name === "You" && wired.popup === "dialog" && !wired.signinInHeader && !wired.menu, `${label}: your picture is the menu's button; there is no Menu button and no Sign in in the header`, JSON.stringify(wired));
   await p.goto(B + "/practice/?mode=time&duration=60", { waitUntil: "load" });
   await p.waitForSelector(".tt-char", { timeout: 15000 }).catch(() => {});
   await p.waitForTimeout(300);
   r = await p.evaluate(HEADER_FIT);
   const bar = await p.evaluate(() => { const s = document.getElementById("header-slot"), bar = s.querySelector(".test-bar"); if (!bar) return null; const W = document.documentElement.clientWidth; const bad = [...bar.querySelectorAll("button, a[href], select, input")].filter((e) => e.getClientRects().length > 0).map((e) => e.getBoundingClientRect()).filter((q) => q.left < -0.5 || q.right > W + 0.5).length; return { bad }; });
-  chk(r.ids.join() === "site-brand,header-menu" && !r.nameShown && !!bar, `${label}, the test's page: the mark, the test's controls and Menu; Search, Settings and your picture are in the menu`, `${r.ids.join(" ")} name ${r.nameShown} bar ${!!bar}`);
-  chk(!r.small.length && !r.outside.length && !r.overlaps.length && !r.scrollX && bar && bar.bad === 0, `${label}, the test's page: nothing runs off the window, and the mark and Menu are 44 px`, JSON.stringify({ small: r.small, outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX, bar }));
+  chk(r.ids.join() === "site-brand,section-button-you" && !r.nameShown && !!bar, `${label}, the test's page: the mark, the test's controls and your picture`, `${r.ids.join(" ")} name ${r.nameShown} bar ${!!bar}`);
+  chk(!r.small.length && !r.outside.length && !r.overlaps.length && !r.scrollX && bar && bar.bad === 0, `${label}, the test's page: nothing runs off the window, and the mark and your picture are 44 px`, JSON.stringify({ small: r.small, outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX, bar }));
   await ctx.close();
 }
 
@@ -227,24 +216,26 @@ for (const size of [{ width: 568, height: 320 }, { width: 740, height: 360 }]) {
   const ctx = await b.newContext({ viewport: size, hasTouch: true, isMobile: true, serviceWorkers: "block" });
   const p = await ctx.newPage();
   await p.goto(B + "/privacy/", { waitUntil: "domcontentloaded" });
-  const btn = await p.waitForSelector("#header-menu", { state: "visible", timeout: 10000 }).catch(() => null);
-  chk(!!btn, `${label}: the header's Menu button shows`);
+  const btn = await p.waitForSelector("#section-button-you", { state: "visible", timeout: 10000 }).catch(() => null);
+  await p.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
+  chk(!!btn, `${label}: your picture shows in the header`);
   if (!btn) { await ctx.close(); continue; }
   await btn.click();
   await p.waitForTimeout(250);
   const r = await p.evaluate(() => {
-    const m = document.getElementById("phone-menu");
+    const m = document.getElementById("picture-menu");
     const box = m.getBoundingClientRect();
+    const top0 = m.querySelector(".pm__top").getBoundingClientRect().top;
     const scrolls = m.scrollHeight > m.clientHeight;
     m.scrollTop = m.scrollHeight;
-    const last = [...m.querySelectorAll(".glist__row")].filter((e) => e.getClientRects().length > 0).pop();
+    const last = [...m.querySelectorAll(".pm-row")].filter((e) => e.getClientRects().length > 0).pop();
     const lb = last.getBoundingClientRect();
-    const top = m.querySelector(".phone-menu__top").getBoundingClientRect();
-    return { open: m.open, fills: box.height >= window.innerHeight - 1, scrolls, lastVisible: lb.bottom <= window.innerHeight + 1 && lb.top >= top.bottom - 1, topStays: top.top >= -1 && top.top <= 1 };
+    const top = m.querySelector(".pm__top").getBoundingClientRect();
+    return { open: m.open, sheet: Math.abs(box.bottom - window.innerHeight) < 2 && Math.abs(box.left) < 1 && Math.abs(box.right - window.innerWidth) < 1, scrolls, lastVisible: lb.bottom <= window.innerHeight + 1 && lb.top >= top.bottom - 1, topStays: Math.abs(top.top - top0) <= 1 };
   });
-  chk(r.open && r.fills, `${label}: the phone menu opens and fills the screen`);
-  chk(r.scrolls && r.lastVisible, `${label}: the whole menu scrolls, down to its last row`);
-  chk(r.topStays, `${label}: its top row stays put while it scrolls`);
+  chk(r.open && r.sheet, `${label}: your picture's menu opens as a sheet at the foot of the screen`, JSON.stringify(r));
+  chk(r.scrolls && r.lastVisible, `${label}: the whole menu scrolls, down to its last row`, JSON.stringify(r));
+  chk(r.topStays, `${label}: its top row stays put while it scrolls`, JSON.stringify(r));
   await ctx.close();
 }
 

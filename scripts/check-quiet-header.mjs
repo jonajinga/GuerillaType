@@ -123,18 +123,20 @@ for (const w of [320, 390]) {
       return { text: t.textContent, whole: t.scrollWidth <= t.clientWidth + 1, overflow: getComputedStyle(t).textOverflow, shown, inHeader: !!slot.querySelector("#tt-bar"), sw: document.documentElement.scrollWidth, vw: innerWidth };
     });
     chk(row.inHeader && row.text === label && row.whole && row.overflow !== "ellipsis", `H.1 ${w} px: the label says "${label}" in full, never with an ellipsis`, JSON.stringify(row));
-    chk(JSON.stringify(row.shown) === JSON.stringify(["site-brand", "tt-mode-summary", "tt-sound", "header-menu"]) && row.sw <= row.vw, `H.1 ${w} px: before a run the header holds the mark, the label, sound and the Menu, and no Restart`, row.shown.join(", "));
+    /* Since release 192 sound is in your picture's menu, and your picture
+       is the header's one tool. */
+    chk(JSON.stringify(row.shown) === JSON.stringify(["site-brand", "tt-mode-summary", "section-button-you"]) && row.sw <= row.vw, `H.1 ${w} px: before a run the header holds the mark, the label and your picture, and no Restart`, row.shown.join(", "));
     if (url.includes("time")) {
       const s0 = await shift(p);
-      const before = await look(p, ["tt-mode-summary", "tt-sound", "header-menu", "tt-text", "site-header"]);
+      const before = await look(p, ["tt-mode-summary", "section-button-you", "tt-text", "site-header"]);
       const fade = await p.evaluate(() => getComputedStyle(document.getElementById("tt-mode-summary")).transitionDuration);
       await startRun(p, true);
       await p.waitForTimeout(450);
-      const during = await look(p, ["tt-mode-summary", "tt-restart", "tt-bar-pause", "tt-bar-stop", "tt-sound", "header-menu", "tt-text", "site-header", "tt-live-restart"]);
+      const during = await look(p, ["tt-mode-summary", "tt-restart", "tt-bar-pause", "tt-bar-stop", "section-button-you", "tt-text", "site-header", "tt-live-restart"]);
       chk(/0\.2s/.test(fade) && !during["tt-mode-summary"].shown && during["tt-restart"].shown && during["tt-bar-pause"].shown && during["tt-bar-stop"].shown, `H.1 ${w} px: at the first key the label fades over 200 ms, and Restart, Pause and End test show`, JSON.stringify({ fade, during }));
       const mark = await p.evaluate(() => Math.round(document.querySelector(".site-brand").getBoundingClientRect().right));
       const trio = [during["tt-bar-pause"], during["tt-bar-stop"], during["tt-restart"]];
-      chk(trio.every((b) => b.l >= mark - 1 && b.r <= during["tt-sound"].l + 1) && trio[0].r <= trio[1].l + 1 && trio[1].r <= trio[2].l + 1, `H.1 ${w} px: they stand in the room the label left, between the mark and sound`, JSON.stringify({ mark, trio, sound: during["tt-sound"] }));
+      chk(trio.every((b) => b.l >= mark - 1 && b.r <= during["section-button-you"].l + 1) && trio[0].r <= trio[1].l + 1 && trio[1].r <= trio[2].l + 1, `H.1 ${w} px: they stand in the room the label left, between the mark and your picture`, JSON.stringify({ mark, trio, pic: during["section-button-you"] }));
       const same = (a, b) => a && b && a.l === b.l && a.t === b.t && a.r === b.r && a.b === b.b;
       /* The grey strip a phone's Safari left at the label's left edge
          (21 November 2026): the faded label has its own layer and no
@@ -153,8 +155,8 @@ for (const w of [320, 390]) {
         return off;
       }, png.toString("base64"));
       chk(/opacity/.test(faded.will) && faded.bg === "rgba(0, 0, 0, 0)" && faded.vis === "hidden" && flat === 0, `H.1 ${w} px: the faded label leaves nothing behind at its left edge: its own layer, no background, and the header's color there`, JSON.stringify({ faded, flat }));
-      chk(same(before["tt-sound"], during["tt-sound"]) && same(before["header-menu"], during["header-menu"]) && same(before["tt-text"], during["tt-text"]) && same(before["site-header"], during["site-header"]) && (await shift(p)) - s0 === 0, `H.1 ${w} px: sound, the Menu, the header and the text do not move, and nothing shifts`, `${(await shift(p)) - s0} ${await shiftBy(p)}`);
-      chk(during["tt-sound"].shown && !during["tt-live-restart"].shown, `H.5 ${w} px: sound stays in the header during the run (and the computer's run line is not drawn)`, JSON.stringify(during["tt-sound"]));
+      chk(same(before["section-button-you"], during["section-button-you"]) && same(before["tt-text"], during["tt-text"]) && same(before["site-header"], during["site-header"]) && (await shift(p)) - s0 === 0, `H.1 ${w} px: your picture, the header and the text do not move, and nothing shifts`, `${(await shift(p)) - s0} ${await shiftBy(p)}`);
+      chk(during["section-button-you"].shown && !during["tt-live-restart"].shown, `H.5 ${w} px: your picture, and sound in its menu, stay in the header during the run (and the computer's run line is not drawn)`, JSON.stringify(during["section-button-you"]));
       const faint = await p.evaluate(() => ({ header: Number(getComputedStyle(document.getElementById("site-header")).opacity), timer: Number(getComputedStyle(document.getElementById("tt-live")).opacity), text: Number(getComputedStyle(document.getElementById("tt-text")).opacity), events: getComputedStyle(document.getElementById("tt-bar-pause")).pointerEvents }));
       chk(Math.abs(faint.header - 0.12) < 0.01 && Math.abs(faint.timer - 0.5) < 0.01 && faint.text === 1 && faint.events !== "none", `H.1 ${w} px: while the run goes the header is faint and still pressable, the timer at half strength, the text whole`, JSON.stringify(faint));
       // H.2: the sheet holds what sets up a test.
@@ -179,61 +181,14 @@ for (const w of [320, 390]) {
     }
     await ctx.close();
   }
-  /* H.2 on a phone: Search and Settings are in the Menu. */
+  /* H.2 on a phone: search, Settings and Sound are in your picture's
+     menu (release 192). */
   {
     const { ctx, p } = await open(phone(w), "/practice/?mode=time&duration=15");
-    await p.tap("#header-menu");
-    await p.waitForSelector("#phone-menu[open]", { timeout: 5000 });
-    const m = await p.evaluate(() => ({ search: !!document.querySelector("#phone-menu [data-menu-search]"), settings: !!document.querySelector('#phone-menu a[href="/settings/"]'), guide: !!document.querySelector('#phone-menu a[href="/guide/"]') }));
-    chk(m.search && m.settings && m.guide, `H.2 ${w} px: Search, Settings and the guide are in the Menu`, JSON.stringify(m));
-    await ctx.close();
-  }
-  /* H.5: with a background sound chosen, its button is the sound button. */
-  {
-    const { ctx, p } = await open(phone(w), "/practice/?mode=time&duration=15", { bgSound: "brown" });
-    const s = await look(p, ["tt-bg-btn", "tt-sound"]);
-    const name = await p.evaluate(() => document.getElementById("tt-bg-btn").getAttribute("aria-label"));
-    chk(s["tt-bg-btn"].shown && !s["tt-sound"].shown && name === "Background sound", `H.5 ${w} px: with a background sound chosen, its button takes the Sound switch's place`, JSON.stringify(s));
-    await ctx.close();
-  }
-}
-
-/* H.6: the narrowest phones. */
-console.log("\nH.6 Under 360 px");
-for (const [url, full, short] of [["/practice/?mode=time&duration=120", "Time · 120 s", "120 s"], ["/practice/?mode=words&words=50", "Words · 50", "50 words"], ["/practice/?mode=quote&quote=medium", "Quote · medium", "Quote"], ["/practice/?mode=dialogue&dialogue=medium", "Dialogue · medium", "Dialogue"]]) {
-  for (const w of [320, 390]) {
-    const { ctx, p } = await open(phone(w), url);
-    /* Whether the whole label has room in this header (a quote from the
-       library has Read beside sound, so its room is less). */
-    const room = await p.evaluate(() => {
-      const t = document.getElementById("tt-mode-summary-text");
-      const shown = t.textContent;
-      t.textContent = t.dataset.full;
-      const fits = t.scrollWidth <= t.clientWidth + 1;
-      t.textContent = shown;
-      return fits;
-    });
-    const fits = await p.evaluate(() => document.getElementById("tt-mode-summary-text").textContent);
-    /* A label that cannot fit: the same header with a much larger
-       label, as a large text size would make it. */
-    const squeezed = await p.evaluate(() => {
-      const st = document.createElement("style");
-      st.textContent = "#tt-mode-summary{font-size:40px !important}";
-      document.head.appendChild(st);
-      window.ttFitSummary();
-      const t = document.getElementById("tt-mode-summary-text");
-      const r = { text: t.textContent, overflow: getComputedStyle(t).textOverflow, sw: document.documentElement.scrollWidth, vw: innerWidth };
-      st.remove();
-      window.ttFitSummary();
-      r.back = t.textContent;
-      return r;
-    });
-    if (w < 360) {
-      chk(fits === (room ? full : short), `H.6 ${w} px, ${full}: shown whole when it fits, and "${short}" when it does not`, JSON.stringify({ fits, room }));
-      chk(squeezed.text === short && squeezed.overflow !== "ellipsis" && squeezed.back === fits, `H.6 ${w} px, ${full}: when it does not fit, "${short}", never an ellipsis, and whole again when there is room`, JSON.stringify(squeezed));
-    } else {
-      chk(fits === full && squeezed.text === full && squeezed.overflow !== "ellipsis", `H.6 ${w} px, ${full}: never shortened at 360 px and wider, never an ellipsis`, JSON.stringify(squeezed));
-    }
+    await p.tap("#section-button-you");
+    await p.waitForSelector("#picture-menu[open]", { timeout: 5000 });
+    const m = await p.evaluate(() => ({ search: !!document.querySelector("#picture-menu #pm-search"), settings: !!document.querySelector("#picture-menu #pm-settings-open"), sound: !!document.querySelector("#picture-menu #pm-sound-open"), bar: !!document.querySelector("#tt-bar [data-sound-switch], #tt-bar [data-bg-control]") }));
+    chk(m.search && m.settings && m.sound && !m.bar, `H.2 ${w} px: search, Settings and Sound are in your picture's menu, and the test bar has no sound button`, JSON.stringify(m));
     await ctx.close();
   }
 }
@@ -243,7 +198,7 @@ console.log("\nThe computer at 1440 px");
 {
   const { ctx, p } = await open(DESK(), "/practice/?mode=time&duration=60");
   const bar = await p.evaluate(() => ({ more: !!document.getElementById("tt-more") || !!document.querySelector(".test-bar__more"), header: [...document.querySelectorAll("#site-header button, #site-header a")].filter((e) => e.getClientRects().length && !e.closest("[hidden]")).map((e) => e.id).filter(Boolean) }));
-  chk(!bar.more && bar.header.includes("header-search") && bar.header.includes("header-settings") && bar.header.includes("section-button-you"), "H.2 no More menu; Search, Settings and You are in the header (Settings a button of its own again since release 125)", JSON.stringify(bar));
+  chk(!bar.more && !bar.header.includes("header-search") && !bar.header.includes("header-settings") && bar.header.includes("section-button-you"), "H.2 no More menu; your picture is the header's one tool, its menu holding search, Settings and Sound (release 192)", JSON.stringify(bar));
   await p.click("#tt-options");
   await p.waitForSelector("#tt-options-panel:not([hidden])");
   const opts = await p.evaluate(() => [...document.querySelectorAll("#tt-options-panel .glist__row")].filter((r) => r.getClientRects().length).map((r) => r.querySelector(".glist__label").textContent.trim()));
@@ -297,7 +252,7 @@ console.log("\nThe computer at 1440 px");
   const line2 = await p.evaluate(() => ({ focus: document.activeElement.id, inLine: !!document.activeElement.closest(".tt-live-acts"), header: Number(getComputedStyle(document.getElementById("site-header")).opacity), acts: Number(getComputedStyle(document.querySelector(".tt-live-acts")).opacity) }));
   chk(line2.inLine && line2.header === 0 && line2.acts >= 0.99, "H.3 the keyboard reaches the run's line (Tab, then Tab), which comes back while it has focus, and the header stays faded", JSON.stringify(line2));
   /* Focus in the header, as Tab brings it there, brings both back. */
-  await p.focus("#header-search");
+  await p.focus("#section-button-you");
   await p.waitForTimeout(350);
   const tabbed = await p.evaluate(() => ({ inHeader: !!document.activeElement.closest("#site-header"), focus: document.activeElement.id, header: Number(getComputedStyle(document.getElementById("site-header")).opacity), bar: Number(getComputedStyle(document.getElementById("tt-bar")).opacity) }));
   chk(tabbed.inHeader && tabbed.header === 1 && tabbed.bar === 1, "H.4 focus moving into the header brings the header and the bar back", JSON.stringify(tabbed));

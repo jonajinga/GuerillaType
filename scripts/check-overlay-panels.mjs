@@ -161,10 +161,11 @@ async function closeWith(p, how) {
 
 /* The ways in. Each answers the kind it should open. */
 const WAYS = {
-  /* Settings is the header's icon button beside You since release 125
-     (a link of You's panel from N6 until then). */
-  async headerSettings(p) { await p.click("#header-settings"); return "settings"; },
-  async headerStats(p) { await p.click("#section-button-you"); await showInPanel(p, '.section-panel a.section-panel__link[href="/stats/"]'); await p.click('.section-panel a.section-panel__link[href="/stats/"]'); return "stats"; },
+  /* Since release 192: your picture, then Settings, which opens a small
+     window, then All settings at its foot (the header's icon button
+     from release 125 until then). */
+  async headerSettings(p) { await openSettingsWindow(p); await p.click("#pm-settings [data-pm-all]"); return "settings"; },
+  async headerStats(p) { await p.click("#section-button-you"); await p.waitForSelector("#picture-menu[open]"); await p.click('#picture-menu a.pm-row[href="/stats/"]'); return "stats"; },
   async search(p) {
     await p.keyboard.press("Control+k");
     await p.waitForSelector("#site-search[open]");
@@ -174,8 +175,15 @@ const WAYS = {
     return "settings";
   },
   async altS(p) { await p.keyboard.press("Alt+s"); return "stats"; },
-  async phoneMenuSettings(p) { await p.click("#header-menu"); await p.click('#phone-menu a[href="/settings/"]'); return "settings"; },
+  async phoneMenuSettings(p) { await openSettingsWindow(p); await p.click("#pm-settings [data-pm-all]"); return "settings"; },
 };
+async function openSettingsWindow(p) {
+  await p.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
+  if (!(await p.evaluate(() => document.getElementById("picture-menu").open))) await p.click("#section-button-you");
+  await p.waitForSelector("#picture-menu[open] #pm-settings-open");
+  await p.click("#pm-settings-open");
+  await p.waitForSelector("#pm-settings[open] [data-pm-all]");
+}
 
 /* ── A. every way in, on four pages ─────────────────────────────────── */
 console.log("\nA. every way in opens the dialog without leaving the page");
@@ -276,10 +284,11 @@ for (const [name, url] of [["a timed test", "/practice/?mode=time&duration=15"],
 console.log("\nC. links to a part open there, with focus there");
 {
   const { ctx, p } = await open("/practice/");
-  /* You's menu has Sound settings, a link to that part (the test's
-     More, whose Settings row went to While you type, went in release 80). */
+  /* The Sound window of your picture's menu ends in Sound settings, a
+     link to that part (release 192). */
   await p.click("#section-button-you");
-  await p.click('#section-panel-you a[href="/settings/#sound"]');
+  await p.click("#pm-sound-open");
+  await p.click("#pm-sound [data-pm-all]");
   await ready(p, "settings");
   await p.waitForTimeout(400);
   const s = await p.evaluate(() => {
@@ -290,17 +299,19 @@ console.log("\nC. links to a part open there, with focus there");
     return { path: location.pathname, hash: location.hash, inRow: !!(a && a.closest("#gt-panel")), focus: a && (a.id || a.className), top: Math.round(r.top - sc.top), h: sc.height };
   });
   /* Since release 128 the group's page itself: /settings/sound/. */
-  chk(s.path === "/settings/sound/" && s.focus === "sound-title" && s.inRow && s.top >= -4 && s.top < s.h / 2, "You's Sound settings opens Settings at Sound's page, with focus on its title in the dialog", JSON.stringify(s));
+  /* A link to Sound's page (release 192), not to a part of Settings' list:
+     focus is on the dialog's title or the group's. */
+  chk(s.path === "/settings/sound/" && ["sound-title", "gt-panel-title"].includes(s.focus) && s.inRow && s.top >= -4 && s.top < s.h / 2, "the Sound window's Sound settings opens Settings at Sound's page, with focus on a title in the dialog", JSON.stringify(s));
   await closeWith(p, "esc");
   const f = await p.evaluate(() => document.activeElement && document.activeElement.id);
-  chk(f === "section-button-you", "closed, focus is back on You (the panel its link was in has closed)", f);
+  chk(f === "section-button-you", "closed, focus is back on your picture (the menu its link was in has closed)", f);
   await ctx.close();
 }
 {
   const { ctx, p } = await open("/practice/");
   await p.click("#section-button-you");
-  await showInPanel(p, '.section-panel a.section-panel__link[href="/stats/#achievements-grid"]');
-  await p.click('.section-panel a.section-panel__link[href="/stats/#achievements-grid"]');
+  await p.waitForSelector("#picture-menu[open]");
+  await p.click('#picture-menu a.pm-row[href="/stats/#achievements-grid"]');
   await ready(p, "stats");
   await p.waitForTimeout(500);
   const s = await p.evaluate(() => {
@@ -323,10 +334,10 @@ console.log("\nC. links to a part open there, with focus there");
   const { ctx, p } = await open("/practice/");
   await WAYS.headerSettings(p);
   await ready(p, "settings");
-  const during = await p.evaluate(() => document.getElementById("section-panel-you").hidden);
+  const during = await p.evaluate(() => !document.getElementById("picture-menu").open && !document.getElementById("pm-settings").open);
   await closeWith(p, "esc");
-  const after = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-you").hidden, focus: document.activeElement && document.activeElement.id }));
-  chk(during && after.hidden && after.focus === "header-settings", "the header's Settings opens Settings with no panel open, and focus comes back to the button", JSON.stringify({ during, after }));
+  const after = await p.evaluate(() => ({ hidden: !document.getElementById("picture-menu").open, focus: document.activeElement && document.activeElement.id }));
+  chk(during && after.hidden && after.focus === "section-button-you", "All settings opens Settings with the menu and its window closed, and focus comes back to your picture", JSON.stringify({ during, after }));
   await ctx.close();
 }
 
@@ -337,10 +348,10 @@ console.log("\nC. links to a part open there, with focus there");
   const { ctx, p } = await open("/practice/");
   if (await p.$('meta[name="gt-api"]')) {
     await p.click("#section-button-you");
-    await Promise.all([p.waitForURL((u) => u.pathname === "/you/account/", { timeout: 15000 }), p.click('#section-panel-you a[href="/you/account/"]')]);
+    await Promise.all([p.waitForURL((u) => u.pathname === "/you/account/", { timeout: 15000 }), p.click("#picture-menu #header-signin")]);
     await p.waitForFunction(() => { const a = document.getElementById("account-signed-out"), b = document.getElementById("account-signed-in"); return a && b && (a.hidden !== b.hidden); }, null, { timeout: 8000 }).catch(() => {});
     const s = await p.evaluate(() => ({ path: location.pathname, dialog: !!document.querySelector("dialog[open]"), painted: !document.getElementById("account-signed-out").hidden || !document.getElementById("account-signed-in").hidden }));
-    chk(s.path === "/you/account/" && !s.dialog && s.painted, "accounts on: Account opens the account's page, wired", JSON.stringify(s));
+    chk(s.path === "/you/account/" && !s.dialog && s.painted, "accounts on: Sign in in your picture's menu opens the account's page, wired", JSON.stringify(s));
   }
   await ctx.close();
 }
@@ -388,7 +399,8 @@ console.log("\nF. a middle click and a Ctrl click open a new tab");
 {
   const { ctx, p } = await open("/practice/");
   for (const [how, opts] of [["a middle click", { button: "middle" }], ["a Ctrl click", { modifiers: ["Control"] }]]) {
-    const link = "#header-settings";
+    const link = "#pm-settings [data-pm-all]";
+    await openSettingsWindow(p);
     const href = await p.$eval(link, (a) => a.getAttribute("href"));
     const [tab] = await Promise.all([ctx.waitForEvent("page", { timeout: 8000 }).catch(() => null), p.click(link, opts)]);
     /* A new tab starts as about:blank, whose load is over at once: wait

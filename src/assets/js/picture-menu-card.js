@@ -1,0 +1,54 @@
+/* The card at the top of your picture's menu (release 192;
+   partials/nav/picture-menu.njk), with accounts.
+
+   Signed in: your picture, your codename after your rank's insignia and
+   name, with your flag where you wear one (social/rank-tag.js), and
+   your level under it. Signed out: your picture, "Signed out", and your
+   level. Either way your coins: the coin's drawing, named GuerillaCoin
+   for a screen reader, and the number (the owner's standing rule of
+   November 28, 2026: never the word beside the number).
+
+   Everything is read from this browser, as You's head reads it
+   (pages/you-head.js): the open profile, and the session cache for the
+   handle. The coins are the Supply Depot's own count: the account
+   service's purse once the Trading Post has been opened
+   (social/trade-sync.js), and otherwise the ledger worked out from the
+   profile (engine/depot.js). */
+
+import { getActive } from "./profiles.js";
+import { mainTrack } from "./engine/skill-summary.js";
+import { fillDisc } from "./social/person.js";
+import { shownPicture } from "./social/my-picture.js";
+import { readSessionCache } from "./util/session-cache.js";
+import { myWorn } from "./social/my-outfit.js";
+import { rankOfLevel } from "./engine/rank.js";
+import { setCodename } from "./social/rank-tag.js";
+import { ledgerOf } from "./engine/depot.js";
+import { keptPurse } from "./social/trade-sync.js";
+
+export function paintCard(root = document) {
+  const card = root.querySelector("[data-pm-card]");
+  if (!card) return;
+  const disc = card.querySelector("[data-pm-disc]");
+  const name = card.querySelector("[data-pm-name]");
+  const sub = card.querySelector("[data-pm-sub]");
+  const coins = card.querySelector("[data-pm-coins]");
+  const p = getActive();
+  const s = readSessionCache();
+  const handle = (document.documentElement.hasAttribute("data-signed-in") && s && s.user && s.user.handle) || "";
+  const tid = p && mainTrack(p);
+  const cur = tid && p.skill && p.skill.tracks && p.skill.tracks[tid] && p.skill.tracks[tid].cur;
+  const rank = cur && cur.l >= 1 ? rankOfLevel(cur.l) : null;
+  try { fillDisc(disc, handle, shownPicture(), rank && rank.n, myWorn(p)); } catch {}
+  if (handle) setCodename(name, handle, rank && rank.n);
+  else name.textContent = "Signed out";
+  sub.textContent = cur && cur.l >= 1 ? `Level ${cur.l.toLocaleString("en-US")}` : "";
+  sub.hidden = !sub.textContent;
+  let n = 0;
+  try {
+    const purse = keptPurse();
+    n = purse ? purse.coins : (p ? ledgerOf(p).balance : 0);
+  } catch {}
+  coins.textContent = Number(n || 0).toLocaleString("en-US");
+  card.setAttribute("data-painted", "");
+}

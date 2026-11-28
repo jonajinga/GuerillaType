@@ -3,28 +3,24 @@
 
     From 768 px: the mark and the name, the section buttons (Practice,
     then, with accounts, Compete, Library, Play and Learn: release 125,
-    in the owner's order since release 188;
-    plain words since the Apple way of 22 November 2026, with no arrow
-    and no underline, the current one in the full ink and semibold),
-    then two tools at the right and no more: Search and You (N6, the
-    owner's answer of 13 November 2026, which reverses the requests of
-    7 and 13 November for buttons of their own). Each section button,
-    You included, opens a panel of links on a click (the disclosure
-    pattern: a button that shows a list of links, not an ARIA menu);
-    with a mouse a section's opens when the pointer rests on it, as
-    Apple's do (the owner, 22 November 2026; nav.js). You's panel also holds what the header's own buttons
-    used to: Settings (a link, which opens Settings over the page,
-    panel-links.js), then Sound and Dark theme, each a switch that one
-    press works, and under each a link to its group in Settings, where
-    everything the old Sound and Theme panels offered still is.
+    in the owner's order since release 188; plain words since the Apple
+    way of 22 November 2026, with no arrow and no underline, the current
+    one in the full ink and semibold), then your picture at the right.
+    Each section button opens a panel of links on a click (the
+    disclosure pattern: a button that shows a list of links, not an
+    ARIA menu); with a mouse a section's opens when the pointer rests on
+    it, as Apple's do (the owner, 22 November 2026; nav.js).
 
-    Below 768 px: the mark and the name, Search, your picture, which
-    opens You's page (23 November 2026), and the Menu button at the top
-    right, which opens the phone menu (decision 5). On the pages
-    with a typing test, the test's controls take the middle of the row,
-    the name gives way to them, and Search and your picture are in the
-    menu (You's links). With accounts on and
-    signed out, a labeled Sign in comes first among the tools (release 106).
+    Below 768 px: the mark and the name, and your picture at the right;
+    the sections are the bottom bar's tabs. On the pages with a typing
+    test, the test's controls take the middle of the row and the name
+    gives way to them.
+
+    Your picture is the header's one tool at every width (release 192,
+    the owner's design of November 28, 2026): it opens your menu, with
+    search, Settings and Sound, and what is yours
+    (partials/nav/picture-menu.njk). Search, the Settings gear, Sign in
+    and the phone's Menu button left the header with it.
 
     The header never scrolls away, during a run or otherwise: letting it
     go moved the page when a run began. From 768 px, on a page with a
@@ -50,17 +46,8 @@
     filled button of release 125 (Start typing, Next lesson) is the
     first of the large places now.
 
-    `end` is You's panel, among the tools at the right, as before: it
-    hangs from its button's right edge, its groups as columns, and adds
-    the rows that follow, always in view: Settings (marked panelTool in
-    the data; it opens over the page, panel-links.js), then the two
-    switches and the link under each. A switch is a button, so the
-    panel stays open when it is pressed; its class makes it one of the
-    rows the arrow keys move through (nav.js). Both switches are the
-    phone menu's: Sound is the preference soundMuted
-    (util/sound-switch.js; nav.js works every [data-sound-switch]), and
-    Dark theme is main.js's toggleTheme, kept in step by nav.js on every
-    [data-theme-switch]. -#}
+    You is not a section of this row: your picture, at the right, opens
+    a menu of its own (release 192, partials/nav/picture-menu.njk). -#}
 {%- macro panelRow(i, url, kind) -%}
                   <li class="section-panel__row{% if kind %} section-panel__row--{{ kind }}{% endif %}"{% if i.id %} data-nav-item="{{ i.id }}"{% endif %}{% if i.only == "group" %} data-group-only{% endif %}>
                     <a class="section-panel__link" href="{{ i.href }}"{% if i.id == "next-lesson" %} data-next-lesson{% endif %}{% if url == i.href %} aria-current="page"{% endif %}>{{ i.label }}{% if kind == "last" %}{% inlineSvg "chevron-right" %}{% endif %}</a>
@@ -70,10 +57,10 @@
                     {%- if i.note == "account" %}<span class="section-panel__note" data-account-line hidden>Signed in as <strong data-account-handle></strong></span>{% endif %}
                   </li>
 {%- endmacro -%}
-{%- macro sectionPanel(s, url, end) -%}
+{%- macro sectionPanel(s, url) -%}
           {%- set pn = s.page.panel -%}
           {%- set lead = pn.lead -%}
-          <div class="section-panel section-panel--{{ pn.groups.length if pn.groups else 1 }}{% if pn.blocks %} section-panel--cols{% endif %}{% if end %} section-panel--end{% else %} section-panel--wide{% endif %}" id="section-panel-{{ s.id }}" data-section-panel hidden>
+          <div class="section-panel section-panel--{{ pn.groups.length if pn.groups else 1 }}{% if pn.blocks %} section-panel--cols{% endif %} section-panel--wide" id="section-panel-{{ s.id }}" data-section-panel hidden>
             <div class="section-panel__inner">
             {#- Release 188 (the owner, November 28, 2026: quieter menus): a
                 section of the row shows its two large places, a short list
@@ -117,7 +104,7 @@
                 <p class="section-panel__label" id="section-group-{{ s.id }}-{{ g.id }}">{{ g.label }}</p>
                 <ul class="section-panel__list" aria-labelledby="section-group-{{ s.id }}-{{ g.id }}">
                   {%- for i in g.items %}
-{{ panelRow(i, url, "" if end else "small") }}
+{{ panelRow(i, url, "small") }}
                   {%- endfor %}
                 </ul>
               </div>
@@ -125,26 +112,6 @@
             </div>
             {%- endif %}
             </div>
-            {%- if end %}
-            <ul class="section-panel__list section-panel__list--tools" aria-label="Sound and theme">
-              {%- for i in pn.tools %}
-              <li class="section-panel__row"><a class="section-panel__link" href="{{ i.href }}"{% if url == i.href %} aria-current="page"{% endif %}>{{ i.label }}</a></li>
-              {%- endfor %}
-              <li class="section-panel__row">
-                <button type="button" class="section-panel__link section-panel__switch" id="header-sound" role="switch" aria-checked="false" data-sound-switch>
-                  <span>Sound</span><span class="switch__track" aria-hidden="true"></span>
-                </button>
-              </li>
-              <li class="section-panel__row"><a class="section-panel__link" href="/settings/#sound">Sound settings</a></li>
-              <li class="section-panel__row">
-                <button type="button" class="section-panel__link section-panel__switch" id="header-theme" role="switch" aria-checked="false" data-theme-switch
-                        onclick="window.toggleTheme && window.toggleTheme()">
-                  <span>Dark theme</span><span class="switch__track" aria-hidden="true"></span>
-                </button>
-              </li>
-              <li class="section-panel__row"><a class="section-panel__link" href="/settings/#theme">Look settings</a></li>
-            </ul>
-            {%- endif %}
           </div>
 {%- endmacro -%}
 <header class="site-header" id="site-header">
@@ -184,75 +151,25 @@
                   {% if here == s.id %}aria-current="true"{% endif %}>
             <span class="section-nav__label" data-text="{{ s.label }}">{{ s.label }}</span>
           </button>
-{{ sectionPanel(s, page.url, false) }}
+{{ sectionPanel(s, page.url) }}
         </li>
         {%- endif %}{% endfor %}
       </ul>
     </nav>
 
+    {#- Your picture, the header's only tool at every width (release 192,
+        the owner's design of November 28, 2026, "Your picture opens what
+        is yours"). Search, Settings, Sound, Sign in and the phone's Menu
+        button are in the menu it opens (partials/nav/picture-menu.njk,
+        picture-menu.js). It shows your picture, or your handle's first
+        letter, drawn before the first paint (you-early.njk,
+        social/you-button.js), and a generic picture before there is one.
+        The inbox's dot is on it (social/notice-dot.js). -#}
     <div class="site-header__tools">
-      {%- if site.accounts.enabled and page.url != "/you/account/" %}
-      {#- Sign in, by name, at every width while signed out (the owner,
-          21 November 2026, replacing N7's rule; release 106). It carries
-          the page it was pressed on, so signing in ends back here
-          (account-panel.js, returnPath). Signed in, it is gone before
-          the first paint (html[data-signed-in]). On a phone page with a
-          typing test it gives way to the test's controls, as Search does. -#}
-      <a class="header-signin-link" id="header-signin" href="/you/account/?from={{ page.url | urlencode }}" data-signed-out-only>Sign in</a>
-      {%- endif %}
-      {#- The shortcut is written for a PC; nav.js says ⌘K on a Mac. -#}
-      <button type="button" class="header-button header-search" id="header-search" aria-label="Search" data-tip="Search (Ctrl K)" data-shortcut-tip
-              onclick="window.openSearch && window.openSearch()">
-        {% inlineSvg "search" %}
-        <span class="header-search__label" aria-hidden="true">Search</span>
-        <kbd class="header-search__key" aria-hidden="true" data-shortcut-key>Ctrl K</kbd>
-      </button>
-      {#- Settings, an icon button of its own beside You (release 125,
-          the owner, 22 November 2026, reversing N6's "two tools and no
-          more" for it), and beside the Menu button on a phone. A plain
-          link: panel-links.js opens Settings over the page. -#}
-      {%- for i in navigation.headerButtons %}
-      <a class="header-button header-link" id="header-{{ i.headerButton }}" data-header-link href="{{ i.href }}" aria-label="{{ i.label }}" data-tip="{{ i.label }}"{% if page.url == i.href %} aria-current="page"{% endif %}>
-        {% inlineSvg i.headerButton %}
-      </a>
-      {%- endfor %}
-      {#- You: its section's panel from an icon button, anchored to the
-          button's right edge. -#}
-      {%- for s in navigation.sections %}{% if s.tool %}
-      <div class="section-nav__item header-tool" data-section="{{ s.id }}">
-        <button type="button" class="header-button header-tool__button" id="section-button-{{ s.id }}" aria-label="{{ s.label }}" data-tip="{{ s.label }}"
-                aria-expanded="false" aria-controls="section-panel-{{ s.id }}" data-section-button
-                {% if here == s.id %}aria-current="true"{% endif %}
-                {% if s.id == "you" %}data-you-button{% endif %}>
-          {#- Your picture, or your handle's first letter when signed in
-              without one, in place of the icon (release 41b, 41b.1):
-              partials/nav/you-early.njk and social/you-button.js. -#}
-          {%- if s.id == "you" %}<span class="you-icon" data-you-icon>{% if site.accounts.enabled %}<span class="header-signin__in">{% inlineSvg s.icon %}</span><span class="header-signin__on">{% inlineSvg "user-check" %}</span>{% else %}{% inlineSvg s.icon %}{% endif %}</span><span class="you-disc" data-you-nav aria-hidden="true"></span>{% else %}{% inlineSvg s.icon %}{% endif %}
-          {%- if s.id == "you" and site.accounts.enabled %}<span class="notice-dot" data-notice-dot hidden></span>{% endif %}
-        </button>
-{{ sectionPanel(s, page.url, true) }}
-      </div>
-      {%- endif %}{% endfor %}
-      {#- Your picture on a phone (the owner, 23 November 2026: "front
-          page and front of mind"; plans/boards.md, "Your picture, front
-          and center"): below 768 px, before Menu, a link to You's page
-          that shows your picture, drawn before the first paint as the
-          computer's You button is (you-early.njk, social/you-button.js).
-          The Settings gear gives it the room: on a phone Settings is on
-          You's page and in the menu. On a page with a typing test it gives
-          way to the test's controls, as Search does. Its name is You, as the computer's
-          button's is, and the inbox's dot is on it (social/notice-dot.js). -#}
-      <a class="header-button header-you" id="header-you" href="/menu/you/" aria-label="You" data-tip="You" data-you-phone{% if page.url == "/menu/you/" %} aria-current="page"{% endif %}>
+      <button type="button" class="header-button header-pic" id="section-button-you" aria-label="You" data-tip="You"
+              aria-haspopup="dialog" aria-expanded="false" aria-controls="picture-menu" data-you-button data-picture-open
+              {% if here == "you" %}aria-current="true"{% endif %}>
         <span class="you-icon" data-you-icon>{% if site.accounts.enabled %}<span class="header-signin__in">{% inlineSvg "circle-user" %}</span><span class="header-signin__on">{% inlineSvg "user-check" %}</span>{% else %}{% inlineSvg "circle-user" %}{% endif %}</span><span class="you-disc" data-you-nav aria-hidden="true"></span>
-        {%- if site.accounts.enabled %}<span class="notice-dot" data-notice-dot hidden></span>{% endif %}
-      </a>
-      {#- The phone menu's button, below 768 px (nav.js opens the menu
-          from every [data-menu-open] and says so on it). Since release
-          125 the menu holds You's links, so a notice waiting in the
-          inbox shows as a dot here (social/notice-dot.js). -#}
-      <button type="button" class="header-button header-menu" id="header-menu" aria-label="Menu" data-tip="Menu"
-              aria-expanded="false" aria-controls="phone-menu" data-menu-open data-menu-button>
-        {% inlineSvg "menu" %}
         {%- if site.accounts.enabled %}<span class="notice-dot" data-notice-dot hidden></span>{% endif %}
       </button>
     </div>

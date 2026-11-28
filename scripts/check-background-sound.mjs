@@ -44,11 +44,11 @@
    With a built site (_site; this gate serves it itself, with ranges):
      H. A new visitor: no button, no request under /assets/audio/, no
         AudioContext, on the practice page and in the reader.
-     I. Settings, opened over the test from You's menu: Sound holds the key
+     I. Settings, opened over the test from your picture's menu: Sound holds the key
         sound and the background sound, each with its own volume;
         choosing Brown noise and Play plays it; the background's gain follows its volume while
-        the key sounds' does not move; the button beside Restart shows it
-        playing, with a name; Pause pauses it.
+        the key sounds' does not move; the button in the bottom corner (the test bar's until
+        release 192) shows it playing, with a name; Pause pauses it.
      J. A page reached with no press on the way (an address typed): a
         sound made in the browser waits, with no AudioContext made, and
         the button offers it; one press plays it. Back from another page
@@ -377,7 +377,7 @@ const STATE = async (p) => p.evaluate(async () => {
   const out = { ctxs: (window.__ctxs || []).length, ctxState: window.__ctxs && window.__ctxs[0] ? window.__ctxs[0].state : null };
   if (eng) { const m = await import(eng); Object.assign(out, m.bgState()); out.track = out.track ? out.track.id : null; }
   if (acu) { const a = await import(acu); const c = a.existingContext(); if (c) { out.bgGain = a.bgOutput(c).gain.value; out.keyGain = a.keyOutput(c).gain.value; } }
-  const btn = document.getElementById("tt-bg-btn");
+  const btn = document.querySelector(".bg-float");
   if (btn) out.btn = { shown: !!btn.getClientRects().length, pressed: btn.getAttribute("aria-pressed"), offer: btn.hasAttribute("data-bg-offer"), name: btn.getAttribute("aria-label") };
   const el = [...document.querySelectorAll("audio")].concat(window.__bgAudio || []);
   return out;
@@ -386,7 +386,7 @@ const STATE = async (p) => p.evaluate(async () => {
    plays the sound (J), without any call from the gate. */
 const DECIDED = () => {
   const look = () => {
-    const b = document.getElementById("tt-bg-btn");
+    const b = document.querySelector(".bg-float");
     if (b && (b.hasAttribute("data-bg-offer") || b.getAttribute("aria-pressed") === "true")) { console.log("gate:bg-decided"); return true; }
     return false;
   };
@@ -395,12 +395,14 @@ const DECIDED = () => {
 };
 const until = async (p, fn, ms = 8000) => { const t = Date.now(); let s; while (Date.now() - t < ms) { s = await STATE(p); if (fn(s)) return s; await p.waitForTimeout(150); } return s; };
 
-/* Settings over the test, at Sound: the header's Settings button (You's
-   menu's Settings link until release 125), then
-   the Sound group in Settings' list (panels.js opens Settings over the
-   page). The test's More, which held a Settings row, went in release 80. */
+/* Settings over the test, at Sound: since release 192 your picture,
+   Settings, and All settings at the window's foot (the header's Settings
+   button from release 125 until then), then the Sound group in
+   Settings' list (panels.js opens Settings over the page). */
 async function openSound(p) {
-  await p.click("#header-settings");
+  await p.click("#section-button-you");
+  await p.click("#pm-settings-open");
+  await p.click("#pm-settings [data-pm-all]");
   await p.waitForSelector("#gt-panel[open][data-panel='settings'][data-ready]", { timeout: 15000 });
   await p.click("#gt-panel [data-settings-group='sound']");
   await p.waitForSelector("#gt-panel #pref-bgSound", { state: "visible", timeout: 10000 });
@@ -454,14 +456,14 @@ console.log("\nI. Settings, over the test");
   chk(/Pause/.test(toggle), "Settings offers Pause while it plays", toggle);
   await p.keyboard.press("Escape"); await p.keyboard.press("Escape");
   s = await STATE(p);
-  chk(s.btn.shown && s.btn.pressed === "true" && s.btn.name === "Background sound", "the button beside Restart shows it playing, named Background sound", JSON.stringify(s.btn));
-  await p.click("#tt-bg-btn");
+  chk(s.btn.shown && s.btn.pressed === "true" && s.btn.name === "Background sound", "the button in the bottom corner shows it playing, named Background sound", JSON.stringify(s.btn));
+  await p.click(".bg-float");
   s = await until(p, (x) => x.status === "paused");
   chk(s.status === "paused" && s.btn.pressed === "false", "the button pauses it", JSON.stringify({ status: s.status, btn: s.btn }));
   await p.waitForTimeout(1200);
   s = await STATE(p);
   chk(s.ctxState === "suspended", "with nothing playing and the key sounds off, the audio rests", s.ctxState);
-  await p.click("#tt-bg-btn");
+  await p.click(".bg-float");
   s = await until(p, (x) => x.status === "playing");
   chk(s.status === "playing", "and plays it again", s.status);
   /* J. across pages */
@@ -483,9 +485,9 @@ console.log("\nI. Settings, over the test");
   s = await STATE(p);
   chk(s.ctxs === 0 && s.status !== "playing", "reached by an address typed, with no press on the way, the next page plays nothing by itself and makes no AudioContext", JSON.stringify({ ctxs: s.ctxs, status: s.status }));
   chk(s.btn.shown && s.btn.pressed === "false" && s.btn.offer, "its button offers the sound again", JSON.stringify(s.btn));
-  const tip = await p.getAttribute("#tt-bg-btn", "data-tip");
+  const tip = await p.getAttribute(".bg-float", "data-tip");
   chk(/Brown noise was playing\. Press to play it again\./.test(tip), "and says so", tip);
-  await p.click("#tt-bg-btn");
+  await p.click(".bg-float");
   s = await until(p, (x) => x.status === "playing");
   chk(s.status === "playing" && s.id === "brown", "one press plays it", s.status);
   await p.goto(B + "/privacy/", { waitUntil: "load" });
@@ -503,7 +505,7 @@ console.log("\nI. Settings, over the test");
   s = await until(p, (x) => x.status === "playing");
   chk(s.status === "playing", "on, the first key of a test starts the sound", s.status);
   /* Mid-run the bar is faded under focus mode: pressed as a keyboard would. */
-  await p.$eval("#tt-bg-btn", (b) => b.click());
+  await p.$eval(".bg-float", (b) => b.click());
   await until(p, (x) => x.status === "paused");
   await practice(p);
   await p.focus("#tt-input");
@@ -522,7 +524,7 @@ console.log("\nL. a recorded loop");
   served.length = 0;
   await practice(p);
   chk(audioAsked().length === 0, "the file is not fetched until it is played", audioAsked().map((x) => x.path).join(", "));
-  await p.click("#tt-bg-btn");
+  await p.click(".bg-float");
   const s = await until(p, (x) => x.status === "playing");
   chk(s.status === "playing" && s.id === loop.id, `${loop.name} plays`, JSON.stringify({ status: s.status, error: s.error }));
   const asked = audioAsked();
@@ -568,7 +570,7 @@ console.log("\nM. music");
   served.length = 0;
   await practice(p);
   chk(audioAsked().length === 0, "no track is fetched before play");
-  await p.click("#tt-bg-btn");
+  await p.click(".bg-float");
   let s = await until(p, (x) => x.status === "playing");
   chk(s.status === "playing" && !!s.track, "All music, shuffled plays a track", JSON.stringify({ status: s.status, track: s.track, error: s.error }));
   await p.waitForTimeout(1500);
@@ -678,13 +680,19 @@ for (const w of [390, 320]) {
   await practice(p);
   await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((q) => { q.preferences.bgSound = "brown"; return q; }); });
   await practice(p);
+  /* Since release 192 the button is in the bottom corner, above the
+     tab bar, whenever a sound is chosen: the test bar has no sound
+     button and your picture is the header's one tool. */
+  await p.waitForFunction(() => { const f = document.querySelector(".bg-float"); return f && !f.hidden; }, null, { timeout: 8000 }).catch(() => {});
   const m = await p.evaluate(() => {
-    const b = document.getElementById("tt-bg-btn").getBoundingClientRect();
-    const hdr = (document.getElementById("header-slot") || document.body).getBoundingClientRect();
-    return { w: Math.round(b.width), h: Math.round(b.height), right: b.right, vw: window.innerWidth, inHeader: !!document.getElementById("tt-bg-btn").closest("#header-slot"), scroll: document.documentElement.scrollWidth - window.innerWidth, menu: (() => { const r = document.getElementById("header-menu").getBoundingClientRect(); return r.right; })(), sound: getComputedStyle(document.getElementById("tt-sound")).display };
+    const f = document.querySelector(".bg-float");
+    const b = f.getBoundingClientRect();
+    const tab = document.querySelector(".tab-bar");
+    const top = tab && tab.getClientRects().length ? tab.getBoundingClientRect().top : innerHeight;
+    return { w: Math.round(b.width), h: Math.round(b.height), right: b.right, bottom: b.bottom, tabTop: top, vw: window.innerWidth, inBar: !!f.closest("#tt-bar, #header-slot"), scroll: document.documentElement.scrollWidth - window.innerWidth, bar: !!document.querySelector("#tt-bar [data-sound-switch], #tt-bar [data-bg-control]") };
   });
   chk(m.w >= 44 && m.h >= 44, `${w} px: the button is at least 44 px`, `${m.w}x${m.h}`);
-  chk(m.right <= m.vw && m.menu <= m.vw && m.scroll <= 0 && m.sound === "none", `${w} px: it takes the Sound switch's place, and it and the Menu fit the width, nothing runs off the side`, JSON.stringify(m));
+  chk(m.right <= m.vw && m.bottom <= m.tabTop && !m.inBar && !m.bar && m.scroll <= 0, `${w} px: it sits in the bottom corner above the tab bar, not in the test bar, and nothing runs off the side`, JSON.stringify(m));
   /* Layout shift on the load with the button: none. */
   const cls = await p.evaluate(() => new Promise((r) => { let v = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) v += e.value; }).observe({ type: "layout-shift", buffered: true }); } catch {} setTimeout(() => r(v), 500); }));
   chk(cls < 0.02, `${w} px: the header does not shift as the page loads with the button`, cls.toFixed(4));
@@ -697,10 +705,9 @@ console.log("\nQ. screen readers");
 {
   const { ctx, p } = await fresh(DESK, { bgSound: "brown" });
   await practice(p);
-  let reached = false;
-  await p.focus("#tt-restart");
-  for (let i = 0; i < 6 && !reached; i++) { await p.keyboard.press("Tab"); reached = await p.evaluate(() => document.activeElement && document.activeElement.id === "tt-bg-btn"); }
-  chk(reached, "the button is in the Tab order, after Restart");
+  await p.waitForFunction(() => { const f = document.querySelector(".bg-float"); return f && !f.hidden; }, null, { timeout: 8000 }).catch(() => {});
+  const reached = await p.evaluate(() => { const f = document.querySelector(".bg-float"); f.focus(); return document.activeElement === f && f.tabIndex >= 0 && f.tagName === "BUTTON"; });
+  chk(reached, "the button (in the bottom corner since release 192) is a button in the Tab order");
   await p.keyboard.press("Enter");
   const s = await until(p, (x) => x.status === "playing");
   chk(s.status === "playing" && s.btn.pressed === "true", "Enter plays it, and the button says it is pressed", JSON.stringify(s.btn));
@@ -777,7 +784,7 @@ console.log("\nS. from page to page (Chrome's own autoplay rule)");
     if (f) { const r = f.getBoundingClientRect(); out.float = { shown: !f.hidden && !!f.getClientRects().length, name: f.getAttribute("aria-label"), pressed: f.getAttribute("aria-pressed"), offer: f.hasAttribute("data-bg-offer"), w: Math.round(r.width), h: Math.round(r.height), left: Math.round(r.left), bottom: Math.round(r.bottom), vw: innerWidth, vh: innerHeight }; }
     const tab = document.querySelector(".tab-bar");
     if (tab && tab.getClientRects().length) out.tabTop = Math.round(tab.getBoundingClientRect().top);
-    const b = document.getElementById("tt-bg-btn");
+    const b = document.querySelector(".bg-float");
     if (b) out.btn = { pressed: b.getAttribute("aria-pressed"), offer: b.hasAttribute("data-bg-offer") };
     out.media = navigator.mediaSession && navigator.mediaSession.metadata ? navigator.mediaSession.metadata.title : null;
     try { out.rec = JSON.parse(sessionStorage.getItem("tt:bg-resume") || "null"); } catch {}
@@ -809,7 +816,7 @@ console.log("\nS. from page to page (Chrome's own autoplay rule)");
   {
     const { ctx, p } = await freshReal(DESK, { bgSound: tune.id });
     await practice(p);
-    await p.click("#tt-bg-btn");
+    await p.click(".bg-float");
     let s = await waitFor(p, (x) => x.status === "playing" && x.el && x.el.time > 2.5);
     chk(s.status === "playing" && s.id === tune.id, `${tune.name} plays from a press`, JSON.stringify({ status: s.status, error: s.error }));
     const before = s.el ? s.el.time : 0;
@@ -827,12 +834,12 @@ console.log("\nS. from page to page (Chrome's own autoplay rule)");
     chk(f.shown && f.name === "Background sound" && f.pressed === "true", "the page shows the sound button in its corner, named, pressed", JSON.stringify(f));
     chk(f.w >= 44 && f.h >= 44 && f.left >= 0 && f.left < 40 && f.bottom <= f.vh && f.bottom > f.vh - 60, "44 px, in the bottom left corner", JSON.stringify(f));
     await p.screenshot({ path: join(shots, "bg-continue-1280.png") }).catch(() => {});
-    /* On to a typing page, the home page by the header's logo: its own
-       button, no corner button. */
+    /* On to a typing page, the home page by the header's logo: since
+       release 192 the corner button is its button too, shown pressed. */
     await follow(p, "/");
     await p.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
     s = await waitFor(p, (x) => x.status === "playing" && x.btn && x.btn.pressed === "true", 6000);
-    chk(s.status === "playing" && s.btn && s.btn.pressed === "true" && !s.float, "on to a typing page by a link: it goes on, its own button pressed, no corner button", JSON.stringify({ status: s.status, btn: s.btn, float: s.float }));
+    chk(s.status === "playing" && s.float && s.float.shown && s.float.pressed === "true", "on to a typing page by a link: it goes on, and the corner button, the page's own since release 192, is pressed", JSON.stringify({ status: s.status, btn: s.btn, float: s.float }));
     /* Back: the page comes back from the back-forward cache and plays,
        or is loaded again with no press and offers it. */
     await p.goBack({ waitUntil: "load" });
@@ -860,7 +867,7 @@ console.log("\nS. from page to page (Chrome's own autoplay rule)");
   {
     const { ctx, p } = await freshReal(DESK, { bgSound: tune.id });
     await practice(p);
-    await p.click("#tt-bg-btn");
+    await p.click(".bg-float");
     let s = await waitFor(p, (x) => x.status === "playing" && x.el && x.el.time > 2);
     await p.goto(B + "/guide/", { waitUntil: "load" });
     await p.waitForTimeout(1500);
@@ -880,7 +887,7 @@ console.log("\nS. from page to page (Chrome's own autoplay rule)");
   {
     const { ctx, p } = await freshReal(DESK, { bgSound: "music" });
     await practice(p);
-    await p.click("#tt-bg-btn");
+    await p.click(".bg-float");
     let s = await waitFor(p, (x) => x.status === "playing" && x.place && x.place.order);
     const order = s.place && s.place.order;
     await away(p);
@@ -896,7 +903,7 @@ console.log("\nS. from page to page (Chrome's own autoplay rule)");
   {
     const { ctx, p } = await freshReal(DESK, { bgSound: "brown" });
     await practice(p);
-    await p.click("#tt-bg-btn");
+    await p.click(".bg-float");
     await waitFor(p, (x) => x.status === "playing");
     await away(p);
     const s = await waitFor(p, (x) => x.status === "playing", 8000);
@@ -909,7 +916,7 @@ console.log("\nS. from page to page (Chrome's own autoplay rule)");
   {
     const { ctx, p } = await freshReal(DESK, { bgSound: tune.id }, () => { navigator.getAutoplayPolicy = () => "allowed-muted"; });
     await practice(p);
-    await p.click("#tt-bg-btn");
+    await p.click(".bg-float");
     await waitFor(p, (x) => x.status === "playing");
     await away(p);
     await p.waitForTimeout(1500);
@@ -940,7 +947,7 @@ console.log("\nS. from page to page (Chrome's own autoplay rule)");
   {
     const { ctx, p } = await freshReal(phone(390), { bgSound: tune.id });
     await practice(p);
-    await p.click("#tt-bg-btn");
+    await p.click(".bg-float");
     await waitFor(p, (x) => x.status === "playing");
     await away(p);
     const s = await waitFor(p, (x) => x.status === "playing" && x.float && x.float.shown, 6000);
@@ -970,7 +977,7 @@ console.log("\nR. offline");
      the worker does not. */
   await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((q) => { q.preferences.bgSound = "rec-rain"; return q; }); });
   await practice(p);
-  await p.click("#tt-bg-btn");
+  await p.click(".bg-float");
   await until(p, (x) => x.status === "playing");
   const stored = await p.evaluate(async () => { const out = []; for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) if (/\/assets\/audio\//.test(r.url)) out.push(r.url); return out; });
   chk(stored.length === 0, "the service worker never stores a recording", stored.join(", "));
@@ -983,7 +990,7 @@ console.log("\nR. offline");
   await p.reload({ waitUntil: "load" }).catch(() => {});
   await p.waitForSelector("#tt-text .tt-char", { timeout: 15000 }).catch(() => {});
   await p.waitForTimeout(800);
-  await p.click("#tt-bg-btn").catch(() => {});
+  await p.click(".bg-float").catch(() => {});
   const s = await until(p, (x) => x.status === "playing" || x.status === "failed", 12000);
   chk(s.status === "playing" && s.id === "brown", "with the server gone, a page opened before plays Brown noise", JSON.stringify({ status: s.status, error: s.error }));
   await ctx.close();

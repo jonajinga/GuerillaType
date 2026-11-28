@@ -79,8 +79,10 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    mode, took themselves off with theirs (16 November 2026); 80, 83 and
    84 with theirs (17 November 2026). 89, built beside 90 (Webster's
    words and Dictionary mode), landed first with its entry, and none is
-   waiting now. */
-const WAITING = [];
+   waiting now. 191, one Mode chooser on a computer, is built beside
+   192, your picture's menu, which may land first (November 28, 2026);
+   191 takes itself off with its entry. */
+const WAITING = [191];
 
 /* Releases that never get a public entry: 77, the owner's desk designed
    again, is the owner's own tool, and the desk stays off the public site

@@ -1,0 +1,149 @@
+{#- Your picture's menu (release 192; the owner's design of November 28,
+    2026, "Your picture opens what is yours" and "On a phone", approved
+    that day). Your picture, the header's one tool at every width, opens
+    it on every page (partials/nav/header.njk, #section-button-you).
+
+    From the top: with accounts, the card of who you are (your picture,
+    your codename after your rank's insignia, your flag where you wear
+    one, your level, and your coins as the coin's drawing and the
+    number: the owner's standing rule of November 28, 2026, "guerillacoin
+    should always use my guerillacoin logo instead of text"); then the
+    search field, which "/" opens from any page (shortcuts.js) and which
+    hands what is typed to the site search (search.js); then Settings
+    and Sound side by side, each a button that opens a small window of
+    its own (below); then the groups Yours, People and Gear, read from
+    You's data (src/_data/navigation.js, `panel` and `at`), each row a
+    Lucide icon and a name; and a last row, Everything in You, to You's
+    page, which keeps every link. Signed out, with accounts, Sign in is
+    at its foot. Where the phone's bar is not shown (a phone held
+    sideways), the sections come first, as the phone menu had them.
+
+    A native <dialog> opened with showModal(): focus stays inside, the
+    page behind is inert, and Escape closes it, with focus back on your
+    picture (picture-menu.js). From 768 px it hangs from your picture;
+    below, it is a sheet from the bottom. It opens in about 220 ms, at
+    once with reduced motion (navigation.css). Every row is 44 px and
+    one line from 360 px.
+
+    The two windows hold controls of Settings itself: each changes the
+    same setting the same way Settings does (util/pref-write.js and the
+    command line's writers, command-line.js), so the two always agree.
+    Settings holds Theme (Light, Dark or System), then Keyboard layout,
+    Word list, Typing font and Live speed, the ones Settings' Start here
+    begins with, and All settings at its foot; Sound holds the switch
+    for every sound, Key sound and its volume, and the background sound,
+    its volume, and Play. A list of more than three choices is a pop-up
+    (a native select, its name and a chevron), filled from the list the
+    Settings page builds (/data/commands.json) when the window opens. -#}
+{%- set you = navigation.youSection -%}
+{%- set pm = you.page.panel -%}
+{%- set here = navigation.sectionOf(page.url) -%}
+<dialog class="picture-menu" id="picture-menu" aria-label="You" data-picture-menu>
+  <div class="pm__inner">
+  <div class="pm__top">
+    <button type="button" class="sheet__close pm__close" aria-label="Close" data-pm-close>{% inlineSvg "x" %}</button>
+  </div>
+
+  {%- if site.accounts.enabled %}
+  <div class="pm-card" data-pm-card>
+    <span class="disc disc--you pm-card__pic" data-pm-disc aria-hidden="true"></span>
+    <div class="pm-card__text">
+      <p class="pm-card__name" data-pm-name>Signed out</p>
+      <p class="pm-card__sub" data-pm-sub hidden></p>
+    </div>
+    <p class="pm-card__coins"><span class="pm-coin" role="img" aria-label="GuerillaCoin">{{ depotArt.coin(20) | safe }}</span><span data-pm-coins>0</span></p>
+  </div>
+  {%- endif %}
+
+  <div class="pm-search">
+    {% inlineSvg "search" %}
+    <input type="search" class="pm-search__input" id="pm-search" aria-label="Search the site" placeholder="Search the site" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" data-pm-search>
+    <kbd class="pm-search__key" aria-hidden="true">/</kbd>
+  </div>
+
+  <div class="pm-pair">
+    <button type="button" class="pm-btn" id="pm-settings-open" aria-haspopup="dialog" aria-expanded="false" aria-controls="pm-settings" data-pm-window="settings">{% inlineSvg "settings" %}<span class="pm-btn__label">Settings</span></button>
+    <button type="button" class="pm-btn" id="pm-sound-open" aria-haspopup="dialog" aria-expanded="false" aria-controls="pm-sound" data-pm-window="sound">{% inlineSvg "volume-2" %}<span class="pm-btn__label">Sound</span><span class="pm-btn__value" data-pm-sound-value></span></button>
+  </div>
+
+  {#- Shown only where the bar is not (navigation.css). -#}
+  <nav class="pm-sections" aria-label="Sections">
+    <ul class="pm-rows">
+      {%- for s in navigation.barSections %}
+      <li><a class="pm-row" href="{{ s.page.href }}" data-menu-section="{{ s.id }}"{% if here == s.id %} aria-current="{% if page.url == s.page.href %}page{% else %}true{% endif %}"{% endif %}>{% inlineSvg s.icon %}<span class="pm-row__label">{{ s.label }}</span></a></li>
+      {%- endfor %}
+    </ul>
+  </nav>
+
+  <div class="pm-groups pm-groups--{{ pm.blocks.length }}">
+    {%- for g in pm.blocks %}
+    <section class="pm-group pm-group--{{ g.id }}" aria-labelledby="pm-group-{{ g.id }}">
+      <h2 class="pm-group__title" id="pm-group-{{ g.id }}">{{ g.label }}</h2>
+      <ul class="pm-rows">
+        {%- for i in g.items %}
+        <li><a class="pm-row" href="{{ i.href }}"{% if page.url == i.href %} aria-current="page"{% endif %}>{% inlineSvg i.icon %}<span class="pm-row__label">{{ i.label }}</span></a></li>
+        {%- endfor %}
+      </ul>
+    </section>
+    {%- endfor %}
+  </div>
+
+  <ul class="pm-rows pm-foot">
+    {#- With accounts, how many notices wait in the Field Post, on You's
+        page, which this row opens, as the dot on your picture says
+        (social/notice-dot.js). -#}
+    <li><a class="pm-row pm-row--last" href="{{ pm.last.href }}"{% if page.url == pm.last.href %} aria-current="page"{% endif %}><span class="pm-row__label">{{ pm.last.label }}</span>{% if site.accounts.enabled %}<span class="pm-row__value" data-notice-count hidden></span>{% endif %}{% inlineSvg "chevron-right" %}</a></li>
+    {%- if site.accounts.enabled and page.url != "/you/account/" %}
+    {#- It carries the page it was pressed on, so signing in ends back
+        here (account-panel.js, returnPath). Signed in it is gone before
+        the first paint (html[data-signed-in], components/social.css). -#}
+    <li data-signed-out-only><a class="pm-row" id="header-signin" href="/you/account/?from={{ page.url | urlencode }}">{% inlineSvg "log-in" %}<span class="pm-row__label">Sign in</span></a></li>
+    {%- endif %}
+    {#- Shown only while the browser offers to install the site (pwa.js). -#}
+    <li><button type="button" class="pm-row" data-install-app hidden>{% inlineSvg "download" %}<span class="pm-row__label">Install the app</span></button></li>
+  </ul>
+  </div>
+</dialog>
+
+<dialog class="pm-window" id="pm-settings" aria-labelledby="pm-settings-title" data-pm-window-of="settings">
+  <div class="pm-window__top">
+    <h2 class="pm-window__title" id="pm-settings-title">Settings</h2>
+    <button type="button" class="sheet__close" aria-label="Close Settings" data-pm-window-close>{% inlineSvg "x" %}</button>
+  </div>
+  <div class="pm-set">
+    <p class="pm-set__label" id="pm-theme-label">{{ settingsCopy.title("theme") | safe }}</p>
+    <div class="seg seg--full pm-seg" role="group" aria-labelledby="pm-theme-label">
+      <button type="button" class="seg__opt" data-pm-theme="light" aria-pressed="false">Light</button>
+      <button type="button" class="seg__opt" data-pm-theme="dark" aria-pressed="false">Dark</button>
+      <button type="button" class="seg__opt" data-pm-theme="system" aria-pressed="false">System</button>
+    </div>
+  </div>
+  <div class="pm-set pm-lines">
+    {%- for id in ["set-layout", "set-language", "pref-typingFont"] %}
+    <label class="pm-line"><span class="pm-line__label">{{ settingsCopy.label(id, "start") | safe }}</span><span class="pm-pop"><select class="pm-pop__select" data-pm-select="{{ id }}"></select>{% inlineSvg "chevron-down" %}</span></label>
+    {%- endfor %}
+    <div class="pm-line"><span class="pm-line__label" id="pm-live-label">{{ settingsCopy.label("set-live-wpm", "start") | safe }}</span><button type="button" class="pm-switch" role="switch" aria-checked="false" aria-labelledby="pm-live-label" data-pm-switch="set-live-wpm"><span class="switch__track" aria-hidden="true"></span></button></div>
+  </div>
+  <a class="pm-line pm-line--link" href="/settings/" data-pm-all><span class="pm-line__label">All settings</span>{% inlineSvg "chevron-right" %}</a>
+</dialog>
+
+<dialog class="pm-window" id="pm-sound" aria-labelledby="pm-sound-title" data-pm-window-of="sound">
+  <div class="pm-window__top">
+    <h2 class="pm-window__title" id="pm-sound-title">Sound</h2>
+    <button type="button" class="sheet__close" aria-label="Close Sound" data-pm-window-close>{% inlineSvg "x" %}</button>
+  </div>
+  <div class="pm-set pm-lines">
+    {#- Every sound on or off and on again as it was (util/sound-switch.js;
+        nav.js works every [data-sound-switch]), as the test bar's sound
+        icon did. -#}
+    <div class="pm-line"><span class="pm-line__label" id="pm-sound-label">{{ settingsCopy.label("pref-soundMuted", "header") | safe }}</span><button type="button" class="pm-switch" role="switch" aria-checked="false" aria-labelledby="pm-sound-label" data-sound-switch id="pm-sound-switch"><span class="switch__track" aria-hidden="true"></span></button></div>
+    <label class="pm-line"><span class="pm-line__label">{{ settingsCopy.label("pref-soundTheme", "quick") | safe }}</span><span class="pm-pop"><select class="pm-pop__select" data-pm-select="pref-soundTheme"></select>{% inlineSvg "chevron-down" %}</span></label>
+    <label class="pm-line"><span class="pm-line__label">{{ settingsCopy.label("pref-soundVolume", "plain") | safe }}</span><input type="range" class="pm-range" min="0" max="100" step="5" value="50" data-pm-range="soundVolume"></label>
+  </div>
+  <div class="pm-set pm-lines">
+    <label class="pm-line"><span class="pm-line__label">{{ settingsCopy.label("pref-bgSound", "plain") | safe }}</span><span class="pm-pop"><select class="pm-pop__select" data-pm-select="pref-bgSound"></select>{% inlineSvg "chevron-down" %}</span></label>
+    <label class="pm-line"><span class="pm-line__label">{{ settingsCopy.label("pref-bgVolume", "plain") | safe }}</span><input type="range" class="pm-range" min="0" max="100" step="5" value="30" data-pm-range="bgVolume"></label>
+    <div class="pm-line" data-pm-bg-row hidden><span class="pm-line__label" data-pm-bg-now></span><button type="button" class="btn btn--small pm-bg-play" aria-pressed="false" data-pm-bg-play>Play</button></div>
+  </div>
+  <a class="pm-line pm-line--link" href="/settings/sound/" data-pm-all><span class="pm-line__label">Sound settings</span>{% inlineSvg "chevron-right" %}</a>
+</dialog>

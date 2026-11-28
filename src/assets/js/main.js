@@ -12,6 +12,7 @@ import "./social/you-button.js";
 import "./shortcuts.js";
 import "./prefetch.js";
 import "./search.js";
+import "./picture-menu.js";
 import "./panel-links.js";
 import "./pwa.js";
 /* The debug overlay loads only when asked for (?debug=1, or tt:debug in

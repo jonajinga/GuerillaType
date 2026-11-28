@@ -268,9 +268,11 @@ async function setSwitch(p, id, on) {
   }
 }
 const dotState = (p) => p.evaluate(() => ({
-  tab: !document.querySelector("[data-menu-button] [data-notice-dot]").hidden,
+  /* Since release 192 your picture is the header's one button, at every
+     width, and Everything in You in its menu says how many are new. */
+  tab: !document.querySelector(".pm-row--last [data-notice-count]").hidden,
   button: !document.querySelector("[data-you-button] [data-notice-dot]").hidden,
-  label: document.querySelector("[data-menu-button]").getAttribute("aria-label"),
+  label: document.querySelector("[data-you-button]").getAttribute("aria-label"),
 }));
 
 const ctxA = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
@@ -388,11 +390,11 @@ try {
 
   await pA.evaluate(() => sessionStorage.removeItem("gt:notice-count"));
   await pA.goto(B + "/menu/you/", { waitUntil: "load" });
-  await pA.waitForFunction(() => !document.querySelector("[data-menu-button] [data-notice-dot]").hidden, null, { timeout: 10000 }).catch(() => {});
+  await pA.waitForFunction(() => !document.querySelector("[data-you-button] [data-notice-dot]").hidden, null, { timeout: 10000 }).catch(() => {});
   const dot = await dotState(pA);
   await shot(pA, "1-you-page-with-dot");
-  chk(dot.tab && dot.button, "A has a dot on the Menu button and the header's You button (release 125)", JSON.stringify(dot));
-  chk(dot.label === "Menu, new in your Field Post", "and the Menu button's name says so", dot.label);
+  chk(dot.tab && dot.button, "A has a dot on your picture, and Everything in You in its menu counts what is new (release 192)", JSON.stringify(dot));
+  chk(dot.label === "You, new in your Field Post", "and your picture's name says so", dot.label);
   /* Since release 125 You lists every link again; the Inbox row,
      first in Messages, carries the count at its right, inside the link. */
   await pA.waitForFunction(() => { const v = document.querySelector('.section-page a.glist__row[href="/you/inbox/"] [data-notice-count]'); return !!v && /new/.test(v.textContent); }, null, { timeout: 10000 }).catch(() => {});
