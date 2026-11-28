@@ -388,7 +388,8 @@ if (B) {
     }));
     chk(r.hint === "Choose at least one operation, then start again." && r.ops === 0 && r.chars === 0 && !r.prompt, "with no operation chosen the run does not start, and a plain line says what to do", JSON.stringify(r));
     chk(r.focus === "add", "focus is on the first operation", JSON.stringify(r));
-    await p.keyboard.type("12 ", { delay: 30 });
+    /* Digits only: a space would press the operation that has focus. */
+    await p.keyboard.type("12", { delay: 30 });
     chk((await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return (m.getActive().sessions || []).length; })) === 0, "and no key starts one");
     await p.click('[data-math-op="div"]');
     await p.waitForTimeout(300);

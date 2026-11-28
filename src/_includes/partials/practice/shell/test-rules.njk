@@ -34,7 +34,8 @@
           test with a length, its two, named as its boards are named.
           practice-boot.js shows one fieldset or the other, and puts a
           change in the address (rule=death). -#}
-      <fieldset class="glist__group rules-levels rules-endless" id="tt-rules-endless" hidden>
+      <template id="tt-rules-endless-tpl">
+      <fieldset class="glist__group rules-levels rules-endless" id="tt-rules-endless">
         <legend class="visually-hidden">Rules of an endless run</legend>
         <div class="glist__rows">
           <label class="glist__row rules-level"><span class="glist__label">Stop on error<span class="glist__sub">A wrong key holds the cursor until you type the right one.</span></span><input type="radio" name="endless-rule" value="stop" checked></label>
@@ -42,6 +43,7 @@
         </div>
         <p class="glist__footnote">Each keeps its own personal bests.</p>
       </fieldset>
+      </template>
       <div class="glist__group" id="tt-rules-custom">
         <div class="glist__rows">
           <a class="glist__row" id="tt-rules-customize" href="/settings/#typing-test"><span class="glist__label">Customize</span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></a>

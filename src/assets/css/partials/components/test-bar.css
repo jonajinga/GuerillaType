@@ -529,6 +529,7 @@ html[data-bg-sound] .test-bar__bg{display:inline-flex}
 /* The five levels: a grouped list of radios, the row the target. */
 .rules-dialog__body.glist{gap:var(--space-4)}
 .rules-levels{margin:0;padding:0;border:0;min-width:0}
+.rules-dialog [hidden]{display:none}
 .rules-level input{flex:none;width:20px;height:20px;margin:0 0 0 auto;accent-color:var(--fg-0);cursor:pointer}
 .rules-level input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .rules-level:has(input:disabled){cursor:default;color:var(--fg-2)}

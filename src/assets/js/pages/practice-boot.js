@@ -8060,12 +8060,18 @@ function fillRules() {
      levels, and nothing to customize. */
   const seqOn = seqTest();
   const levels = rulesForm.querySelector(".rules-levels:not(.rules-endless)");
-  const endless = document.getElementById("tt-rules-endless");
+  /* The two rules are in the dialog only for an endless run: any other
+     test holds the five levels and nothing else (the template keeps
+     them). */
+  let endless = document.getElementById("tt-rules-endless");
+  const tpl = document.getElementById("tt-rules-endless-tpl");
+  if (seqOn && !endless && tpl && levels) { levels.after(tpl.content.cloneNode(true)); endless = document.getElementById("tt-rules-endless"); }
+  if (!seqOn && endless) { endless.remove(); endless = null; }
   const custom = document.getElementById("tt-rules-custom");
   if (levels) levels.hidden = seqOn;
   if (custom) custom.hidden = seqOn;
   if (endless) {
-    endless.hidden = !seqOn;
+    endless.hidden = false;
     if (seqOn) for (const r of endless.querySelectorAll('input[name="endless-rule"]')) r.checked = r.value === (seqRulePending || seqChoice.rule);
   }
   syncRulesButton();

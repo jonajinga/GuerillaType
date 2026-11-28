@@ -402,7 +402,8 @@ if (B && built) {
      and an answer of two words. */
   const BYID = Object.fromEntries(CAPS.map((c) => [c.id, c]));
   const CAPQ = CAPS.map((c) => Q.capitalQuestion(c, "capital"));
-  const typedFor = (q) => { const r = BYID[q.id]; const all = [r.capital, ...(r.capitalAlso || []), ...(r.otherCapitals || [])]; const alt = all.filter((a) => Q.answerKey(a) !== q.accept[0]); return alt.length ? alt[alt.length - 1] : r.capital; };
+  const typedFor = (q) => { const r = BYID[q.id]; const all = [r.capital, ...(r.capitalAlso || []), ...(r.otherCapitals || [])]; /* Space judges an answer unless more of an accepted answer may follow (plan decision 2), so a spelling whose first word is itself accepted ("Luxembourg City") is judged at that space and is not typed here. */
+    const alt = all.filter((a) => Q.answerKey(a) !== q.accept[0] && !(/\s/.test(a.trim()) && q.accept.includes(Q.answerKey(a.trim().split(/\s+/)[0])))); return alt.length ? alt[alt.length - 1] : r.capital; };
   let SEED10 = 1, DRAW = Q.drawQuestions(CAPQ, 10, 1);
   for (let s = 1; s < 20000; s++) {
     const d = Q.drawQuestions(CAPQ, 10, s);
@@ -466,9 +467,12 @@ if (B && built) {
     const l3 = await layout(p);
     chk(!l3.small.length && !l3.wide, `${width}: the card, 44 px or more, no sideways scroll`, JSON.stringify(l3));
     if (width === 1440) {
+      /* A click on a card just drawn is held for a moment, as on every card (practice-boot.js, guardedSince). */
+      await p.waitForTimeout(3000);
       await p.click("#tt-quiz-next");
       await ready(p);
-      chk(await p.evaluate(() => document.getElementById("tt-results").hidden && !document.getElementById("tt-quiz").hidden) && (await txt(p, "#tt-quiz-label")) === "Country · 1 of 10", "Next test starts another run");
+      const again = await p.evaluate(() => ({ results: document.getElementById("tt-results").hidden, quiz: !document.getElementById("tt-quiz").hidden, label: document.getElementById("tt-quiz-label").textContent }));
+      chk(again.results && again.quiz && again.label === "Country · 1 of 10", "Next test starts another run", JSON.stringify(again));
     }
     await ctx.close();
   }
