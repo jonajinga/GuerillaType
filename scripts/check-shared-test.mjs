@@ -224,6 +224,8 @@ if (B) {
   const API = val ? new URL(val).origin : null;
   const browser = await chromium.launch();
   const errors = [];
+  /* The site's totals (engine/site-totals.js) count every run, with no
+     cookie and nothing about the person; they are not this test asking. */
   const api = [];
   const fresh = async (width, height) => {
     const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: "block" });
@@ -232,7 +234,7 @@ if (B) {
     /* A board's spread of speeds is the anonymous request every finished
        test of a board's shape makes with accounts on (the privacy page,
        "What a link carries"); it carries nothing typed and no link. */
-    p.on("request", (r) => { try { const u = new URL(r.url()); if (API && u.origin === API && !/^\/lb\/[^/]+\/spread$/.test(u.pathname)) api.push(r.url()); } catch {} });
+    p.on("request", (r) => { try { const u = new URL(r.url()); if (API && u.origin === API && !/^\/lb\/[^/]+\/spread$/.test(u.pathname) && !/^\/totals\/(run|pb)$/.test(u.pathname)) api.push(r.url()); } catch {} });
     return p;
   };
   const profileOf = (p) => p.evaluate(() => {
