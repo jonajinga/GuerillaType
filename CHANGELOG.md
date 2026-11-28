@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 186: The results card on a small phone (2026-11-28)
+
+The results card did not fit a 360 by 640 phone on its fullest form, a quote's Repeat on the day's first card: More about this run ended 31 px below the screen (check-results-card, K). The fault was older than release 182.
+
+- On a phone 700 px tall or less (results-card.css), the speed is drawn a little smaller (9svh, never under 52 px) and the card's gaps are closer, so the whole card, the Assembly's line under the actions included, fits the first screen. Taller phones and computers are unchanged.
+- (For the record: the test bar fault that 182 brought, Options against the restart button at 1440 px, was fixed before 182 to 185 shipped, in commit ceaf62c4; no visitor saw it.)
+- Gates: check-sync-engine maps src/assets/js/og/ to lib/og/, as the build serves it, so the profiles code that names a country flag loads in node; check-star-shooter stops reading a round that ended between its state and its snapshot; check-calm waits for a practice page's test bar to settle before it measures, so a quiz's choices are counted.
+
 ## Release 185: Every mode, one list (2026-11-28)
 
 The owner (24 November 2026): "The More modes page is terrible", and of the Practice menu, "we can definitely expand this menu here." The plan and boards A and B on task/more-modes-board (art/more-modes/plan.md, decisions 2 to 4, 14, 16 to 18 and 20) were approved the same day. The owner's answers of the same day to the open questions (notes/decisions-2026-11-24.md): keep /modes/'s calm ceilings, so its groups fold (A2), and give Endless boards a row in Compete (A4).

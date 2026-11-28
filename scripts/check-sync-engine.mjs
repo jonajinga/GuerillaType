@@ -37,6 +37,21 @@
 
    (The harness grew out of the reviewers' scripts.) */
 
+/* The site serves lib/og/ at /assets/js/og/ (eleventy.config.js,
+   passthrough), so a module under src/assets/js/ imports "../og/x.js";
+   in node that folder is lib/og/. Since the country flags (November 24,
+   2026) profiles.js reaches one through social/name-flags.js. */
+import { registerHooks } from "node:module";
+registerHooks({
+  resolve(spec, ctx, next) {
+    if (ctx.parentURL && /^\.\.?\//.test(spec)) {
+      const url = new URL(spec, ctx.parentURL).href;
+      if (url.includes("/src/assets/js/og/")) return { url: url.replace("/src/assets/js/og/", "/lib/og/"), shortCircuit: true };
+    }
+    return next(spec, ctx);
+  },
+});
+
 /* ---------------- browser globals ---------------- */
 class MemStorage {
   constructor() { this.m = new Map(); }

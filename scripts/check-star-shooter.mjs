@@ -366,6 +366,8 @@ console.log("\n## 10. The word filter");
   const t0 = Date.now();
   while (Date.now() - t0 < 16000 && (await stateOf(p)) === "play") {
     const s = await snap(p);
+    /* The round can end between reading its state and its snapshot. */
+    if (!s || !Array.isArray(s.rocks)) break;
     for (const r of s.rocks) seen.add(r.text);
     const t = nextOf(s);
     if (t) await p.keyboard.type(t, { delay: 3 }); else await p.waitForTimeout(40);

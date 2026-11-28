@@ -115,6 +115,7 @@
           npm run calm -- --all            every offender, not the worst few
    The last run's numbers and offenders are kept in
    .cache/calm/<build>.json. */
+import { settled } from "./lib/settled.mjs";
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { resolve, dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -318,6 +319,11 @@ async function open(task) {
   }
   await quiet();
   await page.evaluate(() => document.fonts.ready.then(() => true));
+  /* A test's bar fills in after its text: a quiz's choices come with
+     its questions, so Capitals at 390 once measured short (release 186).
+     Wait for the bar to stop moving; a typed task's clock is stopped, so
+     it is left as it is. */
+  if ((task.test || task.url.startsWith("/practice/")) && !task.typed) await settled(page, { boxes: "#site-header, main, #tt-text, #tt-bar, #tt-mode-bar" });
   return { ctx, page, quiet };
 }
 

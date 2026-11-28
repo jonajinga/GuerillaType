@@ -476,6 +476,21 @@
   /* More's menu: as wide as the actions, over them. */
   .results--run .results__more-wrap{position:static;display:block}
 }
+/* A short phone (360 by 640): the fullest card, a quote's Repeat on the
+   day's first card, needs 31 px more than the screen holds, so the speed
+   is a little smaller and the gaps closer, and More about this run stays
+   on the first screen (check-results-card, K; release 186). */
+@media (max-width:639.98px) and (max-height:700px){
+  .results--run{padding-top:var(--space-2)}
+  .results--run .results__intro > :last-child:not(.sr-only){margin-bottom:var(--space-2)}
+  .results--run .results__head{margin-bottom:var(--space-1)}
+  .results--run .results__lead{margin-bottom:var(--space-1)}
+  .results--run .results__title{font-size:clamp(3.25rem, min(22vw, 9svh), 5.5rem)}
+  .results--run .results__side{margin-top:var(--space-2)}
+  .results--run :is(.results__achievements, .results__details){margin-top:0}
+  .results--run .results__assembly{margin-top:var(--space-1)}
+  .results--run #tt-quote-best{margin-bottom:var(--space-1)}
+}
 /* On a phone, Next test and Share are always on the screen (the owner,
    23 November 2026: "On mobile devices next test and share should always
    be visible on the screen without scrolling"): the actions hold to the
