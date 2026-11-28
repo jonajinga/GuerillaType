@@ -49,7 +49,9 @@ function render(ctx, t, shapes, ppu) {
     }
     return g + "</g>";
   };
-  let s = outline(t.ink, k) + outline(t.paper, w);
+  // (a picture's face layer, inside its circle, never meets the page:
+  // the site draws it with t.keyline false, the paper halo alone)
+  let s = (t.keyline === false ? "" : outline(t.ink, k)) + outline(t.paper, w);
   for (const [d, fill, extra = ""] of toned) {
     const g = extra.match(/^G\|([^|]+)\|(.+)$/);
     s += g ? `<g clip-path="url(#${g[1]})"><path d="${d}" fill="${fill}" fill-rule="evenodd" transform="translate(${g[2]} ${g[2]})"/></g>` : `<path d="${d}" fill="${fill}" ${extra}/>`;
@@ -89,9 +91,10 @@ function glasses(kind) {
     sh.push([`M${f(L.cx - L.rx)},${f(top(L))} L${f(A.ear.x + 1)},${f(A.ear.y - 0.6)}`, "none", `stroke="${frameMat[2]}" stroke-width="${f(w)}" stroke-linecap="round"`]);
     sh.push([`M${f(L.cx + L.rx * 0.9)},${f(top(L))} Q${f((L.cx + R.cx) / 2)},${f(Math.min(top(L), top(R)) - 0.5)} ${f(R.cx - R.rx * 0.9)},${f(top(R))}`, "none", `stroke="${frameMat[1]}" stroke-width="${f(w)}" stroke-linecap="round"`]);
     for (const d of [dL, dR]) {
-      if (kind === "aviators") sh.push([d, MAT.lens[1]], [d, "none", `stroke="${frameMat[1]}" stroke-width="${f(w)}"`]);
-      else if (kind === "hearts") sh.push([d, MAT.heart[1]], [d, "none", `stroke="${MAT.heart[2]}" stroke-width="${f(w * 0.9)}"`]);
-      else sh.push([d, "none", `stroke="${frameMat[1]}" stroke-width="${f(w * (kind === "halfmoon" ? 1 : 1.15))}"`]);
+      // each lens marked data-lens, so a fit check can find it on the eye
+      if (kind === "aviators") sh.push([d, MAT.lens[1], "data-lens=\"\""], [d, "none", `stroke="${frameMat[1]}" stroke-width="${f(w)}"`]);
+      else if (kind === "hearts") sh.push([d, MAT.heart[1], "data-lens=\"\""], [d, "none", `stroke="${MAT.heart[2]}" stroke-width="${f(w * 0.9)}"`]);
+      else sh.push([d, "none", `stroke="${frameMat[1]}" stroke-width="${f(w * (kind === "halfmoon" ? 1 : 1.15))}" data-lens=""`]);
     }
     // a glint on each lens, toward the light (upper left)
     if (ppu >= 1.2) for (const o of [L, R]) sh.push([`M${f(o.cx - o.rx * 0.55)},${f(o.cy - (kind === "halfmoon" ? -o.ry * 0.35 : o.ry * 0.2))} q${f(o.rx * 0.2)},${f(-o.ry * 0.45)} ${f(o.rx * 0.6)},${f(-o.ry * 0.55)}`, "none", `stroke="${kind === "aviators" || kind === "hearts" ? "#FFFFFF" : "#BFD7E2"}" stroke-width="${f(w * 0.8)}" stroke-linecap="round" opacity=".9"`]);
@@ -103,7 +106,7 @@ function monocle(metal) {
     const R = lens(A.R, 1.08), w = lw(ppu, 0.36), M = MAT[metal];
     const d = ring(R.cx, R.cy, R.rx, R.ry * 1.2);
     const chain = `M${f(R.cx - R.rx * 0.3)},${f(R.cy + R.ry * 1.18)} C${f(R.cx - 1.5)},${f(R.cy + 4)} ${f(R.cx - 4)},${f(R.cy + 6)} ${f(R.cx - 6)},${f(R.cy + 9)}`;
-    const sh = [[chain, "none", `stroke="${M[1]}" stroke-width="${f(w * 0.8)}" stroke-dasharray="${f(w * 0.9)} ${f(w * 0.5)}"`], [d, "none", `stroke="${M[1]}" stroke-width="${f(w * 1.4)}"`]];
+    const sh = [[chain, "none", `stroke="${M[1]}" stroke-width="${f(w * 0.8)}" stroke-dasharray="${f(w * 0.9)} ${f(w * 0.5)}"`], [d, "none", `stroke="${M[1]}" stroke-width="${f(w * 1.4)}" data-lens=""`]];
     if (ppu >= 1.2) sh.push([ring(R.cx, R.cy, R.rx + w * 0.55, R.ry * 1.2 + w * 0.55), "none", `stroke="${M[0]}" stroke-width="${f(w * 0.35)}" stroke-dasharray="${f(R.rx * 1.2)} ${f(R.rx * 9)}"`], [`M${f(R.cx - R.rx * 0.55)},${f(R.cy - R.ry * 0.2)} q${f(R.rx * 0.2)},${f(-R.ry * 0.5)} ${f(R.rx * 0.6)},${f(-R.ry * 0.6)}`, "none", `stroke="#BFD7E2" stroke-width="${f(w * 0.7)}" stroke-linecap="round"`]);
     return render(ctx, t, sh, ppu);
   };
@@ -121,7 +124,7 @@ function quill(ctx, t, A, ppu) {
   return render(ctx, t, sh, ppu);
 }
 function earring(ctx, t, A, ppu) {
-  const x = A.ear.x + 0.5, y = A.ear.y + 4.6, w = lw(ppu, 0.3);
+  const x = A.ear.x + 0.5, y = A.ear.y + 2.9, w = lw(ppu, 0.3);   // hung from the lobe
   const k = 2.4, kx = x - k / 2, ky = y + 1.4;
   const sh = [[ring(x, y + 0.6, 0.85, 0.85), "none", `stroke="${MAT.brass[1]}" stroke-width="${f(w)}"`],
     [rect(kx, ky, k, k, 0.42), MAT.white[2]], [rect(kx + 0.2, ky + 0.12, k - 0.6, k - 0.7, 0.32), MAT.white[1]]];
