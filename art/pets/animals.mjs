@@ -408,17 +408,17 @@ export const PETS = P;
 /* The catalog: what each pet is, its grade and price or how it is had, its
    personality in a line, and where it lives in the room. */
 export const CATALOG = [
-  { id: "dog", grade: "standard", line: "Lies by the door and lifts its head when you come in.", lives: "The pet's bed, on the floor" },
-  { id: "cat", grade: "standard", line: "Sleeps through anything, except a new best.", lives: "The pet's bed, on the floor" },
-  { id: "tortoise", grade: "standard", line: "Slow and steady. It cheers accuracy, not speed.", lives: "The pet's bed, on the floor" },
+  { id: "dog", grade: "standard", line: "Lies by the door and lifts its head when you come in.", lives: "Its bed, in the pet's place on the floor" },
+  { id: "cat", grade: "standard", line: "Sleeps through anything, except a new best.", lives: "Its bed, in the pet's place on the floor" },
+  { id: "tortoise", grade: "standard", line: "Slow and steady. It cheers accuracy, not speed.", lives: "Its bed, in the pet's place on the floor" },
   { id: "gecko", grade: "standard", line: "Holds on to the wall and climbs a little higher each lesson you finish.", lives: "The wall, under the window" },
   { id: "fish", grade: "standard", line: "Two fish who swim faster while you type.", lives: "The desk, in a tank" },
   { id: "monkey", grade: "rare", line: "Swings in its hammock and never shares the banana.", lives: "A hammock, along the top" },
-  { id: "bat", grade: "rare", line: "Asleep all day, up all night. Switch to the dark theme and it wakes.", lives: "Under its box, from the beam" },
-  { id: "parrot", grade: "unique", line: "Says your last word back to you, in a whisper only you can hear.", lives: "Its perch, on the floor" },
-  { id: "owl", grade: "revolutionary", how: "Earned by finishing every lesson in the course", line: "Read every lesson with you, and sits on the books to prove it.", lives: "On its books, in the pet's place" },
-  { id: "panther", grade: "revolutionary", how: "Earned with a personal best of 100 wpm", line: "The fastest thing in camp, and it knows it.", lives: "The pet's bed, on the floor" },
-  { id: "pup", grade: "revolutionary", how: "Earned with a 100-day streak, and kept for good", line: "A gorilla of your own, in a bandana of your color.", lives: "The pet's bed, on the floor" },
+  { id: "bat", grade: "rare", line: "Asleep all day, up all night. Switch to the dark theme and it wakes.", lives: "Under its box, below the high place over the window" },
+  { id: "parrot", grade: "unique", line: "Says your last word back to you, in a whisper only you can hear.", lives: "Its perch, in the pet's place on the floor" },
+  { id: "owl", grade: "revolutionary", how: "Earned by finishing every lesson in the course", line: "Read every lesson with you, and sits on the books to prove it.", lives: "On its books, on the high place over the window" },
+  { id: "panther", grade: "revolutionary", how: "Earned with a personal best of 100 wpm", line: "The fastest thing in camp, and it knows it.", lives: "Its bed, in the pet's place on the floor" },
+  { id: "pup", grade: "revolutionary", how: "Earned with a 100-day streak, and kept for good", line: "A gorilla of your own, in a bandana of your color.", lives: "Its bed, in the pet's place on the floor" },
 ];
 export function pet(id, o = {}) {
   const p = P[id];

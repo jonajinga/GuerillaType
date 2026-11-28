@@ -18,6 +18,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as K from "../quarters/kit.mjs";
 import { roomBody } from "../quarters/room.mjs";
+import { outlineAll } from "./outline.mjs";
 import { ITEMS, PRICE, GRADE, SEASONS } from "../quarters/items.mjs";
 import { PETS, CATALOG, pet, zzz, sparks, hello } from "./animals.mjs";
 import { BEDS, HOMES, BOWLS, TOYS, HOUSES, SOLIDS, PRINTS, HOME_OF, LETTERING, homeOf, fabricVars, collarVars, varsStyle, printDefs, nameText } from "./homes.mjs";
@@ -119,6 +120,8 @@ function compactIds(text) {
 const shortNums = (t) => t.replace(/ d="([^"]*)"/g, (m, d) => ` d="${d.replace(/(^|[^\d.])0\.(\d)/g, "$1.$2")}"`);
 function svgFile(vb, w, h, label, body, vars = FILE_VARS) {
   const prints = [...new Set([...body.matchAll(/url\(#pf-([a-z]+)\)/g)].map((m) => m[1]).concat(Object.values(vars).map((v) => (String(v).match(/pf-([a-z]+)/) || [])[1]).filter(Boolean)))];
+  // the lettering as outlines, so the file reads the same everywhere
+  body = outlineAll(body);
   const { text, css } = compactFills(shortNums(compactIds(body)), "_");
   const motion = petMotionFor(body);
   const used = Object.fromEntries(Object.entries(vars).filter(([k]) => body.includes(`var(${k})`)));
@@ -143,28 +146,23 @@ const thingBody = (kind, id) => {
   if (kind === "toy") return TOYS[id].draw();
   return HOUSES[id].draw({ ...NAME });
 };
-const THINGS = [...Object.keys(BEDS).map((i) => ["bed", i]), ...Object.keys(HOMES).map((i) => ["home", i]), ...Object.keys(BOWLS).map((i) => ["bowl", i]), ...Object.keys(TOYS).map((i) => ["toy", i]), ...Object.keys(HOUSES).map((i) => ["house", i])];
+const THINGS = [...Object.keys(BEDS).map((i) => ["bed", i]), ...Object.keys(HOMES).filter((i) => !HOMES[i].inRoomOnly).map((i) => ["home", i]), ...Object.keys(BOWLS).map((i) => ["bowl", i]), ...Object.keys(TOYS).map((i) => ["toy", i]), ...Object.keys(HOUSES).map((i) => ["house", i])];
 const thingName = (k, i) => (k === "bed" ? BEDS : k === "home" ? HOMES : k === "bowl" ? BOWLS : k === "toy" ? TOYS : HOUSES)[i].name;
 for (const [k, i] of THINGS) { K.idSpace(`t${files.length}_`); out(`things/${k}-${i}.svg`, svgFile("0 0 48 48", 96, 96, thingName(k, i), keyedP(thingBody(k, i))), "item"); }
 
-/* The room with the pet in its place (room.mjs, unchanged): the floor
-   pets in the pet's bed place, the tank on the desk, the gecko on the
-   wall under the window, the bat from the top, the monkey's hammock
-   across the window. */
+/* The room with the pet in its place (room.mjs PET_SLOTS): the floor
+   pets in the pet's place, the owl on the high place above the window
+   and the bat under it, the tank on the desk, the gecko on the wall
+   under the window, the monkey's hammock across the top. */
 const FULL = { places: { window: "win-curtains", wall: "wall-clock", desk: "desk-mug", floor: "floor-palm", light: "light-lantern", shelf: "shelf-brass", library: "lib-globe" }, band: "teal" };
-function petInRoom(id, o = {}) {
-  const home = o.home || HOME_OF[id][0], body = atHome(id, { ...NAME, ...o, home });
-  const at = (x, y, k) => `<g transform="translate(${K.r2(x)} ${K.r2(y)}) scale(${k})">${body}</g>`;
-  if (home === "tank") return at(200 - 24 * 0.8, 140 - 44 * 0.8, 0.8);
-  if (home === "box") return at(150 - 24 * 0.8, 2, 0.8);
-  if (home === "hammock") return at(36, -2, 1.4);
-  if (home === "cork") return at(70 - 24 * 0.8, 136, 0.8);
-  return at(318 - 24 * 1.05, 244 - 44 * 1.05, 1.05);
-}
+/* Which of the pets' places (room.mjs PET_SLOTS) each home goes to. */
+const SLOT_OF = { tank: "desk", box: "under", hammock: "top", cork: "wall", books: "high" };
 export function roomWith(id, o = {}) {
-  const places = { ...FULL.places };
-  if ((o.home || HOME_OF[id][0]) === "tank") delete places.desk;
-  return roomBody({ ...FULL, places, w: o.w }) + petInRoom(id, o);
+  const home = o.home || HOME_OF[id][0], places = { ...FULL.places };
+  if (home === "tank") delete places.desk;
+  // on the high place the owl keeps one of its books (the headroom holds one)
+  const h = home === "books" ? "book" : home;
+  return roomBody({ ...FULL, places, w: o.w, pet: { slot: SLOT_OF[home] || "floor", body: atHome(id, { ...NAME, ...o, home: h }) } });
 }
 for (const id of IDS) { K.idSpace(`r${files.length}_`); out(`rooms/${id}.svg`, svgFile("0 0 400 250", 800, 500, `The room with the ${PETS[id].name.toLowerCase()}`, roomWith(id)), "room"); }
 
@@ -250,7 +248,7 @@ for (const id of IDS) {
   for (const [coat] of PETS[id].coats) { CZ.pets[id][coat] = {}; for (const st of STATES_ALL) CZ.pets[id][coat][st] = id === "fish" ? "" : pet(id, { coat, state: st, collar: ["dog", "cat", "panther"].includes(id), initial: "@I@", band: "css" }) + EXTRA(id, st); }
 }
 for (const [coat] of PETS.fish.coats) { CZ.tank[coat] = {}; for (const st of STATES_ALL) CZ.tank[coat][st] = atHome("fish", { coat, state: st, name: "@N@" }); }
-for (const h of [...Object.keys(BEDS), ...Object.keys(HOMES)]) {
+for (const h of [...Object.keys(BEDS), ...Object.keys(HOMES).filter((i) => !HOMES[i].inRoomOnly)]) {
   if (h === "tank") continue;
   const H = homeOf(h);
   CZ.homes[h] = { back: H.back({}), front: H.front({ name: "@N@" }), swing: !!H.swing, hang: !!H.hang, seat: H.seat, name: H.name };
@@ -286,7 +284,7 @@ const DECISIONS = [
   ["Pets stay off the typing test", "A cat on the keys is a good joke and a bad distraction.", "Pets live in Quarters, beside your picture and on the results card. Never on the test while you type."],
 ];
 const PLAN = [
-  ["Release 1, after Quarters ships", "The five Standard pets with their plain homes, in the pet's bed place and on the Pets board of the Supply Depot. Awake and asleep, with the motions, still under less motion. Board 2's four pets moved over."],
+  ["Release 1, after Quarters ships", "The five Standard pets with their plain homes, in the pet's place and on the Pets board of the Supply Depot. Awake and asleep, with the motions, still under less motion. Board 2's four pets moved over."],
   ["Release 2", "The customizer: bed shapes, cloth colors and prints, collars, names from the list, lettering, bowls and toys. Each a Depot item with its 32 px drawing."],
   ["Release 3", "The Rare and Unique pets: the monkey and its hammock, the bat and its box (both themes), the parrot and its three perches, with its whisper."],
   ["Release 4", "The reactions: perks up at a new best, naps after ten minutes, happy to see you after a week. The companion beside your picture, with its switch in Settings and its line on the privacy page."],
@@ -326,7 +324,7 @@ form.cz{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;align-content:st
 .result{display:flex;justify-content:space-between;align-items:center;gap:10px}.eyebrow{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin:0}.big{font-size:44px;font-weight:600;margin:0;line-height:1.1}.big span{font-size:18px}.result .mut{color:inherit;opacity:.7;margin:0}
 .sugg{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#FFF1C9;color:#5C4400;margin-left:6px;vertical-align:middle}
 .rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.rules div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
-.q{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:12px 14px;margin:10px 0}.q b{display:block}.q .rec{font-weight:600}
+.q{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:12px 14px;margin:10px 0}.q.done{border-left-color:#2D7A3E}.q b{display:block}.q .rec{font-weight:600}
 table{border-collapse:collapse;font-size:13px;width:100%;max-width:820px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}th{font-weight:600}
 .tagbig{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.tagbig svg{max-width:46%;height:auto}.letters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.letters svg{width:100%;height:auto}
 @media (max-width:700px){h1{font-size:25px}.pets,.mos,.rooms,.bedgrid{grid-template-columns:1fr}.stage-wrap{grid-template-columns:minmax(0,1fr)}form.cz{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.react{grid-template-columns:1fr 1fr}.prof,.pair{grid-template-columns:1fr}.sw4{grid-template-columns:1fr 1fr}.sizes>svg{width:50%}.letters{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.sw{grid-template-columns:1fr}}`;
@@ -353,7 +351,7 @@ table{border-collapse:collapse;font-size:13px;width:100%;max-width:820px}td,th{b
 <h1>Pets for your quarters</h1>
 <p class="lede">You asked for a pets board: pets to buy in the Supply Depot, with beds and colors to make them yours. Here are eleven pets for a jungle field camp, their homes, their cloth and collars, how they move, how they greet you, and where they show. Every drawing follows the art standard and the quarters kit, in light and dark. Nothing here is on the site.</p>
 <p>The pets are drawn as the characters are, in the theme's ink and paper with no grays, so a black dog in the light theme is a white dog in the dark one. Their beds, bowls, collars and toys keep their own colors. ${checks.pass ? `All ${checks.files.length} files pass their checks.` : `${nFail.length} of ${checks.files.length} files miss a check, each marked in red.`}</p>
-<nav><a href="#pets">The pets</a><a href="#beds">Beds and cloth</a><a href="#collars">Collars and names</a><a href="#things">Bowls, toys and houses</a><a href="#customizer">Try it</a><a href="#life">Life</a><a href="#moods">Moods</a><a href="#where">Where pets show</a><a href="#care">Care</a><a href="#checks">Checks</a><a href="#decisions">Your decisions</a><a href="#plan">Release plan</a></nav>
+<nav><a href="#pets">The pets</a><a href="#beds">Beds and cloth</a><a href="#collars">Collars and names</a><a href="#things">Bowls, toys and houses</a><a href="#customizer">Try it</a><a href="#life">Life</a><a href="#moods">Moods</a><a href="#where">Where pets show</a><a href="#care">Care</a><a href="#checks">Checks</a><a href="#decisions">Decided</a><a href="#plan">Release plan</a></nav>
 
 <h2 id="pets">The pets</h2>
 <p>Each pet: large, at home at the size it shows in the room, and at 32 px, the same drawing with detail removed. Three coats each, all shapes in ink and paper. Under each, its files' checks.</p>
@@ -364,7 +362,7 @@ table{border-collapse:collapse;font-size:13px;width:100%;max-width:820px}td,th{b
 <div class="bedgrid">${Object.keys(BEDS).map(bedCard).join("")}</div>
 <h4>Twelve plain cloths, the bandana colors and the Depot's solids, free to change</h4>${pair(() => `<div class="swatches">${SOLIDS.map(([id, n]) => swatch(id, n)).join("")}</div>`)}
 <h4>Eight printed cloths: three bandana fabrics at a pet's scale, and five new prints. Rare, 150 GuerillaCoin each</h4>${pair(() => `<div class="swatches">${Object.entries(PRINTS).map(([id, p]) => swatch(id, p.name)).join("")}</div>`)}
-<p class="mut">The name's thread is cream on a dark cloth and dark brown on a light one, whichever stands at 3:1 or more. Every pairing is measured under Checks.</p>
+<p class="mut">The name is sewn on a small label in the cloth's plain color (a print's ground), stitched round in the thread, so it reads on every print. The thread is cream on a dark cloth and dark brown on a light one, whichever stands at 3:1 or more. Every pairing is measured under Checks.</p>
 
 <h2 id="collars">Collars, tags and names</h2>
 <p>A collar in any bandana color, with a brass tag that carries the pet's initial in the site's monospace. The gorilla pup wears a bandana instead.</p>
@@ -392,7 +390,8 @@ ${reactRow("dog", "cushion")}${reactRow("cat", "basket")}${reactRow("parrot", "p
 <h4>The parrot's whisper: your last word, said back to you, on your own page only (decision 2)</h4>${pair(() => `<div style="${DEF_STYLE};display:flex;gap:12px">${isvg(whisper("steady"), "0 0 48 48", 200)}${isvg(whisper("jungle"), "0 0 48 48", 96)}</div>`)}
 
 <h2 id="where">Where pets show</h2>
-<h4>In your quarters, large: the dog in the pet's bed place</h4><div class="wide">${pair(() => isvg(roomWith("dog", { w: 600 }), "0 0 400 250", 600, "", DEF_STYLE))}</div>
+<h4>In your quarters, large: the dog in the pet's place, sized for a pet</h4><div class="wide">${pair(() => isvg(roomWith("dog", { w: 600 }), "0 0 400 250", 600, "", DEF_STYLE))}</div>
+<h4>The owl on the high place above the window, large</h4><div class="wide">${pair(() => isvg(roomWith("owl", { w: 600 }), "0 0 400 250", 600, "", DEF_STYLE))}</div>
 <h4>Each pet in its place, at the size the room shows on a profile</h4><div class="rooms">${roomsGrid}</div>
 <h4>Beside your picture, on your profile and on the boards (32 px)</h4>
 <div class="prof"><div class="ql th" style="${DEF_STYLE}">${profileHead("light", "cat")}<div style="margin-top:14px">${[1, 2, 3].map((n) => rowEntry("light", ["parrot", "dog", "pup"][n - 1], n)).join("")}</div></div><div class="qd th" style="${DEF_STYLE}">${profileHead("dark", "cat")}<div style="margin-top:14px">${[1, 2, 3].map((n) => rowEntry("dark", ["parrot", "dog", "pup"][n - 1], n)).join("")}</div></div></div>
@@ -414,14 +413,16 @@ ${pair(() => `<div style="${DEF_STYLE}">${isvg(atHome("dog", { ...NAME, home: "c
 ${checks.tokens.map((t) => `<tr><td>Color</td><td>${t.what} (${t.where.toLowerCase()})</td><td>${t.ratio.toFixed(2)}:1</td></tr>`).join("")}</table>
 ${nFail.length ? `<h4>Files that miss a check</h4><p>${nFail.map((c) => `${c.rel} (${c.why.join(", ")})`).join("; ")}</p>` : ""}
 
-<h2 id="decisions">Your decisions</h2>
-<p>Each with my recommendation.</p>
-${DECISIONS.map(([t, why, rec], i) => `<div class="q"><b>${i + 1}. ${t}</b><p>${why}</p><p class="rec">Recommended: ${rec}</p></div>`).join("")}
+<h2 id="decisions">Decided</h2>
+<p>You accepted every recommendation on November 28, 2026, with the 12 KB budget for a pet at home (now in the standard, section 8) and the release plan below. Each stands as recommended.</p>
+${DECISIONS.map(([t, why, rec], i) => `<div class="q done"><b>${i + 1}. ${t}</b><p>${why}</p><p class="rec">Decided as recommended: ${rec}</p></div>`).join("")}
+<h4>The second pass, from your answer</h4>
+<ul><li>Pets have places sized for them in the room frame (art/quarters/room.mjs, PET_SLOTS): the floor place in front of the bookcase, half again as large as board 2's pet's bed place, and a high place, a ledge above the window, where the owl stands and the bat hangs.</li><li>On cloth, the name is sewn on a small label in the cloth's plain color, stitched round in the thread, so it reads on every print.</li><li>In the SVG files the lettering is outlines, drawn from the site's own fonts, so a file reads the same with or without them.</li></ul>
 
 <h2 id="plan">Release plan, after Quarters</h2>
 <table><tr><th>When</th><th>What ships</th></tr>${PLAN.map(([w, x]) => `<tr><td>${w}</td><td>${x}</td></tr>`).join("")}</table>
 <p>Each release copies its drawings from art/pets into the site, adds its What's new entry, and runs the gates its files need. The pets' data (grades, homes, coats, names) goes in one file the Depot and Quarters both read.</p>
-<p class="mut">Drawn by art/pets (animals.mjs, homes.mjs, compose.mjs) from the quarters kit, built by node art/pets/build.mjs. All drawn fresh for the site. Fonts: the site's own Inter, JetBrains Mono and EB Garamond.</p>
+<p class="mut">Drawn by art/pets (animals.mjs, homes.mjs, compose.mjs, outline.mjs for the lettering) from the quarters kit, built by node art/pets/build.mjs. All drawn fresh for the site. Fonts: the site's own Inter, JetBrains Mono and EB Garamond.</p>
 </main>
 <script>${czScript()}</script></body></html>`;
 }
@@ -463,9 +464,15 @@ function draw() {
   const L = D.letterings.find((x) => x.id === S.lettering);
   s = s.split("@N@").join(S.name).split("@I@").join(S.name[0]);
   stage.className = S.theme + " th";
-  stage.style.cssText = "--fbf:" + fab["--fbf"] + ";--nm:" + fab["--nm"] + ";--cl:" + col["--cl"] + ";--cl-lo:" + col["--cl-lo"];
+  stage.style.cssText = "--fbf:" + fab["--fbf"] + ";--fbl:" + fab["--fbl"] + ";--nm:" + fab["--nm"] + ";--cl:" + col["--cl"] + ";--cl-lo:" + col["--cl-lo"];
   stage.innerHTML = '<svg viewBox="0 0 96 60" role="img" aria-label="' + c.name + " named " + S.name + '">' + s + "</svg>";
   stage.querySelectorAll(".pet-name").forEach((t) => { t.setAttribute("font-family", L.family); t.setAttribute("font-weight", L.weight); });
+  // each sewn label fits its name
+  stage.querySelectorAll(".pet-tag").forEach((g) => {
+    const t = g.querySelector("text"), z = +g.dataset.size, x = +g.dataset.x, w = t.getBBox().width + z * 1.1, i = z * 0.2;
+    const lab = g.querySelector(".pet-label"), st = g.querySelector(".pet-stitch");
+    lab.setAttribute("x", x - w / 2); lab.setAttribute("width", w); st.setAttribute("x", x - w / 2 + i); st.setAttribute("width", w - 2 * i);
+  });
   const small = (S.pet === "fish" ? D.tank[S.coat].awake : D.pets[S.pet][S.coat][S.state === "back" || S.state === "perk" ? "awake" : S.state]).split("@I@").join("");
   for (const id of ["s32l", "s32d"]) { const el = document.getElementById(id); el.style.cssText = stage.style.cssText; el.innerHTML = '<svg viewBox="0 0 48 48" width="32" height="32">' + small + "</svg>"; }
   document.getElementById("czline").textContent = c.grade + ". " + c.line;

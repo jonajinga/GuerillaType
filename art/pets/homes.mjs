@@ -19,6 +19,7 @@
 
 import { sh, fl, ln, at, C, ell, rect, poly, smooth, r2, inside, within, contact, metal, glint, plank, leaf, leaves, LO_OVER, HI_OVER, bandTones, bandHex, mix, star } from "../quarters/kit.mjs";
 import { FABRICS as DEPOT } from "../depot/draw.mjs";
+import { measure } from "./outline.mjs";
 
 export const CLOTH = { base: "var(--fbf)", tri: [HI_OVER, "var(--fbf)", LO_OVER] };
 const FAB = [HI_OVER, "var(--fbf)", LO_OVER];
@@ -52,7 +53,7 @@ export function fabricVars(id) {
   const ground = solid ? solid[2] : p ? p.ground : "#1F8585";
   const cr = (a, b) => { const x = lumH(a), y = lumH(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   const nm = cr(THREAD_DARK, ground) > cr(CREAM, ground) ? THREAD_DARK : CREAM;
-  return { "--fbf": solid ? solid[2] : `url(#pf-${id})`, "--nm": nm };
+  return { "--fbf": solid ? solid[2] : `url(#pf-${id})`, "--fbl": ground, "--nm": nm };
 }
 export const varsStyle = (v) => Object.entries(v).map(([k, x]) => `${k}:${x}`).join(";");
 /* The collar's variables from a bandana color. */
@@ -64,9 +65,17 @@ export const LETTERING = {
   typed: { name: "Typewriter (JetBrains Mono)", family: "'JetBrains Mono GT','JetBrains Mono',ui-monospace,monospace", weight: 500, k: 0.94 },
   book: { name: "Book (EB Garamond)", family: "'EB Garamond GT','EB Garamond',Georgia,serif", weight: 600, k: 1.16 },
 };
+/* The name. On cloth it is sewn on a small label in the cloth's plain
+   color (--fbl, a print's ground), stitched round in the thread, so it
+   reads the same on every print (the owner, November 28, 2026). On
+   brass, wood or a fixed color it is set straight on the thing. */
 export const nameText = (x, y, size, o = {}, fill = "var(--nm)") => {
-  const L = LETTERING[o.lettering || "plain"];
-  return `<text class="pet-name" x="${r2(x)}" y="${r2(y)}" text-anchor="middle" font-family="${L.family}" font-weight="${L.weight}" font-size="${r2(size * L.k)}" fill="${fill}" letter-spacing="${o.lettering === "typed" ? 0 : 0.1}">${o.name || ""}</text>`;
+  const key = o.lettering || "plain", L = LETTERING[key], fs = r2(size * L.k);
+  const text = `<text class="pet-name" x="${r2(x)}" y="${r2(y)}" text-anchor="middle" font-family="${L.family}" font-weight="${L.weight}" font-size="${fs}" fill="${fill}">${o.name || ""}</text>`;
+  if (fill !== "var(--nm)") return text;
+  const w = measure(o.name || "", key, fs) + size * 1.1, h = size * 1.34, lx = x - w / 2, ly = y - size * 0.98, sw = r2(Math.max(0.2, size * 0.07)), inset = size * 0.2;
+  return within(`<g class="pet-tag" data-x="${r2(x)}" data-size="${r2(size)}"><rect class="pet-label" x="${r2(lx)}" y="${r2(ly)}" width="${r2(w)}" height="${r2(h)}" rx="${r2(size * 0.22)}" fill="var(--fbl)"/>`
+    + `<rect class="pet-stitch" x="${r2(lx + inset)}" y="${r2(ly + inset)}" width="${r2(w - 2 * inset)}" height="${r2(h - 2 * inset)}" rx="${r2(size * 0.12)}" fill="none" stroke="var(--nm)" stroke-width="${sw}" stroke-dasharray="${r2(size * 0.22)} ${r2(size * 0.16)}"/>${text}</g>`);
 };
 
 /* ---- floor beds ----------------------------------------------------- */
@@ -164,18 +173,18 @@ HOMES.ring = {
 HOMES.tank = {
   name: "Desk tank", grade: "standard",
   back: (o = {}) => {
-    const d = rect(5, 15, 38, 26, 1.2);
+    const d = rect(5, 15, 38, 26);
     let s = contact(24, 44, 21) + sh(rect(3, 40.6, 42, 3.6, 0.6), "woodDark", { lo: [0, 0.8], hi: [0, 0.5] });
     s += `<path d="${d}" fill="var(--vb-glass-hi)" fill-opacity=".35"/>` + inside(d, `<path d="${rect(5, 19, 38, 22)}" fill="${C("water")}" fill-opacity=".6"/>` + fl(rect(5, 19, 38, 0.8), C("water", 0))
-      + fl(smooth([[4, 41.6], [8, 37.4], [16, 38.6], [24, 37], [32, 38.4], [40, 37], [44, 41.6]]), "var(--fbf)") + fl(rect(5, 39.6, 38, 1.4), LO_OVER)
+      + fl(poly([[5, 41], [5, 38], [12, 37.4], [20, 38.4], [28, 37.2], [36, 38.2], [43, 37.4], [43, 41]]), "var(--fbf)") + fl(rect(5, 39.6, 38, 1.4), LO_OVER)
       + leaves([[10, 38.6, -95, 14, 2], [12, 38.8, -70, 11, 1.8], [8.4, 38.8, -118, 9, 1.6]], "pine")
       // the sunken key cap, tilted in the gravel
-      + `<g transform="rotate(-14 34 35)">` + fl(rect(29.4, 31, 9.4, 7.4, 1.2), "cream-lo") + fl(rect(30.6, 31.8, 6.6, 4.8, 0.8), "cream-hi")
+      + `<g transform="rotate(-14 34 35)">` + fl(rect(29.4, 31, 9.4, 7.4, 1.2), "cream-lo")
       + `<path d="M35.6,33.2A1.7,1.7 0 1 0 35.6,35.4H34.2V34.4" fill="none" stroke="${C("iron")}" stroke-width=".6" stroke-linecap="round"/></g>`);
     return s;
   },
   front: (o) => {
-    const d = rect(5, 15, 38, 26, 1.2);
+    const d = rect(5, 15, 38, 26);
     let s = `<g class="bubbles">` + ln(ell(36, 27, 0.7) + ell(37, 22.4, 0.9) + ell(35.6, 18.6, 0.6), "water-hi", 0.4) + `</g>`;
     s += within(`<path d="${d}" fill="none" stroke="var(--vb-glass-lo)" stroke-width=".8"/>` + glint(rect(6.4, 17, 1.2, 20, 0.6))) + sh(rect(4, 13.6, 40, 2, 0.6), "iron", { lo: [0, 0.6], hi: 0 });
     s += sh(rect(18, 41.2, 12, 2.4, 0.6), "brass", { lo: [0, 0.5], hi: [0, 0.4] }) + (o.name ? nameText(24, 43, 1.8, o, "var(--vb-woodDark-lo)") : "");
@@ -207,6 +216,14 @@ HOMES.books = {
     + sh(rect(12.6, 28.6, 23, 4.4, 0.8), "#7A3029", { lo: [0, 1.2], hi: [0, 0.6] }) + fl(rect(34.4, 29.4, 1.2, 2.8), "page")
     + fl(rect(14, 30.4, 6, 0.6) + rect(11.4, 35, 6, 0.6), "rgba(233,204,116,.75)") + (o.name ? nameText(23, 42.4, 3.4, o) : ""),
   seat: [24, 29.6, 0.86],
+};
+/* The owl's books on the high place, where the headroom holds one: the
+   bottom book of the stack, its name the same. */
+HOMES.book = {
+  name: "Book, on the high place", grade: "standard", inRoomOnly: true,
+  back: () => contact(24, 44, 18),
+  front: (o) => sh(rect(8, 38, 32, 6, 0.8), FAB, { lo: [0, 1.4], hi: [0, 0.6] }) + fl(rect(38, 38.8, 1.6, 4.4), "page") + (o.name ? nameText(23, 42.4, 3.4, o) : ""),
+  seat: [24, 38.4, 0.86],
 };
 /* The gecko's cork bark on the wall. */
 HOMES.cork = {
@@ -246,7 +263,7 @@ export const HOUSES = {
   } },
   cattree: { name: "Cat tree", grade: "rare", draw: (o = {}) => {
     let s = contact(24, 44, 18, 1.8) + sh(rect(8, 40, 32, 4, 1.2), FAB, { lo: [0, 1], hi: [0, 0.6] });
-    s += sh(rect(20.6, 10, 6.8, 30), "rope", { lo: [1.4, 0], hi: [0.8, 0] }) + at(1, inside(rect(20.6, 10, 6.8, 30), Array.from({ length: 15 }, (_, i) => fl(poly([[20.6, 11 + i * 2], [27.4, 10 + i * 2], [27.4, 10.6 + i * 2], [20.6, 11.6 + i * 2]]), "rope-lo")).join("")));
+    s += sh(rect(20.6, 10, 6.8, 30), "rope", { lo: [1.4, 0], hi: [0.8, 0] }) + at(1, inside(rect(20.6, 10, 6.8, 30), fl(Array.from({ length: 10 }, (_, i) => poly([[20.6, 11.6 + i * 3], [27.4, 10.4 + i * 3], [27.4, 11.2 + i * 3], [20.6, 12.4 + i * 3]])).join(""), "rope-lo")));
     s += sh(rect(10, 22, 18, 3.6, 1.4), FAB, { lo: [0, 1], hi: [0, 0.6] }) + sh(rect(18, 7, 22, 3.6, 1.4), FAB, { lo: [0, 1], hi: [0, 0.6] });
     s += `<g class="sway" style="transform-origin:12px 25.6px">` + ln("M12,25.6V32", C("iron"), 0.4) + sh(ell(12, 33.4, 1.8), "red", { lo: [0.5, 0.5], hi: 0 }) + `</g>`;
     return s + (o.name ? nameText(24, 43, 2.6, o) : "");

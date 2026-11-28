@@ -144,6 +144,33 @@ export const SLOTS = {
   top: { label: "Along the top", box: [0, 0, 400, 14] },
   wallpaper: { label: "Wallpaper", box: [124, 112, 50, 24] }, flooring: { label: "Flooring", box: [150, 230, 60, 18] },
 };
+/* The pets' places (the Pets board, art/pets; the owner, November 28,
+   2026). A pet is drawn larger than board 2's things: the floor place is
+   sized for a pet in its bed, in front of the bookcase. The high place is
+   a ledge above the window, drawn into the frame when a pet uses it: the
+   owl stands on it, the bat hangs under it. The desk, the wall under the
+   window and the top take the tank, the gecko and the hammock. A pet's
+   drawing is on the 48 square; anchor "base" puts its foot line (24, 44)
+   on at, "top" puts its top middle (24, 0) there. */
+export const PET_SLOTS = {
+  floor: { label: "Pet's place", at: [344, 246], s: 1.6, anchor: "base" },
+  high: { label: "High place", at: [70, 31], s: 1, anchor: "base", ledge: true },
+  under: { label: "Under the high place", at: [70, 34.4], s: 0.9, anchor: "top", ledge: true },
+  desk: { label: "Desk", at: [200, 140], s: 0.8, anchor: "base" },
+  wall: { label: "Wall under the window", at: [70, 136], s: 0.8, anchor: "top" },
+  top: { label: "Along the top", at: [69.6, -2], s: 1.4, anchor: "top" },
+};
+/* The high place: a plank ledge on two brackets, above the window. */
+export function highLedge() {
+  const x = 34, y = 31, w = 72;
+  return castOn(rect(x, y, w, 3.4)) + sh(poly([[x + 6, y + 3], [x + 11, y + 3], [x + 6, y + 8]]), "woodDark", { lo: [0.8, 0], hi: 0 }) + sh(poly([[x + w - 11, y + 3], [x + w - 6, y + 3], [x + w - 6, y + 8]]), "woodDark", { lo: [0.8, 0], hi: 0 })
+    + plank(x, y, w, 3.4, "woodDark");
+}
+/* o.pet: { slot, body }, the pet in its home as one drawing. */
+function petLayer(p) {
+  const S = PET_SLOTS[p.slot] || PET_SLOTS.floor, [x, y] = S.at, k = S.s, dy = S.anchor === "base" ? 44 : 0;
+  return (S.ledge ? highLedge() : "") + `<g transform="translate(${r2(x - 24 * k)} ${r2(y - dy * k)}) scale(${k})">${p.body}</g>`;
+}
 function place(item, slot, o, at2 = null) {
   if (!item) return "";
   const body = item.draw({ band: o.band });
@@ -202,6 +229,9 @@ function bedroll(x, by) {
 function wallShelf(x, y, w, n) { return castOn(rect(x, y, w, 3)) + bookRow(x + 2, x + 2 + n * 3.6, y, 22, 2) + plank(x, y, w, 3.4, "woodDark") + sh(poly([[x + 4, y + 3], [x + 9, y + 3], [x + 4, y + 9]]), "woodDark", { lo: [0.8, 0], hi: 0 }) + sh(poly([[x + w - 9, y + 3], [x + w - 4, y + 3], [x + w - 4, y + 9]]), "woodDark", { lo: [0.8, 0], hi: 0 }); }
 
 export function roomBody(o = {}) {
+  return roomBase(o) + (o.pet && !o.empty ? petLayer(o.pet) : "");
+}
+function roomBase(o = {}) {
   const pl = o.places || {}, get = (p) => BYID[pl[p]];
   const step = o.step || 5, ST = STEP[step];
   const n = o.trophies ?? ST.trophies;
