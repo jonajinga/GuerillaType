@@ -101,8 +101,10 @@ export class Ctx {
 /* Consecutive plain paths of one fill, merged into one path: the same
    drawing in fewer bytes. Only paths with nothing but d and fill join. */
 export function mergeRuns(svg) {
-  return svg.replace(/(?:<path d="[^"]*" fill="#[0-9A-Fa-f]{6}"\/>){2,}/g, (run) => {
-    const parts = [...run.matchAll(/<path d="([^"]*)" fill="(#[0-9A-Fa-f]{6})"\/>/g)].map((m) => [m[1], m[2]]);
+  // only absolute paths join: a relative move after a close would land
+  // somewhere else
+  return svg.replace(/(?:<path d="M[^"]*" fill="#[0-9A-Fa-f]{6}"\/>){2,}/g, (run) => {
+    const parts = [...run.matchAll(/<path d="(M[^"]*)" fill="(#[0-9A-Fa-f]{6})"\/>/g)].map((m) => [m[1], m[2]]);
     let out = "", cur = null;
     for (const [d, fill] of parts) {
       if (cur && cur.fill === fill) cur.d += " " + d;
@@ -115,11 +117,11 @@ export function mergeRuns(svg) {
 /* A path's data written short: relative commands, two decimals, no
    spaces a reader does not need. The same outline in about half the
    bytes (art/STANDARD.md, section 8: the mark under 8 KB a size). */
-export function compact(d) {
+export function compact(d, dp = 2) {
   const tok = d.match(/[MLHVCAZmlhvcaz]|-?\d*\.?\d+(?:e[-+]?\d+)?/g) || [];
   let i = 0, cmd = "", x = 0, y = 0, sx = 0, sy = 0, out = "", last = "";
   const n = () => parseFloat(tok[i++]);
-  const num = (v) => { let r = (Math.round(v * 100) / 100).toString(); if (r === "-0") r = "0"; return r.replace(/^(-?)0\./, "$1."); };
+  const num = (v) => { const q = 10 ** dp; let r = (Math.round(v * q) / q).toString(); if (r === "-0") r = "0"; return r.replace(/^(-?)0\./, "$1."); };
   const emit = (c, vals) => {
     if (!(c === last && c !== "m")) out += c;
     for (const v of vals) {
@@ -147,4 +149,36 @@ export function compact(d) {
   return out;
 }
 /* Every d in an SVG string written short. */
-export const compactSvg = (svg) => svg.replace(/ d="([^"]*)"/g, (m, d) => ` d="${compact(d)}"`);
+export const compactSvg = (svg, dp = 2) => svg.replace(/ d="([^"]*)"/g, (m, d) => ` d="${compact(d, dp)}"`);
+
+/* A path (M, L, C, Z, absolute: what path() writes) as a polyline. */
+export function flatten(d, step = 0.4) {
+  const tok = d.match(/[MLCZ]|-?\d*\.?\d+/g) || [];
+  const out = []; let i = 0, x = 0, y = 0, cmd = "";
+  const n = () => parseFloat(tok[i++]);
+  while (i < tok.length) {
+    if (/[A-Z]/.test(tok[i])) cmd = tok[i++];
+    if (cmd === "M" || cmd === "L") { x = n(); y = n(); out.push([x, y]); }
+    else if (cmd === "C") {
+      const a = [n(), n()], b = [n(), n()], c = [n(), n()];
+      const m = Math.max(2, Math.ceil((Math.hypot(a[0] - x, a[1] - y) + Math.hypot(b[0] - a[0], b[1] - a[1]) + Math.hypot(c[0] - b[0], c[1] - b[1])) / step));
+      for (let k = 1; k <= m; k++) { const t = k / m, u = 1 - t; out.push([u * u * u * x + 3 * u * u * t * a[0] + 3 * u * t * t * b[0] + t * t * t * c[0], u * u * u * y + 3 * u * u * t * a[1] + 3 * u * t * t * b[1] + t * t * t * c[1]]); }
+      [x, y] = c;
+    } else if (cmd === "Z") { cmd = ""; }
+    else i++;
+  }
+  return out;
+}
+/* The rightmost x of a closed outline (a polyline) across a band of y. */
+export function rightAt(poly, y0, y1) {
+  let best = Infinity;
+  for (let y = y0; y <= y1 + 1e-9; y += Math.max(0.2, (y1 - y0) / 12)) {
+    let m = -Infinity;
+    for (let k = 0; k < poly.length; k++) {
+      const a = poly[k], b = poly[(k + 1) % poly.length];
+      if ((a[1] - y) * (b[1] - y) <= 0 && a[1] !== b[1]) { const x = a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]); m = Math.max(m, x); }
+    }
+    best = Math.min(best, m);
+  }
+  return best;
+}

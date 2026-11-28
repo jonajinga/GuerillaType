@@ -74,3 +74,21 @@ export const SWATCHES = [
   ...Object.entries(MATERIALS).map(([k, [l]]) => [k[0].toUpperCase() + k.slice(1), l]),
   ["Bandana red", FIXED.bandana.red], ["Orangutan", FIXED.orangutan], ["Beret red", FIXED.beret.red], ["Beret gold", FIXED.beret.gold], ["Rank brass", FIXED.rankBrass],
 ];
+
+/* Keyboards (the owner, November 28, 2026: "It has to be so good we can
+   offer customizable keyboards on the logo/user profile pics"). A
+   keyboard is an object, so a person's may keep material colors; the
+   gorilla stays ink and paper, and the logo's own keyboard is the
+   theme's ink and paper (null below). Each colorway: the case, the alpha
+   keys, the modifiers, the accent keys (escape, enter and, where named,
+   the spacebar) and the legends. */
+export const COLORWAYS = {
+  ink: { name: "Ink and paper", colors: null },
+  olive: { name: "Olive and sand", colors: { case: "#55602F", alphas: "#DCCB9C", mods: "#B5A574", accent: "#6E7D2C", legend: "#2F3318", accentLegend: "#F1EAD2" } },
+  navy: { name: "Navy and brass", colors: { case: "#1C2A47", alphas: "#2C406B", mods: "#1F2E50", accent: "#CFA032", legend: "#E9D9A8", accentLegend: "#1C2A47" } },
+  retro: { name: "Retro beige", colors: { case: "#D9D0BC", alphas: "#ECE5D2", mods: "#9B9A94", accent: "#C8372D", legend: "#33322E", modLegend: "#22211E", accentLegend: "#F8F2E6" } },
+  white: { name: "White with one accent", colors: { case: "#F1F0EC", alphas: "#FCFCFA", mods: "#E2E1DC", accent: "#1F8585", legend: "#2A2A28", accentLegend: "#FFFFFF" } },
+  bumble: { name: "Black and yellow", colors: { case: "#161616", alphas: "#202020", mods: "#202020", accent: "#F2C230", legend: "#F2C230", accentLegend: "#161616" } },
+};
+/* The artisan key's own colors: a banana's yellow, the resin's clear blue. */
+export const ARTISAN = { banana: ["#F6D24A", "#7A5A12"], resin: "#9CC9D6" };

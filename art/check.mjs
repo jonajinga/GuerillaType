@@ -74,7 +74,7 @@ export function pointCheck(svg, unit = 1) {
 /* ---- contrast on the rendered pixels ---- */
 const lumRGB = (r, g, b) => { const c = [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const hexLum = (h) => lumRGB(parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16));
-async function edgeContrast(page, svg, ground, scale = 4) {
+export async function edgeContrast(page, svg, ground, scale = 4) {
   await page.setContent(`<body style="margin:0;background:transparent"><div id="x" style="display:inline-block;line-height:0;transform-origin:0 0;zoom:${scale}">${svg}</div></body>`);
   const shot = await page.locator("#x").screenshot({ omitBackground: true });
   return page.evaluate(async ([b64, ground]) => {
@@ -98,7 +98,7 @@ async function edgeContrast(page, svg, ground, scale = 4) {
 }
 
 /* ---- today against ours, pixel by pixel ---- */
-async function diff(page, a, b, size, bg) {
+export async function diff(page, a, b, size, bg) {
   const shotOf = async (svg) => { await page.setContent(`<body style="margin:0;background:${bg}"><div id="x" style="display:inline-block;line-height:0">${svg}</div></body>`); return (await page.locator("#x").screenshot()).toString("base64"); };
   const A = await shotOf(a), B = await shotOf(b);
   return page.evaluate(async ([A, B]) => {

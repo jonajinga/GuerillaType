@@ -17,13 +17,23 @@ import { path } from "./geom.mjs";
 import { LAYERS } from "./mark-points.mjs";
 import { eye } from "./eye.mjs";
 import { bandana } from "./bandana.mjs";
+import { FAR, turnOutline, browFor } from "./fareye.mjs";
 
 const L = (id) => LAYERS[id].subs[0];
 export const BODY = LAYERS.body.subs;            // the whole mark's fur: the outline and the two holes between the legs
 /* The head alone (the 32 px head and the lockup): the body's outline
    from the back of the neck over the crown, down the face to the chin,
    closed by a new curve round the jaw and the nape. */
-export const HEAD = [...BODY[0].slice(2, 20), [64.4, 47.4], [57.6, 46.6], [51.4, 43.2], [46.8, 37.8], [44.8, 32.4], [45.6, 27.6]];
+const HEAD_CLOSE = [[64.4, 47.4], [57.6, 46.6], [51.4, 43.2], [46.8, 37.8], [44.8, 32.4], [45.6, 27.6]];
+export const HEAD = [...BODY[0].slice(2, 20), ...HEAD_CLOSE];
+/* The outlines for a far eye version (fareye.mjs): the front of the face
+   turned toward us by the version's amount; the same outlines without. */
+export function outlines(far) {
+  const v = typeof far === "string" ? FAR[far] : far;
+  const turn = v ? v.turn : 0;
+  const body0 = turnOutline(BODY[0], turn);
+  return { body: [body0, ...BODY.slice(1)], head: [...body0.slice(2, 20), ...HEAD_CLOSE] };
+}
 
 /* The grin, evened (refine 2): today's mouth line, its two ends kept,
    the stroke swelling smoothly to its widest under the nose and tapering
@@ -44,7 +54,8 @@ export const NO_REDUCTION = { erode: 0, grin: 0, eye: 0, band: 0 };
 
 const thick = (d, fill, w) => (w > 0 ? `<path d="${d}" fill="${fill}" stroke="${fill}" stroke-width="${(w).toFixed(2)}" stroke-linejoin="round"/>` : `<path d="${d}" fill="${fill}"/>`);
 
-export function face(ctx, t, { refine = 2, ppu = 2, band = null, red = NO_REDUCTION } = {}) {
+export function face(ctx, t, { refine = 2, ppu = 2, band = null, red = NO_REDUCTION, far = null, farSmall = true, outline = null, outlineId = null } = {}) {
+  const fv = typeof far === "string" ? FAR[far] : far;
   // pixels as shown, in units, never more than cap: on the smallest
   // whole mark a pixel is six units, more than the brow is tall
   const u = (px, cap = 1.2) => Math.min(px / ppu, cap);
@@ -53,7 +64,7 @@ export function face(ctx, t, { refine = 2, ppu = 2, band = null, red = NO_REDUCT
   s += `<path d="${path(L("ear"))}" fill="${t.paper}"/>`;
   s += bandana(ctx, t, { refine, band, ppu, lineGrow: u(red.band, 1.0) });
   // the face mask: the brow, the cheek and the muzzle, paper on the fur
-  const brow = path(L("brow")), muz = path(L("muzzle")), cheek = path(L("cheek"));
+  const brow = path(browFor(L("brow"), fv)), muz = path(L("muzzle")), cheek = path(L("cheek"));
   const paper = (d) => `<path d="${d}" fill="${t.paper}"/>` + (red.erode ? ctx.inside(d, `<path d="${d}" fill="none" stroke="${t.ink}" stroke-width="${(u(red.erode, 0.8) * 2).toFixed(2)}"/>`) : "");
   s += `<path d="${cheek}" fill="${t.paper}"/>` + paper(muz) + paper(brow);
   // the nose; the nostrils and the lip go first as the size falls, then the crease
@@ -63,5 +74,23 @@ export function face(ctx, t, { refine = 2, ppu = 2, band = null, red = NO_REDUCT
   s += thick(path(refine >= 2 ? GRIN : L("smile")), t.ink, u(red.grin, 1.4));
   if (ppu >= 0.9) s += `<path d="${path(L("lip"))}" fill="${t.ink}"/>`;
   s += eye(ctx, t, { refine, ppu, grow: u(red.eye, 1.4) });
+  // the far eye, past the bridge of the nose, and its brow ridge (C);
+  // at the smallest sizes it may be left out (farSmall false)
+  // the far eye is left out where it would be under a pixel and a fifth
+  // wide; it is kept inside the fur, with an ink rim along the outline,
+  // so it never meets the ground
+  const xs = fv ? fv.eye.pts.map((p) => p[0]) : [0];
+  const farW = (Math.max(...xs) - Math.min(...xs)) * ppu + (red.eye ? red.eye : 0);
+  if (fv && (!red.eye || farSmall) && farW >= 1.2) {
+    let g = "";
+    if (fv.browRidge) g += paper(path(fv.browRidge));
+    g += eye(ctx, t, { refine: 2, ppu, grow: u(red.eye, 0.9), shape: fv.eye });
+    if (outline) {
+      const oid = outlineId || ctx.def(outline);
+      const rim = Math.min(1.2, Math.max(0.5, 1 / ppu)) * 2;
+      // the rim only near the far eye, so nothing else in the face changes
+      s += ctx.inside(outline, g + ctx.inside("M77,18 H90 V31 H77 Z", `<use href="#${oid}" fill="none" stroke="${t.ink}" stroke-width="${rim.toFixed(2)}"/>`), oid);
+    } else s += g;
+  }
   return s;
 }

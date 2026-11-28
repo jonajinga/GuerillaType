@@ -24,7 +24,7 @@ export const HAND_SHAPE = (() => {
   return [wrist, back, fingers, thumb];
 })();
 
-export function hand(t, { ppu = 4, keys = true } = {}) {
+export function hand(t, { ppu = 4, keys = true, wrist = 2, keyline = true, creases = true } = {}) {
   const small = ppu < 1.6;
   const key = small ? 1.1 / ppu : 0.8;
   let s = "";
@@ -33,11 +33,14 @@ export function hand(t, { ppu = 4, keys = true } = {}) {
     s += `<rect x="0" y="12.6" width="24" height="11.4" fill="${t.paper}"/>`;
     for (const [y, xs] of [[14.6, [0.6, 6.4, 12.2, 18]], [19.6, [-2.4, 3.4, 9.2, 15, 20.8]]]) for (const x of xs) s += `<path d="${rect(x, y, 5, 4.2, 0.9)}" fill="${t.ink}"/>`;
   }
-  const [wrist, back, fingers, thumb] = HAND_SHAPE;
-  const all = `${wrist} ${back} ${fingers} ${thumb}`;
+  let [wristD, back, fingers, thumb] = HAND_SHAPE;
+  // a longer wrist, to reach the arm
+  if (wrist !== 2) wristD = path([[7.6, -wrist, 0], [15.6, -wrist, 0], [16.4, 1.6], [18.2, 5.4], [11.6, 4.2], [4.8, 5.6], [6.8, 1.8]]);
+  const wrist_ = wristD;
+  
   // the keyline: the whole hand drawn first in paper, a little larger
-  s += `<g fill="${t.paper}" stroke="${t.paper}" stroke-width="${f(key * 2)}" stroke-linejoin="round">${[wrist, back, fingers, thumb].map((d) => `<path d="${d}"/>`).join("")}</g>`;
-  s += [wrist, back, fingers, thumb].map((d) => `<path d="${d}" fill="${t.ink}"/>`).join("");
+  if (keyline) s += `<g fill="${t.paper}" stroke="${t.paper}" stroke-width="${f(key * 2)}" stroke-linejoin="round">${[wrist_, back, fingers, thumb].map((d) => `<path d="${d}"/>`).join("")}</g>`;
+  s += [wrist_, back, fingers, thumb].map((d) => `<path d="${d}" fill="${t.ink}"/>`).join("");
   // the gaps between the fingers
   const gap = small ? Math.max(0.5, 1 / ppu) : 0.55;
   const from = small ? 14.6 : 10.8;
@@ -47,7 +50,7 @@ export function hand(t, { ppu = 4, keys = true } = {}) {
   }
   // the thumb parted from the back of the hand
   s += `<path d="M${f(17.6)},${f(9.4)} C18.6,10.6 19.2,12 19.6,13.6" fill="none" stroke="${t.paper}" stroke-width="${f(small ? Math.max(0.5, 1 / ppu) : 0.55)}" stroke-linecap="round"/>`;
-  if (!small) {
+  if (!small && creases) {
     // a crease across each finger's middle joint
     s += FINGERS.map(([x, tip]) => `<path d="M${f(x - 0.9)},${f((ROOT + tip) / 2 + 1.2)} H${f(x + 0.9)}" stroke="${t.paper}" stroke-width=".4" stroke-linecap="round"/>`).join("");
   }

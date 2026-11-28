@@ -15,7 +15,7 @@
    still vector, their edges on whole pixels. */
 
 import { Ctx, path, mergeRuns, compactSvg } from "../parts/geom.mjs";
-import { BODY, HEAD, face } from "../parts/head.mjs";
+import { BODY, HEAD, face, outlines } from "../parts/head.mjs";
 import { keyboard } from "../parts/keyboard.mjs";
 import { theme } from "../tokens.mjs";
 import { reduction, snappedKeys } from "./small.mjs";
@@ -36,23 +36,34 @@ export const FRAME = { whole: [0, 0, 96], head: [40.6, 3.4, 45] };
 /* The fur: one flat shape of ink (the holes between the legs cut out). */
 const fur = (t, d) => `<path d="${d}" fill="${t.ink}"${(d.match(/M/g) || []).length > 1 ? ' fill-rule="evenodd"' : ""}/>`;
 
-export function markBody(ctx, t, { cut = "whole", refine = 2, size = 96, band = null } = {}) {
+export function markBody(ctx, t, { cut = "whole", refine = 2, size = 96, band = null, far = null, farSmall = true, kb = null } = {}) {
   const [, , side] = FRAME[cut];
   const ppu = size / side;
   const red = reduction(ppu);
-  const o = { refine, ppu, band, red: red || undefined };
-  if (cut === "head") return fur(t, path(HEAD)) + face(ctx, t, o);
+  const ol = outlines(far);
   // under a pixel wide, the holes between the legs close
-  const body = red ? path(BODY[0]) : BODY.map((p) => path(p)).join(" ");
-  return fur(t, body) + face(ctx, t, o) + keyboard(ctx, t, { keys: cut === "whole" ? snappedKeys(size) : null });
+  const furD = cut === "head" ? path(ol.head) : red ? path(ol.body[0]) : ol.body.map((p) => path(p)).join(" ");
+  // with a far eye the fur's outline is kept once: the fur, and the clip
+  // that keeps the far eye inside it
+  const oid = far ? ctx.def(furD) : null;
+  const furSvg = far ? `<use href="#${oid}" fill="${t.ink}"/>` : fur(t, furD);
+  const o = { refine, ppu, band, red: red || undefined, far, farSmall, outline: far ? furD : null, outlineId: oid };
+  if (cut === "head") return furSvg + face(ctx, t, o);
+  const body = furD;
+  // kb: the mechanical keyboard (keyboard.mjs, mech) with its options; the
+  // phase 0 keyboard otherwise
+  const keys = kb ? kb(ctx, t, ppu) : keyboard(ctx, t, { keys: cut === "whole" ? snappedKeys(size) : null });
+  return furSvg + face(ctx, t, o) + keys;
 }
 
 /* An <svg> of the mark. */
-export function mark(themeName, { cut = "whole", refine = 2, size = 96, band = null, label } = {}) {
+export function mark(themeName, { cut = "whole", refine = 2, size = 96, band = null, label, far = null, farSmall = true, kb = null } = {}) {
   const t = typeof themeName === "string" ? theme(themeName) : themeName;
   const ctx = new Ctx(`m${cut[0]}${refine}`);
   const [x, y, s] = FRAME[cut];
-  return compactSvg(ctx.svg(mergeRuns(markBody(ctx, t, { cut, refine, size, band })), { vb: `${x} ${y} ${s} ${s}`, w: size, h: size, label }));
+  // a person's mascot with a keyboard is written to a tenth of a unit (a
+  // quarter pixel at 256 px), so it stays in its 16 KB
+  return compactSvg(ctx.svg(mergeRuns(markBody(ctx, t, { cut, refine, size, band, far, farSmall, kb })), { vb: `${x} ${y} ${s} ${s}`, w: size, h: size, label }), kb || cut === "whole" ? 1 : 2);
 }
 
 /* Today's mark, from the site's own layers (lib/og/picture.js), in the
