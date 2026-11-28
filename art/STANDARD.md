@@ -25,7 +25,7 @@ A drawing passes when all of these hold:
 
 ## 3. Light and shading
 
-The mark (the logo) is flat: ink and paper, two tones, no shading, no gradient, no texture, exactly as today's mark (src/assets/img/mark/mark.svg; the owner, November 28, 2026: "we aren't doing pixel art at all vector", and "close to the original logo"). Everything is vector; nothing imitates pixels. The rules below apply to the characters' larger pictures, items, badges, bosses and quarters pieces.
+The mark (the logo), every face and every character are black and white only: ink and paper, two values, no grays, no mid tones, no tinted eye, no shading, no gradient, no texture (the owner, November 28, 2026: "no grey, just black and white logos/faces/models etc."). The only colors on a character are the ones the owner has named (a bandana, the orangutan's hair, the beret, the coin's brass, the rank brass). The mark stays exactly as today's mark (src/assets/img/mark/mark.svg; the owner, November 28, 2026: "we aren't doing pixel art at all vector", and "close to the original logo"). Everything is vector; nothing imitates pixels. The rules below apply to objects only: items, badges, bosses' gear and quarters pieces; never to a face or a character.
 
 
 - **One light, top left, 45 degrees, slightly in front.** Every highlight and every shadow agrees with it.
@@ -57,7 +57,7 @@ A drawing has its own versions for 16, 32 and 96 where the ladder says it change
 
 - **Tokens.** Every color comes from a named token in art/tokens (ink, paper, and the material colors: canvas, olive, leather, brass, steel, wood, fur tones). No color is typed into a drawing.
 - **Ink and paper follow the viewer's theme** (CLAUDE.md). The colors that keep their color are only the ones the owner has named: the bandana, the orangutan's hair (#B0521F), the beret's red and gold, the GuerillaCoin's brass, and the rank insignia's brass (#A27A0C).
-- **Drawn for dark, not inverted.** Today's dark theme swaps ink and paper, so the gorilla's fur turns white and the drawing reads as a different animal. Each character and item has a dark version decided on its design page: the fur, cloth and objects keep their value order (dark fur stays darker than the face), lifted off the dark ground by a rim of light on the edge toward the light and a ground-tinted inner shadow. The eye is built for dark (the owner's answer E1): a lit iris and a catchlight, so it reads on a dark face.
+- **Dark theme.** A face or character swaps ink and paper, as today, and nothing else; its shapes are drawn so every feature still reads when swapped (the eye built for dark, E1, is a shape that stays an eye, not a colored iris). Objects keep their material colors and are checked on both grounds.
 - **Contrast.** Each drawing's outer edge at least 3:1 against both grounds; features that carry meaning (an eye, a rank's chevrons) at least 3:1 against their own surroundings.
 
 ## 7. Motion
