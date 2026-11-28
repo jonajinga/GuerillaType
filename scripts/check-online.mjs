@@ -196,7 +196,7 @@ if (!BASE) {
       chk(after && after.shown && after.text === "12 people online" && after.placed, `${tag} "12 people online", ${vp.width >= 768 ? "at the right of the footer's closing line" : "under the footer's closing line"} (release 76, N.3; the Apple way)`, JSON.stringify(after));
       chk(before && after && before.y === after.y && before.h === after.h && before.textY === after.textY && before.docH === after.docH, `${tag} the line arriving moves nothing`, JSON.stringify({ before, after }));
 
-      const cases = [[{ online: 1234 }, "1,234 people online"], [{ online: 5 }, "5 people online"], [{ online: 4 }, ""], [{ online: null }, ""], [500, ""], [404, ""]];
+      const cases = [[{ online: 1234 }, "1,234 people online"], [{ online: 5 }, "5 people online"], [{ online: 4 }, "4 people online"], [{ online: 1 }, "1 person online"], [{ online: 0 }, ""], [{ online: null }, ""], [500, ""], [404, ""]];
       for (const [r, want] of cases) {
         reply = r;
         await page.reload({ waitUntil: "load" });

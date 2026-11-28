@@ -93,7 +93,7 @@ When you search Wikipedia here, open today's featured article or open an article
 
 **A Wikipedia article.** A link to a run of an article names the article and the page of it, never its words. The share page asks this site for that version of the article, as the [Wikipedia page](#wikipedia-articles) does, and shows it with Wikipedia's credit.
 
-**Your texts.** {% if site.accounts.enabled %}One of your texts is kept on your device, and signed in in your own account, where nobody else can open it{% else %}One of your texts lives only on the device that made it{% endif %}, so only you can share it, and only your link carries the words, in the fragment. A run of one of your texts never gets a short link, so sharing it never sends its words to this site. The pre-built preview image can never show one of your texts: the machine that drew it never had the text.
+**Your texts.** {% if site.accounts.enabled %}One of your texts is kept on your device, and signed in in your own account, where nobody else can open it{% else %}One of your texts lives only on the device that made it{% endif %}, so only you can share it, and only your link carries the words, in the fragment. A run of one of your texts never gets a short link, so sharing it never sends its words to this site. The pre-built preview image can never show one of your texts: the machine that drew it never had the text. The sample book on that page is shown on a first visit without being saved; it is saved only when you keep it or start typing it.
 
 **A collection.** A collection you share carries in its address which quotes, poems, idioms and parables it holds, in their order, and a name of two words this site chose, never the name you gave it.
 

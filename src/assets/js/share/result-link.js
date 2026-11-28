@@ -53,7 +53,7 @@ const ID_RE = /^[a-z0-9-]{1,80}$/;
    Exported since share/session-link.js needs the same answer for a
    different question: which past runs have a target worth keeping on
    this device, because no public id can ever name it. */
-export const WORD_STREAM = new Set(["time", "words", "zen", "adaptive", "tape", "game"]);
+export const WORD_STREAM = new Set(["time", "words", "zen", "adaptive", "letters", "tape", "game"]);
 
 /* `src` prefixes, mirroring KINDS in lib/og/labels.js from the other
    direction: kind -> prefix. */

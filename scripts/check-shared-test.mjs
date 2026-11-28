@@ -79,6 +79,7 @@ const TESTS = [
   ["/practice/?mode=time&duration=120&lang=es-1k&punctuation=0&numbers=0&mods=mixed_en-1k_es-1k", { mode: "time", duration: "120", lang: "es-1k", punctuation: "0", numbers: "0", mods: "mixed_en-1k_es-1k" }],
   ["/practice/?mode=quote&quote=long", { mode: "quote", quote: "long" }],
   ["/practice/?mode=quote&quote=daily", { mode: "quote", quote: "daily" }],
+  ["/practice/?mode=letters&lang=ar-1k&punctuation=1&mods=backward", { mode: "letters", lang: "ar-1k" }],
   ["/?mode=words&words=25&lang=en-1k&punctuation=0&numbers=0", { mode: "words", words: "25", lang: "en-1k", punctuation: "0", numbers: "0" }],
 ];
 const trips = TESTS.map(([addr, want]) => {
@@ -86,7 +87,7 @@ const trips = TESTS.map(([addr, want]) => {
   const back = r.ok ? readSharedTest(r.address) : null;
   return { addr, r, back, want, ok: r.ok && back && same(back.setup, want) && same(setupOf(addr), want) };
 });
-chk(trips.every((t) => t.ok), "a timed, word or quote test becomes a link that reads back as the same setup", trips.filter((t) => !t.ok).map((t) => `${t.addr}: ${JSON.stringify(t.r)} -> ${JSON.stringify(t.back)}`).join(" | "));
+chk(trips.every((t) => t.ok), "a timed, word, letters or quote test becomes a link that reads back as the same setup", trips.filter((t) => !t.ok).map((t) => `${t.addr}: ${JSON.stringify(t.r)} -> ${JSON.stringify(t.back)}`).join(" | "));
 chk(trips.every((t) => t.r.address.startsWith("/practice/?") && t.r.address.endsWith(`&${SHARED_PARAM}=1`)), "each opens the practice page, with shared=1 after the setup", trips.map((t) => t.r.address).join(" | "));
 const twice = trips.map((t) => sharedTestAddress(t.r.address));
 chk(trips.every((t, i) => twice[i].ok && twice[i].address === t.r.address), "a test link shared again is the same link");
@@ -118,7 +119,7 @@ console.log("\n## C. Only a test anyone can take the same way");
 const NONE = [
   "/practice/?lesson=12", "/practice/?drill=home-row", "/practice/?book=pinocchio&ch=3&page=2", "/practice/?challenge=no-backspace",
   "/practice/?ranked=time-15", "/practice/?duel=abc", "/practice/?mode=time&duration=60&dictation=1", "/practice/?mode=time&duration=600&endurance=1",
-  "/practice/?mode=zen", "/practice/?mode=adaptive", "/practice/?mode=letters&lang=ar-1k", "/practice/?mode=quote&quote=favorites",
+  "/practice/?mode=zen", "/practice/?mode=adaptive", "/practice/?mode=quote&quote=favorites",
   "/practice/?mode=quote&collection=c_ab12cd", "/practice/?mode=quote&quote=id&qid=q-thousand-miles", "/practice/?mode=poem&pid=p-blake-tyger",
   "/practice/race/?mode=ghost", "/stats/", "https://example.com/practice/?mode=time", "//example.com/practice/?mode=time",
 ];
@@ -186,7 +187,7 @@ const css = read("src/assets/css/partials/components/typing-surface.css");
 chk(/\.tt-test-link\{display:none\}/.test(css) && /html\[data-test-link="test"\] \.tt-test-link,\nhtml\[data-test-link="refused"\] \.tt-test-link\{/.test(css) && /min-height:44px;min-width:44px/.test(css), "shown only by the head's mark, with a 44 px Pin");
 const tl = read("src/assets/js/pages/test-link.js");
 chk(!/updateActive|writePreference|setItem\(|saveProfiles|p\.settings|p\.preferences/.test(tl), "test-link.js writes no setting, no preference and nothing in storage");
-chk(/togglePin\(safe\(\)\)/.test(tl) && /pinnedAt\(t\.url\)/.test(tl), "its Pin is release 43's");
+chk(/togglePin\(safe\(\)(, \{ after: sync \})?\)/.test(tl) && /pinnedAt\(t\.url\)/.test(tl), "its Pin is release 43's");
 const share = read("src/assets/js/share/share.js");
 chk(/const isTest = c\.kind === "test";/.test(share) && /runNote\.hidden = isTest \? false :/.test(share), "the share sheet shows the test's note for a test");
 const PINNED = [

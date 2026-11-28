@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 191: Small answers from November 24, kept (2026-11-28)
+
+The owner's answers of November 24, 2026 (notes/decisions-2026-11-24.md), the small ones.
+
+- F9: the Early adopter badge goes to accounts made before April 1, 2027 (`EARLY_ADOPTER_BEFORE` in workers/api/wrangler.jsonc; the January 1, 2027 in teams.js is the season's, and stays).
+- F10: people online shows at any size (site.online.min is 1; "1 person online" in the singular).
+- F11: letters practice is a mode a link carries: Share this test (engine/shared-test.js, early-data.njk) and a run's link (the "Letters" label in lib/og/labels.js, the word-stream sets, typeable modes).
+- F12: Your texts shows the sample on a first visit without storing it; Keep or Type stores it (engine/custom-sample.js, pages/custom-boot.js). Privacy says so.
+- F15: nothing to change: the terms page no longer has "a gift to the site's maintainer".
+- F8: scripts/lib/calm/measure.mjs leaves fixed and sticky bars out of the crowding test; every other measure is unchanged.
+- The account service's quizzes test (see the test's own comment) no longer fails on some runs.
 ## Release 190: The owner's desk, made again (2026-11-28)
 
 The owner approved the design on November 28, 2026 (.cache/design.html, "Desk Design") and asked for "as many stats as possible ... so I can really see how people are using it and how they stick around". The desk is the owner's private page, never linked and noindex, so this release has no public What's new entry (NO_ENTRY in scripts/check-changelog.mjs).

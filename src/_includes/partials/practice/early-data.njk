@@ -21,7 +21,7 @@
 (function(){try{if(localStorage.getItem("tt:bg"))document.documentElement.setAttribute("data-bg-sound","");}catch(e){}})();
 {% endminscript %}</script>
 {#- A test link (release 45; engine/shared-test.js has the rules, and
-    reads a link the same way): ?shared=1 on a timed, word or quote test
+    reads a link the same way): ?shared=1 on a timed, word, letters or quote test
     marks <html> data-test-link="test", so the line above the text
     (typing-shell.njk, #tt-test-link) is in the first paint and the text
     never moves for it. A link that names someone's own text or word list
@@ -45,7 +45,7 @@
     var deep = ["lesson", "drill", "book", "challenge", "ranked", "duel", "dictation", "endurance", "tag", "collection", "qid"];
     for (var k = 0; k < deep.length; k++) if (q.has(deep[k])) return;
     var m = q.get("mode"), ql = q.get("quote") || "medium";
-    if (m === "time" || m === "words" || (m === "quote" && /^(short|medium|long|very-long|any|daily)$/.test(ql))) document.documentElement.setAttribute("data-test-link", "test");
+    if (m === "time" || m === "words" || m === "letters" || (m === "quote" && /^(short|medium|long|very-long|any|daily)$/.test(ql))) document.documentElement.setAttribute("data-test-link", "test");
   }catch(e){}
 })();
 {% endminscript %}</script>
