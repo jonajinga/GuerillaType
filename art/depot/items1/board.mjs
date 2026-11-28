@@ -176,14 +176,14 @@ ${MOTION_CSS}
 <h1>Supply Depot items, phase 2</h1>
 <p class="lead">Every item of the 72 that does not touch a face, drawn to the art standard: frames, bandanas, back and neck gear, flags, backgrounds, cursors, nameplates and personal best effects. The second pass puts them on phase 1's ten two-eyed heads, adds the 32 and 16 px frames and bandanas, redraws today's seasonal frames, effects and gear, the shemagh, the pack straps and the antennas, sets the effects moving, and brings the variants you asked for. Where one of today's items fell short, it is redrawn and shown beside today's. Each is drawn in the light and the dark theme, at the largest size the site shows it and at its shelf size.</p>
 <ul class="stats"><li><b>${total}</b> new or variants</li><li><b>${redrawn}</b> of today's redrawn</li><li><b>${passed}</b> of ${checks.length} pass every check</li><li><b>${fitOk}</b> of ${fit.length} fit checks pass (ten heads)</li><li><b>${nFiles}</b> files written</li></ul>
-<nav>${FAMILIES.map(([k, name]) => { const [n, r] = count(k); return `<a href="#f-${k}">${name} (${n} new${r ? `, ${r} redrawn` : ""})</a>`; }).join("")}<a href="#decided">Decided</a><a href="#questions">Questions for you</a></nav>
+<nav>${FAMILIES.map(([k, name]) => { const [n, r] = count(k); return `<a href="#f-${k}">${name} (${n} new${r ? `, ${r} redrawn` : ""})</a>`; }).join("")}<a href="#decided">Decided</a><a href="#questions">Second pass, decided</a></nav>
 
 <h2 id="decided">Decided</h2>
 <p>Your answers to the first pass, November 28, 2026: every recommendation approved.</p>
 <ol class="done">${DECIDED.map(([t], i) => `<li><b>${t}.</b> ${DECIDED_AS[i]}</li>`).join("")}</ol>
-<h2 id="questions">Questions for you</h2>
-<p>From the second pass, each with what I recommend.</p>
-${QUESTIONS.map(([t, why, rec], i) => `<div class="q"><h3>${i + 1}. ${t}</h3><p>${why}</p><p class="rec">I recommend: ${rec}</p></div>`).join("")}
+<h2 id="questions">The second pass, decided</h2>
+<p>Your answers to the second pass, November 28, 2026: every recommendation approved.</p>
+${QUESTIONS.map(([t, why, rec], i) => `<div class="q"><h3>${i + 1}. ${t}</h3><p>${why}</p><p class="rec">Decided: ${rec}</p></div>`).join("")}
 <h2>Not done in this pass</h2>
 <ul class="cn">${COULD_NOT.map((l) => `<li>${l}</li>`).join("")}</ul>
 <p class="legend">How to read a card: the light theme on the left, the dark on the right (one above the other on a phone). Tiers: Standard 50 coins, Rare 150, Unique 400; Revolutionary is earned, never sold. Checks under each card: no gray anywhere, every color a token, clean points, the size budget, and the edge at least 3:1 against both grounds (for a background, the words over it at least 4.5:1). Worn back, neck and flag pieces are also checked on all ten heads: they leave every head's eyes and mouth exactly as they are, and stay inside the picture.</p>
