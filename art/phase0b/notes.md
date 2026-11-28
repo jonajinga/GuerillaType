@@ -131,3 +131,33 @@ hands just in the body."
 - The customizer now draws this keyboard (layout, colorway, the five
   colors, legends, artisan, stand angle, the G's bar, theme); driven in
   Chromium with no errors.
+
+## The owner again: the eye inside the face, a smooth back, a bigger board
+
+"It looks like a mutant freak with an extra eye growing out of its head.
+The other eye I want belongs on the left side of the face as I see it.
+Also ... the shoulder looks weird and the keyboard should take up more of
+the body space."
+
+- The eye: versions A, B and C (on the bridge) are gone. The second eye now
+  sits to the left of today's eye, toward the ear, in the face's ink band
+  under the same brow, on the same line, with the nose below and between
+  the eyes; the cheek's paper top comes down a little to give it room.
+  L1 close (first try 1.6 units apart read as one shape; now 2.1), L2 an
+  eye's width apart with today's eye a fifth of a unit right, L3 as L2
+  with the left eye smaller. Looked at each at 256 px as a face: each reads
+  as a gorilla looking at us with two eyes; L2 best. The check now asks
+  for both irises on one line under the brow, the second to the left, the
+  nose's top between them, at least 0.6 units apart.
+- The back: the widened body's flat block behind the head is replaced by
+  one smooth curve from the back edge rising into the head.
+- The keyboard: the plate now fills the body, from under the chin and the
+  chest to the top of the legs, from near the back edge to near the front
+  (the slits between the legs sit 2.4 units lower to make room), its top
+  right the G's curve round the chin. The layout finds the largest pitch
+  at which the whole board fits under the curve; keycaps may be up to 15
+  percent wider than tall, so the 75 percent fills the width too, and a
+  board that cannot reach the plate's right edge gets a plate closed in to
+  fit it. The G's bar option is gone (it read as a port).
+- All checks pass: phase 0's, both eyes on the line, edges, legends, mush
+  (61 separate keys at 48 px), points, sizes (under 21 KB at 256 px).

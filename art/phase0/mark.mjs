@@ -42,7 +42,7 @@ export function markBody(ctx, t, { cut = "whole", refine = 2, size = 96, band = 
   const red = reduction(ppu);
   const ol = outlines(far);
   // a keyboard may bring its own body (qwerty.mjs: the body widened)
-  if (kb && kb.widen) ol.body = ol.body.map(kb.widen);
+  if (kb && kb.widen) ol.body = ol.body.map((q, i) => kb.widen(q, i));
   // under a pixel wide, the holes between the legs close
   const furD = cut === "head" ? path(ol.head) : red ? path(ol.body[0]) : ol.body.map((p) => path(p)).join(" ");
   // with a far eye the fur's outline is kept once: the fur, and the clip

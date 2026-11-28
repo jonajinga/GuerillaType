@@ -29,10 +29,15 @@ export async function runChecks0b() {
   const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
   const page = await browser.newPage({ deviceScaleFactor: 1 });
   const out = { eyes: [], line: [], legends: [], cases: [], kbMarks: [], mush: [] };
-  // both eyes on the brow line, above the nose: the irises' centers within
-  // a third of a unit of each other, under the brow (24.2) and above the
-  // nose's top (26.2)
-  for (const far of FAR_IDS) { const v = FAR[far]; out.line.push({ far, near: IRIS.cy, farY: v.eye.iris.cy, ok: Math.abs(v.eye.iris.cy - IRIS.cy) < 0.34 && v.eye.iris.cy > 24.2 && v.eye.iris.cy < 26.2 && v.eye.iris.cx > IRIS.cx + v.nearShift }); }
+  // both eyes on the brow line with the nose below and between them: the
+  // irises' centers within a third of a unit of one line, under the brow
+  // (24.2) and above the nose's foot, the second eye to the left of the
+  // near one, about an eye's width apart, and the nose's top between them
+  for (const far of FAR_IDS) {
+    const v = FAR[far], nearX = IRIS.cx + (v.nearShift || 0), farX = v.eye.iris.cx;
+    const xs = v.eye.pts.map((q) => q[0]), gap = 75.85 + (v.nearShift || 0) - Math.max(...xs);
+    out.line.push({ far, near: IRIS.cy, farY: v.eye.iris.cy, gap, ok: Math.abs(v.eye.iris.cy - IRIS.cy) < 0.34 && v.eye.iris.cy > 24.2 && farX < nearX && gap > 0.6 && farX < 72.9 && 72.9 < nearX });
+  }
 
   // ---- two eyes ----
   for (const th of ["light", "dark"]) {

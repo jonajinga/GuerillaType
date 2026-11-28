@@ -64,52 +64,81 @@ export const QWERTY = {
   },
 };
 
-/* The body widened: the back and the hind legs out 2.5 units, the chest
-   and the front legs 3; the head (everything above the chest) as it is. */
+/* The body for a full keyboard: widened (the back and the hind legs out
+   2.5 units, the chest and the front legs 3; the head as it is), its back
+   one smooth curve rising from the shoulder into the head, as a gorilla's
+   back does (no flat top behind the head), and the slits between the legs
+   2.4 units lower, so the keyboard can reach the top of the legs. */
 export const WIDEN = { back: 2.5, front: 3.0, split: 47, below: 47 };
-export const widenBody = (pts) => pts.map((q) => {
-  if (q[0] < WIDEN.split) return [q[0] - WIDEN.back, q[1], ...q.slice(2)];
-  if (q[1] > WIDEN.below) return [q[0] + WIDEN.front, q[1], ...q.slice(2)];
-  return q;
-});
+const shift = (q) => (q[0] < WIDEN.split ? [q[0] - WIDEN.back, q[1], ...q.slice(2)] : q[1] > WIDEN.below ? [q[0] + WIDEN.front, q[1], ...q.slice(2)] : q);
+const BACK = [[10.28, 49.5, "t", -Math.PI / 2], [11.3, 41.0], [14.5, 34.2], [19.9, 29.4], [26.9, 26.5], [34.4, 24.9], [41.3, 23.8], [46.8, 22.6]];
+export function widenBody(pts, i) {
+  // the outline: today's from the back of the head round the face, the
+  // chest, the legs and up the back edge, then the new curve of the back
+  if (pts.length > 20) {
+    const w = pts.map(shift), n = w.length;
+    return [...w.slice(3, n - 5), ...BACK];
+  }
+  // the slits between the legs, lower
+  return pts.map(shift).map((q) => [q[0], q[1] + 2.4, ...q.slice(2)]);
+}
 
-/* The plate (the case) in the widened body: its room, and its parts. It
-   is as wide as its board needs, up to the room; the G's bar, when drawn,
-   is a notch in its right bezel. */
-export const ROOM = { x: 12.9, y: 49.2, w: 68.9, h: 24.0 };   // its foot above the slits between the legs
-const BEZ = 1.6, LIP = 1.0, BAR_W = 4.2, BAR_H = 5.0;
-export function plateFor(layout = "60", bar = true) {
+/* The plate (the case): it fills the body, from under the chin and the
+   chest to the top of the legs, from near the back edge to near the front,
+   a thin margin of fur round it. Its top right corner, the G's curve, rounds
+   under the chin and the neck. */
+export const PLATE = { x: 12.0, y: 47.6, w: 71.2, h: 27.8, r: 2.2, arc: { cx: 66, cy: 60.6, rx: 17.2, ry: 13 }, lip: 1.0 };
+const BEZ = 1.6;
+export function plateD(P = PLATE) {
+  const { x, y, w, h, r, arc } = P, X = x + w, Y = y + h;
+  return `M${x + r},${y} H${arc.cx} A${arc.rx},${arc.ry} 0 0 1 ${X},${arc.cy} V${Y - r} A${r},${r} 0 0 1 ${X - r},${Y} H${x + r} A${r},${r} 0 0 1 ${x},${Y - r} V${y + r} A${r},${r} 0 0 1 ${x + r},${y} Z`;
+}
+/* The plate's right edge inside its curve at height yy. */
+const rightAt = (yy) => {
+  const { x, w, arc } = PLATE;
+  if (yy >= arc.cy) return x + w;
+  const v = (arc.cy - yy) / arc.ry;
+  return v >= 1 ? arc.cx : arc.cx + arc.rx * Math.sqrt(1 - v * v);
+};
+
+/* Where every key goes: the largest pitch at which the whole board fits
+   under the plate's curve, its rows resting on the plate's foot. Keys:
+   { x, y, w, h, legend, kind, row, wu }. */
+export function layoutFull(layout = "60") {
   const L = QWERTY[layout], rowsU = L.rows.length + (L.frow ? 1.25 : 0);
-  const rightRoom = BEZ + (bar ? BAR_W + 1.2 : 0);
-  const p = Math.min((ROOM.w - BEZ - rightRoom) / L.U, (ROOM.h - 2 * BEZ - LIP) / rowsU);
-  const w = BEZ + p * L.U + rightRoom;
-  return { x: ROOM.x, y: ROOM.y, w, h: ROOM.h, r: 2.2, rTop: 10, lip: LIP, p, rowsU, bar, barX: ROOM.x + w - BAR_W, barCy: ROOM.y + ROOM.h / 2 - 0.8 };
-}
-export function plateD(P) {
-  const { x, y, w, h, r, rTop } = P, X = x + w, Y = y + h;
-  let d = `M${x + r},${y} H${X - rTop} A${rTop},${rTop} 0 0 1 ${X},${y + rTop}`;
-  if (P.bar) { const y0 = P.barCy - BAR_H / 2, y1 = P.barCy + BAR_H / 2, bx = P.barX; d += ` V${y0} H${bx + 0.8} A0.8,0.8 0 0 0 ${bx},${y0 + 0.8} V${y1 - 0.8} A0.8,0.8 0 0 0 ${bx + 0.8},${y1} H${X}`; }
-  return d + ` V${Y - r} A${r},${r} 0 0 1 ${X - r},${Y} H${x + r} A${r},${r} 0 0 1 ${x},${Y - r} V${y + r} A${r},${r} 0 0 1 ${x + r},${y} Z`;
-}
-
-/* Where every key goes. Keys: { x, y, w, h, legend, kind, row, wu }; p the
-   pitch, the largest the room allows. */
-export function layoutFull(layout = "60", bar = true) {
-  const L = QWERTY[layout], P = plateFor(layout, bar), p = P.p;
-  const x0 = P.x + BEZ, y0 = P.y + P.h - BEZ - LIP - P.rowsU * p;
-  const g = p * 0.1, keys = [];
+  const left = PLATE.x + BEZ, bottom = PLATE.y + PLATE.h - BEZ - PLATE.lip;
+  // keycaps seen a little from above read a little wider than tall: the
+  // pitch across may be up to 15 percent more than the pitch down, so a
+  // 75 percent fills the plate's width as a 60 percent does
+  let best = { px: 0, py: 0 };
+  for (let top = PLATE.y + BEZ; top < bottom - 10; top += 0.05) {
+    const right = Math.min(PLATE.x + PLATE.w - BEZ, rightAt(top - 0.9) - 0.9);
+    const py = (bottom - top) / rowsU, px = Math.min((right - left) / L.U, py * 1.15);
+    if (px * Math.min(py, px) > best.px * Math.min(best.py, best.px)) best = { px, py: Math.min(py, px) };
+  }
+  const { px, py } = best, p = py, x0 = left, y0 = bottom - rowsU * py;
+  const g = py * 0.1, keys = [];
   let y = y0, row = 0;
   const putRow = (keysU) => {
     let x = x0;
     for (const [legend, wu, kind] of keysU) {
-      if (legend !== null) keys.push({ x, y, w: wu * p - g, h: p - g, legend, kind, row, wu });
-      x += wu * p;
+      if (legend !== null) keys.push({ x, y, w: wu * px - g, h: py - g, legend, kind, row, wu });
+      x += wu * px;
     }
-    y += p; row++;
+    y += py; row++;
   };
-  if (L.frow) { putRow(L.frow); y += p * 0.25; }
+  if (L.frow) { putRow(L.frow); y += py * 0.25; }
   for (const R of L.rows) putRow(R);
-  return { keys, p, plate: P };
+  // a board that cannot reach the plate's right edge (the 75 percent, held
+  // in by the curve) gets a plate that closes in to fit it, its curve moved
+  // with its edge, so no empty strip of plate is left
+  const keysRight = Math.max(...keys.map((k) => k.x + k.w));
+  let plate = PLATE;
+  if (keysRight < PLATE.x + PLATE.w - BEZ - 0.8) {
+    const w = keysRight + BEZ - PLATE.x, shift = PLATE.x + PLATE.w - (PLATE.x + w);
+    plate = { ...PLATE, w, arc: { ...PLATE.arc, cx: PLATE.arc.cx - shift } };
+  }
+  return { keys, p, plate };
 }
 
 /* A colorway's fills, and legends that always read (3 to 1). */
@@ -180,10 +209,10 @@ function artisan(kind, k, t) {
 
 /* The keyboard: a drawing function (ctx, theme, ppu) for markBody. */
 export function qwerty(opts = {}) {
-  const o = { layout: "60", colorway: "ink", legends: true, artisan: null, stand: 4, bar: true, ...opts };
+  const o = { layout: "60", colorway: "ink", legends: true, artisan: null, stand: 4, ...opts };
   const draw = (ctx, t, ppu) => {
     const F = fills(o.colorway, t);
-    const { keys, p, plate } = layoutFull(o.layout, o.bar);
+    const { keys, p, plate } = layoutFull(o.layout);
     const pitch = p * ppu;
     let s = "";
     // ---- the case: the plate set into the body ----
@@ -192,7 +221,7 @@ export function qwerty(opts = {}) {
     const use = (attrs) => `<use href="#${cid}" ${attrs}/>`;
     const inCase = (body) => { const id = ctx.id(); ctx.defs.push(`<clipPath id="${id}">${use("")}</clipPath>`); return `<g clip-path="url(#${id})">${body}</g>`; };
     // a hair of paper parts a colored case from the fur
-    if (!F.two) s += use(`fill="none" stroke="${t.paper}" stroke-width="${t2(Math.min(2.4, Math.max(0.9, 2 / ppu)))}"`);
+    if (!F.two) s += use(`fill="none" stroke="${t.paper}" stroke-width="${t2(Math.min(1.6, Math.max(0.9, 1.4 / ppu)))}"`);
     s += use(`fill="${F.case[1]}"`);
     if (!F.two && pitch >= 3.5) {
       const bottom = plate.y + plate.h;

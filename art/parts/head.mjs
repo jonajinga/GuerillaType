@@ -64,7 +64,7 @@ export function face(ctx, t, { refine = 2, ppu = 2, band = null, red = NO_REDUCT
   s += `<path d="${path(L("ear"))}" fill="${t.paper}"/>`;
   s += bandana(ctx, t, { refine, band, ppu, lineGrow: u(red.band, 1.0) });
   // the face mask: the brow, the cheek and the muzzle, paper on the fur
-  const brow = path(browFor(L("brow"))), muz = path(L("muzzle")), cheek = path(L("cheek"));
+  const brow = path(browFor(L("brow"))), muz = path(L("muzzle")), cheek = path(fv && fv.cheek ? fv.cheek : L("cheek"));
   const paper = (d) => `<path d="${d}" fill="${t.paper}"/>` + (red.erode ? ctx.inside(d, `<path d="${d}" fill="none" stroke="${t.ink}" stroke-width="${(u(red.erode, 0.8) * 2).toFixed(2)}"/>`) : "");
   s += `<path d="${cheek}" fill="${t.paper}"/>` + paper(muz) + paper(brow);
   // the nose; the nostrils and the lip go first as the size falls, then the crease
@@ -76,25 +76,11 @@ export function face(ctx, t, { refine = 2, ppu = 2, band = null, red = NO_REDUCT
   // the near eye (version C moves it back a unit)
   const near = fv && fv.nearShift ? { pts: EYE.map(([x, y, ...r]) => [x + fv.nearShift, y, ...r]), iris: { ...IRIS, cx: IRIS.cx + fv.nearShift } } : null;
   s += eye(ctx, t, { refine, ppu, grow: u(red.eye, 1.4), shape: near });
-  // the far eye, across the bridge of the nose (fareye.mjs): the eye, the
-  // bridge over its back corner, the far end of the brow over it. Left out where it would be under a pixel and
-  // a fifth, or at the small sizes when farSmall is false; kept inside the
-  // fur, with an ink rim near it, so it never meets the ground.
+  // the second eye, to the left of the near one under the same brow
+  // (fareye.mjs); left out where it would be under a pixel and a fifth, or
+  // at the small sizes when farSmall is false
   const xs = fv ? fv.eye.pts.map((p) => p[0]) : [0];
   const farW = (Math.max(...xs) - Math.min(...xs)) * ppu + (red.eye ? red.eye : 0);
-  if (fv && (!red.eye || farSmall) && farW >= 1.2) {
-    const line = Math.min(0.6, Math.max(0.3, 0.8 / ppu));
-    let g = eye(ctx, t, { refine: 2, ppu, grow: u(red.eye, 0.9), shape: fv.eye });
-    // the bridge is the face's own ink, like the skin round the near eye;
-    // its edge is where it hides the far eye's back corner
-    g += `<path d="${path(fv.bridge)}" fill="${t.ink}"/>`;
-    g += `<path d="${path(fv.farBrow)}" fill="${t.paper}" stroke="${t.ink}" stroke-width="${(line * 0.8).toFixed(2)}" stroke-linejoin="round"/>`;
-    if (outline) {
-      const oid = outlineId || ctx.def(outline);
-      const rim = Math.min(1.2, Math.max(0.5, 1 / ppu)) * 2;
-      // the rim only near the far eye, so nothing else in the face changes
-      s += ctx.inside(outline, g + ctx.inside("M77,18 H90 V31 H77 Z", `<use href="#${oid}" fill="none" stroke="${t.ink}" stroke-width="${rim.toFixed(2)}"/>`), oid);
-    } else s += g;
-  }
+  if (fv && (!red.eye || farSmall) && farW >= 1.2) s += eye(ctx, t, { refine: 2, ppu, grow: u(red.eye, 0.9), shape: fv.eye });
   return s;
 }

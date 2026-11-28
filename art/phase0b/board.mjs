@@ -28,8 +28,8 @@ const overlay = (under, over, size) => {
   return `<div style="position:relative;width:${size}px;height:${size}px">${under}${red}</div>`;
 };
 
-const NAME = { A: "A: peeking past the bridge", B: "B: across a narrower bridge", C: "C: a slight three-quarter" };
-const KB = (o) => qwerty({ layout: "60", bar: false, ...o });
+const NAME = { L1: "L1: close", L2: "L2: an eye's width apart", L3: "L3: the left eye smaller" };
+const KB = (o) => qwerty({ layout: "60", ...o });
 /* The widened body with no keyboard: the base the customizer draws on. */
 const EMPTY = Object.assign(() => "", { widen: widenBody });
 
@@ -39,11 +39,11 @@ async function build() {
   for (const th of ["light", "dark"]) for (const cut of ["head", "whole"]) for (const s of [16, 24]) {
     zi.push({ th, cut, s, label: `Refinement 2, ${s} px`, svg: mark(th, { cut, size: s }) });
     for (const far of FAR_IDS) zi.push({ th, cut, s, label: `${far} with, ${s} px`, svg: mark(th, { cut, size: s, far }) });
-    zi.push({ th, cut, s, label: `B left out, ${s} px`, svg: mark(th, { cut, size: s, far: "B", farSmall: false }) });
+    zi.push({ th, cut, s, label: `L2 left out, ${s} px`, svg: mark(th, { cut, size: s, far: "L2", farSmall: false }) });
   }
   // the keyboard's ladder in true pixels
   const ki = [];
-  for (const th of ["light", "dark"]) for (const cw of ["ink", "olive"]) for (const s of [16, 24, 32, 48]) ki.push({ th, cw, s, svg: mark(th, { cut: "whole", size: s, far: "B", kb: KB({ colorway: cw }) }) });
+  for (const th of ["light", "dark"]) for (const cw of ["ink", "olive"]) for (const s of [16, 24, 32, 48]) ki.push({ th, cw, s, svg: mark(th, { cut: "whole", size: s, far: "L2", kb: KB({ colorway: cw }) }) });
   const zp = await rasterize(zi.map((z) => ({ svg: z.svg, bg: theme(z.th).ground })));
   const kp = await rasterize(ki.map((z) => ({ svg: z.svg, bg: theme(z.th).ground })));
   const zoom = (items, pngs, pick, label) => items.map((z, i) => (pick(z) ? `<figure class="cell"><img alt="" src="data:image/png;base64,${pngs[i]}" style="width:${z.s * 5}px;height:${z.s * 5}px"><figcaption>${esc(label(z))}</figcaption></figure>` : "")).join("");
@@ -56,16 +56,16 @@ async function build() {
     legends: readFileSync(PARTS + "legends.mjs", "utf8"), tokens: readFileSync(ART + "tokens.mjs", "utf8"),
     qwerty: readFileSync(PARTS + "qwerty.mjs", "utf8"),
   };
-  const BASE = { light: mark("light", { cut: "whole", size: 360, far: "B", kb: EMPTY }), dark: mark("dark", { cut: "whole", size: 360, far: "B", kb: EMPTY }) };
+  const BASE = { light: mark("light", { cut: "whole", size: 360, far: "L2", kb: EMPTY }), dark: mark("dark", { cut: "whole", size: 360, far: "L2", kb: EMPTY }) };
   const json = (v) => JSON.stringify(v).replace(/<\//g, "<\\/");
 
   // ---- the anatomy, numbered: each marker on a corner, off the legends ----
-  const { keys: K60, plate: PLATE } = layoutFull("60", false);
+  const { keys: K60, plate: PLATE } = layoutFull("60");
   const key = (lg, n = 0) => K60.filter((k) => k.legend === lg)[n];
   const corner = (k, dx = 1, dy = 0) => [k.x + (dx ? k.w : 0) - 0.3 * (dx ? 1 : -1), k.y + (dy ? k.h : 0) + 0.3 * (dy ? -1 : 1)];
   const anat = [
     [PLATE.x + 0.4, PLATE.y + 0.6, "The case: a plate set into the body, as today's G is"],
-    [PLATE.x + PLATE.w - 2.4, PLATE.y + 1.6, "The G's curve at the case's top right, round the chin"],
+    [PLATE.x + PLATE.w - 3.2, PLATE.y + 5.2, "The G's curve at the case's top right, round the chin"],
     [PLATE.x + 1.2, PLATE.y + PLATE.h - 0.6, "The front lip: deeper as the stand angle rises"],
     [...corner(key("T"), 0, 0), "A keycap's top face, set up and to the left, its edge lit"],
     [...corner(key("G"), 1, 1), "The skirt: the keycap's side and front walls"],
@@ -76,17 +76,17 @@ async function build() {
     [...corner(key("P"), 1, 1), "Legends as shapes, from 192 px"],
   ];
   const anatSvg = (() => {
-    const base = mark("light", { cut: "whole", size: 560, far: "B", kb: KB({ colorway: "retro" }) });
+    const base = mark("light", { cut: "whole", size: 560, far: "L2", kb: KB({ colorway: "retro" }) });
     const dots = anat.map(([x, y], i) => `<g><circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="1.25" fill="#E0302A" stroke="#fff" stroke-width=".25"/><text x="${x.toFixed(2)}" y="${(y + 0.56).toFixed(2)}" font-size="1.5" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-weight="700">${i + 1}</text></g>`).join("");
     return crop(base.replace("</svg>", dots + "</svg>"), "10 46.5 74 28.5", 560, 216);
   })();
   // ---- before and after: today's silhouette over the widened one ----
   const silhouettes = (() => {
-    const before = BODY.map((q) => path(q)).join(" "), after = BODY.map((q) => path(widenBody(q))).join(" ");
+    const before = BODY.map((q) => path(q)).join(" "), after = BODY.map((q, i) => path(widenBody(q, i))).join(" ");
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="280" height="280" aria-hidden="true"><path d="${after}" fill="#111111" fill-rule="evenodd"/><path d="${before}" fill="none" stroke="#E0302A" stroke-width=".5" fill-rule="evenodd"/></svg>`;
   })();
 
-  const cwRow = (th, size) => CW_IDS.map((cw) => cell(mark(th, { cut: "whole", size, far: "B", kb: KB({ layout: size >= 96 ? "75" : "60", colorway: cw, artisan: cw === "navy" ? "gorilla" : cw === "retro" ? "banana" : null }) }), size >= 96 ? `${COLORWAYS[cw].name}, ${size >= 256 ? "75" : "75"} percent` : `${COLORWAYS[cw].name}, ${size} px`)).join("");
+  const cwRow = (th, size) => CW_IDS.map((cw) => cell(mark(th, { cut: "whole", size, far: "L2", kb: KB({ layout: size >= 96 ? "75" : "60", colorway: cw, artisan: cw === "navy" ? "gorilla" : cw === "retro" ? "banana" : null }) }), size >= 96 ? `${COLORWAYS[cw].name}, ${size >= 256 ? "75" : "75"} percent` : `${COLORWAYS[cw].name}, ${size} px`)).join("");
 
   const fmt = (n) => n.toFixed(1);
   const okc = (b) => (b ? "ok" : "bad");
@@ -152,14 +152,13 @@ td.ok{color:var(--ok)} td.bad{color:var(--bad);font-weight:600}
 <header>
 <div>
 <h1>Two eyes and the keyboard</h1>
-<p class="lede">The approved mark, refinement 2, with a second eye across the bridge of the nose in three versions, and a full QWERTY keyboard in the body that a person can make their own.</p>
+<p class="lede">The approved mark, refinement 2, with a second eye inside the face in three versions, and a full QWERTY keyboard filling the body that a person can make their own.</p>
 </div>
 <button class="theme" type="button" id="themeBtn">Dark page</button>
 </header>
 
 <h2>1. Two eyes</h2>
-<p>How a gorilla's face reads in three-quarter view: one heavy brow ridge runs across both eyes; the bridge of the nose comes down from it between the eyes to the broad nose pad; both eyes sit on one line, under the brow and above the nose, and look the same way. Turned a little toward us, the near eye is whole and the far eye shows past the bridge, partly hidden by it, under the far end of the brow.</p>
-<p>In the mark, the face's profile from the brow's tip down to the nose is that bridge. So in each version the face turns a little toward us, and the far eye appears past the bridge, forward of the near eye, on its line, with the far brow over it. The bridge is the face's own ink: its edge is where it hides the far eye's back corner. A shows the far eye peeking past the bridge. B shows all of it across a narrower bridge. C is a slight three-quarter turn: the near eye moves back a unit so both eyes sit over the muzzle with the bridge between them. Black and white only; in dark the far eye keeps a light iris, as the near eye does.</p>
+<p>A gorilla looking at us at a slight angle: both eyes under the one brow, on one line, about an eye's width apart, the nose below and between them, the far eye a little smaller. So the second eye goes to the left of today's eye as you see the mark, toward the ear, inside the face: in the ink band between the brow and the muzzle, where today's eye sits. The cheek's paper top comes down a little to give it room; nothing else moves. The versions differ only in spacing and size. L1 sets the eyes close. L2 sets them an eye's width apart, with today's eye a fifth of a unit to the right. L3 is L2 with the left eye smaller. In dark both eyes keep a light iris in the dark almond.</p>
 <h3>Each version beside refinement 2, and overlaid on it</h3>
 <p class="legend">In each pair the right one carries refinement 2's outlines in red: where red and black part, the version changed the drawing.</p>
 ${panel(false, row([cell(mark("light", { cut: "head", size: 220 }), "Refinement 2"), ...FAR_IDS.flatMap((v) => [cell(mark("light", { cut: "head", size: 220, far: v }), NAME[v]), cell(overlay(mark("light", { cut: "head", size: 220, far: v }), mark("light", { cut: "head", size: 220 }), 220), `${v} over refinement 2`)])]))}
@@ -176,23 +175,26 @@ ${["light", "dark"].map((th) => panel(th === "dark", ["head", "whole"].map((cut)
 
 <h2>2. The keyboard</h2>
 <p>A full QWERTY in its true layout, kept in the body as today's mark has it. The 60 percent board has every key: escape (in the grave key's place, as on most 60 percent boards), 1 to 0, minus, equals and Backspace; Tab, Q to P, the brackets and the backslash; Caps, A to L, the semicolon, the quote and Enter; Shift, Z to M, the comma, the period, the slash and Shift; and Ctrl, Win, Alt, the spacebar, Alt, Win, Menu and Ctrl. The 75 percent adds the function row with escape, a column of Home, Page Up, Page Down and End, and the arrows.</p>
-<p>A full board is three times as wide as it is tall, and today's G holds a window about four keys wide. So the body is widened a little, 2.5 units at the back and 3 at the chest and the front legs, and the case becomes a wide plate in the lower body, as wide as its board needs. The head, the legs and the stance stay today's. The plate's top right corner is the G's curve, round the chin and the chest. The G's bar can stay as a notch in the right bezel, where it cuts no key; I show the plate with it and without it. No hands on the keys. The logo's keyboard is the theme's ink and paper; a person's picture may wear a colored one, since a keyboard is an object, while the gorilla stays ink and paper.</p>
+<p>A full board is three times as wide as it is tall, and today's G holds a window about four keys wide. So the body is widened a little, 2.5 units at the back and 3 at the chest and the front legs, and its back is one smooth curve rising from the shoulder into the head, with no flat top behind the head. The case is a plate that fills the body: from just under the chin and the chest down to the top of the legs, from near the back edge to near the front, with a thin margin of fur round it; its top right corner is the G's curve, round the chin and the neck. The slits between the legs sit 2.4 units lower to make room. The head, the legs and the stance stay today's. No hands on the keys. The logo's keyboard is the theme's ink and paper; a person's picture may wear a colored one, since a keyboard is an object, while the gorilla stays ink and paper.</p>
 <h3>Today's silhouette and the widened one</h3>
 <p class="legend">The widened body in black, today's outline in red.</p>
-${panel(false, row([cell(silhouettes, "Widened, with today's outline in red"), cell(mark("light", { cut: "whole", size: 280 }), "Today, approved"), cell(mark("light", { cut: "whole", size: 280, far: "B", kb: KB({}) }), "60 percent, no bar"), cell(mark("light", { cut: "whole", size: 280, far: "B", kb: KB({ bar: true }) }), "60 percent, with the G's bar")]))}
+${panel(false, row([cell(silhouettes, "Widened, with today's outline in red"), cell(mark("light", { cut: "whole", size: 280 }), "Today, approved"), cell(mark("light", { cut: "whole", size: 280, far: "L2", kb: KB({}) }), "60 percent, ink and paper"), cell(mark("light", { cut: "whole", size: 280, far: "L2", kb: KB({ layout: "75" }) }), "75 percent, ink and paper")]))}
 <h3>The logo's own keyboard, beside today's</h3>
-${["light", "dark"].map((th) => panel(th === "dark", row([cell(mark(th, { cut: "whole", size: 256 }), "Approved, refinement 2"), cell(mark(th, { cut: "whole", size: 256, far: "B", kb: KB({}) }), "60 percent, ink and paper"), cell(mark(th, { cut: "whole", size: 256, far: "B", kb: KB({ layout: "75" }) }), "75 percent, ink and paper"), cell(mark(th, { cut: "whole", size: 256, far: "B", kb: KB({ layout: "75", bar: true }) }), "75 percent, with the G's bar")]))).join("")}
+${["light", "dark"].map((th) => panel(th === "dark", row([cell(mark(th, { cut: "whole", size: 256 }), "Approved, refinement 2"), cell(mark(th, { cut: "whole", size: 256, far: "L2", kb: KB({}) }), "60 percent, ink and paper"), cell(mark(th, { cut: "whole", size: 256, far: "L2", kb: KB({ layout: "75" }) }), "75 percent, ink and paper"), cell(mark(th, { cut: "whole", size: 256, far: "L2", kb: KB({ layout: "75", colorway: "retro" }) }), "75 percent, retro beige")]))).join("")}
 <h3>The anatomy at 256 px</h3>
 <div class="anat">${panel(false, anatSvg)}<div class="card"><ol>${anat.map((a) => `<li>${esc(a[2])}</li>`).join("")}</ol></div></div>
 <h3>The reduction ladder</h3>
 <p>Sculpted keycaps with legends where a key is 7 px or more (192 px and up); every key with its front wall from 3.5 px (96 px); every key flat on whole pixels, a pixel apart, from 1.9 px (the 60 percent at 48 px); below that the case and the rows, as many as fit with a pixel between.</p>
-${["light", "dark"].map((th) => panel(th === "dark", row([256, 192, 96, 48, 32, 24, 16].map((sz) => cell(mark(th, { cut: "whole", size: sz, far: "B", kb: KB({ colorway: "olive" }) }), `${sz} px`))))).join("")}
+${["light", "dark"].map((th) => panel(th === "dark", row([256, 192, 96, 48, 32, 24, 16].map((sz) => cell(mark(th, { cut: "whole", size: sz, far: "L2", kb: KB({ colorway: "olive" }) }), `${sz} px`))))).join("")}
 <p class="legend">True pixels, enlarged five times: the logo's ink and paper and the olive colorway, 60 percent.</p>
 ${["light", "dark"].map((th) => panel(th === "dark", row([zoom(ki, kp, (z) => z.th === th, (z) => `${COLORWAYS[z.cw].name}, ${z.s} px`)]))).join("")}
+<h3>Six colorways and the ink and paper at 256 px, with today's outline</h3>
+<p class="legend">Each keyboard at 256 px with today's outline in red over it, so the widened body and the new back can be seen against the approved mark.</p>
+${panel(false, row(CW_IDS.map((cw) => cell(overlay(mark("light", { cut: "whole", size: 256, far: "L2", kb: KB({ layout: "75", colorway: cw, artisan: cw === "navy" ? "gorilla" : cw === "retro" ? "banana" : null }) }), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="256" height="256"><path d="${BODY.map((q) => path(q)).join(" ")}" fill="#FFFFFF" fill-rule="evenodd"/></svg>`, 256), COLORWAYS[cw].name))))}
 <h3>Six colorways on the whole mark</h3>
 ${["light", "dark"].map((th) => panel(th === "dark", `<div class="row">${cwRow(th, 256)}</div><div class="row" style="margin-top:12px">${cwRow(th, 96)}</div><div class="row" style="margin-top:12px">${cwRow(th, 48)}</div>`)).join("")}
 <h3>The artisan key and the stand angle</h3>
-${panel(false, row([cell(crop(mark("light", { cut: "whole", size: 900, far: "B", kb: KB({ colorway: "navy", artisan: "gorilla" }) }), "13 50 16 9", 320, 180), "Artisan: the mark's head"), cell(crop(mark("light", { cut: "whole", size: 900, far: "B", kb: KB({ colorway: "retro", artisan: "banana" }) }), "13 50 16 9", 320, 180), "Artisan: a banana"), cell(crop(mark("light", { cut: "whole", size: 900, far: "B", kb: KB({ colorway: "white", stand: 0 }) }), "13 62 30 12", 320, 128), "Stand angle 0"), cell(crop(mark("light", { cut: "whole", size: 900, far: "B", kb: KB({ colorway: "white", stand: 12 }) }), "13 62 30 12", 320, 128), "Stand angle 12")]))}
+${panel(false, row([cell(crop(mark("light", { cut: "whole", size: 900, far: "L2", kb: KB({ colorway: "navy", artisan: "gorilla" }) }), "13 50 16 9", 320, 180), "Artisan: the mark's head"), cell(crop(mark("light", { cut: "whole", size: 900, far: "L2", kb: KB({ colorway: "retro", artisan: "banana" }) }), "13 50 16 9", 320, 180), "Artisan: a banana"), cell(crop(mark("light", { cut: "whole", size: 900, far: "L2", kb: KB({ colorway: "white", stand: 0 }) }), "13 62 30 12", 320, 128), "Stand angle 0"), cell(crop(mark("light", { cut: "whole", size: 900, far: "L2", kb: KB({ colorway: "white", stand: 12 }) }), "13 62 30 12", 320, 128), "Stand angle 12")]))}
 
 <h2>3. Try it</h2>
 <p>Change anything and the keyboard is drawn again in the mark, at three sizes, by the same code that draws the board above.</p>
@@ -208,7 +210,7 @@ ${panel(false, row([cell(crop(mark("light", { cut: "whole", size: 900, far: "B",
 <label>Show legends<input type="checkbox" name="legends" checked></label>
 <label>Artisan key<select name="artisan"><option value="">None</option><option value="gorilla">A gorilla</option><option value="banana">A banana</option></select></label>
 <label>Stand angle<input type="range" name="stand" min="0" max="12" step="1" value="4"></label>
-<label>The G's bar<input type="checkbox" name="bar"></label>
+
 <fieldset><legend>Theme</legend><label style="gap:6px"><input type="radio" name="th" value="light" checked> Light</label><label style="gap:6px"><input type="radio" name="th" value="dark"> Dark</label></fieldset>
 </form>
 <div><div class="stage" id="stage"></div><p class="legend" id="czNote"></p></div>
@@ -216,8 +218,8 @@ ${panel(false, row([cell(crop(mark("light", { cut: "whole", size: 900, far: "B",
 
 <h2>4. The checks</h2>
 <p>Run by art/phase0b/checks.mjs with art/check.mjs's measures. ${checks.pass ? "Every check passes." : `Failures: ${checks.fails.length}.`}</p>
-<h3>Both eyes on the brow line, above the nose</h3>
-<div class="tablewrap"><table><thead><tr><th>Version</th><th>Near eye's line</th><th>Far eye's line</th><th>Forward of the near eye</th></tr></thead><tbody>${checks.line.map((l) => `<tr><td>${l.far}</td><td>${fmt(l.near)}</td><td>${fmt(l.farY)}</td><td class="${okc(l.ok)}">${l.ok ? "Yes, under the brow and above the nose" : "No"}</td></tr>`).join("")}</tbody></table></div>
+<h3>Both eyes under the brow, on one line, the nose below and between them</h3>
+<div class="tablewrap"><table><thead><tr><th>Version</th><th>Today's eye's line</th><th>Second eye's line</th><th>Space between</th><th>A pair, the nose between</th></tr></thead><tbody>${checks.line.map((l) => `<tr><td>${l.far}</td><td>${fmt(l.near)}</td><td>${fmt(l.farY)}</td><td>${fmt(l.gap)} units</td><td class="${okc(l.ok)}">${l.ok ? "Yes" : "No"}</td></tr>`).join("")}</tbody></table></div>
 <h3>Two eyes: edge contrast, points, file size and change from refinement 2</h3>
 <div class="tablewrap"><table><thead><tr><th>Version</th><th>Theme</th><th>Form</th><th>Size</th><th>Far eye</th><th>Edge contrast</th><th>Points</th><th>File</th><th>Change from refinement 2</th></tr></thead><tbody>${checks.eyes.map((e) => `<tr><td>${e.far}</td><td>${e.theme === "light" ? "Light" : "Dark"}</td><td>${e.cut === "head" ? "Head" : "Whole mark"}</td><td>${e.size} px</td><td>${e.drawn ? `${fmt(e.farPx)} px wide` : "Left out"}</td><td class="${okc(e.edge >= 3)}">${fmt(e.edge)} to 1</td><td class="${okc(e.pts.pass)}">${e.pts.pass ? "Clean" : "See notes"}</td><td class="${okc(e.bytes <= 8192)}">${fmt(e.bytes / 1024)} KB</td><td>${(e.changed * 100).toFixed(1)} percent</td></tr>`).join("")}</tbody></table></div>
 <h3>The keyboard: legends against their keys</h3>
@@ -229,9 +231,9 @@ ${panel(false, row([cell(crop(mark("light", { cut: "whole", size: 900, far: "B",
 <div class="tablewrap"><table><thead><tr><th>Layout</th><th>Size</th><th>Drawn as</th><th>Smallest bar or key</th><th>Smallest gap</th></tr></thead><tbody>${checks.mush.map((m) => `<tr><td>${m.layout} percent</td><td>${m.size} px</td><td>${m.what}</td><td class="${okc(m.minItem >= 0.99)}">${fmt(m.minItem)} px</td><td class="${okc(m.minGap >= 0.99)}">${fmt(m.minGap)} px</td></tr>`).join("")}</tbody></table></div>
 
 <h2>5. Questions for you</h2>
-<div class="q"><h3>1. Which far eye?</h3><p class="rec">I recommend B.</p><p>Both eyes sit on the brow line above the nose, the far eye clearly across the bridge and whole, and nothing else in the face moves. A hides too much of the far eye to read below 96 px. C moves the near eye and turns the head further, so it starts to be a different drawing.</p></div>
-<div class="q"><h3>2. The far eye at 16 and 24 px</h3><p class="rec">I recommend leaving it out at 16 and 24 px.</p><p>Grown to a pixel it merges with the near eye into one shape; left out, the smallest marks are the ones you approved.</p></div>
-<div class="q"><h3>3. The keyboard in the body</h3><p class="rec">I recommend the widened body with the 60 percent board and no G's bar.</p><p>Every key is in its place and the gorilla is still today's: the same head, legs and stance, the body 5.5 units wider. The G's curve stays at the case's top right. The bar, squeezed into the bezel, reads as a port on the side of a board, not as a G.</p></div>
+<div class="q"><h3>1. Which second eye?</h3><p class="rec">I recommend L2.</p><p>The eyes sit an eye's width apart under the one brow, with the nose between them, and the face reads as a gorilla looking at us. L1 sets them so close they start to read as one shape at 48 px. L3's smaller left eye turns the face a little more, which you may like, but at 96 px and below it reads as a squint.</p></div>
+<div class="q"><h3>2. The second eye at 16 and 24 px</h3><p class="rec">I recommend leaving it out at 16 and 24 px.</p><p>At those sizes both eyes merge into the brow's shadow; one eye keeps the face clear, as you approved it.</p></div>
+<div class="q"><h3>3. The body and the keyboard</h3><p class="rec">I recommend the widened body with the smooth back and the 60 percent filling it.</p><p>Every key is in its place, the keyboard fills the body from the chin to the legs, and the back now rises into the head in one curve, as a gorilla's does.</p></div>
 <div class="q"><h3>4. The logo and the pictures</h3><p class="rec">I recommend the 60 percent in ink and paper for the logo, and the 75 percent as the default on a person's picture, with the six colorways as the first set, free like the bandanas.</p><p>The 60's larger keys stay separate down to 48 px; the 75's function row and arrows read as a real board in a picture.</p></div>
 <div class="q"><h3>5. A file size budget for a full keyboard</h3><p class="rec">I recommend 24 KB for a picture with a full keyboard at 192 px and up, and 16 KB below.</p><p>At 192 px and up every one of the 61 to 82 keycaps and its legend is drawn; each is drawn once and placed, but the board still needs 15 to 22 KB.</p></div>
 <div class="q"><h3>6. The artisan key and the stand angle</h3><p class="rec">I recommend the mark's head and the banana as the first two artisan keys, and a stand angle of 4.</p><p>Both artisans read from 192 px; 4 shows the keycaps' front walls without tipping the board.</p></div>
@@ -259,7 +261,7 @@ function draw() {
   const f = form.elements, th = f.th.value, t = T.theme(th);
   const preset = f.preset.value;
   const colorway = preset === "custom" ? Object.fromEntries(colorFields.map((k) => [k, f[k].value.toUpperCase()])) : preset;
-  const opts = { layout: f.layout.value, colorway, legends: f.legends.checked, artisan: f.artisan.value || null, stand: +f.stand.value, bar: f.bar.checked };
+  const opts = { layout: f.layout.value, colorway, legends: f.legends.checked, artisan: f.artisan.value || null, stand: +f.stand.value };
   const draw1 = (size) => {
     const ctx = new G.Ctx("cz" + size);
     const body = K.qwerty(opts)(ctx, t, size / 96);
