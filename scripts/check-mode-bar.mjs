@@ -234,7 +234,8 @@ for (const path of ["/", "/practice/"]) {
 
   // C. Roles, the Tab order and the arrows.
   const roles = await p.evaluate(() => {
-    const groups = [...document.querySelectorAll('#tt-mode-bar [role="radiogroup"]')].map((g) => ({
+    /* The tests' own groups: the choices of an endless run, a quiz, mental math and Morse code (releases 182 to 184) are checked by their own gates. */
+    const groups = [...document.querySelectorAll('#tt-mode-bar [role="radiogroup"]:not([data-group="variant"]):not([data-group^="quiz"]):not([data-group^="math"]):not([data-group^="morse"])')].map((g) => ({
       name: document.getElementById(g.getAttribute("aria-labelledby"))?.textContent.trim(),
       radios: g.querySelectorAll('[role="radio"]').length,
       stops: [...g.querySelectorAll('[role="radio"]')].filter((r) => r.tabIndex === 0).length,
@@ -249,7 +250,7 @@ for (const path of ["/", "/practice/"]) {
     const before = [...document.querySelectorAll("#tt-bar button, #tt-bar input, #tt-bar select")].every((el) => el.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING);
     const custom = [...document.querySelectorAll(".mode-bar__custom")].map((i) => i.getAttribute("aria-label"));
     return { groups, extrasName: extras && [...extras.querySelectorAll(".glist__label")].map((l) => l.textContent.trim()).join(", "), toggles, selName, before, custom,
-      options: { expanded: options.getAttribute("aria-expanded"), controls: options.getAttribute("aria-controls"), hidden: panel.hidden, name: panel.getAttribute("aria-label"), says: options.textContent.replace(/\s+/g, " ").trim() } };
+      options: { expanded: options.getAttribute("aria-expanded"), controls: options.getAttribute("aria-controls"), hidden: panel.hidden, name: panel.getAttribute("aria-label"), says: options.innerText.replace(/\s+/g, " ").trim() } };
   });
   chk(JSON.stringify(roles.groups.map((g) => g.name)) === JSON.stringify(["Mode", "Seconds", "Words", "Quote length", "Dialogue length", "Dictionary entry"]), "C. six radio groups: Mode, Seconds, Words, Quote length, Dialogue length (release 82), Dictionary entry (release 90)", JSON.stringify(roles.groups));
   chk(roles.groups.every((g) => g.radios >= 4 && g.stops === 1 && g.checkedOk), "C. each is one Tab stop, and every option says whether it is checked");

@@ -190,6 +190,8 @@ html[data-bg-sound] .test-bar__sound{display:none}
 .mode-bar[data-mode="seq"] :is([data-group="mode"],[data-group="setup"]),
 .mode-bar[data-mode="quiz"] [data-for]:not([data-for~="quiz"]),
 .mode-bar[data-mode="quiz"] :is([data-group="mode"],[data-group="setup"]),
+.mode-bar[data-mode="puzzle"] [data-for]:not([data-for~="puzzle"]),
+.mode-bar[data-mode="puzzle"] :is([data-group="mode"],[data-group="setup"],[data-group="rules"]),
 #tt-mode-bar[data-mode=""] [data-for="seq"],
 .mode-bar [hidden]{display:none}
 

@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 184: Mental math and Morse code in the test bar (2026-11-28)
+
+The third of the More modes plan's releases (art/more-modes/plan.md, decisions 6, 14 and 19). The forms on /modes/ stay until release 185 replaces that page with the grouped list.
+
+- Mental math's operations are toggles in the bar (role=checkbox), and its seconds a choice beside them; Options holds the size of the numbers, numbers below zero, and a length in problems that takes the place of the seconds; the phone's sheet holds all of them. puzzles/puzzle-bar.js and src/_data/puzzleBar.js take their values from puzzles/math.js and puzzles/morse.js, so the bar and the address cannot disagree.
+- Every choice rewrites the address in place with only what differs from the start (`ops=`, `size=`, `neg=1`, `len=`; `morse=`, `how=`, `speed=`), the names the /modes/ forms send, so old links and every best's key are unchanged. An address with none of mental math's names takes preferences.mentalMath, which the bar now sets as the form did.
+- With every operation off, the run is refused: the engine is set aside, the line "Choose at least one operation, then start again." shows in the hint, and focus goes to the first operation.
+- The answer's blank in mental math marks only the place being typed (pages/puzzle-run.js, .tt-char--slot), so it no longer shows how many figures the answer has.
+- Morse code's what and how are in the bar, its speed under Options. Proverbs, riddles, numbers, Morse code, fill in the blank and mental math lose Back to more modes; the bar's first button names the mode and opens every mode.
+- Gates: check-mental-math and check-morse check the choices in the bar, Options and the phone's sheet, the refusal, the kept choices and the rewritten address, and keep their checks of the /modes/ forms; check-mode-bar leaves the modes' own groups out of its radiogroup list.
+
 ## Release 183: Quizzes in the typing test (2026-11-24)
 
 The second of the More modes plan's releases (art/more-modes/plan.md, decisions 9 to 15).

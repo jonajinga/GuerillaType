@@ -18,6 +18,9 @@ import { createEndurance } from "./endurance-run.js";
 import { createDictation } from "./dictation-run.js";
 import { createPuzzle } from "./puzzle-run.js";
 import { isQuizMode, quizChoicesFromParams, quizAddress } from "../puzzles/quiz-modes.js";
+import { isPuzzleMode } from "../puzzles/kinds.js";
+import { normalChoices } from "../puzzles/math.js";
+import { hasMathChoices, mathFromParams, keptMath, toggleOp, mathAddress, mathPill, mathOptionsWord, morseFromParams, morseAddress, morseOptionsWord } from "../puzzles/puzzle-bar.js";
 import { isSeqMode, choicesFromParams as seqChoicesFromParams, seqOfMode, modeOfSeq, variantOf, variantWords, pillText, seqAddress } from "../sequences/seq-modes.js";
 import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MIN_COUNTED_KEYS } from "../engine/typing-engine.js";
 import { AdaptiveModel } from "../engine/adaptive.js";
@@ -4716,7 +4719,9 @@ function renderBackLink() {
   else if (state.mode === "idiom") { place = "idioms"; href = "/idioms/"; }
   else if (state.mode === "poem") { place = "poetry"; href = "/poetry/"; }
   else if (state.mode === "parable") { place = "parables"; href = "/parables/"; }
-  else if (puzzle && puzzle.owns(state.mode)) { place = "more modes"; href = "/modes/"; }
+  /* The mode's own button in the test bar names it now (release 184,
+     decision 19), so there is no way back to the list from here. */
+  else if (puzzle && puzzle.owns(state.mode) && !puzzleBarTest()) { place = "more modes"; href = "/modes/"; }
   const label = el.querySelector(".tt-back-link__label") || el;
   if (!href) {
     el.hidden = true;
@@ -7102,13 +7107,18 @@ function syncModeBar() {
   const plain = plainTest();
   /* An endless run (release 182) has a bar of its own: its name, its
      choice and Options (syncSeqBar). */
-  const ownSeq = seqTest(), ownQuiz = quizTest();
-  const own = ownSeq || ownQuiz;
+  const ownSeq = seqTest(), ownQuiz = quizTest(), ownPuzzle = puzzleBarTest();
+  const own = ownSeq || ownQuiz || ownPuzzle;
   testBar.dataset.plain = plain || own ? "true" : "false";
   const m = barMode();
-  modeBar.dataset.mode = plain ? m : ownSeq ? "seq" : ownQuiz ? "quiz" : "";
+  modeBar.dataset.mode = plain ? m : ownSeq ? "seq" : ownQuiz ? "quiz" : ownPuzzle ? "puzzle" : "";
   if (ownSeq) syncSeqBar();
   if (ownQuiz) syncQuizBar();
+  /* Options is there for a mode that has choices under it (release 184);
+     the rest of the puzzle modes have the mode button alone. */
+  const optGroup = modeBar.querySelector(".mode-bar__options");
+  if (optGroup) optGroup.hidden = ownPuzzle && state.mode !== "math" && state.mode !== "morse";
+  if (ownPuzzle) syncPuzzleBar();
   const check = (attr, val) => {
     const opts = modeBar.querySelectorAll(`[role="radio"][${attr}]`);
     let hit = null;
@@ -7146,7 +7156,7 @@ function syncModeBar() {
      sliders. */
   const sum = document.getElementById("tt-mode-summary-text");
   if (sum) {
-    const full = plain ? summaryLabel() : ownSeq ? seqPill() : ownQuiz ? quizPill() : "Options";
+    const full = plain ? summaryLabel() : ownSeq ? seqPill() : ownQuiz ? quizPill() : ownPuzzle ? puzzlePill() : "Options";
     sum.dataset.full = full;
     sum.dataset.short = plain ? summaryShort() : own ? seqModeName() : full;
     if (window.ttFitSummary) window.ttFitSummary(); else sum.textContent = full;
@@ -7252,6 +7262,7 @@ async function bootEndless() {
   }
   if (!seqTest()) return;
   if (quizRun && quizRun.active) quizRun.stop();
+  if (puzzle) puzzle.start(null);
   stage.dataset.mode = "seq";
   const heading = document.getElementById("tt-heading");
   if (heading) heading.textContent = seqPill();
@@ -7371,6 +7382,7 @@ async function bootQuiz() {
   }
   if (!quizTest()) return;
   if (endlessRun && endlessRun.active) endlessRun.stop();
+  if (puzzle) puzzle.start(null);
   stage.dataset.mode = "quiz";
   const heading = document.getElementById("tt-heading");
   if (heading) heading.textContent = quizPill();
@@ -7384,6 +7396,155 @@ document.getElementById("tt-seq-ghost")?.addEventListener("click", () => {
   syncSeqBar();
   if (endlessRun && endlessRun.active && !endlessRun.running) { closeOptions(false); boot(); }
 });
+
+/* ── Mental math and Morse code in the bar (release 184;
+   art/more-modes/plan.md, decisions 6, 14 and 19) ───────────────────
+   The mode button names the mode (every puzzle mode has it; Back to more
+   modes is gone), and Mental math and Morse code have their choices
+   beside it: the operations and the seconds, or what the code is for
+   and how it is shown or played, the rest under Options (puzzles/
+   puzzle-bar.js). Each choice rewrites the address in place, naming only
+   what differs from the start, and starts the run again. The choices of
+   mental math are kept in preferences.mentalMath, as the form on
+   /modes/ keeps them (pages/modes-math.js), and an address with none of
+   its names takes them. A run with no operation chosen is refused. */
+var mathNone = false;
+const MATH_NONE = "Choose at least one operation, then start again.";
+function puzzleBarTest() {
+  if (!isPuzzleMode(state.mode)) return false;
+  if (ranked || rankedParam || activeChallenge || challengeId) return false;
+  return !(state.lessonId != null || state.drillId || state.bookSlug || state.customId);
+}
+/* The choices in force: the address's, less every operation if the bar
+   has turned them all off. */
+function mathNow() {
+  const c = mathFromParams(params);
+  if (mathNone) c.ops = [];
+  return c;
+}
+function puzzlePill() {
+  const name = seqModeName();
+  return state.mode === "math" ? mathPill(name, mathNow()) : name;
+}
+function keepMath(c) {
+  try {
+    updateActive((p) => {
+      p.preferences = p.preferences || {};
+      p.preferences.mentalMath = normalChoices({ ops: c.ops, size: c.size, neg: c.neg, len: c.len });
+      return p;
+    });
+  } catch { /* the run starts all the same */ }
+}
+/* An address for mental math with none of its names takes the last
+   choices kept, and says so in the address, as a choice does. */
+function takeKeptMath() {
+  if (state.mode !== "math" || hasMathChoices(params) || !puzzleBarTest()) return;
+  const kept = keptMath(getActive() || profile);
+  if (!kept) return;
+  const url = new URL(mathAddress(kept), location.origin);
+  for (const [k, v] of url.searchParams) if (k !== "mode") params.append(k, v);
+  const q = new URLSearchParams(params);
+  try { history.replaceState(history.state, "", `${location.pathname}?${q}${location.hash}`); } catch {}
+}
+function markGroup(sel, attr, val) {
+  const bs = [...modeBar.querySelectorAll(sel)];
+  const hit = bs.some((b) => b.getAttribute(attr) === val);
+  bs.forEach((b, i) => {
+    const on = hit ? b.getAttribute(attr) === val : false;
+    b.setAttribute("aria-checked", on ? "true" : "false");
+    b.tabIndex = on || (!hit && i === 0) ? 0 : -1;
+  });
+}
+function syncPuzzleBar() {
+  const name = document.getElementById("tt-mode-pick-name");
+  if (name) name.textContent = seqModeName();
+  if (modePickBtn) modePickBtn.setAttribute("aria-label", `Mode: ${seqModeName()}. Every mode`);
+  if (modePanel) for (const a of modePanel.querySelectorAll("[data-mode-row]")) {
+    if (a.dataset.modeRow === state.mode) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+  }
+  for (const n of modeBar.querySelectorAll("[data-puzzle]")) n.hidden = n.dataset.puzzle !== state.mode;
+  let word = "";
+  if (state.mode === "math") {
+    const c = mathNow();
+    for (const b of modeBar.querySelectorAll("[data-math-op]")) b.setAttribute("aria-checked", c.ops.includes(b.dataset.mathOp) ? "true" : "false");
+    if (c.len[0] === "t") lastSeconds = c.len;
+    markGroup("[data-math-secs]", "data-math-secs", c.len);
+    const size = document.getElementById("tt-math-size"), neg = document.getElementById("tt-math-neg"), count = document.getElementById("tt-math-count");
+    if (size) size.value = String(c.size);
+    if (neg) neg.setAttribute("aria-checked", c.neg ? "true" : "false");
+    if (count) count.value = c.len[0] === "n" ? c.len : "";
+    word = mathOptionsWord(c);
+  } else if (state.mode === "morse") {
+    const c = morseFromParams(params);
+    markGroup("[data-morse-what]", "data-morse-what", c.morse);
+    markGroup("[data-morse-how]", "data-morse-how", c.how);
+    const speed = document.getElementById("tt-morse-speed");
+    if (speed) speed.value = String(c.speed);
+    word = morseOptionsWord(c);
+  }
+  const ow = document.getElementById("tt-options-puzzle");
+  if (ow) ow.textContent = word;
+}
+/* A choice: the operations (which may be none), the seconds, the size,
+   below zero, a length in problems; or Morse code's. The phone's sheet
+   stays open for the choices that go together (the operations, and
+   what Options holds), and closes for the rest, as a choice does. */
+async function choosePuzzle(change, { viaKeyboard = false, keepSheet = false } = {}) {
+  if (!puzzleBarTest() || (state.mode !== "math" && state.mode !== "morse")) return;
+  flushStarted();
+  const keep = viaKeyboard ? document.activeElement : null;
+  let url;
+  if (state.mode === "math") {
+    const c = { ...mathNow(), ...change };
+    mathNone = !c.ops.length;
+    if (!mathNone) keepMath(c);
+    url = mathAddress(c);
+  } else {
+    url = morseAddress({ ...morseFromParams(params), ...change });
+  }
+  closeModePanel(false);
+  if (!keepSheet) await closeModeSheet();
+  syncTestLink({ choice: true });
+  [...params.keys()].forEach((k) => params.delete(k));
+  try { history.replaceState(history.state, "", `${location.pathname}${url.slice("/practice/".length)}${location.hash}`); } catch {}
+  new URLSearchParams(location.search).forEach((val, k) => params.append(k, val));
+  syncModeBar();
+  optionsHold = true;
+  try { await boot(); } finally { optionsHold = false; }
+  if (!mathNone && keep && keep.isConnected && document.contains(keep)) keep.focus({ preventScroll: true });
+}
+function choosePuzzleOption(b, viaKeyboard) {
+  const d = b.dataset;
+  if (d.mathOp) {
+    const on = b.getAttribute("aria-checked") !== "true";
+    choosePuzzle({ ops: toggleOp(mathNow().ops, d.mathOp, on) }, { viaKeyboard, keepSheet: true });
+  } else if (d.mathSecs) choosePuzzle({ len: d.mathSecs }, { viaKeyboard });
+  else if (b.id === "tt-math-neg") choosePuzzle({ neg: b.getAttribute("aria-checked") !== "true" }, { viaKeyboard, keepSheet: true });
+  else if (d.morseWhat) choosePuzzle({ morse: d.morseWhat }, { viaKeyboard });
+  else if (d.morseHow) choosePuzzle({ how: d.morseHow }, { viaKeyboard });
+}
+/* What Options holds is chosen from a list. */
+document.getElementById("tt-math-size")?.addEventListener("change", (e) => choosePuzzle({ size: Number(e.target.value) }, { keepSheet: true }));
+document.getElementById("tt-math-count")?.addEventListener("change", (e) => {
+  /* A length in problems takes the place of the seconds; none puts back
+     the seconds the bar had, or the start's. */
+  choosePuzzle({ len: e.target.value || lastSeconds }, { keepSheet: true });
+});
+document.getElementById("tt-morse-speed")?.addEventListener("change", (e) => choosePuzzle({ speed: Number(e.target.value) }, { keepSheet: true }));
+var lastSeconds = "t60";
+/* A run with no operation chosen is not started: the text is gone, a
+   plain line says what to do, and focus goes to the first operation. */
+function refuseRun() {
+  if (engine) engine.destroy();
+  dropResultsReplay();
+  resultsEl.hidden = true;
+  resultsEl.innerHTML = "";
+  if (puzzle) puzzle.start(null);
+  textEl.replaceChildren();
+  for (const id of ["tt-puzzle-prompt", "tt-puzzle-label"]) { const n = document.getElementById(id); if (n) n.textContent = ""; }
+  const first = modeBar.querySelector('[data-math-op]');
+  if (first && first.offsetParent) first.focus({ preventScroll: true });
+}
 
 /* A choice from the bar or the sheet. `change` holds what changed:
    mode, duration, words, quote or language. */
@@ -7488,6 +7649,9 @@ function bindModeBar() {
        (or, from the phone sheet, to the button that opens it). */
     if (e.target.closest("#tt-rules")) { closeOptions(false); openRules(optionsBtn, viaKeyboard); return; }
     if (e.target.closest("#tt-mods")) { closeOptions(false); openMods(optionsBtn, viaKeyboard); return; }
+    /* Mental math's and Morse code's choices (release 184). */
+    const pz = e.target.closest("[data-puzzle-opt]");
+    if (pz) { choosePuzzleOption(pz, viaKeyboard); return; }
     const btn = e.target.closest(".mode-bar__opt[role='radio']");
     if (!btn) return;
     chooseOption(btn, viaKeyboard);
@@ -8052,7 +8216,11 @@ async function boot() {
        then the previous run must not keep typing on a hidden surface. */
     if (ranked && engine) engine.destroy();
     let target = ranked ? await ranked.nextText() : await buildText();
-    if (target == null) { hintEl.textContent = state._missingText || ""; return; }
+    if (target == null) {
+      hintEl.textContent = state._missingText || "";
+      if (puzzle && puzzle.refusal) refuseRun();
+      return;
+    }
     /* Words in a random order never begin with "/", which opens search
        until a run begins (engine/first-key.js). A lesson's own text
        never begins with one (scripts/check-first-key.mjs). A text typed
@@ -8828,7 +8996,8 @@ for (const el of quoteStepEls) {
   });
 }
 
-puzzle = createPuzzle({ params, state, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId), esc: htmlEscape, speed: (w) => sp(w), onMissing: (t) => { state._missingText = t; } });
+puzzle = createPuzzle({ params, state, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId), esc: htmlEscape, speed: (w) => sp(w), onMissing: (t) => { state._missingText = t; }, refuse: (mode) => (mode === "math" && mathNone ? MATH_NONE : "") });
 dictation = createDictation({ params, state, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId), esc: htmlEscape });
 endurance = createEndurance({ params, state, restart: () => boot(), updateActive, getActive, speedText: (w) => sp(w), speedValue: (w) => spv(w), esc: htmlEscape });
+takeKeptMath();
 boot();

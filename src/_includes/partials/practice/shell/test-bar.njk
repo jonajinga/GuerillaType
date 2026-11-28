@@ -150,6 +150,46 @@
           </div>
         </div>
 
+        {#- Mental math and Morse code (release 184; puzzles/puzzle-bar.js,
+            art/more-modes/plan.md, decisions 6 and 14). Mental math: the
+            operations, as switches (one or more, and more than one are
+            mixed), then the seconds. Morse code: what the code is for, and
+            how it is shown or played. Each cluster is shown for its mode
+            (practice-boot.js, syncPuzzleBar); every choice rewrites the
+            address in place. The rest of each is under Options, below. -#}
+        <div class="mode-bar__cluster" data-for="puzzle" data-puzzle="math" hidden>
+          <div class="mode-bar__group" role="group" aria-labelledby="tt-mb-math-ops" data-group="math-ops">
+            <span class="mode-bar__label" id="tt-mb-math-ops">Operations</span>
+            {%- for o in puzzleBar.ops %}
+            <button type="button" class="mode-bar__opt" role="checkbox" aria-checked="false" tabindex="0" data-puzzle-opt data-math-op="{{ o.id }}" aria-label="{{ o.name }}" data-tip="{{ o.name }}">{{ o.mark }}</button>
+            {%- endfor %}
+          </div>
+        </div>
+        <div class="mode-bar__cluster" data-for="puzzle" data-puzzle="math" hidden>
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-math-secs" data-group="math-secs">
+            <span class="mode-bar__label" id="tt-mb-math-secs">Seconds</span>
+            {%- for s in puzzleBar.seconds %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if s.id == 't60' else 'false' }}" tabindex="{{ '0' if s.id == 't60' else '-1' }}" data-puzzle-opt data-math-secs="{{ s.id }}" aria-label="{{ s.label }} seconds">{{ s.label }}</button>
+            {%- endfor %}
+          </div>
+        </div>
+        <div class="mode-bar__cluster" data-for="puzzle" data-puzzle="morse" hidden>
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-morse-what" data-group="morse-what">
+            <span class="mode-bar__label" id="tt-mb-morse-what">Code for</span>
+            {%- for w in puzzleBar.morse.what %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}" data-puzzle-opt data-morse-what="{{ w.id }}">{{ w.label }}</button>
+            {%- endfor %}
+          </div>
+        </div>
+        <div class="mode-bar__cluster" data-for="puzzle" data-puzzle="morse" hidden>
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-morse-how" data-group="morse-how">
+            <span class="mode-bar__label" id="tt-mb-morse-how">Show or play</span>
+            {%- for h in puzzleBar.morse.how %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}" data-puzzle-opt data-morse-how="{{ h.id }}">{{ h.label }}</button>
+            {%- endfor %}
+          </div>
+        </div>
+
         {# Options (S5): one button, which names the word list, and what
            it holds: punctuation and numbers (two switches, for time and
            words tests only; stored in profile.settings, as they always
@@ -166,8 +206,8 @@
            a group of their own. For a test with no modes to choose
            (data-mode is empty) the bar holds Options alone, with the
            rules, the modifiers and those three. #}
-        <div class="mode-bar__group mode-bar__options" data-group="options" data-for="time words quote dialogue dictionary zen adaptive letters seq">
-          <button type="button" class="mode-bar__opt mode-bar__options-btn" id="tt-options" aria-expanded="false" aria-controls="tt-options-panel">{% inlineSvg "sliders-horizontal" %}<span>Options</span> <span class="mode-bar__options-value" id="tt-options-value" data-for="time words zen adaptive letters">English 1k</span><span class="mode-bar__options-value" id="tt-options-rule" data-for="seq">Stop on error</span></button>
+        <div class="mode-bar__group mode-bar__options" data-group="options" data-for="time words quote dialogue dictionary zen adaptive letters seq puzzle">
+          <button type="button" class="mode-bar__opt mode-bar__options-btn" id="tt-options" aria-expanded="false" aria-controls="tt-options-panel">{% inlineSvg "sliders-horizontal" %}<span>Options</span> <span class="mode-bar__options-value" id="tt-options-value" data-for="time words zen adaptive letters">English 1k</span><span class="mode-bar__options-value" id="tt-options-rule" data-for="seq">Stop on error</span><span class="mode-bar__options-value" id="tt-options-puzzle" data-for="puzzle"></span></button>
           <div class="mode-bar__panel glist" id="tt-options-panel" role="group" aria-label="Options" hidden>
             {#- Pinned (release 43, plans/boards.md): one row, the pins
                 and then Recent, the last five things started, with a
@@ -178,13 +218,51 @@
               <h3 class="pins-row__title" id="tt-pins-title">Pinned</h3>
               <div class="pins-row__list"></div>
             </div>
+            {#- Mental math's and Morse code's other choices (release 184;
+                decision 6): the size of the numbers, numbers below zero and
+                a length in problems, which takes the place of the seconds;
+                Morse code's speed. Each group is shown for its mode. -#}
+            <div class="glist__group" data-group="math-options" data-for="puzzle" data-puzzle="math" hidden>
+              <div class="glist__rows">
+                <label class="glist__row mode-bar__pick">
+                  <span class="glist__label" id="tt-mb-math-size">Size of the numbers</span>
+                  <select id="tt-math-size" class="mode-bar__select" aria-labelledby="tt-mb-math-size">
+                    {%- for z in puzzleBar.sizes %}
+                    <option value="{{ z.id }}"{% if z.id == 2 %} selected{% endif %}>{{ z.name }}</option>
+                    {%- endfor %}
+                  </select>
+                </label>
+                <button type="button" class="glist__row" id="tt-math-neg" role="switch" aria-checked="false" data-puzzle-opt><span class="glist__label">Numbers below zero</span><span class="switch__track" aria-hidden="true"></span></button>
+                <label class="glist__row mode-bar__pick">
+                  <span class="glist__label" id="tt-mb-math-count">Length in problems</span>
+                  <select id="tt-math-count" class="mode-bar__select" aria-labelledby="tt-mb-math-count">
+                    <option value="" selected>Use the seconds</option>
+                    {%- for n in puzzleBar.problems %}
+                    <option value="{{ n.id }}">{{ n.label }}</option>
+                    {%- endfor %}
+                  </select>
+                </label>
+              </div>
+            </div>
+            <div class="glist__group" data-group="morse-options" data-for="puzzle" data-puzzle="morse" hidden>
+              <div class="glist__rows">
+                <label class="glist__row mode-bar__pick">
+                  <span class="glist__label" id="tt-mb-morse-speed">Speed of the sound</span>
+                  <select id="tt-morse-speed" class="mode-bar__select" aria-labelledby="tt-mb-morse-speed">
+                    {%- for v in puzzleBar.morse.speeds %}
+                    <option value="{{ v.id }}"{% if v.id == 10 %} selected{% endif %}>{{ v.label }}</option>
+                    {%- endfor %}
+                  </select>
+                </label>
+              </div>
+            </div>
             <div class="glist__group" data-group="extras" data-for="time words">
               <div class="glist__rows">
                 <button type="button" class="glist__row" id="tt-punct" role="switch" aria-checked="false"><span class="glist__label">Punctuation</span><span class="switch__track" aria-hidden="true"></span></button>
                 <button type="button" class="glist__row" id="tt-nums" role="switch" aria-checked="false"><span class="glist__label">Numbers</span><span class="switch__track" aria-hidden="true"></span></button>
               </div>
             </div>
-            <div class="glist__group">
+            <div class="glist__group" data-for="time words quote dialogue dictionary zen adaptive letters seq">
               <div class="glist__rows">
                 <label class="glist__row mode-bar__pick" id="tt-wordlist-pick" data-group="wordlist" data-for="time words zen adaptive letters">
                   <span class="glist__label" id="tt-mb-list">Word list</span>

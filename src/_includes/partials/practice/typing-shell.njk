@@ -240,6 +240,53 @@
           setLabel(mode === "chain" ? qname : qname + " · " + ls, qname);
           return;
         }
+        /* Mental math, Morse code and the other puzzle modes (release
+           184; puzzles/puzzle-bar.js): the mode's name, and for the two
+           with choices their buttons, as syncPuzzleBar draws them (the
+           last choices kept in the profile are read once the script is
+           here, and press their buttons then). */
+        if (fromUrl && /^(proverb|riddle|numbers|morse|blank|math)$/.test(mode)) {
+          bar.setAttribute("data-plain", "true");
+          mb.setAttribute("data-mode", "puzzle");
+          var prow = d.querySelector('#tt-mode-panel [data-mode-row="' + mode + '"]'), pnm = d.getElementById("tt-mode-pick-name");
+          var pname = prow ? prow.textContent : mode;
+          if (pnm) pnm.textContent = pname;
+          var pc = mb.querySelectorAll("[data-puzzle]");
+          for (var c2 = 0; c2 < pc.length; c2++) pc[c2].hidden = pc[c2].getAttribute("data-puzzle") !== mode;
+          var og = mb.querySelector(".mode-bar__options");
+          if (og) og.hidden = mode !== "math" && mode !== "morse";
+          var pmark = function (sel, attr, val) {
+            var os = mb.querySelectorAll(sel), hit = false;
+            for (var k = 0; k < os.length; k++) if (os[k].getAttribute(attr) === val) hit = true;
+            for (var k2 = 0; k2 < os.length; k2++) { var on = hit && os[k2].getAttribute(attr) === val; os[k2].setAttribute("aria-checked", on ? "true" : "false"); os[k2].tabIndex = on || (!hit && k2 === 0) ? 0 : -1; }
+          };
+          var plabel = pname;
+          if (mode === "math") {
+            var ops = q.getAll("ops").join(",").split(",");
+            var ob = mb.querySelectorAll("[data-math-op]");
+            for (var o = 0; o < ob.length; o++) { var id = ob[o].getAttribute("data-math-op"); ob[o].setAttribute("aria-checked", (q.has("ops") ? ops.indexOf(id) >= 0 : id === "add" || id === "sub") ? "true" : "false"); }
+            var ln = q.get("len") || "t60";
+            if (!/^(t30|t60|t120|n10|n20|n50)$/.test(ln)) ln = "t60";
+            pmark("[data-math-secs]", "data-math-secs", ln);
+            var ms = d.getElementById("tt-math-size"), mn = d.getElementById("tt-math-neg"), mc = d.getElementById("tt-math-count");
+            var sz = { 1: "One digit", 2: "Two digits", 3: "Three digits" }[q.get("size")] || "Two digits";
+            if (ms) ms.value = {1: "1", 2: "2", 3: "3"}[q.get("size")] || "2";
+            if (mn && q.get("neg") === "1") mn.setAttribute("aria-checked", "true");
+            if (mc && ln.charAt(0) === "n") mc.value = ln;
+            var pw = d.getElementById("tt-options-puzzle");
+            if (pw) pw.textContent = sz;
+            plabel = pname + " · " + (ln.charAt(0) === "t" ? ln.slice(1) + " s" : ln.slice(1) + " problems");
+          } else if (mode === "morse") {
+            var mw = /^(letters|words)$/.test(q.get("morse") || "") ? q.get("morse") : "words", mh = /^(see|hear|both)$/.test(q.get("how") || "") ? q.get("how") : "see", sp = /^(5|10|15|20)$/.test(q.get("speed") || "") ? q.get("speed") : "10";
+            pmark("[data-morse-what]", "data-morse-what", mw);
+            pmark("[data-morse-how]", "data-morse-how", mh);
+            var msp = d.getElementById("tt-morse-speed"), pw2 = d.getElementById("tt-options-puzzle");
+            if (msp) msp.value = sp;
+            if (pw2) pw2.textContent = sp + " wpm";
+          }
+          setLabel(plabel, pname);
+          return;
+        }
         /* A test with no modes to choose: Options alone, in the bar and
            behind the sliders on a phone (release 80, H.2). */
         if (!shown) { bar.setAttribute("data-plain", "false"); mb.setAttribute("data-mode", ""); setLabel("Options", "Options"); return; }

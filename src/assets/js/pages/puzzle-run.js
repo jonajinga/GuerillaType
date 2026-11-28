@@ -135,11 +135,13 @@ export function itemAt(items, cursor) {
   return items.length - 1;
 }
 
-export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) {
+export function createPuzzle({ params, state, blocked, esc, speed, onMissing, refuse }) {
   const root = document.documentElement;
   const el = (id) => document.getElementById(id);
   let engine = null, round = null, kind = null, ended = false;
   let shown = new Set(), told = [], current = -1;
+  /* Mental math's slot: the one place typed, drawn with a line (release 184). */
+  let slot = null, refusal = "";
   const lastIds = {};
 
   const on = () => isPuzzleMode(state.mode) && !!round && !(blocked && blocked());
@@ -154,6 +156,17 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
     if (!engine || !engine.renderer || !engine.renderer.chars) return;
     const chars = engine.renderer.chars;
     for (const [s, e] of told) for (let i = s; i < e; i++) { const c = chars[i]; if (c && c.el) c.el.classList.add("tt-char--told"); }
+    /* An answer in mental math is one slot, not a line under each of its
+       letters, so its length shows nothing (CSS, html[data-puzzle="math"]). */
+    if (kind && kind.one) {
+      const at = chars[Number(engine.cursor) || 0];
+      const next = !ended && at && at.el && !at.el.classList.contains("tt-char--space") ? at.el : null;
+      if (slot !== next) {
+        if (slot) slot.classList.remove("tt-char--slot");
+        if (next) next.classList.add("tt-char--slot");
+        slot = next;
+      }
+    }
     if (round && round.blank) for (let i = round.blank[0]; i < round.blank[1]; i++) { const c = chars[i]; if (c && c.el) c.el.classList.toggle("tt-char--blank", !ended); }
   }
   function drawPrompt() {
@@ -312,6 +325,9 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
     /* Capitals do not count and punctuation is passed over. */
     get assists() { return on() && !!kind.assists; },
     get label() { return (kindOf(state.mode) || {}).label || "Practice"; },
+    /* Why the run was refused, as the last text() said (release 184:
+       mental math with no operation chosen), or "". */
+    get refusal() { return refusal; },
     /* The seconds a run against the clock lasts, or 0 (mental math). */
     get timeLimit() { return on() && round.secs > 0 ? round.secs : 0; },
     /* The run's text: one round of the mode, or null when it could not
@@ -319,7 +335,10 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
     async text() {
       kind = kindOf(state.mode);
       round = null;
+      refusal = "";
       if (!kind) return null;
+      const why = refuse ? refuse(state.mode) : "";
+      if (why) { refusal = why; if (onMissing) onMissing(why); return null; }
       const want = params.get("pz");
       const pinned = want && PUZZLE_ID.test(want) && want.length <= 90 ? want : "";
       try { round = await ROUNDS[kind.id]({ pinned, last: lastIds[kind.id], params, state }); } catch { round = null; }
@@ -342,7 +361,7 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
     get pinned() { return !!(round && params.get("pz") === round.id); },
     start(eng) {
       engine = eng;
-      ended = false; shown = new Set(); told = []; current = -1; waitingKey = false;
+      ended = false; shown = new Set(); told = []; current = -1; waitingKey = false; slot = null;
       stopSound();
       if (!on()) {
         root.removeAttribute("data-puzzle");

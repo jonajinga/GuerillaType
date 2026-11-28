@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 /* check-mental-math: mental math (puzzles/math.js, pages/puzzle-run.js,
-   the form on /modes/ and pages/modes-math.js).
+   the form on /modes/ and pages/modes-math.js, and, since release 184,
+   its choices in the test bar: puzzles/puzzle-bar.js, shell/test-bar.njk
+   and practice-boot.js's syncPuzzleBar). The form stays until release
+   185 takes it from /modes/; its checks (B) go with it.
 
    Node:
      A. Every operation's answers are right, worked out again here from
@@ -10,6 +13,10 @@
         same problems again, and another seed others; the choices fall
         back to the defaults; a run is scored as the card scores it; two
         devices' bests merge by problems a minute.
+     A2. The bar's address: only the choices that differ from the start,
+        in the names the form sends (ops, size, neg, len); the shell has
+        every operation, the seconds, the size, below zero and the length
+        in problems; an address with no choice takes the last kept.
    Browser (BASE_URL):
      B. The form starts at the defaults, opens the run it asks for,
         refuses a run with no operation, and keeps the choices of the
@@ -23,6 +30,18 @@
      E. Against the clock: the run ends when the clock does, an answer
         shown is counted, and such a run sets no best.
      F. At a phone's width (390 px) nothing is wider than the screen.
+     G. In the test bar on the practice page: the mode button names the
+        mode and there is no way back to /modes/; the operations (one or
+        more) and the seconds are in the bar; the size, below zero and a
+        length in problems are under Options, and take the place of the
+        seconds; each choice rewrites the address in place with only what
+        differs from the start, to the address the form sends; the last
+        choices are kept in preferences.mentalMath and read back by an
+        address with none; every operation off refuses the run with a
+        plain line and puts focus on the first operation; the problem is
+        large and the answer is one slot.
+     H. On a phone (390 px): all of it is in the test's sheet, the
+        operations keep it open, and the seconds close it.
 
    Usage: node scripts/check-mental-math.mjs
           BASE_URL=http://127.0.0.1:8765 node scripts/check-mental-math.mjs */
@@ -30,6 +49,8 @@
 import { OPS, SIZES, DEFAULTS, LENGTHS, TIMED_PROBLEMS, mathRound, normalChoices, choiceKey, choicesFromParams, scoreRun, perMinute, timeWords, lengthOf } from "../src/assets/js/puzzles/math.js";
 import { bestKey } from "../src/assets/js/puzzles/kinds.js";
 import { mergePuzzleBests } from "../src/assets/js/sync/merge.js";
+import { mathAddress, mathFromParams, keptMath, toggleOp, hasMathChoices, mathPill } from "../src/assets/js/puzzles/puzzle-bar.js";
+import { pageSource } from "./lib/page-source.mjs";
 import { counter, openBrowser, ready, typeRun, card, session, overflow } from "./lib/puzzle-gate.mjs";
 
 const B = process.env.BASE_URL || "";
@@ -111,6 +132,28 @@ console.log("\n## A. The problems");
   const merged = mergePuzzleBests({ "math:add-1-p-n10:standard": { ppm: 30, wpm: 20 }, "proverb:standard": { wpm: 50 } }, { "math:add-1-p-n10:standard": { ppm: 25, wpm: 60 }, "proverb:standard": { wpm: 55 } });
   chk(merged["math:add-1-p-n10:standard"].ppm === 30 && merged["proverb:standard"].wpm === 55, "two devices' bests merge: mental math's by problems a minute, the others' by speed", JSON.stringify(merged));
   chk(perMinute(12, 60000) === 12 && perMinute(5, 30000) === 10 && timeWords(60000) === "1 minute" && timeWords(125000) === "2 minutes 5 seconds" && timeWords(30000) === "30 seconds", "problems right a minute, and the time in words");
+}
+
+console.log("\n## A2. The bar's address, and the shell");
+{
+  const q = (u) => new URL(u, "http://x").search;
+  chk(mathAddress(DEFAULTS) === "/practice/?mode=math" && mathAddress({}) === "/practice/?mode=math", "the start carries no choice: addition and subtraction, two digits, no negatives, 60 seconds");
+  chk(q(mathAddress({ ops: ["mul", "div"], size: 1, neg: true, len: "n20" })) === "?mode=math&ops=mul&ops=div&size=1&neg=1&len=n20", "the choices that differ are the form's own, so an old link opens the same run", mathAddress({ ops: ["mul", "div"], size: 1, neg: true, len: "n20" }));
+  chk(q(mathAddress({ ops: ["add", "sub"], size: 3 })) === "?mode=math&size=3" && q(mathAddress({ ops: ["sq"], len: "t120" })) === "?mode=math&ops=sq&len=t120", "and only those: the start's operations, size and seconds are left out");
+  chk(q(mathAddress({ ops: [], size: 1 })) === "?mode=math&size=1", "with no operation chosen the address leaves them out");
+  const c = mathFromParams(new URLSearchParams("mode=math&ops=mul&ops=div&size=1&neg=1&len=n20"));
+  chk(JSON.stringify(c) === JSON.stringify({ ops: ["mul", "div"], size: 1, neg: true, len: "n20" }) && mathFromParams(new URLSearchParams("mode=math")).ops.join() === "add,sub", "an address is read back to the choices, and an empty one to the start");
+  chk(hasMathChoices(new URLSearchParams("mode=math&pz=5")) === false && hasMathChoices(new URLSearchParams("mode=math&size=2")) === true, "an address with none of the choices' names takes the kept ones");
+  chk(keptMath({ preferences: { mentalMath: { ops: ["div"], size: 3, neg: true, len: "n50" } } }).len === "n50" && keptMath({}) === null && keptMath({ preferences: { mentalMath: "x" } }) === null, "the choices kept in the profile are read back, and nothing kept is nothing");
+  chk(toggleOp(["add", "sub"], "mul", true).join() === "add,sub,mul" && toggleOp(["root", "add"], "add", false).join() === "root" && toggleOp(["sub"], "add", true).join() === "add,sub", "a switch turns an operation on or off, in the bar's order");
+  chk(mathPill("Mental math", { len: "t60" }) === "Mental math · 60 s" && mathPill("Mental math", { len: "n20" }) === "Mental math · 20 problems", "the phone's label names the length");
+  const shell = pageSource("src/_includes/partials/practice/typing-shell.njk");
+  chk(/for o in puzzleBar\.ops/.test(shell) && /data-math-op=/.test(shell) && /data-math-secs=/.test(shell) && /for s in puzzleBar\.seconds/.test(shell), "the shell has the operations and the seconds in the bar");
+  chk(/id="tt-math-size"/.test(shell) && /id="tt-math-neg"/.test(shell) && /id="tt-math-count"/.test(shell) && /for n in puzzleBar\.problems/.test(shell) && /data-group="math-options"[^>]*data-for="puzzle"/.test(shell), "and the size, below zero and the length in problems under Options");
+  chk(/data-group="pick" data-for="seq quiz puzzle"/.test(shell) && /data-group="options" data-for="[^"]*puzzle"/.test(shell), "the mode button and Options are there for the mode");
+  const boot = pageSource("src/assets/js/pages/practice-boot.js");
+  chk(/preferences\.mentalMath = normalChoices/.test(boot) && /function takeKeptMath/.test(boot) && /Choose at least one operation, then start again\./.test(boot), "practice-boot.js keeps the choices through updateActive and normalChoices, reads them back, and refuses a run with no operation");
+  chk(/puzzle\.owns\(state\.mode\) && !puzzleBarTest\(\)\) \{ place = "more modes"/.test(boot), "Back to more modes is gone where the bar names the mode");
 }
 
 if (B) {
@@ -247,6 +290,164 @@ if (B) {
     await p.goto(B + "/modes/", { waitUntil: "load" });
     const o3 = await overflow(p);
     chk(!o3.scroll && !o3.wide.length, "and the form", JSON.stringify(o3));
+    await ctx.close();
+  }
+
+  /* A choice in the bar starts the run again where it stands: wait for
+     the address to say it, then for the new run to be ready. */
+  const search = (p) => new URL(p.url()).search;
+  const settle = async (p, want) => {
+    await p.waitForFunction((w) => location.search === w, want, { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(250);
+    await ready(p);
+  };
+  const press = async (p, sel, want) => { await p.click(sel); await settle(p, want); };
+  const options = async (p) => { if ((await p.getAttribute("#tt-options", "aria-expanded")) !== "true") await p.click("#tt-options"); };
+  const bar = (p) => p.evaluate(() => ({
+    name: (document.getElementById("tt-mode-pick-name") || {}).textContent || "",
+    ops: [...document.querySelectorAll("[data-math-op]")].filter((b) => b.getAttribute("aria-checked") === "true").map((b) => b.dataset.mathOp),
+    secs: [...document.querySelectorAll("[data-math-secs]")].filter((b) => b.getAttribute("aria-checked") === "true").map((b) => b.dataset.mathSecs),
+    size: document.getElementById("tt-math-size").value,
+    neg: document.getElementById("tt-math-neg").getAttribute("aria-checked") === "true",
+    count: document.getElementById("tt-math-count").value,
+    back: (() => { const a = document.getElementById("tt-back-link"); return !!(a && !a.hidden); })(),
+    prompt: ((document.querySelector("#tt-puzzle-prompt .tt-puzzle__item") || {}).textContent) || "",
+    label: (document.getElementById("tt-puzzle-label") || {}).textContent || "",
+  }));
+  const shown = (p, sel) => p.evaluate((q) => { const n = document.querySelector(q); return !!(n && n.getClientRects().length && getComputedStyle(n).visibility !== "hidden"); }, sel);
+
+  console.log("\n## G. The choices in the test bar");
+  {
+    const { ctx, p } = await page();
+    await p.goto(B + "/practice/?mode=math", { waitUntil: "load" });
+    await ready(p);
+    let b = await bar(p);
+    chk(b.name === "Mental math" && !b.back && (await shown(p, "#tt-mode-pick")) && !(await shown(p, "#tt-back-link")), "the first button names the mode, and Back to more modes is gone", JSON.stringify(b));
+    chk(b.ops.join() === "add,sub" && b.secs.join() === "t60" && (await shown(p, '[data-math-op="mul"]')) && (await shown(p, '[data-math-secs="t120"]')) && !(await shown(p, "#tt-math-size")), "the operations and the seconds are in the bar, at the start; the rest is under Options", JSON.stringify(b));
+    chk(search(p) === "?mode=math", "the start's address carries no choice", search(p));
+    await press(p, '[data-math-op="mul"]', "?mode=math&ops=add&ops=sub&ops=mul");
+    chk(search(p) === "?mode=math&ops=add&ops=sub&ops=mul" && (await bar(p)).ops.join() === "add,sub,mul", "an operation turned on is in the address, with the others", search(p));
+    await press(p, '[data-math-op="add"]', "?mode=math&ops=sub&ops=mul");
+    await press(p, '[data-math-op="sub"]', "?mode=math&ops=mul");
+    await press(p, '[data-math-op="div"]', "?mode=math&ops=mul&ops=div");
+    b = await bar(p);
+    chk(b.ops.join() === "mul,div" && /[×÷]/.test(b.prompt), "one or more operations; the run then draws its problems from them", JSON.stringify(b));
+    await press(p, '[data-math-secs="t120"]', "?mode=math&ops=mul&ops=div&len=t120");
+    b = await bar(p);
+    chk(b.secs.join() === "t120" && /^Problem 1$/.test(b.label), "the seconds are a choice of the bar, and a timed run counts no problems", JSON.stringify(b));
+    await options(p);
+    chk(await shown(p, "#tt-math-size") && await shown(p, "#tt-math-neg") && await shown(p, "#tt-math-count"), "Options holds the size of the numbers, numbers below zero and a length in problems");
+    await p.selectOption("#tt-math-size", "1");
+    await settle(p, "?mode=math&ops=mul&ops=div&size=1&len=t120");
+    await options(p);
+    await p.click("#tt-math-neg");
+    await settle(p, "?mode=math&ops=mul&ops=div&size=1&neg=1&len=t120");
+    await options(p);
+    await p.selectOption("#tt-math-count", "n20");
+    await settle(p, "?mode=math&ops=mul&ops=div&size=1&neg=1&len=n20");
+    b = await bar(p);
+    chk(search(p) === "?mode=math&ops=mul&ops=div&size=1&neg=1&len=n20", "each choice rewrote the address, to the one the form sends", search(p));
+    chk(b.size === "1" && b.neg && b.count === "n20" && b.secs.length === 0 && b.label === "Problem 1 of 20", "a length in problems takes the place of the seconds, and none of them stays pressed", JSON.stringify(b));
+    const kept = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return (m.getActive().preferences || {}).mentalMath || null; });
+    chk(kept && kept.ops.join() === "mul,div" && kept.size === 1 && kept.neg === true && kept.len === "n20", "the choices are kept in the profile's preferences", JSON.stringify(kept));
+    await options(p);
+    await p.selectOption("#tt-math-count", "");
+    await settle(p, "?mode=math&ops=mul&ops=div&size=1&neg=1&len=t120");
+    chk((await bar(p)).secs.join() === "t120", "no length in problems puts back the seconds that were chosen", JSON.stringify(await bar(p)));
+    await options(p);
+    await p.selectOption("#tt-math-count", "n20");
+    await settle(p, "?mode=math&ops=mul&ops=div&size=1&neg=1&len=n20");
+
+    /* Read back: an address with none of the choices' names takes them;
+       one with any of them takes exactly those. */
+    await p.goto(B + "/practice/?mode=math", { waitUntil: "load" });
+    await ready(p);
+    b = await bar(p);
+    chk(search(p) === "?mode=math&ops=mul&ops=div&size=1&neg=1&len=n20" && b.ops.join() === "mul,div" && b.size === "1" && b.neg && b.count === "n20", "an address with no choice takes the last kept, and says so", search(p) + " " + JSON.stringify(b));
+    await p.goto(B + "/practice/?mode=math&ops=sq", { waitUntil: "load" });
+    await ready(p);
+    b = await bar(p);
+    const kept2 = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return (m.getActive().preferences || {}).mentalMath || null; });
+    chk(b.ops.join() === "sq" && b.size === "2" && !b.neg && b.secs.join() === "t60" && kept2 && kept2.len === "n20", "an address with a choice takes it and the start's rest, and keeps what was kept", JSON.stringify(b));
+    await ctx.close();
+  }
+  {
+    /* No operation: the run is refused, with a line and focus on the first. */
+    const { ctx, p } = await page();
+    await p.goto(B + "/practice/?mode=math&pz=5", { waitUntil: "load" });
+    await ready(p);
+    await p.click('[data-math-op="add"]'); await p.waitForTimeout(300); await ready(p);
+    await p.click('[data-math-op="sub"]'); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => ({
+      hint: document.getElementById("tt-hint").textContent,
+      focus: (document.activeElement && document.activeElement.dataset && document.activeElement.dataset.mathOp) || "",
+      ops: [...document.querySelectorAll('[data-math-op][aria-checked="true"]')].length,
+      chars: document.querySelectorAll("#tt-text .tt-char").length,
+      prompt: !!document.querySelector("#tt-puzzle-prompt .tt-puzzle__item"),
+      sessions: 0,
+    }));
+    chk(r.hint === "Choose at least one operation, then start again." && r.ops === 0 && r.chars === 0 && !r.prompt, "with no operation chosen the run does not start, and a plain line says what to do", JSON.stringify(r));
+    chk(r.focus === "add", "focus is on the first operation", JSON.stringify(r));
+    await p.keyboard.type("12 ", { delay: 30 });
+    chk((await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return (m.getActive().sessions || []).length; })) === 0, "and no key starts one");
+    await p.click('[data-math-op="div"]');
+    await p.waitForTimeout(300);
+    await ready(p);
+    const again = await p.evaluate(() => ({ hint: document.getElementById("tt-hint").textContent, prompt: !!document.querySelector("#tt-puzzle-prompt .tt-puzzle__item"), chars: document.querySelectorAll("#tt-text .tt-char").length }));
+    chk(again.hint === "" && again.prompt && again.chars > 0 && search(p) === "?mode=math&ops=div", "an operation chosen again starts the run", JSON.stringify(again) + search(p));
+    await ctx.close();
+  }
+  {
+    /* The problem is large and the answer is one slot. */
+    const { ctx, p } = await page();
+    await p.goto(B + "/practice/?mode=math&ops=mul&size=3&pz=7", { waitUntil: "load" });
+    await ready(p);
+    const look = () => p.evaluate(() => {
+      const chars = [...document.querySelectorAll("#tt-text .tt-char")];
+      const cur = window.__tt.cursor;
+      const lined = chars.map((c, i) => ({ i, slot: c.classList.contains("tt-char--slot"), line: getComputedStyle(c).boxShadow !== "none", typed: c.classList.contains("tt-char--correct") || c.classList.contains("tt-char--incorrect"), space: c.classList.contains("tt-char--space") }));
+      return {
+        cur,
+        slots: lined.filter((c) => c.slot).map((c) => c.i),
+        lines: lined.filter((c) => c.line && !c.typed && !c.space).map((c) => c.i),
+        item: parseFloat(getComputedStyle(document.querySelector("#tt-puzzle-prompt .tt-puzzle__item")).fontSize),
+        body: parseFloat(getComputedStyle(document.body).fontSize),
+      };
+    });
+    let l = await look();
+    chk(l.slots.join() === String(l.cur) && l.lines.join() === String(l.cur), "the answer is one slot: a line under the place typed and under no other letter", JSON.stringify({ cur: l.cur, slots: l.slots, lines: l.lines.slice(0, 6) }));
+    chk(l.item >= 24 && l.item >= l.body * 1.5, "the problem is large above the area", JSON.stringify({ item: l.item, body: l.body }));
+    const want = mathRound({ ops: ["mul"], size: 3, len: "t60" }, 7);
+    await p.keyboard.type(want.items[0].typed.slice(0, 2), { delay: 60 });
+    l = await look();
+    chk(l.cur === 2 && l.slots.join() === "2" && l.lines.join() === "2", "the slot moves on with the cursor", JSON.stringify({ cur: l.cur, slots: l.slots, lines: l.lines.slice(0, 6) }));
+    await ctx.close();
+  }
+
+  console.log("\n## H. The test's sheet on a phone");
+  {
+    const { ctx, p } = await page({ width: 390, height: 844 });
+    await p.goto(B + "/practice/?mode=math", { waitUntil: "load" });
+    await ready(p);
+    const pill = await p.textContent("#tt-mode-summary-text");
+    chk(pill === "Mental math · 60 s", "the phone's button names the mode and its length", pill);
+    await p.click("#tt-mode-summary");
+    await p.waitForSelector("#tt-mode-sheet[open]");
+    const vis = {};
+    for (const [k, sel] of [["mode", "#tt-mode-sheet #tt-mode-pick"], ["ops", '#tt-mode-sheet [data-math-op="root"]'], ["secs", '#tt-mode-sheet [data-math-secs="t30"]'], ["size", "#tt-mode-sheet #tt-math-size"], ["neg", "#tt-mode-sheet #tt-math-neg"], ["count", "#tt-mode-sheet #tt-math-count"]]) vis[k] = await shown(p, sel);
+    chk(Object.values(vis).every(Boolean), "the sheet holds the mode, the operations, the seconds, the size, below zero and a length in problems", JSON.stringify(vis));
+    const seven = await p.evaluate(() => [...document.querySelectorAll("#tt-mode-sheet [data-math-op]")].filter((n) => n.getClientRects().length).length);
+    chk(seven === 7, "all seven operations", String(seven));
+    await p.click('#tt-mode-sheet [data-math-op="mul"]');
+    await settle(p, "?mode=math&ops=add&ops=sub&ops=mul");
+    chk(await p.evaluate(() => document.getElementById("tt-mode-sheet").open), "an operation leaves the sheet open, for the next", search(p));
+    await p.click('#tt-mode-sheet [data-math-secs="t30"]');
+    await p.waitForFunction(() => !document.getElementById("tt-mode-sheet").open, null, { timeout: 5000 });
+    await settle(p, "?mode=math&ops=add&ops=sub&ops=mul&len=t30");
+    const pill2 = await p.textContent("#tt-mode-summary-text");
+    chk(search(p) === "?mode=math&ops=add&ops=sub&ops=mul&len=t30" && pill2 === "Mental math · 30 s", "the seconds close it, and the address and the button say the choice", search(p) + " " + pill2);
+    const o = await overflow(p);
+    chk(!o.scroll && !o.wide.length, "nothing is wider than the screen", JSON.stringify(o));
     await ctx.close();
   }
 

@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 /* check-morse: Morse code (release 117; puzzles/morse.js,
-   pages/puzzle-run.js, the Morse form on /modes/).
+   pages/puzzle-run.js, the Morse form on /modes/, and, since release 184,
+   its choices in the test bar: puzzles/puzzle-bar.js, shell/test-bar.njk
+   and practice-boot.js's syncPuzzleBar). The form stays until release
+   185 takes it from /modes/; its check (B) goes with it.
 
    Node:
      A. The code is the International Morse Code's letters and digits,
@@ -10,6 +13,9 @@
         place in the typed text, the same for the same seed.
    Browser (BASE_URL; Web Audio is replaced by a stand-in that records
    each tone, since a gate hears nothing):
+     A2. The bar's address: only the choices that differ from the start,
+        in the names the form sends (morse, how, speed); the shell has the
+        choices.
      B. The form on /modes/ opens the run it asks for, and the guide says
         how the mode works.
      C. Shown: the code is drawn as dots and dashes, labeled for a screen
@@ -21,6 +27,15 @@
         Shift Enter plays it again. Played only, no code is drawn.
      E. A wrong key is counted.
      F. At a phone's width (390 px) nothing is wider than the screen.
+     G. In the test bar on the practice page: the first button names the
+        mode (and Proverbs, Riddles, Numbers and dates and Fill in the
+        blank, in place of Back to more modes); what the code is for and
+        how it is shown or played are in the bar, the speed under Options;
+        each choice rewrites the address in place with only what differs
+        from the start, to the address the form sends; the run goes on
+        with them, and keeps its best under them.
+     H. On a phone (390 px): the choices are in the test's sheet, and one
+        closes it.
 
    Usage: node scripts/check-morse.mjs
           BASE_URL=http://127.0.0.1:8765 node scripts/check-morse.mjs */
@@ -28,6 +43,8 @@
 import fs from "node:fs";
 import { CODE, encodeWord, schedule, dotMs, morseRound, MORSE_WORDS, MORSE_LETTERS, saidCode } from "../src/assets/js/puzzles/morse.js";
 import { seeded } from "../src/assets/js/puzzles/numbers.js";
+import { morseAddress, morseFromParams } from "../src/assets/js/puzzles/puzzle-bar.js";
+import { pageSource } from "./lib/page-source.mjs";
 import { counter, openBrowser, ready, typeRun, card, session, overflow } from "./lib/puzzle-gate.mjs";
 
 const B = process.env.BASE_URL || "";
@@ -48,6 +65,18 @@ console.log("\n## A. The code and its timing");
   chk(JSON.stringify(a) === JSON.stringify(b) && a.items.length === MORSE_WORDS && a.items.every((it) => EN.includes(it.word) && /^[a-z]{2,6}$/.test(it.word) && t.slice(it.start, it.start + it.word.length).join("") === it.word), "five words of English 1k, each in its place, the same for the same seed", a.text);
   const l = morseRound("letters", [], seeded(3), 3);
   chk(l.items.length === MORSE_LETTERS && l.items.every((it) => it.word.length === 1), "or eight letters", l.text);
+}
+
+console.log("\n## A2. The bar's address, and the shell");
+{
+  const q = (u) => new URL(u, "http://x").search;
+  chk(morseAddress({ morse: "words", how: "see", speed: 10 }) === "/practice/?mode=morse" && morseAddress({}) === "/practice/?mode=morse", "the start carries no choice: words, shown, 10 words a minute");
+  chk(q(morseAddress({ morse: "letters", how: "both", speed: 15 })) === "?mode=morse&morse=letters&how=both&speed=15", "the choices that differ are the form's own, so an old link opens the same run");
+  chk(q(morseAddress({ morse: "words", how: "hear", speed: 10 })) === "?mode=morse&how=hear" && q(morseAddress({ morse: "words", how: "see", speed: 20 })) === "?mode=morse&speed=20", "and only those");
+  chk(JSON.stringify(morseFromParams(new URLSearchParams("mode=morse&morse=nope&how=hear&speed=7"))) === JSON.stringify({ morse: "words", how: "hear", speed: 10 }), "an address is read back to the choices, and what is not one is the start's");
+  const shell = pageSource("src/_includes/partials/practice/typing-shell.njk");
+  chk(/data-morse-what=/.test(shell) && /data-morse-how=/.test(shell) && /id="tt-morse-speed"/.test(shell) && /for v in puzzleBar\.morse\.speeds/.test(shell) && /data-group="morse-options"[^>]*data-for="puzzle"/.test(shell), "the shell has what the code is for and how it is shown or played in the bar, and the speed under Options");
+  chk(/data-group="pick" data-for="seq quiz puzzle"/.test(shell), "the mode button is there for the mode");
 }
 
 if (B) {
@@ -158,6 +187,93 @@ if (B) {
     await p.goto(B + "/modes/", { waitUntil: "load" });
     const o3 = await overflow(p);
     chk(!o3.scroll && !o3.wide.length, "and the Morse form", JSON.stringify(o3));
+    await ctx.close();
+  }
+
+  const search = (p) => new URL(p.url()).search;
+  const settle = async (p, want) => {
+    await p.waitForFunction((w) => location.search === w, want, { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(250);
+    await ready(p);
+  };
+  const press = async (p, sel, want) => { await p.click(sel); await settle(p, want); };
+  const options = async (p) => { if ((await p.getAttribute("#tt-options", "aria-expanded")) !== "true") await p.click("#tt-options"); };
+  const shown = (p, sel) => p.evaluate((q) => { const n = document.querySelector(q); return !!(n && n.getClientRects().length && getComputedStyle(n).visibility !== "hidden"); }, sel);
+  const bar = (p) => p.evaluate(() => ({
+    name: (document.getElementById("tt-mode-pick-name") || {}).textContent || "",
+    what: [...document.querySelectorAll('[data-morse-what][aria-checked="true"]')].map((b) => b.dataset.morseWhat),
+    how: [...document.querySelectorAll('[data-morse-how][aria-checked="true"]')].map((b) => b.dataset.morseHow),
+    speed: document.getElementById("tt-morse-speed").value,
+    back: (() => { const a = document.getElementById("tt-back-link"); return !!(a && !a.hidden); })(),
+    again: document.getElementById("tt-puzzle-again").hidden,
+    target: window.__tt.target,
+  }));
+
+  console.log("\n## G. The choices in the test bar");
+  {
+    const { ctx, p } = await page(undefined, fakeAudio);
+    await p.goto(B + "/practice/?mode=morse", { waitUntil: "load" });
+    await ready(p);
+    let b = await bar(p);
+    chk(b.name === "Morse code" && !b.back && (await shown(p, "#tt-mode-pick")), "the first button names the mode, and Back to more modes is gone", JSON.stringify({ ...b, target: "" }));
+    chk(b.what.join() === "words" && b.how.join() === "see" && b.speed === "10" && (await shown(p, '[data-morse-what="letters"]')) && (await shown(p, '[data-morse-how="hear"]')) && !(await shown(p, "#tt-morse-speed")) && search(p) === "?mode=morse", "what the code is for and how it is shown or played are in the bar, at the start; the speed is under Options", JSON.stringify({ ...b, target: "" }));
+    await press(p, '[data-morse-what="letters"]', "?mode=morse&morse=letters");
+    b = await bar(p);
+    chk(b.what.join() === "letters" && b.target.split(" ").length === 8, "letters start eight letters", b.target);
+    await press(p, '[data-morse-how="both"]', "?mode=morse&morse=letters&how=both");
+    await options(p);
+    chk(await shown(p, "#tt-morse-speed"), "the speed is under Options");
+    await p.selectOption("#tt-morse-speed", "15");
+    await settle(p, "?mode=morse&morse=letters&how=both&speed=15");
+    chk(search(p) === "?mode=morse&morse=letters&how=both&speed=15", "each choice rewrote the address, to the one the form sends", search(p));
+    b = await bar(p);
+    chk(b.what.join() === "letters" && b.how.join() === "both" && b.speed === "15" && b.again === false, "and the bar shows them, with Play it again offered", JSON.stringify({ ...b, target: "" }));
+    await press(p, '[data-morse-how="hear"]', "?mode=morse&morse=letters&how=hear&speed=15");
+    await press(p, '[data-morse-how="see"]', "?mode=morse&morse=letters&speed=15");
+    chk((await bar(p)).again === true && (await p.evaluate(() => document.querySelectorAll("#tt-puzzle-prompt .morse-dot").length)) > 0, "shown again, the code is drawn and nothing is offered to play");
+    await typeRun(p, { pace: 90 });
+    const c = await card(p);
+    const s = await session(p);
+    chk(c.kind === "morse" && s.mode === "morse" && s.bests["morse:letters-15-see:assisted"], "the run goes on with the choices and keeps its best under them", JSON.stringify(s.bests));
+    await press(p, '[data-morse-what="words"]', "?mode=morse&speed=15").catch(() => {});
+    chk(search(p) === "?mode=morse&speed=15", "Words again leaves only the speed in the address", search(p));
+    await ctx.close();
+  }
+  {
+    /* The other modes of this kind name their mode, in place of the way back. */
+    const { ctx, p } = await page();
+    const seen = {};
+    for (const [id, name] of [["proverb", "Proverbs"], ["riddle", "Riddles"], ["numbers", "Numbers and dates"], ["blank", "Fill in the blank"]]) {
+      await p.goto(B + `/practice/?mode=${id}`, { waitUntil: "load" });
+      await ready(p);
+      seen[id] = await p.evaluate(() => ({ name: (document.getElementById("tt-mode-pick-name") || {}).textContent || "", back: (() => { const a = document.getElementById("tt-back-link"); return !!(a && !a.hidden); })(), options: (() => { const n = document.getElementById("tt-options"); return !!(n && n.getClientRects().length); })() }));
+      seen[id].want = name;
+    }
+    chk(Object.values(seen).every((x) => x.name === x.want && !x.back && !x.options), "Proverbs, Riddles, Numbers and dates and Fill in the blank: the first button names the mode, the way back is gone, and there is no Options to open", JSON.stringify(seen));
+    await p.goto(B + "/practice/?mode=riddle", { waitUntil: "load" });
+    await ready(p);
+    await p.click("#tt-mode-pick");
+    chk(await p.evaluate(() => { const a = document.querySelector('#tt-mode-panel [data-mode-row="riddle"]'); return !!a && a.getAttribute("aria-current") === "true" && !!document.querySelector('#tt-mode-panel [data-mode-row="morse"]'); }), "its panel lists every mode, and marks this one");
+    await ctx.close();
+  }
+
+  console.log("\n## H. The test's sheet on a phone");
+  {
+    const { ctx, p } = await page({ width: 390, height: 844 }, fakeAudio);
+    await p.goto(B + "/practice/?mode=morse", { waitUntil: "load" });
+    await ready(p);
+    chk((await p.textContent("#tt-mode-summary-text")) === "Morse code", "the phone's button names the mode");
+    await p.click("#tt-mode-summary");
+    await p.waitForSelector("#tt-mode-sheet[open]");
+    const vis = {};
+    for (const [k, sel] of [["mode", "#tt-mode-sheet #tt-mode-pick"], ["what", '#tt-mode-sheet [data-morse-what="letters"]'], ["how", '#tt-mode-sheet [data-morse-how="both"]'], ["speed", "#tt-mode-sheet #tt-morse-speed"]]) vis[k] = await shown(p, sel);
+    chk(Object.values(vis).every(Boolean), "the sheet holds the mode, what the code is for, how it is shown or played, and the speed", JSON.stringify(vis));
+    await p.click('#tt-mode-sheet [data-morse-what="letters"]');
+    await p.waitForFunction(() => !document.getElementById("tt-mode-sheet").open, null, { timeout: 5000 });
+    await settle(p, "?mode=morse&morse=letters");
+    chk(search(p) === "?mode=morse&morse=letters", "a choice closes it, and the address says it", search(p));
+    const o = await overflow(p);
+    chk(!o.scroll && !o.wide.length, "nothing is wider than the screen", JSON.stringify(o));
     await ctx.close();
   }
 

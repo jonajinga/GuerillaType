@@ -102,6 +102,11 @@ html[data-puzzle-hide] .tt-text .tt-char--incorrect:not(.tt-char--space){color:t
 html[data-puzzle-hide] .tt-text .tt-char--incorrect[data-target]::after{content:none!important}
 html[data-puzzle-hide] .tt-text .tt-char--told:not(.tt-char--correct):not(.tt-char--incorrect){color:var(--fg-1);font-style:italic}
 html[data-puzzle-hide] #tt-read-btn{display:none}
+/* Mental math's answer is one slot (release 184; plan decision 11): a
+   line under the place being typed and under no other, so the length of
+   an answer gives nothing away. pages/puzzle-run.js marks the place
+   (.tt-char--slot) and the rest keep their room, drawn with no line. */
+html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--incorrect):not(.tt-char--told):not(.tt-char--space):not(.tt-char--slot){box-shadow:none}
 /* Morse code (release 117): a dot and a dash drawn, not typed, so the
    code reads the same in every typing font. */
 /* Mental math's problem: one at a time, large, its figures even. */
@@ -194,6 +199,12 @@ html[data-puzzle-hide] #tt-read-btn{display:none}
 .mode-sheet .mode-bar__cluster[data-for="dialogue"]{grid-template-columns:repeat(4, minmax(0, 1fr))}
 /* Dictionary's today and four lengths, as a quote's five. */
 .mode-sheet .mode-bar__cluster[data-for="dictionary"]{grid-template-columns:repeat(auto-fit, minmax(5.5rem, 1fr))}
+/* Mental math's seven operations, four to a row; Morse code's choices as
+   many as fit; the seconds' three beside nothing else (release 184). */
+.mode-sheet .mode-bar__cluster[data-puzzle="math"]:has([data-math-op]){grid-template-columns:repeat(4, minmax(0, 1fr))}
+.mode-sheet .mode-bar__cluster[data-puzzle="math"]:has([data-math-secs]){grid-template-columns:repeat(3, minmax(0, 1fr))}
+.mode-sheet .mode-bar__cluster[data-puzzle="morse"]{grid-template-columns:repeat(auto-fit, minmax(5.5rem, 1fr))}
+.mode-sheet :is(.mode-bar__options,.mode-bar__cluster)[hidden]{display:none}
 .mode-sheet .mode-bar__label{position:absolute;left:var(--space-1);top:-1.625rem;width:auto;height:auto;margin:0;padding:0;clip:auto;overflow:visible;color:var(--fg-2);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.5rem}
 .mode-sheet .mode-bar__opt{min-height:var(--tap-target);padding:0 .25rem;border:0;border-radius:var(--radius);font-size:var(--fs-200);background-color:transparent;color:var(--fg-0)}
 .mode-sheet .mode-bar__opt:hover{background-color:var(--bg-3)}
