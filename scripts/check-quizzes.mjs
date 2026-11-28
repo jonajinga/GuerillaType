@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /* check-quizzes: the quiz modes and Word chain (release quizzes;
    plans/boards.md, "Quiz modes"; puzzles/quizzes.js, puzzles/chain.js,
-   pages/quiz-page.js, src/modes-quiz.njk, and Word chain's board in
+   pages/quiz-mode.js, puzzles/quiz-modes.js, shell/prompt.njk, the test
+   bar's quiz choices, src/modes-quiz.njk (the old pages, which forward),
+   and Word chain's board in
    games/game-boards.js, games/game-check.js and the Worker's
    src/lb/games.ts). The service's side is tested in workers/api/test/
    quizzes.test.ts.
@@ -27,20 +29,30 @@
         page and the hub, scored in words; the Worker imports the same
         word file. The migration: none is needed (0064's tables hold the
         board), and any 0069_quizzes.sql is additive.
-     F. The site's source: the four groups on /modes/, the pages, the
-        guide's sections, What's new and CHANGELOG.md, the board's words
-        only with accounts, and no dash in the site's own words.
+     F. The site's source (release 183): the four groups on /modes/ and
+        their rows; the addresses (puzzles/quiz-modes.js); /modes/<quiz>/
+        as a small noindex page that forwards, with a plain link; the
+        prompt part of the shell, the bar's quiz choices and the run's
+        source (judged on Space, the missed list, the chain's post only
+        with accounts); the guide, What's new and CHANGELOG.md, the
+        board's words only with accounts, and no dash in the site's words.
    The build (when _site is there), in whichever mode it was made:
-     G. The four pages; /modes/ links each; the board's words only with
-        accounts, in the pages, the guide and What's new.
-   Browser (BASE_URL):
-     H. A Capitals run of 10 to its results, a screen reader's words for
-        each prompt, the best kept; an Element symbols prompt said letter
-        by letter; Spelling bee says whether there is a voice, and Start
-        is off without one; a Word chain with a refused word; and with
-        accounts, against a stand-in service, the chain posted, the log
-        it sent counted the same by the board's check. 44 px controls and
-        no sideways scroll at 390 and 1440.
+     G. The four old addresses forward to their modes; the practice page
+        holds the prompt and the bar's choices; the board's words only
+        with accounts, in the guide and What's new.
+   Browser (BASE_URL), on /practice/?mode=<id>:
+     H. A Capitals run of 10 from a known draw: the question above the
+        area, the answer hidden, each accepted spelling (and an answer of
+        two words) right on Space and nothing judged while it is typed,
+        the last answer under the question, the missed question on the
+        card, the best kept; the bar's choices rewriting the address; an
+        Element symbols prompt said letter by letter; Spelling bee says
+        whether there is a voice; a Word chain with its letter, its chain
+        so far and a refused word; with accounts, against a stand-in
+        service, the chain posted and counted the same by the board's
+        check; every old /modes/<quiz>/ address landing on its new one
+        with its choice. 44 px controls and no sideways scroll at 390
+        and 1440.
 
    Usage: node scripts/check-quizzes.mjs            (npm run quizzes)
           BASE_URL=http://127.0.0.1:8765 node scripts/check-quizzes.mjs */
@@ -55,6 +67,7 @@ import { checkRound } from "../src/assets/js/games/game-check.js";
 import { isBlocked } from "../src/assets/js/engine/wordfilter.js";
 import { maxByField, puzzleRank } from "../src/assets/js/sync/merge.js";
 import { buildChainWords } from "./build-chain-words.mjs";
+import { pageSource } from "./lib/page-source.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -208,30 +221,93 @@ console.log("\n## E. The board, and the migration");
 console.log("\n## F. The site's source");
 {
   const modes = read("src/modes.njk");
-  const rows = ["/modes/capitals/?pick=capital", "/modes/capitals/?pick=country", "/modes/elements/?pick=name", "/modes/elements/?pick=symbol", "/modes/spelling-bee/?pick={{ c[0] }}", "/modes/word-chain/"];
-  chk(rows.every((r) => modes.includes(`href="${r}"`)) && ["modes-capitals-title", "modes-elements-title", "modes-spelling-title", "modes-chain-title"].every((id) => modes.includes(`id="${id}"`)), "/modes/ has a group for each, its rows opening the page with the choice made");
+  const rows = ["/practice/?mode=capitals", "/practice/?mode=capitals&amp;ask=country", "/practice/?mode=elements", "/practice/?mode=elements&amp;ask=symbol", "/practice/?mode=spelling{% if c[0] != 'common' %}&amp;words={{ c[0] }}{% endif %}", "/practice/?mode=chain"];
+  chk(rows.every((r) => modes.includes(`href="${r}"`)) && ["modes-capitals-title", "modes-elements-title", "modes-spelling-title", "modes-chain-title"].every((id) => modes.includes(`id="${id}"`)), "/modes/ has a group for each, its rows opening the typing test with the choice made");
   chk(/\{% if site\.accounts\.enabled %\} The longest chains go on a <a href="\/leaderboards\/games\/\?board=chain">board<\/a>\.\{% endif %\}/.test(modes), "and names the board only with accounts");
   const pages = (await import("../src/_data/quizPages.js")).default;
   chk(JSON.stringify(pages.map((p) => p.slug)) === '["capitals","elements","spelling-bee","word-chain"]' && pages.every((p) => p.countText && !DASH.test(p.countText + p.lede + p.description)), "four pages, their counts from the data, no dash");
+
+  /* The addresses (puzzles/quiz-modes.js): the mode, then only the
+     choices that differ from its start; the old pages' addresses forward. */
+  const QM = await import("../src/assets/js/puzzles/quiz-modes.js");
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  chk(same(QM.QUIZ_MODE_IDS, Object.keys(Q.QUIZZES)) && same(pages.map((p) => p.id), QM.QUIZ_MODE_IDS) && same(QM.QUIZ_LENGTHS, Q.LENGTHS.map((l) => l.id))
+    && same(QM.OLD_SLUGS, Object.fromEntries(pages.map((p) => [p.slug, p.id]))), "the modes, their lengths and their old slugs agree with the quizzes and the pages' data");
+  chk(["capitals", "elements", "spelling"].every((m) => QM.quizAddress(m, Q.QUIZZES[m].picks[0].id, "q10") === `/practice/?mode=${m}`) && QM.quizAddress("chain") === "/practice/?mode=chain" && QM.quizAddress("chain", "chain", "t60") === "/practice/?mode=chain",
+    "each mode's start is its address alone, and Word chain has no length");
+  chk(QM.quizAddress("capitals", "country", "t60") === "/practice/?mode=capitals&ask=country&length=t60" && QM.quizAddress("elements", "symbol") === "/practice/?mode=elements&ask=symbol" && QM.quizAddress("spelling", "harder", "q20") === "/practice/?mode=spelling&words=harder&length=q20" && QM.quizAddress("pi") === "/practice/",
+    "a choice that differs from the start is named: ask=, words= and length=");
+  const fw = (slug, qs) => QM.forwardOf(slug, new URLSearchParams(qs));
+  chk(fw("capitals", "pick=country&length=t60") === "/practice/?mode=capitals&ask=country&length=t60" && fw("capitals", "pick=capital&length=q10") === "/practice/?mode=capitals" && fw("elements", "pick=symbol") === "/practice/?mode=elements&ask=symbol"
+    && fw("spelling-bee", "pick=hardest&length=q20") === "/practice/?mode=spelling&words=hardest&length=q20" && fw("word-chain", "pick=x&length=t60") === "/practice/?mode=chain" && fw("capitals", "pick=nope&length=nope") === "/practice/?mode=capitals" && fw("nope", "") === "/modes/",
+    "an old address becomes its new one with its choice, and what it does not know falls back to the start");
+  const back = QM.quizChoicesFromParams(new URLSearchParams("mode=capitals&ask=country&length=t120"));
+  chk(same(back, { mode: "capitals", pick: "country", length: "t120" }) && QM.quizChoicesFromParams(new URLSearchParams("mode=pi")) === null && same(QM.quizChoicesFromParams(new URLSearchParams("mode=chain&length=t60")), { mode: "chain", pick: "chain", length: "" }),
+    "the address reads back as the choices; another mode is not a quiz");
+
+  /* /modes/<quiz>/ is a small noindex page that forwards (decision 15). */
   const tpl = read("src/modes-quiz.njk");
-  chk(/permalink: "\/modes\/\{\{ qz\.slug \}\}\/"/.test(tpl) && /pageSlug: modes-quiz/.test(tpl) && /"modes-quiz": \(\) => import\("\.\/pages\/quiz-page\.js"/.test(read("src/assets/js/main.js")), "one template, mounted by the page's slug");
-  chk(/apple\.title\(/.test(tpl) && /apple\.tiles\(/.test(tpl) && !/-card\b/.test(tpl), "the shared parts: the large title and the tiles, no boxes");
-  chk(/id="quiz-said" aria-live="polite"/.test(tpl) && /aria-describedby="quiz-said quiz-line"/.test(tpl) && /id="quiz-status" role="status"/.test(tpl) && /id="quiz-prompt" aria-hidden="true"/.test(tpl), "a screen reader: the prompt in words, the box described by it, and a status line");
-  chk(/\{% if qz\.chain and site\.accounts\.enabled %\} Signed in/.test(tpl) && /\{%- if qz\.chain and site\.accounts\.enabled %\}\n    <p class="quiz-results__line" id="quiz-board-line"/.test(tpl), "the board's line and words only with accounts");
-  chk(/\/\^\\\/modes\\\/\(capitals\|elements\|spelling-bee\|word-chain\)\\\/\$\/, "tools"\]/.test(read("eleventy.config.js")), "the pages take the tools' stylesheet");
+  chk(/permalink: "\/modes\/\{\{ qz\.slug \}\}\/"/.test(tpl) && /^noindex: true$/m.test(tpl) && /pagination:\n\s+data: quizPages/.test(tpl) && !/pageSlug/.test(tpl), "one small template, a page for each slug, kept out of the sitemap and the index");
+  chk(/item\.data\.noindex/.test(read("src/sitemap.njk")), "the sitemap leaves out a noindex page");
+  chk(/<a id="quiz-forward-link" href="\/practice\/\?mode=\{\{ qz\.id \}\}">/.test(tpl) && /location\.replace\(u\)/.test(tpl) && /qz\.picks \| dump/.test(tpl) && /qz\.lengths \| dump/.test(tpl) && /q\.get\("pick"\)/.test(tpl) && /q\.get\("length"\)/.test(tpl) && /"words" if qz\.id == "spelling"/.test(tpl),
+    "it sends the browser to /practice/?mode=<id> keeping pick and length, and holds a plain link for when scripts are off");
+  chk(!/<script[^>]*\ssrc=/.test(tpl) && !/quiz-page|id="quiz-(?!forward)/.test(tpl) && !DASH.test(tpl.replace(/\{#[\s\S]*?#\}/g, "")), "and loads no script, holds none of the old page's ids, and has no dash");
+  const main = read("src/assets/js/main.js");
+  chk(!existsSync(join(ROOT, "src/assets/js/pages/quiz-page.js")) && !/quiz-page|modes-quiz/.test(main) && !/quiz-page/.test(read("src/_data/quizPages.js") + read("src/assets/js/puzzles/quizzes.js") + read("src/assets/js/pages/practice-boot.js")), "pages/quiz-page.js is gone, and nothing mounts or names it");
+  chk(/\/\^\\\/modes\\\/\(capitals\|elements\|spelling-bee\|word-chain\)\\\/\$\/, "tools"\]/.test(read("eleventy.config.js")), "the forwarding pages take the tools' stylesheet");
+
+  /* The prompt above the area, and the quiz's own area (shell/prompt.njk,
+     a part of the typing test's shell). */
+  const shell = pageSource("src/_includes/partials/practice/typing-shell.njk");
+  const prompt = read("src/_includes/partials/practice/shell/prompt.njk");
+  chk(/\{% include "partials\/practice\/shell\/prompt\.njk" %\}/.test(read("src/_includes/partials/practice/typing-shell.njk")) && shell.includes('id="tt-quiz"'), "the prompt part is one part of the shell");
+  chk(/<div class="tt-quiz" id="tt-quiz" hidden>/.test(prompt) && /id="tt-quiz-label"/.test(prompt) && /id="tt-quiz-prompt"/.test(prompt) && /id="tt-quiz-last"/.test(prompt)
+    && prompt.indexOf('id="tt-quiz-ask"') < prompt.indexOf('id="tt-quiz-area"') && prompt.indexOf('id="tt-quiz-prompt"') < prompt.indexOf('id="tt-quiz-area"') && prompt.indexOf('id="tt-quiz-last"') > prompt.indexOf('id="tt-quiz-prompt"'),
+    "the question with its label comes above the area, and the last answer under the question");
+  chk(/<div class="tt-quiz__ask" id="tt-quiz-ask" aria-hidden="true">/.test(prompt) && /id="tt-quiz-said" aria-live="polite"/.test(prompt) && /aria-describedby="tt-quiz-said tt-quiz-status"/.test(prompt) && /id="tt-quiz-status" role="status"/.test(prompt) && /id="tt-quiz-area" aria-hidden="true"/.test(prompt),
+    "a screen reader: the prompt said once, politely, in words, the box described by it, and a status line; the drawn prompt and area are hidden from it");
+  chk(/id="tt-quiz-input"/.test(prompt) && /id="tt-quiz-again"[^>]*\shidden>/.test(prompt) && /id="tt-quiz-pass"/.test(prompt) && /id="tt-quiz-end"/.test(prompt) && ["tt-quiz-n1", "tt-quiz-u1", "tt-quiz-n2", "tt-quiz-u2", "tt-quiz-time"].every((id) => prompt.includes(`id="${id}"`)), "the answer box, Say it again (off until a quiz speaks), Pass, End the run, and the live numbers");
+  chk(/data-quiz",m\)/.test(prompt) && /\(capitals\|elements\|spelling\|chain\)/.test(prompt) && /data-puzzle-hide/.test(prompt) && /id="tt-puzzle"/.test(prompt) && /puzzleModes\.hiding/.test(prompt), "html[data-quiz] is set from the address before the first paint, beside the riddle's, Morse code's and math's prompt");
+  const ids = [...shell.matchAll(/\sid="([\w-]+)"/g)].map((m) => m[1]);
+  chk(ids.length === new Set(ids).size && !/id="quiz-/.test(prompt), "no id twice in the shell, and none of the old page's quiz- ids", ids.filter((x, i) => ids.indexOf(x) !== i).join(" "));
+  chk(!DASH.test(prompt.replace(/\{#[\s\S]*?#\}/g, "")), "no dash in the prompt part's words");
+
+  /* The quiz's choices in the test bar (shell/test-bar.njk). */
+  const bar = read("src/_includes/partials/practice/shell/test-bar.njk");
+  chk(/for qz in quizPages/.test(bar) && /data-for="quiz" data-quiz="\{\{ qz\.id \}\}" hidden/.test(bar) && /data-group="quiz-pick"/.test(bar) && /data-quiz-pick="\{\{ p\.id \}\}"/.test(bar) && /\{% if qz\.picks\.length %\}/.test(bar), "the bar: a group of picks for each quiz that asks, Word chain none");
+  chk(/id="tt-quiz-lengths" hidden/.test(bar) && /data-group="quiz-length"/.test(bar) && /data-quiz-length="\{\{ l\.id \}\}"/.test(bar) && /role="radiogroup"/.test(bar) && /aria-label="\{\{ l\.label \}\}"/.test(bar), "and one group of lengths, as radios, each named in words");
+  chk(/data-quiz-pick|data-quiz-length/.test(shell) && /mode === "spelling" \? "words" : "ask"/.test(shell) && /\^\(capitals\|elements\|spelling\|chain\)\$/.test(shell), "the first paint marks the bar's choices from the address, so the bar does not jump");
+
+  /* The run itself (pages/quiz-mode.js; practice-boot.js hands it the area). */
+  const qm = read("src/assets/js/pages/quiz-mode.js");
+  const used = [...qm.matchAll(/\$\("(tt-[\w-]+)"\)/g)].map((m) => m[1]);
+  const missing = used.filter((id) => !prompt.includes(`id="${id}"`));
+  chk(used.length >= 15 && !missing.length, "every element the run reaches is in the prompt part", missing.join(" "));
+  chk(/accepts\(q, typed\)/.test(qm) && /if \(k === " "\)/.test(qm) && /midAnswer\(q, run\.cur\)/.test(qm) && /if \(k === "\\n"\) \{ answer\(false\)/.test(qm), "an answer is judged on Space or Enter against every accepted spelling, and a Space inside a longer answer is a space");
+  chk(!/accepts\(/.test(qm.slice(qm.indexOf("function paintArea"), qm.indexOf("function paintLive"))) && /run\.cur \+= k;\n\s+paintArea\(\);/.test(qm), "and a key only adds a letter: nothing is judged letter by letter");
+  chk(/answers\.push\(\{ q, typed: typed\.trim\(\), right, passed \}\)/.test(qm) && /el\.last\.textContent = lastLine\(q, typed, right, passed\)/.test(qm) && /Not quite: /.test(qm) && /Passed: /.test(qm), "the last answer goes under the prompt, right, missed or passed");
+  chk(/id="tt-quiz-missed"/.test(qm) && /Missed: /.test(qm) && /Every answer right\./.test(qm) && /quizBestKey\(quiz\.id, run\.pick\.id, run\.length\.id\)/.test(qm) && /quizBestKey\("chain"\)/.test(qm), "the card lists the missed questions, and the bests keep the keys they had");
+  chk(/Escape/.test(qm) && /e\.key === "Tab"/.test(qm) && /ctrlKey \|\| e\.metaKey\) && !e\.shiftKey && run && run\.kind === "quiz"\) \{ answer\(true\)/.test(qm) && /shiftKey && run && run\.kind === "quiz" && quiz\.voice/.test(qm), "Esc ends, Tab starts again, Ctrl+Enter passes, Shift+Enter says the word again");
+  chk(/gp\.startRound\("chain"\)/.test(qm) && /postRound\(line, start, \{\s*board: "chain"/.test(qm) && /\$\{API\(\) \? `<p class="results__note" id="tt-quiz-board" role="status" hidden><\/p>` : ""\}/.test(qm) && /if \(!API\(\) \|\| !line \|\| !posting\) return/.test(qm), "Word chain: the ticket, the keys logged, the post and its line on the card only with accounts");
+  chk(!/recordRun|saveRun|addRun|statsStore|history\.push/.test(qm) && !DASH.test(qm.replace(/\/\*[\s\S]*?\*\//g, "")), "a quiz's run is not saved as a test, and the page's words have no dash");
+  const boot = read("src/assets/js/pages/practice-boot.js");
+  chk(/import\("\.\/quiz-mode\.js"\)/.test(boot) && /if \(quizTest\(\)\) \{ await bootQuiz\(\); return; \}/.test(boot) && /async function chooseQuiz\(/.test(boot) && /if \(d\.quizPick\)/.test(boot) && /if \(d\.quizLength\)/.test(boot) && /isQuizMode\(id\)\) \{ e\.preventDefault\(\); chooseQuiz/.test(boot), "the practice page loads the run only for a quiz mode, and the bar's choices and the mode panel's rows go to it");
+
   const guide = read("src/_includes/partials/guide/more-modes.md");
   const quizPart = guide.slice(guide.indexOf('<h3 id="capitals-mode">'));
   chk(["capitals-mode", "elements-mode", "spelling-bee-mode", "word-chain-mode"].every((id) => guide.includes(`<h3 id="${id}">`)) && !DASH.test(quizPart), "the guide has a section for each, without a dash");
   chk(/\{% if site\.accounts\.enabled %\} Signed in, a chain goes on the \[Word chain board\]/.test(quizPart) && !/board/i.test(quizPart.replace(/\{% if site\.accounts\.enabled %\}[\s\S]*?\{% endif %\}/g, "")), "the guide names the board only with accounts");
   chk(/\*\*Word chain\.\*\*/.test(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md")) && /a run of Word chain, asks the account service/.test(read("src/privacy.md")), "Game boards says how a chain is checked, and the privacy page that it posts as a round does");
-  const entry = read("src/changelog/release-177.md");
   const labels = (await import("../src/_data/changeLabels.js")).default.labels.map((l) => l.id);
-  const fm = (entry.match(/^labels: \[([^\]]+)\]$/m) || [, ""])[1].split(",").map((s) => s.trim());
-  const lines = entry.split("\n").filter((l) => l.startsWith("- "));
-  chk(/^date: 2026-11-24$/m.test(entry) && fm.length && fm.every((l) => labels.includes(l)) && !/^accounts:/m.test(entry) && lines.every((l) => /^- (New|Better|Fixed): /.test(l)), "What's new: its date, labels from the list, New and Better lines");
-  chk(!/Apple/.test(entry) && !DASH.test(entry) && !/service|gate|deploy|Worker/i.test(entry) && /\{% if site\.accounts\.enabled -%\}\n- New: Word chain has a board/.test(entry) && !/board/i.test(entry.replace(/\{% if site\.accounts\.enabled -%\}[\s\S]*?\{% endif -%\}/g, "")),
-    "in the site's voice, naming no one, the board's line only with accounts");
-  chk(read("CHANGELOG.md").includes("## Release 177: Quiz modes and Word chain (2026-11-24)"), "CHANGELOG.md has the entry");
+  for (const [n, date, board] of [[177, "2026-11-24", true], [183, "2026-11-24", false]]) {
+    const entry = read(`src/changelog/release-${n}.md`);
+    const fm = (entry.match(/^labels: \[([^\]]+)\]$/m) || [, ""])[1].split(",").map((s) => s.trim());
+    const lines = entry.split("\n").filter((l) => l.startsWith("- "));
+    chk(new RegExp(`^date: ${date}$`, "m").test(entry) && fm.length && fm.every((l) => labels.includes(l)) && !/^accounts:/m.test(entry) && lines.length && lines.every((l) => /^- (New|Better|Fixed): /.test(l)), `What's new, release ${n}: its date, labels from the list, New and Better lines`);
+    const open = entry.replace(/\{% if site\.accounts\.enabled -%\}[\s\S]*?\{% endif -%\}/g, "");
+    chk(!/Apple/.test(entry) && !DASH.test(entry) && !/service|gate|deploy|Worker/i.test(entry) && !/board/i.test(open) && (!board || /\{% if site\.accounts\.enabled -%\}\n- New: Word chain has a board/.test(entry)), `release ${n}: in the site's voice, naming no one, a board only with accounts`);
+  }
+  chk(read("CHANGELOG.md").includes("## Release 177: Quiz modes and Word chain (2026-11-24)"), "CHANGELOG.md has the entry for release 177");
   chk(/## Quiz modes \(task\/quizzes/.test(read("plans/boards.md")) && /should share one list/.test(read("plans/boards.md")), "plans/boards.md records it, and that the three country lists should become one");
 }
 
@@ -246,17 +322,28 @@ else {
   console.log(`\n## G. The build, with accounts ${API ? "on" : "off"}`);
   const text = (html) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").replace(/ ([,.;:!?])/g, "$1");
   const slugs = ["capitals", "elements", "spelling-bee", "word-chain"];
-  chk(slugs.every((s) => existsSync(join(SITE, "modes", s, "index.html"))), "the four pages are built");
+  chk(slugs.every((s) => existsSync(join(SITE, "modes", s, "index.html"))), "the four old addresses are built");
   const modes = existsSync(join(SITE, "modes/index.html")) ? site("modes/index.html") : "";
-  chk(slugs.every((s) => modes.includes(`/modes/${s}/`)), "/modes/ links each");
-  const chain = existsSync(join(SITE, "modes/word-chain/index.html")) ? site("modes/word-chain/index.html") : "";
-  const ids = [...chain.matchAll(/\sid="?([\w-]+)"?/g)].map((m) => m[1]);
-  chk(ids.length === new Set(ids).size, "no id twice in a page", ids.filter((x, i) => ids.indexOf(x) !== i).join(" "));
+  chk(slugs.every((s) => modes.includes(`/modes/${s}/`)) || ["capitals", "elements", "spelling", "chain"].every((m) => modes.includes(`href="/practice/?mode=${m}"`)), "/modes/ links each");
+  const fwd = Object.fromEntries(slugs.map((s) => [s, existsSync(join(SITE, "modes", s, "index.html")) ? site(`modes/${s}/index.html`) : ""]));
+  const want = { capitals: "capitals", elements: "elements", "spelling-bee": "spelling", "word-chain": "chain" };
+  chk(slugs.every((s) => new RegExp(`id="?quiz-forward-link"?\\s+href="?/practice/\\?mode=${want[s]}["\\s>]`).test(fwd[s]) && /<meta\b[^>]*name="?robots"?[^>]*noindex/i.test(fwd[s]) && /location\.replace\(u\)/.test(fwd[s])), "each forwards to its mode, with a plain link, and is marked noindex");
+  const map = existsSync(join(SITE, "sitemap.xml")) ? site("sitemap.xml") : "";
+  chk(!map || !/\/modes\/(capitals|elements|spelling-bee|word-chain)\//.test(map), "and none is in the sitemap");
+  const ids = slugs.flatMap((s) => [...fwd[s].matchAll(/\sid="?([\w-]+)"?/g)].map((m) => m[1]));
+  chk(!/\bquiz-(said|status|prompt|input|results)\b/.test(ids.join(" ")) && !slugs.some((s) => /board/i.test(text(fwd[s]).replace(/Leaderboards?/g, ""))), "no old quiz id in them, and no word of the board in either build");
+  const practice = existsSync(join(SITE, "practice/index.html")) ? site("practice/index.html") : "";
+  const pid = [...practice.matchAll(/\sid="?([\w-]+)"?/g)].map((m) => m[1]);
+  chk(pid.length && pid.length === new Set(pid).size, "no id twice in the practice page", pid.filter((x, i) => pid.indexOf(x) !== i).join(" "));
+  const n = (re) => (practice.match(re) || []).length;
+  chk(n(/\sdata-quiz-pick="?\w/g) === 7 && n(/\sdata-quiz-length="?\w/g) === 4 && n(/\sdata-group="?quiz-pick/g) === 3 && n(/\sid="?tt-quiz-lengths[">\s]/g) === 1 && n(/\sid="?tt-quiz-prompt[">\s]/g) === 1, "the practice page holds the quiz's prompt and the bar's seven picks and four lengths", `${n(/\sdata-quiz-pick="?\w/g)} / ${n(/\sdata-quiz-length="?\w/g)}`);
   const guide = text(site("guide/index.html"));
-  const chainGuide = guide.slice(guide.indexOf("Press Start, and a letter is drawn"), guide.indexOf("Press Start, and a letter is drawn") + 1600);
+  const at = guide.indexOf("a letter is drawn and shown above the area");
+  const chainGuide = guide.slice(at, at + 1600);
   const changes = existsSync(join(SITE, "changelog/index.html")) ? text(site("changelog/index.html")) : "";
-  if (API) chk(/Word chain board/.test(text(chain)) && /Word chain board/.test(chainGuide) && /Word chain has a board/.test(changes), "accounts on: the page, the guide and What's new name the board");
-  else chk(!/board/i.test(text(chain).replace(/Leaderboards?/g, "")) && !/Word chain board/.test(chainGuide) && !/Word chain has a board/.test(changes), "accounts off: no word of the board on the page, in the guide or in What's new");
+  chk(at > 0, "the guide's Word chain section is built");
+  if (API) chk(/Word chain board/.test(chainGuide) && /Word chain has a board/.test(changes), "accounts on: the guide and What's new name the board");
+  else chk(!/Word chain board/.test(chainGuide) && !/Word chain has a board/.test(changes), "accounts off: no word of the board in the guide or What's new");
 }
 
 /* ================================================================ browser */
@@ -293,87 +380,201 @@ if (B && built) {
     return { ctx, p };
   }
   const txt = async (p, sel) => ((await p.textContent(sel).catch(() => "")) || "").replace(/\s+/g, " ").trim();
+  const focusId = (p) => p.evaluate(() => document.activeElement && document.activeElement.id);
+  /* The quiz is on the page, with a prompt (or a letter) showing. */
+  const ready = (p) => p.waitForFunction(() => { const e = document.getElementById("tt-quiz-prompt"); return e && e.textContent && !document.getElementById("tt-quiz").hidden; }, null, { timeout: 10000 }).catch(() => {});
+  /* 44 px controls on the bar's quiz choices and the card's button, and no sideways scroll. */
   const layout = (p) => p.evaluate(() => ({
-    small: [...document.querySelectorAll(".quiz-page button, .quiz-page select, .quiz-page input")].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 44 && !e.closest(".page-title__actions")).map((e) => e.id || e.className),
+    small: [...document.querySelectorAll(".test-bar .mode-bar__opt, #tt-quiz-next")].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43.5).map((e) => e.id || e.dataset.quizPick || e.dataset.quizLength || e.className),
     wide: document.documentElement.scrollWidth > innerWidth + 1,
   }));
 
+  /* A run of ten Capitals questions with a draw known beforehand: the
+     page's seed is Math.floor(Math.random() * 4294967295) + 1 (pages/
+     quiz-mode.js), so Tab (start again) under a Math.random that gives
+     one seed draws puzzles/quizzes.js's drawQuestions(all, 10, seed).
+     The seed is one whose ten questions have other accepted spellings
+     and an answer of two words. */
+  const BYID = Object.fromEntries(CAPS.map((c) => [c.id, c]));
+  const CAPQ = CAPS.map((c) => Q.capitalQuestion(c, "capital"));
+  const typedFor = (q) => { const r = BYID[q.id]; const all = [r.capital, ...(r.capitalAlso || []), ...(r.otherCapitals || [])]; const alt = all.filter((a) => Q.answerKey(a) !== q.accept[0]); return alt.length ? alt[alt.length - 1] : r.capital; };
+  let SEED10 = 1, DRAW = Q.drawQuestions(CAPQ, 10, 1);
+  for (let s = 1; s < 20000; s++) {
+    const d = Q.drawQuestions(CAPQ, 10, s);
+    const rest = d.filter((_, i) => i !== 1);
+    if (rest.filter((q) => Q.answerKey(typedFor(q)) !== q.accept[0]).length >= 2 && rest.some((q) => /\s/.test(typedFor(q)))) { SEED10 = s; DRAW = d; break; }
+  }
+  const RAND = (SEED10 - 0.5) / 4294967295;
+
   for (const width of [390, 1440]) {
     const { ctx, p } = await open(width);
-    await p.goto(`${B}/modes/capitals/?pick=capital&length=q10`, { waitUntil: "load" });
-    await p.waitForSelector("#quiz[data-ready]", { timeout: 8000 }).catch(() => {});
+    await p.goto(`${B}/practice/?mode=capitals`, { waitUntil: "load" });
+    await ready(p);
+    chk(await p.evaluate(() => document.documentElement.hasAttribute("data-quiz") && !document.getElementById("tt-quiz").hidden), `${width}: /practice/?mode=capitals is a Capitals run in the typing test`);
     const l1 = await layout(p);
-    chk(!l1.small.length && !l1.wide, `${width}: the choices, 44 px or more, no sideways scroll`, JSON.stringify(l1));
-    await p.click("#quiz-start");
-    await p.waitForFunction(() => document.getElementById("quiz-prompt").textContent, null, { timeout: 8000 }).catch(() => {});
-    if (width === 390) chk(/^Question 1 of 10\. Country: .+\.$/.test(await txt(p, "#quiz-said")) && (await p.evaluate(() => document.activeElement.id)) === "quiz-input", "the prompt said in words, and the box has focus", await txt(p, "#quiz-said"));
+    chk(!l1.small.length && !l1.wide, `${width}: the bar's choices, 44 px or more, no sideways scroll`, JSON.stringify(l1));
+    /* Tab starts the run again, with the draw this gate knows. */
+    await p.evaluate((v) => { window.__rand = Math.random; Math.random = () => v; }, RAND);
+    await p.keyboard.press("Tab");
+    await p.waitForFunction((t) => document.getElementById("tt-quiz-prompt").textContent === t, DRAW[0].prompt, { timeout: 5000 }).catch(() => {});
+    await p.evaluate(() => { Math.random = window.__rand; });
+    chk((await txt(p, "#tt-quiz-prompt")) === DRAW[0].prompt, `${width}: Tab starts the run again, drawing the question the seed gives`, `${await txt(p, "#tt-quiz-prompt")} / ${DRAW[0].prompt}`);
+    const geo = await p.evaluate(() => {
+      const r = (id) => document.getElementById(id).getBoundingClientRect();
+      return { prompt: r("tt-quiz-prompt"), last: r("tt-quiz-last"), area: r("tt-quiz-area"), text: getComputedStyle(document.getElementById("tt-text")).display, flat: document.getElementById("tt-quiz-input").value };
+    });
+    chk(geo.prompt.bottom <= geo.area.top && geo.prompt.top < geo.last.top && geo.last.bottom <= geo.area.top + 1, `${width}: the question is above the typing area, the last answer under it`, JSON.stringify([geo.prompt, geo.last, geo.area].map((b) => Math.round(b.top) + "-" + Math.round(b.bottom))));
+    chk(geo.text === "none" && !(await p.isVisible("#tt-text")), `${width}: the test's own words are hidden: the answer is not on the page`, geo.text);
+    chk(/^Country · 1 of 10$/.test(await txt(p, "#tt-quiz-label")) && (await txt(p, "#tt-quiz-n1")) === "0" && (await txt(p, "#tt-quiz-n2")) === "0", `${width}: the label says where the run is, and right and missed start at 0`, await txt(p, "#tt-quiz-label"));
+    if (width === 390) chk(new RegExp(`^Question 1 of 10\\. Country: ${DRAW[0].prompt.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\.$`).test(await txt(p, "#tt-quiz-said")) && (await focusId(p)) === "tt-quiz-input", "the prompt said in words once, and the box has focus", await txt(p, "#tt-quiz-said"));
+    const early = [], judged = [], wrongLast = [];
+    let prevLast = "";
     for (let i = 0; i < 10; i++) {
-      const prompt = await txt(p, "#quiz-prompt");
-      const row = CAPS.find((c) => c.country === prompt);
+      const q = DRAW[i];
+      const prompt = await txt(p, "#tt-quiz-prompt");
+      if (prompt !== q.prompt) { judged.push(`question ${i + 1}: asked ${prompt}, expected ${q.prompt}`); break; }
       if (i === 5) { const l2 = await layout(p); chk(!l2.small.length && !l2.wide, `${width}: a question, 44 px or more, no sideways scroll`, JSON.stringify(l2)); }
-      await p.fill("#quiz-input", i === 1 ? "Atlantis" : row ? row.capital : "?");
-      await p.press("#quiz-input", "Enter");
-      if (i === 1 && width === 390) chk((await txt(p, "#quiz-status")).startsWith("Not quite: "), "a wrong answer says the right one", await txt(p, "#quiz-status"));
+      const typed = i === 1 ? "Atlantis" : typedFor(q);
+      await p.keyboard.type(typed);
+      /* Typed, not judged: the live numbers and the last answer stay, the box stays empty, the area shows the word as typed. */
+      const mid = await p.evaluate(() => ({ n: Number(document.getElementById("tt-quiz-n1").textContent) + Number(document.getElementById("tt-quiz-n2").textContent), last: document.getElementById("tt-quiz-last").textContent, area: document.getElementById("tt-quiz-area").textContent, box: document.getElementById("tt-quiz-input").value }));
+      if (mid.n !== i || mid.last !== prevLast || !mid.area.includes(typed) || mid.box) early.push(`${i + 1}: ${JSON.stringify(mid)}`);
+      await p.keyboard.press("Space");
+      const last = await txt(p, "#tt-quiz-last");
+      prevLast = await p.evaluate(() => document.getElementById("tt-quiz-last").textContent);
+      if (i === 1) { if (!last.startsWith("Not quite: ") || !last.includes(q.answer)) wrongLast.push(last); }
+      else if (!last.startsWith(`Right: ${q.prompt}, ${q.answer}`)) judged.push(`${q.prompt}: typed "${typed}", the last answer says "${last}"`);
+      if (i === 0 && width === 390) chk(last === `Right: ${q.prompt}, ${q.answer}.` && (await txt(p, "#tt-quiz-status")) === last, "the last answer is said under the prompt, and in the status line", last);
     }
-    await p.waitForSelector("#quiz-results:not([hidden])", { timeout: 5000 }).catch(() => {});
-    chk((await txt(p, "#quiz-results-title")) === "9 of 10 right" && (await p.evaluate(() => document.activeElement.id)) === "quiz-results-title", `${width}: the results: 9 of 10 right, the heading focused`, await txt(p, "#quiz-results-title"));
+    chk(!early.length, `${width}: nothing is judged while a word is typed: the numbers, the last answer and the box stay`, early.join(" | "));
+    chk(!judged.length, `${width}: every accepted spelling is right on Space (${DRAW.filter((q, i) => i !== 1 && Q.answerKey(typedFor(q)) !== q.accept[0]).length} other spellings, ${DRAW.filter((q, i) => i !== 1 && /\s/.test(typedFor(q))).length} with a space inside)`, judged.join(" | "));
+    chk(!wrongLast.length, `${width}: a wrong answer says the right one`, wrongLast.join(" | "));
+    await p.waitForSelector("#tt-results:not([hidden])", { timeout: 5000 }).catch(() => {});
+    chk((await txt(p, "#tt-quiz-title")) === "9 of 10 right" && (await focusId(p)) === "tt-quiz-title" && (await txt(p, "#tt-quiz-right")) === "9", `${width}: the card: 9 of 10 right, the heading focused`, await txt(p, "#tt-quiz-title"));
+    const missed = await p.$$eval("#tt-quiz-missed li", (li) => li.map((x) => x.textContent.replace(/\s+/g, " ").trim()));
+    chk(missed.length === 1 && missed[0].includes(DRAW[1].prompt) && missed[0].includes(DRAW[1].answer) && (await txt(p, "#tt-quiz-missed-title")) === "Missed: 1", `${width}: the missed question is listed with its answer`, JSON.stringify(missed));
     if (width === 390) {
-      chk(/^Your first best: 9 of 10 right in /.test(await txt(p, "#quiz-best-line")) && (await p.$$("#quiz-review-rows li")).length === 1, "the first best, and the one miss listed", await txt(p, "#quiz-best-line"));
+      chk(/^Your first best: 9 of 10 right in /.test(await txt(p, "#tt-quiz-best")), "the first best", await txt(p, "#tt-quiz-best"));
       const best = await p.evaluate(() => { for (const k of Object.keys(localStorage)) { const v = localStorage.getItem(k) || ""; if (v.includes("capitals:capital-q10:standard")) return true; } return false; });
-      chk(best, "the best is kept in the profile");
+      chk(best, "the best is kept in the profile, under the key it had");
     }
     const l3 = await layout(p);
-    chk(!l3.small.length && !l3.wide, `${width}: the results, 44 px or more, no sideways scroll`, JSON.stringify(l3));
+    chk(!l3.small.length && !l3.wide, `${width}: the card, 44 px or more, no sideways scroll`, JSON.stringify(l3));
+    if (width === 1440) {
+      await p.click("#tt-quiz-next");
+      await ready(p);
+      chk(await p.evaluate(() => document.getElementById("tt-results").hidden && !document.getElementById("tt-quiz").hidden) && (await txt(p, "#tt-quiz-label")) === "Country · 1 of 10", "Next test starts another run");
+    }
+    await ctx.close();
+  }
+  {
+    /* The choices in the bar rewrite the address and start the run again. */
+    const { ctx, p } = await open(1440);
+    await p.goto(`${B}/practice/?mode=capitals`, { waitUntil: "load" });
+    await ready(p);
+    const state = () => p.evaluate(() => ({
+      at: location.pathname + location.search,
+      pick: (document.querySelector('[data-quiz="capitals"] [aria-checked="true"][data-quiz-pick]') || {}).dataset?.quizPick,
+      length: (document.querySelector('#tt-quiz-lengths [aria-checked="true"]') || {}).dataset?.quizLength,
+      shown: [...document.querySelectorAll(".mode-bar__cluster[data-quiz]")].filter((c) => !c.hidden).map((c) => c.dataset.quiz),
+      lengths: !document.getElementById("tt-quiz-lengths").hidden,
+    }));
+    const s0 = await state();
+    chk(s0.at === "/practice/?mode=capitals" && s0.pick === "capital" && s0.length === "q10" && JSON.stringify(s0.shown) === '["capitals"]' && s0.lengths, "the bar shows Capitals' two choices and its length, the start checked", JSON.stringify(s0));
+    await p.click('[data-quiz="capitals"] [data-quiz-pick="country"]');
+    await p.waitForFunction(() => /ask=country/.test(location.search), null, { timeout: 5000 }).catch(() => {});
+    await ready(p);
+    const capital = await txt(p, "#tt-quiz-prompt");
+    chk(CAPS.some((c) => c.capital === capital) && (await txt(p, "#tt-quiz-label")) === "Capital · 1 of 10", "Capital to country asks a capital", `${capital} / ${await txt(p, "#tt-quiz-label")}`);
+    await p.click('#tt-quiz-lengths [data-quiz-length="t60"]');
+    await p.waitForFunction(() => /length=t60/.test(location.search), null, { timeout: 5000 }).catch(() => {});
+    const s1 = await state();
+    chk(s1.at === "/practice/?mode=capitals&ask=country&length=t60" && s1.pick === "country" && s1.length === "t60", "each choice rewrites the address in place, naming what differs from the start", JSON.stringify(s1));
+    chk(/^Capital · 1$/.test(await txt(p, "#tt-quiz-label")) && /^\d:\d\d$/.test(await txt(p, "#tt-quiz-time")), "a run with a time counts questions and shows the time left", `${await txt(p, "#tt-quiz-label")} / ${await txt(p, "#tt-quiz-time")}`);
     await ctx.close();
   }
   {
     const { ctx, p } = await open(390);
-    await p.goto(`${B}/modes/elements/?pick=name&length=q10`, { waitUntil: "load" });
-    await p.waitForSelector("#quiz[data-ready]", { timeout: 8000 }).catch(() => {});
-    await p.click("#quiz-start");
-    await p.waitForFunction(() => document.getElementById("quiz-prompt").textContent, null, { timeout: 8000 }).catch(() => {});
-    const sym = await txt(p, "#quiz-prompt");
-    chk((await txt(p, "#quiz-said")).endsWith(`${Q.saidSymbol(sym)}.`), "Element symbols: the symbol said letter by letter", await txt(p, "#quiz-said"));
+    await p.goto(`${B}/practice/?mode=elements`, { waitUntil: "load" });
+    await ready(p);
+    const sym = await txt(p, "#tt-quiz-prompt");
+    chk(ELS.some((e) => e.symbol === sym) && (await txt(p, "#tt-quiz-said")).endsWith(`${Q.saidSymbol(sym)}.`), "Element symbols: the symbol said letter by letter", await txt(p, "#tt-quiz-said"));
+    const el = ELS.find((e) => e.symbol === sym);
+    await p.keyboard.type(el.also && el.also.length ? el.also[0] : el.name);
+    await p.keyboard.press("Space");
+    chk((await txt(p, "#tt-quiz-last")).startsWith(`Right: ${sym}, ${el.name}`), "and an element's other spelling is right on Space", await txt(p, "#tt-quiz-last"));
     await ctx.close();
   }
   {
     const { ctx, p } = await open(390);
-    await p.goto(`${B}/modes/spelling-bee/`, { waitUntil: "load" });
+    await p.goto(`${B}/practice/?mode=spelling`, { waitUntil: "load" });
     await p.waitForTimeout(2000);
-    const line = await txt(p, "#quiz-voice"), off = await p.isDisabled("#quiz-start");
-    chk((/^The English voice on this device is .+\.$/.test(line) && !off) || (/no English voice|cannot speak/.test(line) && off), "Spelling bee names the voice, or says there is none and Start is off", `${line} / ${off}`);
+    const status = await txt(p, "#tt-quiz-status"), label = await txt(p, "#tt-quiz-label"), again = await p.isVisible("#tt-quiz-again");
+    chk((/^Word 1 of 10$/.test(label) && again && !/no English voice|cannot speak/.test(status)) || (/no English voice|cannot speak/.test(status) && !label), "Spelling bee names the word it is on and offers Say it again, or says there is no voice", `${label} / ${status} / ${again}`);
+    chk(!/^Question/.test(await txt(p, "#tt-quiz-said")) || /Listen, and type the word\.$/.test(await txt(p, "#tt-quiz-said")), "and a spoken word is not spelled out to a screen reader");
     await ctx.close();
   }
   {
     const { ctx, p } = await open(390, { signedIn: !!API });
-    await p.goto(`${B}/modes/word-chain/`, { waitUntil: "load" });
-    await p.waitForSelector("#quiz[data-ready]", { timeout: 8000 }).catch(() => {});
-    await p.click("#quiz-start");
-    await p.waitForSelector("#quiz-run:not([hidden])", { timeout: 8000 }).catch(() => {});
-    let letter = (await txt(p, "#quiz-prompt")).toLowerCase();
+    await p.goto(`${B}/practice/?mode=chain`, { waitUntil: "load" });
+    await ready(p);
+    let letter = (await txt(p, "#tt-quiz-prompt")).toLowerCase();
+    chk(letter.length === 1 && (await txt(p, "#tt-quiz-label")) === "First word starts with" && (await focusId(p)) === "tt-quiz-input", "Word chain: the letter is above the area, and the box has focus", letter);
     if (API) chk(letter === C.firstLetter(SEED), "signed in, the ticket's seed draws the letter", letter);
-    const used = new Set();
+    const used = new Set(), chain = [];
     for (let i = 0; i < 4; i++) {
       const w = [...WORDS].find((x) => x[0] === letter && !used.has(x) && x.length >= 4 && x.length <= 7 && !x.includes("-") && "aeinorst".includes(C.lastLetter(x)));
-      used.add(w);
+      used.add(w); chain.push(w);
       for (const ch of w) { await p.keyboard.type(ch); await p.waitForTimeout(60 + ((ch.charCodeAt(0) * 7) % 90)); }
       await p.keyboard.press(i % 2 ? "Space" : "Enter");
       await p.waitForTimeout(250);
       letter = C.lastLetter(w);
+      if (i === 1) chk((await txt(p, "#tt-quiz-last")) === chain.join(" · ") && (await txt(p, "#tt-quiz-prompt")) === letter.toUpperCase() && (await txt(p, "#tt-quiz-label")) === "Next word starts with" && (await txt(p, "#tt-quiz-n1")) === "2", "the next letter is the last of the word, and the chain so far is under it", `${await txt(p, "#tt-quiz-last")} / ${await txt(p, "#tt-quiz-prompt")}`);
     }
     await p.keyboard.type(`${letter}qxzv`, { delay: 80 });
     await p.keyboard.press("Enter");
-    chk((await txt(p, "#quiz-status")) === `Not counted: ${letter}qxzv is not in the dictionary.` && (await p.$$("#quiz-chain li")).length === 4, "Word chain: a word not in the dictionary says why and is not added", await txt(p, "#quiz-status"));
-    await p.click("#quiz-end");
-    await p.waitForSelector("#quiz-results:not([hidden])", { timeout: 5000 }).catch(() => {});
-    chk((await txt(p, "#quiz-results-title")) === "A chain of 4 words", "End: the chain's results", await txt(p, "#quiz-results-title"));
+    chk((await txt(p, "#tt-quiz-status")) === `Not counted: ${letter}qxzv is not in the dictionary.` && (await txt(p, "#tt-quiz-n1")) === "4" && (await txt(p, "#tt-quiz-last")) === chain.join(" · "), "a word not in the dictionary says why and is not added", await txt(p, "#tt-quiz-status"));
+    await p.click("#tt-quiz-end");
+    await p.waitForSelector("#tt-results:not([hidden])", { timeout: 5000 }).catch(() => {});
+    chk((await txt(p, "#tt-quiz-title")) === "A chain of 4 words" && (await txt(p, "#tt-quiz-chain")) === chain.join(" · ") && (await txt(p, "#tt-quiz-right")) === "4", "End the run: the card has the words in the chain, and the chain", await txt(p, "#tt-quiz-title"));
     if (API) {
-      await p.waitForFunction(() => { const b = document.getElementById("quiz-board-line"); return b && !b.hidden && b.dataset.state === "posted"; }, null, { timeout: 8000 }).catch(() => {});
-      chk((await txt(p, "#quiz-board-line")) === "Posted to Word chain: 1st this week.", "signed in, the chain posts itself", await txt(p, "#quiz-board-line"));
+      await p.waitForFunction(() => { const b = document.getElementById("tt-quiz-board"); return b && !b.hidden && b.dataset.state === "posted"; }, null, { timeout: 8000 }).catch(() => {});
+      chk((await txt(p, "#tt-quiz-board")) === "Posted to Word chain: 1st this week.", "signed in, the chain posts itself", await txt(p, "#tt-quiz-board"));
       const v = sent ? checkRound({ board: "chain", seed: SEED, log: sent.log, claimed: sent.claimed, pools: { chainWords: WORDS } }) : null;
       chk(v && v.ok && v.score === 4 && sent.claimed.score === 4, "and the board's check counts the log it sent as the page did: 4 words", v && JSON.stringify({ flags: v.flags, score: v.score }));
-    } else chk(!(await p.$("#quiz-board-line")), "accounts off: no board line");
+    } else chk(!(await p.$("#tt-quiz-board")), "accounts off: no board line");
     await ctx.close();
+  }
+  {
+    /* Every old address lands on its new one, with its choice, and the bar shows the choice. */
+    const { ctx, p } = await open(1440);
+    const cases = [
+      ["/modes/capitals/?pick=country&length=t60", "/practice/?mode=capitals&ask=country&length=t60", ["capitals", "country", "t60"]],
+      ["/modes/capitals/?pick=capital&length=q10", "/practice/?mode=capitals", ["capitals", "capital", "q10"]],
+      ["/modes/capitals/", "/practice/?mode=capitals", ["capitals", "capital", "q10"]],
+      ["/modes/elements/?pick=symbol", "/practice/?mode=elements&ask=symbol", ["elements", "symbol", "q10"]],
+      ["/modes/spelling-bee/?pick=harder&length=q20", "/practice/?mode=spelling&words=harder&length=q20", ["spelling", "harder", "q20"]],
+      ["/modes/word-chain/", "/practice/?mode=chain", ["chain", "chain", ""]],
+    ];
+    for (const [old, to, [mode, pick, length]] of cases) {
+      await p.goto(`${B}${old}`);
+      await p.waitForURL((u) => u.pathname.startsWith("/practice/"), { timeout: 8000 }).catch(() => {});
+      await p.waitForFunction(() => document.getElementById("tt-quiz") && !document.getElementById("tt-quiz").hidden, null, { timeout: 8000 }).catch(() => {});
+      const at = await p.evaluate(({ mode }) => ({
+        url: location.pathname + location.search,
+        pick: (document.querySelector(`[data-quiz="${mode}"] [aria-checked="true"][data-quiz-pick]`) || { dataset: {} }).dataset.quizPick || (mode === "chain" ? "chain" : ""),
+        length: (document.querySelector('#tt-quiz-lengths [aria-checked="true"]') || { dataset: {} }).dataset.quizLength || "",
+        run: !document.getElementById("tt-quiz").hidden,
+      }), { mode });
+      chk(at.url === to && at.pick === pick && (mode === "chain" || at.length === length) && at.run, `${old} lands on ${to}, with its choice made`, JSON.stringify(at));
+    }
+    await ctx.close();
+    /* With scripts off, the page holds a plain link. */
+    const off = await browser.newContext({ javaScriptEnabled: false, serviceWorkers: "block" });
+    const q = await off.newPage();
+    await q.goto(`${B}/modes/capitals/?pick=country`);
+    chk((await q.getAttribute("#quiz-forward-link", "href")) === "/practice/?mode=capitals" && /typing test/.test(await txt(q, "#quiz-forward")), "with scripts off, the page stays and holds a link to the mode");
+    await off.close();
   }
   chk(!errors.length, "no page errors", errors.join(" | "));
   await browser.close();
