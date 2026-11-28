@@ -68,6 +68,22 @@ describe("the one import", () => {
     expect(await holdings(a)).toEqual(["frame-rope", "neck-tags"]);
   });
 
+  it("counts what your quarters cost, so the coins carried over are the device's (engine/quarters.js)", async () => {
+    const a = await signIn();
+    const v = await start(a, {
+      /* A step built (the Hut, 250), a Rare thing (150) and a Standard
+         one (50), at the quarters tables' prices whatever the body says,
+         and an id that is no step or thing, which costs nothing. */
+      bought: { "q:step-2": { at: longAgo(3), price: 1 }, "q:shelf-brass": { at: longAgo(3) }, "q:floor-rug-red": { at: longAgo(3) }, "q:nothing": { at: longAgo(3) }, "frame-rope": { at: longAgo(3) } },
+      earned: dailies(50),
+    });
+    // 50 dailies (500), less the Hut (250), the shelf (150) and the rug (50), less a Standard item (50).
+    expect(v.coins).toBe(0);
+    const w = await start((await signIn()), { bought: { "q:floor-rug-red": { at: longAgo(3) } }, earned: dailies(20) });
+    expect(w.coins).toBe(150);
+    expect(v.items.map((i: any) => i.id)).toEqual(["frame-rope"]);
+  });
+
   it("every later credit is checked: once each, at the table's reward, and none from before the import", async () => {
     const a = await signIn();
     await start(a, { earned: dailies(3) });

@@ -91,9 +91,9 @@ chk(Q.placesOf(placed)[t.place] === t.id, "a thing you own stands in its place")
 const other = Q.THINGS.find((x) => x.place !== t.place);
 chk(Q.setPlace(placed, t.place, other.id) === null && Q.setPlace(placed, other.place, other.id) === null, "a thing stands only in its own place, and only once owned");
 chk(!Q.placesOf({ ...placed, preferences: { quarters: { places: { [other.place]: other.id } } } })[other.place], "a place naming a thing not owned shows nothing");
-const A = r2.profile.depot, Bdev = { bought: { "q:step-2": { at: "2026-11-20T00:00:00.000Z", price: 250 }, "q:rug-red": { at: "2026-11-21T00:00:00.000Z", price: 50 } } };
+const A = r2.profile.depot, Bdev = { bought: { "q:step-2": { at: "2026-11-20T00:00:00.000Z", price: 250 }, "q:floor-rug-red": { at: "2026-11-21T00:00:00.000Z", price: 50 } } };
 const m = mergeDepot(A, Bdev);
-chk(m.bought[`q:${t.id}`] && m.bought["q:rug-red"] && m.bought["q:step-2"].at === "2026-11-20T00:00:00.000Z", "sync keeps every purchase from either device, the earlier kept");
+chk(m.bought[`q:${t.id}`] && m.bought["q:floor-rug-red"] && m.bought["q:step-2"].at === "2026-11-20T00:00:00.000Z", "sync keeps every purchase from either device, the earlier kept");
 chk(Q.typedOn(P, day(0)) && !Q.typedOn(P, "2026-01-01"), "the lamp knows a day you typed");
 const kb = { ...r2.profile, preferences: { quarters: { places: { keyboard: "kb-test" } } } };
 chk(!Q.placesOf(kb, []).keyboard && Q.placesOf(kb, ["kb-test"]).keyboard === "kb-test" && Q.setPlace(kb, "keyboard", "kb-other", ["kb-test"]) === null, "the Keyboard place holds only a keyboard owned in the Depot (the owner, November 28, 2026)");

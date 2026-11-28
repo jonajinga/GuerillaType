@@ -25,7 +25,9 @@ import type { Env } from "../env.js";
    one time this service trusts the browser, and trade_purses records it
    (imported_at, imported_coins, imported_items). Even then it takes
    nothing the catalog and the calendar rule out (engine/trading-post.js,
-   importPlan): only Standard items, never the beret, each mission's
+   importPlan): only Standard items, never the beret, what the quarters
+   cost (their "q:" purchases, at the quarters tables' prices, so the
+   coins carried over are the ones the device showed), each mission's
    reward from the table, each id once, nothing after tomorrow. A second
    start changes nothing.
 
