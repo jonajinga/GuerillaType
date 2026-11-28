@@ -175,11 +175,22 @@ export async function ticketFor(userId: string, board: string, agoMs = 120_000) 
   return { ticket: t.ticket, seed: t.payload.s, period: t.response.period, nonce: t.payload.n };
 }
 
-/* Ticket, honest log, honest claim: one submission ready to send. */
+/* Ticket, honest log, honest claim: one submission ready to send. The
+   Worker refuses a run longer than its ticket's age (too_quick), so unless
+   a test fixes the age, the ticket is aged to fit the log: the weekly
+   challenge's text changes every week and some weeks it is long enough
+   that a person at this pace needs more than the default two minutes. */
 export async function honestSubmission(userId: string, board: string, opts: { seed?: number; agoMs?: number } = {}) {
-  const t = await ticketFor(userId, board, opts.agoMs);
-  const log = typeRun(rankedText(board, t.seed), board, { seed: opts.seed });
-  return { t, log, body: { ticket: t.ticket, log: pack(log), claimed: claimFor(log, board, t.seed) } };
+  let agoMs = opts.agoMs ?? 120_000;
+  for (let attempt = 0; ; attempt++) {
+    const t = await ticketFor(userId, board, agoMs);
+    const log = typeRun(rankedText(board, t.seed), board, { seed: opts.seed });
+    const ms = log.reduce((sum, e) => sum + e[1], 0);
+    if (opts.agoMs !== undefined || ms + 5_000 <= agoMs || attempt >= 4) {
+      return { t, log, body: { ticket: t.ticket, log: pack(log), claimed: claimFor(log, board, t.seed) } };
+    }
+    agoMs = Math.ceil(ms * 1.25) + 10_000;
+  }
 }
 
 /* An entry straight into the table, for board tests that are about
