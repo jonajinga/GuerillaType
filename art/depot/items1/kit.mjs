@@ -55,6 +55,9 @@ export function color(name, v, th) {
   if (name === "ink") return t.ink;
   if (name === "paper") return t.paper;
   if (name === "ground") return t.ground;
+  // the eye built for dark (parts/eye.mjs, eyeTones): its pupil and catchlight swap with the theme
+  if (name === "pupil") return t.dark ? t.paper : t.ink;
+  if (name === "glint") return t.dark ? t.ink : t.paper;
   if (SCENE_HUES[name] && v && v[0] === "q") { const k = +(v || "q2").slice(1); return mix(SCENE_HUES[name], t.ground, QUIET[th][k]); }
   const b = BASES[name];
   if (!b) throw new Error(`no token ${name}`);
