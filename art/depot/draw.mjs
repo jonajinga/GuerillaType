@@ -1010,5 +1010,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const o = kind === "frame" ? { frame: k } : kind === "band" ? { band: k } : kind === "hat" ? { hat: k } : { gear: [k] };
     w(`holiday-${set.season}-${kind}-${k}.svg`, big(o, `${SEASONS[set.season].name}: ${k}`));
   }
+  // phase 2's items live beside these (items1/write.mjs); the folder was cleared above, so write them again
+  const { writeAll } = await import("./items1/write.mjs");
+  writeAll();
   console.log("wrote items");
 }

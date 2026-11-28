@@ -16,7 +16,11 @@
      today       each mark size against today's at the same size: the share
                  of pixels that differ, shown so a change is never hidden
 
-   Run: node art/check.mjs (prints the table; exits 1 on a failure).
+   Phase 2's items are checked too (art/depot/items1/check.mjs): tokens,
+   no grays, points, size, edge contrast, and words over backgrounds.
+
+   Run: node art/check.mjs (prints the table; exits 1 on a failure);
+        node art/check.mjs items (the items only).
    The board (art/phase0/board.mjs) calls runChecks() and prints it. */
 
 import { createRequire } from "node:module";
@@ -27,6 +31,7 @@ import { handSvg } from "./parts/hand.mjs";
 import { keycapSvg } from "./parts/keyboard.mjs";
 import { eyeSheet, eyeTones } from "./parts/eye.mjs";
 import { Ctx } from "./parts/geom.mjs";
+import { runItemChecks } from "./depot/items1/check.mjs";
 
 /* ---- points ---- */
 export function pathPoints(d) {
@@ -82,10 +87,10 @@ export function pointCheck(svg, unit = 1) {
 /* ---- contrast on the rendered pixels ---- */
 const lumRGB = (r, g, b) => { const c = [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const hexLum = (h) => lumRGB(parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16));
-export async function edgeContrast(page, svg, ground, scale = 4) {
+export async function edgeContrast(page, svg, ground, scale = 4, clear = 20) {
   await page.setContent(`<body style="margin:0;background:transparent"><div id="x" style="display:inline-block;line-height:0;transform-origin:0 0;zoom:${scale}">${svg}</div></body>`);
   const shot = await page.locator("#x").screenshot({ omitBackground: true });
-  return page.evaluate(async ([b64, ground]) => {
+  return page.evaluate(async ([b64, ground, clear]) => {
     const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode();
     const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
     const g = c.getContext("2d"); g.drawImage(img, 0, 0);
@@ -96,13 +101,13 @@ export async function edgeContrast(page, svg, ground, scale = 4) {
     const vals = [];
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       if (a(x, y) < 250) continue;
-      if (a(x - 1, y) > 20 && a(x + 1, y) > 20 && a(x, y - 1) > 20 && a(x, y + 1) > 20) continue;
+      if (a(x - 1, y) > clear && a(x + 1, y) > clear && a(x, y - 1) > clear && a(x, y + 1) > clear) continue;
       const o = (y * W + x) * 4, l = L(data[o], data[o + 1], data[o + 2]);
       vals.push((Math.max(l, gl) + 0.05) / (Math.min(l, gl) + 0.05));
     }
     vals.sort((p, q) => p - q);
-    return { n: vals.length, min: vals[0], p01: vals[Math.floor(vals.length * 0.01)] };
-  }, [shot.toString("base64"), ground]);
+    return { n: vals.length, min: vals[0], p01: vals[Math.floor(vals.length * 0.01)], p02: vals[Math.floor(vals.length * 0.02)] };
+  }, [shot.toString("base64"), ground, clear]);
 }
 
 /* ---- today against ours, pixel by pixel ---- */
@@ -118,11 +123,14 @@ export async function diff(page, a, b, size, bg) {
 }
 
 /* ---- the run ---- */
-export async function runChecks({ refine = 3 } = {}) {
+export async function runChecks({ refine = 3, only = "" } = {}) {
   const { chromium } = createRequire(import.meta.url)("playwright");
   const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
   const page = await browser.newPage({ deviceScaleFactor: 1 });
-  const out = { marks: [], pictures: [], parts: [], tokens: [] };
+  const out = { marks: [], pictures: [], parts: [], tokens: [], items: [] };
+  // phase 2's items (art/depot/items1/check.mjs)
+  out.items = await runItemChecks(page, { pointCheck, edgeContrast });
+  if (only === "items") { await browser.close(); out.fails = out.items.filter((m) => !m.pass); out.pass = out.fails.length === 0; return out; }
   for (const th of ["light", "dark"]) {
     const t = theme(th);
     for (const cut of ["head", "whole"]) for (const size of SIZES) {
@@ -161,6 +169,7 @@ export async function runChecks({ refine = 3 } = {}) {
     ...out.pictures.filter((m) => !m.pts.pass || m.bytes > m.budget),
     ...out.parts.filter((m) => !m.pts.pass || m.bytes > m.budget),
     ...out.tokens.filter((m) => m.ratio < 3),
+    ...out.items.filter((m) => !m.pass),
   ];
   out.pass = fails.length === 0;
   out.fails = fails;
@@ -168,8 +177,9 @@ export async function runChecks({ refine = 3 } = {}) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const r = await runChecks();
+  const r = await runChecks({ only: process.argv[2] || "" });
   const pad = (s, n) => String(s).padEnd(n);
+  for (const m of r.items) console.log("ITEM    " + pad(m.file, 28) + pad(`${m.body}/${m.budget}`, 12) + pad(m.edge ? `edge ${m.edge.light.toFixed(1)} ${m.edge.dark.toFixed(1)}` : `words ${m.words.light.toFixed(1)} ${m.words.dark.toFixed(1)}`, 18) + (m.pass ? "ok" : m.fails.join("; ")));
   console.log("MARKS  theme      cut    size  bytes  edge   points  spacing  changed");
   for (const m of r.marks) console.log("       " + pad(m.theme, 10) + pad(m.cut, 7) + pad(m.size, 6) + pad(m.bytes, 7) + pad(m.edge.toFixed(1), 7) + pad(m.pts.pass ? "ok" : `close ${m.pts.close} zero ${m.pts.zero} open ${m.pts.open}`, 8) + pad(m.pts.minSpacing, 9) + (m.changed * 100).toFixed(1) + "%");
   for (const m of r.pictures) console.log("PICTURE " + pad(m.theme, 11) + pad(m.size, 5) + pad(m.bytes, 7) + (m.pts.pass ? "ok" : JSON.stringify(m.pts)));

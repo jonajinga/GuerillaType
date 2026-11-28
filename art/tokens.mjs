@@ -112,3 +112,44 @@ export const CASES = {
 };
 export const CABLES = { red: "#C8372D", teal: "#1F8585", cream: "#EDE4CC", black: "#2A2A2A" };
 export const RESTS = { walnut: { name: "Walnut", color: "#7A5233", grain: "#5E3D24" }, leather: { name: "Leather", color: "#7A4E2D", stitch: "#D9B98C" } };
+
+/* The Supply Depot's item materials (phase 2, the families that do not
+   touch a face; art/depot/items1/). Each is a base in light and in dark;
+   kit.mjs makes the three tones and the edge line from it. An item keeps
+   its hue in dark; where a base would sink into the dark ground (under
+   3:1 against #111) it keeps its value instead of dropping a step, so the
+   item still reads (the standard, section 6: contrast before value). */
+export const ITEM_MATERIALS = {
+  khaki: ["#B9A06A", "#9C8654"], sand: ["#D9C08C", "#B9A170"], kraft: ["#E3CFA2", "#C9B587"],
+  rope: ["#C49A5C", "#A88148"], bamboo: ["#8FAE52", "#7C9A44"], leaf: ["#4F8A3A", "#5C9A44"],
+  bronze: ["#A8652E", "#A0622E"], navy: ["#2F4A7A", "#4C6AA2"], signal: ["#D8402A", "#E24C32"],
+  ember: ["#F08A2A", "#F4963A"], flame: ["#F6C64A", "#F8D264"], glass: ["#8FBFCB", "#86B8C6"],
+  bedroll: ["#9C3A2E", "#B44A3A"], ribbonRed: ["#C0302B", "#D23C34"], ribbonBlack: ["#1F2436", "#3A4260"],
+  plum: ["#4A3460", "#6E5290"], teal: ["#1F8585", "#2B9C9C"], cream: ["#F2EAD6", "#E4D9BE"],
+  aurGreen: ["#3FBF7F", "#55D990"], aurTeal: ["#2FA8B0", "#47C4CB"], aurViolet: ["#7A5CC8", "#977BE2"],
+  firefly: ["#E4F07A", "#EEF79A"], marigold: ["#E89A2A", "#F0A63A"], denim: ["#3C5E8C", "#5478AA"],
+  // the depot's metal: a blued steel, so its shade never turns gray
+  iron: ["#7F93AA", "#7489A2"],
+  // personal best smoke, in its four colors
+  smokeRed: ["#E2826F", "#D06A56"], smokeGreen: ["#86C28C", "#6AAA72"], smokeWhite: ["#E6E0D0", "#D2CBB8"], smokeViolet: ["#AB90DC", "#9378C8"],
+  // the five fabrics' own colors
+  desertA: ["#D8C190", "#C6AE7C"], desertB: ["#B89564", "#A88554"], desertC: ["#8E6C45", "#86663F"],
+  checkA: ["#F1E9D6", "#E6DCC4"], checkB: ["#7C9CC6", "#7393BE"], checkC: ["#2E4F86", "#3A5D96"],
+  ochre: ["#C08A1E", "#C8922A"], paisleyA: ["#2E3F78", "#3A4C88"], paisleyB: ["#E9DDBF", "#E2D5B4"], paisleyC: ["#C9662E", "#D2703A"],
+  keysA: ["#1E6E6A", "#27807B"], keysB: ["#EDE6D2", "#E3DBC4"], keysC: ["#E2B227", "#E8BA34"],
+  // the existing four fabrics, redrawn
+  woodA: ["#7C8A4E", "#7A8850"], woodB: ["#3A5230", "#46603A"], woodC: ["#6E4D2C", "#7A5634"], woodD: ["#1B2614", "#2A3820"],
+  tigerA: ["#D08A2C", "#D69434"], tigerB: ["#1C1712", "#2A231C"], starsA: ["#1E3264", "#2B4280"], starsB: ["#F7F3E6", "#EFE9D8"],
+  nightA: ["#5E6E8E", "#6A7A9A"], nightB: ["#141B30", "#20294A"], nightC: ["#97A6C6", "#A3B2D0"], nightD: ["#37445F", "#425070"],
+};
+
+/* The backgrounds' hues. A background is quiet (plans/quiet.md): every
+   color in it is one of these hues mixed far toward the theme's ground,
+   so a scene never fights the words over it. kit.mjs does the mixing. */
+export const SCENE_HUES = {
+  sky: "#8FB4CF", night: "#2B3A63", hill: "#6F8F5A", ridge: "#3B6E48", snow: "#B4D4EE", stone: "#A88C6C",
+  wood: "#A47A48", woodDark: "#6C4F31", desk: "#8A5E36", paperSheet: "#EBD8A8", metal: "#4F6A8A",
+  crate: "#B08A55", stencil: "#4A3A22", tarp: "#6B7442", dusk: "#C98A6A", duskHigh: "#7A6AA0", firefly: "#E4E07A",
+  lantern: "#D8402A", lanternGlow: "#F2B24A", street: "#8A6A4A", roof: "#5A3E72", harvest: "#E8A23A", field: "#C9A45A", moon: "#F2E3B0",
+  leaf: "#4F8A3A", rain: "#4A7FB0", fire: "#E88A2E", tent: "#7C8650", map: "#C9A574", river: "#4A86B8", contour: "#8A6034", radio: "#55602F",
+};
