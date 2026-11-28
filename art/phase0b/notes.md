@@ -83,3 +83,51 @@ checks are art/phase0b/checks.mjs, using art/check.mjs's measures.
 - Looked again at every section in light and dark: the far eye versions
   at every size, the keyboard ladder in true pixels, the six colorways at
   48, 96 and 256 px. All checks pass, phase 0's included.
+
+## The owner's corrections, and three more rounds
+
+The owner on the first board: "You put the eye in the wrong place. I was
+thinking a full qwerty keyboard." Then: "No keyboard in the gorillas
+hands just in the body."
+
+### The far eye, across the bridge
+
+- How a gorilla's face reads in three-quarter view: one brow ridge across
+  both eyes, the bridge of the nose coming down between them to the nose
+  pad, both eyes on one line under the brow and above the nose. In the
+  mark the face's profile from the brow's tip down to the nose is the
+  bridge, so the far eye now shows past it, forward of the near eye, on
+  its line, with the far end of the brow over it (fareye.mjs): A peeking
+  past the bridge, B across a narrower bridge, C a slight three-quarter
+  with the near eye moved back a unit.
+- First try drew the bridge as a paper ridge: it read as a white pillar
+  between the eyes. The bridge is now the face's own ink, its edge hiding
+  the far eye's back corner.
+- The ink bridge bit into the near brow's tip and the muzzle's corner; it
+  now runs from just under the brow to just above the muzzle.
+- A check: both eyes' irises within a third of a unit of the same line,
+  under the brow and above the nose, the far eye forward of the near one.
+
+### The keyboard, a full QWERTY in the body
+
+- Tried first (and dropped on the owner's word): a full board held across
+  the front, and one on a stand. The keyboard now stays in the body
+  (art/parts/qwerty.mjs): every key of a real 60 percent (61 keys) and 75
+  percent (82 keys) in its true place and stagger.
+- The G cannot hold a board three times as wide as it is tall, so the body
+  widens 2.5 units at the back and 3 at the chest and the front legs; the
+  head, the legs and the stance are today's (shown overlaid on the board).
+  The case is a plate in the lower body, its top right the G's curve; the
+  G's bar can be a notch in the right bezel, where it cuts no key, but it
+  reads as a port, so I recommend the plate without it.
+- The plate's foot covered the tops of the slits between the legs, so its
+  paper hair met the ground; the foot rose to 73.2. The 75 percent left a
+  wide empty bezel; the plate is now as wide as its board needs. The 60
+  percent at 48 px fell just under 2 px a key and turned to rows; keys stay
+  separate from 1.9 px, a pixel apart (checked: 61 keys at 48 px).
+- Bytes: a full board at 256 px is 15 to 22 KB even with every keycap and
+  glyph drawn once and placed; the check uses 24 KB at 192 px and up and
+  asks the owner to confirm (question 5).
+- The customizer now draws this keyboard (layout, colorway, the five
+  colors, legends, artisan, stand angle, the G's bar, theme); driven in
+  Chromium with no errors.

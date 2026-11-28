@@ -73,24 +73,30 @@ export const widenBody = (pts) => pts.map((q) => {
   return q;
 });
 
-/* The plate (the case) in the widened body, and its parts. */
-export const PLATE = { x: 12.9, y: 49.2, w: 68.9, h: 24.0, r: 2.2, rTop: 10, lip: 1.0 };   // its foot above the slits between the legs
-export const BAR = { x: 77.6, w: 4.6, cy: 61.2, h: 5.0 };
-export function plateD(bar = true) {
-  const { x, y, w, h, r, rTop } = PLATE, X = x + w, Y = y + h;
+/* The plate (the case) in the widened body: its room, and its parts. It
+   is as wide as its board needs, up to the room; the G's bar, when drawn,
+   is a notch in its right bezel. */
+export const ROOM = { x: 12.9, y: 49.2, w: 68.9, h: 24.0 };   // its foot above the slits between the legs
+const BEZ = 1.6, LIP = 1.0, BAR_W = 4.2, BAR_H = 5.0;
+export function plateFor(layout = "60", bar = true) {
+  const L = QWERTY[layout], rowsU = L.rows.length + (L.frow ? 1.25 : 0);
+  const rightRoom = BEZ + (bar ? BAR_W + 1.2 : 0);
+  const p = Math.min((ROOM.w - BEZ - rightRoom) / L.U, (ROOM.h - 2 * BEZ - LIP) / rowsU);
+  const w = BEZ + p * L.U + rightRoom;
+  return { x: ROOM.x, y: ROOM.y, w, h: ROOM.h, r: 2.2, rTop: 10, lip: LIP, p, rowsU, bar, barX: ROOM.x + w - BAR_W, barCy: ROOM.y + ROOM.h / 2 - 0.8 };
+}
+export function plateD(P) {
+  const { x, y, w, h, r, rTop } = P, X = x + w, Y = y + h;
   let d = `M${x + r},${y} H${X - rTop} A${rTop},${rTop} 0 0 1 ${X},${y + rTop}`;
-  if (bar) { const y0 = BAR.cy - BAR.h / 2, y1 = BAR.cy + BAR.h / 2, bx = BAR.x; d += ` V${y0} H${bx + 0.8} A0.8,0.8 0 0 0 ${bx},${y0 + 0.8} V${y1 - 0.8} A0.8,0.8 0 0 0 ${bx + 0.8},${y1} H${X}`; }
+  if (P.bar) { const y0 = P.barCy - BAR_H / 2, y1 = P.barCy + BAR_H / 2, bx = P.barX; d += ` V${y0} H${bx + 0.8} A0.8,0.8 0 0 0 ${bx},${y0 + 0.8} V${y1 - 0.8} A0.8,0.8 0 0 0 ${bx + 0.8},${y1} H${X}`; }
   return d + ` V${Y - r} A${r},${r} 0 0 1 ${X - r},${Y} H${x + r} A${r},${r} 0 0 1 ${x},${Y - r} V${y + r} A${r},${r} 0 0 1 ${x + r},${y} Z`;
 }
 
 /* Where every key goes. Keys: { x, y, w, h, legend, kind, row, wu }; p the
-   pitch, set by the plate's width (60 percent) or its height (75). */
-export function layoutFull(layout = "60") {
-  const L = QWERTY[layout];
-  const rowsU = L.rows.length + (L.frow ? 1.25 : 0);
-  const left = PLATE.x + 1.6, right = BAR.x - 1.2, top = PLATE.y + 1.6, bottom = PLATE.y + PLATE.h - 1.6 - PLATE.lip;
-  const p = Math.min((right - left) / L.U, (bottom - top) / rowsU);
-  const x0 = left, y0 = bottom - rowsU * p;
+   pitch, the largest the room allows. */
+export function layoutFull(layout = "60", bar = true) {
+  const L = QWERTY[layout], P = plateFor(layout, bar), p = P.p;
+  const x0 = P.x + BEZ, y0 = P.y + P.h - BEZ - LIP - P.rowsU * p;
   const g = p * 0.1, keys = [];
   let y = y0, row = 0;
   const putRow = (keysU) => {
@@ -103,7 +109,7 @@ export function layoutFull(layout = "60") {
   };
   if (L.frow) { putRow(L.frow); y += p * 0.25; }
   for (const R of L.rows) putRow(R);
-  return { keys, p };
+  return { keys, p, plate: P };
 }
 
 /* A colorway's fills, and legends that always read (3 to 1). */
@@ -177,11 +183,11 @@ export function qwerty(opts = {}) {
   const o = { layout: "60", colorway: "ink", legends: true, artisan: null, stand: 4, bar: true, ...opts };
   const draw = (ctx, t, ppu) => {
     const F = fills(o.colorway, t);
-    const { keys, p } = layoutFull(o.layout);
+    const { keys, p, plate } = layoutFull(o.layout, o.bar);
     const pitch = p * ppu;
     let s = "";
     // ---- the case: the plate set into the body ----
-    const caseD = plateD(o.bar);
+    const caseD = plateD(plate);
     const cid = ctx.def(caseD);
     const use = (attrs) => `<use href="#${cid}" ${attrs}/>`;
     const inCase = (body) => { const id = ctx.id(); ctx.defs.push(`<clipPath id="${id}">${use("")}</clipPath>`); return `<g clip-path="url(#${id})">${body}</g>`; };
@@ -189,7 +195,7 @@ export function qwerty(opts = {}) {
     if (!F.two) s += use(`fill="none" stroke="${t.paper}" stroke-width="${t2(Math.min(2.4, Math.max(0.9, 2 / ppu)))}"`);
     s += use(`fill="${F.case[1]}"`);
     if (!F.two && pitch >= 3.5) {
-      const bottom = PLATE.y + PLATE.h;
+      const bottom = plate.y + plate.h;
       s += inCase(`${use(`fill="${F.case[0]}"`)}${use(`fill="${F.case[1]}" transform="translate(.8 .8)"`)}<path d="M0,${t2(bottom - 0.9 - o.stand * 0.17)} H96 V96 H0 Z" fill="${F.case[2]}"/>`);
       const byRow = {};
       for (const k of keys) (byRow[k.row] ||= []).push(k);
@@ -197,7 +203,7 @@ export function qwerty(opts = {}) {
     }
     // ---- the keys ----
     const kindT = (k) => F[k.kind] || F.a;
-    if (pitch < 2) {
+    if (pitch < 1.9) {
       s += `<g fill="${F.a[1]}">${rowBars(keys, ppu).map(([x, y, w, h]) => `<rect x="${t2(x)}" y="${t2(y)}" width="${t2(w)}" height="${t2(h)}"/>`).join("")}</g>`;
     } else if (pitch < 3.5) {
       const by = {};

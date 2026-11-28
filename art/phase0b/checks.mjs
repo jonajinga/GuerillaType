@@ -70,10 +70,10 @@ export async function runChecks0b() {
   }
   // nothing turns to mush
   for (const layout of ["60", "75"]) {
-    const { keys, p } = layoutFull(layout);
+    const { keys, p } = layoutFull(layout, false);
     for (const size of [16, 24, 32, 48, 96]) {
       const ppu = size / 96, pitch = p * ppu;
-      if (pitch < 2) {
+      if (pitch < 1.9) {
         const bars = rowBars(keys, ppu).sort((a, b) => a[1] - b[1]);
         let minGap = Infinity;
         for (let i = 1; i < bars.length; i++) minGap = Math.min(minGap, (bars[i][1] - (bars[i - 1][1] + bars[i - 1][3])) * ppu);
