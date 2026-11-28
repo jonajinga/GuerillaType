@@ -12,10 +12,14 @@
                eight layouts drawable from the site's type
      fingers   each finger's color 3:1 against the ring that holds it, in
                both themes
+     desk      every form at every step of Quarters (the crate desks of steps
+               1 and 2 too), at 320 and 800 px: the keyboard, its cable and
+               its wrist rest in their own place, never over the book, the
+               lamp or the desk's other things
      hands     on every layout and keyboard shape, each fingertip on its
                home key, and every letter's reach a stretch the finger
                can make (between half and 2.7 times its length, the bottom row drawn back along the hand; the longest, across a split board's gap)
-     budgets   the desk's board 16 KB (the room under its 96 KB), a Depot
+     budgets   the desk's board 24 KB (detailed; the room with it under its 96 KB), a Depot
                card, the showcase and a figure with its board slung 24 KB,
                the live keyboard 56 KB (every key, each a group for motion), the rack 48 KB, a pair of hands 12 KB
      edge      the whole figure with a board slung on its back, 3:1 against
@@ -34,8 +38,8 @@ import { COLORWAYS, CW_ALL, GROUNDS, theme, contrast } from "../tokens.mjs";
 const PARTNERS = readdirSync(new URL("./partners/", import.meta.url)).filter((n) => n.endsWith(".json")).map((n) => JSON.parse(readFileSync(new URL(`./partners/${n}`, import.meta.url), "utf8")));
 export const SIZES = (form) => {
   const { W } = capsFor(form, "qwerty"), wide = W + 0.84;
-  const deskU = Math.min(DESK.unit, 88 / wide);
-  return [["desk 320", deskU * 0.8], ["desk 800", deskU * 2], ["slung 96", (44 / wide) * 1], ["slung 256", (44 / wide) * 2.67], ["rack", Math.min(13, 148 / wide)], ["showcase", Math.min(16, 234 / wide)], ["Depot card", 292 / wide]];
+  const deskU = Math.min(DESK.unit, 73 / (wide + 0.36)), crateU = Math.min(DESK.unit, 54 / (wide + 0.36));
+  return [["desk 320", deskU * 0.8], ["desk 800", deskU * 2], ["desk 2400", deskU * 6], ["crate 320", crateU * 0.8], ["crate 800", crateU * 2], ["slung 96", (44 / wide) * 1], ["slung 256", (44 / wide) * 2.67], ["rack", Math.min(13, 148 / wide)], ["showcase", Math.min(16, 234 / wide)], ["Depot card", 292 / wide]];
 };
 
 /* The rects as drawn at a pitch: rows under 3 px, whole pixels to 6. */
@@ -50,6 +54,8 @@ const rectIn = (k, B, m) => [[k.x + k.rad, k.y + k.rad, 180, 270], [k.x + k.w - 
   .every(([cx, cy, a0, a1]) => [0, 0.25, 0.5, 0.75, 1].every((t) => { const a = ((a0 + (a1 - a0) * t) * Math.PI) / 180; return insideCase(cx + k.rad * Math.cos(a), cy + k.rad * Math.sin(a), B, m); }));
 
 export async function runKeyboardChecks(page, { edgeContrast } = {}) {
+  const QK = await import("../quarters/kit.mjs"); await QK.loadMark();
+  const { room: ROOM } = await import("../quarters/room.mjs");
   const out = { corners: [], legends: [], fingers: [], budgets: [], edges: [], partners: [], glyphs: [] };
   // ---- corners ----
   for (const form of FORM_IDS) for (const [, layout] of LAYOUTS.map(([id]) => [0, id])) for (const shape of ["rounded", "slab", "g"]) for (const [where, u] of SIZES(form)) {
@@ -88,7 +94,8 @@ export async function runKeyboardChecks(page, { edgeContrast } = {}) {
   const B = (what, svg, max) => out.budgets.push({ what, bytes: svg.length, max, pass: svg.length <= max });
   const showDefs = [{ id: "ink", form: "60", keycaps: { colorway: null } }, { id: "walnut", form: "60", keycaps: { colorway: "retro" }, case: { material: "walnut", shape: "g" }, artisan: { shape: "gorilla" }, plate: { text: "GuerillaType" } }, { id: "full", form: "full", keycaps: { colorway: "navy" }, case: { material: "graphite" } }, ...PARTNERS.map(normalize)];
   for (const d of showDefs) for (const th of ["light", "dark"]) {
-    B(`desk ${d.id} ${th} 800`, desk(d, { th, roomPx: 800 }).svg, 16384);
+    B(`desk ${d.id} ${th} 800`, desk(d, { th, roomPx: 800 }).svg, 24576);
+    B(`room with ${d.id} ${th}`, ROOM({ keyboard: (box) => desk(d, { th, roomPx: 800, box }).svg }), 98304);
     B(`Depot card ${d.id} ${th}`, depotCard(d, { th }), 24576);
     B(`showcase ${d.id} ${th}`, showcase(d, { th }).svg, 24576);
     B(`figure, slung ${d.id} ${th} 256`, figure("gorilla", th, 256, { slung: slung(d) }), 24576);
@@ -126,11 +133,23 @@ export async function runKeyboardChecks(page, { edgeContrast } = {}) {
     const e = Math.min(a.p02, b.p02);
     out.edges.push({ def: d.id, th, edge: e, pass: e >= 3 });
   }
+  // ---- the desk: the keyboard in its own place, clear of the book, the lamp and the desk's things ----
+  out.desk = [];
+  const { DESK_LAYOUT } = await import("../quarters/room.mjs");
+  const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  for (const form of FORM_IDS) for (const step of [1, 2, 3, 4, 5]) for (const px of [320, 800]) {
+    const L = step <= 2 ? DESK_LAYOUT.crate : DESK_LAYOUT.desk, def = { form, keycaps: { colorway: "olive" }, rest: "walnut", cable: "red" };
+    const k = desk(def, { th: "light", roomPx: px, box: L.keyboard });
+    const others = step <= 2 ? { "book stack": L.stack, cup: L.cup, "desk item": L.item } : { book: L.book, lamp: L.lamp, "desk item": L.item };
+    const fails = Object.entries(others).filter(([, b]) => hit(k.bbox, b)).map(([n]) => `overlaps the ${n}`);
+    if (k.kbox[0] < L.keyboard.x0 - 0.5 || k.kbox[2] > L.keyboard.x1 + 0.5) fails.push("outside its place");
+    out.desk.push({ form, step, px, box: k.bbox.map((v) => Math.round(v * 10) / 10), fails, pass: !fails.length });
+  }
   // ---- partners ----
   for (const d of PARTNERS) { const v = validate(d); out.partners.push({ id: d.id, ok: v.ok, errors: v.errors, warnings: v.warnings, pass: v.ok }); }
   const broken = validate({ id: "Bad Id", name: "x", form: "huge", keycaps: { alphas: "red" }, grade: "rare", price: 999, artisan: { shape: "gorilla", svg: { asset: "a.svg", vetted: false } } });
   out.partners.push({ id: "a broken definition", ok: broken.ok, errors: broken.errors, pass: !broken.ok && broken.errors.length >= 5 });
-  out.fails = [...out.corners, ...out.legends, ...out.fingers, ...out.budgets, ...out.edges, ...out.partners, ...out.glyphs, ...out.hands].filter((x) => !x.pass);
+  out.fails = [...out.corners, ...out.legends, ...out.fingers, ...out.budgets, ...out.edges, ...out.partners, ...out.glyphs, ...out.hands, ...out.desk].filter((x) => !x.pass);
   out.pass = !out.fails.length;
   return out;
 }

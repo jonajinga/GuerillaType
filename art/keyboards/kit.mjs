@@ -272,6 +272,9 @@ let N = 0;
 export function flat(def, o = {}) {
   const u = o.u || 20, th = o.th || "light", form = def.form || "60", layout = o.layout || def.layout || "qwerty";
   const C = colorsOf(def, th), t = C.t, idp = `${o.idp || "k"}_${(++N).toString(36)}`;
+  // the desk's close detail (the owner, November 28, 2026: "make sure it is really detailed"):
+  // sculpted caps from 6 px a key, legends from 3 px tall
+  C.sculptAt = o.detail === "desk" ? 6 : 14; C.legendMin = o.detail === "desk" ? 3 : LEGEND_MIN;
   const CAPS = def._caps || capsFor(form, layout), { W, H } = CAPS;
   const B = caseBox(form, W, H, u, (def.case && def.case.shape) || "rounded");
   const rects = capRects(form, layout, u, B, CAPS), st = o.state || {};
@@ -327,6 +330,10 @@ export function flat(def, o = {}) {
       if (k) { const f = face(k, u); s += artisanShape(def.artisan.shape || def.artisan, { x: k.px + f.x, y: k.py + f.y, w: f.w, h: f.h }, t); }
     }
   }
+  // the case's bevel catching the light: its top and left edges, a hairline of the light's color
+  if (o.bevel && u >= 4) s += `<path d="M${r2(B.r * 0.6)},${r2(B.h - B.r)}V${r2(B.r)}Q${r2(B.r * 0.3)},${r2(B.r * 0.3)} ${r2(B.r)},${r2(B.r * 0.6)}H${r2(B.w - B.R)}" fill="none" stroke="${o.bevel}" stroke-opacity=".75" stroke-width="${r2(Math.max(0.6, u * 0.06))}" stroke-linecap="round"/>`;
+  // a faint reflection of a light on the caps nearest it (o.reflect: { x, y, r } in px)
+  if (o.reflect && u >= 6) for (const r of rects) { const cx = r.px + r.pw / 2, cy = r.py + r.ph / 2, d = Math.hypot(cx - o.reflect.x, cy - o.reflect.y); if (d > o.reflect.r) continue; const k = 1 - d / o.reflect.r; s += `<ellipse cx="${r2(r.px + r.pw * 0.34)}" cy="${r2(r.py + r.ph * 0.26)}" rx="${r2(r.pw * 0.2)}" ry="${r2(r.ph * 0.08)}" fill="#FFF8E0" fill-opacity="${r2(0.15 + 0.4 * k)}"/>`; }
   // the maker's plate, on the bezel under the keys
   if (def.plate && u >= 4) s += plateDraw(def.plate, B, u, C);
   defs += lib.defs.length ? `<defs>${lib.defs.join("")}</defs>` : "";
@@ -339,17 +346,19 @@ function capDraw(r, T, u, C, dy, idp) {
     // a typewriter key: a chrome ring, the cap inside it
     const cx = r.px + r.pw / 2, cy = r.py + r.ph / 2 + dy, R = Math.min(r.pw, r.ph) / 2;
     if (r.w > 1.5) return `<rect x="${r2(r.px)}" y="${r2(r.py + dy)}" width="${r2(r.pw)}" height="${r2(r.ph)}" rx="${r2(r.ph / 2)}" fill="#8C949B"/><rect x="${r2(r.px + R * 0.14)}" y="${r2(r.py + R * 0.14 + dy)}" width="${r2(r.pw - R * 0.28)}" height="${r2(r.ph - R * 0.34)}" rx="${r2(r.ph / 2 - R * 0.14)}" fill="${T[1]}"/>`;
-    return `<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(R)}" fill="#8C949B"/><circle cx="${r2(cx)}" cy="${r2(cy - R * 0.04)}" r="${r2(R * 0.84)}" fill="${T[1]}"/>` + (u >= 14 ? `<path d="M${r2(cx - R * 0.6)},${r2(cy - R * 0.32)}A${r2(R * 0.7)},${r2(R * 0.7)} 0 0 1 ${r2(cx + R * 0.1)},${r2(cy - R * 0.7)}" fill="none" stroke="${T[0]}" stroke-width="${r2(R * 0.12)}" stroke-linecap="round"/>` : "");
+    return `<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(R)}" fill="#8C949B"/><circle cx="${r2(cx)}" cy="${r2(cy - R * 0.04)}" r="${r2(R * 0.84)}" fill="${T[1]}"/>` + (u >= C.sculptAt ? `<path d="M${r2(cx - R * 0.6)},${r2(cy - R * 0.32)}A${r2(R * 0.7)},${r2(R * 0.7)} 0 0 1 ${r2(cx + R * 0.1)},${r2(cy - R * 0.7)}" fill="none" stroke="${T[0]}" stroke-width="${r2(R * 0.12)}" stroke-linecap="round"/>` : "");
   }
   const shapeD = (x, y, w, h, rad) => r.notch ? isoEnter(x, y, w, h, rad, r.notch * u) : `M${r2(x + rad)},${r2(y)}H${r2(x + w - rad)}A${r2(rad)},${r2(rad)} 0 0 1 ${r2(x + w)},${r2(y + rad)}V${r2(y + h - rad)}A${r2(rad)},${r2(rad)} 0 0 1 ${r2(x + w - rad)},${r2(y + h)}H${r2(x + rad)}A${r2(rad)},${r2(rad)} 0 0 1 ${r2(x)},${r2(y + h - rad)}V${r2(y + rad)}A${r2(rad)},${r2(rad)} 0 0 1 ${r2(x + rad)},${r2(y)}Z`;
   let s = `<path d="${shapeD(r.px, r.py + dy, r.pw, r.ph - dy, r.rad)}" fill="${C.two ? T[1] : T[2]}"/>`;
   if (C.two) {
-    if (u >= 14) { const f = face(r, u); s += `<path d="${shapeD(r.px + f.x, r.py + f.y + dy, f.w, f.h, r.rad * 0.8)}" fill="none" stroke="${C.t.paper}" stroke-width="${r2(Math.max(0.6, u * 0.03))}"/>`; }
+    if (u >= C.sculptAt) { const f = face(r, u); s += `<path d="${shapeD(r.px + f.x, r.py + f.y + dy, f.w, f.h, r.rad * 0.8)}" fill="none" stroke="${C.t.paper}" stroke-width="${r2(Math.max(0.6, u * 0.03))}"/>`; }
     return s;
   }
-  if (u < 14) return s + `<path d="${shapeD(r.px, r.py + dy, r.pw, (r.ph - dy) * 0.8, r.rad)}" fill="${T[1]}"/>`;
+  if (u < C.sculptAt) return s + `<path d="${shapeD(r.px, r.py + dy, r.pw, (r.ph - dy) * 0.8, r.rad)}" fill="${T[1]}"/>`;
   const f = face(r, u);
   s += `<path d="${shapeD(r.px + f.x, r.py + f.y + dy, f.w, f.h, r.rad * 0.8)}" fill="${T[1]}"/>`;
+  // the top's dish: a shallow scoop, a touch darker toward its middle
+  if (f.w > 4 && f.h > 4) { const ix = f.w * 0.16, iy = f.h * 0.18; s += `<path d="${shapeD(r.px + f.x + ix, r.py + f.y + iy + dy, f.w - 2 * ix, f.h - 2 * iy, r.rad * 0.6)}" fill="${mix(T[1], T[2], 0.22)}" fill-opacity=".55"/>`; }
   s += `<path d="M${r2(r.px + f.x + u * 0.04)},${r2(r.py + f.y + f.h - r.rad)}V${r2(r.py + f.y + r.rad + dy)}Q${r2(r.px + f.x + u * 0.04)},${r2(r.py + f.y + u * 0.04 + dy)} ${r2(r.px + f.x + r.rad)},${r2(r.py + f.y + u * 0.04 + dy)}H${r2(r.px + f.x + f.w - r.rad)}" fill="none" stroke="${T[0]}" stroke-width="${r2(u * 0.05)}" stroke-linecap="round"/>`;
   return s;
 }
@@ -367,7 +376,7 @@ function legendsDraw(rects, C, u, st, lib) {
     const h = (r.round ? 0.3 : word ? (r.legend.length > 3 ? 0.16 : 0.19) : 0.3) * u;
     let d = null;
     if (r.sym) d = lib.use(`s${r.sym}${r2(u)}`, (id) => `<path id="${id}" d="${SYM[r.sym](0, 0, Math.max(1, u * 0.12))}"/>`, cx, cy);
-    else if (h >= LEGEND_MIN && textWidth(r.legend, h) <= (r.round ? r.pw * 0.8 : f.w * 0.92) && textPath(r.legend, 0, 0, h)) d = lib.use(`l${r.legend}|${r2(h)}`, (id) => `<path id="${id}" d="${textPath(r.legend, 0, 0, h)}"/>`, cx, cy);
+    else if (h >= C.legendMin && textWidth(r.legend, h) <= (r.round ? r.pw * 0.8 : f.w * 0.92) && textPath(r.legend, 0, 0, h)) d = lib.use(`l${r.legend}|${r2(h)}`, (id) => `<path id="${id}" d="${textPath(r.legend, 0, 0, h)}"/>`, cx, cy);
     else if (!word && u >= 9) d = `<rect x="${r2(cx - u * 0.06)}" y="${r2(cy - u * 0.06)}" width="${r2(u * 0.12)}" height="${r2(u * 0.12)}"/>`;
     if (d) (groups[col] ||= []).push(d);
   }

@@ -11,7 +11,7 @@
                       so anime.js can press it
      keymap(def)      the Stats key map in the keyboard's own colors, the
                       misses as warm lights under the person's own keys
-     showcase(def)    the profile card's keyboard on a turning stand under
+     showcase(def)    the profile card's keyboard, still on its stand under
                       a spotlight, the maker's plate on its case
      slung(def)       on the whole figure: slung on the back on a canvas
                       sling, peeking over the shoulder (figures.mjs)
@@ -22,37 +22,57 @@
 
 import { flat, capsFor, colorsOf, caseBox, caseD, capRects, r2, LAYOUT_NAME, FORMS, textPath } from "./kit.mjs";
 import { keyboardCaps } from "../../src/assets/js/viz/keyboard-geometry.js";
-import { theme, fixedTones, mix } from "../tokens.mjs";
+import { theme, fixedTones, mix, CABLES, RESTS } from "../tokens.mjs";
+import { DESK_LAYOUT } from "../quarters/room.mjs";
 import { legendOf } from "./kit.mjs";
 import { handsOver } from "./hands.mjs";
 
 /* ---- on the desk ----
-   In the room's units (400 by 250): the desk's top is the plank at y 140,
-   from x 176 to 304; the lamp's base at 196, 139 and its light falling to
-   the right. The board lies in front of the open book, its front edge just
-   short of the desk's edge, as wide as a real board would be beside a
-   book (60 percent about 58 units), centered right of the lamp. A board
-   seen from above at three quarters: its depth drawn at 0.45, leaning
-   back a little to the right; its front face below. roomPx: the width the
-   room is shown at, which sets the detail (a key's pitch in px). */
-export const DESK = { front: 145.4, center: 243, lampX: 214, unit: 4.2, depth: 0.45, lean: 0.16, minLeft: 210 };
-export function desk(def, { th = "light", roomPx = 800, layout } = {}) {
-  const { W, H } = capsFor(def.form || "60", layout || def.layout || "qwerty");
-  const uRoom = Math.min(DESK.unit, 88 / (W + 0.84)), px = roomPx / 400, u = uRoom * px;
-  const k = flat(def, { u, th, layout, legends: "auto", idp: `dk${def.id || ""}${roomPx}${th[0]}` });
-  const s = 1 / px, wR = k.w * s, hR = k.h * s * DESK.depth;
-  const cx = Math.max(DESK.center, DESK.minLeft + wR / 2 + 4), x0 = cx - wR / 2, y0 = DESK.front - hR - 1.6;
-  const m = `matrix(${r2(s)},0,${r2(-DESK.lean * s * DESK.depth)},${r2(s * DESK.depth)},${r2(x0 + DESK.lean * hR)},${r2(y0)})`;
-  const C = k.C, t = theme(th);
-  const id = `dkc${def.id || ""}${roomPx}${th[0]}`;
-  let out = `<path d="M${r2(x0 - 2)},${r2(DESK.front + 0.4)}H${r2(x0 + wR + 2)}L${r2(x0 + wR - 1)},${r2(DESK.front + 1.6)}H${r2(x0 + 1)}Z" fill="var(--vb-shadow)"/>`;
+   In the room's units (400 by 250). The keyboard has its own place on the
+   desk (art/quarters/room.mjs DESK_LAYOUT): the desk runs longer to the
+   left, the lamp stands at its left end, the keyboard lies between the
+   lamp and the open book, which keeps its place and is never covered.
+   At steps 1 and 2 the desk is a crate, and the keyboard has a crate of
+   its own. The board is seen from above at three quarters (its depth
+   drawn at 0.45, leaning back a little), its front face below, as wide
+   as its place allows (a wide board's keys smaller). Detailed at room
+   size: sculpted caps with their dish, every legend, the case's bevel
+   catching the lamp, the lamp's reflection on the nearest caps, the
+   cable running off the desk's back edge, the artisan key, the wrist
+   rest when owned; at a profile's size it simplifies by the ladder. */
+export const DESK = { unit: 4.4, depth: 0.45, lean: 0.14, lamp: [132, 115] };
+const REST_D = 2.8;
+export function desk(def, { th = "light", roomPx = 800, layout, box = DESK_LAYOUT.desk.keyboard } = {}) {
+  const { W } = capsFor(def.form || "60", layout || def.layout || "qwerty");
+  const avail = box.x1 - box.x0 - 2;
+  const uRoom = Math.min(DESK.unit, avail / (W + 0.84 + DESK.lean * 2.6)), px = roomPx / 400, u = uRoom * px;
+  const t = theme(th), s0 = 1 / px;
+  const rest = def.rest && RESTS[def.rest], dR = rest ? REST_D : 0;
+  // the lamp's reflection, in the board's own px: the caps nearest the lamp
+  const pre = flat(def, { u, th, layout, legends: "none", idp: "dkm" });
+  const wR = pre.w * s0, hR = pre.h * s0 * DESK.depth;
+  const x0 = (box.x0 + box.x1) / 2 - (wR + DESK.lean * hR) / 2, fh = 1.8, y0 = box.front - dR - fh - hR;
+  const k = flat(def, { u, th, layout, legends: "auto", detail: "desk", bevel: "#FFF2BF", reflect: { x: (DESK.lamp[0] - x0) / s0, y: -pre.h * 0.3, r: pre.w * 0.5 }, idp: `dk${def.id || ""}${roomPx}${th[0]}` });
+  const m = `matrix(${r2(s0)},0,${r2(-DESK.lean * s0 * DESK.depth)},${r2(s0 * DESK.depth)},${r2(x0 + DESK.lean * hR)},${r2(y0)})`;
+  const C = k.C, id = `dkc${def.id || ""}${roomPx}${th[0]}${Math.round(x0)}`;
+  const fy = y0 + hR;
+  let out = `<path d="M${r2(x0 - 2)},${r2(box.front + 0.4)}H${r2(x0 + wR + 2)}L${r2(x0 + wR - 1)},${r2(box.front + 1.6)}H${r2(x0 + 1)}Z" fill="var(--vb-shadow)"/>`;
+  // the cable, from the board's back edge off the desk's back, behind it
+  const cable = def.cable && CABLES[def.cable] ? CABLES[def.cable] : (C.two ? t.ink : "#2A2A2A");
+  const cx0 = x0 + DESK.lean * hR + wR * 0.12;
+  // (it rises from the back edge, runs along the back of the desk and drops over its edge)
+  const ex = box.x0 + 0.8;
+  out += `<path d="M${r2(cx0 + 2)},${r2(y0 + 0.6)}C${r2(cx0 + 2)},${r2(y0 - 2.6)} ${r2(cx0 - 2)},${r2(y0 - 2.4)} ${r2((cx0 + ex) / 2)},${r2(y0 - 2.3)}S${r2(ex)},${r2(y0 - 1.6)} ${r2(ex)},${r2(y0 + 0.8)}" fill="none" stroke="${cable}" stroke-width=".9" stroke-linecap="round"/>`;
   // the front face of the case, under the top's front edge
-  const fy = y0 + hR, fh = 1.8;
   out += `<path d="M${r2(x0 + 0.6)},${r2(fy - 0.4)}H${r2(x0 + wR - 0.6)}Q${r2(x0 + wR)},${r2(fy)} ${r2(x0 + wR - 0.4)},${r2(fy + fh * 0.7)}L${r2(x0 + wR - 1.2)},${r2(fy + fh)}H${r2(x0 + 1.2)}L${r2(x0 + 0.4)},${r2(fy + fh * 0.7)}Q${r2(x0)},${r2(fy)} ${r2(x0 + 0.6)},${r2(fy - 0.4)}Z" fill="${C.two ? t.ink : C.case[2]}"/>`;
   out += `<g transform="${m}">${k.svg}</g>`;
   // the lamp's light on the keys: warm, strongest toward the lamp, held to the case
-  out += `<clipPath id="${id}"><path d="${caseD(k.B)}" transform="${m}"/></clipPath><g clip-path="url(#${id})" class="lamp-light"><ellipse cx="${r2(Math.max(x0 + 6, DESK.lampX + 8))}" cy="${r2(y0 + hR * 0.4)}" rx="${r2(Math.min(34, wR * 0.55))}" ry="${r2(hR * 1.1)}" fill="#FFE7A0" fill-opacity=".34"/><path d="M${r2(x0)},${r2(y0 + 0.3)}H${r2(x0 + wR)}" stroke="#FFF2BF" stroke-opacity=".7" stroke-width=".5"/></g>`;
-  return { svg: `<g class="desk-kb" data-x="${r2(x0)}" data-w="${r2(wR)}">${out}</g>`, x0, y0, w: wR, h: hR + fh };
+  out += `<clipPath id="${id}"><path d="${caseD(k.B)}" transform="${m}"/></clipPath><g clip-path="url(#${id})" class="lamp-light"><ellipse cx="${r2(Math.max(x0 + 4, DESK.lamp[0] + 14))}" cy="${r2(y0 + hR * 0.4)}" rx="${r2(Math.min(30, wR * 0.5))}" ry="${r2(hR * 1.1)}" fill="#FFE7A0" fill-opacity=".3"/></g>`;
+  // the wrist rest, in front of the board
+  if (rest) { const T = fixedTones(rest.color), rw = wR * 0.9, rx = x0 + (wR - rw) / 2, ry = box.front - REST_D + 0.3; out += `<rect x="${r2(rx)}" y="${r2(ry)}" width="${r2(rw)}" height="${r2(REST_D - 0.6)}" rx="1" fill="${T[1]}"/><rect x="${r2(rx + 0.4)}" y="${r2(ry)}" width="${r2(rw - 0.8)}" height=".6" rx=".3" fill="${T[0]}"/><rect x="${r2(rx)}" y="${r2(ry + REST_D - 1.1)}" width="${r2(rw)}" height=".5" rx=".25" fill="${T[2]}"/>`; }
+  // the board's outline on the desk, for the check that it keeps clear of the book and the lamp
+  const bbox = [Math.min(x0, box.x0), y0 - 3, x0 + wR + DESK.lean * hR, box.front];
+  return { svg: `<g class="desk-kb" data-x="${r2(x0)}" data-w="${r2(wR)}">${out}</g>`, x0, y0, w: wR, h: hR + fh, bbox, kbox: [x0, y0, x0 + wR + DESK.lean * hR, box.front] };
 }
 
 /* ---- the live keyboard's skin ----
@@ -83,25 +103,25 @@ export function keymap(def, { th = "light", width = 640, layout = "qwerty", miss
   return live(def, { th, width, layout, look: { shape: "staggered", keys: "full" }, state: { heat: misses }, groups: false });
 }
 
-/* ---- the profile showcase: the board on a stand, turned to three
-   quarters, a spotlight from above; the stand's angle is a variable, so
-   the page can turn it (anime.js on hover). ---- */
-export function showcase(def, { th = "light", width = 300, angle = 0, layout } = {}) {
+/* ---- the profile showcase: the board on a stand, tipped toward the
+   viewer, still, under a spotlight (the owner, November 28, 2026: "no go on
+   the spinning keyboard"). On hover the page may brighten the spotlight a
+   little (class "spot"); nothing moves. ---- */
+export function showcase(def, { th = "light", width = 300, layout } = {}) {
   const { W } = capsFor(def.form || "60", layout || def.layout || "qwerty");
   const u = Math.min(16, (width * 0.78) / (W + 0.84));
   const k = flat(def, { u, th, layout, idp: `sc${def.id || ""}${th[0]}` });
   const t = theme(th), H = Math.round(width * 0.62);
   const cx = width / 2, base = H - 22, kx = cx - k.w / 2;
-  const turn = Math.cos((angle * Math.PI) / 180);
   const spot = th === "dark" ? "#FFF2BF" : "#FFE7A0";
   let s = `<defs><radialGradient id="spot${th[0]}${def.id || ""}" cx="50%" cy="0%" r="90%"><stop offset="0" stop-color="${spot}" stop-opacity="${th === "dark" ? ".34" : ".55"}"/><stop offset="1" stop-color="${spot}" stop-opacity="0"/></radialGradient></defs>`;
-  s += `<path d="M${r2(cx - 18)},0H${r2(cx + 18)}L${r2(cx + width * 0.42)},${base}H${r2(cx - width * 0.42)}Z" fill="url(#spot${th[0]}${def.id || ""})"/>`;
+  s += `<path class="spot" d="M${r2(cx - 18)},0H${r2(cx + 18)}L${r2(cx + width * 0.42)},${base}H${r2(cx - width * 0.42)}Z" fill="url(#spot${th[0]}${def.id || ""})"/>`;
   // the stand: a plinth in the theme's ink, and its shadow
   s += `<ellipse cx="${r2(cx)}" cy="${base + 8}" rx="${r2(width * 0.36)}" ry="6" fill="${th === "dark" ? "#000" : "#1A0E06"}" fill-opacity=".18"/>`;
   s += `<path d="M${r2(cx - width * 0.3)},${base - 4}H${r2(cx + width * 0.3)}L${r2(cx + width * 0.33)},${base + 6}H${r2(cx - width * 0.33)}Z" fill="${t.ink}"/><path d="M${r2(cx - width * 0.3)},${base - 4}H${r2(cx + width * 0.3)}" stroke="${t.paper}" stroke-opacity=".35" stroke-width="1"/>`;
-  // the board, tipped toward the viewer on the stand; the turn is a scale across
+  // the board, tipped toward the viewer on the stand
   const tilt = 0.52, by = base - 6 - k.h * tilt;
-  s += `<g class="turn" data-cx="${r2(cx)}" transform="translate(${r2(cx)} 0) scale(${r2(turn)} 1) translate(${r2(-cx)} 0)"><path d="M${r2(kx + 2)},${r2(base - 6)}h${r2(k.w - 4)}l-2,4h${r2(-(k.w - 8))}Z" fill="${k.C.two ? t.ink : k.C.case[2]}"/><g transform="translate(${r2(kx)} ${r2(by)}) scale(1 ${tilt})">${k.svg}</g></g>`;
+  s += `<g><path d="M${r2(kx + 2)},${r2(base - 6)}h${r2(k.w - 4)}l-2,4h${r2(-(k.w - 8))}Z" fill="${k.C.two ? t.ink : k.C.case[2]}"/><g transform="translate(${r2(kx)} ${r2(by)}) scale(1 ${tilt})">${k.svg}</g></g>`;
   return { svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${H}" width="${width}" height="${H}">${s}</svg>`, w: width, h: H };
 }
 

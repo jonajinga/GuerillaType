@@ -109,11 +109,11 @@ function pictureFrame(px = 2) {
     + sh(rect(128, 58, 42, 46, 2), "woodDark", { lo: [2, 2], hi: [1.2, 1.2] }) + `<path d="${rect(132.5, 62.5, 33, 37)}" fill="var(--q-paper)"/>`
     + markAt(133, 66, 32, 32 * px) + metal(rect(140, 96, 18, 2.4, 1), "brass");
 }
-function lamp(level = 1) {
-  return `<g class="lamp-light" style="opacity:${level}">${glow(214, 118, 56, "#FFD978", 0.75)}<path d="${poly([[206, 116], [222, 112], [262, 140], [214, 140]])}" fill="#FFE7A0" fill-opacity=".28"/></g>`
+function lamp(level = 1, dx = 0) {
+  return (dx ? `<g transform="translate(${dx} 0)">` : "") + `<g class="lamp-light" style="opacity:${level}">${glow(214, 118, 56, "#FFD978", 0.75)}<path d="${poly([[206, 116], [222, 112], [262, 140], [214, 140]])}" fill="#FFE7A0" fill-opacity=".28"/></g>`
     + metal(ell(196, 139, 10, 2.6), "brass") + sh("M194.6,138L196.2,110.5L210,104L211,106.2L198.4,112.2L197.4,138Z", "brass", { lo: [1, 0.6], hi: [0.6, 0.4] })
     + `<path class="lamp-bulb" d="${ell(216, 115.4, 4.4, 3)}" fill="${level ? "#FFF2BF" : "#CFC6B0"}" transform="rotate(32 216 115.4)"/>`
-    + sh("M201,104C203,98 210,96 215,99L225,108C223,113 216,118 211,119Z", "#2A6450", { lo: [2, 2], hi: [1.2, 1.2] });
+    + sh("M201,104C203,98 210,96 215,99L225,108C223,113 216,118 211,119Z", "#2A6450", { lo: [2, 2], hi: [1.2, 1.2] }) + (dx ? "</g>" : "");
 }
 export function openBook() {
   let s = contact(258, 141, 34, 3.2) + sh("M224,131.5Q240,128 256,133Q272,128 288,131.5L289,141.5Q272,139 256,143Q240,139 223,141.5Z", "#7A3029", { lo: [0, 1.2], hi: 0 })
@@ -122,12 +122,24 @@ export function openBook() {
   if (TIER >= 2) for (let i = 0; i < 4; i++) s += fl(rect(259, 131.6 + i * 2, 22 - (i === 3 ? 8 : 0), 0.7), "var(--vb-text-line)") + fl(rect(231, 131.6 + i * 2, 22 - (i === 3 ? 8 : 0), 0.7), "var(--vb-text-line)");
   return s + sh("M266,133L268.4,133L268.4,147L267.2,145.6L266,147Z", "#C8372D", { lo: [0.6, 0], hi: 0 });
 }
-function desk() {
-  return `<path d="${poly([[178, 186], [304, 186], [318, 196], [190, 196]])}" fill="var(--vb-shadow)"/>`
-    + sh(rect(183, 157, 7, 29, 1), "wood", { lo: [2, 0], hi: [1, 0] }) + sh(rect(290, 157, 7, 29, 1), "wood", { lo: [2, 0], hi: [1, 0] })
-    + sh(rect(180, 146, 120, 13, 1.5), "wood", { lo: [1.5, 2.5], hi: [0.8, 0.8] }) + sh(rect(222, 149.5, 36, 7.5, 1.5), "wood", { lo: [-1, -1], hi: 0 }) + fl(ell(240, 153.2, 1.8), "brass")
-    + plank(176, 140, 128, 7, "wood", { r: 2 });
+/* The desk; with a keyboard on it (art/keyboards) it is longer to the left,
+   so the book keeps its place, the lamp moves to the left end and the
+   keyboard has its own place between them (DESK_LAYOUT). */
+function desk(left = 176) {
+  return `<path d="${poly([[left + 2, 186], [304, 186], [318, 196], [left + 14, 196]])}" fill="var(--vb-shadow)"/>`
+    + sh(rect(left + 7, 157, 7, 29, 1), "wood", { lo: [2, 0], hi: [1, 0] }) + sh(rect(290, 157, 7, 29, 1), "wood", { lo: [2, 0], hi: [1, 0] })
+    + sh(rect(left + 4, 146, 296 - left, 13, 1.5), "wood", { lo: [1.5, 2.5], hi: [0.8, 0.8] }) + sh(rect(222, 149.5, 36, 7.5, 1.5), "wood", { lo: [-1, -1], hi: 0 }) + fl(ell(240, 153.2, 1.8), "brass")
+    + (left < 176 ? sh(rect(left + 30, 149.5, 36, 7.5, 1.5), "wood", { lo: [-1, -1], hi: 0 }) + fl(ell(left + 48, 153.2, 1.8), "brass") : "")
+    + plank(left, 140, 304 - left, 7, "wood", { r: 2 });
 }
+/* Where each thing on the desk sits, in the room's units, with a keyboard
+   on it: the boxes the keyboards' check holds apart (art/keyboards/check.mjs).
+   Steps 1 and 2 have a crate for a desk: the keyboard gets a second crate
+   of its own, left of the first. */
+export const DESK_LAYOUT = {
+  desk: { left: 96, lampDx: -84, book: [223, 127, 289, 147.5], lamp: [102, 94, 142, 142], item: [257, 112, 287, 140], keyboard: { x0: 146, x1: 221, front: 145.4, top: 140 } },
+  crate: { crateX: 128, stack: [204, 143, 232, 156], cup: [238, 140, 254, 156], item: [247, 137, 277, 156], keyboard: { x0: 131, x1: 187, front: 157.4, top: 156 } },
+};
 
 /* ---- slots: where each place's thing goes ---------------------------
    An item drawn on its 48 square is placed by its anchor: the point of
@@ -212,6 +224,7 @@ export function roomBody(o = {}) {
     s = shelter(o) + floorFill(o.shelter === "tent" ? "floor-reed" : o.shelter === "cave" ? "floor-rock" : o.shelter === "bell" ? "floor-metal" : o.floor || "floor-planks", 0, FY, W, H - FY);
     s += `<path d="${rect(0, FY, W, 5)}" fill="var(--vb-shadow)"/>`;
     s += bedroll(40, 232) + crateDesk(196, 186) + bookStack(204, 156, ST.books) + cup(246, 156, 1.2);
+    if (o.keyboard) s += crateDesk(DESK_LAYOUT.crate.crateX, 186) + o.keyboard(DESK_LAYOUT.crate.keyboard);
     s += place(get("light") || BYID["light-lantern"], "light", { ...o }, [200, o.shelter === "tent" ? 14 : 0]);
     for (const p of ["floor", "pet"]) s += place(get(p), p, o);
     if (pl.desk) s += place(get("desk"), "desk", o, [262, 156]);
@@ -234,8 +247,8 @@ export function roomBody(o = {}) {
   if (!o.empty && step >= 4 && pl.library === "lib-bookends") s += `<g transform="translate(${r2(350 - 24 * 0.9)} ${r2(22 - 40 * 0.9)}) scale(.9)">${BYID["lib-bookends"].draw({})}</g>`;
   if (step >= 3) s += rug(178, 222, 118, 20, o.band || "teal");
   s += `<path d="${poly([[104, 202], [186, 200], [236, 250], [118, 250]])}" fill="var(--vb-shaft)" fill-opacity=".5"/>`;
-  if (step === 2) s += crateDesk(196, 186) + bookStack(204, 156, 2) + place(get("desk"), "desk", o, [250, 156]);
-  else s += desk() + openBook() + lamp(o.lamp ?? 1);
+  if (step === 2) s += crateDesk(196, 186) + bookStack(204, 156, 2) + place(get("desk"), "desk", o, [250, 156]) + (o.keyboard ? crateDesk(DESK_LAYOUT.crate.crateX, 186) + o.keyboard(DESK_LAYOUT.crate.keyboard) : "");
+  else s += desk(o.keyboard ? DESK_LAYOUT.desk.left : 176) + openBook() + lamp(o.lamp ?? 1, o.keyboard ? DESK_LAYOUT.desk.lampDx : 0) + (o.keyboard ? o.keyboard(DESK_LAYOUT.desk.keyboard) : "");
   if (!o.empty) {
     for (const p of ["wall", "floor", "pet", "light"]) s += place(get(p) || (p === "wall" && step === 3 ? BYID["wall-notice"] : null), p, o);
     if (step >= 3) s += place(get("desk"), "desk", o);

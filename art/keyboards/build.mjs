@@ -60,9 +60,7 @@ export const normalize = (d) => ({ ...d, plate: d.plate || (d.maker && d.maker.p
 /* The three places, in a theme. */
 export function drawAll(d, th = "light") {
   const def = normalize(d);
-  const roomBody = ROOM();
-  const k = desk(def, { th, roomPx: 800 });
-  const room = roomBody.slice(0, roomBody.lastIndexOf("</svg>")) + k.svg + "</svg>";
+  const room = ROOMFN({ keyboard: (box) => desk(def, { th, roomPx: 800, box }).svg });
   const css = `<style>${QK.boardCss().replace(/\.ql\{/, ":root{").replace(/\.qd\{[^}]*\}/, th === "dark" ? "" : "").replace(/\.qv\{[^}]*\}/, "")}</style>`;
   return {
     picture: figure("gorilla", th, 256, { slung: slung(def) }),
@@ -70,9 +68,8 @@ export function drawAll(d, th = "light") {
     card: depotCard(def, { th, width: 300 }),
   };
 }
-let ROOMSVG = null;
-const ROOM = () => ROOMSVG;
-export async function ready() { await QK.loadMark(); const R = await import("../quarters/room.mjs"); ROOMSVG = R.room({}); }
+let ROOMFN = null;
+export async function ready() { await QK.loadMark(); const R = await import("../quarters/room.mjs"); ROOMFN = R.room; }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   await ready();
