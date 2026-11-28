@@ -36,7 +36,7 @@
 
    The browser half, with BASE_URL, on a computer and a phone:
 
-     J. ?mode=dictionary runs one entry, in the mode bar after Dialogue,
+     J. ?mode=dictionary runs one entry, in the Mode list after Dialogue,
         with Today and the four lengths; the caption credits the
         dictionary; it loads with no layout shift.
      K. Typed to its end, the card's Source row credits the dictionary;
@@ -314,10 +314,10 @@ async function browserHalf(B) {
       const bar = document.getElementById("tt-mode-bar");
       return {
         mode: window.__tt.mode,
-        modes: [...bar.querySelectorAll('[data-group="mode"] [data-mode]')].map((x) => x.dataset.mode),
+        modes: [...bar.querySelectorAll("#tt-mode-panel [data-mode-row][data-test]")].map((x) => x.dataset.modeRow),
         lens: [...bar.querySelectorAll("[data-dictionary]")].map((x) => x.dataset.dictionary),
         names: [...bar.querySelectorAll("[data-dictionary]")].map((x) => x.textContent.trim()),
-        checked: (bar.querySelector('[data-mode][aria-checked="true"]') || {}).dataset?.mode,
+        checked: (bar.querySelector('#tt-mode-panel [data-mode-row][aria-current="true"]') || {}).dataset?.modeRow,
         len: (bar.querySelector('[data-dictionary][aria-checked="true"]') || {}).dataset?.dictionary,
         kind: document.getElementById("tt-text").dataset.kind,
         summary: document.getElementById("tt-mode-summary-text").textContent.trim(),
@@ -406,7 +406,7 @@ async function browserHalf(B) {
       await ready(p);
       await p.tap("#tt-mode-summary");
       await p.waitForTimeout(500);
-      chk(await p.evaluate(() => !!document.querySelector('#tt-mode-sheet[open] [data-mode="dictionary"]')), "O. phone: the sheet lists Dictionary");
+      chk(await p.evaluate(() => !!document.querySelector('#tt-mode-sheet[open] [data-mode-row="dictionary"]')), "O. phone: the sheet lists Dictionary");
       await p.keyboard.press("Escape").catch(() => {});
     } else {
       await p.goto(B + "/menu/library/", { waitUntil: "load" });

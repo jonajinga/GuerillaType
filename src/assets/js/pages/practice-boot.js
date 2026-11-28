@@ -927,6 +927,9 @@ const publicParam = (v, fallback = "other") => {
    words before this module loads (see writeFirstTest below); the two
    read it by the same rules. */
 const FIRST_TEST_KEY = "tt:first-test";
+/* Adaptive and letters have no row in the Mode chooser (release 192); the
+   mode button names them as Learn does. */
+const PRACTICE_NAMES = { adaptive: "Adaptive practice", letters: "Letter practice" };
 const PLAIN_MODES = new Set(["time", "words", "quote", "dialogue", "dictionary", "zen", "adaptive", "letters"]);
 let remembered = (() => {
   try {
@@ -7138,7 +7141,7 @@ function syncModeBar() {
   /* The Mode row in the phone's sheet names a test too (release 187). */
   if (plain) {
     const nmRow = modePanel && modePanel.querySelector(`[data-mode-row="${m}"]`);
-    const nm = nmRow ? nmRow.textContent.trim() : m;
+    const nm = nmRow ? nmRow.textContent.trim() : (PRACTICE_NAMES[m] || m);
     const pickName = document.getElementById("tt-mode-pick-name");
     if (pickName) pickName.textContent = nm;
     if (modePickBtn) modePickBtn.setAttribute("aria-label", `Mode: ${nm}. Every mode`);
@@ -7158,7 +7161,6 @@ function syncModeBar() {
     if (!hit && opts.length) opts[0].tabIndex = 0;
     return hit;
   };
-  check("data-mode", m);
   const durHit = check("data-duration", state.duration);
   const wordsHit = check("data-words", state.words);
   check("data-quote", state.quote);
@@ -7206,7 +7208,7 @@ var modePanel = document.getElementById("tt-mode-panel");
 /* The mode's name, as the panel of every mode has it: "Pi". */
 function seqModeName() {
   const row = modePanel && modePanel.querySelector(`[data-mode-row="${state.mode}"]`);
-  return row ? row.textContent.trim() : state.mode;
+  return row ? row.textContent.trim() : (PRACTICE_NAMES[state.mode] || state.mode);
 }
 /* "Pi · Shown", "Pi · Memory", "Count up". */
 function seqPill() { return seqChoice ? pillText(seqChoice.seq, seqModeName()) : seqModeName(); }
@@ -7319,10 +7321,40 @@ if (modePickBtn && modePanel) {
     if (modePanel.hidden) openModePanel(); else closeModePanel(false);
   });
   const group = modePickBtn.parentNode;
+  /* The keyboard (release 193): Down or Up on the button opens the list
+     at the current mode; in the list Up and Down move a row, Left and
+     Right go to the nearest row of the other column, Home and End to the
+     first and the last, Enter or Space chooses, and Escape closes it,
+     back on the button. */
+  const panelLinks = () => [...modePanel.querySelectorAll("a")];
   group.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape" || modePanel.hidden) return;
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target === modePickBtn) {
+      if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || (sheet && sheet.open && sheet.contains(modePickBtn))) return;
+      e.preventDefault(); e.stopPropagation();
+      if (modePanel.hidden) openModePanel();
+      else (modePanel.querySelector('[aria-current="true"]') || panelLinks()[0])?.focus({ preventScroll: false });
+      return;
+    }
+    if (modePanel.hidden) return;
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeModePanel(true); return; }
+    const links = panelLinks();
+    const i = links.indexOf(e.target);
+    if (i < 0) return;
+    let next = null;
+    if (e.key === "ArrowDown") next = links[(i + 1) % links.length];
+    else if (e.key === "ArrowUp") next = links[(i - 1 + links.length) % links.length];
+    else if (e.key === "Home") next = links[0];
+    else if (e.key === "End") next = links[links.length - 1];
+    else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      const at = e.target.getBoundingClientRect();
+      const other = links.filter((a) => { const r = a.getBoundingClientRect(); return e.key === "ArrowRight" ? r.left > at.right - 1 : r.right < at.left + 1; });
+      next = other.sort((a, b) => Math.abs(a.getBoundingClientRect().top - at.top) - Math.abs(b.getBoundingClientRect().top - at.top))[0] || null;
+      if (!next) { e.preventDefault(); e.stopPropagation(); return; }
+    } else if (e.key === " ") { e.preventDefault(); e.stopPropagation(); e.target.click(); return; }
+    if (!next) return;
     e.preventDefault(); e.stopPropagation();
-    closeModePanel(true);
+    next.focus();
   });
   group.addEventListener("focusout", (e) => { if (e.relatedTarget && !group.contains(e.relatedTarget)) closeModePanel(false); });
   document.addEventListener("pointerdown", (e) => { if (!modePanel.hidden && !group.contains(e.target)) closeModePanel(false); });
@@ -7334,9 +7366,17 @@ if (modePickBtn && modePanel) {
     if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const id = a.dataset.modeRow;
     const viaKeyboard = e.detail === 0;
-    if (isSeqMode(id)) { e.preventDefault(); chooseSeq({ mode: id }, { viaKeyboard }); return; }
-    if (isQuizMode(id)) { e.preventDefault(); chooseQuiz({ mode: id }, { viaKeyboard }); return; }
-    if (PLAIN_MODES.has(id)) { e.preventDefault(); closeModePanel(false); applyChoice({ mode: id }, { viaKeyboard }); }
+    const here = isSeqMode(id) || isQuizMode(id) || PLAIN_MODES.has(id);
+    if (!here) return;
+    e.preventDefault();
+    /* From the keyboard, focus goes back to the button first, so it is
+       where it stays once the new test has started. */
+    closeModePanel(viaKeyboard);
+    if (isSeqMode(id)) { chooseSeq({ mode: id }, { viaKeyboard }); return; }
+    if (isQuizMode(id)) { chooseQuiz({ mode: id }, { viaKeyboard }); return; }
+    /* The test already on: the list closes, and the test stays as it is. */
+    if (id === barMode() && plainTest()) return;
+    applyChoice({ mode: id }, { viaKeyboard });
   });
 }
 /* A row of the sheet's Mode page. Release 189 (the owner's report of
@@ -7673,7 +7713,6 @@ function chooseOption(btn, viaKeyboard) {
   if (d.quizLength) { chooseQuiz({ length: d.quizLength }, { viaKeyboard }); return; }
   /* An endless run's choice (release 182). */
   if (d.variant != null) { chooseSeq({ variant: d.variant === "1" }, { viaKeyboard }); return; }
-  if (d.mode) { if (d.mode !== barMode() || !plainTest()) applyChoice({ mode: d.mode }, { viaKeyboard }); return; }
   if (d.duration) { applyChoice({ duration: parseInt(d.duration, 10) }, { viaKeyboard }); return; }
   if (d.words) { applyChoice({ words: parseInt(d.words, 10) }, { viaKeyboard }); return; }
   if (d.quote) { applyChoice({ quote: d.quote }, { viaKeyboard }); return; }

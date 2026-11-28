@@ -27,7 +27,7 @@
 
    The browser half, with BASE_URL, on a computer and a phone:
 
-     G. ?mode=dialogue runs one passage, in the mode bar beside Quote,
+     G. ?mode=dialogue runs one passage, in the Mode list beside Quote,
         with its lengths; the caption names the author and the work; it
         loads with no layout shift (check-practice-shift's measure).
      H. Typed to its end, the results card credits the work, with a link
@@ -235,12 +235,12 @@ async function browserHalf(B) {
     await p.waitForTimeout(vpName === "phone" ? 2500 : 1200);
     const g = await p.evaluate(() => {
       const bar = document.getElementById("tt-mode-bar");
-      const modes = [...bar.querySelectorAll('[data-group="mode"] [data-mode]')].map((b) => b.dataset.mode);
+      const modes = [...bar.querySelectorAll("#tt-mode-panel [data-mode-row][data-test]")].map((b) => b.dataset.modeRow);
       const lens = [...bar.querySelectorAll("[data-dialogue]")].map((b) => b.dataset.dialogue);
       const cap = document.getElementById("tt-caption");
       return {
         mode: window.__tt.mode, modes, lens,
-        checked: (bar.querySelector('[data-mode][aria-checked="true"]') || {}).dataset?.mode,
+        checked: (bar.querySelector('#tt-mode-panel [data-mode-row][aria-current="true"]') || {}).dataset?.modeRow,
         len: (bar.querySelector('[data-dialogue][aria-checked="true"]') || {}).dataset?.dialogue,
         caption: cap && !cap.hidden ? [...cap.children].map((s) => s.textContent.replace(/\s+/g, " ").trim()).join(" / ") : "",
         kind: document.getElementById("tt-text").dataset.kind,
@@ -309,7 +309,7 @@ async function browserHalf(B) {
     if (vpName === "phone") {
       await p.tap("#tt-mode-summary");
       await p.waitForTimeout(500);
-      const inSheet = await p.evaluate(() => !!document.querySelector('#tt-mode-sheet[open] [data-mode="dialogue"]'));
+      const inSheet = await p.evaluate(() => !!document.querySelector('#tt-mode-sheet[open] [data-mode-row="dialogue"]'));
       chk(inSheet, "J. phone: the sheet lists Dialogue");
       await p.keyboard.press("Escape").catch(() => {});
     } else {

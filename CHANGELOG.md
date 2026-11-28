@@ -29,6 +29,20 @@ Phase Q1 of plans/quarters.md: quarters boards 1 and 2 and the art/quarters draw
 - Decided for this release: the field quarters only; the desk lamp comes with the desk and is not sold; quarters things are not tradable, and while the Trading Post keeps an account's coins they are not sold, in one line, until the service learns them (Q2).
 - New gate: `npm run quarters` (scripts/check-quarters.mjs). Calm ceilings for /you/quarters/.
 
+## Release 193: One Mode button on a computer (2026-11-28)
+
+The owner's answer A of November 28, 2026 (the menu design, "Choosing a mode on a computer"): at 1440 px the bar held eight test buttons and was full, so More modes could not be reached from it.
+
+- The bar starts with the Mode button for every test on a computer, as the phone's sheet does: it names the test ("Time") and opens the list of every mode under it, the tests first (Time, Words, Quote, Dialogue, Dictionary, Zen), then More modes' groups (src/_data/modePanel.js). The row of segmented test buttons, with Zen after a thin line, is gone; the mode's own lengths and Options follow the button.
+- The list is two columns of one-line rows, 32 px with a mouse and 44 px on a touch screen, with a check on the current mode, and no explaining line at its foot. Down or Up on the button opens it at the current mode; Up and Down move a row, Left and Right go to the nearest row of the other column, Home and End to the ends, Enter or Space chooses and returns focus to the button, and Escape closes it the same way. Choosing the test already on only closes the list.
+- The first paint names the test on the button and checks its row before any module loads. Adaptive and letters keep their names and check no row.
+- The command line's index of the tests reads the list's first group (data-test, and data-practice on Zen). The guide says how the Mode button works; its settings page now sends Letter practice to Learn.
+- Gates updated with it: check-mode-bar (A, C, F, O, T), check-dialogue, check-dictionary, check-command-line, check-practice-followups, check-read-mode, check-quizzes. The calm ceilings of /, /practice/, a test link, letters and capitals go down with the six buttons gone, in both builds.
+
+## Release 192: Letter and adaptive practice live in Learn (2026-11-28)
+
+- Adaptive and Letters are no longer choices in any Mode list of the typing test, on a phone or a computer (the owner, November 28, 2026: they are practice, not test modes). They stay in Learn's Training group as Letter practice and Adaptive practice, and their addresses still run; in them, the Mode button names the mode and opens the list with no row checked. The guide points to Learn.
+
 ## Release 191: Small answers from November 24, kept (2026-11-28)
 
 The owner's answers of November 24, 2026 (notes/decisions-2026-11-24.md), the small ones.
@@ -40,6 +54,8 @@ The owner's answers of November 24, 2026 (notes/decisions-2026-11-24.md), the sm
 - F15: nothing to change: the terms page no longer has "a gift to the site's maintainer".
 - F8: scripts/lib/calm/measure.mjs leaves fixed and sticky bars out of the crowding test; every other measure is unchanged.
 - The account service's quizzes test (see the test's own comment) no longer fails on some runs.
+- The header's column menus (release 188) had 36 px links and a 17 px foot link; the quiet standard says a finished page has no control under 44 px, so every link is a 44 px row and the menus are 284 px tall. Calm now skips a box that cannot be seen (the phone's Mode page in the test sheet, release 189), and the You and phone menus' ceilings rise for Gear (release 188). check-shared-test sets aside the site's totals as it set aside the spread.
+
 ## Release 190: The owner's desk, made again (2026-11-28)
 
 The owner approved the design on November 28, 2026 (.cache/design.html, "Desk Design") and asked for "as many stats as possible ... so I can really see how people are using it and how they stick around". The desk is the owner's private page, never linked and noindex, so this release has no public What's new entry (NO_ENTRY in scripts/check-changelog.mjs).

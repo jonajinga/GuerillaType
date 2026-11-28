@@ -12,3 +12,4 @@ labels: [typing-test, your-texts, sharing, profiles]
 - New: A link to letters practice carries the mode, so whoever opens it starts letters practice.
 - Better: Share this test works from letters practice too.
 - Better: The sample on Your texts is shown on your first visit without being saved. It is saved when you keep it or start typing it.
+- Better: Each link in the header's menus is a taller row, easier to press.

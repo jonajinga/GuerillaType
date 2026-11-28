@@ -168,7 +168,7 @@ const readSession = (pg) => pg.evaluate(() => {
      (decision 14 of 31 October 2026: 30 seconds, timed). If this ever
      changes, the number asserted below has to change with it. */
   const bar = await page.evaluate(() => ({
-    mode: document.querySelector('#tt-mode-bar [data-mode][aria-checked="true"]')?.dataset.mode,
+    mode: document.querySelector('#tt-mode-panel [data-mode-row][aria-current="true"]')?.dataset.modeRow,
     dur: document.querySelector('#tt-mode-bar [data-duration][aria-checked="true"]')?.dataset.duration,
   }));
   chk(bar.mode === "time" && bar.dur === "30", "A. the home page's mode bar says 30 seconds, timed", JSON.stringify(bar));
