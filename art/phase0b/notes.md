@@ -209,3 +209,17 @@ fully with add ons dovetail etc."
   corrected keys are inside at all of them (closest: 0.05 px at 32 px,
   2 px at 256 px). The colorways apply to the corrected G. The new keycap
   G board (gboard) stays in the code, unused.
+
+## The G's bar, smoothed
+
+The owner, on the corrected G in retro beige at 256 px: the bar is "too
+square and doesn't look right, let's smooth that out". Today the case is a
+shape and the bar a black box laid on it: a squared joint and a sliver of
+case where the G's curve meets the bar's top, a square corner where the
+case's right edge meets the bar's underside. The case is now one shape with
+the bar cut into it (keyboard.mjs, G_CASE_D, drawn on today's 512 grid):
+the curve rounds into the bar's top (7 px), the bar's inner end has round
+corners like a key's (5 px), the underside runs into the right edge round a
+10 px corner. Same place and size; flat ink and paper. The check now
+measures each key against this outline: inside at 16 to 256 px; the bar is
+1.25 px tall at 16 px and more above.

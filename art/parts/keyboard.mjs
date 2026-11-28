@@ -488,12 +488,14 @@ export function fixedSmall(size, snapped) {
   return snapped.map(([x, y, w, h]) => [x - px * unit, y, w, h]);
 }
 export function todayG(opts = {}) {
-  const o = { colorway: "ink", fixed: true, ...opts };
+  // bar: "smooth" (the G with its crossbar cut in, rounded) or "today"
+  const o = { colorway: "ink", fixed: true, bar: "smooth", ...opts };
   return (ctx, t, ppu) => {
     const F = fills(o.colorway, t);
+    const caseD = o.bar === "smooth" ? G_CASE_D : path(CASE);
     let s = "";
-    if (!F.two) s += ctx.inside("M0,0 H69.3 V47.4 H96 V96 H0 Z", `<path d="${path(CASE)}" fill="none" stroke="${t.paper}" stroke-width="${f(Math.max(0.9, 1.4 / ppu))}" stroke-linejoin="round"/>`);
-    s += `<path d="${path(CASE)}" fill="${F.case[1]}"/><path d="${path(NOTCH)}" fill="${t.ink}"/>`;
+    if (!F.two) s += ctx.inside("M0,0 H69.3 V47.4 H96 V96 H0 Z", `<path d="${caseD}" fill="none" stroke="${t.paper}" stroke-width="${f(Math.max(0.9, 1.4 / ppu))}" stroke-linejoin="round"/>`);
+    s += `<path d="${caseD}" fill="${F.case[1]}"/>` + (o.bar === "smooth" ? "" : `<path d="${path(NOTCH)}" fill="${t.ink}"/>`);
     const size = Math.round(ppu * 96);
     const small = o.smallKeys ? o.smallKeys(size) : null;
     const keys = small || (o.fixed ? FIXED_KEYS : KEYS);
@@ -502,3 +504,32 @@ export function todayG(opts = {}) {
     return s;
   };
 }
+
+/* ===================================================================
+   The G's bar, smoothed (the owner, November 28, 2026: the bar is "too
+   square and doesn't look right, let's smooth that out"). Today the case
+   is one shape and the bar a black box laid over it, which leaves a
+   squared joint where the G's curve comes down onto the bar and a square
+   corner where the case's right edge meets the bar's underside. Now the
+   case is one shape with the bar cut into it, as a letter G's crossbar:
+   the curve rounds into the bar's top (a 7 px fillet), the bar's inner
+   end has round corners like a key's (5 px), and its underside runs into
+   the case's right edge round a 10 px corner. Same position and size; the
+   fur shows through it as before. Drawn on today's 512 grid, mapped to
+   ours.
+   =================================================================== */
+const G512 = [
+  ["M", 149, 202], ["C", 149, 192.6, 156.6, 185, 166, 185], ["H", 250], ["C", 289, 186, 323.5, 215, 323.5, 242],
+  ["Q", 323.5, 249, 316.5, 249], ["H", 269], ["A", 5, 0, 0, 264, 254], ["V", 284], ["A", 5, 0, 0, 269, 289],
+  ["H", 349], ["A", 10, 0, 1, 359, 299], ["V", 354], ["C", 359, 363.4, 351.4, 371, 342, 371], ["H", 166],
+  ["C", 156.6, 371, 149, 363.4, 149, 354], ["Z"],
+];
+const mx = (x) => +((x - 40.5) * 2 / 9).toFixed(3), my = (y) => +((y - 40) * 2 / 9).toFixed(3), mr = (r) => +(r * 2 / 9).toFixed(3);
+export const G_CASE_512 = G512.map(([c, ...v]) => (c === "A" ? `A${v[0]},${v[0]} 0 ${v[1]} ${v[2]} ${v[3]},${v[4]}` : c + v.join(","))).join(" ");
+export const G_CASE_D = G512.map(([c, ...v]) => {
+  if (c === "H") return `H${mx(v[0])}`;
+  if (c === "V") return `V${my(v[0])}`;
+  if (c === "A") return `A${mr(v[0])},${mr(v[0])} 0 ${v[1]} ${v[2]} ${mx(v[3])},${my(v[4])}`;
+  if (c === "Z") return "Z";
+  return c + v.map((n, i) => (i % 2 ? my(n) : mx(n))).join(",");
+}).join(" ");

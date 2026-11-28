@@ -17,7 +17,7 @@ import { createRequire } from "node:module";
 import { theme, contrast, COLORWAYS, fixedTones } from "../tokens.mjs";
 import { mark, SIZES, FRAME } from "../phase0/mark.mjs";
 import { reduction } from "../phase0/small.mjs";
-import { todayG, fixedSmall, FIXED_KEYS, KEYS as TODAY_KEYS, fills } from "../parts/keyboard.mjs";
+import { todayG, fixedSmall, FIXED_KEYS, KEYS as TODAY_KEYS, fills, G_CASE_512 } from "../parts/keyboard.mjs";
 import { snappedKeys } from "../phase0/small.mjs";
 import { densify } from "../parts/trace.mjs";
 import { qwerty, layoutFull, rowBars as qRows, snapKeys as qSnap } from "../parts/qwerty.mjs";
@@ -68,12 +68,18 @@ export async function runChecks0b() {
   const inPoly = (poly, x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
   const dPoly = (poly, x, y) => { let m = Infinity; for (let i = 0; i < poly.length; i++) { const a2 = poly[i], b2 = poly[(i + 1) % poly.length]; const dx = b2[0] - a2[0], dy = b2[1] - a2[1], l = dx * dx + dy * dy; let u = l ? ((x - a2[0]) * dx + (y - a2[1]) * dy) / l : 0; u = Math.max(0, Math.min(1, u)); m = Math.min(m, Math.hypot(x - a2[0] - u * dx, y - a2[1] - u * dy)); } return m; };
   // a key's clearance on today's 512 drawing: negative where it crosses
+  // the smoothed G: one outline with its bar cut in, no separate notch
+  const gP = densify(G_CASE_512, 0.5)[0];
+  const clearG = ([x, y, w, h]) => { let m = Infinity; for (let i = 0; i <= 40; i++) for (const [px, py] of [[x + w * i / 40, y], [x + w * i / 40, y + h], [x, y + h * i / 40], [x + w, y + h * i / 40]]) { const d = dPoly(gP, px, py); m = Math.min(m, inPoly(gP, px, py) ? d : -d); } return m; };
   const clear = ([x, y, w, h]) => { let m = Infinity; for (let i = 0; i <= 40; i++) for (const [px, py] of [[x + w * i / 40, y], [x + w * i / 40, y + h], [x, y + h * i / 40], [x + w, y + h * i / 40]]) { const d = Math.min(dPoly(caseP, px, py), dPoly(notchP, px, py)); m = Math.min(m, inPoly(caseP, px, py) && !inPoly(notchP, px, py) ? d : -d); } return m; };
   const to512 = ([x, y, w, h]) => [x * 4.5 + 40.5, y * 4.5 + 40, w * 4.5, h * 4.5];
   for (const size of [16, 24, 32, 48, 96, 256]) {
     const todayK = size <= 32 ? snappedKeys(size) : TODAY_KEYS, fixedK = size <= 32 ? fixedSmall(size, snappedKeys(size)) : FIXED_KEYS;
     const k512 = 512 / 96 * 96 / size;   // one pixel at this size, on the 512 drawing
-    out.gFit.push({ size: `${size} px`, n: fixedK.length, today: Math.min(...todayK.map((k) => clear(to512(k)))) / (512 / size), fixed: Math.min(...fixedK.map((k) => clear(to512(k)))) / (512 / size) });
+    out.gFit.push({ size: `${size} px`, n: fixedK.length, today: Math.min(...todayK.map((k) => clear(to512(k)))) / (512 / size), fixed: Math.min(...fixedK.map((k) => clearG(to512(k)))) / (512 / size) });
+    // the bar at this size: its height in pixels (it must stay a pixel and more)
+    out.barPx = out.barPx || [];
+    out.barPx.push({ size, px: (40 / 512) * size });
   }
   for (const th of ["light", "dark"]) {
     const t = theme(th);

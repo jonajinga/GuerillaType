@@ -21,7 +21,7 @@ import { path } from "./geom.mjs";
 /* ---- reading a path: absolute M, L, H, V, C, Z (all today's mark uses),
    plus A for our own rounded rectangles ---- */
 export function segments(d) {
-  const tok = d.match(/[MLHVCZAmlhvcza]|-?\d*\.?\d+(?:e[-+]?\d+)?/g);
+  const tok = d.match(/[MLHVCQZAmlhvcqza]|-?\d*\.?\d+(?:e[-+]?\d+)?/g);
   const subs = []; let cur = null, x = 0, y = 0, sx = 0, sy = 0, cmd = "", i = 0;
   const n = () => parseFloat(tok[i++]);
   while (i < tok.length) {
@@ -32,6 +32,7 @@ export function segments(d) {
     else if (C === "H") { const a = n(); cur.push({ t: "L", p0: [x, y], p1: [a, y] }); x = a; }
     else if (C === "V") { const b = n(); cur.push({ t: "L", p0: [x, y], p1: [x, b] }); y = b; }
     else if (C === "C") { const c1 = [n(), n()], c2 = [n(), n()], p1 = [n(), n()]; cur.push({ t: "C", p0: [x, y], c1, c2, p1 }); [x, y] = p1; }
+    else if (C === "Q") { const q = [n(), n()], p1 = [n(), n()]; cur.push({ t: "C", p0: [x, y], c1: [x + (2 / 3) * (q[0] - x), y + (2 / 3) * (q[1] - y)], c2: [p1[0] + (2 / 3) * (q[0] - p1[0]), p1[1] + (2 / 3) * (q[1] - p1[1])], p1 }); [x, y] = p1; }
     else if (C === "A") {
       // an arc, as a few cubic pieces (only circular arcs with small turns are written by us)
       const rx = n(); n(); n(); const large = n(), sweep = n(), p1 = [n(), n()];
