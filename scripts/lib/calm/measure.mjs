@@ -418,7 +418,9 @@ export function measureInPage({ content = [], scope = null, bar = null, target =
   if (scope) {
     let box = null;
     for (const el of [root, ...root.querySelectorAll("*")]) {
-      if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) { box = el; break; }
+      /* A page that waits unseen (the phone's Mode page, slid aside in the
+         test's sheet since release 189) is not the part's height. */
+      if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY) && getComputedStyle(el).visibility !== "hidden") { box = el; break; }
     }
     tall = box ? box.scrollHeight : root.getBoundingClientRect().height;
     if (box) sideways = Math.max(sideways, box.scrollWidth - box.clientWidth);
@@ -460,7 +462,9 @@ export async function scrollThrough(scope) {
     const root = document.querySelector(scope);
     if (!root) return;
     for (const el of [root, ...root.querySelectorAll("*")]) {
-      if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) { box = el; break; }
+      /* A page that waits unseen (the phone's Mode page, slid aside in the
+         test's sheet since release 189) is not the part's height. */
+      if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY) && getComputedStyle(el).visibility !== "hidden") { box = el; break; }
     }
     if (!box) return;
   }
