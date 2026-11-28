@@ -5,12 +5,12 @@
    page.js, the Worker's src/social/trading-post.ts and migration 0065).
    The service's own rules (the import, credits, purchases, a fair trade,
    an item not owned, the swap all or nothing, the cooldown, the cap,
-   friends only, the beret) are tested in workers/api/test/trading-
+   friends only, an id outside the catalog) are tested in workers/api/test/trading-
    post.test.ts.
 
    Node, always:
      A. The rules: 5 listings, 24 hours, 1 to 10,000 coins, Everyone the
-        default; the beret never tradable; the one import keeps only
+        default; only catalog items tradable, the berets too; the one import keeps only
         Standard items and credits from the calendar, at the table's
         reward; a later credit only from the day before the import; a
         Unique number reads "14 of 250"; the profile's trades decide
@@ -64,17 +64,17 @@ const DASH = /[–—]/;
 console.log("\n## A. The rules");
 {
   chk(T.LISTING_CAP === 5 && T.COOLDOWN_HOURS === 24 && T.OFFER_CAP === 10 && T.MAX_COINS === 10000 && T.DEFAULT_AUDIENCE === "everyone", "5 listings, 24 hours, 10 offers, 1 to 10,000 coins, Everyone the default");
-  chk(["beret", "owner-beret", "head-beret", "Beret"].every((id) => !T.tradable(id)) && T.tradable("frame-rope") && !T.tradable("nothing"), "the beret is never tradable, whatever it is called; a catalog item is");
+  chk(["beret", "owner-beret", "head-beret", "Beret"].every((id) => !T.tradable(id)) && T.tradable("frame-rope") && T.tradable("head-beret-olive") && !T.tradable("nothing"), "a catalog item is tradable, the berets too; an id outside the catalog is not");
   chk(JSON.stringify(T.cleanTerms({ item: "neck-tags" })) === '{"item":"neck-tags"}' && JSON.stringify(T.cleanTerms({ coins: 30 })) === '{"coins":30}'
-    && [{ coins: 0 }, { coins: 10001 }, { coins: 2.5 }, { item: "owner-beret" }, { item: "neck-tags", coins: 3 }, null].every((t) => T.cleanTerms(t) === null), "terms are one item or 1 to 10,000 coins, never both, never the beret");
+    && [{ coins: 0 }, { coins: 10001 }, { coins: 2.5 }, { item: "owner-beret" }, { item: "neck-tags", coins: 3 }, null].every((t) => T.cleanTerms(t) === null), "terms are one item or 1 to 10,000 coins, never both, never an item outside the catalog");
   const now = Date.parse("2026-11-24T12:00:00Z");
   const plan = T.importPlan({
     bought: { "frame-rope": { at: "2026-11-20T00:00:00Z" }, "frame-brass": { at: "2026-11-20T00:00:00Z" }, "owner-beret": {}, "neck-tags": { at: "2030-01-01T00:00:00Z" } },
     earned: ["daily:2026-11-20", "daily:2026-11-20", "weekly:2026-11-16", "daily:2099-01-01", "daily:2001-05-05", "bonus:2026"],
     drops: { "2026-11-21": { n: 12 }, "2026-11-22": { n: 99 } },
   }, now);
-  chk(JSON.stringify(plan.items.map((i) => i.id)) === '["frame-rope","neck-tags"]' && plan.items[1].at === new Date(now).toISOString(), "the import keeps Standard items only, never the beret, and no purchase after now", JSON.stringify(plan.items));
-  chk(plan.earned === 10 + 50 + 12 && plan.spent === 100 && plan.coins === 0 && plan.credits.length === 3, "each mission once at the table's reward, a drop of 5 to 25, nothing in the future or before 2025; coins never below zero", JSON.stringify(plan));
+  chk(JSON.stringify(plan.items.map((i) => i.id)) === '["frame-rope","frame-brass","neck-tags"]' && plan.items[2].at === new Date(now).toISOString(), "the import keeps the items the Depot sells (every grade but Revolutionary, the brass frame Unique), never an id outside the catalog, and no purchase after now", JSON.stringify(plan.items));
+  chk(plan.earned === 10 + 50 + 12 && plan.spent === 50 + 400 + 50 && plan.coins === 0 && plan.credits.length === 3, "each mission once at the table's reward, a drop of 5 to 25, nothing in the future or before 2025; coins never below zero", JSON.stringify(plan));
   const from = T.sinceImport("2026-11-24T08:00:00Z");
   chk(from === "2026-11-23" && T.creditOf("mission", "daily:2026-11-23", { from, nowMs: now }) && !T.creditOf("mission", "daily:2026-11-22", { from, nowMs: now })
     && T.creditOf("mission", "weekly:2026-11-23", { from, nowMs: now }).coins === 50 && T.creditOf("mission", "monthly:2026-11", { from, nowMs: now }).coins === 200
@@ -153,7 +153,7 @@ console.log("\n## C. The site's source");
   const guide = read("src/_includes/partials/guide/supply-depot.md");
   const sec = guide.slice(guide.indexOf("## Trading Post"));
   chk(/\{% if site\.accounts\.enabled %\}\n## Trading Post/.test(guide) && /\{% endif %\}\s*$/.test(sec), "the guide's section, only with accounts");
-  chk(/ever sold for money/.test(sec) && /friends only/.test(sec) && /My beret is never traded/.test(sec) && /24 hours/.test(sec) && /5 listings/.test(sec) && !DASH.test(sec), "and it says how it works, with the rules' own numbers, without a dash");
+  chk(/ever sold for money/.test(sec) && /friends only/.test(sec) && !/beret/i.test(sec) && /24 hours/.test(sec) && /5 listings/.test(sec) && !DASH.test(sec), "and it says how it works, with the rules' own numbers, without a dash");
   const priv = read("src/privacy.md");
   const para = (priv.match(/\*\*The Trading Post\.\*\*[^\n]+/) || [""])[0];
   chk(para && priv.indexOf(para) > priv.indexOf('id="if-you-sign-in"') && priv.indexOf(para) < priv.indexOf("{% endif %}## Cookies") && /codename and rank/.test(para) && /once/.test(para) && /friends only/.test(para) && !DASH.test(para),
@@ -346,12 +346,16 @@ if (B && built && API) {
     /* A listing's sheet. */
     await p.click('[data-listing="L1aaaaaaaaaaaaaa"]');
     await p.waitForSelector("#trading-sheet[open]");
+    /* Measured once the sheet has finished opening: mid-animation its
+       buttons are drawn a little smaller than they are. */
+    await p.waitForFunction(() => { const d = document.querySelector("#trading-sheet"); return !!d && d.getAnimations({ subtree: true }).every((a) => a.playState !== "running" && a.playState !== "pending"); }, null, { timeout: 5000 }).catch(() => {});
     if (width === 390 && theme === "light") {
       const facts = await p.$eval("#trading-sheet [data-sheet-facts]", (d) => [...d.children].map((r) => r.innerText.replace(/\s+/g, " ").trim()).join(" / "));
       chk((await txt(p, "#trading-sheet-title")) === "Field cap" && /Grade Standard/.test(facts) && /Wants 40 GuerillaCoin/.test(facts) && /Trader .+ BrassKestrel482/.test(facts), "a listing's sheet: the item, its grade, what is wanted, the trader", facts);
       chk(await vis(p, "#trading-take") && await vis(p, "#trading-other"), "Take it and Offer something else");
     }
-    chk(!(await layout(p)).small.length, `${tag}: the sheet's buttons are 44 px or more`, JSON.stringify((await layout(p)).small));
+    const sheetSmall = (await layout(p)).small;
+    chk(!sheetSmall.length, `${tag}: the sheet's buttons are 44 px or more`, JSON.stringify(sheetSmall));
     await shot(p, `trading-listing-${width}-${theme}`);
     if (width === 390 && theme === "light") {
       await p.click("#trading-take");

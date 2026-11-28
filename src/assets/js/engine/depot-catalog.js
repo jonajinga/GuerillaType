@@ -47,8 +47,8 @@ const DRAWN = [{"id":"frame-rope","name":"Rope frame","slot":"frame","grade":"st
   {"id":"band-sprinkles","name":"Sprinkles bandana","slot":"bandana","grade":"standard","season":"birthday"},
   {"id":"head-boonie","name":"Boonie hat","slot":"head","group":"hat","grade":"rare","season":null},
   {"id":"head-cap","name":"Field cap","slot":"head","group":"hat","grade":"standard","season":null},
-  {"id":"head-headphones","name":"Studio headphones","slot":"head","group":"hat","grade":"rare","season":null,"fits":["gorilla","female","female-tuft"]},
-  {"id":"head-headset","name":"Field headset","slot":"head","group":"hat","grade":"rare","season":null,"fits":["gorilla","female","female-tuft"]},
+  {"id":"head-headphones","name":"Studio headphones","slot":"head","group":"hat","grade":"rare","season":null},
+  {"id":"head-headset","name":"Field headset","slot":"head","group":"hat","grade":"rare","season":null},
   {"id":"head-pumpkin","name":"Jack-o'-lantern","slot":"head","group":"hat","grade":"rare","season":"halloween"},
   {"id":"head-beanie","name":"Knit beanie","slot":"head","group":"hat","grade":"standard","season":"christmas"},
   {"id":"head-party","name":"Party hat","slot":"head","group":"hat","grade":"standard","season":"newyear"},
@@ -89,7 +89,21 @@ const DRAWN = [{"id":"frame-rope","name":"Rope frame","slot":"frame","grade":"st
   {"id":"look-mustache-handlebar","name":"Handlebar mustache","slot":"look","group":"mustache","grade":"rare","season":null,"small":true},
   {"id":"look-mustache-field","name":"Field mustache","slot":"look","group":"mustache","grade":"standard","season":null,"small":true},
   {"id":"look-mustache-thin","name":"Thin mustache","slot":"look","group":"mustache","grade":"standard","season":null,"small":true},
-  {"id":"look-sideburns","name":"Sideburns","slot":"look","group":"sideburns","grade":"standard","season":null,"small":true,"fits":["gorilla","female","female-tuft","chimpanzee"]}];
+  {"id":"look-sideburns","name":"Sideburns","slot":"look","group":"sideburns","grade":"standard","season":null,"small":true,"fits":["gorilla","female","female-tuft","chimpanzee"]},
+  {"id":"face-halfmoon","name":"Half-moon reading glasses","slot":"face","group":"eyes","grade":"standard","season":null},
+  {"id":"face-hearts","name":"Heart glasses","slot":"face","group":"eyes","grade":"standard","season":"valentine"},
+  {"id":"face-quill","name":"Quill behind the ear","slot":"face","group":"ear","grade":"standard","season":null},
+  {"id":"face-earring","name":"Key cap earring","slot":"face","group":"ear","grade":"standard","season":null},
+  {"id":"head-jungle","name":"Jungle hat","slot":"head","group":"hat","grade":"standard","season":null},
+  {"id":"head-helmet","name":"Helmet with leaves","slot":"head","group":"hat","grade":"rare","season":null},
+  {"id":"head-goggles","name":"Goggles, pushed up","slot":"head","group":"hat","grade":"rare","season":null},
+  {"id":"head-eyeshade","name":"Green eyeshade","slot":"head","group":"hat","grade":"standard","season":null},
+  {"id":"head-straw","name":"Straw hat","slot":"head","group":"hat","grade":"standard","season":null},
+  {"id":"head-antlers","name":"Antler headband","slot":"head","group":"hat","grade":"standard","season":"christmas"},
+  {"id":"head-beret-owner","name":"Red beret with a gold star","slot":"head","group":"hat","grade":"unique","season":null},
+  {"id":"head-beret-olive","name":"Olive beret","slot":"head","group":"hat","grade":"rare","season":null},
+  {"id":"head-beret-navy","name":"Navy beret","slot":"head","group":"hat","grade":"rare","season":null},
+  {"id":"head-beret-sand","name":"Sand beret","slot":"head","group":"hat","grade":"rare","season":null}];
 
 const FLAGS = COUNTRIES.map(([cc, name, the]) => ({ id: `flag-cc-${cc}`, name: `Flag of ${the ? "the " : ""}${name}`, slot: "flag", group: "flag", grade: "standard", season: null, country: cc }));
 

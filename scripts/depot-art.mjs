@@ -17,7 +17,7 @@
 // picture that wears the item sets (lib/og/outfit.js). Every other color
 // is the item's own and fixed (plans/boards.md, "GuerillaCoin and the
 // Supply Depot", lists them).
-import { writeFileSync } from "node:fs";
+import { writeFileSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as D from "../art/depot/draw.mjs";
@@ -25,9 +25,14 @@ import { lensesOn } from "../art/depot/glasses.mjs";
 import { CHARACTERS as DRAWN } from "../art/primates/draw.mjs";
 import { SITE_IDS } from "./character-art.mjs";
 import { FLAG_PREFIX } from "../lib/og/flags.js";
+import { Ctx, compactSvg } from "../art/parts/geom.mjs";
+import { anchors as headAnchors } from "../art/phase1/heads.mjs";
+import { FACE_ITEMS, HEADGEAR as HATS_1, HAT_SEAT } from "../art/phase1/items.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const ART_JS = join(ROOT, "lib/og/depot-art.js");
+export const ANCHORS_JS = join(ROOT, "lib/og/depot-anchors.js");
+export const ITEMS_DIR = join(ROOT, "lib/og/depot-items");
 export const CATALOG_JS = join(ROOT, "src/assets/js/engine/depot-catalog.js");
 
 /* The seed placeholder: every id in a fragment carries it, and the
@@ -69,8 +74,8 @@ function inline(svg) {
  * ---------------------------------------------------------------- */
 
 /* Grades as the board sets them (art/depot/sheets.mjs): Standard, Rare,
-   Unique, Revolutionary. Only Standard items are sold in this release;
-   the others are drawn but not offered (plans/guerrilla-theme.md). */
+   Unique, Revolutionary. Standard, Rare and Unique are sold, all at
+   once; Revolutionary is earned only (engine/depot.js, SOLD_GRADES). */
 const GEAR_GRADE = {
   tags: "standard", compass: "rare", scarf: "standard", shemagh: "rare",
   "strap-olive": "standard", "strap-coyote": "standard", "antenna-whip": "rare", "antenna-pennant": "rare",
@@ -167,8 +172,72 @@ for (const [k, g] of Object.entries(D.GEAR)) {
     const eyes = DRAWN[key].eyes;
     if (Array.isArray(eyes) && eyes.length === 2) byWho[site] = inline(g.perHead(lensesOn(eyes), S));
   }
-  art[id] = { ...art[id], byWho };
+  /* The three gorillas have two eyes now (the mark's, L2): the second
+     eye left of the first, an eye's width apart (lib/og/picture.js,
+     FAR_EYES). */
+  const gorillaEyes = (dy) => [{ cx: 362.93, cy: 154.84 + dy, w: 13.5, tilt: -8 }, { cx: 390.15, cy: 154.84 + dy, w: 14.85, tilt: -8 }];
+  for (const [site, dy] of [["gorilla", 0], ["female", 0.5], ["female-tuft", 0.5]]) byWho[site] = inline(g.perHead(lensesOn(gorillaEyes(dy)), S));
+  art[id] = { ...art[id], draw: byWho.gorilla, byWho };
 }
+
+/* ---------------------------------------------------------------- *
+ * Phase 1 (approved November 28, 2026; art/phase1, "The heads,       *
+ * phase 1"): every face item and hat drawn anew for all six heads,   *
+ * each on that head's own eyes, ear and mouth. Items people own keep *
+ * their ids, grades and slots and take the new drawing; the new      *
+ * items (the berets, decision C2; the quill and the earring on every *
+ * head, C6; and the other new hats and glasses) join with their       *
+ * grades. The drawings are on the art's 96 grid, set into the mark's *
+ * 512 units here, in the picture's own ink and paper.                *
+ * ---------------------------------------------------------------- */
+/* The heads, and the art's head whose eyes, ear and mouth each one has
+   (the two orangutans share their eyes in the site, as the two female
+   gorillas share theirs). A head whose drawing would be another's points
+   to it: "=<head>" (lib/og/outfit.js follows it). */
+const HEAD_OF = { gorilla: "gorilla", female: "gorilla-female", "female-tuft": "gorilla-female-tuft", orangutan: "orangutan-warm", "orangutan-pads": "orangutan-warm", chimpanzee: "chimpanzee" };
+const TO_512 = (body) => `<g transform="matrix(4.5 0 0 4.5 40.5 40)">${body}</g>`;
+const INK_PAPER = { ink: "var(--ink-c)", paper: "var(--paper-c)", dark: false };
+/* At the picture's large size (96 px across 268 of the mark's units) a
+   unit of the art's grid is about 1.6 px. */
+const PPU = 1.6;
+function drawn(item, perHead = true) {
+  const byWho = {};
+  let defs = "";
+  for (const [site, head] of Object.entries(perHead ? HEAD_OF : { gorilla: "gorilla" })) {
+    const ctx = new Ctx(`p1${item.id.replace(/[^a-z0-9]/g, "")}`);
+    const body = item.draw(ctx, { ...INK_PAPER, keyline: item.layer === "over" }, headAnchors(head), PPU);
+    const svg = inline(compactSvg(`${ctx.defs.length ? `<defs>${ctx.defs.join("")}</defs>` : ""}${TO_512(body)}`, 2));
+    const same = Object.entries(byWho).find(([, v]) => v.replace(/p1[a-z0-9]+\d+-/g, "") === svg.replace(/p1[a-z0-9]+\d+-/g, ""));
+    byWho[site] = same ? `=${same[0]}` : svg;
+  }
+  return { draw: byWho.gorilla, defs, byWho: perHead ? byWho : undefined };
+}
+const NEW_GRADE = {
+  halfmoon: "standard", hearts: "standard", quill: "standard", earring: "standard",
+  jungle: "standard", helmet: "rare", goggles: "rare", eyeshade: "standard", straw: "standard", antlers: "standard",
+  "beret-owner": "unique", "beret-olive": "rare", "beret-navy": "rare", "beret-sand": "rare",
+};
+const NEW_NAME = { "beret-owner": "Red beret with a gold star" };
+const FACE_PLACE = { aviators: "eyes", round: "eyes", halfmoon: "eyes", hearts: "eyes", "monocle-brass": "eyes", "monocle-silver": "eyes", quill: "ear", earring: "ear" };
+for (const it of FACE_ITEMS) {
+  const id = `face-${it.id}`, d = drawn(it);
+  const old = items.find((x) => x.id === id);
+  if (!old) items.push({ id, name: NEW_NAME[it.id] || it.name, slot: "face", group: FACE_PLACE[it.id], grade: NEW_GRADE[it.id], season: it.season || null });
+  art[id] = { kind: "gear", layer: it.layer === "over" ? "hat" : "face", at: null, defs: "", draw: d.draw, byWho: d.byWho };
+}
+/* A hat sits on the bandana's band, which every head shares, so one
+   drawing fits all six; the headphones and the headset reach the ear
+   and the mouth, and the party hat stands on each head's own crown
+   (art/phase1/items.mjs, HAT_SEAT), so they are drawn for each head. */
+const HAT_PER_HEAD = new Set(["headphones", "headset"]);
+for (const it of HATS_1) {
+  const id = `head-${it.id}`, d = drawn(it, HAT_PER_HEAD.has(it.id) || HAT_SEAT[it.id] === "crown");
+  const old = items.find((x) => x.id === id);
+  if (old) delete old.fits;      // drawn for every head now, headphones too
+  else items.push({ id, name: NEW_NAME[it.id] || it.name, slot: "head", group: "hat", grade: NEW_GRADE[it.id], season: it.season || null });
+  art[id] = { kind: "gear", layer: "hat", under: "", defs: "", draw: d.draw, ...(d.byWho ? { byWho: d.byWho } : {}) };
+}
+for (const it of items) if (!it.grade) throw new Error(`depot-art: no grade for ${it.id}`);
 
 /* The coin and the grade marks, for the Depot's cards. */
 const coin = inline(D.coinSvg(16).replace(/^<svg[^>]*>|<\/svg>$/g, "").replace(/coin-\d+/g, "coin"));
@@ -222,6 +291,28 @@ export const GRADE_SVG = Object.freeze(${j(grades)});
 `;
 }
 
+/* The anchors and the seed alone, for outfit-core.js, which must not
+   load every drawing. */
+export function anchorsSource() {
+  return `/* Where each character's eye, mouth and cheek sit against the mark's,
+   and the seed placeholder: lib/og/depot-art.js's ANCHORS and SEED, alone,
+   for lib/og/outfit-core.js. Written by scripts/depot-art.mjs; do not edit
+   by hand, scripts/check-depot.mjs fails if this drifts. */
+
+export const SEED = ${j(S)};
+
+export const ANCHORS = Object.freeze(${j(anchors)});
+`;
+}
+
+/* Each item's drawing as its own file, for lib/og/outfit-lazy.js: a
+   picture loads only what it wears. */
+export function itemSources() {
+  return Object.fromEntries(Object.entries(art).map(([id, a]) => [`${id}.js`, `/* ${id}: its drawing, as in lib/og/depot-art.js. Written by scripts/depot-art.mjs. */
+export default Object.freeze(${j(a)});
+`]));
+}
+
 export function catalogSource() {
   return `/* The Supply Depot's catalog (plans/guerrilla-theme.md, "The Supply
    Depot's catalog" and "The Trading Post": four grades). Written by
@@ -256,5 +347,10 @@ export const SEASON_NAMES = Object.freeze(${j(SEASONS)});
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(ART_JS, artSource());
   writeFileSync(CATALOG_JS, catalogSource());
+  writeFileSync(ANCHORS_JS, anchorsSource());
+  mkdirSync(ITEMS_DIR, { recursive: true });
+  const files = itemSources();
+  for (const f of readdirSync(ITEMS_DIR)) if (!files[f]) rmSync(join(ITEMS_DIR, f));
+  for (const [f, src] of Object.entries(files)) writeFileSync(join(ITEMS_DIR, f), src);
   console.log("wrote", ART_JS, "and", CATALOG_JS, `(${items.length} drawn items, and the country flags of engine/countries.js)`);
 }

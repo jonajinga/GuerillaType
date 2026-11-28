@@ -3,8 +3,8 @@
 
    Your GuerillaCoin, worked out from the open profile (engine/depot.js,
    through social/my-outfit.js, which keeps the missions seen done), and
-   the gear on sale today: Standard grade, and holiday gear in its
-   season. Each card draws the item on your own character, face and
+   the gear on sale today: Standard, Rare and Unique, and holiday gear in
+   its season. Each card draws the item on your own character, face and
    bandana when your picture is one, else on the gorilla. Buy asks once
    more in a dialog; asking twice buys once. Drawn again after every save
    of the profile (a run in another tab, a sync). */

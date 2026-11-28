@@ -63,11 +63,13 @@ export { ITEMS, SEASON_NAMES };
    Post"). The catalog's first draft priced by rarity, common 50,
    uncommon 150, rare 400 and legendary 1,000; the four grades take
    those places: Standard 50, Rare 150, Unique 400. Revolutionary gear is
-   earned by feats and never sold, so it has no price. Only Standard
-   items are sold in this release. */
+   earned by feats and never sold, so it has no price. Standard, Rare and
+   Unique are all on sale at once, with no rotation (the owner's answer
+   C5 and D1, notes/decisions-2026-11-24.md); holiday gear only in its
+   season. */
 export const PRICES = Object.freeze({ standard: 50, rare: 150, unique: 400, revolutionary: null });
 export const GRADE_NAMES = Object.freeze({ standard: "Standard", rare: "Rare", unique: "Unique", revolutionary: "Revolutionary" });
-export const SOLD_GRADES = Object.freeze(["standard"]);
+export const SOLD_GRADES = Object.freeze(["standard", "rare", "unique"]);
 export const REWARDS = Object.freeze({ daily: 10, weekly: 50, monthly: 200, annual: 1000, campaign: 100 });
 export const DROP_MIN = 5, DROP_MAX = 25;
 
@@ -88,9 +90,11 @@ export const MAX_GEAR = 4;
 
 export const itemById = (id) => ITEMS.find((it) => it.id === id) || null;
 export const priceOf = (it) => (it && PRICES[it.grade] != null ? PRICES[it.grade] : null);
-/* The owner's beret is the owner's alone (CLAUDE.md): never in the
-   catalog, and refused here by name should one ever be added. */
-export const neverSold = (it) => !it || /beret/i.test(it.id) || /beret/i.test(it.name);
+/* Nothing in the catalog is held back by name: the owner's red and gold
+   beret joined the Depot as a Unique item, and the olive, navy and sand
+   berets are sold and traded like any other (the owner's answer C2,
+   November 24, 2026). Only a missing item is never sold. */
+export const neverSold = (it) => !it;
 
 /* ---------------------------------------------------------------- *
  * Seasons (plans/guerrilla-theme.md, "Decisions made in the owner's  *
@@ -147,8 +151,8 @@ export const SEASON_WHEN = Object.freeze({
   valentine: "February 7 to 14", lunar: "the first fifteen days of Lunar New Year", birthday: "November 12 to 18",
 });
 
-/* Is the item sold on `date`? Standard grade, in season if it has one,
-   and never the beret. */
+/* Is the item sold on `date`? A grade that is sold (not Revolutionary),
+   and in season if it has one. */
 export function forSale(it, date = new Date()) {
   if (!it || neverSold(it) || !SOLD_GRADES.includes(it.grade) || priceOf(it) == null) return false;
   return !it.season || inSeason(it.season, date);

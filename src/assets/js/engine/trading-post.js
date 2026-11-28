@@ -36,11 +36,10 @@ export const GRADES = Object.freeze(["standard", "rare", "unique", "revolutionar
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 
-/* May this item change hands? It must be in the catalog, and it is never
-   the owner's beret (CLAUDE.md: the owner's alone, never chosen or sent
-   by anyone else), whatever it is called. */
+/* May this item change hands? It must be in the catalog (the berets
+   included, since the owner's answer C2 of November 24, 2026). */
 export function tradable(id) {
-  if (typeof id !== "string" || /beret/i.test(id)) return false;
+  if (typeof id !== "string") return false;
   const it = itemById(id);
   return !!it && !neverSold(it);
 }
@@ -127,7 +126,7 @@ export const sinceImport = (importedAt) => dayBefore(String(importedAt).slice(0,
    mission and campaign ids the ledger counts (counted now and banked);
    `drops` profile.depot.drops. The service keeps:
      items    each item in the catalog sold in the Depot (Standard
-              grade), never the beret, with when it was bought (no later
+              grade), with when it was bought (no later
               than now)
      credits  each mission id and drop that passes creditOf from
               IMPORT_FROM, at the table's reward

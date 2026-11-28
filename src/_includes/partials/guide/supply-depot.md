@@ -6,7 +6,7 @@ Missions, campaigns and supply drops earn **GuerillaCoin**. Coins are earned, ne
 
 **Supply drops.** Now and then after a good run, a crate on the results card holds 5 to 25 coins, at most once a day. A good run is a personal best, or a run at your usual speed or faster at 96% accuracy or better, of at least 20 words. The run itself decides how many coins the crate holds, so running the same test again cannot change it. With reduced motion turned on, the crate is shown open and nothing moves.
 
-**Buying.** Standard gear costs 50 coins. Holiday gear is sold only in its season, such as Thanksgiving week or December 1 to 26. Buy asks once more before it spends anything, and you buy each item once. Gear of the rarer grades, backgrounds, cursors, nameplates and personal best effects come later.
+**Buying.** Standard gear costs 50 coins, Rare gear 150, and Unique gear 400. Holiday gear is sold only in its season, such as Thanksgiving week or December 1 to 26. Buy asks once more before it spends anything, and you buy each item once. Backgrounds, cursors, nameplates and personal best effects come later.
 
 **Country flags.** The Supply Depot sells the flag of every country and territory in the ISO 3166-1 list, Standard grade, at 50 coins each. Press Country flags in the Depot, then type a name to find one. A country flag flies on your picture in place of a camp flag. A flag says nothing about where you live: anyone may fly any flag, and none is shown unless you put it on.{% if site.accounts.enabled %} While you wear one, a small flag shows beside your codename wherever it is shown. Turn off Show my flag beside my codename, in the Cache, to show none.{% endif %}
 
@@ -26,7 +26,7 @@ The [Trading Post](/you/trading-post/), in You beside the Supply Depot and your 
 
 **The trade.** Both sides confirm: the trader by listing or countering, and you by pressing Trade. The account service then swaps the items and coins at once, all together or not at all, after checking that each side still owns what it gives.
 
-**Grades.** Every item carries its grade's mark: Standard, Rare, Unique or Revolutionary. Only Standard gear is sold in the Supply Depot for now, so most gear traded is Standard. A Unique item will show its number in its run, such as 14 of 250, once numbered runs come. My beret is never traded.
+**Grades.** Every item carries its grade's mark: Standard, Rare, Unique or Revolutionary. Standard, Rare and Unique gear is sold in the Supply Depot; Revolutionary gear will be earned by feats, never sold. A Unique item will show its number in its run, such as 14 of 250, once numbered runs come.
 
 **Turning it off.** Nothing of yours is listed until you list it, and Withdraw the listing takes it down at once. The privacy page says what the account service keeps.
 {% endif %}

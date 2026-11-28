@@ -120,8 +120,9 @@ async function draw(id, worn = []) {
   const p = parseServedPicture(id);
   if (!p) return null;
   if (p.kind === "mark" && worn.length) {
-    const { outfitSvg } = await import("../og/outfit.js");
-    return { t: "svg", v: outfitSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, worn, size: 28, seed: "youo" }) };
+    /* Only the worn items' drawings load (lib/og/outfit-lazy.js). */
+    const { outfitSvgLazy } = await import("../og/outfit-lazy.js");
+    return { t: "svg", v: await outfitSvgLazy({ cut: p.cut, face: p.face, band: p.band, who: p.who, worn, size: 28, seed: "youo" }) };
   }
   if (p.kind === "owner") return { t: "svg", v: ownerSvg({ size: 28, idSeed: "you-", base: p.base }) };
   if (p.kind === "mark") return { t: "svg", v: markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 28, idSeed: "you-" }) };

@@ -34,10 +34,11 @@
     <figcaption class="picture-page__name" id="picture-name" aria-live="polite">None</figcaption>
   </figure>
   {%- if site.accounts.enabled %}
-  {#- The owner's account (22 November 2026): its picture is the beret,
-      which nobody else can have, so pages/picture-boot.js shows this line
+  {#- The owner's account (22 November 2026): its picture is the owner's
+      own, which nobody else can choose (the beret itself is sold in the
+      Depot since release 194), so pages/picture-boot.js shows this line
       and hides the choices. -#}
-  <p class="picture-page__alone" id="picture-alone" hidden>The beret is yours alone. It sits on the head you choose below.</p>
+  <p class="picture-page__alone" id="picture-alone" hidden>This picture is yours alone. Its beret sits on the head you choose below.</p>
   {%- endif %}
 
   <fieldset class="picture-page__set" data-picture-choices>

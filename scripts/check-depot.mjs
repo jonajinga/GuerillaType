@@ -6,9 +6,10 @@
      A. The drawings and the catalog: lib/og/depot-art.js and
         engine/depot-catalog.js are what scripts/depot-art.mjs writes
         from art/depot/; every item has a drawing, a slot and a grade.
-     B. The catalog on sale: only Standard grade, on every day of two
-        years; no Rare, Unique or Revolutionary item, and never the
-        beret; holiday gear only in its season (the season dates of
+     B. The catalog on sale: Standard, Rare and Unique, all at once with
+        no rotation (the owner's answer C5 and D1), on every day of two
+        years; never a Revolutionary item; every item of a sold grade
+        out of season is on sale every day; holiday gear only in its season (the season dates of
         plans/guerrilla-theme.md); every price by its grade.
      C. The ledger: earned is the reward of each mission and campaign
         done, once, counted from the profile; a purchase spends its
@@ -41,7 +42,7 @@
         BASE_URL=http://127.0.0.1:8765 node scripts/check-depot.mjs
    DEPOT_SHOTS=<dir> also saves screenshots. */
 
-import { existsSync, readFileSync, mkdirSync } from "node:fs";
+import { existsSync, readFileSync, mkdirSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as D from "../src/assets/js/engine/depot.js";
@@ -49,10 +50,11 @@ import * as M from "../src/assets/js/engine/missions.js";
 import { mergeRemote } from "../src/assets/js/sync/merge.js";
 import { localDayIso } from "../src/assets/js/util/format.js";
 import { outfitSvg, LARGE_PX } from "../lib/og/outfit.js";
+import { outfitSvgLazy } from "../lib/og/outfit-lazy.js";
 import { DEPOT_ART } from "../lib/og/depot-art.js";
 import { flagSrc } from "../lib/og/flags.js";
 import { CHARACTERS } from "../lib/og/picture.js";
-import { artSource, catalogSource, ART_JS, CATALOG_JS } from "./depot-art.mjs";
+import { artSource, catalogSource, anchorsSource, itemSources, ART_JS, CATALOG_JS, ANCHORS_JS, ITEMS_DIR } from "./depot-art.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -69,6 +71,21 @@ const dayStr = (d) => localDayIso(d);
 /* ---------------------------------------------------------------- A */
 console.log("\n## A. The drawings and the catalog");
 chk(readFileSync(ART_JS, "utf8") === artSource(), "lib/og/depot-art.js is what scripts/depot-art.mjs writes from art/depot/");
+{
+  const want = itemSources(), have = readdirSync(ITEMS_DIR);
+  const off = [...new Set([...Object.keys(want), ...have])].filter((f) => !want[f] || !have.includes(f) || readFileSync(join(ITEMS_DIR, f), "utf8") !== want[f]);
+  chk(readFileSync(ANCHORS_JS, "utf8") === anchorsSource() && !off.length, "lib/og/depot-anchors.js and every item's own file in lib/og/depot-items/ are what scripts/depot-art.mjs writes (release 194)", off.slice(0, 5).join(", "));
+  /* The header's and a person's picture load only what is worn
+     (outfit-lazy.js): every item on every head, drawn the same as with
+     the whole catalog. */
+  const norm = (x) => x.replace(/z\d+(-\d+)?/g, "z");
+  let differ = [];
+  for (const who of ["gorilla", "female", "female-tuft", "orangutan", "orangutan-pads", "chimpanzee"]) for (const it of D.ITEMS.filter((x) => !x.country)) for (const size of [28, 128]) {
+    const o = { cut: "head", who, worn: [it.id], size, seed: "z" };
+    if (norm(outfitSvg(o)) !== norm(await outfitSvgLazy(o))) differ.push(`${it.id} on ${who} at ${size}`);
+  }
+  chk(!differ.length, "a picture that loads only its worn items draws them as the whole catalog does", differ.slice(0, 5).join(", "));
+}
 chk(readFileSync(CATALOG_JS, "utf8") === catalogSource(), "engine/depot-catalog.js is what scripts/depot-art.mjs writes");
 /* A country flag's drawing is its own file (lib/og/flags.js); check-flags
    holds those to the ISO list. */
@@ -84,16 +101,25 @@ for (let d = new Date(2026, 0, 1); d < new Date(2028, 0, 1); d = new Date(d.getF
   const on = D.catalogNow(d);
   soldDays += on.length ? 1 : 0;
   for (const it of on) {
-    if (it.grade !== "standard" || D.neverSold(it) || D.priceOf(it) !== 50) soldWrong.push(`${dayStr(d)} ${it.id}`);
+    if (!["standard", "rare", "unique"].includes(it.grade) || D.neverSold(it) || D.priceOf(it) !== { standard: 50, rare: 150, unique: 400 }[it.grade]) soldWrong.push(`${dayStr(d)} ${it.id}`);
     if (it.season && !D.inSeason(it.season, d)) seasonWrong.push(`${dayStr(d)} ${it.id}`);
   }
-  for (const it of D.ITEMS.filter((x) => x.season && x.grade === "standard")) {
-    if (D.inSeason(it.season, d) !== on.includes(it)) seasonWrong.push(`${dayStr(d)} ${it.id} missing`);
+  for (const it of D.ITEMS.filter((x) => x.grade !== "revolutionary")) {
+    const want = !it.season || D.inSeason(it.season, d);
+    if (want !== on.includes(it)) (it.season ? seasonWrong : soldWrong).push(`${dayStr(d)} ${it.id} missing`);
   }
 }
-chk(!soldWrong.length && soldDays === 730, "on every day of 2026 and 2027, only Standard gear at 50, never the beret", soldWrong.slice(0, 5).join(", "));
+const sold = new Set(D.catalogNow(new Date(2026, 6, 4)).map((it) => it.grade));
+chk(!soldWrong.length && soldDays === 730, "on every day of 2026 and 2027, every Standard, Rare and Unique item out of season at 50, 150 and 400, and no Revolutionary item", soldWrong.slice(0, 5).join(", "));
+chk(sold.has("standard") && sold.has("rare") && sold.has("unique"), "Standard, Rare and Unique gear are on sale together", [...sold].join(", "));
 chk(!seasonWrong.length, "holiday gear is sold on the days of its season, and only then", seasonWrong.slice(0, 5).join(", "));
-chk(!D.ITEMS.some((it) => /beret/i.test(it.id + it.name)) && D.neverSold({ id: "head-beret", name: "Beret" }), "the beret is in no catalog and is refused by name");
+/* The berets join the Depot (the owner's answer C2, November 24, 2026):
+   the red and gold beret Unique at 400, the olive, navy and sand berets
+   Rare at 150; none is held back by name. */
+const beret = (id) => D.ITEMS.find((it) => it.id === id);
+chk(beret("head-beret-owner")?.grade === "unique" && D.priceOf(beret("head-beret-owner")) === 400
+  && ["head-beret-olive", "head-beret-navy", "head-beret-sand"].every((id) => beret(id)?.grade === "rare" && D.priceOf(beret(id)) === 150)
+  && !D.neverSold(beret("head-beret-owner")) && D.neverSold(null), "the berets are in the catalog: the red and gold one Unique at 400, three Rare at 150; none refused by name");
 chk(D.PRICES.standard === 50 && D.PRICES.rare === 150 && D.PRICES.unique === 400 && D.PRICES.revolutionary === null, "prices by grade: Standard 50, Rare 150, Unique 400, Revolutionary never sold");
 const S = (iso) => { const [y, m, dd] = iso.split("-").map(Number); return new Date(y, m - 1, dd); };
 const seasonCases = [
@@ -138,7 +164,8 @@ const b2 = D.buy(b1.profile, item.id, NOW);
 chk(b1.ok && b2.ok && b2.reason === "owned" && D.ledgerOf(b2.profile, NOW).balance === want - 50 && D.ledgerOf(b2.profile, NOW).bought.length === 1, "a purchase spends its price once, however often it is asked");
 const poor = practice(0, { today: false });
 chk(D.buy(poor, item.id, NOW).reason === "short" && D.ledgerOf(poor, NOW).balance === 0, "with too few coins the purchase is refused, and nothing is spent");
-chk(D.buy(P, D.ITEMS.find((it) => it.grade === "unique").id, NOW).reason === "not-sold" && D.buy(P, "head-beanie", NOW).reason === "not-sold" && D.buy(P, "nothing", NOW).reason === "unknown", "a Unique item, holiday gear out of season, and an unknown id are not sold");
+const uniq = D.ITEMS.find((it) => it.grade === "unique" && !it.season), bu = D.buy(P, uniq.id, NOW);
+chk((bu.ok || bu.reason === "short") && D.buy(P, "head-beanie", NOW).reason === "not-sold" && D.buy(P, "nothing", NOW).reason === "unknown", "a Unique item is sold (refused only for too few coins); holiday gear out of season and an unknown id are not", `${uniq.id}: ${bu.ok ? "bought" : bu.reason}`);
 const over = { ...P, depot: { bought: Object.fromEntries(D.ITEMS.filter((it) => it.grade === "standard").map((it) => [it.id, { at: "2026-11-01T00:00:00Z", price: 50 }])), banked: {}, drops: {} } };
 chk(D.ledgerOf(over, NOW).balance === 0, "spending more than was earned (two devices at once) leaves the balance at zero, never below");
 const banked = D.bankInto(P, NOW);
@@ -238,7 +265,7 @@ if (built) {
   chk(/id="?guerillacoin"?/.test(guideHtml), "the guide's section, with its anchor");
   const changes = readFileSync(join(SITE, "changelog/index.html"), "utf8");
   chk(API ? /reach your other devices with your profile/.test(changes) : !/Signed in, your coins/.test(changes), "What's new names other devices only with accounts");
-  chk(existsSync(join(SITE, "assets/js/og/outfit.js")) && existsSync(join(SITE, "assets/js/og/depot-art.js")), "the drawing modules are served");
+  chk(["outfit.js", "outfit-core.js", "outfit-lazy.js", "depot-art.js", "depot-anchors.js", "depot-items/head-beret-owner.js"].every((f) => existsSync(join(SITE, "assets/js/og", f))), "the drawing modules are served, and each item's own file");
 }
 
 /* ---------------------------------------------------------------- G-I */
@@ -314,26 +341,27 @@ if (B && built) {
         /* Country flags are on their own list (check-flags), not cards. */
         return { balance: d.ledgerOf(getActive()).balance, sale: d.catalogNow(new Date()).filter((it) => !it.country).map((it) => it.id) };
       });
-      const got = await p.evaluate(() => {
+      const got = await p.evaluate((price) => {
         const targets = [...document.querySelectorAll(".depot-page a, .depot-page button")].filter((a) => a.getClientRects().length && !a.closest("dialog")).map((a) => { const r = a.getBoundingClientRect(); return [a.textContent.trim().slice(0, 30) || a.getAttribute("aria-label"), Math.round(r.height), Math.round(r.width)]; });
         return {
           balance: document.querySelector("[data-depot-balance]").textContent,
           cards: [...document.querySelectorAll(".depot-card")].map((c) => c.id.replace(/^item-/, "")),
           owned: !!document.querySelector("#item-frame-rope[data-owned] .depot-card__owned"),
-          names: [...document.querySelectorAll(".depot-card__buy")].every((b) => /^Buy .+ for 50 GuerillaCoin$/.test(b.getAttribute("aria-label"))),
+          names: [...document.querySelectorAll(".depot-card__buy")].every((b) => { const m = /^Buy .+ for (\d+) GuerillaCoin$/.exec(b.getAttribute("aria-label")); return !!m && Number(m[1]) === price[b.dataset.buy]; }),
           art: [...document.querySelectorAll(".depot-card__art svg")].length,
           small44: targets.filter((t) => t[1] < 44 || t[2] < 44),
           wide: document.documentElement.scrollWidth > window.innerWidth + 1,
         };
-      });
+      }, Object.fromEntries(D.ITEMS.map((it) => [it.id, D.priceOf(it)])));
       chk(got.balance === want.balance.toLocaleString("en-US") && want.balance > 0, `the Depot (${where}): the balance, from the data`, `${got.balance} ${want.balance}`);
       chk(JSON.stringify(got.cards.slice().sort()) === JSON.stringify(want.sale.slice().sort()) && got.art === got.cards.length, "a card, drawn, for every item on sale today, and no other", `${got.cards.length} ${want.sale.length}`);
-      chk(got.owned && got.names, "an owned item says so; every Buy names the item and its price");
+      chk(got.owned && got.names, "an owned item says so; every Buy names the item and its price by its grade (50, 150 or 400)");
       chk(!got.small44.length && !got.wide, "every target 44 px or more, and no sideways scroll", JSON.stringify(got.small44));
       await shot(p, `depot-${width}-${theme}`);
       if (theme === "light" && width === 390) {
         /* Buy from the keyboard: Tab to the first Buy, Enter, the dialog, Enter. */
         const first = await p.$eval(".depot-card__buy", (b) => b.dataset.buy);
+        const cost = D.priceOf(D.itemById(first));
         await p.focus(".depot-card__buy");
         await p.keyboard.press("Enter");
         await p.waitForSelector("#depot-confirm[open]", { timeout: 3000 }).catch(() => {});
@@ -348,11 +376,11 @@ if (B && built) {
           const st = document.getElementById("depot-status");
           return { owns: d.owns(getActive(), id), status: st.hidden ? "" : st.textContent, role: st.getAttribute("role"), balance: d.ledgerOf(getActive()).balance, focus: document.activeElement && document.activeElement.closest(".depot-card") && document.activeElement.closest(".depot-card").id };
         }, first);
-        chk(res.owns && /^Bought: .+ GuerillaCoin left\. It is in your cache, ready to wear\.$/.test(res.status) && res.role === "status" && res.balance === want.balance - 50, "bought: owned, 50 spent, the status line says so", JSON.stringify(res));
+        chk(res.owns && /^Bought: .+ GuerillaCoin left\. It is in your cache, ready to wear\.$/.test(res.status) && res.role === "status" && res.balance === want.balance - cost, "bought: owned, its price spent, the status line says so", JSON.stringify(res));
         chk(res.focus === `item-${first}`, "focus goes back to the item's card", res.focus);
         /* Asked again in the page: bought once. */
         const twice = await p.evaluate(async (id) => { const m = await import("/assets/js/social/my-outfit.js"); const r = m.buyItem(id); const d = await import("/assets/js/engine/depot.js"); const { getActive } = await import("/assets/js/profiles.js"); return { r, balance: d.ledgerOf(getActive()).balance }; }, first);
-        chk(twice.r.ok && twice.r.reason === "owned" && twice.balance === want.balance - 50, "buying it again spends nothing");
+        chk(twice.r.ok && twice.r.reason === "owned" && twice.balance === want.balance - cost, "buying it again spends nothing");
       }
       await ctx.close();
     }

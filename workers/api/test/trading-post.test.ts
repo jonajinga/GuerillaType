@@ -10,7 +10,7 @@ import { call, clearAll, signIn } from "./social-helpers.js";
    seeded once from the browser's count; listings for an item or coins,
    seen by everyone or by friends only; fixed offers, one counter; the
    swap in one batch; a cooldown on items just received; a cap on open
-   listings; the beret never traded. */
+   listings; nothing outside the catalog traded. */
 
 beforeEach(clearAll);
 
@@ -54,18 +54,20 @@ describe("the one import", () => {
       earned: [...dailies(10), "daily:2099-01-01", "bonus:1", "daily:2001-01-01"],
       drops: { [day(2)]: { n: 20 }, [day(3)]: { n: 900 } },
     });
-    // 10 dailies (100) and a drop of 20, less two Standard items (100).
+    // 10 dailies (100) and a drop of 20, less two Standard items (100)
+    // and the brass frame, Unique at 400 (every grade but Revolutionary is
+    // sold): never below zero.
     expect(v.started).toBe(true);
-    expect(v.coins).toBe(20);
-    expect(v.items.map((i: any) => i.id).sort()).toEqual(["frame-rope", "neck-tags"]);
+    expect(v.coins).toBe(0);
+    expect(v.items.map((i: any) => i.id).sort()).toEqual(["frame-brass", "frame-rope", "neck-tags"]);
     const p = await env.DB.prepare("SELECT imported_at, imported_coins, imported_items FROM trade_purses WHERE user_id = ?").bind(a.u.id).first<any>();
-    expect(p.imported_coins).toBe(20);
-    expect(p.imported_items).toBe(2);
+    expect(p.imported_coins).toBe(0);
+    expect(p.imported_items).toBe(3);
     expect(typeof p.imported_at).toBe("string");
     // A second start reads nothing: the import trusted the browser once.
     const again = await start(a, { bought: { "head-cap": { at: longAgo(3) } }, earned: dailies(300) });
-    expect(again.coins).toBe(20);
-    expect(await holdings(a)).toEqual(["frame-rope", "neck-tags"]);
+    expect(again.coins).toBe(0);
+    expect(await holdings(a)).toEqual(["frame-brass", "frame-rope", "neck-tags"]);
   });
 
   it("every later credit is checked: once each, at the table's reward, and none from before the import", async () => {
@@ -265,7 +267,7 @@ describe("ownership the service checks", () => {
     expect((await offer(b, lid, { coins: 30 })).status).toBe(200);
   });
 
-  it("refuses the beret, whatever it is called", async () => {
+  it("refuses an item outside the catalog, whatever it is called", async () => {
     const a = await signIn();
     await start(a, { bought: { "owner-beret": { at: longAgo(3) }, "head-beret": { at: longAgo(3) } }, earned: dailies(5) });
     expect(await holdings(a)).toEqual([]);
