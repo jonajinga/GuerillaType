@@ -226,6 +226,8 @@ export async function deskList(request: Request, env: Env, ctx: ExecutionContext
       n: p.id, board: p.board, title: p.title, status: p.status, labels: labelsOf(p), at: p.created_at, updated: p.updated_at,
       message: p.message_id && p.ref ? { id: p.message_id, ref: p.ref } : null,
       votes: counts.get(p.id)?.votes ?? 0, asks: counts.get(p.id)?.asks ?? 0,
+      /* Release 190: whether the owner has written a response, for Today's "votes and no response". */
+      responded: !!(p.response && p.response.trim()),
       size: sizes.get(p.id) ?? null,
       estimate: p.estimate && ESTIMATE_RE.test(p.estimate) ? p.estimate : null,
       estimatePassed: estimatePassed(p.estimate, now, true) && p.status !== "live" && p.status !== "not_planned",

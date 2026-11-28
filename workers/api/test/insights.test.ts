@@ -105,7 +105,7 @@ describe("GET /desk/insights", () => {
     expect(x.joined.find((j: any) => j.day === ago(10 * DAY).slice(0, 10)).n).toBe(1);
     expect(x.active).toEqual({ day: 1, week: 2, month: 3 });
     expect(x.totals).toEqual({
-      runs: 2, duels: 1, openDuels: 1, groups: 1, invitesUsed: 5, pushDevices: 1, boardVotes: 2,
+      runs: 2, duels: 1, openDuels: 1, groups: 1, invitesUsed: 5, pushDevices: 1, boardVotes: 2, leagues: 0,
       inbox: { race: 3, reactions: 4, runs: 4, duels: 4, suggestions: 4, posts: 4, boards: 4 },
     });
     // Newest first: the owner, b, c, d, each with the day it joined and its last sync.
