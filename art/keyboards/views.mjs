@@ -1,0 +1,182 @@
+/* The places a person's keyboard shows (the owner, November 28, 2026:
+   "only the G board looks good inside the gorilla ... We need another way
+   to smartly and in a fun way display the user's full keyboard"). Each
+   view draws the same definition through kit.mjs flat():
+
+     desk(def)        on the Quarters desk, seen from above at three
+                      quarters, in the lamp's light (room.mjs's desk)
+     live(def)        the skin of the site's on-screen keyboard, its caps
+                      from the site's own keyboardCaps() and the person's
+                      choice of shape and key count; each cap its own group
+                      so anime.js can press it
+     keymap(def)      the Stats key map in the keyboard's own colors, the
+                      misses as warm lights under the person's own keys
+     showcase(def)    the profile card's keyboard on a turning stand under
+                      a spotlight, the maker's plate on its case
+     slung(def)       on the whole figure: slung on the back on a canvas
+                      sling, peeking over the shoulder (figures.mjs)
+     rack(defs)       the Quarters wall rack, a peg for each keyboard owned
+     results(def)     the results card of a new personal best, the keys of
+                      the run's word lit in order
+     depotCard(def)   the Supply Depot card */
+
+import { flat, capsFor, colorsOf, caseBox, caseD, capRects, r2, LAYOUT_NAME, FORMS, textPath } from "./kit.mjs";
+import { keyboardCaps } from "../../src/assets/js/viz/keyboard-geometry.js";
+import { theme, fixedTones, mix } from "../tokens.mjs";
+import { legendOf } from "./kit.mjs";
+import { handsOver } from "./hands.mjs";
+
+/* ---- on the desk ----
+   In the room's units (400 by 250): the desk's top is the plank at y 140,
+   from x 176 to 304; the lamp's base at 196, 139 and its light falling to
+   the right. The board lies in front of the open book, its front edge just
+   short of the desk's edge, as wide as a real board would be beside a
+   book (60 percent about 58 units), centered right of the lamp. A board
+   seen from above at three quarters: its depth drawn at 0.45, leaning
+   back a little to the right; its front face below. roomPx: the width the
+   room is shown at, which sets the detail (a key's pitch in px). */
+export const DESK = { front: 145.4, center: 243, lampX: 214, unit: 4.2, depth: 0.45, lean: 0.16, minLeft: 210 };
+export function desk(def, { th = "light", roomPx = 800, layout } = {}) {
+  const { W, H } = capsFor(def.form || "60", layout || def.layout || "qwerty");
+  const uRoom = Math.min(DESK.unit, 88 / (W + 0.84)), px = roomPx / 400, u = uRoom * px;
+  const k = flat(def, { u, th, layout, legends: "auto", idp: `dk${def.id || ""}${roomPx}${th[0]}` });
+  const s = 1 / px, wR = k.w * s, hR = k.h * s * DESK.depth;
+  const cx = Math.max(DESK.center, DESK.minLeft + wR / 2 + 4), x0 = cx - wR / 2, y0 = DESK.front - hR - 1.6;
+  const m = `matrix(${r2(s)},0,${r2(-DESK.lean * s * DESK.depth)},${r2(s * DESK.depth)},${r2(x0 + DESK.lean * hR)},${r2(y0)})`;
+  const C = k.C, t = theme(th);
+  const id = `dkc${def.id || ""}${roomPx}${th[0]}`;
+  let out = `<path d="M${r2(x0 - 2)},${r2(DESK.front + 0.4)}H${r2(x0 + wR + 2)}L${r2(x0 + wR - 1)},${r2(DESK.front + 1.6)}H${r2(x0 + 1)}Z" fill="var(--vb-shadow)"/>`;
+  // the front face of the case, under the top's front edge
+  const fy = y0 + hR, fh = 1.8;
+  out += `<path d="M${r2(x0 + 0.6)},${r2(fy - 0.4)}H${r2(x0 + wR - 0.6)}Q${r2(x0 + wR)},${r2(fy)} ${r2(x0 + wR - 0.4)},${r2(fy + fh * 0.7)}L${r2(x0 + wR - 1.2)},${r2(fy + fh)}H${r2(x0 + 1.2)}L${r2(x0 + 0.4)},${r2(fy + fh * 0.7)}Q${r2(x0)},${r2(fy)} ${r2(x0 + 0.6)},${r2(fy - 0.4)}Z" fill="${C.two ? t.ink : C.case[2]}"/>`;
+  out += `<g transform="${m}">${k.svg}</g>`;
+  // the lamp's light on the keys: warm, strongest toward the lamp, held to the case
+  out += `<clipPath id="${id}"><path d="${caseD(k.B)}" transform="${m}"/></clipPath><g clip-path="url(#${id})" class="lamp-light"><ellipse cx="${r2(Math.max(x0 + 6, DESK.lampX + 8))}" cy="${r2(y0 + hR * 0.4)}" rx="${r2(Math.min(34, wR * 0.55))}" ry="${r2(hR * 1.1)}" fill="#FFE7A0" fill-opacity=".34"/><path d="M${r2(x0)},${r2(y0 + 0.3)}H${r2(x0 + wR)}" stroke="#FFF2BF" stroke-opacity=".7" stroke-width=".5"/></g>`;
+  return { svg: `<g class="desk-kb" data-x="${r2(x0)}" data-w="${r2(wR)}">${out}</g>`, x0, y0, w: wR, h: hR + fh };
+}
+
+/* ---- the live keyboard's skin ----
+   look: { shape, keys } as Settings > Keyboard > On-screen keyboard has
+   them. The caps are the site's own (keyboardCaps), each in a group with
+   data-key (its id, as the site's live keyboard marks them) and data-code,
+   so the page can find a key by the physical key pressed. width: the
+   drawing's width in px. */
+export function liveCaps(layout, look) {
+  const blank = layout === "blank";
+  const site = keyboardCaps(blank ? "qwerty" : layout, { shape: look.shape || "staggered", labels: "upper", keys: look.keys || "numbers" });
+  const caps = site.caps.map((c) => ({ x: c.x, y: c.y, w: c.w, h: c.h, kind: c.kind === "space" ? "s" : c.id === "_enter" ? "x" : c.kind === "char" ? "a" : "m", legend: blank ? "" : c.kind === "char" ? legendOf(c) : ({ _tab: "Tab", _caps: "Caps", "_shift-l": "Shift", "_shift-r": "Shift", _enter: "Enter", _backspace: "Back" })[c.id] || "", id: c.id, code: c.code, notch: c.notch || 0, finger: c.finger, rot: c.rot, rx: c.px, ry: c.py }));
+  // the block's own width, so the case closes in on the keys (no flat bezel past a short row)
+  return { caps, W: Math.max(...caps.map((c) => c.x + c.w)), H: Math.max(...caps.map((c) => c.y + c.h)) };
+}
+export function live(def, { th = "light", width = 720, layout = "qwerty", look = { shape: "staggered", keys: "numbers" }, state = {}, groups = true } = {}) {
+  const L = liveCaps(layout, look);
+  const u = (width - 2) / (L.W + 0.84);
+  return flat({ ...def, form: "live", _caps: L }, { u, th, layout, state, groups, idp: `lv${width}${th[0]}${Math.round(Math.random() * 1e6)}` });
+}
+
+/* ---- the Stats key map: the keyboard's own colors, the misses as warm
+   lights under the person's own keys ---- */
+export function keymap(def, { th = "light", width = 640, layout = "qwerty", misses = {} } = {}) {
+  return live(def, { th, width, layout, look: { shape: "staggered", keys: "numbers" }, state: { heat: misses }, groups: false });
+}
+
+/* ---- the profile showcase: the board on a stand, turned to three
+   quarters, a spotlight from above; the stand's angle is a variable, so
+   the page can turn it (anime.js on hover). ---- */
+export function showcase(def, { th = "light", width = 300, angle = 0, layout } = {}) {
+  const { W } = capsFor(def.form || "60", layout || def.layout || "qwerty");
+  const u = Math.min(16, (width * 0.78) / (W + 0.84));
+  const k = flat(def, { u, th, layout, idp: `sc${def.id || ""}${th[0]}` });
+  const t = theme(th), H = Math.round(width * 0.62);
+  const cx = width / 2, base = H - 22, kx = cx - k.w / 2;
+  const turn = Math.cos((angle * Math.PI) / 180);
+  const spot = th === "dark" ? "#FFF2BF" : "#FFE7A0";
+  let s = `<defs><radialGradient id="spot${th[0]}${def.id || ""}" cx="50%" cy="0%" r="90%"><stop offset="0" stop-color="${spot}" stop-opacity="${th === "dark" ? ".34" : ".55"}"/><stop offset="1" stop-color="${spot}" stop-opacity="0"/></radialGradient></defs>`;
+  s += `<path d="M${r2(cx - 18)},0H${r2(cx + 18)}L${r2(cx + width * 0.42)},${base}H${r2(cx - width * 0.42)}Z" fill="url(#spot${th[0]}${def.id || ""})"/>`;
+  // the stand: a plinth in the theme's ink, and its shadow
+  s += `<ellipse cx="${r2(cx)}" cy="${base + 8}" rx="${r2(width * 0.36)}" ry="6" fill="${th === "dark" ? "#000" : "#1A0E06"}" fill-opacity=".18"/>`;
+  s += `<path d="M${r2(cx - width * 0.3)},${base - 4}H${r2(cx + width * 0.3)}L${r2(cx + width * 0.33)},${base + 6}H${r2(cx - width * 0.33)}Z" fill="${t.ink}"/><path d="M${r2(cx - width * 0.3)},${base - 4}H${r2(cx + width * 0.3)}" stroke="${t.paper}" stroke-opacity=".35" stroke-width="1"/>`;
+  // the board, tipped toward the viewer on the stand; the turn is a scale across
+  const tilt = 0.52, by = base - 6 - k.h * tilt;
+  s += `<g class="turn" data-cx="${r2(cx)}" transform="translate(${r2(cx)} 0) scale(${r2(turn)} 1) translate(${r2(-cx)} 0)"><path d="M${r2(kx + 2)},${r2(base - 6)}h${r2(k.w - 4)}l-2,4h${r2(-(k.w - 8))}Z" fill="${k.C.two ? t.ink : k.C.case[2]}"/><g transform="translate(${r2(kx)} ${r2(by)}) scale(1 ${tilt})">${k.svg}</g></g>`;
+  return { svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${H}" width="${width}" height="${H}">${s}</svg>`, w: width, h: H };
+}
+
+/* ---- slung on the back of the whole figure (figures.mjs slung) ----
+   The board hangs on the gorilla's back, behind the body, on a canvas
+   sling: its upper end peeks over the shoulder, the strap runs along the
+   top of the back to the neck, where the head goes over it. Never in the
+   hands, never in the body. */
+export function slung(def) {
+  return {
+    behind(ctx, t, { size }) {
+      const { W, H } = capsFor(def.form || "60", def.layout || "qwerty");
+      const len = 44, uG = len / (W + 0.84), ppu = size / 96;
+      const k = flat(def, { u: uG * ppu, th: t.dark ? "dark" : "light", legends: "none", idp: `sl${size}${t.dark ? "d" : "l"}` });
+      const sc = 1 / ppu, w = k.w * sc, h = k.h * sc;
+      // the ring that keeps it apart from the page and the fur, then the board
+      const ring = Math.max(0.9, 1.6 / ppu);
+      return `<g transform="translate(27 37) rotate(-38) translate(${r2(-w / 2)} ${r2(-h / 2)}) scale(${r2(sc)})"><path d="${caseD(k.B)}" fill="none" stroke="${t.ink}" stroke-width="${r2(ring * 2 * ppu)}"/><path d="${caseD(k.B)}" fill="none" stroke="${t.paper}" stroke-width="${r2(ring * ppu * 0.8)}"/>${k.svg}</g>`;
+    },
+    over(ctx, t, { L, size, furId }) {
+      // the canvas strap along the top of the back, under the head, and its buckle
+      const d = "M16.4,27.6C22,25.8 29,25.4 35,26.2C41,27 46.4,29.6 51,33.2";
+      let s = `<path d="${d}" fill="none" stroke="${t.dark ? "#565F33" : "#98A257"}" stroke-width="2.8" stroke-linecap="round"/>`;
+      if (L >= 1) s += `<path d="${d}" fill="none" stroke="${t.dark ? "#7C8648" : "#C2CA88"}" stroke-width=".35" stroke-dasharray=".9 .7" transform="translate(0 -.7)"/><rect x="33.6" y="24.6" width="3.4" height="3.2" rx=".6" fill="#CFA032" stroke="#8A6609" stroke-width=".4" transform="rotate(8 35.3 26.2)"/>`;
+      const id = `slc${size}${t.dark ? "d" : "l"}`;
+      return `<clipPath id="${id}f"><use href="#${furId}"/></clipPath><clipPath id="${id}r"><path d="M0,0H51.6V40H0Z"/></clipPath><g clip-path="url(#${id}f)"><g clip-path="url(#${id}r)">${s}</g></g>`;
+    },
+  };
+}
+
+/* ---- the wall rack: a peg board of six, each keyboard owned on a pair of
+   pegs, the empty pegs waiting for the next ---- */
+export function rack(defs, { th = "light", width = 360, slots = 6 } = {}) {
+  const t = theme(th), cols = 2, rows = Math.ceil(slots / cols), cw = width / cols, ch = cw * 0.42, H = rows * ch + 30;
+  let s = `<rect x="4" y="4" width="${width - 8}" height="${r2(H - 8)}" rx="6" fill="#7A5233"/><rect x="10" y="10" width="${width - 20}" height="${r2(H - 20)}" rx="4" fill="#8E6440"/>`;
+  for (let i = 0; i < 8; i++) s += `<path d="M10,${r2(14 + i * (H - 28) / 7)}C${width * 0.3},${r2(12 + i * (H - 28) / 7)} ${width * 0.6},${r2(17 + i * (H - 28) / 7)} ${width - 10},${r2(14 + i * (H - 28) / 7)}" fill="none" stroke="#6A4528" stroke-width=".8" stroke-opacity=".6"/>`;
+  for (let i = 0; i < slots; i++) {
+    const c = i % cols, r = Math.floor(i / cols), x = 16 + c * cw, y = 18 + r * ch, d = defs[i];
+    const peg = (px) => `<rect x="${r2(px - 3)}" y="${r2(y + ch - 22)}" width="6" height="7" rx="1.5" fill="#CFA032" stroke="#8A6609" stroke-width=".8"/>`;
+    if (d) {
+      const { W } = capsFor(d.form || "60", d.layout || "qwerty"), u = Math.min(13, (cw - 32) / (W + 0.84));
+      const k = flat(d, { u, th, legends: u >= 12 ? "auto" : "none", idp: `rk${i}${th[0]}` });
+      const kx = x + (cw - 32 - k.w) / 2, ky = y + ch - 22 - k.h * 0.82;
+      s += `<g class="rack-kb" data-i="${i}"><rect x="${r2(kx + 2)}" y="${r2(ky + 4)}" width="${r2(k.w)}" height="${r2(k.h * 0.82)}" rx="4" fill="#1A0E06" fill-opacity=".25"/><g transform="translate(${r2(kx)} ${r2(ky)}) scale(1 .82)">${k.svg}</g></g>` + peg(kx + k.w * 0.25) + peg(kx + k.w * 0.75);
+    } else {
+      s += peg(x + (cw - 32) * 0.3) + peg(x + (cw - 32) * 0.7) + `<rect x="${r2(x + 6)}" y="${r2(y + 8)}" width="${r2(cw - 44)}" height="${r2(ch - 34)}" rx="5" fill="none" stroke="#F2EAD6" stroke-opacity=".35" stroke-width="1.2" stroke-dasharray="4 4"/>`;
+    }
+  }
+  return { svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${r2(H)}" width="${width}" height="${Math.round(H)}">${s}</svg>`, w: width, h: H };
+}
+
+/* ---- the results card of a new personal best: the keyboard with the
+   keys of the run's word lit in order (data-order on each lit key) ---- */
+export function results(def, { th = "light", width = 420, layout = "qwerty", word = "jungle" } = {}) {
+  const L = liveCaps(layout, { shape: "staggered", keys: "numbers" });
+  const ids = [...word.toLowerCase()].map((ch) => (L.caps.find((c) => c.legend.toLowerCase() === ch) || {}).id).filter(Boolean);
+  const u = (width - 2) / (L.W + 0.84);
+  return { ...flat({ ...def, form: "live", _caps: L }, { u, th, layout, groups: true, state: { word: ids }, idp: `rs${th[0]}` }), order: ids };
+}
+
+/* ---- the Depot card's picture ---- */
+export function depotCard(def, { th = "light", width = 300, layout } = {}) {
+  const { W } = capsFor(def.form || "60", layout || def.layout || "qwerty");
+  const u = (width - 8) / (W + 0.84);
+  const k = flat(def, { u, th, layout, idp: `dp${def.id || ""}${th[0]}` });
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 ${r2(k.w + 8)} ${r2(k.h + 8)}" width="${Math.round(k.w + 8)}" height="${Math.round(k.h + 8)}">${k.svg}</svg>`;
+}
+export { LAYOUT_NAME, FORMS };
+
+/* ---- the live keyboard with the hand guide's hands resting on it ----
+   Returns the keyboard and the hands as two svgs of the same box, so a
+   page can lay the hands over the keys (and change them alone). */
+export function liveWithHands(def, { th = "light", width = 720, layout = "qwerty", look = { shape: "staggered", keys: "numbers" }, who = "gorilla", items = [], lit = null, state = {}, groups = true, accent } = {}) {
+  const k = live(def, { th, width, layout, look, state, groups });
+  const u = (width - 2) / (liveCaps(layout, look).W + 0.84);
+  const H = handsOver(k.rects, u, { who, th, items, lit, accent: accent || k.C.x[1] });
+  // the box: the keyboard and a little more, the same for every hand, the wrists running out of it
+  const pad = 4, h = Math.ceil(k.h + 1.9 * u);
+  const box = `viewBox="${-pad} ${-pad} ${Math.round(k.w + 2 * pad)} ${h + pad}" width="${Math.round(k.w + 2 * pad)}" height="${h + pad}"`;
+  return { kb: `<svg xmlns="http://www.w3.org/2000/svg" ${box}>${k.svg}</svg>`, hands: `<svg xmlns="http://www.w3.org/2000/svg" ${box} class="hands__svg">${H.svg}</svg>`, both: `<svg xmlns="http://www.w3.org/2000/svg" ${box}>${k.svg}${H.svg}</svg>`, u, k, H };
+}
