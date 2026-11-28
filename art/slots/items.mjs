@@ -1,9 +1,11 @@
 /* The two new slots as things to buy with GuerillaCoin (phase 6, E3),
    priced by grade (Standard 50, Rare 150, Unique 400).
 
-   Keyboard: the full QWERTY of phase 0b (parts/qwerty.mjs), which replaces
-   the G board in the body of a person's whole figure when worn, never in
-   the site's mark. Two keyboards are sold (60 and 75 percent); everything
+   Keyboard: the full keyboards and their add-ons. The body always holds
+   the G board (the owner, November 28, 2026); a keyboard shows on the
+   desk, as the live keyboard's skin, in a profile showcase and slung on
+   the back (art/keyboards, which adds more forms). Two keyboards were
+   first sold (60 and 75 percent); everything
    else is an add-on that needs one: keycap sets, cases, artisan keys,
    blank keycaps, a tilt stand, coiled cables and wrist rests. A keyboard
    with no add-on is ink and paper, as the logo's is.

@@ -9,8 +9,14 @@
    figure is that body, in the character's own hair (the warm orangutans'
    #B0521F kept); above it, the character's own head from phase 1, its
    face, its two eyes and its mouth. Flat ink and paper, the colored
-   mandrill's red, blue and gold kept. A keyboard (parts/qwerty.mjs) brings
-   its own wider body, as it does for the mark. */
+   mandrill's red, blue and gold kept.
+
+   The body always holds the G board (the owner, November 28, 2026: "only
+   the G board looks good inside the gorilla, I no longer want the full
+   keyboard inside the gorilla"). A person's full keyboard shows elsewhere
+   (art/keyboards); on the whole figure it may be slung on the back, on a
+   canvas sling, peeking over the shoulder (slung: a drawing from
+   art/keyboards/views.mjs, behind the body). */
 
 import { theme } from "../tokens.mjs";
 import { Ctx, path, compactSvg, mergeRuns } from "../parts/geom.mjs";
@@ -25,19 +31,20 @@ import { markBody } from "../phase0/mark.mjs";
 import { keyboard } from "../parts/keyboard.mjs";
 import { snappedKeys } from "../phase0/small.mjs";
 import { f, uid, resolve } from "../depot/items1/kit.mjs";
-import { garment, GARMENTS } from "./torso.mjs";
+import { garment, GARMENTS, ZONE } from "./torso.mjs";
 import { CASE, NOTCH } from "../parts/keyboard.mjs";
-import { qwerty, layoutFull, plateD } from "../parts/qwerty.mjs";
 import { shape, T, rr } from "../depot/items1/kit.mjs";
 import { taper } from "../parts/stroke.mjs";
 
 /* How a garment holds the board (the owner, November 28, 2026: "the
    keyboards will need to blend with these outfits"; art/STANDARD.md,
-   section 6a). The cloth goes behind the case: a dark seam where it
+   section 11). The cloth goes behind the case: a dark seam where it
    tucks under, the case's shadow on the cloth in the cloth's own shadow
    tone, folds where the case presses, a sling from the shoulder to the
-   case's corner; the G's bar shows the cloth through it. At 48 px and
-   under only the seam, the shadow and the bar remain. */
+   case's corner; the G's bar is a cut into the case (G_OUT), the cloth
+   inside it in its shadow tone, ending on the case's right edge ("For the
+   G keyboard can't we blend that?", the owner, November 28, 2026). At
+   48 px and under only the seam, the shadow and the cut remain. */
 export const STRAPS = { shirt: "leather", sweater: "leather", vest: "khaki", jacket: "leather", flak: "olive", parade: "gold" };
 /* The keycap set and case that go with each garment (the G board stays
    the theme's ink and paper, which goes with all of them). */
@@ -49,10 +56,12 @@ export const MATCH = {
   flak: { colorway: "carbon", case: "graphite", why: "carbon keys and graphite with the field green" },
   parade: { colorway: "navy", case: null, why: "navy and brass keys with the navy coat and its brass" },
 };
-function wrapBoard(key, caseD, notchD, furD, L, box) {
+function wrapBoard(key, caseD, cutD, furD, L, box, noSling = false) {
   const g = GARMENTS[key], m = g.mat, zid = uid("wz");
-  let s = `<clipPath id="${zid}"><path d="M-4,-4 H42 C43,22 47,31 54,37 C60,41.6 67,45 76,46.6 C84,47.2 92,47.6 100,47.6 V68 C76,71.6 60,71.6 44,70 C28,68.4 10,71 -4,72 Z"/></clipPath>`;
-  let on = `<path d="${caseD}" fill="@${m}.lo" transform="translate(1.6 2.2)"/>`;
+  let s = `<clipPath id="${zid}"><path d="${ZONE}"/></clipPath>`;
+  // inside the G's cut, the cloth in its shadow tone, ending on the case's right edge
+  let on = cutD ? `<clipPath id="${zid}c"><path d="${path(CASE)}"/></clipPath><path d="${cutD}" fill="@${m}.lo" clip-path="url(#${zid}c)" data-cut="1"/>` : "";
+  on += `<path d="${caseD}" fill="@${m}.lo" transform="translate(1.6 2.2)"/>`;
   on += `<path d="${caseD}" fill="none" stroke="@${m}.dk" stroke-width="${L >= 1 ? 2.4 : 3}"/>`;
   // the garment's front edge runs from the collar down to the case and goes behind it
   const fe = `M${f(62)},${f(45.6)} C${f(64)},${f(48)} ${f(Math.min(box.x1 - 2, 72))},${f(box.y0 - 2)} ${f(box.x1 - 3)},${f(box.y0 + 2)}`;
@@ -68,14 +77,20 @@ function wrapBoard(key, caseD, notchD, furD, L, box) {
   s += `<mask id="${sm}" maskUnits="userSpaceOnUse" x="-4" y="-4" width="104" height="104"><use href="#${furD}" fill="#fff" stroke="#000" stroke-width="3.2"/></mask>`;
   s += `<g mask="url(#${sm})"><g clip-path="url(#${zid})">${on}</g></g>`;
   // the sling: from the shoulder at the collar to the case's top left corner, its end under the case
-  if (L >= 1) {
+  if (L >= 1 && !noSling) {
     const b = box, st = STRAPS[key];
     const pts = [[52, 39.4], [45.4, 29.6], [Math.min(36, b.x0 + 12), Math.min(b.y0 - 3.2, 29)], [b.x0 + 3.4, b.y0 + 2.4]];
     s += `<g mask="url(#${sm})"><path d="${taper(pts, 3.6)}" fill="@${st}.ln" stroke="@${st}.ln" stroke-width="1"/>${shape(taper(pts, 3.6), T(st), { lo: [0.4, 0.8], tier: 1 })}<path d="${taper(pts.slice(0, 3), 0.5)}" fill="@${st}.hi" transform="translate(0 -.9)"/></g>`;
     s += `<path d="${rr(b.x0 + 5.6, b.y0 - 2.8, 4.2, 3.4, 0.9)}" fill="@brass" stroke="@brass.ln" stroke-width=".5"/>`;
   }
-  return { under: s, bar: notchD ? `<g clip-path="url(#${zid})">${shape(notchD, T(m), { lo: [-0.9, -1.1], tier: 1 })}</g>` : "" };
+  return { under: s };
 }
+/* The G board's own outline with a garment on: the case with the bar cut
+   into it (the mark's notch taken out), so the bar is an opening in the
+   case through which the cloth shows, never a shape laid on top. The cut
+   ends on the case's right edge, which runs on from the bar's lower corner
+   as one line, as in the bare mark. */
+export const G_OUT = [...CASE.slice(0, 7), [62.84, 46.44, 0], [50.33, 46.44, "t", Math.PI], [49.83, 46.61], [49.67, 47.11, "t", Math.PI / 2], [49.67, 54.67, "t", Math.PI / 2], [49.83, 55.17], [50.33, 55.33, "t", 0], [70.78, 55.33, 0], ...CASE.slice(9)];
 const boxOf = (x0, y0, x1, y1) => ({ x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 });
 const G_BOX = boxOf(Math.min(...CASE.map((p) => p[0])), Math.min(...CASE.map((p) => p[1])), Math.max(...CASE.map((p) => p[0])), Math.max(...CASE.map((p) => p[1])));
 
@@ -84,26 +99,23 @@ const BELOW = "M-4,-4 H42 C43,22 47,31 54,37 C60,41.6 67,45 76,46.6 C84,47.2 92,
 const ABOVE = "M42,-4 C43,22 47,31 54,37 C60,41.6 67,45 76,46.6 C84,47.2 92,47.6 100,47.6 V-4 Z";
 const u = (v) => v * 2 / 9, ux = (x) => (x - 40.5) * 2 / 9, uy = (y) => (y - 40) * 2 / 9;
 
-/* The whole figure: who, a theme, a size; kb a keyboard (qwerty), garment a torso.mjs key. */
-export function figure(who = "gorilla", th = "light", size = 256, { kb = null, kbCfg = null, garment: gkey = null, L = size < 64 ? 0 : size < 150 ? 1 : 2, blend = true } = {}) {
-  if (kbCfg && !kb) kb = qwerty(kbCfg);
+/* The whole figure: who, a theme, a size; garment a torso.mjs key; slung a keyboard on the back (art/keyboards). */
+export function figure(who = "gorilla", th = "light", size = 256, { garment: gkey = null, L = size < 64 ? 0 : size < 150 ? 1 : 2, blend = true, slung = null } = {}) {
   const t = theme(th), mctx = new Ctx(`wm${who.length}`), ctx = new Ctx(`wf${who.length}`), c = CATALOG[who], H = HEADS[c.src], ppu = size / 96;
   const hair = c.warm ? WARM : t.ink;
   // (the head's clip reaches a hair past the neckline, so no seam shows where the two meet)
-  // the body: phase 0's whole body (widened for a full keyboard), and its keys
+  // the body: phase 0's whole body and its G board (the mark's face, drawn by markBody, is not used)
   let furD = "", keys = "";
-  // the keys' own defs are kept; the mark's face, drawn by markBody, is not used
-  let kbDefs = [];
-  const wrap = (cx, tt, p) => { const m = cx.defs[0] && cx.defs[0].match(/<path id="[^"]+" d="([^"]+)"/); furD = m ? m[1] : ""; const n = cx.defs.length; keys = kb ? kb(cx, tt, p) : keyboard(cx, tt, { keys: snappedKeys(size) }); kbDefs = cx.defs.slice(n); return ""; };
-  if (kb && kb.widen) wrap.widen = kb.widen;
+  const wrap = (cx, tt) => { const m = cx.defs[0] && cx.defs[0].match(/<path id="[^"]+" d="([^"]+)"/); furD = m ? m[1] : ""; keys = keyboard(cx, tt, { keys: snappedKeys(size) }); return ""; };
   markBody(mctx, t, { cut: "whole", size, kb: wrap });
-  ctx.defs.push(...kbDefs);
   const furId = uid("fur");
   ctx.defs.push(`<path id="${furId}" d="${furD}" fill-rule="evenodd"/>`);
   const fill = (cls) => ({ ink: t.ink, skin: t.ink, hair, paper: t.paper, ...MANDRILL })[cls] || t.ink;
   const draw = (p) => `<path d="${p.subs.map((s) => path(s)).join(" ")}" fill="${fill(p.cls)}"${p.subs.length > 1 ? ' fill-rule="evenodd"' : ""}/>`;
   const below = uid("fb"), above = uid("fa");
   let s = `<clipPath id="${below}"><path d="${BELOW}"/></clipPath><clipPath id="${above}"><path d="${ABOVE}" transform="translate(-.9 .9)"/></clipPath>`;
+  // a keyboard slung on the back: behind the body, its strap over the shoulder drawn later
+  if (slung) s += slung.behind(ctx, t, { size, L, furId });
   s += `<g clip-path="url(#${below})"><use href="#${furId}" fill="${hair}"/></g>`;
   s += `<g clip-path="url(#${above})">${H.head.map(draw).join("")}${H.under.map(draw).join("")}</g>`;
   s += bandana(ctx, t, { refine: 2, ppu });
@@ -111,10 +123,10 @@ export function figure(who = "gorilla", th = "light", size = 256, { kb = null, k
   if (gkey) {
     s += resolve(garment(gkey, furD, L, furId), th);
     if (blend) {
-      const P = kbCfg ? layoutFull(kbCfg.layout || "60").plate : null;
-      const caseD = P ? plateD(P) : path(CASE), box = P ? boxOf(P.x, P.y, P.x + P.w, P.y + P.h) : G_BOX;
-      const w = wrapBoard(gkey, caseD, P ? null : path(NOTCH), furId, L, box);
-      s += resolve(w.under, th); bar = resolve(w.bar, th);
+      const w = wrapBoard(gkey, path(G_OUT), path(NOTCH), furId, L, G_BOX, !!slung);
+      s += resolve(w.under, th);
+      // the G board's case is drawn with its bar cut out, so the cloth below shows through it
+      keys = keys.replace(/^<path d="[^"]*" fill="([^"]+)"\/><path d="[^"]*" fill="[^"]+"\/>/, `<path d="${path(G_OUT)}" fill="$1"/>`);
     }
   }
   s += H.face.map((p) => (c.cheek && p.id === "cheek" ? `<path d="${path(FAR.L2.cheek)}" fill="${t.paper}"/>` : draw(p))).join("");
@@ -128,7 +140,8 @@ export function figure(who = "gorilla", th = "light", size = 256, { kb = null, k
   s += `<g transform="translate(${f(cx + u(dx))} ${f(cy + u(dy))})${rot ? ` rotate(${rot})` : ""} scale(${k}) translate(${f(-cx)} ${f(-cy)})"><path d="${path(GRIN)}" fill="${t.ink}"/><path d="${path(LAYERS.lip.subs[0])}" fill="${t.ink}"/></g>`;
   s += H.over.map(draw).join("");
   // the G's bar is the body showing through the case: in the warm orangutans it is their hair
-  if (c.warm && !kb) keys = keys.replace(/^(<path d="[^"]*" fill="[^"]+"\/><path d="[^"]*" fill=")([^"]+)/, `$1${WARM}`);
+  if (c.warm && !(gkey && blend)) keys = keys.replace(/^(<path d="[^"]*" fill="[^"]+"\/><path d="[^"]*" fill=")([^"]+)/, `$1${WARM}`);
   s += keys + bar;
+  if (slung) s += slung.over(ctx, t, { size, L, furId });
   return compactSvg(ctx.svg(mergeRuns(s), { vb: "0 0 96 96", w: size, h: size }), 1);
 }

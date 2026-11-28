@@ -1,4 +1,4 @@
-/* The phase 6 design page: art/slots/board.html, one self-contained page
+/* The phase 6 design page (the Torso slot and the G board in the body): art/slots/board.html, one self-contained page
    for the owner on a phone or a computer, and board.png: the Keyboard and
    Torso slots (E3), each item with its grade and price, worn, at the
    sizes the site shows, in both themes, fitted on the ten characters, with
@@ -11,8 +11,7 @@ import { createRequire } from "node:module";
 import { KEYBOARD, TORSO, configOf, PRICE } from "./items.mjs";
 import { headWith, wholeWith } from "./torso.mjs";
 import { figure, MATCH, STRAPS } from "./figures.mjs";
-import { qwerty as qwertyBefore } from "./qwerty-before.mjs";
-import { qwerty } from "../parts/qwerty.mjs";
+import { figure as figureBefore } from "./figures-before.mjs";
 import { HEAD_IDS, CATALOG } from "../depot/items1/kit.mjs";
 import { runSlotChecks } from "./check.mjs";
 import { pointCheck, edgeContrast } from "../check.mjs";
@@ -25,14 +24,14 @@ const fig = (svg, cap) => `<figure>${svg}<figcaption>${cap}</figcaption></figure
 
 // Phase 6's eight, as the owner decided them (each recommendation taken)
 const DECIDED = [
-  ["Where the keyboard shows", "The keyboard in the whole figure only, never in the site's mark."],
+  ["Where the keyboard shows", "Changed by the owner on November 28, 2026: the body always holds the G board, in every picture and on every figure. A person's full keyboard shows on the desk in Quarters, as the skin of the live keyboard and the Stats key map, in a profile showcase and slung on the back (art/keyboards/board.html)."],
   ["Where a garment shows", "In the round picture (the collar and the shoulder) and in the whole figure (the back, the shoulders and the arms, under the keyboard)."],
   ["The other nine characters' whole figures", "Drawn on this page, and every fit check runs on all ten."],
   ["Items and add-ons", "A keyboard first, 60 or 75 percent, then its add-ons."],
   ["Blank keycaps and the tilt stand", "Free settings of any keyboard, not things to buy."],
   ["Prices", "By grade, as listed on each card: Standard 50, Rare 150, Unique 400."],
-  ["Size", "Phase 0b's budget for a figure with one item: 16 KB under 192 px, 24 KB from 192 px; a figure wearing both a keyboard and a garment, 20 and 32 KB (decided in this pass)."],
-  ["The try-on", "Phase 0b's customizer is the keyboard's try-on in the Depot."],
+  ["Size", "A whole figure with a garment: 16 KB under 192 px, 24 KB from 192 px. (The 20 and 32 KB for a figure wearing both a keyboard and a garment no longer arises: the keyboard is not in the body.)"],
+  ["The try-on", "Phase 0b's customizer is the keyboard's try-on in the Depot, now on the keyboard's own views (art/keyboards)."],
 ];
 const QUESTIONS = [
   ["Keys in a key bed under the G curve", "A rectangle of keys cannot keep an even margin under a large convex curve: either the corner keys cross the curve, as they did, or the margin grows. Each board now has a key bed, a rounded well with an even margin of a fifth of a key on all four sides; the keys sit in it, and the case's G curve is scaled to stay inside the body. The bezel on the right is wider under the curve (60 percent: 1.1 on three sides, 5.7 on the right; 75 percent: 8.4 on the right). The check measures every key against the case outline, its corner radius included, at 48, 96, 192 and 256 px.", "Keep the key bed. It reads as a real case, the margin is even where the eye looks, and nothing overflows at any size."],
@@ -50,21 +49,19 @@ async function build() {
   const C = await runSlotChecks(page, { pointCheck, edgeContrast });
   const pic = (id, th) => C.pictures.find((p) => p.id === id && p.th === th);
   const card = (it, body, extra = "") => `<article class="item" id="${it.id}"><header><h3>${esc(it.name)}</h3><span class="tier t-${it.tier}">${TIER[it.tier]}</span><span class="tag">${it.price} coins</span><span class="tag">${esc(it.kind)}</span></header>${it.note ? `<p class="note">${esc(it.note)}</p>` : ""}<div class="themes">${TH.map((th) => `<div class="th ${th}"><div class="row">${body(th)}</div></div>`).join("")}</div>${extra}<p class="checks">Checks ${pic(it.id, "light").pass && pic(it.id, "dark").pass ? "pass" : "FAIL"}: up to ${(Math.max(pic(it.id, "light").bytes, pic(it.id, "dark").bytes) / 1024).toFixed(1)} KB, edge ${pic(it.id, "light").edge.toFixed(1)}:1 light and ${pic(it.id, "dark").edge.toFixed(1)}:1 dark.</p></article>`;
-  const kbBody = (it) => (th) => { const kb = () => qwerty(configOf(it)); return fig(figure("gorilla", th, 256, { kb: kb() }), "256, a profile") + fig(figure("gorilla", th, 96, { kb: kb() }), "96") + fig(figure("gorilla", th, 48, { kb: kb() }), "48") + `<span class="sep"></span>` + fig(wholeWith(th, 96, null, qwertyBefore(configOf(it))), "before, 96") + fig(wholeWith(th, 48, null, qwertyBefore(configOf(it))), "before, 48"); };
-  const mk = (it) => ({ layout: "60", colorway: MATCH[it.key].colorway, case: MATCH[it.key].case });
-  const torsoBody = (it) => (th) => fig(figure("gorilla", th, 256, { garment: it.key }), "256, with the G board") + fig(figure("gorilla", th, 256, { garment: it.key, kbCfg: mk(it) }), "with its matched keyboard") + fig(figure("gorilla", th, 96, { garment: it.key }), "96") + fig(figure("gorilla", th, 96, { garment: it.key, kbCfg: mk(it) }), "96, keyboard") + fig(figure("gorilla", th, 48, { garment: it.key }), "48") + fig(figure("gorilla", th, 48, { garment: it.key, kbCfg: mk(it) }), "48, keyboard") + `<span class="sep"></span>` + fig(figure("gorilla", th, 96, { garment: it.key, blend: false }), "before, 96") + fig(figure("gorilla", th, 96, { garment: it.key, kbCfg: mk(it), blend: false }), "before, keyboard") + fig(figure("gorilla", th, 48, { garment: it.key, kbCfg: mk(it), blend: false }), "before, 48");
+  const torsoBody = (it) => (th) => fig(figure("gorilla", th, 256, { garment: it.key }), "256, with the G board") + fig(figure("gorilla", th, 96, { garment: it.key }), "96") + fig(figure("gorilla", th, 48, { garment: it.key }), "48") + `<span class="sep"></span>` + fig(figure("gorilla", th, 96, { garment: it.key, blend: false }), "before the blend, 96") + fig(figure("gorilla", th, 48, { garment: it.key, blend: false }), "before, 48");
   const short = (w) => esc(CATALOG[w].name.replace("Gorilla, female, with a tuft", "Female, tuft").replace("Gorilla, female", "Female").replace(", warm hair", ", warm").replace("Mandrill, in its colors", "Mandrill, colors"));
   const ten = (o, size = 96) => `<div class="themes">${TH.map((th) => `<div class="th ${th}"><div class="heads">${HEAD_IDS.map((w) => fig(figure(w, th, size, o()), short(w))).join("")}</div></div>`).join("")}</div>`;
   const crop = (svg, vb, w, h) => svg.replace(/viewBox="[^"]*"/, `viewBox="${vb}"`).replace(/ width="\d+"/, ` width="${w}"`).replace(/ height="\d+"/, ` height="${h}"`);
-  const CW = { colorway: "retro", case: "walnut" };
-  const cornerRow = (layout) => (th) => { const a = figure("gorilla", th, 768, { kbCfg: { layout, ...CW } }), b = wholeWith(th, 768, null, qwertyBefore({ layout, ...CW })); return fig(crop(b, "8 44 30 34", 180, 204), "before, left") + fig(crop(b, "58 44 30 34", 180, 204), "before, right") + fig(crop(a, "8 44 30 34", 180, 204), "after, left") + fig(crop(a, "58 44 30 34", 180, 204), "after, right") + `<span class="sep"></span>` + fig(wholeWith(th, 96, null, qwertyBefore({ layout, ...CW })), "before, 96") + fig(figure("gorilla", th, 96, { kbCfg: { layout, ...CW } }), "after, 96") + fig(wholeWith(th, 48, null, qwertyBefore({ layout, ...CW })), "before, 48") + fig(figure("gorilla", th, 48, { kbCfg: { layout, ...CW } }), "after, 48"); };
+  const gRow = (it) => (th) => fig(figureBefore("gorilla", th, 256, { garment: it.key }), "before, 256") + fig(figure("gorilla", th, 256, { garment: it.key }), "after, 256") + fig(crop(figureBefore("gorilla", th, 768, { garment: it.key }), "48 32 30 26", 180, 156), "before, the bar and the neck") + fig(crop(figure("gorilla", th, 768, { garment: it.key }), "48 32 30 26", 180, 156), "after") + fig(figure("gorilla", th, 96, { garment: it.key }), "after, 96") + fig(figure("gorilla", th, 48, { garment: it.key }), "after, 48");
+  const GB = C.gblend;
   const panel = (title, body, extra = "") => `<article class="item"><header><h3>${title}</h3></header><div class="themes">${TH.map((th) => `<div class="th ${th}"><div class="row">${body(th)}</div></div>`).join("")}</div>${extra}</article>`;
-  const heads = (it) => `<p class="note">In the round picture on all ten, at 96 px:</p><div class="themes">${TH.map((th) => `<div class="th ${th}"><div class="heads">${HEAD_IDS.map((w) => fig(headWith(w, th, 96, it.key), short(w))).join("")}</div></div>`).join("")}</div><p class="note">The whole figure on all ten, with its matched keyboard, at 96 px:</p>${ten(() => ({ garment: it.key, kbCfg: mk(it) }))}`;
+  const heads = (it) => `<p class="note">In the round picture on all ten, at 96 px:</p><div class="themes">${TH.map((th) => `<div class="th ${th}"><div class="heads">${HEAD_IDS.map((w) => fig(headWith(w, th, 96, it.key), short(w))).join("")}</div></div>`).join("")}</div>`;
   const fitOf = (key) => C.fit.filter((x) => x.key === key);
 
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Keyboard and Torso</title>
+<title>Torso and the G board</title>
 <style>
 :root{--bg:#F4F4F3;--card:#FFFFFF;--text:#111111;--muted:#555555;--rule:#E2E2E0}
 @media (prefers-color-scheme:dark){:root{--bg:#161616;--card:#1E1E1E;--text:#EDEDED;--muted:#A8A8A8;--rule:#2E2E2E}}
@@ -90,25 +87,23 @@ figure{margin:0;display:flex;flex-direction:column;gap:4px} figcaption{font-size
 .done{font-size:12px;border-radius:999px;padding:2px 9px;background:#1F8585;color:#fff;margin-left:6px}
 table{border-collapse:collapse;font-size:13.5px;margin:8px 0} td,th{border-bottom:1px solid var(--rule);padding:4px 10px;text-align:left}
 </style></head><body><main>
-<h1>Keyboard and Torso, phase 6, second pass</h1>
-<p class="lead">The two new body slots (E3). The Keyboard slot is the full QWERTY of phase 0b, bought with GuerillaCoin and made your own with add-ons: keycap sets, cases, artisan keys, cables and wrist rests. It takes the G board's place in a person's whole figure, never in the site's mark. The Torso slot is six garments worn on the body, fitted to each of the ten characters. Every item has its grade and price.</p>
-<ul class="stats"><li><b>${KEYBOARD.length}</b> keyboard items (2 keyboards, ${KEYBOARD.length - 2} add-ons)</li><li><b>${TORSO.length}</b> garments</li><li>Fit: <b>${C.fit.filter((x) => x.pass).length}</b> of ${C.fit.length} (every garment on ten heads)</li><li>Pictures: <b>${C.pictures.filter((x) => x.pass).length}</b> of ${C.pictures.length} pass</li><li>Legends: <b>${C.legends.filter((x) => x.pass).length}</b> of ${C.legends.length} at 3:1</li><li>Whole figures: <b>${C.figures.filter((x) => x.pass).length}</b> of ${C.figures.length}</li><li>Keyboard and garment pairs: <b>${C.combos.filter((x) => x.pass).length}</b> of ${C.combos.length}</li><li>Corners: <b>${C.corners.filter((x) => x.pass).length}</b> of ${C.corners.length}</li></ul>
-<h2>Decided in this pass</h2><p>The six questions of the second pass, each decided as recommended.</p>
+<h1>Torso and the G board, phase 6, third pass</h1>
+<p class="lead">The Torso slot (E3): six garments worn on the body, fitted to each of the ten characters, with the G board blended into each. The Keyboard slot's items (the full keyboards and their add-ons) now show outside the body, on art/keyboards/board.html. Every item has its grade and price.</p>
+<ul class="stats"><li><b>${TORSO.length}</b> garments</li><li>Fit: <b>${C.fit.filter((x) => x.pass).length}</b> of ${C.fit.length} (every garment on ten heads)</li><li>Pictures: <b>${C.pictures.filter((x) => x.pass).length}</b> of ${C.pictures.length} pass</li><li>Legends: <b>${C.legends.filter((x) => x.pass).length}</b> of ${C.legends.length} at 3:1</li><li>Whole figures: <b>${C.figures.filter((x) => x.pass).length}</b> of ${C.figures.length}</li><li>The G board in a garment: <b>${C.gblend.filter((x) => x.pass).length}</b> of ${C.gblend.length}</li></ul>
+<h2>The owner's change</h2><div class="q"><h3>The body holds the G board<span class="done">Decided</span></h3><p>"Only the G board looks good inside the gorilla, I no longer want the full keyboard inside the gorilla. We need another way to smartly and in a fun way display the user's full keyboard." The full keyboard is gone from the body on every figure; its pictures, the key bed in the body and the keyboard-and-garment pairs leave this page. The ways a person's keyboard shows are on art/keyboards/board.html. The blend stays, for the G board in each garment.</p></div>
+<h2>Decided in the second pass</h2><p>The six questions of the second pass, each decided as recommended. Questions 1, 2 and 4 were about the full keyboard in the body, which the owner has since taken out.</p>
 ${QUESTIONS.map(([t, why, rec], i) => `<div class="q"><h3>${i + 1}. ${t}<span class="done">Decided</span></h3><p>${why}</p><p class="rec">Decided: ${rec}</p></div>`).join("")}
 <h2>Decided in phase 6</h2><p>Phase 6's eight questions, each decided as recommended.</p>
 ${DECIDED.map(([t, d], i) => `<div class="q"><h3>${i + 1}. ${t}<span class="done">Decided</span></h3><p>${d}</p></div>`).join("")}
-<h2>The ten whole figures</h2><p>The nine new figures on the gorilla's body, each with its phase 1 head and the G board in the body, at 256, 96 and 48 px. Checks: ${C.figures.filter((x) => x.pass).length} of ${C.figures.length} pass (size, points, grays, and the edge with the G board, a keyboard, the jacket, and both); the eyes and the mouth untouched by every item on all ten: ${C.figFit.filter((x) => x.pass).length} of ${C.figFit.length}.</p>
+<h2>The ten whole figures</h2><p>The nine new figures on the gorilla's body, each with its phase 1 head and the G board in the body, at 256, 96 and 48 px. Checks: ${C.figures.filter((x) => x.pass).length} of ${C.figures.length} pass (size, points, grays, and the edge with the G board and two garments); the eyes and the mouth untouched by every item on all ten: ${C.figFit.filter((x) => x.pass).length} of ${C.figFit.length}.</p>
 ${panel("At 256 px", (th) => HEAD_IDS.map((w) => fig(figure(w, th, 256), short(w))).join(""))}
 ${panel("At 96 and 48 px", (th) => HEAD_IDS.map((w) => fig(figure(w, th, 96), short(w)) + fig(figure(w, th, 48), "48")).join(""))}
-<h2>Corners</h2><p>Every key now sits inside the case with an even margin, the corner keys clear of the corner radius, and the case corner is one curve. Close crops of a colored set (retro keys, walnut case), before and after, then the whole board at 96 and 48 px.</p>
-${panel("60 percent", cornerRow("60"))}
-${panel("75 percent", cornerRow("75"))}
-<table><tr><th>Board</th><th>Size</th><th>Keys drawn</th><th>Outside the case</th><th>Even margin</th><th>Result</th></tr>${C.corners.map((r) => `<tr><td>${r.layout} percent</td><td>${r.size} px</td><td>${r.keys}</td><td>${r.outside}</td><td>${r.even ? "yes" : "no"}</td><td>${r.pass ? "pass" : "FAIL"}</td></tr>`).join("")}</table>
-<h2>Blends</h2><p>The garment wraps the board: its front edge runs from the collar to the case and tucks behind it, the case casts a soft shadow on the cloth and presses folds into it, a sling runs from the shoulder to the case, and the G's bar shows the cloth through it. At 48 px the garment keeps only its color and collar. Each garment below shows the G board and its matched keyboard after, then before. Keyboard and garment pairs checked: ${C.combos.filter((x) => x.pass).length} of ${C.combos.length}.</p>
-<table><tr><th>Garment</th><th>Keycaps</th><th>Case</th><th>Sling</th><th>Why</th></tr>${TORSO.map((it) => `<tr><td>${esc(it.name)}</td><td>${MATCH[it.key].colorway}</td><td>${MATCH[it.key].case || "the keyboard's own"}</td><td>${STRAPS[it.key]}</td><td>${esc(MATCH[it.key].why)}</td></tr>`).join("")}</table>
-<h2>Keyboard</h2><p>On the gorilla's whole figure, at 256, 96 and 48 px, then before this pass at 96 and 48. An add-on is shown on the 60 percent board.</p>
-${KEYBOARD.map((it, i) => card(it, kbBody(it), i < 2 ? `<p class="note">On all ten, at 96 px:</p>${ten(() => ({ kb: qwerty(configOf(it)) }))}` : "")).join("")}
-<h2>Torso</h2><p>Each garment on the whole figure with the G board and with its matched keyboard, at 256, 96 and 48 px, then before the blend. Below, on all ten characters, in the round picture and in the whole figure.</p>
+<h2>The G board in a garment</h2><p>The owner: "For the G keyboard can't we blend that?" Before, the G's bar was a block of cloth laid over the case and past its right edge, and the collar stopped short of the head, so the neck looked cut away. Now the case is drawn with the bar cut out of it: the cloth shows through the cut in its shadow tone, the case's shadow and the tuck hold it, and the cut ends on the case's right edge, which runs on from the bar's lower corner as one line, as in the bare mark. The collar rises to tuck under the jaw, with no keyline at the neck. The neck of the mark itself is being redrawn on art/standard and will be merged when it lands. Checked on every garment on all ten figures, both themes, at 48, 96, 192 and 256 px: the bar's cloth never outside the case, and nothing but cloth along the neckline up to the head: ${GB.filter((x) => x.pass).length} of ${GB.length} pass.</p>
+${TORSO.map((it) => panel(esc(it.name), gRow(it))).join("")}
+<p class="note">Every garment with the G board, on all ten, at 96 px:</p>
+${TORSO.map((it) => `<p class="note">${esc(it.name)}</p>${ten(() => ({ garment: it.key }))}`).join("")}
+<h2>Blends</h2><p>The garment wraps the board: its front edge runs from the collar to the case and tucks behind it, the case casts a soft shadow on the cloth and presses folds into it, a sling runs from the shoulder to the case, and the G's bar shows the cloth through it. At 48 px the garment keeps only its color and collar. The sling's strap is the garment's own: ${TORSO.map((it) => `${esc(it.name.toLowerCase())}, ${STRAPS[it.key]}`).join("; ")}.</p>
+<h2>Torso</h2><p>Each garment on the whole figure with the G board, at 256, 96 and 48 px, then before the blend. Below, on all ten characters, in the round picture and in the whole figure.</p>
 ${TORSO.map((it) => card(it, torsoBody(it), heads(it) + `<p class="checks">Fit on ten heads: ${fitOf(it.key).filter((x) => x.pass).length} of ${fitOf(it.key).length}; the eyes and the mouth untouched, nothing outside the body, and the garment showing on every head (at least ${Math.min(...fitOf(it.key).map((x) => x.changed))} pixels at 192 px).</p>`)).join("")}
 </main></body></html>`;
   writeFileSync(join(HERE, "board.html"), html);

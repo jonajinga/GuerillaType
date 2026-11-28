@@ -11,7 +11,8 @@
    inside the circle; in the whole figure the garment covers the back, the
    shoulders and the arms round the keyboard, which stays on top. Colors
    are the garment's own (tokens), three tones, an edge line inside the
-   body's edge, a paper keyline where the garment ends on the fur. */
+   body's edge, a paper keyline where the garment ends on the fur at the
+   hem; at the neck the collar runs up to the head with nothing between. */
 
 import { f, rr, poly, blob, uid, T, shape, resolve } from "../depot/items1/kit.mjs";
 import { theme } from "../tokens.mjs";
@@ -31,8 +32,11 @@ import { snappedKeys } from "../phase0/small.mjs";
 /* The neckline: everything of the body to the left of and below it is
    garment. It passes under the chin and the muzzle of every head, and
    behind the head at the back of the neck. */
-export const ZONE = "M-4,-4 H42 C43,22 47,31 54,37 C60,41.6 67,45 76,46.6 C84,47.2 92,47.6 100,47.6 V68 C76,71.6 60,71.6 44,70 C28,68.4 10,71 -4,72 Z";
-const NECK = "M42,-4 C43,22 47,31 54,37 C60,41.6 67,45 76,46.6 C84,47.2 92,47.6 100,47.6";
+// (in front it rises to tuck under the muzzle and the jaw, which are drawn
+// over it, so the collar meets the head with no fur or paper between them)
+const NC = "C43,22 47,31 54,37 C59.4,40.2 65,42.4 70.6,43.8 C78,45.6 88,47 100,47.4";
+export const ZONE = `M-4,-4 H42 ${NC} V68 C76,71.6 60,71.6 44,70 C28,68.4 10,71 -4,72 Z`;
+export const NECK = `M42,-4 ${NC}`;
 const HEM = "M100,68 C76,71.6 60,71.6 44,70 C28,68.4 10,71 -4,72";
 const C = (cx, cy, r) => `M${f(cx - r)},${f(cy)} a${f(r)},${f(r)} 0 1 0 ${f(2 * r)},0 a${f(r)},${f(r)} 0 1 0 ${f(-2 * r)},0 Z`;
 const line = (pts, w, fill) => `<path d="${taper(pts, w)}" fill="${fill}"/>`;
@@ -90,8 +94,9 @@ export function garment(key, bodyD, L = 2, bodyRef = null) {
   const g = GARMENTS[key], id = uid("ga"), zid = uid("gz");
   const zone = g.cut ? `${ZONE} ${g.cut.replace(/M([\d.]+),([\d.]+) L([\d.]+),([\d.]+) L([\d.]+),([\d.]+) L([\d.]+),([\d.]+) Z/, "M$1,$2 L$7,$8 L$5,$6 L$3,$4 Z")}` : ZONE;
   let s = `<clipPath id="${id}">${B("")}</clipPath><clipPath id="${zid}"><path d="${zone}"/></clipPath>`;
-  // the keyline: the theme's paper, where the cloth ends on the fur (half of it shows, on the fur's side)
-  s += `<g clip-path="url(#${id})"><path d="${NECK} ${HEM}" fill="none" stroke="@paper" stroke-width="${L >= 1 ? 2.2 : 3.6}"/><g clip-path="url(#${zid})">`;
+  // the keyline: the theme's paper, where the cloth ends on the fur at the hem (half of it shows, on
+  // the fur's side); at the neck the collar meets the head itself, with no keyline between them
+  s += `<g clip-path="url(#${id})"><path d="${HEM}" fill="none" stroke="@paper" stroke-width="${L >= 1 ? 2.2 : 3.6}"/><g clip-path="url(#${zid})">`;
   s += shape(zone, T(g.mat), { lo: [L >= 0 ? 2 : 0, 2.4], hi: L >= 1 ? [1, 1] : null, tier: L >= 1 ? 2 : 1 });
   s += g.on(L);
   // the edge: the body's own outline drawn inside it, in the cloth's edge tone

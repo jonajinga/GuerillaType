@@ -68,7 +68,7 @@ Run by art/check.mjs on every drawing, at every size, in both themes:
 - fits every head it can be worn on, in every expression (check-depot-fit's rules);
 - outer-edge contrast against both grounds; meaning-carrying parts against their own;
 - no path with a point closer than 0.25 units to the next, no zero-length segment, no unclosed fill;
-- file size under the budget for its kind (an item under 6 KB, a character under 16 KB, the mark under 8 KB at each size; a whole figure wearing a keyboard or a garment under 16 KB below 192 px and 24 KB from 192 px, and one wearing both under 20 KB and 32 KB);
+- file size under the budget for its kind (an item under 6 KB, a character under 16 KB, the mark under 8 KB at each size; a whole figure wearing a garment under 16 KB below 192 px and 24 KB from 192 px);
 - a picture at each size compared with the last approved one, with the difference shown on the board.
 
 ## 9. The review
@@ -92,8 +92,9 @@ A garment and a keyboard, or a garment and the G board, are one picture, not two
 - **The garment wraps the board.** Its front edge runs from the collar down to the case and goes behind it; the cloth tucks under the case's edge with a thin line in its darkest tone. The case sits in the body, not on it.
 - **The case presses the cloth.** It casts a soft shadow on the cloth, down and to the right, in the cloth's own shadow tone by the rule of section 3, and the cloth folds where the case presses (a shade and its lit edge) from 64 px up.
 - **A sling holds it.** From 64 px up a strap runs from the shoulder to the case's top left corner, in the garment's strap material, with a brass ring. Shadows, folds and the sling stay a stroke's width inside the silhouette, so the fur's ink edge still meets the page.
-- **The G stays a G.** The G board's bar shows the garment through it, in the cloth's color with its shaded edge and the bar's smoothed shape, never a flat block; with no garment it shows the body (the orangutans' warm hair).
+- **The G stays a G.** With a garment on, the G board's case is drawn with its bar cut out of it, so the bar is an opening, never a shape laid on top: the cloth shows through it in its shadow tone, and the cut ends on the case's right edge, which runs on from the bar's lower corner as one line, as in the bare mark. Nothing of the bar shows outside the case. With no garment the bar shows the body (the orangutans' warm hair).
+- **The collar meets the head.** The garment's neckline rises in front to tuck under the jaw, which is drawn over it, and has no keyline: no fur or paper shows between the collar and the head.
 - **Color.** Ink and paper go with every garment. Each garment has a recommended keycap set and case (the board lists them), but any set may go on any garment, and every pair is checked.
-- **The full keyboard takes the G board's place,** with the same footprint and corner language: one smooth corner curve, every key inside the case in a key bed with an even margin, the corner keys clear of the radius. The check measures every key against the case outline at 48, 96, 192 and 256 px and fails on any overlap or a margin under one pixel.
-- **Size.** A whole figure wearing both a keyboard and a garment is held to 20 KB below 192 px and 32 KB from 192 px (section 8); each alone keeps 16 and 24 KB.
-- **Small sizes.** At 48 px and under the garment keeps only its color and collar, the sling and the folds drop, and the keys simplify to rows a pixel inside the case; the board still reads.
+- **The body holds the G board** (the owner, November 28, 2026): the full keyboard is never in the body. It shows on the desk, as the live keyboard's skin, in a profile showcase and slung on the back (art/keyboards). Wherever it is drawn, every key sits inside the case with an even margin, the corner keys clear of the radius, and a check measures every key against the case outline at each size it is shown.
+- **Size.** A whole figure wearing a garment is held to 16 KB below 192 px and 24 KB from 192 px.
+- **Small sizes.** At 48 px and under the garment keeps only its color and collar, the sling and the folds drop, and the G board still reads.
