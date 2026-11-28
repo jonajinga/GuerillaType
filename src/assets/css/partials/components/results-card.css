@@ -476,21 +476,6 @@
   /* More's menu: as wide as the actions, over them. */
   .results--run .results__more-wrap{position:static;display:block}
 }
-/* A short phone (360 by 640): the fullest card, a quote's Repeat on the
-   day's first card, needs 31 px more than the screen holds, so the speed
-   is a little smaller and the gaps closer, and More about this run stays
-   on the first screen (check-results-card, K; release 186). */
-@media (max-width:639.98px) and (max-height:700px){
-  .results--run{padding-top:var(--space-2)}
-  .results--run .results__intro > :last-child:not(.sr-only){margin-bottom:var(--space-2)}
-  .results--run .results__head{margin-bottom:var(--space-1)}
-  .results--run .results__lead{margin-bottom:var(--space-1)}
-  .results--run .results__title{font-size:clamp(3.25rem, min(22vw, 9svh), 5.5rem)}
-  .results--run .results__side{margin-top:var(--space-2)}
-  .results--run :is(.results__achievements, .results__details){margin-top:0}
-  .results--run .results__assembly{margin-top:var(--space-1)}
-  .results--run #tt-quote-best{margin-bottom:var(--space-1)}
-}
 /* On a phone, Next test and Share are always on the screen (the owner,
    23 November 2026: "On mobile devices next test and share should always
    be visible on the screen without scrolling"): the actions hold to the
@@ -532,11 +517,21 @@
 .results--run .ranked-result__actions{justify-content:center}
 .results--run .ranked-result__earned{display:inline-flex;margin-inline:auto}
 .results--run .ranked-result__friend-note{text-align:center}
+/* Since release 186 the fullest card, a quote's Repeat on the day's first
+   card, fits 360 by 640 with More about this run in view
+   (check-results-card, K): the gaps closer, the words of why it set no
+   best a size smaller, and the speed at its 52 px least. */
 @media (max-width:639.98px) and (max-height:700px){
+  .results--run{padding-top:var(--space-2)}
   .results--run .results__intro > :last-child:not(.sr-only){margin-bottom:var(--space-2)}
-  .results--run .results__head{margin-bottom:var(--space-3)}
-  .results--run .results__title{font-size:clamp(3.25rem, min(22vw, 9.5svh), 5.5rem)}
-  .results--run .results__side{margin-top:var(--space-3)}
+  .results--run .results__intro .results__sub{font-size:var(--fs-150);line-height:1.4}
+  .results--run .results__head{margin-bottom:var(--space-1)}
+  .results--run .results__lead{margin-bottom:var(--space-1)}
+  .results--run .results__title{font-size:clamp(3.25rem, min(22vw, 8svh), 5.5rem)}
+  .results--run .results__side{margin-top:var(--space-2)}
+  .results--run :is(.results__achievements, .results__details){margin-top:0}
+  .results--run .results__assembly{margin-top:var(--space-1)}
+  .results--run #tt-quote-best{margin-bottom:var(--space-1)}
   .results--run .results__note{margin-bottom:var(--space-2)}
   .results--run .results__chart{margin-bottom:var(--space-2)}
   .results--run .results__actions{row-gap:6px}
@@ -586,17 +581,3 @@
 .account-invite__text{margin:0 0 var(--space-3);color:var(--fg-1)}
 .account-invite__actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 .account-invite__actions .btn{min-height:44px}
-/* A short phone (360 by 640): the chart gives up a little height so the
-   speed, the chart, the buttons and More fit the first screen. */
-@media (max-width:639.98px) and (max-height:700px){#tt-results .results__chart .run-detail__chart{height:112px}}
-
-/* A supply drop (plans/guerrilla-theme.md, item 6; fx/supply-drop.js):
-   the crate beside its line. The crate's ink is the text's; the coins
-   are brass. Closed until it opens; with reduced motion it is drawn open. */
-.results__drop{display:flex;align-items:center;justify-content:center;gap:var(--space-2)}
-.drop-crate{flex:none;color:var(--fg-0);overflow:visible}
-.drop-crate__lid,.drop-crate__coin{transform-box:fill-box}
-.drop-crate__lid{transform-origin:0% 100%}
-.results__drop:not([data-open]) .drop-crate__coin{opacity:0}
-.results__drop[data-open="true"] .drop-crate__lid{transform:translateY(-2px) rotate(-38deg)}
-.results__drop[data-open="true"] .drop-crate__coin{opacity:1}
