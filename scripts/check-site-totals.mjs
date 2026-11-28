@@ -272,7 +272,7 @@ if (B) {
       chk(got.from === SINCE && got.to === TODAY, `${w}px: From and To show the span`, `${got.from} ${got.to}`);
       chk(got.status === "Counting since July 10, 2025.", `${w}px: the first day counted`, got.status);
       chk(got.title === "Runs by month" && got.bars === 17, `${w}px: all time draws a bar a month`, `${got.title} ${got.bars}`);
-      chk(extra.paragraphs === 0 && /\/guide\/#site-totals$/.test(extra.info), `${w}px: no paragraph of explanation; the information button leads to the guide`, `${extra.paragraphs} ${extra.info}`);
+      chk(extra.paragraphs === 0 && /\/guide\/#strength-in-numbers$/.test(extra.info), `${w}px: no paragraph of explanation; the information button leads to the guide`, `${extra.paragraphs} ${extra.info}`);
       chk(/^Timed tests/.test(got.modes[0] || "") && /100%$/.test(got.modes[0] || ""), `${w}px: the kinds of practice by name and share`, got.modes.join(" | "));
       chk(/^English 1k/.test(got.langs[0] || ""), `${w}px: word lists by their names`, got.langs.join(" | "));
       chk(got.speed.length === 16 && got.speed[6] === "60 to 69 wpm: 100%." && got.speed[0] === "0 to 9 wpm: no runs.", `${w}px: the speed chart has a bar a band, each said in words`, got.speed.slice(5, 8).join(" | "));
