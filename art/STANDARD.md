@@ -76,6 +76,9 @@ Run by art/check.mjs on every drawing, at every size, in both themes:
 
 ## 9. The review
 
+Before any board goes to the owner, the session lead looks at every face as a face, at full size, and asks whether a stranger would see anything wrong in it: an eye in the wrong place, a shape that reads as a growth, a body that reads as a block. Geometry that passes the checks can still fail this; the owner caught two such faults on November 28, 2026 (a far eye behind the head, then a far eye on the bridge of the nose).
+
+
 Every family comes to the owner as a design page: each piece at 16, 32, 64 and 192 px, in light and dark, on every head it can be worn on, beside today's drawing where there is one; variants side by side for key pieces; the checks' results under each. The owner's answer is recorded in the family's plan, and only then is it wired into the site, as an ordinary release.
 
 ## 10. The phases
