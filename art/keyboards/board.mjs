@@ -59,7 +59,7 @@ const DECISIONS = [
   ["The feel", "Each keyboard has a feel, clicky, tactile or linear, that sets how its keys move on the live keyboard and how it sounds on the desk. Each form has one by default; a partner board names its own.", "As drawn, with the feel shown on the Depot card. The sound is off until the person turns it on, and only in Quarters and the showcase, never during a run."],
   ["Motion on the live keyboard", "anime.js presses each key: down and back with the keyboard's feel, a soft light under it in its own color, a ripple for a correct key, a short shake and a warm light for a miss, the space bar's longer travel and the artisan key's flourish. The largest move is 2 px and the brightest light 45 percent, so it never outshouts the text (plans/quiet.md).", "As timed in the table. Under reduced motion nothing moves: the key darkens for a moment and the next key keeps its still ring."],
   ["The hands", "Each of the ten characters has its own hands, the guide's finger colors on the nails, the finger that types lit in its color. Six hand items are sold. The finger reaches for the next key in the guide's own 0.34 seconds and settles back.", "The hands follow the person's character, free. The six items as graded: wrist wraps, work gloves and mittens Standard; field gloves and the watch Rare; the ring set Unique. Mittens are sold in December only."],
-  ["The hands rest on the keyboard", "Today the site draws the hands under the text, apart from the keyboard. Drawn on the keyboard, the fingertips sit on the home row and each finger reaches for its key, so the guide reads at a glance. The hands cover the bottom row, as real hands do; the key a finger goes to stays in view, since the finger itself points to it.", "Put the hands on the on-screen keyboard when both are on, and keep today's separate drawing for a person who shows the hands without the keyboard."],
+  ["The hands rest on the keyboard", "Today the site draws the hands under the text, apart from the keyboard. Drawn on the keyboard, the fingertips sit on the home row and each finger reaches for its key, so the guide reads at a glance. The hands are see-through (a 30 percent tint and a crisp outline), so every key and legend under them stays readable; a switch shows them as outlines only.", "Put the hands on the on-screen keyboard when both are on, tinted by default, with Outline-only hands as a setting beside the hand guide; keep today's separate drawing for a person who shows the hands without the keyboard."],
   ["The profile showcase", "A card beside the picture: the keyboard on a stand under a spotlight, its name, its layout and the maker's plate. On hover the stand turns once, slowly; a friend may press a key to hear it.", "As drawn. The sound plays only on a press, never on its own."],
   ["Slung on the back", "On the whole figure the keyboard hangs behind the body on a canvas sling, its upper end over the shoulder. Never in the hands, never in the body.", "On by default when a keyboard is in use, and a setting can take it off, as every feature can (the owner, November 23, 2026)."],
   ["The wall rack", "A wall piece in Quarters: a peg board of six. Each keyboard bought takes the next pegs, with a short drop into place the first time it is seen; a press on one puts it in use.", "Six pegs at first, a second rack when the first is full."],
@@ -126,7 +126,7 @@ async function build() {
   for (const who of HAND_IDS) for (const item of ["", ...Object.keys(HAND_ITEMS)]) for (const th of TH) handSvgs.push(`<template data-who="${who}" data-item="${item}" data-th="${th}">${liveWithHands(KB.walnut, { th, width: 720, who, items: item ? [item] : [], accent: "#C8372D" }).hands}</template>`);
   const withHands = (d, o) => liveWithHands(d, o).both;
   const misses = { KeyE: 0.2, KeyR: 0.55, KeyT: 0.3, KeyB: 0.9, KeyN: 0.4, Semicolon: 0.7, KeyQ: 0.15, Comma: 0.35, KeyY: 0.6 };
-  const missIds = (lay) => Object.fromEntries(liveCaps(lay, { shape: "staggered", keys: "numbers" }).caps.filter((c) => misses[c.code]).map((c) => [c.id, misses[c.code]]));
+  const missIds = (lay) => Object.fromEntries(liveCaps(lay, { shape: "staggered", keys: "full" }).caps.filter((c) => misses[c.code]).map((c) => [c.id, misses[c.code]]));
   const anime = readFileSync(join(HERE, "../../src/assets/vendor/animejs-4.5.0/anime.js"), "utf8");
   const am = anime.match(/export\s*\{\s*([\w$]+) as animate\s*\};?\s*$/m);
   const lib = anime.replace(am[0], `const animate = ${am[1]};`).replace(/<\/script/gi, "<\\/script");
@@ -162,7 +162,7 @@ table{border-collapse:collapse;font-size:13.5px;margin:8px 0;width:100%} td,th{b
 .controls select,.controls button,.controls input[type=text]{font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--text)}
 .phrase{font:20px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.02em;margin:8px 0 12px} .phrase .done{opacity:.45} .phrase .now{border-bottom:2px solid var(--accent)}
 .stage{border-radius:10px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px} .stage.light{background:#F4F4F3} .stage.dark{background:#1A1A1A}
-.kbwrap{position:relative;width:min(720px,100%)} .kbwrap svg{display:block;width:100%;height:auto} .handhost{position:absolute;inset:0;pointer-events:none} .handhost.off{display:none}
+.kbwrap{position:relative;width:min(720px,100%)} .kbwrap svg{display:block;width:100%;height:auto} .handhost{position:absolute;inset:0;pointer-events:none} .handhost.off{display:none} .handhost.outline .hand__shape,.handhost.outline .hand__palm{fill-opacity:0}
 .cardp{display:flex;gap:14px;align-items:center;flex-wrap:wrap} .pcard{border-radius:14px;padding:14px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .pcard.light{background:#fff;border:1px solid #E2E2E0} .pcard.dark{background:#1E1E1E;border:1px solid #2E2E2E;color:#EDEDED} .pcard .meta{font-size:13px;line-height:1.5} .pcard .meta b{font-size:15px}
 .pcard.dark .mut{color:#A8A8A8} .pcard.light .mut{color:#555}
@@ -195,6 +195,7 @@ ${DECISIONS.map(([t, why, rec], i) => `<div class="q"><h3>${i + 1}. ${t}</h3><p>
     <label>Hands <select id="whosel">${HAND_IDS.map((w) => `<option value="${w}">${esc(HANDS[w].name)}</option>`).join("")}</select></label>
     <label>Hand item <select id="itemsel"><option value="">none</option>${Object.entries(HAND_ITEMS).map(([id, h]) => `<option value="${id}">${esc(h.name)}</option>`).join("")}</select></label>
     <label><input type="checkbox" id="hgsel" checked> Hand guide</label>
+    <label><input type="checkbox" id="olsel"> Outline-only hands</label>
     <label><input type="checkbox" id="rmsel"> Reduced motion</label>
     <label><input type="checkbox" id="sndsel"> Sound</label>
     <button id="play" type="button">Play</button>
@@ -204,10 +205,10 @@ ${DECISIONS.map(([t, why, rec], i) => `<div class="q"><h3>${i + 1}. ${t}</h3><p>
   <p class="note">Press on the keyboard to type, or press any key after pressing in this box. The hands are the hand guide (Settings &gt; Keyboard &gt; Hand guide), now resting on the on-screen keyboard: fingertips on the home row, thumbs on the space bar. The finger for the next key is lit in its color and reaches for it.</p>
 </div>
 ${demoSvgs.join("")}${handSvgs.join("")}
-${card("Still, at its real sizes", themes((th) => fig(svgOf(live(KB.walnut, { th, width: 720, layout: "qwerty", state: { next: "j", pressed: ["f"] } }), 4), "720 px: the next key ringed, F pressed") + fig(svgOf(live(KB.basecamp, { th, width: 360, layout: "dvorak" }), 4), "360 px, a phone: Dvorak") + fig(svgOf(live(KB.ink, { th, width: 720, layout: "colemak", look: { shape: "split", keys: "full" }, state: { next: "_space" } }), 4), "the ink keyboard on the split shape, every key, Colemak") + fig(svgOf(live(KB.canopy, { th, width: 720, layout: "azerty", look: { shape: "matrix", keys: "numbers" } }), 4), "the matrix shape, AZERTY")), "<p class=\"note\">The caps are the site's own (keyboardCaps): the shape and key count the person chose in Settings, and the layout's characters on the physical keys they type.</p>")}
+${card("Still, at its real sizes", themes((th) => fig(svgOf(live(KB.walnut, { th, width: 720, layout: "qwerty", state: { next: "j", pressed: ["f"] } }), 4), "720 px: the next key ringed, F pressed") + fig(svgOf(live(KB.basecamp, { th, width: 360, layout: "dvorak" }), 4), "360 px, a phone: Dvorak") + fig(svgOf(live(KB.ink, { th, width: 720, layout: "colemak", look: { shape: "split", keys: "full" }, state: { next: "_space" } }), 4), "the ink keyboard on the split shape, every key, Colemak") + fig(svgOf(live(KB.canopy, { th, width: 720, layout: "azerty", look: { shape: "matrix", keys: "full" } }), 4), "the matrix shape, AZERTY")), "<p class=\"note\">Every key of the board in true units, modifiers and bottom row included, so each row ends flush and the case closes evenly. The characters are the layout's, on the physical keys the site's tables put them on (keyboardCaps): ANSI or ISO by layout. The site's smaller key counts (letters, numbers) stay a setting.</p>")}
 ${card("The motion, timed", `<table><tr><th>What</th><th>Time (ms)</th><th>Ease (anime.js)</th><th>Why</th></tr>${MOTION.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`)}
 
-<h2>2. The hands</h2><p>The hand guide's two hands, drawn as real hands for each of the ten characters and resting on the keyboard as a typist's do: fingertips on the home row, thumbs on the space bar, the wrists toward you. The back of the hand and the fingers in the character's hair, with paper knuckles, creases and outline; each fingertip capped in its finger's color, ringed so it reads 3:1 in both themes; the finger that types the next key lit in its color to the knuckle. The gorilla's broad palm and short thick fingers, the orangutans' long ones with hair on the back of the hand.</p>
+<h2>2. The hands</h2><p>The hand guide's two hands, drawn for each of the ten characters and resting on the keyboard as a typist's own do, seen from above and behind: fingertips on the home row, a fingertip about a key wide, thumbs on the space bar, the wrists entering from the bottom edge. See-through, so every key and legend under them stays readable: a light tint at 30 percent (the theme's paper in light, its ink in dark) with a crisp outline, knuckles and creases in the character's hair, or outline only (a switch). Each fingertip is capped in its finger's color, ringed so it reads 3:1 in both themes; the finger that types the next key is lit in its color to the knuckle. The gorilla's broad palm and short thick fingers, the orangutans' long ones with hair on the back of the hand.</p>
 ${card("The ten characters' hands, resting on the home row", themes((th) => HEAD_IDS.map((w, i) => fig(withHands([KB.walnut, KB.ink, KB.basecamp, KB.canopy][i % 4], { th, width: 262, who: w, lit: ["L_index", null, "R_ring", null, "L_pinky", null, "R_index", null, "L_middle", null][i] }), shortName(w))).join(""), "heads hands-grid"))}
 ${card("Hand items in the Supply Depot", `<div class="grid3">${HAND_DEPOT.map((h) => `<div class="dcard"><div class="pic th light">${withHands(KB.walnut, { th: "light", width: 280, who: "gorilla", items: [h.item] })}</div><div class="pic th dark">${withHands(KB.canopy, { th: "dark", width: 280, who: "orangutan-warm", items: [h.item] })}</div><h4>${esc(h.name)} ${gradeTag(h.tier)} <span class="tag">${h.price} coins</span></h4><p>${esc(h.note)}${h.season ? " Sold December 1 to 26." : ""}</p></div>`).join("")}</div>`)}
 
@@ -258,9 +259,9 @@ ${card("A broken definition, refused", `<pre>${esc(JSON.stringify(C.partners.fin
 <tr><td>Legends 3:1 on their caps, every keycap set and partner board, both themes; makers' plates</td><td>${C.legends.filter((x) => x.pass).length} of ${C.legends.length}, lowest ${Math.min(...C.legends.map((x) => x.ratio)).toFixed(2)}:1</td></tr>
 <tr><td>Every legend of the seven layouts drawable from the site's type</td><td>${C.glyphs.filter((x) => x.pass).length} of ${C.glyphs.length}</td></tr>
 <tr><td>Finger colors 3:1 against their ring, both themes</td><td>${C.fingers.filter((x) => x.pass).length} of ${C.fingers.length}, lowest ${Math.min(...C.fingers.map((x) => x.ratio)).toFixed(2)}:1</td></tr>
-<tr><td>Budgets: desk board 16 KB; Depot card, showcase and slung figure 24 KB; live keyboard 48 KB; rack 48 KB; hands 12 KB</td><td>${C.budgets.filter((x) => x.pass).length} of ${C.budgets.length}; largest desk board ${(Math.max(...C.budgets.filter((x) => x.what.startsWith("desk")).map((x) => x.bytes)) / 1024).toFixed(1)} KB, live ${(Math.max(...C.budgets.filter((x) => x.what.startsWith("live")).map((x) => x.bytes)) / 1024).toFixed(1)} KB, slung figure ${(Math.max(...C.budgets.filter((x) => x.what.startsWith("figure")).map((x) => x.bytes)) / 1024).toFixed(1)} KB</td></tr>
+<tr><td>Budgets: desk board 16 KB; Depot card, showcase and slung figure 24 KB; live keyboard 56 KB (every key, each a group for motion); rack 48 KB; hands 12 KB</td><td>${C.budgets.filter((x) => x.pass).length} of ${C.budgets.length}; largest desk board ${(Math.max(...C.budgets.filter((x) => x.what.startsWith("desk")).map((x) => x.bytes)) / 1024).toFixed(1)} KB, live ${(Math.max(...C.budgets.filter((x) => x.what.startsWith("live")).map((x) => x.bytes)) / 1024).toFixed(1)} KB, slung figure ${(Math.max(...C.budgets.filter((x) => x.what.startsWith("figure")).map((x) => x.bytes)) / 1024).toFixed(1)} KB</td></tr>
 <tr><td>The figure with a keyboard slung: edge 3:1 on the page and a card</td><td>${C.edges.filter((x) => x.pass).length} of ${C.edges.length}, lowest ${Math.min(...C.edges.map((x) => x.edge)).toFixed(2)}:1</td></tr>
-<tr><td>The hands: on every layout, keyboard shape and character, each fingertip on its home key, and every letter's reach a stretch between half and twice the finger</td><td>${C.hands.filter((x) => x.pass).length} of ${C.hands.length}</td></tr>
+<tr><td>The hands: on every layout, keyboard shape and character, each fingertip on its home key, and every letter's reach a stretch between half and 2.7 times the finger (the longest across a split board's gap)</td><td>${C.hands.filter((x) => x.pass).length} of ${C.hands.length}</td></tr>
 <tr><td>Partner definitions sound; a broken one refused</td><td>${C.partners.filter((x) => x.pass).length} of ${C.partners.length}</td></tr>
 </table>
 <p class="mut">Drawn by art/keyboards (kit.mjs, views.mjs, hands.mjs, items.mjs, build.mjs), all fresh for the site. The motion runs on anime.js, the site's own copy (src/assets/vendor/animejs-4.5.0, MIT), inlined so the page stands alone; the legends are outlines of Inter (OFL-1.1). The sounds are made in code with Web Audio.</p>
@@ -295,7 +296,7 @@ function mount() {
     const th = st.dataset.th, tpl = $(\`template[data-kb="\${state.kb}"][data-layout="\${state.layout}"][data-th="\${th}"]\`);
     const host = $(".kbhost", st); host.innerHTML = tpl.innerHTML; host.dataset.u = tpl.dataset.u; host.dataset.ring = tpl.dataset.ring;
     const hp = $(\`template[data-who="\${$("#whosel").value}"][data-item="\${$("#itemsel").value}"][data-th="\${th}"]\`);
-    $(".handhost", st).innerHTML = hp ? hp.innerHTML : ""; $(".handhost", st).classList.toggle("off", !$("#hgsel").checked);
+    $(".handhost", st).innerHTML = hp ? hp.innerHTML : ""; $(".handhost", st).classList.toggle("off", !$("#hgsel").checked); $(".handhost", st).classList.toggle("outline", $("#olsel").checked);
   }
   for (const k of $$("#livedemo .kk")) k.addEventListener("pointerdown", () => type(k.dataset.key === "_space" ? " " : (k.querySelector("use[href]") && k.dataset.ch) || charOf(k)));
   showNext();
@@ -318,7 +319,9 @@ function showNext() {
   reach(TARGETS[state.layout][state.i]);
 }
 function press(k, ok) {
-  const u = +k.closest(".kbhost").dataset.u, cap = k.querySelector(".kk-cap"), glow = k.querySelector(".kk-glow");
+  const u = +k.closest(".kbhost").dataset.u, cap = k.querySelector(".kk-cap");
+  let glow = k.querySelector(".kk-glow");
+  if (!glow) { const b0 = cap.getBBox(); glow = document.createElementNS("http://www.w3.org/2000/svg", "ellipse"); Object.entries({ class: "kk-glow", cx: b0.x + b0.width / 2, cy: b0.y + b0.height * 0.68, rx: b0.width * 0.62, ry: b0.height * 0.5, fill: k.dataset.light, opacity: 0 }).forEach(([a, v]) => glow.setAttribute(a, v)); k.insertBefore(glow, k.firstChild); }
   const feel = FEELS[$("#feelsel").value || KBFEEL[state.kb]], space = k.dataset.space;
   if (still()) { k.classList.add("dim"); setTimeout(() => k.classList.remove("dim"), 120); return; }
   const depth = u * 0.05 * (space ? 1.3 : 1), slow = space ? 1.5 : 1;
@@ -379,7 +382,7 @@ function reach(t) {
 }
 $("#kbsel").onchange = (e) => { state.kb = e.target.value; mount(); };
 $("#laysel").onchange = (e) => { state.layout = e.target.value; state.i = 0; mount(); };
-$("#whosel").onchange = mount; $("#itemsel").onchange = mount; $("#hgsel").onchange = mount;
+$("#whosel").onchange = mount; $("#itemsel").onchange = mount; $("#hgsel").onchange = mount; $("#olsel").onchange = mount;
 let armed = false;
 document.addEventListener("pointerdown", (e) => { armed = !!e.target.closest("#livedemo") && !e.target.closest("select,button,label"); });
 document.addEventListener("keydown", (e) => { if (!armed || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return; e.preventDefault(); type(e.key); });

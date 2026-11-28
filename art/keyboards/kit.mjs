@@ -193,7 +193,7 @@ export function textPath(str, cx, cy, h) {
   const parts = [];
   for (const ch of str) { const g = GLYPHS.glyphs[ch]; if (!g) return null; parts.push([g, adv]); adv += g.a; }
   const x0 = cx - (adv * k) / 2, y0 = cy + h / 2;
-  return parts.map(([g, a]) => g.d.replace(/([MLQCZ])([^MLQCZ]*)/g, (m, c, nums) => c + nums.trim().split(/\s+/).filter(Boolean).map((v, i) => r2(i % 2 ? y0 + +v * k : x0 + (a + +v) * k)).join(" "))).join("");
+  return parts.map(([g, a]) => g.d.replace(/([MLQCZ])([^MLQCZ]*)/g, (m, c, nums) => c + nums.trim().split(/\s+/).filter(Boolean).map((v, i) => r1(i % 2 ? y0 + +v * k : x0 + (a + +v) * k)).join(" "))).join("");
 }
 export const textWidth = (str, h) => [...str].reduce((s, ch) => s + ((GLYPHS.glyphs[ch] || { a: 600 }).a * h) / GLYPHS.capHeight, 0);
 /* Small drawn symbols: the arrows and the system key's diamond. */
@@ -307,9 +307,10 @@ export function flat(def, o = {}) {
       const word = st.word || [];
       for (const r of rects) {
         const T = capTones(C, r), lit = word.indexOf(r.id), cx = r.px + r.pw / 2, cy = r.py + r.ph / 2;
-        const glow = `<ellipse class="kk-glow" cx="${r2(cx)}" cy="${r2(cy + r.ph * 0.18)}" rx="${r2(r.pw * 0.62)}" ry="${r2(r.ph * 0.5)}" fill="${C.two ? C.light : T[0]}" opacity="${lit >= 0 ? ".55" : "0"}"/>`;
+        // the light under a key: drawn for a lit key; the page makes one when a key is pressed (data-light)
+        const glow = lit >= 0 ? `<ellipse class="kk-glow" cx="${r2(cx)}" cy="${r2(cy + r.ph * 0.18)}" rx="${r2(r.pw * 0.62)}" ry="${r2(r.ph * 0.5)}" fill="${C.two ? C.light : T[0]}" opacity=".55"/>` : "";
         const ring = (st.next === r.id || lit >= 0) ? `<path class="kk-ring" d="M${r2(r.px - 1)},${r2(r.py - 1)}h${r2(r.pw + 2)}v${r2(r.ph + 2)}h${r2(-r.pw - 2)}Z" fill="none" stroke="${lit >= 0 ? (C.two ? C.light : C.x[1]) : t.ink}" stroke-width="2" stroke-linejoin="round"/>` : "";
-        s += `<g class="kk" data-key="${r.id}" data-code="${r.code || ""}"${lit >= 0 ? ` data-order="${lit}"` : ""}${r.kind === "s" ? ' data-space="1"' : ""}>${glow}<g class="kk-cap">${capUse(r, T, (st.pressed || []).includes(r.id) ? r2(u * 0.05) : 0)}${legends ? legendsDraw([r], C, u, st, lib) : ""}</g>${ring}</g>`;
+        s += `<g class="kk" data-key="${r.id}" data-code="${r.code || ""}" data-light="${C.two ? C.light : T[0]}"${lit >= 0 ? ` data-order="${lit}"` : ""}${r.kind === "s" ? ' data-space="1"' : ""}>${glow}<g class="kk-cap">${capUse(r, T, (st.pressed || []).includes(r.id) ? r2(u * 0.05) : 0)}${legends ? legendsDraw([r], C, u, st, lib) : ""}</g>${ring}</g>`;
       }
     } else for (const r of rects) {
       const T = capTones(C, r), pressed = (st.pressed || []).includes(r.id), dy = pressed ? r2(u * 0.05) : 0;

@@ -62,13 +62,16 @@ export function desk(def, { th = "light", roomPx = 800, layout } = {}) {
    so the page can find a key by the physical key pressed. width: the
    drawing's width in px. */
 export function liveCaps(layout, look) {
+  // every key (the site's "full" count): the real board of the shape, its bottom row of
+  // modifiers included, so every row ends flush and the case closes round the whole set
+  if ((look.keys || "full") === "full") { const F = capsFor({ staggered: "60", split: "split", matrix: "ortho" }[look.shape || "staggered"] || "60", layout); return { caps: F.caps, W: F.W, H: F.H }; }
   const blank = layout === "blank";
   const site = keyboardCaps(blank ? "qwerty" : layout, { shape: look.shape || "staggered", labels: "upper", keys: look.keys || "numbers" });
   const caps = site.caps.map((c) => ({ x: c.x, y: c.y, w: c.w, h: c.h, kind: c.kind === "space" ? "s" : c.id === "_enter" ? "x" : c.kind === "char" ? "a" : "m", legend: blank ? "" : c.kind === "char" ? legendOf(c) : ({ _tab: "Tab", _caps: "Caps", "_shift-l": "Shift", "_shift-r": "Shift", _enter: "Enter", _backspace: "Back" })[c.id] || "", id: c.id, code: c.code, notch: c.notch || 0, finger: c.finger, rot: c.rot, rx: c.px, ry: c.py }));
   // the block's own width, so the case closes in on the keys (no flat bezel past a short row)
   return { caps, W: Math.max(...caps.map((c) => c.x + c.w)), H: Math.max(...caps.map((c) => c.y + c.h)) };
 }
-export function live(def, { th = "light", width = 720, layout = "qwerty", look = { shape: "staggered", keys: "numbers" }, state = {}, groups = true } = {}) {
+export function live(def, { th = "light", width = 720, layout = "qwerty", look = { shape: "staggered", keys: "full" }, state = {}, groups = true } = {}) {
   const L = liveCaps(layout, look);
   const u = (width - 2) / (L.W + 0.84);
   return flat({ ...def, form: "live", _caps: L }, { u, th, layout, state, groups, idp: `lv${width}${th[0]}${Math.round(Math.random() * 1e6)}` });
@@ -77,7 +80,7 @@ export function live(def, { th = "light", width = 720, layout = "qwerty", look =
 /* ---- the Stats key map: the keyboard's own colors, the misses as warm
    lights under the person's own keys ---- */
 export function keymap(def, { th = "light", width = 640, layout = "qwerty", misses = {} } = {}) {
-  return live(def, { th, width, layout, look: { shape: "staggered", keys: "numbers" }, state: { heat: misses }, groups: false });
+  return live(def, { th, width, layout, look: { shape: "staggered", keys: "full" }, state: { heat: misses }, groups: false });
 }
 
 /* ---- the profile showcase: the board on a stand, turned to three
@@ -153,7 +156,7 @@ export function rack(defs, { th = "light", width = 360, slots = 6 } = {}) {
 /* ---- the results card of a new personal best: the keyboard with the
    keys of the run's word lit in order (data-order on each lit key) ---- */
 export function results(def, { th = "light", width = 420, layout = "qwerty", word = "jungle" } = {}) {
-  const L = liveCaps(layout, { shape: "staggered", keys: "numbers" });
+  const L = liveCaps(layout, { shape: "staggered", keys: "full" });
   const ids = [...word.toLowerCase()].map((ch) => (L.caps.find((c) => c.legend.toLowerCase() === ch) || {}).id).filter(Boolean);
   const u = (width - 2) / (L.W + 0.84);
   return { ...flat({ ...def, form: "live", _caps: L }, { u, th, layout, groups: true, state: { word: ids }, idp: `rs${th[0]}` }), order: ids };
@@ -171,12 +174,12 @@ export { LAYOUT_NAME, FORMS };
 /* ---- the live keyboard with the hand guide's hands resting on it ----
    Returns the keyboard and the hands as two svgs of the same box, so a
    page can lay the hands over the keys (and change them alone). */
-export function liveWithHands(def, { th = "light", width = 720, layout = "qwerty", look = { shape: "staggered", keys: "numbers" }, who = "gorilla", items = [], lit = null, state = {}, groups = true, accent } = {}) {
+export function liveWithHands(def, { th = "light", width = 720, layout = "qwerty", look = { shape: "staggered", keys: "full" }, who = "gorilla", items = [], lit = null, state = {}, groups = true, accent, style = "tint" } = {}) {
   const k = live(def, { th, width, layout, look, state, groups });
   const u = (width - 2) / (liveCaps(layout, look).W + 0.84);
-  const H = handsOver(k.rects, u, { who, th, items, lit, accent: accent || k.C.x[1] });
+  const H = handsOver(k.rects, u, { who, th, items, lit, style, accent: accent || k.C.x[1] });
   // the box: the keyboard and a little more, the same for every hand, the wrists running out of it
-  const pad = 4, h = Math.ceil(k.h + 1.9 * u);
+  const pad = 4, h = Math.ceil(k.h + 1.2 * u);
   const box = `viewBox="${-pad} ${-pad} ${Math.round(k.w + 2 * pad)} ${h + pad}" width="${Math.round(k.w + 2 * pad)}" height="${h + pad}"`;
   return { kb: `<svg xmlns="http://www.w3.org/2000/svg" ${box}>${k.svg}</svg>`, hands: `<svg xmlns="http://www.w3.org/2000/svg" ${box} class="hands__svg">${H.svg}</svg>`, both: `<svg xmlns="http://www.w3.org/2000/svg" ${box}>${k.svg}${H.svg}</svg>`, u, k, H };
 }

@@ -2,16 +2,17 @@
    2026: "we should be able to customize the hands that show on that too
    when they're on").
 
-   Real hands, seen from above, resting over the keyboard as a typist's
-   do: each fingertip on its home key (A, S, D and F; J, K, L and the key
+   Real hands, seen from above and behind, resting over the keyboard as a
+   typist's own do, a fingertip about a key wide: each fingertip on its home key (A, S, D and F; J, K, L and the key
    right of L, whatever the layout puts on them, as hand-guide.js homes
    them), the thumbs over the space bar, the backs of the hands and the
    wrists coming toward the viewer past the keyboard's front edge. Each
    finger is one tapered shape from its knuckle to its tip, with two
-   creases; the back of the hand carries the knuckles. Flat ink and paper,
-   in the mark's language: the back of the hand and the fingers in the
-   character's hair (the theme's ink; the warm orangutans' #B0521F), the
-   knuckles, creases and an outline in paper, so a hand reads on any key.
+   creases; the back of the hand carries the knuckles. See-through, so
+   every key and legend under a hand stays readable: a light tint (the
+   theme's paper in light, its ink in dark) at 30 percent, or outline
+   only, with a crisp outline, knuckles and creases in the character's
+   hair (the theme's ink; the warm orangutans' #B0521F).
 
    Each character's own: the gorilla's broad palm and short thick fingers,
    the females a little finer, the orangutans' long thin fingers and hair
@@ -69,7 +70,7 @@ export const HAND_ITEMS = {
 
 const f = (v) => Math.round(v * 10) / 10;
 /* The length of each finger, in keys, before the character's own. */
-const LEN = { pinky: 1.2, ring: 1.55, middle: 1.7, index: 1.5 };
+const LEN = { pinky: 0.98, ring: 1.27, middle: 1.4, index: 1.24 };
 const WID = { pinky: 0.82, ring: 0.94, middle: 1, index: 1 };
 
 /* A finger: from its knuckle K to its tip T, base width w, tapering. */
@@ -107,7 +108,7 @@ export function handGeometry(rects, u, who, side) {
   if (tips.some((t) => !t)) return null;
   const cx = (tips[0][0] + tips[3][0]) / 2;
   const fingers = names.map((n, i) => {
-    const T = tips[i], L = LEN[n] * P.len * u, w = WID[n] * P.w * u;
+    const T = tips[i], L = LEN[n] * P.len * u, w = WID[n] * P.w * 0.9 * u;
     // the knuckles closer together than the tips: the hand narrows toward the wrist
     return { name: n, id: `${side}_${n}`, K: [cx + (T[0] - cx) * 0.78 * P.palm, T[1] + L], T, w };
   });
@@ -135,15 +136,22 @@ export function reachOf(g, dx, dy, u) {
 export function handsOver(rects, u, o = {}) {
   const who = o.who || "gorilla", t = theme(o.th || "light"), items = o.items || [];
   const P = HANDS[who] || HANDS.gorilla, hair = P.warm ? WARM : t.ink, paper = t.paper;
-  const glove = items.includes("gloves-work") ? "#B98A55" : items.includes("mittens") ? "#B8322A" : null;
-  const sw = Math.max(1, u * 0.06);
+  const glove = items.includes("gloves-work") ? "#B98A55" : items.includes("mittens") ? "#B8322A" : items.includes("gloves-field") ? "#6E7D2C" : null;
+  const sw = Math.max(1, u * 0.055);
+  // see-through, so every key and legend under a hand stays readable: a light tint (the
+  // theme's paper in light, its ink in dark) at 30 percent, or none at all (outline only),
+  // and a crisp outline in the character's hair; a glove's color at 45 percent
+  const style = o.style || "tint", lightTone = (o.th || "light") === "dark" ? t.ink : paper;
+  const line = hair, op = style === "outline" ? 0 : style === "solid" ? 1 : 0.3, gop = style === "outline" ? 0 : style === "solid" ? 1 : 0.45;
+  const skin = (g) => (g ? `fill="${g}" fill-opacity="${gop}"` : `fill="${style === "solid" ? hair : lightTone}" fill-opacity="${op}"`);
+  const edge = (g) => (g && g !== "#6E7D2C" ? g : g === "#6E7D2C" ? "#55602F" : line);
   let s = "", bottom = 0;
   for (const side of ["L", "R"]) {
     const G = handGeometry(rects, u, who, side);
     if (!G) continue;
     const F = G.fingers, s1 = G.s, outer = F[0], inner = F[3];
     // the back of the hand: from the outer knuckle down to the wrist, across, up the thumb side, and over the knuckles
-    const wristY = inner.K[1] + 2.0 * u, wristIn = inner.K[0] + s1 * 0.3 * u, wristOut = outer.K[0] + s1 * 0.15 * u;
+    const wristY = inner.K[1] + 1.45 * u, wristIn = inner.K[0] + s1 * 0.3 * u, wristOut = outer.K[0] + s1 * 0.15 * u;
     const ko = [outer.K[0] - s1 * outer.w * 0.55, outer.K[1] + 0.05 * u], ki = [inner.K[0] + s1 * inner.w * 0.55, inner.K[1] - 0.05 * u];
     let back = `M${f(ko[0])},${f(ko[1])}C${f(ko[0] - s1 * 0.12 * u)},${f(ko[1] + 0.9 * u)} ${f(wristOut - s1 * 0.05 * u)},${f(wristY - 0.7 * u)} ${f(wristOut)},${f(wristY + 0.9 * u)}`;
     back += `L${f(wristIn)},${f(wristY + 0.9 * u)}C${f(wristIn + s1 * 0.05 * u)},${f(wristY - 0.3 * u)} ${f(G.thumb.K[0] + s1 * 0.25 * u)},${f(G.thumb.K[1] + 0.25 * u)} ${f(ki[0])},${f(ki[1])}`;
@@ -156,25 +164,26 @@ export function handsOver(rects, u, o = {}) {
     const finger = (g) => {
       const lit = o.lit === g.id, col = FINGER_COLORS[g.id], ring = contrast(col, t.ink) >= contrast(col, paper) ? t.ink : paper;
       const bare = !glove || items.includes("gloves-field"), L = Math.hypot(g.K[0] - g.T[0], g.K[1] - g.T[1]);
-      let q = `<path class="hand__shape" d="${fingerD(g.K, g.T, g.w)}" fill="${lit ? col : glove && !items.includes("gloves-field") ? glove : hair}" stroke="${lit ? ring : paper}" stroke-width="${f(lit ? sw * 1.6 : sw)}"/>`;
-      if (items.includes("gloves-field")) q += `<path d="${bandD(g.K, g.T, g.w, 0.5, L * 0.5)}" fill="#6E7D2C"/><path d="${bandD(g.K, g.T, g.w, 0.5, sw * 1.4)}" fill="#55602F"/>`;
-      if (!lit && bare) q += `<path d="${crease(g.K, g.T, g.w, 0.36)}${crease(g.K, g.T, g.w, 0.62, 1.4)}" fill="none" stroke="${paper}" stroke-width="${f(sw * 0.9)}" stroke-linecap="round"/>`;
+      const fg = glove && !items.includes("gloves-field") ? glove : null;
+      let q = `<path class="hand__shape" d="${fingerD(g.K, g.T, g.w)}" ${lit ? `fill="${col}" fill-opacity=".5"` : skin(fg)} stroke="${lit ? col : edge(fg)}" stroke-width="${f(lit ? sw * 1.8 : sw * 1.2)}"/>`;
+      if (items.includes("gloves-field")) q += `<path d="${bandD(g.K, g.T, g.w, 0.5, L * 0.5)}" fill="#6E7D2C" fill-opacity="${gop}"/><path d="${bandD(g.K, g.T, g.w, 0.5, sw * 1.4)}" fill="#55602F"/>`;
+      if (!lit && bare) q += `<path d="${crease(g.K, g.T, g.w, 0.36)}${crease(g.K, g.T, g.w, 0.62, 1.4)}" fill="none" stroke="${line}" stroke-width="${f(sw * 0.8)}" stroke-opacity=".75" stroke-linecap="round"/>`;
       if (items.includes("gloves-work") && !lit) q += `<path d="M${f(g.T[0] + (g.K[0] - g.T[0]) * 0.25)},${f(g.T[1] + (g.K[1] - g.T[1]) * 0.25)}L${f(g.K[0])},${f(g.K[1])}" stroke="#8A6136" stroke-width="${f(sw * 0.8)}" stroke-dasharray="${f(u * 0.08)} ${f(u * 0.06)}"/>`;
       if (items.includes("rings") && g.name === "ring") { const c = [g.T[0] + (g.K[0] - g.T[0]) * 0.58, g.T[1] + (g.K[1] - g.T[1]) * 0.58]; q += `<path d="${bandD(g.K, g.T, g.w, 0.55, u * 0.1)}" fill="#CFA032" stroke="#8A6609" stroke-width="${f(sw * 0.5)}"/>` + (side === "R" ? `<rect x="${f(c[0] - u * 0.13)}" y="${f(c[1] - u * 0.13)}" width="${f(u * 0.26)}" height="${f(u * 0.24)}" rx="${f(u * 0.05)}" fill="#6B4A10"/><rect x="${f(c[0] - u * 0.1)}" y="${f(c[1] - u * 0.12)}" width="${f(u * 0.2)}" height="${f(u * 0.17)}" rx="${f(u * 0.04)}" fill="${o.accent || "#C8372D"}"/>` : ""); }
       if (o.colors !== false) q += `<path class="hand__nail" d="${tipD(g.K, g.T, g.w, g.w * 0.62)}" fill="${col}" stroke="${ring}" stroke-width="${f(sw)}"/>`;
       return `<g class="hand__finger${lit ? " is-next" : ""}" data-finger="${g.id}" data-k="${f(g.K[0])},${f(g.K[1])}" data-t="${f(g.T[0])},${f(g.T[1])}" style="--fc:${col}">${q}</g>`;
     };
     h += finger(G.thumb);
-    h += `<path class="hand__palm" d="${back}" fill="${glove || (items.includes("gloves-field") ? "#6E7D2C" : hair)}" stroke="${paper}" stroke-width="${f(sw)}" stroke-linejoin="round"/>`;
+    h += `<path class="hand__palm" d="${back}" ${skin(glove)} stroke="${edge(glove)}" stroke-width="${f(sw * 1.2)}" stroke-linejoin="round"/>`;
     for (const g of F) h += finger(g);
     if (!glove || items.includes("gloves-field")) {
       // the knuckles: paper arcs on the back of the hand at the base of each finger
-      h += `<path d="${F.map((g) => `M${f(g.K[0] - g.w * 0.3)},${f(g.K[1] + g.w * 0.3)}Q${f(g.K[0])},${f(g.K[1] + g.w * (0.3 - 0.4 * P.knuckle))} ${f(g.K[0] + g.w * 0.3)},${f(g.K[1] + g.w * 0.3)}`).join("")}" fill="none" stroke="${items.includes("gloves-field") ? "#C2CA88" : paper}" stroke-width="${f(sw)}" stroke-linecap="round"/>`;
-      if (!items.includes("gloves-field")) for (let i = 0; i < P.tuft; i++) { const x = outer.K[0] + (inner.K[0] - outer.K[0]) * ((i + 0.5) / P.tuft), y = inner.K[1] + u * (0.55 + (i % 2) * 0.35); h += `<path d="M${f(x)},${f(y)}q${f(-s1 * u * 0.08)},${f(u * 0.2)} ${f(s1 * u * 0.02)},${f(u * 0.4)}" fill="none" stroke="${paper}" stroke-width="${f(sw * 0.8)}" stroke-opacity=".6" stroke-linecap="round"/>`; }
+      h += `<path d="${F.map((g) => `M${f(g.K[0] - g.w * 0.3)},${f(g.K[1] + g.w * 0.3)}Q${f(g.K[0])},${f(g.K[1] + g.w * (0.3 - 0.4 * P.knuckle))} ${f(g.K[0] + g.w * 0.3)},${f(g.K[1] + g.w * 0.3)}`).join("")}" fill="none" stroke="${items.includes("gloves-field") ? "#55602F" : line}" stroke-width="${f(sw)}" stroke-opacity=".8" stroke-linecap="round"/>`;
+      if (!items.includes("gloves-field")) for (let i = 0; i < P.tuft; i++) { const x = outer.K[0] + (inner.K[0] - outer.K[0]) * ((i + 0.5) / P.tuft), y = inner.K[1] + u * (0.55 + (i % 2) * 0.35); h += `<path d="M${f(x)},${f(y)}q${f(-s1 * u * 0.08)},${f(u * 0.2)} ${f(s1 * u * 0.02)},${f(u * 0.4)}" fill="none" stroke="${line}" stroke-width="${f(sw * 0.8)}" stroke-opacity=".55" stroke-linecap="round"/>`; }
     }
     const wx = Math.min(wristIn, wristOut), ww = Math.abs(wristIn - wristOut);
     if (items.includes("gloves-field")) h += `<rect x="${f(wx + u * 0.1)}" y="${f(wristY - u * 0.15)}" width="${f(ww - u * 0.2)}" height="${f(u * 0.3)}" rx="${f(u * 0.08)}" fill="#55602F"/>`;
-    if (items.includes("mittens")) h += `<path d="${F.map((g) => bandD(g.K, g.T, g.w * 1.04, 0.86, u * 0.32)).join("")}" fill="#B8322A" stroke="${paper}" stroke-width="${f(sw * 0.8)}"/><rect x="${f(wx - u * 0.05)}" y="${f(wristY - u * 0.05)}" width="${f(ww + u * 0.1)}" height="${f(u * 0.5)}" rx="${f(u * 0.2)}" fill="#F2EAD6" stroke="${t.ink}" stroke-width="${f(sw)}"/>`;
+    if (items.includes("mittens")) h += `<path d="${F.map((g) => bandD(g.K, g.T, g.w * 1.04, 0.86, u * 0.32)).join("")}" fill="#B8322A" fill-opacity="${Math.max(gop, 0.6)}" stroke="#7E1F18" stroke-width="${f(sw * 0.8)}"/><rect x="${f(wx - u * 0.05)}" y="${f(wristY - u * 0.05)}" width="${f(ww + u * 0.1)}" height="${f(u * 0.5)}" rx="${f(u * 0.2)}" fill="#F2EAD6" stroke="${t.ink}" stroke-width="${f(sw)}"/>`;
     if (items.includes("wraps")) h += `<rect x="${f(wx + u * 0.02)}" y="${f(wristY - u * 0.1)}" width="${f(ww - u * 0.04)}" height="${f(u * 0.42)}" rx="${f(u * 0.1)}" fill="#F7F4EC" stroke="${t.ink}" stroke-width="${f(sw)}"/><path d="M${f(wx + u * 0.2)},${f(wristY - u * 0.05)}L${f(wx + ww - u * 0.2)},${f(wristY + u * 0.27)}" stroke="#C9C2AE" stroke-width="${f(sw * 1.2)}"/>`;
     if (items.includes("watch") && side === "L") { const cxw = wx + ww / 2, cyw = wristY + u * 0.1; h += `<rect x="${f(wx + u * 0.02)}" y="${f(cyw - u * 0.14)}" width="${f(ww - u * 0.04)}" height="${f(u * 0.28)}" rx="${f(u * 0.08)}" fill="#6E7D2C" stroke="${t.ink}" stroke-width="${f(sw)}"/><circle cx="${f(cxw)}" cy="${f(cyw)}" r="${f(u * 0.3)}" fill="#CFA032" stroke="#8A6609" stroke-width="${f(sw)}"/><circle cx="${f(cxw)}" cy="${f(cyw)}" r="${f(u * 0.22)}" fill="#F2EAD6"/><path d="M${f(cxw)},${f(cyw)}V${f(cyw - u * 0.16)}M${f(cxw)},${f(cyw)}H${f(cxw + u * 0.11)}" stroke="#1A1A1A" stroke-width="${f(sw)}" stroke-linecap="round"/>`; }
     s += h + "</g>";

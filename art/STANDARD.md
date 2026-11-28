@@ -68,7 +68,7 @@ Run by art/check.mjs on every drawing, at every size, in both themes:
 - fits every head it can be worn on, in every expression (check-depot-fit's rules);
 - outer-edge contrast against both grounds; meaning-carrying parts against their own;
 - no path with a point closer than 0.25 units to the next, no zero-length segment, no unclosed fill;
-- file size under the budget for its kind (an item under 6 KB, a character under 16 KB, the mark under 8 KB at each size; a whole figure wearing a garment under 16 KB below 192 px and 24 KB from 192 px; a quarters outside scene under 32 KB, a room under 96 KB: the owner, November 28, 2026; a keyboard on the desk under 16 KB, its Depot card, its showcase and a figure with it slung on the back under 24 KB, the live keyboard's skin under 48 KB, a pair of hands under 12 KB);
+- file size under the budget for its kind (an item under 6 KB, a character under 16 KB, the mark under 8 KB at each size; a whole figure wearing a garment under 16 KB below 192 px and 24 KB from 192 px; a quarters outside scene under 32 KB, a room under 96 KB: the owner, November 28, 2026; a keyboard on the desk under 16 KB, its Depot card, its showcase and a figure with it slung on the back under 24 KB, the live keyboard's skin under 56 KB, a pair of hands under 12 KB);
 - a picture at each size compared with the last approved one, with the difference shown on the board.
 
 ## 9. The review

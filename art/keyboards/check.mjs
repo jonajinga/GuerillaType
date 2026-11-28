@@ -14,10 +14,10 @@
                both themes
      hands     on every layout and keyboard shape, each fingertip on its
                home key, and every letter's reach a stretch the finger
-               can make (between half and twice its length, the bottom row drawn back along the hand)
+               can make (between half and 2.7 times its length, the bottom row drawn back along the hand; the longest, across a split board's gap)
      budgets   the desk's board 16 KB (the room under its 96 KB), a Depot
                card, the showcase and a figure with its board slung 24 KB,
-               the live keyboard 48 KB, the rack 48 KB, a pair of hands 12 KB
+               the live keyboard 56 KB (every key, each a group for motion), the rack 48 KB, a pair of hands 12 KB
      edge      the whole figure with a board slung on its back, 3:1 against
                the page and a card
      partners  each example definition sound by the schema's rules, and a
@@ -92,7 +92,7 @@ export async function runKeyboardChecks(page, { edgeContrast } = {}) {
     B(`Depot card ${d.id} ${th}`, depotCard(d, { th }), 24576);
     B(`showcase ${d.id} ${th}`, showcase(d, { th }).svg, 24576);
     B(`figure, slung ${d.id} ${th} 256`, figure("gorilla", th, 256, { slung: slung(d) }), 24576);
-    B(`live ${d.id} ${th} 720`, live(d, { th, width: 720 }).svg, 49152);
+    B(`live ${d.id} ${th} 720`, live(d, { th, width: 720 }).svg, 57344);
   }
   B("rack of six", rack(showDefs.concat(showDefs).slice(0, 6), { th: "light" }).svg, 49152);
   const kbDef = showDefs[1];
@@ -102,20 +102,20 @@ export async function runKeyboardChecks(page, { edgeContrast } = {}) {
   out.hands = [];
   const { handTarget } = await import("../../src/assets/js/viz/hand-guide.js");
   for (const [layout] of LAYOUTS) for (const shape of ["staggered", "split", "matrix"]) for (const who of HAND_IDS) {
-    const k = live(kbDef, { th: "light", width: 720, layout, look: { shape, keys: "numbers" }, groups: false }), u = (720 - 2) / (liveCaps(layout, { shape, keys: "numbers" }).W + 0.84);
+    const k = live(kbDef, { th: "light", width: 720, layout, look: { shape, keys: "full" }, groups: false }), u = (720 - 2) / (liveCaps(layout, { shape, keys: "full" }).W + 0.84);
     const fails = [];
     for (const side of ["L", "R"]) {
       const G = handGeometry(k.rects, u, who, side);
       if (!G) { fails.push(`${side}: no home row`); continue; }
       for (const g of G.fingers) { const r = k.rects.find((q) => q.code === HOME[g.id]); if (!(g.T[0] > r.px && g.T[0] < r.px + r.pw && g.T[1] > r.py && g.T[1] < r.py + r.ph)) fails.push(`${g.id} off its home key`); }
     }
-    // each letter of the alphabet the layout types: the reach lands, its stretch between half and twice the finger
+    // each letter of the alphabet the layout types: the reach lands, its stretch between half and 2.7 times the finger
     if (layout !== "blank") for (const ch of "abcdefghijklmnopqrstuvwxyz,.;") {
       const tg = handTarget(ch, layout);
       if (!tg || tg.finger.endsWith("thumb")) continue;
       const G = handGeometry(k.rects, u, who, tg.finger[0]); if (!G) continue;
       const g = G.fingers.find((q) => q.id === tg.finger), r = reachOf(g, tg.dx, tg.dy, u);
-      if (!(r.scale > 0.45 && r.scale < 2.2)) fails.push(`${ch}: stretch ${r.scale}`);
+      if (!(r.scale > 0.45 && r.scale < 2.7)) fails.push(`${ch}: stretch ${r.scale}`);
     }
     out.hands.push({ layout, shape, who, fails, pass: !fails.length });
   }
