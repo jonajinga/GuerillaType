@@ -25,6 +25,9 @@ A drawing passes when all of these hold:
 
 ## 3. Light and shading
 
+The mark (the logo) is flat: ink and paper, two tones, no shading, no gradient, no texture, exactly as today's mark (src/assets/img/mark/mark.svg; the owner, November 28, 2026: "we aren't doing pixel art at all vector", and "close to the original logo"). Everything is vector; nothing imitates pixels. The rules below apply to the characters' larger pictures, items, badges, bosses and quarters pieces.
+
+
 - **One light, top left, 45 degrees, slightly in front.** Every highlight and every shadow agrees with it.
 - **Three tones for a form, never more:** the base; a shadow on the side away from the light (base mixed 22 percent toward ink); a highlight on the side toward it (base mixed 18 percent toward paper). Fabric and fur use soft-edged shadow shapes; metal and lenses use a hard highlight and a hard reflected light.
 - **A contact shadow** where a form sits on another (a hat on a head, a hand on a keyboard): ink at 18 percent, 1 to 2 units, following the edge.
