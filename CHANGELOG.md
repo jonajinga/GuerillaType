@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 183: Quizzes in the typing test (2026-11-24)
+
+The second of the More modes plan's releases (art/more-modes/plan.md, decisions 9 to 15).
+
+- Capitals, Element symbols, Spelling bee and Word chain are typed in the practice page's typing area, at /practice/?mode=capitals, elements, spelling and chain (puzzles/quiz-modes.js), with `ask=`, `words=` and `length=` only where they differ from the start. Bests stay under quizBestKey, and Word chain's ticket, key log and board post (lb/game-post.js) are unchanged.
+- pages/quiz-mode.js runs the quiz: the question large above the area (shell/prompt.njk, which now also holds the riddle, Morse code and mental math prompt moved out of typing-shell.njk), each answer judged on Space or Enter against every spelling the quiz accepts, a Space inside a longer answer typed as a space, answers given kept as typed words; Pass, Say it again, Esc and Tab; live right, missed and time (words and time for the chain).
+- The bar carries each quiz's choices (test-bar.njk clusters from quizPages); every choice rewrites the address in place. The results card is the test's card, with the missed questions and their answers, or the chain.
+- /modes/<quiz>/ (src/modes-quiz.njk) is a small noindex page that forwards to the new address with the choice kept, with a plain link where scripts are off. pages/quiz-page.js, its main.js mount and its CSS are gone.
+- Gates: check-quizzes checks the forwarding page, the prompt part, the bar's choices and quiz-mode.js (F) and, in a browser, a Capitals run and Word chain on the practice page and every old address landing on its new one (H). calm measures /practice/?mode=capitals in place of /modes/capitals/; its ceiling is written with CALM_WRITE=1.
+
 ## Release 182: Endless runs in the typing test (2026-11-24)
 
 The first of the More modes plan's releases (art/more-modes/plan.md on task/more-modes-board, approved by the owner on 24 November 2026: every mode "as close as possible to the container that is found on the home page").
