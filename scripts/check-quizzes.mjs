@@ -360,8 +360,8 @@ if (B && built) {
   const cors = { "access-control-allow-origin": new URL(B).origin, "access-control-allow-credentials": "true", "access-control-allow-headers": "Content-Type", "access-control-allow-methods": "GET,POST,PUT,DELETE" };
   const SEED = 4242;
   let sent = null;
-  async function open(width, { signedIn = false } = {}) {
-    const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, serviceWorkers: "block" });
+  async function open(width, { signedIn = false, touch = false } = {}) {
+    const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, serviceWorkers: "block", ...(touch ? { hasTouch: true, isMobile: true } : {}) });
     const p = await ctx.newPage();
     p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
     const API_BASE = API ? await p.goto(`${B}/modes/`).then(() => p.evaluate(() => (document.querySelector('meta[name="gt-api"]') || {}).content || "")) : "";
@@ -524,7 +524,8 @@ if (B && built) {
     await ctx.close();
   }
   {
-    const { ctx, p } = await open(390, { signedIn: !!API });
+    /* A phone has touch, and End the run is for a phone (it is hidden where a keyboard has Esc). */
+    const { ctx, p } = await open(390, { signedIn: !!API, touch: true });
     await p.goto(`${B}/practice/?mode=chain`, { waitUntil: "load" });
     await ready(p);
     let letter = (await txt(p, "#tt-quiz-prompt")).toLowerCase();
