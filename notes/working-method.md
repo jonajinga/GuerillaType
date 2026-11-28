@@ -50,6 +50,15 @@ Cloud sessions run in a fresh container, so each of these comes up again.
 - Wait for a long run with one background command that ends when the run does; do not poll.
 - Never pipe a gate through `tail` or `grep` in a chain that decides whether to commit: the pipe hides its failure. Save the output to a file, check the exit code, then read the file (a public-clean failure was committed this way on November 28, 2026, and caught before main).
 
+## Designs and the Apple rules
+
+The owner, November 28, 2026: every redesign meets the Apple rules (plans/apple-sitewide.md, plans/quiet.md), and "I'm not a fan of things wrapping to two lines or the chips taking up so much space."
+
+- No chips. One of up to three short choices is a segmented control; more choices are a pop-up button (a name and a chevron) that opens a list.
+- Every label, name, button and row is one line at 360 px and up, cut with an ellipsis if it must be; only prose (paragraphs, notes) wraps.
+- A list page has one line of controls on top. On a phone, a whole row may be the button.
+- Before showing a design or shipping a page, measure it: each run of text in a control at 390 and 1280 px must sit on one line.
+
 ## Showing the owner the work
 
 - Keep a progress page as a private artifact: the releases and their state, screenshots of what changed (taken at device scale 2 from the local build), the checks and their results, and what waits on the owner. Update the same page as work moves, rather than making a new one. Say what is verified and what is not.
