@@ -434,13 +434,13 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
      Friends, Books together, Your public page, Account), nor People,
      whose rows are all of them. The rows are in the page and not
      shown. Signed in, check-account-card reads the pages. */
-  const SIGNED_IN_ROWS = ["/you/inbox/", "/you/friends/", "/you/books/", "/you/page/", "/you/account/"];
+  const SIGNED_IN_ROWS = ["/you/inbox/", "/you/friends/", "/you/friends/discover/", "/you/books/", "/you/page/", "/you/account/"];
   const ON = site.accounts.enabled;
   /* The rows the data marks signedIn are exactly these, in the build
      with accounts; none without. */
   const marked = panelItems.filter((i) => i.signedIn).map((i) => i.href);
   chk(JSON.stringify(marked) === JSON.stringify(ON ? SIGNED_IN_ROWS : []) && panelItems.filter((i) => i.signedIn).every((i) => i.section === "you"),
-    "J. the rows only someone signed in sees are You's Inbox, Friends, Books together, Your public page and Account", marked.join(" "));
+    "J. the rows only someone signed in sees are You's Inbox, Friends, Discover, Books together, Your public page and Account", marked.join(" "));
   const hiddenNow = (r) => (ON && r.signedIn) || GROUP_ONLY.includes(r.href);
 
   /* Every menu page: what it lists and how a new visitor sees it: its
@@ -881,7 +881,8 @@ const GAME_COUNT = (await imp("src/_data/games.js")).length;
    Leaderboards in release 185 (the owner, 24 November 2026, answer A4 of
    notes/decisions-2026-11-24.md: "Add an Endless boards row to Compete
    (raise Compete cap by one)"), where release 183's gate had taken it out. */
-const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 + 1 + 1 - 1 - 1 + 4 + 2 + 1 + 1 + (GAME_COUNT - 6) + 16 + 1 : 46 + 1 + 1 + 1 + 2 + 1 + 1 - 1 + 4 + 2 + (GAME_COUNT - 5) + 16;
+/* Release 194 (the owner's answers of 28 November 2026): Discover, a row of People, is one more with accounts. */
+const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 + 1 + 1 - 1 - 1 + 4 + 2 + 1 + 1 + (GAME_COUNT - 6) + 16 + 1 + 1 : 46 + 1 + 1 + 1 + 2 + 1 + 1 - 1 + 4 + 2 + (GAME_COUNT - 5) + 16;
 /* Release 119 (plans/menus.md, answer 1): at most six groups in a
    section, each with a title and a line saying what it holds, and at
    most six links in a group; since release 125 a section's page lists
@@ -935,7 +936,7 @@ const ROWS = [
     ["compete", "Leaderboards", ["Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues", "Game boards", "Endless boards"]],
     ["compete", "This week", ["Weekly hour", "Your rival"]],
     ["you", "Together", ["Camps", "Teams", "Classes", "Families"]],
-    ["you", "People", ["Friends", "Books together", "Your public page"]],
+    ["you", "People", ["Friends", "Discover", "Books together", "Your public page"]],
   ] : []),
   /* Ideas and problems is the Assembly since 22 November 2026 (the owner),
      a row of You's as well as the footer's first link. */

@@ -212,6 +212,8 @@ export const PAGES = [
      one level down (release 39, plans/boards.md, F1). */
   { slug: "you-friends", url: "/you/friends/", builds: ON },
   { slug: "you-friends-people", url: "/you/friends/people/", builds: ON },
+  /* Discover, a row at the foot of Friends (release 194). */
+  { slug: "you-friends-discover", url: "/you/friends/discover/", builds: ON },
   /* Books together, a row on You (release 39, F10). */
   { slug: "you-books", url: "/you/books/", builds: ON },
   /* A rival, a row on You (release 60). */

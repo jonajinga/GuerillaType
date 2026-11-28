@@ -21,4 +21,13 @@
     {%- endif %}
     {{ row.opens("privacy-page-link", { label: "The privacy page", href: "/privacy/" }) }}
   {{ row.endgroup("privacy-counting", { noteId: "privacy-kept" }) }}
+  {%- if site.accounts.enabled %}
+  {#- What shows you to other people (release 194): two switches the
+      account service keeps, on from the start. Signed in only; the page
+      script reads and saves them (pages/privacy-switches.js). -#}
+  {{ row.group("privacy-people", { row: "data-signed-in-only" }) }}
+    {{ row.toggle("privacy-discover", { checked: true, attrs: "disabled" }) }}
+    {{ row.toggle("privacy-open-listed", { checked: true, attrs: "disabled" }) }}
+  {{ row.endgroup("privacy-people") }}
+  {%- endif %}
 </section>

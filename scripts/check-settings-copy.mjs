@@ -146,7 +146,7 @@ if (!existsSync(built)) {
   const early = accounts ? [] : ids.filter((id) => controls[id].accountsOnly && here.has(id));
   chk(early.length === 0, "an entry marked accountsOnly is on the page only with accounts on", few(early));
   const cats = categories.filter((c) => accounts || !c.accountsOnly);
-  const lost = [...cats.map((c) => c.id), ...cats.flatMap((c) => c.groups.map((g) => g.id))].filter((id) => !here.has(id));
+  const lost = [...cats.map((c) => c.id), ...cats.flatMap((c) => c.groups.filter((g) => accounts || !g.accountsOnly).map((g) => g.id))].filter((id) => !here.has(id));
   chk(lost.length === 0, "every category and group is on the page", few(lost));
 
   /* The page as the command line reads it: each setting's name and

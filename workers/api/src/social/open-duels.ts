@@ -28,11 +28,30 @@
    already, the maker's handle and speed, and nothing else.
 
      GET  /duels/open/:code/ghost        { log, wpm }: the maker's run (public)
-     GET  /duels/open/:code/preview      { handle, wpm, words } (public, cached briefly) */
+     GET  /duels/open/:code/preview      { handle, wpm, words } (public, cached briefly)
+
+   The list (release 194; the owner's answers of 28 November 2026): the
+   open duels anyone can take, newest first, on /d/.
+
+     GET  /duels/open?show=all|near|friends&wpm=N   { duels: [...] }, at most MAX_LISTED
+     PUT  /duels/open/:code/listed { listed }       the maker takes one off the list, or back on
+     GET  /duels/listing                            { on }: List my open duels
+     PUT  /duels/listing { on }                     { on }
+
+   A duel is listed once its maker has typed it and while it is open,
+   unless its maker turned off List my open duels (an opt_outs row,
+   `open_duels_listed`, which starts on: no row means listed) or took
+   that one duel off the list (open_duel_unlisted); its link works either
+   way. Never your own, and never one from or to someone either of you
+   blocked. The list shows the maker's codename, picture, speed and how
+   long ago they typed it, and nothing else. A signed-out visitor sees
+   it too, since taking a duel needs no account; Near my speed and
+   Friends then show all. */
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
 import { DAY_MS, isoIn, nowIso } from "../crypto.js";
 import { NO_STORE, limitClient, limitUser, readJsonObject } from "./common.js";
+import { ensureDefaults, notOptedOut, optedOut, setOptOut } from "./defaults.js";
 import { picturesFor } from "./pictures.js";
 import { putNotice } from "./inbox.js";
 import { MAX_LOG_CHARS, checkedRun } from "./replay.js";
@@ -59,6 +78,9 @@ const CREATE = [
   `CREATE TABLE IF NOT EXISTS open_duel_logs (
     code TEXT PRIMARY KEY REFERENCES open_duels(code) ON DELETE CASCADE,
     log TEXT NOT NULL) WITHOUT ROWID`,
+  `CREATE TABLE IF NOT EXISTS open_duel_unlisted (
+    code TEXT PRIMARY KEY REFERENCES open_duels(code) ON DELETE CASCADE,
+    at TEXT NOT NULL) WITHOUT ROWID`,
 ];
 let made = false;
 export async function ensureOpenDuels(env: Env): Promise<void> {
@@ -124,6 +146,10 @@ async function view(env: Env, d: Row, viewer: string) {
     open: !ended && (mine ? !d.maker_at : !!d.maker_at && !own),
   };
   if (mine) {
+    /* `listed` is this duel's own switch; `listing` is List my open
+       duels, which takes every one of theirs off the list. */
+    out.listed = !(await env.DB.prepare(`SELECT 1 FROM open_duel_unlisted WHERE code = ?`).bind(d.code).first());
+    out.listing = !(await optedOut(env, viewer, "open_duels_listed"));
     const r = await env.DB.prepare(
       `SELECT u.handle, r.wpm, r.acc, r.at FROM open_duel_runs r JOIN users u ON u.id = r.user_id
         WHERE r.code = ?1 AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?2 AND b.blocked_id = r.user_id) OR (b.user_id = r.user_id AND b.blocked_id = ?2))
@@ -148,6 +174,83 @@ export async function get(request: Request, env: Env, ctx: ExecutionContext, cod
   /* Before its maker has typed it, a duel is the maker's alone. */
   if (!d.maker_at && viewer !== d.maker_id) throw gone();
   return json(await view(env, d, viewer), request, env, { headers: NO_STORE });
+}
+
+/* GET /duels/open */
+export const MAX_LISTED = 50;
+export async function list(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const session = await authenticate(request, env, ctx).catch(() => null);
+  const viewer = session ? session.user.id : "";
+  if (viewer) await limitUser(env, viewer); else await limitClient(env, request);
+  await Promise.all([ensureOpenDuels(env), ensureDefaults(env)]);
+  const q = new URL(request.url).searchParams;
+  const show = viewer ? q.get("show") : "all";
+  const mine = Number(q.get("wpm"));
+  const near = show === "near" && mine > 0;
+  /* Near my speed with no speed to go by shows none: the page says why. */
+  if (show === "near" && !near) return json({ duels: [] }, request, env, { headers: NO_STORE });
+  const band = Math.max(10, mine * 0.2);
+  const r = await env.DB.prepare(
+    `SELECT d.code, d.maker_wpm AS wpm, d.maker_at AS at, d.ends_at AS endsAt, u.handle, u.pic
+       FROM open_duels d JOIN users u ON u.id = d.maker_id
+      WHERE d.maker_at IS NOT NULL AND d.ends_at > ?1 AND d.maker_id != ?2
+        AND ${notOptedOut("d.maker_id", "open_duels_listed")}
+        AND NOT EXISTS (SELECT 1 FROM open_duel_unlisted x WHERE x.code = d.code)
+        AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?2 AND b.blocked_id = d.maker_id) OR (b.user_id = d.maker_id AND b.blocked_id = ?2))
+        AND (?3 = 0 OR (d.maker_wpm BETWEEN ?4 AND ?5))
+        AND (?6 = 0 OR (EXISTS (SELECT 1 FROM follows f WHERE f.user_id = ?2 AND f.follows_id = d.maker_id)
+                    AND EXISTS (SELECT 1 FROM follows f WHERE f.user_id = d.maker_id AND f.follows_id = ?2)))
+      ORDER BY d.maker_at DESC LIMIT ${MAX_LISTED}`,
+  ).bind(nowIso(), viewer, near ? 1 : 0, mine - band, mine + band, show === "friends" ? 1 : 0)
+    .all<{ code: string; wpm: number; at: string; endsAt: string; handle: string; pic: string | null }>();
+  /* Your own, open: what the page's one line, Your open duel, says. */
+  let mineRows: { code: string; wpm: number | null; made: boolean; endsAt: string; listed: boolean }[] = [];
+  if (viewer) {
+    const off = await optedOut(env, viewer, "open_duels_listed");
+    const m = await env.DB.prepare(
+      `SELECT d.code, d.maker_wpm AS wpm, d.maker_at AS at, d.ends_at AS endsAt,
+              EXISTS (SELECT 1 FROM open_duel_unlisted x WHERE x.code = d.code) AS unlisted
+         FROM open_duels d WHERE d.maker_id = ? AND d.ends_at > ? ORDER BY d.created_at DESC LIMIT ${MAX_OPEN}`,
+    ).bind(viewer, nowIso()).all<{ code: string; wpm: number | null; at: string | null; endsAt: string; unlisted: number }>();
+    mineRows = (m.results ?? []).map((x) => ({ code: x.code, wpm: x.wpm, made: !!x.at, endsAt: x.endsAt, listed: !x.unlisted && !off }));
+  }
+  return json({
+    duels: (r.results ?? []).map((x) => ({ code: x.code, handle: x.handle, pic: x.pic || null, wpm: x.wpm, words: 25, at: x.at, endsAt: x.endsAt })),
+    mine: mineRows.map((x) => ({ ...x, words: 25 })),
+  }, request, env, { headers: NO_STORE });
+}
+
+/* PUT /duels/open/:code/listed { listed }: its maker only. */
+export async function setListed(request: Request, env: Env, ctx: ExecutionContext, code: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  await ensureOpenDuels(env);
+  const body = await readJsonObject(request, 256, "Too much to save.");
+  if (typeof body.listed !== "boolean") throw new HttpError(400, "bad_listed", "It is listed or not.");
+  const d = await rowOf(env, code);
+  if (!d || d.maker_id !== user.id) throw gone();
+  await (body.listed
+    ? env.DB.prepare(`DELETE FROM open_duel_unlisted WHERE code = ?`).bind(d.code)
+    : env.DB.prepare(`INSERT INTO open_duel_unlisted (code, at) VALUES (?, ?) ON CONFLICT DO NOTHING`).bind(d.code, nowIso())).run();
+  return json({ code: d.code, listed: body.listed }, request, env, { headers: NO_STORE });
+}
+
+/* GET and PUT /duels/listing: List my open duels. */
+export async function getListing(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  return json({ on: !(await optedOut(env, user.id, "open_duels_listed")) }, request, env, { headers: NO_STORE });
+}
+export async function setListing(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const body = await readJsonObject(request, 256, "Too much to save.");
+  if (typeof body.on !== "boolean") throw new HttpError(400, "bad_listing", "It is on or off.");
+  await ensureDefaults(env);
+  await setOptOut(env, user.id, "open_duels_listed", !body.on).run();
+  return json({ on: body.on }, request, env, { headers: NO_STORE });
 }
 
 export async function run(request: Request, env: Env, ctx: ExecutionContext, code: string): Promise<Response> {

@@ -523,17 +523,19 @@ try {
   const feedState = async (p) => {
     await p.goto(B + "/you/friends/", { waitUntil: "load" });
     await p.waitForSelector("#account-signed-in:not([hidden])", { timeout: 15000 });
+    /* Release 194 (the owner's answers of 28 November 2026): Friends opens on your friends; the feed is the Activity segment. */
+    await p.click("#friends-view-activity");
     await p.waitForFunction(() => !document.getElementById("friends-feed").hasAttribute("aria-busy"), null, { timeout: 15000 });
     await p.waitForSelector("#feed-share:not([disabled])", { timeout: 10000 });
     return p.evaluate(() => ({
       rows: [...document.querySelectorAll("#friends-feed .feed__row .feed__line")].map((e) => e.textContent),
-      people: (document.getElementById("friends-people") || {}).getAttribute?.("href") || "",
+      people: (document.getElementById("friends-following-link") || {}).getAttribute?.("href") || "",
       share: document.getElementById("feed-share").checked,
       kinds: !document.getElementById("feed-kinds").hidden,
     }));
   };
   let fa = await feedState(pA);
-  chk(fa.people === "/you/friends/people/" && fa.share && fa.kinds, "Friends opens on the feed, with a row to People and Share with friends on, its kinds shown", JSON.stringify(fa));
+  chk(fa.people === "/you/friends/people/#following" && fa.share && fa.kinds, "Friends opens on the feed, with a row to People and Share with friends on, its kinds shown", JSON.stringify(fa));
   /* B turns sharing off, which B's own events then stay out of. */
   await feedState(pB);
   await Promise.all([

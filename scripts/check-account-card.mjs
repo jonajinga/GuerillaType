@@ -395,7 +395,7 @@ try {
      where the handle's first letter used to be. */
   chk(you.head && you.pic === "mark" && you.handle === firstHandle, "signed in, the You page opens with a disc holding your picture (the default one, release 151), and the handle", JSON.stringify(you));
   /* Inbox first (release 35, plans/boards.md, R1). */
-  chk(you.signin === "" && you.rows === "/you/inbox/,/you/messages/,/board/,/you/progress-link/,/you/friends/,/you/books/,/you/page/,/you/pinned/,/you/collections/,/you/picture/,/you/account/", "and lists, in the groups of release 76, on its own page again since release 125, Inbox, Messages, the Assembly (Ideas and problems until 22 November 2026), Share my progress, Friends, Books together, Your public page, Pinned, Your collections, Your picture and Account (Your rival moved to Compete), with no Sign in row", JSON.stringify(you));
+  chk(you.signin === "" && you.rows === "/you/inbox/,/you/messages/,/board/,/you/progress-link/,/you/friends/,/you/friends/discover/,/you/books/,/you/page/,/you/pinned/,/you/collections/,/you/picture/,/you/account/", "and lists, in the groups of release 76, on its own page again since release 125, Inbox, Messages, the Assembly (Ideas and problems until 22 November 2026), Share my progress, Friends, Discover (release 194), Books together, Your public page, Pinned, Your collections, Your picture and Account (Your rival moved to Compete), with no Sign in row", JSON.stringify(you));
 
   await openSettings();
   st = await cardState();

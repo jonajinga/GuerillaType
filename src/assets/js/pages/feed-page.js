@@ -1,5 +1,15 @@
 /* The Friends page, /you/friends/ (release 39; plans/boards.md, F1 to
-   F3): the friends feed, then the row to People, then what you share.
+   F3), drawn again in release 194 (the owner's answers of 28 November
+   2026): it opens on your friends, each with a picture, a codename, a
+   rank, one short line of what they did lately and a Duel button, with
+   Send a phrase and More beside it from 900 px (social/people-row.js,
+   social/friend-week.js). A segmented control, Friends, Activity and
+   Requests, chooses what shows; Requests is there only while someone
+   waits. The sheets behind Duel and More are pages/account-panel.js's,
+   asked for by the events gt:friend-duel, gt:friend-phrase and
+   gt:friend-more; it answers a change with gt:friends-changed, which
+   draws the friends again. The feed and what you share are under
+   Activity, as the page was before.
 
    Builds with accounts only (src/you-friends.njk), mounted by
    pages/you-boot.js. Signed out, pages/account-panel.js shows the one
@@ -32,6 +42,9 @@ import { discNode } from "../social/person.js";
 import { setCodename, insigniaInLine } from "../social/rank-tag.js";
 import { rememberFeedPrefs } from "../social/feed-share.js";
 import { $ } from "../util/dom.js";
+import { icon } from "../util/icons.js";
+import { personRow, actionButton, joinLine, rankNameOf } from "../social/people-row.js";
+import { weekFacts, weekLine } from "../social/friend-week.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/groups-api.js"));
@@ -150,6 +163,28 @@ export function mountFeed() {
     });
   }
 
+  /* The segmented control: Friends, Activity and Requests. The choice
+     is not kept: the page opens on Friends. */
+  const views = [...document.querySelectorAll("[data-friends-view]")];
+  const panels = [...document.querySelectorAll("[data-friends-panel]")];
+  const peopleList = $("#friends-people-list");
+  const peopleNone = $("#friends-none");
+  const countEl = $("#friends-count");
+  const reqSeg = $("#friends-view-requests");
+  const reqCountEl = $("#friends-requests-count");
+  let view = "friends";
+  function showView(which) {
+    view = which;
+    for (const b of views) b.setAttribute("aria-pressed", String(b.dataset.friendsView === which));
+    for (const p of panels) p.hidden = p.dataset.friendsPanel !== which;
+  }
+  for (const b of views) b.addEventListener("click", () => showView(b.dataset.friendsView));
+  showView("friends");
+  /* Friends appears with the answer; Activity and Requests wait for it. */
+  const sayPeople = (msg) => { const el = $("#friends-status"); if (el) { el.textContent = msg || ""; el.hidden = !msg; } };
+
+  let feedEvents = [];
+  let friendsBox = null;
   let seq = 0;
   async function load(session) {
     const mine = ++seq;
@@ -163,6 +198,8 @@ export function mountFeed() {
       if (mine !== seq) return;
       list.removeAttribute("aria-busy");
       switches.hidden = true;
+      feedEvents = [];
+      drawFriends();
       const m = await loadApi();
       say(m.notReady(e) ? "The list of what friends did is not ready yet. Try again later." : m.groupErrorText(e));
       return;
@@ -181,29 +218,77 @@ export function mountFeed() {
     }
     if (!shown) empty();
     paintPrefs(box && box.prefs);
+    feedEvents = events;
+    drawFriends();
+  }
+
+  /* Your friends: a follow returned, each with the line the feed gives
+     (social/friend-week.js), their rank, and Duel. Drawn from the two
+     answers, so it is drawn again when either arrives. */
+  function drawFriends() {
+    if (!peopleList) return;
+    if (!friendsBox) return;
+    const friends = (Array.isArray(friendsBox.following) ? friendsBox.following : []).filter((f) => f && f.mutual && typeof f.handle === "string");
+    const facts = weekFacts(feedEvents);
+    const unit = speedUnit();
+    peopleList.textContent = "";
+    peopleList.removeAttribute("aria-busy");
+    for (const f of friends) {
+      const { li, acts } = personRow({
+        handle: f.handle,
+        pic: f.pic,
+        rankNo: f.rankNo,
+        sub: joinLine(weekLine(facts.get(f.handle), unit), rankNameOf(f.rankNo)),
+        href: f.public ? `/u/${encodeURIComponent(f.handle)}` : "",
+      });
+      const ask = (name) => document.dispatchEvent(new CustomEvent(name, { detail: { handle: f.handle, mutual: true, pic: f.pic, rankNo: f.rankNo } }));
+      acts.append(
+        actionButton("Duel", "duel", () => ask("gt:friend-duel"), { primary: true, aria: `Duel ${f.handle}` }),
+        actionButton("Send a phrase", "phrase", () => ask("gt:friend-phrase"), { wideOnly: true, aria: `Send a phrase to ${f.handle}` }),
+      );
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "btn btn--icon";
+      more.dataset.action = "more";
+      more.setAttribute("aria-label", `More for ${f.handle}`);
+      more.setAttribute("aria-haspopup", "dialog");
+      more.innerHTML = icon("ellipsis");
+      more.addEventListener("click", () => ask("gt:friend-more"));
+      acts.append(more);
+      peopleList.append(li);
+    }
+    peopleList.hidden = !friends.length;
+    if (peopleNone) peopleNone.hidden = !!friends.length;
+    if (countEl) countEl.textContent = friends.length ? String(friends.length) : "";
   }
 
   /* Friend requests (release 83): the people who follow you and whom you
      have not followed back are the requests waiting on you (GET
      /friends, `followers`). Each row: their disc, their handle, Accept
-     and Decline. The group shows only while there are some. */
+     and Decline. The Requests segment shows only while there are some. */
   const reqBox = $("#friend-requests");
   const reqList = $("#friend-requests-list");
   const reqStatus = $("#friend-requests-status");
   const reqSay = (msg) => { if (reqStatus) { reqStatus.textContent = msg || ""; reqStatus.hidden = !msg; } };
   let reqSeq = 0;
-  async function loadRequests(session) {
+  async function loadPeople(session) {
     const mine = ++reqSeq;
     if (!reqBox || !reqList) return;
     reqList.textContent = "";
-    reqBox.hidden = true;
-    if (!session) return;
-    let asks = [];
+    if (reqSeg) reqSeg.hidden = true;
+    if (!session) { friendsBox = null; return; }
+    let f = null;
     try {
-      const f = await (await import("../net/social-api.js")).getFriends();
-      asks = Array.isArray(f && f.followers) ? f.followers : [];
-    } catch { return; }
+      f = await (await import("../net/social-api.js")).getFriends();
+    } catch {
+      if (mine === reqSeq) { if (peopleList) peopleList.removeAttribute("aria-busy"); sayPeople("Your friends could not be listed. Try again later."); }
+      return;
+    }
     if (mine !== reqSeq) return;
+    sayPeople("");
+    friendsBox = f || { following: [], followers: [] };
+    drawFriends();
+    const asks = Array.isArray(f && f.followers) ? f.followers : [];
     for (const p of asks) {
       if (!p || typeof p.handle !== "string") continue;
       /* The Apple way (family F, 23 November 2026; the board's F3): the
@@ -231,8 +316,8 @@ export function mountFeed() {
           else await social.declineFriend(p.handle);
           li.remove();
           reqSay(accept ? `You and ${p.handle} are friends.` : `Declined. ${p.handle} is not told.`);
-          if (!reqList.children.length) reqList.hidden = true;
-          if (accept) load(getAccount());
+          paintRequests();
+          if (accept) loadPeople(getAccount());
         } catch (e) {
           for (const x of li.querySelectorAll("button")) x.disabled = false;
           b.focus();
@@ -252,11 +337,22 @@ export function mountFeed() {
       reqList.append(li);
     }
     reqList.hidden = false;
-    reqBox.hidden = !reqList.children.length;
+    paintRequests();
+  }
+  /* The Requests segment, with how many, only while there are some; with
+     none left, its panel gives way to Friends. */
+  function paintRequests() {
+    const n = reqList ? reqList.children.length : 0;
+    if (reqSeg) reqSeg.hidden = !n;
+    if (reqCountEl) reqCountEl.textContent = n ? String(n) : "";
+    if (!n && view === "requests") showView("friends");
   }
 
-  bootAccount().then(() => { load(getAccount()); loadRequests(getAccount()); });
-  onAccountChange((s) => { load(s); loadRequests(s); });
+  const reload = () => { load(getAccount()); loadPeople(getAccount()); };
+  /* A block, an unfollow or a new friend made from a sheet: draw again. */
+  document.addEventListener("gt:friends-changed", () => loadPeople(getAccount()));
+  bootAccount().then(reload);
+  onAccountChange((s) => { load(s); loadPeople(s); });
 }
 
 export default { mountFeed, eventParts };

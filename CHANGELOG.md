@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 194: Friends, Discover and open duels (2026-11-28)
+
+- Accounts only. Friends opens on your friends (picture, rank, a line from what they shared, Duel; Send a phrase and More from 900 px), with Friends, Activity and Requests as a segmented control. Following, Followers and Blocked are rows at its foot that open People's lists; People stays as it was.
+- New Discover page (/you/friends/discover/): suggestions by reason (friends in common, duels and races, camps, speed this week, a book read together), Add friend sending a request, and a pop-up filter on a computer. Service: GET /friends/discover, with the `discover` opt-out (starts on).
+- /d/ lists open duels (GET /duels/open), newest first, with All, Near my speed, Friends and Any test; the maker's own duels show as one line with Copy link. New opt-out `open_duels_listed` and a per-duel switch (migration 0072, `open_duel_unlisted`).
+- Privacy page, notes/defaults.md and TODO.md section 5 updated.
+
 ## Release 187: One way to choose a mode on a phone (2026-11-28)
 
 The owner's phone screenshots of November 28, 2026: in a quiz the Test sheet showed a Mode chooser and, under it, the eight tests again as a second Mode group; an ordinary test's sheet could not reach More modes at all; and the quiz's Ask choice was cut off.

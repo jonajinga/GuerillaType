@@ -603,9 +603,11 @@ const sections = [
       ...(ACCOUNTS ? [{
         id: "people",
         label: "People",
-        line: "Friends, books together, and your public page",
+        line: "Friends, Discover, books together, and your public page",
         items: [
           { label: "Friends", href: "/you/friends/", signedIn: true, keywords: "friends feed share follow following followers people block blocked codename handle rank" },
+          /* Discover (release 194): people to add, each with a reason. */
+          { label: "Discover", href: "/you/friends/discover/", signedIn: true, keywords: "discover people suggestions find friends add friend suggested near your speed met in duels races camps reading the same book" },
           /* Books together (release 39, F10). */
           { label: "Books together", href: "/you/books/", signedIn: true, keywords: "books together type a book with a friend chapters reading together" },
           { label: "Your public page", href: "/you/page/", signedIn: true, keywords: "public page public profile show a public profile share pinned achievements favorites" },
