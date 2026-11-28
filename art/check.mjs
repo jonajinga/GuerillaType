@@ -17,7 +17,8 @@
                  of pixels that differ, shown so a change is never hidden
 
    Run: node art/check.mjs (prints the table; exits 1 on a failure);
-   node art/check.mjs --quarters for the quarters files (below).
+   node art/check.mjs --quarters for the quarters files (below);
+   node art/check.mjs --pets for the pets files (below that).
    The board (art/phase0/board.mjs) calls runChecks() and prints it. */
 
 import { createRequire } from "node:module";
@@ -184,7 +185,7 @@ export async function runChecks({ refine = 3 } = {}) {
                at 3:1 or more, so no stretch of weak edge hides under a
                good median
    and the quarters tokens that carry meaning, from their values. */
-const QBUDGET = { item: 6144, scene: 32768, room: 98304 };
+const QBUDGET = { item: 6144, scene: 32768, room: 98304, home: 12288 };
 export function inkCheck(svg) {
   let parts = 0, bad = 0;
   const ok = /^(var\(--q-ink\)|var\(--q-paper\)|none|#111111|#FFFFFF|#EDEDED)$/i;
@@ -247,7 +248,7 @@ export async function runQuarterChecks(dir, files) {
     const ink = inkCheck(svg);
     let edge = null, weak = null;
     // a celebration is light over a scene, not a thing on the page
-    if (f.kind === "item" && !f.rel.includes("/celebrations/")) {
+    if ((f.kind === "item" || f.kind === "home") && !f.rel.includes("/celebrations/")) {
       const r = [];
       for (const dark of [false, true]) for (const g of Object.values(GROUNDS[dark ? "dark" : "light"])) r.push(await edgeStats(page, svg, g, dark));
       edge = Math.min(...r.map((x) => x.p01));
@@ -276,7 +277,47 @@ export async function runQuarterChecks(dir, files) {
   return out;
 }
 
-if (import.meta.url === `file://${process.argv[1]}` && process.argv.includes("--quarters")) {
+/* ---- pets (the Pets board, art/pets) --------------------------------
+   Every file art/pets/build.mjs writes, by the quarters rules above:
+     pets/      each pet alone, and its 32 px drawing: an item, 6 KB
+     things/    beds, bowls, toys and houses: an item, 6 KB
+     homes/     a pet in its home: two items together, 12 KB (new)
+     rooms/     the room with the pet in its place: a room, 96 KB
+   ink: every animal is the theme's exact ink and paper, no grays and
+   nothing faded; edge: the outer edge of a pet, a thing and a pet at
+   home against the page and a card, light and dark; points as above.
+   And the colors that carry meaning: the name's thread against every
+   cloth it is sewn on, and the brass tag's letter against the tag. */
+export async function runPetChecks(dir, files) {
+  const r = await runQuarterChecks(dir, files);
+  const { SOLIDS, PRINTS, fabricVars } = await import("./pets/homes.mjs");
+  r.tokens = r.tokens.filter((t) => t.what === "Ink against paper");
+  for (const [id, name, hex] of SOLIDS) r.tokens.push({ what: `Name on ${name.toLowerCase()} cloth`, where: "Both", ratio: contrast(fabricVars(id)["--nm"], hex) });
+  for (const [id, p] of Object.entries(PRINTS)) r.tokens.push({ what: `Name on ${p.name.toLowerCase()} (its ground)`, where: "Both", ratio: contrast(fabricVars(id)["--nm"], p.ground) });
+  const { VARS } = await import("./quarters/kit.mjs");
+  for (const th of ["light", "dark"]) {
+    const v = VARS[th], w = th === "light" ? "Light" : "Dark";
+    r.tokens.push({ what: "Name on a brass plate", where: w, ratio: contrast(v["vb-woodDark-lo"], v["vb-brass"]) });
+    r.tokens.push({ what: "Initial on the brass tag", where: w, ratio: contrast(v["vb-woodDark-lo"], v["vb-brass-hi"]) });
+  }
+  r.pass = r.files.every((f) => f.pass) && r.tokens.every((t) => t.ratio >= 3);
+  return r;
+}
+
+if (import.meta.url === `file://${process.argv[1]}` && process.argv.includes("--pets")) {
+  const { readdirSync, statSync } = await import("node:fs");
+  const { join, relative } = await import("node:path");
+  const dir = new URL("./pets/files/", import.meta.url).pathname, files = [];
+  const walk = (d) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else if (n.endsWith(".svg")) files.push(p); } };
+  walk(dir);
+  const KIND = { pets: "item", things: "item", homes: "home", rooms: "room" };
+  const list = files.map((p) => { const rel = relative(dir, p); return { rel, kind: KIND[rel.split("/")[0]] || "item", bytes: statSync(p).size }; });
+  const r = await runPetChecks(dir, list);
+  for (const f of r.files) if (!f.pass) console.log("FAIL " + f.rel + "  " + f.why.join(", ") + `  (${f.bytes} B, edge ${f.edge?.toFixed(2)})`);
+  for (const t of r.tokens) console.log("TOKEN   " + t.where.padEnd(8) + t.what.padEnd(44) + t.ratio.toFixed(2));
+  console.log(r.pass ? `PASS (${r.files.length} pets files)` : `FAIL: ${r.files.filter((f) => !f.pass).length} of ${r.files.length}`);
+  process.exit(r.pass ? 0 : 1);
+} else if (import.meta.url === `file://${process.argv[1]}` && process.argv.includes("--quarters")) {
   const { readdirSync, statSync } = await import("node:fs");
   const { join, relative } = await import("node:path");
   const dir = new URL("./quarters/", import.meta.url).pathname, files = [];
