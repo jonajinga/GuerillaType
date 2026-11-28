@@ -49,7 +49,7 @@ One decision is yours (notes/defaults.md, "Where never touched cannot be told"):
 
 Decided in your absence under your word of November 22, 2026 (plans/guerrilla-theme.md, "Characters"): the gorilla, the female gorilla (plain and with a tuft), the orangutan (with and without cheek pads, warm orange) and the chimpanzee, each free to choose on Your picture. The mandrill waits. Built on `task/characters` (plans/boards.md, "Characters"). The site takes the characters on the push, in both builds, on the picture page, You, shared runs and their cards. In `workers/api`:
 1. `npx wrangler deploy` (no migration). The account service then keeps a picture with a character (`m:head:grin:teal:chimpanzee`) and sends it to friends and on public pages. Until the deploy it refuses one: the account keeps the picture it had, friends and public pages show that one, and the browser tries again on the next page. A gorilla picture is unchanged either way.
-2. Add to CLAUDE.md under the avatar rule, if you agree: "The orangutan's warm orange hair (#B0521F) keeps its color too, as a bandana's does (plans/boards.md, Characters)."
+2. Done on November 28, 2026: CLAUDE.md now has the orangutan's line under the avatar rule (your answer F2 of November 24).
 
 ## 0000. For the owner, by hand: ranks and codenames (22 November 2026)
 
