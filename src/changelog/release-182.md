@@ -1,6 +1,6 @@
 ---
 release: 182
-date: 2026-11-24
+date: 2026-11-28
 order: 205
 title: "Endless runs in the typing test"
 labels: [typing-test]

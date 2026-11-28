@@ -40,7 +40,7 @@ The third of the More modes plan's releases (art/more-modes/plan.md, decisions 6
 - Morse code's what and how are in the bar, its speed under Options. Proverbs, riddles, numbers, Morse code, fill in the blank and mental math lose Back to more modes; the bar's first button names the mode and opens every mode.
 - Gates: check-mental-math and check-morse check the choices in the bar, Options and the phone's sheet, the refusal, the kept choices and the rewritten address, and keep their checks of the /modes/ forms; check-mode-bar leaves the modes' own groups out of its radiogroup list.
 
-## Release 183: Quizzes in the typing test (2026-11-24)
+## Release 183: Quizzes in the typing test (2026-11-28)
 
 The second of the More modes plan's releases (art/more-modes/plan.md, decisions 9 to 15).
 
@@ -50,7 +50,7 @@ The second of the More modes plan's releases (art/more-modes/plan.md, decisions 
 - /modes/<quiz>/ (src/modes-quiz.njk) is a small noindex page that forwards to the new address with the choice kept, with a plain link where scripts are off. pages/quiz-page.js, its main.js mount and its CSS are gone.
 - Gates: check-quizzes checks the forwarding page, the prompt part, the bar's choices and quiz-mode.js (F) and, in a browser, a Capitals run and Word chain on the practice page and every old address landing on its new one (H). calm measures /practice/?mode=capitals in place of /modes/capitals/; its ceiling is written with CALM_WRITE=1.
 
-## Release 182: Endless runs in the typing test (2026-11-24)
+## Release 182: Endless runs in the typing test (2026-11-28)
 
 The first of the More modes plan's releases (art/more-modes/plan.md on task/more-modes-board, approved by the owner on 24 November 2026: every mode "as close as possible to the container that is found on the home page").
 

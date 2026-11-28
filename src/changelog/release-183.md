@@ -1,6 +1,6 @@
 ---
 release: 183
-date: 2026-11-24
+date: 2026-11-28
 order: 206
 title: "Quizzes in the typing test"
 labels: [typing-test]
