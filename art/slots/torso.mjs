@@ -101,9 +101,9 @@ export function garment(key, bodyD, L = 2, bodyRef = null) {
   s += g.on(L);
   // the edge: the body's own outline drawn inside it, in the cloth's edge tone
   s += `${B(` fill="none" stroke="@${g.mat}.ln" stroke-width="${L >= 1 ? 1.4 : 2.4}"`)}<path d="${HEM}" fill="none" stroke="@${g.mat}.ln" stroke-width="${L >= 1 ? 1.4 : 2.4}"/></g>`;
-  // where the keyline meets the body's edge, the fur's own ink edge comes back over it, so no paper meets the page
+  // where the keyline meets the body's edge at the hem, the fur's own ink edge comes back over it, so no paper meets the page (the neck has no keyline: the collar meets the head)
   const mid = uid("gm");
-  s += `<mask id="${mid}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120"><path d="${NECK} ${HEM}" fill="none" stroke="#fff" stroke-width="7"/></mask>${B(` fill="none" stroke="@ink" stroke-width="${L >= 1 ? 1.6 : 2.6}" mask="url(#${mid})"`)}</g>`;
+  s += `<mask id="${mid}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120"><path d="${HEM}" fill="none" stroke="#fff" stroke-width="7"/></mask>${B(` fill="none" stroke="@ink" stroke-width="${L >= 1 ? 1.6 : 2.6}" mask="url(#${mid})"`)}</g>`;
   return s;
 }
 

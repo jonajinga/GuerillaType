@@ -16,7 +16,9 @@
      grays     no gray but an item's own named colors
      edge      3:1 against the page and a card
      G board   in every garment on all ten: the bar's cloth inside the
-               case outline, and only cloth along the neckline to the head
+               case outline, only cloth along the neckline to the head, and
+               along the back from the shoulder to the skull (the mark's
+               new nape) no gap under it and no cloth above it
      legends   every keycap set's letters 3:1 against their keys */
 
 import { readFileSync } from "node:fs";
@@ -28,6 +30,7 @@ import { KEYBOARD, TORSO, configOf } from "./items.mjs";
 import { qwerty, fills, layoutFull, rectInside, snapKeys, rowBars, fitKeys, fitBars } from "../parts/qwerty.mjs";
 import { figure, MATCH, G_OUT } from "./figures.mjs";
 import { CASE } from "../parts/keyboard.mjs";
+import { NAPE } from "../parts/head.mjs";
 import { HEADS } from "../phase1/head-points.mjs";
 import { CATALOG } from "../phase1/heads.mjs";
 import { path as gpath } from "../parts/geom.mjs";
@@ -165,7 +168,7 @@ export async function gBoardChecks(page, { who: WHO = HEAD_IDS, sizes = [48, 96,
         if (marked === svg) fails.push("no cut drawn");
         const H = HEADS[CATALOG[who].src], face = H.face.filter((p) => p.cls === "paper").flatMap((p) => p.subs.map((q) => gpath(q))).join(" ");
         const fur = (svg.match(/<path id="fur[^"]*" d="([^"]+)"/) || [])[1] || "";
-        const r = await page.evaluate(async ([fig, caseM, size, NECK, face, fur, ink, paper, caseD]) => {
+        const r = await page.evaluate(async ([fig, caseM, size, NECK, face, fur, ink, paper, caseD, NAPE]) => {
           const load = async (s) => { const i = new Image(); i.src = "data:image/png;base64," + s; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const g = c.getContext("2d"); g.drawImage(i, 0, 0); return g.getImageData(0, 0, c.width, c.height); };
           const F = await load(fig), M = await load(caseM), W = F.width, ppu = size / 96;
           let bar = 0;
@@ -189,10 +192,24 @@ export async function gBoardChecks(page, { who: WHO = HEAD_IDS, sizes = [48, 96,
               if (near(c, hex(paper)) || near(c, hex(ink))) bad.push([+pt.x.toFixed(1), +pt.y.toFixed(1)]);
             }
           }
+          // the back, from the shoulder to the skull (art/parts/head.mjs NAPE): just under it the
+          // body is never the page or paper (no gap between collar and head), and just above it,
+          // where the head is not, only the page (no cloth above the back)
+          const nape = [];
+          const [a0, a1] = NAPE;
+          for (let x = a0[0] + 1; x <= a1[0] - 1; x += 0.5) {
+            const y = a0[1] + ((x - a0[0]) * (a1[1] - a0[1])) / (a1[0] - a0[0]);
+            const px = (X, Y) => { const xx = Math.round(X * ppu - 0.5), yy = Math.round(Y * ppu - 0.5), o = (yy * W + xx) * 4; return [F.data[o], F.data[o + 1], F.data[o + 2]]; };
+            const below = sv.createSVGPoint(); below.x = x; below.y = y + 1.2 + 96 / size;
+            if (furP.isPointInFill(below) && !furP.isPointInStroke(below) && !caseP.isPointInFill(below) && !faceP.isPointInFill(below)) { const c = px(below.x, below.y); if (near(c, [255, 255, 255]) || near(c, hex(paper))) nape.push(["gap", +x.toFixed(1)]); }
+            const above = sv.createSVGPoint(); above.x = x; above.y = y - 0.9 - 96 / size;
+            if (x < 40 && !furP.isPointInFill(above) && !furP.isPointInStroke(above)) { const c = px(above.x, above.y); if (!near(c, [255, 255, 255])) nape.push(["above", +x.toFixed(1)]); }
+          }
           sv.remove();
-          return { bar, neck: bad };
-        }, [await shot(marked), caseShot, size, NECK, face, fur, theme(th).ink, theme(th).paper, caseD]);
+          return { bar, neck: bad, nape };
+        }, [await shot(marked), caseShot, size, NECK, face, fur, theme(th).ink, theme(th).paper, caseD, [NAPE.from, NAPE.to]]);
         if (r.bar) fails.push(`bar ${r.bar} px outside the case`);
+        if (r.nape.length) fails.push(`nape ${r.nape.length} at ${JSON.stringify(r.nape.slice(0, 3))}`);
         // at 48 px a pixel is two units: the face's own edge may fall on a sampled pixel
         if (r.neck.length) fails.push(`neck ${r.neck.length} at ${JSON.stringify(r.neck.slice(0, 3))}`);
         out.gblend.push({ who, garment: g.id, th, size, fails, pass: !fails.length });

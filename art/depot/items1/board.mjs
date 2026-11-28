@@ -194,6 +194,9 @@ ${FAMILIES.map(([k, name, list]) => `<h2 id="f-${k}">${name}</h2><p>${famNotes[k
   await big.goto("file://" + join(OUT, "board.html"));
   await big.waitForTimeout(500);
   await big.screenshot({ path: join(OUT, "board.png"), fullPage: true });
+  // recompressed, to keep the picture under 15 MB
+  const { execFileSync } = await import("node:child_process");
+  execFileSync("python3", ["-c", "import sys;from PIL import Image;Image.MAX_IMAGE_PIXELS=None;p=sys.argv[1];Image.open(p).save(p,optimize=True)", join(OUT, "board.png")]);
   await browser.close();
   console.log(`board: ${(html.length / 1048576).toFixed(1)} MB html, ${checks.filter((c) => !c.pass).length} failing items`);
 }
