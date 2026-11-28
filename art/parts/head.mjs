@@ -80,7 +80,11 @@ export function face(ctx, t, { refine = 2, ppu = 2, band = null, red = NO_REDUCT
   // (fareye.mjs); left out where it would be under a pixel and a fifth, or
   // at the small sizes when farSmall is false
   const xs = fv ? fv.eye.pts.map((p) => p[0]) : [0];
-  const farW = (Math.max(...xs) - Math.min(...xs)) * ppu + (red.eye ? red.eye : 0);
-  if (fv && (!red.eye || farSmall) && farW >= 1.2) s += eye(ctx, t, { refine: 2, ppu, grow: u(red.eye, 0.9), shape: fv.eye });
+  // The mark's rule (approved November 28, 2026): the second eye is drawn
+  // where its own width is 2 px or more as shown (the head from 32 px, the
+  // whole mark from 96 px); below that the mark keeps one eye, as the
+  // standard's ladder keeps only what reads at the smallest sizes.
+  const farW = (Math.max(...xs) - Math.min(...xs)) * ppu;
+  if (fv && farW >= 2) s += eye(ctx, t, { refine: 2, ppu, grow: u(red.eye, 0.9), shape: fv.eye });
   return s;
 }
