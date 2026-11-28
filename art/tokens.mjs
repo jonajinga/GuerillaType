@@ -85,10 +85,30 @@ export const SWATCHES = [
 export const COLORWAYS = {
   ink: { name: "Ink and paper", colors: null },
   olive: { name: "Olive and sand", colors: { case: "#55602F", alphas: "#DCCB9C", mods: "#B5A574", accent: "#6E7D2C", legend: "#2F3318", accentLegend: "#F1EAD2" } },
-  navy: { name: "Navy and brass", colors: { case: "#1C2A47", alphas: "#2C406B", mods: "#1F2E50", accent: "#CFA032", legend: "#E9D9A8", accentLegend: "#1C2A47" } },
+  navy: { name: "Navy and brass", colors: { case: "#1C2A47", alphas: "#3A5286", mods: "#2B3F6A", accent: "#CFA032", legend: "#E9D9A8", accentLegend: "#1C2A47" } },
   retro: { name: "Retro beige", colors: { case: "#D9D0BC", alphas: "#ECE5D2", mods: "#9B9A94", accent: "#C8372D", legend: "#33322E", modLegend: "#22211E", accentLegend: "#F8F2E6" } },
   white: { name: "White with one accent", colors: { case: "#F1F0EC", alphas: "#FCFCFA", mods: "#E2E1DC", accent: "#1F8585", legend: "#2A2A28", accentLegend: "#FFFFFF" } },
-  bumble: { name: "Black and yellow", colors: { case: "#161616", alphas: "#202020", mods: "#202020", accent: "#F2C230", legend: "#F2C230", accentLegend: "#161616" } },
+  bumble: { name: "Black and yellow", colors: { case: "#161616", alphas: "#343434", mods: "#2A2A2A", accent: "#F2C230", legend: "#F2C230", accentLegend: "#161616" } },
 };
 /* The artisan key's own colors: a banana's yellow, the resin's clear blue. */
 export const ARTISAN = { banana: ["#F6D24A", "#7A5A12"], resin: "#9CC9D6" };
+
+/* Three more keycap sets for the full keyboard (a Supply Depot item). */
+Object.assign(COLORWAYS, {
+  matcha: { name: "Matcha", colors: { case: "#E9E4D4", alphas: "#F3EEDF", mods: "#8FA070", accent: "#5E7A3A", legend: "#3C4A28", modLegend: "#F6F3E8", accentLegend: "#F6F3E8" } },
+  lavender: { name: "Lavender", colors: { case: "#CFC6E6", alphas: "#EEEAF7", mods: "#A99CCB", accent: "#6B55A8", legend: "#3B3260", modLegend: "#211B38", accentLegend: "#F4F1FB" } },
+  carbon: { name: "Carbon and orange", colors: { case: "#3A3D42", alphas: "#4A4E55", mods: "#2E3136", accent: "#E5762A", legend: "#ECEDEF", accentLegend: "#1C1D20" } },
+});
+export const CW_ALL = ["ink", "olive", "navy", "retro", "white", "bumble", "matcha", "lavender", "carbon"];
+
+/* The full keyboard's add-ons: its materials keep their colors. */
+export const CASES = {
+  silver: { name: "Anodized silver", kind: "metal", color: "#B9BEC4" },
+  graphite: { name: "Anodized graphite", kind: "metal", color: "#4A4E54" },
+  red: { name: "Anodized red", kind: "metal", color: "#A8322B" },
+  blue: { name: "Anodized blue", kind: "metal", color: "#2F5C9A" },
+  walnut: { name: "Walnut, dovetailed", kind: "wood", color: "#7A5233", grain: "#5E3D24", end: "#C49A6C" },
+  acrylic: { name: "Clear acrylic", kind: "acrylic", color: "#DCEBF0" },
+};
+export const CABLES = { red: "#C8372D", teal: "#1F8585", cream: "#EDE4CC", black: "#2A2A2A" };
+export const RESTS = { walnut: { name: "Walnut", color: "#7A5233", grain: "#5E3D24" }, leather: { name: "Leather", color: "#7A4E2D", stitch: "#D9B98C" } };

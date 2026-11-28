@@ -37,7 +37,7 @@
 import { path, rect, f, ell as ellipse } from "./geom.mjs";
 import { LAYERS } from "./mark-points.mjs";
 import { legendParts } from "./legends.mjs";
-import { COLORWAYS, ARTISAN, fixedTones, contrast } from "../tokens.mjs";
+import { COLORWAYS, ARTISAN, fixedTones, contrast, CASES, CABLES, RESTS, mix } from "../tokens.mjs";
 
 const ALPHA = (s) => s.split(" ").map((c) => [c, 1, "a"]);
 export const QWERTY = {
@@ -193,8 +193,18 @@ export function rowBars(keys, ppu) {
 }
 
 /* The artisan key: a little drawing on the escape key's top face. */
-function artisan(kind, k, t) {
+export function artisan(kind, k, t) {
   const cx = k.x + k.w / 2, cy = k.y + k.h * 0.45, r = Math.min(k.w, k.h) * 0.38;
+  if (kind === "coin") {
+    // a GuerillaCoin in brass, its rim and a stamped G
+    return `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" fill="#8A6609"/><circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r * 0.86)}" fill="#CFA032"/><circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r * 0.66)}" fill="none" stroke="#8A6609" stroke-width="${f(r * 0.08)}"/>`
+      + `<path d="M${f(cx + r * 0.32)},${f(cy - r * 0.28)} A${f(r * 0.4)},${f(r * 0.4)} 0 1 0 ${f(cx + r * 0.4)},${f(cy + r * 0.05)} H${f(cx + r * 0.08)}" fill="none" stroke="#6A5007" stroke-width="${f(r * 0.14)}" stroke-linecap="round"/>`;
+  }
+  if (kind === "leaf") {
+    // a jungle leaf with its midrib
+    return `<path d="M${f(cx - r)},${f(cy + r * 0.6)} C${f(cx - r * 0.6)},${f(cy - r * 0.9)} ${f(cx + r * 0.6)},${f(cy - r)} ${f(cx + r)},${f(cy - r * 0.7)} C${f(cx + r * 0.7)},${f(cy + r * 0.4)} ${f(cx - r * 0.2)},${f(cy + r * 0.9)} ${f(cx - r)},${f(cy + r * 0.6)} Z" fill="#4E8A3A"/>`
+      + `<path d="M${f(cx - r * 0.9)},${f(cy + r * 0.55)} Q${f(cx)},${f(cy - r * 0.1)} ${f(cx + r * 0.9)},${f(cy - r * 0.65)}" fill="none" stroke="#2F5A22" stroke-width="${f(r * 0.1)}" stroke-linecap="round"/>`;
+  }
   if (kind === "banana") {
     const [y1, y2] = ARTISAN.banana;
     return `<path d="M${f(cx - r)},${f(cy - r * 0.2)} C${f(cx - r * 0.5)},${f(cy + r * 0.9)} ${f(cx + r * 0.7)},${f(cy + r * 0.8)} ${f(cx + r)},${f(cy - r * 0.6)} C${f(cx + r * 0.5)},${f(cy + r * 0.25)} ${f(cx - r * 0.4)},${f(cy + r * 0.3)} ${f(cx - r)},${f(cy - r * 0.2)} Z" fill="${y1}" stroke="${y2}" stroke-width="${f(r * 0.08)}" stroke-linejoin="round"/>`;
@@ -207,11 +217,89 @@ function artisan(kind, k, t) {
   return `<g transform="translate(${f(ox)} ${f(oy)}) scale(${sc.toFixed(4)})"><path d="${head} ${P2("tail-upper")} ${P2("tail-lower")}" fill="${t.ink}"/><path d="${P2("band-line")} ${path(thin(LAYERS.muzzle.subs[0]))}" fill="${t.paper}"/></g>`;
 }
 
+/* A walnut case: its grain, and the dovetail joints where its side boards
+   meet its front and back boards, seen in the bezel at the left and right
+   ends: a row of tails in the side's lighter end grain, flaring outward,
+   between the darker pins, with a dark line where they meet. */
+function woodGrain(P, M, inCase) {
+  let g = "";
+  for (let i = 0; i < 7; i++) {
+    const y = P.y + 2 + i * 3.7, a = 0.6 + (i % 3) * 0.35;
+    g += `<path d="M${t1(P.x)},${t1(y)} C${t1(P.x + 18)},${t1(y - a)} ${t1(P.x + 40)},${t1(y + a)} ${t1(P.x + P.w)},${t1(y - a * 0.5)}" fill="none" stroke="${M.grain}" stroke-width=".22" stroke-opacity=".7"/>`;
+  }
+  return inCase(g);
+}
+function dovetails(P, M, inCase) {
+  const band = 1.25;
+  const strip = (x0, dir, yA, yB) => {
+    const n = 5, h = (yB - yA) / n;
+    let t = `<rect x="${t2(dir > 0 ? x0 : x0 - band)}" y="${t2(yA)}" width="${band}" height="${t2(yB - yA)}" fill="${M.grain}"/>`;
+    for (let i = 0; i < n; i++) {
+      const y0 = yA + i * h + h * 0.16, y1 = yA + (i + 1) * h - h * 0.16, x1 = x0 + dir * band;
+      t += `<path d="M${t2(x0)},${t2(y0 + h * 0.14)} L${t2(x1)},${t2(y0 - h * 0.06)} L${t2(x1)},${t2(y1 + h * 0.06)} L${t2(x0)},${t2(y1 - h * 0.14)} Z" fill="${M.end}" stroke="#3E2816" stroke-width=".12" stroke-linejoin="round"/>`;
+    }
+    return t;
+  };
+  return inCase(strip(P.x, 1, P.y + P.h - 10, P.y + P.h - 0.6) + strip(P.x, 1, P.y + 0.8, P.y + 9) + strip(P.x + P.w, -1, P.y + P.h - 10, P.y + P.h - 0.6));
+}
+
+/* A wrist rest in front of the board, over the top of the legs: walnut
+   with its grain, or leather with its stitching. An ink ring and a paper
+   hair keep it apart from the fur and the ground. */
+function wristRest(R, P, t, ppu) {
+  const x = P.x + 2.5, y = P.y + P.h + 0.9, w = P.w - 5, h = 3.4, r = 1.6;
+  const ring = Math.max(0.45, 1 / ppu);
+  const shape = `<rect x="${t2(x)}" y="${t2(y)}" width="${t2(w)}" height="${h}" rx="${r}"`;
+  let s = `${shape} fill="none" stroke="${t.ink}" stroke-width="${t2(ring * 4)}"/>${shape} fill="none" stroke="${t.paper}" stroke-width="${t2(ring * 2)}"/>`;
+  const T = fixedTones(R.color);
+  s += `${shape} fill="${T[1]}"/><rect x="${t2(x + 0.4)}" y="${t2(y + h - 1.1)}" width="${t2(w - 0.8)}" height=".8" rx=".4" fill="${T[2]}"/><path d="M${t2(x + r)},${t2(y + 0.45)} H${t2(x + w - r)}" stroke="${T[0]}" stroke-width=".35" stroke-linecap="round"/>`;
+  if (ppu >= 1.6) {
+    if (R.stitch) s += `<rect x="${t2(x + 0.7)}" y="${t2(y + 0.7)}" width="${t2(w - 1.4)}" height="${t2(h - 1.4)}" rx="${t2(r - 0.6)}" fill="none" stroke="${R.stitch}" stroke-width=".18" stroke-dasharray=".6 .45"/>`;
+    if (R.grain) for (let i = 0; i < 3; i++) s += `<path d="M${t2(x + 1 + i * 3)},${t2(y + 1.1 + i * 0.5)} C${t2(x + w * 0.3)},${t2(y + 0.7 + i * 0.6)} ${t2(x + w * 0.6)},${t2(y + 1.6 + i * 0.4)} ${t2(x + w - 1)},${t2(y + 1.2 + i * 0.5)}" fill="none" stroke="${R.grain}" stroke-width=".18" stroke-opacity=".75"/>`;
+  }
+  return s;
+}
+
+/* A coiled cable from the board's back edge out past the gorilla's back,
+   coiling down to an aviator connector (a knurled ring and a sleeve) and
+   on to the ground. Its color keeps its color; an ink ring reads it on
+   both grounds. */
+function coiledCable(c, P, t, ppu) {
+  const T = fixedTones(c), ring = Math.max(0.4, 0.9 / ppu);
+  const x0 = P.x, y0 = P.y + 6, cx = 5.2;
+  const run = `M${t2(x0 + 1)},${t2(y0)} C${t2(x0 - 3)},${t2(y0)} ${t2(cx + 1.5)},${t2(y0 - 1)} ${t2(cx)},${t2(y0 + 3)}`;
+  const tail = `M${t2(cx)},${t2(y0 + 18.2)} C${t2(cx)},${t2(y0 + 28)} ${t2(cx - 1.2)},${t2(y0 + 31)} ${t2(cx - 1)},${t2(y0 + 36.5)}`;
+  let s = "";
+  const line = (d, w, col) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${t2(w)}" stroke-linecap="round"/>`;
+  s += line(run, 1.1 + ring * 2, t.ink) + line(tail, 1.1 + ring * 2, t.ink);
+  // the coil: loops down the side, each an ellipse seen edge on
+  const loops = [];
+  for (let i = 0; i < 9; i++) loops.push([cx + (i % 2 ? 0.2 : -0.2), y0 + 3.6 + i * 1.75]);
+  s += loops.map(([x, y]) => `<ellipse cx="${t2(x)}" cy="${t2(y)}" rx="2.1" ry=".85" fill="none" stroke="${t.ink}" stroke-width="${t2(0.9 + ring * 2)}"/>`).join("");
+  s += line(run, 1.1, T[1]) + line(tail, 1.1, T[1]);
+  s += loops.map(([x, y], i) => `<ellipse cx="${t2(x)}" cy="${t2(y)}" rx="2.1" ry=".85" fill="none" stroke="${i % 2 ? T[1] : T[0]}" stroke-width=".9"/>`).join("");
+  // the aviator connector, partway down the tail
+  const ay = y0 + 26.5;
+  const sleeve = `<rect x="${t2(cx - 1.25)}" y="${t2(ay)}" width="2.5" height="4.2" rx=".5"`;
+  s += `${sleeve} fill="none" stroke="${t.ink}" stroke-width="${t2(ring * 2)}"/>${sleeve} fill="#B9BEC4"/>`;
+  s += `<rect x="${t2(cx - 1.5)}" y="${t2(ay + 1.2)}" width="3" height="1.5" rx=".3" fill="#8C949B"/>`;
+  if (ppu >= 1.6) for (let i = 0; i < 5; i++) s += `<path d="M${t2(cx - 1.2 + i * 0.6)},${t2(ay + 1.3)} V${t2(ay + 2.6)}" stroke="#5F666C" stroke-width=".14"/>`;
+  s += `<rect x="${t2(cx - 0.9)}" y="${t2(ay + 0.25)}" width=".35" height="3.6" rx=".17" fill="#E4E7EA"/>`;
+  return s;
+}
+
 /* The keyboard: a drawing function (ctx, theme, ppu) for markBody. */
 export function qwerty(opts = {}) {
-  const o = { layout: "60", colorway: "ink", legends: true, artisan: null, stand: 4, ...opts };
+  const o = { layout: "60", colorway: "ink", legends: true, artisan: null, stand: 4, case: null, cable: null, rest: null, ...opts };
   const draw = (ctx, t, ppu) => {
     const F = fills(o.colorway, t);
+    // a case material (an add-on) replaces the colorway's case
+    const M = o.case && CASES[o.case];
+    if (M) {
+      F.two = false;
+      F.case = fixedTones(M.color);
+      F.plate = M.kind === "acrylic" ? "#9FB3BA" : F.case[2];
+    }
     const { keys, p, plate } = layoutFull(o.layout);
     const pitch = p * ppu;
     let s = "";
@@ -222,13 +310,25 @@ export function qwerty(opts = {}) {
     const inCase = (body) => { const id = ctx.id(); ctx.defs.push(`<clipPath id="${id}">${use("")}</clipPath>`); return `<g clip-path="url(#${id})">${body}</g>`; };
     // a hair of paper parts a colored case from the fur
     if (!F.two) s += use(`fill="none" stroke="${t.paper}" stroke-width="${t2(Math.min(1.6, Math.max(0.9, 1.4 / ppu)))}"`);
-    s += use(`fill="${F.case[1]}"`);
-    if (!F.two && pitch >= 3.5) {
+    s += M && M.kind === "acrylic" ? use(`fill="${M.color}" fill-opacity=".55"`) : use(`fill="${F.case[1]}"`);
+    if (!F.two && pitch >= 3.5 && !(M && M.kind === "acrylic")) {
       const bottom = plate.y + plate.h;
       s += inCase(`${use(`fill="${F.case[0]}"`)}${use(`fill="${F.case[1]}" transform="translate(.8 .8)"`)}<path d="M0,${t2(bottom - 0.9 - o.stand * 0.17)} H96 V96 H0 Z" fill="${F.case[2]}"/>`);
       const byRow = {};
       for (const k of keys) (byRow[k.row] ||= []).push(k);
+      if (M && M.kind === "metal") s += inCase(`<path d="M${t2(plate.x + 1.2)},${t2(plate.y + 0.55)} H${t2(plate.x + plate.w - 12)}" stroke="${mix(M.color, "#FFFFFF", 0.55)}" stroke-width=".35" stroke-linecap="round"/>`);
+      if (M && M.kind === "wood") s += woodGrain(plate, M, inCase);
       s += `<g fill="${F.plate}">${Object.values(byRow).map((r) => { const a = r[0], z = r[r.length - 1]; return `<rect x="${t1(a.x - p * 0.12)}" y="${t1(a.y - p * 0.12)}" width="${t1(z.x + z.w - a.x + p * 0.24)}" height="${t1(a.h + p * 0.24)}" rx="${t2(p * 0.12)}"/>`; }).join("")}</g>`;
+    }
+    // the dovetails, in the bezel, over the plate's edge
+    if (M && M.kind === "wood" && pitch >= 3.5) s += dovetails(plate, M, inCase);
+    if (M && M.kind === "acrylic" && pitch >= 1.9) {
+      // clear acrylic: the fur shows through, the plate under the keys is
+      // seen, and its edges catch the light
+      const byRow = {};
+      for (const k of keys) (byRow[k.row] ||= []).push(k);
+      s += `<g fill="${F.plate}">${Object.values(byRow).map((r) => { const a = r[0], z = r[r.length - 1]; return `<rect x="${t1(a.x - p * 0.12)}" y="${t1(a.y - p * 0.12)}" width="${t1(z.x + z.w - a.x + p * 0.24)}" height="${t1(a.h + p * 0.24)}" rx="${t2(p * 0.12)}"/>`; }).join("")}</g>`;
+      s += inCase(use(`fill="none" stroke="#FFFFFF" stroke-opacity=".8" stroke-width="${t2(Math.max(0.5, 1 / ppu))}" transform="translate(.35 .35)"`));
     }
     // ---- the keys ----
     const kindT = (k) => F[k.kind] || F.a;
@@ -286,6 +386,10 @@ export function qwerty(opts = {}) {
         s += artisan(o.artisan, { x: k.x + face.tx, y: k.y + face.ty, w: face.tw, h: face.th }, t);
       }
     }
+    // ---- the add-ons outside the case: the wrist rest (from 48 px) and
+    // the coiled cable (from 96 px); below that they drop out ----
+    if (o.rest && RESTS[o.rest] && pitch >= 1.9) s += wristRest(RESTS[o.rest], plate, t, ppu);
+    if (o.cable && CABLES[o.cable] && ppu >= 0.95) s = coiledCable(CABLES[o.cable], plate, t, ppu) + s;
     return s;
   };
   // the body this keyboard sits in (markBody widens the fur with it)

@@ -161,3 +161,33 @@ the body space."
   fit it. The G's bar option is gone (it read as a port).
 - All checks pass: phase 0's, both eyes on the line, edges, legends, mush
   (61 separate keys at 48 px), points, sizes (under 21 KB at 256 px).
+
+## The owner: the G board for the logo, the full keyboard in the Depot
+
+"Go back to the g board"; "keep today's G board but improve it so it looks
+better (same shape though)"; "keep the full keyboard as an element that my
+users could add to their profile and buy using guerilla coin and customize
+fully with add ons dovetail etc."
+
+- The G board (keyboard.mjs, gboard): today's case, notch and ten keys
+  exactly, every key within a quarter unit of today's (checked key by key),
+  on an even grid. Ink caps with a paper hairline round the top face for
+  the logo; colorway tones, a lit edge, legends and an artisan key on a
+  person's picture. Round 1 found a stray vertical line on every colored
+  key: a Q command the path compactor did not read (it reads Q now, and the
+  key uses an arc). The colored case's paper hair ran into the gap under
+  the chin (now clipped to the body); at 32 px and below ten keys could not
+  keep a pixel apart, so the board becomes rows there. Navy and black and
+  yellow keys vanished into their cases at 48 and 96 px; their key tones
+  rose a step.
+- The full keyboard (qwerty.mjs) is now a Depot item with add-ons: nine
+  keycap sets (three new: matcha, lavender, carbon and orange), case
+  materials (anodized silver, graphite, red and blue; walnut with dovetails;
+  clear acrylic), a coiled cable with an aviator connector, a wrist rest
+  (walnut or leather), artisan keys (the mark's head, a banana, a
+  GuerillaCoin, a jungle leaf), legends on or off, 60 and 75 percent.
+  Round 2: the dovetails were hidden under the plate's recess; they are now
+  drawn in the bezel over it, tails of light end grain between darker
+  pins. The cable's coil and connector did not join; fixed.
+- The customizer draws either keyboard with every option; driven in
+  Chromium through both, with no errors.

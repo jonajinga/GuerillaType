@@ -17,7 +17,9 @@ import { createRequire } from "node:module";
 import { theme, contrast, COLORWAYS, fixedTones } from "../tokens.mjs";
 import { mark, SIZES, FRAME } from "../phase0/mark.mjs";
 import { reduction } from "../phase0/small.mjs";
-import { qwerty, layoutFull, rowBars, snapKeys, fills } from "../parts/qwerty.mjs";
+import { gboard, G_KEYS, fills, rowBars as gRows } from "../parts/keyboard.mjs";
+import { qwerty, layoutFull, rowBars as qRows, snapKeys as qSnap } from "../parts/qwerty.mjs";
+import { CW_ALL } from "../tokens.mjs";
 import { IRIS } from "../parts/eye.mjs";
 import { FAR, FAR_IDS } from "../parts/fareye.mjs";
 import { pointCheck, edgeContrast, diff } from "../check.mjs";
@@ -28,7 +30,7 @@ export async function runChecks0b() {
   const { chromium } = createRequire(import.meta.url)("playwright");
   const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
   const page = await browser.newPage({ deviceScaleFactor: 1 });
-  const out = { eyes: [], line: [], legends: [], cases: [], kbMarks: [], mush: [] };
+  const out = { eyes: [], line: [], legends: [], cases: [], kbMarks: [], mush: [], gShape: [], depot: [], depotMush: [] };
   // both eyes on the brow line with the nose below and between them: the
   // irises' centers within a third of a unit of one line, under the brow
   // (24.2) and above the nose's foot, the second eye to the left of the
@@ -58,41 +60,86 @@ export async function runChecks0b() {
     }
   }
 
-  // ---- the keyboard ----
+  // ---- the G board: today's ten keys, the same shape ----
+  // every key within a quarter unit of today's (lib/og/picture.js MARK_KEYS)
+  const P = await import("../../lib/og/picture.js");
+  P.MARK_KEYS.forEach(([x, y, w, h], i) => {
+    const k = G_KEYS[i], m = (v) => v * 2 / 9;
+    const d = Math.max(Math.abs(k.x - m(x - 40.5)), Math.abs(k.y - m(y - 40)), Math.abs(k.w - m(w)), Math.abs(k.h - m(h)));
+    out.gShape.push({ key: i + 1, d, ok: d <= 0.25 });
+  });
   for (const th of ["light", "dark"]) {
     const t = theme(th);
     for (const cw of CW_IDS) {
       const F = fills(cw, t);
       for (const kind of ["a", "m", "x"]) out.legends.push({ theme: th, cw, kind, ratio: contrast(F.legend[kind], F[kind][1]) });
-      const caseC = F.case[1];
-      out.cases.push({ theme: th, cw, caseFur: contrast(caseC, t.ink), keyline: F.two ? null : contrast(t.paper, t.ink), keylineCase: F.two ? null : contrast(t.paper, caseC) });
-      for (const layout of ["60", "75"]) for (const size of [48, 96, 256]) {
-        const svg = mark(th, { cut: "whole", size, far: "B", kb: qwerty({ layout, colorway: cw, bar: false, artisan: cw === "navy" ? "gorilla" : cw === "retro" ? "banana" : null }) });
+      out.cases.push({ theme: th, cw, caseFur: contrast(F.case[1], t.ink), keyline: F.two ? null : contrast(t.paper, t.ink) });
+      for (const size of [48, 96, 256]) {
+        const svg = mark(th, { cut: "whole", size, far: "L2", kb: gboard({ colorway: cw, legends: cw !== "ink", artisan: cw === "navy" ? "gorilla" : cw === "retro" ? "banana" : null }) });
         const g1 = await edgeContrast(page, svg, t.ground), g2 = await edgeContrast(page, svg, t.card);
-        out.kbMarks.push({ theme: th, cw, layout, size, bytes: Buffer.byteLength(svg), budget: size >= 192 ? 24576 : 16384, pts: pointCheck(svg, 1), edge: Math.min(g1.p01, g2.p01) });
+        out.kbMarks.push({ theme: th, cw, size, bytes: Buffer.byteLength(svg), budget: 8192 * (cw === "ink" ? 1 : 2), pts: pointCheck(svg, 1), edge: Math.min(g1.p01, g2.p01) });
       }
     }
   }
-  // nothing turns to mush
+  // nothing turns to mush: at every size, every key a pixel at least and a
+  // pixel from the next
+  for (const size of [16, 24, 32, 48]) {
+    const ppu = size / 96;
+    if (ppu < 0.4) {
+      const bars = gRows(G_KEYS, ppu).sort((a, b) => a[1] - b[1]);
+      let minGap = Infinity;
+      for (let i = 1; i < bars.length; i++) minGap = Math.min(minGap, (bars[i][1] - (bars[i - 1][1] + bars[i - 1][3])) * ppu);
+      out.mush.push({ size, what: `${bars.length} rows`, minItem: Math.min(...bars.map((b) => b[3] * ppu)), minGap });
+      continue;
+    }
+    const snap = (v) => Math.round(v * ppu);
+    const ks = G_KEYS.map((k) => ({ x0: snap(k.x), y0: snap(k.y), x1: Math.max(snap(k.x) + 1, snap(k.x + k.w)), y1: Math.max(snap(k.y) + 1, snap(k.y + k.h)) }));
+    let minGap = Infinity;
+    for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) {
+      const a = ks[i], b = ks[j];
+      minGap = Math.min(minGap, Math.max(Math.max(a.x0 - b.x1, b.x0 - a.x1), Math.max(a.y0 - b.y1, b.y0 - a.y1)));
+    }
+    out.mush.push({ size, what: "10 keys", minItem: Math.min(...ks.map((k) => Math.min(k.x1 - k.x0, k.y1 - k.y0))), minGap });
+  }
+  // ---- the full keyboard, a Depot item, with its add-ons ----
+  const COMBOS = [
+    { name: "Walnut, dovetailed, retro keys, red cable, walnut rest, banana", o: { case: "walnut", cable: "red", rest: "walnut", colorway: "retro", artisan: "banana" } },
+    { name: "Clear acrylic, lavender keys, coin", o: { case: "acrylic", colorway: "lavender", artisan: "coin" } },
+    { name: "Silver, carbon keys, teal cable, leather rest, leaf, 75 percent", o: { case: "silver", cable: "teal", rest: "leather", colorway: "carbon", artisan: "leaf", layout: "75" } },
+    { name: "Graphite, matcha keys, legends off", o: { case: "graphite", colorway: "matcha", legends: false } },
+    { name: "Ink and paper, 60 percent", o: { colorway: "ink" } },
+  ];
+  for (const th of ["light", "dark"]) {
+    const t = theme(th);
+    for (const c of COMBOS) for (const size of [48, 96, 256]) {
+      const svg = mark(th, { cut: "whole", size, far: "L2", kb: qwerty(c.o) });
+      const g1 = await edgeContrast(page, svg, t.ground), g2 = await edgeContrast(page, svg, t.card);
+      out.depot.push({ theme: th, name: c.name, size, bytes: Buffer.byteLength(svg), budget: size >= 192 ? 24576 : 16384, pts: pointCheck(svg, 1), edge: Math.min(g1.p01, g2.p01) });
+    }
+    for (const cw of CW_ALL) {
+      const F = fills(cw, t);
+      for (const kind of ["a", "m", "x"]) out.legends.push({ theme: th, cw, kind, ratio: contrast(F.legend[kind], F[kind][1]), depot: true });
+    }
+  }
   for (const layout of ["60", "75"]) {
-    const { keys, p } = layoutFull(layout, false);
-    for (const size of [16, 24, 32, 48, 96]) {
+    const { keys, p } = layoutFull(layout);
+    for (const size of [16, 24, 32, 48]) {
       const ppu = size / 96, pitch = p * ppu;
       if (pitch < 1.9) {
-        const bars = rowBars(keys, ppu).sort((a, b) => a[1] - b[1]);
+        const bars = qRows(keys, ppu).sort((a, b) => a[1] - b[1]);
         let minGap = Infinity;
         for (let i = 1; i < bars.length; i++) minGap = Math.min(minGap, (bars[i][1] - (bars[i - 1][1] + bars[i - 1][3])) * ppu);
-        out.mush.push({ layout, size, what: `${bars.length} rows`, minItem: Math.min(...bars.map((b) => b[3] * ppu)), minGap });
-      } else if (pitch < 3.5) {
-        const ks = snapKeys(keys, ppu);
+        out.depotMush.push({ layout, size, what: `${bars.length} rows; the cable and the rest drop out`, minItem: Math.min(...bars.map((b) => b[3] * ppu)), minGap });
+      } else {
+        const ks = qSnap(keys, ppu);
         let minGap = Infinity;
         const byRow = {};
         ks.forEach((k) => (byRow[k.row] ||= []).push(k));
-        for (const r of Object.values(byRow)) for (let i = 1; i < r.length; i++) minGap = Math.min(minGap, (r[i].x - (r[i - 1].x + r[i - 1].w)) * ppu);
-        const rows = Object.values(byRow).map((r) => r[0]).sort((a, b) => a.y - b.y);
+        for (const rr of Object.values(byRow)) for (let i = 1; i < rr.length; i++) minGap = Math.min(minGap, (rr[i].x - (rr[i - 1].x + rr[i - 1].w)) * ppu);
+        const rows = Object.values(byRow).map((rr) => rr[0]).sort((a, b) => a.y - b.y);
         for (let i = 1; i < rows.length; i++) minGap = Math.min(minGap, (rows[i].y - (rows[i - 1].y + rows[i - 1].h)) * ppu);
-        out.mush.push({ layout, size, what: `${ks.length} keys`, minItem: Math.min(...ks.map((k) => Math.min(k.w, k.h) * ppu)), minGap });
-      } else out.mush.push({ layout, size, what: `${keys.length} keys`, minItem: (p - p * 0.1) * ppu, minGap: p * 0.1 * ppu, drawn: true });
+        out.depotMush.push({ layout, size, what: `${ks.length} keys; the cable drops out`, minItem: Math.min(...ks.map((k) => Math.min(k.w, k.h) * ppu)), minGap });
+      }
     }
   }
   await browser.close();
@@ -101,7 +148,10 @@ export async function runChecks0b() {
     ...out.legends.filter((l) => l.ratio < 3),
     ...out.cases.filter((c) => Math.max(c.caseFur, c.keyline || 0) < 3),
     ...out.kbMarks.filter((m) => !m.pts.pass || m.edge < 3 || m.bytes > m.budget),
-    ...out.mush.filter((m) => !m.drawn && (m.minItem < 0.99 || m.minGap < 0.99)),
+    ...out.mush.filter((m) => m.minItem < 0.99 || m.minGap < 0.99),
+    ...out.depotMush.filter((m) => m.minItem < 0.99 || m.minGap < 0.99),
+    ...out.gShape.filter((g) => !g.ok),
+    ...out.depot.filter((m) => !m.pts.pass || m.edge < 3 || m.bytes > m.budget),
     ...out.line.filter((l) => !l.ok),
   ];
   out.pass = fails.length === 0;

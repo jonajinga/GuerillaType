@@ -81,6 +81,7 @@ import { flatten, rightAt, ell as ellipse, compactSvg } from "./geom.mjs";
 import { legendParts } from "./legends.mjs";
 import { COLORWAYS, ARTISAN, fixedTones, contrast } from "../tokens.mjs";
 import { hand } from "./hand.mjs";
+import { artisan as gArtisan } from "./qwerty.mjs";
 
 /* The layouts. The G is narrow (about four keys where the notch comes
    in), so a row shows the left of a real board: its leading key (Esc,
@@ -375,4 +376,88 @@ export function hands(ctx, t, ppu, inCase = (b) => ctx.inside(path(CASE), b)) {
     s += inCase(`<g transform="${g}">${line}</g>`) + `<g transform="${g}">${body}</g>`;
   }
   return `<g clip-path="url(#${cl})">${s}</g>`;
+}
+
+/* ===================================================================
+   The G board (the owner, November 28, 2026: "keep today's G board but
+   improve it so it looks better (same shape though)"). Today's G exactly:
+   the same case outline, the same notch and bar, the same ten keys in
+   the same four rows (four keys; a wide key and one; a wide key and one;
+   one key and the long bar). Only the drawing improves:
+
+   - every key moved to an even grid (one pitch, one gap, the long keys'
+     ends on the grid), so the gaps are even and the corners crisp;
+   - each keycap a made thing: in the logo's two values, an ink cap with a
+     paper hairline where its top face meets its skirt, the face set up
+     and to the left (the light's side); with a colorway, the skirt, the
+     face and its lit edge in the colorway's tones;
+   - legends (a person's picture only, from 192 px) and an artisan key on
+     the top left key;
+   - the reduction: at 48 px and below every key is flat, on whole pixels,
+     a pixel apart where the size allows, as today.
+
+   gboard(options) returns a drawing function (ctx, theme, ppu). Options:
+   colorway (a COLORWAYS id or colors; "ink", the default, is the logo),
+   legends (false by default: the logo has none), artisan, stand. */
+
+/* Today's keys on an even grid: the columns at 30.33 + n * 7.78 (today's
+   35 px pitch), rows at 38.67 + n * 7.78, keys 5.33 square (today's
+   24 px), long keys ending on the grid. */
+const GP = 7.78, GK = 5.33, GX = 30.33, GY = 38.67;
+const cellX = (c) => GX + c * GP;
+export const G_KEYS = [
+  { c: 0, r: 0, span: 1, legend: "esc", kind: "x" }, { c: 1, r: 0, span: 1, legend: "1" }, { c: 2, r: 0, span: 1, legend: "2" }, { c: 3, r: 0, span: 1, legend: "3" },
+  { c: 0, r: 1, w: 8.44, legend: "tab", kind: "m" }, { c: 1.43, r: 1, span: 1, legend: "Q" },
+  { c: 0, r: 2, w: 12.67, legend: "shift", kind: "m" }, { c: 2, r: 2, w: 7.11, legend: "Z" },
+  { c: 0, r: 3, span: 1, legend: "ctrl", kind: "m" }, { c: 1, r: 3, w: 26.44, legend: "", kind: "s" },
+].map((k) => ({ x: +cellX(k.c).toFixed(2), y: +(GY + k.r * GP).toFixed(2), w: k.w || GK, h: GK, legend: k.legend, kind: k.kind || "a", row: k.r }));
+
+export function gboard(opts = {}) {
+  const o = { colorway: "ink", legends: false, artisan: null, stand: 4, ...opts };
+  return (ctx, t, ppu) => {
+    const F = fills(o.colorway, t);
+    const caseD = path(CASE), notchD = path(NOTCH);
+    let s = "";
+    // a hair of paper parts a colored case from the fur, kept inside the
+    // body (not in the gap under the chin)
+    if (!F.two) s += ctx.inside("M0,0 H69.3 V47.4 H96 V96 H0 Z", `<path d="${caseD}" fill="none" stroke="${t.paper}" stroke-width="${f(Math.max(0.9, 1.4 / ppu))}" stroke-linejoin="round"/>`);
+    s += `<path d="${caseD}" fill="${F.case[1]}"/>`;
+    if (!F.two && ppu >= 0.8) s += ctx.inside(caseD, `<path d="M0,${f(73.56 - 0.9 - o.stand * 0.17)} H96 V96 H0 Z" fill="${F.case[2]}"/>`);
+    s += `<path d="${notchD}" fill="${t.ink}"/>`;
+    const T = (k) => F[k.kind] || F.a;
+    if (ppu < 0.4) {
+      // the rows, as many as fit with a pixel between (32 px and below)
+      return s + rowBars(G_KEYS, ppu).map(([x, y, w, h]) => `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${F.a[1]}"/>`).join("");
+    }
+    if (ppu < 0.8) {
+      // flat, on whole pixels, a pixel apart
+      const snap = (v) => Math.round(v * ppu) / ppu, one = 1 / ppu;
+      for (const k of G_KEYS) {
+        const x0 = snap(k.x), y0 = snap(k.y), x1 = Math.max(x0 + one, snap(k.x + k.w)), y1 = Math.max(y0 + one, snap(k.y + k.h));
+        s += `<rect x="${f(x0)}" y="${f(y0)}" width="${f(x1 - x0)}" height="${f(y1 - y0)}" fill="${T(k)[1]}"/>`;
+      }
+      return s;
+    }
+    const r = 0.67, edge = Math.max(0.28, 0.75 / ppu);
+    for (const k of G_KEYS) {
+      const [hi, base, lo] = T(k);
+      const front = k.h * (0.16 + o.stand * 0.012), side = Math.min(k.w, k.h) * 0.1;
+      const tx = k.x + side * 0.5, ty = k.y + k.h * 0.05, tw = k.w - side * 1.5, th = k.h - front - k.h * 0.05;
+      if (F.two) {
+        // two values: the ink cap, and a paper hairline round its top face
+        s += `<rect x="${f(k.x)}" y="${f(k.y)}" width="${f(k.w)}" height="${f(k.h)}" rx="${r}" fill="${base}"/>`;
+        if (ppu >= 1.6) s += `<rect x="${f(tx)}" y="${f(ty)}" width="${f(tw)}" height="${f(th)}" rx="${f(r * 0.8)}" fill="none" stroke="${t.paper}" stroke-width="${f(edge)}"/>`;
+      } else {
+        s += `<rect x="${f(k.x)}" y="${f(k.y)}" width="${f(k.w)}" height="${f(k.h)}" rx="${r}" fill="${lo}"/><rect x="${f(tx)}" y="${f(ty)}" width="${f(tw)}" height="${f(th)}" rx="${f(r * 0.8)}" fill="${base}"/>`;
+        if (ppu >= 1.6) s += `<path d="M${f(tx + 0.25)},${f(ty + th - r)} V${f(ty + r)} A${f(r - 0.25)},${f(r - 0.25)} 0 0 1 ${f(tx + r)},${f(ty + 0.25)} H${f(tx + tw - r)}" fill="none" stroke="${hi}" stroke-width=".4" stroke-linecap="round"/>`;
+      }
+      if (o.artisan && k.legend === "esc" && ppu >= 1.6) s += gArtisan(o.artisan, { x: tx, y: ty, w: tw, h: th }, t);
+      else if (o.legends && ppu >= 2 && k.legend) {
+        const L = legendParts(k.legend, tx + Math.min(tw, GK) / 2, ty + th * 0.5, (k.legend.length > 1 ? 0.34 : 0.42) * GK, 0.12);
+        const col = F.legend[k.kind] || F.legend.a;
+        if (L) s += `<path d="${L.d}" transform="${L.transform}" fill="none" stroke="${col}" stroke-width="${L.width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
+    }
+    return s;
+  };
 }

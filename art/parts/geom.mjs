@@ -118,7 +118,7 @@ export function mergeRuns(svg) {
    spaces a reader does not need. The same outline in about half the
    bytes (art/STANDARD.md, section 8: the mark under 8 KB a size). */
 export function compact(d, dp = 2) {
-  const tok = d.match(/[MLHVCAZmlhvcaz]|-?\d*\.?\d+(?:e[-+]?\d+)?/g) || [];
+  const tok = d.match(/[MLHVCQAZmlhvcqaz]|-?\d*\.?\d+(?:e[-+]?\d+)?/g) || [];
   let i = 0, cmd = "", x = 0, y = 0, sx = 0, sy = 0, out = "", last = "";
   const n = () => parseFloat(tok[i++]);
   const num = (v) => { const q = 10 ** dp; let r = (Math.round(v * q) / q).toString(); if (r === "-0") r = "0"; return r.replace(/^(-?)0\./, "$1."); };
@@ -142,6 +142,7 @@ export function compact(d, dp = 2) {
     else if (C === "H") { const a = n() + ox; emit("h", [a - x]); x = a; }
     else if (C === "V") { const b = n() + oy; emit("v", [b - y]); y = b; }
     else if (C === "C") { const v = [n() + ox, n() + oy, n() + ox, n() + oy, n() + ox, n() + oy]; emit("c", [v[0] - x, v[1] - y, v[2] - x, v[3] - y, v[4] - x, v[5] - y]); x = v[4]; y = v[5]; }
+    else if (C === "Q") { const v = [n() + ox, n() + oy, n() + ox, n() + oy]; emit("q", [v[0] - x, v[1] - y, v[2] - x, v[3] - y]); x = v[2]; y = v[3]; }
     else if (C === "A") { const v = [n(), n(), n(), n(), n(), n() + ox, n() + oy]; emit("a", [v[0], v[1], v[2], v[3], v[4], v[5] - x, v[6] - y]); x = v[5]; y = v[6]; }
     else if (C === "Z") { out += "z"; last = "z"; x = sx; y = sy; }
     else i++;

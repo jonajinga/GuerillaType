@@ -6,7 +6,11 @@ import { writeFileSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { theme, COLORWAYS } from "../tokens.mjs";
 import { mark, today, SIZES } from "../phase0/mark.mjs";
+import { gboard, G_KEYS } from "../parts/keyboard.mjs";
 import { qwerty, widenBody, layoutFull } from "../parts/qwerty.mjs";
+import { CW_ALL, CASES, CABLES, RESTS } from "../tokens.mjs";
+import { coinSvg } from "../depot/draw.mjs";
+import { Ctx } from "../parts/geom.mjs";
 import { BODY } from "../parts/head.mjs";
 import { path } from "../parts/geom.mjs";
 import { FAR, FAR_IDS } from "../parts/fareye.mjs";
@@ -28,10 +32,13 @@ const overlay = (under, over, size) => {
   return `<div style="position:relative;width:${size}px;height:${size}px">${under}${red}</div>`;
 };
 
+const P0 = await import("../../lib/og/picture.js");
 const NAME = { L1: "L1: close", L2: "L2: an eye's width apart", L3: "L3: the left eye smaller" };
-const KB = (o) => qwerty({ layout: "60", ...o });
-/* The widened body with no keyboard: the base the customizer draws on. */
-const EMPTY = Object.assign(() => "", { widen: widenBody });
+const KB = (o) => gboard({ ...o });
+const QW = (o) => qwerty({ ...o });
+/* The mark with an empty G: the base the customizer draws its keyboard on. */
+const EMPTY = () => "";
+const EMPTYW = Object.assign(() => "", { widen: widenBody });
 
 async function build() {
   // ---- true pixels: the far eye at 16 and 24, with and without ----
@@ -54,39 +61,53 @@ async function build() {
   const SRC = {
     geom: readFileSync(PARTS + "geom.mjs", "utf8"), points: readFileSync(PARTS + "mark-points.mjs", "utf8"),
     legends: readFileSync(PARTS + "legends.mjs", "utf8"), tokens: readFileSync(ART + "tokens.mjs", "utf8"),
-    qwerty: readFileSync(PARTS + "qwerty.mjs", "utf8"),
+    hand: readFileSync(PARTS + "hand.mjs", "utf8"), keyboard: readFileSync(PARTS + "keyboard.mjs", "utf8"), qwerty: readFileSync(PARTS + "qwerty.mjs", "utf8"),
   };
-  const BASE = { light: mark("light", { cut: "whole", size: 360, far: "L2", kb: EMPTY }), dark: mark("dark", { cut: "whole", size: 360, far: "L2", kb: EMPTY }) };
+  const BASE = { light: mark("light", { cut: "whole", size: 360, far: "L2", kb: EMPTY }), dark: mark("dark", { cut: "whole", size: 360, far: "L2", kb: EMPTY }), wlight: mark("light", { cut: "whole", size: 360, far: "L2", kb: EMPTYW }), wdark: mark("dark", { cut: "whole", size: 360, far: "L2", kb: EMPTYW }) };
   const json = (v) => JSON.stringify(v).replace(/<\//g, "<\\/");
 
-  // ---- the anatomy, numbered: each marker on a corner, off the legends ----
-  const { keys: K60, plate: PLATE } = layoutFull("60");
-  const key = (lg, n = 0) => K60.filter((k) => k.legend === lg)[n];
-  const corner = (k, dx = 1, dy = 0) => [k.x + (dx ? k.w : 0) - 0.3 * (dx ? 1 : -1), k.y + (dy ? k.h : 0) + 0.3 * (dy ? -1 : 1)];
+  // ---- the anatomy of the G board, numbered ----
+  const gk = (lg) => G_KEYS.find((k) => k.legend === lg);
   const anat = [
-    [PLATE.x + 0.4, PLATE.y + 0.6, "The case: a plate set into the body, as today's G is"],
-    [PLATE.x + PLATE.w - 3.2, PLATE.y + 5.2, "The G's curve at the case's top right, round the chin"],
-    [PLATE.x + 1.2, PLATE.y + PLATE.h - 0.6, "The front lip: deeper as the stand angle rises"],
-    [...corner(key("T"), 0, 0), "A keycap's top face, set up and to the left, its edge lit"],
-    [...corner(key("G"), 1, 1), "The skirt: the keycap's side and front walls"],
-    [...corner(key("caps"), 1, 0), "The stagger: Tab, Caps and Shift step each row"],
-    [...corner(key(""), 1, 1), "The spacebar, six and a quarter keys wide"],
-    [...corner(key("ctrl"), 0, 1), "Modifiers, darker than the letters"],
-    [...corner(key("esc"), 1, 0), "The accent keys: escape and enter"],
-    [...corner(key("P"), 1, 1), "Legends as shapes, from 192 px"],
+    [24.6, 33.4, "The case: today's G outline, unchanged"],
+    [58.6, 50.9, "The notch: today's G's bar, unchanged"],
+    [25.4, 71.6, "The front lip: deeper as the stand angle rises"],
+    [gk("1").x + 0.3, gk("1").y + 0.3, "A keycap's top face, set up and to the left, its edge lit"],
+    [gk("2").x + gk("2").w - 0.3, gk("2").y + gk("2").h - 0.3, "The skirt: the keycap's side and front walls"],
+    [gk("tab").x + gk("tab").w - 0.3, gk("tab").y + 0.3, "Today's wide keys, ends on an even grid"],
+    [gk("").x + gk("").w - 0.3, gk("").y + gk("").h - 0.3, "Today's long bar, the spacebar"],
+    [gk("ctrl").x + 0.3, gk("ctrl").y + gk("ctrl").h - 0.3, "Modifiers, darker than the letters"],
+    [gk("esc").x + gk("esc").w - 0.3, gk("esc").y + 0.3, "The top left key: the accent, or an artisan key"],
+    [gk("Q").x + gk("Q").w - 0.3, gk("Q").y + gk("Q").h - 0.3, "Legends as shapes, from 192 px, on a person's picture"],
   ];
   const anatSvg = (() => {
-    const base = mark("light", { cut: "whole", size: 560, far: "L2", kb: KB({ colorway: "retro" }) });
-    const dots = anat.map(([x, y], i) => `<g><circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="1.25" fill="#E0302A" stroke="#fff" stroke-width=".25"/><text x="${x.toFixed(2)}" y="${(y + 0.56).toFixed(2)}" font-size="1.5" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-weight="700">${i + 1}</text></g>`).join("");
-    return crop(base.replace("</svg>", dots + "</svg>"), "10 46.5 74 28.5", 560, 216);
+    const base = mark("light", { cut: "whole", size: 560, far: "L2", kb: KB({ colorway: "retro", legends: true }) });
+    const dots = anat.map(([x, y], i) => `<g><circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="1.3" fill="#E0302A" stroke="#fff" stroke-width=".3"/><text x="${x.toFixed(2)}" y="${(y + 0.6).toFixed(2)}" font-size="1.6" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-weight="700">${i + 1}</text></g>`).join("");
+    return crop(base.replace("</svg>", dots + "</svg>"), "21 29 54 47", 560, 487);
   })();
-  // ---- before and after: today's silhouette over the widened one ----
-  const silhouettes = (() => {
-    const before = BODY.map((q) => path(q)).join(" "), after = BODY.map((q, i) => path(widenBody(q, i))).join(" ");
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="280" height="280" aria-hidden="true"><path d="${after}" fill="#111111" fill-rule="evenodd"/><path d="${before}" fill="none" stroke="#E0302A" stroke-width=".5" fill-rule="evenodd"/></svg>`;
-  })();
+  // today's keys and case, as red lines over the new G board
+  const todayLines = (size) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="${size}" height="${size}" style="position:absolute;left:0;top:0"><g transform="matrix(.2222 0 0 .2222 -9 -8.889)" fill="none" stroke="#E0302A" stroke-width="2.4"><path d="${P0.MARK_KEYBOARD[0][2]}"/><path d="${P0.MARK_KEYBOARD[1][2]}"/>${P0.MARK_KEYS.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>`).join("")}</g></svg>`;
+  const gOverlay = (th) => `<div style="position:relative;width:256px;height:256px">${mark(th, { cut: "whole", size: 256, far: "L2", kb: KB({}) })}${todayLines(256)}</div>`;
+  // ---- the full keyboard: an add-on alone (the board, at 96 px) and on the picture ----
+  const alone = (th, o) => {
+    const t = theme(th), c = new Ctx("al"), ppu = 96 / 86;
+    const body = QW(o)(c, t, ppu);
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 44 86 46" width="96" height="51" aria-hidden="true" style="background:${t.ground};border-radius:6px">${c.defs.length ? `<defs>${c.defs.join("")}</defs>` : ""}${body}</svg>`;
+  };
+  const ADDONS = [
+    ...CW_ALL.map((cw) => ["Keycap set", COLORWAYS[cw].name, { colorway: cw }]),
+    ...Object.entries(CASES).map(([k, c]) => ["Case", c.name, { colorway: "retro", case: k }]),
+    ...Object.keys(CABLES).slice(0, 3).map((k) => ["Coiled cable, aviator connector", k[0].toUpperCase() + k.slice(1), { colorway: "white", cable: k }]),
+    ...Object.entries(RESTS).map(([k, c]) => ["Wrist rest", c.name, { colorway: "white", rest: k }]),
+    ...[["gorilla", "The mark's head"], ["banana", "A banana"], ["coin", "A GuerillaCoin"], ["leaf", "A jungle leaf"]].map(([k, n]) => ["Artisan key", n, { colorway: "navy", artisan: k }]),
+    ["Legends", "On", { colorway: "olive", legends: true }], ["Legends", "Off", { colorway: "olive", legends: false }],
+    ["Layout", "60 percent", { colorway: "carbon", layout: "60" }], ["Layout", "75 percent", { colorway: "carbon", layout: "75" }],
+  ];
+  const addonRow = (th) => ADDONS.map(([kind, name, o]) => `<figure class="cell addon"><div class="addon-pair">${alone(th, o)}${mark(th, { cut: "whole", size: 256, far: "L2", kb: QW(o) })}</div><figcaption>${esc(kind)}: ${esc(name)}</figcaption></figure>`).join("");
+  const HERO = { case: "walnut", cable: "red", rest: "walnut", colorway: "retro", artisan: "banana" };
+  const depotCard = (th) => `<div class="depot-card ${th === "dark" ? "panel--dark" : "panel--light"}"><div class="depot-pic">${mark(th, { cut: "whole", size: 200, far: "L2", kb: QW(HERO) })}</div><div class="depot-body"><div class="depot-grade">Unique</div><div class="depot-name">Full keyboard</div><div class="depot-desc">A full keyboard in your gorilla, every key in its place. Choose its keys, its case, a cable, a wrist rest and an artisan key.</div><div class="depot-price">${coinSvg(22)}<span>Price to come</span></div></div></div>`;
 
-  const cwRow = (th, size) => CW_IDS.map((cw) => cell(mark(th, { cut: "whole", size, far: "L2", kb: KB({ layout: size >= 96 ? "75" : "60", colorway: cw, artisan: cw === "navy" ? "gorilla" : cw === "retro" ? "banana" : null }) }), size >= 96 ? `${COLORWAYS[cw].name}, ${size >= 256 ? "75" : "75"} percent` : `${COLORWAYS[cw].name}, ${size} px`)).join("");
+  const cwRow = (th, size) => CW_IDS.map((cw) => cell(mark(th, { cut: "whole", size, far: "L2", kb: KB({ colorway: cw, legends: cw !== "ink", artisan: cw === "navy" ? "gorilla" : cw === "retro" ? "banana" : null }) }), `${COLORWAYS[cw].name}, ${size} px`)).join("");
 
   const fmt = (n) => n.toFixed(1);
   const okc = (b) => (b ? "ok" : "bad");
@@ -144,7 +165,15 @@ td.ok{color:var(--ok)} td.bad{color:var(--bad);font-weight:600}
 .stack{position:relative}
 .stack svg{display:block}
 .stack svg+svg{position:absolute;left:0;top:0}
-@media (max-width:760px){.anat,.cz{grid-template-columns:1fr}}
+.depot-card{border-radius:12px;padding:16px;display:flex;gap:16px;align-items:center}
+.depot-pic{flex:none}.depot-body{display:grid;gap:6px}
+.depot-grade{font-size:12px;font-weight:600;color:#A27A0C}
+.depot-name{font-size:20px;font-weight:700}
+.depot-desc{font-size:14px;opacity:.8;max-width:34ch}
+.depot-price{display:flex;align-items:center;gap:8px;font-weight:600}
+.addon-pair{display:flex;align-items:flex-end;gap:8px}
+.addon figcaption{white-space:normal;max-width:360px;text-align:center}
+@media (max-width:760px){.anat,.cz{grid-template-columns:1fr}.depot-card{flex-direction:column}}
 </style>
 </head>
 <body>
@@ -152,7 +181,7 @@ td.ok{color:var(--ok)} td.bad{color:var(--bad);font-weight:600}
 <header>
 <div>
 <h1>Two eyes and the keyboard</h1>
-<p class="lede">The approved mark, refinement 2, with a second eye inside the face in three versions, and a full QWERTY keyboard filling the body that a person can make their own.</p>
+<p class="lede">The approved mark, refinement 2, with a second eye inside the face in three versions, today's G keyboard drawn better, and a full keyboard for a person's picture, made their own with add-ons.</p>
 </div>
 <button class="theme" type="button" id="themeBtn">Dark page</button>
 </header>
@@ -173,70 +202,80 @@ ${["light", "dark"].map((th) => panel(th === "dark", row([null, ...FAR_IDS].flat
 <p class="legend">True pixels, enlarged five times. Grown to a pixel the far eye can stay; the last of each row leaves it out.</p>
 ${["light", "dark"].map((th) => panel(th === "dark", ["head", "whole"].map((cut) => `<div class="row" style="margin:8px 0">${zoom(zi, zp, (z) => z.th === th && z.cut === cut, (z) => z.label)}</div>`).join(""))).join("")}
 
-<h2>2. The keyboard</h2>
-<p>A full QWERTY in its true layout, kept in the body as today's mark has it. The 60 percent board has every key: escape (in the grave key's place, as on most 60 percent boards), 1 to 0, minus, equals and Backspace; Tab, Q to P, the brackets and the backslash; Caps, A to L, the semicolon, the quote and Enter; Shift, Z to M, the comma, the period, the slash and Shift; and Ctrl, Win, Alt, the spacebar, Alt, Win, Menu and Ctrl. The 75 percent adds the function row with escape, a column of Home, Page Up, Page Down and End, and the arrows.</p>
-<p>A full board is three times as wide as it is tall, and today's G holds a window about four keys wide. So the body is widened a little, 2.5 units at the back and 3 at the chest and the front legs, and its back is one smooth curve rising from the shoulder into the head, with no flat top behind the head. The case is a plate that fills the body: from just under the chin and the chest down to the top of the legs, from near the back edge to near the front, with a thin margin of fur round it; its top right corner is the G's curve, round the chin and the neck. The slits between the legs sit 2.4 units lower to make room. The head, the legs and the stance stay today's. No hands on the keys. The logo's keyboard is the theme's ink and paper; a person's picture may wear a colored one, since a keyboard is an object, while the gorilla stays ink and paper.</p>
-<h3>Today's silhouette and the widened one</h3>
-<p class="legend">The widened body in black, today's outline in red.</p>
-${panel(false, row([cell(silhouettes, "Widened, with today's outline in red"), cell(mark("light", { cut: "whole", size: 280 }), "Today, approved"), cell(mark("light", { cut: "whole", size: 280, far: "L2", kb: KB({}) }), "60 percent, ink and paper"), cell(mark("light", { cut: "whole", size: 280, far: "L2", kb: KB({ layout: "75" }) }), "75 percent, ink and paper")]))}
-<h3>The logo's own keyboard, beside today's</h3>
-${["light", "dark"].map((th) => panel(th === "dark", row([cell(mark(th, { cut: "whole", size: 256 }), "Approved, refinement 2"), cell(mark(th, { cut: "whole", size: 256, far: "L2", kb: KB({}) }), "60 percent, ink and paper"), cell(mark(th, { cut: "whole", size: 256, far: "L2", kb: KB({ layout: "75" }) }), "75 percent, ink and paper"), cell(mark(th, { cut: "whole", size: 256, far: "L2", kb: KB({ layout: "75", colorway: "retro" }) }), "75 percent, retro beige")]))).join("")}
+<h2>2. The keyboard: today's G, drawn better</h2>
+<p>The logo keeps today's G exactly: the same case outline, the same notch and bar, and the same ten keys in the same four rows (four keys; a wide key and one; a wide key and one; one key and the long bar). Only the drawing improves. The keys sit on an even grid, so every gap is the same and every corner crisp. Each keycap is a made thing: in the logo's two values, an ink cap with a paper hairline round its top face, set up and to the left, where the light is. With a colorway, on a person's picture, the skirt, the face and its lit edge take the colorway's tones, and the keys carry legends from 192 px and an artisan key on the top left. At 48 px every key is flat on whole pixels, a pixel apart; at 32 px and below, the rows. No hands.</p>
+<h3>Today's G beside the new G board, ink and paper</h3>
+${["light", "dark"].map((th) => panel(th === "dark", row([cell(mark(th, { cut: "whole", size: 256, far: "L2" }), "Today's G"), cell(mark(th, { cut: "whole", size: 256, far: "L2", kb: KB({}) }), "The new G board"), cell(gOverlay(th), "The new G board, today's keys in red")]))).join("")}
+<h3>Every size</h3>
+${["light", "dark"].map((th) => panel(th === "dark", `<div class="row">${SIZES.slice().reverse().map((sz) => cell(mark(th, { cut: "whole", size: sz, far: "L2" }), `Today, ${sz}`)).join("")}</div><div class="row" style="margin-top:12px">${SIZES.slice().reverse().map((sz) => cell(mark(th, { cut: "whole", size: sz, far: "L2", kb: KB({}) }), `New, ${sz}`)).join("")}</div>`)).join("")}
+<p class="legend">True pixels, enlarged five times: the logo's ink and paper and the olive colorway.</p>
+${["light", "dark"].map((th) => panel(th === "dark", row([zoom(ki, kp, (z) => z.th === th, (z) => `${COLORWAYS[z.cw].name}, ${z.s} px`)]))).join("")}
 <h3>The anatomy at 256 px</h3>
 <div class="anat">${panel(false, anatSvg)}<div class="card"><ol>${anat.map((a) => `<li>${esc(a[2])}</li>`).join("")}</ol></div></div>
-<h3>The reduction ladder</h3>
-<p>Sculpted keycaps with legends where a key is 7 px or more (192 px and up); every key with its front wall from 3.5 px (96 px); every key flat on whole pixels, a pixel apart, from 1.9 px (the 60 percent at 48 px); below that the case and the rows, as many as fit with a pixel between.</p>
-${["light", "dark"].map((th) => panel(th === "dark", row([256, 192, 96, 48, 32, 24, 16].map((sz) => cell(mark(th, { cut: "whole", size: sz, far: "L2", kb: KB({ colorway: "olive" }) }), `${sz} px`))))).join("")}
-<p class="legend">True pixels, enlarged five times: the logo's ink and paper and the olive colorway, 60 percent.</p>
-${["light", "dark"].map((th) => panel(th === "dark", row([zoom(ki, kp, (z) => z.th === th, (z) => `${COLORWAYS[z.cw].name}, ${z.s} px`)]))).join("")}
-<h3>Six colorways and the ink and paper at 256 px, with today's outline</h3>
-<p class="legend">Each keyboard at 256 px with today's outline in red over it, so the widened body and the new back can be seen against the approved mark.</p>
-${panel(false, row(CW_IDS.map((cw) => cell(overlay(mark("light", { cut: "whole", size: 256, far: "L2", kb: KB({ layout: "75", colorway: cw, artisan: cw === "navy" ? "gorilla" : cw === "retro" ? "banana" : null }) }), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="256" height="256"><path d="${BODY.map((q) => path(q)).join(" ")}" fill="#FFFFFF" fill-rule="evenodd"/></svg>`, 256), COLORWAYS[cw].name))))}
-<h3>Six colorways on the whole mark</h3>
+<h3>Six colorways at 256, 96 and 48 px, for a person's picture</h3>
 ${["light", "dark"].map((th) => panel(th === "dark", `<div class="row">${cwRow(th, 256)}</div><div class="row" style="margin-top:12px">${cwRow(th, 96)}</div><div class="row" style="margin-top:12px">${cwRow(th, 48)}</div>`)).join("")}
-<h3>The artisan key and the stand angle</h3>
-${panel(false, row([cell(crop(mark("light", { cut: "whole", size: 900, far: "L2", kb: KB({ colorway: "navy", artisan: "gorilla" }) }), "13 50 16 9", 320, 180), "Artisan: the mark's head"), cell(crop(mark("light", { cut: "whole", size: 900, far: "L2", kb: KB({ colorway: "retro", artisan: "banana" }) }), "13 50 16 9", 320, 180), "Artisan: a banana"), cell(crop(mark("light", { cut: "whole", size: 900, far: "L2", kb: KB({ colorway: "white", stand: 0 }) }), "13 62 30 12", 320, 128), "Stand angle 0"), cell(crop(mark("light", { cut: "whole", size: 900, far: "L2", kb: KB({ colorway: "white", stand: 12 }) }), "13 62 30 12", 320, 128), "Stand angle 12")]))}
 
-<h2>3. Try it</h2>
-<p>Change anything and the keyboard is drawn again in the mark, at three sizes, by the same code that draws the board above.</p>
+<h2>3. The full keyboard, for your picture</h2>
+<p>The full QWERTY becomes a Supply Depot item: bought with GuerillaCoin and made your own with add-ons. It needs a little more room than the G, so a gorilla wearing it is widened a little, its back one smooth curve into the head, and the keyboard fills the body from the chin to the legs. Every key of a real 60 percent (61 keys) or 75 percent (82 keys) board is in its place. The gorilla stays ink and paper; the keyboard and its add-ons keep their materials' colors. At 48 px the cable drops out, and at 32 px and below the wrist rest drops out too and the keys become rows.</p>
+<h3>The item, as the Depot would show it</h3>
+<div class="grid2">${depotCard("light")}${depotCard("dark")}</div>
+<h3>The picture wearing it</h3>
+${["light", "dark"].map((th) => panel(th === "dark", row([cell(mark(th, { cut: "whole", size: 256, far: "L2", kb: QW(HERO) }), "Walnut, retro keys, red cable, walnut rest"), cell(mark(th, { cut: "whole", size: 256, far: "L2", kb: QW({ case: "silver", cable: "teal", rest: "leather", colorway: "carbon", artisan: "leaf", layout: "75" }) }), "Silver, carbon keys, teal cable, leather rest"), cell(mark(th, { cut: "whole", size: 96, far: "L2", kb: QW(HERO) }), "96 px"), cell(mark(th, { cut: "whole", size: 48, far: "L2", kb: QW(HERO) }), "48 px"), cell(mark(th, { cut: "whole", size: 32, far: "L2", kb: QW(HERO) }), "32 px")]))).join("")}
+<h3>The wooden case's dovetails, up close</h3>
+${panel(false, row([cell(crop(mark("light", { cut: "whole", size: 1200, far: "L2", kb: QW({ case: "walnut", colorway: "retro" }) }), "10 62 16 16", 240, 240), "Lower left corner"), cell(crop(mark("light", { cut: "whole", size: 1200, far: "L2", kb: QW({ case: "walnut", colorway: "retro" }) }), "10 46 16 16", 240, 240), "Upper left corner"), cell(crop(mark("light", { cut: "whole", size: 1200, far: "L2", kb: QW({ case: "walnut", colorway: "retro", cable: "red" }) }), "0 50 16 36", 107, 240), "The cable and its aviator connector")]))}
+<h3>The add-ons, each alone at 96 px and on the picture at 256 px</h3>
+${panel(false, `<div class="row">${addonRow("light")}</div>`)}
+${panel(true, `<div class="row">${addonRow("dark")}</div>`)}
+
+<h2>4. Try it</h2>
+<p>Choose the G board or the full keyboard, then change anything: the keyboard is drawn again in the mark, at three sizes, by the same code that draws the board above. The case material, cable, wrist rest and layout are for the full keyboard.</p>
 <div class="cz">
 <form id="cz" autocomplete="off">
-<fieldset><legend>Layout</legend><label style="gap:6px"><input type="radio" name="layout" value="60"> 60 percent</label><label style="gap:6px"><input type="radio" name="layout" value="75" checked> 75 percent</label></fieldset>
-<label>Colorway<select name="preset">${CW_IDS.map((c) => `<option value="${c}"${c === "olive" ? " selected" : ""}>${esc(COLORWAYS[c].name)}</option>`).join("")}<option value="custom">Your own</option></select></label>
+<fieldset><legend>Keyboard</legend><label style="gap:6px"><input type="radio" name="kind" value="g" checked> The G board</label><label style="gap:6px"><input type="radio" name="kind" value="full"> The full keyboard</label></fieldset>
+<fieldset><legend>Layout</legend><label style="gap:6px"><input type="radio" name="layout" value="60" checked> 60 percent</label><label style="gap:6px"><input type="radio" name="layout" value="75"> 75 percent</label></fieldset>
+<label>Keycap set<select name="preset">${CW_ALL.map((c) => `<option value="${c}"${c === "retro" ? " selected" : ""}>${esc(COLORWAYS[c].name)}</option>`).join("")}<option value="custom">Your own</option></select></label>
 <label>Case<input type="color" name="case"></label>
 <label>Letter keys<input type="color" name="alphas"></label>
 <label>Modifier keys<input type="color" name="mods"></label>
 <label>Accent keys<input type="color" name="accent"></label>
 <label>Legends<input type="color" name="legend"></label>
 <label>Show legends<input type="checkbox" name="legends" checked></label>
-<label>Artisan key<select name="artisan"><option value="">None</option><option value="gorilla">A gorilla</option><option value="banana">A banana</option></select></label>
+<label>Artisan key<select name="artisan"><option value="">None</option><option value="gorilla">The mark's head</option><option value="banana">A banana</option><option value="coin">A GuerillaCoin</option><option value="leaf">A jungle leaf</option></select></label>
+<label>Case material<select name="material"><option value="">The keycap set's</option>${Object.entries(CASES).map(([k, c]) => `<option value="${k}">${esc(c.name)}</option>`).join("")}</select></label>
+<label>Coiled cable<select name="cable"><option value="">None</option>${Object.keys(CABLES).map((k) => `<option value="${k}">${k[0].toUpperCase() + k.slice(1)}</option>`).join("")}</select></label>
+<label>Wrist rest<select name="rest"><option value="">None</option>${Object.entries(RESTS).map(([k, c]) => `<option value="${k}">${esc(c.name)}</option>`).join("")}</select></label>
 <label>Stand angle<input type="range" name="stand" min="0" max="12" step="1" value="4"></label>
-
 <fieldset><legend>Theme</legend><label style="gap:6px"><input type="radio" name="th" value="light" checked> Light</label><label style="gap:6px"><input type="radio" name="th" value="dark"> Dark</label></fieldset>
 </form>
 <div><div class="stage" id="stage"></div><p class="legend" id="czNote"></p></div>
 </div>
 
-<h2>4. The checks</h2>
+<h2>5. The checks</h2>
 <p>Run by art/phase0b/checks.mjs with art/check.mjs's measures. ${checks.pass ? "Every check passes." : `Failures: ${checks.fails.length}.`}</p>
 <h3>Both eyes under the brow, on one line, the nose below and between them</h3>
 <div class="tablewrap"><table><thead><tr><th>Version</th><th>Today's eye's line</th><th>Second eye's line</th><th>Space between</th><th>A pair, the nose between</th></tr></thead><tbody>${checks.line.map((l) => `<tr><td>${l.far}</td><td>${fmt(l.near)}</td><td>${fmt(l.farY)}</td><td>${fmt(l.gap)} units</td><td class="${okc(l.ok)}">${l.ok ? "Yes" : "No"}</td></tr>`).join("")}</tbody></table></div>
 <h3>Two eyes: edge contrast, points, file size and change from refinement 2</h3>
 <div class="tablewrap"><table><thead><tr><th>Version</th><th>Theme</th><th>Form</th><th>Size</th><th>Far eye</th><th>Edge contrast</th><th>Points</th><th>File</th><th>Change from refinement 2</th></tr></thead><tbody>${checks.eyes.map((e) => `<tr><td>${e.far}</td><td>${e.theme === "light" ? "Light" : "Dark"}</td><td>${e.cut === "head" ? "Head" : "Whole mark"}</td><td>${e.size} px</td><td>${e.drawn ? `${fmt(e.farPx)} px wide` : "Left out"}</td><td class="${okc(e.edge >= 3)}">${fmt(e.edge)} to 1</td><td class="${okc(e.pts.pass)}">${e.pts.pass ? "Clean" : "See notes"}</td><td class="${okc(e.bytes <= 8192)}">${fmt(e.bytes / 1024)} KB</td><td>${(e.changed * 100).toFixed(1)} percent</td></tr>`).join("")}</tbody></table></div>
-<h3>The keyboard: legends against their keys</h3>
-<div class="tablewrap"><table><thead><tr><th>Colorway</th><th>Theme</th><th>Letter keys</th><th>Modifiers</th><th>Accents</th><th>Case against the fur</th><th>Paper hair against the fur</th></tr></thead><tbody>${CW_IDS.flatMap((cw) => ["light", "dark"].map((th) => { const l = (k) => checks.legends.find((x) => x.cw === cw && x.theme === th && x.kind === k).ratio; const c = checks.cases.find((x) => x.cw === cw && x.theme === th); return `<tr><td>${esc(COLORWAYS[cw].name)}</td><td>${th === "light" ? "Light" : "Dark"}</td>${["a", "m", "x"].map((k) => `<td class="${okc(l(k) >= 3)}">${fmt(l(k))} to 1</td>`).join("")}<td>${fmt(c.caseFur)} to 1</td><td class="${okc(Math.max(c.caseFur, c.keyline || 0) >= 3)}">${c.keyline ? fmt(c.keyline) + " to 1" : "Not needed"}</td></tr>`; })).join("")}</tbody></table></div>
-<h3>The keyboard in the mark: edge contrast, points and file size</h3>
-<p class="legend">The budget: 16 KB for a picture up to 96 px; 24 KB at 192 px and up, where every keycap and legend of a full board is drawn (question 5).</p>
-<div class="tablewrap"><table><thead><tr><th>Colorway</th><th>Theme</th><th>Layout</th><th>Size</th><th>Edge contrast</th><th>Points</th><th>File</th><th>Budget</th></tr></thead><tbody>${checks.kbMarks.map((m) => `<tr><td>${esc(COLORWAYS[m.cw].name)}</td><td>${m.theme === "light" ? "Light" : "Dark"}</td><td>${m.layout} percent</td><td>${m.size} px</td><td class="${okc(m.edge >= 3)}">${fmt(m.edge)} to 1</td><td class="${okc(m.pts.pass)}">${m.pts.pass ? "Clean" : "See notes"}</td><td class="${okc(m.bytes <= m.budget)}">${fmt(m.bytes / 1024)} KB</td><td>${m.budget / 1024} KB</td></tr>`).join("")}</tbody></table></div>
-<h3>Nothing turns to mush</h3>
-<div class="tablewrap"><table><thead><tr><th>Layout</th><th>Size</th><th>Drawn as</th><th>Smallest bar or key</th><th>Smallest gap</th></tr></thead><tbody>${checks.mush.map((m) => `<tr><td>${m.layout} percent</td><td>${m.size} px</td><td>${m.what}</td><td class="${okc(m.minItem >= 0.99)}">${fmt(m.minItem)} px</td><td class="${okc(m.minGap >= 0.99)}">${fmt(m.minGap)} px</td></tr>`).join("")}</tbody></table></div>
+<h3>The G board keeps today's shape</h3>
+<div class="tablewrap"><table><thead><tr><th>Key</th><th>Farthest from today's</th><th>Same shape</th></tr></thead><tbody>${checks.gShape.map((g) => `<tr><td>${g.key}</td><td>${fmt(g.d)} units</td><td class="${okc(g.ok)}">${g.ok ? "Yes" : "No"}</td></tr>`).join("")}</tbody></table></div>
+<h3>Legends against their keys</h3>
+<div class="tablewrap"><table><thead><tr><th>Keycap set</th><th>Theme</th><th>Letter keys</th><th>Modifiers</th><th>Accents</th></tr></thead><tbody>${CW_ALL.flatMap((cw) => ["light", "dark"].map((th) => { const l = (k) => checks.legends.find((x) => x.cw === cw && x.theme === th && x.kind === k).ratio; return `<tr><td>${esc(COLORWAYS[cw].name)}</td><td>${th === "light" ? "Light" : "Dark"}</td>${["a", "m", "x"].map((k) => `<td class="${okc(l(k) >= 3)}">${fmt(l(k))} to 1</td>`).join("")}</tr>`; })).join("")}</tbody></table></div>
+<h3>The G board in the mark: edge contrast, points and file size</h3>
+<div class="tablewrap"><table><thead><tr><th>Keycap set</th><th>Theme</th><th>Size</th><th>Edge contrast</th><th>Points</th><th>File</th><th>Budget</th></tr></thead><tbody>${checks.kbMarks.map((m) => `<tr><td>${esc(COLORWAYS[m.cw].name)}</td><td>${m.theme === "light" ? "Light" : "Dark"}</td><td>${m.size} px</td><td class="${okc(m.edge >= 3)}">${fmt(m.edge)} to 1</td><td class="${okc(m.pts.pass)}">${m.pts.pass ? "Clean" : "See notes"}</td><td class="${okc(m.bytes <= m.budget)}">${fmt(m.bytes / 1024)} KB</td><td>${m.budget / 1024} KB</td></tr>`).join("")}</tbody></table></div>
+<h3>The G board: nothing turns to mush</h3>
+<div class="tablewrap"><table><thead><tr><th>Size</th><th>Drawn as</th><th>Smallest key or row</th><th>Smallest gap</th></tr></thead><tbody>${checks.mush.map((m) => `<tr><td>${m.size} px</td><td>${m.what}</td><td class="${okc(m.minItem >= 0.99)}">${fmt(m.minItem)} px</td><td class="${okc(m.minGap >= 0.99)}">${fmt(m.minGap)} px</td></tr>`).join("")}</tbody></table></div>
+<h3>The full keyboard with its add-ons: edge contrast, points and file size</h3>
+<div class="tablewrap"><table><thead><tr><th>Add-ons</th><th>Theme</th><th>Size</th><th>Edge contrast</th><th>Points</th><th>File</th><th>Budget</th></tr></thead><tbody>${checks.depot.map((m) => `<tr><td>${esc(m.name)}</td><td>${m.theme === "light" ? "Light" : "Dark"}</td><td>${m.size} px</td><td class="${okc(m.edge >= 3)}">${fmt(m.edge)} to 1</td><td class="${okc(m.pts.pass)}">${m.pts.pass ? "Clean" : "See notes"}</td><td class="${okc(m.bytes <= m.budget)}">${fmt(m.bytes / 1024)} KB</td><td>${m.budget / 1024} KB</td></tr>`).join("")}</tbody></table></div>
+<h3>The full keyboard: nothing turns to mush</h3>
+<div class="tablewrap"><table><thead><tr><th>Layout</th><th>Size</th><th>Drawn as</th><th>Smallest key or row</th><th>Smallest gap</th></tr></thead><tbody>${checks.depotMush.map((m) => `<tr><td>${m.layout} percent</td><td>${m.size} px</td><td>${esc(m.what)}</td><td class="${okc(m.minItem >= 0.99)}">${fmt(m.minItem)} px</td><td class="${okc(m.minGap >= 0.99)}">${fmt(m.minGap)} px</td></tr>`).join("")}</tbody></table></div>
 
-<h2>5. Questions for you</h2>
+<h2>6. Questions for you</h2>
 <div class="q"><h3>1. Which second eye?</h3><p class="rec">I recommend L2.</p><p>The eyes sit an eye's width apart under the one brow, with the nose between them, and the face reads as a gorilla looking at us. L1 sets them so close they start to read as one shape at 48 px. L3's smaller left eye turns the face a little more, which you may like, but at 96 px and below it reads as a squint.</p></div>
 <div class="q"><h3>2. The second eye at 16 and 24 px</h3><p class="rec">I recommend leaving it out at 16 and 24 px.</p><p>At those sizes both eyes merge into the brow's shadow; one eye keeps the face clear, as you approved it.</p></div>
-<div class="q"><h3>3. The body and the keyboard</h3><p class="rec">I recommend the widened body with the smooth back and the 60 percent filling it.</p><p>Every key is in its place, the keyboard fills the body from the chin to the legs, and the back now rises into the head in one curve, as a gorilla's does.</p></div>
-<div class="q"><h3>4. The logo and the pictures</h3><p class="rec">I recommend the 60 percent in ink and paper for the logo, and the 75 percent as the default on a person's picture, with the six colorways as the first set, free like the bandanas.</p><p>The 60's larger keys stay separate down to 48 px; the 75's function row and arrows read as a real board in a picture.</p></div>
-<div class="q"><h3>5. A file size budget for a full keyboard</h3><p class="rec">I recommend 24 KB for a picture with a full keyboard at 192 px and up, and 16 KB below.</p><p>At 192 px and up every one of the 61 to 82 keycaps and its legend is drawn; each is drawn once and placed, but the board still needs 15 to 22 KB.</p></div>
-<div class="q"><h3>6. The artisan key and the stand angle</h3><p class="rec">I recommend the mark's head and the banana as the first two artisan keys, and a stand angle of 4.</p><p>Both artisans read from 192 px; 4 shows the keycaps' front walls without tipping the board.</p></div>
+<div class="q"><h3>3. The logo's keyboard</h3><p class="rec">I recommend the new G board in ink and paper.</p><p>It is today's G, every key within a quarter unit of today's, with even gaps, crisp corners and keycaps that read as keycaps; at 32 px and below it becomes rows, so it never turns to mush.</p></div>
+<div class="q"><h3>4. The G board on a person's picture</h3><p class="rec">I recommend the six keycap sets here, free like the bandanas, with legends and an artisan key.</p><p>The colors sit on the same G, so every picture still carries the mark's keyboard.</p></div>
+<div class="q"><h3>5. The full keyboard in the Depot</h3><p class="rec">I recommend it as a Unique item, with the add-ons sold or earned separately: keycap sets, case materials, a coiled cable, a wrist rest and artisan keys.</p><p>You set the price. A full keyboard with every add-on at 256 px is about 24 KB; I recommend a 24 KB budget for it at 192 px and up.</p></div>
+<div class="q"><h3>6. The artisan keys and the stand angle</h3><p class="rec">I recommend the mark's head, the banana, the GuerillaCoin and the jungle leaf as the first artisan keys, and a stand angle of 4.</p><p>Each reads from 192 px; 4 shows the keycaps' front walls without tipping the board.</p></div>
 <div class="q"><h3>7. Anything to change?</h3><p>Tell me any key, color or curve that looks wrong to you and I will redraw it before anything goes live.</p></div>
 </main>
 <script>
@@ -248,8 +287,9 @@ const BASE = ${json(BASE)};
 const url = (code) => URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
 const g = url(SRC.geom), mp = url(SRC.points), tk = url(SRC.tokens), lg = url(SRC.legends);
 const rel = (code) => code.replaceAll('"./geom.mjs"', JSON.stringify(g)).replaceAll('"./mark-points.mjs"', JSON.stringify(mp)).replaceAll('"./legends.mjs"', JSON.stringify(lg)).replaceAll('"../tokens.mjs"', JSON.stringify(tk));
-const kbu = url(rel(SRC.qwerty));
-const [K, G, T] = await Promise.all([import(kbu), import(g), import(tk)]);
+const hd = url(rel(SRC.hand)), qw = url(rel(SRC.qwerty));
+const kbu = url(rel(SRC.keyboard).replaceAll('"./hand.mjs"', JSON.stringify(hd)).replaceAll('"./qwerty.mjs"', JSON.stringify(qw)));
+const [K, Q, G, T] = await Promise.all([import(kbu), import(qw), import(g), import(tk)]);
 const form = document.getElementById("cz"), stage = document.getElementById("stage"), note = document.getElementById("czNote");
 const colorFields = ["case", "alphas", "mods", "accent", "legend"];
 function fillFrom(preset) {
@@ -261,24 +301,29 @@ function draw() {
   const f = form.elements, th = f.th.value, t = T.theme(th);
   const preset = f.preset.value;
   const colorway = preset === "custom" ? Object.fromEntries(colorFields.map((k) => [k, f[k].value.toUpperCase()])) : preset;
-  const opts = { layout: f.layout.value, colorway, legends: f.legends.checked, artisan: f.artisan.value || null, stand: +f.stand.value };
+  const full = f.kind.value === "full";
+  for (const n of ["material", "cable", "rest"]) f[n].disabled = !full;
+  for (const el of f.layout) el.disabled = !full;
+  const opts = full
+    ? { layout: f.layout.value, colorway, legends: f.legends.checked, artisan: f.artisan.value || null, stand: +f.stand.value, case: f.material.value || null, cable: f.cable.value || null, rest: f.rest.value || null }
+    : { colorway, legends: f.legends.checked, artisan: f.artisan.value || null, stand: +f.stand.value };
   const draw1 = (size) => {
     const ctx = new G.Ctx("cz" + size);
-    const body = K.qwerty(opts)(ctx, t, size / 96);
+    const body = (full ? Q.qwerty(opts) : K.gboard(opts))(ctx, t, size / 96);
     const kb = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="' + size + '" height="' + size + '">' + (ctx.defs.length ? "<defs>" + ctx.defs.join("") + "</defs>" : "") + body + "</svg>";
-    const base = BASE[th].replace(/width="360" height="360"/, 'width="' + size + '" height="' + size + '"');
+    const base = BASE[(full ? "w" : "") + th].replace(/width="360" height="360"/, 'width="' + size + '" height="' + size + '"');
     return '<div class="stack">' + base + kb + "</div>";
   };
   stage.style.background = t.ground;
   stage.innerHTML = draw1(360) + draw1(96) + draw1(48);
-  note.textContent = (preset === "custom" ? "Your own colors" : T.COLORWAYS[preset].name) + ", " + (f.layout.value) + " percent, stand angle " + f.stand.value + ".";
+  note.textContent = (full ? "The full keyboard, " + f.layout.value + " percent, " : "The G board, ") + (preset === "custom" ? "your own colors" : T.COLORWAYS[preset].name) + ", stand angle " + f.stand.value + ".";
 }
 form.addEventListener("input", (e) => {
   if (e.target.name === "preset") fillFrom(e.target.value);
   else if (colorFields.includes(e.target.name)) form.elements.preset.value = "custom";
   draw();
 });
-fillFrom("olive");
+fillFrom("retro");
 draw();
 </script>
 </body>
