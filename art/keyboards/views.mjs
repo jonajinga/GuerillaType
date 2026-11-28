@@ -174,12 +174,12 @@ export { LAYOUT_NAME, FORMS };
 /* ---- the live keyboard with the hand guide's hands resting on it ----
    Returns the keyboard and the hands as two svgs of the same box, so a
    page can lay the hands over the keys (and change them alone). */
-export function liveWithHands(def, { th = "light", width = 720, layout = "qwerty", look = { shape: "staggered", keys: "full" }, who = "gorilla", items = [], lit = null, state = {}, groups = true, accent, style = "tint" } = {}) {
+export function liveWithHands(def, { th = "light", width = 720, layout = "qwerty", look = { shape: "staggered", keys: "full" }, who = "gorilla", items = [], lit = null, state = {}, groups = true, accent, style = "tint", colors = true } = {}) {
   const k = live(def, { th, width, layout, look, state, groups });
   const u = (width - 2) / (liveCaps(layout, look).W + 0.84);
-  const H = handsOver(k.rects, u, { who, th, items, lit, style, accent: accent || k.C.x[1] });
-  // the box: the keyboard and a little more, the same for every hand, the wrists running out of it
-  const pad = 4, h = Math.ceil(k.h + 1.2 * u);
+  // the hands held to the case, the wrists fading at its bottom edge
+  const H = handsOver(k.rects, u, { who, th, items, lit, style, colors, accent: accent || k.C.x[1], bottom: k.h, clipD: caseD(k.B) });
+  const pad = 4, h = Math.ceil(k.h);
   const box = `viewBox="${-pad} ${-pad} ${Math.round(k.w + 2 * pad)} ${h + pad}" width="${Math.round(k.w + 2 * pad)}" height="${h + pad}"`;
   return { kb: `<svg xmlns="http://www.w3.org/2000/svg" ${box}>${k.svg}</svg>`, hands: `<svg xmlns="http://www.w3.org/2000/svg" ${box} class="hands__svg">${H.svg}</svg>`, both: `<svg xmlns="http://www.w3.org/2000/svg" ${box}>${k.svg}${H.svg}</svg>`, u, k, H };
 }

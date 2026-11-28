@@ -162,7 +162,7 @@ table{border-collapse:collapse;font-size:13.5px;margin:8px 0;width:100%} td,th{b
 .controls select,.controls button,.controls input[type=text]{font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--text)}
 .phrase{font:20px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.02em;margin:8px 0 12px} .phrase .done{opacity:.45} .phrase .now{border-bottom:2px solid var(--accent)}
 .stage{border-radius:10px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px} .stage.light{background:#F4F4F3} .stage.dark{background:#1A1A1A}
-.kbwrap{position:relative;width:min(720px,100%)} .kbwrap svg{display:block;width:100%;height:auto} .handhost{position:absolute;inset:0;pointer-events:none} .handhost.off{display:none} .handhost.outline .hand__shape,.handhost.outline .hand__palm{fill-opacity:0}
+.kbwrap{position:relative;width:min(720px,100%)} .kbwrap svg{display:block;width:100%;height:auto} .handhost{position:absolute;inset:0;pointer-events:none} .handhost.off{display:none} .handhost.outline .hand-fill{display:none}
 .cardp{display:flex;gap:14px;align-items:center;flex-wrap:wrap} .pcard{border-radius:14px;padding:14px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .pcard.light{background:#fff;border:1px solid #E2E2E0} .pcard.dark{background:#1E1E1E;border:1px solid #2E2E2E;color:#EDEDED} .pcard .meta{font-size:13px;line-height:1.5} .pcard .meta b{font-size:15px}
 .pcard.dark .mut{color:#A8A8A8} .pcard.light .mut{color:#555}
@@ -209,6 +209,7 @@ ${card("Still, at its real sizes", themes((th) => fig(svgOf(live(KB.walnut, { th
 ${card("The motion, timed", `<table><tr><th>What</th><th>Time (ms)</th><th>Ease (anime.js)</th><th>Why</th></tr>${MOTION.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`)}
 
 <h2>2. The hands</h2><p>The hand guide's two hands, drawn for each of the ten characters and resting on the keyboard as a typist's own do, seen from above and behind: fingertips on the home row, a fingertip about a key wide, thumbs on the space bar, the wrists entering from the bottom edge. See-through, so every key and legend under them stays readable: a light tint at 30 percent (the theme's paper in light, its ink in dark) with a crisp outline, knuckles and creases in the character's hair, or outline only (a switch). Each fingertip is capped in its finger's color, ringed so it reads 3:1 in both themes; the finger that types the next key is lit in its color to the knuckle. The gorilla's broad palm and short thick fingers, the orangutans' long ones with hair on the back of the hand.</p>
+${card("Drawn from life: a reference sheet, and the gorilla and the orangutan large", `<div class="row">${fig(refSheet(), "Reference, drawn for this sheet: a person's hands from above, resting on the home row (left), the same in outline (right). The palm widens from the wrist and rounds over the knuckles; the fingers taper and curl a little toward the middle; the thumb rises from the side of the palm.")}</div>` + themes((th) => fig(withHands(KB.walnut, { th, width: 560, who: "gorilla", lit: "L_index" }), "Gorilla: a broad palm, short thick fingers") + fig(withHands(KB.canopy, { th, width: 560, who: "orangutan-warm", lit: "R_ring" }), "Orangutan, warm hair: long fingers, hair on the back of the hand")))}
 ${card("The ten characters' hands, resting on the home row", themes((th) => HEAD_IDS.map((w, i) => fig(withHands([KB.walnut, KB.ink, KB.basecamp, KB.canopy][i % 4], { th, width: 262, who: w, lit: ["L_index", null, "R_ring", null, "L_pinky", null, "R_index", null, "L_middle", null][i] }), shortName(w))).join(""), "heads hands-grid"))}
 ${card("Hand items in the Supply Depot", `<div class="grid3">${HAND_DEPOT.map((h) => `<div class="dcard"><div class="pic th light">${withHands(KB.walnut, { th: "light", width: 280, who: "gorilla", items: [h.item] })}</div><div class="pic th dark">${withHands(KB.canopy, { th: "dark", width: 280, who: "orangutan-warm", items: [h.item] })}</div><h4>${esc(h.name)} ${gradeTag(h.tier)} <span class="tag">${h.price} coins</span></h4><p>${esc(h.note)}${h.season ? " Sold December 1 to 26." : ""}</p></div>`).join("")}</div>`)}
 
@@ -366,7 +367,8 @@ function reach(t) {
       if (still()) { o.r = 0; o.s = 1; o.y = 0; f._set(); } else f._a = animate(o, { r: 0, s: 1, y: 0, duration: 220, ease: "inOut(2)", onUpdate: f._set });
     }
     if (!t) continue;
-    const f = $(\`.hand__finger[data-finger="\${t.finger}"]\`, st); if (!f) continue;
+    // the finger's tint and its outline are two groups: both turn together
+    for (const f of $$(\`.hand__finger[data-finger="\${t.finger}"]\`, st)) {
     f.classList.add("is-next");
     if (t.finger.endsWith("thumb")) continue;
     // turn about the knuckle and stretch along the finger, so the tip lands on the key
@@ -378,6 +380,7 @@ function reach(t) {
     f._set = () => f.setAttribute("transform", \`translate(0 \${o.y.toFixed(2)}) translate(\${kx} \${ky}) rotate(\${(a0 + o.r).toFixed(2)}) scale(\${o.s.toFixed(3)} 1) rotate(\${(-a0).toFixed(2)}) translate(\${-kx} \${-ky})\`);
     if (still()) { f.setAttribute("transform", ""); continue; }
     f._a = animate(o, { r: a1 - a0, s: s1, y: sy, duration: 340, ease: "out(3)", onUpdate: f._set });
+    }
   }
 }
 $("#kbsel").onchange = (e) => { state.kb = e.target.value; mount(); };
@@ -433,6 +436,12 @@ new IntersectionObserver(([e]) => { if (e.isIntersecting) lightWord(); }, { thre
   console.log(`board: ${(Buffer.byteLength(html) / 1048576).toFixed(1)} MB; checks ${C.pass ? "pass" : "FAIL " + C.fails.length}`);
 }
 
+/* The reference sheet: a person's hands from above, solid and in outline, on a bare board. */
+function refSheet() {
+  const bare = { form: "60", keycaps: { alphas: "#F4F4F3", mods: "#E9E9E6", accent: "#E9E9E6", legend: "#9A9A96" }, case: { color: "#FFFFFF" } };
+  const a = liveWithHands(bare, { th: "light", width: 540, who: "human", style: "solid", colors: false }), b = liveWithHands(bare, { th: "light", width: 540, who: "human", style: "outline" });
+  return `<div style="display:flex;gap:16px;flex-wrap:wrap;background:#fff;border-radius:8px;padding:10px">${a.both}${b.both}</div>`;
+}
 /* The unboxing, three frames: the box, its lid lifting, the board rising. */
 function unbox(def, th, p) {
   const k = flat(def, { u: 9, th, legends: "none", idp: `ub${th[0]}${p * 10}` }), w = 220, h = 150, bx = 30, bw = 160, by = 90;
