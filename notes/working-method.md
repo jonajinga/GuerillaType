@@ -45,6 +45,15 @@ Cloud sessions run in a fresh container, so each of these comes up again.
 - Screenshots: serve `_site` on a free port, open it through Playwright with the Chromium above, and answer fonts.bunny.net and Umami with an empty reply.
 - Questions for the owner go on the page and in the reply; the owner decides, and the answer is recorded in the handoff.
 
+## Questions and recommendations as you go
+
+The owner, November 28, 2026: always pose questions and improvements as the work goes, so the project gets to be the best it can be, with free rein to recommend on any part of it.
+
+- When something seen while working could be better (a layout, a word, a rule, a gate, a tool, a risk), say so at once with a short reason and a recommendation, as with the mental math cursor that sat far from its problem.
+- A question the plan does not settle goes to the owner, with the choices and the one recommended; do not decide it silently, and do not hold up other work for it.
+- Put each one on the progress page and in the reply, and record the owner's answer in the day's handoff.
+- Keep them few and real: what a visitor would notice, what could break, or what the owner would want to know. A list of small preferences is noise.
+
 ## Commits and pushes
 
 - Commit to the session's branch as work is done, so nothing lives only in the container; push only to that branch.

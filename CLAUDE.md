@@ -21,6 +21,7 @@ Read `notes/working-method.md` at the start of every session, then the newest `n
 - In a cloud container, `npm ci` at the root and in `workers/api`, and set `GT_CHROMIUM_PATH=/opt/pw-browsers/chromium` for gate runs.
 - Work ahead in a git worktree while a gate run reads the main tree.
 - A private progress page with screenshots shows the owner the work, and the handoff is kept current as the work moves.
+- Pose questions and recommendations as the work goes, on any part of the project, each with a reason and the choice recommended (owner, November 28, 2026).
 
 ## Commands
 
