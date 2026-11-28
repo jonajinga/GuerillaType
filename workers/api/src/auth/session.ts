@@ -1,5 +1,6 @@
 import { DAY_MS, isoIn, nowIso, randomToken, sha256Hex } from "../crypto.js";
 import { HttpError } from "../http.js";
+import { ensureActiveDays, recordDay } from "../active-days.js";
 import { isDev, sessionTtlDays, type Env } from "../env.js";
 
 export interface SessionUser {
@@ -64,7 +65,12 @@ function readCookie(request: Request, name: string): string | null {
    86,400 row writes a day on its own, most of D1's free daily allowance,
    and made an unchanged sync manifest two queries instead of one. The
    privacy page says a session records when it was last used; to within
-   five minutes, it still does. */
+   five minutes, it still does.
+
+   The touch also records the day (active_days), so a day's activity is
+   found within five minutes of its start at the latest. A ranked run,
+   a sync or a text written needs a session, so it passes here too: no
+   other path writes the day. */
 export const TOUCH_EVERY_MS = 5 * 60 * 1000;
 
 /* Two carriers, ONE verifier. Bearer wins over the cookie so a stale
@@ -95,8 +101,12 @@ export async function authenticate(
   // settles.
   const seenAt = Date.parse(row.last_seen_at);
   if (!(Date.now() - seenAt < TOUCH_EVERY_MS)) {
-    const touch = env.DB.prepare(`UPDATE sessions SET last_seen_at = ? WHERE id = ?`)
-      .bind(nowIso(), row.sid).run().catch(() => {});
+    /* The same batch records the day (active-days.ts): one more write
+       at most, and only on a touch. */
+    const touch = ensureActiveDays(env).then(() => env.DB.batch([
+      env.DB.prepare(`UPDATE sessions SET last_seen_at = ? WHERE id = ?`).bind(nowIso(), row.sid),
+      recordDay(env, row.id),
+    ])).catch(() => {});
     if (ctx) ctx.waitUntil(touch);
   }
 

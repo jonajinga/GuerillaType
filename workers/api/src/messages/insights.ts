@@ -3,6 +3,7 @@ import { DAY_MS } from "../crypto.js";
 import type { Env } from "../env.js";
 import { requireOwner } from "./routes.js";
 import { ensureDefaults } from "../social/defaults.js";
+import { ensureActiveDays } from "../active-days.js";
 
 /* The desk's Stats (release 109): how many accounts there are, how
    many joined each day, how many were active, a few totals, and the 50
@@ -26,7 +27,10 @@ import { ensureDefaults } from "../social/defaults.js";
    and the four before (sweep.ts), a duel is deleted 30 days after it
    began, an open duel 30 days after it closed, and a friend invite code
    is replaced by its owner's next one. A count whose table is missing
-   is left out of the answer, never sent as 0. */
+   is left out of the answer, never sent as 0.
+
+   retention: the days each account was active, kept 400 days (migration
+   0071, active-days.ts), and what they say about people coming back. */
 
 const JOIN_DAYS = 30;
 const NEWEST = 50;
@@ -52,6 +56,103 @@ async function count(env: Env, sql: string, ...binds: unknown[]): Promise<number
 }
 
 const dayOf = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+
+/* Retention, from active_days (active-days.ts): do people come back?
+   Every figure is one grouped query on the table's indexes; the weeks
+   run Monday to Sunday, UTC, the current one counted as far as it has
+   gone. Days and weeks with no rows are 0. A cohort with no accounts has
+   a share of null, as a week of a cohort not yet reached does. */
+const RETENTION_DAYS = 90;
+const RETENTION_WEEKS = 13;
+const COHORT_WEEKS = 8;
+const WEEK_OF = (col: string) => `date(${col}, 'weekday 0', '-6 days')`;
+
+const mondayOf = (ms: number) => dayOf(ms - ((new Date(ms).getUTCDay() + 6) % 7) * DAY_MS);
+const share = (k: number, n: number) => (n > 0 ? Math.round((k / n) * 10000) / 10000 : null);
+
+async function retention(env: Env, now: number) {
+  await ensureActiveDays(env);
+  const today = dayOf(now);
+  const ago = (d: number) => dayOf(now - d * DAY_MS);
+  const monday = mondayOf(now);
+  const mondayMs = Date.parse(monday);
+  const firstWeek = dayOf(mondayMs - (RETENTION_WEEKS - 1) * 7 * DAY_MS);
+  const firstCohort = dayOf(mondayMs - (COHORT_WEEKS - 1) * 7 * DAY_MS);
+  /* Joined between `lo` and `hi` days ago, as a range of created_at. */
+  const joinedRange = (lo: number, hi: number) => [ago(hi), ago(lo - 1)];
+  /* Active on days `a` to `b` (or from `a` on) after the join day. */
+  const back = async (lo: number, hi: number, from: number, to: number | null) => {
+    const [first, past] = joinedRange(lo, hi);
+    const window = to == null
+      ? `a.day >= date(substr(u.created_at, 1, 10), '+${from} days')`
+      : `a.day BETWEEN date(substr(u.created_at, 1, 10), '+${from} days') AND date(substr(u.created_at, 1, 10), '+${to} days')`;
+    const r = await env.DB.prepare(
+      `SELECT COUNT(*) AS n,
+              COALESCE(SUM(EXISTS (SELECT 1 FROM active_days a WHERE a.user_id = u.id AND ${window})), 0) AS k
+         FROM users u WHERE u.created_at >= ? AND u.created_at < ?`,
+    ).bind(first, past).first<{ n: number; k: number }>();
+    const n = Number(r?.n ?? 0);
+    return { n, share: share(Number(r?.k ?? 0), n) };
+  };
+
+  const [daily, weekly, perWeek, nextDay, week, after30, cohortSizes, cohortActive] = await Promise.all([
+    env.DB.prepare(`SELECT day AS d, COUNT(*) AS n FROM active_days WHERE day >= ? GROUP BY day`)
+      .bind(ago(RETENTION_DAYS - 1)).all<{ d: string; n: number }>(),
+    env.DB.prepare(
+      `SELECT ${WEEK_OF("day")} AS w, COUNT(DISTINCT user_id) AS n FROM active_days WHERE day >= ? GROUP BY w`,
+    ).bind(firstWeek).all<{ w: string; n: number }>(),
+    env.DB.prepare(
+      `SELECT c, COUNT(*) AS people FROM
+         (SELECT COUNT(*) AS c FROM active_days WHERE day >= ? GROUP BY user_id) GROUP BY c`,
+    ).bind(ago(6)).all<{ c: number; people: number }>(),
+    back(2, 31, 1, 1),
+    back(8, 37, 1, 7),
+    back(31, 120, 30, null),
+    env.DB.prepare(
+      `SELECT ${WEEK_OF("substr(created_at, 1, 10)")} AS w, COUNT(*) AS n FROM users WHERE created_at >= ? GROUP BY w`,
+    ).bind(firstCohort).all<{ w: string; n: number }>(),
+    env.DB.prepare(
+      `SELECT u.w AS w,
+              CAST(ROUND((julianday(${WEEK_OF("a.day")}) - julianday(u.w)) / 7) AS INTEGER) AS k,
+              COUNT(DISTINCT u.id) AS n
+         FROM (SELECT id, ${WEEK_OF("substr(created_at, 1, 10)")} AS w FROM users WHERE created_at >= ?) u
+         JOIN active_days a ON a.user_id = u.id AND a.day >= u.w AND a.day <= date(u.w, '+55 days')
+        GROUP BY u.w, k`,
+    ).bind(firstCohort).all<{ w: string; k: number; n: number }>(),
+  ]);
+
+  const dayN = new Map((daily.results ?? []).map((r) => [r.d, r.n]));
+  const weekN = new Map((weekly.results ?? []).map((r) => [r.w, r.n]));
+  const dailyOut = [];
+  for (let i = RETENTION_DAYS - 1; i >= 0; i--) dailyOut.push({ day: ago(i), n: dayN.get(ago(i)) ?? 0 });
+  const weeklyOut = [];
+  for (let i = RETENTION_WEEKS - 1; i >= 0; i--) {
+    const w = dayOf(mondayMs - i * 7 * DAY_MS);
+    weeklyOut.push({ week: w, n: weekN.get(w) ?? 0 });
+  }
+
+  /* The median of a histogram of days a person was active. */
+  const hist = [...(perWeek.results ?? [])].sort((a, b) => a.c - b.c);
+  const people = hist.reduce((t, r) => t + r.people, 0);
+  const nth = (i: number) => { let seen = 0; for (const r of hist) { seen += r.people; if (i < seen) return r.c; } return 0; };
+  const daysPerWeek = people ? (nth(Math.floor((people - 1) / 2)) + nth(Math.floor(people / 2))) / 2 : null;
+
+  const size = new Map((cohortSizes.results ?? []).map((r) => [r.w, r.n]));
+  const reached = new Map<string, number>();
+  for (const r of cohortActive.results ?? []) reached.set(`${r.w}/${r.k}`, r.n);
+  const cohorts = [];
+  for (let i = COHORT_WEEKS - 1; i >= 0; i--) {
+    const w = dayOf(mondayMs - i * 7 * DAY_MS);
+    const n = size.get(w) ?? 0;
+    const shares: (number | null)[] = [];
+    for (let k = 0; k < 8; k++) {
+      const start = dayOf(Date.parse(w) + k * 7 * DAY_MS);
+      shares.push(start > today ? null : share(reached.get(`${w}/${k}`) ?? 0, n));
+    }
+    cohorts.push({ week: w, n, shares });
+  }
+  return { daily: dailyOut, weekly: weeklyOut, back: { nextDay, week, after30 }, daysPerWeek, cohorts };
+}
 
 export async function deskInsights(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   await requireOwner(request, env, ctx);
@@ -127,6 +228,7 @@ export async function deskInsights(request: Request, env: Env, ctx: ExecutionCon
     totals.inbox = inbox;
   }
 
+  const retentionOut = await retention(env, now).catch(() => null);
   const latest = (...xs: (string | null)[]) => xs.filter((x): x is string => !!x).sort().pop() ?? null;
   return json({
     at: new Date(now).toISOString(),
@@ -134,6 +236,7 @@ export async function deskInsights(request: Request, env: Env, ctx: ExecutionCon
     joined: days,
     active: { day: active?.day ?? 0, week: active?.week ?? 0, month: active?.month ?? 0 },
     totals,
+    ...(retentionOut ? { retention: retentionOut } : {}),
     newest: (newest.results ?? []).map((r) => ({ handle: r.handle, joined: r.created_at.slice(0, 10), synced: latest(r.p, r.a, r.x) })),
   }, request, env);
 }

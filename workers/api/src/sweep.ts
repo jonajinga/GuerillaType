@@ -29,6 +29,7 @@ import { sweepFriendAsks } from "./social/friend-asks.js";
 import { befriendEveryone } from "./social/owner-friend.js";
 import { sweepGameBoards } from "./lb/games.js";
 import { sweepSeqBoards } from "./lb/sequences.js";
+import { sweepActiveDays } from "./active-days.js";
 import type { Env } from "./env.js";
 
 /* Retention, in one place.
@@ -46,6 +47,8 @@ import type { Env } from "./env.js";
      limit in auth/email.ts can count it);
    - sessions, as soon as they have expired (a signed-out session is
      deleted on the spot, in auth/session.ts);
+   - the days an account was active, 400 days after the
+     day (active-days.ts);
    - profile tombstones, a year after the deletion they record;
    - the daily mail counters, after a week;
    - inbox notices, duels and group races with their runs, 30 days
@@ -169,6 +172,9 @@ export async function runSweep(env: Env): Promise<void> {
   await inRounds(async () => (await env.DB.prepare(
     `DELETE FROM sessions WHERE id IN (SELECT id FROM sessions WHERE expires_at <= ? LIMIT ?)`,
   ).bind(now, BATCH).run()).meta.changes ?? 0);
+
+  const daysAt = Date.now();
+  await inRounds(() => sweepActiveDays(env, daysAt, BATCH));
 
   await inRounds(async () => (await env.DB.prepare(
     `DELETE FROM profile_tombstones WHERE rowid IN
