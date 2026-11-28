@@ -100,7 +100,7 @@ function paint() {
       const art = outfitSvg({ ...w, cut: "head", worn: [it.id], size: 112, seed: `dp${it.id}`, tight: true });
       const season = it.season ? `<span class="depot-card__season">${htmlEscape(SEASON_NAMES[it.season])} only</span>` : "";
       const action = mine
-        ? `<a class="depot-card__owned" href="/you/cache/#${htmlEscape(it.id)}">${icon("check")}<span>Owned</span><span class="visually-hidden">: ${htmlEscape(it.name)}, in the Cache</span></a>`
+        ? `<a class="depot-card__owned" href="/you/cache/#${htmlEscape(it.id)}">${icon("check")}<span>Owned</span><span class="visually-hidden">: ${htmlEscape(it.name)}, in your cache</span></a>`
         : `<button type="button" class="btn btn--small depot-card__buy" data-buy="${htmlEscape(it.id)}" aria-label="Buy ${htmlEscape(it.name)} for ${n(price)} GuerillaCoin"${l.balance < price ? " data-short" : ""}>Buy</button>`;
       return `<li class="depot-card" id="item-${htmlEscape(it.id)}"${mine ? " data-owned" : ""}>`
         + `<span class="depot-card__art" aria-hidden="true">${art}</span>`
@@ -162,7 +162,7 @@ function paintFlags() {
       const mine = owns(p, it.id);
       const what = flagOfText(cc);
       const action = mine
-        ? `<a class="depot-card__owned depot-flag__owned" href="/you/cache/#${htmlEscape(it.id)}">${icon("check")}<span>Owned</span><span class="visually-hidden">: ${htmlEscape(what)}, in the Cache</span></a>`
+        ? `<a class="depot-card__owned depot-flag__owned" href="/you/cache/#${htmlEscape(it.id)}">${icon("check")}<span>Owned</span><span class="visually-hidden">: ${htmlEscape(what)}, in your cache</span></a>`
         : `<button type="button" class="btn btn--small depot-flag__buy" data-buy="${htmlEscape(it.id)}" aria-label="Buy ${htmlEscape(what)} for ${n(price)} GuerillaCoin"${balance < price ? " data-short" : ""}>Buy</button>`;
       return `<li class="glist__row depot-flag" id="item-${htmlEscape(it.id)}"${mine ? " data-owned" : ""}>`
         + `<img class="depot-flag__img" src="${flagSrc(cc)}" width="32" height="24" alt="" loading="lazy" decoding="async">`
@@ -201,7 +201,7 @@ function ask(id) {
   document.getElementById("depot-confirm-title").textContent = short ? "Not enough coins yet" : `Buy ${said(it)}?`;
   document.getElementById("depot-confirm-text").textContent = short
     ? `${cap(said(it))} costs ${n(price)} GuerillaCoin, and you have ${n(l.balance)}. Missions and supply drops earn more.`
-    : `${cap(said(it))} costs ${n(price)} GuerillaCoin. You have ${n(l.balance)}, and will have ${n(l.balance - price)} left. You can wear it in the Cache.`;
+    : `${cap(said(it))} costs ${n(price)} GuerillaCoin. You have ${n(l.balance)}, and will have ${n(l.balance - price)} left. You can wear it in your cache.`;
   dlg.querySelector("[data-depot-confirm-art]").innerHTML = outfitSvg({ ...wearer(), cut: "head", worn: [it.id], size: 120, seed: "dc", tight: true });
   document.getElementById("depot-confirm-buy").hidden = short;
   dlg.showModal();
@@ -237,7 +237,7 @@ document.getElementById("depot-confirm-buy").addEventListener("click", async () 
     } catch { r = { ok: false, reason: "service", text: "The account service could not be reached. Check the connection and try again." }; }
   } else r = buyItem(it.id);
   busy = false;
-  if (r.ok) say(`Bought: ${said(it)}. ${n(r.balance != null ? r.balance : myLedger().balance)} GuerillaCoin left. It is in the Cache, ready to wear.`);
+  if (r.ok) say(`Bought: ${said(it)}. ${n(r.balance != null ? r.balance : myLedger().balance)} GuerillaCoin left. It is in your cache, ready to wear.`);
   else if (r.reason === "short") say("Not enough coins for that yet. Missions and supply drops earn more.");
   else if (r.reason === "not-sold") say(`${cap(said(it))} is not on sale today.`);
   else if (r.reason === "service") say(`${r.text} Nothing was spent.`);

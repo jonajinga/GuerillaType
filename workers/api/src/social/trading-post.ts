@@ -118,7 +118,7 @@ const noOffer = () => new HttpError(404, "no_offer", "That offer is no longer op
 async function canGive(env: Env, who: string, t: Terms, nowMs: number, mine: boolean): Promise<void> {
   if ("item" in t) {
     const h = await holdingOf(env, who, t.item);
-    if (!h) throw mine ? new HttpError(409, "not_owned", "You do not own that item. Only gear in your Cache can be traded.") : new HttpError(409, "not_theirs", "They do not have that item to trade.");
+    if (!h) throw mine ? new HttpError(409, "not_owned", "You do not own that item. Only gear in your cache can be traded.") : new HttpError(409, "not_theirs", "They do not have that item to trade.");
     if (Date.parse(h.got_at) + COOLDOWN_MS > nowMs) {
       throw mine ? new HttpError(409, "cooldown", `That item just came to you. It can be traded ${COOLDOWN_HOURS} hours after it arrived.`, { readyAt: readyAt(h.got_at) })
         : new HttpError(409, "cooldown_theirs", "They received that item too recently to trade it.");

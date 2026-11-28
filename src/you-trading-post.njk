@@ -14,8 +14,8 @@
 }
 ---
 {#- The Trading Post (plans/guerrilla-theme.md, "The Trading Post";
-    plans/boards.md, "The Trading Post"), in Play's Supply group beside
-    the Supply Depot and the Cache. Built only with accounts: items
+    plans/boards.md, "The Trading Post"), in You's Gear group beside
+    the Supply Depot and your cache. Built only with accounts: items
     change hands between accounts, so the account service keeps who
     owns what (workers/api/src/social/trading-post.ts). Signed out, the
     one Sign in row. Signed in: three tiles (your coins, your listings,
@@ -28,9 +28,9 @@
 {% import "partials/you/macros.njk" as you %}
 {% import "partials/apple.njk" as apple %}
 <div class="you-page trading-page" data-account-root data-you-page="trading-post" data-trading>
-  {{ you.title("Trading Post", "Play", "/menu/play/", "trading-help", "How the Trading Post works", "trading-post") }}
+  {{ you.title("Trading Post", "You", "/menu/you/", "trading-help", "How the Trading Post works", "trading-post") }}
 
-  {{ you.signedOut("Gear changes hands between accounts, so the Trading Post needs one. The Supply Depot and the Cache work without.") }}
+  {{ you.signedOut("Gear changes hands between accounts, so the Trading Post needs one. The Supply Depot and your cache work without.") }}
 
   <div id="account-signed-in" class="glist trading-body" hidden>
     {% call apple.tiles({ cls: "trading-tiles", id: "trading-tiles" }) %}

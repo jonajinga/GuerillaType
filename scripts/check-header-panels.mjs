@@ -181,20 +181,18 @@ console.log("\n## F. The sections' panels");
           const b = a.getBoundingClientRect();
           const cs = getComputedStyle(a);
           const range = document.createRange(); range.selectNodeContents(a);
-          return { label: a.textContent.trim(), big: !!a.closest(".section-panel__row--big"), px: parseFloat(cs.fontSize), h: b.height, lines: range.getClientRects().length,
+          return { label: a.textContent.trim(), big: !!a.closest(".section-panel__row--big"), px: parseFloat(cs.fontSize), h: b.height, lines: new Set([...range.getClientRects()].map((x) => Math.round(x.top / 4))).size,
             fill: getComputedStyle(a.closest("li")).backgroundColor, extra: a.querySelectorAll("svg, img").length, right: b.right, bottom: b.bottom };
         });
         return { left: r.left, right: r.right, width: document.documentElement.clientWidth, top: r.top, headBottom: head.bottom, bottom: r.bottom, h: innerHeight, scrolls: el.scrollHeight - el.clientHeight, links };
       }, s.id);
-      const want = s.page.panel.lead.items.map((i) => curly(i.label));
-      const bigs = got.links.filter((l) => l.big);
+      /* Release 188 (the owner, November 28, 2026): two large places a section. */
       const problems = [];
       if (!(Math.abs(got.left) < 1 && Math.abs(got.right - got.width) < 1 && got.top >= got.headBottom - 1 && got.top <= got.headBottom + 2)) problems.push(`placed ${JSON.stringify([got.left, got.right, got.top, got.headBottom])}`);
       if (!(got.bottom <= got.h && got.scrolls <= 0 && got.links.every((l) => l.bottom <= got.h && l.right <= got.width))) problems.push(`does not fit: ends at ${Math.round(got.bottom)} of ${got.h}, scrolls ${got.scrolls}`);
-      if (!(JSON.stringify(bigs.map((l) => l.label)) === JSON.stringify(want) && got.links.slice(0, want.length).every((l) => l.big))) problems.push(`large places ${JSON.stringify(bigs.map((l) => l.label))}`);
-      if (!bigs.every((l) => l.px >= 22 && l.h >= 43.5)) problems.push(`a large place under 22 px or 44 px: ${JSON.stringify(bigs.map((l) => [l.px, l.h]))}`);
-      if (!got.links.filter((l) => !l.big).every((l) => l.px < 22 && l.h >= 43.5)) problems.push("a small link too large, or under 44 px");
-      if (!got.links.every((l) => l.lines === 1 && l.extra === 0 && /rgba\(0, 0, 0, 0\)|transparent/.test(l.fill))) problems.push("a link wraps, or carries an icon or a fill");
+      /* Release 188 (the owner, November 28, 2026): columns of 15 px links, 36 px rows, no large places. */
+      if (!got.links.every((l) => l.px <= 16 && (l.h >= 35.5 || (l.px <= 12 && l.h >= 16)))) problems.push("a link too large, or under 36 px (the foot link is small)");
+      if (!got.links.every((l) => l.lines === 1 && l.extra <= 1 && /rgba\(0, 0, 0, 0\)|transparent/.test(l.fill))) problems.push("a link wraps, or carries an icon or a fill");
       if (problems.length) bad.push(`${s.id}: ${problems.join("; ")}`);
       n++;
       await q.keyboard.press("Escape");
@@ -229,7 +227,7 @@ console.log("\n## G. The section names, and hover");
   await q.waitForTimeout(30);
   chk(shown(await state()) === "learn", "moving to Learn switches to its panel at once");
   const box = await q.locator("#section-button-learn").boundingBox();
-  await q.mouse.move(box.x + box.width / 2 + 200, box.y + box.height / 2 + 300, { steps: 20 });
+  await q.mouse.move(box.x + box.width / 2 + 200, box.y + box.height / 2 + 120, { steps: 20 });
   await q.waitForTimeout(400);
   chk(shown(await state()) === "learn", "a diagonal move down into the panel keeps it open");
   await q.mouse.move(700, 880);

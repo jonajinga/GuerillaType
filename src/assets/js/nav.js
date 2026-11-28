@@ -2,8 +2,8 @@
 
    - The header's section panels: a button that shows a list of links
      (the disclosure pattern), opened by a click or a tap, never by
-     hovering. Practice, Learn, Library, Play and, with accounts,
-     Compete sit in a row; You is an icon button among the tools at the
+     hovering. Practice, Compete (with accounts), Library, Play and
+     Learn sit in a row; You is an icon button among the tools at the
      right, beside Search, and behaves the same. A section's panel is
      as wide as the window, under the header: its main places in large
      type, then its other groups side by side as columns, every link in
@@ -169,9 +169,18 @@ function place(panel) {
   if (over > 0) panel.style.left = `${-Math.min(over, Math.max(0, r.left - 8))}px`;
 }
 
+/* Moving from one menu to another only crossfades (release 188, the owner,
+   November 28, 2026: every menu is one height, so nothing unrolls): the
+   page says so for the moment it takes (navigation.css). */
+let switchTimer = 0;
 function openPanel(item) {
   const other = openItem();
-  if (other && other !== item) closePanel(other, false);
+  if (other && other !== item) {
+    doc.documentElement.dataset.menuSwitch = "1";
+    clearTimeout(switchTimer);
+    switchTimer = setTimeout(() => { delete doc.documentElement.dataset.menuSwitch; }, 300);
+    closePanel(other, false);
+  }
   const panel = panelOf(item);
   item.dataset.open = "true";
   panel.hidden = false;
@@ -325,7 +334,7 @@ function passedLessons() {
 function nameNextLesson() {
   doc.querySelectorAll("[data-next-lesson]").forEach((a) => {
     /* On a section's page the label is a span of its own (src/menu.njk). */
-    const t = a.querySelector(".places__label") || a;
+    const t = a.querySelector(".places__label, .section-panel__text") || a;
     if (t.textContent !== NEXT_LESSON) t.textContent = NEXT_LESSON;
   });
 }

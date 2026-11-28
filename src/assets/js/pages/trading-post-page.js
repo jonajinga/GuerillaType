@@ -312,7 +312,7 @@ export function mountTrading() {
       why.id = "trading-take-why";
       why.className = "trading-sheet__line";
       why.textContent = have.has(l.item) ? "You have this item already."
-        : l.want.item ? `Taking it needs the ${nameOf(l.want.item)}, ready to trade, in your Cache. You can offer something else.`
+        : l.want.item ? `Taking it needs the ${nameOf(l.want.item)}, ready to trade, in your cache. You can offer something else.`
         : `Taking it needs ${n(l.want.coins)} GuerillaCoin, and you have ${n(box.coins)}. You can offer something else.`;
       sheet.querySelector("[data-sheet-actions]").before(why);
     }
@@ -322,7 +322,7 @@ export function mountTrading() {
     const { l } = current;
     ask(`You give ${termsText(l.want)} and get the ${nameOf(l.item)}, from ${codenameText(l.handle, l.rankNo)}.`, () => {
       sheet.close();
-      return act((m) => m.makeOffer(l.id, l.want), `Traded. The ${nameOf(l.item)} is in your Cache.`);
+      return act((m) => m.makeOffer(l.id, l.want), `Traded. The ${nameOf(l.item)} is in your cache.`);
     });
   });
   $("#trading-other").addEventListener("click", () => {
@@ -341,7 +341,7 @@ export function mountTrading() {
     const give = termsFrom(offerForm, "offer-kind", $("#trading-offer-item"), $("#trading-offer-coins"));
     if (!give) { say("Choose an item of yours, or an amount of GuerillaCoin."); return; }
     sheet.close();
-    act((m) => m.makeOffer(l.id, give), (v) => (v.traded ? `Traded. The ${nameOf(l.item)} is in your Cache.` : `Offer sent: ${termsText(give)} for the ${nameOf(l.item)}. You hear in your Field Post when it is answered.`));
+    act((m) => m.makeOffer(l.id, give), (v) => (v.traded ? `Traded. The ${nameOf(l.item)} is in your cache.` : `Offer sent: ${termsText(give)} for the ${nameOf(l.item)}. You hear in your Field Post when it is answered.`));
   });
   $("#trading-withdraw").addEventListener("click", () => {
     const { l } = current;
@@ -382,7 +382,7 @@ export function mountTrading() {
     const gets = mineOut ? `the ${nameOf(o.item)}` : termsText(o.give);
     ask(`You give ${gives} and get ${gets}, with ${codenameText(o.handle, o.rankNo)}.`, () => {
       offerSheet.close();
-      return act((m) => m.acceptOffer(o.id), mineOut ? `Traded. The ${nameOf(o.item)} is in your Cache.` : `Traded. You received ${termsText(o.give)}.`);
+      return act((m) => m.acceptOffer(o.id), mineOut ? `Traded. The ${nameOf(o.item)} is in your cache.` : `Traded. You received ${termsText(o.give)}.`);
     });
   });
   $("#trading-counter-open").addEventListener("click", () => {

@@ -191,7 +191,8 @@
   transition:color var(--t-fast) var(--ease);
 }
 .section-panel--wide .section-panel__row--big > .section-panel__link{font-size:var(--fs-600);letter-spacing:-.015em}
-.section-panel--wide .section-panel__row--under{margin-top:var(--space-1)}
+.section-panel--wide .section-panel__row--under,
+.section-panel--wide .section-panel__row--last{margin-top:var(--space-1)}
 .section-panel--wide .section-panel__link:hover{color:var(--fg-2)}
 /* The page you are on: its weight and the darkest ink, no underline
    (the owner, 22 November 2026: "don't underline links where the
@@ -604,3 +605,54 @@ html:has(.phone-menu[open]){overflow:hidden}
 .announce__close:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .announce__close svg{width:18px;height:18px}
 @media print{.announce{display:none}}
+
+/* Release 188 (the owner, November 28, 2026): a section of the header's row
+   is full width, as before, and the same height whichever section it is,
+   so switching menus never changes the size: 226 px, 20 px of padding
+   round a 24 px group title, four 36 px links and the foot line. Each
+   column is a group's small title over up to four links, one line each,
+   never cut; Play's Games runs on into more columns of four. The link
+   that opens the section's page is small text on a thin line at the foot,
+   at the right, so the columns have the whole width. You's panel is made
+   again in a later release and keeps its look. */
+.section-panel--cols{padding:20px max(var(--frame-pad), env(safe-area-inset-right)) 20px max(var(--frame-pad), env(safe-area-inset-left))}
+.section-panel--cols::before{top:-20px}
+.section-panel--cols::after{bottom:-20px}
+.section-panel--cols .section-panel__inner{display:block;height:186px}
+.section-panel--cols .section-panel__groups{display:block;height:186px;columns:auto}
+.section-panel--cols .section-panel__cols{display:flex;align-items:flex-start;gap:0 var(--space-7);height:168px}
+.section-panel--cols .section-panel__group{flex:0 1 auto;min-width:0;padding:0}
+.section-panel--cols .section-panel__label{height:24px;margin:0;padding:0;font-size:.75rem;font-weight:var(--fw-semibold);line-height:24px;color:var(--fg-2);white-space:nowrap}
+.section-panel--cols .section-panel__group .section-panel__list{display:grid;grid-template-rows:repeat(4,36px);grid-auto-flow:column;grid-auto-columns:max-content;gap:0 var(--space-6)}
+.section-panel--cols .section-panel__row:not([hidden]){display:block}
+.section-panel--cols .section-panel__link{height:36px;min-height:0;font-size:.9375rem;font-weight:var(--fw-medium);white-space:nowrap;overflow:visible}
+@media (max-width:1099.98px){.section-panel--cols .section-panel__link{font-size:.875rem}}
+.section-panel--cols .section-panel__more{height:18px;margin:0;display:flex;justify-content:flex-end;border-top:1px solid var(--rule-soft)}
+.section-panel--cols .section-panel__more .section-panel__link{height:17px;gap:2px;font-size:.75rem;font-weight:var(--fw-semibold);color:var(--fg-2)}
+.section-panel--cols .section-panel__more .section-panel__link:hover{color:var(--fg-0)}
+.section-panel--cols .section-panel__more .section-panel__link svg{width:14px;height:14px;flex:0 0 auto}
+
+/* Opening a menu unrolls it from under the header in about 220 ms, and
+   closing rolls it back up; the panel lies over the page, so nothing
+   under the header moves. Switching to another menu, which is the same
+   height, only crossfades its contents in about 160 ms (nav.js sets
+   data-menu-switch for the moment). The hidden panel stays drawn while it
+   rolls up (display is an allowed discrete transition). With reduced
+   motion it opens and closes at once, with no transition. */
+.section-panel--cols{
+  clip-path:inset(0 -40px -60px -40px);
+  transition:clip-path 220ms cubic-bezier(.2,.7,.2,1), opacity 160ms ease, display 220ms allow-discrete;
+}
+.section-panel--cols[hidden]{clip-path:inset(0 -40px 100% -40px)}
+@starting-style{.section-panel--cols:not([hidden]){clip-path:inset(0 -40px 100% -40px)}}
+.section-panel--cols:not([hidden]){animation:none}
+html[data-menu-switch] .section-panel--cols{clip-path:inset(0 -40px -60px -40px);transition:opacity 160ms ease, display 160ms allow-discrete}
+html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:none}
+@starting-style{html[data-menu-switch] .section-panel--cols:not([hidden]){clip-path:inset(0 -40px -60px -40px);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .section-panel--cols,html[data-menu-switch] .section-panel--cols{transition:none}
+}
+/* You's panel gained a seventh group, Gear, in release 188 (the owner,
+   November 28, 2026): seven columns would run off the window, so they sit
+   four to a row at every width. */
+.section-panel--7 .section-panel__groups{grid-auto-flow:row;grid-template-columns:repeat(4, minmax(11rem, 16rem))}

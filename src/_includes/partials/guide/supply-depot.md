@@ -1,6 +1,6 @@
 ## GuerillaCoin
 
-Missions, campaigns and supply drops earn **GuerillaCoin**. Coins are earned, never bought: no coin is ever sold for money, and the site takes no payments of any kind. They buy gear for your picture in the [Supply Depot](/you/depot/), in Play, and nothing they buy changes how the site works.
+Missions, campaigns and supply drops earn **GuerillaCoin**. Coins are earned, never bought: no coin is ever sold for money, and the site takes no payments of any kind. They buy gear for your picture in the [Supply Depot](/you/depot/), in You, and nothing they buy changes how the site works.
 
 **Earning.** A daily mission earns 10 coins, a weekly mission 50, a monthly mission 200, the year's mission 1,000, and a week's campaign 100. Each mission counts once. Your coins are the sum of what you earned, less what you spent, worked out in your browser from your missions and the runs your profile keeps.
 
@@ -10,13 +10,13 @@ Missions, campaigns and supply drops earn **GuerillaCoin**. Coins are earned, ne
 
 **Country flags.** The Supply Depot sells the flag of every country and territory in the ISO 3166-1 list, Standard grade, at 50 coins each. Press Country flags in the Depot, then type a name to find one. A country flag flies on your picture in place of a camp flag. A flag says nothing about where you live: anyone may fly any flag, and none is shown unless you put it on.{% if site.accounts.enabled %} While you wear one, a small flag shows beside your codename wherever it is shown. Turn off Show my flag beside my codename, in the Cache, to show none.{% endif %}
 
-**The Cache.** [The Cache](/you/cache/) holds everything you own. Press an item to wear it on your picture, and again to take it off. You can wear four pieces of gear at once, such as a hat, face paint, dog tags and a pack strap, plus a frame, a bandana and your rank's patch. Beards, mustaches, scars and tattoos are part of your look and never count toward the four. Every item fits every character. Gear that breaks the circle shows on large pictures; a frame, a bandana, face paint and the face-and-body details show even on the small picture in the header. Save what you wear as a kit to put it on again with one press.
+**Your cache.** [Your cache](/you/cache/) holds everything you own. Press an item to wear it on your picture, and again to take it off. You can wear four pieces of gear at once, such as a hat, face paint, dog tags and a pack strap, plus a frame, a bandana and your rank's patch. Beards, mustaches, scars and tattoos are part of your look and never count toward the four. Every item fits every character. Gear that breaks the circle shows on large pictures; a frame, a bandana, face paint and the face-and-body details show even on the small picture in the header. Save what you wear as a kit to put it on again with one press.
 
 **Who sees it.** Only you, wherever this browser draws your own picture.{% if site.accounts.enabled %} Signed in, your coins and your gear reach your other devices with your profile. Others see the small flag beside your codename while it is on. Friends, your public page and the runs you share show your picture without its gear for now. An item you list at the Trading Post is seen by those you list it for.{% else %} The runs you share show your picture without its gear for now.{% endif %}
 {% if site.accounts.enabled %}
 ## Trading Post
 
-The [Trading Post](/you/trading-post/), in Play beside the Supply Depot and the Cache, is where you trade gear with other people: an item for another item, or an item for GuerillaCoin. Coins are earned, never bought, and nothing at the Trading Post is ever sold for money. It needs an account, since gear changes hands between accounts.
+The [Trading Post](/you/trading-post/), in You beside the Supply Depot and your cache, is where you trade gear with other people: an item for another item, or an item for GuerillaCoin. Coins are earned, never bought, and nothing at the Trading Post is ever sold for money. It needs an account, since gear changes hands between accounts.
 
 **Your gear, counted by the service.** The first time you open the Trading Post, the gear and coins your browser counted come with you, once. From then on the account service keeps what you own and how many coins you have, and checks every purchase in the Supply Depot, every mission and supply drop that earns coins, and every trade, so nothing can be copied or counted twice. Each finished trade comes back to your Cache and your coins on every device you sign in on.
 

@@ -20,7 +20,7 @@
         first in the swap's one batch, purses never below zero, the
         routes, the dispatch kind and its notification group.
      C. The site's source: the page built only with accounts, its row in
-        Play's Supply group with accounts only, the shared parts, the
+        You's Gear group with accounts only, the shared parts, the
         guide's section and the privacy paragraph only with accounts,
         What's new's entry about accounts, and no dash in their words.
    The build (when _site is there), in whichever mode it was made:
@@ -99,12 +99,12 @@ console.log("\n## A. The rules");
 }
 
 /* A purchase or trade made on one device shows on another at once: the
-   Depot and the Cache ask the service when they open and when they come
+   Depot and Your cache ask the service when they open and when they come
    back into view, and fold takes the items it sold (24 November 2026). */
 {
   const ts = read("src/assets/js/social/trade-sync.js");
   chk(/export async function refreshFromService\(/.test(ts) && /i\.how === "buy"/.test(ts) && /earnTrade\(/.test(ts.slice(ts.indexOf("refreshFromService"))), "the service's coins and items reach this browser without waiting for sync, with this browser's credits reported");
-  chk(["src/assets/js/pages/depot-page.js", "src/assets/js/pages/cache-page.js"].every((f) => { const t = read(f); return /refreshFromService\(\)/.test(t) && /visibilitychange/.test(t); }), "the Depot and the Cache ask the service when they open and when they come back into view");
+  chk(["src/assets/js/pages/depot-page.js", "src/assets/js/pages/cache-page.js"].every((f) => { const t = read(f); return /refreshFromService\(\)/.test(t) && /visibilitychange/.test(t); }), "the Depot and Your cache ask the service when they open and when they come back into view");
 }
 
 console.log("\n## B. The account service");
@@ -142,8 +142,8 @@ console.log("\n## B. The account service");
 console.log("\n## C. The site's source");
 {
   const nav = read("src/_data/navigation.js");
-  const supply = nav.slice(nav.indexOf('id: "supply"'), nav.indexOf("/* Compete (release 76"));
-  chk(/\.\.\.\(ACCOUNTS \? \[\{ label: "Trading Post", href: "\/you\/trading-post\/"/.test(supply), "a row in Play's Supply group, with accounts only");
+  const supply = nav.slice(nav.indexOf('id: "gear"'), nav.indexOf("/* The account, with accounts only. */"));
+  chk(/\.\.\.\(ACCOUNTS \? \[\{ label: "Trading Post", href: "\/you\/trading-post\/"/.test(supply), "a row in You's Gear group (release 188; Play's Supply group before it), with accounts only");
   const page = read("src/you-trading-post.njk");
   chk(/permalink: \(data\) => \(data\.site && data\.site\.accounts && data\.site\.accounts\.enabled \? "\/you\/trading-post\/" : false\)/.test(page), "the page is built only with accounts");
   chk(/you\.title\("Trading Post"/.test(page) && /apple\.tiles\(/.test(page) && /apple\.sheet\("trading-sheet"/.test(page) && /apple\.confirm\("trading-confirm"/.test(page) && /apple\.empty\(/.test(page) && /you\.signedOut\(/.test(page),
@@ -181,7 +181,7 @@ if (!built) {
   const text = (html) => squash(html.replace(/<[^>]+>/g, " "));
   const guide = text(site("guide/index.html")), priv = text(site("privacy/index.html"));
   const changes = existsSync(join(SITE, "changelog/index.html")) ? text(site("changelog/index.html")) : "";
-  const play = existsSync(join(SITE, "menu/play/index.html")) ? site("menu/play/index.html") : "";
+  const play = existsSync(join(SITE, "menu/you/index.html")) ? site("menu/you/index.html") : "";
   const page = join(SITE, "you/trading-post/index.html");
   if (!API) {
     chk(!existsSync(page), "no Trading Post page");
@@ -191,7 +191,7 @@ if (!built) {
     const html = existsSync(page) ? site("you/trading-post/index.html") : "";
     const ids = [...html.matchAll(/\sid="?([\w-]+)"?/g)].map((m) => m[1]);
     chk(ids.length === new Set(ids).size, "no id twice in the page", ids.filter((x, i) => ids.indexOf(x) !== i).slice(0, 5).join(" "));
-    chk(/href="?\/you\/trading-post\/"?/.test(play), "Play's page lists it in Supply");
+    chk(/href="?\/you\/trading-post\/"?/.test(play), "You's page lists it in Gear");
     chk(/Trading Post/.test(guide) && /The Trading Post\./.test(priv) && /The Trading Post/.test(changes), "the guide, the privacy page and What's new say how it works");
   }
 }
@@ -360,9 +360,9 @@ if (B && built && API) {
       await p.click("#trading-confirm-yes");
       await p.waitForTimeout(500);
       chk(asked.includes('POST /trade/listings/L1aaaaaaaaaaaaaa/offer {"give":{"coins":40}}'), "and then sends the listing's own terms", asked.slice(-2).join(" | "));
-      chk((await txt(p, "#trading-status")) === "Traded. The Field cap is in your Cache.", "the trade is said");
+      chk((await txt(p, "#trading-status")) === "Traded. The Field cap is in your cache.", "the trade is said");
       const owned = await p.evaluate(async () => (await import("/assets/js/engine/depot.js")).ownedIds((await import("/assets/js/profiles.js")).getActive()).sort());
-      chk(owned.includes("head-cap"), "and the profile keeps the trade, so the Cache shows it", JSON.stringify(owned));
+      chk(owned.includes("head-cap"), "and the profile keeps the trade, so Your cache shows it", JSON.stringify(owned));
     } else {
       await p.keyboard.press("Escape");
     }

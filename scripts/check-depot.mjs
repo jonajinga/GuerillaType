@@ -1,4 +1,4 @@
-/* check-depot: GuerillaCoin, supply drops, the Supply Depot and the Cache
+/* check-depot: GuerillaCoin, supply drops, the Supply Depot and Your cache
    (plans/guerrilla-theme.md, items 5 and 6, "Outfitting, kits and
    holidays"; plans/boards.md, "GuerillaCoin and the Supply Depot").
 
@@ -24,15 +24,15 @@
      E. Outfits: four pieces of gear at most, one of each group, owned
         items only; a fifth is refused; the drawing wears each item on
         every character, small pictures keep only what shows small.
-     F. The words: the Depot's help, the Cache's, the guide and What's
+     F. The words: the Depot's help, Your cache's, the guide and What's
         new, with no dash, "money" only to say no coin is sold for it.
-   The build (_site): both pages, the Supply Depot and the Cache in Play, the
+   The build (_site): both pages, the Supply Depot and Your cache in You, the
    guide's section, the accounts-only lines only with accounts.
    Browser (BASE_URL):
      G. The Depot with practice seeded, light and dark, 390 and 1440 px:
         the balance from the data, the cards, Buy with its dialog from
         the keyboard, the status line, and 44 px targets.
-     H. The Cache: wear and take off (aria-pressed), the picture wearing
+     H. Your cache: wear and take off (aria-pressed), the picture wearing
         it on You and in the header, the four-piece limit, a kit.
      I. A supply drop on the results card: with reduced motion drawn
         open with no animation; with motion, opened by anime.js.
@@ -226,13 +226,13 @@ const unq = (html) => html.replace(/="([^"\s>]*)"/g, "=$1");
 const API = built ? apiOf(readFileSync(join(SITE, "index.html"), "utf8")) : null;
 if (built) {
   console.log(`\n## The build, with accounts ${API ? "on" : "off"}`);
-  chk(existsSync(join(SITE, "you/depot/index.html")) && existsSync(join(SITE, "you/cache/index.html")), "the Supply Depot and the Cache are built");
-  const play = unq(readFileSync(join(SITE, "menu/play/index.html"), "utf8"));
-  chk(/aria-labelledby=section-group-supply>[\s\S]*?href=\/you\/depot\/[\s\S]*?Supply Depot[\s\S]*?href=\/you\/cache\/[\s\S]*?The Cache/.test(play), "Play's page lists the Supply Depot and the Cache in its Supply group (the owner, 23 November 2026)");
+  chk(existsSync(join(SITE, "you/depot/index.html")) && existsSync(join(SITE, "you/cache/index.html")), "the Supply Depot and Your cache are built");
+  const youMenu = unq(readFileSync(join(SITE, "menu/you/index.html"), "utf8"));
+  chk(/aria-labelledby=section-group-gear>[\s\S]*?href=\/you\/depot\/[\s\S]*?Supply Depot[\s\S]*?href=\/you\/cache\/[\s\S]*?Your cache/.test(youMenu) && !/href=\/you\/depot\//.test((unq(readFileSync(join(SITE, "menu/play/index.html"), "utf8")).match(/<main\b[\s\S]*?<\/main>/) || [""])[0]), "You's page lists the Supply Depot and Your cache in its Gear group, and Play's page no longer does (release 188, the owner, November 28, 2026)");
   const yp = unq(readFileSync(join(SITE, "you/picture/index.html"), "utf8"));
-  chk(/id=picture-gear[^>]*>|href=\/you\/cache\/[^>]*id=picture-gear/.test(yp) && /href=\/you\/cache\//.test(yp), "Your picture, under You, has its Gear row to the Cache");
+  chk(/id=picture-gear[^>]*>|href=\/you\/cache\/[^>]*id=picture-gear/.test(yp) && /href=\/you\/cache\//.test(yp), "Your picture, under You, has its Gear row to Your cache");
   const dp = readFileSync(join(SITE, "you/depot/index.html"), "utf8");
-  chk(/href="?\/you\/cache\/"?/.test(dp), "the Depot has a row to the Cache (the third press from the menu)");
+  chk(/href="?\/you\/cache\/"?/.test(dp), "the Depot has a row to Your cache (the third press from the menu)");
   chk(API ? /Signed in, your coins and your gear reach your other devices/.test(dp) : !/Signed in/.test(dp) && /stay in this browser/.test(dp), "the help's line about other devices only with accounts");
   const guideHtml = readFileSync(join(SITE, "guide/index.html"), "utf8");
   chk(/id="?guerillacoin"?/.test(guideHtml), "the guide's section, with its anchor");
@@ -348,7 +348,7 @@ if (B && built) {
           const st = document.getElementById("depot-status");
           return { owns: d.owns(getActive(), id), status: st.hidden ? "" : st.textContent, role: st.getAttribute("role"), balance: d.ledgerOf(getActive()).balance, focus: document.activeElement && document.activeElement.closest(".depot-card") && document.activeElement.closest(".depot-card").id };
         }, first);
-        chk(res.owns && /^Bought: .+ GuerillaCoin left\. It is in the Cache, ready to wear\.$/.test(res.status) && res.role === "status" && res.balance === want.balance - 50, "bought: owned, 50 spent, the status line says so", JSON.stringify(res));
+        chk(res.owns && /^Bought: .+ GuerillaCoin left\. It is in your cache, ready to wear\.$/.test(res.status) && res.role === "status" && res.balance === want.balance - 50, "bought: owned, 50 spent, the status line says so", JSON.stringify(res));
         chk(res.focus === `item-${first}`, "focus goes back to the item's card", res.focus);
         /* Asked again in the page: bought once. */
         const twice = await p.evaluate(async (id) => { const m = await import("/assets/js/social/my-outfit.js"); const r = m.buyItem(id); const d = await import("/assets/js/engine/depot.js"); const { getActive } = await import("/assets/js/profiles.js"); return { r, balance: d.ledgerOf(getActive()).balance }; }, first);
@@ -358,7 +358,7 @@ if (B && built) {
     }
   }
 
-  /* H. The Cache. */
+  /* H. Your cache. */
   for (const [theme, width, who] of [["light", 390, "gorilla"], ["dark", 390, "orangutan"], ["light", 1440, "chimpanzee"], ["dark", 1440, "female"]]) {
     const where = `${theme}, ${width} px, ${who}`;
     const own = ["head-cap", "neck-tags", "back-strap-olive", "face-paint-olive", "face-grass", "frame-rope", "band-woodland", "look-beard-short", "neck-flannel", "frame-leaves"];
@@ -373,7 +373,7 @@ if (B && built) {
       wide: document.documentElement.scrollWidth > window.innerWidth + 1,
     }));
     chk(g1.tiles === own.length && JSON.stringify(g1.pressed) === JSON.stringify(["band-woodland", "frame-leaves", "head-cap", "neck-flannel"]) && g1.count === "Gear 2 of 4" && g1.pic === "outfit" && !g1.wide,
-      `the Cache (${where}): every item, what is worn pressed, the gear counted, the picture wearing it`, JSON.stringify(g1));
+      `Your cache (${where}): every item, what is worn pressed, the gear counted, the picture wearing it`, JSON.stringify(g1));
     await shot(p, `cache-${width}-${theme}-${who}`);
     if (theme === "light" && width === 390) {
       /* Wear two more, from the keyboard, then a fifth is refused. */

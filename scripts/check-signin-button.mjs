@@ -19,8 +19,8 @@
         games; Compete, after it, holds Duels, Leaderboards and This
         week (release 125); Together is Learn's; You does not list the
         boards; the phone's bottom bar has its five tabs, Practice,
-        Learn, Library, Play and Compete, and no You tab (You's links
-        are in the phone menu).
+        Compete, Library, Play and Learn (release 188), and no You tab
+        (You's links are in the phone menu).
      D. /leaderboards/, /ranked/ and a ranked address belong to
         Compete, the games to Play, and groups and teams to Learn.
    Accounts OFF: no button, no Account row, no Compete, and Play is the
@@ -48,11 +48,15 @@ if (!ON) {
   /* The build writes attributes without quotes where it can. */
   const at = html.search(/id="?section-panel-play[\s">]/);
   const tag = html.slice(html.lastIndexOf("<div", at), html.indexOf(">", at) + 1);
-  const play = html.slice(at, html.indexOf("</nav>", at));
-  /* Since release 153 the Supply Depot and the Cache are Play's second
-     group (the owner, 23 November 2026). */
-  chk(/section-panel--2[\s"]/.test(tag) && /href="?\/games\/"?/.test(play) && /href="?\/you\/depot\/"?/.test(play) && !/leaderboards/.test(play),
-    "Play's panel is the games and the Supply Depot, two columns, with no leaderboard (release 153)");
+  const nextPanel = html.indexOf("data-section-panel", html.indexOf(">", at));
+  const play = html.slice(at, nextPanel > 0 ? nextPanel : html.indexOf("</nav>", at));
+  /* Release 188 (the owner, November 28, 2026): Play's panel is Missions
+     and Typing Race large, four games, and All games; the Supply Depot
+     and Your cache went to You's Gear group. */
+  const playLinks = [...play.matchAll(/class="?section-panel__link"?[^>]*>([^<]*)</g)].map((m) => m[1].trim());
+  const gameTitles = (await import("../src/_data/games.js")).default.map((g) => g.title);
+  chk(!/leaderboards/.test(play) && !/href="?\/you\/depot\/"?/.test(play) && JSON.stringify(playLinks) === JSON.stringify(["Missions", ...gameTitles, "All games"]),
+    "Play's panel is Missions and every game under one title, then All games at the foot, with no leaderboard and no Supply Depot (release 188)", playLinks.join(", "));
   chk(sectionOf("/leaderboards/") === "compete", "the address still belongs to Compete in the data");
   const you = await (await fetch(B + "/menu/you/")).text();
   chk(!/data-account-line/.test(you) && !/#account-card/.test(you.split("<main")[1].split("</main>")[0]), "the You page has no Account row");
@@ -135,20 +139,19 @@ if (!ON) {
       order: [...document.querySelectorAll(".section-nav__item[data-section]")].map((i) => i.dataset.section),
       race: !!document.querySelector('[data-section-panel] a[href="/camps/race/"]') };
   });
-  /* Release 125 (the owner, 22 November 2026): Play is every game, from
-     src/_data/games.js, and All games; Compete holds Duels, Leaderboards
-     and This week; Together is Learn's. */
-  /* Since the Apple way (the owner, 22 November 2026) the board's five
-     large games lead, then All games, then More games. */
-  const BIG = ["Catch the Word", "Star Shooter", "Typing Race", "Boss Battle", "Skyline Guard"];
-  const games = (await import("../src/_data/games.js")).default.map((g) => g.title);
-  chk(c.button && c.cbutton && c.order.join() === "practice,learn,library,play,compete,you" && JSON.stringify(c.groups) === JSON.stringify(["Play", "More games", "Supply"]) && JSON.stringify(c.play) === JSON.stringify(["Missions", ...BIG, "All games", ...games.filter((g) => !BIG.includes(g)), "Supply Depot", "The Cache", "Trading Post"]),
-    "Play is in the header: Missions and the five large games (release 147), All games and the other games, the Supply Depot, the Cache (release 153) and the Trading Post, then Compete, then You", JSON.stringify({ order: c.order, groups: c.groups, links: c.play }));
-  chk(JSON.stringify(c.cgroups) === JSON.stringify(["Compete with others", "More boards", "This week"]) && JSON.stringify(c.compete) === JSON.stringify(["Ranked runs", "Leaderboards", "Weekly leagues", "Open duel", "Rating", "Most improved", "Game boards", "Endless boards", "Weekly hour", "Your rival"]),
-    "Compete, a section of the header after Play: its large places by likely use (Ranked runs, Leaderboards, Weekly leagues, Open duel), then More boards (Rating, Most improved; the owner, 22 November 2026) and This week (Weekly hour, Your rival)", JSON.stringify({ groups: c.cgroups, links: c.compete }));
+  /* Release 188 (the owner, November 28, 2026: quieter menus, and the
+     order Practice, Compete, Library, Play, Learn): a section's panel is
+     two large places, a short list and a last row, with no group titles;
+     Gear, the Supply Depot, Your cache and the Trading Post, is You's.
+     check-menu-coverage holds every other link on the section's page. */
+  chk(c.button && c.cbutton && c.order.join() === "practice,compete,library,play,learn,you" && JSON.stringify(c.groups) === JSON.stringify(["Games"]) && c.lgroups.join() === "Lessons,Training,Drills,Challenges"
+    && JSON.stringify(c.play) === JSON.stringify(["Missions", ...(await import("../src/_data/games.js")).default.map((g) => g.title), "All games"]) && !c.you.includes("Missions"),
+    "Play is in the header after Library: Missions and every game under Games, then All games at the foot, then Learn, then You", JSON.stringify({ order: c.order, groups: c.groups, links: c.play }));
+  chk(JSON.stringify(c.cgroups) === JSON.stringify(["Run and race", "Boards", "This week"]) && JSON.stringify(c.compete) === JSON.stringify(["Ranked runs", "Open duel", "Weekly leagues", "Rating", "Leaderboards", "Most improved", "Game boards", "Endless boards", "Weekly hour", "Your rival", "Everything in Compete"]),
+    "Compete, second in the header: Run and race, Boards and This week, and Everything in Compete at the foot (release 188; every other link is on its page)", JSON.stringify({ groups: c.cgroups, links: c.compete }));
   /* Together is You's, beside People, since the owner's answer to the
      menu review (22 November 2026). */
-  chk(!c.lgroups.includes("Together") && c.you.join().includes("Camps,Teams,Classes,Families") && c.yougroups.join() === "Dispatches,Your progress,People,Together,Yours,Account", "Together, Camps, Teams, Classes and Families, is You's, after People, and Learn has none", JSON.stringify({ learn: c.lgroups, you: c.yougroups }));
+  chk(!c.lgroups.includes("Together") && c.you.join().includes("Camps,Teams,Classes,Families") && c.yougroups.join() === "Dispatches,Your progress,People,Together,Yours,Gear,Account", "Together, Camps, Teams, Classes and Families, is You's, after People, and Learn has none", JSON.stringify({ learn: c.lgroups, you: c.yougroups }));
   chk(!c.race && !c.play.includes("Site totals") && !c.compete.includes("Site totals"), "no Group race or Site totals row in Play's or Compete's panel (M.4, N.1)");
   chk(!c.you.some((l) => /Leaderboards|ranked/i.test(l)), "You no longer lists them", c.you.join(", "));
   await ctx.close();
@@ -157,7 +160,7 @@ if (!ON) {
     const p = await ctx.newPage();
     await p.goto(B + "/privacy/", { waitUntil: "load" });
     const tabs = await p.evaluate(() => [...document.querySelectorAll(".tab-bar [data-tab]")].map((t) => t.dataset.tab));
-    chk(tabs.join() === "practice,learn,library,play,compete", "the bottom bar has five tabs, Practice, Learn, Library, Play and Compete, and no You tab", tabs.join());
+    chk(tabs.join() === "practice,compete,library,play,learn", "the bottom bar has five tabs, Practice, Compete, Library, Play and Learn (release 188's order), and no You tab", tabs.join());
     await ctx.close();
   }
 

@@ -20,7 +20,7 @@
     takes no payments of any kind. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page depot-page" data-depot>
-  {{ you.title("Supply Depot", "Play", "/menu/play/", "depot-help", "How GuerillaCoin works", "guerillacoin") }}
+  {{ you.title("Supply Depot", "You", "/menu/you/", "depot-help", "How GuerillaCoin works", "guerillacoin") }}
 
   <section class="depot-purse" aria-labelledby="depot-purse-h">
     <h2 class="visually-hidden" id="depot-purse-h">Your GuerillaCoin</h2>
@@ -36,7 +36,7 @@
         <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
       </a>
       <a class="glist__row" href="/you/cache/">
-        <span class="glist__label">The Cache</span>
+        <span class="glist__label">Your cache</span>
         <span class="glist__value" data-depot-owned>Nothing yet</span>
         <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
       </a>
@@ -98,7 +98,7 @@
     ["GuerillaCoin", "Coins you earn by typing. They are never sold for money, and the site takes no payments of any kind. They buy only gear for your picture, and nothing they buy changes how the site works."],
     ["Earning", "A daily mission 10, a weekly mission 50, a monthly mission 200, the year's mission 1,000, and a week's campaign 100. Each mission counts once."],
     ["Supply drops", "Now and then after a good run, a crate on the results card holds 5 to 25 coins: at most one a day. A good run is a personal best, or a run at your usual speed or faster at 96% accuracy or better, of at least 20 words."],
-    ["Prices", "Standard gear costs 50. Holiday gear is sold only in its season. You buy each item once, and it is yours to wear in the Cache."],
+    ["Prices", "Standard gear costs 50. Holiday gear is sold only in its season. You buy each item once, and it is yours to wear in your cache."],
     ["Country flags", "The flag of every country and territory in the ISO 3166-1 list, at 50 each, to fly in place of a camp flag. A flag says nothing about where you live: anyone may fly any flag, and none is shown unless you put it on."],
     ["Counted here", "Your coins are worked out in your browser from your missions and the runs your profile keeps."]
   ] %}

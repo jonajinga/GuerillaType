@@ -2,7 +2,8 @@
     decisions 5 and N6).
 
     From 768 px: the mark and the name, the section buttons (Practice,
-    Learn, Library, Play and, with accounts, Compete: release 125;
+    then, with accounts, Compete, Library, Play and Learn: release 125,
+    in the owner's order since release 188;
     plain words since the Apple way of 22 November 2026, with no arrow
     and no underline, the current one in the full ink and semibold),
     then two tools at the right and no more: Search and You (N6, the
@@ -62,7 +63,7 @@
     [data-theme-switch]. -#}
 {%- macro panelRow(i, url, kind) -%}
                   <li class="section-panel__row{% if kind %} section-panel__row--{{ kind }}{% endif %}"{% if i.id %} data-nav-item="{{ i.id }}"{% endif %}{% if i.only == "group" %} data-group-only{% endif %}>
-                    <a class="section-panel__link" href="{{ i.href }}"{% if i.id == "next-lesson" %} data-next-lesson{% endif %}{% if url == i.href %} aria-current="page"{% endif %}>{{ i.label }}</a>
+                    <a class="section-panel__link" href="{{ i.href }}"{% if i.id == "next-lesson" %} data-next-lesson{% endif %}{% if url == i.href %} aria-current="page"{% endif %}>{{ i.label }}{% if kind == "last" %}{% inlineSvg "chevron-right" %}{% endif %}</a>
                     {%- if i.note == "you" %}<span class="section-panel__note" data-you-summary hidden></span>{% endif %}
                     {%- if i.note == "inbox" %}<span class="section-panel__note" data-notice-count hidden></span>{% endif %}
                     {%- if i.note == "assembly" %}<span class="section-panel__note">{{ site.assemblyShort }}</span>{% endif %}
@@ -72,8 +73,31 @@
 {%- macro sectionPanel(s, url, end) -%}
           {%- set pn = s.page.panel -%}
           {%- set lead = pn.lead -%}
-          <div class="section-panel section-panel--{{ pn.groups.length }}{% if end %} section-panel--end{% else %} section-panel--wide{% endif %}" id="section-panel-{{ s.id }}" data-section-panel hidden>
+          <div class="section-panel section-panel--{{ pn.groups.length if pn.groups else 1 }}{% if pn.blocks %} section-panel--cols{% endif %}{% if end %} section-panel--end{% else %} section-panel--wide{% endif %}" id="section-panel-{{ s.id }}" data-section-panel hidden>
             <div class="section-panel__inner">
+            {#- Release 188 (the owner, November 28, 2026: quieter menus): a
+                section of the row shows its two large places, a short list
+                of rows, and a last row to its page, which lists every link.
+                No titles, so each list is named by the section. -#}
+            {%- if pn.blocks %}
+            <div class="section-panel__groups">
+              <div class="section-panel__cols">
+              {%- for g in pn.blocks %}
+              <div class="section-panel__group" data-cols="{{ g.cols }}">
+                <p class="section-panel__label" id="section-group-{{ s.id }}-{{ g.id }}">{{ g.label }}</p>
+                <ul class="section-panel__list" aria-labelledby="section-group-{{ s.id }}-{{ g.id }}">
+                  {%- for i in g.items %}
+{{ panelRow(i, url, "small") }}
+                  {%- endfor %}
+                </ul>
+              </div>
+              {%- endfor %}
+              </div>
+              <ul class="section-panel__list section-panel__more" aria-label="{{ s.label }}, all of it">
+{{ panelRow(pn.last, url, "last") }}
+              </ul>
+            </div>
+            {%- else %}
             {%- if lead %}
             <div class="section-panel__lead">
               <p class="section-panel__label" id="section-group-{{ s.id }}-{{ lead.id }}">{{ lead.label }}</p>
@@ -99,6 +123,7 @@
               </div>
               {%- endfor %}
             </div>
+            {%- endif %}
             </div>
             {%- if end %}
             <ul class="section-panel__list section-panel__list--tools" aria-label="Sound and theme">

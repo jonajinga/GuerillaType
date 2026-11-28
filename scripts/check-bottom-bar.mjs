@@ -6,8 +6,8 @@
 
    What must hold:
      A. Where it shows. On phones in portrait (390x844, 360x740) the bar
-        is there with its named tabs, Practice, Learn, Library, Play and,
-        with accounts on, Compete (release 125, the owner's decisions of
+        is there with its named tabs, Practice, Compete (with accounts), Library,
+        Play and Learn (the owner's order of November 28, 2026, release 188; release 125, the owner's decisions of
         22 November 2026: You's links went into the phone menu, and Play
         and Compete are two tabs); each is a plain link to its section's
         page, at least 56 by 56, and the tabs share the width. It is never
@@ -136,7 +136,9 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
     return { label: t.querySelector(".tab-bar__label").textContent.trim(), w: Math.round(r.width), h: Math.round(r.height), tag: t.tagName, href: t.getAttribute("href") };
   }));
   chk(st.shown, `${w}x${h}: the bar shows on a phone in portrait`);
-  const NAMES = ACCOUNTS ? "Practice,Learn,Library,Play,Compete" : "Practice,Learn,Library,Play";
+  /* The owner's order, November 28, 2026 (release 188): Practice, Compete
+  (with accounts), Library, Play, Learn. */
+  const NAMES = ACCOUNTS ? "Practice,Compete,Library,Play,Learn" : "Practice,Library,Play,Learn";
   const HREFS = NAMES.split(",").map((n) => `/menu/${n.toLowerCase()}/`).join();
   chk(tabs.map((t) => t.label).join() === NAMES, `${w}x${h}: ${ACCOUNTS ? "five" : "four"} tabs with their names, and no You`, tabs.map((t) => t.label).join(", "));
   chk(tabs.every((t) => t.w >= 56 && t.h >= 56) && Math.max(...tabs.map((t) => t.w)) - Math.min(...tabs.map((t) => t.w)) <= 1 && tabs.reduce((a, t) => a + t.w, 0) >= w - tabs.length, `${w}x${h}: every tab is at least 56 by 56, and they share the width`, tabs.map((t) => `${t.w}x${t.h}`).join(" "));

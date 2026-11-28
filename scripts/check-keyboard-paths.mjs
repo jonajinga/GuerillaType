@@ -385,10 +385,10 @@ console.log("\nK. the header's sections are disclosures");
   const p = await ctx.newPage();
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   const stops = [];
-  /* Practice, Learn, Library, Play, (Compete,) Search, Settings, You
+  /* Practice, (Compete,) Library, Play, Learn, Search, Settings, You (the owner's order since release 188)
      (plans/quiet.md, N6; release 125: Play and Compete, and Settings an
      icon button beside You again). */
-  const SECTIONS = ["practice", "learn", "library", "play", ...(ACCOUNTS ? ["compete"] : [])].map((x) => `section-button-${x}`);
+  const SECTIONS = ["practice", ...(ACCOUNTS ? ["compete"] : []), "library", "play", "learn"].map((x) => `section-button-${x}`);
   /* Signed out with accounts, Sign in comes first among the tools (release 106). */
   const ORDER = [...SECTIONS, ...(ACCOUNTS ? ["header-signin"] : []), "header-search", "header-settings", "section-button-you"];
   for (let i = 0; i < ORDER.length + 3; i++) {
@@ -397,7 +397,7 @@ console.log("\nK. the header's sections are disclosures");
   }
   const header = await p.evaluate(() => !!document.activeElement.closest(".site-header, .skip-link"));
   chk(stops.slice(2, ORDER.length + 2).join() === ORDER.join() && !header,
-    `${ORDER.length + 2} Tab stops before the page: skip link, logo, Practice, Learn, Library, Play, ${ACCOUNTS ? "Compete, Sign in, " : ""}Search, Settings, You`, stops.join(" > "));
+    `${ORDER.length + 2} Tab stops before the page: skip link, logo, Practice, ${ACCOUNTS ? "Compete, " : ""}Library, Play, Learn, ${ACCOUNTS ? "Sign in, " : ""}Search, Settings, You`, stops.join(" > "));
   /* With a mouse, resting on a section's name opens its panel, as
      Apple's do (the owner, 22 November 2026); moving off it closes
      it. The keys below work as before. */
@@ -421,13 +421,11 @@ console.log("\nK. the header's sections are disclosures");
   const home = await p.evaluate(() => document.activeElement.textContent.trim());
   await p.keyboard.press("ArrowDown");
   const second = await p.evaluate(() => document.activeElement.textContent.trim());
-  /* The Practice panel ends at Morse code: its large places (Type a
-     test), Every mode under them, then Other ways to type (the Apple
-     way, the owner's decision of 22 November 2026), and since release
-     185 the modes brought forward, Words and sayings last (art/more-
-     modes/plan.md, decision 16). Its labels are set with curly quotes
-     by the build (the style review's curly-copy). */
-  chk(last === "Morse code" && home === "Start typing" && second === "Today\u2019s quote", "End, Home and Down move inside the panel", `${last} / ${home} / ${second}`);
+  /* The Practice panel ends at Everything in Practice since release 188
+     (the owner, November 28, 2026): its two large places, a short list,
+     and the row that opens its page. Its labels are set with curly
+     quotes by the build (the style review's curly-copy). */
+  chk(last === "Everything in Practice" && home === "Start typing" && second === "Today\u2019s quote", "End, Home and Down move inside the panel", `${last} / ${home} / ${second}`);
   await p.keyboard.press("Escape");
   const esc = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-practice").hidden, focus: document.activeElement.id }));
   chk(esc.hidden && esc.focus === "section-button-practice", "Escape closes it and focus returns to its button", JSON.stringify(esc));
@@ -435,7 +433,7 @@ console.log("\nK. the header's sections are disclosures");
   await p.keyboard.press("End");
   await p.keyboard.press("Tab");
   const tabbed = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-practice").hidden, focus: document.activeElement.id }));
-  chk(tabbed.hidden && tabbed.focus === "section-button-learn", "Tab past the last link closes it and goes on to Learn", JSON.stringify(tabbed));
+  chk(tabbed.hidden && tabbed.focus === (ACCOUNTS ? "section-button-compete" : "section-button-library"), `Tab past the last link closes it and goes on to ${ACCOUNTS ? "Compete" : "Library"}`, JSON.stringify(tabbed));
   chk(await p.evaluate(() => !document.querySelector(".site-header [role=menu], .site-header [role=menuitem], .site-header h2, .site-header h3")), "no ARIA menu and no heading in the header");
 
   /* You, at the top right: the same disclosure. */

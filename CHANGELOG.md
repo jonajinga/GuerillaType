@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 188: Quieter menus (2026-11-28)
+
+The owner's design of November 28, 2026: the header's menus show less, in his order, and gear moves to You.
+
+- The sections run Practice, Compete (with accounts), Library, Play, Learn in the header, the phone's bar and menu; the footer's directory runs Practice, Play and Compete, Library, Learn, The site.
+- Each header menu (src/_data/navigation.js, `panel` and `at` on an item) holds two large places, four or five rows, and a last row: "Everything in <section>", which opens /menu/<section>/ and keeps every link; Play's last row is All games. Check-menu-coverage now counts the panels from the data and checks that every item of every section is on its section's page, in both builds, and that no panel link wraps at 1024 and 1440 px.
+- The Supply Depot, The Cache and the Trading Post leave Play for a Gear group in You, after Yours; their addresses are the same. The Cache is Your cache in every word a visitor reads; earlier entries keep the old name.
+
 ## Release 187: One way to choose a mode on a phone (2026-11-28)
 
 The owner's phone screenshots of November 28, 2026: in a quiz the Test sheet showed a Mode chooser and, under it, the eight tests again as a second Mode group; an ordinary test's sheet could not reach More modes at all; and the quiz's Ask choice was cut off.
