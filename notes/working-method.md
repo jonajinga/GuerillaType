@@ -38,6 +38,7 @@ Cloud sessions run in a fresh container, so each of these comes up again.
 - The site's fonts come from fonts.bunny.net, which the sandbox blocks: screenshots show a fallback face, and `look` cannot pass here.
 - Never rebuild `_site` or edit files a gate reads while a gate run is going. Work ahead in a git worktree (`git worktree add -b ahead ../gt-ahead HEAD`, with `node_modules` linked in) and bring the commits across when the run ends.
 - Wait for a long run with one background command that ends when the run does; do not poll.
+- Never pipe a gate through `tail` or `grep` in a chain that decides whether to commit: the pipe hides its failure. Save the output to a file, check the exit code, then read the file (a public-clean failure was committed this way on November 28, 2026, and caught before main).
 
 ## Showing the owner the work
 
