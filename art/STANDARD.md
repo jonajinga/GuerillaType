@@ -84,3 +84,15 @@ Every family comes to the owner as a design page: each piece at 16, 32, 64 and 1
 4. Badges (H9) and bosses (J6).
 5. Quarters, board 2 (D2, decisions 49 to 79).
 6. The Torso and Keyboard slots (E3).
+
+## 11. Blends
+
+A garment and a keyboard, or a garment and the G board, are one picture, not two layers (the owner, phase 6). art/slots/figures.mjs draws these rules once for every garment.
+
+- **The garment wraps the board.** Its front edge runs from the collar down to the case and goes behind it; the cloth tucks under the case's edge with a thin line in its darkest tone. The case sits in the body, not on it.
+- **The case presses the cloth.** It casts a soft shadow on the cloth, down and to the right, in the cloth's own shadow tone by the rule of section 3, and the cloth folds where the case presses (a shade and its lit edge) from 64 px up.
+- **A sling holds it.** From 64 px up a strap runs from the shoulder to the case's top left corner, in the garment's strap material, with a brass ring. Shadows, folds and the sling stay a stroke's width inside the silhouette, so the fur's ink edge still meets the page.
+- **The G stays a G.** The G board's bar shows the garment through it, in the cloth's color with its shaded edge and the bar's smoothed shape, never a flat block; with no garment it shows the body (the orangutans' warm hair).
+- **Color.** Ink and paper go with every garment. Each garment has a recommended keycap set and case (the board lists them), but any set may go on any garment, and every pair is checked.
+- **The full keyboard takes the G board's place,** with the same footprint and corner language: one smooth corner curve, every key inside the case in a key bed with an even margin, the corner keys clear of the radius. The check measures every key against the case outline at 48, 96, 192 and 256 px and fails on any overlap or a margin under one pixel.
+- **Small sizes.** At 48 px and under the garment keeps only its color and collar, the sling and the folds drop, and the keys simplify to rows a pixel inside the case; the board still reads.

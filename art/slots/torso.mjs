@@ -47,7 +47,7 @@ export const GARMENTS = {
   },
   sweater: {
     name: "Knit sweater", tier: "standard", mat: "bedroll",
-    on: (L) => (L >= 1 ? Array.from({ length: 13 }, (_, k) => { const x = 6 + k * 6.4; return `<path d="M${x},40 C${x + 1.4},52 ${x - 1.4},64 ${x},96" fill="none" stroke="@bedroll.lo" stroke-width=".9" stroke-dasharray="1.6 1"/>`; }).join("") : "")
+    on: (L) => (L >= 1 ? `<path d="${Array.from({ length: 13 }, (_, k) => { const x = f(6 + k * 6.4); return `M${x},40 C${f(+x + 1.4)},52 ${f(+x - 1.4)},64 ${x},96`; }).join(" ")}" fill="none" stroke="@bedroll.lo" stroke-width=".9" stroke-dasharray="1.6 1"/>` : "")
       + `<path d="${taper([[39.6, 20], [41, 30], [45, 35.6], [52, 40.6], [60, 44.6], [70, 47], [80, 48.2], [96, 49]], 4.2)}" fill="@bedroll.hi" stroke="@bedroll.ln" stroke-width=".5"/>`
       + (L >= 1 ? `<path d="${taper([[39.6, 20], [41, 30], [45, 35.6], [52, 40.6], [60, 44.6], [70, 47], [80, 48.2], [96, 49]], 1.2)}" fill="@bedroll"/>` : ""),
   },
@@ -68,7 +68,7 @@ export const GARMENTS = {
   },
   flak: {
     name: "Flak vest", tier: "rare", mat: "canvas",
-    on: (L) => [44, 52, 60, 68, 76].map((y) => `<path d="M4,${y} H56" stroke="@canvas.lo" stroke-width="${L >= 1 ? 2.2 : 1.6}"/>` + (L >= 1 ? Array.from({ length: 6 }, (_, k) => `<path d="M${8 + k * 8},${y - 1.1} V${y + 1.1}" stroke="@canvas.hi" stroke-width=".7"/>`).join("") : "")).join("")
+    on: (L) => `<path d="${[44, 52, 60, 68].map((y) => `M4,${y} H56`).join(" ")}" stroke="@canvas.lo" stroke-width="${L >= 1 ? 2.2 : 1.6}"/>` + (L >= 1 ? `<path d="${[44, 52, 60, 68].flatMap((y) => Array.from({ length: 6 }, (_, k) => `M${8 + k * 8},${y - 1.1} V${y + 1.1}`)).join(" ")}" stroke="@canvas.hi" stroke-width=".7"/>` : "")
       + `<path d="${taper([[38, 18], [44, 34], [52, 42], [64, 46.6], [80, 48.4], [96, 49]], 5.4)}" fill="@canvas.lo" stroke="@canvas.ln" stroke-width=".6"/>`
       + `<path d="M24,26 L32,24 L46,50 L38,54 Z" fill="@canvas.lo" stroke="@canvas.ln" stroke-width=".5"/>` + (L >= 1 ? `<path d="${rr(42, 49, 8, 6, 1)}" fill="@iron" stroke="@iron.ln" stroke-width=".5"/>` : ""),
   },
@@ -78,25 +78,27 @@ export const GARMENTS = {
       + [50, 58, 66, 74, 82, 90].map((y) => `<circle cx="${f(58 + (y - 44) * 0.05)}" cy="${y}" r="1.4" fill="@brass" stroke="@brass.ln" stroke-width=".4"/>`).join("")
       // the epaulette on the shoulder, its gold fringe
       + `<path d="M18,30 C24,26 34,26 40,30 L38,34 C32,32 24,32 18,34 Z" fill="@gold" stroke="@gold.ln" stroke-width=".5"/>`
-      + (L >= 1 ? Array.from({ length: 9 }, (_, k) => `<path d="M${f(19 + k * 2.4)},${f(33.6 - Math.sin(k / 8 * Math.PI) * 1.2)} v4.4" stroke="@gold" stroke-width="1" stroke-linecap="round"/>`).join("") + `<path d="M20,60 C30,58 40,60 50,64" fill="none" stroke="@gold" stroke-width="1.2"/><path d="M20,64 C30,62 40,64 50,68" fill="none" stroke="@gold" stroke-width="1.2"/>` : ""),
+      + (L >= 1 ? `<path d="${Array.from({ length: 9 }, (_, k) => `M${f(19 + k * 2.4)},${f(33.6 - Math.sin(k / 8 * Math.PI) * 1.2)} v4.4`).join(" ")}" stroke="@gold" stroke-width="1" stroke-linecap="round"/>` + `<path d="M20,60 C30,58 40,60 50,64" fill="none" stroke="@gold" stroke-width="1.2"/><path d="M20,64 C30,62 40,64 50,68" fill="none" stroke="@gold" stroke-width="1.2"/>` : ""),
   },
 };
 
 /* The garment, cut to a body (bodyD, on the 96 grid), with its edge line
    inside the body's edge and its keyline along the neckline. */
-export function garment(key, bodyD, L = 2) {
+export function garment(key, bodyD, L = 2, bodyRef = null) {
+  // a long body outline kept once in the picture's defs is used by reference
+  const B = (attrs) => (bodyRef ? `<use href="#${bodyRef}"${attrs}/>` : `<path d="${bodyD}"${attrs}/>`);
   const g = GARMENTS[key], id = uid("ga"), zid = uid("gz");
   const zone = g.cut ? `${ZONE} ${g.cut.replace(/M([\d.]+),([\d.]+) L([\d.]+),([\d.]+) L([\d.]+),([\d.]+) L([\d.]+),([\d.]+) Z/, "M$1,$2 L$7,$8 L$5,$6 L$3,$4 Z")}` : ZONE;
-  let s = `<clipPath id="${id}"><path d="${bodyD}"/></clipPath><clipPath id="${zid}"><path d="${zone}"/></clipPath>`;
+  let s = `<clipPath id="${id}">${B("")}</clipPath><clipPath id="${zid}"><path d="${zone}"/></clipPath>`;
   // the keyline: the theme's paper, where the cloth ends on the fur (half of it shows, on the fur's side)
   s += `<g clip-path="url(#${id})"><path d="${NECK} ${HEM}" fill="none" stroke="@paper" stroke-width="${L >= 1 ? 2.2 : 3.6}"/><g clip-path="url(#${zid})">`;
   s += shape(zone, T(g.mat), { lo: [L >= 0 ? 2 : 0, 2.4], hi: L >= 1 ? [1, 1] : null, tier: L >= 1 ? 2 : 1 });
   s += g.on(L);
   // the edge: the body's own outline drawn inside it, in the cloth's edge tone
-  s += `<path d="${bodyD}" fill="none" stroke="@${g.mat}.ln" stroke-width="${L >= 1 ? 1.4 : 2.4}"/><path d="${HEM}" fill="none" stroke="@${g.mat}.ln" stroke-width="${L >= 1 ? 1.4 : 2.4}"/></g>`;
+  s += `${B(` fill="none" stroke="@${g.mat}.ln" stroke-width="${L >= 1 ? 1.4 : 2.4}"`)}<path d="${HEM}" fill="none" stroke="@${g.mat}.ln" stroke-width="${L >= 1 ? 1.4 : 2.4}"/></g>`;
   // where the keyline meets the body's edge, the fur's own ink edge comes back over it, so no paper meets the page
   const mid = uid("gm");
-  s += `<mask id="${mid}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120"><path d="${NECK} ${HEM}" fill="none" stroke="#fff" stroke-width="7"/></mask><path d="${bodyD}" fill="none" stroke="@ink" stroke-width="${L >= 1 ? 1.6 : 2.6}" mask="url(#${mid})"/></g>`;
+  s += `<mask id="${mid}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120"><path d="${NECK} ${HEM}" fill="none" stroke="#fff" stroke-width="7"/></mask>${B(` fill="none" stroke="@ink" stroke-width="${L >= 1 ? 1.6 : 2.6}" mask="url(#${mid})"`)}</g>`;
   return s;
 }
 

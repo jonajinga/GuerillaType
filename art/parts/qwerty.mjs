@@ -34,7 +34,7 @@
    Keycaps of one width and kind are drawn once and placed with <use>, and
    each legend is drawn once, so a board of 61 to 84 keys stays small. */
 
-import { path, rect, f, ell as ellipse } from "./geom.mjs";
+import { path, rect, f, ell as ellipse, flatten } from "./geom.mjs";
 import { LAYERS } from "./mark-points.mjs";
 import { legendParts } from "./legends.mjs";
 import { COLORWAYS, ARTISAN, fixedTones, contrast, CASES, CABLES, RESTS, mix } from "../tokens.mjs";
@@ -101,44 +101,100 @@ const rightAt = (yy) => {
   return v >= 1 ? arc.cx : arc.cx + arc.rx * Math.sqrt(1 - v * v);
 };
 
-/* Where every key goes: the largest pitch at which the whole board fits
-   under the plate's curve, its rows resting on the plate's foot. Keys:
-   { x, y, w, h, legend, kind, row, wu }. */
+/* Is a point inside the plate's outline, kept m in from it? The rounded
+   corners and the G's curve at the top right included (the owner,
+   November 28, 2026: "make sure to smooth this out and prevent overflow"). */
+export function insidePlate(x, y, P, m) {
+  const X = P.x + P.w, Y = P.y + P.h, r = P.r, e = 1e-6;
+  if (x < P.x + m - e || x > X - m + e || y < P.y + m - e || y > Y - m + e) return false;
+  const { cx, cy } = P.arc, rx = X - cx, ry = cy - P.y;
+  if (x > cx && y < cy) { const a = rx - m, b = ry - m; if (a <= 0 || b <= 0 || ((x - cx) / a) ** 2 + ((y - cy) / b) ** 2 > 1 + e) return false; }
+  const corner = (ccx, ccy) => Math.hypot(x - ccx, y - ccy) <= Math.max(0, r - m) + e;
+  if (x < P.x + r && y < P.y + r && !corner(P.x + r, P.y + r)) return false;
+  if (x < P.x + r && y > Y - r && !corner(P.x + r, Y - r)) return false;
+  if (x > X - r && y > Y - r && !corner(X - r, Y - r)) return false;
+  return true;
+}
+/* A rounded rectangle inside the plate, kept m in: its corners' arcs
+   sampled, so a corner key clears the curve, not only the straight edges. */
+export function rectInside(k, P, m, r = Math.min(k.w, k.h) * 0.16) {
+  const cs = [[k.x + r, k.y + r, 180, 270], [k.x + k.w - r, k.y + r, 270, 360], [k.x + k.w - r, k.y + k.h - r, 0, 90], [k.x + r, k.y + k.h - r, 90, 180]];
+  return cs.every(([cx, cy, a0, a1]) => [0, 0.25, 0.5, 0.75, 1].every((t) => { const a = ((a0 + (a1 - a0) * t) * Math.PI) / 180; return insidePlate(cx + r * Math.cos(a), cy + r * Math.sin(a), P, m); }));
+}
+
+/* Where every key goes. The keys sit on one key bed (the well), an even
+   margin round them on all four sides, its corners concentric with the
+   keys' own; the bed sits in the case with a bezel at least BEZ_IN wide,
+   wider only under the G's curve at the top right, where a square row of
+   keys cannot follow a large curve. The largest pitch that keeps every
+   key and the bed inside the case, its rows resting on the plate's foot.
+   Keys: { x, y, w, h, legend, kind, row, wu }. */
+const BEZ_IN = 1.1;
+/* The case must sit inside the body it is set into: its top right corner
+   hugs the chest and the chin, never past them. */
+let BODY_POLY = null;
+const bodyPoly = () => (BODY_POLY ||= flatten(path(widenBody(LAYERS.body.subs[0], 0)), 0.5));
+const inPoly = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
+export function plateInBody(P, m = 1.2) {
+  const B = bodyPoly(), X = P.x + P.w, pts = [];
+  for (let x = P.x; x <= P.arc.cx; x += 1) pts.push([x, P.y]);
+  for (let i = 0; i <= 16; i++) { const a = -Math.PI / 2 + (Math.PI / 2) * (i / 16); pts.push([P.arc.cx + (X - P.arc.cx) * Math.cos(a), P.arc.cy + (P.arc.cy - P.y) * Math.sin(a)]); }
+  for (let y = P.arc.cy; y <= P.y + P.h; y += 1) pts.push([X, y]);
+  return pts.every(([x, y]) => [[0, 0], [m, 0], [0, -m], [m * 0.7, -m * 0.7]].every(([dx, dy]) => inPoly(x + dx, y + dy, B)));
+}
+const LAYOUT_CACHE = new Map();
 export function layoutFull(layout = "60") {
+  if (LAYOUT_CACHE.has(layout)) return LAYOUT_CACHE.get(layout);
+  // the G's curve at the top right, as large as it can be while the bezel
+  // beside the keys stays within about three of its widths (a square row of
+  // keys cannot follow a large curve with an even margin)
+  // (and inside the body: the case never reaches past the chest)
+  let pick = null, fallback = null;
+  for (let k = 1; k >= 0.15; k -= 0.05) {
+    const r = layoutWith(layout, k);
+    if (!r || !plateInBody(r.plate)) continue;
+    const right = r.plate.x + r.plate.w - r.well.x - r.well.w;
+    if (!fallback || r.p > fallback.p) fallback = r;
+    if (right <= BEZ_IN * 3.2) { pick = r; break; }
+  }
+  pick = pick || fallback;
+  LAYOUT_CACHE.set(layout, pick);
+  return pick;
+}
+function layoutWith(layout, k) {
+  const PLATE0 = PLATE;
+  const PL = { ...PLATE0, arc: { ...PLATE0.arc, rx: PLATE0.arc.rx * k, ry: PLATE0.arc.ry * k, cx: PLATE0.x + PLATE0.w - PLATE0.arc.rx * k } };
   const L = QWERTY[layout], rowsU = L.rows.length + (L.frow ? 1.25 : 0);
-  const left = PLATE.x + BEZ, bottom = PLATE.y + PLATE.h - BEZ - PLATE.lip;
   // keycaps seen a little from above read a little wider than tall: the
-  // pitch across may be up to 15 percent more than the pitch down, so a
-  // 75 percent fills the plate's width as a 60 percent does
-  let best = { px: 0, py: 0 };
-  for (let top = PLATE.y + BEZ; top < bottom - 10; top += 0.05) {
-    const right = Math.min(PLATE.x + PLATE.w - BEZ, rightAt(top - 0.9) - 0.9);
-    const py = (bottom - top) / rowsU, px = Math.min((right - left) / L.U, py * 1.15);
-    if (px * Math.min(py, px) > best.px * Math.min(best.py, best.px)) best = { px, py: Math.min(py, px) };
-  }
-  const { px, py } = best, p = py, x0 = left, y0 = bottom - rowsU * py;
-  const g = py * 0.1, keys = [];
-  let y = y0, row = 0;
-  const putRow = (keysU) => {
-    let x = x0;
-    for (const [legend, wu, kind] of keysU) {
-      if (legend !== null) keys.push({ x, y, w: wu * px - g, h: py - g, legend, kind, row, wu });
-      x += wu * px;
+  // pitch across may be up to 15 percent more than the pitch down
+  const place = (py, px) => {
+    const p = py, g = py * 0.1, wm = py * 0.2;
+    const x0 = PL.x + BEZ_IN + wm, bottom = PL.y + PL.h - PL.lip - BEZ_IN - wm, y0 = bottom - rowsU * py + g;
+    const keys = [];
+    let y = y0, row = 0;
+    const putRow = (keysU) => { let x = x0; for (const [legend, wu, kind] of keysU) { if (legend !== null) keys.push({ x, y, w: wu * px - g, h: py - g, legend, kind, row, wu }); x += wu * px; } y += py; row++; };
+    if (L.frow) { putRow(L.frow); y += py * 0.25; }
+    for (const R of L.rows) putRow(R);
+    const minX = Math.min(...keys.map((k) => k.x)), minY = Math.min(...keys.map((k) => k.y)), maxX = Math.max(...keys.map((k) => k.x + k.w)), maxY = Math.max(...keys.map((k) => k.y + k.h));
+    const rk = Math.min(...keys.map((k) => Math.min(k.w, k.h))) * 0.16;
+    const well = { x: minX - wm, y: minY - wm, w: maxX - minX + 2 * wm, h: maxY - minY + 2 * wm, r: Math.max(wm + rk, PL.r - BEZ_IN + 0.05), m: wm };
+    // the case closes in on the bed at the right, no nearer than the curve allows
+    // and at the top, so the bezel is even: the curve comes down with the top, its shape kept
+    const top = Math.max(PL.y, well.y - BEZ_IN), T = { ...PL, y: top, h: PL.y + PL.h - top, arc: { ...PL.arc, cy: Math.min(top + PL.arc.ry, PL.y + PL.h - PL.r - 0.5), ry: Math.min(PL.arc.ry, PL.y + PL.h - PL.r - 0.5 - top) } };
+    let plate = T;
+    const w0 = Math.min(T.w, well.x + well.w + BEZ_IN - T.x), n = Math.ceil((T.w - w0) / 0.1);
+    for (let i = 0; i <= n; i++) {
+      const w = i === n ? T.w : w0 + i * 0.1, shift = T.w - w, P = { ...T, w, arc: { ...T.arc, cx: T.arc.cx - shift } };
+      if (rectInside(well, P, BEZ_IN, well.r)) { plate = P; break; }
     }
-    y += py; row++;
+    return { keys, p, plate, well };
   };
-  if (L.frow) { putRow(L.frow); y += py * 0.25; }
-  for (const R of L.rows) putRow(R);
-  // a board that cannot reach the plate's right edge (the 75 percent, held
-  // in by the curve) gets a plate that closes in to fit it, its curve moved
-  // with its edge, so no empty strip of plate is left
-  const keysRight = Math.max(...keys.map((k) => k.x + k.w));
-  let plate = PLATE;
-  if (keysRight < PLATE.x + PLATE.w - BEZ - 0.8) {
-    const w = keysRight + BEZ - PLATE.x, shift = PLATE.x + PLATE.w - (PLATE.x + w);
-    plate = { ...PLATE, w, arc: { ...PLATE.arc, cx: PLATE.arc.cx - shift } };
+  let res = null;
+  for (let py = 6; py > 2; py -= 0.01) {
+    const px = py * 1.15, r = place(py, Math.min(px, (PL.w - 2 * BEZ_IN - 0.4 * py) / L.U));
+    if (r.well.y >= r.plate.y + BEZ_IN - 1e-6 && rectInside(r.well, r.plate, BEZ_IN, r.well.r) && r.keys.every((k) => rectInside(k, r.plate, BEZ_IN))) { res = r; break; }
   }
-  return { keys, p, plate };
+  return res;
 }
 
 /* A colorway's fills, and legends that always read (3 to 1). */
@@ -191,6 +247,15 @@ export function rowBars(keys, ppu) {
     return [x0 / ppu, y / ppu, (x1 - x0) / ppu, hpx / ppu];
   });
 }
+
+/* At a small size a key snapped to whole pixels may reach the case's edge:
+   each is trimmed a pixel at a time from its outer side until it is a
+   whole pixel inside the case (its corner curve included), or left out. */
+export function fitKeys(keys, plate, ppu) {
+  const m = 1 / ppu, px = 1 / ppu;
+  return keys.map((k) => { const q = { ...k }; for (let i = 0; i < 8 && !rectInside(q, plate, m, 0); i++) { const cxm = q.x + q.w / 2, cym = q.y + q.h / 2; if (cxm > plate.x + plate.w / 2) q.w -= px; else { q.x += px; q.w -= px; } if (!rectInside(q, plate, m, 0) && cym < plate.y + plate.h / 2 && q.h > 2 * px) { q.y += px; q.h -= px; } } return q; }).filter((q) => q.w > 0 && q.h > 0 && rectInside(q, plate, m, 0));
+}
+export const fitBars = (bars, plate, ppu) => fitKeys(bars.map(([x, y, w, h]) => ({ x, y, w, h })), plate, ppu).map((k) => [k.x, k.y, k.w, k.h]);
 
 /* The artisan key: a little drawing on the escape key's top face. */
 export function artisan(kind, k, t) {
@@ -300,7 +365,7 @@ export function qwerty(opts = {}) {
       F.case = fixedTones(M.color);
       F.plate = M.kind === "acrylic" ? "#9FB3BA" : F.case[2];
     }
-    const { keys, p, plate } = layoutFull(o.layout);
+    const { keys, p, plate, well } = layoutFull(o.layout);
     const pitch = p * ppu;
     let s = "";
     // ---- the case: the plate set into the body ----
@@ -318,7 +383,8 @@ export function qwerty(opts = {}) {
       for (const k of keys) (byRow[k.row] ||= []).push(k);
       if (M && M.kind === "metal") s += inCase(`<path d="M${t2(plate.x + 1.2)},${t2(plate.y + 0.55)} H${t2(plate.x + plate.w - 12)}" stroke="${mix(M.color, "#FFFFFF", 0.55)}" stroke-width=".35" stroke-linecap="round"/>`);
       if (M && M.kind === "wood") s += woodGrain(plate, M, inCase);
-      s += `<g fill="${F.plate}">${Object.values(byRow).map((r) => { const a = r[0], z = r[r.length - 1]; return `<rect x="${t1(a.x - p * 0.12)}" y="${t1(a.y - p * 0.12)}" width="${t1(z.x + z.w - a.x + p * 0.24)}" height="${t1(a.h + p * 0.24)}" rx="${t2(p * 0.12)}"/>`; }).join("")}</g>`;
+      void byRow;
+      s += `<rect x="${t2(well.x)}" y="${t2(well.y)}" width="${t2(well.w)}" height="${t2(well.h)}" rx="${t2(well.r)}" fill="${F.plate}"/>`;
     }
     // the dovetails, in the bezel, over the plate's edge
     if (M && M.kind === "wood" && pitch >= 3.5) s += dovetails(plate, M, inCase);
@@ -327,16 +393,17 @@ export function qwerty(opts = {}) {
       // seen, and its edges catch the light
       const byRow = {};
       for (const k of keys) (byRow[k.row] ||= []).push(k);
-      s += `<g fill="${F.plate}">${Object.values(byRow).map((r) => { const a = r[0], z = r[r.length - 1]; return `<rect x="${t1(a.x - p * 0.12)}" y="${t1(a.y - p * 0.12)}" width="${t1(z.x + z.w - a.x + p * 0.24)}" height="${t1(a.h + p * 0.24)}" rx="${t2(p * 0.12)}"/>`; }).join("")}</g>`;
+      void byRow;
+      s += `<rect x="${t2(well.x)}" y="${t2(well.y)}" width="${t2(well.w)}" height="${t2(well.h)}" rx="${t2(well.r)}" fill="${F.plate}"/>`;
       s += inCase(use(`fill="none" stroke="#FFFFFF" stroke-opacity=".8" stroke-width="${t2(Math.max(0.5, 1 / ppu))}" transform="translate(.35 .35)"`));
     }
     // ---- the keys ----
     const kindT = (k) => F[k.kind] || F.a;
     if (pitch < 1.9) {
-      s += `<g fill="${F.a[1]}">${rowBars(keys, ppu).map(([x, y, w, h]) => `<rect x="${t2(x)}" y="${t2(y)}" width="${t2(w)}" height="${t2(h)}"/>`).join("")}</g>`;
+      s += `<g fill="${F.a[1]}">${fitBars(rowBars(keys, ppu), plate, ppu).map(([x, y, w, h]) => `<rect x="${t2(x)}" y="${t2(y)}" width="${t2(w)}" height="${t2(h)}"/>`).join("")}</g>`;
     } else if (pitch < 3.5) {
       const by = {};
-      for (const k of snapKeys(keys, ppu)) (by[kindT(k)[1]] ||= []).push(`<rect x="${t2(k.x)}" y="${t2(k.y)}" width="${t2(k.w)}" height="${t2(k.h)}"/>`);
+      for (const k of fitKeys(snapKeys(keys, ppu), plate, ppu)) (by[kindT(k)[1]] ||= []).push(`<rect x="${t2(k.x)}" y="${t2(k.y)}" width="${t2(k.w)}" height="${t2(k.h)}"/>`);
       s += Object.entries(by).map(([c, r]) => `<g fill="${c}">${r.join("")}</g>`).join("");
     } else {
       // a keycap drawn once for each width and kind, then placed
