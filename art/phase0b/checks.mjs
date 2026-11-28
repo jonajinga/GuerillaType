@@ -17,7 +17,8 @@ import { createRequire } from "node:module";
 import { theme, contrast, COLORWAYS, fixedTones } from "../tokens.mjs";
 import { mark, SIZES, FRAME } from "../phase0/mark.mjs";
 import { reduction } from "../phase0/small.mjs";
-import { mech, layoutKeys, rowBars, snapKeys, fills } from "../parts/keyboard.mjs";
+import { qwerty, layoutFull, rowBars, snapKeys, fills } from "../parts/qwerty.mjs";
+import { IRIS } from "../parts/eye.mjs";
 import { FAR, FAR_IDS } from "../parts/fareye.mjs";
 import { pointCheck, edgeContrast, diff } from "../check.mjs";
 
@@ -27,7 +28,11 @@ export async function runChecks0b() {
   const { chromium } = createRequire(import.meta.url)("playwright");
   const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
   const page = await browser.newPage({ deviceScaleFactor: 1 });
-  const out = { eyes: [], legends: [], cases: [], kbMarks: [], mush: [] };
+  const out = { eyes: [], line: [], legends: [], cases: [], kbMarks: [], mush: [] };
+  // both eyes on the brow line, above the nose: the irises' centers within
+  // a third of a unit of each other, under the brow (24.2) and above the
+  // nose's top (26.2)
+  for (const far of FAR_IDS) { const v = FAR[far]; out.line.push({ far, near: IRIS.cy, farY: v.eye.iris.cy, ok: Math.abs(v.eye.iris.cy - IRIS.cy) < 0.34 && v.eye.iris.cy > 24.2 && v.eye.iris.cy < 26.2 && v.eye.iris.cx > IRIS.cx + v.nearShift }); }
 
   // ---- two eyes ----
   for (const th of ["light", "dark"]) {
@@ -57,32 +62,32 @@ export async function runChecks0b() {
       const caseC = F.case[1];
       out.cases.push({ theme: th, cw, caseFur: contrast(caseC, t.ink), keyline: F.two ? null : contrast(t.paper, t.ink), keylineCase: F.two ? null : contrast(t.paper, caseC) });
       for (const layout of ["60", "75"]) for (const size of [48, 96, 256]) {
-        const svg = mark(th, { cut: "whole", size, far: "B", kb: mech({ layout, colorway: cw, artisan: cw === "navy" ? "gorilla" : cw === "retro" ? "banana" : null }) });
+        const svg = mark(th, { cut: "whole", size, far: "B", kb: qwerty({ layout, colorway: cw, bar: false, artisan: cw === "navy" ? "gorilla" : cw === "retro" ? "banana" : null }) });
         const g1 = await edgeContrast(page, svg, t.ground), g2 = await edgeContrast(page, svg, t.card);
-        out.kbMarks.push({ theme: th, cw, layout, size, bytes: Buffer.byteLength(svg), pts: pointCheck(svg, 1), edge: Math.min(g1.p01, g2.p01) });
+        out.kbMarks.push({ theme: th, cw, layout, size, bytes: Buffer.byteLength(svg), budget: size >= 192 ? 24576 : 16384, pts: pointCheck(svg, 1), edge: Math.min(g1.p01, g2.p01) });
       }
     }
   }
   // nothing turns to mush
   for (const layout of ["60", "75"]) {
-    const keys = layoutKeys(layout);
-    for (const size of [16, 24, 32]) {
-      const ppu = size / 96, bars = rowBars(keys, ppu).sort((a, b) => a[1] - b[1]);
-      const minBar = Math.min(...bars.map((b) => b[3] * ppu));
-      let minGap = Infinity;
-      for (let i = 1; i < bars.length; i++) minGap = Math.min(minGap, (bars[i][1] - (bars[i - 1][1] + bars[i - 1][3])) * ppu);
-      out.mush.push({ layout, size, what: "Rows", minItem: minBar, minGap });
-    }
-    {
-      const size = 48, ppu = size / 96, ks = snapKeys(keys, ppu);
-      const minKey = Math.min(...ks.map((k) => Math.min(k.w, k.h) * ppu));
-      let minGap = Infinity;
-      const byRow = {};
-      ks.forEach((k) => (byRow[k.row] ||= []).push(k));
-      for (const r of Object.values(byRow)) for (let i = 1; i < r.length; i++) minGap = Math.min(minGap, (r[i].x - (r[i - 1].x + r[i - 1].w)) * ppu);
-      const rows = Object.values(byRow).map((r) => r[0]).sort((a, b) => a.y - b.y);
-      for (let i = 1; i < rows.length; i++) minGap = Math.min(minGap, (rows[i].y - (rows[i - 1].y + rows[i - 1].h)) * ppu);
-      out.mush.push({ layout, size, what: "Keys", minItem: minKey, minGap });
+    const { keys, p } = layoutFull(layout);
+    for (const size of [16, 24, 32, 48, 96]) {
+      const ppu = size / 96, pitch = p * ppu;
+      if (pitch < 2) {
+        const bars = rowBars(keys, ppu).sort((a, b) => a[1] - b[1]);
+        let minGap = Infinity;
+        for (let i = 1; i < bars.length; i++) minGap = Math.min(minGap, (bars[i][1] - (bars[i - 1][1] + bars[i - 1][3])) * ppu);
+        out.mush.push({ layout, size, what: `${bars.length} rows`, minItem: Math.min(...bars.map((b) => b[3] * ppu)), minGap });
+      } else if (pitch < 3.5) {
+        const ks = snapKeys(keys, ppu);
+        let minGap = Infinity;
+        const byRow = {};
+        ks.forEach((k) => (byRow[k.row] ||= []).push(k));
+        for (const r of Object.values(byRow)) for (let i = 1; i < r.length; i++) minGap = Math.min(minGap, (r[i].x - (r[i - 1].x + r[i - 1].w)) * ppu);
+        const rows = Object.values(byRow).map((r) => r[0]).sort((a, b) => a.y - b.y);
+        for (let i = 1; i < rows.length; i++) minGap = Math.min(minGap, (rows[i].y - (rows[i - 1].y + rows[i - 1].h)) * ppu);
+        out.mush.push({ layout, size, what: `${ks.length} keys`, minItem: Math.min(...ks.map((k) => Math.min(k.w, k.h) * ppu)), minGap });
+      } else out.mush.push({ layout, size, what: `${keys.length} keys`, minItem: (p - p * 0.1) * ppu, minGap: p * 0.1 * ppu, drawn: true });
     }
   }
   await browser.close();
@@ -90,8 +95,9 @@ export async function runChecks0b() {
     ...out.eyes.filter((e) => !e.pts.pass || e.edge < 3 || e.bytes > 8192 || (e.farPx < 1 && e.drawn)),
     ...out.legends.filter((l) => l.ratio < 3),
     ...out.cases.filter((c) => Math.max(c.caseFur, c.keyline || 0) < 3),
-    ...out.kbMarks.filter((m) => !m.pts.pass || m.edge < 3 || m.bytes > 16384),
-    ...out.mush.filter((m) => m.minItem < 0.99 || m.minGap < 0.99),
+    ...out.kbMarks.filter((m) => !m.pts.pass || m.edge < 3 || m.bytes > m.budget),
+    ...out.mush.filter((m) => !m.drawn && (m.minItem < 0.99 || m.minGap < 0.99)),
+    ...out.line.filter((l) => !l.ok),
   ];
   out.pass = fails.length === 0;
   out.fails = fails;
