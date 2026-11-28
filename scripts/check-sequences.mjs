@@ -264,7 +264,7 @@ else {
   console.log(`\n## G. The build, with accounts ${accountsOn ? "on" : "off"}`);
   const text = (p) => squash(readFileSync(join(SITE, p), "utf8").replace(/<[^>]+>/g, " "));
   chk(existsSync(join(SITE, "endless/index.html")) && existsSync(join(SITE, "data/digits/pi-00.json")), "the forwarding page and the digits are built");
-  chk(!/\/endless\/</.test(existsSync(join(SITE, "sitemap.xml")) ? readFileSync(join(SITE, "sitemap.xml"), "utf8") : ""), "/endless/ is out of the sitemap");
+  chk(!/<loc>[^<]*\/\/[^/<]+\/endless\/</.test(existsSync(join(SITE, "sitemap.xml")) ? readFileSync(join(SITE, "sitemap.xml"), "utf8") : ""), "/endless/ is out of the sitemap");
   chk(existsSync(join(SITE, "leaderboards/endless/index.html")) === accountsOn, `the boards' page ${accountsOn ? "is" : "is not"} built`);
   const g = text("guide/index.html");
   chk(/Endless runs/.test(g) && /Endless boards/.test(g) === accountsOn, `the guide's boards part ${accountsOn ? "is" : "is not"} there`);

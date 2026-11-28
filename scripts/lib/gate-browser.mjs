@@ -196,12 +196,19 @@ function wrapBrowser(browser) {
   return browser;
 }
 
+/* GT_CHROMIUM_PATH names a Chromium to use when the one this Playwright
+   expects is not on the machine (a container may ship a newer build
+   under another path). Unset, Playwright finds its own, as before; a
+   gate that names its own executablePath keeps it. */
+const CHROMIUM_PATH = process.env.GT_CHROMIUM_PATH || "";
+const withPath = (options) => (CHROMIUM_PATH && !(options && options.executablePath) ? { ...options, executablePath: CHROMIUM_PATH } : options);
+
 export const chromium = new Proxy(playwrightChromium, {
   get(target, key) {
-    if (key === "launch") return async (options) => wrapBrowser(await target.launch(options));
+    if (key === "launch") return async (options) => wrapBrowser(await target.launch(withPath(options)));
     if (key === "launchPersistentContext") {
       return async (dir, options) => {
-        const context = quietThirdParty(await settingsLaidOut(await target.launchPersistentContext(dir, options)));
+        const context = quietThirdParty(await settingsLaidOut(await target.launchPersistentContext(dir, withPath(options))));
         await Promise.all(context.pages().map(quietPage));
         return context;
       };

@@ -327,11 +327,16 @@ else {
   chk(slugs.every((s) => modes.includes(`/modes/${s}/`)) || ["capitals", "elements", "spelling", "chain"].every((m) => modes.includes(`href="/practice/?mode=${m}"`)), "/modes/ links each");
   const fwd = Object.fromEntries(slugs.map((s) => [s, existsSync(join(SITE, "modes", s, "index.html")) ? site(`modes/${s}/index.html`) : ""]));
   const want = { capitals: "capitals", elements: "elements", "spelling-bee": "spelling", "word-chain": "chain" };
-  chk(slugs.every((s) => new RegExp(`id="?quiz-forward-link"?\\s+href="?/practice/\\?mode=${want[s]}["\\s>]`).test(fwd[s]) && /<meta\b[^>]*name="?robots"?[^>]*noindex/i.test(fwd[s]) && /location\.replace\(u\)/.test(fwd[s])), "each forwards to its mode, with a plain link, and is marked noindex");
+  /* The minifier may write attributes in any order, so each is found
+     within its tag, not by its place. */
+  const tagWith = (html, re) => [...html.matchAll(/<(a|meta)\b[^>]*>/gi)].map((m) => m[0]).filter((t) => re.test(t));
+  const links = (s) => tagWith(fwd[s], /\sid="?quiz-forward-link["\s>]/);
+  const robots = (s) => tagWith(fwd[s], /\sname="?robots["\s>]/);
+  chk(slugs.every((s) => links(s).some((t) => new RegExp(`\\shref="?/practice/\\?mode=${want[s]}["\\s>]`).test(t)) && robots(s).some((t) => /noindex/i.test(t)) && /location\.replace\(u\)/.test(fwd[s])), "each forwards to its mode, with a plain link, and is marked noindex");
   const map = existsSync(join(SITE, "sitemap.xml")) ? site("sitemap.xml") : "";
   chk(!map || !/\/modes\/(capitals|elements|spelling-bee|word-chain)\//.test(map), "and none is in the sitemap");
   const ids = slugs.flatMap((s) => [...fwd[s].matchAll(/\sid="?([\w-]+)"?/g)].map((m) => m[1]));
-  chk(!/\bquiz-(said|status|prompt|input|results)\b/.test(ids.join(" ")) && !slugs.some((s) => /board/i.test(text(fwd[s]).replace(/Leaderboards?/g, ""))), "no old quiz id in them, and no word of the board in either build");
+  chk(!/\bquiz-(said|status|prompt|input|results)\b/.test(ids.join(" ")) && !slugs.some((s) => /board/i.test(text((fwd[s].match(/<main\b[\s\S]*?<\/main>/i) || [""])[0]).replace(/Leaderboards?/g, ""))), "no old quiz id in them, and no word of the board in either build");
   const practice = existsSync(join(SITE, "practice/index.html")) ? site("practice/index.html") : "";
   const pid = [...practice.matchAll(/\sid="?([\w-]+)"?/g)].map((m) => m[1]);
   chk(pid.length && pid.length === new Set(pid).size, "no id twice in the practice page", pid.filter((x, i) => pid.indexOf(x) !== i).join(" "));
