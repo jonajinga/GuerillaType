@@ -1,10 +1,11 @@
   {# ── The test bar (plans/quiet.md, S5) ────────────────────────────
-     One line above the text: the modes, the lengths for the mode with
+     One line above the text: the Mode button, which names the test and
+     opens the list of every mode (release 193), the lengths for the mode with
      a custom value, and one Options button that holds punctuation,
      numbers, the word list, the rules, the modifiers, and what else
      sets up a test (Auto-advance, Tape, Pin); then Restart and sound.
      There is no More menu (release 80, plans/boards.md): what it held
-     went where it belongs. Every target is 44 px. The modes and the lengths are
+     went where it belongs. Every target is 44 px. The lengths are
      radio groups whose arrow keys move inside them, so a keyboard
      reaches each group with one Tab, all before the text.
      practice-boot.js (the mode bar section) checks the current choice,
@@ -36,22 +37,10 @@
     <div class="test-bar__modes" id="tt-mode-slot">
       <div class="mode-bar" id="tt-mode-bar" data-mode="time">
 {% include "partials/practice/shell/mode-pick.njk" %}
-        <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-mode" data-group="mode">
-          <span class="mode-bar__label" id="tt-mb-mode">Mode</span>
-          <button type="button" class="mode-bar__opt" role="radio" aria-checked="true" tabindex="0" data-mode="time">Time</button>
-          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="words">Words</button>
-          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="quote">Quote</button>
-          {#- Dialogue (release 82): a passage of spoken lines from a book
-              or a short story on the site (engine/dialogue.js). -#}
-          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="dialogue">Dialogue</button>
-          {#- Dictionary (release 90): an entry of Webster's Revised
-              Unabridged Dictionary (1913), its word, part of speech and
-              first definition (engine/dictionary.js). -#}
-          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="dictionary">Dictionary</button>
-          {#- The five tests (Dialogue since release 82, Dictionary since 90), then zen, which sets no test best (the guide says; data-practice marks it for the command line's index). Adaptive and letters are practice, chosen from Learn since release 192; /practice/?mode=adaptive and ?mode=letters still run, and the mode button names them (the Mode chooser has no row for them). -#}
-          <span class="mode-bar__divider" aria-hidden="true"></span>
-          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="zen" data-practice>Zen</button>
-        </div>
+        {#- Release 193: on a computer too, the Mode button above is the one
+            way to choose a test or a mode; the row of test buttons is gone
+            (the owner's answer A of November 28, 2026). Its panel lists the
+            tests, then More modes' groups (src/_data/modePanel.js). -#}
 
         <div class="mode-bar__cluster" data-for="time">
           <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-duration" data-group="duration">

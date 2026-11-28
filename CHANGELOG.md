@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 193: One Mode button on a computer (2026-11-28)
+
+The owner's answer A of November 28, 2026 (the menu design, "Choosing a mode on a computer"): at 1440 px the bar held eight test buttons and was full, so More modes could not be reached from it.
+
+- The bar starts with the Mode button for every test on a computer, as the phone's sheet does: it names the test ("Time") and opens the list of every mode under it, the tests first (Time, Words, Quote, Dialogue, Dictionary, Zen), then More modes' groups (src/_data/modePanel.js). The row of segmented test buttons, with Zen after a thin line, is gone; the mode's own lengths and Options follow the button.
+- The list is two columns of one-line rows, 32 px with a mouse and 44 px on a touch screen, with a check on the current mode, and no explaining line at its foot. Down or Up on the button opens it at the current mode; Up and Down move a row, Left and Right go to the nearest row of the other column, Home and End to the ends, Enter or Space chooses and returns focus to the button, and Escape closes it the same way. Choosing the test already on only closes the list.
+- The first paint names the test on the button and checks its row before any module loads. Adaptive and letters keep their names and check no row.
+- The command line's index of the tests reads the list's first group (data-test, and data-practice on Zen). The guide says how the Mode button works; its settings page now sends Letter practice to Learn.
+- Gates updated with it: check-mode-bar (A, C, F, O, T), check-dialogue, check-dictionary, check-command-line, check-practice-followups, check-read-mode, check-quizzes. The calm ceilings of /, /practice/, a test link, letters and capitals go down with the six buttons gone, in both builds.
+
 ## Release 192: Letter and adaptive practice live in Learn (2026-11-28)
 
 - Adaptive and Letters are no longer choices in any Mode list of the typing test, on a phone or a computer (the owner, November 28, 2026: they are practice, not test modes). They stay in Learn's Training group as Letter practice and Adaptive practice, and their addresses still run; in them, the Mode button names the mode and opens the list with no row checked. The guide points to Learn.

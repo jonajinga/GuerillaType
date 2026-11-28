@@ -124,10 +124,19 @@ const ready = (p) => p.waitForFunction(() => window.__tt && window.__tt.target &
 const surfaceText = (p) => p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
 const firstTest = (p) => p.evaluate(() => { try { return JSON.parse(localStorage.getItem("tt:first-test") || "null"); } catch { return null; } });
 const query = (p) => p.evaluate(() => Object.fromEntries(new URLSearchParams(location.search)));
+/* The mode in force is the row the Mode list checks (release 193: the
+   bar has no test buttons); a length is its checked radio. */
 const checked = (p, attr) => p.evaluate((a) => {
+  if (a === "data-mode") { const r = document.querySelector('#tt-mode-panel [data-mode-row][aria-current="true"]'); return r ? r.dataset.modeRow : null; }
   const el = document.querySelector(`#tt-mode-bar [role="radio"][${a}][aria-checked="true"]`);
   return el ? el.getAttribute(a) : null;
 }, attr);
+/* Choose a test as a person does on a computer: the Mode button, then
+   its row (release 193). */
+async function pickMode(p, mode) {
+  if (await p.evaluate(() => document.getElementById("tt-mode-panel").hidden)) await p.click("#tt-mode-pick");
+  await p.click(`#tt-mode-panel [data-mode-row="${mode}"]`);
+}
 /* Wait for the test a click asked for to be the one running. */
 async function settled(p, fn, arg) {
   await p.waitForFunction(fn, arg, { timeout: 10000 }).catch(() => {});
@@ -158,7 +167,7 @@ for (const path of ["/", "/practice/"]) {
 
   // A. Every mode, one click; the address and the memory follow.
   for (const mode of ["words", "quote", "dialogue", "dictionary", "zen", "time"]) {
-    await p.click(`#tt-mode-bar [data-mode="${mode}"]`);
+    await pickMode(p, mode);
     await settled(p, (m) => window.__tt && window.__tt.mode === m, mode);
     const q = await query(p);
     const mem = await firstTest(p);
@@ -169,7 +178,7 @@ for (const path of ["/", "/practice/"]) {
     ["time", "data-duration", ["15", "30", "60", "120"]],
     ["words", "data-words", ["10", "25", "50", "100"]],
   ]) {
-    await p.click(`#tt-mode-bar [data-mode="${mode}"]`).catch(() => {});
+    await pickMode(p, mode).catch(() => {});
     await settled(p, (m) => window.__tt && window.__tt.mode === m, mode);
     const read = (m) => String(m === "time" ? window.__tt.duration / 1000 : window.__tt.wordsTarget);
     for (const v of values) {
@@ -181,7 +190,7 @@ for (const path of ["/", "/practice/"]) {
       chk(got === v && q[key] === v && await checked(p, attr) === v, `A. ${mode} ${v} is one click, and in the address`, JSON.stringify({ got, q }));
     }
   }
-  await p.click('#tt-mode-bar [data-mode="quote"]');
+  await pickMode(p, "quote");
   await settled(p, () => window.__tt && window.__tt.mode === "quote");
   for (const v of ["short", "medium", "long", "any"]) {
     const before = await surfaceText(p);
@@ -194,7 +203,7 @@ for (const path of ["/", "/practice/"]) {
     chk(q.mode === "quote" && q.quote === v && await checked(p, "data-quote") === v, `A. quote ${v} is one click, and in the address`, JSON.stringify(q));
   }
   /* Dialogue (release 82): its lengths, one click each, as a quote's. */
-  await p.click('#tt-mode-bar [data-mode="dialogue"]');
+  await pickMode(p, "dialogue");
   await settled(p, () => window.__tt && window.__tt.mode === "dialogue");
   for (const v of ["short", "medium", "long", "any"]) {
     const before = await surfaceText(p);
@@ -208,7 +217,7 @@ for (const path of ["/", "/practice/"]) {
   }
   /* Dictionary (release 90): today's word and its lengths, one click
      each, as a quote's. */
-  await p.click('#tt-mode-bar [data-mode="dictionary"]');
+  await pickMode(p, "dictionary");
   await settled(p, () => window.__tt && window.__tt.mode === "dictionary");
   for (const v of ["short", "today", "medium", "long", "any"]) {
     const before = await surfaceText(p);
@@ -222,7 +231,7 @@ for (const path of ["/", "/practice/"]) {
   }
 
   // B. The custom value.
-  await p.click('#tt-mode-bar [data-mode="time"]');
+  await pickMode(p, "time");
   await settled(p, () => window.__tt && window.__tt.mode === "time");
   await p.fill('.mode-bar__custom[data-custom="duration"]', "45");
   await p.press('.mode-bar__custom[data-custom="duration"]', "Enter");
@@ -237,7 +246,7 @@ for (const path of ["/", "/practice/"]) {
   await p.press('.mode-bar__custom[data-custom="duration"]', "Enter");
   await settled(p, () => window.__tt && window.__tt.duration === 3600000);
   chk(await p.evaluate(() => window.__tt.duration) === 3600000, "B. a number past the limit is held to it (an hour)");
-  await p.click('#tt-mode-bar [data-mode="words"]');
+  await pickMode(p, "words");
   await settled(p, () => window.__tt && window.__tt.mode === "words");
   await p.fill('.mode-bar__custom[data-custom="words"]', "7");
   await p.press('.mode-bar__custom[data-custom="words"]', "Enter");
@@ -265,7 +274,7 @@ for (const path of ["/", "/practice/"]) {
     return { groups, extrasName: extras && [...extras.querySelectorAll(".glist__label")].map((l) => l.textContent.trim()).join(", "), toggles, selName, before, custom,
       options: { expanded: options.getAttribute("aria-expanded"), controls: options.getAttribute("aria-controls"), hidden: panel.hidden, name: panel.getAttribute("aria-label"), says: options.innerText.replace(/\s+/g, " ").trim() } };
   });
-  chk(JSON.stringify(roles.groups.map((g) => g.name)) === JSON.stringify(["Mode", "Seconds", "Words", "Quote length", "Dialogue length", "Dictionary entry"]), "C. six radio groups: Mode, Seconds, Words, Quote length, Dialogue length (release 82), Dictionary entry (release 90)", JSON.stringify(roles.groups));
+  chk(JSON.stringify(roles.groups.map((g) => g.name)) === JSON.stringify(["Seconds", "Words", "Quote length", "Dialogue length", "Dictionary entry"]), "C. five radio groups: Seconds, Words, Quote length, Dialogue length (release 82), Dictionary entry (release 90); the mode is the Mode button's (release 193)", JSON.stringify(roles.groups));
   chk(roles.groups.every((g) => g.radios >= 4 && g.stops === 1 && g.checkedOk), "C. each is one Tab stop, and every option says whether it is checked");
   chk(roles.extrasName === "Punctuation, Numbers" && roles.toggles.length === 2 && roles.toggles.every((t) => t === "true" || t === "false"), "C. punctuation and numbers are two named switches", JSON.stringify(roles));
   chk(roles.options.expanded === "false" && roles.options.controls === "tt-options-panel" && roles.options.hidden && roles.options.name === "Options" && /^Options ?English 1k$/.test(roles.options.says), "C. Options is a button that says its panel is closed, and names the word list", JSON.stringify(roles.options));
@@ -282,32 +291,94 @@ for (const path of ["/", "/practice/"]) {
   }
   chk(roles.selName === "Word list" && roles.custom.every((n) => /^Custom /.test(n || "")), "C. the word list and the custom fields have names", JSON.stringify(roles));
   chk(roles.before, "C. every control of the bar comes before the text in the Tab order");
-  await p.focus('#tt-mode-bar [data-mode][aria-checked="true"]');
-  const fromMode = await p.evaluate(() => document.activeElement.dataset.mode);
+  /* C. The Mode button (release 193, the owner's answer A of November
+     28, 2026): the bar's first control names the test and opens the list
+     of every mode under it, the tests first, then More modes' groups, in
+     two columns of one-line rows 32 to 36 px tall, a check on the
+     current one; the arrows move, Enter chooses and closes with focus
+     back on the button, Escape closes it the same way. */
+  const btn = await p.evaluate(() => {
+    const b = document.getElementById("tt-mode-pick"), bar = document.getElementById("tt-mode-bar");
+    const first = [...bar.querySelectorAll("button, input, select")].find((el) => el.offsetParent);
+    return { shown: !!b.offsetParent, first: first && first.id, name: document.getElementById("tt-mode-pick-name").textContent.trim(), says: b.getAttribute("aria-label"), expanded: b.getAttribute("aria-expanded"), controls: b.getAttribute("aria-controls"), segmented: bar.querySelectorAll("[data-mode]").length, h: Math.round(b.getBoundingClientRect().height) };
+  });
+  chk(btn.shown && btn.first === "tt-mode-pick" && btn.name === "Words" && btn.says === "Mode: Words. Every mode" && btn.expanded === "false" && btn.controls === "tt-mode-panel" && btn.segmented === 0 && btn.h >= 44, "C. the bar starts with one Mode button that names the test, and has no row of test buttons", JSON.stringify(btn));
+  await p.focus("#tt-mode-pick");
+  await p.keyboard.press("ArrowDown");
+  const list = await p.evaluate(() => {
+    const panel = document.getElementById("tt-mode-panel"), b = document.getElementById("tt-mode-pick");
+    const rows = [...panel.querySelectorAll("a[data-mode-row]")];
+    const lefts = new Set(rows.map((r) => Math.round(r.getBoundingClientRect().left)));
+    const cur = rows.filter((r) => r.getAttribute("aria-current") === "true");
+    const icon = (r) => getComputedStyle(r.querySelector(".icon")).visibility;
+    const pr = panel.getBoundingClientRect(), br = b.getBoundingClientRect();
+    return {
+      open: !panel.hidden, expanded: b.getAttribute("aria-expanded"), focus: document.activeElement && document.activeElement.dataset.modeRow,
+      first: rows.slice(0, 6).map((r) => r.dataset.modeRow).join(" "), groups: [...panel.querySelectorAll(".mode-pick__title")].map((t) => t.textContent.trim()),
+      cols: lefts.size, heights: [...new Set(rows.map((r) => Math.round(r.getBoundingClientRect().height)))],
+      oneLine: rows.every((r) => { const n = r.querySelector(".mode-pick__rowname"); return n.scrollWidth <= n.clientWidth + 1 && r.getBoundingClientRect().height < 40; }),
+      current: cur.map((r) => r.dataset.modeRow), checkShown: cur.length === 1 && icon(cur[0]) === "visible" && rows.filter((r) => r !== cur[0]).every((r) => icon(r) === "hidden"),
+      under: pr.top >= br.bottom - 1 && pr.right <= innerWidth && pr.bottom <= innerHeight + 1, inside: panel.scrollWidth <= panel.clientWidth + 1,
+    };
+  });
+  chk(list.open && list.expanded === "true" && list.focus === "words", "C. Down on the Mode button opens the list, at the current test", JSON.stringify(list));
+  chk(list.first === "time words quote dialogue dictionary zen" && list.groups[0] === "Tests" && list.groups.length >= 5, "C. the tests come first, Time to Zen, then More modes' groups", JSON.stringify({ first: list.first, groups: list.groups }));
+  chk(list.cols === 2 && list.heights.every((h) => h >= 32 && h <= 36) && list.oneLine && list.under && list.inside, "C. two columns under the button, every row one line, 32 to 36 px with a mouse, within the window", JSON.stringify(list));
+  chk(JSON.stringify(list.current) === '["words"]' && list.checkShown, "C. a check on the current test, and on no other row", JSON.stringify(list.current));
+  await p.keyboard.press("ArrowDown");
+  const moved = await p.evaluate(() => document.activeElement && document.activeElement.dataset.modeRow);
+  await p.keyboard.press("ArrowUp");
+  await p.keyboard.press("ArrowUp");
+  const up = await p.evaluate(() => document.activeElement && document.activeElement.dataset.modeRow);
   await p.keyboard.press("ArrowRight");
-  await p.waitForTimeout(400);
-  await ready(p);
-  const arrow = await p.evaluate(() => ({ focus: document.activeElement.dataset.mode || document.activeElement.id, mode: window.__tt.mode, checked: document.querySelector('#tt-mode-bar [data-mode][aria-checked="true"]')?.dataset.mode }));
-  chk(fromMode === "words" && arrow.mode === "quote" && arrow.checked === "quote" && arrow.focus === "quote", "C. Right moves to the next mode, chooses it, and focus stays in the group", JSON.stringify({ fromMode, ...arrow }));
+  const right = await p.evaluate(() => { const a = document.activeElement, t = document.querySelector('#tt-mode-panel [data-mode-row="time"]'); return { id: a && a.dataset.modeRow, other: !!a && a.getBoundingClientRect().left > t.getBoundingClientRect().right }; });
   await p.keyboard.press("ArrowLeft");
+  const back = await p.evaluate(() => document.activeElement && document.activeElement.dataset.modeRow);
+  chk(moved === "quote" && up === "time" && right.other && back === "time", "C. Down and Up move a row, Right and Left go to the other column and back", JSON.stringify({ moved, up, right, back }));
+  await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("Enter");
+  await settled(p, () => window.__tt && window.__tt.mode === "quote");
+  await p.waitForTimeout(300);
+  const chose = await p.evaluate(() => ({ mode: window.__tt.mode, open: !document.getElementById("tt-mode-panel").hidden, focus: document.activeElement && document.activeElement.id, name: document.getElementById("tt-mode-pick-name").textContent.trim(), q: new URLSearchParams(location.search).get("mode") }));
+  chk(chose.mode === "quote" && !chose.open && chose.focus === "tt-mode-pick" && chose.name === "Quote" && chose.q === "quote", "C. Enter chooses the row: the list closes, the test runs and is in the address, and focus is back on the button", JSON.stringify(chose));
+  await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("Escape");
+  const esc = await p.evaluate(() => ({ open: !document.getElementById("tt-mode-panel").hidden, focus: document.activeElement && document.activeElement.id, expanded: document.getElementById("tt-mode-pick").getAttribute("aria-expanded"), mode: window.__tt.mode }));
+  chk(!esc.open && esc.focus === "tt-mode-pick" && esc.expanded === "false" && esc.mode === "quote", "C. Escape closes it, back on the button, and the test stays", JSON.stringify(esc));
+  await p.click("#tt-mode-pick");
+  await p.mouse.click(700, 700);
+  chk(await p.evaluate(() => document.getElementById("tt-mode-panel").hidden), "C. and so does a press outside it");
+  await pickMode(p, "words");
   await settled(p, () => window.__tt && window.__tt.mode === "words");
-  chk(await p.evaluate(() => document.activeElement.dataset.mode) === "words", "C. Left moves back");
+  chk(await p.evaluate(() => document.getElementById("tt-mode-panel").hidden && document.getElementById("tt-mode-pick-name").textContent.trim() === "Words"), "C. a press on a row chooses it and closes the list");
+  await p.click('#tt-mode-bar [data-words="25"]');
+  await settled(p, () => window.__tt && window.__tt.wordsTarget === 25);
+  await p.focus('#tt-mode-bar [data-words][aria-checked="true"]');
+  await p.keyboard.press("ArrowRight");
+  await settled(p, () => window.__tt && window.__tt.wordsTarget === 50);
+  const wArrow = await p.evaluate(() => ({ focus: document.activeElement.dataset.words, words: window.__tt.wordsTarget }));
+  chk(wArrow.focus === "50" && wArrow.words === 50, "C. in a group of lengths, Right moves to the next, chooses it, and focus stays", JSON.stringify(wArrow));
+  await p.keyboard.press("ArrowLeft");
+  await settled(p, () => window.__tt && window.__tt.wordsTarget === 25);
+  chk(await p.evaluate(() => document.activeElement.dataset.words) === "25", "C. Left moves back");
   await p.keyboard.press("Tab");
-  chk(await p.evaluate(() => document.activeElement.dataset.words != null), "C. Tab goes on to the next group, at its checked option");
+  chk(await p.evaluate(() => document.activeElement.classList.contains("mode-bar__custom")), "C. Tab goes on to the custom field");
 
   // F. Memory: the home page opens on the chosen test, in the first paint.
-  await p.click('#tt-mode-bar [data-mode="words"]').catch(() => {});
+  await pickMode(p, "words").catch(() => {});
   await p.click('#tt-mode-bar [data-words="50"]');
   await settled(p, () => window.__tt && window.__tt.wordsTarget === 50);
   await p.route("**/assets/js/**", (r) => r.abort());
   await p.goto(B + "/", { waitUntil: "load" });
   const early = await p.evaluate(() => ({
-    mode: document.querySelector('#tt-mode-bar [data-mode][aria-checked="true"]')?.dataset.mode,
+    mode: document.querySelector('#tt-mode-panel [data-mode-row][aria-current="true"]')?.dataset.modeRow,
+    name: document.getElementById("tt-mode-pick-name").textContent.trim(),
     words: document.querySelector('#tt-mode-bar [data-words][aria-checked="true"]')?.dataset.words,
     count: [...document.querySelectorAll("#tt-text .tt-word")].length,
     summary: document.getElementById("tt-mode-summary-text").textContent,
   }));
-  chk(early.mode === "words" && early.words === "50" && early.count === 50 && early.summary === "Words · 50", "F. \"/\" opens on the test chosen last, before any module loads", JSON.stringify(early));
+  chk(early.mode === "words" && early.name === "Words" && early.words === "50" && early.count === 50 && early.summary === "Words · 50", "F. \"/\" opens on the test chosen last, before any module loads", JSON.stringify(early));
   await p.unroute("**/assets/js/**");
 
   // I. Ready at once, with every module blocked.
@@ -655,7 +726,7 @@ for (const path of ["/", "/practice/"]) {
   await p.goto(B + "/practice/?mode=tape&duration=60", { waitUntil: "load" });
   await ready(p);
   const old = await tapeState();
-  const oldBar = await p.evaluate(() => ({ dur: window.__tt.duration, checked: document.querySelector('#tt-mode-bar [data-mode][aria-checked="true"]')?.dataset.mode, secs: document.querySelector('#tt-mode-bar [data-duration][aria-checked="true"]')?.dataset.duration }));
+  const oldBar = await p.evaluate(() => ({ dur: window.__tt.duration, checked: document.querySelector('#tt-mode-panel [data-mode-row][aria-current="true"]')?.dataset.modeRow, secs: document.querySelector('#tt-mode-bar [data-duration][aria-checked="true"]')?.dataset.duration }));
   chk(old.tape && old.mode === "time" && oldBar.dur === 60000 && oldBar.checked === "time" && oldBar.secs === "60" && old.checked === "true",
     "L. an old ?mode=tape link opens a 60-second timed test on tape, and the bar says time, 60", JSON.stringify({ ...old, ...oldBar }));
   await p.goto(B + "/practice/?mode=tape-zen", { waitUntil: "load" });
@@ -754,13 +825,11 @@ for (const path of ["/", "/practice/"]) {
   });
   chk(btn.word === "standard" && btn.label === "Rules" && btn.name === "Test rules: standard" && btn.popup === "dialog" && btn.after && btn.inOptions, "O. a row of Options, after the word list, names the rule level", JSON.stringify(btn));
   const order = await p.evaluate(() => {
-    const g = document.querySelector('#tt-mode-bar [data-group="mode"]');
-    const kids = [...g.children].filter((c) => !c.classList.contains("mode-bar__label")).map((c) => c.dataset.mode || (c.classList.contains("mode-bar__divider") ? "|" : "?"));
-    const tips = [...g.querySelectorAll("[data-tip]")].length;
-    return { kids: kids.join(" "), tips, names: [...g.querySelectorAll("[data-mode]")].map((b) => b.textContent.trim()).join(" ") };
+    const rows = [...document.querySelectorAll("#tt-mode-panel [data-mode-row][data-test]")];
+    return { kids: rows.map((r) => r.dataset.modeRow).join(" "), names: rows.map((r) => r.textContent.trim()).join(" "), practice: rows.filter((r) => r.hasAttribute("data-practice")).map((r) => r.dataset.modeRow).join(" "), tips: document.querySelectorAll("#tt-mode-panel [data-tip]").length, bar: document.querySelectorAll("#tt-mode-bar [data-mode]").length };
   });
-  chk(order.kids === "time words quote dialogue dictionary | zen" && order.names === "Time Words Quote Dialogue Dictionary Zen" && order.tips === 0,
-    "O. zen sits after a thin line (adaptive and letters are chosen from Learn, release 192); each mode shows its name and has no tooltip", JSON.stringify(order));
+  chk(order.kids === "time words quote dialogue dictionary zen" && order.names === "Time Words Quote Dialogue Dictionary Zen" && order.practice === "zen" && order.tips === 0 && order.bar === 0,
+    "O. the Mode list's tests end with zen, which is practice (adaptive and letters are chosen from Learn, release 192); each row shows its name and has no tooltip, and the bar has no test buttons (release 193)", JSON.stringify(order));
   const before = await p.evaluate(() => window.__tt.target);
   await openOptions(p);
   await p.click("#tt-rules");
@@ -1259,16 +1328,16 @@ for (const path of ["/", "/practice/"]) {
     await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
     await ready(p);
     const own = await p.evaluate(() => ({
-      bar: [...document.querySelectorAll('#tt-mode-bar [data-group="mode"] [data-mode]')].map((b) => b.dataset.mode),
+      bar: document.querySelectorAll("#tt-mode-bar [data-mode]").length,
       rows: [...document.querySelectorAll("[data-mode-row]")].map((r) => r.dataset.modeRow),
     }));
-    chk(!own.bar.includes("adaptive") && !own.bar.includes("letters") && own.bar.includes("zen") && !own.rows.includes("adaptive") && !own.rows.includes("letters") && own.rows.includes("zen"), "T. neither mode is in the desktop bar, the desktop chooser or the phone's Mode page", JSON.stringify(own));
+    chk(own.bar === 0 && !own.rows.includes("adaptive") && !own.rows.includes("letters") && own.rows.includes("zen"), "T. neither mode is in the desktop chooser or the phone's Mode page, and the bar has no test buttons (release 193)", JSON.stringify(own));
     for (const mode of ["adaptive", "letters"]) {
       await p.goto(B + `/practice/?mode=${mode}`, { waitUntil: "load" });
       await ready(p);
       const st = await p.evaluate(() => {
         const b = document.getElementById("tt-mode-pick");
-        return { running: window.__tt.mode, shown: !!b && !!b.offsetParent, name: document.getElementById("tt-mode-pick-name").textContent.trim(), says: b.getAttribute("aria-label"), checked: [...document.querySelectorAll("[data-mode-row][aria-current]")].length, groupShown: [...document.querySelectorAll('#tt-mode-bar [data-group="mode"]')].some((g) => g.offsetParent) };
+        return { running: window.__tt.mode, shown: !!b && !!b.offsetParent, name: document.getElementById("tt-mode-pick-name").textContent.trim(), says: b.getAttribute("aria-label"), checked: [...document.querySelectorAll("[data-mode-row][aria-current]")].length, groupShown: document.querySelectorAll("#tt-mode-bar [data-mode]").length > 0 };
       });
       chk(st.running === mode && st.shown && st.name === NAMES[mode] && /^Mode: .+\. Every mode$/.test(st.says) && !/undefined/.test(st.says) && st.checked === 0 && !st.groupShown, `T. ?mode=${mode} runs, and the mode button names it "${NAMES[mode]}" with no row checked`, JSON.stringify(st));
       await p.click("#tt-mode-pick");
@@ -1281,6 +1350,15 @@ for (const path of ["/", "/practice/"]) {
       await settled(p, () => window.__tt && window.__tt.mode === "words");
       chk((await query(p)).mode === "words", `T. ?mode=${mode}: choosing Words from the chooser leaves for it`);
     }
+    /* The first paint names it too, before any module loads (release 193);
+       the blocked modules' own errors are not the page's. */
+    const errsBefore = errs.length;
+    await p.route("**/assets/js/**", (r) => r.abort());
+    await p.goto(B + "/practice/?mode=letters", { waitUntil: "load" });
+    const early = await p.evaluate(() => ({ name: document.getElementById("tt-mode-pick-name").textContent.trim(), shown: !!document.getElementById("tt-mode-pick").offsetParent, checked: document.querySelectorAll("#tt-mode-panel [aria-current]").length }));
+    chk(early.name === "Letter practice" && early.shown && early.checked === 0, "T. the first paint names Letter practice on the button and checks no row", JSON.stringify(early));
+    await p.unroute("**/assets/js/**");
+    errs.length = errsBefore;
     chk(errs.length === 0, "T. no console errors or page errors at either address", errs.join(" | "));
     await ctx.close();
   }
