@@ -4,7 +4,7 @@
    left and the outer bottom right), an edge line where it meets the
    ground, a paper halo where it meets the fur. */
 
-import { Draw, f, pol, C, RING, annulus, ringSeg, arcD, rr, poly, blob, starD, T, shape, rng, uid, wear } from "./kit.mjs";
+import { Draw, f, pol, C, RING, annulus, ringSeg, arcD, rr, poly, blob, starD, T, shape, rng, uid, wear, wearOn } from "./kit.mjs";
 import { keycap, screw, leaf, leafD, spool, spark } from "../../parts/gear.mjs";
 import { taper } from "../../parts/stroke.mjs";
 import { patternDefs } from "./bands.mjs";
@@ -20,9 +20,10 @@ function contour(L) {
   const r = rng(11);
   for (const [a, n] of [[-62, 5], [58, 4], [120, 3], [188, 5]]) {
     const [hx, hy] = pol(C.cx, C.cy, RING.mid + 1, a);
-    for (let k = 1; k <= (L === 0 ? 0 : L === 1 ? Math.min(2, n) : Math.min(4, n)); k++) {
-      const pts = Array.from({ length: 9 }, (_, i) => { const t = (i / 9) * 2 * Math.PI, rr0 = k * 4.2 * (1 + 0.18 * Math.sin(3 * t + k) + 0.06 * (r() - 0.5)); return [hx + rr0 * 1.25 * Math.cos(t), hy + rr0 * Math.sin(t)]; });
-      lines += `<path d="${blob(pts)}" fill="none" stroke="@leather${k % 3 === 0 ? ".lo" : ""}" stroke-width="${k % 3 === 0 ? 1.6 : 1.2}"/>`;
+    for (let k = 1; k <= (L === 0 ? 0 : L === 1 ? 2 : Math.min(4, n)); k++) {
+      const pts = Array.from({ length: 9 }, (_, i) => { const t = (i / 9) * 2 * Math.PI, rr0 = k * (L === 1 ? 5.8 : 4.2) * (1 + 0.18 * Math.sin(3 * t + k) + 0.06 * (r() - 0.5)); return [hx + rr0 * 1.25 * Math.cos(t), hy + rr0 * Math.sin(t)]; });
+      // at the card size (L1) two bold rings a hill, so the map still reads at 112 px
+      lines += `<path d="${blob(pts)}" fill="none" stroke="@leather${k % 3 === 0 || L === 1 ? ".lo" : ""}" stroke-width="${L === 1 ? 2.8 : k % 3 === 0 ? 1.6 : 1.2}"/>`;
     }
   }
   const [x0, y0] = pol(C.cx, C.cy, 110, 128), [x1, y1] = pol(C.cx, C.cy, 82, 112);
@@ -133,6 +134,41 @@ function flareFrame(L) {
   return D.out();
 }
 
+/* Laurel, variant B: a closed wreath, every leaf turned the same way
+   round it, a red ribbon wound over it at eight places. */
+function laurelB(L) {
+  const D = new Draw(L);
+  D.part(annulus(RING.mid - 1.6, RING.mid + 1.6), "brass", { lo: [0.6, 0.6], halo: false });
+  const n = L === 0 ? 16 : 28;
+  for (let i = 0; i < n; i++) for (const out of [1, -1]) {
+    const a = i * (360 / n) + (out > 0 ? 0 : 360 / n / 2), ar = a * Math.PI / 180;
+    const [x, y] = pol(C.cx, C.cy, RING.mid + out * 1.4, a), tx = -Math.sin(ar), ty = Math.cos(ar);
+    const rot = Math.atan2(tx + out * 0.8 * Math.cos(ar), -(ty + out * 0.8 * Math.sin(ar))) * 180 / Math.PI;
+    const right = Math.cos(rot * Math.PI / 180) + Math.sin(rot * Math.PI / 180) > 0;
+    D.part(leafD(20, 7), "brass", { tr: `translate(${f(x)} ${f(y)}) rotate(${f(rot)}) scale(.8)`, local: true, halo: out < 0, haloK: 1.25, lineK: 1.25, own: true,
+      inner: L >= 1 ? `<path d="${right ? "M0,0 C6.3,-4 5.6,-14.4 0,-20 Z" : "M0,0 C-6.3,-4 -5.6,-14.4 0,-20 Z"}" fill="@brass.lo"/>` : "" });
+  }
+  for (let k = 0; k < 8; k++) {
+    const a = 22.5 + k * 45, P = (r, da) => pol(C.cx, C.cy, r, a + da);
+    D.part(poly([P(RING.r1 + 3, -5), P(RING.r1 + 3, 1), P(RING.r0 - 3, 5), P(RING.r0 - 3, -1)]), "ribbonRed", { lo: [0.8, 1], hi: [0.6, 0.6] });
+  }
+  return D.out();
+}
+/* The signal flare frame, variant B: a ring of the flare's smoke, and the
+   flare bursting at its top, throwing sparks out past the ring. */
+function flareB(L) {
+  const D = new Draw(L);
+  const r = rng(13);
+  for (let k = 0; k < (L === 0 ? 14 : 22); k++) { const a = -70 + k * (320 / (L === 0 ? 14 : 22)), rad = 10 + r() * 4 + (k % 2 ? 0 : 2), [x, y] = pol(C.cx, C.cy, RING.mid + (k % 2 ? 2 : -2), a); D.disc(x, y, rad, "smokeWhite", { lo: [rad * 0.24, rad * 0.26], lineOf: "khaki", haloK: 0.8 }); }
+  const [hx, hy] = pol(C.cx, C.cy, RING.mid, -90);
+  D.part(starD(hx, hy, 28, 0.34, 10, -90), "signal", { lo: [1.6, 1.6], hi: [1, 1] });
+  D.part(starD(hx, hy, 17, 0.42, 10, -72), "ember", { lineOf: "signal", halo: false });
+  D.add(`<circle cx="${f(hx)}" cy="${f(hy)}" r="7" fill="@flame"/>`);
+  if (L >= 1) D.add(`<circle cx="${f(hx - 1.4)}" cy="${f(hy - 1.4)}" r="3.4" fill="@cream"/>`);
+  if (L >= 1) for (const [a, rr0, sz] of [[-160, 36, 3.2], [-120, 40, 3.6], [-60, 40, 3.6], [-20, 36, 3.2], [-90, 46, 2.6]]) { const [x, y] = pol(hx, hy, rr0, a); D.add(spark(x, y, sz * 1.5, "flame")); }
+  return D.out();
+}
+
 /* ---- today's four, redrawn ---- */
 function rope(L) {
   const D = new Draw(L); tube(D, "rope");
@@ -179,12 +215,37 @@ function woodland(L) {
   return s + D.out();
 }
 
+/* ---- 16 and 32 px (art/STANDARD.md, section 4): the same ring with the
+   detail taken away. At 32 the ring keeps one shadow and the feature that
+   names it; at 16 its color and that feature, flat. A ring that thin
+   would melt into the page, so its outer pixel is its own edge tone. ---- */
+const TINY = {
+  contour: ["kraft", (L, r0, r1) => { const [x0, y0] = pol(C.cx, C.cy, 116, 128), [x1, y1] = pol(C.cx, C.cy, 80, 110); return `<path d="M${f(x0)},${f(y0)} L${f(x1)},${f(y1)}" stroke="@denim" stroke-width="${L === -1 ? 7 : 12}"/>`; }],
+  ribbon: ["ribbonBlack", (L, r0, r1) => `<path d="${annulus(r0, (r0 + r1) / 2)}" fill="@ribbonRed" fill-rule="evenodd"/>`],
+  keys: ["iron", (L, r0, r1) => { let k = ""; const n = L === -1 ? 10 : 8; for (let i = 0; i < n; i++) { const [x, y] = pol(C.cx, C.cy, (r0 + r1) / 2, -90 + i * 360 / n), w = (r1 - r0) * 0.8; k += `<path d="${rr(x - w / 2, y - w / 2, w, w, w * 0.2)}" fill="@${i ? "cream" : "signal"}"/>`; } return k; }],
+  laurel: ["brass", (L, r0, r1) => { let k = ""; if (L === -1) for (let i = 1; i < 12; i++) { const [x, y] = pol(C.cx, C.cy, r1, 90 + i * 30); k += `<circle cx="${f(x)}" cy="${f(y)}" r="7" fill="@brass"/>`; } const [x, y] = pol(C.cx, C.cy, (r0 + r1) / 2, 90); return k + `<circle cx="${f(x)}" cy="${f(y)}" r="${L === -1 ? 13 : 18}" fill="@ribbonRed"/>`; }],
+  flare: ["signal", (L, r0, r1) => { const [x, y] = pol(C.cx, C.cy, (r0 + r1) / 2, -52); return `<circle cx="${f(x)}" cy="${f(y)}" r="${L === -1 ? 17 : 24}" fill="@signal.ln"/><circle cx="${f(x)}" cy="${f(y)}" r="${L === -1 ? 12 : 17}" fill="@flame"/>`; }],
+  rope: ["rope", (L, r0, r1) => { if (L === -2) return ""; let k = ""; for (let i = 0; i < 14; i++) { const a = i * 360 / 14; k += `<path d="M${pol(C.cx, C.cy, r0, a).map(f)} L${pol(C.cx, C.cy, r1, a + 9).map(f)}" stroke="@rope.lo" stroke-width="5"/>`; } return k; }],
+  bamboo: ["bamboo", (L, r0, r1) => { let k = ""; for (let i = 0; i < 7; i++) { const a = -90 + i * 360 / 7; k += `<path d="M${pol(C.cx, C.cy, r0 - 4, a).map(f)} L${pol(C.cx, C.cy, r1 + 4, a).map(f)}" stroke="@bamboo.ln" stroke-width="${L === -1 ? 6 : 10}"/>`; } return k; }],
+  brass: ["brass", () => ""],
+  "laurel-b": ["brass", (L, r0, r1) => { let k = ""; for (let i = 0; i < 8; i++) { const [x, y] = pol(C.cx, C.cy, (r0 + r1) / 2, 22.5 + i * 45); k += `<circle cx="${f(x)}" cy="${f(y)}" r="${L === -1 ? 6 : 9}" fill="@ribbonRed"/>`; } return k; }],
+  "flare-b": ["smokeWhite", (L, r0, r1) => { const [x, y] = pol(C.cx, C.cy, (r0 + r1) / 2, -90); return `<circle cx="${f(x)}" cy="${f(y)}" r="${L === -1 ? 17 : 24}" fill="@signal"/><circle cx="${f(x)}" cy="${f(y)}" r="${L === -1 ? 10 : 14}" fill="@flame"/>`; }],
+  woodland: ["woodA", (L, r0, r1) => { let k = ""; const n = L === -1 ? 9 : 6; for (let i = 0; i < n; i++) { const [x, y] = pol(C.cx, C.cy, (r0 + r1) / 2, i * 360 / n + 10); k += `<circle cx="${f(x)}" cy="${f(y)}" r="${L === -1 ? 7 : 10}" fill="@woodB"/>`; } return k; }],
+};
+export function tinyFrame(key, L) {
+  const [mat, feat] = TINY[key], px = 268 / (L === -1 ? 32 : 16), r0 = L === -1 ? 88 : 84, r1 = 104;
+  const id = uid("tf");
+  return `<path d="${annulus(r1, r1 + px)}" fill="@${mat}.ln" fill-rule="evenodd"/>`
+    + (L === -1 ? shape(annulus(r0, r1), T(mat), { lo: [3.4, 3.4], tier: 1, attr: ' fill-rule="evenodd"' }) : `<path d="${annulus(r0, r1)}" fill="@${mat}" fill-rule="evenodd"/>`)
+    + `<clipPath id="${id}"><path d="${annulus(r0, r1 + px)}" fill-rule="evenodd"/></clipPath><g clip-path="url(#${id})">${feat(L, r0, r1)}</g>`;
+}
+
 const F = [
   ["contour", "Contour lines frame", "standard", contour], ["ribbon", "Typewriter ribbon frame", "rare", ribbon],
-  ["keys", "Key cap frame", "rare", keys], ["laurel", "Laurel frame", "unique", laurel], ["flare", "Signal flare frame", "revolutionary", flareFrame],
+  ["keys", "Key cap frame", "rare", keys], ["laurel", "Laurel frame", "unique", laurel], ["flare", "Signal flare frame", "revolutionary", flareFrame], ["laurel-b", "Laurel frame, variant B", "unique", laurelB], ["flare-b", "Signal flare frame, variant B", "revolutionary", flareB],
   ["rope", "Rope frame", "standard", rope, true], ["bamboo", "Bamboo frame", "rare", bamboo, true], ["brass", "Brass frame", "unique", brass, true], ["woodland", "Woodland camouflage frame", "rare", woodland, true],
 ];
 export const ITEMS = F.map(([k, name, tier, draw, redraw]) => ({
   id: `frame-${k}`, file: `frame-${k}`, name, tier, family: "frame", today: redraw ? { frame: k } : null,
-  worn: (L) => wear({ L, frame: draw(L) }), piece: draw,
+  worn: (L, th, who, size, headRef) => wearOn({ L, th, who, size, headRef, frame: L < 0 ? tinyFrame(k, L) : draw(L) }), piece: (L) => (L < 0 ? tinyFrame(k, L) : draw(L)), tiny: true,
 }));

@@ -24,7 +24,8 @@
    the fur (the halo is the ground's own color by design). */
 
 import { ALL } from "./index.mjs";
-import { resolve, fileSvg } from "./kit.mjs";
+import { resolve, fileSvg, HEAD_IDS } from "./kit.mjs";
+import { anchors } from "../../phase1/heads.mjs";
 import { theme, contrast, GROUNDS } from "../../tokens.mjs";
 
 export const BUDGET = { item: 6144, frame: 12288 };
@@ -42,7 +43,7 @@ export async function runItemChecks(page, { pointCheck, edgeContrast }) {
   const rows = [];
   for (const it of ALL) {
     const fails = [];
-    const tok = it.main(), small = it.small ? it.small() : "";
+    const tok = it.main(), small = (it.small ? it.small() : "") + (it.s32 ? it.s32() + it.s16() : "");
     // tokens
     const typed = [...noMasks(tok + small).matchAll(/\s(?:fill|stroke|stop-color)="(#[0-9A-Fa-f]{3,6}|rgba?\([^"]*\))"/g)].map((m) => m[1]);
     if (typed.length) fails.push(`typed colors ${[...new Set(typed)].join(" ")}`);
@@ -57,7 +58,7 @@ export async function runItemChecks(page, { pointCheck, edgeContrast }) {
     const pts = pointCheck(file, it.unit);
     if (!pts.pass) fails.push(`points close ${pts.close} zero ${pts.zero} open ${pts.open}`);
     // size
-    const body = file.replace(/<style>[\s\S]*?<\/style>/, "").length, budget = it.family === "frame" ? BUDGET.frame : BUDGET.item;
+    const body = file.replace(/<style>[\s\S]*?<\/style>/g, "").length, budget = it.family === "frame" ? BUDGET.frame : BUDGET.item;
     if (body > budget) fails.push(`size ${body} over ${budget}`);
     // edge, or the words on a background
     let edge = null, words = null;
@@ -78,6 +79,40 @@ export async function runItemChecks(page, { pointCheck, edgeContrast }) {
       }
     }
     rows.push({ id: it.id, file: it.file, name: it.name, family: it.family, bytes: file.length, body, budget, minSpacing: pts.minSpacing, edge, words, fails, pass: fails.length === 0 });
+  }
+  return rows;
+}
+
+/* The fit (art/STANDARD.md, section 8: "fits every head it can be worn
+   on"): each back, neck and flag piece on all ten heads. A piece fits a
+   head when it leaves the eyes and the mouth exactly as they are (no
+   pixel changes in a box round each, at 192 px) and stays inside the
+   picture's square (nothing of it drawn past the edge). */
+export async function runFit(page) {
+  const px = 192, k = px / 59.5556, X = (x) => (x - 36.3333) * k, Y = (y) => (y + 4.4444) * k;
+  const shot = async (svg) => { await page.setContent(`<body style="margin:0;background:#fff"><div id="x" style="display:inline-block;line-height:0">${svg}</div></body>`); return (await page.locator("#x").screenshot()).toString("base64"); };
+  const diff = (a, b, boxes) => page.evaluate(async ([a, b, boxes]) => {
+    const load = async (s) => { const i = new Image(); i.src = "data:image/png;base64," + s; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const g = c.getContext("2d"); g.drawImage(i, 0, 0); return g.getImageData(0, 0, c.width, c.height); };
+    const A = await load(a), B = await load(b), W = A.width;
+    return boxes.map(([x0, y0, x1, y1]) => { let n = 0; for (let y = Math.max(0, Math.floor(y0)); y < Math.min(A.height, Math.ceil(y1)); y++) for (let x = Math.max(0, Math.floor(x0)); x < Math.min(W, Math.ceil(x1)); x++) { const o = (y * W + x) * 4; if (Math.abs(A.data[o] - B.data[o]) + Math.abs(A.data[o + 1] - B.data[o + 1]) + Math.abs(A.data[o + 2] - B.data[o + 2]) > 24) n++; } return n; });
+  }, [a, b, boxes]);
+  const rows = [];
+  const worn = ALL.filter((it) => ["back", "neck", "flag"].includes(it.family));
+  for (const who of HEAD_IDS) {
+    const A = anchors(who);
+    const boxes = [[A.R.cx - A.R.w / 2 - 0.6, A.R.cy - 1.6, A.R.cx + A.R.w / 2 + 0.6, A.R.cy + 1.6], [A.L.cx - A.L.w / 2 - 0.6, A.L.cy - 1.6, A.L.cx + A.L.w / 2 + 0.6, A.L.cy + 1.6], [A.mouth.x - 6, A.mouth.y - 3, A.mouth.x + 4, A.mouth.y + 3]].map(([a, b, c, d]) => [X(a), Y(b), X(c), Y(d)]);
+    const base = await shot(resolve(ALL.find((i) => i.family === "frame").worn(2, "light", who, px).replace(/<g transform="matrix[^"]*">[\s\S]*?<\/g><\/svg>$/, "</svg>"), "light"));
+    for (const it of worn) {
+      const svg = resolve(it.worn(2, "light", who, px), "light");
+      const [r, l, m] = await diff(base, await shot(svg), boxes);
+      rows.push({ id: it.id, who, eyeR: r, eyeL: l, mouth: m, pass: r + l + m === 0 });
+    }
+  }
+  // inside the square: the piece alone, with room round it, draws nothing past the picture's edge
+  for (const it of worn) {
+    const svg = resolve(it.main(), "light").replace(/viewBox="204 20 268 268" width="268" height="268"/, 'viewBox="164 -20 348 348" width="348" height="348"');
+    const out = await page.evaluate(async (b64) => { const i = new Image(); i.src = "data:image/png;base64," + b64; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const g = c.getContext("2d"); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { if (x >= 40 && x < 308 && y >= 40 && y < 308) continue; if (d[(y * c.width + x) * 4 + 3] > 0) n++; } return n; }, (await (async () => { await page.setContent(`<body style="margin:0;background:transparent"><div id="x" style="display:inline-block;line-height:0">${svg}</div></body>`); return (await page.locator("#x").screenshot({ omitBackground: true })).toString("base64"); })()));
+    rows.push({ id: it.id, who: "inside the square", outside: out, pass: out === 0 });
   }
   return rows;
 }

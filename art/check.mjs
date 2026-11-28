@@ -31,7 +31,7 @@ import { handSvg } from "./parts/hand.mjs";
 import { keycapSvg } from "./parts/keyboard.mjs";
 import { eyeSheet, eyeTones } from "./parts/eye.mjs";
 import { Ctx } from "./parts/geom.mjs";
-import { runItemChecks } from "./depot/items1/check.mjs";
+import { runItemChecks, runFit } from "./depot/items1/check.mjs";
 
 /* ---- points ---- */
 export function pathPoints(d) {
@@ -127,10 +127,11 @@ export async function runChecks({ refine = 3, only = "" } = {}) {
   const { chromium } = createRequire(import.meta.url)("playwright");
   const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
   const page = await browser.newPage({ deviceScaleFactor: 1 });
-  const out = { marks: [], pictures: [], parts: [], tokens: [], items: [] };
+  const out = { marks: [], pictures: [], parts: [], tokens: [], items: [], fit: [] };
   // phase 2's items (art/depot/items1/check.mjs)
   out.items = await runItemChecks(page, { pointCheck, edgeContrast });
-  if (only === "items") { await browser.close(); out.fails = out.items.filter((m) => !m.pass); out.pass = out.fails.length === 0; return out; }
+  out.fit = await runFit(page);
+  if (only === "items") { await browser.close(); out.fails = [...out.items, ...out.fit].filter((m) => !m.pass); out.pass = out.fails.length === 0; return out; }
   for (const th of ["light", "dark"]) {
     const t = theme(th);
     for (const cut of ["head", "whole"]) for (const size of SIZES) {
@@ -170,6 +171,7 @@ export async function runChecks({ refine = 3, only = "" } = {}) {
     ...out.parts.filter((m) => !m.pts.pass || m.bytes > m.budget),
     ...out.tokens.filter((m) => m.ratio < 3),
     ...out.items.filter((m) => !m.pass),
+    ...out.fit.filter((m) => !m.pass),
   ];
   out.pass = fails.length === 0;
   out.fails = fails;
@@ -179,6 +181,8 @@ export async function runChecks({ refine = 3, only = "" } = {}) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const r = await runChecks({ only: process.argv[2] || "" });
   const pad = (s, n) => String(s).padEnd(n);
+  console.log(`FIT     ${r.fit.filter((m) => m.pass).length} of ${r.fit.length} fit (back, neck and flag pieces on all ten heads, and inside the picture)`);
+  for (const m of r.fit.filter((m) => !m.pass)) console.log("FIT     " + JSON.stringify(m));
   for (const m of r.items) console.log("ITEM    " + pad(m.file, 28) + pad(`${m.body}/${m.budget}`, 12) + pad(m.edge ? `edge ${m.edge.light.toFixed(1)} ${m.edge.dark.toFixed(1)}` : `words ${m.words.light.toFixed(1)} ${m.words.dark.toFixed(1)}`, 18) + (m.pass ? "ok" : m.fails.join("; ")));
   console.log("MARKS  theme      cut    size  bytes  edge   points  spacing  changed");
   for (const m of r.marks) console.log("       " + pad(m.theme, 10) + pad(m.cut, 7) + pad(m.size, 6) + pad(m.bytes, 7) + pad(m.edge.toFixed(1), 7) + pad(m.pts.pass ? "ok" : `close ${m.pts.close} zero ${m.pts.zero} open ${m.pts.open}`, 8) + pad(m.pts.minSpacing, 9) + (m.changed * 100).toFixed(1) + "%");

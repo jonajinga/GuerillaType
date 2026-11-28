@@ -14,15 +14,17 @@ import { ITEMS as BGS, bgSvg } from "./backgrounds.mjs";
 import { ITEMS as CURSORS } from "./cursors.mjs";
 import { ITEMS as PLATES } from "./plates.mjs";
 import { ITEMS as EFFECTS } from "./effects.mjs";
+import { FRAME_ITEMS as HFRAMES, GEAR_ITEMS as HGEAR } from "./holiday.mjs";
 
 const effectBare = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -18 240 148" width="240" height="148" aria-hidden="true">${body}</svg>`;
 
 export const FAMILIES = [
-  ["frame", "Frames", FRAMES],
+  ["frame", "Frames", [...FRAMES, ...HFRAMES]],
   ["bandana", "Bandanas", BANDS],
-  ["back", "Back", WORN.filter((i) => i.family === "back")],
-  ["neck", "Neck", WORN.filter((i) => i.family === "neck")],
-  ["flag", "Flags", WORN.filter((i) => i.family === "flag")],
+  ["back", "Back", [...WORN, ...HGEAR].filter((i) => i.family === "back")],
+  ["neck", "Neck", [...WORN, ...HGEAR].filter((i) => i.family === "neck")],
+  ["flag", "Flags", [...WORN, ...HGEAR].filter((i) => i.family === "flag")],
+  ["face", "Seasonal face pieces", HGEAR.filter((i) => i.family === "face")],
   ["background", "Backgrounds", BGS],
   ["cursor", "Cursors", CURSORS],
   ["nameplate", "Nameplates", PLATES],
@@ -36,6 +38,7 @@ for (const [fam, , list] of FAMILIES) for (const it of list) {
     // the file is the layer the site lays over the picture, in the mark's units
     it.main = () => alone(it.piece(2), VB);
     it.small = () => alone(it.piece(0), VB);
+    if (it.tiny) { it.s32 = () => alone(it.piece(-1), VB); it.s16 = () => alone(it.piece(-2), VB); }
     it.alone = it.swatch ? () => it.swatch(2) : () => alone(it.piece(2), VB);
     it.unit = 268 / 96;
   } else if (fam === "background") {

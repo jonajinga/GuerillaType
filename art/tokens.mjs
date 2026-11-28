@@ -132,6 +132,12 @@ export const ITEM_MATERIALS = {
   iron: ["#7F93AA", "#7489A2"],
   // personal best smoke, in its four colors
   smokeRed: ["#E2826F", "#D06A56"], smokeGreen: ["#86C28C", "#6AAA72"], smokeWhite: ["#E6E0D0", "#D2CBB8"], smokeViolet: ["#AB90DC", "#9378C8"],
+  // the holiday sets' own colors
+  holly: ["#2E7A3C", "#3E9050"], pink: ["#EE8FB0", "#E98AAB"], heart: ["#C8243F", "#D63A55"],
+  leafRed: ["#B83A26", "#C64A32"], leafOrange: ["#D2691E", "#DC7A2C"], leafGold: ["#E3A72F", "#E8B240"], leafBrown: ["#8C4A22", "#A25A2C"],
+  sprinkleY: ["#F7D14A", "#F7D45A"], sprinkleB: ["#7CC4EE", "#86CBF0"], snow: ["#D6E7F3", "#CFE2F0"], glow: ["#B8F06A", "#C6FF7A"], moon: ["#F2E3AE", "#EADBA4"],
+  spooky: ["#3B2A55", "#5A4580"], gold: ["#D9B13C", "#D2AA36"], plaidA: ["#B5542A", "#BE5E32"], plaidB: ["#5A2A16", "#6E361E"], plaidC: ["#E9B864", "#E9BC6C"],
+  shemaghA: ["#E3D6B0", "#DACDA6"], shemaghB: ["#2A2A3A", "#3A3A52"], shemaghC: ["#8C3A2E", "#A04636"],
   // the five fabrics' own colors
   desertA: ["#D8C190", "#C6AE7C"], desertB: ["#B89564", "#A88554"], desertC: ["#8E6C45", "#86663F"],
   checkA: ["#F1E9D6", "#E6DCC4"], checkB: ["#7C9CC6", "#7393BE"], checkC: ["#2E4F86", "#3A5D96"],

@@ -9,11 +9,14 @@
    fabric is its ground color, its lit line and its shade, and nothing
    else (art/STANDARD.md, section 4). */
 
-import { f, blob, rr, poly, starD, uid, wear, shape, alone } from "./kit.mjs";
+import { f, blob, rr, poly, starD, uid, wear, wearOn, shape, alone } from "./kit.mjs";
 import { MARK_BANDANA } from "../../../lib/og/picture.js";
 
 const v = (tok, k) => (k ? `${tok}.${k}` : tok);
 /* A fabric: bg, a tile size, a turn, and the motif as [d, token] pairs. */
+const heartD = (x, y, r) => `M${f(x)},${f(y + r * 0.9)} C${f(x - r * 1.6)},${f(y - r * 0.1)} ${f(x - r * 0.9)},${f(y - r * 1.3)} ${f(x)},${f(y - r * 0.45)} C${f(x + r * 0.9)},${f(y - r * 1.3)} ${f(x + r * 1.6)},${f(y - r * 0.1)} ${f(x)},${f(y + r * 0.9)} Z`;
+const rod = (x, y, a) => { const c = Math.cos(a * Math.PI / 180) * 3, d = Math.sin(a * Math.PI / 180) * 3, n = Math.cos(a * Math.PI / 180) * 1.1, m = Math.sin(a * Math.PI / 180) * 1.1; return poly([[x - c - m, y - d + n], [x + c - m, y + d + n], [x + c + m, y + d - n], [x - c + m, y - d - n]]); };
+export { heartD };
 export const FABRICS = {
   desert: {
     name: "Desert bandana", tier: "standard", bg: "desertA", tile: [40, 40], rot: -8,
@@ -51,6 +54,23 @@ export const FABRICS = {
       ...(L >= 2 ? [[rr(11.5, 1.5, 8, 8, 1.6), "keysC.lo"], [rr(12.3, 1.9, 5.8, 5.6, 1.3), "keysC"]] : []),
     ],
   },
+  /* the seasons' four, redrawn */
+  spangled: {
+    name: "Star-spangled bandana", tier: "rare", season: "july4", bg: "cream", tile: [36, 24], rot: -8, redraw: "spangled",
+    motif: () => [[`${rr(0, 0, 36, 4)} ${rr(0, 8, 36, 4)} ${rr(0, 16, 36, 4)}`, "ribbonRed"], [rr(0, 0, 16, 12), "navy"], [starD(8, 6.2, 4.2), "cream"]],
+  },
+  hearts: {
+    name: "Hearts bandana", tier: "standard", season: "valentine", bg: "pink", tile: [26, 22], rot: -8, redraw: "hearts",
+    motif: () => [[heartD(7, 7, 4.4), "heart"], [heartD(19.5, 17, 3.4), "cream"]],
+  },
+  cloud: {
+    name: "Lucky clouds bandana", tier: "rare", season: "lunar", bg: "ribbonRed", tile: [32, 24], rot: -8, redraw: "cloud",
+    motif: () => [["M3,12 C3,7 9,6 10,10 C11,5 18,5 18,10 C21,8 25,10 23,14 C19,15 7,15 3,12 Z", "gold", 1.8], ["M8,12 C9,10 11,10 12,12", "gold", 1.4], ["M26.4,4 a1.6,1.6 0 1 0 3.2,0 a1.6,1.6 0 1 0 -3.2,0 Z M18.6,21 a1.4,1.4 0 1 0 2.8,0 a1.4,1.4 0 1 0 -2.8,0 Z", "gold"]],
+  },
+  sprinkles: {
+    name: "Sprinkles bandana", tier: "standard", season: "birthday", bg: "teal", tile: [28, 28], rot: 0, redraw: "sprinkles",
+    motif: () => [[`${rod(4, 5, 30)} ${rod(19, 22, 40)}`, "sprinkleY"], [`${rod(16, 3, -40)} ${rod(5, 24, 80)}`, "pink"], [`${rod(24, 12, 70)} ${rod(13, 9, 10)}`, "cream"], [rod(9, 15, -10), "sprinkleB"]],
+  },
   /* today's four, redrawn to the standard: their own colors, no grays */
   woodland: {
     name: "Woodland", tier: "standard", bg: "woodA", tile: [44, 44], rot: 0, redraw: "woodland",
@@ -78,13 +98,13 @@ const tone = (tok, k) => { const [n, sub] = tok.split("."); if (!k) return `@${t
 export function patternDefs(key, id, L, scale = 1) {
   const fa = FABRICS[key], [w, h] = fa.tile;
   const one = (k, sfx) => `<pattern id="${id}${sfx}" patternUnits="userSpaceOnUse" width="${w}" height="${h}" patternTransform="${fa.rot ? `rotate(${fa.rot}) ` : ""}scale(${scale})">`
-    + `<path d="M0,0 H${w} V${h} H0 Z" fill="${tone(fa.bg, k)}"/>` + fa.motif(L).map(([d, t]) => `<path d="${d}" fill="${tone(t, k)}"/>`).join("") + `</pattern>`;
+    + `<path d="M0,0 H${w} V${h} H0 Z" fill="${tone(fa.bg, k)}"/>` + fa.motif(L).map(([d, t, sw]) => sw ? `<path d="${d}" fill="none" stroke="${tone(t, k)}" stroke-width="${sw}" stroke-linecap="round"/>` : `<path d="${d}" fill="${tone(t, k)}"/>`).join("") + `</pattern>`;
   return one("", "b") + one("hi", "h") + one("lo", "l");
 }
 /* For wear(): the band's fills at a step of the ladder. */
 export const fabric = (key, scale = 0.62) => (L, id) => {
   const fa = FABRICS[key];
-  if (L === 0) return { defs: "", band: `@${fa.bg}`, line: `@${fa.bg}.hi`, shade: `@${fa.bg}.lo` };
+  if (L <= 0) return { defs: "", band: `@${fa.bg}`, line: L < -1 ? `@${fa.bg}` : `@${fa.bg}.hi`, shade: L < 0 ? `@${fa.bg}` : `@${fa.bg}.lo` };
   return { defs: patternDefs(key, id + "p", L, scale), band: `url(#${id}pb)`, line: `url(#${id}ph)`, shade: `url(#${id}pl)` };
 };
 
@@ -105,11 +125,20 @@ export function kerchief(key, L = 2) {
 export function bandLayer(key, L = 2) {
   const id = uid("bl"), b = fabric(key)(L, id);
   let s = b.defs ? `<defs>${b.defs}</defs>` : "";
-  for (const [, cls, d] of MARK_BANDANA) if (cls === "band") s += `<path d="${d}" fill="@paper" stroke="@paper" stroke-width="${L === 0 ? 5 : 3}" stroke-linejoin="round"/>`;
-  for (const [, cls, d] of MARK_BANDANA) s += cls === "band" ? shape(d, [b.line, b.band, b.shade], { lo: [2.6, 3.4], tier: 1 }) : `<path d="${d}" fill="${b.line}"/>`;
+  // the keyline: 1 px at 32 and 48, none at 16, where the band is a pixel tall and its color alone names it
+  const kw = { 2: 3, 1: 3, 0: 5.6, [-1]: 8.4, [-2]: 0 }[L];
+  if (kw) for (const [, cls, d] of MARK_BANDANA) if (cls === "band") s += `<path d="${d}" fill="@paper" stroke="@paper" stroke-width="${kw}" stroke-linejoin="round"/>`;
+  for (const [, cls, d] of MARK_BANDANA) s += cls === "band" ? (L < 0 ? `<path d="${d}" fill="${b.band}"/>` : shape(d, [b.line, b.band, b.shade], { lo: [2.6, 3.4], tier: 1 })) : (L < -1 ? "" : `<path d="${d}" fill="${b.line}"/>`);
   return s;
 }
-export const ITEMS = Object.entries(FABRICS).map(([k, fa]) => ({
-  id: `band-${k}`, file: `bandana-${k}`, name: fa.name, tier: fa.tier, family: "bandana", today: fa.redraw ? { band: fa.redraw } : null,
-  worn: (L) => wear({ L, band: fabric(k) }), swatch: (L) => kerchief(k, L), piece: (L) => bandLayer(k, L),
+/* Cloths for the scarves: the same tiles, not sold as bandanas. */
+export const CLOTHS = {
+  xmas: { bg: "ribbonRed", tile: [14, 14], rot: 70, motif: () => [[rr(5, 0, 4, 14), "cream"], [rr(10, 0, 3, 14), "holly"]] },
+  plaid: { bg: "plaidA", tile: [16, 16], rot: 0, motif: () => [[`${rr(0, 5, 16, 5)} ${rr(5, 0, 5, 16)}`, "plaidB"], ["M0,13 H16 M13,0 V16", "plaidC", 1]] },
+  shemagh: { bg: "shemaghA", tile: [12, 12], rot: -8, motif: () => [[`${rr(0, 0, 6, 6)} ${rr(6, 6, 6, 6)}`, "shemaghB"], ["M0,9 H12 M9,0 V12", "shemaghC", 1.2]] },
+};
+Object.assign(FABRICS, Object.fromEntries(Object.entries(CLOTHS).map(([k, v]) => [`cloth-${k}`, { ...v, cloth: true }])));
+export const ITEMS = Object.entries(FABRICS).filter(([, fa]) => !fa.cloth).map(([k, fa]) => ({
+  id: `band-${k}`, file: fa.season ? `holiday-${fa.season}-band-${k}` : `bandana-${k}`, name: fa.name, tier: fa.tier, family: "bandana", season: fa.season, today: fa.redraw ? { band: fa.redraw } : null,
+  worn: (L, th, who, size, headRef) => wearOn({ L, th, who, size, headRef, band: bandLayer(k, L) }), swatch: (L) => kerchief(k, L), piece: (L) => bandLayer(k, L), tiny: true,
 }));

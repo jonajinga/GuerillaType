@@ -16,6 +16,9 @@ import { theme, MATERIALS, ITEM_MATERIALS, SCENE_HUES, FIXED, mix, contrast, GRO
 import { shape } from "../../vector-best/shade.mjs";
 import { compactSvg } from "../../parts/geom.mjs";
 import { MARK_HEAD, MARK_BANDANA, faceParts } from "../../../lib/og/picture.js";
+import { Ctx } from "../../parts/geom.mjs";
+import { headBody, HEAD_IDS, CATALOG } from "../../phase1/heads.mjs";
+export { HEAD_IDS, CATALOG };
 
 export { shape };
 export const f = (n) => { const r = Math.round(n * 100) / 100; return Object.is(r, -0) ? "0" : String(r); };
@@ -84,7 +87,8 @@ export function classify(svg) {
       used.set(`${p}|${t}`, [at, n, v]); cls.push(`gi-${p}-${t}`); return "";
     });
     if (!cls.length) return all;
-    return `<${tag} class="${cls.join(" ")}"${a}${sl}>`;
+    const had = a.match(/\sclass="([^"]*)"/);
+    return had ? `<${tag}${a.replace(had[0], ` class="${had[1]} ${cls.join(" ")}"`)}${sl}>` : `<${tag} class="${cls.join(" ")}"${a}${sl}>`;
   });
   const toks = new Map();
   for (const [, [, n, v]] of used) if (n !== "ink" && n !== "paper") toks.set(name(n, v), [n, v]);
@@ -100,6 +104,7 @@ export function classify(svg) {
 
 /* A standalone item file: classes and one style element. */
 export function fileSvg(svg, title) {
+  if (/class="gi-a /.test(svg)) svg = svg.replace(/^<svg([^>]*)>/, (m) => `${m}<style>${MOTION_CSS}${motionRules(svg)}</style>`);
   // transforms written short: places and turns to a tenth, scales to a hundredth
   svg = svg.replace(/ transform="([^"]*)"/g, (m, t) => ` transform="${t.replace(/(translate|rotate)\(([^)]*)\)/g, (mm, fn, a) => `${fn}(${a.split(/[ ,]+/).map((v) => String(Math.round(+v * 10) / 10)).join(" ")})`)}"`);
   const { svg: s, style } = classify(compactSvg(svg, 1));
@@ -182,7 +187,10 @@ export class Draw {
   static group(list, open) { let out = "", cur = undefined, buf = ""; const m = new Map(); const raw = []; for (const [k, u] of list) { if (k === null) raw.push(u); else m.set(k, (m.get(k) || "") + u); } return [...m].map(([k, u]) => open(k) + u + "</g>").join("") + raw.join(""); }
   groupH() { return Draw.group(this.h, (w) => `<g fill="@paper" stroke="@paper" stroke-width="${w}" stroke-linejoin="round">`); }
   groupO() { return Draw.group(this.o, (k) => { const [m, w] = k.split("|"); return `<g fill="@${m}.ln" stroke="@${m}.ln" stroke-width="${w}" stroke-linejoin="round">`; }); }
-  out() { return (this.defs.length ? `<defs>${this.defs.join("")}</defs>` : "") + this.groupH() + this.groupO() + this.b.join(""); }
+  out() { return (this.defs.length ? `<defs>${this.defs.join("")}</defs>` : "") + this.outBody(); }
+  outBody() { return this.groupH() + this.groupO() + this.b.join(""); }
+  /* share another drawing's defs, so groups drawn apart keep one copy of each shape */
+  share(o) { this.defs = o.defs; this.cache = o.cache; return this; }
 }
 /* A line with a paper halo under it: a cord, a pole, a strap's edge. */
 export const cordLine = (d, c, w, L = 2, halo = 2.5) => `<path d="${d}" fill="none" stroke="@paper" stroke-width="${f(w + 2 * halo)}" stroke-linecap="round" stroke-linejoin="round"/>`
@@ -261,8 +269,61 @@ export const alone = (body, vb = VB, size = 268) => `<svg xmlns="http://www.w3.o
 /* A cursor cell in a line of text, as the typing test shows it: fs is
    the text's size in px; the cell's capitals (y 12 to 38) match the
    font's (about 0.72 em). */
-export function cursorLine(cellSvg, fs = 30, before = "the quiet ri", after = "ver runs past") {
+export function cursorLine(cellSvg, fs = 30, before = "the quiet ri", after = "ver runs past", behind = false) {
   const k = (0.72 * fs) / 26, h = 48 * k, w = 24 * k;
-  const svg = cellSvg.replace(/width="24" height="48"/, `width="${f(w)}" height="${f(h)}" style="vertical-align:${f(-10 * k)}px;margin:0 ${f(-w / 2 + 1)}px"`);
-  return `<span class="tline" style="font-size:${fs}px">${before}${svg}<span class="rest">${after}</span></span>`;
+  // a cursor that leaves a trail sits behind the letters, so the trail passes under them
+  const svg = cellSvg.replace(/width="24" height="48"/, `width="${f(w)}" height="${f(h)}" style="vertical-align:${f(-10 * k)}px;margin:0 ${f(-w / 2 + 1)}px${behind ? ";position:relative;z-index:-1" : ""}"`);
+  return `<span class="tline" style="font-size:${fs}px;isolation:isolate">${before}${svg}<span class="rest">${after}</span></span>`;
+}
+
+/* ---- the ten heads of phase 1, to wear things on ----
+   The heads are drawn on the 96 grid (art/phase1/heads.mjs); the items in
+   the mark's 512 units, placed on the grid by one transform (the disc,
+   center 338, 158 and radius 88, lands on 66.11, 26.22 and 19.56). Every
+   head shares the disc, the band and the shoulders, so a back, neck or
+   flag piece sits the same on all ten; the fit check (check.mjs) proves
+   it never covers an eye or a mouth. The head comes in the theme's own
+   colors; the item stays in tokens until resolve(). */
+export const TO96 = "matrix(.22222 0 0 .22222 -9 -8.88889)";
+export const VB96 = "36.3333 -4.4444 59.5556 59.5556";
+export function wearOn(o = {}) {
+  const th = o.th || "light", t = theme(th), size = o.size || 268, ctx = new Ctx("h"), id = uid("wo");
+  const g = (s) => (s ? `<g transform="${TO96}">${s}</g>` : "");
+  // o.headRef: the head kept once on the page (headSymbol), so a page of many pictures holds each head once
+  const head = o.headRef ? `<use href="#${o.headRef}"/>` : headBody(ctx, t, o.who || "gorilla", { ppu: size / 59.5556 });
+  const inside = `${o.headRef ? "" : `<circle cx="66.1111" cy="26.2222" r="19.5556" fill="@paper"/>`}${head}${g(o.band)}${g(o.body)}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VB96}" width="${size}" height="${size}" aria-hidden="true"><defs>${ctx.defs.join("")}<clipPath id="${id}"><circle cx="66.1111" cy="26.2222" r="19.5556"/></clipPath></defs>`
+    + `${g(o.behind)}<g clip-path="url(#${id})">${inside}</g>${g(o.frame)}${g(o.neck)}</svg>`;
+}
+
+/* ---- motion (art/STANDARD.md, section 7) ----
+   Only on the personal best effects, which play once a new best is set.
+   Each moving group is drawn whole (its halo, edge and forms together)
+   and wrapped in a class; every loop passes through the drawn pose, so the
+   drawing as it stands is the still frame, and under reduced motion only
+   the still frame shows. CSS, so the file needs no script. */
+export const MOTION_CSS = ".gi-a{animation-duration:3s;animation-iteration-count:infinite;animation-timing-function:ease-in-out;transform-box:view-box}"
+  + ["fall", "rise", "glide", "drift", "pop", "sway", "shimmer", "blink", "strike", "flutter"].map((k) => `.gi-${k}{animation-name:gi-${k}}`).join("")
+  + "@keyframes gi-fall{0%{transform:translate(0,-22px);opacity:0}15%,85%{opacity:1}100%{transform:translate(0,22px);opacity:0}}"
+  + "@keyframes gi-rise{0%{transform:translate(0,22px);opacity:0}15%,85%{opacity:1}100%{transform:translate(0,-22px);opacity:0}}"
+  + "@keyframes gi-glide{0%{transform:translate(-26px,14px);opacity:0}15%,85%{opacity:1}100%{transform:translate(26px,-14px);opacity:0}}"
+  + "@keyframes gi-drift{0%,100%{transform:none}50%{transform:translate(5px,-4px)}}"
+  + "@keyframes gi-pop{0%{transform:scale(.2);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(1.06);opacity:0}}"
+  + "@keyframes gi-sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}"
+  + "@keyframes gi-shimmer{0%,100%{opacity:1}50%{opacity:.6}}"
+  + "@keyframes gi-blink{0%,100%{opacity:1}50%{opacity:.35}}"
+  + "@keyframes gi-strike{0%,60%,100%{transform:none}70%{transform:rotate(-24deg)}}"
+  + "@keyframes gi-flutter{0%,100%{transform:none}25%{transform:translate(4px,-6px) scale(1,.8)}75%{transform:translate(-4px,4px)}}"
+  + "@media (prefers-reduced-motion:reduce){.gi-a{animation:none!important}}";
+/* A moving group: kind is a keyframe name above; o.dur and o.delay in
+   seconds; o.at the point it turns or grows about, in the drawing's units. */
+export const anim = (kind, body, o = {}) => `<g class="gi-a gi-${kind} gi-q${Math.round((o.dur || 3) * 10)}-${Math.round((o.delay || 0) * 10)}"${o.at ? ` style="transform-origin:${o.at[0]}px ${o.at[1]}px"` : ""}>${body}</g>`;
+/* The timing classes a drawing uses: gi-q<duration>-<delay>, in tenths of a second. */
+export const motionRules = (svg) => [...new Set(svg.match(/gi-q\d+-\d+/g) || [])].map((c) => { const [, d, w] = c.match(/gi-q(\d+)-(\d+)/); return `.${c}{animation-duration:${d / 10}s;animation-delay:-${w / 10}s}`; }).join("");
+
+/* A head kept once on a page: the disc and the head in one theme, for wearOn's headRef. */
+export function headSymbol(id, who, th, size = 96) {
+  const t = theme(th), ctx = new Ctx("hs");
+  const body = headBody(ctx, t, who, { ppu: size / 59.5556 });
+  return `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${ctx.defs.join("")}<g id="${id}"><circle cx="66.1111" cy="26.2222" r="19.5556" fill="${t.paper}"/>${body}</g></defs></svg>`;
 }

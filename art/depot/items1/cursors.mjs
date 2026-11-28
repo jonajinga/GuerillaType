@@ -108,5 +108,5 @@ const CU = [
 ];
 export const ITEMS = CU.map(([k, name, tier, draw, season, redraw]) => ({
   id: `cursor-${k}`, file: `cursor-${k}`, name, tier, family: "cursor", season, today: redraw ? { cursor: k } : null, piece: draw,
-  cell: (L = 1) => cell(draw(L)),
+  cell: (L = 1) => cell(draw(L)), behind: k === "tracer",
 }));

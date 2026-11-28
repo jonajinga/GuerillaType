@@ -5,7 +5,7 @@
    a paper halo where it crosses the fur, an edge line where it meets the
    ground, and the standard's three tones. */
 
-import { Draw, f, pol, rr, poly, blob, starD, T, shape, cordLine, uid, wear } from "./kit.mjs";
+import { Draw, f, pol, rr, poly, blob, starD, T, shape, cordLine, uid, wear, wearOn } from "./kit.mjs";
 import { keycap, screw, rivet, strap, buckle, coin } from "../../parts/gear.mjs";
 import { taper } from "../../parts/stroke.mjs";
 import { legend } from "../../parts/legends.mjs";
@@ -26,7 +26,7 @@ function radio(L) {
   if (L >= 1) for (let k = 0; k < 4; k++) D.add(`<path d="M${219},${228 + k * 4.4} H${258}" stroke="@olive.dk" stroke-width="1.8" stroke-linecap="round"/>`);
   D.add(rivet(213, 163, 2, "iron", L) + rivet(267, 163, 2, "iron", L));
   // the handset's coiled cord
-  if (L >= 1) D.add(cordLine("M214,246 C202,254 198,268 208,276 C218,284 234,278 238,268", "@olive", 2.6, L) + `<path d="M214,246 C202,254 198,268 208,276 C218,284 234,278 238,268" fill="none" stroke="@olive.lo" stroke-width="1.4" stroke-dasharray="2.6 2.2"/>`);
+  if (L >= 1) D.add(cordLine("M216,246 C208,254 207,266 213,273 C221,280 234,277 238,268", "@olive", 2.6, L) + `<path d="M216,246 C208,254 207,266 213,273 C221,280 234,277 238,268" fill="none" stroke="@olive.lo" stroke-width="1.4" stroke-dasharray="2.6 2.2"/>`);
   return D.out();
 }
 /* The canteen (the owner's answer C3: in place of the machete sheath). */
@@ -112,7 +112,7 @@ function binoculars(L) {
   D.part(circle(421.5, 236, 4.4), "iron", { tr: g, lo: [1, 1], hi: [0.6, 0.6] });
   return D.out();
 }
-const sash = [[302, 208], [432, 276]];
+const sash = [[302, 208], [426, 272]];
 const sashD = taper(sash, 19);
 const along = (t, off = 0) => [sash[0][0] + (sash[1][0] - sash[0][0]) * t + off * 0.46, sash[0][1] + (sash[1][1] - sash[0][1]) * t - off * 0.88];
 const SASH_ROT = Math.atan2(68, 130) * 180 / Math.PI;
@@ -120,8 +120,8 @@ function pencils(L) {
   const D = new Draw(L);
   const cols = ["flame", "leaf", "signal", "denim"];
   // the pencils first, then the canvas sash over their middles, then the loops
-  for (let k = 0; k < 5; k++) {
-    const [x, y] = along(0.18 + k * 0.16), c = cols[k % 4];
+  for (let k = 0; k < 4; k++) {
+    const [x, y] = along(0.2 + k * 0.2), c = cols[k % 4];
     D.compound("pencil" + c, `translate(${f(x)} ${f(y)}) rotate(${f(SASH_ROT)})`, (P) => {
       P.part(rr(-3, -18, 6, 30, 1), c, { lo: [1.2, 0], hi: [0.8, 0], haloK: 0.8, local: true });
       P.part("M-3,12 L3,12 L0,20 Z", "kraft", { lo: [1, 0], line: L >= 1, haloK: 0.8, local: true });
@@ -129,7 +129,7 @@ function pencils(L) {
     });
   }
   D.part(sashD, "canvas", { lo: [1.6, 2.4], hi: [1.2, 1.2] });
-  for (let k = 0; k < 5; k++) { const [x, y] = along(0.18 + k * 0.16); D.part(rr(-5, -8, 10, 16, 2), "canvas", { tr: `translate(${f(x)} ${f(y)}) rotate(${f(SASH_ROT)})`, lo: [1.2, 1.2], halo: false, line: false }); }
+  for (let k = 0; k < 4; k++) { const [x, y] = along(0.2 + k * 0.2); D.part(rr(-5, -8, 10, 16, 2), "canvas", { tr: `translate(${f(x)} ${f(y)}) rotate(${f(SASH_ROT)})`, lo: [1.2, 1.2], halo: false, line: false }); }
   return D.out();
 }
 function keysBandolier(L) {
@@ -145,10 +145,10 @@ function keysBandolier(L) {
 function ribbonScarf(L) {
   const D = new Draw(L);
   const scarf = "M312,234 C340,250 382,252 418,230 L423,250 C386,274 336,272 306,254 Z";
-  const tails = ["M352,258 L338,288 L352,286 L365,262 Z", "M366,262 L378,290 L390,284 L376,258 Z"];
+  const tails = ["M352,258 L340,282 L353,281 L365,262 Z", "M366,262 L377,283 L389,279 L376,258 Z"];
   for (const t of tails) D.part(t, "ribbonBlack", { lo: [1.4, 1.4] });
   D.part(scarf, "ribbonBlack", { lo: [1.6, 2.4], hi: [1.2, 1.2] });
-  D.add(`<path d="M309,244 C338,260 384,262 420,240 L423,250 C386,274 336,272 306,254 Z" fill="@ribbonRed"/><path d="M344,272 L338,288 L352,286 L357,274 Z M370,276 L378,290 L390,284 L382,272 Z" fill="@ribbonRed"/>`);
+  D.add(`<path d="M309,244 C338,260 384,262 420,240 L423,250 C386,274 336,272 306,254 Z" fill="@ribbonRed"/><path d="M345,272 L340,282 L353,281 L357,274 Z M371,275 L377,283 L389,279 L383,272 Z" fill="@ribbonRed"/>`);
   if (L >= 1) D.add(`<path d="M313,250 C340,265 384,267 421,246" fill="none" stroke="@ribbonRed.lo" stroke-width="1.2"/>`);
   D.part(circle(362, 258, 10), "brass", { lo: [1.4, 1.6], hi: [1, 1] });
   D.add(`<circle cx="362" cy="258" r="3.4" fill="@brass.dk"/>`);
@@ -187,7 +187,7 @@ function collarPins(L) {
 
 /* ================= Flags ================= */
 /* The pole: wood with a brass finial; a cloth that waves in two folds. */
-const pole = (D) => { D.part(rr(235.5, 30, 5, 246, 2.5), "wood", { lo: [1, 0], hi: [0.8, 0] }); D.part(circle(238, 27, 5), "brass", { lo: [1, 1.2], hi: [0.8, 0.8] }); };
+const pole = (D) => { D.part(rr(235.5, 33, 5, 242, 2.5), "wood", { lo: [1, 0], hi: [0.8, 0] }); D.part(circle(238, 30, 4.6), "brass", { lo: [1, 1.2], hi: [0.8, 0.8] }); };
 const CLOTH = "M240,38 C262,30 282,46 306,38 V78 C282,86 262,70 240,78 Z";
 const FOLDS = "M266,38 C274,42 280,45 288,44 C285,56 285,70 290,84 C282,80 276,76 268,74 C273,62 272,50 266,38 Z";
 function cloth(D, d, mat, inner = "", folds = FOLDS, L = 2) {
@@ -243,18 +243,18 @@ function tags(L) {
 }
 function compass(L) {
   const D = new Draw(L);
-  D.add(cordLine("M352,230 C368,240 388,238 408,226", "@leather", 3.6, L));
-  D.part("M406,222 a6,6 0 1 0 12,0 a6,6 0 1 0 -12,0 Z M409,222 a3,3 0 1 1 6,0 a3,3 0 1 1 -6,0 Z", "brass", { lo: [0.8, 0.8] });
-  D.part(circle(420, 250, 27), "brass", { lo: [2.6, 3], hi: [1.8, 1.8] });
-  D.add(`<circle cx="420" cy="250" r="20" fill="@cream"/>`);
-  if (L >= 1) D.add(`<path d="M420,231 a19,19 0 0 0 -17,10" fill="none" stroke="@cream.lo" stroke-width="2.4"/>` + [0, 90, 180, 270].map((a) => { const [x0, y0] = pol(420, 250, 19.6, a), [x1, y1] = pol(420, 250, 15.4, a); return `<path d="M${f(x0)},${f(y0)} L${f(x1)},${f(y1)}" stroke="@brass.dk" stroke-width="2"/>`; }).join(""));
-  D.add(`<path d="M420,233 L425,250 L415,250 Z" fill="@signal"/><path d="M420,267 L425,250 L415,250 Z" fill="@ribbonBlack"/><circle cx="420" cy="250" r="2.4" fill="@brass.dk"/>`);
+  D.add(cordLine("M352,232 C368,244 390,244 410,236", "@leather", 3.6, L));
+  D.part("M406,232 a6,6 0 1 0 12,0 a6,6 0 1 0 -12,0 Z M409,232 a3,3 0 1 1 6,0 a3,3 0 1 1 -6,0 Z", "brass", { lo: [0.8, 0.8] });
+  D.part(circle(422, 255, 27), "brass", { lo: [2.6, 3], hi: [1.8, 1.8] });
+  D.add(`<circle cx="422" cy="255" r="20" fill="@cream"/>`);
+  if (L >= 1) D.add(`<path d="M422,236 a19,19 0 0 0 -17,10" fill="none" stroke="@cream.lo" stroke-width="2.4"/>` + [0, 90, 180, 270].map((a) => { const [x0, y0] = pol(422, 255, 19.6, a), [x1, y1] = pol(422, 255, 15.4, a); return `<path d="M${f(x0)},${f(y0)} L${f(x1)},${f(y1)}" stroke="@brass.dk" stroke-width="2"/>`; }).join(""));
+  D.add(`<path d="M422,238 L427,255 L417,255 Z" fill="@signal"/><path d="M422,272 L427,255 L417,255 Z" fill="@ribbonBlack"/><circle cx="422" cy="255" r="2.4" fill="@brass.dk"/>`);
   return D.out();
 }
 function scarf(L) {
   const D = new Draw(L);
   const scarfD = "M312,234 C340,250 382,252 418,230 L423,250 C386,274 336,272 306,254 Z";
-  for (const t of ["M352,258 L340,288 L354,286 L365,262 Z", "M366,262 L376,290 L390,284 L376,258 Z"]) D.part(t, "olive", { lo: [1.4, 1.4] });
+  for (const t of ["M352,258 L341,282 L354,281 L365,262 Z", "M366,262 L376,283 L389,279 L376,258 Z"]) D.part(t, "olive", { lo: [1.4, 1.4] });
   D.part(scarfD, "olive", { lo: [1.6, 2.6], hi: [1.2, 1.2] });
   if (L >= 1) D.add(`<path d="M318,246 C344,258 382,258 414,242" fill="none" stroke="@olive.lo" stroke-width="2" stroke-linecap="round"/>`);
   D.part(circle(362, 258, 8.4), "olive", { lo: [1.4, 1.6], hi: [1, 1] });
@@ -291,5 +291,5 @@ const G = [
 export const ITEMS = G.map(([id, file, name, tier, layer, draw, season, note, redraw]) => ({
   id, file, name, tier, family: id.startsWith("back") ? "back" : id.startsWith("neck") ? "neck" : "flag", season, note, layer,
   today: redraw ? { gear: [redraw] } : null,
-  worn: (L) => wear({ L, [layer]: [draw(L)] }), piece: draw,
+  worn: (L, th, who, size, headRef) => wearOn({ L, th, who, size, headRef, [layer]: draw(L) }), piece: draw,
 }));
