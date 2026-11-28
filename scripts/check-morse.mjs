@@ -77,7 +77,7 @@ console.log("\n## A2. The bar's address, and the shell");
   chk(JSON.stringify(morseFromParams(new URLSearchParams("mode=morse&morse=nope&how=hear&speed=7"))) === JSON.stringify({ morse: "words", how: "hear", speed: 10 }), "an address is read back to the choices, and what is not one is the start's");
   const shell = pageSource("src/_includes/partials/practice/typing-shell.njk");
   chk(/data-morse-what=/.test(shell) && /data-morse-how=/.test(shell) && /id="tt-morse-speed"/.test(shell) && /for v in puzzleBar\.morse\.speeds/.test(shell) && /data-group="morse-options"[^>]*data-for="puzzle"/.test(shell), "the shell has what the code is for and how it is shown or played in the bar, and the speed under Options");
-  chk(/data-group="pick" data-for="seq quiz puzzle"/.test(shell), "the mode button is there for the mode");
+  chk(/data-group="pick" data-for="[^"]*seq quiz puzzle"/.test(shell), "the mode button is there for the mode");
 }
 
 if (B) {

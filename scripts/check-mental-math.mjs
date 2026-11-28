@@ -160,7 +160,8 @@ console.log("\n## A2. The bar's address, and the shell");
   const shell = pageSource("src/_includes/partials/practice/typing-shell.njk");
   chk(/for o in puzzleBar\.ops/.test(shell) && /data-math-op=/.test(shell) && /data-math-secs=/.test(shell) && /for s in puzzleBar\.seconds/.test(shell), "the shell has the operations and the seconds in the bar");
   chk(/id="tt-math-size"/.test(shell) && /id="tt-math-neg"/.test(shell) && /id="tt-math-count"/.test(shell) && /for n in puzzleBar\.problems/.test(shell) && /data-group="math-options"[^>]*data-for="puzzle"/.test(shell), "and the size, below zero and the length in problems under Options");
-  chk(/data-group="pick" data-for="seq quiz puzzle"/.test(shell) && /data-group="options" data-for="[^"]*puzzle"/.test(shell), "the mode button and Options are there for the mode");
+  /* Release 187 (the owner's screenshots of November 28, 2026): the Mode row is in the sheet for every test, so its data-for lists the eight tests before the three modes. */
+  chk(/data-group="pick" data-for="[^"]*seq quiz puzzle"/.test(shell) && /data-group="options" data-for="[^"]*puzzle"/.test(shell), "the mode button and Options are there for the mode");
   const boot = pageSource("src/assets/js/pages/practice-boot.js");
   chk(/preferences\.mentalMath = normalChoices/.test(boot) && /function takeKeptMath/.test(boot) && /Choose at least one operation, then start again\./.test(boot), "practice-boot.js keeps the choices through updateActive and normalChoices, reads them back, and refuses a run with no operation");
   chk(/puzzle\.owns\(state\.mode\) && !puzzleBarTest\(\)\) \{ place = "more modes"/.test(boot), "Back to more modes is gone where the bar names the mode");

@@ -522,8 +522,20 @@ for (const path of ["/", "/practice/"]) {
     return { open: s.open, inside: !!s.querySelector("#tt-mode-bar"), rows: opts.length, minH: Math.min(...opts.map((o) => o.getBoundingClientRect().height)), bottom: Math.round(s.getBoundingClientRect().bottom), vh: innerHeight, expanded: document.getElementById("tt-mode-summary").getAttribute("aria-expanded") };
   });
   chk(sheet.open && sheet.inside && sheet.expanded === "true", "E. the button opens the sheet with the mode bar in it", JSON.stringify(sheet));
-  chk(sheet.rows >= 10 && sheet.minH >= 44 && Math.abs(sheet.bottom - sheet.vh) <= 2, "E. large rows, rising from the bottom", JSON.stringify(sheet));
-  await p.tap('#tt-mode-sheet [data-mode="words"]');
+  /* Release 187 (the owner's screenshots of November 28, 2026): the sheet
+     holds the Mode row, not the grid of eight tests, so the visible
+     rows are the Mode button and the time's choices, not ten or more. */
+  chk(sheet.rows >= 5 && sheet.minH >= 44 && Math.abs(sheet.bottom - sheet.vh) <= 2, "E. large rows, rising from the bottom", JSON.stringify(sheet));
+  const r187 = await p.evaluate(() => {
+    const s = document.getElementById("tt-mode-sheet");
+    const pick = s.querySelector("#tt-mode-pick"), grid = s.querySelector('[data-group="mode"]');
+    return { pick: !!pick && pick.offsetParent !== null, name: pick ? pick.querySelector("#tt-mode-pick-name").textContent : "", grid: !!grid && getComputedStyle(grid).display !== "none" };
+  });
+  chk(r187.pick && r187.name === "Time" && !r187.grid, "E. release 187: the sheet's first choice is the Mode row, naming the test, and no grid of tests", JSON.stringify(r187));
+  /* Release 187: a test is chosen from the Mode row's panel. */
+  await p.tap("#tt-mode-sheet #tt-mode-pick");
+  await p.waitForTimeout(150);
+  await p.tap('#tt-mode-sheet [data-mode-row="words"]');
   await p.waitForTimeout(700);
   await ready(p);
   chk(!(await isOpen()) && (await query(p)).mode === "words" && await p.evaluate(() => document.getElementById("tt-mode-summary-text").textContent) === "Words · 25", "E. a choice closes it, starts that test, and the button says so", JSON.stringify(await query(p)));
@@ -873,7 +885,8 @@ for (const path of ["/", "/practice/"]) {
         continue;
       }
       if (e.tagName === "SELECT" || e.tagName === "A") continue;
-      const label = e.querySelector(".glist__label") || (e.classList.contains("mode-bar__opt") ? e : null);
+      /* The Mode row (release 187): its name is the label, beside "Mode" and the chevron. */
+      const label = e.querySelector(".glist__label") || e.querySelector(".mode-pick__name") || (e.classList.contains("mode-bar__opt") ? e : null);
       if (!label) continue;
       const range = document.createRange();
       range.selectNodeContents(label);
@@ -895,7 +908,7 @@ for (const path of ["/", "/practice/"]) {
       if (hs.size > 1 || ws.size > 1 || lefts.size > cols) uneven.push(`${g.dataset.for || g.parentNode.dataset.group || g.dataset.group}: h ${[...hs]}, w ${[...ws]}, ${lefts.size} lefts in ${cols} columns`);
     }
     const rows = new Set([...s.querySelectorAll(".mode-bar__opt")].filter(seen).map((e) => Math.round(e.getBoundingClientRect().top)));
-    const checked = [...s.querySelectorAll('[role="radiogroup"]')].filter(seen).map((g) => {
+    const checked = [...s.querySelectorAll('[role="radiogroup"], .mode-bar__cluster')].filter(seen).filter((g) => g.querySelector('[role="radio"]')).map((g) => {
       const on = g.querySelector('[aria-checked="true"]'), off = g.querySelector('[aria-checked="false"]');
       return !!on && (!off || getComputedStyle(on).backgroundColor !== getComputedStyle(off).backgroundColor);
     });
@@ -942,11 +955,12 @@ for (const path of ["/", "/practice/"]) {
         chk(m.top.title <= 40 && m.top.close[0] <= 32 && m.top.close[1] >= 44 && m.top.close[2] >= 44, `${tag}: its title and a 44 px Close at its top`, JSON.stringify(m.top));
         chk(m.small.length === 0, `${tag}: every target is 44 px or more`, m.small.join(", "));
         chk(m.cut.length === 0, `${tag}: no label wraps or is cut`, m.cut.join(", "));
-        chk(m.uneven.length === 0 && (url.includes("lesson") || m.grids >= 2), `${tag}: each grid's buttons are one size, in columns`, JSON.stringify({ grids: m.grids, uneven: m.uneven }));
-        if (!url.includes("lesson")) chk(m.rows === (url.includes("zen") ? 2 : url.includes("quote") || url.includes("dictionary") ? 4 : 3) && m.checked.length >= 1 && m.checked.every(Boolean), `${tag}: the modes two rows of four, the lengths under them, the current choice marked`, JSON.stringify({ rows: m.rows, checked: m.checked }));
+        chk(m.uneven.length === 0 && (url.includes("lesson") || m.grids >= 1), `${tag}: each grid's buttons are one size, in columns`, JSON.stringify({ grids: m.grids, uneven: m.uneven }));
+        if (!url.includes("lesson")) chk(/* Release 187 (the owner's screenshots of November 28, 2026): the Mode row first, then the lengths; the grid of tests is not in the sheet. */
+          m.rows === (url.includes("zen") ? 1 : url.includes("quote") || url.includes("dictionary") ? 3 : 2) && (url.includes("zen") || m.checked.length >= 1) && m.checked.every(Boolean), `${tag}: the Mode row first, the lengths under it, the current choice marked`, JSON.stringify({ rows: m.rows, checked: m.checked }));
         if (!pins && url.includes("time")) {
-          const focus = await p.evaluate(() => { const a = document.activeElement; return { inside: !!a && !!a.closest("#tt-mode-sheet"), checked: a && a.getAttribute("aria-checked"), mode: a && a.dataset.mode }; });
-          chk(focus.inside && focus.checked === "true" && focus.mode === "time", `${tag}: focus moves to the current mode`, JSON.stringify(focus));
+          const focus = await p.evaluate(() => { const a = document.activeElement; return { inside: !!a && !!a.closest("#tt-mode-sheet"), id: a && a.id }; });
+          chk(focus.inside && focus.id === "tt-mode-pick", `${tag}: focus moves to the Mode row (release 187)`, JSON.stringify(focus));
         }
         await p.keyboard.press("Escape");
         await p.waitForTimeout(400);

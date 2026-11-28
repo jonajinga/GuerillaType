@@ -202,10 +202,19 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 /* Four to a row: the first four tests, then Dictionary (release 90, the
    fifth) and the three kinds of practice (release 82 brought Dialogue,
    the fourth test). */
-.mode-sheet .mode-bar__group[data-group="mode"]{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:var(--space-1)}
+/* Release 187 (the owner's screenshots of November 28, 2026): the grid
+   of the eight tests is not shown in the sheet. The Mode row opens the
+   panel of every mode, the tests first (shell/mode-pick.njk). */
+.mode-sheet .mode-bar:not([data-mode=""]) > .mode-bar__group[data-group="mode"]{display:none}
+/* A lesson, a book or a drill (no mode of the panel) keeps the grid, and
+   has no Mode row, since the row would have no name to show. */
+.mode-sheet .mode-bar[data-mode=""] > .mode-pick{display:none}
+.mode-sheet .mode-bar[data-mode=""] > .mode-bar__group[data-group="mode"]{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:var(--space-1)}
 .mode-sheet :is(.mode-bar__group[data-group="mode"],.mode-bar__cluster){position:relative;margin-top:1.625rem;padding:4px;border-radius:calc(var(--radius) * 1.25);background:var(--bg-2)}
 .mode-sheet .mode-bar__cluster[data-for="quote"]{grid-template-columns:repeat(auto-fit, minmax(5.5rem, 1fr))}
 /* Dialogue's four lengths on one row, as the modes are. */
+/* A quiz's choices: two to a row, each label whole (release 187). */
+.mode-sheet .mode-bar__cluster[data-for="quiz"]{grid-template-columns:repeat(auto-fit, minmax(9rem, 1fr))}
 .mode-sheet .mode-bar__cluster[data-for="dialogue"]{grid-template-columns:repeat(4, minmax(0, 1fr))}
 /* Dictionary's today and four lengths, as a quote's five. */
 .mode-sheet .mode-bar__cluster[data-for="dictionary"]{grid-template-columns:repeat(auto-fit, minmax(5.5rem, 1fr))}
