@@ -370,6 +370,28 @@ export function ledgerOf(profile, now = new Date()) {
   return { earned, drops, bought, sold, quarters, earnedTotal, spentTotal, soldTotal, traded, balance: Math.max(0, earnedTotal - spentTotal + traded + soldTotal), fresh };
 }
 
+/* What one run added to the purse (release 201): `before` and `after`
+   are ledgerOf's answers on either side of the run. Returns { n, reason }
+   or null for a run that earned nothing. Several at once add up, and the
+   reason is the first of them: a daily mission, then a weekly one, a
+   monthly one, an annual one, the week's campaign, a drop. */
+const COIN_REASONS = Object.freeze({
+  daily: "for today's mission", weekly: "for this week's mission", monthly: "for this month's mission",
+  annual: "for this year's mission", campaign: "for this week's campaign", drop: "from a drop",
+});
+export function coinsEarned(before, after) {
+  if (!before || !after) return null;
+  const had = new Set(before.earned.map((e) => e.id));
+  const hadDrop = new Set(before.drops.map((d) => d.day));
+  const gained = after.earned.filter((e) => !had.has(e.id));
+  const dropped = after.drops.filter((d) => !hadDrop.has(d.day));
+  const n = gained.reduce((a, e) => a + e.coins, 0) + dropped.reduce((a, d) => a + d.coins, 0);
+  if (!(n > 0)) return null;
+  const order = ["daily", "weekly", "monthly", "annual", "campaign"];
+  const kind = order.find((k) => gained.some((e) => e.kind === k)) || "drop";
+  return { n, reason: COIN_REASONS[kind] };
+}
+
 export const owns = (profile, id) => heldOf(depotOf(profile), featsEarned(profile)).has(id);
 export const ownedIds = (profile) => [...heldOf(depotOf(profile), featsEarned(profile))];
 

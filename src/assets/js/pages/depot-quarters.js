@@ -42,7 +42,7 @@ export async function mountQuarters(ctx) {
           + `<span class="depot-card__art qart" aria-hidden="true">${art(t.id)}</span>`
           + `<span class="depot-card__name">${htmlEscape(t.name)}</span>`
           + `<span class="depot-card__meta"><span class="depot-grade">${ctx.mark(t.grade)}<span>${GRADE_NAMES[t.grade]}</span></span>`
-          + `<span class="depot-price">${ctx.mark("coin")}<span>${n(price)}<span class="visually-hidden"> GuerillaCoin</span></span></span></span>`
+          + `<span class="depot-price">${ctx.mark("coin")}<span>${n(price)}</span></span></span>`
           + action + `</li>`;
       }).join("");
       return `<section class="depot-group" aria-labelledby="depot-q-${pl.id}-h"><h3 class="glist__title" id="depot-q-${pl.id}-h">${htmlEscape(pl.name)}</h3>`

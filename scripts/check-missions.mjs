@@ -433,6 +433,15 @@ if (B && built) {
       });
       chk(note && /^Daily mission done(: \d of 7 days this week| and weekly missions done|\. Campaign complete)?\.?/.test(note.text) && note.href === "/you/missions/" && note.lines <= 1,
         `the card (task ${t.t} ${n}): one line, linking to Missions`, JSON.stringify(note));
+      /* Release 201 (the owner's approval of 28 November 2026): a run that raises the coin balance shows one line under the numbers, the coin drawing, "+N" and the reason, in both builds. */
+      const coin = await p.evaluate(() => {
+        const el = document.getElementById("tt-coins");
+        if (!el) return null;
+        const img = el.querySelector('svg[role="img"]');
+        return { text: el.textContent.replace(/\s+/g, " ").trim(), name: img && img.getAttribute("aria-label"), word: /GuerillaCoin/.test(el.textContent), one: el.getBoundingClientRect().height < 40 };
+      });
+      chk(coin && /^\+\d+ for (today's mission|this week's (mission|campaign))|^\+\d+ from a drop/.test(coin.text) && coin.name === "GuerillaCoin" && !coin.word && coin.one,
+        `the card (task ${t.t} ${n}): the coin line, with the drawing named GuerillaCoin and no word`, JSON.stringify(coin));
       await shot(p, `results-card-390-light${API ? "" : "-no-accounts"}`);
       if (SHOTS) {
         /* The same card at 1440 px, and both in the dark theme. */
@@ -457,6 +466,7 @@ if (B && built) {
       await p.waitForTimeout(400);
       const again = await p.evaluate(() => document.getElementById("tt-mission-note"));
       chk(again === null, "the next run, which completes nothing new, has no line");
+      chk(await p.evaluate(() => !document.getElementById("tt-coins")), "and no coin line: a run that earns nothing shows nothing");
     }
     await ctx.close();
   }

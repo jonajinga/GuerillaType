@@ -82,7 +82,7 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    waiting now. 201 and 202 (orders 223 and 224) are built on their own
    branches beside 203, Friends and Discover (November 29, 2026); each
    takes itself off with its entry. */
-const WAITING = [201, 202];
+const WAITING = [202];
 
 /* Releases that never get a public entry: 77, the owner's desk designed
    again, is the owner's own tool, and the desk stays off the public site

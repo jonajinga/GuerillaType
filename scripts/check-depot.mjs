@@ -558,7 +558,7 @@ if (B && built) {
   for (const reduced of [true, false]) {
     for (const [theme, width] of reduced ? [["light", 390], ["dark", 1440]] : [["dark", 390], ["light", 1440]]) {
       const { ctx, p } = await open("/practice/?mode=words&words=25", { width, theme, reduced, seedWith: { runsToday: 0 } });
-      if (!reduced) await p.evaluate(() => { window.__ttDrop = true; });
+      if (!reduced) await p.evaluate(() => { window.__ttDrop = true; window.__ttCoin = true; });
       await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 30000 });
       await p.waitForFunction(() => window.__tt && window.__tt.target && !/^Loading/.test(document.getElementById("tt-hint").textContent), null, { timeout: 60000 });
       await p.click(".tt-stage").catch(() => {});
@@ -573,9 +573,18 @@ if (B && built) {
         const day = Object.keys((getActive().depot || {}).drops || {});
         return el ? { text: el.textContent.trim(), open: el.dataset.open, coins: Number(el.dataset.coins), animated: !!window.__ttDropAnimated, hidden: el.querySelector(".drop-crate").getAttribute("aria-hidden"), href: el.querySelector("a").getAttribute("href"), kept: day.length, n: getActive().depot.drops[day[0]].n, balance: d.ledgerOf(getActive()).drops.length } : null;
       });
-      chk(drop && /^Supply drop: \d+ GuerillaCoin\. Supply Depot$/.test(drop.text) && drop.coins >= 5 && drop.coins <= 25 && drop.kept === 1 && drop.n === drop.coins && drop.hidden === "true" && drop.href === "/you/depot/",
+      chk(drop && /^Supply drop: \d+\. Supply Depot$/.test(drop.text) && drop.coins >= 5 && drop.coins <= 25 && drop.kept === 1 && drop.n === drop.coins && drop.hidden === "true" && drop.href === "/you/depot/",
         `the card (${theme}, ${width} px): a supply drop's line, its coins kept once, the crate hidden from a screen reader`, JSON.stringify(drop));
       chk(drop && drop.open === "true" && drop.animated === !reduced, reduced ? "with reduced motion the crate is drawn open, and nothing moves" : "with motion, anime.js opens the crate", JSON.stringify(drop));
+      /* Release 201 (the owner's approval of 28 November 2026): the run raised the coin balance, so one line under the numbers shows the coin drawing, "+N" and why; with motion anime.js plays it, with reduced motion it is shown at once, still. */
+      const coin = await p.evaluate(() => {
+        const el = document.getElementById("tt-coins");
+        if (!el) return null;
+        const img = el.querySelector('svg[role="img"]');
+        return { text: el.textContent.replace(/\s+/g, " ").trim(), name: img && img.getAttribute("aria-label"), animated: !!window.__ttCoinAnimated, opacity: el.style.opacity, n: Number(el.dataset.coins) };
+      });
+      chk(coin && /^\+\d+ (from a drop|for today's mission|for this week's (mission|campaign))$/.test(coin.text) && coin.name === "GuerillaCoin" && coin.n >= 5 && coin.opacity === "" && coin.animated === !reduced,
+        reduced ? "with reduced motion the coin line is shown at once, still" : "the coin line: the drawing named GuerillaCoin, +N and why, played with anime.js", JSON.stringify(coin));
       await shot(p, `drop-${width}-${theme}${reduced ? "-reduced" : ""}`);
       if (reduced && width === 390) {
         /* A second good run the same day brings none. */

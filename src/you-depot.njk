@@ -31,7 +31,7 @@
   <section class="depot-me" aria-labelledby="depot-me-h">
     <h2 class="visually-hidden" id="depot-me-h">Your GuerillaCoin</h2>
     <div class="depot-me__pic" data-depot-me aria-hidden="true"></div>
-    <p class="depot-purse__count">{{ depotArt.coin(36) | safe }}<span class="depot-purse__num" data-depot-balance>0</span><span class="depot-purse__unit">GuerillaCoin</span></p>
+    <p class="depot-purse__count">{{ depotArt.coin(36, "GuerillaCoin") | safe }}<span class="depot-purse__num" data-depot-balance>0</span></p>
     <p class="depot-me__line" data-depot-line>Press an item to try it on.</p>
   </section>
 
@@ -70,7 +70,7 @@
       place in ISO 3166-1, too many for cards, so it opens a sheet to find
       them in. The count is the list's own. (pages/depot-page.js) -#}
   <template id="depot-marks">
-    <span data-mark="coin">{{ depotArt.coin(16) | safe }}</span>
+    <span data-mark="coin">{{ depotArt.coin(16, "GuerillaCoin") | safe }}</span>
     <span data-mark="standard">{{ depotArt.grade("standard") | safe }}</span>
     <span data-mark="rare">{{ depotArt.grade("rare") | safe }}</span>
     <span data-mark="unique">{{ depotArt.grade("unique") | safe }}</span>

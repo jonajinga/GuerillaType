@@ -34,7 +34,7 @@
 
   <div id="account-signed-in" class="glist trading-body" hidden>
     {% call apple.tiles({ cls: "trading-tiles", id: "trading-tiles" }) %}
-      {{ apple.tile("GuerillaCoin", '<span data-trading-coins>0</span>', "", '<a href="/you/depot/">Supply Depot</a>') }}
+      {{ apple.tile("Your coins", depotArt.coin(24, "GuerillaCoin") + '<span data-trading-coins>0</span>', "", '<a href="/you/depot/">Supply Depot</a>') }}
       {{ apple.tile("Your listings", '<span data-trading-open>0</span>', "", '<span data-trading-cap>of ' + tradingRules.cap + ' open</span>') }}
       {{ apple.tile("Offers to you", '<span data-trading-to-me-count>0</span>', "", '<span data-trading-to-me-sub>&nbsp;</span>') }}
     {% endcall %}
@@ -88,7 +88,7 @@
 
   {#- The marks rows and sheets copy (pages/trading-post-page.js). -#}
   <template id="trading-marks">
-    <span data-mark="coin">{{ depotArt.coin(16) | safe }}</span>
+    <span data-mark="coin">{{ depotArt.coin(16, "GuerillaCoin") | safe }}</span>
     {%- for g in tradingRules.grades %}
     <span data-mark="{{ g.id }}">{{ depotArt.grade(g.id, 14) | safe }}</span>
     {%- endfor %}

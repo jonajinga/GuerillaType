@@ -121,7 +121,7 @@ const firstScreen = (p) => p.evaluate(() => {
       speed: box(document.querySelector("#tt-results .results__title-num")),
       accuracy: box(metric("accuracy")),
       "raw speed": box(metric("raw speed")),
-      mistakes: box(metric("mistakes?")),
+      time: box(metric("time")),
       chart: box(document.querySelector("#results-speed .run-detail__chart")),
       ...Object.fromEntries(buttons.map((b, i) => [`button ${i + 1}`, box(b)])),
       More: box(document.getElementById("tt-card-more")),
@@ -140,7 +140,8 @@ const firstScreen = (p) => p.evaluate(() => {
     speedText: (document.querySelector("#tt-results .results__title-num") || {}).textContent,
     accText: (metric("accuracy")?.querySelector(".results__value") || {}).textContent,
     rawText: (metric("raw speed")?.querySelector(".results__value") || {}).textContent,
-    errText: (metric("mistakes?")?.querySelector(".results__value") || {}).textContent,
+    errText: (metric("time")?.querySelector(".results__value") || {}).textContent,
+    inDetails: (() => { const row = document.getElementById("results-errors-row"); return row ? { first: row === document.querySelector("#results-detail > .results__row"), text: row.textContent.replace(/\s+/g, " ").trim() } : null; })(),
     /* The offer of an account under a good run (release 106, accounts
        on, signed out, once a week) is not the card's own: the card is
        measured above it. */
@@ -214,8 +215,11 @@ for (const size of [
   chk(!!setupLine && setupLine.top >= s.floor - 1 && setupLine.bottom <= s.vh + 1 && setupLine.h <= setupLine.fs * 2.2 && !!s.parts.speed && setupLine.bottom <= s.parts.speed.top + 1, `A. ${size.name}: on one line, over the speed, on the first screen`, JSON.stringify([setupLine, s.parts.speed]));
   const kept = await p.evaluate(async () => { const r = ((await import("/assets/js/profiles.js")).getActive().sessions || [])[0] || {}; return { rule: r.rule, extras: r.extras || null, lang: r.lang, layout: r.layout }; });
   chk(kept.rule === "standard" && kept.extras === null && kept.lang === "en-1k" && !!kept.layout, `A. ${size.name}: and the run keeps its setup: standard rules, no extras, its list and layout`, JSON.stringify(kept));
-  chk(/^\d+$/.test(s.speedText || "") && /^\d+%$/.test(s.accText || "") && /^\d+$/.test(s.rawText || "") && /^\d+$/.test(s.errText || ""),
-    `A. ${size.name}: speed, accuracy, raw speed and mistakes read as numbers`, JSON.stringify([s.speedText, s.accText, s.rawText, s.errText]));
+  chk(/^\d+$/.test(s.speedText || "") && /^\d+%$/.test(s.accText || "") && /^\d+$/.test(s.rawText || "") && /^(\d+ min )?\d+(\.\d)?s$|^\d+ min$|^\d+ h/.test(s.errText || ""),
+    `A. ${size.name}: speed, accuracy, raw speed and time read as numbers (time in the site's own format)`, JSON.stringify([s.speedText, s.accText, s.rawText, s.errText]));
+  /* Release 201 (the owner's approval of 28 November 2026): time takes
+     mistakes' place under the speed; Mistakes is the first row of More about this run. */
+  chk(!!s.inDetails && s.inDetails.first && /^Mistakes \d+ ?mistakes?$/.test(s.inDetails.text), `A. ${size.name}: Mistakes is the first row of More about this run`, JSON.stringify(s.inDetails));
   chk(s.cardH <= s.vh, `B. ${size.name}: with Details closed the card (above any offer of an account) is no taller than the window`, `${Math.round(s.cardH)} of ${s.vh}`);
   chk(s.detailsOpen === false && s.detailsDrawn === false, `E. ${size.name}: Details is closed for a new visitor`, JSON.stringify([s.detailsOpen, s.detailsDrawn]));
 
@@ -257,6 +261,18 @@ for (const size of [
   });
   chk(pb.prs === 1 && pb.inHead && pb.text === "New personal best", `D. ${size.name}: a first run's personal best is said in the line over the speed`, JSON.stringify(pb));
   chk(pb.sayings === 1, `D. ${size.name}: and said once`, String(pb.sayings));
+  /* The owner, November 29, 2026: the personal best has its own line above the test's name, both over the speed; the page order is the picture order. */
+  const above = await p.evaluate(() => {
+    const card = document.getElementById("tt-results");
+    const pr = card.querySelector(".results__pr"), name = card.querySelector("#tt-setup-line"), big = card.querySelector(".results__title");
+    if (!pr || !name || !big) return null;
+    const r = (e) => e.getBoundingClientRect();
+    const line = pr.closest(".results__lead");
+    return { lineAlone: line !== name.closest(".results__lead"), best: r(pr).bottom <= r(name).top + 1, name: r(name).bottom <= r(big).top + 1,
+      dom: !!(pr.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(name.compareDocumentPosition(big) & Node.DOCUMENT_POSITION_FOLLOWING),
+      cut: document.documentElement.scrollWidth - innerWidth, inside: r(pr).left >= 0 && r(pr).right <= innerWidth };
+  });
+  chk(above && above.lineAlone && above.best && above.name && above.dom && above.cut <= 0 && above.inside, `D. ${size.name}: the personal best is on a line above the test's name, both above the speed, in that order, nothing cut off`, JSON.stringify(above));
 
   // ── Details, opened ──────────────────────────────────────────────
   chk(await p.evaluate(() => { const d = document.getElementById("tt-results-details"), sm = d.querySelector("summary"); return d.getBoundingClientRect().height < 64 && sm.getBoundingClientRect().height >= 44 && sm.textContent.trim() === "More about this run"; }), `E. ${size.name}: closed, Details is one line, More about this run, 44 px tall`);
@@ -519,8 +535,8 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
 
   const t1 = await typeRun(p);
   const st = await shape();
-  chk(st.layout === "standard" && st.title === "speed" && JSON.stringify(st.side) === '["accuracy","raw","errors"]' && st.numbers.length === 0 && st.pbInHead,
-    `L. ${size.name}: a new profile's card is Standard, the board's card: the speed very large, accuracy, raw speed and mistakes under it, the personal best over it`, JSON.stringify(st));
+  chk(st.layout === "standard" && st.title === "speed" && JSON.stringify(st.side) === '["accuracy","raw","time"]' && st.numbers.length === 0 && st.pbInHead,
+    `L. ${size.name}: a new profile's card is Standard, the board's card: the speed very large, accuracy, raw speed and time under it, the personal best over it`, JSON.stringify(st));
   chk(JSON.stringify(st.parts) === '["chart","actions","details"]', `L. ${size.name}: then the chart, the actions and Details`, JSON.stringify(st.parts));
   chk(st.edit === "/settings/#results-card" && st.editName === "Edit this card", `L. ${size.name}: the card has Edit this card, in More, which opens its layout in Settings`, JSON.stringify([st.edit, st.editName]));
 
@@ -632,7 +648,9 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
     const d = (getActive().daily || {})[todayIso()] || {};
     const shown = (el) => !!el && !el.closest("[hidden]");
     const metrics = [...document.querySelectorAll("#tt-results .results__metric")].filter(shown);
-    const m = metrics.find((x) => x.querySelector(".results__label")?.textContent.trim() === "time");
+    const timeOnes = metrics.filter((x) => x.querySelector(".results__label")?.textContent.trim() === "time");
+    /* Release 201: Standard shows the time under the speed with no line under it, and keeps the time typed today in Details. */
+    const m = timeOnes.find((x) => x.querySelector(".results__today")) || timeOnes[0];
     const acc = metrics.find((x) => x.querySelector(".results__label")?.textContent.trim() === "accuracy");
     const sub = m && m.querySelector(".results__today");
     const top = (el) => el ? Math.round(el.getBoundingClientRect().top) : null;

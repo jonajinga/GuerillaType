@@ -399,8 +399,9 @@ import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor
 import { wordEffectOf, wordEffectOnOf } from "../engine/word-effects.js";
 import { goalToday, mountGoalLine, typedTodayText } from "../engine/daily-goal.js";
 import { doneIds as missionsDone, missionLine } from "../engine/missions.js";
-import { dropFor, withDrop } from "../engine/depot.js";
+import { dropFor, withDrop, ledgerOf, coinsEarned } from "../engine/depot.js";
 import { crateSvg, openDrop } from "../fx/supply-drop.js";
+import { coinLine, coinMark, playCoinLine } from "../fx/coin-line.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
 import { speedUnit, speedValue, speedText, preciseValue, inUnit, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES } from "../util/speed-unit.js";
@@ -2957,12 +2958,39 @@ function saveLettersRun() {
   });
   return out;
 }
+/* The person who typed it (social/run-who.js), drawn ahead of the card
+   so the card never waits for it: when a test starts, and again when the
+   profile or the sign-in changes. Accounts builds only. */
+let whoNow = null;
+function warmWho() {
+  if (!document.querySelector('meta[name="gt-api"]')) return;
+  import("../social/run-who.js").then((m) => m.whoLine()).then((n) => { whoNow = n; }).catch(() => { whoNow = null; });
+}
+window.addEventListener("gt:account", warmWho);
+window.addEventListener("gt:picture", warmWho);
+window.addEventListener("gt:outfit", warmWho);
+/* An amount of coins: the coin drawing and the number (the owner, 28
+   November 2026: every amount of GuerillaCoin shows the drawing, never
+   the word). The drawing is named GuerillaCoin for a screen reader. */
+function coinFigure(n) {
+  const mark = coinMark();
+  const svg = mark ? mark.outerHTML : "";
+  return `<span class="results__coins">${svg}<span>${Number(n).toLocaleString("en-US")}</span></span>`;
+}
 /* A letter in words a screen reader says plainly: "e", "é", "ß". */
 const letterSaid = (ch) => spokenKey(ch);
 /* The strip of letters under the text and on the card: each letter,
    open, the focus or still to come, with a bar for its confidence. The
    strip is drawn for the eye; `said` is the same in words. */
-function lettersStrip(rows, { card = false, rtl: rtlRun = false } = {}) {
+/* Rows of equal length: the fewest that fit 360 px, 13 letters across at
+   the most, and the column count worked out from how many there are (26
+   letters are two rows of 13). */
+const LETTER_COLS_MAX = 13;
+function letterColumns(n) {
+  const rows = Math.max(1, Math.ceil(n / LETTER_COLS_MAX));
+  return Math.max(1, Math.ceil(n / rows));
+}
+function lettersStrip(rows, { card = false, cols = 0, rtl: rtlRun = false } = {}) {
   const items = rows.map((r) => {
     const conf = r.conf == null ? 0 : r.conf;
     const speed = r.wpm == null ? "" : sp(r.wpm);
@@ -2972,7 +3000,7 @@ function lettersStrip(rows, { card = false, rtl: rtlRun = false } = {}) {
   /* Arabic and Hebrew letters run right to left, the first at the right,
      and so do the later stages' keys of a run in those languages. */
   const rtl = rtlRun || (rows.length && /[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(rows[0].ch)) ? ' dir="rtl"' : "";
-  return `<span class="letter-strip${card ? " letter-strip--card" : ""}"${rtl} aria-hidden="true">${items}</span>`;
+  return `<span class="letter-strip${card ? " letter-strip--card" : ""}"${rtl}${cols ? ` style="--cols:${cols}"` : ""} aria-hidden="true">${items}</span>`;
 }
 /* The letters in words: which are unlocked, the focus, how many are
    still locked. */
@@ -3013,7 +3041,7 @@ function lettersCaption() {
 /* The card's part for a letter run: what opened, what is next, every
    letter with its confidence, and a table of the open ones. */
 function lettersCardHtml(out) {
-  if (!out) return "";
+  if (!out) return { block: "", detail: "" };
   /* The card shows the stage the run is in: the letters, then each
      later stage switched on (release 32). */
   const stage = out.stage || "letters";
@@ -3042,13 +3070,23 @@ function lettersCardHtml(out) {
   ].filter(Boolean).join(" ");
   const cell = (r) => (r.conf == null ? `<td colspan="3">Not enough presses yet: ${Math.round(r.n)} of ${Letters.MIN_PRESSES}</td>` : `<td class="r">${htmlEscape(sp(r.wpm))}</td><td class="r">${Math.round(r.acc)}%</td><td class="r">${Math.round(r.conf * 100)}%</td>`);
   const table = `<table class="letters-table"><caption class="sr-only">Each unlocked ${one}</caption><thead><tr><th scope="col">${one === "letter" ? "Letter" : "Key"}</th><th scope="col" class="r">Speed</th><th scope="col" class="r">Accuracy</th><th scope="col" class="r">Confidence</th></tr></thead><tbody>${open.map((r) => `<tr${r.state === "focus" ? ` class="letters-table__focus"` : ""}><th scope="row">${htmlEscape(r.ch)}${r.state === "focus" ? ` <span class="letters-table__tag">focus</span>` : ""}</th>${cell(r)}</tr>`).join("")}</tbody></table>`;
-  return `<section class="results__letters" id="tt-letters-card" aria-labelledby="tt-letters-title" data-added="${htmlEscape(out.added || "")}">
-      <h3 class="results__letters-title" id="tt-letters-title">${out.added ? `A new ${noun(out.added)}` : stage === "letters" ? "Your letters" : `Your ${many}`}</h3>
-      <p class="results__note" id="tt-letters-line">${htmlEscape(line)}</p>
-      <p class="results__note" id="tt-letters-summary">${htmlEscape(summary)}</p>
-      ${lettersStrip(rows, { card: true, rtl: !!(state._letters && dirForList(state._letters.list) === "rtl") })}<p class="sr-only">${htmlEscape(lettersSaid(rows, stage))}</p>
-      <details class="results__letters-more"><summary>Each ${one}</summary>${table}<p class="results__letters-hint">Confidence is how close a ${one} is to your target: its speed as a share of ${htmlEscape(sp(t.wpm))}, held back when its accuracy is under ${t.acc}%. <a href="/settings/#letters">Change the target</a></p></details>
+  /* One block, centered like the rest of the card (release 201; the owner's
+     approval of 28 November 2026): its title, every letter of the
+     alphabet in rows of equal length, and one short line. What the
+     "Each letter" toggle held is a row of More about this run
+     (below), closed with it. */
+  const cols = letterColumns(rows.length);
+  const keep = out.added || (focus && focus.ch) || "";
+  const short = keep ? `${iso(keep)} is in ${Letters.focusOnWord(keep, 1) ? "every word" : "every other word"} until it catches up.` : "";
+  const block = `<section class="results__letters" id="tt-letters-card" aria-labelledby="tt-letters-title" data-added="${htmlEscape(out.added || "")}">
+      <h3 class="results__letters-title" id="tt-letters-title">${out.added ? `New ${noun(out.added)}: ${htmlEscape(iso(out.added))}` : stage === "letters" ? "Your letters" : `Your ${many}`}</h3>
+      ${lettersStrip(rows, { card: true, cols, rtl: !!(state._letters && dirForList(state._letters.list) === "rtl") })}<p class="sr-only">${htmlEscape(lettersSaid(rows, stage))}</p>
+      ${short ? `<p class="results__letters-line" id="tt-letters-line">${htmlEscape(short)}</p>` : ""}
     </section>`;
+  const detail = `<p class="results__note" id="tt-letters-next">${htmlEscape(line)}</p>
+        <p class="results__note" id="tt-letters-summary">${htmlEscape(summary)}</p>
+        ${table}<p class="results__letters-hint">Confidence is how close a ${one} is to your target: its speed as a share of ${htmlEscape(sp(t.wpm))}, held back when its accuracy is under ${t.acc}%. <a href="/settings/#letters">Change the target</a></p>`;
+  return { block, detail };
 }
 
 /* This run's own keys: for each expected character, how often it came
@@ -3102,6 +3140,7 @@ function startEngine(target) {
      stale one saved a junk session when its old text or timer ran
      out. scripts/check-engine-restart.mjs holds this. */
   if (engine) engine.destroy();
+  warmWho();
   /* From here the surface is this module's: the early script in
      typing-shell.njk draws nothing more, however late its data. */
   window.__ttBooted = true;
@@ -4177,6 +4216,10 @@ function handleFinish(result) {
      the card can say in one line what the run completed. */
   let missionsBefore = null;
   try { missionsBefore = missionsDone(getActive()); } catch {}
+  /* The purse before the run, to say what the run added to it (the coin
+     line under the card's numbers; engine/depot.js coinsEarned). */
+  let purseBefore = null;
+  try { purseBefore = ledgerOf(getActive()); } catch {}
   const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome), { before: achBefore });
   const { meta, id: sessionId } = rec;
   result._meta = meta || {};
@@ -4193,6 +4236,8 @@ function handleFinish(result) {
       if (drop && updateActive((p) => { const w = withDrop(p, drop); if (w) p.depot = w.depot; return p; })) result._drop = drop;
     }
   } catch { result._drop = null; }
+  result._coins = null;
+  try { if (!result.failed && purseBefore) result._coins = coinsEarned(purseBefore, ledgerOf(getActive())); } catch { result._coins = null; }
   /* Site totals (engine/site-totals.js): an anonymous record, without
      credentials, unless Count my visits is off or the browser asks not
      to be tracked. A run flagged as faster than a person types is not
@@ -5909,6 +5954,7 @@ function renderResults(r) {
 
   /* Details rows. Each is a title and its content; a row with nothing
      to show is left out. */
+  const errs = Math.max(0, Number(r.errors) || 0);
   const detailRow = (title, body, attrs = "") => `<div class="results__row"${attrs ? " " + attrs : ""}><h3 class="results__row-title">${title}</h3><div class="results__row-body">${body}</div></div>`;
   const hasPerWord = r.perWordWpm && r.perWordWpm.length >= 2;
   const xpHtml = r.failed || r._notSaved ? "" : xpResultHtml(meta.xp, { suspect: !!r.suspect });
@@ -5933,6 +5979,7 @@ function renderResults(r) {
      both, and leaves the Assembly's day unspent. */
   if (r._pictureInvite === undefined) r._pictureInvite = !r.failed && !r._notSaved && pictureInviteDue();
   if (r._assembly === undefined) r._assembly = r._pictureInvite ? false : assemblyDue();
+  const lettersCard = r._letters ? lettersCardHtml(r._letters) : { block: "", detail: "" };
   const riddleLine = isRhyme() && state._rhyme && state._rhyme.answer && (r.endCursor || 0) >= (r.targetLen || 0) && !nextBookPos() ? `The answer: ${state._rhyme.answer}.` : "";
   resultsEl.innerHTML = `
     <header class="results__intro">
@@ -5953,11 +6000,11 @@ function renderResults(r) {
     ${riddleLine ? `<p class="results__note" id="tt-riddle-answer">${htmlEscape(riddleLine)}</p>` : ""}
     ${goal ? `<p class="results__note results__goal" id="tt-goal-note"${goal.met ? " data-met" : ""}>${htmlEscape(goal.text)}</p>` : ""}
     ${r._missionLine && !r.failed && !r._notSaved ? `<p class="results__note results__mission" id="tt-mission-note"><a href="/you/missions/">${htmlEscape(r._missionLine)}</a></p>` : ""}
-    ${r._drop && !r.failed && !r._notSaved ? `<p class="results__note results__drop" id="tt-drop" data-coins="${Number(r._drop.n)}">${crateSvg()}<span>Supply drop: ${Number(r._drop.n)} GuerillaCoin. <a href="/you/depot/">Supply Depot</a></span></p>` : ""}
+    ${r._drop && !r.failed && !r._notSaved ? `<p class="results__note results__drop" id="tt-drop" data-coins="${Number(r._drop.n)}">${crateSvg()}<span>Supply drop: ${coinFigure(r._drop.n)}. <a href="/you/depot/">Supply Depot</a></span></p>` : ""}
     ${breakRowHtml(r._breakDue)}
     ${shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""}
     ${skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""}
-    ${r._letters ? lettersCardHtml(r._letters) : ""}
+    ${lettersCard.block}
     ${r._endurance ? endurance.cardHtml(r._endurance, r._sessionId) : ""}
     ${r._dictation ? dictation.cardHtml(r._dictation) : ""}
     ${r._puzzle ? puzzle.cardHtml(r._puzzle) : ""}
@@ -5985,6 +6032,11 @@ function renderResults(r) {
     <details class="results__details" id="tt-results-details" data-part="details"${detailsOpen ? " open" : ""}>
       <summary class="results__details-summary"><span>More about this run</span>${ICONS.chevron}</summary>
       <div class="results__details-body" id="results-detail">
+        ${detailRow("Mistakes", `
+          <div class="results__metrics">
+            <div class="results__metric" data-measure="errors"><span class="results__value">${errs.toLocaleString("en-US")}</span><span class="results__label">${errs === 1 ? "mistake" : "mistakes"}</span></div>
+          </div>`, `id="results-errors-row" data-errors-row`)}
+        ${lettersCard.detail ? detailRow("Letters", lettersCard.detail, `id="results-letters-row"`) : ""}
         ${detailRow("Characters", `<div id="results-chars"></div>`, `id="results-chars-row" hidden`)}
         ${detailRow("Speed", `
           <div class="results__metrics">
@@ -6020,7 +6072,6 @@ function renderResults(r) {
      (util/results-layout.js lays the card out from these). */
   const xp = meta.xp;
   const xpKnown = !r.failed && !r._notSaved && xp && !xp.skipped && !xp.pending && !xp.provisional && Number.isFinite(Number(xp.xp));
-  const errs = Math.max(0, Number(r.errors) || 0);
   resultsEl._card = {
     /* Each number shows its name; what a name means is in the guide. */
     measures: {
@@ -6053,6 +6104,15 @@ function renderResults(r) {
     resultsEl._card.measures.speed = { value: cardNumber(mathRun.ppm), label: "problems a minute" };
     resultsEl._card.measures.accuracy = { value: `${share}%`, label: "answers right" };
     resultsEl._card.metaHtml = `<p class="results__meta" id="tt-math-typing">Typed at ${htmlEscape(cardSpeed(r.wpm))} ${htmlEscape(unitNow)}, with ${htmlEscape(cardNumber(r.accuracy))}% of keys right.</p>`;
+  }
+  /* Who typed it, and what the run added to the purse (the card's first
+     line, and the line under its numbers); both are nodes that
+     util/results-layout.js keeps across a new layout. */
+  if (r._who === undefined) r._who = whoNow ? whoNow.cloneNode(true) : null;
+  if (r._who) resultsEl._card.who = r._who;
+  if (r._coins && !r.failed && !r._notSaved) {
+    if (r._coinNode === undefined) r._coinNode = coinLine(r._coins);
+    if (r._coinNode) resultsEl._card.coins = r._coinNode;
   }
   layoutCard();
   fillBestPicture(resultsEl._card);
@@ -6130,6 +6190,8 @@ function renderResults(r) {
      with reduced motion; a screen reader hears the final values. */
   countUp(resultsEl.querySelectorAll(".results__title-num, .results__head .results__value, .results__numbers .results__value"));
   /* A supply drop's crate opens once, as the card first shows. */
+  playCoinLine(resultsEl.querySelector("#tt-coins"), !!r._coinsShown);
+  if (r._coinNode) r._coinsShown = true;
   openDrop(resultsEl.querySelector("#tt-drop"), !!r._dropShown);
   if (r._drop) r._dropShown = true;
   setTimeout(armCardWhenQuiet, GUARD_MIN_MS);

@@ -24,6 +24,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - /d/ lists open duels (GET /duels/open), newest first, with All, Near my speed, Friends and Any test; the maker's own duels show as one line with Copy link. New opt-out `open_duels_listed` and a per-duel switch (migration 0075, `open_duel_unlisted`).
 - Privacy page, notes/defaults.md and TODO.md section 5 updated.
 
+## Release 201: Who typed it, time, and coins on the results card (2026-11-29)
+
+The owner's approval of November 28, 2026 (the design's results card plate), and: "guerillacoin should always use my guerillacoin logo instead of text".
+
+- Signed in (accounts build), the card's first line is the person: picture, codename, rank with its insignia, and the flag when one is worn (social/run-who.js).
+- The three numbers are accuracy, raw speed and time; Mistakes is the first row of More about this run. The time typed today stays in Details.
+- A run that raises the coin balance (a mission, a campaign or a drop) shows one line, the coin drawing, "+N" and the reason, animated with anime.js (fx/coin-line.js); still with reduced motion. Both builds.
+- A new personal best (your picture and "New personal best", or what the line says for another best) has a line of its own above the test's name, both over the speed, in the page's order; with no best, the name stands alone.
+- Every amount of coins shows the drawing named GuerillaCoin: the Depot's purse and prices, the Trading Post, the supply drop line, the results card.
+- Letter practice's block is one centered block (title, every letter in rows of equal length, one short line); the Each letter toggle is the Letters row of More about this run.
+
 ## Release 200: Your picture opens your menu (2026-11-29)
 
 The owner's design of November 28, 2026, approved that day ("Your picture opens what is yours" and "On a phone" on the menu design page; notes/handoff-2026-11-28.md). The header keeps only your picture; search and the sound icon leave the header and the test bar.

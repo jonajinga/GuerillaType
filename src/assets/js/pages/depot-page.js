@@ -134,7 +134,7 @@ function cardHtml(it, p, worn) {
   const label = it.country ? flagOfText(it.country).replace(/^./, (c) => c.toUpperCase()) : it.name;
   const season = it.season ? `<span class="depot-item__season">${htmlEscape(SEASON_NAMES[it.season])} only</span>` : "";
   const price = priceOf(it);
-  const state = on ? `<span>Wearing</span>` : mine ? `<span>Owned</span>` : `${mark("coin")}<span>${n(price)}<span class="visually-hidden"> GuerillaCoin</span></span>`;
+  const state = on ? `<span>Wearing</span>` : mine ? `<span>Owned</span>` : `${mark("coin")}<span>${n(price)}</span>`;
   const buy = !mine && price != null ? `<button type="button" class="btn btn--small depot-item__buy" data-buy="${htmlEscape(it.id)}" aria-label="Buy ${htmlEscape(label)} for ${n(price)} GuerillaCoin">Buy</button>` : "";
   return `<li class="shelf__item depot-item" id="item-${htmlEscape(it.id)}"${mine ? " data-owned" : ""}>`
     + `<button type="button" class="depot-item__btn" data-try="${htmlEscape(it.id)}">`
