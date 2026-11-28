@@ -10,10 +10,10 @@
    of the profile (a run in another tab, a sync). */
 
 import { getActive } from "../profiles.js";
-import { catalogNow, SLOTS, priceOf, owns, ownedIds, SEASON_NAMES, GRADE_NAMES } from "../engine/depot.js";
+import { catalogNow, SLOTS, priceOf, owns, ownedIds, SEASON_NAMES, GRADE_NAMES, FEATS, itemById } from "../engine/depot.js";
 import { myLedger, buyItem, recordBought } from "../social/my-outfit.js";
 import { parsePicture } from "../og/picture.js";
-import { outfitSvg } from "../og/outfit.js";
+import { itemArtSvg } from "../og/outfit.js";
 import { flagSrc } from "../og/flags.js";
 import { byName, flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
@@ -58,11 +58,15 @@ const mark = (name) => {
   return el.innerHTML.replace(/\b(coin-[gc])-[a-z0-9]+\b/g, `$1-${id}`);
 };
 const n = (v) => Number(v).toLocaleString("en-US");
-const HEADS = { frame: "Frames", bandana: "Bandanas", head: "Headgear", face: "Face", neck: "At the neck", back: "On the back", flag: "Camp flags", look: "Face and body" };
+const HEADS = { frame: "Frames", bandana: "Bandanas", head: "Headgear", face: "Face", neck: "At the neck", back: "On the back", flag: "Camp flags", look: "Face and body", background: "Backgrounds", cursor: "Cursors", nameplate: "Nameplates", effect: "Personal best effects" };
 const NOTES = {
   head: "Hats and other gear show on pictures of 96 pixels and up. Four pieces of gear at most, worn at once.",
   face: "Face paint shows on every picture, even small ones.",
   look: "Part of your look, not gear: these never count toward the four.",
+  background: "Behind your picture and name, at the head of the You page.",
+  cursor: "Your cursor in the typing test.",
+  nameplate: "What your name sits on, under your picture on the You page.",
+  effect: "Plays once on the results card when you set a new personal best, then holds still. It never moves if your device asks for less motion.",
 };
 
 /* The character the cards are drawn on. */
@@ -97,7 +101,7 @@ function paint() {
     const cards = list.map((it) => {
       const price = priceOf(it);
       const mine = owns(p, it.id);
-      const art = outfitSvg({ ...w, cut: "head", worn: [it.id], size: 112, seed: `dp${it.id}`, tight: true });
+      const art = itemArtSvg(it.id, { ...w, cut: "head", size: 112, seed: `dp${it.id}`, tight: true });
       const season = it.season ? `<span class="depot-card__season">${htmlEscape(SEASON_NAMES[it.season])} only</span>` : "";
       const action = mine
         ? `<a class="depot-card__owned" href="/you/cache/#${htmlEscape(it.id)}">${icon("check")}<span>Owned</span><span class="visually-hidden">: ${htmlEscape(it.name)}, in your cache</span></a>`
@@ -112,7 +116,7 @@ function paint() {
     return `<section class="depot-group" aria-labelledby="depot-${s.id}-h"><h2 class="glist__title" id="depot-${s.id}-h">${HEADS[s.id]}</h2>`
       + `<ul class="depot-grid" aria-labelledby="depot-${s.id}-h">${cards}</ul>`
       + (NOTES[s.id] ? `<p class="glist__footnote">${NOTES[s.id]}</p>` : "") + `</section>`;
-  }).join("");
+  }).join("") + earnedGroup(p, w);
   const cat = q("[data-depot-catalog]");
   /* Keep focus on the card it was on when the cards are drawn again. */
   const had = document.activeElement && cat.contains(document.activeElement) ? document.activeElement.closest(".depot-card") : null;
@@ -123,6 +127,25 @@ function paint() {
     if (f) f.focus();
   }
   if (flagsDrawn) paintFlags();
+}
+
+/* Revolutionary gear: earned by a feat, never sold (engine/depot.js,
+   FEATS). Each card says what earns it, and Owned once it is yours. */
+function earnedGroup(p, w) {
+  const cards = Object.keys(FEATS).map(itemById).filter(Boolean).map((it) => {
+    const mine = owns(p, it.id);
+    const art = itemArtSvg(it.id, { ...w, cut: "head", size: 112, seed: `dp${it.id}`, tight: true });
+    const state = mine
+      ? `<a class="depot-card__owned" href="/you/cache/#${htmlEscape(it.id)}">${icon("check")}<span>Owned</span><span class="visually-hidden">: ${htmlEscape(it.name)}, in your cache</span></a>`
+      : `<span class="depot-card__how">${htmlEscape(FEATS[it.id].how)}</span>`;
+    return `<li class="depot-card" id="item-${htmlEscape(it.id)}"${mine ? " data-owned" : ""}>`
+      + `<span class="depot-card__art" aria-hidden="true">${art}</span>`
+      + `<span class="depot-card__name">${htmlEscape(it.name)}</span>`
+      + `<span class="depot-card__meta"><span class="depot-grade">${mark(it.grade)}<span>${GRADE_NAMES[it.grade]}</span></span></span>`
+      + state + `</li>`;
+  }).join("");
+  return cards ? `<section class="depot-group" aria-labelledby="depot-earned-h"><h2 class="glist__title" id="depot-earned-h">Earned, never sold</h2>`
+    + `<ul class="depot-grid" aria-labelledby="depot-earned-h">${cards}</ul></section>` : "";
 }
 
 /* ---- Country flags (release flags; plans/guerrilla-theme.md, "Country
@@ -202,7 +225,7 @@ function ask(id) {
   document.getElementById("depot-confirm-text").textContent = short
     ? `${cap(said(it))} costs ${n(price)} GuerillaCoin, and you have ${n(l.balance)}. Missions and supply drops earn more.`
     : `${cap(said(it))} costs ${n(price)} GuerillaCoin. You have ${n(l.balance)}, and will have ${n(l.balance - price)} left. You can wear it in your cache.`;
-  dlg.querySelector("[data-depot-confirm-art]").innerHTML = outfitSvg({ ...wearer(), cut: "head", worn: [it.id], size: 120, seed: "dc", tight: true });
+  dlg.querySelector("[data-depot-confirm-art]").innerHTML = itemArtSvg(it.id, { ...wearer(), cut: "head", size: 120, seed: "dc", tight: true });
   document.getElementById("depot-confirm-buy").hidden = short;
   dlg.showModal();
   document.getElementById(short ? "depot-confirm-title" : "depot-confirm-buy").focus();

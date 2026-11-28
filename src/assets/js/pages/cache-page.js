@@ -14,7 +14,7 @@ import { itemById, ownedIds, SLOTS, MAX_GEAR, gearCount, GRADE_NAMES, SEASON_NAM
 import { myWorn, myKits, toggleItem, saveKit, deleteKit, wearKit, onMyOutfit, codenameFlagOn, setCodenameFlag } from "../social/my-outfit.js";
 import { myPicture } from "../social/my-picture.js";
 import { parsePicture } from "../og/picture.js";
-import { outfitSvg } from "../og/outfit.js";
+import { itemArtSvg } from "../og/outfit.js";
 import { fillDisc } from "../social/person.js";
 import { readSessionCache } from "../util/session-cache.js";
 import { htmlEscape } from "../util/dom.js";
@@ -80,7 +80,7 @@ function paint() {
     const tiles = shown.filter((id) => itemById(id).slot === grp.id).map((id) => {
       const it = itemById(id);
       const on = worn.includes(id);
-      const art = outfitSvg({ who: w.who, face: w.face, band: w.band, cut: "head", worn: [id], size: 96, seed: `ca${id}`, tight: true });
+      const art = itemArtSvg(id, { who: w.who, face: w.face, band: w.band, cut: "head", size: 96, seed: `ca${id}`, tight: true });
       const season = it.season ? `, ${SEASON_NAMES[it.season]}` : "";
       return `<li class="cache-tile" id="${htmlEscape(id)}"><button type="button" class="cache-tile__btn" data-wear="${htmlEscape(id)}" aria-pressed="${on}">`
         + `<span class="cache-tile__art" aria-hidden="true">${art}</span>`

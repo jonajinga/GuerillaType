@@ -28,6 +28,7 @@ import { FLAG_PREFIX } from "../lib/og/flags.js";
 import { Ctx, compactSvg } from "../art/parts/geom.mjs";
 import { anchors as headAnchors } from "../art/phase1/heads.mjs";
 import { FACE_ITEMS, HEADGEAR as HATS_1, HAT_SEAT } from "../art/phase1/items.mjs";
+import { phase2 } from "./lib/depot-phase2.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const ART_JS = join(ROOT, "lib/og/depot-art.js");
@@ -239,6 +240,27 @@ for (const it of HATS_1) {
 }
 for (const it of items) if (!it.grade) throw new Error(`depot-art: no grade for ${it.id}`);
 
+/* ---------------------------------------------------------------- *
+ * Phase 2 (approved November 28, 2026; art/depot/items1): every item *
+ * that does not touch a face. Frames, bandanas and the back, neck    *
+ * and flag pieces are drawn on the picture; backgrounds, cursors,    *
+ * nameplates and personal best effects are slots of their own        *
+ * (scripts/lib/depot-phase2.mjs). A redrawn item keeps its id, name, *
+ * grade and season, so whoever owns it keeps it and sees the new     *
+ * drawing; the new ones join at the art's grades. depot-art.js holds *
+ * each drawing at the size the Depot's cards show it; each item's    *
+ * own file (lib/og/depot-items/) holds every size, for the pictures.  *
+ * ---------------------------------------------------------------- */
+const P2 = phase2();
+const FULL = {};
+for (const it of P2.items) {
+  if (!items.find((x) => x.id === it.id)) items.push(it);
+  FULL[it.id] = P2.art[it.id];
+  const { large, small, s32, s16, ...lean } = P2.art[it.id];
+  art[it.id] = lean;
+}
+for (const it of items) if (!it.grade) throw new Error(`depot-art: no grade for ${it.id}`);
+
 /* The coin and the grade marks, for the Depot's cards. */
 const coin = inline(D.coinSvg(16).replace(/^<svg[^>]*>|<\/svg>$/g, "").replace(/coin-\d+/g, "coin"));
 const grades = Object.fromEntries(Object.keys(D.GRADES).map((g) => [g, inline(D.gradeSvg(g, 16).replace(/^<svg[^>]*>|<\/svg>$/g, ""))]));
@@ -280,7 +302,15 @@ export const SEED = ${j(S)};
    color, or null for paper), with the pattern in defs.
    kind "gear": layer (behind, body, face, neck or hat), at (the anchor
    it moves with, or null), under (drawn under the head), defs, draw.
-   kind "look": at, draw (inside the circle, over the face). */
+   kind "look": at, draw (inside the circle, over the face).
+   Phase 2: a frame, a band's over (its fabric, drawn over the band) and a
+   piece of gear may carry small (48 px and under), s32 and s16 in its own
+   file, used at those sizes. kind "background": draw, in a 240 by 120
+   box, behind your picture and name. kind "cursor": draw, in a cell 24
+   by 48, the text's baseline at 38; behind, drawn behind the letter.
+   kind "nameplate": draw, 252 by 42, with {{rank}} and {{handle}} (or, in
+   capitals, {{RANK}} and {{HANDLE}}) where the site's words go. kind
+   "effect": draw, in a box 240 by 148 from y -18, and css, its timings. */
 export const DEPOT_ART = Object.freeze(${j(art)});
 
 export const ANCHORS = Object.freeze(${j(anchors)});
@@ -302,13 +332,18 @@ export function anchorsSource() {
 export const SEED = ${j(S)};
 
 export const ANCHORS = Object.freeze(${j(anchors)});
+
+/* The personal best effects' motion, played once (release 195): kept here,
+   with the anchors, so the results card and lib/og/item-views.js need not
+   load the catalog's drawings. */
+export const EFFECT_CSS = ${j(P2.effectCss)};
 `;
 }
 
 /* Each item's drawing as its own file, for lib/og/outfit-lazy.js: a
    picture loads only what it wears. */
 export function itemSources() {
-  return Object.fromEntries(Object.entries(art).map(([id, a]) => [`${id}.js`, `/* ${id}: its drawing, as in lib/og/depot-art.js. Written by scripts/depot-art.mjs. */
+  return Object.fromEntries(Object.entries({ ...art, ...FULL }).map(([id, a]) => [`${id}.js`, `/* ${id}: its drawing, as in lib/og/depot-art.js, at every size it is drawn. Written by scripts/depot-art.mjs. */
 export default Object.freeze(${j(a)});
 `]));
 }
@@ -320,7 +355,7 @@ export function catalogSource() {
    edit by hand, scripts/check-depot.mjs fails if it drifts.
 
    Each item: id, name, slot (frame, bandana, head, face, neck, back,
-   flag or look), group (pieces of one group are not worn together),
+   flag, look, background, cursor, nameplate or effect), group (pieces of one group are not worn together),
    grade (standard, rare, unique or revolutionary), season (a holiday's
    id, or null), small (shows on small pictures too), fits (the
    characters it is drawn on, when not every one). The drawings are

@@ -52,6 +52,7 @@
 import { ITEMS, SEASON_NAMES } from "./depot-catalog.js";
 import { indexProfile, missionOf, progressOf, campaignOf, weekStart, usualSpeed, hash, KINDS } from "./missions.js";
 import { localDayIso } from "../util/format.js";
+import { rankById } from "./rank.js";
 
 export { ITEMS, SEASON_NAMES };
 
@@ -82,7 +83,14 @@ export const SLOTS = Object.freeze([
   { id: "frame", name: "Frame" },
   { id: "bandana", name: "Bandana" },
   { id: "look", name: "Face and body" },
+  { id: "background", name: "Background" },
+  { id: "cursor", name: "Cursor" },
+  { id: "nameplate", name: "Nameplate" },
+  { id: "effect", name: "Personal best effect" },
 ]);
+/* One of each is worn, and none counts as gear: the frame, the bandana,
+   and the four that are not drawn in the picture (release 195). */
+export const ONE_SLOTS = Object.freeze(["frame", "bandana", "background", "cursor", "nameplate", "effect"]);
 /* Gear: at most MAX_GEAR worn at once. The frame, the bandana and the
    face-and-body details do not count (plans/guerrilla-theme.md). */
 export const GEAR_SLOTS = Object.freeze(["head", "face", "neck", "back", "flag"]);
@@ -183,11 +191,37 @@ export function cleanTrade(id, t) {
   return { at: r.at, in: ids(r.in), out: ids(r.out), coins: Math.abs(coins) <= 1e6 ? coins : 0 };
 }
 
-/* What the record holds now, item by item: bought in the Depot or
-   received in a trade, and not traded away since. The latest event of
-   each item decides. */
-function heldOf(dep) {
+/* Revolutionary gear is earned by a feat, never sold (release 195): the
+   Signal flare frame for a 100-day streak, the Aurora for reaching Legend
+   rank. Each is read from what the profile already keeps: the longest
+   streak (the achievements' rule: the daily record or the lifetime count,
+   whichever is longer, and the badge if it was earned), and the highest
+   level ever shown (skill.peak), so a feat once done stays done. */
+const LEGEND = rankById("legend");
+function longestStreak(p) {
+  const d = obj(p.daily);
+  const days = Object.keys(d).filter((k) => DAY_RE.test(k) && d[k] && Number(d[k].sessions) > 0).sort();
+  let best = 0, run = 0, prev = null;
+  for (const day of days) {
+    if (prev) { const x = dayOf(prev); x.setDate(x.getDate() + 1); run = localDayIso(x) === day ? run + 1 : 1; } else run = 1;
+    best = Math.max(best, run); prev = day;
+  }
+  return Math.max(best, Number(obj(p.lifetime).streakDays) || 0);
+}
+const hasBadge = (p, id) => Array.isArray(p.achievements) && p.achievements.includes(id);
+export const FEATS = Object.freeze({
+  "frame-flare": { how: "Earned with a 100-day streak", test: (p) => hasBadge(p, "streak-100") || longestStreak(p) >= 100 },
+  "effect-aurora": { how: "Earned by reaching Legend rank", test: (p) => (Number(obj(p.skill).peak) || 0) >= (LEGEND ? LEGEND.from : 32) },
+});
+/* The Revolutionary items this profile has earned. */
+export const featsEarned = (profile) => Object.keys(FEATS).filter((id) => itemById(id) && FEATS[id].test(obj(profile)));
+
+/* What the record holds now, item by item: earned by a feat, bought in the
+   Depot or received in a trade, and not traded away since. The latest
+   event of each item decides; a feat counts from the start. */
+function heldOf(dep, earned = []) {
   const last = new Map();
+  for (const id of earned) last.set(id, { at: "", inn: true });
   const see = (id, at, inn) => {
     const cur = last.get(id);
     if (!cur || at > cur.at || (at === cur.at && !inn)) last.set(id, { at, inn });
@@ -290,8 +324,8 @@ export function ledgerOf(profile, now = new Date()) {
   return { earned, drops, bought, earnedTotal, spentTotal, traded, balance: Math.max(0, earnedTotal - spentTotal + traded), fresh };
 }
 
-export const owns = (profile, id) => heldOf(depotOf(profile)).has(id);
-export const ownedIds = (profile) => [...heldOf(depotOf(profile))];
+export const owns = (profile, id) => heldOf(depotOf(profile), featsEarned(profile)).has(id);
+export const ownedIds = (profile) => [...heldOf(depotOf(profile), featsEarned(profile))];
 
 /* Keep every mission seen done, so the cap on runs never takes coins
    back. Returns the profile changed, or null when there is nothing new. */
@@ -376,7 +410,7 @@ export function cleanWorn(worn, owned) {
   for (const id of Array.isArray(worn) ? worn : []) {
     const it = itemById(id);
     if (!it || !have.has(id)) continue;
-    const g = it.slot === "frame" || it.slot === "bandana" ? it.slot : `${it.slot}:${it.group || it.slot}`;
+    const g = ONE_SLOTS.includes(it.slot) ? it.slot : `${it.slot}:${it.group || it.slot}`;
     byGroup.delete(g);
     byGroup.set(g, id);
   }
@@ -399,7 +433,7 @@ export function toggleWorn(worn, id, owned) {
   if (now.includes(id)) return { worn: now.filter((x) => x !== id), removed: [] };
   const it = itemById(id);
   if (!it || !(owned || []).includes(id)) return { worn: now, removed: [] };
-  const same = now.filter((x) => { const o = itemById(x); return o.slot === it.slot && (it.slot === "frame" || it.slot === "bandana" || (o.group || o.slot) === (it.group || it.slot)); });
+  const same = now.filter((x) => { const o = itemById(x); return o.slot === it.slot && (ONE_SLOTS.includes(it.slot) || (o.group || o.slot) === (it.group || it.slot)); });
   const rest = now.filter((x) => !same.includes(x));
   if (GEAR_SLOTS.includes(it.slot) && gearCount(rest) >= MAX_GEAR) return { worn: now, removed: [], full: true };
   return { worn: cleanWorn([...rest, id], owned), removed: same };

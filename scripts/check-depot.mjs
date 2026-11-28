@@ -80,11 +80,19 @@ chk(readFileSync(ART_JS, "utf8") === artSource(), "lib/og/depot-art.js is what s
      the whole catalog. */
   const norm = (x) => x.replace(/z\d+(-\d+)?/g, "z");
   let differ = [];
+  /* Phase 2's frames, bandanas and gear (release 195) carry their own
+     drawings for 48 px and under in their own files only; the catalog's
+     cards are never that small. So a small picture is compared with the
+     catalog only for an item without them, and with its own small
+     drawing otherwise. */
+  const own = (id) => { try { return JSON.parse(readFileSync(join(ITEMS_DIR, `${id}.js`), "utf8").replace(/^[\s\S]*?Object\.freeze\(/, "").replace(/\);\s*$/, "")); } catch { return null; } };
   for (const who of ["gorilla", "female", "female-tuft", "orangutan", "orangutan-pads", "chimpanzee"]) for (const it of D.ITEMS.filter((x) => !x.country)) for (const size of [28, 128]) {
     const o = { cut: "head", who, worn: [it.id], size, seed: "z" };
+    const file = own(it.id), small = file && typeof file.small === "string";
+    if (size < 64 && small) { if (!(await outfitSvgLazy(o)).includes(file.s32 ? file.s32.slice(0, 40) : file.small.slice(0, 40))) differ.push(`${it.id} on ${who} at ${size}: not its own small drawing`); continue; }
     if (norm(outfitSvg(o)) !== norm(await outfitSvgLazy(o))) differ.push(`${it.id} on ${who} at ${size}`);
   }
-  chk(!differ.length, "a picture that loads only its worn items draws them as the whole catalog does", differ.slice(0, 5).join(", "));
+  chk(!differ.length, "a picture that loads only its worn items draws them as the whole catalog does, and a small one its own small drawing (release 195)", differ.slice(0, 5).join(", "));
 }
 chk(readFileSync(CATALOG_JS, "utf8") === catalogSource(), "engine/depot-catalog.js is what scripts/depot-art.mjs writes");
 /* A country flag's drawing is its own file (lib/og/flags.js); check-flags
@@ -219,7 +227,7 @@ const art = (o) => outfitSvg({ cut: "head", face: "grin", band: "teal", ...o });
 let fitsAll = true;
 for (const c of CHARACTERS) {
   const big = art({ who: c.id, worn: ["head-cap", "neck-tags", "face-paint-olive", "frame-rope", "band-woodland", "look-beard-short"], size: 160 });
-  if (!/data-outfit="wide"/.test(big) || !/url\(#fab-/.test(big) || !big.includes('data-look="look-beard-short"')) fitsAll = false;
+  if (!/data-outfit="wide"/.test(big) || !/url\(#fab-|data-band-over/.test(big) || !big.includes('data-look="look-beard-short"')) fitsAll = false;
 }
 chk(fitsAll, `every item is drawn on every character (${CHARACTERS.length})`);
 const small = art({ worn: ["head-cap", "neck-tags", "face-paint-olive", "frame-rope"], size: 28 });
@@ -339,22 +347,24 @@ if (B && built) {
         const d = await import("/assets/js/engine/depot.js");
         const { getActive } = await import("/assets/js/profiles.js");
         /* Country flags are on their own list (check-flags), not cards. */
-        return { balance: d.ledgerOf(getActive()).balance, sale: d.catalogNow(new Date()).filter((it) => !it.country).map((it) => it.id) };
+        return { balance: d.ledgerOf(getActive()).balance, sale: d.catalogNow(new Date()).filter((it) => !it.country).map((it) => it.id), earned: Object.keys(d.FEATS) };
       });
       const got = await p.evaluate((price) => {
         const targets = [...document.querySelectorAll(".depot-page a, .depot-page button")].filter((a) => a.getClientRects().length && !a.closest("dialog")).map((a) => { const r = a.getBoundingClientRect(); return [a.textContent.trim().slice(0, 30) || a.getAttribute("aria-label"), Math.round(r.height), Math.round(r.width)]; });
         return {
           balance: document.querySelector("[data-depot-balance]").textContent,
-          cards: [...document.querySelectorAll(".depot-card")].map((c) => c.id.replace(/^item-/, "")),
+          cards: [...document.querySelectorAll(".depot-card")].filter((c) => !c.closest('[aria-labelledby="depot-earned-h"]')).map((c) => c.id.replace(/^item-/, "")),
+          earned: [...document.querySelectorAll('[aria-labelledby="depot-earned-h"] .depot-card')].map((c) => ({ id: c.id.replace(/^item-/, ""), buy: !!c.querySelector(".depot-card__buy"), how: (c.querySelector(".depot-card__how") || {}).textContent || "" })),
           owned: !!document.querySelector("#item-frame-rope[data-owned] .depot-card__owned"),
           names: [...document.querySelectorAll(".depot-card__buy")].every((b) => { const m = /^Buy .+ for (\d+) GuerillaCoin$/.exec(b.getAttribute("aria-label")); return !!m && Number(m[1]) === price[b.dataset.buy]; }),
-          art: [...document.querySelectorAll(".depot-card__art svg")].length,
+          art: [...document.querySelectorAll(".depot-card__art svg")].filter((s) => !s.closest('[aria-labelledby="depot-earned-h"]')).length,
           small44: targets.filter((t) => t[1] < 44 || t[2] < 44),
           wide: document.documentElement.scrollWidth > window.innerWidth + 1,
         };
       }, Object.fromEntries(D.ITEMS.map((it) => [it.id, D.priceOf(it)])));
       chk(got.balance === want.balance.toLocaleString("en-US") && want.balance > 0, `the Depot (${where}): the balance, from the data`, `${got.balance} ${want.balance}`);
       chk(JSON.stringify(got.cards.slice().sort()) === JSON.stringify(want.sale.slice().sort()) && got.art === got.cards.length, "a card, drawn, for every item on sale today, and no other", `${got.cards.length} ${want.sale.length}`);
+      chk(JSON.stringify(got.earned.map((e) => e.id).sort()) === JSON.stringify(want.earned.slice().sort()) && got.earned.every((e) => !e.buy && /^Earned (with|by) /.test(e.how)), "earned gear has its own cards, never with Buy, each saying what earns it", JSON.stringify(got.earned));
       chk(got.owned && got.names, "an owned item says so; every Buy names the item and its price by its grade (50, 150 or 400)");
       chk(!got.small44.length && !got.wide, "every target 44 px or more, and no sideways scroll", JSON.stringify(got.small44));
       await shot(p, `depot-${width}-${theme}`);

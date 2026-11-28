@@ -37,6 +37,19 @@
                across the head's width and above the eyes, and its top at
                least CROWN above the eyes (a visor sits on the brow).
 
+   And (release 195, phase 2: frames, bandanas, back, neck and flags):
+     frame     a ring round the picture's circle (center 338, 158, radius
+               92 at least), all of it inside the picture's wide box
+     band      a fabric (its layer over the band): on the head's band,
+               every shape within PAD of the band and its tails
+     back      touching the head; a piece drawn over the body (a strap)
+               over no more than a tenth of the face (one behind the head
+               is hidden where it crosses)
+     neck      at the throat: touching the head, its middle below the
+               mouth's, no shape of it centered on the mouth
+     flag      on the pole beside the head: no shape of it over the face
+   at the large size; and the 32 and 16 px frames and bandanas, centered.
+
    Needs no built site: node, with Chromium through Playwright.
    Run: npm run depot-fit   (--verbose lists every placement, --measure
    prints each head's eyes, ear, mouth and face boxes) */
@@ -75,14 +88,17 @@ const WHO = Object.keys(ANCHORS);
 
 /* What each checked group must sit on. */
 const RULE = { eyes: "eyes", ear: "ear", mouth: "mouth", mustache: "mustache", beard: "beard", sideburns: "jaw", hat: "hat" };
-const items = CATALOG.filter((it) => DEPOT_ART[it.id] && RULE[it.group]).map((it) => ({ ...it, art: DEPOT_ART[it.id], rule: RULE[it.group] }));
+const SLOT_RULE = { frame: "frame", back: "back", neck: "neck", flag: "flag" };
+const ruleOf = (it) => RULE[it.group] || SLOT_RULE[it.slot] || (it.slot === "bandana" && DEPOT_ART[it.id] && DEPOT_ART[it.id].over ? "band" : "");
+const items = CATALOG.filter((it) => DEPOT_ART[it.id] && !it.country && ruleOf(it)).map((it) => ({ ...it, art: DEPOT_ART[it.id], rule: ruleOf(it) }));
 
 const placed = (a, who, seed) => {
   const sub = (s) => (s || "").split(SEED).join(seed);
   const defs = a.defs ? `<defs>${sub(a.defs)}</defs>` : "";
   if (a.byWho && a.byWho[who]) return defs + sub(drawingFor(a, who));
   const A = ANCHORS[who];
-  return defs + (a.at && A[a.at] ? `<g transform="${moveTo(AT0[a.at], A[a.at])}">${sub(a.draw)}</g>` : sub(a.draw));
+  const body = a.kind === "band" ? a.over : a.draw;
+  return defs + (a.at && A[a.at] ? `<g transform="${moveTo(AT0[a.at], A[a.at])}">${sub(body)}</g>` : sub(body));
 };
 
 const { chromium } = await import(join(ROOT, "scripts/lib/gate-browser.mjs"));
@@ -100,10 +116,10 @@ async function boxes(fragment, { parts, strokes, ink } = {}) {
     document.body.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><g id="it">${fragment}</g></svg>`;
     const svg = document.querySelector("svg");
     const out = [];
-    const sel = parts ? parts.map((p) => `[data-part="${p}"]`).join(",") : "path,circle,ellipse,rect,polygon";
+    const sel = parts ? parts.map((p) => `[data-part="${p}"]`).join(",") : "path,circle,ellipse,rect,polygon,use";
     for (const el of svg.querySelectorAll(sel)) {
       if (el.closest("defs,clipPath,pattern,mask,linearGradient,radialGradient")) continue;
-      if (!parts) {
+      if (!parts && el.tagName !== "use") {
         const cs = getComputedStyle(el);
         const colored = (c) => c && c !== "none" && c !== "rgb(0, 0, 0)" && c !== PAPER && (ink || c !== INK);
         const filled = colored(cs.fill) && Number(cs.fillOpacity) * Number(cs.opacity) >= 0.15;
@@ -182,7 +198,8 @@ for (const who of WHO) {
   if (!mouth || !face) throw new Error(`${who}: no mouth or face parts to measure`);
   /* The head's own outline: every shape of the head picture, in ink. */
   const whole = union(await boxes(svg, { ink: true }));
-  heads[who] = { near, far, ear, mouth, face, whole, svg };
+  const band = union(await boxes(svg, { parts: ["band", "tail-upper", "tail-lower"] }));
+  heads[who] = { near, far, ear, mouth, face, whole, band, svg };
   if (measure) console.log(`${who}: near eye (${near.map(r2).join(", ")}), far eye (${far.map(r2).join(", ")}), ear ${box(ear)}, mouth ${box(mouth)}, face ${box(face)}`);
 }
 
@@ -215,6 +232,17 @@ function judge(rule, shapes, h) {
     const W = h.whole, eyeY = Math.min(h.near[1], h.far[1]);
     return touches(u, W) && u.y0 <= eyeY - CROWN && cx >= W.x0 && cx <= W.x1 && cy < eyeY ? "" : `drawn at ${box(u)}, not on the head ${box(W)} above the eyes (y ${r2(eyeY)})`;
   }
+  const area = (b) => Math.max(0, b.x1 - b.x0) * Math.max(0, b.y1 - b.y0);
+  const overFace = () => { const F = h.face; const o = { x0: Math.max(u.x0, F.x0), y0: Math.max(u.y0, F.y0), x1: Math.min(u.x1, F.x1), y1: Math.min(u.y1, F.y1) }; return o.x1 > o.x0 && o.y1 > o.y0 ? area(o) / area(F) : 0; };
+  if (rule === "frame") return u.x0 <= 338 - 92 && u.x1 >= 338 + 92 && u.y0 <= 158 - 92 && u.y1 >= 158 + 92 && u.x0 >= 204 - PAD && u.x1 <= 472 + PAD && u.y0 >= 20 - PAD && u.y1 <= 288 + PAD ? "" : `ring at ${box(u)}: not round the circle (338, 158), inside the picture's box`;
+  if (rule === "band") { const B = h.band; return B && u.x0 >= B.x0 - PAD && u.x1 <= B.x1 + PAD && u.y0 >= B.y0 - PAD && u.y1 <= B.y1 + PAD ? "" : `drawn at ${box(u)}, off the band ${box(B)}`; }
+  if (rule === "back") return touches(u, h.whole) && (h.layer === "behind" || overFace() <= 0.1) ? "" : `drawn at ${box(u)}, ${Math.round(overFace() * 100)}% over the face ${box(h.face)}`;
+  const hits = (B) => shapes.filter((b) => b.x0 < B.x1 && b.x1 > B.x0 && b.y0 < B.y1 && b.y1 > B.y0).length;
+  /* a strap crossing the chest has a box that reaches the mouth's corner,
+     so a neck piece is judged by where each shape's middle sits */
+  const inside = (B) => shapes.filter((b) => { const x = (b.x0 + b.x1) / 2, y = (b.y0 + b.y1) / 2; return x > B.x0 && x < B.x1 && y > B.y0 && y < B.y1; }).length;
+  if (rule === "neck") return touches(u, h.whole) && cy >= (M.y0 + M.y1) / 2 && !inside(M) ? "" : `drawn at ${box(u)}, not at the throat below the mouth ${box(M)}, or over the mouth`;
+  if (rule === "flag") return cx < 360 && !hits(h.face) ? "" : `drawn at ${box(u)}, not on the pole beside the head, clear of the face ${box(h.face)}`;
   if (rule === "jaw") {
     const share = h.inkShare;
     return share >= JAW_SHARE ? "" : `drawn at ${box(u)}; only ${Math.round(share * 100)}% of it lies on the head's own ink or paper, the rest on hair of another color or off the head`;
@@ -234,10 +262,23 @@ for (const it of items) {
     const shapes = it.rule === "eyes" && /data-lens/.test(frag)
       ? await boxes(frag.replace(/data-lens=""/g, 'data-part="lens"'), { parts: ["lens"] })
       : await boxes(frag, { strokes: it.rule !== "eyes", ink: ["mustache", "beard", "jaw", "hat"].includes(it.rule) });
-    const h = it.rule === "jaw" ? { ...heads[who], inkShare: await onInkShare(heads[who].svg, placed(it.art, who, "c")) } : heads[who];
+    const h = it.rule === "jaw" ? { ...heads[who], inkShare: await onInkShare(heads[who].svg, placed(it.art, who, "c")) } : { ...heads[who], layer: it.art.layer };
     const msg = judge(it.rule, shapes, h);
     const tag = `${it.id} on ${who}`;
     if (msg) fails.push(`${tag}: ${msg}`); else if (verbose) console.log(`ok  ${tag}`);
+  }
+}
+/* The 32 and 16 px frames and bandanas, from each item's own file:
+   still round the circle, and still on the band. */
+for (const it of items.filter((x) => x.rule === "frame" || x.rule === "band")) {
+  let file = null;
+  try { file = (await import(join(ROOT, "lib/og/depot-items", `${it.id}.js`))).default; } catch { file = null; }
+  for (const key of ["small", "s32", "s16"]) {
+    if (!file || typeof file[key] !== "string") continue;
+    checked++;
+    const shapes = await boxes(file[key].split(SEED).join("c"), { strokes: true, ink: false });
+    const msg = judge(it.rule, shapes, heads.gorilla);
+    if (msg) fails.push(`${it.id} at ${key}: ${msg}`); else if (verbose) console.log(`ok  ${it.id} at ${key}`);
   }
 }
 await browser.close();
@@ -247,4 +288,4 @@ if (fails.length) {
   console.log("Draw the item for that head (byWho in scripts/depot-art.mjs), or leave the head out of its fits.");
   process.exit(1);
 }
-console.log(`depot-fit: ${checked} placements of ${items.length} items on the eyes, ear, mouth, jaw and head, every one where it belongs.`);
+console.log(`depot-fit: ${checked} placements of ${items.length} items on the eyes, ear, mouth, jaw and head, and the frames, bandanas, back, neck and flags, every one where it belongs.`);

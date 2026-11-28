@@ -609,6 +609,12 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__pin{display:inline-flex
 .tt-stage[data-focused="false"] .tt-caret,
 .tt-caret[data-typing]{animation:none}
 @media (prefers-reduced-motion:reduce){.tt-caret{animation:none !important}}
+/* A cursor from the Supply Depot (release 195; pages/practice-boot.js,
+   paintDepotCursor): its drawing, a cell 24 by 48 with the text's
+   baseline at 38, set over the gap as the shapes are, in place of every
+   shape's own; a tracer is drawn behind the letter. */
+.tt-stage[data-depot-cursor] .tt-caret.tt-caret{width:.66em;height:1.32em;margin-top:-.2em;translate:-50% 0;background:var(--tt-cursor-img) center/contain no-repeat;border:0;box-shadow:none;outline:0;border-radius:0}
+.tt-stage[data-depot-cursor-behind] .tt-caret.tt-caret{z-index:-1}
 
 /* The bars. Line is the default, the classic insertion point. */
 .tt-caret--line{width:var(--tt-cursor-w, 2px);height:var(--tt-cursor-h, 1.2em);margin-top:var(--tt-cursor-y, 0em)}

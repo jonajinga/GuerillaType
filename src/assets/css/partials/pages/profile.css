@@ -249,6 +249,10 @@ html[data-age13="no"] .signin-under{display:flex}
 .depot-group .glist__title,.cache-group .glist__title{margin:0 0 var(--space-2)}
 .depot-grid,.cache-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:var(--space-3)}
 .depot-card{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);padding:var(--space-3);border-radius:var(--radius);background:var(--bg-1);text-align:center;font-family:var(--font-sans);--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+/* The kinds drawn in their own box (release 195; lib/og/item-views.js). */
+.depot-card__art .item-bg{border-radius:var(--radius-sm, 6px)}
+.item-cursor-line{display:inline-flex;align-items:flex-end;font-family:var(--font-mono);font-size:calc(var(--cursor-h, 48px) * .62);line-height:1;color:var(--fg-1);gap:.02em}
+.depot-card__how{font-size:var(--text-sm, .875rem);color:var(--fg-2)}
 .depot-card__art,.cache-tile__art{display:block;width:112px;height:112px;line-height:0}
 .depot-card__art svg,.cache-tile__art svg{width:100%;height:100%}
 .depot-card__name{font-weight:var(--fw-medium);color:var(--fg-0);line-height:1.3}
@@ -261,7 +265,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .depot-card__buy{margin-top:auto;min-width:88px;min-height:44px}
 .depot-card__owned{display:inline-flex;align-items:center;gap:4px;margin-top:auto;min-height:44px;color:var(--fg-1);text-decoration:none}
 .depot-card__owned svg{width:16px;height:16px}
-.depot-later{margin-top:var(--space-4)}
+
 /* Country flags' sheet (release flags): a search, then rows by letter. */
 .depot-flags__note,.depot-flags__status{margin:0 0 var(--space-3);color:var(--fg-1)}
 .depot-flags input.depot-flags__search{width:100%;min-height:var(--tap-target);margin:0 0 var(--space-2);border:0;border-radius:var(--radius);background:var(--bg-1);font-size:var(--fs-300)}
