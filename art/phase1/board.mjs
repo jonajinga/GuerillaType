@@ -13,6 +13,7 @@ import { picture as todayHead, STYLE as TODAY_STYLE } from "../primates/draw.mjs
 import { runChecks1 } from "./checks.mjs";
 import { coinSvg } from "../depot/draw.mjs";
 import { head as headBefore } from "./before-r1/heads.mjs";
+import { BODY_TODAY } from "../parts/head.mjs";
 import { FACE_ITEMS as FACE_BEFORE, HEADGEAR as HATS_BEFORE } from "./before-r1/items.mjs";
 
 const HERE = new URL(".", import.meta.url).pathname;
@@ -83,6 +84,13 @@ th{font-weight:600;color:var(--muted)}td.ok{color:var(--ok)}td.bad{color:var(--b
 <div class="dec"><h3>Prices follow the grade</h3><p>Standard ${price("standard")}, Rare ${price("rare")}, Unique ${price("unique")}, in GuerillaCoin, as the Depot sets them today. Your red and gold beret is Unique at 400 (C2). The olive, navy and sand berets are Rare and sold like any other item.</p></div>
 <div class="dec"><h3>The quill and the earring fit every head (C6)</h3><p>On a head with no ear to see, the orangutans and the mandrills, the quill tucks in where the ear would be and the earring hangs there.</p></div>
 <div class="dec"><h3>Items keep their materials' colors, with an ink keyline</h3><p>A hat or a quill that breaks the picture's circle meets the page. So every item has an ink keyline outside its paper halo: lost in the fur, it outlines the item on the page. This is the standard's one outline, where a form meets the ground.</p></div>
+
+<h2>The neck, fixed</h2>
+<p>Your note of November 28, 2026: "In certain pictures it looks like a chunk of the neck is missing." The back ran flat from the shoulder and turned up into the skull in a hard corner, so the page showed in a wedge between the back of the head and the case. The back now rises in one line from the top of the shoulder to the back of the skull: one mass from the skull down the nape into the back. The case, the keys, the G's bar, the bandana and the head are where they were. A second cause is gone too: the outline was written with rounded steps that added up, so its end missed its start and the closing line cut a sliver into the back. Each step is now taken from where the written outline is.</p>
+<p>The check (art/phase1/nape.mjs) reads each picture's pixels: no page under the line from the shoulder to the skull above the case, and no step in the back's top. Before on the left of each pair, after on the right.</p>
+${["light", "dark"].map((th) => panel(th === "dark", `<div class="row">${[256, 96, 48, 32, 24, 16].map((sz) => `<div class="pair">${cell(mark(th, { cut: "whole", size: sz, body: BODY_TODAY }), `Before, ${sz}`)}${cell(mark(th, { cut: "whole", size: sz }), `After, ${sz}`)}</div>`).join("")}</div><div class="row" style="margin-top:10px">${[256, 96, 48, 32, 24, 16].map((sz) => cell(mark(th, { cut: "head", size: sz }), `Head, ${sz}`)).join("")}</div>`)).join("")}
+<h3>The check, each size in both themes</h3>
+<div class="tablewrap"><table><thead><tr><th>Theme</th><th>Size</th><th>Page pixels between head and case</th><th>Largest step in the back</th><th>Passes</th></tr></thead><tbody>${checks.nape.rows.map((x) => `<tr><td>${x.theme === "light" ? "Light" : "Dark"}</td><td>${x.size} px</td><td>${x.wedge}</td><td>${x.drop.toFixed(2)} units</td><td class="${okc(x.ok)}">${x.ok ? "Yes" : "No"}</td></tr>`).join("")}</tbody></table></div>
 
 <h2>Fixed after your review</h2>
 <p>Your notes of November 28, 2026: the monocle goes on the left eye as you see it, the second eye; and every hat must sit properly on its head, the party hat being "way too low". Before on the left of each pair, after on the right, on all ten heads.</p>

@@ -12,6 +12,7 @@ import { head, HEAD_IDS, anchors, WARM, MANDRILL } from "./heads.mjs";
 import { FACE_ITEMS, HEADGEAR } from "./items.mjs";
 import { pointCheck, edgeContrast } from "../check.mjs";
 import { measureSeats } from "./seat.mjs";
+import { checkNape } from "./nape.mjs";
 
 export async function runChecks1() {
   const { chromium } = createRequire(import.meta.url)("playwright");
@@ -43,9 +44,12 @@ export async function runChecks1() {
   // the seats: every hat on every head's crown, clear of the brow and the
   // eyes, not floating; the monocle on the left eye (seat.mjs)
   out.seats = await measureSeats(page);
+  // the nape: no page between the head and the case, no step (nape.mjs)
+  out.nape = await checkNape(page);
   await browser.close();
   const fails = [
     ...out.seats.rows.filter((x) => !x.ok),
+    ...out.nape.rows.filter((x) => !x.ok),
     ...out.heads.filter((h) => !h.pts.pass || h.edge < 3 || h.bytes > 16384),
     ...out.items.filter((h) => !h.pts.pass || h.edge < 3 || h.bytes > 16384),
     ...out.fit.filter((x) => !x.ok),
