@@ -461,3 +461,44 @@ export function gboard(opts = {}) {
     return s;
   };
 }
+
+/* ===================================================================
+   Today's G board, corrected (the owner, November 28, 2026: "I prefer
+   the old G board actually, just move the key left a bit so they aren't
+   outside of the keyboard itself"). Today's drawing exactly: the paper
+   case, the ink notch and bar, today's ten flat ink keys with 3 px
+   corners; one change: the keys move left so each sits fully inside the
+   case. Measured on today's 512 drawing, key 4 (top right) cleared the
+   G's curve by 2.5 px and key 8 (third row, right) ran 5 px into the G's
+   bar. The block moves left 17 px, which makes every margin even: 11 px
+   from the case's left edge, from key 4 to the curve and to the bar, the
+   same as the gap between keys. Key 8 moves 2 px more, so its gap to its
+   neighbor is 11 px too, and it clears the bar.
+   =================================================================== */
+export const G_SHIFT = 17 * 2 / 9, G_SHIFT8 = 2 * 2 / 9;   // in units of the 96 grid
+export const FIXED_KEYS = KEYS.map(([x, y, w, h], i) => [+(x - G_SHIFT - (i === 7 ? G_SHIFT8 : 0)).toFixed(2), y, w, h]);
+/* At 16 to 32 px, the small sizes' keys on whole pixels (phase0/small.mjs)
+   moved left by the same amount, rounded to whole pixels. */
+export function fixedSmall(size, snapped) {
+  if (!snapped) return null;
+  // at 16 px a whole pixel's move would push the left keys over the case's
+  // edge: the keys stay, and the one top key that crossed the curve goes
+  if (size <= 16) return snapped.filter((_, i) => i !== 2);
+  const px = Math.max(1, Math.round(G_SHIFT * size / 96)), unit = 96 / size;
+  return snapped.map(([x, y, w, h]) => [x - px * unit, y, w, h]);
+}
+export function todayG(opts = {}) {
+  const o = { colorway: "ink", fixed: true, ...opts };
+  return (ctx, t, ppu) => {
+    const F = fills(o.colorway, t);
+    let s = "";
+    if (!F.two) s += ctx.inside("M0,0 H69.3 V47.4 H96 V96 H0 Z", `<path d="${path(CASE)}" fill="none" stroke="${t.paper}" stroke-width="${f(Math.max(0.9, 1.4 / ppu))}" stroke-linejoin="round"/>`);
+    s += `<path d="${path(CASE)}" fill="${F.case[1]}"/><path d="${path(NOTCH)}" fill="${t.ink}"/>`;
+    const size = Math.round(ppu * 96);
+    const small = o.smallKeys ? o.smallKeys(size) : null;
+    const keys = small || (o.fixed ? FIXED_KEYS : KEYS);
+    const kinds = keys.length === 10 ? ["x", "a", "a", "a", "m", "a", "m", "a", "m", "s"] : keys.map(() => "a");
+    keys.forEach(([x, y, w, h], i) => { s += `<path d="${rect(x, y, w, h, small ? 0 : 0.67)}" fill="${(F[kinds[i]] || F.a)[1]}"/>`; });
+    return s;
+  };
+}

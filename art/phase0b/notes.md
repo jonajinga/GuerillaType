@@ -191,3 +191,21 @@ fully with add ons dovetail etc."
   pins. The cable's coil and connector did not join; fixed.
 - The customizer draws either keyboard with every option; driven in
   Chromium through both, with no errors.
+
+## The owner: "I prefer the old G board actually, just move the key left a bit"
+
+- The logo's keyboard is today's G board as drawn today (todayG in
+  art/parts/keyboard.mjs), with one change. Measured on today's 512
+  drawing: key 4 (top right) cleared the G's curve by 2.5 px; key 8 (third
+  row, right) ran 5 px into the G's bar. The ten keys move left 17 px
+  together, which makes every margin an even 11 px (to the case's left
+  edge, from key 4 to the curve and to the bar, the gap between keys); key 8
+  moves 2 px more so its gap to key 7 is 11 too and it clears the bar.
+- Small sizes: at 24 and 32 px the pixel keys move one pixel left. At 16 px
+  a pixel would push the left keys over the case edge, so they stay and the
+  one top key that crossed the curve is left out.
+- The check measures every key's clearance on today's drawing at 16, 24,
+  32, 48, 96 and 256 px: today's keys cross at five of the six sizes; the
+  corrected keys are inside at all of them (closest: 0.05 px at 32 px,
+  2 px at 256 px). The colorways apply to the corrected G. The new keycap
+  G board (gboard) stays in the code, unused.

@@ -6,7 +6,8 @@ import { writeFileSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { theme, COLORWAYS } from "../tokens.mjs";
 import { mark, today, SIZES } from "../phase0/mark.mjs";
-import { gboard, G_KEYS } from "../parts/keyboard.mjs";
+import { todayG, fixedSmall, FIXED_KEYS, KEYS as TODAY_KEYS } from "../parts/keyboard.mjs";
+import { snappedKeys } from "../phase0/small.mjs";
 import { qwerty, widenBody, layoutFull } from "../parts/qwerty.mjs";
 import { CW_ALL, CASES, CABLES, RESTS } from "../tokens.mjs";
 import { coinSvg } from "../depot/draw.mjs";
@@ -34,7 +35,7 @@ const overlay = (under, over, size) => {
 
 const P0 = await import("../../lib/og/picture.js");
 const NAME = { L1: "L1: close", L2: "L2: an eye's width apart", L3: "L3: the left eye smaller" };
-const KB = (o) => gboard({ ...o });
+const KB = (o = {}) => todayG({ smallKeys: (sz) => (sz <= 32 ? fixedSmall(sz, snappedKeys(sz)) : null), ...o });
 const QW = (o) => qwerty({ ...o });
 /* The mark with an empty G: the base the customizer draws its keyboard on. */
 const EMPTY = () => "";
@@ -66,28 +67,24 @@ async function build() {
   const BASE = { light: mark("light", { cut: "whole", size: 360, far: "L2", kb: EMPTY }), dark: mark("dark", { cut: "whole", size: 360, far: "L2", kb: EMPTY }), wlight: mark("light", { cut: "whole", size: 360, far: "L2", kb: EMPTYW }), wdark: mark("dark", { cut: "whole", size: 360, far: "L2", kb: EMPTYW }) };
   const json = (v) => JSON.stringify(v).replace(/<\//g, "<\\/");
 
-  // ---- the anatomy of the G board, numbered ----
-  const gk = (lg) => G_KEYS.find((k) => k.legend === lg);
-  const anat = [
-    [24.6, 33.4, "The case: today's G outline, unchanged"],
-    [58.6, 50.9, "The notch: today's G's bar, unchanged"],
-    [25.4, 71.6, "The front lip: deeper as the stand angle rises"],
-    [gk("1").x + 0.3, gk("1").y + 0.3, "A keycap's top face, set up and to the left, its edge lit"],
-    [gk("2").x + gk("2").w - 0.3, gk("2").y + gk("2").h - 0.3, "The skirt: the keycap's side and front walls"],
-    [gk("tab").x + gk("tab").w - 0.3, gk("tab").y + 0.3, "Today's wide keys, ends on an even grid"],
-    [gk("").x + gk("").w - 0.3, gk("").y + gk("").h - 0.3, "Today's long bar, the spacebar"],
-    [gk("ctrl").x + 0.3, gk("ctrl").y + gk("ctrl").h - 0.3, "Modifiers, darker than the letters"],
-    [gk("esc").x + gk("esc").w - 0.3, gk("esc").y + 0.3, "The top left key: the accent, or an artisan key"],
-    [gk("Q").x + gk("Q").w - 0.3, gk("Q").y + gk("Q").h - 0.3, "Legends as shapes, from 192 px, on a person's picture"],
-  ];
-  const anatSvg = (() => {
-    const base = mark("light", { cut: "whole", size: 560, far: "L2", kb: KB({ colorway: "retro", legends: true }) });
-    const dots = anat.map(([x, y], i) => `<g><circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="1.3" fill="#E0302A" stroke="#fff" stroke-width=".3"/><text x="${x.toFixed(2)}" y="${(y + 0.6).toFixed(2)}" font-size="1.6" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-weight="700">${i + 1}</text></g>`).join("");
-    return crop(base.replace("</svg>", dots + "</svg>"), "21 29 54 47", 560, 487);
+  // ---- where each key moved: today's keys in red outline, the corrected
+  // keys in ink, an arrow and the distance on each key that moved ----
+  const moves = (() => {
+    const t = theme("light");
+    let body = mark("light", { cut: "whole", size: 640, far: "L2", kb: KB({}) });
+    const px = (u) => (u * 4.5).toFixed(0);
+    let marks = TODAY_KEYS.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".67" fill="none" stroke="#E0302A" stroke-width=".22" stroke-dasharray=".6 .4"/>`).join("");
+    TODAY_KEYS.forEach(([x, y, w, h], i) => {
+      const nx = FIXED_KEYS[i][0], d = x - nx;
+      const cy = y + h + 0.9;
+      marks += `<path d="M${(x + w).toFixed(2)},${cy} H${(nx + w + 0.5).toFixed(2)}" stroke="#E0302A" stroke-width=".25"/><path d="M${(nx + w + 0.5).toFixed(2)},${cy - 0.45} L${(nx + w).toFixed(2)},${cy} L${(nx + w + 0.5).toFixed(2)},${cy + 0.45}" fill="none" stroke="#E0302A" stroke-width=".25"/><text x="${(nx + w + 0.6).toFixed(2)}" y="${(cy + 1.55).toFixed(2)}" font-size="1.05" fill="#E0302A" font-family="Inter,system-ui,sans-serif" font-weight="600">${px(d)} px</text>`;
+    });
+    return crop(body.replace("</svg>", marks + "</svg>"), "20 30 46 42", 640, 584);
   })();
   // today's keys and case, as red lines over the new G board
-  const todayLines = (size) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="${size}" height="${size}" style="position:absolute;left:0;top:0"><g transform="matrix(.2222 0 0 .2222 -9 -8.889)" fill="none" stroke="#E0302A" stroke-width="2.4"><path d="${P0.MARK_KEYBOARD[0][2]}"/><path d="${P0.MARK_KEYBOARD[1][2]}"/>${P0.MARK_KEYS.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>`).join("")}</g></svg>`;
+  const todayLines = (size) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="${size}" height="${size}" style="position:absolute;left:0;top:0"><g transform="matrix(.2222 0 0 .2222 -9 -8.889)" fill="none" stroke="#E0302A" stroke-width="1.6"><path d="${P0.MARK_KEYBOARD[0][2]}"/><path d="${P0.MARK_KEYBOARD[1][2]}"/>${P0.MARK_KEYS.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>`).join("")}</g></svg>`;
   const gOverlay = (th) => `<div style="position:relative;width:256px;height:256px">${mark(th, { cut: "whole", size: 256, far: "L2", kb: KB({}) })}${todayLines(256)}</div>`;
+  const P16 = 0;
   // ---- the full keyboard: an add-on alone (the board, at 96 px) and on the picture ----
   const alone = (th, o) => {
     const t = theme(th), c = new Ctx("al"), ppu = 96 / 86;
@@ -181,7 +178,7 @@ td.ok{color:var(--ok)} td.bad{color:var(--bad);font-weight:600}
 <header>
 <div>
 <h1>Two eyes and the keyboard</h1>
-<p class="lede">The approved mark, refinement 2, with a second eye inside the face in three versions, today's G keyboard drawn better, and a full keyboard for a person's picture, made their own with add-ons.</p>
+<p class="lede">The approved mark, refinement 2, with a second eye inside the face in three versions, today's G keyboard with its keys inside the case, and a full keyboard for a person's picture, made their own with add-ons.</p>
 </div>
 <button class="theme" type="button" id="themeBtn">Dark page</button>
 </header>
@@ -202,17 +199,18 @@ ${["light", "dark"].map((th) => panel(th === "dark", row([null, ...FAR_IDS].flat
 <p class="legend">True pixels, enlarged five times. Grown to a pixel the far eye can stay; the last of each row leaves it out.</p>
 ${["light", "dark"].map((th) => panel(th === "dark", ["head", "whole"].map((cut) => `<div class="row" style="margin:8px 0">${zoom(zi, zp, (z) => z.th === th && z.cut === cut, (z) => z.label)}</div>`).join(""))).join("")}
 
-<h2>2. The keyboard: today's G, drawn better</h2>
-<p>The logo keeps today's G exactly: the same case outline, the same notch and bar, and the same ten keys in the same four rows (four keys; a wide key and one; a wide key and one; one key and the long bar). Only the drawing improves. The keys sit on an even grid, so every gap is the same and every corner crisp. Each keycap is a made thing: in the logo's two values, an ink cap with a paper hairline round its top face, set up and to the left, where the light is. With a colorway, on a person's picture, the skirt, the face and its lit edge take the colorway's tones, and the keys carry legends from 192 px and an artisan key on the top left. At 48 px every key is flat on whole pixels, a pixel apart; at 32 px and below, the rows. No hands.</p>
-<h3>Today's G beside the new G board, ink and paper</h3>
-${["light", "dark"].map((th) => panel(th === "dark", row([cell(mark(th, { cut: "whole", size: 256, far: "L2" }), "Today's G"), cell(mark(th, { cut: "whole", size: 256, far: "L2", kb: KB({}) }), "The new G board"), cell(gOverlay(th), "The new G board, today's keys in red")]))).join("")}
+<h2>2. The keyboard: today's G, its keys inside the case</h2>
+<p>The logo keeps today's G board exactly as drawn today, with one change: the keys move left so every key sits fully inside the keyboard. Measured on today's 512 px drawing, the top right key cleared the G's curve by only 2.5 px, and the third row's right key ran 5 px into the G's bar. All ten keys move left 17 px together. That makes every margin even: 11 px from the case's left edge, from the top right key to the curve and to the bar, the same as the gap between keys. The third row's right key moves 2 px more, so its gap to its neighbor is 11 px too and it clears the bar. Nothing else changes. At 24 and 32 px the small sizes' keys move one pixel left. At 16 px a pixel would push the left keys over the case's edge, so they stay and the one top key that crossed the curve is left out.</p>
+<h3>Today's G beside the corrected one</h3>
+${["light", "dark"].map((th) => panel(th === "dark", row([cell(mark(th, { cut: "whole", size: 256, far: "L2" }), "Today's G"), cell(mark(th, { cut: "whole", size: 256, far: "L2", kb: KB({}) }), "Corrected"), cell(gOverlay(th), "Corrected, today's keys in red")]))).join("")}
+<h3>Where each key moved, at 256 px</h3>
+<p class="legend">Today's keys as red dashed outlines, the corrected keys in ink; each arrow shows a key's move and its length on the 512 px drawing.</p>
+${panel(false, moves)}
 <h3>Every size</h3>
-${["light", "dark"].map((th) => panel(th === "dark", `<div class="row">${SIZES.slice().reverse().map((sz) => cell(mark(th, { cut: "whole", size: sz, far: "L2" }), `Today, ${sz}`)).join("")}</div><div class="row" style="margin-top:12px">${SIZES.slice().reverse().map((sz) => cell(mark(th, { cut: "whole", size: sz, far: "L2", kb: KB({}) }), `New, ${sz}`)).join("")}</div>`)).join("")}
-<p class="legend">True pixels, enlarged five times: the logo's ink and paper and the olive colorway.</p>
+${["light", "dark"].map((th) => panel(th === "dark", `<div class="row">${SIZES.slice().reverse().map((sz) => cell(mark(th, { cut: "whole", size: sz, far: "L2" }), `Today, ${sz}`)).join("")}</div><div class="row" style="margin-top:12px">${SIZES.slice().reverse().map((sz) => cell(mark(th, { cut: "whole", size: sz, far: "L2", kb: KB({}) }), `Corrected, ${sz}`)).join("")}</div>`)).join("")}
+<p class="legend">True pixels, enlarged five times: the corrected G in ink and paper and in the olive colorway.</p>
 ${["light", "dark"].map((th) => panel(th === "dark", row([zoom(ki, kp, (z) => z.th === th, (z) => `${COLORWAYS[z.cw].name}, ${z.s} px`)]))).join("")}
-<h3>The anatomy at 256 px</h3>
-<div class="anat">${panel(false, anatSvg)}<div class="card"><ol>${anat.map((a) => `<li>${esc(a[2])}</li>`).join("")}</ol></div></div>
-<h3>Six colorways at 256, 96 and 48 px, for a person's picture</h3>
+<h3>Six colorways on the corrected G, for a person's picture</h3>
 ${["light", "dark"].map((th) => panel(th === "dark", `<div class="row">${cwRow(th, 256)}</div><div class="row" style="margin-top:12px">${cwRow(th, 96)}</div><div class="row" style="margin-top:12px">${cwRow(th, 48)}</div>`)).join("")}
 
 <h2>3. The full keyboard, for your picture</h2>
@@ -256,13 +254,13 @@ ${panel(true, `<div class="row">${addonRow("dark")}</div>`)}
 <div class="tablewrap"><table><thead><tr><th>Version</th><th>Today's eye's line</th><th>Second eye's line</th><th>Space between</th><th>A pair, the nose between</th></tr></thead><tbody>${checks.line.map((l) => `<tr><td>${l.far}</td><td>${fmt(l.near)}</td><td>${fmt(l.farY)}</td><td>${fmt(l.gap)} units</td><td class="${okc(l.ok)}">${l.ok ? "Yes" : "No"}</td></tr>`).join("")}</tbody></table></div>
 <h3>Two eyes: edge contrast, points, file size and change from refinement 2</h3>
 <div class="tablewrap"><table><thead><tr><th>Version</th><th>Theme</th><th>Form</th><th>Size</th><th>Far eye</th><th>Edge contrast</th><th>Points</th><th>File</th><th>Change from refinement 2</th></tr></thead><tbody>${checks.eyes.map((e) => `<tr><td>${e.far}</td><td>${e.theme === "light" ? "Light" : "Dark"}</td><td>${e.cut === "head" ? "Head" : "Whole mark"}</td><td>${e.size} px</td><td>${e.drawn ? `${fmt(e.farPx)} px wide` : "Left out"}</td><td class="${okc(e.edge >= 3)}">${fmt(e.edge)} to 1</td><td class="${okc(e.pts.pass)}">${e.pts.pass ? "Clean" : "See notes"}</td><td class="${okc(e.bytes <= 8192)}">${fmt(e.bytes / 1024)} KB</td><td>${(e.changed * 100).toFixed(1)} percent</td></tr>`).join("")}</tbody></table></div>
-<h3>The G board keeps today's shape</h3>
-<div class="tablewrap"><table><thead><tr><th>Key</th><th>Farthest from today's</th><th>Same shape</th></tr></thead><tbody>${checks.gShape.map((g) => `<tr><td>${g.key}</td><td>${fmt(g.d)} units</td><td class="${okc(g.ok)}">${g.ok ? "Yes" : "No"}</td></tr>`).join("")}</tbody></table></div>
+<h3>Every key of the corrected G inside the case, at every size</h3>
+<div class="tablewrap"><table><thead><tr><th>Size</th><th>Keys</th><th>Least clearance, today</th><th>Least clearance, corrected</th><th>Inside</th></tr></thead><tbody>${checks.gFit.map((g) => `<tr><td>${g.size}</td><td>${g.n}</td><td class="${okc(g.today >= 0)}">${fmt(g.today)} px</td><td class="${okc(g.fixed >= 0)}">${fmt(g.fixed)} px</td><td class="${okc(g.fixed >= 0)}">${g.fixed >= 0 ? "Yes" : "No"}</td></tr>`).join("")}</tbody></table></div>
 <h3>Legends against their keys</h3>
 <div class="tablewrap"><table><thead><tr><th>Keycap set</th><th>Theme</th><th>Letter keys</th><th>Modifiers</th><th>Accents</th></tr></thead><tbody>${CW_ALL.flatMap((cw) => ["light", "dark"].map((th) => { const l = (k) => checks.legends.find((x) => x.cw === cw && x.theme === th && x.kind === k).ratio; return `<tr><td>${esc(COLORWAYS[cw].name)}</td><td>${th === "light" ? "Light" : "Dark"}</td>${["a", "m", "x"].map((k) => `<td class="${okc(l(k) >= 3)}">${fmt(l(k))} to 1</td>`).join("")}</tr>`; })).join("")}</tbody></table></div>
-<h3>The G board in the mark: edge contrast, points and file size</h3>
+<h3>The corrected G in the mark: edge contrast, points and file size</h3>
 <div class="tablewrap"><table><thead><tr><th>Keycap set</th><th>Theme</th><th>Size</th><th>Edge contrast</th><th>Points</th><th>File</th><th>Budget</th></tr></thead><tbody>${checks.kbMarks.map((m) => `<tr><td>${esc(COLORWAYS[m.cw].name)}</td><td>${m.theme === "light" ? "Light" : "Dark"}</td><td>${m.size} px</td><td class="${okc(m.edge >= 3)}">${fmt(m.edge)} to 1</td><td class="${okc(m.pts.pass)}">${m.pts.pass ? "Clean" : "See notes"}</td><td class="${okc(m.bytes <= m.budget)}">${fmt(m.bytes / 1024)} KB</td><td>${m.budget / 1024} KB</td></tr>`).join("")}</tbody></table></div>
-<h3>The G board: nothing turns to mush</h3>
+<h3>The corrected G: nothing turns to mush</h3>
 <div class="tablewrap"><table><thead><tr><th>Size</th><th>Drawn as</th><th>Smallest key or row</th><th>Smallest gap</th></tr></thead><tbody>${checks.mush.map((m) => `<tr><td>${m.size} px</td><td>${m.what}</td><td class="${okc(m.minItem >= 0.99)}">${fmt(m.minItem)} px</td><td class="${okc(m.minGap >= 0.99)}">${fmt(m.minGap)} px</td></tr>`).join("")}</tbody></table></div>
 <h3>The full keyboard with its add-ons: edge contrast, points and file size</h3>
 <div class="tablewrap"><table><thead><tr><th>Add-ons</th><th>Theme</th><th>Size</th><th>Edge contrast</th><th>Points</th><th>File</th><th>Budget</th></tr></thead><tbody>${checks.depot.map((m) => `<tr><td>${esc(m.name)}</td><td>${m.theme === "light" ? "Light" : "Dark"}</td><td>${m.size} px</td><td class="${okc(m.edge >= 3)}">${fmt(m.edge)} to 1</td><td class="${okc(m.pts.pass)}">${m.pts.pass ? "Clean" : "See notes"}</td><td class="${okc(m.bytes <= m.budget)}">${fmt(m.bytes / 1024)} KB</td><td>${m.budget / 1024} KB</td></tr>`).join("")}</tbody></table></div>
@@ -272,7 +270,7 @@ ${panel(true, `<div class="row">${addonRow("dark")}</div>`)}
 <h2>6. Questions for you</h2>
 <div class="q"><h3>1. Which second eye?</h3><p class="rec">I recommend L2.</p><p>The eyes sit an eye's width apart under the one brow, with the nose between them, and the face reads as a gorilla looking at us. L1 sets them so close they start to read as one shape at 48 px. L3's smaller left eye turns the face a little more, which you may like, but at 96 px and below it reads as a squint.</p></div>
 <div class="q"><h3>2. The second eye at 16 and 24 px</h3><p class="rec">I recommend leaving it out at 16 and 24 px.</p><p>At those sizes both eyes merge into the brow's shadow; one eye keeps the face clear, as you approved it.</p></div>
-<div class="q"><h3>3. The logo's keyboard</h3><p class="rec">I recommend the new G board in ink and paper.</p><p>It is today's G, every key within a quarter unit of today's, with even gaps, crisp corners and keycaps that read as keycaps; at 32 px and below it becomes rows, so it never turns to mush.</p></div>
+<div class="q"><h3>3. The logo's keyboard</h3><p class="rec">I recommend the corrected G as shown.</p><p>It is today's G, every key moved left the least that puts it inside the case with an even 11 px margin; nothing else changes.</p></div>
 <div class="q"><h3>4. The G board on a person's picture</h3><p class="rec">I recommend the six keycap sets here, free like the bandanas, with legends and an artisan key.</p><p>The colors sit on the same G, so every picture still carries the mark's keyboard.</p></div>
 <div class="q"><h3>5. The full keyboard in the Depot</h3><p class="rec">I recommend it as a Unique item, with the add-ons sold or earned separately: keycap sets, case materials, a coiled cable, a wrist rest and artisan keys.</p><p>You set the price. A full keyboard with every add-on at 256 px is about 24 KB; I recommend a 24 KB budget for it at 192 px and up.</p></div>
 <div class="q"><h3>6. The artisan keys and the stand angle</h3><p class="rec">I recommend the mark's head, the banana, the GuerillaCoin and the jungle leaf as the first artisan keys, and a stand angle of 4.</p><p>Each reads from 192 px; 4 shows the keycaps' front walls without tipping the board.</p></div>
@@ -309,7 +307,7 @@ function draw() {
     : { colorway, legends: f.legends.checked, artisan: f.artisan.value || null, stand: +f.stand.value };
   const draw1 = (size) => {
     const ctx = new G.Ctx("cz" + size);
-    const body = (full ? Q.qwerty(opts) : K.gboard(opts))(ctx, t, size / 96);
+    const body = (full ? Q.qwerty(opts) : K.todayG(opts))(ctx, t, size / 96);
     const kb = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="' + size + '" height="' + size + '">' + (ctx.defs.length ? "<defs>" + ctx.defs.join("") + "</defs>" : "") + body + "</svg>";
     const base = BASE[(full ? "w" : "") + th].replace(/width="360" height="360"/, 'width="' + size + '" height="' + size + '"');
     return '<div class="stack">' + base + kb + "</div>";

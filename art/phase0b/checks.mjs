@@ -17,7 +17,9 @@ import { createRequire } from "node:module";
 import { theme, contrast, COLORWAYS, fixedTones } from "../tokens.mjs";
 import { mark, SIZES, FRAME } from "../phase0/mark.mjs";
 import { reduction } from "../phase0/small.mjs";
-import { gboard, G_KEYS, fills, rowBars as gRows } from "../parts/keyboard.mjs";
+import { todayG, fixedSmall, FIXED_KEYS, KEYS as TODAY_KEYS, fills } from "../parts/keyboard.mjs";
+import { snappedKeys } from "../phase0/small.mjs";
+import { densify } from "../parts/trace.mjs";
 import { qwerty, layoutFull, rowBars as qRows, snapKeys as qSnap } from "../parts/qwerty.mjs";
 import { CW_ALL } from "../tokens.mjs";
 import { IRIS } from "../parts/eye.mjs";
@@ -30,7 +32,7 @@ export async function runChecks0b() {
   const { chromium } = createRequire(import.meta.url)("playwright");
   const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
   const page = await browser.newPage({ deviceScaleFactor: 1 });
-  const out = { eyes: [], line: [], legends: [], cases: [], kbMarks: [], mush: [], gShape: [], depot: [], depotMush: [] };
+  const out = { eyes: [], line: [], legends: [], cases: [], kbMarks: [], mush: [], gFit: [], depot: [], depotMush: [] };
   // both eyes on the brow line with the nose below and between them: the
   // irises' centers within a third of a unit of one line, under the brow
   // (24.2) and above the nose's foot, the second eye to the left of the
@@ -60,14 +62,19 @@ export async function runChecks0b() {
     }
   }
 
-  // ---- the G board: today's ten keys, the same shape ----
-  // every key within a quarter unit of today's (lib/og/picture.js MARK_KEYS)
+  // ---- the corrected G: every key inside the case, clear of the bar ----
   const P = await import("../../lib/og/picture.js");
-  P.MARK_KEYS.forEach(([x, y, w, h], i) => {
-    const k = G_KEYS[i], m = (v) => v * 2 / 9;
-    const d = Math.max(Math.abs(k.x - m(x - 40.5)), Math.abs(k.y - m(y - 40)), Math.abs(k.w - m(w)), Math.abs(k.h - m(h)));
-    out.gShape.push({ key: i + 1, d, ok: d <= 0.25 });
-  });
+  const caseP = densify(P.MARK_KEYBOARD[0][2], 0.5)[0], notchP = densify(P.MARK_KEYBOARD[1][2], 0.5)[0];
+  const inPoly = (poly, x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+  const dPoly = (poly, x, y) => { let m = Infinity; for (let i = 0; i < poly.length; i++) { const a2 = poly[i], b2 = poly[(i + 1) % poly.length]; const dx = b2[0] - a2[0], dy = b2[1] - a2[1], l = dx * dx + dy * dy; let u = l ? ((x - a2[0]) * dx + (y - a2[1]) * dy) / l : 0; u = Math.max(0, Math.min(1, u)); m = Math.min(m, Math.hypot(x - a2[0] - u * dx, y - a2[1] - u * dy)); } return m; };
+  // a key's clearance on today's 512 drawing: negative where it crosses
+  const clear = ([x, y, w, h]) => { let m = Infinity; for (let i = 0; i <= 40; i++) for (const [px, py] of [[x + w * i / 40, y], [x + w * i / 40, y + h], [x, y + h * i / 40], [x + w, y + h * i / 40]]) { const d = Math.min(dPoly(caseP, px, py), dPoly(notchP, px, py)); m = Math.min(m, inPoly(caseP, px, py) && !inPoly(notchP, px, py) ? d : -d); } return m; };
+  const to512 = ([x, y, w, h]) => [x * 4.5 + 40.5, y * 4.5 + 40, w * 4.5, h * 4.5];
+  for (const size of [16, 24, 32, 48, 96, 256]) {
+    const todayK = size <= 32 ? snappedKeys(size) : TODAY_KEYS, fixedK = size <= 32 ? fixedSmall(size, snappedKeys(size)) : FIXED_KEYS;
+    const k512 = 512 / 96 * 96 / size;   // one pixel at this size, on the 512 drawing
+    out.gFit.push({ size: `${size} px`, n: fixedK.length, today: Math.min(...todayK.map((k) => clear(to512(k)))) / (512 / size), fixed: Math.min(...fixedK.map((k) => clear(to512(k)))) / (512 / size) });
+  }
   for (const th of ["light", "dark"]) {
     const t = theme(th);
     for (const cw of CW_IDS) {
@@ -75,31 +82,20 @@ export async function runChecks0b() {
       for (const kind of ["a", "m", "x"]) out.legends.push({ theme: th, cw, kind, ratio: contrast(F.legend[kind], F[kind][1]) });
       out.cases.push({ theme: th, cw, caseFur: contrast(F.case[1], t.ink), keyline: F.two ? null : contrast(t.paper, t.ink) });
       for (const size of [48, 96, 256]) {
-        const svg = mark(th, { cut: "whole", size, far: "L2", kb: gboard({ colorway: cw, legends: cw !== "ink", artisan: cw === "navy" ? "gorilla" : cw === "retro" ? "banana" : null }) });
+        const svg = mark(th, { cut: "whole", size, far: "L2", kb: todayG({ colorway: cw, smallKeys: (sz) => (sz <= 32 ? fixedSmall(sz, snappedKeys(sz)) : null) }) });
         const g1 = await edgeContrast(page, svg, t.ground), g2 = await edgeContrast(page, svg, t.card);
-        out.kbMarks.push({ theme: th, cw, size, bytes: Buffer.byteLength(svg), budget: 8192 * (cw === "ink" ? 1 : 2), pts: pointCheck(svg, 1), edge: Math.min(g1.p01, g2.p01) });
+        out.kbMarks.push({ theme: th, cw, size, bytes: Buffer.byteLength(svg), budget: 8192, pts: pointCheck(svg, 1), edge: Math.min(g1.p01, g2.p01) });
       }
     }
   }
-  // nothing turns to mush: at every size, every key a pixel at least and a
-  // pixel from the next
+  // nothing turns to mush: at 16 to 48 px every corrected key a pixel at
+  // least and a pixel from the next
   for (const size of [16, 24, 32, 48]) {
-    const ppu = size / 96;
-    if (ppu < 0.4) {
-      const bars = gRows(G_KEYS, ppu).sort((a, b) => a[1] - b[1]);
-      let minGap = Infinity;
-      for (let i = 1; i < bars.length; i++) minGap = Math.min(minGap, (bars[i][1] - (bars[i - 1][1] + bars[i - 1][3])) * ppu);
-      out.mush.push({ size, what: `${bars.length} rows`, minItem: Math.min(...bars.map((b) => b[3] * ppu)), minGap });
-      continue;
-    }
-    const snap = (v) => Math.round(v * ppu);
-    const ks = G_KEYS.map((k) => ({ x0: snap(k.x), y0: snap(k.y), x1: Math.max(snap(k.x) + 1, snap(k.x + k.w)), y1: Math.max(snap(k.y) + 1, snap(k.y + k.h)) }));
+    const ppu = size / 96, keys = size <= 32 ? fixedSmall(size, snappedKeys(size)) : FIXED_KEYS, snap = (v) => Math.round(v * ppu);
+    const ks = keys.map(([x, y, w, h]) => ({ x0: snap(x), y0: snap(y), x1: Math.max(snap(x) + 1, snap(x + w)), y1: Math.max(snap(y) + 1, snap(y + h)) }));
     let minGap = Infinity;
-    for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) {
-      const a = ks[i], b = ks[j];
-      minGap = Math.min(minGap, Math.max(Math.max(a.x0 - b.x1, b.x0 - a.x1), Math.max(a.y0 - b.y1, b.y0 - a.y1)));
-    }
-    out.mush.push({ size, what: "10 keys", minItem: Math.min(...ks.map((k) => Math.min(k.x1 - k.x0, k.y1 - k.y0))), minGap });
+    for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) { const a2 = ks[i], b2 = ks[j]; minGap = Math.min(minGap, Math.max(Math.max(a2.x0 - b2.x1, b2.x0 - a2.x1), Math.max(a2.y0 - b2.y1, b2.y0 - a2.y1))); }
+    out.mush.push({ size, what: `${ks.length} keys`, minItem: Math.min(...ks.map((k) => Math.min(k.x1 - k.x0, k.y1 - k.y0))), minGap });
   }
   // ---- the full keyboard, a Depot item, with its add-ons ----
   const COMBOS = [
@@ -150,7 +146,7 @@ export async function runChecks0b() {
     ...out.kbMarks.filter((m) => !m.pts.pass || m.edge < 3 || m.bytes > m.budget),
     ...out.mush.filter((m) => m.minItem < 0.99 || m.minGap < 0.99),
     ...out.depotMush.filter((m) => m.minItem < 0.99 || m.minGap < 0.99),
-    ...out.gShape.filter((g) => !g.ok),
+    ...out.gFit.filter((g) => g.fixed < 0),
     ...out.depot.filter((m) => !m.pts.pass || m.edge < 3 || m.bytes > m.budget),
     ...out.line.filter((l) => !l.ok),
   ];
