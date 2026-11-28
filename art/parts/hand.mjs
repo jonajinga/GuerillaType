@@ -39,8 +39,12 @@ export function hand(t, { ppu = 4, keys = true, wrist = 2, keyline = true, creas
   const wrist_ = wristD;
   
   // the keyline: the whole hand drawn first in paper, a little larger
-  if (keyline) s += `<g fill="${t.paper}" stroke="${t.paper}" stroke-width="${f(key * 2)}" stroke-linejoin="round">${[wrist_, back, fingers, thumb].map((d) => `<path d="${d}"/>`).join("")}</g>`;
-  s += [wrist_, back, fingers, thumb].map((d) => `<path d="${d}" fill="${t.ink}"/>`).join("");
+  // the fingers as rounded rectangles (the same shapes as HAND_SHAPE's, in
+  // fewer bytes)
+  const fingerEls = FINGERS.map(([x, tip]) => `<rect x="${f(x - FW / 2)}" y="${ROOT}" width="${FW}" height="${f(tip - ROOT)}" rx="${f(FW / 2)}"/>`).join("");
+  const shapes = `<path d="${wrist_}"/><path d="${back}"/>${fingerEls}<path d="${thumb}"/>`;
+  if (keyline) s += `<g fill="${t.paper}" stroke="${t.paper}" stroke-width="${f(key * 2)}" stroke-linejoin="round">${shapes}</g>`;
+  s += `<g fill="${t.ink}">${shapes}</g>`;
   // the gaps between the fingers
   const gap = small ? Math.max(0.5, 1 / ppu) : 0.55;
   const from = small ? 14.6 : 10.8;

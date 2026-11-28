@@ -54,11 +54,19 @@ export function pathPoints(d) {
 export function pointCheck(svg, unit = 1) {
   const min = 0.25 * unit;
   let paths = 0, close = 0, zero = 0, open = 0, worst = Infinity;
+  // a path takes fill="none" from a group around it, too
+  const noneRanges = [];
+  for (const g of svg.matchAll(/<g\b[^>]*fill="none"[^>]*>/g)) {
+    let depth = 1, i = g.index + g[0].length;
+    const re = /<\/?g\b[^>]*>/g; re.lastIndex = i;
+    let t; while (depth && (t = re.exec(svg))) depth += t[0].startsWith("</") ? -1 : t[0].endsWith("/>") ? 0 : 1;
+    noneRanges.push([g.index, t ? t.index : svg.length]);
+  }
   for (const m of svg.matchAll(/<path\b([^>]*)>/g)) {
     const attrs = m[1], d = (attrs.match(/\sd="([^"]*)"/) || [])[1];
     if (!d) continue;
     paths++;
-    const filled = !/fill="none"/.test(attrs);
+    const filled = !/fill="none"/.test(attrs) && !noneRanges.some(([a, b]) => m.index > a && m.index < b);
     for (const s of pathPoints(d)) {
       for (let k = 1; k < s.pts.length; k++) {
         const g = Math.hypot(s.pts[k][0] - s.pts[k - 1][0], s.pts[k][1] - s.pts[k - 1][1]);

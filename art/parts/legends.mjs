@@ -58,23 +58,26 @@ const G = {
 };
 
 /* A legend: text (letters, digits) or one of the symbol names, centered
-   at (cx, cy), h units tall, as one stroked path. */
-export function legend(text, cx, cy, h, color, weight = 0.13) {
+   at (cx, cy), h units tall. Drawn on the glyphs' own grid and scaled in
+   place, so a small legend keeps every corner of its letters. Returns
+   { d, transform, width } (the stroke's width on the grid), or null. */
+export function legendParts(text, cx, cy, h, weight = 0.13) {
   const sym = G[text] && text.length > 1;
   const chars = sym ? [text] : String(text).toUpperCase().split("");
-  const k = h / 6, adv = 5.4 * k;
-  const w = chars.length * adv - 1.4 * k;
-  let x0 = cx - w / 2, d = "";
+  const adv = 5.4, w = chars.length * adv - 1.4;
+  let x0 = 0, d = "";
   for (const ch of chars) {
     const g = G[ch];
-    // points closer than a quarter unit merge (art/check.mjs)
-    if (g) for (const line of g) {
-      const pts = [];
-      for (const [x, y] of line) { const q = [x0 + x * k, cy - h / 2 + y * k]; const l = pts[pts.length - 1]; if (!l || Math.hypot(q[0] - l[0], q[1] - l[1]) >= 0.26) pts.push(q); }
-      if (pts.length > 1) d += "M" + pts.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join("L");
-    }
+    if (g) for (const line of g) d += "M" + line.map(([x, y]) => `${+(x0 + x).toFixed(1)} ${y}`).join("L");
     x0 += adv;
   }
-  return d ? `<path d="${d}" fill="none" stroke="${color}" stroke-width="${(h * weight * 1.0).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>` : "";
+  if (!d) return null;
+  const k = h / 6;
+  const n = (v, p) => String(+v.toFixed(p)).replace(/^(-?)0\./, "$1.");
+  return { d, transform: `translate(${n(cx - (w * k) / 2, 1)} ${n(cy - h / 2, 1)})scale(${n(k, 3)})`, width: n(6 * weight, 2) };
+}
+export function legend(text, cx, cy, h, color, weight = 0.13) {
+  const L = legendParts(text, cx, cy, h, weight);
+  return L ? `<path d="${L.d}" transform="${L.transform}" fill="none" stroke="${color}" stroke-width="${L.width}" stroke-linecap="round" stroke-linejoin="round"/>` : "";
 }
 export const GLYPHS = Object.keys(G);

@@ -78,8 +78,8 @@ export const keycapSvg = (t, size, o = {}) => `<svg xmlns="http://www.w3.org/200
    =================================================================== */
 
 import { flatten, rightAt, ell as ellipse, compactSvg } from "./geom.mjs";
-import { legend } from "./legends.mjs";
-import { COLORWAYS, ARTISAN, fixedTones } from "../tokens.mjs";
+import { legendParts } from "./legends.mjs";
+import { COLORWAYS, ARTISAN, fixedTones, contrast } from "../tokens.mjs";
 import { hand } from "./hand.mjs";
 
 /* The layouts. The G is narrow (about four keys where the notch comes
@@ -164,12 +164,16 @@ export function layoutKeys(id = "60") {
    kind of key, and the legend colors. The logo's own (no colors) is the
    theme's ink and paper, two values. */
 function fills(cw, t) {
-  const c = typeof cw === "string" ? (COLORWAYS[cw] || COLORWAYS.ink).colors : cw;
+  let c = typeof cw === "string" ? (COLORWAYS[cw] || COLORWAYS.ink).colors : cw;
   if (!c) {
     const I = [t.ink, t.ink, t.ink], Pp = [t.paper, t.paper, t.paper];
     return { two: true, case: Pp, plate: t.paper, a: I, m: I, x: I, s: I, legend: { a: t.paper, m: t.paper, x: t.paper, s: t.paper } };
   }
   const T = (col) => fixedTones(col);
+  // a legend always reads: where its color is under 3 to 1 on its key (a
+  // person's own colors), it takes ink or paper, whichever reads better
+  const readable = (want, bg) => (want && contrast(want, bg) >= 3 ? want : contrast("#161616", bg) >= contrast("#FAFAF7", bg) ? "#161616" : "#FAFAF7");
+  c = { ...c, legend: readable(c.legend, c.alphas), modLegend: readable(c.modLegend || c.legend, c.mods), accentLegend: readable(c.accentLegend || c.legend, c.accent) };
   return {
     two: false, case: T(c.case), plate: T(c.case)[2],
     a: T(c.alphas), m: T(c.mods), x: T(c.accent), s: T(c.space || c.mods),
@@ -206,6 +210,7 @@ class Layers {
     let s = "";
     for (const L of this.order) for (const [key, ds] of this.m[L]) {
       const [kind, color, width] = key.split("|");
+      if (kind === "glyph") { s += `<g fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round">${ds.join("")}</g>`; continue; }
       s += kind === "rect" ? (L === "line" ? `<g fill="none" stroke="${color}" stroke-width="${f(this.lineW || 0.3)}">${ds.join("")}</g>` : `<g fill="${color}">${ds.join("")}</g>`) : kind === "fill" ? `<path d="${ds.join(" ")}" fill="${color}"/>` : `<path d="${ds.join(" ")}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
     }
     return s + this.extra;
@@ -235,16 +240,15 @@ function cap(k, F, o, t, ppu, Ls) {
   if (F.two) Ls.box("line", t.paper, tx, ty, tw, th, r * 0.8);
   else {
     const e = Math.max(0.35, P * 0.06), rr = Math.max(0, r * 0.8 - e / 2), x = tx + e / 2, y = ty + e / 2;
-    Ls.add("lit", `stroke|${T[0]}|${f(e)}`, `M${f(x)},${f(ty + th - r)} V${f(y + rr)} A${f(rr)},${f(rr)} 0 0 1 ${f(x + rr)},${f(y)} H${f(tx + tw - r)}`);
+    Ls.add("lit", `stroke|${T[0]}|${f(e)}`, `M${t1(x)} ${t1(ty + th - r)}V${t1(y + rr)}a${t1(rr)} ${t1(rr)} 0 0 1 ${t1(rr)} ${t1(-rr)}H${t1(tx + tw - r)}`);
   }
   if (o.artisan && k.legend === "esc") { Ls.extra += artisan(o.artisan, { x: tx, y: ty, w: tw, h: th }, t); return; }
   if (o.legends && ppu >= 2 && k.legend) {
     const sym = k.legend.length > 2 || ["tab", "fn", "alt", "win"].includes(k.legend);
     const lh = (/^F\d/.test(k.legend) ? 0.24 : k.legend === "esc" ? 0.2 : sym ? 0.3 : 0.34) * P;
     const col = o.legendColor || F.legend[k.kind] || F.legend.a;
-    const l = legend(k.legend, tx + Math.min(tw, P * 0.88) / 2, ty + th * 0.48, lh, col, 0.12);
-    const m = l.match(/ d="([^"]*)".*stroke-width="([^"]*)"/);
-    if (m) Ls.add("legend", `stroke|${col}|${m[2]}`, m[1]);
+    const L = legendParts(k.legend, tx + Math.min(tw, P * 0.88) / 2, ty + th * 0.48, lh, 0.12);
+    if (L) Ls.add("legend", `glyph|${col}|${L.width}`, `<path d="${L.d}" transform="${L.transform}"/>`);
   }
 }
 
@@ -323,7 +327,7 @@ export function mech(opts = {}) {
       // the plate: a recess under the keys, in the case's shade
       const rowsOf = {};
       for (const k of keys) (rowsOf[k.row] ||= []).push(k);
-      s += `<path d="${Object.values(rowsOf).map((r) => { const a = r[0], z = r[r.length - 1]; return rect(a.x - 0.6, a.y - 0.6, z.x + z.w - a.x + 1.2, a.h + 1.2, 0.6); }).join(" ")}" fill="${F.plate}"/>`;
+      s += `<g fill="${F.plate}">${Object.values(rowsOf).map((r) => { const a = r[0], z = r[r.length - 1]; return `<rect x="${t1(a.x - 0.6)}" y="${t1(a.y - 0.6)}" width="${t1(z.x + z.w - a.x + 1.2)}" height="${t1(a.h + 1.2)}" rx=".6"/>`; }).join("")}</g>`;
     }
     // the G's bar: the fur showing through
     // (its hair of paper only where it crosses the case, so the bar runs on
