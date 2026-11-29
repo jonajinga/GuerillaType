@@ -40,7 +40,7 @@ The owner, November 29, 2026, with the Quotes title and its line "4,887 quotes f
 
 ## Next: more quotes from the library (29 November 2026)
 
-4,887 quotes from 1,487 works; 831 of the 1,579 books have none. Under the owner's rules of November 8 (notes/quotes.md: quality first, stop when good ones run out, 10 to 60 words, standing alone, no near duplicates, nothing after 1930, no crude lines): a script finds each book's best candidates, every one is reviewed against the rules, two to five from each book that has none, each with its reader link; in batches of a few hundred books, a release each. After the library pages, if the owner agrees.
+4,887 quotes from 1,487 works; 831 of the 1,579 books have none. The owner said yes on November 29, 2026: "be exhaustive and do not limit number of quotes from each book." Every book and story is read for every line that meets the rules of November 8 (notes/quotes.md: quality first, 10 to 60 words, standing alone, worth typing, no near duplicates, nothing after 1930, no crude lines), with no cap for each book. A script finds the candidates, every one is reviewed against the rules, each keeps its reader link, in batches of a few hundred books, a release each. With no cap, the random quote picks a work first and then a quote from it, so a long book never fills the test. After the library pages.
 
 ## Next: Word chain knows everyday words (29 November 2026)
 
