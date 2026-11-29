@@ -173,9 +173,13 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
   const appleTouch = () => /iP(hone|ad|od)/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   function padKeyboard(yes) {
     const inp = el("tt-input");
-    if (!inp || inp.getAttribute("inputmode") === "none") return;
-    inp.setAttribute("inputmode", yes && !appleTouch() ? "decimal" : "text");
+    if (!inp) return;
+    const want = yes && !appleTouch() ? "decimal" : "text";
+    /* Kept for engine/virtual-keyboard.js, which puts it back when the
+       site's own keyboard closes. */
+    if (want === "text") delete inp.dataset.inputmode; else inp.dataset.inputmode = want;
     inp.setAttribute("enterkeyhint", yes ? "next" : "done");
+    if (inp.getAttribute("inputmode") !== "none") inp.setAttribute("inputmode", want);
   }
   const on = () => isPuzzleMode(state.mode) && !!round && !(blocked && blocked());
   /* While the text is hidden, a screen reader is kept out of it too. */

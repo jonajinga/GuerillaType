@@ -71,7 +71,7 @@ export const KINDS = {
      run draws hundreds of lines. `badges: false`: no achievements of
      its own yet, though Every mode on More modes counts it. */
   numpad: {
-    id: "numpad", name: "Number pad", noun: "set of figures", nouns: "number pad figures", label: "Number pad",
+    id: "numpad", name: "Number pad", noun: "run", nouns: "number pad figures", label: "Number pad",
     blurb: "type figures as data-entry tests set them, each ended with Enter.",
     hides: false, assists: false, literary: false, enter: true, window: true, badges: false, keep: ["figures", "len"],
     startLine: "Type each figure, then Enter.",

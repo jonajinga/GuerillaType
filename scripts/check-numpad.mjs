@@ -112,6 +112,8 @@ const cut = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].filt
   if (!n.getClientRects().length || n.closest("[hidden]")) return false;
   const cs = getComputedStyle(n);
   if (cs.visibility === "hidden" || cs.display === "none") return false;
+  /* A label kept for a screen reader alone is clipped on purpose. */
+  if (cs.position === "absolute" && /rect\(0(px)?,? 0(px)?,? 0(px)?,? 0(px)?\)/.test(cs.clip)) return false;
   return n.scrollWidth > n.clientWidth + 1 && cs.overflowX !== "visible" || (cs.textOverflow === "ellipsis" && n.scrollWidth > n.clientWidth + 1);
 }).map((n) => `${n.tagName.toLowerCase()}#${n.id}.${String(n.className).split(" ")[0]}: ${n.textContent.trim().slice(0, 40)}`), sel);
 
@@ -214,7 +216,7 @@ if (B) {
     await typePad(p, { pace: 40, upTo: 30 });
     const moving = await p.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest("#tt-text") && (a.effect.getComputedTiming().duration || 0) > 20).length);
     const inner = await p.evaluate(() => getComputedStyle(document.querySelector("#tt-text .tt-text__inner")).transitionDuration);
-    chk(rm && moving === 0 && /^0s(, 0s)*$/.test(inner), "with reduced motion nothing in the text moves as it is typed", JSON.stringify({ moving, inner }));
+    chk(rm && moving === 0 && String(inner).split(", ").every((d) => parseFloat(d) < 0.01), "with reduced motion nothing in the text moves as it is typed", JSON.stringify({ moving, inner }));
     await typePad(p, { pace: 40 });
     const c = await card(p);
     chk(c.kind === "numpad", "and the run ends on its card");
