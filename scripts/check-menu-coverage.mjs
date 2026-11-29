@@ -1017,7 +1017,7 @@ const ROWS = [
   ["you", "Dispatches", site.accounts.enabled ? ["Field Post", "Dispatches", "The Assembly"] : ["Dispatches", "The Assembly"]],
   /* Missions are Play's since 23 November 2026 (the owner: "Shouldn't
      missions go into play?"), the first of its large places. */
-  ["you", "Your progress", site.accounts.enabled ? ["Stats", "Personal bests", "Achievements", "Share my progress"] : ["Stats", "Personal bests", "Achievements"]],
+  ["you", "Your progress", site.accounts.enabled ? ["Stats", "Personal bests", "Achievements", "Ranks", "Share my progress"] : ["Stats", "Personal bests", "Achievements", "Ranks"]],
   /* Highlights and notes, beside the other things you keep (the menu
      review, 22 November 2026). */
   ["you", "Yours", site.accounts.enabled ? ["Pinned", "Your collections", "Highlights and notes", "Your picture"] : ["Pinned", "Your collections", "Highlights and notes", "Your picture", "Settings"]],

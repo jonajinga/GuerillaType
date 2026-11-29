@@ -49,6 +49,10 @@ export function paintCard(root = document) {
       const a = document.createElement("a");
       a.className = "pm-card__rank";
       a.href = "/ranks/";
+      /* Styled here, not in navigation.css: global.css is at its cap
+         (check-theme-grid, H). A 24 px target in its line, in the
+         card's own ink. */
+      a.style.cssText = "display:inline-block;min-height:24px;color:inherit;text-underline-offset:3px";
       a.setAttribute("aria-label", `${tag.textContent.trim()}, all the ranks`);
       tag.replaceWith(a);
       a.append(tag);

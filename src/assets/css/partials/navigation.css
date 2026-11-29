@@ -423,7 +423,6 @@ html:has(.tab-sheet[open]){overflow:hidden}
    and breaks inside a long handle only where it must. */
 .pm-card__name{font-size:1rem;font-weight:var(--fw-semibold);line-height:1.3;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 .pm-card__name > *{vertical-align:middle}
-.pm-card__rank{display:inline-block;min-height:24px;color:inherit;text-underline-offset:3px}
 .pm-card__sub{font-size:var(--fs-200);color:var(--fg-2);line-height:1.3}
 .pm-card__sub[hidden]{display:none}
 .pm-card__coins{display:inline-flex;align-items:center;gap:.375rem;margin:0;font-family:var(--font-sans);font-size:1rem;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;white-space:nowrap}
