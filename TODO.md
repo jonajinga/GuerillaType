@@ -34,6 +34,14 @@ For the owner, by hand: delete these branches on GitHub (the Branches page, or `
 
 The owner agreed to every recommendation on November 29, 2026 ([plans/coins.md](plans/coins.md)). Achievements pay 10 coins once each, with back pay; prices stay as they are; games, duels, races and ranked runs pay only through missions, with an equal mission when there is no account; a place on a board earns a season badge and title, never coins. C1 is release 206; C2 follows the dictionary page.
 
+## Next: a ranks page (29 November 2026)
+
+The owner, November 29, 2026: "we need a dedicated ranks page so folks know the rank system and what it takes to get there." /ranks/: the twelve ranks from Recruit to Legend with their insignia (lib/og/rank-art.js), each rank's levels and the speed it starts at (engine/rank.js), in plain words what the level measures (skill.js: the effective speed on the language's common words, mistakes costing the time to fix them, the last few thousand presses, one bad run damped, time away changing nothing), that a rank follows the level up and down with a small grace (2 wpm or 3%), your own rank and how far to the next one (worked out in the browser, both builds), and where a rank shows. Linked from the rank in the picture menu card, Stats, the profile and the guide. Small; before the missions.
+
+## Next: missions widened (29 November 2026)
+
+The owner agreed to the revamp ([plans/missions.md](plans/missions.md)): M1 after the dictionary and the library pages, M2 with the season honors.
+
 ## Next: Proverbs and Riddles get library pages (29 November 2026)
 
 The owner, November 29, 2026: "Proverbs and riddles should have a library page as a list kind of like idioms." /proverbs/ (1,660 from Preston's dictionary of 1880, filtered and searched by subject) and /riddles/ (101, each answer hidden until "Show the answer") on the shared list (partials/corpus/list.njk), each row typing that one; the Library menu links to them, and the modes stay on the mode bar. Built beside the dictionary page.
