@@ -104,7 +104,6 @@ body:is([data-page="drills"]) .corpus-suggest-cta{max-width:var(--col-list);marg
 .lc-row:has(> .lc-row__progress){grid-template-columns:minmax(0, 1fr) auto auto}
 span.lib-item__title{cursor:inherit}
 span.lib-item__title:hover{text-decoration:none}
-.lc-row:has(> .lc-row__progress) .lib-item__title{-webkit-line-clamp:2}
 /* Start covers the whole row, so a tap anywhere on it starts; the
    marks sit above it, so their tooltips still answer a pointer. */
 .lc-row--start{cursor:pointer}
@@ -123,7 +122,7 @@ span.lib-item__title:hover{text-decoration:none}
 /* The dot ends a fact, so a line that wraps ends on one rather than
    starting with one. */
 .lc-meta > :not(:last-child)::after{content:"·";margin:0 .45rem;color:var(--fg-2)}
-.lc-keys{display:inline-block;max-width:18em;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;font-family:var(--font-mono);letter-spacing:.04em;color:var(--fg-1)}
+.lc-keys{display:inline;overflow-wrap:anywhere;white-space:normal;font-family:var(--font-mono);letter-spacing:.04em;color:var(--fg-1)}
 
 /* A row's group, said only when the rows are not under their groups. */
 .lc-row__stage{display:none}

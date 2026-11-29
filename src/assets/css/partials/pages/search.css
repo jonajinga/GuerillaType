@@ -52,7 +52,7 @@
 .search-result__sub{color:var(--fg-2);font-family:var(--font-sans);font-size:.875rem;line-height:1.35}
 .search-result__excerpt{
   margin-top:2px;color:var(--fg-1);font-size:.9375rem;line-height:1.5;
-  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+  display:block;overflow-wrap:anywhere;
 }
 @media (hover:none){
   .search-result:hover{background:transparent}

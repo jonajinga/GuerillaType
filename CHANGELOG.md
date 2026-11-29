@@ -29,6 +29,26 @@ The owner, November 29, 2026: Word chain refused "eagle".
 - The guide's Word chain section, the page's lines ("Any word in the word list counts.") and quizPages' count line say what the list now holds.
 - The account service builds its Set of the chain's words the first time a chain is checked, not at start (src/lb/games.ts). Its bundle grows from 3,972 KiB (1,161 KiB gzipped) to 5,155 KiB (1,483 KiB gzipped). Chains already on the board keep the count they were given; nothing plays them again.
 
+## Release 209: nothing cut off (2026-11-29)
+
+The owner's standing rule of November 29, 2026 (CLAUDE.md): text is never cut off.
+
+- 49 rules in src/assets/css that ended words in an ellipsis or a line clamp now wrap them: list rows and their values (grouped-list's `.glist__value`), the test's title, the back link, the out-of-focus note, the mode picker's names, pins, search results, Wikipedia's extract, shelves' titles and lines, the library's rows and collections, the contents, community stats, the leaderboard's names, Today, people lists, pop-up buttons, open duels, cover titles, Your quarters, the keys column, Next up, a day's runs, Daily challenges, the mode list, the virtual keyboard's name, the desk, and the totals.
+- Kept: the two chapter selects (a native select cannot wrap; its open list shows every name whole), and, until their own releases land, the test's caption and the picture menu's card.
+- New gate `npm run no-ellipsis` (scripts/check-no-ellipsis.mjs), node only: fails on text-overflow:ellipsis or a line-clamp outside its allowlist, each entry with its reason, and on an allowlisted rule that no longer exists.
+- check-quarters G now asks that every label, value, button and caption at 360 px shows all its words, in place of one line each.
+- check-desk's rows, bars and tiles: whole words and 44 px, in place of one line cut with an ellipsis (the owner's choice of November 28, replaced by the rule of November 29).
+
+## Release 208: Quarters in the Supply Depot (2026-11-29)
+
+From the owner's phone screenshots of November 29, 2026.
+
+- The Supply Depot sells everything for quarters under a Quarters heading beside Gear: Kinds, Styles, and a section a place (Trophy shelf to Yard), each a shelf of the Gear's own look with its count on sale, cards with the drawing, the name, the price or Owned, and Buy; the earned kinds and the earned style wait under See all with the achievement. A card or its Buy opens the one confirmation, with the drawing larger, the grade and the price. The "Your quarters, 75 things" row and its sheet are gone; a plain Your quarters row links to the page. pages/depot-quarters.js says what the sections hold and draws them as they open; depot-page.js draws every section with one sectionHtml. Prices come only from engine/quarters.js priceOfKey; purchases from social/my-quarters.js or, with the Trading Post holding the coins, buyQuartersHere.
+- Your quarters buys nothing but steps now. The Kind and Outside sheets show each kind or style with a small drawing (art/quarters kinds, at the person's step) and its whole name, which wraps; one not owned links to its Depot section (/you/depot/#depot-sec-q-kind), and the place sheets link to theirs. Its own confirmation dialog is gone.
+- Every card on a Depot shelf is the tallest card's height, the price and Buy pinned to the bottom.
+- Neck gear on the head cut hangs centered under the jaw (lib/og/outfit-core.js neckShift: pendants 60 units left, medals 58, the collar 26, scarves and bandoliers 18); check-depot-fit's neck rule asks for the middle within 16 of x 342.
+- A Depot cursor's drawing is measured once per wear and theme (its image drawn on a canvas, the first and last inked rows read; getBBox needed layout the hidden page did not have) and sized so the drawing spans the plain line cursor's height from its top, 1.2em, or 1.05em on a phone (pages/practice.css, --dc-k and --dc-t; the Depot cursor's rules moved there from global.css, whose 44 KB cap the merge with release 205 had reached).
+
 ## Arrows on the story shelves (2026-11-29)
 
 - The shelf at the top of Short stories and Plays (partials/kind-front.njk) now has the Back and More arrows on a computer. They were wired only by the Library's own shelves; the code moves to util/shelf-arrows.js, which both use.

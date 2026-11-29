@@ -190,8 +190,8 @@ console.log("## A. The shape (D.1 A)");
     "Today: Needs you, with a three-part segmented control All, Messages and Posts", todayShow.join());
   const css = src("src/assets/css/partials/pages/desk.css");
   chk(/@media \(min-width:64rem\)\{[\s\S]*grid-template-columns:var\(--desk-places\) var\(--desk-list\)/.test(css), "three columns from 64rem");
-  chk(/\.desk-seg\{[^}]*grid-auto-flow:column[^}]*grid-auto-columns:minmax\(0,1fr\)/.test(css) && !/\.desk-seg[^{]*\{[^}]*text-overflow/.test(css), "a choice is one line in equal parts across the list, whole (owner, 16 November 2026); a row, a tile and a bar's name are one line, cut with an ellipsis if they must be (owner, 28 November 2026)");
-  chk(/\.desk-row__title,\.desk-row__sub\{[^}]*white-space:nowrap/.test(css) && /\.desk-hbar__name\{[^}]*white-space:nowrap/.test(css) && /\.desk-stats \.ap-tile dt[^{]*\{[^}]*white-space:nowrap/.test(css), "rows, bars and tiles keep one line");
+  chk(/\.desk-seg\{[^}]*grid-auto-flow:column[^}]*grid-auto-columns:minmax\(0,1fr\)/.test(css) && !/\.desk-seg[^{]*\{[^}]*text-overflow/.test(css), "a choice is one line in equal parts across the list, whole (owner, 16 November 2026); a row, a tile and a bar's name show every word, wrapping rather than cut off (owner, November 29, 2026, in place of one line cut with an ellipsis of 28 November)");
+  chk(!/\.desk-row__title,\.desk-row__sub\{[^}]*(white-space:nowrap|text-overflow)/.test(css) && !/\.desk-hbar__name\{[^}]*(white-space:nowrap|text-overflow)/.test(css) && !/\.desk-stats \.ap-tile dt[^{]*\{[^}]*(white-space:nowrap|text-overflow)/.test(css), "rows, bars and tiles wrap their words, never cut off");
 }
 
 /* ================================================================ B */
@@ -705,7 +705,7 @@ try {
       const rows = [...document.querySelectorAll("#desk-today-list a.desk-row")].map((a) => ({
         href: a.getAttribute("href"), title: a.querySelector(".desk-row__title").textContent, sub: a.querySelector(".desk-row__sub").textContent,
         age: (a.querySelector(".desk-row__age") || {}).textContent || "", h: a.getBoundingClientRect().height,
-        one: lines(a.querySelector(".desk-row__title")) === 1 && lines(a.querySelector(".desk-row__sub")) === 1,
+        one: [a.querySelector(".desk-row__title"), a.querySelector(".desk-row__sub")].every((e) => getComputedStyle(e).textOverflow !== "ellipsis" && e.scrollWidth <= e.clientWidth + 1),
       }));
       return {
         title: document.getElementById("desk-today-title").textContent,
@@ -727,7 +727,7 @@ try {
     chk(got.rows.findIndex((r) => r.href === "#today/post=14") < got.rows.findIndex((r) => r.href === "#today/post=16"), `${w}: the post that has waited less comes first`);
     chk(got.seg.join("|") === "All6:true|Messages1:false|Posts5:false", `${w}: All | Messages | Posts, each with its count`, got.seg.join("|"));
     chk(got.counts.today === "6" && got.counts.messages === "1 new" && got.counts.board === "3" && got.counts.planner === "3", `${w}: each place shows its count`, JSON.stringify(got.counts));
-    chk(got.rows.every((r) => r.one && r.h >= 44), `${w}: every row is one line and at least 44 px`, JSON.stringify(got.rows.filter((r) => !r.one || r.h < 44).map((r) => [r.title, r.h])));
+    chk(got.rows.every((r) => r.one && r.h >= 44), `${w}: every row shows all its words and is at least 44 px`, JSON.stringify(got.rows.filter((r) => !r.one || r.h < 44).map((r) => [r.title, r.h])));
     chk(got.wide, `${w}: the page never scrolls sideways`);
     const lone = await t.evaluate(`(() => { const lines = ${LINES}; return [...document.querySelectorAll(".desk-cols button, .desk-cols a.btn, .desk-cols .glist__row:not([hidden]), .desk-cols .seg__opt")].filter((e) => e.getClientRects().length).filter((e) => lines(e) !== 1).map((e) => e.id || e.textContent.trim()); })()`);
     chk(!lone.length, `${w}: every control and place is one line`, lone.join(", "));

@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 178 new posts, one feature each, oldest first.
+-- 180 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1093,6 +1093,18 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-29T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-207' AND title = 'The line under the text, never cut off' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Quarters in the Supply Depot', 'The Supply Depot sells everything for your quarters under Quarters, beside the Gear: the kinds, the styles, and the things for each place, each a shelf with its count on sale. Your quarters show each kind and style with a small drawing of it and its whole name. One you do not own leads to the Supply Depot. Every card on a Supply Depot shelf is the same height, so the prices and the Buy buttons line up. Scarves, medals, and the other neck gear hang centered under the chin on every head. A cursor from the Supply Depot is as tall as the plain cursor and starts at the same height.', 'live', '["profiles","typing-test"]', NULL, NULL, 'release-208', 0, NULL, NULL, '2026-11-29T12:00:00.000Z', '2026-11-29T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-208' AND title = 'Quarters in the Supply Depot');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-29T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-208' AND title = 'Quarters in the Supply Depot' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'Nothing cut off', 'Names, titles, and labels are never cut off. Where a line is too narrow, the words wrap onto the next line.', 'live', '["look-and-sound"]', NULL, NULL, 'release-209', 0, NULL, NULL, '2026-11-29T12:00:00.000Z', '2026-11-29T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-209' AND title = 'Nothing cut off');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-29T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-209' AND title = 'Nothing cut off' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Arrows on the story shelves', 'On a computer, the shelf at the top of Short stories and Plays has the Back and More arrows the Library''s shelves have.', 'live', '["library"]', NULL, NULL, 'small-fixes-november-29', 0, NULL, NULL, '2026-11-29T12:00:00.000Z', '2026-11-29T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'small-fixes-november-29' AND title = 'Arrows on the story shelves');

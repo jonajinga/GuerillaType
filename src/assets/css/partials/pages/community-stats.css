@@ -85,7 +85,7 @@
 }
 .cs-bar__label{
   color:var(--fg-2);letter-spacing:.02em;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  min-width:0;overflow-wrap:anywhere;
 }
 .cs-bar__track{
   position:relative;display:block;

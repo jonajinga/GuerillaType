@@ -61,7 +61,7 @@
 .day-run__summary:hover{color:var(--fg-0)}
 .day-run__summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .day-run__time{color:var(--fg-2)}
-.day-run__kind{color:var(--fg-0);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.day-run__kind{color:var(--fg-0);min-width:0;overflow-wrap:anywhere}
 .day-run__wpm strong{font-size:var(--fs-400);color:var(--fg-0);font-weight:var(--fw-semibold)}
 .day-run__acc{color:var(--fg-1)}
 .day-run__body{padding:0 .75rem .9rem}

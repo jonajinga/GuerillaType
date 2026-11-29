@@ -246,17 +246,16 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
   transition:color var(--t-fast),background var(--t-fast);
 }
 .tt-back-link .icon{flex:none;width:18px;height:18px}
-.tt-back-link__label{overflow:hidden;text-overflow:ellipsis}
+.tt-back-link__label{min-width:0;overflow-wrap:anywhere}
 .tt-back-link:hover,.tt-back-link:focus-visible{color:var(--fg-0);background:var(--bg-1)}
 .tt-back-link:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .tt-back-link[hidden]{display:none}
 @media (hover:none) and (pointer:coarse){.tt-back-link{min-height:44px}}
 
 /* The test's title (a lesson, a challenge, a book's chapter, a poem, a
-   text of your own): one line above the text, in line with it, cut
-   short with an ellipsis rather than wrapped. One line whatever it
-   says, so the text never moves when it is filled in, and left-aligned,
-   so filling it moves no letter either (practice-boot.js renderHead,
+   text of your own): above the text, in line with it, and wrapped onto
+   a second line when it is long, never cut short (the owner, November
+   29, 2026). Left-aligned, so filling it moves no letter (practice-boot.js renderHead,
    and the early script in partials/practice/typing-shell.njk). It
    takes the text's column and inset (practice.css), so beside a box (a
    book, a poem, a quote) it starts where the boxed text starts. */
@@ -267,7 +266,7 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
   box-sizing:border-box;max-width:var(--tt-col, var(--typing-max-width, none));margin:0 auto;padding-inline:var(--tt-inset, 0px);
   font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold);
   line-height:1.5;letter-spacing:-.005em;color:var(--fg-0);text-align:left;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  overflow-wrap:anywhere;text-wrap:pretty;
 }
 
 /* A test link, opened (release 45; typing-shell.njk, #tt-test-link): one
@@ -605,12 +604,8 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__pin{display:inline-flex
 .tt-stage[data-focused="false"] .tt-caret,
 .tt-caret[data-typing]{animation:none}
 @media (prefers-reduced-motion:reduce){.tt-caret{animation:none !important}}
-/* A cursor from the Supply Depot (release 195; pages/practice-boot.js,
-   paintDepotCursor): its drawing, a cell 24 by 48 with the text's
-   baseline at 38, set over the gap as the shapes are, in place of every
-   shape's own; a tracer is drawn behind the letter. */
-.tt-stage[data-depot-cursor] .tt-caret.tt-caret{width:.66em;height:1.32em;margin-top:-.2em;translate:-50% 0;background:var(--tt-cursor-img) center/contain no-repeat;border:0;box-shadow:none;outline:0;border-radius:0}
-.tt-stage[data-depot-cursor-behind] .tt-caret.tt-caret{z-index:-1}
+/* A cursor from the Supply Depot: pages/practice.css, the only pages
+   that draw one (pages/practice-boot.js paintDepotCursor). */
 
 /* The bars. Line is the default, the classic insertion point. */
 .tt-caret--line{width:var(--tt-cursor-w, 2px);height:var(--tt-cursor-h, 1.2em);margin-top:var(--tt-cursor-y, 0em)}

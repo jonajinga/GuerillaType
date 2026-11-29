@@ -80,7 +80,7 @@ dialog.pv::backdrop{background:rgba(0,0,0,.8)}
 .lines-switch{display:flex;margin:0 auto var(--space-3) max(0px, calc((100% - var(--col-list)) / 2))}
 #lines-list .lib-item__line cite{font-style:italic}
 /* A line is shown whole: the list's three-line cut would end it early. */
-#lines-list .lib-item__title{display:block;-webkit-line-clamp:unset;overflow:visible}
+#lines-list .lib-item__title{display:block;overflow:visible}
 
 /* ── A kind's list, the Apple way (plans/apple-sitewide.md, "Every
    page", family C; partials/kind-front.njk) ─────────────────────────

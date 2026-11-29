@@ -12,11 +12,13 @@
    Browser (BASE_URL), in the build served there, accounts on or off:
      D. /you/quarters/ in light and dark at 390 and 1280 px: no console
         error, the room drawn and named, Build the Hut works and stays.
-     E. The Supply Depot sells a quarters thing; it is placed in the
+     E. The Supply Depot sells quarters beside the gear, a section a
+        place, the kinds and the styles; a thing bought there is placed in the
         room through its row's sheet, from the keyboard, and the room's
         name says so; Escape gives the focus back to the row.
      F. Reduced motion: nothing in a drawing moves.
-     G. At 360 px every row, label, button and caption is one line.
+     G. At 360 px every row, label, button and caption shows all its
+        words, wrapping rather than cut off.
 
    Run: node scripts/check-quarters.mjs
         BASE_URL=http://127.0.0.1:8880 node scripts/check-quarters.mjs */
@@ -120,8 +122,14 @@ const qp2 = (await import("../src/assets/js/engine/trading-post.js")).importPlan
 chk(qp2.spent === 150 + 50, "the Trading Post's import counts a kind and a style as spent too");
 const qpage = readFileSync(join(ROOT, "src/assets/js/pages/quarters-page.js"), "utf8");
 const dpage = readFileSync(join(ROOT, "src/assets/js/pages/depot-page.js"), "utf8");
-chk(/keptPurse\(\)/.test(qpage) && /buyQuartersHere\(`\$\{PREFIX\}step-/.test(qpage) && /buyQuartersHere\(PREFIX \+ key\)/.test(qpage) && /buyQuartersHere\(`q:\$\{t\.id\}`\)/.test(readFileSync(join(ROOT, "src/assets/js/pages/depot-quarters.js"), "utf8")) && !/wait for a later release/.test(qpage + dpage),
+const dq = readFileSync(join(ROOT, "src/assets/js/pages/depot-quarters.js"), "utf8");
+chk(/keptPurse\(\)/.test(qpage) && /buyQuartersHere\(`\$\{PREFIX\}step-/.test(qpage) && /buyQuartersHere\(PREFIX \+ e\.key\)/.test(dq) && !/wait for a later release/.test(qpage + dpage),
   "while the Trading Post keeps an account's coins, a step, a kind, a style and a thing are bought through the account service (Q2b)");
+/* The Depot sells everything for quarters beside the gear (the owner,
+   November 29, 2026); Your quarters builds a step and buys nothing else,
+   and the price is only ever the tables'. */
+chk(!/buyQuartersLook|buyQuartersThing|data-buy-look/.test(qpage) && /buyQuartersLook/.test(dq) && /buyQuartersThing/.test(dq) && /priceOfKey\(PREFIX \+ e\.key\)/.test(dq) && !/PRICES\[/.test(dq + qpage),
+  "things, kinds and styles are bought in the Depot alone, at the tables' price; Your quarters builds the steps");
 const kb = { ...r2.profile, preferences: { quarters: { places: { keyboard: "kb-test" } } } };
 chk(!Q.placesOf(kb, []).keyboard && Q.placesOf(kb, ["kb-test"]).keyboard === "kb-test" && Q.setPlace(kb, "keyboard", "kb-other", ["kb-test"]) === null, "the Keyboard place holds only a keyboard owned in the Depot (the owner, November 28, 2026)");
 
@@ -248,11 +256,24 @@ if (B && built) {
       await p.locator('[data-look="kind"]').click();
       await p.waitForTimeout(100);
       chk(await p.locator("#quarters-look[open]").count() === 1 && await p.locator('#quarters-look input[value="field"]:checked').count() === 1 && /Earned with Triple digits/.test(await p.locator("#quarters-look").textContent()), "the Kind row opens every kind: the field quarters yours, the Airship earned");
-      await p.locator('[data-buy-look="kind-tree"]').click();
-      await p.locator("#quarters-confirm-buy").click();
-      await p.waitForTimeout(150);
-      chk((await stepText(p)) === "Step 2 of 5: Tree hut" && /^Bought: Treehouse village\./.test(await p.locator("#quarters-status").textContent()), "buy the Treehouse village: the Hut becomes the Tree hut, every step kept");
+      const kinds = await p.evaluate(() => [...document.querySelectorAll("#quarters-look .quarters-look")].map((r) => {
+        const l = r.querySelector(".glist__label"), cs = getComputedStyle(l);
+        return { art: !!r.querySelector(".quarters-look__art svg path"), cut: cs.textOverflow === "ellipsis" || l.scrollWidth > l.clientWidth + 1 };
+      }));
+      chk(kinds.length === Q.KINDS.length && kinds.every((k) => k.art && !k.cut), "each kind in the sheet has a drawing of it and its whole name", JSON.stringify(kinds.filter((k) => !k.art || k.cut)));
+      chk(await p.locator('#quarters-look a[href="/you/depot/#depot-sec-q-kind"]').count() === Q.KINDS.filter((k) => k.grade !== "free" && !k.earn).length, "a kind you do not own leads to the Supply Depot, which sells it");
       await p.keyboard.press("Escape");
+      /* Q2 in the Depot: buy a kind there, and live in it. */
+      await p.goto(`${B}/you/depot/#depot-sec-q-kind`, { waitUntil: "load" });
+      await p.waitForSelector("#depot-sec-q-kind[open] #item-q-kind-tree .depot-item__art svg", { timeout: 15000 }).catch(() => {});
+      chk(await p.locator("#item-q-kind-tree .depot-item__art svg").count() === 1, "the Depot's Kinds section opens from the link and draws each kind");
+      await p.locator('[data-buy-q="kind-tree"]').click();
+      await p.locator("#depot-q-confirm-buy").click();
+      await p.waitForTimeout(150);
+      chk(/^Bought: Treehouse village\./.test(await p.locator("#depot-status").textContent()), "buy the Treehouse village in the Depot", await p.locator("#depot-status").textContent());
+      await p.goto(`${B}/you/quarters/`, { waitUntil: "load" });
+      await p.waitForSelector(".quarters-room__svg");
+      chk((await stepText(p)) === "Step 2 of 5: Tree hut", "the Hut becomes the Tree hut, every step kept");
       await p.reload({ waitUntil: "load" });
       await p.waitForSelector(".quarters-room__svg");
       chk((await stepText(p)) === "Step 2 of 5: Tree hut" && /Tree hut/.test(await p.locator(".quarters-outside__svg").getAttribute("aria-label")), "the kind stays, inside and out");
@@ -263,17 +284,25 @@ if (B && built) {
   /* E. Buy in the Depot, then place it, from the keyboard. */
   {
     const { ctx, p } = await open("/you/depot/", { width: 390 });
-    await p.locator("[data-depot-quarters-open]").click();
-    await p.waitForSelector('#item-q-shelf-bamboo .depot-card__art svg', { timeout: 15000 }).catch(() => {});
-    chk(await p.locator("#depot-quarters[open]").count() === 1 && await p.locator('[data-buy-q]').count() >= 50, "the Supply Depot's Quarters row opens its sheet of things, by place");
-    chk(await p.locator("#item-q-shelf-bamboo .depot-card__art svg").count() === 1, "each quarters card draws its thing");
-    chk(await p.locator("#item-q-roof-gorilla .depot-card__art svg mask").count() >= 1 && await p.locator('[data-buy-q="roof-gorilla"]').count() === 1, "the gorilla weather vane is sold, cut from the site's own mark");
+    await p.waitForSelector("[data-depot-quarters] .depot-sec", { timeout: 10000 }).catch(() => {});
+    const heads = await p.evaluate(() => ({ group: (document.getElementById("depot-quarters-h") || {}).textContent, secs: [...document.querySelectorAll("[data-depot-quarters] .depot-sec__title")].map((h) => h.textContent), state: [...document.querySelectorAll("[data-depot-quarters] .depot-sec__state")].map((h) => h.textContent), sheet: !!document.getElementById("depot-quarters") }));
+    const places = [...Q.PLACES, ...Q.OUTSIDE].filter((pl) => Q.THINGS.some((t) => t.place === pl.id)).map((pl) => pl.name);
+    chk(heads.group === "Quarters" && JSON.stringify(heads.secs) === JSON.stringify(["Kinds", "Styles", ...places]) && !heads.sheet, "the Supply Depot sells quarters under Quarters, beside the Gear: Kinds, Styles and a section a place, with no sheet of their own", JSON.stringify(heads));
+    const sold = Q.THINGS.filter((t) => t.place === "shelf").length;
+    chk(heads.state[2] === `${sold} on sale`, "each section counts what is on sale in it, from the data", heads.state[2]);
+    for (const sec of ["shelf", "roof"]) await p.click(`#depot-sec-q-${sec} > summary`);
+    await p.waitForSelector("#item-q-shelf-bamboo .depot-item__art svg", { timeout: 15000 }).catch(() => {});
+    await p.waitForSelector("#item-q-roof-gorilla .depot-item__art svg", { timeout: 15000 }).catch(() => {});
+    chk(await p.locator("#item-q-shelf-bamboo .depot-item__art svg").count() === 1, "each quarters card draws its thing as its section opens");
+    chk(await p.locator("#item-q-roof-gorilla .depot-item__art svg mask").count() >= 1 && await p.locator('[data-buy-q="roof-gorilla"]').count() === 1, "the gorilla weather vane is sold, cut from the site's own mark");
     const before = Number((await p.locator("[data-depot-balance]").textContent()).replace(/,/g, ""));
     await p.locator('[data-buy-q="shelf-bamboo"]').click();
+    await p.waitForSelector("#depot-q-confirm [data-depot-q-confirm-art] svg", { timeout: 5000 }).catch(() => {});
+    chk(/^Standard\. For the trophy shelf place\./.test(await p.locator("#depot-q-confirm-meta").textContent()) && await p.locator("#depot-q-confirm [data-depot-q-confirm-art] svg").count() === 1, "Buy asks once more, with the thing drawn larger and its grade");
     await p.locator("#depot-q-confirm-buy").click();
     await p.waitForTimeout(150);
     const after = Number((await p.locator("[data-depot-balance]").textContent()).replace(/,/g, ""));
-    chk(after === before - 50 && /^Bought: bamboo shelf\./.test(await p.locator("[data-depot-quarters-status]").textContent()) && await p.locator("#item-q-shelf-bamboo[data-owned]").count() === 1, "buying the Bamboo shelf spends 50 and marks it owned", `${before} ${after}`);
+    chk(after === before - 50 && /^Bought: bamboo shelf\./.test(await p.locator("#depot-status").textContent()) && await p.locator("#item-q-shelf-bamboo[data-owned]").count() === 1, "buying the Bamboo shelf spends 50 and marks it owned", `${before} ${after}`);
     await p.goto(`${B}/you/quarters/`, { waitUntil: "load" });
     await p.waitForSelector(".quarters-room__svg");
     const row = p.locator('[data-place="shelf"]');
@@ -311,28 +340,18 @@ if (B && built) {
     await ctx.close();
   }
 
-  /* G. One line at 360 px. */
+  /* G. Nothing cut off at 360 px (the owner, November 29, 2026: text
+     never gets cut off): every label, value, button and caption shows
+     all its words, wrapping where a line is too narrow, and no row runs
+     past the page. */
   {
     const { ctx, p } = await open("/you/quarters/", { width: 360, seedWith: { own: ["q:wall-wheel"] } });
     await p.waitForSelector(".quarters-room__svg");
-    const wrapped = await p.evaluate(() => {
+    const cut = await p.evaluate(() => {
       const els = [...document.querySelectorAll("main .glist__label, main .glist__value, main .btn, main figcaption, main .you-title, main h1, main h2")].filter((e) => e.offsetParent);
-      /* The lines of an element's text: its text nodes' boxes, a new
-         line wherever one starts more than half a line below the last. */
-      return els.filter((e) => {
-        const fs = parseFloat(getComputedStyle(e).fontSize) || 16;
-        const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
-        const tops = [];
-        for (let n = tw.nextNode(); n; n = tw.nextNode()) {
-          if (!n.textContent.trim()) continue;
-          const r = document.createRange(); r.selectNodeContents(n);
-          for (const x of r.getClientRects()) if (x.width > 1) tops.push(x.top);
-        }
-        tops.sort((a, b) => a - b);
-        return tops.some((t, i) => i && t - tops[i - 1] > fs * 0.5);
-      }).map((e) => e.textContent.trim().slice(0, 60));
+      return els.filter((e) => { const cs = getComputedStyle(e); return cs.textOverflow === "ellipsis" || e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > document.documentElement.clientWidth + 1; }).map((e) => e.textContent.trim().slice(0, 60));
     });
-    chk(!wrapped.length, "at 360 px every label, value, button and caption is one line", wrapped.join(" | "));
+    chk(!cut.length, "at 360 px every label, value, button and caption shows all its words", cut.join(" | "));
     await ctx.close();
   }
 

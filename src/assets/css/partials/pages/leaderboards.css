@@ -53,9 +53,9 @@
 .lb__medal--3{background:color-mix(in oklab, var(--warn) 45%, var(--bad))}
 /* A person, until pictures exist: the handle's first letter (P4). */
 .lb__disc{display:inline-grid;place-items:center;width:2rem;height:2rem;margin-left:.75rem;border-radius:50%;background:var(--bg-3);color:var(--fg-1);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1;vertical-align:middle}
-.lb__table td.lb__who{max-width:0;width:32%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb__table td.lb__who{width:32%;overflow-wrap:anywhere}
 /* The handle is the row's control; its target is the whole row. */
-.lb__open{appearance:none;min-height:0;margin:0;padding:0;border:0;background:none;color:var(--fg-0);font:inherit;font-weight:var(--fw-medium);text-align:left;cursor:pointer}
+.lb__open{appearance:none;min-height:0;margin:0;padding:0;border:0;background:none;color:var(--fg-0);font:inherit;font-weight:var(--fw-medium);text-align:left;cursor:pointer;overflow-wrap:anywhere}
 .lb__open::after{content:"";position:absolute;inset:0}
 .lb__open:focus-visible{outline:none}
 .lb__open:focus-visible::after{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
@@ -196,11 +196,11 @@
    One board on the page. The line under the title: the reset at the
    left, This week | All time at the right. The next line: three pop-up
    buttons. Then the board, the top five, a gap, and your own row. Every
-   label is one line; where it cannot fit, it is cut with an ellipsis. */
+   label wraps where it cannot fit, and is never cut off (CLAUDE.md). */
 .lb__controls{display:flex;flex-direction:column;gap:var(--space-2);margin:0 0 var(--space-3)}
 .lb__controls[hidden]{display:none}
 .lb__bar{display:flex;align-items:center;gap:var(--space-2);flex-wrap:nowrap;min-width:0}
-.lb__reset{flex:1 1 auto;min-width:0;margin:0;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-300);color:var(--fg-2);font-variant-numeric:tabular-nums}
+.lb__reset{flex:1 1 auto;min-width:0;margin:0;max-width:none;font-size:var(--fs-300);color:var(--fg-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 #lb-reset::before{content:none}
 .lb__seg{flex:none;margin-left:auto}
 .lb__seg[hidden]{display:none}
@@ -209,12 +209,12 @@
 .lb__bar--pops .pop{flex:0 1 auto;min-width:0}
 .lb__link{margin:var(--space-2) 0 var(--space-4)}
 .lb__link[hidden]{display:none}
-.lb__link .glist__label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb__link .glist__label{overflow-wrap:anywhere}
 /* The board's rows: picture, name, the rank's name in quieter type, the
    speed and the accuracy, on one line; the table needs no head. */
 .lb__table td.lb__who{width:100%}
 .lb__open:has(+ .lb__you){max-width:calc(100% - 2.75rem)}
-.lb__open{display:inline-block;vertical-align:middle;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb__open{display:inline-block;vertical-align:middle;max-width:100%;overflow-wrap:anywhere}
 .lb__rk{margin-left:.25em;font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-2)}
 .lb__table td.lb__acc{color:var(--fg-2)}
 .lb__table td.lb__rank{width:6rem}
@@ -231,7 +231,7 @@
 .lb__foot-more{display:flex;align-items:center;justify-content:center;gap:var(--space-2)}
 .lb__window.lc-field{gap:var(--space-1)}
 .lb__window-row{display:flex;align-items:center;gap:var(--space-1)}
-.lb__window-row .lb__period{flex:1 1 auto;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb__window-row .lb__period{flex:1 1 auto;text-align:center;overflow-wrap:anywhere}
 /* Below 400 px accuracy and the rank's name leave the row, so that it
    stays on one line. */
 @media (max-width:400px){
@@ -247,8 +247,8 @@
 .rk-standing{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);margin:0;font-variant-numeric:tabular-nums}
 .rk-standing[hidden],.rk-standing > [hidden]{display:none}
 .rk-standing > div{display:flex;flex-direction:column-reverse;min-width:0}
-.rk-standing dd{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-500);font-weight:var(--fw-bold);line-height:1.2;letter-spacing:-.02em}
-.rk-standing dt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-150);color:var(--fg-2)}
+.rk-standing dd{margin:0;font-size:var(--fs-500);font-weight:var(--fw-bold);line-height:1.2;letter-spacing:-.02em;overflow-wrap:anywhere}
+.rk-standing dt{font-size:var(--fs-150);color:var(--fg-2);overflow-wrap:anywhere}
 .rk-trio{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-2)}
 @media (min-width:640px){.rk-trio{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .rk-shared{display:flex;flex-direction:column;gap:var(--space-2);min-height:7.5rem;min-width:0;padding:var(--space-4);border-radius:calc(var(--radius) * 1.5);background:var(--bg-1);color:var(--fg-0);text-decoration:none}
@@ -256,8 +256,8 @@
 @media (hover:hover){.rk-shared:hover{background:var(--bg-2)}}
 .rk-shared:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .rk-shared__top{display:flex;justify-content:space-between;gap:var(--space-2);min-width:0;font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums;white-space:nowrap}
-.rk-shared__top > span{overflow:hidden;text-overflow:ellipsis}
-.rk-shared__name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.2}
+.rk-shared__top > span{overflow-wrap:anywhere}
+.rk-shared__name{font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.2;overflow-wrap:anywhere}
 .rk-shared__go{display:flex;align-items:center;gap:4px;margin-top:auto;font-size:var(--fs-300);font-weight:var(--fw-semibold)}
 .rk-shared__go .icon{width:16px;height:16px}
 .rk-choice .glist__row > .pop{margin-left:auto;padding-right:0;background:none}

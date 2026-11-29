@@ -18,7 +18,7 @@
     your character large, wearing what you wear, with your GuerillaCoin
     and one line; Missions and Your cache; then one section a slot, each
     a shelf that starts closed and opens to a row of cards, and See all
-    to every item of the slot. A card tries its item on, in the item
+    to every item of the slot, and the same for Quarters under it. A card tries its item on, in the item
     sheet (partials/you/item-sheet.njk), and its Buy opens the sheet with
     Buy ready. Everything is worked out in this browser from the open
     profile (engine/depot.js); pages/depot-page.js draws it, loading each
@@ -47,14 +47,11 @@
         <span class="glist__value" data-depot-owned>Nothing yet</span>
         <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
       </a>
-      {#- Things for your quarters (plans/quarters.md, Q1 and Q2b): by
-          place, in a sheet of their own (pages/depot-quarters.js, loaded
-          when the row is pressed). -#}
-      <button type="button" class="glist__row" aria-haspopup="dialog" data-opens="depot-quarters" data-depot-quarters-open>
+      <a class="glist__row" href="/you/quarters/">
         <span class="glist__label">Your quarters</span>
-        <span class="glist__value">{{ depotArt.quarters }} things</span>
+        <span class="glist__value">Place what you buy</span>
         <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
-      </button>
+      </a>
     </div>
   </div>
 
@@ -62,6 +59,14 @@
   <section class="depot-gear" aria-labelledby="depot-gear-h">
     <h2 class="depot-gear__title" id="depot-gear-h">Gear</h2>
     <div class="depot-catalog" data-depot-catalog></div>
+  </section>
+  {#- Quarters beside the Gear (plans/quarters.md; the owner, November
+      29, 2026): the kinds, the styles and the things of each place, in
+      sections of the Gear's own look (pages/depot-quarters.js). Build
+      stays in Your quarters, since a step needs practice too. -#}
+  <section class="depot-gear depot-gear--quarters" id="quarters" aria-labelledby="depot-quarters-h">
+    <h2 class="depot-gear__title" id="depot-quarters-h">Quarters</h2>
+    <div class="depot-catalog" data-depot-quarters></div>
   </section>
   <noscript><p class="lib-empty">The Supply Depot needs JavaScript: your coins are counted in your browser.</p></noscript>
 
@@ -92,19 +97,7 @@
     </div>
   </dialog>
 
-  {#- Things for your quarters, by place, and a purchase asked once more. -#}
-  <dialog class="sheet dialog depot-flags depot-quarters" id="depot-quarters" aria-labelledby="depot-quarters-title">
-    <div class="sheet__grip" aria-hidden="true"></div>
-    <div class="sheet__head dialog__head">
-      <h2 class="sheet__title dialog__title" id="depot-quarters-title" tabindex="-1">Your quarters</h2>
-      <button type="button" class="sheet__close dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
-    </div>
-    <div class="sheet__body">
-      <p class="depot-flags__note" id="depot-quarters-note">Things for your quarters, each for one place: Standard 50 GuerillaCoin, Rare 150, Unique 400. Place what you buy in Your quarters.</p>
-      <p class="depot-flags__status" id="depot-quarters-status" role="status" data-depot-quarters-status></p>
-      <div class="depot-quarters__list" data-depot-quarters-list></div>
-    </div>
-  </dialog>
+  {#- A quarters purchase, asked once more, or where an owned one goes. -#}
   <dialog class="dialog quarters-confirm" id="depot-q-confirm" aria-labelledby="depot-q-confirm-title">
     <div class="dialog__head">
       <h2 class="dialog__title" id="depot-q-confirm-title" tabindex="-1">Buy this?</h2>
@@ -112,9 +105,11 @@
     </div>
     <div class="dialog__body">
       <div class="quarters-confirm__art qart" data-depot-q-confirm-art aria-hidden="true"></div>
+      <p class="quarters-confirm__meta" id="depot-q-confirm-meta"></p>
       <p class="quarters-confirm__text" id="depot-q-confirm-text"></p>
       <div class="quarters-confirm__actions">
         <button type="button" class="btn btn--primary" id="depot-q-confirm-buy">Buy</button>
+        <a class="btn btn--primary" id="depot-q-confirm-place" href="/you/quarters/" hidden>Your quarters</a>
         <button type="button" class="btn" data-depot-q-cancel>Cancel</button>
       </div>
     </div>
@@ -127,7 +122,7 @@
     ["Earning", "A daily mission 10, a weekly 50, a monthly 200, the year's 1,000, a week's campaign 100, and an achievement 10. Each counts once."],
     ["Supply drops", "Now and then after a good run, a crate on the results card holds 5 to 25 coins: at most one a day. A good run is a personal best, or a run at your usual speed or faster at 96% accuracy or better, of at least 20 words."],
     ["Prices", "Standard gear costs 50, Rare 150, and Unique 400. Holiday gear is sold only in season."],
-    ["Selling back", "Sell back an item for half of what you paid, rounded down. It leaves your Cache and your picture; buying it again costs the full price."],
+    ["Selling back", "Sell back gear for half of what you paid, rounded down. It leaves your Cache and your picture; buying it again costs the full price."],
     ["Country flags", "Every country and territory in the ISO 3166-1 list, at 50 each, to fly in place of a camp flag. A flag says nothing about where you live."]
   ] %}
   {%- if site.accounts.enabled %}{% set depotHelp = depotHelp.concat([["Your devices", "Signed in, your coins and your gear reach your other devices. Nobody else sees them unless you list an item at the Trading Post."], ["The Trading Post", "Once you open the Trading Post, the account service keeps your coins and your gear, and checks each purchase and sale here. Gear listed, offered, or traded to you under a day ago waits to be sold back."]]) %}{% else %}{% set depotHelp = depotHelp.concat([["Kept here", "Your coins and your gear stay in this browser, with your profile."]]) %}{% endif %}
