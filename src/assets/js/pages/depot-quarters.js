@@ -60,7 +60,7 @@ export async function mountQuarters(ctx) {
     const low = t.name.replace(/^./, (c) => c.toLowerCase());
     document.getElementById("depot-q-confirm-title").textContent = short ? "Not enough coins yet" : `Buy the ${low}?`;
     document.getElementById("depot-q-confirm-text").textContent = short
-      ? `${t.name} costs ${n(price)} GuerillaCoin, and you have ${n(balance)}. Missions and supply drops earn more.`
+      ? `${t.name} costs ${n(price)} GuerillaCoin. You have ${n(balance)}. Missions, achievements, and supply drops earn more.`
       : `${t.name} costs ${n(price)} GuerillaCoin. You have ${n(balance)}, and will have ${n(balance - price)} left. Place it in your quarters.`;
     dlg.querySelector("[data-depot-q-confirm-art]").innerHTML = art(t.id, 120);
     document.getElementById("depot-q-confirm-buy").hidden = short;
@@ -84,7 +84,7 @@ export async function mountQuarters(ctx) {
     } else r = buyQuartersThing(t.id);
     const low = t.name.replace(/^./, (c) => c.toLowerCase());
     const msg = r.ok ? `Bought: ${low}. ${n(r.balance != null ? r.balance : ctx.balanceNow())} GuerillaCoin left. Place it in your quarters.`
-      : r.reason === "short" ? "Not enough coins for that yet. Missions and supply drops earn more."
+      : r.reason === "short" ? "Not enough coins for that yet. Missions, achievements, and supply drops earn more."
       : r.reason === "service" ? `${r.text} Nothing was spent.`
       : "This browser could not save that, so nothing was spent. Try again.";
     ctx.say(msg);

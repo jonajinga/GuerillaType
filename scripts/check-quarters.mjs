@@ -75,16 +75,20 @@ const bal = D.ledgerOf(P, NOW).balance;
 chk(bal >= 250, `three weeks of missions earn enough for the Hut (${bal})`);
 chk(Q.build(P, bal, NOW).reason === "needs", "the Hut needs Ten days of practice, not coins alone");
 const P1 = { ...P, achievements: ["days-10"] };
-const b1 = Q.build(P1, bal, NOW);
-chk(b1.ok && Q.stepOf(b1.profile) === 2 && D.ledgerOf(b1.profile, NOW).balance === bal - 250, "Build the Hut: 250 coins spent once, step 2");
+/* The achievement pays 10 coins itself (release 206), so the balance to
+   spend from is P1's. */
+const bal1 = D.ledgerOf(P1, NOW).balance;
+chk(bal1 === bal + 10, "Ten days of practice, an achievement, adds its 10 coins", `${bal} ${bal1}`);
+const b1 = Q.build(P1, bal1, NOW);
+chk(b1.ok && Q.stepOf(b1.profile) === 2 && D.ledgerOf(b1.profile, NOW).balance === bal1 - 250, "Build the Hut: 250 coins spent once, step 2");
 chk(Q.build(b1.profile, D.ledgerOf(b1.profile, NOW).balance, NOW).reason === "needs", "the Bungalow waits for its practice");
 chk(Q.build({ ...P, achievements: ["days-10"] }, 100, NOW).reason === "short", "too few coins: nothing is built");
 const t = Q.THINGS.find((x) => x.grade === "rare");
 const r1 = Q.buyThing(b1.profile, t.id, D.ledgerOf(b1.profile, NOW).balance, NOW);
 const r2 = Q.buyThing(r1.profile, t.id, D.ledgerOf(r1.profile, NOW).balance, NOW);
-chk(r1.ok && r2.ok && r2.reason === "owned" && D.ledgerOf(r2.profile, NOW).balance === bal - 250 - 150, "a Rare thing costs 150, and asking twice buys once");
+chk(r1.ok && r2.ok && r2.reason === "owned" && D.ledgerOf(r2.profile, NOW).balance === bal1 - 250 - 150, "a Rare thing costs 150, and asking twice buys once");
 const tamper = { ...r2.profile, depot: { ...r2.profile.depot, bought: { ...r2.profile.depot.bought, [`q:${t.id}`]: { at: "x", price: 1 } } } };
-chk(D.ledgerOf(tamper, NOW).balance === bal - 400, "the price is always the table's, never the profile's");
+chk(D.ledgerOf(tamper, NOW).balance === bal1 - 400, "the price is always the table's, never the profile's");
 chk(D.ownedIds(r2.profile).every((id) => !id.startsWith("q:")) && !D.ownedIds(r2.profile).length, "quarters things are not gear: the Cache and the Trading Post never see them");
 const placed = { ...r2.profile, preferences: { quarters: Q.setPlace(r2.profile, t.place, t.id) } };
 chk(Q.placesOf(placed)[t.place] === t.id, "a thing you own stands in its place");

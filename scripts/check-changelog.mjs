@@ -81,8 +81,10 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    words and Dictionary mode), landed first with its entry, and none is
    waiting now. 201 and 202 (orders 223 and 224) are built on their own
    branches beside 203, Friends and Discover (November 29, 2026); each
-   takes itself off with its entry. */
-const WAITING = [201, 202];
+   takes itself off with its entry. 204, 205 and 207 are built beside
+   206, coins for achievements (November 29, 2026), and wait the same
+   way. */
+const WAITING = [201, 202, 204, 205, 207];
 
 /* Releases that never get a public entry: 77, the owner's desk designed
    again, is the owner's own tool, and the desk stays off the public site

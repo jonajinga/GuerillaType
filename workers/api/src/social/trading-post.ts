@@ -22,7 +22,7 @@ import type { Env } from "../env.js";
    The one import. An account's holdings start the first time it opens
    the Trading Post (POST /trade/start), from that browser's own count
    (engine/depot.js, release 153): the items bought in the Depot, and the
-   missions, campaigns and supply drops its ledger counts. That is the
+   missions, campaigns, achievements and supply drops its ledger counts. That is the
    one time this service trusts the browser, and trade_purses records it
    (imported_at, imported_coins, imported_items). Even then it takes
    nothing the catalog and the calendar rule out (engine/trading-post.js,
@@ -35,7 +35,9 @@ import type { Env } from "../env.js";
    After it, every coin and item that reaches the service is checked
    here: a credit (POST /trade/earn) by its id's shape and calendar, at
    the table's reward, once, and only for a period still running the day
-   before the import, since the import counted the rest; a purchase
+   before the import, since the import counted the rest; an achievement
+   by the catalog's ids, at 10, once, whenever it is reported, so an
+   account that started before achievements paid gets them too; a purchase
    (POST /trade/buy) by the Depot's own rule of what is on sale, its
    price and the coins held; a listing and an offer by what each side
    owns now and the cooldown; and a trade by all of these again, inside
@@ -354,8 +356,12 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
   });
 }
 
-/* POST /trade/earn { earned: [mission ids], drops: { <day>: { n } } }
-   -> { coins, credited }. Each new credit, checked (creditOf). */
+/* POST /trade/earn { earned: [mission and achievement ids], drops:
+   { <day>: { n } } } -> { coins, credited }. Each new credit, checked
+   (creditOf): a mission at the table's reward for a period still
+   running the day before the import, an achievement (ach:<id>, one of
+   the catalog's ids, engine/achievement-ids.js) at 10 whenever it is
+   reported (release 206), each ref once. The first 2,000 ids are read. */
 export async function earn(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const user = await signedIn(request, env, ctx, true);
   return guarded(async () => {
@@ -417,7 +423,7 @@ export async function buy(request: Request, env: Env, ctx: ExecutionContext): Pr
       ]);
     } catch (e) {
       const m = String((e as Error)?.message ?? e);
-      if (/CHECK constraint/i.test(m)) throw new HttpError(409, "short", "Not enough GuerillaCoin for that yet. Missions and supply drops earn more.");
+      if (/CHECK constraint/i.test(m)) throw new HttpError(409, "short", "Not enough GuerillaCoin for that yet. Missions, achievements, and supply drops earn more.");
       if (/UNIQUE|PRIMARY KEY/i.test(m)) return json(await view(env, user.id, nowMs), request, env);
       throw e;
     }
@@ -455,7 +461,7 @@ export async function buyQuarters(request: Request, env: Env, ctx: ExecutionCont
       ]);
     } catch (e) {
       const m = String((e as Error)?.message ?? e);
-      if (/CHECK constraint/i.test(m)) throw new HttpError(409, "short", "Not enough GuerillaCoin for that yet. Missions and supply drops earn more.");
+      if (/CHECK constraint/i.test(m)) throw new HttpError(409, "short", "Not enough GuerillaCoin for that yet. Missions, achievements, and supply drops earn more.");
       if (/UNIQUE|PRIMARY KEY/i.test(m)) return json(await view(env, user.id, nowMs), request, env);
       throw e;
     }

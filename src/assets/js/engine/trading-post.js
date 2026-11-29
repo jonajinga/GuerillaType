@@ -95,8 +95,9 @@ const dayAfter = (day) => { const [y, m, d] = day.split("-").map(Number); return
    day may be ahead of it. */
 export const latestDay = (nowMs = Date.now()) => dayAfter(new Date(nowMs).toISOString().slice(0, 10));
 
-/* A credit the browser reports: a mission or campaign done, by its id,
-   or a supply drop, by its day. Returns { ref, coins } or null. Its
+/* A credit the browser reports: a mission or campaign done, or an
+   achievement earned (ach:<id>, in the catalog), by its id, or a supply
+   drop, by its day. Returns { ref, coins } or null. Its
    reward is always the table's (engine/depot.js), never a number the
    browser sends; an id or day after tomorrow, or before `from`, earns
    nothing. After the import `from` is the day before the import, so a
@@ -109,7 +110,11 @@ export function creditOf(kind, value, o = {}) {
   const latest = latestDay(nowMs);
   if (kind === "mission") {
     const k = idKind(value, latest);
-    if (!k || !(periodEnd(value) >= from)) return null;
+    /* An achievement (ach:<id>, release 206) has no period: it pays once,
+       whenever it is reported, since an account that started before
+       achievements paid was never credited for them. The service's own
+       record of each ref keeps it to once. */
+    if (!k || (k !== "achievement" && !(periodEnd(value) >= from))) return null;
     return { ref: String(value), coins: REWARDS[k] };
   }
   if (kind === "drop") {
@@ -125,13 +130,14 @@ export const sinceImport = (importedAt) => dayBefore(String(importedAt).slice(0,
    browser counted, as release 153 counts it, taken once and trusted
    once. `bought` is each item held from a purchase (ids with { at });
    `sold` each sale back ({ item, at }); `earned` the
-   mission and campaign ids the ledger counts (counted now and banked);
+   mission, campaign and achievement ids the ledger counts (counted now
+   and banked);
    `drops` profile.depot.drops. The service keeps:
      items    each item in the catalog sold in the Depot (Standard
               grade), with when it was bought (no later
               than now)
-     credits  each mission id and drop that passes creditOf from
-              IMPORT_FROM, at the table's reward
+     credits  each mission and achievement id and drop that passes
+              creditOf from IMPORT_FROM, at the table's reward
      quarters each step and thing of your quarters bought (a "q:" id in
               bought, engine/quarters.js), at the price the browser
               counted for it: the quarters tables', as engine/depot.js

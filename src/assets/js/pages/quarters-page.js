@@ -227,7 +227,7 @@ async function doBuild() {
   } else r = buildNext();
   const kind = kindOf(getActive());
   if (r.ok) say(`Built: the ${stepName(kind, r.step.n)}. ${n(r.balance)} GuerillaCoin left.`);
-  else if (r.reason === "short") say("Not enough coins for that yet. Missions and supply drops earn more.");
+  else if (r.reason === "short") say("Not enough coins for that yet. Missions, achievements, and supply drops earn more.");
   else if (r.reason === "needs") say("That step still needs practice first.");
   else if (r.reason === "service") say(`${r.text} Nothing was spent.`);
   else say("This browser could not save that, so nothing was spent. Try again.");
@@ -284,7 +284,7 @@ document.addEventListener("click", (e) => {
     const price = priceOfKey(PREFIX + pendingKey), balance = balanceNow(), short = balance < price;
     document.getElementById("quarters-confirm-title").textContent = short ? "Not enough coins yet" : `Buy ${item.name}?`;
     document.getElementById("quarters-confirm-text").textContent = short
-      ? `${item.name} costs ${n(price)} GuerillaCoin, and you have ${n(balance)}. Missions and supply drops earn more.`
+      ? `${item.name} costs ${n(price)} GuerillaCoin. You have ${n(balance)}. Missions, achievements, and supply drops earn more.`
       : `${item.name} costs ${n(price)} GuerillaCoin. You have ${n(balance)}, and will have ${n(balance - price)} left.`;
     document.getElementById("quarters-confirm-buy").hidden = short;
     confirmDlg.showModal();
@@ -305,7 +305,7 @@ document.getElementById("quarters-confirm-buy").addEventListener("click", async 
   } else r = buyQuartersLook(key);
   if (r.ok) { if (isKind) chooseKind(item.id); else chooseStyle(item.step, item.id); }
   const msg = r.ok ? `Bought: ${item.name}. ${n(r.balance != null ? r.balance : (myLedger() || {}).balance || 0)} GuerillaCoin left. Your quarters wear it now.`
-    : r.reason === "short" ? "Not enough coins for that yet. Missions and supply drops earn more."
+    : r.reason === "short" ? "Not enough coins for that yet. Missions, achievements, and supply drops earn more."
     : r.reason === "service" ? `${r.text} Nothing was spent.` : "This browser could not save that, so nothing was spent. Try again.";
   say(msg);
   look.querySelector("[data-quarters-look-note]").textContent = msg;

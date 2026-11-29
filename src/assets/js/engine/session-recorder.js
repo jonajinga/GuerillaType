@@ -14,6 +14,7 @@ import { isCustomBookSlug } from "./book-structure.js";
 import { addRun as addWorkRun, ensureWorks } from "./work-stats.js";
 import { feedRun, skipReason, newTrack, reading, curOf, runReport, reasonLine, regions, levelBand, trackId, cleanSkill, capSkill, emptySkill, parseTrackId, textScript, trackLang, SCRIPTS } from "./skill.js";
 import { referenceFor } from "./skill-ref.js";
+import { countsAsRun as countsForMissions, WHOLE_TEXT_MODES } from "./run-counts.js";
 import { keyCellFor } from "./layouts.js";
 import { bucket as quoteBucket } from "./quotes.js";
 import { noBestReason, TEST_MODES, RULE_WORDS, testKey, setupOfRun, quoteBestKey, countsForQuoteBest, quoteOpening } from "./test-rules.js";
@@ -317,6 +318,10 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
      whole by sync, so the word it would carry is left off. */
   const noBest = noBestReason(result);
   if (noBest && TEST_MODES.has(entry.mode)) entry.noBest = noBest;
+  /* A whole text typed to its end (a quote, an idiom, a poem), so the
+     run counts toward a mission however short (engine/missions.js,
+     countsForMissions; release 206). */
+  if (!result.stopped && WHOLE_TEXT_MODES.has(entry.mode)) entry.end = 1;
 
   const meta = { newBest: false, bestKey: null, prevBest: null, noBest, quoteBestKey: null, quoteBest: null, newQuoteBest: false, achievementsEarned: [], achievementsQuiet: [], xp: null };
   const now = new Date();
@@ -348,6 +353,9 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
       p.lifetime.chars += entry.chars;
       p.lifetime.correctChars += entry.correctChars;
       p.lifetime.totalMs += result.ms || 0;
+      /* The runs too short to count toward the achievements of runs
+         (engine/run-counts.js), from release 206 on. */
+      if (!countsForMissions(entry)) p.lifetime.shortRuns = (Number(p.lifetime.shortRuns) || 0) + 1;
       if (!result.stopped) noteRun("runsFinished");
     }
     takePendingRuns(p.lifetime);
@@ -439,6 +447,16 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
       day.sessions++;
       day.timeMs += result.ms || 0;
       day.chars += entry.chars;
+      /* A ranked run, a duel or a race (the page's context "ranked",
+         as noBest has it), counted for the ranked missions
+         (engine/missions.js, release 206). Only when there is one, so a
+         day without has no such field. */
+      if (result.context === "ranked" && countsForMissions(entry)) day.ranked = (Number(day.ranked) || 0) + 1;
+      /* A run too short to count toward a mission or an achievement
+         (engine/run-counts.js: under 15 seconds and ten words, and no
+         whole text), so a count of runs is the runs less these, past
+         the runs a profile keeps. Only when there is one. */
+      if (!countsForMissions(entry)) day.short = (Number(day.short) || 0) + 1;
       p.daily[today] = day;
 
       // Streak
@@ -550,6 +568,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
       hr.sessions++;
       hr.timeMs += result.ms || 0;
       hr.chars += entry.chars;
+      if (!countsForMissions(entry)) hr.short = (Number(hr.short) || 0) + 1;
       p.hourly[hourKey] = hr;
     }
 

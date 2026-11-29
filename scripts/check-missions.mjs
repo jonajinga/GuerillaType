@@ -100,19 +100,70 @@ console.log("## A. The picker");
   for (let i = 0; i < 120; i++) seen.monthly.add(M.pickOf("monthly", `${2026 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, "0")}`));
   for (let y = 2026; y < 2066; y++) seen.annual.add(M.pickOf("annual", String(y)));
   chk(M.KINDS.every((k) => seen[k].size === M.POOLS[k].length), "every mission of every pool comes up", M.KINDS.map((k) => `${k} ${seen[k].size}/${M.POOLS[k].length}`).join(", "));
-  const DAILY_ONLY = new Set(["minutes", "runs", "words", "days", "games", "dailies", "campaigns"]);
-  chk([...M.POOLS.monthly, ...M.POOLS.annual].flat().every((t) => DAILY_ONLY.has(t.t)), "the month's and the year's tasks count each day's totals, never the runs list, which is capped");
+  const DAILY_ONLY = new Set(["minutes", "runs", "words", "days", "games", "dailies", "campaigns", "ranked"]);
+  chk([...M.POOLS.monthly, ...M.POOLS.annual].flat().flatMap((t) => (t.instead ? [t, t.instead] : [t])).every((t) => DAILY_ONLY.has(t.t)), "the month's and the year's tasks, and their equals, count each day's totals, never the runs list, which is capped");
+  /* Release 206 (plans/coins.md, C1): ranked runs, duels and races join
+     the weekly and monthly pools, each with an equal anyone can do. A
+     past week's or month's mission never changes: these are the picks
+     the pools gave before they grew, for every week and month of 2026
+     up to November. */
+  const pastWeeks = [], pastMonths = [];
+  for (let d = day(2026, 1, 5); d < day(2026, 11, 30); d = add(d, 7)) pastWeeks.push(M.pickOf("weekly", iso(d)));
+  for (let m = 1; m <= 11; m++) pastMonths.push(M.pickOf("monthly", `2026-${String(m).padStart(2, "0")}`));
+  chk(pastWeeks.join("") === "62715430631420575416032704327165704561325316207" && pastMonths.join("") === "50142343250",
+    "a past week's and a past month's mission are the ones they always were", `${pastWeeks.join("")} ${pastMonths.join("")}`);
+  chk(M.ERAS.weekly[0].from === "2026-11-30" && M.ERAS.monthly[0].from === "2026-12" && M.POOLS.weekly.slice(M.ERAS.weekly[0].n).every((x) => x.some((t) => t.t === "ranked")) && M.POOLS.monthly.slice(M.ERAS.monthly[0].n).every((x) => x.some((t) => t.t === "ranked")),
+    "the new missions are added at the end of their pools, from the week of November 30 and from December 2026");
+  const RANKED_FREE = M.POOLS.daily.concat(M.POOLS.annual).flat().every((t) => t.t !== "ranked");
+  const needs = Object.values(M.POOLS).flat().flat().filter((t) => t.t === "ranked");
+  chk(RANKED_FREE && needs.length >= 4 && needs.every((t) => t.instead && t.instead.t !== "ranked" && !t.instead.instead),
+    "every ranked task, weekly and monthly only, names an equal that needs no account", needs.length);
+  {
+    const wk = M.missionOf({ kind: "weekly", key: "2026-11-30", id: "weekly:2026-11-30", from: "2026-11-30", to: "2026-12-06" });
+    let k = "2026-11-30", found = null;
+    for (let i = 0; i < 30 && !found; i++) {
+      const per = M.periodsOf(add(day(2026, 11, 30), 7 * i)).weekly;
+      if (M.POOLS.weekly[M.pickOf("weekly", per.key)].some((t) => t.instead)) { found = per; k = per.key; }
+    }
+    const off = M.missionOf(found), on = M.missionOf(found, true);
+    const text = (m) => M.missionText(m.tasks);
+    chk(wk.tasks.length >= 2 && off.tasks.length === on.tasks.length && off.also.length === 1 && on.also.length === 1 && !off.tasks.some((t) => t.t === "ranked") && on.tasks.some((t) => t.t === "ranked") && off.also[0].t === "ranked" && off.id === on.id,
+      "signed out or without accounts, a ranked task gives its place to its equal; the mission and its id are the same", `${k}: ${text(off)} | ${text(on)}`);
+    chk(!/ranked|duel|race/i.test(text(off)) && /ranked runs, duels, or races/.test(text(on)), "the words: no ranked run named without an account", text(off));
+    /* Either task of the pair completes it, shown or not. */
+    const r = found.from;
+    const ranked3 = M.indexProfile(profile({ days: { [r]: { sessions: 3, timeMs: 3 * 60000, chars: 900, ranked: 3 } } }));
+    const n = on.tasks.find((t) => t.t === "ranked").n;
+    const rk = M.indexProfile(profile({ days: { [r]: { sessions: n, timeMs: n * 60000, chars: 300 * n, ranked: n } } }));
+    const pOff = M.progressOf(off, rk, add(day(2026, 11, 30), 400)), pOn = M.progressOf(on, rk, add(day(2026, 11, 30), 400));
+    const rkAll = M.indexProfile(profile({ days: { [r]: { sessions: n, timeMs: 120 * 60000, chars: 300 * n, ranked: n, games: 30, gameMs: 30 * 60000, gameChars: 9000 } } }));
+    const aOff = M.progressOf(off, rkAll, add(day(2026, 11, 30), 400)), aOn = M.progressOf(on, rkAll, add(day(2026, 11, 30), 400));
+    chk(off.all && on.all && pOff.done === pOn.done && !pOn.done && aOff.done && aOn.done && pOn.tasks.find((t) => t.t === "ranked").met && pOff.tasks.filter((t) => t.met).length === 1 && pOff.tasks.find((t) => t.met).t === "ranked" && pOff.tasks.length === off.tasks.length, "a ranked task met counts the same whether it is shown or not, so the coins are the same; a hidden task met takes its equal's place as Done; the mission needs its other task too", `${pOff.done} ${pOn.done} ${aOff.done} ${aOn.done} ${pOff.tasks.map((t) => t.t + (t.met ? "+" : "")).join(",")}`);
+    chk(M.progressOf(on, ranked3, add(day(2026, 11, 30), 400)).tasks.find((t) => t.t === "ranked").count === 3, "ranked runs, duels and races are counted from each day's `ranked`");
+  }
+  {
+    const { ADDITIVE } = await import("../src/assets/js/sync/merge.js");
+    const rec = read("src/assets/js/engine/session-recorder.js");
+    chk(ADDITIVE.daily.sum.includes("ranked") && ADDITIVE.daily.sparse.includes("ranked") && /if \(result\.context === "ranked" && countsForMissions\(entry\)\) day\.ranked = /.test(rec),
+      "a day's ranked runs that meet the minimum are counted when the run is saved, and added up by sync, sparse");
+    chk(ADDITIVE.daily.sum.includes("short") && ADDITIVE.daily.sparse.includes("short") && ADDITIVE.hourly.sum.includes("short") && /if \(!countsForMissions\(entry\)\) day\.short = /.test(rec) && /if \(!result\.stopped && WHOLE_TEXT_MODES\.has\(entry\.mode\)\) entry\.end = 1;/.test(rec),
+      "a day's runs too short to count are kept when the run is saved and added up by sync, and a whole text typed to its end is marked `end`");
+  }
+  chk(M.taskText({ t: "ranked", n: 3 }) === "Finish three ranked runs, duels, or races" && M.taskText({ t: "ranked", n: 1 }) === "Finish a ranked run, a duel, or a race" && M.taskHref({ t: "ranked" }) === "/ranked/",
+    "a ranked task's words and its link");
   const all = Object.values(M.POOLS).flat();
   chk(all.every((m) => m.length >= 2 && m.length <= 3), "each mission is two or three tasks");
   const words = all.flat().map((t) => M.taskText(t));
   chk(words.every((w) => w && /^[A-Z]/.test(w) && !DASH.test(w) && !/undefined|NaN/.test(w)), "every task has words, with no dash", words.filter((w) => !w || DASH.test(w)).join(" | "));
-  chk(M.missionText(M.POOLS.daily[0]) === "Type for 15 minutes, or type three quotes at 95% accuracy or better.", "the owner's example, in words", M.missionText(M.POOLS.daily[0]));
+  chk(M.missionText(M.POOLS.daily[0]) === "Type for 15 minutes, and type three quotes at 95% accuracy or better." && M.missionText(M.POOLS.daily[0], false) === "Type for 15 minutes, or type three quotes at 95% accuracy or better.", "the owner's example, in words: every task joined with and, or with or before ALL_FROM", M.missionText(M.POOLS.daily[0]));
   chk(M.taskText({ t: "minutes", n: 300 }) === "Type for five hours" && M.taskText({ t: "mode", n: 1, mode: "lesson" }) === "Type a lesson" && M.taskText({ t: "campaigns", n: 1 }) === "Complete a campaign" && M.taskText({ t: "games", n: 2 }) === "Play two rounds of a game",
     "small numbers in words, hours for long times");
   const modes = new Set(all.flat().filter((t) => t.t === "mode").map((t) => t.mode));
   chk(["quote", "lesson", "book", "poem", "time", "words", "idiom", "parable"].every((m) => modes.has(m)) && all.flat().some((t) => t.t === "games") && all.flat().some((t) => t.t === "acc"),
     "the pools reach the site's kinds of practice: tests, quotes, lessons, books, poems, idioms, parables, games and accuracy", [...modes].join(", "));
-  const links = all.flat().filter((t) => M.taskHref(t));
+  /* A ranked task's page is built only with accounts (the build's own
+     check is below). */
+  const links = all.flat().filter((t) => M.taskHref(t) && t.t !== "ranked");
   chk(links.every((t) => /^\/[a-z-]*\/?(\?[a-z=&0-9]+)?$/.test(M.taskHref(t))) && M.taskHref({ t: "mode", mode: "quote" }) === "/practice/?mode=quote" && M.taskHref({ t: "games" }) === "/games/" && M.taskHref({ t: "days" }) === "",
     "a task done somewhere links there; days, dailies and campaigns link nowhere");
   for (const href of new Set(links.map((t) => M.taskHref(t).split("?")[0]))) {
@@ -226,13 +277,73 @@ console.log("\n## C. The field report");
   chk(/^Your rank is Scout now, down from Courier\./.test(F.fieldReport(down, iso(mon), { now }).body[2]), "a rank that fell says so plainly");
 }
 
+/* ------------------------------------------------- C2. Every task */
+console.log("\n## C2. Every task, from this day, week, month and year");
+{
+  /* The owner, November 29, 2026: "Make both required", and "Same for
+     this week and this month and this year". */
+  chk(M.ALL_FROM.daily === "2026-11-29" && M.ALL_FROM.weekly === "2026-11-23" && M.ALL_FROM.monthly === "2026-11" && M.ALL_FROM.annual === "2026", "every task is needed from November 29, 2026, its week, its month and its year", JSON.stringify(M.ALL_FROM));
+  const per = (kind, key, from, to) => ({ kind, key, id: `${kind}:${key}`, from, to });
+  const cases = [
+    ["daily", per("daily", "2026-11-28", "2026-11-28", "2026-11-28"), per("daily", "2026-11-29", "2026-11-29", "2026-11-29")],
+    ["weekly", per("weekly", "2026-11-16", "2026-11-16", "2026-11-22"), per("weekly", "2026-11-23", "2026-11-23", "2026-11-29")],
+    ["monthly", per("monthly", "2026-10", "2026-10-01", "2026-10-31"), per("monthly", "2026-11", "2026-11-01", "2026-11-30")],
+    ["annual", per("annual", "2025", "2025-01-01", "2025-12-31"), per("annual", "2026", "2026-01-01", "2026-12-31")],
+  ];
+  /* Two tasks, the first met and the second not. */
+  const two = [{ t: "minutes", n: 10 }, { t: "runs", n: 500 }];
+  for (const [kind, past, now] of cases) {
+    const days = { [past.from]: { sessions: 2, timeMs: 15 * 60000, chars: 600 }, [now.from]: { sessions: 2, timeMs: 15 * 60000, chars: 600 } };
+    const mPast = { ...M.missionOf(past), tasks: two, also: [] }, mNow = { ...M.missionOf(now), tasks: two, also: [] };
+    const idx = M.indexProfile(profile({ days }));
+    const end = (m) => add(new Date(`${m.to}T12:00:00`), 0);
+    const a = M.progressOf(mPast, idx, end(past)), b = M.progressOf(mNow, idx, end(now));
+    chk(!mPast.all && a.done, `${kind}: a period before the start date done with one task stays done`, `${past.id} ${a.done}`);
+    chk(mNow.all && !b.done && b.tasks[0].met && !b.tasks[1].met, `${kind}: from the start date, one task of two is not enough`, `${now.id} ${b.done}`);
+    const banked = M.indexProfile({ ...profile({ days }), depot: { banked: { [now.id]: 1 } } });
+    chk(M.progressOf(mNow, banked, end(now)).done, `${kind}: a mission of this period banked before the change stays done`, now.id);
+    const all = M.indexProfile(profile({ days: { ...days, [now.from]: { sessions: 500, timeMs: 15 * 60000, chars: 600 } } }));
+    chk(M.progressOf(mNow, all, end(now)).done, `${kind}: one not banked is done when every task is`, now.id);
+  }
+  /* Which runs count, from the same start dates (the owner, November
+     29, 2026). */
+  const C = M.countsForMissions;
+  const oneWord = { mode: "words", chars: 5, ms: 1200 }, burst = { mode: "time", chars: 40, ms: 3000 };
+  const fifteen = { mode: "time", chars: 30, ms: 15000 }, tenWords = { mode: "words", chars: 50, ms: 9000 }, idiom = { mode: "idiom", chars: 20, ms: 4000, end: 1 };
+  chk(!C(oneWord) && !C(burst) && C(fifteen) && C(tenWords) && C(idiom) && !C({ mode: "idiom", chars: 20, ms: 4000 }) && !C({ mode: "words", chars: 5, ms: 900, end: 1 }) && !C({ mode: "custom", chars: 10, ms: 2000, end: 1 }),
+    "a one-word run and a 3-second run count for nothing; a 15-second run, a 10-word run and a finished idiom count; a word test or your own text is not a whole text");
+  {
+    const d0 = "2026-11-29", d1 = "2026-11-28";
+    const runs = [oneWord, burst, oneWord, burst, fifteen, tenWords, idiom].map((r, i) => ({ ...r, wpm: 40, acc: 100, at: at(new Date(2026, 10, 29), 9 + i) }));
+    const old = runs.map((r) => ({ ...r, at: r.at.replace("2026-11-29", d1) }));
+    const idx = M.indexProfile(profile({ runs: [...runs, ...old], days: { [d0]: { sessions: 7, timeMs: 60000, chars: 200, short: 4 }, [d1]: { sessions: 7, timeMs: 60000, chars: 200 } } }));
+    const per = (key) => ({ kind: "daily", key, id: `daily:${key}`, from: key, to: key });
+    const task = [{ t: "runs", n: 7 }, { t: "acc", n: 3, acc: 98 }];
+    const now0 = M.progressOf({ ...M.missionOf(per(d0)), tasks: task, also: [] }, idx, new Date(2026, 10, 29, 22));
+    const was = M.progressOf({ ...M.missionOf(per(d1)), tasks: task, also: [] }, idx, new Date(2026, 10, 28, 22));
+    chk(now0.tasks[0].count === 3 && now0.tasks[1].count === 3 && was.tasks[0].count === 7 && was.tasks[1].count === 7, "from the start date only runs that count are counted (runs and accuracy); a day before counts every run, as it did", `${now0.tasks.map((t) => t.count)} | ${was.tasks.map((t) => t.count)}`);
+  }
+  {
+    const TR = await import("../src/assets/js/engine/test-rules.js");
+    const RC = await import("../src/assets/js/engine/run-counts.js");
+    const src = read("src/assets/js/engine/test-rules.js");
+    chk(TR.MIN_BEST_SECONDS === RC.MIN_SECONDS && TR.MIN_BEST_WORDS === RC.MIN_WORDS && RC.MIN_MS === RC.MIN_SECONDS * 1000 && RC.MIN_CHARS === RC.MIN_WORDS * 5 && !/MIN_BEST_(SECONDS|WORDS)\s*=\s*\d/.test(src),
+      "personal bests, missions and achievements share one minimum, kept once in engine/run-counts.js", `${TR.MIN_BEST_SECONDS} ${TR.MIN_BEST_WORDS}`);
+  }
+  /* The ledger keeps what it banked: coins are never taken back. */
+  const D = await import("../src/assets/js/engine/depot.js");
+  const p0 = { ...profile({ days: { "2026-11-29": { sessions: 2, timeMs: 15 * 60000, chars: 600 } } }), depot: { banked: { "daily:2026-11-29": 1 } } };
+  const l = D.ledgerOf(p0, new Date(2026, 10, 29, 20));
+  chk(l.earned.some((e) => e.id === "daily:2026-11-29" && e.coins === 10), "a mission banked stays in the ledger, at its reward", JSON.stringify(l.earned.slice(0, 4)));
+}
+
 /* ---------------------------------------------------------------- D */
 console.log("\n## D. The words");
 {
   const guide = read("src/_includes/partials/guide/missions.md");
   chk(/^## Missions/.test(guide) && read("src/guide.md").includes('{% include "partials/guide/missions.md" %}'), "the guide has Missions, in both builds");
   chk(/\{% if site\.accounts\.enabled %\}[^]*\*\*The field report\.\*\*[^]*\{% endif %\}/.test(guide), "the guide's field report is inside the build with accounts");
-  chk(/"Type for 15 minutes, or type three quotes at 95% accuracy or better"/.test(guide) && guide.includes(M.missionLine({ ids: new Set() }, { ids: new Set(["daily:x"]), campaign: { count: 4 } })), "the guide quotes the missions and the card as they are written");
+  chk(/"Type for 15 minutes, and type three quotes at 95% accuracy or better"/.test(guide) && /a mission is done when all its tasks are done/.test(guide) && guide.includes(M.missionLine({ ids: new Set() }, { ids: new Set(["daily:x"]), campaign: { count: 4 } })), "the guide quotes the missions and the card as they are written");
   const page = read("src/you-missions.njk");
   chk(/permalink: "\/you\/missions\/"/.test(page) && !/site\.accounts\.enabled \?/.test(page), "Missions is built in both builds");
   const entry = read("src/changelog/release-144.md");
@@ -263,6 +374,7 @@ if (built) {
   const guide = readFileSync(join(SITE, "guide/index.html"), "utf8").replace(/<[^>]+>/g, "");
   chk(/id=missions\b/.test(unq(readFileSync(join(SITE, "guide/index.html"), "utf8"))) && /Campaigns\./.test(guide), "the guide's Missions, with its anchor");
   chk(API ? /The field report\./.test(guide) : !/field report/i.test(guide), API ? "with accounts, the guide's field report" : "without accounts, the guide never names a field report");
+  chk(!API || existsSync(join(SITE, "ranked/index.html")), "with accounts, a ranked task's page, Ranked runs, is built");
   const changes = readFileSync(join(SITE, "changelog/index.html"), "utf8");
   chk(API ? /field report on the week before/.test(changes) : !/field report/i.test(changes), API ? "What's new names the field report" : "without accounts What's new does not");
   const mp = readFileSync(join(SITE, "you/missions/index.html"), "utf8");
@@ -353,7 +465,7 @@ if (B && built) {
         const m = await import("/assets/js/engine/missions.js");
         const { getActive } = await import("/assets/js/profiles.js");
         const x = m.missionsNow(getActive());
-        return { daily: x.daily.tasks.map((t) => [t.text, t.met ? "Done" : t.progress]), weekly: x.weekly.tasks.map((t) => [t.text, t.met ? "Done" : t.progress]), count: x.campaign.count, won: x.campaignsWon, done: x.daily.done };
+        return { daily: x.daily.tasks.map((t) => [t.text, t.met ? "Done" : t.progress]), weekly: x.weekly.tasks.map((t) => [t.text, t.met ? "Done" : t.progress]), count: x.campaign.count, won: x.campaignsWon, done: x.daily.done, all: x.daily.all };
       });
       const got = await p.evaluate(() => {
         const rows = (k) => [...document.querySelectorAll(`[data-missions-tasks="${k}"] .missions-task`)].map((r) => [r.querySelector(".missions-task__text").textContent, r.querySelector(".missions-task__count").textContent.trim()]);
@@ -373,7 +485,7 @@ if (B && built) {
         };
       });
       chk(JSON.stringify(got.daily) === JSON.stringify(want.daily) && JSON.stringify(got.weekly) === JSON.stringify(want.weekly), `Missions (${where}): each task and its count, as the profile has them`, JSON.stringify({ got: got.daily, want: want.daily }));
-      chk(got.big >= 20 && got.big > got.small && got.state === (want.done ? "Done for today." : "Do one of these today."), "today's mission large, the rest smaller", `${got.big} ${got.small} ${got.state}`);
+      chk(got.big >= 20 && got.big > got.small && got.state === (want.done ? "Done for today." : `Do ${want.all ? "all" : "one"} of these today.`), "today's mission large, the rest smaller", `${got.big} ${got.small} ${got.state}`);
       chk(got.marks.length === 7 && got.marks.filter((s) => s === "done").length === want.count && got.said.every((s, i) => s.startsWith(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][i])) && /Monday to Sunday|Complete/.test(got.campaign), "the campaign's seven marks, Monday first, each named for a screen reader", JSON.stringify(got.marks));
       chk(!got.small44.length && !got.wide, "every target 44 px or more, and no sideways scroll", JSON.stringify(got.small44));
       if (theme === "dark") chk(/rgb\((\d{1,2}), (\d{1,2}), (\d{1,2})\)/.test(got.bg), "the dark theme's paper", got.bg);
@@ -402,11 +514,27 @@ if (B && built) {
       const t = plan.can, n = t.n;
       const bucket = { sessions: 0, timeMs: 0, chars: 0 };
       const todayRuns = [];
-      if (t.t === "runs") bucket.sessions = n - 1;
-      if (t.t === "minutes") { bucket.timeMs = n * 60000 - 500; bucket.sessions = 1; }
-      if (t.t === "words") { bucket.chars = n * 5 - 5; bucket.sessions = 1; }
-      if (["acc", "usual", "mode"].includes(t.t)) { bucket.sessions = n - 1; for (let k = 0; k < n - 1; k++) todayRuns.push({ mode: t.mode || "time", acc: 100, wpm: 200 }); }
-      if (t.t === "kinds") { bucket.sessions = n - 1; for (let k = 0; k < n - 1; k++) todayRuns.push({ mode: ["quote", "lesson", "poem", "book"][k], acc: 99, wpm: 40 }); }
+      /* Every task is needed (ALL_FROM): the mission's other tasks are
+         seeded as done, with runs that cannot finish the one the test
+         finishes (slow, at 90%, of a kind already counted). */
+      const filler = (more) => ({ mode: t.t === "kinds" ? "quote" : "time", acc: 90, wpm: 30, ...more });
+      for (const o of plan.all.filter((x) => x !== plan.all.find((y) => JSON.stringify(y) === JSON.stringify(t)))) {
+        if (o.t === "minutes") { bucket.timeMs += o.n * 60000; todayRuns.push(filler({ ms: o.n * 60000 })); }
+        else if (o.t === "words") { bucket.chars += o.n * 5; todayRuns.push(filler({ chars: o.n * 5 })); }
+        else if (o.t === "games") { bucket.games = o.n; bucket.gameMs = o.n * 30000; bucket.gameChars = o.n * 100; }
+        else if (o.t === "runs") for (let k = 0; k < o.n; k++) todayRuns.push(filler());
+        else if (o.t === "mode") for (let k = 0; k < o.n; k++) todayRuns.push(filler({ mode: o.mode, acc: o.acc || 90 }));
+        else if (o.t === "acc") for (let k = 0; k < o.n; k++) todayRuns.push(filler({ acc: o.acc }));
+        else if (o.t === "usual") for (let k = 0; k < o.n; k++) todayRuns.push(filler({ wpm: 200 }));
+        else if (o.t === "kinds") for (let k = 0; k < o.n; k++) todayRuns.push(filler({ mode: ["quote", "lesson", "poem", "book", "idiom"][k] }));
+      }
+      const others = todayRuns.length;
+      if (t.t === "runs") for (let k = others; k < n - 1; k++) todayRuns.push(filler());
+      if (t.t === "minutes") { bucket.timeMs += n * 60000 - 500; todayRuns.push(filler({ ms: n * 60000 - 500 })); }
+      if (t.t === "words") { bucket.chars += n * 5 - 5; todayRuns.push(filler({ chars: n * 5 - 5 })); }
+      if (["acc", "usual", "mode"].includes(t.t)) for (let k = 0; k < n - 1; k++) todayRuns.push({ mode: t.mode || "time", acc: 100, wpm: 200 });
+      if (t.t === "kinds") for (let k = 0; k < n - 1; k++) todayRuns.push({ mode: ["quote", "lesson", "poem", "book"][k], acc: 99, wpm: 40 });
+      bucket.sessions = todayRuns.length;
       await p.evaluate(async ({ bucket, todayRuns, day }) => {
         const m = await import("/assets/js/profiles.js");
         m.updateActive((x) => {
