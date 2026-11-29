@@ -165,7 +165,7 @@ if (!built) {
     chk(!/Time typed|time-typed/.test(guide + privacy + changes), "neither the guide, the privacy page nor What's new says a word of Time typed");
   } else {
     const html = site("leaderboards/index.html");
-    chk(/href="?\/leaderboards\/\?board=time-typed"?[^>]*data-hub-test="?time-typed/.test(html) && /href="?\/leaderboards\/\?board=skill"?[^>]*data-hub-test="?skill"?/.test(html) && html.includes(">Time and skill</h2>"), "the hub draws both rows in their group");
+    chk(/id=lb-kind|id="lb-kind"/.test(html) && /name: "Skill"/.test(readFileSync(join(ROOT, "src/assets/js/lb/picker.js"), "utf8")) && /name: "Time typed"/.test(readFileSync(join(ROOT, "src/assets/js/lb/picker.js"), "utf8")), "the page's first choice has Skill and Time typed (release 202; the hub's group is gone)");
     chk(/id="?time-typed-and-skill"?/.test(guide) && guide.includes("Time typed counts how long you typed"), "the guide has its section");
     chk(privacy.includes("Time typed and skill."), "the privacy page has its paragraph");
     chk(changes.includes("Time typed and skill boards"), "What's new has release 88");
@@ -255,14 +255,13 @@ if (B && built && API) {
   const fields = (p) => p.evaluate(() => ["lb-test", "lb-window-pick", "lb-span-pick", "lb-lang", "lb-layout", "lb-who"].filter((id) => { const f = document.getElementById(id).closest(".lc-field"); return f && !f.hidden; }));
 
   {
-    const { ctx, p, asked } = await open({ path: "/leaderboards/" });
-    await p.waitForFunction(() => !document.querySelector("#lb-hub .lb-hub__ph"), null, { timeout: 10000 }).catch(() => {});
-    const rows = await p.evaluate(() => ["time-typed", "skill"].map((t) => { const a = document.querySelector(`[data-hub-test="${t}"]`); return `${a.querySelector(".lb-hub__name").textContent} | ${a.querySelector("[data-hub-lead]").textContent.replace(/\s+/g, " ").trim()} | ${a.querySelector("[data-hub-count]").textContent} | ${a.getAttribute("href")}`; }));
-    chk(rows[0] === `Time typed | 11st: BraveFinch, ${timeText(TIME[0].ms)} | 8 people | /leaderboards/?board=time-typed` && rows[1] === "Skill | 11st: BraveFinch, 9,800 XP | 8 people | /leaderboards/?board=skill",
-      "the hub's two rows: leader with time or XP, how many, a link to the board", rows.join(" || "));
-    /* The test boards' one request; the game boards (release 169) and the
-       endless boards (release 178) ask for their own rows. */
-    chk(asked.filter((a) => /^\/lb\/hub\b/.test(a.path)).length === 1 && asked.some((a) => a.path === "/lb/hub?lang=en") && asked.every((a) => /^\/lb\/(hub\?|games\/hub$|sequences\/hub$)/.test(a.path)), "still one request for the whole hub, beside the game and endless boards' own", asked.map((a) => a.path).join(", "));
+    const { ctx, p } = await open({ path: "/leaderboards/?board=time-typed" });
+    await shown(p);
+    chk(await p.evaluate(() => document.querySelector("#lb-pop-kind .pop__text").textContent === "Time typed" && document.getElementById("lb-pop-test").hidden && document.getElementById("lb-pop-lang").hidden), "Time typed is a kind of the first choice, with no length and no word list");
+    await p.selectOption("#lb-kind", "skill");
+    await p.waitForURL((u) => u.search === "?board=skill", { timeout: 10000, waitUntil: "commit" }).catch(() => {});
+    await shown(p);
+    chk(await p.evaluate(() => document.querySelector("#lb-pop-kind .pop__text").textContent === "Skill" && !document.getElementById("lb-pop-lang").hidden), "choosing Skill opens its board, with the word list");
     await ctx.close();
   }
   {
@@ -291,11 +290,11 @@ if (B && built && API) {
     await shown(p);
     await p.waitForTimeout(300);
     const s = await state(p);
-    chk(s.heading === "Skill, English" && s.summary === "All layouts · 8 people" && s.reset === "" && s.rows[0] === "1B | BraveFinch | 9,800 XP | Level 17, 80.0 wpm | Dvorak", "Skill: XP, level, speed and layout, with no reset", JSON.stringify([s.heading, s.summary, s.rows[0]]));
+    chk(s.heading === "Skill, English" && s.summary === "All layouts · 8 people" && s.reset === "" && s.rows[0] === "1B | BraveFinch | 9,800 XP | Level 17, 80.0 wpm", "Skill: XP, level, speed and layout, with no reset", JSON.stringify([s.heading, s.summary, s.rows[0]]));
     chk(/so it can differ from the XP on your Stats\.$/.test(s.note), "the note says the board's XP is the server's measure", s.note);
     await p.click("#lb-filters-open");
     await p.waitForSelector("#lb-filters[open]", { timeout: 5000 }).catch(() => {});
-    chk(JSON.stringify(await fields(p)) === '["lb-lang","lb-layout"]', "Filters shows the language and the layout", JSON.stringify(await fields(p)));
+    chk(JSON.stringify(await fields(p)) === '["lb-layout"]', "Filters shows the layout (the language is the pop-up button above the board)", JSON.stringify(await fields(p)));
     asked.length = 0;
     await p.selectOption("#lb-lang", "pl");
     await p.waitForFunction(() => document.getElementById("lb-heading").textContent === "Skill, Polish", null, { timeout: 5000 }).catch(() => {});
@@ -333,12 +332,9 @@ if (B && built && API) {
     const dir = resolve(process.env.SHOTS);
     mkdirSync(dir, { recursive: true });
     for (const width of [390, 1440]) {
-      for (const [name, path] of [["hub", "/leaderboards/"], ["time-typed", "/leaderboards/?board=time-typed"], ["skill", "/leaderboards/?board=skill"]]) {
+      for (const [name, path] of [["time-typed", "/leaderboards/?board=time-typed"], ["skill", "/leaderboards/?board=skill"]]) {
         const { ctx, p } = await open({ width, signedIn: true, path });
-        if (name === "hub") {
-          await p.waitForFunction(() => !document.querySelector("#lb-hub .lb-hub__ph"), null, { timeout: 10000 }).catch(() => {});
-          await p.evaluate(() => document.querySelector('[data-hub-test="time-typed"]').scrollIntoView({ block: "center" }));
-        } else await shown(p);
+        await shown(p);
         await p.waitForTimeout(400);
         await p.screenshot({ path: join(dir, `${name}-${width}.png`), fullPage: width === 1440 });
         await ctx.close();

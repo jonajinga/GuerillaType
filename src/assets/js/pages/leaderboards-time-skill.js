@@ -23,7 +23,7 @@
 import { fillDisc } from "../social/person.js";
 import { codenameNode } from "../social/rank-tag.js";
 import { myPicture } from "../social/my-picture.js";
-import { ordinal, errorText, resetText } from "../lb/boards.js";
+import { ordinal, errorText } from "../lb/boards.js";
 import { boardFor, layoutName, isRankedLayout, periodOf, windowOf } from "../engine/ranked.js";
 import { RANKED_LANG_NAMES } from "../engine/ranked-words/langs.js";
 import {
@@ -32,17 +32,19 @@ import {
 } from "../engine/time-skill.js";
 import { speedUnit, preciseText } from "../util/speed-unit.js";
 import { swipeToClose } from "../util/sheet-swipe.js";
+import { kindById, boardOfChoice, isLanguage } from "../lb/picker.js";
+import { mountPicker, leftShort } from "../lb/picker-ui.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
   status: $("lb-status"), boardBox: $("lb-board"), heading: $("lb-heading"), summary: $("lb-summary"), reset: $("lb-reset"),
   open: $("lb-filters-open"), play: $("lb-play"), win: $("lb-window"), near: $("lb-near"), table: $("lb-table"),
-  tsTable: $("lb-ts-table"), rows: $("lb-ts-rows"), value: $("lb-ts-value"), detail: $("lb-ts-detail"), wide: $("lb-ts-wide"),
-  empty: $("lb-empty"), emptyText: $("lb-empty-text"), me: $("lb-me"), more: $("lb-more-open"), note: $("lb-ts-note"),
+  tsTable: $("lb-ts-table"), rows: $("lb-ts-rows"), value: $("lb-ts-value"), detail: $("lb-ts-detail"), controls: $("lb-controls"),
+  allP: $("lb-all-p"), empty: $("lb-empty"), emptyText: $("lb-empty-text"), me: $("lb-me"), more: $("lb-more-open"), note: $("lb-ts-note"),
 };
 const f = {
-  sheet: $("lb-filters"), testField: $("lb-test") && $("lb-test").closest(".lc-field"), winField: $("lb-window-field"),
-  span: $("lb-span-pick"), spanField: $("lb-span-field"), lang: $("lb-lang"), langField: $("lb-lang-field"),
+  sheet: $("lb-filters"), winField: $("lb-window-field"),
+  span: $("lb-span-pick"), spanField: $("lb-span-field"),
   layout: $("lb-layout"), layoutField: $("lb-layout-field"), whoField: $("lb-who-field"),
 };
 
@@ -85,30 +87,52 @@ function writeAddress() {
   try { history.replaceState(history.state, "", `${location.pathname}?${q}`); } catch {}
 }
 
-/* What the page shows of a test's board is put away; the Filters sheet
-   shows only what applies here. */
+/* The two lines of choices show this board (lb/picker-ui.js); what the
+   page shows of a test's board is put away, and the Filters sheet shows
+   only what applies here. */
+const pickerKind = () => (kind === "time" ? "time-typed" : "skill");
 function paintControls() {
   el.table.hidden = true;
   el.win.hidden = true;
   el.near.hidden = true;
   el.more.hidden = true;
-  if (f.testField) f.testField.hidden = true;
+  if (el.allP) el.allP.hidden = true;
   f.winField.hidden = true;
   f.whoField.hidden = true;
   f.spanField.hidden = kind !== "time";
-  f.langField.hidden = kind !== "skill";
   f.layoutField.hidden = kind !== "skill";
   f.span.value = span;
-  f.lang.value = lang;
   f.layout.value = layout;
+  picker.paint({ kind: pickerKind(), test: pickerKind(), quote: false, lang, win: "", periods: "none" });
+  el.controls.hidden = false;
 }
+
+/* The kinds that are not this page's own are the other script's: the
+   board of the choice opens, in the word list chosen last. */
+const picker = mountPicker({
+  onKind(id) {
+    if (id === pickerKind()) return;
+    const k = kindById(id);
+    let chosen = "en";
+    try { const l = localStorage.getItem(LANG_KEY); if (isLanguage(l)) chosen = l; } catch {}
+    location.assign(k.link ? `/leaderboards/?kind=${id}` : `/leaderboards/?board=${encodeURIComponent(boardOfChoice(id, k.first, chosen))}`);
+  },
+  onTest() {},
+  onLang(v) {
+    lang = skillLangOf(skillBoardFor(v)) || "en";
+    try { localStorage.setItem(LANG_KEY, lang); } catch {}
+    go();
+  },
+  onWin() {},
+  onLink() {},
+});
 
 function paintReset() {
   const at = current && Date.parse(current.resetsAt);
-  if (!Number.isFinite(at)) { el.reset.hidden = true; return; }
+  if (!Number.isFinite(at)) { el.reset.textContent = ""; el.reset.hidden = true; return; }
   const left = at - now();
   if (left <= 0) { el.reset.hidden = true; load(); return; }
-  el.reset.textContent = resetText(left);
+  el.reset.textContent = `Resets in ${leftShort(left)}`;
   el.reset.hidden = false;
 }
 setInterval(() => { if (!document.hidden && current) paintReset(); }, 60000);
@@ -188,7 +212,6 @@ function row(e, me) {
   tr.appendChild(who);
   tr.appendChild(cell("lb__num lb__wpm", valueOf(e)));
   tr.appendChild(cell("lb__num lb__acc", detailOf(e)));
-  if (kind === "skill") tr.appendChild(cell("lb__wide lb__layout", layoutName(e.layout)));
   return tr;
 }
 
@@ -202,8 +225,6 @@ function render(data) {
   paintReset();
   el.value.textContent = kind === "time" ? "Time" : "Skill";
   el.detail.textContent = kind === "time" ? "Runs" : "Level and speed";
-  el.wide.textContent = "Layout";
-  el.wide.hidden = kind !== "skill";
   const me = myHandle();
   el.rows.textContent = "";
   for (const e of entries) el.rows.appendChild(row(e, me));
@@ -291,11 +312,6 @@ function wire() {
   f.sheet.addEventListener("close", () => { try { el.open.focus({ preventScroll: true }); } catch {} });
   swipeToClose(f.sheet, closeFilters);
   f.span.addEventListener("change", () => { span = TIME_WINDOWS.includes(f.span.value) ? f.span.value : TIME_OPENS_ON; go(); });
-  f.lang.addEventListener("change", () => {
-    lang = skillLangOf(skillBoardFor(f.lang.value)) || "en";
-    try { localStorage.setItem(LANG_KEY, lang); } catch {}
-    go();
-  });
   f.layout.addEventListener("change", () => { layout = isRankedLayout(f.layout.value) ? f.layout.value : ""; go(); });
 }
 

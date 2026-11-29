@@ -24,6 +24,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - /d/ lists open duels (GET /duels/open), newest first, with All, Near my speed, Friends and Any test; the maker's own duels show as one line with Copy link. New opt-out `open_duels_listed` and a per-duel switch (migration 0075, `open_duel_unlisted`).
 - Privacy page, notes/defaults.md and TODO.md section 5 updated.
 
+## Release 202: Leaderboards and Ranked runs, redesigned (2026-11-29)
+
+The owner approved the designs on November 28, 2026. Leaderboards no longer lists about sixty boards as rows: it opens on a board (This week, 60 seconds, in the word list chosen last), under one line with the reset time and This week or All time, and one line of three pop-up buttons (kind, length or board, word list). The board is the top five, a gap, and your own row; the gap shows the places near you, and Show the top 100 opens the rest. Games and Endless lead to their own pages. Filters, Pin and More sit under the board. Every old address of a board opens it. Ranked runs is a standing line (rating, place this week, best this week), three cards (Daily, Weekly challenge, Text of the year), a Test and Length choice with Punctuation and numbers on 60 seconds, and one button that names the choice.
+
 ## Release 201: Who typed it, time, and coins on the results card (2026-11-29)
 
 The owner's approval of November 28, 2026 (the design's results card plate), and: "guerillacoin should always use my guerillacoin logo instead of text".
