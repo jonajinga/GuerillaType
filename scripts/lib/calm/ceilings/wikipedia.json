@@ -2,8 +2,8 @@
   "page": "/wikipedia/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 92, "first": 13, "screens": 1.9, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 122, "first": 13, "screens": 1.6 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 83, "first": 13, "screens": 1.9, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 113, "first": 13, "screens": 1.6 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 97, "first": 15, "screens": 1.9, "tabs": 5 },

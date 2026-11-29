@@ -2,8 +2,8 @@
   "page": "/self-talk/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 59, "first": 17, "screens": 30.5, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 86, "first": 19, "screens": 18.8 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 50, "first": 17, "screens": 30.5, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 77, "first": 19, "screens": 18.8 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 64, "first": 19, "screens": 30.5, "tabs": 5 },

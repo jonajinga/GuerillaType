@@ -2,8 +2,8 @@
   "page": "/poetry/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 65, "first": 18, "screens": 18.5, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 92, "first": 19, "screens": 16.8 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 55, "first": 18, "screens": 18.5, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 82, "first": 19, "screens": 16.8 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 70, "first": 20, "screens": 18.5, "tabs": 5 },

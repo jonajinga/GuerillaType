@@ -1,0 +1,8 @@
+{
+  "page": "/ranks/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 282, "first": 9, "screens": 2.9, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 307, "first": 9, "screens": 2.2 }
+  }
+}

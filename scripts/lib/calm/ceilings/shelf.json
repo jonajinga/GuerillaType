@@ -2,8 +2,8 @@
   "page": "/shelves/mysteries/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 61, "first": 17, "screens": 23.3, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 88, "first": 23, "screens": 17.6 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 53, "first": 17, "screens": 23.3, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 80, "first": 23, "screens": 17.6 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 66, "first": 19, "screens": 23.3, "tabs": 5 },
