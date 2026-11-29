@@ -406,7 +406,12 @@ if (B && built) {
       }));
       chk(JSON.stringify(first.heads) === JSON.stringify(ORDER) && first.open === 0 && first.qheads > 0, `the Depot (${where}): a section a slot, in the board's order, each closed to start, and Quarters under the Gear`, JSON.stringify(first));
       chk(first.me && first.line === "Gear 0 of 4 worn. Press an item to try it on.", "your character at the top, wearing what you wear, and its one line", JSON.stringify(first));
-      for (const sum of await p.$$("[data-depot-catalog] .depot-sec > summary")) await sum.click();
+      /* By locator, so a summary drawn again (the service's count arriving
+         with accounts) is found again rather than clicked detached. */
+      const sums = p.locator("[data-depot-catalog] .depot-sec > summary");
+      for (let i = 0, n = await sums.count(); i < n; i++) {
+        if (!(await p.locator("[data-depot-catalog] .depot-sec").nth(i).evaluate((x) => x.open))) await sums.nth(i).click();
+      }
       await p.waitForFunction(() => [...document.querySelectorAll("[data-depot-catalog] .depot-row [data-art]")].every((s) => s.querySelector("svg")), null, { timeout: 15000 }).catch(() => {});
       const want = await p.evaluate(async () => {
         const d = await import("/assets/js/engine/depot.js");

@@ -2,11 +2,11 @@
   "page": "/you/quarters/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 130, "first": 16, "screens": 2.9, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 155, "first": 15, "screens": 2.5 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 130, "first": 14, "screens": 2.9, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 155, "first": 13, "screens": 2.5 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 138, "first": 18, "screens": 3, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 168, "first": 17, "screens": 2.6 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 136, "first": 15, "screens": 3, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 166, "first": 14, "screens": 2.6 }
   }
 }
