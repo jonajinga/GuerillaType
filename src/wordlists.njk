@@ -5,7 +5,7 @@ description: "Every word list on GuerillaType: English by frequency, other langu
 ---
 {% import "partials/list-controls.njk" as lc %}
 {% import "partials/apple.njk" as apple %}
-{{ apple.title("Word lists", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (modeLists.wordlists.rows.length | num) + " lists of words to practice on: English, other languages, code, and more." }) }}
+{{ apple.title("Word lists", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (modeLists.wordlists.rows.length | num) + " lists of words to practice on: English, other languages, code, and more.", info: { label: "About the word lists", guide: "typing-test-settings", tip: true } }) }}
 
 {# The word lists, one group after another (English, other languages,
    code, drills and collections; src/_data/wordlists.js), one row each:

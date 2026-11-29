@@ -2,11 +2,11 @@
   "page": "/you/messages/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 55, "first": 11, "screens": 1.9, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 80, "first": 11, "screens": 1.6 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 48, "first": 11, "screens": 1.9, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 73, "first": 11, "screens": 1.6 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 71, "first": 14, "screens": 2, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 101, "first": 14, "screens": 1.7 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 62, "first": 14, "screens": 2, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 92, "first": 14, "screens": 1.7 }
   }
 }

@@ -620,7 +620,11 @@ if (B && built) {
         chk(want.length >= 1 && reports.length === want.length && reports.every((r, i) => r.id === want[i].id && r.line === want[i].title), `the Field Post (${theme}, ${width} px): a field report for each finished week, among the service's dispatches`, JSON.stringify(got.map((x) => [x.kind, x.line])));
         chk(got[0] && got[0].kind === "friend_ask" && got[1] && got[1].kind === "field_report", "newest first: the service's dispatch of an hour ago, then last week's report");
         const b = reports[0] ? reports[0].body : "";
-        chk(/^Briefing for /.test(b) && /You typed for .* on seven days/.test(b) && /Your best run was \d+ wpm at \d+% accuracy/.test(b) && /(rose from|held the rank of) /.test(b) && /One key to work on: j, typed right 91% of the time\./.test(b) && /This week's orders are on Missions\./.test(b),
+        /* The rank's line depends on the day the gate runs: the seeded
+           levels are 12 and 3 days back, so on a Sunday last week's report
+           starts before the first of them and says the rank was earned
+           (engine/field-report.js), which is true of that profile. */
+        chk(/^Briefing for /.test(b) && /You typed for .* on seven days/.test(b) && /Your best run was \d+ wpm at \d+% accuracy/.test(b) && /(rose from|held the rank of|earned your first rank,) /.test(b) && /One key to work on: j, typed right 91% of the time\./.test(b) && /This week's orders are on Missions\./.test(b),
           "the briefing: what you typed, the best run, the rank, one key, and the way to Missions", b);
         if (width === 390 && theme === "light") {
           const sw = await p.evaluate(() => { const i = document.getElementById("inbox-fieldreport"); return i && { checked: i.checked, disabled: i.disabled }; });

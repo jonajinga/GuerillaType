@@ -20,7 +20,8 @@
         opening in the reader and on the practice page; the search's list
         has every line; no line has a page or a card of its own; the guide,
         the site map, the license page and THIRD-PARTY-NOTICES.md describe
-        them; the menus link the list.
+        them; the Library's menu links Everything in the Library, which
+        links the list.
      D. In a browser (with BASE_URL): the list's filters and search, the
         site search, the reader with its way back and Next, typing a line
         to its end, its mode in history, the results card's Details, the
@@ -123,8 +124,12 @@ if (!fs.existsSync(path.join(SITE, "self-talk", "index.html"))) {
   chk(/id="?self-talk/.test(license) && M.sources.every((s) => license.includes(`ebooks/${s.ebook}`) && (!s.checkedAgainst || license.includes(s.checkedAgainst))), "the license page credits every book and printing the lines come from", `${M.sources.length} books`);
   const notices = fs.readFileSync("THIRD-PARTY-NOTICES.md", "utf8");
   chk(/Self-talk \(`\/self-talk\/`\)/.test(notices) && M.sources.every((s) => notices.includes(`ebook ${s.ebook}`)), "THIRD-PARTY-NOTICES.md records the sources of the lines");
+  /* Since the quieter menus (release 188) the Library's menu holds its
+     main places and a last row, Everything in the Library, to the page
+     that lists every link of it, self-talk among them. */
   const nav = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
-  chk(/href="?\/self-talk\/"?/.test(nav), "the menus link self-talk");
+  const all = fs.readFileSync(path.join(SITE, "menu", "library", "index.html"), "utf8");
+  chk(/href="?\/menu\/library\/"?/.test(nav) && /href="?\/self-talk\/"?/.test(all), "the Library's menu links Everything in the Library, which links self-talk");
 }
 
 const B = process.env.BASE_URL;

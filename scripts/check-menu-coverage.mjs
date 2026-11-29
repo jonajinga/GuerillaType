@@ -106,7 +106,8 @@
         links: Type a test with Every mode (More modes, renamed) under
         it, Other ways to type, Endless runs, Numbers, Quizzes, and Words
         and sayings. The total grows by exactly the 16 new links, in both
-        builds.
+        builds. Release 215 moves Proverbs and Riddles to the Library as
+        lists, so Practice holds 21.
      H. A phone (plans/quiet.md, decisions 5 and 6, N4): the bar's tabs
         are the section pages, one for each, and nothing else; the phone
         menu holds what the tabs do not, Settings and the footer's
@@ -252,7 +253,9 @@ const challenges = await imp("src/_data/challenges.js");
    its row, and Site totals after it (release 76, N.1). */
 /* + 1: the Dictionary, in Words and facts since the owner's word of 22
    November 2026 ("Words and facts should include Dictionary"). */
-const LIBRARY_MAX = site.accounts.enabled ? 19 : 18;  // Site totals left for the footer (22 November 2026)
+/* Site totals left for the footer (22 November 2026); Proverbs and
+   Riddles came from Practice as lists of their own (release 215). */
+const LIBRARY_MAX = site.accounts.enabled ? 21 : 20;
 
 /* A link as a site path plus query, without the #part. Off-site links,
    mail links and links to a part of the same page are null. */
@@ -551,7 +554,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
      the menu review of 22 November 2026 it holds Today and Shelves, and
      with accounts This season's book, in both builds, so no group is
      emptied and the lead has its own anchor. */
-  chk(JSON.stringify(byId.library.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Browse", ["Today", "Shelves", ...(ON ? ["This season's book"] : [])]], ["Long texts", ["Plays", "Wikipedia"]], ["Short texts", ["First and last lines", "Idioms", "Fables and parables", "Self-talk"]], ["Poems and songs", ["Poetry", "Songs", "Rhymes"]], ["Words and facts", ["Word lists", "Dictionary", "Facts"]]]) && byId.library.page.links.length === LIBRARY_MAX && byId.library.page.links[0].href === "/library/" && byId.library.page.links[4].href === "/today/" && byId.library.page.lead.id === "places",
+  chk(JSON.stringify(byId.library.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Browse", ["Today", "Shelves", ...(ON ? ["This season's book"] : [])]], ["Long texts", ["Plays", "Wikipedia"]], ["Short texts", ["First and last lines", "Idioms", "Proverbs", "Fables and parables", "Self-talk"]], ["Poems and songs", ["Poetry", "Songs", "Rhymes", "Riddles"]], ["Words and facts", ["Word lists", "Dictionary", "Facts"]]]) && byId.library.page.links.length === LIBRARY_MAX && byId.library.page.links[0].href === "/library/" && byId.library.page.links[4].href === "/today/" && byId.library.page.lead.id === "places",
     "J. Library leads with its four large places, then Browse (Today, Shelves" + (ON ? ", This season's book" : "") + ") and its collections under four group names, Poetry with the songs and the Dictionary with the word lists (N.1, N.4; the owner, 22 November 2026)", `${byId.library.page.links.length} in ${JSON.stringify(byId.library.page.groups.map((g) => [g.label, g.items.map((i) => i.label)]))}`);
   if (ON) chk(JSON.stringify(byId.compete.page.groups.map((g) => [g.id, g.label, g.items.map((i) => i.label)])) === JSON.stringify([["leaderboards", "More boards", ["Rating", "Most improved", "Game boards", "Endless boards"]], ["week", "This week", ["Weekly hour", "Your rival"]]]),
     "J. Compete's other boards are More boards, at Leaderboards' anchor, as Play's other games are More games (the owner, 22 November 2026), the game boards among them", JSON.stringify(byId.compete.page.groups.map((g) => g.label)));
@@ -1007,9 +1010,10 @@ const ROWS = [
   /* Release 185 (art/more-modes/plan.md, decision 16, board B): each
      link opens its mode in the typing test. */
   ["practice", "Endless runs", ["Pi", "Count up", "Primes", "Roman numerals", "The alphabet", "The periodic table"]],
-  ["practice", "Numbers", ["Mental math", "Numbers and dates"]],
+  ["practice", "Numbers", ["Mental math", "Numbers and dates", "Number pad"]],  // Number pad since release 217
   ["practice", "Quizzes", ["Capitals", "Element symbols", "Spelling bee", "Word chain"]],
-  ["practice", "Words and sayings", ["Proverbs", "Riddles", "Fill in the blank", "Morse code"]],
+  /* Proverbs and Riddles went to the Library as lists (release 215). */
+  ["practice", "Words and sayings", ["Fill in the blank", "Morse code"]],
   ["learn", "Training", ["Letter practice", "Adaptive practice", "Training"]],
   ["library", "Browse", site.accounts.enabled ? ["Today", "Shelves", "This season's book"] : ["Today", "Shelves"]],
   ...(site.accounts.enabled ? [
@@ -1024,7 +1028,7 @@ const ROWS = [
   ["you", "Dispatches", site.accounts.enabled ? ["Field Post", "Dispatches", "The Assembly"] : ["Dispatches", "The Assembly"]],
   /* Missions are Play's since 23 November 2026 (the owner: "Shouldn't
      missions go into play?"), the first of its large places. */
-  ["you", "Your progress", site.accounts.enabled ? ["Stats", "Personal bests", "Achievements", "Share my progress"] : ["Stats", "Personal bests", "Achievements"]],
+  ["you", "Your progress", site.accounts.enabled ? ["Stats", "Personal bests", "Achievements", "Ranks", "Share my progress"] : ["Stats", "Personal bests", "Achievements", "Ranks"]],
   /* Highlights and notes, beside the other things you keep (the menu
      review, 22 November 2026). */
   ["you", "Yours", site.accounts.enabled ? ["Pinned", "Your collections", "Highlights and notes", "Your picture"] : ["Pinned", "Your collections", "Highlights and notes", "Your picture", "Settings"]],

@@ -23,7 +23,10 @@
    MATH    Mental math (puzzles/math.js) shows one problem at a time and
            may run against the clock (timeLimit, which the page hands the
            engine). Its card counts the problems right, and its best is
-           the most right a minute, not a speed. */
+           the most right a minute, not a speed.
+   NUMPAD  Number pad (puzzles/numpad.js) shows its figures one a line,
+           in columns, and Enter ends each. Its card gives keystrokes per
+           hour beside the speed, and its best is the most KPH. */
 
 import { KINDS, kindOf, isPuzzleMode, bestKey, pickOne, PUZZLE_ID, proverbRound, riddleRound } from "../puzzles/kinds.js";
 import { getActive, updateActive } from "../profiles.js";
@@ -31,6 +34,7 @@ import { numbersRound, NUMBER_CHOICES, seeded } from "../puzzles/numbers.js";
 import { blankSaid } from "../puzzles/blank.js";
 import { morseRound, MORSE_CHOICES, SPEEDS, HOW, saidCode, schedule, scheduleMs } from "../puzzles/morse.js";
 import { mathRound, choicesFromParams, maxAnswerLength, scoreRun, perMinute, timeWords, choicesSaid } from "../puzzles/math.js";
+import { numpadRound, choicesFromParams as padChoicesFromParams, kph, choicesSaid as padSaid } from "../puzzles/numpad.js";
 
 const files = new Map();
 function load(url) {
@@ -75,6 +79,14 @@ const ROUNDS = {
     const seed = pinned && /^\d{1,10}$/.test(pinned) ? Number(pinned) >>> 0 : Math.floor(Math.random() * 4294967295) + 1;
     const r = mathRound(choicesFromParams(params), seed);
     return { ...r, title: "Mental math", reveal: [] };
+  },
+  /* Number pad: figures from a seed, by the choices in the address
+     (puzzles/numpad.js); ?pz=<seed> draws the same figures again. The
+     text is a list of lines, typed as paragraphs. */
+  async numpad({ pinned, params }) {
+    const seed = pinned && /^\d{1,10}$/.test(pinned) ? Number(pinned) >>> 0 : Math.floor(Math.random() * 4294967295) + 1;
+    const r = numpadRound(padChoicesFromParams(params), seed);
+    return { ...r, title: "Number pad", reveal: [] };
   },
   /* A sentence from the quotes with one word blank (puzzles/blank.js). */
   async blank({ pinned, last }) {
@@ -152,6 +164,22 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
     let runs = 0;
     try { runs = ((getActive() || {}).sessions || []).filter((x) => x && x.mode === "math").length; } catch { runs = 0; }
     return runs < 3 ? kind.startLine || "" : "";
+  }
+  /* Number pad on a phone: the keyboard of figures (inputmode
+     "decimal"), as an endless run of digits has. Not on an iPhone or an
+     iPad, whose keyboard of figures has no Return key, so a figure
+     could not be ended there; nor while the site's own keyboard is up
+     (inputmode "none"). */
+  const appleTouch = () => /iP(hone|ad|od)/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  function padKeyboard(yes) {
+    const inp = el("tt-input");
+    if (!inp) return;
+    const want = yes && !appleTouch() ? "decimal" : "text";
+    /* Kept for engine/virtual-keyboard.js, which puts it back when the
+       site's own keyboard closes. */
+    if (want === "text") delete inp.dataset.inputmode; else inp.dataset.inputmode = want;
+    inp.setAttribute("enterkeyhint", yes ? "next" : "done");
+    if (inp.getAttribute("inputmode") !== "none") inp.setAttribute("inputmode", want);
   }
   const on = () => isPuzzleMode(state.mode) && !!round && !(blocked && blocked());
   /* While the text is hidden, a screen reader is kept out of it too. */
@@ -314,6 +342,67 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
     </section>`;
   }
 
+  /* Number pad's end: the figures entered, those with no wrong key,
+     and keystrokes per hour, the right keys (digits, points and Enters)
+     for each hour of typing. A run counts toward a best when it ran its
+     course (every figure typed, or the clock ran out). */
+  function finishPad(result) {
+    const lines = Array.isArray(round.text) ? round.text : [];
+    const cursor = Number(result.endCursor != null ? result.endCursor : engine.cursor) || 0;
+    const errored = new Set(result.erroredCursors || []);
+    let at = 0, entered = 0, clean = 0;
+    for (const line of lines) {
+      const end = at + Array.from(line).length;
+      /* A figure is entered once its Enter is typed (or, for the last,
+         its last digit). */
+      const stop = end < engine.targetArr.length ? end + 1 : end;
+      if (cursor < stop) break;
+      entered++;
+      let ok = true;
+      for (let i = at; i < stop; i++) if (errored.has(i)) { ok = false; break; }
+      if (ok) clean++;
+      at = end + 1;
+    }
+    const ms = Number(result.ms) || 0;
+    const keys = Math.max(0, (Number(result.correctChars) || 0) - (Number(engine.autoCorrect) || 0));
+    const rate = kph(keys, ms);
+    const done = cursor >= engine.targetArr.length || (round.secs > 0 && !result.stopped);
+    const counts = done && !result.suspect && entered > 0;
+    const key = bestKey("numpad", round.choice, state._runRule);
+    let best = null, prevBest = null;
+    if (counts) {
+      updateActive((p) => {
+        p.puzzleBests = p.puzzleBests && typeof p.puzzleBests === "object" ? p.puzzleBests : {};
+        prevBest = p.puzzleBests[key] || null;
+        if (!prevBest || rate > (Number(prevBest.kph) || 0)) {
+          best = { kph: rate, wpm: Math.round(result.wpm * 10) / 10, acc: Math.round(result.accuracy * 10) / 10, figures: entered, ms: Math.round(ms), at: new Date().toISOString() };
+          p.puzzleBests[key] = best;
+        }
+        return p;
+      });
+    } else {
+      const p = getActive() || {};
+      prevBest = (p.puzzleBests || {})[key] || null;
+    }
+    result.puzzle = "numpad";
+    result.kph = rate;
+    return { kind: "numpad", round, done, shown: 0, counts, best, prevBest, wpm: result.wpm, pad: { entered, clean, keys, ms, kph: rate } };
+  }
+  function padCard(o) {
+    const m = o.pad, r = o.round;
+    const n = (x) => Math.round(Number(x) || 0).toLocaleString("en-US");
+    const lines = [esc(`${padSaid(r.choices)}.`)];
+    lines.push(esc(m.entered ? `${n(m.entered)} ${m.entered === 1 ? "figure" : "figures"} entered in ${timeWords(m.ms)}, ${n(m.clean)} of them with no wrong key.` : `No figure entered in ${timeWords(m.ms)}.`));
+    if (o.best) lines.push(esc(o.prevBest ? `A new best for these choices: ${n(o.best.kph)} KPH, past ${n(o.prevBest.kph)}.` : `Your first best for these choices: ${n(o.best.kph)} KPH.`));
+    else if (o.counts && o.prevBest) lines.push(esc(`Your best for these choices: ${n(o.prevBest.kph)} KPH.`));
+    else if (!o.done) lines.push(esc(r.secs ? "Let the clock run out to set a best." : "Enter every figure to set a best."));
+    lines.push(esc("KPH is keystrokes per hour: the digits, points and Enters you typed right, for each hour of typing, the measure many data-entry tests use."));
+    return `<section class="results__puzzle" id="tt-puzzle-card" aria-labelledby="tt-puzzle-title" data-kind="numpad">
+      <h3 class="results__letters-title" id="tt-puzzle-title">Number pad</h3>
+      ${lines.map((t, i) => `<p class="results__note"${i === 0 ? ' id="tt-puzzle-reveal"' : ""}>${t}</p>`).join("")}
+    </section>`;
+  }
+
   /* A blank not yet typed or shown. */
   const blankOpen = () => on() && !ended && !!round.blank && !told.some(([s0]) => s0 === round.blank[0]) && (Number(engine && engine.cursor) || 0) < round.blank[1];
   const api = {
@@ -372,6 +461,7 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
       engine = eng;
       ended = false; shown = new Set(); told = []; current = -1; waitingKey = false; slot = null;
       stopSound();
+      padKeyboard(on() && !!kind.enter);
       if (!on()) {
         root.removeAttribute("data-puzzle");
         root.removeAttribute("data-puzzle-hide");
@@ -388,6 +478,9 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
          choices can give (practice.css). */
       if (kind.id === "math") root.style.setProperty("--math-w", `${maxAnswerLength(round.choices)}ch`); else root.style.removeProperty("--math-w");
       status(kind.hides ? startLineNow() : "");
+      /* A mode typed with Enter says so where the page says how to
+         start, on a computer (Number pad). */
+      if (kind.enter && engine && engine.opts && engine.opts.hintEl && engine.opts.hintEl.textContent) engine.setHint(kind.startLine);
       for (const id of ["tt-puzzle-show"]) {
         const b = el(id);
         if (!b) continue;
@@ -447,6 +540,7 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
       paintMarks();
       if (!result) return null;
       if (kind.id === "math") return finishMath(result);
+      if (kind.id === "numpad") return finishPad(result);
       const len = engine.targetArr.length;
       const done = (Number(engine.cursor) || 0) >= len;
       const counts = done && !shown.size && !result.suspect;
@@ -466,12 +560,24 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
         const p = getActive() || {};
         prevBest = (p.puzzleBests || {})[key] || null;
       }
+      /* A proverb or a riddle typed to its end at 80% accuracy or better
+         is marked typed on its list (release 215; /proverbs/, /riddles/),
+         as a poem or an idiom is (profile.corpusProgress). */
+      if (done && !result.suspect && Number(result.accuracy) >= 80 && (kind.id === "proverb" || kind.id === "riddle") && round.id) {
+        updateActive((p) => {
+          p.corpusProgress = p.corpusProgress || {};
+          const bucket = p.corpusProgress[kind.id] = p.corpusProgress[kind.id] || {};
+          bucket[round.id] = { wpm: result.wpm, acc: result.accuracy, at: new Date().toISOString() };
+          return p;
+        });
+      }
       result.puzzle = kind.id;
       return { kind: kind.id, round, done, shown: shown.size, counts, best, prevBest, wpm: result.wpm };
     },
     cardHtml(o) {
       if (!o) return "";
       if (o.math) return mathCard(o);
+      if (o.pad) return padCard(o);
       const k = KINDS[o.kind];
       const r = o.round;
       const lines = [];

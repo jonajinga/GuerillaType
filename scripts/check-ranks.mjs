@@ -279,8 +279,12 @@ if (B && built) {
           await p.waitForSelector(".lb__open .rank-tag", { timeout: 10000 }).catch(() => {});
           const tags = await tagsIn(p, ".lb__open .rank-tag");
           const names = await p.evaluate(() => [...document.querySelectorAll(".lb__open")].map((b) => b.textContent.replace(/\s+/g, " ").trim()));
-          chk(names.join("|") === "Legend BraveFinch|Field Commander CalmHeron|Scout BrassKestrel482|NewLynx", `a leaderboard (${at}): the rank's name before each codename the service ranked, the codename alone otherwise`, names.join("|"));
-          chk(tags.length === 3 && legible(tags), `and each insignia is 16 px, its ink and brass legible on the row`, JSON.stringify(tags.map((t) => [t.w, t.ink && t.ink.toFixed(1), t.brass && t.brass.toFixed(1)])));
+          /* Release 202 (the owner's approved design of November 28, 2026):
+             the codename, then the rank's name in quieter type, which goes
+             below 400 px; the insignia is the patch on the picture, not a
+             tag on the row. */
+          chk(names.join("|") === "BraveFinch Legend|CalmHeron Field Commander|BrassKestrel482 Scout|NewLynx", `a leaderboard (${at}): the rank's name after each codename the service ranked, the codename alone otherwise`, names.join("|"));
+          chk(tags.length === 0, `and no insignia tag on the row: the patch on the picture shows the rank`, JSON.stringify(tags.map((t) => [t.w, t.ink && t.ink.toFixed(1), t.brass && t.brass.toFixed(1)])));
           const ps = await patches(p, "#lb-rows .lb__disc");
           chk(ps.length === 4 && ps.slice(0, 3).every((x) => x.size >= 32 && x.patch && x.left && x.low) && !ps[3].patch, "the patch at the lower left of each ranked picture (32 px), none without a rank", JSON.stringify(ps));
           await shot(p, `leaderboard-${width}-${theme}`);

@@ -1,0 +1,104 @@
+---
+layout: layouts/base.njk
+title: "Dictionary"
+description: "Webster's Revised Unabridged Dictionary of 1913, A to Z: read the entries, keep favorites, and type any one of them."
+permalink: /library/dictionary/
+pageSlug: library-dictionary
+---
+{#- The dictionary, A to Z (release 214, plans/dictionary.md, D1): every
+    entry Dictionary mode uses, in order, fifty at a time from the
+    alphabetical files lib/dictionary-az.js writes. A's first fifty are
+    in the HTML; pages/dictionary-page.js loads the rest as the reader
+    nears the end, or on Show the next 50, keeps the address on the
+    entry at the top (#lucid), and draws the marks: a check once typed,
+    a star for a favorite. Each row's Type opens a test on that entry.
+
+    A row here and a row the script draws (rowHtml) are the same markup:
+    change both. A row's element id is "e-" and the entry's id, since an
+    entry's id ("main", "search") may be a page element's own. -#}
+{% import "partials/apple.njk" as apple %}
+{% set az = dictionaryAz %}
+{% macro row(e) -%}
+<li class="lib-item dict-row" id="e-{{ e.id }}" data-id="{{ e.id }}">
+  <div class="lib-item__main">
+    <p class="dict-row__head"><dfn class="dict-row__w" id="w-{{ e.id }}">{{ e.w }}</dfn> <span class="dict-row__p">{{ e.p }}</span></p>
+    <p class="lib-item__line dict-row__d">{{ e.d }}</p>
+  </div>
+  <span class="lib-item__marks"></span>
+  <button type="button" class="dict-row__fav" data-fav aria-pressed="false" aria-label="Favorite" aria-describedby="w-{{ e.id }}" data-tip="Add to your favorites">{% inlineSvg "star" %}</button>
+  <a class="btn btn--small lib-item__type" href="/practice/?mode=dictionary&amp;wid={{ e.id }}&amp;from=dictionary" aria-describedby="w-{{ e.id }}">Type</a>
+</li>
+{%- endmacro %}
+<div class="dict" id="dict" data-total="{{ az.total }}" data-size="{{ az.pageSize }}">
+{{ apple.title("Dictionary", { cls: "dict__head", back: "Library", backHref: "/menu/library/", info: { label: "About the dictionary", guide: "dictionary-mode", opens: "dict-about", tip: true } }) }}
+
+{#- At the top: the entries typed of the whole, the favorites and the
+    best speed, filled by the script into room kept for them. -#}
+<dl class="dict-stats" id="dict-stats">
+  <div class="dict-stats__item"><dt>Typed</dt><dd id="dict-typed">0 of {{ az.total | num }}</dd></div>
+  <div class="dict-stats__item"><dt>Favorites</dt><dd id="dict-favs">0</dd></div>
+  <div class="dict-stats__item"><dt>Best speed</dt><dd id="dict-best">None yet</dd></div>
+</dl>
+
+{#- One line of controls: find a word, and which entries show. -#}
+<div class="dict-bar">
+  <form class="dict-find" id="dict-find" role="search" action="#">
+    <label class="lib-search">
+      {% inlineSvg "search" %}
+      <span class="visually-hidden">Find a word</span>
+      <input type="search" id="dict-q" name="q" placeholder="Find a word" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="40">
+    </label>
+  </form>
+  <label class="pop dict-show"><span class="pop__text" id="dict-show-text">All</span>{% inlineSvg "chevron-down" %}<select id="dict-show" aria-label="Show">
+    <option value="all">All</option>
+    <option value="fav">Favorites</option>
+    <option value="typed">Typed</option>
+    <option value="todo">Not yet</option>
+  </select></label>
+</div>
+<p class="dict-status" id="dict-status" role="status"></p>
+
+<div class="dict-body">
+  {#- The A to Z index: a column at the left on a computer, each letter
+      with its count; a thin column at the right edge on a phone. No
+      entry starts with X, so X is dimmed and not a link. -#}
+  <nav class="dict-index" id="dict-index" aria-label="Letters">
+    <ol class="dict-index__list">
+      {%- for L in az.letters %}
+      <li>{% if L.count %}<a class="dict-index__a" href="#{{ L.first }}" data-letter="{{ L.l }}" data-count="{{ L.count }}" data-pages="{{ L.pages }}"><span class="dict-index__l">{{ L.L }}</span> <span class="dict-index__n">{{ L.count | num }}<span class="visually-hidden"> {{ "entry" if L.count == 1 else "entries" }}</span></span></a>{% else %}<span class="dict-index__a dict-index__a--none" data-letter="{{ L.l }}"><span class="dict-index__l">{{ L.L }}</span><span class="visually-hidden">, no entries</span></span>{% endif %}</li>
+      {%- endfor %}
+    </ol>
+  </nav>
+
+  <div class="dict-main">
+    <p class="dict-more dict-more--before" id="dict-before" hidden><button type="button" class="btn" id="dict-prev">Show the 50 before</button></p>
+    {#- While the address names an entry, the list waits, hidden, for the
+        script to draw that entry's page, so A never shows and then jumps.
+        If the script never comes, the list shows after four seconds. -#}
+    <script>(function(s){try{if(location.hash.length>1){var h=s.parentNode;h.setAttribute("data-wait","");setTimeout(function(){h.removeAttribute("data-wait")},4000)}}catch(e){}})(document.currentScript)</script>
+    <div class="dict-list" id="dict-list">
+      {%- if az.first %}
+      <section class="dict-page" data-letter="{{ az.first.l }}" data-n="0" aria-labelledby="dict-letter-{{ az.first.l }}">
+        <h2 class="dict-letter" id="dict-letter-{{ az.first.l }}">{{ az.first.L }}</h2>
+        <ul class="lib-list dict-rows" data-calm-content>
+          {%- for e in az.first.items %}
+          {{ row(e) }}
+          {%- endfor %}
+        </ul>
+      </section>
+      {%- endif %}
+    </div>
+    <p class="dict-empty" id="dict-empty" hidden></p>
+    <p class="dict-more" id="dict-after"><button type="button" class="btn" id="dict-next">Show the next 50</button></p>
+  </div>
+</div>
+</div>
+
+{% infoSheet "dict-about", "About the dictionary", "dictionary-mode" %}
+  <div class="dict-about">
+    <p>Every entry Dictionary mode types, A to Z: {{ az.total | num }} entries of <cite class="work">Webster's Revised Unabridged Dictionary</cite> (1913), each a word, its part of speech, and its first definition still in use. The dictionary is in the public domain.</p>
+    <p>Press Type on an entry to type it. A check marks an entry you typed to its end at 80% accuracy or better, and the star keeps it in your favorites, in your profile.</p>
+    <p>Pick a letter, or find a word, to go to it. The address names the entry at the top of the screen, so Back returns to it and a link to a word opens there.</p>
+  </div>
+{% endinfoSheet %}
+<script type="module" src="/assets/js/pages/dictionary-page.js?v={{ cssVersion }}"></script>

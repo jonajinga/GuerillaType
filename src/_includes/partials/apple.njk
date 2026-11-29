@@ -17,7 +17,17 @@
       info              { label, guide, opens, tip }: the information button, a
                         link to the Field Manual's part, which opens the
                         sheet `opens` when there is one (util/opens.js)
-      lede              one short line under the title
+      lede              one short line that says what the page is. It is
+                        never printed under the title (the owner,
+                        November 29, 2026: "Subtext like this belongs in
+                        the i modal, that way these types of pages are
+                        kept cleaner"): the information button opens a
+                        small window, its title the button's label, its
+                        first words the lede, and under it the link to
+                        the Field Manual's part. A page with a lede
+                        gives `info` (scripts/check-voice.mjs, L); one
+                        whose button opens a sheet of its own (`opens`)
+                        writes the lede in that sheet itself.
       id, tag, cls      the heading's id, "h1" (default) or "h2", and more
                         classes for the header
       tabindex          true: the heading takes focus (-1) }
@@ -31,13 +41,14 @@
   {%- if o.info or caller %}
   <div class="page-title__actions">
     {{- caller() if caller }}
-    {%- if o.info %}<a class="info-btn" href="/guide/#{{ o.info.guide }}" aria-label="{{ o.info.label }}"{% if o.info.tip %} data-tip="{{ o.info.label }}"{% endif %}{% if o.info.opens %} aria-haspopup="dialog" data-opens="{{ o.info.opens }}"{% endif %}>{% inlineSvg "info" %}</a>{% endif %}
+    {%- set opens = o.info.opens or ("page-about" if o.lede else "") if o.info else "" %}
+    {%- if o.info %}<a class="info-btn" href="/guide/#{{ o.info.guide }}" aria-label="{{ o.info.label }}"{% if o.info.tip %} data-tip="{{ o.info.label }}"{% endif %}{% if opens %} aria-haspopup="dialog" data-opens="{{ opens }}"{% endif %}>{% inlineSvg "info" %}</a>{% endif %}
   </div>
   {%- endif %}
-  {%- if o.lede %}
-  <p class="page-title__lede">{{ o.lede }}</p>
-  {%- endif %}
 </header>
+{%- if o.lede and o.info and not o.info.opens %}
+{% infoSheet "page-about", o.info.label, o.info.guide %}<p class="info-sheet__lede">{{ o.lede }}</p>{% endinfoSheet %}
+{%- endif %}
 {% endmacro %}
 
 {#- Quiet rows: a group of the grouped list. o = { title, id, footnote,

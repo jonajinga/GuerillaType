@@ -256,8 +256,8 @@ for (const path of ["/", "/practice/"]) {
 
   // C. Roles, the Tab order and the arrows.
   const roles = await p.evaluate(() => {
-    /* The tests' own groups: the choices of an endless run, a quiz, mental math and Morse code (releases 182 to 184) are checked by their own gates. */
-    const groups = [...document.querySelectorAll('#tt-mode-bar [role="radiogroup"]:not([data-group="variant"]):not([data-group^="quiz"]):not([data-group^="math"]):not([data-group^="morse"])')].map((g) => ({
+    /* The tests' own groups: the choices of an endless run, a quiz, mental math, Morse code (releases 182 to 184) and Number pad (release 217) are checked by their own gates. */
+    const groups = [...document.querySelectorAll('#tt-mode-bar [role="radiogroup"]:not([data-group="variant"]):not([data-group^="quiz"]):not([data-group^="math"]):not([data-group^="morse"]):not([data-group^="pad"])')].map((g) => ({
       name: document.getElementById(g.getAttribute("aria-labelledby"))?.textContent.trim(),
       radios: g.querySelectorAll('[role="radio"]').length,
       stops: [...g.querySelectorAll('[role="radio"]')].filter((r) => r.tabIndex === 0).length,

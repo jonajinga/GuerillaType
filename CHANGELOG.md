@@ -28,6 +28,101 @@ The owner, November 29, 2026: free the room under Cloudflare Pages' 20,000 files
 - The full build is FILES_OFF files without accounts and FILES_ACC with them (it was about 19,150); `npm run standard-ebooks` passes its 19,000 again.
 - Gates: og-images, og-meta, og-render, share-page, share-sheet, share-local-png, stats-share, item-pages, book-drafts, short-stories, speeches, short-links and the link previews of open duels follow the new cards.
 
+## Release 217: Number pad (2026-11-29)
+
+plans/modes.md, item 1 (the owner, November 29, 2026).
+
+- A new mode of /modes/, `numpad` (src/assets/js/puzzles/numpad.js, a kind in puzzles/kinds.js, run by pages/puzzle-run.js as its siblings are): figures generated fresh from a seed, whole numbers, decimals (mostly amounts with cents) or both, one a line, each ended with Enter. Digits and at most one point, nothing else.
+- Lengths as mental math sets them: 1, 3 or 5 minutes in the test bar (`len=t60|t180|t300`), or 25, 50 or 100 figures under Options (`len=n25|n50|n100`); `figures=whole|decimal|mixed`. A timed run draws 1.5 figures a second.
+- The engine's new `enterBreaks` option: where a break between lines belongs, Enter types it and a space is a wrong key; input-capture hands Enter to the engine (`enterTypes`) before Quick restart on Enter. Space skips words is off for it. The text keeps the three-line window (kinds `window`) and is laid out as a grid of right-aligned 8ch columns with the visible break after each (practice.css).
+- KPH = right keys (correctChars less any cleared by skip punctuation) times 3,600,000 over the run's ms. The results card puts it beside the speed (results-layout.js, `data.beside`), and the Number pad card says the figures entered, those with no wrong key, the best (puzzleBests, the most KPH), and what KPH is.
+- On a phone the input asks for the keyboard of figures (inputmode "decimal"), except on iPhone and iPad, whose decimal keyboard has no Return key.
+- No achievements of its own (kinds `badges: false`); Every mode on More modes now counts seven modes. Runs count toward missions by time or words, as generated modes do (not in WHOLE_TEXT_MODES). Figures are kept out of missed words.
+- Listed in Every mode (Numbers), the mode panel, the Practice menu's Numbers group and search; the guide has a Number pad section (#numpad-mode). New Lucide icon grid-3x3. New gate: check-numpad.
+## Release 216: A living sky over your quarters (2026-11-29)
+
+The owner, November 29, 2026: "i really like animation here a lot. night sky should twinkle, shooting stars, move the moon in time, etc." This is QW2 of plans/quarters.md, World class.
+
+- The hour is the viewer's own clock (src/assets/js/quarters/sky.js). Sunrise and sunset come from the date alone, never a location: the day's length at 40 degrees of latitude (30 where the clock keeps no summer time), north or south by which half of the year the clock moves forward, noon at 12:00 standard time (13:00 in summer time). Dawn and dusk are the 45 minutes either side; colors blend across them with a smoothstep.
+- The moon's age is counted from the new moon of January 6, 2000, 18:14 UTC, by the mean synodic month (29.530588853 days); its lit part is (1 - cos)/2 of the age, drawn as limb and terminator, mirrored for a waning moon and in the southern half. It stands highest at noon plus age/29.53 of a day, is up for about 6.2 hours either side, and shows at dawn, dusk and night only.
+- Outside, the sky is an HTML layer behind the drawing (gradient, sun, moon, 38 stars, shooting stars), so the art's own hills hide a low moon. The art's still sun and stars sit in a new `<g data-sky>` (art/quarters/kinds.mjs), which the page hides; profiles keep the still sky. The art's sky rect is made transparent through --vb-campSky, and the clouds take the hour's color.
+- Every --vb- material of both drawings is mixed toward the hour's light (night navy, a warm dawn and dusk) from the theme's own computed colors, less under a dark theme and indoors; lights, flames and the moon and stars keep their own light. Lit windows outside from dusk to dawn; glows grow at night (--qs-glow); the window's sun shaft fades with the daylight (--qs-day).
+- The window's view gets the hour's sky, stars and moon through a new `<g data-window-sky>` inside the glass (art/quarters/room.mjs), except views with a sky of their own (night sky, city, the deep, the falls).
+- Seasons outside, by month and hemisphere: grass takes the theme's snow in winter, leaves turn toward pumpkin in autumn. No new art.
+- Motion: stars twinkle on their own rhythms (2.6 to 7 s), a shooting star at night at most once a minute (the first 9 to 25 s after load), the sun and moon glide to each minute's place, smoke drifts, the open book's page turns every 23 s, sleeping pets breathe (new `breathe` class in art/quarters/items.mjs). Paused (.is-still) while the page is hidden or the scene off screen; with reduced motion a still frame, no transitions, no shooting stars.
+- ?qtime=HH:MM and ?qdate=YYYY-MM-DD set the clock this page reads, for check-quarters; nothing else reads them.
+- The outside's name says the hour, the moon when it is up, and the season on grass ("..., at night, under a full moon, with snow on the ground.").
+
+## Release 215: proverbs and riddles to browse (2026-11-29)
+
+The owner, November 29, 2026: "Proverbs and riddles should have a library page as a list kind of like idioms."
+
+- /proverbs/ (1,660 proverbs, src/_data/proverbs.js) and /riddles/ (101, src/_data/riddles.js) on the shared list (partials/corpus/list.njk, which takes the kinds "proverb" and "riddle"; pages/corpus-boot.js runs them; the corpus page bundle). Each row's link opens that one by its id, as the modes already could (?mode=proverb&pz=<id>, ?mode=riddle&pz=<id>), with from= for the way back ("Back to proverbs", "Back to riddles", in practice-boot.js and the early script).
+- A proverb's line is the word Preston files it under, and his gloss where he gives one; the search reads the subject and the gloss, and Filters has Subject, by its first letter (Preston has 1,229 subjects), and Your marks.
+- A riddle keeps its lines; its line names its book, and Filters has Book. Its answer is outside the row's main part, so the search never reads it, and hidden until Show the answer (aria-expanded, aria-controls), then Hide the answer. Without a script the answers show and the buttons do not.
+- The explanation and the credits, as the modes give them (each book's title, printing, rights and host), are in each page's i box, with no lede.
+- A proverb or riddle typed to its end at 80% accuracy or better is now kept in profile.corpusProgress.proverb and .riddle (pages/puzzle-run.js), so its row has the check and Your marks works.
+- The menus: Proverbs and Riddles move from Practice's Words and sayings to the Library, linking to the lists: Proverbs to Short texts, beside the idioms, and Riddles to Poems and songs, beside the rhymes many come from (Short texts holds six, the most a group may). Words and sayings keeps Fill in the blank and Morse code. The modes stay on the mode bar and on Every mode. nav-current.js makes both pages the Library's. On a phone a section page's two columns take the most even split of its groups where the longest-first rule leaves one column taller than it need be, so the Library's page still fits one screen; every other section page keeps its columns. /menu/library/'s calm ceilings rise by what the two rows measure (the coordinator's approval, for the owner's request). check-menu-coverage (J, the Library's groups and count; the rows of Practice), check-menu-subtext (C: 18 panel links, 21 on the page, 14 modes) and check-search (E: 14 modes) follow.
+- The guide's Proverbs and Riddles sections name the lists.
+- check-proverbs and check-riddles gain G, the lists at 1440 and 390 px (the answer hidden until shown, the search blind to it, the credits, the way back, the check once typed). Calm measures both pages (their first ceilings).
+
+## Release 214: the dictionary, A to Z (2026-11-29)
+
+The owner, November 29, 2026: the Library menu's Dictionary opens the whole dictionary to read (plans/dictionary.md, D1).
+
+- /library/dictionary/ (src/library-dictionary.njk, pages/dictionary-page.js, pages/dictionary.css in its own bundle, page-dictionary.css). The Library menu's Dictionary links to it; Dictionary mode stays on the mode bar.
+- The build writes 652 files beside the hash shards, which stay as they are (lib/dictionary-az.js, from eleventy.config.js): /data/dictionary/az/<letter>-<n>.json, 627 pages of 50 entries, no page holding two letters (S 77 pages, Z 1, none for X), and /data/dictionary/az/<letter>.json, each letter's ids in order, which the search and a link to a word read. 3.9 MB in all, read one file at a time. Only the entries Dictionary mode types are listed. src/_data/dictionaryAz.js gives the page the letters, their counts and A's first page, which is in the HTML.
+- The next 50 load as the reader nears the end of a letter; at a letter's end Show the next 50 waits, so the footer can be reached, and it loads from the keyboard too, moving the focus to the first new entry. Show the 50 before loads the page above without moving the screen. Each page of 50 is laid out in full once, then skipped while far away (content-visibility), so a long scroll of S stays smooth on a phone.
+- The address names the entry at the top of the screen (#lucid, replaced as the page scrolls); a letter or a search adds a history step; Type names its entry first, so Back from the test returns to it. A row's element id is e-<id>, since entry ids such as main and search are page ids too.
+- The A to Z index is a sticky column at the left from 768 px, with each letter's count, and a fixed column 24 px wide at the right edge on a phone, between the header and the tab bar; X is dimmed and not a link.
+- At the top: entries typed of the whole (corpusProgress.dictionary), favorites, and the best speed in the person's unit. Show is a pop-up button: All, Favorites, Typed, Not yet. Favorites and Typed read the letters' id lists for the pages that hold them.
+- Favorites: engine/social.js ITEM_KINDS and ITEM_KEY take "dictionary", so the star keeps "dictionary:<id>" in profile.itemFavorites and it syncs and folds by the poems' and idioms' rules. A device on an older build drops these favorites when it folds, as it does any key it does not know.
+- The practice page's way back reads ?from=dictionary: "Back to the dictionary", to the entry typed (practice-boot.js renderBackLink and the early script in typing-shell.njk).
+- The guide's Dictionary section says what the page does, and no longer says the mode is in the Practice menu.
+- New gate `npm run dictionary-page` (scripts/check-dictionary-page.mjs), in both builds: the files against the hash shards, the index at 1440, 390 and 320 px, paging, the button, the footer, one file at a time, the address and Back, Type opening that entry, favorites, typed marks, find a word, nothing cut off, the long scroll of S, the names a keyboard and a screen reader meet. check-dictionary O and check-bottom-bar follow the menu's new link. Calm measures the page (its first ceilings).
+
+## Release 213: Repairs after the picture menu, and the results card at 320 by 568 (2026-11-29)
+
+A full release run found gates failing on main. Each was looked at for whether the site or the gate was wrong.
+
+- The site: the results card fits a 320 by 568 phone (components/results-card.css). Below 360 px the quiet row (Repeat, the practice button and More) keeps to one line in the smallest type, where More wrapped to a line of its own; on a phone under 600 px tall the chart (88 px) and the space around it give a little more than they do under 700 px. The first run's card, the fullest a new visitor sees, was 631 px and is 561. A run's chart (stats/run-detail.js) is drawn at its own size down to 240 by 80 px, where it was stretched from at least 300 by 96, so its tick text stays 12 px on the narrowest phone. check-results-card measures 320 by 568 too; there, as in its section A, More about this run may sit one scroll under the actions that hold to the foot of the screen.
+- The site: Friends and Discover's grid of people is `plist--grid` (was `plist--cards`), as check-apple names its rule for class names; nothing looks different.
+- Gates brought up to date with the site as it stands:
+  - self-talk and wikipedia: since the quieter menus (release 188) the Library's menu links Everything in the Library (/menu/library/), which links both pages; the gates read that page. wikipedia opens Chromium through scripts/lib/gate-browser.mjs, so GT_CHROMIUM_PATH reaches it.
+  - stats-numbers: the line beside Stats (streak, level, best) is on Everything in You (/menu/you/) since your picture's menu (release 200) lists names alone; the gate reads it there.
+  - first-key: "/" opens your picture's menu with focus in its search field (release 200), which the gate now accepts, as check-search does. "/" works on every page; nothing was wrong with the site.
+  - polish-fixes: focus leaving Learn's panel goes to the section button before it, Play since the owner's order of release 188.
+  - caret-custom: a first visit is offered the sample without storing it (release 191, F12); the gate presses Type.
+  - layouts: Morse code's own row (release 185) also answers "code"; the hand-written code lists and Code mode must come before every generated list, not in the first ten. In the build with accounts Compete is a section of the navigation's entries again (release 125).
+  - custom-chapters: Options was pressed before the practice page had wired it; the gate waits for the test and presses again until the Auto switch shows.
+  - leagues, most-improved, typing-hour: Compete is read from its own place in navigation.js (before the Library), and This week is its last group.
+  - ticker: the page is Strength in Numbers and its period an `ap-seg`.
+  - profile-null: picture-menu.js reads the stored profiles for the Sound value, guarded, inside a try; it joins the census.
+  - xp: a profile that never chose shows Your quarters too (release 197).
+  - long-text: a book read by chapter goes on from the paragraphs marked typed, so the gate forgets `bookProgress` with the spots between cases.
+  - ranks (accounts): a leaderboard's row is the codename, then the rank's name, with the insignia as the patch on the picture (release 202), not a tag before the name.
+  - missions: on a Sunday last week's field report starts before the seeded levels, and "You earned your first rank" is the true line; the gate accepts it.
+- check-standard-ebooks still fails, and should: the build without accounts is 19,120 files counted with its link-preview cards, 880 under Cloudflare Pages' 20,000. The 19,000 is a real budget, set to fail while there is room to act.
+## Release 212: Your quarters, front and center (2026-11-29)
+
+The owner, November 29, 2026, of /you/quarters/: "this is very underwhelming ... the quarters needs to be front and center and to get inside should be a click on the door/entryway ... world class and best in class." This is QW1 of plans/quarters.md, World class.
+
+- The page opens on the outside scene, full width as far as the screen's height allows (both drawings are 8 by 5, so the room and the outside share one stage), with a small title, List view and the information button in the title row, and no list above it.
+- The way in (the door, the tent's flap, or the middle of a kind with no door) is a button, "Go inside the Tent". It moves the view through it with a zoom and fade on the site's own timing (--t-slow, --ease), at once with reduced motion, and pushes #inside, so Back, Step outside and Escape all come out again, the focus back on the door.
+- Over the room, a button for each of the nine places, at every step; outside, the Door, Roof and Yard, with Kind and Style under the picture (the Supply Depot is a link in each place's choices and a row in List view). Each is named for what stands there ("Desk: nothing yet"), shows its name as a tag on hover and focus, is at least 44 px, and opens its choices beside it on a computer (the place's sheet, positioned as a popover) and as the sheet on a phone. Tab goes through the room top to bottom, then Step outside.
+- The spots are placed from src/assets/js/quarters/spots.js in the drawings' own units: inside from room.mjs's SLOTS and DESK and the tent's crate, books, cup and lantern; outside from the kind's own draw(), which returns its door, roof and yard, so a new kind brings its spots. check-quarters measures every spot against the drawing at 320, 390, 768 and 1440 px in light and dark.
+- The next step stands outside as scaffolding on the side away from the yard, with planks laid as far as its coins and achievements have come, and its button says so ("Hut: 90 of 250 coins, ten days of practice earned"). It opens the next step's needs and Build.
+- List view (tt:quarters-view in this browser, read and written in try/catch) shows the old grouped lists: the next step, the nine places, Outside, the five steps and the Supply Depot.
+- The drawings themselves are unchanged (QW5 redraws them); the sky stays still (QW2).
+
+## Release 211: A page for the ranks, and a page's line in its information window (2026-11-29)
+
+The owner's requests of November 29, 2026: "we need a dedicated ranks page so folks know the rank system and what it takes to get there", and, with the Quotes title and its line: "Subtext like this belongs in the i modal, that way these types of pages are kept cleaner."
+
+- /ranks/, in You's Your progress beside Stats and in search: the twelve ranks with their 32 px insignia (lib/og/rank-art.js), each rank's levels and starting speed (engine/rank.js through src/_data/ranks.js), what the level measures and the grace (2 wpm or 3%, the window of 3,000 presses and the 30-second floor, all read from engine/skill.js's PARAMS through src/_data/rankRules.js), and where a rank shows (the accounts build adds the codename, the patch and the menu card). Your own rank, level, speed and the gap to the next rank are worked out in the browser from the open profile (pages/ranks-page.js) in your speed unit; a new visitor sees the list and "Your rank shows here after a few runs of 30 seconds or more. Type a test". Its own sheet, pages/ranks.css.
+- Links to /ranks/: "All the ranks" under your rank on Stats and the You page (partials/you/rank.njk, a 44 px target), the rank tag in the picture menu's card (accounts), and the guide's Ranks paragraph in XP and levels.
+- The large title (partials/apple.njk, title) no longer prints its lede. The information button opens a small window (the {% infoSheet %} frame, id page-about) titled with the button's label, the lede first and More in the Field Manual under it. The Field Post and Dispatches, whose buttons open sheets of their own, carry the lede at the top of those sheets (you.help's `lede`). Wikipedia (#wikipedia), Today (#todays-picks) and Word lists (#typing-test-settings) gained a button.
+- check-voice O: the title macro prints no lede, every apple.title with a lede gives `info`, and no hand-written header puts a lede beside an information button, except the six written before (dictation, modes, totals, board, endurance, a game's start), which wait for the quiet pass.
 ## Release 210: Word chain knows everyday words (2026-11-29)
 
 The owner, November 29, 2026: Word chain refused "eagle".

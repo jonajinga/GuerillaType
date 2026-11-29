@@ -8,11 +8,11 @@
     way back, the title, and the information button.
     The button is a link to the guide's part on accounts (`guide`), so it
     goes there with scripts off; with them on it opens the page's sheet,
-    `infoId` (util/opens.js). `lede`, when given, is one short line
-    under the heading that says what the page is (the renamed pages of
-    22 November 2026: the Field Post and Dispatches). -#}
-{% macro title(heading, back, backHref, infoId, infoLabel, guide = "accounts-leaderboards-and-public-profiles", lede = "") %}
-{{ apple.title(heading, { back: back, backHref: backHref, id: "you-title", tabindex: true, info: ({ label: infoLabel, guide: guide, opens: infoId } if infoId else null), lede: lede }) }}
+    `infoId` (util/opens.js). A line that says what the page is goes
+    in that sheet, as help()'s `lede`, never under the title (the owner,
+    November 29, 2026). -#}
+{% macro title(heading, back, backHref, infoId, infoLabel, guide = "accounts-leaderboards-and-public-profiles") %}
+{{ apple.title(heading, { back: back, backHref: backHref, id: "you-title", tabindex: true, info: ({ label: infoLabel, guide: guide, opens: infoId } if infoId else null) }) }}
 <p id="account-error" class="you-notice" data-kind="error" role="alert" hidden></p>
 <p id="account-status" class="you-notice" role="status" hidden></p>
 {% endmacro %}
@@ -37,9 +37,12 @@
 {#- The information sheet the title's button opens (release 41a, the
     same sheet as every other information button's): a title, a list of
     terms, More in the guide and Close. `rows` is a list of [term, words];
-    `id` names the sheet and `bodyId` its list; `guide` is the title's. -#}
-{% macro help(id, heading, rows, bodyId, guide = "accounts-leaderboards-and-public-profiles") %}
+    `id` names the sheet and `bodyId` its list; `guide` is the title's.
+    `lede`, when given, is the line that says what the page is, first in
+    the sheet (the Field Post and Dispatches). -#}
+{% macro help(id, heading, rows, bodyId, guide = "accounts-leaderboards-and-public-profiles", lede = "") %}
 {% infoSheet id, heading, guide %}
+    {%- if lede %}<p class="info-sheet__lede">{{ lede }}</p>{% endif %}
     <dl class="you-help"{% if bodyId %} id="{{ bodyId }}"{% endif %}>
       {%- for r in rows %}
       <div><dt>{{ r[0] }}</dt><dd>{{ r[1] | safe }}</dd></div>

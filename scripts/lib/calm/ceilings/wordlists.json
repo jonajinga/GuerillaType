@@ -2,11 +2,11 @@
   "page": "/wordlists/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 245, "first": 15, "screens": 21.1, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 272, "first": 16, "screens": 16 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 232, "first": 15, "screens": 21.1, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 259, "first": 16, "screens": 16.0 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 250, "first": 17, "screens": 21.1, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 285, "first": 18, "screens": 16.1 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 235, "first": 17, "screens": 21.1, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 270, "first": 18, "screens": 16.1 }
   }
 }

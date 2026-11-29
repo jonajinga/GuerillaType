@@ -10,7 +10,7 @@ description: "Read and type any article from English Wikipedia: search for one, 
    Every request goes to this site's relay (/wikipedia-api/,
    functions/wikipedia-api/), never from the browser to Wikipedia. #}
 {% import "partials/apple.njk" as apple %}
-{{ apple.title("Wikipedia", { cls: "wiki-head", back: "Library", backHref: "/menu/library/", lede: "Any article from English Wikipedia, to read and type." }) }}
+{{ apple.title("Wikipedia", { cls: "wiki-head", back: "Library", backHref: "/menu/library/", lede: "Any article from English Wikipedia, to read and type.", info: { label: "About Wikipedia", guide: "wikipedia", tip: true } }) }}
 
 <div class="lib-tools wiki-tools">
   <form class="lib-tools__row" id="wiki-search" role="search" action="/wikipedia/" method="get">

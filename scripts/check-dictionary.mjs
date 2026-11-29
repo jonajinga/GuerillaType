@@ -48,7 +48,9 @@
      N. The new word lists load in a word test, English, every word
         among them.
      O. The menu's Library holds Dictionary, in Words and facts (the
-        owner, 22 November 2026); the phone sheet lists it.
+        owner, 22 November 2026), which opens the dictionary, A to Z,
+        since release 214 (scripts/check-dictionary-page.mjs holds that
+        page); the phone sheet lists the mode.
 
    Run: node scripts/check-dictionary.mjs
         BASE_URL=http://127.0.0.1:PORT node scripts/check-dictionary.mjs */
@@ -411,7 +413,7 @@ async function browserHalf(B) {
     } else {
       await p.goto(B + "/menu/library/", { waitUntil: "load" });
       const row = await p.evaluate(() => { const a = [...document.querySelectorAll("main #words a")].find((x) => x.textContent.trim().startsWith("Dictionary")); return a ? a.getAttribute("href") : ""; });
-      chk(row === "/practice/?mode=dictionary", "O. the menu's Library page holds Dictionary, in Words and facts, which opens the mode", row);
+      chk(row === "/library/dictionary/", "O. the menu's Library page holds Dictionary, in Words and facts, which opens the dictionary, A to Z (release 214)", row);
       await p.goto(B + "/license/", { waitUntil: "load" });
       const lic = await p.evaluate(() => { const x = document.getElementById("webster"); return x ? x.parentElement.textContent.replace(/\s+/g, " ") : ""; });
       chk(/Webster[’']s Revised Unabridged Dictionary \(1913\)/.test(lic) && /Uncommon words/.test(lic) && /ebook #29765/.test(lic), "O. /license/ credits the dictionary and names its lists", lic.slice(0, 120));

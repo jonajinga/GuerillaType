@@ -17,6 +17,10 @@
      D. A wrong key is counted, and a slower run keeps the best.
      E. ?pz=<id> opens that proverb, and Next then brings a fresh one.
      F. At a phone's width (390 px) nothing is wider than the screen.
+     G. The list, /proverbs/ (release 215), at 1440 and 390 px: every
+        proverb a row in Preston's order that types it, its subject on
+        its line, searched and filtered by subject, the i box crediting
+        the book, Back to proverbs, and the check once typed.
 
    Usage: node scripts/check-proverbs.mjs
           BASE_URL=http://127.0.0.1:8765 node scripts/check-proverbs.mjs */
@@ -134,9 +138,56 @@ if (B) {
     await ctx.close();
   }
 
+  console.log("\n## G. The list, /proverbs/ (release 215)");
+  for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const { ctx, p } = await page(vp);
+    await p.goto(B + "/proverbs/", { waitUntil: "load" });
+    await p.waitForTimeout(400);
+    const st = await p.evaluate(() => {
+      const rows = [...document.querySelectorAll("#corpus-list .lib-item")];
+      /* The first row shown (the list's script moves the rows it shows). */
+      const top = rows.filter((r) => !r.hidden && r.offsetParent).sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top)[0];
+      const a = top && top.querySelector(".lib-item__title");
+      return { rows: rows.length, shown: rows.filter((r) => !r.hidden).length, first: a ? a.getAttribute("href") : "", text: a ? a.textContent.trim() : "", line: top ? top.querySelector(".lib-item__line").textContent.trim() : "", h1: document.querySelector("h1").textContent.trim(), lede: !!document.querySelector(".page-title__lede"), info: (document.querySelector(".page-title .info-btn") || {}).getAttribute ? document.querySelector(".page-title .info-btn").getAttribute("aria-label") : "", subj: [...document.querySelectorAll('[data-lc-filter="subject"] option')].length, wide: document.documentElement.scrollWidth > innerWidth + 1 };
+    });
+    chk(st.rows === list.length && st.first === `/practice/?mode=proverb&pz=${list[0].id}&from=proverb` && st.text === list[0].text, `${vp.width}: every proverb is a row, in Preston's order, each typing that one`, JSON.stringify(st));
+    chk(st.line === `Filed under ${list[0].subject.toLowerCase()}`, `${vp.width}: a row says the word Preston files it under`, st.line);
+    chk(st.h1 === "Proverbs" && !st.lede && st.info === "About the proverbs" && st.subj > 20, `${vp.width}: the title, its explanation in the i box with no lede, and the subjects to filter by`, JSON.stringify(st));
+    chk(!st.wide, `${vp.width}: nothing is wider than the screen`);
+    if (vp.width === 1440) {
+      await p.click(".page-title .info-btn");
+      await p.waitForTimeout(250);
+      const about = await p.evaluate(() => { const d = document.getElementById("proverbs-about"); return d && d.open ? d.textContent.replace(/\s+/g, " ") : ""; });
+      chk(/Thomas Preston/.test(about) && /1880/.test(about) && /public domain in the United States/.test(about) && /Project Gutenberg/.test(about), "the i box tells of the list and credits Preston's book as the mode does", about.slice(0, 200));
+      await p.keyboard.press("Escape");
+      /* Filtered and searched by subject. */
+      const g = list.find((x) => x.subject === "Money") || list[0];
+      await p.fill("#corpus-search", g.subject);
+      await p.waitForTimeout(500);
+      const hits = await p.evaluate(() => [...document.querySelectorAll("#corpus-list .lib-item")].filter((r) => !r.hidden && r.offsetParent).map((r) => r.dataset.id));
+      chk(hits.includes(g.id) && hits.length < list.length, "the search finds a proverb by its subject", `${hits.length} for ${g.subject}`);
+      await p.fill("#corpus-search", "");
+      await p.goto(B + "/proverbs/?subject=m", { waitUntil: "load" });
+      await p.waitForTimeout(600);
+      const ms = await p.evaluate(() => [...document.querySelectorAll("#corpus-list .lib-item")].filter((r) => !r.hidden && r.offsetParent).map((r) => r.dataset.fSubject));
+      chk(ms.length > 0 && ms.every((x) => x === "m"), "the Subject filter keeps the subjects of one letter", ms.slice(0, 5).join());
+      /* A row types that one, with the way back to the list, and marks it typed. */
+      const pick = list[3];
+      await p.goto(B + `/practice/?mode=proverb&pz=${pick.id}&from=proverb`, { waitUntil: "load" });
+      await ready(p);
+      chk((await p.evaluate(() => window.__tt.target)) === pick.text && (await p.textContent("#tt-back-link .tt-back-link__label")) === "Back to proverbs", "a row's link types that proverb, with Back to proverbs");
+      await typeRun(p, { pace: 90 });
+      await card(p);
+      await p.goto(B + "/proverbs/", { waitUntil: "load" });
+      await p.waitForTimeout(500);
+      chk(!!(await p.$(`.lib-item[data-id="${pick.id}"] .lib-item__mark--done`)), "and once typed to its end, its row has the check");
+    }
+    await ctx.close();
+  }
+
   chk(!errors.length, "no page errors and no console errors", errors.join(" | "));
   await browser.close();
 } else {
-  console.log("\n(BASE_URL not set: the browser checks B to F are skipped)");
+  console.log("\n(BASE_URL not set: the browser checks B to G are skipped)");
 }
 done();

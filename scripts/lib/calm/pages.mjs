@@ -108,6 +108,13 @@ export const PAGES = [
   { slug: "tongue-twisters", url: "/tongue-twisters/", builds: BOTH },
   { slug: "self-talk", url: "/self-talk/", builds: BOTH },
   { slug: "facts", url: "/facts/", builds: BOTH },
+  /* The proverbs and the riddles, each a list (release 215). */
+  { slug: "proverbs", url: "/proverbs/", builds: BOTH },
+  { slug: "riddles", url: "/riddles/", builds: BOTH },
+  /* The dictionary, A to Z (release 214, plans/dictionary.md): its first
+     fifty entries, as the page opens (it loads more only as a reader
+     scrolls by hand). */
+  { slug: "dictionary", url: "/library/dictionary/", builds: BOTH },
   { slug: "authors", url: "/authors/", builds: BOTH },
   /* An author's page (plans/apple-sitewide.md, phase 1): the name, the
      life, the note, the books as covers and each kind under a heading. */
@@ -119,6 +126,8 @@ export const PAGES = [
   { slug: "wikipedia", url: "/wikipedia/", builds: BOTH },
   /* You */
   { slug: "stats", url: "/stats/", builds: BOTH },
+  /* The ranks (release 211): every rank, what it takes, and your own. */
+  { slug: "ranks", url: "/ranks/", builds: BOTH },
   /* The four reports of release 30 (plans/boards.md, S1 to S9), each as a
      new visitor opens it by its address. */
   { slug: "stats-errors", url: "/stats/#errors", builds: BOTH },

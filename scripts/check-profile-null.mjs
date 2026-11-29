@@ -316,6 +316,10 @@ console.log("\n## G. Census: who reads the raw storage key");
     /* Since 31 October: the line beside Stats and the unread count,
        which moved here from main.js with the old menu's profile card. */
     "src/assets/js/nav.js",
+    /* Since release 200: your picture's menu says whether sound is on
+       beside Sound, read without loading profiles.js, inside a try; it
+       skips a null element and null-checks the one it settles on. */
+    "src/assets/js/picture-menu.js",
     "src/assets/js/profiles.js",
     /* Since release 94: the share card's picture, read without loading
        profiles.js; it skips a null element and null-checks the one it

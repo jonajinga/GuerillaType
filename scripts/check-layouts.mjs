@@ -502,8 +502,11 @@ try {
   const gen = index.filter((p) => !p.nav && !p.game && p.url !== "/settings/#set-layout");
   const lay = index.filter((p) => p.url === "/settings/#set-layout");
   const navSections = new Set(index.filter((p) => p.nav).map((p) => p.section));
-  const SECTIONS = ["Practice", "Learn", "Library", "Play", "You", "More"];
-  chk([...navSections].every((x) => SECTIONS.includes(x)) && navSections.size === SECTIONS.length,
+  /* Compete is a section of its own again in the build with accounts
+     (release 125), and has no entries without them. */
+  const SECTIONS = ["Practice", "Learn", "Library", "Play", "You", "More", ...(navSections.has("Compete") ? ["Compete"] : [])];
+  const accounts = await (await fetch(BASE + "/")).text().then((h) => /name="?gt-api"?/.test(h));
+  chk([...navSections].every((x) => SECTIONS.includes(x)) && navSections.size === SECTIONS.length && navSections.has("Compete") === accounts,
     "the navigation's entries carry the menus' sections", [...navSections].join(", "));
   chk(gen.every((p) => p.section === "Library") && lay.every((p) => p.section === "Keyboard layout")
     && lay.filter((p) => !p.alias).length === 1,
@@ -569,10 +572,12 @@ try {
   await page.fill(".site-search__input", "cod");
   await page.fill(".site-search__input", "code");
   const codeRows = await page.$$eval(".site-search__row .site-search__title", (els) => els.map((e) => e.textContent));
-  /* Since release 16, the Morse code modifier also answers "code", one
-     row above them: the first ten, not nine. */
-  chk(["Code: JavaScript", "Code: Python", "Code: HTML", "Code mode"].every((t) => codeRows.indexOf(t) !== -1 && codeRows.indexOf(t) < 10),
-    "\"code\" in the palette still shows JavaScript, Python, HTML and Code mode first", JSON.stringify(codeRows.slice(0, 10)));
+  /* The Morse code modifier (release 16) and Morse code's own row
+     (release 185) also answer "code", above them; what matters is that
+     every generated list ("Code: Go word list") comes after. */
+  const firstMade = codeRows.findIndex((t) => / word list$/.test(t));
+  chk(["Code: JavaScript", "Code: Python", "Code: HTML", "Code mode"].every((t) => codeRows.indexOf(t) !== -1 && (firstMade === -1 || codeRows.indexOf(t) < firstMade)),
+    "\"code\" in the palette still shows JavaScript, Python, HTML and Code mode before the generated lists", JSON.stringify(codeRows.slice(0, 12)));
   await page.keyboard.press("Escape");
   await page.goto(`${BASE}/sitemap/`);
   /* Read only the layouts item, and compare names exactly. The whole
