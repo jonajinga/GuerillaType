@@ -29,7 +29,7 @@ A full release run found gates failing on main. Each was looked at for whether t
   - first-key: "/" opens your picture's menu with focus in its search field (release 200), which the gate now accepts, as check-search does. "/" works on every page; nothing was wrong with the site.
   - polish-fixes: focus leaving Learn's panel goes to the section button before it, Play since the owner's order of release 188.
   - caret-custom: a first visit is offered the sample without storing it (release 191, F12); the gate presses Type.
-  - layouts: Morse code's own row (release 185) also answers "code"; the hand-written code lists and Code mode must come before every generated list, not in the first ten.
+  - layouts: Morse code's own row (release 185) also answers "code"; the hand-written code lists and Code mode must come before every generated list, not in the first ten. In the build with accounts Compete is a section of the navigation's entries again (release 125).
   - custom-chapters: Options was pressed before the practice page had wired it; the gate waits for the test and presses again until the Auto switch shows.
   - leagues, most-improved, typing-hour: Compete is read from its own place in navigation.js (before the Library), and This week is its last group.
   - ticker: the page is Strength in Numbers and its period an `ap-seg`.
