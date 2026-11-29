@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 211: A page for the ranks, and a page's line in its information window (2026-11-29)
+
+The owner's requests of November 29, 2026: "we need a dedicated ranks page so folks know the rank system and what it takes to get there", and, with the Quotes title and its line: "Subtext like this belongs in the i modal, that way these types of pages are kept cleaner."
+
+- /ranks/, in You's Your progress beside Stats and in search: the twelve ranks with their 32 px insignia (lib/og/rank-art.js), each rank's levels and starting speed (engine/rank.js through src/_data/ranks.js), what the level measures and the grace (2 wpm or 3%, the window of 3,000 presses and the 30-second floor, all read from engine/skill.js's PARAMS through src/_data/rankRules.js), and where a rank shows (the accounts build adds the codename, the patch and the menu card). Your own rank, level, speed and the gap to the next rank are worked out in the browser from the open profile (pages/ranks-page.js) in your speed unit; a new visitor sees the list and "Your rank shows here after a few runs of 30 seconds or more. Type a test". Its own sheet, pages/ranks.css.
+- Links to /ranks/: "All the ranks" under your rank on Stats and the You page (partials/you/rank.njk, a 44 px target), the rank tag in the picture menu's card (accounts), and the guide's Ranks paragraph in XP and levels.
+- The large title (partials/apple.njk, title) no longer prints its lede. The information button opens a small window (the {% infoSheet %} frame, id page-about) titled with the button's label, the lede first and More in the Field Manual under it. The Field Post and Dispatches, whose buttons open sheets of their own, carry the lede at the top of those sheets (you.help's `lede`). Wikipedia (#wikipedia), Today (#todays-picks) and Word lists (#typing-test-settings) gained a button.
+- check-voice O: the title macro prints no lede, every apple.title with a lede gives `info`, and no hand-written header puts a lede beside an information button, except the six written before (dictation, modes, totals, board, endurance, a game's start), which wait for the quiet pass.
+
 ## Release 205: Your menu, full screen on a phone (2026-11-29)
 
 The owner's requests of November 29, 2026.

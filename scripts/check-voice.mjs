@@ -473,5 +473,48 @@ console.log("\nN. the words of the settings");
   if (REPORT) for (const [where, text] of items) { const pr = problems(text); if (pr.length) console.log(`        ${where} :: ${pr.join(", ")} :: ${text.slice(0, 200)}`); }
 }
 
+console.log("\nO. a page's lede is in its i box");
+{
+  /* The owner, November 29, 2026, with the Quotes title and its line
+     "4,887 quotes from books, poems, plays and speeches published before
+     1931.": "Subtext like this belongs in the i modal, that way these
+     types of pages are kept cleaner." The large title (partials/
+     apple.njk, title) prints no lede: its information button opens a
+     small window whose first words are the lede. So a page that gives a
+     lede gives the button too, and no page writes a lede of its own
+     beside an information button. The headers below were written by
+     hand before that day and move in the quiet pass (TODO.md, "the quiet
+     pass"); a new one fails. */
+  const WAITING = new Set(["src/dictation.njk", "src/modes.njk", "src/totals.njk", "src/board.njk", "src/endurance.njk", "src/_includes/partials/game-shell.njk"]);
+  const files = [];
+  (function walk(dir) {
+    for (const e of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
+      const rel = `${dir}/${e.name}`;
+      if (e.isDirectory()) { if (!/^(data|assets)$/.test(e.name) || dir !== "src") walk(rel); }
+      else if (e.name.endsWith(".njk")) files.push(rel);
+    }
+  })("src");
+  const apple = read("src/_includes/partials/apple.njk");
+  const macro = (/\{% macro title\(([\s\S]*?)\{% endmacro %\}/.exec(apple) || ["", ""])[0];
+  chk(!!macro && !/<p\b[^>]*page-title__lede/.test(macro) && /infoSheet "page-about"[^%]*%\}<p class="info-sheet__lede">\{\{ o\.lede \}\}/.test(macro),
+    "the large title prints no lede under it, and its information button opens the lede's window");
+  const bare = [], beside = [];
+  let calls = 0;
+  for (const f of files) {
+    const src = read(f);
+    for (const m of src.matchAll(/apple\.title\(([^\n]*)/g)) {
+      if (!/\blede:/.test(m[1])) continue;
+      calls++;
+      if (!/\binfo:\s*\{/.test(m[1])) bare.push(f);
+    }
+    if (/lede:\s*lede\b/.test(src)) bare.push(`${f} (passes a lede on)`);
+    for (const h of src.matchAll(/<header\b[^>]*\bpage-title\b[\s\S]*?<\/header>/g)) {
+      if (/info-btn/.test(h[0]) && /page-title__lede/.test(h[0]) && !WAITING.has(f)) beside.push(f);
+    }
+  }
+  chk(calls >= 15 && !bare.length, `every large title with a lede has an information button to hold it (${calls})`, bare.join(", "));
+  chk(!beside.length, "no page writes a lede beside its information button", beside.join(", "));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

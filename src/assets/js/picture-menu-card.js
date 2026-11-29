@@ -3,7 +3,7 @@
 
    Signed in: your picture, your codename after your rank's insignia and
    name, with your flag where you wear one (social/rank-tag.js), and
-   your level under it. Signed out: your picture, "Signed out", and your
+   your level under it, the rank a link to the ranks page. Signed out: your picture, "Signed out", and your
    level. Either way your coins: the coin's drawing, named GuerillaCoin
    for a screen reader, and the number (the owner's standing rule of
    November 28, 2026: never the word beside the number).
@@ -40,8 +40,20 @@ export function paintCard(root = document) {
   const cur = tid && p.skill && p.skill.tracks && p.skill.tracks[tid] && p.skill.tracks[tid].cur;
   const rank = cur && cur.l >= 1 ? rankOfLevel(cur.l) : null;
   try { fillDisc(disc, handle, shownPicture(), rank && rank.n, myWorn(p)); } catch {}
-  if (handle) setCodename(name, handle, rank && rank.n);
-  else name.textContent = "Signed out";
+  if (handle) {
+    setCodename(name, handle, rank && rank.n);
+    /* The rank is a link to the ranks page (release 211), which says
+       what each rank takes and how far the next one is. */
+    const tag = name.querySelector(".rank-tag");
+    if (tag) {
+      const a = document.createElement("a");
+      a.className = "pm-card__rank";
+      a.href = "/ranks/";
+      a.setAttribute("aria-label", `${tag.textContent.trim()}, all the ranks`);
+      tag.replaceWith(a);
+      a.append(tag);
+    }
+  } else name.textContent = "Signed out";
   sub.textContent = cur && cur.l >= 1 ? `Level ${cur.l.toLocaleString("en-US")}` : "";
   sub.hidden = !sub.textContent;
   let n = 0;

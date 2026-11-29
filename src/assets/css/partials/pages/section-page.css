@@ -131,3 +131,6 @@
 .section-page .you-head .rank-own__text{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:0 var(--space-2)}
 .section-page .you-tiles{display:none;width:100%;margin-top:var(--space-3);text-align:left}
 .section-page .you-head[data-runs] .you-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+/* The link under your rank to the ranks page (partials/you/rank.njk;
+   release 211), a 44 px target. */
+.section-page .rank-own__link{display:inline-flex;align-items:center;min-height:44px;font-size:var(--fs-200)}
