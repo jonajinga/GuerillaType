@@ -4,7 +4,8 @@
    list. It is a label over a real select, so the list is the browser's
    own, and a keyboard and a screen reader use it as a select. The words
    on the button are written by the script (lb/picker-ui.js); they stay
-   on one line and are cut with an ellipsis where the line is short.
+   on one line where they fit and wrap where the line is short, never cut off
+   (CLAUDE.md).
 
      <label class="pop"><span class="pop__text">60 seconds</span>{chevron-down}<select aria-label="Length">...</select></label>
 
