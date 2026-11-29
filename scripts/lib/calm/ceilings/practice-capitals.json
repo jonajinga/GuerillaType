@@ -2,11 +2,11 @@
   "page": "/practice/?mode=capitals",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 16, "first": 6, "screens": 1, "tabs": 4 },
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 20, "first": 10, "screens": 1, "tabs": 4 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 49, "first": 18, "screens": 1 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 16, "first": 6, "screens": 1, "tabs": 5 },
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 21, "first": 11, "screens": 1, "tabs": 5 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 52, "first": 20, "screens": 1 }
   }
 }
