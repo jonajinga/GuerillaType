@@ -193,7 +193,7 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
 {# Search before the page's script has run (assets/js/search.js). The
    page shows before its modules arrive, and on a slow phone or a busy
    computer that can take a second, during which Ctrl K, "/" and the
-   header's Search (your picture's menu since release 197) did nothing and the word typed after them was lost
+   header's Search (your picture's menu since release 200) did nothing and the word typed after them was lost
    (or, on a page with a typing test, typed into the test). From the
    first frame this takes those three on the same terms as shortcuts.js ("/" on every page,
    the typing test's text included, until a run begins)
@@ -248,7 +248,7 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
   };
   d.addEventListener("keydown", onKey, true);
   /* A press on your picture before picture-menu.js has run opens its
-     menu once it has (release 197). */
+     menu once it has (release 200). */
   d.addEventListener("click", function (e) { var t = e.target; if (t && t.closest && t.closest("[data-picture-open]") && !window.openPictureMenu) window.__gtPicAsked = true; }, true);
   /* Search's callers use this until search.js replaces it. */
   window.openSearch = function () { ask(); };

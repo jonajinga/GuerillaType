@@ -401,7 +401,7 @@ console.log("\nF. the one-key shortcuts");
 {
   const { p, ctx } = await fresh();
   await p.goto(B + "/privacy/", { waitUntil: "load" });
-  /* Since release 197 "/" opens your picture's menu with focus in its
+  /* Since release 200 "/" opens your picture's menu with focus in its
      search field, and the first key typed there opens Search. */
   await p.keyboard.press("Slash");
   await p.waitForTimeout(200);
@@ -476,7 +476,7 @@ console.log("\nH. keyboard and screen reader");
 {
   const { p, ctx } = await fresh();
   await p.goto(B + "/privacy/", { waitUntil: "load" });
-  /* Ctrl K from your picture, the header's one tool since release 197. */
+  /* Ctrl K from your picture, the header's one tool since release 200. */
   await p.focus("#section-button-you");
   await p.keyboard.press("Control+KeyK");
   await p.waitForTimeout(200);

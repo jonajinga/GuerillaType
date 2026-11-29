@@ -178,7 +178,7 @@ const qOf = (url) => { try { return new URL(url).searchParams; } catch { return 
 console.log("\nY. Your picture in the header, on a computer and on a phone");
 {
   const { defaultPicture } = await import(pathToFileURL(join(ROOT, "src/assets/js/util/default-picture.js")).href);
-  /* Since release 197 one button at every width, your picture, opens
+  /* Since release 200 one button at every width, your picture, opens
      your menu: the phone's link to You's page went with the Menu button. */
   for (const [w, h, sel, where] of [[1280, 800, "[data-you-button]", "header"], [390, 844, "[data-you-button]", "phone header"], [320, 640, "[data-you-button]", "320 px header"]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });

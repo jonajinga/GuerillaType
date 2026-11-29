@@ -5,7 +5,7 @@
    to type into, results that read cleanly).
 
    What must hold:
-     A. Search in your picture's menu (release 197). The header has no
+     A. Search in your picture's menu (release 200). The header has no
         Search: at 1440, 1023 and 390 px your picture is its one tool,
         and its menu starts with a search field, Search the site, 44 px
         tall, with its key, /, shown where there is a keyboard. On the
@@ -80,7 +80,7 @@ const errors = [];
 const desk = (w = 1440, h = 900, extra = {}) => browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block", ...extra });
 const phone = (extra = {}) => browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, serviceWorkers: "block", ...extra });
 const watch = (p, label) => p.on("pageerror", (e) => errors.push(`${label}: ${String(e).slice(0, 160)}`));
-/* Search is open, or (release 197) "/" has opened your picture's menu
+/* Search is open, or (release 200) "/" has opened your picture's menu
    with focus in its search field, where the next key opens it. */
 const isOpen = (p) => p.evaluate(() => !!document.getElementById("site-search")?.open || (!!document.getElementById("picture-menu")?.open && document.activeElement && document.activeElement.id === "pm-search"));
 /* Layout shifts, all of them, input or not: nothing in search may move. */
@@ -93,7 +93,7 @@ const json = (f) => JSON.parse(readFileSync(resolve("_site/data", f), "utf8"));
 /* ---------------------------------------------------------------- A */
 console.log("\nA. Search in your picture's menu");
 {
-  /* Release 197 (the owner's design of November 28, 2026): Search left
+  /* Release 200 (the owner's design of November 28, 2026): Search left
      the header for a field at the top of your picture's menu, at every
      width; what is typed there goes on into this dialog. */
   for (const [w, h, touch] of [[1440, 900, false], [1023, 800, false], [390, 844, true]]) {
@@ -557,7 +557,7 @@ console.log("\nJ. no key lost on a slow machine");
   const box = (p) => p.waitForFunction(() => document.getElementById("site-search")?.open, null, { timeout: 15000 }).catch(() => {})
     .then(() => p.waitForTimeout(300))
     .then(() => p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, value: document.querySelector(".site-search__input")?.value ?? null, focus: document.activeElement && document.activeElement.className })));
-  /* Since release 197 a press on your picture before the page's script
+  /* Since release 200 a press on your picture before the page's script
      has run opens its menu once the script arrives (layouts/base.njk);
      the word is then typed into its field, which passes it on. */
   const ways = [["\"/\"", (p) => p.keyboard.press("Slash")], ["Ctrl+K", (p) => p.keyboard.press("Control+KeyK")], ["your picture, then its field", async (p) => {

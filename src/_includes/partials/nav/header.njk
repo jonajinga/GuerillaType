@@ -16,7 +16,7 @@
     test, the test's controls take the middle of the row and the name
     gives way to them.
 
-    Your picture is the header's one tool at every width (release 197,
+    Your picture is the header's one tool at every width (release 200,
     the owner's design of November 28, 2026): it opens your menu, with
     search, Settings and Sound, and what is yours
     (partials/nav/picture-menu.njk). Search, the Settings gear, Sign in
@@ -47,7 +47,7 @@
     first of the large places now.
 
     You is not a section of this row: your picture, at the right, opens
-    a menu of its own (release 197, partials/nav/picture-menu.njk). -#}
+    a menu of its own (release 200, partials/nav/picture-menu.njk). -#}
 {%- macro panelRow(i, url, kind) -%}
                   <li class="section-panel__row{% if kind %} section-panel__row--{{ kind }}{% endif %}"{% if i.id %} data-nav-item="{{ i.id }}"{% endif %}{% if i.only == "group" %} data-group-only{% endif %}>
                     <a class="section-panel__link" href="{{ i.href }}"{% if i.id == "next-lesson" %} data-next-lesson{% endif %}{% if url == i.href %} aria-current="page"{% endif %}>{{ i.label }}{% if kind == "last" %}{% inlineSvg "chevron-right" %}{% endif %}</a>
@@ -157,7 +157,7 @@
       </ul>
     </nav>
 
-    {#- Your picture, the header's only tool at every width (release 197,
+    {#- Your picture, the header's only tool at every width (release 200,
         the owner's design of November 28, 2026, "Your picture opens what
         is yours"). Search, Settings, Sound, Sign in and the phone's Menu
         button are in the menu it opens (partials/nav/picture-menu.njk,

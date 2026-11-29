@@ -161,7 +161,7 @@ async function closeWith(p, how) {
 
 /* The ways in. Each answers the kind it should open. */
 const WAYS = {
-  /* Since release 197: your picture, then Settings, which opens a small
+  /* Since release 200: your picture, then Settings, which opens a small
      window, then All settings at its foot (the header's icon button
      from release 125 until then). */
   async headerSettings(p) { await openSettingsWindow(p); await p.click("#pm-settings [data-pm-all]"); return "settings"; },
@@ -285,7 +285,7 @@ console.log("\nC. links to a part open there, with focus there");
 {
   const { ctx, p } = await open("/practice/");
   /* The Sound window of your picture's menu ends in Sound settings, a
-     link to that part (release 197). */
+     link to that part (release 200). */
   await p.click("#section-button-you");
   await p.click("#pm-sound-open");
   await p.click("#pm-sound [data-pm-all]");
@@ -299,7 +299,7 @@ console.log("\nC. links to a part open there, with focus there");
     return { path: location.pathname, hash: location.hash, inRow: !!(a && a.closest("#gt-panel")), focus: a && (a.id || a.className), top: Math.round(r.top - sc.top), h: sc.height };
   });
   /* Since release 128 the group's page itself: /settings/sound/. */
-  /* A link to Sound's page (release 197), not to a part of Settings' list:
+  /* A link to Sound's page (release 200), not to a part of Settings' list:
      focus is on the dialog's title or the group's. */
   chk(s.path === "/settings/sound/" && ["sound-title", "gt-panel-title"].includes(s.focus) && s.inRow && s.top >= -4 && s.top < s.h / 2, "the Sound window's Sound settings opens Settings at Sound's page, with focus on a title in the dialog", JSON.stringify(s));
   await closeWith(p, "esc");

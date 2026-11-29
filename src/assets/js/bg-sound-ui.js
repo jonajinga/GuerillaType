@@ -367,7 +367,7 @@ function mountZenCorner() {
    the sound plays or waits for a press, and kept once shown, so a sound
    paused here can be played again. Not on the reader, which has its own. */
 let floatBtn = null;
-/* The typing pages have had none of their own since release 197, when
+/* The typing pages have had none of their own since release 200, when
    the test bar's sound icon moved into your picture's menu: the corner's
    button serves them too, shown there whenever a sound is chosen, and
    out of the way of the run's own line while a run goes (bg-sound.css). */
@@ -382,7 +382,7 @@ function mountFloat() {
   document.body.appendChild(btn);
   floatBtn = btn;
   /* On a typing page it shows whenever a sound is chosen, as the test
-     bar's button did until release 197, so one press plays it there. */
+     bar's button did until release 200, so one press plays it there. */
   const typing = !!document.getElementById("tt-input");
   let shown = false;
   controls.add((s) => {

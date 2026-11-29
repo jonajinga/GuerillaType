@@ -196,7 +196,7 @@
   .section-panel--wide .section-panel__groups{column-gap:var(--space-6)}
 }
 
-/* ---- Your picture, the header's one tool (release 197) ----
+/* ---- Your picture, the header's one tool (release 200) ----
    At the right at every width. Its picture is a 28 px disc, and the
    disc's box ends on the column's right edge while its 44 px target
    hangs outside it (plans/design-system.md, "Alignment"). */
@@ -389,7 +389,7 @@ html:has(.tab-sheet[open]){overflow:hidden}
   .tab-sheet__handle{background:CanvasText}
 }
 
-/* ---- Your picture's menu (release 197; partials/nav/picture-menu.njk) ----
+/* ---- Your picture's menu (release 200; partials/nav/picture-menu.njk) ----
    From 768 px it hangs from your picture, 22rem wide (picture-menu.js
    sets its top and right); below, it is a sheet from the bottom. It
    opens in 220 ms, a fade and a short drop, at once with reduced motion.

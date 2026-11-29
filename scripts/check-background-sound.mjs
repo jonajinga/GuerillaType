@@ -48,7 +48,7 @@
         sound and the background sound, each with its own volume;
         choosing Brown noise and Play plays it; the background's gain follows its volume while
         the key sounds' does not move; the button in the bottom corner (the test bar's until
-        release 197) shows it playing, with a name; Pause pauses it.
+        release 200) shows it playing, with a name; Pause pauses it.
      J. A page reached with no press on the way (an address typed): a
         sound made in the browser waits, with no AudioContext made, and
         the button offers it; one press plays it. Back from another page
@@ -395,7 +395,7 @@ const DECIDED = () => {
 };
 const until = async (p, fn, ms = 8000) => { const t = Date.now(); let s; while (Date.now() - t < ms) { s = await STATE(p); if (fn(s)) return s; await p.waitForTimeout(150); } return s; };
 
-/* Settings over the test, at Sound: since release 197 your picture,
+/* Settings over the test, at Sound: since release 200 your picture,
    Settings, and All settings at the window's foot (the header's Settings
    button from release 125 until then), then the Sound group in
    Settings' list (panels.js opens Settings over the page). */
@@ -680,7 +680,7 @@ for (const w of [390, 320]) {
   await practice(p);
   await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((q) => { q.preferences.bgSound = "brown"; return q; }); });
   await practice(p);
-  /* Since release 197 the button is in the bottom corner, above the
+  /* Since release 200 the button is in the bottom corner, above the
      tab bar, whenever a sound is chosen: the test bar has no sound
      button and your picture is the header's one tool. */
   await p.waitForFunction(() => { const f = document.querySelector(".bg-float"); return f && !f.hidden; }, null, { timeout: 8000 }).catch(() => {});
@@ -707,7 +707,7 @@ console.log("\nQ. screen readers");
   await practice(p);
   await p.waitForFunction(() => { const f = document.querySelector(".bg-float"); return f && !f.hidden; }, null, { timeout: 8000 }).catch(() => {});
   const reached = await p.evaluate(() => { const f = document.querySelector(".bg-float"); f.focus(); return document.activeElement === f && f.tabIndex >= 0 && f.tagName === "BUTTON"; });
-  chk(reached, "the button (in the bottom corner since release 197) is a button in the Tab order");
+  chk(reached, "the button (in the bottom corner since release 200) is a button in the Tab order");
   await p.keyboard.press("Enter");
   const s = await until(p, (x) => x.status === "playing");
   chk(s.status === "playing" && s.btn.pressed === "true", "Enter plays it, and the button says it is pressed", JSON.stringify(s.btn));
@@ -835,11 +835,11 @@ console.log("\nS. from page to page (Chrome's own autoplay rule)");
     chk(f.w >= 44 && f.h >= 44 && f.left >= 0 && f.left < 40 && f.bottom <= f.vh && f.bottom > f.vh - 60, "44 px, in the bottom left corner", JSON.stringify(f));
     await p.screenshot({ path: join(shots, "bg-continue-1280.png") }).catch(() => {});
     /* On to a typing page, the home page by the header's logo: since
-       release 197 the corner button is its button too, shown pressed. */
+       release 200 the corner button is its button too, shown pressed. */
     await follow(p, "/");
     await p.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
     s = await waitFor(p, (x) => x.status === "playing" && x.btn && x.btn.pressed === "true", 6000);
-    chk(s.status === "playing" && s.float && s.float.shown && s.float.pressed === "true", "on to a typing page by a link: it goes on, and the corner button, the page's own since release 197, is pressed", JSON.stringify({ status: s.status, btn: s.btn, float: s.float }));
+    chk(s.status === "playing" && s.float && s.float.shown && s.float.pressed === "true", "on to a typing page by a link: it goes on, and the corner button, the page's own since release 200, is pressed", JSON.stringify({ status: s.status, btn: s.btn, float: s.float }));
     /* Back: the page comes back from the back-forward cache and plays,
        or is loaded again with no press and offers it. */
     await p.goBack({ waitUntil: "load" });

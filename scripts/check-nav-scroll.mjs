@@ -20,12 +20,12 @@
    way (the mark too) and clear of every other, the name beside the
    mark is not cut short, and the page does not scroll sideways. On a
    phone (390x844 and 360x640, touch) it holds the mark and the name,
-   and your picture, which opens your menu (release 197), each 44 px;
+   and your picture, which opens your menu (release 200), each 44 px;
    on the test's page the test's controls take the place of the name.
    Held sideways (568x320, 740x360), your picture's menu opens as a
    sheet that scrolls to its last row, its top row staying put.
 
-   Since release 197 the header holds Practice, Compete (with
+   Since release 200 the header holds Practice, Compete (with
    accounts), Library, Play and Learn, then your picture, each
    section with a panel of its own that shows all its groups side by
    side as columns (release 76, M.6; the owner, 22 November 2026).
@@ -42,7 +42,7 @@ import { chromium } from "./lib/gate-browser.mjs";
 const site = (await import(pathToFileURL(resolve("src/_data/site.js")).href)).default;
 const ACCOUNTS = site.accounts.enabled;
 /* The header's sections: Practice, Compete (with accounts), Library,
-   Play, Learn. Your picture opens a menu of its own since release 197
+   Play, Learn. Your picture opens a menu of its own since release 200
    (check-picture-menu). */
 const SECTIONS = ACCOUNTS ? 5 : 4;
 const SECTIONS_SAID = ACCOUNTS ? "five section buttons, Play and Compete among them" : "four section buttons, Play among them";
@@ -189,7 +189,7 @@ for (const size of [{ width: 768, height: 1024, touch: true }, { width: 1024, he
 }
 
 /* A phone's header (decision 5): the mark and the name, and your
-   picture, which opens your menu (release 197). On the test's page the
+   picture, which opens your menu (release 200). On the test's page the
    test's bar is in the row, so the mark stands alone beside it. */
 for (const size of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
   const label = `${size.width}x${size.height}`;

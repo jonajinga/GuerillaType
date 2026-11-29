@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* check-header-panels: what the header holds since release 197 (the
+/* check-header-panels: what the header holds since release 200 (the
    owner's design of November 28, 2026, "Your picture opens what is
    yours"): the sections in a row and, at the right, your picture alone.
    Search, the Settings gear, Sound, Dark theme and Sign in are in your
@@ -53,7 +53,7 @@ const tools = await p.evaluate(() => ({
   old: ["header-sound-panel", "header-theme-panel", "hpanel-sheet", "header-search", "header-settings", "header-sound", "header-theme", "header-menu", "section-panel-you"].filter((id) => document.getElementById(id)),
   pops: document.querySelectorAll("[data-header-pop], .hpanel").length,
 }));
-chk(tools.shown.join() === "section-button-you", "your picture, and nothing else (release 197)", tools.shown.join(" "));
+chk(tools.shown.join() === "section-button-you", "your picture, and nothing else (release 200)", tools.shown.join(" "));
 chk(tools.old.length === 0 && tools.pops === 0, "no Search, Settings, Sound or Theme button, and no panel of theirs", JSON.stringify(tools));
 await ctx.close();
 

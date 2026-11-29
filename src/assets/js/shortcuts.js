@@ -198,7 +198,7 @@ document.addEventListener("keydown", (e) => {
     /* Immediate: the typing input's own listener on the document
        (engine/input-capture.js) must not take focus back. */
     e.preventDefault(); e.stopImmediatePropagation();
-    /* Since release 197 the search field is in your picture's menu,
+    /* Since release 200 the search field is in your picture's menu,
        which "/" opens with focus in it (picture-menu.js); what is typed
        there goes on into the site search. */
     if (!(window.openPictureMenu && window.openPictureMenu({ search: true })) && window.openSearch) window.openSearch();

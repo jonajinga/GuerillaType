@@ -116,7 +116,7 @@ const NOT_ALONE = /<a class="section-panel__link"[^>]*>[^<]*<(?!\/a>|svg)/;
    rows, whose values (the Inbox's count, Stats' line, who is signed
    in, the Sign in row's Optional) sit at their right, as on the You
    page: a value, not a second line. */
-/* Your picture's menu took the phone menu's place in release 197, at
+/* Your picture's menu took the phone menu's place in release 200, at
    every width. */
 const PHONE_MENU = /<dialog\b[^>]*\bid="?picture-menu\b[\s\S]*?<\/dialog>/;
 const MORE_WORDS = /glist__(?:sub|footnote)/;
@@ -147,7 +147,7 @@ await page.goto(`${B}/privacy/`, { waitUntil: "load" });
    places and the small link under them (page.panel.lead). */
 const curly = (t) => smartQuotes(" " + t).slice(1);
 /* The sections of the header's row; You's is your picture's menu
-   (release 197), checked below. */
+   (release 200), checked below. */
 const panelSections = nav.sections.filter((s) => s.page && !s.tool);
 const leadLinks = (l) => (l ? [...l.items, ...(l.under ? [l.under] : [])] : []);
 /* Release 188 (the owner, November 28, 2026): a section of the header's
@@ -173,8 +173,8 @@ chk(JSON.stringify(rendered) === JSON.stringify(expected), "E. same labels and h
   chk(await page.evaluate(() => !document.querySelector("[data-panel-head], .section-panel__line, .section-panel__head, [data-panel-links]")), "F. no group is a button, and no group has a line under it");
 }
 const buttonsRendered = await page.$$eval("[data-header-link]", (els) => els.map((a) => [a.getAttribute("aria-label"), a.getAttribute("href")]));
-chk(buttonsRendered.length === 0 && items.filter((i) => i.headerButton).length === 0, "E. the header has no link of its own: Settings is a button in your picture's menu (release 197)", JSON.stringify(buttonsRendered));
-/* Your picture's menu (release 197): the sections (shown only where the
+chk(buttonsRendered.length === 0 && items.filter((i) => i.headerButton).length === 0, "E. the header has no link of its own: Settings is a button in your picture's menu (release 200)", JSON.stringify(buttonsRendered));
+/* Your picture's menu (release 200): the sections (shown only where the
    phone's bar is not), You's groups Yours, People and Gear, Everything
    in You and, with accounts, Sign in, each row its icon and its label. */
 const youSec = nav.sectionPages.find((s) => s.id === "you");

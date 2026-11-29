@@ -321,7 +321,7 @@ console.log("\nE. Quick settings is gone; Settings opens over the test");
   const words = await targetText(p);
   const gone = await (await p.request.get(B + "/assets/js/pages/quick-settings.js")).status();
   chk(gone === 404, "E. the site no longer ships quick-settings.js", String(gone));
-  /* Since release 197: your picture, Settings, then All settings. */
+  /* Since release 200: your picture, Settings, then All settings. */
   await p.click("#section-button-you");
   await p.click("#pm-settings-open");
   await p.click("#pm-settings [data-pm-all]");
@@ -341,7 +341,7 @@ console.log("\nE. Quick settings is gone; Settings opens over the test");
 }
 
 /* ── F: during a run ─────────────────────────────────────────────── */
-/* Since release 197 the sound button is in the Sound window of your
+/* Since release 200 the sound button is in the Sound window of your
    picture's menu, which a run does not stop. */
 console.log("\nF. During a run, sound from your picture's menu on a phone");
 {

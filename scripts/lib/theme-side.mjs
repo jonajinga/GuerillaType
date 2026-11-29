@@ -1,5 +1,5 @@
 /* The header's light and dark choice: Theme in the Settings window of
-   your picture's menu (release 197; partials/nav/picture-menu.njk), whose
+   your picture's menu (release 200; partials/nav/picture-menu.njk), whose
    Light and Dark switch sides as the old Dark theme switch did. Open the
    menu and the window, press the side wanted (the other side when
    `side` is not given), close both with Esc. Resolves once the press

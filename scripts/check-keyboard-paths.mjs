@@ -12,7 +12,7 @@
    C. The closed menu drawer kept about twenty invisible controls in the
       Tab order, ahead of the main content on every page. Its successor,
       the phone menu, was a native dialog, and so is your picture's menu,
-      which took its place at every width in release 197: nothing in it
+      which took its place at every width in release 200: nothing in it
       is reachable while it is closed, opening it puts focus on the
       dialog, and closing it returns focus to your picture.
    D. On /practice/ the page sent every key to the typing input, arrows
@@ -39,7 +39,7 @@
    J. The features page no longer claims what the site does not do.
    K. The header's sections are disclosures (navigation.md, section 5):
       Tab stops before the page: skip link, logo, Practice, Compete
-      (accounts), Library, Play, Learn, and your picture (release 197:
+      (accounts), Library, Play, Learn, and your picture (release 200:
       Search, Settings and Sign in are in its menu); Enter opens a panel and nothing opens on
       hover; Down opens and moves to the first link; every group shows
       side by side, as columns (M.6, back since release 125), and Up,
@@ -51,7 +51,7 @@
    L. During a run, Escape with a panel open closes the panel and the run
       goes on; a second Escape ends the run.
 
-   Since release 197 the header has Practice, Compete (with accounts),
+   Since release 200 the header has Practice, Compete (with accounts),
    Library, Play and Learn, then your picture.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-keyboard-paths.mjs
@@ -117,7 +117,7 @@ for (const [label, path] of [["A. home", "/"], ["B. /practice/", "/practice/?mod
 
 console.log("\nC. your picture's closed menu is out of the Tab order");
 {
-  /* Release 197: your picture's menu took the phone menu's place, at
+  /* Release 200: your picture's menu took the phone menu's place, at
      every width. */
   const ctx = await fresh({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const p = await ctx.newPage();
@@ -336,7 +336,7 @@ console.log("\nI. shortcuts");
     await p.waitForFunction(() => window.__tt && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 15000 });
     await p.focus("#tt-input");
     await p.keyboard.press("Slash");
-    /* Since release 197 "/" opens your picture's menu with focus in its
+    /* Since release 200 "/" opens your picture's menu with focus in its
        search field, which hands what is typed to the search. */
     await until(p, () => !!document.getElementById("picture-menu")?.open && /pm-search__input/.test((document.activeElement && document.activeElement.className) || ""));
     sl = await p.evaluate(() => ({ open: !!document.getElementById("picture-menu")?.open, running: document.body.hasAttribute("data-running"), focus: document.activeElement && document.activeElement.className }));
@@ -380,7 +380,7 @@ console.log("\nK. the header's sections are disclosures");
   const stops = [];
   /* Practice, (Compete,) Library, Play, Learn (the owner's order since
      release 188), then your picture, the header's one tool since release
-     197: Search, Settings and Sign in are in its menu. */
+     200: Search, Settings and Sign in are in its menu. */
   const SECTIONS = ["practice", ...(ACCOUNTS ? ["compete"] : []), "library", "play", "learn"].map((x) => `section-button-${x}`);
   const ORDER = [...SECTIONS, "section-button-you"];
   for (let i = 0; i < ORDER.length + 3; i++) {
@@ -429,7 +429,7 @@ console.log("\nK. the header's sections are disclosures");
   chk(await p.evaluate(() => !document.querySelector(".site-header [role=menu], .site-header [role=menuitem], .site-header h2, .site-header h3")), "no ARIA menu and no heading in the header");
 
   /* Your picture, at the top right: a menu button for a dialog (release
-     197), opened by Space or Enter, closed by Escape. */
+     200), opened by Space or Enter, closed by Escape. */
   await p.focus("#section-button-you");
   await p.keyboard.press("Space");
   await until(p, () => document.getElementById("picture-menu").open);

@@ -301,7 +301,7 @@ for (const w of WIDTHS) {
     /* Sign in, by name (release 106), is the way to the account, which
        You's panel also links; it is not a place of the menu. */
     got.header = await page.$$eval(".site-header__tools > a[href]:not(#header-signin)", (els) => els.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute("href")));
-    /* Since release 197 the header's one tool is your picture, a button. */
+    /* Since release 200 the header's one tool is your picture, a button. */
     const buttons = await page.$$("[data-section-button]");
     for (const b of buttons) {
       if (!(await b.isVisible())) continue;
@@ -331,7 +331,7 @@ for (const w of WIDTHS) {
       got.heights[id.replace("section-panel-", "")] = Math.round(await page.$eval("#" + id, (el) => el.getBoundingClientRect().height));
       await page.keyboard.press("Escape");
     }
-    /* Your picture's menu (release 197): its groups' links and its last
+    /* Your picture's menu (release 200): its groups' links and its last
        row, read as a panel's are, under You's id; and its two window
        buttons, Settings and Sound. */
     await page.click("#section-button-you");
@@ -354,7 +354,7 @@ for (const w of WIDTHS) {
     if (w.how === "bar") got.tabs = await page.$$eval(".tab-bar a.tab-bar__tab", (els) => els.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute("href")));
     got.barButtons = await page.$$eval(".tab-bar button, dialog[data-tab-sheet]", (els) => els.length);
     /* Your picture, at the top right of the phone's header, opens its
-       menu (release 197; the phone menu before it). */
+       menu (release 200; the phone menu before it). */
     const m = await page.$("#section-button-you");
     if (m && await m.isVisible()) await m.click();
     await page.waitForTimeout(300);
@@ -621,7 +621,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       width: document.documentElement.clientWidth,
       current: {
-        /* Your picture marks You's pages (release 197). */
+        /* Your picture marks You's pages (release 200). */
         header: [...[...document.querySelectorAll(".section-nav__item")].filter((it) => it.querySelector("[data-section-button][aria-current]")).map((it) => it.dataset.section), ...(document.querySelector("#section-button-you[aria-current]") ? ["you"] : [])],
         bar: [...document.querySelectorAll(".tab-bar__tab[aria-current]")].map((t) => t.dataset.tab),
       },
@@ -872,12 +872,12 @@ const desk = surfaces.panels || { menu: [], footer: [], header: [] };
 const phoneSurf = surfaces.bar || { menu: [] };
 chk(repeats([...desk.menu, ...desk.header]).length === 0, "F. no address twice in the header's panels and buttons", repeats([...desk.menu, ...desk.header]).join(" "));
 const buttonItems = panelItems.filter((i) => i.headerButton);
-/* Release 197 (the owner's design of November 28, 2026): the header has
+/* Release 200 (the owner's design of November 28, 2026): the header has
    no link of its own, your picture being its one tool; Settings is a
    button in your picture's menu that opens a small window, with All
    settings at its foot, and is in no panel; You's page keeps the link. */
 chk(desk.header.length === 0 && buttonItems.length === 0 && !desk.menu.includes("/settings/"),
-  "F. the header has no link of its own, and Settings is in no panel: it is a button in your picture's menu (release 197)", `${desk.header.join(" ")}; in a panel: ${desk.menu.includes("/settings/")}`);
+  "F. the header has no link of its own, and Settings is in no panel: it is a button in your picture's menu (release 200)", `${desk.header.join(" ")}; in a panel: ${desk.menu.includes("/settings/")}`);
 chk((desk.tools || []).join() === "dialog:Settings,dialog:Sound",
   "F. your picture's menu has Settings and Sound, each a button that opens a small window", (desk.tools || []).join(" | "));
 chk(repeats(phoneSurf.menu).length === 0, "F. no address twice in your picture's menu on a phone", repeats(phoneSurf.menu).join(" "));
@@ -1161,7 +1161,7 @@ chk(JSON.stringify(footShown.map((i) => [i.label, i.href])) === JSON.stringify(F
   /* Release 125: You's rows are in the phone menu, as a new visitor sees
      them (signed out, one Sign in row for the account's), Settings among
      them; then the footer's links. */
-  /* Release 197: your picture's menu on a phone holds You's picture-menu
+  /* Release 200: your picture's menu on a phone holds You's picture-menu
      groups and Everything in You, and, signed out with accounts, Sign in;
      the footer keeps its own links. */
   const youP = nav.sectionPages.find((s) => s.id === "you").page;

@@ -1,4 +1,4 @@
-/* Your picture's menu (release 197; partials/nav/picture-menu.njk).
+/* Your picture's menu (release 200; partials/nav/picture-menu.njk).
 
    Your picture, the header's one tool, opens it on every page. A native
    modal <dialog>: focus stays inside while it is open and the page
@@ -31,7 +31,7 @@ const V = window.__cssVersion ? "?v=" + window.__cssVersion : "";
 let handing = false;
 /* Where focus goes when the menu closes: your picture, or, opened by
    "/", what had focus then (the typing test's text, say), as the search
-   gave it back before release 197. */
+   gave it back before release 200. */
 let returnTo = null;
 let cardMod = null;
 let windowsMod = null;

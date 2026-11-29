@@ -319,12 +319,12 @@ const testSetup = { press: "#tt-mode-summary", opens: "#tt-mode-sheet[open]" };
 const options = { press: "#tt-options", opens: "#tt-options-panel:not([hidden])" };
 const cardMore = { press: "#tt-card-more", opens: "#tt-card-menu:not([hidden])" };
 /* Your picture at the top right of the header, at every width (release
-   197): its menu, and the Settings window in it. */
+   200): its menu, and the Settings window in it. */
 const pictureMenu = { press: "#section-button-you", opens: "#picture-menu[open]" };
 const settingsWindow = { press: "#pm-settings-open", opens: "#pm-settings[open]" };
 
 export const STATES = [
-  /* Your picture's menu (release 197), which took the phone menu's place
+  /* Your picture's menu (release 200), which took the phone menu's place
      and You's panel's. */
   { slug: "open-picture-menu", name: "your picture's menu", url: "/privacy/", builds: BOTH, scope: "#picture-menu",
     at: { 390: { depth: 1, steps: [pictureMenu] }, 1440: { depth: 1, steps: [pictureMenu] } } },
@@ -385,7 +385,7 @@ export const STATES = [
     } },
   { slug: "open-settings", name: "Settings, opened over the page", url: "/practice/", builds: BOTH, test: true, scope: "#gt-panel",
     at: {
-      /* Since release 197: your picture, Settings, then All settings at
+      /* Since release 200: your picture, Settings, then All settings at
          the window's foot, which closes the window and the menu as
          Settings opens over the page: one level down. */
       390: { depth: 1, steps: [pictureMenu, settingsWindow, { press: "#pm-settings [data-pm-all]", opens: "#gt-panel[open][data-panel='settings'][data-ready]", closes: 2 }] },

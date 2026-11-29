@@ -123,7 +123,7 @@ for (const w of [320, 390]) {
       return { text: t.textContent, whole: t.scrollWidth <= t.clientWidth + 1, overflow: getComputedStyle(t).textOverflow, shown, inHeader: !!slot.querySelector("#tt-bar"), sw: document.documentElement.scrollWidth, vw: innerWidth };
     });
     chk(row.inHeader && row.text === label && row.whole && row.overflow !== "ellipsis", `H.1 ${w} px: the label says "${label}" in full, never with an ellipsis`, JSON.stringify(row));
-    /* Since release 197 sound is in your picture's menu, and your picture
+    /* Since release 200 sound is in your picture's menu, and your picture
        is the header's one tool. */
     chk(JSON.stringify(row.shown) === JSON.stringify(["site-brand", "tt-mode-summary", "section-button-you"]) && row.sw <= row.vw, `H.1 ${w} px: before a run the header holds the mark, the label and your picture, and no Restart`, row.shown.join(", "));
     if (url.includes("time")) {
@@ -182,7 +182,7 @@ for (const w of [320, 390]) {
     await ctx.close();
   }
   /* H.2 on a phone: search, Settings and Sound are in your picture's
-     menu (release 197). */
+     menu (release 200). */
   {
     const { ctx, p } = await open(phone(w), "/practice/?mode=time&duration=15");
     await p.tap("#section-button-you");
@@ -198,7 +198,7 @@ console.log("\nThe computer at 1440 px");
 {
   const { ctx, p } = await open(DESK(), "/practice/?mode=time&duration=60");
   const bar = await p.evaluate(() => ({ more: !!document.getElementById("tt-more") || !!document.querySelector(".test-bar__more"), header: [...document.querySelectorAll("#site-header button, #site-header a")].filter((e) => e.getClientRects().length && !e.closest("[hidden]")).map((e) => e.id).filter(Boolean) }));
-  chk(!bar.more && !bar.header.includes("header-search") && !bar.header.includes("header-settings") && bar.header.includes("section-button-you"), "H.2 no More menu; your picture is the header's one tool, its menu holding search, Settings and Sound (release 197)", JSON.stringify(bar));
+  chk(!bar.more && !bar.header.includes("header-search") && !bar.header.includes("header-settings") && bar.header.includes("section-button-you"), "H.2 no More menu; your picture is the header's one tool, its menu holding search, Settings and Sound (release 200)", JSON.stringify(bar));
   await p.click("#tt-options");
   await p.waitForSelector("#tt-options-panel:not([hidden])");
   const opts = await p.evaluate(() => [...document.querySelectorAll("#tt-options-panel .glist__row")].filter((r) => r.getClientRects().length).map((r) => r.querySelector(".glist__label").textContent.trim()));

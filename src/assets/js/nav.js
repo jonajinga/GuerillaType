@@ -4,7 +4,7 @@
      (the disclosure pattern), opened by a click or a tap, never by
      hovering. Practice, Compete (with accounts), Library, Play and
      Learn sit in a row; your picture at the right opens a menu of its
-     own (picture-menu.js, release 197). A section's panel is
+     own (picture-menu.js, release 200). A section's panel is
      as wide as the window, under the header: its main places in large
      type, then its other groups side by side as columns, every link in
      view (the owner's decision of 22 November 2026, "navigation the
@@ -455,7 +455,7 @@ doc.addEventListener("change", (e) => {
   setSoundOn(el.checked).then(syncSoundSwitch).catch(syncSoundSwitch);
 });
 
-/* The phone menu (plans/quiet.md, N4 and N5) went in release 197: your
+/* The phone menu (plans/quiet.md, N4 and N5) went in release 200: your
    picture's menu holds what it held, at every width (picture-menu.js). */
 
 /* The bar's tabs opened sheets until the quiet redesign (decision 6),

@@ -359,7 +359,7 @@ try {
 
   await page.goto(B + "/", { waitUntil: "load" });
   await page.waitForTimeout(700);
-  /* Since release 197 the card at the top of your picture's menu says
+  /* Since release 200 the card at the top of your picture's menu says
      who is signed in: your codename, after your rank. */
   await page.click("#section-button-you");
   await page.waitForFunction((h) => (document.querySelector("[data-pm-name]") || {}).textContent.includes(h), firstHandle, { timeout: 8000 }).catch(() => {});
