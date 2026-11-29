@@ -134,3 +134,73 @@
 .ap-empty.ap-empty--in{margin:0;padding:var(--space-8) var(--space-4) var(--space-7);list-style:none;background:none;color:inherit}
 .ap-empty--in[hidden]{display:none}
 .glist__rows:has(> .ap-empty){background:none}
+
+
+/* ---- Release 204's look (the owner, November 28, 2026), kept here, in
+   every page bundle, so global.css stays under its 44 KB budget
+   (check-theme-grid, H). Each rule is one every page can show. */
+
+/* iOS text size (release 204, the owner, November 28, 2026). On an
+   iPhone or iPad the root takes the system body size, so the Text Size
+   setting scales the site; the shorthand resets the family, so the body
+   sets its own. -apple-system-body is 17 px at the default size, so
+   every token (tokens.css) is its pixel size over 17 in rem, to four
+   places: the default looks the same as everywhere else. The
+   touch-callout test keeps Safari on a Mac (where the system body is
+   13 px) and every other browser at 100%. */
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  html{font:-apple-system-body}
+  :root {
+    --fs-50: 0.6471rem;
+    --fs-100: 0.7059rem;
+    --fs-150: 0.7647rem;
+    --fs-200: 0.8824rem;
+    --fs-300: 0.9412rem;
+    --fs-400: 1rem;
+    --fs-500: 1.1765rem;
+    --fs-600: 1.2941rem;
+    --fs-700: 1.6471rem;
+    --fs-800: 2rem;
+    --fs-display: 2.7059rem;
+  }
+  @media (min-width: 768px) {
+    :root {
+    --fs-700: 1.8824rem;
+    --fs-800: 2.3529rem;
+    --fs-display: 3.0588rem;
+    }
+  }
+  @media (min-width: 1280px) {
+    :root {
+    --fs-700: 2rem;
+    --fs-800: 2.5882rem;
+    --fs-display: 3.4118rem;
+    }
+  }
+}
+
+/* A link that leaves the site wears a small external-link icon after its
+   words (release 204, the owner, November 28, 2026). Lucide's
+   external-link, drawn as a mask in the link's own color at stroke 1.75.
+   The alternative text after the slash is what a screen reader adds to
+   the link's name. Not on a link that is a picture, an icon or a
+   button, and not on paper (print.css writes the address there). */
+@media screen{
+  a[href^="http"]:not([href*="guerillatype.com"]):not(.btn):not(.btn--icon):not(:has(> img, > svg, > picture)):not([data-no-ext])::after{
+    content:"" / " (opens another site)";
+    display:inline-block;width:.8em;height:.8em;margin-left:.3em;vertical-align:-.05em;
+    background:currentColor;
+    -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><path d='M15 3h6v6'/><path d='M10 14 21 3'/><path d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/></svg>") no-repeat center / contain;
+            mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><path d='M15 3h6v6'/><path d='M10 14 21 3'/><path d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/></svg>") no-repeat center / contain;
+  }
+}
+
+/* Release 204 (the owner, November 28, 2026): Light and Dark, the
+   defaults, are the high-contrast look, where a quiet button has a solid
+   fill and a visible edge. Every other theme keeps it quiet. */
+[data-theme="light"] .btn--quiet,[data-theme="dark"] .btn--quiet{background:var(--bg-2);color:var(--fg-0);box-shadow:inset 0 0 0 1px var(--rule)}
+[data-theme="light"] .btn--quiet:hover,[data-theme="light"] .btn--quiet:focus-visible,[data-theme="dark"] .btn--quiet:hover,[data-theme="dark"] .btn--quiet:focus-visible{background:var(--bg-3)}
+/* A grouped list inside an article (the Field Manual's Take the tour row,
+   release 204): the article's own bullets stay off it. */
+.prose .glist__rows,.article-body .glist__rows{list-style:none;padding:0;margin:0}
+.prose .glist__rows > li,.article-body .glist__rows > li{list-style:none;margin:0}

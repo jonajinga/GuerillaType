@@ -262,7 +262,9 @@
   /* Release 204 (the owner, November 28, 2026: "go with all Apple's
      scale"): Apple's text styles. --fs-50 (caption 2, 11 px) is for a
      chart's ticks, a legend and a count, never a sentence; nothing
-     that is read as a sentence is under 12 px (--fs-100). */
+     that is read as a sentence is under 12 px (--fs-100). On iOS the
+     same sizes follow Text Size (pages/apple.css, for global.css's
+     budget). */
   --fs-50: 0.6875rem;    /* 11 px — caption 2: ticks, legends, counts only */
   --fs-100: 0.75rem;     /* 12 px — caption 1: the floor for any sentence */
   --fs-150: 0.8125rem;   /* 13 px — footnote: small labels, a group's title */
@@ -359,42 +361,6 @@
     --fs-700: 2.125rem;   /* 34 px */
     --fs-800: 2.75rem;    /* 44 px */
     --fs-display: 3.625rem;/* 58 px */
-  }
-}
-/* iOS text size (release 204, the owner, November 28, 2026). On an
-   iPhone or iPad the root takes the system body size, so the Text Size
-   setting scales the site. -apple-system-body is 17 px at the default
-   size, so every token is its pixel size over 17 in rem: the default
-   looks the same as everywhere else. The touch-callout test keeps
-   Safari on a Mac (where the system body is 13 px) and every other
-   browser at 100%. */
-@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
-  :root {
-    --fs-50: calc(11rem / 17);
-    --fs-100: calc(12rem / 17);
-    --fs-150: calc(13rem / 17);
-    --fs-200: calc(15rem / 17);
-    --fs-300: calc(16rem / 17);
-    --fs-400: calc(17rem / 17);
-    --fs-500: calc(20rem / 17);
-    --fs-600: calc(22rem / 17);
-    --fs-700: calc(28rem / 17);
-    --fs-800: calc(34rem / 17);
-    --fs-display: calc(46rem / 17);
-  }
-  @media (min-width: 768px) {
-    :root {
-    --fs-700: calc(32rem / 17);
-    --fs-800: calc(40rem / 17);
-    --fs-display: calc(52rem / 17);
-    }
-  }
-  @media (min-width: 1280px) {
-    :root {
-    --fs-700: calc(34rem / 17);
-    --fs-800: calc(44rem / 17);
-    --fs-display: calc(58rem / 17);
-    }
   }
 }
 /* The book face while typing, on a return visit (--font-book). */

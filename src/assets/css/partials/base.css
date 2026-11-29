@@ -1,11 +1,6 @@
 /* Theme background lives on <html> so the browser fills the gap
    between pages with the paper colour: no white flash. */
 html{font-size:100%;-webkit-text-size-adjust:100%;background:var(--bg-0);color:var(--fg-0)}
-/* iOS only: the root follows the Text Size setting (tokens.css has the
-   matching sizes). The shorthand resets the family, so the body sets its own. */
-@supports (font: -apple-system-body) and (-webkit-touch-callout: none){
-  html{font:-apple-system-body}
-}
 body{
   display:flex;flex-direction:column;min-height:100svh;
   font-family:var(--font-body);font-size:var(--fs-400);line-height:1.7;
@@ -102,19 +97,3 @@ sup{font-size:max(.55em, var(--fs-100));vertical-align:super;line-height:0;font-
 /* The flat and quiet look (the owner's decisions of 31 October 2026,
    plans/app.md 3 to 5), folded in from look.css on 1 November. */
 :root{--shadow-1:0 1px 2px rgba(0,0,0,.06);--shadow-2:0 10px 30px rgba(0,0,0,.10)}
-
-/* A link that leaves the site wears a small external-link icon after its
-   words (release 204, the owner, November 28, 2026). Lucide's
-   external-link, drawn as a mask in the link's own color at stroke 1.75.
-   The alternative text after the slash is what a screen reader adds to
-   the link's name. Not on a link that is a picture, an icon or a
-   button, and not on paper (print.css writes the address there). */
-@media screen{
-  a[href^="http"]:not([href*="guerillatype.com"]):not(.btn):not(.btn--icon):not(:has(> img, > svg, > picture)):not([data-no-ext])::after{
-    content:"" / " (opens another site)";
-    display:inline-block;width:.8em;height:.8em;margin-left:.3em;vertical-align:-.05em;
-    background:currentColor;
-    -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><path d='M15 3h6v6'/><path d='M10 14 21 3'/><path d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/></svg>") no-repeat center / contain;
-            mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><path d='M15 3h6v6'/><path d='M10 14 21 3'/><path d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/></svg>") no-repeat center / contain;
-  }
-}
