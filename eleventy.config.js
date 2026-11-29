@@ -233,7 +233,7 @@ const CSS_ORDER = [
   /* The pop-up buttons (release 202), used only on the boards and Ranked
      runs: out of global.css, which was over its 44 KB once 201 to 210
      came together (November 29, 2026). */
-  "components/popup.css",
+  "pages/popup.css",
   /* /totals/ and /site-book/ (release 64), built with accounts only
      (src/totals.njk, src/site-book.njk). */
   "pages/totals.css",
@@ -285,7 +285,7 @@ const PAGE_BUNDLES = {
   search: ["pages/apple.css", "pages/search.css"],
   /* /leaderboards/ (release 22 gave it a sheet of its own). */
   /* Release 31: its Filters sheet is the list pages' (list-controls.css). */
-  leaderboards: ["pages/apple.css", "pages/leaderboards.css", "components/popup.css", "pages/profile.css", "pages/list-controls.css"],
+  leaderboards: ["pages/apple.css", "pages/leaderboards.css", "pages/popup.css", "pages/profile.css", "pages/list-controls.css"],
   /* A public profile (release 23 gave it a sheet of its own, with the
      list rows and covers of quotes.css for its library). */
   profile: ["pages/apple.css", "pages/contribution-grid.css", "pages/public-profile.css", "pages/quotes.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css"],

@@ -139,7 +139,7 @@ console.log("\n## C. The site's source");
   chk(/let kind = "timed";\s*let test = "time-60";/.test(boot) && /if \(TIME_SKILL_RE\.test\(params\.get\("board"\) \|\| ""\)\) import\("\.\/leaderboards-time-skill\.js"\);\s*else boot\(\);/.test(boot), "it opens on 60 seconds; Time typed and Skill have their own script, every other address is the board's");
   chk(/params\.get\("kind"\) \|\| location\.hash\.slice\(1\)/.test(boot) && /q\.set\("kind", kind\)/.test(boot), "Games and Endless are in the address too (?kind=games&pick=<id>, or #games)");
   chk(!existsSync(join(ROOT, "src/assets/js/pages/leaderboards-hub.js")) && !existsSync(join(ROOT, "src/assets/js/pages/leaderboards-games-hub.js")), "the hub's scripts are gone");
-  const css = read("src/assets/css/partials/components/popup.css");
+  const css = read("src/assets/css/partials/pages/popup.css");
   chk(/\.pop > select\{position:absolute;inset:0/.test(css) && /\.pop__text\{[^}]*overflow-wrap:anywhere/.test(css) && !/ellipsis/.test(css) && /min-height:var\(--tap-target\)/.test(css), "a pop-up button is a real select under a name and a chevron, 44 px, its name never cut off (it wraps; CLAUDE.md)");
   chk(squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md")).includes("page opens on a board, this week's 60 seconds, in the word list chosen last, with you on it."), "the guide says what the page opens on");
   chk(squash(read("src/privacy.md")).includes("asks the account service for the board on screen: its entries."), "the privacy page says what the page asks for");

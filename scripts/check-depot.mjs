@@ -630,7 +630,7 @@ if (B && built) {
         const img = el.querySelector('svg[role="img"]');
         return { text: el.textContent.replace(/\s+/g, " ").trim(), name: img && img.getAttribute("aria-label"), animated: !!window.__ttCoinAnimated, opacity: el.style.opacity, n: Number(el.dataset.coins) };
       });
-      chk(coin && /^\+\d+ (from a drop|for today's mission|for this week's (mission|campaign))$/.test(coin.text) && coin.name === "GuerillaCoin" && coin.n >= 5 && coin.opacity === "" && coin.animated === !reduced,
+      chk(coin && /^\+[\d,]+ (from a drop|for (an achievement|[\d,]+ achievements)|for today's mission|for this week's (mission|campaign))( and (an achievement|[\d,]+ achievements))?$/.test(coin.text) && coin.name === "GuerillaCoin" && coin.n >= 5 && coin.opacity === "" && coin.animated === !reduced,
         reduced ? "with reduced motion the coin line is shown at once, still" : "the coin line: the drawing named GuerillaCoin, +N and why, played with anime.js", JSON.stringify(coin));
       await shot(p, `drop-${width}-${theme}${reduced ? "-reduced" : ""}`);
       if (reduced && width === 390) {

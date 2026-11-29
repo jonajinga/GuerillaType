@@ -2,11 +2,11 @@
   "page": "/authors/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 46, "first": 20, "screens": 17.7, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 73, "first": 20, "screens": 16.3 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 46, "first": 20, "screens": 18.1, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 73, "first": 20, "screens": 16.7 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 51, "first": 22, "screens": 17.7, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 86, "first": 22, "screens": 16.4 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 51, "first": 22, "screens": 18.1, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 86, "first": 22, "screens": 16.7 }
   }
 }
