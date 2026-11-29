@@ -113,9 +113,27 @@ chk(Q.OUTSIDE.map((p) => p.id).join() === "door,roof,yard" && Q.THINGS.some((t) 
 const qp2 = (await import("../src/assets/js/engine/trading-post.js")).importPlan({ bought: { "q:kind-tree": {}, "q:style-treehut": {} } });
 chk(qp2.spent === 150 + 50, "the Trading Post's import counts a kind and a style as spent too");
 const qpage = readFileSync(join(ROOT, "src/assets/js/pages/quarters-page.js"), "utf8");
-chk(/keptPurse\(\)/.test(qpage) && /\|\| purse\) return/.test(qpage), "while the Trading Post keeps an account's coins, kinds and styles are not sold, as the Depot's things are not");
+const dpage = readFileSync(join(ROOT, "src/assets/js/pages/depot-page.js"), "utf8");
+chk(/keptPurse\(\)/.test(qpage) && /buyQuartersHere\(`\$\{PREFIX\}step-/.test(qpage) && /buyQuartersHere\(PREFIX \+ key\)/.test(qpage) && /buyQuartersHere\(`q:\$\{t\.id\}`\)/.test(dpage) && !/wait for a later release/.test(qpage + dpage),
+  "while the Trading Post keeps an account's coins, a step, a kind, a style and a thing are bought through the account service (Q2b)");
 const kb = { ...r2.profile, preferences: { quarters: { places: { keyboard: "kb-test" } } } };
 chk(!Q.placesOf(kb, []).keyboard && Q.placesOf(kb, ["kb-test"]).keyboard === "kb-test" && Q.setPlace(kb, "keyboard", "kb-other", ["kb-test"]) === null, "the Keyboard place holds only a keyboard owned in the Depot (the owner, November 28, 2026)");
+
+/* Q2b: your quarters on your public page (decisions 10, 11, 19, 26). */
+const QP = await import("../src/assets/js/engine/quarters-public.js");
+const PS = await import("../src/assets/js/engine/public-summary.js");
+const pubP = { ...styled, lifetime: { sessions: 4, lastDay: "2026-11-28" }, preferences: { ...styled.preferences, quarters: { ...styled.preferences.quarters, places: { shelf: "shelf-brass", floor: "nope" } } } };
+const part = QP.quartersPart(pubP);
+chk(part && part.step === Q.stepOf(pubP) && part.kind === "field" && part.style === "style-treehut" && part.day === "2026-11-28" && Object.values(part.places).every((id) => typeof id === "string" && Q.thingById(id)), "the public part is the step, the kind, the style, what stands in each place and the days, as ids", JSON.stringify(part));
+chk(QP.quartersPart({ preferences: {} }) === null && PS.SHOW_PARTS.includes("quarters") && PS.showOf({}).quarters === true, "no part before the tent; Show my quarters is a part, on from the start");
+const sumOn = QP.withQuarters(PS.buildSummary(pubP), pubP), sumOff = QP.withQuarters(PS.buildSummary({ ...pubP, preferences: { ...pubP.preferences, publicShow: { quarters: false } } }), pubP);
+chk(sumOn.quarters && !("quarters" in sumOff) && !("quarters" in PS.buildSummary(pubP)), "sent only while Show my quarters is on, and added by sync/publish.js, not by the summary every page loads");
+chk(/withQuarters\(buildSummary\(p, now\), p\)/.test(readFileSync(join(ROOT, "src/assets/js/sync/publish.js"), "utf8")) && !/quarters/.test(readFileSync(join(ROOT, "src/assets/js/engine/public-summary.js"), "utf8").split("\n").filter((l) => /^import/.test(l)).join()), "the publisher adds the part; public-summary.js imports nothing of the quarters");
+const youPageSrc = readFileSync(join(ROOT, "src/you-page.njk"), "utf8"), privacySrc = readFileSync(join(ROOT, "src/privacy.md"), "utf8");
+chk(/Show my quarters<\/span><span class="switch"><input type="checkbox" data-pub-part="quarters">/.test(youPageSrc) && /Show my quarters, on Your public page, turns the room off/.test(privacySrc), "Your public page has the switch, and the privacy page says how to turn it off");
+const routesTs = readFileSync(join(ROOT, "workers/api/src/profile/routes.ts"), "utf8"), tpTs = readFileSync(join(ROOT, "workers/api/src/social/trading-post.ts"), "utf8");
+const mig74 = existsSync(join(ROOT, "workers/api/migrations/0074_trade_quarters.sql")) ? readFileSync(join(ROOT, "workers/api/migrations/0074_trade_quarters.sql"), "utf8") : "";
+chk(/"quarters"\] as const/.test(routesTs) && /cleanQuarters/.test(routesTs) && /CREATE TABLE IF NOT EXISTS trade_quarters/.test(mig74) && !/DROP|ALTER/i.test(mig74.replace(/--.*$/gm, "")) && /export async function buyQuarters/.test(tpTs), "the account service checks the part, and learns quarters purchases in migration 0074 (additive)");
 
 /* ---------------------------------------------------------------- C */
 const built = existsSync(join(SITE, "you/quarters/index.html"));
@@ -133,6 +151,10 @@ if (existsSync(join(SITE, "index.html"))) {
   if (built) {
     const page = readFileSync(join(SITE, "you/quarters/index.html"), "utf8");
     chk(API ? /reach your other devices with your profile/.test(page) && !/stay in this browser/.test(page) : /stay in this browser/.test(page) && !/Signed in/.test(page), "the help's line about other devices only with accounts");
+    if (API && existsSync(join(SITE, "u/index.html"))) {
+      const u = readFileSync(join(SITE, "u/index.html"), "utf8");
+      chk(/data-u-part="?quarters/.test(u) && /id="?u-quarters-art/.test(u) && /Trophy shelf/.test(u) && /Library shelf/.test(u) && existsSync(join(SITE, "assets/js/quarters/public-room.js")), "with accounts, a public page has the room, the trophy shelf and the library shelf, drawn by quarters/public-room.js");
+    }
     chk(/quarters-page\.js/.test(page) && existsSync(join(SITE, "assets/js/quarters/art/room.js")) && existsSync(join(SITE, "assets/js/og/outfit.js")), "the page's script and the drawing code are served");
   }
 }

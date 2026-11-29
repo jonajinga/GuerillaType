@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 197: Your quarters on your public page (2026-11-29)
+
+Phase Q2b of plans/quarters.md. Accounts only; nothing changes without them.
+
+- Your public page shows your quarters under the figures: the room at 320 px at its step, kind and style, with what stands in each place, your picture on the wall and the lamp lit on a day you typed; its step and since when; the trophy shelf's first three (with Show my achievements on, pins first); and the library shelf's Reading now and Finished (with Show my library on). Drawn by quarters/public-room.js, loaded only when the part is there.
+- Show my quarters on Your public page, on from the start, and a line on the privacy page saying it turns the room off. The summary's `quarters` part (engine/quarters-public.js) is ids and two days; the account service checks it (cleanQuarters) and adds `quarters` to the parts.
+- The account service learns quarters (migration 0074, `trade_quarters`, additive): the one import keeps what the quarters cost as rows, and POST /trade/quarters sells a step (after the one before it), a thing, a kind or a style at the tables' price once the Trading Post keeps an account's coins. Build, the kinds and styles, and the Depot's quarters things are bought through it then; the "wait for a later release" lines are gone.
+- The You menus' calm ceilings take the Your quarters row (Quarters Q1), raised by hand by what the row adds.
+
 ## Release 196: Kinds of quarters (2026-11-29)
 
 Phase Q2a of plans/quarters.md: the kinds, the field quarters' styles and the outside places of quarters board 2.

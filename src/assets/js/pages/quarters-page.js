@@ -36,6 +36,23 @@ const n = (v) => Number(v).toLocaleString("en-US");
 const status = document.getElementById("quarters-status");
 const say = (t) => { status.textContent = t; status.hidden = !t; };
 
+/* With accounts, once the Trading Post keeps this account's coins, they
+   are the account service's, and a step, a kind or a style is bought
+   through it (plans/quarters.md, Q2b; social/trade-sync.js), as the
+   Depot's things and gear are. Without accounts, or before, all is
+   counted here. The service's count is asked for on load and whenever
+   the page comes back into view. */
+let purse = null, sync = null;
+const loadSync = () => (sync ||= import("../social/trade-sync.js"));
+if (document.querySelector('meta[name="gt-api"]')) {
+  const refresh = () => loadSync().then(async (m) => { await m.refreshFromService(); purse = m.keptPurse(); paint(); }).catch(() => {});
+  loadSync().then((m) => { purse = m.keptPurse(); if (purse) paint(); }).catch(() => {});
+  refresh();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
+}
+const balanceNow = () => (purse ? purse.coins : (myLedger() || { balance: 0 }).balance);
+let busy = false;
+
 /* Each kind's room is its own drawing's (art/quarters/kinds.mjs: its
    walls, floor, window, view, and its first step's shelter). */
 const artKind = (id) => KIND_ART.find((k) => k.id === id) || KIND_ART[0];
@@ -92,7 +109,7 @@ function drawOutside(p, kind, step, places) {
 function paint() {
   const p = getActive();
   if (!p) return;
-  const l = myLedger() || { balance: 0 };
+  const l = { balance: balanceNow() };
   const step = stepOf(p);
   const keys = myKeyboards(p);
   const places = placesOf(p, keys);
@@ -186,17 +203,32 @@ root.addEventListener("click", (e) => {
   const b = e.target.closest("[data-place]");
   if (b) paintSheet(b.dataset.place);
   const build = e.target.closest("[data-quarters-build]");
-  if (build && !build.disabled) {
-    const r = buildNext();
-    if (r.ok) say(`Built: the ${r.step.name}. ${n(r.balance)} GuerillaCoin left.`);
-    else if (r.reason === "short") say("Not enough coins for that yet. Missions and supply drops earn more.");
-    else if (r.reason === "needs") say("That step still needs practice first.");
-    else say("This browser could not save that, so nothing was spent. Try again.");
-    paint();
-    const f = q("[data-quarters-build]") || q("[data-quarters-places] button");
-    if (f) f.focus();
-  }
+  if (build && !build.disabled && !busy) doBuild();
 });
+async function doBuild() {
+  const p = getActive(), nx = p && nextOf(p, balanceNow());
+  let r;
+  if (purse && nx) {
+    /* The service takes the coins; the practice is checked here. */
+    if (!nx.needs.every((x) => x.done)) r = { ok: false, reason: "needs" };
+    else {
+      busy = true;
+      const s = await (await loadSync()).buyQuartersHere(`${PREFIX}step-${nx.step.n}`);
+      busy = false;
+      purse = (await loadSync()).keptPurse();
+      r = s.ok ? { ok: true, step: nx.step, balance: s.balance } : s;
+    }
+  } else r = buildNext();
+  const kind = kindOf(getActive());
+  if (r.ok) say(`Built: the ${stepName(kind, r.step.n)}. ${n(r.balance)} GuerillaCoin left.`);
+  else if (r.reason === "short") say("Not enough coins for that yet. Missions and supply drops earn more.");
+  else if (r.reason === "needs") say("That step still needs practice first.");
+  else if (r.reason === "service") say(`${r.text} Nothing was spent.`);
+  else say("This browser could not save that, so nothing was spent. Try again.");
+  paint();
+  const f = q("[data-quarters-build]") || q("[data-quarters-places] button");
+  if (f) f.focus();
+}
 sheet.addEventListener("change", (e) => {
   const r = e.target.closest("input[type=radio]");
   if (!r || !sheetPlace) return;
@@ -214,18 +246,11 @@ sheet.addEventListener("change", (e) => {
 const look = document.getElementById("quarters-look");
 const confirmDlg = document.getElementById("quarters-confirm");
 let lookWhat = "", pendingKey = "";
-/* With accounts, once the Trading Post keeps this account's coins, the
-   service does not know quarters yet (plans/quarters.md, Q2b), so kinds
-   and styles are not sold here until it does, as the Depot's things. */
-let purse = null;
-if (document.querySelector('meta[name="gt-api"]')) {
-  import("../social/trade-sync.js").then((m) => { purse = m.keptPurse(); if (purse && look.open) paintLook(lookWhat); }).catch(() => {});
-}
 const GRADE = { standard: "Standard", rare: "Rare", unique: "Unique", revolutionary: "Revolutionary" };
 function paintLook(what) {
   const p = getActive();
   lookWhat = what;
-  const step = Math.max(1, stepOf(p)), balance = (myLedger() || { balance: 0 }).balance;
+  const step = Math.max(1, stepOf(p)), balance = balanceNow();
   const isKind = what === "kind";
   document.getElementById("quarters-look-title").textContent = isKind ? "Kind" : `Outside: the ${STEPS[step - 1].name}`;
   const list = isKind ? KIND_LIST : [{ id: "", name: "As built", grade: "free" }, ...STYLE_LIST.filter((x) => x.step === step)];
@@ -234,15 +259,12 @@ function paintLook(what) {
     const mine = isKind ? ownsKind(p, x.id) : !x.id || ownsStyle(p, x.id);
     const label = isKind ? `${x.name}: the ${stepName(x, step)}` : x.name;
     if (mine) return `<label class="glist__row quarters-choice"><input type="radio" name="quarters-look" value="${htmlEscape(x.id)}"${x.id === here ? " checked" : ""}><span class="glist__label">${htmlEscape(label)}</span><span class="glist__value">${x.grade === "free" ? "" : "Yours"}</span></label>`;
-    if (x.earn || purse) return x.earn ? `<div class="glist__row"><span class="glist__label">${htmlEscape(label)}</span><span class="glist__value">Earned with ${htmlEscape(NEED_NAMES[x.earn] || "an achievement")}</span></div>`
-      : `<div class="glist__row"><span class="glist__label">${htmlEscape(label)}</span><span class="glist__value">${GRADE[x.grade]}</span></div>`;
+    if (x.earn) return `<div class="glist__row"><span class="glist__label">${htmlEscape(label)}</span><span class="glist__value">Earned with ${htmlEscape(NEED_NAMES[x.earn] || "an achievement")}</span></div>`;
     const key = isKind ? `kind-${x.id}` : x.id, price = priceOfKey(PREFIX + key);
     return `<div class="glist__row"><span class="glist__label">${htmlEscape(label)}</span><button type="button" class="btn btn--small" data-buy-look="${htmlEscape(key)}" aria-label="Buy ${htmlEscape(x.name)} for ${n(price)} GuerillaCoin"${balance < price ? " data-short" : ""}>${GRADE[x.grade]}, ${n(price)}</button></div>`;
   });
   look.querySelector("[data-quarters-look-choices]").innerHTML = rows.join("");
-  look.querySelector("[data-quarters-look-note]").textContent = purse
-    ? "While the Trading Post keeps your coins, kinds and styles wait for a later release."
-    : isKind
+  look.querySelector("[data-quarters-look-note]").textContent = isKind
     ? "A kind is how your quarters look; changing it keeps every step and every thing in its place. Each is had once, for all five steps."
     : "A style changes only the outside of this step. The look the step came with stays free to go back to.";
 }
@@ -253,7 +275,7 @@ document.addEventListener("click", (e) => {
   if (b) {
     pendingKey = b.dataset.buyLook;
     const isKind = pendingKey.startsWith("kind-"), item = isKind ? KIND_LIST.find((k) => `kind-${k.id}` === pendingKey) : STYLE_LIST.find((s) => s.id === pendingKey);
-    const price = priceOfKey(PREFIX + pendingKey), balance = (myLedger() || { balance: 0 }).balance, short = balance < price;
+    const price = priceOfKey(PREFIX + pendingKey), balance = balanceNow(), short = balance < price;
     document.getElementById("quarters-confirm-title").textContent = short ? "Not enough coins yet" : `Buy ${item.name}?`;
     document.getElementById("quarters-confirm-text").textContent = short
       ? `${item.name} costs ${n(price)} GuerillaCoin, and you have ${n(balance)}. Missions and supply drops earn more.`
@@ -264,13 +286,21 @@ document.addEventListener("click", (e) => {
   }
 });
 for (const c of confirmDlg.querySelectorAll("[data-quarters-cancel]")) c.addEventListener("click", () => confirmDlg.close());
-document.getElementById("quarters-confirm-buy").addEventListener("click", () => {
+document.getElementById("quarters-confirm-buy").addEventListener("click", async () => {
+  if (busy) return;
   const key = pendingKey, isKind = key.startsWith("kind-");
   const item = isKind ? KIND_LIST.find((k) => `kind-${k.id}` === key) : STYLE_LIST.find((s) => s.id === key);
-  const r = buyQuartersLook(key);
+  let r;
+  if (purse) {
+    busy = true;
+    r = await (await loadSync()).buyQuartersHere(PREFIX + key);
+    busy = false;
+    purse = (await loadSync()).keptPurse();
+  } else r = buyQuartersLook(key);
   if (r.ok) { if (isKind) chooseKind(item.id); else chooseStyle(item.step, item.id); }
   const msg = r.ok ? `Bought: ${item.name}. ${n(r.balance != null ? r.balance : (myLedger() || {}).balance || 0)} GuerillaCoin left. Your quarters wear it now.`
-    : r.reason === "short" ? "Not enough coins for that yet. Missions and supply drops earn more." : "This browser could not save that, so nothing was spent. Try again.";
+    : r.reason === "short" ? "Not enough coins for that yet. Missions and supply drops earn more."
+    : r.reason === "service" ? `${r.text} Nothing was spent.` : "This browser could not save that, so nothing was spent. Try again.";
   say(msg);
   look.querySelector("[data-quarters-look-note]").textContent = msg;
   confirmDlg.close();

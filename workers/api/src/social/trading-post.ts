@@ -8,6 +8,7 @@ import {
   AUDIENCES, COOLDOWN_HOURS, COOLDOWN_MS, DEFAULT_AUDIENCE, LISTING_CAP, OFFER_CAP,
   cleanTerms, creditOf, importPlan, readyAt, sameTerms, sinceImport, tradable,
 } from "../../../../src/assets/js/engine/trading-post.js";
+import { priceOfKey } from "../../../../src/assets/js/engine/quarters.js";
 import type { Env } from "../env.js";
 
 /* The Trading Post (plans/guerrilla-theme.md, "The Trading Post";
@@ -260,6 +261,7 @@ async function view(env: Env, userId: string, nowMs = Date.now()) {
     started: true,
     ...base,
     coins: purse.coins,
+    quarters: await quartersOf(env, userId),
     importedAt: purse.imported_at,
     items: (items!.results ?? []).filter((r: any) => itemById(r.item)).map((r: any) => ({
       id: r.item, serial: r.serial ?? null, gotAt: r.got_at, readyAt: readyAt(r.got_at), how: r.how, listed: r.listed ?? null,
@@ -283,6 +285,19 @@ async function view(env: Env, userId: string, nowMs = Date.now()) {
       };
     }),
   };
+}
+
+/* What this account's quarters hold in the service (0074): each key,
+   with when. Before 0074 runs, nothing, and the rest of the view is as
+   it was. */
+async function quartersOf(env: Env, userId: string): Promise<{ key: string; at: string }[]> {
+  try {
+    const { results } = await env.DB.prepare(`SELECT key, at FROM trade_quarters WHERE user_id = ? ORDER BY at`).bind(userId).all<{ key: string; at: string }>();
+    return (results ?? []).filter((r) => priceOfKey(r.key) != null).map((r) => ({ key: r.key, at: r.at }));
+  } catch (e) {
+    if (isMissingTable(e)) return [];
+    throw e;
+  }
 }
 
 /* ---------------------------------------------------------------- *
@@ -318,6 +333,13 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
     ];
     for (const it of plan.items) {
       stmts.push(env.DB.prepare(`INSERT INTO trade_holdings (user_id, item, serial, got_at, how) VALUES (?, ?, NULL, ?, 'import')`).bind(user.id, it.id, it.at));
+    }
+    /* What the quarters cost, counted as spent above, kept so the
+       service knows what this account has built and bought (0074). */
+    for (const q of plan.quarters) {
+      const b = body.bought && typeof body.bought === "object" ? (body.bought as Record<string, any>)[q.id] : null;
+      const at = b && typeof b.at === "string" && !Number.isNaN(Date.parse(b.at)) && Date.parse(b.at) <= nowMs ? new Date(Date.parse(b.at)).toISOString() : now;
+      stmts.push(env.DB.prepare(`INSERT INTO trade_quarters (user_id, key, price, at, how) VALUES (?, ?, ?, ?, 'import')`).bind(user.id, q.id, q.price, at));
     }
     for (const c of plan.credits) {
       stmts.push(env.DB.prepare(`INSERT INTO trade_credits (user_id, ref, coins, at, how) VALUES (?, ?, ?, ?, 'import')`).bind(user.id, c.ref, c.coins, now));
@@ -392,6 +414,44 @@ export async function buy(request: Request, env: Env, ctx: ExecutionContext): Pr
       await env.DB.batch([
         env.DB.prepare(`UPDATE trade_purses SET coins = coins - ?, updated_at = ? WHERE user_id = ?`).bind(price, now, user.id),
         env.DB.prepare(`INSERT INTO trade_holdings (user_id, item, serial, got_at, how) VALUES (?, ?, NULL, ?, 'buy')`).bind(user.id, id, now),
+      ]);
+    } catch (e) {
+      const m = String((e as Error)?.message ?? e);
+      if (/CHECK constraint/i.test(m)) throw new HttpError(409, "short", "Not enough GuerillaCoin for that yet. Missions and supply drops earn more.");
+      if (/UNIQUE|PRIMARY KEY/i.test(m)) return json(await view(env, user.id, nowMs), request, env);
+      throw e;
+    }
+    return json(await view(env, user.id, nowMs), request, env);
+  });
+}
+
+/* POST /trade/quarters { key } -> the view. A quarters purchase, once
+   the account's coins are here (plans/quarters.md, Q2b): a step, a
+   thing, a kind or a style, at the quarters tables' price
+   (engine/quarters.js priceOfKey), never one that is earned rather than
+   sold, once each, and a step only after the one before it. What a step
+   needs in practice is the site's own achievements, which the service
+   cannot see (it never reads a person's runs), so it is believed, as a
+   mission is; the coins it is not. */
+export async function buyQuarters(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const user = await signedIn(request, env, ctx, true);
+  return guarded(async () => {
+    await needPurse(env, user.id);
+    const body = await readJsonObject(request, 1024, "Too much to buy.");
+    const key = typeof body.key === "string" ? body.key : "";
+    const price = priceOfKey(key);
+    if (!price) throw new HttpError(409, "not_sold", "That is not sold for your quarters.");
+    const nowMs = Date.now(), now = iso(nowMs);
+    const have = new Set((await quartersOf(env, user.id)).map((q) => q.key));
+    if (have.has(key)) return json(await view(env, user.id, nowMs), request, env);
+    const step = /^q:step-([2-5])$/.exec(key);
+    if (step && Number(step[1]) > 2 && !have.has(`q:step-${Number(step[1]) - 1}`)) {
+      throw new HttpError(409, "step_first", "Build the step before this one first.");
+    }
+    try {
+      await env.DB.batch([
+        env.DB.prepare(`UPDATE trade_purses SET coins = coins - ?, updated_at = ? WHERE user_id = ?`).bind(price, now, user.id),
+        env.DB.prepare(`INSERT INTO trade_quarters (user_id, key, price, at, how) VALUES (?, ?, ?, ?, 'buy')`).bind(user.id, key, price, now),
       ]);
     } catch (e) {
       const m = String((e as Error)?.message ?? e);

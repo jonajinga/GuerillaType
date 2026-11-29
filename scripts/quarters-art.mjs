@@ -41,8 +41,13 @@ export const CSS = join(ROOT, "src/assets/css/partials/pages/quarters-art.css");
    Roof and Yard, outside (Q2). The finishes, the views and the seasonal
    sets come in Q3. */
 export const Q1_PLACES = ["shelf", "library", "desk", "wall", "window", "floor", "light", "pet", "door", "roof", "yard"];
-/* The gorilla weather vane cuts the master mark, whose drawing code is
-   not in the site yet; it waits for the mark (plans/quarters.md). */
+/* WAITING FOR THE MARK (release 194): the gorilla weather vane cuts the
+   master mark, whose drawing code is not in the site yet. When release
+   194 ships the mark, take "roof-gorilla" out of this set, point the
+   vane's drawing at the mark's code (art/quarters/items.mjs, the one-eye
+   rule at small sizes), run this script, and the vane is sold on the
+   Roof with the rest (plans/quarters.md, Q2b). Until then it is left
+   out of the catalog and check-quarters says so. */
 const WAITS = new Set(["roof-gorilla"]);
 /* What earns a Revolutionary kind or style (decision 53, 57): the
    achievement's id in engine/achievements.js. */

@@ -151,7 +151,6 @@ function quartersHtml(p, l) {
       const price = priceOfThing(t), mine = ownsThing(p, t.id);
       const action = mine
         ? `<a class="depot-card__owned" href="/you/quarters/">${icon("check")}<span>Owned</span><span class="visually-hidden">: ${htmlEscape(t.name)}, in your quarters</span></a>`
-        : purse ? ""
         : `<button type="button" class="btn btn--small depot-card__buy" data-buy-q="${htmlEscape(t.id)}" aria-label="Buy ${htmlEscape(t.name)} for ${n(price)} GuerillaCoin"${l.balance < price ? " data-short" : ""}>Buy</button>`;
       return `<li class="depot-card" id="item-q-${htmlEscape(t.id)}"${mine ? " data-owned" : ""}>`
         + `<span class="depot-card__art qart" aria-hidden="true">${qArt(t.id)}</span>`
@@ -163,7 +162,7 @@ function quartersHtml(p, l) {
     return `<section class="depot-group" aria-labelledby="depot-q-${pl.id}-h"><h3 class="glist__title" id="depot-q-${pl.id}-h">${htmlEscape(pl.name)}</h3>`
       + `<ul class="depot-grid" aria-labelledby="depot-q-${pl.id}-h">${cards}</ul></section>`;
   }).join("");
-  return (purse ? `<p class="glist__footnote">While the Trading Post keeps your coins, quarters things wait for a later release.</p>` : "") + groups;
+  return groups;
 }
 const quartersSheet = document.getElementById("depot-quarters");
 let quartersDrawn = false;
@@ -302,9 +301,19 @@ for (const b of dlg.querySelectorAll("[data-depot-cancel]")) b.addEventListener(
 document.getElementById("depot-confirm-buy").addEventListener("click", async () => {
   if (pendingQ && !busy) {
     const t = pendingQ;
-    const r = buyQuartersThing(t.id);
+    let r;
+    /* With the Trading Post keeping your coins, the service sells it
+       (plans/quarters.md, Q2b), and this browser keeps it from the
+       answer. */
+    if (purse) {
+      busy = true;
+      r = await (await loadSync()).buyQuartersHere(`q:${t.id}`);
+      busy = false;
+      purse = (await loadSync()).keptPurse();
+    } else r = buyQuartersThing(t.id);
     if (r.ok) say(`Bought: ${t.name.replace(/^./, (c) => c.toLowerCase())}. ${n(r.balance != null ? r.balance : balanceNow())} GuerillaCoin left. Place it in your quarters.`);
     else if (r.reason === "short") say("Not enough coins for that yet. Missions and supply drops earn more.");
+    else if (r.reason === "service") say(`${r.text} Nothing was spent.`);
     else say("This browser could not save that, so nothing was spent. Try again.");
     close();
     paint();

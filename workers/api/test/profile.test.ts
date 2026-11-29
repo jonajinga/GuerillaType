@@ -203,7 +203,7 @@ describe("public profile: the parts a person chooses (release 23)", () => {
       pinned: ["ten-k-chars", "not-earned"],
       fav: { book: "emma", layout: "dvorak", lang: "pl", mods: ["backward", "a b"], note: "hello" },
     });
-    expect(s.show).toEqual({ records: false, activity: true, library: true, achievements: true, favorites: true, curve: false, ranks: false });
+    expect(s.show).toEqual({ records: false, activity: true, library: true, achievements: true, favorites: true, curve: false, ranks: false, quarters: false });
     expect(s.bests).toEqual({});
     expect(s.library).toEqual([{ s: "emma", n: 12, r: true }, { s: "persuasion", n: 0 }]);
     expect(s.ach).toEqual(["first-session", "ten-k-chars"]);
@@ -261,6 +261,21 @@ describe("public profile: the picture (release 38)", () => {
       .bind(a.u.id, PROFILE, new Date().toISOString()).run();
     const p = await (await call("GET", `/u/${a.u.handle}`, anonHeaders())).json<any>();
     expect(p.pic).toBeNull();
+  });
+});
+
+describe("public profile: your quarters (plans/quarters.md, Q2b)", () => {
+  it("keeps the step, the kind, the style and each place as ids from the quarters' lists, only when it is on", () => {
+    const on = cleanSummary({ show: { quarters: true }, quarters: {
+      step: 2, kind: "field", style: "style-treehut", since: "2026-11-20", day: "2026-11-28", note: "hi",
+      places: { shelf: "shelf-brass", floor: "shelf-bamboo", door: "not-a-thing", keyboard: "kb-nothing", wall: 7 },
+    } });
+    expect(on.quarters).toEqual({ step: 2, kind: "field", style: "style-treehut", places: { shelf: "shelf-brass" }, since: "2026-11-20", day: "2026-11-28" });
+    // A style is for its own step of the field quarters only; an unknown kind drops the part.
+    expect(cleanSummary({ show: { quarters: true }, quarters: { step: 3, kind: "field", style: "style-treehut" } }).quarters).toEqual({ step: 3, kind: "field", places: {} });
+    expect(cleanSummary({ show: { quarters: true }, quarters: { step: 2, kind: "palace" } }).quarters).toBeUndefined();
+    expect(cleanSummary({ show: { quarters: true }, quarters: { step: 9, kind: "tree" } }).quarters).toEqual({ step: 5, kind: "tree", places: {} });
+    expect(cleanSummary({ show: { quarters: false }, quarters: { step: 2, kind: "field" } }).quarters).toBeUndefined();
   });
 });
 
