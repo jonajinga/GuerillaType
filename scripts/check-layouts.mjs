@@ -502,8 +502,11 @@ try {
   const gen = index.filter((p) => !p.nav && !p.game && p.url !== "/settings/#set-layout");
   const lay = index.filter((p) => p.url === "/settings/#set-layout");
   const navSections = new Set(index.filter((p) => p.nav).map((p) => p.section));
-  const SECTIONS = ["Practice", "Learn", "Library", "Play", "You", "More"];
-  chk([...navSections].every((x) => SECTIONS.includes(x)) && navSections.size === SECTIONS.length,
+  /* Compete is a section of its own again in the build with accounts
+     (release 125), and has no entries without them. */
+  const SECTIONS = ["Practice", "Learn", "Library", "Play", "You", "More", ...(navSections.has("Compete") ? ["Compete"] : [])];
+  const accounts = await (await fetch(BASE + "/")).text().then((h) => /name="?gt-api"?/.test(h));
+  chk([...navSections].every((x) => SECTIONS.includes(x)) && navSections.size === SECTIONS.length && navSections.has("Compete") === accounts,
     "the navigation's entries carry the menus' sections", [...navSections].join(", "));
   chk(gen.every((p) => p.section === "Library") && lay.every((p) => p.section === "Keyboard layout")
     && lay.filter((p) => !p.alias).length === 1,
