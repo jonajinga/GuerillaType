@@ -117,7 +117,8 @@ console.log("\n## B. The site's source");
   chk(/id="lb-entry-follow">Add friend<\/button>/.test(lb) && /\.lb__follow\[data-friend-state="out"\]\{flex-basis:100%\}/.test(read("src/assets/css/partials/pages/leaderboards.css")), "a row's sheet: Add friend; signed out, a line of its own");
   chk(!/data-signed-out-only>Follow/.test(r) && /data-follow hidden>Add friend<\/button>/.test(r), "a run: Add friend, and nothing signed out");
   const friends = read("src/you-friends.njk");
-  chk(/id="friend-requests" aria-labelledby="friend-requests-h" hidden>/.test(friends) && friends.indexOf('id="friend-requests"') < friends.indexOf('id="friends-feed"'), "Friend requests sits above the feed, hidden until there are some");
+  /* Release 203 (the owner's answers of 28 November 2026): Requests is a segment of Friends, shown only while someone waits, and its panel is hidden to begin with. */
+  chk(/id="friend-requests" data-friends-panel="requests"[^>]*hidden>/.test(friends) && /id="friends-view-requests"[^>]*hidden>/.test(friends), "Friend requests is the Requests segment of Friends, hidden until there are some");
   chk(/id="friends-add">Add friend<\/button>/.test(read("src/you-friends-people.njk")), "People: Add friend by handle");
   chk(/\["Friend requests", "Someone pressed Add friend on your codename\./.test(read("src/you-inbox.njk")), "the inbox's help says what a request is");
   chk(/case "friend_ask":\s*\/\*[^*]*\*\/\s*return \[`\$\{who\} asks to be your friend\.`, day\];/.test(read("src/assets/js/pages/inbox-page.js")), "the inbox says who asks");
@@ -354,13 +355,14 @@ if (B && built && API) {
   /* Friend requests on Friends. */
   {
     const { ctx, p, asked } = await open("/you/friends/");
-    await p.waitForSelector("#friend-requests:not([hidden])", { timeout: 10000 }).catch(() => {});
+    /* Release 203 (the owner's answers of 28 November 2026): Requests is a segment of Friends, there only while someone waits. */
+    await p.waitForSelector("#friends-view-requests:not([hidden])", { timeout: 10000 }).catch(() => {});
+    await p.click("#friends-view-requests").catch(() => {});
     const box = await p.evaluate(() => {
       const s = document.getElementById("friend-requests");
-      const feed = document.getElementById("friends-feed");
-      return { shown: !s.hidden, title: s.querySelector("h2").textContent, rows: [...s.querySelectorAll("li")].map((li) => `${li.dataset.handle}:${[...li.querySelectorAll("button")].map((b) => b.textContent).join("/")}`), above: s.getBoundingClientRect().top < feed.getBoundingClientRect().top, link: s.querySelector("a.glist__label") && s.querySelector("a.glist__label").getAttribute("href") };
+      return { shown: !s.hidden, title: document.getElementById("friends-view-requests").textContent.trim(), rows: [...s.querySelectorAll("li")].map((li) => `${li.dataset.handle}:${[...li.querySelectorAll("button")].map((b) => b.textContent).join("/")}`), link: s.querySelector("a.glist__label") && s.querySelector("a.glist__label").getAttribute("href") };
     });
-    chk(box.shown && box.title === "Friend requests" && box.rows.join() === "CalmHeron:Decline/Accept" && box.above && box.link === "/u/CalmHeron", "Friends: Friend requests above the feed, each with Decline and Accept, the safe one first (family F)", JSON.stringify(box));
+    chk(box.shown && box.title === "Requests 1" && box.rows.join() === "CalmHeron:Decline/Accept" && box.link === "/u/CalmHeron", "Friends: the Requests segment, with how many, holds each with Decline and Accept, the safe one first (family F)", JSON.stringify(box));
     await p.click('#friend-requests [data-action="accept"]');
     await p.waitForFunction(() => document.getElementById("friend-requests").hidden || !document.querySelector("#friend-requests li"), null, { timeout: 5000 }).catch(() => {});
     chk(asked.includes("POST /friends/CalmHeron/ask") && await p.evaluate(() => document.getElementById("friend-requests-status").textContent) === "You and CalmHeron are friends.", "Accept sends one request and says you are friends", asked.join(", "));

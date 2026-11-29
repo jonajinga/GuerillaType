@@ -472,3 +472,80 @@ html[data-age13="no"] .signin-under{display:flex}
 .friend-req .glist__label{flex:1 1 0}
 .friend-req__pair.ap-pair{flex:1 0 100%;max-width:none}
 .friend-req__pair .btn{min-height:44px}
+
+/* ---- Friends, Discover and open duels (release 203; the owner's answers
+   of 28 November 2026, drawn to plans/apple-sitewide.md) ----
+   A person is a row on a phone and a card from 900 px: the same markup
+   (social/people-row.js). Every label, name, button and row is one line,
+   cut with an ellipsis if it must be; only prose wraps. */
+.you-page--wide{--page-col:34rem}
+@media (min-width:900px){.you-page--wide{--page-col:64rem}}
+.plist__item{gap:var(--space-3);padding-block:var(--space-2)}
+.plist__who{display:flex;flex-direction:column;flex:1 1 0;min-width:0;color:inherit;text-decoration:none}
+a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decoration:none}
+.plist__name,.plist__sub{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plist__name{font-weight:var(--fw-medium)}
+.plist__name .codename{white-space:nowrap}
+.plist__sub{margin-top:2px;font-size:var(--fs-200);line-height:1.35;color:var(--fg-2)}
+.plist__acts{display:flex;align-items:center;gap:var(--space-2);flex:none;min-width:0}
+.plist__acts .btn{min-height:var(--tap-target);white-space:nowrap;flex:none;margin:0}
+.plist__wide{display:none !important}
+.you-page .plist__acts .btn--icon{width:var(--tap-target)}
+.friends-seg{max-width:100%}
+@media (max-width:600px){
+  .friends-seg{display:flex;width:100%}
+  .friends-seg > .seg__opt{flex:1 1 0;padding-inline:var(--space-2)}
+}
+@media (min-width:900px){
+  .plist--cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:var(--space-3);background:none;border-radius:0;overflow:visible}
+  .plist--cards > .plist__item{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--space-3);padding:var(--space-4);min-height:0;border-radius:var(--radius);background:var(--bg-1)}
+  .plist--cards > .plist__item::before{display:none}
+  .plist--cards > .plist__item > .plist__acts{grid-column:1 / -1}
+  .plist--cards .plist__wide{display:inline-flex !important}
+  .plist--cards .plist__acts .btn--icon{margin-left:auto}
+}
+.friends-more-rows{margin-top:var(--space-4)}
+.friends-seg + .glist__footnote{padding-top:var(--space-2)}
+.friends-seg{margin-bottom:var(--space-3)}
+
+/* A pop-up button: a name and a chevron (util/popup-button.js). */
+.pop-anchor{position:relative;display:inline-flex;min-width:0}
+.pop-btn{display:inline-flex;align-items:center;gap:var(--space-1);min-height:var(--tap-target);max-width:100%;padding-inline:var(--space-3);white-space:nowrap}
+.pop-btn__text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pop-btn__chev{display:inline-flex;flex:none;color:var(--fg-2)}
+.pop-btn__chev .icon{width:16px;height:16px}
+.pop-menu{right:auto;left:0}
+.pop-menu .more-menu__item{white-space:nowrap}
+
+/* Discover: its sections, and the one line of controls. */
+.dc-bar{display:flex;align-items:center;justify-content:flex-end;gap:var(--space-2);margin-bottom:var(--space-3);min-width:0}
+.dc-bar[hidden]{display:none}
+.dc-sections{display:flex;flex-direction:column;gap:var(--space-5)}
+.dc-section[hidden]{display:none}
+@media (max-width:899.98px){.dc-bar{display:none}}
+
+/* Open duels, /d/: one line of controls, then the list. */
+.od-bar{display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-3);min-width:0;flex-wrap:nowrap}
+.od-bar .seg{margin:0;flex:0 1 auto;min-width:0}
+.od-bar .pop-anchor{margin-left:auto}
+.od-list{margin:0}
+.od-item{padding-block:var(--space-2)}
+.od-item .plist__who{flex:1 1 0}
+.od-speed{flex:none;display:inline-flex;align-items:baseline;gap:.3em;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:var(--fw-semibold)}
+.od-speed small{font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-2)}
+.od-take{display:none !important}
+@media (min-width:900px){.od-take{display:inline-flex !important}}
+.od-mine{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3) var(--space-2) var(--space-4);margin-bottom:var(--space-3);border-radius:var(--radius);background:var(--bg-1);min-width:0}
+.od-mine__text{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.od-mine .btn{flex:none;min-height:var(--tap-target)}
+.od-head{display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-3);min-width:0}
+.od-head .od-make-btn{margin-left:auto}
+.od-page--list{--page-col:34rem}
+@media (min-width:900px){.od-page--list{--page-col:48rem}}
+@media (max-width:899.98px){.od-make-text{display:none !important}}
+@media (min-width:900px){.od-make-icon{display:none !important}}
+.invite-page.od-page--list .page-title{flex-direction:row;flex-wrap:nowrap;align-items:center;text-align:left;gap:var(--space-2)}
+.od-page--list .page-title__actions{margin-left:auto;display:flex;align-items:center;gap:var(--space-2)}
+.od-page--list .page-title__heading{text-align:left}
+.od-bar .pop-anchor{flex:none}
+.od-bar .seg > .seg__opt{padding-inline:var(--space-2)}

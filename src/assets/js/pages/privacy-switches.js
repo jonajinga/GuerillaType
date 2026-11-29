@@ -1,0 +1,45 @@
+/* Settings, Privacy, What shows you to other people (release 203):
+   Show me in Discover and List my open duels. Each is on from the start
+   and kept by the account service (GET and PUT /friends/discover/pref,
+   GET and PUT /duels/listing), so a switch here and the same switch on
+   Discover are one. With accounts only, signed in only; each is put back
+   if its save fails. */
+
+import { bootAccount, getAccount, onAccountChange } from "../account.js";
+
+const SWITCHES = [
+  { id: "privacy-discover", read: (m) => m.getDiscoverOn, write: (m) => m.setDiscoverOn, api: "../net/social-api.js" },
+  { id: "privacy-open-listed", read: (m) => m.getOpenListing, write: (m) => m.setOpenListing, api: "../net/inbox-api.js" },
+];
+
+export function mountPrivacySwitches({ signal } = {}) {
+  const found = SWITCHES.map((s) => ({ ...s, el: document.getElementById(s.id) })).filter((s) => s.el);
+  if (!found.length) return;
+  let seq = 0;
+  async function load(session) {
+    const mine = ++seq;
+    for (const s of found) s.el.disabled = true;
+    if (!session) return;
+    for (const s of found) {
+      try {
+        const m = await import(s.api);
+        const r = await s.read(m)();
+        if (mine !== seq) return;
+        s.el.checked = !!(r && r.on);
+        s.el.disabled = false;
+      } catch { /* not ready: the switch stays off the table */ }
+    }
+  }
+  for (const s of found) {
+    s.el.addEventListener("change", async () => {
+      const want = s.el.checked;
+      s.el.disabled = true;
+      try { await s.write(await import(s.api))(want); }
+      catch { s.el.checked = !want; }
+      finally { s.el.disabled = false; }
+    }, { signal });
+  }
+  bootAccount().then(() => load(getAccount()));
+  const stop = onAccountChange((s) => load(s));
+  if (signal) signal.addEventListener("abort", stop);
+}

@@ -107,7 +107,8 @@ console.log("\n## C. The site's source");
   chk(/id = "tt-duel-rematch"/.test(run) && /m\.rematchDuel\(d\.id/.test(run) && /Type round \$\{next\.round\}/.test(run), "a duel's result offers Rematch, or the next round of a best of three");
   const inbox = read("src/assets/js/pages/inbox-page.js");
   chk(/action\("Rematch", "rematch"/.test(inbox) && /m\.rematchDuel\(n\.duel/.test(inbox), "and so does its result in the inbox");
-  const people = read("src/you-friends-people.njk");
+  /* The sheets are a partial of People and Friends since release 203. */
+  const people = read("src/you-friends-people.njk") + read("src/_includes/partials/friends/sheets.njk");
   chk(/id="duel-new-best-row" hidden/.test(people) && /id="duel-new-best"/.test(people), "the new-duel sheet has Best of three, hidden to begin with");
   const panel = read("src/assets/js/pages/account-panel.js");
   chk(/duelsPartTwo\(\)\.then\(\(ok\) => \{ if \(ok/.test(panel) && /m\.startBestOfThree\(h\)/.test(panel), "shown only once the service knows it");

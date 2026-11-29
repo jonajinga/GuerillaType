@@ -1,7 +1,14 @@
 /* /d/ and /d/<code>: open duels (release 97; src/d.njk).
 
-   /d/ alone: what an open duel is, and Make an open duel, which asks the
-   account service for one and opens it to be typed first by its maker.
+   /d/ alone (release 203; the owner's answers of 28 November 2026): the
+   open duels anyone can take, newest first (GET /duels/open), each with
+   its maker's picture and codename, the test, how long ago and the speed
+   to beat. On a phone the whole row takes it; on a computer a Take
+   button does. One line of controls: All, Near my speed and Friends, and
+   a pop-up button, Any test. A + button (a phone) or Make one (a
+   computer) asks the account service for a duel and opens it to be typed
+   first by its maker; their open duels then show in one line each, Your
+   open duel, with Copy link, and the link and QR code are on its page.
 
    /d/<code>, to its maker: before they type it, Type it; after, its
    link with a QR code, Share and Copy, when it closes, and everyone
@@ -17,6 +24,9 @@ import { signedInHandle } from "../social/add-friend.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { qrSvg } from "../og/qr.js";
 import { setCodename } from "../social/rank-tag.js";
+import { personRow, joinLine } from "../social/people-row.js";
+import { popupButton } from "../util/popup-button.js";
+import { browserAverage } from "../social/my-average.js";
 
 const $ = (id) => document.getElementById(id);
 const api = () => import("../net/inbox-api.js");
@@ -33,15 +43,149 @@ function show(title, lede) {
 const status = (t) => { $("od-status").textContent = t || ""; };
 
 async function makeOne() {
-  const b = $("od-make");
-  b.disabled = true;
+  const bs = [$("od-make"), $("od-make-icon")];
+  for (const b of bs) b.disabled = true;
   try {
     const d = await (await api()).makeOpenDuel();
     location.href = `/practice/?open=${encodeURIComponent(d.code)}`;
   } catch (e) {
-    b.disabled = false;
-    status(e && e.code === "too_many" ? e.message : (await api()).inboxErrorText(e));
+    for (const b of bs) b.disabled = false;
+    listSay(e && e.code === "too_many" ? e.message : (await api()).inboxErrorText(e));
   }
+}
+
+/* ---- the list, /d/ alone ---- */
+const listSay = (t) => { const el = $("od-list-empty"); el.textContent = t || ""; el.hidden = !t; };
+
+/* "just now", "5 min ago", "3 h ago", "2 days ago". */
+export function agoText(iso, now = Date.now()) {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return "";
+  const min = Math.max(0, Math.floor((now - t) / 60000));
+  if (min < 1) return "just now";
+  if (min < 60) return `${min} min ago`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `${h} h ago`;
+  const d = Math.floor(h / 24);
+  return `${d} ${d === 1 ? "day" : "days"} ago`;
+}
+const testName = (d) => `${d.words || 25} words`;
+
+function dutyRow(d) {
+  const { li, acts } = personRow({
+    handle: d.handle, pic: d.pic, rankNo: d.rankNo,
+    sub: joinLine(testName(d), agoText(d.at)),
+  });
+  li.classList.add("od-item");
+  /* The whole row is the link on a phone: the name's link stretches over it. */
+  const who = li.querySelector(".plist__who");
+  const link = document.createElement("a");
+  link.className = "plist__who glist__hit";
+  link.href = `/d/${encodeURIComponent(d.code)}`;
+  link.setAttribute("aria-label", `Take ${d.handle}'s open duel, ${speed(d.wpm)} to beat`);
+  link.append(...who.childNodes);
+  who.replaceWith(link);
+  const sp = document.createElement("span");
+  sp.className = "od-speed";
+  sp.innerHTML = "<b></b><small></small>";
+  const txt = speed(d.wpm).split(" ");
+  sp.firstChild.textContent = txt[0];
+  sp.lastChild.textContent = txt.slice(1).join(" ");
+  const take = document.createElement("a");
+  take.className = "btn btn--primary od-take";
+  take.href = link.href;
+  take.textContent = "Take";
+  take.setAttribute("aria-label", `Take ${d.handle}'s open duel`);
+  acts.append(sp, take);
+  return li;
+}
+
+async function copyOwn(code) {
+  try { await navigator.clipboard.writeText(duelUrl(code, location.origin)); listSay("Link copied."); } catch { listSay("The link could not be copied."); }
+}
+function mineRows(mine) {
+  const box = $("od-mine");
+  box.replaceChildren(...(mine || []).map((m) => {
+    const row = document.createElement("div");
+    row.className = "od-mine";
+    const t = document.createElement("a");
+    t.className = "od-mine__text";
+    t.href = m.made ? `/d/${encodeURIComponent(m.code)}` : `/practice/?open=${encodeURIComponent(m.code)}`;
+    t.textContent = m.made ? joinLine("Your open duel", speed(m.wpm), testName(m), m.listed ? "" : "not listed") : joinLine("Your open duel", "type it first");
+    row.append(t);
+    const b = document.createElement(m.made ? "button" : "a");
+    b.className = "btn";
+    if (m.made) { b.type = "button"; b.textContent = "Copy link"; b.addEventListener("click", () => copyOwn(m.code)); }
+    else { b.href = t.href; b.textContent = "Type it"; }
+    row.append(b);
+    return row;
+  }));
+}
+
+async function listView() {
+  $("od-loading").hidden = true;
+  $("od-list-view").hidden = false;
+  $("od-root").classList.add("od-page--list");
+  const signed = !!signedInHandle();
+  if (signed) { $("od-make").hidden = false; $("od-make-icon").hidden = false; $("od-make").addEventListener("click", makeOne); $("od-make-icon").addEventListener("click", makeOne); }
+  else $("od-list-signin").hidden = false;
+  $("od-seg").hidden = !signed;
+  let show = "all";
+  let test = "";
+  let rows = [];
+  let seq = 0;
+  const pop = popupButton({
+    name: "Test",
+    options: [{ value: "", label: "Any test" }],
+    value: "",
+    onChange: (v) => { test = v; draw(); },
+  });
+  $("od-test-pop").replaceWith(pop.el);
+  function draw() {
+    const list = rows.filter((d) => !test || testName(d) === test);
+    const ul = $("od-list");
+    ul.replaceChildren(...list.map(dutyRow));
+    ul.removeAttribute("aria-busy");
+    ul.hidden = !list.length;
+    if (!list.length) {
+      listSay(show === "near" && !browserAverage() ? "Type a few runs first, so the site knows your speed."
+        : show === "friends" ? "None of your friends has an open duel right now."
+        : show === "near" ? "No open duel near your speed right now."
+        : test ? "No open duel for that test right now."
+        : "No open duels right now. Make one and it is the first.");
+    } else listSay("");
+  }
+  async function load() {
+    const mine = ++seq;
+    $("od-list").setAttribute("aria-busy", "true");
+    let r;
+    try {
+      r = await (await api()).listOpenDuels(show, show === "near" ? browserAverage() || 0 : 0);
+    } catch (e) {
+      if (mine !== seq) return;
+      $("od-list").removeAttribute("aria-busy");
+      listSay((await api()).inboxErrorText(e));
+      return;
+    }
+    if (mine !== seq) return;
+    rows = Array.isArray(r && r.duels) ? r.duels : [];
+    mineRows(r && r.mine);
+    const tests = [...new Set(rows.map(testName))];
+    pop.setOptions([{ value: "", label: "Any test" }, ...tests.map((t) => ({ value: t, label: t }))]);
+    if (test && !tests.includes(test)) { test = ""; }
+    pop.set(test);
+    $("od-bar").hidden = false;
+    draw();
+  }
+  for (const b of document.querySelectorAll("[data-od-show]")) {
+    b.addEventListener("click", () => {
+      show = b.dataset.odShow;
+      for (const o of document.querySelectorAll("[data-od-show]")) o.setAttribute("aria-pressed", String(o === b));
+      load();
+    });
+  }
+  $("od-bar").hidden = false;
+  await load();
 }
 
 function makerView(d) {
@@ -55,6 +199,22 @@ function makerView(d) {
   const url = duelUrl(d.code, location.origin);
   show(`Your open duel: ${speed(d.maker.wpm)}`, d.ended ? "It has closed." : `Anyone with its link can take it until ${day(d.endsAt)}.`);
   if (!d.ended) {
+    /* On the list, or taken off it with its link kept. */
+    const box = $("od-listed-box"), sw = $("od-listed"), note = $("od-listed-note");
+    const paintNote = () => {
+      note.textContent = d.listing === false ? "List my open duels is off in Settings, under Privacy, so none of your open duels is on the list. Its link works all the same."
+        : sw.checked ? "Anyone can find it on the list of open duels, newest first." : "It is off the list. Its link still works.";
+    };
+    box.hidden = false;
+    sw.checked = d.listed !== false;
+    paintNote();
+    sw.addEventListener("change", async () => {
+      const want = sw.checked;
+      sw.disabled = true;
+      try { await (await api()).setOpenDuelListed(d.code, want); paintNote(); }
+      catch (e) { sw.checked = !want; status((await api()).inboxErrorText(e)); }
+      finally { sw.disabled = false; }
+    });
     $("od-share").hidden = false;
     $("od-qr").innerHTML = qrSvg(url, { size: 200, ink: "#111111", paper: "#FFFFFF", margin: 4 });
     const text = `Beat my ${speed(d.maker.wpm)} on GuerillaType.`;
@@ -121,12 +281,7 @@ function takerView(d) {
 
 async function boot() {
   const raw = decodeURIComponent(location.pathname.replace(/^\/d\/?/, "").replace(/\/$/, ""));
-  if (!raw) {
-    show("An open duel", `Type a fresh text, then share its link anywhere. For ${OPEN_DAYS} days anyone can type the same text and see who was faster.`);
-    if (signedInHandle()) { $("od-make").hidden = false; $("od-make").addEventListener("click", makeOne); }
-    else { $("od-signin").hidden = false; status("Making an open duel needs an account. Taking one does not."); }
-    return;
-  }
+  if (!raw) { await listView(); return; }
   const code = normalizeInvite(raw);
   let d = null;
   try { if (code) d = await (await api()).getOpenDuel(code); } catch { d = null; }

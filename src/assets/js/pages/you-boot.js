@@ -155,6 +155,10 @@ if (document.querySelector('[data-you-page="books"]')) {
 if (document.querySelector('[data-you-page="friends"]') && document.querySelector("#friends-feed")) {
   import("./feed-page.js").then((m) => m.mountFeed()).catch((err) => console.warn("[boot] feed", err));
 }
+/* ---- Discover (release 203), a row at the foot of Friends ---- */
+if (document.querySelector('[data-you-page="friends-discover"]')) {
+  import("./discover-page.js").then((m) => m.mountDiscover()).catch((err) => console.warn("[boot] discover", err));
+}
 /* ---- the You page's header ----
    The head itself is pages/you-head.js, in both builds (release 41b);
    here, with accounts, only the line under it for a study partner. */

@@ -490,13 +490,13 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
      Friends, Books together, Your public page, Account), nor People,
      whose rows are all of them. The rows are in the page and not
      shown. Signed in, check-account-card reads the pages. */
-  const SIGNED_IN_ROWS = ["/you/inbox/", "/you/friends/", "/you/books/", "/you/page/", "/you/account/"];
+  const SIGNED_IN_ROWS = ["/you/inbox/", "/you/friends/", "/you/friends/discover/", "/you/books/", "/you/page/", "/you/account/"];
   const ON = site.accounts.enabled;
   /* The rows the data marks signedIn are exactly these, in the build
      with accounts; none without. */
   const marked = panelItems.filter((i) => i.signedIn).map((i) => i.href);
   chk(JSON.stringify(marked) === JSON.stringify(ON ? SIGNED_IN_ROWS : []) && panelItems.filter((i) => i.signedIn).every((i) => i.section === "you"),
-    "J. the rows only someone signed in sees are You's Inbox, Friends, Books together, Your public page and Account", marked.join(" "));
+    "J. the rows only someone signed in sees are You's Inbox, Friends, Discover, Books together, Your public page and Account", marked.join(" "));
   const hiddenNow = (r) => (ON && r.signedIn) || GROUP_ONLY.includes(r.href);
 
   /* Every menu page: what it lists and how a new visitor sees it: its
@@ -1010,7 +1010,7 @@ const ROWS = [
     ["compete", "Leaderboards", ["Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues", "Game boards", "Endless boards"]],
     ["compete", "This week", ["Weekly hour", "Your rival"]],
     ["you", "Together", ["Camps", "Teams", "Classes", "Families"]],
-    ["you", "People", ["Friends", "Books together", "Your public page"]],
+    ["you", "People", ["Friends", "Discover", "Books together", "Your public page"]],
   ] : []),
   /* Ideas and problems is the Assembly since 22 November 2026 (the owner),
      a row of You's as well as the footer's first link. */
