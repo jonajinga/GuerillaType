@@ -24,9 +24,10 @@
         390 and 1440 px, every item that reaches past the disc (every
         neck and back piece, flags, frames, hats and face pieces that
         break the circle, and the fullest sets of four) is put on every
-        head by script, one after another in the open page, and no worn
-        item's box, nor the rank's patch, crosses the box of any line of
-        text near the picture.
+        head by script, one after another in the open page, and nothing
+        worn paints a pixel inside the box of any line of text near the
+        picture (the page's own drawing, rasterized), nor does the rank's
+        patch cross one.
 
    Usage: node scripts/check-gear-room.mjs
           BASE_URL=http://127.0.0.1:8765 [GT_ACCOUNTS=1] node scripts/check-gear-room.mjs
