@@ -18,14 +18,8 @@ eleventyComputed:
   # belongs to base.njk alone; the computed value must stay raw.
   title: "{{ book.title | safe }} by {{ book.author | safe }}"
   description: "Type {{ book.title | safe }} by {{ book.author | safe }}, a paragraph at a time. The text is in the public domain, and your place in it is kept."
-  # The preview is the cover where the text has one (release 218), at
-  # its real size, with the books card after it for the apps that read
-  # no AVIF; a text with no cover has the books card alone.
-  ogImage: "{% set cv = book | cover %}{% if cv %}{{ cv.avif }}{% else %}/og/books.png{% endif %}"
-  ogImageWidth: "{% set cv = book | cover %}{% if cv %}{{ cv.width }}{% else %}{{ site.ogImageWidth }}{% endif %}"
-  ogImageHeight: "{% set cv = book | cover %}{% if cv %}{{ cv.height }}{% else %}{{ site.ogImageHeight }}{% endif %}"
-  ogImageFallback: "{% set cv = book | cover %}{% if cv %}/og/books.png{% endif %}"
-  ogImageFallbackAlt: "Books to type on GuerillaType"
-  ogImageAlt: "{% set cv = book | cover %}{% if cv %}The cover of {{ book.title | safe }} by {{ book.author | safe }}{% else %}Books to type on GuerillaType{% endif %}"
+  # One card for every book (release 218): the books card.
+  ogImage: "/og/books.png"
+  ogImageAlt: "Books to type on GuerillaType"
 ---
 {% include "partials/book-reader.njk" %}

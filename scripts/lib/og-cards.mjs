@@ -9,10 +9,10 @@
                      card from one well-known item: the quotes, songs,
                      self-talk, facts, rhymes and tongue twisters, as
                      before, and now the books, short stories, idioms,
-                     parables, poems, lessons and challenges. A book or a
-                     story with a cover is previewed by its cover
-                     (src/library-detail.njk), and by its kind's card where
-                     the app cannot show the cover.
+                     parables, poems, lessons and challenges. Every
+                     book's page names the books card, every story's the
+                     stories card. Not the cover: the covers are AVIF,
+                     which X, LinkedIn and others do not read.
      og/run/<mode>.png  one result card for each mode a shared run can
                      come from (lib/og/labels.js MODES), naming the mode
                      and no number: a card is drawn before anyone shares,

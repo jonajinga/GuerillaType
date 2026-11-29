@@ -13,8 +13,8 @@
  * parable, poem, lesson and challenge, and a result card for every wpm
  * from 0 to 200: about 3,600 files, a fifth of what Cloudflare Pages
  * allows a site. The owner (29 November 2026): "I don't think we need
- * 3k+ preview images." A book or a story is now previewed by its cover
- * (src/library-detail.njk), and a shared run's link carries its speed in
+ * 3k+ preview images." A book or a story is now previewed by the books
+ * or the stories card, and a shared run's link carries its speed in
  * its words (functions/r/index.js), not in its picture.
  *
  * Why pre-render instead of rendering on demand: the site is on the Workers
