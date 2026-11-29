@@ -191,7 +191,7 @@ const sections = [
           /* Every mode (releases 114 to 118 as More modes; renamed in
              release 185, the owner's decision 16 of 24 November 2026):
              the list of every mode, the small link under Type a test. */
-          { label: "Every mode", href: "/modes/", panel: "Other ways to type", at: 3, under: true, keywords: "every mode more modes all modes proverbs riddles numbers dates morse code fill in the blank puzzles mental math arithmetic quizzes endless runs sprints" },
+          { label: "Every mode", href: "/modes/", panel: "Other ways to type", at: 3, under: true, keywords: "every mode more modes all modes proverbs riddles numbers dates morse code fill in the blank puzzles mental math arithmetic number pad data entry quizzes endless runs sprints" },
         ],
       },
       /* The modes brought forward (release 185; art/more-modes/plan.md,
@@ -218,6 +218,8 @@ const sections = [
         items: [
           { label: "Mental math", href: "/practice/?mode=math", keywords: "mental math arithmetic sums addition subtraction multiplication division problems" },
           { label: "Numbers and dates", href: "/practice/?mode=numbers", keywords: "numbers and dates years figures in words spelled out" },
+          /* Release 217 (plans/modes.md, item 1). */
+          { label: "Number pad", href: "/practice/?mode=numpad", keywords: "number pad numpad ten key 10-key data entry figures keystrokes per hour kph decimals ledger" },
         ],
       },
       {

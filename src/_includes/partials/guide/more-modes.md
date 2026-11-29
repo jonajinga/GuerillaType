@@ -6,7 +6,7 @@ The groups are Words and sayings, Numbers, Quizzes, Endless runs, Counting, Spri
 
 Proverbs, Riddles, Numbers and dates, Morse code and Fill in the blank run under your own settings, and **Next** on the results card brings another of the same kind.
 
-The runs of the modes on the practice page are practice: saved, and counted toward your stats, XP and streak like a poem or an idiom, and kept as their own mode in your history. Each mode also keeps a best of its own, for each set of rules: the fastest run typed to its end with no word shown, except in mental math, whose best is told below. The results card says when a run sets one.
+The runs of the modes on the practice page are practice: saved, and counted toward your stats, XP and streak like a poem or an idiom, and kept as their own mode in your history. Each mode also keeps a best of its own, for each set of rules: the fastest run typed to its end with no word shown, except in mental math and Number pad, whose bests are told below. The results card says when a run sets one.
 
 <h3 id="proverbs-mode">Proverbs</h3>
 
@@ -48,6 +48,17 @@ A problem is shown, such as 17 × 6, and you type its answer, `102`, then a spac
 The test starts with addition and subtraction of two-digit numbers, with no numbers below zero, for 60 seconds, and then keeps the choices of your last run. On a phone, all of them are in the test's sheet. Type each answer in figures, with a hyphen before one below zero: −12 is typed `-12`. The answer stays hidden as a riddle's does, and your stop on error setting decides whether the cursor waits at a wrong figure. **Show the answer**, or <kbd>Ctrl</kbd> <kbd>Enter</kbd>, shows it, and the card counts it. A screen reader reads each problem in words, such as "17 times 6".
 
 A problem is right when you type its answer with no wrong key. The card shows the problems right, the time, the problems right a minute, and how many of your answers were right, with the problems you missed and their answers. Each set of choices keeps its own best: the most problems right a minute, in a run that answered every problem or ran until the clock stopped, with no answer shown. The rules are your own.
+<h3 id="numpad-mode">Number pad</h3>
+
+Figures are shown in columns, as office and data-entry tests set them, and you type each one, then <kbd>Enter</kbd>, then the next. A figure is digits with at most one decimal point: no commas, signs or spaces, only the number pad's own keys. Choose in the test bar and under Options:
+
+- **Figures**, in the test bar: whole numbers, such as `1093`; decimals, most of them amounts with cents, such as `4821.07` and `36.50`, and some of one or three places, such as `0.375`; or the two mixed, as a ledger's column mixes them.
+- **Length**: 1, 3 or 5 minutes in the test bar, or 25, 50 or 100 figures under Options, which take the place of the time.
+
+A keyboard without a number pad works too: the digits of the top row and the main <kbd>Enter</kbd> type the same. On a phone the keyboard of figures opens, except on an iPhone or iPad, whose keyboard of figures has no Return key, so there the usual keyboard opens. A space where <kbd>Enter</kbd> belongs is a wrong key, and so is <kbd>Enter</kbd> inside a figure. Accuracy counts every key, <kbd>Enter</kbd> with the rest.
+
+The results card shows your speed and, beside it, your keystrokes per hour (KPH): the digits, points and Enters you typed right, for each hour of typing, the measure many data-entry tests use. 600 right keys in a minute is 36,000 KPH. The card also says how many figures you entered and how many had no wrong key. Each set of choices keeps its own best: the most KPH, in a run that entered every figure or ran until the clock stopped. The rules are your own.
+
 <h3 id="capitals-mode">Capitals</h3>
 
 A country is shown above the typing area, and you type its capital. Choose **Capital to country** in the test bar, and a capital is shown for you to type its country.

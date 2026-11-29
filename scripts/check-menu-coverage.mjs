@@ -1007,7 +1007,7 @@ const ROWS = [
   /* Release 185 (art/more-modes/plan.md, decision 16, board B): each
      link opens its mode in the typing test. */
   ["practice", "Endless runs", ["Pi", "Count up", "Primes", "Roman numerals", "The alphabet", "The periodic table"]],
-  ["practice", "Numbers", ["Mental math", "Numbers and dates"]],
+  ["practice", "Numbers", ["Mental math", "Numbers and dates", "Number pad"]],  // Number pad since release 217
   ["practice", "Quizzes", ["Capitals", "Element symbols", "Spelling bee", "Word chain"]],
   ["practice", "Words and sayings", ["Proverbs", "Riddles", "Fill in the blank", "Morse code"]],
   ["learn", "Training", ["Letter practice", "Adaptive practice", "Training"]],

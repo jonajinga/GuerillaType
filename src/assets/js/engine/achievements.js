@@ -282,6 +282,9 @@ const enduranceBest = (p, secs) => { const b = ((p && p.enduranceBests) || {})[`
 const setupBests = (p) => Object.keys((p && p.testBests) || {}).filter((k) => /^(?:time|words):/.test(k)).length;
 const quoteBests = (p) => new Set(Object.keys((p && p.testBests) || {}).filter((k) => k.startsWith("qid:")).map((k) => k.split("|")[0])).size;
 const hasKindBest = (p, mode) => Object.keys((p && p.testBests) || {}).some((k) => k.startsWith(`${mode}:`));
+/* Every mode on More modes counts each of them; a mode marked
+   badges: false (Number pad, release 217) has no achievements of its
+   own yet. */
 const PUZZLE_KINDS = Object.keys(PUZZLE_KIND_MAP);
 const corpusCount = (p, kind) => Object.keys(((p && p.corpusProgress) || {})[kind] || {}).length;
 

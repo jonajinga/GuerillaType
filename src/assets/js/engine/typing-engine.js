@@ -296,12 +296,17 @@ export class TypingEngine {
                     ends the run as it is, and Backspace lets the word
                     be put right first.
        underscoreSpace  "_" is the key between words, and a space typed
-                    there is a wrong key (the modifier, engine/modifiers.js). */
+                    there is a wrong key (the modifier, engine/modifiers.js).
+       enterBreaks  Enter is the key between lines (paragraphs), and a
+                    space typed there is a wrong key (Number pad,
+                    puzzles/numpad.js). An Enter anywhere else is a
+                    wrong key too. */
     this.lockCorrect = !!opts.lockCorrectWords;
     this.ignoreLeadSpace = !!opts.ignoreLeadSpace;
     this.minBurstFlex = opts.minBurstMode === "flex";
     this.quickEnd = opts.quickEnd !== false;
     this.underscoreSpace = !!opts.underscoreSpace;
+    this.enterBreaks = !!opts.enterBreaks;
     this.fpsLimit = [15, 30, 60].includes(Number(opts.fpsLimit)) ? Number(opts.fpsLimit) : 0;
     this._fixLast = false;
     this._lastWordChars = 0;
@@ -345,6 +350,8 @@ export class TypingEngine {
     this.capture = !this.capturing ? null : attachInput(this.inputEl, this.host, {
       onChar: (k, ts, key) => this.onChar(k, ts, key),
       onBackspace: (word) => this.onBackspace(word),
+      /* enterBreaks: Enter types the break between lines. */
+      enterTypes: () => this.enterBreaks && !this.finished,
       onRestart: () => this.restart(),
       onEscape: () => this.escape(),
       /* "off" | "tab" | "esc" | "enter": which single key restarts.
@@ -595,6 +602,13 @@ export class TypingEngine {
       if (ch === "_") ch = " ";
       else if (ch === " ") ch = "_";
     }
+    /* Enter for the break between lines: where the break belongs,
+       Enter ("\n") is that key and a typed space a wrong one. What is
+       logged is what it read as, so a replay paints the same. */
+    if (this.enterBreaks && this.targetArr[this.cursor] === " ") {
+      if (ch === "\n") ch = " ";
+      else if (ch === " ") ch = "\n";
+    }
     /* A space before a word's first letter, refused (ignoreLeadSpace). */
     if (ch === " " && this.ignoreLeadSpace && !this.strictSpace && !this.finished) {
       const exp = this.targetArr[this.cursor];
@@ -717,7 +731,7 @@ export class TypingEngine {
        forgiveErrors look-ahead further down that reads a space typed
        on a word's last letter as "dropped one letter, carried on". It
        outranks both switches. */
-    if (this.spaceSkipsWords && !this.strictSpace && ch === " " && expected !== " ") {
+    if (this.spaceSkipsWords && !this.strictSpace && !this.enterBreaks && ch === " " && expected !== " ") {
       /* Leaving a word with holes in it is an uncorrected error by
          definition, which is all expert needs to know. */
       const skipFails = this.difficulty !== "normal";

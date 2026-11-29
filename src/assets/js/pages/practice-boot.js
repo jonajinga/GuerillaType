@@ -20,7 +20,7 @@ import { createPuzzle } from "./puzzle-run.js";
 import { isQuizMode, quizChoicesFromParams, quizAddress } from "../puzzles/quiz-modes.js";
 import { isPuzzleMode } from "../puzzles/kinds.js";
 import { normalChoices } from "../puzzles/math.js";
-import { hasMathChoices, mathFromParams, keptMath, toggleOp, mathAddress, mathPill, mathOptionsWord, morseFromParams, morseAddress, morseOptionsWord } from "../puzzles/puzzle-bar.js";
+import { hasMathChoices, mathFromParams, keptMath, toggleOp, mathAddress, mathPill, mathOptionsWord, morseFromParams, morseAddress, morseOptionsWord, padFromParams, padAddress, padPill, padOptionsWord } from "../puzzles/puzzle-bar.js";
 import { isSeqMode, choicesFromParams as seqChoicesFromParams, seqOfMode, modeOfSeq, variantOf, variantWords, pillText, seqAddress } from "../sequences/seq-modes.js";
 import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MIN_COUNTED_KEYS } from "../engine/typing-engine.js";
 import { AdaptiveModel } from "../engine/adaptive.js";
@@ -3195,10 +3195,11 @@ function startEngine(target) {
      the lesson itself decides it now, and the early script in
      partials/practice/typing-shell.njk lays out the same box. Mental
      math, which shows one problem at a time, keeps the window too: its
-     hidden answers would otherwise fill the page with blank lines. */
+     hidden answers would otherwise fill the page with blank lines; so
+     does Number pad, whose timed runs draw hundreds of figures. */
   const isLongFormPre = state.mode === "custom" || state.mode === "book"
     || state.mode === "quote" || state.mode === "dialogue" || state.mode === "dictionary" || state.mode === "idiom" || state.mode === "poem"
-    || state.mode === "parable" || (puzzle && puzzle.owns(state.mode) && !(puzzle.kind && puzzle.kind.one))
+    || state.mode === "parable" || (puzzle && puzzle.owns(state.mode) && !(puzzle.kind && (puzzle.kind.one || puzzle.kind.window)))
     || (state.mode === "lesson" && lessonSetsText(state._lesson))
     /* A word test shows whole too when Settings says so (How the text
        looks > Show all lines in word tests); the first paint lays out
@@ -3366,6 +3367,8 @@ function startEngine(target) {
     /* Underscores for spaces (engine/modifiers.js): "_" is the key
        between words. */
     underscoreSpace: modIds.includes("underscores"),
+    /* Number pad (puzzles/kinds.js, `enter`): Enter ends each figure. */
+    enterBreaks: !!(puzzle && puzzle.active && puzzle.kind && puzzle.kind.enter),
     host: stage,
     inputEl,
     textEl,
@@ -6129,6 +6132,13 @@ function renderResults(r) {
      speed: its large figure is the problems right a minute, beside it
      the share of answers right, and the typing speed and key accuracy
      are one small line under them. Every other run keeps its own. */
+  /* Number pad: keystrokes per hour beside the speed, which stays the
+     large figure (pages/puzzle-run.js, finishPad). */
+  const padRun = r._puzzle && r._puzzle.pad;
+  if (padRun) {
+    resultsEl._card.measures.kph = { value: Math.round(padRun.kph).toLocaleString("en-US"), label: "KPH" };
+    resultsEl._card.beside = ["kph"];
+  }
   const mathRun = r._puzzle && r._puzzle.math;
   if (mathRun) {
     const share = mathRun.answered ? Math.round((mathRun.right / mathRun.answered) * 100) : 0;
@@ -7281,7 +7291,7 @@ function syncModeBar() {
   /* Options is there for a mode that has choices under it (release 184);
      the rest of the puzzle modes have the mode button alone. */
   const optGroup = modeBar.querySelector(".mode-bar__options");
-  if (optGroup) optGroup.hidden = ownPuzzle && state.mode !== "math" && state.mode !== "morse";
+  if (optGroup) optGroup.hidden = ownPuzzle && state.mode !== "math" && state.mode !== "morse" && state.mode !== "numpad";
   if (ownPuzzle) syncPuzzleBar();
   /* The Mode row in the phone's sheet names a test too (release 187). */
   if (plain) {
@@ -7661,7 +7671,7 @@ function mathNow() {
 }
 function puzzlePill() {
   const name = seqModeName();
-  return state.mode === "math" ? mathPill(name, mathNow()) : name;
+  return state.mode === "math" ? mathPill(name, mathNow()) : state.mode === "numpad" ? padPill(name, padFromParams(params)) : name;
 }
 function keepMath(c) {
   try {
@@ -7718,6 +7728,14 @@ function syncPuzzleBar() {
     const speed = document.getElementById("tt-morse-speed");
     if (speed) speed.value = String(c.speed);
     word = morseOptionsWord(c);
+  } else if (state.mode === "numpad") {
+    const c = padFromParams(params);
+    markGroup("[data-pad-figures]", "data-pad-figures", c.figures);
+    if (c.len[0] === "t") lastPadTime = c.len;
+    markGroup("[data-pad-time]", "data-pad-time", c.len);
+    const count = document.getElementById("tt-pad-count");
+    if (count) count.value = c.len[0] === "n" ? c.len : "";
+    word = padOptionsWord(c);
   }
   const ow = document.getElementById("tt-options-puzzle");
   if (ow) ow.textContent = word;
@@ -7727,7 +7745,7 @@ function syncPuzzleBar() {
    stays open for the choices that go together (the operations, and
    what Options holds), and closes for the rest, as a choice does. */
 async function choosePuzzle(change, { viaKeyboard = false, keepSheet = false } = {}) {
-  if (!puzzleBarTest() || (state.mode !== "math" && state.mode !== "morse")) return;
+  if (!puzzleBarTest() || (state.mode !== "math" && state.mode !== "morse" && state.mode !== "numpad")) return;
   flushStarted();
   const keep = viaKeyboard ? document.activeElement : null;
   let url;
@@ -7736,6 +7754,8 @@ async function choosePuzzle(change, { viaKeyboard = false, keepSheet = false } =
     mathNone = !c.ops.length;
     if (!mathNone) keepMath(c);
     url = mathAddress(c);
+  } else if (state.mode === "numpad") {
+    url = padAddress({ ...padFromParams(params), ...change });
   } else {
     url = morseAddress({ ...morseFromParams(params), ...change });
   }
@@ -7759,6 +7779,8 @@ function choosePuzzleOption(b, viaKeyboard) {
   else if (b.id === "tt-math-neg") choosePuzzle({ neg: b.getAttribute("aria-checked") !== "true" }, { viaKeyboard, keepSheet: true });
   else if (d.morseWhat) choosePuzzle({ morse: d.morseWhat }, { viaKeyboard });
   else if (d.morseHow) choosePuzzle({ how: d.morseHow }, { viaKeyboard });
+  else if (d.padFigures) choosePuzzle({ figures: d.padFigures }, { viaKeyboard });
+  else if (d.padTime) choosePuzzle({ len: d.padTime }, { viaKeyboard });
 }
 /* What Options holds is chosen from a list. */
 document.getElementById("tt-math-size")?.addEventListener("change", (e) => choosePuzzle({ size: Number(e.target.value) }, { keepSheet: true }));
@@ -7769,6 +7791,10 @@ document.getElementById("tt-math-count")?.addEventListener("change", (e) => {
 });
 document.getElementById("tt-morse-speed")?.addEventListener("change", (e) => choosePuzzle({ speed: Number(e.target.value) }, { keepSheet: true }));
 var lastSeconds = "t60";
+/* Number pad's length in figures takes the place of the time; none puts
+   back the time the bar had (release 217). */
+document.getElementById("tt-pad-count")?.addEventListener("change", (e) => choosePuzzle({ len: e.target.value || lastPadTime }, { keepSheet: true }));
+var lastPadTime = "t60";
 /* A run with no operation chosen is not started: the text is gone, a
    plain line says what to do, and focus goes to the first operation. */
 function refuseRun() {

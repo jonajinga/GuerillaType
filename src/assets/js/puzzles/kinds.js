@@ -64,6 +64,18 @@ export const KINDS = {
     promptLabel: "Problem", startLine: "Type each answer in figures, then a space.",
     showLabel: "Show the answer",
   },
+  /* Figures for the number pad (release 217; puzzles/numpad.js), one a
+     line, each ended with Enter. `enter`: Enter types the break between
+     lines, and a space there is a wrong key. The text is shown, in
+     columns, and keeps the three-line window (`window`), since a timed
+     run draws hundreds of lines. `badges: false`: no achievements of
+     its own yet, though Every mode on More modes counts it. */
+  numpad: {
+    id: "numpad", name: "Number pad", noun: "run", nouns: "number pad figures", label: "Number pad",
+    blurb: "type figures as data-entry tests set them, each ended with Enter.",
+    hides: false, assists: false, literary: false, enter: true, window: true, badges: false, keep: ["figures", "len"],
+    startLine: "Type each figure, then Enter.",
+  },
 };
 
 export const PUZZLE_MODES = new Set(Object.keys(KINDS));

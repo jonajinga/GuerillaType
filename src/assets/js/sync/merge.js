@@ -308,9 +308,9 @@ export function maxTries(a, b) {
    and Word chain's (puzzles/quizzes.js, puzzles/chain.js) by their
    score, which holds answers right or words and then time. */
 /* The bests of the modes on /modes/: a quiz's by its score, mental
-   math's by problems right a minute (pages/puzzle-run.js), the rest by
-   speed. */
-export const puzzleRank = (r) => (r && r.score != null ? r.score : r && r.ppm != null ? r.ppm : r && r.wpm);
+   math's by problems right a minute (pages/puzzle-run.js), Number
+   pad's by keystrokes per hour, the rest by speed. */
+export const puzzleRank = (r) => (r && r.score != null ? r.score : r && r.ppm != null ? r.ppm : r && r.kph != null ? r.kph : r && r.wpm);
 export const mergePuzzleBests = (a, b) => maxByField(a, b, puzzleRank);
 export function maxByField(a, b, field = "wpm") {
   const out = {};

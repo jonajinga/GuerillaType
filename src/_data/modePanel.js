@@ -25,7 +25,7 @@ export default {
       row("dictionary", "Dictionary", "/practice/?mode=dictionary"), row("zen", "Zen", "/practice/?mode=zen", true),
     ] },
     { id: "sayings", title: "Words and sayings", rows: ["proverb", "riddle", "blank", "morse"].map(kind) },
-    { id: "numbers", title: "Numbers", rows: ["numbers", "math"].map(kind) },
+    { id: "numbers", title: "Numbers", rows: ["numbers", "math", "numpad"].map(kind) },
     { id: "quizzes", title: "Quizzes", rows: quizPages.map(quiz) },
     { id: "constants", title: "Endless runs", rows: runs("constants") },
     { id: "counting", title: "Counting", rows: runs("counting") },
