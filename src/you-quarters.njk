@@ -13,22 +13,45 @@
 ---
 {#- Your quarters (plans/quarters.md, phase Q1; quarters board 1,
     decisions 1 to 12, and board 2, approved November 28, 2026), in both
-    builds: the room large at your step, its step and the path of five,
-    what the next step needs, the places of the room, and the field
-    quarters from outside. Worked out in this browser from the open
-    profile (engine/quarters.js); pages/quarters-page.js draws the room
-    with the approved drawings' own code (assets/js/quarters/art). -#}
+    builds. Since QW1 (the owner, November 29, 2026: "the quarters needs
+    to be front and center and to get inside should be a click on the
+    door") the scene is the page: the outside first, full width, its door
+    a button that takes you in (#inside), and inside, a button over each
+    place of the room that opens its choices beside it. The next step
+    stands outside as scaffolding. List view shows the same choices as
+    plain lists. Worked out in this browser from the open profile
+    (engine/quarters.js); pages/quarters-page.js draws the scene with the
+    approved drawings' own code (assets/js/quarters/art) and places its
+    buttons from quarters/spots.js. -#}
 {% import "partials/you/macros.njk" as you %}
+{% import "partials/apple.njk" as apple %}
 <div class="you-page quarters-page" data-quarters>
-  {{ you.title("Your quarters", "You", "/menu/you/", "quarters-help", "How quarters work", "guerillacoin") }}
-
-  <figure class="quarters-room qart" data-quarters-room>
-    <div class="quarters-room__art" data-quarters-art></div>
-    <figcaption class="quarters-room__step" data-quarters-step>Your quarters</figcaption>
-  </figure>
+  {% call apple.title("Your quarters", { back: "You", backHref: "/menu/you/", id: "you-title", tabindex: true, cls: "quarters-title", info: { label: "How quarters work", guide: "guerillacoin", opens: "quarters-help" } }) -%}
+    <button type="button" class="btn btn--small quarters-listview" aria-pressed="false" data-quarters-listview>List view</button>
+  {%- endcall %}
+  <p id="account-error" class="you-notice" data-kind="error" role="alert" hidden></p>
+  <p id="account-status" class="you-notice" role="status" hidden></p>
   <p class="you-notice" id="quarters-status" role="status" hidden></p>
 
-  <div class="glist">
+  <div class="qscene" data-quarters-scene data-view="outside">
+    <div class="qscene__stage">
+      <div class="qscene__view qscene__view--outside qart" data-quarters-outside role="group" aria-label="Outside" tabindex="-1">
+        <div class="qscene__art" data-quarters-outside-art></div>
+        <div class="qscene__spots" data-quarters-outside-spots></div>
+      </div>
+      <div class="qscene__view qscene__view--inside qart" data-quarters-room role="group" aria-label="Inside" tabindex="-1" hidden>
+        <div class="qscene__art" data-quarters-art></div>
+        <div class="qscene__spots" data-quarters-spots></div>
+      </div>
+    </div>
+    <div class="qscene__bar">
+      <button type="button" class="btn btn--small qscene__out" data-quarters-out hidden>{% inlineSvg "chevron-left" %}<span>Step outside</span></button>
+      <p class="qscene__step" data-quarters-step>Your quarters</p>
+      <div class="qscene__tools" data-quarters-tools></div>
+    </div>
+  </div>
+
+  <div class="glist quarters-list" data-quarters-list hidden>
     <section class="glist__group" aria-labelledby="quarters-next-h" data-quarters-next hidden>
       <h2 class="glist__title" id="quarters-next-h" data-quarters-next-title>Next step</h2>
       <ul class="glist__rows" data-quarters-needs></ul>
@@ -39,6 +62,12 @@
       <h2 class="glist__title" id="quarters-places-h">In the room</h2>
       <ul class="glist__rows" data-quarters-places></ul>
       <p class="glist__footnote">Each place holds one thing. Choose from what you own, or buy more in the Supply Depot.</p>
+    </section>
+
+    <section class="glist__group" aria-labelledby="quarters-outside-h" data-quarters-outside-rows hidden>
+      <h2 class="glist__title" id="quarters-outside-h">Outside</h2>
+      <ul class="glist__rows" data-quarters-outside-list></ul>
+      <p class="glist__footnote">Changing kind keeps every step and every thing in its place.</p>
     </section>
 
     <section class="glist__group" aria-labelledby="quarters-path-h">
@@ -56,22 +85,22 @@
       </div>
     </div>
   </div>
-
-  <figure class="quarters-outside qart" data-quarters-outside>
-    <div class="quarters-outside__art" data-quarters-outside-art></div>
-    <figcaption class="quarters-outside__caption">From outside</figcaption>
-  </figure>
-  {#- Outside (plans/quarters.md, Q2): the kind you live in, the step's
-      style, and the Door, Roof and Yard places, shown once the tent is
-      up. -#}
-  <div class="glist" data-quarters-outside-rows hidden>
-    <section class="glist__group" aria-labelledby="quarters-outside-h">
-      <h2 class="glist__title" id="quarters-outside-h">Outside</h2>
-      <ul class="glist__rows" data-quarters-outside-list></ul>
-      <p class="glist__footnote">Changing kind keeps every step and every thing in its place.</p>
-    </section>
-  </div>
   <noscript><p class="lib-empty">Your quarters need JavaScript: they are worked out in your browser.</p></noscript>
+
+  {#- The next step, from its scaffolding: what it needs, and Build. -#}
+  <dialog class="sheet dialog quarters-sheet" id="quarters-next-sheet" aria-labelledby="quarters-next-sheet-title">
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head dialog__head">
+      <h2 class="sheet__title dialog__title" id="quarters-next-sheet-title" tabindex="-1">Next step</h2>
+      <button type="button" class="sheet__close dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="sheet__body">
+      <div class="glist__group">
+        <ul class="glist__rows" data-quarters-needs-pop></ul>
+      </div>
+      <p class="glist__footnote" data-quarters-next-pop-note></p>
+    </div>
+  </dialog>
 
   {#- Choose what stands in a place: what you own for it, or nothing. -#}
   <dialog class="sheet dialog quarters-sheet" id="quarters-sheet" aria-labelledby="quarters-sheet-title">
@@ -106,7 +135,7 @@
   </dialog>
   {%- set quartersHelp = [
     ["Your quarters", "A place of your own that grows in five steps. It is a picture, not a game: nothing in it changes how the site works."],
-    ["The steps", "The Tent is yours from your first run. Each step after it takes GuerillaCoin and practice together, as Next step shows. The guide lists them all."],
+    ["The steps", "The Tent is yours from your first run. Each step after it takes GuerillaCoin and practice together, as its scaffolding shows. The guide lists them all."],
     ["Never lost", "Days and hours count different days, not a streak, so a missed day never takes a step away. Coins are spent once, when you build."],
     ["Things", "The Supply Depot sells things for each place: Standard 50 coins, Rare 150, Unique 400. Each place holds one thing, and the desk's Keyboard holds a keyboard you own. The pet sleeps and never needs feeding."],
     ["Kinds", "Twelve more kinds, from a treehouse village to a castle keep, sold in the Supply Depot at 150 or 400 coins. Each step of the field quarters has styles of its own. The Airship and the Submarine are earned, never sold. Changing kind keeps every step."],

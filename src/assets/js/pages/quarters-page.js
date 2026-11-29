@@ -1,19 +1,23 @@
 /* Your quarters, /you/quarters/ (src/you-quarters.njk; plans/quarters.md,
-   phases Q1 and Q2). Both builds.
+   phases Q1, Q2 and QW1). Both builds.
 
-   The room at your step, drawn by the approved drawings' own code
-   (assets/js/quarters/art, written by scripts/quarters-art.mjs from
-   art/quarters), with the things you placed in it, your own picture on
-   the wall from the Hut up, as many trophies as your step holds and you
-   have earned, and the desk lamp lit on a day you typed. Then what the
-   next step needs and Build, the nine places of the room, each a row
-   that opens a sheet of what you own for it, the path of five, and your
-   quarters from outside with the rows that choose them (Q2): the kind
-   you live in, a step's style, and the Door, Roof and Yard places.
-   Everything is bought in the Supply Depot, beside the gear (the owner,
-   November 29, 2026), except a step, which is built here.
-   Drawn again after every save of the profile (a run in another tab, a
-   sync). */
+   The scene is the page (QW1; the owner, November 29, 2026): your
+   quarters from outside, full width, drawn by the approved drawings'
+   own code (assets/js/quarters/art), with a button over the way in (the
+   door, the flap or the hatch) that takes the view through it into the
+   room, and Step outside (or the browser's Back, since inside is
+   #inside) that brings it out again. Over the room, a button for each
+   of the nine places; outside, the Door, Roof and Yard, the Kind and the
+   step's style; each opens its choices beside it (a popover on a
+   computer, a sheet on a phone). The next step stands outside as
+   scaffolding, its planks laid as its coins and practice add up, and
+   opens what it needs and Build. The buttons are placed from
+   quarters/spots.js in the drawings' own units, so they scale with the
+   picture. List view (remembered in this browser) shows the same
+   choices as plain lists. Everything is bought in the Supply Depot,
+   beside the gear (the owner, November 29, 2026), except a step, which
+   is built here. Drawn again after every save of the profile (a run in
+   another tab, a sync). */
 
 import { getActive } from "../profiles.js";
 import { STEPS, PLACES, OUTSIDE, KINDS as KIND_LIST, STYLES as STYLE_LIST, NEED_NAMES, PREFIX, priceOfKey, stepOf, nextOf, placesOf, ownedThings, thingById, typedOn, kindOf, styleOf, ownsKind, ownsStyle } from "../engine/quarters.js";
@@ -27,8 +31,10 @@ import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { wireOpens } from "../util/opens.js";
 import { roomBody } from "../quarters/art/room.js";
-import { atTier } from "../quarters/art/kit.js";
+import { atTier, VARS } from "../quarters/art/kit.js";
 import { KINDS as KIND_ART, STYLES as STYLE_ART, sceneBody } from "../quarters/art/kinds.js";
+import { ROOM, OUTSIDE as OUT_BOX, roomSpots, outsideSpots, scaffoldSvg } from "../quarters/spots.js";
+import { livingSky, clockFrom } from "../quarters/sky.js";
 
 wireOpens();
 
@@ -84,28 +90,81 @@ function roomLabel(kind, step, places) {
   return `Your quarters, the ${stepName(kind, n)}.${what}${things.length ? ` In it: ${things.join(", ")}.` : ""}`;
 }
 
-function drawRoom(p, kind, step, places) {
+/* ---- the scene ----
+   The sky over it follows the viewer's clock (QW2, quarters/sky.js):
+   set up once the page starts, and it dresses each drawing as it is
+   drawn again. */
+let sky = null;
+const scene = q("[data-quarters-scene]");
+const outView = q("[data-quarters-outside]"), inView = q("[data-quarters-room]");
+const outBtn = q("[data-quarters-out]");
+const pct = (v, of) => `${Math.round((v / of) * 10000) / 100}%`;
+const lower = (t) => t.replace(/^./, (c) => c.toLowerCase());
+const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* A spot: a real button over its place in the drawing, its center and
+   size in the drawing's units (quarters/spots.js), at least 44 px. Its
+   words are its name ("Desk: nothing yet"), shown as a tag beside it on
+   hover and focus; the way in keeps its tag in view. */
+function spotHtml(sp, of, label, attrs, cls = "") {
+  const edge = sp.cx / of.w < 0.22 ? " data-edge=\"l\"" : sp.cx / of.w > 0.78 ? " data-edge=\"r\"" : "";
+  const up = sp.cy / of.h > 0.8 ? " data-up" : "";
+  return `<button type="button" class="qspot${cls}" style="--x:${pct(sp.cx, of.w)};--y:${pct(sp.cy, of.h)};--w:${pct(sp.w, of.w)};--h:${pct(sp.h, of.h)}" data-cx="${sp.cx}" data-cy="${sp.cy}" data-spot="${htmlEscape(sp.id)}"${edge}${up} ${attrs}><span class="qspot__tag">${htmlEscape(label)}</span></button>`;
+}
+/* Keep the focus on the spot it was on when the spots are drawn again. */
+function redraw(box, html) {
+  const at = document.activeElement, key = at && box.contains(at) ? at.dataset.spot : null;
+  box.innerHTML = html;
+  if (key) { const b = box.querySelector(`[data-spot="${key}"]`); if (b) b.focus({ preventScroll: true }); }
+}
+
+function drawRoom(p, kind, step, places, values) {
   const box = q("[data-quarters-art]");
-  const w = Math.round(box.getBoundingClientRect().width) || 360;
+  const w = Math.round(scene.getBoundingClientRect().width) || 360;
   const ach = Array.isArray(p.achievements) ? p.achievements.filter((x) => typeof x === "string").length : 0;
   const st = STEPS[Math.max(1, step) - 1];
   const o = { ...artKind(kind.id).room, step: Math.max(1, step), places, trophies: Math.min(st.trophies, ach), lamp: typedOn(p, localDayIso(new Date())) ? 1 : 0, band: bandOf(p), w, picture: step >= 2 ? pictureSvg(p, 32 * w / 400) : null };
   /* The detail ladder (art/STANDARD.md, section 4): under 400 px wide
      the highlights drop, as on a profile. */
   const body = w < 400 ? atTier(1, () => roomBody(o)) : roomBody(o);
-  box.innerHTML = `<svg class="quarters-room__svg" viewBox="0 0 400 250" role="img" aria-label="${htmlEscape(roomLabel(kind, step, places))}">${body}</svg>`;
+  box.innerHTML = `<svg class="quarters-room__svg" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid meet" data-view="${htmlEscape(o.view || "")}" role="img" aria-label="${htmlEscape(roomLabel(kind, step, places))}">${body}</svg>`;
+  const name = `Inside the ${stepName(kind, Math.max(1, step))}`;
+  inView.setAttribute("aria-label", name);
+  redraw(q("[data-quarters-spots]"), roomSpots(step).map((sp) => {
+    const pl = PLACES.find((x) => x.id === sp.id);
+    return spotHtml(sp, ROOM, `${pl.name}: ${values[sp.id]}`, `data-place="${sp.id}" data-opens="quarters-sheet" aria-haspopup="dialog"`);
+  }).join(""));
 }
 
-/* Outside: the kind at your step, or the step's style, with the
-   things of the Door, Roof and Yard places. */
-function drawOutside(p, kind, step, places) {
+/* Outside: the kind at your step, or the step's style, with the things
+   of the Door, Roof and Yard places, the way in, and the next step's
+   scaffolding. */
+function drawOutside(p, kind, step, places, values, nx, bal) {
   const box = q("[data-quarters-outside-art]");
-  const n = Math.max(1, step), style = styleOf(p, n);
+  const sn = Math.max(1, step), style = styleOf(p, sn);
   const art = style ? STYLE_ART.find((s) => s.id === style.id) : artKind(kind.id);
   const out = { door: places.door, roof: places.roof, yard: places.yard };
-  const names = OUTSIDE.filter((pl) => places[pl.id]).map((pl) => thingById(places[pl.id]).name.replace(/^./, (c) => c.toLowerCase()));
-  const label = `Your quarters from outside: the ${style ? style.name : stepName(kind, n)}${names.length ? `, with ${names.join(", ")}` : ""}.`;
-  box.innerHTML = `<svg class="quarters-outside__svg" viewBox="0 0 240 150" role="img" aria-label="${htmlEscape(label)}">${atTier(1, () => sceneBody(art, n, { band: bandOf(p), places: out }))}</svg>`;
+  const names = OUTSIDE.filter((pl) => places[pl.id]).map((pl) => lower(thingById(places[pl.id]).name));
+  const here = style ? style.name : stepName(kind, sn);
+  const hour = sky ? `, ${sky.words((artKind(kind.id).scene || {}).ground)}` : "";
+  const label = `Your quarters from outside: the ${here}${names.length ? `, with ${names.join(", ")}` : ""}${nx ? `, and scaffolding for the ${stepName(kind, nx.step.n)} beside it` : ""}${hour}.`;
+  const band = bandOf(p);
+  const geo = outsideSpots(art, sn, { band, places: out });
+  const fill = nx ? ((nx.coins ? Math.min(1, bal / nx.coins) : 1) + nx.needs.filter((x) => x.done).length) / (1 + nx.needs.length) : 0;
+  box.innerHTML = `<svg class="quarters-outside__svg" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${htmlEscape(label)}">${atTier(1, () => sceneBody(art, sn, { band, places: out }))}${nx ? scaffoldSvg(geo.scaffold, fill) : ""}</svg>`;
+  outView.setAttribute("aria-label", `Outside the ${here}`);
+  const sp = geo.spots.map((s) => {
+    if (s.id === "enter") return spotHtml(s, OUT_BOX, `Go inside the ${here}`, "data-quarters-in", " qspot--door");
+    const pl = OUTSIDE.find((x) => x.id === s.id);
+    return spotHtml(s, OUT_BOX, `${pl.name}: ${values[s.id]}`, `data-place="${s.id}" data-opens="quarters-sheet" aria-haspopup="dialog"`);
+  });
+  if (nx) {
+    const sc = geo.scaffold, nm = stepName(kind, nx.step.n);
+    const needs = nx.needs.map((x) => `${lower(x.name)} ${x.done ? "earned" : "to earn"}`);
+    const words = [`${n(Math.min(bal, nx.coins))} of ${n(nx.coins)} coins`, ...needs].join(", ");
+    sp.push(spotHtml({ id: "next", cx: sc.x + sc.w / 2, cy: sc.y + sc.h / 2, w: sc.w, h: sc.h }, OUT_BOX, `${nm}: ${words}`, `data-opens="quarters-next-sheet" aria-haspopup="dialog" data-quarters-scaffold`, " qspot--next"));
+  }
+  /* Read left to right, as the picture is. */
+  redraw(q("[data-quarters-outside-spots]"), sp.map((h, i) => [h, geo.spots[i] ? geo.spots[i].cx : (geo.scaffold.x + geo.scaffold.w / 2)]).sort((a, b) => a[1] - b[1]).map((x) => x[0]).join(""));
 }
 
 /* The worn gear's drawings load on their own (og/outfit-lazy.js), so the
@@ -122,34 +181,59 @@ function paint() {
   const keys = myKeyboards(p);
   const places = placesOf(p, keys);
   const kind = kindOf(p);
-  drawRoom(p, kind, step, places);
-  drawOutside(p, kind, step, places);
+  const nx = nextOf(p, l.balance);
+  const owned = new Set(ownedThings(p));
+  /* What stands in each place, in words, for its spot and its row. */
+  const values = {};
+  for (const pl of [...PLACES, ...OUTSIDE]) {
+    const id = places[pl.id];
+    const count = pl.id === "keyboard" ? keys.length : [...owned].filter((x) => thingById(x).place === pl.id).length;
+    values[pl.id] = id ? (pl.id === "keyboard" ? nameOf(pl.id, id) : lower(nameOf(pl.id, id))) : count ? "nothing" : "nothing yet";
+  }
+  const cap = (t) => t.replace(/^./, (c) => c.toUpperCase());
+  drawRoom(p, kind, step, places, values);
+  drawOutside(p, kind, step, places, values, nx, l.balance);
+  if (sky) sky.redraw();
   const st = STEPS[Math.max(1, step) - 1];
   q("[data-quarters-step]").textContent = step ? `Step ${st.n} of 5: ${stepName(kind, st.n)}` : "Your tent goes up after your first run";
   q("[data-quarters-balance]").textContent = `${n(l.balance)} GuerillaCoin`;
 
-  /* The next step: its coins and its practice, one row each, and Build. */
-  const nx = nextOf(p, l.balance);
+  /* Under the outside: the Kind and the step's style. The Supply Depot
+     is a link in each place's choices, and a row in List view. */
+  const style = step ? styleOf(p, step) : null;
+  const tools = [];
+  if (step) {
+    tools.push(`<button type="button" class="btn btn--small" data-opens="quarters-look" data-look="kind" aria-haspopup="dialog" data-spot="kind">Kind: ${htmlEscape(kind.name)}</button>`);
+    if (kind.id === "field" && STYLE_LIST.some((x) => x.step === step)) tools.push(`<button type="button" class="btn btn--small" data-opens="quarters-look" data-look="style" aria-haspopup="dialog" data-spot="style">Style: ${htmlEscape(style ? style.name : "As built")}</button>`);
+  }
+  redraw(q("[data-quarters-tools]"), tools.join(""));
+
+  /* The next step: its coins and its practice, one row each, and Build,
+     in List view and in the scaffolding's popover alike. */
   const nextBox = q("[data-quarters-next]");
   nextBox.hidden = !nx;
   if (nx) {
-    q("[data-quarters-next-title]").textContent = `Next: ${stepName(kind, nx.step.n)}`;
+    const nm = stepName(kind, nx.step.n);
+    q("[data-quarters-next-title]").textContent = `Next: ${nm}`;
+    document.getElementById("quarters-next-sheet-title").textContent = `Next: the ${nm}`;
     const row = (label, value, done) => `<li class="glist__row quarters-need${done ? " is-done" : ""}"><span class="glist__label">${htmlEscape(label)}</span><span class="glist__value">${done ? `${icon("check")}<span>${value}</span>` : htmlEscape(value)}</span></li>`;
     const rows = [row(`${n(nx.coins)} GuerillaCoin`, nx.enoughCoins ? "Enough" : `You have ${n(l.balance)}`, nx.enoughCoins)]
       .concat(nx.needs.map((x) => row(x.name, x.done ? "Earned" : "Not yet", x.done)));
-    rows.push(`<li class="glist__row quarters-build"><button type="button" class="btn btn--primary" data-quarters-build${nx.ready ? "" : " disabled"}>Build the ${htmlEscape(stepName(kind, nx.step.n))}</button></li>`);
-    q("[data-quarters-needs]").innerHTML = rows.join("");
-    q("[data-quarters-next-note]").textContent = nx.ready
+    rows.push(`<li class="glist__row quarters-build"><button type="button" class="btn btn--primary" data-quarters-build${nx.ready ? "" : " disabled"}>Build the ${htmlEscape(nm)}</button></li>`);
+    const note = nx.ready
       ? `Building spends ${n(nx.coins)} GuerillaCoin, once. No step is ever lost.`
       : "Coins and practice together: a missed day never takes a step away.";
-  }
+    q("[data-quarters-needs]").innerHTML = rows.join("");
+    q("[data-quarters-next-note]").textContent = note;
+    const pop = q("[data-quarters-needs-pop]"), had = pop.contains(document.activeElement);
+    pop.innerHTML = rows.join("");
+    if (had) { const b = pop.querySelector("[data-quarters-build]"); if (b) b.focus(); }
+    q("[data-quarters-next-pop-note]").textContent = note;
+  } else if (nextSheet.open) nextSheet.close();
 
-  /* The places. */
-  const owned = new Set(ownedThings(p));
+  /* The places, as rows (List view). */
   q("[data-quarters-places]").innerHTML = PLACES.map((pl) => {
-    const id = places[pl.id];
-    const count = pl.id === "keyboard" ? keys.length : [...owned].filter((x) => thingById(x).place === pl.id).length;
-    const value = id ? nameOf(pl.id, id) : count ? "Nothing" : "Nothing yet";
+    const value = cap(values[pl.id]);
     return `<li><button type="button" class="glist__row" data-opens="quarters-sheet" data-place="${pl.id}" aria-label="${htmlEscape(`${pl.name}: ${value}`)}">`
       + `<span class="glist__label">${htmlEscape(pl.name)}</span><span class="glist__value">${htmlEscape(value)}</span>`
       + `<span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></button></li>`;
@@ -161,19 +245,15 @@ function paint() {
     return `<li class="glist__row${s.n <= step ? " is-built" : ""}"><span class="glist__label">${s.n}. ${htmlEscape(stepName(kind, s.n))}</span><span class="glist__value">${v}</span></li>`;
   }).join("");
 
-  /* Outside (Q2): after the first run, the kind, the step's style (the
-     field quarters only) and the three places outside. */
+  /* Outside (Q2), as rows: after the first run, the kind, the step's
+     style (the field quarters only) and the three places outside. */
   const outBox = q("[data-quarters-outside-rows]");
   outBox.hidden = !step;
   if (step) {
-    const style = styleOf(p, step);
     const row = (attrs, label, value) => `<li><button type="button" class="glist__row" ${attrs} aria-label="${htmlEscape(`${label}: ${value}`)}"><span class="glist__label">${htmlEscape(label)}</span><span class="glist__value">${htmlEscape(value)}</span><span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></button></li>`;
     const rows = [row('data-opens="quarters-look" data-look="kind"', "Kind", kind.name)];
-    if (kind.id === "field" && STYLE_LIST.some((x) => x.step === step)) rows.push(row('data-opens="quarters-look" data-look="style"', "Outside", style ? style.name : "As built"));
-    for (const pl of OUTSIDE) {
-      const id = places[pl.id], count = [...owned].filter((x) => thingById(x).place === pl.id).length;
-      rows.push(row(`data-opens="quarters-sheet" data-place="${pl.id}"`, pl.name, id ? thingById(id).name : count ? "Nothing" : "Nothing yet"));
-    }
+    if (kind.id === "field" && STYLE_LIST.some((x) => x.step === step)) rows.push(row('data-opens="quarters-look" data-look="style"', "Style", style ? style.name : "As built"));
+    for (const pl of OUTSIDE) rows.push(row(`data-opens="quarters-sheet" data-place="${pl.id}"`, pl.name, cap(values[pl.id])));
     q("[data-quarters-outside-list]").innerHTML = rows.join("");
   }
   if (sheet.open && sheetPlace) paintSheet(sheetPlace);
@@ -182,9 +262,110 @@ function paint() {
 
 /* A thing's name: a quarters thing's, or a keyboard's from the Depot. */
 const nameOf = (place, id) => (place === "keyboard" ? ((itemById(id) || {}).name || "A keyboard") : thingById(id).name);
+/* The control that opened a choice, wherever it is now: the spot in the
+   scene, or the row in List view. */
+const opener = (sel) => [...root.querySelectorAll(sel)].find((e) => e.offsetParent) || null;
+
+/* ---- going in and out ----
+   The door takes the view through it (a short zoom and fade, the site's
+   own timing; at once when the device asks for less motion), and the
+   address says #inside, so the browser's Back steps out again. */
+let view = "outside";
+function doorOrigin() {
+  const d = q("[data-quarters-in]");
+  return d ? `${d.style.getPropertyValue("--x")} ${d.style.getPropertyValue("--y")}` : "50% 70%";
+}
+let moving = null;
+function setView(v, { animate = true, focus = true } = {}) {
+  if (v === view) return;
+  view = v;
+  scene.dataset.view = v;
+  const toIn = v === "inside", to = toIn ? inView : outView, from = toIn ? outView : inView;
+  if (moving) { moving.forEach((a) => a.cancel()); moving = null; }
+  to.hidden = false;
+  outBtn.hidden = !toIn;
+  q("[data-quarters-tools]").hidden = toIn;
+  const done = () => {
+    from.hidden = true;
+    from.style.transformOrigin = to.style.transformOrigin = "";
+    scene.classList.remove("is-moving");
+    if (focus) {
+      const f = toIn ? inView : q("[data-quarters-in]");
+      if (f) f.focus({ preventScroll: true });
+    }
+  };
+  if (!animate || reduced() || typeof to.animate !== "function") return done();
+  const cs = getComputedStyle(document.documentElement);
+  const ms = parseFloat(cs.getPropertyValue("--t-slow")) || 400;
+  const easing = cs.getPropertyValue("--ease").trim() || "ease-out";
+  const origin = doorOrigin();
+  from.style.transformOrigin = to.style.transformOrigin = origin;
+  scene.classList.add("is-moving");
+  const far = [{ transform: "scale(1)", opacity: 1 }, { transform: "scale(2.6)", opacity: 0 }];
+  const near = [{ transform: "scale(.86)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }];
+  const o = { duration: ms, easing, fill: "both" };
+  moving = toIn
+    ? [from.animate(far, o), to.animate(near, o)]
+    : [from.animate([...near].reverse(), o), to.animate([...far].reverse(), o)];
+  const mine = moving;
+  Promise.all(mine.map((a) => a.finished)).then(() => { if (moving === mine) { mine.forEach((a) => a.cancel()); moving = null; done(); } }).catch(() => {});
+}
+const wantView = () => (location.hash === "#inside" ? "inside" : "outside");
+function goIn() {
+  if (location.hash !== "#inside") history.pushState({ quartersInside: 1 }, "", "#inside");
+  setView("inside");
+}
+function goOut() {
+  if (history.state && history.state.quartersInside) { history.back(); return; }
+  history.replaceState(null, "", location.pathname + location.search);
+  setView("outside");
+}
+window.addEventListener("popstate", () => setView(wantView()));
+window.addEventListener("hashchange", () => setView(wantView()));
+outBtn.addEventListener("click", goOut);
+inView.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); goOut(); } });
+
+/* ---- List view: the same choices as plain lists, remembered here ---- */
+const LIST_KEY = "tt:quarters-view";
+const listBtn = q("[data-quarters-listview]");
+function setList(on) {
+  root.classList.toggle("is-list", on);
+  scene.hidden = on;
+  q("[data-quarters-list]").hidden = !on;
+  listBtn.setAttribute("aria-pressed", on ? "true" : "false");
+}
+let listOn = false;
+try { listOn = localStorage.getItem(LIST_KEY) === "list"; } catch {}
+listBtn.addEventListener("click", () => {
+  listOn = !listOn;
+  setList(listOn);
+  try { if (listOn) localStorage.setItem(LIST_KEY, "list"); else localStorage.removeItem(LIST_KEY); } catch {}
+});
+
+/* ---- a choice beside its spot ----
+   On a computer, the choices open beside the spot pressed, as a
+   popover; on a phone, and from a row in List view, as the sheet. */
+const WIDE = "(min-width: 640px)";
+function beside(d, from) {
+  d.classList.remove("is-pop");
+  d.style.removeProperty("--pop-x"); d.style.removeProperty("--pop-y");
+  if (!from || !from.closest("[data-quarters-scene]") || !matchMedia(WIDE).matches) return;
+  d.classList.add("is-pop");
+  requestAnimationFrame(() => {
+    if (!d.open) return;
+    const r = from.getBoundingClientRect(), pw = d.offsetWidth, ph = d.offsetHeight, gap = 12, vw = innerWidth, vh = innerHeight;
+    let x = r.right + gap;
+    if (x + pw > vw - gap) x = r.left - gap - pw;
+    if (x < gap) x = Math.max(gap, Math.min(vw - gap - pw, r.left + r.width / 2 - pw / 2));
+    const y = Math.max(gap, Math.min(vh - gap - ph, r.top + r.height / 2 - ph / 2));
+    d.style.setProperty("--pop-x", `${Math.round(x)}px`);
+    d.style.setProperty("--pop-y", `${Math.round(y)}px`);
+  });
+}
 
 /* ---- the sheet of a place ---- */
 const sheet = document.getElementById("quarters-sheet");
+const nextSheet = document.getElementById("quarters-next-sheet");
 let sheetPlace = "";
 function paintSheet(place) {
   const p = getActive();
@@ -204,16 +385,25 @@ function paintSheet(place) {
     ? `Choose one to stand here. <a href="/you/depot/#depot-sec-q-${place}">The Supply Depot</a> has more.`
     : `You own nothing for this place yet. <a href="/you/depot/#depot-sec-q-${place}">The Supply Depot</a> sells them.`;
 }
-/* The rows are drawn again as you choose, so on closing, the place's
-   own row takes the focus back. */
-sheet.addEventListener("close", () => { const b = sheetPlace && q(`[data-place="${sheetPlace}"]`); if (b) b.focus(); });
+/* The spots and rows are drawn again as you choose, so on closing, the
+   place's own spot or row takes the focus back. */
+let openedFrom = "";
+sheet.addEventListener("close", () => { const b = sheetPlace && opener(`[data-place="${sheetPlace}"]${openedFrom}`); if (b) b.focus(); });
 root.addEventListener("click", (e) => {
+  const inn = e.target.closest("[data-quarters-in]");
+  if (inn) { goIn(); return; }
   const b = e.target.closest("[data-place]");
-  if (b) paintSheet(b.dataset.place);
+  if (b) { openedFrom = b.classList.contains("qspot") ? ".qspot" : ".glist__row"; paintSheet(b.dataset.place); beside(sheet, b); }
+  const sc = e.target.closest("[data-quarters-scaffold]");
+  if (sc) beside(nextSheet, sc);
+  const lk = e.target.closest("[data-look]");
+  if (lk) beside(look, lk);
   const build = e.target.closest("[data-quarters-build]");
-  if (build && !build.disabled && !busy) doBuild();
+  if (build && !build.disabled && !busy) doBuild(build);
 });
-async function doBuild() {
+for (const d of [sheet, nextSheet]) d.addEventListener("close", () => d.classList.remove("is-pop"));
+async function doBuild(from) {
+  const inPop = !!from.closest("dialog");
   const p = getActive(), nx = p && nextOf(p, balanceNow());
   let r;
   if (purse && nx) {
@@ -228,13 +418,22 @@ async function doBuild() {
     }
   } else r = buildNext();
   const kind = kindOf(getActive());
-  if (r.ok) say(`Built: the ${stepName(kind, r.step.n)}. ${n(r.balance)} GuerillaCoin left.`);
-  else if (r.reason === "short") say("Not enough coins for that yet. Missions, achievements, and supply drops earn more.");
-  else if (r.reason === "needs") say("That step still needs practice first.");
-  else if (r.reason === "service") say(`${r.text} Nothing was spent.`);
-  else say("This browser could not save that, so nothing was spent. Try again.");
+  let msg;
+  if (r.ok) msg = `Built: the ${stepName(kind, r.step.n)}. ${n(r.balance)} GuerillaCoin left.`;
+  else if (r.reason === "short") msg = "Not enough coins for that yet. Missions, achievements, and supply drops earn more.";
+  else if (r.reason === "needs") msg = "That step still needs practice first.";
+  else if (r.reason === "service") msg = `${r.text} Nothing was spent.`;
+  else msg = "This browser could not save that, so nothing was spent. Try again.";
+  say(msg);
   paint();
-  const f = q("[data-quarters-build]") || q("[data-quarters-places] button");
+  if (inPop && nextSheet.open) {
+    q("[data-quarters-next-pop-note]").textContent = msg;
+    const f = nextSheet.querySelector("[data-quarters-build]") || nextSheet.querySelector("[data-closes]");
+    if (f) f.focus();
+    return;
+  }
+  if (inPop) { const d = q("[data-quarters-in]"); if (d) d.focus(); return; }
+  const f = q("[data-quarters-next] [data-quarters-build]") || q("[data-quarters-places] button");
   if (f) f.focus();
 }
 sheet.addEventListener("change", (e) => {
@@ -256,6 +455,7 @@ sheet.addEventListener("change", (e) => {
    the Supply Depot beside the gear, or the achievement that earns it
    (decision 54). */
 const look = document.getElementById("quarters-look");
+look.addEventListener("close", () => look.classList.remove("is-pop"));
 let lookWhat = "";
 const GRADE = { standard: "Standard", rare: "Rare", unique: "Unique", revolutionary: "Revolutionary" };
 function lookArt(x, step, band) {
@@ -299,14 +499,17 @@ look.addEventListener("change", (e) => {
   look.querySelector("[data-quarters-look-note]").textContent = msg;
   paint();
 });
-look.addEventListener("close", () => { const b = lookWhat && root.querySelector(`[data-look="${lookWhat}"]`); if (b) b.focus(); });
+look.addEventListener("close", () => { const b = lookWhat && opener(`[data-look="${lookWhat}"]`); if (b) b.focus(); });
 
 if (root) {
-  paint();
+  setList(listOn);
   let raf = 0;
   const again = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); };
+  sky = livingSky({ scene, outView, inView, tokens: VARS.light, clock: clockFrom(location.search), onChange: again });
+  paint();
+  setView(wantView(), { animate: false, focus: false });
   for (const ev of ["gt:synced", "storage", "gt:picture", QUARTERS_EVENT]) window.addEventListener(ev, again);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") again(); });
   let width = 0;
-  new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (Math.abs(w - width) > 24) { width = w; again(); } }).observe(q("[data-quarters-art]"));
+  new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (Math.abs(w - width) > 24) { width = w; again(); } }).observe(scene);
 }

@@ -19,6 +19,14 @@
      F. Reduced motion: nothing in a drawing moves.
      G. At 360 px every row, label, button and caption shows all its
         words, wrapping rather than cut off.
+   The living sky (QW2, quarters/sky.js):
+     I. Node: the moon's phase on published dates, counted here again
+        from a known new moon and the synodic month; dawn, day, dusk and
+        night at their hours on a fixed date in a fixed time zone.
+     J. Browser: the sky at four hours (?qtime, ?qdate), the moon's phase
+        on three dates, the window's sky inside at night, a shooting star
+        at night, motion paused while the page is hidden or the scene
+        is off screen, and a still frame with reduced motion.
 
    Run: node scripts/check-quarters.mjs
         BASE_URL=http://127.0.0.1:8880 node scripts/check-quarters.mjs */
@@ -173,6 +181,45 @@ if (existsSync(join(SITE, "index.html"))) {
   }
 }
 
+/* ---------------------------------------------------------------- I */
+console.log("\n## I. The living sky, in node");
+const SKY = await import("../src/assets/js/quarters/sky.js");
+/* The moon counted here again, not with the page's code: the age in
+   days since the new moon of January 6, 2000, 18:14 UTC, over the mean
+   synodic month, and its lit part. */
+const SYN = 29.530588853, REF = Date.UTC(2000, 0, 6, 18, 14);
+const ageAt = (ms) => ((((ms - REF) / 864e5) % SYN) + SYN) % SYN;
+const litAt = (ms) => (1 - Math.cos((2 * Math.PI * ageAt(ms)) / SYN)) / 2;
+/* Published moments (UTC): the full moon of December 4, 2025, 23:14,
+   the new moon of December 20, 2025, 01:43, and the first quarter of
+   November 28, 2025, 06:59. */
+const MOONS = [
+  { name: "full moon", ms: Date.UTC(2025, 11, 4, 23, 14), ok: (l) => l > 0.97 },
+  { name: "new moon", ms: Date.UTC(2025, 11, 20, 1, 43), ok: (l) => l < 0.03 },
+  { name: "first quarter", ms: Date.UTC(2025, 10, 28, 6, 59), ok: (l) => l > 0.38 && l < 0.62 },
+];
+for (const m of MOONS) {
+  const mine = litAt(m.ms), page = SKY.moonPhase(new Date(m.ms));
+  chk(m.ok(mine) && Math.abs(page.lit - mine) < 1e-9 && page.name === m.name && (m.name !== "first quarter" || page.waxing), `the moon on ${new Date(m.ms).toISOString().slice(0, 16)} UTC: ${m.name} (${(mine * 100).toFixed(1)} percent lit)`, `${page.name} ${page.lit}`);
+}
+chk(SKY.SYNODIC === SYN, "the page counts the synodic month as 29.530588853 days");
+/* The hours, in New York on December 25, 2026 (40 degrees north by the
+   clock's summer time; noon at 12:00 standard time). */
+const TZ0 = process.env.TZ;
+process.env.TZ = "America/New_York";
+const XMAS = (h, m) => new Date(2026, 11, 25, h, m);
+const sunNY = SKY.sunTimes(XMAS(12, 0));
+const HOURS = [["dawn", "07:20"], ["day", "12:00"], ["dusk", "16:40"], ["night", "21:30"]];
+const nodeSky = Object.fromEntries(HOURS.map(([want, t]) => [want, SKY.skyAt(XMAS(+t.slice(0, 2), +t.slice(3)))]));
+chk(sunNY.hemi === "north" && Math.abs(sunNY.rise - 442) < 15 && Math.abs(sunNY.set - 998) < 15, `New York on December 25: sunrise ${Math.floor(sunNY.rise / 60)}:${String(Math.round(sunNY.rise % 60)).padStart(2, "0")}, sunset ${Math.floor(sunNY.set / 60)}:${String(Math.round(sunNY.set % 60)).padStart(2, "0")} (published 7:17 and 4:35)`, JSON.stringify(sunNY));
+chk(HOURS.every(([want]) => nodeSky[want].phase === want), `dawn, day, dusk and night at ${HOURS.map((h) => h[1]).join(", ")}`, HOURS.map(([w]) => nodeSky[w].phase).join());
+chk(nodeSky.day.moon.show === 0 && nodeSky.night.light === 0 && nodeSky.day.light === 1 && nodeSky.dawn.light > 0 && nodeSky.dawn.light < 1, "the moon is gone by day; the light blends at dawn");
+chk(nodeSky.night.season === "winter" && SKY.seasonOf(new Date(2026, 9, 10), "north") === "autumn" && SKY.seasonOf(new Date(2026, 11, 25), "south") === "summer", "the season by month and half of the world");
+const sum = SKY.sunTimes(new Date(2026, 5, 21, 12));
+chk(sum.set - sum.rise > nodeSky.day.set - nodeSky.day.rise + 300 && sum.noon === 780, "a June day is five hours longer, its noon at 13:00 summer time");
+if (TZ0 === undefined) delete process.env.TZ; else process.env.TZ = TZ0;
+chk(SKY.clockFrom("?qtime=21:30&qdate=2026-12-25").getHours() === 21 && SKY.clockFrom("") === null && SKY.clockFrom("?qtime=nope") === null, "?qtime and ?qdate set the clock, and nothing else does");
+
 /* ---------------------------------------------------------------- D-G */
 if (B && built) {
   console.log(`\n## D to G. In a browser (accounts ${API ? "on, against a stand-in service" : "off"})`);
@@ -202,8 +249,8 @@ if (B && built) {
       });
     }, { own, achievements });
   }
-  async function open(path, { width = 390, theme = "light", reduced = false, seedWith = {}, reseed = true } = {}) {
-    const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference" });
+  async function open(path, { width = 390, theme = "light", reduced = false, seedWith = {}, reseed = true, tz = undefined } = {}) {
+    const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference", ...(tz ? { timezoneId: tz } : {}) });
     await ctx.addInitScript((th) => { try { localStorage.setItem("tt:theme", th); } catch {} }, theme);
     const p = await ctx.newPage();
     p.on("pageerror", (e) => errors.push(`${path}: ${String(e).slice(0, 200)}`));
@@ -232,28 +279,31 @@ if (B && built) {
   for (const theme of ["light", "dark"]) for (const width of [390, 1280]) {
     const where = `${theme}, ${width} px`;
     const { ctx, p } = await open("/you/quarters/", { width, theme });
-    await p.waitForSelector(".quarters-room__svg", { timeout: 10000 }).catch(() => {});
+    await p.waitForSelector(".quarters-room__svg", { state: "attached", timeout: 10000 }).catch(() => {});
     const label = await p.locator(".quarters-room__svg").getAttribute("aria-label").catch(() => "");
     chk(/^Your quarters, the Tent\./.test(label || ""), `${where}: the room is drawn and named`, label);
     chk((await stepText(p)) === "Step 1 of 5: Tent", `${where}: its step under it`);
     chk(await p.locator(".quarters-outside__svg").count() === 1, `${where}: the quarters from outside`);
     const rows = await p.locator("[data-quarters-places] button").count();
     chk(rows === 9, `${where}: the nine places of the room, the desk's Keyboard among them`, rows);
-    chk(await p.locator("[data-quarters-outside-list] button").count() === 5 && await p.locator('[data-look="kind"]').count() === 1, `${where}: outside, the Kind, Outside, Door, Roof and Yard rows`);
+    chk(await p.locator("[data-quarters-outside-list] button").count() === 5 && await p.locator('.qscene [data-look="kind"]').count() === 1, `${where}: outside, the Kind, Outside, Door, Roof and Yard rows`);
     const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     chk(over <= 0, `${where}: nothing runs off the page sideways`, over);
     if (theme === "light" && width === 390) {
-      const build = p.locator("[data-quarters-build]");
-      chk(!(await build.isDisabled()), "Build the Hut is ready: coins and Ten days of practice");
+      await p.locator("[data-quarters-scaffold]").click();
+      await p.waitForSelector("#quarters-next-sheet[open]", { timeout: 3000 }).catch(() => {});
+      const build = p.locator("#quarters-next-sheet [data-quarters-build]");
+      chk(!(await build.isDisabled()), "the scaffolding opens the next step: Build the Hut is ready, coins and Ten days of practice");
       await build.click();
       await p.waitForTimeout(150);
       chk((await stepText(p)) === "Step 2 of 5: Hut" && /^Built: the Hut\./.test(await p.locator("#quarters-status").textContent()), "Build the Hut: step 2, and the page says so");
       await p.reload({ waitUntil: "load" });
-      await p.waitForSelector(".quarters-room__svg");
+      await p.waitForSelector(".quarters-room__svg", { state: "attached" });
       chk((await stepText(p)) === "Step 2 of 5: Hut", "the Hut stays after a reload");
       chk(await p.locator(".quarters-room__svg svg").count() >= 1, "your own picture hangs on the wall from the Hut up");
       /* Q2: buy a kind and live in it. */
-      await p.locator('[data-look="kind"]').click();
+      await p.keyboard.press("Escape");
+      await p.locator('.qscene [data-look="kind"]').click();
       await p.waitForTimeout(100);
       chk(await p.locator("#quarters-look[open]").count() === 1 && await p.locator('#quarters-look input[value="field"]:checked').count() === 1 && /Earned with Triple digits/.test(await p.locator("#quarters-look").textContent()), "the Kind row opens every kind: the field quarters yours, the Airship earned");
       const kinds = await p.evaluate(() => [...document.querySelectorAll("#quarters-look .quarters-look")].map((r) => {
@@ -272,10 +322,10 @@ if (B && built) {
       await p.waitForTimeout(150);
       chk(/^Bought: Treehouse village\./.test(await p.locator("#depot-status").textContent()), "buy the Treehouse village in the Depot", await p.locator("#depot-status").textContent());
       await p.goto(`${B}/you/quarters/`, { waitUntil: "load" });
-      await p.waitForSelector(".quarters-room__svg");
+      await p.waitForSelector(".quarters-room__svg", { state: "attached" });
       chk((await stepText(p)) === "Step 2 of 5: Tree hut", "the Hut becomes the Tree hut, every step kept");
       await p.reload({ waitUntil: "load" });
-      await p.waitForSelector(".quarters-room__svg");
+      await p.waitForSelector(".quarters-room__svg", { state: "attached" });
       chk((await stepText(p)) === "Step 2 of 5: Tree hut" && /Tree hut/.test(await p.locator(".quarters-outside__svg").getAttribute("aria-label")), "the kind stays, inside and out");
     }
     await ctx.close();
@@ -304,22 +354,24 @@ if (B && built) {
     const after = Number((await p.locator("[data-depot-balance]").textContent()).replace(/,/g, ""));
     chk(after === before - 50 && /^Bought: bamboo shelf\./.test(await p.locator("#depot-status").textContent()) && await p.locator("#item-q-shelf-bamboo[data-owned]").count() === 1, "buying the Bamboo shelf spends 50 and marks it owned", `${before} ${after}`);
     await p.goto(`${B}/you/quarters/`, { waitUntil: "load" });
-    await p.waitForSelector(".quarters-room__svg");
-    const row = p.locator('[data-place="shelf"]');
+    await p.waitForSelector(".quarters-room__svg", { state: "attached" });
+    await p.locator("[data-quarters-in]").click();
+    await p.waitForSelector('.qspot[data-place="shelf"]', { state: "visible", timeout: 3000 }).catch(() => {});
+    const row = p.locator('.qspot[data-place="shelf"]');
     await row.focus();
     await p.keyboard.press("Enter");
     await p.waitForTimeout(100);
-    chk(await p.locator("#quarters-sheet[open]").count() === 1, "Enter on the Trophy shelf row opens its sheet");
+    chk(await p.locator("#quarters-sheet[open]").count() === 1, "Enter on the Trophy shelf's spot in the room opens its choices");
     const radio = p.locator('#quarters-sheet input[value="shelf-bamboo"]');
     chk(await radio.count() === 1, "the sheet offers the shelf you own");
     await radio.focus();
     await p.keyboard.press("Space");
     await p.waitForTimeout(150);
     const lab = await p.locator(".quarters-room__svg").getAttribute("aria-label");
-    chk(/In it: bamboo shelf\./.test(lab) && (await p.locator('[data-place="shelf"] .glist__value').textContent()) === "Bamboo shelf", "placed: the room and the row say so", lab);
+    chk(/In it: bamboo shelf\./.test(lab) && (await p.locator('.glist__row[data-place="shelf"] .glist__value').textContent()) === "Bamboo shelf" && (await p.locator('.qspot[data-place="shelf"]').textContent()) === "Trophy shelf: bamboo shelf", "placed: the room, its spot and the row say so", lab);
     await p.keyboard.press("Escape");
     await p.waitForTimeout(100);
-    chk(await p.evaluate(() => document.activeElement && document.activeElement.dataset.place === "shelf"), "Escape gives the focus back to the row");
+    chk(await p.evaluate(() => document.activeElement && document.activeElement.dataset.place === "shelf" && document.activeElement.classList.contains("qspot")), "Escape gives the focus back to the spot");
     /* Every control has a name a screen reader can say. */
     const unnamed = await p.evaluate(() => [...document.querySelectorAll("main button, main a, main input")].filter((e) => e.offsetParent || e.closest("dialog[open]")).filter((e) => {
       const n = (e.getAttribute("aria-label") || (e.labels && e.labels[0] && e.labels[0].textContent) || e.textContent || "").trim();
@@ -346,7 +398,7 @@ if (B && built) {
      past the page. */
   {
     const { ctx, p } = await open("/you/quarters/", { width: 360, seedWith: { own: ["q:wall-wheel"] } });
-    await p.waitForSelector(".quarters-room__svg");
+    await p.waitForSelector(".quarters-room__svg", { state: "attached" });
     const cut = await p.evaluate(() => {
       const els = [...document.querySelectorAll("main .glist__label, main .glist__value, main .btn, main figcaption, main .you-title, main h1, main h2")].filter((e) => e.offsetParent);
       return els.filter((e) => { const cs = getComputedStyle(e); return cs.textOverflow === "ellipsis" || e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > document.documentElement.clientWidth + 1; }).map((e) => e.textContent.trim().slice(0, 60));
@@ -355,6 +407,177 @@ if (B && built) {
     await ctx.close();
   }
 
+
+  /* H. The scene is the page (QW1; the owner, November 29, 2026): the
+     outside first, its door a button into the room (#inside), and Back
+     out again; a button over each place, lined up with the drawing at
+     every width and in both themes; the choices beside the spot on a
+     computer and as a sheet on a phone; List view, remembered; the
+     keyboard's path; and no motion when the device asks for less. */
+  const aligned = (p, sel) => p.evaluate((sel) => {
+    const view = document.querySelector(sel), svg = view.querySelector(".qscene__art svg"), stage = view.closest(".qscene__stage");
+    const sr = svg.getBoundingClientRect(), st = stage.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+    const bad = [];
+    if (Math.abs(sr.width - st.width) > 1 || Math.abs(sr.height - st.height) > 1) bad.push(`drawing ${sr.width}x${sr.height} in a stage ${st.width}x${st.height}`);
+    const spots = [...view.querySelectorAll(".qspot")];
+    for (const b of spots) {
+      const r = b.getBoundingClientRect();
+      const ux = ((r.left + r.width / 2 - sr.left) / sr.width) * vb.width, uy = ((r.top + r.height / 2 - sr.top) / sr.height) * vb.height;
+      if (Math.abs(ux - Number(b.dataset.cx)) > 0.6 || Math.abs(uy - Number(b.dataset.cy)) > 0.6) bad.push(`${b.textContent} off by ${(ux - b.dataset.cx).toFixed(1)},${(uy - b.dataset.cy).toFixed(1)}`);
+      if (r.width < 43.5 || r.height < 43.5) bad.push(`${b.textContent} ${r.width}x${r.height}`);
+      if (!b.textContent.trim()) bad.push("a spot with no name");
+    }
+    return { n: spots.length, bad, names: spots.map((b) => b.textContent) };
+  }, sel);
+  for (const theme of ["light", "dark"]) for (const width of [320, 390, 768, 1440]) {
+    const where = `${theme}, ${width} px`;
+    const { ctx, p } = await open("/you/quarters/", { width, theme });
+    await p.waitForSelector(".quarters-outside__svg", { timeout: 10000 }).catch(() => {});
+    const first = await p.evaluate(() => ({ out: !document.querySelector("[data-quarters-outside]").hidden, inn: !document.querySelector("[data-quarters-room]").hidden, list: !document.querySelector("[data-quarters-list]").hidden, top: document.querySelector(".qscene").getBoundingClientRect().top }));
+    chk(first.out && !first.inn && !first.list && first.top < 400, `${where}: the page opens on the outside, near the top, with no list above it`, JSON.stringify(first));
+    const o = await aligned(p, "[data-quarters-outside]");
+    chk(!o.bad.length && o.names.some((x) => x === "Go inside the Tent") && o.names.some((x) => /^Hut: [\d,]+ of 250 coins, ten days of practice earned$/.test(x)) && ["Door", "Roof", "Yard"].every((k) => o.names.some((x) => x.startsWith(`${k}: `))), `${where}: outside, the door, the Door, Roof and Yard, and the scaffolding are named buttons on their places, 44 px at least`, o.bad.concat(o.names).join(" | "));
+    await p.locator("[data-quarters-in]").click();
+    await p.waitForTimeout(700);
+    const i = await aligned(p, "[data-quarters-room]");
+    const st = await p.evaluate(() => ({ hash: location.hash, out: !document.querySelector("[data-quarters-outside]").hidden, inn: !document.querySelector("[data-quarters-room]").hidden }));
+    chk(st.hash === "#inside" && st.inn && !st.out, `${where}: the door takes you inside, and the address says #inside`, JSON.stringify(st));
+    chk(i.n === 9 && !i.bad.length && Q.PLACES.every((pl) => i.names.some((x) => x.startsWith(`${pl.name}: `))), `${where}: inside, a named button over each of the nine places, lined up with the drawing`, i.bad.concat(i.names).join(" | "));
+    if (theme === "light" && width === 1440) {
+      await p.locator('.qspot[data-place="desk"]').click();
+      await p.waitForTimeout(250);
+      const pop = await p.evaluate(() => { const d = document.getElementById("quarters-sheet"), r = d.getBoundingClientRect(), s = document.querySelector('.qspot[data-place="desk"]').getBoundingClientRect(); return { pop: d.open && d.classList.contains("is-pop"), beside: r.left >= s.right - 1 || r.right <= s.left + 1, inView: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, link: !!d.querySelector('a[href="/you/depot/#depot-sec-q-desk"]') }; });
+      chk(pop.pop && pop.beside && pop.inView && pop.link, "on a computer the desk's choices open beside its spot, with the Depot's desk section a link away", JSON.stringify(pop));
+      await p.keyboard.press("Escape");
+      await p.goBack();
+      await p.waitForTimeout(700);
+      const back = await p.evaluate(() => ({ hash: location.hash, out: !document.querySelector("[data-quarters-outside]").hidden, inn: !document.querySelector("[data-quarters-room]").hidden }));
+      chk(back.hash === "" && back.out && !back.inn, "the browser's Back steps outside", JSON.stringify(back));
+    }
+    if (theme === "light" && width === 390) {
+      await p.locator('.qspot[data-place="pet"]').click();
+      await p.waitForTimeout(250);
+      const sh = await p.evaluate(() => { const d = document.getElementById("quarters-sheet"), r = d.getBoundingClientRect(); return { open: d.open, pop: d.classList.contains("is-pop"), bottom: Math.abs(r.bottom - innerHeight) <= 2 }; });
+      chk(sh.open && !sh.pop && sh.bottom, "on a phone the choices rise as a sheet", JSON.stringify(sh));
+      await p.keyboard.press("Escape");
+      await p.locator("[data-quarters-out]").click();
+      await p.waitForTimeout(700);
+      chk(await p.evaluate(() => location.hash === "" && !document.querySelector("[data-quarters-outside]").hidden), "Step outside brings the view out again");
+      /* The keyboard's path: Enter on the door, Tab through the room in
+         the order it is read, Escape out to the door. */
+      await p.locator("[data-quarters-in]").focus();
+      await p.keyboard.press("Enter");
+      await p.waitForTimeout(700);
+      const order = [];
+      chk(await p.evaluate(() => document.activeElement === document.querySelector("[data-quarters-room]")), "Enter on the door goes in, the focus on the room");
+      for (let k = 0; k < 10; k++) { await p.keyboard.press("Tab"); order.push(await p.evaluate(() => document.activeElement.dataset.place || (document.activeElement.matches("[data-quarters-out]") ? "out" : document.activeElement.tagName))); }
+      chk(JSON.stringify(order) === JSON.stringify(["window", "light", "wall", "shelf", "library", "desk", "keyboard", "floor", "pet", "out"]), "Tab goes through the room top to bottom, then Step outside", order.join(","));
+      const ring = await p.evaluate(() => { const b = document.querySelector('.qspot[data-place="desk"]'); b.focus(); const cs = getComputedStyle(b); return cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) >= 2; });
+      chk(ring, "a spot in focus shows a ring");
+      await p.keyboard.press("Escape");
+      await p.waitForTimeout(700);
+      chk(await p.evaluate(() => !document.querySelector("[data-quarters-outside]").hidden && document.activeElement && document.activeElement.matches("[data-quarters-in]")), "Escape steps outside, the focus back on the door");
+      /* List view, remembered in this browser. */
+      await p.locator("[data-quarters-listview]").click();
+      const lv = async () => p.evaluate(() => ({ pressed: document.querySelector("[data-quarters-listview]").getAttribute("aria-pressed"), scene: !document.querySelector("[data-quarters-scene]").hidden, list: !document.querySelector("[data-quarters-list]").hidden, rows: [...document.querySelectorAll("[data-quarters-places] button")].filter((b) => b.offsetParent).length }));
+      const a = await lv();
+      await p.reload({ waitUntil: "load" });
+      await p.waitForTimeout(300);
+      const b2 = await lv();
+      chk(a.pressed === "true" && !a.scene && a.list && a.rows === 9 && JSON.stringify(a) === JSON.stringify(b2), "List view shows the same nine places as rows, and stays after a reload", JSON.stringify([a, b2]));
+      await p.locator("[data-quarters-listview]").click();
+      chk((await lv()).scene, "List view off brings the scene back");
+    }
+    await ctx.close();
+  }
+  {
+    const { ctx, p } = await open("/you/quarters/", { width: 390, reduced: true });
+    await p.waitForSelector(".quarters-outside__svg", { timeout: 10000 }).catch(() => {});
+    await p.locator("[data-quarters-in]").click();
+    const r = await p.evaluate(() => ({ inn: !document.querySelector("[data-quarters-room]").hidden, out: !document.querySelector("[data-quarters-outside]").hidden, anims: document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest(".qscene")).length }));
+    chk(r.inn && !r.out && r.anims === 0, "with reduced motion the door goes in at once, with nothing moving", JSON.stringify(r));
+    await ctx.close();
+  }
+
+  /* J. The living sky. */
+  console.log("\n## J. The living sky, in a browser");
+  const skyState = (p) => p.evaluate(() => {
+    const sc = document.querySelector("[data-quarters-scene]"), L = document.querySelector(".qsky");
+    const op = (sel) => { const e = L && L.querySelector(sel); return e ? +getComputedStyle(e).opacity : -1; };
+    const hidden = document.querySelector("[data-quarters-outside] svg [data-sky]");
+    const anims = document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest(".qscene"));
+    return {
+      sky: sc.dataset.sky, moon: sc.dataset.moon, lit: +sc.dataset.moonLit, up: sc.dataset.moonUp,
+      layer: !!L && !L.hidden && getComputedStyle(L).display !== "none", bg: L ? L.style.background : "",
+      stars: op(".qsky__stars"), sun: op("[data-sky-sun]"), moonOp: op("[data-sky-moon]"),
+      artSkyHidden: !!hidden && getComputedStyle(hidden).display === "none",
+      label: (document.querySelector(".quarters-outside__svg") || { getAttribute: () => "" }).getAttribute("aria-label"),
+      running: anims.filter((a) => a.playState === "running").length, all: anims.length,
+      transitions: L ? getComputedStyle(L.querySelector(".qsky__track")).transitionDuration : "",
+    };
+  });
+  const NY = "America/New_York";
+  for (const theme of ["light", "dark"]) for (const [want, t] of HOURS) {
+    const { ctx, p } = await open(`/you/quarters/?qdate=2026-12-25&qtime=${t}`, { width: theme === "light" ? 390 : 1280, theme, tz: NY });
+    await p.waitForSelector(".quarters-outside__svg", { timeout: 10000 }).catch(() => {});
+    await p.waitForTimeout(150);
+    const s2 = await skyState(p), n2 = nodeSky[want];
+    const where = `${theme}, December 25 at ${t}`;
+    chk(s2.layer && s2.artSkyHidden && s2.sky === want && /color-mix/.test(s2.bg), `${where}: the sky is ${want}, drawn behind the scene from the theme's paper`, JSON.stringify(s2));
+    const lightOk = want === "day" ? s2.stars < 0.02 && s2.sun > 0.9 && s2.moonOp === 0 : want === "night" ? s2.stars > 0.98 && s2.sun === 0 : s2.stars < 0.9;
+    chk(lightOk && s2.moon === n2.moon.name && Math.abs(s2.lit - n2.moon.lit) < 0.002 && (want !== "night" || (n2.moon.up && s2.moonOp > 0.9)), `${where}: stars ${s2.stars.toFixed(2)}, sun ${s2.sun.toFixed(2)}, the ${s2.moon} ${s2.moonOp > 0 ? "up" : "not shown"}`, JSON.stringify(s2));
+    chk(new RegExp(`, ${({ dawn: "at dawn", day: "by day", dusk: "at dusk", night: "at night" })[want]}`).test(s2.label) && /snow on the ground/.test(s2.label), `${where}: the outside's name says the hour and the snow`, s2.label);
+    if (want === "night" && theme === "light") {
+      chk(s2.running > 20, `${where}: the stars twinkle (${s2.running} running)`);
+      /* Hidden: everything in the scene stops, and starts again. */
+      await p.evaluate(() => { Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" }); document.dispatchEvent(new Event("visibilitychange")); });
+      const hid = await skyState(p);
+      await p.evaluate(() => { Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "visible" }); document.dispatchEvent(new Event("visibilitychange")); });
+      const back = await skyState(p);
+      chk(hid.running === 0 && hid.all > 20 && back.running > 20, `while the page is hidden nothing moves (${hid.all} paused), and it moves again on return`, JSON.stringify([hid.running, back.running]));
+      /* Off screen: the same. */
+      await p.evaluate(() => { document.body.style.paddingBottom = "4000px"; scrollTo(0, 3500); });
+      await p.waitForTimeout(400);
+      const away = await skyState(p);
+      await p.evaluate(() => scrollTo(0, 0));
+      await p.waitForTimeout(400);
+      const near = await skyState(p);
+      chk(away.running === 0 && near.running > 20, "while the scene is off screen nothing moves, and it moves again in view", JSON.stringify([away.running, near.running]));
+      /* A shooting star, now and then: the first within half a minute. */
+      const shot = await p.waitForSelector(".qsky__shoot", { state: "attached", timeout: 30000 }).then(() => true).catch(() => false);
+      chk(shot, "a shooting star crosses the night sky within half a minute");
+    }
+    await ctx.close();
+  }
+  /* The moon's phase on three dates, against the count above. */
+  for (const m of MOONS) {
+    const d = new Date(m.ms);
+    const iso = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
+    const hm = `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+    const { ctx, p } = await open(`/you/quarters/?qdate=${iso}&qtime=${hm}`, { width: 390, tz: "UTC", reseed: false });
+    await p.waitForSelector(".quarters-outside__svg", { timeout: 10000 }).catch(() => {});
+    const s3 = await skyState(p);
+    chk(s3.moon === m.name && Math.abs(s3.lit - litAt(m.ms)) < 0.002, `the page's moon on ${iso}: ${s3.moon}, ${(s3.lit * 100).toFixed(1)} percent lit`, JSON.stringify(s3));
+    await ctx.close();
+  }
+  /* Inside at night: the window shows the hour's sky; with less motion,
+     a still frame, the right moon, nothing moving. */
+  for (const reduced of [false, true]) {
+    const { ctx, p } = await open("/you/quarters/?qdate=2026-12-25&qtime=21:30#inside", { width: 390, reduced, tz: NY, seedWith: { own: ["q:step-2", "q:step-3", "q:pet-cat"] } });
+    await p.evaluate(async () => { const m = await import("/assets/js/social/my-quarters.js"); m.placeThing("pet", "pet-cat"); });
+    await p.waitForTimeout(250);
+    const w = await p.evaluate(() => { const h = document.querySelector("[data-quarters-room] [data-window-sky]"); return { stars: h ? h.querySelectorAll("circle").length : -1, moon: !!(h && h.querySelector("[data-window-moon]")), book: !!document.querySelector("[data-quarters-room] .page-turn"), pet: !!document.querySelector("[data-quarters-room] .breathe"), glow: getComputedStyle(document.querySelector("[data-quarters-room] svg")).getPropertyValue("--qs-glow").trim() }; });
+    const s4 = await skyState(p);
+    if (!reduced) chk(w.stars >= 8 && w.moon && w.book && w.pet && +w.glow > 1.2 && s4.running > 0, "inside at night: the window has the stars and the moon, the lights glow larger, the book and the pet move", JSON.stringify({ ...w, running: s4.running }));
+    else {
+      await p.locator("[data-quarters-out]").click();
+      await p.waitForTimeout(200);
+      const s5 = await skyState(p);
+      await p.waitForTimeout(1200);
+      chk(s5.sky === "night" && s5.moon === nodeSky.night.moon.name && s5.moonOp > 0.9 && w.stars >= 8 && s5.all === 0 && s5.transitions === "0s" && !(await p.locator(".qsky__shoot").count()), "with reduced motion: a still frame of the night, the right moon, nothing moving, no shooting star", JSON.stringify(s5));
+    }
+    await ctx.close();
+  }
   chk(!errors.length, "no page or console errors", errors.slice(0, 5).join(" | "));
   await browser.close();
 } else if (!B) console.log("\n(no BASE_URL: the browser checks D to G are skipped)");

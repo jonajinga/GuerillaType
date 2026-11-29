@@ -1,7 +1,56 @@
-/* Your quarters (src/you-quarters.njk; plans/quarters.md, phase Q1): the
-   room large, its step under it, then grouped lists, then the field
-   quarters from outside. The drawings' own tokens and motion are
-   quarters-art.css, written by scripts/quarters-art.mjs. */
+/* Your quarters (src/you-quarters.njk; plans/quarters.md, Q1 and QW1):
+   the scene is the page. A small title, then the outside, as wide as the
+   window allows while it still fits the screen, and inside it the room
+   the door leads to; buttons over the places of each; List view's
+   grouped lists for anyone who prefers them. The drawings' own tokens
+   and motion are quarters-art.css, written by scripts/quarters-art.mjs.
+   The room (400 by 250) and the outside (240 by 150) are both 8 by 5,
+   so they share one stage and a spot's place in percent is the same on
+   the drawing at every width. */
+.you-page.quarters-page{--page-col:72rem;max-width:max(34rem, min(72rem, calc((100svh - 14rem) * 1.6)))}
+.quarters-page .page-title{margin-bottom:var(--space-3)}
+.quarters-page .ap-title .page-title__heading{font-size:var(--fs-600)}
+.quarters-page .page-title__actions .btn{white-space:nowrap}
+.quarters-page .quarters-listview{min-height:44px}
+.quarters-listview[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0)}
+.quarters-list,.quarters-page > .you-notice{max-width:34rem;margin-inline:auto}
+.qscene{margin:0 0 var(--space-5)}
+.qscene__stage{position:relative;width:100%;aspect-ratio:8/5;border-radius:var(--radius);overflow:hidden;background:var(--bg-1);isolation:isolate}
+.qscene__view{position:absolute;inset:0;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.qscene__view:focus{outline:none}
+.qscene__art{position:absolute;inset:0;line-height:0}
+.qscene__art svg{display:block;width:100%;height:100%}
+.qscene__spots{position:absolute;inset:0}
+.qscene.is-moving{pointer-events:none}
+/* A spot: the place's whole box, at least 44 px each way, with a dot at
+   its middle so a touch screen shows where to press, and its name as a
+   tag on hover and focus. */
+.qspot{position:absolute;left:var(--x);top:var(--y);width:max(44px, var(--w));height:max(44px, var(--h));transform:translate(-50%,-50%);margin:0;padding:0;border:0;border-radius:12px;background:transparent;color:var(--fg-0);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.qspot::before{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--bg-0);box-shadow:0 0 0 2px var(--fg-0),0 1px 4px rgba(0,0,0,.35)}
+.qspot:hover{background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+.qspot:focus-visible{outline:3px solid var(--focus);outline-offset:1px;background:rgba(255,255,255,.14)}
+.qspot__tag{position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);max-width:min(18rem, 80vw);padding:4px 10px;border-radius:999px;background:var(--fg-0);color:var(--bg-0);font-family:var(--font-sans);font-size:var(--fs-150);font-weight:var(--fw-semibold);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:clip;pointer-events:none;opacity:0;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.qspot[data-up] .qspot__tag{top:auto;bottom:calc(100% + 4px)}
+.qspot[data-edge="l"] .qspot__tag{left:0;transform:none}
+.qspot[data-edge="r"] .qspot__tag{left:auto;right:0;transform:none}
+.qspot:hover .qspot__tag,.qspot:focus-visible .qspot__tag,.qspot--door .qspot__tag{opacity:1}
+/* The way in: its tag always shows, so the first thing to do is plain. */
+.qspot--door::before{background:var(--fg-0);box-shadow:0 0 0 2px var(--bg-0),0 1px 4px rgba(0,0,0,.35)}
+.qspot--next .qspot__tag{white-space:normal;width:max-content;max-width:min(16rem, 70vw);text-align:left;border-radius:10px}
+@media (prefers-reduced-motion:no-preference){.qspot__tag{transition:opacity var(--t-fast) var(--ease)}}
+/* Under the scene: Step outside, the step, and the outside's tools. */
+.qscene__bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);margin-top:var(--space-3)}
+.qscene__step{margin:0;flex:1 1 12rem;min-width:0;font-family:var(--font-sans);font-weight:var(--fw-semibold);color:var(--fg-0)}
+.qscene__out .icon,.qscene__out svg{width:18px;height:18px}
+.qscene__tools{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.qscene__tools[hidden],.qscene__out[hidden]{display:none}
+/* A place's choices beside its spot, on a computer (the page sets
+   --pop-x and --pop-y from the spot); on a phone they stay the sheet. */
+@media (min-width:640px){
+  dialog.quarters-sheet.is-pop{position:fixed;inset:auto;left:var(--pop-x, 50%);top:var(--pop-y, 20%);margin:0;width:min(22rem, calc(100vw - 24px));max-height:calc(100vh - 24px);border-radius:calc(var(--radius) * 2)}
+  dialog.quarters-sheet.is-pop::backdrop{background:rgba(0,0,0,.12)}
+  dialog.quarters-sheet.is-pop .sheet__grip{display:none}
+}
 .quarters-room{margin:calc(var(--space-5) + 2.5rem) 0 var(--space-5);display:flex;flex-direction:column;align-items:center;gap:var(--space-2)}
 .quarters-room__art{width:100%;max-width:760px;line-height:0;border-radius:var(--radius);overflow:hidden;background:var(--bg-1);aspect-ratio:400/250;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
 .quarters-room__svg,.quarters-outside__svg{display:block;width:100%;height:auto}
@@ -44,3 +93,38 @@
 .quarters-confirm__text{margin:var(--space-3) 0;color:var(--fg-1)}
 .quarters-confirm__actions{display:flex;gap:var(--space-2);flex-wrap:wrap}
 .quarters-confirm__actions .btn{min-height:44px}
+/* The living sky (QW2, quarters/sky.js): a layer behind the outside's
+   drawing, the hour's gradient with the sun, the moon and the stars in
+   their own light; the drawing over it draws the hills, so the moon
+   sets behind them. Only opacity and transforms move. The page pauses
+   it all (.is-still) while hidden or off screen; with less motion asked
+   for, nothing here moves at all. */
+.qsky{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:var(--vb-campSky)}
+.qsky[hidden]{display:none}
+.qscene [data-sky]{display:none}
+.qsky__stars{position:absolute;inset:0}
+.qsky__star{position:absolute;width:calc(var(--s) * .417%);aspect-ratio:1;margin:calc(var(--s) * -.208%) 0 0 calc(var(--s) * -.208%);border-radius:50%;background:#FFF7E0;box-shadow:0 0 3px 0 rgba(255,247,224,.7);animation:qs-tw 4s ease-in-out infinite;will-change:opacity}
+.qsky.is-day .qsky__star{animation:none}
+@keyframes qs-tw{0%,100%{opacity:1}45%{opacity:.3}60%{opacity:.85}}
+.qsky__track{position:absolute;inset:0}
+.qsky.is-gliding .qsky__track{transition:transform 60s linear,opacity 60s linear}
+.qsky__sun,.qsky__moon{position:absolute;left:0;top:0;width:7%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;line-height:0}
+.qsky__sun{width:6%;background:radial-gradient(circle,#FFF6D8 0 46%,rgba(255,246,216,.45) 52%,rgba(255,246,216,0) 72%)}
+.qsky__moon{filter:drop-shadow(0 0 6px rgba(245,239,217,.45))}
+.qsky__moon svg{width:100%;height:100%;display:block}
+.qsky__shoot{position:absolute;width:11%;height:2px;border-radius:2px;transform-origin:0 50%;background:linear-gradient(90deg,rgba(255,247,224,0),#FFF7E0);opacity:0;pointer-events:none}
+/* In the window, the hour's stars; the lights glow larger at night;
+   the sun's shaft through the window by day only. */
+.qscene .qsky__twinkle{animation:qs-tw 4s ease-in-out infinite}
+.qscene .glow{transform:scale(var(--qs-glow,1));transform-box:fill-box;transform-origin:center}
+.qscene__view--inside path[fill="var(--vb-shaft)"]{opacity:var(--qs-day,1)}
+/* Indoors: a page of the open book turns now and then, a sleeping pet
+   breathes; outside, the smoke drifts with the wind. */
+.qscene .page-turn{animation:qs-page 23s ease-in-out 6s infinite}
+@keyframes qs-page{0%,90%{transform:scaleX(1);opacity:1}95%{transform:scaleX(0)}99.4%{transform:scaleX(-1);opacity:1}100%{transform:scaleX(-1);opacity:0}}
+.qscene .breathe{animation:qs-breathe 3.8s ease-in-out infinite}
+@keyframes qs-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.05)}}
+.qscene .smoke{animation-name:qs-smoke;animation-duration:4.2s}
+@keyframes qs-smoke{0%{transform:translate(0,2px);opacity:0}30%{opacity:1}100%{transform:translate(4px,-9px);opacity:0}}
+.qscene.is-still *,.qscene.is-still *::before,.qscene.is-still *::after{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.qsky *,.qscene .qsky__twinkle,.qscene .page-turn,.qscene .breathe,.qscene .smoke{animation:none!important}.qsky .qsky__track{transition:none!important}.qsky__shoot{display:none}}

@@ -90,7 +90,9 @@ function windowAt(o) {
   const grow = (dd) => `<path d="${dd}" fill="${C(frameMat)}" stroke="${C(frameMat)}" stroke-width="16" stroke-linejoin="round"/>`;
   let s = castOn(d, 4, 4).replace(`fill="var(--vb-shadow)"`, `fill="var(--vb-shadow)" stroke="var(--vb-shadow)" stroke-width="16" stroke-linejoin="round"`)
     + grow(d);
-  s += inside(d, viewBody(o.view || "view-jungle", x - 10, y - 4, w + 20, h + 8) + `<g class="qv">${at(1, `<path d="${poly([[x - 10, y + 24], [x + 22, y - 6], [x + 34, y - 6], [x - 10, y + 36]])}" fill="#fff" fill-opacity=".2"/>`)}</g>`);
+  /* data-window-sky: where a page that draws the living sky (QW2,
+     quarters/sky.js) lays the hour's sky over the view, inside the glass */
+  s += inside(d, viewBody(o.view || "view-jungle", x - 10, y - 4, w + 20, h + 8) + `<g data-window-sky></g>` + `<g class="qv">${at(1, `<path d="${poly([[x - 10, y + 24], [x + 22, y - 6], [x + 34, y - 6], [x - 10, y + 36]])}" fill="#fff" fill-opacity=".2"/>`)}</g>`);
   if (shape === "square") s += sh(rect(x + w / 2 - 1.5, y, 3, h), "woodDark", { lo: [1, 0], hi: [0.6, 0] }) + sh(rect(x, y + h / 2 - 1.5, w, 3), "woodDark", { lo: [0, 1], hi: [0, 0.6] });
   if (shape === "arch") s += sh(rect(x + w / 2 - 1.5, y + 4, 3, h - 4), "woodDark", { lo: [1, 0], hi: [0.6, 0] });
   if (shape === "round") s += [0, 60, 120, 180, 240, 300].map((a) => fl(ell(x + w / 2 + Math.cos(a * Math.PI / 180) * 37.6, y + h / 2 + Math.sin(a * Math.PI / 180) * 37.6, 1.6), "brass-lo")).join("");
