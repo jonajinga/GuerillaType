@@ -17,7 +17,8 @@
         room through its row's sheet, from the keyboard, and the room's
         name says so; Escape gives the focus back to the row.
      F. Reduced motion: nothing in a drawing moves.
-     G. At 360 px every row, label, button and caption is one line.
+     G. At 360 px every row, label, button and caption shows all its
+        words, wrapping rather than cut off.
 
    Run: node scripts/check-quarters.mjs
         BASE_URL=http://127.0.0.1:8880 node scripts/check-quarters.mjs */
@@ -335,28 +336,18 @@ if (B && built) {
     await ctx.close();
   }
 
-  /* G. One line at 360 px. */
+  /* G. Nothing cut off at 360 px (the owner, November 29, 2026: text
+     never gets cut off): every label, value, button and caption shows
+     all its words, wrapping where a line is too narrow, and no row runs
+     past the page. */
   {
     const { ctx, p } = await open("/you/quarters/", { width: 360, seedWith: { own: ["q:wall-wheel"] } });
     await p.waitForSelector(".quarters-room__svg");
-    const wrapped = await p.evaluate(() => {
+    const cut = await p.evaluate(() => {
       const els = [...document.querySelectorAll("main .glist__label, main .glist__value, main .btn, main figcaption, main .you-title, main h1, main h2")].filter((e) => e.offsetParent);
-      /* The lines of an element's text: its text nodes' boxes, a new
-         line wherever one starts more than half a line below the last. */
-      return els.filter((e) => {
-        const fs = parseFloat(getComputedStyle(e).fontSize) || 16;
-        const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
-        const tops = [];
-        for (let n = tw.nextNode(); n; n = tw.nextNode()) {
-          if (!n.textContent.trim()) continue;
-          const r = document.createRange(); r.selectNodeContents(n);
-          for (const x of r.getClientRects()) if (x.width > 1) tops.push(x.top);
-        }
-        tops.sort((a, b) => a - b);
-        return tops.some((t, i) => i && t - tops[i - 1] > fs * 0.5);
-      }).map((e) => e.textContent.trim().slice(0, 60));
+      return els.filter((e) => { const cs = getComputedStyle(e); return cs.textOverflow === "ellipsis" || e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > document.documentElement.clientWidth + 1; }).map((e) => e.textContent.trim().slice(0, 60));
     });
-    chk(!wrapped.length, "at 360 px every label, value, button and caption is one line", wrapped.join(" | "));
+    chk(!cut.length, "at 360 px every label, value, button and caption shows all its words", cut.join(" | "));
     await ctx.close();
   }
 

@@ -231,7 +231,7 @@
   }
   .article-layout > .article-toc[data-open="true"] .article-toc__title::after{transform:rotate(225deg)}
   .article-layout > .article-toc .article-toc__now{
-    display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    display:block;min-width:0;overflow-wrap:anywhere;
     color:var(--fg-0);font-weight:var(--fw-regular, 400);
   }
   .article-layout > .article-toc .article-toc__now:empty{display:none}

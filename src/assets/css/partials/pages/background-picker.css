@@ -79,7 +79,7 @@
 .bg-card--cover .bg-card__frame{flex:none;width:48px;height:72px;aspect-ratio:auto;background-color:var(--bg-2);background-repeat:no-repeat}
 .bg-card--art .bg-card__frame{width:72px;height:72px}
 .bg-card--cover .bg-card__name{position:static;flex:1;min-width:0;padding:0;background:none;opacity:1;transform:none;transition:none}
-.bg-card--cover .bg-card__title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bg-card--cover .bg-card__title{display:block;overflow-wrap:anywhere}
 @media (max-width:479.98px){
   .bg-grid__list{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
   .bg-grid__list--covers{grid-template-columns:1fr}

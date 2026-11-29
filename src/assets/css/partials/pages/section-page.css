@@ -97,7 +97,7 @@
    under its kind, each holding its room before assets/js/today.js
    fills it, so filling them moves nothing. A title of a work is in
    italics (plans/copy.md). */
-.today-page__line{min-height:1.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.today-page__line{min-height:1.35em;overflow-wrap:anywhere}
 .today-page__line cite{font-style:italic}
 
 /* A shared collection (src/collections-shared.njk; release 44): the

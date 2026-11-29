@@ -500,7 +500,7 @@
    than its half of the row ends in an ellipsis rather than running out
    of the button. */
 .results--run .results__actions > :is(.btn--primary, [data-main]){min-width:0;overflow:hidden}
-.results--run .results__actions > :is(.btn--primary, [data-main]) .results__btn-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.results--run .results__actions > :is(.btn--primary, [data-main]) .results__btn-label{min-width:0;overflow-wrap:anywhere;white-space:normal}
 /* A ranked run's lines over the card are centered on the card's own
    line, as every other line of it is. */
 .results--run .ranked-result{text-align:center;background:transparent;padding-inline:0}

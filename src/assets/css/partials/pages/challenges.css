@@ -38,7 +38,7 @@
    and a line under it, each one line, cut short if it must be. */
 .ch-now{max-width:var(--col-list);margin:0 auto var(--space-6)}
 .ch-daily__item{height:3.75rem}
-.ch-daily__item .glist__label,.ch-daily__item .glist__sub,.ch-daily__link{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-daily__item .glist__label,.ch-daily__item .glist__sub,.ch-daily__link{display:block;overflow-wrap:anywhere}
 .ch-daily__link{min-height:1.25em;color:var(--fg-0);text-decoration:none}
 .ch-daily__link:focus-visible{outline:none}
 .ch-daily__item:has(.ch-daily__link:focus-visible){outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}

@@ -37,7 +37,7 @@
 .contents__toggle-text{display:flex;flex-direction:column;min-width:0;line-height:1.25}
 .contents__toggle-label{font-size:.8125rem;font-weight:var(--fw-medium);color:var(--fg-2)}
 /* One line of fixed height, whatever section it names. */
-.contents__now{display:block;height:1.25em;font-size:.9375rem;font-weight:var(--fw-semibold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.contents__now{display:block;min-height:1.25em;font-size:.9375rem;font-weight:var(--fw-semibold);overflow-wrap:anywhere}
 .contents__toggle .icon{flex:0 0 auto;width:16px;height:16px;color:var(--fg-2)}
 /* With something before it (Settings' search), the button keeps to its
    own width beside it, so the search keeps most of the row. */
@@ -57,7 +57,7 @@
   display:block;padding:calc((44px - 1.3em) / 2) .8rem;
   border-radius:var(--radius-sm);color:var(--fg-1);text-decoration:none;
   font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.3;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  overflow-wrap:anywhere;
 }
 /* Hover is half the current entry's fill, so an entry under the mouse
    (often the one just clicked away from) never looks like the section

@@ -28,7 +28,7 @@
 .next-hero__eyebrow{font-family:var(--font-sans);font-size:var(--fs-150);font-weight:var(--fw-medium);color:var(--card-soft)}
 .next-hero__title{
   font-family:var(--font-display);font-size:1.75rem;font-weight:var(--fw-bold);line-height:1.15;letter-spacing:-.02em;color:var(--card-ink);
-  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance;
+  text-wrap:balance;overflow-wrap:anywhere;
 }
 .next-hero__line{font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.45;color:var(--card-soft)}
 .next-hero__bar{width:100%;max-width:26rem;height:4px;margin:var(--space-2) 0 var(--space-1);border-radius:2px;background:color-mix(in oklab, var(--card-ink) 24%, transparent);overflow:hidden}
@@ -110,7 +110,7 @@ body:is([data-page="lessons"],[data-page="drills"],[data-page="challenges"],[dat
 /* Endurance's stamina plan (src/endurance.njk): the card, one link, its
    step in large type on one line, its seven marks in the card's ink. */
 a.endurance__plan,a.endurance__plan:visited,a.endurance__plan:hover{position:relative;margin-bottom:var(--space-6);text-decoration:none;color:var(--card-ink)}
-.endurance__plan .next-hero__title{min-height:0;-webkit-line-clamp:1}
+.endurance__plan .next-hero__title{min-height:0}
 .endurance__plan .next-hero__line{min-height:0}
 .endurance__plan .endurance__steps{margin:var(--space-2) 0 var(--space-1);gap:4px}
 .endurance__plan .endurance__step{width:10px;height:18px;background:color-mix(in oklab, var(--card-ink) 24%, transparent)}

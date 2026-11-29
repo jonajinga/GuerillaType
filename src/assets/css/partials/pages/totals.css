@@ -39,7 +39,7 @@
    show as an empty card. */
 .totals .totals__shares{min-height:calc(7 * 2rem);padding:0 var(--space-4);border-radius:0;background:none;font-variant-numeric:tabular-nums}
 .totals__share{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 3rem;align-items:center;column-gap:var(--space-2);height:2rem;font-size:var(--fs-200)}
-.totals__share-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg-0)}
+.totals__share-name{min-width:0;overflow-wrap:anywhere;color:var(--fg-0)}
 .totals__bar{display:block;height:.6rem;width:calc(var(--w) * 100%);min-width:2px;background:var(--accent);border-radius:2px}
 .totals__pct{text-align:right;white-space:nowrap;color:var(--fg-1)}
 .totals__empty{display:block;line-height:2rem;color:var(--fg-2)}

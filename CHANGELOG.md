@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 209: nothing cut off (2026-11-29)
+
+The owner's standing rule of November 29, 2026 (CLAUDE.md): text is never cut off.
+
+- 49 rules in src/assets/css that ended words in an ellipsis or a line clamp now wrap them: list rows and their values (grouped-list's `.glist__value`), the test's title, the back link, the out-of-focus note, the mode picker's names, pins, search results, Wikipedia's extract, shelves' titles and lines, the library's rows and collections, the contents, community stats, the leaderboard's names, Today, people lists, pop-up buttons, open duels, cover titles, Your quarters, the keys column, Next up, a day's runs, Daily challenges, the mode list, the virtual keyboard's name, the desk, and the totals.
+- Kept: the two chapter selects (a native select cannot wrap; its open list shows every name whole), and, until their own releases land, the test's caption and the picture menu's card.
+- New gate `npm run no-ellipsis` (scripts/check-no-ellipsis.mjs), node only: fails on text-overflow:ellipsis or a line-clamp outside its allowlist, each entry with its reason, and on an allowlisted rule that no longer exists.
+- check-quarters G now asks that every label, value, button and caption at 360 px shows all its words, in place of one line each.
+
 ## Release 208: Quarters in the Supply Depot (2026-11-29)
 
 From the owner's phone screenshots of November 29, 2026.
