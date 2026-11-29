@@ -36,6 +36,7 @@ A full release run found gates failing on main. Each was looked at for whether t
   - profile-null: picture-menu.js reads the stored profiles for the Sound value, guarded, inside a try; it joins the census.
   - xp: a profile that never chose shows Your quarters too (release 197).
   - long-text: a book read by chapter goes on from the paragraphs marked typed, so the gate forgets `bookProgress` with the spots between cases.
+  - ranks (accounts): a leaderboard's row is the codename, then the rank's name, with the insignia as the patch on the picture (release 202), not a tag before the name.
   - missions: on a Sunday last week's field report starts before the seeded levels, and "You earned your first rank" is the true line; the gate accepts it.
 - check-standard-ebooks still fails, and should: the build without accounts is 19,120 files counted with its link-preview cards, 880 under Cloudflare Pages' 20,000. The 19,000 is a real budget, set to fail while there is room to act.
 
