@@ -51,11 +51,18 @@ function paint() {
   const unit = speedUnit(p);
   const speed = (w) => speedText(w, unit);
   const now = new Date();
-  const m = missionsNow(p, now);
+  /* A ranked task is shown as itself only with accounts and signed in
+     (html[data-signed-in], set before the first paint); otherwise its
+     equal is shown, and both count either way (engine/missions.js). */
+  const accounts = !!document.querySelector('meta[name="gt-api"]') && document.documentElement.hasAttribute("data-signed-in");
+  const m = missionsNow(p, now, { accounts });
 
   /* Today. */
   const d = m.daily;
-  q("[data-missions-state]").textContent = d.done ? "Done for today." : "Do one of these today.";
+  /* "Do all of these" from ALL_FROM (engine/missions.js); a period
+     before it was done by any one task. */
+  const which = (x) => (x.all ? "all" : "one");
+  q("[data-missions-state]").textContent = d.done ? "Done for today." : `Do ${which(d)} of these today.`;
   q("[data-missions-state]").toggleAttribute("data-met", d.done);
   q('[data-missions-tasks="daily"]').innerHTML = rows(d, speed, true);
 
@@ -76,7 +83,7 @@ function paint() {
   /* The week, the month and the year. */
   for (const k of ["weekly", "monthly", "annual"]) {
     q(`[data-missions-tasks="${k}"]`).innerHTML = rows(m[k], speed, false);
-    q(`[data-missions-note="${k}"]`).textContent = m[k].done ? `Done for ${KIND_DONE[k]}.` : `Do one of these ${KIND_ENDS[k]}.`;
+    q(`[data-missions-note="${k}"]`).textContent = m[k].done ? `Done for ${KIND_DONE[k]}.` : `Do ${which(m[k])} of these ${KIND_ENDS[k]}.`;
   }
 
   /* Campaigns completed, from the days the profile keeps. */
@@ -91,4 +98,6 @@ if (root) {
   const again = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); };
   for (const ev of ["gt:profiles-saved", "gt:synced", "storage"]) window.addEventListener(ev, again);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") again(); });
+  /* Signing in or out shows a ranked task or its equal. */
+  try { new MutationObserver(again).observe(document.documentElement, { attributes: true, attributeFilter: ["data-signed-in"] }); } catch {}
 }

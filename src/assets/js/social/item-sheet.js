@@ -87,7 +87,7 @@ export function mountItemSheet(o) {
       line.textContent = parts.join(" ");
       buttons({ label: "Not now", act: "close" });
     } else if (bal < price) {
-      parts.push(`${cap(theItem(it))} costs ${n(price)} GuerillaCoin, and you have ${n(bal)}. Missions and supply drops earn more.`);
+      parts.push(`${cap(theItem(it))} costs ${n(price)} GuerillaCoin. You have ${n(bal)}. Missions, achievements, and supply drops earn more.`);
       line.textContent = parts.join(" ");
       buttons({ label: "Missions", act: "missions" }, { label: "Not now", act: "close" });
     } else {
@@ -191,7 +191,7 @@ export function mountItemSheet(o) {
       const r = await o.buyVia(it);
       busy = false;
       if (!r.ok) {
-        line.textContent = r.reason === "short" ? "Not enough coins for that yet. Missions and supply drops earn more."
+        line.textContent = r.reason === "short" ? "Not enough coins for that yet. Missions, achievements, and supply drops earn more."
           : r.reason === "not-sold" ? `${cap(theItem(it))} is not on sale today.`
           : r.reason === "service" ? `${r.text} Nothing was spent.` : "This browser could not save that, so nothing was spent. Try again.";
         buttons({ label: "Not now", act: "close" });

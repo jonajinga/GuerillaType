@@ -4,8 +4,14 @@
    of tasks (for example "15 minutes, or three quotes at 95%"). A week of
    dailies completes a campaign.").
 
-   A mission is two or three tasks, and doing any one of them completes
-   it ("15 minutes, or three quotes at 95%"). There is one mission for
+   A mission is two or three tasks. Doing every one of them completes it
+   ("15 minutes, and three quotes at 95%"), from this day, week, month
+   and year on (ALL_FROM: the owner, November 29, 2026, "Make both
+   required" and "Same for this week and this month and this year").
+   A period before ALL_FROM was done by any one task, and still is, so
+   nothing earned then changes; a mission already banked
+   (profile.depot.banked, engine/depot.js) stays done too, so coins
+   already earned are never taken back. There is one mission for
    each day, week (Monday to Sunday), month and year, by the device's own
    calendar, as the daily goal and the streak count days. A campaign is a
    week: finishing the daily mission on all seven of its days completes
@@ -15,8 +21,10 @@
    date alone, so everyone sees the same mission on the same day and a
    page drawn twice says the same thing; whether it is done, and how far
    each task has come, is counted from what the profile already holds:
-     profile.daily     each day's runs, time and characters, and the
-                       games' rounds, time and characters
+     profile.daily     each day's runs, time and characters, the
+                       games' rounds, time and characters, and the
+                       ranked runs, duels and races (`ranked`, since
+                       release 206)
                        (engine/session-recorder.js, games/shell.js);
      profile.sessions  the runs themselves (mode, speed, accuracy, when),
                        the last SESSIONS_CAP of them (engine/limits.js).
@@ -37,6 +45,22 @@
    so a later release can reward each once (plans/guerrilla-theme.md,
    item 5: GuerillaCoin, 10 for a daily, 50 a weekly, 200 a monthly,
    1,000 an annual and 100 a campaign) without changing anything here.
+
+   Repeatable play (release 206; the owner's decision of November 29,
+   2026, plans/coins.md, C1): games, ranked runs, duels and races pay
+   only through missions, at the mission's usual reward, never per play.
+   Games were in the pools from the start. Ranked runs, duels and races
+   join the weekly and monthly pools from the week of November 30, 2026
+   and from December 2026 (ERAS, below), so every period before keeps
+   the mission it had. They are one task, since a profile records them
+   alike (a run of the page's "ranked" context, counted in each day's
+   `ranked`); who won a duel or a race is not recorded in a profile, so
+   no task asks for a win. Each needs an account, so each such task
+   names an equal one anyone can do (`instead`): shown in its place with
+   accounts off or signed out (missionOf's `accounts`), and counted
+   either way, so the period's mission, its reward and what completes it
+   are the same for everyone, and the coins a period earns never depend
+   on whether the page knew you were signed in.
 
    Pure: no DOM, no storage. scripts/check-missions.mjs tests it in node. */
 
@@ -103,6 +127,8 @@ export function daysFrom(from, to) {
      kinds     different kinds of practice (each mode, and the games)
      dailies   days whose daily mission is done
      campaigns campaigns completed (weeks whose Sunday is in the period)
+     ranked    ranked runs, duels and races (accounts only: each names its
+               equal, `instead`, for everyone else)
    The daily pool's tasks are counted from the runs; the monthly and
    annual pools only from each day's totals, which a profile keeps for
    every day, so a long period never loses a run to the cap on runs. */
@@ -131,6 +157,9 @@ export const POOLS = {
     [T("kinds", 5), T("days", 5)],
     [T("usual", 5), T("runs", 20)],
     [T("mode", 3, { mode: "poem" }), T("words", 2000)],
+    /* From the week of November 30, 2026 (ERAS). */
+    [T("ranked", 3, { instead: T("usual", 3) }), T("minutes", 60)],
+    [T("games", 6), T("ranked", 5, { instead: T("kinds", 4) })],
   ],
   monthly: [
     [T("days", 12), T("minutes", 300)],
@@ -139,6 +168,9 @@ export const POOLS = {
     [T("words", 10000), T("minutes", 240)],
     [T("games", 20), T("dailies", 12)],
     [T("minutes", 360), T("runs", 80)],
+    /* From December 2026 (ERAS). */
+    [T("ranked", 10, { instead: T("games", 15) }), T("days", 12)],
+    [T("games", 25), T("ranked", 15, { instead: T("runs", 60) })],
   ],
   annual: [
     [T("days", 100), T("minutes", 1800), T("campaigns", 4)],
@@ -175,15 +207,42 @@ function shuffled(kind, round, n) {
   for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
   return order;
 }
-function inTurn(kind, index, n) {
+function inTurn(kind, index, n, before = null) {
   const round = Math.floor(index / n), at = index - round * n;
   const order = shuffled(kind, round, n);
-  if (order[0] === shuffled(kind, round - 1, n)[n - 1]) [order[0], order[1]] = [order[1], order[0]];
+  const last = round === 0 && before != null ? before : shuffled(kind, round - 1, n)[n - 1];
+  if (order[0] === last) [order[0], order[1]] = [order[1], order[0]];
   return order[at];
 }
 /* Weeks counted from a Monday, months and years from year 0. */
 const EPOCH_MONDAY = Date.UTC(2026, 0, 5);
 const weekIndex = (key) => { const [y, m, d] = key.split("-").map(Number); return Math.round((Date.UTC(y, m - 1, d) - EPOCH_MONDAY) / (7 * 86400000)); };
+
+/* When a pool grew. A period before `from` picks from the first `n`
+   missions of its pool exactly as it always did (the pool only ever
+   grows at its end, so those keep their places), and a period from
+   `from` on picks from the whole pool, in its own turn counted from
+   `from`, never the mission of the period before it. So a past week's
+   or month's mission never changes when missions are added. */
+export const ERAS = Object.freeze({
+  weekly: Object.freeze([{ from: "2026-11-30", n: 8 }]),
+  monthly: Object.freeze([{ from: "2026-12", n: 6 }]),
+});
+const indexOf = (kind, key) => {
+  if (kind === "weekly") return weekIndex(key);
+  if (kind === "monthly") { const [y, m] = key.split("-").map(Number); return y * 12 + (m - 1); }
+  return Number(key);
+};
+function pickIn(kind, index, eras, total) {
+  /* The latest era that has begun by `index`, if any. */
+  let e = -1;
+  for (let i = 0; i < eras.length; i++) if (index >= eras[i].at) e = i;
+  if (e < 0) return inTurn(kind, index, eras.length ? eras[0].n : total);
+  const start = eras[e].at;
+  const n = e + 1 < eras.length ? eras[e + 1].n : total;
+  const before = pickIn(kind, start - 1, eras, total);
+  return inTurn(`${kind}@${eras[e].from}`, index - start, n, before);
+}
 
 /* Which of its pool a period's mission is. A week's seven dailies are
    seven different missions: the daily pool shuffled by the week, one a
@@ -196,10 +255,21 @@ export function pickOf(kind, key) {
     const order = shuffled("daily-week", w, pool.length);
     return order[(dayOf(key).getDay() + 6) % 7];
   }
-  if (kind === "weekly") return inTurn(kind, weekIndex(key), pool.length);
-  if (kind === "monthly") { const [y, m] = key.split("-").map(Number); return inTurn(kind, y * 12 + (m - 1), pool.length); }
-  return inTurn(kind, Number(key), pool.length);
+  const eras = (ERAS[kind] || []).map((x) => ({ ...x, at: indexOf(kind, x.from) }));
+  return pickIn(kind, indexOf(kind, key), eras, pool.length);
 }
+
+/* From when a mission needs every task, by kind: the day, the week
+   (its Monday), the month and the year of release 206. Keys of these
+   forms compare as strings. */
+export const ALL_FROM = Object.freeze({ daily: "2026-11-29", weekly: "2026-11-23", monthly: "2026-11", annual: "2026" });
+export const allNeeded = (kind, key) => !!ALL_FROM[kind] && String(key) >= ALL_FROM[kind];
+
+/* Which runs count toward a mission's tasks, from the same start
+   dates: one of 15 seconds, ten words, or a whole text
+   (engine/run-counts.js, shared with the achievements). */
+export { MIN_MS, MIN_CHARS, WHOLE_TEXT_MODES, countsAsRun as countsForMissions } from "./run-counts.js";
+import { countsAsRun as countsForMissions } from "./run-counts.js";
 
 /* ---------------------------------------------------------------- *
  * The words                                                          *
@@ -242,6 +312,7 @@ export function taskText(task) {
     case "kinds": return `Practice ${num(n)} kinds of typing`;
     case "dailies": return `Finish the daily mission on ${num(n)} days`;
     case "campaigns": return n === 1 ? "Complete a campaign" : `Complete ${num(n)} campaigns`;
+    case "ranked": return n === 1 ? "Finish a ranked run, a duel, or a race" : `Finish ${num(n)} ranked runs, duels, or races`;
     default: return "";
   }
 }
@@ -250,7 +321,7 @@ export function taskText(task) {
 function unitOf(task, n) {
   switch (task.t) {
     case "minutes": return plural(n, "minute", "minutes");
-    case "runs": case "acc": case "usual": return plural(n, "run", "runs");
+    case "runs": case "acc": case "usual": case "ranked": return plural(n, "run", "runs");
     case "words": return "words";
     case "days": case "dailies": return plural(n, "day", "days");
     case "games": return plural(n, "round", "rounds");
@@ -265,15 +336,18 @@ export function taskHref(task) {
   if (task.t === "mode") return MODE_HREF[task.mode] || "/practice/";
   if (task.t === "games") return "/games/";
   if (task.t === "kinds") return "/modes/";
+  if (task.t === "ranked") return "/ranked/";
   if (["minutes", "runs", "words", "acc", "usual"].includes(task.t)) return "/practice/";
   return "";
 }
 
-/* A mission's tasks as one line: "Type for 15 minutes, or type three
-   quotes at 95% accuracy or better." */
-export function missionText(tasks) {
+/* A mission's tasks as one line: "Type for 15 minutes, and type three
+   quotes at 95% accuracy or better." With `all` false (a period before
+   ALL_FROM), joined with "or", as any one did it. */
+export function missionText(tasks, all = true) {
+  const w = all ? "and" : "or";
   const t = tasks.map((x, i) => (i ? taskText(x).charAt(0).toLowerCase() + taskText(x).slice(1) : taskText(x)));
-  return `${t.length > 2 ? `${t.slice(0, -1).join(", ")}, or ${t[t.length - 1]}` : t.join(", or ")}.`;
+  return `${t.length > 2 ? `${t.slice(0, -1).join(", ")}, ${w} ${t[t.length - 1]}` : t.join(`, ${w} `)}.`;
 }
 
 /* ---------------------------------------------------------------- *
@@ -296,18 +370,26 @@ export function indexProfile(profile) {
       words: (n0(b.chars) + n0(b.gameChars)) / 5,
       runs: n0(b.sessions) + n0(b.games),
       games: n0(b.games),
+      ranked: n0(b.ranked),
+      sessions: n0(b.sessions),
+      /* The runs too short to count (engine/run-counts.js), from
+         release 206 on. */
+      short: n0(b.short),
     });
   }
   const runs = new Map();
   const sorted = (Array.isArray(p.sessions) ? p.sessions : []).filter(counted)
-    .map((s) => ({ at: Date.parse(s.at), day: localDayIso(new Date(s.at)), mode: String(s.mode || ""), acc: Number(s.acc), wpm: Number(s.wpm) }))
+    .map((s) => ({ at: Date.parse(s.at), day: localDayIso(new Date(s.at)), mode: String(s.mode || ""), acc: Number(s.acc), wpm: Number(s.wpm), ok: countsForMissions(s) }))
     .filter((s) => Number.isFinite(s.at))
     .sort((a, b) => a.at - b.at);
   for (const s of sorted) {
     if (!runs.has(s.day)) runs.set(s.day, []);
     runs.get(s.day).push(s);
   }
-  return { days, runs, sorted, cache: new Map() };
+  /* Missions already banked stay done (ALL_FROM). */
+  const dep = p.depot && typeof p.depot === "object" ? p.depot : {};
+  const banked = new Set(dep.banked && typeof dep.banked === "object" ? Object.keys(dep.banked).filter((id) => dep.banked[id]) : []);
+  return { days, runs, sorted, banked, cache: new Map() };
 }
 
 /* Your usual speed before a day began: the median of your last
@@ -325,10 +407,25 @@ export function usualSpeed(idx, from) {
   return before.length % 2 ? before[m] : (before[m - 1] + before[m]) / 2;
 }
 
-/* The mission of a period: { kind, key, id, from, to, pick, tasks }. */
-export function missionOf(period) {
+/* The mission of a period: { kind, key, id, from, to, pick, tasks,
+   also }. `tasks` are the ones shown: with `accounts` false (the build
+   without accounts, or nobody signed in), a task that needs an account
+   gives its place to its equal (`instead`). `also` holds the other of
+   each such pair, counted but not shown, so the mission is done by the
+   same tasks for everyone and the ledger (engine/depot.js) never
+   depends on who the page thought was signed in. Each holds `at`, the
+   place of the task it stands behind. */
+const plain = (t) => { const { instead, ...rest } = t; return { ...rest }; };
+export function missionOf(period, accounts = false) {
   const pick = pickOf(period.kind, period.key);
-  return { ...period, pick, tasks: POOLS[period.kind][pick].map((t) => ({ ...t })) };
+  const tasks = [], also = [];
+  for (const t of POOLS[period.kind][pick]) {
+    if (!t.instead) { tasks.push(plain(t)); continue; }
+    const [shown, hidden] = accounts ? [plain(t), plain(t.instead)] : [plain(t.instead), plain(t)];
+    also.push({ ...hidden, at: tasks.length });
+    tasks.push(shown);
+  }
+  return { ...period, pick, tasks, also, all: allNeeded(period.kind, period.key) };
 }
 
 function dayPeriod(day) {
@@ -372,12 +469,28 @@ function countTask(task, period, idx, now) {
   const today = localDayIso(now);
   const days = daysFrom(period.from, period.to < today ? period.to : today);
   const sum = (f) => days.reduce((a, d) => a + (idx.days.has(d) ? f(idx.days.get(d)) : 0), 0);
-  const runsIn = () => days.flatMap((d) => idx.runs.get(d) || []);
+  /* From the start dates (`all`), only the runs countsForMissions
+     takes. Before, every run, as it always was. */
+  const fair = !!period.all;
+  const runsIn = () => days.flatMap((d) => idx.runs.get(d) || []).filter((s) => !fair || s.ok);
+  /* A day's runs: from the runs themselves while the profile keeps all
+     of that day's, else the day's runs less its short ones (`short`,
+     kept from release 206 on). The games' rounds count as they are: a
+     round is whole. */
+  const dayRuns = (d) => {
+    const b = idx.days.get(d);
+    if (!b) return 0;
+    if (!fair) return b.runs;
+    const kept = idx.runs.get(d) || [];
+    if (kept.length >= b.sessions) return kept.filter((s) => s.ok).length + b.games;
+    return Math.max(0, b.sessions - b.short) + b.games;
+  };
   switch (task.t) {
     case "minutes": return { count: sum((b) => b.minutes) };
-    case "runs": return { count: sum((b) => b.runs) };
+    case "runs": return { count: days.reduce((a, d) => a + dayRuns(d), 0) };
     case "words": return { count: sum((b) => b.words) };
     case "games": return { count: sum((b) => b.games) };
+    case "ranked": return { count: sum((b) => b.ranked) };
     case "days": return { count: days.filter((d) => idx.days.has(d) && idx.days.get(d).runs > 0).length };
     case "mode": return { count: runsIn().filter((s) => s.mode === task.mode && (!task.acc || s.acc >= task.acc)).length };
     case "acc": return { count: runsIn().filter((s) => s.acc >= task.acc).length };
@@ -397,12 +510,14 @@ function countTask(task, period, idx, now) {
 }
 
 /* A mission with each task's count: tasks [{ ...task, text, href,
-   count, met, progress }], and `done` once any task is met. `progress`
+   count, met, progress }], and `done` once every task is met (`all`,
+   from ALL_FROM), or any one before it, or once the mission is banked.
+   A task and its equal are one task: either meets it. `progress`
    is the words for the count: "7 of 15 minutes", "Done". */
 export function progressOf(mission, idx, now = null) {
   /* A past period is counted to its end; today's up to now. */
   const at = now || dayOf(mission.to);
-  const tasks = mission.tasks.map((task) => {
+  const count1 = (task) => {
     const c = countTask(task, mission, idx, at);
     const count = Math.floor(c.count);
     const met = count >= task.n;
@@ -412,18 +527,29 @@ export function progressOf(mission, idx, now = null) {
       href: taskHref(task),
       progress: met ? "Done" : `${count.toLocaleString("en-US")} of ${task.n.toLocaleString("en-US")} ${unitOf(task, task.n)}`,
     };
-  });
-  return { ...mission, tasks, done: tasks.some((t) => t.met) };
+  };
+  const tasks = mission.tasks.map(count1);
+  /* The equal of a task shown is counted too (missionOf). When it is met
+     and the task shown is not, it takes that place, shown as Done, so a
+     mission done never shows no task done. */
+  for (const task of mission.also || []) {
+    const c = count1(task);
+    if (c.met && !tasks[task.at].met) tasks[task.at] = c;
+  }
+  const met = tasks.filter((t) => t.met).length;
+  const banked = !!(idx.banked && idx.banked.has(mission.id));
+  return { ...mission, tasks, done: mission.all ? met === tasks.length || banked : met > 0 || banked };
 }
 
 /* Everything the Missions page shows, as of `now`: the four missions,
    this week's campaign, and how many campaigns this profile has
-   completed in the days it keeps. */
-export function missionsNow(profile, now = new Date()) {
+   completed in the days it keeps. `accounts`: the build has accounts
+   and someone is signed in, so a ranked task is shown as itself. */
+export function missionsNow(profile, now = new Date(), { accounts = false } = {}) {
   const idx = indexProfile(profile);
   const per = periodsOf(now);
   const out = { idx };
-  for (const k of KINDS) out[k] = progressOf(missionOf(per[k]), idx, now);
+  for (const k of KINDS) out[k] = progressOf(missionOf(per[k], accounts), idx, now);
   out.campaign = campaignOf(idx, per.weekly.key, now);
   out.campaignsWon = campaignsWonOf(idx, now);
   return out;

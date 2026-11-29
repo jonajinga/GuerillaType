@@ -188,6 +188,48 @@ const trimmed = { ...banked, sessions: [], daily: {} };
 chk(banked && D.ledgerOf(trimmed, NOW).earnedTotal === want, "missions kept as ids still count once the runs that did them are gone");
 const fake = { ...P, depot: { bought: {}, drops: {}, banked: { "daily:2030-01-01": 1, "weekly:2026-11-24": 1, "annual:1": 1, "bonus:2026": 1, [`daily:${dayStr(NOW)}`]: 999 } } };
 chk(D.ledgerOf(fake, NOW).earnedTotal === want, "a future, misshapen or unknown id earns nothing, and a kept id earns the table's reward");
+/* Achievements pay (release 206; plans/coins.md, C1): 10 each, once, as
+   ach:<id>, counted from profile.achievements and kept in banked, checked
+   against the catalog's ids (engine/achievement-ids.js, which is what
+   scripts/achievement-ids.mjs writes from engine/achievements.js). */
+{
+  const { ALL_ACHIEVEMENTS, ALIASES } = await import("../src/assets/js/engine/achievements.js");
+  const { ACHIEVEMENT_IDS } = await import("../src/assets/js/engine/achievement-ids.js");
+  const { execFileSync } = await import("node:child_process");
+  let fresh = true;
+  try { execFileSync(process.execPath, [join(ROOT, "scripts/achievement-ids.mjs"), "--check"], { stdio: "pipe" }); } catch { fresh = false; }
+  chk(fresh && JSON.stringify([...ACHIEVEMENT_IDS]) === JSON.stringify([...new Set(ALL_ACHIEVEMENTS.map((a) => a.id))]), "the ledger's list of achievement ids is the catalog's, every one ever shipped", ACHIEVEMENT_IDS.length);
+  chk(D.REWARDS.achievement === 10, "an achievement's reward is 10");
+  const two = [ALL_ACHIEVEMENTS[0].id, ALL_ACHIEVEMENTS[1].id];
+  const withAch = { ...P, achievements: [...two, two[0], "made-up-feat", 42, null] };
+  const La = D.ledgerOf(withAch, NOW);
+  chk(La.earnedTotal === want + 20 && La.earned.filter((e) => e.kind === "achievement").map((e) => e.id).sort().join(",") === two.map((id) => `ach:${id}`).sort().join(","),
+    "each achievement earned pays 10, once; a repeat or a made-up id pays nothing", `${La.earnedTotal - want}`);
+  chk(La.fresh.filter((id) => id.startsWith("ach:")).length === 2, "the first count is the back pay: both are fresh, to be banked");
+  const kept = D.bankInto(withAch, NOW);
+  chk(kept && kept.depot.banked[`ach:${two[0]}`] === 1 && D.ledgerOf({ ...kept, achievements: [] }, NOW).earnedTotal === want + 20 && !D.ledgerOf(kept, NOW).fresh.length,
+    "an achievement once seen is kept in banked, and still pays, once, when it drops out of view");
+  const forged = { ...P, depot: { bought: {}, drops: {}, banked: { "ach:made-up-feat": 1, "ach:": 1, [`ach:${two[0]}`]: 50 } } };
+  chk(D.ledgerOf(forged, NOW).earnedTotal === want + 10, "a kept ach: id pays only when the catalog has it, at the table's reward");
+  const [old, keptId] = Object.entries(ALIASES)[0];
+  const alias = D.ledgerOf({ ...P, achievements: [old, keptId] }, NOW);
+  chk(alias.earnedTotal === want + 10 && alias.earned.some((e) => e.id === `ach:${keptId}`), "an old second name pays for the id it points to, once");
+  const every = D.ledgerOf({ achievements: ALL_ACHIEVEMENTS.map((a) => a.id) }, NOW);
+  chk(every.earnedTotal === 10 * ACHIEVEMENT_IDS.length, `a profile with every achievement gains ${(10 * ACHIEVEMENT_IDS.length).toLocaleString("en-US")} coins`, every.earnedTotal);
+  /* The cost: the ledger reads profile.achievements once, with no
+     achievement's test. */
+  const big = { ...P, achievements: ALL_ACHIEVEMENTS.map((a) => a.id) };
+  /* Both warmed first, then timed in turns and compared by the median,
+     so neither compiling the ledger nor a pause of a loaded machine
+     falls on one side. */
+  for (let i = 0; i < 10; i++) { D.ledgerOf(big, NOW); D.ledgerOf(P, NOW); }
+  const time = (prof) => { const t = performance.now(); for (let i = 0; i < 5; i++) D.ledgerOf(prof, NOW); return (performance.now() - t) / 5; };
+  const A = [], B = [];
+  for (let r = 0; r < 9; r++) { A.push(time(big)); B.push(time(P)); }
+  const mid = (x) => x.slice().sort((a, b) => a - b)[x.length >> 1];
+  const per = mid(A), base = mid(B);
+  chk(per < base * 2 + 5, "every achievement adds little to working out the ledger", `${per.toFixed(2)} ms against ${base.toFixed(2)} ms`);
+}
 const A1 = { bought: { "frame-rope": { at: "2026-11-20T00:00:00Z", price: 50 } }, banked: { "daily:2026-11-20": 1 }, drops: { "2026-11-20": { n: 9, at: "2026-11-20T10:00:00Z" } } };
 const A2 = { bought: { "frame-rope": { at: "2026-11-21T00:00:00Z", price: 50 }, "neck-tags": { at: "2026-11-21T00:00:00Z", price: 50 } }, banked: { "weekly:2026-11-16": 1 }, drops: { "2026-11-20": { n: 20, at: "2026-11-20T11:00:00Z" } } };
 const m12 = D.mergeDepot(A1, A2), m21 = D.mergeDepot(A2, A1);
@@ -297,7 +339,7 @@ chk(money.every((s) => /never (sold|bought)|is ever sold for money/i.test(s)), "
 chk(!/\b(pay|payment|purchase with|price in dollars|\$\d)/i.test(words.join(" ").replace(/takes no payments of any kind/g, "")), "no other word of payment");
 chk(!/\bsession\b/i.test(words.slice(0, 4).join(" ")), "test or run, never session");
 const helpDepot = read("src/you-depot.njk");
-chk(/\["Earning", "A daily mission 10, a weekly mission 50, a monthly mission 200, the year's mission 1,000, and a week's campaign 100/.test(helpDepot), "the Depot's help names the rewards the ledger pays");
+chk(/\["Earning", "A daily mission 10, a weekly 50, a monthly 200, the year's 1,000, a week's campaign 100, and an achievement 10\. Each counts once\./.test(helpDepot), "the Depot's help names the rewards the ledger pays");
 chk(/96% accuracy or better, of at least 20 words/.test(helpDepot) && D.DROP_ACC === 96 && D.DROP_CHARS === 100, "the help's good run is the engine's");
 
 /* ------------------------------------------------------------ build */

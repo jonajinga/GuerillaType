@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { runSwap } from "../src/social/trading-post.js";
 import { HttpError } from "../src/http.js";
 import { COOLDOWN_MS, LISTING_CAP, importPlan, tradable } from "../../../src/assets/js/engine/trading-post.js";
+import { ACHIEVEMENT_IDS } from "../../../src/assets/js/engine/achievement-ids.js";
 import { call, clearAll, signIn } from "./social-helpers.js";
 
 /* The Trading Post (migration 0065; src/social/trading-post.ts;
@@ -375,5 +376,54 @@ describe("selling back (release 196)", () => {
     const plain = importPlan({ earned: dailies(20) }, now);
     const sold = importPlan({ earned: dailies(20), sold: [{ item: "frame-rope", at: longAgo(2) }, { item: "nothing-here", at: longAgo(2) }] }, now);
     expect(plain.coins - sold.coins).toBe(25);
+  });
+});
+
+/* Achievements pay (release 206; plans/coins.md, C1): each one in the
+   catalog 10 coins, once, whenever it is reported, so an account that
+   started before they paid gets its back pay; a made-up id pays nothing,
+   and the amount is never the browser's. */
+describe("achievements earn coins (release 206)", () => {
+  const ach = (i: number) => `ach:${ACHIEVEMENT_IDS[i]}`;
+
+  it("a real achievement pays 10, once; a repeat and a made-up id pay nothing", async () => {
+    const a = await signIn();
+    await start(a, { earned: dailies(3) });
+    expect(await coins(a)).toBe(30);
+    const r = await (await call("POST", "/trade/earn", a.h, { earned: [ach(0), ach(0), "ach:made-up-feat", "ach:", "achievement:first-session", { coins: 9999 }], coins: 9999 })).json<any>();
+    expect(r.credited).toBe(10);
+    expect(r.coins).toBe(40);
+    const again = await (await call("POST", "/trade/earn", a.h, { earned: [ach(0)] })).json<any>();
+    expect(again.credited).toBe(0);
+    expect(again.coins).toBe(40);
+    const ref = await env.DB.prepare("SELECT coins FROM trade_credits WHERE user_id = ? AND ref = ?").bind(a.u.id, ach(0)).first<{ coins: number }>();
+    expect(ref?.coins).toBe(10);
+  });
+
+  it("pays an achievement earned long before the import, and one in the import only once", async () => {
+    const a = await signIn();
+    // Imported with one achievement: 10 coins, and the ledger's record of it.
+    const v = await start(a, { earned: [ach(1)] });
+    expect(v.coins).toBe(10);
+    // An achievement has no period, so the day of the import rules none out.
+    const r = await (await call("POST", "/trade/earn", a.h, { earned: [ach(1), ach(2), ach(3)] })).json<any>();
+    expect(r.credited).toBe(20);
+    expect(r.coins).toBe(30);
+  });
+
+  it("reads only the first 2,000 ids", async () => {
+    const a = await signIn();
+    await start(a, {});
+    const filler = Array.from({ length: 2000 }, (_, k) => `ach:not-real-${k}`);
+    const r = await (await call("POST", "/trade/earn", a.h, { earned: [...filler, ach(4)] })).json<any>();
+    expect(r.credited).toBe(0);
+    const r2 = await (await call("POST", "/trade/earn", a.h, { earned: [ach(4)] })).json<any>();
+    expect(r2.credited).toBe(10);
+  });
+
+  it("the import takes each real achievement at 10, and nothing else", () => {
+    const plan = importPlan({ earned: [ach(0), ach(1), ach(1), "ach:made-up-feat", "ach:"] }, Date.now());
+    expect(plan.earned).toBe(20);
+    expect(plan.credits.map((c: any) => c.ref).sort()).toEqual([ach(0), ach(1)].sort());
   });
 });

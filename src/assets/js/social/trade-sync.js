@@ -8,8 +8,12 @@
      (engine/depot.js ledgerOf): what depot.bought holds, the mission and
      campaign ids the ledger counts, and the supply drops. The service
      takes it once; afterwards it checks everything itself.
-   - earn(): each later mission and drop, reported so the service can
-     credit it (once each, at the table's reward).
+   - earn(): each later mission and drop, and every achievement the
+     ledger counts (ach:<id>, release 206), reported so the service can
+     credit it (once each, at the table's reward). Only the missions the
+     service can still credit are sent (a period still running the day
+     before the import), so the achievements, about 500 at most, always
+     fit in the 2,000 ids it reads.
    - fold(view): every finished trade the service lists comes into the
      profile's depot.trades (engine/depot.js), so the Cache, the Depot
      and your picture follow what moved, on every device, by sync.
@@ -20,6 +24,7 @@
 import { getActive, updateActive } from "../profiles.js";
 import { depotOf, ledgerOf, cleanTrade, itemById, priceOf, ownedIds, owns, purchasesOf, withPurchase } from "../engine/depot.js";
 import { priceOfKey } from "../engine/quarters.js";
+import { periodEnd, sinceImport } from "../engine/trading-post.js";
 import { readSessionCache } from "../util/session-cache.js";
 import { OUTFIT_EVENT } from "./my-outfit.js";
 
@@ -43,7 +48,9 @@ export function keepPurse(coins) {
 }
 export function forgetPurse() { try { localStorage.removeItem(KEY); } catch { /* storage off */ } }
 
-/* What this browser counts, for the import and for each later credit. */
+/* What this browser counts, for the import and for each later credit:
+   `earned` holds the missions, campaigns and achievements (ach:<id>)
+   the ledger counts, counted now and banked. */
 export function countHere(now = new Date()) {
   const p = getActive();
   if (!p) return { bought: {}, earned: [], drops: {} };
@@ -59,6 +66,15 @@ export function countHere(now = new Date()) {
   const drops = {};
   for (const d of l.drops) drops[d.day] = { n: d.coins };
   return { bought, sold, earned: l.earned.map((e) => e.id), drops };
+}
+
+/* What to report after the import: the missions whose period the
+   service can still credit, then every achievement counted. */
+export function earnable(here, view) {
+  const from = view && typeof view.importedAt === "string" ? sinceImport(view.importedAt) : "";
+  const ach = here.earned.filter((id) => id.startsWith("ach:"));
+  const missions = here.earned.filter((id) => !id.startsWith("ach:") && (!from || periodEnd(id) >= from));
+  return [...missions, ...ach];
 }
 
 /* Each finished trade, and each item the service sold this account,
@@ -107,14 +123,28 @@ export async function refreshFromService() {
     if (!view || !view.started) { forgetPurse(); return null; }
     /* This browser's new missions and drops, credited once each by the
        service, as opening the Trading Post does. */
-    const here = countHere();
-    if (here.earned.length || Object.keys(here.drops).length) {
-      const r = await m.earnTrade({ earned: here.earned, drops: here.drops }).catch(() => null);
-      if (r && r.credited) view = await m.getTrade();
-    }
+    view = await reportHere(m, view);
     fold(view);
     return view;
   } catch { return null; }
+}
+
+/* This browser's new credits, reported once the ledger has started, and
+   the view again when any was credited. The service credits at most 400
+   new ids a call, so a first report of every achievement (the back pay)
+   is sent again while it still credits, three times at most. */
+async function reportHere(m, view) {
+  const here = countHere();
+  const earned = earnable(here, view);
+  if (!earned.length && !Object.keys(here.drops).length) return view;
+  let credited = false;
+  for (let i = 0; i < 3; i++) {
+    const r = await m.earnTrade({ earned, drops: here.drops }).catch(() => null);
+    if (!r || !r.credited) break;
+    credited = true;
+    if (earned.length <= 400) break;
+  }
+  return credited ? m.getTrade() : view;
 }
 
 /* A quarters purchase through the service, once it keeps this
@@ -142,11 +172,7 @@ export async function openTradingPost() {
   const m = await loadApi();
   let view = await m.getTrade();
   if (!view.started) view = await m.startTrade(countHere());
-  const here = countHere();
-  if (here.earned.length || Object.keys(here.drops).length) {
-    const r = await m.earnTrade({ earned: here.earned, drops: here.drops }).catch(() => null);
-    if (r && r.credited) view = await m.getTrade();
-  }
+  view = await reportHere(m, view);
   fold(view);
   return view;
 }

@@ -90,8 +90,12 @@ export const ADDITIVE = {
   /* games, gameMs and gameChars: a game's rounds, for the daily goal
      (engine/daily-goal.js, games/shell.js), sparse, so a day without
      games has none of them. */
-  daily:         { sum: ["sessions", "timeMs", "chars", "games", "gameMs", "gameChars"], max: [], sparse: ["games", "gameMs", "gameChars"] },
-  hourly:        { sum: ["sessions", "timeMs", "chars"], max: [] },
+  /* ranked: a day's ranked runs, duels and races, for the ranked
+     missions, and short: its runs too short to count toward a mission
+     or an achievement (engine/run-counts.js, release 206), sparse in the
+     same way, in an hour as in a day. */
+  daily:         { sum: ["sessions", "timeMs", "chars", "games", "gameMs", "gameChars", "ranked", "short"], max: [], sparse: ["games", "gameMs", "gameChars", "ranked", "short"] },
+  hourly:        { sum: ["sessions", "timeMs", "chars", "short"], max: [], sparse: ["short"] },
   perFinger:     { sum: ["n", "errors", "sumMs"], max: [] },
   perCharDetail: { sum: ["n", "errors", "sumMs"], max: ["lastSeen", "lastError"] },
   /* Typing totals per work and per chapter of one (engine/work-stats.js):
@@ -108,10 +112,10 @@ export const EPOCH_BOUND = ["perFinger", "perCharDetail"];
    comes from skill (engine/skill.js), which is folded by rule 2. */
 /* runsStarted, runsFinished and restarts are the per-person totals of
    Stats (stats/accuracy-view.js); a profile from before has none of them. */
-export const LIFETIME_SUMS = ["sessions", "chars", "correctChars", "totalMs", "runsStarted", "runsFinished", "restarts"];
+export const LIFETIME_SUMS = ["sessions", "chars", "correctChars", "totalMs", "runsStarted", "runsFinished", "restarts", "shortRuns"];
 /* Lifetime sums left out while zero, for the reason `sparse` gives in
    ADDITIVE. None at the moment. */
-export const LIFETIME_SPARSE = ["runsStarted", "runsFinished", "restarts"];
+export const LIFETIME_SPARSE = ["runsStarted", "runsFinished", "restarts", "shortRuns"];
 const sparseLifetime = (lt) => { for (const k of LIFETIME_SPARSE) if (lt[k] === 0) delete lt[k]; return lt; };
 export const MODEL_FAMILIES = ["perKey", "perBigram", "perTrigram"];
 

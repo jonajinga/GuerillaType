@@ -30,6 +30,10 @@ Done on 17 October: `/roadmap/` redirects (checked live again on 31 October); th
 
 For the owner, by hand: delete these branches on GitHub (the Branches page, or `git push origin --delete <name>`). Main holds every commit of each, so nothing is lost: `backup/main-2026-10-17`, `task/release-1017`, `task/sync-revision`, `task/polish-rest`, and the branches of the 31 October and 1 November releases: `task/redesign`, `task/next`, `task/sharing`, `task/home-mode-bar`, `task/release-sharing`, `task/followups`, `task/release-home` and `task/speed-variants`. The cloud session's git connection refuses deletions (403), as it did on 17 October.
 
+## Next: GuerillaCoin from achievements, challenges and leaderboards (29 November 2026)
+
+The owner agreed to every recommendation on November 29, 2026 ([plans/coins.md](plans/coins.md)). Achievements pay 10 coins once each, with back pay; prices stay as they are; games, duels, races and ranked runs pay only through missions, with an equal mission when there is no account; a place on a board earns a season badge and title, never coins. C1 is release 206 and C2 is release 207, after the releases now being prepared (201, 202, 204 and 205).
+
 ## 0000. For the owner, by hand: a rival for everyone (23 November 2026)
 
 Your words of November 23, 2026: "it should pair them with someone no matter what", and "Even if it's just me they pair with as a fallback." And, the same day: "turn on all notifications and all features as default and then let people turn them off as they wish." Built on `task/rival-always` (plans/boards.md, "A rival for everyone"). Find me a rival is now on for every account, those that exist included, unless it is turned off. Turning it on, or opening the Rival page or Compete without a rival, pairs at once, every hourly sweep pairs whoever is waiting, nearest speed first and then anyone, and when nobody else can be paired, your account stands in as their rival, even with your own switch off. Your Rival page says how many people you stand in for. The site takes the page and its words on the push; the pairing comes with the account service's deploy. In `workers/api`, in this order:

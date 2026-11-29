@@ -40,8 +40,12 @@ export const TEST_MODES = new Set(["time", "words", "quote", "dialogue", "dictio
 /* The tests whose text is their own, with no word list and no extras. */
 const OWN_TEXT = new Set(["quote", "dialogue", "dictionary"]);
 
-export const MIN_BEST_SECONDS = 15;
-export const MIN_BEST_WORDS = 10;
+/* The shortest test that sets a best: the same minimum a run needs to
+   count toward a mission or an achievement, kept once in
+   engine/run-counts.js (small, so the Depot and the Worker load it
+   without this file) so the three never drift apart. */
+export { MIN_SECONDS as MIN_BEST_SECONDS, MIN_WORDS as MIN_BEST_WORDS } from "./run-counts.js";
+import { MIN_SECONDS as MIN_BEST_SECONDS, MIN_WORDS as MIN_BEST_WORDS } from "./run-counts.js";
 /* A timed test whose last 5 seconds had no key in them was left to the
    clock, and is no measure of anything. */
 export const IDLE_END_MS = 5000;

@@ -10,9 +10,13 @@ import { CHALLENGE_ALIASES, CHALLENGE_FAMILIES, challengeFamilyOf, dayRuns, reso
 import { STAGES } from "./course.js";
 import { KINDS as PUZZLE_KIND_MAP } from "../puzzles/kinds.js";
 import { quoteAuthor } from "./quote-authors.js";
+import { countsAsRun } from "./run-counts.js";
 
 const minutes = (p) => Math.floor((p.lifetime?.totalMs || 0) / 60_000);
-const sessions = (p) => p.lifetime?.sessions || 0;
+/* Runs completed, for the run-count tiers: the runs less those too
+   short to count (engine/run-counts.js; lifetime.shortRuns, kept from
+   release 206 on, so the count a profile held then stands). */
+const sessions = (p) => Math.max(0, (Number(p.lifetime?.sessions) || 0) - (Number(p.lifetime?.shortRuns) || 0));
 const chars = (p) => p.lifetime?.chars || 0;
 const correct = (p) => p.lifetime?.correctChars || 0;
 /* The fastest counted test of any setup (engine/test-rules.js): a run
@@ -61,7 +65,7 @@ const langs = (p) => new Set(runList(p).map((s) => s.lang).filter(Boolean));
    and a modified run earns no speed achievement (the owner's decision
    of 1 November 2026). */
 const fairSpeed = (s) => !!s && s.noBest !== "early" && s.noBest !== "paused" && !s.mods;
-const speedRuns = (p) => runList(p).filter(fairSpeed);
+const speedRuns = (p) => allRuns(p).filter(fairSpeed);
 /* How long a run lasted, in seconds: the time it took, which a run keeps
    as `ms`. `duration` is only the length a timed test was SET to (and,
    for the other modes, whatever the timed setting was at the time), so
@@ -154,7 +158,14 @@ const fromGame = (s) => !!(s && s.game);
      letters, collections, pins
 
    No new counter was needed. A flagged run counts toward none of them. */
-const runList = (p) => (Array.isArray(p && p.sessions) ? p.sessions : []).filter((s) => s && typeof s === "object" && !s.suspect);
+const allRuns = (p) => (Array.isArray(p && p.sessions) ? p.sessions : []).filter((s) => s && typeof s === "object" && !s.suspect);
+/* The runs that count toward an achievement of runs (the owner,
+   November 29, 2026, release 206): 15 seconds, ten words, or a whole
+   text (engine/run-counts.js), so a one-word perfect test earns
+   nothing. The speed achievements read allRuns through speedRuns
+   (fairSpeed) and the achievements of characters and time keep their
+   own minimums, as they had. */
+const runList = (p) => allRuns(p).filter(countsAsRun);
 const modeCount = (p, mode) => runList(p).filter((s) => s.mode === mode).length;
 const isMode = (mode) => (s) => !!s && s.mode === mode;
 const kindsTyped = (p) => new Set(runList(p).map((s) => s.mode).filter((m) => typeof m === "string" && m));
@@ -175,8 +186,8 @@ const ranked = (s) => !!s && s.noBest === "ranked";
 const cleanAt = (p, wpm, acc) => speedRuns(p).some((s) => !s.suspect && (Number(s.wpm) || 0) >= wpm && (Number(s.acc) || 0) >= acc && (Number(s.chars) || 0) >= 100);
 const cleanAtRun = (wpm, acc) => (s) => fairSpeed(s) && (Number(s.wpm) || 0) >= wpm && (Number(s.acc) || 0) >= acc && (Number(s.chars) || 0) >= 100;
 /* The most runs in a row, in the order they were typed, that pass. */
-function inARow(p, ok) {
-  const list = runList(p).slice().sort((a, b) => String(a.at || "").localeCompare(String(b.at || "")));
+function inARow(p, ok, runs = runList(p)) {
+  const list = runs.slice().sort((a, b) => String(a.at || "").localeCompare(String(b.at || "")));
   let best = 0, run = 0;
   for (const s of list) { run = ok(s) ? run + 1 : 0; if (run > best) best = run; }
   return best;
@@ -210,18 +221,22 @@ function streaksOf(p, len) {
   return n;
 }
 const dayMax = (p, field) => { const d = (p && p.daily) || {}; return practiceDays(p).reduce((m, k) => Math.max(m, Number(d[k][field]) || 0), 0); };
+/* A day's runs that count: its runs less its short ones (`short`,
+   engine/run-counts.js, from release 206 on). */
+const dayRunsMax = (p) => { const d = (p && p.daily) || {}; return practiceDays(p).reduce((m, k) => Math.max(m, (Number(d[k].sessions) || 0) - (Number(d[k].short) || 0)), 0); };
 /* Runs by the local hour they were typed in (profile.hourly). */
-function hourRuns(p) {
+function hourRuns(p, counted = false) {
   const out = new Array(24).fill(0);
   for (const [k, v] of Object.entries((p && p.hourly) || {})) {
     const m = /T(\d{2})$/.exec(k);
-    if (m && v && Number(v.sessions) > 0 && Number(m[1]) < 24) out[Number(m[1])] += Number(v.sessions);
+    /* `counted`: the runs less the short ones (engine/run-counts.js). */
+    if (m && v && Number(v.sessions) > 0 && Number(m[1]) < 24) out[Number(m[1])] += Math.max(0, Number(v.sessions) - (counted ? Number(v.short) || 0 : 0));
   }
   return out;
 }
 /* Runs from the hour `from` up to the hour `to`, across midnight when
    `to` is the smaller. */
-const runsBetween = (p, from, to) => hourRuns(p).reduce((n, c, h) => n + ((from < to ? h >= from && h < to : h >= from || h < to) ? c : 0), 0);
+const runsBetween = (p, from, to) => hourRuns(p, true).reduce((n, c, h) => n + ((from < to ? h >= from && h < to : h >= from || h < to) ? c : 0), 0);
 const hourOfRun = (s) => { const d = new Date(s && s.at); return isNaN(d) ? -1 : d.getHours(); };
 const runIn = (from, to) => (s) => { const h = hourOfRun(s); return h >= 0 && (from < to ? h >= from && h < to : h >= from || h < to); };
 
@@ -283,7 +298,7 @@ const libSlug = (s) => !!(s && s.link && typeof s.link.bookSlug === "string" && 
 const fromBook = (s) => !!s && (s.mode === "book" || libSlug(s));
 /* The characters typed from the library, from the runs kept: a book's
    record keeps paragraphs, not characters. */
-const libChars = (p) => runList(p).filter(libSlug).reduce((t, s) => t + (Number(s.chars) || 0), 0);
+const libChars = (p) => allRuns(p).filter(libSlug).reduce((t, s) => t + (Number(s.chars) || 0), 0);
 
 /* After a run whose accuracy `bad` accepts, one at `good`% or better
    within the next three runs, in the order they were typed. */
@@ -949,9 +964,9 @@ export const ALL_ACHIEVEMENTS = [
     test: () => false,
     run: (s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 1000 && noBackspace(s) },
   { id: "easter-three-in-row", name: "Hat trick", desc: "Finish three runs in a row at 90 wpm or faster and 95% accuracy or better.", group: "Special", secret: true,
-    test: (p) => inARow(p, (s) => fairSpeed(s) && (s.wpm || 0) >= 90 && (s.acc || 0) >= 95) >= 3,
+    test: (p) => inARow(p, (s) => fairSpeed(s) && (s.wpm || 0) >= 90 && (s.acc || 0) >= 95, allRuns(p)) >= 3,
     requires: (s, p) => {
-      const recent = runList(p).slice(0, 3);
+      const recent = allRuns(p).slice(0, 3);
       return fairSpeed(s) && recent.length === 3 && recent.every((x) => fairSpeed(x) && (x.wpm || 0) >= 90 && (x.acc || 0) >= 95);
     } },
 
@@ -1139,8 +1154,8 @@ export const ALL_ACHIEVEMENTS = [
   { id: "time-1000h", name: "A thousand hours", desc: "Type for 1,000 hours in all.", group: "Time", test: (p) => minutes(p) >= 1000 * 60 },
   { id: "day-hour", name: "An hour in a day", desc: "Type for an hour in one day.", group: "Time", test: (p) => dayMax(p, "timeMs") >= 3600000 },
   { id: "day-3h", name: "Three hours in a day", desc: "Type for three hours in one day.", group: "Time", test: (p) => dayMax(p, "timeMs") >= 3 * 3600000 },
-  { id: "day-runs-25", name: "Twenty-five runs in a day", desc: "Finish 25 runs in one day.", group: "Time", test: (p) => dayMax(p, "sessions") >= 25 },
-  { id: "day-runs-100", name: "A hundred runs in a day", desc: "Finish 100 runs in one day.", group: "Time", test: (p) => dayMax(p, "sessions") >= 100 },
+  { id: "day-runs-25", name: "Twenty-five runs in a day", desc: "Finish 25 runs in one day.", group: "Time", test: (p) => dayRunsMax(p) >= 25 },
+  { id: "day-runs-100", name: "A hundred runs in a day", desc: "Finish 100 runs in one day.", group: "Time", test: (p) => dayRunsMax(p) >= 100 },
   { id: "day-chars-50k", name: "Fifty thousand in a day", desc: "Type 50,000 characters in one day.", group: "Time", test: (p) => dayMax(p, "chars") >= 50000 },
 
   // Speed held over a long run
