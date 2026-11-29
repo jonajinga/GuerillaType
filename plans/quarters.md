@@ -21,11 +21,12 @@ Your quarters are a place of your own that grows in five steps, furnished with t
 - **Motion** of the drawings that already have it (the lamp lights once, hanging things sway, the fire flickers, steam rises), stopped when the device asks for less.
 - **Decided for this release** by the standing rules: the field quarters only (the kinds follow in Q2); the desk lamp comes with the desk and is not sold (the owner's answer); quarters things are not tradable, and while the Trading Post keeps an account's coins (accounts only, after opening it) quarters things are not sold, said in one line, until the account service learns them (Q2); the wall picture is the person's own picture, not the mark, since decision 8 says so.
 
-## Q2. Kinds, outside places, and the public view
+## Q2a. Kinds, styles, and outside places (release 196)
 
-- The twelve kinds of board 2 (decisions 49 to 56): a Kind row opening a sheet of every kind at your step, had once each at their grade (Airship and Submarine earned with 100 wpm and Year of practice). Changing kind keeps every step.
-- The styles of the field quarters' steps (57, 58) and an Outside row.
-- Door, Roof and Yard (decision 60), drawn outside.
+Done: the Kind and Outside style rows and their sheets, the thirteen kinds at their grades with the Airship and the Submarine earned, the twelve styles each for its own step, and Door, Roof and Yard drawn outside and sold in the Depot. Waiting: the gorilla vane, until the master mark's code is in the site.
+
+## Q2b. The public view, and the service learning quarters
+
 - The public view (decisions 10, 11, 19, 26, 56): with accounts, the room at 320 px on your public page under the figures, the first three trophies and Reading now and Finished, with Show my quarters on from the start on Your public page, and a line on the privacy page. The public summary gains a `quarters` part (additive).
 - The account service learns quarters purchases: the Trading Post's import counts their price, and with the Trading Post open a quarters thing is bought through the service.
 

@@ -21,9 +21,9 @@
 
    Pure: no DOM, no storage. scripts/check-quarters.mjs tests it in node. */
 
-import { THINGS } from "./quarters-catalog.js";
+import { THINGS, KINDS, STYLES } from "./quarters-catalog.js";
 
-export { THINGS };
+export { THINGS, KINDS, STYLES };
 export const PREFIX = "q:";
 export const PRICES = Object.freeze({ standard: 50, rare: 150, unique: 400 });
 export const GRADE_NAMES = Object.freeze({ standard: "Standard", rare: "Rare", unique: "Unique" });
@@ -40,6 +40,7 @@ export const STEPS = Object.freeze([
 export const NEED_NAMES = Object.freeze({
   "days-10": "Ten days of practice", "days-30": "Thirty days of practice", "days-100": "A hundred days of practice", "days-250": "250 days of practice",
   "time-5h": "Five hours", "time-25h": "Twenty-five hours in all", "time-100h": "One hundred hours",
+  "wpm-100": "Triple digits", "streak-365": "Year of practice",
 });
 
 /* The places of the room (decisions 6 and 60), in the page's order. */
@@ -48,6 +49,9 @@ export const PLACES = Object.freeze([
   { id: "wall", name: "Wall" }, { id: "window", name: "Window" }, { id: "floor", name: "Floor" },
   { id: "light", name: "Lighting" }, { id: "pet", name: "Pet's bed" },
 ].map((p) => Object.freeze(p)));
+/* The places outside (decision 60): visitors see them with your quarters. */
+export const OUTSIDE = Object.freeze([{ id: "door", name: "Door" }, { id: "roof", name: "Roof" }, { id: "yard", name: "Yard" }].map((p) => Object.freeze(p)));
+const ALL_PLACES = [...PLACES, ...OUTSIDE];
 
 export const thingById = (id) => THINGS.find((t) => t.id === id) || null;
 export const priceOfThing = (t) => (t && PRICES[t.grade] != null ? PRICES[t.grade] : null);
@@ -62,6 +66,9 @@ export function priceOfKey(key) {
   const id = key.slice(PREFIX.length);
   const st = /^step-([2-5])$/.exec(id);
   if (st) return STEPS[Number(st[1]) - 1].coins;
+  const k = /^kind-(.+)$/.exec(id);
+  if (k) { const kd = kindById(k[1]); return kd && PRICES[kd.grade] != null ? PRICES[kd.grade] : null; }
+  if (/^style-/.test(id)) { const sd = styleById(id); return sd && PRICES[sd.grade] != null ? PRICES[sd.grade] : null; }
   return priceOfThing(thingById(id));
 }
 /* What every quarters purchase cost (engine/depot.js ledgerOf). */
@@ -69,6 +76,64 @@ export function spentOf(profile) {
   let n = 0;
   for (const key of Object.keys(bought(profile))) { const p = priceOfKey(key); if (p) n += p; }
   return n;
+}
+
+/* ---- kinds and styles (decisions 49 to 58) ---------------------------- */
+export const kindById = (id) => KINDS.find((k) => k.id === id) || null;
+export const styleById = (id) => STYLES.find((s) => s.id === id) || null;
+const achieved = (profile, id) => (Array.isArray(obj(profile).achievements) ? profile.achievements : []).includes(id);
+/* Yours: the field quarters always; a Revolutionary kind or style once
+   its achievement is earned (never sold); any other once bought. */
+export function ownsKind(profile, id) {
+  const k = kindById(id);
+  if (!k) return false;
+  if (k.grade === "free") return true;
+  if (k.earn) return achieved(profile, k.earn);
+  return !!bought(profile)[`${PREFIX}kind-${id}`];
+}
+export function ownsStyle(profile, id) {
+  const s = styleById(id);
+  if (!s) return false;
+  if (s.earn) return achieved(profile, s.earn);
+  return !!bought(profile)[PREFIX + id];
+}
+/* The kind you live in (decision 50: changing kind keeps every step). */
+export function kindOf(profile) {
+  const id = obj(obj(obj(profile).preferences).quarters).kind;
+  return typeof id === "string" && ownsKind(profile, id) ? kindById(id) : kindById("field");
+}
+/* The style of the field quarters' step, or null for the look the step
+   came with. */
+export function styleOf(profile, step) {
+  if (kindOf(profile).id !== "field") return null;
+  const id = obj(obj(obj(obj(profile).preferences).quarters).style)[step];
+  const s = typeof id === "string" ? styleById(id) : null;
+  return s && s.step === step && ownsStyle(profile, s.id) ? s : null;
+}
+/* Buy a kind or a style: { ok, profile, reason } as buyThing. */
+export function buyLook(profile, key, balance, now = new Date()) {
+  const isKind = key.startsWith("kind-"), id = isKind ? key.slice(5) : key;
+  const item = isKind ? kindById(id) : styleById(id);
+  if (!item) return { ok: false, reason: "unknown", profile };
+  if (isKind ? ownsKind(profile, id) : ownsStyle(profile, id)) return { ok: true, reason: "owned", profile };
+  const price = priceOfKey(PREFIX + key);
+  if (price == null) return { ok: false, reason: "not-sold", profile };
+  if (balance < price) return { ok: false, reason: "short", profile, price };
+  const dep = { ...obj(profile.depot) };
+  dep.bought = { ...obj(dep.bought), [PREFIX + key]: { at: new Date(now).toISOString(), price } };
+  return { ok: true, reason: "", profile: { ...profile, depot: dep }, price, balance: balance - price };
+}
+/* Choose the kind, or a step's style (null for the step's own look). */
+export function setKind(profile, id) {
+  if (!ownsKind(profile, id)) return null;
+  return { ...obj(obj(obj(profile).preferences).quarters), kind: id };
+}
+export function setStyle(profile, step, id) {
+  const q = obj(obj(obj(profile).preferences).quarters);
+  const style = { ...obj(q.style) };
+  if (id == null) delete style[step];
+  else { const s = styleById(id); if (!s || s.step !== step || !ownsStyle(profile, id)) return null; style[step] = id; }
+  return { ...q, style };
 }
 
 /* Has the profile run at least once? The tent is yours from the first
@@ -153,7 +218,7 @@ export function placesOf(profile, keyboards = []) {
   const raw = obj(obj(obj(obj(profile).preferences).quarters).places);
   const out = {};
   if (typeof raw.keyboard === "string" && keyboards.includes(raw.keyboard)) out.keyboard = raw.keyboard;
-  for (const pl of PLACES) {
+  for (const pl of ALL_PLACES) {
     if (pl.id === KEYBOARD_PLACE) continue;
     const id = raw[pl.id];
     const t = typeof id === "string" ? thingById(id) : null;
@@ -165,7 +230,7 @@ export function placesOf(profile, keyboards = []) {
    preferences.quarters. */
 export function setPlace(profile, place, id, keyboards = []) {
   const places = placesOf(profile, keyboards);
-  if (!PLACES.some((p) => p.id === place)) return null;
+  if (!ALL_PLACES.some((p) => p.id === place)) return null;
   if (id == null) delete places[place];
   else if (place === KEYBOARD_PLACE) {
     if (!keyboards.includes(id)) return null;

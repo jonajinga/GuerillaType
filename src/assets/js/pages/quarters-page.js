@@ -1,5 +1,5 @@
 /* Your quarters, /you/quarters/ (src/you-quarters.njk; plans/quarters.md,
-   phase Q1). Both builds.
+   phases Q1 and Q2). Both builds.
 
    The room at your step, drawn by the approved drawings' own code
    (assets/js/quarters/art, written by scripts/quarters-art.mjs from
@@ -7,14 +7,16 @@
    the wall from the Hut up, as many trophies as your step holds and you
    have earned, and the desk lamp lit on a day you typed. Then what the
    next step needs and Build, the nine places of the room, each a row
-   that opens a sheet of what you own for it, the path of five, and the
-   field quarters from outside. Drawn again after every save of the
-   profile (a run in another tab, a sync). */
+   that opens a sheet of what you own for it, the path of five, and your
+   quarters from outside with the rows that choose them (Q2): the kind
+   you live in, a step's style, and the Door, Roof and Yard places.
+   Drawn again after every save of the profile (a run in another tab, a
+   sync). */
 
 import { getActive } from "../profiles.js";
-import { STEPS, PLACES, stepOf, nextOf, placesOf, ownedThings, thingById, typedOn } from "../engine/quarters.js";
+import { STEPS, PLACES, OUTSIDE, KINDS as KIND_LIST, STYLES as STYLE_LIST, NEED_NAMES, PRICES, PREFIX, priceOfKey, stepOf, nextOf, placesOf, ownedThings, thingById, typedOn, kindOf, styleOf, ownsKind, ownsStyle } from "../engine/quarters.js";
 import { myLedger, myWorn } from "../social/my-outfit.js";
-import { buildNext, placeThing, myKeyboards, QUARTERS_EVENT } from "../social/my-quarters.js";
+import { buildNext, placeThing, myKeyboards, buyQuartersLook, chooseKind, chooseStyle, QUARTERS_EVENT } from "../social/my-quarters.js";
 import { itemById } from "../engine/depot.js";
 import { parsePicture } from "../og/picture.js";
 import { outfitSvg } from "../og/outfit.js";
@@ -24,6 +26,7 @@ import { icon } from "../util/icons.js";
 import { wireOpens } from "../util/opens.js";
 import { roomBody } from "../quarters/art/room.js";
 import { atTier } from "../quarters/art/kit.js";
+import { KINDS as KIND_ART, STYLES as STYLE_ART, sceneBody } from "../quarters/art/kinds.js";
 
 wireOpens();
 
@@ -33,11 +36,11 @@ const n = (v) => Number(v).toLocaleString("en-US");
 const status = document.getElementById("quarters-status");
 const say = (t) => { status.textContent = t; status.hidden = !t; };
 
-/* The field quarters' room (art/quarters/kinds.mjs, FIELD.room): log
-   walls, wide planks, a square window on the jungle, and a canvas tent
-   at the first step. The kinds of board 2 come in a later phase. */
-const FIELD_ROOM = { wall: "wall-logs", floor: "floor-planks", win: "square", view: "view-jungle", shelter: "tent" };
-const STEP_LINES = {
+/* Each kind's room is its own drawing's (art/quarters/kinds.mjs: its
+   walls, floor, window, view, and its first step's shelter). */
+const artKind = (id) => KIND_ART.find((k) => k.id === id) || KIND_ART[0];
+const stepName = (kind, n) => (kind.steps && kind.steps[n - 1]) || STEPS[n - 1].name;
+const FIELD_LINES = {
   1: "A canvas tent with a crate for a desk.",
   2: "A hut with a window, a shelf of trophies and a shelf of books.",
   3: "A bungalow with a desk, a rug and a low bookcase.",
@@ -55,33 +58,37 @@ function pictureSvg(p, px) {
 }
 const bandOf = (p) => { const pic = parsePicture(p && p.preferences && p.preferences.picture); return pic && pic.kind === "mark" && pic.band && pic.band !== "own" ? pic.band : "teal"; };
 
-function roomLabel(step, places) {
-  const st = STEPS[Math.max(1, step) - 1];
+function roomLabel(kind, step, places) {
+  const n = Math.max(1, step);
   const things = PLACES.filter((pl) => places[pl.id]).map((pl) => nameOf(pl.id, places[pl.id]).replace(/^./, (c) => c.toLowerCase()));
-  return `Your quarters, the ${st.name}. ${STEP_LINES[st.n]}${things.length ? ` In it: ${things.join(", ")}.` : ""}`;
+  const what = kind.id === "field" ? ` ${FIELD_LINES[n]}` : ` ${kind.name}, step ${n} of 5.`;
+  return `Your quarters, the ${stepName(kind, n)}.${what}${things.length ? ` In it: ${things.join(", ")}.` : ""}`;
 }
 
-function drawRoom(p, step, places) {
+function drawRoom(p, kind, step, places) {
   const box = q("[data-quarters-art]");
   const w = Math.round(box.getBoundingClientRect().width) || 360;
   const ach = Array.isArray(p.achievements) ? p.achievements.filter((x) => typeof x === "string").length : 0;
   const st = STEPS[Math.max(1, step) - 1];
-  const o = { ...FIELD_ROOM, step: Math.max(1, step), places, trophies: Math.min(st.trophies, ach), lamp: typedOn(p, localDayIso(new Date())) ? 1 : 0, band: bandOf(p), w, picture: step >= 2 ? pictureSvg(p, 32 * w / 400) : null };
+  const o = { ...artKind(kind.id).room, step: Math.max(1, step), places, trophies: Math.min(st.trophies, ach), lamp: typedOn(p, localDayIso(new Date())) ? 1 : 0, band: bandOf(p), w, picture: step >= 2 ? pictureSvg(p, 32 * w / 400) : null };
   /* The detail ladder (art/STANDARD.md, section 4): under 400 px wide
      the highlights drop, as on a profile. */
   const body = w < 400 ? atTier(1, () => roomBody(o)) : roomBody(o);
-  box.innerHTML = `<svg class="quarters-room__svg" viewBox="0 0 400 250" role="img" aria-label="${htmlEscape(roomLabel(step, places))}">${body}</svg>`;
+  box.innerHTML = `<svg class="quarters-room__svg" viewBox="0 0 400 250" role="img" aria-label="${htmlEscape(roomLabel(kind, step, places))}">${body}</svg>`;
 }
 
-async function drawOutside(step) {
+/* Outside: the kind at your step, or the step's style, with the
+   things of the Door, Roof and Yard places. */
+function drawOutside(p, kind, step, places) {
   const box = q("[data-quarters-outside-art]");
-  const { KINDS, sceneBody } = await import("../quarters/art/kinds.js");
-  const field = KINDS.find((k) => k.id === "field");
-  const st = STEPS[Math.max(1, step) - 1];
-  box.innerHTML = `<svg class="quarters-outside__svg" viewBox="0 0 240 150" role="img" aria-label="${htmlEscape(`Your quarters from outside: the ${st.name}.`)}">${atTier(1, () => sceneBody(field, Math.max(1, step), { band: bandOf(getActive()) }))}</svg>`;
+  const n = Math.max(1, step), style = styleOf(p, n);
+  const art = style ? STYLE_ART.find((s) => s.id === style.id) : artKind(kind.id);
+  const out = { door: places.door, roof: places.roof, yard: places.yard };
+  const names = OUTSIDE.filter((pl) => places[pl.id]).map((pl) => thingById(places[pl.id]).name.replace(/^./, (c) => c.toLowerCase()));
+  const label = `Your quarters from outside: the ${style ? style.name : stepName(kind, n)}${names.length ? `, with ${names.join(", ")}` : ""}.`;
+  box.innerHTML = `<svg class="quarters-outside__svg" viewBox="0 0 240 150" role="img" aria-label="${htmlEscape(label)}">${atTier(1, () => sceneBody(art, n, { band: bandOf(p), places: out }))}</svg>`;
 }
 
-let lastStep = -1;
 function paint() {
   const p = getActive();
   if (!p) return;
@@ -89,10 +96,11 @@ function paint() {
   const step = stepOf(p);
   const keys = myKeyboards(p);
   const places = placesOf(p, keys);
-  drawRoom(p, step, places);
-  if (step !== lastStep) { lastStep = step; drawOutside(step).catch(() => {}); }
+  const kind = kindOf(p);
+  drawRoom(p, kind, step, places);
+  drawOutside(p, kind, step, places);
   const st = STEPS[Math.max(1, step) - 1];
-  q("[data-quarters-step]").textContent = step ? `Step ${st.n} of 5: ${st.name}` : "Your tent goes up after your first run";
+  q("[data-quarters-step]").textContent = step ? `Step ${st.n} of 5: ${stepName(kind, st.n)}` : "Your tent goes up after your first run";
   q("[data-quarters-balance]").textContent = `${n(l.balance)} GuerillaCoin`;
 
   /* The next step: its coins and its practice, one row each, and Build. */
@@ -100,11 +108,11 @@ function paint() {
   const nextBox = q("[data-quarters-next]");
   nextBox.hidden = !nx;
   if (nx) {
-    q("[data-quarters-next-title]").textContent = `Next: ${nx.step.name}`;
+    q("[data-quarters-next-title]").textContent = `Next: ${stepName(kind, nx.step.n)}`;
     const row = (label, value, done) => `<li class="glist__row quarters-need${done ? " is-done" : ""}"><span class="glist__label">${htmlEscape(label)}</span><span class="glist__value">${done ? `${icon("check")}<span>${value}</span>` : htmlEscape(value)}</span></li>`;
     const rows = [row(`${n(nx.coins)} GuerillaCoin`, nx.enoughCoins ? "Enough" : `You have ${n(l.balance)}`, nx.enoughCoins)]
       .concat(nx.needs.map((x) => row(x.name, x.done ? "Earned" : "Not yet", x.done)));
-    rows.push(`<li class="glist__row quarters-build"><button type="button" class="btn btn--primary" data-quarters-build${nx.ready ? "" : " disabled"}>Build the ${htmlEscape(nx.step.name)}</button></li>`);
+    rows.push(`<li class="glist__row quarters-build"><button type="button" class="btn btn--primary" data-quarters-build${nx.ready ? "" : " disabled"}>Build the ${htmlEscape(stepName(kind, nx.step.n))}</button></li>`);
     q("[data-quarters-needs]").innerHTML = rows.join("");
     q("[data-quarters-next-note]").textContent = nx.ready
       ? `Building spends ${n(nx.coins)} GuerillaCoin, once. No step is ever lost.`
@@ -122,12 +130,29 @@ function paint() {
       + `<span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></button></li>`;
   }).join("");
 
-  /* The path of five. */
+  /* The path of five, in the kind's own names. */
   q("[data-quarters-path]").innerHTML = STEPS.map((s) => {
     const v = s.n <= step ? "Built" : s.n === step + 1 && step ? "Next" : s.coins ? `${n(s.coins)} coins` : "First run";
-    return `<li class="glist__row${s.n <= step ? " is-built" : ""}"><span class="glist__label">${s.n}. ${htmlEscape(s.name)}</span><span class="glist__value">${v}</span></li>`;
+    return `<li class="glist__row${s.n <= step ? " is-built" : ""}"><span class="glist__label">${s.n}. ${htmlEscape(stepName(kind, s.n))}</span><span class="glist__value">${v}</span></li>`;
   }).join("");
+
+  /* Outside (Q2): after the first run, the kind, the step's style (the
+     field quarters only) and the three places outside. */
+  const outBox = q("[data-quarters-outside-rows]");
+  outBox.hidden = !step;
+  if (step) {
+    const style = styleOf(p, step);
+    const row = (attrs, label, value) => `<li><button type="button" class="glist__row" ${attrs} aria-label="${htmlEscape(`${label}: ${value}`)}"><span class="glist__label">${htmlEscape(label)}</span><span class="glist__value">${htmlEscape(value)}</span><span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></button></li>`;
+    const rows = [row('data-opens="quarters-look" data-look="kind"', "Kind", kind.name)];
+    if (kind.id === "field" && STYLE_LIST.some((x) => x.step === step)) rows.push(row('data-opens="quarters-look" data-look="style"', "Outside", style ? style.name : "As built"));
+    for (const pl of OUTSIDE) {
+      const id = places[pl.id], count = [...owned].filter((x) => thingById(x).place === pl.id).length;
+      rows.push(row(`data-opens="quarters-sheet" data-place="${pl.id}"`, pl.name, id ? thingById(id).name : count ? "Nothing" : "Nothing yet"));
+    }
+    q("[data-quarters-outside-list]").innerHTML = rows.join("");
+  }
   if (sheet.open && sheetPlace) paintSheet(sheetPlace);
+  if (look.open && lookWhat) paintLook(lookWhat);
 }
 
 /* A thing's name: a quarters thing's, or a keyboard's from the Depot. */
@@ -138,7 +163,7 @@ const sheet = document.getElementById("quarters-sheet");
 let sheetPlace = "";
 function paintSheet(place) {
   const p = getActive();
-  const pl = PLACES.find((x) => x.id === place);
+  const pl = [...PLACES, ...OUTSIDE].find((x) => x.id === place);
   if (!pl) return;
   sheetPlace = place;
   const keys = myKeyboards(p);
@@ -176,12 +201,93 @@ sheet.addEventListener("change", (e) => {
   const r = e.target.closest("input[type=radio]");
   if (!r || !sheetPlace) return;
   const ok = placeThing(sheetPlace, r.value || null);
-  const pl = PLACES.find((x) => x.id === sheetPlace);
+  const pl = [...PLACES, ...OUTSIDE].find((x) => x.id === sheetPlace);
   const msg = !ok ? "This browser could not save that. Try again." : r.value ? `${nameOf(sheetPlace, r.value)} stands in the ${pl.name.toLowerCase()} place.` : `The ${pl.name.toLowerCase()} place is empty.`;
   say(msg);
   sheet.querySelector("[data-quarters-sheet-note]").textContent = msg;
   paint();
 });
+
+/* ---- the sheet of the kind, or of the step's style (Q2) ----
+   What you have, to choose with one press; what you do not, with its
+   price and Buy, or the achievement that earns it (decision 54). */
+const look = document.getElementById("quarters-look");
+const confirmDlg = document.getElementById("quarters-confirm");
+let lookWhat = "", pendingKey = "";
+/* With accounts, once the Trading Post keeps this account's coins, the
+   service does not know quarters yet (plans/quarters.md, Q2b), so kinds
+   and styles are not sold here until it does, as the Depot's things. */
+let purse = null;
+if (document.querySelector('meta[name="gt-api"]')) {
+  import("../social/trade-sync.js").then((m) => { purse = m.keptPurse(); if (purse && look.open) paintLook(lookWhat); }).catch(() => {});
+}
+const GRADE = { standard: "Standard", rare: "Rare", unique: "Unique", revolutionary: "Revolutionary" };
+function paintLook(what) {
+  const p = getActive();
+  lookWhat = what;
+  const step = Math.max(1, stepOf(p)), balance = (myLedger() || { balance: 0 }).balance;
+  const isKind = what === "kind";
+  document.getElementById("quarters-look-title").textContent = isKind ? "Kind" : `Outside: the ${STEPS[step - 1].name}`;
+  const list = isKind ? KIND_LIST : [{ id: "", name: "As built", grade: "free" }, ...STYLE_LIST.filter((x) => x.step === step)];
+  const here = isKind ? kindOf(p).id : (styleOf(p, step) || { id: "" }).id;
+  const rows = list.map((x) => {
+    const mine = isKind ? ownsKind(p, x.id) : !x.id || ownsStyle(p, x.id);
+    const label = isKind ? `${x.name}: the ${stepName(x, step)}` : x.name;
+    if (mine) return `<label class="glist__row quarters-choice"><input type="radio" name="quarters-look" value="${htmlEscape(x.id)}"${x.id === here ? " checked" : ""}><span class="glist__label">${htmlEscape(label)}</span><span class="glist__value">${x.grade === "free" ? "" : "Yours"}</span></label>`;
+    if (x.earn || purse) return x.earn ? `<div class="glist__row"><span class="glist__label">${htmlEscape(label)}</span><span class="glist__value">Earned with ${htmlEscape(NEED_NAMES[x.earn] || "an achievement")}</span></div>`
+      : `<div class="glist__row"><span class="glist__label">${htmlEscape(label)}</span><span class="glist__value">${GRADE[x.grade]}</span></div>`;
+    const key = isKind ? `kind-${x.id}` : x.id, price = priceOfKey(PREFIX + key);
+    return `<div class="glist__row"><span class="glist__label">${htmlEscape(label)}</span><button type="button" class="btn btn--small" data-buy-look="${htmlEscape(key)}" aria-label="Buy ${htmlEscape(x.name)} for ${n(price)} GuerillaCoin"${balance < price ? " data-short" : ""}>${GRADE[x.grade]}, ${n(price)}</button></div>`;
+  });
+  look.querySelector("[data-quarters-look-choices]").innerHTML = rows.join("");
+  look.querySelector("[data-quarters-look-note]").textContent = purse
+    ? "While the Trading Post keeps your coins, kinds and styles wait for a later release."
+    : isKind
+    ? "A kind is how your quarters look; changing it keeps every step and every thing in its place. Each is had once, for all five steps."
+    : "A style changes only the outside of this step. The look the step came with stays free to go back to.";
+}
+document.addEventListener("click", (e) => {
+  const lk = e.target.closest("[data-look]");
+  if (lk) paintLook(lk.dataset.look);
+  const b = e.target.closest("[data-buy-look]");
+  if (b) {
+    pendingKey = b.dataset.buyLook;
+    const isKind = pendingKey.startsWith("kind-"), item = isKind ? KIND_LIST.find((k) => `kind-${k.id}` === pendingKey) : STYLE_LIST.find((s) => s.id === pendingKey);
+    const price = priceOfKey(PREFIX + pendingKey), balance = (myLedger() || { balance: 0 }).balance, short = balance < price;
+    document.getElementById("quarters-confirm-title").textContent = short ? "Not enough coins yet" : `Buy ${item.name}?`;
+    document.getElementById("quarters-confirm-text").textContent = short
+      ? `${item.name} costs ${n(price)} GuerillaCoin, and you have ${n(balance)}. Missions and supply drops earn more.`
+      : `${item.name} costs ${n(price)} GuerillaCoin. You have ${n(balance)}, and will have ${n(balance - price)} left.`;
+    document.getElementById("quarters-confirm-buy").hidden = short;
+    confirmDlg.showModal();
+    document.getElementById(short ? "quarters-confirm-title" : "quarters-confirm-buy").focus();
+  }
+});
+for (const c of confirmDlg.querySelectorAll("[data-quarters-cancel]")) c.addEventListener("click", () => confirmDlg.close());
+document.getElementById("quarters-confirm-buy").addEventListener("click", () => {
+  const key = pendingKey, isKind = key.startsWith("kind-");
+  const item = isKind ? KIND_LIST.find((k) => `kind-${k.id}` === key) : STYLE_LIST.find((s) => s.id === key);
+  const r = buyQuartersLook(key);
+  if (r.ok) { if (isKind) chooseKind(item.id); else chooseStyle(item.step, item.id); }
+  const msg = r.ok ? `Bought: ${item.name}. ${n(r.balance != null ? r.balance : (myLedger() || {}).balance || 0)} GuerillaCoin left. Your quarters wear it now.`
+    : r.reason === "short" ? "Not enough coins for that yet. Missions and supply drops earn more." : "This browser could not save that, so nothing was spent. Try again.";
+  say(msg);
+  look.querySelector("[data-quarters-look-note]").textContent = msg;
+  confirmDlg.close();
+  paint();
+});
+look.addEventListener("change", (e) => {
+  const r = e.target.closest("input[type=radio]");
+  if (!r) return;
+  const p = getActive(), step = Math.max(1, stepOf(p));
+  const ok = lookWhat === "kind" ? chooseKind(r.value) : chooseStyle(step, r.value || null);
+  const name = lookWhat === "kind" ? (KIND_LIST.find((k) => k.id === r.value) || {}).name : r.value ? (STYLE_LIST.find((s) => s.id === r.value) || {}).name : "the look it came with";
+  const msg = !ok ? "This browser could not save that. Try again." : lookWhat === "kind" ? `Your quarters are the ${name} now, every step kept.` : `Outside: ${name}.`;
+  say(msg);
+  look.querySelector("[data-quarters-look-note]").textContent = msg;
+  paint();
+});
+look.addEventListener("close", () => { const b = lookWhat && root.querySelector(`[data-look="${lookWhat}"]`); if (b) b.focus(); });
 
 if (root) {
   paint();

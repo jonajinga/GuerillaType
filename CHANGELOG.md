@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 196: Kinds of quarters (2026-11-29)
+
+Phase Q2a of plans/quarters.md: the kinds, the field quarters' styles and the outside places of quarters board 2.
+
+- Your quarters has an Outside group once the tent is up: Kind, Outside style (field quarters only), Door, Roof and Yard. Kind and Outside style open a sheet of every kind or style with its grade and price; one you own is chosen with a radio, one you don't is bought there with a confirmation, and buying it chooses it.
+- Thirteen kinds (decisions 49 to 56): the field quarters free; Treehouse village, Houseboat, Mountain cabin and Desert outpost Rare at 150; Cave by a waterfall, Lighthouse, Train car, Castle keep, Observatory and Jungle ruin Unique at 400; the Airship and the Submarine Revolutionary, never sold, earned with Triple digits (wpm-100) and Year of practice (streak-365). Kept as `q:kind-<id>`; changing kind keeps every step (decision 50), and each step takes its kind's name.
+- Twelve styles of the field quarters' steps (decisions 57, 58), each for its own step only, kept as `q:<style id>`; the Lighthouse HQ style is earned with 250 days of practice.
+- Door, Roof and Yard (decision 60): 15 things drawn outside, sold in the Depot's Quarters sheet with the room's. The gorilla vane waits until the master mark's code is in the site.
+- The choice is preferences.quarters.kind and .style (by step), synced and kept on Reset like the places. The Trading Post's import counts kinds and styles as spent too (priceOfKey).
+- While the Trading Post keeps an account's coins, kinds and styles are not sold, as the Depot's quarters things are not, until the service learns quarters (Q2b).
+- How quarters work stays under its calm ceiling: the steps' table moved to the guide (Supply Depot section), which gains the kinds, the styles and the outside places.
+
 ## Release 195: Your quarters (2026-11-28)
 
 Phase Q1 of plans/quarters.md: quarters boards 1 and 2 and the art/quarters drawings, approved by the owner on November 28, 2026.

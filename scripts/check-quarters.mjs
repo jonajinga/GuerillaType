@@ -95,6 +95,25 @@ const A = r2.profile.depot, Bdev = { bought: { "q:step-2": { at: "2026-11-20T00:
 const m = mergeDepot(A, Bdev);
 chk(m.bought[`q:${t.id}`] && m.bought["q:floor-rug-red"] && m.bought["q:step-2"].at === "2026-11-20T00:00:00.000Z", "sync keeps every purchase from either device, the earlier kept");
 chk(Q.typedOn(P, day(0)) && !Q.typedOn(P, "2026-01-01"), "the lamp knows a day you typed");
+/* Q2: kinds and styles (decisions 49 to 58). */
+chk(Q.KINDS.length === 13 && Q.KINDS.filter((k) => k.grade === "rare").map((k) => k.id).sort().join() === "boat,desert,mountain,tree" && Q.KINDS.filter((k) => k.grade === "unique").length === 6
+  && Q.KINDS.filter((k) => k.grade === "revolutionary").map((k) => `${k.id}:${k.earn}`).sort().join() === "airship:wpm-100,sub:streak-365" && Q.KINDS.every((k) => k.steps.length === 5), "thirteen kinds, five steps each, at the grades of decision 53, the Airship and the Submarine earned");
+chk(Q.STYLES.length === 12 && Q.STYLES.every((s) => s.step >= 1 && s.step <= 5) && Q.STYLES.find((s) => s.id === "style-lighthouse-hq").earn === "days-250", "twelve styles of the field quarters' steps (decision 57)");
+const K0 = { ...b1.profile, preferences: { quarters: { kind: "tree" } } };
+chk(Q.kindOf(K0).id === "field" && Q.kindOf({ ...K0, achievements: ["wpm-100"], preferences: { quarters: { kind: "airship" } } }).id === "airship", "a kind not had shows the field quarters; an earned one is yours");
+const balK = D.ledgerOf(b1.profile, NOW).balance;
+const kb1 = Q.buyLook(b1.profile, "kind-tree", balK, NOW), kb2 = Q.buyLook(kb1.profile, "kind-tree", balK - 150, NOW);
+chk(kb1.ok && kb2.reason === "owned" && D.ledgerOf(kb2.profile, NOW).balance === balK - 150 && Q.buyLook(b1.profile, "kind-airship", 9999, NOW).reason === "not-sold", "a Rare kind costs 150 once; a Revolutionary one is never sold");
+const lived = { ...kb2.profile, preferences: { quarters: Q.setKind(kb2.profile, "tree") } };
+chk(Q.kindOf(lived).id === "tree" && Q.stepOf(lived) === Q.stepOf(kb2.profile), "changing kind keeps every step (decision 50)");
+const sb = Q.buyLook(kb2.profile, "style-treehut", 999, NOW);
+const styled = { ...sb.profile, preferences: { quarters: Q.setStyle(sb.profile, 2, "style-treehut") } };
+chk(sb.ok && Q.styleOf(styled, 2).id === "style-treehut" && Q.setStyle(sb.profile, 3, "style-treehut") === null && Q.styleOf({ ...styled, preferences: { quarters: { ...styled.preferences.quarters, kind: "tree" } } }, 2) === null, "a style is for its own step of the field quarters only");
+chk(Q.OUTSIDE.map((p) => p.id).join() === "door,roof,yard" && Q.THINGS.some((t) => t.place === "door") && !Q.THINGS.some((t) => t.id === "roof-gorilla"), "Door, Roof and Yard are sold; the gorilla vane waits for the master mark in the site");
+const qp2 = (await import("../src/assets/js/engine/trading-post.js")).importPlan({ bought: { "q:kind-tree": {}, "q:style-treehut": {} } });
+chk(qp2.spent === 150 + 50, "the Trading Post's import counts a kind and a style as spent too");
+const qpage = readFileSync(join(ROOT, "src/assets/js/pages/quarters-page.js"), "utf8");
+chk(/keptPurse\(\)/.test(qpage) && /\|\| purse\) return/.test(qpage), "while the Trading Post keeps an account's coins, kinds and styles are not sold, as the Depot's things are not");
 const kb = { ...r2.profile, preferences: { quarters: { places: { keyboard: "kb-test" } } } };
 chk(!Q.placesOf(kb, []).keyboard && Q.placesOf(kb, ["kb-test"]).keyboard === "kb-test" && Q.setPlace(kb, "keyboard", "kb-other", ["kb-test"]) === null, "the Keyboard place holds only a keyboard owned in the Depot (the owner, November 28, 2026)");
 
@@ -184,6 +203,7 @@ if (B && built) {
     chk(await p.locator(".quarters-outside__svg").count() === 1, `${where}: the quarters from outside`);
     const rows = await p.locator("[data-quarters-places] button").count();
     chk(rows === 9, `${where}: the nine places of the room, the desk's Keyboard among them`, rows);
+    chk(await p.locator("[data-quarters-outside-list] button").count() === 5 && await p.locator('[data-look="kind"]').count() === 1, `${where}: outside, the Kind, Outside, Door, Roof and Yard rows`);
     const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     chk(over <= 0, `${where}: nothing runs off the page sideways`, over);
     if (theme === "light" && width === 390) {
@@ -196,6 +216,18 @@ if (B && built) {
       await p.waitForSelector(".quarters-room__svg");
       chk((await stepText(p)) === "Step 2 of 5: Hut", "the Hut stays after a reload");
       chk(await p.locator(".quarters-room__svg svg").count() >= 1, "your own picture hangs on the wall from the Hut up");
+      /* Q2: buy a kind and live in it. */
+      await p.locator('[data-look="kind"]').click();
+      await p.waitForTimeout(100);
+      chk(await p.locator("#quarters-look[open]").count() === 1 && await p.locator('#quarters-look input[value="field"]:checked').count() === 1 && /Earned with Triple digits/.test(await p.locator("#quarters-look").textContent()), "the Kind row opens every kind: the field quarters yours, the Airship earned");
+      await p.locator('[data-buy-look="kind-tree"]').click();
+      await p.locator("#quarters-confirm-buy").click();
+      await p.waitForTimeout(150);
+      chk((await stepText(p)) === "Step 2 of 5: Tree hut" && /^Bought: Treehouse village\./.test(await p.locator("#quarters-status").textContent()), "buy the Treehouse village: the Hut becomes the Tree hut, every step kept");
+      await p.keyboard.press("Escape");
+      await p.reload({ waitUntil: "load" });
+      await p.waitForSelector(".quarters-room__svg");
+      chk((await stepText(p)) === "Step 2 of 5: Tree hut" && /Tree hut/.test(await p.locator(".quarters-outside__svg").getAttribute("aria-label")), "the kind stays, inside and out");
     }
     await ctx.close();
   }

@@ -8,7 +8,7 @@
    (profiles.js KEEP_ON_RESET). */
 
 import { getActive, updateActive } from "../profiles.js";
-import { build, buyThing, setPlace } from "../engine/quarters.js";
+import { build, buyThing, setPlace, buyLook, setKind, setStyle } from "../engine/quarters.js";
 import { myLedger } from "./my-outfit.js";
 import { ownedIds, itemById } from "../engine/depot.js";
 
@@ -61,3 +61,29 @@ export function placeThing(place, id) {
   if (saved) announce();
   return !!saved;
 }
+
+/* Buy a kind of quarters or a style of a step ("kind-<id>" or the
+   style's id): { ok, reason, balance, price }. Asking twice buys once. */
+export function buyQuartersLook(key, now = new Date()) {
+  const balance = balanceNow();
+  let out = { ok: false, reason: "unknown" };
+  const saved = updateActive((p) => {
+    const r = buyLook(p, key, balance, now);
+    out = r;
+    if (r.ok && r.reason !== "owned") p.depot = r.profile.depot;
+    return p;
+  });
+  if (!saved && out.ok && out.reason !== "owned") return { ok: false, reason: "not-saved" };
+  if (out.ok) announce();
+  return { ok: out.ok, reason: out.reason, balance: out.balance, price: out.price };
+}
+/* Live in a kind (decision 50: every step kept), or give a step of the
+   field quarters a style (null: the look it came with). */
+const savePrefsQ = (next) => {
+  if (!next) return false;
+  const saved = updateActive((q) => { q.preferences = { ...(q.preferences || {}), quarters: next }; return q; });
+  if (saved) announce();
+  return !!saved;
+};
+export const chooseKind = (id) => { const p = getActive(); return !!p && savePrefsQ(setKind(p, id)); };
+export const chooseStyle = (step, id) => { const p = getActive(); return !!p && savePrefsQ(setStyle(p, step, id)); };

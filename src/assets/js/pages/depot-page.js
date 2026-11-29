@@ -19,8 +19,9 @@ import { byName, flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { wireOpens } from "../util/opens.js";
-import { THINGS, PLACES as Q_PLACES, priceOfThing, ownsThing, GRADE_NAMES as Q_GRADES } from "../engine/quarters.js";
+import { THINGS, PLACES as ROOM_PLACES, OUTSIDE as OUT_PLACES, priceOfThing, ownsThing, GRADE_NAMES as Q_GRADES } from "../engine/quarters.js";
 import { buyQuartersThing } from "../social/my-quarters.js";
+const Q_PLACES = [...ROOM_PLACES, ...OUT_PLACES];
 
 wireOpens();
 
