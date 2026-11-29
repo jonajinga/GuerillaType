@@ -105,6 +105,7 @@
     "depot": "node scripts/check-depot.mjs",
     "quarters": "node scripts/check-quarters.mjs",
     "depot-fit": "node scripts/check-depot-fit.mjs",
+    "gear-room": "node scripts/check-gear-room.mjs",
     "no-ellipsis": "node scripts/check-no-ellipsis.mjs",
     "flags": "node scripts/check-flags.mjs",
     "you-picture": "node scripts/check-you-picture.mjs",

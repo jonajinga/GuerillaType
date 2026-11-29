@@ -99,6 +99,11 @@ html[data-touch="true"] .quote-marks__collect{min-height:44px}
 .disc[data-pic="outfit"]{background:none;overflow:visible}
 .disc[data-pic="outfit"] > svg[data-outfit="wide"]{position:absolute;left:-26.14%;top:-26.14%;width:152.27%;height:152.27%;max-width:none}
 .disc[data-pic="outfit"] > svg[data-outfit="ring"]{position:absolute;left:-9.09%;top:-9.09%;width:118.18%;height:118.18%;max-width:none}
+/* The room gear and the rank's patch reach outside the disc (release
+   220; social/person.js, lib/og/gear-reach.js): a margin on each side,
+   in px, so the words beside and under the picture never sit under
+   what it wears. A link of the disc's size takes it in the disc's place. */
+:is(.disc,.you-head__pic,.pm-card__pic)[data-gear-room]{margin:var(--room-t,0) var(--room-r,0) var(--room-b,0) var(--room-l,0)}
 /* A rank (plans/guerrilla-theme.md, items 1 and 2; social/rank-tag.js):
    its insignia and name before a codename, ink and paper the theme's and
    brass the one fixed color, and on a picture of 32 px or more its patch

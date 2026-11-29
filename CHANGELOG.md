@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 220: Room for what your picture wears (2026-11-29)
+
+The owner, November 29, 2026, with a screenshot: under a picture wearing the rank patch and the dog tags, the name line was covered by the gear hanging below the disc.
+
+- lib/og/gear-reach.js: every frame's and piece of gear's painted box (largest over the six heads, large and small), written by scripts/gear-reach.mjs, which paints each picture in Chromium and takes the box of its pixels (halo and strokes included, cut to the picture's box). `gearRoom(worn, large)` follows outfit-core.js (four pieces, small ones only under 96 px, the wide, ring or circle box) and returns the room on each side as a share of the disc.
+- social/person.js: a disc that wears something takes margins (`data-gear-room`, `--room-t/r/b/l` in px) for its gear and the rank's patch (left 8%, bottom 10%), known from the worn list before the drawings load, so nothing moves when they arrive; a ResizeObserver keeps them right when the disc's size changes. You's head and the picture menu put the room on the link of the disc's size, so its round focus ring stays round.
+- outfit-core.js wraps each piece in `<g data-gear="<id>">`, for the gate.
+- Surfaces: Your picture's preview, You's head, the Cache's preview, the picture menu's card, the results card's who typed it. The Supply Depot's try-on and the item sheet draw the whole wide box inside their own, and somebody else's picture wears nothing (the service sends no worn list), so those needed nothing; the gate holds both.
+- New gate: check-gear-room (npm run gear-room), in both builds.
+
 ## Release 217: Number pad (2026-11-29)
 
 plans/modes.md, item 1 (the owner, November 29, 2026).
