@@ -81,7 +81,7 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    words and Dictionary mode), landed first with its entry, and none is
    waiting now. 201 and 202 landed with their entries (November 29, 2026). 208 and 209 landed with
    theirs, and none is waiting (November 29, 2026). */
-const WAITING = [];
+const WAITING = [211, 212, 213, 214, 215, 216, 217];
 
 /* Releases that never get a public entry: 77, the owner's desk designed
    again, is the owner's own tool, and the desk stays off the public site

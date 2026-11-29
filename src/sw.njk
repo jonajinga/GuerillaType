@@ -191,7 +191,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Open Graph cards: pass through, never cache. There are ~3,600 of
+  // Open Graph cards: pass through, never cache. There are a few dozen of
   // them and a visitor never sees one -- they exist for scrapers
   // (X, Facebook, Slack) fetching og:image server-side, which does not
   // involve a service worker at all. The only way one reaches this

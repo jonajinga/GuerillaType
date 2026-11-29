@@ -13,8 +13,10 @@
  * streaming parser written in Rust; this is one or two milliseconds.
  *
  * What it does NOT do is draw anything. On the Free plan og:image is
- * one of the ~1,200 cards `scripts/gen-og-images.mjs` pre-rendered
- * into /og/result/<wpm>-<band>.png at build time. When OG_DYNAMIC is
+ * one of the cards `scripts/gen-og-images.mjs` pre-rendered at build
+ * time, one a mode: /og/run/<mode>.png, naming the mode and no number
+ * (release 218). The run's speed, accuracy and word list are in the
+ * title and description written here. When OG_DYNAMIC is
  * set (a Paid plan, where satori and resvg can afford the CPU), it
  * points at /og/result.png?<canonical query> instead and
  * functions/og/[[path]].js answers that.

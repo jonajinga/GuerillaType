@@ -185,7 +185,7 @@ export function shortLinkForSession(session, opts = {}) {
   return {
     query: base.query,
     shortUrl: `${origin}/r/?${base.query}`,
-    imageUrl: origin + resultImagePath(p.get("wpm"), p.get("acc")),
+    imageUrl: origin + resultImagePath(p.get("mode")),
     title, text, mode: kindMode,
   };
 }

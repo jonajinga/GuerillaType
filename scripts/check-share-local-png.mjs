@@ -80,7 +80,6 @@ import { pressShare } from "./lib/test-bar.mjs";
    never re-stated: a gate carrying its own copy of the band table or the
    model shape is a gate that can agree with itself while the product is
    wrong. */
-import { bandFor as nodeBandFor } from "../lib/og/labels.js";
 import { validate as nodeValidate } from "../lib/og/validate.js";
 import { FONT_FILES } from "../lib/og/theme.js";
 import { createNodeRenderer } from "./lib/og-node.mjs";
@@ -332,10 +331,14 @@ const resultNumbers = (page) => page.evaluate(() => {
   return {
     wpm: w ? parseInt(w.textContent, 10) : NaN,
     acc: a ? parseInt(a.querySelector(".results__value").textContent, 10) : NaN,
+    /* The run's mode, from its link: the build's card is one a mode
+       (release 218). */
+    mode: (() => { const b = document.getElementById("tt-share"); try { return new URL(b.dataset.shareShortUrl || b.dataset.shareUrl).searchParams.get("mode") || ""; } catch { return ""; } })(),
   };
 });
 
-const gridPathFor = (wpm) => `/og/result/${wpm > 200 ? "200p" : wpm}.png`;
+/* The build's card for a run's mode (lib/og/r-meta.js resultCardPath). */
+const gridPathFor = (n) => (n && n.mode ? `/og/run/${n.mode}.png` : "/og/run.png");
 
 // ================================================================ B
 console.log("\nB. a result on your own text draws its own card");
@@ -351,7 +354,7 @@ const nums = await resultNumbers(page);
 const share = await page.evaluate(() => Object.assign({}, (document.getElementById("tt-share") || {}).dataset || {}));
 chk(share.sharePrivate === "1", "B. the results card marks this run as one the server cannot draw",
   `data-share-private=${JSON.stringify(share.sharePrivate)}`);
-chk(share.shareImage === B + gridPathFor(nums.wpm, nums.acc),
+chk(share.shareImage === B + gridPathFor(nums),
   "B. and its og:image is STILL the grid card, by design", share.shareImage);
 
 /* Release 94: the sheet draws the run card as it opens, so the renderer
@@ -391,8 +394,8 @@ chk(!!localInfo, "B. and it really is a PNG", localInfo ? `${localInfo.bytes} by
 chk(!!localInfo && localInfo.w === 1200 && localInfo.h === 630,
   "B. 1200x630, the Open Graph size", localInfo ? `${localInfo.w}x${localInfo.h}` : "?");
 
-const gridDisk = await readFile(join(ROOT, gridPathFor(nums.wpm, nums.acc))).catch(() => null);
-if (!gridDisk) await bail(`B. the grid card ${gridPathFor(nums.wpm, nums.acc)} is in the build (build without OG_SKIP=1, or copy _site/og in)`);
+const gridDisk = await readFile(join(ROOT, gridPathFor(nums))).catch(() => null);
+if (!gridDisk) await bail(`B. the grid card ${gridPathFor(nums)} is in the build (build without OG_SKIP=1, or copy _site/og in)`);
 const gridInfo = pngInfo(gridDisk);
 chk(!!gridInfo && gridInfo.w === 1200 && gridInfo.h === 630,
   "B. the grid card for the same numbers is also 1200x630", gridInfo ? `${gridInfo.w}x${gridInfo.h}` : "?");
@@ -551,8 +554,8 @@ const [dlD] = await Promise.all([
 wD.on = false;
 if (!dlD) await bail("D. Download PNG produced a download for the words run");
 const gotD = await readFile(await dlD.path());
-const wantD = await readFile(join(ROOT, gridPathFor(numsD.wpm, numsD.acc))).catch(() => null);
-if (!wantD) await bail(`D. the grid card ${gridPathFor(numsD.wpm, numsD.acc)} is in the build`);
+const wantD = await readFile(join(ROOT, gridPathFor(numsD))).catch(() => null);
+if (!wantD) await bail(`D. the grid card ${gridPathFor(numsD)} is in the build`);
 /* Release 94: a public run of your own is saved as the run card this
    browser draws, 1200 by 630, with every number, not the build's grid
    card; the grid card stays its og:image (data-share-image). */
@@ -562,7 +565,7 @@ chk(!gotD.equals(wantD) && gotD[0] === 0x89 && gotD.readUInt32BE(16) === 1200 &&
 const savedD = await pageD.evaluate(() => (window.__ttEvents || []).find((e) => e.name === "share_image_saved") || null);
 chk(!!savedD && savedD.props.method === "run",
   "D. share_image_saved says method=run", JSON.stringify(savedD && savedD.props));
-chk(shareD.shareImage === B + gridPathFor(numsD.wpm, numsD.acc), "D. and the link preview is still the grid card", shareD.shareImage);
+chk(shareD.shareImage === B + gridPathFor(numsD), "D. and the link preview is still the grid card", shareD.shareImage);
 const toastD = await pageD.evaluate(() => (document.getElementById("toast") || {}).textContent || "");
 chk(toastD === "", "D. and nothing is apologised for", JSON.stringify(toastD));
 await ctxD.close();
@@ -612,10 +615,10 @@ for (const [what, pattern, fulfill] of BLOCKED) {
   ]);
   if (!dlE) await bail(`E. [${what}] there is still a download`);
   const gotE = await readFile(await dlE.path());
-  const wantE = await readFile(join(ROOT, gridPathFor(numsE.wpm, numsE.acc))).catch(() => null);
-  if (!wantE) await bail(`E. the grid card ${gridPathFor(numsE.wpm, numsE.acc)} is in the build`);
+  const wantE = await readFile(join(ROOT, gridPathFor(numsE))).catch(() => null);
+  if (!wantE) await bail(`E. the grid card ${gridPathFor(numsE)} is in the build`);
   chk(gotE.equals(wantE), `E. [${what}] the grid card downloads instead, byte for byte`,
-    `${gotE.length} bytes of ${gridPathFor(numsE.wpm, numsE.acc)}`);
+    `${gotE.length} bytes of ${gridPathFor(numsE)}`);
   const toastE = await pageE.evaluate(() => {
     const t = document.getElementById("toast");
     return t ? { text: t.textContent, hidden: t.hidden, bad: t.classList.contains("toast--bad") } : null;
@@ -805,7 +808,7 @@ const [dlG] = await Promise.all([
 wG.on = false;
 if (!dlG) await bail("G. Download PNG produced a download for the chapter run");
 const localG = pngInfo(await readFile(await dlG.path()));
-const gridG = await readFile(join(ROOT, gridPathFor(numsG.wpm, numsG.acc))).catch(() => null);
+const gridG = await readFile(join(ROOT, gridPathFor(numsG))).catch(() => null);
 chk(!!localG && localG.w === 1200 && localG.h === 630,
   "G. and it is a 1200x630 PNG drawn here", localG ? `${localG.bytes} bytes` : "not a PNG");
 chk(!!localG && !!gridG && localG.bytes !== gridG.length,
@@ -846,8 +849,8 @@ try {
 const R_PRIVATE = `${B}/r/?v=1&wpm=62&raw=70&acc=96&con=88&dur=30&n=180&err=7&mode=custom&d=2026-09-16`
   + `#v=1&t=${encodeURIComponent(R_TEXT)}&o=3${R_REPLAY}`;
 const R_PUBLIC = `${B}/r/?v=1&wpm=62&raw=70&acc=96&con=88&dur=30&mode=quote&src=q%3Aq-emerson-friend&d=2026-09-16`;
-const rGrid = await readFile(join(ROOT, gridPathFor(62, 96))).catch(() => null);
-if (!rGrid) await bail(`H. the grid card ${gridPathFor(62, 96)} is in the build`);
+const rGrid = await readFile(join(ROOT, gridPathFor({ mode: "quote" }))).catch(() => null);
+if (!rGrid) await bail(`H. the grid card ${gridPathFor({ mode: "quote" })} is in the build`);
 
 for (const [label, url, wantLocal] of [["a text in the fragment", R_PRIVATE, true],
                                         ["a public quote", R_PUBLIC, false]]) {
@@ -1021,8 +1024,8 @@ async function sharedFilesFrom(pageX) {
     "I1. and it decodes as a 1200x630 PNG", infoI ? `${infoI.w}x${infoI.h}, ${infoI.bytes} bytes` : "not a PNG");
   chk(fileI.type === "image/png" && /\.png$/.test(fileI.name || ""),
     "I1. declared as one, with a .png name", `${fileI.name} ${fileI.type}`);
-  const gridI = await readFile(join(ROOT, gridPathFor(numsI.wpm, numsI.acc))).catch(() => null);
-  if (!gridI) await bail(`I1. the grid card ${gridPathFor(numsI.wpm, numsI.acc)} is in the build`);
+  const gridI = await readFile(join(ROOT, gridPathFor(numsI))).catch(() => null);
+  if (!gridI) await bail(`I1. the grid card ${gridPathFor(numsI)} is in the build`);
   chk(!fileI.buf.equals(gridI),
     "I1. it is NOT the pre-rendered grid card, which is what used to be attached",
     `${fileI.buf.length} vs grid ${gridI.length} bytes`);
@@ -1097,11 +1100,11 @@ async function sharedFilesFrom(pageX) {
   wI2.on = false;
   if (!sharedI2) await bail("I2. navigator.share was called for the public run");
   const fileI2 = sharedI2.files[0] || { buf: Buffer.alloc(0) };
-  const gridI2 = await readFile(join(ROOT, gridPathFor(numsI2.wpm, numsI2.acc))).catch(() => null);
-  if (!gridI2) await bail(`I2. the grid card ${gridPathFor(numsI2.wpm, numsI2.acc)} is in the build`);
+  const gridI2 = await readFile(join(ROOT, gridPathFor(numsI2))).catch(() => null);
+  if (!gridI2) await bail(`I2. the grid card ${gridPathFor(numsI2)} is in the build`);
   chk(!fileI2.buf.equals(gridI2) && fileI2.buf[0] === 0x89 && fileI2.buf.length > 1000,
     "I2. a public run of your own attaches the run card drawn here, not the grid card (release 94)",
-    `${fileI2.buf.length} vs ${gridI2.length} bytes of ${gridPathFor(numsI2.wpm, numsI2.acc)}`);
+    `${fileI2.buf.length} vs ${gridI2.length} bytes of ${gridPathFor(numsI2)}`);
   const toastI2 = await pageI2.evaluate(() => (document.getElementById("toast") || {}).textContent || "");
   chk(toastI2 === "", "I2. and nothing is apologised for", JSON.stringify(toastI2));
   await ctxI2.close();
@@ -1127,8 +1130,8 @@ async function sharedFilesFrom(pageX) {
   const sharedI3 = await sharedFilesFrom(pageI3);
   if (!sharedI3) await bail("I3. navigator.share was still called with the renderer blocked");
   const fileI3 = sharedI3.files[0] || { buf: Buffer.alloc(0) };
-  const gridI3 = await readFile(join(ROOT, gridPathFor(numsI3.wpm, numsI3.acc))).catch(() => null);
-  if (!gridI3) await bail(`I3. the grid card ${gridPathFor(numsI3.wpm, numsI3.acc)} is in the build`);
+  const gridI3 = await readFile(join(ROOT, gridPathFor(numsI3))).catch(() => null);
+  if (!gridI3) await bail(`I3. the grid card ${gridPathFor(numsI3)} is in the build`);
   chk(fileI3.buf.equals(gridI3),
     "I3. with the renderer blocked the grid card travels instead, byte for byte",
     `${fileI3.buf.length} vs ${gridI3.length} bytes`);

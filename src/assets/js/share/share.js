@@ -67,30 +67,16 @@ const rankName = (n) => (rankByNo(Number(n)) || { name: "" }).name;
 const MASTODON_KEY = "tt:mastodon-instance";
 const enc = encodeURIComponent;
 
-/* ── accuracy bands ────────────────────────────────────────────────
-   Mirror of bandFor() in lib/og/labels.js. That file is Node-side
-   (satori runs there); this one ships to the browser. They must agree
-   or a result links to a card that was never rendered — the file name
-   is the contract between them. */
-export function bandFor(acc) {
-  const a = Number(acc);
-  if (!Number.isFinite(a)) return "u80";
-  if (a >= 100) return "100";
-  if (a >= 98) return "98";
-  if (a >= 95) return "95";
-  if (a >= 90) return "90";
-  if (a >= 80) return "80";
-  return "u80";
-}
-
-/* wpm + accuracy -> the pre-rendered Free-plan result card that
-   scripts/gen-og-images.mjs wrote into _site/og/result/. Anything
-   over 200 wpm shares the "200p" (200+) card. */
-export function resultImagePath(wpm, acc) {
-  const w = Math.max(0, Math.round(Number(wpm) || 0));
-  const seg = w > 200 ? "200p" : String(w);
-  /* One card a speed since release 101: no accuracy band. */
-  return `/og/result/${seg}.png`;
+/* A run's mode -> the pre-rendered Free-plan result card that
+   scripts/gen-og-images.mjs wrote into _site/og/run/ (release 218): one
+   a mode, naming it and no number, and /og/run.png for a run with no
+   known mode. The browser's copy of resultCardPath in lib/og/r-meta.js,
+   kept here so this file loads no more of lib/og; check-share-sheet
+   holds the two to the same answer for every mode. */
+const RESULT_MODES = new Set(["time", "words", "quote", "zen", "custom", "adaptive", "letters", "lesson", "drill", "challenge", "book", "poem", "idiom", "parable", "fable", "tape", "game", "wikipedia", "speech", "song", "selftalk", "fact", "rhyme", "twister"]);
+export function resultImagePath(mode) {
+  const m = String(mode || "");
+  return RESULT_MODES.has(m) ? `/og/run/${m}.png` : "/og/run.png";
 }
 
 /* ── icons ─────────────────────────────────────────────────────────

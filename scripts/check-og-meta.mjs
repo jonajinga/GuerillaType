@@ -51,9 +51,40 @@ function metaMap(html) {
     let m;
     while ((m = ATTR.exec(tag))) attrs[m[1].toLowerCase()] = m[2] ?? m[3] ?? m[4] ?? "";
     const key = attrs.property || attrs.name;
-    if (key && "content" in attrs) out.set(key.toLowerCase(), attrs.content);
+    /* The first of a repeated tag: a page may offer two og:image
+       (a book's cover and its kind's card, release 218), and the first
+       is the one a scraper prefers. imagesOf reads them all. */
+    if (key && "content" in attrs && !out.has(key.toLowerCase())) out.set(key.toLowerCase(), attrs.content);
   }
   return out;
+}
+
+/* Every og:image a page offers, in order, each with the type, size and
+   alt that follow it. */
+function imagesOf(html) {
+  const list = [];
+  for (const tag of html.match(/<meta\b[^>]*>/gi) || []) {
+    const attrs = {};
+    ATTR.lastIndex = 0;
+    let m;
+    while ((m = ATTR.exec(tag))) attrs[m[1].toLowerCase()] = m[2] ?? m[3] ?? m[4] ?? "";
+    const key = String(attrs.property || "").toLowerCase();
+    if (key === "og:image") list.push({ url: attrs.content || "" });
+    else if (key.startsWith("og:image:") && list.length) list[list.length - 1][key.slice(9)] = attrs.content || "";
+  }
+  return list;
+}
+
+/* The real size of a picture in _site: a PNG's from its IHDR, a cover's
+   from lib/covers.js's record (each cover AVIF is written at that size,
+   scripts/fetch-covers.mjs). */
+const { loadCovers } = await import("../lib/covers.js");
+const COVER_SIZE = new Map(Object.values(loadCovers().images).filter((r) => r.avif).map((r) => [r.avif, [r.width, r.height]]));
+function sizeOf(url) {
+  const lp = localPath(url);
+  if (!lp || !existsSync(lp)) return null;
+  if (/\.png$/i.test(lp)) { const b = readFileSync(lp); return b.subarray(12, 16).toString("latin1") === "IHDR" ? [b.readUInt32BE(16), b.readUInt32BE(20)] : null; }
+  return COVER_SIZE.get(url.slice(ORIGIN.length)) || null;
 }
 
 /* Everything in _site that a scraper could read. */
@@ -175,35 +206,28 @@ if (!existsSync(guideFile)) {
   chk(guide.get("og:url") === `${ORIGIN}/guide/`, "guide og:url is absolute", String(guide.get("og:url")));
 }
 
-// ── F. a library page ───────────────────────────────────────────────
-console.log("\nF. a library page");
-
-const bookFile = join(SITE, "library", "alice-in-wonderland", "index.html");
-if (!existsSync(bookFile)) {
-  chk(false, "library page built", bookFile);
-} else {
-  const book = metaMap(readFileSync(bookFile, "utf8"));
-  chk(/\.png$/i.test(book.get("og:image") || ""), "book og:image is a .png", String(book.get("og:image")));
-  chk(existsSync(localPath(book.get("og:image") || "") || ""), "book og:image file exists");
-  chk(book.get("og:image:width") === "1200", "book og:image:width", String(book.get("og:image:width")));
-  chk(book.get("og:image:height") === "630", "book og:image:height", String(book.get("og:image:height")));
-  chk(book.get("og:site_name") === "GuerillaType", "book og:site_name", String(book.get("og:site_name")));
-  chk((book.get("twitter:image") || "") === (book.get("og:image") || ""), "book twitter:image", String(book.get("twitter:image")));
-  chk((book.get("og:title") || "").length > 0, "book og:title", String(book.get("og:title")));
-}
-
-// ── F2. a short story's page ────────────────────────────────────────
-console.log("\nF2. a short story's page");
-
-const storyFile = join(SITE, "stories", "the-gift-of-the-magi", "index.html");
-if (!existsSync(storyFile)) {
-  chk(false, "story page built", storyFile);
-} else {
-  const story = metaMap(readFileSync(storyFile, "utf8"));
-  chk(story.get("og:image") === "https://guerillatype.com/og/story/the-gift-of-the-magi.png" || /\/og\/story\/the-gift-of-the-magi\.png$/.test(story.get("og:image") || ""), "story og:image is its own card", String(story.get("og:image")));
-  chk(existsSync(localPath(story.get("og:image") || "") || ""), "story og:image file exists");
-  chk((story.get("twitter:image") || "") === (story.get("og:image") || ""), "story twitter:image", String(story.get("twitter:image")));
-  chk(/Gift of the Magi/.test(story.get("og:title") || ""), "story og:title", String(story.get("og:title")));
+// ── F. a library page and a short story's ───────────────────────────
+/* Since release 218 a book or a story with a cover offers the cover
+   first, an AVIF at its real size, and its kind's PNG card after it;
+   twitter:image is the PNG, since X reads no AVIF. */
+for (const [label, file, card, titleRe] of [
+  ["book", join(SITE, "library", "alice-in-wonderland", "index.html"), "/og/books.png", /Alice/],
+  ["story", join(SITE, "stories", "the-gift-of-the-magi", "index.html"), "/og/stories.png", /Gift of the Magi/],
+]) {
+  console.log(`\nF. a ${label}'s page`);
+  if (!existsSync(file)) { chk(false, `${label} page built`, file); continue; }
+  const html = readFileSync(file, "utf8");
+  const m = metaMap(html);
+  const imgs = imagesOf(html);
+  const [cover, png] = imgs;
+  chk(imgs.length === 2, `${label}: two og:image, its cover and its kind's card`, imgs.map((i) => i.url).join(" "));
+  chk(!!cover && /\/assets\/img\/covers\/[^/]+\.avif$/.test(cover.url) && cover.type === "image/avif", `${label}: the first is its cover, an AVIF`, cover ? `${cover.url} ${cover.type}` : "");
+  const real = cover ? sizeOf(cover.url) : null;
+  chk(!!real && cover.width === String(real[0]) && cover.height === String(real[1]), `${label}: the cover's size is its real size`, cover ? `${cover.width}x${cover.height} vs ${real}` : "");
+  chk(!!png && png.url === ORIGIN + card && png.type === "image/png" && png.width === "1200" && png.height === "630" && existsSync(localPath(png.url) || ""), `${label}: the second is ${card}, drawn`, png ? png.url : "");
+  chk(m.get("twitter:image") === ORIGIN + card, `${label}: twitter:image is the PNG card`, String(m.get("twitter:image")));
+  chk(titleRe.test(m.get("og:title") || ""), `${label} og:title`, String(m.get("og:title")));
+  chk(/^The cover of /.test(cover ? cover.alt || "" : ""), `${label}: the cover's alt says it is the cover`, cover ? cover.alt : "");
 }
 
 // ── G. no page anywhere still offers an SVG ─────────────────────────
@@ -257,8 +281,11 @@ function decodeOnce(str) {
 const LEFTOVER_ENTITY = /&(?:#x?[0-9a-f]+|amp|quot|apos|lt|gt);/i;
 const isDoubleEscaped = (v) => LEFTOVER_ENTITY.test(decodeOnce(v || ""));
 
+let notRaster = [], wrongSize = [];
 for (const f of files) {
-  const m = metaMap(readFileSync(f, "utf8"));
+  const html = readFileSync(f, "utf8");
+  const m = metaMap(html);
+  const imgs = imagesOf(html);
   const rel = f.slice(SITE.length);
   const img = m.get("og:image");
   const tw = m.get("twitter:image");
@@ -268,21 +295,27 @@ for (const f of files) {
     doubleEscaped.push(`${rel} → ${isDoubleEscaped(title) ? title : desc}`.slice(0, 120));
   }
   if (!img) { noImage.push(rel); continue; }
-  if (/\.svg(\?|#|$)/i.test(img) || /\.svg(\?|#|$)/i.test(tw || "")) svgOffenders.push(rel + " → " + img);
-  const lp = localPath(img);
-  if (!lp || !existsSync(lp)) missingImg.add(img);
+  if (imgs.some((i) => /\.svg(\?|#|$)/i.test(i.url)) || /\.svg(\?|#|$)/i.test(tw || "")) svgOffenders.push(rel + " → " + img);
+  for (const i of imgs) { const lp = localPath(i.url); if (!lp || !existsSync(lp)) missingImg.add(i.url); }
   if (!m.get("og:site_name")) noSiteName.push(rel);
   if (!tw) noTwitter.push(rel);
-  // Per-page, not per-sample: the dimensions and the alt text are what
-  // decide whether a platform renders a large card or a thumbnail.
-  if (m.get("og:image:width") !== "1200") noWidth.push(`${rel} → ${m.get("og:image:width")}`);
-  if (m.get("og:image:height") !== "630") noHeight.push(`${rel} → ${m.get("og:image:height")}`);
-  if ((m.get("og:image:alt") || "").length < 8) noAlt.push(`${rel} → ${m.get("og:image:alt")}`);
+  /* Every page offers a PNG card of 1200 by 630, which every platform
+     reads, first or after a cover; each picture states its real size. */
+  const pngs = imgs.filter((i) => /\.png$/i.test(i.url) && i.type === "image/png");
+  if (!pngs.length) notRaster.push(`${rel} → ${img}`);
+  if (pngs.some((i) => i.width !== "1200")) noWidth.push(`${rel} → ${pngs.map((i) => i.width)}`);
+  if (pngs.some((i) => i.height !== "630")) noHeight.push(`${rel} → ${pngs.map((i) => i.height)}`);
+  for (const i of imgs) {
+    const real = sizeOf(i.url);
+    if (real && (i.width !== String(real[0]) || i.height !== String(real[1]))) wrongSize.push(`${rel} → ${i.url} says ${i.width}x${i.height}, is ${real.join("x")}`);
+    if ((i.alt || "").length < 8) noAlt.push(`${rel} → ${i.alt}`);
+  }
   // Scrapers do not resolve a relative image URL. This is the check
   // that catches a per-page ogImage override that forgot site.url.
-  if (!img.startsWith("https://")) relImg.push(`${rel} → ${img}`);
+  if (imgs.some((i) => !i.url.startsWith("https://"))) relImg.push(`${rel} → ${img}`);
   if (tw && !tw.startsWith("https://")) relTwitter.push(`${rel} → ${tw}`);
-  if (tw && tw !== img) twMismatch.push(`${rel} → ${tw} vs ${img}`);
+  /* twitter:image is the page's first PNG: X reads no AVIF. */
+  if (tw && (!pngs.length || tw !== pngs[0].url)) twMismatch.push(`${rel} → ${tw} vs ${pngs[0] ? pngs[0].url : img}`);
   seen.set(img, (seen.get(img) || 0) + 1);
 }
 chk(noImage.length === 0, "every page has an og:image", noImage.slice(0, 3).join(", "));
@@ -290,12 +323,14 @@ chk(svgOffenders.length === 0, "no page offers an SVG as og:image or twitter:ima
 chk(missingImg.size === 0, "every og:image resolves to a file in _site", [...missingImg].slice(0, 3).join(", "));
 chk(noSiteName.length === 0, "every page has og:site_name", noSiteName.slice(0, 3).join(", "));
 chk(noTwitter.length === 0, "every page has twitter:image", noTwitter.slice(0, 3).join(", "));
-chk(noWidth.length === 0, "every page declares og:image:width 1200", `${noWidth.length} page(s): ` + noWidth.slice(0, 3).join(", "));
-chk(noHeight.length === 0, "every page declares og:image:height 630", `${noHeight.length} page(s): ` + noHeight.slice(0, 3).join(", "));
+chk(notRaster.length === 0, "every page offers a PNG card", `${notRaster.length} page(s): ` + notRaster.slice(0, 3).join(", "));
+chk(wrongSize.length === 0, "every og:image states its real size", `${wrongSize.length} page(s): ` + wrongSize.slice(0, 3).join(", "));
+chk(noWidth.length === 0, "every page's PNG card declares og:image:width 1200", `${noWidth.length} page(s): ` + noWidth.slice(0, 3).join(", "));
+chk(noHeight.length === 0, "every page's PNG card declares og:image:height 630", `${noHeight.length} page(s): ` + noHeight.slice(0, 3).join(", "));
 chk(noAlt.length === 0, "every page has a real og:image:alt", `${noAlt.length} page(s): ` + noAlt.slice(0, 3).join(", "));
 chk(relImg.length === 0, "every og:image is an absolute https URL", `${relImg.length} page(s): ` + relImg.slice(0, 3).join(", "));
 chk(relTwitter.length === 0, "every twitter:image is an absolute https URL", `${relTwitter.length} page(s): ` + relTwitter.slice(0, 3).join(", "));
-chk(twMismatch.length === 0, "twitter:image matches og:image on every page", `${twMismatch.length} page(s): ` + twMismatch.slice(0, 3).join(", "));
+chk(twMismatch.length === 0, "twitter:image is the page's PNG card on every page", `${twMismatch.length} page(s): ` + twMismatch.slice(0, 3).join(", "));
 chk(doubleEscaped.length === 0,
   "no og:title or og:description is escaped twice (a visible &#39; in the share preview)",
   `${doubleEscaped.length} page(s): ` + doubleEscaped.slice(0, 3).join(" | "));

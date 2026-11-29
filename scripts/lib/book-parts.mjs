@@ -14,7 +14,7 @@
                                      paragraphs of chapters first,
                                      first+1, ... as plain strings
 
-   A book whose text fits in one part (about half of the books and
+   A book whose text fits in one part (nine in ten of the books and
    stories) has no 0.json: its outline carries that part as `text`, the
    same { first, chapters }. Every reader fetches the outline and then a
    part anyway, so this saves a request, and a file each under Cloudflare
@@ -26,7 +26,7 @@
    A part holds whole chapters, about PART_BYTES of text at most (one
    chapter bigger than that has a part to itself), so the first page of
    any chapter costs the outline and one part: a few kilobytes and up to
-   a few hundred. A novel makes two or three parts.
+   about a megabyte. Most novels fit in one part; the longest make a few.
 
    Paragraph ids are left out: every chapter's are p0, p1, p2 ... in
    order (check-book-reader asserts it), so a reader rebuilds them from
@@ -43,17 +43,17 @@ import path from "node:path";
 import { pageStarts } from "../../src/assets/js/engine/book-structure.js";
 import { titleAlone } from "../../lib/book-title.js";
 
-/* 384 KB since every cover came to the site (8 November 2026; it was
-   64 KB, then 256 KB from phase 2 of notes/standard-ebooks.md): with
-   every Standard Ebooks book the library is about a gigabyte of text,
-   and a cover a book is about 1,300 more files, against Cloudflare
-   Pages' 20,000 for the whole site. 384 KB writes 2,254 part files where
-   256 KB wrote 3,736, and 343 more books ride whole in their outline.
-   A long book's chapter then waits on a part of about 137 KB compressed
-   (the median, gzip) where it waited on 91 KB; measured over every
-   chapter of every book of more than one part (notes/standard-ebooks.md,
-   "Every cover"). */
-export const PART_BYTES = 384 * 1024;
+/* 1 MB since release 218 (29 November 2026): the whole site came to
+   about 19,150 files against Cloudflare Pages' 20,000, and the owner
+   chose fewer, larger parts to free room for more texts. 1 MB writes
+   2,625 files under /data/books where 384 KB wrote 4,524 (books and
+   stories, outlines and parts): 2,081 of the 2,244 works now ride whole
+   in their outline, and the longest (In Search of Lost Time) makes 8
+   parts. A long book's chapter waits on a part of about 351 KB
+   compressed (the median, gzip) where it waited on 135 KB. It was 64
+   KB, then 256 KB (notes/standard-ebooks.md, phase 2), then 384 KB when
+   every cover came to the site (8 November 2026, "Every cover"). */
+export const PART_BYTES = 1024 * 1024;
 
 /* What a book page holds of the text itself (src/_data/books.js and
    src/_data/stories.js): the first chapter's opening pages, whole pages

@@ -129,8 +129,10 @@ export async function checkPreviews(chk, prefix, { label = "", shell = null } = 
   chk(contentOf(body, "property", "og:url") === `https://guerillatype.com/${prefix}/${code}` && /href="https:\/\/guerillatype\.com\/[df]\/ABCD-EFGH"/.test(tagOf(body, /<link\b[^>]*\brel=["']?canonical["']?[^>]*>/i)),
     L("its address is the link itself, with the code as the site writes it"));
   const img = contentOf(body, "property", "og:image");
-  chk(prefix === "d" ? img === "https://guerillatype.com/og/result/87.png" : img === "https://guerillatype.com/assets/img/og-default.png",
-    L(prefix === "d" ? "its card is the build's card for the maker's speed" : "its card is the site's own"), img);
+  /* A duel of 25 words: the build's words card (release 218: a result
+     card a mode, the speed in the title). */
+  chk(prefix === "d" ? img === "https://guerillatype.com/og/run/words.png" : img === "https://guerillatype.com/assets/img/og-default.png",
+    L(prefix === "d" ? "its card is the build's card for a words test" : "its card is the site's own"), img);
   chk(r.headers.get("Cache-Control") === "public, max-age=300", L("cached for five minutes"), r.headers.get("Cache-Control"));
   const q = asked[0];
   const route = prefix === "d" ? `${API}/duels/open/${code}/preview` : `${API}/friends/invite/${code}/preview`;

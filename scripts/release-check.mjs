@@ -562,7 +562,7 @@ for (const g of [...selected]) {
   else if (g === LAST && (opt("no-upgrade") || (CHANGED && !opt("only")))) reason = CHANGED ? "not in a --changed run (the release run always has it)" : "left out with --no-upgrade";
   if (reason) { skipped.push({ gate: g, reason }); selected = selected.filter((x) => x !== g); }
 }
-/* The link-preview cards (about 3,600) are drawn for the build without
+/* The link-preview cards (38 since release 218) are drawn for the build without
    accounts only when a run needs them: always in the release run, and
    otherwise only when a chosen gate reads them, in its own file or in a
    scripts/lib module it imports. Drawing them took most of a chosen run

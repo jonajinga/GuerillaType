@@ -15,7 +15,14 @@ eleventyComputed:
   # `| safe` for the reason given in library-detail.njk.
   title: "{{ book.title | safe }} by {{ book.author | safe }}"
   description: "Type {{ book.title | safe }}, a short story by {{ book.author | safe }}, a page at a time. The text is in the public domain, and your place in it is kept."
-  ogImage: "/og/story/{{ book.slug }}.png"
-  ogImageAlt: "{{ book.title | safe }} by {{ book.author | safe }}, a short story to type on GuerillaType"
+  # The preview is the cover where the text has one (release 218), at
+  # its real size, with the stories card after it for the apps that read
+  # no AVIF; a text with no cover has the stories card alone.
+  ogImage: "{% set cv = book | cover %}{% if cv %}{{ cv.avif }}{% else %}/og/stories.png{% endif %}"
+  ogImageWidth: "{% set cv = book | cover %}{% if cv %}{{ cv.width }}{% else %}1200{% endif %}"
+  ogImageHeight: "{% set cv = book | cover %}{% if cv %}{{ cv.height }}{% else %}630{% endif %}"
+  ogImageFallback: "{% set cv = book | cover %}{% if cv %}/og/stories.png{% endif %}"
+  ogImageFallbackAlt: "Short stories on GuerillaType: stories in the public domain to type"
+  ogImageAlt: "{% set cv = book | cover %}{% if cv %}The cover of {{ book.title | safe }} by {{ book.author | safe }}: {{ cv.alt | safe }}{% else %}Short stories on GuerillaType: stories in the public domain to type{% endif %}"
 ---
 {% include "partials/book-reader.njk" %}

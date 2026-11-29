@@ -143,9 +143,11 @@ if (!existsSync(join(SITE, "library"))) {
     return !(h1 === esc(b.title) || h1 === b.title) || !(html.includes(esc(set).replace(/\n/g, "<br>").slice(0, 80)) || html.includes(first.slice(0, 80)));
   });
   chk(wrongPage.length === 0, "every book's page carries its title and its first paragraph", some(wrongPage));
-  const cards = existsSync(join(SITE, "og/book")) ? readdirSync(join(SITE, "og/book")).filter((f) => f.endsWith(".png")) : [];
-  if (!cards.length) console.log("  (no link-preview cards in this build, OG_SKIP: the cards are not checked)");
-  else chk(LIVE.every((s) => cards.includes(`${s}.png`)), "every other book has its link-preview card", some(LIVE.filter((s) => !cards.includes(`${s}.png`))));
+  /* Since release 218 no book has a card of its own: a book's page
+     previews with its cover, or the books card (og/books.png). */
+  const ogImg = (s) => ((readFileSync(join(SITE, "library", s, "index.html"), "utf8").match(/<meta[^>]*property=["']?og:image["'\s>][^>]*>/) || [""])[0]);
+  const noPreview = LIVE.filter((s) => existsSync(join(SITE, "library", s, "index.html")) && !/\/assets\/img\/covers\/|\/og\/books\.png/.test(ogImg(s)));
+  chk(noPreview.length === 0, "every other book's page previews with its cover or the books card", some(noPreview));
 
   /* The counts shown are the books on the site. */
   const text = (p) => readFileSync(join(SITE, p), "utf8").replace(/<[^>]+>/g, "").replace(/\s+/g, " ");

@@ -25,7 +25,7 @@ The owner asked that work be split so the costly model does only what needs judg
 The owner, November 22 and 28, 2026: run only the gates the change needs.
 
 - Choose them with `npm run release-check -- --only=a,b` and check the choice with `--list`. The full release run is for a change that reaches every page.
-- A chosen run draws the 3,600 link-preview cards only when a chosen gate reads them; `--list` says which.
+- A chosen run draws the link-preview cards (a few dozen since release 218) only when a chosen gate reads them; `--list` says which.
 - Before choosing, ask which gates read the changed files: a gate for each mode touched, `voice` and `changelog` for new words, `anchors` for the guide, `calm` for a page whose controls or words change, `typing-perf` for anything on the typing page.
 
 ## Iterating fast (the owner, November 28, 2026: "I have to iterate much much much faster")

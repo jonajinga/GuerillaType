@@ -544,7 +544,6 @@ export default function (eleventyConfig) {
       for (const slug of DRAFT_SLUGS) {
         fs.rmSync(path.join(dest, "books", slug), { recursive: true, force: true });
         fs.rmSync(path.resolve("_site/library", slug), { recursive: true, force: true });
-        fs.rmSync(path.resolve("_site/og/book", `${slug}.png`), { force: true });
       }
       /* A word list held back (lib/wordlist-registry.js, `hidden`) keeps
          its file in src/data/words/ but is not published: no page offers
@@ -570,14 +569,13 @@ export default function (eleventyConfig) {
         }
         writeBookParts(storiesDir, booksOut, new Set(), libraryGenericTitles(), dialogue.story);
         /* Eleventy never deletes old output: a story taken off the list
-           would keep its page, its card and its files. */
+           would keep its page and its files. */
         const live = new Set(fs.readdirSync(storiesDir).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)));
         const pagesOut = path.resolve("_site/stories");
         if (fs.existsSync(pagesOut)) {
           for (const d of fs.readdirSync(pagesOut, { withFileTypes: true })) {
             if (!d.isDirectory() || live.has(d.name)) continue;
             fs.rmSync(path.join(pagesOut, d.name), { recursive: true, force: true });
-            fs.rmSync(path.resolve("_site/og/story", `${d.name}.png`), { force: true });
             if (!fs.existsSync(path.resolve("src/data/books", `${d.name}.json`))) {
               fs.rmSync(path.join(booksOut, `${d.name}.json`), { force: true });
               fs.rmSync(path.join(booksOut, d.name), { recursive: true, force: true });
@@ -964,7 +962,7 @@ export default function (eleventyConfig) {
        Cloudflare Pages invokes Eleventy directly rather than `npm run
        build`, so a package.json step never runs there and the first
        deploy shipped a site whose /og/*.png links were all 404. Skipped
-       under --serve/--watch (3,600 cards on every keystroke is not a dev
+       under --serve/--watch (the cards on every keystroke are not a dev
        loop) and with OG_SKIP=1. A generator failure is logged loudly but
        does not fail the build: a deploy without preview cards beats no
        deploy at all. */
