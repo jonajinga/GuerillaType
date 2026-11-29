@@ -15,7 +15,7 @@
         landscape (844x390, 740x360, 667x375, 568x320) or at 400% zoom
         (320x256). At every width the header's one tool is your picture,
         a 44 px button named You at its top right that opens your menu
-        (release 192, the owner's design of November 28, 2026); Menu,
+        (release 197, the owner's design of November 28, 2026); Menu,
         Search, the Settings gear and Sign in are in that menu. From
         768 px the header also holds the sections (Play and, with
         accounts, Compete among them).
@@ -63,7 +63,7 @@
         the current page, and one Back returns; a press before the
         page's script has run does the same. A history entry left by an
         old sheet ({ gtSheet }) is ignored, with no error.
-     I. Your picture's menu on a phone (release 192; it took the phone
+     I. Your picture's menu on a phone (release 197; it took the phone
         menu's place): one modal dialog named You, focus on the dialog.
         It holds You's groups (Yours, People with accounts, Gear),
         Everything in You and, signed out with accounts, Sign in; every
@@ -143,7 +143,7 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
   chk(tabs.every((t) => t.tag === "A") && tabs.map((t) => t.href).join() === HREFS, `${w}x${h}: every tab is a plain link to its section's page`, tabs.map((t) => `${t.tag} ${t.href}`).join(", "));
   const landmark = await p.evaluate(() => { const b = document.getElementById("tab-bar"); return b.tagName === "NAV" && b.getAttribute("aria-label") === "Primary"; });
   chk(landmark, `${w}x${h}: it is the Primary navigation landmark`);
-  /* Release 192 (the owner's design of November 28, 2026): your picture
+  /* Release 197 (the owner's design of November 28, 2026): your picture
      is the header's one tool, at its top right, a 44 px button that
      opens your menu; Menu, Search, the gear and Sign in are gone. */
   const pic = await p.evaluate(() => {
@@ -180,7 +180,7 @@ for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, 
     }));
     const shown = await p.evaluate(() => [...document.querySelectorAll(".site-header__tools > *")].filter((c) => c.getClientRects().length > 0).length);
     chk(tools.every((t) => t.w >= 44 && t.h >= 44 && t.icon) && tools[0].name === "You" && tools[0].last && shown === 1,
-      `${w}x${h}: your picture is a 44 px button at the top right, and the header's only tool (release 192)`, JSON.stringify({ tools, shown }));
+      `${w}x${h}: your picture is a 44 px button at the top right, and the header's only tool (release 197)`, JSON.stringify({ tools, shown }));
   }
   await ctx.close();
 }
@@ -585,7 +585,7 @@ console.log("\nH. no tab opens a sheet");
 /* ---------------------------------------------------------------- I */
 console.log("\nI. your picture's menu on a phone");
 {
-  /* Release 192: your picture's menu took the phone menu's place. Its
+  /* Release 197: your picture's menu took the phone menu's place. Its
      own gate (check-picture-menu) checks it at every width; here, what
      the phone menu did, on a phone: one modal sheet, 48 px rows, the
      Sound switch and the theme in their windows, search, and the

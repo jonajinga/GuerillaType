@@ -196,7 +196,7 @@
   .section-panel--wide .section-panel__groups{column-gap:var(--space-6)}
 }
 
-/* ---- Your picture, the header's one tool (release 192) ----
+/* ---- Your picture, the header's one tool (release 197) ----
    At the right at every width. Its picture is a 28 px disc, and the
    disc's box ends on the column's right edge while its 44 px target
    hangs outside it (plans/design-system.md, "Alignment"). */
@@ -389,7 +389,7 @@ html:has(.tab-sheet[open]){overflow:hidden}
   .tab-sheet__handle{background:CanvasText}
 }
 
-/* ---- Your picture's menu (release 192; partials/nav/picture-menu.njk) ----
+/* ---- Your picture's menu (release 197; partials/nav/picture-menu.njk) ----
    From 768 px it hangs from your picture, 22rem wide (picture-menu.js
    sets its top and right); below, it is a sheet from the bottom. It
    opens in 220 ms, a fade and a short drop, at once with reduced motion.
@@ -600,8 +600,10 @@ html:has(.tab-sheet[open]){overflow:hidden}
 
 /* Release 188 (the owner, November 28, 2026): a section of the header's row
    is full width, as before, and the same height whichever section it is,
-   so switching menus never changes the size: 226 px, 20 px of padding
-   round a 24 px group title, four 36 px links and the foot line. Each
+   so switching menus never changes the size: 284 px, 20 px of padding
+   round a 24 px group title, four 44 px links and the foot line (44 px
+   rows since release 191, by the quiet standard's rule that a finished
+   page has no control under 44 px). Each
    column is a group's small title over up to four links, one line each,
    never cut; Play's Games runs on into more columns of four. The link
    that opens the section's page is small text on a thin line at the foot,
@@ -610,19 +612,19 @@ html:has(.tab-sheet[open]){overflow:hidden}
 .section-panel--cols{padding:20px max(var(--frame-pad), env(safe-area-inset-right)) 20px max(var(--frame-pad), env(safe-area-inset-left))}
 .section-panel--cols::before{top:-20px}
 .section-panel--cols::after{bottom:-20px}
-.section-panel--cols .section-panel__inner{display:block;height:186px}
-.section-panel--cols .section-panel__groups{display:block;height:186px;columns:auto}
-.section-panel--cols .section-panel__cols{display:flex;align-items:flex-start;gap:0 var(--space-7);height:168px}
+.section-panel--cols .section-panel__inner{display:block;height:244px}
+.section-panel--cols .section-panel__groups{display:block;height:244px;columns:auto}
+.section-panel--cols .section-panel__cols{display:flex;align-items:flex-start;gap:0 var(--space-7);height:200px}
 .section-panel--cols .section-panel__group{flex:0 1 auto;min-width:0;padding:0}
 .section-panel--cols .section-panel__label{height:24px;margin:0;padding:0;font-size:.75rem;font-weight:var(--fw-semibold);line-height:24px;color:var(--fg-2);white-space:nowrap}
-.section-panel--cols .section-panel__group .section-panel__list{display:grid;grid-template-rows:repeat(4,36px);grid-auto-flow:column;grid-auto-columns:max-content;gap:0 var(--space-6)}
+.section-panel--cols .section-panel__group .section-panel__list{display:grid;grid-template-rows:repeat(4,44px);grid-auto-flow:column;grid-auto-columns:max-content;gap:0 var(--space-6)}
 .section-panel--cols .section-panel__row:not([hidden]){display:block}
-.section-panel--cols .section-panel__link{height:36px;min-height:0;font-size:.9375rem;font-weight:var(--fw-medium);white-space:nowrap;overflow:visible}
+.section-panel--cols .section-panel__link{height:44px;line-height:44px;min-height:0;font-size:.9375rem;font-weight:var(--fw-medium);white-space:nowrap;overflow:visible}
 @media (max-width:1099.98px){.section-panel--cols .section-panel__link{font-size:.875rem}}
-.section-panel--cols .section-panel__more{height:18px;margin:0;display:flex;justify-content:flex-end;border-top:1px solid var(--rule-soft)}
-.section-panel--cols .section-panel__more .section-panel__link{height:17px;gap:2px;font-size:.75rem;font-weight:var(--fw-semibold);color:var(--fg-2)}
+.section-panel--cols .section-panel__more{height:44px;margin:0;display:flex;justify-content:flex-end;align-items:center;border-top:1px solid var(--rule-soft)}
+.section-panel--cols .section-panel__more .section-panel__link{height:44px;line-height:15px;box-sizing:border-box;align-items:flex-start;padding-top:14px;gap:2px;font-size:.75rem;font-weight:var(--fw-semibold);color:var(--fg-2)}
 .section-panel--cols .section-panel__more .section-panel__link:hover{color:var(--fg-0)}
-.section-panel--cols .section-panel__more .section-panel__link svg{width:14px;height:14px;flex:0 0 auto}
+.section-panel--cols .section-panel__more .section-panel__link svg{width:15px;height:15px;flex:0 0 auto}
 
 /* Opening a menu unrolls it from under the header in about 220 ms, and
    closing rolls it back up; the panel lies over the page, so nothing

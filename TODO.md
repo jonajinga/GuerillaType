@@ -361,6 +361,7 @@ The order can change at any time; the owner says which release comes next.
 
 ## 0c. Owner's ideas for later (13 November 2026)
 
+- **Print exports of the art (owner, November 28, 2026: a later task, not started).** One script in `art/` that writes each master drawing (the mark, the ten heads, the bosses) as print files: a version for light garments and one for dark (the paper parts printed white), transparent PNGs at print size (about 4500 by 5400 px at 300 dpi), vector PDFs with fixed colors, a one-color version and a simpler embroidery version; the files themselves kept out of the repository. First confirm where the original mark came from (decision E6).
 - **Race notices.** When someone races one of your shared runs, you hear of it in an inbox on the site, with a switch to turn it off. People would find friends to follow this way, and race each other on their own time. Fits the social plan's phase 2 (release 35: "beat my run" links and duels).
 - **Profiles you can shape.** Choose what a profile shows: your keyboard and layout, your language, a favorite book, quote, poem or other text from the site, favorite modifiers, settings, and more. Fits release 23 and the profiles plan.
 - **More badges, and better-looking ones.** Many more achievements, so progress feels good, drawn as badges in the manner of GitHub's achievement badges, in the colors of the person's chosen theme.
@@ -681,7 +682,7 @@ These need accounts, money or decisions only the owner can provide. In this orde
 - [ ] Cloudflare: `wrangler login`; create the D1 database `guerillatype` and the R2 bucket `guerillatype-sync`; the route in `workers/api/wrangler.jsonc` makes `api.guerillatype.com` a Custom Domain, so deploying creates its DNS record; `wrangler secret put STATE_SECRET`.
 - [ ] Google Cloud OAuth client and GitHub OAuth app, with callbacks `https://api.guerillatype.com/auth/callback/<provider>`; put their ids and secrets with `wrangler secret put`.
 - [ ] Resend: verify the `guerillatype.com` sending domain (SPF and DKIM records in Cloudflare DNS), create a key, `wrangler secret put RESEND_API_KEY`.
-- [ ] Choose the Early adopter badge cutoff (`EARLY_ADOPTER_BEFORE` in `wrangler.jsonc`, now 2027-01-01).
+- [x] Early adopter badge cutoff: April 1, 2027 (owner, November 24, 2026, F9; `EARLY_ADOPTER_BEFORE` in `wrangler.jsonc`).
 - [ ] `wrangler deploy` the account service. It carries migrations 0005 to 0009, the `SYNC_LIMIT` and `SOCIAL_LIMIT` rate-limit bindings and the hourly cron (`17 * * * *`). Never set `DEV_LINKS` in production.
 - [ ] Switch accounts on in Cloudflare Pages: `GT_ACCOUNTS=1`, `GT_API_ORIGIN=https://api.guerillatype.com`, `GT_ACCOUNTS_SINCE=<the day>`.
 - [ ] The same day, in `workers/api`: `npx wrangler d1 execute guerillatype --remote --file=seeds/board-past-releases-accounts.sql`, the Live posts of the features of accounts alone, and posts 3, 7 and 12 to 17 (releases 95 to 98) moved to Live. Until accounts are on, the site visitors see has neither those features nor their entries on What's new.

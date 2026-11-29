@@ -1,4 +1,4 @@
-/* The Settings and Sound windows of your picture's menu (release 192;
+/* The Settings and Sound windows of your picture's menu (release 197;
    partials/nav/picture-menu.njk). Loaded the first time one opens.
 
    Each is a small modal <dialog> over the menu: beside it from 768 px,

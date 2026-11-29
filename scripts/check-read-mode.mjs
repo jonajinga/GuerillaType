@@ -489,7 +489,9 @@ chk(btnInfo.tag === "BUTTON" && btnInfo.pressed === "false" && !btnInfo.hidden, 
   await q.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
   await ready(q);
   const none = await q.evaluate(() => getComputedStyle(document.getElementById("tt-read-btn")).display === "none");
-  await q.click('#tt-mode-bar [data-mode="quote"]').catch(() => {});
+  /* Release 193: the Mode button, then its row. */
+  await q.click("#tt-mode-pick").catch(() => {});
+  await q.click('#tt-mode-panel [data-mode-row="quote"]').catch(() => {});
   await q.waitForFunction(() => getComputedStyle(document.getElementById("tt-read-btn")).display !== "none", null, { timeout: 10000 }).catch(() => {});
   const shown = await q.evaluate(() => getComputedStyle(document.getElementById("tt-read-btn")).display !== "none");
   chk(none && shown, "a timed test has no Read; switching to a quote in the mode bar brings it", JSON.stringify({ none, shown }));
@@ -676,7 +678,7 @@ console.log("\nK. at 320 px");
     return { n: ids.length, inside, overlap, sw: document.documentElement.scrollWidth };
   });
   const f1 = await fits();
-  chk(f1.inside && !f1.overlap && f1.sw <= 320, "the practice page's bar holds Read beside Options (release 80: no More; Restart once typing begins; sound in your picture's menu since release 192)", JSON.stringify(f1));
+  chk(f1.inside && !f1.overlap && f1.sw <= 320, "the practice page's bar holds Read beside Options (release 80: no More; Restart once typing begins; sound in your picture's menu since release 197)", JSON.stringify(f1));
   await q.click("#tt-read-btn");
   await q.waitForSelector("#tt-read .reader__para", { timeout: 10000 });
   chk(await q.evaluate(() => document.documentElement.scrollWidth <= 320), "Read on the practice page fits the width");

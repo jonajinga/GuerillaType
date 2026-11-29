@@ -28,7 +28,7 @@
     "MAIL_DAILY_LIMIT": "90",
     // Accounts created before this instant carry the Early adopter badge
     // (src/profile/routes.ts). The owner sets it; empty means nobody.
-    "EARLY_ADOPTER_BEFORE": "2027-01-01T00:00:00Z",
+    "EARLY_ADOPTER_BEFORE": "2027-04-01T00:00:00Z",
     // The owner's alert of each new message (release 46), per UTC day,
     // apart from MAIL_DAILY_LIMIT: 90 and 10 together keep under the
     // provider's 100 a day. Past it, messages are kept; only alerts stop.

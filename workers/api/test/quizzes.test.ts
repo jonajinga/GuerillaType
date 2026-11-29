@@ -86,9 +86,18 @@ describe("Word chain's board", () => {
   it("refuses keys typed from another seed's letter", async () => {
     const { u, h } = await signIn();
     const tk = await issueGameTicket(env, u.id, "chain", Date.now() - 10 * 60_000);
+    /* The ticket's seed is drawn at random, so which letter it needs
+       differs on every run. The replay does not move on from a refused
+       word: a later word of the other chain that starts with the
+       ticket's letter would count. This test used to fail on those
+       draws. Take another seed's chain none of whose words starts with it. */
+    const need = firstLetter(tk.seed);
     let other = (tk.seed + 1) >>> 0;
-    while (firstLetter(other) === firstLetter(tk.seed)) other = (other + 1) >>> 0;
-    const run = playChain(other, 5);
+    let run = playChain(other, 5);
+    while (firstLetter(other) === need || run.words.some((w) => w[0] === need)) {
+      other = (other + 1) >>> 0;
+      run = playChain(other, 5);
+    }
     const res = await (await submit(h, { ticket: tk.ticket, log: pack(run.events), claimed: { score: 5, ms: run.ms } })).json<any>();
     expect(res.accepted).toBe(false);
     expect(res.computed.score).toBe(0);

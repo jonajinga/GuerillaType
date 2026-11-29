@@ -20,7 +20,14 @@
    Cache-Control and sits in the service worker's runtime cache, so the
    repeat case is a cache read rather than a download.
 
-   It is seeded ONLY into an empty list, and only until the user deletes
+   A first visit stores nothing (release 191, the owner's answer F12 of
+   November 24, 2026: a visit stores nothing until the person acts).
+   sampleOffer() fetches the sample and the page shows it without saving
+   it; it is stored when the person keeps it or starts typing it
+   (ensureSample({ keep: true })). A sample already stored is brought up
+   to date on a visit, as before.
+
+   It is stored ONLY into an empty list, and only until the user deletes
    it. Deleting writes a tombstone (KEY_CUSTOM_SAMPLE) so it stays gone
    -- a sample that grows back is not deletable, it is a nuisance.
 
@@ -40,7 +47,33 @@ export function sampleDismissed() {
   return read(KEY_CUSTOM_SAMPLE, null) === "dismissed";
 }
 
-/* Seed the sample, or replace an out-of-date copy of it.
+/* The sample as the page shows it before it is kept: { title, text,
+   version, author, year, source, bytes }, or null when there is nothing
+   to offer (the person deleted it, has texts of their own, is offline,
+   or already holds it). Stores nothing. Offline on a first visit there
+   is no sample this time and no message about a text nobody asked for;
+   the next visit with a connection offers it. */
+export async function fetchSample() {
+  try {
+    const res = await fetch(SAMPLE_URL, { cache: "default" });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data || typeof data.text !== "string" || data.text.length < 1000) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+export async function sampleOffer() {
+  if (sampleDismissed()) return null;
+  if (listSaved().length) return null;
+  const data = await fetchSample();
+  if (!data || sampleDismissed() || listSaved().length) return null;
+  return data;
+}
+
+/* Keep the sample, or replace an out-of-date copy of it.
 
    Three rules, in this order:
 
@@ -55,7 +88,7 @@ export function sampleDismissed() {
         forever, and the fix would only reach people with fresh storage.
 
    Returns the new record, or null if it did nothing. */
-export async function ensureSample() {
+export async function ensureSample({ keep = false } = {}) {
   if (sampleDismissed()) {
     // Self-heal. A sample sitting alongside a tombstone means a delete
     // raced a seed and lost: saveText() reads the list, awaits the
@@ -76,19 +109,11 @@ export async function ensureSample() {
   const list = listSaved();
   const existing = list.find((x) => x && x.sample) || null;
   if (!existing && list.length) return null;
+  // Nothing stored and nothing kept: a visit stores nothing (F12).
+  if (!existing && !keep) return null;
 
-  let data;
-  try {
-    const res = await fetch(SAMPLE_URL, { cache: "default" });
-    if (!res.ok) return null;
-    data = await res.json();
-  } catch {
-    // Offline on a first visit. No sample this time, no error in the
-    // user's face about a text they did not ask for; the next visit
-    // with a connection seeds it.
-    return null;
-  }
-  if (!data || typeof data.text !== "string" || data.text.length < 1000) return null;
+  const data = await fetchSample();
+  if (!data) return null;
 
   // Already have this exact sample.
   if (existing && data.version && existing.sampleVersion === String(data.version)) return null;

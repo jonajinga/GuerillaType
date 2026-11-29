@@ -368,6 +368,18 @@ export function measureInPage({ content = [], scope = null, bar = null, target =
     });
     if (!x.lines.length) x.lines = null;
   }
+  /* A fixed or sticky bar (the header, the phone's tab bar, a sticky
+     action bar) is left out of the crowding test, as a target to crowd
+     and as one crowded (release 191, the owner's answer F8 of November
+     24, 2026). Every other measure counts it as before. */
+  const inBar = (el) => {
+    for (let a = el; a && a !== document.documentElement; a = a.parentElement) {
+      const pos = getComputedStyle(a).position;
+      if (pos === "fixed" || pos === "sticky") return true;
+    }
+    return false;
+  };
+  for (const x of targets) x.bar = inBar(x.el);
   const meet = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0.5 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 0.5;
   const smallList = [];
   let first = 0;
@@ -377,7 +389,8 @@ export function measureInPage({ content = [], scope = null, bar = null, target =
     if (x.lines) {
       for (const line of x.lines) {
         if (near(line.w) >= inlineTarget && near(line.h) >= inlineTarget) continue;
-        const crowded = targets.some((o) => o !== x && !o.el.contains(x.el) && !x.el.contains(o.el) && (o.lines ? o.lines.some((ol) => meet(line, ol)) : meet(line, o)));
+        if (x.bar) continue;
+        const crowded = targets.some((o) => o !== x && !o.bar && !o.el.contains(x.el) && !x.el.contains(o.el) && (o.lines ? o.lines.some((ol) => meet(line, ol)) : meet(line, o)));
         if (crowded) { small = true; w = line.w; h = line.h; why = " in a line of text, with another target within 24 px"; break; }
       }
     } else small = near(w) < target || near(h) < target;
@@ -405,7 +418,9 @@ export function measureInPage({ content = [], scope = null, bar = null, target =
   if (scope) {
     let box = null;
     for (const el of [root, ...root.querySelectorAll("*")]) {
-      if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) { box = el; break; }
+      /* A page that waits unseen (the phone's Mode page, slid aside in the
+         test's sheet since release 189) is not the part's height. */
+      if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY) && getComputedStyle(el).visibility !== "hidden") { box = el; break; }
     }
     tall = box ? box.scrollHeight : root.getBoundingClientRect().height;
     if (box) sideways = Math.max(sideways, box.scrollWidth - box.clientWidth);
@@ -447,7 +462,9 @@ export async function scrollThrough(scope) {
     const root = document.querySelector(scope);
     if (!root) return;
     for (const el of [root, ...root.querySelectorAll("*")]) {
-      if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) { box = el; break; }
+      /* A page that waits unseen (the phone's Mode page, slid aside in the
+         test's sheet since release 189) is not the part's height. */
+      if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY) && getComputedStyle(el).visibility !== "hidden") { box = el; break; }
     }
     if (!box) return;
   }

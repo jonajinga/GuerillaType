@@ -98,7 +98,7 @@
                back as an icon button beside You, and beside the Menu
                button on a phone (the owner, 22 November 2026); on the
                section's page and in the phone menu it stays in its
-               group. None since release 192: the header holds only
+               group. None since release 197: the header holds only
                your picture, and Settings is a button in its menu;
      icon      the Lucide icon of a row of your picture's menu;
      panelTool in the header's panel, a row of its own after the groups,
@@ -554,7 +554,7 @@ const sections = [
     icon: "circle-user",
     href: "/stats/",
     tool: true,
-    /* Your picture's menu (release 192, the owner's design of November
+    /* Your picture's menu (release 197, the owner's design of November
        28, 2026, "Your picture opens what is yours"): three groups of
        rows, each with its icon, marked `panel` and `at` as a section's
        header panel is, and a last row to You's page, which keeps every
@@ -798,7 +798,7 @@ for (const s of sections) {
      the order of its `at`, and one last row: the item marked
      panel: "last" (Play's All games) or, for the others, "Everything
      in <section>", a link to the section's page, which keeps every
-     link. You's is your picture's menu (release 192), whose blocks are
+     link. You's is your picture's menu (release 197), whose blocks are
      Yours, People and Gear, the same way. */
   const tools = all.filter((i) => i.panelTool && !i.headerButton);
   if (s.panelCols) {

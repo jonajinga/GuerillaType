@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 192: Your picture opens your menu (2026-11-28)
+## Release 197: Your picture opens your menu (2026-11-29)
 
 The owner's design of November 28, 2026, approved that day ("Your picture opens what is yours" and "On a phone" on the menu design page; notes/handoff-2026-11-28.md). The header keeps only your picture; search and the sound icon leave the header and the test bar.
 
@@ -27,7 +27,34 @@ The owner's design of November 28, 2026, approved that day ("Your picture opens 
 - The test bar loses #tt-sound and #tt-bg-btn; the run's own line keeps its pair. The background sound's corner button (bg-sound-ui.js) now serves the typing pages too: there it shows whenever a background sound is chosen, as the bar's button did, and hides from 768 px while a run goes. Everything in You shows the Field Post's count (data-notice-count), since the dot on your picture has no Menu button to sit on now. The tour's search step points at your picture. The windows' control styles come with picture-menu-windows.js, so global.css stays under its 44 KB.
 - Light and Dark in the Settings window are a choice beside System, so choosing one turns Follow my system off; Alt+T still switches sides by hand and leaves it on. "/" returns focus, on closing, to what had focus (the test's text, say); a press on your picture returns it to the picture. A press on your picture before the page's script has run opens the menu once it has (layouts/base.njk).
 - New Lucide icons: chart-column, users, tent, school, house, store, package, arrow-left-right (lucide-static 1.57.0, as the others).
-- Gates: check-picture-menu (new: the header, opening, closing and focus, Tab kept inside, "/" and the hand-off to search, the Settings and Sound windows changing the settings Settings shows, a phone's sheet with every label on one line at 360 and 390 px, the sections held sideways, and no link of You's lost), run in both builds. Following the new header: check-header-panels, check-menu-coverage, check-menu-subtext, check-keyboard-paths, check-search, check-command-line, check-bottom-bar, check-nav-scroll, check-quick-menu, check-quiet-header, check-overlay-panels, check-background-sound, check-signin-button, check-stats-load, check-xp-levels, check-you-picture, check-look, check-themes, check-theme-grid, check-account-card, check-social, check-inbox, check-bigram-chord, check-alignment, check-long-text, check-read-mode, check-settings-effects, check-apple, check-voice and scripts/lib/theme-side.mjs. check-calm measures your picture's menu and its two windows in place of the phone menu and You's panel (a step may now be a key, and may close what it opened), and its ceilings came down on every page measured, since the header holds fewer controls. check-changelog lists 191 as waiting.
+- Gates: check-picture-menu (new: the header, opening, closing and focus, Tab kept inside, "/" and the hand-off to search, the Settings and Sound windows changing the settings Settings shows, a phone's sheet with every label on one line at 360 and 390 px, the sections held sideways, and no link of You's lost), run in both builds. Following the new header: check-header-panels, check-menu-coverage, check-menu-subtext, check-keyboard-paths, check-search, check-command-line, check-bottom-bar, check-nav-scroll, check-quick-menu, check-quiet-header, check-overlay-panels, check-background-sound, check-signin-button, check-stats-load, check-xp-levels, check-you-picture, check-look, check-themes, check-theme-grid, check-account-card, check-social, check-inbox, check-bigram-chord, check-alignment, check-long-text, check-read-mode, check-settings-effects, check-apple, check-voice and scripts/lib/theme-side.mjs. check-calm measures your picture's menu and its two windows in place of the phone menu and You's panel (a step may now be a key, and may close what it opened), and its ceilings came down on every page measured, since the header holds fewer controls.
+
+## Release 193: One Mode button on a computer (2026-11-28)
+
+The owner's answer A of November 28, 2026 (the menu design, "Choosing a mode on a computer"): at 1440 px the bar held eight test buttons and was full, so More modes could not be reached from it.
+
+- The bar starts with the Mode button for every test on a computer, as the phone's sheet does: it names the test ("Time") and opens the list of every mode under it, the tests first (Time, Words, Quote, Dialogue, Dictionary, Zen), then More modes' groups (src/_data/modePanel.js). The row of segmented test buttons, with Zen after a thin line, is gone; the mode's own lengths and Options follow the button.
+- The list is two columns of one-line rows, 32 px with a mouse and 44 px on a touch screen, with a check on the current mode, and no explaining line at its foot. Down or Up on the button opens it at the current mode; Up and Down move a row, Left and Right go to the nearest row of the other column, Home and End to the ends, Enter or Space chooses and returns focus to the button, and Escape closes it the same way. Choosing the test already on only closes the list.
+- The first paint names the test on the button and checks its row before any module loads. Adaptive and letters keep their names and check no row.
+- The command line's index of the tests reads the list's first group (data-test, and data-practice on Zen). The guide says how the Mode button works; its settings page now sends Letter practice to Learn.
+- Gates updated with it: check-mode-bar (A, C, F, O, T), check-dialogue, check-dictionary, check-command-line, check-practice-followups, check-read-mode, check-quizzes. The calm ceilings of /, /practice/, a test link, letters and capitals go down with the six buttons gone, in both builds.
+
+## Release 192: Letter and adaptive practice live in Learn (2026-11-28)
+
+- Adaptive and Letters are no longer choices in any Mode list of the typing test, on a phone or a computer (the owner, November 28, 2026: they are practice, not test modes). They stay in Learn's Training group as Letter practice and Adaptive practice, and their addresses still run; in them, the Mode button names the mode and opens the list with no row checked. The guide points to Learn.
+
+## Release 191: Small answers from November 24, kept (2026-11-28)
+
+The owner's answers of November 24, 2026 (notes/decisions-2026-11-24.md), the small ones.
+
+- F9: the Early adopter badge goes to accounts made before April 1, 2027 (`EARLY_ADOPTER_BEFORE` in workers/api/wrangler.jsonc; the January 1, 2027 in teams.js is the season's, and stays).
+- F10: people online shows at any size (site.online.min is 1; "1 person online" in the singular).
+- F11: letters practice is a mode a link carries: Share this test (engine/shared-test.js, early-data.njk) and a run's link (the "Letters" label in lib/og/labels.js, the word-stream sets, typeable modes).
+- F12: Your texts shows the sample on a first visit without storing it; Keep or Type stores it (engine/custom-sample.js, pages/custom-boot.js). Privacy says so.
+- F15: nothing to change: the terms page no longer has "a gift to the site's maintainer".
+- F8: scripts/lib/calm/measure.mjs leaves fixed and sticky bars out of the crowding test; every other measure is unchanged.
+- The account service's quizzes test (see the test's own comment) no longer fails on some runs.
+- The header's column menus (release 188) had 36 px links and a 17 px foot link; the quiet standard says a finished page has no control under 44 px, so every link is a 44 px row and the menus are 284 px tall. Calm now skips a box that cannot be seen (the phone's Mode page in the test sheet, release 189), and the You and phone menus' ceilings rise for Gear (release 188). check-shared-test sets aside the site's totals as it set aside the spread.
 
 ## Release 190: The owner's desk, made again (2026-11-28)
 

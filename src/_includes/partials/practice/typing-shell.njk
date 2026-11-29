@@ -204,7 +204,7 @@
           bar.setAttribute("data-plain", "true");
           mb.setAttribute("data-mode", "seq");
           var row = d.querySelector('#tt-mode-panel [data-mode-row="' + mode + '"]'), nm = d.getElementById("tt-mode-pick-name");
-          var name = row ? row.textContent : mode;
+          var name = row ? row.textContent.trim() : mode;
           if (nm) nm.textContent = name;
           var two = /^(pi|e|phi|sqrt2|primes)$/.test(mode) ? ["Shown", "Memory"] : /^(alphabet|phonetic)$/.test(mode) ? ["Forward", "Backward"] : null;
           var sc = d.getElementById("tt-seq-choice");
@@ -222,7 +222,7 @@
           bar.setAttribute("data-plain", "true");
           mb.setAttribute("data-mode", "quiz");
           var qrow = d.querySelector('#tt-mode-panel [data-mode-row="' + mode + '"]'), qnm = d.getElementById("tt-mode-pick-name");
-          var qname = qrow ? qrow.textContent : mode;
+          var qname = qrow ? qrow.textContent.trim() : mode;
           if (qnm) qnm.textContent = qname;
           var cl = mb.querySelectorAll(".mode-bar__cluster[data-quiz]");
           for (var c = 0; c < cl.length; c++) cl[c].hidden = cl[c].getAttribute("data-quiz") !== mode;
@@ -253,7 +253,7 @@
              sets the same mark once it runs. */
           if (mode === "math") d.documentElement.setAttribute("data-puzzle", "math");
           var prow = d.querySelector('#tt-mode-panel [data-mode-row="' + mode + '"]'), pnm = d.getElementById("tt-mode-pick-name");
-          var pname = prow ? prow.textContent : mode;
+          var pname = prow ? prow.textContent.trim() : mode;
           if (pnm) pnm.textContent = pname;
           var pc = mb.querySelectorAll("[data-puzzle]");
           for (var c2 = 0; c2 < pc.length; c2++) pc[c2].hidden = pc[c2].getAttribute("data-puzzle") !== mode;
@@ -312,7 +312,15 @@
           if (!hit && os.length) os[0].tabIndex = 0;
           return hit;
         };
-        pick("data-mode", shown);
+        /* The Mode button names the test (release 193), and the list
+           under it checks its row; adaptive and letters have no row
+           (release 192) and are named as Learn names them. */
+        var trow = d.querySelector('#tt-mode-panel [data-mode-row="' + shown + '"]'), tnm = d.getElementById("tt-mode-pick-name"), tbtn = d.getElementById("tt-mode-pick");
+        var tname = trow ? trow.textContent.trim() : { adaptive: "Adaptive practice", letters: "Letter practice" }[shown] || shown;
+        if (tnm) tnm.textContent = tname;
+        if (tbtn) tbtn.setAttribute("aria-label", "Mode: " + tname + ". Every mode");
+        var trs = d.querySelectorAll("[data-mode-row]");
+        for (var tr = 0; tr < trs.length; tr++) { if (trs[tr].getAttribute("data-mode-row") === shown) trs[tr].setAttribute("aria-current", "true"); else trs[tr].removeAttribute("aria-current"); }
         if (!pick("data-duration", dur)) mb.querySelector('[data-custom="duration"]').value = dur;
         if (!pick("data-words", wds)) mb.querySelector('[data-custom="words"]').value = wds;
         pick("data-quote", qlen);

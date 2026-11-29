@@ -1,4 +1,4 @@
-/* The card at the top of your picture's menu (release 192;
+/* The card at the top of your picture's menu (release 197;
    partials/nav/picture-menu.njk), with accounts.
 
    Signed in: your picture, your codename after your rank's insignia and

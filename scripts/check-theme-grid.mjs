@@ -321,7 +321,7 @@ console.log("\nG. follow my system");
   chk(await theme(page) === "nord", "and dark again: the dark theme", await theme(page));
   // A side chosen by hand stays until the system changes.
   /* Alt+T switches sides by hand and leaves Follow my system on. Since
-     release 192 Light and Dark in your picture's menu are a choice of
+     release 197 Light and Dark in your picture's menu are a choice of
      their own beside System, so they turn it off (check-picture-menu). */
   await page.goto(B + "/privacy/", { waitUntil: "load" });
   await page.keyboard.press("Alt+t");

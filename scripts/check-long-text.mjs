@@ -472,7 +472,7 @@ console.log("\nH. A phone");
     const sound = [...document.querySelectorAll("#tt-sound, #tt-bg-btn")].filter((b) => b.offsetParent);
     return { under: Math.round(r.top) >= Math.round(cap.bottom) - 1, aboveGoal: !goal || goal.hidden || r.bottom <= goal.getBoundingClientRect().top + 1, inHead, inRow, whole: !!lab && lab.scrollWidth <= lab.clientWidth + 1 && getComputedStyle(lab).textOverflow !== "ellipsis", sound: sound.length === 0, read };
   });
-  chk(place.under && place.aboveGoal && place.inRow.length === 1 && place.inHead.length === 0 && place.whole && place.sound && place.read, "H. the row is under the caption and above the daily goal, with Options; the header keeps the way back whole and Read, and no sound button (release 192: sound is in your picture's menu)", JSON.stringify(place));
+  chk(place.under && place.aboveGoal && place.inRow.length === 1 && place.inHead.length === 0 && place.whole && place.sound && place.read, "H. the row is under the caption and above the daily goal, with Options; the header keeps the way back whole and Read, and no sound button (release 197: sound is in your picture's menu)", JSON.stringify(place));
   await p.waitForTimeout(200);
   const top0 = await p.evaluate(() => Math.round(document.getElementById("tt-text").getBoundingClientRect().top + scrollY));
   await p.tap("#tt-skip-para");

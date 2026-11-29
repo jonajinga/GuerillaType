@@ -139,7 +139,7 @@ ok(light >= 60 && dark >= 60, `at least 60 light and 60 dark themes (have ${ligh
 const header = fs.readFileSync(path.join(root, "src/_includes/partials/nav/header.njk"), "utf8");
 const pictureMenu = fs.readFileSync(path.join(root, "src/_includes/partials/nav/picture-menu.njk"), "utf8");
 /* The themes are chosen in Settings (decision 8 of 31 October); since
-   release 192 the light and dark choice is Theme in the Settings window
+   release 197 the light and dark choice is Theme in the Settings window
    of your picture's menu (Light, Dark, System), and neither it nor the
    header has a list of themes. */
 ok(['data-pm-theme="light"', 'data-pm-theme="dark"', 'data-pm-theme="system"'].every((x) => pictureMenu.includes(x)) && !header.includes("{% set themes = [") && !header.includes("theme-picker") && !pictureMenu.includes("{% set themes = [") && !pictureMenu.includes("theme-picker"), "your picture's menu has Theme as Light, Dark and System, and neither it nor the header has a theme list of its own");

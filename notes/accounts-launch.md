@@ -68,7 +68,7 @@ Any one of the three ways in is enough to launch. Without `RESEND_API_KEY`, emai
 
 ## 6. Settle one setting
 
-In `wrangler.jsonc`, `EARLY_ADOPTER_BEFORE` is `2027-01-01T00:00:00Z`: accounts made before then carry the Early adopter badge. Change it now if you want another date, or empty it for no such badge.
+In `wrangler.jsonc`, `EARLY_ADOPTER_BEFORE` is `2027-04-01T00:00:00Z` (April 1, 2027, the owner's answer F9): accounts made before then carry the Early adopter badge. Change it now if you want another date, or empty it for no such badge.
 
 ## 7. Deploy the account service
 

@@ -199,18 +199,12 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .mode-sheet .mode-bar > * + *{margin:0;padding:0;border:0;border-image:none}
 .mode-sheet .mode-bar__cluster{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr)) minmax(0, 1.25fr);gap:var(--space-1)}
 .mode-sheet .mode-bar__cluster > .mode-bar__group{display:contents}
-/* Four to a row: the first four tests, then Dictionary (release 90, the
-   fifth) and the three kinds of practice (release 82 brought Dialogue,
-   the fourth test). */
-/* Release 187 (the owner's screenshots of November 28, 2026): the grid
-   of the eight tests is not shown in the sheet. The Mode row opens the
-   panel of every mode, the tests first (shell/mode-pick.njk). */
-.mode-sheet .mode-bar:not([data-mode=""]) > .mode-bar__group[data-group="mode"]{display:none}
-/* A lesson, a book or a drill (no mode of the panel) keeps the grid, and
-   has no Mode row, since the row would have no name to show. */
+/* Since release 193 the bar has no row of test buttons: the Mode row
+   opens the sheet's Mode page (shell/mode-pick.njk). A lesson, a book or
+   a drill (no mode of the panel) has no Mode row, since the row would
+   have no name to show; its sheet holds Options alone. */
 .mode-sheet .mode-bar[data-mode=""] > .mode-pick{display:none}
-.mode-sheet .mode-bar[data-mode=""] > .mode-bar__group[data-group="mode"]{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:var(--space-1)}
-.mode-sheet :is(.mode-bar__group[data-group="mode"],.mode-bar__cluster){position:relative;margin-top:1.625rem;padding:4px;border-radius:calc(var(--radius) * 1.25);background:var(--bg-2)}
+.mode-sheet .mode-bar__cluster{position:relative;margin-top:1.625rem;padding:4px;border-radius:calc(var(--radius) * 1.25);background:var(--bg-2)}
 .mode-sheet .mode-bar__cluster[data-for="quote"]{grid-template-columns:repeat(auto-fit, minmax(5.5rem, 1fr))}
 /* Dialogue's four lengths on one row, as the modes are. */
 /* A quiz's choices: two to a row, each label whole (release 187). */
@@ -231,7 +225,6 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .mode-sheet .mode-bar input.mode-bar__custom{width:100%;height:var(--tap-target);line-height:var(--tap-target);border:0;border-radius:var(--radius);background-color:transparent;color:var(--fg-0);font-size:var(--fs-300)}
 .mode-sheet .mode-bar input.mode-bar__custom::placeholder{color:var(--fg-0)}
 .mode-sheet .mode-bar input.mode-bar__custom[data-active="true"]:not(:focus){background-color:var(--fg-0);color:var(--bg-0);font-weight:var(--fw-semibold)}
-.mode-sheet .mode-bar__divider{display:none}
 /* Options: no button, and its panel in the sheet's own flow. */
 .mode-sheet .mode-bar__options{display:block}
 .mode-sheet .mode-bar__options-btn{display:none}
@@ -326,7 +319,7 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
   .mode-sheet__top{padding-block:var(--space-1)}
   /* Close at the top is the way out here; Done would not fit. */
   .mode-sheet__foot{display:none}
-  .mode-sheet :is(.mode-bar__group[data-group="mode"],.mode-bar__cluster){padding:2px;margin-top:1.375rem}
+  .mode-sheet .mode-bar__cluster{padding:2px;margin-top:1.375rem}
   .mode-sheet .mode-bar__label{top:-1.375rem;line-height:1.375rem}
   .mode-sheet .mode-bar,
   .mode-sheet .mode-bar__panel,.mode-sheet .mode-bar__panel[hidden]{gap:var(--space-2)}
@@ -338,11 +331,6 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
   /* Auto-advance's name needs the whole row; so does Tape or Pin alone. */
   .mode-sheet .mode-bar__panel #tt-autoadvance,
   .mode-sheet .mode-bar__panel [data-group="setup"] .glist__rows:has(> [hidden]) > .glist__row{grid-column:1 / -1}
-}
-/* Under 390 px the modes in 14 px: "Dictionary", in bold while it is
-   the current mode, needs it at 360 px. */
-@media (max-width:389.98px){
-  .mode-sheet .mode-bar__group[data-group="mode"] .mode-bar__opt{font-size:var(--fs-200)}
 }
 /* Under 360 px: the lengths in 14 px too and three to a row (Custom
    keeps 16 px, so a phone does not zoom into it), and a switch to a

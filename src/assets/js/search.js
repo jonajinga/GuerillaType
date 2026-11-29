@@ -1,5 +1,5 @@
 /* Site search: the dialog (Ctrl K or ⌘K, or what is typed in the
-   search field of your picture's menu, which "/" opens: release 192) and the /search/ page
+   search field of your picture's menu, which "/" opens: release 197) and the /search/ page
    (plans/navigation.md, section 12; the owner's request of 1 November
    for a quiet search, fast to type into).
 

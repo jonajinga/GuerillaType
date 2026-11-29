@@ -78,7 +78,7 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
   const papers = await page.evaluate((ids) => ids.map((id) => { document.documentElement.setAttribute("data-theme", id); return getComputedStyle(document.documentElement).getPropertyValue("--bg-0").trim(); }), themes);
   chk(new Set(papers).size >= themes.length * 0.8 && papers.every(Boolean), "every theme id resolves to its own paper colour");
   await page.evaluate(() => { document.documentElement.setAttribute("data-theme", "dracula"); });
-  /* Since release 192 the light and dark choice is Theme in the Settings
+  /* Since release 197 the light and dark choice is Theme in the Settings
      window of your picture's menu. */
   await page.click("#section-button-you");
   await page.click("#pm-settings-open");

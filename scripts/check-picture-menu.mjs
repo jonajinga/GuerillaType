@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* check-picture-menu: your picture's menu (release 192; the owner's
+/* check-picture-menu: your picture's menu (release 197; the owner's
    design of November 28, 2026, "Your picture opens what is yours" and
    "On a phone"; partials/nav/picture-menu.njk, assets/js/picture-menu.js
    and picture-menu-windows.js). Run it in both builds, with GT_ACCOUNTS

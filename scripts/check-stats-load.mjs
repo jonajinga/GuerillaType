@@ -110,7 +110,7 @@ const look = (p) => p.evaluate(() => {
 const whole = (v, runs) => v.runs === String(runs) && /^\d+$/.test(v.level.replace(/,/g, "")) && v.levelState === "ready" && /runs/.test(v.history) && v.ach > 10 && v.keys > 0 && /^No games yet/.test(v.games) && !v.parts.length && !v.status;
 const waitDialog = (p, t = 60000) => p.waitForFunction(() => { const d = document.getElementById("gt-panel"); return d && d.open && (d.dataset.ready === "true" || d.dataset.failed === "true"); }, null, { timeout: t }).catch(() => {});
 const waitLevel = (p, t = 60000) => p.waitForFunction(() => { const d = document.getElementById("gt-panel"); const root = d && d.open ? d : document; const s = root.querySelector("#level"); return s && s.dataset.state && s.dataset.state !== "loading"; }, null, { timeout: t }).catch(() => {});
-/* Your picture's menu (release 192), opened again if a slowed page had
+/* Your picture's menu (release 197), opened again if a slowed page had
    not wired it yet. */
 async function openFromMenu(p) {
   const link = '#picture-menu a.pm-row[href="/stats/"]';
@@ -178,7 +178,7 @@ await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   const q = await page(phone);
   await q.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
   await q.waitForTimeout(400);
-  /* Since release 192 You's links are in your picture's menu: your
+  /* Since release 197 You's links are in your picture's menu: your
      picture, then its Stats row, which opens Stats over the page. */
   await q.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
   await q.click("#section-button-you");

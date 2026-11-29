@@ -355,7 +355,7 @@ console.log("\nE. actions");
   const url0 = p.url();
   await p.keyboard.press("Enter");
   await p.waitForTimeout(900);
-  const bar = await p.evaluate(() => ({ mode: document.querySelector('#tt-mode-bar [data-mode][aria-checked="true"]')?.dataset.mode, words: document.querySelector('#tt-mode-bar [data-words][aria-checked="true"]')?.dataset.words, n: window.__tt && (Array.isArray(window.__tt.target) ? window.__tt.target.join(" ") : String(window.__tt.target)).split(" ").length }));
+  const bar = await p.evaluate(() => ({ mode: document.querySelector('#tt-mode-panel [data-mode-row][aria-current="true"]')?.dataset.modeRow, words: document.querySelector('#tt-mode-bar [data-words][aria-checked="true"]')?.dataset.words, n: window.__tt && (Array.isArray(window.__tt.target) ? window.__tt.target.join(" ") : String(window.__tt.target)).split(" ").length }));
   chk(bar.mode === "words" && bar.words === "50" && /mode=words/.test(p.url()) && url0 !== p.url(), "\"words 50\" on the practice page: a 50-word test in place, the mode bar showing it", JSON.stringify({ ...bar, url: p.url().replace(B, "") }));
   await openSearch(p);
   r = await query(p, "tape");
@@ -401,7 +401,7 @@ console.log("\nF. the one-key shortcuts");
 {
   const { p, ctx } = await fresh();
   await p.goto(B + "/privacy/", { waitUntil: "load" });
-  /* Since release 192 "/" opens your picture's menu with focus in its
+  /* Since release 197 "/" opens your picture's menu with focus in its
      search field, and the first key typed there opens Search. */
   await p.keyboard.press("Slash");
   await p.waitForTimeout(200);
@@ -466,7 +466,7 @@ console.log("\nG. a run");
   await query(p, "words 25");
   await p.keyboard.press("Enter");
   await p.waitForTimeout(900);
-  const now = await p.evaluate(() => ({ mode: document.querySelector('#tt-mode-bar [data-mode][aria-checked="true"]')?.dataset.mode, running: document.body.hasAttribute("data-running") }));
+  const now = await p.evaluate(() => ({ mode: document.querySelector('#tt-mode-panel [data-mode-row][aria-current="true"]')?.dataset.modeRow, running: document.body.hasAttribute("data-running") }));
   chk(now.mode === "words" && !now.running, "starting a test during a run acts at once", JSON.stringify(now));
   await ctx.close();
 }
@@ -476,7 +476,7 @@ console.log("\nH. keyboard and screen reader");
 {
   const { p, ctx } = await fresh();
   await p.goto(B + "/privacy/", { waitUntil: "load" });
-  /* Ctrl K from your picture, the header's one tool since release 192. */
+  /* Ctrl K from your picture, the header's one tool since release 197. */
   await p.focus("#section-button-you");
   await p.keyboard.press("Control+KeyK");
   await p.waitForTimeout(200);
