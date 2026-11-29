@@ -777,13 +777,31 @@ html[data-caret-smooth] .tt-caret.tt-caret--trail{transition:none}
    (backdrop.css), so it stands out over any part of the picture. */
 html[data-backdrop-dim="0"] .tt-caret:not(.tt-caret--none){box-shadow:0 0 0 1px var(--bg-0)}
 
-/* No blur and no bubble (plans/app.md, 4a). The text is ready to read
-   before it has the keyboard; on a computer the line above it says how
-   to start (.tt-focus-prompt, test-bar.css), and on a phone one tap on
-   the text opens the keyboard. The prompt shows only before a run, and
-   only where a key can start one. */
+/* On a computer the line above the text says how to start
+   (.tt-focus-prompt, test-bar.css), and on a phone one tap on the text
+   opens the keyboard. The prompt shows only before a run, and only
+   where a key can start one. */
 .tt-focus-prompt{display:none}
 html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="running"]):not([data-state="done"]) .tt-focus-prompt{display:block}
+/* The words blur until the text has the keyboard (release 221; the
+   owner, November 29, 2026: "when the user cursor isn't focused on the
+   typing section the text should be blurred out so they can't try to
+   memorize it"). On a computer, before the first click or key and
+   whenever focus leaves, a run included; the prompt above stays sharp.
+   Only once the test's script has decided focus (typing-engine.js,
+   data-focus-known): a page whose text takes the keyboard as it loads
+   never shows its words blurred for that moment.
+   A filter on the text's own layer: it repaints and never lays out, so
+   nothing moves, and it is gone the moment focus is back (no
+   transition that way). It fades in only where motion is welcome.
+   Visual only: the words a screen reader reads are the same. Blur the
+   text until it has focus, off, puts "sharp" in data-look
+   (util/text-look.js). A phone waits for a tap on the words, which it
+   must be able to see, so it never blurs them. */
+html:not([data-touch="true"]) .tt-stage[data-focus-known="true"][data-focused="false"]:not([data-state="done"]):not([data-look~="sharp"]):not([data-reading="true"]) > .tt-text{filter:blur(6px)}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-touch="true"]) .tt-stage[data-focus-known="true"][data-focused="false"]:not([data-state="done"]):not([data-look~="sharp"]):not([data-reading="true"]) > .tt-text{transition:filter .18s ease-out}
+}
 
 /* Mobile sizing. The 4-line clamp is scoped to short-text standard
    mode -- long-form modes (.tt-text--full for quotes, books, custom,

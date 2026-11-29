@@ -430,6 +430,11 @@ export class TypingEngine {
     } else if (this.focusIsFree()) {
       this.capture.focus();
     }
+    /* From here the stage's data-focused is the truth, so the words may
+       blur while the text lacks the keyboard (typing-surface.css, release
+       221); the first paint, before this, keeps them sharp, and a page
+       whose text takes the keyboard as it loads never blurs them. */
+    if (this.capturing) this.host.dataset.focusKnown = "true";
   }
 
   /* Focus is the engine's to take when it is on nothing (the body of

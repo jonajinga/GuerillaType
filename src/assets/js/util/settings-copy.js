@@ -793,6 +793,7 @@ const WHILE_YOU_TYPE = {
       guide: "while-you-type-settings",
       controls: {
         "pref-focusWarning": { label: "Out-of-focus warning", hint: null, guide: "while-you-type-settings", oldNames: [] },
+        "pref-focusBlur": { label: "Blur the text until it has focus", hint: null, guide: "while-you-type-settings", oldNames: [] },
         "pref-showKeyTips": { label: "Key tips", hint: null, guide: "while-you-type-settings", oldNames: [] },
         "pref-showTicker": { label: "Ticker of your last keys", hint: null, guide: "while-you-type-settings", oldNames: ["Show ticker"] },
       },

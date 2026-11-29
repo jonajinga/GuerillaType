@@ -2,7 +2,7 @@
 
 ### The practice text is blurry
 
-Click the text or press any key. The input has lost focus. The blur is intentional so you know to refocus.
+Click the text or press any key. The text does not have the keyboard, so its words are blurred until it does, and you can't learn them by heart before you start. To keep them sharp, turn off **Blur the text until it has focus** in Settings, under While you type, then Around the text.
 
 ### Why is paste blocked?
 

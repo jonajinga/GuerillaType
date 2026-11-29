@@ -81,6 +81,10 @@
   {{ row.subpage("around-more", "Around the text") }}
     {{ row.group("around-advanced") }}
       {{ row.toggle("pref-focusWarning") }}
+      {# Release 221 (the owner, November 29, 2026): the words blurred
+         while the text lacks the keyboard, on by default; its token in
+         the stage's data-look (util/text-look.js, "sharp" when off). #}
+      {{ row.toggle("pref-focusBlur", { checked: true }) }}
       {{ row.toggle("pref-showKeyTips", { checked: true }) }}
       {{ row.toggle("pref-showTicker") }}
     {{ row.endgroup("around-advanced") }}
