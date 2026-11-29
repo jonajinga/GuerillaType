@@ -413,7 +413,8 @@ export function ledgerOf(profile, now = new Date()) {
    are ledgerOf's answers on either side of the run. Returns { n, reason }
    or null for a run that earned nothing. Several at once add up, and the
    reason is the first of them: a daily mission, then a weekly one, a
-   monthly one, an annual one, the week's campaign, a drop. */
+   monthly one, an annual one, the week's campaign, a drop; achievements
+   are named beside a mission, or alone. */
 const COIN_REASONS = Object.freeze({
   daily: "for today's mission", weekly: "for this week's mission", monthly: "for this month's mission",
   annual: "for this year's mission", campaign: "for this week's campaign", drop: "from a drop",
@@ -427,8 +428,14 @@ export function coinsEarned(before, after) {
   const n = gained.reduce((a, e) => a + e.coins, 0) + dropped.reduce((a, d) => a + d.coins, 0);
   if (!(n > 0)) return null;
   const order = ["daily", "weekly", "monthly", "annual", "campaign"];
-  const kind = order.find((k) => gained.some((e) => e.kind === k)) || "drop";
-  return { n, reason: COIN_REASONS[kind] };
+  /* Achievements pay too (release 206): named on their own, or after the
+     mission they came with, so the line never credits a mission with an
+     achievement's coins (a first count pays every one earned before). */
+  const ach = gained.filter((e) => e.kind === "achievement").length;
+  const achWords = ach === 1 ? "an achievement" : `${ach.toLocaleString("en-US")} achievements`;
+  const kind = order.find((k) => gained.some((e) => e.kind === k)) || (ach ? "" : "drop");
+  if (!kind) return { n, reason: `for ${achWords}` };
+  return { n, reason: ach ? `${COIN_REASONS[kind]} and ${achWords}` : COIN_REASONS[kind] };
 }
 
 export const owns = (profile, id) => heldOf(depotOf(profile), featsEarned(profile)).has(id);

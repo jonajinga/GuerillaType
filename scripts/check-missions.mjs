@@ -568,7 +568,7 @@ if (B && built) {
         const img = el.querySelector('svg[role="img"]');
         return { text: el.textContent.replace(/\s+/g, " ").trim(), name: img && img.getAttribute("aria-label"), word: /GuerillaCoin/.test(el.textContent), one: el.getBoundingClientRect().height < 40 };
       });
-      chk(coin && /^\+\d+ for (today's mission|this week's (mission|campaign))|^\+\d+ from a drop/.test(coin.text) && coin.name === "GuerillaCoin" && !coin.word && coin.one,
+      chk(coin && /^\+[\d,]+ for (today's mission|this week's (mission|campaign))( and (an achievement|[\d,]+ achievements))?$|^\+[\d,]+ from a drop$/.test(coin.text) && coin.name === "GuerillaCoin" && !coin.word && coin.one,
         `the card (task ${t.t} ${n}): the coin line, with the drawing named GuerillaCoin and no word`, JSON.stringify(coin));
       await shot(p, `results-card-390-light${API ? "" : "-no-accounts"}`);
       if (SHOTS) {
@@ -594,7 +594,11 @@ if (B && built) {
       await p.waitForTimeout(400);
       const again = await p.evaluate(() => document.getElementById("tt-mission-note"));
       chk(again === null, "the next run, which completes nothing new, has no line");
-      chk(await p.evaluate(() => !document.getElementById("tt-coins")), "and no coin line: a run that earns nothing shows nothing");
+      /* Since release 206 an achievement pays too, so the second run may
+         earn one (a count of runs, a kind of practice); then its line names
+         the achievement and never a mission. */
+      const coin2 = await p.evaluate(() => { const el = document.getElementById("tt-coins"); return el ? el.textContent.replace(/\s+/g, " ").trim() : null; });
+      chk(coin2 === null || /^\+\d+ for (an achievement|[\d,]+ achievements)$/.test(coin2), "and no mission in its coin line: a run that completes no mission names only achievements, or shows nothing", JSON.stringify(coin2));
     }
     await ctx.close();
   }
