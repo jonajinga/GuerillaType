@@ -422,8 +422,11 @@ const sections = [
           { label: "Word lists", href: "/wordlists/", panel: "Words and facts", at: 1, keywords: "word lists languages code vocabulary english 1k 5k 10k" },
           /* Dictionary (release 90): an entry of Webster's dictionary of
              1913 a test, its word, part of speech and first definition.
-             Practice's until the owner's word of 22 November 2026. */
-          { label: "Dictionary", href: "/practice/?mode=dictionary", panel: "Words and facts", at: 2, keywords: "dictionary definition definitions words meanings vocabulary webster word of the day today's word" },
+             Practice's until the owner's word of 22 November 2026. Since
+             release 214 it opens the whole dictionary, A to Z (the
+             owner, 29 November 2026; plans/dictionary.md), and the mode
+             stays on the mode bar. */
+          { label: "Dictionary", href: "/library/dictionary/", panel: "Words and facts", at: 2, keywords: "dictionary definition definitions words meanings vocabulary webster word of the day today's word" },
           { label: "Facts", href: "/facts/", panel: "Words and facts", at: 3, keywords: "facts science trivia space human body animals plants earth weather oceans physics chemistry numbers inventions geography" },
         ],
       },
@@ -835,7 +838,12 @@ const indexPages = new Map(allItems().filter((i) => /^\/[a-z-]+\/$/.test(i.href)
 /* A page of Settings' groups (release 128) is not an item: it carries
    its own way back to the list, which also leads out of a sub-page. */
 const OWN_WAY_BACK = new Set(["/settings/"]);
+/* A page the menus link is not an item of the page above it: the
+   dictionary, A to Z (release 214), at /library/dictionary/, is the
+   Library's, not a book's. */
+const MENU_PAGES = new Set(allItems().map((i) => i.href));
 function parentOf(url) {
+  if (MENU_PAGES.has(String(url || ""))) return null;
   const m = /^(\/[a-z-]+\/)[^/]+\/$/.exec(String(url || ""));
   if (!m || !indexPages.has(m[1]) || OWN_WAY_BACK.has(m[1])) return null;
   return { label: indexPages.get(m[1]), href: m[1] };

@@ -205,6 +205,8 @@ console.log("\nB. the current tab");
     ["/first-lines/", "library", "true"],
     /* The Dictionary mode is the Library's since 22 November 2026. */
     ["/practice/?mode=dictionary", "library", "true"],
+    /* The dictionary, A to Z (release 214). */
+    ["/library/dictionary/", "library", "true"],
     ["/stats/", null, null], ["/settings/", null, null], ["/highlights/", null, null],
     ["/guide/", null, null], ["/privacy/", null, null],
   ];

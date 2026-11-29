@@ -1,0 +1,12 @@
+{
+  "page": "/library/dictionary/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 25, "tiny": 0, "words": 84, "first": 43, "screens": 8.8, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 25, "tiny": 0, "words": 136, "first": 46, "screens": 5.5 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 25, "tiny": 0, "words": 87, "first": 44, "screens": 8.8, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 25, "tiny": 0, "words": 147, "first": 47, "screens": 5.6 }
+  }
+}

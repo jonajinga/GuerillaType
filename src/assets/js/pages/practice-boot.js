@@ -4828,6 +4828,8 @@ function renderBackLink() {
   else if (from === "parable") { place = "parables"; href = "/parables/"; }
   else if (from === "poem") { place = "poetry"; href = "/poetry/"; }
   else if (from === "quote") { place = "quotes"; href = "/quotes/"; }
+  /* The dictionary, A to Z (release 214): back to the entry typed. */
+  else if (from === "dictionary") { place = "the dictionary"; href = "/library/dictionary/" + (/^[a-z0-9-]{1,80}$/.test(params.get("wid") || "") ? "#" + params.get("wid") : ""); }
   else if (state.bookSlug && state._bookMissing && isWiki()) { place = "Wikipedia"; href = "/wikipedia/"; }
   else if (state.bookSlug && state._bookMissing && isSong()) { place = "songs"; href = "/songs/"; }
   else if (state.bookSlug && state._bookMissing && shortKind()) { [place, href] = SHORT_LIST[shortKind()]; }

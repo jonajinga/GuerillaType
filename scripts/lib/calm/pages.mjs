@@ -108,6 +108,10 @@ export const PAGES = [
   { slug: "tongue-twisters", url: "/tongue-twisters/", builds: BOTH },
   { slug: "self-talk", url: "/self-talk/", builds: BOTH },
   { slug: "facts", url: "/facts/", builds: BOTH },
+  /* The dictionary, A to Z (release 214, plans/dictionary.md): its first
+     fifty entries, as the page opens (it loads more only as a reader
+     scrolls by hand). */
+  { slug: "dictionary", url: "/library/dictionary/", builds: BOTH },
   { slug: "authors", url: "/authors/", builds: BOTH },
   /* An author's page (plans/apple-sitewide.md, phase 1): the name, the
      life, the note, the books as covers and each kind under a heading. */

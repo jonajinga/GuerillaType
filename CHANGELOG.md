@@ -17,6 +17,21 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 214: the dictionary, A to Z (2026-11-29)
+
+The owner, November 29, 2026: the Library menu's Dictionary opens the whole dictionary to read (plans/dictionary.md, D1).
+
+- /library/dictionary/ (src/library-dictionary.njk, pages/dictionary-page.js, pages/dictionary.css in its own bundle, page-dictionary.css). The Library menu's Dictionary links to it; Dictionary mode stays on the mode bar.
+- The build writes 652 files beside the hash shards, which stay as they are (lib/dictionary-az.js, from eleventy.config.js): /data/dictionary/az/<letter>-<n>.json, 627 pages of 50 entries, no page holding two letters (S 77 pages, Z 1, none for X), and /data/dictionary/az/<letter>.json, each letter's ids in order, which the search and a link to a word read. 3.9 MB in all, read one file at a time. Only the entries Dictionary mode types are listed. src/_data/dictionaryAz.js gives the page the letters, their counts and A's first page, which is in the HTML.
+- The next 50 load as the reader nears the end of a letter; at a letter's end Show the next 50 waits, so the footer can be reached, and it loads from the keyboard too, moving the focus to the first new entry. Show the 50 before loads the page above without moving the screen. Each page of 50 is laid out in full once, then skipped while far away (content-visibility), so a long scroll of S stays smooth on a phone.
+- The address names the entry at the top of the screen (#lucid, replaced as the page scrolls); a letter or a search adds a history step; Type names its entry first, so Back from the test returns to it. A row's element id is e-<id>, since entry ids such as main and search are page ids too.
+- The A to Z index is a sticky column at the left from 768 px, with each letter's count, and a fixed column 24 px wide at the right edge on a phone, between the header and the tab bar; X is dimmed and not a link.
+- At the top: entries typed of the whole (corpusProgress.dictionary), favorites, and the best speed in the person's unit. Show is a pop-up button: All, Favorites, Typed, Not yet. Favorites and Typed read the letters' id lists for the pages that hold them.
+- Favorites: engine/social.js ITEM_KINDS and ITEM_KEY take "dictionary", so the star keeps "dictionary:<id>" in profile.itemFavorites and it syncs and folds by the poems' and idioms' rules. A device on an older build drops these favorites when it folds, as it does any key it does not know.
+- The practice page's way back reads ?from=dictionary: "Back to the dictionary", to the entry typed (practice-boot.js renderBackLink and the early script in typing-shell.njk).
+- The guide's Dictionary section says what the page does, and no longer says the mode is in the Practice menu.
+- New gate `npm run dictionary-page` (scripts/check-dictionary-page.mjs), in both builds: the files against the hash shards, the index at 1440, 390 and 320 px, paging, the button, the footer, one file at a time, the address and Back, Type opening that entry, favorites, typed marks, find a word, nothing cut off, the long scroll of S, the names a keyboard and a screen reader meet. check-dictionary O and check-bottom-bar follow the menu's new link. Calm measures the page (its first ceilings).
+
 ## Release 210: Word chain knows everyday words (2026-11-29)
 
 The owner, November 29, 2026: Word chain refused "eagle".
