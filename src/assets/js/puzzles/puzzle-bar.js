@@ -21,6 +21,7 @@
 
 import { OPS, DEFAULTS, SIZE_NAMES, LENGTH_NAMES, normalChoices } from "./math.js";
 import { SPEEDS, HOW, MORSE_CHOICES } from "./morse.js";
+import { DEFAULTS as PAD_START, LENGTH_NAMES as PAD_LENGTHS, normalChoices as padChoices } from "./numpad.js";
 
 /* ---- Mental math ---- */
 export const MATH_KEYS = Object.freeze(["ops", "size", "neg", "len"]);
@@ -96,4 +97,30 @@ export function morseAddress(c) {
 
 export const morseOptionsWord = (c) => `${c.speed} wpm`;
 
-export default { hasMathChoices, mathFromParams, keptMath, toggleOp, mathAddress, mathPill, morseFromParams, morseAddress };
+/* ---- Number pad (release 217) ----
+     /practice/?mode=numpad                       mixed figures, 1 minute
+     /practice/?mode=numpad&figures=decimal&len=n50
+   The figures and the time are in the bar; a length in figures, which
+   takes the place of the time, is under Options, as mental math's
+   length in problems is. */
+export const PAD_KEYS = Object.freeze(["figures", "len"]);
+export function padFromParams(params) {
+  return padChoices({ figures: params.get("figures"), len: params.get("len") });
+}
+export function padAddress(c) {
+  const n = padChoices(c);
+  const q = new URLSearchParams();
+  q.set("mode", "numpad");
+  if (n.figures !== PAD_START.figures) q.set("figures", n.figures);
+  if (n.len !== PAD_START.len) q.set("len", n.len);
+  return `/practice/?${q}`;
+}
+/* The phone's label: "Number pad · 1 min", "Number pad · 50 figures". */
+export function padPill(name, c) {
+  const len = padChoices(c).len;
+  return `${name} · ${len[0] === "t" ? `${Number(len.slice(1)) / 60} min` : PAD_LENGTHS[len]}`;
+}
+/* What Options names: a length in figures, when one is chosen. */
+export const padOptionsWord = (c) => (padChoices(c).len[0] === "n" ? PAD_LENGTHS[padChoices(c).len] : "");
+
+export default { hasMathChoices, mathFromParams, keptMath, toggleOp, mathAddress, mathPill, morseFromParams, morseAddress, padFromParams, padAddress, padPill };

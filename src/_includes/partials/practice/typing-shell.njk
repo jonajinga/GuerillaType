@@ -245,7 +245,7 @@
            with choices their buttons, as syncPuzzleBar draws them (the
            last choices kept in the profile are read once the script is
            here, and press their buttons then). */
-        if (fromUrl && /^(proverb|riddle|numbers|morse|blank|math)$/.test(mode)) {
+        if (fromUrl && /^(proverb|riddle|numbers|morse|blank|math|numpad)$/.test(mode)) {
           bar.setAttribute("data-plain", "true");
           mb.setAttribute("data-mode", "puzzle");
           /* Mental math's answers sit in a short column under the
@@ -258,7 +258,7 @@
           var pc = mb.querySelectorAll("[data-puzzle]");
           for (var c2 = 0; c2 < pc.length; c2++) pc[c2].hidden = pc[c2].getAttribute("data-puzzle") !== mode;
           var og = mb.querySelector(".mode-bar__options");
-          if (og) og.hidden = mode !== "math" && mode !== "morse";
+          if (og) og.hidden = mode !== "math" && mode !== "morse" && mode !== "numpad";
           var pmark = function (sel, attr, val) {
             var os = mb.querySelectorAll(sel), hit = false;
             for (var k = 0; k < os.length; k++) if (os[k].getAttribute(attr) === val) hit = true;
@@ -287,6 +287,14 @@
             var msp = d.getElementById("tt-morse-speed"), pw2 = d.getElementById("tt-options-puzzle");
             if (msp) msp.value = sp;
             if (pw2) pw2.textContent = sp + " wpm";
+          } else if (mode === "numpad") {
+            var pf = /^(whole|decimal|mixed)$/.test(q.get("figures") || "") ? q.get("figures") : "mixed", pl = /^(t60|t180|t300|n25|n50|n100)$/.test(q.get("len") || "") ? q.get("len") : "t60";
+            pmark("[data-pad-figures]", "data-pad-figures", pf);
+            pmark("[data-pad-time]", "data-pad-time", pl);
+            var pcn = d.getElementById("tt-pad-count"), pw3 = d.getElementById("tt-options-puzzle");
+            if (pcn && pl.charAt(0) === "n") pcn.value = pl;
+            if (pw3) pw3.textContent = pl.charAt(0) === "n" ? pl.slice(1) + " figures" : "";
+            plabel = pname + " · " + (pl.charAt(0) === "t" ? (Number(pl.slice(1)) / 60) + " min" : pl.slice(1) + " figures");
           }
           setLabel(plabel, pname);
           return;

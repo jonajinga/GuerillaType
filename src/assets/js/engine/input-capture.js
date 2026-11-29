@@ -310,6 +310,15 @@ export function attachInput(inputEl, host, handlers) {
         handlers.onSkipSentence && handlers.onSkipSentence();
         return;
       }
+      /* A mode typed with Enter (Number pad: handlers.enterTypes): Enter
+         is a key of the text, so it types, and Quick restart on Enter
+         gives way to it. Tab then Enter still restarts. */
+      if (!restartArmed && !e.shiftKey && handlers.enterTypes && handlers.enterTypes()) {
+        e.preventDefault();
+        lastKeydownCharAt = performance.now();
+        handlers.onChar && handlers.onChar("\n", e.timeStamp || performance.now(), keyInfo(e));
+        return;
+      }
       if (restartArmed || quickKey() === "enter") {
         e.preventDefault();
         // Disarm BEFORE firing the restart so the "press Enter to

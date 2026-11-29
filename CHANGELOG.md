@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 217: Number pad (2026-11-29)
+
+plans/modes.md, item 1 (the owner, November 29, 2026).
+
+- A new mode of /modes/, `numpad` (src/assets/js/puzzles/numpad.js, a kind in puzzles/kinds.js, run by pages/puzzle-run.js as its siblings are): figures generated fresh from a seed, whole numbers, decimals (mostly amounts with cents) or both, one a line, each ended with Enter. Digits and at most one point, nothing else.
+- Lengths as mental math sets them: 1, 3 or 5 minutes in the test bar (`len=t60|t180|t300`), or 25, 50 or 100 figures under Options (`len=n25|n50|n100`); `figures=whole|decimal|mixed`. A timed run draws 1.5 figures a second.
+- The engine's new `enterBreaks` option: where a break between lines belongs, Enter types it and a space is a wrong key; input-capture hands Enter to the engine (`enterTypes`) before Quick restart on Enter. Space skips words is off for it. The text keeps the three-line window (kinds `window`) and is laid out as a grid of right-aligned 8ch columns with the visible break after each (practice.css).
+- KPH = right keys (correctChars less any cleared by skip punctuation) times 3,600,000 over the run's ms. The results card puts it beside the speed (results-layout.js, `data.beside`), and the Number pad card says the figures entered, those with no wrong key, the best (puzzleBests, the most KPH), and what KPH is.
+- On a phone the input asks for the keyboard of figures (inputmode "decimal"), except on iPhone and iPad, whose decimal keyboard has no Return key.
+- No achievements of its own (kinds `badges: false`); Every mode on More modes now counts seven modes. Runs count toward missions by time or words, as generated modes do (not in WHOLE_TEXT_MODES). Figures are kept out of missed words.
+- Listed in Every mode (Numbers), the mode panel, the Practice menu's Numbers group and search; the guide has a Number pad section (#numpad-mode). New Lucide icon grid-3x3. New gate: check-numpad.
+
 ## Release 210: Word chain knows everyday words (2026-11-29)
 
 The owner, November 29, 2026: Word chain refused "eagle".

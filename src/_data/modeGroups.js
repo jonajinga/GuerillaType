@@ -39,6 +39,7 @@ export default [
     rows: [
       row("numbers", "Numbers and dates", "See figures, and type them in words.", "hash"),
       row("math", "Mental math", "Type the answer, and the next problem follows.", "calculator"),
+      row("numpad", "Number pad", "Figures and Enter, in keystrokes per hour.", "grid-3x3"),
     ],
   },
   {

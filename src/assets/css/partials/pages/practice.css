@@ -117,6 +117,13 @@ html[data-puzzle="math"] .tt-text{max-width:min(var(--typing-max-width, 100%), m
    the same place whatever its length. */
 html[data-puzzle="math"] .tt-text .tt-word{display:block;width:var(--math-w, 4ch);margin-inline:auto;text-align:left}
 html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--incorrect):not(.tt-char--told):not(.tt-char--space):not(.tt-char--slot){box-shadow:none}
+/* Number pad (release 217): the figures in columns, as a ledger sets
+   them, each in a box of one width with its digits to the right and
+   even, then the break Enter types, which shows (red) when a wrong key
+   lands on it. Not on tape, which keeps its one line. */
+.tt-text[data-kind="numpad"]:not(.tt-text--tape) .tt-text__inner{display:grid;grid-template-columns:repeat(auto-fill, 8ch 2ch);justify-content:center}
+.tt-text[data-kind="numpad"]:not(.tt-text--tape) .tt-paragraph{margin:0;text-indent:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tt-text[data-kind="numpad"]:not(.tt-text--tape) .tt-char--paraspace{display:block}
 /* Morse code (release 117): a dot and a dash drawn, not typed, so the
    code reads the same in every typing font. */
 /* Mental math's problem: one at a time, large, its figures even. */
