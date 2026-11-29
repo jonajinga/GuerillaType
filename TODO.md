@@ -38,6 +38,10 @@ The owner agreed to every recommendation on November 29, 2026 ([plans/coins.md](
 
 The owner, November 29, 2026, with the Quotes title and its line "4,887 quotes from books, poems, plays and speeches published before 1931.": "Subtext like this belongs in the i modal, that way these types of pages are kept cleaner." Every page whose title (partials/apple.njk, title macro) has a lede: the lede leaves the page and becomes the first words of the i box, a small window with that sentence (its counts still computed from the data) and the guide link under it. 16 pages have a lede and an i button; the 3 with a lede and no i button gain one. The calm ceilings of those pages go down. Small; with the ranks page.
 
+## Next: dialogue, all of it (29 November 2026)
+
+The owner said yes on November 29, 2026: "capture everything" ([plans/dialogue.md](plans/dialogue.md)). Every exchange in every book and story (about 356,000 against 9,383 now), stored as locations, not copies; a dialogue page; "Dialogue only" for books and stories. Three releases after the library pages.
+
 ## Next: more quotes from the library (29 November 2026)
 
 4,887 quotes from 1,487 works; 831 of the 1,579 books have none. The owner said yes on November 29, 2026: "be exhaustive and do not limit number of quotes from each book." Every book and story is read for every line that meets the rules of November 8 (notes/quotes.md: quality first, 10 to 60 words, standing alone, worth typing, no near duplicates, nothing after 1930, no crude lines), with no cap for each book. A script finds the candidates, every one is reviewed against the rules, each keeps its reader link, in batches of a few hundred books, a release each. With no cap, the random quote picks a work first and then a quote from it, so a long book never fills the test. After the library pages.
