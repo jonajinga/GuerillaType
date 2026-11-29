@@ -49,7 +49,7 @@ function edge(base, th) {
   }
   return fromHsl([h, s, th === "light" ? 0.1 : 0.9]);
 }
-const QUIET = { light: [0.9, 0.8, 0.68, 0.54, 0.38], dark: [0.88, 0.8, 0.7, 0.62, 0.57] };
+export const QUIET = { light: [0.9, 0.8, 0.68, 0.54, 0.38], dark: [0.88, 0.8, 0.7, 0.62, 0.57] };
 export function color(name, v, th) {
   const t = theme(th);
   if (name === "ink") return t.ink;
