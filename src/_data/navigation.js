@@ -214,7 +214,7 @@ const sections = [
       {
         id: "numbers",
         label: "Numbers",
-        line: "Sums, numbers in words, and the number pad",
+        line: "Sums in your head, and numbers in words",
         items: [
           { label: "Mental math", href: "/practice/?mode=math", keywords: "mental math arithmetic sums addition subtraction multiplication division problems" },
           { label: "Numbers and dates", href: "/practice/?mode=numbers", keywords: "numbers and dates years figures in words spelled out" },

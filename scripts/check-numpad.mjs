@@ -158,6 +158,8 @@ if (B) {
     await ready(p);
     const lines = () => p.evaluate(() => window.__tt.target.split(" "));
     const settle = async (want) => { await p.waitForFunction((w) => location.search === w, want, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(300); await ready(p); };
+    const groups = await p.evaluate(() => [...document.querySelectorAll('#tt-mode-bar [role="radiogroup"][data-group^="pad"]')].map((g) => ({ name: document.getElementById(g.getAttribute("aria-labelledby")).textContent, stops: [...g.querySelectorAll('[role="radio"]')].filter((r) => r.tabIndex === 0).length, checked: [...g.querySelectorAll('[role="radio"]')].filter((r) => r.getAttribute("aria-checked") === "true").length })));
+    chk(groups.map((g) => g.name).join() === "Figures,Time" && groups.every((g) => g.stops === 1 && g.checked === 1), "the figures and the time are two radio groups, each one Tab stop with one checked", JSON.stringify(groups));
     const start = await lines();
     chk(start.length === 90 && start.some((f) => f.includes(".")) && start.some((f) => !f.includes(".")), "the start: mixed figures for 1 minute", String(start.length));
     await p.click('[data-pad-figures="whole"]');
