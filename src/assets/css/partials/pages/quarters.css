@@ -11,6 +11,7 @@
 .quarters-page .page-title{margin-bottom:var(--space-3)}
 .quarters-page .ap-title .page-title__heading{font-size:var(--fs-600)}
 .quarters-page .page-title__actions .btn{white-space:nowrap}
+.quarters-page .quarters-listview{min-height:44px}
 .quarters-listview[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0)}
 .quarters-list,.quarters-page > .you-notice{max-width:34rem;margin-inline:auto}
 .qscene{margin:0 0 var(--space-5)}
