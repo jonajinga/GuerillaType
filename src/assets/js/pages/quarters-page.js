@@ -31,9 +31,10 @@ import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { wireOpens } from "../util/opens.js";
 import { roomBody } from "../quarters/art/room.js";
-import { atTier } from "../quarters/art/kit.js";
+import { atTier, VARS } from "../quarters/art/kit.js";
 import { KINDS as KIND_ART, STYLES as STYLE_ART, sceneBody } from "../quarters/art/kinds.js";
 import { ROOM, OUTSIDE as OUT_BOX, roomSpots, outsideSpots, scaffoldSvg } from "../quarters/spots.js";
+import { livingSky, clockFrom } from "../quarters/sky.js";
 
 wireOpens();
 
@@ -89,7 +90,11 @@ function roomLabel(kind, step, places) {
   return `Your quarters, the ${stepName(kind, n)}.${what}${things.length ? ` In it: ${things.join(", ")}.` : ""}`;
 }
 
-/* ---- the scene ---- */
+/* ---- the scene ----
+   The sky over it follows the viewer's clock (QW2, quarters/sky.js):
+   set up once the page starts, and it dresses each drawing as it is
+   drawn again. */
+let sky = null;
 const scene = q("[data-quarters-scene]");
 const outView = q("[data-quarters-outside]"), inView = q("[data-quarters-room]");
 const outBtn = q("[data-quarters-out]");
@@ -121,7 +126,7 @@ function drawRoom(p, kind, step, places, values) {
   /* The detail ladder (art/STANDARD.md, section 4): under 400 px wide
      the highlights drop, as on a profile. */
   const body = w < 400 ? atTier(1, () => roomBody(o)) : roomBody(o);
-  box.innerHTML = `<svg class="quarters-room__svg" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${htmlEscape(roomLabel(kind, step, places))}">${body}</svg>`;
+  box.innerHTML = `<svg class="quarters-room__svg" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid meet" data-view="${htmlEscape(o.view || "")}" role="img" aria-label="${htmlEscape(roomLabel(kind, step, places))}">${body}</svg>`;
   const name = `Inside the ${stepName(kind, Math.max(1, step))}`;
   inView.setAttribute("aria-label", name);
   redraw(q("[data-quarters-spots]"), roomSpots(step).map((sp) => {
@@ -140,7 +145,8 @@ function drawOutside(p, kind, step, places, values, nx, bal) {
   const out = { door: places.door, roof: places.roof, yard: places.yard };
   const names = OUTSIDE.filter((pl) => places[pl.id]).map((pl) => lower(thingById(places[pl.id]).name));
   const here = style ? style.name : stepName(kind, sn);
-  const label = `Your quarters from outside: the ${here}${names.length ? `, with ${names.join(", ")}` : ""}${nx ? `, and scaffolding for the ${stepName(kind, nx.step.n)} beside it` : ""}.`;
+  const hour = sky ? `, ${sky.words((artKind(kind.id).scene || {}).ground)}` : "";
+  const label = `Your quarters from outside: the ${here}${names.length ? `, with ${names.join(", ")}` : ""}${nx ? `, and scaffolding for the ${stepName(kind, nx.step.n)} beside it` : ""}${hour}.`;
   const band = bandOf(p);
   const geo = outsideSpots(art, sn, { band, places: out });
   const fill = nx ? ((nx.coins ? Math.min(1, bal / nx.coins) : 1) + nx.needs.filter((x) => x.done).length) / (1 + nx.needs.length) : 0;
@@ -187,6 +193,7 @@ function paint() {
   const cap = (t) => t.replace(/^./, (c) => c.toUpperCase());
   drawRoom(p, kind, step, places, values);
   drawOutside(p, kind, step, places, values, nx, l.balance);
+  if (sky) sky.redraw();
   const st = STEPS[Math.max(1, step) - 1];
   q("[data-quarters-step]").textContent = step ? `Step ${st.n} of 5: ${stepName(kind, st.n)}` : "Your tent goes up after your first run";
   q("[data-quarters-balance]").textContent = `${n(l.balance)} GuerillaCoin`;
@@ -496,10 +503,11 @@ look.addEventListener("close", () => { const b = lookWhat && opener(`[data-look=
 
 if (root) {
   setList(listOn);
-  paint();
-  setView(wantView(), { animate: false, focus: false });
   let raf = 0;
   const again = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); };
+  sky = livingSky({ scene, outView, inView, tokens: VARS.light, clock: clockFrom(location.search), onChange: again });
+  paint();
+  setView(wantView(), { animate: false, focus: false });
   for (const ev of ["gt:synced", "storage", "gt:picture", QUARTERS_EVENT]) window.addEventListener(ev, again);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") again(); });
   let width = 0;

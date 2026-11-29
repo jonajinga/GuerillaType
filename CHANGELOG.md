@@ -17,6 +17,20 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 216: A living sky over your quarters (2026-11-29)
+
+The owner, November 29, 2026: "i really like animation here a lot. night sky should twinkle, shooting stars, move the moon in time, etc." This is QW2 of plans/quarters.md, World class.
+
+- The hour is the viewer's own clock (src/assets/js/quarters/sky.js). Sunrise and sunset come from the date alone, never a location: the day's length at 40 degrees of latitude (30 where the clock keeps no summer time), north or south by which half of the year the clock moves forward, noon at 12:00 standard time (13:00 in summer time). Dawn and dusk are the 45 minutes either side; colors blend across them with a smoothstep.
+- The moon's age is counted from the new moon of January 6, 2000, 18:14 UTC, by the mean synodic month (29.530588853 days); its lit part is (1 - cos)/2 of the age, drawn as limb and terminator, mirrored for a waning moon and in the southern half. It stands highest at noon plus age/29.53 of a day, is up for about 6.2 hours either side, and shows at dawn, dusk and night only.
+- Outside, the sky is an HTML layer behind the drawing (gradient, sun, moon, 38 stars, shooting stars), so the art's own hills hide a low moon. The art's still sun and stars sit in a new `<g data-sky>` (art/quarters/kinds.mjs), which the page hides; profiles keep the still sky. The art's sky rect is made transparent through --vb-campSky, and the clouds take the hour's color.
+- Every --vb- material of both drawings is mixed toward the hour's light (night navy, a warm dawn and dusk) from the theme's own computed colors, less under a dark theme and indoors; lights, flames and the moon and stars keep their own light. Lit windows outside from dusk to dawn; glows grow at night (--qs-glow); the window's sun shaft fades with the daylight (--qs-day).
+- The window's view gets the hour's sky, stars and moon through a new `<g data-window-sky>` inside the glass (art/quarters/room.mjs), except views with a sky of their own (night sky, city, the deep, the falls).
+- Seasons outside, by month and hemisphere: grass takes the theme's snow in winter, leaves turn toward pumpkin in autumn. No new art.
+- Motion: stars twinkle on their own rhythms (2.6 to 7 s), a shooting star at night at most once a minute (the first 9 to 25 s after load), the sun and moon glide to each minute's place, smoke drifts, the open book's page turns every 23 s, sleeping pets breathe (new `breathe` class in art/quarters/items.mjs). Paused (.is-still) while the page is hidden or the scene off screen; with reduced motion a still frame, no transitions, no shooting stars.
+- ?qtime=HH:MM and ?qdate=YYYY-MM-DD set the clock this page reads, for check-quarters; nothing else reads them.
+- The outside's name says the hour, the moon when it is up, and the season on grass ("..., at night, under a full moon, with snow on the ground.").
+
 ## Release 212: Your quarters, front and center (2026-11-29)
 
 The owner, November 29, 2026, of /you/quarters/: "this is very underwhelming ... the quarters needs to be front and center and to get inside should be a click on the door/entryway ... world class and best in class." This is QW1 of plans/quarters.md, World class.

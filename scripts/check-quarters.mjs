@@ -19,6 +19,14 @@
      F. Reduced motion: nothing in a drawing moves.
      G. At 360 px every row, label, button and caption shows all its
         words, wrapping rather than cut off.
+   The living sky (QW2, quarters/sky.js):
+     H. Node: the moon's phase on published dates, counted here again
+        from a known new moon and the synodic month; dawn, day, dusk and
+        night at their hours on a fixed date in a fixed time zone.
+     I. Browser: the sky at four hours (?qtime, ?qdate), the moon's phase
+        on three dates, the window's sky inside at night, a shooting star
+        at night, motion paused while the page is hidden or the scene
+        is off screen, and a still frame with reduced motion.
 
    Run: node scripts/check-quarters.mjs
         BASE_URL=http://127.0.0.1:8880 node scripts/check-quarters.mjs */
@@ -173,6 +181,45 @@ if (existsSync(join(SITE, "index.html"))) {
   }
 }
 
+/* ---------------------------------------------------------------- H */
+console.log("\n## H. The living sky, in node");
+const SKY = await import("../src/assets/js/quarters/sky.js");
+/* The moon counted here again, not with the page's code: the age in
+   days since the new moon of January 6, 2000, 18:14 UTC, over the mean
+   synodic month, and its lit part. */
+const SYN = 29.530588853, REF = Date.UTC(2000, 0, 6, 18, 14);
+const ageAt = (ms) => ((((ms - REF) / 864e5) % SYN) + SYN) % SYN;
+const litAt = (ms) => (1 - Math.cos((2 * Math.PI * ageAt(ms)) / SYN)) / 2;
+/* Published moments (UTC): the full moon of December 4, 2025, 23:14,
+   the new moon of December 20, 2025, 01:43, and the first quarter of
+   November 28, 2025, 06:59. */
+const MOONS = [
+  { name: "full moon", ms: Date.UTC(2025, 11, 4, 23, 14), ok: (l) => l > 0.97 },
+  { name: "new moon", ms: Date.UTC(2025, 11, 20, 1, 43), ok: (l) => l < 0.03 },
+  { name: "first quarter", ms: Date.UTC(2025, 10, 28, 6, 59), ok: (l) => l > 0.38 && l < 0.62 },
+];
+for (const m of MOONS) {
+  const mine = litAt(m.ms), page = SKY.moonPhase(new Date(m.ms));
+  chk(m.ok(mine) && Math.abs(page.lit - mine) < 1e-9 && page.name === m.name && (m.name !== "first quarter" || page.waxing), `the moon on ${new Date(m.ms).toISOString().slice(0, 16)} UTC: ${m.name} (${(mine * 100).toFixed(1)} percent lit)`, `${page.name} ${page.lit}`);
+}
+chk(SKY.SYNODIC === SYN, "the page counts the synodic month as 29.530588853 days");
+/* The hours, in New York on December 25, 2026 (40 degrees north by the
+   clock's summer time; noon at 12:00 standard time). */
+const TZ0 = process.env.TZ;
+process.env.TZ = "America/New_York";
+const XMAS = (h, m) => new Date(2026, 11, 25, h, m);
+const sunNY = SKY.sunTimes(XMAS(12, 0));
+const HOURS = [["dawn", "07:20"], ["day", "12:00"], ["dusk", "16:40"], ["night", "21:30"]];
+const nodeSky = Object.fromEntries(HOURS.map(([want, t]) => [want, SKY.skyAt(XMAS(+t.slice(0, 2), +t.slice(3)))]));
+chk(sunNY.hemi === "north" && Math.abs(sunNY.rise - 442) < 15 && Math.abs(sunNY.set - 998) < 15, `New York on December 25: sunrise ${Math.floor(sunNY.rise / 60)}:${String(Math.round(sunNY.rise % 60)).padStart(2, "0")}, sunset ${Math.floor(sunNY.set / 60)}:${String(Math.round(sunNY.set % 60)).padStart(2, "0")} (published 7:17 and 4:35)`, JSON.stringify(sunNY));
+chk(HOURS.every(([want]) => nodeSky[want].phase === want), `dawn, day, dusk and night at ${HOURS.map((h) => h[1]).join(", ")}`, HOURS.map(([w]) => nodeSky[w].phase).join());
+chk(nodeSky.day.moon.show === 0 && nodeSky.night.light === 0 && nodeSky.day.light === 1 && nodeSky.dawn.light > 0 && nodeSky.dawn.light < 1, "the moon is gone by day; the light blends at dawn");
+chk(nodeSky.night.season === "winter" && SKY.seasonOf(new Date(2026, 9, 10), "north") === "autumn" && SKY.seasonOf(new Date(2026, 11, 25), "south") === "summer", "the season by month and half of the world");
+const sum = SKY.sunTimes(new Date(2026, 5, 21, 12));
+chk(sum.set - sum.rise > nodeSky.day.set - nodeSky.day.rise + 300 && sum.noon === 780, "a June day is five hours longer, its noon at 13:00 summer time");
+if (TZ0 === undefined) delete process.env.TZ; else process.env.TZ = TZ0;
+chk(SKY.clockFrom("?qtime=21:30&qdate=2026-12-25").getHours() === 21 && SKY.clockFrom("") === null && SKY.clockFrom("?qtime=nope") === null, "?qtime and ?qdate set the clock, and nothing else does");
+
 /* ---------------------------------------------------------------- D-G */
 if (B && built) {
   console.log(`\n## D to G. In a browser (accounts ${API ? "on, against a stand-in service" : "off"})`);
@@ -202,8 +249,8 @@ if (B && built) {
       });
     }, { own, achievements });
   }
-  async function open(path, { width = 390, theme = "light", reduced = false, seedWith = {}, reseed = true } = {}) {
-    const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference" });
+  async function open(path, { width = 390, theme = "light", reduced = false, seedWith = {}, reseed = true, tz = undefined } = {}) {
+    const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference", ...(tz ? { timezoneId: tz } : {}) });
     await ctx.addInitScript((th) => { try { localStorage.setItem("tt:theme", th); } catch {} }, theme);
     const p = await ctx.newPage();
     p.on("pageerror", (e) => errors.push(`${path}: ${String(e).slice(0, 200)}`));
@@ -449,6 +496,86 @@ if (B && built) {
     await p.locator("[data-quarters-in]").click();
     const r = await p.evaluate(() => ({ inn: !document.querySelector("[data-quarters-room]").hidden, out: !document.querySelector("[data-quarters-outside]").hidden, anims: document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest(".qscene")).length }));
     chk(r.inn && !r.out && r.anims === 0, "with reduced motion the door goes in at once, with nothing moving", JSON.stringify(r));
+    await ctx.close();
+  }
+
+  /* I. The living sky. */
+  console.log("\n## I. The living sky, in a browser");
+  const skyState = (p) => p.evaluate(() => {
+    const sc = document.querySelector("[data-quarters-scene]"), L = document.querySelector(".qsky");
+    const op = (sel) => { const e = L && L.querySelector(sel); return e ? +getComputedStyle(e).opacity : -1; };
+    const hidden = document.querySelector("[data-quarters-outside] svg [data-sky]");
+    const anims = document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest(".qscene"));
+    return {
+      sky: sc.dataset.sky, moon: sc.dataset.moon, lit: +sc.dataset.moonLit, up: sc.dataset.moonUp,
+      layer: !!L && !L.hidden && getComputedStyle(L).display !== "none", bg: L ? L.style.background : "",
+      stars: op(".qsky__stars"), sun: op("[data-sky-sun]"), moonOp: op("[data-sky-moon]"),
+      artSkyHidden: !!hidden && getComputedStyle(hidden).display === "none",
+      label: (document.querySelector(".quarters-outside__svg") || { getAttribute: () => "" }).getAttribute("aria-label"),
+      running: anims.filter((a) => a.playState === "running").length, all: anims.length,
+      transitions: L ? getComputedStyle(L.querySelector(".qsky__track")).transitionDuration : "",
+    };
+  });
+  const NY = "America/New_York";
+  for (const theme of ["light", "dark"]) for (const [want, t] of HOURS) {
+    const { ctx, p } = await open(`/you/quarters/?qdate=2026-12-25&qtime=${t}`, { width: theme === "light" ? 390 : 1280, theme, tz: NY });
+    await p.waitForSelector(".quarters-outside__svg", { timeout: 10000 }).catch(() => {});
+    await p.waitForTimeout(150);
+    const s2 = await skyState(p), n2 = nodeSky[want];
+    const where = `${theme}, December 25 at ${t}`;
+    chk(s2.layer && s2.artSkyHidden && s2.sky === want && /color-mix/.test(s2.bg), `${where}: the sky is ${want}, drawn behind the scene from the theme's paper`, JSON.stringify(s2));
+    const lightOk = want === "day" ? s2.stars < 0.02 && s2.sun > 0.9 && s2.moonOp === 0 : want === "night" ? s2.stars > 0.98 && s2.sun === 0 : s2.stars < 0.9;
+    chk(lightOk && s2.moon === n2.moon.name && Math.abs(s2.lit - n2.moon.lit) < 0.002 && (want !== "night" || (n2.moon.up && s2.moonOp > 0.9)), `${where}: stars ${s2.stars.toFixed(2)}, sun ${s2.sun.toFixed(2)}, the ${s2.moon} ${s2.moonOp > 0 ? "up" : "not shown"}`, JSON.stringify(s2));
+    chk(new RegExp(`, ${({ dawn: "at dawn", day: "by day", dusk: "at dusk", night: "at night" })[want]}`).test(s2.label) && /snow on the ground/.test(s2.label), `${where}: the outside's name says the hour and the snow`, s2.label);
+    if (want === "night" && theme === "light") {
+      chk(s2.running > 20, `${where}: the stars twinkle (${s2.running} running)`);
+      /* Hidden: everything in the scene stops, and starts again. */
+      await p.evaluate(() => { Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" }); document.dispatchEvent(new Event("visibilitychange")); });
+      const hid = await skyState(p);
+      await p.evaluate(() => { Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "visible" }); document.dispatchEvent(new Event("visibilitychange")); });
+      const back = await skyState(p);
+      chk(hid.running === 0 && hid.all > 20 && back.running > 20, `while the page is hidden nothing moves (${hid.all} paused), and it moves again on return`, JSON.stringify([hid.running, back.running]));
+      /* Off screen: the same. */
+      await p.evaluate(() => { document.body.style.paddingBottom = "4000px"; scrollTo(0, 3500); });
+      await p.waitForTimeout(400);
+      const away = await skyState(p);
+      await p.evaluate(() => scrollTo(0, 0));
+      await p.waitForTimeout(400);
+      const near = await skyState(p);
+      chk(away.running === 0 && near.running > 20, "while the scene is off screen nothing moves, and it moves again in view", JSON.stringify([away.running, near.running]));
+      /* A shooting star, now and then: the first within half a minute. */
+      const shot = await p.waitForSelector(".qsky__shoot", { state: "attached", timeout: 30000 }).then(() => true).catch(() => false);
+      chk(shot, "a shooting star crosses the night sky within half a minute");
+    }
+    await ctx.close();
+  }
+  /* The moon's phase on three dates, against the count above. */
+  for (const m of MOONS) {
+    const d = new Date(m.ms);
+    const iso = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
+    const hm = `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+    const { ctx, p } = await open(`/you/quarters/?qdate=${iso}&qtime=${hm}`, { width: 390, tz: "UTC", reseed: false });
+    await p.waitForSelector(".quarters-outside__svg", { timeout: 10000 }).catch(() => {});
+    const s3 = await skyState(p);
+    chk(s3.moon === m.name && Math.abs(s3.lit - litAt(m.ms)) < 0.002, `the page's moon on ${iso}: ${s3.moon}, ${(s3.lit * 100).toFixed(1)} percent lit`, JSON.stringify(s3));
+    await ctx.close();
+  }
+  /* Inside at night: the window shows the hour's sky; with less motion,
+     a still frame, the right moon, nothing moving. */
+  for (const reduced of [false, true]) {
+    const { ctx, p } = await open("/you/quarters/?qdate=2026-12-25&qtime=21:30#inside", { width: 390, reduced, tz: NY, seedWith: { own: ["q:step-2", "q:step-3", "q:pet-cat"] } });
+    await p.evaluate(async () => { const m = await import("/assets/js/social/my-quarters.js"); m.placeThing("pet", "pet-cat"); });
+    await p.waitForTimeout(250);
+    const w = await p.evaluate(() => { const h = document.querySelector("[data-quarters-room] [data-window-sky]"); return { stars: h ? h.querySelectorAll("circle").length : -1, moon: !!(h && h.querySelector("[data-window-moon]")), book: !!document.querySelector("[data-quarters-room] .page-turn"), pet: !!document.querySelector("[data-quarters-room] .breathe"), glow: getComputedStyle(document.querySelector("[data-quarters-room] svg")).getPropertyValue("--qs-glow").trim() }; });
+    const s4 = await skyState(p);
+    if (!reduced) chk(w.stars >= 8 && w.moon && w.book && w.pet && +w.glow > 1.2 && s4.running > 0, "inside at night: the window has the stars and the moon, the lights glow larger, the book and the pet move", JSON.stringify({ ...w, running: s4.running }));
+    else {
+      await p.locator("[data-quarters-out]").click();
+      await p.waitForTimeout(200);
+      const s5 = await skyState(p);
+      await p.waitForTimeout(1200);
+      chk(s5.sky === "night" && s5.moon === nodeSky.night.moon.name && s5.moonOp > 0.9 && w.stars >= 8 && s5.all === 0 && s5.transitions === "0s" && !(await p.locator(".qsky__shoot").count()), "with reduced motion: a still frame of the night, the right moon, nothing moving, no shooting star", JSON.stringify(s5));
+    }
     await ctx.close();
   }
   chk(!errors.length, "no page or console errors", errors.slice(0, 5).join(" | "));
