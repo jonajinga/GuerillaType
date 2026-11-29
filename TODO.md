@@ -58,6 +58,10 @@ The owner said yes on November 29, 2026: "capture everything" ([plans/dialogue.m
 
 A plan the owner decided on November 29, 2026 is recorded on the owner's private progress page, not here, because it needs a change to the rules in CLAUDE.md first. Do not build it, or write it into the repository, until the owner says so in their own words.
 
+## Held: transcription from page scans (29 November 2026, do not build)
+
+The owner asked to record the idea and not to work on it: people type lines from a book's scans, with italics, footnotes and the page's parts marked, until enough people agree. What was discussed is in plans/transcription.md. Nothing is built until the owner says so; it needs accounts to be live first.
+
 ## Next: a picture's gear never covers the words under it (29 November 2026)
 
 The owner, November 29, 2026, with a screenshot: under a picture wearing the rank patch and the dog tags, the name line ("Female gorilla, or…") is covered by the gear that hangs below the disc. Wherever a picture is drawn above or beside words (Your picture's preview and its name, the menu card, You's head, a public profile, the Depot's try-on, the results card's who-typed-it), give the picture the room its gear can reach below and beside the disc (the outfit's own bounds, lib/og/outfit.js), so nothing it wears overlaps text, at 320, 390 and 1440 px. A gate checks that no worn item's box crosses the box of the text next to it, for every neck and back item on every head. With 205's neck placement (centered under the jaw) and 208's neckShift, check the dog tags in particular. Small; with the repairs or right after.
