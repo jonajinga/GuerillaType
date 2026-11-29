@@ -557,8 +557,13 @@ await page.evaluate(async () => {
   });
 });
 await page.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
-await waitOr((t) => page.waitForSelector(".saved-item", { timeout: Math.max(t, 20000) }),
-  "J. the bundled sample seeded itself into an empty list");
+/* Since release 191 a first visit shows the sample and stores nothing;
+   Keep stores it, with the id the app mints. */
+await waitOr((t) => page.waitForSelector('[data-action="sample-keep"]', { timeout: Math.max(t, 20000) }),
+  "J. the bundled sample is offered to an empty list");
+await page.click('[data-action="sample-keep"]');
+await waitOr((t) => page.waitForSelector('.saved-item [data-action="segments"]', { timeout: Math.max(t, 20000) }),
+  "J. Keep stores it");
 const sample = await page.evaluate(() => {
   const list = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]");
   const it = list.find((x) => x && x.sample) || list[0] || null;
