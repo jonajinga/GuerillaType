@@ -104,6 +104,7 @@
 .qscene [data-sky]{display:none}
 .qsky__stars{position:absolute;inset:0}
 .qsky__star{position:absolute;width:calc(var(--s) * .417%);aspect-ratio:1;margin:calc(var(--s) * -.208%) 0 0 calc(var(--s) * -.208%);border-radius:50%;background:#FFF7E0;box-shadow:0 0 3px 0 rgba(255,247,224,.7);animation:qs-tw 4s ease-in-out infinite;will-change:opacity}
+.qsky.is-day .qsky__star{animation:none}
 @keyframes qs-tw{0%,100%{opacity:1}45%{opacity:.3}60%{opacity:.85}}
 .qsky__track{position:absolute;inset:0}
 .qsky.is-gliding .qsky__track{transition:transform 60s linear,opacity 60s linear}

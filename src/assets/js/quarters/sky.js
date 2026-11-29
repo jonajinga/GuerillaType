@@ -215,9 +215,11 @@ export function livingSky({ scene, outView, inView, tokens: light = {}, clock = 
       svg.style.setProperty("--vb-campSky", "transparent");
       svg.style.setProperty("--vb-campSky-hi", paperMix(st.cloud, st.night > 0.5 ? 12 : 22));
     }
-    /* Lit windows from dusk to dawn: the lamps' own light. */
+    /* Lit windows from dusk to dawn, the lamps' own light; glass by
+       day, in the theme's own glass (a dark theme's drawings lit them
+       always, when its sky stood for night). */
     const lit = st.night > 0.5;
-    for (const [n, v] of [["--q-win", "#F2C25A"], ["--q-win-hi", "#FFE7A0"], ["--q-win-lo", "#C98A2E"]]) if (lit) svg.style.setProperty(n, v); else svg.style.removeProperty(n);
+    for (const [n, v, g] of [["--q-win", "#F2C25A", "glass"], ["--q-win-hi", "#FFE7A0", "glass-hi"], ["--q-win-lo", "#C98A2E", "glass-lo"]]) svg.style.setProperty(n, lit ? v : `var(--vb-${g})`);
     svg.style.setProperty("--qs-glow", (0.85 + st.night * 0.5).toFixed(2));
     tokens(outView, st.tintA, st.tint, seasonal(st.season));
   }
@@ -247,6 +249,8 @@ export function livingSky({ scene, outView, inView, tokens: light = {}, clock = 
     layer.classList.toggle("is-gliding", smooth);
     layer.style.background = `linear-gradient(180deg, ${paperMix(st.top, st.night > 0.5 ? 8 : 18)} 0%, ${paperMix(st.low, st.night > 0.5 ? 10 : 20)} 82%)`;
     starsEl.style.opacity = Math.pow(st.night, 1.6).toFixed(3);
+    /* By day the stars are out of sight, so they rest. */
+    layer.classList.toggle("is-day", st.night < 0.03);
     sunT.style.opacity = st.sun.show.toFixed(2);
     sunT.style.transform = `translate(${pct(st.sun.x, 240)}, ${pct(st.sun.y, 150)})`;
     moonT.style.opacity = st.moon.show.toFixed(2);
@@ -304,7 +308,7 @@ export function livingSky({ scene, outView, inView, tokens: light = {}, clock = 
     const was = still.size;
     if (on) still.add(why); else still.delete(why);
     scene.classList.toggle("is-still", still.size > 0);
-    if (was && !still.size) { frame(); plan(); }
+    if (was && !still.size) { frame(); plan(!lastShoot); }
     if (still.size) { clearTimeout(shootTimer); shootTimer = 0; for (const s of layer.querySelectorAll(".qsky__shoot")) s.getAnimations().forEach((a) => a.pause()); }
   }
   const vis = () => hold("hidden", document.visibilityState === "hidden");

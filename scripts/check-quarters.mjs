@@ -20,10 +20,10 @@
      G. At 360 px every row, label, button and caption shows all its
         words, wrapping rather than cut off.
    The living sky (QW2, quarters/sky.js):
-     H. Node: the moon's phase on published dates, counted here again
+     I. Node: the moon's phase on published dates, counted here again
         from a known new moon and the synodic month; dawn, day, dusk and
         night at their hours on a fixed date in a fixed time zone.
-     I. Browser: the sky at four hours (?qtime, ?qdate), the moon's phase
+     J. Browser: the sky at four hours (?qtime, ?qdate), the moon's phase
         on three dates, the window's sky inside at night, a shooting star
         at night, motion paused while the page is hidden or the scene
         is off screen, and a still frame with reduced motion.
@@ -181,8 +181,8 @@ if (existsSync(join(SITE, "index.html"))) {
   }
 }
 
-/* ---------------------------------------------------------------- H */
-console.log("\n## H. The living sky, in node");
+/* ---------------------------------------------------------------- I */
+console.log("\n## I. The living sky, in node");
 const SKY = await import("../src/assets/js/quarters/sky.js");
 /* The moon counted here again, not with the page's code: the age in
    days since the new moon of January 6, 2000, 18:14 UTC, over the mean
@@ -415,7 +415,7 @@ if (B && built) {
      computer and as a sheet on a phone; List view, remembered; the
      keyboard's path; and no motion when the device asks for less. */
   const aligned = (p, sel) => p.evaluate((sel) => {
-    const view = document.querySelector(sel), svg = view.querySelector("svg"), stage = view.closest(".qscene__stage");
+    const view = document.querySelector(sel), svg = view.querySelector(".qscene__art svg"), stage = view.closest(".qscene__stage");
     const sr = svg.getBoundingClientRect(), st = stage.getBoundingClientRect(), vb = svg.viewBox.baseVal;
     const bad = [];
     if (Math.abs(sr.width - st.width) > 1 || Math.abs(sr.height - st.height) > 1) bad.push(`drawing ${sr.width}x${sr.height} in a stage ${st.width}x${st.height}`);
@@ -499,8 +499,8 @@ if (B && built) {
     await ctx.close();
   }
 
-  /* I. The living sky. */
-  console.log("\n## I. The living sky, in a browser");
+  /* J. The living sky. */
+  console.log("\n## J. The living sky, in a browser");
   const skyState = (p) => p.evaluate(() => {
     const sc = document.querySelector("[data-quarters-scene]"), L = document.querySelector(".qsky");
     const op = (sel) => { const e = L && L.querySelector(sel); return e ? +getComputedStyle(e).opacity : -1; };
