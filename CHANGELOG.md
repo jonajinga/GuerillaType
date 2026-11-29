@@ -25,6 +25,7 @@ The owner's standing rule of November 29, 2026 (CLAUDE.md): text is never cut of
 - Kept: the two chapter selects (a native select cannot wrap; its open list shows every name whole), and, until their own releases land, the test's caption and the picture menu's card.
 - New gate `npm run no-ellipsis` (scripts/check-no-ellipsis.mjs), node only: fails on text-overflow:ellipsis or a line-clamp outside its allowlist, each entry with its reason, and on an allowlisted rule that no longer exists.
 - check-quarters G now asks that every label, value, button and caption at 360 px shows all its words, in place of one line each.
+- check-desk's rows, bars and tiles: whole words and 44 px, in place of one line cut with an ellipsis (the owner's choice of November 28, replaced by the rule of November 29).
 
 ## Release 208: Quarters in the Supply Depot (2026-11-29)
 
@@ -34,7 +35,7 @@ From the owner's phone screenshots of November 29, 2026.
 - Your quarters buys nothing but steps now. The Kind and Outside sheets show each kind or style with a small drawing (art/quarters kinds, at the person's step) and its whole name, which wraps; one not owned links to its Depot section (/you/depot/#depot-sec-q-kind), and the place sheets link to theirs. Its own confirmation dialog is gone.
 - Every card on a Depot shelf is the tallest card's height, the price and Buy pinned to the bottom.
 - Neck gear on the head cut hangs centered under the jaw (lib/og/outfit-core.js neckShift: pendants 60 units left, medals 58, the collar 26, scarves and bandoliers 18); check-depot-fit's neck rule asks for the middle within 16 of x 342.
-- A Depot cursor's drawing is measured once per wear and theme (getBBox) and sized so the drawing spans the plain line cursor's height from its top, 1.2em, or 1.05em on a phone (typing-surface.css --tt-depot-k and --tt-depot-t).
+- A Depot cursor's drawing is measured once per wear and theme (its image drawn on a canvas, the first and last inked rows read; getBBox needed layout the hidden page did not have) and sized so the drawing spans the plain line cursor's height from its top, 1.2em, or 1.05em on a phone (typing-surface.css --tt-depot-k and --tt-depot-t).
 - check-changelog's WAITING holds 201, 202 and 204 to 207.
 
 ## Release 203: Friends, Discover and open duels (2026-11-29)
