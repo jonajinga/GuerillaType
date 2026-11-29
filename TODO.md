@@ -32,7 +32,11 @@ For the owner, by hand: delete these branches on GitHub (the Branches page, or `
 
 ## Next: GuerillaCoin from achievements, challenges and leaderboards (29 November 2026)
 
-The owner agreed to every recommendation on November 29, 2026 ([plans/coins.md](plans/coins.md)). Achievements pay 10 coins once each, with back pay; prices stay as they are; games, duels, races and ranked runs pay only through missions, with an equal mission when there is no account; a place on a board earns a season badge and title, never coins. C1 is release 206 and C2 is release 207, after the releases now being prepared (201, 202, 204 and 205).
+The owner agreed to every recommendation on November 29, 2026 ([plans/coins.md](plans/coins.md)). Achievements pay 10 coins once each, with back pay; prices stay as they are; games, duels, races and ranked runs pay only through missions, with an equal mission when there is no account; a place on a board earns a season badge and title, never coins. C1 is release 206; C2 follows the dictionary page.
+
+## Next: the dictionary, A to Z (29 November 2026)
+
+The Library menu's Dictionary link opens the whole dictionary to read, with favorites, typed entries, stats, pages of 100 and an A to Z index ([plans/dictionary.md](plans/dictionary.md)). Release 208, after the caption fix (207: the line under the text is never cut off).
 
 ## 0000. For the owner, by hand: a rival for everyone (23 November 2026)
 

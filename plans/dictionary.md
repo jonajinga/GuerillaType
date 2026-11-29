@@ -1,0 +1,23 @@
+# The dictionary, A to Z
+
+The owner's idea of November 29, 2026: the Dictionary link in the Library menu opens the whole dictionary, A to Z, to read; a person picks an entry to type, keeps favorites, sees the entries typed and the basic stats; one page that loads about 100 entries at a time, with an A to Z index at the side. The recommendations below were given the same day; the owner's standing answer is to take them (November 28, 2026).
+
+## What there is
+
+- 30,780 entries of Webster's Revised Unabridged Dictionary (1913), 3.8 MB, in 64 files under /data/dictionary/ split by a hash of the id (engine/dictionary.js), which suits a random test and not reading in order.
+- By first letter: S 3,806, C 3,076, P 2,497, B 1,949 down to Y 88 and Z 24. No entry starts with X.
+- Typed entries are already kept in the profile (corpusProgress.dictionary; two achievements count them). Quotes already have favorites (engine/quotes.js), the pattern to follow.
+
+## The release (D1)
+
+1. **/library/dictionary/**, one page. The Library menu's Dictionary link opens it; Dictionary mode stays on the mode bar for a random entry.
+2. **Alphabetical files written at build time**: pages of 100 entries in order, and for each letter a small list of its headwords for search. The hash shards stay for the test.
+3. **Rows**: the headword, its part of speech and the definition; a star for a favorite; a check once typed; Type, which starts a test on that entry.
+4. **Loading**: the next 100 load as the person nears the end, and a "Show the next 100" button does the same for the keyboard and a screen reader, so the footer can always be reached.
+5. **The A to Z index**: a column fixed at the left on a computer, each letter with its count; on a phone a thin column of letters at the right edge. X shows dimmed, with no link. A letter goes to its first entry.
+6. **The address follows the place** (`#lucid`), so Back returns to it and a link to a word works.
+7. **At the top**: entries typed of the whole, favorites and best speed; All, Favorites, Typed and Not yet.
+8. **Search** that goes to a word, reading only the searched letter's headword list.
+9. **Only the entries Dictionary mode already uses** are listed, so nothing shows that the test leaves out.
+10. **Quiet**: plain rows (plans/quiet.md); the page's first calm ceilings are written at its merge.
+11. Favorites follow the profile through sync, as the quotes' do, and work in both builds.
