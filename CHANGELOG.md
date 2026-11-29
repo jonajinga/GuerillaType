@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 218: Shared links show a book's cover (2026-11-29)
+
+The owner, November 29, 2026: free the room under Cloudflare Pages' 20,000 files for more texts and works; "I don't think we need 3k+ preview images." Then, for results: no wpm on the card at all, one card a mode.
+
+- Book text in fewer, larger parts: `PART_BYTES` (scripts/lib/book-parts.mjs) is 1 MB, from 384 KB. The parts are built from src/data/books and src/data/stories at build time; nothing generated is committed. 2,081 of the 2,244 works now ride whole in their outline, the longest (In Search of Lost Time) makes 8 parts, and /data/books holds 3,074 files where it held 4,973. Every reader already took a chapter's part from the outline, so none changed. A long book's chapter waits on a part of about 351 KB gzipped at the median, where it waited on 135 KB.
+- Link-preview cards: 38 in place of about 3,600 (scripts/lib/og-cards.mjs lists them, and the generator and the gates count from it). One card for each kind of text, drawn from one well-known item as the quotes card was: books, stories, idioms, parables, poems, lessons and challenges join quotes, songs, self-talk, facts, rhymes and tongue twisters. The lessons, challenges, idioms, parables and poetry pages now name their kind's card too.
+- A book's or a story's page offers its cover first (the AVIF already on the site, with its real size, 1,000 by 1,500), then its kind's PNG card; twitter:image is the PNG, since X reads no AVIF. A text without a cover has its kind's card alone.
+- A shared result's card is one a mode (og/run/<mode>.png, 24 of them, and og/run.png for a run with none), naming the mode and no number. The per-result title and description from functions/r already carry the exact speed, accuracy, test and word list; the image's alt names the mode. The accuracy bands (lib/og/labels.js, share.js) and lib/og/content-cards.js are gone, unused.
+- Old card addresses a preview may hold redirect: og/<kind>/* to its kind's card and og/result/* to og/run.png, 9 splat rules of Cloudflare's 100 (src/_redirects; 998 static rules besides).
+- The full build is 12,905 files without accounts and 12,947 with them (it was about 19,150); `npm run standard-ebooks` passes its 19,000 again.
+- Gates: og-images, og-meta, og-render, share-page, share-sheet, share-local-png, stats-share, item-pages, book-drafts, short-stories, speeches and the link previews of open duels follow the new cards.
+
 ## Release 210: Word chain knows everyday words (2026-11-29)
 
 The owner, November 29, 2026: Word chain refused "eagle".

@@ -22,8 +22,8 @@ eleventyComputed:
   # its real size, with the books card after it for the apps that read
   # no AVIF; a text with no cover has the books card alone.
   ogImage: "{% set cv = book | cover %}{% if cv %}{{ cv.avif }}{% else %}/og/books.png{% endif %}"
-  ogImageWidth: "{% set cv = book | cover %}{% if cv %}{{ cv.width }}{% else %}1200{% endif %}"
-  ogImageHeight: "{% set cv = book | cover %}{% if cv %}{{ cv.height }}{% else %}630{% endif %}"
+  ogImageWidth: "{% set cv = book | cover %}{% if cv %}{{ cv.width }}{% else %}{{ site.ogImageWidth }}{% endif %}"
+  ogImageHeight: "{% set cv = book | cover %}{% if cv %}{{ cv.height }}{% else %}{{ site.ogImageHeight }}{% endif %}"
   ogImageFallback: "{% set cv = book | cover %}{% if cv %}/og/books.png{% endif %}"
   ogImageFallbackAlt: "Books on GuerillaType: whole books in the public domain to type"
   ogImageAlt: "{% set cv = book | cover %}{% if cv %}The cover of {{ book.title | safe }} by {{ book.author | safe }}: {{ cv.alt | safe }}{% else %}Books on GuerillaType: whole books in the public domain to type{% endif %}"
