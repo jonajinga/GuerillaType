@@ -28,6 +28,8 @@
 .quarters-look__line{color:var(--fg-2);font-size:var(--fs-200);line-height:1.35}
 .quarters-look__buy{display:inline-flex;align-items:center;min-height:44px;color:var(--fg-0);font-size:var(--fs-200);text-decoration:underline;text-underline-offset:3px}
 @media (max-width:399.98px){.quarters-look__art{width:72px;height:45px}}
+/* A row with no choice to make lines its drawing up under the others'. */
+.quarters-page div.glist__row.quarters-look{padding-left:calc(var(--space-4) + 20px + var(--space-3))}
 /* On a public page (plans/quarters.md, Q2b): the room at 320 px under
    the figures. */
 .quarters-room.u-quarters{margin:var(--space-2) auto 0;max-width:320px}

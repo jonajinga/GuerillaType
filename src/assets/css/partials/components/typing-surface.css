@@ -617,9 +617,10 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__pin{display:inline-flex
    once and sets --tt-depot-k (the cell over the drawing) and
    --tt-depot-t (the drawing's top in the cell), and the drawing spans
    the plain line cursor's height (--tt-depot-span) from its top
-   (--tt-depot-y). */
-.tt-stage[data-depot-cursor] .tt-caret.tt-caret{--dc-h:calc(var(--tt-depot-span,1.2em) * var(--tt-depot-k,1.1));width:calc(var(--dc-h) / 2);height:var(--dc-h);margin-top:calc(var(--tt-depot-y,0em) - var(--dc-h) * var(--tt-depot-t,.1515));translate:-50% 0;background:var(--tt-cursor-img) center/contain no-repeat;border:0;box-shadow:none;outline:0;border-radius:0}
-.tt-stage[data-depot-cursor-behind] .tt-caret.tt-caret{z-index:-1}
+   (--tt-depot-y). Three classes, so a phone's own margin for the bar
+   cursors (below) never takes this one's place. */
+.tt-stage[data-depot-cursor] .tt-caret.tt-caret.tt-caret{--dc-h:calc(var(--tt-depot-span,1.2em) * var(--tt-depot-k,1.1));width:calc(var(--dc-h) / 2);height:var(--dc-h);margin-top:calc(var(--tt-depot-y,0em) - var(--dc-h) * var(--tt-depot-t,.1515));translate:-50% 0;background:var(--tt-cursor-img) center/contain no-repeat;border:0;box-shadow:none;outline:0;border-radius:0}
+.tt-stage[data-depot-cursor-behind] .tt-caret.tt-caret.tt-caret{z-index:-1}
 
 /* The bars. Line is the default, the classic insertion point. */
 .tt-caret--line{width:var(--tt-cursor-w, 2px);height:var(--tt-cursor-h, 1.2em);margin-top:var(--tt-cursor-y, 0em)}
