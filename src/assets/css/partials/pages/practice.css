@@ -459,3 +459,21 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 /* Pi Day (March 14, the person's own date): one quiet line under the
    home page's test, shown by the line of script beside it. */
 .pi-day-line{margin:var(--space-4) auto 0;max-width:var(--content-max, 72rem);padding:0 var(--space-4);text-align:center;font-size:var(--fs-200);color:var(--fg-2)}
+
+/* A cursor from the Supply Depot (release 195; pages/practice-boot.js,
+   paintDepotCursor): its drawing, a cell 24 by 48 with the text's
+   baseline at 38, set over the gap as the shapes are, in place of every
+   shape's own; a tracer is drawn behind the letter. Each drawing fills
+   its cell to a different height (the owner, November 29, 2026: the
+   brass cursor was not tall enough), so the page measures the drawing
+   once and sets --dc-k (the cell over the drawing) and
+   --dc-t (the drawing's top in the cell), and the drawing spans
+   the plain line cursor's height (--dc-s) from its top
+   (--dc-y). Three classes, so a phone's own margin for the bar
+   cursors (components/typing-surface.css) never takes this one's place. */
+.tt-stage[data-depot-cursor] .tt-caret.tt-caret.tt-caret{--dc-h:calc(var(--dc-s,1.2em) * var(--dc-k,1.1));width:calc(var(--dc-h) / 2);height:var(--dc-h);margin-top:calc(var(--dc-y,0em) - var(--dc-h) * var(--dc-t,.1515));translate:-50% 0;background:var(--tt-cursor-img) center/contain no-repeat;border:0;box-shadow:none;outline:0;border-radius:0}
+.tt-stage[data-depot-cursor-behind] .tt-caret.tt-caret{z-index:-1}
+/* On a phone the plain bar cursor is 1.05em tall, and under 480 px it
+   sits .22em lower in a short text (components/typing-surface.css). */
+@media (max-width:639.98px){.tt-stage{--dc-s:1.05em}}
+@media (max-width:479.98px){.tt-text:not(.tt-text--full):not(.tt-text--reader){--dc-y:.22em}}

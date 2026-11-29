@@ -441,7 +441,7 @@ function paintDepotCursor(stage, prefs) {
   if (!stage) return;
   const id = wornOf(prefs, "cursor");
   if (!id) {
-    if (stage.hasAttribute("data-depot-cursor")) { stage.removeAttribute("data-depot-cursor"); stage.removeAttribute("data-depot-cursor-behind"); stage.style.removeProperty("--tt-cursor-img"); stage.style.removeProperty("--tt-depot-k"); stage.style.removeProperty("--tt-depot-t"); delete stage.dataset.depotCursorKey; }
+    if (stage.hasAttribute("data-depot-cursor")) { stage.removeAttribute("data-depot-cursor"); stage.removeAttribute("data-depot-cursor-behind"); stage.style.removeProperty("--tt-cursor-img"); stage.style.removeProperty("--dc-k"); stage.style.removeProperty("--dc-t"); delete stage.dataset.depotCursorKey; }
     if (depotCursorWatch) { depotCursorWatch(); depotCursorWatch = null; }
     return;
   }
@@ -485,8 +485,8 @@ function fitDepotCursor(stage, url, key) {
       while (top < H && !inked(top)) top++;
       while (bottom > top && !inked(bottom)) bottom--;
       if (bottom - top < 16 || stage.dataset.depotCursorKey !== key) return;
-      stage.style.setProperty("--tt-depot-k", (H / (bottom + 1 - top)).toFixed(4));
-      stage.style.setProperty("--tt-depot-t", (top / H).toFixed(4));
+      stage.style.setProperty("--dc-k", (H / (bottom + 1 - top)).toFixed(4));
+      stage.style.setProperty("--dc-t", (top / H).toFixed(4));
     } catch { /* the CSS keeps its old size */ }
   };
   im.src = m[1];

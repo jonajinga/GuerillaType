@@ -608,19 +608,8 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__pin{display:inline-flex
 .tt-stage[data-focused="false"] .tt-caret,
 .tt-caret[data-typing]{animation:none}
 @media (prefers-reduced-motion:reduce){.tt-caret{animation:none !important}}
-/* A cursor from the Supply Depot (release 195; pages/practice-boot.js,
-   paintDepotCursor): its drawing, a cell 24 by 48 with the text's
-   baseline at 38, set over the gap as the shapes are, in place of every
-   shape's own; a tracer is drawn behind the letter. Each drawing fills
-   its cell to a different height (the owner, November 29, 2026: the
-   brass cursor was not tall enough), so the page measures the drawing
-   once and sets --tt-depot-k (the cell over the drawing) and
-   --tt-depot-t (the drawing's top in the cell), and the drawing spans
-   the plain line cursor's height (--tt-depot-span) from its top
-   (--tt-depot-y). Three classes, so a phone's own margin for the bar
-   cursors (below) never takes this one's place. */
-.tt-stage[data-depot-cursor] .tt-caret.tt-caret.tt-caret{--dc-h:calc(var(--tt-depot-span,1.2em) * var(--tt-depot-k,1.1));width:calc(var(--dc-h) / 2);height:var(--dc-h);margin-top:calc(var(--tt-depot-y,0em) - var(--dc-h) * var(--tt-depot-t,.1515));translate:-50% 0;background:var(--tt-cursor-img) center/contain no-repeat;border:0;box-shadow:none;outline:0;border-radius:0}
-.tt-stage[data-depot-cursor-behind] .tt-caret.tt-caret.tt-caret{z-index:-1}
+/* A cursor from the Supply Depot: pages/practice.css, the only pages
+   that draw one (pages/practice-boot.js paintDepotCursor). */
 
 /* The bars. Line is the default, the classic insertion point. */
 .tt-caret--line{width:var(--tt-cursor-w, 2px);height:var(--tt-cursor-h, 1.2em);margin-top:var(--tt-cursor-y, 0em)}
@@ -820,7 +809,6 @@ html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="r
      dot carets all collapsed to a 2px bar (the underline and dot one
      line too low). */
   .tt-caret--line,.tt-caret--thin,.tt-caret--thick,.tt-caret--ibeam,.tt-caret--double{height:var(--tt-cursor-h, 1.05em)}
-  .tt-stage[data-depot-cursor]{--tt-depot-span:1.05em}
 }
 /* Phone-portrait: tighter padding only. Don't touch line-height --
    the caret JS reads computed line-height to drive scroll math, and
@@ -839,7 +827,6 @@ html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="r
   .tt-text:not(.tt-text--full):not(.tt-text--reader) .tt-caret--double{
     margin-top:var(--tt-cursor-y, .22em);
   }
-  .tt-stage[data-depot-cursor] .tt-text:not(.tt-text--full):not(.tt-text--reader){--tt-depot-y:.22em}
 }
 /* Landscape phones: viewport height is ~360-414, so the typing
    surface must stay above the fold. Compress vertical breathing
