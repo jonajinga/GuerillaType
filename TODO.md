@@ -38,6 +38,10 @@ The owner agreed to every recommendation on November 29, 2026 ([plans/coins.md](
 
 The owner, November 29, 2026, with the Quotes title and its line "4,887 quotes from books, poems, plays and speeches published before 1931.": "Subtext like this belongs in the i modal, that way these types of pages are kept cleaner." Every page whose title (partials/apple.njk, title macro) has a lede: the lede leaves the page and becomes the first words of the i box, a small window with that sentence (its counts still computed from the data) and the guide link under it. 16 pages have a lede and an i button; the 3 with a lede and no i button gain one. The calm ceilings of those pages go down. Small; with the ranks page.
 
+## Next: Origins, from Brewer's Dictionary of Phrase and Fable (29 November 2026)
+
+The owner said yes on November 29, 2026 ([plans/dictionary.md](plans/dictionary.md), "Origins"): the 1898 edition, public domain; a mode and an A to Z page built on the dictionary's; each entry credited and presented as Brewer's account, since some of his origins were later disproved. After the dictionary page.
+
 ## Next: dialogue, all of it (29 November 2026)
 
 The owner said yes on November 29, 2026: "capture everything" ([plans/dialogue.md](plans/dialogue.md)). Every exchange in every book and story (about 356,000 against 9,383 now), stored as locations, not copies; a dialogue page; "Dialogue only" for books and stories. Three releases after the library pages.

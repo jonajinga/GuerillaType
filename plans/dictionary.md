@@ -21,3 +21,14 @@ The owner's idea of November 29, 2026: the Dictionary link in the Library menu o
 9. **Only the entries Dictionary mode already uses** are listed, so nothing shows that the test leaves out.
 10. **Quiet**: plain rows (plans/quiet.md); the page's first calm ceilings are written at its merge.
 11. Favorites follow the profile through sync, as the quotes' do, and work in both builds.
+
+## Origins: Brewer's Dictionary of Phrase and Fable (1898)
+
+The owner said yes on November 29, 2026. Built after the dictionary page (D1), on its importer and its A to Z page.
+
+1. **The source**: the 1898 edition of E. Cobham Brewer's *Dictionary of Phrase and Fable*, in the public domain. Later books sold under his name are new editions under copyright and are not used. First step: a clean digital copy of that edition, its date and public-domain status confirmed and recorded in notes/.
+2. **Origins mode**, as Dictionary mode: one entry a test, the word or phrase and Brewer's account of it as one passage; short, medium and long; an origin of the day. Only entries that read well alone; Brewer's words untouched, his dashes and quotation marks kept (CLAUDE.md, literature).
+3. **A library page**, the dictionary's A to Z page for Origins: browse, favorites, typed entries, Type.
+4. **Credit on every entry**: "from Brewer's *Dictionary of Phrase and Fable* (1898)".
+5. **As Brewer told it.** Many of his origins were later shown wrong; the mode and its page present each entry as Brewer's account of 1898, not as settled fact, and the i box says that some of its stories have since been disproved, so every sentence on the site stays true.
+6. **Entries whose purpose is to demean a group are left out** at import, the rule of the quotes (notes/quotes.md); the words of those kept are never changed.
