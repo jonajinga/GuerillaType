@@ -1167,11 +1167,14 @@ chk(JSON.stringify(footShown.map((i) => [i.label, i.href])) === JSON.stringify(F
      the footer keeps its own links. */
   const youP = nav.sectionPages.find((s) => s.id === "you").page;
   const menuWant = [...youP.panel.blocks.flatMap((b) => b.items.map((i) => i.href)), youP.panel.last.href, ...(site.accounts.enabled ? ["/you/account/?from=%2Fprivacy%2F"] : [])];
+  /* With accounts the card's picture opens Your picture, before all of
+     them (the owner, November 29, 2026). */
+  const cardLink = site.accounts.enabled ? ["/you/picture/"] : [];
   const bar = firstByWidth["390x844"], side = firstByWidth["740x360"];
   chk(JSON.stringify(bar.tabs) === JSON.stringify(secHrefs) && bar.barButtons === 0,
     "H. the bar's tabs are the section pages but You's, one for each, and no tab is a button or has a sheet", `${bar.tabs.join(" ")}; ${bar.barButtons} buttons or sheets`);
-  chk(JSON.stringify(bar.menu) === JSON.stringify(menuWant), "H. with the bar, your picture's menu holds You's groups and Everything in You, and no section", bar.menu.join(" "));
-  chk(side.tabs.length === 0 && JSON.stringify(side.menu) === JSON.stringify([...secHrefs, ...menuWant]), "H. without the bar (740x360), your picture's menu lists the section pages first", side.menu.join(" "));
+  chk(JSON.stringify(bar.menu) === JSON.stringify([...cardLink, ...menuWant]), "H. with the bar, your picture's menu holds You's groups and Everything in You, and no section", bar.menu.join(" "));
+  chk(side.tabs.length === 0 && JSON.stringify(side.menu) === JSON.stringify([...cardLink, ...secHrefs, ...menuWant]), "H. without the bar (740x360), your picture's menu lists the section pages first", side.menu.join(" "));
 
   /* What a phone reaches: its first presses, then a link on a page one
      of those opens (release 125: two presses, a tab and a link). */

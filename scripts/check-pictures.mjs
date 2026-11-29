@@ -27,11 +27,11 @@
         orangutans' fixed warm hair; an id with no fifth field is the
         gorilla, as every id made before; a run's card draws the
         character.
-     O. Node only. The owner's picture, the beret (22 November 2026):
-        an id no list, link, summary or PUT /me/picture can carry; drawn
-        in ink, paper, red and gold; sent by the Worker for the account
-        in OWNER_ACCOUNT wherever it sends a picture; the picture page's
-        line for the owner.
+     O. Node only. The owner's picture is the one the owner chose
+        (November 29, 2026): nothing makes the beret's id any more, in
+        the Worker or the browser; an old cached one is still read and
+        drawn, and no list, link, summary or PUT /me/picture can carry
+        it; the picture page has no line for the owner.
      B. In a browser, with BASE_URL:
         - /you/picture/: the default picture at first (23 November 2026,
           util/default-picture.js), with nothing stored; a face saves a
@@ -223,42 +223,33 @@ console.log("\nC. The characters");
     "the card draws the sharer's character");
 }
 
-console.log("\nO. The owner's picture, the beret (22 November 2026)");
+console.log("\nO. The owner's picture is the one the owner chose (November 29, 2026)");
 {
-  /* Only the account service names it, for the account in OWNER_ACCOUNT
-     (workers/api/src/social/owner-picture.ts); nobody chooses or sends
-     it. */
+  /* Until release 205 the account service sent the beret ("owner") for
+     the account in OWNER_ACCOUNT. Now nothing produces that id: the
+     owner's account is shown, and sees itself, as any other. The id is
+     still read and drawn, so an answer cached before then draws, and it
+     can still never be chosen, stored or sent. */
   chk(P.OWNER_PICTURE === "owner" && P.parsePicture("owner") === null && JSON.stringify(P.parseServedPicture("owner")) === '{"kind":"owner"}',
-    "its id is one only the account service hands out: parsePicture refuses it, parseServedPicture reads it");
-  const inLists = [...P.CUTS, ...P.FACES, ...P.BANDANAS].some((x) => /owner|beret/i.test(x.id + " " + x.name));
+    "an old cached \"owner\" id is still read by parseServedPicture, and parsePicture refuses it");
+  chk(!("ownerPictureId" in P), "nothing makes the owner's id any more (ownerPictureId is gone)");
+  const inLists = [...P.CUTS, ...P.FACES, ...P.BANDANAS].some((x) => /owner/i.test(x.id + " " + x.name));
   const choices = read("src/_data/pictureChoices.js");
-  chk(!inLists && !/owner|beret/i.test(choices), "it is in no list a person chooses from (the cuts, faces, bandanas and the picker's data)");
+  chk(!inLists && !/owner/i.test(choices), "it is in no list a person chooses from (the cuts, faces, bandanas and the picker's data)");
   const S = await mod("src/assets/js/engine/public-summary.js");
   chk(!S.PICTURE_RE.test("owner") && !("pic" in S.buildSummary({ preferences: { picture: "owner" } })), "the Worker's shape refuses it, so PUT /me/picture and a public summary cannot carry it");
   const R = await mod("lib/og/r-meta.js");
   chk(R.canonicalQuery("v=1&wpm=80&acc=97&by=SteadyHeron208&pic=owner") === "v=1&wpm=80&acc=97&by=SteadyHeron208", "a run's link cannot carry it");
   const svg = P.ownerSvg({ size: 32 });
-  const fills = [...new Set([...svg.matchAll(/fill="([^"]+)"/g)].map((m) => m[1]))].sort();
-  chk(JSON.stringify(fills) === JSON.stringify(["#B8282E", "#E2B227", "var(--pic-ink, #111)", "var(--pic-paper, #fff)"].sort()),
-    "it is drawn in the theme's ink and paper, and its own red and gold", fills.join(" "));
-  chk(P.OWNER_BERET.length === 3 && svg.includes('width="32" height="32"') && /viewBox="236 46 200 200"/.test(svg), "the mark's head with a beret, in its own frame, at any size");
+  chk(svg.includes("#B8282E") && svg.includes("#E2B227") && svg.includes('width="32" height="32"'), "an old cached id still draws");
   const worker = (f) => read("workers/api/src/" + f);
-  const uses = ["social/pictures.ts", "social/feed.ts", "social/partners.ts", "social/together.ts", "lb/routes.ts", "lb/time-skill.ts", "profile/routes.ts"].filter((f) => !/pictureOf\(env, /.test(worker(f)));
-  chk(!uses.length, "the Worker sends it for the owner wherever it sends a picture", uses.join(" "));
-  const page = read("src/you-picture.njk");
-  chk(/\{%- if site.accounts.enabled %\}[\s\S]*id="picture-alone" hidden>This picture is yours alone\. Its beret sits on the head you choose below\.<\/p>[\s\S]*?\{%- endif %\}/.test(page),
-    "the picture page has a line for the owner, in the build with accounts");
-  /* The beret is the owner's hat, over the head the owner chooses (the
-     owner, 23 November 2026: "make the hat mine"). */
-  const base = P.parseServedPicture("owner:m:head:grin:teal:chimpanzee");
-  chk(base && base.kind === "owner" && base.base && base.base.who === "chimpanzee" && base.base.band === "teal"
-    && JSON.stringify(P.parseServedPicture("owner:m:whole:grin:teal")) === '{"kind":"owner"}' && P.parsePicture("owner:m:head:grin:teal") === null,
-    "the beret over a chosen head: parseServedPicture reads it, a whole mark or other picture under it falls back to the mark's head, and parsePicture still refuses it");
-  chk(P.ownerPictureId("m:head:wink:red:female") === "owner:m:head:wink:red:female" && P.ownerPictureId("m:whole:grin:teal") === "owner" && P.ownerPictureId("") === "owner" && P.ownerPictureId("owner") === "owner",
-    "the id sent for the owner carries a head they chose, and nothing else");
-  const worn = P.ownerSvg({ size: 48, base: base.base });
-  chk(worn.includes("#B8282E") && worn.includes("#E2B227") && !/data-part="beret"[^>]*>[\s\S]*data-part="head"/.test(worn) && worn !== P.ownerSvg({ size: 48 }),
-    "the beret is drawn over the chosen head, last, in its own red and gold");
+  const files = ["social/pictures.ts", "social/feed.ts", "social/partners.ts", "social/together.ts", "social/welcome.ts", "lb/routes.ts", "lb/games.ts", "lb/sequences.ts", "lb/time-skill.ts", "profile/routes.ts", "social/owner-picture.ts"];
+  const swaps = files.filter((f) => /pictureOf|ownerPictureId|OWNER_PICTURE/.test(worker(f)));
+  chk(!swaps.length, "the Worker sends the owner's own picture wherever it sends a picture, as anyone's", swaps.join(" "));
+  const browser = ["src/assets/js/social/my-picture.js", "src/assets/js/social/you-button.js", "src/assets/js/pages/picture-boot.js", "src/assets/js/pages/practice-boot.js", "src/assets/js/social/welcome.js"]
+    .filter((f) => /ownerPictureId|isOwnerSession|user\.owner|psPic: boss|worn = owner/.test(read(f)));
+  chk(!browser.length, "the owner's own pages show the picture the owner chose, with what it wears and the picture nudge, as anyone's", browser.join(" "));
+  chk(!/picture-alone|yours alone/.test(read("src/you-picture.njk")), "the picture page has no line telling the owner the beret is theirs");
 }
 
 console.log("\nD. The default picture (23 November 2026)");

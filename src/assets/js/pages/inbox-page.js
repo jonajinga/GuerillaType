@@ -670,7 +670,7 @@ export function mountInbox() {
     if (w.ps) {
       const ps = para(w.ps, "inbox__welcome-ps");
       /* The owner's picture beside the P.S. (22 November 2026): the
-         beret, which only the account service names. */
+         one the owner chose, which the account service names. */
       const boss = (Array.isArray(w.links) && w.links[0] && w.links[0].handle) || "";
       if (w.psPic) {
         ps.textContent = "";

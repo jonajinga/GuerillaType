@@ -1,7 +1,6 @@
 import { assertTrustedOrigin, HttpError, json } from "../http.js";
 import { requireUser } from "../auth/session.js";
 import { cleanPicture, limitUser, readJsonObject } from "./common.js";
-import { pictureOf } from "./owner-picture.js";
 import type { Env } from "../env.js";
 
 /* The account's picture (release 41b; plans/boards.md, "Accounts keep
@@ -65,9 +64,7 @@ export async function picturesFor(env: Env, viewerId: string, handles: readonly 
               END AS pic
          FROM users u WHERE u.handle IN (${marks})`,
     ).bind(viewerId, ...part).all<{ handle: string; id: string; blk: number; pic: string | null }>();
-    /* The owner's account shows the owner's picture to everyone it is
-       shown to, past a block never (social/owner-picture.ts). */
-    for (const r of results ?? []) out.set(r.handle, r.blk ? null : pictureOf(env, r.id, cleanPicture(r.pic)));
+    for (const r of results ?? []) out.set(r.handle, r.blk ? null : cleanPicture(r.pic));
   }
   return out;
 }

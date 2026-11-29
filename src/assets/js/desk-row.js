@@ -21,9 +21,60 @@
    merge, this can stay as it is, or the menu's data can carry a row with
    `only: "owner"` and this module only show it and fill its count.
    Builds with accounts only; every row it draws is marked
-   [data-desk-row]. */
+   [data-desk-row].
+
+   Your picture's menu (release 200) is the one place that is not a copy:
+   a copy of its Dispatches row read "Desk" beside a second Dispatches,
+   on one line, in Yours' column. Since release 205 (the owner, November
+   29, 2026) the menu has a Desk section of its own after its groups,
+   laid out as theirs are: the title Desk, then Today (the desk opens on
+   it) and Messages (the desk's own, the messages sent to the owner),
+   with the count of those new beside Messages. */
+
+import { iconNode } from "./util/icons.js";
 
 const ANCHOR = 'a[href="/you/messages/"]';
+
+/* The menu's Desk section, drawn once, its count kept up to date. */
+function menuRow(groups, label) {
+  let sec = groups.querySelector(":scope > [data-desk-row]");
+  if (!sec) {
+    sec = document.createElement("section");
+    sec.className = "pm-group pm-group--desk";
+    sec.setAttribute("aria-labelledby", "pm-group-desk");
+    sec.setAttribute("data-desk-row", "");
+    const h = document.createElement("h2");
+    h.className = "pm-group__title";
+    h.id = "pm-group-desk";
+    h.textContent = "Desk";
+    const ul = document.createElement("ul");
+    ul.className = "pm-rows";
+    for (const [href, icon, text, count] of [["/desk/", "sun", "Today", false], ["/desk/#messages", "inbox", "Messages", true]]) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.className = "pm-row";
+      a.href = href;
+      const span = document.createElement("span");
+      span.className = "pm-row__label";
+      span.textContent = text;
+      a.append(iconNode(icon), span);
+      if (!count && location.pathname === "/desk/") a.setAttribute("aria-current", "page");
+      if (count) {
+        const v = document.createElement("span");
+        v.className = "pm-row__value";
+        v.setAttribute("data-desk-count", "");
+        a.append(v);
+      }
+      li.append(a);
+      ul.append(li);
+    }
+    sec.append(h, ul);
+    groups.append(sec);
+  }
+  const value = sec.querySelector("[data-desk-count]");
+  value.textContent = label;
+  value.hidden = !label;
+}
 
 /* Draw the rows with `n` new, or take them away (n null). */
 export function paintDeskRow(n) {
@@ -34,6 +85,8 @@ export function paintDeskRow(n) {
   }
   const label = n > 0 ? `${n.toLocaleString("en-US")} new` : "";
   for (const link of document.querySelectorAll(ANCHOR)) {
+    const groups = link.closest(".pm-groups");
+    if (groups) { menuRow(groups, label); continue; }
     const li = link.closest("li");
     if (!li || !li.parentElement) continue;
     let row = li.nextElementSibling && li.nextElementSibling.hasAttribute("data-desk-row") ? li.nextElementSibling : null;

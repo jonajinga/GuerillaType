@@ -18,7 +18,12 @@
         accounts the card's coins are the coin's drawing, named
         GuerillaCoin, and the number, and the word is not written; signed
         out, Sign in is at the foot, and signed in the card names your
-        codename and Sign in is gone.
+        codename and Sign in is gone; the card's picture is a link named
+        Your picture, 44 px, with a focus ring, that opens Your picture
+        with the menu closed; and the longest codename (a two-word rank
+        and the longest handle) shows whole at 320, 390 and 1440 px,
+        wrapping if it must, with the coins at the right (the owner,
+        November 29, 2026).
      C. Closing: Escape closes it and focus is back on your picture; so
         does a press outside it. Tab never leaves it while it is open.
         Up and Down move between its rows.
@@ -31,7 +36,8 @@
         focus back on its button.
      F. The Sound window: the Sound switch, Key sound, its volume and the
         background sound change the same preferences Settings does.
-     G. On a phone: a sheet the width of the screen at its foot; every
+     G. On a phone: the whole screen, square, with Close at its top (the
+        owner, November 29, 2026); every
         label on one line at 360 and 390 px and every row at least 44 px;
         the picture stays in the header on the typing test's page; held
         sideways, the sections are in the menu.
@@ -164,7 +170,51 @@ console.log("\n## B. Opening");
     await t.waitForFunction(() => /BrassKestrel482/.test(document.querySelector("[data-pm-name]").textContent), null, { timeout: 8000 }).catch(() => {});
     const k = await t.evaluate(() => ({ name: document.querySelector("[data-pm-name]").textContent.trim(), signin: document.getElementById("header-signin").getClientRects().length }));
     chk(/BrassKestrel482/.test(k.name) && k.signin === 0, "signed in, the card names your codename and Sign in is gone", JSON.stringify(k));
+    /* Your picture opens Your picture (the owner, November 29, 2026). */
+    const link = await t.evaluate(() => {
+      const a = document.querySelector("[data-pm-card] a.pm-card__pic");
+      if (!a) return null;
+      const r = a.getBoundingClientRect(), d = a.querySelector("[data-pm-disc]");
+      return { href: a.getAttribute("href"), name: a.getAttribute("aria-label"), hidden: d && d.getAttribute("aria-hidden"), painted: !!(d && (d.querySelector("svg") || d.dataset.pic || d.textContent.trim())), w: r.width, h: r.height };
+    });
+    chk(!!link && link.href === "/you/picture/" && link.name === "Your picture" && link.hidden === "true" && link.painted && link.w >= 44 && link.h >= 44,
+      "the card's picture is a link named Your picture, 44 px or more, its painted disc hidden inside", JSON.stringify(link));
+    /* From the keyboard: the menu itself, then Tab, lands on it first. */
+    await t.evaluate(() => document.getElementById("picture-menu").focus());
+    await t.keyboard.press("Tab");
+    const ring = await t.evaluate(() => { const a = document.activeElement; const cs = getComputedStyle(a); return { on: a.matches("a.pm-card__pic:focus-visible"), style: cs.outlineStyle, w: parseFloat(cs.outlineWidth) }; });
+    chk(ring.on && ring.style !== "none" && ring.w >= 2, "Tab reaches it first, with a focus ring, as the menu's links have", JSON.stringify(ring));
+    await t.click("[data-pm-card] a.pm-card__pic");
+    await t.waitForURL(/\/you\/picture\/$/, { timeout: 8000 }).catch(() => {});
+    const went = await t.evaluate(() => ({ path: location.pathname, open: document.getElementById("picture-menu").open }));
+    chk(went.path === "/you/picture/" && !went.open, "a press opens Your picture, with the menu closed", JSON.stringify(went));
     await s.close();
+    /* The codename is never cut (the owner, November 29, 2026): the
+       longest form, a two-word rank and the longest generated handle,
+       wraps whole at 320 and 390, and the coins stay at the right. */
+    const cut = [];
+    for (const w of [320, 390, 1440]) {
+      const lc = await context({ viewport: { width: w, height: 800 }, ...(w < 768 ? { isMobile: true, hasTouch: true } : {}) });
+      const lp = await lc.newPage();
+      lp.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+      await lp.goto(B + "/privacy/", { waitUntil: "load" });
+      await lp.evaluate((x) => localStorage.setItem("tt:session.v1", x), session("WanderingMeridian482"));
+      await lp.reload({ waitUntil: "load" });
+      await lp.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
+      await lp.evaluate(() => window.openPictureMenu());
+      await lp.waitForFunction(() => /WanderingMeridian482/.test(document.querySelector("[data-pm-name]").textContent), null, { timeout: 8000 }).catch(() => {});
+      const m = await lp.evaluate(async () => {
+        const el = document.querySelector("[data-pm-name]");
+        const { setCodename } = await import("/assets/js/social/rank-tag.js");
+        setCodename(el, "WanderingMeridian482", 10);
+        const card = document.querySelector("[data-pm-card]").getBoundingClientRect(), coins = document.querySelector(".pm-card__coins"), cr = coins.getBoundingClientRect();
+        const cs = getComputedStyle(el), code = el.querySelector(".codename");
+        return { text: el.textContent.replace(/\s+/g, " ").trim(), whole: el.scrollWidth <= el.clientWidth + 1 && (!code || code.getBoundingClientRect().right <= el.getBoundingClientRect().right + 1), ellipsis: cs.textOverflow, coinsRight: Math.abs(cr.right - card.right) <= 16, coinsOneLine: cr.height < 40 };
+      });
+      if (!/Field Commander WanderingMeridian482/.test(m.text) || !m.whole || m.ellipsis === "ellipsis" || !m.coinsRight || !m.coinsOneLine) cut.push(`${w}: ${JSON.stringify(m)}`);
+      await lc.close();
+    }
+    chk(cut.length === 0, "at 320, 390 and 1440 px the longest codename shows whole, wrapping if it must, with the coins at the right", cut.join(" | "));
   }
 }
 
@@ -321,11 +371,14 @@ console.log("\n## G. On a phone");
       const m = document.getElementById("picture-menu");
       const r = m.getBoundingClientRect();
       const one = (el) => { const rg = document.createRange(); rg.selectNodeContents(el); return new Set([...rg.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top / 4))).size <= 1 && el.scrollWidth <= el.clientWidth + 1; };
-      const texts = [...m.querySelectorAll(".pm-row__label, .pm-btn__label, .pm-card__name, .pm-group__title")].filter((e) => e.getClientRects().length);
+      /* Not the card's codename: it wraps so it is never cut (the owner,
+         November 29, 2026; B checks it). */
+      const texts = [...m.querySelectorAll(".pm-row__label, .pm-btn__label, .pm-group__title")].filter((e) => e.getClientRects().length);
       const rows = [...m.querySelectorAll(".pm-row, .pm-btn, .pm-search")].filter((e) => e.getClientRects().length);
-      return { sheet: Math.abs(r.left) < 1 && Math.abs(r.right - innerWidth) < 1 && Math.abs(r.bottom - innerHeight) < 2, wrap: texts.filter((e) => !one(e)).map((e) => e.textContent.trim()), short: rows.filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => e.textContent.trim()), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      const close = m.querySelector("[data-pm-close]").getBoundingClientRect();
+      return { sheet: Math.abs(r.left) < 1 && Math.abs(r.right - innerWidth) < 1 && Math.abs(r.bottom - innerHeight) < 2 && Math.abs(r.top) < 1 && parseFloat(getComputedStyle(m).borderTopLeftRadius) === 0 && close.top >= 0 && close.bottom <= innerHeight / 3, wrap: texts.filter((e) => !one(e)).map((e) => e.textContent.trim()), short: rows.filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => e.textContent.trim()), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
     });
-    if (!g.sheet) bad.push(`${w}: not a sheet at the foot`);
+    if (!g.sheet) bad.push(`${w}: does not fill the screen, square, with Close at its top`);
     if (g.wrap.length) bad.push(`${w}: ${g.wrap.join(", ")} wrap or are cut`);
     if (g.sideways > 0) bad.push(`${w}: scrolls sideways`);
     short.push(...g.short.map((s) => `${w}: ${s}`));
@@ -341,7 +394,7 @@ console.log("\n## G. On a phone");
     short.push(...win.short.map((s) => `${w} Settings: ${s}`));
     await c.close();
   }
-  chk(bad.length === 0, "at 360 and 390 px the menu is a sheet at the foot of the screen, and every label is on one line", bad.join(" | "));
+  chk(bad.length === 0, "at 360 and 390 px the menu fills the screen, with Close at its top, and every label is on one line", bad.join(" | "));
   chk(short.length === 0, "and every row is at least 44 px tall", short.join(" | "));
   const c = await context({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const p = await page(c, "/");

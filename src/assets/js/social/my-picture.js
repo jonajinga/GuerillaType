@@ -21,9 +21,8 @@
    accounts it is shown elsewhere only in a run you share. */
 
 import { getActive, updateActive } from "../profiles.js";
-import { parsePicture, ownerPictureId } from "../og/picture.js";
+import { parsePicture } from "../og/picture.js";
 import { defaultPicture } from "../util/default-picture.js";
-import { readSessionCache } from "../util/session-cache.js";
 import { KEY_ACTIVE } from "../storage.js";
 
 export const PICTURE_EVENT = "gt:picture";
@@ -51,22 +50,12 @@ export function myPicture(profile) {
   return defaultPicture(stored() ? p.id : "");
 }
 
-/* Whether the account signed in here is the owner's (22 November 2026):
-   the account service says so in /auth/me (workers/api/src/auth/routes.ts)
-   for the account in OWNER_ACCOUNT alone. Its own pages then show the
-   owner's picture, the beret (lib/og/picture.js, ownerSvg), which no
-   other account can have. A browser that changed its own copy of this
-   would show itself a beret, and nobody else: what others see comes
-   from the account service. */
-export function isOwnerSession() {
-  const s = readSessionCache();
-  return !!(s && s.user && s.user.owner === true);
-}
-
-/* The picture to draw for yourself: for the owner, the beret over the
-   head the owner chose; else the one you chose. */
+/* The picture to draw for yourself: the one you chose. The owner's
+   account is no different (the owner, November 29, 2026: the beret it
+   once wore over its picture is gone, and the owner's picture is the
+   one the owner chose, with what it wears from the Supply Depot). */
 export function shownPicture(profile) {
-  return isOwnerSession() ? ownerPictureId(myPicture(profile)) : myPicture(profile);
+  return myPicture(profile);
 }
 
 /* Save a picture id ("" for none). Returns whether it was saved. The

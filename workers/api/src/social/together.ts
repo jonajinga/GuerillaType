@@ -4,7 +4,6 @@ import { nowIso, randomToken } from "../crypto.js";
 import { cleanPicture, limitUser, readJsonObject, userIdByHandle } from "./common.js";
 import { areFriends, blockedEitherWay, putAsk, spendSend } from "./inbox.js";
 import { bookProgressed } from "./shared.js";
-import { pictureOf } from "./owner-picture.js";
 import type { Env } from "../env.js";
 
 /* Typing a book together (release 39; plans/boards.md, F10). On the
@@ -61,7 +60,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     ).bind(them).first<{ handle: string; pic: string | null }>();
     if (!h) continue;
     books.push({
-      id: r.id, book: r.book, with: h.handle, pic: pictureOf(env, them, cleanPicture(h.pic)), joined: !!r.joined, asked: mine,
+      id: r.id, book: r.book, with: h.handle, pic: cleanPicture(h.pic), joined: !!r.joined, asked: mine,
       me: mine ? r.a_ch : r.b_ch, them: mine ? r.b_ch : r.a_ch,
       whole: mine ? r.a_whole_at : r.b_whole_at, done: mine ? r.a_done_at : r.b_done_at,
     });

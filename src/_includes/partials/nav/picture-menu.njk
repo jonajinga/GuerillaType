@@ -21,9 +21,11 @@
     A native <dialog> opened with showModal(): focus stays inside, the
     page behind is inert, and Escape closes it, with focus back on your
     picture (picture-menu.js). From 768 px it hangs from your picture;
-    below, it is a sheet from the bottom. It opens in about 220 ms, at
-    once with reduced motion (navigation.css). Every row is 44 px and
-    one line from 360 px.
+    below, it fills the screen, rising from the bottom (the owner,
+    November 29, 2026). It opens in about 220 ms, at once with reduced
+    motion (navigation.css). Every row is 44 px and one line from 360
+    px; only the card's codename wraps, so it is never cut (the owner,
+    November 29, 2026), and the card's picture opens Your picture.
 
     The two windows hold controls of Settings itself: each changes the
     same setting the same way Settings does (util/pref-write.js and the
@@ -46,7 +48,8 @@
 
   {%- if site.accounts.enabled %}
   <div class="pm-card" data-pm-card>
-    <span class="disc disc--you pm-card__pic" data-pm-disc aria-hidden="true"></span>
+    {#- Your picture opens Your picture (the owner, November 29, 2026). -#}
+    <a class="pm-card__pic" href="/you/picture/" aria-label="Your picture"{% if page.url == "/you/picture/" %} aria-current="page"{% endif %}><span class="disc disc--you" data-pm-disc aria-hidden="true"></span></a>
     <div class="pm-card__text">
       <p class="pm-card__name" data-pm-name>Signed out</p>
       <p class="pm-card__sub" data-pm-sub hidden></p>

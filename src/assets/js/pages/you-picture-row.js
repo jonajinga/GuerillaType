@@ -14,7 +14,7 @@ import { readSessionCache as readSession } from "../util/session-cache.js";
 const disc = document.querySelector("[data-you-picture]");
 const value = document.querySelector("[data-you-picture-value]");
 if (disc && value) {
-  /* The owner's account shows the beret (social/my-picture.js). */
+  /* The picture you chose; the owner's too (social/my-picture.js). */
   const paint = async () => {
     const id = shownPicture();
     const s = readSession();

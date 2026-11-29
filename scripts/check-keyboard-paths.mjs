@@ -436,9 +436,16 @@ console.log("\nK. the header's sections are disclosures");
   const youOpen = await p.evaluate(() => ({ exp: document.getElementById("section-button-you").getAttribute("aria-expanded"), shown: document.getElementById("picture-menu").open, popup: document.getElementById("section-button-you").getAttribute("aria-haspopup") }));
   chk(youOpen.exp === "true" && youOpen.shown && youOpen.popup === "dialog", "Space on your picture opens its menu and says so", JSON.stringify(youOpen));
   await p.keyboard.press("Tab");
+  /* With accounts the card's picture comes first, a link to Your picture
+     (the owner, November 29, 2026); Down goes on to the search field. */
+  if (ACCOUNTS) {
+    const pic = await p.evaluate(() => ({ href: document.activeElement.getAttribute("href"), name: document.activeElement.getAttribute("aria-label") }));
+    chk(pic.href === "/you/picture/" && pic.name === "Your picture", "Tab reaches the card's picture first, a link named Your picture", JSON.stringify(pic));
+    await p.keyboard.press("ArrowDown");
+  }
   await p.keyboard.press("ArrowDown");
   const youRow = await p.evaluate(() => ({ id: document.activeElement.id, inPanel: !!document.activeElement.closest("#picture-menu") }));
-  chk(youRow.inPanel && youRow.id === "pm-settings-open", "Tab reaches its search field, and Down moves on to Settings", JSON.stringify(youRow));
+  chk(youRow.inPanel && youRow.id === "pm-settings-open", ACCOUNTS ? "then its search field, and Down moves on to Settings" : "Tab reaches its search field, and Down moves on to Settings", JSON.stringify(youRow));
   await p.keyboard.press("End");
   const youEnd = await p.evaluate(() => ({ text: document.activeElement.textContent.trim(), inPanel: !!document.activeElement.closest("#picture-menu") }));
   chk(youEnd.inPanel && (youEnd.text === "Everything in You" || youEnd.text === "Sign in"), "End goes to its last row", JSON.stringify(youEnd));
