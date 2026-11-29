@@ -34,6 +34,10 @@ For the owner, by hand: delete these branches on GitHub (the Branches page, or `
 
 The owner agreed to every recommendation on November 29, 2026 ([plans/coins.md](plans/coins.md)). Achievements pay 10 coins once each, with back pay; prices stay as they are; games, duels, races and ranked runs pay only through missions, with an equal mission when there is no account; a place on a board earns a season badge and title, never coins. C1 is release 206; C2 follows the dictionary page.
 
+## Next: Proverbs and Riddles get library pages (29 November 2026)
+
+The owner, November 29, 2026: "Proverbs and riddles should have a library page as a list kind of like idioms." /proverbs/ (1,660 from Preston's dictionary of 1880, filtered and searched by subject) and /riddles/ (101, each answer hidden until "Show the answer") on the shared list (partials/corpus/list.njk), each row typing that one; the Library menu links to them, and the modes stay on the mode bar. Built beside the dictionary page.
+
 ## Next: the dictionary, A to Z (29 November 2026)
 
 The Library menu's Dictionary link opens the whole dictionary to read, with favorites, typed entries, stats, pages of 50 and an A to Z index ([plans/dictionary.md](plans/dictionary.md)). Release 210, after the caption fix (207), the Depot selling Quarters with kinds you can see and the cursor height (208), and nothing cut off anywhere (209).
