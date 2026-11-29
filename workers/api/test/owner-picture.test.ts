@@ -7,9 +7,11 @@ import { cleanSummary } from "../src/profile/routes.js";
 import { clearAll, signIn, anonHeaders, putEntry, ORIGIN, API } from "./social-helpers.js";
 import { parsePicture, parseServedPicture, ownerSvg, OWNER_PICTURE } from "../../../lib/og/picture.js";
 
-/* The owner's picture, the beret (the owner, 22 November 2026;
-   social/owner-picture.ts). Only the account in OWNER_ACCOUNT has it,
-   decided by the account service; nobody can choose it or send it. */
+/* The owner's picture (social/owner-picture.ts). From 22 November 2026
+   the account service sent the beret for the account in OWNER_ACCOUNT;
+   since November 29, 2026 (release 205) the owner's account is shown as
+   any other, with the picture it chose. The beret's id is still read,
+   so an old cached answer draws, and nobody can choose it or send it. */
 
 beforeEach(clearAll);
 
@@ -25,8 +27,8 @@ async function call(method: string, path: string, h: Record<string, string>, bod
 }
 const now = () => new Date().toISOString();
 
-describe("the owner's picture", () => {
-  it("is no picture anyone can store or put in a link", async () => {
+describe("the owner's picture is the one the owner chose", () => {
+  it("the old beret id is no picture anyone can store or put in a link, and still draws", async () => {
     expect(OWNER_PICTURE).toBe("owner");
     expect(parsePicture("owner")).toBeNull();
     expect(parseServedPicture("owner")).toEqual({ kind: "owner" });
@@ -56,44 +58,49 @@ describe("the owner's picture", () => {
     expect((await call("GET", `/u/${a.u.handle}`, anonHeaders())).body.pic).toBeNull();
   });
 
-  it("is what the account service sends for the owner's account, whatever it chose, and only for it", async () => {
+  it("is what the owner chose, by the same rules as anyone's picture", async () => {
     const boss = await signIn(), a = await signIn(), b = await signIn();
     owner = boss.u.id;
     await call("PUT", "/me/picture", boss.h, { pic: "m:head:grin:teal" });
     await call("PUT", "/me/picture", a.h, { pic: "m:head:wink:red" });
     const e = { ...env, OWNER_ACCOUNT: owner } as any;
-    /* b is friends with nobody, and neither has a public page: the
-       owner's picture shows all the same; a's does not. */
+    /* b is friends with nobody, and neither has a public page: neither
+       picture shows, the owner's no more than a's. */
     const seen = await picturesFor(e, b.u.id, [boss.u.handle, a.u.handle]);
-    expect(seen.get(boss.u.handle)).toBe("owner");
+    expect(seen.get(boss.u.handle)).toBeNull();
     expect(seen.get(a.u.handle)).toBeNull();
-    /* The owner sees their own as the beret too, over the head they chose. */
-    expect((await picturesFor(e, boss.u.id, [boss.u.handle])).get(boss.u.handle)).toBe("owner:m:head:grin:teal");
-    /* With no OWNER_ACCOUNT the account is an ordinary one. */
-    const plain = await picturesFor({ ...env, OWNER_ACCOUNT: undefined } as any, boss.u.id, [boss.u.handle]);
-    expect(plain.get(boss.u.handle)).toBe("m:head:grin:teal");
+    /* The owner sees their own as they chose it, with no beret. */
+    expect((await picturesFor(e, boss.u.id, [boss.u.handle])).get(boss.u.handle)).toBe("m:head:grin:teal");
+    /* Friends see it, as they see any friend's. */
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO follows (user_id, follows_id, at) VALUES (?, ?, ?)").bind(b.u.id, boss.u.id, now()),
+      env.DB.prepare("INSERT INTO follows (user_id, follows_id, at) VALUES (?, ?, ?)").bind(boss.u.id, b.u.id, now()),
+    ]);
+    expect((await picturesFor(e, b.u.id, [boss.u.handle])).get(boss.u.handle)).toBe("m:head:grin:teal");
     /* A block hides it, as it hides any picture. */
     await env.DB.prepare("INSERT INTO blocks (user_id, blocked_id, at) VALUES (?, ?, ?)").bind(b.u.id, boss.u.id, now()).run();
     expect((await picturesFor(e, b.u.id, [boss.u.handle])).get(boss.u.handle)).toBeNull();
   });
 
-  it("shows on the owner's public page, the owner's leaderboard rows, and People", async () => {
+  it("shows on the owner's public page, leaderboard rows, and People as the owner chose it", async () => {
     const boss = await signIn(), a = await signIn();
     owner = boss.u.id;
     await call("PUT", "/me/public", boss.h, { profileId: "p_abcd", summary: { pic: "m:whole:proud:gold" } });
     const page = await call("GET", `/u/${boss.u.handle}`, anonHeaders());
-    expect(page.body.pic).toBe("owner");
+    expect(page.body.pic).toBe("m:whole:proud:gold");
     await call("DELETE", "/me/public", boss.h);
     await putEntry(boss.u.id, "time-60", "all", 90, "2026-02-01T00:00:00.000Z");
     await putEntry(a.u.id, "time-60", "all", 80, "2026-02-01T00:00:00.000Z");
+    /* No public page now: the row shows no picture, as anyone's would. */
     const board = await call("GET", "/lb/time-60", anonHeaders());
-    expect(board.body.entries.map((x: any) => [x.handle, x.pic])).toEqual([[boss.u.handle, "owner"], [a.u.handle, null]]);
+    expect(board.body.entries.map((x: any) => [x.handle, x.pic])).toEqual([[boss.u.handle, null], [a.u.handle, null]]);
+    await call("PUT", "/me/picture", boss.h, { pic: "m:head:wink:red" });
     await env.DB.batch([
       env.DB.prepare("INSERT INTO follows (user_id, follows_id, at) VALUES (?, ?, ?)").bind(a.u.id, boss.u.id, now()),
       env.DB.prepare("INSERT INTO follows (user_id, follows_id, at) VALUES (?, ?, ?)").bind(boss.u.id, a.u.id, now()),
     ]);
     const fr = await call("GET", "/friends", a.h);
-    expect(fr.body.following).toEqual([expect.objectContaining({ handle: boss.u.handle, pic: "owner" })]);
+    expect(fr.body.following).toEqual([expect.objectContaining({ handle: boss.u.handle, pic: "m:head:wink:red" })]);
   });
 
   it("GET /auth/me says owner for the owner's account alone", async () => {
@@ -104,12 +111,14 @@ describe("the owner's picture", () => {
     expect((await call("GET", "/auth/me", boss.h, undefined, "")).body.user.owner).toBeUndefined();
   });
 
-  it("sits beside the welcome's P.S.", async () => {
+  it("beside the welcome's P.S. is the owner's own picture, never the beret", async () => {
     const boss = await signIn();
     owner = boss.u.id;
+    await call("PUT", "/me/picture", boss.h, { pic: "m:head:grin:teal" });
     const a = await signIn(undefined, { welcome: true });
     const [w] = ((await call("GET", "/inbox", a.h)).body.notices || []).filter((n: any) => n.kind === "welcome");
-    expect(w.welcome.psPic).toBe("owner");
+    expect(w.welcome.psPic).not.toBe("owner");
+    expect([null, "m:head:grin:teal"]).toContain(w.welcome.psPic);
     const [none] = ((await call("GET", "/inbox", a.h, undefined, "")).body.notices || []).filter((n: any) => n.kind === "welcome");
     expect(none.welcome.psPic).toBeNull();
   });

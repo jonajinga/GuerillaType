@@ -20,6 +20,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Small fixes (2026-11-29)
 
 - The shelf at the top of Short stories and Plays (partials/kind-front.njk) now has the Back and More arrows on a computer. They were wired only by the Library's own shelves; the code moves to util/shelf-arrows.js, which both use.
+## Release 205: Your menu, full screen on a phone (2026-11-29)
+
+The owner's requests of November 29, 2026.
+
+- Your picture's menu fills the screen below 768 px (100dvh, with a 100vh fallback, and the safe areas at top and bottom): square corners, no gap above it, its contents scrolling under a sticky Close. The drag handle is gone; it closed nothing. From 768 px it hangs from your picture as before.
+- Accounts only. The card's picture is a link to Your picture (/you/picture/), named Your picture, 44 px, with a focus ring; a press closes the menu as any of its links does.
+- Accounts only. The card's codename wraps instead of being cut with an ellipsis, and breaks inside a long handle only where it must; the coins stay at the right.
+- The owner's account uses the same picture as everyone else. The account service no longer sends the beret ("owner") for OWNER_ACCOUNT anywhere (People, the feed, the Field Post, groups, books together, partners, the public page, the leaderboards); the owner's own pages show the picture the owner chose with what it wears from the Supply Depot, and the picture nudge on the results card. The welcome dispatch's P.S. shows the owner's own picture where the new account may see it. ownerPictureId and the owner's line on /you/picture/ are gone; parseServedPicture and ownerSvg still draw an "owner" id cached before this. `owner: true` in /auth/me stays.
+- The owner's Desk row in the menu is a Desk section of its own after Gear, titled Desk, with Today (/desk/) and Messages (/desk/#messages, with the count of new messages). It was a copy of the Dispatches row in Yours that read "Desk" beside a second "Dispatches". The section page /menu/you/ keeps its Desk row.
 
 ## Release 203: Friends, Discover and open duels (2026-11-29)
 

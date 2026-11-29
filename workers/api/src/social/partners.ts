@@ -3,7 +3,6 @@ import { requireUser } from "../auth/session.js";
 import { DAY_MS, nowIso } from "../crypto.js";
 import { cleanPicture, limitUser, readJsonObject, userIdByHandle } from "./common.js";
 import { areFriends, blockedEitherWay, putAsk, spendSend } from "./inbox.js";
-import { pictureOf } from "./owner-picture.js";
 import type { Env } from "../env.js";
 
 /* Study partners (release 39; plans/boards.md, F9). On the site, your
@@ -44,7 +43,7 @@ async function picOf(env: Env, id: string): Promise<string | null> {
   const r = await env.DB.prepare(
     `SELECT COALESCE(pic, (SELECT p.pic FROM public_profiles p WHERE p.user_id = users.id)) AS pic FROM users WHERE id = ?`,
   ).bind(id).first<{ pic: string | null }>();
-  return pictureOf(env, id, cleanPicture(r?.pic));
+  return cleanPicture(r?.pic);
 }
 
 /* GET /partner -> { partner: { handle, pic, day, since } | null, asks: [handle], asking: handle | null }
