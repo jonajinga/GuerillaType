@@ -81,8 +81,9 @@
         the same) and scrolls inside itself, and the page never scrolls
         sideways; rows are at least 44 px and the text 16 px.
      R. With accounts on, signed in: /inbox/count with `desk` draws a
-        Desk row with its count under You (the section page), and one
-        without `desk` draws none.
+        Desk row with its count under You (the section page), and a Desk
+        section in your picture's menu (Today, and Messages with the
+        count); one without `desk` draws neither.
      N. Stats: the stand-in's numbers, at 1440 and at 390, with no
         email and no sideways scroll; for another account the desk's 404
         draws no Stats and no number at all.
@@ -1005,6 +1006,20 @@ try {
       });
       if (want) chk(!!row && /^Desk 3 new$/.test(row.text) && row.after === "messages", "the owner sees a Desk row after Messages on You, with its count", JSON.stringify(row));
       else chk(!row, "an account that is not the owner sees none", JSON.stringify(row));
+      /* Your picture's menu (release 205): a Desk section of its own after
+         the groups, its title over Today and Messages, and no second
+         Dispatches. */
+      const menu = await r.evaluate(() => {
+        const sec = document.querySelector("#picture-menu .pm-groups > [data-desk-row]");
+        return {
+          sec: sec ? { last: sec === sec.parentElement.lastElementChild, title: sec.querySelector(".pm-group__title").textContent, rows: [...sec.querySelectorAll("a.pm-row")].map((a) => [a.getAttribute("href"), [...a.querySelectorAll(".pm-row__label, .pm-row__value")].map((e) => e.textContent.trim()).filter(Boolean).join(" "), a.querySelectorAll("svg").length]) } : null,
+          dispatches: document.querySelectorAll('#picture-menu a[href="/you/messages/"]').length,
+          stray: document.querySelectorAll("#picture-menu li[data-desk-row]").length,
+        };
+      });
+      if (want) chk(!!menu.sec && menu.sec.last && menu.sec.title === "Desk" && JSON.stringify(menu.sec.rows) === JSON.stringify([["/desk/", "Today", 1], ["/desk/#messages", "Messages 3 new", 1]]) && menu.dispatches === 1 && menu.stray === 0,
+        "in your picture's menu the owner sees a Desk section after the groups: Today, and Messages with its count; Dispatches once", JSON.stringify(menu));
+      else chk(!menu.sec && menu.stray === 0, "and no Desk section in the menu", JSON.stringify(menu));
       await rc.close();
     }
   }

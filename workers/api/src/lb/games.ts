@@ -3,7 +3,6 @@ import { authenticate, requireUser } from "../auth/session.js";
 import { b64urlText, hmacSha256, randomToken, textFromB64url, timingSafeEqual } from "../crypto.js";
 import { secretOf } from "../auth/state.js";
 import { boardHeaders, cleanPicture, limitClient, limitUser, readJsonObject } from "../social/common.js";
-import { pictureOf } from "../social/owner-picture.js";
 import { postingOff } from "./posting.js";
 import { periodEnd, periodOf, utcDay } from "../../../../src/assets/js/engine/ranked.js";
 import { GAME_BOARDS, GAME_BOARD_IDS, GAME_TICKET_MS, gameBoard, openWindow } from "../../../../src/assets/js/games/game-boards.js";
@@ -223,9 +222,9 @@ const SELECT_ROWS = `SELECT e.user_id, u.handle, e.score, e.ms, e.acc, e.at, (p.
     FROM game_entries e JOIN users u ON u.id = e.user_id
     LEFT JOIN public_profiles p ON p.user_id = e.user_id`;
 const ORDER = `ORDER BY e.score DESC, e.ms ASC, e.at ASC`;
-const entryOf = (env: Env, r: Row, rank: number) => ({
+const entryOf = (r: Row, rank: number) => ({
   rank, handle: r.handle, score: r.score, ms: r.ms, acc: r.acc, at: r.at, public: !!r.pub,
-  pic: pictureOf(env, r.user_id, r.pub ? cleanPicture(r.pic) : null),
+  pic: r.pub ? cleanPicture(r.pic) : null,
 });
 
 /* The period a request names, by window: "week" (this week), "day"
@@ -259,11 +258,11 @@ export async function board(request: Request, env: Env, ctx: ExecutionContext, b
     const blocked = await env.DB.prepare(`SELECT blocked_id FROM blocks WHERE user_id = ?`).bind(me).all<{ blocked_id: string }>();
     hide = new Set((blocked.results ?? []).map((b) => b.blocked_id));
     const own = await env.DB.prepare(`${SELECT_ROWS} WHERE e.board = ? AND e.period = ? AND e.user_id = ?`).bind(boardId, period, me).first<Row>();
-    if (own) mine = entryOf(env, own, await rankOf(env, boardId, period, own.score, own.ms, own.at));
+    if (own) mine = entryOf(own, await rankOf(env, boardId, period, own.score, own.ms, own.at));
   }
   const { results } = await env.DB.prepare(`${SELECT_ROWS} WHERE e.board = ? AND e.period = ? ${ORDER} LIMIT ?`)
     .bind(boardId, period, BOARD_SIZE).all<Row>();
-  const entries = (results ?? []).map((r, i) => ({ r, rank: i + 1 })).filter(({ r }) => !hide.has(r.user_id)).map(({ r, rank }) => entryOf(env, r, rank));
+  const entries = (results ?? []).map((r, i) => ({ r, rank: i + 1 })).filter(({ r }) => !hide.has(r.user_id)).map(({ r, rank }) => entryOf(r, rank));
   const count = await env.DB.prepare(`SELECT COUNT(*) AS n FROM game_entries WHERE board = ? AND period = ?`).bind(boardId, period).first<{ n: number }>();
   const out: Record<string, unknown> = {
     board: boardId, window: period === "all" ? "all" : openWindow(boardId), period, entries, total: count?.n ?? entries.length,

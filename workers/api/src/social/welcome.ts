@@ -1,5 +1,6 @@
 import { nowIso } from "../crypto.js";
 import { WELCOME_KIND, welcomeDispatch } from "../../../../src/assets/js/social/welcome.js";
+import { pictureFor } from "./pictures.js";
 import type { Env } from "../env.js";
 
 /* The welcome dispatch (22 November 2026; the owner: "Every new account
@@ -44,7 +45,12 @@ export async function ownerHandleFor(env: Env, userId: string): Promise<string> 
   return r?.handle || "";
 }
 
-/* The dispatch as the Field Post shows it. */
+/* The dispatch as the Field Post shows it, with the owner's picture
+   beside the P.S.: the one the owner chose, as this account may see it
+   (social/pictures.ts), the same picture as anyone's (release 205), or
+   none. */
 export async function welcomeFor(env: Env, userId: string, handle: string) {
-  return welcomeDispatch(handle, await ownerHandleFor(env, userId));
+  const boss = await ownerHandleFor(env, userId);
+  const w = welcomeDispatch(handle, boss);
+  return boss ? { ...w, psPic: await pictureFor(env, userId, boss) } : w;
 }

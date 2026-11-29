@@ -1,27 +1,20 @@
-import { OWNER_PICTURE, ownerPictureId } from "../../../../lib/og/picture.js";
 import type { Env } from "../env.js";
 
-/* The owner's picture, the beret (the owner, 22 November 2026; drawn by
-   lib/og/picture.js, ownerSvg).
+/* The owner's account: the one in OWNER_ACCOUNT, decided here and never
+   by anything a browser sends.
 
-   One account has it: the one in OWNER_ACCOUNT, decided here and never
-   by anything a browser sends. Its id, "owner", is not a picture id
-   anyone can store: PICTURE_RE (common.ts) refuses it, so PUT
-   /me/picture answers 400 and a public profile's summary drops it.
-   Wherever the account service sends the owner's picture, it sends this
-   id instead of what the owner's browser chose: on People, the feed, the
-   Field Post, groups, duels, books together, a study partner, an invite
-   link, People your friends know, the public profile and the
-   leaderboards. A block still hides it, as it hides any picture. */
+   Until release 205 the account service sent the owner's picture as the
+   beret ("owner", lib/og/picture.js) wherever it sent that account's
+   picture. The owner asked on November 29, 2026 for the same picture as
+   everyone else, so nothing here changes a picture any more: the
+   owner's account is shown, and sees itself, exactly as any other
+   account, with what it chose and what it wears from the Supply Depot.
+   The site still reads an "owner" id (parseServedPicture), so an answer
+   cached before then still draws.
 
-export { OWNER_PICTURE };
+   What stays is the test itself: GET /auth/me says `owner` for this
+   account, and the desk answers that account alone (messages/routes.ts,
+   isOwner). */
 
 export const isOwnerAccount = (env: Env, userId: string | null | undefined): boolean =>
   !!env.OWNER_ACCOUNT && !!userId && userId === env.OWNER_ACCOUNT;
-
-/* The picture to send for `userId`: for the owner, the beret over the
-   head the owner chose when the asker may see that picture ("owner:" and
-   its id; the owner, 23 November 2026: "make the hat mine"), else the
-   beret alone; for anyone else, `pic` as it was worked out. */
-export const pictureOf = (env: Env, userId: string | null | undefined, pic: string | null): string | null =>
-  isOwnerAccount(env, userId) ? ownerPictureId(pic) : pic;

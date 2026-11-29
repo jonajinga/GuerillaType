@@ -169,9 +169,10 @@ export async function me(request: Request, env: Env, ctx: ExecutionContext): Pro
   const { user, expiresAt } = await requireUser(request, env, ctx);
   // expiresAt is returned so the client can size its offline grace
   // window from the truth instead of assuming the default TTL.
-  // `owner` (22 November 2026) only for the account in OWNER_ACCOUNT, so
-  // its own pages draw the owner's picture (social/owner-picture.ts);
-  // anyone else's answer is as before.
+  // `owner` (22 November 2026) only for the account in OWNER_ACCOUNT
+  // (social/owner-picture.ts); anyone else's answer is as before. Since
+  // release 205 no page draws a different picture from it: the owner's
+  // picture is the one the owner chose, as anyone's is.
   const owner = isOwnerAccount(env, user.id) ? { owner: true } : {};
   return json({ user: { ...user, providers: await listIdentities(env, user.id), ...owner }, expiresAt }, request, env);
 }
