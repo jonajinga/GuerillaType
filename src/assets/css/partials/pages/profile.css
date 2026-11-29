@@ -243,7 +243,6 @@ html[data-age13="no"] .signin-under{display:flex}
 .depot-purse__count{display:flex;align-items:center;gap:var(--space-2);margin:0;font-family:var(--font-sans)}
 .depot-purse__count .coin{flex:none;width:36px;height:36px}
 .depot-purse__num{font-size:var(--fs-800, 2.5rem);font-weight:var(--fw-semibold);line-height:1.1;font-variant-numeric:tabular-nums;color:var(--fg-0)}
-.depot-purse__unit{font-size:var(--fs-300);color:var(--fg-1);align-self:flex-end;padding-bottom:.4em}
 .depot-purse__line{margin:var(--space-1) 0 0;color:var(--fg-1);font-family:var(--font-sans)}
 .depot-catalog{display:flex;flex-direction:column;gap:var(--space-5);margin-top:var(--space-5)}
 .depot-group .glist__title,.cache-group .glist__title{margin:0 0 var(--space-2)}
@@ -262,6 +261,8 @@ html[data-age13="no"] .signin-under{display:flex}
 .depot-grade svg,.depot-price svg,.cache-tile__grade svg{flex:none}
 .cache-tile__grade{white-space:normal;justify-content:center}
 .depot-price{color:var(--fg-0);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
+/* The Trading Post's tile of coins: the drawing, then the number. */
+.trading-tiles .ap-tile__value .coin{display:inline-block;width:24px;height:24px;margin-right:.25em;vertical-align:-.12em}
 .depot-card__buy{margin-top:auto;min-width:88px;min-height:44px}
 .depot-card__owned{display:inline-flex;align-items:center;gap:4px;margin-top:auto;min-height:44px;color:var(--fg-1);text-decoration:none}
 .depot-card__owned svg{width:16px;height:16px}

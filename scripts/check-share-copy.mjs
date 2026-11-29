@@ -326,7 +326,7 @@ const MUST = [
   ["/privacy/", "A report on an entry is deleted within an hour of 30 days after the entry is removed, or of 180 days after the report was made, whichever comes first; deleting either account deletes it at once.", "on"],
   /* The boards load on open, for everyone (plans/quiet.md, section 7,
      answer 2): what that request is, and that nothing of it is kept. */
-  ["/privacy/", "Opening the leaderboards page asks the account service for the boards on screen: on the first page, each board's leader and how many are on it; on a board, its entries.", "on"],
+  ["/privacy/", "Opening the leaderboards page asks the account service for the board on screen: its entries.", "on"],
   ["/privacy/", "Signed out, the request carries no cookie and nothing about you, and the service keeps no record of it", "on"],
   ["/privacy/", "Report on someone's entry sends one of three fixed reasons, never words of your own.", "on"],
   ["/privacy/", "Block hides a person's entries from you and ends any follow between you", "on"],

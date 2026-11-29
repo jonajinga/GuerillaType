@@ -61,7 +61,7 @@ export function mountTrading() {
     const num = numberText(serial, of);
     return `<span class="depot-grade">${mark(it.grade)}<span>${GRADE_NAMES[it.grade]}${num ? `, ${num}` : ""}</span></span>`;
   };
-  const termsHtml = (t) => (t && t.coins ? `<span class="depot-price">${mark("coin")}<span>${n(t.coins)} GuerillaCoin</span></span>` : htmlEscape(termsText(t)));
+  const termsHtml = (t) => (t && t.coins ? `<span class="depot-price">${mark("coin")}<span>${n(t.coins)}</span></span>` : htmlEscape(termsText(t)));
 
   let box = null;
   let seq = 0;
@@ -116,7 +116,7 @@ export function mountTrading() {
     for (const l of shown) {
       list.append(row({
         id: `listing-${l.id}`, attr: ["data-listing", l.id], item: l.item, title: nameOf(l.item),
-        lines: [htmlEscape(`Wants ${termsText(l.want)}`), byLine(l.handle, l.rankNo) + (l.offered ? " <span class=\"trading-row__flag\">Your offer waits</span>" : "")],
+        lines: [`Wants ${termsHtml(l.want)}`, byLine(l.handle, l.rankNo) + (l.offered ? " <span class=\"trading-row__flag\">Your offer waits</span>" : "")],
         value: gradeHtml(l.item, l.serial),
       }));
     }
@@ -151,7 +151,7 @@ export function mountTrading() {
     for (const o of box.offersToMe || []) {
       toRows.append(row({
         id: `offer-${o.id}`, attr: ["data-offer", o.id], item: o.item, title: nameOf(o.item),
-        lines: [o.state === "countered" ? htmlEscape(`You asked for ${termsText(o.counter)}. Waiting for an answer.`) : htmlEscape(`Offers ${termsText(o.give)}`), byLine(o.handle, o.rankNo)],
+        lines: [o.state === "countered" ? `You asked for ${termsHtml(o.counter)}. Waiting for an answer.` : `Offers ${termsHtml(o.give)}`, byLine(o.handle, o.rankNo)],
         value: o.state === "open" ? "Answer" : "",
       }));
     }
@@ -164,7 +164,7 @@ export function mountTrading() {
     for (const l of box.mine || []) {
       mineRows.append(row({
         id: `mine-${l.id}`, attr: ["data-mine", l.id], item: l.item, title: nameOf(l.item),
-        lines: [htmlEscape(`Wants ${termsText(l.want)}`), htmlEscape(`${audienceText(l.audience)}${l.offers ? `, ${n(l.offers)} ${l.offers === 1 ? "offer" : "offers"}` : ""}`)],
+        lines: [`Wants ${termsHtml(l.want)}`, htmlEscape(`${audienceText(l.audience)}${l.offers ? `, ${n(l.offers)} ${l.offers === 1 ? "offer" : "offers"}` : ""}`)],
         value: gradeHtml(l.item),
       }));
     }
@@ -176,7 +176,7 @@ export function mountTrading() {
     for (const o of box.myOffers || []) {
       outRows.append(row({
         id: `out-${o.id}`, attr: ["data-out", o.id], item: o.item, title: nameOf(o.item),
-        lines: [htmlEscape(o.state === "countered" ? `Countered: they ask ${termsText(o.counter)}` : `You offered ${termsText(o.give)}`), byLine(o.handle, o.rankNo)],
+        lines: [(o.state === "countered" ? `Countered: they ask ${termsHtml(o.counter)}` : `You offered ${termsHtml(o.give)}`), byLine(o.handle, o.rankNo)],
         value: htmlEscape(o.state === "countered" ? "Answer" : STATE[o.state] || ""),
       }));
     }

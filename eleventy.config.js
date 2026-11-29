@@ -123,6 +123,7 @@ const CSS_ORDER = [
   "components/page-title.css",
   "components/tabs.css",
   "components/segmented.css",
+  "components/popup.css",
   "components/badges.css",
   "components/dialog.css",
   "components/sheet.css",

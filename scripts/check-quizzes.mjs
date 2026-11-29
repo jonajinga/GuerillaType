@@ -280,7 +280,7 @@ console.log("\n## E. The board, and the migration");
   const data = (await import("../src/_data/gameBoards.js")).default;
   const row = data.find((g) => g.id === "chain");
   chk(row && row.url === "/modes/word-chain/" && row.boards.length === 1 && row.boards[0].board === "chain" && row.boards[0].only && data[data.length - 1] === row, "on the game boards page and the hub, after the games, named Word chain");
-  chk(/chain: "The server draws each chain's first letter again/.test(read("src/assets/js/pages/game-boards-page.js")) && /top\.b\.only/.test(read("src/assets/js/pages/leaderboards-games-hub.js")), "the board page says what is checked, and the hub names it alone");
+  chk(/chain: "The server draws each chain's first letter again/.test(read("src/assets/js/pages/game-boards-page.js")), "the board page says what is checked (the leaderboards hub, which named it alone, is gone since release 202)");
   const games = read("workers/api/src/lb/games.ts");
   chk(/import CHAIN_WORDS from "\.\.\/\.\.\/\.\.\/\.\.\/src\/data\/quiz\/chain-words\.json"/.test(games) && /chainWords \?\?= wordSet\(CHAIN_WORDS\)/.test(games) && /get chainWords\(\)/.test(games), "the Worker imports the same word file the page fetches");
   chk(/spec\.check === "chain"/.test(read("src/assets/js/games/game-check.js")) && /replayChain/.test(read("src/assets/js/games/game-check.js")), "and checks a chain by playing its keys again");

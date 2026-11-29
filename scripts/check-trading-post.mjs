@@ -335,8 +335,10 @@ if (B && built && API) {
       chk(starts.length === 1 && JSON.stringify(Object.keys(state.importBody.bought).sort()) === '["face-paint-olive","frame-rope","neck-tags"]' && state.importBody.earned.length === 40, "the first visit sends this browser's count, once: its gear and its 40 missions", starts.join(" | ").slice(0, 200));
       chk((await txt(p, "[data-trading-coins]")) === String(state.coins) && (await txt(p, "[data-trading-open]")) === "0" && (await txt(p, "[data-trading-to-me-count]")) === "1", "the tiles: the service's coins, listings, offers to you");
       const rows = await p.$$eval("[data-trading-list] .trading-row", (bs) => bs.map((b) => b.querySelector(".trading-row__name").textContent + " / " + [...b.querySelectorAll(".glist__sub")].map((s) => s.textContent.replace(/\s+/g, " ").trim()).join(" / ")));
-      chk(rows.length === 4 && /^Field cap \/ Wants 40 GuerillaCoin \/ .+ BrassKestrel482$/.test(rows[0] || ""), "each listing: the item, what is wanted, the trader's rank and codename", JSON.stringify(rows));
+      chk(rows.length === 4 && /^Field cap \/ Wants 40 \/ .+ BrassKestrel482$/.test(rows[0] || ""), "each listing: the item, what is wanted, the trader's rank and codename", JSON.stringify(rows));
       chk(await p.$$eval("[data-trading-list] .trading-row", (bs) => bs.every((b) => b.querySelector(".depot-grade svg") && b.querySelector(".rank-tag svg"))), "with its grade mark and the rank's insignia");
+      /* Release 201 (the owner, 28 November 2026): an amount of coins shows the drawing, named GuerillaCoin, and not the word. */
+      chk(await p.$$eval("[data-trading-list] .trading-row .depot-price", (ps) => ps.length > 0 && ps.every((x) => x.querySelector('svg[role="img"][aria-label="GuerillaCoin"]') && !/GuerillaCoin/.test(x.textContent))) && await p.$eval(".trading-tiles", (t) => !!t.querySelector('svg[role="img"][aria-label="GuerillaCoin"]')), "an amount of coins is the coin drawing and the number, named GuerillaCoin, never the word");
       await p.selectOption("#trading-grade", "rare");
       chk((await p.$$("[data-trading-list] .trading-row")).length === 1, "Grade filters the list (Rare: one)");
       await p.selectOption("#trading-grade", "all");
@@ -359,7 +361,7 @@ if (B && built && API) {
     await p.waitForFunction(() => { const d = document.querySelector("#trading-sheet"); return !!d && d.getAnimations({ subtree: true }).every((a) => a.playState !== "running" && a.playState !== "pending"); }, null, { timeout: 5000 }).catch(() => {});
     if (width === 390 && theme === "light") {
       const facts = await p.$eval("#trading-sheet [data-sheet-facts]", (d) => [...d.children].map((r) => r.innerText.replace(/\s+/g, " ").trim()).join(" / "));
-      chk((await txt(p, "#trading-sheet-title")) === "Field cap" && /Grade Standard/.test(facts) && /Wants 40 GuerillaCoin/.test(facts) && /Trader .+ BrassKestrel482/.test(facts), "a listing's sheet: the item, its grade, what is wanted, the trader", facts);
+      chk((await txt(p, "#trading-sheet-title")) === "Field cap" && /Grade Standard/.test(facts) && /Wants 40\b/.test(facts) && /Trader .+ BrassKestrel482/.test(facts), "a listing's sheet: the item, its grade, what is wanted, the trader", facts);
       chk(await vis(p, "#trading-take") && await vis(p, "#trading-other"), "Take it and Offer something else");
     }
     const sheetSmall = (await layout(p)).small;
