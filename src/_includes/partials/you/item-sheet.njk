@@ -1,0 +1,27 @@
+{#- The item sheet (release 196; the owner's answers B11 to B20,
+    notes/decisions-2026-11-24.md), shared by the Supply Depot and Your
+    cache, filled by social/item-sheet.js: "Trying on" an item you do not
+    own, your character wearing it inside a dashed ring, with Buy and Not
+    now; "In your Cache" for one you own, with Wear or Take off, Not now
+    and the Sell back link; and the steps after each, in the same sheet,
+    so no second layer opens. A box in the middle on a computer, a sheet
+    from the bottom on a phone (dialog.css, sheet.css). -#}
+<dialog class="sheet dialog item-sheet" id="item-sheet" aria-labelledby="item-sheet-title" aria-describedby="item-sheet-line">
+  <div class="sheet__grip" aria-hidden="true"></div>
+  <div class="sheet__head dialog__head">
+    <h2 class="sheet__title dialog__title" id="item-sheet-title" tabindex="-1">Trying on</h2>
+    <button type="button" class="sheet__close dialog__close" aria-label="Close" data-item-close>{% inlineSvg "x" %}</button>
+  </div>
+  <div class="sheet__body item-sheet__body">
+    <div class="item-sheet__pic" data-item-pic aria-hidden="true"></div>
+    <p class="item-sheet__name" data-item-name></p>
+    <p class="item-sheet__meta" data-item-meta></p>
+    <p class="item-sheet__line" id="item-sheet-line" data-item-line></p>
+    <div class="ap-pair item-sheet__pair">
+      <button type="button" class="btn btn--primary" data-item-yes>Buy</button>
+      <button type="button" class="btn" data-item-no>Not now</button>
+    </div>
+    <p class="item-sheet__more" data-item-more hidden></p>
+    <p class="item-sheet__note" data-item-note hidden></p>
+  </div>
+</dialog>

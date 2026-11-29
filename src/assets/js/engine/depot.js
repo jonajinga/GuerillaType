@@ -176,7 +176,50 @@ const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export function depotOf(profile) {
   const d = obj(profile && profile.depot);
-  return { bought: { ...obj(d.bought) }, banked: { ...obj(d.banked) }, drops: { ...obj(d.drops) }, trades: { ...obj(d.trades) } };
+  return { bought: { ...obj(d.bought) }, buys: { ...obj(d.buys) }, sold: { ...obj(d.sold) }, banked: { ...obj(d.banked) }, drops: { ...obj(d.drops) }, trades: { ...obj(d.trades) } };
+}
+
+/* Purchases and sales back (release 196; the owner's answers B17 to B23,
+   notes/decisions-2026-11-24.md). Each purchase is its own record: an
+   item's first purchase stays where it always was, depot.bought[<id>]
+   (its key is the item's id), and any purchase of it after a sale back
+   is depot.buys[<id>@<time>] = { item, at, price }. A sale back is
+   depot.sold[<key>] = { item, at }: it names the purchase it ends (or
+   t:<trade id>:<item> for an item a trade brought in), so each copy is
+   sold back once, for half of the Depot's price of its grade, rounded
+   down, which is what that copy cost or was worth. Every refund is less
+   than what that copy cost, so buying and selling back again and again
+   only ever loses coins; and the latest event of an item (bought, traded
+   in or out, sold back) decides whether it is held, so an older record
+   from another device cannot bring a sold item back. */
+export const SELL_SHARE = 0.5;
+export const refundOf = (it) => (priceOf(it) == null ? 0 : Math.floor(priceOf(it) * SELL_SHARE));
+const atOf = (r) => (typeof obj(r).at === "string" ? r.at : "");
+export function purchasesOf(dep) {
+  const out = [];
+  for (const [id, r] of Object.entries(dep.bought)) if (itemById(id) && priceOf(itemById(id)) != null) out.push({ key: id, id, at: atOf(r), price: priceOf(itemById(id)) });
+  for (const [key, r] of Object.entries(dep.buys)) {
+    const id = obj(r).item;
+    if (typeof id !== "string" || key !== `${id}@${atOf(r)}` || !itemById(id) || priceOf(itemById(id)) == null) continue;
+    out.push({ key, id, at: atOf(r), price: priceOf(itemById(id)) });
+  }
+  return out;
+}
+/* The sales back that stand: each names a purchase (or a trade's copy)
+   of its own item, and is no earlier than it. */
+export function salesOf(dep) {
+  const buys = new Map(purchasesOf(dep).map((b) => [b.key, b]));
+  const out = [];
+  for (const [key, r] of Object.entries(dep.sold)) {
+    const at = atOf(r), item = obj(r).item;
+    if (!at || typeof item !== "string" || !itemById(item)) continue;
+    const b = buys.get(key);
+    if (b) { if (b.id === item && at >= b.at) out.push({ key, id: item, at, coins: Math.floor(b.price * SELL_SHARE) }); continue; }
+    const m = /^t:([A-Za-z0-9_-]{4,64}):([a-z0-9-]+)$/.exec(key);
+    const t = m && cleanTrade(m[1], dep.trades[m[1]]);
+    if (t && m[2] === item && t.in.includes(item) && at >= t.at) out.push({ key, id: item, at, coins: refundOf(itemById(item)) });
+  }
+  return out;
 }
 
 /* A trade as the profile keeps it, made whole: its time, the item ids
@@ -226,13 +269,14 @@ function heldOf(dep, earned = []) {
     const cur = last.get(id);
     if (!cur || at > cur.at || (at === cur.at && !inn)) last.set(id, { at, inn });
   };
-  for (const [id, b] of Object.entries(dep.bought)) see(id, typeof obj(b).at === "string" ? b.at : "", true);
+  for (const b of purchasesOf(dep)) see(b.id, b.at, true);
   for (const [tid, t] of Object.entries(dep.trades)) {
     const c = cleanTrade(tid, t);
     if (!c) continue;
     for (const id of c.in) see(id, c.at, true);
     for (const id of c.out) see(id, c.at, false);
   }
+  for (const x of salesOf(dep)) see(x.id, x.at, false);
   return new Set([...last].filter(([id, e]) => e.inn && itemById(id)).map(([id]) => id));
 }
 
@@ -310,18 +354,14 @@ export function ledgerOf(profile, now = new Date()) {
     drops.push({ day, coins: n, at: typeof r.at === "string" ? r.at : "" });
   }
   drops.sort((a, b) => (a.day < b.day ? -1 : 1));
-  const bought = [];
-  for (const [id, b] of Object.entries(dep.bought)) {
-    const it = itemById(id);
-    const price = it ? priceOf(it) : null;
-    if (price == null) continue;
-    bought.push({ id, price, at: typeof obj(b).at === "string" ? b.at : "" });
-  }
+  const bought = purchasesOf(dep).map((b) => ({ id: b.id, price: b.price, at: b.at, key: b.key }));
+  const sold = salesOf(dep);
   const traded = Object.entries(dep.trades).map(([tid, t]) => cleanTrade(tid, t)).filter(Boolean).reduce((a, t) => a + t.coins, 0);
   const earnedTotal = earned.reduce((a, e) => a + e.coins, 0) + drops.reduce((a, d) => a + d.coins, 0);
   const spentTotal = bought.reduce((a, b) => a + b.price, 0);
+  const soldTotal = sold.reduce((a, x) => a + x.coins, 0);
   const fresh = [...counted].filter((id) => !dep.banked[id] && idKind(id, today));
-  return { earned, drops, bought, earnedTotal, spentTotal, traded, balance: Math.max(0, earnedTotal - spentTotal + traded), fresh };
+  return { earned, drops, bought, sold, earnedTotal, spentTotal, soldTotal, traded, balance: Math.max(0, earnedTotal - spentTotal + traded + soldTotal), fresh };
 }
 
 export const owns = (profile, id) => heldOf(depotOf(profile), featsEarned(profile)).has(id);
@@ -351,8 +391,52 @@ export function buy(profile, id, now = new Date()) {
   if (l.balance < price) return { ok: false, reason: "short", profile, balance: l.balance, price };
   const dep = depotOf(profile);
   for (const f of l.fresh) dep.banked[f] = 1;
-  dep.bought[id] = { at: new Date(now).toISOString(), price };
+  withPurchase(dep, id, new Date(now).toISOString(), price);
   return { ok: true, reason: "", profile: { ...profile, depot: dep }, balance: l.balance - price, price };
+}
+/* A purchase into the record: the item's first in depot.bought, any
+   later one (after a sale back) in depot.buys. */
+export function withPurchase(dep, id, at, price) {
+  if (!dep.bought[id]) dep.bought[id] = { at, price };
+  else dep.buys[`${id}@${at}`] = { item: id, at, price };
+  return dep;
+}
+
+/* Can the item be sold back, and for what? { ok, key, coins, at } or
+   { ok: false, reason }: "not-owned"; "earned" (earned by a feat, never
+   sold in the Depot); "cooldown" (a trade brought it in under 24 hours
+   ago: `ready` is when it can go); "unknown". Listings and offers are
+   the account service's to check (POST /trade/sell). */
+const COOLDOWN_MS = 24 * 3600 * 1000;
+export function sellable(profile, id, now = new Date()) {
+  const it = itemById(id);
+  if (!it) return { ok: false, reason: "unknown" };
+  if (!owns(profile, id)) return { ok: false, reason: "not-owned" };
+  const dep = depotOf(profile);
+  /* The event that brought it in last: a purchase or a trade. */
+  let best = null;
+  for (const b of purchasesOf(dep)) if (b.id === id && (!best || b.at >= best.at)) best = { key: b.key, at: b.at, coins: Math.floor(b.price * SELL_SHARE) };
+  for (const [tid, t] of Object.entries(dep.trades)) {
+    const c = cleanTrade(tid, t);
+    if (c && c.in.includes(id) && (!best || c.at > best.at)) best = { key: `t:${tid}:${id}`, at: c.at, coins: refundOf(it), traded: true };
+  }
+  if (!best || FEATS[id] || PRICES[it.grade] == null) return { ok: false, reason: "earned" };
+  if (dep.sold[best.key]) return { ok: false, reason: "not-owned" };
+  if (best.traded && Date.parse(best.at) + COOLDOWN_MS > +new Date(now)) return { ok: false, reason: "cooldown", ready: new Date(Date.parse(best.at) + COOLDOWN_MS).toISOString() };
+  return { ok: true, key: best.key, coins: best.coins, at: best.at };
+}
+/* Sell an item back: { ok, profile, coins, balance } or { ok: false,
+   reason } as sellable says. The missions counted are banked in the same
+   write. What is worn is the caller's to take off. */
+export function sellBack(profile, id, now = new Date()) {
+  const s = sellable(profile, id, now);
+  if (!s.ok) return { ...s, profile };
+  const l = ledgerOf(profile, now);
+  const dep = depotOf(profile);
+  for (const f of l.fresh) dep.banked[f] = 1;
+  const at = new Date(Math.max(+new Date(now), Date.parse(s.at) || 0)).toISOString();
+  dep.sold[s.key] = { item: id, at };
+  return { ok: true, reason: "", profile: { ...profile, depot: dep }, coins: s.coins, balance: l.balance + s.coins };
 }
 
 /* ---------------------------------------------------------------- *
@@ -439,6 +523,26 @@ export function toggleWorn(worn, id, owned) {
   return { worn: cleanWorn([...rest, id], owned), removed: same };
 }
 
+/* Trying an item on (the owner's answers B11 to B14): the outfit as it
+   would be with `id` on, whether owned or not, by the wearing rules: it
+   takes the place of what is worn from its group, and a fifth piece of
+   gear takes the place of the last piece in the list. Nothing is saved.
+   { worn, replaced } (replaced: the ids it takes the place of). */
+export function tryOn(worn, id, owned) {
+  const it = itemById(id);
+  const now = cleanWorn(worn, owned);
+  if (!it || now.includes(id)) return { worn: now, replaced: [] };
+  const same = now.filter((x) => { const o = itemById(x); return o.slot === it.slot && (ONE_SLOTS.includes(it.slot) || (o.group || o.slot) === (it.group || it.slot)); });
+  let rest = now.filter((x) => !same.includes(x));
+  const replaced = [...same];
+  if (GEAR_SLOTS.includes(it.slot) && gearCount(rest) >= MAX_GEAR) {
+    const last = rest.filter((x) => GEAR_SLOTS.includes(itemById(x).slot)).pop();
+    rest = rest.filter((x) => x !== last);
+    replaced.push(last);
+  }
+  return { worn: cleanWorn([...rest, id], [...(owned || []), id]), replaced };
+}
+
 /* Kits: saved outfits, named, worn in one tap. */
 export const KITS_MAX = 6, KIT_NAME_MAX = 24;
 export function cleanKits(kits, owned) {
@@ -457,7 +561,7 @@ export function cleanKits(kits, owned) {
    day (the earlier run's). Idempotent, commutative and convergent. */
 export function mergeDepot(a, b) {
   const A = depotOf({ depot: a }), B = depotOf({ depot: b });
-  const out = { bought: {}, banked: {}, drops: {}, trades: {} };
+  const out = { bought: {}, buys: {}, sold: {}, banked: {}, drops: {}, trades: {} };
   for (const src of [A, B]) {
     /* A trade is the service's, the same on every device: kept once. */
     for (const [tid, t] of Object.entries(src.trades)) {
@@ -469,6 +573,13 @@ export function mergeDepot(a, b) {
       const at = typeof obj(r).at === "string" ? r.at : "";
       if (!cur || at < cur.at || (at === cur.at && Number(r.price) < cur.price)) out.bought[id] = { at, price: Number(obj(r).price) || 0 };
     }
+    /* A later purchase and a sale back are each their own record, kept
+       once; a sale seen twice keeps its earlier time. */
+    for (const [key, r] of Object.entries(src.buys)) if (!out.buys[key]) out.buys[key] = { item: obj(r).item, at: atOf(r), price: Number(obj(r).price) || 0 };
+    for (const [key, r] of Object.entries(src.sold)) {
+      const cur = out.sold[key], at = atOf(r);
+      if (!cur || (at && at < cur.at)) out.sold[key] = { item: obj(r).item, at };
+    }
     for (const id of Object.keys(src.banked)) out.banked[id] = 1;
     for (const [day, r] of Object.entries(src.drops)) {
       const cur = out.drops[day];
@@ -479,6 +590,6 @@ export function mergeDepot(a, b) {
   }
   return out;
 }
-export const emptyDepot = (d) => { const x = depotOf({ depot: d }); return !Object.keys(x.bought).length && !Object.keys(x.banked).length && !Object.keys(x.drops).length && !Object.keys(x.trades).length; };
+export const emptyDepot = (d) => { const x = depotOf({ depot: d }); return !Object.keys(x.bought).length && !Object.keys(x.buys).length && !Object.keys(x.sold).length && !Object.keys(x.banked).length && !Object.keys(x.drops).length && !Object.keys(x.trades).length; };
 
 export { KINDS };
