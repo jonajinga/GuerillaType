@@ -18,7 +18,7 @@
   font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.2;text-decoration:none;white-space:nowrap;
 }
 .pin-chip .icon{flex:none;width:16px;height:16px;color:var(--fg-2)}
-.pin-chip__label{overflow:hidden;text-overflow:ellipsis}
+.pin-chip__label{min-width:0;overflow-wrap:anywhere}
 .pin-chip--recent{border-style:dashed;color:var(--fg-1)}
 .pin-chip:hover,.pin-chip:focus-visible{background:var(--bg-2)}
 .pin-chip[aria-current="page"]{border-color:var(--accent)}
@@ -31,7 +31,7 @@
    Unpin follow it, 44 px each. */
 .pinned-row{gap:var(--space-1)}
 .pinned-row__open{flex:1;min-width:0;display:flex;align-items:center;gap:var(--space-2);min-height:44px;color:inherit;text-decoration:none}
-.pinned-row__open .glist__label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pinned-row__open .glist__label{overflow-wrap:anywhere}
 .pinned-row__open:hover .glist__label,.pinned-row__open:focus-visible .glist__label{text-decoration:underline}
 .pinned-row .btn--icon[disabled]{opacity:.35;cursor:default}
 .pinned-row[data-dragging]{opacity:.5}

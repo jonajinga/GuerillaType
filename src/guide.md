@@ -22,6 +22,16 @@ cta:
     line under the title says what it is. -#}
 <p class="guide-lede">How to use everything on the site.</p>
 
+{#- Take the tour, a row at the top (release 204, the owner, November 28,
+    2026: it left the foot of Settings). -#}
+<div class="glist guide-tour">
+  <div class="glist__group">
+    <ul class="glist__rows">
+      <li><a class="glist__row" href="/?tour" data-tour-start><span class="glist__icon">{% inlineSvg "compass" %}</span><span class="glist__label">Take the tour</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+    </ul>
+  </div>
+</div>
+
 <div class="guide-search">
   <span class="guide-search__icon" aria-hidden="true">{% inlineSvg "search" %}</span>
   <input

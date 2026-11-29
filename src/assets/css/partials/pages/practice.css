@@ -265,7 +265,7 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .mode-list__rows li + li{border-top:1px solid var(--rule-soft)}
 .mode-list__row{display:flex;align-items:center;gap:var(--space-2);width:100%;height:44px;padding:0 var(--space-3);border:0;background:none;color:var(--fg-0);font:inherit;font-size:var(--fs-300);text-align:left;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .mode-list__row:active{background:var(--bg-2)}
-.mode-list__name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mode-list__name{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .mode-list__row .icon{flex:none;width:18px;height:18px;color:var(--accent);visibility:hidden}
 .mode-list__row[aria-current="true"] .icon{visibility:visible}
 .mode-sheet__foot{flex:none;padding:var(--space-3) max(var(--space-4), env(safe-area-inset-right)) var(--space-4) max(var(--space-4), env(safe-area-inset-left))}
@@ -459,3 +459,36 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 /* Pi Day (March 14, the person's own date): one quiet line under the
    home page's test, shown by the line of script beside it. */
 .pi-day-line{margin:var(--space-4) auto 0;max-width:var(--content-max, 72rem);padding:0 var(--space-4);text-align:center;font-size:var(--fs-200);color:var(--fg-2)}
+
+/* A cursor from the Supply Depot (release 195; pages/practice-boot.js,
+   paintDepotCursor): its drawing, a cell 24 by 48 with the text's
+   baseline at 38, set over the gap as the shapes are, in place of every
+   shape's own; a tracer is drawn behind the letter. Each drawing fills
+   its cell to a different height (the owner, November 29, 2026: the
+   brass cursor was not tall enough), so the page measures the drawing
+   once and sets --dc-k (the cell over the drawing) and
+   --dc-t (the drawing's top in the cell), and the drawing spans
+   the plain line cursor's height (--dc-s) from its top
+   (--dc-y). Three classes, so a phone's own margin for the bar
+   cursors (components/typing-surface.css) never takes this one's place. */
+.tt-stage[data-depot-cursor] .tt-caret.tt-caret.tt-caret{--dc-h:calc(var(--dc-s,1.2em) * var(--dc-k,1.1));width:calc(var(--dc-h) / 2);height:var(--dc-h);margin-top:calc(var(--dc-y,0em) - var(--dc-h) * var(--dc-t,.1515));translate:-50% 0;background:var(--tt-cursor-img) center/contain no-repeat;border:0;box-shadow:none;outline:0;border-radius:0}
+.tt-stage[data-depot-cursor-behind] .tt-caret.tt-caret{z-index:-1}
+/* On a phone the plain bar cursor is 1.05em tall, and under 480 px it
+   sits .22em lower in a short text (components/typing-surface.css). */
+@media (max-width:639.98px){.tt-stage{--dc-s:1.05em}}
+@media (max-width:479.98px){.tt-text:not(.tt-text--full):not(.tt-text--reader){--dc-y:.22em}}
+
+/* The results card's letters block (release 201), drawn only by the
+   typing test on / and /practice/: here rather than in global.css,
+   which was over its 44 KB cap once 201 to 210 came together. */
+.results--run #tt-letters-card{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);margin:0 0 var(--space-3);padding:0;background:transparent;text-align:center}
+.results--run #tt-letters-card .results__letters-title{margin:0;font-size:var(--fs-300)}
+.results--run #tt-letters-card .letter-strip--card{display:grid;grid-template-columns:repeat(var(--cols,13),minmax(0,1fr));gap:4px;width:100%;max-width:calc(var(--cols,13) * 34px)}
+.results--run #tt-letters-card .letter-strip__key{position:relative;min-width:0;padding:0;justify-content:center;height:28px;font-size:var(--fs-200);line-height:1}
+.results--run #tt-letters-card .letter-strip__bar{position:absolute;left:4px;right:4px;bottom:3px;width:auto;min-width:0;height:2px}
+.results--run #tt-letters-card .letter-strip__ch{display:block}
+.results__letters-line{margin:0;max-width:44ch;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);text-align:center}
+@media (max-width:639.98px) and (max-height:700px){
+  .results--run #tt-letters-card{gap:var(--space-1);margin-bottom:var(--space-2)}
+  .results--run #tt-letters-card .letter-strip__key{height:24px}
+}

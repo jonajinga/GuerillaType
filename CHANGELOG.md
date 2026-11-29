@@ -17,6 +17,59 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 210: Word chain knows everyday words (2026-11-29)
+
+The owner, November 29, 2026: Word chain refused "eagle".
+
+- src/data/quiz/chain-words.json grows from 22,620 words to 134,070. scripts/build-chain-words.mjs now reads every headword of Webster's 1913 (src/content/dictionary/webster-1913.txt, the lines all in capitals, several joined by "; "), keeps the headwords Dictionary mode keeps (none of the old words is lost), and adds the words of English 1k, 5k, 10k, 20k and 50k, English, every word, advanced, uncommon, long, and the nine field lists, all through chainWordsFrom and the word filter. No form is made by rule. The file names its sources and is shared under CC BY-SA 4.0, as English, every word is.
+- Every letter now starts a word, x included (143 words), so a word ending in x no longer ends the chain. START_LETTERS is unchanged, since a ticket's seed picks from it.
+- check-quizzes holds 630 everyday words (animals, foods, family, the body, colors, verbs and past tenses, plurals, numbers, newer words) as counted and 61 non-words and misspellings as refused. internet and wifi are in no source and are not listed.
+- A refused word that is not in the list says "Not counted: <word> is not in the word list." with a link, Suggest it, to the Dead Drop's idea in a new tab, with `Add "<word>" to Word chain's words.` filled in. The Dead Drop reads the new ?idea= into the idea box (contact-boot.js; check-contact covers it).
+- The results card of a chain credits Webster's, wordfreq and Tatoeba with their licenses, as a word list's card does, and links a new line on /license/ (#word-chain), under English, every word.
+- The guide's Word chain section, the page's lines ("Any word in the word list counts.") and quizPages' count line say what the list now holds.
+- The account service builds its Set of the chain's words the first time a chain is checked, not at start (src/lb/games.ts). Its bundle grows from 3,972 KiB (1,161 KiB gzipped) to 5,155 KiB (1,483 KiB gzipped). Chains already on the board keep the count they were given; nothing plays them again.
+
+## Release 209: nothing cut off (2026-11-29)
+
+The owner's standing rule of November 29, 2026 (CLAUDE.md): text is never cut off.
+
+- 49 rules in src/assets/css that ended words in an ellipsis or a line clamp now wrap them: list rows and their values (grouped-list's `.glist__value`), the test's title, the back link, the out-of-focus note, the mode picker's names, pins, search results, Wikipedia's extract, shelves' titles and lines, the library's rows and collections, the contents, community stats, the leaderboard's names, Today, people lists, pop-up buttons, open duels, cover titles, Your quarters, the keys column, Next up, a day's runs, Daily challenges, the mode list, the virtual keyboard's name, the desk, and the totals.
+- Kept: the two chapter selects (a native select cannot wrap; its open list shows every name whole), and, until their own releases land, the test's caption and the picture menu's card.
+- New gate `npm run no-ellipsis` (scripts/check-no-ellipsis.mjs), node only: fails on text-overflow:ellipsis or a line-clamp outside its allowlist, each entry with its reason, and on an allowlisted rule that no longer exists.
+- check-quarters G now asks that every label, value, button and caption at 360 px shows all its words, in place of one line each.
+- check-desk's rows, bars and tiles: whole words and 44 px, in place of one line cut with an ellipsis (the owner's choice of November 28, replaced by the rule of November 29).
+
+## Release 208: Quarters in the Supply Depot (2026-11-29)
+
+From the owner's phone screenshots of November 29, 2026.
+
+- The Supply Depot sells everything for quarters under a Quarters heading beside Gear: Kinds, Styles, and a section a place (Trophy shelf to Yard), each a shelf of the Gear's own look with its count on sale, cards with the drawing, the name, the price or Owned, and Buy; the earned kinds and the earned style wait under See all with the achievement. A card or its Buy opens the one confirmation, with the drawing larger, the grade and the price. The "Your quarters, 75 things" row and its sheet are gone; a plain Your quarters row links to the page. pages/depot-quarters.js says what the sections hold and draws them as they open; depot-page.js draws every section with one sectionHtml. Prices come only from engine/quarters.js priceOfKey; purchases from social/my-quarters.js or, with the Trading Post holding the coins, buyQuartersHere.
+- Your quarters buys nothing but steps now. The Kind and Outside sheets show each kind or style with a small drawing (art/quarters kinds, at the person's step) and its whole name, which wraps; one not owned links to its Depot section (/you/depot/#depot-sec-q-kind), and the place sheets link to theirs. Its own confirmation dialog is gone.
+- Every card on a Depot shelf is the tallest card's height, the price and Buy pinned to the bottom.
+- Neck gear on the head cut hangs centered under the jaw (lib/og/outfit-core.js neckShift: pendants 60 units left, medals 58, the collar 26, scarves and bandoliers 18); check-depot-fit's neck rule asks for the middle within 16 of x 342.
+- A Depot cursor's drawing is measured once per wear and theme (its image drawn on a canvas, the first and last inked rows read; getBBox needed layout the hidden page did not have) and sized so the drawing spans the plain line cursor's height from its top, 1.2em, or 1.05em on a phone (pages/practice.css, --dc-k and --dc-t; the Depot cursor's rules moved there from global.css, whose 44 KB cap the merge with release 205 had reached).
+
+## Arrows on the story shelves (2026-11-29)
+
+- The shelf at the top of Short stories and Plays (partials/kind-front.njk) now has the Back and More arrows on a computer. They were wired only by the Library's own shelves; the code moves to util/shelf-arrows.js, which both use.
+## Release 207: The caption under the text is never cut off (2026-11-29)
+
+The owner, November 29, 2026, from a phone screenshot of Dictionary mode at 390 px whose caption read "A word you mi…   from Webster's Revised Unabrid…": "the meta text at the bottom here should never be cut off, perhaps place those on separate lines?" This replaces the answer of 14 November that let caption parts end in an ellipsis.
+
+- `.tt-caption` (typing-surface.css) wraps: parts stay side by side when they fit, a part that does not fit moves to a line of its own, and a part longer than the line wraps within itself (`overflow-wrap:anywhere`). No `nowrap`, no hidden overflow, no ellipsis, in every mode. The `:has()` rule that let some captions wrap folds into the general rule.
+- The caption sits under the text, so a caption of two or three lines on a phone never moves the text.
+- A line that only just fits could break in the stand-in font and join again when Inter arrives, which counted as a layout shift (0.0134 on Dictionary at 390 px, over the gates' 0.01). On a visit before Inter's latin regular face has loaded, a small script under `#tt-caption` (typing-shell.njk) keeps the caption unseen (`data-wait`, `visibility:hidden`) until it has, three seconds at most. A repeat visit, with the font cached, shows it at once.
+## Release 206: Coins for achievements (2026-11-29)
+
+Plans/coins.md, C1 (owner, November 29, 2026).
+
+- Every achievement pays 10 GuerillaCoin, once (`ach:<id>` in the Depot ledger, engine/depot.js), back pay included. The catalog's ids come from the new generated `engine/achievement-ids.js` (scripts/achievement-ids.mjs, checked by `check-depot` and `check-achievements`), so depot.js does not load the 277 KB achievements module. An old alias pays for the id it points to; a made-up id pays nothing.
+- Trading Post: the service credits `ach:` ids at 10 with no period check, each once, never the browser's amount; the import plan takes them. trade-sync sends missions the service can still credit, then achievements, inside the 2,000 ids it reads, and reports again (three times at most) while the 400-a-call limit leaves some uncredited.
+- Missions: a new task, `ranked` (ranked runs, duels and races, counted from the new sparse `day.ranked`, added when a run of the "ranked" context is saved and summed by sync from today). Two new weekly and two new monthly missions, each ranked task naming an equal (`instead`) shown when accounts are off or nobody is signed in. Both tasks of a pair always count, so ids, rewards and the ledger are the same for everyone; a hidden task met takes its equal's place as Done. Eras keep every past pick the same (weekly from 2026-11-30, monthly from 2026-12; 1,277 periods compared).
+- Every task needed (owner, November 29, 2026: "Make both required", and "Same for this week and this month and this year"): a mission is done only when all its tasks are, a task and its equal counting as one. `ALL_FROM` in engine/missions.js starts the rule with today's day, this week (November 23), this month and this year; every period before keeps "any one task". A mission already in `depot.banked` stays done and paid, so no coin is taken back. Missions says "Do all of these", tasks join with "and", and the page's help and the Field Manual say so. Task sizes and rewards unchanged.
+- Runs that count (owner, November 29, 2026): toward a mission task (runs, mode, acc, usual, kinds, ranked) or an achievement of runs, a run counts only if it lasted 15 seconds, typed 50 characters, or finished a whole text. The rule is `countsAsRun` in the new engine/run-counts.js, which also holds the personal-best minimum (test-rules.js re-exports it as MIN_BEST_SECONDS and MIN_BEST_WORDS, so the three cannot drift), shared by missions.js (as `countsForMissions`, from the same start dates as every-task) and achievements.js. A run now records `end: 1` when it finished a text of a published-text mode (quote, idiom, poem, dictionary entry and the rest; not timed or word tests, your own texts or generated modes). Counts of runs that a profile only keeps as totals subtract the new sparse `short` (runs too short) on each day and hour, and `lifetime.shortRuns`. These are summed by sync, so every count held before release 206 stands. Mission "runs" counts the runs themselves while a day's runs are all kept. Achievements: `runList` is now the runs that count, so every one that tests or counts single runs gets the rule; `speedRuns` (fairSpeed), the hat trick, `libChars`, the content `run:` checks, and those of time, characters and days are as they were. Run-count tiers read lifetime.sessions less shortRuns; day-runs-25 and -100 and runs-morning, -afternoon, -evening and -night-50 subtract `short`. Nothing earned is taken away.
+- Words: the Depot, its Earning help, the Field Manual's GuerillaCoin section, and the "short" messages name achievements. Prices unchanged.
+
 ## Release 205: Your menu, full screen on a phone (2026-11-29)
 
 The owner's requests of November 29, 2026.
@@ -27,12 +80,37 @@ The owner's requests of November 29, 2026.
 - The owner's account uses the same picture as everyone else. The account service no longer sends the beret ("owner") for OWNER_ACCOUNT anywhere (People, the feed, the Field Post, groups, books together, partners, the public page, the leaderboards); the owner's own pages show the picture the owner chose with what it wears from the Supply Depot, and the picture nudge on the results card. The welcome dispatch's P.S. shows the owner's own picture where the new account may see it. ownerPictureId and the owner's line on /you/picture/ are gone; parseServedPicture and ownerSvg still draw an "owner" id cached before this. `owner: true` in /auth/me stays.
 - The owner's Desk row in the menu is a Desk section of its own after Gear, titled Desk, with Today (/desk/) and Messages (/desk/#messages, with the count of new messages). It was a copy of the Dispatches row in Yours that read "Desk" beside a second "Dispatches". The section page /menu/you/ keeps its Desk row.
 
+## Release 204: Standard text sizes, more contrast, finer icons (2026-11-29)
+
+The owner approved the design of November 28, 2026 ("go with all Apple's scale and iOS text size followed, contrast as drawn, icons 1.75"), and asked that the default Light and Dark be the high-contrast look.
+
+- Type scale: tokens.css takes Apple's sizes (11 caption 2, 12, 13, 15, 16, 17 body, 20, 22, 28, 34); --fs-50 is new for ticks and counts. On iOS the root takes the system body size, so Text Size scales the site.
+- Light and Dark: muted text is nearly the body color, rule-soft and rule show, and quiet buttons have a solid fill.
+- Every .icon is drawn at stroke 1.75.
+- Decorative arrows are gone from labels; a link to another site gets a small external-link icon.
+- Take the tour is a row at the top of the Field Manual, no longer at the foot of Settings. The phone menu it was to sit in beside the Field Manual went with release 200 (your picture's menu), so it has no row there.
+- The type scale reaches every page through the --fs tokens, the picture menu, the Supply Depot, Quarters, Friends and Discover among them.
 ## Release 203: Friends, Discover and open duels (2026-11-29)
 
 - Accounts only. Friends opens on your friends (picture, rank, a line from what they shared, Duel; Send a phrase and More from 900 px), with Friends, Activity and Requests as a segmented control. Following, Followers and Blocked are rows at its foot that open People's lists; People stays as it was.
 - New Discover page (/you/friends/discover/): suggestions by reason (friends in common, duels and races, camps, speed this week, a book read together), Add friend sending a request, and a pop-up filter on a computer. Service: GET /friends/discover, with the `discover` opt-out (starts on).
 - /d/ lists open duels (GET /duels/open), newest first, with All, Near my speed, Friends and Any test; the maker's own duels show as one line with Copy link. New opt-out `open_duels_listed` and a per-duel switch (migration 0075, `open_duel_unlisted`).
 - Privacy page, notes/defaults.md and TODO.md section 5 updated.
+
+## Release 202: Leaderboards and Ranked runs, redesigned (2026-11-29)
+
+The owner approved the designs on November 28, 2026. Leaderboards no longer lists about sixty boards as rows: it opens on a board (This week, 60 seconds, in the word list chosen last), under one line with the reset time and This week or All time, and one line of three pop-up buttons (kind, length or board, word list). The board is the top five, a gap, and your own row; the gap shows the places near you, and Show the top 100 opens the rest. Games and Endless lead to their own pages. Filters, Pin and More sit under the board. Every old address of a board opens it. Ranked runs is a standing line (rating, place this week, best this week), three cards (Daily, Weekly challenge, Text of the year), a Test and Length choice with Punctuation and numbers on 60 seconds, and one button that names the choice.
+
+## Release 201: Who typed it, time, and coins on the results card (2026-11-29)
+
+The owner's approval of November 28, 2026 (the design's results card plate), and: "guerillacoin should always use my guerillacoin logo instead of text".
+
+- Signed in (accounts build), the card's first line is the person: picture, codename, rank with its insignia, and the flag when one is worn (social/run-who.js).
+- The three numbers are accuracy, raw speed and time; Mistakes is the first row of More about this run. The time typed today stays in Details.
+- A run that raises the coin balance (a mission, a campaign or a drop) shows one line, the coin drawing, "+N" and the reason, animated with anime.js (fx/coin-line.js); still with reduced motion. Both builds.
+- A new personal best (your picture and "New personal best", or what the line says for another best) has a line of its own above the test's name, both over the speed, in the page's order; with no best, the name stands alone.
+- Every amount of coins shows the drawing named GuerillaCoin: the Depot's purse and prices, the Trading Post, the supply drop line, the results card.
+- Letter practice's block is one centered block (title, every letter in rows of equal length, one short line); the Each letter toggle is the Letters row of More about this run.
 
 ## Release 200: Your picture opens your menu (2026-11-29)
 

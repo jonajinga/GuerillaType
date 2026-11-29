@@ -1,22 +1,33 @@
 ---
 layout: layouts/base.njk
 title: "Ranked runs"
-description: "Ranked runs, each one tap from its start: timed tests, word tests, quotes, the daily and weekly texts, the text of the year, punctuation and numbers, and code."
+description: "Ranked runs: the daily and weekly texts and the text of the year, then a timed test, a word test, a quote or code, each started with one button."
 pageSlug: ranked
 ---
 {#
-  Ranked runs (plans/quiet.md, section 7, answer 3, and the owner's
-  "More ranked runs" of 14 November 2026): Compete's one row for the
-  ranked runs opens this grouped list, Time, Words, Texts and Other.
-  Built only with accounts (ranked.11tydata.js), and painted by
-  assets/js/pages/ranked-boot.js.
+  Ranked runs (plans/quiet.md, section 7, answer 3; the owner's "More
+  ranked runs" of 14 November 2026; redesigned in release 202 with the
+  owner's approval of November 28, 2026). Compete's one row for the
+  ranked runs opens this page. Built only with accounts
+  (ranked.11tydata.js), and painted by assets/js/pages/ranked-boot.js.
 
-  A row is the run: a tap opens /practice/?ranked=<board>, and the run
-  begins there at once. Its value is your best and your place, signed
-  in; the daily and weekly rows say when their boards reset. The boards
-  themselves are on the leaderboards page, where the test is chosen in
-  Filters. The rules of a ranked run are in the guide, behind the
-  information button.
+  At the top, signed in, one line of three figures: your rating's tier,
+  your place this week on the board chosen below, and your best speed
+  this week; a figure the service cannot give is left out. Then the three
+  runs everyone types the same, each a card that starts it: the Daily,
+  the Weekly challenge and the Text of the year. Then one grouped list
+  of choices, the test, its length (for code, the language), and, where
+  a ranked run offers it, punctuation and numbers; and one large button
+  that names the choice. Signed out the button is Sign in, and a line
+  says a ranked run needs an account.
+
+  Every run there is is one choice here: the six timed lengths, the six
+  word counts, the three quote lengths, each code word list, and 60
+  seconds with punctuation and numbers, with the Daily, the Weekly
+  challenge and the Text of the year as cards. A run begins at
+  /practice/?ranked=<board>, at once. The boards themselves are on the
+  leaderboards page. The rules of a ranked run are in the guide, behind
+  the information button.
 #}
 <div class="ranked" data-ranked>
   <header class="page-title ap-title cp-title">
@@ -26,37 +37,39 @@ pageSlug: ranked
       <a class="info-btn" href="/guide/#ranked-runs" aria-label="How ranked runs work">{% inlineSvg "info" %}</a>
     </div>
   </header>
-  {#- The Apple way (family E): the main thing first, large. Today's
-      text is the one run everyone types the same each day; the card
-      starts it, says when it resets, and, signed in, your best on it
-      today. Its row stays in Texts. -#}
   <div class="cp-stack">
-  <section class="cp-hero ranked-hero" aria-labelledby="ranked-hero-name">
-    <p class="cp-hero__label">Today's text, the same for everyone</p>
-    <h2 class="cp-hero__big cp-hero__big--name" id="ranked-hero-name">Daily 50 words</h2>
-    <p class="cp-hero__line" id="ranked-hero-reset" hidden></p>
-    <p class="cp-hero__line" id="ranked-hero-mine" hidden></p>
-    <p class="cp-hero__action"><a class="btn btn--primary" id="ranked-hero-go" href="/practice/?ranked=daily">Type today's text</a></p>
-  </section>
-  <div class="glist">
-    {%- for g in rankedTests %}
-    <div class="glist__group">
-      <h2 class="glist__title" id="ranked-{{ g.group | lower }}">{{ g.group }}</h2>
-      <ul class="glist__rows" aria-labelledby="ranked-{{ g.group | lower }}">
-        {%- for r in g.tests %}
-        <li>
-          <a class="glist__row ranked__row ranked__run" id="ranked-{{ r[0] }}" data-ranked-row="{{ r[0] }}" href="/practice/?ranked={{ r[0] }}">
-            <span class="glist__label"><span data-ranked-name>{{ r[1] }}</span>{% if r[0] == "daily" or r[0] == "weekly" %}<span class="glist__sub" data-ranked-reset hidden></span>{% endif %}</span>
-            <span class="glist__value" data-ranked-value hidden></span>
-          </a>
-        </li>
-        {%- endfor %}
-      </ul>
-    </div>
+  {#- Your standing, signed in: three figures, each only when the
+      service gave it. -#}
+  <dl class="rk-standing" id="ranked-standing" hidden>
+    <div hidden data-stand="rating"><dt>Rating</dt><dd></dd></div>
+    <div hidden data-stand="place"><dt>Place this week</dt><dd></dd></div>
+    <div hidden data-stand="best"><dt>Best this week</dt><dd></dd></div>
+  </dl>
+  {#- The runs everyone types the same: a card starts each. -#}
+  <div class="rk-trio">
+    {%- for r in [["daily", "Daily", "Daily 50 words"], ["weekly", "Weekly", "Weekly challenge"], ["year", "Year", "Text of the year"]] %}
+    <a class="rk-shared ranked__run" id="ranked-{{ r[0] }}" data-ranked-row="{{ r[0] }}" href="/practice/?ranked={{ r[0] }}">
+      <span class="rk-shared__top"><span>{{ r[1] }}</span><span class="rk-shared__reset" data-ranked-reset hidden></span></span>
+      <b class="rk-shared__name" data-ranked-name>{{ r[2] }}</b>
+      <span class="rk-shared__go"><span data-ranked-go>Start</span>{% inlineSvg "chevron-right" %}</span>
+    </a>
     {%- endfor %}
-    {#- Signed out, a tap still opens the run, which says the same and
-        offers Sign in; this line saves the tap. -#}
-    <p class="glist__footnote" id="ranked-signed-out" hidden>A ranked run needs an account. <a href="/you/account/">Sign in</a></p>
+  </div>
+  {#- The choice: the test, its length, punctuation and numbers. -#}
+  <div class="glist rk-choice">
+    <div class="glist__group">
+      <div class="glist__rows">
+        <div class="glist__row"><span class="glist__label">Test</span><label class="pop"><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select id="ranked-test" aria-label="Test"></select></label></div>
+        <div class="glist__row"><span class="glist__label" id="ranked-length-name">Length</span><label class="pop"><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select id="ranked-length" aria-labelledby="ranked-length-name"></select></label></div>
+        <label class="glist__row" id="ranked-pn-row" hidden><span class="glist__label" id="ranked-pn-name">Punctuation and numbers</span><span class="switch"><input type="checkbox" id="ranked-pn" aria-labelledby="ranked-pn-name"><span class="switch__track"></span></span></label>
+      </div>
+    </div>
+  </div>
+  <div class="rk-start">
+    <a class="btn btn--primary rk-start__go" id="ranked-start" href="/practice/?ranked=time-60">Start a ranked 60 seconds</a>
+    <p class="rk-start__note" id="ranked-lang-note" hidden></p>
+    {#- Signed out, the button is Sign in, and this line says why. -#}
+    <p class="glist__footnote" id="ranked-signed-out" hidden>A ranked run needs an account.</p>
   </div>
   </div>
 </div>

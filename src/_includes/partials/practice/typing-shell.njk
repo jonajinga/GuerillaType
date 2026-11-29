@@ -495,6 +495,36 @@
        it never moves the text. practice-boot.js (renderCaption) fills it
        after each test, and the early script below fills it first. #}
     <p id="tt-caption" class="tt-caption" hidden></p>
+    {#- Since the caption wraps rather than cut a part short (the owner,
+        November 29, 2026), a line that only just fits could break in the
+        stand-in font and join again when the site's font arrives, which
+        moves its words. So on a visit before Inter (latin, regular) is
+        here, the caption waits unseen until it is, three seconds at most.
+        The face is looked for each frame because the stylesheet's faces
+        join document.fonts only once styles are worked out. -#}
+    <script>{% minscript %}
+    (function () {
+      var c = document.getElementById("tt-caption"), f = document.fonts;
+      if (!c || !f) return;
+      var face = function () {
+        var w;
+        f.forEach(function (x) { if (!w && /Inter GT/.test(x.family) && x.weight == "400" && x.style == "normal" && /^U\+0-FF,/i.test(x.unicodeRange)) w = x; });
+        return w;
+      };
+      var w = face(), t0 = Date.now();
+      if (w && w.status == "loaded") return;
+      c.setAttribute("data-wait", "");
+      var go = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { c.removeAttribute("data-wait"); }); }); };
+      var look = function () {
+        var v = face();
+        if (v) v.load().then(go, go);
+        else if (Date.now() - t0 < 3000) requestAnimationFrame(look);
+        else go();
+      };
+      setTimeout(go, 3000);
+      requestAnimationFrame(look);
+    })();
+    {% endminscript %}</script>
     {#- Endurance (pages/endurance-run.js; release 25): the last minute's
         split, in a line whose room is kept from the first paint. -#}
     <script>if(/[?&]endurance=1(&|$)/.test(location.search))document.documentElement.setAttribute("data-endurance","")</script>

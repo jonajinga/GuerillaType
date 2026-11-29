@@ -2,7 +2,7 @@
   "page": "/privacy/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 46, "first": 8, "screens": 2.9, "tabs": 4 },
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 46, "first": 9, "screens": 2.9, "tabs": 4 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 95, "first": 18, "screens": 2.3 }
   },
   "on": {

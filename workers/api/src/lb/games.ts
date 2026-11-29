@@ -50,11 +50,14 @@ const MAX_SUBMIT_BYTES = 384 * 1024;
 const BOARD_SIZE = 100;
 const DAILY_KEEP_MS = 3 * 24 * 60 * 60 * 1000;
 
+/* Word chain: its words (134,000 since release 210), the same file the
+   page fetches, made into a Set the first time a chain is checked, so a
+   start of the Worker that checks none does not pay for it. */
+let chainWords: Set<string> | null = null;
 const POOLS = {
   ciphers: cipherPool(PROVERBS),
   golfShort: golfShortPool(PROVERBS),
-  /* Word chain: the dictionary's words, the same file the page fetches. */
-  chainWords: wordSet(CHAIN_WORDS),
+  get chainWords() { return (chainWords ??= wordSet(CHAIN_WORDS)); },
 };
 
 const CREATE = [

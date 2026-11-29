@@ -5,3 +5,7 @@
      typing input, which used to swallow Tab. It sits right after the
      text and takes its place while it shows (test-bar.css). #}
   <div id="tt-results" class="results results--run" tabindex="-1" hidden></div>
+{# The coin drawing, art/depot/items/coin.svg, for the card's coin line
+   (fx/coin-line.js copies it, with new ids, when a run earns coins). A
+   template: it draws nothing and takes no room in the page. #}
+<template id="tt-coin-mark">{{ depotArt.coin(20) | safe }}</template>

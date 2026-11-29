@@ -32,7 +32,7 @@ For the owner, by hand: delete these branches on GitHub (the Branches page, or `
 
 ## Next: GuerillaCoin from achievements, challenges and leaderboards (29 November 2026)
 
-The owner agreed to every recommendation on November 29, 2026 ([plans/coins.md](plans/coins.md)). Achievements pay 10 coins once each, with back pay; prices stay as they are; games, duels, races and ranked runs pay only through missions, with an equal mission when there is no account; a place on a board earns a season badge and title, never coins. C1 is release 206; C2 follows the dictionary page.
+The owner agreed to every recommendation on November 29, 2026 ([plans/coins.md](plans/coins.md)). Achievements pay 10 coins once each, with back pay; prices stay as they are; games, duels, races and ranked runs pay only through missions, with an equal mission when there is no account; a place on a board earns a season badge and title, never coins. C1 shipped as release 206 on November 29, 2026; C2 (season honors) follows the dictionary page and needs accounts.
 
 ## Next: a page's lede goes in its i box (29 November 2026)
 

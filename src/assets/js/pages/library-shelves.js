@@ -23,6 +23,7 @@
    book to draw. */
 
 import { getActive } from "../profiles.js";
+import { arrowsFor } from "../util/shelf-arrows.js";
 
 export const SHOWN = 12;
 
@@ -79,42 +80,13 @@ async function fillReading(section, books) {
     return cardHtml({ slug, title, cover: coverOf(slug), line: pct ? `${pct}% typed` : "Started" });
   }).join("");
   section.hidden = false;
-  if (FINE && FINE.matches) arrowsFor(section);
-}
-
-/* ── the arrows ───────────────────────────────────────────────────── */
-const FINE = typeof matchMedia === "function" ? matchMedia("(hover: hover) and (pointer: fine)") : null;
-function arrowsFor(section) {
-  const box = section.querySelector("[data-shelf-arrows]");
-  const row = section.querySelector("[data-shelf-row]");
-  if (!box || !row) return;
-  const [back, more] = box.querySelectorAll("[data-shelf-step]");
-  const set = () => {
-    const room = row.scrollWidth - row.clientWidth;
-    back.disabled = row.scrollLeft <= 1;
-    more.disabled = row.scrollLeft >= room - 1;
-    box.hidden = room <= 1;
-  };
-  if (!box.dataset.wired) {
-    box.dataset.wired = "";
-    box.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-shelf-step]");
-      if (!b || b.disabled) return;
-      const card = row.querySelector(".shelf__item");
-      const step = card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(row).columnGap || "0") : 160;
-      const n = Math.max(1, Math.floor((row.clientWidth + 1) / step));
-      row.scrollBy({ left: Number(b.dataset.shelfStep) * n * step });
-    });
-    row.addEventListener("scroll", () => requestAnimationFrame(set), { passive: true });
-    addEventListener("resize", set, { passive: true });
-  }
-  set();
+  arrowsFor(section);
 }
 
 /* ── the front ────────────────────────────────────────────────────── */
 export function mountShelves(front, data) {
   if (!front) return { busy() {}, refresh() {} };
-  if (FINE && FINE.matches) for (const s of front.querySelectorAll(".shelf")) if (!s.hidden) arrowsFor(s);
+  for (const s of front.querySelectorAll(".shelf")) if (!s.hidden) arrowsFor(s);
   /* A card the keyboard reaches is brought wholly into view, with room
      for its ring: the browser leaves one that shows in part where it is. */
   front.addEventListener("focusin", (e) => {
@@ -138,6 +110,6 @@ export function mountShelves(front, data) {
     },
     /* A row filled again (Recommended for you): its arrows are read
        again. */
-    refresh(section) { if (FINE && FINE.matches && section) arrowsFor(section); },
+    refresh(section) { arrowsFor(section); },
   };
 }

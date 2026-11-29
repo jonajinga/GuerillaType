@@ -30,6 +30,7 @@ import { byName, flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { wireOpens } from "../util/opens.js";
+import { mountQuarters } from "./depot-quarters.js";
 
 wireOpens();
 
@@ -134,7 +135,7 @@ function cardHtml(it, p, worn) {
   const label = it.country ? flagOfText(it.country).replace(/^./, (c) => c.toUpperCase()) : it.name;
   const season = it.season ? `<span class="depot-item__season">${htmlEscape(SEASON_NAMES[it.season])} only</span>` : "";
   const price = priceOf(it);
-  const state = on ? `<span>Wearing</span>` : mine ? `<span>Owned</span>` : `${mark("coin")}<span>${n(price)}<span class="visually-hidden"> GuerillaCoin</span></span>`;
+  const state = on ? `<span>Wearing</span>` : mine ? `<span>Owned</span>` : `${mark("coin")}<span>${n(price)}</span>`;
   const buy = !mine && price != null ? `<button type="button" class="btn btn--small depot-item__buy" data-buy="${htmlEscape(it.id)}" aria-label="Buy ${htmlEscape(label)} for ${n(price)} GuerillaCoin">Buy</button>` : "";
   return `<li class="shelf__item depot-item" id="item-${htmlEscape(it.id)}"${mine ? " data-owned" : ""}>`
     + `<button type="button" class="depot-item__btn" data-try="${htmlEscape(it.id)}">`
@@ -153,8 +154,9 @@ function laterHtml(it) {
 function paintSections(p, worn) {
   const now = new Date();
   const cat = q("[data-depot-catalog]");
-  const had = document.activeElement && cat.contains(document.activeElement) ? document.activeElement : null;
-  const hadKey = had ? (had.dataset.try ? `[data-try="${had.dataset.try}"]` : had.dataset.buy ? `[data-buy="${had.dataset.buy}"]` : had.closest("details") ? `#${had.closest("details").id} > summary` : "") : "";
+  const had = document.activeElement && root.contains(document.activeElement) && document.activeElement.closest("[data-depot-catalog], [data-depot-quarters]") ? document.activeElement : null;
+  const ds = had ? had.dataset : {};
+  const hadKey = had ? (ds.try ? `[data-try="${ds.try}"]` : ds.buy ? `[data-buy="${ds.buy}"]` : ds.seeQ ? `[data-see-q="${ds.seeQ}"]` : ds.buyQ ? `[data-buy-q="${ds.buyQ}"]` : had.closest("details") ? `#${had.closest("details").id} > summary` : "") : "";
   cat.innerHTML = ORDER.map((slot) => {
     const all = ITEMS.filter((it) => it.slot === slot && !it.country);
     const sale = all.filter((it) => forSale(it, now));
@@ -162,35 +164,44 @@ function paintSections(p, worn) {
     const fresh = sale.filter((it) => !owns(p, it.id));
     const shown = [...fresh, ...mine.filter((it) => !fresh.includes(it))];
     const later = all.filter((it) => !forSale(it, now) && !owns(p, it.id));
-    const sig = sigOf(sale);
     const state = !all.length ? "Coming later" : !sale.length ? "Nothing on sale today" : !fresh.length ? "All owned" : `${n(fresh.length)} on sale`;
-    const open = isOpen(slot, sig) || openNow === slot;
-    const wide = allOpen.has(slot);
     const flag = slot === "flag";
     const cards = (flag ? `<li class="shelf__item depot-item depot-item--find">${mark("find-flag")}</li>` : "") + shown.map((it) => cardHtml(it, p, worn)).join("");
-    const seeAll = flag
-      ? `<button type="button" class="shelf__all depot-sec__all" data-opens="depot-flags" data-depot-flags-open>See all</button>`
-      : `<button type="button" class="shelf__all depot-sec__all" data-see-all aria-expanded="${wide}" aria-controls="depot-row-${slot}">${wide ? "Show less" : "See all"}</button>`;
-    return `<details class="depot-sec${wide ? " depot-sec--all" : ""}" id="depot-sec-${slot}" data-slot="${slot}" data-sig="${htmlEscape(sig)}" data-was="${+open}"${open ? " open" : ""}>`
-      + `<summary class="depot-sec__sum"><span class="depot-sec__words"><h3 class="depot-sec__title" id="depot-${slot}-h">${HEADS[slot]}</h3><span class="depot-sec__state">${state}</span></span>`
-      + `<span class="depot-sec__chev" aria-hidden="true">${icon("chevron-down")}</span></summary>`
-      + `<div class="depot-sec__body">`
-      + (shown.length || flag ? `<div class="depot-sec__tools"><span class="shelf__arrows" data-shelf-arrows hidden><button type="button" class="shelf__arrow" data-shelf-step="-1" tabindex="-1" aria-hidden="true" aria-label="Back">${icon("chevron-left")}</button><button type="button" class="shelf__arrow" data-shelf-step="1" tabindex="-1" aria-hidden="true" aria-label="More">${icon("chevron-right")}</button></span>${seeAll}</div>`
-        + `<ul class="shelf__row depot-row" id="depot-row-${slot}" data-shelf-row data-calm-content aria-labelledby="depot-${slot}-h">${cards}</ul>` : "")
-      + (later.length && !flag ? `<div class="depot-later" data-later${wide ? "" : " hidden"}><h4 class="glist__title">Not on sale today</h4><ul class="depot-later__list" data-calm-content>${later.map(laterHtml).join("")}</ul></div>` : "")
-      + (!all.length ? `<p class="glist__footnote">Not on sale yet.</p>` : "")
-      + (NOTES[slot] ? `<p class="glist__footnote">${NOTES[slot]}</p>` : "")
-      + `</div></details>`;
+    return sectionHtml({ slot, head: HEADS[slot], state, sig: sigOf(sale), cards, flag, later: later.map(laterHtml).join(""), none: !all.length, note: NOTES[slot] });
   }).join("");
-  for (const d of cat.querySelectorAll("details[open]")) fillSection(d);
-  if (hadKey) { const again = cat.querySelector(hadKey); if (again) again.focus(); }
+  /* Quarters, beside the Gear (pages/depot-quarters.js). */
+  const qcat = q("[data-depot-quarters]");
+  if (qcat && quarters) qcat.innerHTML = quarters.sections(p).map((s) => sectionHtml({ ...s, cards: s.shown.map(quarters.cardHtml).join(""), later: s.later.map(quarters.laterHtml).join("") })).join("");
+  for (const d of root.querySelectorAll(".depot-sec[open]")) fillSection(d);
+  if (hadKey) { const again = root.querySelector(hadKey); if (again) again.focus(); }
+}
+/* One section, closed or open: its heading and count, its row of cards,
+   See all, and what is not on sale today under it. */
+function sectionHtml({ slot, head, state, sig, cards, flag = false, later = "", none = false, note = "" }) {
+  const open = isOpen(slot, sig) || openNow === slot;
+  const wide = allOpen.has(slot);
+  const seeAll = flag
+    ? `<button type="button" class="shelf__all depot-sec__all" data-opens="depot-flags" data-depot-flags-open>See all</button>`
+    : `<button type="button" class="shelf__all depot-sec__all" data-see-all aria-expanded="${wide}" aria-controls="depot-row-${slot}">${wide ? "Show less" : "See all"}</button>`;
+  return `<details class="depot-sec${wide ? " depot-sec--all" : ""}" id="depot-sec-${slot}" data-slot="${slot}" data-sig="${htmlEscape(sig)}" data-was="${+open}"${open ? " open" : ""}>`
+    + `<summary class="depot-sec__sum"><span class="depot-sec__words"><h3 class="depot-sec__title" id="depot-${slot}-h">${htmlEscape(head)}</h3><span class="depot-sec__state">${state}</span></span>`
+    + `<span class="depot-sec__chev" aria-hidden="true">${icon("chevron-down")}</span></summary>`
+    + `<div class="depot-sec__body">`
+    + (cards ? `<div class="depot-sec__tools"><span class="shelf__arrows" data-shelf-arrows hidden><button type="button" class="shelf__arrow" data-shelf-step="-1" tabindex="-1" aria-hidden="true" aria-label="Back">${icon("chevron-left")}</button><button type="button" class="shelf__arrow" data-shelf-step="1" tabindex="-1" aria-hidden="true" aria-label="More">${icon("chevron-right")}</button></span>${seeAll}</div>`
+      + `<ul class="shelf__row depot-row" id="depot-row-${slot}" data-shelf-row data-calm-content aria-labelledby="depot-${slot}-h">${cards}</ul>` : "")
+    + (later && !flag ? `<div class="depot-later" data-later${wide ? "" : " hidden"}><h4 class="glist__title">Not on sale today</h4><ul class="depot-later__list" data-calm-content>${later}</ul></div>` : "")
+    + (none ? `<p class="glist__footnote">Not on sale yet.</p>` : "")
+    + (note ? `<p class="glist__footnote">${note}</p>` : "")
+    + `</div></details>`;
 }
 let openNow = "";
+let quarters = null;
 
 /* A section's drawings, loaded as it opens (only its items' own files),
    and kept once drawn. */
 const drawn = new Map();
 async function fillSection(d) {
+  if (d.dataset.slot.startsWith("q-")) { if (quarters) await quarters.fill(d); arrowsFor(d); return; }
   const spans = [...d.querySelectorAll("[data-art]")].filter((s) => !s.closest("[hidden]"));
   const w = JSON.stringify(wearer());
   const ids = [...new Set(spans.map((s) => s.dataset.art))];
@@ -219,8 +230,7 @@ function arrowsFor(d) {
   set();
 }
 
-if (root) {
-  const cat = q("[data-depot-catalog]");
+if (root) for (const cat of root.querySelectorAll("[data-depot-catalog], [data-depot-quarters]")) {
   cat.addEventListener("toggle", (e) => {
     const d = e.target;
     if (!(d instanceof HTMLDetailsElement)) return;
@@ -363,24 +373,26 @@ root.addEventListener("click", (e) => {
   sheet.tryIt(id, !!b.dataset.buy);
 });
 
-/* ---- Your quarters (plans/quarters.md, Q1 and Q2b) ----
-   Its row opens a sheet of things by place; the sheet's code and
-   drawings load on that first press (pages/depot-quarters.js), or at
-   once for /you/depot/#quarters, where Your quarters' rows lead. */
-let quarters = null;
-const loadQuarters = () => (quarters ||= import("./depot-quarters.js").then((m) => m.mountQuarters({
+/* ---- Quarters (plans/quarters.md; the owner, November 29, 2026) ----
+   Things, kinds and styles for your quarters, in sections of their own
+   under the Gear (pages/depot-quarters.js); a link to one of them, such
+   as /you/depot/#depot-sec-q-kind from Your quarters, opens it. */
+quarters = mountQuarters({
   balanceNow, purse: () => purse, loadSync, say, mark,
   onBought: async () => { if (purse) purse = (await loadSync()).keptPurse(); paint(); },
-})).catch(() => null));
-const quartersRow = document.querySelector("[data-depot-quarters-open]");
-if (quartersRow) {
-  quartersRow.addEventListener("click", () => { loadQuarters().then((qs) => qs && qs.paint()); });
-  if (location.hash === "#quarters") loadQuarters().then((qs) => { if (qs) { qs.paint(); qs.sheet.showModal(); } });
+});
+function openFromHash() {
+  const d = /^#depot-sec-[a-z0-9-]+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
+  if (!d || !(d instanceof HTMLDetailsElement)) return;
+  d.open = true;
+  d.scrollIntoView({ block: "start" });
 }
+window.addEventListener("hashchange", openFromHash);
 
 if (root) {
   const draw = () => paint();
   draw();
+  openFromHash();
   let raf = 0;
   const again = () => { if (!raf && !(sheet && sheet.open)) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
   for (const ev of ["gt:synced", "storage", "gt:picture"]) window.addEventListener(ev, again);

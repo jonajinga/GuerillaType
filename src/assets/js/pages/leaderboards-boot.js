@@ -1,6 +1,10 @@
 /* /leaderboards/?board=<id>: one board, painted from GET /lb/:board.
-   With no board in the address the page is the hub, painted by
-   leaderboards-hub.js (release 81; see the end of this file).
+   With no board in the address the page opens on a board all the same
+   (release 202; the owner's approval of November 28, 2026): This week,
+   60 seconds, in the word list chosen last. The kind, the length and
+   the word list are three pop-up buttons (lb/picker.js, lb/picker-ui.js);
+   the board is the top five, a gap, and your own row below them. The
+   hub this page was from release 81 is gone.
 
    Who asks for what, which is the part of this page that matters most:
 
@@ -39,11 +43,15 @@
    not answer for, so Play is never a dead button. */
 
 import { fillDisc } from "../social/person.js";
-import { setCodename } from "../social/rank-tag.js";
+import { setCodename, rankFor, flagFor } from "../social/rank-tag.js";
+import { flagNode } from "../social/name-flags.js";
+import { rankByNo } from "../engine/rank.js";
+import { kindById, kindOfBoard, boardOfChoice, isLanguage } from "../lb/picker.js";
+import { mountPicker, leftShort, links } from "../lb/picker-ui.js";
 import { myPicture } from "../social/my-picture.js";
 import { boardName, isBoard, FIRST_DAY, errorText, watchUrl, ordinal, longDate, periodName, periodPhrase } from "../lb/boards.js";
-import { resetSecondsText, whenText, tick } from "../lb/countdown.js";
-import { boardFor, boardSpec, boardTest, boardLang, periodOf, periodStart, windowOf, shiftPeriod, layoutName, isRankedLayout, testHasLanguages, TESTS, QUOTE_BOARD_RE } from "../engine/ranked.js";
+import { whenText, tick } from "../lb/countdown.js";
+import { boardFor, boardSpec, boardTest, boardLang, periodOf, periodStart, windowOf, shiftPeriod, layoutName, isRankedLayout, testHasLanguages, QUOTE_BOARD_RE } from "../engine/ranked.js";
 import { confirmModal } from "../util/modal.js";
 import { getActive } from "../profiles.js";
 import { speedUnit, speedUnitOf, preciseValue, preciseText, fillUnitLabels } from "../util/speed-unit.js";
@@ -58,6 +66,12 @@ const el = {
   reset: $("lb-reset"),
   resetSaid: $("lb-reset-said"),
   open: $("lb-filters-open"),
+  controls: $("lb-controls"),
+  link: $("lb-link"),
+  linkA: $("lb-link-a"),
+  linkName: $("lb-link-name"),
+  all: $("lb-all"),
+  allP: $("lb-all-p"),
   play: $("lb-play"),
   win: $("lb-window"),
   prev: $("lb-prev"),
@@ -78,11 +92,8 @@ const el = {
 /* The Filters sheet. */
 const f = {
   sheet: $("lb-filters"),
-  test: $("lb-test"),
   win: $("lb-window-pick"),
   winField: $("lb-window-field"),
-  lang: $("lb-lang"),
-  langField: $("lb-lang-field"),
   layout: $("lb-layout"),
   layoutField: $("lb-layout-field"),
   who: $("lb-who"),
@@ -122,12 +133,38 @@ const LANG_KEY = "tt:lb-lang";
 const OLD_TESTS = new Set(["time-15", "time-60", "words-50", "daily", "year"]);
 
 const params = new URLSearchParams(location.search);
-let lang = "en";
-try { lang = localStorage.getItem(LANG_KEY) || "en"; } catch {}
-let test = "time-15";
+/* The word list the page opens in: the one chosen last on this device
+   (the Ranked runs page reads it too); before any choice, the language
+   of the person's word list setting when it has boards; else English. */
+function startLang() {
+  try {
+    const l = localStorage.getItem(LANG_KEY);
+    if (isLanguage(l)) return l;
+  } catch {}
+  try {
+    const p = getActive();
+    const l = String((p && p.settings && p.settings.language) || "").split("-")[0];
+    if (isLanguage(l)) return l;
+  } catch {}
+  return "en";
+}
+let lang = startLang();
+/* It opens on a board: 60 seconds, this week (release 202). */
+let kind = "timed";
+let test = "time-60";
+/* A game or a group of endless runs, which has its boards on a page of
+   its own: the one the second choice names. */
+let link = null;
 {
   const b = params.get("board");
-  if (isBoard(b)) { test = boardTest(b); lang = boardLang(b); }
+  if (isBoard(b)) {
+    test = boardTest(b);
+    kind = kindOfBoard(b) || kind;
+    if (testHasLanguages(test)) lang = boardLang(b);
+  } else {
+    const k = params.get("kind") || location.hash.slice(1);
+    if (k === "games" || k === "endless") { kind = k; link = params.get("pick") || ""; }
+  }
 }
 /* The window of a test's board, and the period on screen: null is the
    one that is running now (this week, today, this year). A board opens
@@ -200,38 +237,62 @@ fillUnitLabels(document, UNIT);
    filter is not a navigation worth a Back press each. */
 function writeAddress() {
   const q = new URLSearchParams();
+  if (linkKind()) {
+    q.set("kind", kind);
+    if (link) q.set("pick", link);
+    try { history.replaceState(history.state, "", `${location.pathname}?${q}`); } catch {}
+    return;
+  }
   q.set("board", board());
   if (spec().windowed ? (win !== "week" || period) : period) q.set("period", shownPeriod());
   if (layout) q.set("layout", layout);
   try { history.replaceState(history.state, "", `${location.pathname}?${q}`); } catch {}
 }
 
-/* The Filters sheet shows what applies to the test chosen. */
+const linkKind = () => !!(kindById(kind) || {}).link;
+
+/* The pop-up buttons and the period control show the board on screen;
+   the Filters sheet shows what applies to it. */
 function paintControls() {
   const s = spec();
-  /* A quote's board is named in the test list as "This quote", while
-     it is on screen. */
-  let own = f.test.querySelector(`option[value="${QUOTE_OPTION}"]`);
-  if (quote && !own) {
-    own = new Option("This quote", QUOTE_OPTION);
-    f.test.insertBefore(own, f.test.firstChild);
-  } else if (!quote && own) {
-    own.remove();
-  }
-  f.test.value = quote ? QUOTE_OPTION : test;
+  /* A quote's own board is "This quote" in the second choice while it
+     is on screen (picker-ui.js). */
+  picker.paint({
+    kind, test, quote: !!quote, lang, link,
+    win: win === "all" ? "all" : win === "week" && !period ? "week" : "",
+    periods: !linkKind() && s.windowed && !legacy && !quote ? "both" : "none",
+  });
   f.win.value = win;
   f.winField.hidden = !s.windowed || legacy;
-  f.lang.value = lang;
-  f.langField.hidden = !!quote || !testHasLanguages(test) || (legacy && test !== "daily");
   f.layout.value = layout;
   f.layoutField.hidden = legacy;
   f.who.value = friends ? "friends" : "";
   f.whoField.hidden = !signedIn();
-  for (const o of f.test.options) o.disabled = legacy && !OLD_TESTS.has(o.value);
   /* More, with Remove my entries, is there only signed in (the owner's
      look-round of 15 November 2026). */
   el.moreOpen.hidden = !signedIn();
   if (!signedIn() && el.more.open) el.more.close();
+  el.controls.hidden = false;
+  paintLink();
+}
+
+/* Games and Endless: the choice leads to the page of the game or the
+   group, which has its boards. */
+function paintLink() {
+  const on = linkKind();
+  el.link.hidden = !on;
+  if (!on) return;
+  seq++;
+  current = null;
+  el.boardBox.hidden = true;
+  say("");
+  const list = (links()[kind] || []);
+  const one = list.find((x) => x.id === link) || list[0];
+  if (!one) { el.link.hidden = true; return; }
+  link = one.id;
+  el.linkA.href = one.href;
+  el.linkName.textContent = `${one.title} boards`;
+  picker.paint({ kind, test, quote: false, lang, link, win: "", periods: "none" });
 }
 
 /* The window's name between its arrows, and how far they go: back to
@@ -286,7 +347,7 @@ async function load() {
     if (!legacy && err && /^(bad_period|no_board|bad_layout)$/.test(err.code || "")) {
       legacy = true;
       quote = null;
-      if (!OLD_TESTS.has(test)) test = "time-15";
+      if (!OLD_TESTS.has(test)) { test = "time-15"; kind = "timed"; }
       if (test !== "daily") lang = "en";
       win = "all"; period = null; layout = ""; near = false;
       writeAddress();
@@ -304,6 +365,7 @@ async function load() {
    controls, and the board again. */
 function go() {
   near = false;
+  showAll = false;
   el.play.hidden = true;
   writeAddress();
   paintControls();
@@ -317,10 +379,20 @@ function go() {
 let saidAt = 0;
 function paintReset() {
   const at = current && Date.parse(current.resetsAt);
-  if (!Number.isFinite(at)) { el.reset.hidden = true; if (el.resetSaid) el.resetSaid.textContent = ""; saidAt = 0; return; }
+  /* A window that has closed has no reset: its name stands there. */
+  if (current && period && current.period === period) {
+    const name = periodName(period, now());
+    el.reset.textContent = name;
+    el.reset.title = "";
+    el.reset.hidden = false;
+    if (el.resetSaid) el.resetSaid.textContent = name;
+    saidAt = 0;
+    return;
+  }
+  if (!Number.isFinite(at) || (current && current.period === "all")) { el.reset.textContent = ""; el.reset.hidden = true; if (el.resetSaid) el.resetSaid.textContent = ""; saidAt = 0; return; }
   const left = at - now();
   if (left <= 0) { el.reset.hidden = true; period = null; load(); return; }
-  el.reset.textContent = resetSecondsText(left);
+  el.reset.textContent = `Resets in ${leftShort(left)}`;
   if (saidAt !== at) {
     const when = whenText(at, now());
     const said = `Resets ${when}.`;
@@ -346,16 +418,59 @@ function render(data) {
   el.summary.textContent = parts.join(" · ");
   el.near.hidden = !near;
 
-  const me = myHandle();
-  el.rows.textContent = "";
-  for (const e of entries) el.rows.appendChild(row(e, me));
+  paintRows(data, entries, total);
   el.empty.hidden = entries.length > 0;
   $("lb-empty-text").textContent = friends
     ? "None of your friends is on this board yet."
     : closed ? "Nobody was on this board." : "Nobody is on this board yet.";
-  paintMe(data, entries, total, closed);
+  paintMe(data, closed);
   paintPlay();
+  paintControls();
   el.boardBox.hidden = false;
+}
+
+/* The board: the top five, then a gap and your own row when you are on
+   the board and below them (release 202). The rest of the top 100 is
+   one press away, and near me (the five places above yours and the five
+   below) is the press on the gap. Near me and Friends list what the
+   service sent. */
+let showAll = false;
+function paintRows(data, entries, total) {
+  const me = myHandle();
+  const whole = near || friends || showAll;
+  const shown = whole ? entries : entries.filter((e) => e.rank <= 5);
+  el.rows.textContent = "";
+  for (const e of shown) el.rows.appendChild(row(e, me));
+  const m = data.me;
+  if (me && m && !near && !friends && !shown.some((e) => e.handle === me)) {
+    const last = shown.length ? shown[shown.length - 1].rank : 0;
+    const mine = entries.find((e) => e.handle === me) || m;
+    if (mine.rank > last + 1) el.rows.appendChild(gapRow(m, total));
+    el.rows.appendChild(row(mine, me));
+  }
+  const more = !near && !friends && entries.length > 5;
+  el.allP.hidden = !more;
+  el.all.textContent = showAll ? "Show the top 5" : `Show the top ${entries.length}`;
+  el.all.setAttribute("aria-expanded", String(showAll));
+}
+
+/* The gap between the top and your row: a press shows the places
+   around yours. */
+function gapRow(m, total) {
+  const tr = document.createElement("tr");
+  tr.setAttribute("role", "row");
+  tr.className = "lb__gap";
+  const td = cell(null, "");
+  td.colSpan = 4;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "lb__gap-btn";
+  b.setAttribute("aria-label", "Show the places near you");
+  b.textContent = "\u00B7 \u00B7 \u00B7";
+  b.addEventListener("click", () => openNear(m, total));
+  td.appendChild(b);
+  tr.appendChild(td);
+  return tr;
 }
 
 /* The keyboard layout setting of the profile in use: every run is
@@ -392,38 +507,17 @@ function paintPlay() {
   el.play.hidden = false;
 }
 
-/* Your own row, first and large above the list (the Apple way, family
-   E): your picture, your place, the way to the next one, and your
-   speed. A press opens near me (L6). Not on the board, one plain line
-   says so. In near me it is not needed: your row is in the list. */
-function paintMe(data, entries, total, closed) {
+/* Your own row is in the list. Not on the board, one plain line says
+   so, and how to get on. */
+function paintMe(data, closed) {
   el.me.textContent = "";
-  el.me.hidden = !signedIn() || near;
-  if (!signedIn() || near) return;
-  const m = data.me;
-  if (!m) {
-    const p = document.createElement("p");
-    p.className = "lb__me-none";
-    p.textContent = closed ? "You have no entry on this board." : "You are not on this board yet.";
-    el.me.appendChild(p);
-    return;
-  }
-  const above = m.rank > 1 ? entries.find((x) => x.rank === m.rank - 1) : null;
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "lb__me-row";
-  b.innerHTML = `<span class="lb__disc lb__disc--me" aria-hidden="true"></span><span class="lb__me-who"><span class="lb__me-name">You</span><span class="lb__me-place"><span class="lb__n"></span><span class="lb__me-th"></span></span><span class="lb__me-sub"></span></span><span class="lb__me-speed"><span class="lb__num lb__wpm"></span><span class="lb__me-unit"></span></span>`;
-  b.querySelector(".lb__n").textContent = String(m.rank);
-  b.querySelector(".lb__me-th").textContent = ordinal(m.rank).slice(String(m.rank).length);
-  b.querySelector(".lb__me-unit").textContent = ` ${speedUnitOf(UNIT)}`;
-  paintDisc(b.querySelector(".lb__disc"), m);
-  b.querySelector(".lb__me-sub").textContent = above
-    ? `${preciseText(Math.max(0, above.wpm - m.wpm), UNIT)} to ${ordinal(m.rank - 1)}`
-    : `${fmt1(m.acc)}% accuracy`;
-  b.querySelector(".lb__wpm").textContent = preciseValue(m.wpm, UNIT);
-  b.setAttribute("aria-label", `You, ${ordinal(m.rank)}. Show the places near you`);
-  b.addEventListener("click", () => openNear(m, total));
-  el.me.appendChild(b);
+  const none = signedIn() && !near && !friends && !data.me;
+  el.me.hidden = !none;
+  if (!none) return;
+  const p = document.createElement("p");
+  p.className = "lb__me-none";
+  p.textContent = closed ? "You have no entry on this board." : "You are not on this board yet.";
+  el.me.appendChild(p);
 }
 
 /* Near me: the five places above yours and the five below. From an
@@ -489,34 +583,27 @@ function row(e, me) {
   tr.appendChild(rank);
 
   /* The handle is the row's one control: it opens the sheet, and its
-     target is the whole row. */
+     target is the whole row. The codename, then the rank's name in
+     quieter type (release 202): rank, picture, name and speed stay on
+     one line, and below 400 px the rank's name and the accuracy go. */
   const who = cell(null, "lb__who");
   const open = document.createElement("button");
   open.type = "button";
   open.className = "lb__open";
   open.setAttribute("aria-haspopup", "dialog");
-  /* The rank before the codename (social/rank-tag.js), when the
-     service knows it. */
-  setCodename(open, e.handle, e.rankNo);
+  const name = span("codename", String(e.handle || ""));
+  const flag = flagNode(flagFor(e.handle));
+  if (flag) name.append(flag);
+  open.append(name);
+  const r = rankByNo(rankFor(e.handle, e.rankNo));
+  if (r) open.append(" ", span("lb__rk", r.name));
   open.addEventListener("click", () => openEntry(e));
   who.appendChild(open);
   if (mine) who.appendChild(span("lb__you", " (you)"));
   tr.appendChild(who);
 
   tr.appendChild(cell(preciseValue(e.wpm, UNIT), "lb__num lb__wpm"));
-  const acc = cell(null, "lb__num lb__acc");
-  acc.appendChild(span("lb__acc-n", `${fmt1(e.acc)}%`));
-  acc.appendChild(span("lb__acc-word", " accuracy"));
-  tr.appendChild(acc);
-  tr.appendChild(cell(`${Math.round(Number(e.consistency) || 0)}%`, "lb__num lb__wide"));
-  tr.appendChild(cell(layoutName(e.layout), "lb__wide lb__layout"));
-  tr.appendChild(cell(longDate(e.at), "lb__wide lb__when"));
-  /* Every entry was measured by the service from its keystrokes. */
-  const v = cell(null, "lb__wide lb__verified");
-  const check = document.querySelector(".lb-entry__verified .icon");
-  if (check) v.appendChild(check.cloneNode(true));
-  v.appendChild(span("visually-hidden", "Replayed by the server"));
-  tr.appendChild(v);
+  tr.appendChild(cell(`${fmt1(e.acc)}%`, "lb__num lb__acc"));
   return tr;
 }
 
@@ -748,6 +835,48 @@ function closeFilters() {
   if (f.sheet.open) f.sheet.close();
 }
 
+/* The three pop-up buttons and This week | All time. A kind with a
+   board of its own kind (Skill, Time typed) is another script's page,
+   so choosing one opens it. */
+let picker = null;
+const pickerHandlers = ({
+  onKind(id) {
+    if (id === kind) return;
+    const k = kindById(id);
+    if (k.own) { location.assign(`/leaderboards/?board=${encodeURIComponent(boardOfChoice(id, null, lang))}`); return; }
+    kind = id;
+    quote = null;
+    period = null;
+    if (k.link) { link = null; near = false; writeAddress(); paintControls(); return; }
+    link = null;
+    test = k.first;
+    go();
+  },
+  onTest(v) {
+    if (v === QUOTE_OPTION) return;
+    quote = null;
+    test = v;
+    period = null;
+    go();
+  },
+  onLang(v) {
+    lang = v;
+    try { localStorage.setItem(LANG_KEY, lang); } catch {}
+    period = null;
+    go();
+  },
+  onWin(w) {
+    win = w === "all" ? "all" : "week";
+    period = null;
+    go();
+  },
+  onLink(k, id) {
+    link = id;
+    writeAddress();
+    paintControls();
+  },
+});
+
 function wire() {
   el.open.addEventListener("click", openFilters);
   f.sheet.addEventListener("click", (ev) => {
@@ -755,19 +884,8 @@ function wire() {
   });
   f.sheet.addEventListener("close", () => { try { el.open.focus({ preventScroll: true }); } catch {} });
   swipeToClose(f.sheet, closeFilters);
-  f.test.addEventListener("change", () => {
-    if (quote && f.test.value === QUOTE_OPTION) return;
-    quote = null;
-    test = TESTS[f.test.value] ? f.test.value : test;
-    period = null;
-    go();
-  });
   f.win.addEventListener("change", () => { win = f.win.value; period = null; go(); });
-  f.lang.addEventListener("change", () => {
-    lang = f.lang.value;
-    try { localStorage.setItem(LANG_KEY, lang); } catch {}
-    go();
-  });
+  el.all.addEventListener("click", () => { showAll = !showAll; if (current) render(current); });
   f.layout.addEventListener("change", () => { layout = isRankedLayout(f.layout.value) ? f.layout.value : ""; go(); });
   f.who.addEventListener("change", () => { friends = f.who.value === "friends" && signedIn(); go(); });
   /* The period before the one shown, the one after, and back to the
@@ -810,12 +928,14 @@ function wire() {
 }
 
 async function boot() {
+  picker = mountPicker(pickerHandlers);
   wire();
   paintControls();
   if (!document.querySelector('meta[name="gt-api"]')) {
     // Not reachable in a real build (the page is only built with
     // accounts), but a page with no service must not ask it.
     say("Leaderboards are not available on this version of the site.");
+    el.controls.hidden = true;
     return;
   }
   try {
@@ -844,19 +964,16 @@ async function boot() {
   if (QUOTE_BOARD_RE.test(asked || "")) {
     try {
       const m = await import("../lb/quote-board.js");
-      if ((await m.loadQuoteBoards()) && isBoard(asked)) quote = asked;
+      if ((await m.loadQuoteBoards()) && isBoard(asked)) { quote = asked; kind = "quotes"; test = "quote-short"; }
     } catch {}
   }
   paintControls();
   load();
 }
 
-/* Release 81: with no board in the address the page is the hub, which
-   leaderboards-hub.js paints; the page's own line of script has already
-   chosen the view. A board is the address with ?board=, as before.
-   Release 88: Time typed and Skill are boards of another kind, painted
-   by leaderboards-time-skill.js in the same view. */
+/* Release 88: Time typed and Skill are boards of another kind, painted
+   by leaderboards-time-skill.js in the same page; every other address,
+   with or without a board, is this script's (release 202). */
 const TIME_SKILL_RE = /^(time-typed|skill(-[a-z]{2,3})?)$/;
 if (TIME_SKILL_RE.test(params.get("board") || "")) import("./leaderboards-time-skill.js");
-else if (params.has("board")) boot();
-else import("./leaderboards-hub.js");
+else boot();

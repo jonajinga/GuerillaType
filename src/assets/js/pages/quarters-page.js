@@ -10,13 +10,15 @@
    that opens a sheet of what you own for it, the path of five, and your
    quarters from outside with the rows that choose them (Q2): the kind
    you live in, a step's style, and the Door, Roof and Yard places.
+   Everything is bought in the Supply Depot, beside the gear (the owner,
+   November 29, 2026), except a step, which is built here.
    Drawn again after every save of the profile (a run in another tab, a
    sync). */
 
 import { getActive } from "../profiles.js";
-import { STEPS, PLACES, OUTSIDE, KINDS as KIND_LIST, STYLES as STYLE_LIST, NEED_NAMES, PRICES, PREFIX, priceOfKey, stepOf, nextOf, placesOf, ownedThings, thingById, typedOn, kindOf, styleOf, ownsKind, ownsStyle } from "../engine/quarters.js";
+import { STEPS, PLACES, OUTSIDE, KINDS as KIND_LIST, STYLES as STYLE_LIST, NEED_NAMES, PREFIX, priceOfKey, stepOf, nextOf, placesOf, ownedThings, thingById, typedOn, kindOf, styleOf, ownsKind, ownsStyle } from "../engine/quarters.js";
 import { myLedger, myWorn } from "../social/my-outfit.js";
-import { buildNext, placeThing, myKeyboards, buyQuartersLook, chooseKind, chooseStyle, QUARTERS_EVENT } from "../social/my-quarters.js";
+import { buildNext, placeThing, myKeyboards, chooseKind, chooseStyle, QUARTERS_EVENT } from "../social/my-quarters.js";
 import { itemById } from "../engine/depot.js";
 import { parsePicture } from "../og/picture.js";
 import { loadDepotItems, outfitSvgLoaded } from "../og/outfit-lazy.js";
@@ -199,8 +201,8 @@ function paintSheet(place) {
   sheet.querySelector("[data-quarters-sheet-note]").innerHTML = place === "keyboard"
     ? (mine.length ? "Choose a keyboard you own to stand on the desk." : "You own no keyboard yet.")
     : mine.length
-    ? `Choose one to stand here. <a href="/you/depot/#quarters">The Supply Depot</a> has more.`
-    : `You own nothing for this place yet. <a href="/you/depot/#quarters">The Supply Depot</a> sells them.`;
+    ? `Choose one to stand here. <a href="/you/depot/#depot-sec-q-${place}">The Supply Depot</a> has more.`
+    : `You own nothing for this place yet. <a href="/you/depot/#depot-sec-q-${place}">The Supply Depot</a> sells them.`;
 }
 /* The rows are drawn again as you choose, so on closing, the place's
    own row takes the focus back. */
@@ -227,7 +229,7 @@ async function doBuild() {
   } else r = buildNext();
   const kind = kindOf(getActive());
   if (r.ok) say(`Built: the ${stepName(kind, r.step.n)}. ${n(r.balance)} GuerillaCoin left.`);
-  else if (r.reason === "short") say("Not enough coins for that yet. Missions and supply drops earn more.");
+  else if (r.reason === "short") say("Not enough coins for that yet. Missions, achievements, and supply drops earn more.");
   else if (r.reason === "needs") say("That step still needs practice first.");
   else if (r.reason === "service") say(`${r.text} Nothing was spent.`);
   else say("This browser could not save that, so nothing was spent. Try again.");
@@ -247,27 +249,35 @@ sheet.addEventListener("change", (e) => {
 });
 
 /* ---- the sheet of the kind, or of the step's style (Q2) ----
-   What you have, to choose with one press; what you do not, with its
-   price and Buy, or the achievement that earns it (decision 54). */
+   Every kind or style with a small drawing of it (art/quarters/kinds.mjs)
+   and its whole name (the owner, November 29, 2026: "a nice preview of
+   each and text should never get cut off"): what you have, to choose
+   with one press; what you do not, with its grade and price, sold in
+   the Supply Depot beside the gear, or the achievement that earns it
+   (decision 54). */
 const look = document.getElementById("quarters-look");
-const confirmDlg = document.getElementById("quarters-confirm");
-let lookWhat = "", pendingKey = "";
+let lookWhat = "";
 const GRADE = { standard: "Standard", rare: "Rare", unique: "Unique", revolutionary: "Revolutionary" };
+function lookArt(x, step, band) {
+  const art = x.id ? (STYLE_ART.find((s) => s.id === x.id) || KIND_ART.find((k) => k.id === x.id)) : artKind("field");
+  return `<span class="quarters-look__art qart" aria-hidden="true"><svg viewBox="0 0 240 150" width="96" height="60" focusable="false">${atTier(1, () => sceneBody(art, x.step || step, { band }))}</svg></span>`;
+}
 function paintLook(what) {
   const p = getActive();
   lookWhat = what;
-  const step = Math.max(1, stepOf(p)), balance = balanceNow();
+  const step = Math.max(1, stepOf(p)), band = bandOf(p);
   const isKind = what === "kind";
   document.getElementById("quarters-look-title").textContent = isKind ? "Kind" : `Outside: the ${STEPS[step - 1].name}`;
-  const list = isKind ? KIND_LIST : [{ id: "", name: "As built", grade: "free" }, ...STYLE_LIST.filter((x) => x.step === step)];
+  const list = isKind ? KIND_LIST : [{ id: "", name: "As built", grade: "free", step }, ...STYLE_LIST.filter((x) => x.step === step)];
   const here = isKind ? kindOf(p).id : (styleOf(p, step) || { id: "" }).id;
   const rows = list.map((x) => {
     const mine = isKind ? ownsKind(p, x.id) : !x.id || ownsStyle(p, x.id);
-    const label = isKind ? `${x.name}: the ${stepName(x, step)}` : x.name;
-    if (mine) return `<label class="glist__row quarters-choice"><input type="radio" name="quarters-look" value="${htmlEscape(x.id)}"${x.id === here ? " checked" : ""}><span class="glist__label">${htmlEscape(label)}</span><span class="glist__value">${x.grade === "free" ? "" : "Yours"}</span></label>`;
-    if (x.earn) return `<div class="glist__row"><span class="glist__label">${htmlEscape(label)}</span><span class="glist__value">Earned with ${htmlEscape(NEED_NAMES[x.earn] || "an achievement")}</span></div>`;
+    const words = `<span class="quarters-look__words"><span class="glist__label">${htmlEscape(x.name)}</span>${isKind ? `<span class="quarters-look__line">${htmlEscape(stepName(x, step))} at your step</span>` : ""}`;
+    const pic = lookArt(x, step, band);
+    if (mine) return `<label class="glist__row quarters-choice quarters-look"><input type="radio" name="quarters-look" value="${htmlEscape(x.id)}"${x.id === here ? " checked" : ""}>${pic}${words}${x.grade === "free" ? "" : `<span class="quarters-look__line">Yours</span>`}</span></label>`;
+    if (x.earn) return `<div class="glist__row quarters-look">${pic}${words}<span class="quarters-look__line">Earned with ${htmlEscape(NEED_NAMES[x.earn] || "an achievement")}</span></span></div>`;
     const key = isKind ? `kind-${x.id}` : x.id, price = priceOfKey(PREFIX + key);
-    return `<div class="glist__row"><span class="glist__label">${htmlEscape(label)}</span><button type="button" class="btn btn--small" data-buy-look="${htmlEscape(key)}" aria-label="Buy ${htmlEscape(x.name)} for ${n(price)} GuerillaCoin"${balance < price ? " data-short" : ""}>${GRADE[x.grade]}, ${n(price)}</button></div>`;
+    return `<div class="glist__row quarters-look">${pic}${words}<a class="quarters-look__buy" href="/you/depot/#depot-sec-q-${isKind ? "kind" : "style"}" aria-label="${htmlEscape(`${x.name}, ${GRADE[x.grade]}, ${n(price)} GuerillaCoin in the Supply Depot`)}">${GRADE[x.grade]}, ${n(price)} coins in the Supply Depot</a></span></div>`;
   });
   look.querySelector("[data-quarters-look-choices]").innerHTML = rows.join("");
   look.querySelector("[data-quarters-look-note]").textContent = isKind
@@ -277,40 +287,6 @@ function paintLook(what) {
 document.addEventListener("click", (e) => {
   const lk = e.target.closest("[data-look]");
   if (lk) paintLook(lk.dataset.look);
-  const b = e.target.closest("[data-buy-look]");
-  if (b) {
-    pendingKey = b.dataset.buyLook;
-    const isKind = pendingKey.startsWith("kind-"), item = isKind ? KIND_LIST.find((k) => `kind-${k.id}` === pendingKey) : STYLE_LIST.find((s) => s.id === pendingKey);
-    const price = priceOfKey(PREFIX + pendingKey), balance = balanceNow(), short = balance < price;
-    document.getElementById("quarters-confirm-title").textContent = short ? "Not enough coins yet" : `Buy ${item.name}?`;
-    document.getElementById("quarters-confirm-text").textContent = short
-      ? `${item.name} costs ${n(price)} GuerillaCoin, and you have ${n(balance)}. Missions and supply drops earn more.`
-      : `${item.name} costs ${n(price)} GuerillaCoin. You have ${n(balance)}, and will have ${n(balance - price)} left.`;
-    document.getElementById("quarters-confirm-buy").hidden = short;
-    confirmDlg.showModal();
-    document.getElementById(short ? "quarters-confirm-title" : "quarters-confirm-buy").focus();
-  }
-});
-for (const c of confirmDlg.querySelectorAll("[data-quarters-cancel]")) c.addEventListener("click", () => confirmDlg.close());
-document.getElementById("quarters-confirm-buy").addEventListener("click", async () => {
-  if (busy) return;
-  const key = pendingKey, isKind = key.startsWith("kind-");
-  const item = isKind ? KIND_LIST.find((k) => `kind-${k.id}` === key) : STYLE_LIST.find((s) => s.id === key);
-  let r;
-  if (purse) {
-    busy = true;
-    r = await (await loadSync()).buyQuartersHere(PREFIX + key);
-    busy = false;
-    purse = (await loadSync()).keptPurse();
-  } else r = buyQuartersLook(key);
-  if (r.ok) { if (isKind) chooseKind(item.id); else chooseStyle(item.step, item.id); }
-  const msg = r.ok ? `Bought: ${item.name}. ${n(r.balance != null ? r.balance : (myLedger() || {}).balance || 0)} GuerillaCoin left. Your quarters wear it now.`
-    : r.reason === "short" ? "Not enough coins for that yet. Missions and supply drops earn more."
-    : r.reason === "service" ? `${r.text} Nothing was spent.` : "This browser could not save that, so nothing was spent. Try again.";
-  say(msg);
-  look.querySelector("[data-quarters-look-note]").textContent = msg;
-  confirmDlg.close();
-  paint();
 });
 look.addEventListener("change", (e) => {
   const r = e.target.closest("input[type=radio]");

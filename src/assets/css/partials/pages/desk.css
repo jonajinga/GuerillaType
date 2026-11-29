@@ -35,7 +35,7 @@
 .desk-write{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--tap-target);white-space:nowrap;text-decoration:none}
 .desk-write svg{width:1.1rem;height:1.1rem;flex:none}
 .desk-placepick{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target);text-align:left;white-space:nowrap}
-.desk-placepick__name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.desk-placepick__name{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .desk-placepick__chev{flex:none;display:inline-flex}
 .desk-placepick__chev svg{width:1.1rem;height:1.1rem}
 .desk-places__list{display:none}
@@ -71,7 +71,7 @@
 .desk-row--new .desk-row__dot{background:var(--fg-0);border-color:var(--fg-0)}
 .desk-row__lead{min-width:3.25rem;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;font-size:var(--fs-300);white-space:nowrap}
 .desk-row__main{display:grid;gap:2px;min-width:0}
-.desk-row__title,.desk-row__sub{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.desk-row__title,.desk-row__sub{min-width:0;overflow-wrap:anywhere}
 .desk-row--new .desk-row__title{font-weight:var(--fw-semibold)}
 .desk-row__sub{color:var(--fg-2);font-size:var(--fs-200)}
 .desk-row__end{display:flex;align-items:center;gap:var(--space-2)}
@@ -120,6 +120,9 @@
    a word whole, so "December 2026" never breaks inside a word. */
 .desk-page .desk-tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr))}
 .desk-tiles .ap-tile{padding:var(--space-3) var(--space-4)}
+/* Release 204: the tiles' labels at the footnote size, so "Days active a
+   week" and the rest stay whole on one line now captions are 15 px. */
+.desk-tiles .ap-tile dt{font-size:var(--fs-150)}
 .desk-tiles .ap-tile__value{font-size:clamp(1.25rem, .9rem + .7vw, 1.75rem);overflow-wrap:normal;word-break:normal}
 .desk-post-form{display:grid;gap:var(--space-5)}
 .desk-block{display:grid;gap:var(--space-4);min-width:0}
@@ -152,7 +155,7 @@
 .desk-period{flex:1 1 18rem;width:auto;max-width:24rem}
 .desk-stats .desk-tiles{grid-template-columns:repeat(auto-fill,minmax(min(100%,9.5rem),1fr))}
 .desk-stats .ap-tile{padding:var(--space-3)}
-.desk-stats .ap-tile dt,.desk-stats .ap-tile dd.ap-tile__sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.desk-stats .ap-tile dt,.desk-stats .ap-tile dd.ap-tile__sub{overflow-wrap:anywhere}
 .desk-stats .ap-tile__value{overflow-wrap:normal}
 .desk-sub{margin:var(--space-2) 0 0;font-size:var(--fs-300);font-weight:var(--fw-medium);color:var(--fg-0)}
 .desk-stats .desk-line{margin:0}
@@ -176,7 +179,7 @@
    share a line over the bar on a phone. */
 .desk-hbars{display:grid;gap:var(--space-2)}
 .desk-hbar{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name n" "track track";align-items:center;gap:2px var(--space-3);min-height:var(--tap-target);padding:var(--space-1) 0}
-.desk-hbar__name{grid-area:name;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg-0)}
+.desk-hbar__name{grid-area:name;min-width:0;overflow-wrap:anywhere;color:var(--fg-0)}
 .desk-hbar__n{grid-area:n;font-variant-numeric:tabular-nums;font-weight:var(--fw-semibold);white-space:nowrap}
 .desk-hbar__track{grid-area:track;display:block;height:8px;border-radius:4px;background:var(--bg-1);overflow:hidden}
 .desk-hbar__track i{display:block;height:100%;border-radius:4px;background:var(--fg-0)}

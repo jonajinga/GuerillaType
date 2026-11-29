@@ -5,32 +5,27 @@ description: "Every leaderboard on one page: the daily, weekly and yearly texts,
 pageSlug: leaderboards
 ---
 {#
-  The leaderboards (plans/quiet.md, P4 to P6). Built only with accounts
+  The leaderboards (plans/quiet.md, P4 to P6; release 202, the owner's
+  approval of November 28, 2026). Built only with accounts
   (leaderboards.11tydata.js explains why), and painted by
   assets/js/pages/leaderboards-boot.js.
 
-  Two views of one page (release 81; plans/boards.md, "Release 81, the
-  leaderboards hub"). /leaderboards/ with no board in the address is the
-  hub: every board there is, in eight groups (the seventh, Games, is
-  the game boards, filled by pages/leaderboards-games-hub.js, and the
-  eighth, Endless runs, by pages/leaderboards-endless-hub.js), each row its name, this
-  period's leader, how many are on it and, signed in, your place, and a
-  press opens that board. /leaderboards/?board=<id> is one board, as
-  before, with "All leaderboards" as its first link. The one line of
-  script under the opening tag picks the view before anything is drawn,
-  so neither view flashes into the other; the hub is painted by
-  assets/js/pages/leaderboards-hub.js, the board by leaderboards-boot.js.
+  One page, one board. It opens on a board, This week, 60 seconds, in the
+  word list chosen last (English before any choice), with you on it.
+  Under the large title, one line: when the board resets, and This week
+  or All time for a board that has both. The next line is three pop-up
+  buttons: the kind (Timed, Words, Quotes, Daily, Weekly, Year, Code,
+  Games, Endless, Skill, Time typed), the length or the board within the
+  kind (for Code, the language of the code), and the word list. Then the
+  board: the top five, a gap, and your own row when you are on the board
+  below them. Games and Endless lead to the page of the game or the
+  group, whose boards are there.
 
-  What the hub promises:
-  - Every row is drawn here, in English, with a placeholder for its
-    figures, so the answer fills the rows without moving them.
-  - One request for every figure (GET /lb/hub), public and cached
-    signed out, sent without a cookie; with the cookie signed in.
-  - A figure is the service's, or nothing: a board with nobody on it
-    this period says so. An older service that does not know the hub
-    leaves every row with its name only, and nothing says anything is
-    wrong.
-  - One language control for the boards that have languages.
+  The choice is the address (?board=<id>, with &period= and &layout=;
+  ?kind=games&pick=<id> for a game or a group of endless runs), so a
+  board can be linked, and every old address of a board opens it. The
+  hub this page was before release 202 is gone; its address, with no
+  board, opens the first board.
 
   What the board's markup promises before any script runs:
   - The board loads on open, for everyone (plans/quiet.md, section 7,
@@ -41,247 +36,73 @@ pageSlug: leaderboards
   - No free text from anyone is ever shown. A row is a generated handle
     and numbers.
 
-  One table serves both sizes. On a computer it is a table with every
-  column. On a phone each row is rank, handle and speed, with accuracy
-  under the handle; the other columns are in the row's sheet. A press on
-  a row opens that one sheet: the run's details, then Watch, Race, Add friend (release 83),
-  Report and Block. How ranking works is in the guide, behind the
-  information button.
+  A press on a row opens that one sheet: the run's details, then Watch,
+  Race, Add friend (release 83), Report and Block. How ranking works is
+  in the guide, behind the information button.
 
   Play (the owner, 14 November 2026, plans/boards.md): one filled button
-  on the line with the board's name starts a ranked run of the board on
-  screen, its test and language, by the same address the Ranked runs
-  page uses (/practice/?ranked=<board>), always on the person's own
-  keyboard layout setting. When Filters shows another layout's board,
-  it says which layout the run uses ("Play on QWERTY (US)"). Signed out it
-  reads "Sign in to play" and opens sign-in. It shows only once the account service has answered for the
-  board on screen, so a board the deployed service does not have never
-  offers it.
+  under the board starts a ranked run of the board on screen, its test
+  and language, by the same address the Ranked runs page uses
+  (/practice/?ranked=<board>), always on the person's own keyboard
+  layout setting. When Filters shows another layout's board, it says
+  which layout the run uses ("Play on QWERTY (US)"). Signed out it reads
+  "Sign in to play" and opens sign-in. It shows only once the account
+  service has answered for the board on screen, so a board the deployed
+  service does not have never offers it.
 
-  Release 31 (plans/boards.md, L1 to L10, and the owner's layout of 14
-  November): the test, the window, the language, the layout and who is
-  shown are chosen in one Filters sheet, and the page names the test. A
-  board opens on this week; arrows beside the window's name reach the
-  closed ones. Your pinned row opens near me.
+  Release 31 (plans/boards.md, L1 to L10): the window, the layout and who
+  is shown are chosen in the Filters sheet under the board, with the
+  arrows to the windows that have closed; the sheet also holds Pin.
 #}
-<div class="lb" id="lb" data-view="hub">
-  <script>{% minscript %}
-    /* The view, before anything is drawn: a board when the address names one. */
-    try { if (new URLSearchParams(location.search).has("board")) document.getElementById("lb").dataset.view = "board"; } catch (e) {}
-  {% endminscript %}</script>
+<div class="lb" id="lb">
   <header class="page-title ap-title lb__title">
-    {#- The hub goes back to Compete; a board goes back to the hub. -#}
-    <a class="page-title__back lb__back lb__back--hub" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
-    <a class="page-title__back lb__back lb__back--board" id="lb-all" href="/leaderboards/">{% inlineSvg "chevron-left" %}<span>All leaderboards</span></a>
+    <a class="page-title__back lb__back" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
     <h1 class="page-title__heading">Leaderboards</h1>
-    <div class="page-title__actions lb-hub__actions">
+    <div class="page-title__actions">
       <a class="info-btn" href="/guide/#how-ranking-works" aria-label="How ranking works">{% inlineSvg "info" %}</a>
     </div>
   </header>
 
   <p class="lb__status" id="lb-status" role="status" hidden></p>
 
-  {#- The hub. The language applies to the boards that have one; the
-      footnote says the figures' periods, and with another language
-      than English, which boards stay English. -#}
-  <section class="lb-hub" id="lb-hub" aria-label="Every leaderboard">
-    {#- The Apple way (family E; plans/boards.md, "The Apple way, family
-        E"): your best place this week first and large, its board named
-        under it (the owner's answer of 23 November 2026). Signed in
-        only: its room is held before the first paint (base.njk sets
-        data-signed-in), and the hub's one answer fills it. With no
-        place this week it says so and offers a ranked run. -#}
-    <div class="lb-hub__top">
-    <section class="cp-hero lb-you" id="lb-you" aria-labelledby="lb-you-label">
-      <div class="lb-you__who">
-        <span class="disc disc--big lb-you__disc" id="lb-you-disc" aria-hidden="true"></span>
-        <span class="lb-you__names">
-          <span class="lb-you__name" id="lb-you-name"></span>
-          <span class="cp-hero__label" id="lb-you-label">Your best place this week</span>
-        </span>
-      </div>
-      <p class="cp-hero__big" id="lb-you-place"><span class="lb-you__ph" aria-hidden="true"></span></p>
-      <p class="cp-hero__line" id="lb-you-line"></p>
-      <p class="cp-hero__action"><a class="btn btn--primary" id="lb-you-go" href="/ranked/" hidden>Start a ranked run</a></p>
-    </section>
-    <div class="glist lb-hub__lang">
-      <div class="glist__group">
-        <div class="glist__rows">
-          <label class="glist__row">
-            <span class="glist__label">Language</span>
-            <select class="lib-select" id="lb-hub-lang">{% for l in rankedLangs %}<option value="{{ l.code }}"{% if l.code == "en" %} selected{% endif %}>{{ l.name }}</option>{% endfor %}</select>
-          </label>
-        </div>
-        <p class="glist__footnote" id="lb-hub-note">Each board shows this week, the Daily today, the text of the year this year, and Skill as it stands.<span id="lb-hub-english" hidden> Quotes, the weekly challenge, the text of the year, and code are in English, and Time typed counts every language.</span></p>
+  {#- The two lines of choices. Their words are drawn by the script
+      (lb/picker-ui.js); the room is held from the first paint. -#}
+  <div class="lb__controls" id="lb-controls" hidden>
+    <div class="lb__bar lb__bar--when">
+      <p class="lb__reset" id="lb-reset" aria-hidden="true"></p>
+      <span class="visually-hidden" id="lb-reset-said"></span>
+      <div class="seg ap-seg lb__seg" id="lb-win-seg" role="group" aria-label="Period" hidden>
+        <button type="button" class="seg__opt" data-win="week" aria-pressed="true">This week</button>
+        <button type="button" class="seg__opt" data-win="all" aria-pressed="false">All time</button>
       </div>
     </div>
-    {#- When the boards reset, to the second (release 93): the weekly
-        boards and the Daily, in the reader's own time. The script fills
-        both lines; their room is kept so nothing moves when it does.
-        The ticking words are hidden from screen readers, which read the
-        still sentence beside them. -#}
-    {#- Release 104: two tiles, a compact clock each, the reset's time in
-        the reader's own time under it. -#}
-    <div class="lb-hub__resets" id="lb-hub-resets">
-      {%- for r in [["day", "Daily resets in"], ["week", "Weekly boards reset in"]] %}
-      <div class="lb-reset" data-hub-reset="{{ r[0] }}">
-        <span class="lb-reset__label" aria-hidden="true">{{ r[1] }}</span>
-        <span class="lb-reset__clock" data-live aria-hidden="true"></span>
-        <span class="lb-reset__when" data-when aria-hidden="true"></span>
-        <span class="visually-hidden" data-said></span>
-      </div>
-      {%- endfor %}
+    <div class="lb__bar lb__bar--pops">
+      <label class="pop" id="lb-pop-kind"><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select id="lb-kind" aria-label="Kind of board"></select></label>
+      <label class="pop" id="lb-pop-test" hidden><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select id="lb-test" aria-label="Length"></select></label>
+      <label class="pop" id="lb-pop-lang" hidden><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select id="lb-lang" aria-label="Language"></select></label>
     </div>
-    </div>
-    {#- Your boards (release 95): the leaderboards you starred with each
-        board's Pin, first, with each one's reset and your place. Drawn
-        by the script from the pins kept on this device. -#}
-    <div class="glist lb-hub__mine" id="lb-hub-mine" hidden>
-      <div class="glist__group">
-        <h2 class="glist__title" id="lb-hub-mine-h">Your boards</h2>
-        <ul class="glist__rows" id="lb-hub-mine-rows" aria-labelledby="lb-hub-mine-h"></ul>
-      </div>
-    </div>
+  </div>
 
-    <div class="glist lb-hub__groups" id="lb-hub-groups">
-      {%- for g in leaderboardHub %}
-      <div class="glist__group lb-hub__group">
-        <h2 class="glist__title" id="lb-hub-{{ g.id }}">{{ g.title }}</h2>
-        <ul class="glist__rows" aria-labelledby="lb-hub-{{ g.id }}">
-          {%- for r in g.rows %}
-          <li>
-            <a class="glist__row lb-hub__row" href="/leaderboards/?board={{ r.test }}" data-hub-test="{{ r.test }}">
-              <span class="glist__label">
-                <span class="lb-hub__name">{{ r.name }}</span>
-                <span class="lb-hub__lead" data-hub-lead><span class="lb-hub__ph" aria-hidden="true"></span></span>
-              </span>
-              <span class="lb-hub__figs" data-hub-figs>
-                <span class="lb-hub__count" data-hub-count><span class="lb-hub__ph lb-hub__ph--short" aria-hidden="true"></span></span>
-                <span class="lb-hub__me" data-hub-me></span>
-              </span>
-              <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
-            </a>
-          </li>
-          {%- endfor %}
-        </ul>
-      </div>
-      {%- endfor %}
-      {#- The game boards (plans/boards.md, "Game boards";
-          pages/leaderboards-games-hub.js): a row for each game, its most
-          played board this week with that board's leader, how many are
-          on it and, signed in, your best place in the game. A press
-          opens the game's boards. -#}
-      <div class="glist__group lb-hub__group" id="games">
-        <h2 class="glist__title" id="lb-hub-games">Games</h2>
-        <ul class="glist__rows" aria-labelledby="lb-hub-games">
-          {%- for g in gameBoards %}
-          <li>
-            <a class="glist__row lb-hub__row" href="/leaderboards/games/?board={{ g.boards[0].board }}" data-hub-game="{{ g.id }}">
-              <span class="glist__label">
-                <span class="lb-hub__name">{{ g.title }}</span>
-                <span class="lb-hub__lead" data-hub-lead><span class="lb-hub__ph" aria-hidden="true"></span></span>
-              </span>
-              <span class="lb-hub__figs" data-hub-figs>
-                <span class="lb-hub__count" data-hub-count><span class="lb-hub__ph lb-hub__ph--short" aria-hidden="true"></span></span>
-                <span class="lb-hub__me" data-hub-me></span>
-              </span>
-              <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
-            </a>
-          </li>
-          {%- endfor %}
-        </ul>
-      </div>
-      {#- The endless runs' boards (plans/boards.md, "Endless runs";
-          pages/leaderboards-endless-hub.js): a row for each of their
-          groups, its most played board this week with its leader, and,
-          on Pi Day by UTC alone, Pi Day's board, today's, as a daily
-          board is listed. -#}
-      <div class="glist__group lb-hub__group" id="endless">
-        <h2 class="glist__title" id="lb-hub-endless">Endless runs</h2>
-        <ul class="glist__rows" aria-labelledby="lb-hub-endless">
-          {%- for g in endless.groups %}
-          <li>
-            <a class="glist__row lb-hub__row" href="/leaderboards/endless/?board={{ g.list[0].id }}" data-hub-endless="{{ g.id }}">
-              <span class="glist__label">
-                <span class="lb-hub__name">{{ g.title }}</span>
-                <span class="lb-hub__lead" data-hub-lead><span class="lb-hub__ph" aria-hidden="true"></span></span>
-              </span>
-              <span class="lb-hub__figs" data-hub-figs>
-                <span class="lb-hub__count" data-hub-count><span class="lb-hub__ph lb-hub__ph--short" aria-hidden="true"></span></span>
-                <span class="lb-hub__me" data-hub-me></span>
-              </span>
-              <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
-            </a>
-          </li>
-          {%- endfor %}
-          <li hidden data-hub-piday>
-            <a class="glist__row lb-hub__row" href="/leaderboards/endless/?board=pi-day" data-hub-endless="pi-day">
-              <span class="glist__label">
-                <span class="lb-hub__name">Pi Day</span>
-                <span class="lb-hub__lead" data-hub-lead></span>
-              </span>
-              <span class="lb-hub__figs" data-hub-figs>
-                <span class="lb-hub__count" data-hub-count></span>
-                <span class="lb-hub__me" data-hub-me></span>
-              </span>
-              <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
-            </a>
-          </li>
-        </ul>
-      </div>
+  {#- Games and Endless: their boards are on pages of their own. -#}
+  <div class="glist lb__link" id="lb-link" hidden>
+    <div class="glist__rows">
+      <a class="glist__row" id="lb-link-a" href="/leaderboards/games/"><span class="glist__label" id="lb-link-name"></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
     </div>
-  </section>
+  </div>
 
   <section class="lb__board" id="lb-board" aria-labelledby="lb-heading" hidden>
-    <div class="lb__head">
-      {#- The board on screen: its test, in its language, and under it
-          the layout, who is shown, how many are on it and the reset by
-          the service's clock, which ticks each minute and is read when
-          reached, never announced. -#}
-      <div class="lb__head-main">
-        <h2 class="lb__heading" id="lb-heading">Leaderboard</h2>
-        <p class="lb__sub"><span id="lb-summary"></span><span class="lb__reset" id="lb-reset" aria-hidden="true" hidden></span><span class="visually-hidden" id="lb-reset-said"></span></p>
-      </div>
-      {#- Play, Filters and the guide's button stay together: beside the
-          name where they fit, on the line under it on a phone. More,
-          the three dots after the guide's button, is there only signed
-          in: it holds Remove my entries (the owner's look-round of 15
-          November 2026, plans/boards.md). -#}
-      <div class="lb__head-actions">
-        <a class="btn btn--primary lb__play" id="lb-play" href="/ranked/" aria-describedby="lb-heading" hidden>Play</a>
-        <button type="button" class="btn lb__filters-open" id="lb-filters-open" aria-haspopup="dialog" aria-controls="lb-filters">{% inlineSvg "sliders-horizontal" %}<span>Filters</span></button>
-        {#- Pin (release 43): this board, as the filters show it, under
-            You, then Pinned. Shown by pin-here.js. -#}
-        <button type="button" class="btn btn--quiet btn--icon pin-btn" id="lb-pin" aria-pressed="false" aria-label="Pin this board" data-tip="Pin" data-pin-here data-pin-name="#lb-heading" data-pin-prefix="Leaderboard: " hidden>{% inlineSvg "pin" %}</button>
-        <a class="info-btn" href="/guide/#how-ranking-works" aria-label="How ranking works">{% inlineSvg "info" %}</a>
-        <button type="button" class="btn btn--quiet btn--icon lb__more-open" id="lb-more-open" aria-label="More" aria-haspopup="dialog" aria-controls="lb-more" hidden>{% inlineSvg "ellipsis" %}</button>
-      </div>
-    </div>
-    {#- The window on screen, with arrows to the one before and after
-        (plans/boards.md, L7). All time has none. -#}
-    <div class="lb__window" id="lb-window" hidden>
-      <button type="button" class="btn btn--quiet btn--icon" id="lb-prev" aria-label="The one before">{% inlineSvg "chevron-left" %}</button>
-      <p class="lb__period" id="lb-period"></p>
-      <button type="button" class="btn btn--quiet btn--icon" id="lb-next" aria-label="The one after">{% inlineSvg "chevron-right" %}</button>
-    </div>
-    {#- Your own place, first and large, above the list (the Apple way,
-        family E: "a board puts your row at the top"); a press opens
-        near me. Not on the board, it is one plain line. -#}
-    <div class="lb__me" id="lb-me" hidden></div>
+    {#- The board's name, for a screen reader and for Pin. -#}
+    <h2 class="lb__heading visually-hidden" id="lb-heading">Leaderboard</h2>
     {#- Near me (L6): the five places above yours and the five below. -#}
     <p class="lb__near" id="lb-near" hidden><button type="button" class="btn btn--quiet btn--small" id="lb-top">Back to the top</button></p>
 
     <table class="lb__table" id="lb-table" role="table" aria-labelledby="lb-heading">
-      <thead role="rowgroup">
+      <thead role="rowgroup" class="visually-hidden">
         <tr role="row">
           <th scope="col" role="columnheader" class="lb__rank">#</th>
           <th scope="col" role="columnheader" class="lb__who">Typist</th>
           <th scope="col" role="columnheader" class="lb__num lb__wpm" data-speed-unit>wpm</th>
           <th scope="col" role="columnheader" class="lb__num lb__acc">Accuracy</th>
-          <th scope="col" role="columnheader" class="lb__num lb__wide">Consistency</th>
-          <th scope="col" role="columnheader" class="lb__wide">Layout</th>
-          <th scope="col" role="columnheader" class="lb__wide">Date</th>
-          <th scope="col" role="columnheader" class="lb__wide">Verified</th>
         </tr>
       </thead>
       <tbody id="lb-rows" role="rowgroup"></tbody>
@@ -291,20 +112,39 @@ pageSlug: leaderboards
         A row has nothing to press, as on Most improved; the note under
         it says how the figure is measured. -#}
     <table class="lb__table lb-ts__table" id="lb-ts-table" role="table" aria-labelledby="lb-heading" hidden>
-      <thead role="rowgroup">
+      <thead role="rowgroup" class="visually-hidden">
         <tr role="row">
           <th scope="col" role="columnheader" class="lb__rank">#</th>
           <th scope="col" role="columnheader" class="lb__who">Typist</th>
           <th scope="col" role="columnheader" class="lb__num lb__wpm" id="lb-ts-value">Time</th>
           <th scope="col" role="columnheader" class="lb__num lb__acc" id="lb-ts-detail">Runs</th>
-          <th scope="col" role="columnheader" class="lb__wide" id="lb-ts-wide">Verified</th>
         </tr>
       </thead>
       <tbody id="lb-ts-rows" role="rowgroup"></tbody>
     </table>
+    {#- The rest of the top 100: the board shows five, and this opens
+        the rest and closes it again. -#}
+    <p class="lb__more-rows" id="lb-all-p" hidden><button type="button" class="btn btn--quiet" id="lb-all" aria-expanded="false">Show the top 100</button></p>
+    {#- Your place when you are not on the board, or how to get on. -#}
+    <div class="lb__me" id="lb-me" hidden></div>
     {#- An empty board shows the mascot (release 38, A8), still. -#}
     <div class="lb__empty" id="lb-empty" hidden>{% mascot "calm", 96 %}<p class="lb__empty-text" id="lb-empty-text"></p></div>
+    <p class="lb__sub" id="lb-sub"><span id="lb-summary"></span></p>
     <p class="lb-ts__note" id="lb-ts-note" hidden></p>
+
+    {#- Play, then the rest: Filters, Pin and, signed in, More, which
+        holds Post my runs to the boards and Remove my entries (the
+        owner's look-round of 15 November 2026, plans/boards.md). -#}
+    <div class="lb__foot">
+      <a class="btn btn--primary lb__play" id="lb-play" href="/ranked/" aria-describedby="lb-heading" hidden>Play</a>
+      <div class="lb__foot-more">
+        <button type="button" class="btn lb__filters-open" id="lb-filters-open" aria-haspopup="dialog" aria-controls="lb-filters">{% inlineSvg "sliders-horizontal" %}<span>Filters</span></button>
+        {#- Pin (release 43): this board, as the filters show it, under
+            You, then Pinned. Shown by pin-here.js. -#}
+        <button type="button" class="btn btn--quiet btn--icon pin-btn" id="lb-pin" aria-pressed="false" aria-label="Pin this board" data-tip="Pin" data-pin-here data-pin-name="#lb-heading" data-pin-prefix="Leaderboard: " hidden>{% inlineSvg "pin" %}</button>
+        <button type="button" class="btn btn--quiet btn--icon lb__more-open" id="lb-more-open" aria-label="More" aria-haspopup="dialog" aria-controls="lb-more" hidden>{% inlineSvg "ellipsis" %}</button>
+      </div>
+    </div>
   </section>
 </div>
 
@@ -333,8 +173,9 @@ pageSlug: leaderboards
 </dialog>
 
 {# The Filters sheet (plans/boards.md, L1, and the owner's layout of
-   14 November): the test, the window, the language, the layout, and
-   Everyone or Friends when signed in. A change shows its board at once;
+   14 November; release 202): the window with its arrows, the layout, and
+   Everyone or Friends when signed in. The test and the language are the
+   two pop-up buttons above the board. A change shows its board at once;
    the address carries it, so a board can be shared. The sheet opens
    nothing over itself. #}
 <dialog class="sheet lc-sheet lb-filters" id="lb-filters" aria-labelledby="lb-filters-title">
@@ -345,14 +186,6 @@ pageSlug: leaderboards
   </div>
   <div class="sheet__body lc-sheet__body">
     <div class="lc-fields">
-      <label class="lc-field">
-        <span class="lc-field__label">Test</span>
-        <select class="lib-select" id="lb-test">
-          {%- for g in rankedTests %}
-          <optgroup label="{{ g.group }}">{% for t in g.tests %}<option value="{{ t[0] }}">{{ t[1] }}</option>{% endfor %}</optgroup>
-          {%- endfor %}
-        </select>
-      </label>
       <label class="lc-field" id="lb-window-field">
         <span class="lc-field__label">Window</span>
         <select class="lib-select" id="lb-window-pick">
@@ -362,6 +195,16 @@ pageSlug: leaderboards
           <option value="all">All time</option>
         </select>
       </label>
+      {#- The window on screen, with arrows to the one before and after
+          (plans/boards.md, L7). All time has none. -#}
+      <div class="lc-field lb__window" id="lb-window" hidden>
+        <span class="lc-field__label">Earlier windows</span>
+        <div class="lb__window-row">
+          <button type="button" class="btn btn--quiet btn--icon" id="lb-prev" aria-label="The one before">{% inlineSvg "chevron-left" %}</button>
+          <p class="lb__period" id="lb-period"></p>
+          <button type="button" class="btn btn--quiet btn--icon" id="lb-next" aria-label="The one after">{% inlineSvg "chevron-right" %}</button>
+        </div>
+      </div>
       {#- Time typed's windows (release 88): the four it keeps, as they run now. -#}
       <label class="lc-field" id="lb-span-field" hidden>
         <span class="lc-field__label">Window</span>
@@ -371,10 +214,6 @@ pageSlug: leaderboards
           <option value="month">This month</option>
           <option value="year">This year</option>
         </select>
-      </label>
-      <label class="lc-field" id="lb-lang-field">
-        <span class="lc-field__label">Language</span>
-        <select class="lib-select" id="lb-lang">{% for l in rankedLangs %}<option value="{{ l.code }}">{{ l.name }}</option>{% endfor %}</select>
       </label>
       <label class="lc-field" id="lb-layout-field">
         <span class="lc-field__label">Layout</span>
@@ -451,9 +290,7 @@ pageSlug: leaderboards
   </form>
 </dialog>
 
+<script type="application/json" id="lb-link-data">{{ leaderboardLinks | dump | safe }}</script>
 <script type="module" src="/assets/js/pages/leaderboards-boot.js?v={{ cssVersion }}"></script>
-<script type="application/json" id="lb-games-data">{{ gameBoards | dump | safe }}</script>
-<script type="module" src="/assets/js/pages/leaderboards-games-hub.js?v={{ cssVersion }}"></script>
-<script type="module" src="/assets/js/pages/leaderboards-endless-hub.js?v={{ cssVersion }}"></script>
 <script type="module" src="/assets/js/pages/post-runs-switch.js?v={{ cssVersion }}"></script>
 <script type="module" src="/assets/js/pin-here.js?v={{ cssVersion }}"></script>

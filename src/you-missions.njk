@@ -14,8 +14,8 @@
 {#- Missions (plans/guerrilla-theme.md, item 3; plans/boards.md,
     "Missions and the field report"): today's mission large, the week's
     campaign as seven marks, then the week's, the month's and the year's
-    missions in small type, each a few tasks of which any one completes
-    it. In both builds: everything is worked out in this browser from
+    missions in small type, each a few tasks, all of which complete it
+    (from November 29, 2026; engine/missions.js, ALL_FROM). In both builds: everything is worked out in this browser from
     the open profile (engine/missions.js), so the page holds no mission
     of its own; pages/missions-page.js writes them in. A task with a
     place to do it is a link there. -#}
@@ -48,10 +48,12 @@
   <noscript><p class="lib-empty">Missions need JavaScript: they are counted in your browser.</p></noscript>
 
   {%- set missionsHelp = [
-    ["Missions", "One for each day, week, month and year. Each is two or three tasks, and doing any one of them completes the mission."],
-    ["The same for everyone", "The date chooses each mission, so everyone has the same one on the same day. The day, week and month begin at midnight by your device's clock, and a week runs from Monday to Sunday."],
-    ["Campaigns", "Finish the daily mission on all seven days of a week to complete that week's campaign. Its marks show the days done so far."],
-    ["What counts", "Everything you type that is saved: tests, lessons, drills, challenges, books, quotes, poems, your texts and the rounds of the games. A run that fails a rule is not saved and does not count."],
+    ["Missions", "One for each day, week, month and year, each two or three tasks. Do every task to complete it."],
+    ["The same for everyone", "The date chooses each mission, so everyone has the same one on the same day."],
+    ["When they begin", "The day, week and month begin at midnight by your device's clock, and a week runs from Monday to Sunday."],
+    ["Campaigns", "Finish the daily mission on all seven days of a week to complete its campaign."],
+    ["What counts", "Every run you save and every round of a game. A run that fails a rule does not count."],
+    ["Short runs", "A run counts when it lasts 15 seconds, types 10 words, or finishes a whole text."],
     ["Your usual speed", "The middle speed of your last 20 runs before the mission began. With fewer than five runs before then, any run counts."],
     ["Counted here", "Missions are worked out in your browser from the runs your profile keeps, the last 1,000, and each day's totals. No mission is sent anywhere."]
   ] %}

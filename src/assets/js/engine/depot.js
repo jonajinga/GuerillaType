@@ -11,7 +11,10 @@
      earned  = the reward of every mission and campaign done, each once
                (engine/missions.js and its ids: daily:<day> 10,
                weekly:<Monday> 50, monthly:<yyyy-mm> 200, annual:<yyyy>
-               1,000, campaign:<Monday> 100), plus each supply drop
+               1,000, campaign:<Monday> 100), of every achievement
+               earned, once (ach:<achievement id> 10, release 206; the
+               owner's decision of November 29, 2026, plans/coins.md),
+               plus each supply drop
      spent   = the price of every item bought, and of every step and
                thing of your quarters (engine/quarters.js)
      balance = earned - spent, and never below zero
@@ -24,9 +27,20 @@
    kept. Each id is checked against its shape and the calendar, and its
    reward is always the table's, never a number from the profile.
 
+   Achievements are counted the same way, from what the profile holds
+   (profile.achievements, the ids engine/achievements.js has added and
+   never takes away, an old second name standing for the id it points
+   to), and kept in banked once seen, so an achievement that drops out
+   of view still pays, once. An ach: id pays only when it is in the
+   catalog (engine/achievement-ids.js, every id ever shipped, written
+   from the catalog by scripts/achievement-ids.mjs), so a made-up one
+   pays nothing. The first count is the back pay: whatever a profile had
+   earned before release 206 pays the first time the ledger is read.
+
    profile.depot = {
      bought: { <item id>: { at, price } }   what you own, bought once
-     banked: { <mission id>: 1 }            missions seen done
+     banked: { <mission or ach: id>: 1 }    missions seen done and
+                                            achievements seen earned
      drops:  { <day>: { n, at } }           a supply drop: its coins and
                                             the run that brought it
      trades: { <trade id>: { at, in, out, coins } }
@@ -56,6 +70,7 @@ import { indexProfile, missionOf, progressOf, campaignOf, weekStart, usualSpeed,
 import { localDayIso } from "../util/format.js";
 import { spentOf as quartersSpent } from "./quarters.js";
 import { rankById } from "./rank.js";
+import { ACHIEVEMENT_IDS, ACHIEVEMENT_ALIASES } from "./achievement-ids.js";
 
 export { ITEMS, SEASON_NAMES };
 
@@ -74,7 +89,7 @@ export { ITEMS, SEASON_NAMES };
 export const PRICES = Object.freeze({ standard: 50, rare: 150, unique: 400, revolutionary: null });
 export const GRADE_NAMES = Object.freeze({ standard: "Standard", rare: "Rare", unique: "Unique", revolutionary: "Revolutionary" });
 export const SOLD_GRADES = Object.freeze(["standard", "rare", "unique"]);
-export const REWARDS = Object.freeze({ daily: 10, weekly: 50, monthly: 200, annual: 1000, campaign: 100 });
+export const REWARDS = Object.freeze({ daily: 10, weekly: 50, monthly: 200, annual: 1000, campaign: 100, achievement: 10 });
 export const DROP_MIN = 5, DROP_MAX = 25;
 
 export const SLOTS = Object.freeze([
@@ -284,8 +299,13 @@ function heldOf(dep, earned = []) {
 }
 
 /* A mission or campaign id, checked: its kind, its key's shape, and not
-   after today. Returns the kind, or "". */
+   after today; or an achievement's, ach:<id>, checked against the
+   catalog (an achievement has no period, so no day rules it out).
+   Returns the kind, or "". */
+const ACH_IDS = new Set(ACHIEVEMENT_IDS);
+export const isAchievementId = (id) => typeof id === "string" && id.startsWith("ach:") && ACH_IDS.has(id.slice(4));
 export function idKind(id, today) {
+  if (isAchievementId(id)) return "achievement";
   const m = /^(daily|weekly|monthly|annual|campaign):(\d{4}(?:-\d{2}(?:-\d{2})?)?)$/.exec(String(id || ""));
   if (!m) return "";
   const [, kind, key] = m;
@@ -332,16 +352,35 @@ export function missionIdsDone(profile, now = new Date()) {
   return ids;
 }
 
+/* Every achievement the profile holds, as ach: ids: a Set, worked out
+   once per call from profile.achievements alone (no achievement's test
+   is run here; engine/achievements.js decides what is earned and keeps
+   it there). An old second name stands for the id it points to, as
+   evaluate() adds it; an id the catalog never had pays nothing. */
+export function achievementIdsEarned(profile) {
+  const list = profile && Array.isArray(profile.achievements) ? profile.achievements : [];
+  const out = new Set();
+  for (const raw of list) {
+    if (typeof raw !== "string") continue;
+    const id = Object.prototype.hasOwnProperty.call(ACHIEVEMENT_ALIASES, raw) ? ACHIEVEMENT_ALIASES[raw] : raw;
+    if (ACH_IDS.has(id)) out.add(`ach:${id}`);
+  }
+  return out;
+}
+
 /* The ledger, as of `now`:
-     earned   [{ id, kind, coins }]  each mission and campaign, once
+     earned   [{ id, kind, coins }]  each mission, campaign and
+                                     achievement, once
      drops    [{ day, coins, at }]
      bought   [{ id, price, at }]
      earnedTotal, spentTotal, balance (never below zero)
-   and `fresh`, the mission ids counted now that are not banked yet. */
+   and `fresh`, the mission and achievement ids counted now that are not
+   banked yet. */
 export function ledgerOf(profile, now = new Date()) {
   const dep = depotOf(profile);
   const today = localDayIso(now);
   const counted = missionIdsDone(profile, now);
+  for (const id of achievementIdsEarned(profile)) counted.add(id);
   const all = new Set([...counted, ...Object.keys(dep.banked)]);
   const earned = [];
   for (const id of all) {
@@ -370,11 +409,40 @@ export function ledgerOf(profile, now = new Date()) {
   return { earned, drops, bought, sold, quarters, earnedTotal, spentTotal, soldTotal, traded, balance: Math.max(0, earnedTotal - spentTotal + traded + soldTotal), fresh };
 }
 
+/* What one run added to the purse (release 201): `before` and `after`
+   are ledgerOf's answers on either side of the run. Returns { n, reason }
+   or null for a run that earned nothing. Several at once add up, and the
+   reason is the first of them: a daily mission, then a weekly one, a
+   monthly one, an annual one, the week's campaign, a drop; achievements
+   are named beside a mission, or alone. */
+const COIN_REASONS = Object.freeze({
+  daily: "for today's mission", weekly: "for this week's mission", monthly: "for this month's mission",
+  annual: "for this year's mission", campaign: "for this week's campaign", drop: "from a drop",
+});
+export function coinsEarned(before, after) {
+  if (!before || !after) return null;
+  const had = new Set(before.earned.map((e) => e.id));
+  const hadDrop = new Set(before.drops.map((d) => d.day));
+  const gained = after.earned.filter((e) => !had.has(e.id));
+  const dropped = after.drops.filter((d) => !hadDrop.has(d.day));
+  const n = gained.reduce((a, e) => a + e.coins, 0) + dropped.reduce((a, d) => a + d.coins, 0);
+  if (!(n > 0)) return null;
+  const order = ["daily", "weekly", "monthly", "annual", "campaign"];
+  /* Achievements pay too (release 206): named on their own, or after the
+     mission they came with, so the line never credits a mission with an
+     achievement's coins (a first count pays every one earned before). */
+  const ach = gained.filter((e) => e.kind === "achievement").length;
+  const achWords = ach === 1 ? "an achievement" : `${ach.toLocaleString("en-US")} achievements`;
+  const kind = order.find((k) => gained.some((e) => e.kind === k)) || (ach ? "" : "drop");
+  if (!kind) return { n, reason: `for ${achWords}` };
+  return { n, reason: ach ? `${COIN_REASONS[kind]} and ${achWords}` : COIN_REASONS[kind] };
+}
+
 export const owns = (profile, id) => heldOf(depotOf(profile), featsEarned(profile)).has(id);
 export const ownedIds = (profile) => [...heldOf(depotOf(profile), featsEarned(profile))];
 
-/* Keep every mission seen done, so the cap on runs never takes coins
-   back. Returns the profile changed, or null when there is nothing new. */
+/* Keep every mission seen done and every achievement seen earned, so
+   the cap on runs never takes coins back. Returns the profile changed, or null when there is nothing new. */
 export function bankInto(profile, now = new Date()) {
   const l = ledgerOf(profile, now);
   if (!l.fresh.length) return null;

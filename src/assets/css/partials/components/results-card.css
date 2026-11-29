@@ -394,6 +394,7 @@
 /* A new personal best, said once, in the line over the speed: words in
    the ink, with the ribbon or the gorilla, no pill. */
 .results--run .results__lead .results__pr{padding:0;background:transparent;color:var(--fg-0);border-radius:0;font-size:var(--fs-200)}
+.results--run .results__lead--best{margin-bottom:var(--space-1)}
 .results--run .results__lead .results__mascot{margin:-.45rem 0;--pic-ink:var(--fg-0);--pic-paper:var(--bg-1)}
 /* A flex line, so the space between the number and its unit is not a
    space of the number's size. */
@@ -500,7 +501,7 @@
    than its half of the row ends in an ellipsis rather than running out
    of the button. */
 .results--run .results__actions > :is(.btn--primary, [data-main]){min-width:0;overflow:hidden}
-.results--run .results__actions > :is(.btn--primary, [data-main]) .results__btn-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.results--run .results__actions > :is(.btn--primary, [data-main]) .results__btn-label{min-width:0;overflow-wrap:anywhere;white-space:normal}
 /* A ranked run's lines over the card are centered on the card's own
    line, as every other line of it is. */
 .results--run .ranked-result{text-align:center;background:transparent;padding-inline:0}
@@ -536,8 +537,17 @@
   .results--run .results__note{margin-bottom:var(--space-2)}
   .results--run .results__chart{margin-bottom:var(--space-2)}
   .results--run .results__actions{row-gap:6px}
-  .results--run:not([data-chart-height]) .results__chart .run-detail__chart{height:112px}
+  .results--run:not([data-chart-height]) .results__chart .run-detail__chart{height:100px}
 }
+
+/* Who typed it, and what the run earned (release 201; the owner's
+   approval of 28 November 2026). The person is the card's first line,
+   centered, on one line: picture, codename, rank, flag; the codename
+   takes the ellipsis when the line is too long. */
+/* The coin line, under the three numbers: the coin, "+50" and why. The
+   line is a pill in the quiet panel color; the coin turns on its
+   vertical axis (fx/coin-line.js), so the line gives it perspective. */
+/* An amount of coins in a sentence: the drawing, then the number. */
 
 /* Letter practice: what unlocked, the strip of letters, and a table of
    each unlocked letter (practice-boot.js, lettersCardHtml). */
@@ -588,3 +598,9 @@
 .results__head{position:relative;isolation:isolate}
 .results__fx{position:absolute;z-index:-1;inset-block-start:-1rem;inset-inline-end:0;width:min(240px,45%);pointer-events:none;line-height:0;--ink-c:var(--fg-0);--paper-c:var(--bg-0)}
 .results__fx svg{width:100%;height:auto;overflow:visible}
+
+/* Letter practice's block (release 201; the owner's approval of 28
+   November 2026): one centered block like the rest of the card. Its
+   title, every letter of the alphabet in rows of equal length (the
+   column count comes from how many there are: --cols), and one short
+   line. The detail it used to hold is a row of More about this run. */

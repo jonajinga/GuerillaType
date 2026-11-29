@@ -454,10 +454,13 @@ if (!B) {
   await typeAll(3);
   const card = await p.evaluate(() => {
     const s = document.getElementById("tt-letters-card");
-    return s ? { line: s.querySelector("#tt-letters-line").textContent, summary: (s.querySelector("#tt-letters-summary") || {}).textContent || "", next: ((document.querySelector(".results__actions .btn--primary .results__btn-label") || {}).textContent || "").trim(), keys: s.querySelectorAll(".letter-strip__key").length, rows: s.querySelectorAll("tbody tr").length, link: !!s.querySelector('a[href="/settings/#letters"]') } : null;
+    /* Release 201 (the owner's approval of 28 November 2026): the block is a title, the letters and one short line; what the "Each letter" toggle held, and the old lines, are the Letters row of More about this run. */
+    const row = document.getElementById("results-letters-row");
+    return s && row ? { line: row.querySelector("#tt-letters-next").textContent, short: s.querySelector("#tt-letters-line").textContent, title: s.querySelector("#tt-letters-title").textContent, cols: getComputedStyle(s.querySelector(".letter-strip")).gridTemplateColumns.split(" ").length, summary: (row.querySelector("#tt-letters-summary") || {}).textContent || "", next: ((document.querySelector(".results__actions .btn--primary .results__btn-label") || {}).textContent || "").trim(), keys: s.querySelectorAll(".letter-strip__key").length, rows: row.querySelectorAll("tbody tr").length, link: !!row.querySelector('a[href="/settings/#letters"]'), toggle: !!s.querySelector("details"), centered: getComputedStyle(s).alignItems === "center" } : null;
   });
   chk(!!card && /^(Gained confidence: .+\.|No letter gained confidence this time\.)( \d+ letters? (is|are) still under the target before . unlocks\.( Next letter in about \d+ lessons?\.)?| Every unlocked letter is at the target: . unlocks next\.)?$/.test(card.summary), "the card sums up the lesson: what gained, how many letters stand before the next, and, after five lessons, about how many lessons away it is (release 40, P9)", card && card.summary);
   chk(!!card && card.next === "Next lesson", "and its first button is Next lesson", card && card.next);
+  chk(!!card && card.keys === 26 && card.cols === 13 && /^(Your letters|New letter: .)$/.test(card.title) && /^. is in every (other )?word until it catches up\.$/.test(card.short) && !card.toggle && card.centered, "the block: its title, all 26 letters in two rows of 13, one short line, no Each letter toggle", JSON.stringify(card));
   chk(!!card && /^(Next letter|New letter unlocked)/.test(card.line) && card.keys >= 26 && card.rows >= 6 && card.link, "the card says what is next and lists the letters, with a link to the target", JSON.stringify(card));
   let pr = await prof();
   const s0 = pr.sessions[0];
@@ -472,9 +475,9 @@ if (!B) {
   await p.goto(B + "/practice/?mode=letters&lang=en-1k", { waitUntil: "domcontentloaded" });
   await ready();
   await typeAll();
-  const unlocked = await p.evaluate(() => { const s = document.getElementById("tt-letters-card"); return s && { added: s.dataset.added, line: s.querySelector("#tt-letters-line").textContent }; });
+  const unlocked = await p.evaluate(() => { const s = document.getElementById("tt-letters-card"); return s && { added: s.dataset.added, line: document.querySelector("#results-letters-row #tt-letters-next").textContent, title: s.querySelector("#tt-letters-title").textContent }; });
   pr = await prof();
-  chk(unlocked && unlocked.added && /^New letter unlocked: /.test(unlocked.line) && [...pr.letters["en:qwerty"].open].length === 7, "with every letter at target, the run unlocks the seventh and the card says so", JSON.stringify(unlocked));
+  chk(unlocked && unlocked.added && /^New letter unlocked: /.test(unlocked.line) && unlocked.title === `New letter: ${unlocked.added}` && [...pr.letters["en:qwerty"].open].length === 7, "with every letter at target, the run unlocks the seventh and the card says so", JSON.stringify(unlocked));
   /* Stats names the mode. */
   /* The list of runs is in the Runs and bests report since the quiet
      redesign (plans/quiet.md, phase 6); its address opens that report. */
@@ -607,9 +610,9 @@ if (!B) {
     const capCap = await p.evaluate(() => ({ keys: [...document.querySelectorAll("#tt-caption .letter-strip__key")].map((k) => k.textContent), said: (document.querySelector("#tt-caption .sr-only") || {}).textContent || "" }));
     chk(capText.length >= 10 && capText.every((w) => w.startsWith(cap)) && capCap.keys.length === 26 && capCap.keys[0] === cap && /^Unlocked capitals: .+\. Focus capital: .+\. 25 capitals still locked\.$/.test(capCap.said), `past the letters, the capitals: every word starts with ${cap}, and the strip shows the capitals`, JSON.stringify({ words: capText.slice(0, 8), ...capCap }));
     await typeAll();
-    const capCard = await p.evaluate(() => { const s = document.getElementById("tt-letters-card"); return s && { title: s.querySelector("#tt-letters-title").textContent, line: s.querySelector("#tt-letters-line").textContent }; });
+    const capCard = await p.evaluate(() => { const s = document.getElementById("tt-letters-card"); return s && { title: s.querySelector("#tt-letters-title").textContent, line: document.querySelector("#results-letters-row #tt-letters-next").textContent }; });
     pr = await prof();
-    chk(!!capCard && ((capCard.title === "Your capitals" && /^Next key: [A-Z]\./.test(capCard.line)) || (capCard.title === "A new key" && /^New key unlocked: [A-Z]\. It is the focus key/.test(capCard.line))) && pr.letters["en:qwerty"].keys[cap] && pr.letters["en:qwerty"].keys[cap][0] >= 10, "the card speaks of capitals, and the capital's presses are its own", JSON.stringify(capCard));
+    chk(!!capCard && ((capCard.title === "Your capitals" && /^Next key: [A-Z]\./.test(capCard.line)) || (/^New key: [A-Z]$/.test(capCard.title) && /^New key unlocked: [A-Z]\. It is the focus key/.test(capCard.line))) && pr.letters["en:qwerty"].keys[cap] && pr.letters["en:qwerty"].keys[cap][0] >= 10, "the card speaks of capitals, and the capital's presses are its own", JSON.stringify(capCard));
   }
   chk(!errs.length, "no page errors", errs.join(" | "));
   await browser.close();

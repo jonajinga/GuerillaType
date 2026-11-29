@@ -104,6 +104,17 @@ const day = (offset) => { const d = new Date(); d.setUTCDate(d.getUTCDate() + of
 const run = (over = {}) => ({ mode: "time", duration: 30, wpm: 60, raw: 62, accuracy: 97, consistency: 80, chars: 150, correctChars: 146, errors: 4, ms: 30000, target: "the quick brown fox", ...over });
 const fresh = () => { store.clear(); storage.migrate(); profiles.getActive(); };
 
+console.log("\nThe catalog's ids for GuerillaCoin (release 206)");
+{
+  /* Every achievement pays 10 coins once (engine/depot.js, the Trading
+     Post), read from engine/achievement-ids.js, which must stay what
+     scripts/achievement-ids.mjs writes from this catalog. */
+  const { execFileSync } = await import("node:child_process");
+  let ok = true;
+  try { execFileSync(process.execPath, [resolve(ROOT, "scripts/achievement-ids.mjs"), "--check"], { stdio: "pipe" }); } catch { ok = false; }
+  chk(ok, "engine/achievement-ids.js lists every id of the catalog (run node scripts/achievement-ids.mjs after adding one)");
+}
+
 console.log("\nA. nothing earned is ever taken away");
 {
   const p = { lifetime: { sessions: 1, streakDays: 1 }, achievements: ["streak-7", "first-session", "made-up-old-id"], sessions: [], daily: {} };
@@ -329,6 +340,15 @@ console.log("\nJ. each new check does what its sentence says");
   both("clean-80-100", P({ sessions: runs(1, { wpm: 81, acc: 100, chars: 100 }) }), P({ sessions: runs(1, { wpm: 81, acc: 100, chars: 99 }) }), "a run of 100 characters, not 99");
   both("acc95-row-10", P({ sessions: runs(12, (i) => ({ acc: i === 1 ? 80 : 96 })) }), P({ sessions: runs(12, (i) => ({ acc: i === 5 ? 80 : 96 })) }), "ten in a row in the order typed, broken by one below");
   both("acc100-runs-10", P({ sessions: runs(10, { acc: 100 }) }), P({ sessions: runs(10, (i) => ({ acc: 100, suspect: i === 0 })) }), "ten runs at 100%; a flagged run counts for nothing");
+  /* The owner, November 29, 2026: a run counts toward an achievement of
+     runs when it lasted 15 seconds, typed ten words, or finished a whole
+     text (engine/run-counts.js), as for missions. */
+  both("acc100-runs-10", P({ sessions: runs(10, { acc: 100, mode: "time", chars: 30, ms: 15000 }) }), P({ sessions: runs(10, (i) => ({ acc: 100, mode: "words", chars: i ? 250 : 5, ms: i ? 30000 : 1200 })) }), "a 15-second perfect run counts; a one-word perfect run does not");
+  both("acc100-runs-10", P({ sessions: runs(10, (i) => ({ acc: 100, mode: i ? "time" : "idiom", chars: i ? 250 : 20, ms: i ? 30000 : 4000, end: i ? undefined : 1 })) }), P({ sessions: runs(10, (i) => ({ acc: 100, mode: i ? "time" : "idiom", chars: i ? 250 : 20, ms: i ? 30000 : 4000 })) }), "an idiom typed to its end counts; one stopped short does not");
+  both("acc95-row-10", P({ sessions: runs(12, (i) => ({ acc: 96, ...(i === 4 ? { mode: "words", chars: 5, ms: 900 } : {}) })) }), P({ sessions: runs(10, (i) => ({ acc: 96, ...(i === 4 ? { mode: "words", chars: 5, ms: 900 } : {}) })) }), "a one-word run neither counts toward a row nor breaks it");
+  both("sessions-5", P({ lifetime: { sessions: 5 } }), P({ lifetime: { sessions: 7, shortRuns: 3 } }), "the runs held before stand; short runs after release 206 do not count");
+  both("runs-night-50", P({ hourly: { ...hourly(23, 30), ...hourly(2, 20) } }), P({ hourly: { ...hourly(23, 30), "2026-01-05T02": { sessions: 20, timeMs: 1, chars: 1, short: 1 } } }), "an hour's short runs do not count");
+  both("day-runs-25", P({ daily: { "2026-01-05": { sessions: 25, timeMs: 1, chars: 1 } } }), P({ daily: { "2026-01-05": { sessions: 25, timeMs: 1, chars: 1, short: 1 } } }), "a day's short runs do not count");
   both("cons-85-60", P({ sessions: runs(1, { wpm: 60, cons: 85 }) }), P({ sessions: runs(1, { wpm: 59, cons: 95 }) }), "85% consistency at 60 wpm, not at 59");
   both("lang-3", P({ sessions: [...runs(1, { lang: "en-1k" }), ...runs(1, { lang: "es-1k" }), ...runs(1, { lang: "fr-5k" })] }), P({ sessions: [...runs(1, { lang: "en-1k" }), ...runs(1, { lang: "en-5k" }), ...runs(1, { lang: "es-1k" }), ...runs(1, { lang: "code-js" })] }), "three languages; English 1k and 5k are one, and code is none");
   both("lang-rtl", P({ sessions: runs(1, { lang: "he-1k" }) }), P({ sessions: runs(1, { lang: "ru-1k", scr: "cyrl" }) }), "Hebrew is written right to left; Russian is not");

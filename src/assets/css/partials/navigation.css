@@ -393,8 +393,8 @@ html:has(.tab-sheet[open]){overflow:hidden}
    From 768 px it hangs from your picture, 22rem wide (picture-menu.js
    sets its top and right); below, it is a sheet from the bottom. It
    opens in 220 ms, a fade and a short drop, at once with reduced motion.
-   Every row is 44 px (48 px on a touch screen) and one line: a label is
-   cut with an ellipsis before it wraps. */
+   Every row is at least 44 px (48 px on a touch screen); a label that
+   does not fit wraps and is never cut off (CLAUDE.md). */
 .picture-menu{
   position:fixed;inset:var(--pm-top, 64px) var(--pm-right, 16px) auto auto;
   width:22rem;max-width:calc(100vw - 16px);max-height:calc(100dvh - var(--pm-top, 64px) - 12px);
@@ -418,14 +418,14 @@ html:has(.tab-sheet[open]){overflow:hidden}
 /* Painted when the menu opens (picture-menu-card.js): until then the
    words wait, so a codename never follows a flash of Signed out. */
 .pm-card:not([data-painted]) :is(.pm-card__text, [data-pm-coins]){visibility:hidden}
-.pm-card__name,.pm-card__sub{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--font-sans)}
+.pm-card__name,.pm-card__sub{margin:0;font-family:var(--font-sans);overflow-wrap:anywhere}
 /* The codename is never cut (the owner, November 29, 2026): it wraps,
    and breaks inside a long handle only where it must. */
-.pm-card__name{font-size:1rem;font-weight:var(--fw-semibold);line-height:1.3;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.pm-card__name{font-size:var(--fs-300);font-weight:var(--fw-semibold);line-height:1.3;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 .pm-card__name > *{vertical-align:middle}
 .pm-card__sub{font-size:var(--fs-200);color:var(--fg-2);line-height:1.3}
 .pm-card__sub[hidden]{display:none}
-.pm-card__coins{display:inline-flex;align-items:center;gap:.375rem;margin:0;font-family:var(--font-sans);font-size:1rem;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pm-card__coins{display:inline-flex;align-items:center;gap:.375rem;margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pm-coin{display:inline-flex}
 .pm-coin .coin{display:block}
 .pm-search{position:relative;display:flex;align-items:center;gap:var(--space-2);min-height:44px;padding:0 var(--space-3);border-radius:var(--radius);background:var(--bg-2);color:var(--fg-2)}
@@ -440,21 +440,21 @@ html:has(.tab-sheet[open]){overflow:hidden}
 .pm-btn{
   display:flex;align-items:center;gap:var(--space-2);min-width:0;min-height:44px;padding:0 var(--space-3);
   border:0;border-radius:var(--radius);background:var(--bg-2);color:var(--fg-0);cursor:pointer;
-  font-family:var(--font-sans);font-size:.9375rem;font-weight:var(--fw-medium);text-align:left;white-space:nowrap;
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);text-align:left;white-space:nowrap;
 }
 .pm-btn .icon{flex:none;width:18px;height:18px}
 .pm-btn:hover,.pm-btn[aria-expanded="true"]{background:var(--bg-3)}
-.pm-btn__label{overflow:hidden;text-overflow:ellipsis}
+.pm-btn__label{overflow-wrap:anywhere}
 .pm-btn__value{margin-left:auto;color:var(--fg-2);font-size:var(--fs-200)}
 .pm-rows{margin:0;padding:0;list-style:none}
 .pm-row{
   display:flex;align-items:center;gap:var(--space-3);width:100%;min-width:0;min-height:44px;padding:0 var(--space-2);
   border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-0);cursor:pointer;
-  font-family:var(--font-sans);font-size:.9375rem;font-weight:var(--fw-medium);text-align:left;text-decoration:none;white-space:nowrap;
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);text-align:left;text-decoration:none;white-space:nowrap;
 }
 .pm-row[hidden]{display:none}
 .pm-row .icon{flex:none;width:18px;height:18px;color:var(--fg-1)}
-.pm-row__label{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pm-row__label{min-width:0;overflow-wrap:anywhere}
 .pm-row:hover{background:var(--bg-2)}
 .pm-row[aria-current="page"]{background:var(--bg-2);font-weight:var(--fw-semibold)}
 .pm-row--last{color:var(--fg-1)}
@@ -470,7 +470,7 @@ html:has(.tab-sheet[open]){overflow:hidden}
 /* The owner's Desk (desk-row.js), drawn after Gear, laid out as Gear. */
 .pm-group--desk{grid-column:1 / -1}
 .pm-group--desk .pm-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-2)}
-.pm-group__title{margin:0;padding:.5rem var(--space-2) .125rem;font-family:var(--font-sans);font-size:.8125rem;font-weight:var(--fw-semibold);color:var(--fg-2)}
+.pm-group__title{margin:0;padding:.5rem var(--space-2) .125rem;font-family:var(--font-sans);font-size:var(--fs-150);font-weight:var(--fw-semibold);color:var(--fg-2)}
 .pm-foot{padding-top:var(--space-1);border-top:1px solid var(--rule-soft)}
 /* The sections, only where the bar does not show them: a phone held
    sideways, a screen under 500 px tall. */

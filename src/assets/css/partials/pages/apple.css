@@ -79,13 +79,13 @@
 @media (prefers-reduced-motion:no-preference){.shelf__row{scroll-behavior:smooth}}
 .shelf__item{min-width:0;scroll-snap-align:start}
 .shelf__item:last-child{scroll-snap-align:end}
-/* The title takes two lines and the line under it one, at most, so
-   every card of a shelf is the same height and a card filled later
-   takes the room it had. */
+/* The title keeps room for two lines, so a card filled later takes the
+   room it had; a longer title or line wraps and is never cut off, and
+   the row's cards stretch to the tallest. */
 .shelf__card{gap:var(--space-1)}
 .shelf__card .author-book__cover{margin-bottom:var(--space-1)}
-.shelf__name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.3;min-height:2.6em}
-.shelf__line{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.4}
+.shelf__name{display:block;overflow-wrap:anywhere;line-height:1.3;min-height:2.6em}
+.shelf__line{display:block;overflow-wrap:anywhere;line-height:1.4}
 /* On a phone the row runs to the screen's edges, the covers smaller,
    so the next one shows at the edge and says the row goes on. */
 @media (max-width:767.98px){
@@ -134,3 +134,101 @@
 .ap-empty.ap-empty--in{margin:0;padding:var(--space-8) var(--space-4) var(--space-7);list-style:none;background:none;color:inherit}
 .ap-empty--in[hidden]{display:none}
 .glist__rows:has(> .ap-empty){background:none}
+
+
+/* ---- Release 204's look (the owner, November 28, 2026), kept here, in
+   every page bundle, so global.css stays under its 44 KB budget
+   (check-theme-grid, H). Each rule is one every page can show. */
+
+/* iOS text size (release 204, the owner, November 28, 2026). On an
+   iPhone or iPad the root takes the system body size, so the Text Size
+   setting scales the site; the shorthand resets the family, so the body
+   sets its own. -apple-system-body is 17 px at the default size, so
+   every token (tokens.css) is its pixel size over 17 in rem, to four
+   places: the default looks the same as everywhere else. The
+   touch-callout test keeps Safari on a Mac (where the system body is
+   13 px) and every other browser at 100%. */
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  html{font:-apple-system-body}
+  :root {
+    --fs-50: 0.6471rem;
+    --fs-100: 0.7059rem;
+    --fs-150: 0.7647rem;
+    --fs-200: 0.8824rem;
+    --fs-300: 0.9412rem;
+    --fs-400: 1rem;
+    --fs-500: 1.1765rem;
+    --fs-600: 1.2941rem;
+    --fs-700: 1.6471rem;
+    --fs-800: 2rem;
+    --fs-display: 2.7059rem;
+  }
+  @media (min-width: 768px) {
+    :root {
+    --fs-700: 1.8824rem;
+    --fs-800: 2.3529rem;
+    --fs-display: 3.0588rem;
+    }
+  }
+  @media (min-width: 1280px) {
+    :root {
+    --fs-700: 2rem;
+    --fs-800: 2.5882rem;
+    --fs-display: 3.4118rem;
+    }
+  }
+}
+
+/* A link that leaves the site wears a small external-link icon after its
+   words (release 204, the owner, November 28, 2026). Lucide's
+   external-link, drawn as a mask in the link's own color at stroke 1.75.
+   The alternative text after the slash is what a screen reader adds to
+   the link's name. Not on a link that is a picture, an icon or a
+   button, and not on paper (print.css writes the address there). */
+@media screen{
+  a[href^="http"]:not([href*="guerillatype.com"]):not(.btn):not(.btn--icon):not(:has(> img, > svg, > picture)):not([data-no-ext])::after{
+    content:"" / " (opens another site)";
+    display:inline-block;width:.8em;height:.8em;margin-left:.3em;vertical-align:-.05em;
+    background:currentColor;
+    -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><path d='M15 3h6v6'/><path d='M10 14 21 3'/><path d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/></svg>") no-repeat center / contain;
+            mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><path d='M15 3h6v6'/><path d='M10 14 21 3'/><path d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/></svg>") no-repeat center / contain;
+  }
+}
+
+/* Release 204 (the owner, November 28, 2026): Light and Dark, the
+   defaults, are the high-contrast look, where a quiet button has a solid
+   fill and a visible edge. Every other theme keeps it quiet. */
+[data-theme="light"] .btn--quiet,[data-theme="dark"] .btn--quiet{background:var(--bg-2);color:var(--fg-0);box-shadow:inset 0 0 0 1px var(--rule)}
+[data-theme="light"] .btn--quiet:hover,[data-theme="light"] .btn--quiet:focus-visible,[data-theme="dark"] .btn--quiet:hover,[data-theme="dark"] .btn--quiet:focus-visible{background:var(--bg-3)}
+/* A grouped list inside an article (the Field Manual's Take the tour row,
+   release 204): the article's own bullets stay off it. */
+.prose .glist__rows,.article-body .glist__rows{list-style:none;padding:0;margin:0}
+.prose .glist__rows > li,.article-body .glist__rows > li{list-style:none;margin:0}
+
+/* The results card's who typed it and its coin line (release 201): any
+   page that draws a results card can show them, and apple.css is in
+   every page bundle, so they live here rather than in global.css, which
+   was over its 44 KB cap once 201 to 210 came together. */
+.results__who{display:flex;justify-content:center;margin:0 0 var(--space-2);min-width:0}
+.results__who-line{display:flex;align-items:center;justify-content:center;gap:var(--space-2);min-width:0;max-width:100%;white-space:nowrap}
+.results__who-pic{flex:none;width:32px;height:32px;font-size:var(--fs-200)}
+.results__who-pic .disc__patch{display:none}
+.results__who-name{flex:0 1 auto;min-width:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0);overflow-wrap:anywhere}
+.results__who-rank{flex:none;display:inline-flex;align-items:center;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.results__who-rank svg{flex:none}
+.results__who-line > .name-flag{flex:none;margin-left:0}
+.results__earned-slot{display:flex;justify-content:center;margin:var(--space-3) 0 0;min-width:0}
+.results__earned{display:inline-flex;align-items:center;gap:var(--space-2);max-width:100%;margin:0;padding:.3rem .8rem;border-radius:var(--radius-pill);background:var(--bg-2);font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.3;color:var(--fg-0);white-space:nowrap;perspective:240px}
+.results__earned-n{font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
+.results__earned-why{min-width:0;color:var(--fg-1);overflow-wrap:anywhere}
+.results__coin{display:inline-flex;flex:none;line-height:0;transform-style:preserve-3d}
+.results__coin .coin{width:20px;height:20px}
+.results__coins{display:inline-flex;align-items:center;gap:.3em;vertical-align:middle;white-space:nowrap}
+.results__coins .coin{width:16px;height:16px;flex:none}
+@media (max-width:639.98px) and (max-height:700px){
+  .results--run .results__who{margin-bottom:var(--space-1)}
+  .results--run .results__who-pic{width:28px;height:28px}
+  .results--run .results__earned-slot{margin-top:var(--space-1)}
+  .results--run .results__earned{padding:0 .6rem;font-size:var(--fs-200)}
+  .results--run .results__earned .coin,.results--run .results__coin .coin{width:16px;height:16px}
+}

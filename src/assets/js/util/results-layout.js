@@ -55,15 +55,16 @@ const parts = (order, off) => order.map((id) => ({ id, on: !off.includes(id) }))
 /* Standard is the board's card (plans/apple-sitewide.md, phase 3; 22
    November 2026): what the run was and the personal best in one small
    line, the speed very large, three numbers under it (accuracy, raw
-   speed and mistakes), the chart, the actions, and More about this run
-   (Details). The time and today's time are in Details (practice-boot.js,
-   its Time row, shown when the card itself does not show the time);
-   consistency and XP stay there, as they were. */
+   speed and time), the chart, the actions, and More about this run
+   (Details). Release 201 (the owner's approval of 28 November 2026):
+   time takes mistakes' place under the speed, and Mistakes is the first
+   row of Details. The time typed today stays in Details (practice-boot.js,
+   its Time row); consistency and XP stay there, as they were. */
 const STANDARD_ORDER = ["pb", "speed", "accuracy", "raw", "time", "chart", "actions", "consistency", "xp", "missed", "details"];
 const LAYOUTS = {
   standard: {
-    parts: parts(STANDARD_ORDER, ["time", "consistency", "xp", "missed"]),
-    head: ["speed", "accuracy", "raw", "errors"],
+    parts: parts(STANDARD_ORDER, ["consistency", "xp", "missed"]),
+    head: ["speed", "accuracy", "raw", "time"],
     chart: { ...DEFAULT_CHART },
   },
   minimal: {
@@ -232,10 +233,19 @@ function headHtml(layout, data, pbInHead) {
   const list = headMeasures(layout).filter((id) => data.measures[id]);
   const [first, ...rest] = list;
   const f = first ? data.measures[first] : null;
-  const lead = (data.leadHtml || "") + (pbInHead && data.pbHtml ? data.pbHtml : "");
-  return (lead ? `<div class="results__lead">${lead}</div>` : "")
+  /* The personal best has a line of its own above the test's name (the
+     owner, November 29, 2026); with none, the name stands alone. */
+  const lead = data.leadHtml || "";
+  const best = pbInHead && data.pbHtml ? data.pbHtml : "";
+  /* Standard keeps the time typed today in Details, under the time
+     there, so the three numbers stay one line tall. */
+  const measureOf = (id) => (id === "time" && layout.preset === "standard" ? { ...data.measures[id], sub: "" } : data.measures[id]);
+  return (data.who ? `<div class="results__who" data-who></div>` : "")
+    + (best ? `<div class="results__lead results__lead--best">${best}</div>` : "")
+    + (lead ? `<div class="results__lead">${lead}</div>` : "")
     + (f ? `<p class="results__title" data-measure="${first}"${f.tip ? ` data-tip="${esc(f.tip)}"` : ""}><span class="results__title-num">${esc(f.value)}</span> <small class="results__title-unit">${esc(f.label)}</small></p>` : "")
-    + (rest.length ? `<div class="results__side">${rest.map((id) => metricHtml(id, data.measures[id])).join("")}</div>` : "")
+    + (rest.length ? `<div class="results__side">${rest.map((id) => metricHtml(id, measureOf(id))).join("")}</div>` : "")
+    + (data.coins ? `<div class="results__earned-slot" data-earned-slot></div>` : "")
     + (data.metaHtml || "");
 }
 
@@ -260,6 +270,14 @@ export function arrangeCard(card, layout, data) {
   const pbAt = layout.parts.findIndex((p) => p.id === "pb");
   const pbInHead = partOn(layout, "pb") && layout.parts.slice(0, pbAt).every((p) => !visible(p) || !blockShown(card, p.id, data));
   head.innerHTML = headHtml(layout, data, pbInHead);
+  /* The person who typed it, and the coins the run earned, are live
+     nodes (practice-boot.js: their picture draws late and their number
+     counts up), kept across a new layout. The editor's preview, drawn
+     while the card is on the page, gets copies. */
+  for (const [key, sel] of [["who", "[data-who]"], ["coins", "[data-earned-slot]"]]) {
+    const slot = head.querySelector(sel), node = data[key];
+    if (slot && node) slot.append(node.isConnected && !card.contains(node) ? node.cloneNode(true) : node);
+  }
 
   box.querySelectorAll("[data-part-made]").forEach((el) => el.remove());
   const want = [];
@@ -311,7 +329,10 @@ export function arrangeCard(card, layout, data) {
   /* The run's time, and the time typed today, have a row in Details for
      a layout that does not show the time on the card (Standard). */
   const timeShown = !!data.measures.time && (inHead.has("time") || partOn(layout, "time"));
-  card.querySelectorAll("[data-time-row]").forEach((el) => { el.hidden = timeShown; });
+  const timeInCard = timeShown && layout.preset !== "standard";
+  card.querySelectorAll("[data-time-row]").forEach((el) => { el.hidden = timeInCard; });
+  /* Mistakes is the first row of Details, unless the top row shows it. */
+  card.querySelectorAll("[data-errors-row]").forEach((el) => { el.hidden = inHead.has("errors"); });
   card.dataset.layout = layout.preset;
 }
 /* What the chart is drawn with (stats/run-detail.js, mountRunDetail):

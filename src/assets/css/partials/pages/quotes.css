@@ -76,7 +76,7 @@
 }
 .lib-item__main{min-width:0}
 .lib-item__title{
-  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;
+  display:block;overflow-wrap:anywhere;
   font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);line-height:1.4;
   color:var(--fg-0);text-decoration:none;
 }
@@ -93,7 +93,7 @@
    (.lc-row--start) must stay under what that row raises. */
 .lib-item > .lib-item__type{position:relative}
 .lib-item__line{
-  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+  overflow-wrap:anywhere;
   margin:.15rem 0 0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45;color:var(--fg-2);
 }
 /* The marks arrive with the script, into a space kept for them (a check,
@@ -117,10 +117,9 @@
 /* A book's row: how far you are, in a space kept for it so the
    figure's arrival moves nothing. */
 .library-row{grid-template-columns:minmax(0, 1fr) auto}
-/* One line, cut short if it must: on a phone the line wrapped one way in
-   the stand-in font and another in Inter, and the rows moved when the
-   fonts arrived. */
-.library-row .lib-item__line{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* The whole line, wrapped where it must: never cut short (the owner,
+   November 29, 2026). */
+.library-row .lib-item__line{display:block}
 .library-row__progress{
   display:inline-flex;align-items:center;justify-content:flex-end;gap:.3rem;min-width:6rem;
   font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-1);font-variant-numeric:tabular-nums;
@@ -160,7 +159,7 @@
 .collection__list{margin:0;padding:0;list-style:none;counter-reset:coll}
 .collection__list li{display:flex;align-items:center;gap:var(--space-2);counter-increment:coll;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
 .collection__list li::before{content:counter(coll);min-width:1.5em;color:var(--fg-2);font-variant-numeric:tabular-nums}
-.collection__text{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.collection__text{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 /* A row's kind (Poem, Idiom), in a collection that holds more than
    quotes (release 44). */
 .collection__kind{flex:none;color:var(--fg-2)}
@@ -187,11 +186,11 @@
      filled (a button, not a link). */
   .lc-row:not(.lib-item--type,.lc-row--start) > a.lib-item__type{display:none}
   /* A poem's or parable's line on a phone: the poet and the typing time
-     on one line (partials/corpus/list.njk); a long name is cut short,
+     on one line (partials/corpus/list.njk); a long name wraps,
      never the time. */
-  .lib-item__line--timed{display:flex;white-space:nowrap}
+  .lib-item__line--timed{display:flex}
   .lib-item__line--timed .lib-item__wide{display:none}
-  .lib-item__line--timed .lib-item__by{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .lib-item__line--timed .lib-item__by{min-width:0;overflow-wrap:anywhere}
   .lib-item__line--timed .lib-item__when{flex:none}
   /* How far you are, in less room: the check says Typed, and the word
      stays for a screen reader. */

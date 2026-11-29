@@ -159,10 +159,13 @@
   --bg-3: #DEDEDB;       /* a deeper inset for pressed and hovered surfaces */
   --fg-0: #111111;       /* ink, 18.9:1 on paper */
   --fg-1: #333333;       /* soft ink, 12.6:1 */
-  --fg-2: #5C5C5C;       /* muted, 6.7:1 (AAA) */
-  --fg-3: #5C5C5C;       /* tertiary collapses onto muted: nothing renders fainter than AAA */
-  --rule: #8A8A86;       /* 3.4:1 on paper: a field's or control's boundary (WCAG 1.4.11) */
-  --rule-soft: #E6E6E3;  /* decorative dividers: the quiet hairline of the flat look */
+  /* Release 204 (the owner, November 28, 2026): the defaults are the
+     high-contrast look. Muted text is nearly the body color and the
+     hairlines show. */
+  --fg-2: #3A3A3F;       /* muted, 11:1 (AAA) */
+  --fg-3: #3A3A3F;       /* tertiary collapses onto muted: nothing renders fainter than AAA */
+  --rule: #5E5E63;       /* 6.3:1 on paper: a field's or control's boundary (WCAG 1.4.11) */
+  --rule-soft: #6B6B70;  /* dividers: a visible hairline */
 
   /* Monochrome. The accent IS the ink. Hover goes to full black. */
   --accent: #111111;
@@ -256,15 +259,22 @@
      a key cap's legend and a count beside a label; nothing may be set
      smaller, in rem, px or em. --fs-150 is the small label between it
      and the caption. */
-  --fs-100: 0.75rem;     /* 12 px — the floor: ticks, legends, counts */
-  --fs-150: 0.8125rem;   /* 13 px — small labels, a group's title */
-  --fs-200: 0.875rem;    /* 14 px — captions, labels, fine print */
-  --fs-300: 1rem;        /* 16 px — UI chrome, small body */
-  --fs-400: 1.125rem;    /* 18 px — body */
-  --fs-500: 1.25rem;     /* 20 px — lead, h4 */
-  --fs-600: 1.5rem;      /* 24 px — h3 */
-  --fs-700: 1.875rem;    /* 30 px — h2 */
-  --fs-800: 2.25rem;     /* 36 px — h1 */
+  /* Release 204 (the owner, November 28, 2026: "go with all Apple's
+     scale"): Apple's text styles. --fs-50 (caption 2, 11 px) is for a
+     chart's ticks, a legend and a count, never a sentence; nothing
+     that is read as a sentence is under 12 px (--fs-100). On iOS the
+     same sizes follow Text Size (pages/apple.css, for global.css's
+     budget). */
+  --fs-50: 0.6875rem;    /* 11 px — caption 2: ticks, legends, counts only */
+  --fs-100: 0.75rem;     /* 12 px — caption 1: the floor for any sentence */
+  --fs-150: 0.8125rem;   /* 13 px — footnote: small labels, a group's title */
+  --fs-200: 0.9375rem;   /* 15 px — subhead: captions, labels, fine print */
+  --fs-300: 1rem;        /* 16 px — callout: UI chrome */
+  --fs-400: 1.0625rem;   /* 17 px — body: reading text */
+  --fs-500: 1.25rem;     /* 20 px — title 3: lead, h4 */
+  --fs-600: 1.375rem;    /* 22 px — title 2: h3 */
+  --fs-700: 1.75rem;     /* 28 px — title 1: h2 */
+  --fs-800: 2.125rem;    /* 34 px — large title: h1 */
   --fs-display: 2.875rem;/* 46 px — hero */
   --fs-typing: clamp(1.4rem, 1.1rem + 1.4vw, 2.05rem);
 

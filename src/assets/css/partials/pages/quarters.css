@@ -5,24 +5,31 @@
 .quarters-room{margin:calc(var(--space-5) + 2.5rem) 0 var(--space-5);display:flex;flex-direction:column;align-items:center;gap:var(--space-2)}
 .quarters-room__art{width:100%;max-width:760px;line-height:0;border-radius:var(--radius);overflow:hidden;background:var(--bg-1);aspect-ratio:400/250;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
 .quarters-room__svg,.quarters-outside__svg{display:block;width:100%;height:auto}
-.quarters-room__step{font-family:var(--font-sans);font-weight:var(--fw-semibold);color:var(--fg-0);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.quarters-room__step{font-family:var(--font-sans);font-weight:var(--fw-semibold);color:var(--fg-0);text-align:center;overflow-wrap:anywhere;max-width:100%}
 .quarters-need .glist__value{display:inline-flex;align-items:center;gap:4px}
 .quarters-need .glist__value svg{width:16px;height:16px}
 .quarters-need.is-done .glist__value{color:var(--fg-0)}
 .quarters-build{justify-content:flex-start}
-.quarters-build .btn{min-height:44px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.quarters-page .glist__rows li.glist__row,.quarters-page .glist__rows button.glist__row{white-space:nowrap}
-.quarters-page .glist__label,.quarters-page .glist__value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quarters-build .btn{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .quarters-outside{margin:var(--space-6) auto var(--space-4);max-width:320px;display:flex;flex-direction:column;align-items:center;gap:var(--space-2)}
 .quarters-outside__art{width:100%;line-height:0;border-radius:var(--radius);overflow:hidden;background:var(--bg-1);aspect-ratio:240/150}
 .quarters-outside__caption{font-family:var(--font-sans);color:var(--fg-1);font-size:var(--fs-200)}
 .quarters-sheet__set{border:0;margin:0;padding:0;min-width:0}
 .quarters-choice{gap:var(--space-3);cursor:pointer}
 .quarters-choice input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
-/* The Supply Depot's quarters cards: the thing drawn on its own. */
-.depot-card__art.qart svg{width:100%;height:100%}
-.depot-quarters__list{display:flex;flex-direction:column;gap:var(--space-4)}
 .quarters-sheet .glist__row .btn{flex:none;min-height:44px;white-space:nowrap}
+/* A kind or a style in its sheet: a small drawing of it, then its whole
+   name, which wraps rather than end in an ellipsis (the owner, November
+   29, 2026), and what it costs or how it is earned. */
+.quarters-page .glist__row.quarters-look{align-items:center;padding-block:var(--space-2)}
+.quarters-look__art{flex:none;width:96px;height:60px;line-height:0;border-radius:var(--radius-sm, 6px);overflow:hidden;background:var(--bg-2)}
+.quarters-look__art svg{width:100%;height:100%}
+.quarters-look__words{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}
+.quarters-look__line{color:var(--fg-2);font-size:var(--fs-200);line-height:1.35}
+.quarters-look__buy{display:inline-flex;align-items:center;min-height:44px;color:var(--fg-0);font-size:var(--fs-200);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:399.98px){.quarters-look__art{width:72px;height:45px}}
+/* A row with no choice to make lines its drawing up under the others'. */
+.quarters-page div.glist__row.quarters-look{padding-left:calc(var(--space-4) + 20px + var(--space-3))}
 /* On a public page (plans/quarters.md, Q2b): the room at 320 px under
    the figures. */
 .quarters-room.u-quarters{margin:var(--space-2) auto 0;max-width:320px}
@@ -32,6 +39,8 @@
    sheet). */
 .quarters-confirm__art{display:flex;justify-content:center;line-height:0;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
 .quarters-confirm__art:empty{display:none}
+.quarters-confirm__art--scene svg{width:100%;max-width:240px;height:auto}
+.quarters-confirm__meta{margin:var(--space-3) 0 0;color:var(--fg-0);font-weight:var(--fw-medium)}
 .quarters-confirm__text{margin:var(--space-3) 0;color:var(--fg-1)}
 .quarters-confirm__actions{display:flex;gap:var(--space-2);flex-wrap:wrap}
 .quarters-confirm__actions .btn{min-height:44px}

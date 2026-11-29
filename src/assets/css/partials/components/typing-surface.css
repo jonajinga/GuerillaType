@@ -246,17 +246,16 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
   transition:color var(--t-fast),background var(--t-fast);
 }
 .tt-back-link .icon{flex:none;width:18px;height:18px}
-.tt-back-link__label{overflow:hidden;text-overflow:ellipsis}
+.tt-back-link__label{min-width:0;overflow-wrap:anywhere}
 .tt-back-link:hover,.tt-back-link:focus-visible{color:var(--fg-0);background:var(--bg-1)}
 .tt-back-link:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .tt-back-link[hidden]{display:none}
 @media (hover:none) and (pointer:coarse){.tt-back-link{min-height:44px}}
 
 /* The test's title (a lesson, a challenge, a book's chapter, a poem, a
-   text of your own): one line above the text, in line with it, cut
-   short with an ellipsis rather than wrapped. One line whatever it
-   says, so the text never moves when it is filled in, and left-aligned,
-   so filling it moves no letter either (practice-boot.js renderHead,
+   text of your own): above the text, in line with it, and wrapped onto
+   a second line when it is long, never cut short (the owner, November
+   29, 2026). Left-aligned, so filling it moves no letter (practice-boot.js renderHead,
    and the early script in partials/practice/typing-shell.njk). It
    takes the text's column and inset (practice.css), so beside a box (a
    book, a poem, a quote) it starts where the boxed text starts. */
@@ -267,7 +266,7 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
   box-sizing:border-box;max-width:var(--tt-col, var(--typing-max-width, none));margin:0 auto;padding-inline:var(--tt-inset, 0px);
   font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold);
   line-height:1.5;letter-spacing:-.005em;color:var(--fg-0);text-align:left;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  overflow-wrap:anywhere;text-wrap:pretty;
 }
 
 /* A test link, opened (release 45; typing-shell.njk, #tt-test-link): one
@@ -289,31 +288,27 @@ html[data-test-link="refused"] .tt-test-link [data-for="refused"]{display:revert
 html[data-test-link="test"] .tt-test-link .tt-test-link__pin{display:inline-flex;flex:none;min-height:44px;min-width:44px}
 .tt-test-link__pin .icon{width:16px;height:16px}
 
-/* The caption: one quiet line under the text, on a phone too (the quiet
-   sweep, plans/quiet.md, section 7, stream F), for what passing takes,
-   where the text is from, or how far through it you are. Its parts sit
-   side by side with room between them, no separators to read aloud.
-   Where they do not fit, the words give way and end in an ellipsis,
-   the work's name and an author first; a count, a goal and a lesson's
-   rule never do. A screen reader hears every word. What the typist
-   needs whole (a lesson's keys, a challenge's rules), the credit a
-   license asks for (a Wikipedia article's, the words of a poem or an
-   article under a modifier) and a line saying what happened instead of
-   what was asked are shown in full, so with one of them the line may
-   wrap (the owner's answer of 14 November).
+/* The caption under the text (the quiet sweep, plans/quiet.md, section
+   7, stream F), for what passing takes, where the text is from, or how
+   far through it you are. Its parts sit side by side with room between
+   them, no separators to read aloud. No part is ever cut off or ends in
+   an ellipsis (the owner, November 29, 2026, in place of the answer of
+   14 November): where the parts do not fit side by side, a part moves
+   to a line of its own, and a part longer than the line wraps within
+   itself, a long word too. A screen reader hears every word.
    Under the text, so it can fill in or grow without moving the text. */
 .tt-caption{
-  display:flex;flex-wrap:nowrap;column-gap:1rem;row-gap:.15rem;align-items:baseline;
+  display:flex;flex-wrap:wrap;column-gap:1rem;row-gap:.15rem;align-items:baseline;
   box-sizing:border-box;max-width:var(--tt-col, var(--typing-max-width, none));margin:var(--space-3) auto 0;padding-inline:var(--tt-inset, 0px);
   font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2);
-  white-space:nowrap;overflow:hidden;
+  overflow-wrap:anywhere;
 }
-.tt-caption > *{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.tt-caption > :is(.tt-book-author,.tt-attribution__source,.tt-custom-author){flex-shrink:3}
-.tt-caption > :is(.tt-book-page,.tt-custom-seg,.tt-lesson-rule,.tt-letters){flex-shrink:0}
+.tt-caption > *{flex:0 1 auto;min-width:0}
 .tt-caption a:focus-visible{outline-offset:-2px}
-.tt-caption:has(> :is(.tt-lesson-keys,.tt-challenge-rules,.tt-wiki-credit,.tt-mods-credit,.tt-letters-list,.tt-lesson-latin)){flex-wrap:wrap;white-space:normal}
-.tt-caption:has(> :is(.tt-lesson-keys,.tt-challenge-rules,.tt-wiki-credit,.tt-mods-credit,.tt-letters-list,.tt-lesson-latin)) > *{overflow:visible}
+/* Unseen until the site's font is here on a first visit (the script
+   under #tt-caption in typing-shell.njk), so the swap never rewraps it
+   in view. */
+.tt-caption[data-wait]{visibility:hidden}
 .tt-caption[hidden]{display:none}
 .tt-caption em{font-style:italic}
 .tt-caption strong{font-weight:var(--fw-semibold);color:var(--fg-1)}
@@ -609,12 +604,8 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__pin{display:inline-flex
 .tt-stage[data-focused="false"] .tt-caret,
 .tt-caret[data-typing]{animation:none}
 @media (prefers-reduced-motion:reduce){.tt-caret{animation:none !important}}
-/* A cursor from the Supply Depot (release 195; pages/practice-boot.js,
-   paintDepotCursor): its drawing, a cell 24 by 48 with the text's
-   baseline at 38, set over the gap as the shapes are, in place of every
-   shape's own; a tracer is drawn behind the letter. */
-.tt-stage[data-depot-cursor] .tt-caret.tt-caret{width:.66em;height:1.32em;margin-top:-.2em;translate:-50% 0;background:var(--tt-cursor-img) center/contain no-repeat;border:0;box-shadow:none;outline:0;border-radius:0}
-.tt-stage[data-depot-cursor-behind] .tt-caret.tt-caret{z-index:-1}
+/* A cursor from the Supply Depot: pages/practice.css, the only pages
+   that draw one (pages/practice-boot.js paintDepotCursor). */
 
 /* The bars. Line is the default, the classic insertion point. */
 .tt-caret--line{width:var(--tt-cursor-w, 2px);height:var(--tt-cursor-h, 1.2em);margin-top:var(--tt-cursor-y, 0em)}
