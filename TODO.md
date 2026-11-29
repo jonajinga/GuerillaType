@@ -58,6 +58,10 @@ The owner said yes on November 29, 2026: "capture everything" ([plans/dialogue.m
 
 The owner said yes on November 29, 2026: Settings, the menus, Lessons, Word lists, the Depot, Missions and Quarters introductions, and Your picture, one release each, with cards of a row the same height everywhere and the i box the only place for a page's explanation ([plans/quiet.md](plans/quiet.md), "The quiet pass"). After the lede release.
 
+## Next: Quarters, world class (29 November 2026)
+
+The owner: Quarters must be a mainstay that brings people back, front and center, entered through its door, with a living night sky ([plans/quarters.md](plans/quarters.md), "World class"; replaces Q3 to Q5). QW1 to QW5 right after the releases in progress, the Word chain fix and the ranks page, ahead of the dictionary page and the quiet pass.
+
 ## Next: Word chain knows everyday words (29 November 2026)
 
 The owner, November 29, 2026: Word chain refused "eagle". Its list (src/data/quiz/chain-words.json, scripts/build-chain-words.mjs) holds only the 22,620 headwords that Dictionary mode kept, so "eagle", "giraffe", "went", "children", "mice" and "yes" are missing, and no plural or past tense is in it. Build it from every Webster 1913 headword (99,167, from src/content/dictionary/webster-1913.txt) with the site's English lists up to 50k and en-every (modern words, plurals and past tenses), still through the word filter; no made-up word forms. A gate holds about 500 everyday words (animals, foods, family words, past tenses, plurals, modern words) as accepted and a set of non-words as refused. A refused word offers the contact form with the word filled in. Check the account service's bundle still fits with the larger list (about 1.2 MB, 350 KB compressed). A fix: ahead of the ranks page.
