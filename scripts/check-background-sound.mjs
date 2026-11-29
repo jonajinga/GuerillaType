@@ -356,6 +356,7 @@ const SPY = () => {
 async function fresh(opts = DESK, prefs = null) {
   const ctx = await browser.newContext({ ...opts, serviceWorkers: "block" });
   await ctx.addInitScript(SPY);
+  await ctx.addInitScript(() => performance.setResourceTimingBufferSize(3000)); /* a busy page overflows the default 250 entries, and STATE finds the engine in them */
   const p = await ctx.newPage();
   p.on("pageerror", (e) => errors.push(String(e.message || e).slice(0, 200)));
   if (prefs) {
@@ -966,6 +967,7 @@ console.log("\nR. offline");
 {
   const ctx = await browser.newContext(DESK);
   await ctx.addInitScript(SPY);
+  await ctx.addInitScript(() => performance.setResourceTimingBufferSize(3000)); /* a busy page overflows the default 250 entries, and STATE finds the engine in them */
   const p = await ctx.newPage();
   await p.goto(B + "/", { waitUntil: "load" });
   await p.evaluate(async () => { await navigator.serviceWorker.ready; });

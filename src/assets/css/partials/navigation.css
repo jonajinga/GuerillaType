@@ -407,7 +407,7 @@ html:has(.tab-sheet[open]){overflow:hidden}
 @keyframes pm-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @keyframes pm-sheet-in{from{transform:translateY(32px);opacity:.6}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:no-preference){
-  .picture-menu[open],.pm-window[open]{animation:pm-in 220ms var(--ease)}
+  .picture-menu[open]{animation:pm-in 220ms var(--ease)}
 }
 .pm__top{display:none}
 .pm-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--space-3);padding:var(--space-2)}
@@ -473,28 +473,17 @@ html:has(.tab-sheet[open]){overflow:hidden}
 
 /* The two small windows, Settings and Sound: beside the menu from
    768 px (picture-menu.js places them), a sheet below. */
-.pm-window{
-  position:fixed;inset:var(--pm-top, 64px) var(--pmw-right, 16px) auto auto;
-  width:21rem;max-width:calc(100vw - 16px);max-height:calc(100dvh - var(--pm-top, 64px) - 12px);
-  margin:0;padding:var(--space-3);border:0;border-radius:calc(var(--radius) * 1.5);
-  background:var(--bg-1);color:var(--fg-0);box-shadow:var(--shadow-2);
-  overflow-y:auto;overscroll-behavior:contain;
-}
-.pm-window::backdrop{background:transparent;backdrop-filter:none}
-.pm-window__top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);margin-bottom:var(--space-2)}
-.pm-window__title{margin:0;padding-left:var(--space-1);font-family:var(--font-sans);font-size:1.0625rem;font-weight:var(--fw-semibold)}
 /* The windows' controls are styled by picture-menu-windows.js, which
    brings them: they are not on the page until a window first opens. */
 
 @media (max-width:767.98px){
   /* A sheet from the bottom, the whole width, rounded at the top. */
-  .picture-menu,.pm-window{
+  .picture-menu{
     inset:auto 0 0 0;width:100%;max-width:none;max-height:88vh;max-height:88svh;
     border-radius:calc(var(--radius) * 2) calc(var(--radius) * 2) 0 0;background:var(--bg-0);
     padding-bottom:env(safe-area-inset-bottom);
   }
-  .pm-window{padding:var(--space-3) max(var(--space-3), env(safe-area-inset-right)) calc(var(--space-4) + env(safe-area-inset-bottom)) max(var(--space-3), env(safe-area-inset-left))}
-  .picture-menu::backdrop,.pm-window::backdrop{background:rgba(0,0,0,.35)}
+  .picture-menu::backdrop{background:rgba(0,0,0,.35)}
   html:has(.picture-menu[open]){overflow:hidden}
   .pm__inner{padding:0 max(var(--space-3), env(safe-area-inset-right)) var(--space-4) max(var(--space-3), env(safe-area-inset-left))}
   .pm__top{position:sticky;top:0;z-index:1;display:flex;justify-content:flex-end;padding:var(--space-2) 0 0;background:var(--bg-0)}
@@ -504,10 +493,10 @@ html:has(.tab-sheet[open]){overflow:hidden}
   .pm-row{min-height:var(--tap-row)}
 }
 @media (max-width:767.98px) and (prefers-reduced-motion:no-preference){
-  .picture-menu[open],.pm-window[open]{animation:pm-sheet-in 220ms var(--ease)}
+  .picture-menu[open]{animation:pm-sheet-in 220ms var(--ease)}
 }
 @media (forced-colors:active){
-  .picture-menu,.pm-window{border:1px solid CanvasText}
+  .picture-menu{border:1px solid CanvasText}
   .pm-btn,.pm-search{border:1px solid ButtonText}
 }
 
