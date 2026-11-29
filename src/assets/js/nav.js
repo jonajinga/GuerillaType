@@ -2,9 +2,9 @@
 
    - The header's section panels: a button that shows a list of links
      (the disclosure pattern), opened by a click or a tap, never by
-     hovering. Practice, Learn, Library, Play and, with accounts,
-     Compete sit in a row; You is an icon button among the tools at the
-     right, beside Search, and behaves the same. A section's panel is
+     hovering. Practice, Compete (with accounts), Library, Play and
+     Learn sit in a row; your picture at the right opens a menu of its
+     own (picture-menu.js, release 200). A section's panel is
      as wide as the window, under the header: its main places in large
      type, then its other groups side by side as columns, every link in
      view (the owner's decision of 22 November 2026, "navigation the
@@ -26,8 +26,8 @@
      browser's progress, storing nothing (decision 43).
    - The line beside Stats (streak, level, best speed; decisions 12 and
      44).
-   - The phone menu, a native modal dialog, and its two switches,
-     Sound and Dark theme (plans/quiet.md, N4 and N5).
+   - The Sound switch, wherever one is: the Sound window of your
+     picture's menu, and the run's own line (plans/quiet.md, N5).
    - The bottom bar and every rule for stepping aside (section 7). Its
      tabs are plain links to the section pages (decisions 5 and 6), so
      no tab opens a sheet.
@@ -88,14 +88,14 @@ function markCurrent() {
   /* A tab, and its section's row in the phone menu where the bar does
      not show: the page itself on its section's page, and current on
      every other page of the section. */
-  doc.querySelectorAll(".tab-bar__tab[data-tab], .phone-menu [data-menu-section]").forEach((tab) => {
+  doc.querySelectorAll(".tab-bar__tab[data-tab], .picture-menu [data-menu-section]").forEach((tab) => {
     if ((tab.dataset.tab || tab.dataset.menuSection) !== here) { tab.removeAttribute("aria-current"); return; }
     tab.setAttribute("aria-current", pageKey(tab.getAttribute("href"), location.href) === key ? "page" : "true");
   });
   /* A link is the current page when it names this path and query, and
      the same #part or none: /stats/ is Stats, /stats/#mode-bests is
      Personal bests. */
-  doc.querySelectorAll(".section-panel__link, .phone-menu a.glist__row:not([data-menu-section]), .site-footer__links a").forEach((a) => {
+  doc.querySelectorAll(".section-panel__link, .picture-menu a.pm-row:not([data-menu-section]), .site-footer__links a").forEach((a) => {
     let u;
     try { u = new URL(a.getAttribute("href"), location.href); } catch { return; }
     const same = u.pathname + u.search === key && u.hash === location.hash;
@@ -169,9 +169,18 @@ function place(panel) {
   if (over > 0) panel.style.left = `${-Math.min(over, Math.max(0, r.left - 8))}px`;
 }
 
+/* Moving from one menu to another only crossfades (release 188, the owner,
+   November 28, 2026: every menu is one height, so nothing unrolls): the
+   page says so for the moment it takes (navigation.css). */
+let switchTimer = 0;
 function openPanel(item) {
   const other = openItem();
-  if (other && other !== item) closePanel(other, false);
+  if (other && other !== item) {
+    doc.documentElement.dataset.menuSwitch = "1";
+    clearTimeout(switchTimer);
+    switchTimer = setTimeout(() => { delete doc.documentElement.dataset.menuSwitch; }, 300);
+    closePanel(other, false);
+  }
   const panel = panelOf(item);
   item.dataset.open = "true";
   panel.hidden = false;
@@ -193,6 +202,8 @@ function closePanel(item, returnFocus) {
   if (returnFocus) buttonOf(item).focus();
 }
 function closeAll() { items.forEach((it) => closePanel(it, false)); }
+/* Your picture's menu, opened by "/" over an open panel (picture-menu.js). */
+doc.addEventListener("gt:close-panels", closeAll);
 
 items.forEach((item) => {
   const btn = buttonOf(item);
@@ -325,7 +336,7 @@ function passedLessons() {
 function nameNextLesson() {
   doc.querySelectorAll("[data-next-lesson]").forEach((a) => {
     /* On a section's page the label is a span of its own (src/menu.njk). */
-    const t = a.querySelector(".places__label") || a;
+    const t = a.querySelector(".places__label, .section-panel__text") || a;
     if (t.textContent !== NEXT_LESSON) t.textContent = NEXT_LESSON;
   });
 }
@@ -416,8 +427,8 @@ new MutationObserver(syncThemeSwitch).observe(doc.documentElement, { attributes:
  * ---------------------------------------------------------------- */
 /* Every sound on or off with one press (plans/quiet.md, N5;
    util/sound-switch.js): the preference soundMuted, which Settings,
-   Sound shows as Mute all sounds. Any control marked data-sound-switch is one: the phone
-   menu's row, and the You panel's from 768 px. It shows what the
+   Sound shows as Mute all sounds. Any control marked data-sound-switch is one: the
+   Sound window's, and the run's own line's. It shows what the
    profile holds, read straight from storage, and follows a change made
    anywhere: here, in Settings, in another tab. */
 const soundSwitches = () => doc.querySelectorAll("[data-sound-switch]");
@@ -444,63 +455,8 @@ doc.addEventListener("change", (e) => {
   setSoundOn(el.checked).then(syncSoundSwitch).catch(syncSoundSwitch);
 });
 
-/* ---------------------------------------------------------------- *
- * The phone menu                                                     *
- * ---------------------------------------------------------------- */
-const menu = doc.getElementById("phone-menu");
-const openers = Array.from(doc.querySelectorAll("[data-menu-open]"));
-let menuOpener = null;
-
-function openMenu(opener) {
-  if (!menu || menu.open) return;
-  menuOpener = opener || doc.activeElement;
-  menu.showModal();
-  menu.scrollTop = 0;
-  openers.forEach((b) => b.setAttribute("aria-expanded", "true"));
-  /* The heading, so a screen reader starts at the top and no button is
-     pressed by accident. */
-  const title = doc.getElementById("phone-menu-title");
-  if (title) title.focus({ preventScroll: true });
-}
-function closeMenu() { if (menu && menu.open) menu.close(); }
-window.openPhoneMenu = () => openMenu(null);
-window.closePhoneMenu = closeMenu;
-
-if (menu) {
-  openers.forEach((b) => b.addEventListener("click", () => openMenu(b)));
-  /* Widened past a phone, where the Menu button is not shown: the menu
-     goes with it. */
-  const wide = window.matchMedia("(min-width: 768px)");
-  wide.addEventListener("change", () => { if (wide.matches) closeMenu(); });
-  menu.addEventListener("close", () => {
-    openers.forEach((b) => b.setAttribute("aria-expanded", "false"));
-    const back = menuOpener;
-    menuOpener = null;
-    if (back && back.isConnected && back.offsetParent !== null) back.focus({ preventScroll: true });
-  });
-  menu.addEventListener("click", (e) => {
-    if (e.target.closest("[data-menu-close]")) { closeMenu(); return; }
-    if (e.target.closest("[data-menu-search]")) {
-      menuOpener = null;
-      closeMenu();
-      if (window.openSearch) window.openSearch();
-      return;
-    }
-    const a = e.target.closest("a[href]");
-    if (a && !a.target) closeMenu();
-  });
-  /* Install the app (decision 37): the browser's own offer, through
-     pwa.js, shown only while the browser makes one. */
-  const install = menu.querySelector("[data-install-app]");
-  const syncInstall = () => { if (install) install.hidden = !(window.gtInstall && window.gtInstall.available()); };
-  syncInstall();
-  window.addEventListener("gt:install-change", syncInstall);
-  if (install) install.addEventListener("click", async () => {
-    if (!window.gtInstall) return;
-    await window.gtInstall.prompt();
-    syncInstall();
-  });
-}
+/* The phone menu (plans/quiet.md, N4 and N5) went in release 200: your
+   picture's menu holds what it held, at every width (picture-menu.js). */
 
 /* The bar's tabs opened sheets until the quiet redesign (decision 6),
    each behind a history entry of its own, { gtSheet }. A browser tab

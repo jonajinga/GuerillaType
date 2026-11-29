@@ -22,7 +22,7 @@ cta:
     line under the title says what it is. -#}
 <p class="guide-lede">How to use everything on the site.</p>
 
-{#- Take the tour, a row at the top (release 196, the owner, November 28,
+{#- Take the tour, a row at the top (release 204, the owner, November 28,
     2026: it left the foot of Settings). -#}
 <div class="glist guide-tour">
   <div class="glist__group">

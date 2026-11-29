@@ -320,10 +320,13 @@ console.log("\nG. follow my system");
   await page.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "nord", null, { timeout: 3000 }).catch(() => {});
   chk(await theme(page) === "nord", "and dark again: the dark theme", await theme(page));
   // A side chosen by hand stays until the system changes.
+  /* Alt+T switches sides by hand and leaves Follow my system on. Since
+     release 200 Light and Dark in your picture's menu are a choice of
+     their own beside System, so they turn it off (check-picture-menu). */
   await page.goto(B + "/privacy/", { waitUntil: "load" });
-  await switchSide(page);
+  await page.keyboard.press("Alt+t");
   await waitTheme(page, "bond-paper");
-  chk(await theme(page) === "bond-paper", "the header's button still switches by hand", await theme(page));
+  chk(await theme(page) === "bond-paper", "Alt+T still switches by hand", await theme(page));
   await page.goto(B + "/practice/", { waitUntil: "load" });
   chk(await theme(page) === "bond-paper", "and the hand's choice holds on the next page while the system stays dark", await theme(page));
   await page.emulateMedia({ colorScheme: "light" });

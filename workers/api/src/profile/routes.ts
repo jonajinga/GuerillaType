@@ -10,6 +10,8 @@ import { deletePlaceDays, placeHistory } from "../lb/history.js";
 import { REGISTRY } from "../../../../src/assets/js/engine/layout-registry.js";
 import { pictureOf } from "../social/owner-picture.js";
 import { ensureDefaults, optedOut, setOptOut } from "../social/defaults.js";
+import { THINGS, KINDS, STYLES, PLACES, OUTSIDE, KEYBOARD_PLACE } from "../../../../src/assets/js/engine/quarters.js";
+import { itemById } from "../../../../src/assets/js/engine/depot.js";
 import type { Env } from "../env.js";
 
 /* Public profiles (M4).
@@ -81,8 +83,11 @@ export interface Summary {
   /* Release 38: the person's picture, an id from the site's own drawings
      and pictures (lib/og/picture.js), never an upload. */
   pic?: string;
+  /* Release 196 on (plans/quarters.md, Q2b; engine/quarters-public.js):
+     your quarters, as ids from the quarters' own lists and two dates. */
+  quarters?: { step: number; kind: string; style?: string; places: Record<string, string>; since?: string; day?: string };
 }
-export const SHOW_PARTS = ["records", "activity", "library", "achievements", "favorites", "curve", "ranks"] as const;
+export const SHOW_PARTS = ["records", "activity", "library", "achievements", "favorites", "curve", "ranks", "quarters"] as const;
 export const CURVE_MINUTES = ["1", "5", "10", "20", "30", "60"] as const;
 /* The most boards a profile lists its places on. */
 export const MAX_PLACES = 24;
@@ -189,8 +194,36 @@ export function cleanSummary(input: unknown, nowMs: number = Date.now()): Summar
       out.curve = curve;
     }
   }
+  if (out.show?.quarters) {
+    const q = cleanQuarters(s.quarters);
+    if (q) out.quarters = q;
+  }
   const pic = cleanPicture(s.pic);
   if (pic) out.pic = pic;
+  return out;
+}
+
+/* Your quarters: a step from 1 to 5, a kind and a style from the lists,
+   each place holding a thing of that place (the desk's Keyboard a Depot
+   keyboard), and two days. Anything else is dropped. Exported for the
+   tests. */
+export function cleanQuarters(v: unknown): Summary["quarters"] | undefined {
+  if (!isPlainObject(v)) return undefined;
+  const step = num(v.step, 1, 5, true);
+  const kind = KINDS.find((k) => k.id === v.kind);
+  if (step === undefined || !kind) return undefined;
+  const out: NonNullable<Summary["quarters"]> = { step, kind: kind.id, places: {} };
+  const style = STYLES.find((x) => x.id === v.style);
+  if (style && style.step === step && kind.id === "field") out.style = style.id;
+  if (isPlainObject(v.places)) {
+    for (const pl of [...PLACES, ...OUTSIDE]) {
+      const id = v.places[pl.id];
+      if (typeof id !== "string") continue;
+      if (pl.id === KEYBOARD_PLACE ? (itemById(id) as { slot?: string } | null)?.slot === "keyboard" : THINGS.some((t) => t.id === id && t.place === pl.id)) out.places[pl.id] = id;
+    }
+  }
+  if (isDay(v.since)) out.since = v.since as string;
+  if (isDay(v.day)) out.day = v.day as string;
   return out;
 }
 

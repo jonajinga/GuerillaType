@@ -155,7 +155,7 @@ function own(id, name, mode, bg, fg, accent, more = {}) {
 }
 
 const themes = [
-  /* -- the two originals, the same as tokens.css. Release 196 (the owner,
+  /* -- the two originals, the same as tokens.css. Release 204 (the owner,
      November 28, 2026: "have the defaults light/dark themes be light high
      contrast/dark high contrast"): muted text is nearly the body color
      and the hairlines show. Black and white since

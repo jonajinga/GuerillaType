@@ -50,8 +50,19 @@ await openCustom();
 await wipe();
 await openCustom();
 
+/* Release 191, the owner's answer F12 of November 24, 2026: a first visit
+   shows the sample and stores nothing; Keep stores it. */
+await p.waitForSelector('[data-action="sample-keep"]', { timeout: 30000 }).catch(() => {});
+chk((await saved()).length === 0, "a first visit stores nothing");
+chk(!!(await p.$('[data-action="sample-keep"]')) && !!(await p.$('[data-action="sample-type"]')) && /sample/i.test((await p.textContent(".saved-item__sample").catch(() => "")) || ""), "it shows the sample, with Type and Keep");
+await p.reload({ waitUntil: "domcontentloaded" });
+await p.waitForSelector('[data-action="sample-keep"]', { timeout: 30000 }).catch(() => {});
+chk((await saved()).length === 0, "and a second visit still stores nothing");
+await p.click('[data-action="sample-keep"]').catch(() => {});
+await p.waitForSelector('.saved-item [data-action="segments"]', { timeout: 30000 }).catch(() => {});
+
 let list = await saved();
-chk(list.length === 1 && list[0].sample === true, "a fresh browser is seeded with the sample",
+chk(list.length === 1 && list[0].sample === true, "keeping the sample stores it",
   list.length ? `${list.length} text(s), sample=${list[0].sample}` : "(none)");
 chk(list.length === 1 && list[0].segCount > 200, "the sample is a whole book, not an excerpt",
   list.length ? `${list[0].segCount} segments` : "");
@@ -280,8 +291,8 @@ chk(/dismissed/.test(tombStillSet || ""), "cleaning it up does not un-delete it"
 // ── A wiped browser is a fresh browser ───────────────────────────
 await wipe();
 await openCustom();
-list = await saved();
-chk(list.length === 1 && list[0].sample === true, "a full wipe brings the sample back", `${list.length} text(s)`);
+await p.waitForSelector('[data-action="sample-keep"]', { timeout: 30000 }).catch(() => {});
+chk(!!(await p.$('[data-action="sample-keep"]')) && (await saved()).length === 0, "a full wipe offers the sample again, unsaved");
 
 await b.close();
 console.log(`\n${pass} passed, ${fail} failed`);

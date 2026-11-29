@@ -8,10 +8,19 @@
    account, that account's number, which is what OWNER_ACCOUNT holds; or,
    signed out, the account service's own sign-in, which comes back here.
 
+   Release 190 (the owner approved the design on November 28, 2026): the
+   desk opens on Today, one list of what needs me; Write a post is a
+   button, not a place; Stats takes the full width and has a period.
+
    The shape (D.1 A): three columns on a computer, the places, the list
    and the open item; on a phone one screen at a time, which the root's
    data-screen says ("list" or "item"), and the CSS shows. By the address:
-     (none)            the messages, by status and Kind;
+     (none), #today    Today (release 190): the unread messages, the posts
+                       with votes and no response, and the planner's items
+                       due this week, newest first, All, Messages or
+                       Posts; #today/<id> and #today/post=<n> open one
+                       beside it, with Back to Today;
+     #messages         the messages, by status and Kind;
      #<id>             a message's thread: read, reply, Publish to board,
                        publish a review or a note, Archive, and the ⋯
                        sheet (Close, Archive, Mark as about security or
@@ -55,9 +64,10 @@ function mount() {
   };
 
   const out = $("desk-out"), other = $("desk-other"), cols = $("desk-cols");
-  const listView = $("desk-list-view"), boardView = $("desk-board-view"), statsView = $("desk-stats-view"), plannerView = $("desk-planner-view");
+  const todayView = $("desk-today-view"), listView = $("desk-list-view"), boardView = $("desk-board-view"), statsView = $("desk-stats-view"), plannerView = $("desk-planner-view");
   const threadView = $("desk-thread"), postView = $("desk-post-view"), empty = $("desk-empty");
   const itemHead = $("desk-item-head"), itemTitle = $("desk-item-title"), back = $("desk-back"), moreOpen = $("desk-more-open");
+  const todayList = $("desk-today-list");
   const list = $("desk-list"), showing = $("desk-showing"), boardList = $("desk-board-list");
   const filter = $("desk-filter"), more = $("desk-more"), postMore = $("desk-post-more"), mergeSheet = $("desk-merge");
 
@@ -72,7 +82,7 @@ function mount() {
     out.hidden = which !== out;
     other.hidden = which !== other;
     cols.hidden = which !== cols;
-    if (which !== cols) listView.hidden = boardView.hidden = statsView.hidden = plannerView.hidden = true;
+    if (which !== cols) todayView.hidden = listView.hidden = boardView.hidden = statsView.hidden = plannerView.hidden = true;
   };
   /* The place (Messages, Board, Write a post, Stats or Planner), and which
      screen a phone shows. */
@@ -80,14 +90,34 @@ function mount() {
     gate(cols);
     root.dataset.place = place;
     root.dataset.screen = screen;
+    todayView.hidden = place !== "today";
     listView.hidden = place !== "messages";
     boardView.hidden = place !== "board";
     statsView.hidden = place !== "stats";
     plannerView.hidden = place !== "planner";
+    paintPlace(place);
+  }
+  const PLACE_NAMES = { today: "Today", messages: "Messages", board: "Board", planner: "Planner", stats: "Stats", new: "Write a post" };
+  /* The place that is current, in the rail and in the phone's one line. */
+  function paintPlace(place) {
     for (const a of root.querySelectorAll(".desk-place")) {
       if (a.dataset.place === place) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     }
+    const w = $("desk-write");
+    if (place === "new") w.setAttribute("aria-current", "page"); else w.removeAttribute("aria-current");
+    $("desk-placepick-name").textContent = PLACE_NAMES[place] || "Today";
+    $("desk-placepick-n").textContent = counts[place] || "";
   }
+  /* Each place's count: in the rail, in the phone's list, and beside the
+     name on the phone's one line. */
+  const counts = {};
+  function setCount(place, text) {
+    counts[place] = text || "";
+    for (const e of root.querySelectorAll(`[data-count="${place}"]`)) e.textContent = counts[place];
+    if (root.dataset.place === place) $("desk-placepick-n").textContent = counts[place];
+  }
+  /* The place a phone's list sends a person to: the sheet closes. */
+  $("desk-places-sheet").addEventListener("click", (e) => { if (e.target.closest("a[data-sheet-place]")) $("desk-places-sheet").close(); });
   /* The open item: none, the thread or the post. */
   function item(which, titleText, backLabel, backHash) {
     threadView.hidden = which !== threadView;
@@ -95,8 +125,8 @@ function mount() {
     empty.hidden = !!which;
     itemHead.hidden = !which;
     itemTitle.textContent = titleText || "";
-    back.querySelector("span").textContent = backLabel || "Messages";
-    back.href = backHash || "#";
+    back.querySelector("span").textContent = backLabel || "Today";
+    back.href = backHash || "#today";
     moreOpen.hidden = true;
     moreOpen.removeAttribute("data-opens");
   }
@@ -180,8 +210,93 @@ function mount() {
     return new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
   };
 
+  /* ---- today (release 190) ---- */
+
+  /* What needs me, from what the desk already loads: the messages that
+     are new to me, the posts with votes and no response, and the
+     planner's drafts of this week, up to today, not yet posted. Newest first
+     by how long each has waited; a planner item waits from its day. */
+  let todayItems = [];
+  let todayShow = "all";
+  const PLAN_WEEK = 7;
+  async function loadToday() {
+    const clock = new Date();
+    /* This week runs Monday to Sunday, UTC, as the planner's days do. */
+    const monday = new Date(clock.getTime() - ((clock.getUTCDay() + 6) % 7) * 86400000).toISOString().slice(0, 10);
+    const [mm, bb, pp] = await Promise.all([
+      msgs.deskList("all", "open"),
+      msgs.deskBoard().catch(() => null),
+      msgs.deskPlanner(monday, PLAN_WEEK).catch(() => null),
+    ]);
+    const day = (pp && pp.today) || clock.toISOString().slice(0, 10);
+    const now = Date.now();
+    const items = [];
+    for (const m of mm.messages || []) {
+      if (!m.unread || m.archived) continue;
+      items.push({
+        kind: "message", href: `#today/${m.id}`, title: m.title || "Message", at: Date.parse(m.updated) || now,
+        sub: ["Message", (TOPICS[m.topic] || {}).name, m.ref].filter(Boolean).join(", "), unread: true, current: !!current && current.id === m.id,
+      });
+    }
+    /* A service that does not say who has a response cannot say which
+       posts lack one, so it shows none. */
+    for (const p of (bb && bb.posts) || []) {
+      if (p.archived || !(p.votes > 0) || p.responded !== false) continue;
+      items.push({
+        kind: "post", href: `#today/post=${p.n}`, title: p.title, at: Date.parse(p.at) || now,
+        sub: `Post, ${floor(p.votes)} ${p.votes === 1 ? "vote" : "votes"}, no response`, current: !!editing && editing.n === p.n,
+      });
+    }
+    /* A draft is due from its day: this week's, up to today, not yet posted. */
+    const drafts = ((pp && pp.drafts) || []).filter((d) => !d.posted && d.day <= day);
+    for (const d of drafts) {
+      const due = Date.parse(`${d.day}T00:00:00Z`);
+      items.push({
+        kind: "planner", href: `#planner=${d.day}`, title: d.title || "Draft", at: Math.min(due, now),
+        sub: `Planner, due ${d.day === day ? "today" : dayText(d.day, { weekday: "long" })}`, age: d.day === day ? "Today" : dayText(d.day, { weekday: "short" }),
+      });
+    }
+    items.sort((a, b) => b.at - a.at);
+    todayItems = items;
+    refreshCount();
+    if (bb && Array.isArray(bb.posts)) setCount("board", String(bb.posts.filter((p) => !p.archived).length));
+    setCount("planner", drafts.length ? String(drafts.length) : "");
+    setCount("today", items.length ? String(items.length) : "");
+    drawToday();
+  }
+  const TODAY_KINDS = { all: () => true, messages: (i) => i.kind === "message", posts: (i) => i.kind !== "message" };
+  function drawToday() {
+    for (const b of $("desk-today-show").querySelectorAll("[data-show]")) {
+      b.setAttribute("aria-pressed", String(b.dataset.show === todayShow));
+      const n = todayItems.filter(TODAY_KINDS[b.dataset.show]).length;
+      b.querySelector("[data-n]").textContent = n ? String(n) : "";
+    }
+    todayList.textContent = "";
+    const shown = todayItems.filter(TODAY_KINDS[todayShow]);
+    for (const i of shown) todayList.append(row(i.href, { title: i.title, sub: i.sub, age: i.age || ago(new Date(i.at).toISOString()), unread: i.unread, current: i.current }));
+    if (!shown.length) nothing(todayList, todayShow === "all" ? "Nothing needs you." : todayShow === "messages" ? "No new messages." : "No posts need you.");
+  }
+  $("desk-today-show").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-show]");
+    if (!b) return;
+    todayShow = b.dataset.show;
+    drawToday();
+  });
+  async function showToday(keepItem) {
+    say("");
+    try {
+      origin = null;
+      if (!keepItem) { current = null; editing = null; item(null); }
+      await loadToday();
+      frame("today", "list");
+    } catch (e) { failed(e); }
+  }
+
   /* ---- the messages ---- */
 
+  /* "today" while an item opened from Today is on screen, so the place
+     stays Today and Back goes there. */
+  let origin = null;
   const statusChips = $("desk-status-chips");
   let status = "open";
   let current = null;
@@ -214,18 +329,20 @@ function mount() {
     }
     if (!r.messages.length) nothing(list);
     refreshCount();
+    if (origin) loadToday().catch(() => {});
   }
 
   /* The places' counts: the new messages, and the posts. */
   async function refreshCount() {
     try {
       const c = await msgs.deskCount();
-      $("desk-count-messages").textContent = c.unread > 0 ? `${c.unread} new` : "";
-    } catch { $("desk-count-messages").textContent = ""; }
+      setCount("messages", c.unread > 0 ? `${c.unread} new` : "");
+    } catch { setCount("messages", ""); }
   }
 
   async function showList(keepItem) {
     try {
+      origin = null;
       if (!keepItem) { current = null; editing = null; item(null); }
       /* The list shows once it is loaded, so it is never seen empty. */
       await loadMessages();
@@ -239,7 +356,7 @@ function mount() {
     /* Which message the thread shows: a change of address keeps the last
        one on screen until the next arrives (check-messages waits for it). */
     threadView.dataset.id = m.id || "";
-    item(threadView, `${m.ref}, ${(TOPICS[m.topic] || {}).name || "Message"}`, "Messages", "#");
+    item(threadView, `${m.ref}, ${(TOPICS[m.topic] || {}).name || "Message"}`, origin ? "Today" : "Messages", origin ? "#today" : "#messages");
     showMore("desk-more", "More: close, archive, mark as about security, delete");
     $("desk-meta").textContent = [`Sent ${msgs.dateText(m.at)}. ${DESK_STATUS[m.status] || ""}${m.archived ? ", archived" : ""}.`, m.handle ? `From ${m.handle}.` : "Sent signed out."].join(" ");
     const entries = $("desk-entries");
@@ -277,24 +394,25 @@ function mount() {
     const open = m.status !== "closed" && m.left > 0;
     $("desk-reply").hidden = !open;
     $("desk-left").textContent = `${m.left} of six left in this thread.`;
-    for (const a of list.querySelectorAll(".desk-row")) {
-      if (a.getAttribute("href") === "#" + m.id) { a.setAttribute("aria-current", "true"); a.classList.remove("desk-row--new"); } else a.removeAttribute("aria-current");
+    for (const a of [...list.querySelectorAll(".desk-row"), ...todayList.querySelectorAll(".desk-row")]) {
+      if (a.getAttribute("href") === "#" + m.id || a.getAttribute("href") === "#today/" + m.id) { a.setAttribute("aria-current", "true"); a.classList.remove("desk-row--new"); } else a.removeAttribute("aria-current");
     }
   }
 
-  async function openThread(id) {
+  async function openThread(id, from) {
     say("");
     try {
       const m = (await msgs.deskGet(id)).message;
-      frame("messages", "item");
+      origin = from || null;
+      frame(origin || "messages", "item");
       render(m);
       /* The list beside it, on a computer; the thread is now read. */
-      loadMessages().catch(() => {});
+      if (origin) loadToday().catch(() => {}); else loadMessages().catch(() => {});
     } catch (e) {
       if (e.status === 404) {
         /* The message is gone, or this is not the owner: the list says which. */
-        history.replaceState(null, "", location.pathname);
-        await showList();
+        history.replaceState(null, "", from ? "#today" : "#messages");
+        await (from ? showToday() : showList());
         if (!cols.hidden) say(e.message);
         return;
       }
@@ -375,8 +493,9 @@ function mount() {
     if (!ok) return;
     try {
       await msgs.deskDelete(current.id);
-      history.replaceState(null, "", location.pathname);
-      await showList();
+      const from = origin;
+      history.replaceState(null, "", from ? "#today" : "#messages");
+      await (from ? showToday() : showList());
       say("Deleted.");
     } catch (err) { say(err.message); }
   });
@@ -407,6 +526,7 @@ function mount() {
   async function loadBoard() {
     boardPosts = (await msgs.deskBoard()).posts;
     drawBoard();
+    if (origin) loadToday().catch(() => {});
   }
   function drawBoard() {
     const ranked = boardPosts.some((p) => Number.isInteger(p.votes));
@@ -419,7 +539,7 @@ function mount() {
     showRow.querySelector("[data-n]").textContent = archivedCount ? String(archivedCount) : "";
     showRow.closest(".desk-filters").hidden = !boardPosts.some((p) => "archived" in p);
     const shown = boardPosts.filter((p) => !!p.archived === (show === "archived"));
-    $("desk-count-board").textContent = String(boardPosts.filter((p) => !p.archived).length);
+    setCount("board", String(boardPosts.filter((p) => !p.archived).length));
     boardList.textContent = "";
     for (const p of [...shown].sort(ORDER[sort] || ORDER.new)) {
       const [figure, sr] = lead(p, ranked);
@@ -447,6 +567,7 @@ function mount() {
   });
 
   async function showBoard() {
+    origin = null;
     current = null;
     editing = null;
     say("");
@@ -654,7 +775,7 @@ function mount() {
   }
 
   function openPostPage(titleText, backLabel, backHash) {
-    frame("board", "item");
+    frame(origin || "board", "item");
     item(postView, titleText, backLabel, backHash);
     addAsks = [];
     dropAsks = [];
@@ -667,6 +788,7 @@ function mount() {
       const m = (await msgs.deskGet(id)).message;
       if (m.security || m.post) return openThread(id);
       current = null;
+      origin = null;
       editing = { message: m.id, words: senderWords(m.topic, m.fields), allowed: !!m.boardWords };
       openPostPage("Publish to board", m.ref, "#" + m.id);
       $("desk-post-from").textContent = `From ${m.ref}. The post never shows who sent it.`;
@@ -679,15 +801,14 @@ function mount() {
   /* #new: a post of my own. */
   function showNew() {
     current = null;
+    origin = null;
     say("");
     editing = { message: null, words: "", allowed: false };
     openPostPage("Write a post", "Board", "#board");
     $("desk-post-from").textContent = "A post of your own, for work you plan.";
     newPage({ board: "ideas", status: "planned", labels: [] });
     root.dataset.place = "new";
-    for (const a of root.querySelectorAll(".desk-place")) {
-      if (a.dataset.place === "new") a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
-    }
+    paintPlace("new");
     loadBoard().catch(() => {});
   }
 
@@ -713,7 +834,7 @@ function mount() {
   function renderPost(p) {
     editing = { n: p.n, post: p };
     current = null;
-    openPostPage(p.title, "Board", "#board");
+    openPostPage(p.title, origin ? "Today" : "Board", origin ? "#today" : "#board");
     showMore("desk-post-more", "More: archive, merge, take it down");
     postView.dataset.n = String(p.n);
     $("desk-post-open").hidden = false;
@@ -735,19 +856,21 @@ function mount() {
     saved = values();
     saved.update = "";
     paintBar();
-    for (const a of boardList.querySelectorAll(".desk-row")) {
-      if (a.getAttribute("href") === `#post=${p.n}`) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    for (const a of [...boardList.querySelectorAll(".desk-row"), ...todayList.querySelectorAll(".desk-row")]) {
+      if (a.getAttribute("href") === `#post=${p.n}` || a.getAttribute("href") === `#today/post=${p.n}`) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
     }
   }
 
   /* #post=<n>: a post to edit. */
-  async function showPost(n) {
+  async function showPost(n, from) {
     say("");
     try {
+      origin = from || null;
       renderPost((await msgs.deskBoardGet(n)).post);
       loadBoard().catch(() => {});
+      if (origin) loadToday().catch(() => {});
     } catch (e) {
-      if (e.code === "no_post") { location.hash = "#board"; say(e.message); return; }
+      if (e.code === "no_post") { location.hash = from ? "#today" : "#board"; say(e.message); return; }
       failed(e);
     }
   }
@@ -873,7 +996,7 @@ function mount() {
     if (!ok) return;
     try {
       await msgs.deskBoardMerge(editing.n, Number(into.value));
-      location.hash = `#post=${into.value}`;
+      location.hash = origin ? `#today/post=${into.value}` : `#post=${into.value}`;
       say("Merged.");
     } catch (err) { say(err.message); }
   });
@@ -896,30 +1019,52 @@ function mount() {
     try {
       await msgs.deskBoardDelete(editing.n);
       editing = null;
-      location.hash = "#board";
+      location.hash = origin ? "#today" : "#board";
       say("Taken down.");
     } catch (err) { say(err.message); }
   });
 
-  /* ---- stats (release 109) ---- */
+  /* ---- stats (release 109; again in release 190) ---- */
 
   const num = (v) => Number(v).toLocaleString("en-US");
   const dayText = (d, opts) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", ...opts });
-  /* Each total the service sends, in the order shown. One it leaves out
-     is not shown. */
-  const TOTALS = [
-    ["runs", "Ranked runs, this week and the four before"],
-    ["duels", "Duels, last 30 days"],
-    ["openDuels", "Open duels, last 30 days"],
-    ["groups", "Groups"],
-    ["invitesUsed", "Friends who used an invite code, on the codes held now"],
-    ["pushDevices", "Devices with notifications on"],
-    ["boardVotes", "Votes on board posts"],
-  ];
-  const SWITCHES = [
-    ["race", "Race notices"], ["duels", "Duels"], ["runs", "Runs from friends"], ["reactions", "Reactions"],
-    ["suggestions", "Suggestions from friends"], ["posts", "Posts you follow"], ["boards", "Starred boards reset"],
-  ];
+  /* A share of 0 to 1, as the figure shown: a decimal under 10 percent. */
+  const pct = (v) => (v == null ? "" : `${v < 0.1 ? Math.round(v * 1000) / 10 : Math.round(v * 100)}%`);
+  const NS = "http://www.w3.org/2000/svg";
+  const svgEl = (tag, attrs, text) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+    if (text != null) e.textContent = text;
+    return e;
+  };
+
+  /* A tile: its label on one line, and its figure. */
+  function tile(dl, label, value, sub, id) {
+    const t = el("div", "ap-tile");
+    const dd = el("dd", "ap-tile__value", value);
+    if (id) dd.id = id;
+    t.append(el("dt", null, label), dd);
+    if (sub) t.append(el("dd", "ap-tile__sub", sub));
+    dl.append(t);
+  }
+  /* Bars in a row: the name, the bar, and the figure, each on one line.
+     The longest bar fills the track. */
+  function hbars(box, rows) {
+    box.textContent = "";
+    const top = Math.max(0, ...rows.map((r) => r.share));
+    for (const r of rows) {
+      const line = el("div", "desk-hbar");
+      const fill = el("i");
+      fill.style.width = `${(top > 0 ? Math.max(r.share > 0 ? 1.5 : 0, (r.share / top) * 100) : 0).toFixed(1)}%`;
+      const track = el("span", "desk-hbar__track");
+      track.append(fill);
+      line.append(el("span", "desk-hbar__name", r.label), track, el("span", "desk-hbar__n", pct(r.share)));
+      line.title = r.title || `${r.label}: ${pct(r.share)}`;
+      box.append(line);
+    }
+  }
+  /* Show a section only when it has something to show. */
+  const section = (id, on) => { $(id).hidden = !on; };
 
   /* New accounts a day: one bar a day, drawn at the chart's width as the
      stats page's bar charts are, ink on paper, each bar named by its
@@ -932,78 +1077,239 @@ function mount() {
     const y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
     const f = (n) => n.toFixed(1);
     const step = (W - L - R) / days.length;
-    const bw = Math.max(2, step - 2);
-    const NS = "http://www.w3.org/2000/svg";
-    const make = (tag, attrs, text) => {
-      const e = document.createElementNS(NS, tag);
-      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
-      if (text != null) e.textContent = text;
-      return e;
-    };
+    const bw = Math.max(1, step - (step > 4 ? 2 : 0.5));
+    const every = days.length <= 7 ? 1 : days.length <= 30 ? 7 : days.length <= 90 ? 14 : 61;
     svg.textContent = "";
     for (const t of ticks.filter((t) => Number.isInteger(t))) {
-      svg.append(make("line", { class: "desk-bars__grid", x1: L, x2: W - R, y1: f(y(t)), y2: f(y(t)) }));
-      svg.append(make("text", { class: "desk-bars__tick", x: L - 8, y: f(y(t) + 4), "text-anchor": "end" }, String(t)));
+      svg.append(svgEl("line", { class: "desk-bars__grid", x1: L, x2: W - R, y1: f(y(t)), y2: f(y(t)) }));
+      svg.append(svgEl("text", { class: "desk-bars__tick", x: L - 8, y: f(y(t) + 4), "text-anchor": "end" }, String(t)));
     }
     days.forEach((d, i) => {
       const x = L + i * step + (step - bw) / 2;
-      const g = make("g", {});
+      const g = svgEl("g", {});
       /* A hit area the height of the plot, so a day of none can be hovered. */
-      g.append(make("rect", { class: "desk-bars__hit", x: f(L + i * step), y: T, width: f(step), height: H - T - B }));
-      if (d.n > 0) g.append(make("rect", { class: "desk-bars__bar", x: f(x), y: f(y(d.n)), width: f(bw), height: f(Math.max(0, y(lo) - y(d.n))), rx: 1.5 }));
-      g.append(make("title", {}, `${dayText(d.day, { month: "long", day: "numeric" })}: ${num(d.n)} new`));
+      g.append(svgEl("rect", { class: "desk-bars__hit", x: f(L + i * step), y: T, width: f(step), height: H - T - B }));
+      if (d.n > 0) g.append(svgEl("rect", { class: "desk-bars__bar", x: f(x), y: f(y(d.n)), width: f(bw), height: f(Math.max(0, y(lo) - y(d.n))), rx: Math.min(1.5, bw / 2) }));
+      g.append(svgEl("title", {}, `${dayText(d.day, { month: "long", day: "numeric" })}: ${num(d.n)} new`));
       svg.append(g);
-      if (i % 7 === (days.length - 1) % 7) {
+      if (i % every === (days.length - 1) % every) {
         const last = i === days.length - 1;
-        svg.append(make("text", { class: "desk-bars__tick", x: f(last ? W - R : L + i * step + step / 2), y: H - 6, "text-anchor": last ? "end" : "middle" }, dayText(d.day, { month: "short", day: "numeric" })));
+        svg.append(svgEl("text", { class: "desk-bars__tick", x: f(last ? W - R : L + i * step + step / 2), y: H - 6, "text-anchor": last ? "end" : "middle" }, dayText(d.day, { month: "short", day: "numeric" })));
       }
     });
   }
 
+  /* Active accounts each day (a solid line) and each week (a dashed
+     one), from retention.daily and retention.weekly. A week is drawn
+     at its middle; the week now counts as far as it has gone. */
+  function activeChart(svg, daily, weekly) {
+    const W = Math.round(Math.max(260, Math.min(1000, svg.clientWidth || svg.parentElement.clientWidth || 640)));
+    const H = 200, L = 34, R = 8, T = 10, B = 24;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const { lo, hi, ticks } = niceScale(0, Math.max(1, ...daily.map((d) => d.n), ...weekly.map((w) => w.n)), true);
+    const y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+    const last = daily.length - 1;
+    const x = (i) => L + (last > 0 ? (i / last) * (W - L - R) : 0);
+    const f = (n) => n.toFixed(1);
+    const t0 = Date.parse(`${daily[0].day}T00:00:00Z`);
+    svg.textContent = "";
+    for (const t of ticks.filter((t) => Number.isInteger(t))) {
+      svg.append(svgEl("line", { class: "desk-bars__grid", x1: L, x2: W - R, y1: f(y(t)), y2: f(y(t)) }));
+      svg.append(svgEl("text", { class: "desk-bars__tick", x: L - 8, y: f(y(t) + 4), "text-anchor": "end" }, String(t)));
+    }
+    const dayPts = daily.map((d, i) => [x(i), y(d.n)]);
+    const weekPts = weekly
+      .map((w) => ({ w, i: Math.min(last, (Date.parse(`${w.week}T00:00:00Z`) - t0) / 86400000 + 3) }))
+      .filter((p) => p.i >= 0)
+      .map((p) => ({ ...p, px: x(p.i), py: y(p.w.n) }));
+    const path = (pts) => pts.map((p, k) => `${k ? "L" : "M"}${f(p[0])} ${f(p[1])}`).join("");
+    svg.append(svgEl("path", { class: "desk-lines__week", d: path(weekPts.map((p) => [p.px, p.py])), fill: "none" }));
+    svg.append(svgEl("path", { class: "desk-lines__day", d: path(dayPts), fill: "none" }));
+    for (const p of weekPts) {
+      const c = svgEl("circle", { class: "desk-lines__dot", cx: f(p.px), cy: f(p.py), r: 3 });
+      c.append(svgEl("title", {}, `The week of ${dayText(p.w.week, { month: "long", day: "numeric" })}: ${num(p.w.n)} active`));
+      svg.append(c);
+    }
+    daily.forEach((d, i) => {
+      const step = (W - L - R) / Math.max(1, last);
+      const g = svgEl("g", {});
+      g.append(svgEl("rect", { class: "desk-bars__hit", x: f(x(i) - step / 2), y: T, width: f(step), height: H - T - B }));
+      g.append(svgEl("title", {}, `${dayText(d.day, { month: "long", day: "numeric" })}: ${num(d.n)} active`));
+      svg.append(g);
+      if (i % 15 === last % 15) {
+        const end = i === last;
+        svg.append(svgEl("text", { class: "desk-bars__tick", x: f(end ? W - R : x(i)), y: H - 6, "text-anchor": end ? "end" : "middle" }, dayText(d.day, { month: "short", day: "numeric" })));
+      }
+    });
+  }
+
+  const PERIOD_NAME = { 7: "7 days", 30: "30 days", 90: "90 days", 365: "a year" };
+  const FIRST_WEEK = { run: "Made a ranked run", friend: "Added a friend", camp: "Joined a camp", duel: "Played a duel", notifications: "Turned on notifications", vote: "Voted on the board" };
+  const FEATURES = { boards: "Leaderboards", friends: "Friends", duels: "Duels", camps: "Camps", trading: "Trading Post", votes: "Board votes" };
+  const SIGN_IN = { google: "Google", github: "GitHub", link: "Link by mail", passkey: "Passkey" };
+  const OFF = {
+    public_page: "Public page", rating: "Show my rating", known: "People your friends know", leagues: "Weekly leagues",
+    boards: "Post my runs", camp_totals: "Count me in camp totals",
+  };
+  const OFF_INBOX = {
+    race: "Race notices", reactions: "Reactions", runs: "Runs from friends", duels: "Duels",
+    suggestions: "Suggestions from friends", posts: "Posts you follow", boards: "Starred boards reset",
+  };
+  let statsDays = 30;
+
   function drawStats(r) {
+    const days = [7, 30, 90, 365].includes(r.days) ? r.days : statsDays;
+    const name = PERIOD_NAME[days];
     $("desk-stats-at").textContent = `As of ${new Date(r.at).toLocaleString("en-US", { month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}.`;
-    $("desk-ins-accounts").textContent = num(r.accounts);
-    $("desk-ins-day").textContent = num(r.active.day);
-    $("desk-ins-week").textContent = num(r.active.week);
-    $("desk-ins-month").textContent = num(r.active.month);
+    for (const b of $("desk-stats-period").querySelectorAll("[data-days]")) b.setAttribute("aria-pressed", String(Number(b.dataset.days) === days));
 
-    const days = r.joined || [];
-    const sum = days.reduce((s, d) => s + d.n, 0);
-    const most = days.reduce((m, d) => (d.n > m.n ? d : m), { n: 0 });
-    $("desk-joined-sum").textContent = `${num(sum)} new in the last 30 days${most.n ? `, the most ${num(most.n)} on ${dayText(most.day, { month: "long", day: "numeric" })}` : ""}.`;
-    joinedChart($("desk-joined-chart"), days);
+    /* Accounts. */
+    const acc = $("desk-stats-figures");
+    acc.textContent = "";
+    const more = r.accountsMore || {};
+    tile(acc, "Accounts", num(r.accounts), null, "desk-ins-accounts");
+    if (Number.isFinite(more.newDay)) tile(acc, "New today", num(more.newDay));
+    if (Number.isFinite(more.newWeek)) tile(acc, "New in 7 days", num(more.newWeek));
+    if (Number.isFinite(more.newPeriod)) tile(acc, `New in ${name}`, num(more.newPeriod));
+    if (Number.isFinite(more.publicPage)) tile(acc, "With a public page", num(more.publicPage));
+    if (Number.isFinite(more.notifying)) tile(acc, "Notifications on", num(more.notifying));
+    const joined = r.joined || [];
+    const sum = joined.reduce((s, d) => s + d.n, 0);
+    const most = joined.reduce((m, d) => (d.n > m.n ? d : m), { n: 0 });
+    $("desk-h-joined").textContent = `New accounts a day, last ${joined.length} days`;
+    $("desk-joined-sum").textContent = `${num(sum)} new in the last ${joined.length} days${most.n ? `, the most ${num(most.n)} on ${dayText(most.day, { month: "long", day: "numeric" })}` : ""}.`;
+    section("desk-s-accounts", true);
+    joinedChart($("desk-joined-chart"), joined);
 
-    const dl = $("desk-totals");
-    dl.textContent = "";
-    const put = (label, v) => {
-      const d = el("div");
-      d.append(el("dt", null, label), el("dd", null, num(v)));
-      dl.append(d);
-    };
+    /* Activity. */
+    const act = $("desk-activity-figures");
+    act.textContent = "";
+    const a = r.active || {};
+    if (Number.isFinite(a.day)) tile(act, "Active in 24 hours", num(a.day), null, "desk-ins-day");
+    if (Number.isFinite(a.week)) tile(act, "Active in 7 days", num(a.week), null, "desk-ins-week");
+    if (Number.isFinite(a.month)) tile(act, "Active in 30 days", num(a.month), null, "desk-ins-month");
+    if (days > 30 && Number.isFinite(r.activePeriod)) tile(act, `Active in ${name}`, num(r.activePeriod));
+    if (a.month > 0 && Number.isFinite(a.day)) tile(act, "Today, of the month", pct(a.day / a.month));
+    const ret = r.retention;
+    const hasChart = !!ret && Array.isArray(ret.daily) && ret.daily.length > 1 && Array.isArray(ret.weekly) && ret.daily.some((d) => d.n > 0);
+    $("desk-activity-chart-block").hidden = !hasChart;
+    if (hasChart) {
+      activeChart($("desk-active-chart"), ret.daily, ret.weekly);
+      const peak = ret.daily.reduce((m, d) => (d.n > m.n ? d : m), { n: 0 });
+      const wk = ret.weekly[ret.weekly.length - 2];
+      $("desk-active-sum").textContent = `The most in a day was ${num(peak.n)} on ${dayText(peak.day, { month: "long", day: "numeric" })}.${wk ? ` The week of ${dayText(wk.week, { month: "long", day: "numeric" })} had ${num(wk.n)} active.` : ""}`;
+    }
+    section("desk-s-activity", act.children.length > 0 || hasChart);
+
+    /* Do they come back? These look at fixed spans of accounts, whatever the period. */
+    const back = $("desk-back-figures");
+    back.textContent = "";
+    const notes = [];
+    const rb = ret && ret.back;
+    const share = (b) => b && Number.isFinite(b.share);
+    const sub = (b) => `of ${num(b.n)} accounts`;
+    if (rb && share(rb.nextDay)) { tile(back, "Back the next day", pct(rb.nextDay.share), sub(rb.nextDay)); notes.push("The next day is of accounts made 2 to 31 days ago."); }
+    if (rb && share(rb.week)) { tile(back, "Back within 7 days", pct(rb.week.share), sub(rb.week)); notes.push("Within 7 days is of accounts made 8 to 37 days ago."); }
+    if (rb && share(rb.after30)) { tile(back, "Active after 30 days", pct(rb.after30.share), sub(rb.after30)); notes.push("After 30 days is of accounts made 31 to 120 days ago."); }
+    if (ret && Number.isFinite(ret.daysPerWeek)) { tile(back, "Days active a week", String(Math.round(ret.daysPerWeek * 10) / 10)); notes.push("Days a week is the middle account's, over the last 7 days."); }
+    $("desk-back-note").textContent = notes.join(" ");
+    const cohorts = ret && Array.isArray(ret.cohorts) ? ret.cohorts.filter((c) => c.n > 0) : [];
+    $("desk-cohort-block").hidden = !cohorts.length;
+    if (cohorts.length) drawCohorts($("desk-cohort"), cohorts);
+    section("desk-s-back", back.children.length > 0 || cohorts.length > 0);
+
+    /* First week, and the features used. */
+    const fw = r.firstWeek;
+    const fwRows = fw ? fw.items.filter((i) => FIRST_WEEK[i.key] && fw.n > 0).map((i) => ({ label: FIRST_WEEK[i.key], share: i.n / fw.n, title: `${FIRST_WEEK[i.key]}: ${num(i.n)} of ${num(fw.n)}` })) : [];
+    if (fwRows.length) {
+      $("desk-first-note").textContent = `Of the ${num(fw.n)} accounts made from ${fw.days} days ago to 7 days ago, the share that did each within 7 days of joining.${days > fw.days ? ` The service keeps ranked runs for a month, so it looks back ${fw.days} days, not ${name}.` : ""}`;
+      hbars($("desk-first"), fwRows.sort((x, y) => y.share - x.share));
+    }
+    section("desk-s-first", fwRows.length > 0);
+    const ft = r.features;
+    const ftRows = ft ? ft.items.filter((i) => FEATURES[i.key] && ft.n > 0).map((i) => ({ label: FEATURES[i.key], share: i.n / ft.n, title: `${FEATURES[i.key]}: ${num(i.n)} of ${num(ft.n)}` })) : [];
+    if (ftRows.length) {
+      $("desk-features-note").textContent = `Of the ${num(ft.n)} accounts active in the last ${ft.days} days, the share that used each in that time.${days > ft.days ? ` The service keeps what this counts for about a month, so it looks back ${ft.days} days, not ${name}.` : ""}`;
+      hbars($("desk-features"), ftRows.sort((x, y) => y.share - x.share));
+    }
+    section("desk-s-features", ftRows.length > 0);
+
+    /* How people sign in, and the switches turned off, as shares of the accounts. */
+    const inRows = r.signIn && r.accounts > 0
+      ? Object.entries(r.signIn).filter(([k, n]) => SIGN_IN[k] && Number.isFinite(n)).map(([k, n]) => ({ label: SIGN_IN[k], share: n / r.accounts, title: `${SIGN_IN[k]}: ${num(n)} of ${num(r.accounts)}` })).sort((x, y) => y.share - x.share)
+      : [];
+    if (inRows.length) hbars($("desk-signin"), inRows);
+    section("desk-s-signin", inRows.length > 0);
+    const off = r.off || {};
+    const offRows = [];
+    if (r.accounts > 0) {
+      for (const [k, label] of Object.entries(OFF)) if (off.optOuts && Number.isFinite(off.optOuts[k])) offRows.push({ label, n: off.optOuts[k] });
+      for (const [k, label] of Object.entries(OFF_INBOX)) if (off.inbox && Number.isFinite(off.inbox[k])) offRows.push({ label, n: off.inbox[k] });
+    }
+    const offShares = offRows.map((o) => ({ label: o.label, share: o.n / r.accounts, title: `${o.label}: ${num(o.n)} of ${num(r.accounts)}` })).sort((x, y) => y.share - x.share);
+    if (offShares.length) hbars($("desk-off"), offShares);
+    section("desk-s-off", offShares.length > 0);
+
+    /* Competing and together. */
     const t = r.totals || {};
-    for (const [k, label] of TOTALS) if (Number.isFinite(t[k])) put(label, t[k]);
-    if (t.inbox) for (const [k, label] of SWITCHES) if (Number.isFinite(t.inbox[k])) put(`Inbox switch on: ${label}`, t.inbox[k]);
+    const comp = $("desk-competing");
+    comp.textContent = "";
+    for (const [k, label] of [["runs", "Ranked runs"], ["duels", "Duels"], ["openDuels", "Open duels"], ["leagues", "In weekly leagues"]]) if (Number.isFinite(t[k])) tile(comp, label, num(t[k]));
+    section("desk-s-competing", comp.children.length > 0);
+    const tog = $("desk-together");
+    tog.textContent = "";
+    const w = r.together || {};
+    for (const [k, label] of [["friendships", "Friendships made"], ["camps", "Camps made"], ["trades", "Trades"], ["votes", "Board votes"]]) if (Number.isFinite(w[k])) tile(tog, label, num(w[k]));
+    const periodic = tog.children.length;
+    if (Number.isFinite(t.invitesUsed)) tile(tog, "Invite codes used", num(t.invitesUsed));
+    $("desk-together-note").textContent = `${periodic ? `In the last ${days} days.` : ""}${Number.isFinite(t.invitesUsed) ? `${periodic ? " " : ""}Invite codes used counts the codes held now.` : ""}`;
+    section("desk-s-together", tog.children.length > 0);
 
     const ul = $("desk-newest");
     ul.textContent = "";
-    for (const a of r.newest || []) {
+    for (const n of r.newest || []) {
       const li = el("li", "desk-person");
       li.append(
-        el("span", "desk-person__handle", a.handle),
-        el("span", "desk-person__sub", `Joined ${dayText(a.joined, { month: "long", day: "numeric", year: "numeric" })}. ${a.synced ? `Last synced ${ago(a.synced) === "now" ? "just now" : `${ago(a.synced)} ago`}.` : "Never synced."}`),
+        el("span", "desk-person__handle", n.handle),
+        el("span", "desk-person__sub", `Joined ${dayText(n.joined, { month: "long", day: "numeric", year: "numeric" })}. ${n.synced ? `Last synced ${ago(n.synced) === "now" ? "just now" : `${ago(n.synced)} ago`}.` : "Never synced."}`),
       );
       ul.append(li);
     }
     if (!ul.children.length) nothing(ul, "No accounts yet.");
   }
 
+  /* Each week's new accounts, and the share of them active in each week
+     after: darker is more. A week not yet reached is blank. */
+  function drawCohorts(table, cohorts) {
+    table.textContent = "";
+    const head = el("tr");
+    const th = (text, scope) => { const c = el("th", null, text); c.scope = scope; return c; };
+    head.append(th("Joined the week of", "col"), th("Accounts", "col"));
+    for (let k = 0; k < 8; k++) head.append(th(`Week ${k}`, "col"));
+    const thead = el("thead");
+    thead.append(head);
+    const body = el("tbody");
+    for (const c of cohorts) {
+      const tr = el("tr");
+      tr.append(th(dayText(c.week, { month: "short", day: "numeric" }), "row"), el("td", "desk-cohort__n", num(c.n)));
+      for (const s of c.shares) {
+        const td = el("td", "desk-cohort__c", Number.isFinite(s) ? pct(s) : "");
+        if (Number.isFinite(s)) td.style.background = `color-mix(in oklab, var(--fg-0) ${(4 + s * 34).toFixed(0)}%, transparent)`;
+        tr.append(td);
+      }
+      body.append(tr);
+    }
+    table.append(thead, body);
+  }
+
   async function showStats() {
+    origin = null;
     current = null;
     editing = null;
     say("");
     try {
       item(null);
-      const r = await msgs.deskInsights();
+      const r = await msgs.deskInsights(statsDays);
       frame("stats", "list");
       drawStats(r);
     } catch (e) {
@@ -1019,6 +1325,13 @@ function mount() {
       failed(e);
     }
   }
+  $("desk-stats-period").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-days]");
+    if (!b || Number(b.dataset.days) === statsDays) return;
+    statsDays = Number(b.dataset.days);
+    for (const x of $("desk-stats-period").querySelectorAll("[data-days]")) x.setAttribute("aria-pressed", String(x === b));
+    showStats();
+  });
 
   /* ---- planner (release 126) ---- */
 
@@ -1186,6 +1499,7 @@ function mount() {
   }
 
   async function showPlanner(day) {
+    origin = null;
     current = null;
     editing = null;
     say("");
@@ -1256,27 +1570,18 @@ function mount() {
     lastHash = location.hash;
     const h = location.hash.slice(1);
     let m;
-    if (h === "board") showBoard();
+    if (h === "" || h === "today") showToday();
+    else if (h === "messages") showList();
+    else if ((m = /^today\/(?:post=([1-9]\d{0,8})|([A-Za-z0-9_-]{8,40}))$/.exec(h))) { if (m[1]) showPost(m[1], "today"); else openThread(m[2], "today"); }
+    else if (h === "board") showBoard();
     else if (h === "stats") showStats();
     else if ((m = /^planner(?:=(\d{4}-\d{2}-\d{2}))?$/.exec(h))) showPlanner(m[1]);
     else if (h === "new") showNew();
     else if ((m = /^publish=([A-Za-z0-9_-]{8,40})$/.exec(h))) showPublish(m[1]);
     else if ((m = /^post=([1-9]\d{0,8})$/.exec(h))) showPost(m[1]);
     else if (/^[A-Za-z0-9_-]{8,40}$/.test(h)) openThread(h);
-    else showList();
+    else showToday();
   }
-  /* The way back on a phone, and the places: to the list. */
-  back.addEventListener("click", (e) => {
-    if (back.getAttribute("href") !== "#") return;
-    e.preventDefault();
-    history.pushState(null, "", location.pathname);
-    route();
-  });
-  root.querySelector('.desk-place[data-place="messages"]').addEventListener("click", (e) => {
-    e.preventDefault();
-    if (location.hash) history.pushState(null, "", location.pathname);
-    route();
-  });
   window.addEventListener("hashchange", route);
   window.addEventListener("beforeunload", (e) => { if ((editing && editing.n && changes()) || (!plannerView.hidden && plan.dirty.size)) e.preventDefault(); });
   route();

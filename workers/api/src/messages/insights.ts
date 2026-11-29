@@ -4,6 +4,7 @@ import type { Env } from "../env.js";
 import { requireOwner } from "./routes.js";
 import { ensureDefaults } from "../social/defaults.js";
 import { ensureActiveDays } from "../active-days.js";
+import { PERIODS, usage } from "./insights-use.js";
 
 /* The desk's Stats (release 109): how many accounts there are, how
    many joined each day, how many were active, a few totals, and the 50
@@ -30,7 +31,14 @@ import { ensureActiveDays } from "../active-days.js";
    is left out of the answer, never sent as 0.
 
    retention: the days each account was active, kept 400 days (migration
-   0071, active-days.ts), and what they say about people coming back. */
+   0071, active-days.ts), and what they say about people coming back.
+
+   Release 190: ?days=7|30|90|365 (30 when left out or anything else) is
+   the period the figures that have a date are counted over, and how
+   people use the site (insights-use.ts) is added: new accounts, the
+   first week, the features used, the ways in, the switches turned off,
+   and what is done together. Each figure is left out when its own
+   query fails. */
 
 const JOIN_DAYS = 30;
 const NEWEST = 50;
@@ -157,10 +165,12 @@ async function retention(env: Env, now: number) {
 export async function deskInsights(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   await requireOwner(request, env, ctx);
   const now = Date.now();
+  const asked = Number(new URL(request.url).searchParams.get("days"));
+  const period = PERIODS.includes(asked) ? asked : JOIN_DAYS;
   const iso = (ms: number) => new Date(now - ms).toISOString();
   const month = iso(30 * DAY_MS), week = iso(7 * DAY_MS), day = iso(DAY_MS);
-  /* The first of the 30 days, from its midnight UTC. */
-  const firstDay = dayOf(now - (JOIN_DAYS - 1) * DAY_MS);
+  /* The first of the period's days, from its midnight UTC. */
+  const firstDay = dayOf(now - (period - 1) * DAY_MS);
 
   const [accounts, joined, active, newest] = await Promise.all([
     env.DB.prepare(`SELECT COUNT(*) AS n FROM users`).first<{ n: number }>(),
@@ -189,7 +199,7 @@ export async function deskInsights(request: Request, env: Env, ctx: ExecutionCon
 
   const byDay = new Map((joined.results ?? []).map((r) => [r.d, r.n]));
   const days = [];
-  for (let i = JOIN_DAYS - 1; i >= 0; i--) {
+  for (let i = period - 1; i >= 0; i--) {
     const d = dayOf(now - i * DAY_MS);
     days.push({ day: d, n: byDay.get(d) ?? 0 });
   }
@@ -229,6 +239,15 @@ export async function deskInsights(request: Request, env: Env, ctx: ExecutionCon
   }
 
   const retentionOut = await retention(env, now).catch(() => null);
+  const use = await usage(env, now, period).catch(() => ({ days: period }) as Record<string, unknown>);
+  if (prefs) {
+    /* The switches turned off, as a count of accounts each. */
+    const inbox: Record<string, number> = {};
+    for (const [k] of SWITCHES) inbox[k] = Number(prefs[k] ?? 0);
+    use.off = { ...((use.off as object) || {}), inbox };
+  }
+  if (Number.isFinite(use.leagues)) totals.leagues = use.leagues as number;
+  delete use.leagues;
   const latest = (...xs: (string | null)[]) => xs.filter((x): x is string => !!x).sort().pop() ?? null;
   return json({
     at: new Date(now).toISOString(),
@@ -237,6 +256,7 @@ export async function deskInsights(request: Request, env: Env, ctx: ExecutionCon
     active: { day: active?.day ?? 0, week: active?.week ?? 0, month: active?.month ?? 0 },
     totals,
     ...(retentionOut ? { retention: retentionOut } : {}),
+    ...use,
     newest: (newest.results ?? []).map((r) => ({ handle: r.handle, joined: r.created_at.slice(0, 10), synced: latest(r.p, r.a, r.x) })),
   }, request, env);
 }

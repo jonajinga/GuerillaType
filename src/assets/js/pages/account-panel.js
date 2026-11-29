@@ -683,7 +683,13 @@ mounted.add(card);
   let frSeq = 0;
   let social = null;
   const loadSocial = () => (social ||= import("../net/social-api.js"));
-  const frSay = (msg) => { fr.status.textContent = msg; fr.status.hidden = !msg; };
+  /* People holds a status line of its own; Friends has one too, under
+     its segmented control (release 203). A page with neither says it as
+     a notice. */
+  const frSay = (msg) => {
+    const el = fr.status || $("#friends-status");
+    if (el) { el.textContent = msg; el.hidden = !msg; } else showStatus(msg);
+  };
 
   const FR_ERRORS = {
     not_found: "No account has that codename. Codenames are matched exactly, capitals included.",
@@ -786,6 +792,9 @@ mounted.add(card);
     fillDisc(fr.more.querySelector("[data-person-disc]"), handle, pic, rankNo);
     fr.more.showModal();
   }
+  /* Friends (release 203) asks for the sheet of a friend's row by this
+     event; People's own rows call openMore directly. */
+  listen(document, "gt:friend-more", (ev) => { const d = ev.detail || {}; if (d.handle) openMore(d.handle, !!d.mutual, d.pic || "", d.rankNo); });
   if (fr.more) listen(fr.more.querySelector('[data-action="block"]'), "click", async () => {
     const h = moreFor;
     /* The confirmation is a dialog too, and one never opens over
@@ -802,9 +811,7 @@ mounted.add(card);
      (GET /duels/average), so an older one offers a plain duel alone. */
   const duelNew = $("#duel-new");
   let duelFor = "";
-  if (fr.more) listen(fr.more.querySelector('[data-action="duel"]'), "click", async () => {
-    const h = moreFor;
-    fr.more.close();
+  async function openDuelSheet(h) {
     if (!h || !duelNew) return;
     duelFor = h;
     const row = $("#duel-new-handicap-row"), sw = $("#duel-new-handicap"), note = $("#duel-new-note");
@@ -824,7 +831,14 @@ mounted.add(card);
       await m.getDuelAverage();
       if (duelFor === h && duelNew.open) row.hidden = false;
     } catch { /* an older service: a plain duel only */ }
+  }
+  if (fr.more) listen(fr.more.querySelector('[data-action="duel"]'), "click", () => {
+    const h = moreFor;
+    fr.more.close();
+    return openDuelSheet(h);
   });
+  /* Duel on a friend's row on Friends (release 203): the same sheet. */
+  listen(document, "gt:friend-duel", (ev) => { const d = ev.detail || {}; if (d.handle) openDuelSheet(d.handle); });
   if (duelNew) {
     /* A best of three is plain duels (open duels, part two): either
        switch turns the other off. */
@@ -900,6 +914,13 @@ mounted.add(card);
     fr.more.close();
     if (phraseFor) phraseSheet.showModal();
   });
+  /* Send a phrase on a friend's row on Friends (release 203). */
+  listen(document, "gt:friend-phrase", (ev) => {
+    const d = ev.detail || {};
+    if (!d.handle || !phraseSheet) return;
+    phraseFor = d.handle;
+    phraseSheet.showModal();
+  });
 
   /* Suggest something (release 57, 57.4): the Library opens, choosing
      for this friend (social/suggest.js); a press on a book sends it. */
@@ -949,6 +970,7 @@ mounted.add(card);
       frSay(frExplain(e, fallback));
     }
     await followFriends(getAccount(), { keepStatus: true });
+    document.dispatchEvent(new CustomEvent("gt:friends-changed"));
   }
   const unfollow = (h) => act((api) => api.unfollowHandle(h), `You no longer follow ${h}.`, "That could not be changed. Please try again.");
   const follow = (h) => act((api) => api.followHandle(h), `You follow ${h}.`, "That could not be changed. Please try again.");
@@ -1034,6 +1056,13 @@ mounted.add(card);
     await followFriends(getAccount(), { keepStatus: true });
   });
 
+  /* Friends' rows (release 203) open a list on People by its hash:
+     #following, #followers or #blocked; Add goes to #friends-add-handle. */
+  {
+    const want = decodeURIComponent(location.hash.slice(1));
+    if (["following", "followers", "blocked"].includes(want)) showList(want);
+    if (want === "friends-add-handle" && fr.input) setTimeout(() => fr.input.focus({ preventScroll: false }), 0);
+  }
   paint(getAccount());
   followSync(getAccount());
   followPublic(getAccount());

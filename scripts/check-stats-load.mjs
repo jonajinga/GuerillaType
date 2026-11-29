@@ -110,12 +110,12 @@ const look = (p) => p.evaluate(() => {
 const whole = (v, runs) => v.runs === String(runs) && /^\d+$/.test(v.level.replace(/,/g, "")) && v.levelState === "ready" && /runs/.test(v.history) && v.ach > 10 && v.keys > 0 && /^No games yet/.test(v.games) && !v.parts.length && !v.status;
 const waitDialog = (p, t = 60000) => p.waitForFunction(() => { const d = document.getElementById("gt-panel"); return d && d.open && (d.dataset.ready === "true" || d.dataset.failed === "true"); }, null, { timeout: t }).catch(() => {});
 const waitLevel = (p, t = 60000) => p.waitForFunction(() => { const d = document.getElementById("gt-panel"); const root = d && d.open ? d : document; const s = root.querySelector("#level"); return s && s.dataset.state && s.dataset.state !== "loading"; }, null, { timeout: t }).catch(() => {});
-/* The You menu, opened again if a slowed page had not wired it yet. */
+/* Your picture's menu (release 200), opened again if a slowed page had
+   not wired it yet. */
 async function openFromMenu(p) {
-  const link = '.section-panel a.section-panel__link[href="/stats/"]';
+  const link = '#picture-menu a.pm-row[href="/stats/"]';
   for (let k = 0; k < 4; k++) {
-    await p.click("#section-button-you");
-    await showInPanel(p, link);
+    if (!(await p.evaluate(() => document.getElementById("picture-menu").open))) await p.click("#section-button-you");
     if (await p.waitForSelector(link, { state: "visible", timeout: 6000 }).then(() => true, () => false)) break;
   }
   await p.click(link);
@@ -178,16 +178,16 @@ await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   const q = await page(phone);
   await q.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
   await q.waitForTimeout(400);
-  /* Since release 125 You's links are in the phone menu (the owner:
-     "You goes into the menu"): the Menu button, then its Stats row,
-     which opens Stats over the page. */
-  await q.click("#header-menu");
-  await q.waitForSelector("#phone-menu[open]", { timeout: 8000 });
-  await q.click('#phone-menu a.glist__row[href="/stats/"]');
+  /* Since release 200 You's links are in your picture's menu: your
+     picture, then its Stats row, which opens Stats over the page. */
+  await q.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
+  await q.click("#section-button-you");
+  await q.waitForSelector("#picture-menu[open]", { timeout: 8000 });
+  await q.click('#picture-menu a.pm-row[href="/stats/"]');
   await waitDialog(q);
   await waitLevel(q);
   const v = await look(q);
-  chk(v.inDialog && whole(v, runs + 1), "on a phone, the Menu button, then its Stats row", JSON.stringify(v));
+  chk(v.inDialog && whole(v, runs + 1), "on a phone, your picture, then its Stats row", JSON.stringify(v));
   await phone.close();
 }
 

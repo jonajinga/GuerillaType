@@ -159,7 +159,7 @@
   --bg-3: #DEDEDB;       /* a deeper inset for pressed and hovered surfaces */
   --fg-0: #111111;       /* ink, 18.9:1 on paper */
   --fg-1: #333333;       /* soft ink, 12.6:1 */
-  /* Release 196 (the owner, November 28, 2026): the defaults are the
+  /* Release 204 (the owner, November 28, 2026): the defaults are the
      high-contrast look. Muted text is nearly the body color and the
      hairlines show. */
   --fg-2: #3A3A3F;       /* muted, 11:1 (AAA) */
@@ -259,7 +259,7 @@
      a key cap's legend and a count beside a label; nothing may be set
      smaller, in rem, px or em. --fs-150 is the small label between it
      and the caption. */
-  /* Release 196 (the owner, November 28, 2026: "go with all Apple's
+  /* Release 204 (the owner, November 28, 2026: "go with all Apple's
      scale"): Apple's text styles. --fs-50 (caption 2, 11 px) is for a
      chart's ticks, a legend and a count, never a sentence; nothing
      that is read as a sentence is under 12 px (--fs-100). */
@@ -361,7 +361,7 @@
     --fs-display: 3.625rem;/* 58 px */
   }
 }
-/* iOS text size (release 196, the owner, November 28, 2026). On an
+/* iOS text size (release 204, the owner, November 28, 2026). On an
    iPhone or iPad the root takes the system body size, so the Text Size
    setting scales the site. -apple-system-body is 17 px at the default
    size, so every token is its pixel size over 17 in rem: the default

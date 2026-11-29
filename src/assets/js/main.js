@@ -12,6 +12,7 @@ import "./social/you-button.js";
 import "./shortcuts.js";
 import "./prefetch.js";
 import "./search.js";
+import "./picture-menu.js";
 import "./panel-links.js";
 import "./pwa.js";
 /* The debug overlay loads only when asked for (?debug=1, or tt:debug in
@@ -508,12 +509,13 @@ const map = {
   "you-passkeys": () => import("./pages/you-boot.js" + _v),
   "you-friends": () => import("./pages/you-boot.js" + _v),
   "you-friends-people": () => import("./pages/you-boot.js" + _v),
+  "you-friends-discover": () => import("./pages/you-boot.js" + _v),
   "you-books": () => import("./pages/you-boot.js" + _v),
   /* A rival (release 60), a row on You. */
   "you-rival": () => import("./pages/you-boot.js" + _v),
   /* Teams (release 65), under Play, wired as the You pages are. */
   "teams": () => import("./pages/you-boot.js" + _v),
-  /* The Trading Post, in Play's Supply group, wired as the You pages are. */
+  /* The Trading Post, in You's Gear group, wired as the You pages are. */
   "you-trading-post": () => import("./pages/you-boot.js" + _v),
   "you-page": () => import("./pages/you-boot.js" + _v),
   "you-inbox": () => import("./pages/you-boot.js" + _v),

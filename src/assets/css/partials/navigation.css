@@ -87,9 +87,6 @@
   border-radius:var(--radius);box-shadow:var(--shadow-2);
 }
 .section-panel[hidden]{display:none}
-/* A panel from a button at the right of the header (You) hangs from
-   the button's right edge, so it never runs off the window. */
-.section-panel--end{left:auto;right:0}
 /* A section's groups side by side as columns, every row in view
    (release 76, M.6): at most five groups of at most five rows (M.2), so
    a panel is at most five columns and five rows tall. A column is at
@@ -126,14 +123,6 @@
 .section-panel__row:has(> .section-panel__link[aria-current="page"]){background:var(--bg-2)}
 .section-panel__link[aria-current="page"]{font-weight:var(--fw-semibold)}
 .section-panel__note{flex:0 1 auto;max-width:100%;padding:0 .75rem;font-family:var(--font-sans);font-size:.8125rem;color:var(--fg-2)}.section-panel__note[hidden]{display:none}
-/* You's panel: after its links, the Sound and Dark theme switches and
-   the link under each, set off by a hairline. A switch is a row like a
-   link, with its track (components/switch.css) at the right. */
-.section-panel__list--tools{margin-top:var(--space-2);padding-top:var(--space-2);border-top:1px solid var(--rule-soft)}
-.section-panel__switch{
-  justify-content:space-between;gap:var(--space-5);width:100%;
-  border:0;background:transparent;cursor:pointer;text-align:left;
-}
 /* Scroll cues, set by nav.js only when a panel really overflows. */
 .section-panel::before,
 .section-panel::after{
@@ -191,7 +180,8 @@
   transition:color var(--t-fast) var(--ease);
 }
 .section-panel--wide .section-panel__row--big > .section-panel__link{font-size:var(--fs-600);letter-spacing:-.015em}
-.section-panel--wide .section-panel__row--under{margin-top:var(--space-1)}
+.section-panel--wide .section-panel__row--under,
+.section-panel--wide .section-panel__row--last{margin-top:var(--space-1)}
 .section-panel--wide .section-panel__link:hover{color:var(--fg-2)}
 /* The page you are on: its weight and the darkest ink, no underline
    (the owner, 22 November 2026: "don't underline links where the
@@ -206,23 +196,11 @@
   .section-panel--wide .section-panel__groups{column-gap:var(--space-6)}
 }
 
-/* ---- Search, You and Menu ---- */
+/* ---- Your picture, the header's one tool (release 200) ----
+   At the right at every width. Its picture is a 28 px disc, and the
+   disc's box ends on the column's right edge while its 44 px target
+   hangs outside it (plans/design-system.md, "Alignment"). */
 .site-header__tools{display:flex;align-items:center;gap:var(--space-1);margin-left:auto}
-/* The last button is a quiet icon: its icon's box ends on the column's
-   right edge, and its hit area hangs outside it (plans/design-system.md,
-   "Alignment"): Menu below 768 px, You from there. Search, before it,
-   keeps its whole box, so the two never overlap. */
-.header-menu{margin-right:calc((20px - 44px) / 2)}
-@media (min-width:768px){
-  .site-header__tools > .header-tool[data-section="you"]{margin-right:calc((20px - 44px) / 2)}
-  /* Its panel ends where the icon does, on the column's edge, not
-     where the button's hanging hit area does. */
-  .site-header__tools > .header-tool[data-section="you"] > .section-panel--end{right:calc((44px - 20px) / 2)}
-  /* Your picture is a 28 px disc, not a 20 px icon: it ends on the
-     column's edge in the same way, and so does the panel. */
-  html[data-you] .site-header__tools > .header-tool[data-section="you"]{margin-right:calc((28px - 44px) / 2)}
-  html[data-you] .site-header__tools > .header-tool[data-section="you"] > .section-panel--end{right:calc((44px - 28px) / 2)}
-}
 .header-button{
   display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
   min-width:44px;height:44px;padding:0;border:0;border-radius:var(--radius);
@@ -232,36 +210,26 @@
 }
 .header-button:hover{background:var(--bg-1);color:var(--fg-0)}
 .header-button .icon{width:20px;height:20px}
-/* Search is an icon at every width (the owner's request of 13 November
-   2026); its tip names the shortcut. */
-.header-search__label,.header-search__key{display:none}
-/* You (decision N6): an icon button at the right from 768 px, which
-   opens its section's panel. The section it leads to is marked as a
-   section button is, with a 2 px underline, not color alone. */
-.header-tool{display:none}
-.header-tool__button,.header-menu{position:relative}
-.header-tool__button[aria-expanded="true"]{background:var(--bg-1);color:var(--fg-0)}
-.header-tool__button[aria-current]{color:var(--fg-0)}
-.header-tool__button[aria-current]::after{
-  content:"";position:absolute;left:11px;right:11px;bottom:5px;height:2px;
+.header-pic{position:relative;flex:none;margin-right:calc((20px - 44px) / 2)}
+html[data-you] .header-pic{margin-right:calc((28px - 44px) / 2)}
+.header-pic[aria-expanded="true"]{background:var(--bg-1);color:var(--fg-0)}
+/* On You's own pages it is marked as a section is, with a 2 px line. */
+.header-pic[aria-current]::after{
+  content:"";position:absolute;left:11px;right:11px;bottom:3px;height:2px;
   border-radius:2px;background:var(--fg-0);
 }
-/* In builds with accounts You is the account button: its icon gains a
-   check mark when signed in (the owner's request of 13 November 2026),
-   swapped on the html attribute the head sets, so nothing moves. Since
-   release 41b the picture or the handle's letter takes the icon's place
-   when signed in (below), so the check mark shows only for a session
-   that names no handle. */
-.header-tool__button .header-signin__in,.header-you .header-signin__in{display:contents}
+/* In builds with accounts the generic picture gains a check mark when
+   signed in without a picture or handle letter to show, swapped on the
+   html attribute the head sets, so nothing moves. */
+.header-pic .header-signin__in{display:contents}
 .header-signin__on{display:none !important}
 html[data-signed-in] .header-signin__in{display:none !important}
 html[data-signed-in] .header-signin__on{display:contents !important}
-/* Your picture on You (release 41b, plans/boards.md, 41b.1): the picture,
-   or the handle's first letter when signed in without one, in a disc of
-   one size in place of the icon. html[data-you] is set before the first
-   paint (partials/nav/you-early.njk), so the icon never shows first, and
-   the button and the tab keep their size, so nothing moves. Ink and paper
-   follow the theme; only the bandana keeps its color. */
+/* Your picture (release 41b, plans/boards.md, 41b.1): the picture, or the
+   handle's first letter when signed in without one, in a disc of one
+   size in place of the icon. html[data-you] is set before the first
+   paint (partials/nav/you-early.njk), so the icon never shows first.
+   Ink and paper follow the theme; only the bandana keeps its color. */
 .you-icon{display:contents}
 .you-disc{display:none}
 html[data-you] .you-icon{display:none !important}
@@ -276,52 +244,18 @@ html[data-you] .you-disc{
 .you-disc svg{display:block;width:100%;height:100%}
 @media (forced-colors:active){html[data-you] .you-disc{border:1px solid CanvasText}}
 /* A notice waiting in the inbox (release 35, plans/boards.md, R2): a dot
-   on You's button and, since release 125, the Menu button (the You tab
-   before), in the text's own color, ringed with the
-   page's so it reads over the icon. Builds with accounts only; written
-   by social/notice-dot.js, which also says so in the button's name. */
+   on your picture, in the text's own color, ringed with the page's so
+   it reads over the picture. Builds with accounts only; written by
+   social/notice-dot.js, which also says so in the button's name. */
 .notice-dot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:var(--fg-0);box-shadow:0 0 0 2px var(--bg-0);pointer-events:none}
 .notice-dot[hidden]{display:none}
 @media (forced-colors:active){.notice-dot{background:CanvasText;box-shadow:0 0 0 2px Canvas}}
-/* Your picture on a phone (23 November 2026; plans/boards.md, "Your
-   picture, front and center"): a link to You's page before Menu, below
-   768 px, where the computer's You button is not shown. It takes the
-   Settings gear's place there, which is on You's page and in the menu,
-   so the row is no wider than it was. On a page with a typing test it
-   gives way to the test's controls, as Search does (below), and You is
-   in the menu there. The inbox's dot is on it, so Menu's own dot is
-   drawn only where the picture is not. Its page is marked as a
-   section is, with the 2 px line under it. */
-.header-you{position:relative}
-.header-you[aria-current]::after{
-  content:"";position:absolute;left:11px;right:11px;bottom:3px;height:2px;
-  border-radius:2px;background:var(--fg-0);
-}
-/* Under 390 px, while Sign in shows (accounts on, signed out), the
-   name gives way and the mark stands alone: Sign in, Search, your
-   picture and Menu need the row. */
-@media (max-width:389.98px){
-  html:not([data-signed-in]) .site-header__inner:has(.header-signin-link) .site-brand__name{display:none}
-}
-/* At 390 px the row is full to the pixel: the name keeps no spare room
-   at its right, so Menu still ends on the column's edge. */
-@media (max-width:399.98px){
-  html:not([data-signed-in]) .site-header__inner:has(.header-signin-link) .site-brand{padding-right:0}
-}
-@media (max-width:767.98px){
-  .site-header__tools > .header-link{display:none}
-  .site-header__slot:not(:is(:not(:empty):not([data-sound-only]), [data-test-slot])) ~ .site-header__tools .header-menu > .notice-dot{display:none}
-}
 @media (min-width:768px){
   .site-header__inner{gap:var(--space-3)}
   .section-nav{display:block}
-  .header-tool{display:block}
-  .header-menu,.header-you{display:none}
 }
-/* A tablet (768 to 1023 px) holds five sections, Sign in and three
-   tools since release 125 (Play and Compete, and Settings beside You):
-   the section buttons drop their chevrons and some padding there, and
-   the row its gaps, so everything fits. */
+/* A tablet (768 to 1023 px) holds five sections and your picture: the
+   section buttons drop some padding there, and the row its gaps. */
 @media (min-width:768px) and (max-width:1023.98px){
   .site-header__inner{gap:var(--space-2)}
   .section-nav__button{padding:0 .5rem}
@@ -336,23 +270,17 @@ html[data-you] .you-disc{
    fades while a run goes, by opacity alone, and comes back on a mouse
    move (release 80; components/test-bar.css). */
 
-/* ---- A phone's header: the mark and the name, Search and Menu ----
+/* ---- A phone's header: the mark and the name, and your picture ----
    On a page with a typing test the slot holds the test's bar below
    768 px (typing-shell.njk moves it in): the name gives it the room,
-   and Search is in the Menu, and so is Settings (release 125: the
-   Settings button sits left of Menu on every other page). The two
-   pages with a test mark the slot (data-test-slot) and the header's
-   row (data-test-page), so all of this holds from the first paint,
-   before the bar moves in, even one made before the slot is parsed. */
+   and your picture stays at the right. The two pages with a test mark
+   the slot (data-test-slot) and the header's row (data-test-page), so
+   this holds from the first paint, before the bar moves in. */
 .site-header__slot{display:none}
 @media (max-width:767.98px){
   .site-header__inner{gap:var(--space-2)}
   .site-header__slot{display:flex;align-items:center;flex:1 1 auto;min-width:0}
   .site-header__slot:empty{display:none}
-  .site-header__slot:is(:not(:empty):not([data-sound-only]), [data-test-slot]) ~ .site-header__tools .header-search,
-  .site-header__slot:is(:not(:empty):not([data-sound-only]), [data-test-slot]) ~ .site-header__tools .header-link,
-  .site-header__slot:is(:not(:empty):not([data-sound-only]), [data-test-slot]) ~ .site-header__tools .header-signin-link,
-  .site-header__slot:is(:not(:empty):not([data-sound-only]), [data-test-slot]) ~ .site-header__tools .header-you,
   .site-header__inner:is([data-test-page], :has(> .site-header__slot:not(:empty):not([data-sound-only]))) .site-brand__name{display:none}
 }
 /* The reader's background sound (pages/read-boot.js, soundButton): in
@@ -360,11 +288,11 @@ html[data-you] .you-disc{
    request of 22 November 2026: sound only ever in the header). */
 .site-header__slot[data-sound-only]:not(:empty){display:flex;align-items:center;justify-content:flex-end;flex:1 1 auto;min-width:0}
 /* The narrowest phones give the test's bar the header's own padding
-   (test-bar.css), 8 px a side: Menu hangs by that much and no more, so
-   its target ends on the window's edge. */
+   (test-bar.css), 8 px a side: your picture hangs by that much and no
+   more, so its target ends on the window's edge. */
 @media (max-width:360px){
-  html[data-bar-in-header] .header-menu,
-  .site-header__slot[data-test-slot] ~ .site-header__tools .header-menu{margin-right:calc(var(--space-2) * -1)}
+  html[data-bar-in-header] .header-pic,
+  .site-header__slot[data-test-slot] ~ .site-header__tools .header-pic{margin-right:calc(var(--space-2) * -1)}
 }
 
 /* ---- The bottom bar (phones in portrait) ---- */
@@ -414,12 +342,7 @@ html[data-you] .you-disc{
 @media (forced-colors:active){
   .tab-bar__tab[aria-current] .tab-bar__icon{outline:2px solid CanvasText}
   .section-nav__button[aria-current="true"]{text-decoration:underline}
-  .header-link[aria-current]::after,.header-tool__button[aria-current]::after,.header-you[aria-current]::after{background:CanvasText}
-  /* Fills are dropped in forced colors; a list keeps its shape. */
-  .phone-menu .glist__rows{border:1px solid ButtonText}
-}
-@media (forced-colors:active) and (min-width:1024px){
-  .header-search{border:1px solid ButtonText}
+  .header-pic[aria-current]::after{background:CanvasText}
 }
 
 /* ---- A sheet in the bar's style ----
@@ -466,47 +389,116 @@ html:has(.tab-sheet[open]){overflow:hidden}
   .tab-sheet__handle{background:CanvasText}
 }
 
-/* ---- The phone menu (plans/quiet.md, N4 and N5) ----
-   A whole screen of its own: a top row with the title and Close, then
-   about ten rows of the grouped list (components/grouped-list.css) with
-   the one switch (components/switch.css). Only the frame is here. */
-.phone-menu{
-  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
-  margin:0;padding:0;border:0;
-  background:var(--bg-0);color:var(--fg-0);
-  /* The whole sheet scrolls as one; only the top row stays put. */
+/* ---- Your picture's menu (release 200; partials/nav/picture-menu.njk) ----
+   From 768 px it hangs from your picture, 22rem wide (picture-menu.js
+   sets its top and right); below, it is a sheet from the bottom. It
+   opens in 220 ms, a fade and a short drop, at once with reduced motion.
+   Every row is 44 px (48 px on a touch screen) and one line: a label is
+   cut with an ellipsis before it wraps. */
+.picture-menu{
+  position:fixed;inset:var(--pm-top, 64px) var(--pm-right, 16px) auto auto;
+  width:22rem;max-width:calc(100vw - 16px);max-height:calc(100dvh - var(--pm-top, 64px) - 12px);
+  margin:0;padding:0;border:0;border-radius:calc(var(--radius) * 1.5);
+  background:var(--bg-1);color:var(--fg-0);box-shadow:var(--shadow-2);
   overflow-y:auto;overscroll-behavior:contain;
 }
-.phone-menu::backdrop{background:rgba(0,0,0,.35)}
-/* The page behind does not scroll while the menu is open. */
-html:has(.phone-menu[open]){overflow:hidden}
-/* It rises as a sheet does (components/sheet.css). */
+.picture-menu::backdrop{background:transparent;backdrop-filter:none}
+.pm__inner{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-2)}
+@keyframes pm-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes pm-sheet-in{from{transform:translateY(32px);opacity:.6}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:no-preference){
-  .phone-menu[open]{animation:sheet-in var(--t-fast) var(--ease)}
+  .picture-menu[open]{animation:pm-in 220ms var(--ease)}
 }
-.phone-menu__top{
-  position:sticky;top:0;z-index:1;
-  display:flex;align-items:center;justify-content:space-between;
-  min-height:56px;padding:0 max(var(--space-2), env(safe-area-inset-right)) 0 max(var(--space-4), env(safe-area-inset-left));
-  background:var(--bg-0);border-bottom:1px solid var(--rule-soft);
+.pm__top{display:none}
+.pm-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--space-3);padding:var(--space-2)}
+.pm-card__pic{width:44px;height:44px}
+.pm-card__text{min-width:0}
+/* Painted when the menu opens (picture-menu-card.js): until then the
+   words wait, so a codename never follows a flash of Signed out. */
+.pm-card:not([data-painted]) :is(.pm-card__text, [data-pm-coins]){visibility:hidden}
+.pm-card__name,.pm-card__sub{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--font-sans)}
+.pm-card__name{font-size:var(--fs-300);font-weight:var(--fw-semibold);line-height:1.3}
+.pm-card__name > *{vertical-align:middle}
+.pm-card__sub{font-size:var(--fs-200);color:var(--fg-2);line-height:1.3}
+.pm-card__sub[hidden]{display:none}
+.pm-card__coins{display:inline-flex;align-items:center;gap:.375rem;margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pm-coin{display:inline-flex}
+.pm-coin .coin{display:block}
+.pm-search{position:relative;display:flex;align-items:center;gap:var(--space-2);min-height:44px;padding:0 var(--space-3);border-radius:var(--radius);background:var(--bg-2);color:var(--fg-2)}
+.pm-search .icon{flex:none;width:18px;height:18px}
+.pm-search .pm-search__input{flex:1 1 auto;width:auto;min-width:0;min-height:0;height:44px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--fg-0);font:inherit;font-family:var(--font-sans);font-size:1rem;outline:none}
+.pm-search__input::placeholder{color:var(--fg-2);opacity:1}
+.pm-search__input::-webkit-search-cancel-button{display:none}
+.pm-search:focus-within{box-shadow:inset 0 -2px 0 var(--focus)}
+.pm-search__key{flex:none;padding:0 .4rem;border:1px solid var(--rule-soft);border-radius:var(--radius-sm);font-family:var(--font-sans);font-size:var(--fs-100);line-height:1.5;color:var(--fg-2)}
+@media (hover:none){.pm-search__key{display:none}}
+.pm-pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}
+.pm-btn{
+  display:flex;align-items:center;gap:var(--space-2);min-width:0;min-height:44px;padding:0 var(--space-3);
+  border:0;border-radius:var(--radius);background:var(--bg-2);color:var(--fg-0);cursor:pointer;
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);text-align:left;white-space:nowrap;
 }
-/* The title and Close are the sheet's own (.sheet__title, .sheet__close,
-   components/dialog.css). The title takes focus when the menu opens. */
-.phone-menu__title:focus{outline:none}
-.phone-menu__title:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:2px}
-.phone-menu__body{
-  max-width:40rem;margin:0 auto;
-  padding:var(--space-4) max(var(--space-4), env(safe-area-inset-right)) calc(var(--space-6) + env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
+.pm-btn .icon{flex:none;width:18px;height:18px}
+.pm-btn:hover,.pm-btn[aria-expanded="true"]{background:var(--bg-3)}
+.pm-btn__label{overflow:hidden;text-overflow:ellipsis}
+.pm-btn__value{margin-left:auto;color:var(--fg-2);font-size:var(--fs-200)}
+.pm-rows{margin:0;padding:0;list-style:none}
+.pm-row{
+  display:flex;align-items:center;gap:var(--space-3);width:100%;min-width:0;min-height:44px;padding:0 var(--space-2);
+  border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-0);cursor:pointer;
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);text-align:left;text-decoration:none;white-space:nowrap;
 }
-/* A row is 48 px in the menu, whatever points at it. */
-.phone-menu .glist__row{min-height:var(--tap-row)}
+.pm-row[hidden]{display:none}
+.pm-row .icon{flex:none;width:18px;height:18px;color:var(--fg-1)}
+.pm-row__label{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pm-row:hover{background:var(--bg-2)}
+.pm-row[aria-current="page"]{background:var(--bg-2);font-weight:var(--fw-semibold)}
+.pm-row--last{color:var(--fg-1)}
+.pm-row--last .icon{margin-left:auto}
+.pm-row__value{flex:none;margin-left:auto;color:var(--fg-2);font-size:var(--fs-200)}
+.pm-row__value[hidden]{display:none}
+.pm-row__value:not([hidden]) + .icon{margin-left:0}
+.pm-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-1) var(--space-2);padding-top:var(--space-1);border-top:1px solid var(--rule-soft)}
+.pm-group{min-width:0}
+/* Gear, the third group with accounts, spans both columns, its rows two by two. */
+.pm-groups--3 > .pm-group:nth-child(3){grid-column:1 / -1}
+.pm-groups--3 > .pm-group:nth-child(3) .pm-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-2)}
+.pm-group__title{margin:0;padding:.5rem var(--space-2) .125rem;font-family:var(--font-sans);font-size:var(--fs-150);font-weight:var(--fw-semibold);color:var(--fg-2)}
+.pm-foot{padding-top:var(--space-1);border-top:1px solid var(--rule-soft)}
 /* The sections, only where the bar does not show them: a phone held
    sideways, a screen under 500 px tall. */
-.phone-menu .phone-menu__sections{display:none}
-@media (max-height:499px){.phone-menu .phone-menu__sections{display:flex}}
-/* Search reads as a field: the muted ink of a placeholder. */
-.phone-menu__search .glist__label{color:var(--fg-2)}
-.phone-menu__install[hidden]{display:none}
+.pm-sections{display:none}
+@media (max-width:767.98px) and (max-height:499px){.pm-sections{display:block}}
+.pm-sections .pm-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-2)}
+
+/* The two small windows, Settings and Sound: beside the menu from
+   768 px (picture-menu.js places them), a sheet below. */
+/* The windows' controls are styled by picture-menu-windows.js, which
+   brings them: they are not on the page until a window first opens. */
+
+@media (max-width:767.98px){
+  /* A sheet from the bottom, the whole width, rounded at the top. */
+  .picture-menu{
+    inset:auto 0 0 0;width:100%;max-width:none;max-height:88vh;max-height:88svh;
+    border-radius:calc(var(--radius) * 2) calc(var(--radius) * 2) 0 0;background:var(--bg-0);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .picture-menu::backdrop{background:rgba(0,0,0,.35)}
+  html:has(.picture-menu[open]){overflow:hidden}
+  .pm__inner{padding:0 max(var(--space-3), env(safe-area-inset-right)) var(--space-4) max(var(--space-3), env(safe-area-inset-left))}
+  .pm__top{position:sticky;top:0;z-index:1;display:flex;justify-content:flex-end;padding:var(--space-2) 0 0;background:var(--bg-0)}
+  .pm__top::before{content:"";position:absolute;left:50%;top:8px;width:36px;height:5px;margin-left:-18px;border-radius:999px;background:var(--rule-soft)}
+  .pm-card{padding-top:0}
+  .pm-btn,.pm-search{background:var(--bg-1)}
+  .pm-row{min-height:var(--tap-row)}
+}
+@media (max-width:767.98px) and (prefers-reduced-motion:no-preference){
+  .picture-menu[open]{animation:pm-sheet-in 220ms var(--ease)}
+}
+@media (forced-colors:active){
+  .picture-menu{border:1px solid CanvasText}
+  .pm-btn,.pm-search{border:1px solid ButtonText}
+}
 
 /* ---- The footer: the site's directory (plans/apple-sitewide.md, phase 8) ----
    From 768 px, five columns of plain links in the page's column, each
@@ -571,9 +563,8 @@ html:has(.phone-menu[open]){overflow:hidden}
 
 /* ---- Touch screens: a tap leaves no hover fill behind ---- */
 @media (hover:none){
-  .header-search:hover,.header-menu:hover,
-  .header-tool__button:not([aria-expanded="true"]):hover,
-  .phone-menu .sheet__close:hover,
+  .header-pic:not([aria-expanded="true"]):hover,
+  .picture-menu .sheet__close:hover,.pm-window .sheet__close:hover,
   .tab-sheet__close:hover,
   .section-panel__row:not(:has(> [aria-current])):hover{background:transparent}
   .tab-bar__tab:not([aria-current]):hover{color:var(--fg-2)}
@@ -581,18 +572,9 @@ html:has(.phone-menu[open]){overflow:hidden}
 
 /* ---- Printing: no navigation on paper ---- */
 @media print{
-  .tab-bar,.tab-sheet,.phone-menu,.section-panel,.site-header__tools{display:none!important}
+  .tab-bar,.tab-sheet,.picture-menu,.pm-window,.section-panel,.site-header__tools{display:none!important}
 }
 
-
-/* Sign in, by name (release 106): a quiet outlined button, 44 px tall. */
-.header-signin-link{
-  display:inline-flex;align-items:center;justify-content:center;flex:none;
-  min-height:44px;padding:0 var(--space-3);border:1px solid var(--border);border-radius:var(--radius);
-  color:var(--fg-1);font-weight:600;font-size:.9375rem;text-decoration:none;white-space:nowrap;
-}
-.header-signin-link:hover{background:var(--bg-2)}
-.header-signin-link:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 
 /* The announcement (release 108): one quiet line above the header. */
 .announce{display:flex;align-items:center;gap:var(--space-2);padding:0 var(--space-2) 0 var(--space-4);background:var(--bg-2);color:var(--fg-0);border-bottom:1px solid var(--border)}
@@ -604,3 +586,56 @@ html:has(.phone-menu[open]){overflow:hidden}
 .announce__close:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .announce__close svg{width:18px;height:18px}
 @media print{.announce{display:none}}
+
+/* Release 188 (the owner, November 28, 2026): a section of the header's row
+   is full width, as before, and the same height whichever section it is,
+   so switching menus never changes the size: 284 px, 20 px of padding
+   round a 24 px group title, four 44 px links and the foot line (44 px
+   rows since release 191, by the quiet standard's rule that a finished
+   page has no control under 44 px). Each
+   column is a group's small title over up to four links, one line each,
+   never cut; Play's Games runs on into more columns of four. The link
+   that opens the section's page is small text on a thin line at the foot,
+   at the right, so the columns have the whole width. You's panel is made
+   again in a later release and keeps its look. */
+.section-panel--cols{padding:20px max(var(--frame-pad), env(safe-area-inset-right)) 20px max(var(--frame-pad), env(safe-area-inset-left))}
+.section-panel--cols::before{top:-20px}
+.section-panel--cols::after{bottom:-20px}
+.section-panel--cols .section-panel__inner{display:block;height:244px}
+.section-panel--cols .section-panel__groups{display:block;height:244px;columns:auto}
+.section-panel--cols .section-panel__cols{display:flex;align-items:flex-start;gap:0 var(--space-7);height:200px}
+.section-panel--cols .section-panel__group{flex:0 1 auto;min-width:0;padding:0}
+.section-panel--cols .section-panel__label{height:24px;margin:0;padding:0;font-size:.75rem;font-weight:var(--fw-semibold);line-height:24px;color:var(--fg-2);white-space:nowrap}
+.section-panel--cols .section-panel__group .section-panel__list{display:grid;grid-template-rows:repeat(4,44px);grid-auto-flow:column;grid-auto-columns:max-content;gap:0 var(--space-6)}
+.section-panel--cols .section-panel__row:not([hidden]){display:block}
+.section-panel--cols .section-panel__link{height:44px;line-height:44px;min-height:0;font-size:.9375rem;font-weight:var(--fw-medium);white-space:nowrap;overflow:visible}
+@media (max-width:1099.98px){.section-panel--cols .section-panel__link{font-size:.875rem}}
+.section-panel--cols .section-panel__more{height:44px;margin:0;display:flex;justify-content:flex-end;align-items:center;border-top:1px solid var(--rule-soft)}
+.section-panel--cols .section-panel__more .section-panel__link{height:44px;line-height:15px;box-sizing:border-box;align-items:flex-start;padding-top:14px;gap:2px;font-size:.75rem;font-weight:var(--fw-semibold);color:var(--fg-2)}
+.section-panel--cols .section-panel__more .section-panel__link:hover{color:var(--fg-0)}
+.section-panel--cols .section-panel__more .section-panel__link svg{width:15px;height:15px;flex:0 0 auto}
+
+/* Opening a menu unrolls it from under the header in about 220 ms, and
+   closing rolls it back up; the panel lies over the page, so nothing
+   under the header moves. Switching to another menu, which is the same
+   height, only crossfades its contents in about 160 ms (nav.js sets
+   data-menu-switch for the moment). The hidden panel stays drawn while it
+   rolls up (display is an allowed discrete transition). With reduced
+   motion it opens and closes at once, with no transition. */
+.section-panel--cols{
+  clip-path:inset(0 -40px -60px -40px);
+  transition:clip-path 220ms cubic-bezier(.2,.7,.2,1), opacity 160ms ease, display 220ms allow-discrete;
+}
+.section-panel--cols[hidden]{clip-path:inset(0 -40px 100% -40px)}
+@starting-style{.section-panel--cols:not([hidden]){clip-path:inset(0 -40px 100% -40px)}}
+.section-panel--cols:not([hidden]){animation:none}
+html[data-menu-switch] .section-panel--cols{clip-path:inset(0 -40px -60px -40px);transition:opacity 160ms ease, display 160ms allow-discrete}
+html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:none}
+@starting-style{html[data-menu-switch] .section-panel--cols:not([hidden]){clip-path:inset(0 -40px -60px -40px);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .section-panel--cols,html[data-menu-switch] .section-panel--cols{transition:none}
+}
+/* You's panel gained a seventh group, Gear, in release 188 (the owner,
+   November 28, 2026): seven columns would run off the window, so they sit
+   four to a row at every width. */
+.section-panel--7 .section-panel__groups{grid-auto-flow:row;grid-template-columns:repeat(4, minmax(11rem, 16rem))}

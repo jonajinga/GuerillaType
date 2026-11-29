@@ -100,6 +100,17 @@ export function inboxErrorText(err) {
 
 /* Open duels (release 97; workers/api/src/social/open-duels.ts). */
 export const makeOpenDuel = () => apiFetch("/duels/open", { method: "POST" });
+/* GET /duels/open?show=all|near|friends&wpm=N -> { duels: [{ code, handle,
+   pic, wpm, words, at, endsAt }] } (release 203): the open duels anyone
+   can take, newest first, at most 50. Signed out it shows all. */
+export const listOpenDuels = (show = "all", wpm = 0) =>
+  apiFetch(`/duels/open?show=${enc(show)}${wpm > 0 ? `&wpm=${enc(Math.round(wpm * 100) / 100)}` : ""}`, { quiet: true });
+/* PUT /duels/open/:code/listed { listed }: its maker takes one duel off
+   the list, or back on; the link works either way. */
+export const setOpenDuelListed = (code, listed) => apiFetch(`/duels/open/${enc(code)}/listed`, { method: "PUT", body: JSON.stringify({ listed: !!listed }) });
+/* GET and PUT /duels/listing -> { on }: List my open duels, on from the start. */
+export const getOpenListing = () => apiFetch("/duels/listing", { quiet: true });
+export const setOpenListing = (on) => apiFetch("/duels/listing", { method: "PUT", body: JSON.stringify({ on: !!on }) });
 export const getOpenDuel = (code) => apiFetch(`/duels/open/${enc(code)}`, { quiet: true });
 /* GET /duels/open/:code/ghost -> { log, wpm, board, seed } (part two):
    the maker's run, raced as a second cursor; `log` is null for a duel

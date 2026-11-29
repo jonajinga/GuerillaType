@@ -1395,7 +1395,7 @@ const SOUND = {
       controls: {
         "pref-bgSound": {
           label: "Background sound",
-          hint: "A steady sound under your typing and reading. It never starts by itself: press Play here, or the sound button beside the text. Once it plays, it goes on from page to page; Firefox and Safari wait for your first key, click or tap on each new page. The sounds made in your browser download nothing and work offline. A recording downloads from this site the first time you play it.",
+          hint: "A steady sound under your typing and reading. It never starts by itself: press Play here, or in Sound in your picture's menu. Once it plays, it goes on from page to page; Firefox and Safari wait for your first key, click or tap on each new page. The sounds made in your browser download nothing and work offline. A recording downloads from this site the first time you play it.",
           guide: "sound-settings",
           oldNames: [],
           choices: [
@@ -2077,6 +2077,35 @@ const PRIVACY = {
         "pref-countPassages": {
           label: "Count passages",
           hint: "On, this device counts a passage of a book on this site once when you highlight it or type it to the end, for the popular passages in a book's details. It sends the book and the passage's number, never a name, an account or any text. It sends nothing while Count my visits is off. On by default, and kept on this device only.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
+      },
+    },
+    /* What shows you to other people (release 203; the owner's answers of
+       28 November 2026): Show me in Discover and List my open duels, each
+       on from the start and kept by the account service, not on this
+       device (social/discover.ts, social/open-duels.ts). With accounts
+       only; pages/privacy-switches.js reads and saves them. */
+    {
+      id: "privacy-people",
+      accountsOnly: true,
+      title: "What shows you to other people",
+      sub: null,
+      footnote: "Each is on until you turn it off, and the account service keeps your choice.",
+      guide: "privacy-settings",
+      controls: {
+        "privacy-discover": {
+          label: "Show me in Discover",
+          hint: "On, other signed-in people can find you in Discover, with your codename, picture and rank, and the reason you are suggested. Off, nobody is suggested yours there. You still see who is suggested to you.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
+        "privacy-open-listed": {
+          label: "List my open duels",
+          hint: "On, an open duel you made is listed on the open duels page for anyone to take, with your codename, picture and speed. Off, none of yours is listed, and each link still works.",
           guide: "privacy-settings",
           oldNames: [],
           accountsOnly: true,

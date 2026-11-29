@@ -148,7 +148,8 @@ const CAPTION = ["the caption", "#tt-caption", "text", true];
 const CREDIT = ["the word list's credit", "#tt-list-credit", "text", true];
 const BACK = ["the way back's chevron", "#tt-back-link", "ink"];
 const TITLE = ["the title", ".tt-head__title", "text"];
-const MORE = ["the bar's last icon (sound, since release 80)", "#tt-sound", "icon"];
+/* Restart since release 200, when sound left the bar for your picture's menu. */
+const MORE = ["the bar's last icon (Restart, since release 200)", "#tt-restart", "icon"];
 const TEXT_RIGHT = ["the text's right edge", "#tt-text", "content"];
 const MODE_FIRST = ["the mode bar's first choice", ".test-bar .mode-bar__opt", "box"];
 const SUMMARY = ["the mode button", ".practice-page .test-bar__summary", "box"];

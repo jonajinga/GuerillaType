@@ -419,15 +419,14 @@ if (!B) {
   await p.goto(B + "/practice/?mode=letters&lang=en-1k", { waitUntil: "domcontentloaded" });
   await ready();
   const bar = await p.evaluate(() => {
-    const b = document.querySelector('#tt-mode-bar [data-mode="letters"]');
-    return { checked: b && b.getAttribute("aria-checked"), list: !document.getElementById("tt-wordlist-pick").hidden, summary: document.getElementById("tt-mode-summary-text").textContent };
+    const b = document.getElementById("tt-mode-pick");
+    return { checked: !document.querySelector('#tt-mode-bar [data-mode="letters"]') && b && b.offsetParent && document.getElementById("tt-mode-pick-name").textContent === "Letter practice" ? "true" : "false", list: !document.getElementById("tt-wordlist-pick").hidden, summary: document.getElementById("tt-mode-summary-text").textContent };
   });
   /* The mode bar's choices are names without tips since the quiet
-     redesign (plans/quiet.md, decision 3); that letters is practice and
-     sets no test best is said in the guide, beside the mode bar's other
-     choices. */
-  bar.guide = await p.evaluate(async () => /zen, adaptive and letters, which are practice and set no test best/.test(await (await fetch("/guide/")).text()));
-  chk(bar.checked === "true" && bar.guide && bar.list && bar.summary === "Letters", "the mode bar has letters, checked, with the word list beside it, and the guide says it sets no test best", JSON.stringify(bar));
+     redesign (plans/quiet.md, decision 3); that letters is chosen from Learn
+     (release 192) is said in the guide. */
+  bar.guide = await p.evaluate(async () => /Letter practice<\/a> and <a [^>]*>Adaptive practice<\/a> are chosen from Learn/.test(await (await fetch("/guide/")).text()));
+  chk(bar.checked === "true" && bar.guide && bar.list && bar.summary === "Letters", "the mode button names Letter practice (no Letters button in the bar), with the word list beside it, and the guide says it is chosen from Learn", JSON.stringify(bar));
   const cap = await p.evaluate(() => {
     const c = document.getElementById("tt-caption");
     const keys = [...c.querySelectorAll(".letter-strip__key")];

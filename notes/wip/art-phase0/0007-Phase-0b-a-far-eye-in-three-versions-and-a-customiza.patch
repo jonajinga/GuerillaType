@@ -1,0 +1,1010 @@
+From 926b442d0401c110bc849a60f1ae43c0a2bd8bb1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 28 Nov 2026 16:47:20 +0000
+Subject: [PATCH 7/9] Phase 0b: a far eye in three versions and a customizable
+ mechanical keyboard
+
+The owner asked for a second eye and for a keyboard good enough to offer
+as a customization. The far eye shows past the bridge of the nose with
+the least change (three versions, left out where under a pixel). The
+keyboard keeps the mark's G and fills it with a real layout (60 and 75
+percent), sculpted keycaps, legends as shapes, colorways, an artisan key
+and a stand angle, reduced by the ladder at small sizes. The checks
+cover contrast, mush, points and file size; all pass.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019d7yR13fTyVBuVa4yLcvGP
+---
+ art/check.mjs          |   4 +-
+ art/parts/eye.mjs      |  24 +--
+ art/parts/fareye.mjs   |  44 ++++++
+ art/parts/geom.mjs     |  44 +++++-
+ art/parts/hand.mjs     |  15 +-
+ art/parts/head.mjs     |  35 ++++-
+ art/parts/keyboard.mjs | 321 +++++++++++++++++++++++++++++++++++++++++
+ art/parts/legends.mjs  |  80 ++++++++++
+ art/phase0/mark.mjs    |  27 +++-
+ art/phase0b/checks.mjs | 111 ++++++++++++++
+ art/phase0b/notes.md   |  54 +++++++
+ art/tokens.mjs         |  18 +++
+ 12 files changed, 744 insertions(+), 33 deletions(-)
+ create mode 100644 art/parts/fareye.mjs
+ create mode 100644 art/parts/legends.mjs
+ create mode 100644 art/phase0b/checks.mjs
+ create mode 100644 art/phase0b/notes.md
+
+diff --git a/art/check.mjs b/art/check.mjs
+index 8e615473..d773a174 100644
+--- a/art/check.mjs
++++ b/art/check.mjs
+@@ -74,7 +74,7 @@ export function pointCheck(svg, unit = 1) {
+ /* ---- contrast on the rendered pixels ---- */
+ const lumRGB = (r, g, b) => { const c = [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+ const hexLum = (h) => lumRGB(parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16));
+-async function edgeContrast(page, svg, ground, scale = 4) {
++export async function edgeContrast(page, svg, ground, scale = 4) {
+   await page.setContent(`<body style="margin:0;background:transparent"><div id="x" style="display:inline-block;line-height:0;transform-origin:0 0;zoom:${scale}">${svg}</div></body>`);
+   const shot = await page.locator("#x").screenshot({ omitBackground: true });
+   return page.evaluate(async ([b64, ground]) => {
+@@ -98,7 +98,7 @@ async function edgeContrast(page, svg, ground, scale = 4) {
+ }
+ 
+ /* ---- today against ours, pixel by pixel ---- */
+-async function diff(page, a, b, size, bg) {
++export async function diff(page, a, b, size, bg) {
+   const shotOf = async (svg) => { await page.setContent(`<body style="margin:0;background:${bg}"><div id="x" style="display:inline-block;line-height:0">${svg}</div></body>`); return (await page.locator("#x").screenshot()).toString("base64"); };
+   const A = await shotOf(a), B = await shotOf(b);
+   return page.evaluate(async ([A, B]) => {
+diff --git a/art/parts/eye.mjs b/art/parts/eye.mjs
+index 2eefdcee..e3e10364 100644
+--- a/art/parts/eye.mjs
++++ b/art/parts/eye.mjs
+@@ -31,25 +31,31 @@ export const eyeTones = (t) => (t.dark
+   ? { white: t.paper, iris: t.ink, pupil: t.paper, glint: t.ink }
+   : { white: t.paper, iris: t.ink, pupil: t.ink, glint: t.paper });
+ 
+-export function eye(ctx, t, { refine = 2, ppu = 2, grow = 0 } = {}) {
++/* shape: another almond and iris (the far eye, fareye.mjs); by default
++   the near eye. */
++export function eye(ctx, t, { refine = 2, ppu = 2, grow = 0, shape = null } = {}) {
+   const T = eyeTones(t);
++  const P = shape ? shape.pts : EYE, I = shape ? shape.iris : IRIS;
+   // grown for a small size: drawn larger about its center, and in dark
+   // kept as the light ring's dot so the swapped eye is never a blank hole
+   if (grow > 0) {
+-    const k = 1 + grow / 1.8, c = [77.5, 25.5];
+-    const big = EYE.map(([x, y, ...r]) => [c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k, ...r]);
+-    return `<path d="${path(big)}" fill="${T.white}"/>` + (t.dark ? `<path d="${ell(c[0] + 0.5, c[1], 0.45 * k, 0.45 * k)}" fill="${T.iris}"/>` : "");
++    const xs = P.map((p) => p[0]), ys = P.map((p) => p[1]);
++    const c = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
++    const h = Math.max(...ys) - Math.min(...ys), k = 1 + grow / h;
++    const big = P.map(([x, y, ...r]) => [c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k, ...r]);
++    return `<path d="${path(big)}" fill="${T.white}"/>` + (t.dark ? `<path d="${ell(c[0] + (I.cx - c[0]) * k * 0.8, c[1], I.r * 0.72 * k, I.r * 0.72 * k)}" fill="${T.iris}"/>` : "");
+   }
+-  if (refine < 2) return `<path d="${path(EYE_TODAY)}" fill="${T.white}"/>`;
+-  const d = path(EYE);
+-  const { cx, cy, r } = IRIS;
++  if (refine < 2 && !shape) return `<path d="${path(EYE_TODAY)}" fill="${T.white}"/>`;
++  const d = path(P);
++  const { cx, cy, r } = I;
+   if (ppu < 1) return `<path d="${d}" fill="${T.white}"/>`;
+   let inner;
+   if (ppu < 2) inner = `<path d="${ell(cx, cy, r * 0.85, r * 0.85)}" fill="${T.iris}"/>`;
+   else {
+     inner = `<path d="${ell(cx, cy, r, r)}" fill="${T.iris}"/>`;
+-    if (t.dark) inner += `<path d="${ell(cx + 0.05, cy + 0.03, r * 0.48, r * 0.48)}" fill="${T.pupil}"/>`;
+-    inner += `<path d="${ell(cx - 0.24, cy - 0.24, Math.max(0.16, 0.45 / ppu), Math.max(0.16, 0.45 / ppu))}" fill="${T.glint}"/>`;
++    if (t.dark) inner += `<path d="${ell(cx + 0.05 * r / 0.62, cy + 0.03, r * 0.48, r * 0.48)}" fill="${T.pupil}"/>`;
++    const g = Math.max(0.16 * r / 0.62, 0.45 / ppu);
++    inner += `<path d="${ell(cx - 0.24 * r / 0.62, cy - 0.24 * r / 0.62, g, g)}" fill="${T.glint}"/>`;
+   }
+   return `<path d="${d}" fill="${T.white}"/>` + ctx.inside(d, inner);
+ }
+diff --git a/art/parts/fareye.mjs b/art/parts/fareye.mjs
+new file mode 100644
+index 00000000..11247108
+--- /dev/null
++++ b/art/parts/fareye.mjs
+@@ -0,0 +1,44 @@
++/* The far eye (the owner, November 28, 2026: "I'd like to see your best
++   shot at a second eye so it has two eyes"). The head turns very slightly
++   toward us, so the far eye shows past the brow ridge and the bridge of
++   the nose; the near eye stays where refinement 2 has it. Each version
++   changes as little as it can:
++
++     A  just visible: the far eye fits the ink between the brow's tip, the
++        muzzle's corner and the front of the face. Nothing else moves.
++     B  a little larger: the face's front edge comes forward a unit at the
++        eye (the turn), the brow's tip draws back half a unit, and the far
++        eye is a little larger.
++     C  a slight three-quarter turn: the front edge comes forward two
++        units, and a small second brow ridge sits over the far eye.
++
++   The far eye is drawn like the near one (eye.mjs), foreshortened, in the
++   theme's ink and paper, and built for dark the same way. Both eyes look
++   the same way, ahead and to the right. */
++
++export const FAR = {
++  A: { name: "A: just visible", turn: 0,
++    eye: { pts: [[79.72, 25.86, 0], [80.18, 25.1], [80.78, 24.82], [81.12, 24.92, 0], [80.92, 25.6], [80.3, 26.04]], iris: { cx: 80.68, cy: 25.42, r: 0.42 } },
++    browTip: 0, browRidge: null },
++  B: { name: "B: larger, the bridge narrowed", turn: 1.0,
++    eye: { pts: [[79.6, 26.02, 0], [80.2, 25.0], [81.1, 24.62], [81.94, 24.78, 0], [81.62, 25.66], [80.52, 26.24]], iris: { cx: 81.16, cy: 25.42, r: 0.5 } },
++    browTip: -0.5, browRidge: null },
++  C: { name: "C: a slight three-quarter turn", turn: 2.0,
++    eye: { pts: [[79.66, 26.16, 0], [80.36, 25.0], [81.5, 24.52], [82.78, 24.7, 0], [82.36, 25.74], [81.0, 26.36]], iris: { cx: 81.84, cy: 25.44, r: 0.56 } },
++    browTip: -0.4, browRidge: [[79.8, 23.92, 0], [80.4, 22.8], [81.6, 22.2], [82.86, 22.64, 0], [82.6, 23.38], [81.4, 23.5], [80.5, 23.86]] },
++};
++export const FAR_IDS = ["A", "B", "C"];
++
++/* The turn: the front of the face comes forward by `amount` units at the
++   eye, easing to nothing a few units above and below, so the outline
++   stays one smooth curve. */
++export function turnOutline(pts, amount, { cy = 25.2, half = 6.5, minX = 76 } = {}) {
++  if (!amount) return pts;
++  return pts.map((p) => {
++    if (p[0] < minX || Math.abs(p[1] - cy) >= half) return p;
++    const w = Math.cos(((p[1] - cy) / half) * (Math.PI / 2)) ** 2;
++    return [p[0] + amount * w, p[1], ...p.slice(2)];
++  });
++}
++/* The brow with its tip drawn back (B and C): the points past x 78 move. */
++export const browFor = (brow, v) => (v && v.browTip ? brow.map((p) => (p[0] > 78 ? [p[0] + v.browTip, p[1], ...p.slice(2)] : p)) : brow);
+diff --git a/art/parts/geom.mjs b/art/parts/geom.mjs
+index e319da43..48cf1b47 100644
+--- a/art/parts/geom.mjs
++++ b/art/parts/geom.mjs
+@@ -101,8 +101,10 @@ export class Ctx {
+ /* Consecutive plain paths of one fill, merged into one path: the same
+    drawing in fewer bytes. Only paths with nothing but d and fill join. */
+ export function mergeRuns(svg) {
+-  return svg.replace(/(?:<path d="[^"]*" fill="#[0-9A-Fa-f]{6}"\/>){2,}/g, (run) => {
+-    const parts = [...run.matchAll(/<path d="([^"]*)" fill="(#[0-9A-Fa-f]{6})"\/>/g)].map((m) => [m[1], m[2]]);
++  // only absolute paths join: a relative move after a close would land
++  // somewhere else
++  return svg.replace(/(?:<path d="M[^"]*" fill="#[0-9A-Fa-f]{6}"\/>){2,}/g, (run) => {
++    const parts = [...run.matchAll(/<path d="(M[^"]*)" fill="(#[0-9A-Fa-f]{6})"\/>/g)].map((m) => [m[1], m[2]]);
+     let out = "", cur = null;
+     for (const [d, fill] of parts) {
+       if (cur && cur.fill === fill) cur.d += " " + d;
+@@ -115,11 +117,11 @@ export function mergeRuns(svg) {
+ /* A path's data written short: relative commands, two decimals, no
+    spaces a reader does not need. The same outline in about half the
+    bytes (art/STANDARD.md, section 8: the mark under 8 KB a size). */
+-export function compact(d) {
++export function compact(d, dp = 2) {
+   const tok = d.match(/[MLHVCAZmlhvcaz]|-?\d*\.?\d+(?:e[-+]?\d+)?/g) || [];
+   let i = 0, cmd = "", x = 0, y = 0, sx = 0, sy = 0, out = "", last = "";
+   const n = () => parseFloat(tok[i++]);
+-  const num = (v) => { let r = (Math.round(v * 100) / 100).toString(); if (r === "-0") r = "0"; return r.replace(/^(-?)0\./, "$1."); };
++  const num = (v) => { const q = 10 ** dp; let r = (Math.round(v * q) / q).toString(); if (r === "-0") r = "0"; return r.replace(/^(-?)0\./, "$1."); };
+   const emit = (c, vals) => {
+     if (!(c === last && c !== "m")) out += c;
+     for (const v of vals) {
+@@ -147,4 +149,36 @@ export function compact(d) {
+   return out;
+ }
+ /* Every d in an SVG string written short. */
+-export const compactSvg = (svg) => svg.replace(/ d="([^"]*)"/g, (m, d) => ` d="${compact(d)}"`);
++export const compactSvg = (svg, dp = 2) => svg.replace(/ d="([^"]*)"/g, (m, d) => ` d="${compact(d, dp)}"`);
++
++/* A path (M, L, C, Z, absolute: what path() writes) as a polyline. */
++export function flatten(d, step = 0.4) {
++  const tok = d.match(/[MLCZ]|-?\d*\.?\d+/g) || [];
++  const out = []; let i = 0, x = 0, y = 0, cmd = "";
++  const n = () => parseFloat(tok[i++]);
++  while (i < tok.length) {
++    if (/[A-Z]/.test(tok[i])) cmd = tok[i++];
++    if (cmd === "M" || cmd === "L") { x = n(); y = n(); out.push([x, y]); }
++    else if (cmd === "C") {
++      const a = [n(), n()], b = [n(), n()], c = [n(), n()];
++      const m = Math.max(2, Math.ceil((Math.hypot(a[0] - x, a[1] - y) + Math.hypot(b[0] - a[0], b[1] - a[1]) + Math.hypot(c[0] - b[0], c[1] - b[1])) / step));
++      for (let k = 1; k <= m; k++) { const t = k / m, u = 1 - t; out.push([u * u * u * x + 3 * u * u * t * a[0] + 3 * u * t * t * b[0] + t * t * t * c[0], u * u * u * y + 3 * u * u * t * a[1] + 3 * u * t * t * b[1] + t * t * t * c[1]]); }
++      [x, y] = c;
++    } else if (cmd === "Z") { cmd = ""; }
++    else i++;
++  }
++  return out;
++}
++/* The rightmost x of a closed outline (a polyline) across a band of y. */
++export function rightAt(poly, y0, y1) {
++  let best = Infinity;
++  for (let y = y0; y <= y1 + 1e-9; y += Math.max(0.2, (y1 - y0) / 12)) {
++    let m = -Infinity;
++    for (let k = 0; k < poly.length; k++) {
++      const a = poly[k], b = poly[(k + 1) % poly.length];
++      if ((a[1] - y) * (b[1] - y) <= 0 && a[1] !== b[1]) { const x = a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]); m = Math.max(m, x); }
++    }
++    best = Math.min(best, m);
++  }
++  return best;
++}
+diff --git a/art/parts/hand.mjs b/art/parts/hand.mjs
+index 35fef9ba..9f7da874 100644
+--- a/art/parts/hand.mjs
++++ b/art/parts/hand.mjs
+@@ -24,7 +24,7 @@ export const HAND_SHAPE = (() => {
+   return [wrist, back, fingers, thumb];
+ })();
+ 
+-export function hand(t, { ppu = 4, keys = true } = {}) {
++export function hand(t, { ppu = 4, keys = true, wrist = 2, keyline = true, creases = true } = {}) {
+   const small = ppu < 1.6;
+   const key = small ? 1.1 / ppu : 0.8;
+   let s = "";
+@@ -33,11 +33,14 @@ export function hand(t, { ppu = 4, keys = true } = {}) {
+     s += `<rect x="0" y="12.6" width="24" height="11.4" fill="${t.paper}"/>`;
+     for (const [y, xs] of [[14.6, [0.6, 6.4, 12.2, 18]], [19.6, [-2.4, 3.4, 9.2, 15, 20.8]]]) for (const x of xs) s += `<path d="${rect(x, y, 5, 4.2, 0.9)}" fill="${t.ink}"/>`;
+   }
+-  const [wrist, back, fingers, thumb] = HAND_SHAPE;
+-  const all = `${wrist} ${back} ${fingers} ${thumb}`;
++  let [wristD, back, fingers, thumb] = HAND_SHAPE;
++  // a longer wrist, to reach the arm
++  if (wrist !== 2) wristD = path([[7.6, -wrist, 0], [15.6, -wrist, 0], [16.4, 1.6], [18.2, 5.4], [11.6, 4.2], [4.8, 5.6], [6.8, 1.8]]);
++  const wrist_ = wristD;
++  
+   // the keyline: the whole hand drawn first in paper, a little larger
+-  s += `<g fill="${t.paper}" stroke="${t.paper}" stroke-width="${f(key * 2)}" stroke-linejoin="round">${[wrist, back, fingers, thumb].map((d) => `<path d="${d}"/>`).join("")}</g>`;
+-  s += [wrist, back, fingers, thumb].map((d) => `<path d="${d}" fill="${t.ink}"/>`).join("");
++  if (keyline) s += `<g fill="${t.paper}" stroke="${t.paper}" stroke-width="${f(key * 2)}" stroke-linejoin="round">${[wrist_, back, fingers, thumb].map((d) => `<path d="${d}"/>`).join("")}</g>`;
++  s += [wrist_, back, fingers, thumb].map((d) => `<path d="${d}" fill="${t.ink}"/>`).join("");
+   // the gaps between the fingers
+   const gap = small ? Math.max(0.5, 1 / ppu) : 0.55;
+   const from = small ? 14.6 : 10.8;
+@@ -47,7 +50,7 @@ export function hand(t, { ppu = 4, keys = true } = {}) {
+   }
+   // the thumb parted from the back of the hand
+   s += `<path d="M${f(17.6)},${f(9.4)} C18.6,10.6 19.2,12 19.6,13.6" fill="none" stroke="${t.paper}" stroke-width="${f(small ? Math.max(0.5, 1 / ppu) : 0.55)}" stroke-linecap="round"/>`;
+-  if (!small) {
++  if (!small && creases) {
+     // a crease across each finger's middle joint
+     s += FINGERS.map(([x, tip]) => `<path d="M${f(x - 0.9)},${f((ROOT + tip) / 2 + 1.2)} H${f(x + 0.9)}" stroke="${t.paper}" stroke-width=".4" stroke-linecap="round"/>`).join("");
+   }
+diff --git a/art/parts/head.mjs b/art/parts/head.mjs
+index cd4d7630..635b69f6 100644
+--- a/art/parts/head.mjs
++++ b/art/parts/head.mjs
+@@ -17,13 +17,23 @@ import { path } from "./geom.mjs";
+ import { LAYERS } from "./mark-points.mjs";
+ import { eye } from "./eye.mjs";
+ import { bandana } from "./bandana.mjs";
++import { FAR, turnOutline, browFor } from "./fareye.mjs";
+ 
+ const L = (id) => LAYERS[id].subs[0];
+ export const BODY = LAYERS.body.subs;            // the whole mark's fur: the outline and the two holes between the legs
+ /* The head alone (the 32 px head and the lockup): the body's outline
+    from the back of the neck over the crown, down the face to the chin,
+    closed by a new curve round the jaw and the nape. */
+-export const HEAD = [...BODY[0].slice(2, 20), [64.4, 47.4], [57.6, 46.6], [51.4, 43.2], [46.8, 37.8], [44.8, 32.4], [45.6, 27.6]];
++const HEAD_CLOSE = [[64.4, 47.4], [57.6, 46.6], [51.4, 43.2], [46.8, 37.8], [44.8, 32.4], [45.6, 27.6]];
++export const HEAD = [...BODY[0].slice(2, 20), ...HEAD_CLOSE];
++/* The outlines for a far eye version (fareye.mjs): the front of the face
++   turned toward us by the version's amount; the same outlines without. */
++export function outlines(far) {
++  const v = typeof far === "string" ? FAR[far] : far;
++  const turn = v ? v.turn : 0;
++  const body0 = turnOutline(BODY[0], turn);
++  return { body: [body0, ...BODY.slice(1)], head: [...body0.slice(2, 20), ...HEAD_CLOSE] };
++}
+ 
+ /* The grin, evened (refine 2): today's mouth line, its two ends kept,
+    the stroke swelling smoothly to its widest under the nose and tapering
+@@ -44,7 +54,8 @@ export const NO_REDUCTION = { erode: 0, grin: 0, eye: 0, band: 0 };
+ 
+ const thick = (d, fill, w) => (w > 0 ? `<path d="${d}" fill="${fill}" stroke="${fill}" stroke-width="${(w).toFixed(2)}" stroke-linejoin="round"/>` : `<path d="${d}" fill="${fill}"/>`);
+ 
+-export function face(ctx, t, { refine = 2, ppu = 2, band = null, red = NO_REDUCTION } = {}) {
++export function face(ctx, t, { refine = 2, ppu = 2, band = null, red = NO_REDUCTION, far = null, farSmall = true, outline = null, outlineId = null } = {}) {
++  const fv = typeof far === "string" ? FAR[far] : far;
+   // pixels as shown, in units, never more than cap: on the smallest
+   // whole mark a pixel is six units, more than the brow is tall
+   const u = (px, cap = 1.2) => Math.min(px / ppu, cap);
+@@ -53,7 +64,7 @@ export function face(ctx, t, { refine = 2, ppu = 2, band = null, red = NO_REDUCT
+   s += `<path d="${path(L("ear"))}" fill="${t.paper}"/>`;
+   s += bandana(ctx, t, { refine, band, ppu, lineGrow: u(red.band, 1.0) });
+   // the face mask: the brow, the cheek and the muzzle, paper on the fur
+-  const brow = path(L("brow")), muz = path(L("muzzle")), cheek = path(L("cheek"));
++  const brow = path(browFor(L("brow"), fv)), muz = path(L("muzzle")), cheek = path(L("cheek"));
+   const paper = (d) => `<path d="${d}" fill="${t.paper}"/>` + (red.erode ? ctx.inside(d, `<path d="${d}" fill="none" stroke="${t.ink}" stroke-width="${(u(red.erode, 0.8) * 2).toFixed(2)}"/>`) : "");
+   s += `<path d="${cheek}" fill="${t.paper}"/>` + paper(muz) + paper(brow);
+   // the nose; the nostrils and the lip go first as the size falls, then the crease
+@@ -63,5 +74,23 @@ export function face(ctx, t, { refine = 2, ppu = 2, band = null, red = NO_REDUCT
+   s += thick(path(refine >= 2 ? GRIN : L("smile")), t.ink, u(red.grin, 1.4));
+   if (ppu >= 0.9) s += `<path d="${path(L("lip"))}" fill="${t.ink}"/>`;
+   s += eye(ctx, t, { refine, ppu, grow: u(red.eye, 1.4) });
++  // the far eye, past the bridge of the nose, and its brow ridge (C);
++  // at the smallest sizes it may be left out (farSmall false)
++  // the far eye is left out where it would be under a pixel and a fifth
++  // wide; it is kept inside the fur, with an ink rim along the outline,
++  // so it never meets the ground
++  const xs = fv ? fv.eye.pts.map((p) => p[0]) : [0];
++  const farW = (Math.max(...xs) - Math.min(...xs)) * ppu + (red.eye ? red.eye : 0);
++  if (fv && (!red.eye || farSmall) && farW >= 1.2) {
++    let g = "";
++    if (fv.browRidge) g += paper(path(fv.browRidge));
++    g += eye(ctx, t, { refine: 2, ppu, grow: u(red.eye, 0.9), shape: fv.eye });
++    if (outline) {
++      const oid = outlineId || ctx.def(outline);
++      const rim = Math.min(1.2, Math.max(0.5, 1 / ppu)) * 2;
++      // the rim only near the far eye, so nothing else in the face changes
++      s += ctx.inside(outline, g + ctx.inside("M77,18 H90 V31 H77 Z", `<use href="#${oid}" fill="none" stroke="${t.ink}" stroke-width="${rim.toFixed(2)}"/>`), oid);
++    } else s += g;
++  }
+   return s;
+ }
+diff --git a/art/parts/keyboard.mjs b/art/parts/keyboard.mjs
+index 7dc1b00a..c1c9065e 100644
+--- a/art/parts/keyboard.mjs
++++ b/art/parts/keyboard.mjs
+@@ -46,3 +46,324 @@ export function keycap(t, { x = 2, y = 3, w = 20, h = 18, legend = "G", pressed
+   return s;
+ }
+ export const keycapSvg = (t, size, o = {}) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${keycap(t, o)}</svg>`;
++
++/* ===================================================================
++   The mechanical keyboard (the owner, November 28, 2026: "It has to be
++   so good we can offer customizable keyboards on the logo/user profile
++   pics"). Still the mark's G: the case is today's outline, its top
++   right corner the G's curve, and the notch where the fur shows through
++   is the G's bar. Inside, a real keyboard: a plate, rows of sculpted
++   keycaps with the stagger of a real layout (Tab, Caps and Shift step the
++   rows), wide modifiers that end each row against the G's edge as a real
++   board's Backspace, Enter and Shift do, a wide spacebar, legends as
++   shapes from 192 px.
++
++   mech(options) returns a drawing function (ctx, theme, ppu) for
++   markBody. Options:
++     layout    "60" or "75" (the 75 adds the function row)
++     colorway  a COLORWAYS id (tokens.mjs) or { case, alphas, mods,
++               accent, legend }; "ink" or none is the logo's own: the
++               theme's ink keys on its paper case, two values
++     legends   true or false; legendColor overrides the colorway's
++     artisan   null, "gorilla" or "banana": the escape key as a little
++               drawing
++     stand     0 to 12 degrees: how far the board is tipped toward us
++               (the keycaps' front walls and the case's front lip deepen)
++
++   What the size carries (ppu, pixels a unit, the ladder of section 4):
++     under 0.4   the case and the rows (16 to 32 px whole mark)
++     0.4 to 0.8  every key, flat, on whole pixels (48 px)
++     0.8 to 1.6  every key with its front wall (96 px)
++     1.6 and up  sculpted keycaps; legends from 2 (192 px and up)
++   =================================================================== */
++
++import { flatten, rightAt, ell as ellipse, compactSvg } from "./geom.mjs";
++import { legend } from "./legends.mjs";
++import { COLORWAYS, ARTISAN, fixedTones } from "../tokens.mjs";
++import { hand } from "./hand.mjs";
++
++/* The layouts. The G is narrow (about four keys where the notch comes
++   in), so a row shows the left of a real board: its leading key (Esc,
++   Tab, Caps, Shift) and then as many keys as fit; the leading key takes
++   up the slack, as a real row's stagger does, so every row ends flush at
++   the G's edge. The bottom row: Ctrl, Win and Alt, then the spacebar to
++   the edge. lead: [legend, least width in keys, kind]; kind a an alpha,
++   m a modifier, x an accent. */
++export const LAYOUTS = {
++  60: {
++    name: "60 percent", pitch: 6.4, top: 36.5,
++    rows: [
++      { lead: ["esc", 1, "x"], keys: ["1", "2", "3", "4", "5", "6", "7"] },
++      { lead: ["tab", 1.5, "m"], keys: ["Q", "W", "E", "R", "T", "Y"] },
++      { lead: ["caps", 1.75, "m"], keys: ["A", "S", "D", "F", "G", "H"] },
++      { lead: ["shift", 2.25, "m"], keys: ["Z", "X", "C", "V", "B", "N"], end: ["enter", "x"] },
++      { space: true, keys: [["ctrl", 1.25, "m"], ["win", 1.25, "m"], ["alt", 1.25, "m"]] },
++    ],
++  },
++  75: {
++    name: "75 percent", pitch: 5.3, top: 34.0, fgap: 0.7,
++    frow: ["F1", "F2", "F3", "F4", "F5", "F6", "F7"],
++    rows: [
++      { lead: ["tilde", 1, "m"], keys: ["1", "2", "3", "4", "5", "6", "7", "8"] },
++      { lead: ["tab", 1.5, "m"], keys: ["Q", "W", "E", "R", "T", "Y", "U"] },
++      { lead: ["caps", 1.75, "m"], keys: ["A", "S", "D", "F", "G", "H", "J"] },
++      { lead: ["shift", 2.25, "m"], keys: ["Z", "X", "C", "V", "B", "N", "M"], end: ["enter", "x"] },
++      { space: true, keys: [["ctrl", 1.25, "m"], ["win", 1.25, "m"], ["alt", 1.25, "m"]] },
++    ],
++  },
++};
++
++const CASE_POLY = flatten(path(CASE));
++const NOTCH_Y = [46.4, 55.3], NOTCH_X = 49.7;
++const PLATE = { left: 25.75, inset: 1.45 };
++
++/* Where the keys go: each key { x, y, w, h, legend, kind, row }. */
++export function layoutKeys(id = "60") {
++  const L = LAYOUTS[id], P = L.pitch, g = P * 0.12, h = P - g;
++  const keys = [];
++  const right = (y0, y1) => {
++    let r = rightAt(CASE_POLY, y0 - 0.2, y1 + 0.2) - PLATE.inset;
++    if (y1 > NOTCH_Y[0] - 0.4 && y0 < NOTCH_Y[1] + 0.4) r = Math.min(r, NOTCH_X - 0.9);
++    return r;
++  };
++  let y = L.top, row = 0;
++  if (L.frow) {
++    // the function row: escape, a gap that takes up the slack, the F keys
++    const W = right(y, y + h) - PLATE.left;
++    const n = Math.min(L.frow.length, Math.floor(W / P - 1.4));
++    const gap = W - (n + 1) * P;
++    keys.push({ x: PLATE.left, y, w: P - g, h, legend: "esc", kind: "x", row });
++    for (let i = 0; i < n; i++) keys.push({ x: PLATE.left + P + gap + i * P, y, w: P - g, h, legend: L.frow[i], kind: "m", row });
++    y += P + L.fgap; row++;
++  }
++  for (const R of L.rows) {
++    const W = right(y, y + h) - PLATE.left;
++    let x = PLATE.left;
++    const put = (lg, wu, kind = "a") => { keys.push({ x, y, w: wu * P - g, h, legend: lg, kind, row }); x += wu * P; };
++    if (R.space) {
++      let left = R.keys;
++      const sum = (ks) => ks.reduce((a, k) => a + k[1], 0);
++      if (W / P - sum(left) < 2.6) left = left.filter((k) => k[0] !== "win");
++      for (const [lg, wu, kind] of left) put(lg, wu, kind);
++      put("", W / P - sum(left), "s");
++    } else {
++      // the end key (on the wide bottom rows) takes a key and a half
++      const endW = R.end && W / P > 7 ? 1.75 : 0;
++      const room = W / P - endW;
++      const n = Math.max(0, Math.min(R.keys.length, Math.floor(room - R.lead[1] + 1e-6)));
++      put(R.lead[0], room - n, R.lead[2]);
++      for (const lg of R.keys.slice(0, n)) put(lg, 1);
++      if (endW) put(R.end[0], endW, R.end[1]);
++    }
++    y += P; row++;
++  }
++  return keys;
++}
++
++/* A colorway's fills: [hi, base, lo] for the case, the plate and each
++   kind of key, and the legend colors. The logo's own (no colors) is the
++   theme's ink and paper, two values. */
++function fills(cw, t) {
++  const c = typeof cw === "string" ? (COLORWAYS[cw] || COLORWAYS.ink).colors : cw;
++  if (!c) {
++    const I = [t.ink, t.ink, t.ink], Pp = [t.paper, t.paper, t.paper];
++    return { two: true, case: Pp, plate: t.paper, a: I, m: I, x: I, s: I, legend: { a: t.paper, m: t.paper, x: t.paper, s: t.paper } };
++  }
++  const T = (col) => fixedTones(col);
++  return {
++    two: false, case: T(c.case), plate: T(c.case)[2],
++    a: T(c.alphas), m: T(c.mods), x: T(c.accent), s: T(c.space || c.mods),
++    legend: { a: c.legend, m: c.modLegend || c.legend, x: c.accentLegend || c.legend, s: c.legend },
++  };
++}
++
++/* The artisan key: a little drawing on the escape key's cap. */
++function artisan(kind, k, t) {
++  const cx = k.x + k.w / 2, cy = k.y + k.h * 0.42, r = Math.min(k.w, k.h) * 0.36;
++  if (kind === "banana") {
++    const [y1, y2] = ARTISAN.banana;
++    return `<path d="M${f(cx - r)},${f(cy - r * 0.2)} C${f(cx - r * 0.5)},${f(cy + r * 0.9)} ${f(cx + r * 0.7)},${f(cy + r * 0.8)} ${f(cx + r)},${f(cy - r * 0.6)} C${f(cx + r * 0.5)},${f(cy + r * 0.25)} ${f(cx - r * 0.4)},${f(cy + r * 0.3)} ${f(cx - r)},${f(cy - r * 0.2)} Z" fill="${y1}" stroke="${y2}" stroke-width="${f(r * 0.08)}" stroke-linejoin="round"/>`
++      + `<path d="M${f(cx + r * 0.92)},${f(cy - r * 0.55)} L${f(cx + r * 1.12)},${f(cy - r * 0.9)}" stroke="${y2}" stroke-width="${f(r * 0.16)}" stroke-linecap="round"/>`;
++  }
++  // a tiny gorilla head in resin: the mark's head as three shapes
++  return `<path d="${ellipse(cx, cy, r, r * 0.92)}" fill="${t.ink}"/>`
++    + `<path d="${ellipse(cx + r * 0.3, cy + r * 0.28, r * 0.55, r * 0.44)}" fill="${t.paper}"/>`
++    + `<path d="M${f(cx - r * 0.95)},${f(cy - r * 0.3)} L${f(cx + r * 0.95)},${f(cy - r * 0.48)} L${f(cx + r * 0.9)},${f(cy - r * 0.2)} L${f(cx - r * 0.95)},${f(cy - r * 0.02)} Z" fill="${t.paper}"/>`
++    + `<path d="${ellipse(cx + r * 0.1, cy + r * 0.04, r * 0.12, r * 0.12)}" fill="${t.paper}"/>`
++    + `<path d="M${f(cx + r * 0.05)},${f(cy + r * 0.5)} Q${f(cx + r * 0.35)},${f(cy + r * 0.66)} ${f(cx + r * 0.68)},${f(cy + r * 0.42)}" fill="none" stroke="${t.ink}" stroke-width="${f(r * 0.1)}" stroke-linecap="round"/>`;
++}
++
++/* The keycaps' layers, gathered by color so a board is a few paths, not
++   hundreds: the skirts, the top faces, the top faces' hairline (two
++   values), the lit edges, the legends. Keys never overlap, so drawing
++   every skirt before every top is the same picture. */
++class Layers {
++  constructor() { this.order = ["skirt", "top", "line", "lit", "legend"]; this.m = Object.fromEntries(this.order.map((k) => [k, new Map()])); this.extra = ""; }
++  add(layer, key, d) { const m = this.m[layer]; if (!m.has(key)) m.set(key, []); m.get(key).push(d); }
++  /* a rounded rectangle as a <rect>, half the bytes of its path */
++  box(layer, color, x, y, w, h, r) { this.add(layer, `rect|${color}`, `<rect x="${t1(x)}" y="${t1(y)}" width="${t1(w)}" height="${t1(h)}"${r ? ` rx="${t1(r)}"` : ""}/>`); }
++  svg() {
++    let s = "";
++    for (const L of this.order) for (const [key, ds] of this.m[L]) {
++      const [kind, color, width] = key.split("|");
++      s += kind === "rect" ? (L === "line" ? `<g fill="none" stroke="${color}" stroke-width="${f(this.lineW || 0.3)}">${ds.join("")}</g>` : `<g fill="${color}">${ds.join("")}</g>`) : kind === "fill" ? `<path d="${ds.join(" ")}" fill="${color}"/>` : `<path d="${ds.join(" ")}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
++    }
++    return s + this.extra;
++  }
++}
++
++/* One keycap at the size's tier, into the layers. */
++const t1 = (v) => String(Math.round(v * 10) / 10).replace(/^(-?)0\./, "$1.");
++function cap(k, F, o, t, ppu, Ls) {
++  Ls.lineW = Math.max(0.7 / ppu, o.P * 0.045);
++  const T = F[k.kind] || F.a;
++  const P = o.P, stand = o.stand || 0;
++  if (ppu < 0.8) return Ls.box("top", T[1], k.x, k.y, k.w, k.h, 0);
++  const r = Math.min(k.w, k.h) * 0.16;
++  if (ppu < 1.6) {
++    // the cap and its front wall
++    Ls.box("skirt", F.two ? T[1] : T[2], k.x, k.y, k.w, k.h, r);
++    if (!F.two) Ls.box("top", T[1], k.x, k.y, k.w, k.h * (0.8 - stand * 0.012), r);
++    return;
++  }
++  // sculpted: the skirt (side and front walls), the top face set up and to
++  // the left with its lit edge, and the legend on the top face
++  const front = k.h * (0.2 + stand * 0.012), side = k.w > k.h * 1.6 ? k.h * 0.12 : k.w * 0.12;
++  const tx = k.x + side * 0.45, ty = k.y + k.h * 0.06, tw = k.w - side * 1.35, th = k.h - front - k.h * 0.06;
++  Ls.box("skirt", T[2], k.x, k.y, k.w, k.h, r);
++  Ls.box("top", T[1], tx, ty, tw, th, r * 0.8);
++  if (F.two) Ls.box("line", t.paper, tx, ty, tw, th, r * 0.8);
++  else {
++    const e = Math.max(0.35, P * 0.06), rr = Math.max(0, r * 0.8 - e / 2), x = tx + e / 2, y = ty + e / 2;
++    Ls.add("lit", `stroke|${T[0]}|${f(e)}`, `M${f(x)},${f(ty + th - r)} V${f(y + rr)} A${f(rr)},${f(rr)} 0 0 1 ${f(x + rr)},${f(y)} H${f(tx + tw - r)}`);
++  }
++  if (o.artisan && k.legend === "esc") { Ls.extra += artisan(o.artisan, { x: tx, y: ty, w: tw, h: th }, t); return; }
++  if (o.legends && ppu >= 2 && k.legend) {
++    const sym = k.legend.length > 2 || ["tab", "fn", "alt", "win"].includes(k.legend);
++    const lh = (/^F\d/.test(k.legend) ? 0.24 : k.legend === "esc" ? 0.2 : sym ? 0.3 : 0.34) * P;
++    const col = o.legendColor || F.legend[k.kind] || F.legend.a;
++    const l = legend(k.legend, tx + Math.min(tw, P * 0.88) / 2, ty + th * 0.48, lh, col, 0.12);
++    const m = l.match(/ d="([^"]*)".*stroke-width="([^"]*)"/);
++    if (m) Ls.add("legend", `stroke|${col}|${m[2]}`, m[1]);
++  }
++}
++
++/* The rows alone (under 0.4 px a unit): each row one bar on whole
++   pixels. rowBars gives them as [x, y, w, h], for the drawing and for the
++   checks. */
++export function rowBars(keys, ppu) {
++  const byRow = {};
++  for (const k of keys) (byRow[k.row] ||= []).push(k);
++  const rows = Object.values(byRow).sort((p, q) => p[0].y - q[0].y);
++  const top = Math.round(rows[0][0].y * ppu), bot = Math.round((rows[rows.length - 1][0].y + rows[rows.length - 1][0].h) * ppu);
++  const avail = bot - top;
++  // as many rows as fit with a pixel of bar and a pixel of gap each, the
++  // top, the bottom and those between spread evenly
++  const n = Math.max(2, Math.min(rows.length, Math.floor((avail + 1) / 2)));
++  const pick = Array.from({ length: n }, (_, i) => rows[Math.round((i * (rows.length - 1)) / (n - 1))]);
++  const step = (avail + 1) / n, hpx = Math.max(1, Math.floor(step - 1));
++  return pick.map((ks, i) => {
++    const y = top + Math.floor(i * step);
++    const x0 = Math.round(ks[0].x * ppu), x1 = Math.round((ks[ks.length - 1].x + ks[ks.length - 1].w) * ppu);
++    return [x0 / ppu, y / ppu, (x1 - x0) / ppu, hpx / ppu];
++  });
++}
++const rowsOnly = (keys, F, ppu) => rowBars(keys, ppu).map(([x, y, w, h]) => `<path d="${rect(x, y, w, h, 0)}" fill="${F.a[1]}"/>`).join("");
++/* Every key on whole pixels (0.4 to 0.8 px a unit). */
++export function snapKeys(keys, ppu) {
++  // each edge to a whole pixel, then every gap opened to a pixel at least
++  const byRow = {};
++  for (const k of keys) (byRow[k.row] ||= []).push(k);
++  const rows = Object.values(byRow).sort((p, q) => p[0].y - q[0].y);
++  const out = [];
++  let lastBottom = -Infinity;
++  for (const ks of rows) {
++    let y0 = Math.max(Math.round(ks[0].y * ppu), lastBottom + 1);
++    const y1 = Math.max(y0 + 1, Math.round((ks[0].y + ks[0].h) * ppu));
++    let lastRight = -Infinity;
++    const row = [];
++    for (const k of ks) {
++      const x0 = Math.max(Math.round(k.x * ppu), lastRight + 1);
++      const x1 = Math.max(x0 + 1, Math.round((k.x + k.w) * ppu));
++      row.push({ ...k, x: x0 / ppu, y: y0 / ppu, w: (x1 - x0) / ppu, h: (y1 - y0) / ppu });
++      lastRight = x1;
++    }
++    out.push(...row);
++    lastBottom = y1;
++  }
++  return out;
++}
++
++export { fills };
++export function mech(opts = {}) {
++  const o = { layout: "60", colorway: "ink", legends: true, artisan: null, stand: 4, ...opts };
++  return (ctx, t, ppu) => {
++    const F = fills(o.colorway, t);
++    const keys = layoutKeys(o.layout);
++    const P = LAYOUTS[o.layout].pitch;
++    const caseD = path(CASE), notchD = path(NOTCH);
++    // the case is kept once and used where it is needed
++    const cid = ctx.id();
++    ctx.defs.push(`<path id="${cid}" d="${caseD}"/>`);
++    const use = (attrs) => `<use href="#${cid}" ${attrs}/>`;
++    const clip = (inner) => { const id = ctx.id(); ctx.defs.push(`<clipPath id="${id}">${inner}</clipPath>`); return (body) => `<g clip-path="url(#${id})">${body}</g>`; };
++    // inBody: all but the gap under the chin, where the case's top right
++    // corner meets the edge of the body
++    const inCase = clip(use("")), inBody = clip(`<path d="M0,0 H69.3 V47.4 H96 V96 H0 Z"/>`);
++    let s = "";
++    // a hair of the theme's paper parts the case from the fur when the
++    // case's own color would merge with it
++    if (!F.two) s += inBody(use(`fill="none" stroke="${t.paper}" stroke-width="${f(Math.max(1.1 / ppu, 0.9))}" stroke-linejoin="round"`));
++    // the case: its body, and drawn with color its lit lip and its front lip
++    s += use(`fill="${F.case[1]}"`);
++    if (!F.two && ppu >= 0.8) {
++      // the lit lip at the top and left, the body, the front lip that deepens
++      // with the stand angle
++      s += inCase(`${use(`fill="${F.case[0]}"`)}${use(`fill="${F.case[1]}" transform="translate(0.9 0.9)"`)}<path d="M0,${f(73.56 - 1.1 - (o.stand || 0) * 0.09)} H96 V96 H0 Z" fill="${F.case[2]}"/>`);
++      // the plate: a recess under the keys, in the case's shade
++      const rowsOf = {};
++      for (const k of keys) (rowsOf[k.row] ||= []).push(k);
++      s += `<path d="${Object.values(rowsOf).map((r) => { const a = r[0], z = r[r.length - 1]; return rect(a.x - 0.6, a.y - 0.6, z.x + z.w - a.x + 1.2, a.h + 1.2, 0.6); }).join(" ")}" fill="${F.plate}"/>`;
++    }
++    // the G's bar: the fur showing through
++    // (its hair of paper only where it crosses the case, so the bar runs on
++    // into the fur as the G's bar does)
++    s += (!F.two ? inCase(`<path d="${notchD}" fill="none" stroke="${t.paper}" stroke-width="${f(Math.max(1.1 / ppu, 0.9))}"/>`) : "") + `<path d="${notchD}" fill="${t.ink}"/>`;
++    if (ppu < 0.4) return s + rowsOnly(keys, F, ppu);
++    const handsSvg = () => (o.hands === false ? "" : hands(ctx, t, ppu, inCase));
++    let ks = keys;
++    if (ppu < 0.8) ks = snapKeys(keys, ppu);
++    const co = { P, stand: o.stand, legends: o.legends, legendColor: o.legendColor, artisan: o.artisan };
++    const Ls = new Layers();
++    for (const k of ks) cap(k, F, co, t, ppu, Ls);
++    return s + Ls.svg() + handsSvg();
++  };
++}
++
++/* The hands on the keys (hand.mjs): the left comes in from the left side
++   onto Shift and Ctrl, the right from the right onto the bottom row; each
++   wrist runs off the case into the fur. The paper keyline that parts a
++   hand from the keys is kept inside the case, so it never cuts the arm
++   from the body. */
++export const HAND_PLACES = {
++  left: { at: [31.2, 63.4], turn: -62, scale: 0.54 },
++  right: { at: [64.4, 64.2], turn: 66, scale: 0.54 },
++};
++export function hands(ctx, t, ppu, inCase = (b) => ctx.inside(path(CASE), b)) {
++  const scale = HAND_PLACES.left.scale, hp = ppu * scale;
++  const bid = ctx.id(), kid = ctx.id();
++  const body = hand(t, { ppu: hp, keys: false, wrist: 18, keyline: false, creases: false });
++  const line = hand(t, { ppu: hp, keys: false, wrist: 18, keyline: true, creases: false }).split("</g>")[0] + "</g>";
++  ctx.defs.push(`<g id="${bid}">${body}</g><g id="${kid}">${line}</g>`);
++  // the hands stay above the gap between the legs
++  const cl = ctx.id();
++  ctx.defs.push(`<clipPath id="${cl}"><path d="M0,0 H96 V76.4 H0 Z"/></clipPath>`);
++  let s = "";
++  for (const side of ["left", "right"]) {
++    const { at, turn } = HAND_PLACES[side];
++    const flip = side === "right" ? " scale(-1 1)" : "";
++    const g = `translate(${at[0]} ${at[1]}) rotate(${turn})${flip} scale(${scale}) translate(-11.5 -10)`;
++    s += inCase(`<use href="#${kid}" transform="${g}"/>`) + `<use href="#${bid}" transform="${g}"/>`;
++  }
++  return `<g clip-path="url(#${cl})">${s}</g>`;
++}
+diff --git a/art/parts/legends.mjs b/art/parts/legends.mjs
+new file mode 100644
+index 00000000..992a6215
+--- /dev/null
++++ b/art/parts/legends.mjs
+@@ -0,0 +1,80 @@
++/* Keycap legends, drawn as shapes (art/STANDARD.md, section 4: "keycap
++   legends as shapes" from 96 px). A small single-line letterform of our
++   own, built on a 4 by 6 grid (y down), drawn with round ends and joins;
++   fine detail, the one place the standard allows a line. Letters, digits
++   and the symbols a keyboard's modifiers carry. */
++
++const G = {
++  A: [[[0, 6], [2, 0], [4, 6]], [[0.8, 3.8], [3.2, 3.8]]],
++  B: [[[0, 3], [0, 0], [2.8, 0], [3.6, 0.7], [3.6, 2.3], [2.8, 3], [0, 3], [0, 6], [3, 6], [4, 5.2], [4, 3.8], [3, 3]]],
++  C: [[[4, 1], [3, 0], [1, 0], [0, 1], [0, 5], [1, 6], [3, 6], [4, 5]]],
++  D: [[[0, 0], [0, 6], [2.6, 6], [4, 4.6], [4, 1.4], [2.6, 0], [0, 0]]],
++  E: [[[4, 0], [0, 0], [0, 6], [4, 6]], [[0, 3], [3, 3]]],
++  F: [[[4, 0], [0, 0], [0, 6]], [[0, 3], [3, 3]]],
++  G: [[[4, 1], [3, 0], [1, 0], [0, 1], [0, 5], [1, 6], [3, 6], [4, 5], [4, 3.4], [2.2, 3.4]]],
++  H: [[[0, 0], [0, 6]], [[4, 0], [4, 6]], [[0, 3], [4, 3]]],
++  I: [[[1, 0], [3, 0]], [[2, 0], [2, 6]], [[1, 6], [3, 6]]],
++  J: [[[4, 0], [4, 5], [3, 6], [1, 6], [0, 5]]],
++  K: [[[0, 0], [0, 6]], [[4, 0], [0, 3.6]], [[1.4, 2.6], [4, 6]]],
++  L: [[[0, 0], [0, 6], [4, 6]]],
++  M: [[[0, 6], [0, 0], [2, 3.4], [4, 0], [4, 6]]],
++  N: [[[0, 6], [0, 0], [4, 6], [4, 0]]],
++  O: [[[1, 0], [3, 0], [4, 1], [4, 5], [3, 6], [1, 6], [0, 5], [0, 1], [1, 0]]],
++  P: [[[0, 6], [0, 0], [3, 0], [4, 1], [4, 2.2], [3, 3.2], [0, 3.2]]],
++  Q: [[[1, 0], [3, 0], [4, 1], [4, 5], [3, 6], [1, 6], [0, 5], [0, 1], [1, 0]], [[2.6, 4.4], [4.2, 6.2]]],
++  R: [[[0, 6], [0, 0], [3, 0], [4, 1], [4, 2.2], [3, 3.2], [0, 3.2]], [[2.2, 3.2], [4, 6]]],
++  S: [[[4, 1], [3, 0], [1, 0], [0, 1], [0, 2], [1, 3], [3, 3], [4, 4], [4, 5], [3, 6], [1, 6], [0, 5]]],
++  T: [[[0, 0], [4, 0]], [[2, 0], [2, 6]]],
++  U: [[[0, 0], [0, 5], [1, 6], [3, 6], [4, 5], [4, 0]]],
++  V: [[[0, 0], [2, 6], [4, 0]]],
++  W: [[[0, 0], [1, 6], [2, 2.6], [3, 6], [4, 0]]],
++  X: [[[0, 0], [4, 6]], [[4, 0], [0, 6]]],
++  Y: [[[0, 0], [2, 3], [4, 0]], [[2, 3], [2, 6]]],
++  Z: [[[0, 0], [4, 0], [0, 6], [4, 6]]],
++  0: [[[1, 0], [3, 0], [4, 1], [4, 5], [3, 6], [1, 6], [0, 5], [0, 1], [1, 0]]],
++  1: [[[0.8, 1.2], [2.2, 0], [2.2, 6]], [[0.8, 6], [3.6, 6]]],
++  2: [[[0, 1], [1, 0], [3, 0], [4, 1], [4, 2.2], [0, 6], [4, 6]]],
++  3: [[[0, 0.6], [1, 0], [3, 0], [4, 1], [4, 2], [3, 3], [1.6, 3]], [[3, 3], [4, 4], [4, 5], [3, 6], [1, 6], [0, 5.4]]],
++  4: [[[3, 6], [3, 0], [0, 4.2], [4, 4.2]]],
++  5: [[[4, 0], [0.4, 0], [0, 2.8], [3, 2.6], [4, 3.6], [4, 5], [3, 6], [1, 6], [0, 5.2]]],
++  6: [[[3.6, 0], [1.4, 0], [0, 1.6], [0, 5], [1, 6], [3, 6], [4, 5], [4, 3.6], [3, 2.8], [1, 2.8], [0, 3.6]]],
++  7: [[[0, 0], [4, 0], [1.4, 6]]],
++  8: [[[1, 3], [0, 2], [0, 1], [1, 0], [3, 0], [4, 1], [4, 2], [3, 3], [1, 3], [0, 4], [0, 5], [1, 6], [3, 6], [4, 5], [4, 4], [3, 3]]],
++  9: [[[4, 2.4], [3, 3.2], [1, 3.2], [0, 2.4], [0, 1], [1, 0], [3, 0], [4, 1], [4, 4.4], [2.6, 6], [0.4, 6]]],
++  "-": [[[0.6, 3], [3.4, 3]]],
++  bslash: [[[0.4, 0], [3.6, 6]]],
++  tilde: [[[0, 3.4], [1, 2.6], [3, 3.4], [4, 2.6]]],
++  "=": [[[0.4, 2.2], [3.6, 2.2]], [[0.4, 3.8], [3.6, 3.8]]],
++  // the modifiers' symbols
++  shift: [[[2, 0], [4.4, 3], [3, 3], [3, 6], [1, 6], [1, 3], [-0.4, 3], [2, 0]]],
++  enter: [[[4, 0], [4, 4], [0, 4]], [[1.6, 2.4], [0, 4], [1.6, 5.6]]],
++  back: [[[4.4, 3], [0, 3]], [[1.6, 1.4], [0, 3], [1.6, 4.6]]],
++  tab: [[[0, 3], [4, 3]], [[2.4, 1.4], [4, 3], [2.4, 4.6]], [[4.4, 1.2], [4.4, 4.8]]],
++  caps: [[[2, 0], [4, 2.6], [3, 2.6], [3, 4.4], [1, 4.4], [1, 2.6], [0, 2.6], [2, 0]], [[1, 6], [3, 6]]],
++  ctrl: [[[0.4, 2.6], [2, 0.8], [3.6, 2.6]]],
++  alt: [[[0, 1], [1.4, 1], [2.8, 5], [4.2, 5]], [[2.6, 1], [4.2, 1]]],
++  win: [[[0, 0.4], [1.8, 0.2], [1.8, 2.8], [0, 2.8], [0, 0.4]], [[2.4, 0.1], [4.2, -0.1], [4.2, 2.8], [2.4, 2.8], [2.4, 0.1]], [[0, 3.4], [1.8, 3.4], [1.8, 5.8], [0, 5.6], [0, 3.4]], [[2.4, 3.4], [4.2, 3.4], [4.2, 6.1], [2.4, 5.9], [2.4, 3.4]]],
++  fn: [[[1.6, 6], [1.6, 1], [2.4, 0], [3.4, 0]], [[0.6, 2.4], [3, 2.4]]],
++};
++
++/* A legend: text (letters, digits) or one of the symbol names, centered
++   at (cx, cy), h units tall, as one stroked path. */
++export function legend(text, cx, cy, h, color, weight = 0.13) {
++  const sym = G[text] && text.length > 1;
++  const chars = sym ? [text] : String(text).toUpperCase().split("");
++  const k = h / 6, adv = 5.4 * k;
++  const w = chars.length * adv - 1.4 * k;
++  let x0 = cx - w / 2, d = "";
++  for (const ch of chars) {
++    const g = G[ch];
++    // points closer than a quarter unit merge (art/check.mjs)
++    if (g) for (const line of g) {
++      const pts = [];
++      for (const [x, y] of line) { const q = [x0 + x * k, cy - h / 2 + y * k]; const l = pts[pts.length - 1]; if (!l || Math.hypot(q[0] - l[0], q[1] - l[1]) >= 0.26) pts.push(q); }
++      if (pts.length > 1) d += "M" + pts.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join("L");
++    }
++    x0 += adv;
++  }
++  return d ? `<path d="${d}" fill="none" stroke="${color}" stroke-width="${(h * weight * 1.0).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>` : "";
++}
++export const GLYPHS = Object.keys(G);
+diff --git a/art/phase0/mark.mjs b/art/phase0/mark.mjs
+index 40bac12d..5fe7a362 100644
+--- a/art/phase0/mark.mjs
++++ b/art/phase0/mark.mjs
+@@ -15,7 +15,7 @@
+    still vector, their edges on whole pixels. */
+ 
+ import { Ctx, path, mergeRuns, compactSvg } from "../parts/geom.mjs";
+-import { BODY, HEAD, face } from "../parts/head.mjs";
++import { BODY, HEAD, face, outlines } from "../parts/head.mjs";
+ import { keyboard } from "../parts/keyboard.mjs";
+ import { theme } from "../tokens.mjs";
+ import { reduction, snappedKeys } from "./small.mjs";
+@@ -36,23 +36,34 @@ export const FRAME = { whole: [0, 0, 96], head: [40.6, 3.4, 45] };
+ /* The fur: one flat shape of ink (the holes between the legs cut out). */
+ const fur = (t, d) => `<path d="${d}" fill="${t.ink}"${(d.match(/M/g) || []).length > 1 ? ' fill-rule="evenodd"' : ""}/>`;
+ 
+-export function markBody(ctx, t, { cut = "whole", refine = 2, size = 96, band = null } = {}) {
++export function markBody(ctx, t, { cut = "whole", refine = 2, size = 96, band = null, far = null, farSmall = true, kb = null } = {}) {
+   const [, , side] = FRAME[cut];
+   const ppu = size / side;
+   const red = reduction(ppu);
+-  const o = { refine, ppu, band, red: red || undefined };
+-  if (cut === "head") return fur(t, path(HEAD)) + face(ctx, t, o);
++  const ol = outlines(far);
+   // under a pixel wide, the holes between the legs close
+-  const body = red ? path(BODY[0]) : BODY.map((p) => path(p)).join(" ");
+-  return fur(t, body) + face(ctx, t, o) + keyboard(ctx, t, { keys: cut === "whole" ? snappedKeys(size) : null });
++  const furD = cut === "head" ? path(ol.head) : red ? path(ol.body[0]) : ol.body.map((p) => path(p)).join(" ");
++  // with a far eye the fur's outline is kept once: the fur, and the clip
++  // that keeps the far eye inside it
++  const oid = far ? ctx.def(furD) : null;
++  const furSvg = far ? `<use href="#${oid}" fill="${t.ink}"/>` : fur(t, furD);
++  const o = { refine, ppu, band, red: red || undefined, far, farSmall, outline: far ? furD : null, outlineId: oid };
++  if (cut === "head") return furSvg + face(ctx, t, o);
++  const body = furD;
++  // kb: the mechanical keyboard (keyboard.mjs, mech) with its options; the
++  // phase 0 keyboard otherwise
++  const keys = kb ? kb(ctx, t, ppu) : keyboard(ctx, t, { keys: cut === "whole" ? snappedKeys(size) : null });
++  return furSvg + face(ctx, t, o) + keys;
+ }
+ 
+ /* An <svg> of the mark. */
+-export function mark(themeName, { cut = "whole", refine = 2, size = 96, band = null, label } = {}) {
++export function mark(themeName, { cut = "whole", refine = 2, size = 96, band = null, label, far = null, farSmall = true, kb = null } = {}) {
+   const t = typeof themeName === "string" ? theme(themeName) : themeName;
+   const ctx = new Ctx(`m${cut[0]}${refine}`);
+   const [x, y, s] = FRAME[cut];
+-  return compactSvg(ctx.svg(mergeRuns(markBody(ctx, t, { cut, refine, size, band })), { vb: `${x} ${y} ${s} ${s}`, w: size, h: size, label }));
++  // a person's mascot with a keyboard is written to a tenth of a unit (a
++  // quarter pixel at 256 px), so it stays in its 16 KB
++  return compactSvg(ctx.svg(mergeRuns(markBody(ctx, t, { cut, refine, size, band, far, farSmall, kb })), { vb: `${x} ${y} ${s} ${s}`, w: size, h: size, label }), kb || cut === "whole" ? 1 : 2);
+ }
+ 
+ /* Today's mark, from the site's own layers (lib/og/picture.js), in the
+diff --git a/art/phase0b/checks.mjs b/art/phase0b/checks.mjs
+new file mode 100644
+index 00000000..9b07bf90
+--- /dev/null
++++ b/art/phase0b/checks.mjs
+@@ -0,0 +1,111 @@
++/* The checks for phase 0b (art/STANDARD.md, section 8), using art/check.mjs's
++   measures: the two-eyed head and the mechanical keyboard.
++
++   Two eyes: for each version, at every size, in both themes: the far
++   eye's width as shown (it must be a pixel at least wherever it is drawn),
++   the outer edge's contrast, clean points, the file size, and the share of
++   pixels that differ from refinement 2 (how little changed).
++
++   The keyboard: for each colorway in both themes: the legends against
++   their keycaps (alphas, modifiers, accents), the case against the fur
++   (and the hair of paper that parts them), the outer edge's contrast,
++   clean points and the file size at 48, 96 and 256 px; and that nothing
++   turns to mush: at 16 to 32 px every row bar and every gap between rows
++   at least a pixel, at 48 px every key and every gap at least a pixel. */
++
++import { createRequire } from "node:module";
++import { theme, contrast, COLORWAYS, fixedTones } from "../tokens.mjs";
++import { mark, SIZES, FRAME } from "../phase0/mark.mjs";
++import { reduction } from "../phase0/small.mjs";
++import { mech, layoutKeys, rowBars, snapKeys, fills } from "../parts/keyboard.mjs";
++import { FAR, FAR_IDS } from "../parts/fareye.mjs";
++import { pointCheck, edgeContrast, diff } from "../check.mjs";
++
++export const CW_IDS = ["ink", "olive", "navy", "retro", "white", "bumble"];
++
++export async function runChecks0b() {
++  const { chromium } = createRequire(import.meta.url)("playwright");
++  const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
++  const page = await browser.newPage({ deviceScaleFactor: 1 });
++  const out = { eyes: [], legends: [], cases: [], kbMarks: [], mush: [] };
++
++  // ---- two eyes ----
++  for (const th of ["light", "dark"]) {
++    const t = theme(th);
++    for (const far of FAR_IDS) for (const cut of ["head", "whole"]) for (const size of SIZES) {
++      const svg = mark(th, { cut, size, far });
++      const ppu = size / FRAME[cut][2];
++      const xs = FAR[far].eye.pts.map((p) => p[0]);
++      // as head.mjs decides: the far eye's width as shown, with what it
++      // grows by at a small size; drawn from a pixel and a fifth
++      const red = reduction(ppu);
++      const farPx = (Math.max(...xs) - Math.min(...xs)) * ppu + (red ? red.eye : 0);
++      const drawn = farPx >= 1.2;
++      const unit = FRAME[cut][2] / 96;
++      const g1 = await edgeContrast(page, svg, t.ground), g2 = await edgeContrast(page, svg, t.card);
++      const changed = await diff(page, mark(th, { cut, size }), svg, size, t.ground);
++      out.eyes.push({ theme: th, far, cut, size, farPx, drawn, bytes: Buffer.byteLength(svg), pts: pointCheck(svg, unit), edge: Math.min(g1.p01, g2.p01), changed });
++    }
++  }
++
++  // ---- the keyboard ----
++  for (const th of ["light", "dark"]) {
++    const t = theme(th);
++    for (const cw of CW_IDS) {
++      const F = fills(cw, t);
++      for (const kind of ["a", "m", "x"]) out.legends.push({ theme: th, cw, kind, ratio: contrast(F.legend[kind], F[kind][1]) });
++      const caseC = F.case[1];
++      out.cases.push({ theme: th, cw, caseFur: contrast(caseC, t.ink), keyline: F.two ? null : contrast(t.paper, t.ink), keylineCase: F.two ? null : contrast(t.paper, caseC) });
++      for (const layout of ["60", "75"]) for (const size of [48, 96, 256]) {
++        const svg = mark(th, { cut: "whole", size, far: "B", kb: mech({ layout, colorway: cw, artisan: cw === "navy" ? "gorilla" : cw === "retro" ? "banana" : null }) });
++        const g1 = await edgeContrast(page, svg, t.ground), g2 = await edgeContrast(page, svg, t.card);
++        out.kbMarks.push({ theme: th, cw, layout, size, bytes: Buffer.byteLength(svg), pts: pointCheck(svg, 1), edge: Math.min(g1.p01, g2.p01) });
++      }
++    }
++  }
++  // nothing turns to mush
++  for (const layout of ["60", "75"]) {
++    const keys = layoutKeys(layout);
++    for (const size of [16, 24, 32]) {
++      const ppu = size / 96, bars = rowBars(keys, ppu).sort((a, b) => a[1] - b[1]);
++      const minBar = Math.min(...bars.map((b) => b[3] * ppu));
++      let minGap = Infinity;
++      for (let i = 1; i < bars.length; i++) minGap = Math.min(minGap, (bars[i][1] - (bars[i - 1][1] + bars[i - 1][3])) * ppu);
++      out.mush.push({ layout, size, what: "Rows", minItem: minBar, minGap });
++    }
++    {
++      const size = 48, ppu = size / 96, ks = snapKeys(keys, ppu);
++      const minKey = Math.min(...ks.map((k) => Math.min(k.w, k.h) * ppu));
++      let minGap = Infinity;
++      const byRow = {};
++      ks.forEach((k) => (byRow[k.row] ||= []).push(k));
++      for (const r of Object.values(byRow)) for (let i = 1; i < r.length; i++) minGap = Math.min(minGap, (r[i].x - (r[i - 1].x + r[i - 1].w)) * ppu);
++      const rows = Object.values(byRow).map((r) => r[0]).sort((a, b) => a.y - b.y);
++      for (let i = 1; i < rows.length; i++) minGap = Math.min(minGap, (rows[i].y - (rows[i - 1].y + rows[i - 1].h)) * ppu);
++      out.mush.push({ layout, size, what: "Keys", minItem: minKey, minGap });
++    }
++  }
++  await browser.close();
++  const fails = [
++    ...out.eyes.filter((e) => !e.pts.pass || e.edge < 3 || e.bytes > 8192 || (e.farPx < 1 && e.drawn)),
++    ...out.legends.filter((l) => l.ratio < 3),
++    ...out.cases.filter((c) => Math.max(c.caseFur, c.keyline || 0) < 3),
++    ...out.kbMarks.filter((m) => !m.pts.pass || m.edge < 3 || m.bytes > 16384),
++    ...out.mush.filter((m) => m.minItem < 0.99 || m.minGap < 0.99),
++  ];
++  out.pass = fails.length === 0;
++  out.fails = fails;
++  return out;
++}
++
++if (import.meta.url === `file://${process.argv[1]}`) {
++  const r = await runChecks0b();
++  const bad = (x) => JSON.stringify(x);
++  console.log("eyes", r.eyes.length, "fails", r.eyes.filter((e) => !e.pts.pass || e.edge < 3 || e.bytes > 8192 || (e.farPx < 1 && e.drawn)).map(bad));
++  console.log("legends", r.legends.filter((l) => l.ratio < 3).map(bad), "min", Math.min(...r.legends.map((l) => l.ratio)).toFixed(2));
++  console.log("cases", r.cases.map((c) => `${c.theme} ${c.cw} ${c.caseFur.toFixed(1)} ${c.keyline ? c.keyline.toFixed(1) : "-"}`).join("; "));
++  console.log("kb marks fails", r.kbMarks.filter((m) => !m.pts.pass || m.edge < 3 || m.bytes > 16384).map((m) => `${m.theme} ${m.cw} ${m.layout} ${m.size} ${m.bytes} ${m.edge.toFixed(1)} ${JSON.stringify(m.pts)}`));
++  console.log("kb max bytes", Math.max(...r.kbMarks.map((m) => m.bytes)));
++  console.log("mush", r.mush.map(bad).join("\n"));
++  console.log(r.pass ? "PASS" : `FAIL ${r.fails.length}`);
++}
+diff --git a/art/phase0b/notes.md b/art/phase0b/notes.md
+new file mode 100644
+index 00000000..ade39e4b
+--- /dev/null
++++ b/art/phase0b/notes.md
+@@ -0,0 +1,54 @@
++# Phase 0b: two eyes and the keyboard, what changed each round and why
++
++The board is art/phase0b/board.html (built by art/phase0b/board.mjs); its
++checks are art/phase0b/checks.mjs, using art/check.mjs's measures.
++
++## Round 1: building
++
++- The far eye (art/parts/fareye.mjs). The ink between the brow's tip, the
++  muzzle's corner and the face's front edge is about 1.7 by 2.6 units:
++  version A fits a foreshortened almond there and changes nothing else;
++  B turns the face's front edge a unit toward us at the eye (a smooth
++  cosine ease, so the outline stays one curve) and draws the brow's tip
++  back half a unit; C turns two units and adds a small second brow ridge.
++  The far eye is drawn by the near eye's own code (eye.mjs takes a shape),
++  so it is built for dark the same way.
++- The keyboard (art/parts/keyboard.mjs, mech). The G is narrow: where the
++  notch comes in there is room for about four keys. A real layout's wide
++  end keys (Backspace, Enter, Shift) ate that room and left rows like
++  "Tab Q". Each row now keeps whole keys and lets its leading modifier
++  (Esc, Tab, Caps, Shift) take up the slack, as a real row's stagger does,
++  so every row ends flush at the G's edge; the bottom row is Ctrl, Win,
++  Alt and the spacebar to the edge. The 60 percent uses a coarse pitch
++  close to today's chunky keys; the 75 percent adds the function row.
++- Legends: a small single-line letterform of our own (art/parts/
++  legends.mjs) on a 4 by 6 grid, with symbols for the modifiers.
++- Hands (hand.mjs, placed by keyboard.mjs): the left from the left side,
++  the right from the right, wrists running off the case into the fur.
++  Their paper keyline is kept inside the case so it never cuts the arm
++  from the body. Finger creases read as dashes at this size; dropped.
++
++## Round 1: what the checks found
++
++- Edge contrast 1.0: the case's paper keyline ran out past the body at the
++  case's top right corner, into the gap under the chin. Clipped there.
++  Then the right hand's paper finger gaps reached the gap between the
++  legs; the hands are raised and clipped above it. Then a stray paper
++  sliver at the same place: merging already relative paths moved a
++  subpath (a relative move after a close). Only absolute paths merge now,
++  and the keyboard is written short once, at the end.
++- File size: 21 to 42 KB against the 16 KB a person's picture may use.
++  Keycap layers are gathered by color (every skirt, then every top, then
++  every lit edge, then every legend), keycaps are <rect>s, the case and
++  the hand are defined once and used where needed, the fur outline is
++  kept once for the fur and the far eye's clip, and a mark with a
++  keyboard (and every whole mark) is written to a tenth of a unit, a
++  quarter pixel at 256 px. Now under 15.7 KB.
++- Mush: at 16 to 32 px five rows with a pixel each and a pixel between
++  do not fit; the rows ladder now keeps as many rows as fit (three at
++  16 px), spread evenly on whole pixels. At 48 px every key and every gap
++  is opened to a pixel.
++- Legends under 3:1: olive's accent and retro's modifiers took new legend
++  colors.
++- The far eye under a pixel wide (A at 48 px and below) is left out
++  automatically, and kept inside the fur with an ink rim near it.
+diff --git a/art/tokens.mjs b/art/tokens.mjs
+index d8a7fbdb..0e0aca96 100644
+--- a/art/tokens.mjs
++++ b/art/tokens.mjs
+@@ -74,3 +74,21 @@ export const SWATCHES = [
+   ...Object.entries(MATERIALS).map(([k, [l]]) => [k[0].toUpperCase() + k.slice(1), l]),
+   ["Bandana red", FIXED.bandana.red], ["Orangutan", FIXED.orangutan], ["Beret red", FIXED.beret.red], ["Beret gold", FIXED.beret.gold], ["Rank brass", FIXED.rankBrass],
+ ];
++
++/* Keyboards (the owner, November 28, 2026: "It has to be so good we can
++   offer customizable keyboards on the logo/user profile pics"). A
++   keyboard is an object, so a person's may keep material colors; the
++   gorilla stays ink and paper, and the logo's own keyboard is the
++   theme's ink and paper (null below). Each colorway: the case, the alpha
++   keys, the modifiers, the accent keys (escape, enter and, where named,
++   the spacebar) and the legends. */
++export const COLORWAYS = {
++  ink: { name: "Ink and paper", colors: null },
++  olive: { name: "Olive and sand", colors: { case: "#55602F", alphas: "#DCCB9C", mods: "#B5A574", accent: "#6E7D2C", legend: "#2F3318", accentLegend: "#F1EAD2" } },
++  navy: { name: "Navy and brass", colors: { case: "#1C2A47", alphas: "#2C406B", mods: "#1F2E50", accent: "#CFA032", legend: "#E9D9A8", accentLegend: "#1C2A47" } },
++  retro: { name: "Retro beige", colors: { case: "#D9D0BC", alphas: "#ECE5D2", mods: "#9B9A94", accent: "#C8372D", legend: "#33322E", modLegend: "#22211E", accentLegend: "#F8F2E6" } },
++  white: { name: "White with one accent", colors: { case: "#F1F0EC", alphas: "#FCFCFA", mods: "#E2E1DC", accent: "#1F8585", legend: "#2A2A28", accentLegend: "#FFFFFF" } },
++  bumble: { name: "Black and yellow", colors: { case: "#161616", alphas: "#202020", mods: "#202020", accent: "#F2C230", legend: "#F2C230", accentLegend: "#161616" } },
++};
++/* The artisan key's own colors: a banana's yellow, the resin's clear blue. */
++export const ARTISAN = { banana: ["#F6D24A", "#7A5A12"], resin: "#9CC9D6" };
+-- 
+2.43.0
+

@@ -430,6 +430,56 @@ function bestPictureHtml() {
   if (p.kind === "mark") return `<span class="results__you" data-pic="mark">${markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 32, rank, idSeed: "best-" })}</span>`;
   return `<span class="results__you" data-pic="bg" data-pic-id="${htmlEscape(p.id)}"></span>`;
 }
+/* The Supply Depot's cursor and personal best effect (release 195): read
+   straight from the outfit you chose (preferences.outfit), so the page
+   loads the Depot's catalog never, and an item's own drawing only while it
+   is worn (lib/og/outfit-lazy.js, lib/og/item-views.js). */
+const wornOf = (prefs, kind) => ((prefs && Array.isArray(prefs.outfit) ? prefs.outfit : []).find((id) => typeof id === "string" && id.startsWith(`${kind}-`)) || "");
+/* The cursor's image takes the theme's light or dark colors, so it is
+   drawn again when the theme changes (watchCursorInks sees that). */
+let depotCursorWatch = null;
+function paintDepotCursor(stage, prefs) {
+  if (!stage) return;
+  const id = wornOf(prefs, "cursor");
+  if (!id) {
+    if (stage.hasAttribute("data-depot-cursor")) { stage.removeAttribute("data-depot-cursor"); stage.removeAttribute("data-depot-cursor-behind"); stage.style.removeProperty("--tt-cursor-img"); delete stage.dataset.depotCursorKey; }
+    if (depotCursorWatch) { depotCursorWatch(); depotCursorWatch = null; }
+    return;
+  }
+  const dark = /dark/.test(getComputedStyle(stage).colorScheme || "");
+  const key = `${id}${dark ? ":dark" : ""}`;
+  if (!depotCursorWatch) depotCursorWatch = watchCursorInks(stage, () => { paintDepotCursor(stage, (getActive() || {}).preferences); return cursorLook((getActive() || {}).preferences || {}, settings); });
+  if (stage.dataset.depotCursorKey === key) return;
+  stage.dataset.depotCursorKey = key;
+  Promise.all([import("../og/outfit-lazy.js"), import("../og/item-views.js")]).then(async ([lazy, views]) => {
+    await lazy.loadDepotItems([id]);
+    const art = lazy.depotItemArt(id);
+    if (!art || art.kind !== "cursor" || stage.dataset.depotCursorKey !== key) return;
+    stage.style.setProperty("--tt-cursor-img", views.cursorDataUrl(art, { seed: "tc", dark }));
+    stage.setAttribute("data-depot-cursor", id);
+    if (art.behind) stage.setAttribute("data-depot-cursor-behind", ""); else stage.removeAttribute("data-depot-cursor-behind");
+  }).catch(() => {});
+}
+/* A new personal best plays the effect you wear once over the card, then
+   holds its still frame; a card drawn again for the same run, or a device
+   that asks for less motion, shows only the still frame. */
+function paintBestEffect(r) {
+  const id = wornOf((getActive() || {}).preferences, "effect");
+  if (!id || !resultsEl) return;
+  Promise.all([import("../og/outfit-lazy.js"), import("../og/item-views.js")]).then(async ([lazy, views]) => {
+    await lazy.loadDepotItems([id]);
+    const art = lazy.depotItemArt(id);
+    const head = resultsEl.querySelector(".results__head");
+    if (!art || art.kind !== "effect" || !head || head.querySelector(".results__fx")) return;
+    const play = !r._fxPlayed && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    r._fxPlayed = true;
+    const el = document.createElement("span");
+    el.className = "results__fx";
+    el.setAttribute("aria-hidden", "true");
+    el.innerHTML = views.effectSvg(art, { width: 240, seed: "fx", play, withCss: true });
+    head.appendChild(el);
+  }).catch(() => {});
+}
 function fillBestPicture(card) {
   const el = resultsEl && resultsEl.querySelector('.results__you[data-pic="bg"][data-pic-id]:not([style])');
   if (!el) return;
@@ -674,6 +724,7 @@ function applyLookPrefs() {
      out again whenever the theme or a picture changes the colors. */
   const cursor = cursorLook(prefs, settings);
   applyCursorLook(stage, cursor);
+  paintDepotCursor(stage, prefs);
   if (!cursorWatch && needsInks(cursor)) cursorWatch = watchCursorInks(stage, () => cursorLook(prefs, settings));
   /* Finished words (engine/word-effects.js): its name on the stage, for
      CSS. The test's own renderer is told by quickChanged. */
@@ -927,6 +978,9 @@ const publicParam = (v, fallback = "other") => {
    words before this module loads (see writeFirstTest below); the two
    read it by the same rules. */
 const FIRST_TEST_KEY = "tt:first-test";
+/* Adaptive and letters have no row in the Mode chooser (release 192); the
+   mode button names them as Learn does. */
+const PRACTICE_NAMES = { adaptive: "Adaptive practice", letters: "Letter practice" };
 const PLAIN_MODES = new Set(["time", "words", "quote", "dialogue", "dictionary", "zen", "adaptive", "letters"]);
 let remembered = (() => {
   try {
@@ -6002,6 +6056,7 @@ function renderResults(r) {
   }
   layoutCard();
   fillBestPicture(resultsEl._card);
+  if (meta.newBest) paintBestEffect(r);
   if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
   else if (qualify) qualify.decorate(resultsEl, r, { stopped: !!(engine && engine._stopped), setup: qualifySetup() });
   paintPercentile(r);
@@ -7138,11 +7193,11 @@ function syncModeBar() {
   /* The Mode row in the phone's sheet names a test too (release 187). */
   if (plain) {
     const nmRow = modePanel && modePanel.querySelector(`[data-mode-row="${m}"]`);
-    const nm = nmRow ? nmRow.textContent.trim() : m;
+    const nm = nmRow ? nmRow.textContent.trim() : (PRACTICE_NAMES[m] || m);
     const pickName = document.getElementById("tt-mode-pick-name");
     if (pickName) pickName.textContent = nm;
     if (modePickBtn) modePickBtn.setAttribute("aria-label", `Mode: ${nm}. Every mode`);
-    if (modePanel) for (const a of modePanel.querySelectorAll("[data-mode-row]")) {
+    for (const a of document.querySelectorAll("[data-mode-row]")) {
       if (a.dataset.modeRow === m) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
     }
   }
@@ -7158,7 +7213,6 @@ function syncModeBar() {
     if (!hit && opts.length) opts[0].tabIndex = 0;
     return hit;
   };
-  check("data-mode", m);
   const durHit = check("data-duration", state.duration);
   const wordsHit = check("data-words", state.words);
   check("data-quote", state.quote);
@@ -7206,7 +7260,7 @@ var modePanel = document.getElementById("tt-mode-panel");
 /* The mode's name, as the panel of every mode has it: "Pi". */
 function seqModeName() {
   const row = modePanel && modePanel.querySelector(`[data-mode-row="${state.mode}"]`);
-  return row ? row.textContent.trim() : state.mode;
+  return row ? row.textContent.trim() : (PRACTICE_NAMES[state.mode] || state.mode);
 }
 /* "Pi · Shown", "Pi · Memory", "Count up". */
 function seqPill() { return seqChoice ? pillText(seqChoice.seq, seqModeName()) : seqModeName(); }
@@ -7215,7 +7269,7 @@ function syncSeqBar() {
   const name = document.getElementById("tt-mode-pick-name");
   if (name) name.textContent = seqModeName();
   if (modePickBtn) modePickBtn.setAttribute("aria-label", `Mode: ${seqModeName()}. Every mode`);
-  if (modePanel) for (const a of modePanel.querySelectorAll("[data-mode-row]")) {
+  for (const a of document.querySelectorAll("[data-mode-row]")) {
     if (a.dataset.modeRow === state.mode) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
   }
   const words = variantWords(state.mode);
@@ -7312,12 +7366,47 @@ function closeModePanel(returnFocus) {
   if (returnFocus && modePickBtn) modePickBtn.focus({ preventScroll: true });
 }
 if (modePickBtn && modePanel) {
-  modePickBtn.addEventListener("click", () => { if (modePanel.hidden) openModePanel(); else closeModePanel(false); });
+  /* In the phone's sheet the row opens the sheet's Mode page (release
+     189); the panel under the row is for a computer's bar. */
+  modePickBtn.addEventListener("click", () => {
+    if (sheet && sheet.open && sheet.contains(modePickBtn)) { openModePage(); return; }
+    if (modePanel.hidden) openModePanel(); else closeModePanel(false);
+  });
   const group = modePickBtn.parentNode;
+  /* The keyboard (release 193): Down or Up on the button opens the list
+     at the current mode; in the list Up and Down move a row, Left and
+     Right go to the nearest row of the other column, Home and End to the
+     first and the last, Enter or Space chooses, and Escape closes it,
+     back on the button. */
+  const panelLinks = () => [...modePanel.querySelectorAll("a")];
   group.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape" || modePanel.hidden) return;
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target === modePickBtn) {
+      if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || (sheet && sheet.open && sheet.contains(modePickBtn))) return;
+      e.preventDefault(); e.stopPropagation();
+      if (modePanel.hidden) openModePanel();
+      else (modePanel.querySelector('[aria-current="true"]') || panelLinks()[0])?.focus({ preventScroll: false });
+      return;
+    }
+    if (modePanel.hidden) return;
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeModePanel(true); return; }
+    const links = panelLinks();
+    const i = links.indexOf(e.target);
+    if (i < 0) return;
+    let next = null;
+    if (e.key === "ArrowDown") next = links[(i + 1) % links.length];
+    else if (e.key === "ArrowUp") next = links[(i - 1 + links.length) % links.length];
+    else if (e.key === "Home") next = links[0];
+    else if (e.key === "End") next = links[links.length - 1];
+    else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      const at = e.target.getBoundingClientRect();
+      const other = links.filter((a) => { const r = a.getBoundingClientRect(); return e.key === "ArrowRight" ? r.left > at.right - 1 : r.right < at.left + 1; });
+      next = other.sort((a, b) => Math.abs(a.getBoundingClientRect().top - at.top) - Math.abs(b.getBoundingClientRect().top - at.top))[0] || null;
+      if (!next) { e.preventDefault(); e.stopPropagation(); return; }
+    } else if (e.key === " ") { e.preventDefault(); e.stopPropagation(); e.target.click(); return; }
+    if (!next) return;
     e.preventDefault(); e.stopPropagation();
-    closeModePanel(true);
+    next.focus();
   });
   group.addEventListener("focusout", (e) => { if (e.relatedTarget && !group.contains(e.relatedTarget)) closeModePanel(false); });
   document.addEventListener("pointerdown", (e) => { if (!modePanel.hidden && !group.contains(e.target)) closeModePanel(false); });
@@ -7329,11 +7418,39 @@ if (modePickBtn && modePanel) {
     if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const id = a.dataset.modeRow;
     const viaKeyboard = e.detail === 0;
-    if (isSeqMode(id)) { e.preventDefault(); chooseSeq({ mode: id }, { viaKeyboard }); return; }
-    if (isQuizMode(id)) { e.preventDefault(); chooseQuiz({ mode: id }, { viaKeyboard }); return; }
-    if (PLAIN_MODES.has(id)) { e.preventDefault(); closeModePanel(false); applyChoice({ mode: id }, { viaKeyboard }); }
+    const here = isSeqMode(id) || isQuizMode(id) || PLAIN_MODES.has(id);
+    if (!here) return;
+    e.preventDefault();
+    /* From the keyboard, focus goes back to the button first, so it is
+       where it stays once the new test has started. */
+    closeModePanel(viaKeyboard);
+    if (isSeqMode(id)) { chooseSeq({ mode: id }, { viaKeyboard }); return; }
+    if (isQuizMode(id)) { chooseQuiz({ mode: id }, { viaKeyboard }); return; }
+    /* The test already on: the list closes, and the test stays as it is. */
+    if (id === barMode() && plainTest()) return;
+    applyChoice({ mode: id }, { viaKeyboard });
   });
 }
+/* A row of the sheet's Mode page. Release 189 (the owner's report of
+   November 28, 2026, "choosing does nothing", on his iPhone): each row
+   is a button with its own handler, not a link caught by a handler on a
+   list, and the document's pointerdown and the group's focusout, which
+   close the panel in the bar, do not see it, because the page is not in
+   the group. A row chooses its mode by the functions the panel's rows
+   use; a mode this page does not type opens its address once the sheet
+   has closed. */
+async function chooseModeRow(id, href, viaKeyboard) {
+  if (isSeqMode(id)) return chooseSeq({ mode: id }, { viaKeyboard });
+  if (isQuizMode(id)) return chooseQuiz({ mode: id }, { viaKeyboard });
+  if (PLAIN_MODES.has(id)) return applyChoice({ mode: id }, { viaKeyboard });
+  await closeModeSheet();
+  if (href) location.assign(href);
+}
+document.getElementById("tt-mode-page-list")?.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-mode-row]");
+  if (!b) return;
+  chooseModeRow(b.dataset.modeRow, b.dataset.href, e.detail === 0);
+});
 /* ── A quiz in the bar (release 183; art/more-modes/plan.md, board C) ──
    The mode button, then what the quiz asks and its length, each
    rewriting the address in place; Word chain has the button alone. */
@@ -7346,7 +7463,7 @@ function syncQuizBar() {
   const name = document.getElementById("tt-mode-pick-name");
   if (name) name.textContent = seqModeName();
   if (modePickBtn) modePickBtn.setAttribute("aria-label", `Mode: ${seqModeName()}. Every mode`);
-  if (modePanel) for (const a of modePanel.querySelectorAll("[data-mode-row]")) {
+  for (const a of document.querySelectorAll("[data-mode-row]")) {
     if (a.dataset.modeRow === state.mode) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
   }
   const mark = (sel, attr, val) => {
@@ -7486,7 +7603,7 @@ function syncPuzzleBar() {
   const name = document.getElementById("tt-mode-pick-name");
   if (name) name.textContent = seqModeName();
   if (modePickBtn) modePickBtn.setAttribute("aria-label", `Mode: ${seqModeName()}. Every mode`);
-  if (modePanel) for (const a of modePanel.querySelectorAll("[data-mode-row]")) {
+  for (const a of document.querySelectorAll("[data-mode-row]")) {
     if (a.dataset.modeRow === state.mode) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
   }
   for (const n of modeBar.querySelectorAll("[data-puzzle]")) n.hidden = n.dataset.puzzle !== state.mode;
@@ -7648,7 +7765,6 @@ function chooseOption(btn, viaKeyboard) {
   if (d.quizLength) { chooseQuiz({ length: d.quizLength }, { viaKeyboard }); return; }
   /* An endless run's choice (release 182). */
   if (d.variant != null) { chooseSeq({ variant: d.variant === "1" }, { viaKeyboard }); return; }
-  if (d.mode) { if (d.mode !== barMode() || !plainTest()) applyChoice({ mode: d.mode }, { viaKeyboard }); return; }
   if (d.duration) { applyChoice({ duration: parseInt(d.duration, 10) }, { viaKeyboard }); return; }
   if (d.words) { applyChoice({ words: parseInt(d.words, 10) }, { viaKeyboard }); return; }
   if (d.quote) { applyChoice({ quote: d.quote }, { viaKeyboard }); return; }
@@ -7783,6 +7899,42 @@ function openModeSheet() {
   const first = (modePickBtn && modePickBtn.offsetParent ? modePickBtn : null) || modeBar.querySelector('[role="radio"][aria-checked="true"]') || modeBar.querySelector(".mode-bar__opt");
   if (first) first.focus();
 }
+/* The sheet's Mode page (release 189; Mode Picker Design, approved
+   November 28, 2026): the first page slides left and the page of every
+   mode slides in. Focus goes to its Back button and returns to the Mode
+   row; Escape goes back before it closes the sheet. A tall sheet grows
+   to its full height as the page comes in, and settles back after. */
+const modePage = document.getElementById("tt-mode-page");
+const modeMain = document.getElementById("tt-mode-sheet-main");
+const modeBack = document.getElementById("tt-mode-page-back");
+const onModePage = () => !!sheet && sheet.dataset.page === "mode";
+let sheetHeight = null;
+function openModePage() {
+  if (!sheet || !modePage || onModePage()) return;
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!calm) { sheetHeight = sheet.offsetHeight; sheet.style.height = `${sheetHeight}px`; void sheet.offsetHeight; }
+  modePage.inert = false;
+  if (modeMain) modeMain.inert = true;
+  sheet.dataset.page = "mode";
+  sheet.style.height = "";
+  if (modePickBtn) modePickBtn.setAttribute("aria-expanded", "true");
+  const list = document.getElementById("tt-mode-page-list");
+  if (list) list.scrollTop = 0;
+  if (modeBack) modeBack.focus({ preventScroll: true });
+  const here = modePage.querySelector('[aria-current="true"]');
+  if (here && list) list.scrollTop = Math.max(0, here.offsetTop - list.clientHeight / 2);
+}
+function closeModePage(returnFocus = true, instant = false) {
+  if (!sheet || !onModePage()) return;
+  delete sheet.dataset.page;
+  if (instant) sheet.dataset.still = "1";
+  if (modeMain) modeMain.inert = false;
+  modePage.inert = true;
+  if (modePickBtn) modePickBtn.setAttribute("aria-expanded", "false");
+  const settle = () => { sheet.style.height = ""; delete sheet.dataset.still; sheetHeight = null; };
+  if (sheetHeight != null && !instant) { sheet.style.height = `${sheetHeight}px`; setTimeout(settle, 300); } else settle();
+  if (returnFocus && modePickBtn) modePickBtn.focus({ preventScroll: true });
+}
 /* Closes the sheet, and settles once the history entry it added is
    gone, so the address a choice writes lands on the page's own entry. */
 function closeModeSheet() {
@@ -7791,6 +7943,7 @@ function closeModeSheet() {
 }
 if (sheet) {
   sheet.addEventListener("close", () => {
+    closeModePage(false, true);
     if (modeSlot && modeBar && modeBar.parentNode !== modeSlot) modeSlot.appendChild(modeBar);
     summaryBtn && summaryBtn.setAttribute("aria-expanded", "false");
     const settle = () => { if (sheetClosed) { const done = sheetClosed; sheetClosed = null; done(); } };
@@ -7807,6 +7960,15 @@ if (sheet) {
     const a = document.activeElement;
     if (summaryBtn && (!a || a === document.body || sheet.contains(a))) summaryBtn.focus({ preventScroll: true });
   });
+  modeBack?.addEventListener("click", () => closeModePage(true));
+  /* Escape on the Mode page goes back to the first page; the dialog's
+     own close waits for the next one. */
+  sheet.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !onModePage()) return;
+    e.preventDefault(); e.stopPropagation();
+    closeModePage(true);
+  });
+  sheet.addEventListener("cancel", (e) => { if (onModePage()) { e.preventDefault(); closeModePage(true); } });
   // A tap on the dimmed page around the sheet closes it.
   sheet.addEventListener("click", (e) => { if (e.target === sheet) closeModeSheet(); });
   document.getElementById("tt-mode-sheet-close")?.addEventListener("click", () => { closeModeSheet(); });
@@ -7817,7 +7979,7 @@ if (sheet) {
      360 px), so both must be at their top. */
   let y0 = null;
   sheet.addEventListener("touchstart", (e) => {
-    y0 = sheet.scrollTop <= 0 && (!sheetBody || sheetBody.scrollTop <= 0) && e.touches.length === 1 ? e.touches[0].clientY : null;
+    y0 = !onModePage() && sheet.scrollTop <= 0 && (!sheetBody || sheetBody.scrollTop <= 0) && e.touches.length === 1 ? e.touches[0].clientY : null;
   }, { passive: true });
   sheet.addEventListener("touchmove", (e) => {
     if (y0 == null) return;

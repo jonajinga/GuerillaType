@@ -2,7 +2,7 @@
 
 **Share**, on a results card or beside a run on the stats page, offers a link to the run, a picture of its card, and, for a run with a keystroke replay, a video of it. Whoever opens the link sees the run's card and can watch it typed again and press **Type this test** to type the same words. Nothing is shared until you press Share.
 
-**Share this test**, under Share on a results card, sends a link to the test as you set it up: a timed, word or quote test with its length, word list, punctuation, numbers and modifiers, and nothing about you or the run. Whoever opens it types that test, with **Pin** beside it, and their own settings stay as they are, test rules included. A test of your own text or word list cannot be shared this way.
+**Share this test**, under Share on a results card, sends a link to the test as you set it up: a timed, word, letters or quote test with its length, word list, punctuation, numbers and modifiers, and nothing about you or the run. Whoever opens it types that test, with **Pin** beside it, and their own settings stay as they are, test rules included. A test of your own text or word list cannot be shared this way.
 
 **What is in a link.** Two parts, and the difference is the whole privacy story. Before the `#` come the numbers and a public id: wpm, raw wpm, accuracy, consistency, duration, character counts, the mode, the word list, the keyboard layout, whether it was a personal best, whether a challenge was cleared, the date, a version number for the link format, and which quote, book page, poem, idiom, parable, lesson, challenge or drill you typed.
 

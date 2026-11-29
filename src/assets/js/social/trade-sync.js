@@ -18,7 +18,8 @@
      the service once the ledger has started. */
 
 import { getActive, updateActive } from "../profiles.js";
-import { depotOf, ledgerOf, cleanTrade, itemById, priceOf } from "../engine/depot.js";
+import { depotOf, ledgerOf, cleanTrade, itemById, priceOf, ownedIds, owns, purchasesOf, withPurchase } from "../engine/depot.js";
+import { priceOfKey } from "../engine/quarters.js";
 import { readSessionCache } from "../util/session-cache.js";
 import { OUTFIT_EVENT } from "./my-outfit.js";
 
@@ -48,11 +49,16 @@ export function countHere(now = new Date()) {
   if (!p) return { bought: {}, earned: [], drops: {} };
   const dep = depotOf(p);
   const l = ledgerOf(p, now);
+  /* Each item held from a purchase, at its latest purchase, and each sale
+     back (release 196): the import counts what each sale lost, so selling
+     back before the Trading Post opens never makes coins. */
+  const held = new Set(ownedIds(p));
   const bought = {};
-  for (const [id, b] of Object.entries(dep.bought)) bought[id] = { at: b && typeof b.at === "string" ? b.at : "" };
+  for (const b of purchasesOf(dep)) if (held.has(b.id) && (!bought[b.id] || b.at > bought[b.id].at)) bought[b.id] = { at: b.at };
+  const sold = l.sold.map((x) => ({ item: x.id, at: x.at }));
   const drops = {};
   for (const d of l.drops) drops[d.day] = { n: d.coins };
-  return { bought, earned: l.earned.map((e) => e.id), drops };
+  return { bought, sold, earned: l.earned.map((e) => e.id), drops };
 }
 
 /* Each finished trade, and each item the service sold this account,
@@ -62,17 +68,22 @@ export function countHere(now = new Date()) {
 export function fold(view) {
   const list = (view && Array.isArray(view.trades)) ? view.trades : [];
   const items = (view && Array.isArray(view.items)) ? view.items : [];
+  /* Your quarters' purchases the service kept (plans/quarters.md, Q2b),
+     each into depot.bought as the browser keeps them. */
+  const quarters = (view && Array.isArray(view.quarters)) ? view.quarters : [];
   if (view && Number.isInteger(view.coins)) keepPurse(view.coins);
   const p = getActive();
-  if (!p || (!list.length && !items.length)) return false;
+  if (!p || (!list.length && !items.length && !quarters.length)) return false;
   const dep0 = depotOf(p);
   const fresh = list.map((t) => [t.id, cleanTrade(t.id, t)]).filter(([id, c]) => c && !dep0.trades[id]);
-  const bought = items.filter((i) => i && i.how === "buy" && typeof i.id === "string" && itemById(i.id) && !dep0.bought[i.id]);
-  if (!fresh.length && !bought.length) return false;
+  const bought = items.filter((i) => i && i.how === "buy" && typeof i.id === "string" && itemById(i.id) && !owns(p, i.id));
+  const builtHere = quarters.filter((k) => k && typeof k.key === "string" && priceOfKey(k.key) && !dep0.bought[k.key]);
+  if (!fresh.length && !bought.length && !builtHere.length) return false;
   const saved = updateActive((q) => {
     const dep = depotOf(q);
     for (const [id, c] of fresh) dep.trades[id] = c;
-    for (const i of bought) if (!dep.bought[i.id]) dep.bought[i.id] = { at: typeof i.gotAt === "string" ? i.gotAt : new Date().toISOString(), price: priceOf(itemById(i.id)) };
+    for (const i of bought) if (!owns({ ...q, depot: dep }, i.id)) withPurchase(dep, i.id, typeof i.gotAt === "string" ? i.gotAt : new Date().toISOString(), priceOf(itemById(i.id)));
+    for (const k of builtHere) if (!dep.bought[k.key]) dep.bought[k.key] = { at: typeof k.at === "string" ? k.at : new Date().toISOString(), price: priceOfKey(k.key) };
     q.depot = dep;
     return q;
   });
@@ -104,6 +115,25 @@ export async function refreshFromService() {
     fold(view);
     return view;
   } catch { return null; }
+}
+
+/* A quarters purchase through the service, once it keeps this
+   account's coins: { ok, reason, balance, text }. The service checks
+   the price and the coins; the purchase comes into depot.bought from
+   its answer, as a gear purchase does. */
+export async function buyQuartersHere(key) {
+  try {
+    const m = await loadApi();
+    try {
+      const v = await m.buyQuartersTrade(key);
+      fold(v);
+      return { ok: true, reason: "", balance: v.coins };
+    } catch (e) {
+      return { ok: false, reason: e && e.code === "short" ? "short" : "service", text: m.tradeErrorText(e) };
+    }
+  } catch {
+    return { ok: false, reason: "service", text: "The account service could not be reached. Check the connection and try again." };
+  }
 }
 
 /* Open the Trading Post: the import the first time, then this browser's

@@ -13,13 +13,16 @@ import type { Env } from "../env.js";
    and the weekly leagues; and Post my runs to the boards (`boards`,
    lb/posting.ts), a switch that never had a table of its own; and
    Count me in camp totals (`camp_totals`, social/groups.ts, camps).
+   Release 203 adds two that start on: Show me in Discover (`discover`,
+   social/discover.ts) and List my open duels (`open_duels_listed`,
+   social/open-duels.ts), each a row only when turned off.
 
    prefs_written marks a person's inbox_prefs or feed_prefs row as
    written since everything started on, so its values are all theirs.
    A row from before holds every switch, the untouched ones at their
    old default; one at its old default of off is read as on. */
 
-export type OptOut = "public_page" | "rating" | "known" | "leagues" | "boards" | "camp_totals";
+export type OptOut = "public_page" | "rating" | "known" | "leagues" | "boards" | "camp_totals" | "discover" | "open_duels_listed";
 export type PrefsTable = "inbox" | "feed";
 
 const CREATE = [

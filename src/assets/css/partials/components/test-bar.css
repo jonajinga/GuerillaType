@@ -187,47 +187,56 @@ html[data-bg-sound] .test-bar__sound{display:none}
 .mode-bar[data-mode="adaptive"] [data-for]:not([data-for~="adaptive"]),
 .mode-bar[data-mode="letters"] [data-for]:not([data-for~="letters"]),
 .mode-bar[data-mode="seq"] [data-for]:not([data-for~="seq"]),
-.mode-bar[data-mode="seq"] :is([data-group="mode"],[data-group="setup"]),
+.mode-bar[data-mode="seq"] [data-group="setup"],
 .mode-bar[data-mode="quiz"] [data-for]:not([data-for~="quiz"]),
-.mode-bar[data-mode="quiz"] :is([data-group="mode"],[data-group="setup"]),
+.mode-bar[data-mode="quiz"] [data-group="setup"],
 .mode-bar[data-mode="puzzle"] [data-for]:not([data-for~="puzzle"]),
-.mode-bar[data-mode="puzzle"] :is([data-group="mode"],[data-group="setup"],[data-group="rules"]),
+.mode-bar[data-mode="puzzle"] :is([data-group="setup"],[data-group="rules"]),
 #tt-mode-bar[data-mode=""] [data-for="seq"],
 .mode-bar [hidden]{display:none}
 
 /* ---- The mode, by name (release 182; shell/mode-pick.njk) ----
-   For a mode from More modes the bar starts with its name, which opens
-   the panel of every mode: the tests, then More modes' groups, in
-   columns on a computer and one list in the phone's sheet. */
+   The bar starts with the mode's name (for every test since release
+   194), which opens the list of every mode under it: the tests, then
+   More modes' groups, in two columns of one-line rows, 32 px with a
+   mouse and 44 px to a finger, a check on the current one. The phone's
+   sheet opens its own Mode page instead (pages/practice.css). */
 .mode-pick{position:relative}
 .mode-pick__btn{color:var(--fg-0);background-color:var(--bg-1)}
 .mode-pick__btn .icon{flex:none;width:14px;height:14px;color:var(--fg-2)}
 .mode-pick__label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .mode-pick__panel{
   position:absolute;left:0;top:calc(100% + 4px);z-index:var(--z-popover);
-  box-sizing:border-box;width:min(52rem, calc(100vw - 2 * var(--space-4)));max-height:min(70vh, 40rem);overflow:auto;
-  padding:var(--space-3) var(--space-4);background:var(--bg-0);border-radius:var(--radius);box-shadow:var(--shadow-2);
-  white-space:normal;
+  box-sizing:border-box;width:min(30rem, calc(100vw - 2 * var(--space-4)));max-height:min(calc(100vh - 8rem), 44rem);overflow:auto;overscroll-behavior:contain;
+  padding:var(--space-2);background:var(--bg-0);border-radius:var(--radius);box-shadow:var(--shadow-2);
+  white-space:nowrap;
 }
-.mode-pick__groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:var(--space-3) var(--space-4)}
-.mode-pick__title{margin:0 0 var(--space-1);font-size:var(--fs-150);font-weight:var(--fw-medium);color:var(--fg-2)}
+.mode-pick__groups{columns:2;column-gap:var(--space-2)}
+.mode-pick__group{break-inside:avoid;padding-bottom:var(--space-2)}
+.mode-pick__title{margin:0;padding:var(--space-1) .5rem 2px;font-size:var(--fs-150);font-weight:var(--fw-medium);color:var(--fg-2);line-height:1.5;overflow:hidden;text-overflow:ellipsis}
 .mode-pick__rows{margin:0;padding:0;list-style:none}
-.mode-pick__row{display:flex;align-items:center;min-height:var(--tap-target);padding:0 .4rem;border-radius:var(--radius-sm);color:var(--fg-0);text-decoration:none;font-size:var(--fs-200)}
+.mode-pick__row{display:flex;align-items:center;gap:var(--space-2);box-sizing:border-box;height:32px;padding:0 .5rem;border-radius:var(--radius-sm);color:var(--fg-0);text-decoration:none;font-size:var(--fs-200)}
+.mode-pick__rowname{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mode-pick__row .icon{flex:none;width:16px;height:16px;color:var(--accent);visibility:hidden}
+.mode-pick__row[aria-current="true"] .icon{visibility:visible}
 .mode-pick__row:hover{background:var(--bg-1)}
 .mode-pick__row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
-.mode-pick__row[aria-current="true"]{background:var(--bg-2);color:var(--accent)}
-.mode-pick__foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-2);margin:var(--space-3) 0 0;padding-top:var(--space-2);border-top:1px solid var(--rule-soft);font-size:var(--fs-150);color:var(--fg-2)}
+.mode-pick__row[aria-current="true"]{font-weight:var(--fw-medium)}
+@media (pointer:coarse){.mode-pick__row{height:var(--tap-target)}}
+.mode-pick__foot{margin:0;padding:var(--space-2) .5rem var(--space-1);border-top:1px solid var(--rule-soft);font-size:var(--fs-150);color:var(--fg-2)}
+.mode-pick__foot a{display:inline-flex;align-items:center;min-height:32px}
+@media (pointer:coarse){.mode-pick__foot a{min-height:var(--tap-target)}}
 /* In the phone's sheet: one row, Mode and the name, and the panel under it. */
 .mode-sheet .mode-pick{display:block;width:100%}
 .mode-sheet .mode-pick__btn{display:flex;width:100%;justify-content:space-between}
 .mode-sheet .mode-pick__label{position:static;width:auto;height:auto;margin:0 auto 0 0;overflow:visible;clip:auto}
-.mode-sheet .mode-pick__panel{position:static;width:100%;max-height:none;box-shadow:none;padding:var(--space-2) 0}
-/* In the bar, the mode's name shows only for a mode from More modes;
-   hidden, it gives the group after it no gap or line, so a word test's
-   bar is as wide as it was before release 182 (check-combinations: at
-   1440 px Options had reached the restart button). */
-.test-bar__modes .mode-bar:not([data-mode="seq"],[data-mode="quiz"],[data-mode="puzzle"]) > .mode-pick{display:none}
-.test-bar__modes .mode-bar:not([data-mode="seq"],[data-mode="quiz"],[data-mode="puzzle"]) > .mode-pick:first-child + *{margin-left:0;padding-left:0;border-left:0}
+/* Release 189: the row is one line, Mode at the left, the mode's name and a
+   chevron at the right; it opens the sheet's Mode page (pages/practice.css),
+   and the panel under it is for a computer's bar. */
+.mode-sheet .mode-pick__panel{display:none}
+.mode-sheet .mode-bar .mode-pick__btn{gap:var(--space-2);padding-inline:var(--space-4);white-space:nowrap}
+.mode-sheet .mode-pick__name{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--fg-2);font-weight:var(--fw-regular,400)}
+.mode-sheet .mode-pick__btn .icon{width:18px;height:18px;transform:rotate(-90deg)}
 /* A group's name is for a screen reader in the bar, and shown in the sheet. */
 .mode-bar__label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
@@ -250,21 +259,18 @@ html[data-bg-sound] .test-bar__sound{display:none}
 @media (max-width:1199.98px){
   .test-bar__modes .mode-bar__opt{padding:0 .2rem}
   .test-bar__modes .mode-bar > * + *{margin-left:3px;padding-left:3px}
-  .test-bar__modes .mode-bar__divider{margin:0 2px}
 }
 /* Since sound joined Restart (release 80), a quote test, the widest
    bar, has its choices that little closer at every width, so the bar
    stays within the text's column from 1,024 px up. */
 .test-bar__modes .mode-bar[data-mode="quote"] .mode-bar__opt{padding:0 .2rem}
 .test-bar__modes .mode-bar[data-mode="quote"] > * + *{margin-left:3px;padding-left:3px}
-.test-bar__modes .mode-bar[data-mode="quote"] .mode-bar__divider{margin:0 2px}
 /* Since Dictionary joined the modes (release 90), every test's choices
    sit that little closer below 1,440 px, and a dictionary test, with
    today's word and four lengths, as a quote test's do at every width. */
 @media (max-width:1439.98px){
   .test-bar__modes .mode-bar__opt{padding:0 .2rem}
   .test-bar__modes .mode-bar > * + *{margin-left:3px;padding-left:3px}
-  .test-bar__modes .mode-bar__divider{margin:0 2px}
 }
 .test-bar__modes .mode-bar[data-mode="dictionary"] .mode-bar__opt{padding:0 .2rem}
 /* Below 1,200 px a quote test, the widest bar (five lengths, its three
@@ -273,10 +279,8 @@ html[data-bg-sound] .test-bar__sound{display:none}
 @media (max-width:1199.98px){
   .test-bar__modes .mode-bar[data-mode="quote"] .mode-bar__opt{padding:0 .05rem;font-size:.92em}
   .test-bar__modes .mode-bar[data-mode="quote"] > * + *{margin-left:1px;padding-left:1px}
-  .test-bar__modes .mode-bar[data-mode="quote"] .mode-bar__divider{margin:0 1px}
 }
 .test-bar__modes .mode-bar[data-mode="dictionary"] > * + *{margin-left:3px;padding-left:3px}
-.test-bar__modes .mode-bar[data-mode="dictionary"] .mode-bar__divider{margin:0 2px}
 /* Since Dialogue joined the modes (release 82), a quote test's Options
    is its icon alone at every width, its word still its name for a screen
    reader (a quote names no word list, so the button holds nothing else):
@@ -284,10 +288,6 @@ html[data-bg-sound] .test-bar__sound{display:none}
    line. */
 .test-bar__modes .mode-bar[data-mode="quote"] .mode-bar__options-btn > span:not(.mode-bar__options-value),
 .test-bar__modes .mode-bar[data-mode="dictionary"] .mode-bar__options-btn > span:not(.mode-bar__options-value){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-
-/* Zen, adaptive and letters, after a thin line: practice the bar also
-   starts (the owner's decision of 1 November 2026). */
-.mode-bar__divider{display:inline-block;flex:none;width:1px;height:16px;margin:0 4px;background:var(--rule-soft)}
 
 /* The custom value: one more choice at rest ("Custom"), a field once
    it has focus, and in the accent while the test uses it. */

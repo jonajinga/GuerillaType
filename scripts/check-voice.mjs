@@ -252,7 +252,7 @@ console.log("\nC. the menus");
     ...s.groups.flatMap((g) => [...(g.label ? [[`group ${g.label}`, g.label]] : []), ...(g.rest ? [[`group ${g.rest}`, g.rest]] : []), ...g.items.map((i) => [`item ${i.label}`, i.label])])]);
   for (const i of nav.footer) items.push([`footer ${i.label}`, i.label]);
   chk(items.length >= 35, `the navigation's labels are read (${items.length})`);
-  for (const f of ["header", "tab-bar", "phone-menu"]) items.push([`${f}.njk`, templateCopy(read(`src/_includes/partials/nav/${f}.njk`))]);
+  for (const f of ["header", "tab-bar", "picture-menu"]) items.push([`${f}.njk`, templateCopy(read(`src/_includes/partials/nav/${f}.njk`))]);
   items.push(["site-footer.njk", templateCopy(read("src/_includes/partials/footer/site-footer.njk"))]);
   /* What nav.js writes beside the links and into their names. */
   const navJs = read("src/assets/js/nav.js");
@@ -293,7 +293,7 @@ console.log("\nG. the results card");
 console.log("\nH. every other page and template");
 {
   const done = new Set(["src/index.njk", "src/404.njk", "src/offline.njk",
-    "src/_includes/partials/nav/header.njk", "src/_includes/partials/nav/tab-bar.njk", "src/_includes/partials/nav/phone-menu.njk", "src/_includes/partials/footer/site-footer.njk",
+    "src/_includes/partials/nav/header.njk", "src/_includes/partials/nav/tab-bar.njk", "src/_includes/partials/nav/picture-menu.njk", "src/_includes/partials/footer/site-footer.njk",
     ...pageFiles("src/_includes/partials/practice/typing-shell.njk", read), "src/_includes/partials/practice/live-stats.njk", "src/_includes/partials/practice/live-keyboard.njk"]);
   const items = [];
   for (const p of pages) if (!done.has(p)) {

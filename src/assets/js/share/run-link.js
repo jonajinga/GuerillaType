@@ -109,7 +109,7 @@ export async function readRunLink(url, opts = {}) {
 /* The modes a viewer can type again, given the text. A lesson, a drill,
    a challenge and a game travel by id and their words are not in the
    link, so they are not here. */
-export const TYPEABLE = new Set(["time", "tape", "words", "zen", "adaptive", "quote", "idiom", "poem", "parable", "book", "custom", "wikipedia", "song", "rhyme", "twister", "selftalk", "fact"]);
+export const TYPEABLE = new Set(["time", "tape", "words", "zen", "adaptive", "letters", "quote", "idiom", "poem", "parable", "book", "custom", "wikipedia", "song", "rhyme", "twister", "selftalk", "fact"]);
 export const TIMED = new Set(["time", "tape"]);
 export const STANDARD_SECONDS = [15, 30, 60, 120];
 

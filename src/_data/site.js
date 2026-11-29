@@ -25,8 +25,9 @@ export default {
   umami: { enabled: true, src: "https://cloud.umami.is/script.js", websiteId: "8efaa08b-353c-4d0e-9e94-a8e7d5c7a9d9" },
   /* People online (functions/api/online.js, lib/online/count.js): the
      home page shows "12 people online" above the footer's links, from Umami's count
-     of visitors on the site now, and hides the line below `min`. */
-  online: { min: 5 },
+     of visitors on the site now, and hides the line below `min`. The owner chose any size
+     (November 24, 2026, F10), so `min` is 1: a real count of one or more shows. */
+  online: { min: 1 },
   cloudflare: { enabled: false, token: "" },
   /* How many runs the stats page's speed trend draws. Its heading, the
      site map and the guide name this number, and the chart reads it

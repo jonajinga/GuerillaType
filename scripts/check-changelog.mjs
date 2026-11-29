@@ -79,8 +79,10 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    mode, took themselves off with theirs (16 November 2026); 80, 83 and
    84 with theirs (17 November 2026). 89, built beside 90 (Webster's
    words and Dictionary mode), landed first with its entry, and none is
-   waiting now. */
-const WAITING = [];
+   waiting now. 201 and 202 (orders 223 and 224) are built on their own
+   branches beside 203, Friends and Discover (November 29, 2026); each
+   takes itself off with its entry. */
+const WAITING = [201, 202];
 
 /* Releases that never get a public entry: 77, the owner's desk designed
    again, is the owner's own tool, and the desk stays off the public site
@@ -93,8 +95,10 @@ const WAITING = [];
    texts (task/86-plays-row), released unnumbered. 109 is the desk's
    stats, the owner's own counts of the accounts, which stay off the
    public site with the rest of the desk, and 126 is the desk's
-   Planner, the owner's drafts of a post a day. */
-const NO_ENTRY = [77, 79, 85, 86, 109, 126];
+   Planner, the owner's drafts of a post a day. 190 is the desk made
+   again (Today, and Stats with how people use the site), the owner's own
+   page, never linked. */
+const NO_ENTRY = [77, 79, 85, 86, 109, 126, 190];
 
 /* Words of the machinery and of the work behind it. An entry says what a
    visitor sees and does; these belong in CHANGELOG.md. */

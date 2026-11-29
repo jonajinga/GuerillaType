@@ -26,7 +26,7 @@ main,section,article,.site-main,.site-footer{background:transparent}
 
 /* Icons are Lucide, placed by the inlineSvg shortcode: stroke in the
    color of the text around them, never shrunk by a flex row. */
-/* Release 196 (the owner, November 28, 2026): every Lucide icon is drawn at stroke 1.75, whatever its file says. */
+/* Release 204 (the owner, November 28, 2026): every Lucide icon is drawn at stroke 1.75, whatever its file says. */
 .icon{flex-shrink:0;stroke:currentColor;stroke-width:1.75}
 
 /* Inter carries the UI chrome: anything you press, type into, or read
@@ -104,7 +104,7 @@ sup{font-size:max(.55em, var(--fs-100));vertical-align:super;line-height:0;font-
 :root{--shadow-1:0 1px 2px rgba(0,0,0,.06);--shadow-2:0 10px 30px rgba(0,0,0,.10)}
 
 /* A link that leaves the site wears a small external-link icon after its
-   words (release 196, the owner, November 28, 2026). Lucide's
+   words (release 204, the owner, November 28, 2026). Lucide's
    external-link, drawn as a mask in the link's own color at stroke 1.75.
    The alternative text after the slash is what a screen reader adds to
    the link's name. Not on a link that is a picture, an icon or a

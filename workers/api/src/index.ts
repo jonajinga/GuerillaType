@@ -11,6 +11,7 @@ import * as lbHub from "./lb/hub.js";
 import * as lbStars from "./lb/stars.js";
 import * as invites from "./social/invites.js";
 import * as openDuels from "./social/open-duels.js";
+import * as discover from "./social/discover.js";
 import * as rating from "./lb/rating.js";
 import * as improved from "./lb/improved.js";
 import * as hour from "./lb/hour.js";
@@ -231,6 +232,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   // A friend invite's link preview (functions/f/[[code]].js): whose code.
   const invitePreview = match(pathname, "/friends/invite/:code/preview");
   if (invitePreview && m === "GET") return invites.previewInvite(request, env, invitePreview.code!);
+  // Discover (release 203). See src/social/discover.ts.
+  if (m === "GET" && pathname === "/friends/discover") return discover.list(request, env, ctx);
+  if (m === "GET" && pathname === "/friends/discover/pref") return discover.getPref(request, env, ctx);
+  if (m === "PUT" && pathname === "/friends/discover/pref") return discover.setPref(request, env, ctx);
   if (m === "GET" && pathname === "/friends/known") return invites.known(request, env, ctx);
   if (m === "PUT" && pathname === "/friends/known") return invites.setKnown(request, env, ctx);
   const friendAsk = match(pathname, "/friends/:handle/ask");
@@ -266,6 +271,12 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/duels/average") return duels.average(request, env, ctx);
   // Open duels (release 97), before /duels/:id. See src/social/open-duels.ts.
   if (m === "POST" && pathname === "/duels/open") return openDuels.make(request, env, ctx);
+  // The list of open duels (release 203), and List my open duels.
+  if (m === "GET" && pathname === "/duels/open") return openDuels.list(request, env, ctx);
+  if (m === "GET" && pathname === "/duels/listing") return openDuels.getListing(request, env, ctx);
+  if (m === "PUT" && pathname === "/duels/listing") return openDuels.setListing(request, env, ctx);
+  const openListed = match(pathname, "/duels/open/:code/listed");
+  if (openListed && m === "PUT") return openDuels.setListed(request, env, ctx, openListed.code!);
   const openRun = match(pathname, "/duels/open/:code/run");
   if (openRun && m === "POST") return openDuels.run(request, env, ctx, openRun.code!);
   const openDuel = match(pathname, "/duels/open/:code");
@@ -386,6 +397,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "POST" && pathname === "/trade/start") return tradingPost.start(request, env, ctx);
   if (m === "POST" && pathname === "/trade/earn") return tradingPost.earn(request, env, ctx);
   if (m === "POST" && pathname === "/trade/buy") return tradingPost.buy(request, env, ctx);
+  if (m === "POST" && pathname === "/trade/quarters") return tradingPost.buyQuarters(request, env, ctx);
+  if (m === "POST" && pathname === "/trade/sell") return tradingPost.sell(request, env, ctx);
   if (m === "POST" && pathname === "/trade/listings") return tradingPost.list(request, env, ctx);
   const tradeWithdraw = match(pathname, "/trade/listings/:id/withdraw");
   if (tradeWithdraw && m === "POST") return tradingPost.withdraw(request, env, ctx, tradeWithdraw.id!);

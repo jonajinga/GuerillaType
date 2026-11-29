@@ -5,9 +5,15 @@
    threads and the owner's notice are tested in
    workers/api/test/desk.test.ts.
 
+   Release 190 (the owner approved the design on November 28, 2026): Today
+   is the first place and opens by default, Write a post is a button above
+   the places, and Stats is a full-width page with a period and sections;
+   see O (Today) and N (Stats) below, and the places in A.
+
    Node only, on the source and the built site (_site):
-     A. The shape (D.1 A): the places (Messages, Board, Write a post), the
-        list and the open item, the places as quiet rows; the lists'
+     A. The shape (D.1 A, then 190): Write a post as a button, then the
+        places (Today, Messages, Board, Planner, Stats), the list and the
+        open item, the places as quiet rows; the lists'
         filters and sort are segmented switches on one line (.seg,
         role="group"); the figures of Stats and of a post are tiles
         (ap-tiles), and the title is the large title (ap-title).
@@ -150,8 +156,14 @@ console.log("## A. The shape (D.1 A)");
 {
   const [pl, li, it] = ["desk-places", "desk-list-pane", "desk-item-pane"].map(byId);
   chk(!!pl && !!li && !!it && pl.index < li.index && li.index < it.index, "the places, the list and the open item, in that order");
-  const places = text(inner(pl));
-  chk(places === "Messages Board Write a post Stats Planner", "the places are Messages, Board, Write a post, Stats (109) and Planner (126)", places);
+  const placeNames = within(pl).filter((t) => hasClass(t, "desk-place")).map((t) => text(inner(t)));
+  chk(placeNames.join(" ") === "Today Messages Board Planner Stats", "the places are Today, Messages, Board, Planner and Stats, in that order (release 190)", placeNames.join(" "));
+  const write = byId("desk-write");
+  chk(!!write && write.name === "a" && write.attrs.href === "#new" && hasClass(write, "btn") && text(inner(write)) === "Write a post" && !within(pl).some((t) => hasClass(t, "desk-place") && t.attrs["data-place"] === "new") && write.index < within(pl).find((t) => hasClass(t, "desk-place")).index,
+    "Write a post is a button above the places, not a place (release 190)");
+  const pick = byId("desk-placepick");
+  chk(!!pick && pick.name === "button" && pick.attrs["data-opens"] === "desk-places-sheet" && !!byId("desk-places-sheet") && within(byId("desk-places-sheet")).filter((t) => t.attrs["data-sheet-place"]).map((t) => t.attrs["data-sheet-place"]).join() === "today,messages,board,planner,stats",
+    "on a phone the places are one button that opens a list, Today first (no chips)");
   for (const id of ["desk-status-chips", "desk-board-sort", "desk-board-show"]) {
     const t = byId(id);
     chk(hasClass(t, "seg") && hasClass(t, "ap-seg") && t.attrs.role === "group", `${id} is a segmented switch (.seg, ap-seg, one line)`);
@@ -165,15 +177,20 @@ console.log("## A. The shape (D.1 A)");
   const head = TAGS.find((t) => !t.close && t.name === "header" && hasClass(t, "ap-title"));
   chk(!!head && within(head).some((t) => t.name === "h1" && t.attrs.id === "desk-title"), "the large title holds Desk (ap-title)");
   const placeRows = within(pl).filter((t) => hasClass(t, "desk-place"));
-  chk(hasClass(pl, "glist") && placeRows.length === 5 && placeRows.every((t) => hasClass(t, "glist__row")), "the places are quiet rows (glist)", placeRows.length);
-  for (const id of ["desk-figures", "desk-stats-figures"]) {
-    const t = byId(id);
+  chk(hasClass(byId("desk-places").parent || within(pl).find((t) => hasClass(t, "desk-places__list")), "glist") && placeRows.length === 5 && placeRows.every((t) => hasClass(t, "glist__row")), "the places are quiet rows (glist)", placeRows.length);
+  {
+    const t = byId("desk-figures");
     const tiles = within(t).filter((x) => hasClass(x, "ap-tile"));
-    chk(!!t && hasClass(t, "ap-tiles") && tiles.length === 4, `${id}: four tiles (ap-tiles)`, tiles.length);
+    chk(!!t && hasClass(t, "ap-tiles") && tiles.length === 4, "desk-figures: four tiles (ap-tiles)", tiles.length);
+    chk(hasClass(byId("desk-stats-figures"), "ap-tiles") && within(byId("desk-stats-figures")).every((x) => x === byId("desk-stats-figures")), "the stats' tiles are drawn at run time: none in the page");
   }
+  const todayShow = within(byId("desk-today-show")).filter((t) => t.attrs["data-show"]).map((t) => t.attrs["data-show"]);
+  chk(hasClass(byId("desk-today-show"), "seg") && hasClass(byId("desk-today-show"), "ap-seg") && byId("desk-today-show").attrs.role === "group" && todayShow.join() === "all,messages,posts" && text(inner(byId("desk-today-title"))) === "Needs you",
+    "Today: Needs you, with a three-part segmented control All, Messages and Posts", todayShow.join());
   const css = src("src/assets/css/partials/pages/desk.css");
   chk(/@media \(min-width:64rem\)\{[\s\S]*grid-template-columns:var\(--desk-places\) var\(--desk-list\)/.test(css), "three columns from 64rem");
-  chk(/\.desk-seg\{[^}]*grid-auto-flow:column[^}]*grid-auto-columns:minmax\(0,1fr\)/.test(css) && !/text-overflow:ellipsis/.test(css), "a choice is one line in equal parts across the list, and nothing on the desk ends in an ellipsis (owner, 16 November 2026)");
+  chk(/\.desk-seg\{[^}]*grid-auto-flow:column[^}]*grid-auto-columns:minmax\(0,1fr\)/.test(css) && !/\.desk-seg[^{]*\{[^}]*text-overflow/.test(css), "a choice is one line in equal parts across the list, whole (owner, 16 November 2026); a row, a tile and a bar's name are one line, cut with an ellipsis if they must be (owner, 28 November 2026)");
+  chk(/\.desk-row__title,\.desk-row__sub\{[^}]*white-space:nowrap/.test(css) && /\.desk-hbar__name\{[^}]*white-space:nowrap/.test(css) && /\.desk-stats \.ap-tile dt[^{]*\{[^}]*white-space:nowrap/.test(css), "rows, bars and tiles keep one line");
 }
 
 /* ================================================================ B */
@@ -277,16 +294,20 @@ console.log("\n## I. Stats (release 109)");
 {
   const view = byId("desk-stats-view");
   chk(!!view && "hidden" in view.attrs && within(byId("desk-cols")).includes(view), "a section of its own in the desk's columns, hidden until the service answers");
-  const figs = within(byId("desk-stats-figures")).filter((t) => t.name === "dt").map((t) => own(t));
-  chk(figs.join("|") === "Accounts|Active in 24 hours|Active in 7 days|Active in 30 days", "four figures: Accounts and the active accounts by day, week and month", figs.join("|"));
-  const dds = within(byId("desk-stats-figures")).filter((t) => t.name === "dd");
-  chk(dds.length === 4 && dds.every((t) => own(t) === ""), "and no number in the page itself");
-  chk(!!byId("desk-joined-chart") && !!byId("desk-totals") && !!byId("desk-newest"), "the chart of new accounts, the totals and the newest accounts");
+  const secs = within(view).filter((t) => t.name === "section" && /^desk-s-/.test(t.attrs.id || "")).map((t) => t.attrs.id);
+  chk(secs.join() === "desk-s-accounts,desk-s-activity,desk-s-back,desk-s-first,desk-s-features,desk-s-signin,desk-s-off,desk-s-competing,desk-s-together,desk-s-newest",
+    "the sections, in the design's order: Accounts, Activity, Do they come back?, First week, Features used, How people sign in, Switches turned off, Competing, Together, Newest accounts (release 190)", secs.join());
+  const per = within(byId("desk-stats-period")).filter((t) => t.attrs["data-days"]).map((t) => `${t.attrs["data-days"]}:${text(inner(t))}`);
+  chk(hasClass(byId("desk-stats-period"), "seg") && byId("desk-stats-period").attrs.role === "group" && per.join() === "7:7 days,30:30 days,90:90 days,365:Year", "a period switch: 7 days, 30 days, 90 days, Year", per.join());
+  chk(!!byId("desk-joined-chart") && !!byId("desk-active-chart") && !!byId("desk-cohort") && !!byId("desk-newest"), "the charts (new accounts, active accounts), the cohort table and the newest accounts");
   chk(!/email|@/i.test(text(inner(view))), "the section names no email");
-  const ins = src("workers/api/src/messages/insights.ts");
+  const ins = src("workers/api/src/messages/insights.ts") + "\n" + src("workers/api/src/messages/insights-use.ts");
   const code = ins.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
   chk(/await requireOwner\(request, env, ctx\)/.test(code) && /pathname === "\/desk\/insights"\) return deskInsights\(/.test(src("workers/api/src/index.ts")), "GET /desk/insights answers the owner alone (requireOwner, 404 to anyone else)");
-  chk(!/email|identities|provider/i.test(code), "and reads no email or provider's id");
+  /* Release 190 counts the ways in by the provider's name (identities.provider), as a number
+     of accounts: never an address or a provider's id (the owner approved the design on 28 November 2026). */
+  chk(!/provider_user_id|\bu\.email\b|\bemail\s*(,|\bFROM\b)|SELECT\s+email/i.test(code), "and reads no email or provider's id: only a provider's name, counted");
+  chk(!existsSync(join(ROOT, "src/changelog/release-190.md")) && /const NO_ENTRY = \[[^\]]*\b190\b/.test(src("scripts/check-changelog.mjs")) && /## Release 190\b/.test(src("CHANGELOG.md")), "release 190: no public What's new entry (the desk stays off the public site), and CHANGELOG.md records it");
   chk(!existsSync(join(ROOT, "src/changelog/release-109.md")) && /const NO_ENTRY = \[[^\]]*\b109\b/.test(src("scripts/check-changelog.mjs")), "no public What's new entry for 109, by check-changelog's NO_ENTRY (the desk stays off the public site)");
   chk(/## Release 109\b/.test(src("CHANGELOG.md")), "CHANGELOG.md records release 109");
   const insJs = js.slice(js.indexOf("---- stats"), js.indexOf("---- the address"));
@@ -367,6 +388,8 @@ if (!MSG_API) die("/desk/ names no account service (data-messages-api).");
 const browser = await chromium.launch();
 const errors = [];
 const DAY = 86400000;
+/* With SHOTS set, the pages are drawn dark at twice the size, for the screenshots. */
+const SHOT_LOOK = process.env.SHOTS ? { colorScheme: "dark", deviceScaleFactor: 2 } : {};
 const iso = (ms) => new Date(Date.now() - ms).toISOString();
 
 /* A stand-in service that answers as the owner, and keeps what is sent. */
@@ -378,24 +401,43 @@ function standIn() {
       { id: "msgBBBBBBBB2", ref: "M-4817", topic: "idea", title: "Dictation more slowly", status: "open", at: iso(5 * 3600000), updated: iso(5 * 3600000), fields: { idea: "Dictation more slowly." }, posts: [], left: 5, handle: null, unread: false, archived: false, security: false },
     ],
     posts: [
-      { n: 14, board: "ideas", title: "Dvorak lessons", summary: "Lessons for the Dvorak layout.", status: "planned", labels: ["lessons"], response: "", changelog: null, at: iso(21 * DAY), updated: iso(DAY), votes: 34, asks: 12, followers: 3, size: "medium", estimate: "2026-12", estimatePassed: false, message: null, archived: false, askMessages: [], updates: [{ at: iso(2 * DAY), status: "planned", body: null }] },
-      { n: 15, board: "problems", title: "Caret jumps in Zen mode", summary: "It jumps.", status: "building", labels: [], response: "", changelog: null, at: iso(9 * DAY), updated: iso(DAY), votes: 21, asks: 3, followers: 0, size: "small", estimate: "2026-01", estimatePassed: true, message: null, archived: false, askMessages: [], updates: [] },
-      { n: 16, board: "type", title: "More sea shanties", summary: "Shanties.", status: "review", labels: [], response: "", changelog: null, at: iso(40 * DAY), updated: iso(DAY), votes: 3, asks: 0, followers: 0, size: null, estimate: null, estimatePassed: false, message: null, archived: false, askMessages: [], updates: [] },
+      { n: 14, board: "ideas", title: "Dvorak lessons", summary: "Lessons for the Dvorak layout.", status: "planned", labels: ["lessons"], response: "", changelog: null, at: iso(21 * DAY), updated: iso(DAY), votes: 34, asks: 12, responded: false, followers: 3, size: "medium", estimate: "2026-12", estimatePassed: false, message: null, archived: false, askMessages: [], updates: [{ at: iso(2 * DAY), status: "planned", body: null }] },
+      { n: 15, board: "problems", title: "Caret jumps in Zen mode", summary: "It jumps.", status: "building", labels: [], response: "", changelog: null, at: iso(9 * DAY), updated: iso(DAY), votes: 21, asks: 3, responded: true, followers: 0, size: "small", estimate: "2026-01", estimatePassed: true, message: null, archived: false, askMessages: [], updates: [] },
+      { n: 16, board: "type", title: "More sea shanties", summary: "Shanties.", status: "review", labels: [], response: "", changelog: null, at: iso(40 * DAY), updated: iso(DAY), votes: 3, asks: 0, responded: false, followers: 0, size: null, estimate: null, estimatePassed: false, message: null, archived: false, askMessages: [], updates: [] },
     ],
   };
-  /* GET /desk/insights, as the service answers it (release 109). */
+  /* GET /desk/insights, as the service answers it (release 109, and 190's fields). */
   const today = new Date();
-  s.stats = {
+  const dayStr = (n) => new Date(today.getTime() - n * DAY).toISOString().slice(0, 10);
+  const mondayOf = (ms) => new Date(ms - ((new Date(ms).getUTCDay() + 6) % 7) * DAY).toISOString().slice(0, 10);
+  const statsFor = (days) => ({
     at: today.toISOString(),
+    days,
     accounts: 1234,
-    joined: Array.from({ length: 30 }, (_, i) => ({ day: new Date(today.getTime() - (29 - i) * DAY).toISOString().slice(0, 10), n: i === 27 ? 17 : i % 5 })),
+    joined: Array.from({ length: days }, (_, i) => ({ day: dayStr(days - 1 - i), n: i === days - 3 ? 17 : i % 5 })),
     active: { day: 87, week: 412, month: 905 },
-    totals: { runs: 5678, duels: 41, openDuels: 9, groups: 23, invitesUsed: 31, pushDevices: 12, boardVotes: 345, inbox: { race: 1100, reactions: 210, runs: 98, duels: 77, suggestions: 15, posts: 1150, boards: 8 } },
+    activePeriod: 1000 + days,
+    accountsMore: { newDay: 7, newWeek: 31, newPeriod: 96, publicPage: 1102, notifying: 388 },
+    totals: { runs: 5678, duels: 41, openDuels: 9, groups: 23, invitesUsed: 31, pushDevices: 12, boardVotes: 345, leagues: 402, inbox: { race: 1100, reactions: 210, runs: 98, duels: 77, suggestions: 15, posts: 1150, boards: 8 } },
+    retention: {
+      daily: Array.from({ length: 90 }, (_, i) => ({ day: dayStr(89 - i), n: 100 + (i % 17) * 5 })),
+      weekly: Array.from({ length: 13 }, (_, i) => ({ week: mondayOf(today.getTime() - (12 - i) * 7 * DAY), n: 400 + i * 10 })),
+      back: { nextDay: { n: 120, share: 0.38 }, week: { n: 100, share: 0.52 }, after30: { n: 80, share: 0.073 } },
+      daysPerWeek: 2.4,
+      cohorts: Array.from({ length: 8 }, (_, i) => ({ week: mondayOf(today.getTime() - (7 - i) * 7 * DAY), n: i === 3 ? 0 : 40 + i, shares: Array.from({ length: 8 }, (_, k) => (k > 7 - i ? null : k === 0 ? 1 : Math.max(0.05, 0.5 - k * 0.06))) })),
+    },
+    firstWeek: { days: Math.min(days, 30), n: 200, items: [{ key: "run", n: 82 }, { key: "friend", n: 44 }, { key: "camp", n: 28 }, { key: "duel", n: 22 }, { key: "notifications", n: 18 }, { key: "vote", n: 10 }] },
+    features: { days: Math.min(days, 30), n: 800, items: [{ key: "boards", n: 384 }, { key: "friends", n: 232 }, { key: "duels", n: 144 }, { key: "camps", n: 128 }, { key: "trading", n: 56 }, { key: "votes", n: 70 }] },
+    signIn: { google: 714, github: 136, link: 296, passkey: 86 },
+    off: { optOuts: { public_page: 111, rating: 74, known: 30, leagues: 49, boards: 49, camp_totals: 12 }, inbox: { race: 134, reactions: 20, runs: 10, duels: 8, suggestions: 3, posts: 80, boards: 2 } },
+    together: { friendships: 1920, camps: 88, trades: 131, votes: 2406 },
     newest: [
       { handle: "BraveFinch", joined: iso(DAY).slice(0, 10), synced: iso(2 * 3600000) },
       { handle: "QuietOtter", joined: iso(3 * DAY).slice(0, 10), synced: null },
     ],
-  };
+  });
+  s.stats = statsFor(30);
+  s.statsFor = statsFor;
   const full = (p) => ({ ...p, plan: { size: p.size, notes: p.notes || "", estimate: p.estimate, estimatePassed: p.estimatePassed } });
   s.plan = {};
   const planned = (d) => {
@@ -416,7 +458,12 @@ function standIn() {
     let x;
     if (p === "/auth/me") return ok({ user: s.notOwner ? { id: "other-2", handle: "Other-002" } : { id: "owner-1", handle: "Owner-001" } });
     if (s.notOwner && p.startsWith("/desk/")) return no();
-    if (p === "/desk/insights") return ok(s.stats);
+    if (p === "/desk/insights") {
+      const d = Number(u.searchParams.get("days") || 30);
+      if (s.asked) s.asked.push(d);
+      if (s.noMore) { const { accountsMore, firstWeek, features, signIn, off, together, retention, activePeriod, ...old } = statsFor(d); return ok(old); }
+      return ok(d === 30 ? s.stats : statsFor(d));
+    }
     if (p === "/desk/count") return ok({ unread: s.messages.filter((q) => q.unread && !q.archived).length, open: 2 });
     if (p === "/desk/messages") {
       const st = u.searchParams.get("status") || "active";
@@ -446,7 +493,8 @@ function standIn() {
     /* The Planner (release 126), as the service answers it: the real
        drafts, with what was saved here. */
     if (p === "/desk/planner") {
-      const from = u.searchParams.get("from"), n = Number(u.searchParams.get("days") || 7);
+      /* Today asks for this week from its Monday on the real date; pinned, the answer is the week of the stand-in's own today. */
+      const from = s.pinWeek || u.searchParams.get("from"), n = Number(u.searchParams.get("days") || 7);
       const to = new Date(Date.parse(`${from}T00:00:00Z`) + (n - 1) * DAY).toISOString().slice(0, 10);
       return ok({ today: "2026-12-03", from, days: n, first: DRAFTS[0].day, last: DRAFTS[DRAFTS.length - 1].day, drafts: DRAFTS.filter((d) => d.day >= from && d.day <= to).map(planned) });
     }
@@ -478,7 +526,7 @@ try {
   p.on("pageerror", (e) => errors.push(`desk: ${String(e).slice(0, 200)}`));
   const s = standIn();
   await p.route(`${MSG_API}/**`, s.handle);
-  await onDesk(p);
+  await onDesk(p, "#messages");
   await p.waitForFunction(() => document.querySelectorAll("#desk-list a.desk-row").length === 2, null, { timeout: 8000 }).catch(() => {});
   const [a, b, c] = [await box(p, "#desk-places"), await box(p, "#desk-list-pane"), await box(p, "#desk-item-pane")];
   chk(a.x < b.x && b.x < c.x && Math.abs(a.y - b.y) < 4 && Math.abs(b.y - c.y) < 20 && c.w > 400, "the places, the list and the open item side by side", JSON.stringify([a, b, c]));
@@ -585,7 +633,7 @@ try {
 
   /* ---------------------------------------------------------------- W */
   console.log("\n## W. Write a post, with its card");
-  await p.click('.desk-place[data-place="new"]');
+  await p.click("#desk-write");
   await p.waitForFunction(() => !document.getElementById("desk-preview").hidden, null, { timeout: 5000 });
   await p.fill("#desk-post-title", "A speed graph for each lesson");
   await p.fill("#desk-post-summary", "See how fast you typed each stage.");
@@ -601,7 +649,7 @@ try {
   q.on("pageerror", (e) => errors.push(`phone: ${String(e).slice(0, 200)}`));
   const s2 = standIn();
   await q.route(`${MSG_API}/**`, s2.handle);
-  await onDesk(q);
+  await onDesk(q, "#messages");
   await q.waitForFunction(() => document.querySelectorAll("#desk-list a.desk-row").length === 2, null, { timeout: 8000 }).catch(() => {});
   const lineOf = (sel) => q.$$eval(`${sel} > *`, (cs) => [...new Set(cs.map((c) => Math.round(c.getBoundingClientRect().top)))].length);
   chk(await q.isVisible("#desk-list-pane") && !(await q.isVisible("#desk-item-pane")), "the list alone");
@@ -638,42 +686,199 @@ try {
   chk(bar.y + bar.h <= 844 && bar.y > 400, "the Save bar stays at the foot, clear of the tab bar", JSON.stringify(bar));
   await pc.close();
 
+  /* ---------------------------------------------------------------- O */
+  console.log("\n## O. Today: what needs the owner, in one list (release 190)");
+  /* How many lines a run of text takes, as the rects of its words say. */
+  const LINES = `(e) => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); const tops = new Set(); for (let n = w.nextNode(); n; n = w.nextNode()) { if (!n.textContent.trim() || (n.parentElement && n.parentElement.closest(".visually-hidden"))) continue; const r = document.createRange(); r.selectNodeContents(n); for (const x of r.getClientRects()) tops.add(Math.round(x.top / 3)); } return tops.size; }`;
+  for (const [w, hgt] of [[1440, 900], [390, 844]]) {
+    const tc = await browser.newContext({ viewport: { width: w, height: hgt }, serviceWorkers: "block", hasTouch: w < 500, ...SHOT_LOOK });
+    const t = await tc.newPage();
+    t.on("pageerror", (e) => errors.push(`today ${w}: ${String(e).slice(0, 200)}`));
+    const st = standIn();
+    st.pinWeek = "2026-11-30";
+    await t.route(`${MSG_API}/**`, st.handle);
+    await onDesk(t);
+    await t.waitForFunction(() => document.querySelectorAll("#desk-today-list a.desk-row").length >= 1, null, { timeout: 8000 }).catch(() => {});
+    const got = await t.evaluate(`(() => {
+      const lines = ${LINES};
+      const rows = [...document.querySelectorAll("#desk-today-list a.desk-row")].map((a) => ({
+        href: a.getAttribute("href"), title: a.querySelector(".desk-row__title").textContent, sub: a.querySelector(".desk-row__sub").textContent,
+        age: (a.querySelector(".desk-row__age") || {}).textContent || "", h: a.getBoundingClientRect().height,
+        one: lines(a.querySelector(".desk-row__title")) === 1 && lines(a.querySelector(".desk-row__sub")) === 1,
+      }));
+      return {
+        title: document.getElementById("desk-today-title").textContent,
+        place: document.querySelector(".desk-page").dataset.place,
+        hash: location.hash,
+        shown: !document.getElementById("desk-today-view").hidden,
+        rows,
+        seg: [...document.querySelectorAll("#desk-today-show [data-show]")].map((b) => b.textContent.trim() + ":" + b.getAttribute("aria-pressed")),
+        counts: Object.fromEntries([...document.querySelectorAll("#desk-places [data-count]")].map((e) => [e.dataset.count, e.textContent])),
+        wide: document.documentElement.scrollWidth <= window.innerWidth,
+      };
+    })()`);
+    chk(got.shown && got.place === "today" && got.title === "Needs you", `${w}: the desk opens on Today, Needs you`, JSON.stringify([got.place, got.title]));
+    const kinds = got.rows.map((r) => r.sub.split(",")[0]);
+    chk(got.rows.length === 6 && kinds.filter((k) => k === "Message").length === 1 && kinds.filter((k) => k === "Post").length === 2 && kinds.filter((k) => k === "Planner").length === 3,
+      `${w}: one new message, the two posts with votes and no response, and three planner days up to today`, JSON.stringify(got.rows.map((r) => r.sub)));
+    chk(got.rows.some((r) => r.href === "#today/msgAAAAAAAA1" && r.sub === "Message, Problem, M-4821" && r.age === "2 h") && got.rows.some((r) => r.href === "#today/post=14" && r.sub === "Post, 34 votes, no response") && !got.rows.some((r) => r.href === "#today/post=15") && !got.rows.some((r) => r.href === "#today/msgBBBBBBBB2"),
+      `${w}: each row says its kind and how long it has waited; a read message and a post with a response are not there`, JSON.stringify(got.rows.map((r) => [r.href, r.sub, r.age])));
+    chk(got.rows.findIndex((r) => r.href === "#today/post=14") < got.rows.findIndex((r) => r.href === "#today/post=16"), `${w}: the post that has waited less comes first`);
+    chk(got.seg.join("|") === "All6:true|Messages1:false|Posts5:false", `${w}: All | Messages | Posts, each with its count`, got.seg.join("|"));
+    chk(got.counts.today === "6" && got.counts.messages === "1 new" && got.counts.board === "3" && got.counts.planner === "3", `${w}: each place shows its count`, JSON.stringify(got.counts));
+    chk(got.rows.every((r) => r.one && r.h >= 44), `${w}: every row is one line and at least 44 px`, JSON.stringify(got.rows.filter((r) => !r.one || r.h < 44).map((r) => [r.title, r.h])));
+    chk(got.wide, `${w}: the page never scrolls sideways`);
+    const lone = await t.evaluate(`(() => { const lines = ${LINES}; return [...document.querySelectorAll(".desk-cols button, .desk-cols a.btn, .desk-cols .glist__row:not([hidden]), .desk-cols .seg__opt")].filter((e) => e.getClientRects().length).filter((e) => lines(e) !== 1).map((e) => e.id || e.textContent.trim()); })()`);
+    chk(!lone.length, `${w}: every control and place is one line`, lone.join(", "));
+    const small = await t.evaluate(`[...document.querySelectorAll(".desk-cols button, .desk-cols a.btn, .desk-cols .glist__row, .desk-cols .seg__opt")].filter((e) => e.getClientRects().length && e.getBoundingClientRect().height < 44).map((e) => e.id || e.textContent.trim())`);
+    chk(!small.length, `${w}: every target is 44 px`, small.join(", "));
+    await t.click('#desk-today-show [data-show="messages"]');
+    chk((await t.$$("#desk-today-list a.desk-row")).length === 1, `${w}: Messages shows the message alone`);
+    await t.click('#desk-today-show [data-show="posts"]');
+    chk((await t.$$("#desk-today-list a.desk-row")).length === 5, `${w}: Posts shows the posts and the planner days`);
+    await t.click('#desk-today-show [data-show="all"]');
+    if (w >= 1000) {
+      const rail = await t.evaluate(`(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); const first = document.querySelector('.desk-place[data-place="today"]').getBoundingClientRect(); return { writeAbove: r("desk-write").bottom <= first.top, pick: getComputedStyle(document.getElementById("desk-placepick")).display }; })()`);
+      chk(rail.writeAbove && rail.pick === "none", `${w}: Write a post is a button above the places`, JSON.stringify(rail));
+      if (process.env.SHOTS) await t.screenshot({ path: `${process.env.SHOTS}/desk-today-${w}.png` });
+    } else {
+      const ph = await t.evaluate(`(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); const w = r("desk-write"), p = r("desk-placepick"); return { sameLine: Math.abs(w.top - p.top) < 2, list: getComputedStyle(document.querySelector(".desk-places__list")).display, name: document.getElementById("desk-placepick-name").textContent, n: document.getElementById("desk-placepick-n").textContent, right: p.right <= window.innerWidth }; })()`);
+      chk(ph.sameLine && ph.list === "none" && ph.name === "Today" && ph.n === "6" && ph.right, `${w}: the places are one line, Write a post and a button naming Today`, JSON.stringify(ph));
+      await t.click("#desk-placepick");
+      await t.waitForSelector("#desk-places-sheet[open]", { timeout: 5000 });
+      const sheet = await t.$$eval("#desk-places-sheet a.glist__row", (as) => as.map((a) => [...a.querySelectorAll("span")].map((x) => x.textContent.trim()).filter(Boolean).join(" ")));
+      chk(sheet.join("|") === "Today 6|Messages 1 new|Board 3|Planner 3|Stats", `${w}: the list holds Today first, then the others, each with its count`, sheet.join("|"));
+      await t.click('#desk-places-sheet a[data-sheet-place="messages"]');
+      await t.waitForFunction(() => location.hash === "#messages" && document.getElementById("desk-placepick-name").textContent === "Messages" && !document.getElementById("desk-places-sheet").open, null, { timeout: 5000 }).catch(() => {});
+      chk((await t.evaluate("document.getElementById('desk-placepick-name').textContent")) === "Messages" && !(await t.isVisible("#desk-places-sheet")), `${w}: choosing Messages closes the list and names it`);
+      await t.goto(BASE + "/desk/#today", { waitUntil: "load" });
+      await t.waitForFunction(() => document.querySelectorAll("#desk-today-list a.desk-row").length === 6, null, { timeout: 8000 }).catch(() => {});
+      if (process.env.SHOTS) await t.screenshot({ path: `${process.env.SHOTS}/desk-today-${w}.png` });
+    }
+    // A message opens in place; Today stays the place, and it leaves the list once read.
+    await t.click('#desk-today-list a.desk-row[href="#today/msgAAAAAAAA1"]');
+    await t.waitForFunction(() => document.getElementById("desk-thread").dataset.id === "msgAAAAAAAA1" && !document.getElementById("desk-thread").hidden, null, { timeout: 8000 });
+    const open = await t.evaluate(`({ place: document.querySelector(".desk-page").dataset.place, current: document.querySelector('.desk-place[data-place="today"]').getAttribute("aria-current"), back: document.getElementById("desk-back").getAttribute("href"), backText: document.getElementById("desk-back").textContent.trim(), listShown: !!document.getElementById("desk-list-pane").offsetParent })`);
+    chk(open.place === "today" && open.current === "page" && open.back === "#today" && open.backText === "Today", `${w}: a message opens in the third column and Today stays the place, with Back to Today`, JSON.stringify(open));
+    if (w >= 1000) chk(open.listShown, `${w}: with the list still beside it`);
+    await t.waitForFunction(() => document.querySelectorAll("#desk-today-list a.desk-row").length === 5, null, { timeout: 5000 }).catch(() => {});
+    chk((await t.$$("#desk-today-list a.desk-row")).length === 5 && (await t.textContent('#desk-places [data-count="today"]')) === "5", `${w}: once read it leaves the list, and the count drops`);
+    // A post opens the same way.
+    if (w < 500) {
+      await t.click("#desk-back");
+      await t.waitForFunction(() => document.querySelector(".desk-page").dataset.screen === "list", null, { timeout: 5000 });
+    }
+    await t.click('#desk-today-list a.desk-row[href="#today/post=14"]');
+    await t.waitForFunction(() => document.getElementById("desk-post-view").dataset.n === "14" && !document.getElementById("desk-post-view").hidden, null, { timeout: 8000 });
+    const post = await t.evaluate(`({ place: document.querySelector(".desk-page").dataset.place, back: document.getElementById("desk-back").getAttribute("href") })`);
+    chk(post.place === "today" && post.back === "#today", `${w}: a post opens the same way`, JSON.stringify(post));
+    if (w < 500) {
+      await t.click("#desk-back");
+      await t.waitForFunction(() => document.querySelector(".desk-page").dataset.screen === "list" && document.querySelector(".desk-page").dataset.place === "today", null, { timeout: 5000 }).catch(() => {});
+      chk(await t.isVisible("#desk-today-list"), `${w}: Back returns to Today's list`);
+    }
+    // A planner row opens the planner at its day.
+    await t.goto(BASE + "/desk/#today", { waitUntil: "load" });
+    await t.waitForFunction(() => document.querySelectorAll("#desk-today-list a.desk-row").length >= 5, null, { timeout: 8000 }).catch(() => {});
+    await t.click('#desk-today-list a.desk-row[href="#planner=2026-12-02"]');
+    await t.waitForFunction(() => !document.getElementById("desk-planner-view").hidden, null, { timeout: 8000 }).catch(() => {});
+    chk(new URL(t.url()).hash === "#planner=2026-12-02" && (await t.isVisible("#desk-planner-view")), `${w}: a planner row opens the planner at its day`);
+    await tc.close();
+  }
+  {
+    // An older service, with no `responded` and nothing else new: Today shows what it can, Stats shows what it has.
+    const oc = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block" });
+    const o = await oc.newPage();
+    o.on("pageerror", (e) => errors.push(`today old: ${String(e).slice(0, 200)}`));
+    const so = standIn();
+    so.posts.forEach((q) => delete q.responded);
+    so.noMore = true;
+    await o.route(`${MSG_API}/**`, so.handle);
+    await onDesk(o);
+    await o.waitForFunction(() => document.querySelectorAll("#desk-today-list a.desk-row").length >= 1, null, { timeout: 8000 }).catch(() => {});
+    chk((await o.$$eval("#desk-today-list a.desk-row", (as) => as.map((a) => a.getAttribute("href")))).join() === "#today/msgAAAAAAAA1", "a service that does not say which posts have a response shows no post under Needs you");
+    await o.goto(BASE + "/desk/#stats", { waitUntil: "load" });
+    await o.waitForFunction(() => document.getElementById("desk-ins-accounts") && document.getElementById("desk-ins-accounts").textContent !== "", null, { timeout: 8000 }).catch(() => {});
+    const vis = await o.evaluate(`[...document.querySelectorAll("#desk-stats-view > section[id^=desk-s-]")].filter((e) => !e.hidden).map((e) => e.id)`);
+    chk(vis.join() === "desk-s-accounts,desk-s-activity,desk-s-competing,desk-s-together,desk-s-newest", "a section the service sends nothing for is not shown", vis.join());
+    await oc.close();
+  }
+
   /* ---------------------------------------------------------------- N */
-  console.log("\n## N. Stats: the service's numbers, for the owner alone");
+  console.log("\n## N. Stats: the service's numbers, for the owner alone (release 190)");
   for (const [w, h] of [[1440, 900], [390, 844]]) {
-    const nc = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });
+    const nc = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block", ...SHOT_LOOK });
     const n = await nc.newPage();
     n.on("pageerror", (e) => errors.push(`stats ${w}: ${String(e).slice(0, 200)}`));
     const sn = standIn();
+    sn.asked = [];
     await n.route(`${MSG_API}/**`, sn.handle);
     await onDesk(n, "#stats");
-    await n.waitForFunction(() => !document.getElementById("desk-stats-view").hidden && document.getElementById("desk-ins-accounts").textContent !== "", null, { timeout: 8000 }).catch(() => {});
-    const got = await n.evaluate(() => {
+    await n.waitForFunction(() => !document.getElementById("desk-stats-view").hidden && document.getElementById("desk-ins-accounts") && document.getElementById("desk-ins-accounts").textContent !== "", null, { timeout: 8000 }).catch(() => {});
+    const snap = () => n.evaluate(`(() => {
+      const lines = ${LINES};
       const t = (id) => document.getElementById(id).textContent.trim();
       const v = document.getElementById("desk-stats-view");
+      const tiles = (id) => Object.fromEntries([...document.querySelectorAll("#" + id + " > div")].map((d) => [d.querySelector("dt").textContent, d.querySelector("dd").textContent]));
+      const bars = (id) => [...document.querySelectorAll("#" + id + " .desk-hbar")].map((b) => b.querySelector(".desk-hbar__name").textContent + "=" + b.querySelector(".desk-hbar__n").textContent);
+      const cut = [...v.querySelectorAll(".ap-tile dt, .ap-tile dd, .desk-hbar__name, .desk-hbar__n, .seg__opt, .desk-block__title, .desk-sub, .desk-row__title")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim());
+      const wrapped = [...v.querySelectorAll(".ap-tile dt, .ap-tile dd, .desk-hbar__name, .desk-hbar__n, .seg__opt, .desk-block__title, .desk-sub, .desk-cohort th, .desk-cohort td, .desk-legend span")].filter((e) => e.getClientRects().length && lines(e) > 1).map((e) => e.textContent.trim());
+      const small = [...v.querySelectorAll("button, a.btn")].filter((e) => e.getBoundingClientRect().height < 44).map((e) => e.textContent.trim());
       return {
         shown: !!v.offsetParent || v.getClientRects().length > 0,
-        figs: ["desk-ins-accounts", "desk-ins-day", "desk-ins-week", "desk-ins-month"].map(t),
-        bars: document.querySelectorAll("#desk-joined-chart .desk-bars__bar").length,
-        days: document.querySelectorAll("#desk-joined-chart title").length,
+        sections: [...v.querySelectorAll(":scope > section[id^=desk-s-]")].filter((e) => !e.hidden).map((e) => e.id.replace("desk-s-", "")),
+        accounts: tiles("desk-stats-figures"), activity: tiles("desk-activity-figures"), back: tiles("desk-back-figures"),
+        competing: tiles("desk-competing"), together: tiles("desk-together"),
+        first: bars("desk-first"), features: bars("desk-features"), signin: bars("desk-signin"), off: bars("desk-off"),
+        joinedTitles: document.querySelectorAll("#desk-joined-chart title").length,
+        joinedBars: document.querySelectorAll("#desk-joined-chart .desk-bars__bar").length,
         sum: t("desk-joined-sum"),
-        totals: [...document.querySelectorAll("#desk-totals > div")].map((d) => `${d.querySelector("dt").textContent}=${d.querySelector("dd").textContent}`),
+        lineDays: document.querySelectorAll("#desk-active-chart .desk-lines__day").length, lineWeeks: document.querySelectorAll("#desk-active-chart .desk-lines__week").length,
+        dots: document.querySelectorAll("#desk-active-chart .desk-lines__dot").length,
+        cohortRows: [...document.querySelectorAll("#desk-cohort tbody tr")].map((r) => [...r.children].map((c) => c.textContent).join(",")),
         newest: [...document.querySelectorAll("#desk-newest .desk-person")].map((li) => li.textContent),
+        pressed: [...document.querySelectorAll("#desk-stats-period [data-days]")].filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.dataset.days),
         text: v.textContent,
         current: document.querySelector('.desk-place[data-place="stats"]').getAttribute("aria-current"),
         others: ["desk-list-pane", "desk-item-pane"].map((id) => getComputedStyle(document.getElementById(id)).display),
         wide: document.documentElement.scrollWidth <= window.innerWidth,
+        cut, wrapped, small,
       };
-    });
+    })()`);
+    const got = await snap();
     chk(got.shown && got.current === "page" && got.others.every((d) => d === "none"), `${w}: Stats is the place shown, in place of the list and the item`, JSON.stringify([got.current, got.others]));
-    chk(got.figs.join("|") === "1,234|87|412|905", `${w}: the four figures are the service's`, got.figs.join("|"));
+    chk(got.sections.join() === "accounts,activity,back,first,features,signin,off,competing,together,newest", `${w}: every section the service sends is shown, in the design's order`, got.sections.join());
+    chk(got.pressed.join() === "30", `${w}: 30 days is the period to start with`);
+    chk(got.accounts.Accounts === "1,234" && got.accounts["New today"] === "7" && got.accounts["New in 7 days"] === "31" && got.accounts["New in 30 days"] === "96" && got.accounts["With a public page"] === "1,102" && got.accounts["Notifications on"] === "388", `${w}: Accounts, from the service`, JSON.stringify(got.accounts));
+    chk(got.activity["Active in 24 hours"] === "87" && got.activity["Active in 7 days"] === "412" && got.activity["Active in 30 days"] === "905" && got.activity["Today, of the month"] === "9.6%", `${w}: Activity: the three windows, and today's share of the month`, JSON.stringify(got.activity));
     const sum = sn.stats.joined.reduce((a, d) => a + d.n, 0);
-    chk(got.days === 30 && got.bars === sn.stats.joined.filter((d) => d.n > 0).length && got.sum.startsWith(`${sum} new in the last 30 days, the most 17 on `), `${w}: a bar for each day with new accounts, and the line that says them`, JSON.stringify([got.days, got.bars, got.sum]));
-    chk(got.totals.length === 14 && got.totals.includes("Ranked runs, this week and the four before=5,678") && got.totals.includes("Votes on board posts=345") && got.totals.includes("Inbox switch on: Posts you follow=1,150"), `${w}: the totals, each from the answer`, got.totals.join(" | "));
+    chk(got.joinedTitles === 30 && got.joinedBars === sn.stats.joined.filter((d) => d.n > 0).length && got.sum.startsWith(`${sum} new in the last 30 days, the most 17 on `), `${w}: a bar for each day with new accounts, and the line that says them`, JSON.stringify([got.joinedTitles, got.joinedBars, got.sum]));
+    chk(got.lineDays === 1 && got.lineWeeks === 1 && got.dots === 13, `${w}: the 90-day chart has a line for each day, a dashed one for each week and a dot a week`, JSON.stringify([got.lineDays, got.lineWeeks, got.dots]));
+    chk(got.back["Back the next day"] === "38%" && got.back["Back within 7 days"] === "52%" && got.back["Active after 30 days"] === "7.3%" && got.back["Days active a week"] === "2.4", `${w}: Do they come back?: the service's shares and days a week`, JSON.stringify(got.back));
+    chk(got.cohortRows.length === 7 && got.cohortRows[0].split(",").length === 10 && /^[A-Z][a-z]{2} \d+,\d+,100%,/.test(got.cohortRows[0]), `${w}: the cohort table: a row a week of new accounts (the empty week left out), a share a week after`, got.cohortRows[0]);
+    chk(got.first.join("|") === "Made a ranked run=41%|Added a friend=22%|Joined a camp=14%|Played a duel=11%|Turned on notifications=9%|Voted on the board=5%", `${w}: First week of a new account`, got.first.join("|"));
+    chk(got.features.join("|") === "Leaderboards=48%|Friends=29%|Duels=18%|Camps=16%|Board votes=8.8%|Trading Post=7%", `${w}: Features used`, got.features.join("|"));
+    chk(got.signin.join("|") === "Google=58%|Link by mail=24%|GitHub=11%|Passkey=7%", `${w}: How people sign in`, got.signin.join("|"));
+    chk(got.off[0] === "Race notices=11%" && got.off.includes("Public page=9%") && got.off.includes("Posts you follow=6.5%") && got.off.length === 13, `${w}: Switches turned off, the largest first`, got.off.join("|"));
+    chk(got.competing["Ranked runs"] === "5,678" && got.competing.Duels === "41" && got.competing["Open duels"] === "9" && got.competing["In weekly leagues"] === "402", `${w}: Competing`, JSON.stringify(got.competing));
+    chk(got.together["Friendships made"] === "1,920" && got.together["Camps made"] === "88" && got.together.Trades === "131" && got.together["Board votes"] === "2,406" && got.together["Invite codes used"] === "31", `${w}: Together`, JSON.stringify(got.together));
     chk(got.newest.length === 2 && /^BraveFinchJoined .+\. Last synced 2 h ago\.$/.test(got.newest[0]) && /^QuietOtterJoined .+\. Never synced\.$/.test(got.newest[1]), `${w}: the newest accounts, each with the day it joined and its last sync`, got.newest.join(" | "));
     chk(!/@|email/i.test(got.text), `${w}: no email anywhere in Stats`);
     chk(got.wide, `${w}: the page never scrolls sideways`);
+    chk(!got.wrapped.length, `${w}: no label, figure, bar name or cell wraps`, got.wrapped.slice(0, 6).join(" | "));
+    chk(!got.cut.length, `${w}: and none is cut short`, got.cut.slice(0, 6).join(" | "));
+    chk(!got.small.length, `${w}: every control is at least 44 px`, got.small.join(", "));
     if (process.env.SHOTS) await n.screenshot({ path: `${process.env.SHOTS}/desk-stats-${w}.png`, fullPage: true });
+    // The period: each of the others asks the service, and what has a date follows it.
+    await n.click('#desk-stats-period [data-days="90"]');
+    await n.waitForFunction(() => document.querySelectorAll("#desk-joined-chart title").length === 90, null, { timeout: 8000 }).catch(() => {});
+    const g90 = await snap();
+    chk(sn.asked.includes(90) && g90.pressed.join() === "90" && g90.joinedTitles === 90 && g90.activity["Active in 90 days"] === "1,090" && g90.accounts["New in 90 days"] === "96", `${w}: 90 days asks the service, redraws the chart and says its period`, JSON.stringify([sn.asked, g90.pressed, g90.joinedTitles, g90.activity]));
+    chk(!g90.wrapped.length && !g90.cut.length && g90.wide, `${w}: and still one line each`, g90.wrapped.concat(g90.cut).slice(0, 4).join(" | "));
+    await n.click('#desk-stats-period [data-days="365"]');
+    await n.waitForFunction(() => document.querySelectorAll("#desk-joined-chart title").length === 365, null, { timeout: 8000 }).catch(() => {});
+    const g365 = await snap();
+    chk(g365.pressed.join() === "365" && g365.accounts["New in a year"] === "96" && g365.activity["Active in a year"] === "1,365" && /in the last 365 days/.test(g365.sum), `${w}: Year says a year`, JSON.stringify([g365.accounts, g365.activity]));
     await nc.close();
   }
   {
@@ -687,7 +892,7 @@ try {
     const seen = await o.evaluate(() => ({
       other: !document.getElementById("desk-other").hidden,
       shown: document.getElementById("desk-stats-view").getClientRects().length > 0,
-      n: document.getElementById("desk-ins-accounts").textContent + document.getElementById("desk-newest").textContent + document.getElementById("desk-totals").textContent,
+      n: document.getElementById("desk-stats-figures").textContent + document.getElementById("desk-newest").textContent + document.getElementById("desk-competing").textContent,
     }));
     chk(seen.other && !seen.shown && seen.n === "", "another account: the desk's 404 draws no Stats and no number", JSON.stringify(seen));
     await oc.close();

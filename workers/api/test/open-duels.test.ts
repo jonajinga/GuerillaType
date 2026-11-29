@@ -97,3 +97,92 @@ describe("open duels", () => {
     expect(JSON.parse(n[0].data).takers).toBe(1);
   });
 });
+
+describe("the list of open duels (release 203)", () => {
+  const typed = async (maker: { h: Record<string, string> }) => {
+    const d = (await call("POST", "/duels/open", { h: maker.h })).body;
+    await call("POST", `/duels/open/${d.code}/run`, { h: maker.h, body: { log: logFor(d) } });
+    return d;
+  };
+  const codes = async (h?: Record<string, string>, q = "") => (await call("GET", `/duels/open${q}`, { h })).body.duels.map((x: any) => x.code);
+
+  it("lists a typed duel, newest first, to anyone but its maker, with the speed to beat", async () => {
+    const a = await signIn(), b = await signIn();
+    const first = await typed(a);
+    const untyped = (await call("POST", "/duels/open", { h: a.h })).body;
+    const second = await typed(a);
+    const seen = (await call("GET", "/duels/open", { h: b.h })).body.duels;
+    expect(seen.map((x: any) => x.code)).toEqual([second.code, first.code]);
+    expect(seen[0]).toMatchObject({ handle: a.u.handle, words: 25 });
+    expect(seen[0].wpm).toBeGreaterThan(0);
+    expect(seen.map((x: any) => x.code)).not.toContain(untyped.code);
+    expect(await codes(a.h)).toEqual([]);
+    expect(await codes()).toEqual([second.code, first.code]);
+  });
+
+  it("leaves out an ended duel and anyone blocked either way", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    const d = await typed(a);
+    expect(await codes(b.h)).toEqual([d.code]);
+    await env.DB.prepare("UPDATE open_duels SET ends_at = ? WHERE code = ?").bind(new Date(Date.now() - 1000).toISOString(), d.code).run();
+    expect(await codes(b.h)).toEqual([]);
+    await env.DB.prepare("UPDATE open_duels SET ends_at = ? WHERE code = ?").bind(new Date(Date.now() + 86400000).toISOString(), d.code).run();
+    await call("POST", `/blocks/${b.u.handle}`, { h: a.h });
+    expect(await codes(b.h)).toEqual([]);
+    expect(await codes(c.h)).toEqual([d.code]);
+    await call("DELETE", `/blocks/${b.u.handle}`, { h: a.h });
+    await call("POST", `/blocks/${a.u.handle}`, { h: b.h });
+    expect(await codes(b.h)).toEqual([]);
+  });
+
+  it("starts listed; List my open duels off, or one taken off, keeps the link and leaves the list", async () => {
+    const a = await signIn(), b = await signIn();
+    const one = await typed(a), two = await typed(a);
+    expect((await call("GET", "/duels/listing", { h: a.h })).body).toEqual({ on: true });
+    expect((await call("PUT", `/duels/open/${one.code}/listed`, { h: b.h, body: { listed: false } })).status).toBe(404);
+    expect((await call("PUT", `/duels/open/${one.code}/listed`, { h: a.h, body: { listed: false } })).body.listed).toBe(false);
+    expect(await codes(b.h)).toEqual([two.code]);
+    expect((await call("GET", `/duels/open/${one.code}`, { h: b.h })).status).toBe(200);
+    expect((await call("GET", `/duels/open/${one.code}`, { h: a.h })).body.listed).toBe(false);
+    await call("PUT", `/duels/open/${one.code}/listed`, { h: a.h, body: { listed: true } });
+    expect(await codes(b.h)).toEqual([two.code, one.code].sort((x, y) => (x === two.code ? -1 : 1)));
+    await call("PUT", "/duels/listing", { h: a.h, body: { on: false } });
+    expect(await codes(b.h)).toEqual([]);
+    expect((await call("GET", `/duels/open/${two.code}`, { h: b.h })).status).toBe(200);
+    expect((await call("GET", `/duels/open/${two.code}`, { h: a.h })).body).toMatchObject({ listed: true, listing: false });
+    await call("PUT", "/duels/listing", { h: a.h, body: { on: true } });
+    expect(await codes(b.h)).toHaveLength(2);
+  });
+
+  it("tells its maker their own open duels, typed or not, and whether each is listed", async () => {
+    const a = await signIn(), b = await signIn();
+    const typedOne = await typed(a);
+    const untyped = (await call("POST", "/duels/open", { h: a.h })).body;
+    await call("PUT", `/duels/open/${typedOne.code}/listed`, { h: a.h, body: { listed: false } });
+    const mine = (await call("GET", "/duels/open", { h: a.h })).body.mine;
+    expect(mine).toHaveLength(2);
+    const t = mine.find((x: any) => x.code === typedOne.code), u = mine.find((x: any) => x.code === untyped.code);
+    expect(t).toMatchObject({ made: true, listed: false, words: 25 });
+    expect(t.wpm).toBeGreaterThan(0);
+    expect(u).toMatchObject({ made: false, wpm: null });
+    expect((await call("GET", "/duels/open", { h: b.h })).body.mine).toEqual([]);
+    expect((await call("GET", "/duels/open")).body.mine).toEqual([]);
+  });
+
+  it("filters to friends and to speeds near yours, and sends at most 50", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    const da = await typed(a), dc = await typed(c);
+    const wa = (await call("GET", "/duels/open", { h: b.h })).body.duels.find((x: any) => x.code === da.code).wpm;
+    await env.DB.prepare("INSERT INTO follows (user_id, follows_id, at) VALUES (?, ?, ?), (?, ?, ?)").bind(a.u.id, b.u.id, "x", b.u.id, a.u.id, "x").run();
+    expect(await codes(b.h, "?show=friends")).toEqual([da.code]);
+    expect(await codes(b.h, `?show=near&wpm=${Math.round(wa)}`)).toContain(da.code);
+    expect(await codes(b.h, `?show=near&wpm=${Math.round(wa) + 300}`)).toEqual([]);
+    expect(await codes(b.h, "?show=near")).toEqual([]);
+    expect(dc.code).toBeTruthy();
+    for (let i = 0; i < 52; i++) {
+      await env.DB.prepare("INSERT INTO open_duels (code, maker_id, board, seed, maker_wpm, maker_acc, maker_at, created_at, ends_at) VALUES (?, ?, 'words-25', 1, 80, 100, ?, ?, ?)")
+        .bind(`ZZ${String(i).padStart(2, "0")}-AAAA`, a.u.id, new Date(Date.now() + i).toISOString(), new Date().toISOString(), new Date(Date.now() + 86400000).toISOString()).run();
+    }
+    expect((await codes(b.h)).length).toBe(50);
+  });
+});

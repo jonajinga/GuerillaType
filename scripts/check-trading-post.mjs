@@ -5,12 +5,12 @@
    page.js, the Worker's src/social/trading-post.ts and migration 0065).
    The service's own rules (the import, credits, purchases, a fair trade,
    an item not owned, the swap all or nothing, the cooldown, the cap,
-   friends only, the beret) are tested in workers/api/test/trading-
+   friends only, an id outside the catalog) are tested in workers/api/test/trading-
    post.test.ts.
 
    Node, always:
      A. The rules: 5 listings, 24 hours, 1 to 10,000 coins, Everyone the
-        default; the beret never tradable; the one import keeps only
+        default; only catalog items tradable, the berets too; the one import keeps only
         Standard items and credits from the calendar, at the table's
         reward; a later credit only from the day before the import; a
         Unique number reads "14 of 250"; the profile's trades decide
@@ -20,7 +20,7 @@
         first in the swap's one batch, purses never below zero, the
         routes, the dispatch kind and its notification group.
      C. The site's source: the page built only with accounts, its row in
-        Play's Supply group with accounts only, the shared parts, the
+        You's Gear group with accounts only, the shared parts, the
         guide's section and the privacy paragraph only with accounts,
         What's new's entry about accounts, and no dash in their words.
    The build (when _site is there), in whichever mode it was made:
@@ -64,17 +64,25 @@ const DASH = /[–—]/;
 console.log("\n## A. The rules");
 {
   chk(T.LISTING_CAP === 5 && T.COOLDOWN_HOURS === 24 && T.OFFER_CAP === 10 && T.MAX_COINS === 10000 && T.DEFAULT_AUDIENCE === "everyone", "5 listings, 24 hours, 10 offers, 1 to 10,000 coins, Everyone the default");
-  chk(["beret", "owner-beret", "head-beret", "Beret"].every((id) => !T.tradable(id)) && T.tradable("frame-rope") && !T.tradable("nothing"), "the beret is never tradable, whatever it is called; a catalog item is");
+  chk(["beret", "owner-beret", "head-beret", "Beret"].every((id) => !T.tradable(id)) && T.tradable("frame-rope") && T.tradable("head-beret-olive") && !T.tradable("nothing"), "a catalog item is tradable, the berets too; an id outside the catalog is not");
   chk(JSON.stringify(T.cleanTerms({ item: "neck-tags" })) === '{"item":"neck-tags"}' && JSON.stringify(T.cleanTerms({ coins: 30 })) === '{"coins":30}'
-    && [{ coins: 0 }, { coins: 10001 }, { coins: 2.5 }, { item: "owner-beret" }, { item: "neck-tags", coins: 3 }, null].every((t) => T.cleanTerms(t) === null), "terms are one item or 1 to 10,000 coins, never both, never the beret");
+    && [{ coins: 0 }, { coins: 10001 }, { coins: 2.5 }, { item: "owner-beret" }, { item: "neck-tags", coins: 3 }, null].every((t) => T.cleanTerms(t) === null), "terms are one item or 1 to 10,000 coins, never both, never an item outside the catalog");
   const now = Date.parse("2026-11-24T12:00:00Z");
   const plan = T.importPlan({
     bought: { "frame-rope": { at: "2026-11-20T00:00:00Z" }, "frame-brass": { at: "2026-11-20T00:00:00Z" }, "owner-beret": {}, "neck-tags": { at: "2030-01-01T00:00:00Z" } },
     earned: ["daily:2026-11-20", "daily:2026-11-20", "weekly:2026-11-16", "daily:2099-01-01", "daily:2001-05-05", "bonus:2026"],
     drops: { "2026-11-21": { n: 12 }, "2026-11-22": { n: 99 } },
   }, now);
-  chk(JSON.stringify(plan.items.map((i) => i.id)) === '["frame-rope","neck-tags"]' && plan.items[1].at === new Date(now).toISOString(), "the import keeps Standard items only, never the beret, and no purchase after now", JSON.stringify(plan.items));
-  chk(plan.earned === 10 + 50 + 12 && plan.spent === 100 && plan.coins === 0 && plan.credits.length === 3, "each mission once at the table's reward, a drop of 5 to 25, nothing in the future or before 2025; coins never below zero", JSON.stringify(plan));
+  chk(JSON.stringify(plan.items.map((i) => i.id)) === '["frame-rope","frame-brass","neck-tags"]' && plan.items[2].at === new Date(now).toISOString(), "the import keeps the items the Depot sells (every grade but Revolutionary, the brass frame Unique), never an id outside the catalog, and no purchase after now", JSON.stringify(plan.items));
+  chk(plan.earned === 10 + 50 + 12 && plan.spent === 50 + 400 + 50 && plan.coins === 0 && plan.credits.length === 3, "each mission once at the table's reward, a drop of 5 to 25, nothing in the future or before 2025; coins never below zero", JSON.stringify(plan));
+  /* Your quarters (engine/quarters.js): what they cost is spent before
+     the coins carry over, at the tables' price, so the service starts
+     from the coins the device showed; nothing of them is an item. */
+  const qp = T.importPlan({ bought: { "q:step-2": { at: "2026-11-20T00:00:00Z", price: 1 }, "q:shelf-brass": { at: "2026-11-20T00:00:00Z" }, "q:nothing": {}, "frame-rope": { at: "2026-11-20T00:00:00Z" } }, earned: Array.from({ length: 50 }, (_, k) => `daily:${new Date(Date.UTC(2026, 9, 1 + k)).toISOString().slice(0, 10)}`) }, now);
+  const qProfile = { depot: { bought: { "q:step-2": { at: "2026-11-20T00:00:00Z", price: 1 }, "q:shelf-brass": { at: "2026-11-20T00:00:00Z", price: 150 }, "frame-rope": { at: "2026-11-20T00:00:00Z", price: 50 } }, banked: Object.fromEntries(Array.from({ length: 50 }, (_, k) => [`daily:${new Date(Date.UTC(2026, 9, 1 + k)).toISOString().slice(0, 10)}`, 1])), drops: {} } };
+  const devBal = D.ledgerOf(qProfile, new Date(now)).balance;
+  chk(qp.spent === 250 + 150 + 50 && qp.coins === 500 - 450 && qp.coins === devBal && JSON.stringify(qp.items.map((i) => i.id)) === '["frame-rope"]' && qp.quarters.length === 2,
+    "the import counts your quarters' steps and things as spent, at the tables' price, so the coins carried over are the device's", JSON.stringify({ spent: qp.spent, coins: qp.coins, devBal }));
   const from = T.sinceImport("2026-11-24T08:00:00Z");
   chk(from === "2026-11-23" && T.creditOf("mission", "daily:2026-11-23", { from, nowMs: now }) && !T.creditOf("mission", "daily:2026-11-22", { from, nowMs: now })
     && T.creditOf("mission", "weekly:2026-11-23", { from, nowMs: now }).coins === 50 && T.creditOf("mission", "monthly:2026-11", { from, nowMs: now }).coins === 200
@@ -99,12 +107,12 @@ console.log("\n## A. The rules");
 }
 
 /* A purchase or trade made on one device shows on another at once: the
-   Depot and the Cache ask the service when they open and when they come
+   Depot and Your cache ask the service when they open and when they come
    back into view, and fold takes the items it sold (24 November 2026). */
 {
   const ts = read("src/assets/js/social/trade-sync.js");
   chk(/export async function refreshFromService\(/.test(ts) && /i\.how === "buy"/.test(ts) && /earnTrade\(/.test(ts.slice(ts.indexOf("refreshFromService"))), "the service's coins and items reach this browser without waiting for sync, with this browser's credits reported");
-  chk(["src/assets/js/pages/depot-page.js", "src/assets/js/pages/cache-page.js"].every((f) => { const t = read(f); return /refreshFromService\(\)/.test(t) && /visibilitychange/.test(t); }), "the Depot and the Cache ask the service when they open and when they come back into view");
+  chk(["src/assets/js/pages/depot-page.js", "src/assets/js/pages/cache-page.js"].every((f) => { const t = read(f); return /refreshFromService\(\)/.test(t) && /visibilitychange/.test(t); }), "the Depot and Your cache ask the service when they open and when they come back into view");
 }
 
 console.log("\n## B. The account service");
@@ -142,8 +150,8 @@ console.log("\n## B. The account service");
 console.log("\n## C. The site's source");
 {
   const nav = read("src/_data/navigation.js");
-  const supply = nav.slice(nav.indexOf('id: "supply"'), nav.indexOf("/* Compete (release 76"));
-  chk(/\.\.\.\(ACCOUNTS \? \[\{ label: "Trading Post", href: "\/you\/trading-post\/"/.test(supply), "a row in Play's Supply group, with accounts only");
+  const supply = nav.slice(nav.indexOf('id: "gear"'), nav.indexOf("/* The account, with accounts only. */"));
+  chk(/\.\.\.\(ACCOUNTS \? \[\{ label: "Trading Post", href: "\/you\/trading-post\/"/.test(supply), "a row in You's Gear group (release 188; Play's Supply group before it), with accounts only");
   const page = read("src/you-trading-post.njk");
   chk(/permalink: \(data\) => \(data\.site && data\.site\.accounts && data\.site\.accounts\.enabled \? "\/you\/trading-post\/" : false\)/.test(page), "the page is built only with accounts");
   chk(/you\.title\("Trading Post"/.test(page) && /apple\.tiles\(/.test(page) && /apple\.sheet\("trading-sheet"/.test(page) && /apple\.confirm\("trading-confirm"/.test(page) && /apple\.empty\(/.test(page) && /you\.signedOut\(/.test(page),
@@ -153,7 +161,7 @@ console.log("\n## C. The site's source");
   const guide = read("src/_includes/partials/guide/supply-depot.md");
   const sec = guide.slice(guide.indexOf("## Trading Post"));
   chk(/\{% if site\.accounts\.enabled %\}\n## Trading Post/.test(guide) && /\{% endif %\}\s*$/.test(sec), "the guide's section, only with accounts");
-  chk(/ever sold for money/.test(sec) && /friends only/.test(sec) && /My beret is never traded/.test(sec) && /24 hours/.test(sec) && /5 listings/.test(sec) && !DASH.test(sec), "and it says how it works, with the rules' own numbers, without a dash");
+  chk(/ever sold for money/.test(sec) && /friends only/.test(sec) && !/beret/i.test(sec) && /24 hours/.test(sec) && /5 listings/.test(sec) && !DASH.test(sec), "and it says how it works, with the rules' own numbers, without a dash");
   const priv = read("src/privacy.md");
   const para = (priv.match(/\*\*The Trading Post\.\*\*[^\n]+/) || [""])[0];
   chk(para && priv.indexOf(para) > priv.indexOf('id="if-you-sign-in"') && priv.indexOf(para) < priv.indexOf("{% endif %}## Cookies") && /codename and rank/.test(para) && /once/.test(para) && /friends only/.test(para) && !DASH.test(para),
@@ -181,7 +189,7 @@ if (!built) {
   const text = (html) => squash(html.replace(/<[^>]+>/g, " "));
   const guide = text(site("guide/index.html")), priv = text(site("privacy/index.html"));
   const changes = existsSync(join(SITE, "changelog/index.html")) ? text(site("changelog/index.html")) : "";
-  const play = existsSync(join(SITE, "menu/play/index.html")) ? site("menu/play/index.html") : "";
+  const play = existsSync(join(SITE, "menu/you/index.html")) ? site("menu/you/index.html") : "";
   const page = join(SITE, "you/trading-post/index.html");
   if (!API) {
     chk(!existsSync(page), "no Trading Post page");
@@ -191,7 +199,7 @@ if (!built) {
     const html = existsSync(page) ? site("you/trading-post/index.html") : "";
     const ids = [...html.matchAll(/\sid="?([\w-]+)"?/g)].map((m) => m[1]);
     chk(ids.length === new Set(ids).size, "no id twice in the page", ids.filter((x, i) => ids.indexOf(x) !== i).slice(0, 5).join(" "));
-    chk(/href="?\/you\/trading-post\/"?/.test(play), "Play's page lists it in Supply");
+    chk(/href="?\/you\/trading-post\/"?/.test(play), "You's page lists it in Gear");
     chk(/Trading Post/.test(guide) && /The Trading Post\./.test(priv) && /The Trading Post/.test(changes), "the guide, the privacy page and What's new say how it works");
   }
 }
@@ -346,12 +354,16 @@ if (B && built && API) {
     /* A listing's sheet. */
     await p.click('[data-listing="L1aaaaaaaaaaaaaa"]');
     await p.waitForSelector("#trading-sheet[open]");
+    /* Measured once the sheet has finished opening: mid-animation its
+       buttons are drawn a little smaller than they are. */
+    await p.waitForFunction(() => { const d = document.querySelector("#trading-sheet"); return !!d && d.getAnimations({ subtree: true }).every((a) => a.playState !== "running" && a.playState !== "pending"); }, null, { timeout: 5000 }).catch(() => {});
     if (width === 390 && theme === "light") {
       const facts = await p.$eval("#trading-sheet [data-sheet-facts]", (d) => [...d.children].map((r) => r.innerText.replace(/\s+/g, " ").trim()).join(" / "));
       chk((await txt(p, "#trading-sheet-title")) === "Field cap" && /Grade Standard/.test(facts) && /Wants 40 GuerillaCoin/.test(facts) && /Trader .+ BrassKestrel482/.test(facts), "a listing's sheet: the item, its grade, what is wanted, the trader", facts);
       chk(await vis(p, "#trading-take") && await vis(p, "#trading-other"), "Take it and Offer something else");
     }
-    chk(!(await layout(p)).small.length, `${tag}: the sheet's buttons are 44 px or more`, JSON.stringify((await layout(p)).small));
+    const sheetSmall = (await layout(p)).small;
+    chk(!sheetSmall.length, `${tag}: the sheet's buttons are 44 px or more`, JSON.stringify(sheetSmall));
     await shot(p, `trading-listing-${width}-${theme}`);
     if (width === 390 && theme === "light") {
       await p.click("#trading-take");
@@ -360,9 +372,9 @@ if (B && built && API) {
       await p.click("#trading-confirm-yes");
       await p.waitForTimeout(500);
       chk(asked.includes('POST /trade/listings/L1aaaaaaaaaaaaaa/offer {"give":{"coins":40}}'), "and then sends the listing's own terms", asked.slice(-2).join(" | "));
-      chk((await txt(p, "#trading-status")) === "Traded. The Field cap is in your Cache.", "the trade is said");
+      chk((await txt(p, "#trading-status")) === "Traded. The Field cap is in your cache.", "the trade is said");
       const owned = await p.evaluate(async () => (await import("/assets/js/engine/depot.js")).ownedIds((await import("/assets/js/profiles.js")).getActive()).sort());
-      chk(owned.includes("head-cap"), "and the profile keeps the trade, so the Cache shows it", JSON.stringify(owned));
+      chk(owned.includes("head-cap"), "and the profile keeps the trade, so Your cache shows it", JSON.stringify(owned));
     } else {
       await p.keyboard.press("Escape");
     }
