@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Small fixes (2026-11-29)
+
+- The shelf at the top of Short stories and Plays (partials/kind-front.njk) now has the Back and More arrows on a computer. They were wired only by the Library's own shelves; the code moves to util/shelf-arrows.js, which both use.
+
 ## Release 203: Friends, Discover and open duels (2026-11-29)
 
 - Accounts only. Friends opens on your friends (picture, rank, a line from what they shared, Duel; Send a phrase and More from 900 px), with Friends, Activity and Requests as a segmented control. Following, Followers and Blocked are rows at its foot that open People's lists; People stays as it was.

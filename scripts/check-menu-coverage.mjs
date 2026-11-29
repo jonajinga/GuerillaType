@@ -646,6 +646,13 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       const res = await pg.goto(B + m.href, { waitUntil: "load" });
       if (!res || res.status() !== 200) { bad.links.push(`${where}: not served`); continue; }
       await pg.waitForTimeout(150);
+      /* Your picture's row names the picture once its name is worked out
+         (a module loaded after the page): wait for it, up to five
+         seconds, so a busy machine does not read the row before it is
+         painted. */
+      if (shownGroups(m).some((g) => g.rows.some((r) => r.picture))) {
+        await pg.waitForFunction(() => /\bOriginal\b/.test(document.body.innerText), null, { timeout: 5000 }).catch(() => {});
+      }
       const got = await readPage(pg);
       if (!(got.h1.length === 1 && got.h1[0] === m.title)) bad.h1.push(`${where}: ${JSON.stringify(got.h1)}`);
       if (JSON.stringify(got.links) !== JSON.stringify(expectedShown(m)) || got.controls !== got.links.length) bad.links.push(`${where}: ${JSON.stringify(got.links)}, ${got.controls} controls`);
