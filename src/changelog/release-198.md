@@ -9,3 +9,5 @@ labels: [profiles]
 - New: The Airship and the Submarine are never sold. They are earned with Triple digits and Year of practice.
 - New: The field quarters have a style for each step, such as a tree hut for the hut, bought once each.
 - New: Your quarters now have a door, a roof, and a yard, and the Supply Depot sells things for each of them.
+- New: The Supply Depot sells a gorilla weather vane for your roof, cut from the gorilla's own outline.
+- Fixed: A shared result's link and picture show the same accuracy as your results card. A run at 96.6% was 97 in the link and 96 on the card.

@@ -39,6 +39,7 @@ Phase Q2a of plans/quarters.md: the kinds, the field quarters' styles and the ou
 - The choice is preferences.quarters.kind and .style (by step), synced and kept on Reset like the places. The Trading Post's import counts kinds and styles as spent too (priceOfKey).
 - While the Trading Post keeps an account's coins, kinds and styles are not sold, as the Depot's quarters things are not, until the service learns quarters (Q2b).
 - How quarters work stays under its calm ceiling: the steps' table moved to the guide (Supply Depot section), which gains the kinds, the styles and the outside places.
+- A shared result's accuracy is rounded down, as the results card shows it (share/result-link.js, util/number-look.js shownAccuracy): a run at 96.6% put 97 in the link and the picture and 96 on the card, and check-share-page failed on such runs.
 
 ## Release 197: Your quarters (2026-11-29)
 
