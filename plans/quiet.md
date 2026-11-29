@@ -284,3 +284,19 @@ The sweep went live in four pushes on 14 November: the restored ceilings and the
 **Other decisions:** books open on the text with Continue and Read beside the cover; the book face while typing is EB Garamond; search lists nothing until something is typed; contact's topics open from two titles; ranked runs show "Ranked: 60 seconds"; Sprint in the Learn menu names its challenge by its own id; the gates the redesign left behind were brought up to date, each still guarding its feature.
 
 **Still to do:** no page is marked `"final": true` yet; the screen reader hand tests; and a list for the owner to try on a real phone.
+
+## The quiet pass (the owner, November 29, 2026: "Good do all of those as well")
+
+After the ledes moved into the i box (TODO.md, "a page's lede goes in its i box"), the same idea across the site, one release each, in this order. Each lowers its pages' calm ceilings.
+
+1. **Settings.** Keep each setting's name and control; the helping sentences under them go into one i box for each group of settings, not one per row. Measured at 390 px without accounts: While you type 164 words, After a run 142, Typing test 109, Profile and data 103.
+2. **The menus.** The description line under each row of the Practice, Library and Learn menus goes; each section's description sits in an i box (the menus show 21 to 28 controls in the first screen).
+3. **Lessons.** Where you stand and the next lesson first; each stage folded into a section you open; the stages' descriptions behind the i box (359 words, 26 phone screens).
+4. **Word lists.** Grouped by kind, each group folded with its count as the Depot's shelves are; the long descriptions in the i box (245 words, 17 screens).
+5. **The Depot, Missions and Quarters.** Paragraphs on the page that say again what the "How it works" window says leave the page (the Depot 298 words, Missions 171).
+6. **Your picture.** Tabs, one for each part (who, face, bandana, background), so only the part in hand shows its choices (27 controls in the first screen).
+
+Standing, with a gate each:
+
+- **Cards in a row are the same height everywhere**: the library shelves, Games, Achievements, the boards (as the Depot's, release 208).
+- **One way to explain a page**: the i box is the only place for a page's explanation; the voice gate fails a page that has a lede beside its i box.

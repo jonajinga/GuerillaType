@@ -46,6 +46,10 @@ The owner said yes on November 29, 2026: "capture everything" ([plans/dialogue.m
 
 4,887 quotes from 1,487 works; 831 of the 1,579 books have none. The owner said yes on November 29, 2026: "be exhaustive and do not limit number of quotes from each book." Every book and story is read for every line that meets the rules of November 8 (notes/quotes.md: quality first, 10 to 60 words, standing alone, worth typing, no near duplicates, nothing after 1930, no crude lines), with no cap for each book. A script finds the candidates, every one is reviewed against the rules, each keeps its reader link, in batches of a few hundred books, a release each. With no cap, the random quote picks a work first and then a quote from it, so a long book never fills the test. After the library pages.
 
+## Next: the quiet pass (29 November 2026)
+
+The owner said yes on November 29, 2026: Settings, the menus, Lessons, Word lists, the Depot, Missions and Quarters introductions, and Your picture, one release each, with cards of a row the same height everywhere and the i box the only place for a page's explanation ([plans/quiet.md](plans/quiet.md), "The quiet pass"). After the lede release.
+
 ## Next: Word chain knows everyday words (29 November 2026)
 
 The owner, November 29, 2026: Word chain refused "eagle". Its list (src/data/quiz/chain-words.json, scripts/build-chain-words.mjs) holds only the 22,620 headwords that Dictionary mode kept, so "eagle", "giraffe", "went", "children", "mice" and "yes" are missing, and no plural or past tense is in it. Build it from every Webster 1913 headword (99,167, from src/content/dictionary/webster-1913.txt) with the site's English lists up to 50k and en-every (modern words, plurals and past tenses), still through the word filter; no made-up word forms. A gate holds about 500 everyday words (animals, foods, family words, past tenses, plurals, modern words) as accepted and a set of non-words as refused. A refused word offers the contact form with the word filled in. Check the account service's bundle still fits with the larger list (about 1.2 MB, 350 KB compressed). A fix: ahead of the ranks page.
