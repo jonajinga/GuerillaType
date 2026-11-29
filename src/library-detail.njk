@@ -25,7 +25,7 @@ eleventyComputed:
   ogImageWidth: "{% set cv = book | cover %}{% if cv %}{{ cv.width }}{% else %}{{ site.ogImageWidth }}{% endif %}"
   ogImageHeight: "{% set cv = book | cover %}{% if cv %}{{ cv.height }}{% else %}{{ site.ogImageHeight }}{% endif %}"
   ogImageFallback: "{% set cv = book | cover %}{% if cv %}/og/books.png{% endif %}"
-  ogImageFallbackAlt: "Books on GuerillaType: whole books in the public domain to type"
-  ogImageAlt: "{% set cv = book | cover %}{% if cv %}The cover of {{ book.title | safe }} by {{ book.author | safe }}: {{ cv.alt | safe }}{% else %}Books on GuerillaType: whole books in the public domain to type{% endif %}"
+  ogImageFallbackAlt: "Books to type on GuerillaType"
+  ogImageAlt: "{% set cv = book | cover %}{% if cv %}The cover of {{ book.title | safe }} by {{ book.author | safe }}{% else %}Books to type on GuerillaType{% endif %}"
 ---
 {% include "partials/book-reader.njk" %}
