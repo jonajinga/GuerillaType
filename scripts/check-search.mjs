@@ -427,8 +427,8 @@ console.log("\nE. every kind of result, each opening its own page");
       const hit = rows.find((r) => r.href === m.href);
       if (!hit || hit.title !== m.label || hit.sub !== "Practice") lost.push(`${m.label}: ${hit ? JSON.stringify(hit) : "not found"}`);
     }
-    /* 17 since release 217, Number pad. */
-    chk(modes.length === 17 && lost.length === 0, `E. each of the ${modes.length} modes the Practice menu names comes up by its name, says Practice, and opens the mode (release 185)`, lost.join(" | "));
+    /* 15: Number pad joined in release 217, and Proverbs and Riddles left for the Library's lists in release 215. */
+    chk(modes.length === 15 && lost.length === 0, `E. each of the ${modes.length} modes the Practice menu names comes up by its name, says Practice, and opens the mode (release 185)`, lost.join(" | "));
   }
   await ctx.close();
 }

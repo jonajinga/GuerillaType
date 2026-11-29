@@ -381,6 +381,9 @@
         else if (from === "parable") { L = "parables"; H = "/parables/"; }
         else if (from === "poem") { L = "poetry"; H = "/poetry/"; }
         else if (from === "quote") { L = "quotes"; H = "/quotes/"; }
+        else if (from === "proverb") { L = "proverbs"; H = "/proverbs/"; }
+        else if (from === "riddle") { L = "riddles"; H = "/riddles/"; }
+        else if (from === "dictionary") { L = "the dictionary"; H = "/library/dictionary/" + (/^[a-z0-9-]{1,80}$/.test(q.get("wid") || "") ? "#" + q.get("wid") : ""); }
         else if (book && /^wiki:[a-z]{2,3}:\d+$/.test(book)) { L = "the article"; H = "/read/?wiki=" + encodeURIComponent(book.slice(5)) + (q.get("ch") ? "&ch=" + encodeURIComponent(q.get("ch")) : ""); }
         else if (book && /^song:[a-z0-9-]+$/.test(book)) { L = "the song"; H = "/read/?song=" + encodeURIComponent(book.slice(5)) + (q.get("ch") && q.get("ch") !== "0" ? "&ch=" + encodeURIComponent(q.get("ch")) : ""); }
         else if (book && /^(rhyme|twister):[a-z0-9-]+$/.test(book)) { var rk = book.split(":")[0]; L = rk === "rhyme" ? "the rhyme" : "the tongue twister"; H = "/read/?" + rk + "=" + encodeURIComponent(book.slice(rk.length + 1)); }

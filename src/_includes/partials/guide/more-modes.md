@@ -10,13 +10,13 @@ The runs of the modes on the practice page are practice: saved, and counted towa
 
 <h3 id="proverbs-mode">Proverbs</h3>
 
-Type one of {{ puzzleModes.counts.proverb | num }} proverbs from Thomas Preston's *A Dictionary of English Proverbs and Proverbial Phrases* (1880), in the public domain. Preston gives no meanings, so the results card says the word he files the proverb under and, where he explains an old word, what it means. Proverbs set as rhymes are left out, and so are those the [idioms](/idioms/) already hold and those about women, wives, a people or a nation, beating or hanging, many of which wound by today's standards. A proverb keeps its book's spelling, such as *honour*. The rules are your own, so a run is assisted only when an assist of yours is on.
+Type one of {{ puzzleModes.counts.proverb | num }} proverbs from Thomas Preston's *A Dictionary of English Proverbs and Proverbial Phrases* (1880), in the public domain. Preston gives no meanings, so the results card says the word he files the proverb under and, where he explains an old word, what it means. Proverbs set as rhymes are left out, and so are those the [idioms](/idioms/) already hold and those about women, wives, a people or a nation, beating or hanging, many of which wound by today's standards. A proverb keeps its book's spelling, such as *honour*. The rules are your own, so a run is assisted only when an assist of yours is on. The Library menu's **Proverbs** lists [them all](/proverbs/), in Preston's order, each with the word he files it under: search them by their words or their subject, and press one to type it.
 
 <h3 id="riddles-mode">Riddles</h3>
 
 A riddle is shown, and you type its answer. The answer stays hidden: each letter shows as a line until you type it, and a wrong letter shows as a red mark without the letter. Capitals and punctuation do not count, so a riddle's run is assisted. Type the answer as the book gives it, without a first "a", "an" or "the": *A walnut* is typed `walnut`. Stuck? **Show the word**, or <kbd>Ctrl</kbd> <kbd>Enter</kbd>, shows the word you are on, and the card counts it. At the end the card shows the riddle in full, with its answer as the book prints it.
 
-The {{ puzzleModes.counts.riddle | num }} riddles are the riddles among the [rhymes](/rhymes/), from books printed in 1842 to 1886, and true riddles chosen from Dean Rivers's *Conundrums, Riddles and Puzzles* (1903), all in the public domain. Riddles whose answer is a pun that needs its spelling explained, or that mock a group of people, were not chosen.
+The {{ puzzleModes.counts.riddle | num }} riddles are the riddles among the [rhymes](/rhymes/), from books printed in 1842 to 1886, and true riddles chosen from Dean Rivers's *Conundrums, Riddles and Puzzles* (1903), all in the public domain. Riddles whose answer is a pun that needs its spelling explained, or that mock a group of people, were not chosen. The Library menu's **Riddles** lists [them all](/riddles/), each with its book and its answer hidden until you press **Show the answer**; press a riddle to type its answer.
 
 <h3 id="numbers-mode">Numbers and dates</h3>
 

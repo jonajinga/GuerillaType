@@ -62,11 +62,13 @@ A dialogue test keeps a personal best for each length, as a quote does, by the l
 
 <h3 id="dictionary-mode">Dictionary</h3>
 
-Type one entry of *Webster's Revised Unabridged Dictionary* (1913), a public-domain dictionary: the word, its part of speech and its first definition still in use, on one line, such as "lucid (adj.): Shining; bright; resplendent." The pronunciation marks and the word's history in brackets are left out, and so are entries that only send you to another word, abbreviations, and entries whose words wound by today's standards. Lengths, by the characters of the line: short (under 60), medium (under 110), long (up to 260), or any. Dictionary is in the Mode list after Dialogue, and in the Practice menu.
+Type one entry of *Webster's Revised Unabridged Dictionary* (1913), a public-domain dictionary: the word, its part of speech and its first definition still in use, on one line, such as "lucid (adj.): Shining; bright; resplendent." The pronunciation marks and the word's history in brackets are left out, and so are entries that only send you to another word, abbreviations, and entries whose words wound by today's standards. Lengths, by the characters of the line: short (under 60), medium (under 110), long (up to 260), or any. Dictionary is in the Mode list after Dialogue.
 
 **Today** gives today's word, the same for everyone that day. After the run, **Details** on the results card names the dictionary. **Next word** brings another of the same length, and so does a restart.
 
 A word you type under 95% accuracy, or leave unfinished, comes back: the next day, in a dictionary test of its length or of any length, and the card says when. Type it well then and it comes back after 3 more days, then after 7, and then it is learned; miss it again and it starts over. The schedule is kept in this browser, not in your profile.
+
+The Library menu's **Dictionary** opens [the whole dictionary](/library/dictionary/), A to Z: the {{ dictionaryAz.total | num }} entries the mode types, each word with its part of speech and definition. Pick a letter in the index, or find a word, and fifty entries show at a time, with more as you near the end and **Show the next 50** after them. **Type** on an entry types that one. A check marks an entry you typed to its end at 80% accuracy or better, and the star keeps it in your favorites, which follow your profile. At the top are the entries you typed of the whole, your favorites and your best speed, and **Show** picks all of them, your favorites, the ones typed, or the ones not yet typed. The address names the entry at the top of the screen, so Back returns to it.
 
 A dictionary test keeps a personal best for each length, as a quote does, by the length of the entry you typed.
 

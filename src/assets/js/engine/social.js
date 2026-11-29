@@ -313,9 +313,13 @@ export const isRating = (r) => Number.isInteger(r) && r >= 0 && r <= 5;
    un-favouriting leaves the note "fav:<kind>:<id>". A quote id holds no
    colon, so that note can never be read as a quote's. A device on an
    older build does not know these keys, keeps none of them and sends
-   none, and a newer device keeps its own when it folds that device in. */
-export const ITEM_KINDS = Object.freeze(["poem", "idiom", "parable"]);
-const ITEM_KEY = /^(poem|idiom|parable):[a-z0-9-]{1,80}$/;
+   none, and a newer device keeps its own when it folds that device in.
+
+   A dictionary entry joined them in release 214 (plans/dictionary.md,
+   D1): the star on /library/dictionary/ keeps "dictionary:<id>" here,
+   by the same rules. */
+export const ITEM_KINDS = Object.freeze(["poem", "idiom", "parable", "dictionary"]);
+const ITEM_KEY = /^(poem|idiom|parable|dictionary):[a-z0-9-]{1,80}$/;
 export const isItemKey = (k) => typeof k === "string" && ITEM_KEY.test(k);
 export const itemKey = (kind, id) => `${kind}:${id}`;
 

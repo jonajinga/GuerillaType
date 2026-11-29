@@ -38,6 +38,7 @@ import { fillContents } from "./lib/contents-list.js";
 import { guideSection, fillPage as fillGuideSheets, sheet as guideSheet } from "./scripts/lib/guide-sheets.mjs";
 import { soundLabel } from "./lib/rhyme-list.js";
 import { buildAuthorIndex } from "./lib/authors.js";
+import { writeDictionaryAz } from "./lib/dictionary-az.js";
 import { authorLinksHtml, workLinkHtml, sourceHref as linkHref } from "./src/assets/js/util/work-links.js";
 const themesCss = themesData.themesCss;
 
@@ -216,6 +217,8 @@ const CSS_ORDER = [
   /* /wikipedia/: its search, featured article and recent articles. */
   "pages/wikipedia.css",
   "pages/wordlists.css",
+  /* The dictionary, A to Z (release 214). */
+  "pages/dictionary.css",
   /* The list controls of every list page (8 November 2026). */
   "pages/list-controls.css",
   "pages/contribute.css",
@@ -309,6 +312,9 @@ const PAGE_BUNDLES = {
   item: ["pages/apple.css", "pages/corpus-detail.css", "pages/library.css", "pages/library-extras.css"],
   wordlists: ["pages/apple.css", "pages/quotes.css", "pages/wordlists.css", "pages/list-controls.css"],
   wikipedia: ["pages/apple.css", "pages/quotes.css", "pages/wikipedia.css"],
+  /* The dictionary, A to Z (release 214): the library's rows, a pop-up
+     button, and its own index and rows. */
+  dictionary: ["pages/apple.css", "pages/quotes.css", "pages/dictionary.css", "pages/popup.css"],
   stats: ["pages/apple.css", "pages/contribution-grid.css", "pages/stats.css", "pages/stats-summary.css", "pages/contents.css"],
   settings: ["pages/apple.css", "pages/uploader.css", "pages/highlights.css", "pages/contents.css", "pages/settings.css", "pages/settings-list.css", "pages/background-picker.css"],
   custom: ["pages/apple.css", "pages/uploader.css", "pages/learn.css", "pages/custom.css"],
@@ -352,7 +358,9 @@ const PAGE_CSS_RULES = [
   [/^\/(practice\/)?$/, "practice"],
   [/^\/practice\/(game|race|boss|storm|star-shooter|typing-golf|skyline-guard|ciphers)\/$/, "game"],
   [/^\/games\/$/, "games"],
-  [/^\/(library|quotes|poetry|idioms|parables|stories|speeches|plays|songs|rhymes|tongue-twisters|self-talk|facts|authors|first-lines|last-lines)\/$/, "corpus"],
+  [/^\/(library|quotes|poetry|idioms|parables|proverbs|riddles|stories|speeches|plays|songs|rhymes|tongue-twisters|self-talk|facts|authors|first-lines|last-lines)\/$/, "corpus"],
+  // The dictionary, A to Z (release 214), before the books' own pages.
+  [/^\/library\/dictionary\/$/, "dictionary"],
   // The library's further pages of books (src/library.njk), a hundred to a page,
   // and the quotes' (src/quotes.njk), two hundred to a page.
   [/^\/(library|quotes)\/page\/\d+\/$/, "corpus"],
@@ -558,6 +566,14 @@ export default function (eleventyConfig) {
       for (const l of HIDDEN_LISTS) fs.rmSync(path.join(dest, "words", `${l.id}.json`), { force: true });
     } catch (e) {
       console.warn("[passthrough] src/data copy failed:", e.message);
+    }
+    /* The dictionary, A to Z (release 214, lib/dictionary-az.js): the
+       entries Dictionary mode uses, in alphabetical files of fifty for
+       /library/dictionary/, beside the hash files the test reads. */
+    try {
+      writeDictionaryAz(path.resolve("_site/data/dictionary/az"));
+    } catch (e) {
+      console.warn("[dictionary] the A to Z files failed:", e.message);
     }
     /* A short story is a one-chapter book, so the book reader and the
        practice page's book mode read it from /data/books/<slug>/ (its

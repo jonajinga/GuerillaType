@@ -42,6 +42,34 @@ The owner, November 29, 2026: "i really like animation here a lot. night sky sho
 - ?qtime=HH:MM and ?qdate=YYYY-MM-DD set the clock this page reads, for check-quarters; nothing else reads them.
 - The outside's name says the hour, the moon when it is up, and the season on grass ("..., at night, under a full moon, with snow on the ground.").
 
+## Release 215: proverbs and riddles to browse (2026-11-29)
+
+The owner, November 29, 2026: "Proverbs and riddles should have a library page as a list kind of like idioms."
+
+- /proverbs/ (1,660 proverbs, src/_data/proverbs.js) and /riddles/ (101, src/_data/riddles.js) on the shared list (partials/corpus/list.njk, which takes the kinds "proverb" and "riddle"; pages/corpus-boot.js runs them; the corpus page bundle). Each row's link opens that one by its id, as the modes already could (?mode=proverb&pz=<id>, ?mode=riddle&pz=<id>), with from= for the way back ("Back to proverbs", "Back to riddles", in practice-boot.js and the early script).
+- A proverb's line is the word Preston files it under, and his gloss where he gives one; the search reads the subject and the gloss, and Filters has Subject, by its first letter (Preston has 1,229 subjects), and Your marks.
+- A riddle keeps its lines; its line names its book, and Filters has Book. Its answer is outside the row's main part, so the search never reads it, and hidden until Show the answer (aria-expanded, aria-controls), then Hide the answer. Without a script the answers show and the buttons do not.
+- The explanation and the credits, as the modes give them (each book's title, printing, rights and host), are in each page's i box, with no lede.
+- A proverb or riddle typed to its end at 80% accuracy or better is now kept in profile.corpusProgress.proverb and .riddle (pages/puzzle-run.js), so its row has the check and Your marks works.
+- The menus: Proverbs and Riddles move from Practice's Words and sayings to the Library, linking to the lists: Proverbs to Short texts, beside the idioms, and Riddles to Poems and songs, beside the rhymes many come from (Short texts holds six, the most a group may). Words and sayings keeps Fill in the blank and Morse code. The modes stay on the mode bar and on Every mode. nav-current.js makes both pages the Library's. On a phone a section page's two columns take the most even split of its groups where the longest-first rule leaves one column taller than it need be, so the Library's page still fits one screen; every other section page keeps its columns. /menu/library/'s calm ceilings rise by what the two rows measure (the coordinator's approval, for the owner's request). check-menu-coverage (J, the Library's groups and count; the rows of Practice), check-menu-subtext (C: 18 panel links, 21 on the page, 14 modes) and check-search (E: 14 modes) follow.
+- The guide's Proverbs and Riddles sections name the lists.
+- check-proverbs and check-riddles gain G, the lists at 1440 and 390 px (the answer hidden until shown, the search blind to it, the credits, the way back, the check once typed). Calm measures both pages (their first ceilings).
+
+## Release 214: the dictionary, A to Z (2026-11-29)
+
+The owner, November 29, 2026: the Library menu's Dictionary opens the whole dictionary to read (plans/dictionary.md, D1).
+
+- /library/dictionary/ (src/library-dictionary.njk, pages/dictionary-page.js, pages/dictionary.css in its own bundle, page-dictionary.css). The Library menu's Dictionary links to it; Dictionary mode stays on the mode bar.
+- The build writes 652 files beside the hash shards, which stay as they are (lib/dictionary-az.js, from eleventy.config.js): /data/dictionary/az/<letter>-<n>.json, 627 pages of 50 entries, no page holding two letters (S 77 pages, Z 1, none for X), and /data/dictionary/az/<letter>.json, each letter's ids in order, which the search and a link to a word read. 3.9 MB in all, read one file at a time. Only the entries Dictionary mode types are listed. src/_data/dictionaryAz.js gives the page the letters, their counts and A's first page, which is in the HTML.
+- The next 50 load as the reader nears the end of a letter; at a letter's end Show the next 50 waits, so the footer can be reached, and it loads from the keyboard too, moving the focus to the first new entry. Show the 50 before loads the page above without moving the screen. Each page of 50 is laid out in full once, then skipped while far away (content-visibility), so a long scroll of S stays smooth on a phone.
+- The address names the entry at the top of the screen (#lucid, replaced as the page scrolls); a letter or a search adds a history step; Type names its entry first, so Back from the test returns to it. A row's element id is e-<id>, since entry ids such as main and search are page ids too.
+- The A to Z index is a sticky column at the left from 768 px, with each letter's count, and a fixed column 24 px wide at the right edge on a phone, between the header and the tab bar; X is dimmed and not a link.
+- At the top: entries typed of the whole (corpusProgress.dictionary), favorites, and the best speed in the person's unit. Show is a pop-up button: All, Favorites, Typed, Not yet. Favorites and Typed read the letters' id lists for the pages that hold them.
+- Favorites: engine/social.js ITEM_KINDS and ITEM_KEY take "dictionary", so the star keeps "dictionary:<id>" in profile.itemFavorites and it syncs and folds by the poems' and idioms' rules. A device on an older build drops these favorites when it folds, as it does any key it does not know.
+- The practice page's way back reads ?from=dictionary: "Back to the dictionary", to the entry typed (practice-boot.js renderBackLink and the early script in typing-shell.njk).
+- The guide's Dictionary section says what the page does, and no longer says the mode is in the Practice menu.
+- New gate `npm run dictionary-page` (scripts/check-dictionary-page.mjs), in both builds: the files against the hash shards, the index at 1440, 390 and 320 px, paging, the button, the footer, one file at a time, the address and Back, Type opening that entry, favorites, typed marks, find a word, nothing cut off, the long scroll of S, the names a keyboard and a screen reader meet. check-dictionary O and check-bottom-bar follow the menu's new link. Calm measures the page (its first ceilings).
+
 ## Release 213: Repairs after the picture menu, and the results card at 320 by 568 (2026-11-29)
 
 A full release run found gates failing on main. Each was looked at for whether the site or the gate was wrong.
