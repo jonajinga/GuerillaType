@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 212: Your quarters, front and center (2026-11-29)
+
+The owner, November 29, 2026, of /you/quarters/: "this is very underwhelming ... the quarters needs to be front and center and to get inside should be a click on the door/entryway ... world class and best in class." This is QW1 of plans/quarters.md, World class.
+
+- The page opens on the outside scene, full width as far as the screen's height allows (both drawings are 8 by 5, so the room and the outside share one stage), with a small title, List view and the information button in the title row, and no list above it.
+- The way in (the door, the tent's flap, or the middle of a kind with no door) is a button, "Go inside the Tent". It moves the view through it with a zoom and fade on the site's own timing (--t-slow, --ease), at once with reduced motion, and pushes #inside, so Back, Step outside and Escape all come out again, the focus back on the door.
+- Over the room, a button for each of the nine places, at every step; outside, the Door, Roof and Yard, with Kind, Style and the Supply Depot under the picture. Each is named for what stands there ("Desk: nothing yet"), shows its name as a tag on hover and focus, is at least 44 px, and opens its choices beside it on a computer (the place's sheet, positioned as a popover) and as the sheet on a phone. Tab goes through the room top to bottom, then Step outside.
+- The spots are placed from src/assets/js/quarters/spots.js in the drawings' own units: inside from room.mjs's SLOTS and DESK and the tent's crate, books, cup and lantern; outside from the kind's own draw(), which returns its door, roof and yard, so a new kind brings its spots. check-quarters measures every spot against the drawing at 320, 390, 768 and 1440 px in light and dark.
+- The next step stands outside as scaffolding on the side away from the yard, with planks laid as far as its coins and achievements have come, and its button says so ("Hut: 90 of 250 coins, ten days of practice earned"). It opens the next step's needs and Build.
+- List view (tt:quarters-view in this browser, read and written in try/catch) shows the old grouped lists: the next step, the nine places, Outside, the five steps and the Supply Depot.
+- The drawings themselves are unchanged (QW5 redraws them); the sky stays still (QW2).
+
 ## Release 210: Word chain knows everyday words (2026-11-29)
 
 The owner, November 29, 2026: Word chain refused "eagle".

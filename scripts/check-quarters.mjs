@@ -232,28 +232,31 @@ if (B && built) {
   for (const theme of ["light", "dark"]) for (const width of [390, 1280]) {
     const where = `${theme}, ${width} px`;
     const { ctx, p } = await open("/you/quarters/", { width, theme });
-    await p.waitForSelector(".quarters-room__svg", { timeout: 10000 }).catch(() => {});
+    await p.waitForSelector(".quarters-room__svg", { state: "attached", timeout: 10000 }).catch(() => {});
     const label = await p.locator(".quarters-room__svg").getAttribute("aria-label").catch(() => "");
     chk(/^Your quarters, the Tent\./.test(label || ""), `${where}: the room is drawn and named`, label);
     chk((await stepText(p)) === "Step 1 of 5: Tent", `${where}: its step under it`);
     chk(await p.locator(".quarters-outside__svg").count() === 1, `${where}: the quarters from outside`);
     const rows = await p.locator("[data-quarters-places] button").count();
     chk(rows === 9, `${where}: the nine places of the room, the desk's Keyboard among them`, rows);
-    chk(await p.locator("[data-quarters-outside-list] button").count() === 5 && await p.locator('[data-look="kind"]').count() === 1, `${where}: outside, the Kind, Outside, Door, Roof and Yard rows`);
+    chk(await p.locator("[data-quarters-outside-list] button").count() === 5 && await p.locator('.qscene [data-look="kind"]').count() === 1, `${where}: outside, the Kind, Outside, Door, Roof and Yard rows`);
     const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     chk(over <= 0, `${where}: nothing runs off the page sideways`, over);
     if (theme === "light" && width === 390) {
-      const build = p.locator("[data-quarters-build]");
-      chk(!(await build.isDisabled()), "Build the Hut is ready: coins and Ten days of practice");
+      await p.locator("[data-quarters-scaffold]").click();
+      await p.waitForSelector("#quarters-next-sheet[open]", { timeout: 3000 }).catch(() => {});
+      const build = p.locator("#quarters-next-sheet [data-quarters-build]");
+      chk(!(await build.isDisabled()), "the scaffolding opens the next step: Build the Hut is ready, coins and Ten days of practice");
       await build.click();
       await p.waitForTimeout(150);
       chk((await stepText(p)) === "Step 2 of 5: Hut" && /^Built: the Hut\./.test(await p.locator("#quarters-status").textContent()), "Build the Hut: step 2, and the page says so");
       await p.reload({ waitUntil: "load" });
-      await p.waitForSelector(".quarters-room__svg");
+      await p.waitForSelector(".quarters-room__svg", { state: "attached" });
       chk((await stepText(p)) === "Step 2 of 5: Hut", "the Hut stays after a reload");
       chk(await p.locator(".quarters-room__svg svg").count() >= 1, "your own picture hangs on the wall from the Hut up");
       /* Q2: buy a kind and live in it. */
-      await p.locator('[data-look="kind"]').click();
+      await p.keyboard.press("Escape");
+      await p.locator('.qscene [data-look="kind"]').click();
       await p.waitForTimeout(100);
       chk(await p.locator("#quarters-look[open]").count() === 1 && await p.locator('#quarters-look input[value="field"]:checked').count() === 1 && /Earned with Triple digits/.test(await p.locator("#quarters-look").textContent()), "the Kind row opens every kind: the field quarters yours, the Airship earned");
       const kinds = await p.evaluate(() => [...document.querySelectorAll("#quarters-look .quarters-look")].map((r) => {
@@ -272,10 +275,10 @@ if (B && built) {
       await p.waitForTimeout(150);
       chk(/^Bought: Treehouse village\./.test(await p.locator("#depot-status").textContent()), "buy the Treehouse village in the Depot", await p.locator("#depot-status").textContent());
       await p.goto(`${B}/you/quarters/`, { waitUntil: "load" });
-      await p.waitForSelector(".quarters-room__svg");
+      await p.waitForSelector(".quarters-room__svg", { state: "attached" });
       chk((await stepText(p)) === "Step 2 of 5: Tree hut", "the Hut becomes the Tree hut, every step kept");
       await p.reload({ waitUntil: "load" });
-      await p.waitForSelector(".quarters-room__svg");
+      await p.waitForSelector(".quarters-room__svg", { state: "attached" });
       chk((await stepText(p)) === "Step 2 of 5: Tree hut" && /Tree hut/.test(await p.locator(".quarters-outside__svg").getAttribute("aria-label")), "the kind stays, inside and out");
     }
     await ctx.close();
@@ -304,22 +307,24 @@ if (B && built) {
     const after = Number((await p.locator("[data-depot-balance]").textContent()).replace(/,/g, ""));
     chk(after === before - 50 && /^Bought: bamboo shelf\./.test(await p.locator("#depot-status").textContent()) && await p.locator("#item-q-shelf-bamboo[data-owned]").count() === 1, "buying the Bamboo shelf spends 50 and marks it owned", `${before} ${after}`);
     await p.goto(`${B}/you/quarters/`, { waitUntil: "load" });
-    await p.waitForSelector(".quarters-room__svg");
-    const row = p.locator('[data-place="shelf"]');
+    await p.waitForSelector(".quarters-room__svg", { state: "attached" });
+    await p.locator("[data-quarters-in]").click();
+    await p.waitForSelector('.qspot[data-place="shelf"]', { state: "visible", timeout: 3000 }).catch(() => {});
+    const row = p.locator('.qspot[data-place="shelf"]');
     await row.focus();
     await p.keyboard.press("Enter");
     await p.waitForTimeout(100);
-    chk(await p.locator("#quarters-sheet[open]").count() === 1, "Enter on the Trophy shelf row opens its sheet");
+    chk(await p.locator("#quarters-sheet[open]").count() === 1, "Enter on the Trophy shelf's spot in the room opens its choices");
     const radio = p.locator('#quarters-sheet input[value="shelf-bamboo"]');
     chk(await radio.count() === 1, "the sheet offers the shelf you own");
     await radio.focus();
     await p.keyboard.press("Space");
     await p.waitForTimeout(150);
     const lab = await p.locator(".quarters-room__svg").getAttribute("aria-label");
-    chk(/In it: bamboo shelf\./.test(lab) && (await p.locator('[data-place="shelf"] .glist__value').textContent()) === "Bamboo shelf", "placed: the room and the row say so", lab);
+    chk(/In it: bamboo shelf\./.test(lab) && (await p.locator('.glist__row[data-place="shelf"] .glist__value').textContent()) === "Bamboo shelf" && (await p.locator('.qspot[data-place="shelf"]').textContent()) === "Trophy shelf: bamboo shelf", "placed: the room, its spot and the row say so", lab);
     await p.keyboard.press("Escape");
     await p.waitForTimeout(100);
-    chk(await p.evaluate(() => document.activeElement && document.activeElement.dataset.place === "shelf"), "Escape gives the focus back to the row");
+    chk(await p.evaluate(() => document.activeElement && document.activeElement.dataset.place === "shelf" && document.activeElement.classList.contains("qspot")), "Escape gives the focus back to the spot");
     /* Every control has a name a screen reader can say. */
     const unnamed = await p.evaluate(() => [...document.querySelectorAll("main button, main a, main input")].filter((e) => e.offsetParent || e.closest("dialog[open]")).filter((e) => {
       const n = (e.getAttribute("aria-label") || (e.labels && e.labels[0] && e.labels[0].textContent) || e.textContent || "").trim();
@@ -346,7 +351,7 @@ if (B && built) {
      past the page. */
   {
     const { ctx, p } = await open("/you/quarters/", { width: 360, seedWith: { own: ["q:wall-wheel"] } });
-    await p.waitForSelector(".quarters-room__svg");
+    await p.waitForSelector(".quarters-room__svg", { state: "attached" });
     const cut = await p.evaluate(() => {
       const els = [...document.querySelectorAll("main .glist__label, main .glist__value, main .btn, main figcaption, main .you-title, main h1, main h2")].filter((e) => e.offsetParent);
       return els.filter((e) => { const cs = getComputedStyle(e); return cs.textOverflow === "ellipsis" || e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > document.documentElement.clientWidth + 1; }).map((e) => e.textContent.trim().slice(0, 60));
@@ -355,6 +360,97 @@ if (B && built) {
     await ctx.close();
   }
 
+
+  /* H. The scene is the page (QW1; the owner, November 29, 2026): the
+     outside first, its door a button into the room (#inside), and Back
+     out again; a button over each place, lined up with the drawing at
+     every width and in both themes; the choices beside the spot on a
+     computer and as a sheet on a phone; List view, remembered; the
+     keyboard's path; and no motion when the device asks for less. */
+  const aligned = (p, sel) => p.evaluate((sel) => {
+    const view = document.querySelector(sel), svg = view.querySelector("svg"), stage = view.closest(".qscene__stage");
+    const sr = svg.getBoundingClientRect(), st = stage.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+    const bad = [];
+    if (Math.abs(sr.width - st.width) > 1 || Math.abs(sr.height - st.height) > 1) bad.push(`drawing ${sr.width}x${sr.height} in a stage ${st.width}x${st.height}`);
+    const spots = [...view.querySelectorAll(".qspot")];
+    for (const b of spots) {
+      const r = b.getBoundingClientRect();
+      const ux = ((r.left + r.width / 2 - sr.left) / sr.width) * vb.width, uy = ((r.top + r.height / 2 - sr.top) / sr.height) * vb.height;
+      if (Math.abs(ux - Number(b.dataset.cx)) > 0.6 || Math.abs(uy - Number(b.dataset.cy)) > 0.6) bad.push(`${b.textContent} off by ${(ux - b.dataset.cx).toFixed(1)},${(uy - b.dataset.cy).toFixed(1)}`);
+      if (r.width < 43.5 || r.height < 43.5) bad.push(`${b.textContent} ${r.width}x${r.height}`);
+      if (!b.textContent.trim()) bad.push("a spot with no name");
+    }
+    return { n: spots.length, bad, names: spots.map((b) => b.textContent) };
+  }, sel);
+  for (const theme of ["light", "dark"]) for (const width of [320, 390, 768, 1440]) {
+    const where = `${theme}, ${width} px`;
+    const { ctx, p } = await open("/you/quarters/", { width, theme });
+    await p.waitForSelector(".quarters-outside__svg", { timeout: 10000 }).catch(() => {});
+    const first = await p.evaluate(() => ({ out: !document.querySelector("[data-quarters-outside]").hidden, inn: !document.querySelector("[data-quarters-room]").hidden, list: !document.querySelector("[data-quarters-list]").hidden, top: document.querySelector(".qscene").getBoundingClientRect().top }));
+    chk(first.out && !first.inn && !first.list && first.top < 400, `${where}: the page opens on the outside, near the top, with no list above it`, JSON.stringify(first));
+    const o = await aligned(p, "[data-quarters-outside]");
+    chk(!o.bad.length && o.names.some((x) => x === "Go inside the Tent") && o.names.some((x) => /^Hut: [\d,]+ of 250 coins, ten days of practice earned$/.test(x)) && ["Door", "Roof", "Yard"].every((k) => o.names.some((x) => x.startsWith(`${k}: `))), `${where}: outside, the door, the Door, Roof and Yard, and the scaffolding are named buttons on their places, 44 px at least`, o.bad.concat(o.names).join(" | "));
+    await p.locator("[data-quarters-in]").click();
+    await p.waitForTimeout(700);
+    const i = await aligned(p, "[data-quarters-room]");
+    const st = await p.evaluate(() => ({ hash: location.hash, out: !document.querySelector("[data-quarters-outside]").hidden, inn: !document.querySelector("[data-quarters-room]").hidden }));
+    chk(st.hash === "#inside" && st.inn && !st.out, `${where}: the door takes you inside, and the address says #inside`, JSON.stringify(st));
+    chk(i.n === 9 && !i.bad.length && Q.PLACES.every((pl) => i.names.some((x) => x.startsWith(`${pl.name}: `))), `${where}: inside, a named button over each of the nine places, lined up with the drawing`, i.bad.concat(i.names).join(" | "));
+    if (theme === "light" && width === 1440) {
+      await p.locator('.qspot[data-place="desk"]').click();
+      await p.waitForTimeout(250);
+      const pop = await p.evaluate(() => { const d = document.getElementById("quarters-sheet"), r = d.getBoundingClientRect(), s = document.querySelector('.qspot[data-place="desk"]').getBoundingClientRect(); return { pop: d.open && d.classList.contains("is-pop"), beside: r.left >= s.right - 1 || r.right <= s.left + 1, inView: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, link: !!d.querySelector('a[href="/you/depot/#depot-sec-q-desk"]') }; });
+      chk(pop.pop && pop.beside && pop.inView && pop.link, "on a computer the desk's choices open beside its spot, with the Depot's desk section a link away", JSON.stringify(pop));
+      await p.keyboard.press("Escape");
+      await p.goBack();
+      await p.waitForTimeout(700);
+      const back = await p.evaluate(() => ({ hash: location.hash, out: !document.querySelector("[data-quarters-outside]").hidden, inn: !document.querySelector("[data-quarters-room]").hidden }));
+      chk(back.hash === "" && back.out && !back.inn, "the browser's Back steps outside", JSON.stringify(back));
+    }
+    if (theme === "light" && width === 390) {
+      await p.locator('.qspot[data-place="pet"]').click();
+      await p.waitForTimeout(250);
+      const sh = await p.evaluate(() => { const d = document.getElementById("quarters-sheet"), r = d.getBoundingClientRect(); return { open: d.open, pop: d.classList.contains("is-pop"), bottom: Math.abs(r.bottom - innerHeight) <= 2 }; });
+      chk(sh.open && !sh.pop && sh.bottom, "on a phone the choices rise as a sheet", JSON.stringify(sh));
+      await p.keyboard.press("Escape");
+      await p.locator("[data-quarters-out]").click();
+      await p.waitForTimeout(700);
+      chk(await p.evaluate(() => location.hash === "" && !document.querySelector("[data-quarters-outside]").hidden), "Step outside brings the view out again");
+      /* The keyboard's path: Enter on the door, Tab through the room in
+         the order it is read, Escape out to the door. */
+      await p.locator("[data-quarters-in]").focus();
+      await p.keyboard.press("Enter");
+      await p.waitForTimeout(700);
+      const order = [];
+      chk(await p.evaluate(() => document.activeElement === document.querySelector("[data-quarters-room]")), "Enter on the door goes in, the focus on the room");
+      for (let k = 0; k < 10; k++) { await p.keyboard.press("Tab"); order.push(await p.evaluate(() => document.activeElement.dataset.place || (document.activeElement.matches("[data-quarters-out]") ? "out" : document.activeElement.tagName))); }
+      chk(JSON.stringify(order) === JSON.stringify(["window", "light", "wall", "shelf", "library", "desk", "keyboard", "floor", "pet", "out"]), "Tab goes through the room top to bottom, then Step outside", order.join(","));
+      const ring = await p.evaluate(() => { const b = document.querySelector('.qspot[data-place="desk"]'); b.focus(); const cs = getComputedStyle(b); return cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) >= 2; });
+      chk(ring, "a spot in focus shows a ring");
+      await p.keyboard.press("Escape");
+      await p.waitForTimeout(700);
+      chk(await p.evaluate(() => !document.querySelector("[data-quarters-outside]").hidden && document.activeElement && document.activeElement.matches("[data-quarters-in]")), "Escape steps outside, the focus back on the door");
+      /* List view, remembered in this browser. */
+      await p.locator("[data-quarters-listview]").click();
+      const lv = async () => p.evaluate(() => ({ pressed: document.querySelector("[data-quarters-listview]").getAttribute("aria-pressed"), scene: !document.querySelector("[data-quarters-scene]").hidden, list: !document.querySelector("[data-quarters-list]").hidden, rows: [...document.querySelectorAll("[data-quarters-places] button")].filter((b) => b.offsetParent).length }));
+      const a = await lv();
+      await p.reload({ waitUntil: "load" });
+      await p.waitForTimeout(300);
+      const b2 = await lv();
+      chk(a.pressed === "true" && !a.scene && a.list && a.rows === 9 && JSON.stringify(a) === JSON.stringify(b2), "List view shows the same nine places as rows, and stays after a reload", JSON.stringify([a, b2]));
+      await p.locator("[data-quarters-listview]").click();
+      chk((await lv()).scene, "List view off brings the scene back");
+    }
+    await ctx.close();
+  }
+  {
+    const { ctx, p } = await open("/you/quarters/", { width: 390, reduced: true });
+    await p.waitForSelector(".quarters-outside__svg", { timeout: 10000 }).catch(() => {});
+    await p.locator("[data-quarters-in]").click();
+    const r = await p.evaluate(() => ({ inn: !document.querySelector("[data-quarters-room]").hidden, out: !document.querySelector("[data-quarters-outside]").hidden, anims: document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest(".qscene")).length }));
+    chk(r.inn && !r.out && r.anims === 0, "with reduced motion the door goes in at once, with nothing moving", JSON.stringify(r));
+    await ctx.close();
+  }
   chk(!errors.length, "no page or console errors", errors.slice(0, 5).join(" | "));
   await browser.close();
 } else if (!B) console.log("\n(no BASE_URL: the browser checks D to G are skipped)");
