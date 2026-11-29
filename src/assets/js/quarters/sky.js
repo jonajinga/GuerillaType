@@ -177,7 +177,7 @@ export function livingSky({ scene, outView, inView, tokens: light = {}, clock = 
   /* The theme's own material colors, read where the drawings take them,
      then drawn toward the hour's light. */
   function tokens(view, amount, tint, extra = {}) {
-    const svg = view.querySelector("svg");
+    const svg = view.querySelector(".qscene__art svg");
     if (!svg) return;
     const cs = getComputedStyle(view);
     const dark = MATS.length && (() => { const p = cs.getPropertyValue("--vb-paper").trim(); return /^#/.test(p) && hx(p).reduce((a, v) => a + v, 0) < 300; })();
