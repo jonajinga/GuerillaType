@@ -234,12 +234,12 @@ const sections = [
       {
         id: "sayings",
         label: "Words and sayings",
-        line: "Proverbs, riddles, and Morse code",
+        line: "Fill in the blank and Morse code",
         items: [
-          { label: "Proverbs", href: "/practice/?mode=proverb", panel: "Words and sayings", at: 1, keywords: "proverbs proverb old sayings preston" },
-          { label: "Riddles", href: "/practice/?mode=riddle", panel: "Words and sayings", at: 2, keywords: "riddles riddle answer puzzle conundrums" },
-          { label: "Fill in the blank", href: "/practice/?mode=blank", panel: "Words and sayings", at: 3, keywords: "fill in the blank missing word quote sentence" },
-          { label: "Morse code", href: "/practice/?mode=morse", panel: "Words and sayings", at: 4, keywords: "morse code dots dashes tones letters" },
+          /* Proverbs and Riddles went to the Library as lists (release
+             215); their modes stay on the mode bar and on Every mode. */
+          { label: "Fill in the blank", href: "/practice/?mode=blank", panel: "Words and sayings", at: 1, keywords: "fill in the blank missing word quote sentence" },
+          { label: "Morse code", href: "/practice/?mode=morse", panel: "Words and sayings", at: 2, keywords: "morse code dots dashes tones letters" },
         ],
       },
     ],
@@ -390,13 +390,17 @@ const sections = [
       {
         id: "short",
         label: "Short texts",
-        line: "Quotes, first and last lines, idioms, fables, and self-talk",
+        line: "Quotes, first lines, idioms, proverbs, fables, and self-talk",
         items: [
           { label: "Quotes", href: "/quotes/", panel: "Short texts", at: 1, big: 3, keywords: "quotes collection browse" },
           /* First and last lines of the books (release 27): one link, the
              page switches between the two lists. */
           { label: "First and last lines", href: "/first-lines/", panel: "Short texts", at: 2, keywords: "first lines last lines opening sentences closing sentences how books begin end famous openings" },
           { label: "Idioms", href: "/idioms/", panel: "Short texts", at: 3, keywords: "idioms sayings meanings phrases" },
+          /* The proverbs, a list (release 215, the owner, 29 November
+             2026: "Proverbs and riddles should have a library page as a
+             list kind of like idioms"), beside the idioms. */
+          { label: "Proverbs", href: "/proverbs/", keywords: "proverbs proverb old sayings preston subjects" },
           { label: "Fables and parables", href: "/parables/", panel: "Short texts", at: 4, keywords: "aesop fables parables moral stories" },
           { label: "Self-talk", href: "/self-talk/", keywords: "self-talk affirmations encouragement stoic marcus aurelius epictetus emerson james allen" },
         ],
@@ -404,7 +408,7 @@ const sections = [
       {
         id: "verse",
         label: "Poems and songs",
-        line: "Poetry, songs, and rhymes",
+        line: "Poetry, songs, rhymes, and riddles",
         items: [
           { label: "Poetry", href: "/poetry/", panel: "Poems and songs", at: 1, keywords: "poems frost dickinson whitman shakespeare blake" },
           { label: "Songs", href: "/songs/", panel: "Poems and songs", at: 2, keywords: "songs lyrics folk songs ballads child ballads sea shanties cowboy songs burns gilbert and sullivan patriotic anthems" },
@@ -412,6 +416,9 @@ const sections = [
              their own here; the Rhymes page, the Drills page, the site map
              and the search reach them. */
           { label: "Rhymes", href: "/rhymes/", panel: "Poems and songs", at: 3, keywords: "rhymes nursery rhymes mother goose limericks edward lear nonsense verse riddles tongue twisters" },
+          /* The riddles, a list (release 215), beside the rhymes many of
+             them come from; Short texts holds six, the most a group may. */
+          { label: "Riddles", href: "/riddles/", keywords: "riddles riddle answer puzzle conundrums" },
         ],
       },
       {
@@ -790,6 +797,21 @@ for (const s of sections) {
     const c = load[0] <= load[1] ? 0 : 1;
     g.col = c + 1;
     load[c] += g.items.length + 1;
+  }
+  /* Where the longest-first rule leaves one column taller than it need
+     be, the most even split is taken instead (release 215, when the
+     proverbs and the riddles joined the Library, whose page must still
+     fit one phone screen). A page the rule already splits as evenly as
+     can be keeps its columns. */
+  if (groups.length <= 10) {
+    const w = groups.map((g) => g.items.length + 1);
+    let best = Math.max(...load), pick = -1;
+    for (let m = 0; m < 1 << groups.length; m++) {
+      let a = 0, b = 0;
+      w.forEach((x, i) => { if (m & (1 << i)) a += x; else b += x; });
+      if (Math.max(a, b) < best) { best = Math.max(a, b); pick = m; }
+    }
+    if (pick >= 0) groups.forEach((g, i) => { g.col = pick & (1 << i) ? 1 : 2; });
   }
   /* The first group starts the first column, so the page reads left
      to right and down, as its order is. */

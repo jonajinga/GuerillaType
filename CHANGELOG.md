@@ -17,6 +17,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 215: proverbs and riddles to browse (2026-11-29)
+
+The owner, November 29, 2026: "Proverbs and riddles should have a library page as a list kind of like idioms."
+
+- /proverbs/ (1,660 proverbs, src/_data/proverbs.js) and /riddles/ (101, src/_data/riddles.js) on the shared list (partials/corpus/list.njk, which takes the kinds "proverb" and "riddle"; pages/corpus-boot.js runs them; the corpus page bundle). Each row's link opens that one by its id, as the modes already could (?mode=proverb&pz=<id>, ?mode=riddle&pz=<id>), with from= for the way back ("Back to proverbs", "Back to riddles", in practice-boot.js and the early script).
+- A proverb's line is the word Preston files it under, and his gloss where he gives one; the search reads the subject and the gloss, and Filters has Subject, by its first letter (Preston has 1,229 subjects), and Your marks.
+- A riddle keeps its lines; its line names its book, and Filters has Book. Its answer is outside the row's main part, so the search never reads it, and hidden until Show the answer (aria-expanded, aria-controls), then Hide the answer. Without a script the answers show and the buttons do not.
+- The explanation and the credits, as the modes give them (each book's title, printing, rights and host), are in each page's i box, with no lede.
+- A proverb or riddle typed to its end at 80% accuracy or better is now kept in profile.corpusProgress.proverb and .riddle (pages/puzzle-run.js), so its row has the check and Your marks works.
+- The menus: Proverbs and Riddles move from Practice's Words and sayings to the Library, linking to the lists: Proverbs to Short texts, beside the idioms, and Riddles to Poems and songs, beside the rhymes many come from (Short texts holds six, the most a group may). Words and sayings keeps Fill in the blank and Morse code. The modes stay on the mode bar and on Every mode. nav-current.js makes both pages the Library's. On a phone a section page's two columns take the most even split of its groups where the longest-first rule leaves one column taller than it need be, so the Library's page still fits one screen; every other section page keeps its columns. /menu/library/'s calm ceilings rise by what the two rows measure (the coordinator's approval, for the owner's request). check-menu-coverage (J, the Library's groups and count; the rows of Practice), check-menu-subtext (C: 18 panel links, 21 on the page, 14 modes) and check-search (E: 14 modes) follow.
+- The guide's Proverbs and Riddles sections name the lists.
+- check-proverbs and check-riddles gain G, the lists at 1440 and 390 px (the answer hidden until shown, the search blind to it, the credits, the way back, the check once typed). Calm measures both pages (their first ceilings).
+
 ## Release 214: the dictionary, A to Z (2026-11-29)
 
 The owner, November 29, 2026: the Library menu's Dictionary opens the whole dictionary to read (plans/dictionary.md, D1).

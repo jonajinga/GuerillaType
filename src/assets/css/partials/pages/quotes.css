@@ -269,3 +269,16 @@ html[data-author-view] .lc-head .page-title__heading{grid-column:1 / -1;font-siz
   .author-view__note{margin-bottom:var(--space-6)}
 }
 .author-row.lib-item{grid-template-columns:minmax(0, 1fr)}
+
+/* The riddles' list (release 215, partials/corpus/list.njk): a riddle
+   keeps its lines (a <br> each), and its answer waits under it, hidden until Show the
+   answer (pages/corpus-boot.js), on a line of its own across the row,
+   above the cover the riddle's link lays over the row. */
+.riddle-reveal{grid-column:1 / -1;position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;margin-top:calc(-1 * var(--space-2))}
+.riddle-show{display:inline-flex;align-items:center;min-height:var(--tap-target);padding:0;border:0;background:none;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-1);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.riddle-show:hover{color:var(--fg-0)}
+.riddle-show:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius)}
+.riddle-answer{margin:0 0 var(--space-1);color:var(--fg-0)}
+/* The explanation in a list's i box (the proverbs and the riddles). */
+.corpus-about p{max-width:none;font-size:var(--fs-200);line-height:1.6}
+.corpus-about p:last-child{margin-bottom:0}

@@ -19,6 +19,11 @@
      E. A wrong key is counted; Show the word shows the answer's word,
         the card counts it, and the run sets no best.
      F. At a phone's width (390 px) nothing is wider than the screen.
+     G. The list, /riddles/ (release 215), at 1440 and 390 px: every
+        riddle a row that types it, its book named, its answer hidden
+        until Show the answer and hidden again, the search blind to the
+        answers, the i box crediting each book, Back to riddles, and the
+        check once a riddle is answered.
 
    Usage: node scripts/check-riddles.mjs
           BASE_URL=http://127.0.0.1:8765 node scripts/check-riddles.mjs */
@@ -144,9 +149,59 @@ if (B) {
     await ctx.close();
   }
 
+  console.log("\n## G. The list, /riddles/ (release 215)");
+  for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const { ctx, p } = await page(vp);
+    await p.goto(B + "/riddles/", { waitUntil: "load" });
+    await p.waitForTimeout(400);
+    const st = await p.evaluate(() => {
+      const rows = [...document.querySelectorAll("#corpus-list .lib-item")];
+      const r = rows.filter((x) => !x.hidden && x.offsetParent).sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top)[0];
+      const a = r.querySelector(".lib-item__title");
+      const ans = r.querySelector(".riddle-answer");
+      const btn = r.querySelector("[data-show-answer]");
+      const seen = rows.filter((x) => { const n = x.querySelector(".riddle-answer"); return n && (!n.hidden || n.getClientRects().length); }).length;
+      return { rows: rows.length, href: a.getAttribute("href"), text: a.innerText.trim(), line: r.querySelector(".lib-item__line").textContent.trim(), seen, ansHidden: ans.hidden, btn: btn ? [btn.textContent.trim(), btn.getAttribute("aria-expanded"), btn.getAttribute("aria-controls") === ans.id, btn.getClientRects().length > 0] : null, h1: document.querySelector("h1").textContent.trim(), lede: !!document.querySelector(".page-title__lede"), info: document.querySelector(".page-title .info-btn").getAttribute("aria-label"), wide: document.documentElement.scrollWidth > innerWidth + 1, body: document.getElementById("corpus-list").innerText };
+    });
+    const first = list[0];
+    chk(st.rows === list.length && st.href === `/practice/?mode=riddle&pz=${first.id}&from=riddle` && st.text === first.text, `${vp.width}: every riddle is a row, each typing that one`, JSON.stringify({ rows: st.rows, href: st.href }));
+    chk(st.seen === 0 && st.ansHidden && !list.some((x) => st.body.includes(`The answer: ${x.answer}`)), `${vp.width}: no answer shows until it is asked for`, `${st.seen} shown`);
+    chk(!!st.btn && st.btn[0] === "Show the answer" && st.btn[1] === "false" && st.btn[2] && st.btn[3], `${vp.width}: each row has Show the answer, a button that says it is closed and names the answer it opens`, JSON.stringify(st.btn));
+    chk(st.line === data.sources.find((x) => x.id === first.source).title, `${vp.width}: a row names its book`, st.line);
+    chk(st.h1 === "Riddles" && !st.lede && st.info === "About the riddles" && !st.wide, `${vp.width}: the title, its explanation in the i box with no lede, and nothing wider than the screen`, JSON.stringify({ h1: st.h1, lede: st.lede, wide: st.wide }));
+    await p.click(`.lib-item[data-id="${first.id}"] [data-show-answer]`);
+    const open = await p.evaluate((id) => { const r = document.querySelector(`.lib-item[data-id="${id}"]`); const a = r.querySelector(".riddle-answer"); const b = r.querySelector("[data-show-answer]"); return { shown: !a.hidden && a.getClientRects().length > 0, text: a.textContent.trim(), exp: b.getAttribute("aria-expanded"), label: b.textContent.trim(), url: location.href, others: document.querySelectorAll(".riddle-answer:not([hidden])").length }; }, first.id);
+    chk(open.shown && open.text === `The answer: ${first.answer}` && open.exp === "true" && open.label === "Hide the answer" && open.others === 1 && !/practice/.test(open.url), `${vp.width}: Show the answer shows that answer alone, as the book prints it, and does not open the test`, JSON.stringify(open));
+    await p.click(`.lib-item[data-id="${first.id}"] [data-show-answer]`);
+    chk(await p.evaluate((id) => document.querySelector(`.lib-item[data-id="${id}"] .riddle-answer`).hidden, first.id), `${vp.width}: and Hide the answer hides it again`);
+    if (vp.width === 1440) {
+      await p.click(".page-title .info-btn");
+      await p.waitForTimeout(250);
+      const about = await p.evaluate(() => { const d = document.getElementById("riddles-about"); return d && d.open ? d.textContent.replace(/\s+/g, " ") : ""; });
+      chk(data.sources.every((x) => about.includes(x.title) && about.includes(x.printed)) && /public domain in the United States/.test(about), "the i box credits each book, its printing and its rights, as the mode does", about.slice(0, 200));
+      await p.keyboard.press("Escape");
+      /* The search does not read the answers. */
+      await p.fill("#corpus-search", first.typed);
+      await p.waitForTimeout(500);
+      const hits = await p.evaluate(() => [...document.querySelectorAll("#corpus-list .lib-item")].filter((r) => !r.hidden && r.offsetParent).length);
+      const inText = list.filter((x) => (x.text + " " + data.sources.find((s) => s.id === x.source).title).toLowerCase().includes(first.typed.toLowerCase())).length;
+      chk(hits === inText, "the search reads the riddles, not their answers", `${hits} found, ${inText} hold the words`);
+      const pick = list[5];
+      await p.goto(B + `/practice/?mode=riddle&pz=${pick.id}&from=riddle`, { waitUntil: "load" });
+      await ready(p);
+      chk((await p.evaluate(() => window.__tt.target)) === pick.typed && (await p.textContent("#tt-back-link .tt-back-link__label")) === "Back to riddles", "a row's link opens that riddle, with Back to riddles");
+      await typeRun(p, { pace: 90, lower: true });
+      await card(p);
+      await p.goto(B + "/riddles/", { waitUntil: "load" });
+      await p.waitForTimeout(500);
+      chk(!!(await p.$(`.lib-item[data-id="${pick.id}"] .lib-item__mark--done`)), "and once answered to its end, its row has the check");
+    }
+    await ctx.close();
+  }
+
   chk(!errors.length, "no page errors and no console errors", errors.join(" | "));
   await browser.close();
 } else {
-  console.log("\n(BASE_URL not set: the browser checks B to F are skipped)");
+  console.log("\n(BASE_URL not set: the browser checks B to G are skipped)");
 }
 done();

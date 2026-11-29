@@ -466,6 +466,17 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
         const p = getActive() || {};
         prevBest = (p.puzzleBests || {})[key] || null;
       }
+      /* A proverb or a riddle typed to its end at 80% accuracy or better
+         is marked typed on its list (release 215; /proverbs/, /riddles/),
+         as a poem or an idiom is (profile.corpusProgress). */
+      if (done && !result.suspect && Number(result.accuracy) >= 80 && (kind.id === "proverb" || kind.id === "riddle") && round.id) {
+        updateActive((p) => {
+          p.corpusProgress = p.corpusProgress || {};
+          const bucket = p.corpusProgress[kind.id] = p.corpusProgress[kind.id] || {};
+          bucket[round.id] = { wpm: result.wpm, acc: result.accuracy, at: new Date().toISOString() };
+          return p;
+        });
+      }
       result.puzzle = kind.id;
       return { kind: kind.id, round, done, shown: shown.size, counts, best, prevBest, wpm: result.wpm };
     },

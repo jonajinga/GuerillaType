@@ -1,4 +1,5 @@
-/* The lists on /idioms/, /parables/ and /poetry/ (partials/corpus/list.njk).
+/* The lists on /idioms/, /parables/, /poetry/, /proverbs/ and /riddles/
+   (partials/corpus/list.njk).
 
    The rows are in the page's HTML: one per piece, its title linked to its
    own page, one quiet line, a space kept for its marks, and Type.
@@ -19,7 +20,7 @@ import { mountListControls } from "../util/list-controls.js";
 import { dropStaleMarks } from "../engine/stale-marks.js";
 import { itemFavoritesOf, itemRatingOf } from "../engine/social.js";
 
-const NOUN = { idiom: ["idiom", "idioms"], parable: ["parable", "parables"], poem: ["poem", "poems"] };
+const NOUN = { idiom: ["idiom", "idioms"], parable: ["parable", "parables"], poem: ["poem", "poems"], proverb: ["proverb", "proverbs"], riddle: ["riddle", "riddles"] };
 
 const host = document.querySelector("[data-corpus-kind]");
 if (host) {
@@ -72,6 +73,19 @@ if (host) {
       const read = matched.filter((r) => r.prog && r.prog.status.includes("read")).length;
       return (typed ? ` · ${typed} typed` : "") + (read ? ` · ${read} read` : "");
     },
+  });
+
+  /* A riddle's answer (release 215): hidden until Show the answer, and
+     hidden again on Hide the answer. */
+  host.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-show-answer]");
+    if (!b) return;
+    const a = document.getElementById(b.getAttribute("aria-controls"));
+    if (!a) return;
+    const open = a.hidden;
+    a.hidden = !open;
+    b.setAttribute("aria-expanded", String(open));
+    b.textContent = open ? "Hide the answer" : "Show the answer";
   });
 
   randomBtn.addEventListener("click", () => {

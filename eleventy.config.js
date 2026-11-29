@@ -354,7 +354,7 @@ const PAGE_CSS_RULES = [
   [/^\/(practice\/)?$/, "practice"],
   [/^\/practice\/(game|race|boss|storm|star-shooter|typing-golf|skyline-guard|ciphers)\/$/, "game"],
   [/^\/games\/$/, "games"],
-  [/^\/(library|quotes|poetry|idioms|parables|stories|speeches|plays|songs|rhymes|tongue-twisters|self-talk|facts|authors|first-lines|last-lines)\/$/, "corpus"],
+  [/^\/(library|quotes|poetry|idioms|parables|proverbs|riddles|stories|speeches|plays|songs|rhymes|tongue-twisters|self-talk|facts|authors|first-lines|last-lines)\/$/, "corpus"],
   // The dictionary, A to Z (release 214), before the books' own pages.
   [/^\/library\/dictionary\/$/, "dictionary"],
   // The library's further pages of books (src/library.njk), a hundred to a page,
