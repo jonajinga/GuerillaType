@@ -39,8 +39,8 @@ const loadCard = () => cardMod || (cardMod = import("./picture-menu-card.js" + V
 const loadWindows = () => windowsMod || (windowsMod = import("./picture-menu-windows.js" + V).catch((e) => { windowsMod = null; throw e; }));
 
 /* From 768 px the menu hangs from your picture, its right edge on the
-   picture's, under the header. Below that the stylesheet makes it a
-   sheet and these are not read. */
+   picture's, under the header. Below that the stylesheet makes it fill
+   the screen and these are not read. */
 function place() {
   if (!menu || !button) return;
   const r = button.getBoundingClientRect();

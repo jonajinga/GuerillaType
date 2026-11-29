@@ -89,18 +89,15 @@ function writeCache(profile, v) {
 function wanted() {
   const p = getActive();
   const s = ACCOUNTS ? readSessionCache() : null;
-  /* The owner's account shows the owner's picture, the beret (22
-     November 2026; social/my-picture.js, isOwnerSession). */
-  const owner = !!(s && s.user && s.user.owner === true);
   /* Stored, the browser names its open profile (profiles.js); before
      that the Default is new on every page and nothing is kept for it. */
   let isStored = false;
   try { isStored = !!JSON.parse(localStorage.getItem(KEY_ACTIVE) || "null"); } catch { isStored = false; }
   const chosen = p && p.preferences && typeof p.preferences.picture === "string" ? p.preferences.picture : null;
   const mine = chosen !== null ? chosen : p ? defaultPicture(isStored ? p.id : "") : "";
-  /* The owner: the beret over the head the owner chose (lib/og/picture.js,
-     ownerPictureId: "owner:" and the id, or "owner"). */
-  const pic = owner ? (mine && /^m:head:/.test(mine) ? `owner:${mine}` : "owner") : mine;
+  /* The owner's account too: the picture it chose, and what it wears
+     (the owner, November 29, 2026). */
+  const pic = mine;
   const handle = (s && s.user && typeof s.user.handle === "string" && s.user.handle) || "";
   /* What the picture wears from the Supply Depot (social/my-outfit.js),
      which kept only items the profile holds when it was saved: bought,
@@ -109,7 +106,7 @@ function wanted() {
      it does not know and, at this size, all but what shows small. Read
      here by hand, so this file loads no catalog until something is worn. */
   const prefs = (p && p.preferences) || {};
-  const worn = owner ? [] : (Array.isArray(prefs.outfit) ? prefs.outfit : []).filter((id) => typeof id === "string" && /^[a-z0-9-]{1,64}$/.test(id));
+  const worn = (Array.isArray(prefs.outfit) ? prefs.outfit : []).filter((id) => typeof id === "string" && /^[a-z0-9-]{1,64}$/.test(id));
   return { profile: (isStored && p && p.id) || "", pic, handle, worn };
 }
 
@@ -125,6 +122,7 @@ async function draw(id, worn = []) {
     const { outfitSvgLazy } = await import("../og/outfit-lazy.js");
     return { t: "svg", v: await outfitSvgLazy({ cut: p.cut, face: p.face, band: p.band, who: p.who, worn, size: 28, seed: "youo" }) };
   }
+  /* The beret, from a drawing kept before release 205. */
   if (p.kind === "owner") return { t: "svg", v: ownerSvg({ size: 28, idSeed: "you-", base: p.base }) };
   if (p.kind === "mark") return { t: "svg", v: markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 28, idSeed: "you-" }) };
   const { backgroundPictureCss } = await import("./person.js");

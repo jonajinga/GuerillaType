@@ -27,4 +27,3 @@
    choices, which the page hides. The cut hides too for a character
    other than the gorilla. */
 .picture-page [data-picture-choices][hidden]{display:none}
-.picture-page__alone{margin:0;text-align:center;color:var(--fg-1)}

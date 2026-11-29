@@ -33,7 +33,6 @@ useRankedQuotes(RANKED_QUOTES);
 useRankedPassages(RANKED_PASSAGES as unknown as unknown[]);
 import { verifyRun, VERIFY_LIMITS } from "../../../../src/assets/js/engine/verify.js";
 import { decodeLog, fromBase64Url, toBase64Url } from "../../../../src/assets/js/share/codec.js";
-import { pictureOf } from "../social/owner-picture.js";
 import { postingOff } from "./posting.js";
 import { deleteGameEntries } from "./games.js";
 import { deleteSeqEntries } from "./sequences.js";
@@ -386,9 +385,9 @@ const SELECT_ROWS = `SELECT e.user_id, u.handle, e.wpm, e.raw, e.acc, e.consiste
 const entryOf = (env: Env, r: Row, rank: number, board: string, period: string, view: string) => ({
   rank, handle: r.handle, wpm: r.wpm, raw: r.raw, acc: r.acc, consistency: r.consistency, ms: r.ms, at: r.at,
   layout: r.layout || null, public: !!r.pub,
-  /* Release 38: the picture, only while the profile is public (A10);
-     the owner's, the beret, always (social/owner-picture.ts). */
-  pic: pictureOf(env, r.user_id, r.pub ? cleanPicture(r.pic) : null), proof: r.proof_key ? proofPath(board, period, r.handle, view) : null,
+  /* Release 38: the picture, only while the profile is public (A10),
+     the owner's as anyone's (release 205). */
+  pic: r.pub ? cleanPicture(r.pic) : null, proof: r.proof_key ? proofPath(board, period, r.handle, view) : null,
 });
 
 /* The GLOB that matches every period of one window, for "first". */

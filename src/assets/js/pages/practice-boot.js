@@ -409,8 +409,8 @@ import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
 /* Teasing remarks wait for release 16 (src/_data/held.js). */
 import { TEASING_RELEASED } from "../engine/teasing.js";
-import { mascotSvg, markSvg, ownerSvg, parseServedPicture } from "../og/picture.js";
-import { shownPicture, pictureChosen, isOwnerSession } from "../social/my-picture.js";
+import { mascotSvg, markSvg, parsePicture } from "../og/picture.js";
+import { shownPicture, pictureChosen } from "../social/my-picture.js";
 import { shareRank } from "../share/share-handle.js";
 /* The run whose card showed the gorilla, or your picture: once on a
    page (release 38; 23 November 2026). */
@@ -423,10 +423,9 @@ let mascotRun = null;
    None chosen, the site's gorilla, as before. */
 function bestPictureHtml() {
   let p = null;
-  try { p = parseServedPicture(shownPicture()); } catch { p = null; }
+  try { p = parsePicture(shownPicture()); } catch { p = null; }
   if (!p) return "";
   const rank = shareRank();
-  if (p.kind === "owner") return `<span class="results__you" data-pic="mark">${ownerSvg({ size: 32, rank, idSeed: "best-" })}</span>`;
   if (p.kind === "mark") return `<span class="results__you" data-pic="mark">${markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 32, rank, idSeed: "best-" })}</span>`;
   return `<span class="results__you" data-pic="bg" data-pic-id="${htmlEscape(p.id)}"></span>`;
 }
@@ -530,7 +529,7 @@ function fillBestPicture(card) {
 const PICTURE_INVITE = "tt:picture-invite";
 function pictureInviteDue() {
   try {
-    if (pictureChosen() || isOwnerSession()) return false;
+    if (pictureChosen()) return false;
     if (localStorage.getItem(PICTURE_INVITE)) return false;
     localStorage.setItem(PICTURE_INVITE, "1");
     return localStorage.getItem(PICTURE_INVITE) === "1";

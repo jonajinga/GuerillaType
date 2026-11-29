@@ -82,9 +82,10 @@ export function fillDisc(el, handle, pic, rankNo, worn) {
   el.dataset.tone = String(tone(handle));
   delete el.dataset.rankPatch;
   /* An id the account service sent, or one already checked by
-     parsePicture: only the service sends the owner's (22 November 2026,
-     workers/api/src/social/owner-picture.ts), and no link or profile
-     can carry it, since parsePicture refuses it. */
+     parsePicture. The service sent the owner's beret ("owner") until
+     release 205 and sends it no more (workers/api/src/social/
+     owner-picture.ts); it is still read, so an answer cached before
+     then draws. No link or profile can carry it: parsePicture refuses it. */
   const p = parseServedPicture(pic);
   if (!p) { addPatch(el, rankNo); return; }
   if (p.kind === "owner") {
