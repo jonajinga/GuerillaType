@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 210: Word chain knows everyday words (2026-11-29)
+
+The owner, November 29, 2026: Word chain refused "eagle".
+
+- src/data/quiz/chain-words.json grows from 22,620 words to 134,070. scripts/build-chain-words.mjs now reads every headword of Webster's 1913 (src/content/dictionary/webster-1913.txt, the lines all in capitals, several joined by "; "), keeps the headwords Dictionary mode keeps (none of the old words is lost), and adds the words of English 1k, 5k, 10k, 20k and 50k, English, every word, advanced, uncommon, long, and the nine field lists, all through chainWordsFrom and the word filter. No form is made by rule. The file names its sources and is shared under CC BY-SA 4.0, as English, every word is.
+- Every letter now starts a word, x included (143 words), so a word ending in x no longer ends the chain. START_LETTERS is unchanged, since a ticket's seed picks from it.
+- check-quizzes holds 630 everyday words (animals, foods, family, the body, colors, verbs and past tenses, plurals, numbers, newer words) as counted and 61 non-words and misspellings as refused. internet and wifi are in no source and are not listed.
+- A refused word that is not in the list says "Not counted: <word> is not in the word list." with a link, Suggest it, to the Dead Drop's idea in a new tab, with `Add "<word>" to Word chain's words.` filled in. The Dead Drop reads the new ?idea= into the idea box (contact-boot.js; check-contact covers it).
+- The results card of a chain credits Webster's, wordfreq and Tatoeba with their licenses, as a word list's card does, and links the new Word chain's words entry on /license/ (#word-chain).
+- The guide's Word chain section, the page's lines ("Any word in the word list counts.") and quizPages' count line say what the list now holds.
+- The account service builds its Set of the chain's words the first time a chain is checked, not at start (src/lb/games.ts). Its bundle grows from 3,972 KiB (1,161 KiB gzipped) to 5,155 KiB (1,483 KiB gzipped). Chains already on the board keep the count they were given; nothing plays them again.
+
 ## Release 205: Your menu, full screen on a phone (2026-11-29)
 
 The owner's requests of November 29, 2026.

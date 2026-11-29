@@ -15,7 +15,8 @@
         it did not send and what to do, and nothing goes anywhere else
         (the old form service was retired on 17 November 2026).
      E. The address opens the form at a choice (?about=, ?kind=), and the
-        practice page's test arrives filled in (?test=).
+        practice page's test arrives filled in (?test=), and Word chain's
+        word to suggest as an idea (?idea=, release 210).
      F. A question offers the parts of the guide most like it (the FAQ
         joined the guide on 8 November 2026), each a link to its section.
      G. Without a script, choosing still shows the right fields (:has).
@@ -175,6 +176,8 @@ console.log("\nE. the address opens the form at a choice");
   await page.goto(B + "/contact/?about=test&test=Timed%20test%2C%2030%20seconds%2C%2072%20wpm&page=%2Fpractice%2F", { waitUntil: "load" });
   chk(await page.isChecked('input[name="about"][value="test"]'), "?about=test chooses test feedback");
   chk(await page.inputValue("#c-test") === "Timed test, 30 seconds, 72 wpm", "the test arrives filled in", await page.inputValue("#c-test"));
+  await page.goto(B + "/contact/?about=idea&idea=" + encodeURIComponent('Add "eagle" to Word chain\'s words.'), { waitUntil: "load" });
+  chk(await page.isChecked('input[name="about"][value="idea"]') && await page.inputValue("#c-idea") === 'Add "eagle" to Word chain\'s words.', "an idea arrives filled in (?idea=, Word chain's Suggest it)", await page.inputValue("#c-idea"));
   await page.goto(B + "/contact/?about=problem&page=%2Fstats%2F", { waitUntil: "load" });
   chk(await page.inputValue("#c-page") === "/stats/", "a problem report offers the page", await page.inputValue("#c-page"));
   await page.goto(B + "/contact/?about=nonsense", { waitUntil: "load" });

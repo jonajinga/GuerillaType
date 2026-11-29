@@ -139,6 +139,8 @@ if (form) {
   fill("page", from);
   fill("browser", [navigator.userAgentData && navigator.userAgentData.platform, navigator.userAgent].filter(Boolean).join(" · ").slice(0, 300));
   fill("test", (params.get("test") || "").slice(0, 400));
+  /* An idea from the address: Word chain's "Suggest it" (release 210). */
+  fill("idea", (params.get("idea") || "").slice(0, 4000));
 
   form.addEventListener("change", (e) => {
     if (e.target.name === "about" || e.target === kindSelect) sync();
