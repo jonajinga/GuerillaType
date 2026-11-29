@@ -359,15 +359,12 @@ try {
 
   await page.goto(B + "/", { waitUntil: "load" });
   await page.waitForTimeout(700);
-  /* Beside Account, in the You panel. The phone menu no longer lists
-     the sections (the quiet redesign, 14 November 2026); on a phone the
-     You page's header says who is signed in (check-signin-button). */
+  /* Since release 200 the card at the top of your picture's menu says
+     who is signed in: your codename, after your rank. */
   await page.click("#section-button-you");
-  const navLine = await page.evaluate(() => [...document.querySelectorAll("[data-account-line]")].map((l) => ({ hidden: l.hidden, text: l.textContent.trim(), inPanel: !!l.closest("#section-panel-you"), visible: l.offsetParent !== null })));
-  /* Since release 125 the phone menu holds You's rows too, its line
-     written the same way, out of sight on a computer. */
-  const inPanel = navLine.filter((l) => l.inPanel);
-  chk(inPanel.length === 1 && navLine.length === 2 && navLine.every((l) => !l.hidden && l.text.includes(firstHandle)) && inPanel.every((l) => l.visible), "the You panel says who is signed in, and so does the phone menu's Account row", JSON.stringify(navLine));
+  await page.waitForFunction((h) => (document.querySelector("[data-pm-name]") || {}).textContent.includes(h), firstHandle, { timeout: 8000 }).catch(() => {});
+  const navLine = await page.evaluate(() => { const n = document.querySelector("[data-pm-name]"); return { text: n.textContent.trim(), visible: n.offsetParent !== null }; });
+  chk(navLine.visible && navLine.text.includes(firstHandle), "the card of your picture's menu says who is signed in", JSON.stringify(navLine));
   await page.keyboard.press("Escape");
 
   /* The You page: who you are, then the rows to the account's pages. */
@@ -395,7 +392,7 @@ try {
      where the handle's first letter used to be. */
   chk(you.head && you.pic === "mark" && you.handle === firstHandle, "signed in, the You page opens with a disc holding your picture (the default one, release 151), and the handle", JSON.stringify(you));
   /* Inbox first (release 35, plans/boards.md, R1). */
-  chk(you.signin === "" && you.rows === "/you/inbox/,/you/messages/,/board/,/you/progress-link/,/you/friends/,/you/friends/discover/,/you/books/,/you/page/,/you/pinned/,/you/collections/,/you/picture/,/you/account/", "and lists, in the groups of release 76, on its own page again since release 125, Inbox, Messages, the Assembly (Ideas and problems until 22 November 2026), Share my progress, Friends, Discover (release 194), Books together, Your public page, Pinned, Your collections, Your picture and Account (Your rival moved to Compete), with no Sign in row", JSON.stringify(you));
+  chk(you.signin === "" && you.rows === "/you/inbox/,/you/messages/,/board/,/you/progress-link/,/you/friends/,/you/friends/discover/,/you/books/,/you/page/,/you/pinned/,/you/collections/,/you/picture/,/you/account/", "and lists, in the groups of release 76, on its own page again since release 125, Inbox, Messages, the Assembly (Ideas and problems until 22 November 2026), Share my progress, Friends, Discover (release 203), Books together, Your public page, Pinned, Your collections, Your picture and Account (Your rival moved to Compete), with no Sign in row", JSON.stringify(you));
 
   await openSettings();
   st = await cardState();

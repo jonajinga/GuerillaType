@@ -28,10 +28,22 @@
 .desk-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4);min-width:0}
 .desk-list-pane,.desk-item-pane{min-width:0}
 
-/* The places: quiet rows. */
+/* The places (release 190): Write a post is a button above them; on a
+   computer they are quiet rows, on a phone one line that names the
+   place and opens the list. */
+.desk-places__bar{display:flex;align-items:center;gap:var(--space-2);min-width:0}
+.desk-write{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--tap-target);white-space:nowrap;text-decoration:none}
+.desk-write svg{width:1.1rem;height:1.1rem;flex:none}
+.desk-placepick{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target);text-align:left;white-space:nowrap}
+.desk-placepick__name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.desk-placepick__chev{flex:none;display:inline-flex}
+.desk-placepick__chev svg{width:1.1rem;height:1.1rem}
+.desk-places__list{display:none}
 .desk-places .glist__rows{list-style:none}
-.desk-place__n{font-weight:var(--fw-regular)}
-.desk-place__n:empty{display:none}
+.desk-place__n{font-weight:var(--fw-regular);font-variant-numeric:tabular-nums;white-space:nowrap}
+.desk-place__n:empty,[data-count]:empty{display:none}
+#desk-places-sheet [data-count]{color:var(--fg-2);font-variant-numeric:tabular-nums}
+.desk-places[aria-label] [aria-current=page]{font-weight:var(--fw-semibold)}
 
 /* A list's title, and its switches: one line, in equal parts. */
 .desk-pane-title{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);margin:var(--space-3) 0;font-size:var(--fs-500)}
@@ -40,6 +52,7 @@
 .desk-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;max-width:none;overflow:hidden}
 .desk-seg .seg__opt{min-width:0;justify-content:center;gap:.35rem;padding-inline:.4rem;white-space:nowrap}
 .desk-seg__n{color:var(--fg-2);font-variant-numeric:tabular-nums}
+.desk-seg .seg__opt[aria-pressed=true] .desk-seg__n{color:inherit}
 .desk-seg__n:empty{display:none}
 .desk-kind{align-self:flex-start;display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target);white-space:nowrap}
 .desk-kind::after{content:"";width:.45em;height:.45em;margin-left:.15rem;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-.15em) rotate(45deg)}
@@ -58,9 +71,9 @@
 .desk-row--new .desk-row__dot{background:var(--fg-0);border-color:var(--fg-0)}
 .desk-row__lead{min-width:3.25rem;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;font-size:var(--fs-300);white-space:nowrap}
 .desk-row__main{display:grid;gap:2px;min-width:0}
-.desk-row__title{overflow-wrap:anywhere}
+.desk-row__title,.desk-row__sub{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .desk-row--new .desk-row__title{font-weight:var(--fw-semibold)}
-.desk-row__sub{overflow-wrap:anywhere;color:var(--fg-2);font-size:var(--fs-200)}
+.desk-row__sub{color:var(--fg-2);font-size:var(--fs-200)}
 .desk-row__end{display:flex;align-items:center;gap:var(--space-2)}
 .desk-row__age{color:var(--fg-2);font-size:var(--fs-200);font-variant-numeric:tabular-nums;white-space:nowrap}
 /* A status is a plain word, in the muted ink; Late in the red. */
@@ -133,8 +146,15 @@
    list and the open item. */
 .desk-page[data-place=stats] .desk-list-pane,
 .desk-page[data-place=stats] .desk-item-pane{display:none}
-.desk-stats{display:grid;gap:var(--space-4);min-width:0;align-content:start}
-.desk-stats .desk-pane-title{margin-bottom:0}
+.desk-stats{display:grid;gap:var(--space-5);min-width:0;align-content:start}
+.desk-stats .desk-pane-title{margin:0}
+.desk-stats__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3)}
+.desk-period{flex:1 1 18rem;width:auto;max-width:24rem}
+.desk-stats .desk-tiles{grid-template-columns:repeat(auto-fill,minmax(min(100%,9.5rem),1fr))}
+.desk-stats .ap-tile{padding:var(--space-3)}
+.desk-stats .ap-tile dt,.desk-stats .ap-tile dd.ap-tile__sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.desk-stats .ap-tile__value{overflow-wrap:normal}
+.desk-sub{margin:var(--space-2) 0 0;font-size:var(--fs-300);font-weight:var(--fw-medium);color:var(--fg-0)}
 .desk-stats .desk-line{margin:0}
 .desk-note{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
 .desk-note:empty{display:none}
@@ -144,10 +164,30 @@
 .desk-bars__bar{fill:var(--fg-0)}
 .desk-bars__hit{fill:transparent}
 .desk-bars g:hover .desk-bars__hit{fill:var(--bg-1)}
-.desk-totals{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:0 var(--space-4);margin:0}
-.desk-totals > div{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);min-height:var(--tap-target);padding:var(--space-2) 0;border-bottom:1px solid var(--rule-soft)}
-.desk-totals dt{color:var(--fg-1);min-width:0;overflow-wrap:anywhere}
-.desk-totals dd{margin:0;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* The active accounts a day and a week: two lines. */
+.desk-lines__day{stroke:var(--fg-0);stroke-width:1.75;fill:none;stroke-linejoin:round}
+.desk-lines__week{stroke:var(--fg-2);stroke-width:1.75;stroke-dasharray:5 4;fill:none;stroke-linejoin:round}
+.desk-lines__dot{fill:var(--bg-0);stroke:var(--fg-2);stroke-width:1.5}
+.desk-legend{display:flex;gap:var(--space-4);margin:0;color:var(--fg-2);font-size:var(--fs-200);white-space:nowrap}
+.desk-legend span{display:inline-flex;align-items:center;gap:var(--space-2)}
+.desk-legend span::before{content:"";width:1.4rem;border-top:2px solid var(--fg-0)}
+.desk-legend__week::before{border-top:2px dashed var(--fg-2) !important}
+/* Bars in a row: the name, the bar, the figure. The name and the figure
+   share a line over the bar on a phone. */
+.desk-hbars{display:grid;gap:var(--space-2)}
+.desk-hbar{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name n" "track track";align-items:center;gap:2px var(--space-3);min-height:var(--tap-target);padding:var(--space-1) 0}
+.desk-hbar__name{grid-area:name;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg-0)}
+.desk-hbar__n{grid-area:n;font-variant-numeric:tabular-nums;font-weight:var(--fw-semibold);white-space:nowrap}
+.desk-hbar__track{grid-area:track;display:block;height:8px;border-radius:4px;background:var(--bg-1);overflow:hidden}
+.desk-hbar__track i{display:block;height:100%;border-radius:4px;background:var(--fg-0)}
+/* The cohort table: each week's new accounts and the share active in each week after. */
+.desk-cohort-wrap{overflow-x:auto;max-width:100%;border-radius:var(--radius)}
+.desk-cohort-wrap:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.desk-cohort{border-collapse:separate;border-spacing:2px;font-size:var(--fs-200);font-variant-numeric:tabular-nums;width:100%;min-width:34rem}
+.desk-cohort th{font-weight:var(--fw-medium);color:var(--fg-2);text-align:right;white-space:nowrap;padding:var(--space-1) var(--space-2)}
+.desk-cohort th:first-child,.desk-cohort tbody th{text-align:left;color:var(--fg-0)}
+.desk-cohort td{text-align:right;padding:var(--space-2);min-width:3rem;min-height:var(--tap-target);border-radius:3px;color:var(--fg-0);white-space:nowrap}
+.desk-cohort__n{color:var(--fg-2) !important}
 .desk-person{display:grid;gap:2px;min-height:var(--tap-target);padding:var(--space-2) var(--space-2);align-content:center}
 .desk-person__handle{font-weight:var(--fw-medium);overflow-wrap:anywhere}
 .desk-person__sub{color:var(--fg-2);font-size:var(--fs-200)}
@@ -200,6 +240,12 @@
   .desk-list-pane{position:sticky;top:calc(var(--header-h, 58px) + var(--space-3));max-height:calc(100vh - var(--header-h, 58px) - var(--space-5));overflow-y:auto;overscroll-behavior:contain;padding:0 var(--space-3);border-left:1px solid var(--rule-soft);border-right:1px solid var(--rule-soft);scrollbar-width:thin}
   .desk-item-pane{padding:var(--space-3) 0 0 var(--space-5)}
   .desk-back{display:none}
+  .desk-placepick{display:none}
+  .desk-places__list{display:block}
+  .desk-write{width:100%}
+  .desk-places__bar{margin-bottom:var(--space-2)}
+  .desk-hbar{grid-template-columns:minmax(9rem,16rem) minmax(0,1fr) 3.5rem;grid-template-areas:"name track n";gap:var(--space-3)}
+  .desk-hbar__n{text-align:right}
   .desk-stats{grid-column:2 / -1;padding:0 0 0 var(--space-3);border-left:1px solid var(--rule-soft)}
   .desk-planner{grid-column:2 / -1;padding:0 0 0 var(--space-3);border-left:1px solid var(--rule-soft);max-width:60rem}
   .desk-post-form{grid-template-columns:minmax(0,1fr)}

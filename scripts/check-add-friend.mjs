@@ -117,7 +117,7 @@ console.log("\n## B. The site's source");
   chk(/id="lb-entry-follow">Add friend<\/button>/.test(lb) && /\.lb__follow\[data-friend-state="out"\]\{flex-basis:100%\}/.test(read("src/assets/css/partials/pages/leaderboards.css")), "a row's sheet: Add friend; signed out, a line of its own");
   chk(!/data-signed-out-only>Follow/.test(r) && /data-follow hidden>Add friend<\/button>/.test(r), "a run: Add friend, and nothing signed out");
   const friends = read("src/you-friends.njk");
-  /* Release 194 (the owner's answers of 28 November 2026): Requests is a segment of Friends, shown only while someone waits, and its panel is hidden to begin with. */
+  /* Release 203 (the owner's answers of 28 November 2026): Requests is a segment of Friends, shown only while someone waits, and its panel is hidden to begin with. */
   chk(/id="friend-requests" data-friends-panel="requests"[^>]*hidden>/.test(friends) && /id="friends-view-requests"[^>]*hidden>/.test(friends), "Friend requests is the Requests segment of Friends, hidden until there are some");
   chk(/id="friends-add">Add friend<\/button>/.test(read("src/you-friends-people.njk")), "People: Add friend by handle");
   chk(/\["Friend requests", "Someone pressed Add friend on your codename\./.test(read("src/you-inbox.njk")), "the inbox's help says what a request is");
@@ -355,7 +355,7 @@ if (B && built && API) {
   /* Friend requests on Friends. */
   {
     const { ctx, p, asked } = await open("/you/friends/");
-    /* Release 194 (the owner's answers of 28 November 2026): Requests is a segment of Friends, there only while someone waits. */
+    /* Release 203 (the owner's answers of 28 November 2026): Requests is a segment of Friends, there only while someone waits. */
     await p.waitForSelector("#friends-view-requests:not([hidden])", { timeout: 10000 }).catch(() => {});
     await p.click("#friends-view-requests").catch(() => {});
     const box = await p.evaluate(() => {

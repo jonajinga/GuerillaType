@@ -208,7 +208,7 @@ body:has(.reader[data-view="paragraph"]) .swipe-hint{bottom:calc(var(--space-3) 
 /* ── Zen reading: only the text ──
    The site's chrome goes, and the reader's tools; the theme, the size
    and the background picture stay. The way out sits in the corner. */
-html[data-zen] :is(.site-header,.tab-bar,.phone-menu,.site-footer,.breadcrumbs,.reader-page__back,.back-to-top,.skip-link,.reader__tools),
+html[data-zen] :is(.site-header,.tab-bar,.picture-menu,.site-footer,.breadcrumbs,.reader-page__back,.back-to-top,.skip-link,.reader__tools),
 html[data-zen] .practice-page[data-reading] :is(.test-bar,.tt-head){display:none !important}
 html[data-zen] .site-main{padding-top:var(--space-6)}
 html[data-zen] body{padding-bottom:0}

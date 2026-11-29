@@ -101,7 +101,7 @@ export function inboxErrorText(err) {
 /* Open duels (release 97; workers/api/src/social/open-duels.ts). */
 export const makeOpenDuel = () => apiFetch("/duels/open", { method: "POST" });
 /* GET /duels/open?show=all|near|friends&wpm=N -> { duels: [{ code, handle,
-   pic, wpm, words, at, endsAt }] } (release 194): the open duels anyone
+   pic, wpm, words, at, endsAt }] } (release 203): the open duels anyone
    can take, newest first, at most 50. Signed out it shows all. */
 export const listOpenDuels = (show = "all", wpm = 0) =>
   apiFetch(`/duels/open?show=${enc(show)}${wpm > 0 ? `&wpm=${enc(Math.round(wpm * 100) / 100)}` : ""}`, { quiet: true });

@@ -1,4 +1,4 @@
-/* Discover, /you/friends/discover/ (release 194; src/you-friends-discover.njk).
+/* Discover, /you/friends/discover/ (release 203; src/you-friends-discover.njk).
 
    People you might type with, in sections by reason: Your friends know,
    Met in duels and races, In your camps, Near your speed this week and

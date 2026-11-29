@@ -1,4 +1,4 @@
-/* A person as a row on Friends and Discover (release 194; plans/
+/* A person as a row on Friends and Discover (release 203; plans/
    apple-sitewide.md): their picture, their codename with the flag they
    wear, one line under it, and the buttons that act on them. On a phone
    it is one row of a list; from 900 px the list is a grid of cards

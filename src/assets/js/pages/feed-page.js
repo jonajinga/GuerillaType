@@ -1,5 +1,5 @@
 /* The Friends page, /you/friends/ (release 39; plans/boards.md, F1 to
-   F3), drawn again in release 194 (the owner's answers of 28 November
+   F3), drawn again in release 203 (the owner's answers of 28 November
    2026): it opens on your friends, each with a picture, a codename, a
    rank, one short line of what they did lately and a Duel button, with
    Send a phrase and More beside it from 900 px (social/people-row.js,

@@ -48,6 +48,7 @@ import { KEY_PUBLIC } from "../storage.js";
 import { getProfiles, getActiveId } from "../profiles.js";
 import { getMyPublic, putMyPublic, deleteMyPublic } from "../net/api.js";
 import { buildSummary } from "../engine/public-summary.js";
+import { withQuarters } from "../engine/quarters-public.js";
 import { readSession } from "../auth/session.js";
 
 export function readPublic(accountId) {
@@ -67,7 +68,7 @@ export function writePublic(v) {
    hold that profile. */
 export function summaryFor(profileId, now = new Date()) {
   const p = getProfiles().find((x) => x && x.id === profileId);
-  return p ? buildSummary(p, now) : null;
+  return p ? withQuarters(buildSummary(p, now), p) : null;
 }
 
 /* Send the summary when it has changed. Resolves to "sent", "same",

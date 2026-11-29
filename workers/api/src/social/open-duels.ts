@@ -30,7 +30,7 @@
      GET  /duels/open/:code/ghost        { log, wpm }: the maker's run (public)
      GET  /duels/open/:code/preview      { handle, wpm, words } (public, cached briefly)
 
-   The list (release 194; the owner's answers of 28 November 2026): the
+   The list (release 203; the owner's answers of 28 November 2026): the
    open duels anyone can take, newest first, on /d/.
 
      GET  /duels/open?show=all|near|friends&wpm=N   { duels: [...] }, at most MAX_LISTED

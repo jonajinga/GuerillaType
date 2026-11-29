@@ -1,8 +1,8 @@
 ## Practice modes
 
-The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up: the mode (time, words, quote, dialogue or dictionary, and after a thin line zen, adaptive and letters, which are practice and set no test best), the length for that mode, a custom length of your own, and **Options**. Options holds punctuation and numbers, the word list, the rules, named in one word (standard, assisted, strict, expert, or master), the modifiers, and three switches for this kind of test: **Auto-advance**, **Tape** and **Pin**.
+The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up. Its first button, **Mode**, names the test and opens the list of every mode: the tests (time, words, quote, dialogue and dictionary, then zen, which is practice and sets no test best), then the [More modes](#more-modes). [Letter practice](/practice/?mode=letters) and [Adaptive practice](/practice/?mode=adaptive) are chosen from Learn. After Mode come the length for that mode, a custom length of your own, and **Options**. Options holds punctuation and numbers, the word list, the rules, named in one word (standard, assisted, strict, expert, or master), the modifiers, and three switches for this kind of test: **Auto-advance**, **Tape** and **Pin**.
 
-Press **Rules** to change the rules in **Test rules**. On a phone one button names the test, such as "Time · 30 s", and opens the same choices in a sheet. Beside them sit Restart (on a phone, once you start typing) and the sound button, which turns every sound on or off, or plays and pauses the background sound while one is chosen.
+Press **Rules** to change the rules in **Test rules**. On a phone one button names the test, such as "Time · 30 s", and opens the same choices in a sheet. Beside them sits Restart (on a phone, once you start typing). Sound is in your picture's menu at the top right: a small window that turns every sound on or off and sets the key sound and the background sound.
 
 **Settings** is in You's menu, or the Menu on a phone, and opens over the test, leaving it as it was. Search is beside You (in the Menu on a phone), and the Dead Drop is at the foot of every page. The Field Manual and the Dead Drop are also in the phone's Menu.{% if site.accounts.enabled %} **Suggest to a friend** is on the results card, in its More.{% endif %}
 
@@ -10,7 +10,7 @@ The address follows your choice, the word list, punctuation and numbers included
 
 While you type on a computer, everything but the text fades: the site's header, the bar, the footer, and **Restart**, **Pause**, **End test** and the sound button in the line above the text. The time or the words left stays in that line at half strength, and nothing on the page moves. Move the mouse, press Tab to reach the buttons, pause, or end the run, and everything comes back.
 
-Pause stops the clock until you press a key; End test shows your results, as `Esc` does; Restart starts again, as `Tab` then `Enter` does. The mode choices come back when the run ends. A lesson, drill, book, text of your own, challenge or ranked run has no mode choices, only Options, Restart and the sound button.
+Pause stops the clock until you press a key; End test shows your results, as `Esc` does; Restart starts again, as `Tab` then `Enter` does. The mode choices come back when the run ends. A lesson, drill, book, text of your own, challenge or ranked run has no mode choices, only Options and Restart.
 
 ### Tests and practice
 
@@ -54,7 +54,7 @@ Use this mode when you want a more rewarding text than random words.
 
 <h3 id="dialogue-mode">Dialogue</h3>
 
-Type a passage of spoken lines from a novel or a short story in the [library](/library/): an exchange between two people, or a speech with its "said" that tells you who is talking. Each speaker's turn is a line of its own, and a space carries you from one to the next. Lengths: short (under 250 characters), medium (under 500), long (up to 900), or any. Dialogue is in the mode bar beside Quote, and in the Practice menu.
+Type a passage of spoken lines from a novel or a short story in the [library](/library/): an exchange between two people, or a speech with its "said" that tells you who is talking. Each speaker's turn is a line of its own, and a space carries you from one to the next. Lengths: short (under 250 characters), medium (under 500), long (up to 900), or any. Dialogue is in the Mode list after Quote, and in the Practice menu.
 
 The passages are the books' own words, with their curly quotes and dashes; type them with the plain keys, as in any book. Plays, poems, songs, speeches and nonfiction are left out. After the run, **Details** on the results card names the book or story, its author and its chapter, with a link that opens the reader at the passage, where it reads in its scene. **Next passage** brings another of the same length, and so does a restart.
 
@@ -62,7 +62,7 @@ A dialogue test keeps a personal best for each length, as a quote does, by the l
 
 <h3 id="dictionary-mode">Dictionary</h3>
 
-Type one entry of *Webster's Revised Unabridged Dictionary* (1913), a public-domain dictionary: the word, its part of speech and its first definition still in use, on one line, such as "lucid (adj.): Shining; bright; resplendent." The pronunciation marks and the word's history in brackets are left out, and so are entries that only send you to another word, abbreviations, and entries whose words wound by today's standards. Lengths, by the characters of the line: short (under 60), medium (under 110), long (up to 260), or any. Dictionary is in the mode bar after Dialogue, and in the Practice menu.
+Type one entry of *Webster's Revised Unabridged Dictionary* (1913), a public-domain dictionary: the word, its part of speech and its first definition still in use, on one line, such as "lucid (adj.): Shining; bright; resplendent." The pronunciation marks and the word's history in brackets are left out, and so are entries that only send you to another word, abbreviations, and entries whose words wound by today's standards. Lengths, by the characters of the line: short (under 60), medium (under 110), long (up to 260), or any. Dictionary is in the Mode list after Dialogue, and in the Practice menu.
 
 **Today** gives today's word, the same for everyone that day. After the run, **Details** on the results card names the dictionary. **Next word** brings another of the same length, and so does a restart.
 

@@ -1,4 +1,4 @@
-/* Settings, Privacy, What shows you to other people (release 194):
+/* Settings, Privacy, What shows you to other people (release 203):
    Show me in Discover and List my open duels. Each is on from the start
    and kept by the account service (GET and PUT /friends/discover/pref,
    GET and PUT /duels/listing), so a switch here and the same switch on

@@ -12,23 +12,30 @@
 }
 ---
 {#- The Supply Depot (plans/guerrilla-theme.md, items 5 and 6; plans/
-    boards.md, "GuerillaCoin and the Supply Depot"), in both builds: your
-    GuerillaCoin large, then the gear on sale, by slot. Everything is
-    worked out in this browser from the open profile (engine/depot.js),
-    so the cards are drawn by pages/depot-page.js, on your own character
-    when your picture is one. Coins are earned, never bought; the site
-    takes no payments of any kind. -#}
+    boards.md, "GuerillaCoin and the Supply Depot"; made again in release
+    197 by the Depot redesign board, the owner's answers B1 to B24 of
+    November 24, 2026, notes/decisions-2026-11-24.md), in both builds:
+    your character large, wearing what you wear, with your GuerillaCoin
+    and one line; Missions and Your cache; then one section a slot, each
+    a shelf that starts closed and opens to a row of cards, and See all
+    to every item of the slot. A card tries its item on, in the item
+    sheet (partials/you/item-sheet.njk), and its Buy opens the sheet with
+    Buy ready. Everything is worked out in this browser from the open
+    profile (engine/depot.js); pages/depot-page.js draws it, loading each
+    section's drawings only as it opens. Coins are earned, never bought;
+    the site takes no payments of any kind. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page depot-page" data-depot>
-  {{ you.title("Supply Depot", "Play", "/menu/play/", "depot-help", "How GuerillaCoin works", "guerillacoin") }}
+  {{ you.title("Supply Depot", "You", "/menu/you/", "depot-help", "How GuerillaCoin works", "guerillacoin") }}
 
-  <section class="depot-purse" aria-labelledby="depot-purse-h">
-    <h2 class="visually-hidden" id="depot-purse-h">Your GuerillaCoin</h2>
+  <section class="depot-me" aria-labelledby="depot-me-h">
+    <h2 class="visually-hidden" id="depot-me-h">Your GuerillaCoin</h2>
+    <div class="depot-me__pic" data-depot-me aria-hidden="true"></div>
     <p class="depot-purse__count">{{ depotArt.coin(36) | safe }}<span class="depot-purse__num" data-depot-balance>0</span><span class="depot-purse__unit">GuerillaCoin</span></p>
-    <p class="depot-purse__line" data-depot-earned>Earned by missions, campaigns and supply drops.</p>
+    <p class="depot-me__line" data-depot-line>Press an item to try it on.</p>
   </section>
 
-  <div class="glist">
+  <div class="glist depot-rows">
     <div class="glist__rows">
       <a class="glist__row" href="/you/missions/">
         <span class="glist__label">Missions</span>
@@ -36,31 +43,38 @@
         <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
       </a>
       <a class="glist__row" href="/you/cache/">
-        <span class="glist__label">The Cache</span>
+        <span class="glist__label">Your cache</span>
         <span class="glist__value" data-depot-owned>Nothing yet</span>
         <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
       </a>
-      {#- Country flags (release flags; plans/guerrilla-theme.md, "Country
-          flags"): every place in ISO 3166-1, too many for cards, so one
-          row opens a sheet to find them in, drawn by pages/depot-page.js
-          on its first opening. The count is the list's own. -#}
-      <button type="button" class="glist__row" data-opens="depot-flags" data-depot-flags-open>
-        <span class="glist__label">Country flags</span>
-        <span class="glist__value">{{ depotArt.flags }} flags</span>
+      {#- Things for your quarters (plans/quarters.md, Q1 and Q2b): by
+          place, in a sheet of their own (pages/depot-quarters.js, loaded
+          when the row is pressed). -#}
+      <button type="button" class="glist__row" aria-haspopup="dialog" data-opens="depot-quarters" data-depot-quarters-open>
+        <span class="glist__label">Your quarters</span>
+        <span class="glist__value">{{ depotArt.quarters }} things</span>
         <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
       </button>
     </div>
   </div>
 
   <p class="you-notice" id="depot-status" role="status" hidden></p>
-  <div class="depot-catalog" data-depot-catalog></div>
-  <p class="glist__footnote depot-later">Gear of the rarer grades, backgrounds, cursors, nameplates and personal best effects come later.</p>
+  <section class="depot-gear" aria-labelledby="depot-gear-h">
+    <h2 class="depot-gear__title" id="depot-gear-h">Gear</h2>
+    <div class="depot-catalog" data-depot-catalog></div>
+  </section>
   <noscript><p class="lib-empty">The Supply Depot needs JavaScript: your coins are counted in your browser.</p></noscript>
 
-  {#- The marks each card copies (pages/depot-page.js). -#}
+  {#- The marks each card copies, and the Flags shelf's first card
+      (release flags; plans/guerrilla-theme.md, "Country flags"): every
+      place in ISO 3166-1, too many for cards, so it opens a sheet to find
+      them in. The count is the list's own. (pages/depot-page.js) -#}
   <template id="depot-marks">
     <span data-mark="coin">{{ depotArt.coin(16) | safe }}</span>
     <span data-mark="standard">{{ depotArt.grade("standard") | safe }}</span>
+    <span data-mark="rare">{{ depotArt.grade("rare") | safe }}</span>
+    <span data-mark="unique">{{ depotArt.grade("unique") | safe }}</span>
+    <span data-mark="find-flag"><button type="button" class="depot-item__btn depot-item__btn--find" data-opens="depot-flags" data-depot-flags-open><span class="depot-item__art depot-item__art--find" aria-hidden="true">{% inlineSvg "search" %}</span><span class="depot-item__name">Find a flag</span><span class="depot-item__price" data-flag-count>{{ depotArt.flags }} flags</span></button></span>
   </template>
 
   {#- Country flags: found by name, then listed by letter. -#}
@@ -78,31 +92,45 @@
     </div>
   </dialog>
 
-  {#- Buy, confirmed. -#}
-  <dialog class="dialog depot-confirm" id="depot-confirm" aria-labelledby="depot-confirm-title">
+  {#- Things for your quarters, by place, and a purchase asked once more. -#}
+  <dialog class="sheet dialog depot-flags depot-quarters" id="depot-quarters" aria-labelledby="depot-quarters-title">
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head dialog__head">
+      <h2 class="sheet__title dialog__title" id="depot-quarters-title" tabindex="-1">Your quarters</h2>
+      <button type="button" class="sheet__close dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="sheet__body">
+      <p class="depot-flags__note" id="depot-quarters-note">Things for your quarters, each for one place: Standard 50 GuerillaCoin, Rare 150, Unique 400. Place what you buy in Your quarters.</p>
+      <p class="depot-flags__status" id="depot-quarters-status" role="status" data-depot-quarters-status></p>
+      <div class="depot-quarters__list" data-depot-quarters-list></div>
+    </div>
+  </dialog>
+  <dialog class="dialog quarters-confirm" id="depot-q-confirm" aria-labelledby="depot-q-confirm-title">
     <div class="dialog__head">
-      <h2 class="dialog__title" id="depot-confirm-title" tabindex="-1">Buy this?</h2>
-      <button type="button" class="dialog__close" aria-label="Close" data-depot-cancel>{% inlineSvg "x" %}</button>
+      <h2 class="dialog__title" id="depot-q-confirm-title" tabindex="-1">Buy this?</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-depot-q-cancel>{% inlineSvg "x" %}</button>
     </div>
     <div class="dialog__body">
-      <div class="depot-confirm__art" data-depot-confirm-art aria-hidden="true"></div>
-      <p class="depot-confirm__text" id="depot-confirm-text"></p>
-      <div class="depot-confirm__actions">
-        <button type="button" class="btn btn--primary" id="depot-confirm-buy">Buy</button>
-        <button type="button" class="btn" data-depot-cancel>Cancel</button>
+      <div class="quarters-confirm__art qart" data-depot-q-confirm-art aria-hidden="true"></div>
+      <p class="quarters-confirm__text" id="depot-q-confirm-text"></p>
+      <div class="quarters-confirm__actions">
+        <button type="button" class="btn btn--primary" id="depot-q-confirm-buy">Buy</button>
+        <button type="button" class="btn" data-depot-q-cancel>Cancel</button>
       </div>
     </div>
   </dialog>
 
+  {% include "partials/you/item-sheet.njk" %}
+
   {%- set depotHelp = [
-    ["GuerillaCoin", "Coins you earn by typing. They are never sold for money, and the site takes no payments of any kind. They buy only gear for your picture, and nothing they buy changes how the site works."],
+    ["GuerillaCoin", "Coins you earn by typing. They are never sold for money, and the site takes no payments of any kind. They buy gear for your picture and your quarters, and nothing they buy changes how the site works."],
     ["Earning", "A daily mission 10, a weekly mission 50, a monthly mission 200, the year's mission 1,000, and a week's campaign 100. Each mission counts once."],
     ["Supply drops", "Now and then after a good run, a crate on the results card holds 5 to 25 coins: at most one a day. A good run is a personal best, or a run at your usual speed or faster at 96% accuracy or better, of at least 20 words."],
-    ["Prices", "Standard gear costs 50. Holiday gear is sold only in its season. You buy each item once, and it is yours to wear in the Cache."],
-    ["Country flags", "The flag of every country and territory in the ISO 3166-1 list, at 50 each, to fly in place of a camp flag. A flag says nothing about where you live: anyone may fly any flag, and none is shown unless you put it on."],
-    ["Counted here", "Your coins are worked out in your browser from your missions and the runs your profile keeps."]
+    ["Prices", "Standard gear costs 50, Rare 150, and Unique 400. Holiday gear is sold only in season."],
+    ["Selling back", "Sell back an item for half of what you paid, rounded down. It leaves your Cache and your picture; buying it again costs the full price."],
+    ["Country flags", "Every country and territory in the ISO 3166-1 list, at 50 each, to fly in place of a camp flag. A flag says nothing about where you live."]
   ] %}
-  {%- if site.accounts.enabled %}{% set depotHelp = depotHelp.concat([["Your devices", "Signed in, your coins and your gear reach your other devices with your profile. Nobody else sees them unless you list an item at the Trading Post."], ["The Trading Post", "Once you open the Trading Post, the account service keeps your coins and your gear, and checks each purchase here."]]) %}{% else %}{% set depotHelp = depotHelp.concat([["Kept here", "Your coins and your gear stay in this browser, with your profile."]]) %}{% endif %}
+  {%- if site.accounts.enabled %}{% set depotHelp = depotHelp.concat([["Your devices", "Signed in, your coins and your gear reach your other devices. Nobody else sees them unless you list an item at the Trading Post."], ["The Trading Post", "Once you open the Trading Post, the account service keeps your coins and your gear, and checks each purchase and sale here. Gear listed, offered, or traded to you under a day ago waits to be sold back."]]) %}{% else %}{% set depotHelp = depotHelp.concat([["Kept here", "Your coins and your gear stay in this browser, with your profile."]]) %}{% endif %}
   {{ you.help("depot-help", "How GuerillaCoin works", depotHelp, "depot-about", "guerillacoin") }}
 </div>
 <script type="module" src="/assets/js/pages/depot-page.js?v={{ cssVersion }}"></script>

@@ -199,18 +199,12 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .mode-sheet .mode-bar > * + *{margin:0;padding:0;border:0;border-image:none}
 .mode-sheet .mode-bar__cluster{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr)) minmax(0, 1.25fr);gap:var(--space-1)}
 .mode-sheet .mode-bar__cluster > .mode-bar__group{display:contents}
-/* Four to a row: the first four tests, then Dictionary (release 90, the
-   fifth) and the three kinds of practice (release 82 brought Dialogue,
-   the fourth test). */
-/* Release 187 (the owner's screenshots of November 28, 2026): the grid
-   of the eight tests is not shown in the sheet. The Mode row opens the
-   panel of every mode, the tests first (shell/mode-pick.njk). */
-.mode-sheet .mode-bar:not([data-mode=""]) > .mode-bar__group[data-group="mode"]{display:none}
-/* A lesson, a book or a drill (no mode of the panel) keeps the grid, and
-   has no Mode row, since the row would have no name to show. */
+/* Since release 193 the bar has no row of test buttons: the Mode row
+   opens the sheet's Mode page (shell/mode-pick.njk). A lesson, a book or
+   a drill (no mode of the panel) has no Mode row, since the row would
+   have no name to show; its sheet holds Options alone. */
 .mode-sheet .mode-bar[data-mode=""] > .mode-pick{display:none}
-.mode-sheet .mode-bar[data-mode=""] > .mode-bar__group[data-group="mode"]{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:var(--space-1)}
-.mode-sheet :is(.mode-bar__group[data-group="mode"],.mode-bar__cluster){position:relative;margin-top:1.625rem;padding:4px;border-radius:calc(var(--radius) * 1.25);background:var(--bg-2)}
+.mode-sheet .mode-bar__cluster{position:relative;margin-top:1.625rem;padding:4px;border-radius:calc(var(--radius) * 1.25);background:var(--bg-2)}
 .mode-sheet .mode-bar__cluster[data-for="quote"]{grid-template-columns:repeat(auto-fit, minmax(5.5rem, 1fr))}
 /* Dialogue's four lengths on one row, as the modes are. */
 /* A quiz's choices: two to a row, each label whole (release 187). */
@@ -231,7 +225,6 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .mode-sheet .mode-bar input.mode-bar__custom{width:100%;height:var(--tap-target);line-height:var(--tap-target);border:0;border-radius:var(--radius);background-color:transparent;color:var(--fg-0);font-size:var(--fs-300)}
 .mode-sheet .mode-bar input.mode-bar__custom::placeholder{color:var(--fg-0)}
 .mode-sheet .mode-bar input.mode-bar__custom[data-active="true"]:not(:focus){background-color:var(--fg-0);color:var(--bg-0);font-weight:var(--fw-semibold)}
-.mode-sheet .mode-bar__divider{display:none}
 /* Options: no button, and its panel in the sheet's own flow. */
 .mode-sheet .mode-bar__options{display:block}
 .mode-sheet .mode-bar__options-btn{display:none}
@@ -239,6 +232,42 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .mode-sheet .mode-bar__panel[hidden]{display:flex;position:static;width:auto;max-width:none;gap:var(--space-4);padding:0;background:none;border-radius:0;box-shadow:none}
 .mode-sheet .mode-bar[data-mode] .mode-bar__panel [data-for][hidden]{display:none}
 /* Done, at the foot: the one dark button, as wide as the sheet. */
+/* The sheet's two pages (release 189; Mode Picker Design, approved
+   November 28, 2026): the first page (main) and the Mode page sit side
+   by side inside the sheet, and a press on the Mode row slides the first
+   one left and the Mode page in, in 250 ms (none with reduced motion).
+   The Mode page is one column: each group a rounded list under its small
+   title, each row a 44 px button on one line, a check on the current
+   mode. It scrolls on its own. */
+.mode-sheet[open]{display:flex;flex-direction:column;overflow:hidden}
+.mode-sheet__pages{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.mode-sheet__main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.mode-sheet__body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.mode-sheet[data-page="mode"]{height:min(88vh,88svh)}
+.mode-sheet__page{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg-0);transform:translateX(100%);visibility:hidden}
+.mode-sheet[data-page="mode"] .mode-sheet__page{transform:none;visibility:visible}
+.mode-sheet[data-page="mode"] .mode-sheet__main{transform:translateX(-100%)}
+@media (prefers-reduced-motion:no-preference){
+  .mode-sheet:not([data-still]){transition:height 250ms var(--ease)}
+  .mode-sheet:not([data-still]) .mode-sheet__main{transition:transform 250ms var(--ease)}
+  .mode-sheet:not([data-still]) .mode-sheet__page{transition:transform 250ms var(--ease),visibility 0s 250ms}
+  .mode-sheet[data-page="mode"]:not([data-still]) .mode-sheet__page{transition:transform 250ms var(--ease),visibility 0s}
+}
+.mode-sheet__pagetop{flex:none;position:relative;display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 var(--space-2)}
+.mode-sheet__pagetitle{margin:0;font-family:var(--font-sans);font-size:1.0625rem;font-weight:var(--fw-bold);line-height:1.25}
+.mode-sheet__back{position:absolute;left:var(--space-1);top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:2px;min-width:44px;min-height:44px;padding:0 var(--space-2) 0 var(--space-1);border:0;background:none;color:var(--accent);font:inherit;font-size:var(--fs-300);white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mode-sheet__back .icon{width:22px;height:22px}
+.mode-sheet__back:focus-visible,.mode-list__row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.mode-sheet__list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--space-2) max(var(--space-4), env(safe-area-inset-right)) max(var(--space-4), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left))}
+.mode-list__title{margin:var(--space-3) 0 var(--space-1) var(--space-3);font-size:var(--fs-150);font-weight:var(--fw-medium);color:var(--fg-2);line-height:1.5}
+.mode-list__group:first-child .mode-list__title{margin-top:0}
+.mode-list__rows{margin:0;padding:0;list-style:none;border-radius:var(--radius);background:var(--bg-1);overflow:hidden}
+.mode-list__rows li + li{border-top:1px solid var(--rule-soft)}
+.mode-list__row{display:flex;align-items:center;gap:var(--space-2);width:100%;height:44px;padding:0 var(--space-3);border:0;background:none;color:var(--fg-0);font:inherit;font-size:var(--fs-300);text-align:left;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mode-list__row:active{background:var(--bg-2)}
+.mode-list__name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mode-list__row .icon{flex:none;width:18px;height:18px;color:var(--accent);visibility:hidden}
+.mode-list__row[aria-current="true"] .icon{visibility:visible}
 .mode-sheet__foot{flex:none;padding:var(--space-3) max(var(--space-4), env(safe-area-inset-right)) var(--space-4) max(var(--space-4), env(safe-area-inset-left))}
 .mode-sheet__done{width:100%;justify-content:center;min-height:50px;font-size:var(--fs-300);font-weight:var(--fw-semibold)}
 
@@ -285,11 +314,12 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 }
 @media (max-width:767.98px) and (max-height:799.98px){
   .mode-sheet{inset:0;height:100%;max-height:none;border-radius:0;padding-top:env(safe-area-inset-top)}
+  .mode-sheet[data-page="mode"]{height:100%}
   .mode-sheet__grip{display:none}
   .mode-sheet__top{padding-block:var(--space-1)}
   /* Close at the top is the way out here; Done would not fit. */
   .mode-sheet__foot{display:none}
-  .mode-sheet :is(.mode-bar__group[data-group="mode"],.mode-bar__cluster){padding:2px;margin-top:1.375rem}
+  .mode-sheet .mode-bar__cluster{padding:2px;margin-top:1.375rem}
   .mode-sheet .mode-bar__label{top:-1.375rem;line-height:1.375rem}
   .mode-sheet .mode-bar,
   .mode-sheet .mode-bar__panel,.mode-sheet .mode-bar__panel[hidden]{gap:var(--space-2)}
@@ -301,11 +331,6 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
   /* Auto-advance's name needs the whole row; so does Tape or Pin alone. */
   .mode-sheet .mode-bar__panel #tt-autoadvance,
   .mode-sheet .mode-bar__panel [data-group="setup"] .glist__rows:has(> [hidden]) > .glist__row{grid-column:1 / -1}
-}
-/* Under 390 px the modes in 14 px: "Dictionary", in bold while it is
-   the current mode, needs it at 360 px. */
-@media (max-width:389.98px){
-  .mode-sheet .mode-bar__group[data-group="mode"] .mode-bar__opt{font-size:var(--fs-200)}
 }
 /* Under 360 px: the lengths in 14 px too and three to a row (Custom
    keeps 16 px, so a phone does not zoom into it), and a switch to a

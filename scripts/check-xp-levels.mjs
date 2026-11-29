@@ -519,9 +519,10 @@ if (B) {
       else {
         await p.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
         await p.waitForTimeout(400);
+        /* Your picture's menu, then its Stats row (release 200). */
+        await p.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
         await p.click("#section-button-you");
-        await showInPanel(p, '.section-panel a.section-panel__link[href="/stats/"]');
-        await p.click('.section-panel a.section-panel__link[href="/stats/"]');
+        await p.click('#picture-menu a.pm-row[href="/stats/"]');
       }
       await p.waitForFunction(() => { const d = document.getElementById("gt-panel"); const root = d && d.open ? d : document; const s = root.querySelector("#level"); return s && !s.hidden && s.dataset.state === "ready"; }, null, { timeout: 30000 }).catch(() => {});
       const v = await readStats();

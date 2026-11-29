@@ -1,4 +1,4 @@
-/* Discover (release 194; src/social/discover.ts). Each rule has a test:
+/* Discover (release 203; src/social/discover.ts). Each rule has a test:
    a person two friends share is suggested, with how many and never
    which; a duel, a camp, a speed and a book each give their reason;
    never you, a friend, a request waiting either way, someone blocked

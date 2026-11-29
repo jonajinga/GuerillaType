@@ -1,19 +1,30 @@
 /* The Supply Depot, /you/depot/ (src/you-depot.njk; plans/guerrilla-
-   theme.md, items 5 and 6). Both builds.
+   theme.md, items 5 and 6; made again in release 196 by the Depot
+   redesign board, the owner's answers B1 to B24 of November 24, 2026,
+   notes/decisions-2026-11-24.md). Both builds.
 
-   Your GuerillaCoin, worked out from the open profile (engine/depot.js,
-   through social/my-outfit.js, which keeps the missions seen done), and
-   the gear on sale today: Standard grade, and holiday gear in its
-   season. Each card draws the item on your own character, face and
-   bandana when your picture is one, else on the gorilla. Buy asks once
-   more in a dialog; asking twice buys once. Drawn again after every save
-   of the profile (a run in another tab, a sync). */
+   Your character large, wearing what you wear, with your GuerillaCoin
+   (engine/depot.js, through social/my-outfit.js, which keeps the
+   missions seen done) and one line. Then one section a slot, in a fixed
+   order, each a shelf that starts closed: opened, a row of cards that
+   scrolls sideways, what you do not own first, and See all, which turns
+   the row into the whole grid with the slot's items not on sale today
+   under it. A section you open or close stays so in this browser until
+   something new goes on sale in it.
+
+   A card tries its item on (social/item-sheet.js); its Buy opens the
+   same sheet with Buy ready, and an item you own opens "In your Cache",
+   with Sell back. Drawings load only as a section opens: each item's
+   own file (lib/og/outfit-lazy.js), never the whole catalog's. Drawn
+   again after every save of the profile (a run in another tab, a
+   sync). */
 
 import { getActive } from "../profiles.js";
-import { catalogNow, SLOTS, priceOf, owns, ownedIds, SEASON_NAMES, GRADE_NAMES } from "../engine/depot.js";
-import { myLedger, buyItem, recordBought } from "../social/my-outfit.js";
+import { ITEMS, catalogNow, priceOf, owns, ownedIds, forSale, gearCount, MAX_GEAR, SEASON_NAMES, SEASON_WHEN, FEATS, itemById } from "../engine/depot.js";
+import { myLedger, buyItem, recordBought, myWorn } from "../social/my-outfit.js";
+import { mountItemSheet, sellBackWhereKept } from "../social/item-sheet.js";
 import { parsePicture } from "../og/picture.js";
-import { outfitSvg } from "../og/outfit.js";
+import { loadDepotItems, itemArtLoaded, outfitSvgLoaded } from "../og/outfit-lazy.js";
 import { flagSrc } from "../og/flags.js";
 import { byName, flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
@@ -23,9 +34,9 @@ import { wireOpens } from "../util/opens.js";
 wireOpens();
 
 /* With accounts, once the Trading Post has started for this account,
-   its coins are the account service's and a purchase goes through it
-   (social/trade-sync.js). Without accounts, or before, all is counted
-   here as it always was. */
+   its coins are the account service's and a purchase or a sale back goes
+   through it (social/trade-sync.js). Without accounts, or before, all is
+   counted here as it always was. */
 const ACCOUNTS = !!document.querySelector('meta[name="gt-api"]');
 let sync = null;
 const loadSync = () => (sync ||= import("../social/trade-sync.js"));
@@ -58,11 +69,17 @@ const mark = (name) => {
   return el.innerHTML.replace(/\b(coin-[gc])-[a-z0-9]+\b/g, `$1-${id}`);
 };
 const n = (v) => Number(v).toLocaleString("en-US");
-const HEADS = { frame: "Frames", bandana: "Bandanas", head: "Headgear", face: "Face", neck: "At the neck", back: "On the back", flag: "Camp flags", look: "Face and body" };
+/* The sections, in the board's order (B4). */
+const ORDER = ["frame", "bandana", "head", "face", "neck", "back", "flag", "look", "background", "cursor", "nameplate", "effect"];
+const HEADS = { frame: "Frames", bandana: "Bandanas", head: "Hats", face: "Face", neck: "Neck", back: "Back", flag: "Flags", look: "Looks", background: "Backgrounds", cursor: "Cursors", nameplate: "Nameplates", effect: "Effects" };
 const NOTES = {
   head: "Hats and other gear show on pictures of 96 pixels and up. Four pieces of gear at most, worn at once.",
   face: "Face paint shows on every picture, even small ones.",
   look: "Part of your look, not gear: these never count toward the four.",
+  background: "Behind your picture and name, at the head of the You page.",
+  cursor: "Your cursor in the typing test.",
+  nameplate: "What your name sits on, under your picture on the You page.",
+  effect: "Plays once on the results card when you set a new personal best, then holds still. It never moves if your device asks for less motion.",
 };
 
 /* The character the cards are drawn on. */
@@ -71,58 +88,179 @@ function wearer() {
   const pic = parsePicture(p && p.preferences && p.preferences.picture);
   return pic && pic.kind === "mark" ? { who: pic.who, face: pic.face, band: pic.band } : { who: "gorilla", face: "original", band: "own" };
 }
+const drawWorn = async (worn, o = {}) => { await loadDepotItems(worn); return outfitSvgLoaded({ ...wearer(), cut: "head", worn, ...o }); };
+const drawItem = async (id, o = {}) => { await loadDepotItems([id]); return itemArtLoaded(id, { ...wearer(), cut: "head", tight: true, ...o }); };
 
+/* ---- Open and closed (B7) ----
+   Every section starts closed; one you open or close stays so in this
+   browser, until something new goes on sale in it. */
+const OPEN_KEY = "gt:depot-open";
+let chosen = {};
+try { chosen = JSON.parse(localStorage.getItem(OPEN_KEY) || "{}") || {}; } catch { chosen = {}; }
+const sigOf = (list) => list.map((it) => it.id).join(",");
+function remember(slot, open, sig) {
+  chosen[slot] = { open: !!open, sig };
+  try { localStorage.setItem(OPEN_KEY, JSON.stringify(chosen)); } catch { /* storage off */ }
+}
+const isOpen = (slot, sig) => !!(chosen[slot] && chosen[slot].sig === sig && chosen[slot].open);
+const allOpen = new Set();
+
+/* ---- The page ---- */
 let busy = false;
+let drawnMe = "";
 function paint() {
   const p = getActive();
   const l = myLedger();
   if (!l) return;
   if (purse) l.balance = purse.coins;
   q("[data-depot-balance]").textContent = n(l.balance);
-  const parts = [];
-  if (l.earned.length) parts.push(`${n(l.earned.length)} ${l.earned.length === 1 ? "mission" : "missions"} done`);
-  if (l.drops.length) parts.push(`${n(l.drops.length)} supply ${l.drops.length === 1 ? "drop" : "drops"}`);
-  q("[data-depot-earned]").textContent = parts.length
-    ? `Earned ${n(l.earnedTotal)} from ${parts.join(" and ")}${l.spentTotal ? `; spent ${n(l.spentTotal)}` : ""}.`
-    : "Earned by missions, campaigns and supply drops. Finish today's mission to earn your first 10.";
-  const owned = ownedIds(p).length;
-  q("[data-depot-owned]").textContent = owned ? `${n(owned)} ${owned === 1 ? "item" : "items"}` : "Nothing yet";
-
+  const worn = myWorn(p);
+  q("[data-depot-line]").textContent = `Gear ${gearCount(worn)} of ${MAX_GEAR} worn. Press an item to try it on.`;
+  const owned = ownedIds(p);
+  q("[data-depot-owned]").textContent = owned.length ? `${n(owned.length)} ${owned.length === 1 ? "item" : "items"}` : "Nothing yet";
   const w = wearer();
-  const items = catalogNow(new Date());
-  const html = SLOTS.map((s) => {
-    /* Country flags have their own sheet (paintFlags), not cards. */
-    const list = items.filter((it) => it.slot === s.id && !it.country);
-    if (!list.length) return "";
-    const cards = list.map((it) => {
-      const price = priceOf(it);
-      const mine = owns(p, it.id);
-      const art = outfitSvg({ ...w, cut: "head", worn: [it.id], size: 112, seed: `dp${it.id}`, tight: true });
-      const season = it.season ? `<span class="depot-card__season">${htmlEscape(SEASON_NAMES[it.season])} only</span>` : "";
-      const action = mine
-        ? `<a class="depot-card__owned" href="/you/cache/#${htmlEscape(it.id)}">${icon("check")}<span>Owned</span><span class="visually-hidden">: ${htmlEscape(it.name)}, in the Cache</span></a>`
-        : `<button type="button" class="btn btn--small depot-card__buy" data-buy="${htmlEscape(it.id)}" aria-label="Buy ${htmlEscape(it.name)} for ${n(price)} GuerillaCoin"${l.balance < price ? " data-short" : ""}>Buy</button>`;
-      return `<li class="depot-card" id="item-${htmlEscape(it.id)}"${mine ? " data-owned" : ""}>`
-        + `<span class="depot-card__art" aria-hidden="true">${art}</span>`
-        + `<span class="depot-card__name">${htmlEscape(it.name)}</span>${season}`
-        + `<span class="depot-card__meta"><span class="depot-grade">${mark(it.grade)}<span>${GRADE_NAMES[it.grade]}</span></span>`
-        + `<span class="depot-price">${mark("coin")}<span>${n(price)}<span class="visually-hidden"> GuerillaCoin</span></span></span></span>`
-        + action + `</li>`;
-    }).join("");
-    return `<section class="depot-group" aria-labelledby="depot-${s.id}-h"><h2 class="glist__title" id="depot-${s.id}-h">${HEADS[s.id]}</h2>`
-      + `<ul class="depot-grid" aria-labelledby="depot-${s.id}-h">${cards}</ul>`
-      + (NOTES[s.id] ? `<p class="glist__footnote">${NOTES[s.id]}</p>` : "") + `</section>`;
-  }).join("");
-  const cat = q("[data-depot-catalog]");
-  /* Keep focus on the card it was on when the cards are drawn again. */
-  const had = document.activeElement && cat.contains(document.activeElement) ? document.activeElement.closest(".depot-card") : null;
-  cat.innerHTML = html;
-  if (had) {
-    const again = document.getElementById(had.id);
-    const f = again && again.querySelector("button, a");
-    if (f) f.focus();
+  const key = JSON.stringify([w, worn]);
+  if (key !== drawnMe) {
+    drawnMe = key;
+    drawWorn(worn, { size: 240, seed: "dme" }).then((svg) => { if (drawnMe === key) q("[data-depot-me]").innerHTML = svg; }).catch(() => {});
   }
+  paintSections(p, worn);
   if (flagsDrawn) paintFlags();
+}
+
+function cardHtml(it, p, worn) {
+  const mine = owns(p, it.id);
+  const on = mine && worn.includes(it.id);
+  const label = it.country ? flagOfText(it.country).replace(/^./, (c) => c.toUpperCase()) : it.name;
+  const season = it.season ? `<span class="depot-item__season">${htmlEscape(SEASON_NAMES[it.season])} only</span>` : "";
+  const price = priceOf(it);
+  const state = on ? `<span>Wearing</span>` : mine ? `<span>Owned</span>` : `${mark("coin")}<span>${n(price)}<span class="visually-hidden"> GuerillaCoin</span></span>`;
+  const buy = !mine && price != null ? `<button type="button" class="btn btn--small depot-item__buy" data-buy="${htmlEscape(it.id)}" aria-label="Buy ${htmlEscape(label)} for ${n(price)} GuerillaCoin">Buy</button>` : "";
+  return `<li class="shelf__item depot-item" id="item-${htmlEscape(it.id)}"${mine ? " data-owned" : ""}>`
+    + `<button type="button" class="depot-item__btn" data-try="${htmlEscape(it.id)}">`
+    + `<span class="depot-item__art" data-art="${htmlEscape(it.id)}" aria-hidden="true"></span>`
+    + `<span class="depot-item__name">${htmlEscape(label)}</span>${season}`
+    + `<span class="depot-item__price">${state}</span></button>${buy}</li>`;
+}
+/* Not on sale today, under See all (B8): when each is sold, or how it is
+   earned. */
+const whenOf = (it) => (FEATS[it.id] ? FEATS[it.id].how : it.season ? `Sold ${SEASON_WHEN[it.season]}` : "Not on sale today");
+function laterHtml(it) {
+  return `<li class="depot-later__item"><span class="depot-item__art" data-art="${htmlEscape(it.id)}" aria-hidden="true"></span>`
+    + `<span class="depot-item__name">${htmlEscape(it.name)}</span><span class="depot-later__when">${htmlEscape(whenOf(it))}</span></li>`;
+}
+
+function paintSections(p, worn) {
+  const now = new Date();
+  const cat = q("[data-depot-catalog]");
+  const had = document.activeElement && cat.contains(document.activeElement) ? document.activeElement : null;
+  const hadKey = had ? (had.dataset.try ? `[data-try="${had.dataset.try}"]` : had.dataset.buy ? `[data-buy="${had.dataset.buy}"]` : had.closest("details") ? `#${had.closest("details").id} > summary` : "") : "";
+  cat.innerHTML = ORDER.map((slot) => {
+    const all = ITEMS.filter((it) => it.slot === slot && !it.country);
+    const sale = all.filter((it) => forSale(it, now));
+    const mine = ITEMS.filter((it) => it.slot === slot && owns(p, it.id));
+    const fresh = sale.filter((it) => !owns(p, it.id));
+    const shown = [...fresh, ...mine.filter((it) => !fresh.includes(it))];
+    const later = all.filter((it) => !forSale(it, now) && !owns(p, it.id));
+    const sig = sigOf(sale);
+    const state = !all.length ? "Coming later" : !sale.length ? "Nothing on sale today" : !fresh.length ? "All owned" : `${n(fresh.length)} on sale`;
+    const open = isOpen(slot, sig) || openNow === slot;
+    const wide = allOpen.has(slot);
+    const flag = slot === "flag";
+    const cards = (flag ? `<li class="shelf__item depot-item depot-item--find">${mark("find-flag")}</li>` : "") + shown.map((it) => cardHtml(it, p, worn)).join("");
+    const seeAll = flag
+      ? `<button type="button" class="shelf__all depot-sec__all" data-opens="depot-flags" data-depot-flags-open>See all</button>`
+      : `<button type="button" class="shelf__all depot-sec__all" data-see-all aria-expanded="${wide}" aria-controls="depot-row-${slot}">${wide ? "Show less" : "See all"}</button>`;
+    return `<details class="depot-sec${wide ? " depot-sec--all" : ""}" id="depot-sec-${slot}" data-slot="${slot}" data-sig="${htmlEscape(sig)}" data-was="${+open}"${open ? " open" : ""}>`
+      + `<summary class="depot-sec__sum"><span class="depot-sec__words"><h3 class="depot-sec__title" id="depot-${slot}-h">${HEADS[slot]}</h3><span class="depot-sec__state">${state}</span></span>`
+      + `<span class="depot-sec__chev" aria-hidden="true">${icon("chevron-down")}</span></summary>`
+      + `<div class="depot-sec__body">`
+      + (shown.length || flag ? `<div class="depot-sec__tools"><span class="shelf__arrows" data-shelf-arrows hidden><button type="button" class="shelf__arrow" data-shelf-step="-1" tabindex="-1" aria-hidden="true" aria-label="Back">${icon("chevron-left")}</button><button type="button" class="shelf__arrow" data-shelf-step="1" tabindex="-1" aria-hidden="true" aria-label="More">${icon("chevron-right")}</button></span>${seeAll}</div>`
+        + `<ul class="shelf__row depot-row" id="depot-row-${slot}" data-shelf-row data-calm-content aria-labelledby="depot-${slot}-h">${cards}</ul>` : "")
+      + (later.length && !flag ? `<div class="depot-later" data-later${wide ? "" : " hidden"}><h4 class="glist__title">Not on sale today</h4><ul class="depot-later__list" data-calm-content>${later.map(laterHtml).join("")}</ul></div>` : "")
+      + (!all.length ? `<p class="glist__footnote">Not on sale yet.</p>` : "")
+      + (NOTES[slot] ? `<p class="glist__footnote">${NOTES[slot]}</p>` : "")
+      + `</div></details>`;
+  }).join("");
+  for (const d of cat.querySelectorAll("details[open]")) fillSection(d);
+  if (hadKey) { const again = cat.querySelector(hadKey); if (again) again.focus(); }
+}
+let openNow = "";
+
+/* A section's drawings, loaded as it opens (only its items' own files),
+   and kept once drawn. */
+const drawn = new Map();
+async function fillSection(d) {
+  const spans = [...d.querySelectorAll("[data-art]")].filter((s) => !s.closest("[hidden]"));
+  const w = JSON.stringify(wearer());
+  const ids = [...new Set(spans.map((s) => s.dataset.art))];
+  try { await loadDepotItems(ids); } catch { /* a drawing that fails to load stays empty */ }
+  for (const s of spans) {
+    const id = s.dataset.art, k = `${w}|${id}`;
+    if (!drawn.has(k)) drawn.set(k, itemArtLoaded(id, { ...wearer(), cut: "head", size: 112, seed: `dp${id}`, tight: true }));
+    if (s.isConnected) s.innerHTML = drawn.get(k);
+  }
+  arrowsFor(d);
+}
+
+/* The arrows on a computer with a mouse (as the Library's shelves). */
+const FINE = typeof matchMedia === "function" ? matchMedia("(hover: hover) and (pointer: fine)") : null;
+function arrowsFor(d) {
+  const box = d.querySelector("[data-shelf-arrows]"), row = d.querySelector("[data-shelf-row]");
+  if (!box || !row || !FINE || !FINE.matches) return;
+  const [back, more] = box.querySelectorAll("[data-shelf-step]");
+  const set = () => {
+    const room = d.classList.contains("depot-sec--all") ? 0 : row.scrollWidth - row.clientWidth;
+    back.disabled = row.scrollLeft <= 1;
+    more.disabled = row.scrollLeft >= room - 1;
+    box.hidden = room <= 1;
+  };
+  row.addEventListener("scroll", () => requestAnimationFrame(set), { passive: true });
+  set();
+}
+
+if (root) {
+  const cat = q("[data-depot-catalog]");
+  cat.addEventListener("toggle", (e) => {
+    const d = e.target;
+    if (!(d instanceof HTMLDetailsElement)) return;
+    if (d.open) fillSection(d);
+    /* Only a change from how it was drawn is the person's own choice. */
+    if (String(+d.open) !== d.dataset.was) { d.dataset.was = String(+d.open); remember(d.dataset.slot, d.open, d.dataset.sig || ""); }
+  }, true);
+  cat.addEventListener("click", (e) => {
+    const step = e.target.closest("[data-shelf-step]");
+    if (step && !step.disabled) {
+      const row = step.closest("details").querySelector("[data-shelf-row]");
+      const card = row.querySelector(".shelf__item");
+      const w = card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(row).columnGap || "0") : 160;
+      row.scrollBy({ left: Number(step.dataset.shelfStep) * Math.max(1, Math.floor((row.clientWidth + 1) / w)) * w });
+      return;
+    }
+    const all = e.target.closest("[data-see-all]");
+    if (all) {
+      const d = all.closest("details");
+      const slot = d.dataset.slot;
+      const wide = !allOpen.has(slot);
+      if (wide) allOpen.add(slot); else allOpen.delete(slot);
+      d.classList.toggle("depot-sec--all", wide);
+      all.setAttribute("aria-expanded", String(wide));
+      all.textContent = wide ? "Show less" : "See all";
+      const later = d.querySelector("[data-later]");
+      if (later) later.hidden = !wide;
+      fillSection(d);
+      return;
+    }
+  });
+  /* A card in the keyboard's reach is brought wholly into view. */
+  cat.addEventListener("focusin", (e) => {
+    const li = e.target.closest && e.target.closest(".shelf__item");
+    const row = li && li.parentElement;
+    if (!row || row.closest(".depot-sec--all")) return;
+    const r = li.getBoundingClientRect(), b = row.getBoundingClientRect(), pad = 12;
+    if (r.left < b.left + pad) row.scrollBy({ left: r.left - b.left - pad });
+    else if (r.right > b.right - pad) row.scrollBy({ left: r.right - b.right + pad });
+  });
 }
 
 /* ---- Country flags (release flags; plans/guerrilla-theme.md, "Country
@@ -162,7 +300,7 @@ function paintFlags() {
       const mine = owns(p, it.id);
       const what = flagOfText(cc);
       const action = mine
-        ? `<a class="depot-card__owned depot-flag__owned" href="/you/cache/#${htmlEscape(it.id)}">${icon("check")}<span>Owned</span><span class="visually-hidden">: ${htmlEscape(what)}, in the Cache</span></a>`
+        ? `<a class="depot-card__owned depot-flag__owned" href="/you/cache/#${htmlEscape(it.id)}">${icon("check")}<span>Owned</span><span class="visually-hidden">: ${htmlEscape(what)}, in your cache</span></a>`
         : `<button type="button" class="btn btn--small depot-flag__buy" data-buy="${htmlEscape(it.id)}" aria-label="Buy ${htmlEscape(what)} for ${n(price)} GuerillaCoin"${balance < price ? " data-short" : ""}>Buy</button>`;
       return `<li class="glist__row depot-flag" id="item-${htmlEscape(it.id)}"${mine ? " data-owned" : ""}>`
         + `<img class="depot-flag__img" src="${flagSrc(cc)}" width="32" height="24" alt="" loading="lazy" decoding="async">`
@@ -177,51 +315,15 @@ function paintFlags() {
   if (focusId) { const again = document.getElementById(focusId); const f = again && again.querySelector("button, a"); if (f) f.focus(); }
 }
 if (flagsSheet) {
-  document.querySelector("[data-depot-flags-open]").addEventListener("click", () => { if (!flagsDrawn) paintFlags(); });
+  root.addEventListener("click", (e) => { if (e.target.closest("[data-depot-flags-open]") && !flagsDrawn) paintFlags(); });
   flagsSheet.querySelector("[data-depot-flags-search]").addEventListener("input", paintFlags);
 }
 
-/* ---- Buy, confirmed ---- */
-const dlg = document.getElementById("depot-confirm");
+/* ---- Trying on, buying and selling back (social/item-sheet.js) ---- */
 const status = document.getElementById("depot-status");
-let pending = null;
-let opener = null;
 function say(text) { status.textContent = text; status.hidden = !text; }
 
-/* An item in a sentence: a country flag as "the flag of France". */
-const said = (it) => (it.country ? flagOfText(it.country) : it.name);
-const cap = (s) => s.replace(/^./, (c) => c.toUpperCase());
-function ask(id) {
-  const it = catalogNow(new Date()).find((x) => x.id === id);
-  if (!it) return;
-  const l = { ...myLedger(), balance: balanceNow() };
-  const price = priceOf(it);
-  pending = it;
-  const short = l.balance < price;
-  document.getElementById("depot-confirm-title").textContent = short ? "Not enough coins yet" : `Buy ${said(it)}?`;
-  document.getElementById("depot-confirm-text").textContent = short
-    ? `${cap(said(it))} costs ${n(price)} GuerillaCoin, and you have ${n(l.balance)}. Missions and supply drops earn more.`
-    : `${cap(said(it))} costs ${n(price)} GuerillaCoin. You have ${n(l.balance)}, and will have ${n(l.balance - price)} left. You can wear it in the Cache.`;
-  dlg.querySelector("[data-depot-confirm-art]").innerHTML = outfitSvg({ ...wearer(), cut: "head", worn: [it.id], size: 120, seed: "dc", tight: true });
-  document.getElementById("depot-confirm-buy").hidden = short;
-  dlg.showModal();
-  document.getElementById(short ? "depot-confirm-title" : "depot-confirm-buy").focus();
-}
-function close() {
-  if (dlg.open) dlg.close();
-}
-dlg.addEventListener("close", () => {
-  const back = opener && document.getElementById(opener);
-  const f = back && back.querySelector("button, a");
-  if (f) f.focus();
-  pending = null;
-});
-for (const b of dlg.querySelectorAll("[data-depot-cancel]")) b.addEventListener("click", close);
-document.getElementById("depot-confirm-buy").addEventListener("click", async () => {
-  if (!pending || busy) return;
-  busy = true;
-  const it = pending;
-  let r;
+async function buyVia(it) {
   if (purse) {
     /* The service checks the purchase; this browser keeps the item. */
     try {
@@ -230,35 +332,57 @@ document.getElementById("depot-confirm-buy").addEventListener("click", async () 
         const v = await api.buyTrade(it.id);
         (await loadSync()).fold(v);
         purse = (await loadSync()).keptPurse();
-        r = { ok: recordBought(it.id, priceOf(it)) || true, balance: v.coins };
+        recordBought(it.id, priceOf(it));
+        return { ok: true, balance: v.coins };
       } catch (e) {
-        r = { ok: false, reason: e && e.code === "short" ? "short" : e && e.code === "not_sold" ? "not-sold" : "service", text: api.tradeErrorText(e) };
+        return { ok: false, reason: e && e.code === "short" ? "short" : e && e.code === "not_sold" ? "not-sold" : "service", text: api.tradeErrorText(e) };
       }
-    } catch { r = { ok: false, reason: "service", text: "The account service could not be reached. Check the connection and try again." }; }
-  } else r = buyItem(it.id);
-  busy = false;
-  if (r.ok) say(`Bought: ${said(it)}. ${n(r.balance != null ? r.balance : myLedger().balance)} GuerillaCoin left. It is in the Cache, ready to wear.`);
-  else if (r.reason === "short") say("Not enough coins for that yet. Missions and supply drops earn more.");
-  else if (r.reason === "not-sold") say(`${cap(said(it))} is not on sale today.`);
-  else if (r.reason === "service") say(`${r.text} Nothing was spent.`);
-  else say("This browser could not save that, so nothing was spent. Try again.");
-  close();
-  paint();
-  /* Bought from the flags' sheet: the line is said there too, since the
-     page behind an open sheet is not read. */
-  if (flagsSheet && flagsSheet.open) flagsSheet.querySelector("[data-depot-flags-status]").textContent = status.textContent;
+    } catch { return { ok: false, reason: "service", text: "The account service could not be reached. Check the connection and try again." }; }
+  }
+  const r = buyItem(it.id);
+  return { ok: r.ok, reason: r.reason, balance: r.balance != null ? r.balance : balanceNow() };
+}
+async function sellVia(it) {
+  const r = await sellBackWhereKept(it);
+  if (purse) purse = (await loadSync()).keptPurse();
+  return r;
+}
+const sheet = mountItemSheet({
+  art: (id, o) => drawItem(id, o),
+  picture: (worn, o) => drawWorn(worn, o),
+  balanceNow, buyVia, sellVia, say,
+  onChange: () => paint(),
+  onClose: () => { openNow = ""; paint(); },
 });
 root.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-buy]");
-  if (!b) return;
-  opener = b.closest(".depot-card, .depot-flag").id;
-  ask(b.dataset.buy);
+  const b = e.target.closest("[data-try], [data-buy]");
+  if (!b || !sheet) return;
+  const id = b.dataset.try || b.dataset.buy;
+  const d = b.closest("details");
+  if (d) openNow = d.dataset.slot;
+  sheet.tryIt(id, !!b.dataset.buy);
 });
 
+/* ---- Your quarters (plans/quarters.md, Q1 and Q2b) ----
+   Its row opens a sheet of things by place; the sheet's code and
+   drawings load on that first press (pages/depot-quarters.js), or at
+   once for /you/depot/#quarters, where Your quarters' rows lead. */
+let quarters = null;
+const loadQuarters = () => (quarters ||= import("./depot-quarters.js").then((m) => m.mountQuarters({
+  balanceNow, purse: () => purse, loadSync, say, mark,
+  onBought: async () => { if (purse) purse = (await loadSync()).keptPurse(); paint(); },
+})).catch(() => null));
+const quartersRow = document.querySelector("[data-depot-quarters-open]");
+if (quartersRow) {
+  quartersRow.addEventListener("click", () => { loadQuarters().then((qs) => qs && qs.paint()); });
+  if (location.hash === "#quarters") loadQuarters().then((qs) => { if (qs) { qs.paint(); qs.sheet.showModal(); } });
+}
+
 if (root) {
-  paint();
+  const draw = () => paint();
+  draw();
   let raf = 0;
-  const again = () => { if (!raf && !dlg.open) raf = requestAnimationFrame(() => { raf = 0; paint(); }); };
+  const again = () => { if (!raf && !(sheet && sheet.open)) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
   for (const ev of ["gt:synced", "storage", "gt:picture"]) window.addEventListener(ev, again);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") again(); });
 }

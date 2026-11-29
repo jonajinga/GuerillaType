@@ -8,7 +8,7 @@
 const el = document.getElementById("site-online");
 
 if (el) {
-  const min = Math.max(1, Number(el.dataset.min) || 5);
+  const min = Math.max(1, Number(el.dataset.min) || 1);
   let timer = 0;
 
   const hide = () => {
@@ -18,7 +18,7 @@ if (el) {
 
   const show = (n) => {
     el.dataset.count = String(n);
-    el.textContent = `${n.toLocaleString("en-US")} people online`;
+    el.textContent = `${n.toLocaleString("en-US")} ${n === 1 ? "person" : "people"} online`;
   };
 
   const load = async () => {

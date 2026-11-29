@@ -44,6 +44,6 @@
 
 On a Mac, use Option for Alt. In a text box or on the practice page, Option and a letter types the letter (that is how accents are typed on a Mac) instead of going anywhere.
 
-The `/` key opens search whenever no test or game is going: before the first key, while a test is paused, and on the results. No text begins with `/`; one of your texts that does starts after it, and says so. During a run `/` types, since code and some books hold it.
+The `/` key opens search, the field at the top of your menu, whenever no test or game is going: before the first key, while a test is paused, and on the results. No text begins with `/`; one of your texts that does starts after it, and says so. During a run `/` types, since code and some books hold it.
 
 The `?` key works only when you are not typing: not in a text box or the typing test, and not while a test or a game is going. Neither works in another text box. If they get in your way, or you use speech input, turn them off in Settings, under [Accessibility](/settings/#pref-singleKeyShortcutsOff); `Ctrl + /` and `Ctrl + K` still work. On a Mac, `Command + /` and `Command + K` work as well.

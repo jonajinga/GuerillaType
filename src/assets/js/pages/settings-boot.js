@@ -1367,7 +1367,7 @@ export async function mountSettings({ signal } = {}) {
   /* The Account card is only in builds with accounts switched on, and its
      code is only fetched when the card is on the page. */
   if (document.getElementById("account-card")) import("./account-panel.js").then((m) => { if (!gone()) m.mountAccountPanel({ signal }); }).catch(() => {});
-  /* What shows you to other people (release 194), the same way. */
+  /* What shows you to other people (release 203), the same way. */
   if (document.getElementById("privacy-people")) import("./privacy-switches.js").then((m) => { if (!gone()) m.mountPrivacySwitches({ signal }); }).catch(() => {});
   /* Notifications on this device (release 78), the same way. */
   if (document.getElementById("push-device")) import("./push-settings.js").then((m) => { if (!gone()) m.mountPushSettings({ signal }); }).catch(() => {});

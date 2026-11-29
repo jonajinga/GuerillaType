@@ -1,13 +1,14 @@
 ---
 release: 194
 date: 2026-11-28
-order: 217
-title: "Friends, Discover and open duels"
-labels: [friends, compete]
-accounts: true
+order: 216
+title: "A new look for the gorilla"
+labels: [look-and-sound, profiles]
 ---
-- Better: Friends opens on your friends, each with a picture, a rank, what they did lately and a Duel button. Activity and Requests are a tap away, and Requests shows only when someone waits.
-- New: Discover suggests people to add, with the reason for each: friends in common, a duel or race you shared, a camp, a speed near yours, or a book you are both reading. Add friend sends a request, and nobody becomes a friend unless they say yes.
-- New: Show me in Discover is a switch on Discover and in Settings, under Privacy. It starts on.
-- Better: The open duels page lists the duels anyone can take, newest first, with the speed to beat. Show all, ones near your speed, or your friends' duels, and make your own with one press.
-- New: List my open duels, in Settings under Privacy, takes your duels off the list, and each duel's page can take just that one off. Its link still works.
+- Better: The gorilla has a new look. It is the same drawing, made cleaner: the keys sit inside the G keyboard, and the bar of the G is smooth. The icon in your browser's tab, the icon on your phone, and the picture that shows when you share a link all carry it.
+- Better: The gorilla's back now runs in one line from the back of the head to the shoulder, with no gap at the neck.
+- Better: Where a picture is large enough, the gorilla has both eyes. In the dark theme the eyes are drawn for the dark.
+- New: More gear in the Supply Depot: half-moon reading glasses, a quill behind the ear, a key cap earring, a jungle hat, a green eyeshade, a straw hat, a helmet with leaves, goggles, and berets in olive, navy, sand, and red with a gold star.
+- New: Heart glasses come for Valentine's Day and an antler headband for Christmas.
+- Better: Rare and Unique gear is now on sale in the Supply Depot beside Standard gear, Rare at 150 coins and Unique at 400.
+- Better: Every hat and every face item in the Supply Depot is drawn for each head, so it sits right on the gorillas, the orangutans, and the chimpanzee. The monocle sits on the left eye, and the party hat stands on top of the head.

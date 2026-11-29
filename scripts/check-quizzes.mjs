@@ -299,7 +299,7 @@ console.log("\n## F. The site's source");
   chk(/gp\.startRound\("chain"\)/.test(qm) && /postRound\(line, start, \{\s*board: "chain"/.test(qm) && /\$\{API\(\) \? `<p class="results__note" id="tt-quiz-board" role="status" hidden><\/p>` : ""\}/.test(qm) && /if \(!API\(\) \|\| !line \|\| !posting\) return/.test(qm), "Word chain: the ticket, the keys logged, the post and its line on the card only with accounts");
   chk(!/recordRun|saveRun|addRun|statsStore|history\.push/.test(qm) && !DASH.test(qm.replace(/\/\*[\s\S]*?\*\//g, "")), "a quiz's run is not saved as a test, and the page's words have no dash");
   const boot = read("src/assets/js/pages/practice-boot.js");
-  chk(/import\("\.\/quiz-mode\.js"\)/.test(boot) && /if \(quizTest\(\)\) \{ await bootQuiz\(\); return; \}/.test(boot) && /async function chooseQuiz\(/.test(boot) && /if \(d\.quizPick\)/.test(boot) && /if \(d\.quizLength\)/.test(boot) && /isQuizMode\(id\)\) \{ e\.preventDefault\(\); chooseQuiz/.test(boot), "the practice page loads the run only for a quiz mode, and the bar's choices and the mode panel's rows go to it");
+  chk(/import\("\.\/quiz-mode\.js"\)/.test(boot) && /if \(quizTest\(\)\) \{ await bootQuiz\(\); return; \}/.test(boot) && /async function chooseQuiz\(/.test(boot) && /if \(d\.quizPick\)/.test(boot) && /if \(d\.quizLength\)/.test(boot) && /isQuizMode\(id\)\) \{ chooseQuiz/.test(boot), "the practice page loads the run only for a quiz mode, and the bar's choices and the mode panel's rows go to it");
 
   const guide = read("src/_includes/partials/guide/more-modes.md");
   const quizPart = guide.slice(guide.indexOf('<h3 id="capitals-mode">'));

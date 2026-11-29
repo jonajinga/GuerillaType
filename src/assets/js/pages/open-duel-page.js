@@ -1,6 +1,6 @@
 /* /d/ and /d/<code>: open duels (release 97; src/d.njk).
 
-   /d/ alone (release 194; the owner's answers of 28 November 2026): the
+   /d/ alone (release 203; the owner's answers of 28 November 2026): the
    open duels anyone can take, newest first (GET /duels/open), each with
    its maker's picture and codename, the test, how long ago and the speed
    to beat. On a phone the whole row takes it; on a computer a Take

@@ -684,7 +684,7 @@ mounted.add(card);
   let social = null;
   const loadSocial = () => (social ||= import("../net/social-api.js"));
   /* People holds a status line of its own; Friends has one too, under
-     its segmented control (release 194). A page with neither says it as
+     its segmented control (release 203). A page with neither says it as
      a notice. */
   const frSay = (msg) => {
     const el = fr.status || $("#friends-status");
@@ -792,7 +792,7 @@ mounted.add(card);
     fillDisc(fr.more.querySelector("[data-person-disc]"), handle, pic, rankNo);
     fr.more.showModal();
   }
-  /* Friends (release 194) asks for the sheet of a friend's row by this
+  /* Friends (release 203) asks for the sheet of a friend's row by this
      event; People's own rows call openMore directly. */
   listen(document, "gt:friend-more", (ev) => { const d = ev.detail || {}; if (d.handle) openMore(d.handle, !!d.mutual, d.pic || "", d.rankNo); });
   if (fr.more) listen(fr.more.querySelector('[data-action="block"]'), "click", async () => {
@@ -837,7 +837,7 @@ mounted.add(card);
     fr.more.close();
     return openDuelSheet(h);
   });
-  /* Duel on a friend's row on Friends (release 194): the same sheet. */
+  /* Duel on a friend's row on Friends (release 203): the same sheet. */
   listen(document, "gt:friend-duel", (ev) => { const d = ev.detail || {}; if (d.handle) openDuelSheet(d.handle); });
   if (duelNew) {
     /* A best of three is plain duels (open duels, part two): either
@@ -914,7 +914,7 @@ mounted.add(card);
     fr.more.close();
     if (phraseFor) phraseSheet.showModal();
   });
-  /* Send a phrase on a friend's row on Friends (release 194). */
+  /* Send a phrase on a friend's row on Friends (release 203). */
   listen(document, "gt:friend-phrase", (ev) => {
     const d = ev.detail || {};
     if (!d.handle || !phraseSheet) return;
@@ -1056,7 +1056,7 @@ mounted.add(card);
     await followFriends(getAccount(), { keepStatus: true });
   });
 
-  /* Friends' rows (release 194) open a list on People by its hash:
+  /* Friends' rows (release 203) open a list on People by its hash:
      #following, #followers or #blocked; Add goes to #friends-add-handle. */
   {
     const want = decodeURIComponent(location.hash.slice(1));

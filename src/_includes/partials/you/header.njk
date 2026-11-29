@@ -34,9 +34,13 @@
     streak is today's. The numbers show once the profile has a run. -#}
 {%- import "partials/apple.njk" as apple %}
 <div class="you-head" data-you-head>
+  {#- A background and a nameplate from the Supply Depot (release 195),
+      drawn by pages/you-head.js while one is worn. -#}
+  <span class="you-head__bg" data-you-bg aria-hidden="true" hidden></span>
   <a class="you-head__pic" href="/you/picture/" aria-label="Change your picture"><span class="disc disc--you" data-you-disc aria-hidden="true"></span></a>
   <div class="you-head__text">
     <p class="you-head__handle" data-you-handle></p>
+    <span class="you-head__plate" data-you-plate aria-hidden="true" hidden></span>
     <p class="you-head__sub" data-you-sub hidden></p>
   </div>
   {% include "partials/you/rank.njk" %}

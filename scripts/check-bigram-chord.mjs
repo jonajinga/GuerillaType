@@ -439,7 +439,7 @@ console.log("\n## The section is reachable from the nav and the search index");
      navigation.md, section 4): You links the stats page, and search
      links the chord itself, at an anchor in the static HTML. */
   chk(nav.every((h) => h === "/stats/#bigram-chord-svg"), "any link to it names the anchor in the static HTML", JSON.stringify([...new Set(nav)]));
-  const youStats = await p.evaluate(() => [...document.querySelectorAll("#section-panel-you a, #phone-menu a")].filter((a) => a.getAttribute("href") === "/stats/").length);
+  const youStats = await p.evaluate(() => [...document.querySelectorAll("#picture-menu a")].filter((a) => a.getAttribute("href") === "/stats/").length);
   /* The phone menu lists the sections only since the quiet redesign
      (plans/quiet.md, N7): You's panel holds the one link. */
   chk(youStats >= 1, "the menus link the stats page under You", `${youStats} links`);

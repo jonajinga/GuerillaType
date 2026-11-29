@@ -119,7 +119,7 @@ export const whoAmI = () => call("GET", "/auth/me");
 export const deskArchive = (id, on) => call(on ? "POST" : "DELETE", `/desk/messages/${encodeURIComponent(id)}/archive`, {});
 export const deskCount = () => call("GET", "/desk/count");
 /* The desk's Insights (release 109): counts, and the newest handles. */
-export const deskInsights = () => call("GET", "/desk/insights");
+export const deskInsights = (days = 30) => call("GET", `/desk/insights?days=${encodeURIComponent(days)}`);
 /* The desk's Planner (release 126): a draft post a day, with the owner's
    edits and the days marked posted. */
 export const deskPlanner = (from, days = 7) => call("GET", `/desk/planner?from=${encodeURIComponent(from)}&days=${encodeURIComponent(days)}`);

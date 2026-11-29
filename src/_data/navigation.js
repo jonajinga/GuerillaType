@@ -61,6 +61,15 @@
      label     the link's text, and nothing else (check-menu-subtext);
      href      where it goes;
      keywords  the old description words, for the site search only;
+     panel     the title of the column of its section's header panel
+               it stands in (one of the section's `panelCols`), or
+               "last" for the panel's last row (Play's All games; the
+               other sections' last row is "Everything in <section>",
+               their `everything`, a link to the page); `at` is its
+               place in its column, 1 first. A column holds up to four
+               links; Play's one column, Games, runs on into more. The
+               section's page keeps every link either way (release
+               188, the owner, November 28, 2026);
      big       one of its section's main places, shown first and in
                large type in the header's panel and on the section's
                page, under the section's `lead` title; the number is
@@ -89,7 +98,9 @@
                back as an icon button beside You, and beside the Menu
                button on a phone (the owner, 22 November 2026); on the
                section's page and in the phone menu it stays in its
-               group;
+               group. None since release 200: the header holds only
+               your picture, and Settings is a button in its menu;
+     icon      the Lucide icon of a row of your picture's menu;
      panelTool in the header's panel, a row of its own after the groups,
                with the switches, so it is always in view (Settings,
                which opens over the page: panel-links.js); on the
@@ -135,12 +146,15 @@ const GAME_WORDS = {
 /* Play's large places, in the board's order (the owner, 22 November
    2026; the board's "new defense game" is Skyline Guard). */
 const BIG_GAMES = { catch: 2, stars: 3, race: 4, boss: 5, skyline: 6 };
-const GAME_ROWS = games.map((g) => ({ label: g.title, href: g.url, ...(BIG_GAMES[g.id] ? { big: BIG_GAMES[g.id] } : {}), keywords: GAME_WORDS[g.id] || `${g.title.toLowerCase()} game` }));
+/* Play's panel lists Missions and every game under one title, Games (release 188). */
+const GAME_ROWS = games.map((g, n) => ({ label: g.title, href: g.url, panel: "Games", at: n + 2, ...(BIG_GAMES[g.id] ? { big: BIG_GAMES[g.id] } : {}), keywords: GAME_WORDS[g.id] || `${g.title.toLowerCase()} game` }));
 
 const sections = [
   {
     id: "practice",
     label: "Practice",
+    everything: "Everything in Practice",
+    panelCols: ["Type a test", "Other ways to type", "Endless runs", "Quizzes", "Words and sayings"],
     icon: "keyboard",
     href: "/",
     /* The board's own words and order (the owner, 22 November 2026). */
@@ -157,12 +171,12 @@ const sections = [
         label: "Type a test",
         line: "Today's quote, dialogue, and your texts",
         items: [
-          { label: "Start typing", href: "/", big: 1, keywords: "test typing test start begin timed words quote zen tape" },
-          { label: "Today's quote", href: "/practice/?mode=quote&quote=daily", big: 2, keywords: "daily quote one quote per day shared" },
+          { label: "Start typing", href: "/", panel: "Type a test", at: 1, big: 1, keywords: "test typing test start begin timed words quote zen tape" },
+          { label: "Today's quote", href: "/practice/?mode=quote&quote=daily", panel: "Type a test", at: 2, big: 2, keywords: "daily quote one quote per day shared" },
           /* Dialogue (release 82): spoken lines from the library's books
              and short stories, a passage to a test. */
-          { label: "Dialogue", href: "/practice/?mode=dialogue", big: 4, keywords: "dialogue conversation spoken lines speech said characters books stories" },
-          { label: "Your texts", href: "/custom/", big: 3, keywords: "paste upload file chapter your own text" },
+          { label: "Dialogue", href: "/practice/?mode=dialogue", panel: "Type a test", at: 3, big: 4, keywords: "dialogue conversation spoken lines speech said characters books stories" },
+          { label: "Your texts", href: "/custom/", panel: "Type a test", at: 4, big: 3, keywords: "paste upload file chapter your own text" },
         ],
       },
       {
@@ -171,13 +185,13 @@ const sections = [
         line: "Endurance and dictation",
         items: [
           /* Endurance (release 25): long runs with splits. */
-          { label: "Endurance", href: "/endurance/", keywords: "endurance long run stamina hour minutes splits marathon" },
+          { label: "Endurance", href: "/endurance/", panel: "Other ways to type", at: 1, keywords: "endurance long run stamina hour minutes splits marathon" },
           /* Dictation (release 26): the device reads, the text stays hidden. */
-          { label: "Dictation", href: "/dictation/", keywords: "dictation listen hear voice spoken read aloud hidden text spelling" },
+          { label: "Dictation", href: "/dictation/", panel: "Other ways to type", at: 2, keywords: "dictation listen hear voice spoken read aloud hidden text spelling" },
           /* Every mode (releases 114 to 118 as More modes; renamed in
              release 185, the owner's decision 16 of 24 November 2026):
              the list of every mode, the small link under Type a test. */
-          { label: "Every mode", href: "/modes/", under: true, keywords: "every mode more modes all modes proverbs riddles numbers dates morse code fill in the blank puzzles mental math arithmetic quizzes endless runs sprints" },
+          { label: "Every mode", href: "/modes/", panel: "Other ways to type", at: 3, under: true, keywords: "every mode more modes all modes proverbs riddles numbers dates morse code fill in the blank puzzles mental math arithmetic quizzes endless runs sprints" },
         ],
       },
       /* The modes brought forward (release 185; art/more-modes/plan.md,
@@ -189,10 +203,10 @@ const sections = [
         label: "Endless runs",
         line: "Pi, counting, and the alphabet",
         items: [
-          { label: "Pi", href: "/practice/?mode=pi", keywords: "pi digits endless run 3.14 constant memory pi day sudden death" },
-          { label: "Count up", href: "/practice/?mode=count", keywords: "count up counting numbers one two three endless run" },
-          { label: "Primes", href: "/practice/?mode=primes", keywords: "primes prime numbers counting endless run" },
-          { label: "Roman numerals", href: "/practice/?mode=roman", keywords: "roman numerals counting i v x l c d m endless run" },
+          { label: "Pi", href: "/practice/?mode=pi", panel: "Endless runs", at: 1, keywords: "pi digits endless run 3.14 constant memory pi day sudden death" },
+          { label: "Count up", href: "/practice/?mode=count", panel: "Endless runs", at: 2, keywords: "count up counting numbers one two three endless run" },
+          { label: "Primes", href: "/practice/?mode=primes", panel: "Endless runs", at: 3, keywords: "primes prime numbers counting endless run" },
+          { label: "Roman numerals", href: "/practice/?mode=roman", panel: "Endless runs", at: 4, keywords: "roman numerals counting i v x l c d m endless run" },
           { label: "The alphabet", href: "/practice/?mode=alphabet", keywords: "the alphabet a to z sprint backward fastest finish" },
           { label: "The periodic table", href: "/practice/?mode=periodic", keywords: "the periodic table elements in order hydrogen sprint chemistry" },
         ],
@@ -211,10 +225,10 @@ const sections = [
         label: "Quizzes",
         line: "Capitals, elements, spelling, and chains",
         items: [
-          { label: "Capitals", href: "/practice/?mode=capitals", keywords: "capitals capital cities countries geography quiz" },
-          { label: "Element symbols", href: "/practice/?mode=elements", keywords: "element symbols elements chemistry periodic quiz" },
-          { label: "Spelling bee", href: "/practice/?mode=spelling", keywords: "spelling bee hear a word spoken spell quiz" },
-          { label: "Word chain", href: "/practice/?mode=chain", keywords: "word chain last letter words game chain" },
+          { label: "Capitals", href: "/practice/?mode=capitals", panel: "Quizzes", at: 1, keywords: "capitals capital cities countries geography quiz" },
+          { label: "Element symbols", href: "/practice/?mode=elements", panel: "Quizzes", at: 2, keywords: "element symbols elements chemistry periodic quiz" },
+          { label: "Spelling bee", href: "/practice/?mode=spelling", panel: "Quizzes", at: 3, keywords: "spelling bee hear a word spoken spell quiz" },
+          { label: "Word chain", href: "/practice/?mode=chain", panel: "Quizzes", at: 4, keywords: "word chain last letter words game chain" },
         ],
       },
       {
@@ -222,95 +236,93 @@ const sections = [
         label: "Words and sayings",
         line: "Proverbs, riddles, and Morse code",
         items: [
-          { label: "Proverbs", href: "/practice/?mode=proverb", keywords: "proverbs proverb old sayings preston" },
-          { label: "Riddles", href: "/practice/?mode=riddle", keywords: "riddles riddle answer puzzle conundrums" },
-          { label: "Fill in the blank", href: "/practice/?mode=blank", keywords: "fill in the blank missing word quote sentence" },
-          { label: "Morse code", href: "/practice/?mode=morse", keywords: "morse code dots dashes tones letters" },
+          { label: "Proverbs", href: "/practice/?mode=proverb", panel: "Words and sayings", at: 1, keywords: "proverbs proverb old sayings preston" },
+          { label: "Riddles", href: "/practice/?mode=riddle", panel: "Words and sayings", at: 2, keywords: "riddles riddle answer puzzle conundrums" },
+          { label: "Fill in the blank", href: "/practice/?mode=blank", panel: "Words and sayings", at: 3, keywords: "fill in the blank missing word quote sentence" },
+          { label: "Morse code", href: "/practice/?mode=morse", panel: "Words and sayings", at: 4, keywords: "morse code dots dashes tones letters" },
         ],
       },
     ],
   },
-  {
-    id: "learn",
-    label: "Learn",
-    icon: "graduation-cap",
-    href: "/lessons/",
-    /* Learn's large places (the owner, 22 November 2026, "the Apple
-       way"): the board names none, so these are the most used by the
-       board's own reasoning: the way into the course, the course, and
-       the lists of drills and challenges. Letter practice and adaptive
-       practice were large too until the menu review of 22 November 2026
-       (notes/menu-review.md): taken out, they left Training holding one
-       link, named Training, so they are back in their group. */
-    lead: "Learn to type",
+  /* Compete (release 76, M.1 to M.4; Play's from release 119 until
+     release 125, when the owner chose Compete again, 22 November 2026:
+     "I like Compete better than Play"): the open duels, the
+     leaderboards and this week's events. A section of the build with
+     accounts only: without them it has nothing to hold, and no tab. */
+  ...(ACCOUNTS ? [{
+    id: "compete",
+    label: "Compete",
+    everything: "Everything in Compete",
+    panelCols: ["Run and race", "Boards", "This week"],
+    icon: "trophy",
+    href: "/leaderboards/",
+    /* Compete's large places, by likely use (the owner, 22 November
+       2026: "Compete should be its own navbar and bottom bar button too
+       with the most commonly used/likely used ranked runs and what
+       not"): Ranked runs, Leaderboards, Weekly leagues and Open duel;
+       the rest small. */
+    lead: "Compete with others",
     page: {
-      href: "/menu/learn/",
-      description: "Your next lesson, and the lessons, training, drills, and challenges.",
+      href: "/menu/compete/",
+      description: "Open duels, the leaderboards, ranked runs, the rating, the weekly leagues, the weekly hour, and your rival.",
     },
     groups: [
+      /* An open duel (release 97), whose page makes one when it is
+         asked to. */
       {
-        id: "lessons",
-        label: "Lessons",
-        line: "Your next lesson, and the whole course",
+        id: "duels",
+        label: "Duels",
+        line: "Make a duel anyone can take",
         items: [
-          /* The first lesson not yet passed, in teaching order. Until the
-             browser has looked (and with nothing passed) that is the first
-             lesson of the course; once every lesson is passed the link is
-             hidden. Worked out from this browser's progress, storing
-             nothing (decision 43). It reads Start lessons until a lesson
-             is passed, then Next lesson (NEXT_LESSON in nav.js; the
-             owner's look-round of 15 November 2026). */
-          { label: "Start lessons", href: `/practice/?lesson=${ORDER[0]}`, id: "next-lesson", big: 1, keywords: "continue course next lesson start lessons begin" },
-          { label: "All lessons", href: "/lessons/", big: 2, keywords: "course curriculum home row lessons in order" },
-          /* The tour moved to the foot of Settings (the owner, 22
-             November 2026); ?tour starts it (tour/tour.js). */
-        ],
-      },
-      /* Training's one home (release 76, N.2): the letters course and
-         adaptive practice, moved here from Practice, with Training, the
-         lessons page's other view (release 24). */
-      {
-        id: "training",
-        label: "Training",
-        line: "Letter practice, adaptive practice, and training",
-        items: [
-          { label: "Letter practice", href: "/practice/?mode=letters", keywords: "letters unlock new letter focus letter one at a time beginner learn guided lessons" },
-          { label: "Adaptive practice", href: "/practice/?mode=adaptive", keywords: "weak keys letter pairs personalized adaptive" },
-          { label: "Training", href: "/lessons/?view=training", keywords: "training adaptive letters unlock focus letter target speed accuracy" },
+          { label: "Open duel", href: "/d/", panel: "Run and race", at: 2, big: 4, keywords: "open duel duels challenge link anyone race the same text faster seven days qr code" },
         ],
       },
       {
-        id: "drills",
-        label: "Drills",
-        line: "The home, top, and bottom rows, and every drill",
+        id: "leaderboards",
+        label: "Leaderboards",
+        /* Once Leaderboards, Ranked runs and Weekly leagues are large,
+           the rest are More boards, as Play's are More games (the
+           owner's answer to the menu review, 22 November 2026). */
+        rest: "More boards",
+        line: "The boards, ranked runs, the rating, and the weekly leagues",
         items: [
-          { label: "Home row", href: "/practice/?drill=home-row", keywords: "a s d f j k l home row drill" },
-          { label: "Top row", href: "/practice/?drill=top-row", keywords: "q w e r t y u i o p top row drill" },
-          { label: "Bottom row", href: "/practice/?drill=bottom-row", keywords: "z x c v b n m bottom row drill" },
-          { label: "All drills", href: "/drills/", big: 3, keywords: "finger row key cluster code numpad drills" },
+          { label: "Leaderboards", href: "/leaderboards/", panel: "Boards", at: 1, big: 2, keywords: "ranked runs leaderboard boards rank top speeds" },
+          /* One row for the ranked runs (plans/quiet.md, section 7,
+             answer 3): its page lists them, and a tap starts one. */
+          { label: "Ranked runs", href: "/ranked/", panel: "Run and race", at: 1, big: 1, keywords: "ranked run runs play ranked 15 seconds 60 seconds 50 words daily text of the year submit leaderboard same words for everyone" },
+          /* The rating (release 37; plans/boards.md, Q7). */
+          { label: "Rating", href: "/rating/", panel: "Run and race", at: 4, keywords: "rating season seasons tier tiers bronze silver gold platinum diamond quotes passages points" },
+          /* Most improved (release 54, 54.3 A). */
+          { label: "Most improved", href: "/most-improved/", panel: "Boards", at: 2, keywords: "most improved gain gains improvement progress weekly week beginner own speed average" },
+          /* Weekly leagues (release 55). */
+          { label: "Weekly leagues", href: "/leagues/", panel: "Run and race", at: 3, big: 3, keywords: "weekly leagues league week board near your speed move up move down promotion bronze silver gold platinum diamond join" },
+          /* The game boards (plans/boards.md, "Game boards"). */
+          { label: "Game boards", href: "/leaderboards/games/", panel: "Boards", at: 3, keywords: "game boards games leaderboard leaderboards scores ciphers golf race boss storm star shooter skyline catch the word high score" },
+          /* The endless runs' boards (plans/boards.md, "Endless runs"), with accounts, as Game boards is. Back in the menu since release 185: the owner, 24 November 2026, answer A4 (notes/decisions-2026-11-24.md), after release 183's gate had left it to a breadcrumb; Compete's Leaderboards group holds seven links for it. */
+          { label: "Endless boards", href: "/leaderboards/endless/", panel: "Boards", at: 4, keywords: "endless boards endless runs pi digits pi day e golden ratio square root count up primes roman numerals alphabet sprint sudden death leaderboard" },
         ],
       },
+      /* This week (release 76, M.3): the weekly hour (release 63) and a
+         rival (release 60), measured a week at a time, with their values
+         written on Compete's page (lb/compete-values.js: the hour's
+         countdown from the clock alone, the rival's day only signed
+         in). */
       {
-        id: "challenges",
-        label: "Challenges",
-        line: "One of each kind to start, and every challenge",
-        /* One challenge of each main kind, at a level most can try (the
-           owner, 22 November 2026: "challenges list can be longer"),
-           up to the six links a group holds with All challenges. */
+        id: "week",
+        label: "This week",
+        line: "The weekly hour and your rival",
         items: [
-          { label: "Sprint", href: "/practice/?mode=time&duration=60&challenge=sp-60-60", keywords: "sprint challenge 60 seconds speed" },
-          { label: "Distance", href: "/practice/?mode=words&words=50&challenge=ds-50-40", keywords: "distance challenge 50 words 40 wpm" },
-          { label: "Accuracy", href: "/practice/?mode=words&words=100&challenge=ac-100-97-20", keywords: "accuracy challenge 100 words 97 percent" },
-          { label: "Stamina", href: "/practice/?mode=time&duration=300&challenge=nd-5-30", keywords: "endurance challenge five minutes stamina" },
-          { label: "No fixing", href: "/practice/?mode=words&words=100&challenge=nf-100-95-30", keywords: "no fixing challenge no backspace 95 percent" },
-          { label: "All challenges", href: "/challenges/", big: 4, keywords: "goals speed accuracy stamina challenges" },
+          { label: "Weekly hour", href: "/weekly-hour/", panel: "This week", at: 1, keywords: "weekly hour typing hour sunday same text everyone one hour countdown" },
+          { label: "Your rival", href: "/you/rival/", panel: "This week", at: 2, keywords: "rival rivals typist near your speed paired weekly speed practiced today compete anonymous sparring stand-in" },
         ],
       },
     ],
-  },
+  }] : []),
   {
     id: "library",
     label: "Library",
+    everything: "Everything in the Library",
+    panelCols: ["Browse", "Long texts", "Short texts", "Poems and songs", "Words and facts"],
     icon: "library",
     href: "/library/",
     /* The board's own words and order (the owner, 22 November 2026):
@@ -350,12 +362,12 @@ const sections = [
         label: "Browse",
         line: ACCOUNTS ? "Today's picks, shelves, and this season's book" : "Today's picks and the themed shelves",
         items: [
-          { label: "Today", href: "/today/", keywords: "today's picks daily book passage fact speech of the day same for everyone" },
+          { label: "Today", href: "/today/", panel: "Browse", at: 1, keywords: "today's picks daily book passage fact speech of the day same for everyone" },
           /* In Browse itself, not under the large places (the owner, 22
              November 2026: "move shelves to browse"). */
-          { label: "Shelves", href: "/shelves/", keywords: "themed shelves themes mysteries horror adventure science fiction comedy satire travel sea short reads ancient world" },
+          { label: "Shelves", href: "/shelves/", panel: "Browse", at: 2, keywords: "themed shelves themes mysteries horror adventure science fiction comedy satire travel sea short reads ancient world" },
           ...(ACCOUNTS ? [
-            { label: "This season's book", href: "/site-book/", keywords: "site book season book everyone together shared book chapter progress community reading" },
+            { label: "This season's book", href: "/site-book/", panel: "Browse", at: 3, keywords: "site book season book everyone together shared book chapter progress community reading" },
           ] : []),
         ],
       },
@@ -364,14 +376,14 @@ const sections = [
         label: "Long texts",
         line: "Books, stories, speeches, plays, and Wikipedia",
         items: [
-          { label: "Books", href: "/library/", big: 1, keywords: "public domain books project gutenberg classics novels" },
-          { label: "Short stories", href: "/stories/", big: 2, keywords: "short stories tales poe chekhov o henry maupassant standard ebooks" },
-          { label: "Speeches", href: "/speeches/", big: 4, keywords: "speeches orations addresses inaugural state of the union lincoln gettysburg sermons" },
+          { label: "Books", href: "/library/", panel: "Long texts", at: 1, big: 1, keywords: "public domain books project gutenberg classics novels" },
+          { label: "Short stories", href: "/stories/", panel: "Long texts", at: 2, big: 2, keywords: "short stories tales poe chekhov o henry maupassant standard ebooks" },
+          { label: "Speeches", href: "/speeches/", panel: "Long texts", at: 3, big: 4, keywords: "speeches orations addresses inaugural state of the union lincoln gettysburg sermons" },
           /* Plays, a row of their own (owner, 17 November 2026): the
              Collections page held them alone, and goes to /plays/. Typed
              a page at a time, so a long text (the menu review, 22
              November 2026). */
-          { label: "Plays", href: "/plays/", keywords: "plays scenes drama theater shakespeare marlowe moliere wilde chekhov synge shaw collections" },
+          { label: "Plays", href: "/plays/", panel: "Long texts", at: 4, keywords: "plays scenes drama theater shakespeare marlowe moliere wilde chekhov synge shaw collections" },
           { label: "Wikipedia", href: "/wikipedia/", keywords: "wikipedia articles encyclopedia featured article random vital articles search" },
         ],
       },
@@ -380,12 +392,12 @@ const sections = [
         label: "Short texts",
         line: "Quotes, first and last lines, idioms, fables, and self-talk",
         items: [
-          { label: "Quotes", href: "/quotes/", big: 3, keywords: "quotes collection browse" },
+          { label: "Quotes", href: "/quotes/", panel: "Short texts", at: 1, big: 3, keywords: "quotes collection browse" },
           /* First and last lines of the books (release 27): one link, the
              page switches between the two lists. */
-          { label: "First and last lines", href: "/first-lines/", keywords: "first lines last lines opening sentences closing sentences how books begin end famous openings" },
-          { label: "Idioms", href: "/idioms/", keywords: "idioms sayings meanings phrases" },
-          { label: "Fables and parables", href: "/parables/", keywords: "aesop fables parables moral stories" },
+          { label: "First and last lines", href: "/first-lines/", panel: "Short texts", at: 2, keywords: "first lines last lines opening sentences closing sentences how books begin end famous openings" },
+          { label: "Idioms", href: "/idioms/", panel: "Short texts", at: 3, keywords: "idioms sayings meanings phrases" },
+          { label: "Fables and parables", href: "/parables/", panel: "Short texts", at: 4, keywords: "aesop fables parables moral stories" },
           { label: "Self-talk", href: "/self-talk/", keywords: "self-talk affirmations encouragement stoic marcus aurelius epictetus emerson james allen" },
         ],
       },
@@ -394,12 +406,12 @@ const sections = [
         label: "Poems and songs",
         line: "Poetry, songs, and rhymes",
         items: [
-          { label: "Poetry", href: "/poetry/", keywords: "poems frost dickinson whitman shakespeare blake" },
-          { label: "Songs", href: "/songs/", keywords: "songs lyrics folk songs ballads child ballads sea shanties cowboy songs burns gilbert and sullivan patriotic anthems" },
+          { label: "Poetry", href: "/poetry/", panel: "Poems and songs", at: 1, keywords: "poems frost dickinson whitman shakespeare blake" },
+          { label: "Songs", href: "/songs/", panel: "Poems and songs", at: 2, keywords: "songs lyrics folk songs ballads child ballads sea shanties cowboy songs burns gilbert and sullivan patriotic anthems" },
           /* Rhymes (notes/rhymes.md): the tongue twisters have no link of
              their own here; the Rhymes page, the Drills page, the site map
              and the search reach them. */
-          { label: "Rhymes", href: "/rhymes/", keywords: "rhymes nursery rhymes mother goose limericks edward lear nonsense verse riddles tongue twisters" },
+          { label: "Rhymes", href: "/rhymes/", panel: "Poems and songs", at: 3, keywords: "rhymes nursery rhymes mother goose limericks edward lear nonsense verse riddles tongue twisters" },
         ],
       },
       {
@@ -407,12 +419,12 @@ const sections = [
         label: "Words and facts",
         line: "Word lists, the dictionary, and facts",
         items: [
-          { label: "Word lists", href: "/wordlists/", keywords: "word lists languages code vocabulary english 1k 5k 10k" },
+          { label: "Word lists", href: "/wordlists/", panel: "Words and facts", at: 1, keywords: "word lists languages code vocabulary english 1k 5k 10k" },
           /* Dictionary (release 90): an entry of Webster's dictionary of
              1913 a test, its word, part of speech and first definition.
              Practice's until the owner's word of 22 November 2026. */
-          { label: "Dictionary", href: "/practice/?mode=dictionary", keywords: "dictionary definition definitions words meanings vocabulary webster word of the day today's word" },
-          { label: "Facts", href: "/facts/", keywords: "facts science trivia space human body animals plants earth weather oceans physics chemistry numbers inventions geography" },
+          { label: "Dictionary", href: "/practice/?mode=dictionary", panel: "Words and facts", at: 2, keywords: "dictionary definition definitions words meanings vocabulary webster word of the day today's word" },
+          { label: "Facts", href: "/facts/", panel: "Words and facts", at: 3, keywords: "facts science trivia space human body animals plants earth weather oceans physics chemistry numbers inventions geography" },
         ],
       },
     ],
@@ -426,6 +438,7 @@ const sections = [
   {
     id: "play",
     label: "Play",
+    panelCols: ["Games"],
     icon: "gamepad-2",
     href: "/games/",
     /* The board's own words (the owner, 22 November 2026): Games, the
@@ -435,7 +448,7 @@ const sections = [
     lead: "Play",
     page: {
       href: "/menu/play/",
-      description: "Missions, every game here and the Supply Depot, in one list.",
+      description: "Missions and every game here, in one list.",
     },
     groups: [
       {
@@ -448,108 +461,106 @@ const sections = [
         items: [
           /* Missions (plans/guerrilla-theme.md, item 3), in both builds:
              counted in the browser from the open profile. */
-          { label: "Missions", href: "/you/missions/", big: 1, keywords: "missions mission daily weekly monthly annual yearly campaign campaigns tasks orders goals this week" },
+          { label: "Missions", href: "/you/missions/", panel: "Games", at: 1, big: 1, keywords: "missions mission daily weekly monthly annual yearly campaign campaigns tasks orders goals this week" },
           ...GAME_ROWS,
-          { label: "All games", href: "/games/", under: true, keywords: "every game mini-games play" },
-        ],
-      },
-      /* GuerillaCoin (plans/guerrilla-theme.md, items 5 and 6), in both
-         builds, in Play beside Missions (the owner, 23 November 2026):
-         the Supply Depot sells gear for the coins missions and supply
-         drops earn, and the Cache holds what you own and puts it on your
-         picture. Worked out in the browser from the profile. */
-      {
-        id: "supply",
-        label: "Supply",
-        line: ACCOUNTS ? "GuerillaCoin, the Supply Depot, the Cache, and the Trading Post" : "GuerillaCoin, the Supply Depot, and the Cache",
-        items: [
-          { label: "Supply Depot", href: "/you/depot/", keywords: "supply depot shop store guerillacoin coins coin gear flair buy hats frames bandanas face paint holiday gear" },
-          { label: "The Cache", href: "/you/cache/", keywords: "cache inventory gear owned outfit outfitting wear kits loadout equip picture items" },
-          /* The Trading Post (plans/guerrilla-theme.md), with accounts
-             only: gear changes hands between accounts. */
-          ...(ACCOUNTS ? [{ label: "Trading Post", href: "/you/trading-post/", keywords: "trading post trade trades swap barter exchange offer offers listing listings sell gear guerillacoin rare unique revolutionary" }] : []),
+          { label: "All games", href: "/games/", under: true, panel: "last", panel: "last", keywords: "every game mini-games play" },
         ],
       },
     ],
   },
-  /* Compete (release 76, M.1 to M.4; Play's from release 119 until
-     release 125, when the owner chose Compete again, 22 November 2026:
-     "I like Compete better than Play"): the open duels, the
-     leaderboards and this week's events. A section of the build with
-     accounts only: without them it has nothing to hold, and no tab. */
-  ...(ACCOUNTS ? [{
-    id: "compete",
-    label: "Compete",
-    icon: "trophy",
-    href: "/leaderboards/",
-    /* Compete's large places, by likely use (the owner, 22 November
-       2026: "Compete should be its own navbar and bottom bar button too
-       with the most commonly used/likely used ranked runs and what
-       not"): Ranked runs, Leaderboards, Weekly leagues and Open duel;
-       the rest small. */
-    lead: "Compete with others",
+  {
+    id: "learn",
+    label: "Learn",
+    everything: "Everything in Learn",
+    panelCols: ["Lessons", "Training", "Drills", "Challenges"],
+    icon: "graduation-cap",
+    href: "/lessons/",
+    /* Learn's large places (the owner, 22 November 2026, "the Apple
+       way"): the board names none, so these are the most used by the
+       board's own reasoning: the way into the course, the course, and
+       the lists of drills and challenges. Letter practice and adaptive
+       practice were large too until the menu review of 22 November 2026
+       (notes/menu-review.md): taken out, they left Training holding one
+       link, named Training, so they are back in their group. */
+    lead: "Learn to type",
     page: {
-      href: "/menu/compete/",
-      description: "Open duels, the leaderboards, ranked runs, the rating, the weekly leagues, the weekly hour, and your rival.",
+      href: "/menu/learn/",
+      description: "Your next lesson, and the lessons, training, drills, and challenges.",
     },
     groups: [
-      /* An open duel (release 97), whose page makes one when it is
-         asked to. */
       {
-        id: "duels",
-        label: "Duels",
-        line: "Make a duel anyone can take",
+        id: "lessons",
+        label: "Lessons",
+        line: "Your next lesson, and the whole course",
         items: [
-          { label: "Open duel", href: "/d/", big: 4, keywords: "open duel duels challenge link anyone race the same text faster seven days qr code" },
+          /* The first lesson not yet passed, in teaching order. Until the
+             browser has looked (and with nothing passed) that is the first
+             lesson of the course; once every lesson is passed the link is
+             hidden. Worked out from this browser's progress, storing
+             nothing (decision 43). It reads Start lessons until a lesson
+             is passed, then Next lesson (NEXT_LESSON in nav.js; the
+             owner's look-round of 15 November 2026). */
+          { label: "Start lessons", href: `/practice/?lesson=${ORDER[0]}`, panel: "Lessons", at: 1, id: "next-lesson", big: 1, keywords: "continue course next lesson start lessons begin" },
+          { label: "All lessons", href: "/lessons/", panel: "Lessons", at: 2, big: 2, keywords: "course curriculum home row lessons in order" },
+          /* The tour moved to the foot of Settings (the owner, 22
+             November 2026); ?tour starts it (tour/tour.js). */
+        ],
+      },
+      /* Training's one home (release 76, N.2): the letters course and
+         adaptive practice, moved here from Practice, with Training, the
+         lessons page's other view (release 24). */
+      {
+        id: "training",
+        label: "Training",
+        line: "Letter practice, adaptive practice, and training",
+        items: [
+          { label: "Letter practice", href: "/practice/?mode=letters", panel: "Training", at: 1, keywords: "letters unlock new letter focus letter one at a time beginner learn guided lessons" },
+          { label: "Adaptive practice", href: "/practice/?mode=adaptive", panel: "Training", at: 2, keywords: "weak keys letter pairs personalized adaptive" },
+          { label: "Training", href: "/lessons/?view=training", panel: "Training", at: 3, keywords: "training adaptive letters unlock focus letter target speed accuracy" },
         ],
       },
       {
-        id: "leaderboards",
-        label: "Leaderboards",
-        /* Once Leaderboards, Ranked runs and Weekly leagues are large,
-           the rest are More boards, as Play's are More games (the
-           owner's answer to the menu review, 22 November 2026). */
-        rest: "More boards",
-        line: "The boards, ranked runs, the rating, and the weekly leagues",
+        id: "drills",
+        label: "Drills",
+        line: "The home, top, and bottom rows, and every drill",
         items: [
-          { label: "Leaderboards", href: "/leaderboards/", big: 2, keywords: "ranked runs leaderboard boards rank top speeds" },
-          /* One row for the ranked runs (plans/quiet.md, section 7,
-             answer 3): its page lists them, and a tap starts one. */
-          { label: "Ranked runs", href: "/ranked/", big: 1, keywords: "ranked run runs play ranked 15 seconds 60 seconds 50 words daily text of the year submit leaderboard same words for everyone" },
-          /* The rating (release 37; plans/boards.md, Q7). */
-          { label: "Rating", href: "/rating/", keywords: "rating season seasons tier tiers bronze silver gold platinum diamond quotes passages points" },
-          /* Most improved (release 54, 54.3 A). */
-          { label: "Most improved", href: "/most-improved/", keywords: "most improved gain gains improvement progress weekly week beginner own speed average" },
-          /* Weekly leagues (release 55). */
-          { label: "Weekly leagues", href: "/leagues/", big: 3, keywords: "weekly leagues league week board near your speed move up move down promotion bronze silver gold platinum diamond join" },
-          /* The game boards (plans/boards.md, "Game boards"). */
-          { label: "Game boards", href: "/leaderboards/games/", keywords: "game boards games leaderboard leaderboards scores ciphers golf race boss storm star shooter skyline catch the word high score" },
-          /* The endless runs' boards (plans/boards.md, "Endless runs"), with accounts, as Game boards is. Back in the menu since release 185: the owner, 24 November 2026, answer A4 (notes/decisions-2026-11-24.md), after release 183's gate had left it to a breadcrumb; Compete's Leaderboards group holds seven links for it. */
-          { label: "Endless boards", href: "/leaderboards/endless/", keywords: "endless boards endless runs pi digits pi day e golden ratio square root count up primes roman numerals alphabet sprint sudden death leaderboard" },
+          { label: "Home row", href: "/practice/?drill=home-row", panel: "Drills", at: 1, keywords: "a s d f j k l home row drill" },
+          { label: "Top row", href: "/practice/?drill=top-row", panel: "Drills", at: 2, keywords: "q w e r t y u i o p top row drill" },
+          { label: "Bottom row", href: "/practice/?drill=bottom-row", panel: "Drills", at: 3, keywords: "z x c v b n m bottom row drill" },
+          { label: "All drills", href: "/drills/", panel: "Drills", at: 4, big: 3, keywords: "finger row key cluster code numpad drills" },
         ],
       },
-      /* This week (release 76, M.3): the weekly hour (release 63) and a
-         rival (release 60), measured a week at a time, with their values
-         written on Compete's page (lb/compete-values.js: the hour's
-         countdown from the clock alone, the rival's day only signed
-         in). */
       {
-        id: "week",
-        label: "This week",
-        line: "The weekly hour and your rival",
+        id: "challenges",
+        label: "Challenges",
+        line: "One of each kind to start, and every challenge",
+        /* One challenge of each main kind, at a level most can try (the
+           owner, 22 November 2026: "challenges list can be longer"),
+           up to the six links a group holds with All challenges. */
         items: [
-          { label: "Weekly hour", href: "/weekly-hour/", keywords: "weekly hour typing hour sunday same text everyone one hour countdown" },
-          { label: "Your rival", href: "/you/rival/", keywords: "rival rivals typist near your speed paired weekly speed practiced today compete anonymous sparring stand-in" },
+          { label: "Sprint", href: "/practice/?mode=time&duration=60&challenge=sp-60-60", panel: "Challenges", at: 1, keywords: "sprint challenge 60 seconds speed" },
+          { label: "Distance", href: "/practice/?mode=words&words=50&challenge=ds-50-40", keywords: "distance challenge 50 words 40 wpm" },
+          { label: "Accuracy", href: "/practice/?mode=words&words=100&challenge=ac-100-97-20", panel: "Challenges", at: 2, keywords: "accuracy challenge 100 words 97 percent" },
+          { label: "Stamina", href: "/practice/?mode=time&duration=300&challenge=nd-5-30", panel: "Challenges", at: 3, keywords: "endurance challenge five minutes stamina" },
+          { label: "No fixing", href: "/practice/?mode=words&words=100&challenge=nf-100-95-30", keywords: "no fixing challenge no backspace 95 percent" },
+          { label: "All challenges", href: "/challenges/", panel: "Challenges", at: 4, big: 4, keywords: "goals speed accuracy stamina challenges" },
         ],
       },
     ],
-  }] : []),
+  },
   {
     id: "you",
     label: "You",
     icon: "circle-user",
     href: "/stats/",
     tool: true,
+    /* Your picture's menu (release 200, the owner's design of November
+       28, 2026, "Your picture opens what is yours"): three groups of
+       rows, each with its icon, marked `panel` and `at` as a section's
+       header panel is, and a last row to You's page, which keeps every
+       link. Without accounts People has no rows and is not shown. */
+    panelCols: ["Yours", "People", "Gear"],
+    everything: "Everything in You",
     page: {
       href: "/menu/you/",
       description: ACCOUNTS
@@ -573,7 +584,7 @@ const sections = [
           /* Messages (release 46): the messages sent from the contact
              page, with replies, in both builds: a message needs no
              account. */
-          { label: "Dispatches", href: "/you/messages/", keywords: "dispatches messages contact replies reply sent feedback thread" },
+          { label: "Dispatches", href: "/you/messages/", panel: "Yours", at: 4, icon: "message-square", keywords: "dispatches messages contact replies reply sent feedback thread" },
           /* The Assembly, a row of You's as well as the footer's (the
              owner, 22 November 2026), with the short form of its line
              beside it. The phone menu lists it once, first under More
@@ -586,9 +597,9 @@ const sections = [
         label: "Your progress",
         line: "Stats, personal bests, and achievements",
         items: [
-          { label: "Stats", href: "/stats/", note: "you", keywords: "your stats heatmap trend streak speed accuracy" },
-          { label: "Personal bests", href: "/stats/#mode-bests", keywords: "best scores records personal best" },
-          { label: "Achievements", href: "/stats/#achievements-grid", keywords: "badges achievements" },
+          { label: "Stats", href: "/stats/", note: "you", panel: "Yours", at: 1, icon: "chart-column", keywords: "your stats heatmap trend streak speed accuracy" },
+          { label: "Personal bests", href: "/stats/#mode-bests", panel: "Yours", at: 2, icon: "trophy", keywords: "best scores records personal best" },
+          { label: "Achievements", href: "/stats/#achievements-grid", panel: "Yours", at: 3, icon: "medal", keywords: "badges achievements" },
           /* A private progress link (release 73), also reached from
              Stats' list of reports. It needs no sign-in (73.2 A), so it
              shows signed out too. */
@@ -605,8 +616,8 @@ const sections = [
         label: "People",
         line: "Friends, Discover, books together, and your public page",
         items: [
-          { label: "Friends", href: "/you/friends/", signedIn: true, keywords: "friends feed share follow following followers people block blocked codename handle rank" },
-          /* Discover (release 194): people to add, each with a reason. */
+          { label: "Friends", href: "/you/friends/", signedIn: true, panel: "People", at: 1, icon: "users", keywords: "friends feed share follow following followers people block blocked codename handle rank" },
+          /* Discover (release 203): people to add, each with a reason. */
           { label: "Discover", href: "/you/friends/discover/", signedIn: true, keywords: "discover people suggestions find friends add friend suggested near your speed met in duels races camps reading the same book" },
           /* Books together (release 39, F10). */
           { label: "Books together", href: "/you/books/", signedIn: true, keywords: "books together type a book with a friend chapters reading together" },
@@ -625,12 +636,12 @@ const sections = [
         label: "Together",
         line: "Camps, teams, classes, and families",
         items: [
-          { label: "Camps", href: "/camps/", keywords: "camps camp groups group friends this week time typed runs best run banner together invite join camp race reading league bracket relay boss" },
+          { label: "Camps", href: "/camps/", panel: "People", at: 2, icon: "tent", keywords: "camps camp groups group friends this week time typed runs best run banner together invite join camp race reading league bracket relay boss" },
           { label: "Teams", href: "/teams/", keywords: "teams team bandana color red gold green blue week score choose for me" },
           /* Classes (release 75) and Families (release 70), beside Groups
              (S.7 A, 70.6 A). */
-          { label: "Classes", href: "/classes/", keywords: "classes class teacher pupils school code set work lessons" },
-          { label: "Families", href: "/families/", keywords: "families family household parent child children code goal set work" },
+          { label: "Classes", href: "/classes/", panel: "People", at: 3, icon: "school", keywords: "classes class teacher pupils school code set work lessons" },
+          { label: "Families", href: "/families/", panel: "People", at: 4, icon: "house", keywords: "families family household parent child children code goal set work" },
         ],
       }] : []),
       {
@@ -652,8 +663,30 @@ const sections = [
           /* Without accounts Settings ends Yours, not a group of one (the
              owner's answer to the menu review, 22 November 2026). */
           ...(ACCOUNTS ? [] : [
-            { label: "Settings", href: "/settings/", headerButton: "settings", keywords: "settings profile theme layout preferences export" },
+            { label: "Settings", href: "/settings/", keywords: "settings profile theme layout preferences export" },
           ]),
+        ],
+      },
+      /* Gear (release 188, the owner, November 28, 2026: gear moves from
+         Play to You). GuerillaCoin (plans/guerrilla-theme.md, items 5
+         and 6), in both builds: the Supply Depot sells gear for the
+         coins missions and supply drops earn, and Your cache holds what
+         you own and puts it on your picture. Worked out in the browser
+         from the profile. The addresses are the ones they had in Play. */
+      {
+        id: "gear",
+        label: "Gear",
+        line: ACCOUNTS ? "Supply Depot, your cache, your quarters, and the Trading Post" : "The Supply Depot, your cache, and your quarters",
+        items: [
+          { label: "Supply Depot", href: "/you/depot/", panel: "Gear", at: 1, icon: "store", keywords: "supply depot shop store guerillacoin coins coin gear flair buy hats frames bandanas face paint holiday gear" },
+          { label: "Your cache", href: "/you/cache/", panel: "Gear", at: 2, icon: "package", keywords: "your cache the cache inventory gear owned outfit outfitting wear kits loadout equip picture items" },
+          /* Your quarters (plans/quarters.md, phase Q1), in both builds: a
+             place of your own that grows in five steps, furnished from the
+             Supply Depot. */
+          { label: "Your quarters", href: "/you/quarters/", panel: "Gear", at: 3, icon: "house", keywords: "your quarters quarters room home house tent hut bungalow lodge headquarters furnishings furniture trophy shelf library shelf decorate build step" },
+          /* The Trading Post (plans/guerrilla-theme.md), with accounts
+             only: gear changes hands between accounts. */
+          ...(ACCOUNTS ? [{ label: "Trading Post", href: "/you/trading-post/", panel: "Gear", at: 4, icon: "arrow-left-right", keywords: "trading post trade trades swap barter exchange offer offers listing listings sell gear guerillacoin rare unique revolutionary" }] : []),
         ],
       },
       /* The account, with accounts only. */
@@ -663,7 +696,7 @@ const sections = [
         line: "Your account, and settings",
         items: [
           { label: "Account", href: "/you/account/", note: "account", signedIn: true, keywords: "account sign in sign out sync passkey passkeys codename handle delete account" },
-          { label: "Settings", href: "/settings/", headerButton: "settings", keywords: "settings profile theme layout preferences export" },
+          { label: "Settings", href: "/settings/", keywords: "settings profile theme layout preferences export" },
         ],
       }] : []),
     ],
@@ -724,8 +757,12 @@ const footer = [
                    data's; neither the panel nor the page shows it),
                    items, signedIn and col (its column on a phone);
    page.links      every link of the section, in the order shown;
-   page.panel      the header's panel: lead and groups as above, less
-                   the links marked panelTool or headerButton, and its
+   page.panel      the header's panel. A section of the header's row
+                   (release 188) has blocks (its `panelCols`, each a
+                   title over up to four links, in `at` order) and
+                   last (its last row, which opens the section's page);
+                   You's keeps lead and groups as above, less the
+                   links marked panelTool or headerButton. Both have
                    tools (those marked panelTool). */
 for (const s of sections) {
   if (!s.page) continue;
@@ -761,10 +798,28 @@ for (const s of sections) {
   s.page.groups = groups;
   s.page.links = [...big, ...(under ? [under] : []), ...groups.flatMap((g) => g.items)];
   const inPanel = (i) => !i.panelTool && !i.headerButton;
+  /* The header's panel (release 188, the owner, November 28, 2026:
+     quieter menus). A section of the header's row shows two large
+     places (panel: "big"), a short list of rows (panel: "row"), each in
+     the order of its `at`, and one last row: the item marked
+     panel: "last" (Play's All games) or, for the others, "Everything
+     in <section>", a link to the section's page, which keeps every
+     link. You's is your picture's menu (release 200), whose blocks are
+     Yours, People and Gear, the same way. */
+  const tools = all.filter((i) => i.panelTool && !i.headerButton);
+  if (s.panelCols) {
+    const last = all.find((i) => i.panel === "last") || { label: s.everything, href: s.page.href };
+    if (!last.label) throw new Error(`navigation: ${s.id} has no last row for its panel`);
+    const blocks = s.panelCols.map((title) => ({ id: title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), label: title, items: all.filter((i) => i.panel === title).sort((a, b) => a.at - b.at) })).filter((b) => b.items.length);
+    for (const b of blocks) b.cols = Math.ceil(b.items.length / 4);
+    if (blocks.length < 1 || blocks.length > 5 || blocks.reduce((n, b) => n + b.cols, 0) > 5 && s.id !== "play") throw new Error(`navigation: ${s.id}'s panel holds at most five columns of four`);
+    s.page.panel = { blocks, last, tools };
+    continue;
+  }
   s.page.panel = {
     lead: s.page.lead ? { ...s.page.lead, items: big.filter(inPanel), under: under && inPanel(under) ? under : null } : null,
     groups: groups.map((g) => ({ ...g, items: g.items.filter(inPanel) })).filter((g) => g.items.length),
-    tools: all.filter((i) => i.panelTool && !i.headerButton),
+    tools,
   };
 }
 
@@ -788,8 +843,8 @@ function parentOf(url) {
 
 /* The footer's directory (plans/apple-sitewide.md, phase 8; the board
    "The Apple Way, Site-Wide", artboards 8 and A3, approved 23 November
-   2026): five groups, Practice, Learn, Library, Play (Play and Compete
-   with accounts) and The site, each a short list of the places most
+   2026): five groups, Practice, Play (Play and Compete
+   with accounts), Library, Learn (release 188, the owner's order) and The site, each a short list of the places most
    people want from it. The site is the footer's own links above, every
    one of them. The rest are links the menus already hold: each is
    looked up here by its address, so the build stops rather than print a
@@ -801,9 +856,9 @@ function parentOf(url) {
    site, and a page of You's opens none. */
 const DIRECTORY = [
   { id: "practice", label: "Practice", section: ["practice"], items: [["/"], ["/practice/?mode=quote&quote=daily"], ["/custom/"], ["/practice/?mode=dialogue"], ["/modes/"]] },
-  { id: "learn", label: "Learn", section: ["learn"], items: [["/lessons/", "Lessons"], ["/lessons/?view=training"], ["/drills/", "Drills"], ["/challenges/", "Challenges"]] },
-  { id: "library", label: "Library", section: ["library"], items: [["/library/"], ["/stories/"], ["/quotes/"], ["/poetry/"], ["/shelves/"]] },
   { id: "play", label: ACCOUNTS ? "Play and Compete" : "Play", section: ["play", "compete"], items: [["/games/", "Games"], ["/you/missions/"], ...(ACCOUNTS ? [["/ranked/"], ["/leaderboards/"], ["/leagues/"]] : [])] },
+  { id: "library", label: "Library", section: ["library"], items: [["/library/"], ["/stories/"], ["/quotes/"], ["/poetry/"], ["/shelves/"]] },
+  { id: "learn", label: "Learn", section: ["learn"], items: [["/lessons/", "Lessons"], ["/lessons/?view=training"], ["/drills/", "Drills"], ["/challenges/", "Challenges"]] },
 ];
 const directory = [
   ...DIRECTORY.map((g) => ({

@@ -187,7 +187,9 @@ export function settingsIndex(html) {
    and the names of its extras (punctuation, numbers) and of tape. The
    bar shows its names with a capital (Time, Punctuation; plans/quiet.md,
    S5) and the command line says them in lower case, as it always has.
-   A practice mode is marked data-practice, and tape is a row of More. */
+   The tests are the rows of the Mode list's first group, marked data-test
+   (release 193: the bar has no test buttons now), a practice mode is
+   marked data-practice, and tape is a row of More. */
 export function modeBarIndex(html) {
   const root = parse(html);
   const ids = byId(root);
@@ -196,7 +198,7 @@ export function modeBarIndex(html) {
   const out = { modes: [], durations: [], words: [], quotes: [], dialogues: [], dictionaries: [], limits: {}, extras: {} };
   for (const n of walk(bar)) {
     const a = n.attrs;
-    if (n.tag === "button" && a["data-mode"]) out.modes.push({ id: a["data-mode"], name: clean(text(n)).toLowerCase(), practice: a["data-practice"] !== undefined });
+    if (n.tag === "a" && a["data-mode-row"] && a["data-test"] !== undefined) out.modes.push({ id: a["data-mode-row"], name: clean(text(n)).toLowerCase(), practice: a["data-practice"] !== undefined });
     else if (n.tag === "button" && a["data-duration"]) out.durations.push(Number(a["data-duration"]));
     else if (n.tag === "button" && a["data-words"]) out.words.push(Number(a["data-words"]));
     else if (n.tag === "button" && a["data-quote"]) out.quotes.push(a["data-quote"]);

@@ -249,6 +249,10 @@ html[data-age13="no"] .signin-under{display:flex}
 .depot-group .glist__title,.cache-group .glist__title{margin:0 0 var(--space-2)}
 .depot-grid,.cache-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:var(--space-3)}
 .depot-card{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);padding:var(--space-3);border-radius:var(--radius);background:var(--bg-1);text-align:center;font-family:var(--font-sans);--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+/* The kinds drawn in their own box (release 195; lib/og/item-views.js). */
+.depot-card__art .item-bg{border-radius:var(--radius-sm, 6px)}
+.item-cursor-line{display:inline-flex;align-items:flex-end;font-family:var(--font-mono);font-size:calc(var(--cursor-h, 48px) * .62);line-height:1;color:var(--fg-1);gap:.02em}
+.depot-card__how{font-size:var(--text-sm, .875rem);color:var(--fg-2)}
 .depot-card__art,.cache-tile__art{display:block;width:112px;height:112px;line-height:0}
 .depot-card__art svg,.cache-tile__art svg{width:100%;height:100%}
 .depot-card__name{font-weight:var(--fw-medium);color:var(--fg-0);line-height:1.3}
@@ -261,7 +265,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .depot-card__buy{margin-top:auto;min-width:88px;min-height:44px}
 .depot-card__owned{display:inline-flex;align-items:center;gap:4px;margin-top:auto;min-height:44px;color:var(--fg-1);text-decoration:none}
 .depot-card__owned svg{width:16px;height:16px}
-.depot-later{margin-top:var(--space-4)}
+
 /* Country flags' sheet (release flags): a search, then rows by letter. */
 .depot-flags__note,.depot-flags__status{margin:0 0 var(--space-3);color:var(--fg-1)}
 .depot-flags input.depot-flags__search{width:100%;min-height:var(--tap-target);margin:0 0 var(--space-2);border:0;border-radius:var(--radius);background:var(--bg-1);font-size:var(--fs-300)}
@@ -271,9 +275,72 @@ html[data-age13="no"] .signin-under{display:flex}
 .depot-flag__img{flex:none;width:32px;height:24px;border-radius:2px;box-shadow:0 0 0 1px var(--rule-soft)}
 .depot-flag__buy{min-width:72px;min-height:44px}
 .depot-flag .depot-card__owned{margin-top:0}
-.depot-confirm__art{display:flex;justify-content:center;line-height:0;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
-.depot-confirm__text{margin:var(--space-3) 0;color:var(--fg-1)}
-.depot-confirm__actions{display:flex;gap:var(--space-2);flex-wrap:wrap}
+/* Release 196 (the Depot redesign board, B1 to B16): your character
+   large at the top, the sections as shelves that start closed, cards
+   that try their item on, and the item sheet with its dashed ring. */
+.depot-me{display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 0 var(--space-5);--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.depot-me__pic{width:176px;height:176px;line-height:0}
+.depot-me__pic svg{width:100%;height:100%}
+@media (min-width:768px){.depot-me__pic{width:240px;height:240px}}
+.depot-me .depot-purse__count{justify-content:center;margin-top:var(--space-3)}
+.depot-me__line{margin:var(--space-1) 0 0;color:var(--fg-1);font-family:var(--font-sans)}
+.depot-rows{margin:0 0 var(--space-6)}
+.depot-gear{margin-top:calc(var(--space-7) + 2.5rem)}
+.depot-gear__title{margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold)}
+.depot-catalog{gap:var(--space-2);margin-top:0}
+.depot-catalog > *,.depot-sec__body{min-width:0}
+.depot-sec{border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans)}
+.depot-sec__sum{display:flex;align-items:center;gap:var(--space-3);min-height:72px;padding:var(--space-2) var(--space-4);cursor:pointer;list-style:none;border-radius:var(--radius)}
+.depot-sec__sum::-webkit-details-marker{display:none}
+.depot-sec__sum:focus-visible{outline:2px solid var(--focus, var(--fg-0));outline-offset:2px}
+.depot-sec__words{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.depot-sec__title{margin:0;font-size:var(--fs-400);font-weight:var(--fw-semibold);line-height:1.25}
+.depot-sec__state{color:var(--fg-1);font-size:var(--fs-200)}
+.depot-sec__chev{flex:none;display:inline-flex;color:var(--fg-1);transition:transform var(--t-fast) var(--ease)}
+.depot-sec__chev svg{width:20px;height:20px}
+.depot-sec[open] > .depot-sec__sum .depot-sec__chev{transform:rotate(180deg)}
+.depot-sec__body{padding:0 var(--space-4) var(--space-4)}
+.depot-sec__tools{display:flex;justify-content:flex-end;align-items:center;gap:var(--space-3);margin:0 0 var(--space-1)}
+.depot-sec__all{border:0;background:none;padding:0 var(--space-2);cursor:pointer}
+/* positioned, so what a card hides for a screen reader is clipped with the row */
+.depot-row{position:relative;grid-auto-columns:9.5rem;gap:var(--space-3)}
+@media (max-width:767.98px){.depot-row{grid-auto-columns:8.5rem;gap:var(--space-3);margin-inline:calc(-1 * var(--space-4));padding-inline:var(--space-4);scroll-padding-inline:var(--space-4)}}
+.depot-sec--all .depot-row{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));overflow:visible}
+@media (max-width:767.98px){.depot-sec--all .depot-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.depot-item{display:flex;flex-direction:column;align-items:stretch;gap:var(--space-2);--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.depot-item__btn{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);width:100%;min-height:44px;padding:var(--space-2);border:0;border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font:inherit;text-align:center;cursor:pointer}
+.depot-item__btn:hover{background:var(--bg-2)}
+.depot-item__art{display:block;width:100%;max-width:112px;aspect-ratio:1;line-height:0}
+.depot-item__art svg{width:100%;height:100%}
+.depot-item__art .item-bg{border-radius:var(--radius-sm, 6px)}
+.depot-item__art--find{display:flex;align-items:center;justify-content:center;color:var(--fg-1)}
+.depot-item__art--find svg{width:40%;height:40%}
+.depot-item__name{font-weight:var(--fw-medium);line-height:1.3;overflow-wrap:anywhere}
+.depot-item__season,.depot-later__when{font-size:var(--fs-100);color:var(--fg-1)}
+.depot-item__price{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-200);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;color:var(--fg-0)}
+.depot-item[data-owned] .depot-item__price{color:var(--fg-1);font-weight:var(--fw-regular, 400)}
+.depot-item__buy{align-self:center;min-width:72px;min-height:44px}
+.depot-later{margin-top:var(--space-4)}
+.depot-later__list{list-style:none;margin:var(--space-2) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:var(--space-3)}
+@media (max-width:767.98px){.depot-later__list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.depot-later__item{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);text-align:center;opacity:.6;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.item-sheet{--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.item-sheet__body{display:flex;flex-direction:column;align-items:center;text-align:center;font-family:var(--font-sans)}
+.item-sheet__pic{width:200px;height:200px;display:flex;align-items:center;justify-content:center;line-height:0;border-radius:50%}
+.item-sheet__pic svg{max-width:100%;max-height:100%}
+.item-sheet__pic--try{outline:2px dashed var(--fg-1);outline-offset:4px}
+.item-sheet__name{margin:var(--space-3) 0 0;font-size:var(--fs-400);font-weight:var(--fw-semibold)}
+.item-sheet__meta{margin:0;color:var(--fg-1);font-size:var(--fs-200)}
+.item-sheet__line{margin:var(--space-3) 0;color:var(--fg-0);max-width:32rem}
+.item-sheet__pair{margin:0 auto}
+.item-sheet__pair--one{grid-template-columns:1fr}
+.item-sheet__more{margin:var(--space-3) 0 0;color:var(--fg-1)}
+.item-sheet__link{min-height:44px;border:0;background:none;padding:0 var(--space-2);color:var(--fg-0);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.item-sheet__note{margin:var(--space-3) 0 0;color:var(--fg-1);font-size:var(--fs-200)}
+.cache-tile__more{position:absolute;inset-block-start:var(--space-1);inset-inline-end:var(--space-1);width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--fg-1);cursor:pointer}
+.cache-tile__more:hover{background:var(--bg-2)}
+.cache-tile__more svg{width:20px;height:20px}
+.cache-tile{position:relative}
 .cache-wear{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);margin:calc(var(--space-5) + 2.5rem) 0 var(--space-6)}
 .cache-page .cache-wear__pic{width:9rem;height:9rem;font-size:3.5rem}
 .cache-wear__text{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-family:var(--font-sans);margin-top:var(--space-4)}
@@ -406,7 +473,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .friend-req__pair.ap-pair{flex:1 0 100%;max-width:none}
 .friend-req__pair .btn{min-height:44px}
 
-/* ---- Friends, Discover and open duels (release 194; the owner's answers
+/* ---- Friends, Discover and open duels (release 203; the owner's answers
    of 28 November 2026, drawn to plans/apple-sitewide.md) ----
    A person is a row on a phone and a card from 900 px: the same markup
    (social/people-row.js). Every label, name, button and row is one line,

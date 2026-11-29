@@ -8,7 +8,7 @@ import { picturesFor } from "./pictures.js";
 import { weekOf } from "../../../../src/assets/js/engine/improved.js";
 import type { Env } from "../env.js";
 
-/* Discover (release 194; the owner's answers of 28 November 2026).
+/* Discover (release 203; the owner's answers of 28 November 2026).
 
    People a signed-in person might type with, each with the reason the
    service has for suggesting them. Nobody becomes a friend from here:

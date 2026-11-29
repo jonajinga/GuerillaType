@@ -98,7 +98,7 @@ describe("open duels", () => {
   });
 });
 
-describe("the list of open duels (release 194)", () => {
+describe("the list of open duels (release 203)", () => {
   const typed = async (maker: { h: Record<string, string> }) => {
     const d = (await call("POST", "/duels/open", { h: maker.h })).body;
     await call("POST", `/duels/open/${d.code}/run`, { h: maker.h, body: { log: logFor(d) } });

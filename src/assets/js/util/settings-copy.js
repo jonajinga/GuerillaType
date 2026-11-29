@@ -1395,7 +1395,7 @@ const SOUND = {
       controls: {
         "pref-bgSound": {
           label: "Background sound",
-          hint: "A steady sound under your typing and reading. It never starts by itself: press Play here, or the sound button beside the text. Once it plays, it goes on from page to page; Firefox and Safari wait for your first key, click or tap on each new page. The sounds made in your browser download nothing and work offline. A recording downloads from this site the first time you play it.",
+          hint: "A steady sound under your typing and reading. It never starts by itself: press Play here, or in Sound in your picture's menu. Once it plays, it goes on from page to page; Firefox and Safari wait for your first key, click or tap on each new page. The sounds made in your browser download nothing and work offline. A recording downloads from this site the first time you play it.",
           guide: "sound-settings",
           oldNames: [],
           choices: [
@@ -2083,7 +2083,7 @@ const PRIVACY = {
         },
       },
     },
-    /* What shows you to other people (release 194; the owner's answers of
+    /* What shows you to other people (release 203; the owner's answers of
        28 November 2026): Show me in Discover and List my open duels, each
        on from the start and kept by the account service, not on this
        device (social/discover.ts, social/open-duels.ts). With accounts

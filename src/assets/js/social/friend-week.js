@@ -1,4 +1,4 @@
-/* What a friend did lately, in one short line for Friends (release 194).
+/* What a friend did lately, in one short line for Friends (release 203).
 
    It is worked out from what the page already has: the friends feed
    (GET /feed), which holds only what a friend chose to share in the

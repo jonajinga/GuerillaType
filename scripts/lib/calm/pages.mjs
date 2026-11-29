@@ -161,6 +161,9 @@ export const PAGES = [
      the gear on sale today, and nothing in the Cache. */
   { slug: "you-depot", url: "/you/depot/", builds: BOTH },
   { slug: "you-cache", url: "/you/cache/", builds: BOTH },
+  /* Your quarters (plans/quarters.md, Q1), in both builds, as a new
+     visitor meets it: before a first run, nothing bought. */
+  { slug: "you-quarters", url: "/you/quarters/", builds: BOTH },
   /* The Trading Post (plans/guerrilla-theme.md), with accounts only:
      signed out, the Sign in row, as each account page meets a visitor. */
   { slug: "you-trading-post", url: "/you/trading-post/", builds: ON },
@@ -212,7 +215,7 @@ export const PAGES = [
      one level down (release 39, plans/boards.md, F1). */
   { slug: "you-friends", url: "/you/friends/", builds: ON },
   { slug: "you-friends-people", url: "/you/friends/people/", builds: ON },
-  /* Discover, a row at the foot of Friends (release 194). */
+  /* Discover, a row at the foot of Friends (release 203). */
   { slug: "you-friends-discover", url: "/you/friends/discover/", builds: ON },
   /* Books together, a row on You (release 39, F10). */
   { slug: "you-books", url: "/you/books/", builds: ON },
@@ -320,23 +323,29 @@ const TEN_WORDS = "/practice/?mode=words&words=10";
 const testSetup = { press: "#tt-mode-summary", opens: "#tt-mode-sheet[open]" };
 const options = { press: "#tt-options", opens: "#tt-options-panel:not([hidden])" };
 const cardMore = { press: "#tt-card-more", opens: "#tt-card-menu:not([hidden])" };
-/* The Menu button at the top right of the phone's header (decision 5). */
-const phoneMenu = { press: "#header-menu", opens: "#phone-menu[open]" };
-const phoneSettings = { press: "#phone-menu a[href='/settings/']", opens: "#gt-panel[open][data-panel='settings'][data-ready]" };
+/* Your picture at the top right of the header, at every width (release
+   200): its menu, and the Settings window in it. */
+const pictureMenu = { press: "#section-button-you", opens: "#picture-menu[open]" };
+const settingsWindow = { press: "#pm-settings-open", opens: "#pm-settings[open]" };
 
 export const STATES = [
-  { slug: "open-phone-menu", name: "the phone menu", url: "/privacy/", builds: BOTH, scope: "#phone-menu",
-    at: { 390: { depth: 1, steps: [phoneMenu] } } },
+  /* Your picture's menu (release 200), which took the phone menu's place
+     and You's panel's. */
+  { slug: "open-picture-menu", name: "your picture's menu", url: "/privacy/", builds: BOTH, scope: "#picture-menu",
+    at: { 390: { depth: 1, steps: [pictureMenu] }, 1440: { depth: 1, steps: [pictureMenu] } } },
+  { slug: "open-settings-window", name: "the Settings window of your picture's menu", url: "/privacy/", builds: BOTH, scope: "#pm-settings",
+    at: { 390: { depth: 2, steps: [pictureMenu, settingsWindow] }, 1440: { depth: 2, steps: [pictureMenu, settingsWindow] } } },
+  { slug: "open-sound-window", name: "the Sound window of your picture's menu", url: "/privacy/", builds: BOTH, scope: "#pm-sound",
+    at: { 390: { depth: 2, steps: [pictureMenu, { press: "#pm-sound-open", opens: "#pm-sound[open]" }] }, 1440: { depth: 2, steps: [pictureMenu, { press: "#pm-sound-open", opens: "#pm-sound[open]" }] } } },
+  /* Search: "/" opens your picture's menu with its field, and a key typed
+     there opens the search; Ctrl K opens it at once. */
   { slug: "open-search", name: "search", url: "/privacy/", builds: BOTH, scope: "#site-search",
     at: {
-      390: { depth: 1, steps: [{ press: "#header-search", opens: "#site-search[open]" }] },
-      1440: { depth: 1, steps: [{ press: "#header-search", opens: "#site-search[open]" }] },
+      390: { depth: 1, steps: [{ key: "Control+KeyK", opens: "#site-search[open]" }] },
+      1440: { depth: 1, steps: [{ key: "Control+KeyK", opens: "#site-search[open]" }] },
     } },
   { slug: "open-library-panel", name: "the header's Library panel", url: "/privacy/", builds: BOTH, scope: "#section-panel-library",
     at: { 1440: { depth: 1, steps: [{ press: "#section-button-library", opens: "#section-panel-library:not([hidden])" }] } } },
-  /* You's panel (N6): its links, then Sound and Dark theme. */
-  { slug: "open-you-panel", name: "the header's You panel", url: "/privacy/", builds: BOTH, scope: "#section-panel-you",
-    at: { 1440: { depth: 1, steps: [{ press: "#section-button-you", opens: "#section-panel-you:not([hidden])" }] } } },
   { slug: "open-test-setup", name: "the test's setup, on a phone", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-mode-sheet",
     at: { 390: { depth: 1, steps: [{ press: "#tt-mode-summary", opens: "#tt-mode-sheet[open]" }] } } },
   /* The test's More menu (open-more) went in release 80: what it held
@@ -381,11 +390,11 @@ export const STATES = [
     } },
   { slug: "open-settings", name: "Settings, opened over the page", url: "/practice/", builds: BOTH, test: true, scope: "#gt-panel",
     at: {
-      390: { depth: 2, steps: [phoneMenu, phoneSettings] },
-      /* One press on a computer since release 125: the Settings icon
-         button beside You (two from N6 until then: You, then Settings
-         in its panel). */
-      1440: { depth: 1, steps: [{ press: "#header-settings", opens: "#gt-panel[open][data-panel='settings'][data-ready]" }] },
+      /* Since release 200: your picture, Settings, then All settings at
+         the window's foot, which closes the window and the menu as
+         Settings opens over the page: one level down. */
+      390: { depth: 1, steps: [pictureMenu, settingsWindow, { press: "#pm-settings [data-pm-all]", opens: "#gt-panel[open][data-panel='settings'][data-ready]", closes: 2 }] },
+      1440: { depth: 1, steps: [pictureMenu, settingsWindow, { press: "#pm-settings [data-pm-all]", opens: "#gt-panel[open][data-panel='settings'][data-ready]", closes: 2 }] },
     } },
   /* A book's details (plans/quiet.md, section 7, answer 1): the cover
      beside the title opens them, with the cover larger, the credits, the
@@ -413,6 +422,12 @@ export const STATES = [
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='pinned-help']", opens: "#pinned-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='pinned-help']", opens: "#pinned-help[open]" }] } } },
   { slug: "open-depot-help", name: "How GuerillaCoin works", url: "/you/depot/", builds: BOTH, scope: "#depot-help",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='depot-help']", opens: "#depot-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='depot-help']", opens: "#depot-help[open]" }] } } },
+  { slug: "open-quarters-help", name: "How quarters work", url: "/you/quarters/", builds: BOTH, scope: "#quarters-help",
+    at: { 390: { depth: 1, steps: [{ press: "[data-opens='quarters-help']", opens: "#quarters-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='quarters-help']", opens: "#quarters-help[open]" }] } } },
+  /* Trying on (release 196, the Depot redesign board, B11 to B15): a
+     section opened, then a card pressed. */
+  { slug: "open-depot-try", name: "Trying on", url: "/you/depot/", builds: BOTH, scope: "#item-sheet",
+    at: { 390: { depth: 2, steps: [{ press: "#depot-sec-frame > summary", opens: "#depot-sec-frame[open]" }, { press: "#depot-sec-frame [data-try]", opens: "#item-sheet[open]" }] }, 1440: { depth: 2, steps: [{ press: "#depot-sec-frame > summary", opens: "#depot-sec-frame[open]" }, { press: "#depot-sec-frame [data-try]", opens: "#item-sheet[open]" }] } } },
   { slug: "open-missions-help", name: "How missions work", url: "/you/missions/", builds: BOTH, scope: "#missions-help",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='missions-help']", opens: "#missions-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='missions-help']", opens: "#missions-help[open]" }] } } },
   /* Add to collection (release 44): More, then its row, opens the sheet

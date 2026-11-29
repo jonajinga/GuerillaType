@@ -114,10 +114,11 @@ export function fillDisc(el, handle, pic, rankNo, worn) {
 
 async function dress(el, p, worn, stamp, rankNo) {
   try {
-    const { outfitSvg } = await import("../og/outfit.js");
+    /* Only the worn items' drawings load (lib/og/outfit-lazy.js). */
+    const { outfitSvgLazy } = await import("../og/outfit-lazy.js");
     if (el.dataset.picStamp !== stamp) return;
     const px = Math.round(el.getBoundingClientRect().width) || 64;
-    const svg = outfitSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, worn, size: px, seed: "d" });
+    const svg = await outfitSvgLazy({ cut: p.cut, face: p.face, band: p.band, who: p.who, worn, size: px, seed: "d" });
     if (!/data-outfit/.test(svg)) return;
     el.innerHTML = svg;
     el.dataset.pic = "outfit";

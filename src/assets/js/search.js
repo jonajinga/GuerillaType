@@ -1,5 +1,5 @@
-/* Site search: the dialog (Ctrl K or ⌘K, "/" on pages without a
-   typing test, or the header's Search) and the /search/ page
+/* Site search: the dialog (Ctrl K or ⌘K, or what is typed in the
+   search field of your picture's menu, which "/" opens: release 200) and the /search/ page
    (plans/navigation.md, section 12; the owner's request of 1 November
    for a quiet search, fast to type into).
 
@@ -265,7 +265,7 @@ let active = -1;
 let statusTimer = 0;
 
 function searchIcon() {
-  const svg = document.querySelector("#header-search svg");
+  const svg = document.querySelector(".pm-search svg");
   return svg ? svg.outerHTML : "";
 }
 
@@ -539,7 +539,11 @@ function goTo(url) {
    was the page itself or is gone, on nothing, so the next key goes to
    the page and "/" opens search again at once. */
 function settleFocus() {
-  if (!modal || modal.open || !modal.contains(document.activeElement)) return;
+  /* The browser may already have put focus on the page itself (a search
+     opened from your picture's menu, which had closed): it still goes
+     back to the opener. */
+  const lost = !document.activeElement || document.activeElement === document.body;
+  if (!modal || modal.open || !(lost || modal.contains(document.activeElement))) return;
   if (opener && opener !== document.body && opener.isConnected && !modal.contains(opener)) {
     try { opener.focus({ preventScroll: true }); } catch {}
   }
@@ -551,10 +555,13 @@ function settleFocus() {
    button from the first frame, and keeps what is typed after them. */
 const early = typeof window.openSearch === "function" && typeof window.openSearch.take === "function" ? window.openSearch : null;
 
-function openSearch() {
+/* `opts`, from your picture's menu (picture-menu.js): the text already
+   typed in its field, and the control to return to on closing. */
+function openSearch(opts) {
+  const o = opts && typeof opts === "object" && !(opts instanceof Event) ? opts : {};
   const el = build();
   if (!el.open) {
-    opener = document.activeElement;
+    opener = o.opener || document.activeElement;
     /* Each opening starts empty, even when the last close has not
        been told yet (its handler empties the field too). */
     if (input.value) { input.value = ""; render(); }
@@ -562,6 +569,7 @@ function openSearch() {
     fitToViewport();
   }
   input.focus();
+  if (o.text) { input.value = o.text; }
   if (!loaded) loadTexts().then(render);
   if (!commands) loadCommandLine().then(() => { if (modal && modal.open) render(); });
   render();
@@ -583,7 +591,7 @@ window.gtSearchGoTo = goTo;
 
 /* The texts start loading the moment search looks wanted, so results
    are complete by the time the first word is typed. */
-for (const b of document.querySelectorAll("#header-search, [data-menu-search]")) {
+for (const b of document.querySelectorAll("#section-button-you, [data-pm-search]")) {
   for (const ev of ["pointerenter", "focus", "touchstart"]) b.addEventListener(ev, () => { loadTexts(); }, { once: true, passive: true });
 }
 

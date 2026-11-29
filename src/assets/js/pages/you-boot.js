@@ -2,7 +2,7 @@
    its Passkeys page, /you/friends/ and its People page, /you/page/,
    /you/inbox/ (release 35), /you/books/ (release 39, F10), /you/rival/
    (release 60), /teams/ under Compete (release 65), the Trading Post
-   in Play's Supply group,
+   in You's Gear group,
    /groups/ under Compete (release 39) and /groups/race/ beside it
    (release 41e), /groups/reading/ (release 66), /group-league/ (release
    67), /bracket/ and /relay/ (release 68), a group's boss at /group-boss/
@@ -110,7 +110,7 @@ if (document.querySelector('[data-you-page="groups-reading"]')) {
 if (document.querySelector('[data-you-page="teams"]')) {
   import("./teams-page.js").then((m) => m.mountTeams()).catch((err) => console.warn("[boot] teams", err));
 }
-/* ---- the Trading Post, in Play's Supply group ---- */
+/* ---- the Trading Post, in You's Gear group ---- */
 if (document.querySelector('[data-you-page="trading-post"]')) {
   import("./trading-post-page.js").then((m) => m.mountTrading()).catch((err) => console.warn("[boot] trading post", err));
 }
@@ -155,7 +155,7 @@ if (document.querySelector('[data-you-page="books"]')) {
 if (document.querySelector('[data-you-page="friends"]') && document.querySelector("#friends-feed")) {
   import("./feed-page.js").then((m) => m.mountFeed()).catch((err) => console.warn("[boot] feed", err));
 }
-/* ---- Discover (release 194), a row at the foot of Friends ---- */
+/* ---- Discover (release 203), a row at the foot of Friends ---- */
 if (document.querySelector('[data-you-page="friends-discover"]')) {
   import("./discover-page.js").then((m) => m.mountDiscover()).catch((err) => console.warn("[boot] discover", err));
 }

@@ -64,7 +64,7 @@ export const acceptInvite = (code) => apiFetch(`/friends/invite/${enc(code)}`, {
 export const getKnown = () => apiFetch("/friends/known", { quiet: true });
 export const setKnown = (on) => apiFetch("/friends/known", { method: "PUT", body: JSON.stringify({ on: !!on }) });
 
-/* Discover (release 194; workers/api/src/social/discover.ts).
+/* Discover (release 203; workers/api/src/social/discover.ts).
    GET /friends/discover -> { on, people: [{ handle, pic, reason, ... }] }:
    at most 50, each with the reason the service has (friends, duel,
    camp, speed, reading). The switch, Show me in Discover, is on from

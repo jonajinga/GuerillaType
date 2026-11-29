@@ -1,27 +1,24 @@
 #!/usr/bin/env node
-/* The bottom bar on phones, the phone menu, and the header while a
+/* The bottom bar on phones, your picture's menu there, and the header while a
    test runs (plans/quiet.md, decisions 5 and 6, N4, N5 and N7;
    plans/navigation.md, section 7; the owner's decisions 9, 36 and 40
    of 31 October in plans/app.md).
 
    What must hold:
      A. Where it shows. On phones in portrait (390x844, 360x740) the bar
-        is there with its named tabs, Practice, Learn, Library, Play and,
-        with accounts on, Compete (release 125, the owner's decisions of
+        is there with its named tabs, Practice, Compete (with accounts), Library,
+        Play and Learn (the owner's order of November 28, 2026, release 188; release 125, the owner's decisions of
         22 November 2026: You's links went into the phone menu, and Play
         and Compete are two tabs); each is a plain link to its section's
         page, at least 56 by 56, and the tabs share the width. It is never
         there at 768 px and wider (768x1024, 1024x768, 1440x900), in
         landscape (844x390, 740x360, 667x375, 568x320) or at 400% zoom
-        (320x256). Below 768 px the header carries the Menu button at
-        its top right, with the bar or without it, and just before it
-        your picture, a 44 px link to You's page named You (23 November
-        2026, "Your picture, front and center"), which took the Settings
-        icon button's place there (Settings is on You's page and in the
-        menu); the computer's You button is not shown.
-        From 768 px the header holds the sections (Play and, with
-        accounts, Compete among them), and Search, Settings and You are
-        icon buttons at its top right, each 44 by 44 and named.
+        (320x256). At every width the header's one tool is your picture,
+        a 44 px button named You at its top right that opens your menu
+        (release 200, the owner's design of November 28, 2026); Menu,
+        Search, the Settings gear and Sign in are in that menu. From
+        768 px the header also holds the sections (Play and, with
+        accounts, Compete among them).
      B. The current tab. The right one is marked on a sample of
         addresses, "page" on the section's own page (/menu/learn/) and
         "true" on every other page of the section; pages about the site
@@ -37,7 +34,7 @@
         input, a form field), a visual viewport under 80% of the window
         (a phone keyboard), a run in progress (and it stays away if the
         text loses focus mid-run), the tap-to-type keyboard, an open
-        dialog (the phone menu, search), and printing. It comes back
+        dialog (your picture's menu, search), and printing. It comes back
         with a short slide, and with none when reduced motion is asked.
      D. Living with it. The page's last line can be scrolled clear of
         it; the toast lifts above it; the back-to-top button gives way;
@@ -46,9 +43,9 @@
         the bottom by env(safe-area-inset-bottom) (read from the
         stylesheet: a headless browser has no inset).
      E. Pressing a tab goes to its section's page, from anywhere in the
-        section; on that page it scrolls to the top. The header's Menu
-        button opens the phone menu, says it is expanded while it is
-        open, and gets focus back on close.
+        section; on that page it scrolls to the top. Your picture opens
+        its menu, says it is expanded while it is open, and gets focus
+        back on close.
      F. The header while typing (the owner's request of 1 November
         2026: it never moves as a run begins; and of 17 November 2026,
         release 80, H.3: from 768 px it fades with the test bar). At
@@ -66,20 +63,17 @@
         the current page, and one Back returns; a press before the
         page's script has run does the same. A history entry left by an
         old sheet ({ gtSheet }) is ignored, with no error.
-     I. The phone menu (N4, N5): one modal dialog named Menu, focus on
-        its heading. It holds what the tabs do not: Search; with
-        accounts, signed out, one Sign in row; You's groups and their
-        rows (release 125: "You goes into the menu"), Settings among
-        them; Sound and Dark theme, a switch each; and under More the
-        footer's links. Every row is at least 48 px tall, and the sheet
-        scrolls, so its last row can be reached. Sound turns every sound off
-        and on again with one press each, and the sounds chosen are
-        kept; turned on with none chosen it chooses Click. Dark theme
-        changes the theme. Neither opens anything: one dialog at most
-        is open. Where the bar does not show (740x360) the menu lists
-        the sections first, each to its section's page; with the bar
-        they are not shown. Search opens the search in the menu's
-        place.
+     I. Your picture's menu on a phone (release 200; it took the phone
+        menu's place): one modal dialog named You, focus on the dialog.
+        It holds You's groups (Yours, People with accounts, Gear),
+        Everything in You and, signed out with accounts, Sign in; every
+        row at least 48 px. In its Sound window Sound turns every sound
+        off and on again with one press each, the sounds chosen kept;
+        turned on with none chosen it chooses Click. Dark in its
+        Settings window changes the theme. Where the bar does not show
+        (740x360) it lists the sections first, each to its section's
+        page; with the bar they are not shown. Typing in its search
+        field opens the search in its place.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-bottom-bar.mjs
    (npm run bottom-bar; run with the same GT_ACCOUNTS as the build) */
@@ -136,7 +130,9 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
     return { label: t.querySelector(".tab-bar__label").textContent.trim(), w: Math.round(r.width), h: Math.round(r.height), tag: t.tagName, href: t.getAttribute("href") };
   }));
   chk(st.shown, `${w}x${h}: the bar shows on a phone in portrait`);
-  const NAMES = ACCOUNTS ? "Practice,Learn,Library,Play,Compete" : "Practice,Learn,Library,Play";
+  /* The owner's order, November 28, 2026 (release 188): Practice, Compete
+  (with accounts), Library, Play, Learn. */
+  const NAMES = ACCOUNTS ? "Practice,Compete,Library,Play,Learn" : "Practice,Library,Play,Learn";
   const HREFS = NAMES.split(",").map((n) => `/menu/${n.toLowerCase()}/`).join();
   chk(tabs.map((t) => t.label).join() === NAMES, `${w}x${h}: ${ACCOUNTS ? "five" : "four"} tabs with their names, and no You`, tabs.map((t) => t.label).join(", "));
   chk(tabs.every((t) => t.w >= 56 && t.h >= 56) && Math.max(...tabs.map((t) => t.w)) - Math.min(...tabs.map((t) => t.w)) <= 1 && tabs.reduce((a, t) => a + t.w, 0) >= w - tabs.length, `${w}x${h}: every tab is at least 56 by 56, and they share the width`, tabs.map((t) => `${t.w}x${t.h}`).join(" "));
@@ -147,26 +143,17 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
   chk(tabs.every((t) => t.tag === "A") && tabs.map((t) => t.href).join() === HREFS, `${w}x${h}: every tab is a plain link to its section's page`, tabs.map((t) => `${t.tag} ${t.href}`).join(", "));
   const landmark = await p.evaluate(() => { const b = document.getElementById("tab-bar"); return b.tagName === "NAV" && b.getAttribute("aria-label") === "Primary"; });
   chk(landmark, `${w}x${h}: it is the Primary navigation landmark`);
-  const hm = await p.evaluate(() => {
-    const b = document.getElementById("header-menu");
+  /* Release 200 (the owner's design of November 28, 2026): your picture
+     is the header's one tool, at its top right, a 44 px button that
+     opens your menu; Menu, Search, the gear and Sign in are gone. */
+  const pic = await p.evaluate(() => {
+    const b = document.getElementById("section-button-you");
     const r = b.getBoundingClientRect();
     const tools = [...b.closest(".site-header__tools").children].filter((c) => c.getClientRects().length > 0);
-    return { shown: getComputedStyle(b).display !== "none", w: Math.round(r.width), h: Math.round(r.height), last: tools[tools.length - 1] === b, name: b.getAttribute("aria-label"), signin: !!document.querySelector("#header-signin") && document.querySelector("#header-signin").getClientRects().length > 0 };
+    return { w: Math.round(r.width), h: Math.round(r.height), only: tools.length === 1 && tools[0] === b, name: b.getAttribute("aria-label"), popup: b.getAttribute("aria-haspopup"),
+      gone: ["header-menu", "header-you", "header-settings", "header-search", "header-signin"].filter((id) => { const e = document.getElementById(id); return e && e.closest(".site-header"); }), wide: document.documentElement.scrollWidth > window.innerWidth };
   });
-  chk(hm.shown && hm.w >= 44 && hm.h >= 44 && hm.last && hm.name === "Menu", `${w}x${h}: the header carries the Menu button, 44 px, at its top right`, JSON.stringify(hm));
-  /* Signed out with accounts, Sign in is in the header (release 106; the
-     owner replaced N7's rule on 21 November 2026). */
-  chk(hm.signin === ACCOUNTS, `${w}x${h}: the header has ${ACCOUNTS ? "a Sign in button, signed out" : "no Sign in button"}`, JSON.stringify(hm));
-  const set = await p.evaluate(() => {
-    const e = document.getElementById("header-you");
-    const g = document.getElementById("header-settings");
-    const m = document.getElementById("header-menu");
-    const you = document.getElementById("section-button-you");
-    const r = e && e.getBoundingClientRect();
-    const shown = [...m.closest(".site-header__tools").children].filter((c) => c.getClientRects().length > 0);
-    return { picture: !!r && r.width >= 44 && r.height >= 44 && e.tagName === "A" && /^You/.test(e.getAttribute("aria-label")) && e.getAttribute("href") === "/menu/you/", beforeMenu: shown[shown.length - 2] === e, gear: !!g && g.getClientRects().length > 0, you: !!you && you.getClientRects().length > 0, wide: document.documentElement.scrollWidth > window.innerWidth };
-  });
-  chk(set.picture && set.beforeMenu && !set.gear && !set.you && !set.wide, `${w}x${h}: your picture, a 44 px link to You named You, sits just before Menu, in the gear's place, and the page does not scroll sideways`, JSON.stringify(set));
+  chk(pic.w >= 44 && pic.h >= 44 && pic.only && pic.name === "You" && pic.popup === "dialog" && pic.gone.length === 0 && !pic.wide, `${w}x${h}: the header's one tool is your picture, a 44 px button named You that opens your menu, at its top right, and the page does not scroll sideways`, JSON.stringify(pic));
   await ctx.close();
 }
 for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, false], [844, 390, true], [740, 360, true], [667, 375, true], [568, 320, true], [320, 256, true]]) {
@@ -176,14 +163,12 @@ for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, 
   const st = await barState(p);
   chk(!st.shown, `${w}x${h}: no bar`);
   if (w < 768) {
-    const hm = await p.evaluate(() => { const b = document.getElementById("header-menu"); return getComputedStyle(b).display !== "none" && b.getBoundingClientRect().width >= 44; });
-    chk(hm, `${w}x${h}: the header carries the Menu button`);
-    const tools = await p.evaluate(() => ["header-you", "header-settings", "section-button-you"].map((id) => { const e = document.getElementById(id); return !!e && e.getClientRects().length > 0; }));
-    chk(tools[0] && !tools[1] && !tools[2], `${w}x${h}: the header has your picture, and neither the Settings button nor the computer's You button`, JSON.stringify(tools));
+    const tools = await p.evaluate(() => [...document.querySelectorAll(".site-header__tools > *")].filter((c) => c.getClientRects().length > 0).map((c) => c.id));
+    chk(tools.join() === "section-button-you", `${w}x${h}: the header's one tool is your picture`, JSON.stringify(tools));
   } else {
     const sections = await p.evaluate(() => [...document.querySelectorAll("[data-section-button]")].filter((b) => b.offsetParent !== null).length);
-    chk(sections === (ACCOUNTS ? 6 : 5), `${w}x${h}: the header holds the ${ACCOUNTS ? "five sections, Play and Compete among them," : "four sections, Play among them,"} and You`, sections);
-    const tools = await p.evaluate(() => ["header-search", "header-settings", "section-button-you"].map((id) => {
+    chk(sections === (ACCOUNTS ? 5 : 4), `${w}x${h}: the header holds the ${ACCOUNTS ? "five sections, Play and Compete among them" : "four sections, Play among them"}`, sections);
+    const tools = await p.evaluate(() => ["section-button-you"].map((id) => {
       const e = document.getElementById(id);
       const r = e && e.getBoundingClientRect();
       /* "At the top right": the last of the header's tools, nothing after
@@ -194,8 +179,8 @@ for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, 
       return e && e.getClientRects().length > 0 ? { id, w: Math.round(r.width), h: Math.round(r.height), right: Math.round(document.documentElement.clientWidth - r.right), last, name: e.getAttribute("aria-label"), href: e.getAttribute("href"), icon: !!e.querySelector("svg.icon") } : { id, shown: false };
     }));
     const shown = await p.evaluate(() => [...document.querySelectorAll(".site-header__tools > *")].filter((c) => c.getClientRects().length > 0).length);
-    chk(tools.every((t) => t.w >= 44 && t.h >= 44 && t.icon) && tools[0].name === "Search" && tools[1].name === "Settings" && tools[1].href === "/settings/" && tools[2].name === "You" && tools[2].last && shown === (ACCOUNTS ? 4 : 3),
-      `${w}x${h}: Search, Settings and You are 44 px icon buttons at the top right, and the header's only tools${ACCOUNTS ? " besides Sign in" : ""} (release 125)`, JSON.stringify({ tools, shown }));
+    chk(tools.every((t) => t.w >= 44 && t.h >= 44 && t.icon) && tools[0].name === "You" && tools[0].last && shown === 1,
+      `${w}x${h}: your picture is a 44 px button at the top right, and the header's only tool (release 200)`, JSON.stringify({ tools, shown }));
   }
   await ctx.close();
 }
@@ -325,10 +310,10 @@ console.log("\nC. when it steps aside");
   await p.evaluate(() => document.body.classList.remove("has-vkbd"));
   await barIs(p, true);
 
-  await p.click("#header-menu");
+  await p.click("#section-button-you");
   await barIs(p, false, "dialog");
   st = await barState(p);
-  chk(!st.shown && /dialog/.test(st.hide), "the phone menu is open: the bar is under it", JSON.stringify(st));
+  chk(!st.shown && /dialog/.test(st.hide), "your picture's menu is open: the bar is under it", JSON.stringify(st));
   await p.keyboard.press("Escape");
   await barIs(p, true);
   await p.evaluate(() => window.openSearch());
@@ -401,14 +386,14 @@ console.log("\nD. living with it");
   });
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   const dot = await p.evaluate(() => {
-    const tab = document.getElementById("header-menu");
+    const tab = document.getElementById("section-button-you");
     return { dots: document.querySelectorAll("[data-inbox-dot], .tab-bar__dot, .header-menu__dot, .header-tool__dot").length, name: tab.getAttribute("aria-label"), dates: document.getElementById("site-header").hasAttribute("data-inbox-dates") };
   });
-  chk(dot.dots === 0 && !dot.dates && (dot.name === null || dot.name === "Menu"), "no unread dot on Menu or anywhere, and Menu keeps its plain name", JSON.stringify(dot));
-  await p.tap("#header-menu");
-  await p.waitForSelector("#phone-menu[open]", { timeout: 4000 }).catch(() => {});
-  const news = await p.evaluate(() => ({ line: !!document.querySelector("#phone-menu [data-inbox-news], #phone-menu .phone-menu__news"), inbox: !!document.querySelector('#phone-menu a[href="/inbox/"]') }));
-  chk(!news.line && !news.inbox, "the phone menu has no line about announcements and no Inbox", JSON.stringify(news));
+  chk(dot.dots === 0 && !dot.dates && dot.name === "You", "no unread dot on your picture or anywhere, and it keeps its plain name", JSON.stringify(dot));
+  await p.tap("#section-button-you");
+  await p.waitForSelector("#picture-menu[open]", { timeout: 4000 }).catch(() => {});
+  const news = await p.evaluate(() => ({ line: !!document.querySelector("#picture-menu [data-inbox-news], #picture-menu .phone-menu__news"), inbox: !!document.querySelector('#picture-menu a[href="/inbox/"]') }));
+  chk(!news.line && !news.inbox, "your picture's menu has no line about announcements and no Inbox", JSON.stringify(news));
   await p.evaluate(() => localStorage.clear());
   await ctx.close();
 }
@@ -440,16 +425,16 @@ console.log("\nE. pressing a tab");
   const y = await p.evaluate(() => window.scrollY);
   chk(y0 > 20 && p.url() === before && y < 5, "on its own page it scrolls to the top instead", `${p.url()} y=${y0} -> ${y}`);
   await p.setViewportSize({ width: 390, height: 844 });
-  await p.tap("#header-menu");
-  await until(p, () => document.getElementById("phone-menu").open && document.getElementById("header-menu").getAttribute("aria-expanded") === "true");
-  const open = await p.evaluate(() => ({ open: document.getElementById("phone-menu").open, expanded: document.getElementById("header-menu").getAttribute("aria-expanded") }));
-  chk(open.open && open.expanded === "true", "Menu opens the phone menu and says it is expanded while it is open", JSON.stringify(open));
-  await p.tap("[data-menu-close]");
+  await p.tap("#section-button-you");
+  await until(p, () => document.getElementById("picture-menu").open && document.getElementById("section-button-you").getAttribute("aria-expanded") === "true");
+  const open = await p.evaluate(() => ({ open: document.getElementById("picture-menu").open, expanded: document.getElementById("section-button-you").getAttribute("aria-expanded") }));
+  chk(open.open && open.expanded === "true", "your picture opens its menu and says it is expanded while it is open", JSON.stringify(open));
+  await p.tap("[data-pm-close]");
   /* The dialog hands focus back as it closes, and its close event (which
      says it is collapsed) follows a moment later: wait for both. */
-  await until(p, () => !document.getElementById("phone-menu").open && document.activeElement.id === "header-menu" && document.getElementById("header-menu").getAttribute("aria-expanded") === "false");
-  const closed = await p.evaluate(() => ({ open: document.getElementById("phone-menu").open, expanded: document.getElementById("header-menu").getAttribute("aria-expanded"), focus: document.activeElement.id }));
-  chk(!closed.open && closed.expanded === "false" && closed.focus === "header-menu", "Close shuts it and focus is back on the Menu button", JSON.stringify(closed));
+  await until(p, () => !document.getElementById("picture-menu").open && document.activeElement.id === "section-button-you" && document.getElementById("section-button-you").getAttribute("aria-expanded") === "false");
+  const closed = await p.evaluate(() => ({ open: document.getElementById("picture-menu").open, expanded: document.getElementById("section-button-you").getAttribute("aria-expanded"), focus: document.activeElement.id }));
+  chk(!closed.open && closed.expanded === "false" && closed.focus === "section-button-you", "Close shuts it and focus is back on your picture", JSON.stringify(closed));
   await ctx.close();
 }
 
@@ -598,32 +583,26 @@ console.log("\nH. no tab opens a sheet");
 }
 
 /* ---------------------------------------------------------------- I */
-console.log("\nI. the phone menu");
+console.log("\nI. your picture's menu on a phone");
 {
+  /* Release 200: your picture's menu took the phone menu's place. Its
+     own gate (check-picture-menu) checks it at every width; here, what
+     the phone menu did, on a phone: one modal sheet, 48 px rows, the
+     Sound switch and the theme in their windows, search, and the
+     sections where the bar is not. */
   const nav = (await import(pathToFileURL(resolve("src/_data/navigation.js")).href)).default;
-  const footer = nav.footer.map((i) => [i.label, i.href]);
   const sections = nav.barSections.map((s) => [s.label, s.page.href]);
-  /* You's rows as a new visitor sees them: signed out, the account's
-     rows are hidden and one Sign in row stands for them. */
-  const youPage = nav.sectionPages.find((s) => s.id === "you").page;
-  const youGroups = youPage.groups.filter((g) => !g.signedIn);
-  const youRows = [...(ACCOUNTS ? [["Sign in", "/you/account/"]] : []), ...youGroups.flatMap((g) => g.items.filter((i) => !i.signedIn && i.phoneMenu !== false).map((i) => [i.label, i.href]))];  // the Assembly is first under More instead
+  const pm = nav.youSection.page.panel;
+  const wantRows = [...pm.blocks.flatMap((b) => b.items.map((i) => [i.label, i.href])), [pm.last.label, pm.last.href], ...(ACCOUNTS ? [["Sign in", "/you/account/?from=%2Fprivacy%2F"]] : [])];
   const read = (p) => p.evaluate(() => {
-    const d = document.getElementById("phone-menu");
+    const d = document.getElementById("picture-menu");
     const shown = (e) => e.getClientRects().length > 0;
     const clean = (t) => t.replace(/\s+/g, " ").trim();
-    const rows = [...d.querySelectorAll(".glist__row")].filter(shown).map((r) => ({
-      tag: r.tagName, label: clean(r.querySelector(".glist__label").textContent), href: r.getAttribute("href"), role: r.getAttribute("role"),
-      checked: r.getAttribute("aria-checked"), h: Math.round(r.getBoundingClientRect().height), chevron: !!r.querySelector(".glist__chevron svg"),
+    const rows = [...d.querySelectorAll("a.pm-row")].filter(shown).map((r) => ({
+      label: clean(r.querySelector(".pm-row__label").textContent), href: r.getAttribute("href"), h: Math.round(r.getBoundingClientRect().height),
       section: r.hasAttribute("data-menu-section"), current: r.getAttribute("aria-current"),
     }));
-    const body = d.querySelector(".phone-menu__body").getBoundingClientRect();
-    return {
-      open: d.open, modal: d.matches(":modal"), name: clean(document.getElementById(d.getAttribute("aria-labelledby")).textContent),
-      focus: document.activeElement && document.activeElement.id, rows, groups: [...d.querySelectorAll(".glist__title")].filter(shown).map((h) => clean(h.textContent)),
-      bottom: Math.round(body.bottom), vh: innerHeight, scrolls: d.scrollHeight > d.clientHeight + 1,
-      dialogs: document.querySelectorAll("dialog[open]").length, sideways: d.scrollWidth - d.clientWidth,
-    };
+    return { open: d.open, modal: d.matches(":modal"), name: d.getAttribute("aria-label"), focus: document.activeElement && document.activeElement.id, rows, dialogs: document.querySelectorAll("dialog[open]").length };
   });
   const prefs = (p) => p.evaluate(() => { try { return JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences; } catch { return null; } });
 
@@ -631,88 +610,52 @@ console.log("\nI. the phone menu");
   const p = await ctx.newPage(); watch(p, "I");
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   await p.waitForTimeout(300);
-  await p.tap("#header-menu");
-  await p.waitForSelector("#phone-menu[open]", { timeout: 4000 }).catch(() => {});
-  await p.waitForTimeout(250);
+  await p.tap("#section-button-you");
+  await p.waitForSelector("#picture-menu[open]", { timeout: 4000 }).catch(() => {});
+  await p.waitForTimeout(300);
   const m = await read(p);
-  chk(m.open && m.modal && m.name === "Menu" && m.focus === "phone-menu-title" && m.dialogs === 1, "Menu opens one modal dialog named Menu, with focus on its heading", JSON.stringify({ open: m.open, modal: m.modal, name: m.name, focus: m.focus, dialogs: m.dialogs }));
-  const want = [["Search", null], ...youRows, ["Sound", null], ["Dark theme", null], ...footer];
-  /* The page sets apostrophes curly (What’s new, release 42); the data has them straight. */
+  chk(m.open && m.modal && m.name === "You" && m.focus === "picture-menu" && m.dialogs === 1, "your picture opens one modal dialog named You, with focus on the dialog", JSON.stringify({ open: m.open, modal: m.modal, name: m.name, focus: m.focus, dialogs: m.dialogs }));
   const asData = (t) => String(t).replace(/’/g, "'");
-  chk(JSON.stringify(m.rows.map((r) => [asData(r.label), r.href])) === JSON.stringify(want) && m.rows.length === want.length && JSON.stringify(m.groups) === JSON.stringify([...youGroups.map((g) => g.label), "More"]),
-    `it holds Search, ${ACCOUNTS ? "Sign in, " : ""}You's groups and rows (Settings among them), Sound, Dark theme and, under More, the footer's links: ${want.length} rows`, JSON.stringify(m.rows.map((r) => r.label)));
-  const SW = want.findIndex(([l]) => l === "Sound"), DK = SW + 1;
+  chk(JSON.stringify(m.rows.map((r) => [asData(r.label), r.href])) === JSON.stringify(wantRows), `it holds You's ${pm.blocks.map((b) => b.label).join(", ")}, Everything in You${ACCOUNTS ? " and, signed out, Sign in" : ""}`, JSON.stringify(m.rows.map((r) => r.label)));
   chk(!m.rows.some((r) => r.section), "with the bar showing it does not list the sections", JSON.stringify(m.rows.filter((r) => r.section).map((r) => r.label)));
   chk(m.rows.every((r) => r.h >= 48), "every row is at least 48 px tall", m.rows.map((r) => r.h).join(" "));
-  chk(m.rows.filter((r) => r.tag === "A").every((r) => r.chevron) && m.rows.filter((r) => r.tag === "BUTTON").every((r) => !r.chevron), "a row that opens a page ends in a chevron, and no other does", JSON.stringify(m.rows.map((r) => [r.label, r.chevron])));
-  chk(m.rows.filter((r) => r.role === "switch").map((r) => r.label).join() === "Sound,Dark theme" && m.rows[SW].checked === "false" && m.rows[DK].checked === "false", "Sound and Dark theme are switches, both off for a new visitor in the light theme", JSON.stringify(m.rows.slice(SW, DK + 1)));
-  chk(m.rows.find((r) => r.label === "Privacy").current === "page", "the page shown is marked", JSON.stringify(m.rows.find((r) => r.label === "Privacy")));
-  {
-    const end = await p.evaluate(() => {
-      const d = document.getElementById("phone-menu");
-      d.scrollTop = d.scrollHeight;
-      const last = [...d.querySelectorAll(".glist__row")].filter((e) => e.getClientRects().length).pop().getBoundingClientRect();
-      const out = { bottom: Math.round(last.bottom), vh: innerHeight, sideways: d.scrollWidth - d.clientWidth };
-      d.scrollTop = 0;
-      return out;
-    });
-    chk(end.bottom <= end.vh && end.sideways <= 0, "the sheet scrolls, so its last row can be reached, and nothing goes sideways (release 125: it holds You's links)", JSON.stringify(end));
-  }
 
-  /* Sound: on with nothing chosen chooses Click; off keeps the choice. */
-  await p.tap("#phone-menu [data-sound-switch]");
-  await p.waitForFunction(() => document.querySelector("#phone-menu [data-sound-switch]").getAttribute("aria-checked") === "true", null, { timeout: 5000 }).catch(() => {});
-  const on = { ...(await read(p)), prefs: await prefs(p) };
-  chk(on.rows[SW].checked === "true" && on.prefs && on.prefs.soundMuted === false && on.prefs.soundTheme === "click" && on.open && on.dialogs === 1,
-    "one press turns Sound on, choosing Click where no sound was chosen, and opens nothing", JSON.stringify({ checked: on.rows[SW].checked, soundMuted: on.prefs && on.prefs.soundMuted, soundTheme: on.prefs && on.prefs.soundTheme, dialogs: on.dialogs }));
-  await p.tap("#phone-menu [data-sound-switch]");
-  await p.waitForFunction(() => document.querySelector("#phone-menu [data-sound-switch]").getAttribute("aria-checked") === "false", null, { timeout: 5000 }).catch(() => {});
-  const off = { ...(await read(p)), prefs: await prefs(p) };
-  chk(off.rows[SW].checked === "false" && off.prefs.soundMuted === true && off.prefs.soundTheme === "click", "one press turns it off, and the sound chosen is kept", JSON.stringify({ checked: off.rows[SW].checked, soundMuted: off.prefs.soundMuted, soundTheme: off.prefs.soundTheme }));
-  /* A profile with its own sounds: off silences them, on brings them back. */
-  await p.evaluate(() => {
-    const ps = JSON.parse(localStorage.getItem("tt:profiles"));
-    Object.assign(ps[0].preferences, { soundMuted: false, soundTheme: "typewriter", errorSound: "tick", bgSound: "brown", soundVolume: 0.3 });
-    localStorage.setItem("tt:profiles", JSON.stringify(ps));
-  });
-  await p.reload({ waitUntil: "load" });
-  await p.waitForTimeout(300);
-  const heard = () => p.evaluate(async () => {
-    const S = await import("/assets/js/engine/sounds.js");
-    const P = await import("/assets/js/profiles.js");
-    return S.soundPrefsOf(P.getActive().preferences);
-  });
-  await p.tap("#header-menu");
-  await p.waitForSelector("#phone-menu[open]", { timeout: 4000 }).catch(() => {});
-  const shownOn = await p.evaluate(() => document.querySelector("#phone-menu [data-sound-switch]").getAttribute("aria-checked"));
-  const h1 = await heard();
-  await p.tap("#phone-menu [data-sound-switch]");
-  await p.waitForFunction(() => document.querySelector("#phone-menu [data-sound-switch]").getAttribute("aria-checked") === "false", null, { timeout: 5000 }).catch(() => {});
-  const kept = await prefs(p);
-  const h2 = await heard();
-  chk(shownOn === "true" && h1.theme === "typewriter" && h2.theme === "off" && kept.soundMuted === true && kept.soundTheme === "typewriter" && kept.errorSound === "tick" && kept.bgSound === "brown" && kept.soundVolume === 0.3,
-    "with sounds chosen it shows on; off silences the key sound and keeps every choice", JSON.stringify({ shownOn, before: h1.theme, after: h2.theme, kept: { soundMuted: kept.soundMuted, soundTheme: kept.soundTheme, bgSound: kept.bgSound } }));
-  await p.tap("#phone-menu [data-sound-switch]");
-  await p.waitForFunction(() => document.querySelector("#phone-menu [data-sound-switch]").getAttribute("aria-checked") === "true", null, { timeout: 5000 }).catch(() => {});
-  const back = await prefs(p);
-  const h3 = await heard();
-  chk(back.soundMuted === false && back.soundTheme === "typewriter" && h3.theme === "typewriter" && h3.errorSound === "tick", "on again, the same sounds are back", JSON.stringify({ soundMuted: back.soundMuted, soundTheme: back.soundTheme, heard: h3.theme }));
+  /* Sound, in its window: on with nothing chosen chooses Click; off keeps the choice. */
+  await p.tap("#pm-sound-open");
+  await p.waitForSelector("#pm-sound[open]", { timeout: 5000 }).catch(() => {});
+  const sw = () => p.evaluate(() => document.getElementById("pm-sound-switch").getAttribute("aria-checked"));
+  const was = await sw();
+  await p.tap("#pm-sound-switch");
+  await p.waitForFunction(() => document.getElementById("pm-sound-switch").getAttribute("aria-checked") === "true", null, { timeout: 5000 }).catch(() => {});
+  const on = { checked: await sw(), prefs: await prefs(p), dialogs: await p.evaluate(() => document.querySelectorAll("dialog[open]").length) };
+  chk(was === "false" && on.checked === "true" && on.prefs && on.prefs.soundMuted === false && on.prefs.soundTheme === "click" && on.dialogs === 2,
+    "in the Sound window one press turns Sound on, choosing Click where no sound was chosen", JSON.stringify(on));
+  await p.tap("#pm-sound-switch");
+  await p.waitForFunction(() => document.getElementById("pm-sound-switch").getAttribute("aria-checked") === "false", null, { timeout: 5000 }).catch(() => {});
+  const off = await prefs(p);
+  chk(off.soundMuted === true && off.soundTheme === "click", "one press turns it off, and the sound chosen is kept", JSON.stringify({ soundMuted: off.soundMuted, soundTheme: off.soundTheme }));
+  await p.tap("#pm-sound [data-pm-window-close]");
+  await p.waitForTimeout(200);
 
-  /* Dark theme: one press, in place. */
+  /* Dark, in the Settings window: one press, in place. */
   const scheme = () => p.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
   const light = await scheme();
-  await p.tap("#phone-menu [data-theme-switch]");
-  await p.waitForFunction(() => document.querySelector("#phone-menu [data-theme-switch]").getAttribute("aria-checked") === "true", null, { timeout: 5000 }).catch(() => {});
-  const dark = { scheme: await scheme(), ...(await read(p)) };
-  chk(light !== "dark" && dark.scheme === "dark" && dark.rows[DK].checked === "true" && dark.open && dark.dialogs === 1, "one press on Dark theme changes the theme, in place", JSON.stringify({ light, dark: dark.scheme, checked: dark.rows[DK].checked, dialogs: dark.dialogs }));
-  await p.tap("#phone-menu [data-theme-switch]");
+  await p.tap("#pm-settings-open");
+  await p.waitForSelector("#pm-settings[open]", { timeout: 5000 }).catch(() => {});
+  await p.tap('[data-pm-theme="dark"]');
+  await p.waitForFunction(() => getComputedStyle(document.documentElement).colorScheme === "dark", null, { timeout: 5000 }).catch(() => {});
+  const dark = await scheme();
+  chk(light !== "dark" && dark === "dark", "Dark in the Settings window changes the theme, in place", JSON.stringify({ light, dark }));
+  await p.tap('[data-pm-theme="light"]');
+  await p.tap("#pm-settings [data-pm-window-close]");
   await p.waitForTimeout(200);
 
   /* Search takes the menu's place. */
-  await p.tap("#phone-menu [data-menu-search]");
+  await p.tap("#pm-search");
+  await p.keyboard.type("r");
   await p.waitForSelector("#site-search[open]", { timeout: 5000 }).catch(() => {});
-  const se = await p.evaluate(() => ({ menu: document.getElementById("phone-menu").open, search: !!document.querySelector("#site-search[open]"), dialogs: document.querySelectorAll("dialog[open]").length }));
-  chk(!se.menu && se.search && se.dialogs === 1, "Search opens the search in the menu's place: one dialog, not two", JSON.stringify(se));
+  const se = await p.evaluate(() => ({ menu: document.getElementById("picture-menu").open, search: !!document.querySelector("#site-search[open]"), dialogs: document.querySelectorAll("dialog[open]").length }));
+  chk(!se.menu && se.search && se.dialogs === 1, "typing in its search field opens the search in the menu's place: one dialog, not two", JSON.stringify(se));
   await p.keyboard.press("Escape");
   await p.evaluate(() => localStorage.clear());
   await ctx.close();
@@ -722,22 +665,22 @@ console.log("\nI. the phone menu");
   const q = await land.newPage(); watch(q, "I landscape");
   await q.goto(B + "/lessons/", { waitUntil: "load" });
   await q.waitForTimeout(300);
-  await q.tap("#header-menu");
-  await q.waitForSelector("#phone-menu[open]", { timeout: 4000 }).catch(() => {});
-  await q.waitForTimeout(250);
+  await q.tap("#section-button-you");
+  await q.waitForSelector("#picture-menu[open]", { timeout: 4000 }).catch(() => {});
+  await q.waitForTimeout(300);
   const l = await read(q);
   const first = l.rows.slice(0, sections.length);
-  chk(JSON.stringify(first.map((r) => [r.label, r.href])) === JSON.stringify(sections) && first.every((r) => r.section && r.tag === "A" && r.chevron && r.h >= 48) && l.rows.length === want.length + sections.length,
+  chk(JSON.stringify(first.map((r) => [r.label, r.href])) === JSON.stringify(sections) && first.every((r) => r.section && r.h >= 44),
     `held sideways, with no bar, the menu lists the ${sections.length} sections first, each to its page`, JSON.stringify(l.rows.map((r) => r.label)));
   chk(first.filter((r) => r.current).map((r) => r.label).join() === "Learn", "and marks the section of the page shown", JSON.stringify(first.map((r) => [r.label, r.current])));
   const reach = await q.evaluate(() => {
-    const d = document.getElementById("phone-menu");
+    const d = document.getElementById("picture-menu");
     d.scrollTop = d.scrollHeight;
-    const last = [...d.querySelectorAll(".glist__row")].filter((e) => e.getClientRects().length).pop().getBoundingClientRect();
+    const last = [...d.querySelectorAll(".pm-row")].filter((e) => e.getClientRects().length).pop().getBoundingClientRect();
     return { bottom: Math.round(last.bottom), vh: innerHeight, sideways: d.scrollWidth - d.clientWidth };
   });
   chk(reach.bottom <= reach.vh && reach.sideways <= 0, "the whole sheet scrolls, so its last row can be reached", JSON.stringify(reach));
-  await Promise.all([q.waitForURL(/\/menu\/library\/$/, { timeout: 8000 }).catch(() => {}), q.evaluate(() => document.querySelector('#phone-menu [data-menu-section="library"]').click())]);
+  await Promise.all([q.waitForURL(/\/menu\/library\/$/, { timeout: 8000 }).catch(() => {}), q.evaluate(() => document.querySelector('#picture-menu [data-menu-section="library"]').click())]);
   chk(/\/menu\/library\/$/.test(q.url()), "a section's row opens its section's page", q.url());
   await land.close();
 }

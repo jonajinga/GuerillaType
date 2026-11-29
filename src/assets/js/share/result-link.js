@@ -26,6 +26,7 @@
    any analytics. share.js decides what analytics see. */
 
 import { parsePicture } from "../og/picture.js";
+import { shownAccuracy } from "../util/number-look.js";
 import { resultImagePath, setLocalCard, setRunCard } from "./share.js";
 export { setRunCard };
 import { buildFragment, prefsMask } from "./codec.js";
@@ -53,7 +54,7 @@ const ID_RE = /^[a-z0-9-]{1,80}$/;
    Exported since share/session-link.js needs the same answer for a
    different question: which past runs have a target worth keeping on
    this device, because no public id can ever name it. */
-export const WORD_STREAM = new Set(["time", "words", "zen", "adaptive", "tape", "game"]);
+export const WORD_STREAM = new Set(["time", "words", "zen", "adaptive", "letters", "tape", "game"]);
 
 /* `src` prefixes, mirroring KINDS in lib/og/labels.js from the other
    direction: kind -> prefix. */
@@ -200,7 +201,8 @@ export function buildQuery(ctx) {
   p.set("v", "1");
   p.set("wpm", String(clampInt(result.wpm, 0, 400)));
   p.set("raw", String(clampInt(result.raw, 0, 600)));
-  p.set("acc", String(clampInt(result.accuracy, 0, 100)));
+  /* Accuracy as the card shows it, rounded down, so 96.6% is 96 in both. */
+  p.set("acc", String(clampInt(shownAccuracy(result.accuracy, false), 0, 100)));
   p.set("con", String(clampInt(result.consistency, 0, 100)));
   p.set("dur", String(clampInt((result.ms || 0) / 1000, 0, 3600)));
   p.set("n", String(clampInt(result.chars, 0, 1000000)));
@@ -265,7 +267,7 @@ export function buildQuery(ctx) {
 export function shareText(ctx) {
   const { result = {}, state = {} } = ctx || {};
   const wpm = clampInt(result.wpm, 0, 400);
-  const acc = clampInt(result.accuracy, 0, 100);
+  const acc = clampInt(shownAccuracy(result.accuracy, false), 0, 100);
   const own = isOwnText(state);
   const mode = modeFor(ctx);
   /* The run's setup in the results card's own words, "10 words · English

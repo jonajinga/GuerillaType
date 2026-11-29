@@ -45,9 +45,16 @@
     the plain sidebar on a computer), each list's filters and sort as
     segmented switches (.seg, ap-seg), the figures of Stats and of a post
     as tiles (ap-tiles), status words as plain words, and the shared
-    sheet (dialog) for Kind, More and Merge. -#}
+    sheet (dialog) for Kind, More and Merge.
+
+    Release 190 (the owner approved the design on November 28, 2026): the
+    desk opens on Today, one list of what needs the owner (the unread
+    messages, the posts with votes and no response, the planner's items
+    due this week); Write a post is a button above the places; Stats takes
+    the full width, with a period switch, and shows how people use the
+    site and whether they come back. -#}
 {% import "partials/apple.njk" as apple %}
-<div class="desk-page" data-desk data-screen="list" data-place="messages" data-messages-api="{{ site.accounts.api }}">
+<div class="desk-page" data-desk data-screen="list" data-place="today" data-messages-api="{{ site.accounts.api }}">
   {{ apple.title("Desk", { id: "desk-title", tabindex: true, cls: "desk-head" }) }}
 
   {#- Signed out: the account service's sign-in, back here after. -#}
@@ -66,18 +73,40 @@
   <p class="desk-line desk-section desk-gate" id="desk-other" hidden></p>
 
   <div class="desk-cols" id="desk-cols" hidden>
-    {#- D.1 A: the places. A column on a computer, a row on a phone. -#}
-    <nav class="desk-places glist ap-rows" id="desk-places" aria-label="Places on the desk">
-      <ul class="glist__rows">
-        <li><a class="glist__row desk-place" href="#" data-place="messages"><span class="glist__label">Messages</span><span class="glist__value desk-place__n" id="desk-count-messages"></span></a></li>
-        <li><a class="glist__row desk-place" href="#board" data-place="board"><span class="glist__label">Board</span><span class="glist__value desk-place__n" id="desk-count-board"></span></a></li>
-        <li><a class="glist__row desk-place" href="#new" data-place="new"><span class="glist__label">Write a post</span></a></li>
-        <li><a class="glist__row desk-place" href="#stats" data-place="stats"><span class="glist__label">Stats</span></a></li>
-        <li><a class="glist__row desk-place" href="#planner" data-place="planner"><span class="glist__label">Planner</span></a></li>
-      </ul>
+    {#- Release 190 (the owner approved the design on 28 November 2026):
+        Write a post is a button at the top, not a place; the places are
+        Today, Messages, Board, Planner and Stats, each with its count
+        where the desk has one. A column on a computer; on a phone one
+        line, a button that names the place and opens the list. -#}
+    {%- set places = [["today", "Today", "#today"], ["messages", "Messages", "#messages"], ["board", "Board", "#board"], ["planner", "Planner", "#planner"], ["stats", "Stats", "#stats"]] %}
+    <nav class="desk-places" id="desk-places" aria-label="Places on the desk">
+      <div class="desk-places__bar">
+        <a class="btn btn--primary desk-write" id="desk-write" href="#new">{% inlineSvg "plus" %}<span>Write a post</span></a>
+        <button type="button" class="btn desk-placepick" id="desk-placepick" aria-haspopup="dialog" data-opens="desk-places-sheet"><span class="desk-placepick__name" id="desk-placepick-name">Today</span><span class="desk-place__n" id="desk-placepick-n"></span><span class="desk-placepick__chev" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></button>
+      </div>
+      <div class="glist ap-rows desk-places__list">
+        <ul class="glist__rows">
+          {%- for pl in places %}
+          <li><a class="glist__row desk-place" href="{{ pl[2] }}" data-place="{{ pl[0] }}"><span class="glist__label">{{ pl[1] }}</span><span class="glist__value desk-place__n" data-count="{{ pl[0] }}"></span></a></li>
+          {%- endfor %}
+        </ul>
+      </div>
     </nav>
 
     <div class="desk-list-pane" id="desk-list-pane">
+      {#- Today (release 190): what needs me, in one list. -#}
+      <section class="desk-section" id="desk-today-view" aria-labelledby="desk-today-title" hidden>
+        <h2 class="desk-pane-title" id="desk-today-title">Needs you</h2>
+        <div class="desk-filters">
+          <div class="seg ap-seg desk-seg" id="desk-today-show" role="group" aria-label="Show">
+            {%- for t in [["all", "All"], ["messages", "Messages"], ["posts", "Posts"]] %}
+            <button type="button" class="seg__opt" data-show="{{ t[0] }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span>{{ t[1] }}</span><span class="desk-seg__n" data-n></span></button>
+            {%- endfor %}
+          </div>
+        </div>
+        <ul class="desk-rows" id="desk-today-list" aria-labelledby="desk-today-title"></ul>
+      </section>
+
       {#- The messages: a switch for the status, then Kind. -#}
       <section class="desk-section" id="desk-list-view" aria-labelledby="desk-list-title" hidden>
         <h2 class="desk-pane-title" id="desk-list-title">Messages</h2>
@@ -115,29 +144,91 @@
       </section>
     </div>
 
-    {#- Stats (release 109): the accounts, in counts, and the newest
-        handles, all from GET /desk/insights, which answers the owner
-        alone. The page holds no number of its own. -#}
+    {#- Stats (release 109, again in 190): how people use the site and
+        whether they stay, all from GET /desk/insights, which answers the
+        owner alone. The page holds no number of its own, and a section
+        with no figures from the service is not shown. -#}
     <section class="desk-section desk-stats" id="desk-stats-view" aria-labelledby="desk-stats-title" hidden>
-      <h2 class="desk-pane-title" id="desk-stats-title">Stats</h2>
+      <div class="desk-stats__head">
+        <h2 class="desk-pane-title" id="desk-stats-title">Stats</h2>
+        <div class="seg ap-seg desk-seg desk-period" id="desk-stats-period" role="group" aria-label="Period">
+          {%- for t in [["7", "7 days"], ["30", "30 days"], ["90", "90 days"], ["365", "Year"]] %}
+          <button type="button" class="seg__opt" data-days="{{ t[0] }}" aria-pressed="{{ 'true' if t[0] == '30' else 'false' }}">{{ t[1] }}</button>
+          {%- endfor %}
+        </div>
+      </div>
       <p class="desk-line" id="desk-stats-at"></p>
-      <dl class="ap-tiles desk-tiles" id="desk-stats-figures">
-        <div class="ap-tile"><dt>Accounts</dt><dd class="ap-tile__value" id="desk-ins-accounts"></dd></div>
-        <div class="ap-tile"><dt>Active in 24 hours</dt><dd class="ap-tile__value" id="desk-ins-day"></dd></div>
-        <div class="ap-tile"><dt>Active in 7 days</dt><dd class="ap-tile__value" id="desk-ins-week"></dd></div>
-        <div class="ap-tile"><dt>Active in 30 days</dt><dd class="ap-tile__value" id="desk-ins-month"></dd></div>
-      </dl>
-      <p class="desk-note">An account is active when someone uses it signed in, it syncs, or it sends a ranked run.</p>
-      <section class="desk-block" aria-labelledby="desk-h-joined">
-        <h3 class="desk-block__title" id="desk-h-joined">New accounts a day, last 30 days</h3>
+
+      <section class="desk-block" id="desk-s-accounts" aria-labelledby="desk-h-accounts">
+        <h3 class="desk-block__title" id="desk-h-accounts">Accounts</h3>
+        <dl class="ap-tiles desk-tiles" id="desk-stats-figures">
+        </dl>
+        <h4 class="desk-sub" id="desk-h-joined">New accounts a day</h4>
         <svg class="desk-bars" id="desk-joined-chart" role="img" aria-labelledby="desk-h-joined desk-joined-sum"></svg>
         <p class="desk-note" id="desk-joined-sum"></p>
       </section>
-      <section class="desk-block" aria-labelledby="desk-h-totals">
-        <h3 class="desk-block__title" id="desk-h-totals">Totals</h3>
-        <dl class="desk-totals" id="desk-totals"></dl>
+
+      <section class="desk-block" id="desk-s-activity" aria-labelledby="desk-h-activity" hidden>
+        <h3 class="desk-block__title" id="desk-h-activity">Activity</h3>
+        <dl class="ap-tiles desk-tiles" id="desk-activity-figures"></dl>
+        <p class="desk-note">An account is active when someone uses it signed in, it syncs, or it sends a ranked run.</p>
+        <div id="desk-activity-chart-block" hidden>
+          <h4 class="desk-sub" id="desk-h-active">Active each day and each week, 90 days</h4>
+          <svg class="desk-bars desk-lines" id="desk-active-chart" role="img" aria-labelledby="desk-h-active desk-active-sum"></svg>
+          <p class="desk-legend" aria-hidden="true"><span class="desk-legend__day">Each day</span><span class="desk-legend__week">Each week</span></p>
+          <p class="desk-note" id="desk-active-sum"></p>
+        </div>
       </section>
-      <section class="desk-block" aria-labelledby="desk-h-newest">
+
+      <section class="desk-block" id="desk-s-back" aria-labelledby="desk-h-back" hidden>
+        <h3 class="desk-block__title" id="desk-h-back">Do they come back?</h3>
+        <dl class="ap-tiles desk-tiles" id="desk-back-figures"></dl>
+        <p class="desk-note" id="desk-back-note"></p>
+        <div id="desk-cohort-block" hidden>
+          <h4 class="desk-sub" id="desk-h-cohort">Each week's new accounts, and the share active in each week after</h4>
+          <div class="desk-cohort-wrap" tabindex="0" role="region" aria-labelledby="desk-h-cohort">
+            <table class="desk-cohort" id="desk-cohort"></table>
+          </div>
+        </div>
+      </section>
+
+      <section class="desk-block" id="desk-s-first" aria-labelledby="desk-h-first" hidden>
+        <h3 class="desk-block__title" id="desk-h-first">First week of a new account</h3>
+        <p class="desk-note" id="desk-first-note"></p>
+        <div class="desk-hbars" id="desk-first"></div>
+      </section>
+
+      <section class="desk-block" id="desk-s-features" aria-labelledby="desk-h-features" hidden>
+        <h3 class="desk-block__title" id="desk-h-features">Features used</h3>
+        <p class="desk-note" id="desk-features-note"></p>
+        <div class="desk-hbars" id="desk-features"></div>
+      </section>
+
+      <section class="desk-block" id="desk-s-signin" aria-labelledby="desk-h-signin" hidden>
+        <h3 class="desk-block__title" id="desk-h-signin">How people sign in</h3>
+        <p class="desk-note">The share of accounts. An account with more than one way counts in each.</p>
+        <div class="desk-hbars" id="desk-signin"></div>
+      </section>
+
+      <section class="desk-block" id="desk-s-off" aria-labelledby="desk-h-off" hidden>
+        <h3 class="desk-block__title" id="desk-h-off">Switches turned off</h3>
+        <p class="desk-note">Every switch starts on. The share of accounts that turned each off.</p>
+        <div class="desk-hbars" id="desk-off"></div>
+      </section>
+
+      <section class="desk-block" id="desk-s-competing" aria-labelledby="desk-h-competing" hidden>
+        <h3 class="desk-block__title" id="desk-h-competing">Competing</h3>
+        <dl class="ap-tiles desk-tiles" id="desk-competing"></dl>
+        <p class="desk-note">Ranked runs are this week's and the four weeks before. Duels and open duels are the last 30 days. Leagues are the accounts in one now.</p>
+      </section>
+
+      <section class="desk-block" id="desk-s-together" aria-labelledby="desk-h-together" hidden>
+        <h3 class="desk-block__title" id="desk-h-together">Together</h3>
+        <dl class="ap-tiles desk-tiles" id="desk-together"></dl>
+        <p class="desk-note" id="desk-together-note"></p>
+      </section>
+
+      <section class="desk-block" id="desk-s-newest" aria-labelledby="desk-h-newest">
         <h3 class="desk-block__title" id="desk-h-newest">Newest accounts</h3>
         <ul class="desk-rows" id="desk-newest" aria-labelledby="desk-h-newest"></ul>
       </section>
@@ -158,10 +249,10 @@
     </section>
 
     <div class="desk-item-pane" id="desk-item-pane">
-      <p class="desk-empty" id="desk-empty">Choose a message or a post.</p>
+      <p class="desk-empty" id="desk-empty">Choose an item from the list.</p>
 
       <div class="desk-item-head" id="desk-item-head" hidden>
-        <a class="desk-back" id="desk-back" href="#">{% inlineSvg "chevron-left" %}<span>Messages</span></a>
+        <a class="desk-back" id="desk-back" href="#">{% inlineSvg "chevron-left" %}<span>Today</span></a>
         <div class="desk-item-head__row">
           <h2 class="desk-item-title" id="desk-item-title" tabindex="-1"></h2>
           <button type="button" class="btn btn--icon desk-more-btn" id="desk-more-open" aria-label="More" aria-haspopup="dialog" hidden>{% inlineSvg "ellipsis" %}</button>
@@ -328,6 +419,25 @@
   </div>
 
   <p class="desk-line desk-status" id="desk-status" role="status" tabindex="-1"></p>
+
+  {#- The places, on a phone (release 190). -#}
+  <dialog class="dialog" id="desk-places-sheet" aria-labelledby="desk-places-sheet-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="desk-places-sheet-title">Places</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__group">
+          <div class="glist__rows">
+            {%- for pl in places %}
+            <a class="glist__row" href="{{ pl[2] }}" data-sheet-place="{{ pl[0] }}"><span class="glist__label">{{ pl[1] }}</span><span class="glist__value" data-count="{{ pl[0] }}"></span></a>
+            {%- endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
 
   <dialog class="dialog" id="desk-filter" aria-labelledby="desk-filter-title">
     <div class="dialog__head">

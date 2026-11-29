@@ -23,7 +23,7 @@ import {
   getSaved, normalizePlay, compileWordFilter, buildPlayText, setPlayConfig,
 } from "../engine/custom-text.js";
 import { idbSupported } from "../engine/custom-store.js";
-import { ensureSample } from "../engine/custom-sample.js";
+import { ensureSample, sampleOffer } from "../engine/custom-sample.js";
 import { cleanFilenameTitle, readPdfPages, FORMAT_NAME } from "../engine/import-parsers.js";
 import { sniffFormat, notTextMessage } from "../engine/import-formats.js";
 import { titleFromText } from "../engine/import-prep.js";
@@ -1420,12 +1420,56 @@ window.addEventListener("gt:synced", () => {
   render();
 });
 
+/* The sample, shown on a first visit and not stored (release 191, the
+   owner's answer F12 of November 24, 2026: a visit stores nothing until
+   the person acts). Kept, or opened to type, it becomes the saved text
+   it always was (engine/custom-sample.js). */
+let offer = null;
+
+function offerHtml(data) {
+  const title = htmlEscape(`${data.title || "Sample"} (sample)`);
+  const kb = (data.text.length / 1024).toFixed(1);
+  return `
+    <article class="saved-item" id="text-sample-offer">
+      <div class="saved-item__head">
+        <h3 class="saved-item__title">${title}</h3>
+        <p class="saved-item__tags"><span class="saved-item__size">${kb} KB</span><span class="saved-item__sample">Sample</span></p>
+      </div>
+      <p class="saved-item__note">A sample so you can try this out. It is not saved until you keep it or start typing it.</p>
+      <div class="saved-item__actions saved-item__actions--segment">
+        <span class="saved-item__how">Sample</span>
+        <div class="saved-item__ways">
+          <button class="btn btn--small btn--primary" type="button" data-action="sample-type">Type</button>
+          <button class="btn btn--small" type="button" data-action="sample-keep">Keep</button>
+        </div>
+      </div>
+    </article>`;
+}
+
+function wireOffer() {
+  const keep = async (go) => {
+    const rec = await ensureSample({ keep: true });
+    offer = null;
+    if (go && rec) { location.href = practiceUrl(rec.id, 0); return; }
+    render();
+    if (!rec) toast("The sample could not be kept. Try again in a moment.");
+  };
+  list.querySelector('[data-action="sample-type"]').addEventListener("click", () => keep(true));
+  list.querySelector('[data-action="sample-keep"]').addEventListener("click", () => keep(false));
+}
+
 function render() {
   const saved = listSaved();
   if (!saved.length) {
-    list.innerHTML = '<div class="stats-empty">No saved texts yet.</div>';
+    if (offer) {
+      list.innerHTML = offerHtml(offer);
+      wireOffer();
+    } else {
+      list.innerHTML = '<div class="stats-empty">No saved texts yet.</div>';
+    }
     return;
   }
+  offer = null;
   /* Signed in, a text the account keeps on this device only is marked
      so (release 41c, 41c.2; sync/keep-marks.js). */
   const here = deviceOnlyTexts();
@@ -1567,8 +1611,10 @@ function openFromHash() {
   // Pull any pre-IndexedDB texts out of localStorage first, so the list
   // below reports segment counts from one place and the quota comes back.
   try { await migrateInlineToIdb(); } catch {}
-  // Seeds only into an empty list, and only until the user deletes it.
+  // Brings a kept sample up to date. A first visit stores nothing: the
+  // sample is shown, and stored when the person keeps it or types it.
   try { await ensureSample(); } catch {}
+  try { offer = await sampleOffer(); } catch {}
   render();
   openFromHash();
 })();

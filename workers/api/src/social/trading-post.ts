@@ -8,6 +8,7 @@ import {
   AUDIENCES, COOLDOWN_HOURS, COOLDOWN_MS, DEFAULT_AUDIENCE, LISTING_CAP, OFFER_CAP,
   cleanTerms, creditOf, importPlan, readyAt, sameTerms, sinceImport, tradable,
 } from "../../../../src/assets/js/engine/trading-post.js";
+import { priceOfKey } from "../../../../src/assets/js/engine/quarters.js";
 import type { Env } from "../env.js";
 
 /* The Trading Post (plans/guerrilla-theme.md, "The Trading Post";
@@ -25,7 +26,9 @@ import type { Env } from "../env.js";
    one time this service trusts the browser, and trade_purses records it
    (imported_at, imported_coins, imported_items). Even then it takes
    nothing the catalog and the calendar rule out (engine/trading-post.js,
-   importPlan): only Standard items, never the beret, each mission's
+   importPlan): only items the Depot sells, what the quarters cost
+   (their "q:" purchases, at the quarters tables' prices, so the coins
+   carried over are the ones the device showed), each mission's
    reward from the table, each id once, nothing after tomorrow. A second
    start changes nothing.
 
@@ -118,7 +121,7 @@ const noOffer = () => new HttpError(404, "no_offer", "That offer is no longer op
 async function canGive(env: Env, who: string, t: Terms, nowMs: number, mine: boolean): Promise<void> {
   if ("item" in t) {
     const h = await holdingOf(env, who, t.item);
-    if (!h) throw mine ? new HttpError(409, "not_owned", "You do not own that item. Only gear in your Cache can be traded.") : new HttpError(409, "not_theirs", "They do not have that item to trade.");
+    if (!h) throw mine ? new HttpError(409, "not_owned", "You do not own that item. Only gear in your cache can be traded.") : new HttpError(409, "not_theirs", "They do not have that item to trade.");
     if (Date.parse(h.got_at) + COOLDOWN_MS > nowMs) {
       throw mine ? new HttpError(409, "cooldown", `That item just came to you. It can be traded ${COOLDOWN_HOURS} hours after it arrived.`, { readyAt: readyAt(h.got_at) })
         : new HttpError(409, "cooldown_theirs", "They received that item too recently to trade it.");
@@ -258,6 +261,7 @@ async function view(env: Env, userId: string, nowMs = Date.now()) {
     started: true,
     ...base,
     coins: purse.coins,
+    quarters: await quartersOf(env, userId),
     importedAt: purse.imported_at,
     items: (items!.results ?? []).filter((r: any) => itemById(r.item)).map((r: any) => ({
       id: r.item, serial: r.serial ?? null, gotAt: r.got_at, readyAt: readyAt(r.got_at), how: r.how, listed: r.listed ?? null,
@@ -281,6 +285,19 @@ async function view(env: Env, userId: string, nowMs = Date.now()) {
       };
     }),
   };
+}
+
+/* What this account's quarters hold in the service (0074): each key,
+   with when. Before 0074 runs, nothing, and the rest of the view is as
+   it was. */
+async function quartersOf(env: Env, userId: string): Promise<{ key: string; at: string }[]> {
+  try {
+    const { results } = await env.DB.prepare(`SELECT key, at FROM trade_quarters WHERE user_id = ? ORDER BY at`).bind(userId).all<{ key: string; at: string }>();
+    return (results ?? []).filter((r) => priceOfKey(r.key) != null).map((r) => ({ key: r.key, at: r.at }));
+  } catch (e) {
+    if (isMissingTable(e)) return [];
+    throw e;
+  }
 }
 
 /* ---------------------------------------------------------------- *
@@ -316,6 +333,13 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
     ];
     for (const it of plan.items) {
       stmts.push(env.DB.prepare(`INSERT INTO trade_holdings (user_id, item, serial, got_at, how) VALUES (?, ?, NULL, ?, 'import')`).bind(user.id, it.id, it.at));
+    }
+    /* What the quarters cost, counted as spent above, kept so the
+       service knows what this account has built and bought (0074). */
+    for (const q of plan.quarters) {
+      const b = body.bought && typeof body.bought === "object" ? (body.bought as Record<string, any>)[q.id] : null;
+      const at = b && typeof b.at === "string" && !Number.isNaN(Date.parse(b.at)) && Date.parse(b.at) <= nowMs ? new Date(Date.parse(b.at)).toISOString() : now;
+      stmts.push(env.DB.prepare(`INSERT INTO trade_quarters (user_id, key, price, at, how) VALUES (?, ?, ?, ?, 'import')`).bind(user.id, q.id, q.price, at));
     }
     for (const c of plan.credits) {
       stmts.push(env.DB.prepare(`INSERT INTO trade_credits (user_id, ref, coins, at, how) VALUES (?, ?, ?, ?, 'import')`).bind(user.id, c.ref, c.coins, now));
@@ -398,6 +422,87 @@ export async function buy(request: Request, env: Env, ctx: ExecutionContext): Pr
       throw e;
     }
     return json(await view(env, user.id, nowMs), request, env);
+  });
+}
+
+/* POST /trade/quarters { key } -> the view. A quarters purchase, once
+   the account's coins are here (plans/quarters.md, Q2b): a step, a
+   thing, a kind or a style, at the quarters tables' price
+   (engine/quarters.js priceOfKey), never one that is earned rather than
+   sold, once each, and a step only after the one before it. What a step
+   needs in practice is the site's own achievements, which the service
+   cannot see (it never reads a person's runs), so it is believed, as a
+   mission is; the coins it is not. */
+export async function buyQuarters(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const user = await signedIn(request, env, ctx, true);
+  return guarded(async () => {
+    await needPurse(env, user.id);
+    const body = await readJsonObject(request, 1024, "Too much to buy.");
+    const key = typeof body.key === "string" ? body.key : "";
+    const price = priceOfKey(key);
+    if (!price) throw new HttpError(409, "not_sold", "That is not sold for your quarters.");
+    const nowMs = Date.now(), now = iso(nowMs);
+    const have = new Set((await quartersOf(env, user.id)).map((q) => q.key));
+    if (have.has(key)) return json(await view(env, user.id, nowMs), request, env);
+    const step = /^q:step-([2-5])$/.exec(key);
+    if (step && Number(step[1]) > 2 && !have.has(`q:step-${Number(step[1]) - 1}`)) {
+      throw new HttpError(409, "step_first", "Build the step before this one first.");
+    }
+    try {
+      await env.DB.batch([
+        env.DB.prepare(`UPDATE trade_purses SET coins = coins - ?, updated_at = ? WHERE user_id = ?`).bind(price, now, user.id),
+        env.DB.prepare(`INSERT INTO trade_quarters (user_id, key, price, at, how) VALUES (?, ?, ?, ?, 'buy')`).bind(user.id, key, price, now),
+      ]);
+    } catch (e) {
+      const m = String((e as Error)?.message ?? e);
+      if (/CHECK constraint/i.test(m)) throw new HttpError(409, "short", "Not enough GuerillaCoin for that yet. Missions and supply drops earn more.");
+      if (/UNIQUE|PRIMARY KEY/i.test(m)) return json(await view(env, user.id, nowMs), request, env);
+      throw e;
+    }
+    return json(await view(env, user.id, nowMs), request, env);
+  });
+}
+
+/* POST /trade/sell { item } -> the view. Selling back (release 196; the
+   owner's answers B17 to B23): an item you hold, past its cooldown when a
+   trade brought it, and not listed or offered, for half of the Depot's
+   price of its grade, rounded down. The sale's row is written only while
+   all of that holds, inside the batch, and the coins and the holding's
+   removal follow only that row, so two asks at once sell it once. */
+export async function sell(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const user = await signedIn(request, env, ctx, true);
+  return guarded(async () => {
+    await needPurse(env, user.id);
+    const body = await readJsonObject(request, 1024, "Too much to sell.");
+    const id = typeof body.item === "string" ? body.item : "";
+    const it = itemById(id);
+    const nowMs = Date.now(), now = iso(nowMs);
+    const price = it ? priceOf(it) : null;
+    if (!it || price == null) throw new HttpError(409, "not_sellable", "Gear earned by a feat is never sold back.");
+    const h = await holdingOf(env, user.id, id);
+    if (!h) throw new HttpError(409, "not_held", "That item is no longer in your cache.");
+    const cutoff = iso(nowMs - COOLDOWN_MS);
+    if (h.how === "trade" && h.got_at > cutoff) { const hrs = Math.max(1, Math.ceil((Date.parse(h.got_at) + COOLDOWN_MS - nowMs) / 3600000)); throw new HttpError(409, "cooldown", `Just received. It can be sold back in ${hrs} ${hrs === 1 ? "hour" : "hours"}.`); }
+    const busy = await env.DB.prepare(`SELECT
+        (SELECT COUNT(*) FROM trade_listings WHERE user_id = ?1 AND item = ?2 AND closed_at IS NULL) AS listed,
+        (SELECT COUNT(*) FROM trade_offers WHERE from_id = ?1 AND give_item = ?2 AND state IN ('open', 'countered')) AS offered`).bind(user.id, id).first<{ listed: number; offered: number }>();
+    if (busy && busy.listed) throw new HttpError(409, "listed", "It is listed at the Trading Post. Withdraw the listing first.");
+    if (busy && busy.offered) throw new HttpError(409, "offered", "It is in an open offer at the Trading Post. Withdraw the offer first.");
+    const coins = Math.floor(price / 2);
+    const saleId = randomToken(12);
+    await env.DB.batch([
+      env.DB.prepare(`INSERT INTO trade_sales (id, user_id, item, got_at, how, coins, at)
+        SELECT ?1, h.user_id, h.item, h.got_at, h.how, ?2, ?3 FROM trade_holdings h
+        WHERE h.user_id = ?4 AND h.item = ?5 AND h.got_at = ?6 AND (h.how <> 'trade' OR h.got_at <= ?7)
+          AND NOT EXISTS (SELECT 1 FROM trade_listings l WHERE l.user_id = ?4 AND l.item = ?5 AND l.closed_at IS NULL)
+          AND NOT EXISTS (SELECT 1 FROM trade_offers o WHERE o.from_id = ?4 AND o.give_item = ?5 AND o.state IN ('open', 'countered'))`)
+        .bind(saleId, coins, now, user.id, id, h.got_at, cutoff),
+      env.DB.prepare(`UPDATE trade_purses SET coins = coins + ?1, updated_at = ?2 WHERE user_id = ?3 AND EXISTS (SELECT 1 FROM trade_sales WHERE id = ?4)`).bind(coins, now, user.id, saleId),
+      env.DB.prepare(`DELETE FROM trade_holdings WHERE user_id = ?1 AND item = ?2 AND EXISTS (SELECT 1 FROM trade_sales WHERE id = ?3)`).bind(user.id, id, saleId),
+    ]);
+    const done = await env.DB.prepare(`SELECT coins FROM trade_sales WHERE id = ?`).bind(saleId).first<{ coins: number }>();
+    if (!done) throw new HttpError(409, "not_held", "That item is no longer in your cache.");
+    return json({ ...(await view(env, user.id, nowMs)), sold: { item: id, coins } }, request, env);
   });
 }
 
