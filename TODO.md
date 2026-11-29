@@ -36,7 +36,7 @@ The owner agreed to every recommendation on November 29, 2026 ([plans/coins.md](
 
 ## Next: the dictionary, A to Z (29 November 2026)
 
-The Library menu's Dictionary link opens the whole dictionary to read, with favorites, typed entries, stats, pages of 100 and an A to Z index ([plans/dictionary.md](plans/dictionary.md)). Release 208, after the caption fix (207: the line under the text is never cut off).
+The Library menu's Dictionary link opens the whole dictionary to read, with favorites, typed entries, stats, pages of 50 and an A to Z index ([plans/dictionary.md](plans/dictionary.md)). Release 208, after the caption fix (207: the line under the text is never cut off).
 
 ## 0000. For the owner, by hand: a rival for everyone (23 November 2026)
 
