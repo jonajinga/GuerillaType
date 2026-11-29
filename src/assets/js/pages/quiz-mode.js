@@ -171,10 +171,24 @@ export function createQuizRun({ resultsEl, stage }) {
     el.label.textContent = n ? "Next word starts with" : "First word starts with";
     el.prompt.textContent = run.letter.toUpperCase();
     el.prompt.classList.remove("is-long", "is-ear");
-    el.last.textContent = n ? run.chain.slice(-8).join(" · ") : "Any word in the dictionary counts.";
+    el.last.textContent = n ? run.chain.slice(-8).join(" · ") : "Any word in the word list counts.";
     el.last.classList.remove("is-wrong");
     el.last.dataset.last4 = n ? run.chain.slice(-4).join(" · ") : "";
     sayPrompt(`${n ? `${n} ${n === 1 ? "word" : "words"} so far. The next word` : "The first word"} starts with ${run.letter}.`);
+  }
+  /* A word the list does not know can be suggested (release 210, the
+     owner, November 29, 2026): a link after the line that says so, to
+     the Dead Drop with an idea filled in. It opens in a new tab, so the
+     chain goes on. The next line said replaces it. */
+  function suggestLink(w) {
+    const idea = `Add "${w}" to Word chain's words.`;
+    const a = document.createElement("a");
+    a.id = "tt-quiz-suggest";
+    a.href = `/contact/?about=idea&idea=${encodeURIComponent(idea)}`;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "Suggest it";
+    el.status.append(" ", a);
   }
   function sendWord() {
     if (!run || run.ended || run.kind !== "chain") return;
@@ -189,6 +203,7 @@ export function createQuizRun({ resultsEl, stage }) {
       run.refused.push({ word: w, reason: v.reason, letter: run.letter });
       run.given.push({ text: w, right: false });
       say(`Not counted: ${refusedText(v.reason, w, run.letter)}`);
+      if (v.reason === "not_word") suggestLink(w);
       paintArea();
       return;
     }
@@ -200,7 +215,7 @@ export function createQuizRun({ resultsEl, stage }) {
     paintLive();
     paintArea();
     if (!anyStartsWith(run.letter, run.words)) {
-      say(`${w} counts. No word in the dictionary starts with ${run.letter}, so the chain ends here.`);
+      say(`${w} counts. No word in the word list starts with ${run.letter}, so the chain ends here.`);
       finish("dead");
       return;
     }
@@ -401,7 +416,7 @@ export function createQuizRun({ resultsEl, stage }) {
     const rec = { words: n, ms: last, at: new Date().toISOString(), score: chainScore(n, last) };
     const { best, prev } = keepBest(quizBestKey("chain"), rec, n > 0);
     const bt = (b) => `${b.words} ${b.words === 1 ? "word" : "words"}`;
-    const why = how === "idle" ? "The chain ended after a minute with no key." : how === "dead" ? `No word in the dictionary starts with ${run.letter}, so the chain ended there.` : "";
+    const why = how === "idle" ? "The chain ended after a minute with no key." : how === "dead" ? `No word in the word list starts with ${run.letter}, so the chain ended there.` : "";
     const bestLine = n ? (best ? (prev ? `A new best: ${bt(best)}, past ${bt(prev)}.` : `Your first best: ${bt(best)}.`) : prev ? `Your best: ${bt(prev)}.` : "") : "";
     const sp = speedOf(last);
     show(`
@@ -415,8 +430,18 @@ export function createQuizRun({ resultsEl, stage }) {
       ${n ? `<p class="results__note tt-quiz__chain" id="tt-quiz-chain">${run.chain.map(esc).join(" · ")}</p>` : ""}
       ${bestLine ? `<p class="results__note" id="tt-quiz-best">${esc(bestLine)}</p>` : ""}
       ${API() ? `<p class="results__note" id="tt-quiz-board" role="status" hidden></p>` : ""}
+      ${chainCredit()}
       ${nextBtn}`);
     postChain(n, letters, last);
+  }
+  /* The words' credit (release 210): the list holds words from wordfreq
+     (CC BY-SA 4.0) and Tatoeba (CC BY 2.0 FR), so the card credits them
+     as a word list's card does (notes/credit-placement.md), with the
+     sentence of English, every word, whose sources are the same. */
+  function chainCredit() {
+    const tpl = document.getElementById("tt-list-credits");
+    const words = tpl && tpl.content.querySelector('[data-credit-kind="every"]');
+    return words ? `<p class="results__credit" id="tt-quiz-source">${words.innerHTML} <a href="/license/#word-chain" data-credit-more>About these words</a></p>` : "";
   }
   /* The board (accounts only): the run posts itself, as a game's round does. */
   async function postChain(n, letters, ms) {

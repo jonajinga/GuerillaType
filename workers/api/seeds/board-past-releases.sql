@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 174 new posts, one feature each, oldest first.
+-- 178 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1081,3 +1081,27 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-29T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-198' AND title = 'Kinds of quarters' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Standard text sizes, and more contrast', 'Text sizes are now the ones phones use: reading text is 17 pixels, and the smallest words are 12 pixels. On some phones and tablets, the text size you choose in the device''s settings now makes the site larger or smaller. Light and Dark have more contrast. Gray text is nearly as dark as the rest, the lines between rows show, and quiet buttons have a fill. Icons are drawn with a finer line. The tour is a row at the top of the Field Manual. It is no longer at the foot of Settings. A small icon after a link shows that it opens another site.', 'live', '["look-and-sound","accessibility"]', NULL, NULL, 'release-204', 0, NULL, NULL, '2026-11-29T12:00:00.000Z', '2026-11-29T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-204' AND title = 'Standard text sizes, and more contrast');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-29T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-204' AND title = 'Standard text sizes, and more contrast' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'The line under the text, never cut off', 'The line under the text, which names the work, its author and where you are, is never cut off. On a narrow screen each part takes its own line, and a long one wraps.', 'live', '["typing-test","library"]', NULL, NULL, 'release-207', 0, NULL, NULL, '2026-11-29T12:00:00.000Z', '2026-11-29T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-207' AND title = 'The line under the text, never cut off');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-29T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-207' AND title = 'The line under the text, never cut off' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'Arrows on the story shelves', 'On a computer, the shelf at the top of Short stories and Plays has the Back and More arrows the Library''s shelves have.', 'live', '["library"]', NULL, NULL, 'small-fixes-november-29', 0, NULL, NULL, '2026-11-29T12:00:00.000Z', '2026-11-29T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'small-fixes-november-29' AND title = 'Arrows on the story shelves');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-29T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'small-fixes-november-29' AND title = 'Arrows on the story shelves' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Word chain knows everyday words', 'Word chain knows far more words: every word in Webster''s dictionary of 1913, and everyday words, plurals, and past tenses, such as eagle, children, and jumped. A word Word chain does not know can be suggested from the run. Word chain''s results card says where its words come from.', 'live', '["typing-test","games"]', NULL, NULL, 'release-210', 0, NULL, NULL, '2026-11-29T12:00:00.000Z', '2026-11-29T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-210' AND title = 'Word chain knows everyday words');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-29T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-210' AND title = 'Word chain knows everyday words' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

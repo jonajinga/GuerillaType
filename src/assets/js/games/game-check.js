@@ -33,13 +33,13 @@
      bounds  the score must be one the right keys could earn.
      chain   Word chain (puzzles/chain.js replayChain): the first letter
              is drawn again from the seed and the keys typed again into
-             words, each judged against the dictionary's words; no gap
+             words, each judged against the chain's words (puzzles/chain.js); no gap
              of more than a minute, since a minute with no key ends the
              run. The score is the replay's count of words, and the
              right keys are the letters of the words that counted.
 
    Pure. The caller hands in the pools (games/pools.js) and, for Word
-   chain, the dictionary's words as a Set (pools.chainWords). */
+   chain, the chain's words as a Set (pools.chainWords). */
 
 import { gameBoard, GAME_MIN_KEYS } from "./game-boards.js";
 import { replayChain } from "../puzzles/chain.js";

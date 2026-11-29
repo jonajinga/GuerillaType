@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 124 new posts, one feature each, oldest first.
+-- 125 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -775,6 +775,12 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-29T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-203' AND title = 'Friends, Discover and open duels' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Your menu, full screen on a phone', 'On a phone, your menu fills the screen, and what does not fit scrolls under Close. The picture at the top of your menu opens Your picture. Your codename at the top of your menu shows in full, on a second line when it is long, where it could be cut off.', 'live', '["profiles"]', NULL, NULL, 'release-205', 0, NULL, NULL, '2026-11-29T12:00:00.000Z', '2026-11-29T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-205' AND title = 'Your menu, full screen on a phone');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-29T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-205' AND title = 'Your menu, full screen on a phone' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Coins for achievements', 'Every achievement earns 10 GuerillaCoin, once. Achievements you already have pay today. More weekly and monthly missions, from the week of November 30. They pay what every weekly and monthly mission pays. Some of them ask for ranked runs, duels, or races. Signed out, the same mission asks for something anyone can do, for the same coins. A mission is done when all its tasks are done, from this week, this month, and this year on. Coins already earned stay yours. A run counts toward a mission or an achievement when it lasts 15 seconds, types 10 words, or finishes a whole text. Achievements you have stay yours. The Supply Depot and the Field Manual say that achievements earn coins.', 'live', '["profiles","games"]', NULL, NULL, 'release-206', 0, NULL, NULL, '2026-11-29T12:00:00.000Z', '2026-11-29T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-206' AND title = 'Coins for achievements');

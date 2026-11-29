@@ -14,7 +14,8 @@ pageSlug: contact
   script. pages/contact-boot.js adds what needs one: required fields for
   the choice in view (and none for the hidden ones, which it disables so
   they are not sent), the subject line, the choice in the address, the
-  test filled in from the practice page, the guide's answers for a
+  test filled in from the practice page, an idea filled in from the
+  address (?idea=, Word chain's word to suggest, release 210), the guide's answers for a
   question, and
   sending in place with the answer on this page.
 
@@ -131,7 +132,7 @@ pageSlug: contact
     <legend class="visually-hidden">Suggest an idea</legend>
     <div class="field">
       <label for="c-idea">Your idea</label>
-      <textarea id="c-idea" name="idea" rows="5" maxlength="4000" data-required></textarea>
+      <textarea id="c-idea" name="idea" rows="5" maxlength="4000" data-required data-fill="idea"></textarea>
     </div>
     {{ similarBox() }}
     <div class="field">

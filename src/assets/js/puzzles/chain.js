@@ -1,15 +1,20 @@
 /* Word chain (release quizzes, the owner's word of 24 November 2026): a
    mode on /modes/, run by pages/quiz-mode.js. The site draws a letter;
    each word must start with the last letter of the word before (the
-   first, with the letter drawn), be in the site's dictionary, and not be
+   first, with the letter drawn), be in the chain's word list, and not be
    in the chain already. The run ends when End is pressed, or after a
    minute with no key. Ranked by the longest chain.
 
-   The words are the dictionary's headwords (Webster's of 1913, as
-   engine/dictionary.js and scripts/import-webster.mjs keep it), made
-   into one list by scripts/build-chain-words.mjs with chainWordsFrom
-   below: src/data/quiz/chain-words.json, which the page fetches and the
+   The words (release 210, the owner, November 29, 2026: it refused
+   "eagle"): every headword of Webster's of 1913, and the words of the
+   site's English lists, which bring the everyday and modern words,
+   plurals and past tenses; no form is made by rule. Made into one list
+   by scripts/build-chain-words.mjs with chainWordsFrom below:
+   src/data/quiz/chain-words.json, which the page fetches and the
    account service imports, so both judge a chain by the same words.
+   Adding words never makes a chain on the board wrong: the board keeps
+   the count the service gave when the chain was posted, and plays no
+   chain again.
 
    With accounts, a signed-in run posts itself to the Word chain board
    (games/game-boards.js, "chain"). The service draws the first letter
@@ -22,16 +27,19 @@ import { isBlocked } from "../engine/wordfilter.js";
 
 /* A minute with no key ends the run. */
 export const CHAIN_IDLE_MS = 60000;
-/* No headword is this long; a longer word is a key held down. */
+/* No word of the list is this long (the longest has 23 letters); a
+   longer word is a key held down. */
 export const CHAIN_MAX_WORD = 40;
-/* The letters a chain may start with: those that start 500 words or
-   more in the dictionary, so the first word is never a puzzle in itself
-   (check-quizzes holds each to it). */
+/* The letters a chain may start with: each starts 500 words or more,
+   so the first word is never a puzzle in itself (check-quizzes holds
+   each to it). Kept as they were before release 210, though j, k, n, q
+   and v now start 500 words too, since a ticket's seed picks its letter
+   from this list and the page and the service must agree. */
 export const START_LETTERS = Object.freeze([..."abcdefghilmoprstuw"]);
 
 const WORD = /^[a-z]+(?:-[a-z]+)*$/;
 
-/* The list from the dictionary's headwords: lower case, letters with a
+/* The list from its sources' words: lower case, letters with a
    hyphen between them at most, two letters or more, none the word
    filter holds back, each once, sorted. */
 export function chainWordsFrom(heads) {
@@ -62,7 +70,9 @@ export function lastLetter(word) {
 }
 export const firstOf = (word) => (String(word || "").match(/[a-z]/) || [""])[0];
 
-/* Whether any word of the list starts with a letter: none starts with x. */
+/* Whether any word of the list starts with a letter. Since release 210
+   every letter starts one, x included (xylophone), so this ends no chain
+   today; it stays for a list that someday lacks a letter. */
 export function anyStartsWith(letter, words) {
   for (const w of words) if (w[0] === letter) return true;
   return false;
@@ -71,7 +81,7 @@ export function anyStartsWith(letter, words) {
 /* A word, judged: { ok: true } or { ok: false, reason }.
      letter  the letter it must start with
      used    the words of the chain so far (a Set)
-     words   the dictionary's words (a Set) */
+     words   the chain's words (a Set) */
 export function judgeWord(word, { letter, used, words }) {
   const w = cleanWord(word);
   if (!w) return { ok: false, reason: "empty" };
@@ -86,7 +96,7 @@ export function refusedText(reason, word, letter) {
   const w = cleanWord(word);
   if (reason === "letter") return `${w} starts with ${firstOf(w) || "no letter"}, not ${letter}.`;
   if (reason === "again") return `${w} is in this chain already.`;
-  if (reason === "not_word") return `${w} is not in the dictionary.`;
+  if (reason === "not_word") return `${w} is not in the word list.`;
   return "Type a word first.";
 }
 

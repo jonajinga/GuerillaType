@@ -41,6 +41,6 @@ export default [
     description: "Each word starts with the last letter of the word before. How long can your chain grow?",
     lede: "Each word starts with the last letter of the word before.",
     picks: [], lengths: [], chain: true,
-    count: chainWords, countText: `${chainWords.toLocaleString("en-US")} words from Webster’s dictionary of 1913.`,
+    count: chainWords, countText: `${chainWords.toLocaleString("en-US")} words from Webster’s dictionary of 1913 and the site’s English lists.`,
   },
 ];

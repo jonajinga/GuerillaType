@@ -19,9 +19,15 @@
         answer to the same words; Spelling bee's words are filtered, with
         no sound-alike; a draw asks every question once before any again;
         a best orders by answers right, then time, and sync keeps it.
-     C. The chain's rules: the word file is what the dictionary makes;
-        every start letter starts 500 words or more; the reasons a word
-        does not count; a minute with no key; the box's value as keys.
+     C. The chain's rules: the word file is what its sources make
+        (release 210: every Webster's 1913 headword and the site's English
+        lists); every start letter starts 500 words or more, and every
+        letter starts a word; about 600 everyday words count (EVERYDAY,
+        written for this gate: animals, foods, family, the body, colors,
+        verbs and their past tenses, plurals, numbers, newer words) and
+        about 60 non-words and misspellings do not (NOT_WORDS); the
+        reasons a word does not count; a minute with no key; the box's
+        value as keys.
      D. The Worker and the browser agree: a sample chain, typed with a
         correction and a refused word and logged as the page logs it, is
         counted the same by the board's check, and refused when edited.
@@ -86,6 +92,65 @@ const ELS = json("src/data/quiz/elements.json").elements;
 const CHAIN_FILE = json("src/data/quiz/chain-words.json");
 const WORDS = C.wordSet(CHAIN_FILE);
 
+/* Release 210 (the owner, November 29, 2026: Word chain refused
+   "eagle"): everyday words the chain must know, written for this gate.
+   Each is in a source of the list; none was added by hand to pass.
+   Not listed, since no source has them: internet and wifi. */
+const EVERYDAY = `
+  dog dogs cat cats horse horses cow cows pig pigs sheep goat goats chicken chickens duck ducks
+  goose geese mouse mice rat rats rabbit rabbits eagle eagles hawk owl owls crow sparrow pigeon
+  parrot penguin penguins giraffe giraffes elephant elephants lion lions tiger tigers bear bears
+  wolf wolves fox foxes deer moose zebra zebras monkey monkeys gorilla gorillas ape apes camel
+  kangaroo koala panda pandas snake snakes lizard turtle frog frogs toad fish fishes shark sharks
+  whale whales dolphin dolphins octopus crab lobster shrimp bee bees ant ants spider spiders
+  butterfly butterflies fly flies mosquito worm worms snail squirrel hamster puppy puppies kitten
+  kittens apple apples banana bananas orange oranges grape grapes lemon lime cherry cherries
+  strawberry strawberries peach pear plum melon watermelon pineapple tomato tomatoes potato
+  potatoes carrot carrots onion onions garlic pepper lettuce cabbage broccoli corn peas beans rice
+  bread butter cheese milk egg eggs meat beef pork ham bacon sausage steak soup salad sandwich
+  sandwiches pizza pasta spaghetti noodles hamburger burger cookie cookies cake cakes pie candy
+  chocolate sugar salt honey jam cereal yogurt juice coffee tea water soda pancake pancakes waffle
+  popcorn mother father mom dad mommy daddy parent parents brother brothers sister sisters son
+  sons daughter daughters baby babies child children kid kids grandmother grandfather grandma
+  grandpa aunt uncle cousin cousins nephew niece husband wife wives family families friend friends
+  boy boys girl girls man men woman women people person neighbor head heads face eye eyes ear ears
+  nose mouth lip lips tooth teeth tongue neck shoulder shoulders arm arms elbow hand hands finger
+  fingers thumb nail chest stomach belly back leg legs knee knees foot feet toe toes heel hair
+  skin bone bones heart blood brain red yellow green blue purple pink brown black white gray grey
+  gold silver violet go goes going went gone come came coming run ran running walk walked walking
+  jump jumped jumping eat ate eaten eating drink drank drunk sleep slept sleeping see saw seen
+  look looked hear heard listen listened speak spoke spoken talk talked say said tell told ask
+  asked answer answered read write wrote written sing sang sung dance danced play played swim swam
+  swum flew flown drive drove driven ride rode ridden sit sat stand stood fall fell fallen catch
+  caught throw threw thrown give gave given take took taken make made find found think thought
+  know knew known buy bought sell sold bring brought begin began begun break broke broken choose
+  chose cook cooked clean cleaned open opened close closed laugh laughed cry cried smile smiled
+  help helped want wanted like liked love loved hate hated need needed try tried stop stopped wait
+  waited work worked learn learned teach taught happy happier happiest sad sadder big bigger
+  biggest small smaller smallest tall taller short shorter old older new newer young younger fast
+  faster slow slower hot hotter cold colder good better best bad worse worst easy easier hard
+  harder one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen
+  sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety
+  hundred thousand million first second third yes no okay hello goodbye please thanks thank sorry
+  television email airplane computer computers phone phones telephone camera radio movie movies
+  video videos website online laptop smartphone robot robots rocket astronaut taxi bus buses car
+  cars truck trucks bicycle bike train trains helicopter jeans sneakers microwave refrigerator
+  fridge spaceship satellite software keyboard password download upload app battery house houses
+  home school schools teacher teachers student students book books pencil pen paper desk chair
+  chairs table tables door doors window windows bed beds room kitchen bathroom garden tree trees
+  flower flowers grass sun moon star stars sky cloud clouds rain snow wind river lake sea ocean
+  mountain hill beach city town street road
+`.split(/\s+/).filter(Boolean);
+/* Letters at random and common misspellings, none in any source (wich
+   and calender are real words of 1913, and occured is in a list). */
+const NOT_WORDS = `
+  teh recieve definately seperate wierd untill beleive goverment tommorow accomodate alot thier
+  freind becuase adress begining cemetary concious embarass enviroment existance foriegn garantee
+  harrass independant libary neccessary noticable persue posession publically reccomend rythm
+  sieze suprise truely tounge wensday qwerty asdf zxcv xqz bnmk lkjh qqq zzzz jjj hjkl wxyz ghjk
+  blorp snorf gleep mxqzz plonkx trnsp vbnm qxzv fjdksl pqowie zzyzx
+`.split(/\s+/).filter(Boolean);
+
 console.log("\n## A. The data");
 {
   chk(CAPS.length === 193 && new Set(CAPS.map((c) => c.id)).size === 193 && CAPS.every((c) => /^[a-z]{2}$/.test(c.id)), "193 countries, each by its ISO alpha-2 id, once");
@@ -140,16 +205,26 @@ console.log("\n## B. Answers");
 
 console.log("\n## C. The chain's rules");
 {
-  chk(readFileSync(join(ROOT, "src/data/quiz/chain-words.json"), "utf8") === buildChainWords(), "the word file is what the dictionary makes (node scripts/build-chain-words.mjs)");
-  chk(WORDS.size === CHAIN_FILE.count && WORDS.size > 20000 && [...WORDS].every((w) => /^[a-z]+(?:-[a-z]+)*$/.test(w) && !isBlocked(w)), "every word lower case, letters and hyphens, none the filter holds back", WORDS.size);
+  chk(readFileSync(join(ROOT, "src/data/quiz/chain-words.json"), "utf8") === buildChainWords(), "the word file is what its sources make (node scripts/build-chain-words.mjs)");
+  chk(WORDS.size === CHAIN_FILE.count && WORDS.size > 130000 && [...WORDS].every((w) => /^[a-z]+(?:-[a-z]+)*$/.test(w) && !isBlocked(w)), "every word lower case, letters and hyphens, none the filter holds back", WORDS.size);
   const short = C.START_LETTERS.filter((l) => [...WORDS].filter((w) => w[0] === l).length < 500);
   chk(!short.length && C.START_LETTERS.includes(C.firstLetter(12345)), "every start letter starts 500 words or more", short.join(""));
-  chk(!C.anyStartsWith("x", WORDS) && C.anyStartsWith("a", WORDS), "no word starts with x, so a word ending in x ends the chain");
+  const none = [..."abcdefghijklmnopqrstuvwxyz"].filter((l) => !C.anyStartsWith(l, WORDS));
+  chk(!none.length, "every letter starts a word, x included, so no chain ends for want of one", none.join(""));
+  const missing = EVERYDAY.filter((w) => !WORDS.has(w));
+  chk(EVERYDAY.length >= 500 && new Set(EVERYDAY).size === EVERYDAY.length && !missing.length, `${EVERYDAY.length} everyday words count: animals, foods, family, the body, colors, verbs and past tenses, plurals, numbers, and newer words (eagle, children, jumped, pizza, email, okay)`, missing.join(" "));
+  const known = NOT_WORDS.filter((w) => WORDS.has(w));
+  chk(NOT_WORDS.length >= 50 && !known.length, `${NOT_WORDS.length} non-words and misspellings do not (teh, recieve, qwerty)`, known.join(" "));
+  const dictHeads = readdirSync(join(ROOT, "src/data/dictionary")).filter((f) => /^\d+\.json$/.test(f)).flatMap((f) => json(`src/data/dictionary/${f}`).map((e) => e && e.w));
+  const lost = C.chainWordsFrom(dictHeads).filter((w) => !WORDS.has(w));
+  chk(!lost.length, "every word Dictionary mode keeps still counts, so no word accepted before release 210 is lost", lost.slice(0, 20).join(" "));
+  const named = CHAIN_FILE.licence === "CC BY-SA 4.0" && /Webster/.test(CHAIN_FILE.about) && /Tatoeba/.test(CHAIN_FILE.about) && /wordfreq/.test(CHAIN_FILE.about) && /No word form is made by rule/.test(CHAIN_FILE.about);
+  chk(named, "the file names its sources and its license, CC BY-SA 4.0");
   chk(C.CHAIN_IDLE_MS === 60000, "a minute with no key ends the run");
   const used = new Set(["dream"]);
   const j = (w, l) => C.judgeWord(w, { letter: l, used, words: WORDS });
   chk(j("march", "m").ok && j("Dream", "d").reason === "again" && j("zebra", "m").reason === "letter" && j("mxqzz", "m").reason === "not_word" && j("", "m").reason === "empty", "a word counts once, from the right letter, if the dictionary has it");
-  chk(C.refusedText("letter", "zebra", "m") === "zebra starts with z, not m." && C.refusedText("again", "dream", "d") === "dream is in this chain already." && C.refusedText("not_word", "mxqzz", "m") === "mxqzz is not in the dictionary.",
+  chk(C.refusedText("letter", "zebra", "m") === "zebra starts with z, not m." && C.refusedText("again", "dream", "d") === "dream is in this chain already." && C.refusedText("not_word", "mxqzz", "m") === "mxqzz is not in the word list.",
     "and says briefly why one does not", C.refusedText("letter", "zebra", "m"));
   const v1 = C.valueKeys("ca", "cat"), v2 = C.valueKeys("cat", "cot"), v3 = C.valueKeys("cot", "cot ");
   chk(v1.keys.join("") === "t" && v2.keys.join("") === "\b\bot" && v2.value === "cot" && v3.ends && !v3.keys.length && C.valueKeys("", "Tea!").value === "tea", "the box's value as keys: letters added, Backspaces for letters taken off, a space ends the word");
@@ -207,7 +282,7 @@ console.log("\n## E. The board, and the migration");
   chk(row && row.url === "/modes/word-chain/" && row.boards.length === 1 && row.boards[0].board === "chain" && row.boards[0].only && data[data.length - 1] === row, "on the game boards page and the hub, after the games, named Word chain");
   chk(/chain: "The server draws each chain's first letter again/.test(read("src/assets/js/pages/game-boards-page.js")) && /top\.b\.only/.test(read("src/assets/js/pages/leaderboards-games-hub.js")), "the board page says what is checked, and the hub names it alone");
   const games = read("workers/api/src/lb/games.ts");
-  chk(/import CHAIN_WORDS from "\.\.\/\.\.\/\.\.\/\.\.\/src\/data\/quiz\/chain-words\.json"/.test(games) && /chainWords: wordSet\(CHAIN_WORDS\)/.test(games), "the Worker imports the same word file the page fetches");
+  chk(/import CHAIN_WORDS from "\.\.\/\.\.\/\.\.\/\.\.\/src\/data\/quiz\/chain-words\.json"/.test(games) && /chainWords \?\?= wordSet\(CHAIN_WORDS\)/.test(games) && /get chainWords\(\)/.test(games), "the Worker imports the same word file the page fetches");
   chk(/spec\.check === "chain"/.test(read("src/assets/js/games/game-check.js")) && /replayChain/.test(read("src/assets/js/games/game-check.js")), "and checks a chain by playing its keys again");
   const migs = readdirSync(join(ROOT, "workers/api/migrations"));
   const mine = migs.find((f) => /^0069_quizzes\.sql$/.test(f));
@@ -551,10 +626,14 @@ if (B && built) {
     }
     await p.keyboard.type(`${letter}qxzv`, { delay: 80 });
     await p.keyboard.press("Enter");
-    chk((await txt(p, "#tt-quiz-status")) === `Not counted: ${letter}qxzv is not in the dictionary.` && (await txt(p, "#tt-quiz-n1")) === "4" && (await txt(p, "#tt-quiz-last")) === chain.join(" · "), "a word not in the dictionary says why and is not added", await txt(p, "#tt-quiz-status"));
+    chk((await txt(p, "#tt-quiz-status")) === `Not counted: ${letter}qxzv is not in the word list. Suggest it` && (await txt(p, "#tt-quiz-n1")) === "4" && (await txt(p, "#tt-quiz-last")) === chain.join(" · "), "a word not in the word list says why and is not added", await txt(p, "#tt-quiz-status"));
+    const sug = await p.$eval("#tt-quiz-status #tt-quiz-suggest", (a) => ({ href: a.getAttribute("href"), target: a.target })).catch(() => null);
+    chk(sug && sug.target === "_blank" && sug.href === `/contact/?about=idea&idea=${encodeURIComponent(`Add "${letter}qxzv" to Word chain's words.`)}`, "and Suggest it opens the Dead Drop in a new tab with the word filled in as an idea", JSON.stringify(sug));
     await p.click("#tt-quiz-end");
     await p.waitForSelector("#tt-results:not([hidden])", { timeout: 5000 }).catch(() => {});
     chk((await txt(p, "#tt-quiz-title")) === "A chain of 4 words" && (await txt(p, "#tt-quiz-chain")) === chain.join(" · ") && (await txt(p, "#tt-quiz-right")) === "4", "End the run: the card has the words in the chain, and the chain", await txt(p, "#tt-quiz-title"));
+    const credit = await p.$eval("#tt-quiz-source", (e) => ({ text: e.textContent, links: [...e.querySelectorAll("a")].map((a) => a.getAttribute("href")) })).catch(() => null);
+    chk(credit && /Webster/.test(credit.text) && /wordfreq/.test(credit.text) && /Tatoeba/.test(credit.text) && credit.links.includes("https://creativecommons.org/licenses/by-sa/4.0/") && credit.links.includes("/license/#word-chain"), "and credits the words' sources, with their licenses and the license page", JSON.stringify(credit));
     if (API) {
       await p.waitForFunction(() => { const b = document.getElementById("tt-quiz-board"); return b && !b.hidden && b.dataset.state === "posted"; }, null, { timeout: 8000 }).catch(() => {});
       chk((await txt(p, "#tt-quiz-board")) === "Posted to Word chain: 1st this week.", "signed in, the chain posts itself", await txt(p, "#tt-quiz-board"));
