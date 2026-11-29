@@ -230,8 +230,8 @@ chk(geom.every((g) => g.kids === 0 || (g.icons === 1 && g.kids === 1)) && geom.f
   chk(JSON.stringify(got) === JSON.stringify(want) && want.length === 18 && want[17][1] === "/menu/practice/", "C. the Practice panel holds its eighteen links, the last Everything in Practice (release 188; Proverbs and Riddles went to the Library as lists in release 215)", `${got.length} links`);
   const pageHrefs = [...(((await (await fetch(`${B}/menu/practice/`)).text()).match(/<main\b[\s\S]*?<\/main>/) || [""])[0]).matchAll(/<a\b[^>]*?\bhref=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)].map((m) => (m[1] ?? m[2] ?? m[3]).replace(/&amp;/g, "&"));
   const modes = pageHrefs.filter((h) => /^\/practice\/\?mode=[a-z0-9]+$/.test(h) && !/mode=(quote|dialogue)\b/.test(h));
-  chk(practice.page.links.length === 21 && practice.page.links.every((i) => pageHrefs.includes(i.href)) && modes.length === 14,
-    "C. its section page, which that row opens, holds the 21 links, 14 of them modes, each opening the mode in the typing test (release 185; less Proverbs and Riddles, release 215)", `${practice.page.links.length} links, ${modes.length} modes`);
+  chk(practice.page.links.length === 22 && practice.page.links.every((i) => pageHrefs.includes(i.href)) && modes.length === 15,
+    "C. its section page, which that row opens, holds the 22 links, 15 of them modes, each opening the mode in the typing test (release 185; less Proverbs and Riddles, release 215; Number pad, release 217)", `${practice.page.links.length} links, ${modes.length} modes`);
 }
 await page.close();
 
