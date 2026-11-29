@@ -1,20 +1,16 @@
 #!/usr/bin/env node
-/* Site search: the header's Search, the dialog it opens and the /search/
+/* Site search: the field in your picture's menu, the dialog and the /search/
    page (plans/navigation.md, section 12; the owner's request of 1
    November 2026 for a minimal search bar: fewer parts, no outlines, fast
    to type into, results that read cleanly).
 
    What must hold:
-     A. The header's Search. From 1024 px a field-like button: one fill
-        holding the icon, "Search" and the shortcut, with the field's
-        boundary line in a light theme (none in a dark one), no outline
-        and no key cap drawn round the shortcut. From 768 to
-        1023 px an icon button at least 44 by 44, named Search. On a
-        phone the same icon button, before the Menu button (plans/
-        quiet.md, decision 5), except on the typing test's page, where
-        the test's controls take the header's row: there Search is in
-        the Menu, whose row sits on a fill with no border (the test's
-        More menu held it too until release 80).
+     A. Search in your picture's menu (release 200). The header has no
+        Search: at 1440, 1023 and 390 px your picture is its one tool,
+        and its menu starts with a search field, Search the site, 44 px
+        tall, with its key, /, shown where there is a keyboard. On the
+        typing test's page on a phone, typing in that field opens the
+        dialog with the letter and focus in its field.
      B. Fast to open and type into. Ctrl+K opens the dialog with focus
         already in the field, so the keys typed straight after it land
         there. "/" opens it on every page whenever no run is going:
@@ -39,7 +35,7 @@
         own page, which was built. The games say Learn, the section the
         menus put them in since 1 November.
      F. Closing. Escape, Close and a click on the dimmed page each close
-        it, and focus goes back to the Search button that opened it.
+        it, and focus goes back to what opened it.
         "See all results" carries the query to the search page.
      G. Nothing moves. Opening it, typing, the texts arriving and
         closing it shift nothing on the page or in the dialog: the list
@@ -54,7 +50,7 @@
         no "Open" call to action. Empty, it lists every page once and
         says how many.
      J. No key lost on a slow machine. With the CPU slowed six times,
-        "/", Ctrl+K and the header's Search, each used as soon as the
+        "/", Ctrl+K and your picture's field, each used as soon as the
         page shows (before its script has run) on a first visit and a
         later one, then a word typed with no pause: the whole word is in
         the field. On the practice page "/" and Ctrl+K at once do the
@@ -84,7 +80,9 @@ const errors = [];
 const desk = (w = 1440, h = 900, extra = {}) => browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block", ...extra });
 const phone = (extra = {}) => browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, serviceWorkers: "block", ...extra });
 const watch = (p, label) => p.on("pageerror", (e) => errors.push(`${label}: ${String(e).slice(0, 160)}`));
-const isOpen = (p) => p.evaluate(() => !!document.getElementById("site-search")?.open);
+/* Search is open, or (release 200) "/" has opened your picture's menu
+   with focus in its search field, where the next key opens it. */
+const isOpen = (p) => p.evaluate(() => !!document.getElementById("site-search")?.open || (!!document.getElementById("picture-menu")?.open && document.activeElement && document.activeElement.id === "pm-search"));
 /* Layout shifts, all of them, input or not: nothing in search may move. */
 const SHIFTS = () => {
   window.__shifts = [];
@@ -93,70 +91,39 @@ const SHIFTS = () => {
 const json = (f) => JSON.parse(readFileSync(resolve("_site/data", f), "utf8"));
 
 /* ---------------------------------------------------------------- A */
-console.log("\nA. the header's Search");
+console.log("\nA. Search in your picture's menu");
 {
-  const ctx = await desk();
-  const p = await ctx.newPage(); watch(p, "A");
-  await p.goto(B + "/privacy/", { waitUntil: "load" });
-  const s = await p.evaluate(() => {
-    const b = document.getElementById("header-search");
-    const cs = getComputedStyle(b);
-    const key = b.querySelector(".header-search__key");
-    const kc = getComputedStyle(key);
-    const r = b.getBoundingClientRect();
-    return {
-      name: b.getAttribute("aria-label"), w: r.width, h: r.height, fill: cs.backgroundColor,
-      border: cs.borderTopWidth, outline: cs.outlineStyle, shadow: cs.boxShadow, borderColor: cs.borderTopColor,
-      rule: (() => { const t = document.createElement("i"); t.style.color = "var(--rule)"; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return c; })(),
-      label: b.querySelector(".header-search__label").textContent.trim(), labelShown: getComputedStyle(b.querySelector(".header-search__label")).display !== "none",
-      key: key.textContent.trim(), keyShown: kc.display !== "none", keyFill: kc.backgroundColor, keyBorder: kc.borderTopWidth, keyShadow: kc.boxShadow,
-      icon: !!b.querySelector("svg.icon--search"),
-    };
-  });
-  /* An icon at every width since 13 November 2026 (the owner's
-     request); the tip names the shortcut. */
-  chk(s.icon && !s.labelShown && !s.keyShown && s.border === "0px", "at 1440 px: the icon alone, with no field drawn", JSON.stringify({ label: s.labelShown, key: s.keyShown, border: s.border }));
-  chk(s.name === "Search" && s.h >= 44, "named Search, 44 px tall", JSON.stringify({ name: s.name, h: s.h }));
-  await ctx.close();
-
-  for (const [w, h, touch] of [[1023, 800, false], [390, 844, true]]) {
+  /* Release 200 (the owner's design of November 28, 2026): Search left
+     the header for a field at the top of your picture's menu, at every
+     width; what is typed there goes on into this dialog. */
+  for (const [w, h, touch] of [[1440, 900, false], [1023, 800, false], [390, 844, true]]) {
     const c = touch ? await phone() : await desk(w, h);
     const q = await c.newPage(); watch(q, `A ${w}`);
     await q.goto(B + "/privacy/", { waitUntil: "load" });
-    const t = await q.evaluate(() => {
-      const b = document.getElementById("header-search");
-      const r = b.getBoundingClientRect();
-      const vis = (el) => getComputedStyle(el).display !== "none";
-      return { w: Math.round(r.width), h: Math.round(r.height), label: vis(b.querySelector(".header-search__label")), key: vis(b.querySelector(".header-search__key")), border: getComputedStyle(b).borderTopWidth };
+    await q.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
+    const gone = await q.evaluate(() => !document.getElementById("header-search") && [...document.querySelectorAll(".site-header__tools > *")].filter((e) => e.getClientRects().length).map((e) => e.id).join() === "section-button-you");
+    chk(gone, `at ${w} px: no Search in the header, whose one tool is your picture`);
+    if (touch) await q.tap("#section-button-you"); else await q.click("#section-button-you");
+    await q.waitForTimeout(300);
+    const f = await q.evaluate(() => {
+      const i = document.getElementById("pm-search");
+      const r = i.closest(".pm-search").getBoundingClientRect();
+      const k = i.parentElement.querySelector(".pm-search__key");
+      return { name: i.getAttribute("aria-label"), type: i.type, h: Math.round(r.height), key: k && getComputedStyle(k).display !== "none" ? k.textContent.trim() : "", first: [...document.querySelectorAll("#picture-menu .pm__inner > *")].filter((e) => e.getClientRects().length).map((e) => e.className.split(" ")[0]).filter((c) => c !== "pm__top" && c !== "pm-card")[0] };
     });
-    /* A phone's header holds Search beside Menu since the quiet
-       redesign (plans/quiet.md, decision 5), and Settings between them
-       since release 125 (the owner, 22 November 2026); on the test's
-       page the test's controls take their place, and both are in the
-       Menu. */
-    if (touch) chk(!t.label && !t.key && t.w >= 44 && t.h >= 44, `at ${w} px: Search is an icon button in the header, at least 44 by 44`, JSON.stringify(t));
-    else chk(!t.label && !t.key && t.w >= 44 && t.h >= 44 && t.border === "0px", `at ${w} px: an icon button, at least 44 by 44`, JSON.stringify(t));
+    chk(f.name === "Search the site" && f.type === "search" && f.h >= 44 && f.first === "pm-search" && (touch ? f.key === "" : f.key === "/"), `at ${w} px: the menu starts with a search field named Search the site, 44 px tall${touch ? "" : ", showing its key, /"}`, JSON.stringify(f));
     if (touch) {
-      const order = await q.evaluate(() => [...document.querySelectorAll(".site-header__tools > *")].filter((e) => e.getClientRects().length > 0).map((e) => e.id));
-      /* Since release 151 your picture, a link to You, takes Settings'
-         place on a phone (Settings stays on You and in the Menu). */
-      chk(order.join() === "header-search,header-you,header-menu", "on a phone the header's tools are Search, your picture, then Menu (release 151)", order.join());
-      await q.click("#header-menu");
-      await q.waitForTimeout(200);
-      const row = await q.evaluate(() => { const b = document.querySelector("[data-menu-search]"); const cs = getComputedStyle(b); return { border: cs.borderTopWidth, fill: getComputedStyle(b.closest(".glist__rows")).backgroundColor, h: Math.round(b.getBoundingClientRect().height) }; });
-      chk(row.border === "0px" && row.fill !== "rgba(0, 0, 0, 0)" && row.h >= 48, "the phone menu's Search row sits on a fill, with no border", JSON.stringify(row));
-      // On the test's page Search is in the Menu (release 80: no More).
       await q.goto(B + "/practice/", { waitUntil: "load" });
-      // The menu opens once the page's script is running.
       await q.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 15000 });
-      const onTest = await q.evaluate(() => ({ search: document.getElementById("header-search").getClientRects().length, menu: document.getElementById("header-menu").getClientRects().length, bar: !!document.querySelector(".site-header #tt-bar") }));
-      chk(onTest.search === 0 && onTest.menu > 0 && onTest.bar, "on the typing test's page the header's row holds the test's controls and Menu, and no Search", JSON.stringify(onTest));
-      await q.tap("#header-menu");
+      const onTest = await q.evaluate(() => ({ pic: document.getElementById("section-button-you").getClientRects().length, bar: !!document.querySelector(".site-header #tt-bar") }));
+      chk(onTest.pic > 0 && onTest.bar, "on the typing test's page the header's row holds the test's controls and your picture", JSON.stringify(onTest));
+      await q.tap("#section-button-you");
       await q.waitForTimeout(250);
-      await q.tap("[data-menu-search]");
+      await q.tap("#pm-search");
+      await q.keyboard.type("a");
       await q.waitForTimeout(300);
-      const fromMore = await q.evaluate(() => ({ open: document.getElementById("site-search").open, focus: document.activeElement.className }));
-      chk(fromMore.open && /site-search__input/.test(fromMore.focus), "on the test's page, Search in the Menu opens it, with focus in the field", JSON.stringify(fromMore));
+      const fromMenu = await q.evaluate(() => ({ open: document.getElementById("site-search").open, value: document.querySelector(".site-search__input").value, focus: document.activeElement.className, menu: document.getElementById("picture-menu").open }));
+      chk(fromMenu.open && fromMenu.value === "a" && !fromMenu.menu && /site-search__input/.test(fromMenu.focus), "on the test's page, typing in the menu's field opens it with the letter, focus in its field", JSON.stringify(fromMenu));
     }
     await c.close();
   }
@@ -223,7 +190,7 @@ console.log("\nB. fast to open and type into");
   await p.focus("#tt-input");
   await p.keyboard.press("Slash");
   await p.waitForTimeout(150);
-  t = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, cursor: window.__tt.cursor }));
+  t = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open || document.activeElement.id === "pm-search", cursor: window.__tt.cursor }));
   chk(paused && t.open && t.cursor === 4, "paused, \"/\" opens it, and types nothing", JSON.stringify({ paused, ...t }));
   await p.keyboard.press("Escape");
   await p.waitForTimeout(150);
@@ -255,7 +222,7 @@ console.log("\nB. fast to open and type into");
   const k0 = await keysOf();
   await p.keyboard.press("Slash");
   await p.waitForTimeout(150);
-  const g = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, running: document.body.hasAttribute("data-running"), state: window.__ttGame && window.__ttGame.state }));
+  const g = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open || !!document.getElementById("picture-menu")?.open, running: document.body.hasAttribute("data-running"), state: window.__ttGame && window.__ttGame.state }));
   g.keys = (await keysOf()) - k0;
   chk(g.running && !g.open && g.state === "play" && g.keys === 1, "and while it is going, \"/\" is a key of the game", JSON.stringify(g));
 
@@ -280,7 +247,9 @@ console.log("\nC. quiet; D. a combobox over a listbox; F. closing; G. nothing mo
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   await p.waitForTimeout(400);
   await p.evaluate(() => { window.__shifts = []; });
-  await p.click("#header-search");
+  /* Ctrl K from your picture, so closing has a button to go back to. */
+  await p.focus("#section-button-you");
+  await p.keyboard.press("Control+KeyK");
   await p.waitForTimeout(250);
   const empty = await p.evaluate(() => {
     const d = document.getElementById("site-search");
@@ -348,7 +317,7 @@ console.log("\nC. quiet; D. a combobox over a listbox; F. closing; G. nothing mo
   await p.keyboard.press("Escape");
   await p.waitForTimeout(200);
   const after = await p.evaluate(() => ({ open: document.getElementById("site-search").open, focus: document.activeElement && document.activeElement.id, shifts: window.__shifts }));
-  chk(!after.open && after.focus === "header-search", "F. Escape closes it and focus is back on Search", JSON.stringify({ open: after.open, focus: after.focus }));
+  chk(!after.open && after.focus === "section-button-you", "F. Escape closes it and focus is back on what opened it, your picture", JSON.stringify({ open: after.open, focus: after.focus }));
   chk(after.shifts.length === 0, "G. opening, typing, the results arriving and closing shifted nothing", JSON.stringify(after.shifts.slice(0, 3)));
 
   /* G. A first search on a fresh page, typed before the texts have
@@ -371,17 +340,18 @@ console.log("\nC. quiet; D. a combobox over a listbox; F. closing; G. nothing mo
   await p.click(".site-search__close");
   await p.waitForTimeout(150);
   chk(!(await isOpen(p)), "F. Close closes it");
-  await p.click("#header-search");
+  await p.focus("#section-button-you");
+  await p.keyboard.press("Control+KeyK");
   await p.waitForTimeout(150);
   await p.mouse.click(20, 880);
   await p.waitForTimeout(150);
   const outside = await p.evaluate(() => ({ open: document.getElementById("site-search").open, focus: document.activeElement && document.activeElement.id }));
-  chk(!outside.open && outside.focus === "header-search", "F. a click on the dimmed page closes it, focus back on Search", JSON.stringify(outside));
+  chk(!outside.open && outside.focus === "section-button-you", "F. a click on the dimmed page closes it, focus back on your picture", JSON.stringify(outside));
 
   /* D. Enter opens the highlighted result. "Privacy" alone now finds
      Settings' Privacy section first (release 11), so the query names
      the page. */
-  await p.click("#header-search");
+  await p.keyboard.press("Control+KeyK");
   await p.keyboard.type("privacy policy");
   await p.waitForTimeout(400);
   await Promise.all([p.waitForURL(/\/privacy\/$/, { timeout: 8000 }).catch(() => {}), p.keyboard.press("Enter")]);
@@ -479,13 +449,15 @@ console.log("\nH. on a phone");
   });
   const p = await ctx.newPage(); watch(p, "H");
   await p.goto(B + "/privacy/", { waitUntil: "load" });
-  await p.tap("#header-menu");
-  await p.waitForTimeout(200);
-  await p.tap("[data-menu-search]");
+  await p.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
+  await p.tap("#section-button-you");
+  await p.waitForTimeout(250);
+  await p.tap("#pm-search");
+  await p.keyboard.type("p");
   await p.waitForTimeout(250);
   const full = await p.evaluate(() => { const r = document.getElementById("site-search").getBoundingClientRect(); const f = document.querySelector(".site-search__input").getBoundingClientRect(); return { top: Math.round(r.top), left: Math.round(r.left), w: Math.round(r.width), h: Math.round(r.height), fieldTop: Math.round(f.top), focus: document.activeElement.className }; });
   chk(full.top === 0 && full.left === 0 && full.w === 390 && full.h === 844 && full.fieldTop < 56 && /site-search__input/.test(full.focus), "it covers the screen, the field at the top with focus", JSON.stringify(full));
-  await p.keyboard.type("poem");
+  await p.keyboard.type("oem");
   await p.evaluate(() => window.__setVV(480));
   await p.waitForTimeout(150);
   const kb = await p.evaluate(() => { const d = document.getElementById("site-search").getBoundingClientRect(); const foot = document.querySelector(".site-search__foot").getBoundingClientRect(); return { h: Math.round(d.height), footBottom: Math.round(foot.bottom) }; });
@@ -576,16 +548,23 @@ console.log("\nJ. no key lost on a slow machine");
     if (later) await p.goto(B + path, { waitUntil: "load" });
     return { ctx, p };
   };
-  /* As soon as the page shows: the header's Search is drawn, the
-     page's modules may not have run yet. */
+  /* As soon as the page shows: your picture is drawn, the page's
+     modules may not have run yet. */
   const shown = async (p, path) => {
     await p.goto(B + path, { waitUntil: "commit" });
-    await p.waitForSelector("#header-search", { state: "visible", timeout: 15000 });
+    await p.waitForSelector("#section-button-you", { state: "visible", timeout: 15000 });
   };
   const box = (p) => p.waitForFunction(() => document.getElementById("site-search")?.open, null, { timeout: 15000 }).catch(() => {})
     .then(() => p.waitForTimeout(300))
     .then(() => p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, value: document.querySelector(".site-search__input")?.value ?? null, focus: document.activeElement && document.activeElement.className })));
-  const ways = [["\"/\"", (p) => p.keyboard.press("Slash")], ["Ctrl+K", (p) => p.keyboard.press("Control+KeyK")], ["the header's Search", (p) => p.click("#header-search", { noWaitAfter: true })]];
+  /* Since release 200 a press on your picture before the page's script
+     has run opens its menu once the script arrives (layouts/base.njk);
+     the word is then typed into its field, which passes it on. */
+  const ways = [["\"/\"", (p) => p.keyboard.press("Slash")], ["Ctrl+K", (p) => p.keyboard.press("Control+KeyK")], ["your picture, then its field", async (p) => {
+    await p.click("#section-button-you", { noWaitAfter: true });
+    await p.waitForFunction(() => document.getElementById("picture-menu").open, null, { timeout: 15000 }).catch(() => {});
+    await p.click("#pm-search");
+  }]];
   for (const later of [false, true]) {
     for (const [name, open] of ways) {
       const { ctx, p } = await slow("/privacy/", later);

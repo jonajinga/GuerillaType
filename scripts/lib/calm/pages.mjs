@@ -321,23 +321,29 @@ const TEN_WORDS = "/practice/?mode=words&words=10";
 const testSetup = { press: "#tt-mode-summary", opens: "#tt-mode-sheet[open]" };
 const options = { press: "#tt-options", opens: "#tt-options-panel:not([hidden])" };
 const cardMore = { press: "#tt-card-more", opens: "#tt-card-menu:not([hidden])" };
-/* The Menu button at the top right of the phone's header (decision 5). */
-const phoneMenu = { press: "#header-menu", opens: "#phone-menu[open]" };
-const phoneSettings = { press: "#phone-menu a[href='/settings/']", opens: "#gt-panel[open][data-panel='settings'][data-ready]" };
+/* Your picture at the top right of the header, at every width (release
+   200): its menu, and the Settings window in it. */
+const pictureMenu = { press: "#section-button-you", opens: "#picture-menu[open]" };
+const settingsWindow = { press: "#pm-settings-open", opens: "#pm-settings[open]" };
 
 export const STATES = [
-  { slug: "open-phone-menu", name: "the phone menu", url: "/privacy/", builds: BOTH, scope: "#phone-menu",
-    at: { 390: { depth: 1, steps: [phoneMenu] } } },
+  /* Your picture's menu (release 200), which took the phone menu's place
+     and You's panel's. */
+  { slug: "open-picture-menu", name: "your picture's menu", url: "/privacy/", builds: BOTH, scope: "#picture-menu",
+    at: { 390: { depth: 1, steps: [pictureMenu] }, 1440: { depth: 1, steps: [pictureMenu] } } },
+  { slug: "open-settings-window", name: "the Settings window of your picture's menu", url: "/privacy/", builds: BOTH, scope: "#pm-settings",
+    at: { 390: { depth: 2, steps: [pictureMenu, settingsWindow] }, 1440: { depth: 2, steps: [pictureMenu, settingsWindow] } } },
+  { slug: "open-sound-window", name: "the Sound window of your picture's menu", url: "/privacy/", builds: BOTH, scope: "#pm-sound",
+    at: { 390: { depth: 2, steps: [pictureMenu, { press: "#pm-sound-open", opens: "#pm-sound[open]" }] }, 1440: { depth: 2, steps: [pictureMenu, { press: "#pm-sound-open", opens: "#pm-sound[open]" }] } } },
+  /* Search: "/" opens your picture's menu with its field, and a key typed
+     there opens the search; Ctrl K opens it at once. */
   { slug: "open-search", name: "search", url: "/privacy/", builds: BOTH, scope: "#site-search",
     at: {
-      390: { depth: 1, steps: [{ press: "#header-search", opens: "#site-search[open]" }] },
-      1440: { depth: 1, steps: [{ press: "#header-search", opens: "#site-search[open]" }] },
+      390: { depth: 1, steps: [{ key: "Control+KeyK", opens: "#site-search[open]" }] },
+      1440: { depth: 1, steps: [{ key: "Control+KeyK", opens: "#site-search[open]" }] },
     } },
   { slug: "open-library-panel", name: "the header's Library panel", url: "/privacy/", builds: BOTH, scope: "#section-panel-library",
     at: { 1440: { depth: 1, steps: [{ press: "#section-button-library", opens: "#section-panel-library:not([hidden])" }] } } },
-  /* You's panel (N6): its links, then Sound and Dark theme. */
-  { slug: "open-you-panel", name: "the header's You panel", url: "/privacy/", builds: BOTH, scope: "#section-panel-you",
-    at: { 1440: { depth: 1, steps: [{ press: "#section-button-you", opens: "#section-panel-you:not([hidden])" }] } } },
   { slug: "open-test-setup", name: "the test's setup, on a phone", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-mode-sheet",
     at: { 390: { depth: 1, steps: [{ press: "#tt-mode-summary", opens: "#tt-mode-sheet[open]" }] } } },
   /* The test's More menu (open-more) went in release 80: what it held
@@ -382,11 +388,11 @@ export const STATES = [
     } },
   { slug: "open-settings", name: "Settings, opened over the page", url: "/practice/", builds: BOTH, test: true, scope: "#gt-panel",
     at: {
-      390: { depth: 2, steps: [phoneMenu, phoneSettings] },
-      /* One press on a computer since release 125: the Settings icon
-         button beside You (two from N6 until then: You, then Settings
-         in its panel). */
-      1440: { depth: 1, steps: [{ press: "#header-settings", opens: "#gt-panel[open][data-panel='settings'][data-ready]" }] },
+      /* Since release 200: your picture, Settings, then All settings at
+         the window's foot, which closes the window and the menu as
+         Settings opens over the page: one level down. */
+      390: { depth: 1, steps: [pictureMenu, settingsWindow, { press: "#pm-settings [data-pm-all]", opens: "#gt-panel[open][data-panel='settings'][data-ready]", closes: 2 }] },
+      1440: { depth: 1, steps: [pictureMenu, settingsWindow, { press: "#pm-settings [data-pm-all]", opens: "#gt-panel[open][data-panel='settings'][data-ready]", closes: 2 }] },
     } },
   /* A book's details (plans/quiet.md, section 7, answer 1): the cover
      beside the title opens them, with the cover larger, the credits, the

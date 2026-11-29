@@ -5,11 +5,11 @@
    games alone and Compete is back, with accounts only).
 
    Accounts ON:
-     A. Signed out, every width has a labeled Sign in in the header,
-        carrying the page it was pressed on (release 106; the owner's
-        word of 21 November 2026 replaced N7's rule), except a phone's
-        test page, where the test's controls take the room; the You page
-        still opens with its Sign in row.
+     A. Signed out, every width has a labeled Sign in at the foot of
+        your picture's menu (release 200; in the header from release 106
+        until then), carrying the page it was pressed on; the header
+        holds your picture alone, and the You page still opens with its
+        Sign in row.
      B. Signed in (a stored session, as the head reads it), the same
         button shows your picture, the default one until you choose
         (23 November 2026; the handle's first letter only with No
@@ -20,7 +20,7 @@
         week (release 125); Together is Learn's; You does not list the
         boards; the phone's bottom bar has its five tabs, Practice,
         Compete, Library, Play and Learn (release 188), and no You tab
-        (You's links are in the phone menu).
+        (You's links are in your picture's menu).
      D. /leaderboards/, /ranked/ and a ranked address belong to
         Compete, the games to Play, and groups and teams to Learn.
    Accounts OFF: no button, no Account row, no Compete, and Play is the
@@ -68,23 +68,30 @@ if (!ON) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });
     const p = await ctx.newPage();
     await p.goto(B + "/", { waitUntil: "load" });
+    /* Since release 200 Sign in is the foot row of your picture's menu,
+       read with the menu open; the header holds your picture alone. */
     const look = () => p.evaluate(() => {
+      window.openPictureMenu && window.openPictureMenu();
       const e = document.getElementById("header-signin");
       const s = e ? e.getBoundingClientRect() : { width: 0 };
       const you = document.getElementById("section-button-you");
       const r = you.getBoundingClientRect();
       const disc = you.querySelector("[data-you-nav]");
       const shown = (el) => !!el && el.getClientRects().length > 0;
-      return { signin: s.width, x: Math.round(r.x), w: Math.round(r.width), plain: shown(you.querySelector(".header-signin__in svg")), check: shown(you.querySelector(".header-signin__on svg")), letter: shown(disc) ? disc.textContent : "", pic: shown(disc) && !!disc.querySelector("svg") };
+      const out = { signin: s.width, inHeader: !!(e && e.closest(".site-header")), inMenu: !!(e && e.closest("#picture-menu")), x: Math.round(r.x), w: Math.round(r.width), plain: shown(you.querySelector(".header-signin__in svg")), check: shown(you.querySelector(".header-signin__on svg")), letter: shown(disc) ? disc.textContent : "", pic: shown(disc) && !!disc.querySelector("svg") };
+      window.closePictureMenu && window.closePictureMenu();
+      return out;
     });
+    await p.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
     const a = await look();
-    const link = await p.evaluate(() => { const e = document.getElementById("header-signin"); return e ? { text: e.textContent.trim(), href: e.getAttribute("href"), h: Math.round(e.getBoundingClientRect().height) } : null; });
-    chk(a.signin > 0 && link && link.text === "Sign in" && link.href === "/you/account/?from=%2F" && link.h >= 44 && a.pic && !a.plain && !a.check && !a.letter,
-      `${w} px: signed out, a labeled Sign in, 44 px tall, that carries the page it was pressed on (release 106); You shows your picture, the default one at first`, JSON.stringify({ ...a, link }));
+    const link = await p.evaluate(() => { window.openPictureMenu(); const e = document.getElementById("header-signin"); const r = e ? { text: e.textContent.trim(), href: e.getAttribute("href"), h: Math.round(e.getBoundingClientRect().height) } : null; window.closePictureMenu(); return r; });
+    chk(a.signin > 0 && a.inMenu && !a.inHeader && link && link.text === "Sign in" && link.href === "/you/account/?from=%2F" && link.h >= 44 && a.pic && !a.plain && !a.check && !a.letter,
+      `${w} px: signed out, a labeled Sign in at the foot of your picture's menu, 44 px tall, that carries the page it was pressed on (releases 106 and 200); your picture shows the default one at first`, JSON.stringify({ ...a, link }));
     await p.evaluate(() => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u", handle: "Brave-otter-42" }, expiresAt: Date.now() + 864e5 })));
     await p.reload({ waitUntil: "load" });
+    await p.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
     const b = await look();
-    chk(b.signin === 0 && !b.plain && !b.check && b.pic && b.w === a.w, `${w} px: signed in, Sign in is gone and You still shows your picture, in the same box`, JSON.stringify(b));
+    chk(b.signin === 0 && !b.plain && !b.check && b.pic && b.w === a.w, `${w} px: signed in, Sign in is gone and your picture still shows, in the same box`, JSON.stringify(b));
     await ctx.close();
   }
   /* A phone's header has no sign-in button since the quiet redesign
@@ -98,11 +105,14 @@ if (!ON) {
     p.on("pageerror", (e) => errs.push(String(e)));
     /* A page without a typing test: on one with a test, Sign in gives way to its controls. */
     await p.goto(B + "/privacy/", { waitUntil: "load" });
-    const inHeader = await p.evaluate(() => { const e = document.getElementById("header-signin"); const r = e && e.getBoundingClientRect(); return r ? { w: r.width, right: Math.round(r.right), vw: innerWidth, h: Math.round(r.height) } : null; });
-    chk(!!inHeader && inHeader.w > 0 && inHeader.right <= inHeader.vw && inHeader.h >= 44, `${w} px: signed out, Sign in is in the header and fits (the owner, 21 November 2026, replacing N7's rule)`, JSON.stringify(inHeader));
+    await p.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
+    await p.tap("#section-button-you");
+    await p.waitForTimeout(300);
+    const inMenu = await p.evaluate(() => { const e = document.getElementById("header-signin"); const r = e && e.getBoundingClientRect(); return r ? { w: r.width, right: Math.round(r.right), vw: innerWidth, h: Math.round(r.height), inMenu: !!e.closest("#picture-menu") } : null; });
+    chk(!!inMenu && inMenu.inMenu && inMenu.w > 0 && inMenu.right <= inMenu.vw && inMenu.h >= 44, `${w} px: signed out, Sign in is at the foot of your picture's menu and fits (release 200)`, JSON.stringify(inMenu));
     await p.goto(B + "/practice/", { waitUntil: "load" });
-    const onTest = await p.evaluate(() => { const e = document.getElementById("header-signin"); return !!e && e.getBoundingClientRect().width > 0; });
-    chk(!onTest, `${w} px: on the test's page it gives way to the test's controls, as Search does`);
+    const onTest = await p.evaluate(() => { const e = document.getElementById("header-signin"); return !!e && !!e.closest(".site-header") && e.getBoundingClientRect().width > 0; });
+    chk(!onTest, `${w} px: on the test's page the header holds the test's controls and your picture, and no Sign in`);
     await p.goto(B + "/menu/you/", { waitUntil: "load" });
     const youRows = () => p.evaluate(() => {
       const vis = (e) => !!e && e.getBoundingClientRect().width > 0;
@@ -137,6 +147,10 @@ if (!ON) {
     return { play: links("play"), compete: links("compete"), learn: links("learn"), groups: groups("play"), cgroups: groups("compete"), lgroups: groups("learn"), yougroups: groups("you"), you: links("you"),
       button: !!document.querySelector('[data-section="play"] [data-section-button]'), cbutton: !!document.querySelector('[data-section="compete"] [data-section-button]'),
       order: [...document.querySelectorAll(".section-nav__item[data-section]")].map((i) => i.dataset.section),
+      /* Your picture's menu (release 200): its groups and links. */
+      pmgroups: [...document.querySelectorAll("#picture-menu .pm-group__title")].map((l) => l.textContent.trim()),
+      pm: [...document.querySelectorAll("#picture-menu .pm-groups .pm-row__label")].map((l) => l.textContent.trim()),
+      pic: !!document.querySelector(".site-header__tools #section-button-you"),
       race: !!document.querySelector('[data-section-panel] a[href="/camps/race/"]') };
   });
   /* Release 188 (the owner, November 28, 2026: quieter menus, and the
@@ -144,14 +158,17 @@ if (!ON) {
      two large places, a short list and a last row, with no group titles;
      Gear, the Supply Depot, Your cache and the Trading Post, is You's.
      check-menu-coverage holds every other link on the section's page. */
-  chk(c.button && c.cbutton && c.order.join() === "practice,compete,library,play,learn,you" && JSON.stringify(c.groups) === JSON.stringify(["Games"]) && c.lgroups.join() === "Lessons,Training,Drills,Challenges"
+  chk(c.button && c.cbutton && c.order.join() === "practice,compete,library,play,learn" && c.pic && JSON.stringify(c.groups) === JSON.stringify(["Games"]) && c.lgroups.join() === "Lessons,Training,Drills,Challenges"
     && JSON.stringify(c.play) === JSON.stringify(["Missions", ...(await import("../src/_data/games.js")).default.map((g) => g.title), "All games"]) && !c.you.includes("Missions"),
-    "Play is in the header after Library: Missions and every game under Games, then All games at the foot, then Learn, then You", JSON.stringify({ order: c.order, groups: c.groups, links: c.play }));
+    "Play is in the header after Library: Missions and every game under Games, then All games at the foot, then Learn, then your picture", JSON.stringify({ order: c.order, groups: c.groups, links: c.play }));
   chk(JSON.stringify(c.cgroups) === JSON.stringify(["Run and race", "Boards", "This week"]) && JSON.stringify(c.compete) === JSON.stringify(["Ranked runs", "Open duel", "Weekly leagues", "Rating", "Leaderboards", "Most improved", "Game boards", "Endless boards", "Weekly hour", "Your rival", "Everything in Compete"]),
     "Compete, second in the header: Run and race, Boards and This week, and Everything in Compete at the foot (release 188; every other link is on its page)", JSON.stringify({ groups: c.cgroups, links: c.compete }));
   /* Together is You's, beside People, since the owner's answer to the
      menu review (22 November 2026). */
-  chk(!c.lgroups.includes("Together") && c.you.join().includes("Camps,Teams,Classes,Families") && c.yougroups.join() === "Dispatches,Your progress,People,Together,Yours,Gear,Account", "Together, Camps, Teams, Classes and Families, is You's, after People, and Learn has none", JSON.stringify({ learn: c.lgroups, you: c.yougroups }));
+  /* Since release 200 You's links are your picture's menu: its People
+     group holds Friends, Camps, Classes and Families, and You's page the
+     rest (Teams among them). */
+  chk(!c.lgroups.includes("Together") && c.pm.join().includes("Friends,Camps,Classes,Families") && c.pmgroups.join() === "Yours,People,Gear", "your picture's menu has Yours, People (Friends, Camps, Classes and Families) and Gear, and Learn has no Together", JSON.stringify({ learn: c.lgroups, pm: c.pmgroups, links: c.pm }));
   chk(!c.race && !c.play.includes("Site totals") && !c.compete.includes("Site totals"), "no Group race or Site totals row in Play's or Compete's panel (M.4, N.1)");
   chk(!c.you.some((l) => /Leaderboards|ranked/i.test(l)), "You no longer lists them", c.you.join(", "));
   await ctx.close();

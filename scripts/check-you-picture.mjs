@@ -178,7 +178,9 @@ const qOf = (url) => { try { return new URL(url).searchParams; } catch { return 
 console.log("\nY. Your picture in the header, on a computer and on a phone");
 {
   const { defaultPicture } = await import(pathToFileURL(join(ROOT, "src/assets/js/util/default-picture.js")).href);
-  for (const [w, h, sel, where] of [[1280, 800, "[data-you-button]", "header"], [390, 844, "[data-you-phone]", "phone header"], [320, 640, "[data-you-phone]", "320 px header"]]) {
+  /* Since release 200 one button at every width, your picture, opens
+     your menu: the phone's link to You's page went with the Menu button. */
+  for (const [w, h, sel, where] of [[1280, 800, "[data-you-button]", "header"], [390, 844, "[data-you-button]", "phone header"], [320, 640, "[data-you-button]", "320 px header"]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });
     await ctx.addInitScript(WATCH);
     const p = await ctx.newPage();
@@ -192,9 +194,9 @@ console.log("\nY. Your picture in the header, on a computer and on a phone");
     chk(a.log.length === 1 && a.log[0].rs === "loading", `${where}: drawn once, before the first paint`, JSON.stringify(a.log));
     chk(await p.evaluate(() => Object.keys(localStorage).filter((k) => /you-picture|profiles|active-profile/.test(k)).length === 0), `${where}: and the visit stores nothing`);
     chk(a.label === "You", `${where}: its name is You`, a.label);
-    if (sel === "[data-you-phone]") {
-      const link = await p.evaluate((s) => { const el = document.querySelector(s); const r = el.getBoundingClientRect(); return { href: el.getAttribute("href"), w: r.width, h: r.height, tag: el.tagName }; }, sel);
-      chk(link.tag === "A" && link.href === "/menu/you/" && link.w >= 44 && link.h >= 44, `${where}: a link to You's page, 44 px each way`, JSON.stringify(link));
+    if (w < 768) {
+      const link = await p.evaluate((s) => { const el = document.querySelector(s); const r = el.getBoundingClientRect(); return { controls: el.getAttribute("aria-controls"), w: r.width, h: r.height, tag: el.tagName }; }, sel);
+      chk(link.tag === "BUTTON" && link.controls === "picture-menu" && link.w >= 44 && link.h >= 44, `${where}: the button that opens your menu, 44 px each way`, JSON.stringify(link));
       chk(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${where}: no sideways scroll`);
     }
     /* Stored (a setting changed, as a first run does): the default

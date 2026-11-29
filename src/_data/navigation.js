@@ -98,7 +98,9 @@
                back as an icon button beside You, and beside the Menu
                button on a phone (the owner, 22 November 2026); on the
                section's page and in the phone menu it stays in its
-               group;
+               group. None since release 200: the header holds only
+               your picture, and Settings is a button in its menu;
+     icon      the Lucide icon of a row of your picture's menu;
      panelTool in the header's panel, a row of its own after the groups,
                with the switches, so it is always in view (Settings,
                which opens over the page: panel-links.js); on the
@@ -552,6 +554,13 @@ const sections = [
     icon: "circle-user",
     href: "/stats/",
     tool: true,
+    /* Your picture's menu (release 200, the owner's design of November
+       28, 2026, "Your picture opens what is yours"): three groups of
+       rows, each with its icon, marked `panel` and `at` as a section's
+       header panel is, and a last row to You's page, which keeps every
+       link. Without accounts People has no rows and is not shown. */
+    panelCols: ["Yours", "People", "Gear"],
+    everything: "Everything in You",
     page: {
       href: "/menu/you/",
       description: ACCOUNTS
@@ -575,7 +584,7 @@ const sections = [
           /* Messages (release 46): the messages sent from the contact
              page, with replies, in both builds: a message needs no
              account. */
-          { label: "Dispatches", href: "/you/messages/", keywords: "dispatches messages contact replies reply sent feedback thread" },
+          { label: "Dispatches", href: "/you/messages/", panel: "Yours", at: 4, icon: "message-square", keywords: "dispatches messages contact replies reply sent feedback thread" },
           /* The Assembly, a row of You's as well as the footer's (the
              owner, 22 November 2026), with the short form of its line
              beside it. The phone menu lists it once, first under More
@@ -588,9 +597,9 @@ const sections = [
         label: "Your progress",
         line: "Stats, personal bests, and achievements",
         items: [
-          { label: "Stats", href: "/stats/", note: "you", keywords: "your stats heatmap trend streak speed accuracy" },
-          { label: "Personal bests", href: "/stats/#mode-bests", keywords: "best scores records personal best" },
-          { label: "Achievements", href: "/stats/#achievements-grid", keywords: "badges achievements" },
+          { label: "Stats", href: "/stats/", note: "you", panel: "Yours", at: 1, icon: "chart-column", keywords: "your stats heatmap trend streak speed accuracy" },
+          { label: "Personal bests", href: "/stats/#mode-bests", panel: "Yours", at: 2, icon: "trophy", keywords: "best scores records personal best" },
+          { label: "Achievements", href: "/stats/#achievements-grid", panel: "Yours", at: 3, icon: "medal", keywords: "badges achievements" },
           /* A private progress link (release 73), also reached from
              Stats' list of reports. It needs no sign-in (73.2 A), so it
              shows signed out too. */
@@ -607,7 +616,7 @@ const sections = [
         label: "People",
         line: "Friends, books together, and your public page",
         items: [
-          { label: "Friends", href: "/you/friends/", signedIn: true, keywords: "friends feed share follow following followers people block blocked codename handle rank" },
+          { label: "Friends", href: "/you/friends/", signedIn: true, panel: "People", at: 1, icon: "users", keywords: "friends feed share follow following followers people block blocked codename handle rank" },
           /* Books together (release 39, F10). */
           { label: "Books together", href: "/you/books/", signedIn: true, keywords: "books together type a book with a friend chapters reading together" },
           { label: "Your public page", href: "/you/page/", signedIn: true, keywords: "public page public profile show a public profile share pinned achievements favorites" },
@@ -625,12 +634,12 @@ const sections = [
         label: "Together",
         line: "Camps, teams, classes, and families",
         items: [
-          { label: "Camps", href: "/camps/", keywords: "camps camp groups group friends this week time typed runs best run banner together invite join camp race reading league bracket relay boss" },
+          { label: "Camps", href: "/camps/", panel: "People", at: 2, icon: "tent", keywords: "camps camp groups group friends this week time typed runs best run banner together invite join camp race reading league bracket relay boss" },
           { label: "Teams", href: "/teams/", keywords: "teams team bandana color red gold green blue week score choose for me" },
           /* Classes (release 75) and Families (release 70), beside Groups
              (S.7 A, 70.6 A). */
-          { label: "Classes", href: "/classes/", keywords: "classes class teacher pupils school code set work lessons" },
-          { label: "Families", href: "/families/", keywords: "families family household parent child children code goal set work" },
+          { label: "Classes", href: "/classes/", panel: "People", at: 3, icon: "school", keywords: "classes class teacher pupils school code set work lessons" },
+          { label: "Families", href: "/families/", panel: "People", at: 4, icon: "house", keywords: "families family household parent child children code goal set work" },
         ],
       }] : []),
       {
@@ -652,7 +661,7 @@ const sections = [
           /* Without accounts Settings ends Yours, not a group of one (the
              owner's answer to the menu review, 22 November 2026). */
           ...(ACCOUNTS ? [] : [
-            { label: "Settings", href: "/settings/", headerButton: "settings", keywords: "settings profile theme layout preferences export" },
+            { label: "Settings", href: "/settings/", keywords: "settings profile theme layout preferences export" },
           ]),
         ],
       },
@@ -667,15 +676,15 @@ const sections = [
         label: "Gear",
         line: ACCOUNTS ? "Supply Depot, your cache, your quarters, and the Trading Post" : "The Supply Depot, your cache, and your quarters",
         items: [
-          { label: "Supply Depot", href: "/you/depot/", keywords: "supply depot shop store guerillacoin coins coin gear flair buy hats frames bandanas face paint holiday gear" },
-          { label: "Your cache", href: "/you/cache/", keywords: "your cache the cache inventory gear owned outfit outfitting wear kits loadout equip picture items" },
+          { label: "Supply Depot", href: "/you/depot/", panel: "Gear", at: 1, icon: "store", keywords: "supply depot shop store guerillacoin coins coin gear flair buy hats frames bandanas face paint holiday gear" },
+          { label: "Your cache", href: "/you/cache/", panel: "Gear", at: 2, icon: "package", keywords: "your cache the cache inventory gear owned outfit outfitting wear kits loadout equip picture items" },
           /* Your quarters (plans/quarters.md, phase Q1), in both builds: a
              place of your own that grows in five steps, furnished from the
              Supply Depot. */
-          { label: "Your quarters", href: "/you/quarters/", keywords: "your quarters quarters room home house tent hut bungalow lodge headquarters furnishings furniture trophy shelf library shelf decorate build step" },
+          { label: "Your quarters", href: "/you/quarters/", panel: "Gear", at: 3, icon: "house", keywords: "your quarters quarters room home house tent hut bungalow lodge headquarters furnishings furniture trophy shelf library shelf decorate build step" },
           /* The Trading Post (plans/guerrilla-theme.md), with accounts
              only: gear changes hands between accounts. */
-          ...(ACCOUNTS ? [{ label: "Trading Post", href: "/you/trading-post/", keywords: "trading post trade trades swap barter exchange offer offers listing listings sell gear guerillacoin rare unique revolutionary" }] : []),
+          ...(ACCOUNTS ? [{ label: "Trading Post", href: "/you/trading-post/", panel: "Gear", at: 4, icon: "arrow-left-right", keywords: "trading post trade trades swap barter exchange offer offers listing listings sell gear guerillacoin rare unique revolutionary" }] : []),
         ],
       },
       /* The account, with accounts only. */
@@ -685,7 +694,7 @@ const sections = [
         line: "Your account, and settings",
         items: [
           { label: "Account", href: "/you/account/", note: "account", signedIn: true, keywords: "account sign in sign out sync passkey passkeys codename handle delete account" },
-          { label: "Settings", href: "/settings/", headerButton: "settings", keywords: "settings profile theme layout preferences export" },
+          { label: "Settings", href: "/settings/", keywords: "settings profile theme layout preferences export" },
         ],
       }] : []),
     ],
@@ -793,8 +802,8 @@ for (const s of sections) {
      the order of its `at`, and one last row: the item marked
      panel: "last" (Play's All games) or, for the others, "Everything
      in <section>", a link to the section's page, which keeps every
-     link. You's panel keeps its groups (it is made again in a later
-     release) and gains the Gear group by being data. */
+     link. You's is your picture's menu (release 200), whose blocks are
+     Yours, People and Gear, the same way. */
   const tools = all.filter((i) => i.panelTool && !i.headerButton);
   if (s.panelCols) {
     const last = all.find((i) => i.panel === "last") || { label: s.everything, href: s.page.href };

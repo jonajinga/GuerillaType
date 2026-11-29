@@ -108,24 +108,24 @@ for (const [w, h, path, label] of [[390, 844, "/practice/?mode=time&duration=30"
   const state = () => p.evaluate(() => {
     const shown = (id) => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden" && e.getBoundingClientRect().width > 0; };
     const inHeader = (id) => { const e = document.getElementById(id); return !!e && !!e.closest("#site-header"); };
-    return { summary: shown("tt-mode-summary"), pause: shown("tt-bar-pause"), stop: shown("tt-bar-stop"), restart: shown("tt-restart"), sound: shown("tt-sound"), more: !!document.getElementById("tt-more"), inHeader: inHeader("tt-bar-pause") && inHeader("tt-bar-stop") && inHeader("tt-restart") && inHeader("tt-sound"), scrollW: document.documentElement.scrollWidth, vw: innerWidth };
+    return { summary: shown("tt-mode-summary"), pause: shown("tt-bar-pause"), stop: shown("tt-bar-stop"), restart: shown("tt-restart"), sound: shown("section-button-you"), more: !!document.getElementById("tt-more"), inHeader: inHeader("tt-bar-pause") && inHeader("tt-bar-stop") && inHeader("tt-restart") && inHeader("section-button-you"), scrollW: document.documentElement.scrollWidth, vw: innerWidth };
   });
   const plain = !/lesson/.test(path);
   const before = await state();
-  const pos0 = { sound: await box(p, "#tt-sound"), menu: await box(p, "#header-menu"), header: await box(p, "#site-header"), text: await box(p, "#tt-text"), back: await box(p, "#tt-back-link") };
-  chk(before.inHeader && !before.pause && !before.stop && !before.restart && before.sound && !before.more && before.summary, `A. ${label}: before a run the header holds the mode button and sound, with no Restart, Pause, End test or More`, JSON.stringify(before));
+  const pos0 = { sound: await box(p, "#section-button-you"), menu: await box(p, "#section-button-you"), header: await box(p, "#site-header"), text: await box(p, "#tt-text"), back: await box(p, "#tt-back-link") };
+  chk(before.inHeader && !before.pause && !before.stop && !before.restart && before.sound && !before.more && before.summary, `A. ${label}: before a run the header holds the mode button and your picture, with no Restart, Pause, End test or More`, JSON.stringify(before));
   const shift0 = await p.evaluate(() => window.__headerShift);
   await p.tap("#tt-text", { position: { x: 10, y: 10 } });
   const text = await targetText(p);
   await p.keyboard.type(text.slice(0, 4), { delay: 70 });
   await p.waitForTimeout(400);
   const during = await state();
-  const pos1 = { sound: await box(p, "#tt-sound"), menu: await box(p, "#header-menu"), header: await box(p, "#site-header"), text: await box(p, "#tt-text"), back: await box(p, "#tt-back-link"), pause: await box(p, "#tt-bar-pause"), stop: await box(p, "#tt-bar-stop"), restart: await box(p, "#tt-restart"), mark: await box(p, ".site-brand") };
-  chk(during.pause && during.stop && during.restart && during.sound && !during.summary, `A. ${label}: while the run goes, Restart, Pause and End test take the mode button's room, and sound stays`, JSON.stringify(during));
+  const pos1 = { sound: await box(p, "#section-button-you"), menu: await box(p, "#section-button-you"), header: await box(p, "#site-header"), text: await box(p, "#tt-text"), back: await box(p, "#tt-back-link"), pause: await box(p, "#tt-bar-pause"), stop: await box(p, "#tt-bar-stop"), restart: await box(p, "#tt-restart"), mark: await box(p, ".site-brand") };
+  chk(during.pause && during.stop && during.restart && during.sound && !during.summary, `A. ${label}: while the run goes, Restart, Pause and End test take the mode button's room, and your picture stays`, JSON.stringify(during));
   chk(same(pos0.sound, pos1.sound) && same(pos0.menu, pos1.menu) && same(pos0.header, pos1.header) && same(pos0.text, pos1.text),
-    `A. ${label}: sound, the Menu, the header and the text do not move`, JSON.stringify({ pos0, pos1 }));
+    `A. ${label}: your picture, the header and the text do not move`, JSON.stringify({ pos0, pos1 }));
   chk(pos1.pause && pos1.stop && pos1.restart && [pos1.pause, pos1.stop, pos1.restart].every((b) => b.w >= 44 && b.h >= 44) && pos1.restart.l + pos1.restart.w <= pos1.sound.l + 0.5 && pos1.stop.l + pos1.stop.w <= pos1.restart.l + 0.5 && pos1.pause.l + pos1.pause.w <= pos1.stop.l + 0.5,
-    `A. ${label}: each is 44 px, in the order Pause, End test, Restart, sound`, JSON.stringify(pos1));
+    `A. ${label}: each is 44 px, in the order Pause, End test, Restart, your picture`, JSON.stringify(pos1));
   chk(during.scrollW <= during.vw && pos1.pause.l >= pos1.mark.l + pos1.mark.w - 0.5 && pos1.menu.l + pos1.menu.w <= during.vw + 0.5, `A. ${label}: nothing runs off the screen or over the mark`, JSON.stringify(during));
   if (!plain) chk(pos0.back && pos1.back && pos0.back.l === pos1.back.l && pos1.back.w < pos0.back.w, `A. ${label}: the way back keeps its place and gives up its name for the run`, JSON.stringify([pos0.back, pos1.back]));
   const names = await p.evaluate(() => ({ pause: document.getElementById("tt-bar-pause").getAttribute("aria-label"), stop: document.getElementById("tt-bar-stop").getAttribute("aria-label"), visual: getComputedStyle(document.querySelector("#tt-bar-pause .test-bar__run-icon--pause")).display }));
@@ -154,7 +154,7 @@ for (const [w, h, path, label] of [[390, 844, "/practice/?mode=time&duration=30"
     await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 }).catch(() => {});
     await p.waitForTimeout(500);
     const after = await state();
-    const pos2 = { sound: await box(p, "#tt-sound"), menu: await box(p, "#header-menu"), header: await box(p, "#site-header") };
+    const pos2 = { sound: await box(p, "#section-button-you"), menu: await box(p, "#section-button-you"), header: await box(p, "#site-header") };
     chk(await p.evaluate(() => !document.getElementById("tt-results").hidden), "B. End test shows the results card");
     chk(after.summary && !after.pause && !after.stop && !after.restart && same(pos0.sound, pos2.sound) && same(pos0.menu, pos2.menu) && same(pos0.header, pos2.header),
       "A. after the run the header is as it was before, and nothing moved", JSON.stringify({ after, pos2 }));
@@ -321,7 +321,10 @@ console.log("\nE. Quick settings is gone; Settings opens over the test");
   const words = await targetText(p);
   const gone = await (await p.request.get(B + "/assets/js/pages/quick-settings.js")).status();
   chk(gone === 404, "E. the site no longer ships quick-settings.js", String(gone));
-  await p.click("#header-settings");
+  /* Since release 200: your picture, Settings, then All settings. */
+  await p.click("#section-button-you");
+  await p.click("#pm-settings-open");
+  await p.click("#pm-settings [data-pm-all]");
   await p.waitForSelector("#gt-panel[open][data-panel='settings'][data-ready]", { timeout: 15000 }).catch(() => {});
   await p.waitForTimeout(600);
   const over = await p.evaluate(() => {
@@ -338,7 +341,9 @@ console.log("\nE. Quick settings is gone; Settings opens over the test");
 }
 
 /* ── F: during a run ─────────────────────────────────────────────── */
-console.log("\nF. During a run, sound in a phone's header");
+/* Since release 200 the sound button is in the Sound window of your
+   picture's menu, which a run does not stop. */
+console.log("\nF. During a run, sound from your picture's menu on a phone");
 {
   const { ctx, p } = await fresh(phone(390, 844));
   await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
@@ -347,12 +352,16 @@ console.log("\nF. During a run, sound in a phone's header");
   const text = await targetText(p);
   await p.keyboard.type(text.slice(0, 4), { delay: 70 });
   await p.waitForTimeout(500);
-  const was = await p.evaluate(() => document.getElementById("tt-sound").getAttribute("aria-pressed"));
-  await p.tap("#tt-sound");
+  await p.tap("#section-button-you");
+  await p.waitForSelector("#picture-menu[open]", { timeout: 5000 }).catch(() => {});
+  await p.tap("#pm-sound-open");
+  await p.waitForSelector("#pm-sound[open]", { timeout: 5000 }).catch(() => {});
+  const was = await p.evaluate(() => document.getElementById("pm-sound-switch").getAttribute("aria-checked"));
+  await p.tap("#pm-sound-switch");
   await p.waitForTimeout(400);
-  const r = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); const a = m.getActive(); return { pressed: document.getElementById("tt-sound").getAttribute("aria-pressed"), muted: (a.preferences || {}).soundMuted, running: window.__tt.running, paused: !!window.__tt._pauseAt, name: document.getElementById("tt-sound").getAttribute("aria-label") }; });
-  chk(r.name === "Sound" && r.pressed !== was && r.pressed === "true" && r.muted === false, "F. one tap on Sound turns sound on, and the button says so", JSON.stringify({ was, ...r }));
-  chk(r.running && !r.paused, "F. and the run goes on, neither paused nor ended", JSON.stringify(r));
+  const r = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); const a = m.getActive(); return { pressed: document.getElementById("pm-sound-switch").getAttribute("aria-checked"), muted: (a.preferences || {}).soundMuted, running: window.__tt.running, ended: document.getElementById("tt-stage").dataset.state === "done" }; });
+  chk(r.pressed !== was && r.pressed === "true" && r.muted === false, "F. one tap on Sound turns sound on, and the switch says so", JSON.stringify({ was, ...r }));
+  chk(r.running && !r.ended, "F. and the run goes on, not ended", JSON.stringify(r));
   await ctx.close();
 }
 

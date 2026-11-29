@@ -401,9 +401,14 @@ console.log("\nF. the one-key shortcuts");
 {
   const { p, ctx } = await fresh();
   await p.goto(B + "/privacy/", { waitUntil: "load" });
+  /* Since release 200 "/" opens your picture's menu with focus in its
+     search field, and the first key typed there opens Search. */
   await p.keyboard.press("Slash");
   await p.waitForTimeout(200);
-  const slash = await p.evaluate(() => !!document.getElementById("site-search")?.open);
+  const field = await p.evaluate(() => document.activeElement && document.activeElement.id === "pm-search");
+  await p.keyboard.type("o");
+  await p.waitForTimeout(200);
+  const slash = field && await p.evaluate(() => !!document.getElementById("site-search")?.open);
   chk(slash, "\"/\" opens Search while the one-key shortcuts are on");
   await commandsIn(p);
   const r = await query(p, "one-key");
@@ -413,7 +418,7 @@ console.log("\nF. the one-key shortcuts");
   chk(r[0] && r[0].title === "Turn off the one-key shortcuts" && pr.preferences.singleKeyShortcutsOff === true, "\"one-key\" offers to turn them off, and does", JSON.stringify(r.slice(0, 1).map((y) => y.title)));
   await p.keyboard.press("Slash");
   await p.waitForTimeout(200);
-  chk(!(await p.evaluate(() => !!document.getElementById("site-search")?.open)), "then \"/\" no longer opens it");
+  chk(!(await p.evaluate(() => !!document.getElementById("site-search")?.open || !!document.getElementById("picture-menu")?.open)), "then \"/\" no longer opens it");
   await p.keyboard.press("Control+KeyK");
   await p.waitForTimeout(200);
   chk(await p.evaluate(() => !!document.getElementById("site-search")?.open), "and Ctrl+K still does");
@@ -471,8 +476,9 @@ console.log("\nH. keyboard and screen reader");
 {
   const { p, ctx } = await fresh();
   await p.goto(B + "/privacy/", { waitUntil: "load" });
-  await p.focus("#header-search");
-  await p.keyboard.press("Enter");
+  /* Ctrl K from your picture, the header's one tool since release 200. */
+  await p.focus("#section-button-you");
+  await p.keyboard.press("Control+KeyK");
   await p.waitForTimeout(200);
   await commandsIn(p);
   await p.fill(".site-search__input", "");
@@ -498,7 +504,7 @@ console.log("\nH. keyboard and screen reader");
   await p.keyboard.press("Enter");
   await p.waitForTimeout(300);
   const after = await p.evaluate(() => ({ focus: document.activeElement && document.activeElement.id, open: document.getElementById("site-search").open }));
-  chk(!after.open && after.focus === "header-search", "Enter applies it, and focus goes back to what opened Search", JSON.stringify(after));
+  chk(!after.open && after.focus === "section-button-you", "Enter applies it, and focus goes back to what opened Search", JSON.stringify(after));
   const t = await toastNow(p);
   chk(t.role === "status" && t.undo && t.undo.type === "button", "the toast is a status, and its Undo a button", JSON.stringify(t));
   /* The Undo button can be reached and pressed from the keyboard. */

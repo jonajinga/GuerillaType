@@ -351,7 +351,15 @@ async function measure(task) {
     let depth = 0;
     for (const step of task.steps || []) {
       if (step.run) await typeTheTest(page);
-      else { await press(page, task, step.press); await page.waitForSelector(step.opens, { state: "visible", timeout: 8000 }); depth++; }
+      else {
+        /* A key (Ctrl K for search) where `key` is set, else a press. A
+           step that `closes` what was opened before it (All settings in
+           your picture's menu closes the window and the menu as Settings
+           opens over the page) stands that many levels higher. */
+        if (step.key) await page.keyboard.press(step.key); else await press(page, task, step.press);
+        await page.waitForSelector(step.opens, { state: "visible", timeout: 8000 });
+        depth += 1 - (step.closes || 0);
+      }
       await quiet(200);
     }
     await page.evaluate(scrollThrough, task.scope || null);

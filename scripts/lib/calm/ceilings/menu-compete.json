@@ -2,7 +2,7 @@
   "page": "/menu/compete/",
   "final": false,
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 39, "first": 20, "screens": 1, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 109, "first": 45, "screens": 1 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 37, "first": 17, "screens": 1, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 107, "first": 42, "screens": 1 }
   }
 }

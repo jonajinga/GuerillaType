@@ -3,7 +3,7 @@
      opens the list of every mode (release 193), the lengths for the mode with
      a custom value, and one Options button that holds punctuation,
      numbers, the word list, the rules, the modifiers, and what else
-     sets up a test (Auto-advance, Tape, Pin); then Restart and sound.
+     sets up a test (Auto-advance, Tape, Pin); then Restart.
      There is no More menu (release 80, plans/boards.md): what it held
      went where it belongs. Every target is 44 px. The lengths are
      radio groups whose arrow keys move inside them, so a keyboard
@@ -329,16 +329,10 @@
           before a run there is nothing to restart, and a new text is
           one tap on the mode. -#}
       <button type="button" class="test-bar__btn test-bar__restart" id="tt-restart" onclick="window.ttRestart && window.ttRestart()" aria-label="Restart the test" data-tip="Restart">{% inlineSvg "rotate-ccw" %}</button>
-      {#- Sound, always in reach (release 80, H.5): one button, in a
-          phone's header and beside Restart on a computer. While a
-          background sound is chosen (html[data-bg-sound], which the head
-          sets from tt:bg before anything is drawn, so it never arrives
-          late) it is that sound's button (bg-sound-ui.js;
-          notes/reading-features-plan.md, part C), which plays and pauses
-          it; otherwise it is the Sound switch the menu has
-          (util/sound-switch.js; nav.js works every [data-sound-switch]),
-          every sound on or off. -#}
-      <button type="button" class="test-bar__btn test-bar__bg" id="tt-bg-btn" data-bg-control aria-label="Background sound" aria-pressed="false" data-tip="Background sound"><span class="bg-btn__icon bg-btn__icon--on">{% inlineSvg "volume-2" %}</span><span class="bg-btn__icon bg-btn__icon--off">{% inlineSvg "volume-x" %}</span></button>
-      <button type="button" class="test-bar__btn test-bar__sound" id="tt-sound" data-sound-switch aria-label="Sound" aria-pressed="false" data-tip="Sound"><span class="bg-btn__icon bg-btn__icon--on">{% inlineSvg "volume-2" %}</span><span class="bg-btn__icon bg-btn__icon--off">{% inlineSvg "volume-x" %}</span></button>
+      {#- Sound was here, beside Restart, from release 80 (H.5) to release
+          200, when it moved into your picture's menu with everything the
+          sound icon held (partials/nav/picture-menu.njk, the Sound
+          window). The run's own line keeps its pair while a run goes
+          (typing-shell.njk, .tt-live-acts). -#}
     </div>
   </div>

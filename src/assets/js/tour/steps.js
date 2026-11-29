@@ -116,9 +116,9 @@ export const STEPS = Object.freeze([
   {
     id: "search",
     path: "/settings/",
-    targets: ["#header-search"],
-    title: "Search",
-    text: "Search finds any page, text or setting by name. Ctrl K opens it on any page.",
+    targets: ["#section-button-you"],
+    title: "Your menu",
+    text: "Your picture opens your menu: search, Settings, Sound and what is yours. Search finds any page, text or setting by name; press / or Ctrl K on any page.",
     guide: "search",
   },
   {

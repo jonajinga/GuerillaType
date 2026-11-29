@@ -1395,7 +1395,7 @@ const SOUND = {
       controls: {
         "pref-bgSound": {
           label: "Background sound",
-          hint: "A steady sound under your typing and reading. It never starts by itself: press Play here, or the sound button beside the text. Once it plays, it goes on from page to page; Firefox and Safari wait for your first key, click or tap on each new page. The sounds made in your browser download nothing and work offline. A recording downloads from this site the first time you play it.",
+          hint: "A steady sound under your typing and reading. It never starts by itself: press Play here, or in Sound in your picture's menu. Once it plays, it goes on from page to page; Firefox and Safari wait for your first key, click or tap on each new page. The sounds made in your browser download nothing and work offline. A recording downloads from this site the first time you play it.",
           guide: "sound-settings",
           oldNames: [],
           choices: [

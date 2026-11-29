@@ -165,10 +165,10 @@ try {
     dates: document.getElementById("site-header").hasAttribute("data-inbox-dates"),
     links: document.querySelectorAll('a[href="/inbox/"]').length,
     you: document.getElementById("section-button-you").getAttribute("aria-label"),
-    menu: document.getElementById("header-menu").getAttribute("aria-label"),
+    menu: document.getElementById("picture-menu").getAttribute("aria-label"),
   }));
   chk(menus.marks === 0 && !menus.dates && menus.links === 0, "no dot, count, inbox line or Inbox link anywhere in the menus", JSON.stringify(menus));
-  chk(menus.you === "You" && menus.menu === "Menu", "You and Menu keep their plain names", `${menus.you} / ${menus.menu}`);
+  chk(menus.you === "You" && menus.menu === "You", "your picture and its menu keep their plain name, You", `${menus.you} / ${menus.menu}`);
   const after = await profileOf(page);
   const { inboxReadAt: _gone, ...rest } = before || {};
   chk(after && !("inboxReadAt" in after), "the read mark the profile kept for the inbox is removed on load", after && after.inboxReadAt);

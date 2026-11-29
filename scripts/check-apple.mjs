@@ -124,7 +124,10 @@ function rules(raw) {
   const boxes = [...cls].filter((c) => /-cards?$/.test(c));
   out.B = boxes.length ? boxes.slice(0, 3).join(" ") : "";
   const sheets = [...html.matchAll(/<dialog\b[^>]*>/g)].map((m) => m[0])
-    .filter((t) => !hasClass(t, "phone-menu") && !hasClass(t, "dialog") && !["sheet", "tab-sheet", "shortcuts-overlay"].some((c) => hasClass(t, c)))
+    /* Your picture's menu and its two windows (release 200) are sheets
+       on a phone and hang from the header from 768 px, drawn by
+       navigation.css. */
+    .filter((t) => !hasClass(t, "picture-menu") && !hasClass(t, "pm-window") && !hasClass(t, "dialog") && !["sheet", "tab-sheet", "shortcuts-overlay"].some((c) => hasClass(t, c)))
     .map((t) => (attrOf(t, "class") || "(no class)").split(/\s+/)[0]);
   /* An information sheet: its title and Close in the head row. */
   for (const m of html.matchAll(/<dialog\b[^>]*class="[^"]*\binfo-sheet\b[^"]*"[^>]*>([\s\S]*?)<\/dialog>/g)) {
