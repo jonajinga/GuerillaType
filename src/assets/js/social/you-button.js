@@ -102,13 +102,14 @@ function wanted() {
      ownerPictureId: "owner:" and the id, or "owner"). */
   const pic = owner ? (mine && /^m:head:/.test(mine) ? `owner:${mine}` : "owner") : mine;
   const handle = (s && s.user && typeof s.user.handle === "string" && s.user.handle) || "";
-  /* What the picture wears from the Supply Depot (social/my-outfit.js):
-     only items the profile bought; lib/og/outfit.js skips any it does
-     not know and, at this size, all but what shows small. Read here by
-     hand, so this file loads no catalog until something is worn. */
+  /* What the picture wears from the Supply Depot (social/my-outfit.js),
+     which kept only items the profile holds when it was saved: bought,
+     traded in or earned (release 196: a sale back takes the item off at
+     once, on every device the outfit reaches). lib/og/outfit.js skips any
+     it does not know and, at this size, all but what shows small. Read
+     here by hand, so this file loads no catalog until something is worn. */
   const prefs = (p && p.preferences) || {};
-  const bought = p && p.depot && p.depot.bought && typeof p.depot.bought === "object" ? p.depot.bought : {};
-  const worn = owner ? [] : (Array.isArray(prefs.outfit) ? prefs.outfit : []).filter((id) => typeof id === "string" && Object.prototype.hasOwnProperty.call(bought, id));
+  const worn = owner ? [] : (Array.isArray(prefs.outfit) ? prefs.outfit : []).filter((id) => typeof id === "string" && /^[a-z0-9-]{1,64}$/.test(id));
   return { profile: (isStored && p && p.id) || "", pic, handle, worn };
 }
 
@@ -120,8 +121,9 @@ async function draw(id, worn = []) {
   const p = parseServedPicture(id);
   if (!p) return null;
   if (p.kind === "mark" && worn.length) {
-    const { outfitSvg } = await import("../og/outfit.js");
-    return { t: "svg", v: outfitSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, worn, size: 28, seed: "youo" }) };
+    /* Only the worn items' drawings load (lib/og/outfit-lazy.js). */
+    const { outfitSvgLazy } = await import("../og/outfit-lazy.js");
+    return { t: "svg", v: await outfitSvgLazy({ cut: p.cut, face: p.face, band: p.band, who: p.who, worn, size: 28, seed: "youo" }) };
   }
   if (p.kind === "owner") return { t: "svg", v: ownerSvg({ size: 28, idSeed: "you-", base: p.base }) };
   if (p.kind === "mark") return { t: "svg", v: markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 28, idSeed: "you-" }) };

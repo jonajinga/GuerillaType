@@ -116,9 +116,10 @@ const ORANG_FACE = [
 /* Small and soft: a paper almond in the dark hollow under the brow,
    the lid resting a little low, the back corner drooping. */
 const ORANG_EYES = [
-  { cx: 376, cy: 152, w: 19.5, ht: 6.2, hb: 5, r: 3.4, ground: "ink", lid: 0.2, tilt: -5, stroke: 3.8, lidLine: 2.4 },
-  /* the far eye, past the bridge of the nose */
-  { cx: 393, cy: 151.4, w: 8.4, ht: 5.4, hb: 4.4, r: 2.4, ground: "ink", lid: 0.2, tilt: -2, stroke: 3, lidLine: 2 },
+  { cx: 365.48, cy: 152, w: 14.4, ht: 4.58, hb: 3.69, r: 2.51, ground: "ink", lid: 0.2, tilt: -5, stroke: 3.2, lidLine: 2.2 },
+  /* the second eye (L2, approved November 28, 2026): beside the first,
+     an eye's width apart on the same line, the left a little smaller */
+  { cx: 390, cy: 151.8, w: 15.75, ht: 5.01, hb: 4.04, r: 2.75, ground: "ink", lid: 0.2, tilt: -5, stroke: 3.4, lidLine: 2.3 },
 ];
 
 export const ORANGUTANS = {
@@ -165,8 +166,8 @@ CHARACTERS.chimpanzee = {
   /* In the pale mask: an ink rim whose heavy top is the upper lid, a fold
      above it, a small dark iris with a glint. */
   eyes: [
-    { cx: 374, cy: 155, w: 15.5, ht: 4.8, hb: 4, r: 3, ground: "paper", tilt: -4, stroke: 3.6, crease: true },
-    { cx: 389.6, cy: 154.4, w: 7, ht: 4.4, hb: 3.6, r: 2.2, ground: "paper", tilt: -2, stroke: 2.8, rim: 0.6 },
+    { cx: 362.76, cy: 154.8, w: 13.28, ht: 4.11, hb: 3.43, r: 2.57, ground: "paper", tilt: -4, stroke: 3.2, crease: true },
+    { cx: 387.4, cy: 154.6, w: 14.4, ht: 4.46, hb: 3.72, r: 2.79, ground: "paper", tilt: -4, stroke: 3.4 },
   ],
 };
 
@@ -204,8 +205,8 @@ const mandrill = (color) => ({
   accents: color,
   eyeAt: [-14, -4, 1], mouthAt: [4, -6, 0.64, -9],
   eyes: [
-    { cx: 375, cy: 151, w: 17, ht: 5, hb: 4.2, r: 2.9, ground: "ink", tilt: -3, stroke: 3.6, lidLine: 2.3 },
-    { cx: 395.5, cy: 150, w: 8, ht: 4.6, hb: 3.8, r: 2.1, ground: "ink", tilt: 4, stroke: 2.8, lidLine: 1.9 },
+    { cx: 367.31, cy: 150.8, w: 13.73, ht: 4.04, hb: 3.39, r: 2.34, ground: "ink", tilt: -3, stroke: 3.2, lidLine: 2.1 },
+    { cx: 391.5, cy: 150.6, w: 14.85, ht: 4.37, hb: 3.67, r: 2.53, ground: "ink", tilt: -3, stroke: 3.4, lidLine: 2.2 },
   ],
 });
 CHARACTERS.mandrill = mandrill(false);

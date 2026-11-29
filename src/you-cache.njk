@@ -97,4 +97,5 @@
   {%- if site.accounts.enabled %}{% set cacheHelp = cacheHelp.concat([["Your devices", "Signed in, what you own and what you wear reach your other devices with your profile."], ["Your flag and codename", "While you wear a country flag, a small flag shows beside your codename wherever it is shown. Turn off Show my flag beside my codename, here in the Cache, to show none."]]) %}{% endif %}
   {{ you.help("cache-help", "How outfitting works", cacheHelp, "cache-about", "guerillacoin") }}
 </div>
+{% include "partials/you/item-sheet.njk" %}
 <script type="module" src="/assets/js/pages/cache-page.js?v={{ cssVersion }}"></script>

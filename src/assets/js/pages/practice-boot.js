@@ -430,6 +430,56 @@ function bestPictureHtml() {
   if (p.kind === "mark") return `<span class="results__you" data-pic="mark">${markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 32, rank, idSeed: "best-" })}</span>`;
   return `<span class="results__you" data-pic="bg" data-pic-id="${htmlEscape(p.id)}"></span>`;
 }
+/* The Supply Depot's cursor and personal best effect (release 195): read
+   straight from the outfit you chose (preferences.outfit), so the page
+   loads the Depot's catalog never, and an item's own drawing only while it
+   is worn (lib/og/outfit-lazy.js, lib/og/item-views.js). */
+const wornOf = (prefs, kind) => ((prefs && Array.isArray(prefs.outfit) ? prefs.outfit : []).find((id) => typeof id === "string" && id.startsWith(`${kind}-`)) || "");
+/* The cursor's image takes the theme's light or dark colors, so it is
+   drawn again when the theme changes (watchCursorInks sees that). */
+let depotCursorWatch = null;
+function paintDepotCursor(stage, prefs) {
+  if (!stage) return;
+  const id = wornOf(prefs, "cursor");
+  if (!id) {
+    if (stage.hasAttribute("data-depot-cursor")) { stage.removeAttribute("data-depot-cursor"); stage.removeAttribute("data-depot-cursor-behind"); stage.style.removeProperty("--tt-cursor-img"); delete stage.dataset.depotCursorKey; }
+    if (depotCursorWatch) { depotCursorWatch(); depotCursorWatch = null; }
+    return;
+  }
+  const dark = /dark/.test(getComputedStyle(stage).colorScheme || "");
+  const key = `${id}${dark ? ":dark" : ""}`;
+  if (!depotCursorWatch) depotCursorWatch = watchCursorInks(stage, () => { paintDepotCursor(stage, (getActive() || {}).preferences); return cursorLook((getActive() || {}).preferences || {}, settings); });
+  if (stage.dataset.depotCursorKey === key) return;
+  stage.dataset.depotCursorKey = key;
+  Promise.all([import("../og/outfit-lazy.js"), import("../og/item-views.js")]).then(async ([lazy, views]) => {
+    await lazy.loadDepotItems([id]);
+    const art = lazy.depotItemArt(id);
+    if (!art || art.kind !== "cursor" || stage.dataset.depotCursorKey !== key) return;
+    stage.style.setProperty("--tt-cursor-img", views.cursorDataUrl(art, { seed: "tc", dark }));
+    stage.setAttribute("data-depot-cursor", id);
+    if (art.behind) stage.setAttribute("data-depot-cursor-behind", ""); else stage.removeAttribute("data-depot-cursor-behind");
+  }).catch(() => {});
+}
+/* A new personal best plays the effect you wear once over the card, then
+   holds its still frame; a card drawn again for the same run, or a device
+   that asks for less motion, shows only the still frame. */
+function paintBestEffect(r) {
+  const id = wornOf((getActive() || {}).preferences, "effect");
+  if (!id || !resultsEl) return;
+  Promise.all([import("../og/outfit-lazy.js"), import("../og/item-views.js")]).then(async ([lazy, views]) => {
+    await lazy.loadDepotItems([id]);
+    const art = lazy.depotItemArt(id);
+    const head = resultsEl.querySelector(".results__head");
+    if (!art || art.kind !== "effect" || !head || head.querySelector(".results__fx")) return;
+    const play = !r._fxPlayed && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    r._fxPlayed = true;
+    const el = document.createElement("span");
+    el.className = "results__fx";
+    el.setAttribute("aria-hidden", "true");
+    el.innerHTML = views.effectSvg(art, { width: 240, seed: "fx", play, withCss: true });
+    head.appendChild(el);
+  }).catch(() => {});
+}
 function fillBestPicture(card) {
   const el = resultsEl && resultsEl.querySelector('.results__you[data-pic="bg"][data-pic-id]:not([style])');
   if (!el) return;
@@ -674,6 +724,7 @@ function applyLookPrefs() {
      out again whenever the theme or a picture changes the colors. */
   const cursor = cursorLook(prefs, settings);
   applyCursorLook(stage, cursor);
+  paintDepotCursor(stage, prefs);
   if (!cursorWatch && needsInks(cursor)) cursorWatch = watchCursorInks(stage, () => cursorLook(prefs, settings));
   /* Finished words (engine/word-effects.js): its name on the stage, for
      CSS. The test's own renderer is told by quickChanged. */
@@ -6005,6 +6056,7 @@ function renderResults(r) {
   }
   layoutCard();
   fillBestPicture(resultsEl._card);
+  if (meta.newBest) paintBestEffect(r);
   if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
   else if (qualify) qualify.decorate(resultsEl, r, { stopped: !!(engine && engine._stopped), setup: qualifySetup() });
   paintPercentile(r);

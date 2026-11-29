@@ -36,11 +36,10 @@ export const GRADES = Object.freeze(["standard", "rare", "unique", "revolutionar
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 
-/* May this item change hands? It must be in the catalog, and it is never
-   the owner's beret (CLAUDE.md: the owner's alone, never chosen or sent
-   by anyone else), whatever it is called. */
+/* May this item change hands? It must be in the catalog (the berets
+   included, since the owner's answer C2 of November 24, 2026). */
 export function tradable(id) {
-  if (typeof id !== "string" || /beret/i.test(id)) return false;
+  if (typeof id !== "string") return false;
   const it = itemById(id);
   return !!it && !neverSold(it);
 }
@@ -123,15 +122,17 @@ export const sinceImport = (importedAt) => dayBefore(String(importedAt).slice(0,
 
 /* The one import (plans/boards.md, "The Trading Post"): what this
    browser counted, as release 153 counts it, taken once and trusted
-   once. `bought` is profile.depot.bought (ids with { at }); `earned` the
+   once. `bought` is each item held from a purchase (ids with { at });
+   `sold` each sale back ({ item, at }); `earned` the
    mission and campaign ids the ledger counts (counted now and banked);
    `drops` profile.depot.drops. The service keeps:
      items    each item in the catalog sold in the Depot (Standard
-              grade), never the beret, with when it was bought (no later
+              grade), with when it was bought (no later
               than now)
      credits  each mission id and drop that passes creditOf from
               IMPORT_FROM, at the table's reward
-     spent    the Depot's price of each item kept
+     spent    the Depot's price of each item kept, and what each sale
+              back lost
      coins    the credits less what was spent, never below zero
    so a browser can claim nothing the calendar and the catalog rule out. */
 export function importPlan(body, nowMs = Date.now()) {
@@ -153,7 +154,17 @@ export function importPlan(body, nowMs = Date.now()) {
     const c = creditOf("drop", day, { nowMs, coins: obj(d).n });
     if (c) credits.set(c.ref, c);
   }
-  const spent = items.reduce((a, x) => a + PRICES[itemById(x.id).grade], 0);
+  /* Each sale back the browser made before the import (release 196): its
+     copy cost the Depot's price and gave back half, rounded down, so each
+     one takes what it lost. A browser that claims a sale it did not make
+     only loses coins by it, so none is believed to give any. */
+  let lost = 0;
+  for (const x of (Array.isArray(b.sold) ? b.sold : []).slice(0, 2000)) {
+    const it = itemById(obj(x).item);
+    if (!it || PRICES[it.grade] == null) continue;
+    lost += PRICES[it.grade] - Math.floor(PRICES[it.grade] / 2);
+  }
+  const spent = items.reduce((a, x) => a + PRICES[itemById(x.id).grade], 0) + lost;
   const earned = [...credits.values()].reduce((a, c) => a + c.coins, 0);
   return { items, credits: [...credits.values()], earned, spent, coins: Math.max(0, earned - spent) };
 }

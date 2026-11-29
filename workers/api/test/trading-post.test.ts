@@ -10,7 +10,7 @@ import { call, clearAll, signIn } from "./social-helpers.js";
    seeded once from the browser's count; listings for an item or coins,
    seen by everyone or by friends only; fixed offers, one counter; the
    swap in one batch; a cooldown on items just received; a cap on open
-   listings; the beret never traded. */
+   listings; nothing outside the catalog traded. */
 
 beforeEach(clearAll);
 
@@ -54,18 +54,20 @@ describe("the one import", () => {
       earned: [...dailies(10), "daily:2099-01-01", "bonus:1", "daily:2001-01-01"],
       drops: { [day(2)]: { n: 20 }, [day(3)]: { n: 900 } },
     });
-    // 10 dailies (100) and a drop of 20, less two Standard items (100).
+    // 10 dailies (100) and a drop of 20, less two Standard items (100)
+    // and the brass frame, Unique at 400 (every grade but Revolutionary is
+    // sold): never below zero.
     expect(v.started).toBe(true);
-    expect(v.coins).toBe(20);
-    expect(v.items.map((i: any) => i.id).sort()).toEqual(["frame-rope", "neck-tags"]);
+    expect(v.coins).toBe(0);
+    expect(v.items.map((i: any) => i.id).sort()).toEqual(["frame-brass", "frame-rope", "neck-tags"]);
     const p = await env.DB.prepare("SELECT imported_at, imported_coins, imported_items FROM trade_purses WHERE user_id = ?").bind(a.u.id).first<any>();
-    expect(p.imported_coins).toBe(20);
-    expect(p.imported_items).toBe(2);
+    expect(p.imported_coins).toBe(0);
+    expect(p.imported_items).toBe(3);
     expect(typeof p.imported_at).toBe("string");
     // A second start reads nothing: the import trusted the browser once.
     const again = await start(a, { bought: { "head-cap": { at: longAgo(3) } }, earned: dailies(300) });
-    expect(again.coins).toBe(20);
-    expect(await holdings(a)).toEqual(["frame-rope", "neck-tags"]);
+    expect(again.coins).toBe(0);
+    expect(await holdings(a)).toEqual(["frame-brass", "frame-rope", "neck-tags"]);
   });
 
   it("every later credit is checked: once each, at the table's reward, and none from before the import", async () => {
@@ -265,7 +267,7 @@ describe("ownership the service checks", () => {
     expect((await offer(b, lid, { coins: 30 })).status).toBe(200);
   });
 
-  it("refuses the beret, whatever it is called", async () => {
+  it("refuses an item outside the catalog, whatever it is called", async () => {
     const a = await signIn();
     await start(a, { bought: { "owner-beret": { at: longAgo(3) }, "head-beret": { at: longAgo(3) } }, earned: dailies(5) });
     expect(await holdings(a)).toEqual([]);
@@ -281,5 +283,51 @@ describe("ownership the service checks", () => {
     const lid = (await (await listIt(x, "frame-rope", { coins: 30 })).json<any>()).mine[0].id;
     expect((await offer(a, lid, { item: "owner-beret" })).status).toBe(400);
     expect((await listIt(x, "head-cap", { item: "owner-beret" })).status).toBe(400);
+  });
+});
+
+describe("selling back (release 196)", () => {
+  it("gives half the grade's price, rounded down, once; buying again costs the full price", async () => {
+    const a = await signIn();
+    await start(a, { earned: dailies(10) });
+    await call("POST", "/trade/buy", a.h, { item: "frame-rope" });
+    expect(await coins(a)).toBe(50);
+    const r = await call("POST", "/trade/sell", a.h, { item: "frame-rope" });
+    expect(r.status).toBe(200);
+    const v = await r.json<any>();
+    expect(v.sold).toEqual({ item: "frame-rope", coins: 25 });
+    expect(v.coins).toBe(75);
+    expect(await holdings(a)).toEqual([]);
+    // Asked twice, sold once.
+    const twice = await call("POST", "/trade/sell", a.h, { item: "frame-rope" });
+    expect((await twice.json<any>()).error).toBe("not_held");
+    expect(await coins(a)).toBe(75);
+    // Buy and sell again: each loop loses coins.
+    await call("POST", "/trade/buy", a.h, { item: "frame-rope" });
+    await call("POST", "/trade/sell", a.h, { item: "frame-rope" });
+    expect(await coins(a)).toBe(50);
+  });
+
+  it("refuses an item in its cooldown from a trade, listed, offered, earned or not held", async () => {
+    const { a, b } = await traders();
+    const lid = (await (await listIt(a, "frame-rope", { coins: 30 })).json<any>()).mine[0].id;
+    expect((await (await call("POST", "/trade/sell", a.h, { item: "frame-rope" })).json<any>()).error).toBe("listed");
+    const lb = (await (await listIt(b, "neck-tags", { coins: 40 })).json<any>()).mine[0].id;
+    await offer(a, lb, { item: "head-cap" });
+    expect((await (await call("POST", "/trade/sell", a.h, { item: "head-cap" })).json<any>()).error).toBe("offered");
+    await offer(b, lid, { coins: 30 });
+    // B received the rope frame in a trade just now.
+    if ((await holdings(b)).includes("frame-rope")) {
+      expect((await (await call("POST", "/trade/sell", b.h, { item: "frame-rope" })).json<any>()).error).toBe("cooldown");
+    }
+    expect((await (await call("POST", "/trade/sell", a.h, { item: "frame-flare" })).json<any>()).error).toBe("not_sellable");
+    expect((await (await call("POST", "/trade/sell", a.h, { item: "neck-scarf" })).json<any>()).error).toBe("not_held");
+  });
+
+  it("the import counts sales back made in the browser, so they never make coins", () => {
+    const now = Date.now();
+    const plain = importPlan({ earned: dailies(20) }, now);
+    const sold = importPlan({ earned: dailies(20), sold: [{ item: "frame-rope", at: longAgo(2) }, { item: "nothing-here", at: longAgo(2) }] }, now);
+    expect(plain.coins - sold.coins).toBe(25);
   });
 });

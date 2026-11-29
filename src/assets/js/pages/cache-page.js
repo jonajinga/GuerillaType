@@ -11,10 +11,11 @@
 
 import { getActive } from "../profiles.js";
 import { itemById, ownedIds, SLOTS, MAX_GEAR, gearCount, GRADE_NAMES, SEASON_NAMES } from "../engine/depot.js";
-import { myWorn, myKits, toggleItem, saveKit, deleteKit, wearKit, onMyOutfit, codenameFlagOn, setCodenameFlag } from "../social/my-outfit.js";
+import { myWorn, myKits, toggleItem, saveKit, deleteKit, wearKit, onMyOutfit, codenameFlagOn, setCodenameFlag, myLedger } from "../social/my-outfit.js";
+import { mountItemSheet, sellBackWhereKept } from "../social/item-sheet.js";
 import { myPicture } from "../social/my-picture.js";
 import { parsePicture } from "../og/picture.js";
-import { outfitSvg } from "../og/outfit.js";
+import { itemArtSvg, outfitSvg } from "../og/outfit.js";
 import { fillDisc } from "../social/person.js";
 import { readSessionCache } from "../util/session-cache.js";
 import { htmlEscape } from "../util/dom.js";
@@ -80,14 +81,14 @@ function paint() {
     const tiles = shown.filter((id) => itemById(id).slot === grp.id).map((id) => {
       const it = itemById(id);
       const on = worn.includes(id);
-      const art = outfitSvg({ who: w.who, face: w.face, band: w.band, cut: "head", worn: [id], size: 96, seed: `ca${id}`, tight: true });
+      const art = itemArtSvg(id, { who: w.who, face: w.face, band: w.band, cut: "head", size: 96, seed: `ca${id}`, tight: true });
       const season = it.season ? `, ${SEASON_NAMES[it.season]}` : "";
       return `<li class="cache-tile" id="${htmlEscape(id)}"><button type="button" class="cache-tile__btn" data-wear="${htmlEscape(id)}" aria-pressed="${on}">`
         + `<span class="cache-tile__art" aria-hidden="true">${art}</span>`
         + `<span class="cache-tile__name">${htmlEscape(it.name)}</span>`
         + `<span class="cache-tile__grade">${mark(it.grade)}<span>${GRADE_NAMES[it.grade]}${htmlEscape(season)}</span></span>`
         + `<span class="cache-tile__state">${on ? `${icon("check")}<span>Worn</span>` : "<span>Wear</span>"}</span>`
-        + `</button></li>`;
+        + `</button><button type="button" class="cache-tile__more" data-more="${htmlEscape(id)}" aria-label="More about ${htmlEscape(it.name)}">${icon("ellipsis")}</button></li>`;
     }).join("");
     return `<section class="cache-group" aria-labelledby="cache-${grp.id}-h"><h2 class="glist__title" id="cache-${grp.id}-h">${htmlEscape(grp.name)}</h2><ul class="cache-grid">${tiles}</ul></section>`;
   }).join("");
@@ -125,7 +126,29 @@ root.addEventListener("change", (e) => {
   try { sessionStorage.setItem(KEY, slot); } catch {}
   paint();
 });
+/* More on a tile (release 196; the owner's answer B16): the item sheet,
+   "In your Cache", with Wear or Take off, and Sell back. A tile's own
+   press still wears it. */
+const ACCOUNTS = !!document.querySelector('meta[name="gt-api"]');
+let purseCoins = null;
+if (ACCOUNTS) import("../social/trade-sync.js").then((m) => { const v = m.keptPurse(); purseCoins = v ? v.coins : null; }).catch(() => {});
+const sheetWho = () => { const w = wearer() || { who: "gorilla", face: "original", band: "own" }; return { who: w.who, face: w.face, band: w.band, cut: "head" }; };
+const sheet = mountItemSheet({
+  art: async (id, o) => itemArtSvg(id, { ...sheetWho(), tight: true, ...o }),
+  picture: async (worn, o) => outfitSvg({ ...sheetWho(), worn, ...o }),
+  balanceNow: () => (purseCoins != null ? purseCoins : (myLedger() || { balance: 0 }).balance),
+  buyVia: async () => ({ ok: false, reason: "not-sold" }),
+  sellVia: async (it) => {
+    const r = await sellBackWhereKept(it);
+    if (ACCOUNTS) { const m = await import("../social/trade-sync.js"); const v = m.keptPurse(); purseCoins = v ? v.coins : null; }
+    return r;
+  },
+  say,
+  onChange: () => paint(),
+});
 root.addEventListener("click", (e) => {
+  const more = e.target.closest("[data-more]");
+  if (more && sheet) { sheet.ownIt(more.dataset.more); return; }
   const b = e.target.closest("[data-wear]");
   if (b) {
     const id = b.dataset.wear;
