@@ -40,7 +40,7 @@
 .next-hero__go:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 /* Drills, one plain link under the card. */
 .learn-front__more{margin:0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45;color:var(--fg-2)}
-.learn-front__link{display:flex;align-items:center;min-height:var(--tap-target);width:fit-content;font-size:var(--fs-400);font-weight:var(--fw-semibold);color:var(--fg-0);text-decoration:none}
+.learn-front__link{display:flex;align-items:center;min-height:var(--tap-target);min-width:var(--tap-target);width:fit-content;font-size:var(--fs-400);font-weight:var(--fw-semibold);color:var(--fg-0);text-decoration:none}
 .learn-front__link:hover{color:var(--fg-2)}
 .learn-front__line{display:block}
 /* On a phone the path follows the card, as the board draws it, and

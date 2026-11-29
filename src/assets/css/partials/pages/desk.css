@@ -120,6 +120,9 @@
    a word whole, so "December 2026" never breaks inside a word. */
 .desk-page .desk-tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr))}
 .desk-tiles .ap-tile{padding:var(--space-3) var(--space-4)}
+/* Release 204: the tiles' labels at the footnote size, so "Days active a
+   week" and the rest stay whole on one line now captions are 15 px. */
+.desk-tiles .ap-tile dt{font-size:var(--fs-150)}
 .desk-tiles .ap-tile__value{font-size:clamp(1.25rem, .9rem + .7vw, 1.75rem);overflow-wrap:normal;word-break:normal}
 .desk-post-form{display:grid;gap:var(--space-5)}
 .desk-block{display:grid;gap:var(--space-4);min-width:0}

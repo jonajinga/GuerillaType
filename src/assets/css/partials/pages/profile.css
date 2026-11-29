@@ -252,7 +252,7 @@ html[data-age13="no"] .signin-under{display:flex}
 /* The kinds drawn in their own box (release 195; lib/og/item-views.js). */
 .depot-card__art .item-bg{border-radius:var(--radius-sm, 6px)}
 .item-cursor-line{display:inline-flex;align-items:flex-end;font-family:var(--font-mono);font-size:calc(var(--cursor-h, 48px) * .62);line-height:1;color:var(--fg-1);gap:.02em}
-.depot-card__how{font-size:var(--text-sm, .875rem);color:var(--fg-2)}
+.depot-card__how{font-size:var(--fs-200);color:var(--fg-2)}
 .depot-card__art,.cache-tile__art{display:block;width:112px;height:112px;line-height:0}
 .depot-card__art svg,.cache-tile__art svg{width:100%;height:100%}
 .depot-card__name{font-weight:var(--fw-medium);color:var(--fg-0);line-height:1.3}

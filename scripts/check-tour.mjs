@@ -10,8 +10,8 @@
         are left out of a build without them.
    Browser (BASE_URL), in the build that is served, at 390x844 and at
    1440x900:
-     B. The guide offers Take the tour near its top, and Learn's Lessons
-        group has a Take the tour row (release 120 moved it there).
+     B. The guide offers Take the tour as a row at its top, and Settings
+        and Learn do not (release 204).
      C. From the guide's link, Next walks every step on its own page: the
         card is a non-modal dialog with the step's heading, focus moves
         to it, its buttons are at least 44 px, its target is on the page
@@ -121,15 +121,18 @@ if (B) {
     chk(!!link && link.text === "Take the tour" && link.href === "/?tour" && link.early, `the guide offers Take the tour in its first section (${at})`, JSON.stringify(link));
     {
       const q = await ctx.newPage();
-      /* At the foot of Settings since 22 November 2026 (the owner),
-         no longer in Learn. */
+      /* Release 204 (the owner, November 28, 2026): the tour left the
+         foot of Settings. It is a row at the top of the Field Manual.
+         The phone menu it was to join went with release 200. */
       await q.goto(B + "/settings/", { waitUntil: "load" });
-      const row = await q.evaluate(() => {
-        const rows = [...document.querySelectorAll("#start-here .glist__row")];
-        const last = rows[rows.length - 1];
-        return last ? [last.querySelector(".glist__label")?.textContent.trim(), last.getAttribute("href"), last.hasAttribute("data-tour-start")] : null;
+      const inSettings = await q.evaluate(() => !!document.querySelector("main a[data-tour-start], main a[href='/?tour']"));
+      chk(!inSettings, `Settings no longer offers the tour (${at})`, String(inSettings));
+      const top = await p.evaluate(() => {
+        const a = document.querySelector("main a[data-tour-start]");
+        const first = document.querySelector("main .guide-search");
+        return a && first ? { row: a.classList.contains("glist__row"), above: a.getBoundingClientRect().top < first.getBoundingClientRect().top } : null;
       });
-      chk(!!row && row[0] === "Take the tour" && row[1] === "/?tour" && row[2], `Settings ends with Take the tour (${at})`, JSON.stringify(row));
+      chk(!!top && top.row && top.above, `the tour is a row at the top of the Field Manual, above its search (${at})`, JSON.stringify(top));
       await q.goto(B + "/menu/learn/", { waitUntil: "load" });
       const inLearn = await q.evaluate(() => [...document.querySelectorAll("main a")].some((a) => a.getAttribute("href") === "/?tour"));
       chk(!inLearn, `Learn no longer offers the tour (${at})`, String(inLearn));

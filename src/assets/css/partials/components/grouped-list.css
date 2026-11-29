@@ -112,4 +112,3 @@ a.glist__row:active,button.glist__row:active{background:var(--bg-3)}
 .glist--plain .glist__row{border-radius:var(--radius);padding-inline:var(--space-3)}
 .glist--plain .glist__row::before{display:none}
 .glist--plain .glist__title{padding-inline:var(--space-3)}
-

@@ -37,6 +37,16 @@ The owner's requests of November 29, 2026.
 - The owner's account uses the same picture as everyone else. The account service no longer sends the beret ("owner") for OWNER_ACCOUNT anywhere (People, the feed, the Field Post, groups, books together, partners, the public page, the leaderboards); the owner's own pages show the picture the owner chose with what it wears from the Supply Depot, and the picture nudge on the results card. The welcome dispatch's P.S. shows the owner's own picture where the new account may see it. ownerPictureId and the owner's line on /you/picture/ are gone; parseServedPicture and ownerSvg still draw an "owner" id cached before this. `owner: true` in /auth/me stays.
 - The owner's Desk row in the menu is a Desk section of its own after Gear, titled Desk, with Today (/desk/) and Messages (/desk/#messages, with the count of new messages). It was a copy of the Dispatches row in Yours that read "Desk" beside a second "Dispatches". The section page /menu/you/ keeps its Desk row.
 
+## Release 204: Standard text sizes, more contrast, finer icons (2026-11-29)
+
+The owner approved the design of November 28, 2026 ("go with all Apple's scale and iOS text size followed, contrast as drawn, icons 1.75"), and asked that the default Light and Dark be the high-contrast look.
+
+- Type scale: tokens.css takes Apple's sizes (11 caption 2, 12, 13, 15, 16, 17 body, 20, 22, 28, 34); --fs-50 is new for ticks and counts. On iOS the root takes the system body size, so Text Size scales the site.
+- Light and Dark: muted text is nearly the body color, rule-soft and rule show, and quiet buttons have a solid fill.
+- Every .icon is drawn at stroke 1.75.
+- Decorative arrows are gone from labels; a link to another site gets a small external-link icon.
+- Take the tour is a row at the top of the Field Manual, no longer at the foot of Settings. The phone menu it was to sit in beside the Field Manual went with release 200 (your picture's menu), so it has no row there.
+- The type scale reaches every page through the --fs tokens, the picture menu, the Supply Depot, Quarters, Friends and Discover among them.
 ## Release 203: Friends, Discover and open duels (2026-11-29)
 
 - Accounts only. Friends opens on your friends (picture, rank, a line from what they shared, Duel; Send a phrase and More from 900 px), with Friends, Activity and Requests as a segmented control. Following, Followers and Blocked are rows at its foot that open People's lists; People stays as it was.

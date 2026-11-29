@@ -44,7 +44,7 @@ export async function renderCharacterTableD3(host, keys) {
       <button type="button" class="chart-table__sort" data-sort="errorRate" data-tip="Hardest first.">By error rate</button>
       <button type="button" class="chart-table__sort" data-sort="avgMs" data-tip="Slowest first.">By speed</button>
       <button type="button" class="chart-table__sort" data-sort="n" data-tip="Most-typed first.">By samples</button>
-      <button type="button" class="chart-table__sort" data-sort="char" data-tip="Alphabetical.">A → Z</button>
+      <button type="button" class="chart-table__sort" data-sort="char" data-tip="Alphabetical.">A to Z</button>
     </div>
     <div class="chart-table__scroll">
       <table class="chart-table">

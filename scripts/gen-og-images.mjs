@@ -232,7 +232,8 @@ const cacheFileFor = new Map();
 if (CACHE) {
   const h = createHash("sha256");
   const files = [
-    ...readdirSync(join(ROOT, "lib", "og")).map((f) => join(ROOT, "lib", "og", f)),
+    /* Recursive: lib/og/depot-items/ (release 195) is a folder of its own. */
+    ...readdirSync(join(ROOT, "lib", "og"), { recursive: true }).map((f) => join(ROOT, "lib", "og", f)).filter((f) => statSync(f).isFile()),
     join(__dirname, "lib", "og-worker.mjs"),
     ...readdirSync(join(ROOT, "src", "assets", "fonts", "og")).map((f) => join(ROOT, "src", "assets", "fonts", "og", f)),
   ].sort();
