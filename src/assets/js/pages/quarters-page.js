@@ -191,14 +191,14 @@ function paint() {
   q("[data-quarters-step]").textContent = step ? `Step ${st.n} of 5: ${stepName(kind, st.n)}` : "Your tent goes up after your first run";
   q("[data-quarters-balance]").textContent = `${n(l.balance)} GuerillaCoin`;
 
-  /* Under the outside: the Kind, the step's style and the Supply Depot. */
+  /* Under the outside: the Kind and the step's style. The Supply Depot
+     is a link in each place's choices, and a row in List view. */
   const style = step ? styleOf(p, step) : null;
   const tools = [];
   if (step) {
     tools.push(`<button type="button" class="btn btn--small" data-opens="quarters-look" data-look="kind" aria-haspopup="dialog" data-spot="kind">Kind: ${htmlEscape(kind.name)}</button>`);
     if (kind.id === "field" && STYLE_LIST.some((x) => x.step === step)) tools.push(`<button type="button" class="btn btn--small" data-opens="quarters-look" data-look="style" aria-haspopup="dialog" data-spot="style">Style: ${htmlEscape(style ? style.name : "As built")}</button>`);
   }
-  tools.push(`<a class="btn btn--small" href="/you/depot/#quarters">Supply Depot</a>`);
   redraw(q("[data-quarters-tools]"), tools.join(""));
 
   /* The next step: its coins and its practice, one row each, and Build,
