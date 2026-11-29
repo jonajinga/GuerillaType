@@ -54,6 +54,10 @@ The owner said yes on November 29, 2026: "capture everything" ([plans/dialogue.m
 
 4,887 quotes from 1,487 works; 831 of the 1,579 books have none. The owner said yes on November 29, 2026: "be exhaustive and do not limit number of quotes from each book." Every book and story is read for every line that meets the rules of November 8 (notes/quotes.md: quality first, 10 to 60 words, standing alone, worth typing, no near duplicates, nothing after 1930, no crude lines), with no cap for each book. A script finds the candidates, every one is reviewed against the rules, each keeps its reader link, in batches of a few hundred books, a release each. With no cap, the random quote picks a work first and then a quote from it, so a long book never fills the test. After the library pages.
 
+## Held: the owner's plan of November 29, 2026 (do not build)
+
+A plan the owner decided on November 29, 2026 is recorded on the owner's private progress page, not here, because it needs a change to the rules in CLAUDE.md first. Do not build it, or write it into the repository, until the owner says so in their own words.
+
 ## Next: a picture's gear never covers the words under it (29 November 2026)
 
 The owner, November 29, 2026, with a screenshot: under a picture wearing the rank patch and the dog tags, the name line ("Female gorilla, or…") is covered by the gear that hangs below the disc. Wherever a picture is drawn above or beside words (Your picture's preview and its name, the menu card, You's head, a public profile, the Depot's try-on, the results card's who-typed-it), give the picture the room its gear can reach below and beside the disc (the outfit's own bounds, lib/og/outfit.js), so nothing it wears overlaps text, at 320, 390 and 1440 px. A gate checks that no worn item's box crosses the box of the text next to it, for every neck and back item on every head. With 205's neck placement (centered under the jaw) and 208's neckShift, check the dog tags in particular. Small; with the repairs or right after.
