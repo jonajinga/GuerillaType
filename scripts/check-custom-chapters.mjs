@@ -261,7 +261,14 @@ page.on("pageerror", (e) => pageErrors.push(String(e).slice(0, 200)));
    the More menu above the text held it before): open Options, press
    it, and close Options again. */
 async function pressAuto() {
-  await openOptions(page);
+  /* Options answers once the practice page's script has wired it; a
+     press before that opens nothing, so wait for the test to be ready
+     and press again until the switch is in view. */
+  await page.waitForFunction(() => window.__tt && document.querySelector("#tt-text .tt-char"), null, { timeout: 20000 }).catch(() => {});
+  for (let i = 0; i < 5; i++) {
+    await openOptions(page);
+    if (await page.waitForSelector("#tt-autoadvance", { state: "visible", timeout: 2000 }).then(() => true).catch(() => false)) break;
+  }
   await page.click("#tt-autoadvance");
   await page.waitForTimeout(50);
   await page.evaluate(() => {
@@ -543,7 +550,7 @@ eq(await surfaceText(), CH2.slice(0, 6).join(" "), "E. …from its first charact
 // ═══════════════════════════ F. the card, and the way back
 console.log("\n## F. With the switch off, the card and its ‘Back to chapter list’");
 await page.goto(`${B}/practice/?book=custom:${id}&ch=1&page=0`, { waitUntil: "domcontentloaded" });
-await page.waitForSelector("#tt-autoadvance", { state: "attached", timeout: 20000 }).catch(() => null);
+await need("#tt-text .tt-char", "F. chapter two rendered a typing surface");
 chk(await autoOffered(), "F. the Auto switch is on the reader page");
 await pressAuto();
 eq(await page.getAttribute("#tt-autoadvance", "aria-checked"), "false", "F. switched off again");

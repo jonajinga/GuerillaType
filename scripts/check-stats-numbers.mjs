@@ -6,8 +6,9 @@
         rate and press time on the heatmap, in Slowest keys, in the
         character report and in the keystroke count, rounded, and the
         adaptive model keeps a key's rate when it reaches its cap (B1).
-     B. The Streak tile and the line beside Stats in the menu show the
-        streak as of today, so one that ended shows 0 (B2).
+     B. The Streak tile and the line beside Stats on Everything in You
+        (/menu/you/) show the streak as of today, so one that ended shows
+        0 (B2).
      C. The calendar is one tab stop; the arrow keys move between days,
         Home and End go to the ends, Enter or Space opens a day, a click
         still does, and each square is named by its date, runs and
@@ -108,6 +109,19 @@ async function blockD3(on) {
   if (!on && blocked) { await p.unroute("**/assets/vendor/d3-*/**"); blocked = false; }
 }
 
+/* The line beside Stats ("9-day streak, level 4, best 64 wpm"): since
+   release 200 your picture's menu is a list of names alone, and the line
+   is on Everything in You (/menu/you/, partials/menu/rows.njk, painted
+   by nav.js from this browser's profile), read in a second tab. */
+async function menuLine() {
+  const q = await ctx.newPage();
+  await q.goto(B + "/menu/you/", { waitUntil: "load" });
+  await q.waitForFunction(() => document.querySelector("[data-you-summary]"), null, { timeout: 15000 });
+  const t = await q.evaluate(() => [...document.querySelectorAll("[data-you-summary]")].map((e) => e.textContent).join(" | "));
+  await q.close();
+  return t;
+}
+
 /* `fill(profile)` runs inside updateActive, in the page. */
 async function seed(fill, arg = null, hash = "") {
   await p.goto(B + "/stats/" + hash, { waitUntil: "domcontentloaded" });
@@ -194,10 +208,10 @@ console.log("\n## B. A streak that has ended shows 0, on the tile and in the men
     const iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
     x.lifetime = Object.assign(x.lifetime || {}, { sessions: 9, streakDays: 9, lastDay: iso, bestTestWpm: 64 });
     x.sessions = [{ id: "s_st", at: d.toISOString(), mode: "words", wpm: 64, raw: 66, acc: 97, cons: 80, chars: 200, ms: 20000 }];`;
-  const read = () => p.evaluate(() => ({
-    tile: document.querySelector('[data-tile="streak"]').textContent,
-    menu: [...document.querySelectorAll("[data-you-summary]")].map((e) => e.textContent).join(" | "),
-  }));
+  const read = async () => ({
+    tile: await p.evaluate(() => document.querySelector('[data-tile="streak"]').textContent),
+    menu: await menuLine(),
+  });
   await seed(SEED_STREAK, 6);
   let s = await read();
   chk(s.tile === "0 days", "a nine-day streak whose last day was six days ago shows 0 days", s.tile);
@@ -598,7 +612,6 @@ console.log("\n## J. Level and XP: the stored reading, and mastery worked out fr
       /* The line of explanation left the page for the guide on 13 November
          2026; an information button beside the heading opens it. */
       how: (document.querySelector('#level .info-btn[href="/guide/#xp-and-levels"]') || { getAttribute: () => "" }).getAttribute("aria-label") || "",
-      menu: [...document.querySelectorAll("[data-you-summary]")].map((e) => e.textContent).join(" | "),
       contents: document.getElementById("level").closest("[data-stats-view]").id,
     };
   });
@@ -616,6 +629,7 @@ console.log("\n## J. Level and XP: the stored reading, and mastery worked out fr
   chk(v.items.some((x) => x.startsWith(`Solid keys: ${k.letters.solid} of ${k.letters.of} letters${named}, ${k.digits.solid} of ${k.digits.of} digits, ${k.punctuation.solid} of ${k.punctuation.of} punctuation keys.`)), "solid keys, by kind and by name, as skill.js counts them", v.items.join(" | "));
   chk(v.items.some((x) => x === `Level 5 on Dvorak: 22.4 wpm, 2,600 XP. ${measured(dvorak.cur.at)}`), "the other track is listed with its level", v.items.join(" | "));
   chk(changes.length > 0 && v.head === "In the last month:" && changes.every((c) => v.items.includes(c)), "the change in the last month, hand by hand and row by row", `${v.head} ${changes[0]}`);
+  v.menu = await menuLine();
   chk(/level \d+/.test(v.menu) && v.menu.includes(`level ${t.cur.l}`), "the menu shows the level of the track used most lately", v.menu);
   const guideText = (await (await fetch(B + "/guide/")).text()).replace(/<[^>]+>/g, " ").replace(/&#39;|&rsquo;/g, "'").replace(/\s+/g, " ");
   chk(/^About levels and XP$/.test(v.how) && /Every word list/.test(guideText) && /Spaces between words count/.test(guideText) && /start lower again when you reach it/.test(guideText) && /Time away changes nothing/.test(guideText), "the page says little and links to the guide, which says how it works: every list counts, spaces count, and why the counts start lower after a new level");
@@ -624,7 +638,8 @@ console.log("\n## J. Level and XP: the stored reading, and mastery worked out fr
 
   await seed(`x.lifetime = Object.assign(x.lifetime || {}, { sessions: 1, bestTestWpm: 30 }); x.sessions = [{ id: "s_n", at: new Date().toISOString(), mode: "time", wpm: 30, acc: 95, chars: 100, ms: 20000 }]; x.skill = { tracks: {}, days: {}, peak: 0 };`);
   await p.waitForFunction(() => document.getElementById("level").dataset.state === "ready", null, { timeout: 15000 });
-  const none = await p.evaluate(() => ({ level: document.querySelector('#level [data-xp="level"]').textContent, line: document.querySelector('#level [data-xp="line"]').textContent, menu: [...document.querySelectorAll("[data-you-summary]")].map((e) => e.textContent).join(" | ") }));
+  const none = await p.evaluate(() => ({ level: document.querySelector('#level [data-xp="level"]').textContent, line: document.querySelector('#level [data-xp="line"]').textContent }));
+  none.menu = await menuLine();
   chk(none.level === "None yet" && /after a few runs of 30 seconds or more/.test(none.line) && !/level/.test(none.menu), "with no level yet, the section says what it needs, and the menu shows none", JSON.stringify(none));
 }
 

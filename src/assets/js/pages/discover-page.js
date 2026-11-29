@@ -101,7 +101,7 @@ export function mountDiscover() {
       h.id = `dc-${sec.id}-h`;
       h.textContent = sec.title;
       const ul = document.createElement("ul");
-      ul.className = "glist__rows plist plist--cards";
+      ul.className = "glist__rows plist plist--grid";
       for (const p of here) {
         const { li, acts } = personRow({
           handle: p.handle, pic: p.pic, rankNo: p.rankNo,

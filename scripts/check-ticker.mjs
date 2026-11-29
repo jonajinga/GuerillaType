@@ -167,7 +167,9 @@ console.log("\n## F. The rules in the code");
   const page = read("src/totals.njk");
   const at = (s) => page.indexOf(s);
   chk(/<p class="totals__ticker" data-ticker hidden><\/p>/.test(page), "the line is in the markup, empty and hidden until it has something to say, so calm measures the page as before");
-  chk(at('class="page-title__heading">Site totals') < at("data-ticker hidden") && at("data-totals-status") < at("data-ticker hidden") && at("data-ticker hidden") < at('class="seg seg--full totals__range"'), "under the title and its status, above the period (72.1 A)");
+  /* The page is Strength in Numbers since the Apple way (22 November
+     2026); its period is the Apple segmented control (ap-seg). */
+  chk(at('class="page-title__heading">') >= 0 && at("data-totals-status") >= 0 && at("totals__range") >= 0 && at('class="page-title__heading">') < at("data-ticker hidden") && at("data-totals-status") < at("data-ticker hidden") && at("data-ticker hidden") < at("totals__range"), "under the title and its status, above the period (72.1 A)");
   const css = read("src/assets/css/partials/pages/totals.css");
   const rule = (css.match(/\.totals__ticker\{[^}]*\}/) || [""])[0];
   chk(/animation:none/.test(rule) && /transition:none/.test(rule) && !/@keyframes[^{]*ticker/i.test(css), "no animation and no transition: the line never moves, with reduced motion or without", rule);

@@ -181,7 +181,9 @@ console.log("\nD. one of your texts that begins with \"/\"");
   await p.focus("#tt-input");
   await p.keyboard.press("Slash");
   await p.waitForTimeout(250);
-  const s = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, cursor: window.__tt.cursor, running: document.body.hasAttribute("data-running") }));
+  /* Search is open, or (release 200) "/" has opened your picture's menu
+     with focus in its search field, as check-search reads it. */
+  const s = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open || (!!document.getElementById("picture-menu")?.open && document.activeElement?.id === "pm-search"), cursor: window.__tt.cursor, running: document.body.hasAttribute("data-running") }));
   chk(s.open && s.cursor === 0 && !s.running, "\"/\" before the first key opens search and types nothing", JSON.stringify(s));
   await p.keyboard.press("Escape");
   await p.waitForTimeout(150);

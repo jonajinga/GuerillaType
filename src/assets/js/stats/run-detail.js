@@ -30,7 +30,7 @@ import { axisFloor } from "../util/number-look.js";
 const PAD = { l: 40, r: 40, t: 14, b: 26 };
 function sizeOf(svg) {
   const r = svg.getBoundingClientRect();
-  return { W: Math.max(300, Math.round(r.width) || 640), H: Math.max(96, Math.round(r.height) || 200) };
+  return { W: Math.max(240, Math.round(r.width) || 640), H: Math.max(80, Math.round(r.height) || 200) };
 }
 
 let mounts = 0;

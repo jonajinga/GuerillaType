@@ -123,8 +123,11 @@ console.log("\nC. tabbing out of a section panel closes it");
     hidden: document.getElementById("section-panel-learn").hidden,
     expanded: document.getElementById("section-button-learn").getAttribute("aria-expanded"),
     focus: document.activeElement.id,
+    /* The section button before Learn's: Play since the owner's order of
+       release 188, which put Learn last. */
+    before: (() => { const all = [...document.querySelectorAll("[id^='section-button-']")].filter((b) => b.getClientRects().length); return (all[all.findIndex((b) => b.id === "section-button-learn") - 1] || {}).id; })(),
   }));
-  chk(st.hidden && st.expanded === "false" && st.focus === "section-button-practice", "focus leaving the section closes the panel and says so", JSON.stringify(st));
+  chk(st.hidden && st.expanded === "false" && st.focus === st.before && st.before !== undefined, "focus leaving the section closes the panel and says so", JSON.stringify(st));
   await ctx.close();
 }
 
