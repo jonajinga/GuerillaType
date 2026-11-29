@@ -34,6 +34,14 @@ For the owner, by hand: delete these branches on GitHub (the Branches page, or `
 
 The owner agreed to every recommendation on November 29, 2026 ([plans/coins.md](plans/coins.md)). Achievements pay 10 coins once each, with back pay; prices stay as they are; games, duels, races and ranked runs pay only through missions, with an equal mission when there is no account; a place on a board earns a season badge and title, never coins. C1 is release 206; C2 follows the dictionary page.
 
+## Next: a page's lede goes in its i box (29 November 2026)
+
+The owner, November 29, 2026, with the Quotes title and its line "4,887 quotes from books, poems, plays and speeches published before 1931.": "Subtext like this belongs in the i modal, that way these types of pages are kept cleaner." Every page whose title (partials/apple.njk, title macro) has a lede: the lede leaves the page and becomes the first words of the i box, a small window with that sentence (its counts still computed from the data) and the guide link under it. 16 pages have a lede and an i button; the 3 with a lede and no i button gain one. The calm ceilings of those pages go down. Small; with the ranks page.
+
+## Next: more quotes from the library (29 November 2026)
+
+4,887 quotes from 1,487 works; 831 of the 1,579 books have none. Under the owner's rules of November 8 (notes/quotes.md: quality first, stop when good ones run out, 10 to 60 words, standing alone, no near duplicates, nothing after 1930, no crude lines): a script finds each book's best candidates, every one is reviewed against the rules, two to five from each book that has none, each with its reader link; in batches of a few hundred books, a release each. After the library pages, if the owner agrees.
+
 ## Next: Word chain knows everyday words (29 November 2026)
 
 The owner, November 29, 2026: Word chain refused "eagle". Its list (src/data/quiz/chain-words.json, scripts/build-chain-words.mjs) holds only the 22,620 headwords that Dictionary mode kept, so "eagle", "giraffe", "went", "children", "mice" and "yes" are missing, and no plural or past tense is in it. Build it from every Webster 1913 headword (99,167, from src/content/dictionary/webster-1913.txt) with the site's English lists up to 50k and en-every (modern words, plurals and past tenses), still through the word filter; no made-up word forms. A gate holds about 500 everyday words (animals, foods, family words, past tenses, plurals, modern words) as accepted and a set of non-words as refused. A refused word offers the contact form with the word filled in. Check the account service's bundle still fits with the larger list (about 1.2 MB, 350 KB compressed). A fix: ahead of the ranks page.
