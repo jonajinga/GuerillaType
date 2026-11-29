@@ -442,7 +442,7 @@ function paintDepotCursor(stage, prefs) {
   if (!stage) return;
   const id = wornOf(prefs, "cursor");
   if (!id) {
-    if (stage.hasAttribute("data-depot-cursor")) { stage.removeAttribute("data-depot-cursor"); stage.removeAttribute("data-depot-cursor-behind"); stage.style.removeProperty("--tt-cursor-img"); delete stage.dataset.depotCursorKey; }
+    if (stage.hasAttribute("data-depot-cursor")) { stage.removeAttribute("data-depot-cursor"); stage.removeAttribute("data-depot-cursor-behind"); stage.style.removeProperty("--tt-cursor-img"); stage.style.removeProperty("--tt-depot-k"); stage.style.removeProperty("--tt-depot-t"); delete stage.dataset.depotCursorKey; }
     if (depotCursorWatch) { depotCursorWatch(); depotCursorWatch = null; }
     return;
   }
@@ -456,9 +456,29 @@ function paintDepotCursor(stage, prefs) {
     const art = lazy.depotItemArt(id);
     if (!art || art.kind !== "cursor" || stage.dataset.depotCursorKey !== key) return;
     stage.style.setProperty("--tt-cursor-img", views.cursorDataUrl(art, { seed: "tc", dark }));
+    fitDepotCursor(stage, views.cursorSvg(art, { seed: "tcm", height: 48 }));
     stage.setAttribute("data-depot-cursor", id);
     if (art.behind) stage.setAttribute("data-depot-cursor-behind", ""); else stage.removeAttribute("data-depot-cursor-behind");
   }).catch(() => {});
+}
+/* A drawing fills its 24 by 48 cell to its own height (the brass cursor
+   rows 9 to 39, a quill 2 to 40), so it is measured once and its cell
+   sized and moved (typing-surface.css) to make the drawing span the plain
+   line cursor's height from its top, 1.2em, or 1.05em on a phone (the owner, November 29, 2026). Without a
+   measure the CSS keeps its old size. */
+function fitDepotCursor(stage, svg) {
+  try {
+    const box = document.createElement("div");
+    box.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;width:24px;height:48px";
+    box.innerHTML = svg;
+    document.body.appendChild(box);
+    const g = box.querySelector("svg").getBBox();
+    box.remove();
+    const top = Math.max(0, g.y), bottom = Math.min(48, g.y + g.height);
+    if (!(bottom - top > 4)) return;
+    stage.style.setProperty("--tt-depot-k", (48 / (bottom - top)).toFixed(4));
+    stage.style.setProperty("--tt-depot-t", (top / 48).toFixed(4));
+  } catch { /* the CSS keeps its old size */ }
 }
 /* A new personal best plays the effect you wear once over the card, then
    holds its still frame; a card drawn again for the same run, or a device

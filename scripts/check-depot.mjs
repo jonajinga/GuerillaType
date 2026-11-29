@@ -399,15 +399,15 @@ if (B && built) {
       await p.waitForSelector(".depot-sec", { timeout: 10000 }).catch(() => {});
       await p.waitForSelector("[data-depot-me] svg", { timeout: 5000 }).catch(() => {});
       const first = await p.evaluate(() => ({
-        heads: [...document.querySelectorAll(".depot-sec__title")].map((h) => h.textContent),
-        open: document.querySelectorAll(".depot-sec[open]").length,
+        heads: [...document.querySelectorAll("[data-depot-catalog] .depot-sec__title")].map((h) => h.textContent),
+        open: document.querySelectorAll(".depot-sec[open]").length, qheads: document.querySelectorAll("[data-depot-quarters] .depot-sec__title").length,
         me: !!document.querySelector("[data-depot-me] svg[data-outfit]"),
         line: document.querySelector("[data-depot-line]").textContent,
       }));
-      chk(JSON.stringify(first.heads) === JSON.stringify(ORDER) && first.open === 0, `the Depot (${where}): a section a slot, in the board's order, each closed to start`, JSON.stringify(first));
+      chk(JSON.stringify(first.heads) === JSON.stringify(ORDER) && first.open === 0 && first.qheads > 0, `the Depot (${where}): a section a slot, in the board's order, each closed to start, and Quarters under the Gear`, JSON.stringify(first));
       chk(first.me && first.line === "Gear 0 of 4 worn. Press an item to try it on.", "your character at the top, wearing what you wear, and its one line", JSON.stringify(first));
-      for (const sum of await p.$$(".depot-sec > summary")) await sum.click();
-      await p.waitForFunction(() => [...document.querySelectorAll(".depot-row [data-art]")].every((s) => s.querySelector("svg")), null, { timeout: 15000 }).catch(() => {});
+      for (const sum of await p.$$("[data-depot-catalog] .depot-sec > summary")) await sum.click();
+      await p.waitForFunction(() => [...document.querySelectorAll("[data-depot-catalog] .depot-row [data-art]")].every((s) => s.querySelector("svg")), null, { timeout: 15000 }).catch(() => {});
       const want = await p.evaluate(async () => {
         const d = await import("/assets/js/engine/depot.js");
         const { getActive } = await import("/assets/js/profiles.js");
@@ -420,10 +420,10 @@ if (B && built) {
         const targets = [...document.querySelectorAll(".depot-page a, .depot-page button, .depot-page summary")].filter((a) => a.getClientRects().length && !a.closest("dialog")).map((a) => { const r = a.getBoundingClientRect(); return [a.textContent.trim().slice(0, 30) || a.getAttribute("aria-label"), Math.round(r.height), Math.round(r.width)]; });
         return {
           balance: document.querySelector("[data-depot-balance]").textContent,
-          cards: [...document.querySelectorAll(".depot-row .depot-item:not(.depot-item--find)")].map((c) => c.id.replace(/^item-/, "")),
-          art: [...document.querySelectorAll(".depot-row [data-art] svg")].length,
+          cards: [...document.querySelectorAll("[data-depot-catalog] .depot-row .depot-item:not(.depot-item--find)")].map((c) => c.id.replace(/^item-/, "")),
+          art: [...document.querySelectorAll("[data-depot-catalog] .depot-row [data-art] svg")].length,
           rope: (document.querySelector("#item-frame-rope[data-owned] .depot-item__price") || {}).textContent || "",
-          names: [...document.querySelectorAll(".depot-item__buy")].every((b) => { const m = /^Buy .+ for (\d+) GuerillaCoin$/.exec(b.getAttribute("aria-label")); return !!m && Number(m[1]) === price[b.dataset.buy]; }),
+          names: [...document.querySelectorAll("[data-depot-catalog] .depot-item__buy")].every((b) => { const m = /^Buy .+ for (\d+) GuerillaCoin$/.exec(b.getAttribute("aria-label")); return !!m && Number(m[1]) === price[b.dataset.buy]; }),
           find: !!document.querySelector("#depot-sec-flag .depot-row > li:first-child [data-depot-flags-open]"),
           small44: targets.filter((t) => t[1] < 44 || t[2] < 44),
           wide: document.documentElement.scrollWidth > window.innerWidth + 1,

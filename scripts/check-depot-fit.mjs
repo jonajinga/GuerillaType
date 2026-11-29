@@ -46,7 +46,9 @@
                over no more than a tenth of the face (one behind the head
                is hidden where it crosses)
      neck      at the throat: touching the head, its middle below the
-               mouth's, no shape of it centered on the mouth
+               mouth's and within 16 of x 342 (centered under the jaw,
+               the owner, November 29, 2026), no shape of it centered
+               on the mouth
      flag      on the pole beside the head: no shape of it over the face
    at the large size; and the 32 and 16 px frames and bandanas, centered.
 
@@ -64,12 +66,15 @@ const require = createRequire(import.meta.url);
 const verbose = process.argv.includes("--verbose");
 const measure = process.argv.includes("--measure");
 const TOL = 6, PAD = 4, JAW_SHARE = 0.85, CROWN = 24;
+/* A neck piece hangs centered under the jaw, near the picture's middle
+   (the owner, November 29, 2026). */
+const NECK_MID = 342, NECK_TOL = 16;
 
 const { DEPOT_ART, ANCHORS, SEED } = await import(join(ROOT, "lib/og/depot-art.js"));
 const { ITEMS: CATALOG } = await import(join(ROOT, "src/assets/js/engine/depot-catalog.js"));
 const { CHARACTER_ART } = await import(join(ROOT, "lib/og/characters.js"));
 const { markSvg } = await import(join(ROOT, "lib/og/picture.js"));
-const { drawingFor } = await import(join(ROOT, "lib/og/outfit.js"));
+const { drawingFor, neckShift } = await import(join(ROOT, "lib/og/outfit.js"));
 const { anchors: artAnchors } = await import(join(ROOT, "art/phase1/heads.mjs"));
 /* Each site head's art head (art/phase1/heads.mjs), for where the ear
    would be on a head that shows none (the orangutans). */
@@ -92,13 +97,15 @@ const SLOT_RULE = { frame: "frame", back: "back", neck: "neck", flag: "flag" };
 const ruleOf = (it) => RULE[it.group] || SLOT_RULE[it.slot] || (it.slot === "bandana" && DEPOT_ART[it.id] && DEPOT_ART[it.id].over ? "band" : "");
 const items = CATALOG.filter((it) => DEPOT_ART[it.id] && !it.country && ruleOf(it)).map((it) => ({ ...it, art: DEPOT_ART[it.id], rule: ruleOf(it) }));
 
-const placed = (a, who, seed) => {
+const placed = (a, who, seed, id = "") => {
   const sub = (s) => (s || "").split(SEED).join(seed);
   const defs = a.defs ? `<defs>${sub(a.defs)}</defs>` : "";
   if (a.byWho && a.byWho[who]) return defs + sub(drawingFor(a, who));
   const A = ANCHORS[who];
   const body = a.kind === "band" ? a.over : a.draw;
-  return defs + (a.at && A[a.at] ? `<g transform="${moveTo(AT0[a.at], A[a.at])}">${sub(body)}</g>` : sub(body));
+  const drawn = a.at && A[a.at] ? `<g transform="${moveTo(AT0[a.at], A[a.at])}">${sub(body)}</g>` : sub(body);
+  /* A neck piece as lib/og/outfit-core.js draws it: moved under the jaw. */
+  return defs + (a.layer === "neck" && id ? `<g transform="translate(${neckShift(id)} 0)">${drawn}</g>` : drawn);
 };
 
 const { chromium } = await import(join(ROOT, "scripts/lib/gate-browser.mjs"));
@@ -241,7 +248,7 @@ function judge(rule, shapes, h) {
   /* a strap crossing the chest has a box that reaches the mouth's corner,
      so a neck piece is judged by where each shape's middle sits */
   const inside = (B) => shapes.filter((b) => { const x = (b.x0 + b.x1) / 2, y = (b.y0 + b.y1) / 2; return x > B.x0 && x < B.x1 && y > B.y0 && y < B.y1; }).length;
-  if (rule === "neck") return touches(u, h.whole) && cy >= (M.y0 + M.y1) / 2 && !inside(M) ? "" : `drawn at ${box(u)}, not at the throat below the mouth ${box(M)}, or over the mouth`;
+  if (rule === "neck") return touches(u, h.whole) && cy >= (M.y0 + M.y1) / 2 && !inside(M) && Math.abs(cx - NECK_MID) <= NECK_TOL ? "" : `drawn at ${box(u)}, not at the throat below the mouth ${box(M)}, centered under the jaw (x ${NECK_MID}), or over the mouth`;
   if (rule === "flag") return cx < 360 && !hits(h.face) ? "" : `drawn at ${box(u)}, not on the pole beside the head, clear of the face ${box(h.face)}`;
   if (rule === "jaw") {
     const share = h.inkShare;
@@ -258,11 +265,11 @@ for (const it of items) {
     checked++;
     /* Glasses drawn with marked lenses (art/phase1/items.mjs, data-lens)
        are measured by their lenses, whatever their color. */
-    const frag = placed(it.art, who, "c");
+    const frag = placed(it.art, who, "c", it.id);
     const shapes = it.rule === "eyes" && /data-lens/.test(frag)
       ? await boxes(frag.replace(/data-lens=""/g, 'data-part="lens"'), { parts: ["lens"] })
       : await boxes(frag, { strokes: it.rule !== "eyes", ink: ["mustache", "beard", "jaw", "hat"].includes(it.rule) });
-    const h = it.rule === "jaw" ? { ...heads[who], inkShare: await onInkShare(heads[who].svg, placed(it.art, who, "c")) } : { ...heads[who], layer: it.art.layer };
+    const h = it.rule === "jaw" ? { ...heads[who], inkShare: await onInkShare(heads[who].svg, placed(it.art, who, "c", it.id)) } : { ...heads[who], layer: it.art.layer };
     const msg = judge(it.rule, shapes, h);
     const tag = `${it.id} on ${who}`;
     if (msg) fails.push(`${tag}: ${msg}`); else if (verbose) console.log(`ok  ${tag}`);

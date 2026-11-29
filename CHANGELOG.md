@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 208: Quarters in the Supply Depot (2026-11-29)
+
+From the owner's phone screenshots of November 29, 2026.
+
+- The Supply Depot sells everything for quarters under a Quarters heading beside Gear: Kinds, Styles, and a section a place (Trophy shelf to Yard), each a shelf of the Gear's own look with its count on sale, cards with the drawing, the name, the price or Owned, and Buy; the earned kinds and the earned style wait under See all with the achievement. A card or its Buy opens the one confirmation, with the drawing larger, the grade and the price. The "Your quarters, 75 things" row and its sheet are gone; a plain Your quarters row links to the page. pages/depot-quarters.js says what the sections hold and draws them as they open; depot-page.js draws every section with one sectionHtml. Prices come only from engine/quarters.js priceOfKey; purchases from social/my-quarters.js or, with the Trading Post holding the coins, buyQuartersHere.
+- Your quarters buys nothing but steps now. The Kind and Outside sheets show each kind or style with a small drawing (art/quarters kinds, at the person's step) and its whole name, which wraps; one not owned links to its Depot section (/you/depot/#depot-sec-q-kind), and the place sheets link to theirs. Its own confirmation dialog is gone.
+- Every card on a Depot shelf is the tallest card's height, the price and Buy pinned to the bottom.
+- Neck gear on the head cut hangs centered under the jaw (lib/og/outfit-core.js neckShift: pendants 60 units left, medals 58, the collar 26, scarves and bandoliers 18); check-depot-fit's neck rule asks for the middle within 16 of x 342.
+- A Depot cursor's drawing is measured once per wear and theme (getBBox) and sized so the drawing spans the plain line cursor's height from its top, 1.2em, or 1.05em on a phone (typing-surface.css --tt-depot-k and --tt-depot-t).
+- check-changelog's WAITING holds 201, 202 and 204 to 207.
+
 ## Release 203: Friends, Discover and open duels (2026-11-29)
 
 - Accounts only. Friends opens on your friends (picture, rank, a line from what they shared, Duel; Send a phrase and More from 900 px), with Friends, Activity and Requests as a segmented control. Following, Followers and Blocked are rows at its foot that open People's lists; People stays as it was.
