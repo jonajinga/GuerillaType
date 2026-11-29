@@ -819,7 +819,13 @@
    "pref-countPassages-name",
    "pref-countPassages",
    "privacy-page-link",
-   "privacy-kept"
+   "privacy-kept",
+   "privacy-people",
+   "privacy-discover-name",
+   "privacy-discover",
+   "privacy-open-listed-name",
+   "privacy-open-listed",
+   "privacy-people-note"
   ],
   "typing-test": [
    "typing-test",
