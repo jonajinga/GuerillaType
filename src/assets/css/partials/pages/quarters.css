@@ -28,3 +28,10 @@
 .quarters-room.u-quarters{margin:var(--space-2) auto 0;max-width:320px}
 .u-quarters .quarters-room__art{max-width:320px}
 .u-quarters .quarters-room__step{font-weight:var(--fw-regular);color:var(--fg-1);font-size:var(--fs-200)}
+/* A quarters purchase, asked once more (Your quarters and the Depot's
+   sheet). */
+.quarters-confirm__art{display:flex;justify-content:center;line-height:0;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.quarters-confirm__art:empty{display:none}
+.quarters-confirm__text{margin:var(--space-3) 0;color:var(--fg-1)}
+.quarters-confirm__actions{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.quarters-confirm__actions .btn{min-height:44px}

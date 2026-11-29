@@ -41,14 +41,10 @@ export const CSS = join(ROOT, "src/assets/css/partials/pages/quarters-art.css");
    Roof and Yard, outside (Q2). The finishes, the views and the seasonal
    sets come in Q3. */
 export const Q1_PLACES = ["shelf", "library", "desk", "wall", "window", "floor", "light", "pet", "door", "roof", "yard"];
-/* WAITING FOR THE MARK (release 194): the gorilla weather vane cuts the
-   master mark, whose drawing code is not in the site yet. When release
-   194 ships the mark, take "roof-gorilla" out of this set, point the
-   vane's drawing at the mark's code (art/quarters/items.mjs, the one-eye
-   rule at small sizes), run this script, and the vane is sold on the
-   Roof with the rest (plans/quarters.md, Q2b). Until then it is left
-   out of the catalog and check-quarters says so. */
-const WAITS = new Set(["roof-gorilla"]);
+/* Drawings that wait for code the site does not have yet. The gorilla
+   weather vane waited for the master mark, which release 194 put in the
+   site (SITE_CODE above draws it from there). */
+const WAITS = new Set([]);
 /* What earns a Revolutionary kind or style (decision 53, 57): the
    achievement's id in engine/achievements.js. */
 const EARN = { airship: "wpm-100", sub: "streak-365", "style-lighthouse-hq": "days-250" };
@@ -63,6 +59,21 @@ const SOURCES = [
   ["quarters/room.mjs", "room.js", [["./kit.mjs", "./kit.js"], ["./items.mjs", "./items.js"]]],
   ["quarters/kinds.mjs", "kinds.js", [["./kit.mjs", "./kit.js"], ["./items.mjs", "./items.js"]]],
 ];
+
+/* The master mark in the site (release 194): the art draws it from
+   art/phase0/mark.mjs, which the site does not serve; the site's copy
+   draws the same mark from lib/og/picture.js (markSvg, written from the
+   same construction by scripts/gen-mark.mjs, with the same one-eye rule
+   at small sizes), so the gorilla weather vane cuts the mark the site
+   shows everywhere else. */
+const SITE_CODE = {
+  "quarters/kit.mjs": [
+    ['import { BANDANAS } from "../../lib/og/picture.js";', 'import { BANDANAS, markSvg as SITE_MARK } from "../../lib/og/picture.js";'],
+    ["let MARKMOD = null;", "let MARKMOD = { mark: (t, o) => SITE_MARK({ cut: \"head\", size: o.size, ink: t.ink, paper: t.paper, disc: false }) };"],
+    ["let MARKGEOM = null;", "let MARKGEOM = { compactSvg: (svg) => svg };"],
+    ['export async function loadMark() { MARKMOD = await import("../phase0/mark.mjs"); MARKGEOM = await import("../parts/geom.mjs"); }', "export async function loadMark() {}"],
+  ],
+};
 
 /* Comments out: a block comment that starts a line, and a line that is
    only a line comment. Nothing inside a string or a pattern starts a
@@ -79,6 +90,10 @@ export function codeFiles() {
   const out = {};
   for (const [from, to, swaps] of SOURCES) {
     let src = readFileSync(join(ART, from), "utf8");
+    for (const [a, b] of SITE_CODE[from] || []) {
+      if (!src.includes(a)) throw new Error(`quarters-art: ${from} no longer has ${a}`);
+      src = src.split(a).join(b);
+    }
     for (const [a, b] of swaps) {
       if (!src.includes(`"${a}"`)) throw new Error(`quarters-art: ${from} no longer imports ${a}`);
       src = src.split(`"${a}"`).join(`"${b}"`);

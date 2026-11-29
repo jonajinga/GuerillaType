@@ -109,12 +109,14 @@ chk(Q.kindOf(lived).id === "tree" && Q.stepOf(lived) === Q.stepOf(kb2.profile), 
 const sb = Q.buyLook(kb2.profile, "style-treehut", 999, NOW);
 const styled = { ...sb.profile, preferences: { quarters: Q.setStyle(sb.profile, 2, "style-treehut") } };
 chk(sb.ok && Q.styleOf(styled, 2).id === "style-treehut" && Q.setStyle(sb.profile, 3, "style-treehut") === null && Q.styleOf({ ...styled, preferences: { quarters: { ...styled.preferences.quarters, kind: "tree" } } }, 2) === null, "a style is for its own step of the field quarters only");
-chk(Q.OUTSIDE.map((p) => p.id).join() === "door,roof,yard" && Q.THINGS.some((t) => t.place === "door") && !Q.THINGS.some((t) => t.id === "roof-gorilla"), "Door, Roof and Yard are sold; the gorilla vane waits for the master mark in the site");
+chk(Q.OUTSIDE.map((p) => p.id).join() === "door,roof,yard" && Q.THINGS.some((t) => t.place === "door") && Q.THINGS.some((t) => t.id === "roof-gorilla" && t.place === "roof" && t.grade === "unique"), "Door, Roof and Yard are sold, the gorilla vane among them now that the master mark is in the site (release 194)");
+const kitSite = readFileSync(join(ROOT, "src/assets/js/quarters/art/kit.js"), "utf8");
+chk(/markSvg as SITE_MARK/.test(kitSite) && !/phase0\/mark/.test(kitSite), "the site's vane cuts the site's own mark (lib/og/picture.js markSvg), not the art's file");
 const qp2 = (await import("../src/assets/js/engine/trading-post.js")).importPlan({ bought: { "q:kind-tree": {}, "q:style-treehut": {} } });
 chk(qp2.spent === 150 + 50, "the Trading Post's import counts a kind and a style as spent too");
 const qpage = readFileSync(join(ROOT, "src/assets/js/pages/quarters-page.js"), "utf8");
 const dpage = readFileSync(join(ROOT, "src/assets/js/pages/depot-page.js"), "utf8");
-chk(/keptPurse\(\)/.test(qpage) && /buyQuartersHere\(`\$\{PREFIX\}step-/.test(qpage) && /buyQuartersHere\(PREFIX \+ key\)/.test(qpage) && /buyQuartersHere\(`q:\$\{t\.id\}`\)/.test(dpage) && !/wait for a later release/.test(qpage + dpage),
+chk(/keptPurse\(\)/.test(qpage) && /buyQuartersHere\(`\$\{PREFIX\}step-/.test(qpage) && /buyQuartersHere\(PREFIX \+ key\)/.test(qpage) && /buyQuartersHere\(`q:\$\{t\.id\}`\)/.test(readFileSync(join(ROOT, "src/assets/js/pages/depot-quarters.js"), "utf8")) && !/wait for a later release/.test(qpage + dpage),
   "while the Trading Post keeps an account's coins, a step, a kind, a style and a thing are bought through the account service (Q2b)");
 const kb = { ...r2.profile, preferences: { quarters: { places: { keyboard: "kb-test" } } } };
 chk(!Q.placesOf(kb, []).keyboard && Q.placesOf(kb, ["kb-test"]).keyboard === "kb-test" && Q.setPlace(kb, "keyboard", "kb-other", ["kb-test"]) === null, "the Keyboard place holds only a keyboard owned in the Depot (the owner, November 28, 2026)");
@@ -261,9 +263,10 @@ if (B && built) {
     await p.waitForSelector('#item-q-shelf-bamboo .depot-card__art svg', { timeout: 15000 }).catch(() => {});
     chk(await p.locator("#depot-quarters[open]").count() === 1 && await p.locator('[data-buy-q]').count() >= 50, "the Supply Depot's Quarters row opens its sheet of things, by place");
     chk(await p.locator("#item-q-shelf-bamboo .depot-card__art svg").count() === 1, "each quarters card draws its thing");
+    chk(await p.locator("#item-q-roof-gorilla .depot-card__art svg mask").count() >= 1 && await p.locator('[data-buy-q="roof-gorilla"]').count() === 1, "the gorilla weather vane is sold, cut from the site's own mark");
     const before = Number((await p.locator("[data-depot-balance]").textContent()).replace(/,/g, ""));
     await p.locator('[data-buy-q="shelf-bamboo"]').click();
-    await p.locator("#depot-confirm-buy").click();
+    await p.locator("#depot-q-confirm-buy").click();
     await p.waitForTimeout(150);
     const after = Number((await p.locator("[data-depot-balance]").textContent()).replace(/,/g, ""));
     chk(after === before - 50 && /^Bought: bamboo shelf\./.test(await p.locator("[data-depot-quarters-status]").textContent()) && await p.locator("#item-q-shelf-bamboo[data-owned]").count() === 1, "buying the Bamboo shelf spends 50 and marks it owned", `${before} ${after}`);

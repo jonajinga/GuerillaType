@@ -24,6 +24,8 @@ export const buyTrade = (item) => post("/trade/buy", { item });
 /* POST /trade/quarters { key }: a quarters purchase ("q:step-2",
    "q:<thing id>", "q:kind-<id>", "q:<style id>"), checked by the service. */
 export const buyQuartersTrade = (key) => post("/trade/quarters", { key });
+/* Sell an item back to the Depot (release 196): the view, with sold. */
+export const sellTrade = (item) => post("/trade/sell", { item });
 /* POST /trade/listings { item, want, audience } */
 export const listItem = (item, want, audience) => post("/trade/listings", { item, want, audience });
 export const withdrawListing = (id) => post(`/trade/listings/${encodeURIComponent(id)}/withdraw`);

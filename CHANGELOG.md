@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 197: Your quarters on your public page (2026-11-29)
+## Release 199: Your quarters on your public page (2026-11-29)
 
 Phase Q2b of plans/quarters.md. Accounts only; nothing changes without them.
 
@@ -25,8 +25,10 @@ Phase Q2b of plans/quarters.md. Accounts only; nothing changes without them.
 - Show my quarters on Your public page, on from the start, and a line on the privacy page saying it turns the room off. The summary's `quarters` part (engine/quarters-public.js) is ids and two days; the account service checks it (cleanQuarters) and adds `quarters` to the parts.
 - The account service learns quarters (migration 0074, `trade_quarters`, additive): the one import keeps what the quarters cost as rows, and POST /trade/quarters sells a step (after the one before it), a thing, a kind or a style at the tables' price once the Trading Post keeps an account's coins. Build, the kinds and styles, and the Depot's quarters things are bought through it then; the "wait for a later release" lines are gone.
 - The You menus' calm ceilings take the Your quarters row (Quarters Q1), raised by hand by what the row adds.
+- The gorilla weather vane (Unique, 400) is sold on the Roof: the site's copy of the drawings cuts the site's own mark (lib/og/picture.js markSvg, release 194, with its one-eye rule at small sizes) instead of the art's file (scripts/quarters-art.mjs, SITE_CODE).
+- Merged with the Depot redesign (release 196): Your quarters is a row of the Depot beside Missions and Your cache, at the place the redesign left for it, opening its sheet of things by place (pages/depot-quarters.js, loaded on the first press), with its own confirmation. The ledger counts quarters beside sales back; the Trading Post's import counts both.
 
-## Release 196: Kinds of quarters (2026-11-29)
+## Release 198: Kinds of quarters (2026-11-29)
 
 Phase Q2a of plans/quarters.md: the kinds, the field quarters' styles and the outside places of quarters board 2.
 
@@ -38,7 +40,7 @@ Phase Q2a of plans/quarters.md: the kinds, the field quarters' styles and the ou
 - While the Trading Post keeps an account's coins, kinds and styles are not sold, as the Depot's quarters things are not, until the service learns quarters (Q2b).
 - How quarters work stays under its calm ceiling: the steps' table moved to the guide (Supply Depot section), which gains the kinds, the styles and the outside places.
 
-## Release 195: Your quarters (2026-11-28)
+## Release 197: Your quarters (2026-11-29)
 
 Phase Q1 of plans/quarters.md: quarters boards 1 and 2 and the art/quarters drawings, approved by the owner on November 28, 2026.
 
@@ -50,6 +52,42 @@ Phase Q1 of plans/quarters.md: quarters boards 1 and 2 and the art/quarters draw
 - Decided for this release: the field quarters only; the desk lamp comes with the desk and is not sold; quarters things are not tradable, and while the Trading Post keeps an account's coins they are not sold, in one line, until the service learns them (Q2).
 - The Trading Post's one import (engine/trading-post.js importPlan, which the account service runs) counts the steps and things of your quarters as spent, at the quarters tables' prices as the device's ledger does, so the coins carried over are the ones the device showed; none of them becomes an item. Cases in check-trading-post and workers/api/test/trading-post.test.ts.
 - New gate: `npm run quarters` (scripts/check-quarters.mjs). Calm ceilings for /you/quarters/.
+
+## Release 196: Try on gear, and sell it back (2026-11-29)
+
+The Supply Depot made again by the redesign board the owner approved on November 24, 2026 (notes/decisions-2026-11-24.md, B1 to B24).
+
+- The page (src/you-depot.njk, pages/depot-page.js): your character at 176 px (240 px from 768 px) wearing what you wear, the balance and "Gear N of 4 worn. Press an item to try it on."; Missions and Your cache rows (with a marked place for task/quarters' Quarters row); then twelve sections in the board's order (Frames, Bandanas, Hats, Face, Neck, Back, Flags, Looks, Backgrounds, Cursors, Nameplates, Effects), each a details element that starts closed (the coordinator: closed by default) and remembers a choice in localStorage (gt:depot-open) until something new goes on sale in it. Opened: a shelf row (unowned first, owned last), the card a try-on button with a small Buy (B6 as the owner changed it); See all turns the row into the grid with "Not on sale today" under it (seasons and feats); Flags opens on Find a flag and its See all opens the flags sheet. One column at every width: two columns (B3) put more than the first screen's ceiling of 14 controls in view at 1440 px.
+- Drawings load per section as it opens (lib/og/outfit-lazy.js loadDepotItems, itemArtLoaded, outfitSvgLoaded; item-views.js itemArtWith shared with outfit.js), so the Depot no longer imports lib/og/depot-art.js.
+- The item sheet (partials/you/item-sheet.njk, social/item-sheet.js), shared with Your cache: Trying on (dashed ring, what it replaces, balance after, Buy and Not now, Missions when short), Bought (Wear it, Done), In your Cache (when and for what, Wear or Take off, Sell back for half), Sell it back? in the same sheet, then the result. The old Buy dialog is gone. Your cache gains a More button (Lucide ellipsis) on each tile.
+- Selling back (engine/depot.js): depot.buys holds every purchase after an item's first, depot.sold each sale back keyed by the purchase (or trade copy) it ends; the latest event decides what is held; refunds are half the grade's price, rounded down; mergeDepot unions both; tryOn gives the outfit with an item on by the wearing rules (a fifth piece replaces the last in the list). sellable/sellBack; my-outfit.js sellItem/recordSold take the item off the picture and every kit. you-button.js no longer limits the header's outfit to depot.bought (earned and traded items now show there too).
+- The account service: POST /trade/sell (workers/api/src/social/trading-post.ts, migration 0072_trade_sales.sql), one batch guarded by the sale's own row (held, past a trade's cooldown, not listed or offered); the import (engine/trading-post.js importPlan) takes each browser sale's loss; trade-sync sends held purchases and sales, and folds a service purchase made after a sale. Tests in workers/api/test/trading-post.test.ts.
+- Help: a Selling back line (B24), the accounts-only sentence on listings, offers and cooldowns in The Trading Post line, and, to keep the help within its calm ceilings in both builds, the Prices and Country flags lines shortened, Counted here dropped (the guide says it), and "with your profile" dropped from Your devices. The Depot gains a visible Gear heading over the sections, which also keeps the first screen at 14 controls. Guide and privacy page updated.
+- Gates: check-depot C2 (selling back, B23) and G (the new page in a browser), H (More); check-flags opens the Flags section first; calm gains open-depot-try.
+
+## Release 195: New gear for the Supply Depot (2026-11-28)
+
+Phase 2 of the art standard (art/depot/items1, approved November 28, 2026): every new and redrawn item that does not touch the face.
+
+- The art: art/depot/items1 (kit, frames, bands, worn, backgrounds, cursors, plates, effects, holiday), art/parts/gear.mjs, art/vector-best/shade.mjs and art/tokens.mjs (ITEM_MATERIALS, SCENE_HUES) copied from art/items-1; kit.mjs exports QUIET. scripts/lib/depot-phase2.mjs (new) turns each piece into the site's drawing: tokens become styles, ink and paper var(--ink-c) and var(--paper-c), a material light-dark(<light>, <dark>) by the theme's color-scheme, a background's quiet hue color-mix() toward the paper; ids carry the seed.
+- scripts/depot-art.mjs adds 79 items (165 in all): frames, bandana fabrics, back, neck and flag gear, backgrounds, cursors, nameplates and personal best effects. Redrawn items keep their ids, names, grades and seasons, and draw the new art. The chosen variants stand under the plain ids: the laurel and signal flare frame A, Aurora B (effect-aurora). Flags take today's flag-flag-* ids, nameplates nameplate-*.
+- Sizes: a frame or fabric carries its own drawings at 32 and 16 px and for small pictures (outfit-core.js sizedDrawing). lib/og/depot-art.js keeps one lean drawing per item (719 KB, 82 KB gzipped); each item's file in lib/og/depot-items/ keeps every size (1.2 MB in all, the largest 20.6 KB). A fabric is drawn over the band as `<g data-band-over>`.
+- New kinds and where they show: lib/og/item-views.js (new) draws backgrounds and nameplates at the head of the You page (partials/you/header.njk, you-head.js), the cursor in the typing test (practice-boot.js paintDepotCursor, a CSS background on the cursor; the tracer sits behind the letter), and the effect on the results card at a new best (paintBestEffect: one cycle under [data-fx="play"], then the still frame; none under reduced motion). The Depot, Your cache and the Trading Post show every kind through outfit.js itemArtSvg.
+- engine/depot.js: four slots (Background, Cursor, Nameplate, Personal best effect), one of each worn. FEATS: frame-flare is earned with a 100-day streak (the streak-100 badge or the longest streak), effect-aurora by reaching Legend rank (skill.peak). Earned items count as owned and are never sold; the Depot lists them under "Earned, never sold".
+- Gates: check-depot-fit measures frames, bandanas (with their 32 and 16 px drawings), back, neck and flag pieces on every head; check-depot compares the lazy and catalog pictures with each item's own small drawings. The Depot's "come later" footnote and the guide's sentence on it are gone.
+
+## Release 194: A new look for the gorilla (2026-11-28)
+
+The mark redrawn by the owner's choices of November 28, 2026 (art/STANDARD.md, art/phase0, art/phase0b, art/phase1): L2, the second eye inside the face; today's G board with its keys moved inside the case and the bar of the G smoothed; the ten heads with the face items and hats of phase 1.
+
+- The mark: scripts/gen-mark.mjs (new) writes the MARK_* layers and FAR_EYES of lib/og/picture.js and src/assets/img/mark/mark.svg from the art (art/parts, art/phase0). Pictures of 32 px and up for a head, and 96 px and up for the whole mark, draw the second eye (TWO_EYES_PX); smaller ones keep one eye. The eye's pupil and glint are drawn by shapes, the pupil the darker of ink and paper and the glint the lighter, so the dark theme's eye reads as an eye. The orangutan, chimpanzee and mandrill eyes in art/primates/draw.mjs moved to match.
+- The neck (the owner, November 28, 2026: "a chunk of the neck is missing"): the back rises from the shoulder to the skull in one line (art/parts/head.mjs, NAPE; gen-mark now reads BODY), and art/parts/geom.mjs compact() no longer lets rounding add up along an outline, which had left a sliver where the outline closed. art/phase1/nape.mjs checks every size in both themes; check-pictures pins picture.js and mark.svg to gen-mark and the rising back.
+- Icons: scripts/gen-favicons.mjs now draws every icon from art/phase0/mark.mjs at the size it is shown (keys on whole pixels at 16 to 32 px): the tab icons, favicon.ico, the touch icon, the app and maskable icons, and the header marks (brand-mark-96, the 32 px drawing at three times). lib/og/mark.js regenerated by scripts/gen-og-mark.mjs.
+- Depot: scripts/depot-art.mjs draws the face items and hats from art/phase1/items.mjs for each head (HEAD_OF), a shared drawing once with "=<head>" aliases that lib/og/outfit.js resolves (drawingFor). New items: half-moon reading glasses, quill, key cap earring, jungle hat, green eyeshade, straw hat (Standard); heart glasses (Valentine) and antler headband (Christmas), Standard in season; helmet with leaves, goggles and the olive, navy and sand berets (Rare); the red beret with a gold star (Unique). Every grade but Revolutionary is now sold, all at once with no rotation (the owner's answer C5 and D1; SOLD_GRADES), holiday gear on its dates: the Depot's Prices, its footnote and the guide say so, and the Trading Post's one import keeps any item the Depot sells. After the owner's review the monocles sit on the left eye as the viewer sees it (the second eye) with a hanging chain, and the party hat stands on each head's own crown (art/phase1/items.mjs, heads.mjs TOP), so it is drawn per head; art/phase1/seat.mjs measures every hat's seat and the monocle's eye on all ten art heads. Every id owned before still exists and draws. lib/og/depot-art.js grew from 139 KB to 257 KB.
+- The privacy page and the owner's line on Your picture now say the owner's picture is the owner's alone, while the red beret itself is sold.
+- Weight: the drawings load only where they are shown. lib/og/outfit.js split into outfit-core.js (the drawing), outfit.js (with every item, for the Depot, the Cache, the Trading Post and the cards) and outfit-lazy.js (only the worn items' own files, lib/og/depot-items/, for the header's picture and a person's picture). check-depot pins that both draw the same.
+- The beret guard is gone (notes/decisions-2026-11-24.md, C2): depot.js neverSold, trading-post.js tradable, the worker's comment and test, and the sentence "My beret is never traded." on the Trading Post and in the guide.
+- Gates: check-pictures (two eyes by size, FAR_EYES, the pupil and glint in both themes, the keys and the smooth bar), check-depot-fit (every head and every face item and hat, a hat on the head above the eyes, a monocle on the left eye, through gate-browser), check-depot and check-trading-post (berets tradable).
 
 ## Release 193: One Mode button on a computer (2026-11-28)
 

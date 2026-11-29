@@ -65,3 +65,34 @@ export const CASES = {
 };
 export const CABLES = { red: "#C8372D", teal: "#1F8585", cream: "#EDE4CC", black: "#2A2A2A" };
 export const RESTS = { walnut: { name: "Walnut", color: "#7A5233", grain: "#5E3D24" }, leather: { name: "Leather", color: "#7A4E2D", stitch: "#D9B98C" } };
+export const ITEM_MATERIALS = {
+  khaki: ["#B9A06A", "#9C8654"], sand: ["#D9C08C", "#B9A170"], kraft: ["#E3CFA2", "#C9B587"],
+  rope: ["#C49A5C", "#A88148"], bamboo: ["#8FAE52", "#7C9A44"], leaf: ["#4F8A3A", "#5C9A44"],
+  bronze: ["#A8652E", "#A0622E"], navy: ["#2F4A7A", "#4C6AA2"], signal: ["#D8402A", "#E24C32"],
+  ember: ["#F08A2A", "#F4963A"], flame: ["#F6C64A", "#F8D264"], glass: ["#8FBFCB", "#86B8C6"],
+  bedroll: ["#9C3A2E", "#B44A3A"], ribbonRed: ["#C0302B", "#D23C34"], ribbonBlack: ["#1F2436", "#3A4260"],
+  plum: ["#4A3460", "#6E5290"], teal: ["#1F8585", "#2B9C9C"], cream: ["#F2EAD6", "#E4D9BE"],
+  aurGreen: ["#3FBF7F", "#55D990"], aurTeal: ["#2FA8B0", "#47C4CB"], aurViolet: ["#7A5CC8", "#977BE2"],
+  firefly: ["#E4F07A", "#EEF79A"], marigold: ["#E89A2A", "#F0A63A"], denim: ["#3C5E8C", "#5478AA"],
+  iron: ["#7F93AA", "#7489A2"],
+  smokeRed: ["#E2826F", "#D06A56"], smokeGreen: ["#86C28C", "#6AAA72"], smokeWhite: ["#E6E0D0", "#D2CBB8"], smokeViolet: ["#AB90DC", "#9378C8"],
+  holly: ["#2E7A3C", "#3E9050"], pink: ["#EE8FB0", "#E98AAB"], heart: ["#C8243F", "#D63A55"],
+  leafRed: ["#B83A26", "#C64A32"], leafOrange: ["#D2691E", "#DC7A2C"], leafGold: ["#E3A72F", "#E8B240"], leafBrown: ["#8C4A22", "#A25A2C"],
+  sprinkleY: ["#F7D14A", "#F7D45A"], sprinkleB: ["#7CC4EE", "#86CBF0"], snow: ["#D6E7F3", "#CFE2F0"], glow: ["#B8F06A", "#C6FF7A"], moon: ["#F2E3AE", "#EADBA4"],
+  spooky: ["#3B2A55", "#5A4580"], gold: ["#D9B13C", "#D2AA36"], plaidA: ["#B5542A", "#BE5E32"], plaidB: ["#5A2A16", "#6E361E"], plaidC: ["#E9B864", "#E9BC6C"],
+  shemaghA: ["#E3D6B0", "#DACDA6"], shemaghB: ["#2A2A3A", "#3A3A52"], shemaghC: ["#8C3A2E", "#A04636"],
+  desertA: ["#D8C190", "#C6AE7C"], desertB: ["#B89564", "#A88554"], desertC: ["#8E6C45", "#86663F"],
+  checkA: ["#F1E9D6", "#E6DCC4"], checkB: ["#7C9CC6", "#7393BE"], checkC: ["#2E4F86", "#3A5D96"],
+  ochre: ["#C08A1E", "#C8922A"], paisleyA: ["#2E3F78", "#3A4C88"], paisleyB: ["#E9DDBF", "#E2D5B4"], paisleyC: ["#C9662E", "#D2703A"],
+  keysA: ["#1E6E6A", "#27807B"], keysB: ["#EDE6D2", "#E3DBC4"], keysC: ["#E2B227", "#E8BA34"],
+  woodA: ["#7C8A4E", "#7A8850"], woodB: ["#3A5230", "#46603A"], woodC: ["#6E4D2C", "#7A5634"], woodD: ["#1B2614", "#2A3820"],
+  tigerA: ["#D08A2C", "#D69434"], tigerB: ["#1C1712", "#2A231C"], starsA: ["#1E3264", "#2B4280"], starsB: ["#F7F3E6", "#EFE9D8"],
+  nightA: ["#5E6E8E", "#6A7A9A"], nightB: ["#141B30", "#20294A"], nightC: ["#97A6C6", "#A3B2D0"], nightD: ["#37445F", "#425070"],
+};
+export const SCENE_HUES = {
+  sky: "#8FB4CF", night: "#2B3A63", hill: "#6F8F5A", ridge: "#3B6E48", snow: "#B4D4EE", stone: "#A88C6C",
+  wood: "#A47A48", woodDark: "#6C4F31", desk: "#8A5E36", paperSheet: "#EBD8A8", metal: "#4F6A8A",
+  crate: "#B08A55", stencil: "#4A3A22", tarp: "#6B7442", dusk: "#C98A6A", duskHigh: "#7A6AA0", firefly: "#E4E07A",
+  lantern: "#D8402A", lanternGlow: "#F2B24A", street: "#8A6A4A", roof: "#5A3E72", harvest: "#E8A23A", field: "#C9A45A", moon: "#F2E3B0",
+  leaf: "#4F8A3A", rain: "#4A7FB0", fire: "#E88A2E", tent: "#7C8650", map: "#C9A574", river: "#4A86B8", contour: "#8A6034", radio: "#55602F",
+};

@@ -13,7 +13,7 @@ import { atTier } from "./art/kit.js";
 import { KINDS as KIND_ART } from "./art/kinds.js";
 import { STEPS, PLACES, kindById, thingById } from "../engine/quarters.js";
 import { parsePicture } from "../og/picture.js";
-import { outfitSvg } from "../og/outfit.js";
+import { outfitSvgWith } from "../og/outfit-core.js";
 import { localDayIso } from "../util/format.js";
 
 const W = 320;
@@ -23,7 +23,7 @@ const stepName = (kind, n) => (kind.steps && kind.steps[n - 1]) || STEPS[n - 1].
 function picture(pic, px) {
   const p = parsePicture(pic);
   const w = p && p.kind === "mark" ? { who: p.who, face: p.face, band: p.band } : { who: "gorilla", face: "original", band: "own" };
-  const svg = outfitSvg({ ...w, cut: "head", worn: {}, size: Math.max(16, Math.round(px)), seed: "qpublic", tight: true });
+  const svg = outfitSvgWith(() => undefined, { ...w, cut: "head", worn: [], size: Math.max(16, Math.round(px)), seed: "qpublic", tight: true });
   return svg.replace(/ width="[\d.]+" height="[\d.]+"/, "").replace("<svg ", '<svg x="133" y="66" width="32" height="32" ');
 }
 const bandOf = (pic) => { const p = parsePicture(pic); return p && p.kind === "mark" && p.band && p.band !== "own" ? p.band : "teal"; };

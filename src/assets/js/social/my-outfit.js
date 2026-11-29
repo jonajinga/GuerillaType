@@ -17,7 +17,7 @@
    see your picture without it (plans/boards.md says why). */
 
 import { getActive, updateActive } from "../profiles.js";
-import { cleanWorn, cleanKits, ownedIds, ledgerOf, bankInto, buy, toggleWorn, KITS_MAX } from "../engine/depot.js";
+import { cleanWorn, cleanKits, ownedIds, ledgerOf, bankInto, buy, toggleWorn, KITS_MAX, sellBack, sellable, withPurchase, depotOf, owns } from "../engine/depot.js";
 
 export const OUTFIT_EVENT = "gt:outfit";
 const announce = () => { try { window.dispatchEvent(new CustomEvent(OUTFIT_EVENT)); } catch { /* no window */ } };
@@ -112,10 +112,53 @@ export function buyItem(id, now = new Date()) {
    browser's count only keeps the item. */
 export function recordBought(id, price, now = new Date()) {
   const saved = updateActive((p) => {
-    const dep = { ...(p.depot || {}) };
-    dep.bought = { ...(dep.bought || {}) };
-    if (!dep.bought[id]) dep.bought[id] = { at: new Date(now).toISOString(), price };
-    p.depot = dep;
+    if (owns(p, id)) return p;
+    p.depot = withPurchase(depotOf(p), id, new Date(now).toISOString(), price);
+    return p;
+  });
+  if (saved) announce();
+  return !!saved;
+}
+
+/* The item off your picture and out of every kit (each kit keeps the
+   rest), for a sale back. */
+function takeOffEverywhere(p, id) {
+  const prefs = { ...(p.preferences || {}) };
+  if (Array.isArray(prefs.outfit)) prefs.outfit = prefs.outfit.filter((x) => x !== id);
+  if (Array.isArray(prefs.kits)) prefs.kits = prefs.kits.map((k) => (k && Array.isArray(k.worn) ? { ...k, worn: k.worn.filter((x) => x !== id) } : k));
+  p.preferences = prefs;
+}
+
+/* Sell an item back (the owner's answers B17 to B21): { ok, reason,
+   coins, balance }. It leaves your Cache, your picture and your kits.
+   Asking twice sells it once: the second ask finds it no longer yours. */
+export function sellItem(id, now = new Date()) {
+  let out = { ok: false, reason: "unknown" };
+  const saved = updateActive((p) => {
+    const r = sellBack(p, id, now);
+    out = r;
+    if (r.ok) { p.depot = r.profile.depot; takeOffEverywhere(p, id); }
+    return p;
+  });
+  if (!saved && out.ok) return { ok: false, reason: "not-saved" };
+  if (out.ok) announce();
+  return { ok: out.ok, reason: out.reason, coins: out.coins, balance: out.balance, ready: out.ready };
+}
+/* What a sale back would give, without selling: sellable's answer. */
+export const mySellable = (id, now = new Date()) => { const p = getActive(); return p ? sellable(p, id, now) : { ok: false, reason: "not-owned" }; };
+
+/* Record a sale back the account service made (POST /trade/sell): the
+   service moved the coins, so this browser's count only lets the item
+   go, from your picture and your kits too. */
+export function recordSold(id, now = new Date()) {
+  const saved = updateActive((p) => {
+    const s = sellable(p, id, new Date(8.64e15));
+    if (s.ok || s.reason === "cooldown") {
+      const dep = depotOf(p);
+      dep.sold[s.key || `t:svc:${id}`] = { item: id, at: new Date(now).toISOString() };
+      p.depot = dep;
+    }
+    takeOffEverywhere(p, id);
     return p;
   });
   if (saved) announce();

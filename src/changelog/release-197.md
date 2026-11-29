@@ -2,10 +2,13 @@
 release: 197
 date: 2026-11-29
 order: 219
-title: "Your quarters on your page"
+title: "Your quarters"
 labels: [profiles]
-accounts: true
 ---
-- New: Your public page shows your quarters under your figures, with the first three trophies of the shelf and the book you are reading.
-- New: Show my quarters, on Your public page, starts on and hides your quarters when you turn it off.
-- Better: While the Trading Post keeps your coins, you can build steps and buy things, kinds, and styles for your quarters.
+- New: Your quarters, in You beside the Supply Depot: a place of your own that grows in five steps, from a tent after your first run to field headquarters.
+- New: Each step after the tent takes GuerillaCoin and practice together, such as 250 coins and Ten days of practice for the hut. A missed day never takes a step away.
+- New: Your achievements stand on the trophy shelf, your picture hangs on the wall from the hut up, and the desk lamp is lit on a day you typed.
+- New: The Supply Depot sells things for your quarters, from a bamboo shelf to a ship's wheel, and you choose where each one stands in the room.
+{% if site.accounts.enabled -%}
+- New: Signed in, your quarters reach your other devices with your profile.
+{% endif -%}

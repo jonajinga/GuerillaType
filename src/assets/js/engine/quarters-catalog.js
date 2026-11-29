@@ -58,6 +58,7 @@ export const THINGS = Object.freeze([
   {"id":"door-beads","name":"Bead curtain","place":"door","grade":"standard","motion":"sway"},
   {"id":"door-bell","name":"Ship's bell","place":"door","grade":"standard","motion":"sway"},
   {"id":"roof-vane","name":"Arrow weather vane","place":"roof","grade":"standard"},
+  {"id":"roof-gorilla","name":"Gorilla weather vane","place":"roof","grade":"unique"},
   {"id":"roof-solar","name":"Solar panel","place":"roof","grade":"standard"},
   {"id":"roof-dish","name":"Satellite dish","place":"roof","grade":"rare"},
   {"id":"roof-birdhouse","name":"Birdhouse","place":"roof","grade":"standard"},

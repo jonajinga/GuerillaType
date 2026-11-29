@@ -48,6 +48,32 @@ export function speedLast30(p, now = new Date()) {
   return w.length ? w.reduce((a, b) => a + b, 0) / w.length : null;
 }
 
+/* The background and the nameplate you wear from the Supply Depot
+   (release 195): their own drawings only, loaded while worn
+   (lib/og/outfit-lazy.js), set by lib/og/item-views.js. The nameplate
+   carries your rank and codename (your level without an account) in the
+   site's own fonts; the words stay in the page for a screen reader. */
+let depotDrawn = "";
+function paintDepotHead(head, worn, rankName, name) {
+  const bgEl = head.querySelector("[data-you-bg]"), plateEl = head.querySelector("[data-you-plate]"), nameEl = head.querySelector("[data-you-handle]");
+  const bg = worn.find((id) => id.startsWith("background-")) || "", plate = worn.find((id) => id.startsWith("nameplate-")) || "";
+  const key = [bg, plate, rankName, name].join("|");
+  if (key === depotDrawn) return;
+  depotDrawn = key;
+  if (!bg && !plate) { bgEl.hidden = true; bgEl.textContent = ""; plateEl.hidden = true; plateEl.textContent = ""; nameEl.classList.remove("visually-hidden"); head.removeAttribute("data-bg"); return; }
+  Promise.all([import("../og/outfit-lazy.js"), import("../og/item-views.js")]).then(async ([lazy, views]) => {
+    await lazy.loadDepotItems([bg, plate].filter(Boolean));
+    if (key !== depotDrawn) return;
+    const b = bg && lazy.depotItemArt(bg), pl = plate && lazy.depotItemArt(plate);
+    bgEl.innerHTML = b ? views.backgroundSvg(b, { width: 480, height: 240, seed: "yb" }) : "";
+    bgEl.hidden = !b;
+    if (b) head.setAttribute("data-bg", ""); else head.removeAttribute("data-bg");
+    plateEl.innerHTML = pl && name ? views.nameplateSvg(pl, { width: 264, rank: rankName, handle: name, seed: "yp" }) : "";
+    plateEl.hidden = !(pl && name);
+    nameEl.classList.toggle("visually-hidden", !plateEl.hidden);
+  }).catch(() => {});
+}
+
 export function mountYouHead(head = document.querySelector("[data-you-head]")) {
   if (!head) return;
   const disc = head.querySelector("[data-you-disc]");
@@ -71,6 +97,7 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
     const rank = cur && cur.l >= 1 ? rankOfLevel(cur.l) : null;
     /* What your picture wears from the Supply Depot (social/my-outfit.js). */
     fillDisc(disc, handle, pic, rank && rank.n, myWorn(p));
+    paintDepotHead(head, myWorn(p), rank ? rank.name : "", handle || level);
     const unit = speedUnit(p);
     paintOwnRank(document.querySelector("[data-rank-own]"), rank ? cur.l : 0, (w) => speedText(w, unit));
     if (handle) {

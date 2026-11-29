@@ -19,7 +19,7 @@ import { myLedger, myWorn } from "../social/my-outfit.js";
 import { buildNext, placeThing, myKeyboards, buyQuartersLook, chooseKind, chooseStyle, QUARTERS_EVENT } from "../social/my-quarters.js";
 import { itemById } from "../engine/depot.js";
 import { parsePicture } from "../og/picture.js";
-import { outfitSvg } from "../og/outfit.js";
+import { loadDepotItems, outfitSvgLoaded } from "../og/outfit-lazy.js";
 import { localDayIso } from "../util/format.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
@@ -70,7 +70,7 @@ const FIELD_LINES = {
 function pictureSvg(p, px) {
   const pic = parsePicture(p && p.preferences && p.preferences.picture);
   const w = pic && pic.kind === "mark" ? { who: pic.who, face: pic.face, band: pic.band } : { who: "gorilla", face: "original", band: "own" };
-  const svg = outfitSvg({ ...w, cut: "head", worn: myWorn(p), size: Math.max(16, Math.round(px)), seed: "qroom", tight: true });
+  const svg = outfitSvgLoaded({ ...w, cut: "head", worn: myWorn(p), size: Math.max(16, Math.round(px)), seed: "qroom", tight: true });
   return svg.replace(/ width="[\d.]+" height="[\d.]+"/, "").replace("<svg ", '<svg x="133" y="66" width="32" height="32" ');
 }
 const bandOf = (p) => { const pic = parsePicture(p && p.preferences && p.preferences.picture); return pic && pic.kind === "mark" && pic.band && pic.band !== "own" ? pic.band : "teal"; };
@@ -106,9 +106,15 @@ function drawOutside(p, kind, step, places) {
   box.innerHTML = `<svg class="quarters-outside__svg" viewBox="0 0 240 150" role="img" aria-label="${htmlEscape(label)}">${atTier(1, () => sceneBody(art, n, { band: bandOf(p), places: out }))}</svg>`;
 }
 
+/* The worn gear's drawings load on their own (og/outfit-lazy.js), so the
+   page never loads the whole catalog's; the wall's picture is drawn
+   again once they are here. */
+let wornHere = "";
 function paint() {
   const p = getActive();
   if (!p) return;
+  const worn = myWorn(p), wornKey = JSON.stringify(worn);
+  if (wornKey !== wornHere) loadDepotItems(Array.isArray(worn) ? worn : Object.values(worn || {})).then(() => { if (wornHere !== wornKey) { wornHere = wornKey; paint(); } }).catch(() => {});
   const l = { balance: balanceNow() };
   const step = stepOf(p);
   const keys = myKeyboards(p);

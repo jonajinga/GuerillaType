@@ -25,7 +25,7 @@ import { ITEMS, itemById } from "../engine/depot.js";
 import { GRADE_NAMES, LISTING_CAP, audienceText, cooldownText, numberText, ready, termsText, tradable } from "../engine/trading-post.js";
 import { codenameNode, codenameText } from "../social/rank-tag.js";
 import { parsePicture } from "../og/picture.js";
-import { outfitSvg } from "../og/outfit.js";
+import { itemArtSvg } from "../og/outfit.js";
 import { fold, openTradingPost } from "../social/trade-sync.js";
 
 let api = null;
@@ -53,7 +53,7 @@ export function mountTrading() {
     const pic = parsePicture(p && p.preferences && p.preferences.picture);
     return pic && pic.kind === "mark" ? { who: pic.who, face: pic.face, band: pic.band } : { who: "gorilla", face: "original", band: "own" };
   };
-  const art = (id, size, seed) => outfitSvg({ ...wearer(), cut: "head", worn: [id], size, seed, tight: true });
+  const art = (id, size, seed) => itemArtSvg(id, { ...wearer(), cut: "head", size, seed, tight: true });
   const nameOf = (id) => { const it = itemById(id); return it ? it.name : "An item this site no longer has"; };
   const gradeHtml = (id, serial, of) => {
     const it = itemById(id);

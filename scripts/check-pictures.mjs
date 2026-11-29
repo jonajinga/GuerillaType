@@ -86,9 +86,37 @@ console.log("\nN. The drawing, the choices and the ids");
   for (const f of P.FACES) {
     const parts = P.faceParts(f.id);
     const changed = parts.filter(([id, , d]) => { const o = P.MARK_FACE.find((x) => x[0] === id); return !o || o[2] !== d; }).map((p) => p[0]);
-    const kept = P.MARK_FACE.filter(([id]) => !["eye", "smile", "lip"].includes(id)).every(([id, , d]) => parts.some((p) => p[0] === id && p[2] === d));
+    /* The eye is the almond and, on the mark's own eye, its iris, pupil
+       and catchlight; a face with an eye of its own drops those three. */
+    const kept = P.MARK_FACE.filter(([id]) => !["eye", "iris", "pupil", "glint", "smile", "lip"].includes(id)).every(([id, , d]) => parts.some((p) => p[0] === id && p[2] === d));
     chk(kept && changed.every((id) => ["eye", "smile", "lip", "mouth", "teeth"].includes(id)), `${f.id}: only the eye, the mouth and the lip change`, changed.join());
   }
+  /* Two eyes (the owner, November 28, 2026: L2): the second eye on a head
+     from 32 px and on the whole mark from 96 px, where it is two pixels
+     wide; one eye below. Every face has its second eye; a wink's is open.
+     The pupil and the catchlight are the darker and the lighter of ink
+     and paper, so the eye reads in both themes. */
+  const far = (o) => /data-part="eye-far"/.test(P.markSvg(o));
+  chk(far({ size: 32 }) && !far({ size: 31 }) && far({ cut: "whole", size: 96, disc: false }) && !far({ cut: "whole", size: 95, disc: false }) && P.TWO_EYES_PX.head === 32 && P.TWO_EYES_PX.whole === 96,
+    "two eyes on a head from 32 px and on the whole mark from 96 px, one below");
+  chk(P.FACES.every((f) => (P.FAR_EYES[f.id] || []).some(([id]) => id === "eye-far")) && JSON.stringify(P.FAR_EYES.wink) === JSON.stringify(P.FAR_EYES.original), "every face has its second eye, a wink's open");
+  chk(/<path id="eye-far" class="paper"/.test(svg) && /\.pupil \{/.test(svg) && /\.glint \{/.test(svg), "mark.svg: two eyes, and the pupil and catchlight follow the theme");
+  const lightEye = P.markSvg({ size: 64, ink: "#111111", paper: "#ffffff" }), darkEye = P.markSvg({ size: 64, ink: "#EDEDED", paper: "#111111" });
+  chk(/data-part="pupil" fill="#111111"/.test(lightEye) && /data-part="glint" fill="#ffffff"/.test(lightEye) && /data-part="pupil" fill="#111111"/.test(darkEye) && /data-part="glint" fill="#EDEDED"/.test(darkEye)
+    && /data-part="pupil" fill="[^"]+" style="fill:light-dark\(/.test(P.markSvg({ size: 64 })), "the pupil dark and the catchlight light in both themes (built for dark)");
+  {
+    /* The layers are what scripts/gen-mark.mjs writes from the art, and
+       the back rises from the shoulder to the skull with no wedge of page
+       (the owner, November 28, 2026; art/phase1/nape.mjs). */
+    const G = await import(pathToFileURL(join(ROOT, "scripts/gen-mark.mjs")).href);
+    const src = readFileSync(join(ROOT, "lib/og/picture.js"), "utf8");
+    chk(src.includes(G.layersSource()) && readFileSync(join(ROOT, "src/assets/img/mark/mark.svg"), "utf8") === G.svgSource(), "lib/og/picture.js's mark layers and mark.svg are what scripts/gen-mark.mjs writes from the art");
+    const { BODY } = await import(pathToFileURL(join(ROOT, "art/parts/head.mjs")).href);
+    const back = BODY[0].slice(0, 2), flat = back.some(([, y]) => y >= 28);
+    chk(!flat && back[0][1] > back[1][1], "the back rises from the shoulder to the skull, with no flat back and no corner at the nape", JSON.stringify(back));
+  }
+  chk(P.MARK_KEYS.every(([x, , w], i) => x === [177, 212, 247, 283, 177, 227, 177, 247, 177, 212][i] - (i === 7 ? 19 : 17)) && /Q323\.5,249 316\.5,249 H269 A5,5/.test(P.MARK_KEYBOARD[1][2]), "the keys inside the case, the G's bar cut in smooth");
+
   /* A colored bandana: the band and tails in its color, the band line paper. */
   const s = P.markSvg({ face: "grin", band: "teal", ink: "#111111", paper: "#ffffff" });
   chk(/data-part="band" fill="#1F8585"/.test(s) && /data-part="tail-upper" fill="#1F8585"/.test(s) && /data-part="band-line" fill="#ffffff"/.test(s), "a colored bandana keeps its paper band line");
@@ -218,7 +246,7 @@ console.log("\nO. The owner's picture, the beret (22 November 2026)");
   const uses = ["social/pictures.ts", "social/feed.ts", "social/partners.ts", "social/together.ts", "lb/routes.ts", "lb/time-skill.ts", "profile/routes.ts"].filter((f) => !/pictureOf\(env, /.test(worker(f)));
   chk(!uses.length, "the Worker sends it for the owner wherever it sends a picture", uses.join(" "));
   const page = read("src/you-picture.njk");
-  chk(/\{%- if site.accounts.enabled %\}[\s\S]*id="picture-alone" hidden>The beret is yours alone\. It sits on the head you choose below\.<\/p>[\s\S]*?\{%- endif %\}/.test(page),
+  chk(/\{%- if site.accounts.enabled %\}[\s\S]*id="picture-alone" hidden>This picture is yours alone\. Its beret sits on the head you choose below\.<\/p>[\s\S]*?\{%- endif %\}/.test(page),
     "the picture page has a line for the owner, in the build with accounts");
   /* The beret is the owner's hat, over the head the owner chooses (the
      owner, 23 November 2026: "make the hat mine"). */
