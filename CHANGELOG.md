@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 207: The caption under the text is never cut off (2026-11-29)
+
+The owner, November 29, 2026, from a phone screenshot of Dictionary mode at 390 px whose caption read "A word you mi…   from Webster's Revised Unabrid…": "the meta text at the bottom here should never be cut off, perhaps place those on separate lines?" This replaces the answer of 14 November that let caption parts end in an ellipsis.
+
+- `.tt-caption` (typing-surface.css) wraps: parts stay side by side when they fit, a part that does not fit moves to a line of its own, and a part longer than the line wraps within itself (`overflow-wrap:anywhere`). No `nowrap`, no hidden overflow, no ellipsis, in every mode. The `:has()` rule that let some captions wrap folds into the general rule.
+- The caption sits under the text, so a caption of two or three lines on a phone never moves the text.
+- A line that only just fits could break in the stand-in font and join again when Inter arrives, which counted as a layout shift (0.0134 on Dictionary at 390 px, over the gates' 0.01). On a visit before Inter's latin regular face has loaded, a small script under `#tt-caption` (typing-shell.njk) keeps the caption unseen (`data-wait`, `visibility:hidden`) until it has, three seconds at most. A repeat visit, with the font cached, shows it at once.
 ## Release 205: Your menu, full screen on a phone (2026-11-29)
 
 The owner's requests of November 29, 2026.

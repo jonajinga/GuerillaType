@@ -289,31 +289,27 @@ html[data-test-link="refused"] .tt-test-link [data-for="refused"]{display:revert
 html[data-test-link="test"] .tt-test-link .tt-test-link__pin{display:inline-flex;flex:none;min-height:44px;min-width:44px}
 .tt-test-link__pin .icon{width:16px;height:16px}
 
-/* The caption: one quiet line under the text, on a phone too (the quiet
-   sweep, plans/quiet.md, section 7, stream F), for what passing takes,
-   where the text is from, or how far through it you are. Its parts sit
-   side by side with room between them, no separators to read aloud.
-   Where they do not fit, the words give way and end in an ellipsis,
-   the work's name and an author first; a count, a goal and a lesson's
-   rule never do. A screen reader hears every word. What the typist
-   needs whole (a lesson's keys, a challenge's rules), the credit a
-   license asks for (a Wikipedia article's, the words of a poem or an
-   article under a modifier) and a line saying what happened instead of
-   what was asked are shown in full, so with one of them the line may
-   wrap (the owner's answer of 14 November).
+/* The caption under the text (the quiet sweep, plans/quiet.md, section
+   7, stream F), for what passing takes, where the text is from, or how
+   far through it you are. Its parts sit side by side with room between
+   them, no separators to read aloud. No part is ever cut off or ends in
+   an ellipsis (the owner, November 29, 2026, in place of the answer of
+   14 November): where the parts do not fit side by side, a part moves
+   to a line of its own, and a part longer than the line wraps within
+   itself, a long word too. A screen reader hears every word.
    Under the text, so it can fill in or grow without moving the text. */
 .tt-caption{
-  display:flex;flex-wrap:nowrap;column-gap:1rem;row-gap:.15rem;align-items:baseline;
+  display:flex;flex-wrap:wrap;column-gap:1rem;row-gap:.15rem;align-items:baseline;
   box-sizing:border-box;max-width:var(--tt-col, var(--typing-max-width, none));margin:var(--space-3) auto 0;padding-inline:var(--tt-inset, 0px);
   font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2);
-  white-space:nowrap;overflow:hidden;
+  overflow-wrap:anywhere;
 }
-.tt-caption > *{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.tt-caption > :is(.tt-book-author,.tt-attribution__source,.tt-custom-author){flex-shrink:3}
-.tt-caption > :is(.tt-book-page,.tt-custom-seg,.tt-lesson-rule,.tt-letters){flex-shrink:0}
+.tt-caption > *{flex:0 1 auto;min-width:0}
 .tt-caption a:focus-visible{outline-offset:-2px}
-.tt-caption:has(> :is(.tt-lesson-keys,.tt-challenge-rules,.tt-wiki-credit,.tt-mods-credit,.tt-letters-list,.tt-lesson-latin)){flex-wrap:wrap;white-space:normal}
-.tt-caption:has(> :is(.tt-lesson-keys,.tt-challenge-rules,.tt-wiki-credit,.tt-mods-credit,.tt-letters-list,.tt-lesson-latin)) > *{overflow:visible}
+/* Unseen until the site's font is here on a first visit (the script
+   under #tt-caption in typing-shell.njk), so the swap never rewraps it
+   in view. */
+.tt-caption[data-wait]{visibility:hidden}
 .tt-caption[hidden]{display:none}
 .tt-caption em{font-style:italic}
 .tt-caption strong{font-weight:var(--fw-semibold);color:var(--fg-1)}
