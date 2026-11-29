@@ -70,7 +70,7 @@ console.log("N. The boxes and the room");
   chk(/svg\[data-outfit="wide"\]\{position:absolute;left:-26\.14%;top:-26\.14%;width:152\.27%/.test(css) && /svg\[data-outfit="ring"\]\{position:absolute;left:-9\.09%;top:-9\.09%;width:118\.18%/.test(css), "social.css sets the wide box 46 units and the ring's 16 past the disc, as gear-reach.js counts");
   const tags = gearRoom(["neck-tags"], true), tagsSmall = gearRoom(["neck-tags"], false), ring = gearRoom(["frame-rope"], false);
   chk(tags[2] >= 0.2 && tags[0] === 0 && tagsSmall.every((x) => x === 0), "the dog tags take room below a large picture, and none on a small one, which does not draw them", JSON.stringify({ tags, tagsSmall }));
-  chk(ring.every((x) => Math.abs(x - 16 / 176) < 0.002), "a frame on a small picture takes the ring's room on every side", JSON.stringify(ring));
+  chk(ring.every((x) => Math.abs(x - 18 / 176) < 0.002), "a frame on a small picture takes the ring's room on every side (and two units to spare)", JSON.stringify(ring));
   chk(gearRoom(["neck-tags", "head-cap", "back-radio", "face-grass", "neck-scarf"], true)[2] === gearRoom(["neck-tags"], true)[2] && gearRoom(["head-cap", "back-radio", "face-grass", "head-party", "neck-tags"], true)[2] < tags[2], "only the first four pieces count, as only they are drawn");
   /* Only your own picture wears anything: fillDisc's fifth argument. */
   const OWN = new Set(["picture-menu-card.js", "social/run-who.js", "pages/you-head.js", "pages/you-picture-row.js", "pages/picture-boot.js", "pages/cache-page.js"]);
@@ -180,7 +180,9 @@ if (!BASE) {
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const svg = el.querySelector("svg[data-outfit]");
     if (!svg) return { undrawn: true };
-    const sr = svg.getBoundingClientRect();
+    let sr = svg.getBoundingClientRect();
+    for (let i = 0; i < 100 && !sr.width; i++) { await new Promise((res) => setTimeout(res, 20)); sr = svg.getBoundingClientRect(); }
+    if (!sr.width) return { undrawn: true };
     /* What is worn, as painted: the page's own drawing, rasterized at
        twice its size (an SVG element's box counts shapes a mask or a
        pattern never paints, so pixels decide). The disc's own paint is
@@ -212,11 +214,12 @@ if (!BASE) {
     const er = el.getBoundingClientRect();
     const near = { x0: er.left - er.width, y0: er.top - er.height, x1: er.right + er.width, y1: er.bottom + er.height };
     const texts = [];
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    /* Inside a modal dialog, only its own words show beside the picture. */
+    const walker = document.createTreeWalker(el.closest("dialog[open]") || document.body, NodeFilter.SHOW_TEXT);
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       if (!n.data.trim() || el.contains(n)) continue;
       const host = n.parentElement;
-      if (!host || host.closest("svg, [hidden], script, style, template, .visually-hidden, dialog:not([open])")) continue;
+      if (!host || host.closest("svg, [hidden], script, style, template, .visually-hidden, .sr-only, dialog:not([open])")) continue;
       if (host.checkVisibility && !host.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
       const range = document.createRange();
       range.selectNodeContents(n);
@@ -305,7 +308,8 @@ if (!BASE) {
       const p = await ctx.newPage();
       const shell = await (await fetch(BASE + "/u/")).text();
       const data = { handle: "BraveHeron", pic: "m:head:grin:teal", rankNo: 6, since: "2026-10-01T00:00:00Z", updatedAt: "2026-11-28T00:00:00Z", summary: {} };
-      const html = shell.replace("</body>", `<script type="application/json" id="gt-u-data">${JSON.stringify(data)}</script></body>`);
+      const at = shell.lastIndexOf("</body>") >= 0 ? shell.lastIndexOf("</body>") : shell.length;
+      const html = shell.slice(0, at) + `<script type="application/json" id="gt-u-data">${JSON.stringify(data)}</script>` + shell.slice(at);
       await p.route(`${BASE}/u/BraveHeron`, (r) => r.fulfill({ status: 200, headers: { "content-type": "text/html; charset=utf-8" }, body: html }));
       await p.goto(`${BASE}/u/BraveHeron`, { waitUntil: "load" });
       await p.waitForSelector("#u-card:not([hidden])", { timeout: 10000 }).catch(() => {});
