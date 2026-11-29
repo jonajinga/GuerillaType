@@ -42,6 +42,10 @@ The owner, November 29, 2026, with the Quotes title and its line "4,887 quotes f
 
 The owner said yes on November 29, 2026 ([plans/dictionary.md](plans/dictionary.md), "Origins"): the 1898 edition, public domain; a mode and an A to Z page built on the dictionary's; each entry credited and presented as Brewer's account, since some of his origins were later disproved. After the dictionary page.
 
+## Next: seven new modes (29 November 2026)
+
+The owner chose them on November 29, 2026 ([plans/modes.md](plans/modes.md)): Number pad, 911 dispatcher, Correspondence, Word ladder, Recipes, Myths, and the 1911 encyclopedia, in that order, each its own release.
+
 ## Next: dialogue, all of it (29 November 2026)
 
 The owner said yes on November 29, 2026: "capture everything" ([plans/dialogue.md](plans/dialogue.md)). Every exchange in every book and story (about 356,000 against 9,383 now), stored as locations, not copies; a dialogue page; "Dialogue only" for books and stories. Three releases after the library pages.
