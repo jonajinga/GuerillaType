@@ -75,6 +75,14 @@ console.log("\n## A. The rules");
   }, now);
   chk(JSON.stringify(plan.items.map((i) => i.id)) === '["frame-rope","frame-brass","neck-tags"]' && plan.items[2].at === new Date(now).toISOString(), "the import keeps the items the Depot sells (every grade but Revolutionary, the brass frame Unique), never an id outside the catalog, and no purchase after now", JSON.stringify(plan.items));
   chk(plan.earned === 10 + 50 + 12 && plan.spent === 50 + 400 + 50 && plan.coins === 0 && plan.credits.length === 3, "each mission once at the table's reward, a drop of 5 to 25, nothing in the future or before 2025; coins never below zero", JSON.stringify(plan));
+  /* Your quarters (engine/quarters.js): what they cost is spent before
+     the coins carry over, at the tables' price, so the service starts
+     from the coins the device showed; nothing of them is an item. */
+  const qp = T.importPlan({ bought: { "q:step-2": { at: "2026-11-20T00:00:00Z", price: 1 }, "q:shelf-brass": { at: "2026-11-20T00:00:00Z" }, "q:nothing": {}, "frame-rope": { at: "2026-11-20T00:00:00Z" } }, earned: Array.from({ length: 50 }, (_, k) => `daily:${new Date(Date.UTC(2026, 9, 1 + k)).toISOString().slice(0, 10)}`) }, now);
+  const qProfile = { depot: { bought: { "q:step-2": { at: "2026-11-20T00:00:00Z", price: 1 }, "q:shelf-brass": { at: "2026-11-20T00:00:00Z", price: 150 }, "frame-rope": { at: "2026-11-20T00:00:00Z", price: 50 } }, banked: Object.fromEntries(Array.from({ length: 50 }, (_, k) => [`daily:${new Date(Date.UTC(2026, 9, 1 + k)).toISOString().slice(0, 10)}`, 1])), drops: {} } };
+  const devBal = D.ledgerOf(qProfile, new Date(now)).balance;
+  chk(qp.spent === 250 + 150 + 50 && qp.coins === 500 - 450 && qp.coins === devBal && JSON.stringify(qp.items.map((i) => i.id)) === '["frame-rope"]' && qp.quarters.length === 2,
+    "the import counts your quarters' steps and things as spent, at the tables' price, so the coins carried over are the device's", JSON.stringify({ spent: qp.spent, coins: qp.coins, devBal }));
   const from = T.sinceImport("2026-11-24T08:00:00Z");
   chk(from === "2026-11-23" && T.creditOf("mission", "daily:2026-11-23", { from, nowMs: now }) && !T.creditOf("mission", "daily:2026-11-22", { from, nowMs: now })
     && T.creditOf("mission", "weekly:2026-11-23", { from, nowMs: now }).coins === 50 && T.creditOf("mission", "monthly:2026-11", { from, nowMs: now }).coins === 200

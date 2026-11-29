@@ -1,0 +1,48 @@
+/* Your quarters on your public page (plans/quarters.md, Q2b; quarters
+   board 1, decisions 10 to 12, 19 and 26), with accounts: the part of
+   the public summary (engine/public-summary.js) that draws the room.
+
+     quarters: { step, kind, style?, places: { <place>: <id> },
+                 since?: "YYYY-MM-DD", day?: "YYYY-MM-DD" }
+
+   The step, the kind you live in and the step's style, what stands in
+   each place, the day the step was built, and the last day you typed,
+   which lights the desk lamp (decision 45). Ids from the site's own
+   lists and dates, never words. Sent only while Show my quarters is on
+   (summary.show.quarters), and only once the tent is up. The first
+   three trophies and Reading now come from the achievements and
+   library parts, each behind its own switch as well (decisions 19 and
+   26). The account service checks the same shape again
+   (workers/api/src/profile/routes.ts, cleanSummary).
+
+   Pure: a profile in, an object or null out. Kept apart from
+   public-summary.js, which every page loads, because it reads the
+   quarters' and the Depot's catalogs. */
+
+import { stepOf, kindOf, styleOf, placesOf, PREFIX } from "./quarters.js";
+import { itemById, ownedIds } from "./depot.js";
+
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+export function quartersPart(profile) {
+  const p = profile && typeof profile === "object" ? profile : {};
+  const step = stepOf(p);
+  if (!step) return null;
+  const out = { step, kind: kindOf(p).id };
+  const style = styleOf(p, step);
+  if (style) out.style = style.id;
+  out.places = placesOf(p, ownedIds(p).filter((id) => (itemById(id) || {}).slot === "keyboard"));
+  const built = step > 1 ? ((p.depot && p.depot.bought) || {})[`${PREFIX}step-${step}`] : null;
+  const at = built && typeof built.at === "string" ? built.at.slice(0, 10) : "";
+  if (DAY_RE.test(at)) out.since = at;
+  const last = p.lifetime && typeof p.lifetime.lastDay === "string" ? p.lifetime.lastDay : "";
+  if (DAY_RE.test(last)) out.day = last;
+  return out;
+}
+
+/* A summary with its quarters part, while the switch is on. */
+export function withQuarters(summary, profile) {
+  if (!summary || !summary.show || !summary.show.quarters) return summary;
+  const q = quartersPart(profile);
+  return q ? { ...summary, quarters: q } : summary;
+}

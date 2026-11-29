@@ -674,13 +674,17 @@ const sections = [
       {
         id: "gear",
         label: "Gear",
-        line: ACCOUNTS ? "The Supply Depot, your cache, and the Trading Post" : "The Supply Depot and your cache",
+        line: ACCOUNTS ? "Supply Depot, your cache, your quarters, and the Trading Post" : "The Supply Depot, your cache, and your quarters",
         items: [
           { label: "Supply Depot", href: "/you/depot/", panel: "Gear", at: 1, icon: "store", keywords: "supply depot shop store guerillacoin coins coin gear flair buy hats frames bandanas face paint holiday gear" },
           { label: "Your cache", href: "/you/cache/", panel: "Gear", at: 2, icon: "package", keywords: "your cache the cache inventory gear owned outfit outfitting wear kits loadout equip picture items" },
+          /* Your quarters (plans/quarters.md, phase Q1), in both builds: a
+             place of your own that grows in five steps, furnished from the
+             Supply Depot. */
+          { label: "Your quarters", href: "/you/quarters/", panel: "Gear", at: 3, icon: "house", keywords: "your quarters quarters room home house tent hut bungalow lodge headquarters furnishings furniture trophy shelf library shelf decorate build step" },
           /* The Trading Post (plans/guerrilla-theme.md), with accounts
              only: gear changes hands between accounts. */
-          ...(ACCOUNTS ? [{ label: "Trading Post", href: "/you/trading-post/", panel: "Gear", at: 3, icon: "arrow-left-right", keywords: "trading post trade trades swap barter exchange offer offers listing listings sell gear guerillacoin rare unique revolutionary" }] : []),
+          ...(ACCOUNTS ? [{ label: "Trading Post", href: "/you/trading-post/", panel: "Gear", at: 4, icon: "arrow-left-right", keywords: "trading post trade trades swap barter exchange offer offers listing listings sell gear guerillacoin rare unique revolutionary" }] : []),
         ],
       },
       /* The account, with accounts only. */

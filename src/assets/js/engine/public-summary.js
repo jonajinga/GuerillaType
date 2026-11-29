@@ -45,8 +45,8 @@ import { defaultPicture } from "../util/default-picture.js";
    which the account service works out itself, so the switch is all
    this browser sends. Unset means on: showOf reads a part the profile
    does not hold as SHOW_DEFAULT says. */
-export const SHOW_PARTS = ["records", "activity", "library", "achievements", "favorites", "curve", "ranks"];
-export const SHOW_DEFAULT = Object.freeze({ records: true, activity: true, library: true, achievements: true, favorites: true, curve: true, ranks: true });
+export const SHOW_PARTS = ["records", "activity", "library", "achievements", "favorites", "curve", "ranks", "quarters"];
+export const SHOW_DEFAULT = Object.freeze({ records: true, activity: true, library: true, achievements: true, favorites: true, curve: true, ranks: true, quarters: true });
 export const MAX_LIBRARY = 24;
 export const MAX_PINNED = 3;
 export const MAX_FAV_MODS = 3;
@@ -203,6 +203,10 @@ export function buildSummary(profile, now = new Date()) {
     }
     extra.curve = curve;
   }
+  /* Your quarters (release 196 on, plans/quarters.md, Q2b): the part
+     itself is engine/quarters-public.js's, added by sync/publish.js,
+     so that this file, which every page loads for the streak, never
+     loads the quarters' and the Depot's catalogs. */
   return {
     ...out,
     streakDays: currentStreak(p, now),

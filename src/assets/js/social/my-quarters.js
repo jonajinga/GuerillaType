@@ -1,0 +1,89 @@
+/* Your quarters, kept in the open profile (engine/quarters.js), in both
+   builds: the steps and things you bought in the depot record beside
+   the gear, and where things stand in preferences.quarters. Without
+   accounts that is all of it, on this device and backed up with the
+   profile; with accounts both reach your other devices with the profile
+   (sync/merge.js: the depot record as a union, a preference with its
+   time). Like your picture, neither is a setting: Reset leaves them
+   (profiles.js KEEP_ON_RESET). */
+
+import { getActive, updateActive } from "../profiles.js";
+import { build, buyThing, setPlace, buyLook, setKind, setStyle } from "../engine/quarters.js";
+import { myLedger } from "./my-outfit.js";
+import { ownedIds, itemById } from "../engine/depot.js";
+
+/* The keyboards the profile owns, from the Depot's own items: one
+   purchase covers wearing it in the picture and placing it on the desk. */
+export const myKeyboards = (p) => (p ? ownedIds(p).filter((id) => (itemById(id) || {}).slot === "keyboard") : []);
+
+export const QUARTERS_EVENT = "gt:quarters";
+const announce = () => { try { window.dispatchEvent(new CustomEvent(QUARTERS_EVENT)); } catch { /* no window */ } };
+
+const balanceNow = () => (myLedger() || { balance: 0 }).balance;
+
+/* Build the next step: { ok, reason, step, balance }. */
+export function buildNext(now = new Date()) {
+  const balance = balanceNow();
+  let out = { ok: false, reason: "none" };
+  const saved = updateActive((p) => {
+    const r = build(p, balance, now);
+    out = r;
+    if (r.ok) p.depot = r.profile.depot;
+    return p;
+  });
+  if (!saved && out.ok) return { ok: false, reason: "not-saved" };
+  if (out.ok) announce();
+  return { ok: out.ok, reason: out.reason, step: out.step, balance: out.balance };
+}
+
+/* Buy a thing: { ok, reason, balance, price }. Asking twice buys once. */
+export function buyQuartersThing(id, now = new Date()) {
+  const balance = balanceNow();
+  let out = { ok: false, reason: "unknown" };
+  const saved = updateActive((p) => {
+    const r = buyThing(p, id, balance, now);
+    out = r;
+    if (r.ok && r.reason !== "owned") p.depot = r.profile.depot;
+    return p;
+  });
+  if (!saved && out.ok && out.reason !== "owned") return { ok: false, reason: "not-saved" };
+  if (out.ok) announce();
+  return { ok: out.ok, reason: out.reason, balance: out.balance, price: out.price };
+}
+
+/* Put a thing in its place, or clear the place (id null). */
+export function placeThing(place, id) {
+  const p = getActive();
+  if (!p) return false;
+  const next = setPlace(p, place, id, myKeyboards(p));
+  if (!next) return false;
+  const saved = updateActive((q) => { q.preferences = { ...(q.preferences || {}), quarters: next }; return q; });
+  if (saved) announce();
+  return !!saved;
+}
+
+/* Buy a kind of quarters or a style of a step ("kind-<id>" or the
+   style's id): { ok, reason, balance, price }. Asking twice buys once. */
+export function buyQuartersLook(key, now = new Date()) {
+  const balance = balanceNow();
+  let out = { ok: false, reason: "unknown" };
+  const saved = updateActive((p) => {
+    const r = buyLook(p, key, balance, now);
+    out = r;
+    if (r.ok && r.reason !== "owned") p.depot = r.profile.depot;
+    return p;
+  });
+  if (!saved && out.ok && out.reason !== "owned") return { ok: false, reason: "not-saved" };
+  if (out.ok) announce();
+  return { ok: out.ok, reason: out.reason, balance: out.balance, price: out.price };
+}
+/* Live in a kind (decision 50: every step kept), or give a step of the
+   field quarters a style (null: the look it came with). */
+const savePrefsQ = (next) => {
+  if (!next) return false;
+  const saved = updateActive((q) => { q.preferences = { ...(q.preferences || {}), quarters: next }; return q; });
+  if (saved) announce();
+  return !!saved;
+};
+export const chooseKind = (id) => { const p = getActive(); return !!p && savePrefsQ(setKind(p, id)); };
+export const chooseStyle = (step, id) => { const p = getActive(); return !!p && savePrefsQ(setStyle(p, step, id)); };

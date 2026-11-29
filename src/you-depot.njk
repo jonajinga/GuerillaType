@@ -47,7 +47,14 @@
         <span class="glist__value" data-depot-owned>Nothing yet</span>
         <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
       </a>
-      {#- Quarters (task/quarters) adds its row here, as Missions is. -#}
+      {#- Things for your quarters (plans/quarters.md, Q1 and Q2b): by
+          place, in a sheet of their own (pages/depot-quarters.js, loaded
+          when the row is pressed). -#}
+      <button type="button" class="glist__row" aria-haspopup="dialog" data-opens="depot-quarters" data-depot-quarters-open>
+        <span class="glist__label">Your quarters</span>
+        <span class="glist__value">{{ depotArt.quarters }} things</span>
+        <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+      </button>
     </div>
   </div>
 
@@ -65,6 +72,8 @@
   <template id="depot-marks">
     <span data-mark="coin">{{ depotArt.coin(16) | safe }}</span>
     <span data-mark="standard">{{ depotArt.grade("standard") | safe }}</span>
+    <span data-mark="rare">{{ depotArt.grade("rare") | safe }}</span>
+    <span data-mark="unique">{{ depotArt.grade("unique") | safe }}</span>
     <span data-mark="find-flag"><button type="button" class="depot-item__btn depot-item__btn--find" data-opens="depot-flags" data-depot-flags-open><span class="depot-item__art depot-item__art--find" aria-hidden="true">{% inlineSvg "search" %}</span><span class="depot-item__name">Find a flag</span><span class="depot-item__price" data-flag-count>{{ depotArt.flags }} flags</span></button></span>
   </template>
 
@@ -83,13 +92,41 @@
     </div>
   </dialog>
 
+  {#- Things for your quarters, by place, and a purchase asked once more. -#}
+  <dialog class="sheet dialog depot-flags depot-quarters" id="depot-quarters" aria-labelledby="depot-quarters-title">
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head dialog__head">
+      <h2 class="sheet__title dialog__title" id="depot-quarters-title" tabindex="-1">Your quarters</h2>
+      <button type="button" class="sheet__close dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="sheet__body">
+      <p class="depot-flags__note" id="depot-quarters-note">Things for your quarters, each for one place: Standard 50 GuerillaCoin, Rare 150, Unique 400. Place what you buy in Your quarters.</p>
+      <p class="depot-flags__status" id="depot-quarters-status" role="status" data-depot-quarters-status></p>
+      <div class="depot-quarters__list" data-depot-quarters-list></div>
+    </div>
+  </dialog>
+  <dialog class="dialog quarters-confirm" id="depot-q-confirm" aria-labelledby="depot-q-confirm-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="depot-q-confirm-title" tabindex="-1">Buy this?</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-depot-q-cancel>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="quarters-confirm__art qart" data-depot-q-confirm-art aria-hidden="true"></div>
+      <p class="quarters-confirm__text" id="depot-q-confirm-text"></p>
+      <div class="quarters-confirm__actions">
+        <button type="button" class="btn btn--primary" id="depot-q-confirm-buy">Buy</button>
+        <button type="button" class="btn" data-depot-q-cancel>Cancel</button>
+      </div>
+    </div>
+  </dialog>
+
   {% include "partials/you/item-sheet.njk" %}
 
   {%- set depotHelp = [
-    ["GuerillaCoin", "Coins you earn by typing. They are never sold for money, and the site takes no payments of any kind. They buy only gear for your picture, and nothing they buy changes how the site works."],
+    ["GuerillaCoin", "Coins you earn by typing. They are never sold for money, and the site takes no payments of any kind. They buy gear for your picture and your quarters, and nothing they buy changes how the site works."],
     ["Earning", "A daily mission 10, a weekly mission 50, a monthly mission 200, the year's mission 1,000, and a week's campaign 100. Each mission counts once."],
     ["Supply drops", "Now and then after a good run, a crate on the results card holds 5 to 25 coins: at most one a day. A good run is a personal best, or a run at your usual speed or faster at 96% accuracy or better, of at least 20 words."],
-    ["Prices", "Standard gear costs 50, Rare 150, and Unique 400, and holiday gear is sold only in its season."],
+    ["Prices", "Standard gear costs 50, Rare 150, and Unique 400. Holiday gear is sold only in season."],
     ["Selling back", "Sell back an item for half of what you paid, rounded down. It leaves your Cache and your picture; buying it again costs the full price."],
     ["Country flags", "Every country and territory in the ISO 3166-1 list, at 50 each, to fly in place of a camp flag. A flag says nothing about where you live."]
   ] %}

@@ -178,9 +178,51 @@ function paint(data) {
   if (sh.achievements) paintAchievements(Array.isArray(s.ach) ? s.ach : [], Array.isArray(s.pinned) ? s.pinned : []).catch(() => {});
   if (sh.library) paintLibrary(Array.isArray(s.library) ? s.library : [], s.fav && s.fav.book).catch(() => {});
   if (sh.curve) paintCurve(s.curve);
+  paintQuarters(s, data, sh).catch(() => { for (const id of ["u-trophies", "u-shelf"]) $(id).hidden = true; $("u-quarters-h").closest("section").hidden = true; });
   paintRating(data.rating);
   if (sh.ranks) paintRanks(data.ranks).catch(() => { $("u-ranks").closest("section").hidden = true; });
   if (sh.ranks) paintPlacesOver(data.placesOver).catch(() => { $("u-ranks-time").closest("section").hidden = true; });
+}
+
+/* Your quarters (plans/quarters.md, Q2b; quarters board 1, decisions
+   10, 19 and 26): the room at 320 px, its step and since when; then the
+   first three trophies of its shelf, with Show my achievements on too,
+   your pins first; then the library shelf's Reading now (the book typed
+   in most lately and not to its end) and Finished, with Show my library
+   on too. Nothing here unless the part is on and the tent is up. */
+async function paintQuarters(s, data, sh) {
+  const sec = $("u-quarters-h").closest("section");
+  const q = sh.quarters && s.quarters && typeof s.quarters === "object" ? s.quarters : null;
+  $("u-trophies").hidden = true;
+  $("u-shelf").hidden = true;
+  sec.hidden = true;
+  if (!q) return;
+  const { publicRoom } = await import("../quarters/public-room.js");
+  const room = publicRoom(q, { achievements: num(s.achievements, 0, 10000) ?? 0, pic: data.pic || "", handle: data.handle });
+  if (!room) return;
+  $("u-quarters-art").innerHTML = room.svg;
+  const since = longDate(q.since);
+  $("u-quarters-step").textContent = since ? `${room.name}, since ${since}` : room.name;
+  sec.hidden = false;
+  if (sh.achievements && Array.isArray(s.ach) && s.ach.length) {
+    const { ACHIEVEMENTS } = await import("../engine/achievements.js");
+    const by = new Map(ACHIEVEMENTS.map((a) => [a.id, a]));
+    const pins = (Array.isArray(s.pinned) ? s.pinned : []).filter((id) => by.has(id));
+    const first = [...new Set([...pins, ...s.ach.filter((id) => by.has(id))])].slice(0, 3);
+    $("u-trophy-list").innerHTML = first.map((id) => `<li class="u-badge u-badge--pinned"><span class="u-badge__mark" aria-hidden="true">${icon("trophy")}</span><span class="u-badge__name">${esc(by.get(id).name)}</span></li>`).join("");
+    $("u-trophies").hidden = !first.length;
+  }
+  if (sh.library && Array.isArray(s.library)) {
+    const { books } = await library();
+    const list = s.library.filter((x) => x && books.has(x.s));
+    const now = list.find((x) => !x.r);
+    const done = list.filter((x) => x.r).length;
+    const rows = [];
+    if (now) rows.push(`<a class="glist__row" href="/library/${encodeURIComponent(now.s)}/"><span class="glist__label">Reading now</span><span class="glist__value"><i>${esc(books.get(now.s)[1])}</i></span><span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></a>`);
+    if (done) rows.push(`<div class="glist__row"><span class="glist__label">Finished</span><span class="glist__value">${done} ${done === 1 ? "book" : "books"}</span></div>`);
+    $("u-shelf-rows").innerHTML = rows.join("");
+    $("u-shelf").hidden = !rows.length;
+  }
 }
 
 /* The season's rating and tier (release 37): present only when the owner

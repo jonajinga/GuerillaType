@@ -70,6 +70,52 @@ describe("the one import", () => {
     expect(await holdings(a)).toEqual(["frame-brass", "frame-rope", "neck-tags"]);
   });
 
+  it("counts what your quarters cost, so the coins carried over are the device's (engine/quarters.js)", async () => {
+    const a = await signIn();
+    const v = await start(a, {
+      /* A step built (the Hut, 250), a Rare thing (150) and a Standard
+         one (50), at the quarters tables' prices whatever the body says,
+         and an id that is no step or thing, which costs nothing. */
+      bought: { "q:step-2": { at: longAgo(3), price: 1 }, "q:shelf-brass": { at: longAgo(3) }, "q:floor-rug-red": { at: longAgo(3) }, "q:nothing": { at: longAgo(3) }, "frame-rope": { at: longAgo(3) } },
+      earned: dailies(50),
+    });
+    // 50 dailies (500), less the Hut (250), the shelf (150) and the rug (50), less a Standard item (50).
+    expect(v.coins).toBe(0);
+    const w = await start((await signIn()), { bought: { "q:floor-rug-red": { at: longAgo(3) } }, earned: dailies(20) });
+    expect(w.coins).toBe(150);
+    expect(v.items.map((i: any) => i.id)).toEqual(["frame-rope"]);
+  });
+
+  it("keeps what the quarters hold, and sells the rest of them once the coins are here (0074)", async () => {
+    const a = await signIn();
+    const v = await start(a, { bought: { "q:step-2": { at: longAgo(3) }, "q:nothing": { at: longAgo(3) } }, earned: dailies(80) });
+    // 80 dailies (800), less the Hut (250).
+    expect(v.coins).toBe(550);
+    expect(v.quarters.map((q: any) => q.key)).toEqual(["q:step-2"]);
+    const buyQ = (key: unknown) => call("POST", "/trade/quarters", a.h, { key });
+    // A kind (Rare, 150), then the same again, which buys once.
+    let r = await buyQ("q:kind-tree");
+    expect(r.status).toBe(200);
+    expect((await r.json<any>()).coins).toBe(400);
+    expect((await (await buyQ("q:kind-tree")).json<any>()).coins).toBe(400);
+    // The Airship is earned, never sold; a key that is no part of quarters is not sold either.
+    expect((await buyQ("q:kind-airship")).status).toBe(409);
+    expect((await buyQ("frame-rope")).status).toBe(409);
+    // The Lodge waits for the Bungalow, and the Bungalow (1,000) for the coins.
+    expect((await (await buyQ("q:step-4")).json<any>()).error).toBe("step_first");
+    r = await buyQ("q:step-3");
+    expect(r.status).toBe(409);
+    expect((await r.json<any>()).error).toBe("short");
+    // A style (Standard, 50) and a thing (Rare, 150).
+    await buyQ("q:style-treehut");
+    const w = await (await buyQ("q:shelf-brass")).json<any>();
+    expect(w.coins).toBe(200);
+    expect(w.quarters.map((q: any) => q.key).sort()).toEqual(["q:kind-tree", "q:shelf-brass", "q:step-2", "q:style-treehut"]);
+    expect(await coins(a)).toBe(200);
+    // Not started: nothing is sold.
+    expect((await call("POST", "/trade/quarters", (await signIn()).h, { key: "q:kind-tree" })).status).toBe(409);
+  });
+
   it("every later credit is checked: once each, at the table's reward, and none from before the import", async () => {
     const a = await signIn();
     await start(a, { earned: dailies(3) });

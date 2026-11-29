@@ -161,6 +161,9 @@ export const PAGES = [
      the gear on sale today, and nothing in the Cache. */
   { slug: "you-depot", url: "/you/depot/", builds: BOTH },
   { slug: "you-cache", url: "/you/cache/", builds: BOTH },
+  /* Your quarters (plans/quarters.md, Q1), in both builds, as a new
+     visitor meets it: before a first run, nothing bought. */
+  { slug: "you-quarters", url: "/you/quarters/", builds: BOTH },
   /* The Trading Post (plans/guerrilla-theme.md), with accounts only:
      signed out, the Sign in row, as each account page meets a visitor. */
   { slug: "you-trading-post", url: "/you/trading-post/", builds: ON },
@@ -417,6 +420,8 @@ export const STATES = [
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='pinned-help']", opens: "#pinned-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='pinned-help']", opens: "#pinned-help[open]" }] } } },
   { slug: "open-depot-help", name: "How GuerillaCoin works", url: "/you/depot/", builds: BOTH, scope: "#depot-help",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='depot-help']", opens: "#depot-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='depot-help']", opens: "#depot-help[open]" }] } } },
+  { slug: "open-quarters-help", name: "How quarters work", url: "/you/quarters/", builds: BOTH, scope: "#quarters-help",
+    at: { 390: { depth: 1, steps: [{ press: "[data-opens='quarters-help']", opens: "#quarters-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='quarters-help']", opens: "#quarters-help[open]" }] } } },
   /* Trying on (release 196, the Depot redesign board, B11 to B15): a
      section opened, then a card pressed. */
   { slug: "open-depot-try", name: "Trying on", url: "/you/depot/", builds: BOTH, scope: "#item-sheet",

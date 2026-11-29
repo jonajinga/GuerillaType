@@ -102,6 +102,7 @@
     "ranks": "node scripts/check-ranks.mjs",
     "missions": "node scripts/check-missions.mjs",
     "depot": "node scripts/check-depot.mjs",
+    "quarters": "node scripts/check-quarters.mjs",
     "depot-fit": "node scripts/check-depot-fit.mjs",
     "flags": "node scripts/check-flags.mjs",
     "you-picture": "node scripts/check-you-picture.mjs",

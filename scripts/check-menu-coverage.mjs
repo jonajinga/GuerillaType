@@ -1023,8 +1023,9 @@ const ROWS = [
   ["you", "Yours", site.accounts.enabled ? ["Pinned", "Your collections", "Highlights and notes", "Your picture"] : ["Pinned", "Your collections", "Highlights and notes", "Your picture", "Settings"]],
   /* GuerillaCoin (plans/guerrilla-theme.md, items 5 and 6): Play's Supply
      group from 23 November 2026, You's Gear group since release 188 (the
-     owner, November 28, 2026), and The Cache is Your cache. */
-  ["you", "Gear", site.accounts.enabled ? ["Supply Depot", "Your cache", "Trading Post"] : ["Supply Depot", "Your cache"]],
+     owner, November 28, 2026), and The Cache is Your cache; Your
+     quarters beside them (plans/quarters.md, Q1). */
+  ["you", "Gear", site.accounts.enabled ? ["Supply Depot", "Your cache", "Your quarters", "Trading Post"] : ["Supply Depot", "Your cache", "Your quarters"]],
   ...(site.accounts.enabled ? [["you", "Account", ["Account", "Settings"]]] : []),
 ];
 const wrongRows = ROWS.filter(([sec, grp, want]) => JSON.stringify(rowsOf(sec, grp)) !== JSON.stringify(want)).map(([sec, grp]) => `${sec}/${grp}: ${rowsOf(sec, grp).join(", ")}`);

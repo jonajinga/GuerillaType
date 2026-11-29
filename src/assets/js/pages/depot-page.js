@@ -363,6 +363,21 @@ root.addEventListener("click", (e) => {
   sheet.tryIt(id, !!b.dataset.buy);
 });
 
+/* ---- Your quarters (plans/quarters.md, Q1 and Q2b) ----
+   Its row opens a sheet of things by place; the sheet's code and
+   drawings load on that first press (pages/depot-quarters.js), or at
+   once for /you/depot/#quarters, where Your quarters' rows lead. */
+let quarters = null;
+const loadQuarters = () => (quarters ||= import("./depot-quarters.js").then((m) => m.mountQuarters({
+  balanceNow, purse: () => purse, loadSync, say, mark,
+  onBought: async () => { if (purse) purse = (await loadSync()).keptPurse(); paint(); },
+})).catch(() => null));
+const quartersRow = document.querySelector("[data-depot-quarters-open]");
+if (quartersRow) {
+  quartersRow.addEventListener("click", () => { loadQuarters().then((qs) => qs && qs.paint()); });
+  if (location.hash === "#quarters") loadQuarters().then((qs) => { if (qs) { qs.paint(); qs.sheet.showModal(); } });
+}
+
 if (root) {
   const draw = () => paint();
   draw();

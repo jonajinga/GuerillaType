@@ -29,6 +29,43 @@ The owner's design of November 28, 2026, approved that day ("Your picture opens 
 - New Lucide icons: chart-column, users, tent, school, house, store, package, arrow-left-right (lucide-static 1.57.0, as the others).
 - Gates: check-picture-menu (new: the header, opening, closing and focus, Tab kept inside, "/" and the hand-off to search, the Settings and Sound windows changing the settings Settings shows, a phone's sheet with every label on one line at 360 and 390 px, the sections held sideways, and no link of You's lost), run in both builds. Following the new header: check-header-panels, check-menu-coverage, check-menu-subtext, check-keyboard-paths, check-search, check-command-line, check-bottom-bar, check-nav-scroll, check-quick-menu, check-quiet-header, check-overlay-panels, check-background-sound, check-signin-button, check-stats-load, check-xp-levels, check-you-picture, check-look, check-themes, check-theme-grid, check-account-card, check-social, check-inbox, check-bigram-chord, check-alignment, check-long-text, check-read-mode, check-settings-effects, check-apple, check-voice and scripts/lib/theme-side.mjs. check-calm measures your picture's menu and its two windows in place of the phone menu and You's panel (a step may now be a key, and may close what it opened), and its ceilings came down on every page measured, since the header holds fewer controls.
 
+## Release 199: Your quarters on your public page (2026-11-29)
+
+Phase Q2b of plans/quarters.md. Accounts only; nothing changes without them.
+
+- Your public page shows your quarters under the figures: the room at 320 px at its step, kind and style, with what stands in each place, your picture on the wall and the lamp lit on a day you typed; its step and since when; the trophy shelf's first three (with Show my achievements on, pins first); and the library shelf's Reading now and Finished (with Show my library on). Drawn by quarters/public-room.js, loaded only when the part is there.
+- Show my quarters on Your public page, on from the start, and a line on the privacy page saying it turns the room off. The summary's `quarters` part (engine/quarters-public.js) is ids and two days; the account service checks it (cleanQuarters) and adds `quarters` to the parts.
+- The account service learns quarters (migration 0074, `trade_quarters`, additive): the one import keeps what the quarters cost as rows, and POST /trade/quarters sells a step (after the one before it), a thing, a kind or a style at the tables' price once the Trading Post keeps an account's coins. Build, the kinds and styles, and the Depot's quarters things are bought through it then; the "wait for a later release" lines are gone.
+- The You menus' calm ceilings take the Your quarters row (Quarters Q1), raised by hand by what the row adds.
+- The gorilla weather vane (Unique, 400) is sold on the Roof: the site's copy of the drawings cuts the site's own mark (lib/og/picture.js markSvg, release 194, with its one-eye rule at small sizes) instead of the art's file (scripts/quarters-art.mjs, SITE_CODE).
+- Merged with the Depot redesign (release 196): Your quarters is a row of the Depot beside Missions and Your cache, at the place the redesign left for it, opening its sheet of things by place (pages/depot-quarters.js, loaded on the first press), with its own confirmation. The ledger counts quarters beside sales back; the Trading Post's import counts both.
+
+## Release 198: Kinds of quarters (2026-11-29)
+
+Phase Q2a of plans/quarters.md: the kinds, the field quarters' styles and the outside places of quarters board 2.
+
+- Your quarters has an Outside group once the tent is up: Kind, Outside style (field quarters only), Door, Roof and Yard. Kind and Outside style open a sheet of every kind or style with its grade and price; one you own is chosen with a radio, one you don't is bought there with a confirmation, and buying it chooses it.
+- Thirteen kinds (decisions 49 to 56): the field quarters free; Treehouse village, Houseboat, Mountain cabin and Desert outpost Rare at 150; Cave by a waterfall, Lighthouse, Train car, Castle keep, Observatory and Jungle ruin Unique at 400; the Airship and the Submarine Revolutionary, never sold, earned with Triple digits (wpm-100) and Year of practice (streak-365). Kept as `q:kind-<id>`; changing kind keeps every step (decision 50), and each step takes its kind's name.
+- Twelve styles of the field quarters' steps (decisions 57, 58), each for its own step only, kept as `q:<style id>`; the Lighthouse HQ style is earned with 250 days of practice.
+- Door, Roof and Yard (decision 60): 15 things drawn outside, sold in the Depot's Quarters sheet with the room's. The gorilla vane waits until the master mark's code is in the site.
+- The choice is preferences.quarters.kind and .style (by step), synced and kept on Reset like the places. The Trading Post's import counts kinds and styles as spent too (priceOfKey).
+- While the Trading Post keeps an account's coins, kinds and styles are not sold, as the Depot's quarters things are not, until the service learns quarters (Q2b).
+- How quarters work stays under its calm ceiling: the steps' table moved to the guide (Supply Depot section), which gains the kinds, the styles and the outside places.
+- A shared result's accuracy is rounded down, as the results card shows it (share/result-link.js, util/number-look.js shownAccuracy): a run at 96.6% put 97 in the link and the picture and 96 on the card, and check-share-page failed on such runs.
+
+## Release 197: Your quarters (2026-11-29)
+
+Phase Q1 of plans/quarters.md: quarters boards 1 and 2 and the art/quarters drawings, approved by the owner on November 28, 2026.
+
+- Your quarters at /you/quarters/, in You → Gear beside the Supply Depot and Your cache, in both builds: the field quarters' room at your step, what the next step needs and Build, the eight places of the room as rows that open a sheet of what you own, the path of five, and the field quarters from outside.
+- Steps (decision 2): Tent from the first run, then Hut, Bungalow, Lodge and Field headquarters for 250, 1,000, 3,000 and 8,000 coins and the days and hours achievements. Kept as `q:step-<n>` in depot.bought, priced from the table (engine/quarters.js); the Depot's ledger counts it.
+- The Supply Depot sells 59 quarters things in a sheet its Quarters row opens, by place (drawn on first opening, as the flags are, so the Depot loads no quarters drawing until then; its "come later" footnote went, the guide keeps it), Standard 50, Rare 150 and Unique 400, all at once (D1). Kept as `q:<id>` in depot.bought, so sync carries them as a union; places are preferences.quarters, synced with a time and kept on Reset.
+- The drawings are art/quarters's own code, written into src/assets/js/quarters/art by scripts/quarters-art.mjs (with the catalog, engine/quarters-catalog.js, and the tokens and motion, pages/quarters-art.css); the browser draws the room. The wall shows the person's own picture (decision 8), drawn by lib/og/outfit.js.
+- The desk has a Keyboard place (the owner, November 28, 2026): it reads the Depot's own items whose slot is "keyboard", so one purchase covers wearing a keyboard and placing it on the desk; empty until desk keyboards (art/keyboards) are in the Depot. The desk's places (lamp, keyboard, open book, the desk's thing) are one shared definition, `DESK` in art/quarters/room.mjs, so a keyboard never covers the book.
+- Decided for this release: the field quarters only; the desk lamp comes with the desk and is not sold; quarters things are not tradable, and while the Trading Post keeps an account's coins they are not sold, in one line, until the service learns them (Q2).
+- The Trading Post's one import (engine/trading-post.js importPlan, which the account service runs) counts the steps and things of your quarters as spent, at the quarters tables' prices as the device's ledger does, so the coins carried over are the ones the device showed; none of them becomes an item. Cases in check-trading-post and workers/api/test/trading-post.test.ts.
+- New gate: `npm run quarters` (scripts/check-quarters.mjs). Calm ceilings for /you/quarters/.
+
 ## Release 196: Try on gear, and sell it back (2026-11-29)
 
 The Supply Depot made again by the redesign board the owner approved on November 24, 2026 (notes/decisions-2026-11-24.md, B1 to B24).

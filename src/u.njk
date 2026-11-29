@@ -112,6 +112,27 @@
     </header>
 
     <div class="u-body glist">
+      {#- Your quarters (plans/quarters.md, Q2b; quarters board 1,
+          decisions 10, 19 and 26), under the figures: the room at its
+          step, then the first three trophies of its shelf (with Show my
+          achievements on too) and the library shelf's Reading now and
+          Finished (with Show my library on too). Drawn by
+          quarters/public-room.js, loaded only when the part is there. -#}
+      <section class="glist__group" aria-labelledby="u-quarters-h" data-u-part="quarters" hidden>
+        <h2 class="glist__title" id="u-quarters-h">Quarters</h2>
+        <figure class="quarters-room qart u-quarters">
+          <div class="quarters-room__art" id="u-quarters-art"></div>
+          <figcaption class="quarters-room__step" id="u-quarters-step"></figcaption>
+        </figure>
+      </section>
+      <section class="glist__group" aria-labelledby="u-trophies-h" id="u-trophies" hidden>
+        <h2 class="glist__title" id="u-trophies-h">Trophy shelf</h2>
+        <ul class="u-pins" id="u-trophy-list"></ul>
+      </section>
+      <section class="glist__group" aria-labelledby="u-shelf-h" id="u-shelf" hidden>
+        <h2 class="glist__title" id="u-shelf-h">Library shelf</h2>
+        <div class="glist__rows" id="u-shelf-rows"></div>
+      </section>
       <section class="glist__group" aria-labelledby="u-bests-h" data-u-part="records">
         <div class="u-title">
           <h2 class="glist__title" id="u-bests-h">Best runs</h2>

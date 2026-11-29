@@ -7,6 +7,7 @@
    (engine/countries.js), never written by hand. */
 import { COIN_SVG, GRADE_SVG } from "../../lib/og/depot-art.js";
 import { COUNTRIES } from "../assets/js/engine/countries.js";
+import { THINGS } from "../assets/js/engine/quarters-catalog.js";
 
 const style = "--ink-c:var(--fg-0);--paper-c:var(--bg-0)";
 /* Each coin drawn gets its own gradient and clip ids, so a page with
@@ -16,4 +17,7 @@ export default {
   coin: (size = 20) => `<svg class="coin" viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true" focusable="false">${COIN_SVG.split("§").join(`pg${++coins}`)}</svg>`,
   grade: (g, size = 16) => `<svg class="grade-mark" viewBox="0 0 16 16" width="${size}" height="${size}" style="${style}" aria-hidden="true" focusable="false">${GRADE_SVG[g] || ""}</svg>`,
   flags: COUNTRIES.length,
+  /* The things for your quarters on sale (plans/quarters.md), counted
+     from the catalog. */
+  quarters: THINGS.length,
 };
