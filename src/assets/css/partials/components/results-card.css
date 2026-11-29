@@ -490,7 +490,7 @@
   .results--run .results__head{margin-bottom:var(--space-1)}
   .results--run .results__lead{margin-bottom:var(--space-1)}
   .results--run .results__side{margin-top:var(--space-1)}
-  .results--run:not([data-chart-height]) .results__chart .run-detail__chart{height:88px}
+  .results--run:not([data-chart-height]) .results__chart .run-detail__chart{height:72px}
   .results--run .results__chart{margin-bottom:var(--space-1)}
 }
 /* On a phone, Next test and Share are always on the screen (the owner,
