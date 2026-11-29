@@ -54,6 +54,10 @@ The owner said yes on November 29, 2026: "capture everything" ([plans/dialogue.m
 
 4,887 quotes from 1,487 works; 831 of the 1,579 books have none. The owner said yes on November 29, 2026: "be exhaustive and do not limit number of quotes from each book." Every book and story is read for every line that meets the rules of November 8 (notes/quotes.md: quality first, 10 to 60 words, standing alone, worth typing, no near duplicates, nothing after 1930, no crude lines), with no cap for each book. A script finds the candidates, every one is reviewed against the rules, each keeps its reader link, in batches of a few hundred books, a release each. With no cap, the random quote picks a work first and then a quote from it, so a long book never fills the test. After the library pages.
 
+## Next: the words blur until the test has focus (29 November 2026)
+
+The owner, November 29, 2026, with a screenshot of the test showing "Click or press a key to start" over clear words: "when the user cursor isn't focused on the typing section the text should be blurred out so they can't try to memorize it." While the typing area does not have focus (before the first click or key, or after focus leaves it), the words show blurred, with "Click or press a key to start" readable over them; focus or a key brings them back at once without moving them. A timed run that loses focus pauses as it does now, its words blurred until focus returns. With reduced motion the blur appears without a transition. A screen reader is not affected (the blur is visual only, and its text stays as it is). A setting under the typing test turns it off, on to begin with. Gates: practice-shift (no movement), scroll-jolt, screen-reader, the typing-test gates, calm. A small release after the repairs.
+
 ## Next: the quiet pass (29 November 2026)
 
 The owner said yes on November 29, 2026: Settings, the menus, Lessons, Word lists, the Depot, Missions and Quarters introductions, and Your picture, one release each, with cards of a row the same height everywhere and the i box the only place for a page's explanation ([plans/quiet.md](plans/quiet.md), "The quiet pass"). After the lede release.
