@@ -25,7 +25,7 @@ The owner, November 29, 2026: Word chain refused "eagle".
 - Every letter now starts a word, x included (143 words), so a word ending in x no longer ends the chain. START_LETTERS is unchanged, since a ticket's seed picks from it.
 - check-quizzes holds 630 everyday words (animals, foods, family, the body, colors, verbs and past tenses, plurals, numbers, newer words) as counted and 61 non-words and misspellings as refused. internet and wifi are in no source and are not listed.
 - A refused word that is not in the list says "Not counted: <word> is not in the word list." with a link, Suggest it, to the Dead Drop's idea in a new tab, with `Add "<word>" to Word chain's words.` filled in. The Dead Drop reads the new ?idea= into the idea box (contact-boot.js; check-contact covers it).
-- The results card of a chain credits Webster's, wordfreq and Tatoeba with their licenses, as a word list's card does, and links the new Word chain's words entry on /license/ (#word-chain).
+- The results card of a chain credits Webster's, wordfreq and Tatoeba with their licenses, as a word list's card does, and links a new line on /license/ (#word-chain), under English, every word.
 - The guide's Word chain section, the page's lines ("Any word in the word list counts.") and quizPages' count line say what the list now holds.
 - The account service builds its Set of the chain's words the first time a chain is checked, not at start (src/lb/games.ts). Its bundle grows from 3,972 KiB (1,161 KiB gzipped) to 5,155 KiB (1,483 KiB gzipped). Chains already on the board keep the count they were given; nothing plays them again.
 
