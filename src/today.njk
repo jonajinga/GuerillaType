@@ -43,7 +43,7 @@ permalink: "/today/"
 ] -%}
 <div class="section-page today-page" id="today">
   {% import "partials/apple.njk" as apple %}
-  {{ apple.title("Today", { id: "today-title", back: "Library", backHref: "/menu/library/", lede: "A book, a passage, a fact and a speech, picked for the day." }) }}
+  {{ apple.title("Today", { id: "today-title", back: "Library", backHref: "/menu/library/", lede: "A book, a passage, a fact and a speech, picked for the day.", info: { label: "About Today", guide: "todays-picks", tip: true } }) }}
   <div class="glist ap-rows">
     <div class="glist__group">
       <ul class="glist__rows" aria-labelledby="today-title">

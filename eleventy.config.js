@@ -239,6 +239,8 @@ const CSS_ORDER = [
   "pages/totals.css",
   /* /search/ (16 November 2026), out of global.css. */
   "pages/search.css",
+  /* /ranks/ (release 211): the ranks, their insignia and your own. */
+  "pages/ranks.css",
   /* Phase 6's You pages and public profile (a stub until then). */
   "pages/profile.css",
   "pages/quarters-art.css",
@@ -283,6 +285,8 @@ const PAGE_BUNDLES = {
   totals: ["pages/apple.css", "pages/totals.css"],
   /* The search page (16 November 2026), out of global.css. */
   search: ["pages/apple.css", "pages/search.css"],
+  /* The ranks page (release 211). */
+  ranks: ["pages/apple.css", "pages/ranks.css"],
   /* /leaderboards/ (release 22 gave it a sheet of its own). */
   /* Release 31: its Filters sheet is the list pages' (list-controls.css). */
   leaderboards: ["pages/apple.css", "pages/leaderboards.css", "pages/popup.css", "pages/profile.css", "pages/list-controls.css"],
@@ -366,6 +370,7 @@ const PAGE_CSS_RULES = [
   [/^\/drills\/[a-z]{2}\/$/, "drills"],
   [/^\/challenges\/$/, "challenges"],
   [/^\/totals\/$/, "totals"],
+  [/^\/ranks\/$/, "ranks"],
   [/^\/search\/$/, "search"],
   // The site's book (release 64) shares the totals' sheet.
   [/^\/site-book\/$/, "totals"],

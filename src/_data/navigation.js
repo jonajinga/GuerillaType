@@ -121,6 +121,7 @@ import lessons from "./lessons.js";
 import { courseOrder } from "../assets/js/engine/course.js";
 import games from "./games.js";
 import { sectionOf } from "../assets/js/nav-current.js";
+import { RANKS } from "../assets/js/engine/rank.js";
 
 const ACCOUNTS = site.accounts.enabled;
 /* The words the site search knows the Assembly by, its old name among
@@ -566,8 +567,8 @@ const sections = [
     page: {
       href: "/menu/you/",
       description: ACCOUNTS
-        ? "Your Field Post and dispatches, stats, personal bests, achievements, friends, camps, teams, classes, families, pins, collections, highlights and notes, your picture, your account, and settings."
-        : "Your dispatches, stats, personal bests, achievements, pins, collections, highlights and notes, your picture, and settings.",
+        ? "Your Field Post and dispatches, stats, personal bests, achievements, ranks, friends, camps, teams, classes, families, pins, collections, highlights and notes, your picture, your account, and settings."
+        : "Your dispatches, stats, personal bests, achievements, ranks, pins, collections, highlights and notes, your picture, and settings.",
     },
     groups: [
       {
@@ -597,11 +598,14 @@ const sections = [
       {
         id: "progress",
         label: "Your progress",
-        line: "Stats, personal bests, and achievements",
+        line: "Stats, personal bests, achievements, and ranks",
         items: [
           { label: "Stats", href: "/stats/", note: "you", panel: "Yours", at: 1, icon: "chart-column", keywords: "your stats heatmap trend streak speed accuracy" },
           { label: "Personal bests", href: "/stats/#mode-bests", panel: "Yours", at: 2, icon: "trophy", keywords: "best scores records personal best" },
           { label: "Achievements", href: "/stats/#achievements-grid", panel: "Yours", at: 3, icon: "medal", keywords: "badges achievements" },
+          /* The ranks (release 211): every rank, what it takes, and your
+             own, beside Stats, where your level shows. */
+          { label: "Ranks", href: "/ranks/", keywords: `ranks rank insignia level levels next rank promotion ${RANKS.map((r) => r.name.toLowerCase()).join(" ")}` },
           /* A private progress link (release 73), also reached from
              Stats' list of reports. It needs no sign-in (73.2 A), so it
              shows signed out too. */
