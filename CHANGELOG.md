@@ -17,6 +17,28 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 213: Repairs after the picture menu, and the results card at 320 by 568 (2026-11-29)
+
+A full release run found gates failing on main. Each was looked at for whether the site or the gate was wrong.
+
+- The site: the results card fits a 320 by 568 phone (components/results-card.css). Below 360 px the quiet row (Repeat, the practice button and More) keeps to one line in the smallest type, where More wrapped to a line of its own; on a phone under 600 px tall the head's spacing and the chart (88 px) give a little. The first run's card, the fullest a new visitor sees, was 631 px and is 565. check-results-card measures 320 by 568 too; there, as in its section A, More about this run may sit one scroll under the actions that hold to the foot of the screen.
+- The site: Friends and Discover's grid of people is `plist--grid` (was `plist--cards`), as check-apple names its rule for class names; nothing looks different.
+- Gates brought up to date with the site as it stands:
+  - self-talk and wikipedia: since the quieter menus (release 188) the Library's menu links Everything in the Library (/menu/library/), which links both pages; the gates read that page. wikipedia opens Chromium through scripts/lib/gate-browser.mjs, so GT_CHROMIUM_PATH reaches it.
+  - stats-numbers: the line beside Stats (streak, level, best) is on Everything in You (/menu/you/) since your picture's menu (release 200) lists names alone; the gate reads it there.
+  - first-key: "/" opens your picture's menu with focus in its search field (release 200), which the gate now accepts, as check-search does. "/" works on every page; nothing was wrong with the site.
+  - polish-fixes: focus leaving Learn's panel goes to the section button before it, Play since the owner's order of release 188.
+  - caret-custom: a first visit is offered the sample without storing it (release 191, F12); the gate presses Type.
+  - layouts: Morse code's own row (release 185) also answers "code"; the hand-written code lists and Code mode must come before every generated list, not in the first ten.
+  - custom-chapters: Options was pressed before the practice page had wired it; the gate waits for the test and presses again until the Auto switch shows.
+  - leagues, most-improved, typing-hour: Compete is read from its own place in navigation.js (before the Library), and This week is its last group.
+  - ticker: the page is Strength in Numbers and its period an `ap-seg`.
+  - profile-null: picture-menu.js reads the stored profiles for the Sound value, guarded, inside a try; it joins the census.
+  - xp: a profile that never chose shows Your quarters too (release 197).
+  - long-text: a book read by chapter goes on from the paragraphs marked typed, so the gate forgets `bookProgress` with the spots between cases.
+  - missions: on a Sunday last week's field report starts before the seeded levels, and "You earned your first rank" is the true line; the gate accepts it.
+- check-standard-ebooks still fails, and should: the build without accounts is 19,120 files counted with its link-preview cards, 880 under Cloudflare Pages' 20,000. The 19,000 is a real budget, set to fail while there is room to act.
+
 ## Release 210: Word chain knows everyday words (2026-11-29)
 
 The owner, November 29, 2026: Word chain refused "eagle".

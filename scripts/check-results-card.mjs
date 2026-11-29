@@ -3,7 +3,7 @@
    2026; plans/quiet.md, S8, 13 November 2026): one screen, details
    below.
 
-   At 360x640 and 390x844 (a phone: touch, a mobile viewport) and
+   At 320x568, 360x640 and 390x844 (a phone: touch, a mobile viewport) and
    1440x900 (a desk), after real runs typed at a steady pace:
 
      A. The first screen holds the board's card (plans/apple-
@@ -49,7 +49,8 @@
      J. A run that sets no best (here a Repeat) says why in one line
         above the numbers, and the line, the speed, the buttons, More
         and More about this run still fit the first screen at every size
-        (engine/test-rules.js). The card never says "Saved to this
+        (More about this run one scroll away under 600 px tall, as in A;
+        engine/test-rules.js). The card never says "Saved to this
         profile": the guide does.
      K. A Repeat of a quote, the fullest card a test makes (its setup,
         why it set no best for its length, and the quote's own best),
@@ -153,6 +154,9 @@ const firstScreen = (p) => p.evaluate(() => {
 });
 
 for (const size of [
+  /* The smallest phone the site is made for (release 213): the card
+     must fit it too. */
+  { name: "320x568", viewport: { width: 320, height: 568 }, phone: true },
   { name: "360x640", viewport: { width: 360, height: 640 }, phone: true },
   { name: "390x844", viewport: { width: 390, height: 844 }, phone: true },
   { name: "1440x900", viewport: { width: 1440, height: 900 }, phone: false },
@@ -362,7 +366,10 @@ for (const size of [
   chk(why.reason === "repeat" && /^Saved\. The same words again, so this run sets no best\. Start a new test to set one\.$/.test(why.text) && why.pr === 0,
     `J. ${size.name}: a Repeat says why it set no best, with no best badge`, JSON.stringify(why));
   chk(why.top != null && why.top >= s4.floor - 1 && why.bottom <= s4.vh + 1, `J. ${size.name}: the line is on the first screen`, JSON.stringify([why.top, why.bottom, s4.floor, s4.vh]));
-  const lowest = Math.max(...Object.values(s4.parts).filter(Boolean).map((b) => b.bottom));
+  /* As in A: on a phone under 600 px tall (320 by 568), More about this
+     run, under the actions that hold to the foot of the screen, may be
+     one scroll away. */
+  const lowest = Math.max(...Object.entries(s4.parts).filter(([n, b]) => b && !(size.phone && size.viewport.height < 600 && n === "More about this run")).map(([, b]) => b.bottom));
   chk(lowest <= s4.vh + 1 && s4.labels.length === 4 && !!s4.parts.More && s4.cardH <= s4.vh, `J. ${size.name}: and the speed, the chart, the buttons, More and More about this run still fit it`, JSON.stringify({ lowest: Math.round(lowest), vh: s4.vh, labels: s4.labels, cardH: Math.round(s4.cardH) }));
 
   // ── K. A quote's Repeat: two more lines, still one screen ────────
@@ -377,7 +384,10 @@ for (const size of [
   const s5 = await firstScreen(p);
   chk(qlines.reason === "repeat" && /^(A new best|Your best) on this quote: \d+ wpm\.$/.test(qlines.noteText), `K. ${size.name}: a quote's Repeat says why and names the quote's best`, JSON.stringify(qlines));
   chk(!!qlines.note && !!qlines.why && [qlines.note, qlines.why].every((b) => b.top >= s5.floor - 1 && b.bottom <= s5.vh + 1), `K. ${size.name}: both lines are on the first screen`, JSON.stringify([qlines.note, qlines.why, s5.floor, s5.vh]));
-  const qlowest = Math.max(...Object.values(s5.parts).filter(Boolean).map((b) => b.bottom));
+  /* As in A: on a phone under 600 px tall (320 by 568), More about this
+     run, under the actions that hold to the foot of the screen, may be
+     one scroll away. */
+  const qlowest = Math.max(...Object.entries(s5.parts).filter(([n, b]) => b && !(size.phone && size.viewport.height < 600 && n === "More about this run")).map(([, b]) => b.bottom));
   chk(qlowest <= s5.vh + 1 && s5.labels.length === 4 && !!s5.parts.More && s5.cardH <= s5.vh, `K. ${size.name}: and the speed, the chart, the buttons, More and More about this run still fit it`, JSON.stringify({ lowest: Math.round(qlowest), vh: s5.vh, labels: s5.labels, cardH: Math.round(s5.cardH) }));
 
   // ── G. The failed and too-short states, once ─────────────────────

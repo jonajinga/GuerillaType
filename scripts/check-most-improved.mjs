@@ -123,7 +123,10 @@ console.log("\n## C. The account service");
 console.log("\n## D. The site's source");
 {
   const nav = read("src/_data/navigation.js");
-  const compete = nav.slice(nav.indexOf('id: "play"'), nav.indexOf('id: "you"'));
+  /* Compete, its own section since release 125, after Practice and
+     before the Library in the owner's order (release 188), from the
+     ACCOUNTS spread that holds it. */
+  const compete = nav.slice(nav.lastIndexOf("...(ACCOUNTS", nav.indexOf('id: "compete"')), nav.indexOf('id: "library"'));
   /* Release 76 (M.1) puts Rating between them, in Compete's Boards group. */
   chk(/id: "leaderboards"[\s\S]*?label: "Ranked runs"[\s\S]{0,400}?label: "Rating"[\s\S]{0,300}?label: "Most improved", href: "\/most-improved\/"/.test(compete), "Most improved is a row under Compete, in Leaderboards after Ranked runs and Rating (54.3 A; release 76, M.1)");
   chk(/\.\.\.\(ACCOUNTS \? \[[\s\S]*?id: "leaderboards"/.test(compete), "Compete's Leaderboards, with its rows, only with accounts");

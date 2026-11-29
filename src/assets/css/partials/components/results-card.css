@@ -477,6 +477,22 @@
   /* More's menu: as wide as the actions, over them. */
   .results--run .results__more-wrap{position:static;display:block}
 }
+/* The smallest phones, 320 by 568 (release 213): Repeat, Practice my
+   mistakes and More stay on one line, in the smallest type, and on a
+   short screen the head, the chart and the space between them give a
+   little, so the card is one screen. */
+@media (max-width:359.98px){
+  .results--run .results__actions{gap:var(--space-2) 0}
+  .results--run .results__actions > .results__btn:not(.btn--primary):not([data-main]),
+  .results--run .results__more-toggle{padding:.5rem .35rem;font-size:var(--fs-100)}
+}
+@media (max-width:767.98px) and (max-height:600px){
+  .results--run .results__head{margin-bottom:var(--space-1)}
+  .results--run .results__lead{margin-bottom:var(--space-1)}
+  .results--run .results__side{margin-top:var(--space-1)}
+  .results--run:not([data-chart-height]) .results__chart .run-detail__chart{height:88px}
+  .results--run .results__chart{margin-bottom:var(--space-1)}
+}
 /* On a phone, Next test and Share are always on the screen (the owner,
    23 November 2026: "On mobile devices next test and share should always
    be visible on the screen without scrolling"): the actions hold to the
