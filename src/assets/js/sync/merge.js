@@ -61,6 +61,7 @@ import { clearOldXp } from "../storage.js";
 import { upgradeCollection } from "../engine/collection-items.js";
 import { mergeLetters } from "../engine/letters.js";
 import { mergeDepot, emptyDepot } from "../engine/depot.js";
+import { GAME_FIELDS } from "../engine/missions.js";
 import { capWorks, mergePast, isWorkKey, parseChapterKey } from "../engine/work-stats.js";
 
 /* ---------------- small helpers ---------------- */
@@ -93,8 +94,10 @@ export const ADDITIVE = {
   /* ranked: a day's ranked runs, duels and races, for the ranked
      missions, and short: its runs too short to count toward a mission
      or an achievement (engine/run-counts.js, release 206), sparse in the
-     same way, in an hour as in a day. */
-  daily:         { sum: ["sessions", "timeMs", "chars", "games", "gameMs", "gameChars", "ranked", "short"], max: [], sparse: ["games", "gameMs", "gameChars", "ranked", "short"] },
+     same way, in an hour as in a day. g_<game>: each game's rounds,
+     for the missions of one game (engine/missions.js, GAME_FIELDS;
+     release 223), sparse too. */
+  daily:         { sum: ["sessions", "timeMs", "chars", "games", "gameMs", "gameChars", "ranked", "short", ...GAME_FIELDS], max: [], sparse: ["games", "gameMs", "gameChars", "ranked", "short", ...GAME_FIELDS] },
   hourly:        { sum: ["sessions", "timeMs", "chars", "short"], max: [], sparse: ["short"] },
   perFinger:     { sum: ["n", "errors", "sumMs"], max: [] },
   perCharDetail: { sum: ["n", "errors", "sumMs"], max: ["lastSeen", "lastError"] },
@@ -514,7 +517,7 @@ export function toBlob(profile, deviceId, nowIso) {
        letters unlocked and each letter's recent presses. */
     letters: obj(p.letters),
     /* GuerillaCoin (engine/depot.js): the items bought, the missions
-       seen done and the supply drops, folded as a union. */
+       seen done and swapped, and the supply drops, folded as a union. */
     depot: obj(p.depot),
 
     collections: arr(p.collections),

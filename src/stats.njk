@@ -286,6 +286,21 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     </div></div>
   </section>
 
+  {# The mission log (release 223; plans/missions.md, M1, item 4): the
+     missions done each month, the longest run of daily missions and the
+     campaigns finished, from the same count as the coins (engine/depot.js,
+     missionLog), all time. A record, not a pressure: no goal, no streak
+     to keep. stats/mission-log-view.js fills it. #}
+  <section class="stats-section" id="mission-log">
+    {{ head("mission-log-title", "Missions", "missions", "missions") }}
+    <div class="glist"><div class="glist__rows" id="mission-log-tiles">
+      {{ fig("Missions done", "mlog", "total", "0") }}
+      {{ fig("Longest run of daily missions", "mlog", "longest", "None") }}
+      {{ fig("Campaigns finished", "mlog", "campaigns", "0") }}
+    </div></div>
+    <div class="glist" id="mission-log-months-box" hidden><section class="glist__group" aria-labelledby="mission-log-months-h"><h4 class="glist__title" id="mission-log-months-h">By month</h4><ul class="glist__rows" id="mission-log-months" role="list"></ul></section></div>
+  </section>
+
   <section class="stats-section" id="lesson-trends">
     {{ head("lesson-trends-title", "Lessons", "lesson-trends-in-stats", "the lesson charts") }}
     <div class="chart"><svg id="lesson-trends-svg" class="chart__svg" aria-label="Speed and accuracy trend per lesson"></svg></div>

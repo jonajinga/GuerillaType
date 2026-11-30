@@ -8,10 +8,18 @@
    month's and the year's missions as plain rows. Drawn again after
    every save of the profile (a run in another tab, a sync) and when the
    page comes back into view, so a page left open past midnight shows
-   the new day's mission. */
+   the new day's mission.
 
-import { getActive } from "../profiles.js";
-import { missionsNow, DAY_NAMES, USUAL_MIN } from "../engine/missions.js";
+   Release 223 (plans/missions.md, M1): beside each mission and the
+   campaign, its reward (in the page's markup, from the rewards table);
+   under each mission not done yet, one row, Swap mission, which opens a
+   small window (#missions-swap-confirm) naming the period's second
+   mission, with Swap and Cancel; Swap makes it, once (engine/depot.js,
+   withSwap). Cancel and Escape give focus back to the row. */
+
+import { getActive, updateActive } from "../profiles.js";
+import { missionsNow, DAY_NAMES, USUAL_MIN, GAMES } from "../engine/missions.js";
+import { withSwap } from "../engine/depot.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
@@ -32,6 +40,11 @@ function detail(t, speed, kind) {
     return t.usual == null ? `With fewer than ${num(USUAL_MIN)} runs before ${kind === "daily" ? "today" : "it began"}, any run counts.` : `Your usual speed: ${speed(t.usual)}.`;
   }
   if (t.t === "kinds" && t.kinds && t.kinds.length) return `So far: ${t.kinds.map((k) => (k === "game" ? "Games" : modeName(k))).join(", ")}.`;
+  /* A task against your own record with no record yet says so. */
+  if (t.note) return t.note;
+  if (t.t === "lastacc" && t.bar != null) return t.last > t.bar ? `Last week's accuracy: ${Math.floor(t.last)}%, so ${t.bar}% counts.` : `Last week's accuracy: ${t.bar}%.`;
+  if (t.t === "pb") return "A test sets one when it is your fastest of its kind, or your first.";
+  if (t.t === "gameKinds" && t.games && t.games.length) return `So far: ${t.games.map((g) => (GAMES[g] ? GAMES[g].name : g)).join(", ")}.`;
   return "";
 }
 
@@ -46,7 +59,22 @@ function rows(m, speed, big) {
   }).join("");
 }
 
+/* The row that opens the swap's window; nothing once the mission is
+   swapped or done. Its name says which mission ("Swap mission for
+   today"). */
+const FOR = { daily: "for today", weekly: "for this week", monthly: "for this month", annual: "for this year" };
+const WHOSE = { daily: "today's", weekly: "this week's", monthly: "this month's", annual: "this year's" };
+const PERIOD = { daily: "today", weekly: "this week", monthly: "this month", annual: "this year" };
+let others = {};
+function swapRow(m) {
+  if (!m.canSwap || !m.other) return "";
+  others[m.kind] = m.other;
+  return `<button type="button" class="glist__row missions-swap__row" data-swap="${m.kind}" aria-haspopup="dialog"><span class="glist__label">Swap mission<span class="visually-hidden"> ${FOR[m.kind]}</span></span><span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></button>`;
+}
+const SWAPPED = "Swapped for the second mission.";
+
 function paint() {
+  others = {};
   const p = getActive();
   const unit = speedUnit(p);
   const speed = (w) => speedText(w, unit);
@@ -65,6 +93,9 @@ function paint() {
   q("[data-missions-state]").textContent = d.done ? "Done for today." : `Do ${which(d)} of these today.`;
   q("[data-missions-state]").toggleAttribute("data-met", d.done);
   q('[data-missions-tasks="daily"]').innerHTML = rows(d, speed, true);
+  const ds = q('[data-missions-swap="daily"]');
+  ds.innerHTML = d.canSwap ? `<div class="glist__rows">${swapRow(d)}</div>` : d.swapped ? `<p class="glist__footnote">${SWAPPED}</p>` : "";
+  ds.hidden = !ds.innerHTML;
 
   /* The campaign. */
   const c = m.campaign;
@@ -82,8 +113,8 @@ function paint() {
 
   /* The week, the month and the year. */
   for (const k of ["weekly", "monthly", "annual"]) {
-    q(`[data-missions-tasks="${k}"]`).innerHTML = rows(m[k], speed, false);
-    q(`[data-missions-note="${k}"]`).textContent = m[k].done ? `Done for ${KIND_DONE[k]}.` : `Do ${which(m[k])} of these ${KIND_ENDS[k]}.`;
+    q(`[data-missions-tasks="${k}"]`).innerHTML = rows(m[k], speed, false) + (m[k].canSwap ? `<li>${swapRow(m[k])}</li>` : "");
+    q(`[data-missions-note="${k}"]`).textContent = (m[k].done ? `Done for ${KIND_DONE[k]}.` : `Do ${which(m[k])} of these ${KIND_ENDS[k]}.`) + (m[k].swapped ? ` ${SWAPPED}` : "");
   }
 
   /* Campaigns completed, from the days the profile keeps. */
@@ -92,8 +123,53 @@ function paint() {
   won.hidden = !m.campaignsWon;
 }
 
+/* Swap: once, for this period, while its mission is not done. Focus
+   goes to the mission's heading, since the row is gone. */
+function swap(kind) {
+  let made = false;
+  updateActive((p) => {
+    const dep = withSwap(p, kind, new Date());
+    if (dep) { p.depot = dep; made = true; }
+    return p;
+  });
+  paint();
+  if (!made) return;
+  const h = document.getElementById(kind === "daily" ? "missions-today-h" : `missions-${kind}-h`);
+  if (h) { h.setAttribute("tabindex", "-1"); h.focus(); }
+}
+
+/* The window: what the second mission is, that a swap is final, Swap
+   and Cancel. */
+const dlg = document.getElementById("missions-swap-confirm");
+let asked = null, swapped = false;
+function ask(kind) {
+  if (!dlg || !others[kind]) return;
+  asked = kind; swapped = false;
+  document.getElementById("missions-swap-title").textContent = `Swap ${WHOSE[kind]} mission?`;
+  document.getElementById("missions-swap-other").textContent = others[kind];
+  document.getElementById("missions-swap-text").textContent = `A swap is final for ${PERIOD[kind]}. The reward stays the same.`;
+  dlg.showModal();
+  document.getElementById("missions-swap-go").focus();
+}
+
 if (root) {
   paint();
+  root.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-swap]");
+    if (b && root.contains(b)) ask(b.dataset.swap);
+  });
+  if (dlg) {
+    for (const b of dlg.querySelectorAll("[data-swap-cancel]")) b.addEventListener("click", () => dlg.close());
+    document.getElementById("missions-swap-go").addEventListener("click", () => { swapped = true; dlg.close(); });
+    dlg.addEventListener("close", () => {
+      const kind = asked;
+      asked = null;
+      if (!kind) return;
+      if (swapped) { swap(kind); return; }
+      const row = root.querySelector(`[data-swap="${kind}"]`);
+      if (row) row.focus();
+    });
+  }
   let raf = 0;
   const again = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); };
   for (const ev of ["gt:profiles-saved", "gt:synced", "storage"]) window.addEventListener(ev, again);

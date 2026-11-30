@@ -85,6 +85,7 @@ const PARTS = {
   "../stats/works-view.js": ["mountWorks"],
   "../stats/endurance-view.js": ["mountEndurance"],
   "../stats/training-view.js": ["mountTraining"],
+  "../stats/mission-log-view.js": ["paintMissionLog"],
 };
 const loaded = new Map();
 const tries = new Map();
@@ -137,6 +138,7 @@ const mountReports = lazy("../stats/reports-paint.js", "mountReports");
 const mountWorks = lazy("../stats/works-view.js", "mountWorks");
 const mountEndurance = lazy("../stats/endurance-view.js", "mountEndurance");
 const mountTraining = lazy("../stats/training-view.js", "mountTraining");
+const paintMissionLog = lazy("../stats/mission-log-view.js", "paintMissionLog");
 
 /* Draw one part of the page; if it throws (its code did not arrive, or
    it met data it did not expect), a short line in its own section says
@@ -319,6 +321,7 @@ $('[data-tile="avgAcc"]').textContent = acc.average == null ? "0%" : Math.round(
 paintAccuracy(acc, UNIT);
 paintTotals(totalsOf(lt));
 paintYear(profile);
+part("#mission-log-tiles", () => paintMissionLog(profile));
 paintNow(profile, UNIT);
 part("#progress-svg", () => paintProgress(profile, UNIT));
 paintRecords(profile, UNIT);
