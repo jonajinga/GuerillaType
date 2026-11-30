@@ -78,6 +78,10 @@ body:is([data-page="drills"]) .corpus-suggest-cta{max-width:var(--col-list);marg
    way to suggest a piece, the footer) starts below the fold whatever a
    filter leaves, and never moves into view as a page opens. */
 .lc-results{min-height:100vh}
+/* Not for a list made of folds (release 225; the owner, November 30,
+   2026): closed folds are short, and the screen's height left a screen
+   of white between them and what follows. */
+.lc-results--folds{min-height:0}
 .lc-results[data-lc-wait] > :not(script){display:none}
 .lc-more{margin:var(--space-4) 0 0;text-align:center}
 .lc-more[hidden]{display:none}

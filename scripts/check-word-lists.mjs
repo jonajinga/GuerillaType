@@ -368,6 +368,7 @@ console.log("\nThe page of every list, folded");
     chk(!!src && !/^<details\b[^>]*\sopen\b/.test(src) && /<summary[\s\S]*Sources and credits[\s\S]*<\/summary>/.test(src)
       && /Tatoeba/.test(srcText) && /CC BY 2\.0 FR/.test(srcText) && src.includes("creativecommons.org/licenses/by/2.0/fr/") && /wordfreq/.test(srcText) && /Webster/.test(srcText),
       "the credits are folded, whole, under Sources and credits, the Tatoeba CC BY credit and its deed among them", srcText.slice(0, 80));
+    chk(/class=(?:"|)?lc-results lc-results--folds\b/.test(html), "the list of folds is marked to drop the screen-high minimum, so no screen of white follows the closed groups");
     chk(/class=(?:"|)?info-btn[^>]*data-opens=(?:"|)?wordlists-about/.test(html) || /data-opens=(?:"|)?wordlists-about[^>]*class=(?:"|)?info-btn/.test(html), "the title's i button opens it");
   } else {
     console.log("  SKIP  the built page (no _site)");
@@ -384,6 +385,15 @@ console.log("\nThe page of every list, folded");
     await page.goto(B + "/wordlists/", { waitUntil: "load" });
     let f = await folds();
     chk(f.every((x) => !x.open), "a new visitor sees every group closed", JSON.stringify(f));
+    /* The owner, November 30, 2026: no screen of white between the
+       last closed group and the Sources row (the list of folds drops
+       the flat lists' screen-high minimum). */
+    const gap = await page.evaluate(() => {
+      const g = [...document.querySelectorAll("[data-lc-groups] > details[data-group-fold]")].filter((d) => !d.hidden).pop();
+      const s = document.getElementById("wordlist-sources");
+      return g && s ? Math.round(s.getBoundingClientRect().top - g.getBoundingClientRect().bottom) : null;
+    });
+    chk(gap !== null && gap >= 0 && gap <= 120, "the Sources row follows the last closed group within a small gap, no screen of white between", `gap ${gap}px`);
     await page.evaluate(async (id) => {
       const m = await import("/assets/js/profiles.js");
       m.updateActive((p) => { p.settings = { ...(p.settings || {}), language: id }; return p; });

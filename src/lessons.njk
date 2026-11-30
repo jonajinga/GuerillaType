@@ -110,7 +110,7 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
    (lessons-about, below). #}
 {% set cfg = { key: L.key, one: L.one, many: L.many, search: L.search, placeholder: L.placeholder, filters: L.filters, sorts: L.sorts, total: L.rows.length, page: L.rows.length } %}
 {{ lc.bar(cfg) }}
-<div class="lc-results" data-lc-results>
+<div class="lc-results lc-results--folds" data-lc-results>
 {{ lc.wait(cfg) }}
 <div class="lc-groups" data-lc-groups>
 {%- for g in L.groups %}
