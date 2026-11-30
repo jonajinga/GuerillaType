@@ -10,8 +10,8 @@
    with what to do next, opened under its row by a press. Built with DOM
    calls (a handle is generated and safe, but the page
    should not have to rely on that). Opening the page marks every notice
-   seen, which clears the dot on You (social/notice-dot.js). The four
-   switches are the account service's (inbox_prefs); each is saved as it
+   seen, which clears the dot on You (social/notice-dot.js). The
+   switches, in the sheet What can reach you, are the account service's (inbox_prefs); each is saved as it
    is pressed and put back if the save fails.
 
    An account service from before release 35 answers 404: the page says
@@ -406,6 +406,12 @@ export function mountInbox() {
   const list = $("#inbox-list");
   const status = $("#inbox-status");
   const switches = $("#inbox-switches");
+  /* What can reach you (release 231): the switches sit in a sheet the
+     button by the title opens (src/you-inbox.njk), shown and hidden
+     with them. */
+  const switchesOpen = $("#inbox-switches-open");
+  const switchesSheet = $("#inbox-switches-sheet");
+  const showSwitches = (on) => { switches.hidden = !on; if (switchesOpen) switchesOpen.hidden = !on; };
   const replyBox = $("#inbox-reply");
   const phrasesBox = $("#inbox-phrases");
   if (!list) return;
@@ -465,9 +471,11 @@ export function mountInbox() {
     });
     /* The sender's insignia before their rank and codename, in the line
        and, where the sender is drawn above it, there too. */
-    insigniaInLine(head.querySelector(".inbox__line"), n.from, n.fromRankNo);
+    /* Once only (release 252): above the line where the sender is drawn
+       there, or else in the line; the picture in the dispatch then has
+       no patch. */
     const above = head.querySelector(":scope > .inbox__from");
-    if (above && who) insigniaInLine(above, n.from, n.fromRankNo);
+    const written = above && who ? insigniaInLine(above, n.from, n.fromRankNo) || insigniaInLine(head.querySelector(".inbox__line"), n.from, n.fromRankNo) : insigniaInLine(head.querySelector(".inbox__line"), n.from, n.fromRankNo);
     const what = document.createElement("span");
     what.className = "glist__label";
     if (subText) {
@@ -478,9 +486,11 @@ export function mountInbox() {
     }
     if (n.kind === "welcome") what.append(welcomeBody(n.welcome || welcomeDispatch("")));
     if (n.kind === "owner_friend") what.append(welcomeBody(n.ownerFriend || ownerFriendDispatch(n.from || "")));
-    /* Who sent it: a friend's picture or letter, always (release 41b);
-       Someone, an empty disc. */
-    const box = mailRow(li, head, [discNode(n.from || "", "", n.from ? n.pic : "", n.from ? n.fromRankNo : undefined), what], open);
+    /* Who sent it: a person's picture or letter (release 41b). A notice
+       from the site, or from Someone, has no disc: an empty circle told
+       nobody anything (the owner, November 30, 2026), and its words
+       line up under the title. */
+    const box = mailRow(li, head, n.from ? [discNode(n.from, "", n.pic, n.fromRankNo, { patch: !written }), what] : [what], open);
     if (n.kind === "run" && n.data && n.data.q) {
       box.append(action("Race", "race", { href: `/r/?${n.data.q}${n.data.f ? "#" + n.data.f : ""}` }));
     } else if (n.kind === "duel" && n.open && n.handicap && !n.handicap.accepted) {
@@ -754,7 +764,7 @@ export function mountInbox() {
     }
     if (r.missions) para(r.missions);
     para(r.close);
-    const body = mailRow(li, head, [discNode("", "", ""), what], false);
+    const body = mailRow(li, head, [what], false);
     body.append(action("Open", "open", { href: "/you/missions/", aria: "Open Missions" }));
     body.append(action("Delete", "delete", {
       iconName: "trash-2",
@@ -848,6 +858,20 @@ export function mountInbox() {
   }
   window.addEventListener("hashchange", opened);
 
+  /* An address that names the switches, /you/inbox/#inbox-switches or
+     one switch's id (#inbox-duels), opens the sheet with that switch
+     focused, as the group at the foot of the page was found before
+     release 231. */
+  function openSwitchesFromHash() {
+    const id = /^#(inbox-[a-z]+)$/.exec(location.hash);
+    if (!id || !switchesSheet || !switchesOpen || switchesOpen.hidden || switchesSheet.open) return;
+    const at = id[1] === "inbox-switches" ? null : switchesSheet.querySelector(`input[id="${id[1]}"]`);
+    if (id[1] !== "inbox-switches" && !at) return;
+    switchesOpen.click();
+    if (at && !at.closest("[hidden]")) at.focus();
+  }
+  window.addEventListener("hashchange", openSwitchesFromHash);
+
   /* The offer at the top (release 78, P.2 A): see src/you-inbox.njk.
      Shown whether or not anything has arrived (23 November 2026), so the
      one ask is easy to find; the browser asks only when Turn on is
@@ -906,7 +930,7 @@ export function mountInbox() {
   let seq = 0;
   let lastNotices = [];
 
-  /* Field reports' switch, under What can reach you: a preference of the
+  /* Field reports' switch, in What can reach you: a preference of the
      profile (engine/field-report.js), on unless turned off, so it works
      at once and follows the profile through sync. */
   const reportSwitch = $("#inbox-fieldreport");
@@ -937,13 +961,13 @@ export function mountInbox() {
     } catch (e) {
       if (mine !== seq) return;
       list.removeAttribute("aria-busy");
-      switches.hidden = true;
+      showSwitches(false);
       const m = await loadApi();
       say(m.notReady(e) ? "The Field Post is not ready yet. Try again later." : m.inboxErrorText(e));
       return;
     }
     if (mine !== seq) return;
-    switches.hidden = false;
+    showSwitches(true);
     const notices = Array.isArray(box && box.notices) ? box.notices : [];
     if (notices.some((n) => n.kind === "book_ask")) {
       titles = await loadTitles();
@@ -969,6 +993,7 @@ export function mountInbox() {
     setTimeout(opened, 0);
     offer(notices, mine);
     paintPrefs(box && box.prefs);
+    openSwitchesFromHash();
     if (box && box.unseen) {
       try { await (await loadApi()).markSeen(); } catch {}
     }

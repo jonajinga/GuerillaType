@@ -4,17 +4,23 @@
    pages/dictionary-page.js, lib/dictionary-az.js).
 
    Node, on a built site (_site):
-     A. The alphabetical files: every entry Dictionary mode uses, and
-        only those, in order; pages of 50, no page holding two letters;
-        each letter's list of ids is its pages' ids in order; no X; the
-        page's HTML holds A's first page and each letter's count.
+     A. The alphabetical files (the whole dictionary since release 236):
+        every sense Dictionary mode uses, and only those, in order, under
+        its entry, numbered as the test types it; pages of whole entries
+        up to PAGE_BYTES, none over 100 KB, no page holding two letters;
+        each letter's file is its pages' first keys and counts, and
+        small; the page's HTML holds the first screen of A's first page
+        (whole entries, about 40 senses, batch 6a) and each letter's
+        count.
 
    Browser (BASE_URL), at 1440, 390 and 320 px:
      B. The index: a column at the left on a computer, each letter with
         its count; a thin column at the right edge on a phone, which
         covers no row; X dimmed and not a link.
-     C. Paging: 50 rows; the next 50 as the reader nears the end of a
-        letter; Show the next 50 loads them from the keyboard and moves
+     C. Paging: a screen of A's first page; more of it, then the next
+        page, as the reader nears the end of a letter (a page is drawn a
+        screen at a time since batch 6a, from the file already fetched);
+        Show more loads it from the keyboard and moves
         the focus to the first new row; at a letter's end the button
         waits, so the footer can be reached; no more than one file is
         asked for at a time.
@@ -34,8 +40,8 @@
      I. Keyboard and screen reader names: the search, Show, the index,
         the star (pressed or not, for its word) and Type (for its word).
      K. Next word from a word typed on the page (release 233): the
-        next entry in order, with from=dictionary kept; on past a
-        letter's end (W into Y, past X); in the view Type carried
+        next sense in order, then the next entry, with from=dictionary
+        kept; on past a letter's end (W into X); in the view Type carried
         (Favorites); after the last entry, Back to the dictionary; a
         restart retypes the same word; without from, Next word stays
         random.
@@ -49,6 +55,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DICTIONARY_SHARDS, dictionaryLine } from "../src/assets/js/engine/dictionary.js";
+import { PAGE_BYTES, keyOf } from "../lib/dictionary-az.js";
 import { keyFor } from "../src/assets/js/engine/plain-keys.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -56,7 +63,6 @@ const SITE = path.join(ROOT, "_site");
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${!ok && x !== "" ? "  -- " + String(x).slice(0, 400) : ""}`); ok ? pass++ : fail++; };
-const SIZE = 50;
 
 console.log("\nA. The alphabetical files");
 const AZ = path.join(SITE, "data/dictionary/az");
@@ -69,48 +75,60 @@ const letters = {};
   chk(fs.existsSync(AZ), "the build wrote /data/dictionary/az/");
   const names = fs.existsSync(AZ) ? fs.readdirSync(AZ) : [];
   const seen = [];
-  let order = true, mixed = [], sizes = [], listsOk = true;
+  let order = true, mixed = [], sizes = [], listsOk = true, keyOrder = [];
+  const sensesOf = (g) => g.s.map(([suf, d], i) => ({ id: g.e + suf, w: g.w, p: g.p, n: g.s.length > 1 ? i + 1 : undefined, d }));
   for (const l of "abcdefghijklmnopqrstuvwxyz") {
     const pages = names.filter((f) => new RegExp(`^${l}-\\d+\\.json$`).test(f)).map((f) => Number(f.slice(2, -5))).sort((a, b) => a - b);
-    const items = [];
+    const items = [], groups = [], index = [];
     pages.forEach((n, k) => {
       if (n !== k) order = false;
-      const page = JSON.parse(fs.readFileSync(path.join(AZ, `${l}-${n}.json`), "utf8"));
-      if (page.some((e) => e.w[0] !== l)) mixed.push(`${l}-${n}`);
-      if (page.length > SIZE || (k < pages.length - 1 && page.length !== SIZE) || !page.length) sizes.push(`${l}-${n}:${page.length}`);
-      items.push(...page);
+      const raw = fs.readFileSync(path.join(AZ, `${l}-${n}.json`), "utf8");
+      const page = JSON.parse(raw);
+      if (page.some((g) => keyOf(g.w)[0] !== l)) mixed.push(`${l}-${n}`);
+      const bytes = Buffer.byteLength(raw);
+      if (!page.length || bytes > 100 * 1024 || (bytes > PAGE_BYTES && page.length > 1)) sizes.push(`${l}-${n}:${bytes}`);
+      index.push([keyOf(page[0].w), page.reduce((c, g) => c + g.s.length, 0)]);
+      groups.push(...page);
+      for (const g of page) items.push(...sensesOf(g));
     });
-    const ids = fs.existsSync(path.join(AZ, `${l}.json`)) ? JSON.parse(fs.readFileSync(path.join(AZ, `${l}.json`), "utf8")) : [];
-    if (JSON.stringify(ids) !== JSON.stringify(items.map((e) => e.id))) listsOk = false;
+    const file = fs.existsSync(path.join(AZ, `${l}.json`)) ? fs.readFileSync(path.join(AZ, `${l}.json`), "utf8") : "[]";
+    if (JSON.stringify(JSON.parse(file)) !== JSON.stringify(index) || Buffer.byteLength(file) > 4096) listsOk = false;
     letters[l] = { count: items.length, pages: pages.length, first: items[0] && items[0].id };
-    for (let i = 1; i < items.length; i++) if (items[i - 1].w > items[i].w) order = false;
+    for (let i = 1; i < groups.length; i++) if (keyOf(groups[i - 1].w) > keyOf(groups[i].w)) { order = false; keyOrder.push(groups[i].e); }
     seen.push(...items);
   }
   chk(mixed.length === 0, "no page holds two letters", mixed.join(", "));
-  chk(sizes.length === 0, "every page holds 50 entries, a letter's last page up to 50", sizes.slice(0, 8).join(", "));
-  chk(order, "the pages are numbered from 0 and the entries are in alphabetical order");
-  chk(listsOk, "each letter's list of ids is its pages' ids, in order");
+  chk(sizes.length === 0, `every page holds whole entries up to ${PAGE_BYTES / 1024} KB, never over 100 KB, so a phone loads it lightly`, sizes.slice(0, 8).join(", "));
+  chk(order, "the pages are numbered from 0 and the entries are in alphabetical order", keyOrder.slice(0, 5).join());
+  chk(listsOk, "each letter's file is its pages' first keys and counts, under 4 KB, for search and for finding an id's page");
   const want = new Map(used.map((e) => [e.id, e]));
   const got = new Map(seen.map((e) => [e.id, e]));
   const missing = [...want.keys()].filter((id) => !got.has(id));
   const extra = [...got.keys()].filter((id) => !want.has(id));
-  const changed = [...got.values()].filter((e) => { const w = want.get(e.id); return w && (w.w !== e.w || w.p !== e.p || w.d !== e.d); });
-  chk(seen.length === got.size && !missing.length && !extra.length && !changed.length, `every entry Dictionary mode uses, and only those, once each (${seen.length.toLocaleString("en-US")})`, JSON.stringify({ missing: missing.slice(0, 5), extra: extra.slice(0, 5), changed: changed.length, dup: seen.length - got.size }));
-  chk(letters.x.count === 0 && letters.s.count > 3000 && letters.z.pages === 1, "no entry starts with X; S is the largest letter and Z one page", JSON.stringify({ s: letters.s, z: letters.z }));
+  const changed = [...got.values()].filter((e) => { const w = want.get(e.id); return w && dictionaryLine(w) !== dictionaryLine(e); });
+  chk(seen.length === got.size && !missing.length && !extra.length && !changed.length, `every sense Dictionary mode uses, and only those, once each, as the test types it (${seen.length.toLocaleString("en-US")})`, JSON.stringify({ missing: missing.slice(0, 5), extra: extra.slice(0, 5), changed: changed.slice(0, 3).map((e) => e.id), dup: seen.length - got.size }));
+  chk(Object.values(letters).every((v) => v.count > 0) && letters.s.count === Math.max(...Object.values(letters).map((v) => v.count)), "every letter has entries, X too since release 236, and S is the largest", JSON.stringify({ s: letters.s, x: letters.x }));
   const files = names.length;
   const bytes = names.reduce((n, f) => n + fs.statSync(path.join(AZ, f)).size, 0);
   console.log(`  (${files} files, ${(bytes / 1048576).toFixed(2)} MB)`);
+  chk(files <= 700, "the alphabetical files stay few, for the file budget", files);
   const html = fs.readFileSync(path.join(SITE, "library/dictionary/index.html"), "utf8");
   const a0 = JSON.parse(fs.readFileSync(path.join(AZ, "a-0.json"), "utf8"));
   /* The minified HTML: attributes in any order, quoted or not. */
   const attrs = (tag) => Object.fromEntries([...tag.matchAll(/([\w-]+)=("[^"]*"|[^\s>]+)/g)].map((m) => [m[1], m[2].replace(/^"|"$/g, "")]));
   const rows = [...html.matchAll(/<li [^>]*>/g)].map((m) => attrs(m[0])).filter((a) => /\bdict-row\b/.test(a.class || "")).map((a) => a.id.replace(/^e-/, ""));
-  chk(JSON.stringify(rows) === JSON.stringify(a0.map((e) => e.id)), "the page's HTML holds A's first page, in order", rows.slice(0, 3).join());
+  /* A screen of it (batch 6a): whole entries until 40 senses. */
+  const a0ids = a0.flatMap((g) => sensesOf(g).map((x) => x.id));
+  let firstN = 0;
+  for (const g of a0) { if (firstN >= 40) break; firstN += sensesOf(g).length; }
+  chk(JSON.stringify(rows) === JSON.stringify(a0ids.slice(0, firstN)), "the page's HTML holds the first screen of A's first page, whole entries, in order", `${rows.length} of ${a0ids.length}: ${rows.slice(0, 3).join()}`);
+  console.log(`  (the page's HTML: ${(Buffer.byteLength(html) / 1024).toFixed(0)} KB)`);
   const tags = [...html.matchAll(/<(a|span) [^>]*data-letter=[^>]*>/g)].map((m) => ({ tag: m[1], ...attrs(m[0]) }));
   const counts = Object.fromEntries(tags.filter((a) => a.tag === "a").map((a) => [a["data-letter"], [Number(a["data-count"]), Number(a["data-pages"])]]));
   const bad = Object.entries(letters).filter(([l, v]) => v.count ? !(counts[l] && counts[l][0] === v.count && counts[l][1] === v.pages) : !!counts[l]);
-  chk(!bad.length, "the index gives each letter's count and pages, and X none", bad.map(([l]) => l).join());
-  chk(tags.some((a) => a.tag === "span" && a["data-letter"] === "x" && /dict-index__a--none/.test(a.class || "")) && !tags.some((a) => a.tag === "a" && a["data-letter"] === "x"), "X is in the index, not as a link");
+  chk(!bad.length, "the index gives each letter's count and pages, computed from the files", bad.map(([l]) => l).join());
+  const total = (html.match(/data-total="?(\d+)/) || [])[1];
+  chk(Number(total) === seen.length && html.includes(seen.length.toLocaleString("en-US")), "the page's count of the whole is the files' own", total);
 }
 
 if (!B) {
@@ -154,6 +172,7 @@ const topId = (p) => p.evaluate(() => {
   return "";
 });
 const az = (l, n) => JSON.parse(fs.readFileSync(path.join(AZ, `${l}-${n}.json`), "utf8"));
+const azIds = (l, n) => az(l, n).flatMap((g) => g.s.map(([suf]) => g.e + suf));
 const firstOf = (l) => letters[l].first;
 
 /* What is cut off or wider than the screen. */
@@ -190,7 +209,7 @@ for (const [W, H] of SIZES) {
     const types = [...document.querySelectorAll(".dict-row .lib-item__type, .dict-show, #dict-q")].slice(0, 12).map((b) => b.getBoundingClientRect().right);
     return { nav: { left: nav.left, right: nav.right, top: nav.top, bottom: nav.bottom, width: nav.width }, list: { left: list.left, right: list.right }, links: links.length, xLink: !!(x && x.closest("a")), xOpacity: x ? Number(getComputedStyle(x).opacity) : 1, letters, types, pos: getComputedStyle(document.getElementById("dict-index")).position, vh: innerHeight };
   });
-  chk(ix.links === 25 && !ix.xLink && ix.xOpacity < 0.8, "B. 25 letters link to their entries; X is dimmed and not a link", JSON.stringify({ links: ix.links, xLink: ix.xLink, op: ix.xOpacity }));
+  chk(ix.links === 26 && ix.xLink, "B. all 26 letters link to their entries, X among them since release 236", JSON.stringify({ links: ix.links, xLink: ix.xLink }));
   if (!phone) {
     chk(ix.nav.right <= ix.list.left && ix.pos === "sticky", "B. on a computer the index is a column at the left, held on the screen", JSON.stringify(ix.nav));
     const s = ix.letters.find((x) => x.l === "s");
@@ -203,31 +222,45 @@ for (const [W, H] of SIZES) {
     await p.evaluate(() => window.scrollTo(0, 0));
   } else {
     chk(ix.pos === "fixed" && ix.nav.right >= W - 1 && ix.nav.width <= 32, "B. on a phone the index is a thin column at the right edge", JSON.stringify(ix.nav));
-    chk(ix.letters.every((x) => x.top >= ix.nav.top - 1 && x.bottom <= ix.vh && x.h >= 16) && ix.letters.every((x) => x.n === "absolute" || x.l === "x"), "B. all 26 letters fit between the header and the tab bar, each at least 16 px, the counts left to a screen reader", JSON.stringify(ix.letters.filter((x) => x.h < 16 || x.bottom > ix.vh).slice(0, 3)));
+    chk(ix.letters.every((x) => x.top >= ix.nav.top - 1 && x.bottom <= ix.vh && x.h >= 16) && ix.letters.every((x) => x.n === "absolute"), "B. all 26 letters fit between the header and the tab bar, each at least 16 px, the counts left to a screen reader", JSON.stringify(ix.letters.filter((x) => x.h < 16 || x.bottom > ix.vh).slice(0, 3)));
     chk(ix.types.every((r) => r <= ix.nav.left + 0.5), "B. the index covers no row's Type, nor the search or Show", JSON.stringify({ types: ix.types.slice(0, 3), nav: ix.nav.left }));
   }
 
   // C. Paging.
+  const a0 = azIds("a", 0);
   let ids = await rowsNow(p);
-  chk(ids.length === 50 && ids[0] === firstOf("a"), "C. the page opens on A's first 50 entries", ids.length);
-  /* Scrolled by a script, as a gate or a crawler does, it stays at 50. */
+  const first = ids.length;
+  chk(first >= 40 && first < 80 && first < a0.length && JSON.stringify(ids) === JSON.stringify(a0.slice(0, first)), "C. the page opens on a screen of A's first page, in order", `${ids.length} of ${a0.length}`);
+  /* Scrolled by a script, as a gate or a crawler does, it stays as drawn. */
   await p.evaluate(() => { const a = document.getElementById("dict-after"); window.scrollTo(0, a.getBoundingClientRect().top + scrollY - innerHeight + 200); });
   await p.waitForTimeout(700);
-  chk((await rowsNow(p)).length === 50, "C. a page only opened and scrolled by a script loads no more");
+  chk((await rowsNow(p)).length === first, "C. a page only opened and scrolled by a script draws no more");
   await p.byHand();
   await p.evaluate(() => window.scrollBy(0, -50));
   await p.evaluate(() => window.scrollBy(0, 50));
-  await p.waitForFunction(() => document.querySelectorAll(".dict-row").length >= 100, null, { timeout: 10000 }).catch(() => {});
+  await p.waitForFunction((n) => document.querySelectorAll(".dict-row").length > n, first, { timeout: 10000 }).catch(() => {});
   await settle(p);
   ids = await rowsNow(p);
-  chk(ids.length >= 100 && ids[50] === az("a", 1)[0].id, "C. the next 50 load as the reader nears the end", ids.length);
+  chk(ids.length > first && JSON.stringify(ids.slice(0, Math.min(ids.length, a0.length))) === JSON.stringify(a0.slice(0, Math.min(ids.length, a0.length))), "C. more of the page comes, in order, as the reader nears the end", ids.length);
+  /* and on into the next page */
+  for (let k = 0; k < 40 && (await rowsNow(p)).length <= a0.length; k++) {
+    await p.byHand();
+    await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await p.waitForTimeout(250);
+  }
+  ids = await rowsNow(p);
+  chk(ids.length > a0.length && ids[a0.length] === azIds("a", 1)[0], "C. then the next page, as the reader goes on", ids.length);
   const btn = await p.evaluate(() => { const b = document.getElementById("dict-next"); const r = b.getBoundingClientRect(); return { text: b.textContent.trim(), w: r.width, h: r.height, hidden: b.closest("[hidden]") !== null }; });
-  chk(btn.text === "Show the next 50" && !btn.hidden && btn.h >= 44, "C. Show the next 50 is a real button, 44 px tall", JSON.stringify(btn));
+  chk(btn.text === "Show more" && !btn.hidden && btn.h >= 44, "C. Show more is a real button, 44 px tall", JSON.stringify(btn));
   // Y: two pages, then Z: the button waits at Y's end, so the footer can be reached.
   await p.click('.dict-index__a[data-letter="y"]');
   await settle(p);
-  await p.byHand();
-  await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  /* Scrolled down by hand, a screen of rows at a time, to Y's end. */
+  for (let k = 0; k < 60 && (await p.evaluate(() => document.querySelectorAll(".dict-row").length)) < letters.y.count; k++) {
+    await p.byHand();
+    await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await p.waitForTimeout(250);
+  }
   await p.waitForFunction((n) => document.querySelectorAll(".dict-row").length >= n, letters.y.count, { timeout: 8000 }).catch(() => {});
   await settle(p);
   await p.waitForTimeout(800);
@@ -241,8 +274,9 @@ for (const [W, H] of SIZES) {
   await p.waitForFunction(() => document.querySelector(".dict-row[data-id^='z']"), null, { timeout: 10000 }).catch(() => {});
   await settle(p);
   const focusZ = await p.evaluate(() => ({ id: document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.id : "", after: document.getElementById("dict-after").hidden, status: document.getElementById("dict-status").textContent }));
-  chk(focusZ.id === firstOf("z") && focusZ.after, "C. Enter on Show the next 50 loads Z, moves the focus to its first entry, and the button goes at the end", JSON.stringify(focusZ));
-  chk(/^24 more entries shown\.$/.test(focusZ.status) || letters.z.count !== 24, "C. and says how many more show", focusZ.status);
+  chk(focusZ.id === firstOf("z"), "C. Enter on Show more loads Z and moves the focus to its first entry", JSON.stringify(focusZ));
+  const zn = await p.evaluate(() => document.querySelectorAll(".dict-row[data-id^='z']").length);
+  chk(zn > 0 && zn <= azIds("z", 0).length && new RegExp(`^${zn.toLocaleString("en-US")} more (entries|entry) shown\\.$`).test(focusZ.status), "C. and says how many more show", `${focusZ.status} (${zn} drawn)`);
   chk((await p.evaluate(() => window.__azMax)) === 1, "C. no more than one file is asked for at a time", await p.evaluate(() => window.__azMax));
 
   // D. The address.
@@ -253,8 +287,8 @@ for (const [W, H] of SIZES) {
   await p.waitForTimeout(500);
   const top = await topId(p);
   chk(top && top !== firstOf("l") && (await hashOf(p)) === top, "D. the address follows the entry at the top as the reader scrolls", JSON.stringify({ top, hash: await hashOf(p) }));
-  const pick = await p.evaluate((t) => { const li = document.getElementById("e-" + t).nextElementSibling; return li.dataset.id; }, top);
-  const entry = az("l", 0).concat(az("l", 1)).find((e) => e.id === pick);
+  const pick = await p.evaluate((t) => { const rows = [...document.querySelectorAll(".dict-row")]; return rows[rows.findIndex((r) => r.dataset.id === t) + 1].dataset.id; }, top);
+  const entry = used.find((e) => e.id === pick);
   const href = await p.getAttribute(`#e-${pick} .lib-item__type`, "href");
   chk(href === `/practice/?mode=dictionary&wid=${pick}&from=dictionary`, "D. Type opens a test on that entry", href);
   await Promise.all([p.waitForNavigation({ waitUntil: "load" }), p.click(`#e-${pick} .lib-item__type`)]);
@@ -281,7 +315,7 @@ for (const [W, H] of SIZES) {
     await settle(p);
     const now = await p.evaluate(() => ({ n: document.querySelectorAll(".dict-row").length, y: scrollY, before: document.querySelector(".dict-row").dataset.id }));
     const kept = await p.evaluate(() => { const b = document.getElementById("dict-before"); return b.hidden || b.getBoundingClientRect().bottom <= document.getElementById("dict-list").getBoundingClientRect().top + 1; });
-    chk(at.shown && now.n === at.n + 50 && now.y > 1000 && kept, "D. Show the 50 before loads the page above, and the screen stays where it was", JSON.stringify({ at, now }));
+    chk(at.shown && now.n > at.n && now.y > 1000 && kept, "D. Show earlier entries loads the page above, and the screen stays where it was", JSON.stringify({ at, now }));
   }
 
   // E. Favorites.
@@ -306,7 +340,7 @@ for (const [W, H] of SIZES) {
   await settle(p);
 
   // F. Typed.
-  const typedId = az("m", 3)[7].id;
+  const typedId = azIds("m", 3)[7];
   await p.evaluate(async (id) => {
     const m = await import("/assets/js/profiles.js");
     m.updateActive((pr) => { pr.corpusProgress = pr.corpusProgress || {}; pr.corpusProgress.dictionary = { [id]: { wpm: 55.4, acc: 98, at: new Date().toISOString() } }; return pr; });
@@ -323,7 +357,7 @@ for (const [W, H] of SIZES) {
   await p.selectOption("#dict-show", "todo");
   await settle(p);
   ids = await rowsNow(p);
-  chk(ids.length === 49 && !ids.includes(typedId), "F. Show Not yet leaves it out", ids.length);
+  chk(ids.length >= 40 && !ids.includes(typedId), "F. Show Not yet leaves it out", ids.length);
   await p.selectOption("#dict-show", "all");
   await settle(p);
 
@@ -333,34 +367,42 @@ for (const [W, H] of SIZES) {
   await settle(p);
   const found = await topId(p);
   chk(found.startsWith("serendip") || /nearest/.test(await p.textContent("#dict-status")), "G. find a word goes to it, or to the nearest and says so", JSON.stringify({ found, status: await p.textContent("#dict-status") }));
-  await p.fill("#dict-q", "xylophone");
+  await p.fill("#dict-q", "1913");
   await p.press("#dict-q", "Enter");
   await p.waitForTimeout(200);
-  chk((await p.textContent("#dict-status")) === "No entry starts with X.", "G. a word of X says no entry starts with X", await p.textContent("#dict-status"));
+  chk((await p.textContent("#dict-status")) === "Type a word of the letters a to z.", "G. digits alone say to type a word of the letters a to z", await p.textContent("#dict-status"));
+  await p.fill("#dict-q", "xylophone");
+  await p.press("#dict-q", "Enter");
+  await settle(p);
+  chk((await topId(p)).startsWith("xylophone"), "G. X has entries since release 236 (xylophone)", await topId(p));
   await p.fill("#dict-q", "lucidly");
   await p.press("#dict-q", "Enter");
   await settle(p);
   chk((await hashOf(p)) === (await topId(p)) && (await topId(p)).startsWith("lucid"), "G. and the address names what it found", await hashOf(p));
 
   // H. Nothing cut off; long S.
-  for (const where of ["#" + firstOf("a"), "#" + az("s", 30)[0].id]) {
+  for (const where of ["#" + firstOf("a"), "#" + azIds("s", 30)[0], "#line-3"]) {
     await p.goto(URL + where, { waitUntil: "load" });
     await settle(p);
     const o = await cutOff(p);
     chk(!o.wide && !o.cut.length, `H. nothing cut off or wider than the screen (${where})`, JSON.stringify(o));
   }
   const cv = await p.evaluate(() => getComputedStyle(document.querySelector(".dict-page")).contentVisibility);
-  chk(cv === "auto", "H. each page of fifty is laid out only near the screen", cv);
+  chk(cv === "auto", "H. each page is laid out only near the screen", cv);
   if (W === 390) {
-    /* A long scroll of S: eight pages loaded as the reader goes, and the
-       longest frame in the scroll. */
+    /* A long scroll of S: page after page loaded as the reader goes,
+       and the longest frame in the scroll. Since release 236 a page is
+       whole entries up to 32 KB, some 300 rows and about 30,000 px on a
+       phone, so the scroll goes on until a third page is in (or 400
+       screens' worth), not a fixed 60 steps. */
     const frames = await p.evaluate(async () => {
       let worst = 0, last = performance.now();
       let go = true;
       const tick = (t) => { worst = Math.max(worst, t - last); last = t; if (go) requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
       window.dispatchEvent(new WheelEvent("wheel"));
-      for (let i = 0; i < 60; i++) { window.scrollBy(0, 600); await new Promise((r) => setTimeout(r, 60)); }
+      for (let i = 0; i < 400 && document.querySelectorAll(".dict-page").length < 3; i++) { window.scrollBy(0, 600); await new Promise((r) => setTimeout(r, 60)); }
+      for (let i = 0; i < 10; i++) { window.scrollBy(0, 600); await new Promise((r) => setTimeout(r, 60)); }
       go = false;
       return { worst: Math.round(worst), pages: document.querySelectorAll(".dict-page").length, rows: document.querySelectorAll(".dict-row").length };
     });
@@ -376,7 +418,7 @@ for (const [W, H] of SIZES) {
     const lab = q.closest("label").querySelector(".visually-hidden").textContent;
     const show = document.getElementById("dict-show").getAttribute("aria-label");
     const row = document.querySelector(".dict-row");
-    const w = row.querySelector(".dict-row__w");
+    const w = row.closest(".dict-entry").querySelector(".dict-row__w");
     const star = row.querySelector("[data-fav]");
     const type = row.querySelector(".lib-item__type");
     const desc = (el) => (el.getAttribute("aria-describedby") || "").split(" ").map((id) => document.getElementById(id).textContent).join(" ");
@@ -384,8 +426,8 @@ for (const [W, H] of SIZES) {
     return { lab, show, star: [star.tagName, star.getAttribute("aria-label"), star.getAttribute("aria-pressed"), desc(star)], type: [type.tagName, type.textContent.trim(), desc(type)], word: w.textContent, nav: nav.tagName + ":" + nav.getAttribute("aria-label"), h1: document.querySelector("h1").textContent.trim(), info: (document.querySelector(".page-title .info-btn") || {}).getAttribute ? document.querySelector(".page-title .info-btn").getAttribute("aria-label") : "" };
   });
   chk(names.lab === "Find a word" && names.show === "Show" && names.nav === "NAV:Letters", "I. the search, Show and the index are named", JSON.stringify(names));
-  chk(names.star[0] === "BUTTON" && names.star[1] === "Favorite" && names.star[2] === "false" && names.star[3] === names.word, "I. the star is a toggle named Favorite, for its word", JSON.stringify(names.star));
-  chk(names.type[0] === "A" && names.type[1] === "Type" && names.type[2] === names.word, "I. Type is a link named Type, for its word", JSON.stringify(names.type));
+  chk(names.star[0] === "BUTTON" && names.star[1] === "Favorite" && names.star[2] === "false" && (names.star[3] === names.word || names.star[3] === `${names.word} 1.`), "I. the star is a toggle named Favorite, for its word and the sense's number", JSON.stringify(names.star));
+  chk(names.type[0] === "A" && names.type[1] === "Type" && names.type[2] === names.star[3], "I. Type is a link named Type, for its word and the sense's number", JSON.stringify(names.type));
   chk(names.h1 === "Dictionary" && names.info === "About the dictionary" && !(await p.$(".page-title__lede")), "I. the title is Dictionary, with its explanation in the i box and no lede", JSON.stringify(names));
   await p.click(".page-title .info-btn");
   await p.waitForTimeout(250);
@@ -405,8 +447,9 @@ for (const [W, H] of SIZES) {
 
 console.log("\nK. Next word from the dictionary page");
 {
-  const idsOf = (l) => JSON.parse(fs.readFileSync(path.join(AZ, `${l}.json`), "utf8"));
-  const entryOf = (id) => { for (let n = 0; n < letters[id[0]].pages; n++) { const e = az(id[0], n).find((x) => x.id === id); if (e) return e; } return null; };
+  /* A letter's senses in order, from its pages (release 236). */
+  const idsOf = (l) => Array.from({ length: letters[l].pages }, (_, n) => azIds(l, n)).flat();
+  const entryOf = (id) => used.find((x) => x.id === id) || null;
   const typeUrl = (id, view) => `/practice/?mode=dictionary&wid=${id}&from=dictionary${view ? `&view=${view}` : ""}`;
   const { ctx, p } = await open(1440, 900);
   const ready = () => p.waitForFunction(() => window.__tt && window.__tt.target && document.querySelector("#tt-text .tt-char"), null, { timeout: 30000 });
@@ -446,10 +489,13 @@ console.log("\nK. Next word from the dictionary page");
     await ready();
     chk((await targetOf()) === before && new globalThis.URL(p.url()).searchParams.get("wid") === l[l.indexOf(mid) + 1], "K. a restart types the same word again", (await targetOf()).slice(0, 60));
   }
-  /* The end of W goes on into Y: X has no entries. */
+  /* The end of W goes on into X, which has entries since release 236. */
   const w = idsOf("w");
   r = await typeIt(typeUrl(w[w.length - 1]));
-  chk(r.next && r.next.label === "Next word" && r.next.href === typeUrl(firstOf("y")), "K. at a letter's end, Next word goes on to the next letter's first entry", JSON.stringify(r.next));
+  chk(r.next && r.next.label === "Next word" && r.next.href === typeUrl(firstOf("x")), "K. at a letter's end, Next word goes on to the next letter's first entry", JSON.stringify(r.next));
+  /* Within an entry of several senses, Next word goes to its next sense. */
+  r = await typeIt(typeUrl("lucid"));
+  chk(r.next && r.next.href === typeUrl("lucid-s2"), "K. Next word goes on to the entry's next sense (lucid, then lucid-s2)", JSON.stringify(r.next));
   /* The last entry of all leads back to it. */
   const z = idsOf("z");
   r = await typeIt(typeUrl(z[z.length - 1]));

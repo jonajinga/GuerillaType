@@ -3,13 +3,12 @@
     builds since release 41b (plans/boards.md, 41b.4).
 
     Signed in: the disc with your picture, or the first letter of the
-    codename (P4), with your rank's patch, the codename after your rank,
-    and this browser's level and streak, and
-    under it the line for a study partner (release 39, F9). Without an
-    account (accounts off, or signed out): your picture, your level and
-    your streak, the level in the codename's place; with none of the three
-    the head is hidden. Under it, your rank, large (partials/you/
-    rank.njk). pages/you-head.js writes it, from this browser
+    codename (P4), with your rank's patch, the codename after your rank
+    (the rank a link to the ranks page), and this browser's level and
+    streak, and under it the row for a study partner (release 39, F9).
+    Without an account (accounts off, or signed out): your picture, your
+    rank, your level and your streak, the rank in the codename's place;
+    with none of them the head is hidden. pages/you-head.js writes it, from this browser
     alone, and loads no account module. The head's box is the big
     disc's, so the words arrive without moving anything.
 
@@ -43,9 +42,11 @@
     <span class="you-head__plate" data-you-plate aria-hidden="true" hidden></span>
     <p class="you-head__sub" data-you-sub hidden></p>
   </div>
-  {% include "partials/you/rank.njk" %}
+  {#- Your rank is the link before your codename (release 229; the
+      owner, November 30, 2026: "no need to duplicate the rank text
+      here"), and the next one's threshold is the speed tile's line. -#}
   {% call apple.tiles({ cls: "you-tiles" }) %}
-    {{ apple.tile("Average speed", '<span class="ap-tile__pair"><span data-you-speed>0</span> <span class="ap-tile__unit" data-you-speed-unit>wpm</span></span>', "", "Last 30 days") }}
+    {{ apple.tile("Average speed", '<span class="ap-tile__pair"><span data-you-speed>0</span> <span class="ap-tile__unit" data-you-speed-unit>wpm</span></span>', "", '<span data-you-speed-sub>Last 30 days</span>') }}
     {{ apple.tile("Streak", '<span class="ap-tile__pair"><span data-you-streak>0</span> <span class="ap-tile__unit" data-you-streak-unit>days</span></span>', "", "Days in a row") }}
   {% endcall %}
 </div>
@@ -64,10 +65,11 @@
     stays hidden (check-menu-coverage, J). -#}
 <noscript><style>.you-head{display:none}</style></noscript>
 {% if site.accounts.enabled %}
-{#- Your study partner (release 39, F9): one line, written by
-    social/partner-line.js once the account service has answered, and
-    hidden with nobody to name. -#}
-<p class="you-partner" id="you-partner" data-signed-in-only hidden></p>
+{#- Your study partner (release 39, F9), written by social/partner-line.js
+    once the account service has answered, and hidden with nobody to
+    name: since release 229 a row of its own under a small label, their
+    picture, rank and codename, and whether they typed today. -#}
+<div class="you-partner" id="you-partner" data-signed-in-only hidden></div>
 <div class="glist you-head-signin" data-signed-out-only>
   <div class="glist__rows">
     <a class="glist__row" href="/you/account/">

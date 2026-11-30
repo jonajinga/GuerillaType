@@ -13,7 +13,9 @@
 import {
   boxes, sh, fl, ln, at, C, ell, rect, poly, smooth, star, r2, inside, contact, glow, metal, glint, flame, plank, pennant, winOut, porthole, doorOut,
   logs, boards, stones, thatch, gable, smoke, pine, palm, broadleaf, bush, rock, cloud, water, flagPole, bandHex, bandTones, TIER, leaf, frond,
+  FLAGS_DRAWN, FLAGS_BEHIND, flagsMove, uid,
 } from "./kit.mjs";
+import { flagSrc } from "../../lib/og/flags.js";
 import { ITEMS, DOOR_BOX, fireRing } from "./items.mjs";
 
 export const W = 240, H = 150, GY = 124;
@@ -60,7 +62,7 @@ function house(o) {
   for (const [wx, wy, ww, wh, arch] of o.wins || []) s += winOut(x + wx, y + wy, ww, wh, { arch });
   let door = null;
   if (o.door) { const [dx, dw, dh] = o.door; door = [x + dx, by - dh, dw, dh]; s += doorOut(x + dx, by - dh, dw, dh, o.doorMat || "woodDark", { arch: o.doorArch }); }
-  return { s, door, roof: [x + w / 2, y - o.roofH], top: y };
+  return { s, door, roof: [x + w / 2, y - (o.roof === "flat" ? 3 : o.roof === "dome" ? o.roofH : o.roofH || 0)], top: y };
 }
 const steps = (st) => ({ step: st });
 
@@ -323,7 +325,7 @@ export const KINDS = [
         s += stones(86, GY - 84, 68, 84, "stone", 8.4, 17) + crenel(86, GY - 84, 68) + winOut(100, GY - 70, 10, 14, { arch: true }) + winOut(130, GY - 70, 10, 14, { arch: true }) + doorOut(108, GY - 28, 24, 28, "woodDark", { arch: true });
         door = [108, GY - 28, 24, 28]; roof = [120, GY - 89]; s += flagPole(120, GY - 89, 30, o.band || "teal");
       }
-      return { body: s, door, roof, yard: [n >= 4 ? 236 : 200, GY] };
+      return { body: s, door, roof, yard: [n >= 4 ? 222 : 200, GY] };
     } },
   { id: "observatory", name: "Observatory", grade: "unique", steps: ["Telescope", "Star hut", "Dome", "Twin domes", "Observatory"], scene: { ground: "grass", night: true },
     room: { wall: "wall-maps", floor: "floor-check", win: "arch", view: "view-stars" , shelter: "open" },
@@ -372,16 +374,84 @@ function setting(sc = {}) {
   if (!sc.ground || sc.ground === "grass") s += tufts([[30, GY + 6], [180, GY + 10], [220, GY + 4], [90, GY + 14]]);
   return s;
 }
+/* The Roof place's thing stands on the peak, 0.55 of its drawing, its
+   foot 4 under the peak's point: this box, in the outside's units. */
+export const roofBox = (roof) => ({ x: roof[0] + 6 - 13.2, y: Math.max(roof[1], 19) + 4 - 22, w: 26.4, h: 22 });
+const meets = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+/* The Country flag place (release 240): where its pole stands in each
+   kind at each step and in each style, [x, foot], the cloth flying to
+   the right of the pole's top. Found on open ground (or a deck), clear
+   of the building, the Door, Roof and Yard places' things, the kind's
+   own flags and the next step's scaffolding, nearest the door (the
+   cave's first two steps by hand, clear of its mouth);
+   scripts/check-quarters-items.mjs holds every one of them clear. The
+   Airship and the Submarine have no ground to plant a pole in: null,
+   and the place is not offered there. */
+export const COUNTRY_FLAG = Object.freeze({
+  "field:1": [72, 125], "field:2": [64, 125], "field:3": [210, 125], "field:4": [54, 125], "field:5": [220, 125],
+  "tree:1": [130, 125], "tree:2": [130, 125], "tree:3": [132, 125], "tree:4": [132, 125], "tree:5": [132, 125],
+  "boat:1": [145, 112], "boat:2": [67, 112], "boat:3": [169, 110], "boat:4": [159, 110], "boat:5": [191, 110],
+  "cave:1": [150, 125], "cave:2": [150, 125], "cave:3": [126, 125], "cave:4": [126, 125], "cave:5": [220, 125],
+  "mountain:1": [150, 125], "mountain:2": [156, 125], "mountain:3": [56, 125], "mountain:4": [54, 125], "mountain:5": [44, 125],
+  "desert:1": [220, 125], "desert:2": [162, 125], "desert:3": [162, 125], "desert:4": [154, 125], "desert:5": [154, 125],
+  "lighthouse:1": [142, 125], "lighthouse:2": [148, 125], "lighthouse:3": [138, 125], "lighthouse:4": [168, 125], "lighthouse:5": [168, 125],
+  "train:1": [146, 125], "train:2": [152, 125], "train:3": [50, 125], "train:4": [50, 125], "train:5": [68, 125],
+  "airship:1": null, "airship:2": null, "airship:3": null, "airship:4": null, "airship:5": null,
+  "sub:1": null, "sub:2": null, "sub:3": null, "sub:4": null, "sub:5": null,
+  "castle:1": [220, 125], "castle:2": [142, 125], "castle:3": [156, 125], "castle:4": [164, 90], "castle:5": [164, 90],
+  "observatory:1": [86, 125], "observatory:2": [152, 125], "observatory:3": [152, 125], "observatory:4": [70, 125], "observatory:5": [152, 125],
+  "ruin:1": [154, 125], "ruin:2": [168, 125], "ruin:3": [168, 125], "ruin:4": [168, 125], "ruin:5": [164, 125],
+  "style-hammock": [220, 125], "style-desert-tent": [220, 125], "style-snow-tent": [56, 125], "style-stilt": [152, 98], "style-treehut": [160, 125],
+  "style-beach": [54, 125], "style-garden": [160, 125], "style-mtn-lodge": [220, 125], "style-longhouse": [190, 125], "style-bunker": [26, 125],
+  "style-stockade": [220, 125], "style-lighthouse-hq": [168, 125],
+});
+export const countryFlagAt = (kind, step) => COUNTRY_FLAG[kind.fam === "styles" ? kind.id : `${kind.id}:${step}`] || null;
+export const FLAG_POLE = 32, FLAG_W = 14, FLAG_H = 10.5;
+/* The country flag on its pole: the pole in the theme's ink, a brass
+   finial, the flag's own drawing (lib/og/flags.js, as your picture
+   flies it) with a soft fold over it and a fine ink edge, waving a
+   little. cc: its code; dir: where the flags are served. */
+export function countryFlag(x, by, cc, dir) {
+  const src = flagSrc(cc, dir);
+  if (!src) return "";
+  const top = by - FLAG_POLE, fx = x + 0.7, fy = top + 1, id = uid("cfold");
+  const box = `x="${r2(fx)}" y="${r2(fy)}" width="${FLAG_W}" height="${FLAG_H}"`;
+  return `<g data-q-fixed="country-flag" data-flag="${cc}">` + `<path d="${poly([[x - 3, by + 0.6], [x + 5, by + 0.6], [x + 7, by + 2], [x - 1, by + 2]])}" fill="var(--vb-shadow)"/>`
+    + `<path d="${rect(x - 0.75, top, 1.5, FLAG_POLE, 0.6)}" fill="var(--q-ink)"/>` + fl(ell(x, top - 0.6, 1.5), "brass")
+    + `<g class="wave" style="transform-origin:${r2(fx)}px ${r2(fy + FLAG_H / 2)}px"><linearGradient id="${id}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity=".18"/><stop offset=".55" stop-color="#000" stop-opacity=".12"/><stop offset=".8" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".08"/></linearGradient>`
+    + `<image href="${src}" ${box} preserveAspectRatio="none"/><rect ${box} fill="url(#${id})"/><rect ${box} fill="none" stroke="var(--q-ink)" stroke-opacity=".35" stroke-width=".4"/></g></g>`;
+}
+
 /* The scene: the setting, the building to its step, and the things in
-   the Door, Roof and Yard places. o.places: { door, roof, yard }. */
+   the Door, Roof, Yard and Country flag places. o.places: { door, roof,
+   yard, flag } (flag: a country flag's id, "flag-cc-fr"); o.flagDir:
+   where the flags are served. A kind's own flag where the Roof place's
+   thing goes (the owner, November 30, 2026: "the birdhouse covers my
+   flag") moves to the thing's right, its pole run down behind the
+   building (kit.mjs flagsMove), so both show at every kind and step. */
 export function sceneBody(kind, step, o = {}) {
-  const r = kind.fam === "styles" ? kind.draw(o) : kind.draw(step, o);
-  let s = setting(kind.scene) + r.body;
   const pl = o.places || {};
-  const put = (id, at2, k, dy = 44) => { const it = BYID[id]; if (!it || !at2) return ""; return `<g transform="translate(${r2(at2[0] - 24 * k)} ${r2(at2[1] - dy * k)}) scale(${k})">${it.draw({ band: o.band })}</g>`; };
-  if (pl.door && r.door) { const [x, y, w, h] = r.door, k = h / DOOR_BOX.h; s += `<g transform="translate(${r2(x - DOOR_BOX.x * k)} ${r2(y - DOOR_BOX.y * k)}) scale(${r2(k)})">${BYID[pl.door].draw({ band: o.band })}</g>`; }
-  if (pl.roof && r.roof) s += put(pl.roof, [r.roof[0] + 6, r.roof[1] + 4], 0.55, 40);
-  if (pl.yard && r.yard) s += put(pl.yard, r.yard, 0.62);
+  const draw = () => (kind.fam === "styles" ? kind.draw(o) : kind.draw(step, o));
+  flagsMove();
+  let r = draw();
+  if (pl.roof && r.roof && BYID[pl.roof]) {
+    const rb = roofBox(r.roof), at = new Set(FLAGS_DRAWN.map((f, i) => (meets(f, rb) ? i : -1)).filter((i) => i >= 0));
+    if (at.size) { flagsMove({ at, x: r2(rb.x + rb.w + 3), bottom: Math.min(GY, r.roof[1] + 42) }); r = draw(); }
+  }
+  let s = setting(kind.scene) + FLAGS_BEHIND.join("") + r.body;
+  flagsMove();
+  const tag = (id, place, body) => `<g data-q-item="${id}" data-q-place="${place}">${body}</g>`;  const put = (id, place, at2, k, dy = 44) => { const it = BYID[id]; if (!it || !at2) return ""; return tag(id, place, `<g transform="translate(${r2(at2[0] - 24 * k)} ${r2(at2[1] - dy * k)}) scale(${k})">${it.draw({ band: o.band })}</g>`); };
+  if (pl.door && r.door && BYID[pl.door]) { const [x, y, w, h] = r.door, k = h / DOOR_BOX.h; s += tag(pl.door, "door", `<g transform="translate(${r2(x - DOOR_BOX.x * k)} ${r2(y - DOOR_BOX.y * k)}) scale(${r2(k)})">${BYID[pl.door].draw({ band: o.band })}</g>`); }
+  /* held inside the picture: a peak near the top (the Sea base's
+     periscope) lowers the thing to fit */
+  if (pl.roof && r.roof) s += put(pl.roof, "roof", [r.roof[0] + 6, Math.max(r.roof[1], 19) + 4], 0.55, 40);
+  if (pl.yard && r.yard) s += put(pl.yard, "yard", r.yard, 0.62);
+  /* the country flag from the place itself ("flag-cc-fr"), so a public
+     page draws it from the published summary as this page does */
+  const cc = pl.flag ? o.flag || (/^flag-cc-([a-z]{2})$/.exec(pl.flag) || [])[1] : "";
+  const cf = cc ? countryFlagAt(kind, step) : null;
+  if (cf) s += countryFlag(cf[0], cf[1], cc, o.flagDir);
   return s;
 }
 export const scene = (kind, step, o = {}) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${kind.name}${kind.steps ? `, ${kind.steps[step - 1]}` : ""}">${sceneBody(kind, step, o)}</svg>`;

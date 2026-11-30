@@ -17,6 +17,9 @@
      in the account are deleted (41c.3); a device that holds a copy of
      it keeps that copy, on that device only. The site's bundled sample
      is the site's, not the person's, and does not sync.
+   - The KEYS OF PROGRESS LINKS (social/progress-keys.js, release 249)
+     sync for each profile in the account, so any device can update or
+     withdraw a link made on another. Per profile the later record wins.
    - The REPLAY OF EACH PERSONAL BEST (engine/replay-store.js) syncs, per
      profile; when a best is beaten its old replay in the account is
      deleted.
@@ -49,6 +52,7 @@ import { readKeep, writeKeep, TEXT_MAX_CHARS, ACCOUNT_TEXT_CHARS, GONE_KEEP_MS }
 import { read as readStore, write as writeStore, KEY_CUSTOM } from "../storage.js";
 import { getSegments as idbSegments, getChapters as idbChapters, putSegments as idbPut, deleteSegments as idbDelete, idbSupported } from "../engine/custom-store.js";
 import { list as listReplays, get as getReplay, saveBest, markBests } from "../engine/replay-store.js";
+import { progressView, foldProgress } from "../social/progress-keys.js";
 
 /* A short link's code and deletion token, as lib/og/short-run.js has
    them (copied to /assets/js/og/ only at build, so not imported here:
@@ -184,7 +188,7 @@ function ownerOf(state, key, acct) {
    records of deletes made here. A text is in it only once its words are
    in the account: a text kept on this device only sends nothing, not
    even its title. */
-function viewOf(state, acct) {
+function viewOf(state, acct, mine = []) {
   const now = Date.now();
   const lists = new Map(), links = new Map(), texts = new Map();
   for (const l of readLists()) {
@@ -213,14 +217,16 @@ function viewOf(state, acct) {
     else if (kind === "t") texts.set(id, later(texts.get(id), g.left ? { id, at: g.at, left: true } : { id, at: g.at, deleted: true }));
   }
   const sorted = (m, key) => [...m.values()].sort((a, b) => (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0));
-  return { v: 1, lists: sorted(lists, "id"), links: sorted(links, "c"), texts: sorted(texts, "id") };
+  /* The keys of progress links, per profile in this account (release
+     249, social/progress-keys.js). */
+  return { v: 1, lists: sorted(lists, "id"), links: sorted(links, "c"), texts: sorted(texts, "id"), progress: progressView(mine) };
 }
 
 /* ---------------- folding the other devices' copies ---------------- */
 
 /* Synchronous: read the stores now, fold every remote record in, write
    what changed. Returns the texts whose words must be fetched. */
-function foldCopies(state, acct, copies) {
+function foldCopies(state, acct, copies, mine = []) {
   let listsChanged = false, linksChanged = false, textsChanged = false;
   const lists = readLists();
   const links = readLinks();
@@ -325,7 +331,9 @@ function foldCopies(state, acct, copies) {
   if (listsChanged) writeLists(lists);
   if (linksChanged) writeLinks(links);
   if (textsChanged) writeStore(KEY_CUSTOM, texts);
-  return { changed: listsChanged || linksChanged || textsChanged };
+  /* Progress links' keys: per profile, the later record (release 249). */
+  const progressChanged = foldProgress(copies, mine);
+  return { changed: listsChanged || linksChanged || textsChanged || progressChanged };
 }
 
 /* ---------------- the words of a text ---------------- */
@@ -390,7 +398,10 @@ export async function keepCycle(ctx) {
 
   /* 2. Fold them in: one step, no awaits. */
   state = readKeep();
-  if (fresh.length) foldCopies(state, acct, fresh.map((f) => f.copy));
+  /* The profiles of this account on this browser: a progress link's key
+     goes to the account, and comes from it, only for one of these. */
+  const mine = typeof ctx.profiles === "function" ? arr(ctx.profiles()).filter((p) => p && (typeof ctx.isMine !== "function" || ctx.isMine(p))).map((p) => p.id) : [];
+  if (fresh.length) foldCopies(state, acct, fresh.map((f) => f.copy), mine);
   {
     const s2 = { ...obj(state.seen[acct]) };
     for (const f of fresh) s2[f.deviceId] = f.updatedAt;
@@ -525,11 +536,11 @@ export async function keepCycle(ctx) {
      whose words are in the account. */
   {
     const s = readKeep();
-    const view = viewOf(s, acct);
+    const view = viewOf(s, acct, mine);
     const text = JSON.stringify(view);
     const h = hashOf(text);
     const mineListed = arr(keep.devices).some((d) => d && d.deviceId === deviceId);
-    const empty = !view.lists.length && !view.links.length && !view.texts.length;
+    const empty = !view.lists.length && !view.links.length && !view.texts.length && !view.progress.length;
     if ((s.sent[acct] !== h || !mineListed) && !(empty && !mineListed)) {
       const dirtyAt = s.dirty;
       const body = await pack(text);

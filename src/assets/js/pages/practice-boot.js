@@ -42,7 +42,8 @@ import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/pi
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKindOf, isShortBookSlug } from "../engine/book-structure.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
-import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, lessonBestsOf, NO_ROOM_MESSAGE, markRunning, noteRun, liveSpeedOn } from "../profiles.js";
+import { getActive, getActiveId, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, lessonBestsOf, NO_ROOM_MESSAGE, markRunning, noteRun, liveSpeedOn } from "../profiles.js";
+import { noteModelLoaded } from "../engine/model-seen.js";
 import { spotKey, sliceTarget, textBefore, readSpot, saveSpot, targetLength, bookPlace, typedShare } from "../engine/resume-spot.js";
 import { chapterParas, placeInChapter } from "../reader/doc.js";
 import { loadQuotes, pickQuote, quoteById, todaysQuote, randomQuote, normalize as normalizeQuote, bucket as quoteBucket, loadQuoteSources, quoteSourceNow, DICTIONARIES as QUOTE_DICTIONARIES } from "../engine/quotes.js";
@@ -53,7 +54,7 @@ import { DIALOGUE_CHOICES, dialogueById, randomDialogue, dialogueBucket, dialogu
 /* Dictionary mode (release 90): an entry of Webster's Revised
    Unabridged Dictionary (1913), with today's word and the missed words
    that come back on a schedule kept on this device. */
-import { DICTIONARY_CHOICES, DICTIONARY_CREDIT, REVIEW_DAYS, REVIEW_ACCURACY, dictionaryById, randomDictionary, wordOfTheDay, dictionaryBucket, dictionaryLine, dueReviews, recordReview } from "../engine/dictionary.js";
+import { DICTIONARY_CHOICES, DICTIONARY_CREDIT, REVIEW_DAYS, REVIEW_ACCURACY, dictionaryById, randomDictionary, wordOfTheDay, dictionaryBucket, dictionaryLine, dueReviews, recordReview, azAfter } from "../engine/dictionary.js";
 import { entriesOf, nextInCollection, readPlaying } from "../engine/collection-items.js";
 import { loadLinks, linksNow, authorLinksHtml, workLinkHtml, linkText, sourceHref as linkHref } from "../util/work-links.js";
 import { markIsCurrent } from "../engine/stale-marks.js";
@@ -398,9 +399,10 @@ import { lookTokens, firstPaintLook, readableAccent, highlightOf } from "../util
 import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor, firstPaintCursor } from "../util/cursor-look.js";
 import { wordEffectOf, wordEffectOnOf } from "../engine/word-effects.js";
 import { goalToday, mountGoalLine, typedTodayText } from "../engine/daily-goal.js";
+import { reviewStore } from "../dictionary-review.js";
 import { doneIds as missionsDone, missionLine, freshIds } from "../engine/missions.js";
 import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, REWARDS } from "../engine/depot.js";
-import { crateSvg, openDrop } from "../fx/supply-drop.js";
+import { dropNode, openDrop } from "../fx/supply-drop.js";
 import { coinLine, coinMark, playCoinLine } from "../fx/coin-line.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
@@ -410,26 +412,7 @@ import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
 /* Teasing remarks wait for release 16 (src/_data/held.js). */
 import { TEASING_RELEASED } from "../engine/teasing.js";
-import { mascotSvg, markSvg, parsePicture } from "../og/picture.js";
-import { shownPicture, pictureChosen } from "../social/my-picture.js";
-import { shareRank } from "../share/share-handle.js";
-/* The run whose card showed the gorilla, or your picture: once on a
-   page (release 38; 23 November 2026). */
-let mascotRun = null;
-/* Your picture beside New personal best (23 November 2026; plans/
-   boards.md, "Your picture, front and center"), 32 px, with your rank's
-   patch: the picture you chose, or your default one. A background or a
-   cover is drawn by its CSS, which arrives a moment later; the card's
-   string keeps it once it has, so a card laid out again keeps it. With
-   None chosen, the site's gorilla, as before. */
-function bestPictureHtml() {
-  let p = null;
-  try { p = parsePicture(shownPicture()); } catch { p = null; }
-  if (!p) return "";
-  const rank = shareRank();
-  if (p.kind === "mark") return `<span class="results__you" data-pic="mark">${markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 32, rank, idSeed: "best-" })}</span>`;
-  return `<span class="results__you" data-pic="bg" data-pic-id="${htmlEscape(p.id)}"></span>`;
-}
+import { pictureChosen } from "../social/my-picture.js";
 /* The Supply Depot's cursor and personal best effect (release 195): read
    straight from the outfit you chose (preferences.outfit), so the page
    loads the Depot's catalog never, and an item's own drawing only while it
@@ -510,16 +493,6 @@ function paintBestEffect(r) {
     el.setAttribute("aria-hidden", "true");
     el.innerHTML = views.effectSvg(art, { width: 240, seed: "fx", play, withCss: true });
     head.appendChild(el);
-  }).catch(() => {});
-}
-function fillBestPicture(card) {
-  const el = resultsEl && resultsEl.querySelector('.results__you[data-pic="bg"][data-pic-id]:not([style])');
-  if (!el) return;
-  const id = el.getAttribute("data-pic-id");
-  import("../social/person.js").then(({ backgroundPictureCss }) => backgroundPictureCss(id)).then((css) => {
-    if (!css) return;
-    for (const d of resultsEl.querySelectorAll(`.results__you[data-pic-id="${CSS.escape(id)}"]`)) d.setAttribute("style", css);
-    if (card && typeof card.pbHtml === "string") card.pbHtml = card.pbHtml.replace(`data-pic-id="${htmlEscape(id)}">`, `data-pic-id="${htmlEscape(id)}" style="${htmlEscape(css)}">`);
   }).catch(() => {});
 }
 /* Make it yours (23 November 2026): one line under the actions, once on
@@ -689,6 +662,18 @@ const liveEl = $("#tt-live");
 const hintEl = $("#tt-hint");
 const timerFill = document.getElementById("tt-progress-fill") || $("#tt-timer-fill");
 const resultsEl = $("#tt-results");
+/* A pull that lands while a card is shown brings the other devices'
+   typing today (release 248): the line under the time says so at once,
+   rather than at the next run. Only a card that has the line (a run
+   saved) is touched. */
+window.addEventListener("gt:synced", () => {
+  const lines = resultsEl ? resultsEl.querySelectorAll(".results__today") : [];
+  if (!lines.length) return;
+  const text = typedTodayText();
+  if (!text) return;
+  for (const el of lines) el.textContent = text;
+  if (resultsEl._card && resultsEl._card.measures && resultsEl._card.measures.time) resultsEl._card.measures.time.sub = text;
+});
 wireBreakScreen(resultsEl);
 
 // Guard: if any required element is missing, the practice surface
@@ -1391,6 +1376,12 @@ function readMissedWordsFromProfile() {
 }
 
 const model = new AdaptiveModel(profile, { layout: state.layout });
+/* Its keys as they stand now, so a run writes back only what this page
+   typed (engine/model-seen.js, release 245). */
+noteModelLoaded(model);
+/* The profile the run in progress was begun in: the run is saved there
+   even if another tab switches profiles before it ends (release 245). */
+let runProfileId = null;
 
 /* What counts as "a lesson" for RECORDING purposes: a curriculum lesson,
    or a custom text the user pinned as one.
@@ -2120,7 +2111,8 @@ async function buildText() {
     }
     if (!d && !wid && sel === "today") d = await wordOfTheDay();
     if (!d && !wid && sel !== "today") {
-      for (const id of dueReviews(sel)) {
+      /* The schedule is the profile's since release 249 (dictionary-review.js). */
+      for (const id of dueReviews(sel, Date.now(), reviewStore())) {
         if (id === lastId) continue;
         d = await dictionaryById(id);
         if (d) { review = true; break; }
@@ -2880,7 +2872,7 @@ async function loadModSource(ids) {
   } catch (err) {
     console.warn("[modifiers] text", kind, err);
     modSource = null;
-    toast(kind === "wiki" ? "The Wikipedia article did not load, so this test uses the word list. Check your connection, then start a new test." : "The poems did not load, so this test uses the word list.");
+    toast(kind === "wiki" ? "The Wikipedia article did not load, so this test uses the word list. Check your connection, then start a new test." : "The poems did not load, so this test uses the word list. Check your connection, then start a new test.");
   }
 }
 /* The word filter, in the language of the list a word came from. */
@@ -3008,6 +3000,18 @@ function warmWho() {
 window.addEventListener("gt:account", warmWho);
 window.addEventListener("gt:picture", warmWho);
 window.addEventListener("gt:outfit", warmWho);
+/* What the run added to the purse, under the numbers: the coin line,
+   and a supply drop's crate with its own coins (release 229), the coin
+   line then holding only the rest. */
+function earnedNode(r) {
+  if (!r._drop) return coinLine(r._coins);
+  const box = document.createElement("div");
+  box.className = "results__earned-stack";
+  const rest = r._coins && r._coins.rest ? coinLine(r._coins.rest) : null;
+  if (rest) box.append(rest);
+  box.append(dropNode(r._drop.n));
+  return box;
+}
 /* An amount of coins: the coin drawing and the number (the owner, 28
    November 2026: every amount of GuerillaCoin shows the drawing, never
    the word). The drawing is named GuerillaCoin for a screen reader. */
@@ -3465,7 +3469,7 @@ function startEngine(target) {
     onTick: onEngineTick,
     onFinish: handleFinish,
     onRunning: markRunning,
-    onBegin: () => { noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; },
+    onBegin: () => { runProfileId = getActiveId(); noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; },
     onResume: () => paintPauseButton(engine),
     onRestart: () => { if (restartRefused()) return; keepQuoteOnRestart(); boot(); },
     onEscape: () => {
@@ -4238,7 +4242,7 @@ function handleFinish(result) {
        (sourceCreditLines). */
     const xm = state.mode === "dictionary" && state._customMeta && state._customMeta.kind === "dictionary" ? state._customMeta : null;
     result.dictionaryLen = xm ? state._dictionaryLen || null : null;
-    state._dictReview = xm && !activeChallenge ? recordReview({ id: xm.sourceId, len: state._dictionaryLen }, result.accuracy, !result.stopped && result.endCursor >= String(result.target || "").length) : null;
+    state._dictReview = xm && !activeChallenge ? recordReview({ id: xm.sourceId, len: state._dictionaryLen }, result.accuracy, !result.stopped && result.endCursor >= String(result.target || "").length, Date.now(), reviewStore()) : null;
     /* The text of the year (engine/periodic.js): its best run of the
        year is kept when this quote is it. */
     const yr = String(new Date().getFullYear());
@@ -4266,7 +4270,7 @@ function handleFinish(result) {
      line under the card's numbers; engine/depot.js coinsEarned). */
   let purseBefore = null;
   try { purseBefore = ledgerOf(getActive()); } catch {}
-  const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome), { before: achBefore });
+  const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome), { before: achBefore, profileId: runProfileId || undefined, modelOwner: profile && profile.id });
   const { meta, id: sessionId } = rec;
   result._meta = meta || {};
   /* The line and, beside it, what the missions it completed earn
@@ -4628,27 +4632,26 @@ function getAutoAdvanceAction(result) {
   return { kind: "restart" };
 }
 
-/* The dictionary, A to Z (release 233): the entry after `id` in the
-   alphabetical order of /library/dictionary/ (lib/dictionary-az.js
-   writes /data/dictionary/az/<letter>.json, each letter's ids in
-   order), in the view the page showed: all, your favorites, the ones
-   typed, or the ones not yet typed. On into the next letter at a
-   letter's end; { last: true } after the last; null when the order
-   did not load or no longer holds the entry. */
-const AZ_LETTERS = "abcdefghijklmnopqrstuvwxyz";
-const azIds = new Map();
-function azLetterIds(l) {
-  if (!azIds.has(l)) {
-    const p = fetch(`/data/dictionary/az/${l}.json`, { cache: "default" }).then((r) => {
-      /* A letter with no entries (X) has no file. */
-      if (r.status === 404 || (r.ok && !/json/.test(r.headers.get("content-type") || ""))) return [];
-      if (!r.ok) throw new Error(`az/${l}.json: HTTP ${r.status}`);
+/* The dictionary, A to Z (release 233; the whole dictionary since
+   release 236): the sense after `id` in the alphabetical order of
+   /library/dictionary/ (engine/dictionary.js, azAfter, reading the
+   files lib/dictionary-az.js writes), in the view the page showed: all,
+   your favorites, the ones typed, or the ones not yet typed. On into the
+   next letter at a letter's end; { last: true } after the last; null
+   when the order did not load or no longer holds the sense. */
+const azFiles = new Map();
+function azFile(name) {
+  if (!azFiles.has(name)) {
+    const p = fetch(`/data/dictionary/az/${name}.json`, { cache: "default" }).then((r) => {
+      /* A letter with no entries has no file. */
+      if (r.status === 404 || (r.ok && !/json/.test(r.headers.get("content-type") || ""))) return null;
+      if (!r.ok) throw new Error(`az/${name}.json: HTTP ${r.status}`);
       return r.json();
     });
-    p.catch(() => azIds.delete(l));
-    azIds.set(l, p);
+    p.catch(() => azFiles.delete(name));
+    azFiles.set(name, p);
   }
-  return azIds.get(l);
+  return azFiles.get(name);
 }
 const dictionaryView = () => { const v = params.get("view"); return v === "fav" || v === "typed" || v === "todo" ? v : "all"; };
 async function dictionaryAfter(id, view) {
@@ -4660,21 +4663,7 @@ async function dictionaryAfter(id, view) {
     keep = new Set(itemFavoritesOf(prof).filter((f) => f.id.startsWith("dictionary:")).map((f) => f.id.slice(11)));
   } else if (view === "typed") keep = new Set(Object.keys(typed));
   const shows = (x) => x !== id && (keep ? keep.has(x) : view === "todo" ? !typed[x] : true);
-  const first = AZ_LETTERS.indexOf(id[0]);
-  if (first < 0) return null;
-  for (let i = first; i < AZ_LETTERS.length; i++) {
-    const l = AZ_LETTERS[i];
-    if (keep && i > first && ![...keep].some((x) => x[0] === l)) continue;
-    const ids = await azLetterIds(l);
-    if (!Array.isArray(ids)) return null;
-    let k = 0;
-    if (i === first) {
-      k = ids.indexOf(id) + 1;
-      if (!k) return null;
-    }
-    for (; k < ids.length; k++) if (shows(ids[k])) return { id: ids[k], word: ids[k].replace(/-\d+$/, "") };
-  }
-  return { last: true };
+  return azAfter(id, { shows, keep, get: azFile });
 }
 const dictionaryNextUrl = (id) => `/practice/?mode=dictionary&wid=${encodeURIComponent(id)}&from=dictionary${dictionaryView() === "all" ? "" : `&view=${dictionaryView()}`}`;
 
@@ -5754,7 +5743,6 @@ function renderResults(r) {
     timer: icon(`<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>`),
     share: icon(`<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>`),
     skip: icon(`<path d="M21 4v16"/><path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z"/>`),
-    ribbon: icon(`<path d="M12 11.22C11 9.997 10 9 10 8a2 2 0 0 1 4 0c0 1-.998 2.002-2.01 3.22"/><path d="m12 18 2.57-3.5"/><path d="M6.243 9.016a7 7 0 0 1 11.507-.009"/><path d="M9.35 14.53 12 11.22"/><path d="M9.35 14.53C7.728 12.246 6 10.221 6 7a6 5 0 0 1 12 0c-.005 3.22-1.778 5.235-3.43 7.5l3.557 4.527a1 1 0 0 1-.203 1.43l-1.894 1.36a1 1 0 0 1-1.384-.215L12 18l-2.679 3.593a1 1 0 0 1-1.39.213l-1.865-1.353a1 1 0 0 1-.203-1.422z"/>`),
     medal: icon(`<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>`),
     chevron: icon(`<path d="m6 9 6 6 6-6"/>`),
     ellipsis: icon(`<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>`),
@@ -5770,19 +5758,11 @@ function renderResults(r) {
   /* One badge (the owner's decision of 1 November 2026): a new best for
      this setup, the length, word list, extras, rules and keyboard layout
      together (engine/test-rules.js). */
-  /* Your picture (23 November 2026), or with None chosen the gorilla
-     (release 38, A8), takes the ribbon's place on the first new best of
-     a page, still, unless Settings keeps the card plain (After a run,
-     Your picture on a new best). The card is drawn after the run ends,
-     never while typing. */
-  const mascotOn = meta.newBest && (((getActive() || profile).preferences) || {}).cardMascot !== false
-    && (mascotRun === null || mascotRun === r);
-  if (mascotOn) mascotRun = r;
-  /* Your picture in the gorilla's place, kept on the run so the card
-     drawn again for it draws the same. */
-  if (mascotOn && r._bestPic === undefined) r._bestPic = bestPictureHtml();
+  /* The words alone (the owner, November 30, 2026: no picture beside
+     them), in capitals by CSS (results-card.css), so a screen reader
+     reads words, not letters. */
   const prBadge = meta.newBest
-    ? `<span class="results__pr results__pr--lifetime">${mascotOn ? (r._bestPic || `<span class="results__mascot" data-mascot="proud">${mascotSvg("proud", { size: 30 })}</span>`) : ICONS.ribbon}New personal best</span>`
+    ? `<span class="results__pr results__pr--lifetime">New personal best</span>`
     : "";
   /* A test that set no best says why, and what would set one
      (engine/test-rules.js). Practice keeps its own words. A run that
@@ -5811,8 +5791,11 @@ function renderResults(r) {
   /* The run's setup in words: "60 seconds · English 1k · punctuation",
      with the rules when they are not standard. */
   const testLine = [setupLineFor(r), r.suspect ? "flagged" : ""].filter(Boolean).join(" · ");
-  /* Time typed today on this device (release 91), once the run is saved
-     and so counted in it: under the time, on the card or in Details. */
+  /* Time typed today (release 91), once the run is saved and so
+     counted in it: under the time, on the card or in Details. It reads
+     the profile's day, which with accounts adds up every device in the
+     account (sync/merge.js, daily, a sum), so after a pull it counts
+     the desktop's typing on the phone too. */
   const todayText = r.failed || r._notSaved ? "" : typedTodayText();
   const segmented = state.mode === "custom" && (state._customSegCount || 0) > 1;
   const segLine = segmented ? `<p class="results__progress">Segment ${(state.customSeg || 0) + 1} of ${state._customSegCount}</p>` : "";
@@ -6143,7 +6126,6 @@ function renderResults(r) {
     ${riddleLine ? `<p class="results__note" id="tt-riddle-answer">${htmlEscape(riddleLine)}</p>` : ""}
     ${goal ? `<p class="results__note results__goal" id="tt-goal-note"${goal.met ? " data-met" : ""}>${htmlEscape(goal.text)}</p>` : ""}
     ${r._missionLine && !r.failed && !r._notSaved ? `<p class="results__note results__mission" id="tt-mission-note"><a href="/you/missions/">${htmlEscape(r._missionLine)}</a>${r._missionCoins > 0 ? ` ${coinFigure(r._missionCoins)}` : ""}</p>` : ""}
-    ${r._drop && !r.failed && !r._notSaved ? `<p class="results__note results__drop" id="tt-drop" data-coins="${Number(r._drop.n)}">${crateSvg()}<span>Supply drop: ${coinFigure(r._drop.n)}. <a href="/you/depot/">Supply Depot</a></span></p>` : ""}
     ${breakRowHtml(r._breakDue)}
     ${shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""}
     ${skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""}
@@ -6224,8 +6206,9 @@ function renderResults(r) {
       raw: { value: cardSpeed(r.raw), label: "raw speed" },
       consistency: { value: `${cardNumber(r.consistency)}%`, label: "consistency" },
       errors: { value: errs.toLocaleString("en-US"), label: errs === 1 ? "mistake" : "mistakes" },
-      /* Under the time, smaller: time typed today on this device
-         (release 91), once the run is saved and so counted in it. */
+      /* Under the time, smaller: time typed today (release 91), once
+         the run is saved and so counted in it; with accounts, on every
+         device in the account (release 248, see the listener below). */
       time: { value: timeText, label: "time", sub: todayText },
       xp: xpKnown ? { value: Math.round(Number(xp.xp)).toLocaleString("en-US"), label: "XP", tip: xp.change == null || !Math.round(xp.change) ? "" : `${xp.change > 0 ? "Up" : "Down"} ${Math.abs(Math.round(xp.change)).toLocaleString("en-US")}` } : null,
     },
@@ -6260,12 +6243,11 @@ function renderResults(r) {
      util/results-layout.js keeps across a new layout. */
   if (r._who === undefined) r._who = whoNow ? whoNow.cloneNode(true) : null;
   if (r._who) resultsEl._card.who = r._who;
-  if (r._coins && !r.failed && !r._notSaved) {
-    if (r._coinNode === undefined) r._coinNode = coinLine(r._coins);
+  if ((r._coins || r._drop) && !r.failed && !r._notSaved) {
+    if (r._coinNode === undefined) r._coinNode = earnedNode(r);
     if (r._coinNode) resultsEl._card.coins = r._coinNode;
   }
   layoutCard();
-  fillBestPicture(resultsEl._card);
   if (meta.newBest) paintBestEffect(r);
   if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
   else if (qualify) qualify.decorate(resultsEl, r, { stopped: !!(engine && engine._stopped), setup: qualifySetup() });
@@ -6339,7 +6321,8 @@ function renderResults(r) {
      the large speed, the numbers beside it and the row of measures. Not
      with reduced motion; a screen reader hears the final values. */
   countUp(resultsEl.querySelectorAll(".results__title-num, .results__head .results__value, .results__numbers .results__value"));
-  /* A supply drop's crate opens once, as the card first shows. */
+  /* The coin line plays, and a supply drop falls and opens, once, as
+     the card first shows. */
   playCoinLine(resultsEl.querySelector("#tt-coins"), !!r._coinsShown);
   if (r._coinNode) r._coinsShown = true;
   openDrop(resultsEl.querySelector("#tt-drop"), !!r._dropShown);
@@ -7362,6 +7345,27 @@ function pinTarget() {
   else if (params.get("endurance") === "1") label = `Endurance: ${label}`;
   return { url, label };
 }
+/* Keep these settings, on the line of a test link (release 228;
+   pages/test-link.js): the link's test becomes the visitor's own, as if
+   chosen in the bar: the mode and its length are the test the page opens
+   on next, and the word list, punctuation, numbers and modifiers are
+   stored in the profile. Nothing was stored until this press. */
+function keepAddressTest() {
+  const m = barMode();
+  remembered = { m, d: state.duration, w: state.words, q: state.quote, dl: state.dialogue, xl: state.dictionary };
+  const x = extrasNow();
+  const ok = updateActive((p) => {
+    p.settings = p.settings || {};
+    if (WORD_STREAM_MODES.has(m) && state.language) p.settings.language = state.language;
+    if (m === "time" || m === "words") { p.settings.punctuation = !!x.punctuation; p.settings.numbers = !!x.numbers; }
+    return p;
+  });
+  urlExtras.punctuation = null;
+  urlExtras.numbers = null;
+  if (urlMods) { writeWholeSet(urlMods); urlMods = null; }
+  writeFirstTest();
+  return ok !== false;
+}
 /* Recent is written when the run ends, or the page moves on to another
    test or away, never on the key that begins it: writing it reads the
    profile, which is too slow for that key. */
@@ -8227,8 +8231,17 @@ if (sheet) {
   });
 }
 summaryBtn && summaryBtn.addEventListener("click", openModeSheet);
-try { mountPracticePins({ target: pinTarget, sheet, sheetBody }); } catch (e) { console.warn("[pins]", e); }
-try { mountTestLink({ target: pinTarget }); } catch (e) { console.warn("[test link]", e); }
+/* The Pinned and recent menu (release 228; pins-ui.js), with Share this
+   setup, which makes the same link as Share this test on the card. */
+try {
+  mountPracticePins({
+    target: pinTarget,
+    canShare: () => { try { return testLinkOffer(pinTarget()); } catch { return null; } },
+    share: (opener) => shareThisTest(pinTarget(), opener, { heading: "Share this setup" }),
+    beforeOpen: () => { closeOptions(false); return closeModeSheet(); },
+  });
+} catch (e) { console.warn("[pins]", e); }
+try { mountTestLink({ target: pinTarget, keep: keepAddressTest }); } catch (e) { console.warn("[test link]", e); }
 
 /* Suggest to a friend (release 57), on the results card since release
    80 (H.2: beside Share, in the card's More), in a build with accounts

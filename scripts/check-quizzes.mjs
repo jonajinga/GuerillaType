@@ -215,7 +215,7 @@ console.log("\n## C. The chain's rules");
   chk(EVERYDAY.length >= 500 && new Set(EVERYDAY).size === EVERYDAY.length && !missing.length, `${EVERYDAY.length} everyday words count: animals, foods, family, the body, colors, verbs and past tenses, plurals, numbers, and newer words (eagle, children, jumped, pizza, email, okay)`, missing.join(" "));
   const known = NOT_WORDS.filter((w) => WORDS.has(w));
   chk(NOT_WORDS.length >= 50 && !known.length, `${NOT_WORDS.length} non-words and misspellings do not (teh, recieve, qwerty)`, known.join(" "));
-  const dictHeads = readdirSync(join(ROOT, "src/data/dictionary")).filter((f) => /^\d+\.json$/.test(f)).flatMap((f) => json(`src/data/dictionary/${f}`).map((e) => e && e.w));
+  const dictHeads = readdirSync(join(ROOT, "src/data/dictionary")).filter((f) => /^\d+\.json$/.test(f)).flatMap((f) => json(`src/data/dictionary/${f}`).filter((e) => e && e.t).map((e) => e.w));
   const lost = C.chainWordsFrom(dictHeads).filter((w) => !WORDS.has(w));
   chk(!lost.length, "every word Dictionary mode keeps still counts, so no word accepted before release 210 is lost", lost.slice(0, 20).join(" "));
   const named = CHAIN_FILE.licence === "CC BY-SA 4.0" && /Webster/.test(CHAIN_FILE.about) && /Tatoeba/.test(CHAIN_FILE.about) && /wordfreq/.test(CHAIN_FILE.about) && /No word form is made by rule/.test(CHAIN_FILE.about);

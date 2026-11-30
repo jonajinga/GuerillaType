@@ -39,10 +39,11 @@
   <noscript><p class="lib-empty">Your pins need JavaScript.</p></noscript>
 
   {%- set pinHelp = [
-    ["Pin", "Pin, in a test's More menu, keeps what you are typing: a test as you set it up, a lesson, a drill, a challenge, a ranked run, dictation, endurance, or a book at its page. A game's start screen and a list's Filters have Pin too" + (", and so does a leaderboard." if site.accounts.enabled else ".")],
-    ["Where", "Your pins are at the top of a test's Options, and of its sheet on a phone, in this order."],
+    ["Pin", "Pin this setup, in the test bar's Pinned and recent menu, keeps what you are typing: a test as you set it up, a lesson, a drill, a challenge, a ranked run, dictation, endurance, or a book at its page. A game's start screen and a list's Filters have Pin too" + (", and so does a leaderboard." if site.accounts.enabled else ".")],
+    ["Where", "The pin button beside a test's Options (on the smallest phones, a row in the sheet the test's name opens) opens Pinned and recent: your pins in this order, each on its own row, then Recent."],
+    ["Share", "Share this setup, in the same menu, makes a link to the test as you set it up, for anyone to try. Their own settings stay as they are unless they keep these."],
     ["Limit", "Up to 12."],
-    ["Recent", "The last five things you started, after your pins, with a dashed edge. Recent stays on this device."],
+    ["Recent", "The last five things you started, after your pins. Recent stays on this device."],
     ["Presets", "The presets you saved in Settings are pins now. One opens its test and puts back the settings it saved."]
   ] %}
   {%- if site.accounts.enabled %}{% set pinHelp = pinHelp.concat([["Your devices", "Signed in, your pins go to your other devices. A pin of one of your own texts stays on this one."]]) %}{% endif %}

@@ -24,7 +24,7 @@ import { FAMILY_FIELDS, workDone } from "./families.js";
 import { placeStore } from "./places.js";
 
 export const STORE_KEY = "tt:families";
-const store = placeStore(STORE_KEY);
+const store = placeStore(STORE_KEY, "family");
 
 const uidNow = () => { try { const s = readSession(); return (s && s.user && s.user.id) || null; } catch { return null; } };
 

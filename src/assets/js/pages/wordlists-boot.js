@@ -6,7 +6,7 @@
 import { getActive } from "../profiles.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
-import { mountListControls, fromHistory, whenText } from "../util/list-controls.js";
+import { mountListControls, fromHistory, whenText, foldsFollowFilters } from "../util/list-controls.js";
 
 const TEST_MODES = new Set(["time", "words", "zen", "adaptive"]);
 const root = document.querySelector('[data-lc="wordlists"]');
@@ -32,6 +32,9 @@ if (root) {
       }
       return out;
     },
+    /* The groups are folded (release 225): a search or a filter opens
+       every group (util/list-controls.js, foldsFollowFilters). */
+    onRender: foldsFollowFilters(root, document.querySelector("[data-lc-results]")),
     tally(matched) {
       const n = matched.filter((r) => r.prog).length;
       return n ? ` · ${n} practiced` : "";

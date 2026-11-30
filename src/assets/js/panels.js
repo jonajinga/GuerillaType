@@ -131,10 +131,10 @@ function build() {
   dialog.id = "gt-panel";
   dialog.setAttribute("aria-labelledby", "gt-panel-title");
   dialog.innerHTML = `
-    <div class="gt-panel__bar">
+    <div class="gt-panel__bar"><div class="gt-panel__bar-in">
       <p class="gt-panel__title" id="gt-panel-title" tabindex="-1"></p>
       <button type="button" class="gt-panel__close" id="gt-panel-close" aria-label="Close" data-tip="Close (Esc)" data-tip-placement="bottom">${icon("x")}</button>
-    </div>
+    </div></div>
     <div class="gt-panel__scroll" data-panel-scroll>
       <div class="gt-panel__main site-main" data-panel-main></div>
     </div>`;

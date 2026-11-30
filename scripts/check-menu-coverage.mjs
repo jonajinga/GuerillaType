@@ -339,7 +339,8 @@ for (const w of WIDTHS) {
        buttons, Settings and Sound. */
     await page.click("#section-button-you");
     await page.waitForTimeout(300);
-    const PM = "#picture-menu :is(.pm-groups a[href], .pm-foot a.pm-row--last)";
+    /* The Field Post's row over the groups, with accounts (release 227). */
+    const PM = "#picture-menu :is(.pm-post a[href], .pm-groups a[href], .pm-foot a.pm-row--last)";
     got.menu.push(...await page.$$eval(PM, (els) => els.filter((a) => a.getClientRects().length > 0).map((a) => a.getAttribute("href"))));
     got.panels = got.panels || {};
     got.panels.you = await page.$$eval(PM, (els) => els.filter((a) => a.getClientRects().length > 0).map((a) => {
@@ -1061,7 +1062,8 @@ chk(!panelItems.some((i) => ["/camps/race/"].includes(i.href)) && !panelItems.so
    You's panel keeps its groups (it is made again in a later release). */
 const panelWant = (s) => {
   const pn = s.page.panel;
-  return pn.blocks ? [...pn.blocks.flatMap((b) => b.items), pn.last].map((i) => i.href)
+  /* You's Field Post row over its groups, with accounts (release 227). */
+  return pn.blocks ? [...(pn.post ? [pn.post] : []), ...pn.blocks.flatMap((b) => b.items), pn.last].map((i) => i.href)
     : [...(pn.lead ? [...pn.lead.items, ...(pn.lead.under ? [pn.lead.under] : [])] : []), ...pn.groups.flatMap((g) => g.items)].map((i) => i.href);
 };
 const PANEL_WANT = Object.fromEntries(nav.sectionPages.map((s) => [s.id, panelWant(s)]));
@@ -1177,7 +1179,7 @@ chk(JSON.stringify(footShown.map((i) => [i.label, i.href])) === JSON.stringify(F
      groups and Everything in You, and, signed out with accounts, Sign in;
      the footer keeps its own links. */
   const youP = nav.sectionPages.find((s) => s.id === "you").page;
-  const menuWant = [...youP.panel.blocks.flatMap((b) => b.items.map((i) => i.href)), youP.panel.last.href, ...(site.accounts.enabled ? ["/you/account/?from=%2Fprivacy%2F"] : [])];
+  const menuWant = [...(youP.panel.post ? [youP.panel.post.href] : []), ...youP.panel.blocks.flatMap((b) => b.items.map((i) => i.href)), youP.panel.last.href, ...(site.accounts.enabled ? ["/you/account/?from=%2Fprivacy%2F"] : [])];
   /* With accounts the card's picture opens Your picture, before all of
      them (the owner, November 29, 2026). */
   const cardLink = site.accounts.enabled ? ["/you/picture/"] : [];

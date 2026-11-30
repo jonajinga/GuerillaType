@@ -104,8 +104,13 @@ chk(course.lessonPassed(18, 90) && !course.lessonPassed(17.9, 99) && !course.les
   const rule = new RegExp(`^${course.PASS_ACC}% accuracy (?:at|and) ${course.PASS_WPM} wpm$`);
   {
     const f = "src/guide.md";
-    const said = pageSource(f).match(/\d+% accuracy (?:at|and) \d+ wpm/g) || [];
-    chk(said.length >= 2 && said.every((s) => rule.test(s)), `${f} states the rule, and no other, wherever it states one`, said.join(" | ") || "none");
+    /* Since release 244 the guide reads the rule from course.js
+       ({{ course.passAcc }}, {{ course.passWpm }}); a number written by
+       hand must still be the rule. */
+    const src = pageSource(f);
+    const said = src.match(/\d+% accuracy (?:at|and) \d+ wpm/g) || [];
+    const read = src.match(/\{\{ course\.passAcc \}\}% accuracy (?:at|and) \{\{ course\.passWpm \}\} wpm/g) || [];
+    chk(said.length + read.length >= 2 && said.every((s) => rule.test(s)), `${f} states the rule, and no other, wherever it states one`, [...said, ...read].join(" | ") || "none");
   }
   const prose = course.STAGES.find((s) => /prose/i.test(s.label));
   chk(!/95/.test(prose.desc || ""), "no stage promises a different rule", prose.desc);
@@ -246,7 +251,11 @@ if (!B) {
   /* Since 31 October 2026 the page opens on its title and one line for
      beginners; the rule and "nothing is locked" are told in the guide. */
   const guideText = (await (await page.request.get(B + "/guide/")).text()).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-  chk(/A lesson counts as cleared at 90% accuracy and 18 wpm\. Nothing is locked/.test(guideText), "the guide states the rule and that nothing is locked");
+  {
+    /* The rule as course.js holds it (release 244: the guide reads it from there). */
+    const { PASS_ACC, PASS_WPM } = await mod("src/assets/js/engine/course.js");
+    chk(new RegExp(`A lesson counts as cleared at ${PASS_ACC}% accuracy and ${PASS_WPM} wpm\\. Nothing is locked`).test(guideText), "the guide states the rule and that nothing is locked");
+  }
   chk(lp.under.length === 0 && lp.info.length === 1 && lp.info[0][0] === "/guide/#lessons" && lp.info[0][1] === "lessons-about", "the title has no line under it, and one i button, to the guide's Lessons", JSON.stringify({ under: lp.under, info: lp.info }));
   chk(lp.hint.length === 1 && /^New to touch typing\? Start with the Field Manual\.$/.test(lp.hint[0]), "the i box opens with one line for beginners", JSON.stringify(lp.hint));
   {

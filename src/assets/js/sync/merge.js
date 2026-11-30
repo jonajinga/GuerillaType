@@ -60,9 +60,16 @@ import { mergeSkill, cleanSkill } from "../engine/skill.js";
 import { clearOldXp } from "../storage.js";
 import { upgradeCollection } from "../engine/collection-items.js";
 import { mergeLetters } from "../engine/letters.js";
-import { mergeDepot, emptyDepot } from "../engine/depot.js";
+import { mergeDepot, emptyDepot, KITS_MAX } from "../engine/depot.js";
 import { GAME_FIELDS } from "../engine/missions.js";
+import { DEEP_PREFERENCES } from "../engine/pref-depth.js";
 import { capWorks, mergePast, isWorkKey, parseChapterKey } from "../engine/work-stats.js";
+import { KEYED_LISTS, listOf, wholeOf, mergeKeyedList } from "../engine/keyed-lists.js";
+import { countsAsRun } from "../engine/run-counts.js";
+import { localDayIso, localHourKey } from "../util/format.js";
+/* The cap of saved history filters, written out so the fold does not
+   load the history page (stats/history.js PRESETS_MAX). */
+const PRESETS_MAX = 8;
 
 /* ---------------- small helpers ---------------- */
 
@@ -342,8 +349,9 @@ export const unionSet = (a, b) => [...new Set([...arr(a), ...arr(b)])];
 /* `ts` maps field -> ISO time it was last changed. A field with no time
    on either side keeps the local value: with nothing to go on, the device
    the person is sitting at is the better guess. `skip` lists fields that
-   never leave the device. Returns the values and the times together. */
-export function lwwFields(a, b, tsA, tsB, skip = []) {
+   never leave the device. `deep` lists maps of maps settled two levels
+   down (mergeDeep below). Returns the values and the times together. */
+export function lwwFields(a, b, tsA, tsB, skip = [], deep = []) {
   const out = { ...obj(a) };
   const ts = { ...obj(tsA) };
   for (const k of keysOf(a, b)) {
@@ -357,6 +365,10 @@ export function lwwFields(a, b, tsA, tsB, skip = []) {
        stamps is read. */
     const va = obj(a)[k], vb = obj(b)[k];
     const isMap = (v) => v && typeof v === "object" && !Array.isArray(v);
+    if (deep.includes(k) && (inA || inB) && (isMap(va) || !inA) && (isMap(vb) || !inB)) {
+      out[k] = mergeDeep(k, va, vb, tsA, tsB, ts);
+      continue;
+    }
     const hasParts = (t) => Object.keys(obj(t)).some((x) => x.startsWith(k + "."));
     if (inA && inB && isMap(va) && isMap(vb) && (hasParts(tsA) || hasParts(tsB))) {
       const merged = { ...va };
@@ -379,9 +391,78 @@ export function lwwFields(a, b, tsA, tsB, skip = []) {
     if (inB && (tb > ta || (!inA && tb >= ta))) {
       out[k] = b[k];
       if (tb) ts[k] = tb;
+      /* The value is B's, so its parts' times are B's too (release 248).
+         Kept only the whole value's time, a device that took a map this
+         way uploaded it with no part times, and the next part changed
+         elsewhere was weighed against the whole map instead. */
+      for (const x of Object.keys(ts)) if (x.startsWith(k + ".")) delete ts[x];
+      for (const [x, t] of Object.entries(obj(tsB))) if (x.startsWith(k + ".") && str(t)) ts[x] = str(t);
     }
   }
   return { values: out, ts };
+}
+
+/* Your quarters (engine/pref-depth.js, release 248): settled place by
+   place and step by step, not as one map. Each part, and each part of a
+   part ("quarters.places.desk", "quarters.style.2", "quarters.kind"),
+   goes to whichever device changed it last, so a lantern hung on the
+   desktop and a rug laid on the phone, while the two were apart, both
+   stay. A place that was cleared carries the time it was cleared, so
+   the clearing travels too.
+
+   A part with no time of its own is as old as the map it sits in when
+   it holds something, and has never been set when it holds nothing.
+   That is how a device from before these times is read: a place it
+   left empty is not a clearing, so it cannot empty a place another
+   device filled. Every time used is written back, so devices that have
+   seen each other end with the same times. Between equal times a part
+   that holds something beats one that does not, and between two values
+   the one that sorts first, so the order blobs arrive in never matters. */
+const later2 = (x, y) => (x >= y ? x : y);
+function choosePart(inA, va, ta, inB, vb, tb) {
+  if (ta !== tb) return ta > tb ? { has: inA, v: va } : { has: inB, v: vb };
+  if (inA && inB) return JSON.stringify(va) <= JSON.stringify(vb) ? { has: true, v: va } : { has: true, v: vb };
+  if (inA) return { has: true, v: va };
+  if (inB) return { has: true, v: vb };
+  return { has: false };
+}
+export function mergeDeep(k, va, vb, tsA, tsB, ts) {
+  const isMap = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  const A = isMap(va) ? va : {}, B = isMap(vb) ? vb : {};
+  const SA = obj(tsA), SB = obj(tsB);
+  const ta = str(SA[k]), tb = str(SB[k]);
+  const out = {};
+  for (const sub of keysOf(A, B)) {
+    const p1 = k + "." + sub;
+    const sa = sub in A, sb = sub in B;
+    const ea = str(SA[p1]), eb = str(SB[p1]);
+    const fa = ea || (sa ? ta : ""), fb = eb || (sb ? tb : "");
+    const deep = (isMap(A[sub]) || !sa) && (isMap(B[sub]) || !sb);
+    if (deep) {
+      const la = isMap(A[sub]) ? A[sub] : {}, lb = isMap(B[sub]) ? B[sub] : {};
+      const m = {};
+      for (const leaf of keysOf(la, lb)) {
+        const p2 = p1 + "." + leaf;
+        const xa = leaf in la, xb = leaf in lb;
+        const ga = str(SA[p2]) || (xa ? fa : ""), gb = str(SB[p2]) || (xb ? fb : "");
+        const pick = choosePart(xa, la[leaf], ga, xb, lb[leaf], gb);
+        if (pick.has) m[leaf] = pick.v;
+        const t = later2(ga, gb);
+        if (t) ts[p2] = t; else delete ts[p2];
+      }
+      out[sub] = m;
+      const t = later2(fa, fb);
+      if (t) ts[p1] = t;
+    } else {
+      const pick = choosePart(sa, A[sub], fa, sb, B[sub], fb);
+      if (pick.has) out[sub] = pick.v;
+      const t = later2(fa, fb);
+      if (t) ts[p1] = t;
+    }
+  }
+  const t = later2(ta, tb);
+  if (t) ts[k] = t;
+  return out;
 }
 
 /* ---------------- resets ---------------- */
@@ -522,6 +603,8 @@ export function toBlob(profile, deviceId, nowIso) {
 
     collections: arr(p.collections),
     collectionsAt: p.collectionsAt || null,
+    /* Per item of each list settled item by item (engine/keyed-lists.js). */
+    ...(p.listStamps && typeof p.listStamps === "object" ? { listStamps: obj(p.listStamps) } : {}),
 
     /* Social-lite (M9). Every one is a choice the person made, never
        words they typed (engine/social.js), and each carries its own
@@ -538,6 +621,14 @@ export function toBlob(profile, deviceId, nowIso) {
        and the name the page gave it. A pin of the person's own text
        stays on the device, as the text does. */
     pins: sharedPins(p.pins),
+
+    /* Release 249. The dictionary's spaced schedule of missed words
+       (dictionary-review.js), one record per word with the time of its
+       last review, a word learned kept as a record of that; and the
+       profile's place in a class and in a family (social/places.js),
+       each with the time it was joined or left. */
+    dictionaryReview: obj(p.dictionaryReview),
+    memberships: obj(p.memberships),
 
     resets: obj(p.resets),
   };
@@ -563,8 +654,15 @@ function usable(blobs, deviceId) {
    the list. */
 export function mergeRemote(local, blobs, opts = {}) {
   const deviceId = opts.deviceId || "";
-  const remotes = usable(blobs, deviceId);
-  const L = obj(local);
+  const nowMs = num(opts.now) || Date.now();
+  /* No change can have been made after its copy reached the account,
+     or, for this copy, after now (release 245): a device whose clock
+     runs fast stamps its changes in the future, and they would beat
+     every later change made elsewhere. Each blob's stamps are held to
+     the time the account service received it (`serverAt`, from the
+     manifest, by the service's own clock), and this copy's to now. */
+  const remotes = usable(blobs, deviceId).map((r) => clampStamps(r, Math.min(nowMs, Date.parse(str(r.serverAt)) || nowMs)));
+  const L = clampStamps(obj(local), nowMs);
   const epoch = latestEpoch(L, remotes);
   const localStale = str(L.modelEpoch) < epoch;
   const current = (r) => str(r.modelEpoch) === epoch;
@@ -599,6 +697,17 @@ export function mergeRemote(local, blobs, opts = {}) {
      uses (mergeSnapshot), for the same reason. From then on it has a
      base like any other device and syncs normally. */
   const own = ownOf(opts.joining ? { ...L, sync: { base } } : L);
+  /* The larger of the two sides is right for the counters both hold,
+     and wrong for runs typed here that the others never saw: a backup
+     restored on this device and typed in before it signed in, or a
+     profile kept on this device only for a while. Those runs are in
+     the list of runs, so their part of each total is known, and a
+     joining copy contributes at least that (release 245). */
+  if (opts.joining) {
+    const mine = uniqueRunTotals(L, remotes);
+    for (const f of ["daily", "hourly"]) own[f] = maxMaps(own[f], mine[f], ADDITIVE[f]);
+    for (const k of Object.keys(mine.lifetime)) own.lifetime[k] = Math.max(num(own.lifetime[k]), mine.lifetime[k]);
+  }
   const P = { ...L };
   for (const f of Object.keys(ADDITIVE)) {
     const bound = EPOCH_BOUND.includes(f);
@@ -608,8 +717,85 @@ export function mergeRemote(local, blobs, opts = {}) {
   for (const k of LIFETIME_SUMS) lifetime[k] = num(own.lifetime[k]) + num(base.lifetime[k]);
   P.lifetime = sparseLifetime(lifetime);
 
-  const out = foldShared(P, L, remotes, { deviceId, now: opts.now, epoch, localStale });
+  const out = foldShared(P, L, remotes, { deviceId, now: nowMs, epoch, localStale });
   out.sync = { ...obj(L.sync), base };
+  return out;
+}
+
+/* A copy with every time it carries held to `limitMs` at the latest.
+   Returns the same object when nothing was later, else a copy; never
+   changes what it is given. */
+export function clampStamps(side, limitMs) {
+  if (!side || typeof side !== "object" || !Number.isFinite(limitMs)) return side;
+  const lim = new Date(limitMs).toISOString();
+  const late = (v) => typeof v === "string" && v > lim;
+  const isoMap = (m) => {
+    if (!m || typeof m !== "object" || Array.isArray(m) || !Object.values(m).some(late)) return m;
+    return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, late(v) ? lim : v]));
+  };
+  const atMap = (m) => {
+    if (!m || typeof m !== "object" || Array.isArray(m) || !Object.values(m).some((e) => e && late(e.at))) return m;
+    return Object.fromEntries(Object.entries(m).map(([k, e]) => [k, e && late(e.at) ? { ...e, at: lim } : e]));
+  };
+  const atList = (l) => (Array.isArray(l) && l.some((e) => e && late(e.at)) ? l.map((e) => (e && late(e.at) ? { ...e, at: lim } : e)) : l);
+  const out = { ...side };
+  for (const f of ["settingsAt", "preferencesAt", "resets"]) if (f in out) out[f] = isoMap(out[f]);
+  for (const f of ["nameAt", "collectionsAt"]) if (late(out[f])) out[f] = lim;
+  for (const f of ["tagDefs", "presets", "pins", "ratings", "itemRatings", "dictionaryReview", "memberships"]) if (f in out) out[f] = atMap(out[f]);
+  for (const f of ["favorites", "itemFavorites"]) if (f in out) out[f] = atList(out[f]);
+  if (out.listStamps && typeof out.listStamps === "object") {
+    const ls = {};
+    for (const [path, m] of Object.entries(out.listStamps)) ls[path] = atMap(m);
+    out.listStamps = ls;
+  }
+  if (Array.isArray(out.sessions) && out.sessions.some((r) => r && late(r.tagsAt))) {
+    out.sessions = out.sessions.map((r) => (r && late(r.tagsAt) ? { ...r, tagsAt: lim } : r));
+  }
+  if (out.missedWords && typeof out.missedWords === "object" && Object.values(out.missedWords).some((e) => e && (num(e.last) > limitMs || num(e.since) > limitMs))) {
+    out.missedWords = Object.fromEntries(Object.entries(out.missedWords).map(([w, e]) => [w, e && (num(e.last) > limitMs || num(e.since) > limitMs)
+      ? { ...e, last: Math.min(num(e.last), limitMs), since: Math.min(num(e.since), limitMs) } : e]));
+  }
+  return out;
+}
+
+/* What the runs only this copy holds add to the totals, worked out
+   the way engine/session-recorder.js adds each run: a flagged run adds
+   nothing, and a run too short to count adds to `short` too. A run
+   older than the oldest a full list of another copy keeps may be one
+   that copy dropped at its cap rather than one it never saw, so it is
+   left out. */
+function uniqueRunTotals(L, remotes) {
+  const known = new Set();
+  let cutoff = "";
+  for (const r of remotes) {
+    const list = arr(r.sessions);
+    for (const s of list) if (s && s.id != null) known.add(s.id);
+    if (list.length >= SESSIONS_CAP) {
+      const oldest = list.reduce((t, s) => (s && str(s.at) && (!t || str(s.at) < t) ? str(s.at) : t), "");
+      if (oldest > cutoff) cutoff = oldest;
+    }
+  }
+  const out = { daily: {}, hourly: {}, lifetime: {} };
+  const add = (map, key, run, short) => {
+    const b = map[key] || (map[key] = { sessions: 0, timeMs: 0, chars: 0 });
+    b.sessions += 1; b.timeMs += num(run.ms); b.chars += num(run.chars);
+    if (short) b.short = num(b.short) + 1;
+  };
+  const lt = out.lifetime;
+  for (const run of arr(L.sessions)) {
+    if (!run || run.id == null || known.has(run.id) || run.suspect || !str(run.at)) continue;
+    if (cutoff && str(run.at) < cutoff) continue;
+    const d = new Date(run.at);
+    if (isNaN(d)) continue;
+    const short = !countsAsRun(run);
+    add(out.daily, localDayIso(d), run, short);
+    add(out.hourly, localHourKey(d), run, short);
+    lt.sessions = num(lt.sessions) + 1;
+    lt.chars = num(lt.chars) + num(run.chars);
+    lt.correctChars = num(lt.correctChars) + num(run.correctChars);
+    lt.totalMs = num(lt.totalMs) + num(run.ms);
+    if (short) lt.shortRuns = num(lt.shortRuns) + 1;
+  }
   return out;
 }
 
@@ -625,7 +811,8 @@ export function mergeRemote(local, blobs, opts = {}) {
    of what its devices have uploaded, and raising them here would make
    this device upload the difference as new work of its own. */
 export function mergeSnapshot(local, imported, opts = {}) {
-  const L = obj(local), I = obj(imported);
+  const limit = num(opts.now) || Date.now();
+  const L = clampStamps(obj(local), limit), I = clampStamps(obj(imported), limit);
   /* A backup is the person's own file, so its missed words come whole:
      toBlob() leaves out the ones from their own texts, which is right for
      a blob that goes to the server but drops them from a restore. */
@@ -887,7 +1074,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   let collections = arr(L.collections), collectionsAt = str(L.collectionsAt);
   for (const r of remotes) {
     settings = lwwFields(settings.values, r.settings, settings.ts, r.settingsAt, DEVICE_SETTINGS);
-    prefs = lwwFields(prefs.values, r.preferences, prefs.ts, r.preferencesAt, DEVICE_PREFERENCES);
+    prefs = lwwFields(prefs.values, r.preferences, prefs.ts, r.preferencesAt, DEVICE_PREFERENCES, DEEP_PREFERENCES);
     if (str(r.nameAt) > nameAt && typeof r.name === "string" && r.name) { name = r.name; nameAt = str(r.nameAt); }
     // A collection is one small list; the whole list goes to
     // whoever changed it last, which is also how a deleted collection
@@ -905,6 +1092,33 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
      (engine/collection-items.js). */
   P.collections = collections.map(upgradeCollection);
   P.collectionsAt = collectionsAt || null;
+
+  /* Lists settled item by item (engine/keyed-lists.js, release 245): your
+     collections, saved outfits, saved themes and saved history filters.
+     The whole-list rule above is what an older build does and what its
+     copy still says; here each item goes to the copy that changed it
+     last, and an item taken out stays out. */
+  {
+    const all = [L, ...remotes];
+    const stamps = {};
+    for (const [path, spec] of Object.entries(KEYED_LISTS)) {
+      const sides = all.map((s) => ({
+        list: path === "collections" ? arr(s.collections).map(upgradeCollection) : listOf(s, path),
+        stamps: s.listStamps && typeof s.listStamps === "object" ? obj(s.listStamps[path]) : null,
+        whole: wholeOf(s, path),
+      }));
+      /* While no copy stamps its items (every copy from before release
+         245, until a list is next changed), the whole-list rule above
+         stands as it always did, deletions included. */
+      if (!sides.some((x) => x.stamps && Object.keys(x.stamps).length)) continue;
+      const cap = path === "preferences.kits" ? KITS_MAX : path === "preferences.historyPresets" ? PRESETS_MAX : Infinity;
+      const m = mergeKeyedList(sides, spec.key, cap, new Date(nowMs).toISOString());
+      if (Object.keys(m.stamps).length) stamps[path] = m.stamps;
+      if (path === "collections") P.collections = m.list;
+      else if (m.list.length || listOf(P, path).length) P.preferences = { ...P.preferences, [spec.pref]: m.list };
+    }
+    if (Object.keys(stamps).length) P.listStamps = stamps; else delete P.listStamps;
+  }
 
   /* ---- social-lite (M9) ---- */
   foldSocial(P, L, remotes, resets);
@@ -977,6 +1191,24 @@ function lwwById(maps, keyOk, clean) {
   }
   return out;
 }
+/* Release 249: a missed word's place in the dictionary's schedule
+   (engine/dictionary.js recordReview), or a word learned. */
+const isReviewId = (k) => typeof k === "string" && k.length > 0 && k.length <= 120;
+function cleanReview(e) {
+  if (!e || typeof e !== "object" || !str(e.at)) return null;
+  if (e.done === true) return { at: str(e.at), done: true };
+  if (!Number.isFinite(e.due) || !Number.isInteger(e.step) || e.step < 0 || typeof e.len !== "string") return null;
+  return { step: e.step, due: e.due, len: e.len.slice(0, 20), at: str(e.at) };
+}
+/* Release 249: a place in a class (social/class-place.js) or a family
+   (social/family-place.js), kept as the service handed it, or left. */
+const isRoomKind = (k) => k === "class" || k === "family";
+function cleanRoom(e) {
+  if (!e || typeof e !== "object" || Array.isArray(e) || !str(e.at)) return null;
+  if (e.left === true) return { at: str(e.at), left: true };
+  if (!e.place || typeof e.place !== "object" || Array.isArray(e.place)) return null;
+  return { place: e.place, at: str(e.at) };
+}
 const cleanTagDef = (d) => (d && typeof d === "object" && str(d.at) ? { on: d.on === true, at: str(d.at) } : null);
 const cleanRating = (e) => (e && typeof e === "object" && str(e.at) && isRating(e.r) ? { r: e.r, at: str(e.at) } : null);
 const cleanFavorite = (f) => (f && typeof f === "object" && isQuoteId(f.id) && str(f.at) ? { id: f.id, at: str(f.at) } : null);
@@ -997,6 +1229,16 @@ function foldSocial(P, L, remotes, resets) {
 
   const ratings = lwwById(all.map((s) => s.ratings), isQuoteId, cleanRating);
   put("ratings", ratings, !Object.keys(ratings).length);
+
+  /* Release 249. The dictionary's schedule: LAST REVIEW PER WORD, a
+     union of the words, a word learned (done) kept as the record of it,
+     so another device cannot bring it back. */
+  const review = lwwById(all.map((s) => s.dictionaryReview), isReviewId, cleanReview);
+  put("dictionaryReview", review, !Object.keys(review).length);
+  /* A place in a class or a family: LAST WRITER PER KIND, a place left
+     kept as the record of it, so leaving travels. */
+  const rooms = lwwById(all.map((s) => s.memberships), isRoomKind, cleanRoom);
+  put("memberships", rooms, !Object.keys(rooms).length);
 
   /* Favourites: resets applied to each side first, as for corpus marks
      above, then one record per quote (the later), newest first. */

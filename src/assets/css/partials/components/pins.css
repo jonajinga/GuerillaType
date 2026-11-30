@@ -1,15 +1,15 @@
 /* Pinned (release 43; pins-ui.js, plans/boards.md, release 43).
 
-   What it is for: the row of pins, then Recent, at the top of the
-   test's Options (a tablet or a computer) and of its sheet (a phone):
-   one line that scrolls sideways, each pin a 44 px link with the
-   Lucide pin, each recent one with a dashed edge and no pin. Then the
-   Pin buttons outside the typing page, pressed while pinned, and the
-   rows of You, then Pinned. */
+   What it is for: the Pin buttons outside the typing page, pressed
+   while pinned. The row of chips below (.pins-row) was the test's until
+   release 228. */
+
+/* The Pinned and recent menu and the rows of You, then Pinned, are in
+   pages/pins.css: only the typing page and You, then Pinned, use them,
+   and global.css keeps its budget. */
+
 .pins-row{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-2) var(--space-4) var(--space-3)}
 .pins-row[hidden]{display:none}
-/* In the phone's sheet, the sheet keeps the margins. */
-.mode-sheet .pins-row{padding:0 0 var(--space-2)}
 .pins-row__title{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.4;color:var(--fg-2)}
 .pins-row__list{display:flex;gap:var(--space-2);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding-bottom:2px}
 .pin-chip{
@@ -26,13 +26,3 @@
 /* Pin, elsewhere: the accent while pinned. */
 .pin-btn[aria-pressed="true"],.pin-btn[aria-pressed="true"] .icon{color:var(--accent)}
 .lc-pin{align-self:flex-start}
-
-/* You, then Pinned: a pin's name opens it; Move up, Move down and
-   Unpin follow it, 44 px each. */
-.pinned-row{gap:var(--space-1)}
-.pinned-row__open{flex:1;min-width:0;display:flex;align-items:center;gap:var(--space-2);min-height:44px;color:inherit;text-decoration:none}
-.pinned-row__open .glist__label{overflow-wrap:anywhere}
-.pinned-row__open:hover .glist__label,.pinned-row__open:focus-visible .glist__label{text-decoration:underline}
-.pinned-row .btn--icon[disabled]{opacity:.35;cursor:default}
-.pinned-row[data-dragging]{opacity:.5}
-.pinned-row[data-drop]{box-shadow:inset 0 2px 0 var(--accent)}

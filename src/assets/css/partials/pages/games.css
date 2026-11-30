@@ -12,7 +12,9 @@
   .games-page .page-title__actions{display:contents}
   .games-page .page-title > .info-btn,.games-page .page-title__actions > .info-btn{grid-column:2;grid-row:1;align-self:center}
   .games-page .page-title__heading{grid-row:1}
-  .games-page__random{grid-column:1 / -1;grid-row:2;justify-self:start;margin-left:-1.4em}
+  /* No hang to the left: the button has its own outline now, and a hang
+     put its edge off a phone's screen (the owner, November 30, 2026). */
+  .games-page__random{grid-column:1 / -1;grid-row:2;justify-self:start;margin-left:0}
 }
 
 .game-feature{

@@ -418,7 +418,8 @@ export function ledgerOf(profile, now = new Date()) {
    or null for a run that earned nothing. Several at once add up, and the
    reason is the first of them: a daily mission, then a weekly one, a
    monthly one, an annual one, the week's campaign, a drop; achievements
-   are named beside a mission, or alone. */
+   are named beside a mission, or alone. `drop` is what came from a
+   drop and `rest` ({ n, reason } or null) everything else. */
 const COIN_REASONS = Object.freeze({
   daily: "for today's mission", weekly: "for this week's mission", monthly: "for this month's mission",
   annual: "for this year's mission", campaign: "for this week's campaign", drop: "from a drop",
@@ -438,8 +439,15 @@ export function coinsEarned(before, after) {
   const ach = gained.filter((e) => e.kind === "achievement").length;
   const achWords = ach === 1 ? "an achievement" : `${ach.toLocaleString("en-US")} achievements`;
   const kind = order.find((k) => gained.some((e) => e.kind === k)) || (ach ? "" : "drop");
-  if (!kind) return { n, reason: `for ${achWords}` };
-  return { n, reason: ach ? `${COIN_REASONS[kind]} and ${achWords}` : COIN_REASONS[kind] };
+  /* What came from a drop, and the rest with its own reason (release
+     229): the card shows a drop's coins rising out of its crate, and
+     the rest, if any, on the coin line. */
+  const drop = dropped.reduce((a, d) => a + d.coins, 0);
+  const restN = n - drop;
+  const mission = order.find((k) => gained.some((e) => e.kind === k));
+  const rest = restN > 0 ? { n: restN, reason: mission ? (ach ? `${COIN_REASONS[mission]} and ${achWords}` : COIN_REASONS[mission]) : `for ${achWords}` } : null;
+  if (!kind) return { n, reason: `for ${achWords}`, drop, rest };
+  return { n, reason: ach ? `${COIN_REASONS[kind]} and ${achWords}` : COIN_REASONS[kind], drop, rest };
 }
 
 export const owns = (profile, id) => heldOf(depotOf(profile), featsEarned(profile)).has(id);
@@ -584,6 +592,14 @@ export function cleanWorn(worn, owned) {
   }
   const order = (id) => SLOTS.findIndex((s) => s.id === itemById(id).slot);
   return list.sort((a, b) => order(a) - order(b) || (a < b ? -1 : 1));
+}
+/* The country flag the profile wears (one it holds), as its code ("fr"),
+   or "": the flag your quarters fly on their own pole (release 240),
+   from the profile alone, so a public page draws the same. */
+export function countryWorn(profile) {
+  const p = profile && typeof profile === "object" ? profile : {};
+  const it = cleanWorn(p.preferences && p.preferences.outfit, ownedIds(p)).map(itemById).find((x) => x && x.country);
+  return it ? it.country : "";
 }
 export const gearCount = (worn) => (worn || []).filter((id) => { const it = itemById(id); return it && GEAR_SLOTS.includes(it.slot); }).length;
 

@@ -110,6 +110,21 @@ export function preciseValue(wpm, unit) {
 }
 export const preciseText = (wpm, unit) => `${preciseValue(wpm, unit)} ${speedUnitOf(unit)}`;
 
+/* A speed as the account service stores it (release 250): a board entry
+   keeps its wpm to the hundredth (workers/api/src/lb/routes.ts, round2),
+   and the run's own sheet shows all of it, "83.84". Converted from that
+   value before rounding (release 241): cpm and wph stay exact at two
+   places and one; wps and cps, a sixtieth, keep three. */
+const EXACT = { wpm: 2, cpm: 2, wps: 3, cps: 3, wph: 1 };
+export function exactValue(wpm, unit) {
+  const u = speedUnitOf(unit);
+  const k = Math.pow(10, EXACT[u]);
+  const n = Math.round(Math.round(toUnit(wpm, u) * 1e6) / 1e6 * k) / k;
+  const s = n.toFixed(EXACT[u]);
+  return u === "wph" ? s.replace(/^(\d+)/, (m) => group(m)) : s;
+}
+export const exactText = (wpm, unit) => `${exactValue(wpm, unit)} ${speedUnitOf(unit)}`;
+
 /* A number already in a unit (a chart's axis tick) as text. */
 export function unitValueText(v, unit) {
   const u = speedUnitOf(unit);

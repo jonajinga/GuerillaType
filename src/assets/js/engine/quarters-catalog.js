@@ -75,10 +75,10 @@ export const THINGS = Object.freeze([
   {"id":"light-candles","name":"Candles","place":"light","grade":"standard","motion":"flicker"},
   {"id":"light-fireflies","name":"Firefly jar","place":"light","grade":"rare","motion":"twinkle"},
   {"id":"light-paper","name":"Paper lantern","place":"light","grade":"standard","motion":"sway"},
-  {"id":"pet-dog","name":"Dog bed","place":"pet","grade":"standard"},
-  {"id":"pet-cat","name":"Cat basket","place":"pet","grade":"standard"},
-  {"id":"pet-parrot","name":"Parrot perch","place":"pet","grade":"rare"},
-  {"id":"pet-bowl","name":"Fish bowl","place":"pet","grade":"standard"},
+  {"id":"pet-dog","name":"Dog bed","place":"pet","grade":"standard","motion":"breathe"},
+  {"id":"pet-cat","name":"Cat basket","place":"pet","grade":"standard","motion":"breathe"},
+  {"id":"pet-parrot","name":"Parrot perch","place":"pet","grade":"rare","motion":"breathe"},
+  {"id":"pet-bowl","name":"Fish bowl","place":"pet","grade":"standard","motion":"swim"},
 ].map((t) => Object.freeze(t)));
 /* The kinds of quarters (decisions 49 to 55): the field quarters are
    everyone's; a kind is had once and covers all five steps. */
@@ -113,3 +113,15 @@ export const STYLES = Object.freeze([
   {"id":"style-stockade","name":"Stockade fort","step":5,"grade":"unique"},
   {"id":"style-lighthouse-hq","name":"Lighthouse headquarters","step":5,"grade":"revolutionary","earn":"days-250"},
 ].map((t) => Object.freeze(t)));
+/* The frames of the Art place (release 253): the plain wood frame is
+   everyone's; the rest are sold at the quarters' grades. Drawn by
+   assets/js/quarters/art/frames.js, found by the same id. */
+export const FRAMES = Object.freeze([
+  {"id":"frame-wood","name":"Plain wood frame","grade":"free"},
+  {"id":"frame-oak","name":"Dark oak frame","grade":"standard"},
+  {"id":"frame-bamboo","name":"Bamboo frame","grade":"standard"},
+  {"id":"frame-lacquer","name":"Black lacquer frame","grade":"rare"},
+  {"id":"frame-museum","name":"Museum frame with a mat","grade":"rare"},
+  {"id":"frame-gilt","name":"Gilt frame","grade":"unique"},
+].map((t) => Object.freeze(t)));
+export const FREE_FRAME = "frame-wood";

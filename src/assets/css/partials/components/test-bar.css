@@ -164,7 +164,16 @@ html[data-bar-in-header] body[data-running] .site-header__slot .tt-back-link__la
    text's own actions (Previous and Next quote, Skip sentence) and Read
    stay. They come back when the run ends, and nothing in the bar
    moves. */
-html:not([data-bar-in-header]) body[data-running] .test-bar :is(.test-bar__modes,.test-bar__summary,.test-bar__restart,.test-bar__bg,.test-bar__sound){visibility:hidden}
+html:not([data-bar-in-header]) body[data-running] .test-bar :is(.test-bar__modes,.test-bar__summary,.test-bar__pins,.test-bar__restart,.test-bar__bg,.test-bar__sound){visibility:hidden}
+/* Pinned and recent (release 228) steps aside in a phone's header while
+   a run goes, keeping its room, as the mode label does. */
+html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__pins{visibility:hidden}
+/* Below 400 px the button leaves the header, where it cut the mode's
+   name short, and the menu opens from a row of the test's sheet. */
+#tt-options-panel .mode-bar__pinned{display:none}
+/* The row takes the sheet's full width, so its name stays on one line
+   beside the switches' two columns. */
+@media (max-width:399.98px){#tt-options-panel .mode-bar__pinned{display:flex;grid-column:1 / -1}#tt-pins-btn{display:none}}
 
 /* ---- Sound (release 80, H.5) ----
    One button: the background sound's while one is chosen, the Sound

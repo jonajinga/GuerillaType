@@ -41,7 +41,8 @@
           kept as a choice.
         - /menu/you/: the Your picture row names the picture.
         - The 404 page and the offline page show the mascot, hidden from
-          screen readers; Settings has Your picture on a new best, on.
+          screen readers. Settings has no Your picture on a new best
+          since release 227: the card says the words alone.
 
    Usage: node scripts/check-pictures.mjs   (N only)
           BASE_URL=http://127.0.0.1:PORT node scripts/check-pictures.mjs
@@ -351,11 +352,7 @@ if (BASE) {
     chk(await m.count() === 1, `${url}: the mascot, ${face}, hidden from screen readers`);
   }
   await page.goto(BASE + "/settings/", { waitUntil: "networkidle" });
-  const sw = page.locator("#pref-cardMascot");
-  /* Settings marks its switches once its module has mounted, which can
-     come after the network is quiet on a busy machine. */
-  await page.waitForFunction(() => { const el = document.getElementById("pref-cardMascot"); return !!el && el.checked; }, null, { timeout: 8000 }).catch(() => {});
-  chk(await sw.count() === 1 && await sw.isChecked(), "Settings: Your picture on a new best, on");
+  chk(await page.locator("#pref-cardMascot").count() === 0 && await page.locator("#pref-bestFireworks").count() === 1, "Settings: no Your picture on a new best (release 227), and the fireworks beside where it was");
   chk(!errors.length, "no console errors", errors.join(" | "));
   await browser.close();
 } else {

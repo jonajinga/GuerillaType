@@ -194,6 +194,15 @@ if (B && built) {
   const { chromium } = await import("./lib/gate-browser.mjs");
   const browser = await chromium.launch();
   const errors = [];
+/* The open profile's place (release 249: kept in the profile,
+   memberships.<kind>, social/places.js), or null. */
+const keptIn = (p, kind) => p.evaluate((k) => {
+  const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
+  let id = null; try { id = JSON.parse(localStorage.getItem("tt:active-profile") || "null"); } catch { id = localStorage.getItem("tt:active-profile"); }
+  const pr = ps.find((x) => x && x.id === id) || ps[0];
+  const r = pr && pr.memberships && pr.memberships[k];
+  return r && !r.left ? r.place : null;
+}, kind);
   const STORE = "tt:families";
   const WORK = { id: "w".repeat(16), at: "2026-11-16T10:00:00Z", work: { kind: "adaptive" } };
 
@@ -340,9 +349,8 @@ if (B && built) {
       await p.click("#fjoin-go");
       await p.waitForSelector("#fjoin-place:not([hidden])", { timeout: 10000 }).catch(() => {});
       chk(joined && J(joined) === J({ code: "FAM-2493" }), "Join sends the code and nothing else", J(joined));
-      const kept = await p.evaluate((k) => JSON.parse(localStorage.getItem(k) || "null"), STORE);
-      const place = kept && Object.values(kept.places)[0];
-      chk(place && place.key === "k".repeat(43) && !place.account, "this browser keeps the child's key, for the profile open");
+      const place = await keptIn(p, "family");
+      chk(place && place.key === "k".repeat(43) && !place.account, "the profile open keeps the child's key, and so does every device of its account");
       chk(await p.isVisible("#fjoin-told") && (await p.textContent("#fjoin-name")) === "Bright Lantern" && (await p.textContent("#fjoin-me")) === "Calm Finch" && (await p.textContent("#fjoin-week")) === "0 of 60 min",
         "joined: the notice stays at the top, then the family, your name, and your week against the goal");
       chk(puts[0] && puts[0].member === "m".repeat(16) && J(Object.keys(puts[0].summary).sort()) === J(["acc", "done", "mins", "v", "wpm"]), "the browser sends the family's summary, and only that", J(puts[0]));
@@ -360,7 +368,7 @@ if (B && built) {
       await p.fill("#confirm-modal [data-typed-input]", "leave");
       await p.click("#confirm-modal [data-ok]");
       await p.waitForSelector("#fjoin-form-box:not([hidden])", { timeout: 10000 }).catch(() => {});
-      chk(left && left.member === "m".repeat(16) && (await p.evaluate((k) => localStorage.getItem(k), STORE)) === null, "Leave the family, after a typed word, leaves and forgets the place");
+      chk(left && left.member === "m".repeat(16) && (await keptIn(p, "family")) === null, "Leave the family, after a typed word, leaves and forgets the place");
       chk(!asked.some((a) => /^\/families\/[^/]+\/me$/.test(a.path)), "and nothing goes by an account it does not have", J(asked.map((a) => a.path)));
       await ctx.close();
     }
@@ -381,8 +389,7 @@ if (B && built) {
       chk((await p.textContent("#fjoin-how")) === "You join with your account.", "signed in, you join with your account (70.6 A)");
       await p.click("#fjoin-go");
       await p.waitForSelector("#fjoin-place:not([hidden])", { timeout: 10000 }).catch(() => {});
-      const kept = await p.evaluate((k) => JSON.parse(localStorage.getItem(k) || "null"), STORE);
-      const place = kept && Object.values(kept.places)[0];
+      const place = await keptIn(p, "family");
       chk(joinedSigned && place && place.account === ME.id && !place.key, "the place holds the account, and no key");
       chk(mine[0] && J(Object.keys(mine[0].summary).sort()) === J(["acc", "done", "mins", "v", "wpm"]), "and the summary goes with the account", J(mine[0]));
       await ctx.close();

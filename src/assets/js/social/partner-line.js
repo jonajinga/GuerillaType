@@ -1,8 +1,8 @@
-/* Your study partner, as a line at the top of You (release 39;
-   plans/boards.md, F9).
+/* Your study partner, at the top of You (release 39; plans/boards.md,
+   F9), as a row of its own since release 229.
 
    Loaded by pages/you-boot.js on /menu/you/ in builds with accounts,
-   and only signed in. GET /partner, then one line: the partner and
+   and only signed in. GET /partner, then the partner's row and
    whether they typed today, by their own device's date; a friend who
    asked, with Yes and No; or the friend you asked. With none of these
    the line stays hidden.
@@ -14,7 +14,8 @@
 import { todayIso } from "../util/format.js";
 import { getActive } from "../profiles.js";
 import { discNode } from "./person.js";
-import { insigniaInLine } from "./rank-tag.js";
+import { setCodename } from "./rank-tag.js";
+import { icon } from "../util/icons.js";
 
 const KEY = "gt:partner";
 let api = null;
@@ -56,9 +57,43 @@ function paint(el, box, uid) {
   const asks = (box && Array.isArray(box.asks) && box.asks) || [];
   if (partner) {
     const typed = partner.day === todayIso();
-    /* Their picture beside the line: a friend's, always (release 41b). */
-    el.append(discNode(partner.handle, "disc--small", partner.pic), `Study partner: ${partner.handle}. ${typed ? "Typed today." : "Not typed yet today."}`);
-    insigniaInLine(el, partner.handle, partner.rankNo);
+    /* A row of its own (release 229; the owner, November 30, 2026:
+       "improve the way the study partner is shown"): a small label, then
+       their picture (a friend's, always, release 41b), their rank and
+       codename, whether they typed today, and the way to their page. */
+    const title = document.createElement("p");
+    title.className = "glist__title";
+    title.id = "you-partner-title";
+    title.textContent = "Study partner";
+    const rows = document.createElement("div");
+    rows.className = "glist__rows";
+    const row = document.createElement("a");
+    row.className = "glist__row you-partner__row";
+    row.href = "/u/" + encodeURIComponent(partner.handle);
+    row.setAttribute("aria-describedby", "you-partner-title");
+    const label = document.createElement("span");
+    label.className = "glist__label";
+    const name = setCodename(document.createElement("span"), partner.handle, partner.rankNo);
+    name.className = "you-partner__name";
+    const sub = document.createElement("span");
+    sub.className = "glist__sub";
+    sub.dataset.partnerDay = typed ? "typed" : "not-yet";
+    sub.textContent = typed ? "Typed today" : "Not typed yet today";
+    label.append(name, sub);
+    const chev = document.createElement("span");
+    chev.className = "glist__chevron";
+    chev.setAttribute("aria-hidden", "true");
+    chev.innerHTML = icon("chevron-right");
+    /* The rank and its insignia are before the codename: no patch (release 252). */
+    row.append(discNode(partner.handle, "you-partner__pic", partner.pic, partner.rankNo, { patch: false }), label, chev);
+    rows.append(row);
+    const group = document.createElement("div");
+    group.className = "glist__group";
+    group.append(title, rows);
+    const list = document.createElement("div");
+    list.className = "glist";
+    list.append(group);
+    el.append(list);
   } else if (asks.length) {
     const who = asks[0];
     el.append(`${who} asks to be your study partner. `);

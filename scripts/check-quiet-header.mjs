@@ -16,7 +16,11 @@
          at half strength; when the run ends both are whole again.
      H.2 No More menu anywhere on the test. Options (on a computer) and
          the sheet the label opens (on a phone) hold Modifiers, Rules,
-         Auto-advance, Tape and Pin; a lesson has Options too. Pause
+         Auto-advance and Tape; a lesson has Options too. Pin moved into
+         the Pinned and recent menu (release 228): on a computer its
+         button stands beside Options, and on a phone under 400 px the
+         sheet has a Pinned and recent row that opens it, the header
+         having no room for the button (batch 6a). Pause
          and End test are the run's own controls. Search, Settings and
          the guide are in the main menu. With accounts, Suggest to a
          friend is in the results card's More, after Share; without
@@ -176,8 +180,16 @@ for (const w of [320, 390]) {
         const labels = [...document.querySelectorAll("#tt-mode-sheet .glist__row")].filter((r) => r.getClientRects().length).map((r) => (r.querySelector(".glist__label") || r).textContent.trim());
         return { labels, more: !!document.getElementById("tt-more") || !!document.querySelector(".test-bar__more") };
       });
-      chk(!sheet.more && ["Rules", "Modifiers", "Auto-advance", "Tape", "Pin"].every((x) => sheet.labels.includes(x)), `H.2 ${w} px: no More; the sheet holds Rules, Modifiers, Auto-advance, Tape and Pin`, sheet.labels.join(", "));
+      chk(!sheet.more && ["Rules", "Modifiers", "Auto-advance", "Tape", "Pinned and recent"].every((x) => sheet.labels.includes(x)), `H.2 ${w} px: no More; the sheet holds Rules, Modifiers, Auto-advance, Tape and Pinned and recent`, sheet.labels.join(", "));
+      /* the row opens the pins menu, in place of the sheet */
+      await p.tap("#tt-pinned-open");
+      await p.waitForSelector("#tt-pins-menu[open]", { timeout: 5000 }).catch(() => {});
+      const pm = await p.evaluate(() => ({ menu: document.getElementById("tt-pins-menu").open, sheet: document.getElementById("tt-mode-sheet").open }));
+      chk(pm.menu && !pm.sheet, `H.2 ${w} px: Pinned and recent opens the pins menu, and the sheet closes`, JSON.stringify(pm));
       await p.keyboard.press("Escape");
+      await p.waitForTimeout(200);
+      const back = await p.evaluate(() => ({ menu: document.getElementById("tt-pins-menu").open, focus: document.activeElement && document.activeElement.id }));
+      chk(!back.menu && back.focus === "tt-mode-summary", `H.2 ${w} px: Escape closes it, back on the mode's name`, JSON.stringify(back));
     }
     await ctx.close();
   }
@@ -202,7 +214,8 @@ console.log("\nThe computer at 1440 px");
   await p.click("#tt-options");
   await p.waitForSelector("#tt-options-panel:not([hidden])");
   const opts = await p.evaluate(() => [...document.querySelectorAll("#tt-options-panel .glist__row")].filter((r) => r.getClientRects().length).map((r) => r.querySelector(".glist__label").textContent.trim()));
-  chk(["Rules", "Modifiers", "Auto-advance", "Tape", "Pin"].every((x) => opts.includes(x)), "H.2 Options holds Rules, Modifiers, Auto-advance, Tape and Pin", opts.join(", "));
+  const pinsBtn = await p.evaluate(() => { const b = document.getElementById("tt-pins-btn"); return !!b && b.getClientRects().length > 0 && b.getAttribute("aria-label") === "Pinned and recent"; });
+  chk(["Rules", "Modifiers", "Auto-advance", "Tape"].every((x) => opts.includes(x)) && !opts.includes("Pinned and recent") && pinsBtn, "H.2 Options holds Rules, Modifiers, Auto-advance and Tape, and Pinned and recent is its own button beside it", opts.join(", "));
   await p.keyboard.press("Escape");
   await p.waitForTimeout(200);
 
@@ -300,7 +313,7 @@ console.log("\nThe computer at 1440 px");
   await p.click("#tt-options");
   await p.waitForSelector("#tt-options-panel:not([hidden])");
   const opts = await p.evaluate(() => [...document.querySelectorAll("#tt-options-panel .glist__row")].filter((r) => r.getClientRects().length).map((r) => r.querySelector(".glist__label").textContent.trim()));
-  chk(["Rules", "Modifiers", "Auto-advance", "Tape", "Pin"].every((x) => opts.includes(x)) && !opts.includes("Word list"), "H.2 a lesson has Options: Rules, Modifiers, Auto-advance, Tape and Pin", opts.join(", "));
+  chk(["Rules", "Modifiers", "Auto-advance", "Tape"].every((x) => opts.includes(x)) && !opts.includes("Word list"), "H.2 a lesson has Options: Rules, Modifiers, Auto-advance and Tape", opts.join(", "));
   await ctx.close();
 }
 
