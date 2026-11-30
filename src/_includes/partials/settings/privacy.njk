@@ -20,7 +20,10 @@
     {{ row.toggle("pref-countPassages", { checked: true }) }}
     {%- endif %}
     {{ row.opens("privacy-page-link", { label: "The privacy page", href: "/privacy/" }) }}
-  {{ row.endgroup("privacy-counting", { noteId: "privacy-kept" }) }}
+  {#- Its note, "No tracking cookie...", was #privacy-kept under these
+      rows; since release 222 it is a line of the page's i box, and the
+      old id leads to this group (scripts/lib/anchors/settings-ids.json). -#}
+  {{ row.endgroup("privacy-counting") }}
   {%- if site.accounts.enabled %}
   {#- What shows you to other people (release 203): two switches the
       account service keeps, on from the start. Signed in only; the page

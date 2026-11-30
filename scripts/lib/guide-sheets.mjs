@@ -196,6 +196,34 @@ const attr = (attrs, name) => {
 };
 const isInfo = (attrs) => /(?:^|\s)info-btn(?:\s|$)/.test(attr(attrs, "class") || "");
 
+/* A sheet a page writes itself may hold the opening of a section of the
+   guide (Settings' i box, release 222: src/_data/settingsCopy.js,
+   about): each <span data-guide-opening="id"></span> is filled with that
+   section's opening paragraph, as a sheet the build writes is, so the
+   guide stays the one source of its words. Its data-note, a group's
+   note, follows it unless the opening already says it. Returns { html, filled,
+   problems }. */
+const OPENING = /<span\b((?:[^>"']|"[^"]*"|'[^']*')*)><\/span>/g;
+export function fillOpenings(page, section) {
+  const problems = [];
+  let filled = 0;
+  const html = page.replace(OPENING, (tag, a) => {
+    const id = attr(a, "data-guide-opening");
+    if (!id) return tag;
+    const s = section(id);
+    if (s.problem) { problems.push(s.problem); return tag; }
+    filled++;
+    /* The opening's paragraph, unwrapped: it sits in a line of the box. */
+    const text = s.text.trim().replace(/^<p\b[^>]*>/, "").replace(/<\/p>$/, "");
+    /* A group's note follows, unless the opening already says it. */
+    const note = (attr(a, "data-note") || "").replace(/&quot;/g, "\"").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+    const said = (t) => plain(t).toLowerCase().replace(/[.!?]$/, "");
+    const tail = note && !said(text).includes(said(note)) ? ` ${note}` : "";
+    return `<span data-guide-opening="${esc(id)}">${text}</span>${tail}`;
+  });
+  return { html, filled, problems };
+}
+
 /* A page's information buttons that lead into the guide and open no
    sheet of the page's own: [{ guide }], in page order. */
 export function guideButtons(page) {

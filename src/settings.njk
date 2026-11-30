@@ -64,7 +64,8 @@ eleventyComputed:
     with row.toggle, row.select and the rest. check-settings-copy fails
     a label or a choice written by hand, and a setting with no entry.
     What it does is explained in the guide (partials/guide/settings.md),
-    once, and the information button on its group's title opens it.
+    once, and the page's information button, beside its large title,
+    opens the opening of that part of the guide (settingsCopy.about).
 
     Then give it its default in DEFAULTS in
     assets/js/util/settings-meta.js, so it gets a changed mark and a
@@ -159,6 +160,16 @@ try { if (sessionStorage.getItem("tt:settings-changed-only") === "1") document.d
   <a class="settings-back" id="settings-back" href="/settings/">{% inlineSvg "chevron-left" %}<span id="settings-back-label">Settings</span></a>
 </div>
 <h1 class="page-title__heading settings-group-head__title" id="settings-group-title">{{ settingsCopy.title(entry.id) | safe }}<span class="visually-hidden"> settings</span></h1>
+{#- The page's one i button (release 222; plans/quiet.md, "The quiet
+    pass", item 1), in place of one on every titled group of rows. Its
+    window (below the pane) opens with the guide's words for the page,
+    then a line for each group that has more to say, led by the
+    group's name: the openings of the guide's other headings the groups
+    name, and the notes that stood under the rows, so nothing the page
+    said is lost. A note that is a warning, or sits on a sub-page,
+    stays under its rows (settings-copy.js, `beside`). -#}
+{%- set about = settingsCopy.about(entry.id) %}
+<div class="page-title__actions settings-group-head__info"><a class="info-btn" href="/guide/#{{ about.guide }}" aria-label="About {{ settingsCopy.title(entry.id) | striptags }}" aria-haspopup="dialog" data-opens="settings-about">{% inlineSvg "info" %}</a></div>
 </header>
 <p class="visually-hidden" id="settings-announce" role="status"></p>
 {#- Show only changed, turned on on the list, holds here too: this row
@@ -207,6 +218,7 @@ try { if (sessionStorage.getItem("tt:settings-changed-only") === "1") document.d
 {% include "partials/settings/accessibility.njk" %}
 {%- endif %}
 </div>
+{% infoSheet "settings-about", "About " ~ settingsCopy.title(entry.id), about.guide %}{{ about.html | safe }}{% endinfoSheet %}
 </div>
 </div>
 {%- endif %}

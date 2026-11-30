@@ -1,5 +1,5 @@
 {
- "what": "The ids each group of Settings held inside its pane on the one-page Settings of 21 November 2026, before each group became a page of its own (release 128). check-settings-pages holds each group page to its list. shell: the ids outside the groups, which the hub and the group pages replace.",
+ "what": "The ids each group of Settings held inside its pane on the one-page Settings of 21 November 2026, before each group became a page of its own (release 128). check-settings-pages holds each group page to its list. shell: the ids outside the groups, which the hub and the group pages replace. Release 221 added pref-focusBlur to While you type; release 222 took the notes that left their rows for the page's i box (their ids, such as pace-cursor-note and privacy-kept, are gone; privacy-kept has an alias in scripts/lib/anchors/settings-ids.json).",
  "off": {
   "profile-and-data": [
    "profile-and-data",
@@ -32,8 +32,7 @@
    "privacy-counting",
    "pref-countVisits-name",
    "pref-countVisits",
-   "privacy-page-link",
-   "privacy-kept"
+   "privacy-page-link"
   ],
   "typing-test": [
    "typing-test",
@@ -49,7 +48,6 @@
    "letters-open",
    "test-level",
    "pref-ruleLevel",
-   "test-level-note",
    "assists",
    "pref-forgiveErrors-name",
    "pref-forgiveErrors",
@@ -61,7 +59,6 @@
    "pref-skipPunctuation",
    "pref-lazyMode-name",
    "pref-lazyMode",
-   "assists-note",
    "difficulty",
    "pref-difficulty",
    "pref-oppositeShift-name",
@@ -350,7 +347,6 @@
    "pref-paceCaretStyle",
    "pref-paceRepeat-name",
    "pref-paceRepeat",
-   "pace-cursor-note",
    "around-the-text",
    "pref-testBar",
    "pref-hideUI",
@@ -382,6 +378,8 @@
    "around-advanced",
    "pref-focusWarning-name",
    "pref-focusWarning",
+   "pref-focusBlur-name",
+   "pref-focusBlur",
    "pref-showKeyTips-name",
    "pref-showKeyTips",
    "pref-showTicker-name",
@@ -660,8 +658,7 @@
    "highlight-settings",
    "hl-style-preview",
    "pref-highlightsWhileTyping",
-   "highlights-all",
-   "highlight-settings-note"
+   "highlights-all"
   ],
   "sound": [
    "sound",
@@ -777,7 +774,6 @@
    "push-owner-row",
    "push-owner-name",
    "push-owner",
-   "push-kinds-note",
    "push-quiet-group",
    "push-quiet-name",
    "push-quiet",
@@ -819,13 +815,11 @@
    "pref-countPassages-name",
    "pref-countPassages",
    "privacy-page-link",
-   "privacy-kept",
    "privacy-people",
    "privacy-discover-name",
    "privacy-discover",
    "privacy-open-listed-name",
-   "privacy-open-listed",
-   "privacy-people-note"
+   "privacy-open-listed"
   ],
   "typing-test": [
    "typing-test",
@@ -841,7 +835,6 @@
    "letters-open",
    "test-level",
    "pref-ruleLevel",
-   "test-level-note",
    "assists",
    "pref-forgiveErrors-name",
    "pref-forgiveErrors",
@@ -853,7 +846,6 @@
    "pref-skipPunctuation",
    "pref-lazyMode-name",
    "pref-lazyMode",
-   "assists-note",
    "difficulty",
    "pref-difficulty",
    "pref-oppositeShift-name",
@@ -1144,7 +1136,6 @@
    "pref-paceRepeat",
    "pref-crowdGhosts-name",
    "pref-crowdGhosts",
-   "pace-cursor-note",
    "around-the-text",
    "pref-testBar",
    "pref-hideUI",
@@ -1176,6 +1167,8 @@
    "around-advanced",
    "pref-focusWarning-name",
    "pref-focusWarning",
+   "pref-focusBlur-name",
+   "pref-focusBlur",
    "pref-showKeyTips-name",
    "pref-showKeyTips",
    "pref-showTicker-name",
@@ -1455,8 +1448,7 @@
    "highlight-settings",
    "hl-style-preview",
    "pref-highlightsWhileTyping",
-   "highlights-all",
-   "highlight-settings-note"
+   "highlights-all"
   ],
   "sound": [
    "sound",
@@ -1511,8 +1503,7 @@
    "pref-physicalKeyboard-name",
    "pref-physicalKeyboard",
    "pref-mobileKeyboard-name",
-   "pref-mobileKeyboard",
-   "this-device-note"
+   "pref-mobileKeyboard"
   ],
   "accessibility": [
    "accessibility",

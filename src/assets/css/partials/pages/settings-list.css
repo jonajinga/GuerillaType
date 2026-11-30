@@ -188,6 +188,15 @@ a.settings-back:visited{color:var(--fg-1)}
    large one, and the group's steps aside. */
 .settings-group-head{row-gap:0;margin-bottom:var(--space-4)}
 .settings-group-head__title{padding-inline:var(--space-4)}
+/* The page's one i button (release 222), at the end of the title's line;
+   it steps aside with the title while a sub-page is open. */
+.settings-group-head__info{align-self:end;padding-inline-end:var(--space-2)}
+.settings-shell:has([data-sub-open]) .settings-group-head__info{display:none}
+/* Its window: the guide's words, then a line for each group, led by
+   the group's name. */
+.settings-about{margin:var(--space-3) 0 0;display:grid;gap:var(--space-3)}
+.settings-about__item dt{font-weight:var(--fw-semibold);color:var(--fg-0)}
+.settings-about__item dd{margin:0}
 .settings-pane > .settings-section:first-child > .settings-section__head,
 .settings-shell:has([data-sub-open]) .settings-group-head__title{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 

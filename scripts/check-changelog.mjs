@@ -81,8 +81,10 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    words and Dictionary mode), landed first with its entry, and none is
    waiting now. 201 and 202 landed with their entries (November 29, 2026). 208 and 209 landed with
    theirs, and none is waiting (November 29, 2026). 211 to 221 landed
-   with their entries, and none is waiting (November 30, 2026). */
-const WAITING = [];
+   with their entries (November 30, 2026). 223, missions, is built
+   beside 222 (the quiet pass for Settings), which may land first; 223
+   takes itself off this list with its entry. */
+const WAITING = [223];
 
 /* Releases that never get a public entry: 77, the owner's desk designed
    again, is the owner's own tool, and the desk stays off the public site

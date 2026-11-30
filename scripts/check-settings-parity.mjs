@@ -522,7 +522,13 @@ console.log("\nG. Settings and Search");
   const meta = await mod("src/assets/js/util/settings-meta.js");
   const off = shown.filter(([id, v, changed]) => v === "missing" || String(v) !== String(meta.DEFAULTS[id]) || changed);
   chk(!off.length, `G. all ${shown.length} new controls show their default, none marked changed`, JSON.stringify(off));
-  chk(await page.evaluate(() => !!document.getElementById("privacy") && /no ads/.test(document.getElementById("privacy-kept").textContent)), "G. a Privacy section says what is kept and what is not");
+  /* Since release 222 the note is a line of its page's i box. This page
+     holds every group (lib/gate-browser.mjs), but only the first group's
+     i box, so the box is read from Profile and data's own page. */
+  chk(await page.evaluate(async () => {
+    const d = new DOMParser().parseFromString(await (await fetch("/settings/profile-and-data/")).text(), "text/html");
+    return !!document.getElementById("privacy") && /Privacy[\s\S]*no ads/.test((d.getElementById("settings-about") || {}).textContent || "");
+  }), "G. a Privacy section says what is kept and what is not, in its page's i box");
   await page.selectOption("#pref-deleteOnError", "letterHard");
   await page.selectOption("#pref-indicateTypos", "both");
   await page.selectOption("#pref-commandList", "menus");

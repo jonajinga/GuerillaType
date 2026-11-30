@@ -35,7 +35,7 @@ import { mascotSvg, FACES } from "./lib/og/picture.js";
 import { loadCovers, coverOf } from "./lib/covers.js";
 import { genericTitles } from "./lib/book-title.js";
 import { fillContents } from "./lib/contents-list.js";
-import { guideSection, fillPage as fillGuideSheets, sheet as guideSheet } from "./scripts/lib/guide-sheets.mjs";
+import { guideSection, fillPage as fillGuideSheets, fillOpenings, sheet as guideSheet } from "./scripts/lib/guide-sheets.mjs";
 import { soundLabel } from "./lib/rhyme-list.js";
 import { buildAuthorIndex } from "./lib/authors.js";
 import { writeDictionaryAz } from "./lib/dictionary-az.js";
@@ -832,9 +832,16 @@ export default function (eleventyConfig) {
       let pages = 0;
       for (const r of results) {
         if (!r.outputPath || !String(r.outputPath).endsWith(".html") || typeof r.content !== "string" || !r.content.includes("info-btn")) continue;
+        /* Settings' i boxes (release 222) hold openings of the guide. */
+        let opened = 0;
+        if (r.content.includes("data-guide-opening")) {
+          const o = fillOpenings(r.content, section);
+          for (const p of o.problems) problems.set(p, [...(problems.get(p) || []), r.url]);
+          if (o.filled) { r.content = o.html; opened = o.filled; }
+        }
         const out = fillGuideSheets(r.content, r.url, section, chevron);
         for (const p of out.problems) problems.set(p, [...(problems.get(p) || []), r.url]);
-        if (out.made.length) { fs.writeFileSync(r.outputPath, out.html); r.content = out.html; pages++; }
+        if (out.made.length || opened) { fs.writeFileSync(r.outputPath, out.html); r.content = out.html; pages++; }
       }
       if (problems.size) throw new Error(`[11ty:info-sheets] ${problems.size} section${problems.size === 1 ? "" : "s"} of the guide cannot give an information button its sheet:\n  ${[...problems].map(([p, urls]) => `${p} (${urls.length === 1 ? urls[0] : `${urls.length} pages, such as ${urls[0]}`})`).join("\n  ")}`);
       if (pages) console.log(`[11ty:info-sheets] sheets on ${pages} pages, from ${sections.size} sections of the guide`);
