@@ -7,7 +7,8 @@
 
    The step, the kind you live in and the step's style, what stands in
    each place, the day the step was built, and the last day you typed,
-   which lights the desk lamp (decision 45). Ids from the site's own
+   which lights the desk lamp (decision 45). The Country flag place holds
+   the country flag worn ("flag-cc-<code>"), so a public page flies it. Ids from the site's own
    lists and dates, never words. Sent only while Show my quarters is on
    (summary.show.quarters), and only once the tent is up. The first
    three trophies and Reading now come from the achievements and
@@ -20,7 +21,7 @@
    quarters' and the Depot's catalogs. */
 
 import { stepOf, kindOf, styleOf, placesOf, PREFIX } from "./quarters.js";
-import { itemById, ownedIds } from "./depot.js";
+import { itemById, ownedIds, countryWorn } from "./depot.js";
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -31,7 +32,7 @@ export function quartersPart(profile) {
   const out = { step, kind: kindOf(p).id };
   const style = styleOf(p, step);
   if (style) out.style = style.id;
-  out.places = placesOf(p, ownedIds(p).filter((id) => (itemById(id) || {}).slot === "keyboard"));
+  out.places = placesOf(p, ownedIds(p).filter((id) => (itemById(id) || {}).slot === "keyboard"), countryWorn(p));
   const built = step > 1 ? ((p.depot && p.depot.bought) || {})[`${PREFIX}step-${step}`] : null;
   const at = built && typeof built.at === "string" ? built.at.slice(0, 10) : "";
   if (DAY_RE.test(at)) out.since = at;

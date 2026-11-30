@@ -13,7 +13,8 @@
    with it. Each spot is { id, cx, cy, w, h }: a center and a size. */
 
 import { DESK } from "./art/room.js";
-import { W as OW, H as OH, GY } from "./art/kinds.js";
+import { ITEMS } from "./art/items.js";
+import { W as OW, H as OH, GY, countryFlagAt, FLAG_POLE } from "./art/kinds.js";
 
 export const ROOM = { w: 400, h: 250 };
 export const OUTSIDE = { w: OW, h: OH };
@@ -22,7 +23,7 @@ const box = (x, y, w, h) => ({ cx: x + w / 2, cy: y + h / 2, w, h });
 
 /* The nine places in the order they are read: the top of the room left
    to right, then the desk, then the floor. */
-export function roomSpots(step) {
+export function roomSpots(step, places = {}) {
   const n = Math.max(1, step || 1);
   const at = {};
   if (n === 1) {
@@ -39,7 +40,8 @@ export function roomSpots(step) {
     at.light = box(247, 0, 50, 46);
     if (n === 2) {
       at.shelf = box(212, 66, 66, 34);
-      at.library = box(316, 44, 72, 28);
+      /* the wall shelf; down to the floor when a thing stands under it */
+      at.library = places.library ? box(316, 44, 72, 142) : box(316, 44, 72, 28);
       at.desk = box(198, 160, 58, 26);
       at.keyboard = box(266, 160, 32, 28);
     } else {
@@ -49,14 +51,19 @@ export function roomSpots(step) {
       at.keyboard = box(DESK.keyboard.x - 2, DESK.keyboard.y - 4, DESK.keyboard.w + 4, DESK.keyboard.h + 8);
     }
   }
+  /* A light that stands sits on the window sill, or on the floor when
+     the Window place holds a thing (art/quarters/room.mjs place()). */
+  const lt = places.light && ITEMS.find((i) => i.id === places.light);
+  if (lt && (lt.anchor === "desk" || lt.anchor === "floor")) at.light = n === 1 ? box(161, 158, 30, 28) : places.window ? box(127, 172, 30, 30) : box(85, 94, 30, 30);
   at.floor = box(10, 186, 60, 52);
   at.pet = box(292, 202, 52, 44);
   return ["window", "light", "wall", "shelf", "library", "desk", "keyboard", "floor", "pet"].map((id) => ({ id, ...at[id] }));
 }
 
-/* The outside: the way in (a door, a flap, a hatch), the Door, Roof and
-   Yard places, and where the next step's scaffolding stands. `art` is a
-   kind or a style from art/kinds.js; `o` the options sceneBody takes. */
+/* The outside: the way in (a door, a flap, a hatch), the Door, Roof,
+   Yard and Country flag places, and where the next step's scaffolding
+   stands. `art` is a kind or a style from art/kinds.js; `o` the options
+   sceneBody takes. */
 export function outsideSpots(art, step, o = {}) {
   const n = Math.max(1, step || 1);
   let r = {};
@@ -66,10 +73,16 @@ export function outsideSpots(art, step, o = {}) {
      through its middle, between its top and the ground. */
   const entry = r.door ? box(...r.door) : { cx: roof[0], cy: Math.round((roof[1] + GY) / 2), w: 24, h: 24 };
   const spots = [{ id: "enter", ...entry, w: Math.max(entry.w, 12), h: Math.max(entry.h, 16) }];
-  spots.push({ id: "door", cx: entry.cx + entry.w / 2 + 12, cy: entry.cy, w: 16, h: 16 });
-  spots.push({ id: "roof", cx: roof[0] + 6, cy: roof[1] - 8, w: 26, h: 22 });
-  const yard = r.yard || [204, GY + 8];
-  spots.push({ id: "yard", cx: yard[0], cy: yard[1] - 14, w: 30, h: 28 });
+  /* A place this kind does not draw at this step (a raft has no door, a
+     boat no yard) has no spot over the picture, so no button stands over
+     nothing; List view still offers it, and its sheet says where it shows. */
+  if (r.door) spots.push({ id: "door", cx: entry.cx + entry.w / 2 + 12, cy: entry.cy, w: 16, h: 16 });
+  if (r.roof) spots.push({ id: "roof", cx: roof[0] + 6, cy: roof[1] - 8, w: 26, h: 22 });
+  if (r.yard) spots.push({ id: "yard", cx: r.yard[0], cy: r.yard[1] - 14, w: 30, h: 28 });
+  /* The Country flag (release 240): on its own pole where the kind has
+     ground for one (kinds.js COUNTRY_FLAG); none in the air or the deep. */
+  const cf = countryFlagAt(art, n);
+  if (cf) spots.push({ id: "flag", cx: cf[0] + 7, cy: cf[1] - FLAG_POLE / 2 - 4, w: 22, h: FLAG_POLE + 6 });
   /* The scaffolding stands on the side away from the yard. */
   const left = !!(r.yard && r.yard[0] > OW / 2);
   const sx = left ? 12 : OW - 50;

@@ -11,12 +11,13 @@
 
 import { roomBody } from "./art/room.js";
 import { atTier } from "./art/kit.js";
-import { KINDS as KIND_ART, STYLES as STYLE_ART, sceneBody } from "./art/kinds.js";
+import { KINDS as KIND_ART, STYLES as STYLE_ART, sceneBody, countryFlagAt } from "./art/kinds.js";
 import { outsideSpots, OUTSIDE as OUT_BOX } from "./spots.js";
 import { STEPS, PLACES, OUTSIDE, kindById, styleById, thingById } from "../engine/quarters.js";
 import { parsePicture } from "../og/picture.js";
 import { outfitSvgWith } from "../og/outfit-core.js";
 import { localDayIso } from "../util/format.js";
+import { flagOfText } from "../engine/countries.js";
 
 const W = 320;
 const artKind = (id) => KIND_ART.find((k) => k.id === id) || KIND_ART[0];
@@ -71,10 +72,13 @@ export function publicOutside(q, { pic = "", handle = "" } = {}) {
   const art = style && style.step === step ? STYLE_ART.find((s) => s.id === style.id) : artKind(kind.id);
   if (!art) return null;
   const places = {};
-  for (const pl of OUTSIDE) { const id = q.places && q.places[pl.id]; if (typeof id === "string" && thingById(id) && thingById(id).place === pl.id) places[pl.id] = id; }
+  /* the Country flag (release 240): the flag the summary names, flown
+     where the kind has a pole for it (art/kinds.js countryFlagAt) */
+  const isFlag = (pl, id) => pl.id === "flag" && /^flag-cc-[a-z]{2}$/.test(id) && !!flagOfText(id.slice(8));
+  for (const pl of OUTSIDE) { const id = q.places && q.places[pl.id]; if (typeof id === "string" && (isFlag(pl, id) || (thingById(id) && thingById(id).place === pl.id))) places[pl.id] = id; }
   const band = bandOf(pic);
   const here = style && style.step === step ? style.name : stepName(kind, step);
-  const names = OUTSIDE.filter((pl) => places[pl.id]).map((pl) => thingById(places[pl.id]).name.replace(/^./, (c) => c.toLowerCase()));
+  const names = OUTSIDE.filter((pl) => places[pl.id] && (pl.id !== "flag" || countryFlagAt(art, step))).map((pl) => (pl.id === "flag" ? flagOfText(places.flag.slice(8)) : thingById(places[pl.id]).name.replace(/^./, (c) => c.toLowerCase())));
   const label = `${handle ? `${handle}'s quarters` : "Quarters"} from outside: the ${here}${names.length ? `, with ${names.join(", ")}` : ""}.`;
   const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
   const geo = outsideSpots(art, step, { band, places });

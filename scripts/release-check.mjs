@@ -306,7 +306,10 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
      announcement and the bar of Stats and Settings over a page share
      one pair of edges; with accounts it adds the pages only that build
      has. */
-  "wide-alignment"];
+  "wide-alignment",
+  /* Every thing quarters can hold, drawn, in its place and moving
+     (release 240): the page and its stand-in service differ by build. */
+  "quarters-items"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

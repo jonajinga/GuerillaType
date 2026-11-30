@@ -213,6 +213,7 @@ export function medal(cx, by, ribbon = "#C8372D", k = 1, rare = false) {
   let s = sh(poly([P(-6, -22), P(-1, -22), P(1.5, -11), P(-2.5, -11)]), rb, { lo: [0.8 * k, 0], hi: 0 })
     + sh(poly([P(1, -22), P(6, -22), P(2.5, -11), P(-1.5, -11)]), rb, { lo: [0.8 * k, 0], hi: [0.5 * k, 0] });
   if (rare) { const L = []; for (const side of [-1, 1]) for (let i = 0; i < 5; i++) { const a = (side < 0 ? 200 : -20) + side * -i * 30, rad = (a * Math.PI) / 180; L.push([cx + Math.cos(rad) * 8.4 * k, by - 7 * k + Math.sin(rad) * 8.4 * k, a + side * 100, 3.6 * k, 1.1 * k]); } s += leaves(L); }
+  s += sh(poly([P(-4.6, 0), P(4.6, 0), P(3, -3.2), P(-3, -3.2)]), "woodDark", { lo: [0, 0.6 * k], hi: [0, 0.4 * k] });
   s += sh(ell(cx, by - 7 * k, 6 * k), "brass", { lo: [1.6 * k, 1.6 * k], hi: [0.9 * k, 0.9 * k] })
     + fl(ell(cx, by - 7 * k, 3.2 * k), "brass-lo") + at(1, fl(star(cx, by - 7 * k, 2.6 * k), C("brass", 0)));
   return s;
@@ -223,10 +224,25 @@ export function plaque(cx, by, k = 1, rare = false) {
     + fl(rect(cx - 4 * k, by - 8 * k, 8 * k, 1.3 * k), C("brass", 2)) + fl(rect(cx - 3 * k, by - 5.4 * k, 6 * k, 1 * k), C("brass", 2))
     + (rare ? sh(star(cx, by - 14.5 * k, 2.6 * k), "red", { lo: [0.4 * k, 0.4 * k], hi: 0 }) : "");
 }
+export const FLAGS_DRAWN = [];
+export const FLAGS_BEHIND = [];
+let FLAG_MOVE = null;
+export function flagsMove(m = null) { FLAG_MOVE = m; FLAGS_DRAWN.length = 0; FLAGS_BEHIND.length = 0; }
+const moved = (box, draw) => {
+  const i = FLAGS_DRAWN.length;
+  FLAGS_DRAWN.push(box);
+  if (FLAG_MOVE && FLAG_MOVE.at.has(i)) { FLAGS_BEHIND.push(draw(FLAG_MOVE.x, FLAG_MOVE.bottom, "pole")); return draw(FLAG_MOVE.x, null, "front"); }
+  return draw(null, null);
+};
 export function pennant(x, y, color, h = 14, w = 12) {
   const t = bandTones(bandHex(color));
-  return fl(rect(x - 0.6, y, 1.2, h), "woodDark") + fl(ell(x, y, 1.1), "brass")
-    + sh(`M${r2(x + 0.6)},${r2(y + 1)}Q${r2(x + w * 0.5)},${r2(y + 1.6)} ${r2(x + w)},${r2(y + 3.8)}Q${r2(x + w * 0.5)},${r2(y + 5)} ${r2(x + 0.6)},${r2(y + 7)}Z`, t, { lo: [0, 1], hi: [0, 0.6] });
+  return moved({ x: x - 1, y: y - 1.2, w: w + 1.6, h: h + 1.2 }, (nx, bottom, part) => {
+    const X = nx ?? x, H = bottom != null ? bottom - y : part === "front" ? 9 : h;
+    const pole = fl(rect(X - 0.6, y, 1.2, H), "woodDark");
+    if (part === "pole") return `<g data-q-fixed="flag-pole">${pole}</g>`;
+    return `<g data-q-fixed="flag">` + pole + fl(ell(X, y, 1.1), "brass")
+      + `<g data-q-fixed="flag-cloth">` + sh(`M${r2(X + 0.6)},${r2(y + 1)}Q${r2(X + w * 0.5)},${r2(y + 1.6)} ${r2(X + w)},${r2(y + 3.8)}Q${r2(X + w * 0.5)},${r2(y + 5)} ${r2(X + 0.6)},${r2(y + 7)}Z`, t, { lo: [0, 1], hi: [0, 0.6] }) + `</g></g>`;
+  });
 }
 export function pane(x, y, w, h, body = null) {
   return (body ? "" : `<path d="${rect(x, y, w, h)}" fill="var(--q-win)"/>`) + inside(rect(x, y, w, h), (body || `<path d="${rect(x, y + h * 0.55, w, h * 0.45)}" fill="var(--q-win-lo)"/>`)
@@ -328,9 +344,14 @@ export function flagCloth(x0, y0, w, H, mat, overlay = "") {
   return body + (id ? `<clipPath id="${c}"><use href="#${id}"/></clipPath><g clip-path="url(#${c})">${overlay}</g>` : "");
 }
 export function flagPole(x, by, h, color, w = 16) {
-  const t = bandTones(bandHex(color)), y = by - h, x0 = r2(x + 0.8), y0 = r2(y + 1), H = 9;
-  return sh(rect(x - 0.8, y, 1.6, h, 0.6), "steel", { lo: [0.5, 0], hi: 0 }) + fl(ell(x, y - 0.4, 1.4), "brass")
-    + flagCloth(x0, y0, w, H, t);
+  const t = bandTones(bandHex(color)), y = by - h;
+  return moved({ x: x - 1.4, y: y - 1.8, w: w + 2.4, h }, (nx, bottom, part) => {
+    const X = nx ?? x, Hh = bottom != null ? bottom - y : part === "front" ? 11 : h, x0 = r2(X + 0.8), y0 = r2(y + 1);
+    const pole = sh(rect(X - 0.8, y, 1.6, Hh, 0.6), "steel", { lo: [0.5, 0], hi: 0 });
+    if (part === "pole") return `<g data-q-fixed="flag-pole">${pole}</g>`;
+    return `<g data-q-fixed="flag">` + pole + fl(ell(X, y - 0.4, 1.4), "brass")
+      + `<g data-q-fixed="flag-cloth">` + flagCloth(x0, y0, w, 9, t) + `</g></g>`;
+  });
 }
 let MARKMOD = { mark: (t, o) => SITE_MARK({ cut: "head", size: o.size, ink: t.ink, paper: t.paper, disc: false }) };
 let MARKGEOM = { compactSvg: (svg) => svg };
@@ -359,8 +380,10 @@ export const MOTION_RULES = [
   ".sway{animation:q-sway 2.4s ease-in-out infinite alternate}@keyframes q-sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}",
   ".flicker{animation:q-flick .9s linear infinite}@keyframes q-flick{0%,100%{transform:scale(1,1)}25%{transform:scale(1.07,.9)}50%{transform:scale(.94,1.08)}75%{transform:scale(1.04,.95)}}",
   ".fire-glow,.beam{animation:q-glow .9s ease-in-out infinite alternate}@keyframes q-glow{from{opacity:.7}to{opacity:1}}",
-  ".steam{animation:q-steam 2.2s ease-out infinite}@keyframes q-steam{0%{transform:translateY(3px);opacity:0}35%{opacity:1}100%{transform:translateY(-6px);opacity:0}}",
+  ".steam{animation:q-steam 2.6s ease-out infinite}@keyframes q-steam{0%{transform:translateY(4px) scaleX(.8);opacity:0}30%{opacity:1}100%{transform:translateY(-9px) scaleX(1.15);opacity:0}}",
   ".smoke{animation:q-smoke 3s ease-out infinite}@keyframes q-smoke{0%{transform:translateY(2px);opacity:0}30%{opacity:1}100%{transform:translateY(-8px);opacity:0}}",
+  ".wave{animation:q-wave 3.2s ease-in-out infinite alternate}@keyframes q-wave{from{transform:skewY(-4deg) scaleX(.96)}to{transform:skewY(3deg) scaleX(1)}}",
+  ".swim{animation:q-swim 5s ease-in-out infinite alternate}@keyframes q-swim{from{transform:translateX(-3px)}to{transform:translateX(3px)}}",
   ".twinkle{animation:q-tw 1.6s ease-in-out infinite alternate}@keyframes q-tw{from{opacity:.35}to{opacity:1}}",
   ".rain{animation:q-rain 1.2s linear infinite}.snow{animation:q-rain 6s linear infinite}@keyframes q-rain{to{transform:translate(var(--dx,0),var(--dy,0))}}",
   ".prop{animation:q-prop .35s linear infinite}@keyframes q-prop{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.15)}}",

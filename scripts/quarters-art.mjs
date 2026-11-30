@@ -57,7 +57,7 @@ const SOURCES = [
   ["quarters/kit.mjs", "kit.js", [["../vector-best/tokens.mjs", "./vb-tokens.js"], ["../../lib/og/picture.js", "../../og/picture.js"], ["../tokens.mjs", "./art-tokens.js"]]],
   ["quarters/items.mjs", "items.js", [["./kit.mjs", "./kit.js"], ["./keycap.mjs", "./keycap.js"]]],
   ["quarters/room.mjs", "room.js", [["./kit.mjs", "./kit.js"], ["./items.mjs", "./items.js"]]],
-  ["quarters/kinds.mjs", "kinds.js", [["./kit.mjs", "./kit.js"], ["./items.mjs", "./items.js"]]],
+  ["quarters/kinds.mjs", "kinds.js", [["./kit.mjs", "./kit.js"], ["./items.mjs", "./items.js"], ["../../lib/og/flags.js", "../../og/flags.js"]]],
 ];
 
 /* The master mark in the site (release 194): the art draws it from

@@ -314,6 +314,9 @@ export function medal(cx, by, ribbon = "#C8372D", k = 1, rare = false) {
   let s = sh(poly([P(-6, -22), P(-1, -22), P(1.5, -11), P(-2.5, -11)]), rb, { lo: [0.8 * k, 0], hi: 0 })
     + sh(poly([P(1, -22), P(6, -22), P(2.5, -11), P(-1.5, -11)]), rb, { lo: [0.8 * k, 0], hi: [0.5 * k, 0] });
   if (rare) { const L = []; for (const side of [-1, 1]) for (let i = 0; i < 5; i++) { const a = (side < 0 ? 200 : -20) + side * -i * 30, rad = (a * Math.PI) / 180; L.push([cx + Math.cos(rad) * 8.4 * k, by - 7 * k + Math.sin(rad) * 8.4 * k, a + side * 100, 3.6 * k, 1.1 * k]); } s += leaves(L); }
+  /* a small wooden stand under the disc, so the medal stands on its
+     shelf rather than floating over it */
+  s += sh(poly([P(-4.6, 0), P(4.6, 0), P(3, -3.2), P(-3, -3.2)]), "woodDark", { lo: [0, 0.6 * k], hi: [0, 0.4 * k] });
   s += sh(ell(cx, by - 7 * k, 6 * k), "brass", { lo: [1.6 * k, 1.6 * k], hi: [0.9 * k, 0.9 * k] })
     + fl(ell(cx, by - 7 * k, 3.2 * k), "brass-lo") + at(1, fl(star(cx, by - 7 * k, 2.6 * k), C("brass", 0)));
   return s;
@@ -325,10 +328,40 @@ export function plaque(cx, by, k = 1, rare = false) {
     + (rare ? sh(star(cx, by - 14.5 * k, 2.6 * k), "red", { lo: [0.4 * k, 0.4 * k], hi: 0 }) : "");
 }
 /* A pennant on a staff, in a bandana's color. */
+/* Where each flag and pennant was drawn, in the drawing's units, since
+   the last flagsMove(): the outside (kinds.mjs sceneBody) keeps the
+   Roof place's thing and the country flag clear of the kind's own flags.
+   A flag that stands where the Roof place's thing goes (the owner,
+   November 30, 2026: "the birdhouse covers my flag") is moved to the
+   thing's right, its pole run down behind the building to `bottom`, so
+   it reads as a pole planted behind the roof at every kind and step:
+   flagsMove({ at: Set of the flags' order, x, bottom }) asks for that,
+   and the moved flags are kept in FLAGS_BEHIND for the scene to draw
+   under the building. */
+export const FLAGS_DRAWN = [];
+export const FLAGS_BEHIND = [];
+let FLAG_MOVE = null;
+export function flagsMove(m = null) { FLAG_MOVE = m; FLAGS_DRAWN.length = 0; FLAGS_BEHIND.length = 0; }
+/* A moved flag is drawn in two parts: its long pole behind the building,
+   and in front its cloth with the pole's top, so the cloth shows even
+   in a tree's leaves. */
+const moved = (box, draw) => {
+  const i = FLAGS_DRAWN.length;
+  FLAGS_DRAWN.push(box);
+  if (FLAG_MOVE && FLAG_MOVE.at.has(i)) { FLAGS_BEHIND.push(draw(FLAG_MOVE.x, FLAG_MOVE.bottom, "pole")); return draw(FLAG_MOVE.x, null, "front"); }
+  return draw(null, null);
+};
+/* The cloth of a kind's flag carries data-q-fixed="flag-cloth", the part
+   no thing may cover; its pole may stand behind a roof. */
 export function pennant(x, y, color, h = 14, w = 12) {
   const t = bandTones(bandHex(color));
-  return fl(rect(x - 0.6, y, 1.2, h), "woodDark") + fl(ell(x, y, 1.1), "brass")
-    + sh(`M${r2(x + 0.6)},${r2(y + 1)}Q${r2(x + w * 0.5)},${r2(y + 1.6)} ${r2(x + w)},${r2(y + 3.8)}Q${r2(x + w * 0.5)},${r2(y + 5)} ${r2(x + 0.6)},${r2(y + 7)}Z`, t, { lo: [0, 1], hi: [0, 0.6] });
+  return moved({ x: x - 1, y: y - 1.2, w: w + 1.6, h: h + 1.2 }, (nx, bottom, part) => {
+    const X = nx ?? x, H = bottom != null ? bottom - y : part === "front" ? 9 : h;
+    const pole = fl(rect(X - 0.6, y, 1.2, H), "woodDark");
+    if (part === "pole") return `<g data-q-fixed="flag-pole">${pole}</g>`;
+    return `<g data-q-fixed="flag">` + pole + fl(ell(X, y, 1.1), "brass")
+      + `<g data-q-fixed="flag-cloth">` + sh(`M${r2(X + 0.6)},${r2(y + 1)}Q${r2(X + w * 0.5)},${r2(y + 1.6)} ${r2(X + w)},${r2(y + 3.8)}Q${r2(X + w * 0.5)},${r2(y + 5)} ${r2(X + 0.6)},${r2(y + 7)}Z`, t, { lo: [0, 1], hi: [0, 0.6] }) + `</g></g>`;
+  });
 }
 /* A glass pane with its sheen; fill: a token or a view's body. */
 export function pane(x, y, w, h, body = null) {
@@ -452,9 +485,14 @@ export function flagCloth(x0, y0, w, H, mat, overlay = "") {
 /* A flag on a pole in a bandana's color. Still, it hangs at phase 0.15
    in a light air; data-cloth tells the page how to wave it. */
 export function flagPole(x, by, h, color, w = 16) {
-  const t = bandTones(bandHex(color)), y = by - h, x0 = r2(x + 0.8), y0 = r2(y + 1), H = 9;
-  return sh(rect(x - 0.8, y, 1.6, h, 0.6), "steel", { lo: [0.5, 0], hi: 0 }) + fl(ell(x, y - 0.4, 1.4), "brass")
-    + flagCloth(x0, y0, w, H, t);
+  const t = bandTones(bandHex(color)), y = by - h;
+  return moved({ x: x - 1.4, y: y - 1.8, w: w + 2.4, h }, (nx, bottom, part) => {
+    const X = nx ?? x, Hh = bottom != null ? bottom - y : part === "front" ? 11 : h, x0 = r2(X + 0.8), y0 = r2(y + 1);
+    const pole = sh(rect(X - 0.8, y, 1.6, Hh, 0.6), "steel", { lo: [0.5, 0], hi: 0 });
+    if (part === "pole") return `<g data-q-fixed="flag-pole">${pole}</g>`;
+    return `<g data-q-fixed="flag">` + pole + fl(ell(X, y - 0.4, 1.4), "brass")
+      + `<g data-q-fixed="flag-cloth">` + flagCloth(x0, y0, w, 9, t) + `</g></g>`;
+  });
 }
 /* Your picture in a frame: the master mark (art/phase0/mark.mjs, the
    two-eyed L2 the owner approved), its ink and paper the theme's. The
@@ -501,8 +539,15 @@ export const MOTION_RULES = [
   ".sway{animation:q-sway 2.4s ease-in-out infinite alternate}@keyframes q-sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}",
   ".flicker{animation:q-flick .9s linear infinite}@keyframes q-flick{0%,100%{transform:scale(1,1)}25%{transform:scale(1.07,.9)}50%{transform:scale(.94,1.08)}75%{transform:scale(1.04,.95)}}",
   ".fire-glow,.beam{animation:q-glow .9s ease-in-out infinite alternate}@keyframes q-glow{from{opacity:.7}to{opacity:1}}",
-  ".steam{animation:q-steam 2.2s ease-out infinite}@keyframes q-steam{0%{transform:translateY(3px);opacity:0}35%{opacity:1}100%{transform:translateY(-6px);opacity:0}}",
+  /* steam: each wisp rises, widens a little and fades, one after the
+     other (a mug, a kettle); still, the wisps stand at their middle */
+  ".steam{animation:q-steam 2.6s ease-out infinite}@keyframes q-steam{0%{transform:translateY(4px) scaleX(.8);opacity:0}30%{opacity:1}100%{transform:translateY(-9px) scaleX(1.15);opacity:0}}",
   ".smoke{animation:q-smoke 3s ease-out infinite}@keyframes q-smoke{0%{transform:translateY(2px);opacity:0}30%{opacity:1}100%{transform:translateY(-8px);opacity:0}}",
+  /* the country flag's cloth, waving a little in a light air */
+  ".wave{animation:q-wave 3.2s ease-in-out infinite alternate}@keyframes q-wave{from{transform:skewY(-4deg) scaleX(.96)}to{transform:skewY(3deg) scaleX(1)}}",
+  /* a fish's slow swim (a sleeping pet's breath is the page's own,
+     quarters.css) */
+  ".swim{animation:q-swim 5s ease-in-out infinite alternate}@keyframes q-swim{from{transform:translateX(-3px)}to{transform:translateX(3px)}}",
   ".twinkle{animation:q-tw 1.6s ease-in-out infinite alternate}@keyframes q-tw{from{opacity:.35}to{opacity:1}}",
   ".rain{animation:q-rain 1.2s linear infinite}.snow{animation:q-rain 6s linear infinite}@keyframes q-rain{to{transform:translate(var(--dx,0),var(--dy,0))}}",
   ".prop{animation:q-prop .35s linear infinite}@keyframes q-prop{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.15)}}",

@@ -52,7 +52,14 @@ export const PLACES = Object.freeze([
   { id: "light", name: "Lighting" }, { id: "pet", name: "Pet's bed" },
 ].map((p) => Object.freeze(p)));
 /* The places outside (decision 60): visitors see them with your quarters. */
-export const OUTSIDE = Object.freeze([{ id: "door", name: "Door" }, { id: "roof", name: "Roof" }, { id: "yard", name: "Yard" }].map((p) => Object.freeze(p)));
+/* The Country flag (release 240; the owner, November 30, 2026: "add a
+   place for the users chosen flag"): the country flag you wear in your
+   picture, on a pole of its own beside your quarters. Free, and on from
+   the moment you wear one; Nothing takes it down, kept as "" in places. */
+export const FLAG_PLACE = "flag";
+export const OUTSIDE = Object.freeze([{ id: "door", name: "Door" }, { id: "roof", name: "Roof" }, { id: "yard", name: "Yard" }, { id: FLAG_PLACE, name: "Country flag" }].map((p) => Object.freeze(p)));
+/* A country flag's id in the Supply Depot (lib/og/flags.js). */
+const FLAG_ID = (cc) => (/^[a-z]{2}$/.test(String(cc || "")) ? `flag-cc-${cc}` : "");
 const ALL_PLACES = [...PLACES, ...OUTSIDE];
 
 export const thingById = (id) => THINGS.find((t) => t.id === id) || null;
@@ -216,12 +223,15 @@ export const KEYBOARD_PLACE = "keyboard";
 
 /* Where things stand, made whole: each place holds one thing you own and
    that belongs there (decision 65: a room never crowds). */
-export function placesOf(profile, keyboards = []) {
+export function placesOf(profile, keyboards = [], country = "") {
   const raw = obj(obj(obj(obj(profile).preferences).quarters).places);
   const out = {};
   if (typeof raw.keyboard === "string" && keyboards.includes(raw.keyboard)) out.keyboard = raw.keyboard;
+  /* the country flag: the one worn (engine/depot.js countryWorn, handed
+     in), unless the place was set to Nothing */
+  if (FLAG_ID(country) && raw[FLAG_PLACE] !== "") out[FLAG_PLACE] = FLAG_ID(country);
   for (const pl of ALL_PLACES) {
-    if (pl.id === KEYBOARD_PLACE) continue;
+    if (pl.id === KEYBOARD_PLACE || pl.id === FLAG_PLACE) continue;
     const id = raw[pl.id];
     const t = typeof id === "string" ? thingById(id) : null;
     if (t && t.place === pl.id && ownsThing(profile, id)) out[pl.id] = id;
@@ -230,10 +240,16 @@ export function placesOf(profile, keyboards = []) {
 }
 /* Put a thing in its place, or clear the place (id null): the new
    preferences.quarters. */
-export function setPlace(profile, place, id, keyboards = []) {
-  const places = placesOf(profile, keyboards);
+export function setPlace(profile, place, id, keyboards = [], country = "") {
+  const places = placesOf(profile, keyboards, country);
   if (!ALL_PLACES.some((p) => p.id === place)) return null;
-  if (id == null) delete places[place];
+  /* the flag taken down stays down until it is put up again */
+  if (obj(obj(obj(obj(profile).preferences).quarters).places)[FLAG_PLACE] === "") places[FLAG_PLACE] = "";
+  if (place === FLAG_PLACE) {
+    if (id == null) places[FLAG_PLACE] = "";
+    else if (id === FLAG_ID(country)) places[FLAG_PLACE] = id;
+    else return null;
+  } else if (id == null) delete places[place];
   else if (place === KEYBOARD_PLACE) {
     if (!keyboards.includes(id)) return null;
     places[place] = id;

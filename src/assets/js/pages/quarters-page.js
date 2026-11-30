@@ -23,17 +23,18 @@ import { getActive } from "../profiles.js";
 import { THINGS, STEPS, PLACES, OUTSIDE, KINDS as KIND_LIST, STYLES as STYLE_LIST, NEED_NAMES, PREFIX, priceOfKey, stepOf, nextOf, placesOf, ownedThings, thingById, typedOn, kindOf, styleOf, ownsKind, ownsStyle } from "../engine/quarters.js";
 import { myLedger, myWorn } from "../social/my-outfit.js";
 import { buildNext, placeThing, myKeyboards, chooseKind, chooseStyle, QUARTERS_EVENT } from "../social/my-quarters.js";
-import { itemById } from "../engine/depot.js";
+import { itemById, countryWorn, ownedIds } from "../engine/depot.js";
+import { flagOfText } from "../engine/countries.js";
 import { parsePicture } from "../og/picture.js";
 import { loadDepotItems, outfitSvgLoaded } from "../og/outfit-lazy.js";
 import { localDayIso } from "../util/format.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { wireOpens } from "../util/opens.js";
-import { roomBody } from "../quarters/art/room.js";
+import { roomBody, PLACE_FROM } from "../quarters/art/room.js";
 import { atTier, keyed, VARS } from "../quarters/art/kit.js";
 import { ITEMS } from "../quarters/art/items.js";
-import { KINDS as KIND_ART, STYLES as STYLE_ART, sceneBody } from "../quarters/art/kinds.js";
+import { KINDS as KIND_ART, STYLES as STYLE_ART, sceneBody, countryFlagAt, countryFlag } from "../quarters/art/kinds.js";
 import { ROOM, OUTSIDE as OUT_BOX, roomSpots, outsideSpots, scaffoldSvg } from "../quarters/spots.js";
 import { livingSky, clockFrom } from "../quarters/sky.js";
 
@@ -42,8 +43,27 @@ wireOpens();
 const root = document.querySelector("[data-quarters]");
 const q = (sel) => root.querySelector(sel);
 const n = (v) => Number(v).toLocaleString("en-US");
+/* What just happened (a thing placed, a step built): said politely to a
+   screen reader, and shown for a moment as a toast with the scene, in
+   the site's toast pattern (components/toast.css), so the words appear
+   where the change is, not above the page (the owner, November 30,
+   2026). In List view the scene is hidden, so the toast stands at the
+   foot of the window, as the site's own does. */
 const status = document.getElementById("quarters-status");
-const say = (t) => { status.textContent = t; status.hidden = !t; };
+const toastEl = document.querySelector("[data-quarters-toast]");
+let toastT = 0;
+const say = (t) => {
+  status.textContent = "";
+  status.textContent = t;
+  if (!toastEl || !t) return;
+  const host = root.classList.contains("is-list") ? root : q(".qscene__stage");
+  if (toastEl.parentElement !== host) host.append(toastEl);
+  toastEl.querySelector(".toast__text").textContent = t;
+  toastEl.hidden = false;
+  requestAnimationFrame(() => { toastEl.dataset.show = "true"; });
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { toastEl.dataset.show = "false"; setTimeout(() => { if (toastEl.dataset.show !== "true") toastEl.hidden = true; }, 240); }, 2800);
+};
 
 /* With accounts, once the Trading Post keeps this account's coins, they
    are the account service's, and a step, a kind or a style is bought
@@ -130,7 +150,7 @@ function drawRoom(p, kind, step, places, values) {
   box.innerHTML = `<svg class="quarters-room__svg" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid meet" data-view="${htmlEscape(o.view || "")}" role="img" aria-label="${htmlEscape(roomLabel(kind, step, places))}">${body}</svg>`;
   const name = `Inside the ${stepName(kind, Math.max(1, step))}`;
   inView.setAttribute("aria-label", name);
-  redraw(q("[data-quarters-spots]"), roomSpots(step).map((sp) => {
+  redraw(q("[data-quarters-spots]"), roomSpots(step, places).map((sp) => {
     const pl = PLACES.find((x) => x.id === sp.id);
     return spotHtml(sp, ROOM, `${pl.name}: ${values[sp.id]}`, `data-place="${sp.id}" data-opens="quarters-sheet" aria-haspopup="dialog"`);
   }).join(""));
@@ -143,15 +163,16 @@ function drawOutside(p, kind, step, places, values, nx, bal) {
   const box = q("[data-quarters-outside-art]");
   const sn = Math.max(1, step), style = styleOf(p, sn);
   const art = style ? STYLE_ART.find((s) => s.id === style.id) : artKind(kind.id);
-  const out = { door: places.door, roof: places.roof, yard: places.yard };
-  const names = OUTSIDE.filter((pl) => places[pl.id]).map((pl) => lower(thingById(places[pl.id]).name));
+  const out = { door: places.door, roof: places.roof, yard: places.yard, flag: places.flag };
+  const cc = places.flag ? countryWorn(p) : "";
+  const names = OUTSIDE.filter((pl) => places[pl.id] && (pl.id !== "flag" || countryFlagAt(art, sn))).map((pl) => lower(nameOf(pl.id, places[pl.id])));
   const here = style ? style.name : stepName(kind, sn);
   const hour = sky ? `, ${sky.words((artKind(kind.id).scene || {}).ground)}` : "";
   const label = `Your quarters from outside: the ${here}${names.length ? `, with ${names.join(", ")}` : ""}${nx ? `, and scaffolding for the ${stepName(kind, nx.step.n)} beside it` : ""}${hour}.`;
   const band = bandOf(p);
-  const geo = outsideSpots(art, sn, { band, places: out });
+  const geo = outsideSpots(art, sn, { band, places: out, flag: cc });
   const fill = nx ? ((nx.coins ? Math.min(1, bal / nx.coins) : 1) + nx.needs.filter((x) => x.done).length) / (1 + nx.needs.length) : 0;
-  box.innerHTML = `<svg class="quarters-outside__svg" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${htmlEscape(label)}">${atTier(1, () => sceneBody(art, sn, { band, places: out }))}${nx ? scaffoldSvg(geo.scaffold, fill) : ""}</svg>`;
+  box.innerHTML = `<svg class="quarters-outside__svg" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${htmlEscape(label)}">${atTier(1, () => sceneBody(art, sn, { band, places: out, flag: cc }))}${nx ? scaffoldSvg(geo.scaffold, fill) : ""}</svg>`;
   outView.setAttribute("aria-label", `Outside the ${here}`);
   const sp = geo.spots.map((s) => {
     if (s.id === "enter") return spotHtml(s, OUT_BOX, `Go inside the ${here}`, "data-quarters-in", " qspot--door");
@@ -180,7 +201,8 @@ function paint() {
   const l = { balance: balanceNow() };
   const step = stepOf(p);
   const keys = myKeyboards(p);
-  const places = placesOf(p, keys);
+  const country = countryWorn(p);
+  const places = placesOf(p, keys, country);
   const kind = kindOf(p);
   const nx = nextOf(p, l.balance);
   const owned = new Set(ownedThings(p));
@@ -188,7 +210,7 @@ function paint() {
   const values = {};
   for (const pl of [...PLACES, ...OUTSIDE]) {
     const id = places[pl.id];
-    const count = pl.id === "keyboard" ? keys.length : [...owned].filter((x) => thingById(x).place === pl.id).length;
+    const count = pl.id === "keyboard" ? keys.length : pl.id === "flag" ? (country ? 1 : 0) : [...owned].filter((x) => thingById(x).place === pl.id).length;
     values[pl.id] = id ? (pl.id === "keyboard" ? nameOf(pl.id, id) : lower(nameOf(pl.id, id))) : count ? "nothing" : "nothing yet";
   }
   const cap = (t) => t.replace(/^./, (c) => c.toUpperCase());
@@ -259,7 +281,9 @@ function paint() {
 }
 
 /* A thing's name: a quarters thing's, or a keyboard's from the Depot. */
-const nameOf = (place, id) => (place === "keyboard" ? ((itemById(id) || {}).name || "A keyboard") : thingById(id).name);
+const nameOf = (place, id) => (place === "keyboard" ? ((itemById(id) || {}).name || "A keyboard")
+  : place === "flag" ? cap1(flagOfText(id.replace(/^flag-cc-/, "")) || "Your flag") : thingById(id).name);
+const cap1 = (t) => t.replace(/^./, (c) => c.toUpperCase());
 /* The control that opened a choice, wherever it is now: the spot in the
    scene, or the row in List view. */
 const opener = (sel) => [...root.querySelectorAll(sel)].find((e) => e.offsetParent) || null;
@@ -364,22 +388,38 @@ if (spotsBtn) spotsBtn.addEventListener("click", () => {
 
 /* ---- a choice beside its spot ----
    On a computer, the choices open beside the spot pressed, as a
-   popover; on a phone, and from a row in List view, as the sheet. */
+   popover; on a phone, and from a row in List view, as the sheet. The
+   popover stays inside the scene's picture (the owner, November 30,
+   2026: the Library shelf's choices opened off the scene's right edge):
+   to the spot's right, else its left, else below it or above, and where
+   none fits, at the spot, held inside the scene; a scene shorter than
+   the popover lends it the window's height, never more. */
 const WIDE = "(min-width: 640px)";
+function popAt(r, pw, ph, box, gap = 12) {
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const midY = clamp(r.top + r.height / 2 - ph / 2, box.t, box.b - ph), midX = clamp(r.left + r.width / 2 - pw / 2, box.l, box.r - pw);
+  if (r.right + gap + pw <= box.r) return { x: r.right + gap, y: midY };
+  if (r.left - gap - pw >= box.l) return { x: r.left - gap - pw, y: midY };
+  if (r.bottom + gap + ph <= box.b) return { x: midX, y: r.bottom + gap };
+  if (r.top - gap - ph >= box.t) return { x: midX, y: r.top - gap - ph };
+  return { x: midX, y: midY };
+}
 const popFrom = new WeakMap();
 function beside(d, from) {
   if (from) popFrom.set(d, from);
   d.classList.remove("is-pop");
-  d.style.removeProperty("--pop-x"); d.style.removeProperty("--pop-y");
+  for (const v of ["--pop-x", "--pop-y", "--pop-h"]) d.style.removeProperty(v);
   if (!from || !from.closest("[data-quarters-scene]") || !matchMedia(WIDE).matches) return;
   d.classList.add("is-pop");
   requestAnimationFrame(() => {
     if (!d.open) return;
-    const r = from.getBoundingClientRect(), pw = d.offsetWidth, ph = d.offsetHeight, gap = 12, vw = innerWidth, vh = innerHeight;
-    let x = r.right + gap;
-    if (x + pw > vw - gap) x = r.left - gap - pw;
-    if (x < gap) x = Math.max(gap, Math.min(vw - gap - pw, r.left + r.width / 2 - pw / 2));
-    const y = Math.max(gap, Math.min(vh - gap - ph, r.top + r.height / 2 - ph / 2));
+    const gap = 12, vw = document.documentElement.clientWidth, vh = innerHeight;
+    const st = from.closest(".qscene__stage") || scene, s = st.getBoundingClientRect();
+    let box = { l: Math.max(gap, s.left + 8), r: Math.min(vw - gap, s.right - 8), t: Math.max(gap, s.top + 8), b: Math.min(vh - gap, s.bottom - 8) };
+    if (box.r - box.l < d.offsetWidth) box = { ...box, l: gap, r: vw - gap };
+    if (box.b - box.t < Math.min(d.offsetHeight, 320)) box = { ...box, t: gap, b: vh - gap };
+    d.style.setProperty("--pop-h", `${Math.floor(box.b - box.t)}px`);
+    const { x, y } = popAt(from.getBoundingClientRect(), d.offsetWidth, Math.min(d.offsetHeight, box.b - box.t), box, gap);
     d.style.setProperty("--pop-x", `${Math.round(x)}px`);
     d.style.setProperty("--pop-y", `${Math.round(y)}px`);
   });
@@ -404,6 +444,8 @@ const GRADE = { standard: "Standard", rare: "Rare", unique: "Unique", revolution
 /* What the Depot's section of each place sells, for its button. */
 const SHOP = { shelf: "trophy shelves", library: "library shelves", desk: "desk things", wall: "wall things", window: "windows", floor: "floor things", light: "lights", pet: "pet beds", door: "doors", roof: "roof things", yard: "yard things" };
 const THING_ART = new Map(ITEMS.map((it) => [it.id, it]));
+/* The Country flag's card: the flag on its pole, small, as it flies. */
+const flagCardSvg = (cc) => `<svg viewBox="4 6 40 40" width="96" height="96" aria-hidden="true" focusable="false">${countryFlag(18, 44, cc)}</svg>`;
 const thingSvg = (id, band) => { const it = THING_ART.get(id); return it ? `<svg viewBox="0 0 48 48" width="96" height="96" aria-hidden="true" focusable="false">${keyed(() => it.draw({ ctx: true, band }))}</svg>` : ""; };
 function sceneSvg(x, step, band) {
   const art = x.id ? (STYLE_ART.find((s) => s.id === x.id) || KIND_ART.find((k) => k.id === x.id)) : artKind("field");
@@ -448,18 +490,35 @@ function paintSheet(place) {
   const pl = [...PLACES, ...OUTSIDE].find((x) => x.id === place);
   if (!pl) return;
   sheetPlace = place;
-  const keys = myKeyboards(p), band = bandOf(p), isKey = place === "keyboard";
-  const here = placesOf(p, keys)[place] || "";
-  const mine = isKey ? keys : ownedThings(p).filter((id) => thingById(id).place === place);
-  const sale = isKey ? [] : THINGS.filter((t) => t.place === place && !mine.includes(t.id));
+  const keys = myKeyboards(p), band = bandOf(p), isKey = place === "keyboard", isFlag = place === "flag", cc = countryWorn(p);
+  const here = placesOf(p, keys, cc)[place] || "";
+  /* the Country flag (release 240): the flag worn, free, as one card */
+  const mine = isKey ? keys : isFlag ? (cc ? [`flag-cc-${cc}`] : []) : ownedThings(p).filter((id) => thingById(id).place === place);
+  const sale = isKey || isFlag ? [] : THINGS.filter((t) => t.place === place && !mine.includes(t.id));
   document.getElementById("quarters-sheet-title").textContent = pl.name;
   sheet.querySelector("[data-quarters-sheet-legend]").textContent = `What stands in the ${pl.name.toLowerCase()} place`;
   const entries = [];
   if (mine.length) entries.push({ id: "", key: "", name: "Nothing", mine: true, here: !here, none: true });
-  for (const id of mine) entries.push({ id, key: id, name: nameOf(place, id), mine: true, here: id === here, pic: isKey ? icon("keyboard") : thingSvg(id, band) });
+  for (const id of mine) entries.push({ id, key: id, name: isFlag ? "Your flag" : nameOf(place, id), mine: true, here: id === here, pic: isKey ? icon("keyboard") : isFlag ? flagCardSvg(cc) : thingSvg(id, band) });
   for (const t of sale) entries.push({ id: t.id, key: t.id, name: t.name, grade: t.grade, price: priceOfKey(PREFIX + t.id), pic: thingSvg(t.id, band) });
   fillGrid(sheet, sheet.querySelector("[data-quarters-choices]"), entries, "quarters-choice");
-  sheet.querySelector("[data-quarters-sheet-lead]").textContent = mine.length ? "" : isKey ? "You own no keyboard yet." : "Nothing here yet.";
+  /* The lead line says what the sheet needs said first: a place this
+     step does not draw yet (the Tent has no window), a place this kind
+     does not draw at its step (a raft has no door), and for the Country
+     flag, whose it is or how to have one. */
+  const step = Math.max(1, stepOf(p)), from = PLACE_FROM[place] || 1, kind = kindOf(p);
+  const outArt = styleOf(p, step) ? STYLE_ART.find((x) => x.id === styleOf(p, step).id) : artKind(kind.id);
+  const lacks = ["door", "roof", "yard"].includes(place) && !outsideSpots(outArt, step).spots.some((x) => x.id === place);
+  const where = step < from ? `The ${htmlEscape(stepName(kind, step))} has no ${isKey ? "desk for a keyboard" : htmlEscape(pl.name.toLowerCase())} yet: what you choose shows from the ${htmlEscape(stepName(kind, from))}.`
+    : lacks ? `The ${htmlEscape(stepName(kind, step))} has no ${place}: what you choose shows where your quarters have one.` : "";
+  let lead = mine.length ? "" : isKey ? "You own no keyboard yet." : "Nothing here yet.";
+  if (isFlag) {
+    const pole = countryFlagAt(outArt, step) ? "" : ` The ${htmlEscape(stepName(kind, step))} has no ground for a flagpole, so it flies at the other kinds.`;
+    const have = ownedIds(p).some((id) => /^flag-cc-[a-z]{2}$/.test(id));
+    lead = (cc ? `Your flag is ${htmlEscape(flagOfText(cc))}, the one you wear in your picture.`
+      : `Wear a country flag in your picture and it flies here. ${have ? `<a href="/you/cache/">Your cache</a> holds the flags you own.` : `<a href="/you/depot/#depot-sec-flag">The Supply Depot</a> sells them.`}`) + pole;
+  }
+  sheet.querySelector("[data-quarters-sheet-lead]").innerHTML = [where, lead].filter(Boolean).join(" ");
   sheet.querySelector("[data-quarters-sheet-foot]").innerHTML = sale.length
     ? `<a class="btn${mine.length ? "" : " btn--primary"} qsheet__shop" href="/you/depot/#depot-sec-q-${place}">Shop ${SHOP[place] || "more"} in the Supply Depot</a>`
     : "";
@@ -519,7 +578,7 @@ sheet.addEventListener("change", (e) => {
   if (!r || !sheetPlace) return;
   const ok = placeThing(sheetPlace, r.value || null);
   const pl = [...PLACES, ...OUTSIDE].find((x) => x.id === sheetPlace);
-  const msg = !ok ? "This browser could not save that. Try again." : r.value ? `${nameOf(sheetPlace, r.value)} stands in the ${pl.name.toLowerCase()} place.` : `The ${pl.name.toLowerCase()} place is empty.`;
+  const msg = !ok ? "This browser could not save that. Try again." : r.value ? (sheetPlace === "flag" ? `${nameOf(sheetPlace, r.value)} flies beside your quarters.` : `${nameOf(sheetPlace, r.value)} stands in the ${pl.name.toLowerCase()} place.`) : `The ${pl.name.toLowerCase()} place is empty.`;
   say(msg);
   sheet.querySelector("[data-quarters-sheet-note]").textContent = msg;
   paint();
