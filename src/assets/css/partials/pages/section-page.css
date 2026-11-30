@@ -60,6 +60,14 @@
 .places__groups{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));grid-auto-rows:11px;grid-auto-flow:row dense;column-gap:var(--space-5)}
 .places__group{min-width:0}
 .places__group .places__title{margin:0;line-height:22px}
+/* In the two phone columns a link's value goes under its name, not
+   beside it, inside the same 44 px row: half a phone is too narrow for
+   "Weekly hour  Opens in 6 d 5 h" on one line, and text is never cut
+   (the owner, November 30, 2026). */
+@media (max-width:767.98px){
+  .places__group .places__link:has(> .places__value:not([hidden])){flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;white-space:normal}
+  .places__group .places__value{line-height:1.15}
+}
 .places__group--c1{grid-column:1}
 .places__group--c2{grid-column:2}
 .places__group--n1{grid-row:span 8}

@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 254: Compete's countdown, on the screen (2026-11-30)
+
+In the two phone columns of the Compete page (and Learn's Teams), a link's value sat beside its name on one line that could not wrap, so the weekly hour's countdown ran off the screen. Below 768 px a link with a value now stacks the value under its name inside the same 44 px row (pages/section-page.css).
+
 ## Release 251: Play a random game, on the screen (2026-11-30)
 
 The Games page pulled the button 1.4 em to the left on phones, a hang meant for a borderless button; with its outline it ran off the screen. The hang is gone (pages/games.css).
