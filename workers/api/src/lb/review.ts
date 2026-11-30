@@ -30,6 +30,15 @@ type Pending = {
 
 const SELECT = `SELECT p.*, u.handle FROM lb_pending p JOIN users u ON u.id = p.user_id`;
 
+/* How many runs wait, for GET /desk/count. Never throws. */
+export async function reviewCount(env: Env): Promise<number> {
+  try {
+    await ensureFairness(env);
+    const r = await env.DB.prepare(`SELECT COUNT(*) AS n FROM lb_pending`).first<{ n: number }>();
+    return r?.n ?? 0;
+  } catch { return 0; }
+}
+
 export async function list(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   await requireOwner(request, env, ctx);
   await ensureFairness(env);

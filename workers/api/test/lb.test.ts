@@ -846,10 +846,14 @@ describe("a quote's own board", () => {
     const b = await (await call("GET", `/lb/${QUOTE}`, anonHeaders())).json<any>();
     expect(b.board).toBe(QUOTE);
     expect(b.entries.length).toBe(1);
-    /* A quote's board never closes, so its proofs are never public. */
+    /* A quote's board never closes, so its proofs are held 30 days
+       from the entry (the owner, 30 November 2026). */
     expect(b.entries[0].proof).toBeNull();
     expect(b.entries[0].proofHeld).toBe(true);
-    expect(b.entries[0].proofAt).toBeNull();
+    expect(Date.parse(b.entries[0].proofAt) - Date.parse(b.entries[0].at)).toBe(30 * 86_400_000);
+    await env.DB.prepare("UPDATE lb_entries SET at = ? WHERE board = ?").bind(new Date(Date.now() - 31 * 86_400_000).toISOString(), QUOTE).run();
+    const later = await (await call("GET", `/lb/${QUOTE}`, anonHeaders())).json<any>();
+    expect(later.entries[0].proof).toBeTruthy();
     const mine = await (await call("GET", `/lb/${QUOTE}`, h)).json<any>();
     expect(mine.entries[0].proof).toBeTruthy();
   });

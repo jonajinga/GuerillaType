@@ -685,12 +685,13 @@ function openEntry(e, total) {
   sheet.watch.hidden = !e.proof;
   sheet.watch.disabled = false;
   /* A board whose text is the same for everyone shows its replays once
-     it has closed (release 246); a quote's own board never closes. */
+     it has closed, and a quote's own board 30 days after the entry
+     (release 246). An older service sends neither field. */
   if (sheet.held) {
     sheet.held.hidden = !e.proofHeld;
     sheet.held.textContent = !e.proofHeld ? "" : e.proofAt
-      ? `The replay can be watched from ${longDate(e.proofAt)}, once this board closes.`
-      : "Replays of a quote's own board are not shown, since its board never closes.";
+      ? `The replay can be watched from ${longDate(e.proofAt)}.`
+      : "The replay cannot be watched yet.";
   }
   sheet.watch.querySelector("span").textContent = "Watch";
   if (sheet.race) {

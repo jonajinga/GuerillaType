@@ -23,7 +23,8 @@ import type { Env } from "../env.js";
    people never type the same text with the same slips and fixes, key
    for key; two runs of one person rarely do, and when they do their
    rhythm is not the same to 0.95. The proofs of those boards are not
-   published until the period closes (proofHeld), so there is nothing to
+   published until the period closes (proofHeld; a quote's own board,
+   which never closes, 30 days after the entry), so there is nothing to
    copy while the board is open.
 
    A run faster than REVIEW_WPM waits for the owner (lb_pending, the
@@ -73,15 +74,26 @@ export function fixedText(board: string): boolean {
   return !!s && !!(s.daily || s.weekly || s.yearly || s.hour || s.list === "quote-one");
 }
 
-/* Whether the proof of an entry on `board` in `period` is held back now,
-   and from when it may be watched: a fixed text's board publishes its
-   proofs once its period has closed, and a quote's own board, which
-   never closes, not at all. Every other board's text is drawn afresh
-   for each ticket, so its proofs are public at once. */
-export function proofHeld(board: string, period: string, nowMs = Date.now()): { held: boolean; opensAt: string | null } {
+/* How long a quote's own board holds an entry's proof (the owner, 30
+   November 2026): its board never closes, so its proofs are held a
+   fixed time from the run instead, while the near match guards it. */
+export const QUOTE_PROOF_HOLD_MS = 30 * 86_400_000;
+
+/* Whether the proof of an entry on `board` in `period`, set at `at`, is
+   held back now, and from when it may be watched: a fixed text's board
+   publishes its proofs once its period has closed, and a quote's own
+   board, which never closes, 30 days after the entry was set. Every
+   other board's text is drawn afresh for each ticket, so its proofs are
+   public at once. */
+export function proofHeld(board: string, period: string, nowMs = Date.now(), at?: string): { held: boolean; opensAt: string | null } {
   if (!fixedText(board)) return { held: false, opensAt: null };
   const s = boardSpec(board)!;
-  if (s.list === "quote-one") return { held: true, opensAt: null };
+  if (s.list === "quote-one") {
+    const set = Date.parse(at ?? "");
+    if (!Number.isFinite(set)) return { held: true, opensAt: null };
+    const opens = set + QUOTE_PROOF_HOLD_MS;
+    return opens <= nowMs ? { held: false, opensAt: null } : { held: true, opensAt: new Date(opens).toISOString() };
+  }
   const end = periodEnd(period);
   if (end == null) return { held: true, opensAt: null };
   return end <= nowMs ? { held: false, opensAt: null } : { held: true, opensAt: new Date(end).toISOString() };

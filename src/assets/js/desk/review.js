@@ -13,7 +13,14 @@ export async function mountReview(msgs, say = () => {}) {
   const list = document.getElementById("desk-review-list");
   if (!box || !list) return;
   let runs = [];
-  try { runs = ((await msgs.deskReview()) || {}).runs || []; } catch { return; }
+  /* The list is asked for only when the desk's count says a run waits:
+     an account service from before release 246 sends no such count,
+     and then nothing is asked and nothing shows. */
+  try {
+    const c = await msgs.deskCount();
+    if (!c || !(Number(c.review) > 0)) return;
+    runs = ((await msgs.deskReview()) || {}).runs || [];
+  } catch { return; }
   const el = (tag, cls, text) => {
     const e = document.createElement(tag);
     if (cls) e.className = cls;

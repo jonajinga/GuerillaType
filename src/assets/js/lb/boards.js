@@ -273,7 +273,7 @@ export function errorText(err) {
     /* Post my runs to the boards is off (lb/posting.js). */
     case "posting_off": return "Posting to the boards is off, so the weekly hour cannot take your run. Turn it on under Account.";
     /* Release 246: a fixed text's replay waits for its board to close. */
-    case "proof_held": return (err && err.message) || "This replay can be watched once the board closes.";
+    case "proof_held": return "This replay cannot be watched yet.";
     default: return (err && err.message) || "Something went wrong. Try again.";
   }
 }

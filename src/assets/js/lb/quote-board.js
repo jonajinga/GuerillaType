@@ -132,8 +132,12 @@ export function armQuoteTicket(id) {
     const data = await quoteBoard(id);
     const me = data ? await signedIn() : null;
     if (!me || !(await postingNow(me.id))) throw new Error("no ticket");
-    const lb = await import("../net/lb-api.js");
-    Object.assign(slot, await lb.getTicket(id), { pending: false });
+    const { apiFetch } = await import("../net/api.js");
+    /* Quiet: an answer that refuses (an older service, a 429) only
+       means no ticket, and the run is sent as before. */
+    const t = await apiFetch("/lb/ticket", { method: "POST", quiet: true, body: JSON.stringify({ board: id }) });
+    if (!t || typeof t.ticket !== "string") throw new Error("no ticket");
+    Object.assign(slot, t, { pending: false });
     setTimeout(() => armQuoteTicket(id), REFRESH_MS + 1000);
   })().catch(() => { const l = tickets.get(id) || []; tickets.set(id, l.filter((x) => x !== slot)); });
 }
@@ -265,12 +269,11 @@ export async function decorateQuoteCard({ resultsEl, r, quoteId, stopped = false
         .catch(() => {});
     }
   };
+  /* With no ticket (an account service from before release 246, which
+     takes a quote's run without one, or none asked for in time), the
+     run is sent as it was before; a service that needs one says so. */
   const t = takeQuoteTicket(quoteId, r.ms);
-  if (!t) {
-    say({ state: "refused", reason: "no_ticket", text: "Not posted: this run began before the board was ready for it. Your next run can post." });
-    return;
-  }
-  post(`${quoteId}:${check.log}`, { ticket: t.ticket, log: check.log, claimed: check.claimed, board: quoteId, layout: r.layout }, say).then(say);
+  post(`${quoteId}:${check.log}`, { ...(t ? { ticket: t.ticket } : {}), log: check.log, claimed: check.claimed, board: quoteId, layout: r.layout }, say).then(say);
 }
 
 export default { quoteBoard, quoteBoardHref, decorateQuoteCard, revealWhenAnswered, loadQuoteBoards, outcomeOf, armQuoteTicket };

@@ -465,7 +465,7 @@ function standIn() {
       if (s.noMore) { const { accountsMore, firstWeek, features, signIn, off, together, retention, activePeriod, ...old } = statsFor(d); return ok(old); }
       return ok(d === 30 ? s.stats : statsFor(d));
     }
-    if (p === "/desk/count") return ok({ unread: s.messages.filter((q) => q.unread && !q.archived).length, open: 2 });
+    if (p === "/desk/count") return ok({ unread: s.messages.filter((q) => q.unread && !q.archived).length, open: 2, ...(s.review ? { review: s.review.length } : {}) });
     if (p === "/desk/messages") {
       const st = u.searchParams.get("status") || "active";
       const list = s.messages.filter((q) => (st === "archived" ? q.archived : !q.archived && (st === "active" ? q.status !== "closed" : st === "all" || q.status === st)));
@@ -802,7 +802,7 @@ try {
     await rv.route(`${MSG_API}/**`, sr.handle);
     await onDesk(rv, "#today");
     await rv.waitForTimeout(800);
-    chk(await rv.evaluate(() => document.getElementById("desk-review").hidden), "Runs to review is hidden while no run waits");
+    chk(await rv.evaluate(() => document.getElementById("desk-review").hidden) && !sr.sent.includes("GET /desk/review"), "Runs to review is hidden while no run waits, and an older service's count asks nothing more");
     sr.review = [{ id: "rv1", handle: "SwiftOtter123", board: "words-50", layout: "qwerty", period: "all", wpm: 201.5, raw: 203, acc: 99.2, consistency: 80, ms: 15000, at: new Date().toISOString() }];
     await onDesk(rv, "#today");
     await rv.waitForFunction(() => !document.getElementById("desk-review").hidden, null, { timeout: 8000 }).catch(() => {});

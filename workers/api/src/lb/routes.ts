@@ -445,10 +445,10 @@ const SELECT_ROWS = `SELECT e.user_id, u.handle, e.wpm, e.raw, e.acc, e.consiste
    proof link names it, so Watch plays the run that row shows. A fixed
    text's proof is held until its period closes (lb/fairness.ts): the
    row then has no proof, and `proofAt` says from when it may be watched
-   (null for a quote's own board, which never closes). Your own row
-   always has its proof. */
+   (on a quote's own board, which never closes, 30 days after the entry
+   was set). Your own row always has its proof. */
 const entryOf = (env: Env, r: Row, rank: number, board: string, period: string, view: string, me?: string) => {
-  const hold = r.user_id === me ? { held: false, opensAt: null } : proofHeld(board, period);
+  const hold = r.user_id === me ? { held: false, opensAt: null } : proofHeld(board, period, Date.now(), r.at);
   return {
     rank, handle: r.handle, wpm: r.wpm, raw: r.raw, acc: r.acc, consistency: r.consistency, ms: r.ms, at: r.at,
     layout: r.layout || null, public: !!r.pub,
@@ -628,13 +628,11 @@ export async function proof(request: Request, env: Env, ctx: ExecutionContext, b
   if (!r || !r.proof_key) throw new HttpError(404, "not_found", "No such proof.");
   /* A fixed text's proof waits for its period to close (lb/fairness.ts),
      except for the person who typed it. */
-  const hold = proofHeld(boardId, period);
+  const hold = proofHeld(boardId, period, Date.now(), r.at);
   if (hold.held) {
     const session = await authenticate(request, env, ctx);
     if (session?.user.id !== r.user_id) {
-      throw new HttpError(403, "proof_held", hold.opensAt
-        ? "This replay can be watched once the board closes."
-        : "Replays of a quote's own board are not shown, since its board never closes.", { opensAt: hold.opensAt });
+      throw new HttpError(403, "proof_held", "This replay cannot be watched yet.", { opensAt: hold.opensAt });
     }
   }
   const obj = await env.SYNC.get(r.proof_key);
