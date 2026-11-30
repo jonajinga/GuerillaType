@@ -3,11 +3,13 @@
    plans/content-modes.md, section 3; release 26).
 
    Node:
-     A. A text is cut into parts, a sentence or a few words at a time;
+     A. A text is cut into parts, a sentence, a few words or one word at
+        a time (release 227);
         the card counts each word reached as clean, missed or shown.
    Browser (BASE_URL; the browser's speech is replaced by a stand-in
    that records what it is asked to say, since a gate has no voices):
-     B. /dictation/ names the voice and opens the run the form asks for.
+     B. /dictation/ names the voice and opens the run the form asks for;
+        Read's three choices fit at 320 px, each whole, none cut.
      C. The text is never shown before the end: hidden from the first
         paint, a right letter shows as it is typed, a wrong one shows no
         letter, and no key hint gives the next letter away. The parts
@@ -40,6 +42,7 @@ console.log("\n## A. Parts and the count");
   const cut = (by) => parts(arr, by).map(([s, e]) => t.slice(s, e).trim());
   chk(JSON.stringify(cut("sentence")) === JSON.stringify(["It was a bright cold day in April, and the clocks struck.", "Winston went home."]), "a sentence at a time", JSON.stringify(cut("sentence")));
   chk(JSON.stringify(cut("words")) === JSON.stringify(["It was a bright cold", "day in April,", "and the clocks struck.", "Winston went home."]), "a few words at a time: five at most, and a comma or a full stop ends a part", JSON.stringify(cut("words")));
+  chk(JSON.stringify(cut("word")) === JSON.stringify(t.split(" ")), "one word at a time: each word is a part, with its punctuation", JSON.stringify(cut("word")));
   const list = Array.from("one two three four five six seven eight nine ten eleven twelve thirteen");
   chk(parts(list, "sentence").length === 2 && parts(list, "words").length === 3 && WORDS_AT_A_TIME === 5 && SENTENCE_WORDS === 12, "a list with no sentences is cut every 12 words, or every 5");
   const sp = parts(arr, "sentence");
@@ -102,12 +105,34 @@ if (B) {
     await Promise.all([p.waitForURL(/\/practice\//), p.click("#dictation-form button[type=submit]")]);
     chk(new URL(p.url()).search === "?mode=quote&quote=long&dictation=1&by=words", "a long quote, a few words at a time", p.url());
     await p.goto(B + "/dictation/", { waitUntil: "load" });
+    await p.click("label.seg__opt:has(input[name=by][value=word])");
+    await Promise.all([p.waitForURL(/\/practice\//), p.click("#dictation-form button[type=submit]")]);
+    chk(new URL(p.url()).search === "?mode=quote&quote=short&dictation=1&by=word", "a short quote, one word at a time", p.url());
+    await p.goto(B + "/dictation/", { waitUntil: "load" });
+    await p.selectOption("select[name=text]", "words:25");
+    await p.click("label.seg__opt:has(input[name=by][value=word])");
+    await Promise.all([p.waitForURL(/\/practice\//), p.click("#dictation-form button[type=submit]")]);
+    chk(new URL(p.url()).search === "?mode=words&words=25&dictation=1&by=word", "a word list, one word at a time", p.url());
+    await p.goto(B + "/dictation/", { waitUntil: "load" });
     await p.selectOption("select[name=text]", "words:25");
     await p.click("label.glist__row:has(input[name=marks])");
     await Promise.all([p.waitForURL(/\/practice\//), p.click("#dictation-form button[type=submit]")]);
     chk(new URL(p.url()).search === "?mode=words&words=25&dictation=1&by=words&marks=1", "a word list is read a few words at a time, and marks can be typed", p.url());
     /* The page is its controls (plans/quiet.md, decision 3); how dictation
        works is the guide's section, which the information button opens. */
+    for (const width of [320, 390]) {
+      await p.setViewportSize({ width, height: 800 });
+      await p.goto(B + "/dictation/", { waitUntil: "load" });
+      const fit = await p.evaluate(() => {
+        const row = document.querySelector(".glist__row[role=radiogroup]");
+        const seg = row.querySelector(".seg");
+        const rr = row.getBoundingClientRect(), sr = seg.getBoundingClientRect();
+        const opts = [...seg.querySelectorAll(".seg__opt")].map((o) => { const s = o.querySelector("span"); const r = o.getBoundingClientRect(); return { text: s.textContent, left: r.left, right: r.right, cut: s.scrollWidth > o.clientWidth + 1 || o.scrollWidth > o.clientWidth + 1 }; });
+        return { n: opts.length, labels: opts.map((o) => o.text), inside: sr.left >= rr.left - 0.5 && sr.right <= rr.right + 0.5, scroll: seg.scrollWidth - seg.clientWidth, cut: opts.filter((o) => o.cut).map((o) => o.text), page: document.documentElement.scrollWidth - innerWidth };
+      });
+      chk(fit.n === 3 && fit.labels.join("|") === "A sentence|A few words|One word" && fit.inside && fit.scroll <= 1 && !fit.cut.length && fit.page <= 0, `at ${width} px Read's three choices fit in their row, none cut and none scrolled`, JSON.stringify(fit));
+    }
+    await p.setViewportSize({ width: 1280, height: 900 });
     const about = await p.goto(B + "/dictation/", { waitUntil: "load" }).then(() => p.getAttribute("a.info-btn", "href"));
     const text = await (await ctx.newPage()).goto(B + "/guide/").then((r) => r.text());
     chk(about === "/guide/#dictation" && /stays hidden until the end/.test(text) && /never leaves it/.test(text) && /counts as assisted/.test(text), "the page opens the guide's section, which says the text is hidden, stays on the device, and that such a run is assisted", about);
@@ -214,6 +239,23 @@ if (B) {
     await p.waitForFunction(() => window.__said.length === 1, null, { timeout: 5000 });
     const sp = parts(Array.from(t), "words");
     chk((await p.evaluate(() => window.__said[0])) === t.slice(sp[0][0], sp[0][1]).trim() && t.slice(sp[0][0], sp[0][1]).trim().split(/\s+/).length <= 5, "a few words at a time: the first part is five words at most");
+    await ctx.close();
+  }
+
+  console.log("\n## E2. One word at a time (release 227)");
+  {
+    const { ctx, p } = await context("voice");
+    await p.goto(B + "/practice/?mode=quote&quote=short&dictation=1&marks=1&by=word", { waitUntil: "load" });
+    await ready(p);
+    const t = await p.evaluate(() => window.__tt.target);
+    await p.waitForFunction(() => window.__said.length === 1, null, { timeout: 5000 });
+    const first = t.split(/\s+/)[0];
+    const said = await p.evaluate(() => ({ said: window.__said[0], status: document.getElementById("tt-dictation-status").textContent }));
+    chk(said.said === first && said.status === "Type the word you hear.", "the first part is the first word alone, and the line asks for the word", JSON.stringify({ ...said, first }));
+    await p.keyboard.type(first + " ", { delay: 30 });
+    await p.waitForFunction(() => window.__said.length === 2, null, { timeout: 5000 }).catch(() => {});
+    const second = await p.evaluate(() => window.__said[1] || "");
+    chk(second === t.split(/\s+/)[1], "past the first word's space, the next word is said, alone", JSON.stringify({ second, want: t.split(/\s+/)[1] }));
     await ctx.close();
   }
 

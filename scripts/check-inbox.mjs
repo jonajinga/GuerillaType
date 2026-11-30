@@ -269,8 +269,9 @@ async function setSwitch(p, id, on) {
 }
 const dotState = (p) => p.evaluate(() => ({
   /* Since release 200 your picture is the header's one button, at every
-     width, and Everything in You in its menu says how many are new. */
-  tab: !document.querySelector(".pm-row--last [data-notice-count]").hidden,
+     width; since release 227 the Field Post's row in its menu says how
+     many are new (Everything in You did before). */
+  tab: !document.querySelector(".pm-post [data-notice-count]").hidden,
   button: !document.querySelector("[data-you-button] [data-notice-dot]").hidden,
   label: document.querySelector("[data-you-button]").getAttribute("aria-label"),
 }));
@@ -393,7 +394,7 @@ try {
   await pA.waitForFunction(() => !document.querySelector("[data-you-button] [data-notice-dot]").hidden, null, { timeout: 10000 }).catch(() => {});
   const dot = await dotState(pA);
   await shot(pA, "1-you-page-with-dot");
-  chk(dot.tab && dot.button, "A has a dot on your picture, and Everything in You in its menu counts what is new (release 200)", JSON.stringify(dot));
+  chk(dot.tab && dot.button, "A has a dot on your picture, and the Field Post's row in its menu counts what is new (release 227)", JSON.stringify(dot));
   chk(dot.label === "You, new in your Field Post", "and your picture's name says so", dot.label);
   /* Since release 125 You lists every link again; the Inbox row,
      first in Messages, carries the count at its right, inside the link. */

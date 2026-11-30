@@ -261,8 +261,14 @@ for (const size of [
     const sayings = [...card.querySelectorAll("*")].filter((e) => [...e.childNodes]
       .some((c) => c.nodeType === 3 && /new personal best|new best for this test|personal record/i.test(c.textContent))).length;
     const pr = card.querySelectorAll(".results__pr");
-    return { prs: pr.length, inHead: pr[0] ? !!pr[0].closest(".results__head .results__lead") : false, text: pr[0] ? pr[0].textContent.trim() : "", sayings };
+    const cs = pr[0] ? getComputedStyle(pr[0]) : null;
+    return { prs: pr.length, inHead: pr[0] ? !!pr[0].closest(".results__head .results__lead") : false, text: pr[0] ? pr[0].textContent.trim() : "", sayings,
+      caps: cs ? cs.textTransform : "", spaced: cs ? parseFloat(cs.letterSpacing) > 0 : false, pics: pr[0] ? pr[0].querySelectorAll("svg, img, .results__you, .results__mascot").length : -1 };
   });
+  /* The owner, November 30, 2026: the words alone, in capitals, with no
+     picture beside them; the source keeps the words, so a screen reader
+     reads words, not letters. */
+  chk(pb.caps === "uppercase" && pb.spaced && pb.pics === 0, `D. ${size.name}: the personal best is in capitals, a little spaced, with no picture beside it`, JSON.stringify({ caps: pb.caps, spaced: pb.spaced, pics: pb.pics }));
   chk(pb.prs === 1 && pb.inHead && pb.text === "New personal best", `D. ${size.name}: a first run's personal best is said in the line over the speed`, JSON.stringify(pb));
   chk(pb.sayings === 1, `D. ${size.name}: and said once`, String(pb.sayings));
   /* The owner, November 29, 2026: the personal best has its own line above the test's name, both over the speed; the page order is the picture order. */

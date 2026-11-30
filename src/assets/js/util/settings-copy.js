@@ -1919,12 +1919,6 @@ const AFTER_A_RUN = {
           guide: "after-a-run-settings",
           oldNames: [],
         },
-        "pref-cardMascot": {
-          label: "Your picture on a new best",
-          hint: "Your picture shows beside New personal best on the results card, once on a page; with no picture, the site's gorilla does. Turn it off to keep the card plain. On by default.",
-          guide: "after-a-run-settings",
-          oldNames: [],
-        },
         "pref-bestFireworks": {
           label: "Fireworks on a new best",
           hint: "A few seconds of fireworks over the page when a run, a game or a mode sets a new personal best. Never while you type, and never when your device asks for less motion. On by default.",

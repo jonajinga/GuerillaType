@@ -410,26 +410,7 @@ import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
 /* Teasing remarks wait for release 16 (src/_data/held.js). */
 import { TEASING_RELEASED } from "../engine/teasing.js";
-import { mascotSvg, markSvg, parsePicture } from "../og/picture.js";
-import { shownPicture, pictureChosen } from "../social/my-picture.js";
-import { shareRank } from "../share/share-handle.js";
-/* The run whose card showed the gorilla, or your picture: once on a
-   page (release 38; 23 November 2026). */
-let mascotRun = null;
-/* Your picture beside New personal best (23 November 2026; plans/
-   boards.md, "Your picture, front and center"), 32 px, with your rank's
-   patch: the picture you chose, or your default one. A background or a
-   cover is drawn by its CSS, which arrives a moment later; the card's
-   string keeps it once it has, so a card laid out again keeps it. With
-   None chosen, the site's gorilla, as before. */
-function bestPictureHtml() {
-  let p = null;
-  try { p = parsePicture(shownPicture()); } catch { p = null; }
-  if (!p) return "";
-  const rank = shareRank();
-  if (p.kind === "mark") return `<span class="results__you" data-pic="mark">${markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 32, rank, idSeed: "best-" })}</span>`;
-  return `<span class="results__you" data-pic="bg" data-pic-id="${htmlEscape(p.id)}"></span>`;
-}
+import { pictureChosen } from "../social/my-picture.js";
 /* The Supply Depot's cursor and personal best effect (release 195): read
    straight from the outfit you chose (preferences.outfit), so the page
    loads the Depot's catalog never, and an item's own drawing only while it
@@ -510,16 +491,6 @@ function paintBestEffect(r) {
     el.setAttribute("aria-hidden", "true");
     el.innerHTML = views.effectSvg(art, { width: 240, seed: "fx", play, withCss: true });
     head.appendChild(el);
-  }).catch(() => {});
-}
-function fillBestPicture(card) {
-  const el = resultsEl && resultsEl.querySelector('.results__you[data-pic="bg"][data-pic-id]:not([style])');
-  if (!el) return;
-  const id = el.getAttribute("data-pic-id");
-  import("../social/person.js").then(({ backgroundPictureCss }) => backgroundPictureCss(id)).then((css) => {
-    if (!css) return;
-    for (const d of resultsEl.querySelectorAll(`.results__you[data-pic-id="${CSS.escape(id)}"]`)) d.setAttribute("style", css);
-    if (card && typeof card.pbHtml === "string") card.pbHtml = card.pbHtml.replace(`data-pic-id="${htmlEscape(id)}">`, `data-pic-id="${htmlEscape(id)}" style="${htmlEscape(css)}">`);
   }).catch(() => {});
 }
 /* Make it yours (23 November 2026): one line under the actions, once on
@@ -5681,7 +5652,6 @@ function renderResults(r) {
     timer: icon(`<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>`),
     share: icon(`<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>`),
     skip: icon(`<path d="M21 4v16"/><path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z"/>`),
-    ribbon: icon(`<path d="M12 11.22C11 9.997 10 9 10 8a2 2 0 0 1 4 0c0 1-.998 2.002-2.01 3.22"/><path d="m12 18 2.57-3.5"/><path d="M6.243 9.016a7 7 0 0 1 11.507-.009"/><path d="M9.35 14.53 12 11.22"/><path d="M9.35 14.53C7.728 12.246 6 10.221 6 7a6 5 0 0 1 12 0c-.005 3.22-1.778 5.235-3.43 7.5l3.557 4.527a1 1 0 0 1-.203 1.43l-1.894 1.36a1 1 0 0 1-1.384-.215L12 18l-2.679 3.593a1 1 0 0 1-1.39.213l-1.865-1.353a1 1 0 0 1-.203-1.422z"/>`),
     medal: icon(`<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>`),
     chevron: icon(`<path d="m6 9 6 6 6-6"/>`),
     ellipsis: icon(`<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>`),
@@ -5697,19 +5667,11 @@ function renderResults(r) {
   /* One badge (the owner's decision of 1 November 2026): a new best for
      this setup, the length, word list, extras, rules and keyboard layout
      together (engine/test-rules.js). */
-  /* Your picture (23 November 2026), or with None chosen the gorilla
-     (release 38, A8), takes the ribbon's place on the first new best of
-     a page, still, unless Settings keeps the card plain (After a run,
-     Your picture on a new best). The card is drawn after the run ends,
-     never while typing. */
-  const mascotOn = meta.newBest && (((getActive() || profile).preferences) || {}).cardMascot !== false
-    && (mascotRun === null || mascotRun === r);
-  if (mascotOn) mascotRun = r;
-  /* Your picture in the gorilla's place, kept on the run so the card
-     drawn again for it draws the same. */
-  if (mascotOn && r._bestPic === undefined) r._bestPic = bestPictureHtml();
+  /* The words alone (the owner, November 30, 2026: no picture beside
+     them), in capitals by CSS (results-card.css), so a screen reader
+     reads words, not letters. */
   const prBadge = meta.newBest
-    ? `<span class="results__pr results__pr--lifetime">${mascotOn ? (r._bestPic || `<span class="results__mascot" data-mascot="proud">${mascotSvg("proud", { size: 30 })}</span>`) : ICONS.ribbon}New personal best</span>`
+    ? `<span class="results__pr results__pr--lifetime">New personal best</span>`
     : "";
   /* A test that set no best says why, and what would set one
      (engine/test-rules.js). Practice keeps its own words. A run that
@@ -6177,7 +6139,6 @@ function renderResults(r) {
     if (r._coinNode) resultsEl._card.coins = r._coinNode;
   }
   layoutCard();
-  fillBestPicture(resultsEl._card);
   if (meta.newBest) paintBestEffect(r);
   if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
   else if (qualify) qualify.decorate(resultsEl, r, { stopped: !!(engine && engine._stopped), setup: qualifySetup() });

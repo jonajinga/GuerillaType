@@ -331,8 +331,6 @@ export async function mountSettings({ signal } = {}) {
     "timerFlash", "showKeyTips", "focusWarning", "glarses",
     /* The words blurred until the text has the keyboard (release 221), on. */
     "focusBlur",
-    /* The gorilla beside a new best (release 38), on. */
-    "cardMascot",
     /* Fireworks on a new personal best, on. */
     "bestFireworks",
     "errorSoundAlone", "teasing",
@@ -439,7 +437,7 @@ export async function mountSettings({ signal } = {}) {
     // Each is true unless explicitly set to false in the profile. The
     // tap-to-type keyboard is not one: the practice page draws it only
     // when it is set true, so the switch showed on while it was off.
-    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "graphsFromZero", "quickEnd", "showKeyTips", "cardMascot", "bestFireworks", "crowdGhosts", "focusBlur"]);
+    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "crowdGhosts", "focusBlur"]);
     PREF_BOOLS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
       if (!el) return;

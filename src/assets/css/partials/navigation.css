@@ -463,6 +463,9 @@ html:has(.tab-sheet[open]){overflow:hidden}
 .pm-row__value[hidden]{display:none}
 .pm-row__value:not([hidden]) + .icon{margin-left:0}
 .pm-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-1) var(--space-2);padding-top:var(--space-1);border-top:1px solid var(--rule-soft)}
+/* The Field Post (release 227, accounts only): one row over the groups,
+   the count at its right; the groups' line stays under it. */
+.pm-post{padding-top:var(--space-1);border-top:1px solid var(--rule-soft)}
 .pm-group{min-width:0}
 /* Gear, the third group with accounts, spans both columns, its rows two by two. */
 .pm-groups--3 > .pm-group:nth-child(3){grid-column:1 / -1}
@@ -593,6 +596,15 @@ html:has(.tab-sheet[open]){overflow:hidden}
 .announce__close:hover{background:var(--bg-1)}
 .announce__close:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .announce__close svg{width:18px;height:18px}
+/* From 768 px (the owner, November 30, 2026: "On desktop the
+   announcement should be centered"): the bar keeps to the page's column
+   (--frame-pad, as the header does), its words centered in it, and Close
+   at the column's right edge. The words keep Close's width free on their
+   left too, so they center on the column, not beside the button. */
+@media (min-width:768px){
+  .announce{padding:0 max(var(--frame-pad), env(safe-area-inset-right)) 0 max(var(--frame-pad), env(safe-area-inset-left))}
+  .announce__text{max-width:none;padding-left:calc(44px + var(--space-2));text-align:center}
+}
 @media print{.announce{display:none}}
 
 /* Release 188 (the owner, November 28, 2026): a section of the header's row

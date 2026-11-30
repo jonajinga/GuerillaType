@@ -180,6 +180,8 @@ chk(buttonsRendered.length === 0 && items.filter((i) => i.headerButton).length =
 const youSec = nav.sectionPages.find((s) => s.id === "you");
 const phoneExpected = [
   ...nav.barSections.map((s) => [s.label, s.page.href]),
+  /* The Field Post, with accounts (release 227). */
+  ...(youSec.page.panel.post ? [[youSec.page.panel.post.label, youSec.page.panel.post.href]] : []),
   ...youSec.page.panel.blocks.flatMap((b) => b.items).map((i) => [curly(i.label), i.href]),
   [youSec.page.panel.last.label, youSec.page.panel.last.href],
   ...(site.accounts.enabled ? [["Sign in", "/you/account/?from=%2Fprivacy%2F"]] : []),
@@ -245,7 +247,7 @@ await phone.click("#section-button-you");
 await phone.waitForTimeout(400);
 const rows = await phone.$$eval("#picture-menu .pm-row", (els) => els.filter((a) => a.getClientRects().length > 0).map((a) => Math.round(a.getBoundingClientRect().height)));
 /* You's groups, Everything in You and Sign in (accounts). */
-const youShown = nav.youSection.page.panel.blocks.flatMap((b) => b.items);
+const youShown = [...(nav.youSection.page.panel.post ? [nav.youSection.page.panel.post] : []), ...nav.youSection.page.panel.blocks.flatMap((b) => b.items)];
 chk(rows.length === youShown.length + 1 + (site.accounts.enabled ? 1 : 0) && rows.every((h) => h >= 48), "D. every row of your picture's menu is at least 48 px tall at 375 px", `${rows.length} rows, smallest ${Math.min(...rows)}`);
 await phone.close();
 
