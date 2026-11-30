@@ -290,7 +290,9 @@ console.log("\n## C. The calendar is one tab stop, the arrow keys move by day an
     day = await p.evaluate(() => document.getElementById("contrib-detail-sum").textContent);
     chk(/^1 run, 150 characters/.test(day), "and a click still opens a day", day);
     const nav = await p.evaluate(() => ({ next: document.querySelector('#contrib-month .month__nav[data-step="1"]').disabled, title: document.querySelector("#contrib-month .month__title").textContent, sum: document.getElementById("contrib-summary").textContent }));
-    chk(nav.next && /^[A-Z][a-z]+ \d{4}$/.test(nav.title) && nav.sum === "3 days practiced", "the month is named, there is no month after this one, and the days practiced are counted", JSON.stringify(nav));
+    /* The note counts the days of the month shown (release 242). */
+    const inMonth = [0, 1, 8].filter((n) => now.date - n >= 1).length;
+    chk(nav.next && /^[A-Z][a-z]+ \d{4}$/.test(nav.title) && nav.sum === `${inMonth} ${inMonth === 1 ? "day" : "days"} this month`, "the month is named, there is no month after this one, and the days practiced in it are counted", JSON.stringify(nav));
   }
 }
 
@@ -414,7 +416,7 @@ console.log("\n## G. A flagged run enters no accuracy figure and adds nothing to
   chk(g.hoursBefore === 1 && g.hoursAfter === 1, "and the hours hold the clean run only, as the days do", JSON.stringify(g));
   await p.reload({ waitUntil: "networkidle" });
   const tile = await p.evaluate(() => document.querySelector('[data-tile="avgAcc"]').textContent);
-  chk(tile === "95%", "the accuracy tile says 95%: the flagged run's 100% is not in the average", tile);
+  chk(tile === "95.0%", "the accuracy tile says 95.0%, to one decimal as in Accuracy: the flagged run's 100% is not in the average", tile);
 }
 
 /* ── H. the smaller fixes ─────────────────────────────────────────── */
@@ -553,7 +555,7 @@ console.log("\n## I. The page says accuracy, run, samples and Clear, and names m
     chk(banned(w.text).length === 0, `nothing on the page says session, --, @, hits or acc, or prints a mode id${how}`, banned(w.text).join(" | "));
     if (withD3) {
       chk(/under a minute in all\.$/.test(w.summary), "five runs of five seconds are under a minute in all, not 0 minutes", w.summary);
-      chk(w.tile === "Accuracy", "the tile says Accuracy", w.tile);
+      chk(/^Accuracy, last (run|\d+ runs)$/.test(w.tile), "the tile says Accuracy and over which runs", w.tile);
       chk(w.clear === "Clear", "the missed words button says Clear, as its tooltip does", w.clear);
       chk(w.histHead.includes("accuracy") && !w.histHead.includes("acc"), "History's column says accuracy", w.histHead.join(" "));
       chk(w.histModes.includes("Your text") && w.histModes.includes("Poem") && w.modeOpts.includes("Your text"), "History names the modes, in the rows and the filter", w.histModes.join(" "));

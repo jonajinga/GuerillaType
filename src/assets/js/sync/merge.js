@@ -96,8 +96,11 @@ export const ADDITIVE = {
      or an achievement (engine/run-counts.js, release 206), sparse in the
      same way, in an hour as in a day. g_<game>: each game's rounds,
      for the missions of one game (engine/missions.js, GAME_FIELDS;
-     release 223), sparse too. */
-  daily:         { sum: ["sessions", "timeMs", "chars", "games", "gameMs", "gameChars", "ranked", "short", ...GAME_FIELDS], max: [], sparse: ["games", "gameMs", "gameChars", "ranked", "short", ...GAME_FIELDS] },
+     release 223), sparse too. ws, as and wn: the day's speeds and
+     accuracies added up, in tenths, and how many runs they are, for Stats' averages
+     past the runs kept (release 242; stats/kept-range.js), sparse, so a
+     day from before has none. */
+  daily:         { sum: ["sessions", "timeMs", "chars", "games", "gameMs", "gameChars", "ranked", "short", "ws", "as", "wn", ...GAME_FIELDS], max: [], sparse: ["games", "gameMs", "gameChars", "ranked", "short", "ws", "as", "wn", ...GAME_FIELDS] },
   hourly:        { sum: ["sessions", "timeMs", "chars", "short"], max: [], sparse: ["short"] },
   perFinger:     { sum: ["n", "errors", "sumMs"], max: [] },
   perCharDetail: { sum: ["n", "errors", "sumMs"], max: ["lastSeen", "lastError"] },

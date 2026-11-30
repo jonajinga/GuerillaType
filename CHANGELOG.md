@@ -17,6 +17,26 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 242: Stats that add up (2026-11-30)
+
+The arithmetic of Stats, from the audit of November 30, 2026 (the audit's A2 to A9, B1 to B7 and C1 to C3, as the planner decided them; A1, the key views, is release 238's, and accuracy rounding and consistency are release 241's).
+
+- A2. Each day bucket keeps `ws` and `as` (the runs' speeds and accuracies added, in tenths, so the sums stay whole through sync) and `wn` (how many runs), for a run Stats averages (engine/session-recorder.js). sync/merge.js adds them, sparse. The account service keeps a profile as an opaque blob, so it needs no change. A new module, stats/kept-range.js, reads a day from the runs kept or, past them, from its sums when those hold more runs; `rangeCut` says when a range reaches a day neither holds whole, and `capNote` writes "From your last 1,000 runs." from SESSIONS_CAP. The summary, Progress and You's head read it; a comparison whose earlier window is cut is left out; Habits, By kind, Errors, Library and Endurance show the note under their switch when the cap cuts their range.
+- A3. Every range counts back by calendar days (kept-range.js `daysBack`, used by the summary, the reports, Endurance and Training).
+- A4. endurance-run.js passes every split (no `slice(0, 240)`) and flags a part last minute; packSplits reports a partial last split (a part minute or a short group) and the recorder stores `en.pl`; speedByLength leaves that split out.
+- A5. The recorder treats a last day later than today as today and keeps it; public-summary.js `currentStreak` reads the day buckets (the longer of their run and the recorder's live count).
+- A6. recordBests seeds each setup from testBests whose run is no longer kept, reads a run's own `pb` (0, 1, or 2 for a first best; stored from now on), and calls a best "first" only when every run is kept or the run says so.
+- A7 to A9. A day's panel leaves flagged runs out of its figures and says "Runs from this day are no longer kept in detail." for a day past the runs kept; at 500 missed words the row and the list's head say "Your 500 most-missed words"; a period with no runs shows "None yet" for speed, its unit hidden.
+- B1. Progress and the summary chart draw every period of the window (Progress from the first period with a run when that is later), empty ones as gaps (line-chart.js breaks the line); Progress's note says the window drawn.
+- B2, B3, C3. Accuracy's note says "Last N runs"; Totals' accuracy is "Accuracy, last N runs", to one decimal as in Accuracy, through shownAccuracy. The guide says "runs", not "runs completed".
+- B4. Activity's note counts the days of the month shown; Totals gains Days practiced, all time.
+- B5. A summary comparison needs 5 runs each side; the accuracy change is in points.
+- B6. Per-finger's line no longer says "right now"; the guide's Missed words says the list is by score, highest first; People like you counts each week's typists (`n` per group, engine/profile-totals.js), says "up to N typists" unless every week has them all, and the hidden table has a Typists column.
+- B7. A fastest hour needs 10 runs and a 1 wpm lead over the next such hour.
+- C1. The switch is 7 days, 30 days, 12 months and All time, in the summary and every report; This month's head names its month. The stored values and anchors are unchanged.
+- C2. Games lists the byMode entries no game offers now under Retired, so the table's rounds are the Games row's.
+- Gates: a new check-stats-math (node and browser, both builds); check-stats-now, check-stats-reports, check-stats-numbers, check-stats-history, check-people-like-you and check-xp follow the new rules.
+
 ## Release 224: Quieter lessons (2026-11-30)
 
 The quiet pass, item 3 (plans/quiet.md; the owner, November 29, 2026: "Good do all of those as well"). The lessons page measured 359 words and 26 phone screens, almost all of it Every lesson's 500 rows in 28 open stages. Where you stand and the next lesson were already first (the card and the path of the Apple-way front, approved on November 23, 2026), so this release folds the stages and moves the words.

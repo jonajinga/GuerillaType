@@ -19,9 +19,9 @@
    numbers, the average speed of the last 30 days and the streak, once
    the profile has a run. The speed is counted as Stats' first tile
    counts it (stats/summary-view.js, rangeSummary): the mean of the
-   counted runs kept, a flagged run left out, from 30 days before the
-   end of today. It is worked out here, so this page does not load the
-   catalog that module brings. */
+   counted runs, a flagged run left out, over today and the 29 days
+   before it (stats/kept-range.js, which that module reads too, so this
+   page does not load the catalog that module brings). */
 
 import { getActive } from "../profiles.js";
 import { mainTrack } from "../engine/skill-summary.js";
@@ -33,19 +33,15 @@ import { myWorn, OUTFIT_EVENT } from "../social/my-outfit.js";
 import { rankOfLevel } from "../engine/rank.js";
 import { setCodename, paintOwnRank } from "../social/rank-tag.js";
 import { speedText, speedUnit, speedValue, speedUnitOf } from "../util/speed-unit.js";
+import { daysBack, rangeEnd, speedDays, meanOf } from "../stats/kept-range.js";
 
 const ACCOUNTS = !!document.querySelector('meta[name="gt-api"]');
 
-const DAY = 86400000;
-/* The mean speed of the counted runs of the last 30 days, or null. */
+/* The mean speed of the counted runs of the last 30 days, or null: the
+   summary's own reckoning (stats/kept-range.js), 30 calendar days back,
+   past the runs kept from each day's sums. */
 export function speedLast30(p, now = new Date()) {
-  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
-  const from = end - 30 * DAY;
-  const w = (Array.isArray(p && p.sessions) ? p.sessions : [])
-    .filter((s) => s && !s.suspect && Number.isFinite(Number(s.wpm)) && Number(s.chars) > 0 && s.at)
-    .filter((s) => { const t = new Date(s.at).getTime(); return t >= from && t < end; })
-    .map((s) => Number(s.wpm));
-  return w.length ? w.reduce((a, b) => a + b, 0) / w.length : null;
+  return meanOf(speedDays(p, daysBack(now, 30), rangeEnd(now))).wpm;
 }
 
 /* The background and the nameplate you wear from the Supply Depot

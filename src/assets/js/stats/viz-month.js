@@ -23,7 +23,7 @@ export function dayLevel(chars, max) {
   return Math.min(4, 1 + Math.floor((chars / Math.max(1, max)) * 3.999));
 }
 
-export function renderMonth(host, daily, { onDay, now = new Date() } = {}) {
+export function renderMonth(host, daily, { onDay, onMonth, now = new Date() } = {}) {
   if (!host) return;
   const map = daily && typeof daily === "object" ? daily : {};
   const days = Object.keys(map).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k) && map[k] && Number(map[k].sessions) > 0).sort();
@@ -59,6 +59,9 @@ export function renderMonth(host, daily, { onDay, now = new Date() } = {}) {
       <div class="month__week" aria-hidden="true">${WEEKDAYS.map((w) => `<span>${w}</span>`).join("")}</div>
       <div class="month__grid" role="group" aria-label="${title}">${cells}</div>
       <p class="month__legend" aria-hidden="true">Less ${[0, 1, 2, 3, 4].map((l) => `<span class="month__swatch" data-level="${l}"></span>`).join("")} More</p>`;
+    /* The days with a run in the month shown (release 242), for the
+       note beside it. */
+    if (onMonth) onMonth({ key, title, current: key === lastKey, days: days.filter((k) => k.startsWith(key + "-")).length });
     const btns = [...host.querySelectorAll(".month__day:not(:disabled)")];
     const stop = btns.find((b) => b.dataset.day === (focusDay || chosen)) || btns.find((b) => b.dataset.day === today) || btns[btns.length - 1];
     if (stop) { stop.tabIndex = 0; if (focusDay) stop.focus(); }

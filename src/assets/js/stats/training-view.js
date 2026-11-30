@@ -11,13 +11,13 @@
 import * as Letters from "../engine/letters.js";
 import { htmlEscape as esc } from "../util/dom.js";
 
-const DAY = 86400000;
 /* The first day of a range, as the summary counts it: today and the
-   days before it. "" for all time. */
+   days before it, counted back by calendar days, so a change of the
+   clocks moves no day in or out (release 242). "" for all time. */
 export function rangeFirstDay(range, now = new Date()) {
   if (range === "all") return "";
-  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - Number(range) * DAY;
-  return Letters.dayOf(new Date(start).toISOString());
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1 - Number(range));
+  return Letters.dayOf(start.toISOString());
 }
 
 /* The days of the record in a range, oldest first, each with the

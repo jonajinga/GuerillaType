@@ -298,7 +298,10 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
   /* A picture's gear never covers words (release 220): the picture menu,
      the results card's who typed it and a public profile only with
      accounts. */
-  "gear-room"];
+  "gear-room",
+  /* The arithmetic of Stats (release 242): the page it reads is built
+     in both, with People like you only in the one with accounts. */
+  "stats-math"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

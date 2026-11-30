@@ -68,6 +68,7 @@
     "periodic": "node scripts/check-periodic.mjs",
     "site-totals": "node scripts/check-site-totals.mjs",
     "stats-now": "node scripts/check-stats-now.mjs",
+    "stats-math": "node scripts/check-stats-math.mjs",
     "stats-reports": "node scripts/check-stats-reports.mjs",
     "book-stats": "node scripts/check-book-stats.mjs",
     "header-panels": "node scripts/check-header-panels.mjs",

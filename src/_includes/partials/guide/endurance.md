@@ -29,7 +29,7 @@ The card shows **fatigue**: how much your speed fell from the first quarter of t
 - **Keys that tired first:** the five keys whose time grew most, from the first minutes of the run to the last, up to 10 at each end. The time is the gap before the key; a gap over 2 seconds is left out. A run typed before the site kept keys has none.
 - **Each minute:** its speed and accuracy, and, past 240 minutes, each 5 or 15.
 
-Stats' **Endurance** report draws **speed by length**: your best average speed held for 1, 5, 10, 20, 30 and 60 minutes. A timed test of one of those lengths counts, and so does the best stretch of any long run's minutes, breaks and all. A run with modifiers, a repeat and a flagged run never count. Each length is a record of its own, in the time you choose.
+Stats' **Endurance** report draws **speed by length**: your best average speed held for 1, 5, 10, 20, 30 and 60 minutes. A timed test of one of those lengths counts, and so does the best stretch of any long run's whole minutes, breaks and all; a last part minute is left out. A run with modifiers, a repeat and a flagged run never count. Each length is a record of its own, in the time you choose.
 
 </details>
 
