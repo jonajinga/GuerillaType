@@ -8,4 +8,4 @@ If you want to skip ahead, here are the three fastest ways to begin.
 
 New here? Take the tour, at the top of this page. It shows you the test, the lessons, the library and the rest, a step at a time, each step beside what it describes. Leave it at any step, and it picks up there next time.
 
-The site never asks you to sign up. Everything you do is saved to your browser's localStorage on this device.
+The site never asks you to sign up. Everything you do is saved to your browser's storage on this device.

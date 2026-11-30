@@ -3,7 +3,7 @@
 <h3 id="where-to-start">Where to start</h3>
 
 1. **Find the home row.** Put your left index finger on F and your right index finger on J; both keys have a small bump you can feel. The other fingers rest on D, S, A, and on K, L, and semicolon, and your thumbs rest on the space bar. After every reach, your fingers come back to these keys.
-2. **Take Lessons 1 to 9 in order.** [Lesson 1](/practice/?lesson=1) uses only F and J, and each lesson after it adds a few keys: the home row first, then the top and bottom rows. Pass each with 90% accuracy at 18 wpm. Both numbers are low on purpose: they ask whether your fingers know the keys, not whether you are fast. If you catch yourself looking at the keyboard, slow down.
+2. **Take Lessons 1 to 9 in order.** [Lesson 1](/practice/?lesson=1) uses only F and J, and each lesson after it adds a few keys: the home row first, then the top and bottom rows. Pass each with {{ course.passAcc }}% accuracy at {{ course.passWpm }} wpm. Both numbers are low on purpose: they ask whether your fingers know the keys, not whether you are fast. If you catch yourself looking at the keyboard, slow down.
 3. **Take a one-minute test.** When those nine lessons feel easy, run a [one-minute timed test](/practice/?mode=time&duration=60). The number at the end is your starting speed, and [stats](/stats/) keeps every run after it.
 
 Type a little every day. Twenty minutes a day for two weeks does more than four hours on a Saturday, and the streak on the stats page counts the days for you.

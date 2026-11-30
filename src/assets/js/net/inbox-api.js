@@ -94,7 +94,7 @@ export function inboxErrorText(err) {
     case "unauthenticated": return "You are signed out. Sign in again to use the Field Post.";
     case "not_friend": return "You can send this only to a friend.";
     case "not_found": return "That is no longer there.";
-    default: return (err && err.message) || "Something went wrong. Try again.";
+    default: return (err && err.message) || "The server did not answer as expected, so that did not go through. Try again in a minute.";
   }
 }
 

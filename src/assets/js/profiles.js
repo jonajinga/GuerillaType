@@ -1119,7 +1119,10 @@ export async function importSettings(file) {
    merge.js is fetched only when somebody imports. */
 export async function importJson(file) {
   const text = await file.text();
-  const data = JSON.parse(text);
+  /* A file that is not JSON at all says so in the site's words, not the
+     browser's parser's ("Unexpected token...") (release 244). */
+  let data = null;
+  try { data = JSON.parse(text); } catch { data = null; }
   if (!data || !Array.isArray(data.profiles)) throw new Error("This is not a GuerillaType backup. Choose a file saved with Export in Settings.");
   const { mergeSnapshot } = await import("./sync/merge.js");
   const cur = getProfiles();

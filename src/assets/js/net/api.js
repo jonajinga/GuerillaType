@@ -55,7 +55,7 @@ async function request(path, init, headers) {
       headers,
     });
   } catch (e) {
-    throw new ApiError(0, "network_error", "Could not reach the server.");
+    throw new ApiError(0, "network_error", "The account service could not be reached. Check your connection, then try again.");
   }
 
   if (res.status === 401) {

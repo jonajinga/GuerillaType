@@ -2872,7 +2872,7 @@ async function loadModSource(ids) {
   } catch (err) {
     console.warn("[modifiers] text", kind, err);
     modSource = null;
-    toast(kind === "wiki" ? "The Wikipedia article did not load, so this test uses the word list. Check your connection, then start a new test." : "The poems did not load, so this test uses the word list.");
+    toast(kind === "wiki" ? "The Wikipedia article did not load, so this test uses the word list. Check your connection, then start a new test." : "The poems did not load, so this test uses the word list. Check your connection, then start a new test.");
   }
 }
 /* The word filter, in the language of the list a word came from. */

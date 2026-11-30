@@ -10,7 +10,7 @@ The address follows your choice, the word list, punctuation and numbers included
 
 While you type on a computer, everything but the text fades: the site's header, the bar, the footer, and **Restart**, **Pause**, **End test** and the sound button in the line above the text. The time or the words left stays in that line at half strength, and nothing on the page moves. Move the mouse, press Tab to reach the buttons, pause, or end the run, and everything comes back.
 
-Pause stops the clock until you press a key; End test shows your results, as `Esc` does; Restart starts again, as `Tab` then `Enter` does. The mode choices come back when the run ends. A lesson, drill, book, text of your own, challenge or ranked run has no mode choices, only Options and Restart.
+Pause stops the clock until you press a key; End test shows your results, as `Esc` does; Restart starts again, as `Tab` then `Enter` does. The mode choices come back when the run ends. A lesson, drill, book, text of your own{% if site.accounts.enabled %}, challenge or ranked run{% else %} or challenge{% endif %} has no mode choices, only Options and Restart.
 
 ### Tests and practice
 
@@ -104,7 +104,7 @@ Its results card says which letters gained confidence this time, how many still 
 - **The words.** Most are made up: each letter follows the two before it the way it does in the language's own words, so they sound like the language. Once enough real words use only your unlocked letters, real words join them. Every word goes through the same word filter as the word lists.
 - **Confidence.** Under the text, each unlocked letter has a bar for its confidence: its speed as a share of your target speed, held back when its accuracy is under your target accuracy. A full bar means the letter is ready. A letter needs 25 presses before it is judged, and the last 60 presses of each letter count, the newest most. The focus letter is underlined; the locked letters are faint.
 - **The target.** 35 wpm and 95% accuracy for every letter at first. Change them in [Settings](/settings/#letters), in your own speed unit. There too, **Unlock every letter** unlocks them all at once, and **Reset letter progress** starts again from six.
-- **Language and layout.** Progress is kept for each language and each layout in each profile, and syncs with your account if you have one. The word list in the mode bar picks the language, unless your layout cannot type it: then it is the layout's own, so an Arabic layout trains in Arabic, right to left. A list that is not a language, such as code, uses English.
+- **Language and layout.** Progress is kept for each language and each layout in each profile{% if site.accounts.enabled %}, and syncs with your account if you have one{% endif %}. The word list in the mode bar picks the language, unless your layout cannot type it: then it is the layout's own, so an Arabic layout trains in Arabic, right to left. A list that is not a language, such as code, uses English.
 
 <details class="article-more"><summary>After the letters</summary>
 
@@ -116,7 +116,7 @@ Once every letter is unlocked, training goes on through four stages: **Capitals*
 
 A single line of words that scrolls left as the cursor advances, like a ticker. It is a way of showing a test, not a test of its own, so it is a switch in Options (and in the phone's sheet), and it is remembered.
 
-It works for every test but a ranked run: a timed or word test, zen, adaptive or letter practice, a quote, a passage of dialogue, a dictionary entry, a lesson, a drill, a challenge, a book page, a poem, idiom or parable, and your own texts, whose paragraphs run on along the line. An older link with `?mode=tape` still opens a timed test on tape.
+It works for every test{% if site.accounts.enabled %} but a ranked run{% endif %}: a timed or word test, zen, adaptive or letter practice, a quote, a passage of dialogue, a dictionary entry, a lesson, a drill, a challenge, a book page, a poem, idiom or parable, and your own texts, whose paragraphs run on along the line. An older link with `?mode=tape` still opens a timed test on tape.
 
 ### Idioms and poems
 

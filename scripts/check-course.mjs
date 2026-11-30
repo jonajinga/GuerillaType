@@ -246,7 +246,11 @@ if (!B) {
   /* Since 31 October 2026 the page opens on its title and one line for
      beginners; the rule and "nothing is locked" are told in the guide. */
   const guideText = (await (await page.request.get(B + "/guide/")).text()).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-  chk(/A lesson counts as cleared at 90% accuracy and 18 wpm\. Nothing is locked/.test(guideText), "the guide states the rule and that nothing is locked");
+  {
+    /* The rule as course.js holds it (release 244: the guide reads it from there). */
+    const { PASS_ACC, PASS_WPM } = await mod("src/assets/js/engine/course.js");
+    chk(new RegExp(`A lesson counts as cleared at ${PASS_ACC}% accuracy and ${PASS_WPM} wpm\\. Nothing is locked`).test(guideText), "the guide states the rule and that nothing is locked");
+  }
   chk(lp.under.length === 0 && lp.info.length === 1 && lp.info[0][0] === "/guide/#lessons" && lp.info[0][1] === "lessons-about", "the title has no line under it, and one i button, to the guide's Lessons", JSON.stringify({ under: lp.under, info: lp.info }));
   chk(lp.hint.length === 1 && /^New to touch typing\? Start with the Field Manual\.$/.test(lp.hint[0]), "the i box opens with one line for beginners", JSON.stringify(lp.hint));
   {
