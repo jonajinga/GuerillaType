@@ -28,6 +28,12 @@
 <div class="you-page depot-page" data-depot>
   {{ you.title("Supply Depot", "You", "/menu/you/", "depot-help", "How GuerillaCoin works", "guerillacoin") }}
 
+  {#- Two columns from 1024 px (release 239; the owner, November 30,
+      2026: "couldnt we lay this out wider"): your picture, coins and
+      rows on the left, held in view while the shelves scroll on the
+      right. One column below, the shelves the full width from 768 px. -#}
+  <div class="depot-layout">
+  <div class="depot-side" data-depot-side>
   <section class="depot-me" aria-labelledby="depot-me-h">
     <h2 class="visually-hidden" id="depot-me-h">Your GuerillaCoin</h2>
     <div class="depot-me__pic" data-depot-me aria-hidden="true"></div>
@@ -56,6 +62,8 @@
   </div>
 
   <p class="you-notice" id="depot-status" role="status" hidden></p>
+  </div>
+  <div class="depot-main">
   <section class="depot-gear" aria-labelledby="depot-gear-h">
     <h2 class="depot-gear__title" id="depot-gear-h">Gear</h2>
     <div class="depot-catalog" data-depot-catalog></div>
@@ -68,6 +76,8 @@
     <h2 class="depot-gear__title" id="depot-quarters-h">Quarters</h2>
     <div class="depot-catalog" data-depot-quarters></div>
   </section>
+  </div>
+  </div>
   <noscript><p class="lib-empty">The Supply Depot needs JavaScript: your coins are counted in your browser.</p></noscript>
 
   {#- The marks each card copies, and the Flags shelf's first card

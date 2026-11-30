@@ -389,6 +389,20 @@ function openFromHash() {
 }
 window.addEventListener("hashchange", openFromHash);
 
+/* ---- The left column (release 239) ----
+   From 1024 px it stays under the header while the shelves scroll
+   (profile.css). Taller than the window, it would hide its own foot, so
+   it scrolls with the page instead. */
+const side = root && root.querySelector("[data-depot-side]");
+if (side && typeof ResizeObserver === "function") {
+  const fit = () => {
+    const head = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 64;
+    side.toggleAttribute("data-unstuck", side.offsetHeight + head + 16 > window.innerHeight);
+  };
+  new ResizeObserver(fit).observe(side);
+  window.addEventListener("resize", fit, { passive: true });
+}
+
 if (root) {
   const draw = () => paint();
   draw();

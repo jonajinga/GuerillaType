@@ -17,7 +17,9 @@
            a step to the history; Back goes to the place before it.
    SHOW    All, Favorites, Typed and Not yet. Favorites and Typed are
            the pages that hold one, read from each letter's list of ids;
-           Not yet is every page, less the rows typed.
+           Not yet is every page, less the rows typed. Type carries the
+           view (&view=fav, typed or todo), and the test's Next word
+           walks it in the same order (practice-boot.js, dictionaryAfter).
    MARKS   A check once typed (profile.corpusProgress.dictionary, as the
            test writes it) and the star of a favorite
            (profile.itemFavorites, "dictionary:<id>", engine/social.js),
@@ -366,9 +368,15 @@ function mount() {
       markRow(star.closest(".dict-row"));
       return;
     }
-    /* Type: the address names this entry first, so Back returns to it. */
+    /* Type: the address names this entry first, so Back returns to it.
+       Favorites, Typed or Not yet go with it (&view=), so Next word
+       there walks the same view (release 233). */
     const type = ev.target.closest("a.lib-item__type");
-    if (type) addr(type.closest(".dict-row").dataset.id, false);
+    if (type) {
+      const id = type.closest(".dict-row").dataset.id;
+      addr(id, false);
+      type.href = typeHref(id) + (mode === "all" ? "" : `&view=${mode}`);
+    }
   });
   show.addEventListener("change", async () => {
     const at = topRow();
