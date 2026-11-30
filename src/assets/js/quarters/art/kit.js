@@ -18,6 +18,7 @@ export const QMAT = {
   pine: M("#3E6B3A", "#2E5A2C"), blue: M("#2F5C9A", "#284E83"), gold: M("#E2B227", "#B88F1C"),
   olive: M("#5F6B3A", "#4B552E"), leather: M("#7A4E2D", "#5E3B22"), cream: M("#F1E6C8", "#B2A88E"),
   steel: M("#8C949B", "#6B737A"), lit: M("#F6CF72", "#F2C25A"),
+  lacquer: M("#24201D", "#48423C"),
 };
 const SINGLE = {
   "q-win": ["#CFE6EE", "#F2C25A"], "q-win-hi": ["#EEF7FA", "#FFE7A0"], "q-win-lo": ["#9FC4D3", "#C98A2E"],

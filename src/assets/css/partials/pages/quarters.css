@@ -195,3 +195,23 @@
 @keyframes qs-smoke{0%{transform:translate(0,2px);opacity:0}30%{opacity:1}100%{transform:translate(4px,-9px);opacity:0}}
 .qscene.is-still *,.qscene.is-still *::before,.qscene.is-still *::after{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){.qsky *,.qscene .qsky__twinkle,.qscene .page-turn,.qscene .breathe,.qscene .smoke{animation:none!important}.qsky .qsky__track{transition:none!important}.qsky__shoot{display:none}}
+/* The Art place's sheet (release 253): the frames as release 230's
+   cards, how often the art changes, and the site's pictures as cards by
+   kind, each a check box, the ones chosen ringed and ticked. Every name
+   wraps and is never cut. */
+.qart-head{padding:0;margin:var(--space-4) 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0)}
+.qsheet--art .quarters-sheet__set:first-of-type .qart-head{margin-top:0}
+.qart-every{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2);margin-top:var(--space-4);padding:var(--space-2) var(--space-3);border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans)}
+.qart-every__label{font-weight:var(--fw-medium);color:var(--fg-0)}
+.qart-every__select{min-height:44px;padding:0 var(--space-3);border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font:inherit}
+.qart-every__select:focus-visible,.qart-search__input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.qart-count{margin:0 0 var(--space-2);color:var(--fg-1);font-size:var(--fs-200)}
+.qart-search{display:block;margin-bottom:var(--space-3)}
+.qart-search__input{box-sizing:border-box;width:100%;min-height:44px;padding:0 var(--space-3);border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font:inherit}
+.qart-none{margin:0 0 var(--space-3);color:var(--fg-1)}
+.qart-group{margin-bottom:var(--space-4)}
+.qart-group[hidden],.qcard--piece[hidden]{display:none}
+.qart-group__title{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-1)}
+.qcard__pic--piece{aspect-ratio:8/5;background:var(--bg-2)}
+.qcard__pic--piece img{display:block;width:100%;height:100%;object-fit:cover}
+.qcard__by{display:block;margin-top:calc(-1 * var(--space-1));font-family:var(--font-sans);font-size:var(--fs-150);color:var(--fg-1);line-height:1.3;overflow-wrap:anywhere;pointer-events:none}

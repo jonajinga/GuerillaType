@@ -113,3 +113,15 @@ export const STYLES = Object.freeze([
   {"id":"style-stockade","name":"Stockade fort","step":5,"grade":"unique"},
   {"id":"style-lighthouse-hq","name":"Lighthouse headquarters","step":5,"grade":"revolutionary","earn":"days-250"},
 ].map((t) => Object.freeze(t)));
+/* The frames of the Art place (release 253): the plain wood frame is
+   everyone's; the rest are sold at the quarters' grades. Drawn by
+   assets/js/quarters/art/frames.js, found by the same id. */
+export const FRAMES = Object.freeze([
+  {"id":"frame-wood","name":"Plain wood frame","grade":"free"},
+  {"id":"frame-oak","name":"Dark oak frame","grade":"standard"},
+  {"id":"frame-bamboo","name":"Bamboo frame","grade":"standard"},
+  {"id":"frame-lacquer","name":"Black lacquer frame","grade":"rare"},
+  {"id":"frame-museum","name":"Museum frame with a mat","grade":"rare"},
+  {"id":"frame-gilt","name":"Gilt frame","grade":"unique"},
+].map((t) => Object.freeze(t)));
+export const FREE_FRAME = "frame-wood";

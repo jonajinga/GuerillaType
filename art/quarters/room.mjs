@@ -11,10 +11,12 @@
    o: kind (an id of KINDS in kinds.mjs), wall, floor, view, win (the
    window's shape), places ({ <place>: <item id> }), trophies (0 to 8),
    season (a season id: its pieces go to their places), band, lamp (1
-   lit, 0 dark), empty (show the slots as outlines, with their names). */
+   lit, 0 dark), empty (show the slots as outlines, with their names),
+   art ({ frame, pieces: [{ id, href }] }: the Art place, frames.mjs). */
 
 import { mergeFills, boxes, sh, fl, ln, at, C, ell, rect, poly, r2, inside, contact, castOn, glow, metal, plank, book, bookRow, cup, medal, plaque, markAt, TIER, bandHex, flame } from "./kit.mjs";
 import { ITEMS, WINDOW_BOX, viewBody, trophyShelf, bookcase, rug, garland, globe } from "./items.mjs";
+import { artPlace } from "./frames.mjs";
 
 export const W = 400, H = 250, FY = 186;
 const BYID = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
@@ -255,7 +257,7 @@ export const LIBRARY = Object.freeze({
 /* The places a step does not draw yet: the Tent has no window, no wall
    of its own, no shelves, and a crate for a desk. What stands there is
    kept, and shows from the step named here. */
-export const PLACE_FROM = Object.freeze({ window: 2, wall: 2, shelf: 2, library: 2, keyboard: 3 });
+export const PLACE_FROM = Object.freeze({ window: 2, wall: 2, shelf: 2, library: 2, keyboard: 3, art: 2 });
 function library(step, id) {
   if (step < 2) return "";
   const L = LIBRARY[step], it = id && BYID[id];
@@ -312,6 +314,8 @@ export function roomBody(o = {}) {
   /* o.picture: the person's own picture, drawn by the site's own code
      (the first board's decision 8), in place of the mark */
   s += `<g data-q-fixed="picture">${pictureFrame(px, o.picture)}</g>`;
+  /* the Art place (release 253): a painting under your picture, from the Hut */
+  if (!o.empty && o.art) s += artPlace(step, o.art);
   s += trophies(o.empty ? "plain" : shelfKind, o.empty ? 0 : n, step, o.empty ? "" : get("shelf") ? pl.shelf : "");
   s += library(step, o.empty ? "" : pl.library);
   if (step >= 3) s += rug(178, 222, 118, 20, o.band || "teal");

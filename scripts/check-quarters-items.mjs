@@ -37,6 +37,14 @@
         (politely) and shown as a toast with the scene, not above it; a
         place's choices open beside its spot and stay inside the scene at
         every width from 640 to 1600 px.
+     F. The Art place (release 253): at every step and kind above, a
+        painting hangs in its frame in its spot from the Hut, drawn,
+        uncovered and covering nothing (B measures it with the rest, a
+        frame a round); each of the frames draws in light and in dark;
+        with several pieces and Each visit (the clock set by ?qtime and
+        ?qdate), the visit's piece fades in over the last one, changing
+        the picture's pixels; with reduced motion it is there at once,
+        with no fade. A contact sheet of the frames goes with the others.
    A contact sheet of every thing, light and dark side by side and named,
    goes to $QUARTERS_ITEMS_LOGS (default ../gt-qitems-logs, beside this
    checkout), for a person to look over by eye.
@@ -48,6 +56,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as Q from "../src/assets/js/engine/quarters.js";
+import * as QA from "../src/assets/js/engine/quarters-art.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -75,6 +84,9 @@ const placesWithThings = [...INSIDE, ...OUTSIDE].filter((p) => THINGS(p).length)
 chk(Q.THINGS.length >= 50 && Q.THINGS.every((t) => BYID[t.id] && BYID[t.id].place === t.place), `${Q.THINGS.length} things on sale in ${placesWithThings.length} places, each with its drawing in its own place`);
 const EARNED_TROPHIES = I.ITEMS.filter((i) => i.fam === "trophies" && i.grade === "earned").map((i) => i.id);
 chk(EARNED_TROPHIES.length >= 6, `${EARNED_TROPHIES.length} trophies earned on the shelf, as many as the step holds (${Q.STEPS.map((s) => s.trophies).join(", ")})`);
+const FR = await import("../art/quarters/frames.mjs");
+chk(Q.FRAMES.length === FR.FRAMES.length && Q.FRAMES.every((f) => FR.FRAMES.some((a) => a.id === f.id)) && [2, 3, 4, 5].every((n) => FR.ART_SPOT[n]) && !FR.ART_SPOT[1] && (R.PLACE_FROM || {}).art === 2,
+  `${Q.FRAMES.length} frames for the Art place, each drawn, with a spot at every step from the Hut`);
 chk(Q.KINDS.length === KD.KINDS.length && Q.STYLES.length === KD.STYLES.length && Q.KINDS.every((k) => KD.KINDS.some((a) => a.id === k.id)), `${Q.KINDS.length} kinds (${Q.KINDS.filter((k) => k.earn).map((k) => k.name).join(" and ")} earned) and ${Q.STYLES.length} styles, each drawn`);
 /* What moves: the drawings' looping rules (kit.mjs MOTION_RULES), not
    the one-time plays (the lamp lighting, a page turning, a shine). */
@@ -152,6 +164,7 @@ if (!B || !built) {
         const bought = {};
         for (let n = 2; n <= (s.step || 1); n++) bought[`q:step-${n}`] = { at, price: 1 };
         for (const id of s.own || []) bought[id.startsWith("flag-cc-") ? id : `q:${id}`] = { at, price: 50 };
+        for (const id of s.frames || []) bought[`q:${id}`] = { at, price: 50 };
         if (s.kind && s.kind !== "field") bought[`q:kind-${s.kind}`] = { at, price: 150 };
         if (s.style) bought[`q:${s.style}`] = { at, price: 50 };
         x.daily = { [new Date().toISOString().slice(0, 10)]: { sessions: 1, timeMs: 60000, chars: 300 } };
@@ -280,14 +293,18 @@ if (!B || !built) {
     /* B. inside */
     let states = 0;
     const stepsIn = [1, 2, 3, 4, 5].map((n) => ({ kind: "field", step: n })).concat(shelterKinds.filter((k) => k.id !== "field").map((k) => ({ kind: k.id, step: 1 }))).concat(windowKinds.filter((k) => k.id !== "field").map((k) => ({ kind: k.id, step: 5 })));
+    /* the Art place (release 253): a painting in each round, the frames
+       in turn, two pieces so a frame is never empty */
+    const FRAME_IDS = Q.FRAMES.map((f) => f.id), PIECES = QA.ART_PIECES.slice(0, 2).map((b) => b.id);
     for (const st of stepsIn) {
-      for (const places of rounds(INSIDE_THINGS)) {
-        await state(p, { ...st, own: Object.values(places), places });
-        judge(await measure(p, "inside", PROTECT_IN), places, `${st.kind} step ${st.step}`, { drawn: shows(st.step) });
+      for (const [r, places] of rounds(INSIDE_THINGS).entries()) {
+        const frame = FRAME_IDS[r % FRAME_IDS.length];
+        await state(p, { ...st, own: Object.values(places), frames: [frame], places: { ...places, art: { pieces: PIECES, frame, every: "never" } } });
+        judge(await measure(p, "inside", PROTECT_IN), { ...places, art: frame }, `${st.kind} step ${st.step}`, { drawn: shows(st.step) });
         states++;
       }
     }
-    report(`inside: every thing of ${INSIDE_THINGS.length} places drawn, in its place and uncovered, at ${stepsIn.length} steps and kinds (${states} rooms)`);
+    report(`inside: every thing of ${INSIDE_THINGS.length} places and the Art place's frames drawn, in its place and uncovered, at ${stepsIn.length} steps and kinds (${states} rooms)`);
     /* A place the Tent does not draw yet says so in its sheet. */
     const notYet = [];
     for (const [pl, from] of Object.entries(FROM)) {
@@ -475,6 +492,84 @@ if (!B || !built) {
       await sharp({ create: { width: COLS * CELL_W, height: rows * (CELL_H + LABEL), channels: 3, background: "#e8e8e8" } }).composite(comps).png().toFile(out);
       console.log(`    contact sheet: ${out}`);
     }
+  }
+
+  /* F. The Art place (release 253): each frame in light and dark, its
+     picture for the contact sheet; the crossfade of Each visit; and no
+     fade with reduced motion. */
+  {
+    const FRAME_IDS = Q.FRAMES.map((f) => f.id), PIECES = QA.ART_PIECES.slice(0, 3).map((b) => b.id);
+    const artState = (frame, every = "never", pieces = PIECES) => ({ kind: "field", step: 5, frames: [frame], places: { art: { pieces, frame, every } } });
+    const fshots = {}, fink = { light: {}, dark: {} };
+    for (const theme of ["light", "dark"]) {
+      const { ctx, p } = await open({ theme });
+      await view(p, "inside");
+      for (const id of FRAME_IDS) {
+        await state(p, artState(id));
+        await p.waitForFunction(() => [...document.querySelectorAll("[data-quarters-room] [data-art-piece]")].every((i) => i.getBBox().width > 0), null, { timeout: 3000 }).catch(() => {});
+        await p.waitForTimeout(150);
+        const box = await alone(p, id, "art", { full: true });
+        if (box) (fshots[id] ||= {})[theme] = await p.screenshot({ clip: box });
+        const a = await alone(p, id, "art");
+        fink[theme][id] = a ? await inked(await p.screenshot({ clip: a })) : 0;
+        await alone(p, id, "art", { full: true });
+      }
+      await ctx.close();
+    }
+    const paleF = FRAME_IDS.filter((id) => !(fink.light[id] > 20 && fink.dark[id] > 20 && fink.dark[id] / fink.light[id] > 0.5 && fink.dark[id] / fink.light[id] < 2));
+    chk(!paleF.length, `each of the ${FRAME_IDS.length} frames draws with its picture in light and in dark`, paleF.map((id) => `${id} (light ${fink.light[id]}, dark ${fink.dark[id]})`).join(", "));
+    /* Each visit: the clock is the page's own ?qtime and ?qdate, so the
+       piece of this visit and of the last are known; the last shows
+       first and the visit's fades in over it. */
+    const fade = [];
+    for (const reduced of [false, true]) {
+      const { ctx, p } = await open({ theme: "light", reduced });
+      await state(p, artState("frame-gilt", "visit"), false);
+      await p.goto(`${B}${PAGE}#inside`, { waitUntil: "load" });
+      await p.waitForSelector("[data-quarters-room] [data-art-piece]", { state: "attached", timeout: 15000 }).catch(() => {});
+      await p.addStyleTag({ content: ".qscene__spots{visibility:hidden!important}" });
+      const clip = await p.evaluate(() => { const g = document.querySelector('[data-quarters-room] [data-q-place="art"] [data-art-layers]'); if (!g) return null; const r = g.getBoundingClientRect(); return { x: Math.floor(r.left), y: Math.floor(r.top + scrollY), width: Math.ceil(r.width), height: Math.ceil(r.height) }; });
+      if (!clip) { fade.push(`${reduced ? "reduced" : "motion"}: no picture in the frame`); await ctx.close(); continue; }
+      const first = await p.evaluate(() => [...document.querySelectorAll("[data-quarters-room] [data-art-piece]")].map((x) => x.dataset.artPiece));
+      const s0 = await p.screenshot({ clip });
+      let ran = 0;
+      for (let k = 0; k < 12 && !reduced; k++) { ran = Math.max(ran, await p.evaluate(() => document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.matches && a.effect.target.matches("[data-art-piece]")).length)); if (ran) break; await p.waitForTimeout(50); }
+      await p.waitForTimeout(1400);
+      const last = await p.evaluate(() => [...document.querySelectorAll("[data-quarters-room] [data-art-piece]")].map((x) => x.dataset.artPiece));
+      const s1 = await p.screenshot({ clip });
+      await p.waitForTimeout(700);
+      const s2 = await p.screenshot({ clip });
+      const visit = await p.evaluate(() => { const q = new URLSearchParams(location.search); return `${q.get("qdate")}T${q.get("qtime")}`; });
+      const [Y, M, Dd] = visit.slice(0, 10).split("-").map(Number), [h, mi] = visit.slice(11).split(":").map(Number);
+      const at = new Date(Y, M - 1, Dd, h, mi);
+      const want = QA.pieceNow({ pieces: PIECES, every: "visit" }, at, at);
+      const d01 = await differ(s0, s1), d12 = await differ(s1, s2);
+      if (!reduced && !(first.length >= 1 && first[0] !== want && last.join() === want && ran > 0 && d01 > 40 && d12 <= 4)) fade.push(`motion: first ${first} last ${last} want ${want}, ${ran} running, ${d01} px changed, then ${d12}`);
+      if (reduced && !(first.join() === want && last.join() === want && ran === 0 && d01 <= 4 && d12 <= 4)) fade.push(`reduced: first ${first} last ${last} want ${want}, ${d01} and ${d12} px changed`);
+      await ctx.close();
+    }
+    chk(!fade.length, "Each visit: the visit's piece fades in over the last one (the picture's pixels change, then rest); with reduced motion it is there at once, with no fade", fade.join("; "));
+    /* the frames' contact sheet */
+    const CELL_W = 300, CELL_H = 150, LABEL = 22, COLS = 3;
+    const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const comps = [];
+    FRAME_IDS.forEach((id, i) => {
+      const x0 = (i % COLS) * CELL_W, y0 = Math.floor(i / COLS) * (CELL_H + LABEL);
+      comps.push({ id, i, x0, y0 });
+    });
+    const parts = [];
+    for (const c of comps) {
+      for (const [j, theme] of ["light", "dark"].entries()) {
+        const b = fshots[c.id] && fshots[c.id][theme];
+        if (!b) continue;
+        parts.push({ input: await sharp(b).resize({ width: CELL_W / 2 - 6, height: CELL_H - 6, fit: "contain", background: theme === "dark" ? "#111" : "#fff" }).png().toBuffer(), left: c.x0 + j * (CELL_W / 2) + 3, top: c.y0 + 3 });
+      }
+      const f = Q.FRAMES.find((x) => x.id === c.id);
+      parts.push({ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${CELL_W}" height="${LABEL}"><text x="6" y="15" font-family="sans-serif" font-size="12" fill="#222">${esc(`${f.name} (${f.grade})`)}</text></svg>`), left: c.x0, top: c.y0 + CELL_H });
+    }
+    const outF = join(LOGS, `quarters-items-frames${API ? "-accounts" : ""}.png`);
+    await sharp({ create: { width: COLS * CELL_W, height: Math.ceil(FRAME_IDS.length / COLS) * (CELL_H + LABEL), channels: 3, background: "#e8e8e8" } }).composite(parts).png().toFile(outF);
+    console.log(`    contact sheet: ${outF}`);
   }
 
   /* E. The note and the popover. */

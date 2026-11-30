@@ -2,6 +2,7 @@
 
 import { mergeFills, boxes, sh, fl, ln, at, C, ell, rect, poly, r2, inside, contact, castOn, glow, metal, plank, book, bookRow, cup, medal, plaque, markAt, TIER, bandHex, flame } from "./kit.js";
 import { ITEMS, WINDOW_BOX, viewBody, trophyShelf, bookcase, rug, garland, globe } from "./items.js";
+import { artPlace } from "./frames.js";
 export const W = 400, H = 250, FY = 186;
 const BYID = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
 export const WALLPAPERS = [
@@ -180,7 +181,7 @@ export const LIBRARY = Object.freeze({
   4: Object.freeze({ x: 308, w: 84, top: 22 }),
   5: Object.freeze({ x: 308, w: 84, top: 22 }),
 });
-export const PLACE_FROM = Object.freeze({ window: 2, wall: 2, shelf: 2, library: 2, keyboard: 3 });
+export const PLACE_FROM = Object.freeze({ window: 2, wall: 2, shelf: 2, library: 2, keyboard: 3, art: 2 });
 function library(step, id) {
   if (step < 2) return "";
   const L = LIBRARY[step], it = id && BYID[id];
@@ -224,6 +225,7 @@ export function roomBody(o = {}) {
   s += beam() + windowAt(o);
   if (!o.empty) s += place(get("window"), "window", o);
   s += `<g data-q-fixed="picture">${pictureFrame(px, o.picture)}</g>`;
+  if (!o.empty && o.art) s += artPlace(step, o.art);
   s += trophies(o.empty ? "plain" : shelfKind, o.empty ? 0 : n, step, o.empty ? "" : get("shelf") ? pl.shelf : "");
   s += library(step, o.empty ? "" : pl.library);
   if (step >= 3) s += rug(178, 222, 118, 20, o.band || "teal");

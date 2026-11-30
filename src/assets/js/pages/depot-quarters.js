@@ -21,8 +21,8 @@
    practice too, so Build stays in Your quarters. */
 
 import { getActive } from "../profiles.js";
-import { THINGS, PLACES, OUTSIDE, KINDS, STYLES, STEPS, PREFIX, GRADE_NAMES, NEED_NAMES, priceOfKey, ownsThing, ownsKind, ownsStyle, stepOf } from "../engine/quarters.js";
-import { buyQuartersThing, buyQuartersLook, chooseKind } from "../social/my-quarters.js";
+import { THINGS, PLACES, OUTSIDE, KINDS, STYLES, STEPS, PREFIX, GRADE_NAMES, NEED_NAMES, FRAMES, priceOfKey, ownsThing, ownsKind, ownsStyle, ownsFrame, stepOf } from "../engine/quarters.js";
+import { buyQuartersThing, buyQuartersLook, buyQuartersFrame, chooseKind } from "../social/my-quarters.js";
 import { parsePicture } from "../og/picture.js";
 import { htmlEscape } from "../util/dom.js";
 
@@ -35,7 +35,10 @@ const GRADES = { ...GRADE_NAMES, revolutionary: "Revolutionary" };
 export const SECTIONS = [
   { slot: "q-kind", head: "Kinds", note: "How your quarters look, inside and out, at all five steps. Changing kind keeps every step and every thing in its place." },
   { slot: "q-style", head: "Styles", note: "A style changes only the outside of one step of the field quarters." },
-  ...[...PLACES, ...OUTSIDE].filter((pl) => THINGS.some((t) => t.place === pl.id)).map((pl) => ({ slot: `q-${pl.id}`, head: pl.name })),
+  ...PLACES.filter((pl) => THINGS.some((t) => t.place === pl.id)).map((pl) => ({ slot: `q-${pl.id}`, head: pl.name })),
+  /* the Art place's frames (release 253), after the room's own places */
+  { slot: "q-art", head: "Frames for art", note: "A frame holds the art on your quarters' wall. The plain wood frame is yours already." },
+  ...OUTSIDE.filter((pl) => THINGS.some((t) => t.place === pl.id)).map((pl) => ({ slot: `q-${pl.id}`, head: pl.name })),
 ];
 
 /* What a section holds for this profile: { key, id, name, grade, mine,
@@ -44,9 +47,12 @@ function entriesOf(slot, p) {
   const step = Math.max(1, stepOf(p));
   if (slot === "q-kind") return KINDS.filter((k) => k.grade !== "free").map((k) => ({ key: `kind-${k.id}`, id: k.id, name: k.name, grade: k.grade, earn: k.earn, mine: ownsKind(p, k.id), what: "kind", step, line: `The ${k.steps[step - 1]} at your step.` }));
   if (slot === "q-style") return STYLES.map((s) => ({ key: s.id, id: s.id, name: s.name, grade: s.grade, earn: s.earn, mine: ownsStyle(p, s.id), what: "style", step: s.step, line: `The outside of the ${STEPS[s.step - 1].name}.` }));
+  if (slot === "q-art") return FRAMES.filter((f) => f.grade !== "free").map((f) => ({ key: f.id, id: f.id, name: f.name, grade: f.grade, mine: ownsFrame(p, f.id), what: "frame", line: "For the Art place." }));
   const place = slot.slice(2), pl = [...PLACES, ...OUTSIDE].find((x) => x.id === place);
   return THINGS.filter((t) => t.place === place).map((t) => ({ key: t.id, id: t.id, name: t.name, grade: t.grade, mine: ownsThing(p, t.id), what: "thing", line: `For the ${low(pl.name)} place.` }));
 }
+/* A thing and a frame are drawn square; a kind and a style as a scene. */
+const square = (e) => e.what === "thing" || e.what === "frame";
 const priceOf = (e) => (e.earn ? null : priceOfKey(PREFIX + e.key));
 function findEntry(key) {
   const p = getActive();
@@ -76,7 +82,7 @@ export function mountQuarters(ctx) {
     const buy = e.mine ? "" : `<button type="button" class="btn btn--small depot-item__buy" data-buy-q="${htmlEscape(e.key)}" aria-label="Buy ${htmlEscape(e.name)} for ${n(price)} GuerillaCoin">Buy</button>`;
     return `<li class="shelf__item depot-item" id="item-q-${htmlEscape(e.key)}"${e.mine ? " data-owned" : ""}>`
       + `<button type="button" class="depot-item__btn" data-see-q="${htmlEscape(e.key)}">`
-      + `<span class="depot-item__art qart${e.what === "thing" ? "" : " depot-item__art--scene"}" data-qart="${htmlEscape(e.key)}" aria-hidden="true"></span>`
+      + `<span class="depot-item__art qart${square(e) ? "" : " depot-item__art--scene"}" data-qart="${htmlEscape(e.key)}" aria-hidden="true"></span>`
       + `<span class="depot-item__name">${htmlEscape(e.name)}</span>`
       + `<span class="depot-item__price">${state}</span></button>${buy}</li>`;
   }
@@ -85,11 +91,12 @@ export function mountQuarters(ctx) {
 
   /* The drawings, loaded with the first section opened. */
   let art = null;
-  const loadArt = () => (art ||= Promise.all([import("../quarters/art/items.js"), import("../quarters/art/kit.js"), import("../quarters/art/kinds.js")]).then(([I, K, S]) => {
+  const loadArt = () => (art ||= Promise.all([import("../quarters/art/items.js"), import("../quarters/art/kit.js"), import("../quarters/art/kinds.js"), import("../quarters/art/frames.js")]).then(([I, K, S, F]) => {
     const things = new Map(I.ITEMS.map((it) => [it.id, it]));
     const scenes = new Map([...S.KINDS, ...S.STYLES].map((k) => [k.id, k]));
     return (e, px = 112) => {
       const band = bandOf(getActive());
+      if (e.what === "frame") return `<svg viewBox="0 0 48 48" width="${px}" height="${px}" aria-hidden="true" focusable="false">${K.keyed(() => F.framePreview(e.id))}</svg>`;
       if (e.what === "thing") {
         const it = things.get(e.id);
         return it ? `<svg viewBox="0 0 48 48" width="${px}" height="${px}" aria-hidden="true" focusable="false">${K.keyed(() => it.draw({ ctx: true, band }))}</svg>` : "";
@@ -122,20 +129,20 @@ export function mountQuarters(ctx) {
     if (!e) return;
     const balance = ctx.balanceNow(), price = priceOf(e), short = !e.mine && balance < price;
     pending = e;
-    document.getElementById("depot-q-confirm-title").textContent = e.mine ? e.name : short ? "Not enough coins yet" : `Buy ${e.what === "thing" ? `the ${low(e.name)}` : e.name}?`;
+    document.getElementById("depot-q-confirm-title").textContent = e.mine ? e.name : short ? "Not enough coins yet" : `Buy ${square(e) ? `the ${low(e.name)}` : e.name}?`;
     document.getElementById("depot-q-confirm-meta").textContent = `${GRADES[e.grade]}. ${e.line}`;
     document.getElementById("depot-q-confirm-text").textContent = e.mine
-      ? (e.what === "thing" ? "You own it. Place it in your quarters." : `You own it. Choose it under ${e.what === "kind" ? "Kind" : "Outside"} in your quarters.`)
+      ? (e.what === "thing" ? "You own it. Place it in your quarters." : e.what === "frame" ? "You own it. Choose it under Art in your quarters." : `You own it. Choose it under ${e.what === "kind" ? "Kind" : "Outside"} in your quarters.`)
       : short ? `${e.name} costs ${n(price)} GuerillaCoin, and you have ${n(balance)}. Missions, achievements, and supply drops earn more.`
       : `${e.name} costs ${n(price)} GuerillaCoin. You have ${n(balance)}, and will have ${n(balance - price)} left.`;
     document.getElementById("depot-q-confirm-buy").hidden = e.mine || short;
     document.getElementById("depot-q-confirm-place").hidden = !e.mine;
     const box = dlg.querySelector("[data-depot-q-confirm-art]");
-    box.classList.toggle("quarters-confirm__art--scene", e.what !== "thing");
+    box.classList.toggle("quarters-confirm__art--scene", !square(e));
     box.innerHTML = "";
     dlg.showModal();
     document.getElementById(e.mine || short ? "depot-q-confirm-title" : "depot-q-confirm-buy").focus();
-    try { const draw = await loadArt(); if (pending === e) box.innerHTML = draw(e, e.what === "thing" ? 120 : 240); } catch { /* the words are enough */ }
+    try { const draw = await loadArt(); if (pending === e) box.innerHTML = draw(e, square(e) ? 120 : 240); } catch { /* the words are enough */ }
   }
   document.addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-buy-q], [data-see-q]");
@@ -152,13 +159,13 @@ export function mountQuarters(ctx) {
     busy = true;
     try {
       if (ctx.purse()) r = await (await ctx.loadSync()).buyQuartersHere(PREFIX + e.key);
-      else r = e.what === "thing" ? buyQuartersThing(e.key) : buyQuartersLook(e.key);
+      else r = e.what === "thing" ? buyQuartersThing(e.key) : e.what === "frame" ? buyQuartersFrame(e.key) : buyQuartersLook(e.key);
     } finally { busy = false; }
     /* A kind bought is lived in at once, every step kept. */
     if (r.ok && e.what === "kind") chooseKind(e.id);
     const left = `${n(r.balance != null ? r.balance : ctx.balanceNow())} GuerillaCoin left.`;
-    const next = e.what === "thing" ? "Place it in your quarters." : e.what === "kind" ? "Your quarters wear it now." : "Choose it under Outside in your quarters.";
-    const msg = r.ok ? `Bought: ${e.what === "thing" ? low(e.name) : e.name}. ${left} ${next}`
+    const next = e.what === "thing" ? "Place it in your quarters." : e.what === "frame" ? "Choose it under Art in your quarters." : e.what === "kind" ? "Your quarters wear it now." : "Choose it under Outside in your quarters.";
+    const msg = r.ok ? `Bought: ${square(e) ? low(e.name) : e.name}. ${left} ${next}`
       : r.reason === "short" ? "Not enough coins for that yet. Missions, achievements, and supply drops earn more."
       : r.reason === "service" ? `${r.text} Nothing was spent.`
       : "This browser could not save that, so nothing was spent. Try again.";

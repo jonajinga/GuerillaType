@@ -31,8 +31,12 @@ function picture(pic, px) {
 }
 const bandOf = (pic) => { const p = parsePicture(pic); return p && p.kind === "mark" && p.band && p.band !== "own" ? p.band : "teal"; };
 
-/* { svg, caption } for the part, or null when it cannot be drawn. */
-export function publicRoom(q, { achievements = 0, pic = "", handle = "", now = new Date(), w = W } = {}) {
+/* { svg, caption } for the part, or null when it cannot be drawn.
+   `art` (release 253): the Art place's piece up now, { piece, href,
+   frame, label }, worked out by the page (pages/u-boot.js, from
+   engine/quarters-art.js, loaded only when the part has art); none, no
+   painting, as when the account service is older than the Art place. */
+export function publicRoom(q, { achievements = 0, pic = "", handle = "", now = new Date(), w = W, art = null } = {}) {
   const kind = q && kindById(q.kind);
   const step = q && Number.isInteger(q.step) && q.step >= 1 && q.step <= 5 ? q.step : 0;
   if (!kind || !step) return null;
@@ -46,9 +50,11 @@ export function publicRoom(q, { achievements = 0, pic = "", handle = "", now = n
     band: bandOf(pic),
     picture: step >= 2 && pic ? picture(pic, 32 * w / 400) : null,
   };
+  if (art && art.piece && art.href) o.art = { frame: art.frame, pieces: [{ id: art.piece, href: art.href }] };
   const name = stepName(kind, step);
   const things = PLACES.map((pl) => thingById(places[pl.id])).filter(Boolean).map((t) => t.name.replace(/^./, (c) => c.toLowerCase()));
-  const label = `${handle ? `${handle}'s quarters` : "Quarters"}, the ${name}${kind.id === "field" ? "" : `, ${kind.name}`}.${things.length ? ` In it: ${things.join(", ")}.` : ""}`;
+  const hung = o.art && step >= 2 && art.label ? ` On the wall: ${art.label}.` : "";
+  const label = `${handle ? `${handle}'s quarters` : "Quarters"}, the ${name}${kind.id === "field" ? "" : `, ${kind.name}`}.${things.length ? ` In it: ${things.join(", ")}.` : ""}${hung}`;
   const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
   /* The detail ladder (art/STANDARD.md, section 4): under 400 px wide
      the highlights drop, as in Your quarters. */

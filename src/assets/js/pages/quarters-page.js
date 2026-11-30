@@ -7,7 +7,7 @@
    door, the flap or the hatch) that takes the view through it into the
    room, and Step outside (or the browser's Back, since inside is
    #inside) that brings it out again. Over the room, a button for each
-   of the nine places; outside, the Door, Roof and Yard, the Kind and the
+   of the ten places; outside, the Door, Roof and Yard, the Kind and the
    step's style; each opens its choices beside it (a popover on a
    computer, a sheet on a phone). The next step stands outside as
    scaffolding, its planks laid as its coins and practice add up, and
@@ -20,9 +20,10 @@
    another tab, a sync). */
 
 import { getActive } from "../profiles.js";
-import { THINGS, STEPS, PLACES, OUTSIDE, KINDS as KIND_LIST, STYLES as STYLE_LIST, NEED_NAMES, PREFIX, priceOfKey, stepOf, nextOf, placesOf, ownedThings, thingById, typedOn, kindOf, styleOf, ownsKind, ownsStyle } from "../engine/quarters.js";
+import { THINGS, STEPS, PLACES, OUTSIDE, KINDS as KIND_LIST, STYLES as STYLE_LIST, NEED_NAMES, PREFIX, priceOfKey, stepOf, nextOf, placesOf, ownedThings, thingById, typedOn, kindOf, styleOf, ownsKind, ownsStyle, FRAMES, ART_PLACE, ART_EVERY, ART_MAX, frameById, ownsFrame, artIndex, artChangesIn } from "../engine/quarters.js";
+import { myArt, isPiece, pieceThumb, pieceName, pieceBy, pieceLabel, pieceMatches, ART_PIECES, ART_GROUPS } from "../engine/quarters-art.js";
 import { myLedger, myWorn } from "../social/my-outfit.js";
-import { buildNext, placeThing, myKeyboards, chooseKind, chooseStyle, QUARTERS_EVENT } from "../social/my-quarters.js";
+import { buildNext, placeThing, myKeyboards, chooseKind, chooseStyle, chooseArt, QUARTERS_EVENT } from "../social/my-quarters.js";
 import { itemById, countryWorn, ownedIds } from "../engine/depot.js";
 import { flagOfText } from "../engine/countries.js";
 import { parsePicture } from "../og/picture.js";
@@ -32,6 +33,7 @@ import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { wireOpens } from "../util/opens.js";
 import { roomBody, PLACE_FROM } from "../quarters/art/room.js";
+import { framePreview } from "../quarters/art/frames.js";
 import { atTier, keyed, VARS } from "../quarters/art/kit.js";
 import { ITEMS } from "../quarters/art/items.js";
 import { KINDS as KIND_ART, STYLES as STYLE_ART, sceneBody, countryFlagAt, countryFlag } from "../quarters/art/kinds.js";
@@ -104,11 +106,13 @@ function pictureSvg(p, px) {
 }
 const bandOf = (p) => { const pic = parsePicture(p && p.preferences && p.preferences.picture); return pic && pic.kind === "mark" && pic.band && pic.band !== "own" ? pic.band : "teal"; };
 
-function roomLabel(kind, step, places) {
+function roomLabel(kind, step, places, art = null) {
   const n = Math.max(1, step);
   const things = PLACES.filter((pl) => places[pl.id]).map((pl) => nameOf(pl.id, places[pl.id]).replace(/^./, (c) => c.toLowerCase()));
   const what = kind.id === "field" ? ` ${FIELD_LINES[n]}` : ` ${kind.name}, step ${n} of 5.`;
-  return `Your quarters, the ${stepName(kind, n)}.${what}${things.length ? ` In it: ${things.join(", ")}.` : ""}`;
+  /* the Art place (release 253): the piece up now, in its frame */
+  const hung = art && art.piece && n >= (PLACE_FROM[ART_PLACE] || 2) ? ` On the wall: ${pieceLabel(art.piece)}, in the ${lower(frameById(art.frame).name)}.` : "";
+  return `Your quarters, the ${stepName(kind, n)}.${what}${things.length ? ` In it: ${things.join(", ")}.` : ""}${hung}`;
 }
 
 /* ---- the scene ----
@@ -138,22 +142,76 @@ function redraw(box, html) {
   if (key) { const b = box.querySelector(`[data-spot="${key}"]`); if (b) b.focus({ preventScroll: true }); }
 }
 
-function drawRoom(p, kind, step, places, values) {
+function drawRoom(p, kind, step, places, values, art) {
   const box = q("[data-quarters-art]");
   const w = Math.round(scene.getBoundingClientRect().width) || 360;
   const ach = Array.isArray(p.achievements) ? p.achievements.filter((x) => typeof x === "string").length : 0;
   const st = STEPS[Math.max(1, step) - 1];
   const o = { ...artKind(kind.id).room, step: Math.max(1, step), places, trophies: Math.min(st.trophies, ach), lamp: typedOn(p, localDayIso(new Date())) ? 1 : 0, band: bandOf(p), w, picture: step >= 2 ? pictureSvg(p, 32 * w / 400) : null };
+  /* the Art place: the piece the frame shows now; a change fades in
+     over it (fadeArt below) */
+  if (artShown) o.art = { frame: art.frame, pieces: [{ id: artShown, href: pieceThumb(artShown) }] };
   /* The detail ladder (art/STANDARD.md, section 4): under 400 px wide
      the highlights drop, as on a profile. */
   const body = w < 400 ? atTier(1, () => roomBody(o)) : roomBody(o);
-  box.innerHTML = `<svg class="quarters-room__svg" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid meet" data-view="${htmlEscape(o.view || "")}" role="img" aria-label="${htmlEscape(roomLabel(kind, step, places))}">${body}</svg>`;
+  box.innerHTML = `<svg class="quarters-room__svg" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid meet" data-view="${htmlEscape(o.view || "")}" role="img" aria-label="${htmlEscape(roomLabel(kind, step, places, { piece: artTarget, frame: art.frame }))}">${body}</svg>`;
   const name = `Inside the ${stepName(kind, Math.max(1, step))}`;
   inView.setAttribute("aria-label", name);
   redraw(q("[data-quarters-spots]"), roomSpots(step, places).map((sp) => {
     const pl = PLACES.find((x) => x.id === sp.id);
-    return spotHtml(sp, ROOM, `${pl.name}: ${values[sp.id]}`, `data-place="${sp.id}" data-opens="quarters-sheet" aria-haspopup="dialog"`);
+    return spotHtml(sp, ROOM, `${pl.name}: ${values[sp.id]}`, `data-place="${sp.id}" data-opens="${sheetOf(sp.id)}" aria-haspopup="dialog"`);
   }).join(""));
+}
+/* The Art place has a sheet of its own (release 253). */
+const sheetOf = (place) => (place === ART_PLACE ? "quarters-art" : "quarters-sheet");
+
+/* ---- the Art place's changes (release 253) ----
+   The piece up is chosen from the time and the list alone
+   (engine/quarters.js artIndex), so two tabs agree. The clock is the
+   viewer's, or the one ?qtime and ?qdate set, moving on from the load
+   (quarters/sky.js clockFrom). Each visit: the piece of the last visit
+   shows first, and the next fades in once the room is in view. A change
+   is a crossfade of about 600 ms; with reduced motion the new piece is
+   there at once. */
+const SEEDED = clockFrom(location.search), LOADED = Date.now();
+const artClock = () => (SEEDED ? new Date(SEEDED.getTime() + (Date.now() - LOADED)) : new Date());
+const VISIT = artClock();
+const FADE_MS = 600;
+let artShown = "", artTarget = "", artFrom = "", artTimer = 0, fading = 0;
+function artState(art) {
+  const i = artIndex(art, artClock(), VISIT);
+  artTarget = i < 0 ? "" : art.pieces[i];
+  if (!artTarget) { artShown = ""; artFrom = ""; return; }
+  if (!art.pieces.includes(artShown)) {
+    /* first drawn: on a visit, the last visit's piece, to fade from */
+    const n = art.pieces.length;
+    artShown = art.every === "visit" && n > 1 && !artFrom && !reduced() ? art.pieces[(i - 1 + n) % n] : artTarget;
+    artFrom = artShown;
+  }
+  clearTimeout(artTimer);
+  const wait = artChangesIn(art, artClock());
+  if (wait != null) artTimer = setTimeout(() => window.dispatchEvent(new CustomEvent(QUARTERS_EVENT)), Math.min(wait + 50, 2 ** 31 - 1));
+}
+function fadeArt() {
+  if (!artTarget || artTarget === artShown || inView.hidden || root.classList.contains("is-list")) return;
+  const layers = inView.querySelector("[data-art-layers]"), old = layers && layers.querySelector("[data-art-piece]");
+  if (!old) return;
+  const token = ++fading, to = artTarget;
+  const next = old.cloneNode(false);
+  next.setAttribute("data-art-piece", to);
+  next.setAttribute("href", pieceThumb(to));
+  const done = () => { if (token !== fading || !next.isConnected) return; for (const x of layers.querySelectorAll("[data-art-piece]")) if (x !== next) x.remove(); next.removeAttribute("opacity"); next.style.opacity = ""; artShown = to; };
+  const img = new Image();
+  img.src = pieceThumb(to);
+  const ready = typeof img.decode === "function" ? img.decode().catch(() => {}) : Promise.resolve();
+  ready.then(() => {
+    if (token !== fading || !layers.isConnected) return;
+    if (reduced() || typeof next.animate !== "function") { layers.append(next); done(); return; }
+    next.style.opacity = "0";
+    layers.append(next);
+    const a = next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE_MS, easing: "ease-in-out", fill: "forwards" });
+    a.finished.then(() => { a.cancel(); done(); }).catch(() => {});
+  });
 }
 
 /* Outside: the kind at your step, or the step's style, with the things
@@ -213,8 +271,12 @@ function paint() {
     const count = pl.id === "keyboard" ? keys.length : pl.id === "flag" ? (country ? 1 : 0) : [...owned].filter((x) => thingById(x).place === pl.id).length;
     values[pl.id] = id ? (pl.id === "keyboard" ? nameOf(pl.id, id) : lower(nameOf(pl.id, id))) : count ? "nothing" : "nothing yet";
   }
+  const art = myArt(p);
+  artState(art);
+  values[ART_PLACE] = artTarget ? pieceName(artTarget) : "nothing yet";
   const cap = (t) => t.replace(/^./, (c) => c.toUpperCase());
-  drawRoom(p, kind, step, places, values);
+  drawRoom(p, kind, step, places, values, art);
+  fadeArt();
   drawOutside(p, kind, step, places, values, nx, l.balance);
   if (sky) sky.redraw();
   const st = STEPS[Math.max(1, step) - 1];
@@ -254,7 +316,7 @@ function paint() {
   /* The places, as rows (List view). */
   q("[data-quarters-places]").innerHTML = PLACES.map((pl) => {
     const value = cap(values[pl.id]);
-    return `<li><button type="button" class="glist__row" data-opens="quarters-sheet" data-place="${pl.id}" aria-label="${htmlEscape(`${pl.name}: ${value}`)}">`
+    return `<li><button type="button" class="glist__row" data-opens="${sheetOf(pl.id)}" data-place="${pl.id}" aria-label="${htmlEscape(`${pl.name}: ${value}`)}">`
       + `<span class="glist__label">${htmlEscape(pl.name)}</span><span class="glist__value">${htmlEscape(value)}</span>`
       + `<span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></button></li>`;
   }).join("");
@@ -277,6 +339,7 @@ function paint() {
     q("[data-quarters-outside-list]").innerHTML = rows.join("");
   }
   if (sheet.open && sheetPlace) paintSheet(sheetPlace);
+  if (artSheet.open) paintArt(false);
   if (look.open && lookWhat) paintLook(lookWhat);
 }
 
@@ -311,6 +374,7 @@ function setView(v, { animate = true, focus = true } = {}) {
     from.hidden = true;
     from.style.transformOrigin = to.style.transformOrigin = "";
     scene.classList.remove("is-moving");
+    if (toIn) fadeArt();
     if (focus) {
       const f = toIn ? inView : q("[data-quarters-in]");
       if (f) f.focus({ preventScroll: true });
@@ -361,6 +425,7 @@ try { listOn = localStorage.getItem(LIST_KEY) === "list"; } catch {}
 listBtn.addEventListener("click", () => {
   listOn = !listOn;
   setList(listOn);
+  if (!listOn) fadeArt();
   try { if (listOn) localStorage.setItem(LIST_KEY, "list"); else localStorage.removeItem(LIST_KEY); } catch {}
 });
 
@@ -439,6 +504,7 @@ function beside(d, from) {
    own nothing for says so in one line, shows what the Depot sells for
    it, and leads there. */
 const sheet = document.getElementById("quarters-sheet");
+const artSheet = document.getElementById("quarters-art");
 const nextSheet = document.getElementById("quarters-next-sheet");
 const GRADE = { standard: "Standard", rare: "Rare", unique: "Unique", revolutionary: "Revolutionary" };
 /* What the Depot's section of each place sells, for its button. */
@@ -531,7 +597,8 @@ root.addEventListener("click", (e) => {
   const inn = e.target.closest("[data-quarters-in]");
   if (inn) { goIn(); return; }
   const b = e.target.closest("[data-place]");
-  if (b) { openedFrom = b.classList.contains("qspot") ? ".qspot" : ".glist__row"; closeDetail(sheet, false); paintSheet(b.dataset.place); sheet.querySelector("[data-quarters-sheet-note]").textContent = ""; beside(sheet, b); }
+  if (b && b.dataset.place === ART_PLACE) { artOpenedFrom = b.classList.contains("qspot") ? ".qspot" : ".glist__row"; closeDetail(artSheet, false); paintArt(true); artSheet.querySelector("[data-quarters-art-note]").textContent = ""; beside(artSheet, b); }
+  else if (b) { openedFrom = b.classList.contains("qspot") ? ".qspot" : ".glist__row"; closeDetail(sheet, false); paintSheet(b.dataset.place); sheet.querySelector("[data-quarters-sheet-note]").textContent = ""; beside(sheet, b); }
   const sc = e.target.closest("[data-quarters-scaffold]");
   if (sc) beside(nextSheet, sc);
   const lk = e.target.closest("[data-look]");
@@ -539,7 +606,7 @@ root.addEventListener("click", (e) => {
   const build = e.target.closest("[data-quarters-build]");
   if (build && !build.disabled && !busy) doBuild(build);
 });
-for (const d of [sheet, nextSheet]) d.addEventListener("close", () => d.classList.remove("is-pop"));
+for (const d of [sheet, nextSheet, artSheet]) d.addEventListener("close", () => d.classList.remove("is-pop"));
 async function doBuild(from) {
   const inPop = !!from.closest("dialog");
   const p = getActive(), nx = p && nextOf(p, balanceNow());
@@ -613,6 +680,94 @@ document.addEventListener("click", (e) => {
   if (lk) { paintLook(lk.dataset.look); look.querySelector("[data-quarters-look-note]").textContent = ""; closeDetail(look, false); }
 });
 
+/* ---- the Art place's sheet (release 253) ----
+   The frame, among the frames you own (the plain wood frame is
+   everyone's), the rest with their prices as in release 230's grid; how
+   often the art changes; and the site's pictures as cards by kind, with
+   a search, each a check box: the ones chosen ringed and ticked, and
+   counted. They take turns in the frame in the order chosen. */
+let artOpenedFrom = "", galleryDrawn = false;
+const EVERY_WORDS = { never: "Never", visit: "Each visit", hour: "Every hour", day: "Every day" };
+const frameSvg = (id) => `<svg viewBox="0 0 48 48" width="96" height="96" aria-hidden="true" focusable="false">${keyed(() => framePreview(id))}</svg>`;
+function pieceCard(b) {
+  const by = b.artist ? `<span class="qcard__by">${htmlEscape(b.artist)}</span>` : "";
+  return `<label class="qcard qcard--piece" data-piece="${htmlEscape(b.id)}"><input class="qcard__radio" type="checkbox" value="${htmlEscape(b.id)}" data-art-piece>`
+    + `<span class="qcard__pic qcard__pic--piece" aria-hidden="true"><img src="${htmlEscape(pieceThumb(b.id))}" alt="" width="240" height="150" loading="lazy" decoding="async"><span class="qcard__check">${icon("check")}</span></span>`
+    + `<span class="qcard__name">${htmlEscape(b.title)}</span>${by}</label>`;
+}
+function drawGallery() {
+  if (galleryDrawn) return;
+  galleryDrawn = true;
+  artSheet.querySelector("[data-quarters-art-gallery]").innerHTML = ART_GROUPS.map((g) => `<section class="qart-group" data-art-group="${g.id}" aria-labelledby="qart-g-${g.id}"><h4 class="qart-group__title" id="qart-g-${g.id}">${htmlEscape(g.name)}</h4>`
+    + `<div class="qgrid qgrid--piece">${ART_PIECES.filter((b) => b.group === g.id).map(pieceCard).join("")}</div></section>`).join("");
+}
+function paintArt(full) {
+  const p = getActive();
+  if (!p) return;
+  const art = myArt(p), step = Math.max(1, stepOf(p)), kind = kindOf(p), from = PLACE_FROM[ART_PLACE] || 2;
+  artSheet.querySelector("[data-quarters-art-lead]").textContent = step < from ? `The ${stepName(kind, step)} has no wall for art yet: what you choose shows from the ${stepName(kind, from)}.` : "";
+  /* the frames */
+  const entries = FRAMES.map((f) => ({ id: f.id, key: f.id, name: f.name, mine: ownsFrame(p, f.id), here: f.id === art.frame, grade: f.grade, price: priceOfKey(PREFIX + f.id), pic: frameSvg(f.id) }));
+  entries.sort((a, b) => (a.mine === b.mine ? 0 : a.mine ? -1 : 1));
+  fillGrid(artSheet, artSheet.querySelector("[data-quarters-art-frames]"), entries, "quarters-frame");
+  artSheet.querySelector("[data-quarters-art-shop]").innerHTML = entries.some((e) => !e.mine)
+    ? `<a class="btn qsheet__shop" href="/you/depot/#depot-sec-q-art">Shop frames in the Supply Depot</a>` : "";
+  /* how often */
+  const sel = artSheet.querySelector("[data-quarters-art-every]");
+  if (full || !sel.options.length) sel.innerHTML = ART_EVERY.map((v) => `<option value="${v}">${EVERY_WORDS[v]}</option>`).join("");
+  sel.value = art.every;
+  /* the pictures */
+  if (full) drawGallery();
+  const chosen = new Set(art.pieces);
+  for (const c of artSheet.querySelectorAll("[data-art-piece]")) c.checked = chosen.has(c.value);
+  const n = art.pieces.length;
+  artSheet.querySelector("[data-quarters-art-count]").textContent = !n ? "None chosen yet. Choose one or more."
+    : n === 1 ? "1 chosen." : `${n} chosen. They take turns in the frame, in the order you chose them.`;
+}
+function filterGallery() {
+  const words = artSheet.querySelector("[data-quarters-art-search]").value;
+  let shown = 0;
+  for (const g of artSheet.querySelectorAll("[data-art-group]")) {
+    let here = 0;
+    for (const c of g.querySelectorAll("[data-piece]")) { const ok = !words.trim() || pieceMatches(c.dataset.piece, words); c.hidden = !ok; if (ok) here++; }
+    g.hidden = !here;
+    shown += here;
+  }
+  artSheet.querySelector("[data-quarters-art-none]").hidden = shown > 0;
+}
+const artSay = (msg) => { say(msg); artSheet.querySelector("[data-quarters-art-note]").textContent = msg; };
+artSheet.addEventListener("input", (e) => { if (e.target.closest("[data-quarters-art-search]")) filterGallery(); });
+artSheet.addEventListener("change", (e) => {
+  const p = getActive();
+  if (!p) return;
+  const art = myArt(p);
+  const fr = e.target.closest('input[type=radio][name="quarters-frame"]');
+  const ev = e.target.closest("[data-quarters-art-every]");
+  const pc = e.target.closest("[data-art-piece]");
+  let ok = true, msg = "";
+  if (fr) {
+    ok = chooseArt({ frame: fr.value }, isPiece);
+    msg = `The ${lower(frameById(fr.value).name)} holds your art.`;
+  } else if (ev) {
+    ok = chooseArt({ every: ev.value }, isPiece);
+    msg = ev.value === "never" ? "The first picture you chose stays up." : ev.value === "visit" ? "The art changes on each visit." : `The art changes ${ev.value === "hour" ? "every hour" : "every day"}.`;
+  } else if (pc) {
+    const id = pc.value;
+    if (pc.checked && !art.pieces.includes(id) && art.pieces.length >= ART_MAX) {
+      pc.checked = false;
+      artSay(`You can choose up to ${ART_MAX} pictures. Clear one to choose another.`);
+      return;
+    }
+    const pieces = pc.checked ? [...art.pieces.filter((x) => x !== id), id] : art.pieces.filter((x) => x !== id);
+    ok = chooseArt({ pieces }, isPiece);
+    msg = pc.checked ? (pieces.length === 1 ? `${pieceName(id)} hangs on the wall.` : `${pieceName(id)} added. ${pieces.length} pictures take turns in the frame.`)
+      : pieces.length ? `${pieceName(id)} taken down.` : "The art place is empty.";
+  } else return;
+  artSay(ok ? msg : "This browser could not save that. Try again.");
+  paint();
+});
+artSheet.addEventListener("close", () => { const b = opener(`[data-place="${ART_PLACE}"]${artOpenedFrom}`); if (b) b.focus(); });
+
 /* ---- the card of something not yet yours ----
    Inside the sheet, in place of the grid: the thing larger, its name,
    its grade and price (or the achievement that earns it), and one way
@@ -650,7 +805,7 @@ function closeDetail(d, focus = true) {
   }
   return true;
 }
-for (const d of [sheet, look]) {
+for (const d of [sheet, look, artSheet]) {
   d.addEventListener("click", (ev) => {
     const see = ev.target.closest("[data-q-see]");
     if (see) { openDetail(d, see.dataset.qSee); return; }

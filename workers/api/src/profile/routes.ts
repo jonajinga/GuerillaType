@@ -9,7 +9,8 @@ import { placesFor, proofPath } from "../lb/routes.js";
 import { deletePlaceDays, placeHistory } from "../lb/history.js";
 import { REGISTRY } from "../../../../src/assets/js/engine/layout-registry.js";
 import { ensureDefaults, optedOut, setOptOut } from "../social/defaults.js";
-import { THINGS, KINDS, STYLES, PLACES, OUTSIDE, KEYBOARD_PLACE, FLAG_PLACE } from "../../../../src/assets/js/engine/quarters.js";
+import { THINGS, KINDS, STYLES, PLACES, OUTSIDE, KEYBOARD_PLACE, FLAG_PLACE, ART_PLACE } from "../../../../src/assets/js/engine/quarters.js";
+import { cleanArt } from "../../../../src/assets/js/engine/quarters-art.js";
 import { itemById } from "../../../../src/assets/js/engine/depot.js";
 import type { Env } from "../env.js";
 
@@ -84,8 +85,11 @@ export interface Summary {
   pic?: string;
   /* Release 196 on (plans/quarters.md, Q2b; engine/quarters-public.js):
      your quarters, as ids from the quarters' own lists and two dates. */
-  quarters?: { step: number; kind: string; style?: string; places: Record<string, string>; since?: string; day?: string };
+  quarters?: { step: number; kind: string; style?: string; places: Record<string, string | QuartersArt>; since?: string; day?: string };
 }
+/* The Art place (release 253): the site's background pictures by id, a
+   frame of the list, and how often the art changes. */
+export interface QuartersArt { pieces: string[]; frame: string; every: string }
 export const SHOW_PARTS = ["records", "activity", "library", "achievements", "favorites", "curve", "ranks", "quarters"] as const;
 export const CURVE_MINUTES = ["1", "5", "10", "20", "30", "60"] as const;
 /* The most boards a profile lists its places on. */
@@ -204,7 +208,8 @@ export function cleanSummary(input: unknown, nowMs: number = Date.now()): Summar
 
 /* Your quarters: a step from 1 to 5, a kind and a style from the lists,
    each place holding a thing of that place (the desk's Keyboard a Depot
-   keyboard, the Country flag a Depot country flag), and two days. Anything else is dropped. Exported for the
+   keyboard, the Country flag a Depot country flag, the Art place its
+   pictures, frame and how often), and two days. Anything else is dropped. Exported for the
    tests. */
 export function cleanQuarters(v: unknown): Summary["quarters"] | undefined {
   if (!isPlainObject(v)) return undefined;
@@ -217,6 +222,14 @@ export function cleanQuarters(v: unknown): Summary["quarters"] | undefined {
   if (isPlainObject(v.places)) {
     for (const pl of [...PLACES, ...OUTSIDE]) {
       const id = v.places[pl.id];
+      /* the Art place (release 253): only the site's pictures (at most 50,
+         each once) and a frame of the list; none left, no art */
+      if (pl.id === ART_PLACE) {
+        if (!isPlainObject(id)) continue;
+        const art = cleanArt(id) as QuartersArt;
+        if (art.pieces.length) out.places[ART_PLACE] = art;
+        continue;
+      }
       if (typeof id !== "string") continue;
       /* the Country flag place: a country flag of the Supply Depot (release 240) */
       const ok = pl.id === KEYBOARD_PLACE ? (itemById(id) as { slot?: string } | null)?.slot === "keyboard"
