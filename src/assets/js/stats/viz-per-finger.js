@@ -110,7 +110,7 @@ export function summarizePerFinger(perFinger) {
   if (worst.rate < 0.01) return { worst: null, message: "Every finger is under a 1% error rate." };
   return {
     worst,
-    message: `${worst.label} is your weakest finger right now: a ${(worst.rate * 100).toFixed(1)}% error rate over ${worst.n} samples.`,
+    message: `${worst.label} is your weakest finger, with a ${(worst.rate * 100).toFixed(1)}% error rate over all ${worst.n.toLocaleString("en-US")} of its samples.`,
   };
 }
 

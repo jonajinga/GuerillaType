@@ -8,7 +8,9 @@
    `games` is the games' entries (src/_data/games.js) as the page carries
    them (stats.njk, game-stats-names): id, title, url, wins (a game whose
    rounds can be won), and its modes with their keys and labels. A
-   retired game's bests stay in the profile and are not shown. A round
+   retired game's bests stay in the profile and are listed last, under
+   Retired, so the rounds in the table add up to the Games row's
+   (release 242). A round
    kept before 8 November has no accuracy recorded. Text only, through
    textContent. */
 
@@ -36,6 +38,26 @@ export function gameRows(profile, games) {
   })).filter((g) => g.rows.length);
 }
 
+/* The names of games retired whole (notes/games-review.md), by the
+   start of their modes' keys; a retired mode of a game still here is
+   named by that game. */
+const RETIRED_GAMES = { stack: "Word Stack", snake: "Word Snake" };
+const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
+export function retiredName(key, games) {
+  const [head, ...rest] = String(key).split("-");
+  const game = RETIRED_GAMES[head] || ((Array.isArray(games) ? games : []).find((g) => g.id === head) || {}).title || cap(head);
+  return rest.length ? `${game}, ${rest.join(" ")}` : game;
+}
+/* The modes kept in the profile that no game offers now (release 242):
+   retired, their rounds still in the Games row's count, so they are
+   listed too, under Retired. [{ key, label, row }] by name. */
+export function retiredRows(profile, games) {
+  const by = ((profile && profile.gameStats) || {}).byMode || {};
+  const known = new Set((Array.isArray(games) ? games : []).flatMap((g) => (g.modes || []).map((m) => m.key)));
+  return Object.keys(by).filter((k) => !known.has(k)).map((key) => ({ key, label: retiredName(key, games), row: modeRow(by[key]) }))
+    .filter((r) => r.row).sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
+}
+
 export function renderGames(host, profile, { games, speedText, unit, dateText }) {
   if (!host) return;
   const doc = host.ownerDocument || document;
@@ -47,6 +69,13 @@ export function renderGames(host, profile, { games, speedText, unit, dateText })
   };
   host.textContent = "";
   const list = gameRows(profile, games);
+  const retired = retiredRows(profile, games);
+  if (retired.length) {
+    list.push({
+      game: { id: "retired", title: "Retired", url: null, wins: false },
+      rows: retired.map((r) => ({ mode: { key: r.key, label: r.label }, row: r.row })),
+    });
+  }
   if (!list.length) {
     host.classList.add("stats-empty");
     host.append("No games yet. Play one from the ");
@@ -60,9 +89,11 @@ export function renderGames(host, profile, { games, speedText, unit, dateText })
     const box = make("div", "game-stats__game");
     box.dataset.game = game.id;
     const head = make("h4", "game-stats__title");
-    const link = make("a", null, game.title);
-    link.href = game.url;
-    head.append(link);
+    if (game.url) {
+      const link = make("a", null, game.title);
+      link.href = game.url;
+      head.append(link);
+    } else head.textContent = game.title;
     box.append(head);
     /* A phone scrolls the table sideways: the box can be reached and
        scrolled from the keyboard, and is named by its game. */

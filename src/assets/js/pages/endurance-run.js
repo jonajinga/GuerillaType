@@ -275,13 +275,22 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
     const part = { ms: Number(result.ms) || 0, correct: Number(result.correctChars) || 0, ok: Math.max(0, (Number(result.correctKeys) || 0) - (Number(engine && engine.autoCorrect) || 0)), keys: Number(result.chars) || 0, errors: Number(result.errors) || 0 };
     /* The last minute, when at least half of one was typed. */
     const last = marks[marks.length - 1] || { ms: 0, correct: 0, keys: 0 };
-    if (part.ms - last.ms >= splitMs() / 2) splits.push(splitOf(last, { ms: part.ms, correct: part.correct, ok: part.ok, keys: part.keys }));
+    let partial = false;
+    if (part.ms - last.ms >= splitMs() / 2) {
+      splits.push(splitOf(last, { ms: part.ms, correct: part.correct, ok: part.ok, keys: part.keys }));
+      partial = part.ms - last.ms < splitMs();
+    }
     if (base) {
       const all = combine(base, part);
       Object.assign(result, { ms: all.ms, correctChars: all.correct, chars: all.keys, errors: all.errors, wpm: all.wpm, raw: all.raw, accuracy: all.accuracy });
       if (state.mode === "time") result.duration = total;
     }
-    result.splits = splits.slice(0, 240);
+    /* Every minute, so the recorder packs a run of more than four hours
+       five or fifteen to a split rather than losing its later minutes
+       (engine/endurance-analysis.js, packSplits); and whether the last
+       is a part minute, which the best stretches leave out. */
+    result.splits = splits.slice();
+    if (partial) result.splitsPartial = true;
     const done = state.mode === "time" ? !stopped : true;
     if (pausedAt) { breakMs += Math.max(0, (engine ? engine.now() : 0) - pausedAt); pausedAt = 0; }
     /* What is kept with the run (E6): the keys that tired, and the

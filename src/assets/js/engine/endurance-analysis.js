@@ -48,16 +48,31 @@ export function readSplits(entry) {
 }
 
 /* The minutes as kept: one split a minute, or 5 or 15 to a split when
-   there are more than 240 (a day's run is 1,440). */
-export function packSplits(splits) {
+   there are more than 240 (a day's run is 1,440). Every minute is
+   passed in, so a run of more than four hours keeps its later minutes,
+   five or fifteen to a split. `partial`: the last minute given was only
+   part of one. `partial` in the answer: the last split kept holds less
+   than its minutes, either that part minute or a short last group. */
+export function packSplits(splits, { partial = false } = {}) {
   const list = Array.isArray(splits) ? splits : [];
   const spm = [1, 5, 15].find((k) => Math.ceil(list.length / k) <= KEEP_SPLITS) || 15;
   const out = [];
+  let short = false;
   for (let i = 0; i < list.length && out.length < KEEP_SPLITS; i += spm) {
     const g = list.slice(i, i + spm);
     out.push([r1(mean(g.map(wOf))), r1(mean(g.map(aOf)))]);
+    short = g.length < spm || (partial && i + spm >= list.length);
   }
-  return { sp: out, spm };
+  return { sp: out, spm, partial: out.length > 0 && short };
+}
+
+/* A stored run's whole splits for the best stretches: the last one is
+   left out when it holds less than its minutes (`en.pl`, release 242),
+   so 35 seconds never stand for a minute. */
+function wholeSplits(entry) {
+  const r = readSplits(entry);
+  const pl = !!(entry && entry.en && Number(entry.en.pl) === 1);
+  return { ...r, splits: pl ? r.splits.slice(0, -1) : r.splits };
 }
 
 /* Second half faster than the first: a negative split. */
@@ -225,7 +240,7 @@ export function speedByLength(sessions, from = -Infinity) {
       const i = CURVE_MINUTES.indexOf(num(s.duration) / 60);
       if (i >= 0 && num(s.wpm) > 0) put(i, num(s.wpm), s, false);
     } else if (longCounts(s)) {
-      const { splits, spm } = readSplits(s);
+      const { splits, spm } = wholeSplits(s);
       const w = splits.map(wOf);
       CURVE_MINUTES.forEach((m, i) => {
         if (m % spm) return;

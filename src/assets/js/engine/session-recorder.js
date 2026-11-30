@@ -258,9 +258,13 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
      minutes, 5 or 15 minutes to a split (release 33), and `en.spm`
      says how many (engine/endurance-analysis.js, packSplits). */
   if (Array.isArray(result.splits) && result.splits.length) {
-    const packed = packSplits(result.splits);
+    const packed = packSplits(result.splits, { partial: !!result.splitsPartial });
     entry.sp = packed.sp;
     if (packed.spm > 1) entry.en = { spm: packed.spm };
+    /* The last split holds less than its minutes (release 242): the
+       run ended part way through it, so the best stretches of Stats'
+       Endurance leave it out (endurance-analysis.js, speedByLength). */
+    if (packed.partial) entry.en = { ...(entry.en || {}), pl: 1 };
   }
   /* What the run's page reads again (release 33, E6): the keys that
      tired first, [[key, early ms, late ms]], the minutes at each end
@@ -400,9 +404,17 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
         const cur = p.testBests[key];
         meta.bestKey = key;
         meta.prevBest = cur && Number.isFinite(Number(cur.wpm)) ? Number(cur.wpm) : null;
+        entry.pb = 0;
         if (!cur || entry.wpm > (Number(cur.wpm) || 0)) {
           p.testBests[key] = { wpm: entry.wpm, acc: entry.acc, raw: entry.raw, cons: entry.cons, at: entry.at, id: entry.id };
           meta.newBest = true;
+          /* The run says so itself (release 242): 2 for the first best
+             of its setup, 1 for one that beat an earlier best, and 0 (set
+             above) for a test that could have set one and did not.
+             Stats' timeline of records and Progress's rings read it, so
+             a best is told right once the runs before it are no longer
+             kept (stats/now-view.js, recordBests). */
+          entry.pb = cur ? 1 : 2;
         }
       }
       if (entry.wpm > (Number(p.lifetime.bestTestWpm) || 0)) p.lifetime.bestTestWpm = entry.wpm;
@@ -469,6 +481,18 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
       day.sessions++;
       day.timeMs += result.ms || 0;
       day.chars += entry.chars;
+      /* The day's speed and accuracy as sums (release 242): the runs'
+         speeds added up, their accuracies added up, both in tenths so
+         the sums stay whole numbers through sync, and how many runs that
+         is, for a run Stats averages (a run that typed something, with a
+         speed and an accuracy). Stats' summary and Progress read a day's
+         average from these once its runs are no longer kept
+         (stats/kept-range.js). Only on a day with such a run. */
+      if (entry.chars > 0 && Number.isFinite(Number(entry.wpm)) && Number.isFinite(Number(entry.acc))) {
+        day.ws = (Number(day.ws) || 0) + Math.round(Number(entry.wpm) * 10);
+        day.as = (Number(day.as) || 0) + Math.round(Number(entry.acc) * 10);
+        day.wn = (Number(day.wn) || 0) + 1;
+      }
       /* A ranked run, a duel or a race (the page's context "ranked",
          as noBest has it), counted for the ranked missions
          (engine/missions.js, release 206). Only when there is one, so a
@@ -483,14 +507,18 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
 
       // Streak
       const yest = isoOffset(today, -1);
-      if (p.lifetime.lastDay === today) {
+      /* A last day later than today is a run typed in a time zone ahead
+         of this one, before flying west: it is today, already counted,
+         and stays the last day (release 242). */
+      if (p.lifetime.lastDay && p.lifetime.lastDay >= today) {
         /* already counted today */
       } else if (p.lifetime.lastDay === yest) {
         p.lifetime.streakDays = (p.lifetime.streakDays || 0) + 1;
+        p.lifetime.lastDay = today;
       } else {
         p.lifetime.streakDays = 1;
+        p.lifetime.lastDay = today;
       }
-      p.lifetime.lastDay = today;
     }
 
     /* The work it was typed from (engine/work-stats.js): its runs, time,

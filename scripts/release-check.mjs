@@ -312,7 +312,10 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
   "wide-alignment",
   /* Every thing quarters can hold, drawn, in its place and moving
      (release 240): the page and its stand-in service differ by build. */
-  "quarters-items"];
+  "quarters-items",
+  /* The arithmetic of Stats (release 242): the page it reads is built
+     in both, with People like you only in the one with accounts. */
+  "stats-math"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

@@ -74,13 +74,32 @@ const two = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.round
    ago still carries the streak they had then; published as it stands it
    would be a number that is no longer true. A streak is alive if the
    last active day is today or yesterday (the recorder's own rule for
-   "extends"), and 0 otherwise. */
+   "extends"), and 0 otherwise.
+
+   From the day buckets when the profile has them (release 242): the
+   days in a row up to the last day with a run, as sync works it out
+   (sync/merge.js, recomputeStreak). A last day later than today is a
+   run typed in a time zone ahead of this one, before flying west, and
+   counts as today, so the streak neither drops to 0 nor restarts. */
+const dayMs = (k) => Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10));
 export function currentStreak(profile, now = new Date()) {
   const lt = (profile && profile.lifetime) || {};
-  if (!lt.lastDay) return 0;
   const today = localDayIso(now);
   const yesterday = localDayIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
-  return lt.lastDay === today || lt.lastDay === yesterday ? int(lt.streakDays) : 0;
+  const daily = (profile && profile.daily) || {};
+  const days = Object.keys(daily).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k) && daily[k] && Number(daily[k].sessions) > 0).sort();
+  /* The recorder's count, while its last day is today, yesterday or
+     later. */
+  const kept = lt.lastDay && (lt.lastDay >= yesterday) ? int(lt.streakDays) : 0;
+  if (!days.length) return kept;
+  const last = days[days.length - 1];
+  if (last < yesterday) return kept;
+  let run = 1;
+  for (let i = days.length - 1; i > 0 && dayMs(days[i]) - dayMs(days[i - 1]) === 86400000; i--) run++;
+  /* The longer of the two: a profile whose buckets began after its
+     streak did keeps the recorder's count, and one whose count the
+     recorder reset after a flight west keeps the days'. */
+  return Math.max(run, kept);
 }
 
 /* The shape of a picture id (lib/og/picture.js; the Worker's

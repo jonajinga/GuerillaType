@@ -9,7 +9,7 @@
    closes. Its body is kept at the left margin, where it was when this
    file ran it at load, so its history lines up. */
 
-import { nowSummary, plainWords, progressSeries, periodLabel, recordsTimeline } from "../stats/now-view.js";
+import { nowSummary, plainWords, progressSeries, progressCut, periodLabel, recordsTimeline } from "../stats/now-view.js";
 import { monthKey, yearKey, monthProgress, yearProgress, goalText, amountText, endsText, monthEnd, yearEnd } from "../engine/periodic.js";
 import { getActive, updateActive, markReset } from "../profiles.js";
 import { ownListName } from "../engine/own-lists.js";
@@ -44,7 +44,9 @@ import { goneQuoteIds } from "../engine/gone-quotes.js";
 import { mountGoalLine } from "../engine/daily-goal.js";
 import { mountViews } from "../stats/views.js";
 import { statsIcon } from "../stats/icons.js";
-import { FLAG_WPM } from "../engine/limits.js";
+import { FLAG_WPM, MISSED_WORDS_CAP } from "../engine/limits.js";
+import { shownAccuracy } from "../util/number-look.js";
+import { capNote } from "../stats/kept-range.js";
 
 
 /* ── The parts, loaded so that one can fail alone ────────────────────
@@ -174,8 +176,13 @@ function paintAccuracy(a, unit) {
   const sec = document.getElementById("accuracy");
   if (!sec || !a.runs) return;
   const set = (k, v) => { const el = sec.querySelector(`[data-acc="${k}"]`); if (el) el.textContent = v; };
-  set("average", fmtPct(a.average));
-  set("averageSub", a.change == null ? "Last 30 runs." : `${a.change >= 0 ? "Up" : "Down"} ${Math.abs(a.change).toFixed(1)} points.`);
+  /* The runs the figures are from, counted: 30 once there are, and
+     fewer before (release 242). */
+  const last = `Last ${a.runs === 1 ? "run" : `${a.runs.toLocaleString("en-US")} runs`}`;
+  const note = document.getElementById("accuracy-note");
+  if (note) note.textContent = last;
+  set("average", a.average == null ? "None yet" : `${shownAccuracy(a.average, true)}%`);
+  set("averageSub", a.change == null ? `${last}.` : `${a.change >= 0 ? "Up" : "Down"} ${Math.abs(a.change).toFixed(1)} points.`);
   set("clean", fmtShare(a.clean));
   set("errors", fmtRate(a.errorsRecent));
   set("errorsSub", a.errorsAll == null ? "" : `${fmtRate(a.errorsAll)} over all runs kept.`);
@@ -191,6 +198,11 @@ function paintNow(p, UNIT) {
   const sp = (w) => speedText(w, UNIT);
   const n = nowSummary(p);
   const m = n.month, l = n.last;
+  /* The calendar month by name (release 242), so it is not taken for the
+     summary's 30 days. */
+  const head = document.getElementById("now-title");
+  const month = new Date().toLocaleDateString("en-US", { month: "long" });
+  if (head && head.textContent !== `This month (${month})`) head.textContent = `This month (${month})`;
   const fmt = (x) => Math.floor(x).toLocaleString("en-US");
   const hrs = (h) => timeText(h * 3600000);
   set("wpm", m.wpm == null ? "None yet" : sp(m.wpm));
@@ -228,12 +240,16 @@ function paintProgress(p, UNIT) {
   if (timeBox) timeBox.hidden = byRun;
   const note = document.getElementById("speed-note");
   if (byRun) { if (note) note.textContent = ""; return; }
-  const series = progressSeries(p, progressUnit, progressUnit === "day" ? 30 : progressUnit === "week" ? 26 : 24);
+  const max = progressUnit === "day" ? 30 : progressUnit === "week" ? 26 : 24;
+  const series = progressSeries(p, progressUnit, max);
   const sp = (w) => speedText(w, UNIT);
-  if (note) note.textContent = series.length ? `Last ${series.length} ${progressUnit}${series.length === 1 ? "" : "s"}` : "";
+  /* The window as drawn: every period of it, empty ones too, from the
+     first with a run (release 242). */
+  const span = series.length ? `Last ${series.length === 1 ? progressUnit : `${series.length} ${progressUnit}s`}` : "";
+  if (note) note.textContent = span && progressCut(p, progressUnit, max) ? `${span}. ${capNote(p)}` : span;
   const short = (k) => { const [yy, mm, dd] = k.split("-").map(Number); return progressUnit === "month" ? new Date(yy, mm - 1, 1).toLocaleDateString("en-US", { month: "short", year: "2-digit" }) : new Date(yy, mm - 1, dd).toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
-  lineChart(svg, series.map((x) => ({ v: speedValue(x.wpm, UNIT), label: short(x.key), best: x.best })), { fromZero: graphsFromZero(p.preferences), rings: true });
-  rows.innerHTML = series.slice().reverse().map((s) => `<tr><td>${htmlEscape(periodLabel(s.key, progressUnit))}</td><td>${s.runs.toLocaleString("en-US")}</td><td>${htmlEscape(sp(s.wpm))}</td><td>${s.acc.toFixed(1)}%</td><td>${s.best ? "Yes" : ""}</td></tr>`).join("");
+  lineChart(svg, series.map((x) => ({ v: x.wpm == null ? null : speedValue(x.wpm, UNIT), label: short(x.key), best: x.best })), { fromZero: graphsFromZero(p.preferences), rings: true });
+  rows.innerHTML = series.filter((s) => s.runs > 0).reverse().map((s) => `<tr><td>${htmlEscape(periodLabel(s.key, progressUnit))}</td><td>${s.runs.toLocaleString("en-US")}</td><td>${htmlEscape(sp(s.wpm))}</td><td>${s.acc == null ? "None yet" : `${shownAccuracy(s.acc, true)}%`}</td><td>${s.best ? "Yes" : ""}</td></tr>`).join("");
 }
 
 /* The timeline of records (stats/now-view.js). */
@@ -320,7 +336,16 @@ const sp = (wpm) => speedText(wpm, UNIT);
 fillUnitLabels(document, UNIT);
 $('[data-tile="bestWpm"]').textContent = spv(lifetimeBest(profile).wpm);
 const acc = accuracySummary(profile.sessions);
-$('[data-tile="avgAcc"]').textContent = acc.average == null ? "0%" : wholeAccuracy(acc.average) + "%";
+/* Over the last 30 runs, as the Accuracy section has it, and to the
+   same one decimal (release 242): the label says which runs. */
+$('[data-tile="avgAcc"]').textContent = acc.average == null ? "None yet" : `${shownAccuracy(acc.average, true)}%`;
+{
+  const label = document.getElementById("totals-acc-label");
+  if (label && acc.runs) label.textContent = `Accuracy, last ${acc.runs === 1 ? "run" : `${acc.runs.toLocaleString("en-US")} runs`}`;
+  const days = Object.values(profile.daily || {}).filter((b) => b && Number(b.sessions) > 0).length;
+  const el = document.querySelector('[data-tile="days"]');
+  if (el) el.textContent = days.toLocaleString("en-US");
+}
 paintAccuracy(acc, UNIT);
 paintTotals(totalsOf(lt));
 paintYear(profile);
@@ -376,9 +401,15 @@ const detailSessions = document.getElementById("contrib-detail-sessions");
 const daySvg = document.getElementById("contrib-day-svg");
 
 function paintContrib() {
-  const m = renderMonth(contribHost, profile.daily || {}, { onDay: openDay });
+  /* The note beside the calendar counts the month it shows (release
+     242); the days of all time are in Totals. */
   const sum = document.getElementById("contrib-summary");
-  if (sum && m) sum.textContent = m.days ? `${m.days.toLocaleString("en-US")} ${m.days === 1 ? "day" : "days"} practiced` : "";
+  const onMonth = ({ days, current, title }) => {
+    if (!sum) return;
+    const n = `${days.toLocaleString("en-US")} ${days === 1 ? "day" : "days"}`;
+    sum.textContent = !days ? "" : current ? `${n} this month` : `${n} in ${title}`;
+  };
+  renderMonth(contribHost, profile.daily || {}, { onDay: openDay, onMonth });
 }
 
 /* A day of the calendar (the owner's request of 1 November 2026): the
@@ -405,24 +436,32 @@ function openDay(iso) {
     catch { return false; }
   }).sort((a, b) => String(b.at).localeCompare(String(a.at)));
   if (!sessions.length) {
+    /* A day the calendar counts runs on whose runs are past the ones kept
+       (release 242). */
+    const b = (profile.daily || {})[iso];
+    const gone = b && Number(b.sessions) > 0;
     if (detailSum) detailSum.textContent = "";
-    detailSessions.innerHTML = `<li class="muted" style="padding:.5rem 0">No runs that day.</li>`;
+    detailSessions.innerHTML = `<li class="muted" style="padding:.5rem 0">${gone ? "Runs from this day are no longer kept in detail." : "No runs that day."}</li>`;
     detailPanel.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
     return;
   }
   const rows = new Map(buildRows(sessions).map((r) => [r.id, r]));
-  const ms = sessions.reduce((t, s) => t + (Number(s.ms) || 0), 0);
-  const chars = sessions.reduce((t, s) => t + (Number(s.chars) || 0), 0);
-  const best = Math.max(...sessions.map((s) => Number(s.wpm) || 0));
-  const acc = sessions.reduce((t, s) => t + (Number(s.acc) || 0), 0) / sessions.length;
+  /* A flagged run is listed, marked, and left out of the day's figures,
+     as the calendar leaves it out (release 242). */
+  const counts = sessions.filter((s) => !s.suspect);
+  const ms = counts.reduce((t, s) => t + (Number(s.ms) || 0), 0);
+  const chars = counts.reduce((t, s) => t + (Number(s.chars) || 0), 0);
+  const best = counts.length ? Math.max(...counts.map((s) => Number(s.wpm) || 0)) : 0;
+  const accs = counts.map((s) => Number(s.acc)).filter(Number.isFinite);
+  const acc = accs.length ? accs.reduce((t, a) => t + a, 0) / accs.length : null;
   if (detailSum) {
-    detailSum.textContent = [
-      `${sessions.length} ${sessions.length === 1 ? "run" : "runs"}`,
+    detailSum.textContent = counts.length ? [
+      `${counts.length} ${counts.length === 1 ? "run" : "runs"}`,
       `${chars.toLocaleString()} characters`,
       ms >= 60000 ? `${Math.round(ms / 60000)} min` : null,
       `best ${sp(best)}`,
-      `${wholeAccuracy(acc)}% accuracy on average`,
-    ].filter(Boolean).join(", ");
+      acc == null ? null : `${shownAccuracy(acc, false)}% accuracy on average`,
+    ].filter(Boolean).join(", ") : "";
   }
   detailSessions.innerHTML = sessions.map((s) => dayRunHtml(s, rows.get(s.id))).join("");
   detailSessions.querySelectorAll(".day-run__details").forEach((d) => {
@@ -719,7 +758,7 @@ function renderMissedWords() {
     if (ok) {
       const total = Object.keys(map).length;
       summary.textContent = total > 0
-        ? `${total} word${total === 1 ? "" : "s"} tracked · sortable, scroll for more`
+        ? `${missedCount(total)} · sortable, scroll for more`
         : "No missed words yet. Finish a test, and any word you get wrong will appear here.";
     }
   })();
@@ -736,7 +775,7 @@ function renderMissedWords() {
     listEl.innerHTML = "";
     return;
   }
-  summary.textContent = `${total} word${total === 1 ? "" : "s"} tracked · scroll to see all`;
+  summary.textContent = `${missedCount(Object.keys(map).length)} · scroll to see all`;
   // Show the full list -- the list-wrapper CSS provides a fixed
   // max-height with overflow-y:auto so the user can scroll through
   // every tracked word instead of being capped at 20.
@@ -756,6 +795,13 @@ function renderMissedWords() {
       </li>
     `;
   }).join("");
+}
+/* How many missed words the list holds. At the cap (engine/limits.js) it
+   is a choice of them, not a count: "Your 500 most-missed words"
+   (release 242). */
+function missedCount(total) {
+  if (total >= MISSED_WORDS_CAP) return `Your ${MISSED_WORDS_CAP.toLocaleString("en-US")} most-missed words`;
+  return `${total.toLocaleString("en-US")} ${total === 1 ? "word" : "words"} tracked`;
 }
 function formatAgo(ms) {
   const sec = Math.floor(ms / 1000);
@@ -1230,19 +1276,27 @@ function paintSummary() {
   const s = rangeSummary(profile, sumRange);
   const words = rangeWords(sumRange);
   root.querySelectorAll("#stats-range [data-range]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.range === sumRange)));
-  sumEl("speed").textContent = s.speed == null ? "0" : String(spv(s.speed));
+  /* A time with no runs shows "None yet" for speed, as for accuracy,
+     without its unit (release 242). */
+  sumEl("speed").textContent = s.speed == null ? "None yet" : String(spv(s.speed));
+  const unitEl = sumEl("speed").parentElement && sumEl("speed").parentElement.querySelector("[data-speed-unit]");
+  if (unitEl) unitEl.hidden = s.speed == null;
+  /* Past the runs kept and their sums, the figures say what they are
+     from (release 242). */
   sumEl("speedChange").innerHTML = s.speed == null ? "No runs in this time."
+    : s.cut ? htmlEscape(capNote(profile))
     : s.speedChange == null ? "&nbsp;"
     : Math.abs(s.speedChange) < 0.5 ? `The same as the ${words} before`
     : `${delta(s.speedChange, sp(Math.abs(s.speedChange)))} against the ${words} before`;
-  sumEl("acc").innerHTML = s.acc == null ? "None yet" : withUnits(`${s.acc.toFixed(1)}%`);
-  sumEl("accChange").innerHTML = s.accChange == null || Math.abs(s.accChange) < 0.05 ? "&nbsp;" : delta(s.accChange, Math.abs(s.accChange).toFixed(1));
+  sumEl("acc").innerHTML = s.acc == null ? "None yet" : withUnits(`${shownAccuracy(s.acc, true)}%`);
+  /* The change in accuracy is in points, a difference of percentages. */
+  sumEl("accChange").innerHTML = s.accChange == null || Math.abs(s.accChange) < 0.05 ? "&nbsp;" : delta(s.accChange, `${Math.abs(s.accChange).toFixed(1)} points`);
   sumEl("time").innerHTML = /\d/.test(timeText(s.ms)) ? withUnits(timeText(s.ms)) : htmlEscape(timeText(s.ms));
   sumEl("runs").textContent = `${s.runs.toLocaleString("en-US")} ${s.runs === 1 ? "run" : "runs"}`;
   /* The chart's title names the points it draws: a day each for a week
      or a month, a week each for a year, and for all time whichever fits. */
   sumEl("chartTitle").textContent = `Speed by ${s.unit}`;
-  lineChart(document.getElementById("summary-svg"), s.series.map((x) => ({ v: spv(x.wpm), label: x.label })), { fromZero, empty: "No runs in this time." });
+  lineChart(document.getElementById("summary-svg"), s.series.map((x) => ({ v: x.wpm == null ? null : spv(x.wpm), label: x.label })), { fromZero, empty: "No runs in this time." });
   countSummary();
 }
 /* The four numbers count up as they appear and at each change of
@@ -1272,7 +1326,7 @@ part("#summary-svg", () => {
   pv("progress", m.speedChange == null ? (m.speed == null ? "" : sp(m.speed)) : Math.abs(m.speedChange) < 0.5 ? "No change" : `${m.speedChange > 0 ? "Up" : "Down"} ${sp(Math.abs(m.speedChange))}`);
   pv("keys-and-fingers", slow.length ? `Slowest: ${slow.map((r) => keyName(r.ch)).join(", ")}` : "");
   const missed = Object.keys(profile.missedWords || {}).length;
-  pv("letters-and-words", missed ? `${missed.toLocaleString("en-US")} missed ${missed === 1 ? "word" : "words"}` : "");
+  pv("letters-and-words", !missed ? "" : missed >= MISSED_WORDS_CAP ? `Your ${MISSED_WORDS_CAP.toLocaleString("en-US")} most-missed words` : `${missed.toLocaleString("en-US")} missed ${missed === 1 ? "word" : "words"}`);
   const best = Number(lifetimeBest(profile).wpm) || 0;
   pv("runs-and-bests", best > 0 ? `Best: ${sp(best)}` : "");
   const rounds = gameRounds(profile);

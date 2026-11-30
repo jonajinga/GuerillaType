@@ -12,15 +12,11 @@ import { icon } from "../util/icons.js";
 import { CURVE_MINUTES, speedByLength, longRuns, minutesName, curvePreview } from "../engine/endurance-analysis.js";
 import { lengthName } from "../pages/endurance-run.js";
 
-const DAY = 86400000;
+import { rangeStart, rangeCut, capNote } from "./kept-range.js";
+
 const LIST = 20;
-/* The first moment of a range, as the summary counts it: today and the
-   days before it. */
-function rangeStart(range, now = new Date()) {
-  if (range === "all") return -Infinity;
-  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
-  return end - Number(range) * DAY;
-}
+/* The first moment of a range is the summary's: today and the days
+   before it, counted back by calendar days (stats/kept-range.js). */
 const dateText = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
 /* The curve, drawn at the width of its box. Speeds come in the
@@ -57,6 +53,9 @@ export function mountEndurance({ root = document, profile, sp, spv, fromZero = t
 
   function paint() {
     const from = rangeStart(range);
+    /* A range that reaches past the runs kept says so (release 242). */
+    const cap = root.querySelector('[data-cap-note="endurance-report"]');
+    if (cap) { const cut = rangeCut(profile, from); cap.textContent = cut ? capNote(profile) : ""; cap.hidden = !cut; }
     const points = speedByLength(sessions, from);
     drawCurve($("endurance-curve-svg"), points, (w) => Number(spv(w)) || 0, fromZero);
     const rows = $("endurance-curve-rows");

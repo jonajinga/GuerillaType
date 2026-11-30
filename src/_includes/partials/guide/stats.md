@@ -4,7 +4,9 @@ The [stats page](/stats/) opens on a summary: four large numbers, your average s
 
 Each report's name shows one figure from it. On a phone the names stand under the summary, two to a row; a report opens over the summary, and **Stats**, at its top, goes back. On a wide screen the reports are listed on the left, and the one you are reading is marked.
 
-**Week**, **Month**, **Year** and **All time**, above the numbers, choose the time they cover: a week is today and the six days before it, a month the last 30 days, and a year the last 365. The line under your speed compares it with the same length of time before. The chart draws your speed by day for a week or a month, by week for a year, and for all time by whichever fits the runs kept. Your streak is the same whichever you choose. The choice changes the summary only; a report with a choice of its own has the same four, and keeps its own.
+**7 days**, **30 days**, **12 months** and **All time**, above the numbers, choose the time they cover: 7 days is today and the six days before it, 30 days and 12 months the same back by 30 and 365 days, counted on the calendar so a change of the clocks moves no day in or out. The line under your speed compares it with the same length of time before, once each has 5 runs; the change in accuracy is in points. The chart draws your speed by day for 7 or 30 days, by week for 12 months, and for all time by whichever fits your runs, each day, week or month in its place, with a gap where you typed nothing. Your streak is the same whichever you choose. The choice changes the summary only; a report with a choice of its own has the same four, and keeps its own.
+
+Stats keeps your last {{ site.sessionsCap | num }} runs in full. Each day also keeps the sum of its runs' speed and accuracy, so the summary and Progress average your runs past those {{ site.sessionsCap | num }}. Days typed before these sums were kept, and before the runs kept, count toward your time and runs but not your speed. A time that reaches back to them says "From your last {{ site.sessionsCap | num }} runs.", and a report that reads each run says the same when its time reaches back past the runs kept. A comparison whose earlier time is not all kept is left out.
 
 **Print stats**, under the reports, prints the summary and every report, or saves them as a PDF, with a cover page.
 
@@ -28,7 +30,7 @@ A run keeps its wrong keys from this report's first day on, so runs typed before
 
 <details class="article-more"><summary>How habits are worked out</summary>
 
-Your average speed by the hour and by the day of the week, from your device's clock, with the fastest named once it has 3 runs and another hour or day to compare with. **Through a sitting** takes runs less than 10 minutes apart as one sitting, and draws your average speed at each run of a sitting, the first eight, once 3 sittings reach it.
+Your average speed by the hour and by the day of the week, from your device's clock. The fastest hour is named once it has 10 runs and is at least 1 wpm faster than the next hour with as many; until then the report says there is no clear fastest hour yet. The fastest day is named once it has 3 runs and another day to compare with. **Through a sitting** takes runs less than 10 minutes apart as one sitting, and draws your average speed at each run of a sitting, the first eight, once 3 sittings reach it.
 
 </details>
 
@@ -47,7 +49,7 @@ Your runs, their count, average speed and accuracy, grouped by **Mode** (dictati
 
 People like you shows how typists who started at a speed went on over their first five weeks. A group is everyone whose first week averaged within the same 10 wpm, such as 30 to 39 wpm, and its line is the middle speed of the group in each week, counted from each person's first run. It comes from the synced profiles of people with an account, and I work it out once a day.
 
-Every group shows, however small, so a line may come from one typist; it never names anyone. A starting speed nobody has begun at has no chart. **Started at** chooses the group, and opens on your own. Your own line is dashed, drawn in your browser from your own runs, and **Show my line** hides it; nobody else sees it. Anyone can open the page and choose a group.
+Every group shows, however small, so a line may come from one typist; it never names anyone. A week's middle speed is of the typists who reached that week, so a later week may come from fewer, and the line says "up to" the group's number when it does. A starting speed nobody has begun at has no chart. **Started at** chooses the group, and opens on your own. Your own line is dashed, drawn in your browser from your own runs, and **Show my line** hides it; nobody else sees it. Anyone can open the page and choose a group.
 
 </details>
 
@@ -82,11 +84,11 @@ A first or last line and a dialogue passage count toward the book they come from
 
 ### Lifetime tiles
 
-Under Runs and bests, Totals: runs completed, best speed and average accuracy. Best speed counts only tests that could set a personal best. Your streak is on the summary, with the longest you have had.
+Under Runs and bests, Totals: runs, best speed, your accuracy over your last 30 runs, to one decimal as in Accuracy, and the days you practiced in all. Best speed counts only tests that could set a personal best. Your streak is on the summary, with the longest you have had.
 
 ### This month
 
-In Progress. Your average speed and accuracy over the runs of this month, the time and words you typed, and the days you practiced, each with last month's under it.
+In Progress, under the name of the month. Your average speed and accuracy over the runs of this calendar month, the time and words you typed, and the days you practiced, each with last month's under it. The summary's **30 days** is the last 30 days instead, whatever the month.
 
 Months follow your own calendar, and a word is five characters, as in wpm. A flagged run enters none of these.
 
@@ -96,7 +98,7 @@ Months follow your own calendar, and a word is five characters, as in wpm. A fla
 
 In Progress, from your recent runs that counted. A best accuracy says little once one run is perfect. Stats shows how you type from run to run instead.
 
-- **Average accuracy** is the mean of your last 30 counted runs, with its change from the 30 before.
+- **Average accuracy** is the mean of your last 30 counted runs, or of all of them before you have 30, with its change from the 30 before. The note beside the heading says how many runs it is.
 - **Clean runs** is the share of those runs with no error left in the text.
 - **Errors per 1,000 keys** counts every mistake, corrected or not, over those runs and over every run kept.
 - **Accuracy at speed** compares your runs at or above your median speed with the slower ones. It shows whether going faster costs you accuracy.
@@ -119,9 +121,9 @@ In Progress. Today's count against your daily goal, with a bar, when you have se
 
 ### Daily activity grid
 
-Activity, in Progress, is a calendar of one month. The darker the day, the more you typed.
+Activity, in Progress, is a calendar of one month. The darker the day, the more you typed. The note beside it counts the days you practiced in the month shown; Totals has the days of all time.
 
-The arrows move a month back or forward. Choose a day to see its runs and an hourly strip of when you typed.
+The arrows move a month back or forward. Choose a day to see its runs and an hourly strip of when you typed. A flagged run is listed, marked, and left out of the day's figures. A day from before your last {{ site.sessionsCap | num }} runs says its runs are no longer kept in detail.
 
 From the keyboard, Tab reaches the calendar once. The arrow keys move a day (left and right) or a week (up and down). Home and End go to the first and last day of the month. Enter opens the day.
 
@@ -133,7 +135,7 @@ A flagged run (over {{ site.flagWpm }} wpm) is left out. The note under the char
 
 ### Progress over time
 
-**Day**, **Week** and **Month**, in Speed, draw the average speed of your runs in each period, from the runs the profile keeps. A ring marks a period in which a test set a new personal best. **Show as a table** gives each period's runs, speed and accuracy.
+**Day**, **Week** and **Month**, in Speed, draw the average speed of your runs in each of the last 30 days, 26 weeks or 24 months, from your first period with a run if that is later. Every period has its place, so a gap in the line is time you did not type, and the note says how many periods the chart spans. A ring marks a period in which a test set a new personal best. **Show as a table** gives each period with runs: its runs, speed and accuracy.
 
 <h3 id="lesson-trends-in-stats">Lesson trends</h3>
 
@@ -175,7 +177,7 @@ The counts are recent, not lifetime: the model keeps about the last 100 samples 
 
 <h3 id="missed-words-in-stats">Missed words</h3>
 
-The words you mistype most, weighted by how often and how recently you missed them, newest first. **Practice these** starts a 25-word test from them, and **Clear** empties the list. The "My missed words" word list draws from it.
+The words you mistype most, by a score of how often and how recently you missed them, the highest first. The list keeps up to {{ site.missedWordsCap | num }}; once it is full it names them your {{ site.missedWordsCap | num }} most-missed words. **Practice these** starts a 25-word test from them, and **Clear** empties the list. The "My missed words" word list draws from it.
 
 <h3 id="personal-bests-in-stats">Personal bests</h3>
 
@@ -195,7 +197,7 @@ Under Details you will find a chart of each word's speed, and then each word tin
 
 <h3 id="timeline-of-records-in-stats">Timeline of records</h3>
 
-Each new personal best among the runs the profile keeps, in the order you set it, and each achievement on the day you earned it, newest first.
+Each new personal best among the runs the profile keeps, in the order you set it, and each achievement on the day you earned it, newest first. A best whose run is no longer kept still counts, so a slower run after it is not called a new best.
 
 <h3 id="history-in-stats">History</h3>
 
@@ -215,6 +217,6 @@ Your last 60 runs, each with its mode, length, speed, accuracy and Share. For a 
 
 ### Games and achievements
 
-Games shows, for each game and mode, your best score, the rounds you kept, your wins and when you last played. Games keep their own bests and add nothing to your level or XP.
+Games shows, for each game and mode, your best score, the rounds you kept, your wins and when you last played. A game or mode no longer offered is listed last, under **Retired**, so the rounds in the table add up to the count on the Games row. Games keep their own bests and add nothing to your level or XP.
 
 A profile can earn {{ achievementCatalog.count | num }} achievements, in {{ achievementCatalog.groups }} groups. Each asks for something you type or play: a speed, an accuracy, a number of runs, days or hours, a lesson, a challenge, a book, a mode, or a game. One you earn is yours for good, and what your profile already holds counts at your next run or round. Achievements shows how many you have earned, then **Next up**: the three goals you are nearest, each with a bar. Under them is a row for each group. A row shows a few of its badges and opens the whole group, with what each badge asks for and the day you earned it. An earned badge is brass; one you have not earned is gray.

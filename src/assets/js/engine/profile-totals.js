@@ -198,12 +198,17 @@ export function answerOf(rows) {
   for (const b of [...bands.keys()].sort((x, y) => x - y)) {
     const members = bands.get(b);
     const people = new Set(members.map((r) => r.user)).size;
+    /* Each week's middle speed is of the members who reached that week,
+       so a later week may stand on fewer; `n` says how many typists each
+       week's figure is from (release 242). */
+    const n = [];
     const weeks = Array.from({ length: WEEKS }, (_, k) => {
       const reached = members.filter((r) => r.facts.weeks[k] != null);
+      n.push(new Set(reached.map((r) => r.user)).size);
       if (!reached.length) return null;
       return median(reached.map((r) => r.facts.weeks[k]));
     });
-    groups.push({ from: b, to: b === TOP_BAND ? null : b + BAND - 1, people, weeks });
+    groups.push({ from: b, to: b === TOP_BAND ? null : b + BAND - 1, people, weeks, n });
   }
   return {
     people: everyone,

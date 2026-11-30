@@ -1,4 +1,4 @@
-import { FLAG_WPM, WORKS_LONG_CAP, WORKS_SHORT_CAP } from "../assets/js/engine/limits.js";
+import { FLAG_WPM, WORKS_LONG_CAP, WORKS_SHORT_CAP, SESSIONS_CAP, MISSED_WORDS_CAP } from "../assets/js/engine/limits.js";
 export default {
   title: "GuerillaType",
   shortTitle: "GuerillaType",
@@ -39,6 +39,10 @@ export default {
      the guide names both. */
   worksLongCap: WORKS_LONG_CAP,
   worksShortCap: WORKS_SHORT_CAP,
+  /* The runs a profile keeps in full, and the missed words it keeps
+     (engine/limits.js): the guide names both (release 242). */
+  sessionsCap: SESSIONS_CAP,
+  missedWordsCap: MISSED_WORDS_CAP,
   /* The owner's handle on the site (22 November 2026): a generated
      handle, never a name, which the owner asked to show. The Dead Drop
      says "Send a note to <handle>." with it, and "Send a note to me."
