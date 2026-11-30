@@ -797,7 +797,10 @@ try {
     await o.route(`${MSG_API}/**`, so.handle);
     await onDesk(o);
     await o.waitForFunction(() => document.querySelectorAll("#desk-today-list a.desk-row").length >= 1, null, { timeout: 8000 }).catch(() => {});
-    chk((await o.$$eval("#desk-today-list a.desk-row", (as) => as.map((a) => a.getAttribute("href")))).join() === "#today/msgAAAAAAAA1", "a service that does not say which posts have a response shows no post under Needs you");
+    /* Posts only: the planner's coming days show here too once the
+       machine's clock nears the stand-in's December dates. */
+    const oldRows = (await o.$$eval("#desk-today-list a.desk-row", (as) => as.map((a) => a.getAttribute("href")).filter((h) => h.startsWith("#today/")))).join();
+    chk(oldRows === "#today/msgAAAAAAAA1", "a service that does not say which posts have a response shows no post under Needs you", oldRows);
     await o.goto(BASE + "/desk/#stats", { waitUntil: "load" });
     await o.waitForFunction(() => document.getElementById("desk-ins-accounts") && document.getElementById("desk-ins-accounts").textContent !== "", null, { timeout: 8000 }).catch(() => {});
     const vis = await o.evaluate(`[...document.querySelectorAll("#desk-stats-view > section[id^=desk-s-]")].filter((e) => !e.hidden).map((e) => e.id)`);
