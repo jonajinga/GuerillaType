@@ -53,7 +53,7 @@ import { DIALOGUE_CHOICES, dialogueById, randomDialogue, dialogueBucket, dialogu
 /* Dictionary mode (release 90): an entry of Webster's Revised
    Unabridged Dictionary (1913), with today's word and the missed words
    that come back on a schedule kept on this device. */
-import { DICTIONARY_CHOICES, DICTIONARY_CREDIT, REVIEW_DAYS, REVIEW_ACCURACY, dictionaryById, randomDictionary, wordOfTheDay, dictionaryBucket, dictionaryLine, dueReviews, recordReview } from "../engine/dictionary.js";
+import { DICTIONARY_CHOICES, DICTIONARY_CREDIT, REVIEW_DAYS, REVIEW_ACCURACY, dictionaryById, randomDictionary, wordOfTheDay, dictionaryBucket, dictionaryLine, dueReviews, recordReview, azAfter } from "../engine/dictionary.js";
 import { entriesOf, nextInCollection, readPlaying } from "../engine/collection-items.js";
 import { loadLinks, linksNow, authorLinksHtml, workLinkHtml, linkText, sourceHref as linkHref } from "../util/work-links.js";
 import { markIsCurrent } from "../engine/stale-marks.js";
@@ -4611,27 +4611,26 @@ function getAutoAdvanceAction(result) {
   return { kind: "restart" };
 }
 
-/* The dictionary, A to Z (release 233): the entry after `id` in the
-   alphabetical order of /library/dictionary/ (lib/dictionary-az.js
-   writes /data/dictionary/az/<letter>.json, each letter's ids in
-   order), in the view the page showed: all, your favorites, the ones
-   typed, or the ones not yet typed. On into the next letter at a
-   letter's end; { last: true } after the last; null when the order
-   did not load or no longer holds the entry. */
-const AZ_LETTERS = "abcdefghijklmnopqrstuvwxyz";
-const azIds = new Map();
-function azLetterIds(l) {
-  if (!azIds.has(l)) {
-    const p = fetch(`/data/dictionary/az/${l}.json`, { cache: "default" }).then((r) => {
-      /* A letter with no entries (X) has no file. */
-      if (r.status === 404 || (r.ok && !/json/.test(r.headers.get("content-type") || ""))) return [];
-      if (!r.ok) throw new Error(`az/${l}.json: HTTP ${r.status}`);
+/* The dictionary, A to Z (release 233; the whole dictionary since
+   release 236): the sense after `id` in the alphabetical order of
+   /library/dictionary/ (engine/dictionary.js, azAfter, reading the
+   files lib/dictionary-az.js writes), in the view the page showed: all,
+   your favorites, the ones typed, or the ones not yet typed. On into the
+   next letter at a letter's end; { last: true } after the last; null
+   when the order did not load or no longer holds the sense. */
+const azFiles = new Map();
+function azFile(name) {
+  if (!azFiles.has(name)) {
+    const p = fetch(`/data/dictionary/az/${name}.json`, { cache: "default" }).then((r) => {
+      /* A letter with no entries has no file. */
+      if (r.status === 404 || (r.ok && !/json/.test(r.headers.get("content-type") || ""))) return null;
+      if (!r.ok) throw new Error(`az/${name}.json: HTTP ${r.status}`);
       return r.json();
     });
-    p.catch(() => azIds.delete(l));
-    azIds.set(l, p);
+    p.catch(() => azFiles.delete(name));
+    azFiles.set(name, p);
   }
-  return azIds.get(l);
+  return azFiles.get(name);
 }
 const dictionaryView = () => { const v = params.get("view"); return v === "fav" || v === "typed" || v === "todo" ? v : "all"; };
 async function dictionaryAfter(id, view) {
@@ -4643,21 +4642,7 @@ async function dictionaryAfter(id, view) {
     keep = new Set(itemFavoritesOf(prof).filter((f) => f.id.startsWith("dictionary:")).map((f) => f.id.slice(11)));
   } else if (view === "typed") keep = new Set(Object.keys(typed));
   const shows = (x) => x !== id && (keep ? keep.has(x) : view === "todo" ? !typed[x] : true);
-  const first = AZ_LETTERS.indexOf(id[0]);
-  if (first < 0) return null;
-  for (let i = first; i < AZ_LETTERS.length; i++) {
-    const l = AZ_LETTERS[i];
-    if (keep && i > first && ![...keep].some((x) => x[0] === l)) continue;
-    const ids = await azLetterIds(l);
-    if (!Array.isArray(ids)) return null;
-    let k = 0;
-    if (i === first) {
-      k = ids.indexOf(id) + 1;
-      if (!k) return null;
-    }
-    for (; k < ids.length; k++) if (shows(ids[k])) return { id: ids[k], word: ids[k].replace(/-\d+$/, "") };
-  }
-  return { last: true };
+  return azAfter(id, { shows, keep, get: azFile });
 }
 const dictionaryNextUrl = (id) => `/practice/?mode=dictionary&wid=${encodeURIComponent(id)}&from=dictionary${dictionaryView() === "all" ? "" : `&view=${dictionaryView()}`}`;
 

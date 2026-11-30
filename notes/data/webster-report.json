@@ -7,33 +7,61 @@
   "bytes": 28936640
  },
  "modernCheck": {
-  "standardEbooks": 1552,
+  "standardEbooks": 1558,
   "minBooks": 3,
-  "britishSpellings": 1220
+  "britishSpellings": 1219
  },
  "entriesRead": 113298,
- "headwords": 75875,
- "kept": 30780,
- "heldBackByFilter": 214,
- "heldBackByTerms": 168,
- "skipListed": 85,
- "skipList": 85,
+ "headwords": 98347,
+ "dictionary": {
+  "rule": "every headword and every sense of the source, but what the word filter holds back, cross-references, and senses a key cannot type or the transcription broke (the skip list's three entries among them)",
+  "entries": 105402,
+  "headwords": 91208,
+  "senses": 148314,
+  "today": 30780,
+  "lengths": {
+   "short": 60120,
+   "medium": 57047,
+   "long": 31147
+  },
+  "drawable": 143317,
+  "shards": 256,
+  "bytes": 17727314
+ },
+ "before236": {
+  "kept": 30780,
+  "sameRuleNow": 30880,
+  "leftOut": {
+   "headword not modern": 71647,
+   "headword not one word": 3255,
+   "only old senses": 2432,
+   "no part of speech": 1785,
+   "definition word too long": 853,
+   "cross-reference": 448,
+   "definition short": 446,
+   "definition long": 356,
+   "definition start": 261,
+   "no sense": 181,
+   "definition untypeable": 139,
+   "definition end": 113,
+   "definition marks": 59,
+   "definition broken": 48,
+   "definition parens": 10
+  }
+ },
+ "heldBackByFilter": 744,
+ "skipListed": 3,
+ "skipList": 3,
  "leftOut": {
-  "headword not modern": 71668,
-  "headword not one word": 3255,
-  "only old senses": 2432,
-  "no part of speech": 1785,
-  "definition word too long": 853,
-  "cross-reference": 447,
-  "definition short": 445,
-  "definition long": 356,
-  "definition start": 261,
-  "no sense": 181,
-  "definition untypeable": 139,
-  "definition end": 112,
-  "definition marks": 59,
-  "definition broken": 48,
-  "definition parens": 10
+  "cross-reference": 6198,
+  "definition untypeable": 1514,
+  "definition broken": 830,
+  "definition on the word filter": 615,
+  "definition print marks": 558,
+  "headword on the word filter": 129,
+  "sense empty": 6,
+  "entry broken in the file (skip list)": 3,
+  "no sense the reader finds": 2
  },
  "lists": {
   "en-uncommon": 9640,
@@ -110,81 +138,249 @@
  "heldBack": {
   "filter": [
    {
-    "id": "abbey",
+    "id": "abbey-s1",
     "words": [
      "sex"
     ]
    },
    {
-    "id": "abolitionist",
+    "id": "abolitionist-s1",
     "words": [
      "negro"
     ]
    },
    {
-    "id": "accelerate",
+    "id": "abuse-2-s5",
+    "words": [
+     "rape"
+    ]
+   },
+   {
+    "id": "acanthopterygii-s1",
+    "words": [
+     "anal"
+    ]
+   },
+   {
+    "id": "accelerate-s1",
     "words": [
      "retard"
     ]
    },
    {
-    "id": "adolescence",
+    "id": "access-s3",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "acupuncture-s1",
+    "words": [
+     "prick"
+    ]
+   },
+   {
+    "id": "adelocodonic-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "adolescence-s1",
     "words": [
      "sex"
     ]
    },
    {
-    "id": "adulterer",
+    "id": "adulterer-s1",
     "words": [
      "sexual"
     ]
    },
    {
-    "id": "adultery",
+    "id": "adultery-s1",
     "words": [
      "sexual"
     ]
    },
    {
-    "id": "albino",
+    "id": "affiliation-s2",
+    "words": [
+     "bastard"
+    ]
+   },
+   {
+    "id": "affinity-s6",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "africanize-s1",
+    "words": [
+     "negroes"
+    ]
+   },
+   {
+    "id": "agamic-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "agamogenetic-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "agamous-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "air-cock",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "albino-s1",
     "words": [
      "negro"
     ]
    },
    {
-    "id": "altar",
+    "id": "alectryomancy-s1",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "altar-s1",
     "words": [
      "erection"
     ]
    },
    {
-    "id": "amatory",
+    "id": "alula-s1",
+    "words": [
+     "bastard"
+    ]
+   },
+   {
+    "id": "amativeness-s1",
     "words": [
      "sexual"
     ]
    },
    {
-    "id": "amorous",
+    "id": "amatory-s1",
     "words": [
      "sexual"
     ]
    },
    {
-    "id": "amorousness",
+    "id": "amorous-s1",
     "words": [
      "sexual"
     ]
    },
    {
-    "id": "annoy",
+    "id": "amorousness-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "amorpha-s1",
+    "words": [
+     "bastard"
+    ]
+   },
+   {
+    "id": "amphigamous-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "amphigenesis-s1",
+    "words": [
+     "Sexual"
+    ]
+   },
+   {
+    "id": "amphigonic-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "amphigony-s1",
+    "words": [
+     "Sexual"
+    ]
+   },
+   {
+    "id": "anal",
+    "words": [
+     "anal"
+    ]
+   },
+   {
+    "id": "anaphrodisia-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "anisospore-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "annoy-s1",
     "words": [
      "molest"
     ]
    },
    {
-    "id": "antiseptic-2",
+    "id": "antiseptic-2-s1",
     "words": [
      "retards"
+    ]
+   },
+   {
+    "id": "anus",
+    "words": [
+     "anus"
+    ]
+   },
+   {
+    "id": "aphyllous-s1",
+    "words": [
+     "rape"
+    ]
+   },
+   {
+    "id": "aprocta-s1",
+    "words": [
+     "anal"
+    ]
+   },
+   {
+    "id": "aproctous-s1",
+    "words": [
+     "anal"
+    ]
+   },
+   {
+    "id": "areola-s2",
+    "words": [
+     "nipple"
     ]
    },
    {
@@ -194,7 +390,19 @@
     ]
    },
    {
-    "id": "asinine",
+    "id": "asexual-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "asexually-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "asinine-s1",
     "words": [
      "ass"
     ]
@@ -206,21 +414,63 @@
     ]
    },
    {
-    "id": "assail",
+    "id": "assail-s1",
     "words": [
      "molest"
     ]
    },
    {
-    "id": "babe",
+    "id": "assiento-s1",
+    "words": [
+     "negro"
+    ]
+   },
+   {
+    "id": "assish-s1",
+    "words": [
+     "ass"
+    ]
+   },
+   {
+    "id": "babe-s1",
     "words": [
      "sex"
     ]
    },
    {
-    "id": "baby",
+    "id": "baby-s1",
     "words": [
      "sex"
+    ]
+   },
+   {
+    "id": "bacchanal-2-s4",
+    "words": [
+     "orgy"
+    ]
+   },
+   {
+    "id": "bacchanalia-s1",
+    "words": [
+     "orgy"
+    ]
+   },
+   {
+    "id": "balaam-s1",
+    "words": [
+     "ass"
+    ]
+   },
+   {
+    "id": "base-s4",
+    "words": [
+     "bastard"
+    ]
+   },
+   {
+    "id": "bastard",
+    "words": [
+     "bastard"
     ]
    },
    {
@@ -230,9 +480,45 @@
     ]
    },
    {
-    "id": "bastardy",
+    "id": "bastard-3",
     "words": [
      "bastard"
+    ]
+   },
+   {
+    "id": "bastardism-s1",
+    "words": [
+     "bastard"
+    ]
+   },
+   {
+    "id": "bastardize-s1",
+    "words": [
+     "bastard"
+    ]
+   },
+   {
+    "id": "bastardly-s2",
+    "words": [
+     "bastard"
+    ]
+   },
+   {
+    "id": "bastardy-s1",
+    "words": [
+     "bastard"
+    ]
+   },
+   {
+    "id": "bastardy-s2",
+    "words": [
+     "bastard"
+    ]
+   },
+   {
+    "id": "belate-s1",
+    "words": [
+     "retard"
     ]
    },
    {
@@ -242,15 +528,51 @@
     ]
    },
    {
+    "id": "bewhore-s1",
+    "words": [
+     "whore"
+    ]
+   },
+   {
+    "id": "bewhore-s2",
+    "words": [
+     "whore"
+    ]
+   },
+   {
+    "id": "bibcock-s1",
+    "words": [
+     "cock"
+    ]
+   },
+   {
     "id": "bitch",
     "words": [
      "bitch"
     ]
    },
    {
-    "id": "blackamoor",
+    "id": "black-3-s3",
     "words": [
      "negro"
+    ]
+   },
+   {
+    "id": "blackamoor-s1",
+    "words": [
+     "negro"
+    ]
+   },
+   {
+    "id": "blackbirding-s1",
+    "words": [
+     "negroes"
+    ]
+   },
+   {
+    "id": "blow-off-s2",
+    "words": [
+     "cock"
     ]
    },
    {
@@ -260,75 +582,261 @@
     ]
    },
    {
-    "id": "bondwoman",
+    "id": "bondwoman-s1",
     "words": [
      "bondage"
     ]
    },
    {
-    "id": "bray-2",
+    "id": "booted-s2",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "brach-s1",
+    "words": [
+     "bitch"
+    ]
+   },
+   {
+    "id": "brassica-s1",
+    "words": [
+     "rape"
+    ]
+   },
+   {
+    "id": "bray-2-s1",
     "words": [
      "ass"
     ]
    },
    {
-    "id": "bray-4",
+    "id": "bray-4-s1",
     "words": [
      "ass"
     ]
    },
    {
-    "id": "bull-3",
+    "id": "brayer-2-s1",
+    "words": [
+     "ass"
+    ]
+   },
+   {
+    "id": "broom-rape",
+    "words": [
+     "rape"
+    ]
+   },
+   {
+    "id": "buck-3-s3",
+    "words": [
+     "negro"
+    ]
+   },
+   {
+    "id": "buckra-s1",
+    "words": [
+     "negroes"
+    ]
+   },
+   {
+    "id": "bugger",
+    "words": [
+     "bugger"
+    ]
+   },
+   {
+    "id": "buggery-s1",
     "words": [
      "sexual"
     ]
    },
    {
-    "id": "capon",
+    "id": "bull-3-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "bull-brier-s1",
+    "words": [
+     "negroes"
+    ]
+   },
+   {
+    "id": "bulldoze-s1",
+    "words": [
+     "negro"
+    ]
+   },
+   {
+    "id": "by-blow-s2",
+    "words": [
+     "bastard"
+    ]
+   },
+   {
+    "id": "calamus-s3",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "canker-s4",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "capercailzie-s1",
     "words": [
      "cock"
     ]
    },
    {
-    "id": "captive",
+    "id": "capon-s1",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "captive-s1",
     "words": [
      "bondage"
     ]
    },
    {
-    "id": "captive-2",
+    "id": "captive-2-s1",
     "words": [
      "bondage"
     ]
    },
    {
-    "id": "cattle",
+    "id": "captive-2-s3",
+    "words": [
+     "bondage"
+    ]
+   },
+   {
+    "id": "captivity-s2",
+    "words": [
+     "bondage"
+    ]
+   },
+   {
+    "id": "castoreum-s1",
+    "words": [
+     "anus"
+    ]
+   },
+   {
+    "id": "castrate-s1",
+    "words": [
+     "testicles"
+    ]
+   },
+   {
+    "id": "cataphracted-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "cattle-s1",
     "words": [
      "asses"
     ]
    },
    {
-    "id": "chap",
+    "id": "cenogamy-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "cerastes-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "ceratospongiae-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "cerebropathy-s1",
+    "words": [
+     "fag"
+    ]
+   },
+   {
+    "id": "chanticleer-s1",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "chap-s1",
     "words": [
      "chinks"
     ]
    },
    {
-    "id": "chap-3",
+    "id": "chap-3-s1",
     "words": [
      "chink"
     ]
    },
    {
-    "id": "chaste",
+    "id": "chaste-s1",
     "words": [
      "sexual"
     ]
    },
    {
-    "id": "chastity",
+    "id": "chastity-s1",
     "words": [
      "sexual"
+    ]
+   },
+   {
+    "id": "check-2-s6",
+    "words": [
+     "chinks"
+    ]
+   },
+   {
+    "id": "chestnut-s5",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "child-s5",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "chinaman",
+    "words": [
+     "chinaman"
+    ]
+   },
+   {
+    "id": "chinch-s2",
+    "words": [
+     "chink"
+    ]
+   },
+   {
+    "id": "chine-s1",
+    "words": [
+     "chink"
     ]
    },
    {
@@ -368,15 +876,52 @@
     ]
    },
    {
-    "id": "cirque",
+    "id": "chinky-s1",
+    "words": [
+     "chinks"
+    ]
+   },
+   {
+    "id": "chinse-s1",
+    "words": [
+     "chinks"
+    ]
+   },
+   {
+    "id": "chitin-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "chordee-s1",
+    "words": [
+     "erection",
+     "penis"
+    ]
+   },
+   {
+    "id": "cirque-s1",
     "words": [
      "erection"
     ]
    },
    {
-    "id": "civet",
+    "id": "citizen-s3",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "civet-s1",
     "words": [
      "anal"
+    ]
+   },
+   {
+    "id": "clitoris",
+    "words": [
+     "clitoris"
     ]
    },
    {
@@ -430,12 +975,17 @@
    {
     "id": "cock-9",
     "words": [
-     "cock",
-     "cocks"
+     "cock"
     ]
    },
    {
     "id": "cock-10",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "cock-11",
     "words": [
      "cock"
     ]
@@ -447,67 +997,296 @@
     ]
    },
    {
-    "id": "cockerel",
+    "id": "cock-brained",
+    "words": [
+     "cock-brained"
+    ]
+   },
+   {
+    "id": "cockerel-s1",
     "words": [
      "cock"
     ]
    },
    {
-    "id": "concupiscence",
+    "id": "cock-paddle",
+    "words": [
+     "cock-paddle"
+    ]
+   },
+   {
+    "id": "cock-padle",
+    "words": [
+     "cock-padle"
+    ]
+   },
+   {
+    "id": "coenogamy-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "coffle-s1",
+    "words": [
+     "negro"
+    ]
+   },
+   {
+    "id": "cohabitation-s2",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "coilon-s1",
+    "words": [
+     "testicle"
+    ]
+   },
+   {
+    "id": "coition-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "cole-s1",
+    "words": [
+     "rape"
+    ]
+   },
+   {
+    "id": "coleoptera-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "coleseed-s1",
+    "words": [
+     "rape"
+    ]
+   },
+   {
+    "id": "colored-s4",
+    "words": [
+     "negroes",
+     "negro"
+    ]
+   },
+   {
+    "id": "colza-s1",
+    "words": [
+     "rape"
+    ]
+   },
+   {
+    "id": "com-s1",
+    "words": [
+     "cum"
+    ]
+   },
+   {
+    "id": "comb-s4",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "commerce-s3",
     "words": [
      "Sexual"
     ]
    },
    {
-    "id": "congress",
+    "id": "company-3-s3",
     "words": [
      "sexual"
     ]
    },
    {
-    "id": "conjugate-4",
+    "id": "compress-s2",
+    "words": [
+     "sexually"
+    ]
+   },
+   {
+    "id": "concupiscence-s1",
+    "words": [
+     "Sexual"
+    ]
+   },
+   {
+    "id": "concupiscent-s1",
     "words": [
      "sexual"
     ]
    },
    {
-    "id": "construction",
+    "id": "congress-s3",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "congression-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "conjugality-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "conjugate-4-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "conjugation-s4",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "construction-s1",
     "words": [
      "erection"
     ]
    },
    {
-    "id": "contemplative-2",
+    "id": "contemplative-2-s1",
     "words": [
      "sex"
     ]
    },
    {
-    "id": "coupling",
+    "id": "continence-s2",
     "words": [
      "sexual"
     ]
    },
    {
-    "id": "crack-2",
+    "id": "continent-s3",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "contraband-s3",
+    "words": [
+     "negro"
+    ]
+   },
+   {
+    "id": "conversation-s5",
+    "words": [
+     "Sexual"
+    ]
+   },
+   {
+    "id": "coolie",
+    "words": [
+     "coolie"
+    ]
+   },
+   {
+    "id": "coon",
+    "words": [
+     "coon"
+    ]
+   },
+   {
+    "id": "copulate-2-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "copulation-s2",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "copulatory-s2",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "copy-s7",
+    "words": [
+     "Bastard"
+    ]
+   },
+   {
+    "id": "corallum-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "corneocalcareous-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "corneocalcareous-s2",
+    "words": [
+     "Horny"
+    ]
+   },
+   {
+    "id": "corneous-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "cornified-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "coupling-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "coxcomb-s1",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "crack-2-s1",
     "words": [
      "chinks"
     ]
    },
    {
-    "id": "crack-3",
+    "id": "crack-3-s1",
     "words": [
      "chink"
     ]
    },
    {
-    "id": "crannied",
+    "id": "crannied-s1",
     "words": [
      "chinks"
     ]
    },
    {
-    "id": "cranny",
+    "id": "cranny-s1",
     "words": [
      "chink"
     ]
@@ -519,15 +1298,45 @@
     ]
    },
    {
-    "id": "crest",
+    "id": "crap-shooting",
+    "words": [
+     "crap"
+    ]
+   },
+   {
+    "id": "cremaster-s1",
+    "words": [
+     "testicle"
+    ]
+   },
+   {
+    "id": "crest-s1",
     "words": [
      "cock"
     ]
    },
    {
-    "id": "crow",
+    "id": "crow-s1",
     "words": [
      "cock"
+    ]
+   },
+   {
+    "id": "crow-2-s3",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "cuddy-s1",
+    "words": [
+     "ass"
+    ]
+   },
+   {
+    "id": "cuffy-s1",
+    "words": [
+     "negro"
     ]
    },
    {
@@ -537,9 +1346,153 @@
     ]
    },
    {
-    "id": "donkey",
+    "id": "dally-s2",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "dandy-cock",
+    "words": [
+     "dandy-cock"
+    ]
+   },
+   {
+    "id": "darky-s1",
+    "words": [
+     "negro"
+    ]
+   },
+   {
+    "id": "dartos-s1",
+    "words": [
+     "scrotum"
+    ]
+   },
+   {
+    "id": "datiscin-s1",
+    "words": [
+     "bastard"
+    ]
+   },
+   {
+    "id": "deaden-s2",
+    "words": [
+     "retard"
+    ]
+   },
+   {
+    "id": "deerberry-s1",
+    "words": [
+     "squaw"
+    ]
+   },
+   {
+    "id": "delay-2-s2",
+    "words": [
+     "retard"
+    ]
+   },
+   {
+    "id": "dertrotheca-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "deuterozooid-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "dichromatic-s2",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "dicynodont-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "digenous-s1",
+    "words": [
+     "Sexually"
+    ]
+   },
+   {
+    "id": "dight-s2",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "dildo",
+    "words": [
+     "dildo"
+    ]
+   },
+   {
+    "id": "dildo-2",
+    "words": [
+     "dildo"
+    ]
+   },
+   {
+    "id": "dimorphous-s1",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "diphyozooid-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "disavaunce-s1",
+    "words": [
+     "retard"
+    ]
+   },
+   {
+    "id": "disenslave-s1",
+    "words": [
+     "bondage"
+    ]
+   },
+   {
+    "id": "disenthrallment-s1",
+    "words": [
+     "bondage"
+    ]
+   },
+   {
+    "id": "dome-s3",
+    "words": [
+     "erection"
+    ]
+   },
+   {
+    "id": "donkey-s1",
     "words": [
      "ass"
+    ]
+   },
+   {
+    "id": "donkey-s2",
+    "words": [
+     "ass"
+    ]
+   },
+   {
+    "id": "doucet-s2",
+    "words": [
+     "testicle"
     ]
    },
    {
@@ -549,21 +1502,147 @@
     ]
    },
    {
-    "id": "dug",
+    "id": "dowcet-s1",
     "words": [
-     "nipple"
+     "testicles"
     ]
    },
    {
-    "id": "encumber",
+    "id": "drag-4-s6",
     "words": [
      "retard"
     ]
    },
    {
-    "id": "enslavement",
+    "id": "drazel-s1",
+    "words": [
+     "slut"
+    ]
+   },
+   {
+    "id": "drossel-s1",
+    "words": [
+     "slut"
+    ]
+   },
+   {
+    "id": "drummer-s4",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "dug-s1",
+    "words": [
+     "nipple"
+    ]
+   },
+   {
+    "id": "dyke",
+    "words": [
+     "dyke"
+    ]
+   },
+   {
+    "id": "dziggetai-s1",
+    "words": [
+     "ass"
+    ]
+   },
+   {
+    "id": "ecballium-s1",
+    "words": [
+     "squirting"
+    ]
+   },
+   {
+    "id": "ecce-homo",
+    "words": [
+     "homo"
+    ]
+   },
+   {
+    "id": "ectoprocta-s1",
+    "words": [
+     "anus"
+    ]
+   },
+   {
+    "id": "elater-3-s1",
+    "words": [
+     "squirting"
+    ]
+   },
+   {
+    "id": "elaterium-s1",
+    "words": [
+     "squirting"
+    ]
+   },
+   {
+    "id": "encumber-s1",
+    "words": [
+     "retard"
+    ]
+   },
+   {
+    "id": "engender-2-s2",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "enjoy-s3",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "enslavement-s1",
     "words": [
      "bondage"
+    ]
+   },
+   {
+    "id": "entoprocta-s1",
+    "words": [
+     "anus"
+    ]
+   },
+   {
+    "id": "epididymis-s1",
+    "words": [
+     "testicle"
+    ]
+   },
+   {
+    "id": "epispadias-s1",
+    "words": [
+     "penis"
+    ]
+   },
+   {
+    "id": "epithema-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "epithumetical-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "equus-s1",
+    "words": [
+     "ass"
+    ]
+   },
+   {
+    "id": "erection",
+    "words": [
+     "erection"
     ]
    },
    {
@@ -579,9 +1658,39 @@
     ]
    },
    {
-    "id": "eroticism",
+    "id": "eroticism-s1",
     "words": [
      "Erotic"
+    ]
+   },
+   {
+    "id": "erythrochroism-s1",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "ethiop-s1",
+    "words": [
+     "negro"
+    ]
+   },
+   {
+    "id": "euphorbia-s1",
+    "words": [
+     "bastard"
+    ]
+   },
+   {
+    "id": "experiment-s1",
+    "words": [
+     "poof"
+    ]
+   },
+   {
+    "id": "fag",
+    "words": [
+     "fag"
     ]
    },
    {
@@ -597,79 +1706,440 @@
     ]
    },
    {
-    "id": "faucet",
+    "id": "faucet-s1",
     "words": [
      "cock"
     ]
    },
    {
-    "id": "female",
+    "id": "feather-2-s5",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "female-s1",
     "words": [
      "sex"
     ]
    },
    {
-    "id": "female-2",
+    "id": "female-2-s1",
     "words": [
      "sex"
     ]
    },
    {
-    "id": "femininity",
+    "id": "female-2-s2",
     "words": [
      "sex"
     ]
    },
    {
-    "id": "foal-2",
+    "id": "feminine-s2",
     "words": [
-     "ass"
+     "sex"
     ]
    },
    {
-    "id": "fornication",
+    "id": "femininity-s1",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "fetish",
+    "words": [
+     "fetish"
+    ]
+   },
+   {
+    "id": "filiation-s2",
+    "words": [
+     "bastard"
+    ]
+   },
+   {
+    "id": "fissirostral-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "flower-s2",
     "words": [
      "sexual"
     ]
    },
    {
-    "id": "gender",
+    "id": "foal-2-s1",
     "words": [
-     "sex"
+     "ass"
     ]
    },
    {
-    "id": "glanders",
-    "words": [
-     "asses"
-    ]
-   },
-   {
-    "id": "goad-2",
+    "id": "foin-3-s1",
     "words": [
      "prick"
     ]
    },
    {
-    "id": "gobbler",
+    "id": "force-4-s3",
     "words": [
-     "cock"
+     "rape"
     ]
    },
    {
-    "id": "goddess",
+    "id": "foreskin-s1",
+    "words": [
+     "penis"
+    ]
+   },
+   {
+    "id": "fornicate-2-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "fornication-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "fornicator-s1",
     "words": [
      "sex"
     ]
    },
    {
-    "id": "hinder-2",
+    "id": "fowl-s2",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "free-love-s1",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "friction-s3",
     "words": [
      "retard"
     ]
    },
    {
-    "id": "hoof",
+    "id": "friend-s5",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "fulcrum-s4",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "fundament-s2",
+    "words": [
+     "anus"
+    ]
+   },
+   {
+    "id": "gabion-s2",
+    "words": [
+     "dyke"
+    ]
+   },
+   {
+    "id": "gamete-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "gametophyte-s1",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "gamic-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "gamogenesis-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "gastroelytrotomy-s1",
+    "words": [
+     "vagina"
+    ]
+   },
+   {
+    "id": "gender-s2",
+    "words": [
+     "Sex"
+    ]
+   },
+   {
+    "id": "gender-s3",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "genitals-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "germ-cell-s1",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "ghazal-s1",
+    "words": [
+     "erotic"
+    ]
+   },
+   {
+    "id": "girl-s1",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "glanders-s1",
+    "words": [
+     "asses"
+    ]
+   },
+   {
+    "id": "glans-s1",
+    "words": [
+     "penis",
+     "clitoris"
+    ]
+   },
+   {
+    "id": "goad-2-s1",
+    "words": [
+     "prick"
+    ]
+   },
+   {
+    "id": "gobble-s2",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "gobble-2-s2",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "gobbler-s1",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "goddess-s1",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "gonochorism-s2",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "gonophore-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "gonorrhea-s1",
+    "words": [
+     "vagina"
+    ]
+   },
+   {
+    "id": "gonozooid-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "gorcock-s1",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "gorgonia-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "grease-cock",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "greenlet-s2",
+    "words": [
+     "tits"
+    ]
+   },
+   {
+    "id": "griffe-s1",
+    "words": [
+     "negro"
+    ]
+   },
+   {
+    "id": "gringo",
+    "words": [
+     "gringo"
+    ]
+   },
+   {
+    "id": "gurl-s1",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "gyp",
+    "words": [
+     "gyp"
+    ]
+   },
+   {
+    "id": "hackle-s3",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "halfcock-s1",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "halo-s4",
+    "words": [
+     "nipple"
+    ]
+   },
+   {
+    "id": "hammer-s3",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "hammer-less-s1",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "hardbeam-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "heat-s10",
+    "words": [
+     "Sexual"
+    ]
+   },
+   {
+    "id": "heel-3-s3",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "heeler-s1",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "helicine-s1",
+    "words": [
+     "penis"
+    ]
+   },
+   {
+    "id": "hemionus-s1",
+    "words": [
+     "ass"
+    ]
+   },
+   {
+    "id": "hemorrhoids-s1",
+    "words": [
+     "anus"
+    ]
+   },
+   {
+    "id": "heterogamy-s2",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "heteronereis-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "hinder-2-s1",
+    "words": [
+     "retard"
+    ]
+   },
+   {
+    "id": "hinny-s1",
+    "words": [
+     "ass"
+    ]
+   },
+   {
+    "id": "homo",
+    "words": [
+     "homo-"
+    ]
+   },
+   {
+    "id": "hoof-s1",
     "words": [
      "horny"
     ]
@@ -689,142 +2159,458 @@
    {
     "id": "horny-handed",
     "words": [
-     "horny-handed",
-     "horny"
+     "horny-handed"
+    ]
+   },
+   {
+    "id": "hydrocele-s1",
+    "words": [
+     "scrotum",
+     "testicle"
+    ]
+   },
+   {
+    "id": "hymar-s1",
+    "words": [
+     "ass"
+    ]
+   },
+   {
+    "id": "hymen-s1",
+    "words": [
+     "vagina"
+    ]
+   },
+   {
+    "id": "hypodicrotic-s1",
+    "words": [
+     "retarded"
+    ]
+   },
+   {
+    "id": "hypospadias-s1",
+    "words": [
+     "penis"
+    ]
+   },
+   {
+    "id": "illegitimate-s2",
+    "words": [
+     "bastard"
     ]
    },
    {
     "id": "incest",
     "words": [
-     "incest",
-     "sexual"
+     "incest"
     ]
    },
    {
-    "id": "incommode",
+    "id": "incesttuous-s1",
+    "words": [
+     "incest"
+    ]
+   },
+   {
+    "id": "incommode-s1",
     "words": [
      "molest"
     ]
    },
    {
-    "id": "incontinent",
+    "id": "incontinent-s1",
     "words": [
      "sexual"
     ]
    },
    {
-    "id": "incubus",
+    "id": "incubus-s1",
     "words": [
      "sexual"
     ]
    },
    {
-    "id": "infest-2",
+    "id": "indonesian-2-s1",
+    "words": [
+     "Mongoloid"
+    ]
+   },
+   {
+    "id": "infest-2-s1",
     "words": [
      "molest"
     ]
    },
    {
-    "id": "interstice",
+    "id": "interstice-s1",
     "words": [
      "chink"
     ]
    },
    {
-    "id": "intestine-2",
+    "id": "intestine-2-s1",
     "words": [
      "anus"
     ]
    },
    {
-    "id": "jackass",
+    "id": "inthrall-s1",
     "words": [
-     "jackass",
+     "bondage"
+    ]
+   },
+   {
+    "id": "inthrallment-s1",
+    "words": [
+     "bondage"
+    ]
+   },
+   {
+    "id": "isogonism-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "jack-2-s7",
+    "words": [
      "ass"
     ]
    },
    {
-    "id": "jingling",
+    "id": "jackass",
+    "words": [
+     "jackass"
+    ]
+   },
+   {
+    "id": "jingling-s1",
     "words": [
      "chink"
     ]
    },
    {
-    "id": "lag-2",
+    "id": "kerasine-s1",
     "words": [
-     "fag-end"
+     "horny"
     ]
    },
    {
-    "id": "lecher",
+    "id": "keratophyte-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "keratose-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "kike",
+    "words": [
+     "kike"
+    ]
+   },
+   {
+    "id": "kike-2",
+    "words": [
+     "kike"
+    ]
+   },
+   {
+    "id": "knack-s1",
+    "words": [
+     "chink"
+    ]
+   },
+   {
+    "id": "know-2-s5",
     "words": [
      "sexual"
     ]
    },
    {
-    "id": "liberate",
+    "id": "knowledge-s6",
     "words": [
-     "bondage"
+     "Sexual"
     ]
    },
    {
-    "id": "liberty",
-    "words": [
-     "bondage"
-    ]
-   },
-   {
-    "id": "lover",
-    "words": [
-     "sex"
-    ]
-   },
-   {
-    "id": "lust-2",
-    "words": [
-     "sexual"
-    ]
-   },
-   {
-    "id": "maiden",
-    "words": [
-     "sexual"
-    ]
-   },
-   {
-    "id": "male-3",
-    "words": [
-     "sex"
-    ]
-   },
-   {
-    "id": "male-4",
-    "words": [
-     "sex"
-    ]
-   },
-   {
-    "id": "manumission",
-    "words": [
-     "bondage"
-    ]
-   },
-   {
-    "id": "maroon",
+    "id": "krooman-s1",
     "words": [
      "negro"
     ]
    },
    {
-    "id": "masculine",
+    "id": "kyke",
+    "words": [
+     "kyke"
+    ]
+   },
+   {
+    "id": "lag-2-s2",
+    "words": [
+     "fag-end"
+    ]
+   },
+   {
+    "id": "lalo-s1",
+    "words": [
+     "negroes"
+    ]
+   },
+   {
+    "id": "laminiplantar-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "lecher-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "leman-s1",
     "words": [
      "sex"
     ]
    },
    {
-    "id": "mate-7",
+    "id": "lesbianism-s1",
     "words": [
      "sexual"
+    ]
+   },
+   {
+    "id": "let-s1",
+    "words": [
+     "retard"
+    ]
+   },
+   {
+    "id": "letter-2-s1",
+    "words": [
+     "retards"
+    ]
+   },
+   {
+    "id": "leucoethiopic-s1",
+    "words": [
+     "negro"
+    ]
+   },
+   {
+    "id": "lewd-s4",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "liberate-s1",
+    "words": [
+     "bondage"
+    ]
+   },
+   {
+    "id": "liberty-s1",
+    "words": [
+     "bondage"
+    ]
+   },
+   {
+    "id": "lochia-s1",
+    "words": [
+     "vagina"
+    ]
+   },
+   {
+    "id": "love-s2",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "love-2-s2",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "lover-s1",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "lust-s4",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "lust-2-s2",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "lustless-s2",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "madras-s1",
+    "words": [
+     "negroes"
+    ]
+   },
+   {
+    "id": "maid-s2",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "maiden-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "maiden-2-s2",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "male-3-s1",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "male-3-s3",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "male-4-s1",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "mammilla-s1",
+    "words": [
+     "nipple"
+    ]
+   },
+   {
+    "id": "mammillary-s1",
+    "words": [
+     "nipple"
+    ]
+   },
+   {
+    "id": "mammillate-s2",
+    "words": [
+     "nipple"
+    ]
+   },
+   {
+    "id": "mammilloid-s1",
+    "words": [
+     "nipple"
+    ]
+   },
+   {
+    "id": "mamzer-s1",
+    "words": [
+     "bastard"
+    ]
+   },
+   {
+    "id": "manumission-s1",
+    "words": [
+     "bondage"
+    ]
+   },
+   {
+    "id": "manumit-s1",
+    "words": [
+     "bondage"
+    ]
+   },
+   {
+    "id": "marabou-s2",
+    "words": [
+     "negro"
+    ]
+   },
+   {
+    "id": "maroon-s1",
+    "words": [
+     "negro"
+    ]
+   },
+   {
+    "id": "masculine-s1",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "master-vibrator",
+    "words": [
+     "vibrator"
+    ]
+   },
+   {
+    "id": "mastoid-s1",
+    "words": [
+     "nipple"
+    ]
+   },
+   {
+    "id": "masturbation",
+    "words": [
+     "masturbation"
+    ]
+   },
+   {
+    "id": "mate-7-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "melanin-s1",
+    "words": [
+     "negro"
+    ]
+   },
+   {
+    "id": "mestizo-s1",
+    "words": [
+     "negro"
+    ]
+   },
+   {
+    "id": "metagenesis-s2",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "metroscope-s1",
+    "words": [
+     "vagina"
     ]
    },
    {
@@ -834,9 +2620,21 @@
     ]
    },
    {
-    "id": "minor-2",
+    "id": "minor-2-s1",
     "words": [
      "sex"
+    ]
+   },
+   {
+    "id": "modest-s2",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "modesty-s2",
+    "words": [
+     "sexual"
     ]
    },
    {
@@ -846,47 +2644,131 @@
     ]
    },
    {
-    "id": "molestation",
+    "id": "molest-2",
+    "words": [
+     "molest"
+    ]
+   },
+   {
+    "id": "molestation-s1",
     "words": [
      "molested"
     ]
    },
    {
-    "id": "mulatto",
+    "id": "molester",
+    "words": [
+     "molester"
+    ]
+   },
+   {
+    "id": "mongoloid",
+    "words": [
+     "mongoloid"
+    ]
+   },
+   {
+    "id": "monkflower-s1",
+    "words": [
+     "sexually"
+    ]
+   },
+   {
+    "id": "monogamous-s3",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "mulatto-s1",
     "words": [
      "negro"
     ]
    },
    {
-    "id": "mule",
+    "id": "mule-s1",
     "words": [
      "ass",
      "she-ass"
     ]
    },
    {
-    "id": "nab",
+    "id": "nab-s2",
     "words": [
      "cock"
     ]
    },
    {
-    "id": "negress",
+    "id": "nail-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "natural-s7",
+    "words": [
+     "bastard"
+    ]
+   },
+   {
+    "id": "negress-s1",
     "words": [
      "negro"
     ]
    },
    {
-    "id": "negroid",
+    "id": "negritic-s1",
+    "words": [
+     "negroes"
+    ]
+   },
+   {
+    "id": "negro",
     "words": [
      "negro"
+    ]
+   },
+   {
+    "id": "negro-2",
+    "words": [
+     "negro"
+    ]
+   },
+   {
+    "id": "negroid-s1",
+    "words": [
+     "negro"
+    ]
+   },
+   {
+    "id": "negroid-s2",
+    "words": [
+     "negro",
+     "negroes"
+    ]
+   },
+   {
+    "id": "neuter-s2",
+    "words": [
+     "sex"
     ]
    },
    {
     "id": "nigger",
     "words": [
-     "nigger",
+     "nigger"
+    ]
+   },
+   {
+    "id": "niggerhead-s1",
+    "words": [
      "negro"
+    ]
+   },
+   {
+    "id": "nigritic-s1",
+    "words": [
+     "negroes"
     ]
    },
    {
@@ -896,7 +2778,109 @@
     ]
    },
    {
-    "id": "orgiastic",
+    "id": "nipplewort-s1",
+    "words": [
+     "nipples"
+    ]
+   },
+   {
+    "id": "nonsexual-s1",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "nymphomania-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "obi-s1",
+    "words": [
+     "negroes"
+    ]
+   },
+   {
+    "id": "obstruct-s2",
+    "words": [
+     "retard"
+    ]
+   },
+   {
+    "id": "occupy-s6",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "oestrual-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "oestruation-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "oestrus-s2",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "onager-s3",
+    "words": [
+     "ass"
+    ]
+   },
+   {
+    "id": "onanism-s1",
+    "words": [
+     "masturbation"
+    ]
+   },
+   {
+    "id": "oophore-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "oophyte-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "oppression-s4",
+    "words": [
+     "rape"
+    ]
+   },
+   {
+    "id": "orchitis-s1",
+    "words": [
+     "testicles"
+    ]
+   },
+   {
+    "id": "orchotomy-s1",
+    "words": [
+     "testicle"
+    ]
+   },
+   {
+    "id": "orgasm",
+    "words": [
+     "orgasm"
+    ]
+   },
+   {
+    "id": "orgiastic-s1",
     "words": [
      "orgies"
     ]
@@ -914,39 +2898,136 @@
     ]
    },
    {
-    "id": "pannier",
+    "id": "paisano-s1",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "pannier-s1",
     "words": [
      "ass"
     ]
    },
    {
-    "id": "pap",
+    "id": "pap-s1",
     "words": [
      "nipple"
     ]
    },
    {
-    "id": "paramour",
+    "id": "pap-s2",
+    "words": [
+     "nipple"
+    ]
+   },
+   {
+    "id": "paragnathus-s2",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "paramour-s1",
     "words": [
      "sex"
     ]
    },
    {
-    "id": "pick",
+    "id": "paraphimosis-s1",
+    "words": [
+     "penis"
+    ]
+   },
+   {
+    "id": "parorchis-s1",
+    "words": [
+     "testicle"
+    ]
+   },
+   {
+    "id": "pectic-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "penis",
+    "words": [
+     "penis"
+    ]
+   },
+   {
+    "id": "periople-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "periproct-s1",
+    "words": [
+     "anus"
+    ]
+   },
+   {
+    "id": "pessary-s1",
+    "words": [
+     "vagina"
+    ]
+   },
+   {
+    "id": "pessary-s2",
+    "words": [
+     "vagina"
+    ]
+   },
+   {
+    "id": "phallus-s1",
+    "words": [
+     "orgies"
+    ]
+   },
+   {
+    "id": "phallus-s2",
+    "words": [
+     "penis",
+     "clitoris"
+    ]
+   },
+   {
+    "id": "philter-2-s2",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "phimosis-s1",
+    "words": [
+     "penis"
+    ]
+   },
+   {
+    "id": "pick-s2",
     "words": [
      "prick"
     ]
    },
    {
-    "id": "pickaninny",
+    "id": "pickaninny-s1",
     "words": [
      "negro"
     ]
    },
    {
-    "id": "piles",
+    "id": "piles-s1",
     "words": [
      "anus"
+    ]
+   },
+   {
+    "id": "pique-4-s2",
+    "words": [
+     "prick"
     ]
    },
    {
@@ -956,29 +3037,114 @@
     ]
    },
    {
-    "id": "point-2",
+    "id": "piss-2",
+    "words": [
+     "piss"
+    ]
+   },
+   {
+    "id": "pizzle-s1",
+    "words": [
+     "penis"
+    ]
+   },
+   {
+    "id": "pneumatocele-s1",
+    "words": [
+     "scrotum"
+    ]
+   },
+   {
+    "id": "podical-s1",
+    "words": [
+     "Anal"
+    ]
+   },
+   {
+    "id": "point-2-s1",
     "words": [
      "pricks"
+    ]
+   },
+   {
+    "id": "point-2-s2",
+    "words": [
+     "pricks"
+    ]
+   },
+   {
+    "id": "point-2-s4",
+    "words": [
+     "prick"
+    ]
+   },
+   {
+    "id": "polack",
+    "words": [
+     "polack"
+    ]
+   },
+   {
+    "id": "pollute-s2",
+    "words": [
+     "sexually"
+    ]
+   },
+   {
+    "id": "pollution-s2",
+    "words": [
+     "semen",
+     "sexual"
+    ]
+   },
+   {
+    "id": "polythelism-s1",
+    "words": [
+     "nipples"
     ]
    },
    {
     "id": "pornographic",
     "words": [
-     "pornographic",
+     "pornographic"
+    ]
+   },
+   {
+    "id": "pornography",
+    "words": [
      "pornography"
     ]
    },
    {
-    "id": "poultry",
+    "id": "postanal-s1",
+    "words": [
+     "anus"
+    ]
+   },
+   {
+    "id": "poultry-s1",
     "words": [
      "cocks"
     ]
    },
    {
+    "id": "prepenial-s1",
+    "words": [
+     "penis"
+    ]
+   },
+   {
+    "id": "priapism-s1",
+    "words": [
+     "erection",
+     "penis",
+     "sexual"
+    ]
+   },
+   {
     "id": "prick",
     "words": [
-     "prick",
-     "pricks"
+     "prick"
     ]
    },
    {
@@ -994,37 +3160,115 @@
     ]
    },
    {
-    "id": "prickle",
+    "id": "prick-eared",
+    "words": [
+     "prick-eared"
+    ]
+   },
+   {
+    "id": "pricker-s1",
+    "words": [
+     "pricks"
+    ]
+   },
+   {
+    "id": "pricking-s4",
     "words": [
      "prick"
     ]
    },
    {
-    "id": "prickle-2",
+    "id": "prickle-s1",
     "words": [
      "prick"
     ]
    },
    {
-    "id": "prince",
+    "id": "prickle-2-s1",
+    "words": [
+     "prick"
+    ]
+   },
+   {
+    "id": "prickpunch-s1",
+    "words": [
+     "prick"
+    ]
+   },
+   {
+    "id": "pride-2-s7",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "prince-s1",
     "words": [
      "sex"
     ]
    },
    {
-    "id": "prod-2",
+    "id": "prod-s2",
     "words": [
      "prick"
     ]
    },
    {
-    "id": "puncture-2",
+    "id": "prod-2-s1",
     "words": [
      "prick"
     ]
    },
    {
-    "id": "pupil-2",
+    "id": "profiling-s1",
+    "words": [
+     "erection"
+    ]
+   },
+   {
+    "id": "prog-s3",
+    "words": [
+     "prick"
+    ]
+   },
+   {
+    "id": "progue-2-s2",
+    "words": [
+     "prick"
+    ]
+   },
+   {
+    "id": "proostracum-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "protandric-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "prothallus-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "proud-s4",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "puncture-2-s1",
+    "words": [
+     "prick"
+    ]
+   },
+   {
+    "id": "pupil-2-s1",
     "words": [
      "sex"
     ]
@@ -1036,13 +3280,43 @@
     ]
    },
    {
-    "id": "quean",
+    "id": "pussy-2",
+    "words": [
+     "pussy"
+    ]
+   },
+   {
+    "id": "quagga-s1",
+    "words": [
+     "ass"
+    ]
+   },
+   {
+    "id": "qualm-s4",
+    "words": [
+     "prick"
+    ]
+   },
+   {
+    "id": "quandy-s1",
+    "words": [
+     "squaw"
+    ]
+   },
+   {
+    "id": "quashee-s1",
+    "words": [
+     "negro"
+    ]
+   },
+   {
+    "id": "quean-s2",
     "words": [
      "slut"
     ]
    },
    {
-    "id": "ragtime",
+    "id": "ragtime-s1",
     "words": [
      "negro"
     ]
@@ -1066,6 +3340,12 @@
     ]
    },
    {
+    "id": "rape-4",
+    "words": [
+     "rape"
+    ]
+   },
+   {
     "id": "rape-5",
     "words": [
      "rape"
@@ -1078,25 +3358,73 @@
     ]
    },
    {
+    "id": "rapeful-s2",
+    "words": [
+     "rape"
+    ]
+   },
+   {
+    "id": "rapine-s2",
+    "words": [
+     "rape"
+    ]
+   },
+   {
+    "id": "ravish-s3",
+    "words": [
+     "rape"
+    ]
+   },
+   {
+    "id": "ravishment-s3",
+    "words": [
+     "rape"
+    ]
+   },
+   {
+    "id": "rectovaginal-s1",
+    "words": [
+     "vagina"
+    ]
+   },
+   {
+    "id": "redeem-s3",
+    "words": [
+     "bondage"
+    ]
+   },
+   {
+    "id": "redeem-s4",
+    "words": [
+     "bondage"
+    ]
+   },
+   {
     "id": "redskin",
     "words": [
      "redskin"
     ]
    },
    {
-    "id": "reft-2",
+    "id": "reentrance-s1",
+    "words": [
+     "Hooker"
+    ]
+   },
+   {
+    "id": "reft-2-s1",
     "words": [
      "chink"
     ]
    },
    {
-    "id": "release-3",
+    "id": "release-3-s1",
     "words": [
      "bondage"
     ]
    },
    {
-    "id": "repair",
+    "id": "repair-s2",
     "words": [
      "ass"
     ]
@@ -1108,57 +3436,267 @@
     ]
    },
    {
+    "id": "retard-2",
+    "words": [
+     "retard"
+    ]
+   },
+   {
     "id": "retard-3",
     "words": [
      "retard"
     ]
    },
    {
-    "id": "rime",
+    "id": "retardation-s2",
     "words": [
-     "chink"
+     "retards"
     ]
    },
    {
-    "id": "rooster",
+    "id": "retardation-s4",
     "words": [
-     "cock"
+     "retarded"
     ]
    },
    {
-    "id": "rut",
+    "id": "retardative-s1",
     "words": [
-     "Sexual"
+     "retard"
     ]
    },
    {
-    "id": "rut-2",
+    "id": "retarder-s1",
     "words": [
-     "sexual"
+     "retards"
     ]
    },
    {
-    "id": "scale-3",
+    "id": "rhamphotheca-s1",
     "words": [
      "horny"
     ]
    },
    {
-    "id": "seminal",
+    "id": "rhythm-s3",
+    "words": [
+     "arses"
+    ]
+   },
+   {
+    "id": "rime-s1",
+    "words": [
+     "chink"
+    ]
+   },
+   {
+    "id": "rimose-s1",
+    "words": [
+     "chinks"
+    ]
+   },
+   {
+    "id": "rimose-s2",
+    "words": [
+     "chinks"
+    ]
+   },
+   {
+    "id": "roostcock-s1",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "rooster-s1",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "rump-s3",
+    "words": [
+     "fag-end"
+    ]
+   },
+   {
+    "id": "rupicola-s1",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "rut-s1",
+    "words": [
+     "Sexual"
+    ]
+   },
+   {
+    "id": "rut-2-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "safflower-s1",
+    "words": [
+     "bastard"
+    ]
+   },
+   {
+    "id": "salvation-s2",
+    "words": [
+     "bondage"
+    ]
+   },
+   {
+    "id": "sambo",
+    "words": [
+     "sambo"
+    ]
+   },
+   {
+    "id": "sannup-s1",
+    "words": [
+     "squaw"
+    ]
+   },
+   {
+    "id": "sarcelle-s1",
+    "words": [
+     "squaw"
+    ]
+   },
+   {
+    "id": "sarcocele-s1",
+    "words": [
+     "testicle"
+    ]
+   },
+   {
+    "id": "scale-3-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "scout-4-s2",
+    "words": [
+     "gyp"
+    ]
+   },
+   {
+    "id": "scrotal-s1",
+    "words": [
+     "scrotum"
+    ]
+   },
+   {
+    "id": "scrotocele-s1",
+    "words": [
+     "scrotum"
+    ]
+   },
+   {
+    "id": "scrotum",
+    "words": [
+     "scrotum"
+    ]
+   },
+   {
+    "id": "scutate-s2",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "scute-s3",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "sea-cock",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "sea-purse-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "seduction-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "seed-s2",
     "words": [
      "semen"
     ]
    },
    {
-    "id": "serve-2",
+    "id": "self-abuse-s3",
+    "words": [
+     "Masturbation"
+    ]
+   },
+   {
+    "id": "semen",
+    "words": [
+     "semen"
+    ]
+   },
+   {
+    "id": "semicastrate-s1",
+    "words": [
+     "testicle"
+    ]
+   },
+   {
+    "id": "seminal-s1",
+    "words": [
+     "semen"
+    ]
+   },
+   {
+    "id": "seminiferous-s1",
+    "words": [
+     "semen"
+    ]
+   },
+   {
+    "id": "servant-s2",
     "words": [
      "bondage"
     ]
    },
    {
-    "id": "servitude",
+    "id": "serve-2-s1",
     "words": [
      "bondage"
+    ]
+   },
+   {
+    "id": "servitude-s1",
+    "words": [
+     "bondage"
+    ]
+   },
+   {
+    "id": "sesterce-s1",
+    "words": [
+     "asses"
+    ]
+   },
+   {
+    "id": "sex-2",
+    "words": [
+     "sex-"
     ]
    },
    {
@@ -1168,7 +3706,19 @@
     ]
    },
    {
-    "id": "sexless",
+    "id": "sexed-s1",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "sexless-s1",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "sexly-s1",
     "words": [
      "sex"
     ]
@@ -1176,62 +3726,89 @@
    {
     "id": "sexual",
     "words": [
-     "sexual",
-     "sex"
+     "sexual"
     ]
    },
    {
     "id": "sexuality",
     "words": [
-     "sexuality",
+     "sexuality"
+    ]
+   },
+   {
+    "id": "sexualize-s1",
+    "words": [
      "sex"
     ]
    },
    {
     "id": "sexually",
     "words": [
-     "sexually",
-     "sexual"
+     "sexually"
     ]
    },
    {
-    "id": "shagreen-2",
+    "id": "shagreen-2-s1",
     "words": [
      "asses"
     ]
    },
    {
-    "id": "she",
+    "id": "she-s1",
     "words": [
      "sex"
     ]
    },
    {
-    "id": "shirt",
+    "id": "shirt-s1",
     "words": [
      "sex"
     ]
    },
    {
-    "id": "shrew-2",
+    "id": "show-3-s6",
+    "words": [
+     "vagina"
+    ]
+   },
+   {
+    "id": "shrew-2-s1",
     "words": [
      "sex"
     ]
    },
    {
-    "id": "slave-2",
+    "id": "silencer-s3",
     "words": [
-     "bondage"
+     "retard"
     ]
    },
    {
-    "id": "sloven",
+    "id": "slack-7-s4",
+    "words": [
+     "retard"
+    ]
+   },
+   {
+    "id": "slamkin-s1",
     "words": [
      "slut"
     ]
    },
    {
-    "id": "slow-4",
+    "id": "slave-2-s1",
+    "words": [
+     "bondage"
+    ]
+   },
+   {
+    "id": "sloven-s1",
+    "words": [
+     "slut"
+    ]
+   },
+   {
+    "id": "slow-4-s1",
     "words": [
      "retard"
     ]
@@ -1243,13 +3820,31 @@
     ]
    },
    {
-    "id": "sluttish",
+    "id": "sluttery-s1",
     "words": [
      "slut"
     ]
    },
    {
-    "id": "spanker",
+    "id": "sluttish-s1",
+    "words": [
+     "slut"
+    ]
+   },
+   {
+    "id": "soliped-s1",
+    "words": [
+     "asses"
+    ]
+   },
+   {
+    "id": "south-5-s1",
+    "words": [
+     "squaw"
+    ]
+   },
+   {
+    "id": "spanker-s1",
     "words": [
      "spanking"
     ]
@@ -1261,27 +3856,129 @@
     ]
    },
    {
-    "id": "spar-4",
+    "id": "spanking-breeze",
+    "words": [
+     "spanking"
+    ]
+   },
+   {
+    "id": "spar-4-s1",
     "words": [
      "cocks"
     ]
    },
    {
-    "id": "sperm",
+    "id": "spastic",
+    "words": [
+     "spastic"
+    ]
+   },
+   {
+    "id": "spay-s1",
+    "words": [
+     "bitch"
+    ]
+   },
+   {
+    "id": "sperm-s1",
     "words": [
      "semen"
     ]
    },
    {
-    "id": "spigot",
+    "id": "spermary-s1",
+    "words": [
+     "testicle"
+    ]
+   },
+   {
+    "id": "spermatic-s1",
+    "words": [
+     "semen"
+    ]
+   },
+   {
+    "id": "spermatin-s1",
+    "words": [
+     "semen"
+    ]
+   },
+   {
+    "id": "spermatism-s1",
+    "words": [
+     "semen"
+    ]
+   },
+   {
+    "id": "spermato-s1",
+    "words": [
+     "semen"
+    ]
+   },
+   {
+    "id": "spermatoid-s1",
+    "words": [
+     "semen"
+    ]
+   },
+   {
+    "id": "spermatorrhea-s1",
+    "words": [
+     "semen"
+    ]
+   },
+   {
+    "id": "spermic-s1",
+    "words": [
+     "semen"
+    ]
+   },
+   {
+    "id": "spigot-s1",
     "words": [
      "cock"
     ]
    },
    {
-    "id": "spur-3",
+    "id": "spongoblast-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "spur-2-s5",
+    "words": [
+     "cock's"
+    ]
+   },
+   {
+    "id": "spur-3-s1",
     "words": [
      "prick"
+    ]
+   },
+   {
+    "id": "spurious-s2",
+    "words": [
+     "bastard"
+    ]
+   },
+   {
+    "id": "squail-s1",
+    "words": [
+     "cocks"
+    ]
+   },
+   {
+    "id": "squamata-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "squamipen-s1",
+    "words": [
+     "anal"
     ]
    },
    {
@@ -1291,32 +3988,200 @@
     ]
    },
    {
-    "id": "syphilis",
+    "id": "squaw-man",
+    "words": [
+     "squaw"
+    ]
+   },
+   {
+    "id": "squaw-vine",
+    "words": [
+     "squaw"
+    ]
+   },
+   {
+    "id": "stone-s6",
+    "words": [
+     "testicle"
+    ]
+   },
+   {
+    "id": "stopcock-s1",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "strobile-s2",
     "words": [
      "sexual"
     ]
    },
    {
-    "id": "teat",
+    "id": "stupration-s1",
+    "words": [
+     "rape"
+    ]
+   },
+   {
+    "id": "subagitation-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "subcorneous-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "subcorneous-s2",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "succubus-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "sufflaminate-s1",
+    "words": [
+     "retard"
+    ]
+   },
+   {
+    "id": "surcoat-s2",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "suspensory-2-s2",
+    "words": [
+     "scrotum"
+    ]
+   },
+   {
+    "id": "swig-3-s1",
+    "words": [
+     "testicles"
+    ]
+   },
+   {
+    "id": "syndyasmian-s1",
+    "words": [
+     "sexually"
+    ]
+   },
+   {
+    "id": "synentognathi-s1",
+    "words": [
+     "anal"
+    ]
+   },
+   {
+    "id": "syphilis-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "syringotomy-s1",
+    "words": [
+     "anal"
+    ]
+   },
+   {
+    "id": "tailing-s3",
+    "words": [
+     "Sexual"
+    ]
+   },
+   {
+    "id": "teat-s1",
     "words": [
      "nipple",
      "tit"
     ]
    },
    {
-    "id": "thorn-2",
+    "id": "testicle",
+    "words": [
+     "testicle"
+    ]
+   },
+   {
+    "id": "testicond-s1",
+    "words": [
+     "testicles"
+    ]
+   },
+   {
+    "id": "testicular-s1",
+    "words": [
+     "testicle"
+    ]
+   },
+   {
+    "id": "testiculate-s1",
+    "words": [
+     "testicle"
+    ]
+   },
+   {
+    "id": "testiculate-s2",
+    "words": [
+     "testicles"
+    ]
+   },
+   {
+    "id": "testis-s1",
+    "words": [
+     "testicle"
+    ]
+   },
+   {
+    "id": "tetter-totter-s1",
+    "words": [
+     "titter-cum-totter"
+    ]
+   },
+   {
+    "id": "thorn-s3",
+    "words": [
+     "pricks"
+    ]
+   },
+   {
+    "id": "thorn-2-s1",
     "words": [
      "prick"
     ]
    },
    {
-    "id": "thraldom",
+    "id": "thraldom-s1",
     "words": [
      "bondage"
     ]
    },
    {
-    "id": "thrill-3",
+    "id": "thrall-s2",
+    "words": [
+     "bondage"
+    ]
+   },
+   {
+    "id": "threadfish-s2",
+    "words": [
+     "anal"
+    ]
+   },
+   {
+    "id": "thrill-3-s2",
     "words": [
      "pricks"
     ]
@@ -1328,63 +4193,316 @@
     ]
    },
    {
-    "id": "titmouse",
+    "id": "titmouse-s1",
     "words": [
      "tit"
     ]
    },
    {
-    "id": "trollop",
+    "id": "titty",
+    "words": [
+     "titty"
+    ]
+   },
+   {
+    "id": "touch-me-not-s2",
+    "words": [
+     "Squirting"
+    ]
+   },
+   {
+    "id": "tout-4-s1",
+    "words": [
+     "anus"
+    ]
+   },
+   {
+    "id": "transexion-s1",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "trash-2-s3",
+    "words": [
+     "retard"
+    ]
+   },
+   {
+    "id": "treadfowl-s1",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "trigger-s2",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "trollop-s1",
     "words": [
      "slut",
      "whore"
     ]
    },
    {
-    "id": "turban",
+    "id": "try-cock",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "tube-nosed-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "tubicorn-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "tubinares-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "tulip-eared-s1",
+    "words": [
+     "prick-eared"
+    ]
+   },
+   {
+    "id": "turban-s1",
     "words": [
      "sex"
     ]
    },
    {
-    "id": "uncle",
+    "id": "twitch-2-s2",
+    "words": [
+     "spastic"
+    ]
+   },
+   {
+    "id": "uncle-s1",
     "words": [
      "sex"
     ]
    },
    {
-    "id": "unfree",
+    "id": "uncock-s1",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "uncock-s3",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "unfathered-s2",
+    "words": [
+     "bastard"
+    ]
+   },
+   {
+    "id": "unfree-s1",
     "words": [
      "bondage"
     ]
    },
    {
-    "id": "venereal",
+    "id": "unisexual-s1",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "unsex-s1",
+    "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "unsexual-s1",
     "words": [
      "sexual"
     ]
    },
    {
-    "id": "venery",
+    "id": "urocele-s1",
+    "words": [
+     "scrotum"
+    ]
+   },
+   {
+    "id": "uterovaginal-s1",
+    "words": [
+     "vagina"
+    ]
+   },
+   {
+    "id": "vagina",
+    "words": [
+     "vagina"
+    ]
+   },
+   {
+    "id": "vaginal-s1",
+    "words": [
+     "vagina"
+    ]
+   },
+   {
+    "id": "vaginal-s2",
+    "words": [
+     "vagina"
+    ]
+   },
+   {
+    "id": "vaginismus-s1",
+    "words": [
+     "vagina"
+    ]
+   },
+   {
+    "id": "vaginitis-s1",
+    "words": [
+     "vagina"
+    ]
+   },
+   {
+    "id": "valve-s3",
+    "words": [
+     "retard"
+    ]
+   },
+   {
+    "id": "varicocele-s1",
+    "words": [
+     "scrotum"
+    ]
+   },
+   {
+    "id": "venereal-s1",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "venereal-s2",
+    "words": [
+     "sexual"
+    ]
+   },
+   {
+    "id": "venery-s1",
     "words": [
      "Sexual",
      "sexual"
     ]
    },
    {
-    "id": "vixen",
+    "id": "venosity-s2",
+    "words": [
+     "retarded"
+    ]
+   },
+   {
+    "id": "vent-5-s3",
+    "words": [
+     "anal"
+    ]
+   },
+   {
+    "id": "verge-s10",
+    "words": [
+     "penis"
+    ]
+   },
+   {
+    "id": "vesicovaginal-s1",
+    "words": [
+     "vagina"
+    ]
+   },
+   {
+    "id": "vestibulum-s1",
+    "words": [
+     "anus"
+    ]
+   },
+   {
+    "id": "vibrator",
+    "words": [
+     "vibrator"
+    ]
+   },
+   {
+    "id": "violate-s4",
+    "words": [
+     "rape"
+    ]
+   },
+   {
+    "id": "violence-s3",
+    "words": [
+     "rape"
+    ]
+   },
+   {
+    "id": "virgin-s2",
+    "words": [
+     "sex",
+     "sexual"
+    ]
+   },
+   {
+    "id": "vixen-s2",
     "words": [
      "sex"
     ]
    },
    {
-    "id": "wear-3",
+    "id": "voodoo-s2",
+    "words": [
+     "negro"
+    ]
+   },
+   {
+    "id": "vulvovaginal-s1",
+    "words": [
+     "vagina"
+    ]
+   },
+   {
+    "id": "water-cock",
+    "words": [
+     "cock"
+    ]
+   },
+   {
+    "id": "waxwing-s1",
+    "words": [
+     "horny"
+    ]
+   },
+   {
+    "id": "wear-3-s1",
     "words": [
      "bondage"
     ]
    },
    {
-    "id": "weathercock",
+    "id": "weathercock-s1",
     "words": [
      "cock"
     ]
@@ -1392,15 +4510,13 @@
    {
     "id": "whore",
     "words": [
-     "whore",
-     "sexual"
+     "whore"
     ]
    },
    {
     "id": "whore-2",
     "words": [
-     "whore",
-     "sexual"
+     "whore"
     ]
    },
    {
@@ -1408,1189 +4524,103 @@
     "words": [
      "whore"
     ]
-   }
-  ],
-  "terms": [
-   {
-    "id": "aphrodisiac",
-    "words": [
-     "aphrodisiac",
-     "venereal",
-     "venery"
-    ]
-   },
-   {
-    "id": "aphrodisiac-2",
-    "words": [
-     "aphrodisiac",
-     "venery"
-    ]
-   },
-   {
-    "id": "bagnio",
-    "words": [
-     "brothel",
-     "prostitution"
-    ]
-   },
-   {
-    "id": "bawd",
-    "words": [
-     "bawd",
-     "prostitution",
-     "lewd"
-    ]
-   },
-   {
-    "id": "bawd-2",
-    "words": [
-     "bawd",
-     "lewd"
-    ]
-   },
-   {
-    "id": "bawdy",
-    "words": [
-     "bawdy"
-    ]
-   },
-   {
-    "id": "bawdyhouse",
-    "words": [
-     "bawdyhouse",
-     "prostitution",
-     "brothel"
-    ]
-   },
-   {
-    "id": "brothel",
-    "words": [
-     "brothel",
-     "lewdness",
-     "prostitutes",
-     "bawdyhouse"
-    ]
-   },
-   {
-    "id": "buck-4",
-    "words": [
-     "copulate"
-    ]
-   },
-   {
-    "id": "carnal",
-    "words": [
-     "lustful"
-    ]
-   },
-   {
-    "id": "caste",
-    "words": [
-     "hindoos"
-    ]
-   },
-   {
-    "id": "churlish",
-    "words": [
-     "niggardly"
-    ]
-   },
-   {
-    "id": "closefisted",
-    "words": [
-     "niggardly"
-    ]
-   },
-   {
-    "id": "cockney",
-    "words": [
-     "effeminate"
-    ]
-   },
-   {
-    "id": "concubinage",
-    "words": [
-     "concubinage",
-     "concubine"
-    ]
-   },
-   {
-    "id": "concubine",
-    "words": [
-     "concubine"
-    ]
-   },
-   {
-    "id": "cooly",
-    "words": [
-     "cooly"
-    ]
-   },
-   {
-    "id": "courtesan",
-    "words": [
-     "courtesan",
-     "prostitutes",
-     "prostitute",
-     "harlot"
-    ]
-   },
-   {
-    "id": "crusade",
-    "words": [
-     "mohammedans"
-    ]
-   },
-   {
-    "id": "curmudgeon",
-    "words": [
-     "niggard"
-    ]
-   },
-   {
-    "id": "dally",
-    "words": [
-     "effeminate"
-    ]
-   },
-   {
-    "id": "debauch-2",
-    "words": [
-     "lewdness"
-    ]
-   },
-   {
-    "id": "debauchee",
-    "words": [
-     "lewd"
-    ]
-   },
-   {
-    "id": "dementia",
-    "words": [
-     "imbecility",
-     "idiocy"
-    ]
-   },
-   {
-    "id": "demimonde",
-    "words": [
-     "prostitutes"
-    ]
-   },
-   {
-    "id": "dissolute",
-    "words": [
-     "lewd"
-    ]
-   },
-   {
-    "id": "dotage",
-    "words": [
-     "imbecility"
-    ]
-   },
-   {
-    "id": "dote-3",
-    "words": [
-     "imbecile"
-    ]
-   },
-   {
-    "id": "doxy",
-    "words": [
-     "doxy",
-     "wench"
-    ]
-   },
-   {
-    "id": "drab",
-    "words": [
-     "sluttish"
-    ]
-   },
-   {
-    "id": "drab-2",
-    "words": [
-     "strumpets",
-     "wench"
-    ]
-   },
-   {
-    "id": "draggle-tailed",
-    "words": [
-     "sluttish"
-    ]
-   },
-   {
-    "id": "drivel",
-    "words": [
-     "idiot"
-    ]
-   },
-   {
-    "id": "effeminacy",
-    "words": [
-     "effeminacy",
-     "womanish"
-    ]
-   },
-   {
-    "id": "effeminate",
-    "words": [
-     "effeminate",
-     "unmanly",
-     "womanish"
-    ]
-   },
-   {
-    "id": "effeminate-2",
-    "words": [
-     "effeminate",
-     "womanish"
-    ]
-   },
-   {
-    "id": "effeminate-3",
-    "words": [
-     "effeminate",
-     "womanish"
-    ]
-   },
-   {
-    "id": "emasculate",
-    "words": [
-     "emasculate"
-    ]
-   },
-   {
-    "id": "emasculate-2",
-    "words": [
-     "emasculate"
-    ]
-   },
-   {
-    "id": "enervate",
-    "words": [
-     "effeminate"
-    ]
-   },
-   {
-    "id": "eunuch",
-    "words": [
-     "eunuch"
-    ]
-   },
-   {
-    "id": "eunuch-2",
-    "words": [
-     "eunuch"
-    ]
-   },
-   {
-    "id": "fatuity",
-    "words": [
-     "imbecility"
-    ]
-   },
-   {
-    "id": "feminine",
-    "words": [
-     "womanish"
-    ]
-   },
-   {
-    "id": "flash-5",
-    "words": [
-     "prostitutes"
-    ]
-   },
-   {
-    "id": "fool-2",
-    "words": [
-     "idiot"
-    ]
-   },
-   {
-    "id": "geld-2",
-    "words": [
-     "emasculate"
-    ]
-   },
-   {
-    "id": "gender-3",
-    "words": [
-     "copulate"
-    ]
-   },
-   {
-    "id": "gentile",
-    "words": [
-     "heathen"
-    ]
-   },
-   {
-    "id": "gentile-2",
-    "words": [
-     "heathen"
-    ]
-   },
-   {
-    "id": "gypsy-3",
-    "words": [
-     "gypsy"
-    ]
-   },
-   {
-    "id": "hack-8",
-    "words": [
-     "prostitute"
-    ]
-   },
-   {
-    "id": "half-breed",
-    "words": [
-     "half-breed"
-    ]
-   },
-   {
-    "id": "half-breed-2",
-    "words": [
-     "half-breed"
-    ]
-   },
-   {
-    "id": "half-caste",
-    "words": [
-     "half-caste",
-     "hindoo",
-     "mohammedan"
-    ]
-   },
-   {
-    "id": "harlot",
-    "words": [
-     "harlot",
-     "prostitutes",
-     "prostitute",
-     "strumpet"
-    ]
-   },
-   {
-    "id": "harlot-2",
-    "words": [
-     "harlot",
-     "lewd"
-    ]
-   },
-   {
-    "id": "harlot-3",
-    "words": [
-     "harlot",
-     "lewdness"
-    ]
-   },
-   {
-    "id": "harlotry",
-    "words": [
-     "harlotry",
-     "prostitution",
-     "lewdness"
-    ]
-   },
-   {
-    "id": "harridan",
-    "words": [
-     "strumpet"
-    ]
-   },
-   {
-    "id": "heathen",
-    "words": [
-     "heathen"
-    ]
-   },
-   {
-    "id": "heathen-2",
-    "words": [
-     "heathen"
-    ]
-   },
-   {
-    "id": "heathendom",
-    "words": [
-     "heathendom",
-     "heathenism",
-     "heathen"
-    ]
-   },
-   {
-    "id": "heathenish",
-    "words": [
-     "heathen",
-     "heathens"
-    ]
-   },
-   {
-    "id": "heathenism",
-    "words": [
-     "heathenism",
-     "heathen"
-    ]
-   },
-   {
-    "id": "heathenry",
-    "words": [
-     "heathen"
-    ]
-   },
-   {
-    "id": "hegira",
-    "words": [
-     "moslem"
-    ]
-   },
-   {
-    "id": "houri",
-    "words": [
-     "mohammedans"
-    ]
-   },
-   {
-    "id": "hunks",
-    "words": [
-     "niggard"
-    ]
-   },
-   {
-    "id": "hussy",
-    "words": [
-     "hussy",
-     "wench"
-    ]
-   },
-   {
-    "id": "hussy-2",
-    "words": [
-     "hussy"
-    ]
-   },
-   {
-    "id": "idiocy",
-    "words": [
-     "idiocy",
-     "idiot"
-    ]
-   },
-   {
-    "id": "idiot",
-    "words": [
-     "idiot"
-    ]
-   },
-   {
-    "id": "idiotic",
-    "words": [
-     "idiot",
-     "idiocy"
-    ]
-   },
-   {
-    "id": "illiberal",
-    "words": [
-     "niggardly"
-    ]
-   },
-   {
-    "id": "illiberality",
-    "words": [
-     "niggardliness"
-    ]
-   },
-   {
-    "id": "imbecile",
-    "words": [
-     "imbecile",
-     "feeble-minded"
-    ]
-   },
-   {
-    "id": "imbecile-2",
-    "words": [
-     "imbecile"
-    ]
-   },
-   {
-    "id": "imbecility",
-    "words": [
-     "imbecility",
-     "imbecile"
-    ]
-   },
-   {
-    "id": "impotence",
-    "words": [
-     "imbecility"
-    ]
-   },
-   {
-    "id": "incapable-2",
-    "words": [
-     "imbecile"
-    ]
-   },
-   {
-    "id": "incontinence",
-    "words": [
-     "lewdness"
-    ]
-   },
-   {
-    "id": "infidel",
-    "words": [
-     "infidel"
-    ]
-   },
-   {
-    "id": "infidel-2",
-    "words": [
-     "infidel",
-     "mohammedan",
-     "heathen"
-    ]
-   },
-   {
-    "id": "juggernaut",
-    "words": [
-     "hindoos"
-    ]
-   },
-   {
-    "id": "lascivious",
-    "words": [
-     "lascivious",
-     "lewd",
-     "lustful"
-    ]
-   },
-   {
-    "id": "lecher-2",
-    "words": [
-     "lecher",
-     "lewdness"
-    ]
-   },
-   {
-    "id": "lechery",
-    "words": [
-     "lechery",
-     "lewdness"
-    ]
-   },
-   {
-    "id": "leer-5",
-    "words": [
-     "lustful"
-    ]
-   },
-   {
-    "id": "lewd",
-    "words": [
-     "lewd",
-     "lustful",
-     "libidinous"
-    ]
-   },
-   {
-    "id": "libidinous",
-    "words": [
-     "libidinous",
-     "lustful",
-     "lewdness",
-     "lascivious"
-    ]
-   },
-   {
-    "id": "lunacy",
-    "words": [
-     "idiocy"
-    ]
-   },
-   {
-    "id": "lustful",
-    "words": [
-     "lustful"
-    ]
-   },
-   {
-    "id": "manly",
-    "words": [
-     "womanish"
-    ]
-   },
-   {
-    "id": "meretricious",
-    "words": [
-     "prostitutes",
-     "harlots",
-     "lustful"
-    ]
-   },
-   {
-    "id": "milksop",
-    "words": [
-     "effeminate"
-    ]
-   },
-   {
-    "id": "minx",
-    "words": [
-     "minx"
-    ]
-   },
-   {
-    "id": "miserly",
-    "words": [
-     "niggardly"
-    ]
-   },
-   {
-    "id": "moron",
-    "words": [
-     "moron"
-    ]
-   },
-   {
-    "id": "moron-2",
-    "words": [
-     "moron"
-    ]
-   },
-   {
-    "id": "mosque",
-    "words": [
-     "mohammedan"
-    ]
-   },
-   {
-    "id": "muezzin",
-    "words": [
-     "mohammedan"
-    ]
-   },
-   {
-    "id": "mufti",
-    "words": [
-     "mohammedan"
-    ]
-   },
-   {
-    "id": "neophyte",
-    "words": [
-     "heathenism"
-    ]
-   },
-   {
-    "id": "niggard",
-    "words": [
-     "niggard"
-    ]
-   },
-   {
-    "id": "niggard-2",
-    "words": [
-     "niggard",
-     "niggardly"
-    ]
-   },
-   {
-    "id": "niggard-3",
-    "words": [
-     "niggard",
-     "niggardly"
-    ]
-   },
-   {
-    "id": "niggardliness",
-    "words": [
-     "niggardliness",
-     "niggard"
-    ]
-   },
-   {
-    "id": "niggardly",
-    "words": [
-     "niggardly",
-     "niggard"
-    ]
-   },
-   {
-    "id": "niggardly-2",
-    "words": [
-     "niggardly",
-     "niggard"
-    ]
-   },
-   {
-    "id": "oaf",
-    "words": [
-     "idiot"
-    ]
-   },
-   {
-    "id": "obscenity",
-    "words": [
-     "lewdness"
-    ]
-   },
-   {
-    "id": "odalisque",
-    "words": [
-     "concubine"
-    ]
-   },
-   {
-    "id": "pagan",
-    "words": [
-     "heathen",
-     "mohammedan"
-    ]
-   },
-   {
-    "id": "pagan-2",
-    "words": [
-     "heathen"
-    ]
-   },
-   {
-    "id": "pagoda",
-    "words": [
-     "hindoos"
-    ]
-   },
-   {
-    "id": "pander",
-    "words": [
-     "bawd"
-    ]
-   },
-   {
-    "id": "papist",
-    "words": [
-     "papist"
-    ]
-   },
-   {
-    "id": "pariah",
-    "words": [
-     "hindoos"
-    ]
-   },
-   {
-    "id": "parsimonious",
-    "words": [
-     "niggardly"
-    ]
-   },
-   {
-    "id": "parsimony",
-    "words": [
-     "niggardliness"
-    ]
-   },
-   {
-    "id": "pinching",
-    "words": [
-     "niggardly"
-    ]
-   },
-   {
-    "id": "popery",
-    "words": [
-     "popery"
-    ]
-   },
-   {
-    "id": "popish",
-    "words": [
-     "popish"
-    ]
-   },
-   {
-    "id": "pox",
-    "words": [
-     "venereal"
-    ]
-   },
-   {
-    "id": "pox-2",
-    "words": [
-     "syphilis"
-    ]
-   },
-   {
-    "id": "prostitute",
-    "words": [
-     "prostitute",
-     "lewd",
-     "lewdness"
-    ]
-   },
-   {
-    "id": "prostitute-2",
-    "words": [
-     "prostitute",
-     "lewdness"
-    ]
-   },
-   {
-    "id": "prostitute-3",
-    "words": [
-     "prostitute",
-     "lewdness",
-     "strumpet",
-     "harlot"
-    ]
-   },
-   {
-    "id": "prostitution",
-    "words": [
-     "prostitution",
-     "lewdness"
-    ]
-   },
-   {
-    "id": "prurient",
-    "words": [
-     "lascivious",
-     "lustful"
-    ]
-   },
-   {
-    "id": "pundit",
-    "words": [
-     "hindoos"
-    ]
-   },
-   {
-    "id": "rake-6",
-    "words": [
-     "lewdness"
-    ]
-   },
-   {
-    "id": "rakish",
-    "words": [
-     "lewd"
-    ]
-   },
-   {
-    "id": "ribaldry",
-    "words": [
-     "lewdness"
-    ]
-   },
-   {
-    "id": "rutty",
-    "words": [
-     "lustful"
-    ]
-   },
-   {
-    "id": "salacious",
-    "words": [
-     "venery",
-     "lustful",
-     "lecherous"
-    ]
-   },
-   {
-    "id": "skinflint",
-    "words": [
-     "niggard"
-    ]
-   },
-   {
-    "id": "slattern",
-    "words": [
-     "slattern"
-    ]
-   },
-   {
-    "id": "slattern-2",
-    "words": [
-     "slattern",
-     "sluttish"
-    ]
-   },
-   {
-    "id": "slattern-3",
-    "words": [
-     "slattern"
-    ]
-   },
-   {
-    "id": "slatternly",
-    "words": [
-     "slattern",
-     "sluttish"
-    ]
-   },
-   {
-    "id": "soberly",
-    "words": [
-     "cooly"
-    ]
-   },
-   {
-    "id": "sodomy",
-    "words": [
-     "sodomy",
-     "buggery"
-    ]
-   },
-   {
-    "id": "soft-2",
-    "words": [
-     "idiot"
-    ]
-   },
-   {
-    "id": "stew-4",
-    "words": [
-     "brothel"
-    ]
-   },
-   {
-    "id": "stingy-2",
-    "words": [
-     "niggardly"
-    ]
-   },
-   {
-    "id": "streetwalker",
-    "words": [
-     "prostitute"
-    ]
-   },
-   {
-    "id": "strumpet",
-    "words": [
-     "strumpet",
-     "prostitute",
-     "harlot"
-    ]
-   },
-   {
-    "id": "strumpet-2",
-    "words": [
-     "strumpet"
-    ]
-   },
-   {
-    "id": "strumpet-3",
-    "words": [
-     "strumpet"
-    ]
-   },
-   {
-    "id": "sultan",
-    "words": [
-     "mohammedan"
-    ]
-   },
-   {
-    "id": "tartar-2",
-    "words": [
-     "moslem"
-    ]
    },
    {
-    "id": "trull",
+    "id": "whoredom-s1",
     "words": [
-     "trull",
-     "strumpet",
-     "harlot",
-     "trollop"
+     "sex"
     ]
    },
    {
-    "id": "unchaste",
+    "id": "whoremaster-s2",
     "words": [
-     "lewd"
+     "whores"
     ]
    },
    {
-    "id": "unchastity",
+    "id": "whoremonger-s1",
     "words": [
-     "lewdness"
+     "whores"
     ]
    },
    {
-    "id": "unchristian",
+    "id": "whoreson-s1",
     "words": [
-     "infidel"
+     "bastard"
     ]
    },
    {
-    "id": "unmanned",
+    "id": "whorish-s1",
     "words": [
-     "effeminate"
+     "whore"
     ]
    },
    {
-    "id": "venality",
+    "id": "windrow-s1",
     "words": [
-     "prostitution"
+     "cocks"
     ]
    },
    {
-    "id": "venereal-2",
+    "id": "winglet-s2",
     "words": [
-     "venereal",
-     "syphilis"
+     "bastard"
     ]
    },
    {
-    "id": "venery-2",
+    "id": "woolly-head-s1",
     "words": [
-     "venery"
+     "negro"
     ]
    },
    {
-    "id": "weak-minded",
+    "id": "yard-s5",
     "words": [
-     "feebleminded"
+     "penis"
     ]
    },
    {
-    "id": "wench",
+    "id": "yid",
     "words": [
-     "wench"
+     "yid"
     ]
    },
    {
-    "id": "wench-2",
+    "id": "yiddisher-s1",
     "words": [
-     "wench",
-     "wenches"
+     "Yid"
     ]
    },
    {
-    "id": "whine",
+    "id": "yoke-s4",
     "words": [
-     "unmanly"
+     "bondage"
     ]
    },
    {
-    "id": "whine-2",
+    "id": "yoke-2-s3",
     "words": [
-     "unmanly"
+     "bondage"
     ]
    },
    {
-    "id": "whoremaster",
+    "id": "zambo-s1",
     "words": [
-     "whoremaster",
-     "lewdness",
-     "lecher",
-     "whoremonger"
+     "negro",
+     "sambo"
     ]
    },
    {
-    "id": "womanish",
+    "id": "zoogamy-s1",
     "words": [
-     "womanish",
-     "effeminate"
+     "sexual"
     ]
    }
   ],
   "skip": [
-   "angles",
-   "barbaric",
-   "basque-2",
-   "bohemian-2",
-   "buck-5",
-   "circumcision",
-   "civilize",
-   "civilized",
-   "corral",
-   "creeks",
-   "cripple",
-   "cripple-2",
-   "crone",
-   "crows",
-   "cuckold",
-   "cuckold-2",
-   "deaf-mute",
-   "debauch",
    "devil",
-   "diggers",
-   "disperse",
-   "dispersion",
-   "dumb",
-   "dumbness",
-   "dummy-2",
-   "dwarf",
-   "enthusiast",
-   "extermination",
-   "extirpation",
-   "force-4",
-   "frank-7",
-   "gamin",
-   "gig-5",
-   "gill-6",
-   "guinea",
    "gulf",
-   "hag",
-   "holocaust",
-   "hunchback",
-   "idolatrous",
-   "idolatry",
-   "intercourse",
-   "kin",
-   "lunatic-2",
-   "luster",
-   "madman",
-   "maidenhead",
-   "maniac-2",
-   "miscegenation",
-   "miscreant",
-   "missis",
-   "moor",
-   "ordeal",
-   "oriental-2",
-   "orientalism",
-   "paleface",
-   "pander-2",
-   "papoose",
-   "phallic",
-   "pimp",
-   "pimp-2",
-   "pole",
-   "powwow",
-   "powwow-2",
-   "present-4",
-   "pueblo",
-   "raving",
-   "rut-3",
-   "savage-2",
-   "scot-2",
-   "seducer",
-   "sheeny",
-   "tawny",
-   "termagant",
-   "totem",
-   "troglodyte",
-   "turkey",
-   "uncircumcised",
-   "uncivilized",
-   "virago",
-   "virgin",
-   "virgin-2",
-   "virginity",
-   "warpath",
-   "wends"
+   "intercourse"
   ]
  },
  "listCheck": {
