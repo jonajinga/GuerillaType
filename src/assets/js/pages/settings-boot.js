@@ -7,7 +7,7 @@
    starts that is not part of that markup, a listener on the window or a
    timer, ends when `signal` aborts, as the dialog closes. */
 
-import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings, setFailRulesFor } from "../profiles.js";
+import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings, setFailRulesFor, runningProfileId } from "../profiles.js";
 import { listWordLists } from "../engine/own-lists.js";
 import { quotaUsed, clearAllAppData } from "../storage.js";
 import { $, toast, htmlEscape } from "../util/dom.js";
@@ -84,6 +84,11 @@ export async function mountSettings({ signal } = {}) {
     if (sw) sw.addEventListener("click", () => {
       const id = $("#profile-select").value;
       if (id && id !== getActiveId()) {
+        /* A run going on in another tab is saved to the profile it was
+           begun in either way (release 245), but switching under it would
+           leave that tab typing in one profile while every other page
+           shows another. */
+        if (runningProfileId()) { toast("A run is going on in another tab. Finish it, then switch profiles.", "bad"); return; }
         const before = themeOf();
         setActiveId(id);
         settleTheme(before);

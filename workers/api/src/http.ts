@@ -36,6 +36,9 @@ export function corsHeaders(request: Request, env: Env): Record<string, string> 
   if (credentialedOrigins(env).includes(origin)) {
     h["Access-Control-Allow-Origin"] = origin;
     h["Access-Control-Allow-Credentials"] = "true";
+    /* The site reads the time on Date to correct a device's clock for
+       the times sync's changes carry (src/assets/js/util/clock.js). */
+    h["Access-Control-Expose-Headers"] = "Date";
   }
   return h;
 }

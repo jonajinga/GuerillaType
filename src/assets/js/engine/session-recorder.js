@@ -7,6 +7,7 @@
 import { packSplits, keptKeys } from "./endurance-analysis.js";
 import { lessonPassed } from "./course.js";
 import { updateActive, noteRun, takePendingRuns } from "../profiles.js";
+import { modelChanges } from "./model-seen.js";
 import { todayIso, localHourKey } from "../util/format.js";
 import { evaluate as evaluateAchievements, passing as achievementsPassing, ALIASES as ACHIEVEMENT_ALIASES } from "./achievements.js";
 import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP, SESSIONS_SHRINK_STEPS } from "./limits.js";
@@ -196,7 +197,11 @@ function skillStep(p, entry, result, now) {
    were written (engine/achievements.js, passing). The practice page
    reads it first, since it writes a book's paragraphs, a piece typed to
    its end, and the bests of an endurance run or a mode on More modes
-   before it calls this; with none given, it is read here. */
+   before it calls this; with none given, it is read here.
+   `opts.profileId`: the profile the run was begun in, which it is saved
+   to whichever profile is active by the end; `opts.modelOwner`: the
+   profile the key model in memory was built from, which alone receives
+   it (release 245). */
 export function recordSession(result, modelSerialized, link, opts = {}) {
   /* A failed run (difficulty, or a minimum it fell under) is not a
      session. It is not listed, sets no best, earns no achievement,
@@ -488,10 +493,18 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
        undo the reset. The run itself is still recorded. */
     const modelIsCurrent = !modelSerialized || !("epoch" in modelSerialized)
       || (modelSerialized.epoch || null) === (p.modelEpoch || null);
-    if (modelSerialized && modelIsCurrent) {
-      p.perKey = modelSerialized.perKey;
-      p.perBigram = modelSerialized.perBigram;
-      if (modelSerialized.perTrigram) p.perTrigram = capTrigrams(modelSerialized.perTrigram);
+    /* A model built from another profile (the page was opened in one
+       profile and the run saved to another, release 245) is not this
+       profile's to write. */
+    const modelIsOurs = !opts.modelOwner || opts.modelOwner === p.id;
+    if (modelSerialized && modelIsCurrent && modelIsOurs) {
+      /* Only the keys this page typed since it last saved are written
+         (release 245): what another tab, or a sync, stored for the other
+         keys meanwhile stays. A model the page never registered
+         (noteModelLoaded) is written whole, as before. */
+      p.perKey = modelChanges(p.perKey, modelSerialized.perKey);
+      p.perBigram = modelChanges(p.perBigram, modelSerialized.perBigram);
+      if (modelSerialized.perTrigram) p.perTrigram = capTrigrams(modelChanges(p.perTrigram, modelSerialized.perTrigram));
       if (modelSerialized.additive) {
         /* Sums, so ADD what this run counted to what is stored now
            rather than replace it: see serializeForSave() in adaptive.js. */
@@ -626,7 +639,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
     }
 
     return p;
-  }, { shrink: makeRoom });
+  }, { shrink: makeRoom, id: typeof opts.profileId === "string" && opts.profileId ? opts.profileId : undefined });
 
   /* The browser refused the save even after makeRoom gave up what it
      could. Nothing above happened as far as storage is concerned: no

@@ -46,6 +46,7 @@ import { mergeRemote, toBlob } from "./merge.js";
 import { planSync, describeSync, lastActivity } from "./reconcile.js";
 import { readSession } from "../auth/session.js";
 import { pack, unpack } from "./bytes.js";
+import { nowMs as clockNowMs } from "../util/clock.js";
 /* What the account keeps beside its profiles: word lists, the keys that
    delete short links, a person's own texts and the replays of personal
    bests (release 41c). */
@@ -280,6 +281,9 @@ async function fetchBlobs(profileId, devices) {
     if (!blob || typeof blob !== "object" || Array.isArray(blob)) throw new Error("unreadable sync blob");
     // The address is the authority on whose blob this is, not the body.
     blob.deviceId = d.deviceId;
+    /* When the account service took it, by its own clock: no change in
+       it can be later (sync/merge.js, clampStamps; release 245). */
+    if (typeof d.updatedAt === "string" && d.updatedAt) blob.serverAt = d.updatedAt; else delete blob.serverAt;
     blobs.push(blob);
   }
   return blobs;
@@ -574,11 +578,11 @@ function apply(manifest, fetched, failedIds, deviceId, result) {
          settings. */
       let seed = { id: step.id, name: step.name || "Default", settings: {}, preferences: {} };
       if (got.own) {
-        seed = mergeRemote(seed, [{ ...got.own, deviceId: "(this device, earlier)" }], { deviceId });
+        seed = mergeRemote(seed, [{ ...got.own, deviceId: "(this device, earlier)" }], { deviceId, now: clockNowMs() });
         // With no base, everything it now shows counts as this device's.
         seed.sync = {};
       }
-      const folded = mergeRemote(seed, got.blobs, { deviceId });
+      const folded = mergeRemote(seed, got.blobs, { deviceId, now: clockNowMs() });
       const fresh = upgradeProfile(folded);
       fresh.sync = { ...folded.sync, mode: "account", account: user.id, seen: got.seen };
       byId.set(step.id, fresh);
@@ -600,7 +604,7 @@ function apply(manifest, fetched, failedIds, deviceId, result) {
       let ready = !joining;
       if (step.pull) {
         if (got) {
-          p = mergeRemote(joining ? { ...p, sync: undefined } : p, got.blobs, { deviceId, joining });
+          p = mergeRemote(joining ? { ...p, sync: undefined } : p, got.blobs, { deviceId, joining, now: clockNowMs() });
           p.sync = { ...p.sync, mode: "account", account: user.id, seen: got.seen };
           byId.set(step.id, p);
           changed = true; ready = true; result.merged++;

@@ -1,4 +1,6 @@
-import { read, write, writeText, getMeta, setMeta, getDeviceId, clearOldBests, clearOldXp, dropRetiredFields, KEY_PROFILES, KEY_ACTIVE, KEY_RUNNING, KEY_SYNC_DELETES, SCHEMA_VERSION } from "./storage.js";
+import { KEYED_LISTS, stampList } from "./engine/keyed-lists.js";
+import { nowIso as clockNowIso } from "./util/clock.js";
+import { read, write, writeText, getMeta, setMeta, getDeviceId, clearOldBests, clearOldXp, dropRetiredFields, keepDamaged, KEY_PROFILES, KEY_ACTIVE, KEY_RUNNING, KEY_SYNC_DELETES, SCHEMA_VERSION } from "./storage.js";
 import { upgradeCollection, upgradeCollections } from "./engine/collection-items.js";
 import { PROFILES_SOFT_LIMIT, SESSIONS_SHRINK_STEPS } from "./engine/limits.js";
 import { localDayIso } from "./util/format.js";
@@ -467,8 +469,29 @@ export function readingOnce(fn) {
   held = { ps: null };
   try { return fn(); } finally { held = null; }
 }
+/* A stored value that does not read as a list of profiles (a truncated
+   or damaged write) is the person's data all the same. It is copied to
+   tt:profiles-damaged before anything is written over it (release 245);
+   until that copy is made, no save goes through (persistProfiles). */
+let damagedRaw = null;
+function noteDamaged(raw) {
+  damagedRaw = keepDamaged(raw) ? null : raw;
+}
+function safeToWrite() {
+  if (damagedRaw === null) return true;
+  let raw = null;
+  try { raw = localStorage.getItem(KEY_PROFILES); } catch { return true; }
+  if (raw !== damagedRaw || keepDamaged(raw)) { damagedRaw = null; return true; }
+  return false;
+}
 function readProfiles() {
-  let p = read(KEY_PROFILES, null);
+  let raw = null;
+  try { raw = localStorage.getItem(KEY_PROFILES); } catch {}
+  let p = null;
+  if (raw) {
+    try { p = JSON.parse(raw); } catch { p = undefined; }
+    if (p === undefined || !Array.isArray(p)) { noteDamaged(raw); p = null; }
+  }
   if (Array.isArray(p) && p.length) {
     const clean = p.filter(isProfile);
     if (clean.length !== p.length) write(KEY_PROFILES, clean);
@@ -539,6 +562,7 @@ function persistProfiles(json, changedId) {
      id is minted here too, as it was on a first visit before, so that it
      is there before anything is synced. The active id follows the list,
      after it, so that it never names a profile that was not stored. */
+  if (!safeToWrite()) return false;
   const first = nothingStored();
   /* The marker goes first: a marker with no profiles is a brand-new
      browser, which is true, while profiles with no marker would be
@@ -612,9 +636,13 @@ if (typeof addEventListener === "function") {
   addEventListener("pagehide", flushPendingRuns);
 }
 
+/* The profile the run in progress was begun in, held for the run, so
+   the mark keeps naming it even if another tab switches profiles. */
+let runOwner = null;
 export function markRunning(on) {
   try {
-    if (!on) { localStorage.removeItem(KEY_RUNNING); return; }
+    if (!on) { runOwner = null; localStorage.removeItem(KEY_RUNNING); return; }
+    if (runOwner) { write(KEY_RUNNING, { p: runOwner, at: Date.now() }); return; }
     // Read the stored id directly: this runs in the typing loop, and parsing
     // every profile here would cost a frame each time.
     let id = read(KEY_ACTIVE, null);
@@ -629,6 +657,7 @@ export function markRunning(on) {
       if (!hasStoredProfiles()) saveProfiles(getProfiles());
       id = getActiveId();
     }
+    runOwner = id || null;
     write(KEY_RUNNING, { p: id, at: Date.now() });
   } catch {}
 }
@@ -677,6 +706,8 @@ function snapshotForStamps(p) {
     settings: fieldJson(p.settings),
     preferences: fieldJson(p.preferences),
     collections: JSON.stringify(p.collections || []),
+    collectionsAt: p.collectionsAt || "",
+    prefsAt: { ...((p.preferencesAt && typeof p.preferencesAt === "object") ? p.preferencesAt : {}) },
     name: p.name,
   };
 }
@@ -684,7 +715,7 @@ const parseMap = (json) => {
   try { const v = JSON.parse(json); return v && typeof v === "object" && !Array.isArray(v) ? v : null; } catch { return null; }
 };
 function stampChanges(next, before) {
-  const now = new Date().toISOString();
+  const now = clockNowIso();
   for (const [field, tsField] of [["settings", "settingsAt"], ["preferences", "preferencesAt"]]) {
     const after = fieldJson(next[field]);
     let ts = null;
@@ -707,8 +738,28 @@ function stampChanges(next, before) {
     }
     if (ts) next[tsField] = ts;
   }
-  if (JSON.stringify(next.collections || []) !== before.collections) next.collectionsAt = now;
+  /* Lists settled item by item (engine/keyed-lists.js, release 245): each
+     item that changed is stamped, and each one taken out leaves a record,
+     so two devices that change different items keep both. The whole
+     stamp above (collectionsAt, preferencesAt) stays for older builds. */
+  const collChanged = JSON.stringify(next.collections || []) !== before.collections;
+  for (const [path, spec] of Object.entries(KEYED_LISTS)) {
+    const now2 = spec.pref ? obj2(next.preferences)[spec.pref] : next.collections;
+    const changed = spec.pref ? JSON.stringify(now2) !== before.preferences[spec.pref] : collChanged;
+    if (!changed) continue;
+    const prior = parseList(spec.pref ? before.preferences[spec.pref] : before.collections);
+    const wholeBefore = spec.pref ? before.prefsAt[spec.pref] : before.collectionsAt;
+    const all = { ...obj2(next.listStamps) };
+    all[path] = stampList(all[path], prior, now2, spec.key, now, wholeBefore);
+    next.listStamps = all;
+  }
+  if (collChanged) next.collectionsAt = now;
   if (next.name !== before.name) next.nameAt = now;
+}
+const obj2 = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+function parseList(json) {
+  if (typeof json !== "string") return [];
+  try { const v = JSON.parse(json); return Array.isArray(v) ? v : []; } catch { return []; }
 }
 
 /* Change the active profile and save. Returns the saved profile, or
@@ -725,7 +776,11 @@ function stampChanges(next, before) {
    (engine/session-recorder.js says what it trims and why). */
 export function updateActive(mut, opts = {}) {
   const ps = getProfiles();
-  const id = getActiveId(ps);
+  /* `opts.id`: the profile to change when it is not necessarily the
+     active one, such as the profile a run was begun in. A profile
+     switched in another tab while the run went on must not receive it
+     (release 245). An id that names no stored profile changes nothing. */
+  const id = typeof opts.id === "string" && opts.id ? opts.id : getActiveId(ps);
   const i = ps.findIndex((p) => p.id === id);
   if (i < 0) return null;
   const before = snapshotForStamps(ps[i]);
@@ -825,7 +880,7 @@ export function saveCollections(list) {
    someone who never signs in: the notes are a few bytes each. */
 export function markReset(p, path) {
   if (!p || typeof path !== "string" || !path) return p;
-  p.resets = { ...(p.resets || {}), [path]: new Date().toISOString() };
+  p.resets = { ...(p.resets || {}), [path]: clockNowIso() };
   return p;
 }
 
@@ -836,7 +891,7 @@ export function markReset(p, path) {
    per-finger and per-character counts are sums across devices, so what
    was folded in from the others is forgotten here as well. */
 export function resetAdaptiveModel() {
-  const at = new Date().toISOString();
+  const at = clockNowIso();
   return updateActive((p) => {
     p.perKey = {}; p.perBigram = {}; p.perTrigram = {};
     p.perFinger = {}; p.perCharDetail = {};
@@ -864,7 +919,7 @@ export function addProfile(name) {
   // tells it apart from the Default every browser makes for itself, which
   // sync may replace with the account's own profile if it was never used
   // (sync/reconcile.js, isEmptyProfile).
-  np.nameAt = new Date().toISOString();
+  np.nameAt = clockNowIso();
   ps.push(np);
   saveProfiles(ps, np.id);
   setActiveId(np.id);
@@ -876,7 +931,7 @@ export function renameProfile(id, name) {
   const ps = getProfiles();
   const i = ps.findIndex((p) => p.id === id);
   if (i < 0) return;
-  if (ps[i].name !== name) ps[i].nameAt = new Date().toISOString();
+  if (ps[i].name !== name) ps[i].nameAt = clockNowIso();
   ps[i].name = name;
   saveProfiles(ps, id);
 }
@@ -899,7 +954,7 @@ export function deleteProfile(id) {
     const queued = read(KEY_SYNC_DELETES, []);
     // `at` is when the deletion was made here: the server dates the deletion
     // by it, not by the moment the delete finally gets through.
-    write(KEY_SYNC_DELETES, [...(Array.isArray(queued) ? queued : []), { id, account: s.account, at: new Date().toISOString() }]);
+    write(KEY_SYNC_DELETES, [...(Array.isArray(queued) ? queued : []), { id, account: s.account, at: clockNowIso() }]);
   }
   announce("gt:profile-deleted", { id });
   /* Its highlights and notes go with it (highlights/store.js). */
@@ -1095,7 +1150,7 @@ export async function importSettings(file) {
     /* A preset theme from the file replaces a built one chosen here,
        whose colors would otherwise cover it (util/custom-theme.js). */
     if (preferences.themePreset && isBuiltThemePointer(p.preferences.theme)) p.preferences.theme = null;
-    if (settings.showLiveWPM === true) p.settingsAt = { ...(p.settingsAt || {}), showLiveWPM: new Date().toISOString() };
+    if (settings.showLiveWPM === true) p.settingsAt = { ...(p.settingsAt || {}), showLiveWPM: clockNowIso() };
     return p;
   });
   if (!saved) throw new Error(NO_ROOM_MESSAGE);
@@ -1173,7 +1228,7 @@ export function setLiveSpeed(on) {
   return updateActive((p) => {
     p.settings = p.settings || {};
     p.settings.showLiveWPM = !!on;
-    p.settingsAt = { ...(p.settingsAt || {}), showLiveWPM: new Date().toISOString() };
+    p.settingsAt = { ...(p.settingsAt || {}), showLiveWPM: clockNowIso() };
     return p;
   });
 }
