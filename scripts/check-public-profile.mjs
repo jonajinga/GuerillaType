@@ -740,6 +740,38 @@ try {
      the site's: the page shows only ids it knows. */
   chk(seen.pinned.length === 1 && seen.badges === 2, "the pinned achievement on the page, and both real ones as badges in All achievements; an unknown id is left out", JSON.stringify(seen));
   chk(/Keyboard layout\s*Dvorak/.test(seen.fav), "the favorite layout, by its name", seen.fav);
+  /* Release 234 (the owner, November 30, 2026: "let us make quarters
+     larger and show outside with ability to go inside here"): the
+     quarters across the column, outside first; Go inside and Go outside
+     by the keyboard, the focus staying; the door goes in too; nothing to
+     change; and no fade with less motion asked for. */
+  const qview = (p) => p.evaluate(() => {
+    const fig = document.querySelector(".u-quarters"), sec = fig.closest("section"), out = document.getElementById("u-quarters-out"), inn = document.getElementById("u-quarters-art"), t = document.getElementById("u-quarters-toggle");
+    const vis = (e) => getComputedStyle(e).visibility === "visible";
+    return { view: fig.dataset.view, fw: Math.round(fig.getBoundingClientRect().width), sw: Math.round(sec.getBoundingClientRect().width), sh: Math.round(fig.querySelector(".u-qstage").getBoundingClientRect().height), out: vis(out), inn: vis(inn), outLabel: (out.querySelector("svg") || { getAttribute: () => "" }).getAttribute("aria-label"), text: t.textContent, focus: document.activeElement === t, step: document.getElementById("u-quarters-step").textContent };
+  });
+  await vp.locator(".u-quarters").scrollIntoViewIfNeeded();
+  const q1 = await qview(vp);
+  chk(q1.fw >= q1.sw - 2 && q1.fw > 600 && Math.abs(q1.sh - q1.fw * 5 / 8) <= 2, "at 1280 px the quarters fill the column, 8 by 5", JSON.stringify(q1));
+  chk(q1.view === "outside" && q1.out && !q1.inn && /quarters from outside: the Tent\./.test(q1.outLabel) && q1.text === "Go inside" && q1.step === "Tent", "they open on the outside, named, with Go inside and the caption", JSON.stringify(q1));
+  await vp.locator("#u-quarters-toggle").focus();
+  await vp.keyboard.press("Enter");
+  await vp.waitForTimeout(600);
+  const q2 = await qview(vp);
+  chk(q2.view === "inside" && q2.inn && !q2.out && q2.text === "Go outside" && q2.focus, "Enter on Go inside shows the room, the button now Go outside, the focus kept", JSON.stringify(q2));
+  await vp.keyboard.press("Space");
+  await vp.waitForTimeout(600);
+  const q3 = await qview(vp);
+  chk(q3.view === "outside" && q3.out && !q3.inn && q3.text === "Go inside" && q3.focus, "Space on Go outside brings the outside back", JSON.stringify(q3));
+  await vp.locator("[data-u-quarters-door]").click();
+  await vp.waitForTimeout(600);
+  chk((await qview(vp)).view === "inside", "pressing the door goes inside");
+  const edit = await vp.evaluate(() => { const sec = document.querySelector(".u-quarters").closest("section"); return { buttons: [...sec.querySelectorAll("button, a, input, select, [tabindex]")].map((e) => e.id || e.className), spots: document.querySelectorAll(".qspot, [data-quarters-spots-toggle], [data-quarters-build], #quarters-sheet, #quarters-look").length }; });
+  chk(JSON.stringify(edit.buttons) === '["u-quarters-toggle"]' && edit.spots === 0, "to look at only: one button, no spots, no sheets, no Build", JSON.stringify(edit));
+  await vp.emulateMedia({ reducedMotion: "reduce" });
+  await vp.locator("#u-quarters-toggle").click();
+  const still = await vp.evaluate(() => ({ dur: getComputedStyle(document.getElementById("u-quarters-out")).transitionDuration, op: getComputedStyle(document.getElementById("u-quarters-out")).opacity }));
+  chk(still.dur.split(",").every((d) => parseFloat(d) === 0) && still.op === "1", "with less motion asked for, the views swap at once", JSON.stringify(still));
   await v2.close();
 
   /* ---- G3 ---- */
@@ -774,6 +806,8 @@ try {
   chk(seen3.ranks.some((t) => /^60-second test \d+(st|nd|rd|th) of [\d,]+$/.test(t)), "a visitor sees the place on this week's 60-second board", JSON.stringify(seen3.ranks));
   chk(seen3.curveShown === (seen3.curveRows > 0), "the curve shows only with a length to show", JSON.stringify(seen3));
   chk(seen3.timeShown === (seen3.timeRows > 0), "the best place over time shows only with a record to show", JSON.stringify(seen3));
+  const ph = await vp3.evaluate(() => { const fig = document.querySelector(".u-quarters"), sec = fig.closest("section"); return { fw: Math.round(fig.getBoundingClientRect().width), sw: Math.round(sec.getBoundingClientRect().width), view: fig.dataset.view, over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
+  chk(ph.fw >= ph.sw - 2 && ph.view === "outside" && ph.over <= 0, "at 390 px the quarters take the full width, outside first, with nothing off the page", JSON.stringify(ph));
   await v3.close();
 
   /* ---- H ---- */

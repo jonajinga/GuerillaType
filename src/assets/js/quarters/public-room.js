@@ -6,12 +6,14 @@
    achievements, their picture on the wall from the Hut up (no gear: the
    summary carries the picture alone), and the desk lamp lit when the
    last day they typed is today. Loaded by pages/u-boot.js only when the
-   part is there. */
+   part is there. Since release 234 the outside comes first, larger,
+   and the room is a press away (publicOutside). */
 
 import { roomBody } from "./art/room.js";
 import { atTier } from "./art/kit.js";
-import { KINDS as KIND_ART } from "./art/kinds.js";
-import { STEPS, PLACES, kindById, thingById } from "../engine/quarters.js";
+import { KINDS as KIND_ART, STYLES as STYLE_ART, sceneBody } from "./art/kinds.js";
+import { outsideSpots, OUTSIDE as OUT_BOX } from "./spots.js";
+import { STEPS, PLACES, OUTSIDE, kindById, styleById, thingById } from "../engine/quarters.js";
 import { parsePicture } from "../og/picture.js";
 import { outfitSvgWith } from "../og/outfit-core.js";
 import { localDayIso } from "../util/format.js";
@@ -29,7 +31,7 @@ function picture(pic, px) {
 const bandOf = (pic) => { const p = parsePicture(pic); return p && p.kind === "mark" && p.band && p.band !== "own" ? p.band : "teal"; };
 
 /* { svg, caption } for the part, or null when it cannot be drawn. */
-export function publicRoom(q, { achievements = 0, pic = "", handle = "", now = new Date() } = {}) {
+export function publicRoom(q, { achievements = 0, pic = "", handle = "", now = new Date(), w = W } = {}) {
   const kind = q && kindById(q.kind);
   const step = q && Number.isInteger(q.step) && q.step >= 1 && q.step <= 5 ? q.step : 0;
   if (!kind || !step) return null;
@@ -37,16 +39,48 @@ export function publicRoom(q, { achievements = 0, pic = "", handle = "", now = n
   for (const [place, id] of Object.entries(q.places || {})) if (typeof id === "string") places[place] = id;
   const st = STEPS[step - 1];
   const o = {
-    ...artKind(kind.id).room, step, places, w: W,
+    ...artKind(kind.id).room, step, places, w,
     trophies: Math.min(st.trophies, Math.max(0, achievements | 0)),
     lamp: q.day === localDayIso(now) ? 1 : 0,
     band: bandOf(pic),
-    picture: step >= 2 && pic ? picture(pic, 32 * W / 400) : null,
+    picture: step >= 2 && pic ? picture(pic, 32 * w / 400) : null,
   };
   const name = stepName(kind, step);
   const things = PLACES.map((pl) => thingById(places[pl.id])).filter(Boolean).map((t) => t.name.replace(/^./, (c) => c.toLowerCase()));
   const label = `${handle ? `${handle}'s quarters` : "Quarters"}, the ${name}${kind.id === "field" ? "" : `, ${kind.name}`}.${things.length ? ` In it: ${things.join(", ")}.` : ""}`;
   const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
-  const svg = `<svg class="quarters-room__svg" viewBox="0 0 400 250" role="img" aria-label="${esc(label)}">${atTier(1, () => roomBody(o))}</svg>`;
+  /* The detail ladder (art/STANDARD.md, section 4): under 400 px wide
+     the highlights drop, as in Your quarters. */
+  const body = w < 400 ? atTier(1, () => roomBody(o)) : roomBody(o);
+  const svg = `<svg class="quarters-room__svg" viewBox="0 0 400 250" role="img" aria-label="${esc(label)}">${body}</svg>`;
   return { svg, name };
+}
+
+/* The same quarters from outside (release 234; the owner, November 30,
+   2026: "let us make quarters larger and show outside with ability to go
+   inside here"): the kind at its step, or the step's style, with what
+   stands at the Door, on the Roof and in the Yard, drawn by the same
+   code as Your quarters' outside, under the drawing's own daytime sky.
+   `door` is the way in, in percent of the picture, for the page to lay
+   a place to press over it. { svg, door } or null. */
+export function publicOutside(q, { pic = "", handle = "" } = {}) {
+  const kind = q && kindById(q.kind);
+  const step = q && Number.isInteger(q.step) && q.step >= 1 && q.step <= 5 ? q.step : 0;
+  if (!kind || !step) return null;
+  const style = q.style ? styleById(q.style) : null;
+  const art = style && style.step === step ? STYLE_ART.find((s) => s.id === style.id) : artKind(kind.id);
+  if (!art) return null;
+  const places = {};
+  for (const pl of OUTSIDE) { const id = q.places && q.places[pl.id]; if (typeof id === "string" && thingById(id) && thingById(id).place === pl.id) places[pl.id] = id; }
+  const band = bandOf(pic);
+  const here = style && style.step === step ? style.name : stepName(kind, step);
+  const names = OUTSIDE.filter((pl) => places[pl.id]).map((pl) => thingById(places[pl.id]).name.replace(/^./, (c) => c.toLowerCase()));
+  const label = `${handle ? `${handle}'s quarters` : "Quarters"} from outside: the ${here}${names.length ? `, with ${names.join(", ")}` : ""}.`;
+  const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  const geo = outsideSpots(art, step, { band, places });
+  const e = geo.spots.find((x) => x.id === "enter");
+  const pct = (v, of) => Math.round((v / of) * 10000) / 100;
+  const door = e ? { x: pct(e.cx, OUT_BOX.w), y: pct(e.cy, OUT_BOX.h), w: pct(Math.max(e.w, 16), OUT_BOX.w), h: pct(Math.max(e.h, 20), OUT_BOX.h) } : null;
+  const svg = `<svg class="quarters-outside__svg" viewBox="0 0 ${OUT_BOX.w} ${OUT_BOX.h}" role="img" aria-label="${esc(label)}">${atTier(1, () => sceneBody(art, step, { band, places }))}</svg>`;
+  return { svg, door };
 }

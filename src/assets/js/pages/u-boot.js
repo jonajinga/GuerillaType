@@ -197,10 +197,31 @@ async function paintQuarters(s, data, sh) {
   $("u-shelf").hidden = true;
   sec.hidden = true;
   if (!q) return;
-  const { publicRoom } = await import("../quarters/public-room.js");
-  const room = publicRoom(q, { achievements: num(s.achievements, 0, 10000) ?? 0, pic: data.pic || "", handle: data.handle });
+  const { publicRoom, publicOutside } = await import("../quarters/public-room.js");
+  /* Drawn at the column's width (the part itself is still hidden here). */
+  const w = Math.round(sec.parentElement.getBoundingClientRect().width) || 320;
+  const room = publicRoom(q, { achievements: num(s.achievements, 0, 10000) ?? 0, pic: data.pic || "", handle: data.handle, w: Math.max(320, w) });
   if (!room) return;
   $("u-quarters-art").innerHTML = room.svg;
+  /* Outside first (release 234), with the door to press; Go inside and
+     Go outside swap the two, the focus staying on the button. */
+  const out = publicOutside(q, { pic: data.pic || "", handle: data.handle });
+  const fig = $("u-quarters-art").closest("figure"), toggle = $("u-quarters-toggle");
+  if (out) {
+    const d = out.door;
+    $("u-quarters-out").innerHTML = out.svg + (d ? `<span class="u-qdoor" style="--x:${d.x}%;--y:${d.y}%;--w:${d.w}%;--h:${d.h}%" data-u-quarters-door aria-hidden="true"></span>` : "");
+    setQuartersView(fig, "outside");
+    toggle.hidden = false;
+    if (!fig.dataset.wired) {
+      fig.dataset.wired = "1";
+      toggle.addEventListener("click", () => setQuartersView(fig, fig.dataset.view === "outside" ? "inside" : "outside"));
+      fig.addEventListener("click", (e) => { if (e.target.closest("[data-u-quarters-door]")) setQuartersView(fig, "inside"); });
+    }
+  } else {
+    $("u-quarters-out").innerHTML = "";
+    setQuartersView(fig, "inside");
+    toggle.hidden = true;
+  }
   const since = longDate(q.since);
   $("u-quarters-step").textContent = since ? `${room.name}, since ${since}` : room.name;
   sec.hidden = false;
@@ -223,6 +244,17 @@ async function paintQuarters(s, data, sh) {
     $("u-shelf-rows").innerHTML = rows.join("");
     $("u-shelf").hidden = !rows.length;
   }
+}
+
+/* The quarters' two views: one shown, the other hidden from sight and
+   from a screen reader; a quiet crossfade between them (CSS), at once
+   with less motion asked for. */
+function setQuartersView(fig, v) {
+  fig.dataset.view = v;
+  const toggle = $("u-quarters-toggle");
+  if (toggle) toggle.textContent = v === "outside" ? "Go inside" : "Go outside";
+  $("u-quarters-out").setAttribute("aria-hidden", v === "outside" ? "false" : "true");
+  $("u-quarters-art").setAttribute("aria-hidden", v === "inside" ? "false" : "true");
 }
 
 /* The season's rating and tier (release 37): present only when the owner
