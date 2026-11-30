@@ -2,7 +2,7 @@ import { env, createExecutionContext, waitOnExecutionContext } from "cloudflare:
 import { beforeEach, describe, expect, it } from "vitest";
 import worker from "../src/index.js";
 import { placeLeagues } from "../src/lb/leagues.js";
-import { correlation, proofHeld, REVIEW_WPM } from "../src/lb/fairness.js";
+import { correlation, REVIEW_WPM } from "../src/lb/fairness.js";
 import { periodEnd, periodOf, periodStart, rankedText, utcDay } from "../../../src/assets/js/engine/ranked.js";
 import { verifyRun } from "../../../src/assets/js/engine/verify.js";
 import { MARK_WORD_BACKSPACE, decodeLog, fromBase64Url } from "../../../src/assets/js/share/codec.js";
@@ -115,35 +115,34 @@ describe("v2.mjs: someone else's run", () => {
     }
   });
 
-  it("holds a daily board's proof until the day closes, except from its typist", async () => {
-    const { u, h } = await signIn();
-    const s = await honestSubmission(u.id, "daily");
-    await submit(h, s.body);
+  it("refuses a copy of a replay taken from the board while the day is open, as it is, sped up and nudged", async () => {
+    /* Every proof is public at once (the owner, 30 November 2026), so
+       the copy check is the whole defence: the thief takes the leader's
+       replay from the board itself, today. */
+    const victim = await signIn(), thief = await signIn();
+    const s = await honestSubmission(victim.u.id, "daily");
+    expect((await (await submit(victim.h, s.body)).json<any>()).accepted).toBe(true);
     const day = today();
-    const anon = await (await call("GET", `/lb/daily?period=${day}`, anonHeaders())).json<any>();
-    expect(anon.entries[0].proof).toBeNull();
-    expect(anon.entries[0].proofHeld).toBe(true);
-    expect(anon.entries[0].proofAt).toBe(new Date(periodEnd(day)!).toISOString());
-    const r = await call("GET", `/lb/daily/proof/${u.handle}?period=${day}`, anonHeaders());
-    expect(r.status).toBe(403);
-    const err = await r.json<any>();
-    expect(err.error).toBe("proof_held");
-    expect(err.opensAt).toBe(new Date(periodEnd(day)!).toISOString());
-    expect((await call("GET", `/lb/daily/proof/${u.handle}?period=${day}`, h)).status).toBe(200);
-    const mine = await (await call("GET", `/lb/daily?period=${day}`, h)).json<any>();
-    expect(mine.entries[0].proof).toBeTruthy();
-  });
-
-  it("publishes a daily board's proof once its day has closed", async () => {
-    const { u } = await signIn();
-    const day = utcDay(Date.now() - 2 * DAY);
-    const key = `u/${u.id}/lb/daily/old.bin`;
-    await env.SYNC.put(key, new Uint8Array([1, 0, 0]));
-    await putEntry(u.id, "daily", day, 70, `${day}T10:00:00.000Z`, key);
-    expect(proofHeld("daily", day).held).toBe(false);
-    const anon = await (await call("GET", `/lb/daily?period=${day}`, anonHeaders())).json<any>();
-    expect(anon.entries[0].proof).toBeTruthy();
-    expect((await call("GET", `/lb/daily/proof/${u.handle}?period=${day}`, anonHeaders())).status).toBe(200);
+    const board = await (await call("GET", `/lb/daily?period=${day}`, anonHeaders())).json<any>();
+    expect(board.entries[0].proof).toBeTruthy();
+    expect(board.entries[0].proofHeld).toBeUndefined();
+    const proof = await (await call("GET", board.entries[0].proof, anonHeaders())).json<any>();
+    const taken = decodeLog(fromBase64Url(proof.log)).entries as Entry[];
+    expect(taken).toEqual(s.log);
+    const rnd = rng(11);
+    const copies: Entry[][] = [
+      taken,
+      taken.map(([c, d]) => [c, Math.round(d * 0.85)] as Entry),
+      taken.map(([c, d], i) => [c, i ? Math.max(1, Math.round(d * 0.9 + (rnd() - 0.5) * 8)) : 0] as Entry),
+    ];
+    for (const log of copies) {
+      const t = await ticketFor(thief.u.id, "daily");
+      const res = await (await submit(thief.h, { ticket: t.ticket, log: pack(log), claimed: claimFor(log, "daily", t.seed) })).json<any>();
+      expect(res.accepted).toBe(false);
+      expect(res.reason).toBe("copied");
+    }
+    const after = await (await call("GET", `/lb/daily?period=${day}`, anonHeaders())).json<any>();
+    expect(after.entries.map((e: any) => e.handle)).toEqual([victim.u.handle]);
   });
 
   it("keeps a test's proof public at once, since its text was drawn for that ticket", async () => {

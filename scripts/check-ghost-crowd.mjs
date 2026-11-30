@@ -100,11 +100,6 @@ console.log("\n## B. Only runs submitted to today's daily board, never a handle"
   chk(c.every((x) => JSON.stringify(Object.keys(x).sort()) === '["from","proof","wpm"]'), "each keeps its speed and its replay's address, and nothing else");
   chk(!c.some((x) => "handle" in x || "pic" in x || "rank" in x), "no handle, picture or rank is kept");
   chk(boardCandidates({ ...board, period: "2020-01-01" }, "daily", DAY).length === 0 && boardCandidates({ ...board, board: "words-50" }, "daily", DAY).length === 0, "an answer for another day or board gives none");
-  /* Release 246: today's replays held until the day closes say so, and an older answer does not. */
-  const heldBoard = { ...board, entries: [{ rank: 1, handle: HANDLES[0], wpm: 61.2, proof: null, proofHeld: true, proofAt: "2099-01-01T00:00:00.000Z" }] };
-  chk(boardCandidates(heldBoard, "daily", DAY).length === 0 && boardCandidates(heldBoard, "daily", DAY).held === true && !boardCandidates(board, "daily", DAY).held,
-    "held replays give no ghost, and say they are held; an older answer says nothing new");
-  chk(read("src/assets/js/pages/crowd-run.js").includes("HELD_NOTE") && /"Replays open when the day closes\."/.test(read("src/assets/js/engine/crowd.js")), "where the ghosts would be, the line says replays open when the day closes");
   chk(boardCandidates(null, "daily", DAY).length === 0 && boardCandidates({ board: "daily", period: DAY }, "daily", DAY).length === 0, "no answer, or no entries: none");
   const log = toBase64Url(encodeLog(keylogAt(TEXT, 44), { quantum: 1 }));
   const proof = { board: "daily", period: DAY, handle: HANDLES[2], seed: dailySeed(DAY), text: TEXT, prefs: 0, log, wpm: 44, raw: 44, acc: 100, ms: 70000, at: DAY + "T08:00:00Z" };
@@ -194,7 +189,7 @@ console.log("\n## F. The rules in the code, and the sentences");
   chk(CROWD_NOTE === "Faint cursors are earlier runs from today. They have no names."
     && shell.includes(`{%- if site.accounts.enabled %}\n  <p class="tt-crowd-note" id="tt-crowd-note" hidden>${CROWD_NOTE}</p>\n  {%- endif %}`), "the line under the text is the board's (59.4 A), hidden until ghosts show, with accounts on");
   const run = read("src/assets/js/pages/crowd-run.js");
-  chk(/setAttribute\("aria-hidden", "true"\)/.test(run) && !/textContent = (?!CROWD_NOTE|HELD_NOTE)/.test(run) && !/\.handle\b/.test(run), "a ghost is hidden from screen readers, holds no text, and no handle is read");
+  chk(/setAttribute\("aria-hidden", "true"\)/.test(run) && !/textContent = (?!CROWD_NOTE)/.test(run) && !/\.handle\b/.test(run), "a ghost is hidden from screen readers, holds no text, and no handle is read");
   chk(/SEEN_KEY, "1"/.test(run) && /this\.noteOn = !!this\.note && !seen\(win\)/.test(run), "the line goes once this browser has finished a run with ghosts");
   const boot = read("src/assets/js/pages/practice-boot.js");
   chk(/if \(state\._dailyText\) return "practice";/.test(boot), "the daily text sets no personal best");

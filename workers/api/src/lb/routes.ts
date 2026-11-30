@@ -34,7 +34,7 @@ useRankedPassages(RANKED_PASSAGES as unknown as unknown[]);
 import { verifyRun, VERIFY_LIMITS } from "../../../../src/assets/js/engine/verify.js";
 import { decodeLog, fromBase64Url, toBase64Url } from "../../../../src/assets/js/share/codec.js";
 import { postingOff } from "./posting.js";
-import { REVIEW_WPM, claimLog, ensureFairness, fingerprint, forgetLogs, limitSubmit, proofHeld, seenBefore } from "./fairness.js";
+import { REVIEW_WPM, claimLog, ensureFairness, fingerprint, forgetLogs, limitSubmit, seenBefore } from "./fairness.js";
 import { deleteGameEntries } from "./games.js";
 import { deleteSeqEntries } from "./sequences.js";
 import type { Env } from "../env.js";
@@ -442,22 +442,14 @@ const SELECT_ROWS = `SELECT e.user_id, u.handle, e.wpm, e.raw, e.acc, e.consiste
     LEFT JOIN public_profiles p ON p.user_id = e.user_id`;
 
 /* `view` is the layout the board is read for ("" for every layout): the
-   proof link names it, so Watch plays the run that row shows. A fixed
-   text's proof is held until its period closes (lb/fairness.ts): the
-   row then has no proof, and `proofAt` says from when it may be watched.
-   Your own row always has its proof. */
-const entryOf = (env: Env, r: Row, rank: number, board: string, period: string, view: string, me?: string) => {
-  const hold = r.user_id === me ? { held: false, opensAt: null } : proofHeld(board, period, Date.now(), r.at);
-  return {
-    rank, handle: r.handle, wpm: r.wpm, raw: r.raw, acc: r.acc, consistency: r.consistency, ms: r.ms, at: r.at,
-    layout: r.layout || null, public: !!r.pub,
-    /* Release 38: the picture, only while the profile is public (A10),
-       the owner's as anyone's (release 205). */
-    pic: r.pub ? cleanPicture(r.pic) : null,
-    proof: r.proof_key && !hold.held ? proofPath(board, period, r.handle, view) : null,
-    ...(r.proof_key && hold.held ? { proofHeld: true, proofAt: hold.opensAt } : {}),
-  };
-};
+   proof link names it, so Watch plays the run that row shows. */
+const entryOf = (env: Env, r: Row, rank: number, board: string, period: string, view: string, _me?: string) => ({
+  rank, handle: r.handle, wpm: r.wpm, raw: r.raw, acc: r.acc, consistency: r.consistency, ms: r.ms, at: r.at,
+  layout: r.layout || null, public: !!r.pub,
+  /* Release 38: the picture, only while the profile is public (A10),
+     the owner's as anyone's (release 205). */
+  pic: r.pub ? cleanPicture(r.pic) : null, proof: r.proof_key ? proofPath(board, period, r.handle, view) : null,
+});
 
 /* The GLOB that matches every period of one window, for "first". */
 const WINDOW_GLOB: Record<string, string> = {
@@ -625,15 +617,6 @@ export async function proof(request: Request, env: Env, ctx: ExecutionContext, b
       WHERE e.board = ? AND e.period = ? AND u.handle = ?`,
   ).bind(rowBoard(boardId, layout), period, handle).first<{ user_id: string; wpm: number; raw: number; acc: number; consistency: number; ms: number; at: string; proof_key: string | null; seed: number; layout: string }>();
   if (!r || !r.proof_key) throw new HttpError(404, "not_found", "No such proof.");
-  /* A fixed text's proof waits for its period to close (lb/fairness.ts),
-     except for the person who typed it. */
-  const hold = proofHeld(boardId, period, Date.now(), r.at);
-  if (hold.held) {
-    const session = await authenticate(request, env, ctx);
-    if (session?.user.id !== r.user_id) {
-      throw new HttpError(403, "proof_held", "This replay cannot be watched yet.", { opensAt: hold.opensAt });
-    }
-  }
   const obj = await env.SYNC.get(r.proof_key);
   if (!obj) throw new HttpError(404, "not_found", "No such proof.");
   const bytes = new Uint8Array(await obj.arrayBuffer());

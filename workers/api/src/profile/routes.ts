@@ -6,7 +6,6 @@ import { PROFILE_RE } from "../sync/routes.js";
 import { cacheHeaders, cleanPicture, isDay, limitClient, limitUser, readJsonObject, round2, HANDLE_RE } from "../social/common.js";
 export { PICTURE_RE, cleanPicture } from "../social/common.js";
 import { placesFor, proofPath } from "../lb/routes.js";
-import { proofHeld } from "../lb/fairness.js";
 import { deletePlaceDays, placeHistory } from "../lb/history.js";
 import { REGISTRY } from "../../../../src/assets/js/engine/layout-registry.js";
 import { ensureDefaults, optedOut, setOptOut } from "../social/defaults.js";
@@ -326,9 +325,7 @@ export async function verifiedFor(env: Env, userId: string, handle: string) {
   for (const r of [...(all?.results ?? []), ...(daily?.results ?? [])]) {
     out[r.board] = {
       period: r.period, wpm: r.wpm, raw: r.raw, acc: r.acc, consistency: r.consistency, ms: r.ms, at: r.at,
-      /* A daily, weekly or yearly board's proof waits for its period to
-         close (release 246, lb/fairness.ts). */
-      proof: r.proof_key && !proofHeld(r.board, r.period, Date.now(), r.at).held ? proofPath(r.board, r.period, handle) : null,
+      proof: r.proof_key ? proofPath(r.board, r.period, handle) : null,
     };
   }
   return out;

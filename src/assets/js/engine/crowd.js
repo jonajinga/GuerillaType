@@ -30,9 +30,6 @@ export const CROWD_SIZE = 4;
 export const NEAR_SHARE = 0.15;
 /* 59.4 A: the line under the text, until a first run with ghosts. */
 export const CROWD_NOTE = "Faint cursors are earlier runs from today. They have no names.";
-/* Release 246: today's replays open when the day closes, so the board
-   can offer none yet; the line says why no cursors come. */
-export const HELD_NOTE = "Replays open when the day closes.";
 /* This browser has finished a run with ghosts, so the line has said its
    piece (a per-viewer convenience; nothing depends on it). */
 export const SEEN_KEY = "tt:crowd-seen";
@@ -141,14 +138,9 @@ export function ghost({ wpm, entries, prefs }) {
 export function boardCandidates(json, board, day) {
   if (!json || typeof json !== "object" || json.board !== board || json.period !== day) return [];
   const prefix = `/lb/${encodeURIComponent(board)}/proof/`;
-  const entries = Array.isArray(json.entries) ? json.entries : [];
-  const out = entries
+  return (Array.isArray(json.entries) ? json.entries : [])
     .filter((e) => e && typeof e.proof === "string" && e.proof.startsWith(prefix) && Number(e.wpm) > 0)
     .map((e) => ({ from: "board", wpm: Number(e.wpm), proof: e.proof }));
-  /* Release 246: entries whose replays are held until the day closes.
-     An older service sends no such field, and nothing changes. */
-  if (entries.some((e) => e && e.proofHeld === true)) out.held = true;
-  return out;
 }
 
 /* A replay of the board (GET /lb/:board/proof/:handle) as a ghost, or

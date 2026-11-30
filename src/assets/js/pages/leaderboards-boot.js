@@ -116,7 +116,6 @@ const sheet = {
   race: $("lb-entry-race"),
   follow: $("lb-entry-follow"),
   note: $("lb-entry-note"),
-  held: $("lb-entry-held"),
   more: $("lb-entry-more"),
   profile: $("lb-entry-profile"),
   report: $("lb-entry-report"),
@@ -684,14 +683,6 @@ function openEntry(e, total) {
   sheet.beat.textContent = beat == null ? "" : `${beat}% of this board`;
   sheet.watch.hidden = !e.proof;
   sheet.watch.disabled = false;
-  /* A daily, weekly or yearly board shows its replays once it has
-     closed (release 246). An older service sends neither field. */
-  if (sheet.held) {
-    sheet.held.hidden = !e.proofHeld;
-    sheet.held.textContent = !e.proofHeld ? "" : e.proofAt
-      ? `The replay can be watched from ${longDate(e.proofAt)}.`
-      : "The replay cannot be watched yet.";
-  }
   sheet.watch.querySelector("span").textContent = "Watch";
   if (sheet.race) {
     sheet.race.hidden = !e.proof;

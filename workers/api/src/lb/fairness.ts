@@ -22,10 +22,9 @@ import type { Env } from "../env.js";
    correlate above NEAR_CORR with an accepted run's is refused too. Two
    people never type the same text with the same slips and fixes, key
    for key; two runs of one person rarely do, and when they do their
-   rhythm is not the same to 0.95. The proofs of those boards are not
-   published until the period closes (proofHeld), so there is nothing to
-   copy while the board is open. A quote's own board never closes; its
-   proofs are public, and the copy check is what guards it.
+   rhythm is not the same to 0.95. Every proof is public at once (the
+   owner, 30 November 2026, removed the holds), so this check is the
+   whole defence against a copied run.
 
    A run faster than REVIEW_WPM waits for the owner (lb_pending, the
    desk's Runs to review): its typist sees it as pending, and nobody
@@ -72,21 +71,6 @@ export async function ensureFairness(env: Env): Promise<void> {
 export function fixedText(board: string): boolean {
   const s = boardSpec(board);
   return !!s && !!(s.daily || s.weekly || s.yearly || s.hour || s.list === "quote-one");
-}
-
-/* Whether the proof of an entry on `board` in `period` is held back now,
-   and from when it may be watched: a daily, weekly or yearly board, or
-   the weekly hour, publishes its proofs once its period has closed.
-   Every other board's proof is public at once: a test's text is drawn
-   afresh for each ticket, and a quote's own board, which never closes,
-   is guarded by the copy check alone (the owner, 30 November 2026:
-   "Remove the 30 day hold"). */
-export function proofHeld(board: string, period: string, nowMs = Date.now(), _at?: string): { held: boolean; opensAt: string | null } {
-  if (!fixedText(board)) return { held: false, opensAt: null };
-  if (boardSpec(board)!.list === "quote-one") return { held: false, opensAt: null };
-  const end = periodEnd(period);
-  if (end == null) return { held: true, opensAt: null };
-  return end <= nowMs ? { held: false, opensAt: null } : { held: true, opensAt: new Date(end).toISOString() };
 }
 
 /* ── Fingerprints ─────────────────────────────────────────────────── */

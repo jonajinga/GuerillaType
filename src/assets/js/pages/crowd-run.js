@@ -23,7 +23,7 @@
    with them (59.4). */
 
 import {
-  CROWD_NOTE, HELD_NOTE, SEEN_KEY, dayOfText, dailyLang, pickCrowd, boardRuns, boardGhost, placeAt, wordStep,
+  CROWD_NOTE, SEEN_KEY, dayOfText, dailyLang, pickCrowd, boardRuns, boardGhost, placeAt, wordStep,
 } from "../engine/crowd.js";
 import { recentAverage } from "../engine/pace-caret.js";
 import { decodeLog, fromBase64Url } from "../share/codec.js";
@@ -95,11 +95,6 @@ export async function startCrowd({ engine, board, text, profile, current = () =>
       }
     }
     if (played.get(key)) tracks.push(played.get(key));
-  }
-  if (!tracks.length && theirs.held && current() && !engine.finished) {
-    /* No cursors because today's replays wait for the day to close. */
-    const note = win.document.getElementById("tt-crowd-note");
-    if (note) { note.textContent = HELD_NOTE; note.hidden = false; }
   }
   if (!tracks.length || !current() || engine.finished) return null;
   return new CrowdCursors(engine, tracks, { text: t, win });
