@@ -28,6 +28,13 @@
    So an id may be renamed or dropped only with an alias, and the alias
    is where the next person learns that the old address must still work.
 
+     C. Stats (release 255): the ids of the parts that merged into
+        others (Recent runs, the Records timeline, Keys at a glance,
+        the character report's heading, the lesson chart) are each
+        named in data-alias by the part that took their place, and no
+        element has them as its own id. stats/views.js, panels.js and
+        the page's first-paint script go to that part.
+
    The ids outside <main> (the header, the menus, the bottom bar) are
    the site's frame, the same on every page, and nobody links to them
    on Settings; they are not kept. A guide heading with no id of its own
@@ -42,6 +49,7 @@
               off, accounts on) that they lack. Nothing is ever taken
               out, and the aliases are left alone. */
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { parse } from "./lib/command-index.mjs";
@@ -183,6 +191,31 @@ for (const { page, list, built } of work) {
   const kept = new Set([...list.ids, ...list.accountsOn, ...list.accountsOff]);
   const stray = Object.keys(list.aliases).filter((id) => !kept.has(id));
   chk(stray.length === 0, `${page.name}: every alias is for an id in the list`, few(stray));
+}
+
+console.log("\nC. Stats: the ids of merged parts lead to the parts that took their place");
+{
+  /* Each retired id, and the id of the element that must list it in
+     data-alias. */
+  const STATS_RETIRED = {
+    "recent-runs": "history-section", "recent-runs-title": "history-section", "sessions-list": "history-section",
+    "records": "personal-bests", "timeline-of-records": "personal-bests", "records-list": "personal-bests",
+    "keys-at-a-glance": "heatmap", "keys-at-a-glance-title": "heatmap", "key-strip-host": "heatmap",
+    "character-report-title": "character-report", "lesson-trends-svg": "lesson-trends",
+  };
+  const file = join(SITE, "stats", "index.html");
+  if (!existsSync(file)) chk(false, "the built Stats page is read", `no stats/index.html in ${SITE}: build the site first`);
+  else {
+    const all = [...inside(parse(readFileSync(file, "utf8")))];
+    const ids = new Set(all.map((n) => n.attrs.id).filter(Boolean));
+    const holder = (id) => all.find((n) => String(n.attrs["data-alias"] || "").split(/\s+/).includes(id));
+    const wrong = Object.entries(STATS_RETIRED).filter(([id, to]) => { const h = holder(id); return !h || h.attrs.id !== to || ids.has(id); });
+    chk(wrong.length === 0, `each of the ${Object.keys(STATS_RETIRED).length} retired Stats ids is an alias on the part that took its place, and no element's own id`, few(wrong.map(([id, to]) => `${id} (want data-alias on #${to})`)));
+    const views = await readFile(join(ROOT, "src", "assets", "js", "stats", "views.js"), "utf8");
+    const panels = await readFile(join(ROOT, "src", "assets", "js", "panels.js"), "utf8");
+    const tpl = await readFile(join(ROOT, "src", "stats.njk"), "utf8");
+    chk(/data-alias~=/.test(views) && /data-alias~=/.test(panels) && /data-alias~=/.test(tpl), "stats/views.js, panels.js and the first-paint script in stats.njk all follow data-alias");
+  }
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

@@ -319,6 +319,9 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
   /* The arithmetic of Stats (release 242): the page it reads is built
      in both, with People like you only in the one with accounts. */
   "stats-math",
+  /* Every chart of Stats reached by keyboard and read as text (release
+     255): the page is built in both. */
+  "stats-a11y",
   /* The stats additions and the new measures (release 256): the card and
      Stats in both builds, as asked. */
   "stats-additions"];

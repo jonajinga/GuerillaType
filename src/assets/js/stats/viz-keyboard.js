@@ -1,5 +1,15 @@
 /* Keyboard heatmap — renders an SVG keyboard and colors each key by
-   error-rate or avg key time. Toggle via the `metric` arg.
+   error-rate, avg key time or mastery. Toggle via the `metric` arg.
+
+   Mastery (release 255, C2) is what Keys at a glance showed, a tile for
+   each letter: each letter key is mastered, learning or untyped
+   (key-numbers.js, keyMastery), drawn in three tones that the legend
+   under the board names, with how many keys are in each.
+
+   Each key is a group (role=button) that takes focus, one at a time:
+   the page moves focus with the arrow keys and fills the card under the
+   board from it (pages/stats-boot.js), and gives each its name. The key
+   the page asks for (`opts.focusKey`) is the one Tab reaches.
 
    `keys` is stats/key-numbers.js's map: each key's lifetime samples,
    errors and press time, not the adaptive model's capped store, with a
@@ -9,14 +19,21 @@
 
 import { LAYOUTS, NUMPAD_KEYS, layoutRows } from "../engine/layouts.js";
 import { inkMix } from "./ink-ramp.js";
+import { keyMastery } from "./key-numbers.js";
 
 const GAP = 4;
 const isLetter = (ch) => /\p{L}/u.test(ch);
 
+/* The letter keys of a layout, for mastery (key-numbers.js) here and in
+   the characters table under the board. */
+export function layoutLetters(layout) {
+  return [...new Set(layoutRows(LAYOUTS[layout] ? layout : "qwerty").flat().map((c) => c.ch).filter(isLetter))];
+}
+
 export function renderKeyboard(svg, keys, opts = {}) {
   const perKey = keys || {};
   const layout = opts.layout || "qwerty";
-  const metric = opts.metric || "errorRate"; // errorRate | avgMs
+  const metric = opts.metric || "errorRate"; // errorRate | avgMs | mastery
   /* Rows come from the layout registry as cells with an x position in
      key widths, so an ISO board (one more cap in the bottom row, the
      Backslash cap moved down beside Enter) draws from the same loop as
@@ -47,6 +64,19 @@ export function renderKeyboard(svg, keys, opts = {}) {
     ? 5 * (KEY_H + GAP) - GAP + 2 * GAP
     : rows.length * (KEY_H + GAP) + (spaceRow ? KEY_H + GAP : 0) + GAP;
 
+  /* Mastery, for every letter key of the layout (the whole board, not
+     only the layer drawn, so the legend's counts do not change with
+     abc and 123). */
+  const letters = isNumpad ? [] : layoutLetters(layout);
+  const status = keyMastery(perKey, letters);
+  const counts = { mastered: 0, learning: 0, untyped: 0 };
+  for (const ch of letters) counts[status[ch]]++;
+  /* No letter keys (the number pad): the page offers no Mastery. */
+  svg.dataset.letters = String(letters.length);
+  svg.dataset.mastered = String(counts.mastered);
+  svg.dataset.learning = String(counts.learning);
+  svg.dataset.untyped = String(counts.untyped);
+
   // Compute scores. Threshold drops to 2 samples for visualization (the
   // adaptive engine still uses ≥5 for scoring decisions).
   let max = 0;
@@ -61,6 +91,7 @@ export function renderKeyboard(svg, keys, opts = {}) {
     keysWithData++;
     /* A key with samples but no press time (every press was the first
        of a run, or followed a long pause) has no speed to color. */
+    if (metric === "mastery") continue;
     if (metric !== "errorRate" && !(e.timedMs > 0 && e.timedN > 0)) continue;
     const v = metric === "errorRate" ? (e.errors / e.n) : (e.timedMs / e.timedN);
     scores[ch] = v;
@@ -72,9 +103,22 @@ export function renderKeyboard(svg, keys, opts = {}) {
 
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.setAttribute("class", isNumpad ? "kb__svg kb__svg--numpad" : "kb__svg");
-  svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", "Per-key " + (metric === "errorRate" ? "error rate" : "speed") + " heatmap");
+  svg.setAttribute("role", "group");
+  svg.setAttribute("aria-label", `Keyboard, colored by ${metric === "errorRate" ? "errors" : metric === "mastery" ? "mastery" : "speed"}. The arrow keys move from key to key.`);
+  svg.dataset.metric = metric;
   svg.innerHTML = "";
+  /* One key the page can reach with Tab: the one asked for, or the first
+     drawn (keyGroup, below). */
+  let tabbed = null;
+  const keyGroup = (ch) => {
+    const g = el("g", { class: "kb__keygroup", role: "button", tabindex: "-1", "data-ch": ch });
+    if (status[ch]) g.setAttribute("data-status", status[ch]);
+    if (tabbed == null && (opts.focusKey == null || opts.focusKey === ch)) { tabbed = g; g.setAttribute("tabindex", "0"); }
+    return g;
+  };
+  /* A key's tone in the mastery coloring is its data-status, in CSS
+     (stats-summary.css); the other colorings paint a fill inline. */
+  const tone = (rect, ch) => { if (metric === "mastery" && status[ch]) rect.setAttribute("data-status", status[ch]); };
 
   if (isNumpad) {
     // The pad is drawn from its physical geometry rather than from the
@@ -87,9 +131,10 @@ export function renderKeyboard(svg, keys, opts = {}) {
       const x = GAP + k.col * (KEY_W + GAP);
       const y = GAP + k.row * (KEY_H + GAP);
       const v = scores[k.ch];
-      const g = el("g");
+      const g = keyGroup(k.ch);
       const rect = el("rect", { x, y, width: w, height: h, class: "kb__key", "data-ch": k.ch });
       if (v != null) rect.style.fill = mix(max > 0 ? Math.min(1, v / max) : 0);
+      tone(rect, k.ch);
       const lbl = el("text", { x: x + w / 2, y: y + h / 2, class: "kb__keylabel" });
       lbl.textContent = k.label || k.ch;
       g.appendChild(rect);
@@ -97,6 +142,7 @@ export function renderKeyboard(svg, keys, opts = {}) {
       g.setAttribute("data-tip", tipFor(k.label || k.ch, perKey[k.ch]));
       svg.appendChild(g);
     }
+    if (!tabbed) { const first = svg.querySelector(".kb__keygroup"); if (first) first.setAttribute("tabindex", "0"); }
     return;
   }
 
@@ -113,7 +159,7 @@ export function renderKeyboard(svg, keys, opts = {}) {
         const t = max > 0 ? Math.min(1, v / max) : 0;
         fill = mix(t);
       }
-      const g = el("g");
+      const g = keyGroup(ch);
       const rect = el("rect", {
         x, y, width: KEY_W, height: KEY_H,
         class: "kb__key",
@@ -123,6 +169,7 @@ export function renderKeyboard(svg, keys, opts = {}) {
       // Inline style beats the .kb__key CSS rule's fill, which would
       // otherwise override an SVG fill attribute.
       if (fill) rect.style.fill = fill;
+      tone(rect, ch);
       const lbl = el("text", { x: x + KEY_W / 2, y: y + KEY_H / 2, class: "kb__keylabel" });
       lbl.textContent = ch;
       g.appendChild(rect);
@@ -134,20 +181,26 @@ export function renderKeyboard(svg, keys, opts = {}) {
     });
   });
 
-  if (!spaceRow) return;
+  if (!spaceRow) {
+    if (!tabbed) { const first = svg.querySelector(".kb__keygroup"); if (first) first.setAttribute("tabindex", "0"); }
+    return;
+  }
   // Space bar
   const spaceY = rows.length * (KEY_H + GAP) + GAP;
   const spaceW = (KEY_W + GAP) * 5 - GAP;
   const spaceX = layered ? (W - spaceW) / 2 : (KEY_W + GAP) * 4 + GAP;
   const spV = scores[" "];
   const spaceFill = spV != null && max > 0 ? mix(Math.min(1, spV / max)) : null;
+  const sg = keyGroup(" ");
   const sp = el("rect", { x: spaceX, y: spaceY, width: spaceW, height: KEY_H, class: "kb__key", "data-ch": " " });
   if (spaceFill) sp.style.fill = spaceFill;
-  sp.setAttribute("data-tip", tipFor("space", perKey[" "]));
-  svg.appendChild(sp);
+  sg.setAttribute("data-tip", tipFor("space", perKey[" "]));
+  sg.appendChild(sp);
   const splbl = el("text", { x: spaceX + spaceW / 2, y: spaceY + KEY_H / 2, class: "kb__keylabel" });
   splbl.textContent = "space";
-  svg.appendChild(splbl);
+  sg.appendChild(splbl);
+  svg.appendChild(sg);
+  if (!tabbed) { const first = svg.querySelector(".kb__keygroup"); if (first) first.setAttribute("tabindex", "0"); }
 }
 
 function tipFor(label, e) {

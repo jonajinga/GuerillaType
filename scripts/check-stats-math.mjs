@@ -16,7 +16,8 @@
          run of more than four hours keeps its later minutes.
      A5. The streak after flying west: a last day later than today is
          today.
-     A6. The timeline of records starts from the bests the profile holds,
+     A6. A best's history (the timeline of records until release 255)
+         starts from the bests the profile holds,
          and a run's own `pb` is read.
      B1. Progress and the summary chart draw every period, empty ones as
          a gap.
@@ -152,7 +153,7 @@ await part(async () => {
   chk(currentStreak({ daily: { "2026-11-28": { sessions: 1 } }, lifetime: { streakDays: 1, lastDay: "2026-11-28" } }, now) === 0, "a streak that lapsed is still 0");
 });
 
-console.log("\n## A6. The timeline of records past the cap");
+console.log("\n## A6. A best's history past the cap (the timeline of records until release 255)");
 await part(async () => {
   const { recordBests, progressSeries } = await mod("src/assets/js/stats/now-view.js");
   const { testKey, setupOfRun } = await mod("src/assets/js/engine/test-rules.js");

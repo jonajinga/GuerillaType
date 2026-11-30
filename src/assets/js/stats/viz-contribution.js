@@ -197,6 +197,19 @@ export function renderDayStrip(svg, hourlyMap, iso) {
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.setAttribute("class", "contrib__svg");
   svg.innerHTML = "";
+  /* The strip is one picture, and its name carries its values (release
+     255; the gaps audit, part A): each hour typed, with its runs and
+     minutes. */
+  const typed = [];
+  for (let h = 0; h < 24; h++) {
+    const e = hourlyMap[`${iso}T${String(h).padStart(2, "0")}`];
+    if (e && (e.sessions > 0 || e.timeMs > 0)) {
+      const n = Number(e.sessions) || 0, min = Math.round((Number(e.timeMs) || 0) / 60_000);
+      typed.push(`${h}:00, ${n} ${n === 1 ? "run" : "runs"}, ${min} ${min === 1 ? "minute" : "minutes"}`);
+    }
+  }
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", typed.length ? `The day by hour: ${typed.join("; ")}.` : "The day by hour: no hours recorded.");
 
   for (let h = 0; h < 24; h++) {
     const key = `${iso}T${String(h).padStart(2, "0")}`;

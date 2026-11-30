@@ -44,10 +44,49 @@ export function trendNote({ runs, flagged, empty }, n = TREND_RUNS) {
   return bits.join(" · ");
 }
 
+/* The average of each run and the six before it, the dashed line, in
+   the person's unit; null before the seventh run, where none is drawn. */
+export function rollingSeven(values) {
+  if (values.length < 7) return values.map(() => null);
+  return values.map((_, i) => {
+    const w = values.slice(Math.max(0, i - 6), i + 1);
+    return w.reduce((t, v) => t + v, 0) / w.length;
+  });
+}
+
+/* What the chart says in words (release 255; the gaps audit, part A):
+   its name, with the range of the runs drawn, their lowest, highest
+   and average speed, and the table out of sight under it (opts.rowsEl,
+   a <tbody>), one row a run, so the values the dots hold reach a
+   screen reader. Both renderers call it. */
+export function trendWords(svg, picked, opts = {}) {
+  const unit = speedUnit();
+  const runs = picked.runs;
+  const n = opts.n || TREND_RUNS;
+  if (!runs.length) {
+    svg.setAttribute("aria-label", `Your speed over your last ${n} runs: no runs yet`);
+    if (opts.rowsEl) opts.rowsEl.innerHTML = "";
+    return;
+  }
+  const speeds = runs.map((s) => toUnit(runWpm(s, unit), unit));
+  const roll = rollingSeven(speeds);
+  const day = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric" });
+  const lo = Math.min(...runs.map((s) => runWpm(s, unit))), hi = Math.max(...runs.map((s) => runWpm(s, unit)));
+  const mean = runs.reduce((t, s) => t + runWpm(s, unit), 0) / runs.length;
+  const span = runs.length === 1
+    ? `one run, on ${day.format(new Date(runs[0].at))}`
+    : `${runs.length} runs, from ${day.format(new Date(runs[0].at))} to ${day.format(new Date(runs[runs.length - 1].at))}`;
+  svg.setAttribute("aria-label", `Your speed over your last ${n} runs: ${span}. Slowest ${speedText(lo, unit)}, fastest ${speedText(hi, unit)}, average ${speedText(mean, unit)}.${runs.length >= 7 ? " The dashed line is the average of each run and the six before it." : ""}`);
+  if (!opts.rowsEl) return;
+  const esc = (t) => String(t).replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
+  opts.rowsEl.innerHTML = runs.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(day.format(new Date(s.at)))}</td><td>${esc(speedText(runWpm(s, unit), unit))}</td><td>${roll[i] == null ? "" : esc(unitValueText(roll[i], unit))}</td><td>${wholeAccuracy(Number(s.acc) || 0)}%</td><td>${esc(modeName(s.mode || ""))}</td></tr>`).join("");
+}
+
 export function renderTrend(svg, sessions, opts = {}) {
   const W = 600, H = 160, PAD_L = 36, PAD_R = 12, PAD_T = 12, PAD_B = 22;
   const picked = trendRuns(sessions, opts.n || TREND_RUNS);
   if (opts.noteEl) opts.noteEl.textContent = trendNote(picked, opts.n || TREND_RUNS);
+  trendWords(svg, picked, opts);
   const data = picked.runs;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.setAttribute("class", "chart__svg");
