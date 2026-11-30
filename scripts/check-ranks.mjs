@@ -163,7 +163,7 @@ console.log("\n## E. The words");
   chk(/\*\*Ranks\.\*\* Each level has a rank: \{% for r in ranks %\}/.test(guide) && guide.includes("Your rank follows your level up and down, with the same grace.") && guide.includes("the speed where the next rank begins"),
     "the guide lists the ranks from the data and says they follow the level");
   const priv = squash(read("src/privacy.md"));
-  const P = ["Wherever the site shows your codename, to you or to anyone else, it shows your rank with it: its name and insignia before the codename, or, where the name is not written, the rank's patch on your picture.",
+  const P = ["Wherever the site shows your codename, to you or to anyone else, it shows your rank with it: its name, before the codename or, on the leaderboards, after it, and its insignia once, before the name or as a patch on your picture.",
     "The rank comes from the skill level your runs produce:", "Only the rank is sent with your codename, never the level or the speed under it."];
   chk(P.every((s) => priv.includes(s)), "the privacy page says the rank shows wherever the codename does, and comes from the skill level the runs produce", P.filter((s) => !priv.includes(s)).join(" | "));
   const where = priv.indexOf("**Your rank.**"), on = priv.indexOf('<h2 id="site-totals">'), end = priv.indexOf("{% endif %}## Cookies");
