@@ -39,7 +39,9 @@
         (release 196, the redesign board): your character, the sections
         in order and closed, the cards drawn from each item's own file,
         See all and what is not on sale, trying on and leaving, Buy from
-        a card, the result, In your Cache, selling back, 44 px targets.
+        a card, the result, In your Cache, selling back, 44 px targets;
+        at 1440 px two columns, the left held in view, a shelf a grid of
+        four cards or more a row, at 390 px one column (release 239).
      H. Your cache: More opens In your Cache; wear and take off (aria-pressed), the picture wearing
         it on You and in the header, the four-piece limit, a kit.
      I. A supply drop on the results card: with reduced motion drawn
@@ -481,6 +483,29 @@ if (B && built) {
       chk(got.rope === "Wearing" && got.names && got.find, "an item you wear says so; every Buy names the item and its price by its grade; Flags opens on Find a flag", JSON.stringify({ rope: got.rope, find: got.find }));
       chk(!whole.length, "the drawings came from each item's own file, never the whole catalog's", whole.join(" "));
       chk(!got.small44.length && !got.wide, "every target 44 px or more, and no sideways scroll", JSON.stringify(got.small44.slice(0, 5)));
+      /* Wider on a computer (release 239; the owner, November 30, 2026):
+         at 1440 px two columns, the left held under the header as the
+         page scrolls, and an open shelf a grid of four cards or more a
+         row; at 390 px one column, each shelf a row that scrolls
+         sideways, as before. On both, a row's cards are equally tall. */
+      const lay = await p.evaluate(async () => {
+        const side = document.querySelector("[data-depot-side]"), main = document.querySelector(".depot-main");
+        const s = side.getBoundingClientRect(), m = main.getBoundingClientRect();
+        const rowsOf = (ul) => { const by = new Map(); for (const li of ul.children) { const r = li.getBoundingClientRect(), k = Math.round(r.top); if (!by.has(k)) by.set(k, []); by.get(k).push(Math.round(r.height)); } return [...by.values()]; };
+        const uneven = [];
+        for (const ul of document.querySelectorAll(".depot-sec[open] .depot-row")) for (const hs of rowsOf(ul)) if (Math.max(...hs) - Math.min(...hs) > 1) uneven.push(`${ul.id}: ${hs.join(",")}`);
+        const band = document.querySelector("#depot-sec-bandana .depot-row");
+        const perRow = rowsOf(band)[0].length;
+        const swipes = band.scrollWidth > band.clientWidth + 1;
+        const head = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 64;
+        window.scrollTo(0, 1600);
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const held = side.getBoundingClientRect().top;
+        window.scrollTo(0, 0);
+        return { beside: s.right <= m.left + 1 && Math.abs(s.top - m.top) < 4, under: m.top >= s.bottom - 1, pos: getComputedStyle(side).position, unstuck: side.hasAttribute("data-unstuck"), held: Math.round(held - head), perRow, swipes, uneven };
+      });
+      if (width === 1440) chk(lay.beside && lay.pos === "sticky" && !lay.unstuck && lay.held >= 0 && lay.held <= 24 && lay.perRow >= 4 && !lay.swipes && !lay.uneven.length, "at 1440 px two columns: the left held under the header as the page scrolls, and an open shelf a grid of four cards or more a row, each as tall as the row", JSON.stringify(lay));
+      else chk(lay.under && lay.pos !== "sticky" && lay.swipes && !lay.uneven.length, "at 390 px one column, each open shelf a row that scrolls sideways, its cards equally tall", JSON.stringify(lay));
       /* See all: the grid, and what is not on sale today under it (B8). */
       await p.click("#depot-sec-frame [data-see-all]");
       await p.waitForTimeout(300);

@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 239: A wider Supply Depot (2026-11-30)
+
+The owner, November 30, 2026: "the supply depot page is really tall on desktops, couldnt we lay this out wider so more is viewable by the users?" The Depot was the You pages' 34rem column at every width, with each open shelf a row that scrolled sideways.
+
+- From 1024 px, two columns inside the site's column (--max-width less the gutters, as release 237 aligns every page): your picture, the balance, the worn line, the three rows and the status line on the left, 20rem wide, sticky under the header (`top: --header-h` plus 1rem); the Gear and Quarters shelves on the right. A left column taller than the window is marked `data-unstuck` (pages/depot-page.js, a ResizeObserver) and scrolls with the page.
+- From 768 px, the page takes the whole column, the top block stays 34rem and centered below 1024 px, and an open shelf, the Gear's and the Quarters', is a grid (`repeat(auto-fill, minmax(8rem, 1fr))`) in place of the sideways row: five cards a row at 1440 px, each row's cards as tall as the tallest. See all stays where it adds what is not on sale today, or opens the flags; elsewhere every card is already shown, so its row is hidden. Below 768 px nothing changes.
+- Wrappers only in the markup (src/you-depot.njk: `.depot-layout`, `.depot-side`, `.depot-main`); the keyboard order is the left column, then the shelves. pages/depot-quarters.js is untouched.
+- Gates: check-depot G (at 1440 px two columns, the left sticky and held under the header after a scroll, an open shelf four cards or more a row, equal heights; at 390 px one column, shelves still scroll sideways). Calm ceilings for /you/depot/ go down.
+
 ## Release 224: Quieter lessons (2026-11-30)
 
 The quiet pass, item 3 (plans/quiet.md; the owner, November 29, 2026: "Good do all of those as well"). The lessons page measured 359 words and 26 phone screens, almost all of it Every lesson's 500 rows in 28 open stages. Where you stand and the next lesson were already first (the card and the path of the Apple-way front, approved on November 23, 2026), so this release folds the stages and moves the words.
