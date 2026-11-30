@@ -14,6 +14,7 @@
    board's page keeps), else this device's. */
 
 import { periodOf, periodEnd } from "../engine/ranked.js";
+import { leftShort } from "./reset-text.js";
 
 const DAY = 86400000;
 const pad2 = (n) => String(n).padStart(2, "0");
@@ -76,7 +77,7 @@ export function hubLines(now = Date.now()) {
     return {
       id: r.id,
       at,
-      live: `${r.name} ${verb} in ${leftText(at - now)}, ${whenText(at, now)}.`,
+      live: `${r.name} ${verb} in ${leftShort(at - now)}, ${whenText(at, now)}.`,
       /* The tile (release 104): its label, the clock, and when. */
       tile: r.tile,
       clock: clockText(at - now),

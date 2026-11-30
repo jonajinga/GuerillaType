@@ -51,7 +51,7 @@ export function wireDayKeys(cells, open, isoOf = (el) => el.getAttribute("data-d
     el.addEventListener("keydown", (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       let to = null;
-      /* As the grid is drawn: each column is a week, Sunday at the top,
+      /* As the grid is drawn: each column is a week, Monday at the top,
          so up and down move a day and left and right a week. */
       if (e.key === "ArrowUp") to = at - 1;
       else if (e.key === "ArrowDown") to = at + 1;
@@ -145,8 +145,10 @@ function renderYear(svg, dailyMap, onSelect, today, opts = {}) {
 
   // Walk the grid in LOCAL time so cells align with the local calendar
   // and lookup keys match the local-tz dailyMap keys produced by the
-  // session recorder.
-  const dow = today.getDay();
+  // session recorder. A column is a week from Monday to Sunday, as the
+  // missions, campaigns, field reports and leaderboards count a week
+  // (release 243).
+  const dow = (today.getDay() + 6) % 7;
   const start = new Date(today);
   start.setDate(start.getDate() - (cols - 1) * 7 - dow);
 
@@ -168,7 +170,10 @@ function renderYear(svg, dailyMap, onSelect, today, opts = {}) {
     }
   }
 
-  ["", "Mon", "", "Wed", "", "Fri", ""].forEach((label, r) => {
+  /* The rows, Monday to Sunday: each named where the squares are big
+     enough for it, every other one in the year's small squares. */
+  const names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  (cell >= 20 ? names : names.map((n, i) => (i % 2 ? "" : n))).forEach((label, r) => {
     if (!label) return;
     const t = el("text", { x: 0, y: r * (cell + gap) + cell - 1, class: "chart__tick" });
     t.textContent = label;

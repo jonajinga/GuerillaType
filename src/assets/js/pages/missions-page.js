@@ -43,7 +43,7 @@ function detail(t, speed, kind) {
   /* A task against your own record with no record yet says so. */
   if (t.note) return t.note;
   if (t.t === "lastacc" && t.bar != null) return t.last > t.bar ? `Last week's accuracy: ${Math.floor(t.last)}%, so ${t.bar}% counts.` : `Last week's accuracy: ${t.bar}%.`;
-  if (t.t === "pb") return "A test sets one when it is your fastest of its kind, or your first.";
+  if (t.t === "pb") return "Each test that sets one counts: your fastest of its kind, or your first.";
   if (t.t === "gameKinds" && t.games && t.games.length) return `So far: ${t.games.map((g) => (GAMES[g] ? GAMES[g].name : g)).join(", ")}.`;
   return "";
 }

@@ -10,7 +10,7 @@ import { CHALLENGE_ALIASES, CHALLENGE_FAMILIES, challengeFamilyOf, dayRuns, reso
 import { STAGES } from "./course.js";
 import { KINDS as PUZZLE_KIND_MAP } from "../puzzles/kinds.js";
 import { quoteAuthor } from "./quote-authors.js";
-import { countsAsRun } from "./run-counts.js";
+import { countsAsRun, fairSpeed, tallySum, tallyField } from "./run-counts.js";
 
 const minutes = (p) => Math.floor((p.lifetime?.totalMs || 0) / 60_000);
 /* Runs completed, for the run-count tiers: the runs less those too
@@ -64,7 +64,7 @@ const langs = (p) => new Set(runList(p).map((s) => s.lang).filter(Boolean));
    measure either: backward words or a hidden line make another test,
    and a modified run earns no speed achievement (the owner's decision
    of 1 November 2026). */
-const fairSpeed = (s) => !!s && s.noBest !== "early" && s.noBest !== "paused" && !s.mods;
+/* fairSpeed (engine/run-counts.js): not ended early, not paused, no modifier. */
 const speedRuns = (p) => allRuns(p).filter(fairSpeed);
 /* How long a run lasted, in seconds: the time it took, which a run keeps
    as `ms`. `duration` is only the length a timed test was SET to (and,
@@ -167,6 +167,13 @@ const allRuns = (p) => (Array.isArray(p && p.sessions) ? p.sessions : []).filter
    own minimums, as they had. */
 const runList = (p) => allRuns(p).filter(countsAsRun);
 const modeCount = (p, mode) => runList(p).filter((s) => s.mode === mode).length;
+/* A count of runs that is not bounded by the runs a profile keeps
+   (release 243): the larger of the kept runs that pass and the day's
+   tally of them (engine/run-counts.js, tallyRun), which every day from
+   release 243 on keeps and sync adds up. The kept runs count the days
+   from before; the tallies the runs that have left the kept list.
+   An achievement once earned stays earned whatever this says. */
+const keptOrTally = (p, ok, field) => Math.max(runList(p).filter(ok).length, tallySum(p, field));
 const isMode = (mode) => (s) => !!s && s.mode === mode;
 const kindsTyped = (p) => new Set(runList(p).map((s) => s.mode).filter((m) => typeof m === "string" && m));
 /* A word list's language is the two letters its id begins with
@@ -444,21 +451,21 @@ export const ALL_ACHIEVEMENTS = [
   /* A ladder on the highest level ever reached, on any layout or kind
      of input (engine/skill.js keeps it as skill.peak): a level can fall,
      and an achievement is never taken away (plans/achievements.md). */
-  { id: "level-3", name: "Level 3", desc: "Reach level 3 on any keyboard layout: an effective speed of 10 wpm or more.", group: "Levels",
+  { id: "level-3", name: "Level 3", desc: "Reach level 3 on any keyboard layout: a measured speed of 10 wpm or more.", group: "Levels",
     test: (p) => peakLevel(p) >= 3 },
-  { id: "level-5", name: "Level 5", desc: "Reach level 5 on any keyboard layout: an effective speed of 20 wpm or more.", group: "Levels",
+  { id: "level-5", name: "Level 5", desc: "Reach level 5 on any keyboard layout: a measured speed of 20 wpm or more.", group: "Levels",
     test: (p) => peakLevel(p) >= 5 },
-  { id: "level-9", name: "Level 9", desc: "Reach level 9 on any keyboard layout: an effective speed of 40 wpm or more.", group: "Levels",
+  { id: "level-9", name: "Level 9", desc: "Reach level 9 on any keyboard layout: a measured speed of 40 wpm or more.", group: "Levels",
     test: (p) => peakLevel(p) >= 9 },
-  { id: "level-13", name: "Level 13", desc: "Reach level 13 on any keyboard layout: an effective speed of 60 wpm or more.", group: "Levels",
+  { id: "level-13", name: "Level 13", desc: "Reach level 13 on any keyboard layout: a measured speed of 60 wpm or more.", group: "Levels",
     test: (p) => peakLevel(p) >= 13 },
-  { id: "level-17", name: "Level 17", desc: "Reach level 17 on any keyboard layout: an effective speed of 80 wpm or more.", group: "Levels",
+  { id: "level-17", name: "Level 17", desc: "Reach level 17 on any keyboard layout: a measured speed of 80 wpm or more.", group: "Levels",
     test: (p) => peakLevel(p) >= 17 },
-  { id: "level-21", name: "Level 21", desc: "Reach level 21 on any keyboard layout: an effective speed of 100 wpm or more.", group: "Levels",
+  { id: "level-21", name: "Level 21", desc: "Reach level 21 on any keyboard layout: a measured speed of 100 wpm or more.", group: "Levels",
     test: (p) => peakLevel(p) >= 21 },
-  { id: "level-25", name: "Level 25", desc: "Reach level 25 on any keyboard layout: an effective speed of 120 wpm or more.", group: "Levels",
+  { id: "level-25", name: "Level 25", desc: "Reach level 25 on any keyboard layout: a measured speed of 120 wpm or more.", group: "Levels",
     test: (p) => peakLevel(p) >= 25 },
-  { id: "level-31", name: "Level 31", desc: "Reach level 31 on any keyboard layout: an effective speed of 150 wpm or more.", group: "Levels",
+  { id: "level-31", name: "Level 31", desc: "Reach level 31 on any keyboard layout: a measured speed of 150 wpm or more.", group: "Levels",
     test: (p) => peakLevel(p) >= 31 },
 
   // ── Streaks ────────────────────────────────────────────────
@@ -1169,7 +1176,7 @@ export const ALL_ACHIEVEMENTS = [
 
   // Levels
   ...[[7, 30], [11, 50], [15, 70], [19, 90], [23, 110], [27, 130], [35, 170]].map(([lv, w]) => ({
-    id: `level-${lv}`, name: `Level ${lv}`, desc: `Reach level ${lv} on any keyboard layout: an effective speed of ${w} wpm or more.`, group: "Levels",
+    id: `level-${lv}`, name: `Level ${lv}`, desc: `Reach level ${lv} on any keyboard layout: a measured speed of ${w} wpm or more.`, group: "Levels",
     test: (p) => peakLevel(p) >= lv,
   })),
 
@@ -1182,7 +1189,7 @@ export const ALL_ACHIEVEMENTS = [
   { id: "acc100-runs-10", name: "Ten perfect runs", desc: "Finish 10 runs at 100% accuracy.", group: "Accuracy",
     test: (p) => runList(p).filter((s) => (Number(s.acc) || 0) >= 100).length >= 10, requires: (s) => (Number(s.acc) || 0) >= 100 },
   { id: "acc100-runs-50", name: "Fifty perfect runs", desc: "Finish 50 runs at 100% accuracy.", group: "Accuracy",
-    test: (p) => runList(p).filter((s) => (Number(s.acc) || 0) >= 100).length >= 50, requires: (s) => (Number(s.acc) || 0) >= 100 },
+    test: (p) => keptOrTally(p, (s) => (Number(s.acc) || 0) >= 100, "perfect") >= 50, requires: (s) => (Number(s.acc) || 0) >= 100 },
   { id: "acc95-row-10", name: "Ten steady runs", desc: "Finish 10 runs in a row at 95% accuracy or better.", group: "Accuracy",
     test: (p) => inARow(p, (s) => (Number(s.acc) || 0) >= 95) >= 10, requires: (s) => (Number(s.acc) || 0) >= 95 },
   { id: "acc98-row-10", name: "Ten sharp runs", desc: "Finish 10 runs in a row at 98% accuracy or better.", group: "Accuracy",
@@ -1254,7 +1261,7 @@ export const ALL_ACHIEVEMENTS = [
   { id: "missed-drill-1", name: "Your missed words", desc: "Practice your missed words.", group: "Practice",
     test: (p) => runList(p).some((s) => s.lang === "missed"), requires: (s) => !!s && s.lang === "missed" },
   { id: "missed-drill-25", name: "Twenty-five missed-word runs", desc: "Practice your missed words 25 times.", group: "Practice",
-    test: (p) => runList(p).filter((s) => s.lang === "missed").length >= 25, requires: (s) => !!s && s.lang === "missed" },
+    test: (p) => keptOrTally(p, (s) => s.lang === "missed", "missed") >= 25, requires: (s) => !!s && s.lang === "missed" },
 
   // Library
   { id: "library-paragraphs-100", name: "A hundred paragraphs", desc: "Type 100 paragraphs from the public-domain library.", group: "Library", test: (p) => libParagraphs(p) >= 100, requires: fromBook },
@@ -1302,7 +1309,7 @@ export const ALL_ACHIEVEMENTS = [
   { id: "kind-dictation", name: "First dictation", desc: "Finish a dictation.", group: "Kinds of typing",
     test: (p) => runList(p).some((s) => !!s.dict), requires: (s) => !!s && !!s.dict },
   { id: "dictation-25", name: "Twenty-five dictations", desc: "Finish 25 dictations.", group: "Kinds of typing",
-    test: (p) => runList(p).filter((s) => !!s.dict).length >= 25, requires: (s) => !!s && !!s.dict },
+    test: (p) => keptOrTally(p, (s) => !!s.dict, "dictation") >= 25, requires: (s) => !!s && !!s.dict },
   { id: "dictation-both", name: "Words and sentences", desc: "Finish a dictation of words and one of sentences.", group: "Kinds of typing",
     test: (p) => { const k = new Set(runList(p).map((s) => s.dict).filter(Boolean)); return k.has("w") && k.has("s"); }, requires: (s) => !!s && !!s.dict },
   { id: "kinds-10", name: "Ten kinds of typing", desc: "Finish runs of 10 different kinds.", group: "Kinds of typing", test: (p) => kindsTyped(p).size >= 10 },
@@ -1319,7 +1326,7 @@ export const ALL_ACHIEVEMENTS = [
     { id: `puzzle-${kind}-1`, name: `${title}: a first run`, desc: `Finish a run of ${nouns}.`, group: "More modes",
       test: (p) => modeCount(p, kind) >= 1, requires: isMode(kind) },
     { id: `puzzle-${kind}-25`, name: `${title}: 25 runs`, desc: `Finish 25 runs of ${nouns}.`, group: "More modes",
-      test: (p) => modeCount(p, kind) >= 25, requires: isMode(kind) },
+      test: (p) => keptOrTally(p, isMode(kind), tallyField(kind)) >= 25, requires: isMode(kind) },
     { id: `puzzle-${kind}-best`, name: `${title} at ${wpm} wpm`, desc: `Set a best of ${wpm} wpm or more for ${nouns}.`, group: "More modes",
       test: (p) => puzzleBest(p, kind) >= wpm, requires: isMode(kind) },
   ]),
@@ -1327,7 +1334,7 @@ export const ALL_ACHIEVEMENTS = [
   { id: "puzzle-math-1", name: "Mental math: a first run", desc: "Finish a run of mental math.", group: "More modes",
     test: (p) => modeCount(p, "math") >= 1, requires: isMode("math") },
   { id: "puzzle-math-25", name: "Mental math: 25 runs", desc: "Finish 25 runs of mental math.", group: "More modes",
-    test: (p) => modeCount(p, "math") >= 25, requires: isMode("math") },
+    test: (p) => keptOrTally(p, isMode("math"), tallyField("math")) >= 25, requires: isMode("math") },
   { id: "puzzle-math-best", name: "Mental math at 20 a minute", desc: "Set a best of 20 problems right a minute or more in mental math.", group: "More modes",
     test: (p) => mathBest(p) >= 20, requires: isMode("math") },
   { id: "puzzle-all", name: "Every mode on More modes", desc: `Finish a run of each of the ${countWord(PUZZLE_KINDS.length)} modes on More modes.`, group: "More modes",
@@ -1382,11 +1389,11 @@ export const ALL_ACHIEVEMENTS = [
   { id: "ranked-1", name: "First ranked run", desc: "Finish a ranked run, a duel, or a race.", group: "Ranked", accounts: true,
     test: (p) => runList(p).some(ranked), requires: ranked },
   { id: "ranked-10", name: "Ten ranked runs", desc: "Finish 10 ranked runs, duels, or races.", group: "Ranked", accounts: true,
-    test: (p) => runList(p).filter(ranked).length >= 10, requires: ranked },
+    test: (p) => keptOrTally(p, ranked, "ranked") >= 10, requires: ranked },
   { id: "ranked-50", name: "Fifty ranked runs", desc: "Finish 50 ranked runs, duels, or races.", group: "Ranked", accounts: true,
-    test: (p) => runList(p).filter(ranked).length >= 50, requires: ranked },
+    test: (p) => keptOrTally(p, ranked, "ranked") >= 50, requires: ranked },
   { id: "ranked-100", name: "A hundred ranked runs", desc: "Finish 100 ranked runs, duels, or races.", group: "Ranked", accounts: true,
-    test: (p) => runList(p).filter(ranked).length >= 100, requires: ranked },
+    test: (p) => keptOrTally(p, ranked, "ranked") >= 100, requires: ranked },
   { id: "ranked-clean", name: "A clean ranked run", desc: "Finish a ranked run, a duel, or a race at 100% accuracy.", group: "Ranked", accounts: true,
     test: (p) => runList(p).some((s) => ranked(s) && (Number(s.acc) || 0) >= 100), requires: (s) => ranked(s) && (Number(s.acc) || 0) >= 100 },
   { id: "ranked-80", name: "Ranked at 80 wpm", desc: "Reach 80 wpm in a ranked run, a duel, or a race.", group: "Ranked", accounts: true,

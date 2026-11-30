@@ -233,7 +233,7 @@ if (B && built && API) {
     chk(JSON.stringify(await rows(p, "#mi-entries")) === '["1st BraveFinch = +50%","2nd CalmHeron = +10%"]', "signed out: the board, by place, handle and gain", JSON.stringify(await rows(p, "#mi-entries")));
     chk(asked[0] === "time-60" && (await p.textContent("#mi-heading")) === "60-second test", "it opens on the 60-second test", JSON.stringify(asked));
     chk(await vis(p, "#mi-signed-out") && !(await vis(p, "#mi-mine")), "and says your own gain needs an account, with no Your gain");
-    chk(/^Resets in 3 days$/.test((await p.textContent("#mi-reset")) || ""), "the week's reset, by the service's clock", await p.textContent("#mi-reset"));
+    chk(/^Resets in (3 d 0 h|2 d 23 h)$/.test((await p.textContent("#mi-reset")) || ""), "the week's reset, by the service's clock", await p.textContent("#mi-reset"));
     /* Filters: the test and the language; the address follows. */
     await p.click("#mi-filters-open");
     const options = await p.$$eval("#mi-test option", (os) => os.map((o) => o.value));

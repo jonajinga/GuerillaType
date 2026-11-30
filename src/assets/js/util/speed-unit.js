@@ -110,6 +110,39 @@ export function preciseValue(wpm, unit) {
 }
 export const preciseText = (wpm, unit) => `${preciseValue(wpm, unit)} ${speedUnitOf(unit)}`;
 
+/* A measured speed beside the speed where a rank begins (release 243):
+   to the place preciseValue shows, but never rounded up, so 29.96 wpm
+   reads 29.9 and never 30 beside "Scout begins at 30 wpm", where
+   Scout has not begun. The steps are tenths or hundredths of the unit. */
+const preciseK = (u) => Math.pow(10, PRECISE[u]);
+const floorSteps = (wpm, u) => Math.floor(Math.round(toUnit(wpm, u) * preciseK(u) * 1e6) / 1e6 + 1e-9);
+const nearSteps = (wpm, u) => Math.round(Math.round(toUnit(wpm, u) * preciseK(u) * 1e6) / 1e6);
+const stepsText = (steps, u) => {
+  const n = steps / preciseK(u);
+  return u === "wph" ? group(String(n)) : n.toFixed(PRECISE[u]);
+};
+export function floorText(wpm, unit) {
+  const u = speedUnitOf(unit);
+  return `${stepsText(Math.max(0, floorSteps(wpm, u)), u)} ${u}`;
+}
+/* The speed where a rank begins: as speedText writes it when that is
+   exact ("30 wpm", "0.5 wps"), else to the place floorText shows
+   ("2.92 cps" for 35 wpm), so the two read side by side. */
+export function thresholdText(wpm, unit) {
+  const u = speedUnitOf(unit);
+  const exact = Math.abs(speedNumber(wpm, u) - toUnit(wpm, u)) < 1e-9;
+  return exact ? speedText(wpm, u) : `${stepsText(nearSteps(wpm, u), u)} ${u}`;
+}
+/* How far a measured speed is short of a threshold, from the two
+   numbers as floorText and thresholdText show them, so the sentence
+   adds up: at 29.6 wpm, 30 wpm is "0.4 wpm" to go. Empty once the
+   speed has reached it. */
+export function gapText(wpm, target, unit) {
+  const u = speedUnitOf(unit);
+  const gap = nearSteps(target, u) - floorSteps(wpm, u);
+  return gap > 0 ? `${stepsText(gap, u)} ${u}` : "";
+}
+
 /* A number already in a unit (a chart's axis tick) as text. */
 export function unitValueText(v, unit) {
   const u = speedUnitOf(unit);

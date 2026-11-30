@@ -416,13 +416,13 @@ export function ledgerOf(profile, now = new Date()) {
 /* What one run added to the purse (release 201): `before` and `after`
    are ledgerOf's answers on either side of the run. Returns { n, reason }
    or null for a run that earned nothing. Several at once add up, and the
-   reason is the first of them: a daily mission, then a weekly one, a
-   monthly one, an annual one, the week's campaign, a drop; achievements
-   are named beside a mission, or alone. */
-const COIN_REASONS = Object.freeze({
-  daily: "for today's mission", weekly: "for this week's mission", monthly: "for this month's mission",
-  annual: "for this year's mission", campaign: "for this week's campaign", drop: "from a drop",
-});
+   reason names every kind that paid (release 243), in this order: the
+   missions (today's, this week's, this month's, this year's), the
+   week's campaign, the achievements, a drop. "+27 for today's mission
+   and a drop", "+60 for today's and this week's missions", "+17 from a
+   drop". The amount is the coins themselves, from REWARDS and the drop. */
+const MISSION_WHOSE = Object.freeze({ daily: "today's", weekly: "this week's", monthly: "this month's", annual: "this year's" });
+const listWords = (xs) => (xs.length <= 2 ? xs.join(" and ") : `${xs.slice(0, -1).join(", ")}, and ${xs[xs.length - 1]}`);
 export function coinsEarned(before, after) {
   if (!before || !after) return null;
   const had = new Set(before.earned.map((e) => e.id));
@@ -431,15 +431,17 @@ export function coinsEarned(before, after) {
   const dropped = after.drops.filter((d) => !hadDrop.has(d.day));
   const n = gained.reduce((a, e) => a + e.coins, 0) + dropped.reduce((a, d) => a + d.coins, 0);
   if (!(n > 0)) return null;
-  const order = ["daily", "weekly", "monthly", "annual", "campaign"];
-  /* Achievements pay too (release 206): named on their own, or after the
-     mission they came with, so the line never credits a mission with an
-     achievement's coins (a first count pays every one earned before). */
+  const parts = [];
+  const whose = Object.keys(MISSION_WHOSE).filter((k) => gained.some((e) => e.kind === k)).map((k) => MISSION_WHOSE[k]);
+  if (whose.length) parts.push(`${listWords(whose)} ${whose.length === 1 ? "mission" : "missions"}`);
+  if (gained.some((e) => e.kind === "campaign")) parts.push("this week's campaign");
+  /* Achievements pay too (release 206), named as one kind. */
   const ach = gained.filter((e) => e.kind === "achievement").length;
-  const achWords = ach === 1 ? "an achievement" : `${ach.toLocaleString("en-US")} achievements`;
-  const kind = order.find((k) => gained.some((e) => e.kind === k)) || (ach ? "" : "drop");
-  if (!kind) return { n, reason: `for ${achWords}` };
-  return { n, reason: ach ? `${COIN_REASONS[kind]} and ${achWords}` : COIN_REASONS[kind] };
+  if (ach) parts.push(ach === 1 ? "an achievement" : `${ach.toLocaleString("en-US")} achievements`);
+  if (dropped.some((d) => d.coins > 0)) parts.push("a drop");
+  if (!parts.length) return { n, reason: "" };
+  if (parts.length === 1 && parts[0] === "a drop") return { n, reason: "from a drop" };
+  return { n, reason: `for ${listWords(parts)}` };
 }
 
 export const owns = (profile, id) => heldOf(depotOf(profile), featsEarned(profile)).has(id);
@@ -665,11 +667,14 @@ export function mergeDepot(a, b) {
       const t = typeof at === "string" ? at : "";
       if (!(id in out.swaps) || (t && (!out.swaps[id] || t < out.swaps[id]))) out.swaps[id] = t;
     }
+    /* One drop a day. Two devices that each found one keep the larger
+       (release 243), so a balance shown is never lowered by a sync; a
+       tie keeps the earlier time. */
     for (const [day, r] of Object.entries(src.drops)) {
       const cur = out.drops[day];
       const at = typeof obj(r).at === "string" ? r.at : "";
       const n = Math.round(Number(obj(r).n)) || 0;
-      if (!cur || at < cur.at || (at === cur.at && n < cur.n)) out.drops[day] = { n, at };
+      if (!cur || n > cur.n || (n === cur.n && at < cur.at)) out.drops[day] = { n, at };
     }
   }
   return out;

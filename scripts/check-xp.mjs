@@ -294,7 +294,7 @@ console.log("\n## G. Level achievements");
 {
   const { evaluate, ACHIEVEMENTS } = await mod("src/assets/js/engine/achievements.js");
   const ladder = ACHIEVEMENTS.filter((a) => a.group === "Levels");
-  chk(ladder.length >= 6 && ladder.every((a) => /^Reach level \d+ on any keyboard layout: an effective speed of \d+ wpm or more\.$/.test(a.desc)), "a ladder of levels, each saying its level and its speed", ladder.map((a) => a.id).join(","));
+  chk(ladder.length >= 6 && ladder.every((a) => /^Reach level \d+ on any keyboard layout: a measured speed of \d+ wpm or more\.$/.test(a.desc)), "a ladder of levels, each saying its level and its speed", ladder.map((a) => a.id).join(","));
   chk(ladder.every((a) => { const [, lv, w] = /level (\d+).* (\d+) wpm/.exec(a.desc); return K.levelBand(Number(lv))[0] === Number(w); }), "each speed is its level's floor");
   const at = (peak, have = []) => evaluate({ skill: { tracks: {}, days: {}, peak }, achievements: have, lifetime: {} }, null);
   const e13 = at(13);

@@ -4394,7 +4394,10 @@ function handleFinish(result) {
     if (passed && !best && state.lessonId != null && !result.suspect && !result._notSaved && stageJustPassed(state.lessonId, lessonBestsOf())) {
       sendEvent(makeEvent("stage"));
     }
-    if (passed && (!best || result.wpm > best.wpm)) {
+    /* A flagged run (engine/limits.js, FLAG_WPM) counts toward nothing,
+       so it sets no lesson best, which the lesson achievements read
+       (release 243: "Clear a lesson at 80 wpm" was earned by one). */
+    if (passed && !result.suspect && (!best || result.wpm > best.wpm)) {
       setLessonBest(lessonKey, { wpm: result.wpm, acc: result.accuracy, at: new Date().toISOString() });
     }
     result.lessonPassed = passed;

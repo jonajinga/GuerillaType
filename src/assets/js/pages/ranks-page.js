@@ -2,16 +2,18 @@
    is, worked out in this browser from the open profile, in both builds.
 
    The level is the one You and Stats show: that of the track used most
-   lately (engine/skill-summary.js, mainTrack), with its effective speed
+   lately (engine/skill-summary.js, mainTrack), with its measured speed
    (`cur.w`). With no level yet the page keeps its line that says to type
    a test first. Speeds are written in the person's own unit
-   (util/speed-unit.js), the ranks' starting speeds included. */
+   (util/speed-unit.js), the ranks' starting speeds included. Your own
+   speed is never rounded up (floorText), and the way to the next rank
+   is worked out from the two numbers shown (gapText, release 243). */
 
 import { getActive } from "../profiles.js";
 import { mainTrack } from "../engine/skill-summary.js";
 import { rankOfLevel, nextRank, rankFloorWpm } from "../engine/rank.js";
 import { insigniaSvg } from "../og/rank-art.js";
-import { speedText, speedUnit } from "../util/speed-unit.js";
+import { speedText, speedUnit, floorText, thresholdText, gapText } from "../util/speed-unit.js";
 
 const fmt = (n) => Number(n).toLocaleString("en-US");
 
@@ -39,14 +41,14 @@ export function paintRanks(root = document, profile = getActive()) {
   card.dataset.rank = rank.id;
   card.querySelector("[data-ranks-you-mark]").innerHTML = insigniaSvg(rank.n, { size: 48 });
   card.querySelector("[data-ranks-you-name]").textContent = rank.name;
-  card.querySelector("[data-ranks-you-level]").textContent = `Level ${fmt(cur.l)}, at ${speedText(wpm, unit)}.`;
+  card.querySelector("[data-ranks-you-level]").textContent = `Level ${fmt(cur.l)}, at ${floorText(wpm, unit)}.`;
   const next = nextRank(rank);
   let line = "The highest rank.";
   if (next) {
     const floor = rankFloorWpm(next);
-    const gap = Math.max(0, Math.ceil(floor - wpm));
-    line = `${next.name} begins at level ${fmt(next.from)}, ${speedText(floor, unit)}`
-      + (gap > 0 ? `: ${speedText(gap, unit)} to go.` : ".");
+    const gap = gapText(wpm, floor, unit);
+    line = `${next.name} begins at level ${fmt(next.from)}, ${thresholdText(floor, unit)}`
+      + (gap ? `: ${gap} to go.` : ".");
   }
   card.querySelector("[data-ranks-you-next]").textContent = line;
   return rank;

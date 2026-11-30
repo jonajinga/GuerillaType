@@ -62,6 +62,7 @@ import { upgradeCollection } from "../engine/collection-items.js";
 import { mergeLetters } from "../engine/letters.js";
 import { mergeDepot, emptyDepot } from "../engine/depot.js";
 import { GAME_FIELDS } from "../engine/missions.js";
+import { TALLY_FIELDS } from "../engine/run-counts.js";
 import { capWorks, mergePast, isWorkKey, parseChapterKey } from "../engine/work-stats.js";
 
 /* ---------------- small helpers ---------------- */
@@ -97,7 +98,9 @@ export const ADDITIVE = {
      same way, in an hour as in a day. g_<game>: each game's rounds,
      for the missions of one game (engine/missions.js, GAME_FIELDS;
      release 223), sparse too. */
-  daily:         { sum: ["sessions", "timeMs", "chars", "games", "gameMs", "gameChars", "ranked", "short", ...GAME_FIELDS], max: [], sparse: ["games", "gameMs", "gameChars", "ranked", "short", ...GAME_FIELDS] },
+  /* pbs, perfect, dictation, missed and p_<mode>: the day's tallies
+     (engine/run-counts.js, TALLY_FIELDS; release 243), sparse too. */
+  daily:         { sum: ["sessions", "timeMs", "chars", "games", "gameMs", "gameChars", "ranked", "short", ...GAME_FIELDS, ...TALLY_FIELDS], max: [], sparse: ["games", "gameMs", "gameChars", "ranked", "short", ...GAME_FIELDS, ...TALLY_FIELDS] },
   hourly:        { sum: ["sessions", "timeMs", "chars", "short"], max: [], sparse: ["short"] },
   perFinger:     { sum: ["n", "errors", "sumMs"], max: [] },
   perCharDetail: { sum: ["n", "errors", "sumMs"], max: ["lastSeen", "lastError"] },

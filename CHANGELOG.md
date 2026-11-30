@@ -17,6 +17,23 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 243: Numbers that add up (2026-11-30)
+
+The progression audit of November 30, 2026, decided by the planner: every number of progress, rewards and competition is fixed at its source.
+
+- Rank speeds (util/speed-unit.js, floorText, thresholdText and gapText): the Ranks page and the field report floor the measured speed to the tenth, as skill.js curOf meant, and work the way to the next rank out from the two numbers shown, so 29.6 wpm reads "Level 6, at 29.6 wpm. Scout begins at level 7, 30 wpm: 0.4 wpm to go." and never "30 wpm, 1 wpm to go". In another unit the threshold is written to the same place when it is not exact (35 wpm is 2.92 cps).
+- Personal bests set: each day keeps `pbs`, the runs that set a test's or a quote's best (meta.newBest or newQuoteBest), and sync sums it. The missions' "Set N personal bests" reads it; a day from before reads the larger of its kept runs marked as a best (link.pb, the only such mark) and its standing bests in testBests, as before. The account service stores sync blobs as bytes, with no schema to change.
+- Tallies (engine/run-counts.js, TALLY_FIELDS and tallyRun): each day also keeps `perfect`, `dictation`, `missed` and `p_<mode>` for the six modes with a 25-run achievement, summed by sync. Fifty perfect runs, the 25-run counters and the ranked ladder (daily.ranked) read the larger of the kept runs and the tallies, so the 1,000-run cap no longer holds them back and no count falls below the kept runs. Earned achievements stay earned.
+- The coin line (depot.js coinsEarned) names every kind that paid: "+27 for today's mission and a drop", "+60 for today's and this week's missions", with the serial comma; the amount is still the coins from REWARDS and the drop. Release 229's drop display is untouched.
+- One countdown (lb/reset-text.js): "1 d 23 h", "5 h 12 min", "12 min", rounded up to the minute, behind boards.js resetText, picker-ui.js leftShort and the hub's lines in countdown.js. Leagues and Most improved said "Resets in 1 day" with 47.9 hours left.
+- Missions: the usual-speed task falls back to any run with a note, as the weak-keys task does; "Practice on N days" counts days with a run (sessions), as the streak, achievements and Quarters do. countedRuns is shared with the field report.
+- The field report counts runs as missions do (too-short runs out), chooses its best run with countsAsRun and fairSpeed (moved from achievements.js to run-counts.js), and leaves game time out of "You typed for"; a week of games alone reads "You played N rounds of games."
+- Sync (depot.js mergeDepot) keeps the larger drop of a day, a tie the earlier, so a device's balance never falls on sync.
+- The activity grid (stats/viz-contribution.js) starts its weeks on Monday, rows Mon to Sun (every other one named in the year's small squares).
+- Words: "Level 13 is 60 up to 65 wpm" in the guide and on Ranks; "measured speed" replaces "effective speed" on Ranks, in the guide, in Stats' level line and in the level achievements.
+- Ten achievements sampled with seed 243: all ten match their tests, but lesson-wpm-80 could be earned by a flagged run, since a flagged lesson run set a lesson best (practice-boot.js). It no longer does.
+- Gates: progress-math (new, in both builds) holds every decision and fails on main; check-missions, check-depot, check-leagues, check-most-improved, check-xp, check-stats-numbers and check-screen-reader follow the new words. 225 to 242 wait in check-changelog.
+
 ## Release 224: Quieter lessons (2026-11-30)
 
 The quiet pass, item 3 (plans/quiet.md; the owner, November 29, 2026: "Good do all of those as well"). The lessons page measured 359 words and 26 phone screens, almost all of it Every lesson's 500 rows in 28 open stages. Where you stand and the next lesson were already first (the card and the path of the Apple-way front, approved on November 23, 2026), so this release folds the stages and moves the words.

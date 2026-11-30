@@ -14,7 +14,7 @@ import { isCustomBookSlug } from "./book-structure.js";
 import { addRun as addWorkRun, ensureWorks } from "./work-stats.js";
 import { feedRun, skipReason, newTrack, reading, curOf, runReport, reasonLine, regions, levelBand, trackId, cleanSkill, capSkill, emptySkill, parseTrackId, textScript, trackLang, SCRIPTS } from "./skill.js";
 import { referenceFor } from "./skill-ref.js";
-import { countsAsRun as countsForMissions, WHOLE_TEXT_MODES } from "./run-counts.js";
+import { countsAsRun as countsForMissions, WHOLE_TEXT_MODES, tallyRun } from "./run-counts.js";
 import { keyCellFor } from "./layouts.js";
 import { bucket as quoteBucket } from "./quotes.js";
 import { noBestReason, TEST_MODES, RULE_WORDS, testKey, setupOfRun, quoteBestKey, countsForQuoteBest, quoteOpening } from "./test-rules.js";
@@ -457,6 +457,10 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
          whole text), so a count of runs is the runs less these, past
          the runs a profile keeps. Only when there is one. */
       if (!countsForMissions(entry)) day.short = (Number(day.short) || 0) + 1;
+      /* The day's tallies (engine/run-counts.js, release 243): a run
+         that set a best, and the runs of the kinds an achievement
+         counts, so neither depends on the runs a profile keeps. */
+      tallyRun(day, entry, meta.newBest || meta.newQuoteBest);
       p.daily[today] = day;
 
       // Streak

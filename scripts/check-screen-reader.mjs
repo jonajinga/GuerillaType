@@ -383,7 +383,7 @@ if (!B) {
       return { bars: bars.length, hidden: bars.every((b) => b.getAttribute("aria-hidden") === "true"), text: root.innerText.replace(/\s+/g, " ") };
     });
     chk(sec.bars === 1 && sec.hidden, "the level's bar is hidden from a screen reader", JSON.stringify(sec.bars));
-    chk(/Level 13 61\.2 wpm effective speed on everyday English, mistakes included, on QWERTY \(US\)\. Level 13 is 60 to 65 wpm; 3\.8 wpm to level 14\. 7,400 XP:/.test(sec.text), "and read in order, the sentences say what the bar shows", sec.text.slice(0, 200));
+    chk(/Level 13 61\.2 wpm measured speed on everyday English, mistakes included, on QWERTY \(US\)\. Level 13 is 60 to 65 wpm; 3\.8 wpm to level 14\. 7,400 XP:/.test(sec.text), "and read in order, the sentences say what the bar shows", sec.text.slice(0, 200));
     const { xpResultHtml } = await import(pathToFileURL(resolve(ROOT, "src/assets/js/stats/xp-view.js")).href);
     const html = xpResultHtml({ track: "qwerty|keyboard", fed: true, provisional: false, xp: 7400, change: -60, level: 13, levelBefore: 13, wpm: 61.2, reason: "This run was 9% slower than your usual pace.", parts: [6120, 600, 280, 400] });
     chk(/<span class="xp-meter" aria-hidden="true">/.test(html) && /XP 7,400, down 60\.<\/span> <span class="results__xp-why">This run was 9% slower than your usual pace\.<\/span> <span class="results__xp-level">Level 13 on QWERTY \(US\): 60 to 65 wpm\.<\/span>/.test(html),

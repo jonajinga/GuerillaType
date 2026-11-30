@@ -202,14 +202,10 @@ export function longDate(v) {
   return d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", ...(day ? { timeZone: "UTC" } : {}) });
 }
 
-/* "Resets in 4 h 12 min", "Resets in 49 days": how long a board has
-   left, from the milliseconds to its reset. Empty once it is due. */
-export function resetText(left) {
-  if (!(left > 0)) return "";
-  const mins = Math.ceil(left / 60000);
-  const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
-  return d ? `Resets in ${d} ${d === 1 ? "day" : "days"}` : `Resets in ${h ? `${h} h ` : ""}${m} min`;
-}
+/* "Resets in 4 h 12 min", "Resets in 1 d 23 h": how long a board has
+   left, from the milliseconds to its reset, in the one format of
+   lb/reset-text.js (release 243). Empty once it is due. */
+export { resetText } from "./reset-text.js";
 
 /* ── Why a run was refused, in words ───────────────────────────────
    The server answers with a reason code (routes.ts submit) and the

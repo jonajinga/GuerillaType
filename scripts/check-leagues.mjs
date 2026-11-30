@@ -297,7 +297,7 @@ if (B && built && API) {
       "three groups, Moves up, Stays and Moves down, each row a place, a handle and the week's best (55.2 A)", JSON.stringify({ up, stay, down }));
     chk((await p.getAttribute("#wl-up-rows li:nth-child(2) .glist__row", "aria-current")) === "true", "your own row is marked");
     chk((await p.$$eval("#wl-up-rows a, #wl-up-rows button, #wl-stay-rows a, #wl-stay-rows button, #wl-down-rows a, #wl-down-rows button", (x) => x.length)) === 0, "nothing on a row to press: nothing can be sent from a board");
-    chk(/^Resets in 3 days$/.test((await p.textContent("#wl-reset")) || "") && !(await vis(p, "#wl-unlisted")), "the week's reset, by the service's clock", await p.textContent("#wl-reset"));
+    chk(/^Resets in (3 d 0 h|2 d 23 h)$/.test((await p.textContent("#wl-reset")) || "") && !(await vis(p, "#wl-unlisted")), "the week's reset, by the service's clock", await p.textContent("#wl-reset"));
     await p.click("#wl-leave-btn");
     await p.waitForFunction(() => !document.getElementById("wl-join").hidden, null, { timeout: 5000 }).catch(() => {});
     chk(JSON.stringify(puts) === '[{"on":false}]' && (await p.textContent("#wl-status")).trim() === "You left weekly leagues." && !(await vis(p, "#wl-up")) && await vis(p, "#wl-join-btn"),
