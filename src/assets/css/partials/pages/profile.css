@@ -343,6 +343,29 @@ html[data-age13="no"] .signin-under{display:flex}
 .depot-later__list{list-style:none;margin:var(--space-2) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:var(--space-3)}
 @media (max-width:767.98px){.depot-later__list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .depot-later__item{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);text-align:center;opacity:.6;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+/* Wider on a computer (release 239; the owner, November 30, 2026: "the
+   supply depot page is really tall on desktops"). From 768 px the page
+   takes the site's whole column (--max-width, less the gutters) and an
+   open shelf is a grid of cards across it, every card of a row as tall
+   as the tallest. From 1024 px, two columns: your picture, coins and
+   rows on the left, held under the header while the shelves scroll on
+   the right; a left column taller than the window scrolls with the page
+   (data-unstuck, pages/depot-page.js). Below 768 px nothing changes. */
+@media (min-width:768px){
+  .you-page.depot-page{--page-col:none;max-width:none}
+  .depot-side{max-width:34rem;margin-inline:auto}
+  .depot-row,.depot-sec--all .depot-row{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(auto-fill,minmax(8rem,1fr));gap:var(--space-3);overflow:visible}
+  .depot-later__list{grid-template-columns:repeat(auto-fill,minmax(8rem,1fr))}
+  /* Every card is already in the grid: See all stays only where it adds
+     what is not on sale today, or opens the flags. */
+  .depot-sec:not(:has([data-later])):not([data-slot="flag"]) .depot-sec__tools{display:none}
+}
+@media (min-width:1024px){
+  .depot-layout{display:grid;grid-template-columns:20rem minmax(0,1fr);gap:var(--space-6);align-items:start}
+  .depot-side{max-width:none;margin:0;position:sticky;top:calc(var(--header-h, 64px) + var(--space-4))}
+  .depot-side[data-unstuck]{position:static}
+  .depot-main > .depot-gear:first-child{margin-top:0}
+}
 .item-sheet{--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
 .item-sheet__body{display:flex;flex-direction:column;align-items:center;text-align:center;font-family:var(--font-sans)}
 .item-sheet__pic{width:200px;height:200px;display:flex;align-items:center;justify-content:center;line-height:0;border-radius:50%}
