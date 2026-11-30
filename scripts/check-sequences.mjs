@@ -332,6 +332,12 @@ if (B && built) {
   await p.keyboard.press("End");
   const card = await p.evaluate(() => ({ shown: !document.getElementById("tt-results").hidden, items: (document.getElementById("tt-seq-items") || {}).textContent, errs: (document.querySelector('#tt-seq-card [data-measure="errors"] .results__value') || {}).textContent, area: document.getElementById("tt-endless").hidden }));
   chk(card.shown && card.items === "160" && card.errs === "1" && card.area, "End ends the run, and the test's card has its digits as the headline and its corrections", JSON.stringify(card));
+  /* The card's guard (pages/practice-boot.js, GUARD_QUIET_MS) holds a key
+     that comes within 450 ms of the one before, so a person still typing
+     cannot press Next test by accident. Enter pressed straight after End
+     was held whenever the page answered fast, and the check failed or
+     passed by the clock; a pause, as a person makes, settles it. */
+  await p.waitForTimeout(600);
   await p.keyboard.press("Enter");
   await ready();
   chk(await p.evaluate(() => document.getElementById("tt-results").hidden && document.getElementById("tt-endless-items").textContent === "0"), "Next test, on Enter, starts the run again");
