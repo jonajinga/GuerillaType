@@ -26,7 +26,11 @@
    - the timing looks like a person: the median gap between keys is not
      under 30 ms, there is no stretch of more than ten gaps under 15 ms,
      and over 50 keys or more the gaps are not all within a few ms of
-     each other (a script replaying keys at a fixed rate).
+     each other (a script replaying keys at a fixed rate), nor all
+     inside a band too narrow for a hand (bot_shape, at timingFlags);
+   - a time board's run leaves standing at least half of the characters
+     it typed right: a run that types a word, erases it and types it
+     again for a minute never moves through the text (`cursor`).
 
    What it does NOT check, because it cannot know: the ticket, the time
    since the ticket, the account's age, and the numbers the browser
@@ -49,6 +53,13 @@ export const VERIFY_LIMITS = Object.freeze({
      `evenMinKeys` keys: a metronome, not a hand. */
   evenStdMs: 4,
   evenMinKeys: 50,
+  /* The shape of the gaps (release 246), over at least `evenMinKeys`
+     keys: the 10th percentile of the gaps over the 90th. See
+     timingFlags for the reasoning behind 0.65. */
+  shapeRatio: 0.65,
+  /* A time board's run: the text standing at the end (the cursor) must
+     be at least this share of the characters typed right. */
+  minTimedShare: 0.5,
   /* A time board's engine ends the run on the first frame after the
      bell; a key in that frame is logged. Anything this far past the
      bell was not typed during the run. */
@@ -105,6 +116,26 @@ export function timingFlags(entries) {
   }
   if (longest > L.burstRun) flags.push("bot_burst");
   if (entries.length >= L.evenMinKeys && stdev(gaps) < L.evenStdMs) flags.push("bot_even");
+  /* bot_shape (release 246): gaps too alike for a hand at any speed.
+     A person's gaps between keys spread widely and lean to the right:
+     a common pair of letters comes fast, an awkward reach or a word
+     being read comes slow, and now and then a hesitation runs long.
+     Studies of copy typing put the spread of a typist's gaps at about
+     a third to a half of their mean, at slow and fast speeds alike,
+     and the gaps fit a log-normal curve. For a log-normal curve the
+     10th percentile over the 90th is exp(-2.563 sigma): about 0.36 at
+     a spread of 0.4, and 0.65 only at a spread of 0.17, half or less
+     of what a steady expert shows. A script that adds random jitter to
+     a fixed rate (uniform gaps of 36 to 56 ms, say, which looks like
+     261 wpm) sits near 0.7. The ratio is the same at every speed,
+     since doubling every gap leaves it as it was, so one threshold
+     serves a slow run and a fast one. Below 50 keys a percentile says
+     too little, as for bot_even. */
+  if (gaps.length >= L.evenMinKeys) {
+    const at = (q) => sorted[Math.min(sorted.length - 1, Math.floor(q * (sorted.length - 1)))];
+    const hi = at(0.9);
+    if (hi > 0 && at(0.1) / hi > L.shapeRatio) flags.push("bot_shape");
+  }
   return flags;
 }
 
@@ -227,6 +258,8 @@ export function verifyRun({ target, log, board } = {}) {
   if (a.accuracy < L.minAcc) flags.push("accuracy");
   if (a.wpm > L.maxWpm) flags.push("speed");
   flags.push(...timingFlags(entries));
+  /* A time board's run must move through its text (release 246). */
+  if (timed && !(a.cursor > 0 && a.cursor >= L.minTimedShare * a.correctKeys)) flags.push("cursor");
 
   return {
     wpm: a.wpm,

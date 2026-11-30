@@ -47,6 +47,8 @@ import { statsIcon } from "../stats/icons.js";
 import { FLAG_WPM, MISSED_WORDS_CAP } from "../engine/limits.js";
 import { shownAccuracy } from "../util/number-look.js";
 import { capNote } from "../stats/kept-range.js";
+import { weakestKeys, listKeys } from "../engine/weak-keys.js";
+import { RETIRED_LESSONS } from "../engine/course.js";
 
 
 /* ── The parts, loaded so that one can fail alone ────────────────────
@@ -726,6 +728,9 @@ part("#lesson-trends-svg", async () => {
     const res = await fetch("/data/lessons.json", { cache: "default" });
     if (res.ok) for (const l of await res.json()) if (l.n) { numbers[l.id] = l.n; labels[l.id] = `Lesson ${l.n}`; }
   } catch {}
+  /* A lesson that left the course keeps its results, under the title it
+     had (engine/course.js, RETIRED_LESSONS; release 247). */
+  for (const [id, title] of Object.entries(RETIRED_LESSONS)) if (!labels[id]) labels[id] = `${title} (retired)`;
   /* The Stats dialog may have closed while the list was on its way. */
   if (!svg || !svg.isConnected) return;
   renderLessonTrends(svg, profile.lessonResults || [], { labels, numbers, fromZero });
@@ -1314,11 +1319,28 @@ part("#summary-svg", () => {
   const longest = longestStreak(profile);
   sumEl("longest").textContent = `Longest: ${longest.toLocaleString("en-US")}`;
   const slow = slowestKeys(keyStats()).rows.slice(0, 3);
-  const next = root.querySelector(".stats-next");
-  if (next) next.hidden = !slow.length;
-  sumEl("keys").innerHTML = slow.map((r) => keyCapHtml(r.ch, htmlEscape)).join("");
-  const nextRow = root.querySelector(".stats-next__row");
-  if (nextRow && slow.length) nextRow.setAttribute("aria-label", `Work on next: the keys ${slow.map((r) => keyName(r.ch)).join(", ")}`);
+  /* Work on next: the three weakest keys by the one ranking that
+     adaptive practice uses (engine/weak-keys.js), from recent typing,
+     and only keys the word list that Practice these keys opens can give
+     (release 247). Lowercase letters until the list has loaded. */
+  const paintNext = (allowed) => {
+    const weak = weakestKeys(profile.perKey, { allowed, layout: (profile.settings || {}).layout, max: 3 });
+    const next = root.querySelector(".stats-next");
+    if (next) next.hidden = !weak.length;
+    sumEl("keys").innerHTML = weak.map((r) => keyCapHtml(r.ch, htmlEscape)).join("");
+    const nextRow = root.querySelector(".stats-next__row");
+    if (nextRow && weak.length) nextRow.setAttribute("aria-label", `Work on next: the keys ${weak.map((r) => keyName(r.ch)).join(", ")}`);
+  };
+  paintNext("abcdefghijklmnopqrstuvwxyz");
+  {
+    const lang = String(((profile.settings || {}).language) || "en-1k");
+    if (/^[a-z0-9-]+$/.test(lang)) {
+      fetch(`/data/words/${lang}.json`, { cache: "default" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => { const w = Array.isArray(j) ? j : j && Array.isArray(j.words) ? j.words : null; if (w && w.length) paintNext(listKeys(w)); })
+        .catch(() => {});
+    }
+  }
 
   /* The one figure on each report's row. */
   const pv = (id, text) => root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => { el.textContent = text; });

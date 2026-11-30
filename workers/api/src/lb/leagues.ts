@@ -2,6 +2,7 @@ import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
 import { cacheHeaders, limitClient, limitUser, readJsonObject } from "../social/common.js";
 import { ensureTable as ensureRuns } from "./improved.js";
+import { TICKET_TTL_MS } from "./ticket.js";
 import { DAY_MS } from "../crypto.js";
 import { periodEnd, periodStart, shiftPeriod } from "../../../../src/assets/js/engine/ranked.js";
 import {
@@ -20,8 +21,9 @@ import type { Env } from "../env.js";
    member is in a league, one of the rating's tiers (Bronze to Diamond,
    engine/leagues.js), and starts in Bronze.
 
-   Once a week, in the first hourly sweep of the UTC week (src/sweep.ts,
-   placeLeagues), the Worker claims the week (league_weeks), moves the
+   Once a week, in the first hourly sweep of the UTC week after last
+   week's longest ticket has expired (src/sweep.ts, placeLeagues), the
+   Worker claims the week (league_weeks), moves the
    members of last week's boards by their places (the top 5 up, the
    bottom 5 down, 55.1 A), and places every member who has a ranked run
    in the week before on a board of about 30 near their speed, by
@@ -192,6 +194,11 @@ export async function placeLeagues(env: Env, nowMs = Date.now()): Promise<{ move
      stays true: a Worker first deployed later in a week places nobody
      until the next Monday. */
   if (!(nowMs - periodStart(week)! < DAY_MS)) return null;
+  /* And only once the longest ticket of last week has expired (release
+     246): a run's week is its ticket's, and a ticket lasts up to 45
+     minutes, so until then a run of last week can still arrive. The
+     first sweep after that places. */
+  if (nowMs - periodStart(week)! < TICKET_TTL_MS) return null;
   const claim = await env.DB.prepare(`INSERT INTO league_weeks (week, at) VALUES (?, ?) ON CONFLICT (week) DO NOTHING`)
     .bind(week, new Date(nowMs).toISOString()).run();
   if ((claim.meta?.changes ?? 0) === 0) return null;

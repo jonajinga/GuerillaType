@@ -605,6 +605,8 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
           const cur = p.missedWords[word] || { n: 0, last: 0, since: now };
           cur.n += 1;
           cur.last = now;
+          /* A new miss starts the clean typings again (release 247). */
+          delete cur.k;
           if (own) cur.c = 1; else if (!fromMissedList) delete cur.c;
           p.missedWords[word] = cur;
         }
@@ -615,6 +617,31 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
           entries.sort((a, b) => weightedMissScore(b[1], now) - weightedMissScore(a[1], now));
           p.missedWords = Object.fromEntries(entries.slice(0, MISSED_WORDS_CAP));
         }
+      }
+      /* A missed word typed cleanly three times leaves the list (release
+         247): it is no longer hard. Each run that types it through with no
+         wrong key counts one (`k`); a miss starts the count again. A word
+         that leaves is kept in missedRetired with the time, so a device
+         that still has it drops it when the two merge (sync/merge.js). */
+      if (p.missedWords && Object.keys(p.missedWords).length) {
+        const now = Date.now();
+        for (const word of cleanWordsOf(result.target, result.erroredCursors, result.endCursor || 0)) {
+          const cur = p.missedWords[word];
+          if (!cur || missed.includes(word)) continue;
+          cur.k = (Number(cur.k) || 0) + 1;
+          if (cur.k >= MISSED_CLEAN_TO_RETIRE) {
+            const own = !!cur.c;
+            delete p.missedWords[word];
+            /* A word of one's own text never goes on the wire, so it leaves
+               no mark either (the promise of sync/merge.js, toBlob). */
+            if (!own) {
+              p.missedRetired = p.missedRetired && typeof p.missedRetired === "object" ? p.missedRetired : {};
+              p.missedRetired[word] = now;
+            }
+          }
+        }
+        const gone = Object.entries(p.missedRetired || {});
+        if (gone.length > MISSED_WORDS_CAP) p.missedRetired = Object.fromEntries(gone.sort((a, b) => b[1] - a[1]).slice(0, MISSED_WORDS_CAP));
       }
     }
 
@@ -638,7 +665,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
     // Lesson results — append a per-lesson trend entry when this session
     // came from a lesson. Index it for fast lookup by lessonId.
     if (result.lessonId != null) {
-      const passed = lessonPassed(entry.wpm, entry.acc);
+      const passed = lessonPassed(entry.wpm, entry.acc, result.lessonId);
       const lr = {
         lessonId: result.lessonId,
         sessionId: entry.id,
@@ -873,6 +900,32 @@ function isoOffset(iso, days) {
    punctuation-stripped word list. This is the preferred path because
    it survives backspace+retype -- the engine logs the position of
    every wrong keystroke whether or not it was later corrected. */
+/* Typed cleanly this many times, a missed word leaves the list. */
+export const MISSED_CLEAN_TO_RETIRE = 3;
+
+/* The words of a run's text typed through to their end with no wrong key
+   anywhere in them, in the form the missed words keep (lowercase, the
+   marks at either end gone). Each word once. */
+export function cleanWordsOf(target, erroredCursors, endCursor) {
+  const text = Array.isArray(target) ? target.join(" ") : String(target || "");
+  const bad = new Set(Array.isArray(erroredCursors) ? erroredCursors : []);
+  const limit = endCursor > 0 ? Math.min(endCursor, text.length) : 0;
+  const out = new Set();
+  let start = 0;
+  for (let i = 0; i <= text.length; i++) {
+    if (i === text.length || text[i] === " ") {
+      if (i > start && i <= limit) {
+        let ok = true;
+        for (let j = start; j <= i && ok; j++) if (bad.has(j)) ok = false;
+        const w = text.slice(start, i).replace(/^[^\p{L}\p{N}_'-]+|[^\p{L}\p{N}_'-]+$/gu, "").toLowerCase();
+        if (ok && w.length >= 2) out.add(w);
+      }
+      start = i + 1;
+    }
+  }
+  return [...out];
+}
+
 function collectMissedWordsFromCursors(target, erroredCursors) {
   const targetStr = Array.isArray(target) ? target.join(" ") : String(target || "");
   if (!targetStr) return [];

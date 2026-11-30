@@ -49,6 +49,12 @@ import { readFileSync } from "node:fs";
 import { chromium } from "./lib/gate-browser.mjs";
 import { storeDefault } from "./lib/stored-profile.mjs";
 import { openOptions } from "./lib/test-bar.mjs";
+import LESSON_LIST from "../src/_data/lessons.js";
+import { courseOrder, nextInCourse, courseNumber } from "../src/assets/js/engine/course.js";
+/* Lesson id 1 in the course (release 247: its place and what follows it
+   are the course's, not the next id). */
+const ORDER = courseOrder(LESSON_LIST.map((l) => l.id));
+const AFTER1 = nextInCourse(1, ORDER), NUM1 = courseNumber(1, ORDER);
 
 /* Port from the task id, not from habit. 8080 is never ours, and 8765
    is the shared default every other gate in this repo uses. */
@@ -333,15 +339,15 @@ await page.waitForSelector(".tt-char", { timeout: 8000 });
 await page.click(".tt-stage").catch(() => {});
 await typeWithErrors(0);
 await page.waitForTimeout(1200);
-chk(await page.$eval("#tt-results", (el) => el.hidden) && /lesson=2/.test(page.url()), "J. lesson passed -> lesson 2 in place", page.url());
-chk(/Lesson 1 passed/.test((await page.textContent("#tt-last-run").catch(() => "")) || ""), "J. strip says the lesson passed");
+chk(await page.$eval("#tt-results", (el) => el.hidden) && new RegExp(`lesson=${AFTER1}\\b`).test(page.url()), "J. lesson passed -> the next lesson of the course in place", page.url());
+chk(new RegExp(`Lesson ${NUM1} passed`).test((await page.textContent("#tt-last-run").catch(() => "")) || ""), "J. strip says the lesson passed");
 await page.goto(`${B}/practice/?lesson=1`, { waitUntil: "networkidle" });
 await page.waitForSelector(".tt-char", { timeout: 8000 });
 await page.click(".tt-stage").catch(() => {});
 await typeWithErrors(3);
 await page.waitForTimeout(1200);
-chk(await page.$eval("#tt-results", (el) => el.hidden) && /lesson=2/.test(page.url()), "J. lesson NOT passed -> still advances to lesson 2", page.url());
-chk(/Lesson 1 not passed/.test((await page.textContent("#tt-last-run").catch(() => "")) || ""), "J. strip says the lesson was not passed");
+chk(await page.$eval("#tt-results", (el) => el.hidden) && new RegExp(`lesson=${AFTER1}\\b`).test(page.url()), "J. lesson NOT passed -> still advances to the next lesson", page.url());
+chk(new RegExp(`Lesson ${NUM1} not passed`).test((await page.textContent("#tt-last-run").catch(() => "")) || ""), "J. strip says the lesson was not passed");
 
 // K. Challenges advance to the next tier of their ladder (word-50 is the
 // 60 wpm tier of Distance, 50 words; engine/catalog.js), cleared or not.

@@ -67,51 +67,57 @@ const L15 = byId.get(15);
    wordlist or to a lesson's key set is intended. Recaptured 2026-11-07
    for lessons 3 to 9, 15 and 16 to 18, when en-1k was rebuilt from
    Tatoeba (notes/wordlist-sources.md, section 8): the lessons draw their
-   real words from it, so their texts moved with it on purpose. */
+   real words from it, so their texts moved with it on purpose.
+   Recaptured 2026-11-30 for release 247, on purpose: lessons 3 to 9 got
+   their corrected key sets, lesson 10 became a set text, 16 to 19 draw
+   real words that hold their pairs, and every warm text moved with the
+   new weak-key ranking (engine/weak-keys.js). */
 const GOLD_COLD = {
   1: "ff ffj jffff ff jjjff jjjfj jfjfj fjj jj jf jff jjf fffj jfff jjjjj jfjfj fjj fffff jf fj jjfj jjff fjfj jfff jff fj fjj jjfjj jfj ffjf fffj ff jjf jfffj jjffj jj fjfj fffj jjjj jfff",
   2: "jjjd kf kfjj kj jjjjf dfkjk kjjf ffkf jk jjk fdk dkfdd kkkk dkdff dfjfd kfd ddf fkk kjjf jf fkjd fd dkjjd kd kdfd kk jjjd djkjk kjj kjj ff kkkdd fjfk dkdjd kjjff ddfj kkj ff fdfk fkk",
-  3: "as jra all rr sad add akrkr dkskf rja lrsjj da ;sd ;r;al ds; adsf laskl ask aljl dd; a;fss adkf ;skjj dr kj aj;da aj fajr j;r fall jf ddfr kssa safd jd;f ;ad rdd rk dad dark far",
-  4: "kiss as fall idea dead sell dad kill like die else safe side life asked sad failed liked kid likes kids add killed is if did lie said died fell ideas feels sea lies feel less see ask all",
-  5: "all kind sit failed last like state idea seen is date fine test safe feet land dad as needs talked die tell it fell liked talk taste let end died set and left eaten asked tea kiss take little sad",
-  6: "and online done does held fell oil all do hit failed fish feel often head lose no so add idea ideas test eats kiss is asked said line the needed his half sell think sit fall ask left she kids",
-  7: "fine held hair taken nature into kiss state hit used use letter hat further three life sense due else all eats also hands stars at sold sell art talked shot order store future island trees soon left that she ate",
+  3: "skk had dl ;kd dj kjsj add ldd glass ask gd ffgga gas akdl ;ggss sa fall hjaf ll kdfa dh; all dad ks dd; as fggk js;dk half jlhss lf shall kdga sad jkhfj kflfl has ;gd ;l;kj s;l",
+  4: "idea fall is ideas see lie die failed killed dead dad sell kid kiss liked feels life glass he sea died she kill if half ask asked lies likes fish side age has all high shall head else his like",
+  5: "and ate night kiss hit talk send again she death little held land instead gas feeling the line needed asking an taking test felt high sit like telling state still lies till killed this eaten did he it talked if",
+  6: "let going than gone this tonight dark in of ago fast held these else asking their kiss street sent nothing afraid lies reading land art near singing getting trees ask needed stood killed no along online strange letter alone seeing",
+  7: "huge large strong shoes changes running safe return reason stand good kids standing itself cool drink heart outside culture using ice teach dog clear light truck king rain reading taking other end face turn one longer tried fell are needs",
   8: "as bread area bed tea face cat case we bad fear saw sad start bear set was fast were ate wear water ever save started sat add gas sea great cats scared red age better taste eats secret cars at",
   9: "only pjjl hu opinion up hii hkil you pi uy opjpy kill yhin look oom on million hp mhi mom in uhh lumoh nn lhjuu hphon no ijm mjpii jluo him upon oh mnmhl in my oil milk hojy khjok",
-  10: "4558 82 0144 94 44551 72038 8341 3301 39 330 360 70166 9998 79622 71537 828 662 209 8351 53 2958 37 80536 06 8727 99 4447 84949 053 933 22 09087 3419 78647 05522 6714 083 21 1839 288",
+  10: "The train leaves at 7:45 and gets in at 9:10. She was born in 1987, in a town of 2,300 people. Our team won 3 to 1. Read pages 12 to 48 by Friday. The recipe serves 4 and takes 35 minutes. Call me after 6, or before 8 tomorrow.",
   11: ",, ,,. .,,,, ,, ...,, ...,. .,.,. ,.. .. ., .,, .., ,,,. .,,, ..... .,.,. ,.. ,,,,, ., ,. ..,. ..,, ,.,. .,,, .,, ,. ,.. ..,.. .,. ,,., ,,,. ,, .., .,,,. ..,,. .. ,.,. ,,,. .... .,,,",
   12: "'' ''- -'''' '' ---'' ---'- -'-'- '-- -- -' -'' --' '''- -''' ----- -'-'- '-- ''''' -' '- --'- --'' '-'- -''' -'' '- '-- --'-- -'- ''-' '''- '' --' -'''- --''- -- '-'- '''- ---- -'''",
   13: "?? ??! !???? ?? !!!?? !!!?! !?!?! ?!! !! !? !?? !!? ???! !??? !!!!! !?!?! ?!! ????? !? ?! !!?! !!?? ?!?! !??? !?? ?! ?!! !!?!! !?! ??!? ???! ?? !!? !???! !!??! !! ?!?! ???! !!!! !???",
   14: ":\" \"\"; ;::\"\" \"\" :;:\"\" :;::: ;:;:; \";; ;; ;: ;\"\" ;;\" :::; ;\":\" ;;;;: ;\";\"; \":; \":::\" ;\" \"; ;:\": :;\"\" \";\"; ;\":\" ;:\" \"; \";; ;;\":: ;\"; \"\";\" \"\"\"; \"\" ::\" :\":\"; ;;:\": ;: \";:; :::: ;;;; ;\"::",
-  16: "in hen tnn nnnii nih nh it the ihnhn ten heei itnhi inett ihht tihn tt hi hit iti hn eith neett ihet eet nhh tii tt then hhnt hhn iiehi neh intee iiti hheet eh nn he it hhtn",
-  17: "naea eren eene ea nrre nn ran ee nnr aerea nea are nrre area aae anaee near anrra nrree an nnnaa enn eaen aneaa ean rrrre nrr rrra nrr anara arnrn ne rn nr enn re aaer aenrn ee rrn",
-  18: "ett seen dn ntd dt ttet send ndd ended set sd ddsse sense etdn nssee ee end sted nn tdde dsn needs sent te ddn see dsst tendt needed tnsee nd ten tdse test ttsdt tdndn need nsd nnntt enn",
-  19: "gggq qc ucgg qg kgggc qcukq qkgc kkuc ku kku khu quchh uuuq hqhcc hcgkq qkq hhc kuu qkgc gk cugq kq qugkh uh qhkh uq gggh qgqgu ugk qkk cc uuuqh kkcu hqhgh uggkk hqck uqk kc cqku cqq",
+  16: "this father taking other threw flying teacher without them weather held when months watched together neither drinking studying running though going evening worth rather inside mother lying thought others helped watched mother months calling crying somewhere making using inside helps",
+  17: "there wants real began earlier remained anymore water another ordered answered anything river drank company plants recently tree bread somewhere before entire consider changed sure sister grew daughter changed husband drank sister whatever research picture changes children free red plant",
+  18: "used system students stay believed mountain past seemed walked answered test stop missed street studying studied countries spent sentences appeared want moment appeared state wanted opened months received state fast street opened expected moment winter stuff different important wanted stars",
+  19: "back light quickly thought truck quit light quickly back questions quite truck though bought fight question quit through quiet truck quickly question though quickly straight quickly bought light questions quickly right quit quiet fight quite quickly questions quiet black light",
   20: "",
 };
+
 const GOLD_WARM = {
-  1: "ff ffj jffff ff jjfff fjffj jfjfj fjj jj jf jff jjf fffj jfff jjjjj jfjfj ffj fffff jf fj jffj fjff fjfj jfff jff fj fjj jjfff jfj ffjf fffj ff fff jfffj jjfff jf fjfj fffj jjjj jfff",
-  2: "jjjd df kfjj kj fjjjf dfkfd dfjf ffkf fk ffk fjk dkfjj kkkd dkjff dfjfd kfd ddf fkk kfjf jf fkjd fd dkjfj kj ddfd kk jjjd djkjk kjf kff ff kkkdd fffk dkjjd kjjff jdff kkf ff fdfk fkd",
-  3: "as faa all rr sad add akakr kkssf aja aaljj da ;sd ;r;aa dl; adsf aalka ask alja dd; a;fll adkf ;ssjj dr sj aj;da aj fajr j;r fall jf dkfr kssa lafd jd;f ;ad rdd ak dad dark far",
-  4: "all killed likes kids asked died failed sad failed liked see asked life as sea feels lie dad did said lies side sea dad ask kill ideas safe kids ideas less sad killed said lie sea like sad ideas likes",
-  5: "an needed feel ten tell died kiss sad taste sat dead eat see let little it talked fast eats tea left last lies idea sit tea talk fine kind test ten eats talk ideas killed said eats eaten still ideas",
-  6: "as hate often soon need think send ideas noise ten ask did last eat said that online idea national shall do than till stood test dead done tea eaten thinks soon national asked kind inside one sold oh all feet",
-  7: "their hand until ate likes lost further date kid heart hear then another use left on drinks land talked takes started should hotel die uses full start idea reason fear sure horse hard returned learn after stuff sold than nature",
-  8: "get wear read dead face start taste eggs saved tree state water best great as case fear save area see eat created safe beer area free sea sad scared dead date few beat wear started save secret after beat grew",
-  9: "only ojjh hu opinion up noo hlih you pi uy opjpy kill uhin look oom on million np mho mom in unh humoh nn hnkuu hpnon no okm mjpii khuo him upon oh mnmhh on my oil milk hojy lhkol",
-  10: "5668 83 0255 96 56661 73048 9562 4401 40 450 470 70176 0008 79733 72637 938 772 300 9461 64 3068 47 80646 07 9737 09 5557 85950 065 944 23 00087 4520 79757 06633 7725 094 31 2840 298",
-  11: "., ,,. ...,, ,, ...,, ...,. .,.,. ,.. .. ., .,, .., ,... .,., ..... .,.,. ,.. ,,.., ., ,. ..,. ..,, ,.,. .,,, .., ,. ,.. ..,.. .,. ,,., ,,,. ,, .., .,.,. ...,. .. ,... ,,,. .... .,,,",
-  12: "'' ''- -'''' '' --''' --''- -'-'- '-- -- -' -'' --' '''- -''' ----- -'-'- ''- ''''' -' '- --'- '-'' '-'- -''' -'' '- '-- --''' -'- ''-' '''- '' '-' -'''- --''' -' '-'- '''- ---- -'''",
-  13: "!? ??! !!!?? ?? !!!?? !!!!! !!!!! ?!! !! !! !?? !!? !!!! !?!? !!!!! !?!?! ?!! ?!!!? !? ?! !!?! !!?? ?!?! !?!? !!? ?! ?!! !!?!! !?! ??!? ???! ?? !!? !?!?! !!!?! !! ?!!! !!!! !!!! !?!!",
-  14: "\"\" \"\"; ;\"\"\"\" \"\" :;:\"\" :;:\": :\";\"; \";; ;; ;\" ;\"\" ;;\" \"\"\": ;\"\"\" ;;;:: :\";\"; \":; \"\"\"\"\" ;\" \"; ;:\": ::\"\" \":\"; ;\"\"\" ;\"\" \": \";; :;\":: ;\": \"\";\" \"\"\"; \"\" ::\" :\"\"\": :;\"\": ;: \";\": \"\"\": ;;;; ;\"\"\"",
-  16: "in hen tnn nnnii nnh nh it the ihnhn ten hhhi itnhn inett nhht tihn tt hi hit nti hn eith nhhtt nhht eet nhh tnn tt then hhnt hhn enehe nhh intee neti hhhht hh nn he it hhtn",
-  17: "nara rren rrne ra nrae nn ran ee nnr aeara nrn are nrae area aae anaee near nnara naarr an nnnna enn enrn aneaa ran raaae nrr aaan nar anaaa nanan ne rn na rnn ar aaer aenrn ee rrn",
-  18: "enn seen dn nnd dt ntdt send ndd ended set sd sstse sense endn nssdd de end tted nn ndse dtn needs sent ne ddn see ssst tendn needed tntee ns ten ndte test tntst nsnsn need nsd nnnnt dnn",
-  19: "ghhq qk ucgg ug gghgc hkugq qggc kguc gu ggu ghu quchh uuuq huhkk hcgkq qkq hhk kuu qghc gg kugq gq quggh uh qhkh uu gggh qgugu uhg ugg kk uuuqh ggcu hqhgh uhhkk hhcg uqg kc cqku kuq",
+  1: "ff ffj jffff ff jjfff jjffj jfjfj fjj jj jf jff jjf fffj jfff jjjjj jfjfj ffj fffff jf fj jjfj fjff fjfj jfff jff fj fjj jjfff jfj ffjf fffj ff fjf jfffj jjfff jf fjfj fffj jjjj jfff",
+  2: "jjjd df kfjj kj jjjjf dfkfk kfjf ffkf fk ffk fdk dkfdd kkkk dkdff dfjfd kfd ddf fkk kfjf jf fkjd fd dkjfd kd kdfd kk jjjd djkjk kjj kff ff kkkdd fjfk dkdjd kjjff ddfj kkf ff fdfk fkk",
+  3: "akk had dl ;kd sj khsh add kdd glass ask gs ffgga gas aksl ;ggss sa fall hjad ll kdfa dh; all dad ks dd; as fggj js;dk half jkhss kf shall kdga sad hkhfh kfkfl has ;gd ;l;kj sll",
+  4: "has head feel fish asked died gas eggs failed liked killed life likes did he held kill lie else if had glass idea held else less side ideas safe kids ideas less lies fish she lie sea all lies ideas",
+  5: "all finished against feeling thing tell gas date kid killed death see need likes again this asking sitting eaten health left things lies idea held health hate thinking feet thinks hand sit hate singing ten these king itself if singing",
+  6: "no hand against less asked needs kiss singing kid gets finished look doing long again her online fine foreign sat first things line hands asking sat ran die talked sing red neither start feet learn three hold oh after garden",
+  7: "get later different talking teacher light chocolate cooking chance countries clothes together school told getting so truth social drank tonight doing called eggs fine horse stood rather local catch ice hear cause late college head through feet situation started ancient",
+  8: "get sat read far start taste beat saved dress state water best great at case test save area see eat created safe beer area free street sad scared dead save free sweet wear ever save secret started sweet sad bad",
+  9: "only pjjh hu opinion up noi hlul you pi uy opjpy kill yhin look oom on million np mho mom in uhh lumoh nn lnkuu hpnon no ikm mjjii kluo him upon oh mnmhl on my oil milk hojy lhkol",
+  10: "The train leaves at 7:45 and gets in at 9:10. She was born in 1987, in a town of 2,300 people. Our team won 3 to 1. Read pages 12 to 48 by Friday. The recipe serves 4 and takes 35 minutes. Call me after 6, or before 8 tomorrow.",
+  11: ",, ,,. ..,,, ,, ...,, ...,. .,.,. ,.. .. ., .,, .., ,... .,., ..... .,.,. ,.. ,,.,, ., ,. ..,. ..,, ,.,. .,,, .., ,. ,.. ..,.. .,. ,,., ,,,. ,, .., .,,,. ..,,. .. ,.,. ,,,. .... .,,,",
+  12: "'' ''- -'''' '' ---'' ---'- -'-'- '-- -- -' -'' --' '''- -''' ----- -'-'- '-- ''''' -' '- --'- --'' '-'- -''' -'' '- '-- --'-' -'- ''-' '''- '' --' -'''- --''' -- '-'- '''- ---- -'''",
+  13: "!? ??! !!!?? ?? !!!?? !!!?! !!!?! ?!! !! !! !?? !!? !!!! !?!? !!!!! !?!?! ?!! ?!!!? !? ?! !!?! !!?? ?!?! !?!? !!? ?! ?!! !!?!! !?! ??!? ???! ?? !!? !?!?! !!!?! !! ?!!! !??! !!!! !?!?",
+  14: "\"\" \"\"; ;::\"\" \"\" :;:\"\" :;:\": ;\";\"; \";; ;; ;\" ;\"\" ;;\" \"::; ;\":\" ;;;;: :\";\"; \":; \"\":\"\" ;\" \"; ;:\": ::\"\" \";\"; ;\"\"\" ;:\" \": \";; :;\":: ;\"; \"\";\" \"\"\"; \"\" ::\" :\"\"\": ;;\"\": ;: \";\"; \"\"\": ;;;; ;\"\"\"",
+  16: "this father taking other further flying teacher without them weather growing when months watched together kind drinking studying running though going evening worth rather inside mother lying thought others helped lying rather months calling crying cooking making using inside helps",
+  17: "there wants real began earlier remained anymore water another ordered reached anything river drank company plants recently tree bread somewhere before entire consider changed sure sister grew daughter changed husband drank sister whatever research picture hundred children free red plant",
+  18: "used system students stay believed mountain past seemed walked answered test stop missed street studying studied countries spent sentences appeared want moment appeared state wanted opened months received state fast street opened expected moment winter stuff different important wanted stars",
+  19: "back light quickly thought truck quit light quickly back questions quite truck though bought fight question quit through quiet truck quickly question though quickly straight quickly bought light questions quickly right quit quiet fight quite quickly questions quiet black light",
   20: "",
 };
+
 const GOLD_15_COLD = "Friends Remain Same Really Things Different Months Driving Kill Station Care Loved Ten River Hold Needs Just So Teach Grew Held All Perfect Part School College Mountain Likes But Learn Seeing Everyone Shows Like Meeting Yet During Passed Fight Truly";
-const GOLD_15_WARM = "Which Wrong Asked Across Face Night Ones Truck Saved Dead Answer Years Friends Thing Together When Slept Standing Totally Tonight Away Look Knowledge Famous Animal Stood Rather Stupid Kind Certainly Business Including Important Sorry Heart Today Telling Cats Around Pass";
+const GOLD_15_WARM = "Good Walking Words Head Died Students Failed Hotel Saved Past Morning Read Tomorrow Knows Pretty Some Gives Art Including Nor Water Children Plants Tired Slept Trees Watching Fight Carefully Expensive Pay Growing Played Line Changed Again Totally Reason Other Till";
 
 /* The lessons that must not move: every key-set or source-less lesson
    from 1 to 20 except 15 itself. 20 is the pure-adaptive one, which

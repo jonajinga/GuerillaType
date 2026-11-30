@@ -301,7 +301,7 @@ const TIPS = [
     "/challenges/", "Which ladder are you climbing now?"],
   ["Lessons in order, from the home row out",
     ["Course, on the lessons page, takes you through the keyboard lesson by lesson. Training, beside it, builds each lesson from your own letters.",
-      "A lesson needs 90% accuracy at 18 wpm to pass, so the first goal is control, not speed."],
+      "A lesson needs 95% accuracy to pass, at a speed that starts at 12 wpm on the home row, so the first goal is control, not speed."],
     "/lessons/", "Which lesson took you the most tries?"],
   ["The heatmap shows the keys that slow you down",
     ["The stats page draws your keyboard layout with each key shaded by its speed or its error rate, as you choose. A pale key is clean; a darker one is slower or less accurate, against your worst key.",
@@ -611,13 +611,13 @@ function knowList() {
     ["A test sets a personal best only when you type it to the end, it is at least 15 seconds or 10 words long, and you did not pause it.",
       "A timed test with no key in its last 5 seconds sets none. A test that sets no best is still saved, and the results card says why."], "/guide/#practice-modes");
   add("Did you know every key you type teaches the site something?",
-    ["The site keeps a rolling average of your speed and errors for every character and every pair of letters on this device. Adaptive practice builds words from your slowest.",
-      "A key with few samples is smoothed toward the average, so one slip does not count for too much."], "/practice/?mode=adaptive");
+    ["The site keeps your recent speed and errors for every character and every pair of letters. Adaptive practice builds words from the keys you miss most, then the slowest for their finger.",
+      "A key with few presses is drawn toward your own usual error rate, so one slip does not count for too much."], "/practice/?mode=adaptive");
   add("Did you know letter practice starts with six letters?",
     ["Letter practice starts you on six letters, chosen as the common letters that make the most real words together on your keyboard layout. Each new letter joins when the others are ready.",
       "A letter needs 25 presses before it is judged, and its last 60 presses count."], "/practice/?mode=letters");
-  add("Did you know a lesson needs 90% accuracy to pass?",
-    ["A lesson on this site passes at 90% accuracy and 18 wpm. Speed comes later: the course is there to build the right finger for each key first.",
+  add("Did you know a lesson needs 95% accuracy to pass?",
+    ["A lesson on this site passes at 95% accuracy, at a speed that starts at 12 wpm and rises stage by stage. Speed comes later: the course is there to build the right finger for each key first.",
       "Training, beside the course, builds each lesson from your own letters."], "/lessons/");
   add("Did you know a challenge turns the assists off?",
     ["A challenge run turns every assist off, and a run typed with modifiers does not clear it. So when a challenge says cleared, it means it.",

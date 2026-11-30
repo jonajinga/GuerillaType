@@ -68,8 +68,12 @@
           target: its speed as a share of the target speed, held back
           when its accuracy is under the target accuracy, at most 1. A
           letter is ready at confidence 1 with at least MIN_PRESSES
-          presses behind it. When every open letter is ready, the next
-          letter opens (one at a time). The focus letter is the open
+          presses behind it. For the next unlock (release 247) only the
+          newest open letter must reach the target speed; the others
+          need the target accuracy, and a letter once ready stays ready
+          while its confidence holds at READY_HOLD or more (the record's
+          `ok`). When every open letter counts as ready, the next letter
+          opens (one at a time). The focus letter is the open
           letter with the lowest confidence; a letter without enough
           presses yet counts as less than any letter that has them, the
           newest first.
@@ -77,6 +81,7 @@
    The progress record, one per language and layout, in profile.letters:
      { open: "etaoin",            the open letters, in the order opened
        keys: { e: [n, errors, timed, sumMs], ... },
+       ok: "etao",                the open letters that count as ready
        at: "2026-11-09T...Z" }    the last time it changed
    A record is the person's own and is never sent anywhere but to their
    own devices through sync. */
@@ -86,7 +91,13 @@ import { keyCellFor, getLayout } from "./layouts.js";
 import { LAYOUT_LANG, LANG_SCRIPT } from "./layout-langs.js";
 
 export const START = 6;
-export const DEFAULT_WPM = 35;
+/* 25 wpm since release 247 (the owner's decision of November 30, 2026):
+   35 for every letter asked about 45 wpm overall, a long wait before a
+   beginner's seventh letter. */
+export const DEFAULT_WPM = 25;
+/* A letter once ready stays ready while its confidence is at least this
+   (release 247), so one unlucky window does not close the gate again. */
+export const READY_HOLD = 0.9;
 export const DEFAULT_ACC = 95;
 export const WPM_MIN = 10;
 export const WPM_MAX = 150;
@@ -585,7 +596,7 @@ export function letterStat(entry, target = {}) {
   const speedPart = wpm / wpmT;
   const accPart = acc >= accT ? 1 : Math.max(0, 1 - (accT - acc) / Math.max(5, 100 - accT));
   const conf = Math.max(0, Math.min(1, speedPart, accPart));
-  return { n, wpm, acc, conf, ready: conf >= 1 };
+  return { n, wpm, acc, conf, accConf: Math.max(0, Math.min(1, accPart)), ready: conf >= 1 };
 }
 
 /* Lower is weaker: a letter not yet judged is below every judged one,
@@ -622,11 +633,32 @@ export function nextLetter(rec, order) {
   return (order || []).find((c) => !open.has(c)) || null;
 }
 
+/* Does a letter count as ready for the next unlock (release 247)? The
+   newest open letter is judged on its confidence, speed and accuracy
+   both; every other open letter on its accuracy alone, since the speed
+   check is for the letter being learned. A letter that was ready
+   (`held`, the record's `ok`) stays so while that score is at least
+   READY_HOLD. */
+export function letterReady(entry, target, newest, held) {
+  const s = letterStat(entry, target);
+  if (s.conf == null) return false;
+  const score = newest ? s.conf : s.accConf;
+  return score >= 1 || (!!held && score >= READY_HOLD);
+}
+const openIn = (rec, order) => {
+  const inOrder = order ? new Set(order) : null;
+  return chars((rec && rec.open) || "").filter((c) => !inOrder || inOrder.has(c));
+};
+/* The open letters that count as ready now, in the order opened. */
+export function readyLetters(rec, target, order = null) {
+  const open = openIn(rec, order);
+  const held = new Set(chars((rec && rec.ok) || ""));
+  return open.filter((c, i) => letterReady(rec.keys && rec.keys[c], target, i === open.length - 1, held.has(c)));
+}
 /* Is every open letter ready? */
 export function allReady(rec, target, order = null) {
-  const inOrder = order ? new Set(order) : null;
-  const open = chars((rec && rec.open) || "").filter((c) => !inOrder || inOrder.has(c));
-  return open.length > 0 && open.every((c) => letterStat(rec.keys && rec.keys[c], target).ready);
+  const open = openIn(rec, order);
+  return open.length > 0 && readyLetters(rec, target, order).length === open.length;
 }
 
 /* Open the next letter when every open letter is ready. One letter at
@@ -655,6 +687,11 @@ export function applyRun(rec, presses, order, target, nowIso) {
   }
   const at = nowIso || new Date().toISOString();
   const next = { ...rec, keys, at: any ? at : rec.at };
+  /* Which open letters are ready now, kept for the hold (READY_HOLD). */
+  if (any) {
+    const ok = readyLetters(next, target, order).join("");
+    if (ok) next.ok = ok; else delete next.ok;
+  }
   /* A lesson with presses leaves one reading; a letter that opens
      starts the readings again, since the estimate is for the next one. */
   if (any) next.r = cleanReadings([...cleanReadings(rec && rec.r), lowestConfidence(next, order, target)]);

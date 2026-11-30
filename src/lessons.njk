@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "Lessons"
-description: "Lessons in teaching order, from the home row to numbers, symbols, code, prose, and poetry. Nothing is locked."
+description: "Lessons in teaching order, from the home row to numbers, symbols, reading, prose, and poetry. Nothing is locked."
 ogImage: "/og/lessons.png"
 ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing locked"
 ---
@@ -28,7 +28,7 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
 
 <section class="learn-training" data-learn-view="training" aria-labelledby="train-title">
   <h2 id="train-title">Training</h2>
-  <p class="learn-training__lede">Training builds each lesson from your own letters. You start with six, and the next unlocks when every unlocked letter reaches your target speed and accuracy. The letter you are least sure of, the focus letter, is in every word.</p>
+  <p class="learn-training__lede">Training builds each lesson from your own letters. You start with six, and the next unlocks when the newest one reaches your target speed and every unlocked letter your target accuracy. The letter you are least sure of, the focus letter, is in every word.</p>
   <p class="learn-training__status" id="train-status" role="status">Your letters show here.</p>
   <div class="train-map" id="train-map" aria-hidden="true"></div>
   <p class="train-map__key" aria-hidden="true"><span class="train-map__sample train-map__sample--focus">a</span> focus letter <span class="train-map__sample">a</span> unlocked, with its confidence <span class="train-map__sample train-map__sample--locked">a</span> still locked</p>
@@ -46,18 +46,17 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
 </div>
 
 {#- The front, the Apple way (plans/guerrilla-theme.md, item 13; the
-    board's D1 and D3, approved on 23 November 2026): one large card for
-    the next lesson, then the course as a quiet path of its stages, the
-    first five shown and "All 28 stages" for the rest. Each stage opens
-    the list below at that stage. The build writes the first lesson and
-    each stage's size, true for a new visitor; the script under the
-    path reads this browser's passed lessons (lessonBests, as the menu's
-    Next lesson does in nav.js) and writes the next lesson and each
-    stage's progress before the page is drawn, so nothing moves. Every
-    lesson, with the search and Filters, is under "Every lesson". -#}
+    board's D1, approved on 23 November 2026): one large card for the
+    next lesson, then the course itself, its stages folded below
+    (release 247, the owner's decision of November 30, 2026: the folds
+    are the course, with no separate path of stages above them). The
+    build writes the first lesson, true for a new visitor; the line after
+    the list reads this browser's passed lessons (lessonBests, as the
+    menu's Next lesson does in nav.js) and its lesson record, and writes
+    the next lesson, a lesson due for review, and each stage's progress
+    before the page is drawn, so nothing moves. -#}
 {%- set L = modeLists.lessons %}
 {%- set first = L.rows[0] %}
-{%- set FRONT = 5 %}
 <div class="learn-front">
   <section class="next-hero" id="next-lesson" aria-labelledby="next-lesson-title">
     <p class="next-hero__eyebrow" id="next-lesson-label">Start here</p>
@@ -67,29 +66,11 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
     <a class="btn next-hero__go" id="next-lesson-go" href="{{ first.href }}">Start</a>
   </section>
   <p class="learn-front__more"><a class="learn-front__link" href="/drills/">Drills</a> <span class="learn-front__line">Short drills, from one key to whole words.</span></p>
-  <section class="course-path" aria-labelledby="course-path-title">
-    <div class="course-path__head">
-      <h2 class="course-path__title" id="course-path-title">The course</h2>
-      <p class="course-path__count">{{ L.groups.length }} stages, {{ L.rows.length | num }} lessons</p>
-    </div>
-    {%- macro stageRow(g) %}
-      <li class="course-path__stage" data-stage="{{ g.key }}"><a class="course-path__link" href="/lessons/?stage={{ g.key }}#every-lesson"><span class="course-path__dot" aria-hidden="true"></span><span class="course-path__name">{{ g.label }}</span><span class="course-path__value" data-stage-value>{{ g.rows.length }} {{ "lesson" if g.rows.length == 1 else "lessons" }}</span></a></li>
-    {%- endmacro %}
-    <ol class="course-path__list">
-      {%- for g in L.groups %}{% if loop.index0 < FRONT %}{{ stageRow(g) }}{% endif %}{% endfor %}
-    </ol>
-    {%- if L.groups.length > FRONT %}
-    <details class="course-path__more" id="course-path-more">
-      <summary class="course-path__all"><span>All {{ L.groups.length }} stages</span>{% inlineSvg "chevron-down" %}</summary>
-      <ol class="course-path__list" start="{{ FRONT + 1 }}">
-        {%- for g in L.groups %}{% if loop.index0 >= FRONT %}{{ stageRow(g) }}{% endif %}{% endfor %}
-      </ol>
-    </details>
-    {%- endif %}
-  </section>
 </div>
-<script>(function(){try{var C={{ L.groups | lessonPath | safe }},T={{ L.rows.length }};window.__gtNextStage=null;var ps=JSON.parse(localStorage.getItem("tt:profiles")||"null"),id=null;try{id=JSON.parse(localStorage.getItem("tt:active-profile"))}catch(e){}var p=null;if(ps&&ps.length){for(var i=0;i<ps.length;i++)if(ps[i]&&ps[i].id===id)p=ps[i];p=p||ps[0]}var b=(p&&p.lessonBests)||{},n=0,any=0,nx=null,d=document,g=function(x){return d.getElementById(x)},f=function(v){return String(v).replace(/\B(?=(\d{3})+(?!\d))/g,",")};for(var s=0;s<C.length;s++){var st=C[s],ls=st[2],done=0,here=0;for(var j=0;j<ls.length;j++){n++;if(b[ls[j][0]]){done++;any=1}else if(!nx){nx={id:ls[j][0],name:ls[j][1],num:n,s:s};here=1}}st.done=done;var li=d.querySelector('.course-path__stage[data-stage="'+st[0]+'"]');if(!li)continue;li.setAttribute("data-state",done===ls.length?"done":here?"next":"todo");var v=li.querySelector("[data-stage-value]");if(done===ls.length)v.textContent="Passed";else if(done)v.textContent=done+" of "+ls.length+" passed"}if(nx)window.__gtNextStage=C[nx.s][0];if(nx&&nx.s>={{ FRONT }})g("course-path-more").open=true;if(!any)return;if(!nx){g("next-lesson-label").textContent="The course";g("next-lesson-title").textContent="Every lesson passed";g("next-lesson-line").textContent="You have passed all "+f(T)+" lessons. Training goes on from here.";g("next-lesson-fill").style.width="100%";var a=g("next-lesson-go");a.textContent="Start training";a.href="/practice/?mode=letters";return}var S=C[nx.s];g("next-lesson-label").textContent="Next lesson";g("next-lesson-title").textContent=nx.name;g("next-lesson-line").textContent="Lesson "+f(nx.num)+" of "+f(T)+". "+S[1]+(S.done?", "+S.done+" of "+S[2].length+" passed.":".");g("next-lesson-fill").style.width=Math.round(100*S.done/S[2].length)+"%";g("next-lesson-go").href="/practice/?lesson="+nx.id}catch(e){}})()</script>
-<h2 class="learn-all" id="every-lesson">Every lesson</h2>
+<div class="learn-all-head">
+  <h2 class="learn-all" id="every-lesson">The course</h2>
+  <p class="learn-all__count">{{ L.groups.length }} stages, {{ L.rows.length | num }} lessons</p>
+</div>
 
 {# The lessons in course order, stage by stage (src/_data/lessonStages.js,
    engine/course.js), one row each: its number in the course, its name,
@@ -103,8 +84,10 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
    row shows the stage's name and its count of lessons, and opens to its
    lessons. The first stage is open as built, true for a new visitor;
    the line after the list opens the stage of this browser's next lesson
-   instead, and writes each stage's progress as the path above has it,
-   before the page is drawn. A search or a filter opens every stage, so
+   instead (or the stage an address names, ?stage=s3), and writes each
+   stage's progress on its row, with a dot for the stage you are in,
+   before the page is drawn (release 247: the folds are the course, with
+   no path above them). A search or a filter opens every stage, so
    what matches shows (pages/lessons-boot.js), and clearing it puts the
    stages back as they were. The stages' descriptions are in the i box
    (lessons-about, below). #}
@@ -115,7 +98,7 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
 <div class="lc-groups" data-lc-groups>
 {%- for g in L.groups %}
 <details class="lessons-stage lc-group lc-fold" data-lc-group data-stage-fold="{{ g.key }}"{% if loop.first %} open{% endif %}>
-  <summary class="lc-fold__sum"><span class="lc-fold__words"><h2 class="lc-group__title" id="stage-{{ g.key }}">{{ g.label }}</h2><span class="lc-fold__count" data-stage-value>{{ g.rows.length }} {{ "lesson" if g.rows.length == 1 else "lessons" }}</span></span><span class="lc-fold__chev" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></summary>
+  <summary class="lc-fold__sum"><span class="lc-fold__dot" aria-hidden="true"></span><span class="lc-fold__words"><h2 class="lc-group__title" id="stage-{{ g.key }}">{{ g.label }}</h2><span class="lc-fold__count" data-stage-value>{{ g.rows.length }} {{ "lesson" if g.rows.length == 1 else "lessons" }}</span></span><span class="lc-fold__chev" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></summary>
   <ul class="lib-list lc-list" aria-labelledby="stage-{{ g.key }}">
     {%- for r in g.rows %}
     <li class="lib-item lc-row lc-row--start lesson-row" data-id="{{ r.id }}" data-lesson="{{ r.id }}" data-f-stage="{{ r.stage }}" data-f-text="{{ r.text }}" data-f-level="{{ r.level }}" data-s-difficulty="{{ r.level or 9 }}" data-s-newest="{{ r.added }}">
@@ -123,6 +106,7 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
         <span class="lib-item__title" id="l-{{ r.id }}">{{ r.name }}</span>
         <p class="lc-meta">
           <span class="lesson-row__num">Lesson {{ r.num }}</span>
+          {%- if r.author %}<span class="lesson-row__author">{{ r.author }}</span>{% endif %}
           <span class="lc-row__stage">{{ r.stageLabel }}</span>
           {%- if r.keys %}<span><span class="lc-keys" translate="no">{{ r.keys }}</span></span>{% endif %}
           {%- if r.levelLabel %}<span class="lc-level" data-level="{{ r.level }}">{{ r.levelLabel }}</span>{% endif %}
@@ -137,7 +121,16 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
 </details>
 {%- endfor %}
 </div>
-<script>(function(){try{var d=document,n=window.__gtNextStage,fs=d.querySelectorAll("[data-stage-fold]");for(var i=0;i<fs.length;i++){var f=fs[i],k=f.getAttribute("data-stage-fold"),li=d.querySelector('.course-path__stage[data-stage="'+k+'"]');if(li){var st=li.getAttribute("data-state");if(st)f.setAttribute("data-state",st);var v=li.querySelector("[data-stage-value]"),w=f.querySelector("[data-stage-value]");if(v&&w)w.textContent=v.textContent}if(n)f.open=k===n}}catch(e){}})()</script>
+<script>(function(){try{var C={{ L.groups | lessonPath | safe }},T={{ L.rows.length }},d=document,g=function(x){return d.getElementById(x)},f=function(v){return String(v).replace(/\B(?=(\d{3})+(?!\d))/g,",")};var ps=JSON.parse(localStorage.getItem("tt:profiles")||"null"),id=null;try{id=JSON.parse(localStorage.getItem("tt:active-profile"))}catch(e){}var p=null;if(ps&&ps.length){for(var i=0;i<ps.length;i++)if(ps[i]&&ps[i].id===id)p=ps[i];p=p||ps[0]}var b=(p&&p.lessonBests)||{},rs=(p&&p.lessonResults)||[],n=0,any=0,nx=null,rv=null,ask=new URLSearchParams(location.search).get("stage");
+/* A lesson failed on an earlier day and not passed since comes back as
+   a review, offered before the next lesson (release 247): its newest
+   result is a miss, from before today. Read from the lesson record, so
+   nothing new is stored and it follows the record across devices. */
+var tz=function(t){var x=new Date(t);return x.getFullYear()*10000+(x.getMonth()+1)*100+x.getDate()},today=tz(Date.now()),last={};for(var k=0;k<rs.length;k++){var r=rs[k];if(r&&r.lessonId!=null&&r.at){var w=last[String(r.lessonId)];if(!w||String(r.at)>String(w.at))last[String(r.lessonId)]=r}}
+for(var s=0;s<C.length;s++){var st=C[s],ls=st[2],done=0,here=0;for(var j=0;j<ls.length;j++){n++;var lid=ls[j][0],lr=last[lid];if(b[lid]){done++;any=1}else{if(!nx){nx={id:lid,name:ls[j][1],num:n,s:s};here=1}if(!rv&&lr&&!lr.passed&&lr.at&&tz(lr.at)<today)rv={id:lid,name:ls[j][1],num:n,s:s}}}st.done=done;var fo=d.querySelector('[data-stage-fold="'+st[0]+'"]');if(!fo)continue;fo.setAttribute("data-state",done===ls.length?"done":here?"next":"todo");var v=fo.querySelector("[data-stage-value]");if(done===ls.length)v.textContent="Passed";else if(done)v.textContent=done+" of "+ls.length+" passed"}
+var open=ask&&d.querySelector('[data-stage-fold="'+ask+'"]')?ask:nx?C[nx.s][0]:null;if(open){var fs=d.querySelectorAll("[data-stage-fold]");for(var q=0;q<fs.length;q++)fs[q].open=fs[q].getAttribute("data-stage-fold")===open}
+if(!any&&!rv)return;var a=g("next-lesson-go");if(rv){var R=C[rv.s];g("next-lesson-label").textContent="Review";g("next-lesson-title").textContent=rv.name;g("next-lesson-line").textContent="Lesson "+f(rv.num)+" of "+f(T)+". You missed it on an earlier day, so try it again first.";g("next-lesson-fill").style.width=Math.round(100*R.done/R[2].length)+"%";a.textContent="Review";a.href="/practice/?lesson="+rv.id;return}
+if(!nx){g("next-lesson-label").textContent="The course";g("next-lesson-title").textContent="Every lesson passed";g("next-lesson-line").textContent="You have passed all "+f(T)+" lessons. Training goes on from here.";g("next-lesson-fill").style.width="100%";a.textContent="Start training";a.href="/practice/?mode=letters";return}var S=C[nx.s];g("next-lesson-label").textContent="Next lesson";g("next-lesson-title").textContent=nx.name;g("next-lesson-line").textContent="Lesson "+f(nx.num)+" of "+f(T)+". "+S[1]+(S.done?", "+S.done+" of "+S[2].length+" passed.":".");g("next-lesson-fill").style.width=Math.round(100*S.done/S[2].length)+"%";a.href="/practice/?lesson="+nx.id}catch(e){}})()</script>
 {{ lc.tail(cfg, true) }}
 </div>
 

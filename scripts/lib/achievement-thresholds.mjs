@@ -16,7 +16,7 @@
    time zone the gate runs in, as achievements read it. */
 
 import { readFileSync } from "node:fs";
-import { STAGES } from "../../src/assets/js/engine/course.js";
+import { STAGES, COURSE_STAGES } from "../../src/assets/js/engine/course.js";
 import { monthlyGoal } from "../../src/assets/js/engine/periodic.js";
 import { CHALLENGE_ALIASES } from "../../src/assets/js/engine/catalog.js";
 import { GAME_KEYS, RETIRED_GAME_KEYS } from "../../src/assets/js/engine/achievements.js";
@@ -98,10 +98,16 @@ for (const n of [2, 3, 5, 7, 10, 14, 21, 30, 45, 60, 90, 100, 180, 250, 365, 500
 
 /* ── Lessons ─────────────────────────────────────────────────────── */
 row("lesson-first", "lesson 1 has a best (passed)", ...pp(() => P({ lessonBests: lessons([1]) }), () => P({ lessonBests: lessons([2]) })));
-row("lesson-stage-1", "lessons 1 to 7 all have a best", ...pp(() => P({ lessonBests: lessons(range(7, 1)) }), () => P({ lessonBests: lessons(range(6, 1)) })));
+row("lesson-stage-1", `every lesson of stage 1 (${stageIds(STAGES[0]).length}) has a best`, ...pp(() => P({ lessonBests: lessons(stageIds(STAGES[0])) }), () => P({ lessonBests: lessons(stageIds(STAGES[0]).slice(0, -1)) })));
 row("lesson-foundation", "lessons 1 to 9 all have a best", ...pp(() => P({ lessonBests: lessons(range(9, 1)) }), () => P({ lessonBests: lessons(range(8, 1)) })));
-row("lesson-graduate", "a lesson of the course's last stage has a best", ...pp(() => P({ lessonBests: lessons([stageIds(STAGES[STAGES.length - 1])[0]]) }), () => P({ lessonBests: lessons([20, 21, 22, 23, 24]) })));
-for (const [id, n] of [["lesson-half", 12], ["lesson-all", 80], ["lesson-50", 50], ["lesson-100", 100], ["lesson-250", 250], ["lesson-500", 500]]) {
+row("lesson-graduate", "a lesson of the course's last stage has a best", ...pp(() => P({ lessonBests: lessons([stageIds(COURSE_STAGES[COURSE_STAGES.length - 1])[0]]) }), () => P({ lessonBests: lessons([20, 21, 22, 23, 24]) })));
+{
+  /* Curriculum master: every lesson of the course (release 247: the
+     course is no longer ids 1 to 500). */
+  const all = STAGES.flatMap((st) => stageIds(st));
+  row("lesson-500", `every lesson of the course (${all.length}) has a best`, ...pp(() => P({ lessonBests: lessons(all) }), () => P({ lessonBests: lessons(all.slice(1)) })));
+}
+for (const [id, n] of [["lesson-half", 12], ["lesson-all", 80], ["lesson-50", 50], ["lesson-100", 100], ["lesson-250", 250]]) {
   row(id, `numbered lessons with a best ${n} or more${n === 500 ? " (all of them)" : ""}`, ...pp(() => P({ lessonBests: lessons(range(n, 1)) }), () => P({ lessonBests: { ...lessons(range(n - 1, 1)), "custom:mine": { wpm: 90, acc: 99 } } })));
 }
 for (const n of [3, 10, 25, 50]) {
@@ -109,9 +115,9 @@ for (const n of [3, 10, 25, 50]) {
     ...pp(() => P({ lessonResults: range(n, 1).map((i) => ({ lessonId: i, passed: true })) }), () => P({ lessonResults: [...range(n - 1, 1).map((i) => ({ lessonId: i, passed: true })), { lessonId: "custom:abc", passed: true }, { lessonId: 400, passed: false }] })));
 }
 for (const w of [40, 60, 80]) row(`lesson-wpm-${w}`, `the best of a numbered lesson at ${w} wpm or more`, ...pp(() => P({ lessonBests: { 5: { wpm: w, acc: 95 } } }), () => P({ lessonBests: { 5: { wpm: w - 0.1, acc: 95 }, "custom:abc": { wpm: w + 40, acc: 99 } } })));
-STAGES.slice(1).forEach((stage, i) => {
+COURSE_STAGES.filter((stage) => stage.index !== 0).forEach((stage) => {
   const ids = stageIds(stage);
-  row(`course-stage-${i + 2}`, `every lesson of stage ${i + 2} (${ids.length}) has a best`, ...pp(() => P({ lessonBests: lessons(ids) }), () => P({ lessonBests: lessons(ids.slice(0, -1)) })));
+  row(`course-stage-${stage.index + 1}`, `every lesson of stage ${stage.num} (${ids.length}) has a best`, ...pp(() => P({ lessonBests: lessons(ids) }), () => P({ lessonBests: lessons(ids.slice(0, -1)) })));
 });
 
 /* ── Modes ───────────────────────────────────────────────────────── */

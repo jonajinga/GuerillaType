@@ -51,7 +51,7 @@
      account and offers Sign in and the ordinary test. */
 
 import { boardSpec, windowOf, periodOf, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, yearText, dailySeed } from "../engine/ranked.js";
-import { boardName, boardPhrase, dailyLanguage, preflight, reasonText, errorText, periodPhrase, ordinal, RANKED_ENGINE, todayUtc } from "../lb/boards.js";
+import { boardName, boardPhrase, dailyLanguage, preflight, reasonText, errorText, periodPhrase, ordinal, RANKED_ENGINE, todayUtc, PENDING_TEXT } from "../lb/boards.js";
 import { icon } from "../util/icons.js";
 import { speedUnit, preciseText, inUnit, speedText } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
@@ -443,6 +443,8 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     if (!res.accepted) {
       return { state: "refused", reason: res.reason, text: `Not posted: ${inUnit(reasonText(res.reason), unit)}${spec.hour ? "" : " Your next run can post."}` };
     }
+    /* A very fast run waits for the owner's review (release 246). */
+    if (res.pending) return { state: "posted", reason: "pending", text: PENDING_TEXT };
     const wpm = (n) => (unit === "wpm" ? `${Math.round(Number(n) * 100) / 100} wpm` : preciseText(n, unit));
     /* The weekly hour gives no place until it closes (release 63). */
     if (spec.hour) {

@@ -43,8 +43,8 @@ async function pair() {
   await call("PUT", "/inbox/prefs", b.h, { duels: true });
   return { a, b };
 }
-const fast = (r: () => number) => 60 + Math.floor(r() * 20);
-const slow = (r: () => number) => 220 + Math.floor(r() * 20);
+const fast = (r: () => number) => 40 + Math.floor(r() * 80);
+const slow = (r: () => number) => 180 + Math.floor(r() * 240);
 const typeIt = (who: Who, duel: { id: string; board: string; seed: number }, gap = fast, seed = 3) =>
   call("POST", `/duels/${duel.id}/run`, who.h, { log: pack(typeRun(rankedText(duel.board, duel.seed), duel.board, { seed, gap, errRate: 0 })) });
 const getDuel = async (who: Who, id: string) => (await call("GET", `/duels/${id}`, who.h)).json<any>();

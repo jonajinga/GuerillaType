@@ -148,6 +148,9 @@ const DEFAULT_PREFERENCES = {
      On (the owner, 23 November 2026; it was off until chosen from 12
      November 2026). See ON_BY_DEFAULT below. */
   statsSummary: true,
+  /* A break reminder every 25 minutes of typing (engine/breaks.js), on
+     by default since release 247; ON_BY_DEFAULT below. */
+  breakReminder: "25",
   showAverage: "off",         // off | speed | acc | both: the recent average beside the timer
   /* How the text looks (group 3; util/text-look.js). Every one off.
      highlightWord was a switch for the current word and is now a choice
@@ -313,7 +316,9 @@ export function testConfig(profile) {
    they chose. Applied on every read of the stored profiles
    (readProfiles), so every reader sees the same; nothing is written
    until the next save, which stamps nothing it did not change. */
-export const ON_BY_DEFAULT = Object.freeze({ statsSummary: true });
+/* Break reminders joined it in release 247 (the owner, November 30,
+   2026: on by default, every 25 minutes of typing). */
+export const ON_BY_DEFAULT = Object.freeze({ statsSummary: true, breakReminder: "25" });
 export function withNewDefaults(p) {
   if (!p || typeof p !== "object" || !p.preferences || typeof p.preferences !== "object") return p;
   const at = (p.preferencesAt && typeof p.preferencesAt === "object") ? p.preferencesAt : {};
@@ -352,6 +357,9 @@ export function newProfile(name = "Default") {
     perFinger: {},
     perCharDetail: {},
     missedWords: {},
+    /* Words that left missedWords after three clean typings, with the
+       time (release 247; engine/session-recorder.js). */
+    missedRetired: {},
     sessions: [],
     daily: {},
     hourly: {},

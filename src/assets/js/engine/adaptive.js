@@ -16,6 +16,7 @@
 import { bigramsOf } from "./bigrams.js";
 import { laplaceRate, mean, stdev, clamp } from "../util/stats-math.js";
 import { fingerForKey } from "./layouts.js";
+import { rankWeakKeys, keyWeakness, MIN_SHOWN } from "./weak-keys.js";
 
 const MAX_KEY_N = 200;
 const MAX_BG_N = 100;
@@ -138,14 +139,11 @@ export class AdaptiveModel {
     return { meanMs: m, stdevMs: sd };
   }
 
+  /* A key's weakness on [0, 1], by the one ranking (engine/weak-keys.js,
+     release 247): its error rate shrunk toward this person's own, then
+     its speed against the other keys of its finger. */
   weak(ch) {
-    const e = this.perKey[ch];
-    if (!e || e.n < 5) return 0;
-    const errRate = laplaceRate(e.errors, e.n);
-    const avg = e.sumMs / e.n;
-    const { meanMs, stdevMs } = this.keySnapshot();
-    const norm = clamp((avg - meanMs) / (stdevMs || 1), 0, 3) / 3;
-    return 0.6 * errRate + 0.4 * norm;
+    return keyWeakness(this.perKey, ch, { layout: this.layout });
   }
 
   weakBigram(ab) {
@@ -158,14 +156,15 @@ export class AdaptiveModel {
     return 0.7 * errRate + 0.3 * norm;
   }
 
-  weakChars(k = 15) {
-    const out = [];
-    for (const ch of Object.keys(this.perKey)) {
-      const w = this.weak(ch);
-      if (w > 0) out.push([ch, w]);
-    }
-    out.sort((a, b) => b[1] - a[1]);
-    return out.slice(0, k);
+  /* The weakest keys, weakest first, as [ch, weight] for the word
+     picker. `allowed` limits them to the keys the words can hold (a word
+     list's own characters), so the picker never chases a key its list
+     cannot give. The weight falls with the rank, from 0.4 to 0.1. */
+  weakChars(k = 15, allowed = null) {
+    const rows = rankWeakKeys(this.perKey, { layout: this.layout, allowed })
+      .filter((r) => r.n >= MIN_SHOWN && (r.rate > r.pooled + 1e-9 || r.z > 0.5))
+      .slice(0, k);
+    return rows.map((r, i) => [r.ch, 0.4 - (0.3 * i) / Math.max(1, rows.length - 1 || 1)]);
   }
 
   weakBigrams(k = 30) {

@@ -573,6 +573,7 @@ export function toBlob(profile, deviceId, nowIso) {
     skill: cleanSkill(p.skill),
 
     missedWords: publicMissed(p.missedWords),
+    missedRetired: obj(p.missedRetired),
     missedWordsPeak: num(p.missedWordsPeak),
 
     sessions: arr(p.sessions),
@@ -959,7 +960,23 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
         // survives the fold; only a public sighting removes it, and
         // that happens in the recorder, not here.
         if (e.c || (cur && cur.c)) out[w].c = 1;
+        /* Clean typings since the latest miss (release 247): kept from a
+           copy that saw that miss, the higher of them. */
+        const k = max(cur && num(cur.last) >= num(e.last) ? num(cur.k) : 0, num(e.last) >= num(out[w].last) ? num(e.k) : 0);
+        if (k > 0) out[w].k = k;
       }
+    }
+    /* A word typed cleanly three times left the list on some device
+       (release 247, engine/session-recorder.js): the latest such time from
+       every copy, and a word last missed before it stays gone. */
+    const retired = {};
+    for (const src of [obj(L.missedRetired), ...remotes.map((r) => obj(r.missedRetired))]) {
+      for (const [w, t] of Object.entries(src)) if (num(t) > 0) retired[w] = max(retired[w] || 0, num(t));
+    }
+    for (const w of Object.keys(out)) if (retired[w] && num(out[w].last) <= retired[w]) delete out[w];
+    {
+      const gone = Object.entries(retired);
+      P.missedRetired = Object.fromEntries(gone.sort((a, b) => b[1] - a[1]).slice(0, MISSED_WORDS_CAP));
     }
     const ws = Object.keys(out);
     if (ws.length > MISSED_WORDS_CAP) {

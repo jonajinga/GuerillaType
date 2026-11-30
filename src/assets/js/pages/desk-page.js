@@ -71,6 +71,9 @@ function mount() {
   const list = $("desk-list"), showing = $("desk-showing"), boardList = $("desk-board-list");
   const filter = $("desk-filter"), more = $("desk-more"), postMore = $("desk-post-more"), mergeSheet = $("desk-merge");
 
+  /* Runs to review (release 246): asked for once the desk opens. */
+  import("../desk/review.js").then((m) => m.mountReview(msgs, say)).catch(() => {});
+
   for (const a of root.querySelectorAll("[data-desk-signin]")) {
     a.href = `${msgs.apiBase()}/auth/login?provider=${a.dataset.deskSignin}&redirect=${encodeURIComponent("/desk/")}`;
   }

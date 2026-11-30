@@ -37,7 +37,7 @@
    A family (release 70) uses the same work and a smaller summary
    (FAMILY_FIELDS). */
 
-import { STAGES } from "../engine/course.js";
+import { STAGES, stageIds } from "../engine/course.js";
 import { MAX_WPM, WEAK_KEYS, isKeyChar } from "./progress-link.js";
 import { wholeAccuracy } from "../util/number-look.js";
 
@@ -113,11 +113,7 @@ export function workText(w) {
 
 /* The stage's lesson ids, in teaching order. */
 export function stageLessons(stage) {
-  const s = STAGES[stage - 1];
-  if (!s) return [];
-  const ids = [];
-  for (const [lo, hi] of s.ranges) for (let i = lo; i <= hi; i++) ids.push(i);
-  return ids.sort((a, b) => a - b);
+  return stageIds(STAGES[stage - 1]);
 }
 
 const passedSet = (profile) => new Set(Object.keys((profile && profile.lessonBests) || {}).filter((k) => /^\d+$/.test(k)).map(Number));

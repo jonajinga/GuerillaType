@@ -32,7 +32,7 @@ for (const [list, words] of Object.entries(CODE_WORDS)) useRankedWords(list, wor
 useRankedPassages(RANKED_PASSAGES);
 useRankedQuotes(RANKED_QUOTES);
 import { RANKED_WORDS } from "../src/assets/js/engine/ranked-words.js";
-import { MARK_BACKSPACE, MARK_PAUSE, MARK_END, encodeLog, decodeLog, toBase64Url, fromBase64Url, prefsMask } from "../src/assets/js/share/codec.js";
+import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, encodeLog, decodeLog, toBase64Url, fromBase64Url, prefsMask } from "../src/assets/js/share/codec.js";
 
 let pass = 0, fail = 0;
 const chk = (ok, name, extra = "") => {
@@ -233,10 +233,24 @@ console.log("\n## What verifyRun refuses");
      it from 250 on November 22, 2026): a clean run just under it passes,
      one just over it is refused for speed alone. */
   const { FLAG_WPM } = await import("../src/assets/js/engine/limits.js");
-  const at = (a, b) => verifyRun({ target, log: Array.from(target).map((ch, i) => [ch, i ? (i % 2 ? a : b) : 0]), board: "words-50" });
-  const under = at(38, 48), above = at(36, 45);
+  /* Four gaps in turn, a hand's spread (release 246, bot_shape). */
+  const at = (...g) => verifyRun({ target, log: Array.from(target).map((ch, i) => [ch, i ? g[i % g.length] : 0]), board: "words-50" });
+  const under = at(27, 37, 49, 59), above = at(25, 35, 47, 57);
   chk(FLAG_WPM === 285 && VERIFY_LIMITS.maxWpm === FLAG_WPM, "the boards refuse what the run flag flags: 285 wpm, one constant", `${FLAG_WPM} ${VERIFY_LIMITS.maxWpm}`);
   chk(under.wpm > 260 && under.wpm <= 285 && under.flags.length === 0 && above.wpm > 285 && above.flags.join() === "speed", "a clean run at 270 to 285 wpm passes; one just over 285 is refused for speed alone", `${under.wpm.toFixed(1)} ${JSON.stringify(under.flags)} ${above.wpm.toFixed(1)} ${JSON.stringify(above.flags)}`);
+  /* Release 246: gaps all inside a narrow band are a script with
+     jitter (the audit's 36 to 56 ms bot), and a time run must move
+     through its text. */
+  const jitter = verifyRun({ target, log: honest(() => 36 + Math.floor(rnd() * 21)), board: "words-50" });
+  chk(jitter.flags.includes("bot_shape") && !jitter.flags.includes("bot_even"), "gaps of 36 to 56 ms, jittered, are too alike for a hand", JSON.stringify(jitter.flags));
+  {
+    const t60 = rankedText("time-60", 5);
+    const w = t60.split(" ")[0];
+    const loop = [];
+    let ms = 0;
+    while (ms < 59000) { for (const ch of w) { const g = loop.length ? 60 + Math.floor(rnd() * 200) : 0; ms += g; loop.push([ch, g]); } const g = 60 + Math.floor(rnd() * 200); ms += g; loop.push([MARK_WORD_BACKSPACE, g]); }
+    chk(verifyRun({ target: t60, log: loop, board: "time-60" }).flags.includes("cursor"), "a time run that types one word and erases it again and again never moves, and is refused");
+  }
   const burstLog = honest();
   for (let i = 100; i < 112; i++) burstLog[i] = [burstLog[i][0], 5];
   chk(verifyRun({ target, log: burstLog, board: "words-50" }).flags.includes("bot_burst"), "eleven gaps under 15 ms in a row is not a person");

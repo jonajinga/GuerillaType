@@ -6,15 +6,15 @@
    file fills each stage with its lessons in course order. */
 
 import lessons from "./lessons.js";
-import { STAGES, courseOrder, stageOf } from "../assets/js/engine/course.js";
+import { COURSE_STAGES, courseOrder, stageOf } from "../assets/js/engine/course.js";
 
 const byId = new Map(lessons.map((l) => [l.id, l]));
 const order = courseOrder(lessons.map((l) => l.id));
 const claimed = new Set();
-const out = STAGES.map((stage) => {
+const out = COURSE_STAGES.map((stage) => {
   // displayNum is the lesson's number in the course (l.n, set in
   // lessons.js from engine/course.js), shown on the card so the course
-  // reads 1..500 in teaching order. The id stays unchanged because
+  // reads from 1 in teaching order. The id stays unchanged because
   // URLs and saved lesson bests reference it.
   const items = order
     .filter((id) => !claimed.has(id) && stageOf(id) === stage)

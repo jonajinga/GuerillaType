@@ -5,8 +5,8 @@ import { limitUser, readJsonObject } from "./common.js";
 import { blockedEitherWay, prefsOf, putNotice } from "./inbox.js";
 import { forSale, priceOf, itemById } from "../../../../src/assets/js/engine/depot.js";
 import {
-  AUDIENCES, COOLDOWN_HOURS, COOLDOWN_MS, DEFAULT_AUDIENCE, LISTING_CAP, OFFER_CAP,
-  cleanTerms, creditOf, importPlan, readyAt, sameTerms, sinceImport, tradable,
+  AUDIENCES, COOLDOWN_HOURS, COOLDOWN_MS, DEFAULT_AUDIENCE, HOLD_DAYS, HOLD_MS, IMPORT_DAY_COINS, IMPORT_START_COINS, LISTING_CAP, OFFER_CAP,
+  cleanTerms, creditOf, importAllowance, importPlan, readyAt, sameTerms, sinceImport, tradable,
 } from "../../../../src/assets/js/engine/trading-post.js";
 import { priceOfKey } from "../../../../src/assets/js/engine/quarters.js";
 import type { Env } from "../env.js";
@@ -57,6 +57,16 @@ import type { Env } from "../env.js";
    counter is taken or declined. Both sides confirm (the listing is its
    trader's), and the swap is one D1 batch: everything or nothing.
 
+   Two limits keep coins from being farmed by new accounts and handed on
+   (release 246; the data audit of 30 November 2026, F13). The import
+   gives a new account at most engine/trading-post.js importAllowance of
+   the coins its browser counted, 1,000 at first and 250 more for each
+   day the account is old; the rest waits in trade_import_owed and
+   arrives as the account ages. And coins a trade brings wait three days
+   in trade_arrivals before they reach the purse, so they cannot be spent
+   or traded on before then. Both arrive in `settle`, which every route
+   runs first, and in the hourly sweep.
+
    With accounts off none of this exists: the Depot, the Cache and
    wearing gear stay in the browser. */
 
@@ -74,6 +84,95 @@ async function guarded<T>(f: () => Promise<T>): Promise<T> {
 }
 
 const iso = (ms: number) => new Date(ms).toISOString();
+
+const CREATE = [
+  `CREATE TABLE IF NOT EXISTS trade_arrivals (
+    id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    coins INTEGER NOT NULL CHECK (coins > 0), due TEXT NOT NULL, ref TEXT NOT NULL, at TEXT NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS idx_trade_arrivals_user ON trade_arrivals(user_id, due)`,
+  `CREATE TABLE IF NOT EXISTS trade_import_owed (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    total INTEGER NOT NULL CHECK (total >= 0), at TEXT NOT NULL) WITHOUT ROWID`,
+];
+let made = false;
+/* Made on first use as well as by migration 0076. */
+async function ensureArrivals(env: Env): Promise<void> {
+  if (made) return;
+  await env.DB.batch(CREATE.map((x) => env.DB.prepare(x)));
+  made = true;
+}
+
+/* How old an account is, in ms. */
+async function ageOf(env: Env, userId: string, nowMs: number): Promise<number> {
+  const u = await env.DB.prepare(`SELECT created_at FROM users WHERE id = ?`).bind(userId).first<{ created_at: string }>();
+  const at = u ? Date.parse(u.created_at) : NaN;
+  return Number.isFinite(at) ? Math.max(0, nowMs - at) : 0;
+}
+
+/* What is due reaches the purse: a trade's coins three days on, and as
+   much of the import as the account's age allows. One batch each, so
+   two requests at once move each coin once. */
+async function settle(env: Env, userId: string, nowMs = Date.now()): Promise<void> {
+  try {
+    await ensureArrivals(env);
+    const now = iso(nowMs);
+    await env.DB.batch([
+      env.DB.prepare(`UPDATE trade_purses SET coins = coins + (SELECT COALESCE(SUM(coins), 0) FROM trade_arrivals WHERE user_id = ?1 AND due <= ?2), updated_at = ?2
+        WHERE user_id = ?1 AND EXISTS (SELECT 1 FROM trade_arrivals WHERE user_id = ?1 AND due <= ?2)`).bind(userId, now),
+      env.DB.prepare(`DELETE FROM trade_arrivals WHERE user_id = ?1 AND due <= ?2`).bind(userId, now),
+    ]);
+    if (!(await env.DB.prepare(`SELECT 1 FROM trade_import_owed WHERE user_id = ?`).bind(userId).first())) return;
+    const allow = importAllowance(await ageOf(env, userId, nowMs));
+    /* Each SET reads the row as it was, so both use the same imported_coins. */
+    await env.DB.batch([
+      env.DB.prepare(`UPDATE trade_purses SET
+          coins = coins + MAX(0, MIN((SELECT total FROM trade_import_owed WHERE user_id = ?1), ?2) - imported_coins),
+          imported_coins = MAX(imported_coins, MIN((SELECT total FROM trade_import_owed WHERE user_id = ?1), ?2)),
+          updated_at = ?3
+        WHERE user_id = ?1`).bind(userId, allow, now),
+      env.DB.prepare(`DELETE FROM trade_import_owed WHERE user_id = ?1 AND total <= (SELECT imported_coins FROM trade_purses WHERE user_id = ?1)`).bind(userId),
+    ]);
+  } catch (e) {
+    if (!isMissingTable(e)) console.error("[guerillatype-api] could not settle the coins on their way", e);
+  }
+}
+
+/* The hourly sweep: every trade's coins that are due, a batch at a time. */
+export async function sweepArrivals(env: Env, nowMs = Date.now(), limit = 200): Promise<void> {
+  await ensureArrivals(env);
+  const { results } = await env.DB.prepare(`SELECT DISTINCT user_id FROM trade_arrivals WHERE due <= ? LIMIT ?`)
+    .bind(iso(nowMs), limit).all<{ user_id: string }>();
+  for (const r of results ?? []) await settle(env, r.user_id, nowMs);
+}
+
+/* What is on its way to an account: each trade's coins and when they
+   arrive, and what of the import has yet to come, with when the last
+   of it does. */
+async function onTheWay(env: Env, userId: string, purse: Purse, nowMs: number) {
+  try {
+    await ensureArrivals(env);
+    const [a, o] = await env.DB.batch<any>([
+      env.DB.prepare(`SELECT coins, due, ref FROM trade_arrivals WHERE user_id = ? ORDER BY due`).bind(userId),
+      env.DB.prepare(`SELECT total FROM trade_import_owed WHERE user_id = ?`).bind(userId),
+    ]);
+    const arriving = (a!.results ?? []).map((r: any) => ({ coins: r.coins, due: r.due, trade: r.ref }));
+    const total = o!.results?.[0]?.total ?? 0;
+    const left = Math.max(0, total - purse.imported_coins);
+    let carried = null;
+    if (left > 0) {
+      /* The allowance grows on each day of the account's age, so the
+         last of it comes on the day the allowance reaches the total. */
+      const created = nowMs - (await ageOf(env, userId, nowMs));
+      const days = Math.max(0, Math.ceil((total - IMPORT_START_COINS) / IMPORT_DAY_COINS));
+      carried = { coins: left, perDay: IMPORT_DAY_COINS, due: iso(created + days * 86_400_000) };
+    }
+    return { arriving, carried };
+  } catch (e) {
+    if (isMissingTable(e)) return { arriving: [], carried: null };
+    throw e;
+  }
+}
+
 type Terms = { item: string } | { coins: number };
 const termsOf = (item: string | null, coins: number | null): Terms | null => (item ? { item } : coins ? { coins } : null);
 
@@ -157,12 +256,15 @@ async function tradeNotice(env: Env, to: string, from: string, kind: "trade", da
    here, inside the batch: if anything changed since the routes looked,
    its CHECK (ok = 1) fails and D1 rolls the whole batch back, so the
    items and coins are as they were and nothing is half done. Then the
-   items move (a row each, so nothing is copied), the coins move (each
-   purse is CHECK (coins >= 0)), the offer is done, other offers that
+   items move (a row each, so nothing is copied), the coins leave `b`'s
+   purse (each purse is CHECK (coins >= 0)) and set out for `a`'s, where
+   they arrive HOLD_DAYS later (trade_arrivals, release 246), the offer
+   is done, other offers that
    counted on either item are void, the listing closes, and any listing
    of the item that left `b` closes too. Returns the trade's id. */
 export type Swap = { listingId: string; offerId: string | null; expect: "open" | "countered" | null; a: string; x: string; b: string; y: string | null; n: number | null };
 export async function runSwap(env: Env, s: Swap, nowMs = Date.now()): Promise<string> {
+  await ensureArrivals(env);
   const id = randomToken(12), now = iso(nowMs), cutoff = iso(nowMs - COOLDOWN_MS);
   const db = env.DB;
   const stmts: D1PreparedStatement[] = [
@@ -188,7 +290,8 @@ export async function runSwap(env: Env, s: Swap, nowMs = Date.now()): Promise<st
   if (s.y) stmts.push(db.prepare(`UPDATE trade_holdings SET user_id = ?, got_at = ?, how = 'trade' WHERE user_id = ? AND item = ?`).bind(s.a, now, s.b, s.y));
   if (s.n) {
     stmts.push(db.prepare(`UPDATE trade_purses SET coins = coins - ?, updated_at = ? WHERE user_id = ?`).bind(s.n, now, s.b));
-    stmts.push(db.prepare(`UPDATE trade_purses SET coins = coins + ?, updated_at = ? WHERE user_id = ?`).bind(s.n, now, s.a));
+    stmts.push(db.prepare(`INSERT INTO trade_arrivals (id, user_id, coins, due, ref, at) VALUES (?, ?, ?, ?, ?, ?)`)
+      .bind(randomToken(12), s.a, s.n, iso(nowMs + HOLD_MS), id, now));
   }
   if (s.offerId) stmts.push(db.prepare(`UPDATE trade_offers SET state = 'done', updated_at = ? WHERE id = ?`).bind(now, s.offerId));
   stmts.push(db.prepare(
@@ -222,7 +325,7 @@ const DONE_DAYS = 7;
 
 async function view(env: Env, userId: string, nowMs = Date.now()) {
   const purse = await purseOf(env, userId);
-  const base = { cap: LISTING_CAP, offerCap: OFFER_CAP, cooldownHours: COOLDOWN_HOURS, audiences: AUDIENCES, version: 1 };
+  const base = { cap: LISTING_CAP, offerCap: OFFER_CAP, cooldownHours: COOLDOWN_HOURS, holdDays: HOLD_DAYS, audiences: AUDIENCES, version: 1 };
   if (!purse) return { started: false, ...base };
   const since = iso(nowMs - DONE_DAYS * 86_400_000);
   const [items, listings, mine, toMe, mineOut, trades] = await env.DB.batch<any>([
@@ -259,10 +362,15 @@ async function view(env: Env, userId: string, nowMs = Date.now()) {
     give: termsOf(r.give_item, r.give_coins), counter: termsOf(r.counter_item, r.counter_coins),
     state: r.state, at: r.updated_at, handle: r.handle,
   });
+  /* Coins on their way (release 246): each trade's, with when they
+     arrive, and what of the import is still to come. */
+  const way = await onTheWay(env, userId, purse, nowMs);
   return {
     started: true,
     ...base,
     coins: purse.coins,
+    arriving: way.arriving,
+    carried: way.carried,
     quarters: await quartersOf(env, userId),
     importedAt: purse.imported_at,
     items: (items!.results ?? []).filter((r: any) => itemById(r.item)).map((r: any) => ({
@@ -310,6 +418,8 @@ async function signedIn(request: Request, env: Env, ctx: ExecutionContext, write
   if (write) assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
+  /* Coins that are due arrive before anything is read or spent. */
+  await settle(env, user.id);
   return user;
 }
 
@@ -329,10 +439,17 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
     const body = await readJsonObject(request, 256 * 1024, "Too much to import.");
     const nowMs = Date.now(), now = iso(nowMs);
     const plan = importPlan(body, nowMs);
+    /* A new account is given as much of its coins as its age allows
+       (release 246); the rest arrives day by day (settle). */
+    const given = Math.min(plan.coins, importAllowance(await ageOf(env, user.id, nowMs)));
+    await ensureArrivals(env);
     const stmts: D1PreparedStatement[] = [
       env.DB.prepare(`INSERT INTO trade_purses (user_id, coins, imported_at, imported_coins, imported_items, updated_at) VALUES (?, ?, ?, ?, ?, ?)`)
-        .bind(user.id, plan.coins, now, plan.coins, plan.items.length, now),
+        .bind(user.id, given, now, given, plan.items.length, now),
     ];
+    if (given < plan.coins) {
+      stmts.push(env.DB.prepare(`INSERT INTO trade_import_owed (user_id, total, at) VALUES (?, ?, ?)`).bind(user.id, plan.coins, now));
+    }
     for (const it of plan.items) {
       stmts.push(env.DB.prepare(`INSERT INTO trade_holdings (user_id, item, serial, got_at, how) VALUES (?, ?, NULL, ?, 'import')`).bind(user.id, it.id, it.at));
     }

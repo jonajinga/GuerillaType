@@ -383,6 +383,31 @@ test("missed words take the highest count and the latest sighting, not a sum", (
   eq(a.p.missedWords, b.p.missedWords);
 });
 
+test("a clean typing is a word typed to its end with no wrong key in it (release 247)", async () => {
+  const { cleanWordsOf, MISSED_CLEAN_TO_RETIRE } = await import("../src/assets/js/engine/session-recorder.js");
+  eq(cleanWordsOf("the quick, brown fox", [5], 20), ["the", "brown", "fox"]);
+  eq(cleanWordsOf("the quick brown", [], 9), ["the", "quick"], "a word not reached is not counted");
+  assert.equal(MISSED_CLEAN_TO_RETIRE, 3);
+});
+
+test("a missed word typed cleanly three times on one device leaves the list on every device (release 247)", () => {
+  const a = type(device("devA"), { day: "2026-03-01", miss: ["the", "fox"] });
+  const b = type(device("devB"), { day: "2026-03-01", miss: ["the"] });
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  // A retires "the" (engine/session-recorder.js): gone from its list, with a mark.
+  delete a.p.missedWords.the;
+  a.p.missedRetired = { the: Date.parse("2026-03-02T00:00:00Z") };
+  catchUp(b, [upload(a)]);
+  assert.ok(!("the" in b.p.missedWords), "B drops the word A retired");
+  assert.ok("fox" in b.p.missedWords, "and keeps the others");
+  catchUp(a, [upload(b)]);
+  assert.ok(!("the" in a.p.missedWords), "B's old copy does not bring it back to A");
+  // Missed again after it was retired, it is new and comes back.
+  type(b, { day: "2026-03-05", miss: ["the"] });
+  catchUp(a, [upload(b)]);
+  assert.ok("the" in a.p.missedWords, "a miss after the retirement brings it back");
+});
+
 test("clearing the missed-words list on one device clears it on the others, and stays cleared", () => {
   const a = type(device("devA"), { day: "2026-03-01", miss: ["the", "fox"] });
   const b = type(device("devB"), { day: "2026-03-01", miss: ["lazy"] });

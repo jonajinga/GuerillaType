@@ -327,10 +327,11 @@ const NOT_RUN = {
 const NETWORK = {
   look: { url: "https://fonts.bunny.net/css?family=inter:400", host: "fonts.bunny.net", why: "it loads the optional typing fonts" },
 };
-/* The core set a --changed run always adds: the course, the screen reader
+/* The core set a --changed run always adds: the course and its keys
+   (release 247), the screen reader
    tour, the menus, the results card, the copy rules, and calm (the whole
    site held to its ceilings: plans/quiet.md). */
-const CORE = ["course", "screen-reader", "menu-coverage", "results-card", "voice", "calm"];
+const CORE = ["course", "lesson-keys", "screen-reader", "menu-coverage", "results-card", "voice", "calm"];
 
 /* ── choosing gates for --changed ─────────────────────────────────── */
 function changedFiles(ref) {

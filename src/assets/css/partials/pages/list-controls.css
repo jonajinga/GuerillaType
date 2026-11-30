@@ -114,6 +114,15 @@ body:is([data-page="drills"]) .corpus-suggest-cta{max-width:var(--col-list);marg
 .lc-fold[open] > .lc-fold__sum .lc-fold__chev{transform:rotate(180deg)}
 .lc-fold > .lc-list{margin-bottom:var(--space-4)}
 @media (prefers-reduced-motion:reduce){.lc-fold__chev{transition:none}}
+/* A fold's mark, where its row has one (the lessons' stages, release
+   247): a ring for a fold still to do, filled for one done, and a larger
+   dot for the one you are in, from its data-state. */
+.lc-fold__dot{flex:none;width:20px;display:flex;justify-content:center}
+.lc-fold__dot::after{content:"";width:10px;height:10px;border-radius:50%;border:2px solid var(--fg-2);background:var(--bg-0)}
+.lc-fold[data-state="done"] .lc-fold__dot::after{border-color:var(--fg-0);background:var(--fg-0)}
+.lc-fold[data-state="next"] .lc-fold__dot::after{width:14px;height:14px;border:0;background:var(--fg-0);box-shadow:0 0 0 4px var(--bg-2)}
+.lc-fold[data-state="next"] .lc-group__title{font-weight:var(--fw-bold)}
+@media (forced-colors:active){.lc-fold[data-state="done"] .lc-fold__dot::after,.lc-fold[data-state="next"] .lc-fold__dot::after{background:CanvasText}}
 /* The i box's lines, each led by a name (the lessons' stages, the word
    lists). */
 .lc-about{margin:0;display:grid;gap:var(--space-3)}
@@ -164,6 +173,7 @@ span.lib-item__title:hover{text-decoration:none}
 .lc-done{display:inline-flex;align-items:center;gap:.3rem}
 .lc-done .icon{width:16px;height:16px;color:var(--good)}
 .lc-tried{color:var(--fg-2);font-weight:var(--fw-regular)}
+.lc-review{color:var(--fg-0);font-weight:var(--fw-semibold)}
 
 @media (max-width:600px){
   /* Start beside the name, your progress under Start. */
