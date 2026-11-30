@@ -518,10 +518,18 @@ async function cycle() {
   }
 
   writeJson(KEY_SYNC_AT, { at: Date.now(), account }, false);
+  /* A cycle that changed nothing keeps the card's last sentence that
+     said something, such as a profile now "on this device only, as
+     chosen on another device": the cycle after it (the page's own look
+     at the account, release 248) would otherwise replace it with
+     "Everything is up to date" before anyone could read it. */
+  const said = describeSync(result);
+  const quiet = !result.failed.length && said === describeSync({});
+  const keep = quiet && state.status === "ok" && state.message && state.message !== said;
   setState({
     status: result.failed.length ? "partial" : "ok",
     at: new Date().toISOString(),
-    message: describeSync(result),
+    message: keep ? state.message : said,
     failed: result.failed,
   });
   try { window.dispatchEvent(new CustomEvent("gt:synced", { detail: { changed: applied.changed, result } })); } catch {}
