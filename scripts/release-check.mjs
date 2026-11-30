@@ -298,7 +298,10 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
   /* A picture's gear never covers words (release 220): the picture menu,
      the results card's who typed it and a public profile only with
      accounts. */
-  "gear-room"];
+  "gear-room",
+  /* Every thing quarters can hold, drawn, in its place and moving
+     (release 240): the page and its stand-in service differ by build. */
+  "quarters-items"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

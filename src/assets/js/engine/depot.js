@@ -585,6 +585,14 @@ export function cleanWorn(worn, owned) {
   const order = (id) => SLOTS.findIndex((s) => s.id === itemById(id).slot);
   return list.sort((a, b) => order(a) - order(b) || (a < b ? -1 : 1));
 }
+/* The country flag the profile wears (one it holds), as its code ("fr"),
+   or "": the flag your quarters fly on their own pole (release 240),
+   from the profile alone, so a public page draws the same. */
+export function countryWorn(profile) {
+  const p = profile && typeof profile === "object" ? profile : {};
+  const it = cleanWorn(p.preferences && p.preferences.outfit, ownedIds(p)).map(itemById).find((x) => x && x.country);
+  return it ? it.country : "";
+}
 export const gearCount = (worn) => (worn || []).filter((id) => { const it = itemById(id); return it && GEAR_SLOTS.includes(it.slot); }).length;
 
 /* Put an item on (or take it off): the new list, and what had to come

@@ -1,0 +1,509 @@
+/* Every thing your quarters can hold, drawn, in its place, moving where
+   it is meant to, in both themes (the owner, November 30, 2026: "run a
+   full test of the quarters system and the items we can place in the
+   quarters to ensure they all animate properly and appear properly").
+
+   Node:
+     A. The list comes from the data: every thing on sale for every place
+        (engine/quarters.js THINGS), the trophies earned on the shelf, the
+        thirteen kinds with their five steps (the Airship and the
+        Submarine earned) and the twelve styles. Each thing on sale has
+        its drawing, and what the catalog says moves has a part that the
+        drawings' motion rules move; a part drawn to move has a rule.
+   Browser (BASE_URL), in the build served there, accounts on or off:
+     B. Inside, at every step (and at the first step of every shelter and
+        with every window shape at the last), every thing of every place,
+        placed in rounds so each place holds one of its things at once:
+          (a) it draws: its group is there, its box is not empty, nothing
+              hides it, and some of it is painted;
+          (b) it sits right: inside the scene, over or beside its place's
+              spot, and not covered by another thing, the wall or the
+              desk (hit-tested at a grid of points over its box: where it
+              paints, the top paint is its own or see-through); the
+              trophies, the open book, the lamp, the book stack and your
+              picture are not covered either;
+        a place the step does not draw yet (the Tent has no window) draws
+        nothing there, and its sheet says from which step it shows.
+     C. Outside, every kind at every step and every style, every thing of
+        the Door, Roof and Yard, and the country flag: the same (a) and
+        (b), and the kind's own flag or pennant, the scaffolding and the
+        country flag are never covered (the owner: "the birdhouse covers
+        my flag").
+     D. Each thing alone, at the last step: (c) a thing that moves moves
+        (two pictures of its box 600 ms apart differ) and stands still
+        with reduced motion; (d) it draws in light and in dark, about as
+        much of it in each.
+     E. The note that something was placed is said to a screen reader
+        (politely) and shown as a toast with the scene, not above it; a
+        place's choices open beside its spot and stay inside the scene at
+        every width from 640 to 1600 px.
+   A contact sheet of every thing, light and dark side by side and named,
+   goes to $QUARTERS_ITEMS_LOGS (default ../gt-qitems-logs, beside this
+   checkout), for a person to look over by eye.
+
+   Run: node scripts/check-quarters-items.mjs
+        BASE_URL=http://127.0.0.1:8880 node scripts/check-quarters-items.mjs */
+
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import * as Q from "../src/assets/js/engine/quarters.js";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const SITE = join(ROOT, "_site");
+const B = (process.env.BASE_URL || "").replace(/\/$/, "");
+const LOGS = resolve(process.env.QUARTERS_ITEMS_LOGS || join(ROOT, "..", "gt-qitems-logs"));
+let fails = 0, passes = 0;
+const failed = [];
+const chk = (ok, name, extra = "") => {
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${!ok && extra !== "" && extra != null ? "  " + String(extra).slice(0, 5000) : ""}`);
+  if (ok) passes++; else { fails++; failed.push(name); }
+};
+
+/* ---------------------------------------------------------------- A */
+console.log("\n## A. Everything quarters can hold, from the data");
+const I = await import("../art/quarters/items.mjs");
+const R = await import("../art/quarters/room.mjs");
+const K = await import("../art/quarters/kit.mjs");
+const KD = await import("../art/quarters/kinds.mjs");
+await K.loadMark();
+const BYID = Object.fromEntries(I.ITEMS.map((i) => [i.id, i]));
+const INSIDE = Q.PLACES.map((p) => p.id), OUTSIDE = Q.OUTSIDE.map((p) => p.id);
+const FLAG = OUTSIDE.includes("flag");
+const THINGS = (place) => Q.THINGS.filter((t) => t.place === place).map((t) => t.id);
+const placesWithThings = [...INSIDE, ...OUTSIDE].filter((p) => THINGS(p).length);
+chk(Q.THINGS.length >= 50 && Q.THINGS.every((t) => BYID[t.id] && BYID[t.id].place === t.place), `${Q.THINGS.length} things on sale in ${placesWithThings.length} places, each with its drawing in its own place`);
+const EARNED_TROPHIES = I.ITEMS.filter((i) => i.fam === "trophies" && i.grade === "earned").map((i) => i.id);
+chk(EARNED_TROPHIES.length >= 6, `${EARNED_TROPHIES.length} trophies earned on the shelf, as many as the step holds (${Q.STEPS.map((s) => s.trophies).join(", ")})`);
+chk(Q.KINDS.length === KD.KINDS.length && Q.STYLES.length === KD.STYLES.length && Q.KINDS.every((k) => KD.KINDS.some((a) => a.id === k.id)), `${Q.KINDS.length} kinds (${Q.KINDS.filter((k) => k.earn).map((k) => k.name).join(" and ")} earned) and ${Q.STYLES.length} styles, each drawn`);
+/* What moves: the drawings' looping rules (kit.mjs MOTION_RULES), not
+   the one-time plays (the lamp lighting, a page turning, a shine). */
+const LOOPS = new Set();
+/* and the page's own (quarters.css: a pet breathing, a page turning) */
+const PAGE_CSS = readFileSync(join(ROOT, "src/assets/css/partials/pages/quarters.css"), "utf8");
+for (const m of PAGE_CSS.matchAll(/\.qscene \.([a-z][\w-]*)\{animation:[^}]*infinite/g)) LOOPS.add(m[1]);
+for (const r of K.MOTION_RULES) if (/infinite/.test(r)) for (const m of r.slice(0, r.indexOf("@keyframes")).matchAll(/\.([a-z][\w-]*)\s*[{,]/g)) LOOPS.add(m[1]);
+const NOT_MOTION = new Set(["glow", "qv", "lamp-light", "lamp-bulb", "page-turn", "shine-host", "steam-host"]);
+const classesOf = (svg) => new Set([...svg.matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)));
+const moves = {};
+const noRule = [], declaredStill = [];
+for (const t of Q.THINGS) {
+  const it = BYID[t.id], cls = classesOf(it.draw({ band: "teal" }));
+  const loops = [...cls].filter((c) => LOOPS.has(c));
+  const unknown = [...cls].filter((c) => !LOOPS.has(c) && !NOT_MOTION.has(c) && !K.MOTION_RULES.some((r) => r.includes(`.${c}{`) || r.includes(`.${c},`)) && !PAGE_CSS.includes(`.${c}{`));
+  if (unknown.length) noRule.push(`${t.id}: ${unknown.join(" ")}`);
+  if (t.motion && !loops.length) declaredStill.push(`${t.id} (${t.motion})`);
+  moves[t.id] = loops.length > 0;
+}
+chk(!declaredStill.length, "every thing the catalog says moves has a part the motion rules move", declaredStill.join(", "));
+chk(!noRule.length, "every part drawn to move (a class in a drawing) has a motion rule", noRule.join("; "));
+console.log(`    ${Object.values(moves).filter(Boolean).length} things move: ${Object.keys(moves).filter((k) => moves[k]).join(", ")}`);
+
+/* ---------------------------------------------------------------- B-E */
+const built = existsSync(join(SITE, "you/quarters/index.html"));
+if (!B || !built) {
+  console.log(`\n(browser half skipped: ${!B ? "no BASE_URL" : "no built page at _site/you/quarters/"})`);
+} else {
+  const html = readFileSync(join(SITE, "index.html"), "utf8");
+  const tag = (html.match(/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i) || [])[0];
+  const mm = tag && tag.match(/\bcontent=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+  const API = mm ? (mm[1] ?? mm[2] ?? mm[3]).replace(/\/$/, "") : null;
+  console.log(`\n## B to E. In a browser (accounts ${API ? "on, against a stand-in service" : "off"})`);
+  const sharp = (await import("sharp")).default;
+  const { chromium } = await import("./lib/gate-browser.mjs");
+  const browser = await chromium.launch();
+  const errors = [];
+  const cors = API ? { "access-control-allow-origin": new URL(B).origin, "access-control-allow-credentials": "true", "access-control-allow-headers": "Content-Type", "access-control-allow-methods": "GET,POST,PUT,DELETE" } : {};
+  const json = (r, body, status = 200) => r.fulfill({ status, contentType: "application/json", headers: cors, body: JSON.stringify(body) });
+  /* A fixed day, so the sky is the same in every picture. */
+  const PAGE = "/you/quarters/?qtime=12:00&qdate=2026-06-15";
+  async function open({ width = 1280, theme = "light", reduced = true } = {}) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference" });
+    await ctx.addInitScript((th) => { try { localStorage.setItem("tt:theme", th); } catch {} }, theme);
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+    p.on("console", (c) => { if (c.type() === "error" && !/Failed to load resource/.test(c.text())) errors.push(`console: ${c.text().slice(0, 200)}`); });
+    if (API) {
+      await p.route(`${API}/**`, async (r) => {
+        const req = r.request();
+        if (req.method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors });
+        const u = new URL(req.url());
+        if (u.pathname === "/auth/me") return json(r, { user: { id: "u-1", handle: "QuietOtter" }, expiresAt: new Date(Date.now() + 864e5).toISOString() });
+        if (u.pathname === "/inbox/count") return json(r, { unseen: 0, groups: 0 });
+        if (req.method() !== "GET") return json(r, { ok: true });
+        return json(r, { error: "not_found" }, 404);
+      });
+    }
+    await p.goto(`${B}/privacy/`, { waitUntil: "load" });
+    await state(p, { step: 1 }, false);
+    await p.goto(B + PAGE, { waitUntil: "load" });
+    await p.waitForSelector(".quarters-room__svg", { state: "attached", timeout: 15000 });
+    /* the spots' dots and tags would sit in every picture */
+    await p.addStyleTag({ content: ".qscene__spots{visibility:hidden!important}" });
+    return { ctx, p };
+  }
+  /* Everything in the profile at once: the step, the kind and style, what
+     is owned and where it stands, trophies, and a country flag worn. */
+  async function state(p, s, repaint = true) {
+    await p.evaluate(async ({ s, repaint }) => {
+      const m = await import("/assets/js/profiles.js");
+      const at = new Date(Date.now() - 86400000).toISOString();
+      m.updateActive((x) => {
+        const bought = {};
+        for (let n = 2; n <= (s.step || 1); n++) bought[`q:step-${n}`] = { at, price: 1 };
+        for (const id of s.own || []) bought[id.startsWith("flag-cc-") ? id : `q:${id}`] = { at, price: 50 };
+        if (s.kind && s.kind !== "field") bought[`q:kind-${s.kind}`] = { at, price: 150 };
+        if (s.style) bought[`q:${s.style}`] = { at, price: 50 };
+        x.daily = { [new Date().toISOString().slice(0, 10)]: { sessions: 1, timeMs: 60000, chars: 300 } };
+        x.lifetime = { ...(x.lifetime || {}), sessions: 1 };
+        x.achievements = ["wpm-100", "streak-365", "days-10", "days-30", "days-100", "days-250", "time-5h", "time-25h", "time-100h"].slice(0, Math.max(2, s.trophies ?? 9));
+        x.depot = { bought, banked: {}, drops: {} };
+        const q = { places: s.places || {}, kind: s.kind || "field" };
+        if (s.style) q.style = { [s.styleStep]: s.style };
+        x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal", outfit: s.outfit || [], quarters: q };
+        return x;
+      });
+      if (repaint) window.dispatchEvent(new CustomEvent("gt:quarters"));
+    }, { s, repaint });
+    /* until the drawing has stopped being drawn again (the wall picture's
+       gear loads on its own and repaints once) */
+    if (repaint) await p.evaluate(() => new Promise((r) => {
+      let t = 0; const o = new MutationObserver(() => { clearTimeout(t); t = setTimeout(done, 120); });
+      const done = () => { o.disconnect(); r(); };
+      for (const el of document.querySelectorAll("[data-quarters-art],[data-quarters-outside-art]")) o.observe(el, { childList: true });
+      requestAnimationFrame(() => requestAnimationFrame(() => { t = setTimeout(done, 120); }));
+    }));
+  }
+  async function view(p, v) {
+    await p.evaluate((v) => { if (v === "inside" && location.hash !== "#inside") location.hash = "#inside"; if (v === "outside" && location.hash) location.hash = ""; }, v);
+    await p.waitForFunction((v) => document.querySelector("[data-quarters-scene]").dataset.view === v && !document.querySelector(".qscene.is-moving"), v, { timeout: 5000 }).catch(() => {});
+    await p.waitForTimeout(40);
+  }
+  /* Measure what is drawn in the view's picture: each placed thing and
+     each part that must never be covered. In the page, by hit-testing:
+     at a grid of points over a part's box, the paint stacked there,
+     top first; paint lighter than half (a glow, a shadow, glass) is
+     seen through. */
+  const measure = (p, which, protect) => p.evaluate(({ which, protect }) => {
+    const view = document.querySelector(which === "inside" ? "[data-quarters-room]" : "[data-quarters-outside]");
+    const svg = view.querySelector(".qscene__art svg");
+    const sr = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, k = sr.width / vb.width;
+    const alphaOf = (el) => {
+      let a = 1;
+      for (let e = el; e && e !== svg; e = e.parentElement) { const cs = getComputedStyle(e); a *= Number(cs.opacity); if (cs.visibility === "hidden" || cs.display === "none") return 0; }
+      const cs = getComputedStyle(el);
+      const fill = cs.fill, paint = fill && fill !== "none" ? fill : cs.stroke;
+      /* a radial gradient is a glow of light (kit.mjs glow), seen through */
+      const ref = /url\("?#([^")]+)/.exec(paint || "");
+      if (ref) { const g = document.getElementById(ref[1]); if (g && g.tagName === "radialGradient") return 0.3; }
+      const po = Number(fill && fill !== "none" ? cs.fillOpacity : cs.strokeOpacity);
+      const m = /rgba?\(([^)]+)\)/.exec(paint || ""); const ca = m && m[1].split(",").length === 4 ? Number(m[1].split(",")[3]) : 1;
+      return a * po * ca;
+    };
+    const ownerOf = (el) => { const g = el.closest("[data-q-item],[data-q-fixed],[data-q-trophy]"); return g ? (g.dataset.qItem ? `item:${g.dataset.qItem}` : g.dataset.qTrophy != null ? `trophy:${g.dataset.qTrophy}` : `fixed:${g.dataset.qFixed}`) : "scene"; };
+    const N = 11;
+    function look(g, key) {
+      const r = g.getBoundingClientRect();
+      const out = { key, box: [r.left - sr.left, r.top - sr.top, r.width, r.height].map((v) => Math.round((v / k) * 10) / 10), hidden: false, painted: 0, covered: 0, by: {} };
+      for (let e = g; e && e !== svg; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.visibility === "hidden" || cs.display === "none" || Number(cs.opacity) < 0.05) out.hidden = true; }
+      if (r.width < 0.5 || r.height < 0.5) return out;
+      /* at least 11 points a side, and one every 4 px or so on a long
+         thin thing (a string of lights) */
+      const NX = Math.min(90, Math.max(N, Math.round(r.width / 4))), NY = Math.min(90, Math.max(N, Math.round(r.height / 4)));
+      for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) {
+        const x = r.left + (r.width * (i + 0.5)) / NX, y = r.top + (r.height * (j + 0.5)) / NY;
+        if (x < sr.left || y < sr.top || x > sr.right || y > sr.bottom) continue;
+        const stack = document.elementsFromPoint(x, y).filter((e) => svg.contains(e) && e !== svg);
+        const solid = stack.filter((e) => alphaOf(e) >= 0.5);
+        const mine = solid.findIndex((e) => g.contains(e));
+        if (mine < 0) continue;
+        out.painted++;
+        if (mine > 0) { out.covered++; const who = ownerOf(solid[0]); out.by[who] = (out.by[who] || 0) + 1; }
+      }
+      return out;
+    }
+    const items = [...svg.querySelectorAll("[data-q-item]")].map((g) => ({ id: g.dataset.qItem, place: g.dataset.qPlace, ...look(g, `item:${g.dataset.qItem}`) }));
+    const fixed = [...svg.querySelectorAll(protect.map((f) => (f === "trophy" ? "[data-q-trophy]" : f === "scaffold" ? ".qscaffold" : `[data-q-fixed="${f}"]`)).join(","))].map((g) => look(g, g.classList.contains("qscaffold") ? "scaffold" : g.dataset.qTrophy != null ? `trophy:${g.dataset.qTrophy}` : `fixed:${g.dataset.qFixed}`));
+    const spots = [...view.querySelectorAll(".qspot[data-place]")].map((b) => ({ place: b.dataset.place, cx: Number(b.dataset.cx), cy: Number(b.dataset.cy), w: parseFloat(b.style.getPropertyValue("--w")) / 100 * vb.width, h: parseFloat(b.style.getPropertyValue("--h")) / 100 * vb.height }));
+    return { items, fixed, spots, vb: [vb.width, vb.height] };
+  }, { which, protect });
+  const COVER = 0.12;
+  /* (a) and (b) for one view's measure. `want`: { place: id } placed;
+     `where`: words for the report. */
+  const issues = new Map();
+  const note = (k, v) => { if (!issues.has(k)) issues.set(k, []); issues.get(k).push(v); };
+  function judge(m, want, where, { drawn = (pl) => true } = {}) {
+    for (const [place, id] of Object.entries(want)) {
+      const tagName = `${id} in ${place}`;
+      const els = m.items.filter((x) => x.id === id && x.place === place);
+      if (!drawn(place)) { if (els.length) note(`${tagName}: drawn where the step has no ${place}`, where); continue; }
+      if (!els.length) { note(`${tagName}: not drawn`, where); continue; }
+      for (const e of els) {
+        const [x, y, w, h] = e.box;
+        if (e.hidden || w < 1 || h < 1 || !e.painted) note(`${tagName}: draws nothing to see`, `${where} ${JSON.stringify(e.box)} painted ${e.painted}`);
+        if (x < -1 || y < -1 || x + w > m.vb[0] + 1 || y + h > m.vb[1] + 1) note(`${tagName}: runs out of the scene`, `${where} ${JSON.stringify(e.box)}`);
+        const sp = m.spots.find((s) => s.place === place);
+        if (sp) {
+          /* the Door place's button stands beside the way in, over the door */
+          const pad = place === "door" ? 26 : 12, sx0 = sp.cx - sp.w / 2 - pad, sx1 = sp.cx + sp.w / 2 + pad, sy0 = sp.cy - sp.h / 2 - pad, sy1 = sp.cy + sp.h / 2 + pad;
+          if (x > sx1 || x + w < sx0 || y > sy1 || y + h < sy0) note(`${tagName}: away from its place's spot`, `${where} item ${JSON.stringify(e.box)} spot ${[sp.cx, sp.cy, sp.w, sp.h].map(Math.round)}`);
+        }
+        /* what stands on a thing by design: the trophies on a shelf */
+        const by = Object.entries(e.by).filter(([who]) => !(place === "shelf" && who.startsWith("trophy:")));
+        const cov = by.reduce((n, [, v]) => n + v, 0);
+        if (e.painted && cov / e.painted > COVER) note(`${tagName}: covered`, `${where} ${Math.round((100 * cov) / e.painted)}% by ${JSON.stringify(Object.fromEntries(by))}`);
+      }
+    }
+    for (const f of m.fixed) if (f.painted && f.covered / f.painted > COVER) {
+      const by = Object.keys(f.by).filter((b) => b !== f.key);
+      if (by.length) note(`${f.key.replace(/^fixed:/, "the ")}: covered by ${by.join(", ")}`, `${where} ${Math.round((100 * f.covered) / f.painted)}%`);
+    }
+  }
+  function report(title) {
+    chk(!issues.size, title, [...issues].map(([k, v]) => `\n      ${k} (${v.length}: ${[...new Set(v)].slice(0, 4).join("; ")}${v.length > 4 ? "; ..." : ""})`).join(""));
+    const n = issues.size; issues.clear(); return n;
+  }
+  /* Rounds: each place holds its r-th thing (wrapping), so every thing is
+     placed once a step and every place is full. */
+  const rounds = (places) => { const n = Math.max(...places.map((p) => THINGS(p).length)); return Array.from({ length: n }, (_, r) => Object.fromEntries(places.filter((p) => THINGS(p).length).map((p) => [p, THINGS(p)[r % THINGS(p).length]]))); };
+  const INSIDE_THINGS = INSIDE.filter((p) => THINGS(p).length);
+  const OUT_THINGS = OUTSIDE.filter((p) => THINGS(p).length);
+  const shelterKinds = [...new Map(KD.KINDS.map((k) => [(k.room && k.room.shelter) || "tent", k])).values()];
+  const windowKinds = [...new Map(KD.KINDS.map((k) => [(k.room && k.room.win) || "square", k])).values()];
+  const FROM = R.PLACE_FROM || {};
+  const shows = (step) => (pl) => step >= (FROM[pl] || 1);
+
+  {
+    const { ctx, p } = await open({ theme: "light" });
+    await view(p, "inside");
+    const PROTECT_IN = ["trophy", "book", "lamp", "books", "cup", "picture"];
+    /* B. inside */
+    let states = 0;
+    const stepsIn = [1, 2, 3, 4, 5].map((n) => ({ kind: "field", step: n })).concat(shelterKinds.filter((k) => k.id !== "field").map((k) => ({ kind: k.id, step: 1 }))).concat(windowKinds.filter((k) => k.id !== "field").map((k) => ({ kind: k.id, step: 5 })));
+    for (const st of stepsIn) {
+      for (const places of rounds(INSIDE_THINGS)) {
+        await state(p, { ...st, own: Object.values(places), places });
+        judge(await measure(p, "inside", PROTECT_IN), places, `${st.kind} step ${st.step}`, { drawn: shows(st.step) });
+        states++;
+      }
+    }
+    report(`inside: every thing of ${INSIDE_THINGS.length} places drawn, in its place and uncovered, at ${stepsIn.length} steps and kinds (${states} rooms)`);
+    /* A place the Tent does not draw yet says so in its sheet. */
+    const notYet = [];
+    for (const [pl, from] of Object.entries(FROM)) {
+      if (!THINGS(pl).length) continue;
+      await state(p, { kind: "field", step: from - 1, own: [THINGS(pl)[0]], places: { [pl]: THINGS(pl)[0] } });
+      await p.evaluate((pl) => { const b = document.querySelector(`.qspot[data-place="${pl}"]`); b.click(); }, pl);
+      await p.waitForSelector("#quarters-sheet[open]", { timeout: 3000 }).catch(() => {});
+      const t = await p.locator("#quarters-sheet [data-quarters-sheet-note]").textContent().catch(() => "");
+      if (!new RegExp(`from the ${Q.STEPS[from - 1].name}`, "i").test(t || "")) notYet.push(`${pl}: "${t}"`);
+      await p.keyboard.press("Escape");
+    }
+    chk(!notYet.length, `a place a step does not draw yet says from which step it shows (${Object.keys(FROM).join(", ")})`, notYet.join("; "));
+    /* The trophies earned: as many as the step holds, each on the shelf. */
+    const tro = [];
+    for (const n of [2, 3, 4, 5]) for (const shelf of [null, ...THINGS("shelf")]) {
+      await state(p, { kind: "field", step: n, own: shelf ? [shelf] : [], places: shelf ? { shelf } : {}, trophies: 9 });
+      const m = await measure(p, "inside", ["trophy"]);
+      const t = m.fixed.filter((f) => f.key.startsWith("trophy:"));
+      if (t.length !== Q.STEPS[n - 1].trophies) tro.push(`step ${n} ${shelf || "plain"}: ${t.length} trophies`);
+      const sh = shelf ? m.items.find((x) => x.place === "shelf") : null;
+      for (const f of t) {
+        if (!f.painted) tro.push(`step ${n} ${shelf || "plain"}: ${f.key} draws nothing`);
+        if (sh) { const [x, y, w, h] = f.box, [sx, sy, sw, shh] = sh.box; if (x < sx - 2 || x + w > sx + sw + 2 || y + h > sy + shh + 2) tro.push(`step ${n} ${shelf}: ${f.key} stands off its shelf ${JSON.stringify(f.box)} in ${JSON.stringify(sh.box)}`); }
+        if (f.painted && f.covered / f.painted > COVER) tro.push(`step ${n} ${shelf || "plain"}: ${f.key} covered by ${Object.keys(f.by).join()}`);
+      }
+    }
+    chk(!tro.length, "the trophies earned stand on every shelf, as many as each step holds, none covered or off its shelf", tro.join("; "));
+
+    /* C. outside */
+    await view(p, "outside");
+    const PROTECT_OUT = ["flag-cloth", "scaffold", ...(FLAG ? ["country-flag"] : [])];
+    const scenes = [];
+    for (const k of Q.KINDS) for (let n = 1; n <= 5; n++) scenes.push({ kind: k.id, step: n, where: `${k.id} step ${n}` });
+    for (const s of Q.STYLES) scenes.push({ kind: "field", step: s.step, style: s.id, styleStep: s.step, where: `${s.id}` });
+    let outStates = 0;
+    const flagCases = FLAG ? [{ outfit: ["flag-cc-fr"], own: ["flag-cc-fr"] }, {}] : [{}];
+    for (const sc of scenes) for (const [r, places] of rounds(OUT_THINGS).entries()) for (const fc of r === 0 ? flagCases : flagCases.slice(0, 1)) {
+      await state(p, { ...sc, own: [...Object.values(places), ...(fc.own || [])], places, outfit: fc.outfit });
+      const m = await measure(p, "outside", PROTECT_OUT);
+      /* a place this kind does not draw at this step has no spot */
+      judge(m, places, `${sc.where}${fc.outfit ? ", with a flag" : ""}`, { drawn: (pl) => m.spots.some((x) => x.place === pl) });
+      if (FLAG) {
+        const cf = m.fixed.find((f) => f.key === "fixed:country-flag");
+        const hasPole = m.spots.some((x) => x.place === "flag");
+        if (fc.outfit && hasPole && (!cf || !cf.painted)) note("the country flag: not drawn with a flag worn", sc.where);
+        if (!hasPole && cf) note("the country flag: drawn where the kind has no place for its pole", sc.where);
+        if (!fc.outfit && cf) note("the country flag: drawn with no flag worn", sc.where);
+        if (cf) { const [x, y, w, h] = cf.box; if (x < 0 || y < 0 || x + w > m.vb[0] || y + h > m.vb[1]) note("the country flag: runs out of the scene", `${sc.where} ${JSON.stringify(cf.box)}`); }
+      }
+      outStates++;
+    }
+    report(`outside: every thing of ${OUT_THINGS.length} places, the kind's own flag, the scaffolding${FLAG ? " and the country flag" : ""} uncovered, in ${scenes.length} kinds, steps and styles (${outStates} scenes)`);
+    await ctx.close();
+  }
+
+  /* D. Each thing alone: moving, still, light and dark, and its picture
+     for the contact sheet. */
+  mkdirSync(LOGS, { recursive: true });
+  const shots = {};
+  const canon = (id) => {
+    const place = BYID[id].place, inside = INSIDE.includes(place);
+    return { view: inside ? "inside" : "outside", s: { kind: "field", step: 5, own: [id], places: { [place]: id } } };
+  };
+  async function alone(p, id, place, { full = false } = {}) {
+    return p.evaluate(({ id, place, full }) => {
+      const view = document.querySelector(`[data-quarters-scene]`).dataset.view === "inside" ? document.querySelector("[data-quarters-room]") : document.querySelector("[data-quarters-outside]");
+      const svg = view.querySelector(".qscene__art svg");
+      const g = svg.querySelector(`[data-q-item="${id}"][data-q-place="${place}"]`) || (id === "country-flag" ? svg.querySelector('[data-q-fixed="country-flag"]') : null);
+      for (const c of svg.children) c.style.visibility = full || !g || c === g || c.contains(g) ? "" : "hidden";
+      /* alone, on a plain ground no drawing uses, so pale steam or a
+         firefly shows against it in either theme */
+      svg.style.background = full ? "" : "#ff00ff";
+      if (!g) return null;
+      const r = g.getBoundingClientRect(), pad = full ? 14 : 2;
+      return { x: Math.max(0, Math.floor(r.left - pad)), y: Math.max(0, Math.floor(r.top - pad + scrollY)), width: Math.ceil(r.width + 2 * pad), height: Math.ceil(r.height + 2 * pad) };
+    }, { id, place, full });
+  }
+  const raw = async (buf) => { const { data, info } = await sharp(buf).raw().toBuffer({ resolveWithObject: true }); return { data, info }; };
+  async function differ(a, b) {
+    const A = await raw(a), Bb = await raw(b);
+    if (A.data.length !== Bb.data.length) return 1e9;
+    let n = 0;
+    for (let i = 0; i < A.data.length; i += A.info.channels) { const d = Math.abs(A.data[i] - Bb.data[i]) + Math.abs(A.data[i + 1] - Bb.data[i + 1]) + Math.abs(A.data[i + 2] - Bb.data[i + 2]); if (d > 30) n++; }
+    return n;
+  }
+  /* The painted part of an alone picture: pixels unlike the page's
+     ground at the picture's corner. */
+  async function inked(buf) {
+    const { data, info } = await raw(buf); const c = info.channels;
+    const bg = [255, 0, 255];
+    let n = 0;
+    for (let i = 0; i < data.length; i += c) if (Math.abs(data[i] - bg[0]) + Math.abs(data[i + 1] - bg[1]) + Math.abs(data[i + 2] - bg[2]) > 40) n++;
+    return n;
+  }
+  const allIds = [...Q.THINGS.map((t) => t.id), ...(FLAG ? ["country-flag"] : [])];
+  const stateFor = (id) => (id === "country-flag" ? { view: "outside", s: { kind: "field", step: 5, own: ["flag-cc-fr"], outfit: ["flag-cc-fr"], places: {} } } : canon(id));
+  const ink = { light: {}, dark: {} };
+  for (const theme of ["light", "dark"]) {
+    const { ctx, p } = await open({ theme });
+    for (const id of allIds) {
+      const c = stateFor(id), place = id === "country-flag" ? "flag" : BYID[id].place;
+      await view(p, c.view);
+      await state(p, c.s);
+      const box = await alone(p, id, place, { full: true });
+      if (box) { (shots[id] ||= {})[theme] = await p.screenshot({ clip: box }); }
+      const a = await alone(p, id, place);
+      ink[theme][id] = a ? await inked(await p.screenshot({ clip: a })) : 0;
+      await alone(p, id, place, { full: true });
+    }
+    await ctx.close();
+  }
+    /* nothing of it lost to a theme: a part drawn in the theme's ink or a
+     dark tone that vanishes leaves far less of it in one theme (a quarter
+     or less); the contact sheet is for the eye */
+  const pale = allIds.filter((id) => !(ink.light[id] > 20 && ink.dark[id] > 20 && ink.dark[id] / ink.light[id] > 0.25 && ink.dark[id] / ink.light[id] < 4));
+  chk(!pale.length, `each of ${allIds.length} things draws in light and in dark, about as much of it in each`, pale.map((id) => `${id} (light ${ink.light[id]}, dark ${ink.dark[id]})`).join(", "));
+  for (const reduced of [false, true]) {
+    const { ctx, p } = await open({ theme: "light", reduced });
+    const wrong = [];
+    for (const id of allIds) {
+      const should = id === "country-flag" ? true : moves[id];
+      if (!should && reduced) continue;
+      const c = stateFor(id), place = id === "country-flag" ? "flag" : BYID[id].place;
+      await view(p, c.view);
+      await state(p, c.s);
+      await p.waitForTimeout(150);
+      const a = await alone(p, id, place);
+      if (!a) { wrong.push(`${id}: not drawn`); continue; }
+      const s0 = await p.screenshot({ clip: a });
+      await p.waitForTimeout(600);
+      const s1 = await p.screenshot({ clip: a });
+      let d = await differ(s0, s1);
+      if (!reduced && should && d < 4) { await p.waitForTimeout(300); d = Math.max(d, await differ(s1, await p.screenshot({ clip: a }))); }
+      /* a change once, from the sky's minute or a late repaint, is not
+         motion: ask again */
+      if (reduced && d > 0) { await p.waitForTimeout(200); const b2 = await alone(p, id, place); const t0 = await p.screenshot({ clip: b2 }); await p.waitForTimeout(600); d = await differ(t0, await p.screenshot({ clip: b2 })); }
+      if (reduced && d > 0) wrong.push(`${id}: moves with reduced motion (${d} px)`);
+      if (!reduced && should && d < 4) wrong.push(`${id}: does not move (${d} px)`);
+      if (!reduced && !should && d > 40) wrong.push(`${id}: moves, though nothing says it should (${d} px)`);
+    }
+    chk(!wrong.length, reduced ? "with reduced motion every thing stands still" : `every thing that moves moves, and nothing else does (${allIds.filter((id) => id === "country-flag" || moves[id]).length} that move)`, wrong.join("; "));
+    await ctx.close();
+  }
+
+  /* The contact sheet: each thing, light beside dark, named. */
+  {
+    const CELL_W = 300, CELL_H = 150, LABEL = 22, COLS = 5;
+    const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    for (const [name, ids] of [["inside", allIds.filter((id) => id !== "country-flag" && INSIDE.includes(BYID[id].place))], ["outside", allIds.filter((id) => id === "country-flag" || OUTSIDE.includes(BYID[id].place))]]) {
+      const rows = Math.ceil(ids.length / COLS);
+      const comps = [];
+      for (let i = 0; i < ids.length; i++) {
+        const id = ids[i], x0 = (i % COLS) * CELL_W, y0 = Math.floor(i / COLS) * (CELL_H + LABEL);
+        for (const [j, theme] of ["light", "dark"].entries()) {
+          const b = shots[id] && shots[id][theme];
+          if (!b) continue;
+          const img = await sharp(b).resize({ width: CELL_W / 2 - 6, height: CELL_H - 6, fit: "contain", background: theme === "dark" ? "#111" : "#fff" }).png().toBuffer();
+          comps.push({ input: img, left: x0 + j * (CELL_W / 2) + 3, top: y0 + 3 });
+        }
+        const label = id === "country-flag" ? "Country flag (flag)" : `${BYID[id].name} (${BYID[id].place})`;
+        comps.push({ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${CELL_W}" height="${LABEL}"><text x="6" y="15" font-family="sans-serif" font-size="12" fill="#222">${esc(label)}</text></svg>`), left: x0, top: y0 + CELL_H });
+      }
+      const out = join(LOGS, `quarters-items-${name}${API ? "-accounts" : ""}.png`);
+      await sharp({ create: { width: COLS * CELL_W, height: rows * (CELL_H + LABEL), channels: 3, background: "#e8e8e8" } }).composite(comps).png().toFile(out);
+      console.log(`    contact sheet: ${out}`);
+    }
+  }
+
+  /* E. The note and the popover. */
+  {
+    const { ctx, p } = await open({ theme: "light", reduced: true, width: 1280 });
+    await state(p, { kind: "field", step: 2, own: ["desk-mug", "lib-ladder"], places: {} });
+    await view(p, "inside");
+    await p.evaluate(() => document.querySelector('.qspot[data-place="desk"]').click());
+    await p.waitForSelector("#quarters-sheet[open]", { timeout: 3000 }).catch(() => {});
+    await p.locator('#quarters-sheet input[value="desk-mug"]').check();
+    await p.waitForTimeout(120);
+    const n = await p.evaluate(() => {
+      const st = document.getElementById("quarters-status"), scene = document.querySelector("[data-quarters-scene]").getBoundingClientRect();
+      const t = document.querySelector("[data-quarters-toast]");
+      const tr = t && t.getBoundingClientRect();
+      return { said: st.textContent, polite: st.getAttribute("role") === "status" || st.getAttribute("aria-live") === "polite", srOnly: st.classList.contains("visually-hidden"), toast: t ? t.textContent : "", shown: !!t && !t.hidden && tr.width > 0, inScene: !!tr && tr.left >= scene.left - 1 && tr.right <= scene.right + 1 && tr.top >= scene.top - 1 && tr.bottom <= scene.bottom + 1, aria: t ? t.getAttribute("aria-hidden") : null };
+    });
+    chk(/^Tin mug stands in the desk place\.$/.test(n.said) && n.polite && n.srOnly, "the note is said politely to a screen reader, and not shown above the scene", JSON.stringify(n));
+    chk(n.shown && n.inScene && n.toast === n.said && n.aria === "true", "and shown as a toast with the scene", JSON.stringify(n));
+    await p.keyboard.press("Escape");
+    await ctx.close();
+    const out = [];
+    for (const width of [640, 800, 1024, 1280, 1600]) {
+      const { ctx, p } = await open({ theme: "light", reduced: true, width });
+      await state(p, { kind: "field", step: 5, own: ["lib-ladder", "wall-clock"], places: {} });
+      for (const v of ["inside", "outside"]) {
+        await view(p, v);
+        const ids = await p.evaluate((v) => [...document.querySelectorAll(`${v === "inside" ? "[data-quarters-room]" : "[data-quarters-outside]"} .qspot[data-place]`)].map((b) => b.dataset.place), v);
+        for (const pl of ids) {
+          await p.evaluate(({ v, pl }) => document.querySelector(`${v === "inside" ? "[data-quarters-room]" : "[data-quarters-outside]"} .qspot[data-place="${pl}"]`).click(), { v, pl });
+          await p.waitForSelector("#quarters-sheet[open]", { timeout: 3000 }).catch(() => {});
+          await p.waitForTimeout(60);
+          const r = await p.evaluate(() => {
+            const d = document.getElementById("quarters-sheet"), s = document.querySelector("[data-quarters-scene]").getBoundingClientRect(), b = d.getBoundingClientRect();
+            const box = { l: Math.max(s.left, 0), r: Math.min(s.right, innerWidth), t: Math.max(s.top, 0), b: Math.min(s.bottom, innerHeight) };
+            const tall = b.height > box.b - box.t;
+            return { pop: d.classList.contains("is-pop"), ok: b.left >= box.l - 1 && b.right <= box.r + 1 && (tall ? b.top >= 0 && b.bottom <= innerHeight + 1 : b.top >= box.t - 1 && b.bottom <= box.b + 1), b: [b.left, b.top, b.right, b.bottom].map(Math.round), s: [box.l, box.t, box.r, box.b].map(Math.round) };
+          });
+          if (r.pop && !r.ok) out.push(`${width} px ${v} ${pl}: ${JSON.stringify(r.b)} outside ${JSON.stringify(r.s)}`);
+          await p.keyboard.press("Escape");
+          await p.waitForTimeout(30);
+        }
+      }
+      await ctx.close();
+    }
+    chk(!out.length, "every place's choices open beside its spot and stay inside the scene, 640 to 1600 px", out.join("; "));
+  }
+  chk(!errors.length, "no page or console error", [...new Set(errors)].slice(0, 6).join(" | "));
+  await browser.close();
+}
+
+console.log(`\nquarters-items: ${passes} passed, ${fails} failed`);
+if (fails) { console.log(failed.map((f) => `  - ${f}`).join("\n")); process.exit(1); }

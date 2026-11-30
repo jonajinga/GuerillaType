@@ -9,7 +9,7 @@ import { placesFor, proofPath } from "../lb/routes.js";
 import { deletePlaceDays, placeHistory } from "../lb/history.js";
 import { REGISTRY } from "../../../../src/assets/js/engine/layout-registry.js";
 import { ensureDefaults, optedOut, setOptOut } from "../social/defaults.js";
-import { THINGS, KINDS, STYLES, PLACES, OUTSIDE, KEYBOARD_PLACE } from "../../../../src/assets/js/engine/quarters.js";
+import { THINGS, KINDS, STYLES, PLACES, OUTSIDE, KEYBOARD_PLACE, FLAG_PLACE } from "../../../../src/assets/js/engine/quarters.js";
 import { itemById } from "../../../../src/assets/js/engine/depot.js";
 import type { Env } from "../env.js";
 
@@ -204,7 +204,7 @@ export function cleanSummary(input: unknown, nowMs: number = Date.now()): Summar
 
 /* Your quarters: a step from 1 to 5, a kind and a style from the lists,
    each place holding a thing of that place (the desk's Keyboard a Depot
-   keyboard), and two days. Anything else is dropped. Exported for the
+   keyboard, the Country flag a Depot country flag), and two days. Anything else is dropped. Exported for the
    tests. */
 export function cleanQuarters(v: unknown): Summary["quarters"] | undefined {
   if (!isPlainObject(v)) return undefined;
@@ -218,7 +218,11 @@ export function cleanQuarters(v: unknown): Summary["quarters"] | undefined {
     for (const pl of [...PLACES, ...OUTSIDE]) {
       const id = v.places[pl.id];
       if (typeof id !== "string") continue;
-      if (pl.id === KEYBOARD_PLACE ? (itemById(id) as { slot?: string } | null)?.slot === "keyboard" : THINGS.some((t) => t.id === id && t.place === pl.id)) out.places[pl.id] = id;
+      /* the Country flag place: a country flag of the Supply Depot (release 240) */
+      const ok = pl.id === KEYBOARD_PLACE ? (itemById(id) as { slot?: string } | null)?.slot === "keyboard"
+        : pl.id === FLAG_PLACE ? /^flag-cc-[a-z]{2}$/.test(id) && !!(itemById(id) as { country?: string } | null)?.country
+        : THINGS.some((t) => t.id === id && t.place === pl.id);
+      if (ok) out.places[pl.id] = id;
     }
   }
   if (isDay(v.since)) out.since = v.since as string;

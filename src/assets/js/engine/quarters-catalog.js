@@ -75,10 +75,10 @@ export const THINGS = Object.freeze([
   {"id":"light-candles","name":"Candles","place":"light","grade":"standard","motion":"flicker"},
   {"id":"light-fireflies","name":"Firefly jar","place":"light","grade":"rare","motion":"twinkle"},
   {"id":"light-paper","name":"Paper lantern","place":"light","grade":"standard","motion":"sway"},
-  {"id":"pet-dog","name":"Dog bed","place":"pet","grade":"standard"},
-  {"id":"pet-cat","name":"Cat basket","place":"pet","grade":"standard"},
-  {"id":"pet-parrot","name":"Parrot perch","place":"pet","grade":"rare"},
-  {"id":"pet-bowl","name":"Fish bowl","place":"pet","grade":"standard"},
+  {"id":"pet-dog","name":"Dog bed","place":"pet","grade":"standard","motion":"breathe"},
+  {"id":"pet-cat","name":"Cat basket","place":"pet","grade":"standard","motion":"breathe"},
+  {"id":"pet-parrot","name":"Parrot perch","place":"pet","grade":"rare","motion":"breathe"},
+  {"id":"pet-bowl","name":"Fish bowl","place":"pet","grade":"standard","motion":"swim"},
 ].map((t) => Object.freeze(t)));
 /* The kinds of quarters (decisions 49 to 55): the field quarters are
    everyone's; a kind is had once and covers all five steps. */

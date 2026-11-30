@@ -123,7 +123,7 @@ chk(Q.kindOf(lived).id === "tree" && Q.stepOf(lived) === Q.stepOf(kb2.profile), 
 const sb = Q.buyLook(kb2.profile, "style-treehut", 999, NOW);
 const styled = { ...sb.profile, preferences: { quarters: Q.setStyle(sb.profile, 2, "style-treehut") } };
 chk(sb.ok && Q.styleOf(styled, 2).id === "style-treehut" && Q.setStyle(sb.profile, 3, "style-treehut") === null && Q.styleOf({ ...styled, preferences: { quarters: { ...styled.preferences.quarters, kind: "tree" } } }, 2) === null, "a style is for its own step of the field quarters only");
-chk(Q.OUTSIDE.map((p) => p.id).join() === "door,roof,yard" && Q.THINGS.some((t) => t.place === "door") && Q.THINGS.some((t) => t.id === "roof-gorilla" && t.place === "roof" && t.grade === "unique"), "Door, Roof and Yard are sold, the gorilla vane among them now that the master mark is in the site (release 194)");
+chk(Q.OUTSIDE.map((p) => p.id).join() === "door,roof,yard,flag" && !Q.THINGS.some((t) => t.place === "flag") && Q.THINGS.some((t) => t.place === "door") && Q.THINGS.some((t) => t.id === "roof-gorilla" && t.place === "roof" && t.grade === "unique"), "Door, Roof and Yard are sold, the gorilla vane among them now that the master mark is in the site (release 194); the Country flag sells nothing (release 240)");
 const kitSite = readFileSync(join(ROOT, "src/assets/js/quarters/art/kit.js"), "utf8");
 chk(/markSvg as SITE_MARK/.test(kitSite) && !/phase0\/mark/.test(kitSite), "the site's vane cuts the site's own mark (lib/og/picture.js markSvg), not the art's file");
 const qp2 = (await import("../src/assets/js/engine/trading-post.js")).importPlan({ bought: { "q:kind-tree": {}, "q:style-treehut": {} } });
@@ -140,6 +140,22 @@ chk(!/buyQuartersLook|buyQuartersThing|data-buy-look/.test(qpage) && /buyQuarter
   "things, kinds and styles are bought in the Depot alone, at the tables' price; Your quarters builds the steps");
 const kb = { ...r2.profile, preferences: { quarters: { places: { keyboard: "kb-test" } } } };
 chk(!Q.placesOf(kb, []).keyboard && Q.placesOf(kb, ["kb-test"]).keyboard === "kb-test" && Q.setPlace(kb, "keyboard", "kb-other", ["kb-test"]) === null, "the Keyboard place holds only a keyboard owned in the Depot (the owner, November 28, 2026)");
+
+/* The Country flag place (release 240): the flag worn, free and up from
+   the first wear; Nothing keeps it down through other choices; the
+   public part carries it, and the account service accepts it. */
+{
+  const worn = { ...r2.profile, preferences: { outfit: ["flag-cc-fr"] }, depot: { ...r2.profile.depot, bought: { ...r2.profile.depot.bought, "flag-cc-fr": { at: "2026-11-20T00:00:00.000Z", price: 50 } } } };
+  const cc = D.countryWorn(worn);
+  const off = { ...worn, preferences: { ...worn.preferences, quarters: Q.setPlace(worn, "flag", null, [], cc) } };
+  const off2 = { ...off, preferences: { ...off.preferences, quarters: Q.setPlace(off, t.place, t.id, [], cc) } };
+  chk(cc === "fr" && Q.placesOf(worn, [], cc).flag === "flag-cc-fr" && !Q.placesOf(worn, [], "").flag && !Q.placesOf(off, [], cc).flag && !Q.placesOf(off2, [], cc).flag && Q.placesOf(off2, [], cc)[t.place] === t.id
+    && Q.setPlace(worn, "flag", "flag-cc-de", [], cc) === null && Q.placesOf({ ...off, preferences: { ...off.preferences, quarters: Q.setPlace(off, "flag", "flag-cc-fr", [], cc) } }, [], cc).flag === "flag-cc-fr",
+  "the Country flag flies the flag worn, free and up from the first wear; Nothing keeps it down until it is put up again");
+  const QPf = await import("../src/assets/js/engine/quarters-public.js");
+  chk((QPf.quartersPart({ ...worn, lifetime: { sessions: 1 } }) || { places: {} }).places.flag === "flag-cc-fr" && /FLAG_PLACE \? \/\^flag-cc-\[a-z\]\{2\}\$\/\.test\(id\)/.test(readFileSync(join(ROOT, "workers/api/src/profile/routes.ts"), "utf8")),
+    "the public part carries the country flag, and the account service accepts a Depot country flag there");
+}
 
 /* Q2b: your quarters on your public page (decisions 10, 11, 19, 26). */
 const QP = await import("../src/assets/js/engine/quarters-public.js");
@@ -286,7 +302,7 @@ if (B && built) {
     chk(await p.locator(".quarters-outside__svg").count() === 1, `${where}: the quarters from outside`);
     const rows = await p.locator("[data-quarters-places] button").count();
     chk(rows === 9, `${where}: the nine places of the room, the desk's Keyboard among them`, rows);
-    chk(await p.locator("[data-quarters-outside-list] button").count() === 5 && await p.locator('.qscene [data-look="kind"]').count() === 1, `${where}: outside, the Kind, Outside, Door, Roof and Yard rows`);
+    chk(await p.locator("[data-quarters-outside-list] button").count() === 6 && await p.locator('.qscene [data-look="kind"]').count() === 1, `${where}: outside, the Kind, Outside, Door, Roof, Yard and Country flag rows`);
     const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     chk(over <= 0, `${where}: nothing runs off the page sideways`, over);
     if (theme === "light" && width === 390) {

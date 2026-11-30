@@ -10,7 +10,7 @@
 import { getActive, updateActive } from "../profiles.js";
 import { build, buyThing, setPlace, buyLook, setKind, setStyle } from "../engine/quarters.js";
 import { myLedger } from "./my-outfit.js";
-import { ownedIds, itemById } from "../engine/depot.js";
+import { ownedIds, itemById, countryWorn } from "../engine/depot.js";
 
 /* The keyboards the profile owns, from the Depot's own items: one
    purchase covers wearing it in the picture and placing it on the desk. */
@@ -55,7 +55,7 @@ export function buyQuartersThing(id, now = new Date()) {
 export function placeThing(place, id) {
   const p = getActive();
   if (!p) return false;
-  const next = setPlace(p, place, id, myKeyboards(p));
+  const next = setPlace(p, place, id, myKeyboards(p), countryWorn(p));
   if (!next) return false;
   const saved = updateActive((q) => { q.preferences = { ...(q.preferences || {}), quarters: next }; return q; });
   if (saved) announce();
