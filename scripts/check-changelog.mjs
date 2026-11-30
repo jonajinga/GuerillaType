@@ -82,7 +82,9 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    waiting now. 201 and 202 landed with their entries (November 29, 2026). 208 and 209 landed with
    theirs, and none is waiting (November 29, 2026). 211 to 223 landed
    with their entries (November 30, 2026), and none is waiting. */
-const WAITING = [];
+/* Releases 225 to 236 are built beside release 237 (November 30, 2026);
+   each takes itself off this list when its entry lands. */
+const WAITING = [225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236];
 
 /* Releases that never get a public entry: 77, the owner's desk designed
    again, is the owner's own tool, and the desk stays off the public site
