@@ -53,9 +53,13 @@ export const KEY_SYNC_DIRTY = NS + "sync-dirty";
 // on every page, because a profile can be deleted while signed out and
 // the account still has to hear about it at the next sign-in.
 export const KEY_SYNC_DELETES = NS + "sync-deletes";
-// When this browser last compared itself with the account, so that not
-// every page load has to ask.
+// When this browser last compared itself with the account. Every page
+// load asks since release 248; coming back to a page asks once the last
+// look is ten seconds old.
 export const KEY_SYNC_AT = NS + "sync-at";
+// The accounts whose profiles this browser has sent once more since
+// release 248 (sync/engine.js, pushOnce): [account id].
+export const KEY_SYNC_PUSHED_248 = NS + "sync-pushed-248";
 // The last manifest this browser read from the account, with the
 // account's revision at that moment: { account, rev, manifest }. Sent
 // back as GET /sync?rev=, so a server with nothing new answers

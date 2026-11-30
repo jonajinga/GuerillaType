@@ -39,7 +39,7 @@
      this cycle instead of being left out of the fold, because leaving a
      device out would subtract its work from the totals. */
 
-import { getDeviceId, KEY_SYNC_DIRTY, KEY_SYNC_DELETES, KEY_SYNC_AT, KEY_SYNC_MANIFEST, KEY_SYNC_SENDING } from "../storage.js";
+import { getDeviceId, KEY_SYNC_DIRTY, KEY_SYNC_DELETES, KEY_SYNC_AT, KEY_SYNC_MANIFEST, KEY_SYNC_SENDING, KEY_SYNC_PUSHED_248 } from "../storage.js";
 import { getProfiles, saveProfiles, getActiveId, setActiveId, newProfile, upgradeProfile, runningProfileId } from "../profiles.js";
 import { apiFetch, apiRaw, ApiError } from "../net/api.js";
 import { mergeRemote, toBlob } from "./merge.js";
@@ -63,8 +63,13 @@ import { forAccount as highlightsForAccount, foldIn as foldHighlights } from "..
    already has it), so nothing is at risk while it waits. Leaving the
    page sends it at once: see flushOnHide. */
 const UPLOAD_DELAY_MS = 20000;
-// A page load looks at the account again once the last look is this old.
-const STALE_MS = 5 * 60 * 1000;
+/* Coming back to a page looks at the account again once the last look
+   is this old. A page load always looks (release 248): with the old
+   five minutes, a phone opened soon after an earlier look showed the
+   day's time and the quarters as they were, though the desktop had sent
+   newer ones. A look that finds nothing new costs one small request
+   (the revision, readManifest). */
+const LOOK_AGAIN_MS = 10 * 1000;
 // Browsers cap the body of a request that is allowed to outlive its page.
 const KEEPALIVE_MAX = 60 * 1024;
 // One cycle at a time across every tab of this browser.
@@ -872,13 +877,19 @@ function flushOnHide() {
         body = new TextEncoder().encode(JSON.stringify(blob));
       } catch { continue; }
     }
-    if (body.byteLength > KEEPALIVE_MAX) continue;
-    send(id, p.name, deviceId, body, false, true).then(() => { if (!keep) clearDirty(id, stamp); }, () => {});
+    /* Too large for a request that outlives the page: sent as an
+       ordinary one (release 248). A tab that is only hidden, switched
+       away from or put in the background, finishes it; a tab that is
+       closing drops it, and the profile stays queued as before. Until
+       release 248 it was not sent at all, and a large profile's changes
+       waited for that device's next page. */
+    const big = body.byteLength > KEEPALIVE_MAX;
+    send(id, p.name, deviceId, body, false, !big).then(() => { if (!keep) clearDirty(id, stamp); }, () => {});
   }
 }
 function lookOnReturn() {
   if (!user || document.visibilityState !== "visible") return;
-  if (hasWork() || Date.now() - lastLook() > STALE_MS) void syncNow();
+  if (hasWork() || Date.now() - lastLook() > LOOK_AGAIN_MS) void syncNow();
 }
 
 /* Start syncing for this user. Safe to call again with the same user.
@@ -905,14 +916,31 @@ export function startSync(account, opts = {}) {
   if (hasWork()) prepareSoon();
   if (same && !opts.now) return;
   if (!same) setState({ status: "idle", at: null, message: "", failed: [] });
-  /* Not every page load asks the server. One does when there is
-     something to send, when somebody has just signed in, or when the
-     last look is old enough that another device may have been busy. */
+  /* Every page load looks at the account (release 248), so what another
+     device sent is here when the page is read; somebody who has just
+     signed in is looked for at once. Release 248 also sends every
+     profile in the account once from each device (pushOnce). */
+  pushOnce();
   if (opts.now) { void syncNow(); return; }
-  if (hasWork() || Date.now() - lastLook() > STALE_MS) {
-    // Off the first-paint path: the page is already usable before this runs.
-    setTimeout(() => { void syncNow(); }, 1200);
-  }
+  // Off the first-paint path: the page is already usable before this runs.
+  setTimeout(() => { void syncNow(); }, 1200);
+}
+
+/* Once per account on each device, the first time release 248 runs:
+   every profile of this account here is queued to be sent again. Before
+   it, a profile too large for a closing tab's request (flushOnHide)
+   could stay unsent until the device's next page, and a desktop's
+   quarters with it; sending each once makes sure the account holds what
+   each device shows. Costs one upload per profile, once. */
+const PUSH_ONCE_KEY = KEY_SYNC_PUSHED_248;
+function pushOnce() {
+  if (!user) return;
+  const done = readJson(PUSH_ONCE_KEY, []);
+  const list = Array.isArray(done) ? done : [];
+  if (list.includes(user.id)) return;
+  const mine = getProfiles().filter(isMine).map((p) => p.id);
+  if (mine.length) markDirty(mine);
+  writeJson(PUSH_ONCE_KEY, [...list, user.id].slice(-20), false);
 }
 
 /* Signed out. The profiles stay exactly as they are: signing out is not

@@ -689,6 +689,18 @@ const liveEl = $("#tt-live");
 const hintEl = $("#tt-hint");
 const timerFill = document.getElementById("tt-progress-fill") || $("#tt-timer-fill");
 const resultsEl = $("#tt-results");
+/* A pull that lands while a card is shown brings the other devices'
+   typing today (release 248): the line under the time says so at once,
+   rather than at the next run. Only a card that has the line (a run
+   saved) is touched. */
+window.addEventListener("gt:synced", () => {
+  const lines = resultsEl ? resultsEl.querySelectorAll(".results__today") : [];
+  if (!lines.length) return;
+  const text = typedTodayText();
+  if (!text) return;
+  for (const el of lines) el.textContent = text;
+  if (resultsEl._card && resultsEl._card.measures && resultsEl._card.measures.time) resultsEl._card.measures.time.sub = text;
+});
 wireBreakScreen(resultsEl);
 
 // Guard: if any required element is missing, the practice surface
@@ -5738,8 +5750,11 @@ function renderResults(r) {
   /* The run's setup in words: "60 seconds · English 1k · punctuation",
      with the rules when they are not standard. */
   const testLine = [setupLineFor(r), r.suspect ? "flagged" : ""].filter(Boolean).join(" · ");
-  /* Time typed today on this device (release 91), once the run is saved
-     and so counted in it: under the time, on the card or in Details. */
+  /* Time typed today (release 91), once the run is saved and so
+     counted in it: under the time, on the card or in Details. It reads
+     the profile's day, which with accounts adds up every device in the
+     account (sync/merge.js, daily, a sum), so after a pull it counts
+     the desktop's typing on the phone too. */
   const todayText = r.failed || r._notSaved ? "" : typedTodayText();
   const segmented = state.mode === "custom" && (state._customSegCount || 0) > 1;
   const segLine = segmented ? `<p class="results__progress">Segment ${(state.customSeg || 0) + 1} of ${state._customSegCount}</p>` : "";
@@ -6136,8 +6151,9 @@ function renderResults(r) {
       raw: { value: cardSpeed(r.raw), label: "raw speed" },
       consistency: { value: `${cardNumber(r.consistency)}%`, label: "consistency" },
       errors: { value: errs.toLocaleString("en-US"), label: errs === 1 ? "mistake" : "mistakes" },
-      /* Under the time, smaller: time typed today on this device
-         (release 91), once the run is saved and so counted in it. */
+      /* Under the time, smaller: time typed today (release 91), once
+         the run is saved and so counted in it; with accounts, on every
+         device in the account (release 248, see the listener below). */
       time: { value: timeText, label: "time", sub: todayText },
       xp: xpKnown ? { value: Math.round(Number(xp.xp)).toLocaleString("en-US"), label: "XP", tip: xp.change == null || !Math.round(xp.change) ? "" : `${xp.change > 0 ? "Up" : "Down"} ${Math.abs(Math.round(xp.change)).toLocaleString("en-US")}` } : null,
     },
