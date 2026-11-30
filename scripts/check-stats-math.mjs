@@ -321,6 +321,7 @@ if (B) {
   await seed(`
     const mk = (id, daysAgo, wpm, acc) => ({ id, at: new Date(now.getTime() - daysAgo * 86400000).toISOString(), mode: "time", duration: 30, wpm, acc, chars: 200, correctChars: 190, errors: 5, lang: "en-1k", layout: "qwerty" });
     x.sessions = [0, 1, 2, 3, 4].map((d) => mk("a" + d, d, 60, 96)).concat([8, 9, 10, 11, 12].map((d) => mk("b" + d, d, 50, 95.5)));
+    x.lifetime = Object.assign(x.lifetime || {}, { sessions: 10 });
   `);
   await p.click('#stats-range [data-range="7"]');
   await p.waitForTimeout(300);
@@ -344,13 +345,14 @@ if (B) {
   const today = new Date();
   const wantDays = today.getDate() === 1 ? 1 : 2;
   chk(got.month === `${wantDays} ${wantDays === 1 ? "day" : "days"} this month`, "B4. the calendar's note counts the month shown", got.month);
-  /* A7: today's panel leaves the flagged run out; the first of the
+  /* A7: today's panel leaves the flagged run out (three runs of 30
+     seconds: 2 min); the first of the
      month, past the runs kept, says so. */
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   await p.click(`#contrib-month [data-day="${iso(today)}"]`);
   await p.waitForTimeout(300);
   got = await p.evaluate(() => ({ sum: document.getElementById("contrib-detail-sum").textContent, rows: document.querySelectorAll("#contrib-detail-sessions > li").length }));
-  chk(/^3 runs, 600 characters, best 61 wpm, 96% accuracy on average$/.test(got.sum) && got.rows === 4, "A7. a day's figures leave its flagged run out, which is still listed", JSON.stringify(got));
+  chk(/^3 runs, 600 characters, 2 min, best 61 wpm, 96% accuracy on average$/.test(got.sum) && got.rows === 4, "A7. a day's figures leave its flagged run out, which is still listed", JSON.stringify(got));
   if (today.getDate() !== 1) {
     await p.click(`#contrib-month [data-day="${iso(new Date(today.getFullYear(), today.getMonth(), 1))}"]`);
     await p.waitForTimeout(300);

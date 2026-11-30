@@ -749,7 +749,9 @@ console.log("\n## L. Keys at a glance, Slowest keys, the heatmap and the charact
   const zAll = { n: 340, errors: 10, ms: 300 * 272 + 40 * 545 };
   const sAll = { n: 1020, errors: 12, ms: 1000 * 150 + 20 * 400 };
   const allN = Object.values(CASES).reduce((t, k) => t + k.n, 0), allMs = Object.values(CASES).reduce((t, k) => t + k.sumMs, 0);
-  await seed(`x.perCharDetail = arg; x.perKey = {}; x.lifetime = x.lifetime || {}; x.lifetime.sessions = 40;
+  /* Work on next reads the recent windows, perKey (release 247), so they
+     hold the same presses. */
+  await seed(`x.perCharDetail = arg; x.perKey = JSON.parse(JSON.stringify(arg)); x.lifetime = x.lifetime || {}; x.lifetime.sessions = 40;
     x.sessions = [{ id: "s_c1", at: new Date().toISOString(), mode: "words", wpm: 60, raw: 62, acc: 96, cons: 80, chars: 200, ms: 20000 }];`, CASES);
   await p.waitForSelector("#perkey-list [data-ch]", { timeout: 15000 }).catch(() => {});
   await p.waitForSelector("#char-table-host tbody tr", { timeout: 15000 }).catch(() => {});
@@ -787,7 +789,11 @@ console.log("\n## L. Keys at a glance, Slowest keys, the heatmap and the charact
   chk(v.kbZ.includes("340 samples") && v.kbZ.includes("z: 300 samples, 272 ms") && v.kbZ.includes("Z with Shift: 40 samples, 545 ms"), "the heatmap's z key adds both cases and gives each", v.kbZ);
   chk(/^1,860 keystrokes across 3 keys/.test(v.kbSum), "the keystroke count is every press, over three keys", v.kbSum);
   chk(v.tableZ && v.tableZ[1] === "40" && v.tableLowZ && v.tableLowZ[1] === "300", "the character report names the capital \"Shift Z\", beside z", JSON.stringify([v.tableZ, v.tableLowZ]));
-  chk(v.next === "Work on next: the keys Shift Z, Shift S, z", "Work on next names the capitals with Shift", v.next);
+  /* Since release 247 Work on next ranks the recent presses by errors
+     first and offers only keys the word list of Practice these keys can
+     give: the list is lowercase, so of z, Z and S only z is offered (the
+     capital's own name, "Shift Z", is checked in the rows above). */
+  chk(v.next === "Work on next: the keys z", "Work on next offers only keys its word list holds: z, not the capitals", v.next);
 
   /* N in the page: 10 timed presses at 400 ms and 3 untimed. */
   await seed(`x.perCharDetail = { q: { n: 13, errors: 0, sumMs: 4000, t: 10, tMs: 4000, lastSeen: 1, lastError: null } }; x.perKey = {}; x.lifetime = x.lifetime || {}; x.lifetime.sessions = 2;
