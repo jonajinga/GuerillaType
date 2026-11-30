@@ -282,7 +282,7 @@ const WRANGLER = join(ROOT, "workers", "api", "node_modules", "wrangler", "bin",
 if (!existsSync(WRANGLER)) die("workers/api/node_modules is missing. Run: npm --prefix workers/api ci");
 const stateDir = mkdtempSync(join(tmpdir(), "gt-api-"));
 const wrEnv = { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" };
-const wr = (args) => spawnSync(process.execPath, [WRANGLER, ...args], { cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: wrEnv });
+const wr = (args) => spawnSync(process.execPath, [WRANGLER, ...args], { cwd: join(ROOT, "workers", "api"), encoding: "utf8", maxBuffer: 256 * 1024 * 1024, env: wrEnv });
 const mig = wr(["d1", "migrations", "apply", "guerillatype", "--local", "--persist-to", stateDir]);
 if (mig.status !== 0) die("Could not apply the local D1 migrations:\n" + (mig.stdout || "") + (mig.stderr || ""));
 let apiLog = "";
@@ -786,8 +786,11 @@ try {
   chk(JSON.stringify(edit.buttons) === '["u-quarters-toggle"]' && edit.spots === 0, "to look at only: one button, no spots, no sheets, no Build", JSON.stringify(edit));
   await vp.emulateMedia({ reducedMotion: "reduce" });
   await vp.locator("#u-quarters-toggle").click();
-  const still = await vp.evaluate(() => ({ dur: getComputedStyle(document.getElementById("u-quarters-out")).transitionDuration, op: getComputedStyle(document.getElementById("u-quarters-out")).opacity }));
-  chk(still.dur.split(",").every((d) => parseFloat(d) === 0) && still.op === "1", "with less motion asked for, the views swap at once", JSON.stringify(still));
+  /* The site's reduced-motion rule (reset.css) leaves every transition
+     .01ms, which reads as 1e-05s: at once. The opacity is read a frame
+     later, once that hundredth of a millisecond is over. */
+  const still = await vp.evaluate(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => res({ dur: getComputedStyle(document.getElementById("u-quarters-out")).transitionDuration, op: getComputedStyle(document.getElementById("u-quarters-out")).opacity })))));
+  chk(still.dur.split(",").every((d) => parseFloat(d) <= 0.00001) && still.op === "1", "with less motion asked for, the views swap at once", JSON.stringify(still));
   await v2.close();
 
   /* ---- G3 ---- */

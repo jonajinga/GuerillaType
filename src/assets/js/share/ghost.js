@@ -56,6 +56,7 @@ import { decodeMods, encodeMods, modsNote, layoutFor } from "../engine/modifiers
 import { createEmulator } from "../engine/layout-emulation.js";
 import { LAYOUT_LIST, fingerForKey } from "../engine/layouts.js";
 import { paintView, startMemory, stopMemory, needsWordMarks } from "../pages/practice-mods.js";
+import { wholeAccuracy } from "../util/number-look.js";
 /* The shape every generated handle has (share/share-handle.js). */
 const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
 
@@ -560,8 +561,8 @@ export class GhostTest {
     const where = fasterWhere(text, youReach, themReach);
     const s = this.sharerResult || {};
     return {
-      you: { wpm: Math.round(res.wpm), exact: Number(res.wpm) || 0, acc: Math.round(res.accuracy), ms: res.ms },
-      them: { wpm: Math.round(s.wpm || 0), exact: Number(s.wpm) || 0, acc: Math.round(s.accuracy || 0), ms: s.ms || 0 },
+      you: { wpm: Math.round(res.wpm), exact: Number(res.wpm) || 0, acc: Number(wholeAccuracy(res.accuracy)), ms: res.ms },
+      them: { wpm: Math.round(s.wpm || 0), exact: Number(s.wpm) || 0, acc: Number(wholeAccuracy(s.accuracy || 0)), ms: s.ms || 0 },
       where,
     };
   }
@@ -733,10 +734,10 @@ export class GhostTest {
       caretIndex: this.caret && this.caret.dataset.index != null ? Number(this.caret.dataset.index) : null,
       viewerCursor: e ? e.cursor : null,
       result: this.result ? {
-        wpm: Math.round(this.result.wpm), accuracy: Math.round(this.result.accuracy),
+        wpm: Math.round(this.result.wpm), accuracy: Number(wholeAccuracy(this.result.accuracy)),
         keylog: this.result.keylog ? this.result.keylog.length : 0, ms: this.result.ms,
       } : null,
-      sharer: this.sharerResult ? { wpm: Math.round(this.sharerResult.wpm), accuracy: Math.round(this.sharerResult.accuracy) } : null,
+      sharer: this.sharerResult ? { wpm: Math.round(this.sharerResult.wpm), accuracy: Number(wholeAccuracy(this.sharerResult.accuracy)) } : null,
       saved: this.saved,
       compare: this.compare ? { you: this.compare.you, them: this.compare.them, youFaster: this.compare.where.you, themFaster: this.compare.where.them } : null,
     };

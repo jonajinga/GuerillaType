@@ -788,7 +788,7 @@ export function mountInbox() {
   function reportsNow() {
     const p = getActive();
     const seen = p && p.preferences && p.preferences.fieldReportSeen;
-    return fieldReports(p, { speed }).map((r) => ({ ...r, unseen: !(typeof seen === "string" && seen >= r.week) }));
+    return fieldReports(p, { speed, unit: speedUnit() }).map((r) => ({ ...r, unseen: !(typeof seen === "string" && seen >= r.week) }));
   }
 
   /* The account service's notices and the reports, newest first. */

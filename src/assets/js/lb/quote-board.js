@@ -5,9 +5,11 @@
    top ten of its own, whose board id is the quote's id. It opens from
    the quote's More in the reader and from the More of its results card.
    A run of the quote is checked as a ranked run is: the account service
-   builds the text again (the quote itself, fixed for good, so no ticket
-   is needed to choose it), replays the keystrokes and compares its own
-   numbers with the card's. A run the board would take posts itself
+   builds the text again (the quote itself, fixed for good), replays the
+   keystrokes and compares its own numbers with the card's. Since release
+   246 a run needs a ticket, as a ranked run does: armQuoteTicket asks for
+   one when the quote is shown, signed in with posting on, so the ticket
+   is older than the run, and keeps one fresh while the page waits. A run the board would take posts itself
    when it ends, with no press (release of November 24, 2026; the owner,
    23 November 2026: "Any qualifying run should be automatically
    posted"), and the card says where it went.
@@ -20,7 +22,7 @@
    quote board at all, as release 31's Play button waits for its board. */
 
 import { QUOTE_BOARD_RE, isQuoteBoard, useRankedQuotes, hasRankedQuotes, rankedText, windowOf, periodOf } from "../engine/ranked.js";
-import { preflight, reasonText, errorText, ordinal, periodPhrase } from "./boards.js";
+import { preflight, reasonText, errorText, ordinal, periodPhrase, PENDING_TEXT } from "./boards.js";
 import { icon } from "../util/icons.js";
 import { speedUnit, preciseText, inUnit } from "../util/speed-unit.js";
 import { OFF_TEXT, offHtml, postingNow, rememberPosting } from "./posting.js";
@@ -102,6 +104,7 @@ export function outcomeOf(res) {
   /* Post my runs to the boards was turned off on another device. */
   if (!res.accepted && res.reason === "posting_off") return { state: "refused", reason: res.reason, text: OFF_TEXT };
   if (!res.accepted) return { state: "refused", reason: res.reason, text: `Not posted: ${inUnit(reasonText(res.reason), unit)} Your next run can post.` };
+  if (res.pending) return { state: "posted", reason: "pending", text: PENDING_TEXT };
   const wpm = (n) => (unit === "wpm" ? `${Math.round(Number(n) * 100) / 100} wpm` : preciseText(n, unit));
   const list = Array.isArray(res.windows) ? res.windows : [];
   const w = list.find((x) => x.window === "all") || list[0] || { period: res.period, rank: res.rank, best: res.best, improved: res.improved };
@@ -110,6 +113,44 @@ export function outcomeOf(res) {
   const place = w.rank ? ordinal(w.rank) : "";
   if (w.improved) return { state: "posted", rank: w.rank, top: w.rank === 1, text: `Posted to the quote's board: ${place} ${when}.` };
   return { state: "posted", rank: w.rank, text: `Posted to the quote's board. Your best ${when} is still faster: ${wpm(best.wpm)}, ${place}.` };
+}
+
+/* Tickets for a quote's board (release 246): each quote's, newest last,
+   the two most recent kept, so a run begun just before a fresh one came
+   still has the ticket that was there when it began. */
+const tickets = new Map();
+const REFRESH_MS = 5 * 60000;
+export function armQuoteTicket(id) {
+  if (!apiTagged() || typeof id !== "string" || !QUOTE_BOARD_RE.test(id)) return;
+  const list = tickets.get(id) || [];
+  const last = list[list.length - 1];
+  if (last && (last.pending || Date.now() - Date.parse(last.issuedAt) < REFRESH_MS)) return;
+  const slot = { pending: true, issuedAt: new Date().toISOString() };
+  list.push(slot);
+  tickets.set(id, list.slice(-2));
+  (async () => {
+    const data = await quoteBoard(id);
+    const me = data ? await signedIn() : null;
+    if (!me || !(await postingNow(me.id))) throw new Error("no ticket");
+    const { apiFetch } = await import("../net/api.js");
+    /* Quiet: an answer that refuses (an older service, a 429) only
+       means no ticket, and the run is sent as before. */
+    const t = await apiFetch("/lb/ticket", { method: "POST", quiet: true, body: JSON.stringify({ board: id }) });
+    if (!t || typeof t.ticket !== "string") throw new Error("no ticket");
+    Object.assign(slot, t, { pending: false });
+    setTimeout(() => armQuoteTicket(id), REFRESH_MS + 1000);
+  })().catch(() => { const l = tickets.get(id) || []; tickets.set(id, l.filter((x) => x !== slot)); });
+}
+/* The newest ticket that was issued before a run of `ms` began and has
+   not expired; it is spent, and a fresh one is asked for. */
+function takeQuoteTicket(id, ms) {
+  const began = Date.now() - (Number(ms) || 0);
+  const list = tickets.get(id) || [];
+  const ok = list.filter((t) => !t.pending && t.ticket && Date.parse(t.issuedAt) <= began && Date.parse(t.expiresAt) > Date.now());
+  const t = ok[ok.length - 1] || null;
+  if (t) tickets.set(id, list.filter((x) => x !== t));
+  armQuoteTicket(id);
+  return t;
 }
 
 /* Every quote run sent from this page, by its keystroke record: the
@@ -228,7 +269,11 @@ export async function decorateQuoteCard({ resultsEl, r, quoteId, stopped = false
         .catch(() => {});
     }
   };
-  post(`${quoteId}:${check.log}`, { log: check.log, claimed: check.claimed, board: quoteId, layout: r.layout }, say).then(say);
+  /* With no ticket (an account service from before release 246, which
+     takes a quote's run without one, or none asked for in time), the
+     run is sent as it was before; a service that needs one says so. */
+  const t = takeQuoteTicket(quoteId, r.ms);
+  post(`${quoteId}:${check.log}`, { ...(t ? { ticket: t.ticket } : {}), log: check.log, claimed: check.claimed, board: quoteId, layout: r.layout }, say).then(say);
 }
 
-export default { quoteBoard, quoteBoardHref, decorateQuoteCard, revealWhenAnswered, loadQuoteBoards, outcomeOf };
+export default { quoteBoard, quoteBoardHref, decorateQuoteCard, revealWhenAnswered, loadQuoteBoards, outcomeOf, armQuoteTicket };

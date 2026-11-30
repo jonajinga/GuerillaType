@@ -217,7 +217,9 @@ console.log("\nF. no best");
   chk(R.setupNote({ rule: "standard", extras: "p", mods: "backward.mirror" }) === "punctuation · with backward, mirrored", "the history's setup names them", R.setupNote({ rule: "standard", extras: "p", mods: "backward.mirror" }));
   const rec = read("src/assets/js/engine/session-recorder.js");
   chk(/entry\.mods = result\.mods/.test(rec), "the recorder keeps the code with the run");
-  chk(/!s\.mods/.test(read("src/assets/js/engine/achievements.js")), "speed achievements leave modified runs out");
+  /* Since release 243 the rule lives in engine/run-counts.js (fairSpeed),
+     and the achievements import it. */
+  chk(/export const fairSpeed = [^\n]*!s\.mods/.test(read("src/assets/js/engine/run-counts.js")) && /import \{[^}]*\bfairSpeed\b[^}]*\} from "\.\/run-counts\.js"/.test(read("src/assets/js/engine/achievements.js")), "speed achievements leave modified runs out");
 }
 
 /* ── G ── */

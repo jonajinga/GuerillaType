@@ -21,8 +21,9 @@ import type { Env } from "../env.js";
 
    Damage comes from counted runs only: a run this Worker replayed
    itself and accepted, which is a ranked run sent with a ticket (POST
-   /lb/submit; a quote's own board takes a run without one, so the same
-   run could be sent twice, and it does no damage), a duel's run or a
+   /lb/submit; since release 246 a quote's own board takes a ticket
+   too, and a log counts once, so a quote's run does damage as well), a
+   duel's run or a
    group race's run. Each does one point for each character typed
    correctly, at most RUN_CAP a run (69.2 A), to the boss of every group
    the typist is in, recordBossDamage below. Nothing a browser says is

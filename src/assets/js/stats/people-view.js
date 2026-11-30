@@ -42,7 +42,12 @@ export function peopleLines({ answer, band, own, unit = "wpm" }) {
     const whose = own != null && bandOf(own) === band ? "your starting speed" : "this starting speed";
     return { line: `I have no chart for ${whose} yet. No typist had begun at ${name} when I last counted.` };
   }
-  const from = g.people === 1 ? "1 typist" : `${g.people.toLocaleString("en-US")} typists`;
+  /* A later week's middle speed is of those who reached it, so it may
+     stand on fewer typists than the first (release 242): the line says
+     "up to" unless every week has them all. */
+  const n = Array.isArray(g.n) && g.n.length ? g.n.map((x) => Number(x) || 0) : null;
+  const whole = n && n.every((x) => x === g.people);
+  const from = g.people === 1 ? "1 typist" : `${whole ? "" : "up to "}${g.people.toLocaleString("en-US")} typists`;
   return { line: `Typists who began at ${name}, and the middle speed of their group in each of their first five weeks. From ${from}, with no names.` };
 }
 
@@ -138,7 +143,8 @@ export async function mountPeople({ root = document, profile, unit = "wpm", from
     if (g) drawPeople($("people-svg"), group, mine, { unit, fromZero });
     const body = $("people-rows");
     if (body) {
-      body.innerHTML = g ? g.weeks.map((v, i) => `<tr><th scope="row">Week ${i + 1}</th><td>${v == null ? "None yet" : esc(speedText(v, unit))}</td><td>${!showMine || ownWeeks[i] == null ? "None" : esc(speedText(ownWeeks[i], unit))}</td></tr>`).join("") : "";
+      const typists = (i) => (Array.isArray(g.n) && Number.isFinite(Number(g.n[i])) ? Number(g.n[i]).toLocaleString("en-US") : "Not counted");
+      body.innerHTML = g ? g.weeks.map((v, i) => `<tr><th scope="row">Week ${i + 1}</th><td>${v == null ? "None yet" : esc(speedText(v, unit))}</td><td>${typists(i)}</td><td>${!showMine || ownWeeks[i] == null ? "None" : esc(speedText(ownWeeks[i], unit))}</td></tr>`).join("") : "";
     }
   }
   paint();

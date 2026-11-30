@@ -49,6 +49,18 @@
         Games sits after Runs and bests and before Achievements, in the
         page and in its contents; and with no game, it says how to
         start one.
+     L. A letter key is one key (release 238): with z and Z, s and S
+        typed, the Z and S tiles of Keys at a glance add both cases and
+        give each in the tooltip; Slowest keys names a capital "Shift Z";
+        the heatmap and the character report agree; and the note says
+        "Average key" and "all time", with its number from the presses.
+     N. A key's press time is over its timed presses: 10 at 400 ms and
+        3 with no time read 400 ms (30 wpm), not 307 ms; a key from
+        before keeps sumMs / n until it has 20 timed presses; sync adds
+        the timed count (the Stats audit, A1).
+     M. Your picture beside Your stats draws, on /stats/ and in the
+        Stats dialog over another page, not an empty disc beside its
+        rank's patch, with no id shared with the header's drawing.
 
    Half of A runs in node against the source; the rest drives a built
    site in a real browser, seeding profiles through the real profile API
@@ -59,6 +71,9 @@
 
 import { chromium } from "./lib/gate-browser.mjs";
 import { AdaptiveModel } from "../src/assets/js/engine/adaptive.js";
+import { keyNumbers, TIMED_ENOUGH } from "../src/assets/js/stats/key-numbers.js";
+import { slowestKeys } from "../src/assets/js/stats/summary-view.js";
+import { addMaps, ADDITIVE } from "../src/assets/js/sync/merge.js";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -95,6 +110,37 @@ console.log("\n## A. The adaptive model keeps a key's rate past its cap");
   const old = new AdaptiveModel({ perKey: { e: { n: 200, errors: 1.7, sumMs: 3200 } } });
   for (let i = 0; i < 1500; i++) old.record(null, "e", i % 12 !== 0, 160, null);
   chk(Math.abs(old.perKey.e.sumMs / old.perKey.e.n - 160) < 5 && old.perKey.e.n === 200, "an entry saved under the old rule recovers its press time within 1,500 presses", (old.perKey.e.sumMs / old.perKey.e.n).toFixed(1));
+}
+
+/* ── N. node: a key's press time is over its timed presses ────────── */
+console.log("\n## N. A key's press time leaves out its untimed presses (the Stats audit, A1)");
+{
+  /* 10 presses at 400 ms and 3 with no time: a run's first key (0 ms)
+     and two after a pause of 2 s or more. */
+  const m = new AdaptiveModel({});
+  for (let i = 0; i < 10; i++) m.record("t", "q", true, 400, "h");
+  for (const ms of [0, 2500, 3100]) m.record("t", "q", true, ms, "h");
+  const d = m.perCharDetail.q;
+  chk(d.n === 13 && d.t === 10 && d.tMs === 4000 && d.sumMs === 4000, "the recorder counts 13 presses, 10 of them timed, 4,000 ms", JSON.stringify(d));
+  const fq = Object.values(m.perFinger)[0] || {};
+  chk(fq.n === 13 && fq.t === 10 && fq.tMs === 4000, "and the finger the same", JSON.stringify(fq));
+  const k = keyNumbers(m.perCharDetail).q;
+  chk(k.avgMs === 400 && k.n === 13, "the key reads 400 ms over 13 samples, not 307 ms", JSON.stringify(k));
+  const sl = slowestKeys(keyNumbers(m.perCharDetail));
+  chk(sl.rows[0] && Math.abs(sl.rows[0].wpm - 30) < 1e-9 && Math.abs(sl.average - 30) < 1e-9, "Slowest keys gives it 30 wpm, and the average key 30 wpm", JSON.stringify(sl.rows[0]));
+  const saved = m.serializeForSave().additive.perCharDetail.q;
+  chk(saved.t === 10 && saved.tMs === 4000, "what is saved carries the timed count", JSON.stringify(saved));
+  /* A key from before t: sumMs / n, until t has TIMED_ENOUGH presses. */
+  const old = { n: 13, errors: 0, sumMs: 4000 };
+  chk(keyNumbers({ q: old }).q.avgMs === 308, "a key from before keeps its old figure (no honest estimate of its untimed presses)", JSON.stringify(keyNumbers({ q: old }).q));
+  const mixed = { n: 13 + 5, errors: 0, sumMs: 4000 + 5 * 400, t: 5, tMs: 2000 };
+  chk(keyNumbers({ q: mixed }).q.avgMs === Math.round(6000 / 18), "with fewer than " + TIMED_ENOUGH + " timed presses since, it still does", JSON.stringify(keyNumbers({ q: mixed }).q));
+  const enough = { n: 13 + 25, errors: 0, sumMs: 4000 + 20 * 400, t: 20, tMs: 8000 };
+  chk(keyNumbers({ q: enough }).q.avgMs === 400, "and from " + TIMED_ENOUGH + " timed presses on it reads only them", JSON.stringify(keyNumbers({ q: enough }).q));
+  const sum = addMaps({ q: { n: 13, errors: 1, sumMs: 4000, t: 10, tMs: 4000, lastSeen: 1, lastError: 1 }, e: { n: 5, errors: 0, sumMs: 900 } }, { q: { n: 4, errors: 0, sumMs: 1200, t: 3, tMs: 1200, lastSeen: 2, lastError: null } }, ADDITIVE.perCharDetail);
+  chk(sum.q.t === 13 && sum.q.tMs === 5200 && sum.q.n === 17 && !("t" in sum.e), "sync adds t and tMs across devices, and writes none for a key from before", JSON.stringify(sum));
+  const fsum = addMaps({ a: { n: 3, errors: 0, sumMs: 600, t: 2, tMs: 600 } }, { a: { n: 1, errors: 0, sumMs: 100, t: 1, tMs: 100 } }, ADDITIVE.perFinger);
+  chk(fsum.a.t === 3 && fsum.a.tMs === 700, "the fingers too", JSON.stringify(fsum));
 }
 
 const b = await chromium.launch();
@@ -290,7 +336,9 @@ console.log("\n## C. The calendar is one tab stop, the arrow keys move by day an
     day = await p.evaluate(() => document.getElementById("contrib-detail-sum").textContent);
     chk(/^1 run, 150 characters/.test(day), "and a click still opens a day", day);
     const nav = await p.evaluate(() => ({ next: document.querySelector('#contrib-month .month__nav[data-step="1"]').disabled, title: document.querySelector("#contrib-month .month__title").textContent, sum: document.getElementById("contrib-summary").textContent }));
-    chk(nav.next && /^[A-Z][a-z]+ \d{4}$/.test(nav.title) && nav.sum === "3 days practiced", "the month is named, there is no month after this one, and the days practiced are counted", JSON.stringify(nav));
+    /* The note counts the days of the month shown (release 242). */
+    const inMonth = [0, 1, 8].filter((n) => now.date - n >= 1).length;
+    chk(nav.next && /^[A-Z][a-z]+ \d{4}$/.test(nav.title) && nav.sum === `${inMonth} ${inMonth === 1 ? "day" : "days"} this month`, "the month is named, there is no month after this one, and the days practiced in it are counted", JSON.stringify(nav));
   }
 }
 
@@ -414,7 +462,7 @@ console.log("\n## G. A flagged run enters no accuracy figure and adds nothing to
   chk(g.hoursBefore === 1 && g.hoursAfter === 1, "and the hours hold the clean run only, as the days do", JSON.stringify(g));
   await p.reload({ waitUntil: "networkidle" });
   const tile = await p.evaluate(() => document.querySelector('[data-tile="avgAcc"]').textContent);
-  chk(tile === "95%", "the accuracy tile says 95%: the flagged run's 100% is not in the average", tile);
+  chk(tile === "95.0%", "the accuracy tile says 95.0%, to one decimal as in Accuracy: the flagged run's 100% is not in the average", tile);
 }
 
 /* ── H. the smaller fixes ─────────────────────────────────────────── */
@@ -553,7 +601,7 @@ console.log("\n## I. The page says accuracy, run, samples and Clear, and names m
     chk(banned(w.text).length === 0, `nothing on the page says session, --, @, hits or acc, or prints a mode id${how}`, banned(w.text).join(" | "));
     if (withD3) {
       chk(/under a minute in all\.$/.test(w.summary), "five runs of five seconds are under a minute in all, not 0 minutes", w.summary);
-      chk(w.tile === "Accuracy", "the tile says Accuracy", w.tile);
+      chk(/^Accuracy, last (run|\d+ runs)$/.test(w.tile), "the tile says Accuracy and over which runs", w.tile);
       chk(w.clear === "Clear", "the missed words button says Clear, as its tooltip does", w.clear);
       chk(w.histHead.includes("accuracy") && !w.histHead.includes("acc"), "History's column says accuracy", w.histHead.join(" "));
       chk(w.histModes.includes("Your text") && w.histModes.includes("Poem") && w.modeOpts.includes("Your text"), "History names the modes, in the rows and the filter", w.histModes.join(" "));
@@ -619,7 +667,7 @@ console.log("\n## J. Level and XP: the stored reading, and mastery worked out fr
   const measured = (at) => { const d = K.daysSince(at); return d === 0 ? "Last measured today." : d === 1 ? "Last measured yesterday." : `Last measured ${d} days ago.`; };
   chk(K.daysSince(Math.floor(nowMs / 60000) - 60 * 24 * 2) === 2, "two days ago is two days ago, by the calendar");
   chk(v.level === String(t.cur.l), "the level is the stored one", `${v.level} vs ${t.cur.l}`);
-  chk(v.line === `${t.cur.w.toFixed(1)} wpm effective speed on everyday English, mistakes included, on QWERTY (US). Level ${t.cur.l} is ${K.levelBand(t.cur.l)[0]} to ${K.levelBand(t.cur.l)[1]} wpm; ${(Math.round((target - t.cur.w) * 10) / 10).toFixed(1)} wpm to level ${t.cur.l + 1}.`, "the speed, the level's band and the way to the next, in words", v.line);
+  chk(v.line === `${t.cur.w.toFixed(1)} wpm measured speed on everyday English, mistakes included, on QWERTY (US). Level ${t.cur.l} is ${K.levelBand(t.cur.l)[0]} up to ${K.levelBand(t.cur.l)[1]} wpm; ${(Math.round((target - t.cur.w) * 10) / 10).toFixed(1)} wpm to level ${t.cur.l + 1}.`, "the speed, the level's band and the way to the next, in words", v.line);
   chk(v.sub === `${fmt(t.cur.x)} XP: ${fmt(t.cur.p[0])} for speed, ${fmt(t.cur.p[1])} for keys, ${fmt(t.cur.p[2])} for words, ${fmt(t.cur.p[3])} for consistency. ${measured(t.cur.at)}`, "the XP and its four parts, which add up, and when it was measured", v.sub);
   chk(t.cur.p.reduce((a, b) => a + b, 0) === t.cur.x, "the parts shown add up to the XP shown");
   chk(v.heads.includes(`At ${target} wpm, the floor of level ${t.cur.l + 1}:`), "mastery is said at the next level's floor", v.heads.join(" | "));
@@ -657,7 +705,7 @@ console.log("\n## K. Games: each game and mode, from gameStats");
   await p.waitForFunction(() => document.querySelector("#game-stats-root table"), null, { timeout: 15000 }).catch(() => {});
   const v = await p.evaluate(() => ({
     games: [...document.querySelectorAll("#game-stats-root [data-game]")].map((g) => ({
-      id: g.dataset.game, title: g.querySelector("h4").textContent, href: g.querySelector("h4 a").getAttribute("href"),
+      id: g.dataset.game, title: g.querySelector("h4").textContent, href: (g.querySelector("h4 a") || { getAttribute: () => null }).getAttribute("href"),
       cols: [...g.querySelectorAll("thead th")].map((t) => t.textContent),
       rows: [...g.querySelectorAll("tbody tr")].map((r) => [r.dataset.mode, ...[...r.children].map((c) => c.textContent)]),
     })),
@@ -666,7 +714,10 @@ console.log("\n## K. Games: each game and mode, from gameStats");
   }));
   const day = new Date(at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
   const g = (id) => v.games.find((x) => x.id === id) || { cols: [], rows: [] };
-  chk(v.games.map((x) => x.id).join() === "catch,race,boss", "the games played are shown, in the games' order; Punctuation Storm, never played, and Hangman, retired, are not", v.games.map((x) => x.id).join());
+  /* Since release 242 a retired game's rounds are listed last, under
+     Retired, so the table adds up to the Games row. */
+  chk(v.games.map((x) => x.id).join() === "catch,race,boss,retired", "the games played are shown, in the games' order, then Retired; Punctuation Storm, never played, is not", v.games.map((x) => x.id).join());
+  chk(g("retired").title === "Retired" && g("retired").href === null && JSON.stringify(g("retired").rows.map((r) => r.slice(0, 4))) === JSON.stringify([["hangman", "Hangman", "999", "4"]]), "Hangman, retired, is listed under Retired with its rounds, and links nowhere", JSON.stringify(g("retired")));
   chk(g("catch").title === "Catch the Word" && g("catch").href === "/practice/game/", "each game is named and links to it", JSON.stringify(g("catch")));
   chk(g("catch").cols.join("|") === "Mode|Best score|Rounds|Last played" && g("race").cols.join("|") === "Mode|Best score|Rounds|Wins|Last played", "Wins is a column only in the games that can be won", g("catch").cols.join("|") + " / " + g("race").cols.join("|"));
   chk(JSON.stringify(g("catch").rows) === JSON.stringify([["catch-classic", "Classic", "4,210", "7", day]]), "Catch the Word's Classic: the profile's numbers, and no row for a mode never played", JSON.stringify(g("catch").rows));
@@ -680,6 +731,121 @@ console.log("\n## K. Games: each game and mode, from gameStats");
   await p.waitForFunction(() => /No games yet/.test(document.getElementById("game-stats-root").textContent), null, { timeout: 15000 }).catch(() => {});
   const none = await p.evaluate(() => ({ text: document.getElementById("game-stats-root").textContent, href: (document.querySelector("#game-stats-root a") || {}).getAttribute?.("href") }));
   chk(none.text === "No games yet. Play one from the games page, and its best score, rounds and wins appear here." && none.href === "/games/", "with no game, Games says how to start one", JSON.stringify(none));
+}
+
+/* ── L. a letter key is one key ───────────────────────────────────── */
+console.log("\n## L. Keys at a glance, Slowest keys, the heatmap and the characters agree on a letter's two cases");
+{
+  const CASES = {
+    z: { n: 300, errors: 6, sumMs: 300 * 272, lastSeen: 1, lastError: 1 },
+    Z: { n: 40, errors: 4, sumMs: 40 * 545, lastSeen: 1, lastError: 1 },
+    s: { n: 1000, errors: 10, sumMs: 1000 * 150, lastSeen: 1, lastError: 1 },
+    S: { n: 20, errors: 2, sumMs: 20 * 400, lastSeen: 1, lastError: 1 },
+    e: { n: 500, errors: 5, sumMs: 500 * 200, lastSeen: 1, lastError: 1 },
+  };
+  /* Worked out here from the same presses. */
+  const wpm = (ms, n) => 12000 / (ms / n);
+  const one = (x) => x.toFixed(1);
+  const zAll = { n: 340, errors: 10, ms: 300 * 272 + 40 * 545 };
+  const sAll = { n: 1020, errors: 12, ms: 1000 * 150 + 20 * 400 };
+  const allN = Object.values(CASES).reduce((t, k) => t + k.n, 0), allMs = Object.values(CASES).reduce((t, k) => t + k.sumMs, 0);
+  /* Work on next reads the recent windows, perKey (release 247), so they
+     hold the same presses. */
+  await seed(`x.perCharDetail = arg; x.perKey = JSON.parse(JSON.stringify(arg)); x.lifetime = x.lifetime || {}; x.lifetime.sessions = 40;
+    x.sessions = [{ id: "s_c1", at: new Date().toISOString(), mode: "words", wpm: 60, raw: 62, acc: 96, cons: 80, chars: 200, ms: 20000 }];`, CASES);
+  await p.waitForSelector("#perkey-list [data-ch]", { timeout: 15000 }).catch(() => {});
+  await p.waitForSelector("#char-table-host tbody tr", { timeout: 15000 }).catch(() => {});
+  const v = await p.evaluate(() => {
+    const tile = (L) => { const t = [...document.querySelectorAll("#key-strip-host .key-strip__tile")].find((x) => x.textContent.trim() === L); return t ? t.getAttribute("data-tip").replace(/\s+/g, " ") : ""; };
+    const li = (ch) => document.querySelector(`#perkey-list [data-ch="${ch}"]`);
+    const kb = (ch) => { const r = document.querySelector(`#kb-svg rect[data-ch="${ch}"]`); return r ? (r.parentNode.getAttribute("data-tip") || "") : ""; };
+    const row = (txt) => { const tr = [...document.querySelectorAll("#char-table-host tbody tr")].find((t) => t.children[0].textContent.replace(/\s+/g, " ").trim() === txt); return tr ? [...tr.children].map((td) => td.textContent.trim()) : null; };
+    const strip = [...document.querySelectorAll(".stats-section__title")].find((t) => /Keys at a glance/.test(t.textContent));
+    return {
+      zTip: tile("Z"), sTip: tile("S"), eTip: tile("E"),
+      order: [...document.querySelectorAll("#perkey-list [data-ch]")].map((x) => x.getAttribute("data-ch")).join(""),
+      capRow: li("Z") ? [...li("Z").children].map((c) => c.textContent.replace(/\s+/g, " ").trim()).filter(Boolean).join(" | ") : "",
+      capCap: li("Z") ? li("Z").querySelector("kbd").textContent : "",
+      lowCap: li("z") ? li("z").querySelector("kbd").textContent : "",
+      lowRow: li("z") ? li("z").textContent.replace(/\s+/g, " ").trim() : "",
+      lowCase: li("z") ? getComputedStyle(li("z").querySelector("kbd")).textTransform : "",
+      note: document.getElementById("perkey-note").textContent,
+      stripHead: strip ? strip.textContent.replace(/\s+/g, " ").trim() : "",
+      kbZ: kb("z"),
+      kbSum: document.getElementById("kb-summary").textContent,
+      tableZ: row("Shift Z"), tableLowZ: row("z"),
+      next: (document.querySelector(".stats-next__row") || { getAttribute: () => "" }).getAttribute("aria-label"),
+    };
+  });
+  chk(v.zTip.includes(`Average speed: ${one(wpm(zAll.ms, zAll.n))} wpm`) && v.zTip.includes(`Samples: ${zAll.n}`) && v.zTip.includes(`Error rate: ${one(zAll.errors / zAll.n * 100)}%`), `the Z tile adds z and Z: ${zAll.n} samples at ${one(wpm(zAll.ms, zAll.n))} wpm, ${one(zAll.errors / zAll.n * 100)}% errors`, v.zTip);
+  chk(v.zTip.includes(`z: ${one(wpm(300 * 272, 300))} wpm, 300 samples`) && v.zTip.includes(`Z with Shift: ${one(wpm(40 * 545, 40))} wpm, 40 samples`), "and its tooltip gives each case: z at 44.1 wpm, Z with Shift at 22.0 wpm", v.zTip);
+  chk(v.sTip.includes(`Average speed: ${one(wpm(sAll.ms, sAll.n))} wpm`) && v.sTip.includes("Samples: 1,020") && v.sTip.includes("s: 80.0 wpm, 1,000 samples") && v.sTip.includes("S with Shift: 30.0 wpm, 20 samples"), "the S tile does the same", v.sTip);
+  chk(v.eTip.includes("Samples: 500") && !/with Shift/.test(v.eTip), "a letter typed only in lowercase has no split", v.eTip);
+  chk(v.order === "ZSzes", "Slowest keys keeps each case its own row, slowest first", v.order);
+  chk(v.capRow === "1 | Shift Z | 22 wpm" && v.capCap === "Z", "the capital's row reads \"Shift Z\", so it is never taken for the z key", v.capRow);
+  chk(v.lowCap === "z" && v.lowCase !== "uppercase" && !/Shift/.test(v.lowRow), "the lowercase row shows a lowercase z on its cap", `${v.lowCap} ${v.lowCase} ${v.lowRow}`);
+  chk(v.note === `Average key: ${Math.round(wpm(allMs, allN))} wpm, all time`, "the note says \"Average key\" and \"all time\", from every press", v.note);
+  chk(/All time$/.test(v.stripHead), "Keys at a glance says All time", v.stripHead);
+  chk(v.kbZ.includes("340 samples") && v.kbZ.includes("z: 300 samples, 272 ms") && v.kbZ.includes("Z with Shift: 40 samples, 545 ms"), "the heatmap's z key adds both cases and gives each", v.kbZ);
+  chk(/^1,860 keystrokes across 3 keys/.test(v.kbSum), "the keystroke count is every press, over three keys", v.kbSum);
+  chk(v.tableZ && v.tableZ[1] === "40" && v.tableLowZ && v.tableLowZ[1] === "300", "the character report names the capital \"Shift Z\", beside z", JSON.stringify([v.tableZ, v.tableLowZ]));
+  /* Since release 247 Work on next ranks the recent presses by errors
+     first and offers only keys the word list of Practice these keys can
+     give: the list is lowercase, so of z, Z and S only z is offered (the
+     capital's own name, "Shift Z", is checked in the rows above). */
+  chk(v.next === "Work on next: the keys z", "Work on next offers only keys its word list holds: z, not the capitals", v.next);
+
+  /* N in the page: 10 timed presses at 400 ms and 3 untimed. */
+  await seed(`x.perCharDetail = { q: { n: 13, errors: 0, sumMs: 4000, t: 10, tMs: 4000, lastSeen: 1, lastError: null } }; x.perKey = {}; x.lifetime = x.lifetime || {}; x.lifetime.sessions = 2;
+    x.sessions = [{ id: "s_t1", at: new Date().toISOString(), mode: "words", wpm: 60, raw: 62, acc: 96, cons: 80, chars: 200, ms: 20000 }];`);
+  await p.waitForSelector("#perkey-list [data-ch]", { timeout: 15000 }).catch(() => {});
+  const q = await p.evaluate(() => {
+    const li = document.querySelector('#perkey-list [data-ch="q"]');
+    const r = document.querySelector('#kb-svg rect[data-ch="q"]');
+    const t = [...document.querySelectorAll("#key-strip-host .key-strip__tile")].find((x) => x.textContent.trim() === "Q");
+    return { tip: li ? li.getAttribute("data-tip") : "", value: li ? li.querySelector(".slow-keys__value").textContent : "", kb: r ? r.parentNode.getAttribute("data-tip") : "", tile: t ? t.getAttribute("data-tip").replace(/\s+/g, " ") : "", note: document.getElementById("perkey-note").textContent };
+  });
+  chk(/13 samples/.test(q.tip) && /400 ms on average/.test(q.tip) && q.value === "30 wpm" && q.note === "Average key: 30 wpm, all time", "a key with 10 presses at 400 ms and 3 untimed reads 400 ms and 30 wpm in Slowest keys, not 307 ms", JSON.stringify(q));
+  chk(/400 ms on average/.test(q.kb) && /Average speed: 30\.0 wpm/.test(q.tile) && /Samples: 13/.test(q.tile), "and on the heatmap and Keys at a glance", q.kb + " / " + q.tile);
+}
+
+/* ── M. your picture beside Your stats ─────────────────────────────── */
+console.log("\n## M. Your picture beside Your stats draws, on the page and in the dialog");
+{
+  const look = (sel) => p.evaluate((sel) => {
+    const d = document.querySelector(sel);
+    if (!d) return null;
+    const ids = [...d.querySelectorAll("[id]")].map((e) => e.id);
+    const r = d.getBoundingClientRect();
+    return {
+      shown: document.documentElement.hasAttribute("data-you"), pic: d.getAttribute("data-pic") || "",
+      shapes: d.querySelectorAll("svg path, svg circle, svg ellipse").length, bg: getComputedStyle(d).backgroundImage,
+      size: [Math.round(r.width), Math.round(r.height)], shared: ids.filter((id) => document.querySelectorAll("#" + CSS.escape(id)).length > 1),
+      patch: !!d.closest(".stats-you").querySelector("[data-stats-you-patch] svg"),
+    };
+  }, sel);
+  const SEED_PIC = `x.preferences = Object.assign(x.preferences || {}, { picture: arg }); x.lifetime = Object.assign(x.lifetime || {}, { sessions: 5 });
+    x.skill = { tracks: { "qwerty|keyboard": { pace: [0, 0, 0, 0, 0, 0], keys: {}, bg: {}, runs: [0, 0, 0], at: Date.now(), cur: { x: 5000, w: 36, l: 8, p: [3600, 700, 700, 400], at: Date.now() } } }, days: {}, peak: 8 };
+    x.sessions = [{ id: "s_p1", at: new Date().toISOString(), mode: "words", wpm: 60, raw: 62, acc: 96, cons: 80, chars: 200, ms: 20000 }];`;
+  for (const pic of ["m:head:grin:teal:orangutan", "bg:twilight"]) {
+    await seed(SEED_PIC, pic);
+    await p.waitForSelector("[data-stats-you-patch] svg", { timeout: 15000 }).catch(() => {});
+    const page = await look("#stats-title [data-you-nav]");
+    const drawn = (v) => !!v && v.shown && v.size[0] === 40 && v.size[1] === 40 && (v.pic === "mark" ? v.shapes > 3 : v.pic === "bg" && /url\(/.test(v.bg)) && !v.shared.length && v.patch;
+    chk(drawn(page), `on /stats/, the picture (${pic}) draws at 40 px with its patch, and shares no id`, JSON.stringify(page));
+    /* The dialog over another page, from your picture's menu. */
+    await p.goto(B + "/practice/", { waitUntil: "load" });
+    for (let i = 0; i < 4; i++) {
+      if (!(await p.evaluate(() => document.getElementById("picture-menu").open))) await p.click("#section-button-you");
+      if (await p.waitForSelector('#picture-menu a.pm-row[href="/stats/"]', { state: "visible", timeout: 6000 }).then(() => true, () => false)) break;
+    }
+    await p.click('#picture-menu a.pm-row[href="/stats/"]');
+    await p.waitForFunction(() => { const d = document.getElementById("gt-panel"); return d && d.open && d.dataset.ready === "true"; }, null, { timeout: 30000 }).catch(() => {});
+    await p.waitForSelector("#gt-panel [data-stats-you-patch] svg", { timeout: 15000 }).catch(() => {});
+    const dlg = await look("#gt-panel #stats-title [data-you-nav]");
+    chk(drawn(dlg), `in the Stats dialog over another page, the same picture draws, not an empty disc`, JSON.stringify(dlg));
+    await p.keyboard.press("Escape");
+  }
 }
 
 await b.close();

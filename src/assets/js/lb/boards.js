@@ -202,14 +202,10 @@ export function longDate(v) {
   return d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", ...(day ? { timeZone: "UTC" } : {}) });
 }
 
-/* "Resets in 4 h 12 min", "Resets in 49 days": how long a board has
-   left, from the milliseconds to its reset. Empty once it is due. */
-export function resetText(left) {
-  if (!(left > 0)) return "";
-  const mins = Math.ceil(left / 60000);
-  const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
-  return d ? `Resets in ${d} ${d === 1 ? "day" : "days"}` : `Resets in ${h ? `${h} h ` : ""}${m} min`;
-}
+/* "Resets in 4 h 12 min", "Resets in 1 d 23 h": how long a board has
+   left, from the milliseconds to its reset, in the one format of
+   lb/reset-text.js (release 243). Empty once it is due. */
+export { resetText } from "./reset-text.js";
 
 /* ── Why a run was refused, in words ───────────────────────────────
    The server answers with a reason code (routes.ts submit) and the
@@ -224,6 +220,10 @@ const REASONS = {
   bot_median: "the timing between keys did not look like a person typing.",
   bot_burst: "the timing between keys did not look like a person typing.",
   bot_even: "the timing between keys did not look like a person typing.",
+  bot_shape: "the timing between keys did not look like a person typing.",
+  /* Release 246 (workers/api/src/lb/fairness.ts). */
+  cursor: "the text did not move on: what stood at the bell was far less than what was typed.",
+  copied: "the same keystrokes were posted before. A board takes each run once, and only from the person who typed it.",
   short: "it did not reach the end. A words board needs every word, a time board the whole time.",
   mismatch: "the numbers on this card and the server's replay of the keystrokes did not agree.",
   too_quick: "it took longer than the time since the run was started, which cannot happen.",
@@ -240,6 +240,9 @@ const REASONS = {
   /* Post my runs to the boards is off (lb/posting.js). */
   posting_off: "posting to the boards is off.",
 };
+
+/* A run fast enough to wait for review (release 246): the card's line. */
+export const PENDING_TEXT = "Waiting for review: a run this fast goes on the board once it is checked.";
 
 export function reasonText(code) {
   return REASONS[code] || "the server would not accept it.";
@@ -413,7 +416,7 @@ export async function watchUrl(proof, origin = "") {
   q.set("wpm", String(clampInt(p.wpm, 0, 400)));
   q.set("raw", String(clampInt(p.raw, 0, 600)));
   q.set("acc", String(clampInt(p.acc, 0, 100)));
-  q.set("con", String(clampInt(p.consistency, 0, 100)));
+  if (p.consistency != null && Number.isFinite(Number(p.consistency))) q.set("con", String(clampInt(p.consistency, 0, 100)));
   q.set("dur", String(clampInt((Number(p.ms) || 0) / 1000, 0, 3600)));
   q.set("mode", spec.mode);
   q.set("lang", spec.lang ? `${spec.lang}-1k` : "en-1k");

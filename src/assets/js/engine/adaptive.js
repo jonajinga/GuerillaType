@@ -16,6 +16,7 @@
 import { bigramsOf } from "./bigrams.js";
 import { laplaceRate, mean, stdev, clamp } from "../util/stats-math.js";
 import { fingerForKey } from "./layouts.js";
+import { rankWeakKeys, keyWeakness, MIN_SHOWN } from "./weak-keys.js";
 
 const MAX_KEY_N = 200;
 const MAX_BG_N = 100;
@@ -91,14 +92,19 @@ export class AdaptiveModel {
       const f = this.perFinger[finger] || { n: 0, errors: 0, sumMs: 0 };
       f.n++;
       if (!correct) f.errors++;
-      if (Number.isFinite(keyMs) && keyMs > 0 && keyMs < 2000) f.sumMs += keyMs;
+      if (timed(keyMs)) { f.sumMs += keyMs; f.t = (f.t || 0) + 1; f.tMs = (f.tMs || 0) + keyMs; }
       this.perFinger[finger] = f;
     }
     // Per-char detail (v2). Mirrors perKey but adds lastSeen + lastError
     // for the character report's "recently failed" surfacing.
     const d = this.perCharDetail[ch] || { n: 0, errors: 0, sumMs: 0, lastSeen: null, lastError: null };
     d.n++;
-    if (Number.isFinite(keyMs) && keyMs > 0 && keyMs < 2000) d.sumMs += keyMs;
+    /* n counts every press; sumMs only the timed ones (a run's first
+       key has no time, and a press after a pause of 2 s or more is left
+       out). So t counts the timed presses and tMs their time, from
+       release 238 on, and a key's press time is tMs / t, not sumMs / n,
+       which read too fast (stats/key-numbers.js, pressTiming). */
+    if (timed(keyMs)) { d.sumMs += keyMs; d.t = (d.t || 0) + 1; d.tMs = (d.tMs || 0) + keyMs; }
     d.lastSeen = Date.now();
     if (!correct) { d.errors++; d.lastError = d.lastSeen; }
     this.perCharDetail[ch] = d;
@@ -133,14 +139,11 @@ export class AdaptiveModel {
     return { meanMs: m, stdevMs: sd };
   }
 
+  /* A key's weakness on [0, 1], by the one ranking (engine/weak-keys.js,
+     release 247): its error rate shrunk toward this person's own, then
+     its speed against the other keys of its finger. */
   weak(ch) {
-    const e = this.perKey[ch];
-    if (!e || e.n < 5) return 0;
-    const errRate = laplaceRate(e.errors, e.n);
-    const avg = e.sumMs / e.n;
-    const { meanMs, stdevMs } = this.keySnapshot();
-    const norm = clamp((avg - meanMs) / (stdevMs || 1), 0, 3) / 3;
-    return 0.6 * errRate + 0.4 * norm;
+    return keyWeakness(this.perKey, ch, { layout: this.layout });
   }
 
   weakBigram(ab) {
@@ -153,14 +156,15 @@ export class AdaptiveModel {
     return 0.7 * errRate + 0.3 * norm;
   }
 
-  weakChars(k = 15) {
-    const out = [];
-    for (const ch of Object.keys(this.perKey)) {
-      const w = this.weak(ch);
-      if (w > 0) out.push([ch, w]);
-    }
-    out.sort((a, b) => b[1] - a[1]);
-    return out.slice(0, k);
+  /* The weakest keys, weakest first, as [ch, weight] for the word
+     picker. `allowed` limits them to the keys the words can hold (a word
+     list's own characters), so the picker never chases a key its list
+     cannot give. The weight falls with the rank, from 0.4 to 0.1. */
+  weakChars(k = 15, allowed = null) {
+    const rows = rankWeakKeys(this.perKey, { layout: this.layout, allowed })
+      .filter((r) => r.n >= MIN_SHOWN && (r.rate > r.pooled + 1e-9 || r.z > 0.5))
+      .slice(0, k);
+    return rows.map((r, i) => [r.ch, 0.4 - (0.3 * i) / Math.max(1, rows.length - 1 || 1)]);
   }
 
   weakBigrams(k = 30) {
@@ -247,11 +251,14 @@ export class AdaptiveModel {
   }
 }
 
+/* A press with a time that counts toward a key's press time. */
+function timed(keyMs) { return Number.isFinite(keyMs) && keyMs > 0 && keyMs < 2000; }
+
 function cloneCounts(map) {
   const out = {};
   for (const k of Object.keys(map || {})) {
     const e = map[k] || {};
-    out[k] = { n: e.n || 0, errors: e.errors || 0, sumMs: e.sumMs || 0 };
+    out[k] = { n: e.n || 0, errors: e.errors || 0, sumMs: e.sumMs || 0, t: e.t || 0, tMs: e.tMs || 0 };
   }
   return out;
 }
@@ -263,6 +270,8 @@ function countsSince(now, then) {
   for (const k of Object.keys(now || {})) {
     const e = now[k] || {}, was = (then && then[k]) || {};
     const d = { n: (e.n || 0) - (was.n || 0), errors: (e.errors || 0) - (was.errors || 0), sumMs: (e.sumMs || 0) - (was.sumMs || 0) };
+    const t = (e.t || 0) - (was.t || 0), tMs = (e.tMs || 0) - (was.tMs || 0);
+    if (t > 0) { d.t = t; d.tMs = tMs; }
     if (d.n <= 0 && d.errors <= 0 && d.sumMs <= 0) continue;
     if ("lastSeen" in e) d.lastSeen = e.lastSeen || null;
     if ("lastError" in e) d.lastError = e.lastError || null;

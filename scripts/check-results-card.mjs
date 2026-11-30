@@ -85,13 +85,25 @@ const browser = await chromium.launch();
 /* A run of ten words at 75 ms a key (well under the 285 wpm at which
    the engine flags a run), with one wrong key, fixed, in the second
    word, so the run has a mistake to practice. */
+let lastRun = null;
 async function typeRun(p, { url = "/practice/?mode=words&words=10", go = true, wrong = true } = {}) {
   if (go) await p.goto(B + url, { waitUntil: "networkidle" });
   await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
   await p.waitForFunction(() => window.__tt && window.__tt.target && !/^Loading/.test(document.getElementById("tt-hint").textContent));
   await p.click(".tt-stage").catch(() => {});
   const t = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
-  const slip = t.indexOf(" ") + 2;
+  /* The slip lands on the run's most common letter when it has five or
+     more (release 247: Keys that slowed you down names a key only after
+     five presses), so the card has a key to list; otherwise in the
+     second word, as before. */
+  const tally = {};
+  for (const c of t) if (/\S/.test(c)) tally[c] = (tally[c] || 0) + 1;
+  const top = Object.entries(tally).sort((a, b) => b[1] - a[1])[0];
+  const slip = top && top[1] >= 5 ? t.indexOf(top[0]) : t.indexOf(" ") + 2;
+  /* The card lists keys only once three keys have five presses or more
+     (slowKeysOfRun), so a short run may rightly list none. */
+  lastRun = { t, slip, word: t.slice(t.lastIndexOf(" ", slip) + 1).split(" ")[0],
+    keysShown: Object.values(tally).filter((n) => n >= 5).length >= 3 };
   for (let i = 0; i < t.length; i++) {
     if (wrong && i === slip) { await p.keyboard.type(t[i] === "x" ? "q" : "x", { delay: 75 }); await p.keyboard.press("Backspace"); }
     await p.keyboard.type(t[i], { delay: 75 });
@@ -174,6 +186,7 @@ for (const size of [
 
   // ── Run 1: a new profile's first run ──────────────────────────────
   await typeRun(p);
+  const firstRun = lastRun;
   const s = await firstScreen(p);
   for (const [name, b] of Object.entries(s.parts)) {
     chk(!!b && b.w > 0 && b.h > 0, `A. ${size.name}: the ${name} is drawn`, JSON.stringify(b));
@@ -318,9 +331,9 @@ for (const size of [
   /* XP measures skill (engine/skill.js): the line is a level still to
      come, a run that does not count and why, or the XP with its change.
      Never the old "+37 XP" for showing up. */
-  chk(/^(XP and level soon\. Your level on .+ shows after a few more runs of 30 seconds or more\.|No change to XP\. .+|XP [\d,]+(, (up|down) [\d,]+|, no change)?\. .*Level \d+ on .+: \d+ to \d+ wpm.*)$/.test(det.xpText) && !/\+\d+ XP/.test(det.xpText),
+  chk(/^(XP and level soon\. Your level on .+ shows after a few more runs of 30 seconds or more\.|No change to XP\. .+|XP [\d,]+(, (up|down) [\d,]+|, no change)?\. .*Level \d+ on .+: \d+ up to \d+ wpm.*)$/.test(det.xpText) && !/\+\d+ XP/.test(det.xpText),
     `E. ${size.name}: the XP line says what the run did to the level`, det.xpText);
-  chk(det.words === 10 && det.weak, `E. ${size.name}: each word and the keys that slowed you down`, JSON.stringify([det.words, det.weak]));
+  chk(det.words === 10 && (det.weak || !firstRun.keysShown), `E. ${size.name}: each word and the keys that slowed you down (once three keys have five presses, release 247)`, JSON.stringify([det.words, det.weak, firstRun.keysShown]));
   chk(det.tags > 0, `E. ${size.name}: the run's tags`, String(det.tags));
   chk(det.replay, `E. ${size.name}: and a replay of the run`);
   for (const a of ["View stats", "Send feedback", "Leave a review", "Practice weak keys"]) {
@@ -469,13 +482,16 @@ for (const size of [
   });
   const o = row.keys.find((k) => k.key === "o");
   const e = row.keys.find((k) => k.key === "e");
-  const hasO = t.includes("o"), hasE = (t.match(/e/g) || []).length >= 2;
+  /* A key is named after five presses (release 247). */
+  const hasO = (t.match(/o/g) || []).length >= 5, hasE = (t.match(/e/g) || []).length >= 5;
   chk(!hasO || (o && /^\d+ ms$/.test(o.ms) && parseInt(o.ms, 10) >= 300), "H. a key typed slowly is listed with its time in ms", JSON.stringify(o || row));
   chk(!hasE || (e && /^\d+ missed$/.test(e.missed) && /missed \d+ of \d+/.test(e.tip)), "H. a key missed says how often", JSON.stringify(e || row));
   /* A tooltip gives a few words (plans/quiet.md, decision 3): the key's
      own time and misses. The run's average is the line under the keys. */
   chk(row.keys.every((k) => /^'.+': (\d+ ms, )?(missed \d+ of \d+|\d+ typed, none missed)$/.test(k.tip) && k.tip.split(" ").length <= 7), "H. each tooltip is the key's numbers in a few words", JSON.stringify(row.keys.map((k) => k.tip)));
-  chk(/^All your keys averaged \d+ ms in this run\.$/.test(row.avg), "H. the line under them names the run's average", row.avg);
+  /* Every keystroke's time, spaces included, leaving out pauses over
+     2 seconds (release 241), and it says so. */
+  chk(/^Your keys averaged \d+ ms in this run, not counting pauses over 2 seconds\.$/.test(row.avg), "H. the line under them names the run's average, and what it leaves out", row.avg);
   chk(row.keys.every((k) => k.key && k.key.trim() !== ""), "H. no space or line end is listed: a pause before a word is reading", JSON.stringify(row.keys.map((k) => k.key)));
   await ctx.close();
 }
@@ -566,7 +582,7 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
   await setPrefs({ resultsCard: "everything" });
   const t3 = await typeRun(p);
   const ev = await shape();
-  const slipped = t3.split(" ")[1];
+  const slipped = lastRun.word;
   chk(ev.layout === "everything" && ev.title === "speed" && JSON.stringify(ev.side) === '["accuracy","time","errors"]' && JSON.stringify(ev.numbers) === '["raw","consistency"]',
     `L. ${size.name}: Everything puts errors in the top row and raw speed and consistency under it`, JSON.stringify(ev));
   chk(["numbers", "chart", "xp", "missed", "actions", "details"].every((x) => ev.parts.includes(x)), `L. ${size.name}: and shows every part`, JSON.stringify(ev.parts));

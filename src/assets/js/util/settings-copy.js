@@ -480,7 +480,7 @@ const TYPING_TEST = {
       page: "letters-page",
       title: null,
       sub: null,
-      footnote: "The next letter unlocks when every unlocked letter is this fast and this accurate.",
+      footnote: "The next letter unlocks when the newest unlocked letter is this fast and every unlocked letter this accurate.",
       beside: "one level down",
       guide: "typing-test-settings",
       controls: {

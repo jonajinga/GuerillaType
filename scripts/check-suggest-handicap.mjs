@@ -165,7 +165,7 @@ if (!existsSync(WRANGLER)) die("workers/api/node_modules is missing. Run: npm --
 const stateDir = mkdtempSync(join(tmpdir(), "gt-suggest-"));
 const wrEnv = { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" };
 const mig = spawnSync(process.execPath, [WRANGLER, "d1", "migrations", "apply", "guerillatype", "--local", "--persist-to", stateDir],
-  { cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: wrEnv });
+  { cwd: join(ROOT, "workers", "api"), encoding: "utf8", maxBuffer: 256 * 1024 * 1024, env: wrEnv });
 if (mig.status !== 0) die("Could not apply the local D1 migrations:\n" + (mig.stdout || "") + (mig.stderr || ""));
 let apiLog = "";
 const api = spawn(process.execPath, [
@@ -264,7 +264,9 @@ const surfaceText = (page) => page.$$eval("#tt-text .tt-char", (els) => els.map(
 async function typeSurface(p) {
   await p.click(".tt-stage").catch(() => {});
   const t = await surfaceText(p);
-  for (const ch of t) await p.keyboard.type(ch, { delay: 80 + Math.floor(Math.random() * 60) });
+  /* Gaps spread as a hand's do: since release 246 the Worker refuses a
+     run whose gaps all sit in a narrow band (verify.js, bot_shape). */
+  for (const ch of t) await p.keyboard.type(ch, { delay: 70 + Math.floor(Math.random() * 180) });
 }
 /* One plain test typed to the end, so the browser has a run to average. */
 async function typeTest(p) {
@@ -457,7 +459,7 @@ try {
   await pB.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
   await pB.waitForTimeout(300);
   await typeSurface(pB);
-  await pB.waitForFunction(() => /^Sent\. You /.test((document.getElementById("tt-duel-verdict") || {}).textContent || ""), null, { timeout: 15000 });
+  await pB.waitForFunction(() => /^Sent\. You /.test((document.getElementById("tt-duel-verdict") || {}).textContent || ""), null, { timeout: 15000 }).catch(() => {});
   const verdict = await pB.textContent("#tt-duel-verdict");
   chk(/^Sent\. You (beat your average by \d+%|were \d+% under your average|matched your average), and .+\. (You won\.|.+ won\.|Both of you .+\.)/.test(verdict), "B's line gives each share over its average, and who won", verdict);
   chk(/Your average is from runs I could not replay\. .+'s average is from runs I could not replay\.$/.test(verdict), "and says neither average is of replayed runs", verdict);

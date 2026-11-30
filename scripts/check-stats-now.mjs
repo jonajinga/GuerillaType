@@ -68,13 +68,15 @@ console.log("\n## B. The summary in words");
 
 console.log("\n## C. Progress over time");
 {
-  const weeks = progressSeries(P, "week", 99);
+  const weeks = progressSeries(P, "week", 99, NOW);
   chk(weeks.every((w) => new Date(w.key + "T12:00:00").getDay() === 1), "each week starts on a Monday", weeks.map((w) => w.key).join(" "));
   chk(weeks.reduce((n, w) => n + w.runs, 0) === 13, "every counted run is in one week, the flagged one in none");
-  const months = progressSeries(P, "month", 99);
+  const months = progressSeries(P, "month", 99, NOW);
   chk(months.length === 2 && months[0].key === "2026-10" && months[1].runs === 7, "months, oldest first", JSON.stringify(months.map((m) => [m.key, m.runs])));
   chk(months.every((m) => m.best), "a month with a new best is marked");
-  chk(progressSeries(P, "day", 3).length === 3, "at most the latest periods asked for");
+  /* Every period of the window, an empty one too (release 242). */
+  const three = progressSeries(P, "day", 3, NOW);
+  chk(three.length === 3 && three[0].key === "2026-11-11" && three[2].key === "2026-11-13" && three[2].runs === 0 && three[2].wpm == null, "the latest periods asked for, each in its place, an empty one with no speed", JSON.stringify(three.map((d) => [d.key, d.runs])));
 }
 
 console.log("\n## D. The timeline of records");

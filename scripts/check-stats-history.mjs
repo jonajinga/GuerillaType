@@ -391,7 +391,7 @@ console.log("\n## Personal bests: one per setup, by kind and length, named in wo
   chk(JSON.stringify((v.groups[1] || {}).labels) === JSON.stringify(["25 words · English 1k · punctuation · expert"]), "a word test with its extras and rule level", JSON.stringify((v.groups[1] || {}).labels));
   chk(JSON.stringify((v.groups[2] || {}).labels) === JSON.stringify(["Short quote", "Long quote"]), "quotes from short to long, with no word list", JSON.stringify((v.groups[2] || {}).labels));
   chk(JSON.stringify(timed.wpms) === JSON.stringify([88, 74, 70, 61]) && /^raw 91 wpm · consistency 80%$/.test((timed.more || [])[0] || ""), "with speed, accuracy, raw and consistency", JSON.stringify([timed.wpms, timed.more && timed.more[0]]));
-  chk(v.tiles[0] === "88" && v.tiles[1] === "0%", "the best speed tile is the counted tests' own, and the accuracy tile, an average of kept runs, does not read the old lifetime best (this profile keeps no run)", JSON.stringify(v.tiles));
+  chk(v.tiles[0] === "88" && v.tiles[1] === "None yet", "the best speed tile is the counted tests' own, and the accuracy tile, an average of kept runs, does not read the old lifetime best (this profile keeps no run)", JSON.stringify(v.tiles));
   v = await panel({ ...bests, [K("time:60", "en-1k", "-", "standard", "dvorak")]: rec(52, "2026-10-07T10:00:00.000Z") });
   chk(v.groups[0].labels.some((l) => /Dvorak$/.test(l)) && v.groups[0].labels.every((l) => / · [^·]+$/.test(l)), "with bests on two keyboard layouts, each names its layout", JSON.stringify(v.groups[0].labels));
   /* A best for each quote (qid keys), under Quotes, named by its first

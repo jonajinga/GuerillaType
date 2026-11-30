@@ -1,7 +1,7 @@
 /* The "Level and XP" section of /stats/ (engine/skill.js).
 
    What it says, top to bottom: the level of the track used most lately
-   and its effective speed, how far to the next level, the XP and its
+   and its measured speed, how far to the next level, the XP and its
    four parts, when it was last measured; what changed in the last
    month, hand by hand and row by row; which keys are solid and how many
    words of each list typed on the track lately are mastered, at the
@@ -98,7 +98,7 @@ export function skillLines(profile, { ref = null, words = new Map(), listName = 
     level: cur.l,
     xp: cur.x,
     wpm: cur.w,
-    line: `${effSpeed(cur.w, unit)} effective speed on everyday ${languageName(lang)}, mistakes included, on ${trackLabel(tid)}. Level ${fmt(cur.l)} is ${bandWords(cur.l, unit)}; ${toNext(cur.l, cur.w, unit)}.`,
+    line: `${effSpeed(cur.w, unit)} measured speed on everyday ${languageName(lang)}, mistakes included, on ${trackLabel(tid)}. Level ${fmt(cur.l)} is ${bandWords(cur.l, unit)}; ${toNext(cur.l, cur.w, unit)}.`,
     sub: `${fmt(cur.x)} XP: ${fmt(cur.p[0])} for speed, ${fmt(cur.p[1])} for keys, ${fmt(cur.p[2])} for words, ${fmt(cur.p[3])} for consistency. ${lastMeasured(cur.at, now)}`,
     changes: null,
     mastery: null,

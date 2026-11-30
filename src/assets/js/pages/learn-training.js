@@ -94,7 +94,7 @@ async function drawMap() {
      "Next letter in about 3 lessons.", once five lessons since the last
      letter opened give a rise to go on. */
   const est = next && Letters.keyStage(next) === "letters" ? nextLetterLine(lessonsToNextLetter(rec && rec.r)) : "";
-  status.textContent = `${lead}${open.length} of ${rows.length} ${many} unlocked${focus ? `; the focus ${one} is ${iso(focus.ch)}` : ""}. ${next ? `${iso(next)} unlocks when every unlocked ${one} reaches ${sp(target.wpm)} at ${target.acc}% accuracy.` : `Every ${one} is unlocked.`}${est ? ` ${est}` : ""} A lesson lasts ${len}.${switched}`;
+  status.textContent = `${lead}${open.length} of ${rows.length} ${many} unlocked${focus ? `; the focus ${one} is ${iso(focus.ch)}` : ""}. ${next ? `${iso(next)} unlocks when the newest unlocked ${one} reaches ${sp(target.wpm)} and every unlocked ${one} ${target.acc}% accuracy.` : `Every ${one} is unlocked.`}${est ? ` ${est}` : ""} A lesson lasts ${len}.${switched}`;
 }
 
 function languageName(lang) {

@@ -72,7 +72,7 @@ const chk = (ok, name, extra = "") => {
   ok ? pass++ : fail++;
 };
 process.on("uncaughtException", (err) => {
-  console.log(`  FAIL  uncaught error — ${err && err.message ? String(err.message).split("\n")[0] : err}`);
+  console.log(`  FAIL  uncaught error — ${err && err.message ? String(err.message).split("\n").slice(0, 4).join(" | ") : err}`);
   console.log(`\nRUN ABORTED — the counts below are partial.\n${pass} passed, ${fail + 1} failed`);
   process.exit(1);
 });
@@ -471,6 +471,12 @@ console.log("\nM. custom text word tests");
   chk(r.filter === "a e a e" && r.none === 0, "M. filter: only matching words are used", r.filter);
   chk(typeof r.bad === "string" && /not a valid regular expression/.test(r.bad), "M. an invalid pattern is reported, not thrown", String(r.bad));
 }
+/* Since release 191 a first visit to Your texts stores nothing, so the
+   form is tried on a text saved here. */
+await page.evaluate(async () => {
+  const ct = await import("/assets/js/engine/custom-text.js");
+  await ct.saveText({ title: "Word test", raw: "The quick brown fox jumps over the lazy dog. A small cat naps while every eager otter swims under seven bridges. Many happy rabbits gather fresh clover beside quiet water, and later they rest." });
+});
 await page.goto(BASE + "/custom/");
 {
   await seen('[data-action="play"]', { timeout: 15000 });

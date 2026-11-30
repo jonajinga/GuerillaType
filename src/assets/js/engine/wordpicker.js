@@ -12,12 +12,15 @@
    Same weak() scores underneath either way. */
 import { scoreWord, scoreInKeySet } from "./adaptive.js";
 import { sampleN, shuffle, weightedChooser } from "../util/rng.js";
+import { listKeys } from "./weak-keys.js";
 
 const POOL_SIZE = 500;
 
 export function buildPicker(words, model, opts = {}) {
   if (opts.allowed) return keySetPicker(words, model, opts.allowed);
-  const weakChars = model.weakChars(15);
+  /* Only the keys these words can give (engine/weak-keys.js): a weak
+     key the list never holds would leave the picker with nothing. */
+  const weakChars = model.weakChars(15, listKeys(words));
   const weakBigrams = model.weakBigrams(30);
   const weakMap = new Map(weakChars);
   const weakBgMap = new Map(weakBigrams);

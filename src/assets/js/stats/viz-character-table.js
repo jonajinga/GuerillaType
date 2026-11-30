@@ -4,6 +4,8 @@
    error %, avg ms, last error time. Click any column header to sort by
    that column; click again to reverse. */
 
+import { shiftOf } from "./key-numbers.js";
+
 const SORTS = {
   char:    (a, b) => a.ch.localeCompare(b.ch),
   samples: (a, b) => b.n - a.n,
@@ -60,7 +62,7 @@ export function renderCharacterTable(host, keys) {
     if (!sortDesc) sorted.reverse();
     tbody.innerHTML = sorted.map((r) => `
       <tr>
-        <td class="char-table__char">${escapeHtml(r.ch === " " ? "␣" : r.ch)}</td>
+        <td class="char-table__char">${r.ch !== " " && shiftOf(r.ch) ? `<span class="key-shift__mod">Shift</span> ` : ""}${escapeHtml(r.ch === " " ? "␣" : r.ch)}</td>
         <td class="num tabular">${r.n.toLocaleString()}</td>
         <td class="num tabular">${r.errors.toLocaleString()}</td>
         <td class="num tabular">${(r.errRate * 100).toFixed(1)}%</td>

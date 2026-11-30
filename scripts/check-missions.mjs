@@ -267,13 +267,13 @@ console.log("\n## C. The field report");
   const text = F.reportText(r);
   chk(r && r.id === "fr-2026-11-16" && r.kind === "field_report" && r.at === new Date(2026, 10, 23).toISOString(), "one report for the week, dated the Monday after", r && r.at);
   chk(r.title === "Field report: the week of November 16" && r.lead === "Briefing for November 16 to 22.", "its title and its lead, as a briefing", `${r.title} | ${r.lead}`);
-  chk(r.body[0] === "You typed for one hour and 45 minutes on five days: 20 runs and three rounds of games.", "what you typed: time, days, runs and rounds", r.body[0]);
+  chk(r.body[0] === "You typed for one hour and 40 minutes on five days: 20 runs and three rounds of games.", "what you typed: the time typed without the games' (release 243), days, runs and rounds", r.body[0]);
   chk(r.body[1] === "Your best run was 37 wpm at 95% accuracy, a quote, on Friday.", "the best run, leaving out the flagged one", r.body[1]);
-  chk(r.body[2] === "You rose from Lookout to Scout. Courier begins at 40 wpm. Your measured speed is 36 wpm.", "the rank's progress and where the next begins", r.body[2]);
+  chk(r.body[2] === "You rose from Lookout to Scout. Courier begins at 40 wpm. Your measured speed is 36.0 wpm.", "the rank's progress and where the next begins, the speed never rounded up (release 243)", r.body[2]);
   chk(r.key && r.key.k === "j" && r.key.acc === 85 && /One key to work on: j, typed right 85% of the time\./.test(text), "one key to work on, never the space bar", JSON.stringify(r.key));
   chk(!DASH.test(text) && !/undefined|NaN|null/.test(text), "no dash, and nothing missing", text);
   chk(F.fieldReport(prof, iso(add(mon, -7)), { now }) === null, "no report for a week with nothing typed");
-  const cpm = F.fieldReport(prof, iso(mon), { now, speed: (w) => `${Math.round(w * 5)} cpm` });
+  const cpm = F.fieldReport(prof, iso(mon), { now, unit: "cpm", speed: (w) => `${Math.round(w * 5)} cpm` });
   chk(/Courier begins at 200 cpm/.test(cpm.body[2]) && /185 cpm/.test(cpm.body[1]), "every speed in the person's unit");
   const listed = F.fieldReports(prof, { now });
   chk(listed.length === 1 && listed[0].week === "2026-11-16", "the Field Post shows the finished weeks with typing, within 30 days", listed.map((x) => x.week).join(","));
@@ -829,7 +829,7 @@ if (B && built) {
         const img = el.querySelector('svg[role="img"]');
         return { text: el.textContent.replace(/\s+/g, " ").trim(), name: img && img.getAttribute("aria-label"), word: /GuerillaCoin/.test(el.textContent), one: el.getBoundingClientRect().height < 40 };
       });
-      chk(coin && coin.drop || coin && /^\+[\d,]+ for (today's mission|this week's (mission|campaign))( and (an achievement|[\d,]+ achievements))?$/.test(coin.text) && coin.name === "GuerillaCoin" && !coin.word && coin.one,
+      chk(coin && coin.drop || coin && /^\+[\d,]+ for ((today's|this week's|this month's|this year's)( and (this week's|this month's|this year's))? missions?|this week's campaign|an achievement|[\d,]+ achievements)((, | and |, and )(this week's campaign|an achievement|[\d,]+ achievements))*$/.test(coin.text) && coin.name === "GuerillaCoin" && !coin.word && coin.one,
         `the card (task ${t.t} ${n}): the coin line, with the drawing named GuerillaCoin and no word`, JSON.stringify(coin));
       await shot(p, `results-card-390-light${API ? "" : "-no-accounts"}`);
       if (SHOTS) {

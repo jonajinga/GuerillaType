@@ -1,4 +1,5 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
+import { reviewCount } from "../lb/review.js";
 import { authenticate, requireUser } from "../auth/session.js";
 import { clientKey } from "../auth/routes.js";
 import { escapeHtml, sendMail } from "../auth/email.js";
@@ -524,7 +525,10 @@ export const isOwner = (env: Env, userId: string): boolean => {
 export async function deskCount(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   await requireOwner(request, env, ctx);
   const open = await env.DB.prepare(`SELECT COUNT(*) AS n FROM messages WHERE status = 'open' AND archived_at IS NULL`).first<{ n: number }>();
-  return json({ unread: await unreadCount(env), open: open?.n ?? 0 }, request, env);
+  /* Runs to review (release 246, lb/review.ts): the desk asks for the
+     list only when this says one waits, so a desk served by an older
+     service never asks for a route that service does not have. */
+  return json({ unread: await unreadCount(env), open: open?.n ?? 0, review: await reviewCount(env) }, request, env);
 }
 
 /* POST /desk/messages/:id/archive -> { message }: out of the lists, into

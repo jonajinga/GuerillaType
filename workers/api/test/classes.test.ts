@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { runSweep } from "../src/sweep.js";
 import { weekOf } from "../src/social/groups.js";
 import { anonHeaders, call, clearAll, signIn } from "./social-helpers.js";
+import { STAGES } from "../../../src/assets/js/engine/course.js";
 
 /* Classes (release 75; plans/boards.md, "School features", S.2 A to
    S.6 A; src/social/classes.ts). A teacher's account makes a class after
@@ -170,7 +171,7 @@ describe("the work (S.5 A)", () => {
     const c = await makeClass(t);
     const { body: a } = await joinClass(c.code);
     const { body: b } = await joinClass(c.code);
-    for (const bad of [{ kind: "stage", stage: 0 }, { kind: "stage", stage: 29 }, { kind: "test", mode: "time", n: 45 }, { kind: "book" }, { kind: "training", extra: 1 }]) {
+    for (const bad of [{ kind: "stage", stage: 0 }, { kind: "stage", stage: STAGES.length + 1 }, { kind: "test", mode: "time", n: 45 }, { kind: "book" }, { kind: "training", extra: 1 }]) {
       expect((await call("PUT", `/classes/${c.id}/work`, t.h, { work: bad })).status).toBe(422);
     }
     for (const ok of [{ kind: "training" }, { kind: "adaptive" }, { kind: "test", mode: "words", n: 25 }]) {

@@ -414,16 +414,19 @@ export function ledgerOf(profile, now = new Date()) {
 }
 
 /* What one run added to the purse (release 201): `before` and `after`
-   are ledgerOf's answers on either side of the run. Returns { n, reason }
-   or null for a run that earned nothing. Several at once add up, and the
-   reason is the first of them: a daily mission, then a weekly one, a
-   monthly one, an annual one, the week's campaign, a drop; achievements
-   are named beside a mission, or alone. `drop` is what came from a
-   drop and `rest` ({ n, reason } or null) everything else. */
-const COIN_REASONS = Object.freeze({
-  daily: "for today's mission", weekly: "for this week's mission", monthly: "for this month's mission",
-  annual: "for this year's mission", campaign: "for this week's campaign", drop: "from a drop",
-});
+   are ledgerOf's answers on either side of the run. Returns
+   { n, reason, drop, rest }, or null for a run that earned nothing.
+   Several at once add up. The reason names every kind that paid
+   (release 243), in this order: the missions (today's, this week's,
+   this month's, this year's), the week's campaign, the achievements, a
+   drop: "+60 for today's and this week's missions", "+17 from a drop".
+   `drop` is what came from a drop and `rest` ({ n, reason } or null)
+   everything else, with a reason that names the kinds other than the
+   drop (release 229): the card shows a drop's coins rising out of its
+   crate, without words, and the rest on the coin line. The amounts are
+   the coins themselves, from REWARDS and the drop. */
+const MISSION_WHOSE = Object.freeze({ daily: "today's", weekly: "this week's", monthly: "this month's", annual: "this year's" });
+const listWords = (xs) => (xs.length <= 2 ? xs.join(" and ") : `${xs.slice(0, -1).join(", ")}, and ${xs[xs.length - 1]}`);
 export function coinsEarned(before, after) {
   if (!before || !after) return null;
   const had = new Set(before.earned.map((e) => e.id));
@@ -432,22 +435,19 @@ export function coinsEarned(before, after) {
   const dropped = after.drops.filter((d) => !hadDrop.has(d.day));
   const n = gained.reduce((a, e) => a + e.coins, 0) + dropped.reduce((a, d) => a + d.coins, 0);
   if (!(n > 0)) return null;
-  const order = ["daily", "weekly", "monthly", "annual", "campaign"];
-  /* Achievements pay too (release 206): named on their own, or after the
-     mission they came with, so the line never credits a mission with an
-     achievement's coins (a first count pays every one earned before). */
+  const parts = [];
+  const whose = Object.keys(MISSION_WHOSE).filter((k) => gained.some((e) => e.kind === k)).map((k) => MISSION_WHOSE[k]);
+  if (whose.length) parts.push(`${listWords(whose)} ${whose.length === 1 ? "mission" : "missions"}`);
+  if (gained.some((e) => e.kind === "campaign")) parts.push("this week's campaign");
+  /* Achievements pay too (release 206), named as one kind. */
   const ach = gained.filter((e) => e.kind === "achievement").length;
-  const achWords = ach === 1 ? "an achievement" : `${ach.toLocaleString("en-US")} achievements`;
-  const kind = order.find((k) => gained.some((e) => e.kind === k)) || (ach ? "" : "drop");
-  /* What came from a drop, and the rest with its own reason (release
-     229): the card shows a drop's coins rising out of its crate, and
-     the rest, if any, on the coin line. */
+  if (ach) parts.push(ach === 1 ? "an achievement" : `${ach.toLocaleString("en-US")} achievements`);
   const drop = dropped.reduce((a, d) => a + d.coins, 0);
   const restN = n - drop;
-  const mission = order.find((k) => gained.some((e) => e.kind === k));
-  const rest = restN > 0 ? { n: restN, reason: mission ? (ach ? `${COIN_REASONS[mission]} and ${achWords}` : COIN_REASONS[mission]) : `for ${achWords}` } : null;
-  if (!kind) return { n, reason: `for ${achWords}`, drop, rest };
-  return { n, reason: ach ? `${COIN_REASONS[kind]} and ${achWords}` : COIN_REASONS[kind], drop, rest };
+  const rest = restN > 0 && parts.length ? { n: restN, reason: `for ${listWords(parts)}` } : null;
+  const all = drop > 0 ? [...parts, "a drop"] : parts;
+  const reason = !all.length ? "" : all.length === 1 && drop > 0 ? "from a drop" : `for ${listWords(all)}`;
+  return { n, reason, drop, rest };
 }
 
 export const owns = (profile, id) => heldOf(depotOf(profile), featsEarned(profile)).has(id);
@@ -681,11 +681,14 @@ export function mergeDepot(a, b) {
       const t = typeof at === "string" ? at : "";
       if (!(id in out.swaps) || (t && (!out.swaps[id] || t < out.swaps[id]))) out.swaps[id] = t;
     }
+    /* One drop a day. Two devices that each found one keep the larger
+       (release 243), so a balance shown is never lowered by a sync; a
+       tie keeps the earlier time. */
     for (const [day, r] of Object.entries(src.drops)) {
       const cur = out.drops[day];
       const at = typeof obj(r).at === "string" ? r.at : "";
       const n = Math.round(Number(obj(r).n)) || 0;
-      if (!cur || at < cur.at || (at === cur.at && n < cur.n)) out.drops[day] = { n, at };
+      if (!cur || n > cur.n || (n === cur.n && at < cur.at)) out.drops[day] = { n, at };
     }
   }
   return out;

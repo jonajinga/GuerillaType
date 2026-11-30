@@ -114,14 +114,16 @@ console.log("\n## B. The account service");
   const duels = read("workers/api/src/social/duels.ts");
   const races = read("workers/api/src/social/group-races.ts");
   const sub = routes.slice(routes.indexOf("export async function submit"), routes.indexOf("async function rankOf"));
-  const at = sub.indexOf("await recordTeamRun(env, user.id, v.correctChars, now)");
-  chk(at > sub.indexOf('return refuse("too_quick"') && at > sub.indexOf("return refuse(\"mismatch\"") && /if \(v\.flags\.length\) return refuse/.test(sub),
+const applyFn = routes.slice(routes.indexOf("export async function applyRun"), routes.indexOf("async function rankOf"));
+  const subOnly = sub.slice(0, sub.indexOf("export interface AcceptedRun"));
+  const afterRefusals = (s) => { const at = s.indexOf("await applyRun(env, user.id, run,"); return at > s.indexOf('return refuse("too_quick"') && at > s.indexOf('return refuse("copied"') && at > s.indexOf('return refuse("mismatch"') && /if \(v\.flags\.length\) return refuse/.test(s) && /correct: v\.correctChars/.test(s); };
+  chk(afterRefusals(subOnly) && applyFn.includes("await recordTeamRun(env, userId, r.correct, now)"),
     "a ranked run counts only after every refusal, by the replay's own characters");
   chk(!/recordTeamRun\([^)]*claimed/.test(routes + duels + races), "never by a number the browser claims");
   const dRun = duels.slice(duels.indexOf("export async function run"));
-  chk(/const \{ wpm, acc, (?:ms, )?correctChars \} = checkedRun\(/.test(dRun) && dRun.indexOf("await recordTeamRun(env, user.id, correctChars)") > dRun.indexOf("checkedRun("), "a duel's run counts by the Worker's replay");
+  chk(/const \{ wpm, acc, (?:ms, )?correctChars(?:, entries)? \} = checkedRun\(/.test(dRun) && dRun.indexOf("await recordTeamRun(env, user.id, correctChars)") > dRun.indexOf("checkedRun("), "a duel's run counts by the Worker's replay");
   const rRun = races.slice(races.indexOf("export async function run"));
-  chk(/const \{ wpm, acc, (?:ms, )?correctChars \} = checkedRun\(/.test(rRun) && rRun.indexOf("await recordTeamRun(env, user.id, correctChars)") > rRun.indexOf("checkedRun("), "a group race's run counts by the Worker's replay");
+  chk(/const \{ wpm, acc, (?:ms, )?correctChars(?:, entries)? \} = checkedRun\(/.test(rRun) && rRun.indexOf("await recordTeamRun(env, user.id, correctChars)") > rRun.indexOf("checkedRun("), "a group race's run counts by the Worker's replay");
   chk(/correctChars: v\.correctChars/.test(read("workers/api/src/social/replay.ts")), "the replay gives its characters typed correctly");
   chk(/FROM team_members WHERE user_id = \?1 AND team IS NOT NULL/.test(teams), "a run counts only for someone on a team, under that team");
   chk(/SELECT team, SUM\(chars\) AS chars, COUNT\(DISTINCT user_id\) AS typists\s+FROM team_typing WHERE week = \? AND chars > 0 GROUP BY team/.test(teams) && /return rankTeams\(/.test(teams),

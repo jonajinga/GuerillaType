@@ -120,7 +120,9 @@ async function typeThrough(id) {
       .join(""));
   await p.click("#tt-stage").catch(() => {});
   await p.focus("#tt-input").catch(() => {});
-  await p.keyboard.type(target, { delay: 6 });
+  /* About 150 wpm: a run over FLAG_WPM (285, engine/limits.js) is
+     flagged and sets no lesson best (release 243). */
+  await p.keyboard.type(target, { delay: 70 });
   await p.waitForFunction((n) => {
     try {
       const list = JSON.parse(localStorage.getItem("tt:profiles") || "[]");

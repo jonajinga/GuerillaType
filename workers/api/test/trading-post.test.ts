@@ -133,6 +133,24 @@ describe("the one import", () => {
     expect(twice.coins).toBe(52);
   });
 
+  it("a day's drop is the larger of those reported, topped up once (release 243)", async () => {
+    const a = await signIn();
+    await start(a, { earned: dailies(3) });
+    expect(await coins(a)).toBe(30);
+    // Device B's 7 reaches the service first, then device A's 20 for the same day.
+    const b = await (await call("POST", "/trade/earn", a.h, { drops: { [day(0)]: { n: 7 } } })).json<any>();
+    expect(b.credited).toBe(7);
+    const up = await (await call("POST", "/trade/earn", a.h, { drops: { [day(0)]: { n: 20 } } })).json<any>();
+    expect(up.credited).toBe(13);
+    expect(up.coins).toBe(50);
+    // Reported again, or smaller, it changes nothing; past the largest drop it is refused.
+    for (const n of [20, 7, 900]) {
+      const again = await (await call("POST", "/trade/earn", a.h, { drops: { [day(0)]: { n } } })).json<any>();
+      expect(again.credited).toBe(0);
+      expect(again.coins).toBe(50);
+    }
+  });
+
   it("a purchase is checked: on sale, the coins there, bought once", async () => {
     const a = await signIn();
     await start(a, { earned: dailies(6) });
@@ -170,8 +188,18 @@ describe("a fair trade", () => {
     expect(typeof after.traded).toBe("string");
     expect(await holdings(a)).toEqual(["head-cap"]);
     expect(await holdings(b)).toEqual(["frame-rope", "neck-tags"]);
-    expect(await coins(a)).toBe(100 + 30);
+    /* The coins leave B at once and reach A three days later (release 246). */
+    expect(await coins(a)).toBe(100);
     expect(await coins(b)).toBe(150 - 30);
+    const waiting = await view(a);
+    expect(waiting.coins).toBe(100);
+    expect(waiting.holdDays).toBe(3);
+    expect(waiting.arriving).toEqual([{ coins: 30, due: expect.any(String), trade: after.traded }]);
+    expect(Date.parse(waiting.arriving[0].due) - Date.now()).toBeGreaterThan(3 * 86_400_000 - 60_000);
+    await env.DB.prepare("UPDATE trade_arrivals SET due = ? WHERE user_id = ?").bind(new Date(Date.now() - 1000).toISOString(), a.u.id).run();
+    expect((await view(a)).coins).toBe(100 + 30);
+    expect(await coins(a)).toBe(100 + 30);
+    expect((await view(a)).arriving).toEqual([]);
     expect(after.trades[0]).toMatchObject({ in: ["frame-rope"], out: [], coins: -30, handle: a.u.handle });
     expect((await view(a)).trades[0]).toMatchObject({ in: [], out: ["frame-rope"], coins: 30, handle: b.u.handle });
     expect(await dispatches(a)).toEqual(["done"]);
@@ -208,7 +236,8 @@ describe("a fair trade", () => {
     expect(await holdings(a)).toEqual(["frame-rope"]);
     expect(await holdings(b)).toEqual(["head-cap", "neck-tags"]);
     expect(await coins(b)).toBe(150 - 40);
-    expect(await coins(a)).toBe(100 + 40);
+    expect(await coins(a)).toBe(100);
+    expect((await view(a)).arriving.map((x: any) => x.coins)).toEqual([40]);
     expect(await dispatches(a)).toEqual(["offer", "done"]);
   });
 

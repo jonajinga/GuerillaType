@@ -293,7 +293,7 @@ const stateDir = mkdtempSync(join(tmpdir(), "gt-messages-"));
 const wrEnv = { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" };
 const OWNER_ID = "gate-owner-account-0001";
 const OWNER_EMAIL = "desk-owner@example.com";
-const wr = (...a) => spawnSync(process.execPath, [WRANGLER, ...a], { cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: wrEnv });
+const wr = (...a) => spawnSync(process.execPath, [WRANGLER, ...a], { cwd: join(ROOT, "workers", "api"), encoding: "utf8", maxBuffer: 256 * 1024 * 1024, env: wrEnv });
 const mig = wr("d1", "migrations", "apply", "guerillatype", "--local", "--persist-to", stateDir);
 if (mig.status !== 0) die("Could not apply the local D1 migrations:\n" + (mig.stdout || "") + (mig.stderr || ""));
 /* The owner: an account made here, whose id is the Worker's OWNER_ACCOUNT.
@@ -347,10 +347,11 @@ const apiCall = (p, method, path, body) => p.evaluate(async ([apiBase, m, pth, b
   const r = await fetch(apiBase + pth, { method: m, credentials: "include", headers: b ? { "Content-Type": "application/json" } : {}, body: b ? JSON.stringify(b) : undefined });
   return { status: r.status, body: await r.json().catch(() => null) };
 }, [API, method, path, body]);
-async function openDesk(p, hash = "") {
+/* The desk opens on Today; the messages' list is #messages. */
+async function openDesk(p, hash = "#messages") {
   await p.goto(BASE + "/desk/" + hash, { waitUntil: "load" });
   /* From the desk itself only the address's # changes: wait for that message, not the one on screen. */
-  await p.waitForFunction((h) => (h ? !document.getElementById("desk-thread").hidden && document.getElementById("desk-thread").dataset.id === h.slice(1) : !document.getElementById("desk-list-view").hidden)
+  await p.waitForFunction((h) => (h && h !== "#messages" ? !document.getElementById("desk-thread").hidden && document.getElementById("desk-thread").dataset.id === h.slice(1) : !document.getElementById("desk-list-view").hidden)
     || !document.getElementById("desk-other").hidden || !document.getElementById("desk-out").hidden, hash, { timeout: 15000 });
 }
 

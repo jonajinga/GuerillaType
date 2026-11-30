@@ -99,8 +99,8 @@ console.log("## A. The shared rules");
 {
   chk(normalizeCode("qtr 4827") === "QTR-4827" && normalizeCode("QTR4827") === "QTR-4827" && normalizeCode(" qtr-4827 ") === "QTR-4827", "a code as typed becomes QTR-4827");
   chk(normalizeCode("QIR-4827") === null && normalizeCode("QTR-4807") === null && normalizeCode("QTR-482") === null && normalizeCode(null) === null, "a code with a letter or digit it cannot hold is none");
-  chk(J(checkWork({ kind: "stage", stage: 1 })) === J({ kind: "stage", stage: 1 }) && checkWork({ kind: "stage", stage: 29 }) === null && checkWork({ kind: "stage", stage: 0 }) === null,
-    "the work may be a stage of the course's 28");
+  chk(J(checkWork({ kind: "stage", stage: 1 })) === J({ kind: "stage", stage: 1 }) && J(checkWork({ kind: "stage", stage: 29 })) === J({ kind: "stage", stage: 29 }) && checkWork({ kind: "stage", stage: 30 }) === null && checkWork({ kind: "stage", stage: 0 }) === null,
+    "the work may be a stage of the course's 29 (by its permanent place, release 247)");
   chk(J(checkWork({ kind: "test", mode: "time", n: 60 })) === J({ kind: "test", mode: "time", n: 60 }) && checkWork({ kind: "test", mode: "time", n: 45 }) === null && checkWork({ kind: "test", mode: "quote", n: 1 }) === null,
     "a test of the site's own lengths");
   chk(J(checkWork({ kind: "training" })) === J({ kind: "training" }) && J(checkWork({ kind: "adaptive" })) === J({ kind: "adaptive" }) && checkWork({ kind: "training", extra: 1 }) === null && checkWork({ kind: "book" }) === null,
@@ -115,7 +115,7 @@ console.log("## A. The shared rules");
     "a test by one run of it since the work was set");
   chk(!workDone({ kind: "training" }, set, p) && workDone({ kind: "training" }, set, profile({ sessions: [{ at: iso(Date.UTC(2026, 9, 2)), mode: "letters" }] }))
     && workDone({ kind: "adaptive" }, set, profile({ sessions: [{ at: iso(Date.UTC(2026, 9, 2)), mode: "adaptive" }] })), "Training and adaptive practice by one run");
-  chk(workHref({ kind: "stage", stage: 1 }, p) === "/practice/?lesson=4" && workHref({ kind: "test", mode: "words", n: 25 }) === "/practice/?mode=words&words=25"
+  chk(workHref({ kind: "stage", stage: 1 }, p) === `/practice/?lesson=${stageLessons(1).find((id) => !(p.lessonBests || {})[id])}` && workHref({ kind: "test", mode: "words", n: 25 }) === "/practice/?mode=words&words=25"
     && workHref({ kind: "test", mode: "time", n: 60 }) === "/practice/?mode=time&duration=60" && workHref({ kind: "training" }) === "/practice/?mode=letters" && workHref({ kind: "adaptive" }) === "/practice/?mode=adaptive",
     "Start it goes to the stage's first lesson not passed, the test, Training or adaptive practice");
   const s = buildSummary(p, { id: "w".repeat(16), at: set, work: { kind: "test", mode: "time", n: 30 } });

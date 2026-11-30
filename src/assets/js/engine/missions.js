@@ -154,7 +154,7 @@ export function daysFrom(from, to) {
      minutes   minutes of typing, the games' typing time included
      runs      runs finished, the games' rounds included
      words     words typed (five characters to a word)
-     days      days with a run or a round
+     days      days with a run (a day of games alone is not one)
      games     rounds of the games
      mode      runs of one kind (`mode`), at `acc` percent or better if given
      acc       runs of any kind at `acc` percent accuracy or better
@@ -175,7 +175,8 @@ export function daysFrom(from, to) {
      lastacc   runs at last week's accuracy or better (the middle of last
                week's runs, at most LASTACC_MAX); at LASTACC_FIXED while
                last week has fewer than USUAL_MIN runs (`fallback`)
-     pb        personal bests set (profile.testBests, each with its day)
+     pb        runs that set a personal best (each day's `pbs`; before
+               release 243, profile.testBests, each with its day)
    The daily pool's tasks are counted from the runs; the monthly and
    annual pools only from each day's totals, which a profile keeps for
    every day, so a long period never loses a run to the cap on runs. */
@@ -538,6 +539,9 @@ export function indexProfile(profile) {
       short: n0(b.short),
       /* Each game's rounds, from release 223 on. */
       perGame: Object.fromEntries(Object.keys(GAMES).map((g) => [g, n0(b[gameField(g)])]).filter((x) => x[1] > 0)),
+      /* The runs that set a personal best, from release 243 on (left
+         out while none did, as `short` is). */
+      pbs: n0(b.pbs),
     });
   }
   const runs = new Map();
@@ -564,7 +568,16 @@ export function indexProfile(profile) {
     const d = localDayIso(new Date(t));
     bests.set(d, (bests.get(d) || 0) + 1);
   }
-  return { days, runs, sorted, banked, swaps, bests, cache: new Map() };
+  /* The kept runs marked as a best when they were saved (a shared
+     run's `link.pb`), by day: the only such mark a run from before
+     release 243 can carry. */
+  const marked = new Map();
+  for (const s of Array.isArray(p.sessions) ? p.sessions : []) {
+    if (!counted(s) || !(s.link && (s.link.pb === 1 || s.link.pb === 2))) continue;
+    const d = localDayIso(new Date(s.at));
+    marked.set(d, (marked.get(d) || 0) + 1);
+  }
+  return { days, runs, sorted, banked, swaps, bests, marked, cache: new Map() };
 }
 
 /* Your usual speed before a day began: the median of your last
@@ -663,6 +676,27 @@ export function lastWeekAccuracy(idx, from) {
   return accs.length % 2 ? accs[m] : (accs[m - 1] + accs[m]) / 2;
 }
 
+/* The runs of a day that set a personal best: its `pbs` once the
+   recorder kept it (release 243), else the larger of its kept runs
+   marked as a best and the standing bests set on it. */
+export function bestsOn(idx, d) {
+  const b = idx.days.get(d);
+  if (b && b.pbs > 0) return b.pbs;
+  return Math.max(idx.marked ? idx.marked.get(d) || 0 : 0, idx.bests.get(d) || 0);
+}
+
+/* A day's runs that count (engine/run-counts.js), games apart: from
+   the runs themselves while the profile keeps all of that day's, else
+   the day's runs less its short ones (`short`, from release 206 on).
+   The field report counts its runs by this too (release 243). */
+export function countedRuns(idx, d) {
+  const b = idx.days.get(d);
+  if (!b) return 0;
+  const kept = idx.runs.get(d) || [];
+  if (kept.length >= b.sessions) return kept.filter((s) => s.ok).length;
+  return Math.max(0, b.sessions - b.short);
+}
+
 /* How far one task has come over a period's days up to today. */
 function countTask(task, period, idx, now) {
   const today = localDayIso(now);
@@ -680,9 +714,7 @@ function countTask(task, period, idx, now) {
     const b = idx.days.get(d);
     if (!b) return 0;
     if (!fair) return b.runs;
-    const kept = idx.runs.get(d) || [];
-    if (kept.length >= b.sessions) return kept.filter((s) => s.ok).length + b.games;
-    return Math.max(0, b.sessions - b.short) + b.games;
+    return countedRuns(idx, d) + b.games;
   };
   switch (task.t) {
     case "minutes": return { count: sum((b) => b.minutes) };
@@ -690,12 +722,19 @@ function countTask(task, period, idx, now) {
     case "words": return { count: sum((b) => b.words) };
     case "games": return { count: sum((b) => b.games) };
     case "ranked": return { count: sum((b) => b.ranked) };
-    case "days": return { count: days.filter((d) => idx.days.has(d) && idx.days.get(d).runs > 0).length };
+    /* A day of practice is a day with a run, as the streak, the
+       achievements and Quarters have it: a day of games alone is not
+       one (release 243). */
+    case "days": return { count: days.filter((d) => idx.days.has(d) && idx.days.get(d).sessions > 0).length };
     case "mode": return { count: runsIn().filter((s) => s.mode === task.mode && (!task.acc || s.acc >= task.acc)).length };
     case "acc": return { count: runsIn().filter((s) => s.acc >= task.acc).length };
+    /* With fewer than USUAL_MIN runs before the period there is no
+       usual speed yet: any run counts, and the task says so, as `weak`
+       does (release 243). */
     case "usual": {
       const usual = usualSpeed(idx, period.from);
-      return { count: runsIn().filter((s) => usual == null || s.wpm >= usual).length, usual };
+      if (usual == null) return { count: runsIn().length, usual, fallback: { t: "runs", n: task.n }, note: `Your usual speed shows after ${num(USUAL_MIN)} runs, so any run counts for now.` };
+      return { count: runsIn().filter((s) => s.wpm >= usual).length, usual };
     }
     case "kinds": {
       const kinds = new Set(runsIn().map((s) => s.mode).filter(Boolean));
@@ -712,7 +751,11 @@ function countTask(task, period, idx, now) {
       for (const d of days) for (const g of Object.keys((idx.days.get(d) || { perGame: {} }).perGame)) games.add(g);
       return { count: games.size, games: [...games] };
     }
-    case "pb": return { count: days.reduce((a, d) => a + (idx.bests.get(d) || 0), 0) };
+    /* Each run that set a best (the day's `pbs`, release 243), so three
+       bests on one setup are three. A day from before has no `pbs`:
+       its kept runs marked as a best, or else the standing bests set
+       on it (profile.testBests), as it was counted until then. */
+    case "pb": return { count: days.reduce((a, d) => a + bestsOn(idx, d), 0) };
     /* Your weak keys are known from your runs: with fewer than
        USUAL_MIN before the period began, any run counts, and the task
        says so (`fallback`). Read from the runs before the period, so the

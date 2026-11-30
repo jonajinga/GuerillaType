@@ -390,7 +390,7 @@ html[data-zen] .reader__wiki .reader__wiki-newer{display:none}
    phone a long text's own actions and Options stand in a row under the
    text (#tt-mode-row), which goes while reading; in Zen the whole bar
    goes, so nothing sits by the way out. */
-html[data-read-mode] .test-bar :is(.test-bar__summary,.test-bar__modes,.test-bar__mode-acts,.test-bar__runs,#tt-restart,.test-bar__bg,.test-bar__sound){visibility:hidden}
+html[data-read-mode] .test-bar :is(.test-bar__summary,.test-bar__modes,.test-bar__mode-acts,.test-bar__runs,#tt-restart,.test-bar__bg,.test-bar__sound,.test-bar__pins-btn){visibility:hidden}
 html[data-read-mode] .tt-mode-row{display:none !important}
 html[data-zen][data-read-mode] .test-bar{display:none !important}
 

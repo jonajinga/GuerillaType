@@ -356,7 +356,7 @@ if (ON) {
   } else {
     const stateDir = mkdtempSync(join(tmpdir(), "gt-you-picture-"));
     const wrEnv = { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" };
-    const mig = spawnSync(process.execPath, [WRANGLER, "d1", "migrations", "apply", "guerillatype", "--local", "--persist-to", stateDir], { cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: wrEnv });
+    const mig = spawnSync(process.execPath, [WRANGLER, "d1", "migrations", "apply", "guerillatype", "--local", "--persist-to", stateDir], { cwd: join(ROOT, "workers", "api"), encoding: "utf8", maxBuffer: 256 * 1024 * 1024, env: wrEnv });
     let apiLog = "";
     const api = spawn(process.execPath, [
       WRANGLER, "dev", "--port", apiUrl.port || "80", "--persist-to", stateDir,

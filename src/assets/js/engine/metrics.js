@@ -1,4 +1,4 @@
-import { stdev, mean, clamp } from "../util/stats-math.js";
+import { consistency } from "../util/stats-math.js";
 import { sameIgnoringCase } from "./case-fold.js";
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP } from "../share/codec.js";
 import { typesAs, plainKey, baseLetter, LIBRARY_MODES } from "./plain-keys.js";
@@ -19,13 +19,9 @@ export function accuracy(correct, total) {
   if (total <= 0) return 0;
   return (correct / total) * 100;
 }
-export function consistency(perWordWpm) {
-  if (perWordWpm.length < 2) return 100;
-  const m = mean(perWordWpm);
-  if (!m) return 0;
-  const cv = (stdev(perWordWpm) / m) * 100;
-  return clamp(100 - cv, 0, 100);
-}
+/* One definition for every page (util/stats-math.js): null with fewer
+   than two finished words. */
+export { consistency };
 
 /* ── Reading a finished run back out of its keystroke log ─────────
 
@@ -55,10 +51,17 @@ export function consistency(perWordWpm) {
                may be the string "letter" as it is in a profile.
      locale    the list locale for case folding (engine/case-fold.js).
      smooth    width, in seconds, of the centred moving average over
-               the raw series. 1 (the default) leaves it alone. */
+               the raw series. 1 (the default) leaves it alone.
+     deadline  a timed test's duration in ms. A timed test ends on time
+               (release 241): the engine refuses a key at or after the
+               bell, so a key logged later than the bell (with
+               DEADLINE_SLACK for the rounding of the log's deltas) is
+               not counted, and the run's time is the duration. */
 
 /* The same set as typing-engine.js SKIP_PUNCT: the marks on a keyboard
    and the typographic forms they type (engine/plain-keys.js). */
+export const DEADLINE_SLACK = 250;
+
 const PUNCT = /[.,;:'"!?\-\u2010-\u2015\u2212\u2018\u2019\u201C\u201D\u2E3A\u2E3B]/;
 
 function flagsFrom(prefs) {
@@ -122,6 +125,24 @@ export function analyseRun(keylog, target, opts = {}) {
   let autoKeys = 0;
   let totalKeys = 0;
   let wrongKeys = 0;
+  /* Speed counts the text as it stands at the end (release 241): `net`
+     is the number of places that hold a credited character now. A
+     correct character later taken back (Backspace, Ctrl+Backspace,
+     Delete on error, Restart paragraph) takes its credit back with it,
+     so a word typed, erased and typed again counts once. Runs before
+     release 241 counted every correct keystroke (`correctKeys`, which
+     accuracy still uses) and their stored speeds are left as they were. */
+  let net = 0;
+  const put = (i, rec) => {
+    const old = typed[i];
+    if (old && old.credit) net--;
+    typed[i] = rec;
+    if (rec && rec.credit) net++;
+  };
+  const cut = (n) => {
+    for (let i = n; i < typed.length; i++) if (typed[i] && typed[i].credit) net--;
+    if (typed.length > n) typed.length = n;
+  };
   let wordStartT = 0;
   let wordStartPos = 0;
   const words = [];
@@ -147,11 +168,13 @@ export function analyseRun(keylog, target, opts = {}) {
      the final word, which has no space after it to close it. */
   let doneAt = -1;
 
+  const deadline = Number(opts.deadline) > 0 ? Number(opts.deadline) : 0;
   for (const entry of log) {
     if (!Array.isArray(entry)) continue;
     const op = entry[0];
     t += Math.max(0, Number(entry[1]) || 0);
     if (op === MARK_PAUSE) continue;
+    if (deadline && t > deadline + DEADLINE_SLACK) continue;
     if (op === MARK_END) { stoppedEarly = true; break; }
     /* A part of a long text skipped without typing (TypingEngine.skip):
        the caret moves on over it, and nothing in it is a key. Its
@@ -161,7 +184,7 @@ export function analyseRun(keylog, target, opts = {}) {
     if (op === MARK_SKIP) {
       const n = Math.max(0, Math.floor(Number(entry[2]) || 0));
       for (let s = 0; s < n && cursor < arr.length; s++) {
-        typed[cursor] = { ch: "", ok: true, skipped: true };
+        put(cursor, { ch: "", ok: true, skipped: true });
         cursor++;
       }
       wordStartPos = cursor;
@@ -172,6 +195,9 @@ export function analyseRun(keylog, target, opts = {}) {
     if (op === MARK_BACKSPACE || op === MARK_WORD_BACKSPACE) {
       lastSlip = null;
       if (cursor === 0) continue;
+      /* A backspace is no key of speed or accuracy, but it can take
+         credit back; the chart's net line must follow it down. */
+      events.push({ t, bs: true, ok: true, pos: cursor, c0: net });
       let steps = 1;
       if (op === MARK_WORD_BACKSPACE) {
         steps = 0;
@@ -180,10 +206,8 @@ export function analyseRun(keylog, target, opts = {}) {
         while (i >= 0 && arr[i] !== " ") { steps++; i--; }
         if (steps === 0) steps = 1;
       }
-      for (let s = 0; s < steps && cursor > 0; s++) {
-        cursor--;
-        typed.length = cursor;
-      }
+      for (let s = 0; s < steps && cursor > 0; s++) cursor--;
+      cut(cursor);
       /* A word taken back is not finished any more: the strip must
          not list it twice when it is typed again. "Taken back" starts
          the moment its closing space is, not when the caret gets all
@@ -215,7 +239,7 @@ export function analyseRun(keylog, target, opts = {}) {
        marked as a slip, and a key past the end of the text credits
        nothing at all. Counting "keys that were right" instead is how
        the chart's last point came to disagree with the card. */
-    const ev = { t, ok: true, pos: cursor, c0: correctKeys };
+    const ev = { t, ok: true, pos: cursor, c0: net };
     events.push(ev);
     if (expected === undefined) continue;
 
@@ -231,7 +255,7 @@ export function analyseRun(keylog, target, opts = {}) {
        engine and this walk over the same keys to hold them together. */
     if (f.skipPunctuation && PUNCT.test(expected) && ch !== expected) {
       while (cursor < arr.length && PUNCT.test(arr[cursor])) {
-        typed[cursor] = { ch: arr[cursor], ok: true };
+        put(cursor, { ch: arr[cursor], ok: true, credit: true });
         correctKeys++;
         autoKeys++;
         cursor++;
@@ -246,11 +270,11 @@ export function analyseRun(keylog, target, opts = {}) {
     if (f.spaceSkipsWords && !f.strictSpace && ch === " " && expected !== " ") {
       if (!typed[cursor]) slips.push({ pos: cursor, ch, exp: expected, t, hole: true });
       while (cursor < arr.length && arr[cursor] !== " ") {
-        if (!typed[cursor]) { typed[cursor] = { ch: "", ok: false, hole: true }; wrongKeys++; ev.ok = false; }
+        if (!typed[cursor]) { put(cursor, { ch: "", ok: false, hole: true }); wrongKeys++; ev.ok = false; }
         cursor++;
       }
       if (cursor < arr.length && arr[cursor] === " ") {
-        typed[cursor] = { ch: " ", ok: true };
+        put(cursor, { ch: " ", ok: true, credit: true });
         correctKeys++;
         closeWord(cursor, burstOf(cursor - wordStartPos + 1, t - wordStartT));
         cursor++;
@@ -266,7 +290,7 @@ export function analyseRun(keylog, target, opts = {}) {
     if (!correct && f.forgiveErrors && !(f.strictSpace && ch === " ")) {
       const next = arr[cursor + 1];
       if (next !== undefined && same(ch, next)) {
-        typed[cursor] = { ch: "", ok: false, hole: true };
+        put(cursor, { ch: "", ok: false, hole: true });
         erroredAt.add(cursor);
         wrongKeys++;
         slips.push({ pos: cursor, ch, exp: arr[cursor], t, hole: true });
@@ -288,11 +312,11 @@ export function analyseRun(keylog, target, opts = {}) {
 
     if (correct) {
       correctKeys++;
-      typed[cursor] = { ch, ok: true };
+      put(cursor, { ch, ok: true, credit: true });
     } else {
       wrongKeys++;
       erroredAt.add(cursor);
-      typed[cursor] = { ch, ok: false };
+      put(cursor, { ch, ok: false });
       lastSlip = { pos: cursor, ch, exp: expected, t };
       slips.push(lastSlip);
     }
@@ -309,11 +333,12 @@ export function analyseRun(keylog, target, opts = {}) {
   /* What each key credited (see `c0` above): the last event runs to the
      final count. */
   for (let i = 0; i < events.length; i++) {
-    events[i].credit = (i + 1 < events.length ? events[i + 1].c0 : correctKeys) - events[i].c0;
+    events[i].credit = (i + 1 < events.length ? events[i + 1].c0 : net) - events[i].c0;
   }
 
   const lastKeyAt = t;
-  const ms = Math.max(Number(opts.ms) > 0 ? Number(opts.ms) : 0, lastKeyAt);
+  const longest = Math.max(Number(opts.ms) > 0 ? Number(opts.ms) : 0, lastKeyAt);
+  const ms = deadline ? Math.min(longest, deadline) : longest;
   /* The last word. When the caret reached the end of the text, the
      word is finished: no space follows the last word of a text, but
      the engine ended the run precisely because it was complete, so it
@@ -337,10 +362,15 @@ export function analyseRun(keylog, target, opts = {}) {
     stoppedEarly,
     cursor,
     correctKeys,
+    /* The characters that stand credited at the end: what speed counts. */
+    netChars: net,
+    autoKeys,
     totalKeys,
     wrongKeys,
-    wpm: netWpm(correctKeys, ms),
-    raw: rawWpm(totalKeys, ms),
+    wpm: netWpm(net, ms),
+    /* Raw counts every key, and the marks Skip punctuation cleared for
+       one, so raw is never below speed. */
+    raw: rawWpm(totalKeys + autoKeys, ms),
     accuracy: accuracy(correctKeys - autoKeys, totalKeys),
     chars: charClasses(arr, typed, cursor),
     series: bucketSeries(events, ms, opts.smooth),
@@ -357,6 +387,7 @@ function halvesOf(events, ms) {
   const out = [0, 0, 0, 0];
   const mid = ms / 2;
   for (const e of events) {
+    if (e.bs) continue;
     const i = e.t <= mid ? 0 : 2;
     out[i]++;
     if (!e.ok) out[i + 1]++;
@@ -431,8 +462,9 @@ function bucketSeries(events, ms, smooth) {
   const okKeys = new Array(n).fill(0);
   for (const e of events) {
     const i = Math.min(n - 1, Math.floor(e.t / 1000));
-    keys[i]++;
     okKeys[i] += e.credit || 0;
+    if (e.bs) continue;
+    keys[i]++;
     if (!e.ok) errs[i]++;
   }
   const wpm = [], burst = [], ends = [];

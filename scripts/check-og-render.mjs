@@ -425,8 +425,12 @@ const keysOnly = lessons.find((l) => !l.text && l.keys);
 const lsKeys = keysOnly ? await resolveSrcNode(`ls:${keysOnly.id}`) : null;
 chk(!keysOnly || (lsKeys && lsKeys.text === `Keys: ${keysOnly.keys}`),
   "a lesson with no text falls back to its key set", keysOnly ? `lesson ${keysOnly.id}` : "none");
-const emptyish = lessons.filter((l) => !l.text && !l.keys).length;
-chk(emptyish <= 5, "at most a handful of lessons have neither text nor keys", `${emptyish} lessons`);
+const pairsOnly = lessons.find((l) => !l.text && !l.keys && Array.isArray(l.pairs) && l.pairs.length);
+const lsPairs = pairsOnly ? await resolveSrcNode(`ls:${pairsOnly.id}`) : null;
+chk(!pairsOnly || (lsPairs && lsPairs.text === `Pairs: ${pairsOnly.pairs.join(", ")}`),
+  "a pair lesson (release 247) shows its pairs", pairsOnly ? `lesson ${pairsOnly.id}` : "none");
+const emptyish = lessons.filter((l) => !l.text && !l.keys && !(Array.isArray(l.pairs) && l.pairs.length)).length;
+chk(emptyish <= 5, "at most a handful of lessons have neither text, keys nor pairs", `${emptyish} lessons`);
 
 // ── F. the generator is wired into the build ────────────────────────
 console.log("\nF. wiring");

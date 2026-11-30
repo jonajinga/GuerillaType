@@ -73,7 +73,11 @@ export function lessonText(lesson, wordlist, sourceWordlists = {}, model = null)
     return uniformText(list.length ? list : wordlist || [], TARGET_WORDS);
   }
   if (lesson.source === "punctuation" && sourceWordlists.punctuation) {
-    return uniformText(sourceWordlists.punctuation, 25);
+    /* Not the bracket entries: braces are a key of code, which the
+       course no longer teaches (release 247), and the brackets come
+       later in the course than this lesson. */
+    const marks = sourceWordlists.punctuation.filter((w) => !/[()[\]{}]/.test(w));
+    return uniformText(marks.length ? marks : sourceWordlists.punctuation, 25);
   }
   if (lesson.source === "numbers" && sourceWordlists.numbers) {
     return uniformText(sourceWordlists.numbers, 30);
@@ -81,6 +85,13 @@ export function lessonText(lesson, wordlist, sourceWordlists = {}, model = null)
   if (lesson.adaptive && !lesson.keys) {
     // Pure-adaptive lesson — caller handles via buildPicker(wordlist, model).
     return "";
+  }
+  /* A pair lesson (16 to 19): real words that hold the pairs it names,
+     each pair in turn (release 247). Until then these were random
+     strings of the pairs' letters, which drilled pairs English never
+     uses ("qk") and seldom the ones named. */
+  if (Array.isArray(lesson.pairs) && lesson.pairs.length) {
+    return pairText(lesson.pairs, wordlist, model, TARGET_WORDS);
   }
 
   const keys = lesson.keys || "";
@@ -131,6 +142,91 @@ export function lessonText(lesson, wordlist, sourceWordlists = {}, model = null)
   const need = TARGET_WORDS - filtered.length;
   const syntheticPart = synthetic(allowed, Math.max(8, need), keyMap);
   return shape(shuffle(filtered.concat(syntheticPart.split(" "))).join(" "));
+}
+
+/* The words of a list that hold one of `pairs`, two to nine letters,
+   through the word filter, in list order. */
+export function pairWords(pairs, wordlist) {
+  const ps = (pairs || []).map((p) => String(p).toLowerCase());
+  return (wordlist || []).filter((w) => {
+    const s = String(w).toLowerCase();
+    return s.length >= 2 && s.length <= 9 && /^[a-z]+$/.test(s) && ps.some((p) => s.includes(p)) && !isBlocked(s);
+  });
+}
+
+/* `n` words, the pairs taken in turn, each word one that holds its pair;
+   with a model, a pair the person gets wrong more often comes round more
+   often (AdaptiveModel.weakBigram). No word twice in a row. */
+export function pairText(pairs, wordlist, model = null, n = TARGET_WORDS) {
+  const pool = new Map(pairs.map((p) => [p, pairWords([p], wordlist)]));
+  const live = pairs.filter((p) => pool.get(p).length);
+  if (!live.length) return "";
+  const weights = live.map((p) => 1 + (model && model.weakBigram ? 6 * Math.max(0, Math.min(1, Number(model.weakBigram(p)) || 0)) : 0));
+  const choosePair = weightedChooser(live, weights);
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const p = i < live.length ? live[i] : choosePair();
+    const words = pool.get(p);
+    let w = words[Math.floor(Math.random() * words.length)];
+    for (let t = 0; t < 4 && w === out[out.length - 1]; t++) w = words[Math.floor(Math.random() * words.length)];
+    out.push(w);
+  }
+  return out.join(" ");
+}
+
+/* A review lesson (release 247): built when it is typed, from the keys
+   the course has taught up to a lesson, with more of the ones this
+   person is weakest at among them (engine/weak-keys.js). `taught` is
+   that set of keys; the words are the list's words made only of them,
+   and too few such words make way for groupings of the keys, as a small
+   lesson's are. About half the words hold one of the weakest keys. */
+export const REVIEW_WORDS = 25;
+export function reviewText(taught, wordlist, weak = [], n = REVIEW_WORDS) {
+  const set = new Set(Array.from(taught || "").map((c) => c.toLowerCase()).filter((c) => /\S/.test(c)));
+  const fits = (wordlist || []).filter((w) => {
+    const s = String(w).toLowerCase();
+    return s.length >= 2 && s.length <= 9 && [...s].every((c) => set.has(c)) && !isBlocked(s);
+  });
+  const weakSet = new Set((weak || []).filter((c) => set.has(c)));
+  if (fits.length < 30) {
+    const keys = [...set];
+    const map = new Map(keys.map((c) => [c, weakSet.has(c) ? 3 : 1]));
+    return shuffle(fits.concat(synthetic(keys, Math.max(8, n - fits.length), map).split(" "))).slice(0, n).join(" ");
+  }
+  const withWeak = fits.filter((w) => [...w].some((c) => weakSet.has(c)));
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const from = withWeak.length && i % 2 === 0 ? withWeak : fits;
+    let w = from[Math.floor(Math.random() * from.length)];
+    for (let t = 0; t < 4 && w === out[out.length - 1]; t++) w = from[Math.floor(Math.random() * from.length)];
+    out.push(w);
+  }
+  return out.join(" ");
+}
+
+/* The keys the course has taught by the end of lesson `id`, in teaching
+   order: the keys of each key-set lesson and the characters of each set
+   text, as scripts/check-lesson-keys.mjs counts them. */
+export function keysTaughtBy(id, lessons, order) {
+  const byId = new Map((lessons || []).map((l) => [l.id, l]));
+  const out = new Set();
+  for (const x of order || []) {
+    const l = byId.get(x);
+    if (l) {
+      /* Braced: without them the last `else` bound to the `if` inside
+         the loop over a set text, and every space in it taught the
+         whole alphabet. */
+      if (l.keys) {
+        for (const c of l.keys) out.add(c);
+      } else if (l.source === "literal" && l.text) {
+        for (const c of l.text) if (!/\s/.test(c)) out.add(c);
+      } else if (l.pairs || l.source) {
+        for (const c of "abcdefghijklmnopqrstuvwxyz") out.add(c);
+      }
+    }
+    if (x === Number(id)) break;
+  }
+  return out;
 }
 
 /* Identity, named so the two branches of `shape` read the same way. */

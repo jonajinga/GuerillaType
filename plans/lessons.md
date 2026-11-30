@@ -2,6 +2,36 @@
 
 The lessons should take a person who has never touch-typed to steady, accurate typing on whichever keyboard layout they use, and keep an experienced typist improving after that. At present they cannot. The path through them is broken, much of the generated text is gibberish, the rest is fixed text that can be memorized, and nothing changes for a Dvorak or Colemak typist. This plan fixes the path at once, then builds a new course beside the old lessons without breaking anyone's progress.
 
+## Release 247: teach before use, the code lessons replaced, rules by stage (November 30, 2026)
+
+The learning audit of November 30, 2026 (round 2), and the owner's decisions of the same day. Ids never move and are never reused; positions in `STAGES` never move.
+
+**Order.** A stage's ranges are taught in the order they are listed (`courseOrder`), so a stage can interleave lessons whose ids are far apart. Stage 1 now runs the single-key drills, the G and H drills and the home-row lessons together: F, J, F and J, Lesson "fj", D, K, ... The old Stage 3 (single-key drills) became **Shift and basic marks** (lessons 15, then 11 to 14) and sits before the alphabet, the numbers and every sentence, which use capitals and marks. Lessons 3 to 9 got the home row they promised: 3 `asdfghjkl;`, 4 adds e and i, 5 t and n, 6 o and r, 7 u and c; 8 and 9 are named Left hand and Right hand. The digit lessons use only digits already taught. `scripts/check-lesson-keys.mjs` holds every lesson to the keys taught before it (a set text names the keys it brings in, in `teaches`).
+
+**Code left the course.** The 95 lessons of code, markup, shell and config are in `RETIRED_LESSONS` (engine/course.js), with their titles, so a saved result still has a name, and a link to one says the lesson was retired. Their stage keeps its place in `STAGES` (index 17), filled with **Symbols in everyday writing** (ids 501 to 540, `src/_data/lesson-symbols.js`). **Reading passages** (ids 541 to 596, built by `scripts/build-lesson-passages.mjs` from the library and checked in) is a new stage at the end of `STAGES` (index 28, achievement `course-stage-29`), taught after the symbols through `SEQUENCE`. Why a sequence and not a hidden stage: no stage emptied once the owner chose to replace the code lessons, and a new stage at the end changes no saved id, while an insertion in the middle would rename every later course-stage achievement and every class's stage work. Labels are numbered by their place in `SEQUENCE`, so the stage you see as "Stage 19" is `STAGES[28]`.
+
+**Pass rule by stage.** 95% accuracy everywhere (one aim: the guide, the card and the drills agree; 90% let one key in ten be wrong, and that is practised). The speed rises and never falls:
+
+| Stages | Speed | Why |
+|---|---|---|
+| Home row | 12 wpm | The keys are new; this asks only that the fingers find them. |
+| Rows, Shift and marks | 14 | A whole hand, and Shift, are new reaches. |
+| Letters A to Z, number keys | 16 | Every key is known; the number row is the longest reach. |
+| Reaches, confusable letters | 18 | The old rule, at the point where all keys are taught. |
+| Pairs, common words, the 1000 words, phrases | 20 to 25 | Real words: the chunks speed comes from. |
+| Speed builders to everyday symbols | 28 | Held flat through capitals, punctuation, numbers and symbols, which slow everyone. |
+| Reading, prose, poetry | 30 | Real prose at a beginner's working speed. |
+| Speeches, documents | 32 | |
+| Rhythm, foreign phrases | 34 | |
+| Endurance, professional, specialized | 35 | |
+| Final mastery | 40 | The course's end: a working typist's speed. |
+
+Passes saved before stay passed: a pass is a best in `lessonBests`, which nothing removes.
+
+**Review.** After every fifth lesson, a review built when it is typed from the keys taught so far, half its words holding the person's weakest of them (`engine/weak-keys.js`). Five, because a lesson takes a minute or two: the earlier keys come back every few minutes, mixed in, not after a whole stage. A lesson missed on an earlier day and not passed since is offered first on the lessons page, marked Review; it is read from `lessonResults`, so nothing new is stored. Reviews pass no lesson and count toward no stage.
+
+**Weak keys.** One ranking (`engine/weak-keys.js`): each key's error rate drawn toward the person's own with a Beta prior worth 20 presses, ranked on errors first, then speed against the other keys of the same finger, letters, capitals, digits and symbols apart, and only keys the practice can give. Adaptive practice, Work on next and the reviews use it.
+
 ## Where things stand
 
 The survey of 15 October 2026 counted and sampled every lesson (`src/_data/lessons.js`, `lessonStages.js`, `drills.js`, `engine/lesson-text.js`).

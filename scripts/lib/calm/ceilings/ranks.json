@@ -2,11 +2,11 @@
   "page": "/ranks/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 282, "first": 9, "screens": 2.9, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 307, "first": 9, "screens": 2.2 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 283, "first": 9, "screens": 2.9, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 308, "first": 9, "screens": 2.2 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 364, "first": 10, "screens": 3.1, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 394, "first": 10, "screens": 2.3 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 365, "first": 10, "screens": 3.1, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 395, "first": 10, "screens": 2.3 }
   }
 }

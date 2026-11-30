@@ -1,6 +1,6 @@
 import { modeName } from "./mode-names.js";
-import { speedUnit, speedText, toUnit, unitValueText } from "../util/speed-unit.js";
-import { axisFloor } from "../util/number-look.js";
+import { speedUnit, speedText, toUnit, unitValueText, runWpm } from "../util/speed-unit.js";
+import { wholeAccuracy, axisFloor } from "../util/number-look.js";
 import { FLAG_WPM } from "../engine/limits.js";
 
 /* Trend line — last N sessions, plot WPM over index. The legacy
@@ -99,7 +99,7 @@ export function renderTrend(svg, sessions, opts = {}) {
   // tooltip styling matches the rest of the stats page.
   data.forEach((s, i) => {
     const c = el("circle", { cx: x(i), cy: y(v(s)), r: 2.5, fill: "currentColor", class: "chart__line" });
-    c.setAttribute("data-tip", `${speedText(s.wpm, unit)} · ${Math.round(s.acc)}% accuracy · ${modeName(s.mode)}`);
+    c.setAttribute("data-tip", `${speedText(runWpm(s, unit), unit)} · ${wholeAccuracy(s.acc)}% accuracy · ${modeName(s.mode)}`);
     svg.appendChild(c);
   });
 }

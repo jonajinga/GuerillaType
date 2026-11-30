@@ -38,7 +38,7 @@ export const trackLang = (tid, t) => {
   return p && isScript(p.script) ? SCRIPTS[p.script].lang : "en";
 };
 
-/* The band a level stands for: level 13 is 60 to 65 wpm. */
+/* The band a level stands for: level 13 is 60 up to 65 wpm. */
 export const levelBand = (level) => [(Math.max(1, level) - 1) * LEVEL_STEP, Math.max(1, level) * LEVEL_STEP];
 /* The mastery target (the owner's decision 7): the next level's floor. */
 export const masteryTarget = (level) => Math.max(1, level) * LEVEL_STEP;

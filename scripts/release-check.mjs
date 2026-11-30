@@ -305,6 +305,9 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
      the results card's who typed it and a public profile only with
      accounts. */
   "gear-room",
+  /* The numbers of progress, rewards and competition add up (release
+     243): its Ranks page half reads a page built in both. */
+  "progress-math",
   /* Wide windows (release 237): the column, the header, the
      announcement and the bar of Stats and Settings over a page share
      one pair of edges; with accounts it adds the pages only that build
@@ -312,7 +315,10 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
   "wide-alignment",
   /* Every thing quarters can hold, drawn, in its place and moving
      (release 240): the page and its stand-in service differ by build. */
-  "quarters-items"];
+  "quarters-items",
+  /* The arithmetic of Stats (release 242): the page it reads is built
+     in both, with People like you only in the one with accounts. */
+  "stats-math"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {
@@ -321,10 +327,11 @@ const NOT_RUN = {
 const NETWORK = {
   look: { url: "https://fonts.bunny.net/css?family=inter:400", host: "fonts.bunny.net", why: "it loads the optional typing fonts" },
 };
-/* The core set a --changed run always adds: the course, the screen reader
+/* The core set a --changed run always adds: the course and its keys
+   (release 247), the screen reader
    tour, the menus, the results card, the copy rules, and calm (the whole
    site held to its ceilings: plans/quiet.md). */
-const CORE = ["course", "screen-reader", "menu-coverage", "results-card", "voice", "calm"];
+const CORE = ["course", "lesson-keys", "screen-reader", "menu-coverage", "results-card", "voice", "calm"];
 
 /* ── choosing gates for --changed ─────────────────────────────────── */
 function changedFiles(ref) {

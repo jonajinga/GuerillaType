@@ -75,9 +75,9 @@ const PROFILE = {
   const y = P.totalsFor(PROFILE, "2026");
   chk(y.words === (10000 + 2500 + 5000 + 500) / 5, "the year's words are its runs' and rounds' characters over five", String(y.words));
   chk(Math.abs(y.hours - (1800000 + 600000 + 600000 + 120000) / 3600000) < 1e-9, "the year's hours add runs and rounds", String(y.hours));
-  chk(y.days === 3, "a day with only a game round is a day practiced; an empty bucket is not", String(y.days));
+  chk(y.days === 2, "a day with only a game round is not a day practiced (release 243), and an empty bucket is not", String(y.days));
   const m = P.totalsFor(PROFILE, "2026-11");
-  chk(m.words === 1100 && m.days === 2, "a month counts only its own days", JSON.stringify(m));
+  chk(m.words === 1100 && m.days === 1, "a month counts only its own days", JSON.stringify(m));
   chk(P.totalsFor(PROFILE, "2025").words === 10000, "a day of the year before is left out of this year");
   const yp = P.yearProgress(PROFILE, "2025");
   chk(yp.ladders.find((l) => l.kind === "words").next === 100000, "a ladder names its next tier");

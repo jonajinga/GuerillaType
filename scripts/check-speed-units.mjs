@@ -341,7 +341,9 @@ let sharedQuery = "";
   await p.goto(B + "/practice/?lesson=1", { waitUntil: "load" });
   await p.waitForFunction(() => /Pass at/.test((document.querySelector(".tt-lesson-rule") || document.body).textContent), null, { timeout: 10000 }).catch(() => {});
   const lessonRule = await p.evaluate(() => { const e = [...document.querySelectorAll("*")].find((x) => x.children.length === 0 && /^Pass at/.test(x.textContent.trim())); return e ? e.textContent.trim() : ""; });
-  chk(lessonRule === `Pass at ${U.speedText(18, "cps")} and 90% accuracy.`, "H. a lesson's pass mark is shown in cps", lessonRule);
+  /* Each lesson carries its own pass mark since release 247 (L.pass). */
+  const pass1 = await p.evaluate(async () => (await (await fetch("/data/lessons/1.json")).json()).pass);
+  chk(!!pass1 && lessonRule === `Pass at ${U.speedText(pass1.wpm, "cps")} and ${pass1.acc}% accuracy.`, "H. a lesson's pass mark is shown in cps", `${lessonRule} ${JSON.stringify(pass1)}`);
   await p.goto(B + "/challenges/", { waitUntil: "load" });
   /* Each challenge is a tier of a ladder (8 November 2026): its goal is
      on the tier's mark, and the ladder's line says "the tier's speed"

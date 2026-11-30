@@ -193,7 +193,7 @@ if (!existsSync(WRANGLER)) die("workers/api/node_modules is missing. Run: npm --
 
 const stateDir = mkdtempSync(join(tmpdir(), "gt-lb-"));
 const wrEnv = { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" };
-const wr = (args) => spawnSync(process.execPath, [WRANGLER, ...args], { cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: wrEnv });
+const wr = (args) => spawnSync(process.execPath, [WRANGLER, ...args], { cwd: join(ROOT, "workers", "api"), encoding: "utf8", maxBuffer: 256 * 1024 * 1024, env: wrEnv });
 
 const mig = wr(["d1", "migrations", "apply", "guerillatype", "--local", "--persist-to", stateDir]);
 if (mig.status !== 0) die("Could not apply the local D1 migrations:\n" + (mig.stdout || "") + (mig.stderr || ""));
@@ -774,8 +774,13 @@ try {
     let sent = 0;
     const onSub = (r) => { if (r.url() === `${API}/lb/submit`) sent++; };
     pa.on("request", onSub);
+    /* Release 246: the page asks for the quote board's ticket as the
+       quote is shown, before the run begins. */
+    const qTicketP = pa.waitForResponse((r) => r.url() === `${API}/lb/ticket` && (r.request().postData() || "").includes(QID), { timeout: 20000 }).catch(() => null);
     await pa.goto(`${B}/practice/?mode=quote&quote=id&qid=${QID}`, { waitUntil: "load" });
     await pa.waitForFunction(() => window.__tt && window.__tt.host.dataset.state === "ready", null, { timeout: 15000 });
+    const qTicket = await qTicketP;
+    chk(!!qTicket && qTicket.status() === 200, "the quote's board gives its ticket as the quote is shown");
     const qText = await pa.evaluate(() => (Array.isArray(window.__tt.target) ? window.__tt.target.join(" ") : window.__tt.target));
     chk(qText === rankedText(QID, 0), "the quote on the surface is its board's frozen text", qText);
     /* The run posts itself when it ends (release of November 24, 2026:
@@ -805,7 +810,7 @@ try {
     chk(!!qRes, "the run was sent when it ended, with no press");
     const qSub = qRes ? await qRes.json() : {};
     const qBody = qRes ? JSON.parse(qRes.request().postData() || "{}") : {};
-    chk(qBody.board === QID && qBody.ticket === undefined, "it goes to the quote's board, with no ticket", JSON.stringify({ board: qBody.board, ticket: qBody.ticket }));
+    chk(qBody.board === QID && typeof qBody.ticket === "string", "it goes to the quote's board, with its ticket", JSON.stringify({ board: qBody.board, ticket: typeof qBody.ticket }));
     chk(qSub.accepted === true && qSub.rank === 1 && qSub.period === "all", "the server accepted it at rank 1, for all time", JSON.stringify(qSub).slice(0, 200));
     await pa.waitForFunction(() => { const v = document.getElementById("tt-quote-verdict"); return v && v.dataset.accepted === "1"; }, null, { timeout: 10000 }).catch(() => {});
     const qv = await pa.evaluate(() => { const v = document.getElementById("tt-quote-verdict") || { dataset: {} }; return { text: v.textContent || "", top: v.dataset.top || "", fx: !!document.querySelector(".tt-fireworks") }; });

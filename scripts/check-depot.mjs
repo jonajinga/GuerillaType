@@ -239,8 +239,8 @@ const A2 = { bought: { "frame-rope": { at: "2026-11-21T00:00:00Z", price: 50 }, 
 const m12 = D.mergeDepot(A1, A2), m21 = D.mergeDepot(A2, A1);
 chk(JSON.stringify(m12) === JSON.stringify(D.mergeDepot(m12, A2)) && JSON.stringify(Object.entries(m12).map(([k, v]) => [k, Object.keys(v).sort(), Object.values(v)])) === JSON.stringify(Object.entries(m21).map(([k, v]) => [k, Object.keys(v).sort(), Object.values(v)])) || JSON.stringify(m12.bought["frame-rope"]) === JSON.stringify(m21.bought["frame-rope"]),
   "the fold is idempotent and commutative");
-chk(Object.keys(m12.bought).length === 2 && m12.bought["frame-rope"].at === "2026-11-20T00:00:00Z" && Object.keys(m12.banked).length === 2 && m12.drops["2026-11-20"].n === 9,
-  "the fold keeps every item, every id, and one drop a day (the earlier run's)");
+chk(Object.keys(m12.bought).length === 2 && m12.bought["frame-rope"].at === "2026-11-20T00:00:00Z" && Object.keys(m12.banked).length === 2 && m12.drops["2026-11-20"].n === 20 && m21.drops["2026-11-20"].n === 20,
+  "the fold keeps every item, every id, and one drop a day (the larger, so a balance never falls on sync: release 243)");
 const local = { ...P, id: "p1", depot: A1 };
 const merged = mergeRemote(local, [{ v: 2, deviceId: "dev-b", id: "p1", depot: A2, sessions: [], preferences: {}, preferencesAt: {} }], { deviceId: "dev-a" });
 chk(merged && merged.depot && merged.depot.bought["neck-tags"] && merged.depot.banked["weekly:2026-11-16"], "sync/merge.js folds another device's depot into this one");
@@ -699,8 +699,8 @@ if (B && built) {
         const img = el.querySelector('svg[role="img"]');
         return { text: el.textContent.replace(/\s+/g, " ").trim(), name: img && img.getAttribute("aria-label"), animated: !!window.__ttCoinAnimated, opacity: el.style.opacity, n: Number(el.dataset.coins) };
       });
-      chk(!coin || (/^\+[\d,]+ for (an achievement|[\d,]+ achievements|today's mission|this week's (mission|campaign))( and (an achievement|[\d,]+ achievements))?$/.test(coin.text) && coin.name === "GuerillaCoin" && coin.opacity === ""),
-        "no coin line says \"from a drop\": the crate holds those coins, and the line any others", JSON.stringify(coin));
+      chk(!coin || (/^\+[\d,]+ for ((today's|this week's|this month's|this year's)( and (this week's|this month's|this year's))? missions?|this week's campaign|an achievement|[\d,]+ achievements)((, | and |, and )(this week's campaign|an achievement|[\d,]+ achievements))*$/.test(coin.text) && coin.name === "GuerillaCoin" && coin.opacity === ""),
+        "no coin line says \"from a drop\": the crate holds those coins, and the line names every other kind that paid (release 243)", JSON.stringify(coin));
       await shot(p, `drop-${width}-${theme}${reduced ? "-reduced" : ""}`);
       if (reduced && width === 390) {
         /* A second good run the same day brings none. */

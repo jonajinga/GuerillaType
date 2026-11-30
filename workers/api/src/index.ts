@@ -8,6 +8,7 @@ import * as keep from "./sync/keep.js";
 import * as profile from "./profile/routes.js";
 import * as lb from "./lb/routes.js";
 import * as lbHub from "./lb/hub.js";
+import * as lbReview from "./lb/review.js";
 import * as lbStars from "./lb/stars.js";
 import * as invites from "./social/invites.js";
 import * as openDuels from "./social/open-duels.js";
@@ -188,7 +189,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   const board = match(pathname, "/lb/:board");
   if (board && m === "GET") return lb.board(request, env, ctx, board.board!);
   const proof = match(pathname, "/lb/:board/proof/:handle");
-  if (proof && m === "GET") return lb.proof(request, env, proof.board!, proof.handle!);
+  if (proof && m === "GET") return lb.proof(request, env, ctx, proof.board!, proof.handle!);
 
   // Site totals (release 19). See src/totals/routes.ts.
   if (m === "POST" && pathname === "/totals/run") return totals.record(request, env);
@@ -511,6 +512,12 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (deskPublish && m === "DELETE") return messages.deskUnpublish(request, env, ctx, deskPublish.id!);
   const deskSecurity = match(pathname, "/desk/messages/:id/security");
   if (deskSecurity && m === "POST") return messages.deskSecurity(request, env, ctx, deskSecurity.id!);
+  // Runs to review (release 246; lb/review.ts): very fast runs wait here.
+  if (m === "GET" && pathname === "/desk/review") return lbReview.list(request, env, ctx);
+  const deskReviewProof = match(pathname, "/desk/review/:id/proof");
+  if (deskReviewProof && m === "GET") return lbReview.proof(request, env, ctx, deskReviewProof.id!);
+  const deskReview = match(pathname, "/desk/review/:id");
+  if (deskReview && m === "POST") return lbReview.decide(request, env, ctx, deskReview.id!);
 
   // The board (release 47). See src/board/routes.ts. Public: the posts;
   // the desk: 404 to everyone but OWNER_ACCOUNT, as above.

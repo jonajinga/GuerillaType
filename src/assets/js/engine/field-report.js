@@ -14,13 +14,18 @@
    kept as long as the Field Post keeps a dispatch (KEEP_DAYS).
 
    What a report says, each part only when the profile holds it:
-     - the week: time typed, runs and rounds, days practiced
-       (profile.daily, as the daily goal counts them);
-     - the best run: the fastest counted run of the week, its accuracy,
-       its kind and its day (profile.sessions);
+     - the week: time typed and the days with a run, the runs as the
+       missions count them (engine/missions.js, countedRuns: too short a
+       run is left out), and the rounds of games apart, whose time is
+       not typing time, as in Stats (release 243);
+     - the best run: the fastest run of the week that counts as a run
+       and whose speed is fair (engine/run-counts.js, countsAsRun and
+       fairSpeed: not ended early, paused or modified), as Stats and the
+       speed achievements choose one, with its accuracy, kind and day;
      - the rank: at the week's start and end, from the level of the
        track used most (engine/skill.js, skill.days; engine/rank.js), and
-       where the next rank begins;
+       where the next rank begins, with the measured speed never
+       rounded up past it (util/speed-unit.js, floorText);
      - one key to work on: the key with the lowest accuracy of those
        pressed often enough, as Stats and a progress link name it
        (stats/progress-snapshot.js, weakestKeys);
@@ -36,11 +41,14 @@
    Pure: no DOM, no storage. scripts/check-missions.mjs tests it. */
 
 import { localDayIso } from "../util/format.js";
-import { weekStart, daysFrom, indexProfile, campaignOf } from "./missions.js";
+import { weekStart, daysFrom, indexProfile, campaignOf, countedRuns } from "./missions.js";
+import { countsAsRun, fairSpeed } from "./run-counts.js";
+import { floorText, thresholdText } from "../util/speed-unit.js";
 import { rankOfLevel, nextRank, rankFloorWpm } from "./rank.js";
 import { mainTrack } from "./skill-summary.js";
 import { weakestKeys } from "../stats/progress-snapshot.js";
 import { modeName } from "../stats/mode-names.js";
+import { wholeAccuracy } from "../util/number-look.js";
 
 export const FIELD_REPORT_KIND = "field_report";
 /* As long as the Field Post keeps a dispatch (its help: "A dispatch is
@@ -89,25 +97,27 @@ function levelAsOf(skill, tid, day) {
 }
 
 /* The report for the week that starts on `monday`, or null for a week
-   with nothing typed. `speed` writes a speed in the person's unit. */
-export function fieldReport(profile, monday, { speed = (w) => `${Math.round(w)} wpm`, now = new Date(), idx = null } = {}) {
+   with nothing typed. `speed` writes a speed in the person's unit, and
+   `unit` is that unit, for the rank's line. */
+export function fieldReport(profile, monday, { speed = (w) => `${Math.round(w)} wpm`, unit = "wpm", now = new Date(), idx = null } = {}) {
   const p = profile && typeof profile === "object" ? profile : {};
   const days = daysFrom(monday, localDayIso(addDays(dayOf(monday), 6)));
   const daily = p.daily && typeof p.daily === "object" ? p.daily : {};
+  const ix = idx || indexProfile(p);
   let ms = 0, runs = 0, games = 0, active = 0;
   for (const d of days) {
     const b = daily[d];
     if (!b || typeof b !== "object") continue;
-    ms += n0(b.timeMs) + n0(b.gameMs);
-    runs += n0(b.sessions);
+    ms += n0(b.timeMs);
+    runs += countedRuns(ix, d);
     games += n0(b.games);
-    if (n0(b.sessions) + n0(b.games) > 0) active++;
+    if (n0(b.sessions) > 0) active++;
   }
-  if (!active) return null;
+  if (!active && !games) return null;
   const from = dayOf(days[0]).getTime(), to = dayOf(days[6]).getTime() + 86400000;
   let best = null;
   for (const s of Array.isArray(p.sessions) ? p.sessions : []) {
-    if (!s || s.suspect || !(n0(s.chars) > 0)) continue;
+    if (!s || s.suspect || !(n0(s.chars) > 0) || !countsAsRun(s) || !fairSpeed(s)) continue;
     const t = Date.parse(s.at);
     if (!(t >= from && t < to)) continue;
     if (!best || Number(s.wpm) > Number(best.wpm)) best = s;
@@ -118,10 +128,13 @@ export function fieldReport(profile, monday, { speed = (w) => `${Math.round(w)} 
   const parts = [];
   if (runs) parts.push(`${num(runs)} ${plural(runs, "run", "runs")}`);
   if (games) parts.push(`${num(games)} ${plural(games, "round", "rounds")} of games`);
-  body.push(`You typed for ${durationText(ms)} on ${num(active)} ${plural(active, "day", "days")}${parts.length ? `: ${parts.join(" and ")}` : ""}.`);
+  /* A week of games alone says so, with no typing time. */
+  body.push(active
+    ? `You typed for ${durationText(ms)} on ${num(active)} ${plural(active, "day", "days")}${parts.length ? `: ${parts.join(" and ")}` : ""}.`
+    : `You played ${parts.join(" and ")}.`);
   /* The best run. */
   if (best) {
-    body.push(`Your best run was ${speed(Number(best.wpm))} at ${Math.round(Number(best.acc) || 0)}% accuracy, ${runKind(best.mode)}, on ${weekday(localDayIso(new Date(best.at)))}.`);
+    body.push(`Your best run was ${speed(Number(best.wpm))} at ${wholeAccuracy(Number(best.acc) || 0)}% accuracy, ${runKind(best.mode)}, on ${weekday(localDayIso(new Date(best.at)))}.`);
   }
   /* The rank. */
   const tid = mainTrack(p, to);
@@ -132,7 +145,7 @@ export function fieldReport(profile, monday, { speed = (w) => `${Math.round(w)} 
     const r0 = start && rankOfLevel(start.level);
     if (r1) {
       const next = nextRank(r1);
-      const where = next ? ` ${next.name} begins at ${speed(rankFloorWpm(next))}. Your measured speed is ${speed(end.wpm)}.` : " It is the highest rank.";
+      const where = next ? ` ${next.name} begins at ${thresholdText(rankFloorWpm(next), unit)}. Your measured speed is ${floorText(end.wpm, unit)}.` : " It is the highest rank.";
       const line = !r0 ? `You earned your first rank, ${r1.name}.`
         : r1.n > r0.n ? `You rose from ${r0.name} to ${r1.name}.`
           : r1.n < r0.n ? `Your rank is ${r1.name} now, down from ${r0.name}. It comes back with your speed.`
@@ -143,7 +156,6 @@ export function fieldReport(profile, monday, { speed = (w) => `${Math.round(w)} 
   /* One key to work on. */
   const weak = weakestKeys(p, 1)[0] || null;
   /* The missions. */
-  const ix = idx || indexProfile(p);
   const c = campaignOf(ix, days[0], now);
   const missions = c.done ? "You finished the daily mission on all seven days, so the week's campaign is complete."
     : c.count ? `You finished the daily mission on ${num(c.count)} of the seven days.` : "";
@@ -179,7 +191,7 @@ function runKind(mode) {
 /* The reports the Field Post shows now: one for each finished week
    whose Monday after is within KEEP_DAYS, newest first, leaving out
    the weeks deleted, and none while the switch is off. */
-export function fieldReports(profile, { speed, now = new Date() } = {}) {
+export function fieldReports(profile, { speed, unit, now = new Date() } = {}) {
   if (!reportOn(profile)) return [];
   const gone = goneOf(profile);
   const idx = indexProfile(profile);
@@ -188,7 +200,7 @@ export function fieldReports(profile, { speed, now = new Date() } = {}) {
   for (let w = addDays(thisWeek, -7); (now - addDays(w, 7)) / 86400000 < KEEP_DAYS; w = addDays(w, -7)) {
     const key = localDayIso(w);
     if (gone.has(key)) continue;
-    const r = fieldReport(profile, key, { speed, now, idx });
+    const r = fieldReport(profile, key, { speed, unit, now, idx });
     if (r) out.push(r);
   }
   return out;

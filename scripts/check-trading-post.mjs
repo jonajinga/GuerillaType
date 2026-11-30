@@ -88,6 +88,12 @@ console.log("\n## A. The rules");
     && T.creditOf("mission", "weekly:2026-11-23", { from, nowMs: now }).coins === 50 && T.creditOf("mission", "monthly:2026-11", { from, nowMs: now }).coins === 200
     && !T.creditOf("drop", "2026-11-24", { from, nowMs: now, coins: 26 }) && T.creditOf("drop", "2026-11-24", { from, nowMs: now, coins: 5 }).ref === "drop:2026-11-24",
   "a later credit counts only for a period still running the day before the import");
+  /* Release 246: a trade's coins arrive three days later, and a new
+     account's import arrives as it ages. */
+  chk(T.HOLD_DAYS === 3 && T.HOLD_MS === 3 * 86400000 && T.arrivesText(new Date(now + 3 * 86400000).toISOString(), now) === "Arrives in 3 days"
+    && T.arrivesText(new Date(now + 3600000).toISOString(), now) === "Arrives in 1 day" && T.arrivesText(new Date(now - 1).toISOString(), now) === "",
+  "a trade's coins arrive in 3 days, said as Arrives in N days");
+  chk(T.importAllowance(0) === 1000 && T.importAllowance(86400000 * 2.5) === 1500 && T.IMPORT_START_COINS === 1000 && T.IMPORT_DAY_COINS === 250, "a new account's import: 1,000 at first, 250 more each day");
   chk(T.numberText(14, 250) === "14 of 250" && T.numberText(null, 250) === "" && T.numberText(300, 250) === "", "a Unique item's number reads 14 of 250, and nothing without one");
   chk(T.ready("2026-11-23T11:00:00Z", now) && !T.ready("2026-11-23T13:00:00Z", now) && T.cooldownText("2026-11-24T10:00:00Z", now) === "Just received. It can be traded in 22 hours.", "the cooldown, in hours");
   chk(T.dispatchText("offer", "Scout BrassKestrel482", "frame-rope") === "Scout BrassKestrel482 made an offer for your Rope frame."
@@ -145,6 +151,10 @@ console.log("\n## B. The account service");
     && lineFor({ kind: "trade", data: { what: "done" } }, null) === "Your trade with another trader is done." && !/Rope|coin/i.test(lineFor({ kind: "trade", data: { what: "counter", item: "frame-rope" } }, "X-1")),
   "a notification says who and what, never the item or the coins");
   chk(existsSync(join(ROOT, "workers/api/test/trading-post.test.ts")), "the service's tests are there");
+  /* Release 246: the coins a trade brings wait in trade_arrivals, in the
+     swap's one batch, and never go straight to the purse. */
+  chk(/INSERT INTO trade_arrivals/.test(swap) && !/SET coins = coins \+/.test(swap) && /HOLD_MS/.test(swap), "a trade's coins set out for the purse and arrive three days later");
+  chk(/importAllowance\(await ageOf\(env, user\.id, nowMs\)\)/.test(src) && /await settle\(env, user\.id\)/.test(src), "the import is capped by the account's age, and what is due arrives before every route");
 }
 
 console.log("\n## C. The site's source");
@@ -156,11 +166,15 @@ console.log("\n## C. The site's source");
   chk(/permalink: \(data\) => \(data\.site && data\.site\.accounts && data\.site\.accounts\.enabled \? "\/you\/trading-post\/" : false\)/.test(page), "the page is built only with accounts");
   chk(/you\.title\("Trading Post"/.test(page) && /apple\.tiles\(/.test(page) && /apple\.sheet\("trading-sheet"/.test(page) && /apple\.confirm\("trading-confirm"/.test(page) && /apple\.empty\(/.test(page) && /you\.signedOut\(/.test(page),
     "the shared parts: the large title, tiles, the sheet, the confirmation, the empty state, and Sign in");
+  /* Release 246: the page says the rule in a sentence, and lists the coins on the way. */
+  chk(/Coins you receive in a trade arrive \{\{ tradingRules\.holdDays \}\} days later, and until then they cannot be spent or traded\./.test(page) && /data-trading-way-rows/.test(page) && /arrivesText\(/.test(read("src/assets/js/pages/trading-post-page.js")),
+    "the page explains that a trade's coins arrive 3 days later, and shows each with Arrives in N days");
   chk(/value="everyone" checked/.test(page) && /value="friends"/.test(page), "a new listing is for Everyone unless Friends only is chosen");
   chk(/data-you-page="trading-post"/.test(page) && /trading-post-page\.js/.test(read("src/assets/js/pages/you-boot.js")) && /"you-trading-post": \(\) => import\("\.\/pages\/you-boot\.js"/.test(read("src/assets/js/main.js")), "mounted as the You pages are");
   const guide = read("src/_includes/partials/guide/supply-depot.md");
   const sec = guide.slice(guide.indexOf("## Trading Post"));
   chk(/\{% if site\.accounts\.enabled %\}\n## Trading Post/.test(guide) && /\{% endif %\}\s*$/.test(sec), "the guide's section, only with accounts");
+  chk(new RegExp(`Coins you receive in a trade arrive ${T.HOLD_DAYS} days later`).test(sec) && /1,000 of those coins at first and 250 more/.test(sec), "the guide says when a trade's coins arrive, and how a new account's import arrives");
   chk(/ever sold for money/.test(sec) && /friends only/.test(sec) && !/beret/i.test(sec) && /24 hours/.test(sec) && /5 listings/.test(sec) && !DASH.test(sec), "and it says how it works, with the rules' own numbers, without a dash");
   const priv = read("src/privacy.md");
   const para = (priv.match(/\*\*The Trading Post\.\*\*[^\n]+/) || [""])[0];
@@ -216,6 +230,8 @@ if (B && built && API) {
   /* The stand-in's state: one per context. */
   const fresh = () => ({
     started: false, coins: 0, imported: null,
+    /* Release 246: one trade's coins on the way, due in two days. */
+    arriving: [{ coins: 40, due: new Date(Date.now() + 2 * 86400e3 - 60e3).toISOString(), trade: "T0yyyyyyyyyyyyyy" }],
     items: [],
     listings: [
       { id: "L1aaaaaaaaaaaaaa", item: "head-cap", serial: null, want: { coins: 40 }, audience: "everyone", at: hoursAgo(5), handle: "BrassKestrel482", rankNo: 4, offered: null },
@@ -225,7 +241,7 @@ if (B && built && API) {
     ],
     mine: [], offersToMe: [], myOffers: [], trades: [],
   });
-  const viewOf = (s) => (s.started ? { started: true, cap: 5, offerCap: 10, cooldownHours: 24, coins: s.coins, importedAt: s.imported, items: s.items, listings: s.listings, mine: s.mine, offersToMe: s.offersToMe, myOffers: s.myOffers, trades: s.trades, version: 1 } : { started: false, cap: 5, offerCap: 10, cooldownHours: 24, version: 1 });
+  const viewOf = (s) => (s.started ? { started: true, cap: 5, offerCap: 10, cooldownHours: 24, coins: s.coins, holdDays: 3, arriving: s.arriving || [], carried: null, importedAt: s.imported, items: s.items, listings: s.listings, mine: s.mine, offersToMe: s.offersToMe, myOffers: s.myOffers, trades: s.trades, version: 1 } : { started: false, cap: 5, offerCap: 10, cooldownHours: 24, version: 1 });
 
   async function open({ signedIn = true, width = 390, theme = "light", state = fresh(), url = "/you/trading-post/" } = {}) {
     const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: SHOTS ? 2 : 1, serviceWorkers: "block" });
@@ -333,6 +349,8 @@ if (B && built && API) {
     if (width === 390 && theme === "light") {
       const starts = asked.filter((a) => a.startsWith("POST /trade/start"));
       chk(starts.length === 1 && JSON.stringify(Object.keys(state.importBody.bought).sort()) === '["face-paint-olive","frame-rope","neck-tags"]' && state.importBody.earned.length === 40, "the first visit sends this browser's count, once: its gear and its 40 missions", starts.join(" | ").slice(0, 200));
+      chk(await p.evaluate(() => { const g = document.getElementById("trading-way"); const r = g && g.querySelector("[data-trading-way-rows] li"); return !!g && !g.hidden && !!r && /40/.test(r.textContent) && /From a trade/.test(r.textContent) && /Arrives in 2 days/.test(r.textContent); }),
+        "Coins on the way: a trade's coins, with Arrives in 2 days");
       chk((await txt(p, "[data-trading-coins]")) === String(state.coins) && (await txt(p, "[data-trading-open]")) === "0" && (await txt(p, "[data-trading-to-me-count]")) === "1", "the tiles: the service's coins, listings, offers to you");
       const rows = await p.$$eval("[data-trading-list] .trading-row", (bs) => bs.map((b) => b.querySelector(".trading-row__name").textContent + " / " + [...b.querySelectorAll(".glist__sub")].map((s) => s.textContent.replace(/\s+/g, " ").trim()).join(" / ")));
       chk(rows.length === 4 && /^Field cap \/ Wants 40 \/ .+ BrassKestrel482$/.test(rows[0] || ""), "each listing: the item, what is wanted, the trader's rank and codename", JSON.stringify(rows));

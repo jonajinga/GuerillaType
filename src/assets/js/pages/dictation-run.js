@@ -235,7 +235,7 @@ export function createDictation({ params, state, blocked, esc }) {
         lines.push(`${o.clean} of ${o.total} ${o.total === 1 ? "word" : "words"} typed with no mistake.`);
         if (o.shown) lines.push(`${o.shown} ${o.shown === 1 ? "word was" : "words were"} shown to you.`);
         if (o.again) lines.push(`You asked to hear a part again ${times(o.again)}.`);
-        lines.push(o.strict ? "The speed counts the time you spent listening." : "The speed counts the time you spent listening. Punctuation was passed over for you and capitals did not count, so this run is assisted.");
+        lines.push(o.strict ? "The clock started at your first key, so the time you spent listening before it does not count." : "The clock started at your first key, so the time you spent listening before it does not count. Punctuation was passed over for you and capitals did not count, so this run is assisted.");
       }
       const body = o.words.slice(0, 3000).map((w) => (w.state === "missed" ? `<u class="dictation-miss">${esc(w.text)}</u>` : w.state === "shown" ? `<i class="dictation-told">${esc(w.text)}</i>` : esc(w.text))).join(" ");
       const key = o.cannot ? "" : `<p class="results__note">${o.missed || o.shown ? "The text you typed, with each word that had a mistake underlined, and each word shown to you in italics:" : "The text you typed:"}</p>`;

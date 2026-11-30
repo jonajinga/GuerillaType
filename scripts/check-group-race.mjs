@@ -104,7 +104,9 @@ async function typeIt(page) {
   await page.waitForTimeout(300);
   await page.click(".tt-stage").catch(() => {});
   const t = await surfaceText(page);
-  for (const ch of t) await page.keyboard.type(ch, { delay: 80 + Math.floor(Math.random() * 60) });
+  /* Gaps spread as a hand's do: since release 246 the Worker refuses a
+     run whose gaps all sit in a narrow band (verify.js, bot_shape). */
+  for (const ch of t) await page.keyboard.type(ch, { delay: 70 + Math.floor(Math.random() * 180) });
   return t;
 }
 
@@ -171,7 +173,7 @@ if (!existsSync(WRANGLER)) die("workers/api/node_modules is missing. Run: npm --
 const stateDir = mkdtempSync(join(tmpdir(), "gt-group-race-"));
 const wrEnv = { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" };
 const mig = spawnSync(process.execPath, [WRANGLER, "d1", "migrations", "apply", "guerillatype", "--local", "--persist-to", stateDir],
-  { cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: wrEnv });
+  { cwd: join(ROOT, "workers", "api"), encoding: "utf8", maxBuffer: 256 * 1024 * 1024, env: wrEnv });
 if (mig.status !== 0) die("Could not apply the local D1 migrations:\n" + (mig.stdout || "") + (mig.stderr || ""));
 let apiLog = "";
 const api = spawn(process.execPath, [
@@ -298,7 +300,7 @@ try {
   chk(textA.split(" ").length === 25, "the text is 25 words the site picked", textA.slice(0, 60));
   const caption = await pA.evaluate(() => (document.querySelector(".tt-ranked-caption") || {}).textContent || "");
   chk(caption === `Race in ${g1.name}`, "the caption names the group", caption);
-  await pA.waitForFunction(() => /^Sent\./.test((document.getElementById("tt-grouprace-verdict") || {}).textContent || ""), null, { timeout: 15000 });
+  await pA.waitForFunction(() => /^Sent\./.test((document.getElementById("tt-grouprace-verdict") || {}).textContent || ""), null, { timeout: 15000 }).catch(() => {});
   const vA = await pA.textContent("#tt-grouprace-verdict");
   chk(/^Sent\. .+\. You are the first to type it\.$/.test(vA), "the verdict line says it was sent, and that A was first", vA);
 
@@ -321,7 +323,7 @@ try {
   await Promise.all([pB.waitForURL(/\/practice\/\?grouprace=/), pB.click('#inbox-list [data-kind="group_race"] [data-action="grouprace"]')]);
   const textB = await typeIt(pB);
   chk(textB === textA, "B types the same text");
-  await pB.waitForFunction(() => /^Sent\./.test((document.getElementById("tt-grouprace-verdict") || {}).textContent || ""), null, { timeout: 15000 });
+  await pB.waitForFunction(() => /^Sent\./.test((document.getElementById("tt-grouprace-verdict") || {}).textContent || ""), null, { timeout: 15000 }).catch(() => {});
   const vB = await pB.textContent("#tt-grouprace-verdict");
   chk(/^Sent\. .+, (1st|2nd) of 2 so far\.$/.test(vB), "B's verdict line gives B's place so far", vB);
   pageB = await racePage(pB);

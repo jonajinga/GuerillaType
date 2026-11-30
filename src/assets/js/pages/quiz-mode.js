@@ -41,6 +41,7 @@ import { getActive, updateActive } from "../profiles.js";
 import { synth, loadVoices, pickVoice, speechPrefs, createSpeaker } from "../a11y/speech.js";
 import { speedUnit, speedValue } from "../util/speed-unit.js";
 import { htmlEscape as esc } from "../util/dom.js";
+import { wholeAccuracy } from "../util/number-look.js";
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");
@@ -391,7 +392,7 @@ export function createQuizRun({ resultsEl, stage }) {
     const rec = { right: f.right, of: asked, ms: f.ms, acc: f.acc, at: new Date().toISOString() };
     rec.score = quizScore(rec, !!lim);
     const { best, prev } = keepBest(key, rec, counts);
-    const bt = (b) => (run.length.n ? `${b.right} of ${b.of} right in ${timeWords(b.ms)}` : `${b.right} right in ${timeWords(run.length.ms)}, ${Math.round(b.acc)}% accuracy`);
+    const bt = (b) => (run.length.n ? `${b.right} of ${b.of} right in ${timeWords(b.ms)}` : `${b.right} right in ${timeWords(run.length.ms)}, ${wholeAccuracy(b.acc)}% accuracy`);
     const bestLine = !counts ? (how === "end" ? "Ended early, so this run sets no best." : "")
       : best ? (prev ? `A new best: ${bt(best)}, past ${bt(prev)}.` : `Your first best: ${bt(best)}.`) : prev ? `Your best: ${bt(prev)}.` : "";
     const sp = speedOf(f.ms);

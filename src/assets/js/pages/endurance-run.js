@@ -88,24 +88,30 @@ export function lengthName(secs) {
 }
 export const bestKey = (secs) => `t:${secs}`;
 
-/* Splits from a list of counter snapshots, each { ms, correct, keys }
-   at the end of a minute: [{ wpm, acc }]. Pure, for the gate. */
+/* Splits from a list of counter snapshots, each { ms, correct, ok, keys }
+   at the end of a minute: [{ wpm, acc }]. Pure, for the gate. `correct`
+   is the characters that stand credited (speed's count, release 241),
+   `ok` the correct keystrokes (accuracy's); a snapshot from before
+   release 241 has no `ok`, and its `correct` serves for both. */
+const okOf = (c) => (Number.isFinite(c.ok) ? c.ok : c.correct || 0);
 export function splitOf(prev, cur) {
   const ms = cur.ms - prev.ms;
-  const correct = cur.correct - prev.correct;
+  const correct = Math.max(0, cur.correct - prev.correct);
+  const ok = okOf(cur) - okOf(prev);
   const keys = cur.keys - prev.keys;
-  return { wpm: ms > 0 ? Math.round(((correct / 5) / (ms / 60000)) * 10) / 10 : 0, acc: keys > 0 ? Math.round((correct / keys) * 1000) / 10 : 100 };
+  return { wpm: ms > 0 ? Math.round(((correct / 5) / (ms / 60000)) * 10) / 10 : 0, acc: keys > 0 ? Math.round((ok / keys) * 1000) / 10 : 100 };
 }
 /* A finished part and what came before it, as one run. */
 export function combine(base, part) {
   const ms = (base.ms || 0) + (part.ms || 0);
   const correct = (base.correct || 0) + (part.correct || 0);
+  const ok = okOf(base) + okOf(part);
   const keys = (base.keys || 0) + (part.keys || 0);
   return {
-    ms, correct, keys, errors: (base.errors || 0) + (part.errors || 0),
+    ms, correct, ok, keys, errors: (base.errors || 0) + (part.errors || 0),
     wpm: ms > 0 ? (correct / 5) / (ms / 60000) : 0,
     raw: ms > 0 ? (keys / 5) / (ms / 60000) : 0,
-    accuracy: keys > 0 ? (correct / keys) * 100 : 0,
+    accuracy: keys > 0 ? (ok / keys) * 100 : 0,
   };
 }
 
@@ -167,7 +173,7 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
       if (!b) return;
       bar.remove();
       if (b.dataset.end === "resume") {
-        base = { ms: saved.ms, correct: saved.correct, keys: saved.keys, errors: saved.errors };
+        base = { ms: saved.ms, correct: saved.correct, ...(Number.isFinite(saved.ok) ? { ok: saved.ok } : {}), keys: saved.keys, errors: saved.errors };
         splits = Array.isArray(saved.splits) ? saved.splits.slice() : [];
         /* The time away, from the last save to now, is a break too. */
         breaks = (saved.breaks || 0) + 1;
@@ -189,12 +195,12 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
     const now = eng.now();
     const at = eng._pauseAt || now;
     const ms = eng.running && eng.startTs ? Math.max(0, at - eng.startTs) : 0;
-    return { ms, correct: eng.correctChars || 0, keys: eng.totalKeystrokes || 0, errors: eng.errors || 0 };
+    return { ms, correct: eng.correctChars || 0, ok: Math.max(0, (eng.correctKeys || 0) - (eng.autoCorrect || 0)), keys: eng.totalKeystrokes || 0, errors: eng.errors || 0 };
   }
   function save(c) {
     const b = base || { ms: 0, correct: 0, keys: 0, errors: 0 };
     const t = Array.isArray(engine.targetArr) ? engine.targetArr.slice(engine.cursor, engine.cursor + REST_CHARS).join("") : "";
-    write({ v: 1, mode: state.mode, total, ...(train ? { train } : {}), lang: state.language, at: Date.now(), ms: b.ms + c.ms, correct: b.correct + c.correct, keys: b.keys + c.keys, errors: b.errors + c.errors, splits, breaks, breakMs: breakMs + (pausedAt ? engine.now() - pausedAt : 0), rest: t.replace(/^\s+/, ""), kc: clock });
+    write({ v: 1, mode: state.mode, total, ...(train ? { train } : {}), lang: state.language, at: Date.now(), ms: b.ms + c.ms, correct: b.correct + c.correct, ok: okOf(b) + okOf(c), keys: b.keys + c.keys, errors: b.errors + c.errors, splits, breaks, breakMs: breakMs + (pausedAt ? engine.now() - pausedAt : 0), rest: t.replace(/^\s+/, ""), kc: clock });
   }
   const readKeys = () => { if (engine) kIdx = feedKeys(clock, engine.keylog, kIdx, splitMs()); };
   function step() {
@@ -266,16 +272,25 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
     clearInterval(tick);
     sleep();
     readKeys();
-    const part = { ms: Number(result.ms) || 0, correct: Number(result.correctChars) || 0, keys: Number(result.chars) || 0, errors: Number(result.errors) || 0 };
+    const part = { ms: Number(result.ms) || 0, correct: Number(result.correctChars) || 0, ok: Math.max(0, (Number(result.correctKeys) || 0) - (Number(engine && engine.autoCorrect) || 0)), keys: Number(result.chars) || 0, errors: Number(result.errors) || 0 };
     /* The last minute, when at least half of one was typed. */
     const last = marks[marks.length - 1] || { ms: 0, correct: 0, keys: 0 };
-    if (part.ms - last.ms >= splitMs() / 2) splits.push(splitOf(last, { ms: part.ms, correct: part.correct, keys: part.keys }));
+    let partial = false;
+    if (part.ms - last.ms >= splitMs() / 2) {
+      splits.push(splitOf(last, { ms: part.ms, correct: part.correct, ok: part.ok, keys: part.keys }));
+      partial = part.ms - last.ms < splitMs();
+    }
     if (base) {
       const all = combine(base, part);
       Object.assign(result, { ms: all.ms, correctChars: all.correct, chars: all.keys, errors: all.errors, wpm: all.wpm, raw: all.raw, accuracy: all.accuracy });
       if (state.mode === "time") result.duration = total;
     }
-    result.splits = splits.slice(0, 240);
+    /* Every minute, so the recorder packs a run of more than four hours
+       five or fifteen to a split rather than losing its later minutes
+       (engine/endurance-analysis.js, packSplits); and whether the last
+       is a part minute, which the best stretches leave out. */
+    result.splits = splits.slice();
+    if (partial) result.splitsPartial = true;
     const done = state.mode === "time" ? !stopped : true;
     if (pausedAt) { breakMs += Math.max(0, (engine ? engine.now() : 0) - pausedAt); pausedAt = 0; }
     /* What is kept with the run (E6): the keys that tired, and the

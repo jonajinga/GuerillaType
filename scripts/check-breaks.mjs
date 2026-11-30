@@ -35,7 +35,7 @@ console.log("A. The count");
 {
   const MIN = 60000;
   const t0 = Date.UTC(2026, 10, 14, 12);
-  chk(breakRhythm({}) === 0 && breakRhythm({ breakReminder: "off" }) === 0, "A. no preference, or Off, means no reminders");
+  chk(breakRhythm({}) === 25 && breakRhythm({ breakReminder: "off" }) === 0, "A. no preference means every 25 minutes (on by default since release 247); Off means none");
   chk(breakRhythm({ breakReminder: "10" }) === 10 && breakRhythm({ breakReminder: "25" }) === 25 && breakRhythm({ breakReminder: "7" }) === 0, "A. the rhythms are 10 and 25 minutes, and nothing else");
   /* Minute-long runs a second apart. */
   let s = null, first = 0, second = 0;
@@ -103,7 +103,7 @@ console.log("B. Settings");
     };
   });
   chk(b.inside, "B. the Breaks settings sit inside While you type");
-  chk(b.value === "off", "B. reminders start off", b.value);
+  chk(b.value === "25", "B. reminders start on, every 25 minutes", b.value);
   chk(b.options === "off,10,25", "B. the choices are Off, every 10 and every 25 minutes", b.options);
 }
 
@@ -111,6 +111,7 @@ console.log("B. Settings");
 console.log("C. Off");
 {
   await fresh();
+  await setPrefs({ breakReminder: "off" });
   await openPractice();
   await typeAll();
   chk(!(await page.$("#tt-break-note")), "C. off, the card has no break row");

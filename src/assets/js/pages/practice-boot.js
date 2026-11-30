@@ -58,8 +58,9 @@ import { DICTIONARY_CHOICES, DICTIONARY_CREDIT, REVIEW_DAYS, REVIEW_ACCURACY, di
 import { entriesOf, nextInCollection, readPlaying } from "../engine/collection-items.js";
 import { loadLinks, linksNow, authorLinksHtml, workLinkHtml, linkText, sourceHref as linkHref } from "../util/work-links.js";
 import { markIsCurrent } from "../engine/stale-marks.js";
-import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-text.js";
-import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "../engine/course.js";
+import { getLessonById, lessonText, loadCourseOrder, loadLessons, reviewText, keysTaughtBy } from "../engine/lesson-text.js";
+import { weakestKeys } from "../engine/weak-keys.js";
+import { passRule, missedRule, lessonPassed, nextInCourse, courseNumber, isRetiredLesson, RETIRED_LINE, reviewAfter } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules, sourceLists, sourceCount, streamPool, drillOutcome } from "../engine/challenge-runner.js";
 import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize } from "../viz/live-keyboard.js";
 import { mountHandGuide, showHandGuide, handGuideNext, handGuideWanted, handGuideShown } from "../viz/hand-guide.js";
@@ -406,8 +407,8 @@ import { dropNode, openDrop } from "../fx/supply-drop.js";
 import { coinLine, coinMark, playCoinLine } from "../fx/coin-line.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
-import { speedUnit, speedValue, speedText, preciseValue, inUnit, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES } from "../util/speed-unit.js";
-import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, graphsFromZero, axisFloor } from "../util/number-look.js";
+import { speedUnit, speedValue, speedText, preciseValue, inUnit, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES, speedBelow } from "../util/speed-unit.js";
+import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, wholeAccuracy, graphsFromZero, axisFloor, belowPair, shownConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
 import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
 /* Teasing remarks wait for release 16 (src/_data/held.js). */
@@ -548,7 +549,14 @@ const spv = (wpm) => speedValue(wpm, unitNow);
    than the unit's own (preciseValue), which for wpm is the record's
    tenth. */
 const cardNumber = (n) => shownNumber(n, showDecimals(prefs));
-const cardSpeed = (wpm) => (showDecimals(prefs) ? preciseValue(wpm, unitNow) : spv(wpm));
+/* `exact`, when the card has it, is the run's unrounded speed: a unit
+   other than wpm is converted from it and rounded once (release 241),
+   while wpm keeps the tenth the record keeps, so the card and history
+   agree. */
+const cardSpeed = (wpm, exact) => {
+  const v = unitNow !== "wpm" && Number.isFinite(exact) ? exact : wpm;
+  return showDecimals(prefs) ? preciseValue(v, unitNow) : spv(v);
+};
 
 /* The text of each year, { "2026": { id, ... } } (/data/year-texts.json,
    engine/periodic.js), fetched once when a quote test starts, so the
@@ -839,7 +847,7 @@ function paintRecentAverage(p) {
   const avg = kind ? recentAverage(p, state.mode, 10) : null;
   const unit = (u) => `<span class="live-stats__suffix">${u}</span>`;
   const w = avg ? `${spv(avg.wpm)}${unit(" " + unitNow)}` : "";
-  const a = avg && avg.acc != null ? `${Math.round(avg.acc)}${unit("%")}` : "";
+  const a = avg && avg.acc != null ? `${wholeAccuracy(avg.acc)}${unit("%")}` : "";
   const value = !avg ? "" : kind === "speed" ? w : kind === "acc" ? a : (a ? `${w} · ${a}` : w);
   const v = live.querySelector("[data-live='avg']");
   const l = live.querySelector("[data-live-label='avg']");
@@ -924,7 +932,9 @@ function onEngineTick({ wpm, accuracy, ms }) {
     const first = burstQ[0];
     const dt = ms - first.ms;
     if (dt >= 400) {
-      const v = spv(((engine.correctChars - first.chars) / 5) / (dt / 60000));
+      /* Speed counts what stands, so a backspace can take the count
+         down; a burst is never below nothing. */
+      const v = spv(Math.max(0, (engine.correctChars - first.chars) / 5) / (dt / 60000));
       if (burstEl.textContent !== v) burstEl.textContent = v;
     }
   }
@@ -1053,6 +1063,10 @@ const state = {
   customSeg: parseInt(params.get("seg") || "0", 10),
   bookSlug, bookCh, bookParaId, bookPage,
   lessonId: params.get("lesson") ? parseInt(params.get("lesson"), 10) : null,
+  /* A review lesson (release 247): ?review=<id>, the keys the course has
+     taught up to lesson <id>, built when it is typed. Practice: it passes
+     no lesson and counts toward no stage. */
+  _reviewAfter: params.get("review") && !params.get("lesson") ? parseInt(params.get("review"), 10) || null : null,
   drillId: publicParam(params.get("drill")),
 };
 /* Endurance mode (pages/endurance-run.js; release 25), for a run opened
@@ -1854,6 +1868,26 @@ async function buildText() {
     return text;
   }
 
+  /* A review lesson (release 247; engine/course.js, REVIEW_EVERY): the
+     keys taught up to the lesson it follows, with about half the words
+     holding one of this person's weakest among them (engine/weak-keys.js),
+     typed as word practice, so it sets no best and passes no lesson. */
+  if (state._reviewAfter != null) {
+    const [all, order] = await Promise.all([loadLessons(), loadCourseOrder()]);
+    state._course = order;
+    const taught = keysTaughtBy(state._reviewAfter, all, order);
+    const weak = weakestKeys(model.perKey, { allowed: taught, layout: state.layout, max: 4 }).map((r) => r.ch);
+    const text = reviewText(taught, await loadWordlist("en-1k"), weak);
+    if (text) {
+      state.mode = "words";
+      state._mods = [];
+      state._wordPractice = true;
+      state.words = text.split(" ").length;
+      return text;
+    }
+    state._reviewAfter = null;
+  }
+
   /* The daily text (release 59; engine/crowd.js): today's 50 words of a
      daily board, the same for everyone and the very words its ranked
      run has today, typed as an ordinary run under the person's own
@@ -2410,7 +2444,7 @@ async function buildText() {
     /* The lesson's own small file and the course order (2 KB), not the
        whole list of 500 lessons. */
     const [lesson, order] = await Promise.all([getLessonById(state.lessonId), loadCourseOrder()]);
-    if (!lesson) return "There is no lesson at this address. Choose one from the list of lessons.";
+    if (!lesson) return isRetiredLesson(state.lessonId) ? `${RETIRED_LINE} Choose one from the list of lessons.` : "There is no lesson at this address. Choose one from the list of lessons.";
     /* Kept for the lesson header, the "Lesson n passed" strip and the
        Next lesson link, which all go by the course, not the id. */
     state._lesson = lesson;
@@ -3037,7 +3071,7 @@ function lettersStrip(rows, { card = false, cols = 0, rtl: rtlRun = false } = {}
   const items = rows.map((r) => {
     const conf = r.conf == null ? 0 : r.conf;
     const speed = r.wpm == null ? "" : sp(r.wpm);
-    const tip = r.state === "locked" ? "Locked." : r.conf == null ? `Not enough presses yet: ${Math.round(r.n)} of ${Letters.MIN_PRESSES}.` : `${speed}, ${Math.round(r.acc)}% accuracy, ${Math.round(conf * 100)}% confidence.`;
+    const tip = r.state === "locked" ? "Locked." : r.conf == null ? `Not enough presses yet: ${Math.round(r.n)} of ${Letters.MIN_PRESSES}.` : `${speed}, ${wholeAccuracy(r.acc)}% accuracy, ${Math.round(conf * 100)}% confidence.`;
     return `<span class="letter-strip__key letter-strip__key--${r.state}${r.ready ? " letter-strip__key--ready" : ""}" style="--conf:${conf.toFixed(2)}"${card ? ` data-tip="${htmlEscape(`${r.state === "focus" ? "Focus letter. " : ""}${tip}`)}"` : ""}><span class="letter-strip__ch">${htmlEscape(r.ch)}</span><span class="letter-strip__bar"></span></span>`;
   }).join("");
   /* Arabic and Hebrew letters run right to left, the first at the right,
@@ -3068,7 +3102,7 @@ function lettersCaption() {
   const rows = Letters.stageRows(Letters.letterRows(L.rec, L.order, L.target), stage);
   const next = Letters.nextLetter(L.rec, L.order);
   const rule = next
-    ? `The next ${Letters.keyStage(next) === "letters" ? "letter" : "key"} unlocks when every unlocked ${one} reaches ${sp(L.target.wpm)} at ${L.target.acc}% accuracy.`
+    ? `The next ${Letters.keyStage(next) === "letters" ? "letter" : "key"} unlocks when the newest unlocked ${one} reaches ${sp(L.target.wpm)} and every unlocked ${one} ${L.target.acc}% accuracy.`
     : `Every ${one} is unlocked. Aim for ${sp(L.target.wpm)} at ${L.target.acc}% accuracy on each.`;
   const rtl = dirForList(L.list) === "rtl";
   /* One line (the quiet sweep): the letters, the focus underlined among
@@ -3097,7 +3131,7 @@ function lettersCardHtml(out) {
   const iso = (c) => (/[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(c || "") ? `\u2068${c}\u2069` : c);
   let line;
   if (out.added) line = `New ${noun(out.added)} unlocked: ${iso(out.added)}. It is the focus ${noun(out.added)}, in ${Letters.focusOnWord(out.added, 1) ? "every word" : "every other word"}, until it is as fast as the rest.`;
-  else if (out.next) line = `Next ${noun(out.next)}: ${iso(out.next)}. It unlocks when every unlocked ${one} reaches ${sp(t.wpm)} at ${t.acc}% accuracy.${focus ? ` Focus ${noun(focus.ch)}: ${iso(focus.ch)}.` : ""}`;
+  else if (out.next) line = `Next ${noun(out.next)}: ${iso(out.next)}. It unlocks when the newest unlocked ${one} reaches ${sp(t.wpm)} and every unlocked ${one} ${t.acc}% accuracy.${focus ? ` Focus ${noun(focus.ch)}: ${iso(focus.ch)}.` : ""}`;
   else line = `Every ${noun(out.rows.length ? out.rows[out.rows.length - 1].ch : "")} is unlocked.${focus ? ` Focus ${noun(focus.ch)}: ${iso(focus.ch)}.` : ""}`;
   const open = rows.filter((r) => r.state !== "locked");
   /* The lesson's summary (release 24): the keys that gained, and how
@@ -3111,7 +3145,7 @@ function lettersCardHtml(out) {
        lessons to go on, while the next letter waits. */
     out.next && under ? nextLetterLine(out.est) : "",
   ].filter(Boolean).join(" ");
-  const cell = (r) => (r.conf == null ? `<td colspan="3">Not enough presses yet: ${Math.round(r.n)} of ${Letters.MIN_PRESSES}</td>` : `<td class="r">${htmlEscape(sp(r.wpm))}</td><td class="r">${Math.round(r.acc)}%</td><td class="r">${Math.round(r.conf * 100)}%</td>`);
+  const cell = (r) => (r.conf == null ? `<td colspan="3">Not enough presses yet: ${Math.round(r.n)} of ${Letters.MIN_PRESSES}</td>` : `<td class="r">${htmlEscape(sp(r.wpm))}</td><td class="r">${wholeAccuracy(r.acc)}%</td><td class="r">${Math.round(r.conf * 100)}%</td>`);
   const table = `<table class="letters-table"><caption class="sr-only">Each unlocked ${one}</caption><thead><tr><th scope="col">${one === "letter" ? "Letter" : "Key"}</th><th scope="col" class="r">Speed</th><th scope="col" class="r">Accuracy</th><th scope="col" class="r">Confidence</th></tr></thead><tbody>${open.map((r) => `<tr${r.state === "focus" ? ` class="letters-table__focus"` : ""}><th scope="row">${htmlEscape(r.ch)}${r.state === "focus" ? ` <span class="letters-table__tag">focus</span>` : ""}</th>${cell(r)}</tr>`).join("")}</tbody></table>`;
   /* One block, centered like the rest of the card (release 201; the owner's
      approval of 28 November 2026): its title, every letter of the
@@ -3578,6 +3612,12 @@ function startEngine(target) {
     for (const k of ["time", "wpm", "acc"]) setBar(k, 0);
   }
   engine.start(target, { before: spotBefore() });
+  /* A quote with a board of its own: a ticket is asked for now, before
+     the run begins, so the run can post (release 246, lb/quote-board.js). */
+  if (!ranked && resultQuoteId() && document.querySelector('meta[name="gt-api"]')) {
+    const qid = resultQuoteId();
+    import("../lb/quote-board.js").then((m) => m.armQuoteTicket(qid)).catch(() => {});
+  }
   /* Spoken words and Listen only: the first word is said now (a browser
      that waits for a key says it with the first one). */
   stopSpeaking();
@@ -3783,9 +3823,11 @@ function failReasonText(f) {
   const r = f || {};
   if (r.reason === "master") return "a wrong key, on master difficulty";
   if (r.reason === "expert") return "a word left with an error in it, on expert difficulty";
-  if (r.reason === "minWpm") return `speed fell to ${sp(r.value)}, under your ${sp(r.min)} minimum`;
-  if (r.reason === "minAcc") return `accuracy fell to ${r.value}%, under your ${r.min}% minimum`;
-  if (r.reason === "minBurst") return `a word typed at ${sp(r.value)}, under your ${sp(r.min)} burst minimum`;
+  /* In the person's unit, rounded down, with a decimal where the two
+     whole numbers would read the same (util/number-look.js belowPair). */
+  if (r.reason === "minWpm") { const [v, m] = speedBelow(r.value, r.min, unitNow); return `speed fell to ${v}, under your ${m} minimum`; }
+  if (r.reason === "minAcc") { const [v, m] = belowPair(r.value, r.min, 0); return `accuracy fell to ${v}%, under your ${m}% minimum`; }
+  if (r.reason === "minBurst") { const [v, m] = speedBelow(r.value, r.min, unitNow); return `a word typed at ${v}, under your ${m} burst minimum`; }
   return "the run did not meet its rules";
 }
 
@@ -3832,6 +3874,10 @@ function handleFailed(result) {
    pace and the bests then all see the same figure, so a run of 158.46
    wpm cannot show 158 in one place and 159 in another. */
 function roundRun(result) {
+  /* The unrounded speeds stay beside them, for a unit other than wpm,
+     which is converted before it is rounded (cardSpeed). */
+  if (result._wpmExact === undefined && Number.isFinite(result.wpm)) result._wpmExact = result.wpm;
+  if (result._rawExact === undefined && Number.isFinite(result.raw)) result._rawExact = result.raw;
   for (const k of ["wpm", "raw", "accuracy", "consistency"]) {
     if (Number.isFinite(result[k])) result[k] = Math.round(result[k] * 10) / 10;
   }
@@ -4090,14 +4136,14 @@ function handleFinish(result) {
   // the engine's pass criteria when state.lessonId or activeChallenge
   // is set).
   if (state.lessonId != null) {
-    const passed = lessonPassed(wpm, acc);
+    const passed = lessonPassed(wpm, acc, state.lessonId);
     if (passed) Analytics.lessonPassed({ lesson: state.lessonId, wpm, acc });
     else Analytics.lessonFailed({ lesson: state.lessonId, wpm, acc });
   }
   if (activeChallenge && activeChallenge.id) {
     /* One verdict, the same one the card and the bests use below, so a
        challenge that scores only part of the run reports that part. */
-    const passed = evaluateGoal(activeChallenge.goal, result, activeChallenge.rules).passed;
+    const passed = evaluateGoal(activeChallenge.goal, result, activeChallenge.rules, unitNow).passed;
     if (passed) Analytics.challengeCompleted({ challenge: activeChallenge.id, wpm, acc });
     else Analytics.challengeFailed({ challenge: activeChallenge.id, wpm, acc });
   }
@@ -4198,7 +4244,7 @@ function handleFinish(result) {
      the record is written first and a link says whether the challenge
      was cleared. evaluateGoal is pure -- goal plus numbers in, a
      verdict out -- so reading it early changes nothing. */
-  const challengeOutcome = activeChallenge ? evaluateGoal(activeChallenge.goal, result, activeChallenge.rules) : null;
+  const challengeOutcome = activeChallenge ? evaluateGoal(activeChallenge.goal, result, activeChallenge.rules, unitNow) : null;
   /* The four character counts the history table shows, read off the
      keystroke log the same way the card below reads it, so the row
      and the card cannot disagree. Four small integers, which is all
@@ -4356,7 +4402,7 @@ function handleFinish(result) {
   if (activeChallenge) {
     /* The list is in hand: the challenge was found in it. */
     try { const all = _challengesCache || []; challengesForDate = { day: dailyChallenge(all), week: weeklyChallenge(all) }; } catch {}
-    const evalRes = challengeOutcome || evaluateGoal(activeChallenge.goal, result, activeChallenge.rules);
+    const evalRes = challengeOutcome || evaluateGoal(activeChallenge.goal, result, activeChallenge.rules, unitNow);
     result._challenge = { id: activeChallenge.id, name: activeChallenge.name, goal: activeChallenge.goal, passed: evalRes.passed, reasons: evalRes.reasons };
     if (!result._notSaved) updateActive((p) => {
       p.challengeBests = p.challengeBests || {};
@@ -4402,7 +4448,7 @@ function handleFinish(result) {
     // In the profile since schema 6 (profiles.js), so a lesson cleared
     // here is cleared in an export and on the person's other devices.
     const best = getLessonBest(lessonKey);
-    const passed = lessonPassed(result.wpm, result.accuracy);
+    const passed = lessonPassed(result.wpm, result.accuracy, state.lessonId);
     /* A quiet ticker (release 72; engine/ticker.js): the run that passes
        the last lesson of a stage still to pass says so, and which stage
        not, unless Count my visits is off. Read before this run's best is
@@ -4410,7 +4456,10 @@ function handleFinish(result) {
     if (passed && !best && state.lessonId != null && !result.suspect && !result._notSaved && stageJustPassed(state.lessonId, lessonBestsOf())) {
       sendEvent(makeEvent("stage"));
     }
-    if (passed && (!best || result.wpm > best.wpm)) {
+    /* A flagged run (engine/limits.js, FLAG_WPM) counts toward nothing,
+       so it sets no lesson best, which the lesson achievements read
+       (release 243: "Clear a lesson at 80 wpm" was earned by one). */
+    if (passed && !result.suspect && (!best || result.wpm > best.wpm)) {
       setLessonBest(lessonKey, { wpm: result.wpm, acc: result.accuracy, at: new Date().toISOString() });
     }
     result.lessonPassed = passed;
@@ -4600,6 +4649,12 @@ function getAutoAdvanceAction(result) {
        lesson 10, which is the numbers row and number 175 in the course.
        At the end of the course there is nothing to advance to. */
     const next = state._course ? nextInCourse(state.lessonId, state._course) : null;
+    /* Every REVIEW_EVERY lessons, a review first (release 247). */
+    if (next != null && reviewAfter(state.lessonId, state._course)) return { kind: "review", id: state.lessonId };
+    return next != null ? { kind: "lesson", id: next } : null;
+  }
+  if (state._reviewAfter != null) {
+    const next = state._course ? nextInCourse(state._reviewAfter, state._course) : null;
     return next != null ? { kind: "lesson", id: next } : null;
   }
   if (state.drillId) return { kind: "drill" };
@@ -4692,9 +4747,14 @@ async function applyAdvance(action) {
   } else if (action.kind === "lesson") {
     const lesson = await getLessonById(action.id);
     if (!lesson) return false;
+    state._reviewAfter = null;
     state.lessonId = action.id;
     state.mode = "lesson";
     url = `/practice/?lesson=${action.id}`;
+  } else if (action.kind === "review") {
+    state._reviewAfter = action.id;
+    state.lessonId = null;
+    url = `/practice/?review=${action.id}`;
   } else if (action.kind === "drill") {
     const res = await fetch("/data/drills.json", { cache: "default" }).catch(() => null);
     const drills = res && res.ok ? await res.json() : [];
@@ -4823,18 +4883,19 @@ async function autoAdvance(result) {
 
 function lastRunSummary(result, action) {
   const wpm = spv(result.wpm || 0);
-  const acc = Math.round(result.accuracy || 0);
+  const acc = wholeAccuracy(result.accuracy || 0);
   let label = "Last run";
   if (action.kind === "segment") label = `Segment ${(state.customSeg || 0) + 1} of ${state._customSegCount} done`;
   else if (action.kind === "book") {
     const pos = bookParaPos();
     label = pos ? `Paragraph ${pos.n} of ${pos.total} done` : isWiki() ? `${wikiWhere()} done` : `Page ${(state.bookPage || 0) + 1} of ${state._totalPages || "?"} done`;
   }
-  else if (action.kind === "lesson") {
+  else if (action.kind === "lesson" && state.lessonId == null) label = "Review done";
+  else if (action.kind === "lesson" || action.kind === "review") {
     const num = lessonNumber();
     label = result.lessonPassed
       ? `Lesson ${num} passed`
-      : `Lesson ${num} not passed (aim for ${PASS_ACC}% at ${sp(PASS_WPM)})`;
+      : `Lesson ${num} not passed (aim for ${passRule(state.lessonId).acc}% at ${sp(passRule(state.lessonId).wpm)})`;
   }
   else if (action.kind === "drill") label = result._drill && !result._drill.done ? `Drill not done yet · ${(result._drill.reasons || []).join("; ")}` : "Drill done";
   else if (action.kind === "challenge") {
@@ -5130,15 +5191,24 @@ function captionParts() {
       ["tt-attribution__source tt-challenge-rules", challengeBlurbCounts(activeChallenge) && activeChallenge.blurb ? esc(activeChallenge.blurb) : ""],
     ];
   }
+  if (state._reviewAfter != null && state.lessonId == null) {
+    return [["tt-lesson-rule", "Review: the keys taught so far, with more of the ones you miss most. It counts toward no lesson."]];
+  }
   const lesson = state.lessonId != null ? state._lesson : null;
   if (lesson && lesson.id === Number(state.lessonId)) {
     /* On a layout in another script the lesson cannot be typed: one
        sentence, and Training as its one button (release 32). */
     if (!Letters.courseTypes(state.layout)) return [["tt-lesson-latin", `${esc(Letters.COURSE_LATIN)} <a class="btn btn--primary" href="/practice/?mode=letters">Start training</a>`]];
     const keys = lesson.keys ? [...lesson.keys] : [];
+    const pairs = Array.isArray(lesson.pairs) ? lesson.pairs : [];
+    /* A reading passage (release 247) is credited as a library text is:
+       its title is the work's, and its author and year on the line under
+       it, once. */
+    const cite = lesson.author ? [authorLinksHtml(linksNow(), lesson.author), lesson.year ? esc(String(lesson.year)) : ""].filter(Boolean).join(" · ") : "";
     return [
-      ["tt-lesson-keys", keys.length ? `Keys: <span class="tt-lesson-keys__set">${esc(keys.join(" "))}</span><span class="sr-only">. ${esc(keys.map((k) => `${spokenKey(k)}: ${spokenFinger(fingerForKey(k, state.layout))}`).join("; "))}.</span>` : ""],
-      ["tt-lesson-rule", `Pass at ${sp(PASS_WPM)} and ${PASS_ACC}% accuracy.`],
+      ...(cite ? [["tt-attribution__cite", cite]] : []),
+      ["tt-lesson-keys", keys.length ? `Keys: <span class="tt-lesson-keys__set">${esc(keys.join(" "))}</span><span class="sr-only">. ${esc(keys.map((k) => `${spokenKey(k)}: ${spokenFinger(fingerForKey(k, state.layout))}`).join("; "))}.</span>` : pairs.length ? `Pairs: <span class="tt-lesson-keys__set">${esc(pairs.join(" "))}</span>` : ""],
+      ["tt-lesson-rule", `Pass at ${sp(passRule(lesson.id).wpm)} and ${passRule(lesson.id).acc}% accuracy.`],
     ];
   }
   if (state.mode === "book") {
@@ -5684,9 +5754,17 @@ function sourceCreditLines() {
    much slower than the run's average key it was (the same weighting as
    the adaptive model, 0.6 and 0.4), keeping those missed at least once
    or at least 15% slower than average; eight at most. Spaces and line
-   ends are left out: a pause before a word is reading, not the key. */
+   ends are left out of the ranking: a pause before a word is reading,
+   not the key. `meanMs`, the line under them, is the true average of
+   every keystroke of the run, spaces included, leaving out gaps over
+   KEY_PAUSE_MS (release 241; before, it averaged each key's average,
+   a key typed twice weighing as much as one typed a hundred times). */
 function slowKeysOfRun() {
-  const rows = Object.entries(runKeyStats).filter(([ch, e]) => !/\s/.test(ch) && e.n >= 2);
+  /* At least five presses (release 247): one slip in two presses said
+     nothing about a key. */
+  let allMs = 0, allN = 0;
+  for (const e of Object.values(runKeyStats)) { allMs += e.sumMs; allN += e.timed; }
+  const rows = Object.entries(runKeyStats).filter(([ch, e]) => !/\s/.test(ch) && e.n >= 5);
   const timed = rows.filter(([, e]) => e.timed > 0).map(([, e]) => e.sumMs / e.timed);
   if (rows.length < 3 || !timed.length) return { keys: [], meanMs: 0 };
   const meanMs = timed.reduce((a, b) => a + b, 0) / timed.length;
@@ -5698,7 +5776,7 @@ function slowKeysOfRun() {
   }).filter((k) => k.missed > 0 || k.ms >= meanMs * 1.15)
     .sort((a, b) => b.score - a.score || b.ms - a.ms)
     .slice(0, 8);
-  return { keys, meanMs: Math.round(meanMs) };
+  return { keys, meanMs: allN ? Math.round(allMs / allN) : 0 };
 }
 
 /* A break reminder that fell due during this run waits for its end, as
@@ -6024,7 +6102,14 @@ function renderResults(r) {
     if (!ranked && !nx.repeat) row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" type="button" onclick="window.ttRepeat && window.ttRepeat()"` }, "Type exactly the same text again."));
     const nextLesson = state.lessonId && state._course ? nextInCourse(state.lessonId, state._course) : null;
     if (state.lessonId) {
-      if (nextLesson != null) row.push(wrap(ICONS.skip, "Next lesson", { tag: "a", attrs: `href="/practice/?lesson=${nextLesson}"` }, "Move on to the next lesson in the course."));
+      /* Every REVIEW_EVERY lessons, a review comes first (release 247;
+         engine/course.js). */
+      if (nextLesson != null && reviewAfter(state.lessonId, state._course)) row.push(wrap(ICONS.skip, "Review", { tag: "a", attrs: `id="tt-review" href="/practice/?review=${state.lessonId}"` }, "A short review of the keys so far, before the next lesson."));
+      else if (nextLesson != null) row.push(wrap(ICONS.skip, "Next lesson", { tag: "a", attrs: `href="/practice/?lesson=${nextLesson}"` }, "Move on to the next lesson in the course."));
+      more.push(moreBtn("All lessons", { attrs: `href="/lessons/"` }, "See every lesson available."));
+    } else if (state._reviewAfter != null) {
+      const after = state._course ? nextInCourse(state._reviewAfter, state._course) : null;
+      if (after != null) row.push(wrap(ICONS.skip, "Next lesson", { tag: "a", attrs: `href="/practice/?lesson=${after}"` }, "Move on to the next lesson in the course."));
       more.push(moreBtn("All lessons", { attrs: `href="/lessons/"` }, "See every lesson available."));
     } else if (state.drillId) {
       row.push(wrap(ICONS.skip, "Next drill", { attrs: `id="tt-next-drill" type="button" onclick="window.ttAdvance && window.ttAdvance('drill')"` }, "Move on to the next drill in the list."));
@@ -6133,7 +6218,7 @@ function renderResults(r) {
     ${r._endurance ? endurance.cardHtml(r._endurance, r._sessionId) : ""}
     ${r._dictation ? dictation.cardHtml(r._dictation) : ""}
     ${r._puzzle ? puzzle.cardHtml(r._puzzle) : ""}
-    ${state.lessonId ? `<p class="results__note">${r.lessonPassed ? "Lesson passed. You are ready for the next one." : `Aim for ${PASS_ACC}% accuracy at ${sp(PASS_WPM)} or faster to pass this lesson.`}</p>` : ""}
+    ${state.lessonId ? `<p class="results__note" id="tt-lesson-advice">${htmlEscape(lessonAdvice(r))}</p>` : ""}
     ${r._drill ? `<p class="results__challenge ${r._drill.done ? "results__challenge--pass" : "results__challenge--fail"}">${r._drill.done ? ICONS.check + "Drill done" : ICONS.x + "Drill not done yet: " + htmlEscape((r._drill.reasons || []).join("; "))}</p>` : ""}
     ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? "results__challenge--pass" : "results__challenge--fail"}">${r._challenge.passed ? ICONS.check + "Challenge cleared: " + htmlEscape(r._challenge.name) : ICONS.x + "Challenge missed: " + htmlEscape(inUnit((r._challenge.reasons || []).join("; "), unitNow))}</p>` : ""}
     <div class="results__parts">
@@ -6165,8 +6250,8 @@ function renderResults(r) {
         ${detailRow("Characters", `<div id="results-chars"></div>`, `id="results-chars-row" hidden`)}
         ${detailRow("Speed", `
           <div class="results__metrics">
-            <div class="results__metric"><span class="results__value">${cardSpeed(r.raw)}</span><span class="results__label">raw</span></div>
-            <div class="results__metric"><span class="results__value">${cardNumber(r.consistency)}%</span><span class="results__label">consistency</span></div>
+            <div class="results__metric"><span class="results__value">${cardSpeed(r.raw, r._rawExact)}</span><span class="results__label">raw</span></div>
+            <div class="results__metric"><span class="results__value">${consistencyHtml(r.consistency, showDecimals(prefs))}</span><span class="results__label">consistency</span></div>
           </div>`)}
         ${detailRow("Time", `
           <div class="results__metrics">
@@ -6182,7 +6267,7 @@ function renderResults(r) {
              the line under the keys gives the average of them all. */
           const tip = [k.ms ? `${k.ms} ms` : "", k.missed ? `missed ${k.missed} of ${k.n}` : `${k.n} typed, none missed`].filter(Boolean).join(", ");
           return `<span class="results__weakkey" data-tip="'${name}': ${tip}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
-        }).join("")}</div><p class="results__weakavg">All your keys averaged ${slowKeys.meanMs} ms in this run.</p></div></div>` : ""}
+        }).join("")}</div><p class="results__weakavg">Your keys averaged ${slowKeys.meanMs} ms in this run, not counting pauses over ${KEY_PAUSE_MS / 1000} seconds.</p></div></div>` : ""}
         ${r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags" class="results__row results__row--tags"></div>`}
         ${resultQuoteId() ? detailRow("This quote", `<div id="tt-quote-marks"></div>`) : ""}
         ${detailRow("Replay", `<div class="results__replay" id="tt-results-replay"></div>`, `id="results-replay-row" hidden`)}
@@ -6200,11 +6285,15 @@ function renderResults(r) {
   resultsEl._card = {
     /* Each number shows its name; what a name means is in the guide. */
     measures: {
-      speed: { value: cardSpeed(r.wpm), label: unitNow },
-      cpm: { value: showDecimals(prefs) ? preciseValue(r.wpm, "cpm") : speedValue(r.wpm, "cpm"), label: "cpm" },
+      speed: { value: cardSpeed(r.wpm, r._wpmExact), label: unitNow },
+      cpm: { value: (showDecimals(prefs) ? preciseValue : speedValue)(Number.isFinite(r._wpmExact) ? r._wpmExact : r.wpm, "cpm"), label: "cpm" },
       accuracy: { value: `${shownAccuracy(r.accuracy, showDecimals(prefs))}%`, label: "accuracy" },
-      raw: { value: cardSpeed(r.raw), label: "raw speed" },
-      consistency: { value: `${cardNumber(r.consistency)}%`, label: "consistency" },
+      raw: { value: cardSpeed(r.raw, r._rawExact), label: "raw speed" },
+      /* A run with fewer than two finished words has no consistency: a
+         dash, with its reason as the tip and for a screen reader. */
+      consistency: shownConsistency(r.consistency) === null
+        ? { value: "\u2013", valueHtml: consistencyHtml(null), tip: CONSISTENCY_NONE, label: "consistency" }
+        : { value: `${shownConsistency(r.consistency, showDecimals(prefs))}%`, label: "consistency" },
       errors: { value: errs.toLocaleString("en-US"), label: errs === 1 ? "mistake" : "mistakes" },
       /* Under the time, smaller: time typed today (release 91), once
          the run is saved and so counted in it; with accounts, on every
@@ -6236,7 +6325,7 @@ function renderResults(r) {
     const share = mathRun.answered ? Math.round((mathRun.right / mathRun.answered) * 100) : 0;
     resultsEl._card.measures.speed = { value: cardNumber(mathRun.ppm), label: "problems a minute" };
     resultsEl._card.measures.accuracy = { value: `${share}%`, label: "answers right" };
-    resultsEl._card.metaHtml = `<p class="results__meta" id="tt-math-typing">Typed at ${htmlEscape(cardSpeed(r.wpm))} ${htmlEscape(unitNow)}, with ${htmlEscape(cardNumber(r.accuracy))}% of keys right.</p>`;
+    resultsEl._card.metaHtml = `<p class="results__meta" id="tt-math-typing">Typed at ${htmlEscape(cardSpeed(r.wpm, r._wpmExact))} ${htmlEscape(unitNow)}, with ${htmlEscape(shownAccuracy(r.accuracy, showDecimals(prefs)))}% of keys right.</p>`;
   }
   /* Who typed it, and what the run added to the purse (the card's first
      line, and the line under its numbers); both are nodes that
@@ -6299,7 +6388,7 @@ function renderResults(r) {
     try {
       console.log("[GuerillaType] Results", {
         speed: `${speedValue(r.wpm, unitNow)} ${unitNow}`, raw: `${speedValue(r.raw, unitNow)} ${unitNow}`,
-        accuracy: `${shownAccuracy(r.accuracy, false)}%`, consistency: `${Math.round(Number(r.consistency) || 0)}%`,
+        accuracy: `${shownAccuracy(r.accuracy, false)}%`, consistency: shownConsistency(r.consistency) === null ? CONSISTENCY_NONE : `${shownConsistency(r.consistency)}%`,
         time: timeText, test: testLine, failed: r.failed ? r.failed.reason : null,
       });
     } catch {}
@@ -6672,6 +6761,21 @@ window.ttCardPreview = () => {
    the word list picker names it. */
 /* Opposite-hand Shift on the card: "2 of 9 capitals used the wrong
    Shift." Counted by the engine; nothing to say when it judged none. */
+/* The lesson's line on the card (release 247): passed, or which half of
+   the rule this run missed. Accuracy first: when both are short, the
+   advice is to slow down, since speed comes back once the mistakes stop
+   (the guide, Accuracy before speed). */
+function lessonAdvice(r) {
+  const rule = passRule(state.lessonId);
+  if (r.lessonPassed) return "Lesson passed. You are ready for the next one.";
+  const miss = missedRule(r.wpm, r.accuracy, state.lessonId);
+  /* Rounded down, in the person's unit, with a decimal where the two
+     whole numbers would read the same (util/number-look.js belowPair,
+     release 241), so 94.6% never reads "95%" beside a rule of 95%. */
+  if (miss.includes("acc")) { const [v, m] = belowPair(r.accuracy, rule.acc, 0); return `Accuracy was ${v}%. Slow down until it reaches ${m}%.`; }
+  if (miss.includes("wpm")) { const [v, m] = speedBelow(r.wpm, rule.wpm, unitNow); return `Speed was ${v}. Keep your accuracy and aim for ${m}.`; }
+  return "This run is not counted as a pass.";
+}
 function shiftLineFor(r) {
   const n = Number(r && r.shiftJudged) || 0;
   if (!n) return "";
@@ -6744,7 +6848,11 @@ function wordsWorthPractising(r) {
   const uniq = (list) => [...new Set(list.filter((w) => w.length >= 2))];
   const errs = r.erroredCursors || [];
   const missed = uniq(words.filter((x) => errs.some((c) => c >= x.a && c < x.b)).map((x) => x.w));
-  const per = (r.perWordWpm || []).map((wpm, i) => ({ wpm, w: words[i] && words[i].w })).filter((x) => x.w);
+  /* Each speed knows its word by the place of the space that ended it
+     (perWordAt, release 241); a run from before reads them in order. */
+  const at = Array.isArray(r.perWordAt) && r.perWordAt.length === (r.perWordWpm || []).length ? r.perWordAt : null;
+  const byEnd = at ? new Map(words.map((x) => [x.b, x.w])) : null;
+  const per = (r.perWordWpm || []).map((wpm, i) => ({ wpm, w: at ? byEnd.get(at[i]) : words[i] && words[i].w })).filter((x) => x.w);
   let slow = [];
   if (per.length >= 4) {
     const avg = per.reduce((s, x) => s + x.wpm, 0) / per.length;
@@ -7523,6 +7631,7 @@ async function chooseSeq(change, { viaKeyboard = false } = {}) {
   activeChallenge = null;
   challengeId = null;
   state.lessonId = null;
+  state._reviewAfter = null;
   state.drillId = null;
   state.bookSlug = null;
   state.customId = null;
@@ -7706,6 +7815,7 @@ async function chooseQuiz(change, { viaKeyboard = false } = {}) {
   activeChallenge = null;
   challengeId = null;
   state.lessonId = null;
+  state._reviewAfter = null;
   state.drillId = null;
   state.bookSlug = null;
   state.customId = null;
@@ -7931,6 +8041,7 @@ async function applyChoice(change, { viaKeyboard = false } = {}) {
   activeChallenge = null;
   challengeId = null;
   state.lessonId = null;
+  state._reviewAfter = null;
   state.drillId = null;
   state.bookSlug = null;
   state.customId = null;
@@ -8913,6 +9024,25 @@ window.addEventListener("gt:panel-open", () => {
   eng.pauseTimer("panel");
   paintPauseButton(eng);
 });
+/* A test whose tab is hidden is paused, as Pause pauses it, and the
+   first key after the tab is back carries on (release 241). A browser
+   stops a hidden tab's frames, and the bell of a timed test rang only
+   on a frame, so a test left in another tab used to run on for as long
+   as it was away. A ranked run cannot pause; its timed test still ends
+   on time, since the engine refuses a key after the bell and caps the
+   time at the test's length. */
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "hidden") return;
+  const eng = window.__tt || engine;
+  if (!eng || ranked || !eng.running || eng.finished || eng._pauseAt || stage.dataset.state !== "running") return;
+  eng.pauseTimer("hidden");
+  if (eng._pauseAt) {
+    eng._userPaused = true;
+    if (speaker) speaker.stop();
+    paintPauseButton(eng);
+  }
+});
+
 /* A change made in Settings: the theme, the picture, the fonts and the
    sounds are on the page already (Settings puts them there). What the
    test reads for itself is brought up to date when the dialog closes,
@@ -9241,6 +9371,9 @@ document.addEventListener("keydown", (e) => {
   if (st !== "running" && st !== "ready") return;
   e.preventDefault();
   if (engine.startTs === 0) engine.startTs = performance.now();
+  /* As the other stop paths do: a paused run is resumed first, so the
+     pause is not counted and is marked in the log. */
+  if (engine._pauseAt) engine.resumeTimer();
   engine._stopped = true;
   engine.finish();
 });

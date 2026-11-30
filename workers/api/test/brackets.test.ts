@@ -38,7 +38,7 @@ async function groupOf(maker: Who, ...others: Who[]) {
 
 /* Typing speeds: a fast hand and a slow one, both human. */
 const FAST = (r: () => number) => 60 + Math.floor(r() * 60);
-const SLOW = (r: () => number) => 220 + Math.floor(r() * 120);
+const SLOW = (r: () => number) => 200 + Math.floor(r() * 200);
 
 /* ---- brackets ---- */
 const startB = (a: Who, gid: string, body: unknown = {}) => call("POST", `/groups/${gid}/bracket`, a.h, body);

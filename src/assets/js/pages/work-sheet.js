@@ -8,7 +8,7 @@
    Set the work calls `set(work)`, and Take the work away `clear()`. */
 
 import { $ } from "../util/dom.js";
-import { STAGES } from "../engine/course.js";
+import { COURSE_STAGES } from "../engine/course.js";
 import { TEST_SETUPS, workText } from "../social/classes.js";
 
 export function wireWorkSheet({ opener, current, set, clear }) {
@@ -17,7 +17,9 @@ export function wireWorkSheet({ opener, current, set, clear }) {
   const stage = $("#work-stage");
   const test = $("#work-test");
   if (!sheet || !kind || !opener) return;
-  stage.replaceChildren(...STAGES.map((s, i) => new Option(s.label, String(i + 1))));
+  /* In teaching order; the value is the stage's permanent place
+     (engine/course.js), which the class keeps. */
+  stage.replaceChildren(...COURSE_STAGES.map((s) => new Option(s.label, String(s.index + 1))));
   const tests = [];
   for (const mode of ["time", "words"]) for (const n of TEST_SETUPS[mode]) tests.push({ kind: "test", mode, n });
   test.replaceChildren(...tests.map((t, i) => new Option(workText(t), String(i))));

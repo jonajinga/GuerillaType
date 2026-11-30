@@ -124,7 +124,12 @@ console.log("\n## D. Habits");
   const h = habitsReport({ sessions: S }, "30", NOW);
   chk(h.runs === 13, "every counted run of the range, the flagged one left out", String(h.runs));
   chk(h.hours[21].runs === 9 && Math.abs(h.hours[21].wpm - 64) < 1e-9 && h.hours[8].runs === 3, "runs and speed by the hour of the device's clock", JSON.stringify(h.hours[21]));
-  chk(h.fastestHour && h.fastestHour.i === 21, "the fastest hour has 3 runs or more and another such hour to beat", JSON.stringify(h.fastestHour));
+  /* Release 242: an hour needs 10 runs, and a lead of 1 wpm over the
+     next such hour, to be named. */
+  chk(h.fastestHour === null, "9 runs at an hour name no fastest hour", JSON.stringify(h.fastestHour));
+  const S2 = [...S, run("n40", at(4, 21), 64), ...[7, 8, 9, 10, 11, 12, 13].map((d) => run(`m${d}`, at(d, 8), 50))];
+  const h2 = habitsReport({ sessions: S2 }, "30", NOW);
+  chk(h2.fastestHour && h2.fastestHour.i === 21, "the fastest hour has 10 runs or more and another such hour to beat by 1 wpm", JSON.stringify(h2.fastestHour));
   chk(habitsReport({ sessions: S.filter((s) => s.id[0] === "n") }, "30", NOW).fastestHour === null, "one hour alone is no one's fastest");
   const dow = (iso) => (new Date(iso).getDay() + 6) % 7;
   chk(h.days[dow(at(1, 21))].runs === 3, "and by the day of the week, from Monday");
@@ -185,7 +190,7 @@ console.log("\n## F. Library");
 console.log("\n## G. The rows' findings");
 {
   const S = [];
-  for (let k = 0; k < 3; k++) { S.push(run(`q${k}`, at(1, 21, k * 20), 70, { mode: "quote", eh: [100, 1, 100, 1], ek: [0, 2, 0, 0, 0, 0, 0] })); S.push(run(`w${k}`, at(2, 8, k * 20), 60)); }
+  for (let k = 0; k < 10; k++) { S.push(run(`q${k}`, at(1, 21, k * 5), 70, { mode: "quote", eh: [100, 1, 100, 1], ek: [0, 2, 0, 0, 0, 0, 0] })); S.push(run(`w${k}`, at(2, 8, k * 5), 60)); }
   const pv = reportPreviews({ sessions: S }, { books: 0, stories: 2, poems: 1 }, NOW);
   chk(pv.errors === "Most: missed key" && pv.habits === "Fastest at 9 pm" && pv.kinds === "Fastest: quotes" && pv.library === "2 stories typed", "each new row shows its report's finding", JSON.stringify(pv));
   const few = reportPreviews({ sessions: S.slice(0, 2) }, { books: 0, stories: 0, poems: 0 }, NOW);
@@ -234,7 +239,7 @@ if (B) {
       if (t.getTime() > now) t.setDate(t.getDate() - 7);
       runs.push({ id: `r${d}${k}`, at: t.toISOString(), mode: k === 1 ? "quote" : "time", duration: 30, wpm: 60 + k * 3, acc: 96, chars: 200, correctChars: 190, errors: 4, lang: "en-1k", layout: "qwerty", ms: 30000, eh: [100, 2, 100, 3], ek: [2, 1, 0, 0, 0, 0, 0], ex: [[0, "e", "r"]] });
     }
-    for (let d = 1; d < 4; d++) { const t = new Date(now - d * 86400000); t.setHours(8, 0, 0, 0); runs.push({ id: `m${d}`, at: t.toISOString(), mode: "time", wpm: 50, acc: 95, chars: 200, lang: "en-1k", layout: "qwerty", ms: 30000 }); }
+    for (let d = 1; d < 11; d++) { const t = new Date(now - d * 86400000); t.setHours(8, 0, 0, 0); runs.push({ id: `m${d}`, at: t.toISOString(), mode: "time", wpm: 50, acc: 95, chars: 200, lang: "en-1k", layout: "qwerty", ms: 30000 }); }
     runs.sort((a, b) => (a.at < b.at ? 1 : -1));
     prof.updateActive((x) => { x.sessions = runs; x.lifetime = { ...(x.lifetime || {}), sessions: runs.length }; x.corpusProgress = { poem: { "p-blake-tyger": { wpm: 50, acc: 97, at: new Date(now - 86400000).toISOString() } } }; x.bookProgress = { allez: { typed: Object.fromEntries(Array.from({ length: 48 }, (_, i) => [`0:p${i}`, { wpm: 60, acc: 97, at: new Date(now - 2 * 86400000).toISOString() }])) } }; return x; });
     return runs.length;
@@ -260,27 +265,30 @@ if (B) {
     }, id);
   };
   let r = await report("errors");
-  chk(r.shown && r.range === "Month" && /Next key\s+A key beside the right one\s+67%/.test(r.text) && /From 18 runs/.test(r.text) && /Runs typed before this report began kept no wrong keys/.test(r.text), "Errors opens on Month (30 days; the Apple way, phase 4, names the four Week, Month, Year and All time), the kinds ranked with their shares, and says where it counts from (S3, S9)", r.text.slice(0, 300));
+  chk(r.shown && r.range === "30 days" && /Next key\s+A key beside the right one\s+67%/.test(r.text) && /From 18 runs/.test(r.text) && /Runs typed before this report began kept no wrong keys/.test(r.text), "Errors opens on 30 days (the Apple way, phase 4, names the four; release 242 calls them 7 days, 30 days, 12 months and All time, so a rolling 30 days is never a month), the kinds ranked with their shares, and says where it counts from (S3, S9)", r.text.slice(0, 300));
   chk(/Missed key[^]*33%/.test(r.text) && !/Other/.test(r.text) && /20\.0 per 1,000 keys[^]*30\.0 per 1,000 keys/.test(r.text) && /more errors in the second half/.test(r.text), "with early and late in a run beneath", r.text.slice(0, 600));
   await p.click('#errors [data-range="7"]');
   const sevenErrors = await p.evaluate(() => document.getElementById("error-kinds-note").textContent);
   chk(/^From 18 runs/.test(sevenErrors) || /^From \d+ runs/.test(sevenErrors), "its range is its own", sevenErrors);
   await p.click("#errors .page-title__back");
   r = await report("habits");
-  chk(r.shown && r.range === "Month" && /Fastest at 9 pm: 63 wpm\./.test(r.text) && /Day of the week/.test(r.text) && /Your speed rises through a sitting, to your third run\./.test(r.text) && r.tiny === 0 && r.sideways <= 0, "Habits: speed by hour, then by day, then through a sitting, labels 12 px or more (S4, S5)", JSON.stringify({ tiny: r.tiny, text: r.text.slice(0, 300) }));
+  chk(r.shown && r.range === "30 days" && /Fastest at 9 pm: 63 wpm\./.test(r.text) && /Day of the week/.test(r.text) && /Your speed rises through a sitting, to your third run\./.test(r.text) && r.tiny === 0 && r.sideways <= 0, "Habits: speed by hour, then by day, then through a sitting, labels 12 px or more (S4, S5)", JSON.stringify({ tiny: r.tiny, text: r.text.slice(0, 300) }));
   chk(await p.evaluate(() => document.querySelectorAll("#habits-hours-rows tr").length === 2 && document.querySelectorAll("#habits-sitting-rows tr").length === 3), "each chart is a table for a screen reader");
   await p.click("#habits .page-title__back");
+  /* Since release 242 the seed has 10 morning runs at 50 wpm and 95%, so
+     the word lists are 22 runs (12 at 60 and 66, 10 at 50): 57 wpm, and
+     95.5% accuracy shown rounded down (release 241). */
   r = await report("by-kind");
   const seg = await p.evaluate(() => [...document.querySelectorAll("#by-kind-view [data-kind-view]")].filter((b) => !b.hidden).map((b) => b.textContent.trim()).join());
-  chk(r.shown && seg === "Mode,Text" && /Word lists\s+15 runs\s+60 wpm, 96%/.test(r.text) && /Quotes\s+6 runs\s+63 wpm, 96%/.test(r.text), "By kind of typing: one choice above one list, Language and Layout hidden with one of each (S6)", seg + " / " + r.text.slice(0, 300));
+  chk(r.shown && seg === "Mode,Text" && /Word lists\s+22 runs\s+57 wpm, 95%/.test(r.text) && /Quotes\s+6 runs\s+63 wpm, 96%/.test(r.text), "By kind of typing: one choice above one list, Language and Layout hidden with one of each (S6)", seg + " / " + r.text.slice(0, 300));
   await p.click('#by-kind-view [data-kind-view="mode"]');
-  chk(/Time\s+15 runs/.test(await p.evaluate(() => document.getElementById("by-kind-list").innerText)), "Mode lists the runs by their mode");
+  chk(/Time\s+22 runs/.test(await p.evaluate(() => document.getElementById("by-kind-list").innerText)), "Mode lists the runs by their mode");
   await p.click("#by-kind .page-title__back");
   r = await report("library-stats");
   const allezPages = await p.evaluate(async () => (await (await fetch("/data/books/allez/index.json")).json()).chapters.reduce((n, c) => n + (c.pages || [0]).length, 0));
   chk(r.shown && r.range === "All time" && new RegExp(`Books typed\\s+0\\s+Pages\\s+${allezPages}\\s+Paragraphs\\s+48`).test(r.text) && /The Tyger\s+Poem · William Blake/.test(r.text) && /Allez!”\s+Story · Aleksandr I\. Kuprin/.test(r.text), "Library opens on all time, its figures with pages read from the paragraph marks, then what was typed to the end (S7, S8, S9)", allezPages + " / " + r.text.slice(0, 300));
   chk(errors.length === 0, "no error on the page", errors.join(" | "));
-  chk(seeded === 21, "the seeded profile", String(seeded));
+  chk(seeded === 28, "the seeded profile (18 evening runs and, since release 242, 10 morning ones)", String(seeded));
   await b.close();
 } else {
   console.log("\n(no BASE_URL: the browser half is skipped)");

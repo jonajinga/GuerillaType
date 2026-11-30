@@ -103,7 +103,7 @@ const WRANGLER = join(ROOT, "workers", "api", "node_modules", "wrangler", "bin",
 if (!existsSync(WRANGLER)) die("workers/api/node_modules is missing. Run: npm --prefix workers/api ci");
 const stateDir = mkdtempSync(join(tmpdir(), "gt-sync-"));
 const wr = (args) => spawnSync(process.execPath, [WRANGLER, ...args], {
-  cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" },
+  cwd: join(ROOT, "workers", "api"), encoding: "utf8", maxBuffer: 256 * 1024 * 1024, env: { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" },
 });
 const mig = wr(["d1", "migrations", "apply", "guerillatype", "--local", "--persist-to", stateDir]);
 if (mig.status !== 0) die("Could not apply the local D1 migrations:\n" + (mig.stdout || "") + (mig.stderr || ""));
@@ -519,7 +519,9 @@ try {
     await openSettings(laptop); await syncNow(laptop);
     const roomRows = async (d) => {
       await d.page.goto(B + "/you/quarters/", { waitUntil: "load" });
-      await d.page.waitForSelector("[data-quarters-places] .glist__row");
+      /* The rows are drawn while the list view is closed, so they are
+         waited for in the page, not on the screen. */
+      await d.page.waitForSelector("[data-quarters-places] .glist__row", { state: "attached" });
       await settle(300);
       return d.page.evaluate(() => Object.fromEntries([...document.querySelectorAll(".glist__row[data-place]")].map((b) => [b.dataset.place, (b.getAttribute("aria-label") || "").toLowerCase()])));
     };
@@ -691,8 +693,12 @@ try {
       await rs.save({ id, keylog: [[0, "h", 0], [180, "i", 0]], textHash: rs.textHash("hi"), prefs: 0, text: "hi", at: new Date().toISOString() });
       pf.updateActive((p) => {
         p.testBests = p.testBests || {};
-        const key = Object.keys(p.testBests).find((k) => k.startsWith("words:10|")) || "words:10|en-1k|-|standard|qwerty";
-        p.testBests[key] = { wpm, acc: 100, raw: wpm, cons: 90, at: new Date().toISOString(), id };
+        /* The runs above set a best for each layout they were typed on
+           (qwerty, and dvorak on the phone), each with its replay: the
+           new, faster best takes each of them, so a merge keeps it and
+           only its replay is the best's. */
+        const keys = Object.keys(p.testBests).filter((k) => k.startsWith("words:10|"));
+        for (const key of keys.length ? keys : ["words:10|en-1k|-|standard|qwerty"]) p.testBests[key] = { wpm, acc: 100, raw: wpm, cons: 90, at: new Date().toISOString(), id };
         return p;
       });
       return true;

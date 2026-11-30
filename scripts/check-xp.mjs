@@ -172,10 +172,10 @@ console.log("\n## D. The card's line");
   const gain = xpResultHtml({ ...base, change: 178, reason: "Your right hand's top row was faster than usual in this run." });
   const loss = xpResultHtml({ ...base, change: -127, reason: "" });
   const text = (h) => h.replace(/<[^>]+>/g, "").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
-  chk(text(gain) === "XP 7,377, up 178. Your right hand's top row was faster than usual in this run. Level 12 on QWERTY (US): 55 to 60 wpm.", "a gain: the XP, the change, the reason and the level", text(gain));
-  chk(text(loss) === "XP 7,377, down 127. One run moves XP only a little; a few runs in a row show a real change. Level 12 on QWERTY (US): 55 to 60 wpm.", "a loss is shown as a loss", text(loss));
-  chk(/New level\. Level 13 on QWERTY \(US\): 60 to 65 wpm\./.test(text(xpResultHtml({ ...base, change: 90, level: 13 }))), "a new level says so");
-  chk(/Level 11 on QWERTY \(US\): 50 to 55 wpm, down from level 12\./.test(text(xpResultHtml({ ...base, change: -90, level: 11 }))), "a lost level says so");
+  chk(text(gain) === "XP 7,377, up 178. Your right hand's top row was faster than usual in this run. Level 12 on QWERTY (US): 55 up to 60 wpm.", "a gain: the XP, the change, the reason and the level", text(gain));
+  chk(text(loss) === "XP 7,377, down 127. One run moves XP only a little; a few runs in a row show a real change. Level 12 on QWERTY (US): 55 up to 60 wpm.", "a loss is shown as a loss", text(loss));
+  chk(/New level\. Level 13 on QWERTY \(US\): 60 up to 65 wpm\./.test(text(xpResultHtml({ ...base, change: 90, level: 13 }))), "a new level says so");
+  chk(/Level 11 on QWERTY \(US\): 50 up to 55 wpm, down from level 12\./.test(text(xpResultHtml({ ...base, change: -90, level: 11 }))), "a lost level says so");
   chk(/^XP 7,377, no change\./.test(text(xpResultHtml({ ...base, change: 0 }))) && /^XP 7,377\. Your first level\./.test(text(xpResultHtml({ ...base, change: null, levelBefore: 0 }))), "no change, and a first level, are said plainly");
   chk(/on a touch screen/.test(text(xpResultHtml({ ...base, track: "qwerty|touch", change: 5 }))), "a touch screen's level says so");
   chk(text(xpResultHtml({ ...base, skipped: "assisted", change: null })).startsWith("No change to XP. Runs with assists count toward your stats but not your level."), "a run that does not count says why");
@@ -245,7 +245,9 @@ console.log("\n## E. The public summary");
   chk(keys.length === MAX_BESTS && keys.slice(0, 3).join() === "time:15,time:60,words:50" && keys.every((x) => /^(time|words):\d{1,4}$/.test(x)), "at most 16 bests, the standard ones first, timed and word-count only", keys.slice(0, 4).join());
   chk(same(s.bests["time:60"], { wpm: 81.25, acc: 97.4 }), "of several setups at one length, the fastest, and an assisted one is left out");
   chk(same(Object.keys(s.activity).sort(), [dayOff(now, -364), dayOff(now, -1), today].sort()) && s.activity[today] === 3, "activity: the last 365 days, today included, days with sessions only");
-  chk(buildSummary({ ...profile, lifetime: { ...profile.lifetime, lastDay: dayOff(now, -2) } }, now).streakDays === 0 && currentStreak({ lifetime: { streakDays: 4, lastDay: dayOff(now, -1) } }, now) === 4, "a lapsed streak is published as 0; one that ended yesterday is still alive");
+  /* Without day buckets, from the recorder's count alone; with them,
+     the days decide too (release 242), so the lapsed profile has none. */
+  chk(buildSummary({ ...profile, daily: {}, lifetime: { ...profile.lifetime, lastDay: dayOff(now, -2) } }, now).streakDays === 0 && currentStreak({ lifetime: { streakDays: 4, lastDay: dayOff(now, -1) } }, now) === 4, "a lapsed streak is published as 0; one that ended yesterday is still alive");
   const blank = buildSummary({}, now);
   chk(same(blank, { streakDays: 0, bests: {}, achievements: 0, activity: {}, show: { records: true, activity: true, library: true, achievements: true, favorites: true, curve: true, ranks: true, quarters: true }, library: [], ach: [], pinned: [], fav: {}, curve: {} }), "a profile with no level publishes none, and no errors; one that never chose shows every part, your quarters included (23 November 2026; release 197)", JSON.stringify(blank));
   /* Release 36: the speed-duration curve, only once chosen, as the
@@ -294,7 +296,7 @@ console.log("\n## G. Level achievements");
 {
   const { evaluate, ACHIEVEMENTS } = await mod("src/assets/js/engine/achievements.js");
   const ladder = ACHIEVEMENTS.filter((a) => a.group === "Levels");
-  chk(ladder.length >= 6 && ladder.every((a) => /^Reach level \d+ on any keyboard layout: an effective speed of \d+ wpm or more\.$/.test(a.desc)), "a ladder of levels, each saying its level and its speed", ladder.map((a) => a.id).join(","));
+  chk(ladder.length >= 6 && ladder.every((a) => /^Reach level \d+ on any keyboard layout: a measured speed of \d+ wpm or more\.$/.test(a.desc)), "a ladder of levels, each saying its level and its speed", ladder.map((a) => a.id).join(","));
   chk(ladder.every((a) => { const [, lv, w] = /level (\d+).* (\d+) wpm/.exec(a.desc); return K.levelBand(Number(lv))[0] === Number(w); }), "each speed is its level's floor");
   const at = (peak, have = []) => evaluate({ skill: { tracks: {}, days: {}, peak }, achievements: have, lifetime: {} }, null);
   const e13 = at(13);

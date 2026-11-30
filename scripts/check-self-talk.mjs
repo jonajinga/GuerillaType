@@ -115,7 +115,9 @@ if (!fs.existsSync(path.join(SITE, "self-talk", "index.html"))) {
   const shipped = fs.readdirSync(path.join(SITE, "data", "self-talk"));
   chk(shipped.length === SHARDS && shipped.every((f) => /^\d+\.json$/.test(f)), `the lines ship in ${SHARDS} files`, `${shipped.length}`);
   const cards = fs.existsSync(path.join(SITE, "og")) ? fs.readdirSync(path.join(SITE, "og"), { recursive: true }).filter((f) => /self-talk|selftalk/.test(f)) : [];
-  chk(cards.every((f) => f === "self-talk.png"), "no line has a card of its own (one card, /og/self-talk.png)", some(cards));
+  /* run/selftalk.png is the card of a shared self-talk run, one for the
+     whole mode (release 218), not a line's. */
+  chk(cards.every((f) => f === "self-talk.png" || f === path.join("run", "selftalk.png")), "no line has a card of its own (one card, /og/self-talk.png, and the mode's run card)", some(cards));
   const human = fs.readFileSync(path.join(SITE, "sitemap", "index.html"), "utf8");
   chk(/href="?\/self-talk\/"?/.test(human), "the site map describes self-talk");
   const guide = fs.readFileSync(path.join(SITE, "guide", "index.html"), "utf8");

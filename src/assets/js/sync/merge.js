@@ -62,6 +62,7 @@ import { upgradeCollection } from "../engine/collection-items.js";
 import { mergeLetters } from "../engine/letters.js";
 import { mergeDepot, emptyDepot, KITS_MAX } from "../engine/depot.js";
 import { GAME_FIELDS } from "../engine/missions.js";
+import { TALLY_FIELDS } from "../engine/run-counts.js";
 import { DEEP_PREFERENCES } from "../engine/pref-depth.js";
 import { capWorks, mergePast, isWorkKey, parseChapterKey } from "../engine/work-stats.js";
 import { KEYED_LISTS, listOf, wholeOf, mergeKeyedList } from "../engine/keyed-lists.js";
@@ -103,11 +104,18 @@ export const ADDITIVE = {
      or an achievement (engine/run-counts.js, release 206), sparse in the
      same way, in an hour as in a day. g_<game>: each game's rounds,
      for the missions of one game (engine/missions.js, GAME_FIELDS;
-     release 223), sparse too. */
-  daily:         { sum: ["sessions", "timeMs", "chars", "games", "gameMs", "gameChars", "ranked", "short", ...GAME_FIELDS], max: [], sparse: ["games", "gameMs", "gameChars", "ranked", "short", ...GAME_FIELDS] },
+     release 223), sparse too. ws, as and wn: the day's speeds and
+     accuracies added up, in tenths, and how many runs they are, for Stats' averages
+     past the runs kept (release 242; stats/kept-range.js), sparse, so a
+     day from before has none. pbs, perfect, dictation, missed and
+     p_<mode>: the day's tallies (engine/run-counts.js, TALLY_FIELDS;
+     release 243), sparse too. */
+  daily:         { sum: ["sessions", "timeMs", "chars", "games", "gameMs", "gameChars", "ranked", "short", "ws", "as", "wn", ...GAME_FIELDS, ...TALLY_FIELDS], max: [], sparse: ["games", "gameMs", "gameChars", "ranked", "short", "ws", "as", "wn", ...GAME_FIELDS, ...TALLY_FIELDS] },
   hourly:        { sum: ["sessions", "timeMs", "chars", "short"], max: [], sparse: ["short"] },
-  perFinger:     { sum: ["n", "errors", "sumMs"], max: [] },
-  perCharDetail: { sum: ["n", "errors", "sumMs"], max: ["lastSeen", "lastError"] },
+  /* t and tMs: the timed presses and their time (release 238; a key's
+     press time is tMs / t), sparse, so a key from before has none. */
+  perFinger:     { sum: ["n", "errors", "sumMs", "t", "tMs"], max: [], sparse: ["t", "tMs"] },
+  perCharDetail: { sum: ["n", "errors", "sumMs", "t", "tMs"], max: ["lastSeen", "lastError"], sparse: ["t", "tMs"] },
   /* Typing totals per work and per chapter of one (engine/work-stats.js):
      runs, time, characters, mistakes and the sums of speed and accuracy
      add; the best speed and the last day take the larger, and the first
@@ -565,6 +573,7 @@ export function toBlob(profile, deviceId, nowIso) {
     skill: cleanSkill(p.skill),
 
     missedWords: publicMissed(p.missedWords),
+    missedRetired: obj(p.missedRetired),
     missedWordsPeak: num(p.missedWordsPeak),
 
     sessions: arr(p.sessions),
@@ -951,7 +960,23 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
         // survives the fold; only a public sighting removes it, and
         // that happens in the recorder, not here.
         if (e.c || (cur && cur.c)) out[w].c = 1;
+        /* Clean typings since the latest miss (release 247): kept from a
+           copy that saw that miss, the higher of them. */
+        const k = max(cur && num(cur.last) >= num(e.last) ? num(cur.k) : 0, num(e.last) >= num(out[w].last) ? num(e.k) : 0);
+        if (k > 0) out[w].k = k;
       }
+    }
+    /* A word typed cleanly three times left the list on some device
+       (release 247, engine/session-recorder.js): the latest such time from
+       every copy, and a word last missed before it stays gone. */
+    const retired = {};
+    for (const src of [obj(L.missedRetired), ...remotes.map((r) => obj(r.missedRetired))]) {
+      for (const [w, t] of Object.entries(src)) if (num(t) > 0) retired[w] = max(retired[w] || 0, num(t));
+    }
+    for (const w of Object.keys(out)) if (retired[w] && num(out[w].last) <= retired[w]) delete out[w];
+    {
+      const gone = Object.entries(retired);
+      P.missedRetired = Object.fromEntries(gone.sort((a, b) => b[1] - a[1]).slice(0, MISSED_WORDS_CAP));
     }
     const ws = Object.keys(out);
     if (ws.length > MISSED_WORDS_CAP) {

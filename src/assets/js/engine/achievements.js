@@ -7,10 +7,10 @@ import { bestYearTotal, allMonthsMet } from "./periodic.js";
 import { isOutsideLibrarySlug } from "./book-structure.js";
 import { quoteIdsOf, entriesOf } from "./collection-items.js";
 import { CHALLENGE_ALIASES, CHALLENGE_FAMILIES, challengeFamilyOf, dayRuns, resolveDrillId, drillRecipe } from "./catalog.js";
-import { STAGES } from "./course.js";
+import { STAGES, COURSE_STAGES, stageIds, RETIRED_LESSONS } from "./course.js";
 import { KINDS as PUZZLE_KIND_MAP } from "../puzzles/kinds.js";
 import { quoteAuthor } from "./quote-authors.js";
-import { countsAsRun } from "./run-counts.js";
+import { countsAsRun, fairSpeed, tallySum, tallyField } from "./run-counts.js";
 
 const minutes = (p) => Math.floor((p.lifetime?.totalMs || 0) / 60_000);
 /* Runs completed, for the run-count tiers: the runs less those too
@@ -64,8 +64,13 @@ const langs = (p) => new Set(runList(p).map((s) => s.lang).filter(Boolean));
    measure either: backward words or a hidden line make another test,
    and a modified run earns no speed achievement (the owner's decision
    of 1 November 2026). */
-const fairSpeed = (s) => !!s && s.noBest !== "early" && s.noBest !== "paused" && !s.mods;
-const speedRuns = (p) => allRuns(p).filter(fairSpeed);
+/* fairSpeed (engine/run-counts.js): not ended early, not paused, no modifier.
+   A speed achievement also needs a run of SPEED_CHARS characters or
+   more, the minimum the clean-run ones always had (release 243), so a
+   burst of a few words earns none; each one's description says so. */
+const SPEED_CHARS = 100;
+const fastRun = (s) => fairSpeed(s) && (Number(s && s.chars) || 0) >= SPEED_CHARS;
+const speedRuns = (p) => allRuns(p).filter(fastRun);
 /* How long a run lasted, in seconds: the time it took, which a run keeps
    as `ms`. `duration` is only the length a timed test was SET to (and,
    for the other modes, whatever the timed setting was at the time), so
@@ -103,9 +108,14 @@ const hasLesson = (p, i) => !!(p && p.lessonBests && p.lessonBests[i]);
 /* How many numbered lessons are cleared. This counted lessons 1 to 24
    only, from when the curriculum was 24 long, which made "clear 80
    lessons" impossible to earn. */
+/* The course's lessons, and every numbered lesson a pass can be saved
+   under: the course's and the retired ones (engine/course.js), whose
+   passes stay passed (release 247). */
+const COURSE_IDS = STAGES.flatMap((s) => stageIds(s));
+const LESSON_IDS = [...COURSE_IDS, ...Object.keys(RETIRED_LESSONS).map(Number)];
 const lessonClears = (p) => {
   let n = 0;
-  for (let i = 1; i <= 500; i++) if (hasLesson(p, i)) n++;
+  for (const i of LESSON_IDS) if (hasLesson(p, i)) n++;
   return n;
 };
 
@@ -167,6 +177,13 @@ const allRuns = (p) => (Array.isArray(p && p.sessions) ? p.sessions : []).filter
    own minimums, as they had. */
 const runList = (p) => allRuns(p).filter(countsAsRun);
 const modeCount = (p, mode) => runList(p).filter((s) => s.mode === mode).length;
+/* A count of runs that is not bounded by the runs a profile keeps
+   (release 243): the larger of the kept runs that pass and the day's
+   tally of them (engine/run-counts.js, tallyRun), which every day from
+   release 243 on keeps and sync adds up. The kept runs count the days
+   from before; the tallies the runs that have left the kept list.
+   An achievement once earned stays earned whatever this says. */
+const keptOrTally = (p, ok, field) => Math.max(runList(p).filter(ok).length, tallySum(p, field));
 const isMode = (mode) => (s) => !!s && s.mode === mode;
 const kindsTyped = (p) => new Set(runList(p).map((s) => s.mode).filter((m) => typeof m === "string" && m));
 /* A word list's language is the two letters its id begins with
@@ -444,21 +461,21 @@ export const ALL_ACHIEVEMENTS = [
   /* A ladder on the highest level ever reached, on any layout or kind
      of input (engine/skill.js keeps it as skill.peak): a level can fall,
      and an achievement is never taken away (plans/achievements.md). */
-  { id: "level-3", name: "Level 3", desc: "Reach level 3 on any keyboard layout: an effective speed of 10 wpm or more.", group: "Levels",
+  { id: "level-3", name: "Level 3", desc: "Reach level 3 on any keyboard layout: a measured speed of 10 wpm or more.", group: "Levels",
     test: (p) => peakLevel(p) >= 3 },
-  { id: "level-5", name: "Level 5", desc: "Reach level 5 on any keyboard layout: an effective speed of 20 wpm or more.", group: "Levels",
+  { id: "level-5", name: "Level 5", desc: "Reach level 5 on any keyboard layout: a measured speed of 20 wpm or more.", group: "Levels",
     test: (p) => peakLevel(p) >= 5 },
-  { id: "level-9", name: "Level 9", desc: "Reach level 9 on any keyboard layout: an effective speed of 40 wpm or more.", group: "Levels",
+  { id: "level-9", name: "Level 9", desc: "Reach level 9 on any keyboard layout: a measured speed of 40 wpm or more.", group: "Levels",
     test: (p) => peakLevel(p) >= 9 },
-  { id: "level-13", name: "Level 13", desc: "Reach level 13 on any keyboard layout: an effective speed of 60 wpm or more.", group: "Levels",
+  { id: "level-13", name: "Level 13", desc: "Reach level 13 on any keyboard layout: a measured speed of 60 wpm or more.", group: "Levels",
     test: (p) => peakLevel(p) >= 13 },
-  { id: "level-17", name: "Level 17", desc: "Reach level 17 on any keyboard layout: an effective speed of 80 wpm or more.", group: "Levels",
+  { id: "level-17", name: "Level 17", desc: "Reach level 17 on any keyboard layout: a measured speed of 80 wpm or more.", group: "Levels",
     test: (p) => peakLevel(p) >= 17 },
-  { id: "level-21", name: "Level 21", desc: "Reach level 21 on any keyboard layout: an effective speed of 100 wpm or more.", group: "Levels",
+  { id: "level-21", name: "Level 21", desc: "Reach level 21 on any keyboard layout: a measured speed of 100 wpm or more.", group: "Levels",
     test: (p) => peakLevel(p) >= 21 },
-  { id: "level-25", name: "Level 25", desc: "Reach level 25 on any keyboard layout: an effective speed of 120 wpm or more.", group: "Levels",
+  { id: "level-25", name: "Level 25", desc: "Reach level 25 on any keyboard layout: a measured speed of 120 wpm or more.", group: "Levels",
     test: (p) => peakLevel(p) >= 25 },
-  { id: "level-31", name: "Level 31", desc: "Reach level 31 on any keyboard layout: an effective speed of 150 wpm or more.", group: "Levels",
+  { id: "level-31", name: "Level 31", desc: "Reach level 31 on any keyboard layout: a measured speed of 150 wpm or more.", group: "Levels",
     test: (p) => peakLevel(p) >= 31 },
 
   // ── Streaks ────────────────────────────────────────────────
@@ -480,18 +497,15 @@ export const ALL_ACHIEVEMENTS = [
   // ── Lessons ────────────────────────────────────────────────
   { id: "lesson-first", name: "First lesson", desc: "Clear lesson 1.", group: "Lessons",
     test: (p) => { try { return !!hasLesson(p, 1); } catch { return false; } } },
-  { id: "lesson-stage-1", name: "Home row complete", desc: "Clear all home-row lessons (1 to 7).", group: "Lessons",
-    test: (p) => {
-      try { for (let i = 1; i <= 7; i++) if (!hasLesson(p, i)) return false; return true; }
-      catch { return false; }
-    } },
+  { id: "lesson-stage-1", name: "Home row complete", desc: `Clear all ${countWord(stageLessons(STAGES[0]))} lessons of stage 1, ${STAGES[0].name}.`, group: "Lessons",
+    test: (p) => { try { return stageCleared(p, STAGES[0]); } catch { return false; } } },
   { id: "lesson-half", name: "Halfway through", desc: "Clear 12 lessons.", group: "Lessons",
     test: (p) => lessonClears(p) >= 12 },
   /* The final stage is the course's last (engine/course.js); this read
      lessons 20 to 24, the last stage of the course of 24 lessons, which
      is now stage 12. */
   { id: "lesson-graduate", name: "Lesson graduate", desc: "Clear a lesson of the final stage.", group: "Lessons",
-    test: (p) => STAGES[STAGES.length - 1].ranges.some(([lo, hi]) => { for (let i = lo; i <= hi; i++) if (hasLesson(p, i)) return true; return false; }) },
+    test: (p) => COURSE_STAGES[COURSE_STAGES.length - 1].ranges.some(([lo, hi]) => { for (let i = lo; i <= hi; i++) if (hasLesson(p, i)) return true; return false; }) },
   { id: "lesson-all", name: "Curriculum complete", desc: "Clear 80 lessons.", group: "Lessons",
     test: (p) => lessonClears(p) >= 80 },
 
@@ -504,13 +518,13 @@ export const ALL_ACHIEVEMENTS = [
     test: (p) => new Set(runList(p).map((s) => s.mode)).size >= 5 },
   /* The code lists ("code-js") and the Numbers and Punctuation lists;
      there is no code mode or gauntlet any more. */
-  { id: "code-mode-50", name: "Code monkey", desc: "Hit 50 wpm on a code list.", group: "Modes",
+  { id: "code-mode-50", name: "Code monkey", desc: "Hit 50 wpm on a code list, in a run of 100 characters or more.", group: "Modes",
     test: (p) => speedRuns(p).some((s) => /^code-/.test(s.lang || "") && s.wpm >= 50) },
-  { id: "code-mode-80", name: "Code maestro", desc: "Hit 80 wpm on a code list.", group: "Modes",
+  { id: "code-mode-80", name: "Code maestro", desc: "Hit 80 wpm on a code list, in a run of 100 characters or more.", group: "Modes",
     test: (p) => speedRuns(p).some((s) => /^code-/.test(s.lang || "") && s.wpm >= 80) },
-  { id: "numbers-master", name: "Numbers master", desc: "Hit 50 wpm on the Numbers word list.", group: "Modes",
+  { id: "numbers-master", name: "Numbers master", desc: "Hit 50 wpm on the Numbers word list, in a run of 100 characters or more.", group: "Modes",
     test: (p) => speedRuns(p).some((s) => s.lang === "numbers" && s.wpm >= 50) },
-  { id: "punctuation-master", name: "Punctuation master", desc: "Hit 60 wpm on the Punctuation word list.", group: "Modes",
+  { id: "punctuation-master", name: "Punctuation master", desc: "Hit 60 wpm on the Punctuation word list, in a run of 100 characters or more.", group: "Modes",
     test: (p) => speedRuns(p).some((s) => s.lang === "punctuation" && s.wpm >= 60) },
   { id: "zen-1k", name: "Zen mile", desc: "Type 1,000 characters in a single Zen run.", group: "Modes",
     test: (p) => runList(p).some((s) => s.mode === "zen" && s.chars >= 1000) },
@@ -576,11 +590,11 @@ export const ALL_ACHIEVEMENTS = [
     test: (p) => bestYearTotal(p, "hours") >= 100 },
   { id: "year-hours-250", name: "Two hundred fifty hours", desc: "Type or play for 250 hours in one calendar year.", group: "Challenges", games: true,
     test: (p) => bestYearTotal(p, "hours") >= 250 },
-  { id: "year-days-100", name: "A hundred days", desc: "Type or play on 100 days in one calendar year.", group: "Challenges", games: true,
+  { id: "year-days-100", name: "A hundred days", desc: "Type on 100 days in one calendar year.", group: "Challenges",
     test: (p) => bestYearTotal(p, "days") >= 100 },
-  { id: "year-days-200", name: "Two hundred days", desc: "Type or play on 200 days in one calendar year.", group: "Challenges", games: true,
+  { id: "year-days-200", name: "Two hundred days", desc: "Type on 200 days in one calendar year.", group: "Challenges",
     test: (p) => bestYearTotal(p, "days") >= 200 },
-  { id: "year-days-300", name: "Three hundred days", desc: "Type or play on 300 days in one calendar year.", group: "Challenges", games: true,
+  { id: "year-days-300", name: "Three hundred days", desc: "Type on 300 days in one calendar year.", group: "Challenges",
     test: (p) => bestYearTotal(p, "days") >= 300 },
   { id: "weekly-4", name: "Four weeklies", desc: "Clear the weekly challenge in four different weeks.", group: "Challenges",
     test: (p) => weeksWon(p) >= 4 },
@@ -618,9 +632,9 @@ export const ALL_ACHIEVEMENTS = [
     test: (p) => libParagraphs(p) >= 1, requires: (s) => fromBook(s) },
   // (night-owl + early-bird previously here; canonical entries with
   // requires-hooks live in the Time of day group below.)
-  { id: "speed-and-acc", name: "Speed and grace", desc: "Hit 80 wpm at 98% accuracy in the same run.", group: "Special",
+  { id: "speed-and-acc", name: "Speed and grace", desc: "Hit 80 wpm at 98% accuracy in the same run, of 100 characters or more.", group: "Special",
     test: (p) => speedRuns(p).some((s) => s.wpm >= 80 && s.acc >= 98),
-    requires: (s) => fairSpeed(s) && s.wpm >= 80 && s.acc >= 98 },
+    requires: (s) => fastRun(s) && s.wpm >= 80 && s.acc >= 98 },
   { id: "epic-quote", name: "Epic-quote tamer", desc: "Type a quote of 500 characters or more.", group: "Special",
     test: (p) => runList(p).some((s) => s.mode === "quote" && s.chars >= 500),
     requires: (s) => s.mode === "quote" && s.chars >= 500 },
@@ -903,11 +917,11 @@ export const ALL_ACHIEVEMENTS = [
   { id: "lesson-50",  name: "First fifty",   desc: "Clear 50 lessons.",  group: "Lessons",
     test: (p) => { try { let n=0; for (let i=1; i<=500; i++) if (hasLesson(p, i)) n++; return n>=50; } catch { return false; } } },
   { id: "lesson-100", name: "First hundred", desc: "Clear 100 lessons.", group: "Lessons",
-    test: (p) => { try { let n=0; for (let i=1; i<=500; i++) if (hasLesson(p, i)) n++; return n>=100; } catch { return false; } } },
+    test: (p) => { try { return lessonClears(p) >= 100; } catch { return false; } } },
   { id: "lesson-250", name: "Half the lessons", desc: "Clear 250 lessons.", group: "Lessons",
-    test: (p) => { try { let n=0; for (let i=1; i<=500; i++) if (hasLesson(p, i)) n++; return n>=250; } catch { return false; } } },
-  { id: "lesson-500", name: "Curriculum master", desc: "Clear all 500 lessons.", group: "Lessons",
-    test: (p) => { try { for (let i=1; i<=500; i++) if (!hasLesson(p, i)) return false; return true; } catch { return false; } } },
+    test: (p) => { try { return lessonClears(p) >= 250; } catch { return false; } } },
+  { id: "lesson-500", name: "Curriculum master", desc: `Clear all ${COURSE_IDS.length.toLocaleString("en-US")} lessons of the course.`, group: "Lessons",
+    test: (p) => { try { return COURSE_IDS.every((i) => hasLesson(p, i)); } catch { return false; } } },
 
   // ── Variety / coverage
   { id: "variety-langs-3",    name: "Multi-list", desc: "Practice from 3 different word lists.",  group: "Variety",
@@ -966,11 +980,11 @@ export const ALL_ACHIEVEMENTS = [
   { id: "easter-no-mistakes-1k", name: "Untouchable thousand", desc: "1,000 or more characters at 100% accuracy with no backspace.", group: "Special", secret: true,
     test: () => false,
     run: (s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 1000 && noBackspace(s) },
-  { id: "easter-three-in-row", name: "Hat trick", desc: "Finish three runs in a row at 90 wpm or faster and 95% accuracy or better.", group: "Special", secret: true,
-    test: (p) => inARow(p, (s) => fairSpeed(s) && (s.wpm || 0) >= 90 && (s.acc || 0) >= 95, allRuns(p)) >= 3,
+  { id: "easter-three-in-row", name: "Hat trick", desc: "Finish three runs in a row, each of 100 characters or more, at 90 wpm or faster and 95% accuracy or better.", group: "Special", secret: true,
+    test: (p) => inARow(p, (s) => fastRun(s) && (s.wpm || 0) >= 90 && (s.acc || 0) >= 95, allRuns(p)) >= 3,
     requires: (s, p) => {
       const recent = allRuns(p).slice(0, 3);
-      return fairSpeed(s) && recent.length === 3 && recent.every((x) => fairSpeed(x) && (x.wpm || 0) >= 90 && (x.acc || 0) >= 95);
+      return fastRun(s) && recent.length === 3 && recent.every((x) => fastRun(x) && (x.wpm || 0) >= 90 && (x.acc || 0) >= 95);
     } },
 
   // ── Phase 2 expansion — 56 → ~120 ──────────────────────────────
@@ -1169,7 +1183,7 @@ export const ALL_ACHIEVEMENTS = [
 
   // Levels
   ...[[7, 30], [11, 50], [15, 70], [19, 90], [23, 110], [27, 130], [35, 170]].map(([lv, w]) => ({
-    id: `level-${lv}`, name: `Level ${lv}`, desc: `Reach level ${lv} on any keyboard layout: an effective speed of ${w} wpm or more.`, group: "Levels",
+    id: `level-${lv}`, name: `Level ${lv}`, desc: `Reach level ${lv} on any keyboard layout: a measured speed of ${w} wpm or more.`, group: "Levels",
     test: (p) => peakLevel(p) >= lv,
   })),
 
@@ -1182,7 +1196,7 @@ export const ALL_ACHIEVEMENTS = [
   { id: "acc100-runs-10", name: "Ten perfect runs", desc: "Finish 10 runs at 100% accuracy.", group: "Accuracy",
     test: (p) => runList(p).filter((s) => (Number(s.acc) || 0) >= 100).length >= 10, requires: (s) => (Number(s.acc) || 0) >= 100 },
   { id: "acc100-runs-50", name: "Fifty perfect runs", desc: "Finish 50 runs at 100% accuracy.", group: "Accuracy",
-    test: (p) => runList(p).filter((s) => (Number(s.acc) || 0) >= 100).length >= 50, requires: (s) => (Number(s.acc) || 0) >= 100 },
+    test: (p) => keptOrTally(p, (s) => (Number(s.acc) || 0) >= 100, "perfect") >= 50, requires: (s) => (Number(s.acc) || 0) >= 100 },
   { id: "acc95-row-10", name: "Ten steady runs", desc: "Finish 10 runs in a row at 95% accuracy or better.", group: "Accuracy",
     test: (p) => inARow(p, (s) => (Number(s.acc) || 0) >= 95) >= 10, requires: (s) => (Number(s.acc) || 0) >= 95 },
   { id: "acc98-row-10", name: "Ten sharp runs", desc: "Finish 10 runs in a row at 98% accuracy or better.", group: "Accuracy",
@@ -1191,10 +1205,10 @@ export const ALL_ACHIEVEMENTS = [
   // Consistency
   { id: "cons-80-500", name: "Even pace", desc: "Reach 80% consistency in a run of 500 characters or more.", group: "Consistency",
     test: (p) => runList(p).some((s) => (Number(s.cons) || 0) >= 80 && (Number(s.chars) || 0) >= 500), requires: (s) => (Number(s.cons) || 0) >= 80 && (Number(s.chars) || 0) >= 500 },
-  { id: "cons-85-60", name: "Steady at 60 wpm", desc: "Reach 85% consistency at 60 wpm or faster in one run.", group: "Consistency",
-    test: (p) => speedRuns(p).some((s) => (Number(s.cons) || 0) >= 85 && (Number(s.wpm) || 0) >= 60), requires: (s) => fairSpeed(s) && (Number(s.cons) || 0) >= 85 && (Number(s.wpm) || 0) >= 60 },
-  { id: "cons-90-80", name: "Steady at 80 wpm", desc: "Reach 90% consistency at 80 wpm or faster in one run.", group: "Consistency",
-    test: (p) => speedRuns(p).some((s) => (Number(s.cons) || 0) >= 90 && (Number(s.wpm) || 0) >= 80), requires: (s) => fairSpeed(s) && (Number(s.cons) || 0) >= 90 && (Number(s.wpm) || 0) >= 80 },
+  { id: "cons-85-60", name: "Steady at 60 wpm", desc: "Reach 85% consistency at 60 wpm or faster in one run of 100 characters or more.", group: "Consistency",
+    test: (p) => speedRuns(p).some((s) => (Number(s.cons) || 0) >= 85 && (Number(s.wpm) || 0) >= 60), requires: (s) => fastRun(s) && (Number(s.cons) || 0) >= 85 && (Number(s.wpm) || 0) >= 60 },
+  { id: "cons-90-80", name: "Steady at 80 wpm", desc: "Reach 90% consistency at 80 wpm or faster in one run of 100 characters or more.", group: "Consistency",
+    test: (p) => speedRuns(p).some((s) => (Number(s.cons) || 0) >= 90 && (Number(s.wpm) || 0) >= 80), requires: (s) => fastRun(s) && (Number(s.cons) || 0) >= 90 && (Number(s.wpm) || 0) >= 80 },
   { id: "cons-85-runs-10", name: "Ten even runs", desc: "Finish 10 runs at 85% consistency or better.", group: "Consistency",
     test: (p) => runList(p).filter((s) => (Number(s.cons) || 0) >= 85).length >= 10, requires: (s) => (Number(s.cons) || 0) >= 85 },
 
@@ -1226,9 +1240,12 @@ export const ALL_ACHIEVEMENTS = [
   { id: "lesson-wpm-80", name: "A lesson at 80 wpm", desc: "Clear a lesson at 80 wpm or faster.", group: "Lessons", test: (p) => lessonBestWpm(p) >= 80 },
   /* One for each stage of the course but the first, which "Home row
      complete" already asks for. */
-  ...STAGES.slice(1).map((stage, i) => ({
-    id: `course-stage-${i + 2}`, name: stage.label,
-    desc: `Clear ${stageLessons(stage) === 2 ? "both lessons" : `all ${countWord(stageLessons(stage))} lessons`} of stage ${i + 2}.`, group: "Course stages",
+  /* Each id is the stage's permanent place in STAGES (course-stage-2 is
+     STAGES[1]), so a stage added later gets a new id; they are listed,
+     named and numbered in teaching order (engine/course.js, SEQUENCE). */
+  ...COURSE_STAGES.filter((stage) => stage.index !== 0).map((stage) => ({
+    id: `course-stage-${stage.index + 1}`, name: stage.label,
+    desc: `Clear ${stageLessons(stage) === 2 ? "both lessons" : `all ${countWord(stageLessons(stage))} lessons`} of stage ${stage.num}.`, group: "Course stages",
     test: (p) => stageCleared(p, stage),
   })),
 
@@ -1254,7 +1271,7 @@ export const ALL_ACHIEVEMENTS = [
   { id: "missed-drill-1", name: "Your missed words", desc: "Practice your missed words.", group: "Practice",
     test: (p) => runList(p).some((s) => s.lang === "missed"), requires: (s) => !!s && s.lang === "missed" },
   { id: "missed-drill-25", name: "Twenty-five missed-word runs", desc: "Practice your missed words 25 times.", group: "Practice",
-    test: (p) => runList(p).filter((s) => s.lang === "missed").length >= 25, requires: (s) => !!s && s.lang === "missed" },
+    test: (p) => keptOrTally(p, (s) => s.lang === "missed", "missed") >= 25, requires: (s) => !!s && s.lang === "missed" },
 
   // Library
   { id: "library-paragraphs-100", name: "A hundred paragraphs", desc: "Type 100 paragraphs from the public-domain library.", group: "Library", test: (p) => libParagraphs(p) >= 100, requires: fromBook },
@@ -1302,7 +1319,7 @@ export const ALL_ACHIEVEMENTS = [
   { id: "kind-dictation", name: "First dictation", desc: "Finish a dictation.", group: "Kinds of typing",
     test: (p) => runList(p).some((s) => !!s.dict), requires: (s) => !!s && !!s.dict },
   { id: "dictation-25", name: "Twenty-five dictations", desc: "Finish 25 dictations.", group: "Kinds of typing",
-    test: (p) => runList(p).filter((s) => !!s.dict).length >= 25, requires: (s) => !!s && !!s.dict },
+    test: (p) => keptOrTally(p, (s) => !!s.dict, "dictation") >= 25, requires: (s) => !!s && !!s.dict },
   { id: "dictation-both", name: "Words and sentences", desc: "Finish a dictation of words and one of sentences.", group: "Kinds of typing",
     test: (p) => { const k = new Set(runList(p).map((s) => s.dict).filter(Boolean)); return k.has("w") && k.has("s"); }, requires: (s) => !!s && !!s.dict },
   { id: "kinds-10", name: "Ten kinds of typing", desc: "Finish runs of 10 different kinds.", group: "Kinds of typing", test: (p) => kindsTyped(p).size >= 10 },
@@ -1319,7 +1336,7 @@ export const ALL_ACHIEVEMENTS = [
     { id: `puzzle-${kind}-1`, name: `${title}: a first run`, desc: `Finish a run of ${nouns}.`, group: "More modes",
       test: (p) => modeCount(p, kind) >= 1, requires: isMode(kind) },
     { id: `puzzle-${kind}-25`, name: `${title}: 25 runs`, desc: `Finish 25 runs of ${nouns}.`, group: "More modes",
-      test: (p) => modeCount(p, kind) >= 25, requires: isMode(kind) },
+      test: (p) => keptOrTally(p, isMode(kind), tallyField(kind)) >= 25, requires: isMode(kind) },
     { id: `puzzle-${kind}-best`, name: `${title} at ${wpm} wpm`, desc: `Set a best of ${wpm} wpm or more for ${nouns}.`, group: "More modes",
       test: (p) => puzzleBest(p, kind) >= wpm, requires: isMode(kind) },
   ]),
@@ -1327,7 +1344,7 @@ export const ALL_ACHIEVEMENTS = [
   { id: "puzzle-math-1", name: "Mental math: a first run", desc: "Finish a run of mental math.", group: "More modes",
     test: (p) => modeCount(p, "math") >= 1, requires: isMode("math") },
   { id: "puzzle-math-25", name: "Mental math: 25 runs", desc: "Finish 25 runs of mental math.", group: "More modes",
-    test: (p) => modeCount(p, "math") >= 25, requires: isMode("math") },
+    test: (p) => keptOrTally(p, isMode("math"), tallyField("math")) >= 25, requires: isMode("math") },
   { id: "puzzle-math-best", name: "Mental math at 20 a minute", desc: "Set a best of 20 problems right a minute or more in mental math.", group: "More modes",
     test: (p) => mathBest(p) >= 20, requires: isMode("math") },
   { id: "puzzle-all", name: "Every mode on More modes", desc: `Finish a run of each of the ${countWord(PUZZLE_KINDS.length)} modes on More modes.`, group: "More modes",
@@ -1358,8 +1375,8 @@ export const ALL_ACHIEVEMENTS = [
     test: (p) => runList(p).some((s) => s.rule === "expert"), requires: (s) => !!s && s.rule === "expert" },
   { id: "rule-master", name: "Master rules", desc: "Finish a run under the Master rules.", group: "Rules and modifiers",
     test: (p) => runList(p).some((s) => s.rule === "master"), requires: (s) => !!s && s.rule === "master" },
-  { id: "master-60", name: "Master at 60 wpm", desc: "Reach 60 wpm in a run under the Master rules.", group: "Rules and modifiers",
-    test: (p) => speedRuns(p).some((s) => s.rule === "master" && (Number(s.wpm) || 0) >= 60), requires: (s) => fairSpeed(s) && s.rule === "master" && (Number(s.wpm) || 0) >= 60 },
+  { id: "master-60", name: "Master at 60 wpm", desc: "Reach 60 wpm in a run of 100 characters or more under the Master rules.", group: "Rules and modifiers",
+    test: (p) => speedRuns(p).some((s) => s.rule === "master" && (Number(s.wpm) || 0) >= 60), requires: (s) => fastRun(s) && s.rule === "master" && (Number(s.wpm) || 0) >= 60 },
   { id: "extras-both", name: "Punctuation and numbers", desc: "Finish a test with both Punctuation and Numbers on.", group: "Rules and modifiers",
     test: (p) => runList(p).some((s) => /p/.test(s.extras || "") && /n/.test(s.extras || "")) },
   { id: "mods-1", name: "First modifier", desc: "Finish a run with a test modifier on.", group: "Rules and modifiers",
@@ -1382,15 +1399,15 @@ export const ALL_ACHIEVEMENTS = [
   { id: "ranked-1", name: "First ranked run", desc: "Finish a ranked run, a duel, or a race.", group: "Ranked", accounts: true,
     test: (p) => runList(p).some(ranked), requires: ranked },
   { id: "ranked-10", name: "Ten ranked runs", desc: "Finish 10 ranked runs, duels, or races.", group: "Ranked", accounts: true,
-    test: (p) => runList(p).filter(ranked).length >= 10, requires: ranked },
+    test: (p) => keptOrTally(p, ranked, "ranked") >= 10, requires: ranked },
   { id: "ranked-50", name: "Fifty ranked runs", desc: "Finish 50 ranked runs, duels, or races.", group: "Ranked", accounts: true,
-    test: (p) => runList(p).filter(ranked).length >= 50, requires: ranked },
+    test: (p) => keptOrTally(p, ranked, "ranked") >= 50, requires: ranked },
   { id: "ranked-100", name: "A hundred ranked runs", desc: "Finish 100 ranked runs, duels, or races.", group: "Ranked", accounts: true,
-    test: (p) => runList(p).filter(ranked).length >= 100, requires: ranked },
+    test: (p) => keptOrTally(p, ranked, "ranked") >= 100, requires: ranked },
   { id: "ranked-clean", name: "A clean ranked run", desc: "Finish a ranked run, a duel, or a race at 100% accuracy.", group: "Ranked", accounts: true,
     test: (p) => runList(p).some((s) => ranked(s) && (Number(s.acc) || 0) >= 100), requires: (s) => ranked(s) && (Number(s.acc) || 0) >= 100 },
-  { id: "ranked-80", name: "Ranked at 80 wpm", desc: "Reach 80 wpm in a ranked run, a duel, or a race.", group: "Ranked", accounts: true,
-    test: (p) => runList(p).some((s) => ranked(s) && (Number(s.wpm) || 0) >= 80), requires: (s) => ranked(s) && (Number(s.wpm) || 0) >= 80 },
+  { id: "ranked-80", name: "Ranked at 80 wpm", desc: "Reach 80 wpm in a ranked run, a duel, or a race of 100 characters or more.", group: "Ranked", accounts: true,
+    test: (p) => runList(p).some((s) => ranked(s) && fastRun(s) && (Number(s.wpm) || 0) >= 80), requires: (s) => ranked(s) && fastRun(s) && (Number(s.wpm) || 0) >= 80 },
 
   // Games
   { id: "games-rounds-10", name: "Ten rounds", desc: "Finish 10 rounds of the games.", group: "Games", test: (p) => gameSum(p, ALL_GAME_KEYS, "rounds") >= 10, requires: fromGame },

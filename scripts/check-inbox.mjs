@@ -186,7 +186,7 @@ if (!existsSync(WRANGLER)) die("workers/api/node_modules is missing. Run: npm --
 const stateDir = mkdtempSync(join(tmpdir(), "gt-inbox-"));
 const wrEnv = { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" };
 const mig = spawnSync(process.execPath, [WRANGLER, "d1", "migrations", "apply", "guerillatype", "--local", "--persist-to", stateDir],
-  { cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: wrEnv });
+  { cwd: join(ROOT, "workers", "api"), encoding: "utf8", maxBuffer: 256 * 1024 * 1024, env: wrEnv });
 if (mig.status !== 0) die("Could not apply the local D1 migrations:\n" + (mig.stdout || "") + (mig.stderr || ""));
 /* The owner's account, for the welcome dispatch's P.S. (W, below): one
    row made here and named by OWNER_ACCOUNT, as the secret names the
@@ -194,12 +194,12 @@ if (mig.status !== 0) die("Could not apply the local D1 migrations:\n" + (mig.st
 const OWNER_ID = "gate-owner-0000-0000-000000000001", OWNER_HANDLE = "SteadyHeron007";
 const seed = spawnSync(process.execPath, [WRANGLER, "d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--command",
   `INSERT INTO users (id, email, handle, created_at, updated_at) VALUES ('${OWNER_ID}', 'owner@example.com', '${OWNER_HANDLE}', '2026-11-01T00:00:00.000Z', '2026-11-01T00:00:00.000Z')`],
-  { cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: wrEnv });
+  { cwd: join(ROOT, "workers", "api"), encoding: "utf8", maxBuffer: 256 * 1024 * 1024, env: wrEnv });
 if (seed.status !== 0) die("Could not make the owner's account:\n" + (seed.stdout || "") + (seed.stderr || ""));
 /* The owner turns Duels on under What can reach you, as TODO.md asks. */
 const seedPrefs = spawnSync(process.execPath, [WRANGLER, "d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--command",
   `INSERT INTO inbox_prefs (user_id, race, reactions, runs, duels, at) VALUES ('${OWNER_ID}', 1, 0, 0, 1, '2026-11-01T00:00:00.000Z')`],
-  { cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: wrEnv });
+  { cwd: join(ROOT, "workers", "api"), encoding: "utf8", maxBuffer: 256 * 1024 * 1024, env: wrEnv });
 if (seedPrefs.status !== 0) die("Could not turn on the owner's Duels:\n" + (seedPrefs.stdout || "") + (seedPrefs.stderr || ""));
 let apiLog = "";
 const api = spawn(process.execPath, [
@@ -470,8 +470,16 @@ try {
   chk(rowsB.some((r) => r.kind === "reaction" && r.text === `${a.handle}: Nice run.`), "B's inbox shows A's reaction", JSON.stringify(rowsB));
 
   console.log("\n## D. A duel");
-  await pA.goto(B + "/you/friends/people/", { waitUntil: "load" });
-  await pA.waitForSelector(`#friends-following .friends__row[data-handle="${b.handle}"] [data-action="more"]`, { timeout: 15000 });
+  /* A has sent the Worker more than its 60 social requests a minute by
+     now (SOCIAL_LIMIT; since release 246 a quote shown signed in asks
+     for a ticket too), so a 429 here is the limit working: wait it out. */
+  for (let i = 0; i < 2; i++) {
+    await pA.goto(B + "/you/friends/people/", { waitUntil: "load" });
+    const ok = await pA.waitForSelector(`#friends-following .friends__row[data-handle="${b.handle}"] [data-action="more"]`, { timeout: 15000 }).then(() => true, () => false);
+    if (ok) break;
+    if (i === 0 && /could not be listed/.test(await pA.textContent("#friends-status").catch(() => ""))) { await pA.waitForTimeout(61000); continue; }
+    throw new Error("A's friends list did not show B");
+  }
   await pA.click(`#friends-following .friends__row[data-handle="${b.handle}"] [data-action="more"]`);
   await pA.waitForSelector("#friends-more[open]");
   chk(await pA.isVisible('#friends-more [data-action="duel"]'), "Duel is in a friend's sheet, above Block");
@@ -488,8 +496,16 @@ try {
   await pA.waitForFunction(() => /duels turned off/.test(document.getElementById("friends-status").textContent), null, { timeout: 10000 });
   chk(true, "with B's Duels off, A is told");
   await setSwitch(pB, "inbox-duels", true);
-  await pA.goto(B + "/you/friends/people/", { waitUntil: "load" });
-  await pA.waitForSelector(`#friends-following .friends__row[data-handle="${b.handle}"] [data-action="more"]`, { timeout: 15000 });
+  /* A has sent the Worker more than its 60 social requests a minute by
+     now (SOCIAL_LIMIT; since release 246 a quote shown signed in asks
+     for a ticket too), so a 429 here is the limit working: wait it out. */
+  for (let i = 0; i < 2; i++) {
+    await pA.goto(B + "/you/friends/people/", { waitUntil: "load" });
+    const ok = await pA.waitForSelector(`#friends-following .friends__row[data-handle="${b.handle}"] [data-action="more"]`, { timeout: 15000 }).then(() => true, () => false);
+    if (ok) break;
+    if (i === 0 && /could not be listed/.test(await pA.textContent("#friends-status").catch(() => ""))) { await pA.waitForTimeout(61000); continue; }
+    throw new Error("A's friends list did not show B");
+  }
   await pA.click(`#friends-following .friends__row[data-handle="${b.handle}"] [data-action="more"]`);
   await pA.click('#friends-more [data-action="duel"]');
   await pA.waitForSelector("#duel-new[open]");
@@ -503,7 +519,9 @@ try {
   const duelText = await surfaceText(pA);
   chk(duelText.split(" ").length === 25, "the text is 25 words the site picked", duelText.slice(0, 60));
   await pA.click(".tt-stage").catch(() => {});
-  for (const ch of duelText) await pA.keyboard.type(ch, { delay: 80 + Math.floor(Math.random() * 60) });
+  /* Gaps spread as a hand's do: since release 246 the Worker refuses a
+     run whose gaps all sit in a narrow band (verify.js, bot_shape). */
+  for (const ch of duelText) await pA.keyboard.type(ch, { delay: 70 + Math.floor(Math.random() * 180) });
   await pA.waitForFunction(() => /^Sent\./.test((document.getElementById("tt-duel-verdict") || {}).textContent || ""), null, { timeout: 15000 });
   chk(true, "A's run is sent when it ends");
   let rB = await inboxRows(pB);
@@ -515,7 +533,7 @@ try {
   await pB.waitForFunction((want) => [...document.querySelectorAll("#tt-text .tt-char")].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("") === want, duelText, { timeout: 10000 }).catch(() => {});
   chk((await surfaceText(pB)) === duelText, "B types the same text");
   await pB.click(".tt-stage").catch(() => {});
-  for (const ch of duelText) await pB.keyboard.type(ch, { delay: 120 + Math.floor(Math.random() * 60) });
+  for (const ch of duelText) await pB.keyboard.type(ch, { delay: 70 + Math.floor(Math.random() * 180) });
   await pB.waitForFunction(() => /^Sent\. You typed /.test((document.getElementById("tt-duel-verdict") || {}).textContent || ""), null, { timeout: 15000 });
   chk(true, "B's card shows the result");
   await pB.evaluate(() => document.getElementById("tt-duel-result").scrollIntoView({ block: "start" }));

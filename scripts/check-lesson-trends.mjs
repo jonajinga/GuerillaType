@@ -20,7 +20,7 @@ import { resolve } from "node:path";
 
 /* A panel is titled with the lesson's number in the course (lesson.n,
    engine/course.js), the number the lessons page prints: lesson id 10
-   is "Lesson 175". */
+   is not "Lesson 10". */
 const COURSE_N = new Map((await import(pathToFileURL(resolve("src/_data/lessons.js")).href)).default.map((l) => [l.id, l.n]));
 const titleOf = (id) => `Lesson ${COURSE_N.get(id) || id}`;
 
@@ -195,7 +195,7 @@ chk(g.panels.length === 1, "one lesson practiced → exactly one panel", `got ${
 // Guarded: with the grid absent entirely there is no panels[0], and an
 // exception here would abort the run before the checks below — a suite
 // that stops early looks the same as one that passed.
-chk(!!g.panels[0] && g.panels[0].title.trim() === "Lesson 3",
+chk(!!g.panels[0] && g.panels[0].title.trim() === titleOf(3),
   "…and it is the lesson that was actually practiced",
   JSON.stringify(g.panels[0] ? g.panels[0].title : null));
 

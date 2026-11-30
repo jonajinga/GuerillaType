@@ -5,11 +5,13 @@
    for its titles and lengths, fetched once and only when the profile has
    typed in a book, a story or a poem. */
 
-import { errorsReport, habitsReport, kindsReport, kindViews, libraryReport, libraryWanted, reportPreviews, KIND_NAMES, hourWords, DAY_NAMES, MIN_RUNS } from "./reports-view.js";
+import { errorsReport, habitsReport, kindsReport, kindViews, libraryReport, libraryWanted, reportPreviews, reportCut, KIND_NAMES, hourWords, DAY_NAMES, MIN_RUNS, HOUR_RUNS } from "./reports-view.js";
+import { capNote } from "./kept-range.js";
 import { lineChart, barChart } from "./line-chart.js";
 import { timeText } from "./accuracy-view.js";
 import { statsIcon } from "./icons.js";
 
+import { wholeAccuracy } from "../util/number-look.js";
 const esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const count = (n, one, many) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 const keyName = (c) => (c === " " ? "space" : c === "" ? "nothing" : c);
@@ -39,6 +41,15 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
     const dn = new Intl.DisplayNames(["en"], { type: "language" });
     names.language = (code) => { try { return dn.of(code) || code; } catch { return code; } };
   } catch {}
+  /* A range that reaches past the runs kept says so, under its switch
+     (stats.njk, range; release 242). */
+  const capped = (id) => {
+    const el = root.querySelector(`[data-cap-note="${id}"]`);
+    if (!el) return;
+    const cut = reportCut(profile, ranges[id]);
+    el.textContent = cut ? capNote(profile) : "";
+    el.hidden = !cut;
+  };
   const empty = (id, text) => {
     const el = root.querySelector(`[data-report-empty="${id}"]`);
     if (!el) return;
@@ -47,6 +58,7 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
   };
 
   function paintErrors() {
+    capped("errors");
     const r = errorsReport(profile, ranges.errors);
     const list = $("error-kinds-list"), note = $("error-kinds-note");
     const any = r.runs > 0 && r.total > 0;
@@ -74,13 +86,14 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
   }
 
   function paintHabits() {
+    capped("habits");
     const r = habitsReport(profile, ranges.habits);
     empty("habits", r.runs ? "" : "No runs in this time.");
     for (const id of ["time-of-day", "day-of-week", "through-a-sitting"]) { const el = $(id); if (el) el.hidden = !r.runs; }
     if (!r.runs) return;
     const rows = (body, items, label) => { $(body).innerHTML = items.map((x, i) => (x.runs ? `<tr><th scope="row">${esc(label(i))}</th><td>${x.runs}</td><td>${esc(sp(x.wpm))}</td></tr>` : "")).join(""); };
     const fh = r.fastestHour, fd = r.fastestDay;
-    $("habits-hour-line").textContent = fh ? `Fastest at ${hourWords(fh.i)}: ${sp(fh.wpm)}.` : `Not enough runs at different hours to name the fastest; an hour needs ${MIN_RUNS} runs.`;
+    $("habits-hour-line").textContent = fh ? `Fastest at ${hourWords(fh.i)}: ${sp(fh.wpm)}.` : `No clear fastest hour yet. An hour needs ${HOUR_RUNS} runs and a clear lead over the next.`;
     barChart($("habits-hours-svg"), r.hours.map((x, i) => ({ v: x.runs ? spv(x.wpm) : null, label: i % 6 === 0 ? hourWords(i).replace("midnight", "12 am") : "", on: fh && fh.i === i })), { fromZero });
     rows("habits-hours-rows", r.hours, hourWords);
     $("habits-day-line").textContent = fd ? `Fastest on ${DAY_NAMES[fd.i]}: ${sp(fd.wpm)}.` : `Not enough runs on different days to name the fastest; a day needs ${MIN_RUNS} runs.`;
@@ -95,6 +108,7 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
   }
 
   function paintKinds() {
+    capped("by-kind");
     const views = kindViews(profile, names);
     if (!views.includes(kindView)) kindView = "text";
     root.querySelectorAll("#by-kind-view [data-kind-view]").forEach((b) => {
@@ -104,7 +118,7 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
     const r = kindsReport(profile, ranges["by-kind"], kindView, names);
     empty("by-kind", r.runs ? "" : "No runs in this time.");
     $("by-kind-list").hidden = !r.rows.length;
-    $("by-kind-list").innerHTML = r.rows.map((x) => `<li><div class="glist__row"><span class="glist__label">${esc(x.label)}<span class="glist__sub">${count(x.runs, "run", "runs")}</span></span><span class="glist__value">${esc(sp(x.wpm))}${x.acc == null ? "" : `, ${Math.round(x.acc)}%`}</span></div></li>`).join("");
+    $("by-kind-list").innerHTML = r.rows.map((x) => `<li><div class="glist__row"><span class="glist__label">${esc(x.label)}<span class="glist__sub">${count(x.runs, "run", "runs")}</span></span><span class="glist__value">${esc(sp(x.wpm))}${x.acc == null ? "" : `, ${wholeAccuracy(x.acc)}%`}</span></div></li>`).join("");
     $("by-kind-note").textContent = r.runs && kindView === "language" ? "A run's language is its word list's, so only runs from a word list are here." : "";
   }
 
@@ -143,6 +157,7 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
     return d.toLocaleDateString("en-US", d.getFullYear() === new Date().getFullYear() ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" });
   };
   async function paintLibrary() {
+    capped("library-stats");
     const r = libraryReport(profile, ranges["library-stats"], await libraryLists());
     const set = (k, v) => { const el = root.querySelector(`[data-lib="${k}"]`); if (el) el.textContent = v; };
     set("books", r.books.toLocaleString("en-US"));
@@ -190,6 +205,7 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
   function paintLibraryEmpty() {
     lists = { books: new Map(), stories: new Map(), speeches: new Set(), poems: new Map(), outlines: new Map() };
     const r = libraryReport(profile, "all", lists);
+    capped("library-stats");
     const set = (k, v) => { const el = root.querySelector(`[data-lib="${k}"]`); if (el) el.textContent = v; };
     set("time", r.ms > 0 ? timeText(r.ms) : "None yet");
     $("lib-finished").hidden = true;

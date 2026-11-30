@@ -10,7 +10,8 @@
        three-em dashes of a name left out);
      - ' types a curly apostrophe or single quotation mark;
      - " types a curly double quotation mark;
-     - in library texts (a book, story, quote, poem, parable or idiom),
+     - in library texts (a book, story, quote, poem, parable or idiom)
+       and in lessons,
        a plain letter types its accented form (e types é).
 
    The character typed with its own key is right too. The ellipsis is
@@ -42,7 +43,10 @@ const PLAIN = new Map([
 /* The modes whose texts are library texts: a plain letter types its
    accented form there. Not word lists in other languages, where the
    accent is the thing being practised (lazy mode is the switch there). */
-export const LIBRARY_MODES = new Set(["book", "quote", "dialogue", "dictionary", "poem", "parable", "idiom", "proverb", "blank"]);
+/* A lesson is one too (release 247): the course's prose, poems and
+   reading passages keep their authors' letters (Ántonia, Château d'If),
+   and no lesson is about typing an accent. */
+export const LIBRARY_MODES = new Set(["book", "quote", "dialogue", "dictionary", "poem", "parable", "idiom", "proverb", "blank", "lesson"]);
 
 export const isDash = (ch) => typeof ch === "string" && ch.length === 1 && DASHES.includes(ch);
 

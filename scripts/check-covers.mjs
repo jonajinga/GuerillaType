@@ -332,7 +332,9 @@ if (!BASE) {
   console.log("\nE. skipped: set BASE_URL to a server of this build for the browser checks");
 } else {
   console.log("\nE. in a browser");
-  const { chromium } = await import("playwright");
+  /* Through the gates' own browser (lib/gate-browser.mjs), which honors
+     GT_CHROMIUM_PATH and quiets the third-party hosts. */
+  const { chromium } = await import("./lib/gate-browser.mjs");
   const browser = await chromium.launch();
   const host = new URL(BASE).host;
   try {

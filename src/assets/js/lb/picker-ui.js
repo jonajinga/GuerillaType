@@ -85,13 +85,6 @@ export function mountPicker({ onKind, onTest, onLang, onWin, onLink }) {
   };
 }
 
-/* "1 d 10 h", "10 h 12 min", "12 min": how long a board has left, in
-   the plain units, for the line under the title. */
-export function leftShort(ms) {
-  if (!(ms > 0)) return "";
-  const mins = Math.max(1, Math.ceil(ms / 60000));
-  const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
-  if (d) return `${d} d ${h} h`;
-  if (h) return `${h} h ${m} min`;
-  return `${m} min`;
-}
+/* "1 d 10 h", "10 h 12 min", "12 min": how long a board has left, for
+   the line under the title (lb/reset-text.js, release 243). */
+export { leftShort } from "./reset-text.js";

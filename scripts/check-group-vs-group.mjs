@@ -117,8 +117,10 @@ console.log("\n## B. The account service");
   chk(/JOIN group_members m ON m\.group_id = g\.id AND m\.joined = 1/.test(stand) && /LEFT JOIN group_league_typing t/.test(stand) && !/t\.chars > 0|chars > 0/.test(stand) && /return rankGroups\(/.test(stand),
     "every joined member is the divisor, typing or not, and scores go out only through rankGroups (fair to size, 67.2 A)");
   const sub = routes.slice(routes.indexOf("export async function submit"), routes.indexOf("async function rankOf"));
-  const at = sub.indexOf("await recordGroupLeagueRun(env, user.id, v.correctChars, now)");
-  chk(at > sub.indexOf('return refuse("too_quick"') && at > sub.indexOf('return refuse("mismatch"') && /if \(v\.flags\.length\) return refuse/.test(sub),
+const applyFn = routes.slice(routes.indexOf("export async function applyRun"), routes.indexOf("async function rankOf"));
+  const subOnly = sub.slice(0, sub.indexOf("export interface AcceptedRun"));
+  const afterRefusals = (s) => { const at = s.indexOf("await applyRun(env, user.id, run,"); return at > s.indexOf('return refuse("too_quick"') && at > s.indexOf('return refuse("copied"') && at > s.indexOf('return refuse("mismatch"') && /if \(v\.flags\.length\) return refuse/.test(s) && /correct: v\.correctChars/.test(s); };
+  chk(afterRefusals(subOnly) && applyFn.includes("await recordGroupLeagueRun(env, userId, r.correct, now)"),
     "a ranked run counts only after every refusal, by the replay's own characters");
   chk(!/recordGroupLeagueRun\([^)]*claimed/.test(routes), "never by a number the browser claims");
   chk(/SELECT \?1, \?2, \?3, 1 WHERE EXISTS \(\$\{IN_LEAGUE\}\)/.test(svc) && /m\.joined = 1 AND COALESCE\(l\.on_now, 1\) = 1/.test(svc), "a run counts only for someone in a camp in the league");

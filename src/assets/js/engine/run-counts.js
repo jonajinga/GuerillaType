@@ -28,3 +28,43 @@ export function countsAsRun(run) {
   if (!run || typeof run !== "object") return false;
   return (Number(run.ms) || 0) >= MIN_MS || (Number(run.chars) || 0) >= MIN_CHARS || (run.end === 1 && WHOLE_TEXT_MODES.has(String(run.mode || "")));
 }
+
+/* A run whose speed is fair to compare: not ended early, not paused,
+   and typed with no modifier. The speed achievements, Stats' best and
+   the field report's best run read it (release 243 moved it here from
+   engine/achievements.js, so the field report shares it). */
+export const fairSpeed = (s) => !!s && s.noBest !== "early" && s.noBest !== "paused" && !s.mods;
+
+/* Each day's tallies of the runs that count (release 243), kept in
+   profile.daily beside `short` and `ranked`, and summed by sync
+   (sync/merge.js, ADDITIVE.daily), so an achievement that counts runs
+   of one kind is no longer bounded by the 1,000 runs a profile keeps:
+     pbs        runs that set a personal best (a test's or a quote's
+                own), for the missions' "Set N personal bests"
+     perfect    runs at 100% accuracy
+     dictation  dictations (the run's `dict`)
+     missed     runs of your missed words (word list "missed")
+     p_<mode>   runs of a mode on /modes/ with an achievement of 25
+   Each only when there is one, so a day without has no such field. */
+export const TALLY_MODES = Object.freeze(["proverb", "riddle", "numbers", "morse", "blank", "math"]);
+export const tallyField = (mode) => `p_${mode}`;
+export const TALLY_FIELDS = Object.freeze(["pbs", "perfect", "dictation", "missed", ...TALLY_MODES.map(tallyField)]);
+const bump = (day, k) => { day[k] = (Number(day[k]) || 0) + 1; };
+/* Adds one run to its day's bucket. `best`: it set a personal best. */
+export function tallyRun(day, run, best = false) {
+  if (!day || !run) return day;
+  if (best) bump(day, "pbs");
+  if (!countsAsRun(run)) return day;
+  if ((Number(run.acc) || 0) >= 100) bump(day, "perfect");
+  if (run.dict) bump(day, "dictation");
+  if (run.lang === "missed") bump(day, "missed");
+  if (TALLY_MODES.includes(run.mode)) bump(day, tallyField(run.mode));
+  return day;
+}
+/* One tally over every day the profile keeps. */
+export function tallySum(profile, field) {
+  const d = profile && profile.daily && typeof profile.daily === "object" ? profile.daily : {};
+  let n = 0;
+  for (const b of Object.values(d)) if (b && typeof b === "object") { const v = Number(b[field]); if (Number.isFinite(v) && v > 0) n += v; }
+  return n;
+}
