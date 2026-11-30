@@ -196,6 +196,7 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 
 /* Keys and fingers. */
 #heatmap > .kb-toggle{margin-bottom:var(--space-4)}
+.kb-toggle__btn[hidden]{display:none}
 .kb-layer{margin-left:auto}
 .kb-layer[hidden]{display:none}
 .kb-layer .seg__opt{font-family:var(--font-mono)}

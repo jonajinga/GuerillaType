@@ -149,7 +149,7 @@ The list shows eight lessons, and **Show all** shows the rest. **Show as a table
 
 Each key's speed, error rate or mastery, as you choose at the top of Keys and fingers, drawn on your layout. For speed and errors, a pale key is clean and a darker key is slower or less accurate, scaled against your worst key. The legend under the keyboard names the colors.
 
-**Mastery** colors each letter key as mastered, learning or untyped, and the legend counts each. A key is untyped under 10 presses. It is mastered at 60 presses or more, with under 5% errors and a speed at or above the middle speed of your letters typed 10 times or more; any other is learning.
+**Mastery** colors each letter key as mastered, learning or untyped, and the legend counts each. A key is untyped under 10 presses. It is mastered at 60 presses or more, with under 5% errors and a speed at or above the middle speed of your letters typed 10 times or more; any other is learning. The number pad has no letter keys, so it has no Mastery.
 
 A key with fewer than two samples is left unfilled. Press, point at or focus a key to read its speed, its error rate, how often you pressed it, its mastery and when you last missed it. From the keyboard, Tab reaches the keyboard once, the arrow keys move from key to key, and Home and End go to the ends of a row. A letter key counts both its cases, z and Z with Shift, and gives each one under the figures.
 

@@ -645,6 +645,17 @@ function paintKbLegend() {
 }
 function paintKb() {
   renderKeyboard(kbSvg, boardStats(), { layout: profile.settings.layout, metric: kbMetric, layer: kbLayer, focusKey: kbKey });
+  /* A layout with no letter keys (the number pad) has no mastery to
+     show: the choice is not offered, and Errors is drawn in its place
+     (the owner, November 30, 2026). */
+  const masteryBtn = document.querySelector('.kb-toggle__btn[data-metric="mastery"]');
+  const lettered = Number(kbSvg.dataset.letters || 0) > 0;
+  if (masteryBtn) masteryBtn.hidden = !lettered;
+  if (!lettered && kbMetric === "mastery") {
+    kbMetric = "errorRate";
+    document.querySelectorAll(".kb-toggle__btn").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.metric === kbMetric)));
+    renderKeyboard(kbSvg, boardStats(), { layout: profile.settings.layout, metric: kbMetric, layer: kbLayer, focusKey: kbKey });
+  }
   if (kbLayerBox) kbLayerBox.hidden = !kbSvg.dataset.layered;
   if (kbSum) {
     const total = parseInt(kbSvg.dataset.totalSamples || "0", 10);

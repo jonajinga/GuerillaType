@@ -25,7 +25,8 @@
         between rows, Home and End to a row's ends, and the card follows
         focus; every key has a name with its figures; the legend says
         what the colors mean, for each coloring, and Mastery counts its
-        three tones; its "Show as a table" holds the characters table,
+        three tones, and on a layout with no letters (the number pad)
+        Mastery and its counts are not offered; its "Show as a table" holds the characters table,
         with column headers, a caption, sort buttons that say which is
         pressed, and a box that takes focus.
      F. Missed words: a real list of rows of text, with no div or svg
@@ -248,6 +249,22 @@ await p.waitForTimeout(300);
   await p.waitForTimeout(200);
   const after = await p.evaluate(() => ({ pressed: [...document.querySelectorAll("#char-table-host .chart-table__sort")].map((b) => `${b.dataset.sort}:${b.getAttribute("aria-pressed")}`).join(" "), focus: document.activeElement.dataset.sort }));
   chk(/char:true/.test(after.pressed) && (after.pressed.match(/:true/g) || []).length === 1 && after.focus === "char", "a press moves aria-pressed, and focus stays on the button", JSON.stringify(after));
+}
+
+/* ---------------------------------------------------------------- E2 */
+console.log("\nE2. A layout with no letters offers no Mastery");
+{
+  await p.evaluate(async () => { const prof = await import("/assets/js/profiles.js"); prof.updateActive((x) => { x.settings = Object.assign(x.settings || {}, { layout: "numpad" }); return x; }); });
+  await p.goto(B + "/stats/?" + Date.now() + "#heatmap", { waitUntil: "domcontentloaded" });
+  await p.waitForFunction(() => document.querySelector("#kb-svg .kb__keygroup"), null, { timeout: 15000 }).catch(() => {});
+  await p.waitForTimeout(300);
+  const n = await p.evaluate(() => {
+    const b = document.querySelector('.kb-toggle__btn[data-metric="mastery"]');
+    return { hidden: !!b && b.hidden && getComputedStyle(b).display === "none", letters: document.getElementById("kb-svg").dataset.letters, legend: document.getElementById("kb-legend").textContent.replace(/\s+/g, " ").trim(), pressed: [...document.querySelectorAll(".kb-toggle__btn")].filter((x) => x.getAttribute("aria-pressed") === "true").map((x) => x.dataset.metric) };
+  });
+  chk(n.letters === "0" && n.hidden, "on the number pad the Mastery choice is hidden", JSON.stringify(n));
+  chk(!/Mastered|Learning|Untyped/.test(n.legend) && n.pressed.join() === "errorRate", "and its legend and counts are not shown; Errors is chosen", JSON.stringify(n));
+  await p.evaluate(async () => { const prof = await import("/assets/js/profiles.js"); prof.updateActive((x) => { x.settings.layout = "qwerty"; return x; }); });
 }
 
 /* ---------------------------------------------------------------- F */

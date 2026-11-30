@@ -71,6 +71,8 @@ export function renderKeyboard(svg, keys, opts = {}) {
   const status = keyMastery(perKey, letters);
   const counts = { mastered: 0, learning: 0, untyped: 0 };
   for (const ch of letters) counts[status[ch]]++;
+  /* No letter keys (the number pad): the page offers no Mastery. */
+  svg.dataset.letters = String(letters.length);
   svg.dataset.mastered = String(counts.mastered);
   svg.dataset.learning = String(counts.learning);
   svg.dataset.untyped = String(counts.untyped);
