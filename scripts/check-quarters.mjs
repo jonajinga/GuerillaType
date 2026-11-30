@@ -749,12 +749,14 @@ if (B && built) {
     }
     await ctx.close();
   }
-  /* L. The Art place (release 253): its sheet, from its spot. The frames
-     as release 230's cards, the free one yours; how often the art
-     changes, starting at Every day; the site's pictures as check boxes,
-     each named in full; a search; and what is chosen hangs in the room,
-     in the frame chosen. At the Tent the sheet says it shows from the
-     Hut. */
+  /* L. The Art place (release 253): its sheet, from its spot. The
+     pictures first, under one row: Frame (its swatch and name, opening
+     the frames as release 230's cards in a panel of the sheet, the free
+     one yours, the Depot a link away) and Change the art, starting at
+     Every day; the site's pictures as check boxes, each named in full; a
+     search; and what is chosen hangs in the room, in the frame chosen. On
+     a phone the row and the first pictures are on the first screen. At
+     the Tent the sheet says it shows from the Hut. */
   {
     const QA = await import("../src/assets/js/engine/quarters-art.js");
     const { ctx, p } = await open("/you/quarters/#inside", { width: 1280, seedWith: { own: ["q:step-2", "q:frame-oak"] } });
@@ -766,6 +768,10 @@ if (B && built) {
       const d = document.getElementById("quarters-art");
       return {
         lead: d.querySelector("[data-quarters-art-lead]").textContent,
+        order: [...d.querySelectorAll("[data-quarters-art-frame-open], [data-quarters-art-every], [data-quarters-art-search], [data-art-piece]")].slice(0, 4).map((e) => e.matches("[data-quarters-art-frame-open]") ? "frame" : e.matches("select") ? "every" : e.matches("[type=search]") ? "search" : "piece"),
+        row: (() => { const a = d.querySelector("[data-quarters-art-frame-open]").getBoundingClientRect(), b = d.querySelector("[data-quarters-art-every]").getBoundingClientRect(); return Math.abs(a.top - b.top) < a.height; })(),
+        btn: d.querySelector("[data-quarters-art-frame-open]").getAttribute("aria-label"), swatch: !!d.querySelector("[data-quarters-art-frame-swatch] svg path"),
+        framesHidden: d.querySelector("[data-q-frames]").hidden,
         radios: [...d.querySelectorAll('[data-quarters-art-frames] input[type=radio]')].map((r) => `${r.value}:${r.checked}`),
         locked: [...d.querySelectorAll("[data-quarters-art-frames] [data-q-see]")].map((b) => `${b.dataset.qSee}:${b.querySelector(".qcard__badge").textContent.trim()}`),
         shop: (d.querySelector("[data-quarters-art-shop] a") || {}).getAttribute?.("href") || "",
@@ -777,18 +783,28 @@ if (B && built) {
       };
     });
     const sold = Q.FRAMES.filter((f) => f.grade !== "free");
+    chk(JSON.stringify(a0.order) === JSON.stringify(["frame", "every", "search", "piece"]) && a0.row && a0.btn === "Frame: Plain wood frame" && a0.swatch && a0.framesHidden, "the pictures come first, under one row of Frame, with its swatch and name, and Change the art", JSON.stringify(a0));
+    await p.locator("#quarters-art [data-quarters-art-frame-open]").click();
+    await p.waitForTimeout(150);
+    const fp = await p.evaluate(() => { const d = document.getElementById("quarters-art"); return { panel: !d.querySelector("[data-q-frames]").hidden, main: !d.querySelector("[data-q-main]").hidden, focus: document.activeElement && document.activeElement.matches(".qframes__title") }; });
+    chk(fp.panel && !fp.main && fp.focus, "Frame opens the frames in the sheet, the focus on its title", JSON.stringify(fp));
     chk(a0.lead === "" && JSON.stringify(a0.radios) === JSON.stringify(["frame-wood:true", "frame-oak:false"]) && JSON.stringify(a0.locked) === JSON.stringify(sold.filter((f) => f.id !== "frame-oak").map((f) => `${f.id}:${Q.priceOfKey(`q:${f.id}`)}`)) && a0.shop === "/you/depot/#depot-sec-q-art" && a0.pop,
-      "the Art sheet opens beside its spot: the frames you own as choices, the plain wood one chosen, the rest with their prices, and the Depot's frames a link away", JSON.stringify(a0));
+      "the Art sheet opens beside its spot; its frames: those you own as choices, the plain wood one chosen, the rest with their prices, and the Depot's frames a link away", JSON.stringify(a0));
+    await p.locator('#quarters-art label.qcard:has(input[value="frame-oak"])').click();
+    await p.waitForTimeout(150);
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(150);
+    const fb = await p.evaluate(() => { const d = document.getElementById("quarters-art"); return { open: d.open, main: !d.querySelector("[data-q-main]").hidden, focus: document.activeElement && document.activeElement.matches("[data-quarters-art-frame-open]"), name: d.querySelector("[data-quarters-art-frame-name]").textContent }; });
+    chk(fb.open && fb.main && fb.focus && fb.name === "Dark oak frame", "a frame chosen, Escape goes back to the pictures, the focus on Frame, which names it", JSON.stringify(fb));
     chk(JSON.stringify(a0.every) === JSON.stringify(["Never", "Each visit", "Every hour", "Every day"]) && a0.value === "day" && /Change the art/.test(a0.everyName), "Change the art: Never, Each visit, Every hour and Every day, on from the start at Every day", JSON.stringify(a0));
     chk(a0.cards === QA.ART_PIECES.length && a0.imgs === a0.cards && a0.named && /^None chosen yet/.test(a0.count), `every one of the site's ${QA.ART_PIECES.length} pictures is a card with its small picture and its name, none chosen yet`, JSON.stringify(a0));
     const [p1, p2] = [QA.ART_PIECES[0], QA.ART_PIECES[1]];
     await p.locator(`#quarters-art label[data-piece="${p1.id}"]`).click();
     await p.locator(`#quarters-art label[data-piece="${p2.id}"]`).click();
-    await p.locator('#quarters-art label.qcard:has(input[value="frame-oak"])').click();
     await p.waitForTimeout(200);
     const a1 = await p.evaluate(() => ({ frame: (document.querySelector("[data-quarters-room] [data-art-frame]") || { dataset: {} }).dataset.artFrame, pieces: [...document.querySelectorAll("[data-quarters-room] [data-art-piece]")].map((x) => x.dataset.artPiece), ring: [...document.querySelectorAll("#quarters-art .qcard--piece")].filter((c) => c.querySelector("input:checked")).every((c) => getComputedStyle(c).boxShadow !== "none" && getComputedStyle(c.querySelector(".qcard__check")).display !== "none"), count: document.querySelector("[data-quarters-art-count]").textContent, label: document.querySelector(".quarters-room__svg").getAttribute("aria-label"), note: document.getElementById("quarters-status").textContent }));
     const up = QA.pieceNow({ pieces: [p1.id, p2.id], every: "day" }, new Date());
-    chk(a1.frame === "frame-oak" && a1.pieces.length >= 1 && a1.pieces.every((x) => [p1.id, p2.id].includes(x)) && a1.ring && /^2 chosen\. They take turns/.test(a1.count) && a1.label.includes(`On the wall: ${QA.pieceLabel(up)}, in the dark oak frame.`) && a1.note === "The dark oak frame holds your art.",
+    chk(a1.frame === "frame-oak" && a1.pieces.length >= 1 && a1.pieces.every((x) => [p1.id, p2.id].includes(x)) && a1.ring && /^2 chosen\. They take turns/.test(a1.count) && a1.label.includes(`On the wall: ${QA.pieceLabel(up)}, in the dark oak frame.`) && / added\. 2 pictures take turns in the frame\.$/.test(a1.note),
       "two pictures chosen, ringed and ticked, hang in turn in the dark oak frame, and the room's name says which is up", JSON.stringify(a1));
     await p.fill("#quarters-art [data-quarters-art-search]", "cezanne");
     const s1 = await p.evaluate(() => [...document.querySelectorAll("#quarters-art .qcard--piece")].filter((c) => !c.hidden).map((c) => c.textContent));
@@ -797,10 +813,16 @@ if (B && built) {
     await p.keyboard.press("Escape");
     await p.waitForTimeout(150);
     chk(await p.evaluate(() => !document.getElementById("quarters-art").open && document.activeElement && document.activeElement.dataset.place === "art"), "Escape closes the sheet, the focus back on the Art spot");
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.locator('.qspot[data-place="art"]').click();
+    await p.waitForTimeout(400);
+    const ph = await p.evaluate(() => { const d = document.getElementById("quarters-art"), r = d.querySelector(".qart-bar").getBoundingClientRect(), c = d.querySelector(".qcard--piece").getBoundingClientRect(); return { pop: d.classList.contains("is-pop"), bar: r.bottom <= innerHeight, card: c.top < innerHeight - 40 }; });
+    chk(!ph.pop && ph.bar && ph.card, "on a phone the sheet's first screen shows the row and the first pictures", JSON.stringify(ph));
+    await p.keyboard.press("Escape");
     await p.setViewportSize({ width: 360, height: 780 });
     await p.locator('.qspot[data-place="art"]').click();
     await p.waitForTimeout(300);
-    const cut = await p.evaluate(() => [...document.querySelectorAll("#quarters-art .qcard__name, #quarters-art .qcard__by, #quarters-art .qart-every__label, #quarters-art .qart-head")].filter((l) => { const cs = getComputedStyle(l); return cs.textOverflow === "ellipsis" || l.scrollWidth > l.clientWidth + 1; }).map((l) => l.textContent).slice(0, 5));
+    const cut = await p.evaluate(() => [...document.querySelectorAll("#quarters-art .qcard__name, #quarters-art .qcard__by, #quarters-art .qart-every__label, #quarters-art .qart-frame-btn__name")].filter((l) => { const cs = getComputedStyle(l); return cs.textOverflow === "ellipsis" || l.scrollWidth > l.clientWidth + 1; }).map((l) => l.textContent).slice(0, 5));
     chk(!cut.length, "at 360 px every picture's name and painter in the Art sheet wraps, never cut", cut.join(" | "));
     await p.keyboard.press("Escape");
     await ctx.close();

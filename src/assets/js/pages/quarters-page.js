@@ -597,7 +597,7 @@ root.addEventListener("click", (e) => {
   const inn = e.target.closest("[data-quarters-in]");
   if (inn) { goIn(); return; }
   const b = e.target.closest("[data-place]");
-  if (b && b.dataset.place === ART_PLACE) { artOpenedFrom = b.classList.contains("qspot") ? ".qspot" : ".glist__row"; closeDetail(artSheet, false); paintArt(true); artSheet.querySelector("[data-quarters-art-note]").textContent = ""; beside(artSheet, b); }
+  if (b && b.dataset.place === ART_PLACE) { artOpenedFrom = b.classList.contains("qspot") ? ".qspot" : ".glist__row"; closeDetail(artSheet, false); closeFrames(false); paintArt(true); artSheet.querySelector("[data-quarters-art-note]").textContent = ""; beside(artSheet, b); }
   else if (b) { openedFrom = b.classList.contains("qspot") ? ".qspot" : ".glist__row"; closeDetail(sheet, false); paintSheet(b.dataset.place); sheet.querySelector("[data-quarters-sheet-note]").textContent = ""; beside(sheet, b); }
   const sc = e.target.closest("[data-quarters-scaffold]");
   if (sc) beside(nextSheet, sc);
@@ -681,11 +681,14 @@ document.addEventListener("click", (e) => {
 });
 
 /* ---- the Art place's sheet (release 253) ----
-   The frame, among the frames you own (the plain wood frame is
-   everyone's), the rest with their prices as in release 230's grid; how
-   often the art changes; and the site's pictures as cards by kind, with
-   a search, each a check box: the ones chosen ringed and ticked, and
-   counted. They take turns in the frame in the order chosen. */
+   The pictures come first (the owner's coordinator, November 30, 2026),
+   under one compact row: Frame, a button with the frame's swatch and
+   name that opens the frames in a panel of the sheet (release 230's
+   detail pattern: the frames you own to choose, the rest with their
+   prices, and the Depot's frames a link away), and Change the art. Then
+   the site's pictures as cards by kind, with a search, each a check box:
+   the ones chosen ringed and ticked, and counted. They take turns in the
+   frame in the order chosen. */
 let artOpenedFrom = "", galleryDrawn = false;
 const EVERY_WORDS = { never: "Never", visit: "Each visit", hour: "Every hour", day: "Every day" };
 const frameSvg = (id) => `<svg viewBox="0 0 48 48" width="96" height="96" aria-hidden="true" focusable="false">${keyed(() => framePreview(id))}</svg>`;
@@ -712,6 +715,10 @@ function paintArt(full) {
   fillGrid(artSheet, artSheet.querySelector("[data-quarters-art-frames]"), entries, "quarters-frame");
   artSheet.querySelector("[data-quarters-art-shop]").innerHTML = entries.some((e) => !e.mine)
     ? `<a class="btn qsheet__shop" href="/you/depot/#depot-sec-q-art">Shop frames in the Supply Depot</a>` : "";
+  const fname = frameById(art.frame).name;
+  artSheet.querySelector("[data-quarters-art-frame-name]").textContent = fname;
+  artSheet.querySelector("[data-quarters-art-frame-swatch]").innerHTML = `<svg viewBox="4 6 40 36" width="32" height="29" aria-hidden="true" focusable="false">${framePreview(art.frame)}</svg>`;
+  artSheet.querySelector("[data-quarters-art-frame-open]").setAttribute("aria-label", `Frame: ${fname}`);
   /* how often */
   const sel = artSheet.querySelector("[data-quarters-art-every]");
   if (full || !sel.options.length) sel.innerHTML = ART_EVERY.map((v) => `<option value="${v}">${EVERY_WORDS[v]}</option>`).join("");
@@ -767,6 +774,32 @@ artSheet.addEventListener("change", (e) => {
   paint();
 });
 artSheet.addEventListener("close", () => { const b = opener(`[data-place="${ART_PLACE}"]${artOpenedFrom}`); if (b) b.focus(); });
+/* The frames' panel, in place of the pictures; Back, or Escape, returns
+   to the Frame button. */
+const framesBox = artSheet.querySelector("[data-q-frames]");
+function openFrames() {
+  closeDetail(artSheet, false);
+  artSheet.querySelector("[data-q-main]").hidden = true;
+  framesBox.hidden = false;
+  artSheet.scrollTop = 0;
+  framesBox.querySelector(".qframes__title").focus();
+  if (artSheet.classList.contains("is-pop")) beside(artSheet, popFrom.get(artSheet));
+}
+function closeFrames(focus = true) {
+  if (framesBox.hidden) return false;
+  framesBox.hidden = true;
+  artSheet.querySelector("[data-q-main]").hidden = false;
+  if (focus) artSheet.querySelector("[data-quarters-art-frame-open]").focus();
+  if (artSheet.classList.contains("is-pop")) beside(artSheet, popFrom.get(artSheet));
+  return true;
+}
+artSheet.addEventListener("click", (e) => {
+  if (e.target.closest("[data-quarters-art-frame-open]")) openFrames();
+  else if (e.target.closest("[data-q-frames-back]")) closeFrames();
+});
+artSheet.addEventListener("cancel", (ev) => { if (artSheet.querySelector("[data-q-detail]").hidden && closeFrames()) ev.preventDefault(); });
+artSheet.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && artSheet.querySelector("[data-q-detail]").hidden && !framesBox.hidden) { ev.preventDefault(); ev.stopPropagation(); closeFrames(); } });
+artSheet.addEventListener("close", () => { closeDetail(artSheet, false); artSheet.dataset.panel = ""; closeFrames(false); });
 
 /* ---- the card of something not yet yours ----
    Inside the sheet, in place of the grid: the thing larger, its name,
@@ -786,6 +819,10 @@ function openDetail(d, key) {
     + `<div class="qdetail__pic qart${e.scene ? " qdetail__pic--scene" : ""}" aria-hidden="true">${e.pic}</div>`
     + `<h3 class="qdetail__name" tabindex="-1">${htmlEscape(e.name)}</h3>${meta}${e.line ? `<p class="qdetail__line">${htmlEscape(e.line)}</p>` : ""}${go}`;
   d.dataset.from = key;
+  /* from the Art sheet's frames' panel, Back returns there */
+  const fr = d.querySelector("[data-q-frames]");
+  d.dataset.panel = fr && !fr.hidden ? "frames" : "";
+  if (fr) fr.hidden = true;
   d.querySelector("[data-q-main]").hidden = true;
   box.hidden = false;
   d.scrollTop = 0;
@@ -797,7 +834,8 @@ function closeDetail(d, focus = true) {
   if (!box || box.hidden) return false;
   box.hidden = true;
   box.innerHTML = "";
-  d.querySelector("[data-q-main]").hidden = false;
+  if (d.dataset.panel === "frames") d.querySelector("[data-q-frames]").hidden = false;
+  else d.querySelector("[data-q-main]").hidden = false;
   if (focus) {
     const c = [...d.querySelectorAll("[data-q-see]")].find((b) => b.dataset.qSee === d.dataset.from);
     if (c) c.focus();

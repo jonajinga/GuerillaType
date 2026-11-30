@@ -146,8 +146,9 @@
       <div class="qdetail" data-q-detail hidden></div>
     </div>
   </dialog>
-  {#- The Art place (release 253): its frame, how often the art changes,
-      and the site's pictures to hang, each a check box. Filled by
+  {#- The Art place (release 253): the pictures first, under one row of
+      the Frame (which opens the frames) and Change the art; each picture
+      a check box. Filled by
       pages/quarters-page.js (paintArt). -#}
   <dialog class="sheet dialog quarters-sheet qsheet qsheet--art" id="quarters-art" aria-labelledby="quarters-art-title">
     <div class="sheet__grip" aria-hidden="true"></div>
@@ -158,20 +159,29 @@
     <div class="sheet__body">
       <div class="qsheet__main" data-q-main>
         <p class="qsheet__lead" data-quarters-art-lead></p>
+        <div class="qart-bar">
+          <button type="button" class="qart-frame-btn" data-quarters-art-frame-open aria-haspopup="true"><span class="qart-frame-btn__swatch qart" data-quarters-art-frame-swatch aria-hidden="true"></span><span class="qart-frame-btn__words"><span class="qart-frame-btn__label">Frame</span><span class="qart-frame-btn__name" data-quarters-art-frame-name>Plain wood frame</span></span>{% inlineSvg "chevron-right" %}</button>
+          <label class="qart-every"><span class="qart-every__label">Change the art</span><select class="qart-every__select" data-quarters-art-every></select></label>
+        </div>
         <fieldset class="quarters-sheet__set">
-          <legend class="qart-head">Frame</legend>
-          <div class="qgrid" data-quarters-art-frames></div>
-        </fieldset>
-        <div class="qsheet__foot" data-quarters-art-shop></div>
-        <label class="qart-every"><span class="qart-every__label">Change the art</span><select class="qart-every__select" data-quarters-art-every></select></label>
-        <fieldset class="quarters-sheet__set">
-          <legend class="qart-head">Pictures</legend>
+          <legend class="visually-hidden">Pictures</legend>
           <p class="qart-count" data-quarters-art-count></p>
           <label class="qart-search"><span class="visually-hidden">Search the pictures</span><input type="search" class="qart-search__input" placeholder="Search by title or painter" autocomplete="off" data-quarters-art-search></label>
           <p class="qart-none" data-quarters-art-none hidden>No picture matches that search.</p>
           <div class="qart-gallery" data-quarters-art-gallery></div>
         </fieldset>
         <p class="qsheet__note" data-quarters-art-note role="status"></p>
+      </div>
+      {#- The frames, from the Frame button: release 230's cards, the
+          Depot's frames a link away. -#}
+      <div class="qframes" data-q-frames hidden>
+        <button type="button" class="btn btn--small qdetail__back" data-q-frames-back>{% inlineSvg "chevron-left" %}<span>Back</span></button>
+        <h3 class="qframes__title" tabindex="-1">Frame</h3>
+        <fieldset class="quarters-sheet__set">
+          <legend class="visually-hidden">Frame</legend>
+          <div class="qgrid" data-quarters-art-frames></div>
+        </fieldset>
+        <div class="qsheet__foot" data-quarters-art-shop></div>
       </div>
       <div class="qdetail" data-q-detail hidden></div>
     </div>
