@@ -265,7 +265,7 @@ export function errorText(err) {
     case "hour_typed": return "You have already started this hour's ranked run, and each person has one. The results appear when the hour closes.";
     /* Post my runs to the boards is off (lb/posting.js). */
     case "posting_off": return "Posting to the boards is off, so the weekly hour cannot take your run. Turn it on under Account.";
-    default: return (err && err.message) || "Something went wrong. Try again.";
+    default: return (err && err.message) || "The server did not answer as expected, so that did not go through. Try again in a minute.";
   }
 }
 

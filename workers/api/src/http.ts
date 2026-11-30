@@ -132,5 +132,5 @@ export function errorResponse(error: unknown, request: Request, env: Env): Respo
   }
   // Never leak an internal message or stack to the client.
   console.error("[guerillatype-api] unhandled", error);
-  return json({ error: "internal_error", message: "Something went wrong." }, request, env, { status: 500 });
+  return json({ error: "internal_error", message: "The server hit an error, so that did not go through. Try again in a minute." }, request, env, { status: 500 });
 }

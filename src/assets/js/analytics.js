@@ -74,7 +74,15 @@ function scrub(props) {
   return out;
 }
 
+/* Count my visits, off (Settings > Privacy): read at every event, so
+   turning it off in another tab stops a page that had already loaded
+   Umami from sending a run's numbers (release 244). */
+function countingOff() {
+  try { return localStorage.getItem("tt:count-visits") === "0"; } catch { return false; }
+}
+
 function track(name, props) {
+  if (countingOff()) return;
   props = scrub(props);
   if (_debug) console.log("[analytics]", name, props || {});
   try {

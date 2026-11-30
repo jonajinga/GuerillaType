@@ -6,7 +6,7 @@ Anyone who types and wants to type better: a beginner learning the home row, a t
 
 <h3 id="why-it-exists">Why it exists</h3>
 
-Typing is one of the most used skills there is and one of the least taught. Most free typing tutors are either dated or tied to platforms that collect data they do not need. GuerillaType is meant to be the one worth using: a test that starts with your first key, lessons in order, practice that adapts to your weakest keys, and any text you bring to type. It is calm and fast, and {% if site.accounts.enabled %}signed out, {% endif %}nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site.
+Typing is one of the most used skills there is and one of the least taught. Most free typing tutors are either dated or tied to platforms that collect data they do not need. GuerillaType is meant to be the one worth using: a test that starts with your first key, lessons in order, practice that adapts to your weakest keys, and any text you bring to type. It is calm and fast, and {% if site.accounts.enabled %}signed out, {% endif %}nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site, apart from cookieless analytics of the pages you open and your runs, which Count my visits, in Settings, turns off.
 
 <h3 id="free">Free</h3>
 
