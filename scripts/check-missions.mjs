@@ -889,13 +889,18 @@ if (B && built) {
           "the briefing: what you typed, the best run, the rank, one key, and the way to Missions", b);
         if (width === 390 && theme === "light") {
           const sw = await p.evaluate(() => { const i = document.getElementById("inbox-fieldreport"); return i && { checked: i.checked, disabled: i.disabled }; });
-          chk(sw && sw.checked && !sw.disabled, "Field reports, under What can reach you, on to begin with", JSON.stringify(sw));
+          chk(sw && sw.checked && !sw.disabled, "Field reports, in What can reach you, on to begin with", JSON.stringify(sw));
+          /* The switch is in the sheet the button by the title opens
+             (release 231). */
+          await p.click("#inbox-switches-open");
+          await p.waitForSelector("#inbox-switches-sheet[open]");
           await p.click('label:has(#inbox-fieldreport)');
           await p.waitForTimeout(300);
           const off = await p.evaluate(async () => ({ rows: document.querySelectorAll('.inbox__row[data-kind="field_report"]').length, pref: (await import("/assets/js/profiles.js")).getActive().preferences.fieldReport }));
           chk(off.rows === 0 && off.pref === false, "turned off, the reports go, and the choice is the profile's", JSON.stringify(off));
           await p.click('label:has(#inbox-fieldreport)');
           await p.waitForTimeout(300);
+          await p.keyboard.press("Escape");
           await p.click('.inbox__row[data-kind="field_report"] .inbox__head');
           await p.click('.inbox__row[data-kind="field_report"] [data-action="delete"]');
           await p.waitForTimeout(300);

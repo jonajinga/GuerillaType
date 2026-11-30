@@ -223,8 +223,15 @@ async function inboxRows(p) {
     href: (li.querySelector('a[data-action="open"]') || {}).getAttribute?.("href") || null,
   })));
 }
+/* The switches sit in the sheet What can reach you, which the button by
+   the title opens (release 231); Escape closes it after. */
+async function openSwitches(p) {
+  if (!(await p.$("#inbox-switches-sheet[open]"))) await p.click("#inbox-switches-open");
+  await p.waitForSelector("#inbox-switches-sheet[open]");
+}
 async function setSwitch(p, id, on) {
   await inboxRows(p);
+  await openSwitches(p);
   await p.waitForSelector(`#${id}:not([disabled])`);
   if ((await p.isChecked(`#${id}`)) !== on) {
     await Promise.all([
@@ -232,6 +239,8 @@ async function setSwitch(p, id, on) {
       p.click(`label:has(#${id})`),
     ]);
   }
+  await p.keyboard.press("Escape");
+  await p.waitForSelector("#inbox-switches-sheet:not([open])", { state: "attached" });
 }
 /* The sheet, opened from a book's details, with its friends listed. */
 async function openBookSheet(p, slug = "walden") {
@@ -291,7 +300,8 @@ try {
 
   console.log("\n## U. Suggest a book, from its details");
   await inboxRows(pB);
-  chk(await pB.isVisible("#inbox-suggestions") || await pB.isVisible("label:has(#inbox-suggestions)"), "B's Inbox page has the switch Suggestions from friends");
+  await openSwitches(pB);
+  chk(await pB.isVisible("#inbox-suggestions") || await pB.isVisible("label:has(#inbox-suggestions)"), "B's Inbox page has the switch Suggestions from friends, in What can reach you");
   /* Every switch starts on since release 152 (the owner, 23 November
      2026, notes/defaults.md); B turns it off to see what A sees then. */
   chk(await pB.isChecked("#inbox-suggestions"), "and it starts on (release 152)");
@@ -398,7 +408,9 @@ try {
     await route.fulfill({ response: res, body: JSON.stringify(body) });
   });
   await inboxRows(pB);
-  chk(!(await pB.isVisible("label:has(#inbox-suggestions)")), "the Inbox page shows no switch the service does not know");
+  await openSwitches(pB);
+  chk(!(await pB.isVisible("label:has(#inbox-suggestions)")) && await pB.isVisible("label:has(#inbox-duels)"), "the Inbox page shows no switch the service does not know");
+  await pB.keyboard.press("Escape");
   await pB.unroute(`${API}/inbox`);
 
   console.log("\n## H. A handicap duel");
