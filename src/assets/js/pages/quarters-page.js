@@ -20,7 +20,7 @@
    another tab, a sync). */
 
 import { getActive } from "../profiles.js";
-import { STEPS, PLACES, OUTSIDE, KINDS as KIND_LIST, STYLES as STYLE_LIST, NEED_NAMES, PREFIX, priceOfKey, stepOf, nextOf, placesOf, ownedThings, thingById, typedOn, kindOf, styleOf, ownsKind, ownsStyle } from "../engine/quarters.js";
+import { THINGS, STEPS, PLACES, OUTSIDE, KINDS as KIND_LIST, STYLES as STYLE_LIST, NEED_NAMES, PREFIX, priceOfKey, stepOf, nextOf, placesOf, ownedThings, thingById, typedOn, kindOf, styleOf, ownsKind, ownsStyle } from "../engine/quarters.js";
 import { myLedger, myWorn } from "../social/my-outfit.js";
 import { buildNext, placeThing, myKeyboards, chooseKind, chooseStyle, QUARTERS_EVENT } from "../social/my-quarters.js";
 import { itemById } from "../engine/depot.js";
@@ -31,7 +31,8 @@ import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { wireOpens } from "../util/opens.js";
 import { roomBody } from "../quarters/art/room.js";
-import { atTier, VARS } from "../quarters/art/kit.js";
+import { atTier, keyed, VARS } from "../quarters/art/kit.js";
+import { ITEMS } from "../quarters/art/items.js";
 import { KINDS as KIND_ART, STYLES as STYLE_ART, sceneBody } from "../quarters/art/kinds.js";
 import { ROOM, OUTSIDE as OUT_BOX, roomSpots, outsideSpots, scaffoldSvg } from "../quarters/spots.js";
 import { livingSky, clockFrom } from "../quarters/sky.js";
@@ -220,15 +221,12 @@ function paint() {
     const rows = [row(`${n(nx.coins)} GuerillaCoin`, nx.enoughCoins ? "Enough" : `You have ${n(l.balance)}`, nx.enoughCoins)]
       .concat(nx.needs.map((x) => row(x.name, x.done ? "Earned" : "Not yet", x.done)));
     rows.push(`<li class="glist__row quarters-build"><button type="button" class="btn btn--primary" data-quarters-build${nx.ready ? "" : " disabled"}>Build the ${htmlEscape(nm)}</button></li>`);
-    const note = nx.ready
-      ? `Building spends ${n(nx.coins)} GuerillaCoin, once. No step is ever lost.`
-      : "Coins and practice together: a missed day never takes a step away.";
+    /* How steps work (coins once, no step lost) is the i box's, not a
+       note here (the owner, November 30, 2026). */
     q("[data-quarters-needs]").innerHTML = rows.join("");
-    q("[data-quarters-next-note]").textContent = note;
     const pop = q("[data-quarters-needs-pop]"), had = pop.contains(document.activeElement);
     pop.innerHTML = rows.join("");
     if (had) { const b = pop.querySelector("[data-quarters-build]"); if (b) b.focus(); }
-    q("[data-quarters-next-pop-note]").textContent = note;
   } else if (nextSheet.open) nextSheet.close();
 
   /* The places, as rows (List view). */
@@ -342,11 +340,35 @@ listBtn.addEventListener("click", () => {
   try { if (listOn) localStorage.setItem(LIST_KEY, "list"); else localStorage.removeItem(LIST_KEY); } catch {}
 });
 
+/* ---- Hide spots (the owner, November 30, 2026: "users should be able
+   to hide/show the dots/buttons here easily") ----
+   Shown at first, as everything starts on; hidden, the dots and their
+   tags are not drawn, but each spot keeps its place to press, its name
+   and its place in the Tab order, and shows itself while the keyboard is
+   on it. Remembered in this browser, as List view is. */
+const SPOTS_KEY = "tt:quarters-spots";
+const spotsBtn = document.querySelector("[data-quarters-spots-toggle]");
+function setSpots(hide) {
+  scene.classList.toggle("is-bare", hide);
+  if (!spotsBtn) return;
+  spotsBtn.setAttribute("aria-pressed", hide ? "true" : "false");
+  spotsBtn.innerHTML = `${icon(hide ? "eye" : "eye-off")}<span>Hide spots</span>`;
+}
+let spotsHidden = false;
+try { spotsHidden = localStorage.getItem(SPOTS_KEY) === "hidden"; } catch {}
+if (spotsBtn) spotsBtn.addEventListener("click", () => {
+  spotsHidden = !spotsHidden;
+  setSpots(spotsHidden);
+  try { if (spotsHidden) localStorage.setItem(SPOTS_KEY, "hidden"); else localStorage.removeItem(SPOTS_KEY); } catch {}
+});
+
 /* ---- a choice beside its spot ----
    On a computer, the choices open beside the spot pressed, as a
    popover; on a phone, and from a row in List view, as the sheet. */
 const WIDE = "(min-width: 640px)";
+const popFrom = new WeakMap();
 function beside(d, from) {
+  if (from) popFrom.set(d, from);
   d.classList.remove("is-pop");
   d.style.removeProperty("--pop-x"); d.style.removeProperty("--pop-y");
   if (!from || !from.closest("[data-quarters-scene]") || !matchMedia(WIDE).matches) return;
@@ -363,27 +385,84 @@ function beside(d, from) {
   });
 }
 
-/* ---- the sheet of a place ---- */
+/* ---- the choice sheets (release 230; the owner, November 30, 2026:
+   the long column of rows "is cramped and distracting and poorly
+   presented") ----
+   A place's sheet, and the Kind's and the style's, are one grid of
+   picture cards: 2 across on a phone, 3 at a tablet's width and 4 on a
+   computer. Under each picture only its name, which wraps and is never
+   cut. What you own is a real radio, styled as the card, so one press
+   chooses it and the arrow keys move between them; what you do not own
+   shows its price (or the achievement's award) on the picture, with a
+   lock, and opens a card of its own in the sheet: the thing larger, its
+   grade, its price, and the way to it in the Supply Depot. A place you
+   own nothing for says so in one line, shows what the Depot sells for
+   it, and leads there. */
 const sheet = document.getElementById("quarters-sheet");
 const nextSheet = document.getElementById("quarters-next-sheet");
+const GRADE = { standard: "Standard", rare: "Rare", unique: "Unique", revolutionary: "Revolutionary" };
+/* What the Depot's section of each place sells, for its button. */
+const SHOP = { shelf: "trophy shelves", library: "library shelves", desk: "desk things", wall: "wall things", window: "windows", floor: "floor things", light: "lights", pet: "pet beds", door: "doors", roof: "roof things", yard: "yard things" };
+const THING_ART = new Map(ITEMS.map((it) => [it.id, it]));
+const thingSvg = (id, band) => { const it = THING_ART.get(id); return it ? `<svg viewBox="0 0 48 48" width="96" height="96" aria-hidden="true" focusable="false">${keyed(() => it.draw({ ctx: true, band }))}</svg>` : ""; };
+function sceneSvg(x, step, band) {
+  const art = x.id ? (STYLE_ART.find((s) => s.id === x.id) || KIND_ART.find((k) => k.id === x.id)) : artKind("field");
+  return `<svg viewBox="0 0 240 150" width="240" height="150" aria-hidden="true" focusable="false">${atTier(1, () => sceneBody(art, x.step || step, { band }))}</svg>`;
+}
+/* The coin, a copy of the page's own (data/depotArt.js), its ids made
+   new for each copy. */
+let coins = 0;
+const coin = (label = "") => {
+  const el = document.querySelector("#quarters-marks");
+  const svg = el ? el.content.querySelector('[data-mark="coin"]').innerHTML : "";
+  const id = `q${++coins}`;
+  const out = svg.replace(/\b(coin-[gc])-[a-z0-9]+\b/g, `$1-${id}`);
+  return label ? out.replace('aria-hidden="true"', `role="img" aria-label="${label}"`) : out;
+};
+/* An entry: { id (the radio's value), key (the Depot's), name, mine,
+   here, none, grade, price, earn, pic, scene, line }. */
+function cardHtml(e, group) {
+  const pic = `<span class="qcard__pic qart${e.none ? " qcard__pic--none" : ""}" aria-hidden="true">${e.pic || ""}`;
+  if (e.mine) {
+    return `<label class="qcard"><input class="qcard__radio" type="radio" name="${group}" value="${htmlEscape(e.id)}"${e.here ? " checked" : ""}>`
+      + `${pic}<span class="qcard__check">${icon("check")}</span></span><span class="qcard__name">${htmlEscape(e.name)}</span></label>`;
+  }
+  const badge = e.earn ? `<span class="qcard__badge">${icon("award")}</span>` : `<span class="qcard__badge">${coin()}<span>${n(e.price)}</span></span>`;
+  const label = e.earn ? `${e.name}, earned with ${NEED_NAMES[e.earn] || "an achievement"}` : `${e.name}, ${GRADE[e.grade]}, ${n(e.price)} GuerillaCoin in the Supply Depot`;
+  return `<button type="button" class="qcard is-locked" data-q-see="${htmlEscape(e.key)}" aria-label="${htmlEscape(label)}">`
+    + `${pic}${badge}<span class="qcard__lock">${icon("lock")}</span></span><span class="qcard__name">${htmlEscape(e.name)}</span></button>`;
+}
+/* The entries each sheet shows now, for its detail card. */
+const shown = new Map();
+function fillGrid(d, box, entries, group) {
+  shown.set(d.id, new Map(entries.filter((e) => !e.mine).map((e) => [e.key, e])));
+  box.classList.toggle("qgrid--scene", entries.some((e) => e.scene));
+  /* Drawn again as you choose, so the focus stays on the card it was on. */
+  const at = document.activeElement, was = at && box.contains(at) ? (at.matches("input") ? `input[value="${CSS.escape(at.value)}"]` : `[data-q-see="${CSS.escape(at.dataset.qSee || "")}"]`) : "";
+  box.innerHTML = entries.map((e) => cardHtml(e, group)).join("");
+  if (was) { const f = box.querySelector(was); if (f) f.focus({ preventScroll: true }); }
+}
 let sheetPlace = "";
 function paintSheet(place) {
   const p = getActive();
   const pl = [...PLACES, ...OUTSIDE].find((x) => x.id === place);
   if (!pl) return;
   sheetPlace = place;
-  const keys = myKeyboards(p);
+  const keys = myKeyboards(p), band = bandOf(p), isKey = place === "keyboard";
   const here = placesOf(p, keys)[place] || "";
-  const mine = place === "keyboard" ? keys : ownedThings(p).filter((id) => thingById(id).place === place);
+  const mine = isKey ? keys : ownedThings(p).filter((id) => thingById(id).place === place);
+  const sale = isKey ? [] : THINGS.filter((t) => t.place === place && !mine.includes(t.id));
   document.getElementById("quarters-sheet-title").textContent = pl.name;
   sheet.querySelector("[data-quarters-sheet-legend]").textContent = `What stands in the ${pl.name.toLowerCase()} place`;
-  const opt = (id, name) => `<label class="glist__row quarters-choice"><input type="radio" name="quarters-choice" value="${htmlEscape(id)}"${id === here ? " checked" : ""}><span class="glist__label">${htmlEscape(name)}</span></label>`;
-  sheet.querySelector("[data-quarters-choices]").innerHTML = opt("", "Nothing") + mine.map((id) => opt(id, nameOf(place, id))).join("");
-  sheet.querySelector("[data-quarters-sheet-note]").innerHTML = place === "keyboard"
-    ? (mine.length ? "Choose a keyboard you own to stand on the desk." : "You own no keyboard yet.")
-    : mine.length
-    ? `Choose one to stand here. <a href="/you/depot/#depot-sec-q-${place}">The Supply Depot</a> has more.`
-    : `You own nothing for this place yet. <a href="/you/depot/#depot-sec-q-${place}">The Supply Depot</a> sells them.`;
+  const entries = [];
+  if (mine.length) entries.push({ id: "", key: "", name: "Nothing", mine: true, here: !here, none: true });
+  for (const id of mine) entries.push({ id, key: id, name: nameOf(place, id), mine: true, here: id === here, pic: isKey ? icon("keyboard") : thingSvg(id, band) });
+  for (const t of sale) entries.push({ id: t.id, key: t.id, name: t.name, grade: t.grade, price: priceOfKey(PREFIX + t.id), pic: thingSvg(t.id, band) });
+  fillGrid(sheet, sheet.querySelector("[data-quarters-choices]"), entries, "quarters-choice");
+  sheet.querySelector("[data-quarters-sheet-lead]").textContent = mine.length ? "" : isKey ? "You own no keyboard yet." : "Nothing here yet.";
+  sheet.querySelector("[data-quarters-sheet-foot]").innerHTML = sale.length
+    ? `<a class="btn${mine.length ? "" : " btn--primary"} qsheet__shop" href="/you/depot/#depot-sec-q-${place}">Shop ${SHOP[place] || "more"} in the Supply Depot</a>`
+    : "";
 }
 /* The spots and rows are drawn again as you choose, so on closing, the
    place's own spot or row takes the focus back. */
@@ -393,7 +472,7 @@ root.addEventListener("click", (e) => {
   const inn = e.target.closest("[data-quarters-in]");
   if (inn) { goIn(); return; }
   const b = e.target.closest("[data-place]");
-  if (b) { openedFrom = b.classList.contains("qspot") ? ".qspot" : ".glist__row"; paintSheet(b.dataset.place); beside(sheet, b); }
+  if (b) { openedFrom = b.classList.contains("qspot") ? ".qspot" : ".glist__row"; closeDetail(sheet, false); paintSheet(b.dataset.place); sheet.querySelector("[data-quarters-sheet-note]").textContent = ""; beside(sheet, b); }
   const sc = e.target.closest("[data-quarters-scaffold]");
   if (sc) beside(nextSheet, sc);
   const lk = e.target.closest("[data-look]");
@@ -427,7 +506,6 @@ async function doBuild(from) {
   say(msg);
   paint();
   if (inPop && nextSheet.open) {
-    q("[data-quarters-next-pop-note]").textContent = msg;
     const f = nextSheet.querySelector("[data-quarters-build]") || nextSheet.querySelector("[data-closes]");
     if (f) f.focus();
     return;
@@ -448,46 +526,82 @@ sheet.addEventListener("change", (e) => {
 });
 
 /* ---- the sheet of the kind, or of the step's style (Q2) ----
-   Every kind or style with a small drawing of it (art/quarters/kinds.mjs)
-   and its whole name (the owner, November 29, 2026: "a nice preview of
-   each and text should never get cut off"): what you have, to choose
-   with one press; what you do not, with its grade and price, sold in
-   the Supply Depot beside the gear, or the achievement that earns it
-   (decision 54). */
+   The same grid: what you have first, then what the Supply Depot sells,
+   then what an achievement earns (decision 54). */
 const look = document.getElementById("quarters-look");
 look.addEventListener("close", () => look.classList.remove("is-pop"));
 let lookWhat = "";
-const GRADE = { standard: "Standard", rare: "Rare", unique: "Unique", revolutionary: "Revolutionary" };
-function lookArt(x, step, band) {
-  const art = x.id ? (STYLE_ART.find((s) => s.id === x.id) || KIND_ART.find((k) => k.id === x.id)) : artKind("field");
-  return `<span class="quarters-look__art qart" aria-hidden="true"><svg viewBox="0 0 240 150" width="96" height="60" focusable="false">${atTier(1, () => sceneBody(art, x.step || step, { band }))}</svg></span>`;
-}
 function paintLook(what) {
   const p = getActive();
   lookWhat = what;
   const step = Math.max(1, stepOf(p)), band = bandOf(p);
   const isKind = what === "kind";
   document.getElementById("quarters-look-title").textContent = isKind ? "Kind" : `Outside: the ${STEPS[step - 1].name}`;
+  look.querySelector("[data-quarters-look-legend]").textContent = isKind ? "How your quarters look" : `The outside of the ${STEPS[step - 1].name}`;
   const list = isKind ? KIND_LIST : [{ id: "", name: "As built", grade: "free", step }, ...STYLE_LIST.filter((x) => x.step === step)];
   const here = isKind ? kindOf(p).id : (styleOf(p, step) || { id: "" }).id;
-  const rows = list.map((x) => {
+  const entries = list.map((x) => {
     const mine = isKind ? ownsKind(p, x.id) : !x.id || ownsStyle(p, x.id);
-    const words = `<span class="quarters-look__words"><span class="glist__label">${htmlEscape(x.name)}</span>${isKind ? `<span class="quarters-look__line">${htmlEscape(stepName(x, step))} at your step</span>` : ""}`;
-    const pic = lookArt(x, step, band);
-    if (mine) return `<label class="glist__row quarters-choice quarters-look"><input type="radio" name="quarters-look" value="${htmlEscape(x.id)}"${x.id === here ? " checked" : ""}>${pic}${words}${x.grade === "free" ? "" : `<span class="quarters-look__line">Yours</span>`}</span></label>`;
-    if (x.earn) return `<div class="glist__row quarters-look">${pic}${words}<span class="quarters-look__line">Earned with ${htmlEscape(NEED_NAMES[x.earn] || "an achievement")}</span></span></div>`;
-    const key = isKind ? `kind-${x.id}` : x.id, price = priceOfKey(PREFIX + key);
-    return `<div class="glist__row quarters-look">${pic}${words}<a class="quarters-look__buy" href="/you/depot/#depot-sec-q-${isKind ? "kind" : "style"}" aria-label="${htmlEscape(`${x.name}, ${GRADE[x.grade]}, ${n(price)} GuerillaCoin in the Supply Depot`)}">${GRADE[x.grade]}, ${n(price)} coins in the Supply Depot</a></span></div>`;
+    const key = isKind ? `kind-${x.id}` : x.id;
+    return { id: x.id, key, name: x.name, mine, here: x.id === here, grade: x.grade, earn: mine ? "" : x.earn || "", price: mine || x.earn ? null : priceOfKey(PREFIX + key), pic: sceneSvg(x, step, band), scene: true, line: isKind ? `At your step, the ${stepName(x, step)}.` : "" };
   });
-  look.querySelector("[data-quarters-look-choices]").innerHTML = rows.join("");
-  look.querySelector("[data-quarters-look-note]").textContent = isKind
-    ? "A kind is how your quarters look; changing it keeps every step and every thing in its place. Each is had once, for all five steps."
-    : "A style changes only the outside of this step. The look the step came with stays free to go back to.";
+  const rank = (e) => (e.mine ? 0 : e.earn ? 2 : 1);
+  entries.sort((a, b) => rank(a) - rank(b));
+  fillGrid(look, look.querySelector("[data-quarters-look-choices]"), entries, "quarters-look");
 }
 document.addEventListener("click", (e) => {
   const lk = e.target.closest("[data-look]");
-  if (lk) paintLook(lk.dataset.look);
+  if (lk) { paintLook(lk.dataset.look); look.querySelector("[data-quarters-look-note]").textContent = ""; closeDetail(look, false); }
 });
+
+/* ---- the card of something not yet yours ----
+   Inside the sheet, in place of the grid: the thing larger, its name,
+   its grade and price (or the achievement that earns it), and one way
+   to it. Back, or Escape, returns to the grid and to the card pressed. */
+function openDetail(d, key) {
+  const e = (shown.get(d.id) || new Map()).get(key);
+  if (!e) return;
+  const box = d.querySelector("[data-q-detail]");
+  const meta = e.earn
+    ? `<p class="qdetail__meta">${icon("award")}<span>Earned with ${htmlEscape(NEED_NAMES[e.earn] || "an achievement")}</span></p>`
+    : `<p class="qdetail__meta"><span>${GRADE[e.grade]}</span><span class="qdetail__price">${coin("GuerillaCoin")}<span>${n(e.price)}</span></span></p>`;
+  const go = e.earn
+    ? `<a class="btn btn--primary qdetail__go" href="/stats/#achievements">See achievements</a>`
+    : `<a class="btn btn--primary qdetail__go" href="/you/depot/#item-q-${htmlEscape(e.key)}">Get it in the Supply Depot</a>`;
+  box.innerHTML = `<button type="button" class="btn btn--small qdetail__back" data-q-back>${icon("chevron-left")}<span>Back</span></button>`
+    + `<div class="qdetail__pic qart${e.scene ? " qdetail__pic--scene" : ""}" aria-hidden="true">${e.pic}</div>`
+    + `<h3 class="qdetail__name" tabindex="-1">${htmlEscape(e.name)}</h3>${meta}${e.line ? `<p class="qdetail__line">${htmlEscape(e.line)}</p>` : ""}${go}`;
+  d.dataset.from = key;
+  d.querySelector("[data-q-main]").hidden = true;
+  box.hidden = false;
+  d.scrollTop = 0;
+  box.querySelector(".qdetail__name").focus();
+  if (d.classList.contains("is-pop")) beside(d, popFrom.get(d));
+}
+function closeDetail(d, focus = true) {
+  const box = d.querySelector("[data-q-detail]");
+  if (!box || box.hidden) return false;
+  box.hidden = true;
+  box.innerHTML = "";
+  d.querySelector("[data-q-main]").hidden = false;
+  if (focus) {
+    const c = [...d.querySelectorAll("[data-q-see]")].find((b) => b.dataset.qSee === d.dataset.from);
+    if (c) c.focus();
+    if (d.classList.contains("is-pop")) beside(d, popFrom.get(d));
+  }
+  return true;
+}
+for (const d of [sheet, look]) {
+  d.addEventListener("click", (ev) => {
+    const see = ev.target.closest("[data-q-see]");
+    if (see) { openDetail(d, see.dataset.qSee); return; }
+    if (ev.target.closest("[data-q-back]")) closeDetail(d);
+  });
+  /* Escape goes back one step: from the card to the grid, then shut. */
+  d.addEventListener("cancel", (ev) => { if (closeDetail(d)) ev.preventDefault(); });
+  d.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !d.querySelector("[data-q-detail]").hidden) { ev.preventDefault(); ev.stopPropagation(); closeDetail(d); } });
+  d.addEventListener("close", () => closeDetail(d, false));
+}
 look.addEventListener("change", (e) => {
   const r = e.target.closest("input[type=radio]");
   if (!r) return;
@@ -503,6 +617,7 @@ look.addEventListener("close", () => { const b = lookWhat && opener(`[data-look=
 
 if (root) {
   setList(listOn);
+  setSpots(spotsHidden);
   let raf = 0;
   const again = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); };
   sky = livingSky({ scene, outView, inView, tokens: VARS.light, clock: clockFrom(location.search), onChange: again });
