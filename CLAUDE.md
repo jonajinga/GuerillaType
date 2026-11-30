@@ -25,7 +25,7 @@ Read `notes/working-method.md` at the start of every session, then the newest `n
 
 ## Commands
 
-- `npm run build` builds everything. `OG_SKIP=1 npm run build` skips the 3,600 link-preview images, which is much faster and keeps any already in `_site/og`.
+- `npm run build` builds everything. `OG_SKIP=1 npm run build` skips the 38 link-preview cards (release 218: one for each kind and each mode, where there were 3,600), which saves a little time and keeps any already in `_site/og`.
 - `npm run dev` runs the Eleventy dev server.
 - Gates are `scripts/check-*.mjs`, each with an npm script of the same name (`npm run course`, `npm run screen-reader`, `npm run voice`). Most need a built site served locally: `python3 -m http.server 8765 -d _site`, then `BASE_URL=http://127.0.0.1:8765 npm run <gate>`. Several are node-only and skip their browser half without `BASE_URL`.
 - `npm run release-check` is the release run: both builds (accounts off with every link-preview card, and accounts on), every gate side by side, a failed gate run once more alone (reported as flaky if it then passes), then `typing-perf` alone and `upgrade` last. On 7 November 2026 it took 30 minutes with other agents loading the machine, where the old release script took two hours (`notes/gate-timings.md`); logs in `.cache/release-check/logs/`, and it keeps about 1.5 GB in `.cache/`. Cards come from a cache in `.cache/og-cards`, so only changed cards are drawn. `npm run release-check -- --changed` runs only the gates for files that differ from origin/main plus a core set, for iteration; `--only=a,b` runs named gates; `--list` shows the choice. See the top of `scripts/release-check.mjs`.
