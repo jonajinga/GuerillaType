@@ -117,12 +117,20 @@
           step, then the first three trophies of its shelf (with Show my
           achievements on too) and the library shelf's Reading now and
           Finished (with Show my library on too). Drawn by
-          quarters/public-room.js, loaded only when the part is there. -#}
+          quarters/public-room.js, loaded only when the part is there.
+          Since release 234 the quarters fill the column, outside first,
+          and Go inside (or the door) shows the room: to look at only. -#}
       <section class="glist__group" aria-labelledby="u-quarters-h" data-u-part="quarters" hidden>
         <h2 class="glist__title" id="u-quarters-h">Quarters</h2>
-        <figure class="quarters-room qart u-quarters">
-          <div class="quarters-room__art" id="u-quarters-art"></div>
-          <figcaption class="quarters-room__step" id="u-quarters-step"></figcaption>
+        <figure class="quarters-room qart u-quarters" data-view="outside">
+          <div class="u-qstage">
+            <div class="u-qview u-qview--outside" id="u-quarters-out"></div>
+            <div class="u-qview u-qview--inside quarters-room__art" id="u-quarters-art"></div>
+          </div>
+          <div class="u-qbar">
+            <figcaption class="quarters-room__step" id="u-quarters-step"></figcaption>
+            <button type="button" class="btn btn--small u-qtoggle" id="u-quarters-toggle" data-u-quarters-toggle hidden>Go inside</button>
+          </div>
         </figure>
       </section>
       <section class="glist__group" aria-labelledby="u-trophies-h" id="u-trophies" hidden>

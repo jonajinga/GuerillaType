@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 234: Quarters, larger, on a public page (2026-11-30)
+
+The owner, November 30, 2026, on the public profile's small room: "let us make quarters larger and show outside with ability to go inside here". Accounts only, since /u/ is built only with accounts.
+
+- The Quarters part of /u/ (src/u.njk) fills the main column at every width, on an 8 by 5 stage, and opens on the outside: the kind at its step, or the step's style, with the Door, Roof and Yard things, drawn by Your quarters' own code (quarters/public-room.js, `publicOutside`, which calls art/kinds.js `sceneBody` and spots.js `outsideSpots` for the door). The sky is the drawing's own daytime one; the living sky is not loaded here. The room is drawn at the column's width, with the full detail ladder from 400 px up (`publicRoom`'s new `w`).
+- Go inside, a btn--small beside the caption, swaps to the room and reads Go outside; the focus stays on it. Two-state text, not aria-pressed, since its words change. The door is a place to press over the way in (44 px at least), drawn as nothing and hidden from screen readers, since Go inside does the same. The two views crossfade at the site's slow timing; with less motion asked for they swap at once. The hidden view is out of sight and out of the accessibility tree.
+- Look only: no spots, no Hide spots, no sheets and no Build. The caption stays ("Hut, since ..."). With no quarters part, nothing changes.
+- Gates: check-public-profile (the column's width at 1280 and 390 px, outside first and named, Enter and Space on the toggle with the focus kept, the door, one control only, and reduced motion). check-changelog waits for 231 to 233 too.
+
 ## Release 230: Choosing for your quarters, in pictures (2026-11-30)
 
 The owner, November 30, 2026, on the Kind sheet ("this is not world class, it is cramped and distracting and poorly presented") and on an empty Window ("surely we can present better text/button here that leads them to the supply depot?"); then on the next step's note ("i dont think we need text like this here, if anything just put it in an i modal") and the scene's dots ("users should be able to hide/show the dots/buttons here easily").
