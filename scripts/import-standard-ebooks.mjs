@@ -13,7 +13,7 @@
    50 MB a full clone of a book with cover art can be):
      git clone --depth 1 --filter=blob:none --no-checkout \
        https://github.com/standardebooks/jane-austen_emma <dir>
-     git -C <dir> sparse-checkout set --no-cone /src/epub/content.opf /src/epub/toc.xhtml '/src/epub/text/*'
+     git -C <dir> sparse-checkout set --no-cone /src/epub/content.opf /src/epub/toc.xhtml '/src/epub/text/*' /src/epub/css/local.css
      git -C <dir> checkout
      node scripts/import-standard-ebooks.mjs <dir> --slug emma --out <dir for the JSON>
          [--only bartleby.xhtml]   one work out of a collection
@@ -230,6 +230,98 @@ function inline(n, opts = {}) {
   return s;
 }
 
+/* A numbered list. Standard Ebooks once wrote the numbers into the
+   paragraphs ("1. By Road."); since November 2026 they set such
+   paragraphs as an <ol> (in running text <ol class="inline">) and let
+   the reader's style sheet draw the numbers, so the number is no longer
+   in the text. The
+   importer writes it back, as the style sheet shows it: the item's place
+   in the list, from the list's start (or the item's own value), in the
+   list's type (1, a, A, i, I), then a full stop and a space. The word
+   check reads the same number on the source's side (listMark in
+   sourceWords), so both lists of words agree. */
+const roman = (n) => [[1000, "m"], [900, "cm"], [500, "d"], [400, "cd"], [100, "c"], [90, "xc"], [50, "l"], [40, "xl"], [10, "x"], [9, "ix"], [5, "v"], [4, "iv"], [1, "i"]].reduce((s, [v, r]) => { while (n >= v) { s += r; n -= v; } return s; }, "");
+/* The style sheet says which numbers a list shows ("#chapter-62
+   ol.inline { list-style-type: upper-roman; }"). readSource reads the
+   book's local.css into listStyles; a rule counts when its selector is an
+   ol, with its classes and place (:nth-of-type), alone or under elements
+   named by their id. */
+const LIST_TYPES = { decimal: "1", "lower-roman": "i", "upper-roman": "I", "lower-alpha": "a", "lower-latin": "a", "upper-alpha": "A", "upper-latin": "A" };
+let listStyles = [];
+/* "n + 4", "-n + 3", "2n+1", "odd", "5": the places an+b names. */
+function nth(expr) {
+  const e = expr.replace(/\s+/g, "");
+  if (e === "odd") return { a: 2, b: 1 };
+  if (e === "even") return { a: 2, b: 0 };
+  const m = e.match(/^([+-]?\d*)n([+-]\d+)?$/);
+  if (m) return { a: m[1] === "" || m[1] === "+" ? 1 : m[1] === "-" ? -1 : parseInt(m[1], 10), b: m[2] ? parseInt(m[2], 10) : 0 };
+  return /^\d+$/.test(e) ? { a: 0, b: parseInt(e, 10) } : null;
+}
+const nthHas = ({ a, b }, k) => (a === 0 ? k === b : (k - b) / a >= 0 && (k - b) % a === 0);
+function readListStyles(css) {
+  const out = [];
+  for (const m of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const t = (m[2].match(/list-style-type\s*:\s*([a-z-]+)/) || [])[1];
+    if (!t || !LIST_TYPES[t]) continue;
+    for (const sel of m[1].split(",")) {
+      // Ids above the list, each with its combinator, then the list itself.
+      const toks = sel.trim().replace(/\s*>\s*/g, " > ").split(/\s+/);
+      const last = (toks.pop() || "").match(/^ol((?:\.[\w-]+)*)(?::nth-of-type\(([^)]*)\))?$/);
+      if (!last) continue;
+      const of = last[2] != null ? nth(last[2]) : null;
+      if (last[2] != null && !of) continue;
+      const up = [];
+      let child = false, ok = true;
+      for (let i = toks.length - 1; i >= 0; i--) {
+        if (toks[i] === ">") { child = true; continue; }
+        const id = (toks[i].match(/^[a-z]*#([\w-]+)$/) || [])[1];
+        if (!id) { ok = false; break; }
+        up.push({ id, child }); child = false;
+      }
+      if (!ok) continue;
+      // up[0] is the nearest; its combinator is the one before the list.
+      const near = sel.trim().replace(/\s*>\s*/g, " > ").split(/\s+/).slice(-2, -1)[0] === ">";
+      if (up.length) up[0].child = near;
+      out.push({ up, of, classes: last[1].split(".").slice(1), type: LIST_TYPES[t], weight: up.length * 100 + (of ? 10 : 0) + last[1].split(".").length });
+    }
+  }
+  return out;
+}
+function listStyleOf(ol) {
+  let type = null, best = -1;
+  const cls = ((ol.attrs && ol.attrs.class) || "").split(/\s+/);
+  const place = ol.parent ? (ol.parent.children || []).filter((c) => c.name === "ol").indexOf(ol) + 1 : 1;
+  for (const r of listStyles) {
+    if (!r.classes.every((c) => cls.includes(c))) continue;
+    if (r.of && !nthHas(r.of, place)) continue;
+    let at = ol, ok = true;
+    for (const { id, child } of r.up) {
+      let p = at.parent;
+      if (child) { if (!(p && p.attrs && p.attrs.id === id)) { ok = false; break; } }
+      else { while (p && !(p.attrs && p.attrs.id === id)) p = p.parent; if (!p) { ok = false; break; } }
+      at = p;
+    }
+    // A later rule of the same weight wins, as in a style sheet.
+    if (ok && r.weight >= best) { best = r.weight; type = r.type; }
+  }
+  return type;
+}
+function listMark(li) {
+  const ol = li.parent;
+  if (!ol || ol.name !== "ol") return "";
+  const items = (ol.children || []).filter((c) => c.name === "li");
+  const rev = ol.attrs.reversed != null;
+  let n = ol.attrs.start != null ? parseInt(ol.attrs.start, 10) : (rev ? items.length : 1);
+  for (const it of items) {
+    if (it.attrs && it.attrs.value != null) n = parseInt(it.attrs.value, 10);
+    if (it === li) break;
+    n += rev ? -1 : 1;
+  }
+  const t = ol.attrs.type || listStyleOf(ol) || "1";
+  const s = t === "a" ? String.fromCharCode(96 + n) : t === "A" ? String.fromCharCode(64 + n) : t === "i" ? roman(n) : t === "I" ? roman(n).toUpperCase() : String(n);
+  return `${s}. `;
+}
+
 function lines(s) {
   return typeable(s.replace(/\s+/g, " "))
     .split(BR).map((l) => l.trim()).filter(Boolean);
@@ -433,6 +525,8 @@ function headCommit(dir) {
    them are the body, and the part to take. */
 function readSource(dir, only) {
   const epub = path.join(dir, "src/epub");
+  const css = path.join(epub, "css/local.css");
+  listStyles = fs.existsSync(css) ? readListStyles(fs.readFileSync(css, "utf8")) : [];
   const opf = parseXml(fs.readFileSync(path.join(epub, "content.opf"), "utf8"));
   const info = meta(opf);
   const manifest = Object.fromEntries(findAll(opf, (e) => e.name === "item").map((i) => [i.attrs.id, i.attrs.href]));
@@ -549,6 +643,7 @@ export function importBook(dir, { slug, only, title, author } = {}) {
     for (const p of ps) if (p && p.trim()) cur.paragraphs.push(p.trim());
   };
   const carry = { who: "", left: 0 };
+  let mark = "";
 
   const block = (n) => {
     if (n.text != null) { const t = lines(n.text).join(" "); if (t) push(t); return; }
@@ -575,9 +670,12 @@ export function importBook(dir, { slug, only, title, author } = {}) {
     }
     // A list item or a definition is a paragraph, unless it holds blocks of
     // its own (a dictionary entry with a dialogue in it), which are read as blocks.
+    if (name === "li") mark = listMark(n) || mark;
     if (name === "p" || (/^(li|dt|dd)$/.test(name) && !(n.children || []).some((c) => isEl(c) && /^(p|div|ol|ul|dl|blockquote|table|section|figure)$/.test(c.name)))) {
       const ls = lines(inline(n));
       if (!ls.length) return;
+      // The number of a list's item goes before its first paragraph.
+      if (mark) { ls[0] = mark + ls[0]; mark = ""; }
       if (inVerse(n) || ls.length > 1 && (n.children || []).some((c) => c.name === "span")) push(...cutVerse(ls));
       else push(...cutProse(ls.join(" ")));
       return;
@@ -657,6 +755,7 @@ function sourceWords(dir, only) {
     if (/^h[1-6]$/.test(n.name) || n.name === "hgroup" || n.name === "figure" || n.name === "img" || hasType(n, /noteref/)) return;
     if (n.name === "aside" && hasType(n, /note/)) return;
     if (isPersonaCell(n)) { out.push(" "); return; }
+    if (n.name === "li") out.push(" ", listMark(n));
     for (const c of n.children || []) walk(c);
     // A word may end inside an inline element ("un<i>moral</i>"), so only
     // blocks and line breaks part words.

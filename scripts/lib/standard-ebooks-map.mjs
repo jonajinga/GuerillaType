@@ -62,6 +62,9 @@ export default {
   "a-farewell-to-arms": {
     "se": "ernest-hemingway/a-farewell-to-arms"
   },
+  "a-fighting-man-of-mars": {
+    "se": "edgar-rice-burroughs/a-fighting-man-of-mars"
+  },
   "a-general-history-of-the-pirates": {
     "se": "captain-charles-johnson/a-general-history-of-the-pirates"
   },
@@ -565,6 +568,9 @@ export default {
   },
   "confessions-of-an-english-opium-eater": {
     "se": "thomas-de-quincey/confessions-of-an-english-opium-eater"
+  },
+  "confessions-of-zeno": {
+    "se": "italo-svevo/confessions-of-zeno/beryl-de-zoete"
   },
   "connecticut-yankee": {
     "se": "mark-twain/a-connecticut-yankee-in-king-arthurs-court"
@@ -2556,6 +2562,9 @@ export default {
   "sir-gawain-and-the-green-knight": {
     "se": "anonymous/sir-gawain-and-the-green-knight/s-o-andrew"
   },
+  "sir-nigel": {
+    "se": "arthur-conan-doyle/sir-nigel"
+  },
   "sir-percy-hits-back": {
     "se": "baroness-orczy/sir-percy-hits-back"
   },
@@ -2922,6 +2931,9 @@ export default {
   "the-castle-of-otranto": {
     "se": "horace-walpole/the-castle-of-otranto"
   },
+  "the-cave-girl": {
+    "se": "edgar-rice-burroughs/the-cave-girl"
+  },
   "the-celibates": {
     "se": "honore-de-balzac/the-celibates/clara-bell"
   },
@@ -3125,6 +3137,9 @@ export default {
   },
   "the-duel-kuprin": {
     "se": "aleksandr-kuprin/the-duel/george-allen-unwin"
+  },
+  "the-duke-of-yorks-steps": {
+    "se": "henry-wade/the-duke-of-yorks-steps"
   },
   "the-dukes-children": {
     "se": "anthony-trollope/the-dukes-children"
@@ -4655,6 +4670,9 @@ export default {
   },
   "wired-love": {
     "se": "ella-cheever-thayer/wired-love"
+  },
+  "with-edged-tools": {
+    "se": "henry-seton-merriman/with-edged-tools"
   },
   "with-fire-and-sword": {
     "se": "henryk-sienkiewicz/with-fire-and-sword/jeremiah-curtin"

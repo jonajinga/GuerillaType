@@ -6997,6 +6997,34 @@
     "cell": 3044
    }
   },
+  "arthur-conan-doyle_sir-nigel": {
+   "v": 1,
+   "source": "Standard Ebooks",
+   "work": "Sir Nigel",
+   "edition": "https://standardebooks.org/ebooks/arthur-conan-doyle/sir-nigel",
+   "repository": "https://github.com/standardebooks/arthur-conan-doyle_sir-nigel",
+   "commit": "dde60957396703d461a9296333c717e0bcb3c054",
+   "file": "https://github.com/standardebooks/arthur-conan-doyle_sir-nigel/blob/dde60957396703d461a9296333c717e0bcb3c054/images/cover.jpg",
+   "original": "1400x2100",
+   "picture": {
+    "title": "“I Am Sir Launcelot du Lake, King Ban’s Son of Benwick, and Knight of the Round Table”",
+    "form": "painting",
+    "year": "1917",
+    "artist": "N. C. Wyeth"
+   },
+   "credit": "The cover page is adapted from “I Am Sir Launcelot du Lake, King Ban’s Son of Benwick, and Knight of the Round Table”, a painting completed in 1917 by N. C. Wyeth.",
+   "license": "Standard Ebooks dedicates its cover art to the public domain under CC0 1.0, and the work it is adapted from is believed to be in the US public domain (the repository's LICENSE.md and Uncopyright page).",
+   "alt": "“I Am Sir Launcelot du Lake”, a painting by N. C. Wyeth",
+   "avif": "/assets/img/covers/arthur-conan-doyle_sir-nigel-1.avif",
+   "cell": "scripts/lib/cover-cells/arthur-conan-doyle_sir-nigel-1.webp",
+   "width": 1000,
+   "height": 1500,
+   "tone": "dark",
+   "bytes": {
+    "avif": 52584,
+    "cell": 5980
+   }
+  },
   "arthur-conan-doyle_the-adventures-of-sherlock-holmes": {
    "v": 2,
    "source": "Standard Ebooks",
@@ -12961,6 +12989,34 @@
     "cell": 4612
    }
   },
+  "edgar-rice-burroughs_a-fighting-man-of-mars": {
+   "v": 1,
+   "source": "Standard Ebooks",
+   "work": "A Fighting Man of Mars",
+   "edition": "https://standardebooks.org/ebooks/edgar-rice-burroughs/a-fighting-man-of-mars",
+   "repository": "https://github.com/standardebooks/edgar-rice-burroughs_a-fighting-man-of-mars",
+   "commit": "2873d8f108212c33a95dcbb4f4eb6f48229209a5",
+   "file": "https://github.com/standardebooks/edgar-rice-burroughs_a-fighting-man-of-mars/blob/2873d8f108212c33a95dcbb4f4eb6f48229209a5/images/cover.jpg",
+   "original": "1400x2100",
+   "picture": {
+    "title": "Fighting Man of Mars",
+    "form": "painting",
+    "year": "1930",
+    "artist": "Laurence Herndon"
+   },
+   "credit": "The cover page is adapted from Fighting Man of Mars, a painting completed in 1930 by Laurence Herndon.",
+   "license": "Standard Ebooks dedicates its cover art to the public domain under CC0 1.0, and the work it is adapted from is believed to be in the US public domain (the repository's LICENSE.md and Uncopyright page).",
+   "alt": "Fighting Man of Mars, a painting by Laurence Herndon",
+   "avif": "/assets/img/covers/edgar-rice-burroughs_a-fighting-man-of-mars-1.avif",
+   "cell": "scripts/lib/cover-cells/edgar-rice-burroughs_a-fighting-man-of-mars-1.webp",
+   "width": 1000,
+   "height": 1500,
+   "tone": "light",
+   "bytes": {
+    "avif": 59910,
+    "cell": 5878
+   }
+  },
   "edgar-rice-burroughs_a-princess-of-mars": {
    "v": 2,
    "source": "Standard Ebooks",
@@ -13351,6 +13407,34 @@
    "bytes": {
     "avif": 94164,
     "cell": 5604
+   }
+  },
+  "edgar-rice-burroughs_the-cave-girl": {
+   "v": 1,
+   "source": "Standard Ebooks",
+   "work": "The Cave Girl",
+   "edition": "https://standardebooks.org/ebooks/edgar-rice-burroughs/the-cave-girl",
+   "repository": "https://github.com/standardebooks/edgar-rice-burroughs_the-cave-girl",
+   "commit": "4adcb6bb5d07f44f4ce037ef26b4fe8b6c66c947",
+   "file": "https://github.com/standardebooks/edgar-rice-burroughs_the-cave-girl/blob/4adcb6bb5d07f44f4ce037ef26b4fe8b6c66c947/images/cover.jpg",
+   "original": "1400x2100",
+   "picture": {
+    "title": "The Cave Girl",
+    "form": "painting",
+    "year": "1925",
+    "artist": "J. Allen St. John"
+   },
+   "credit": "The cover page is adapted from The Cave Girl, a painting completed in 1925 by J. Allen St. John.",
+   "license": "Standard Ebooks dedicates its cover art to the public domain under CC0 1.0, and the work it is adapted from is believed to be in the US public domain (the repository's LICENSE.md and Uncopyright page).",
+   "alt": "The Cave Girl, a painting by J. Allen St. John",
+   "avif": "/assets/img/covers/edgar-rice-burroughs_the-cave-girl-1.avif",
+   "cell": "scripts/lib/cover-cells/edgar-rice-burroughs_the-cave-girl-1.webp",
+   "width": 1000,
+   "height": 1500,
+   "tone": "dark",
+   "bytes": {
+    "avif": 21317,
+    "cell": 5698
    }
   },
   "edgar-rice-burroughs_the-chessmen-of-mars": {
@@ -22677,6 +22761,34 @@
     "cell": 3164
    }
   },
+  "henry-seton-merriman_with-edged-tools": {
+   "v": 1,
+   "source": "Standard Ebooks",
+   "work": "With Edged Tools",
+   "edition": "https://standardebooks.org/ebooks/henry-seton-merriman/with-edged-tools",
+   "repository": "https://github.com/standardebooks/henry-seton-merriman_with-edged-tools",
+   "commit": "3efec42a0795e6012d44da4814ee4be51af506fe",
+   "file": "https://github.com/standardebooks/henry-seton-merriman_with-edged-tools/blob/3efec42a0795e6012d44da4814ee4be51af506fe/images/cover.jpg",
+   "original": "1400x2100",
+   "picture": {
+    "title": "Mt. Donia Sabuk",
+    "form": "painting",
+    "year": "1909",
+    "artist": "Akseli Gallen-Kallela"
+   },
+   "credit": "The cover page is adapted from Mt. Donia Sabuk, a painting completed in 1909 by Akseli Gallen-Kallela.",
+   "license": "Standard Ebooks dedicates its cover art to the public domain under CC0 1.0, and the work it is adapted from is believed to be in the US public domain (the repository's LICENSE.md and Uncopyright page).",
+   "alt": "Mt. Donia Sabuk, a painting by Akseli Gallen-Kallela",
+   "avif": "/assets/img/covers/henry-seton-merriman_with-edged-tools-1.avif",
+   "cell": "scripts/lib/cover-cells/henry-seton-merriman_with-edged-tools-1.webp",
+   "width": 1000,
+   "height": 1500,
+   "tone": "dark",
+   "bytes": {
+    "avif": 45824,
+    "cell": 4966
+   }
+  },
   "henry-van-dyke-jr_poetry": {
    "v": 1,
    "source": "Standard Ebooks",
@@ -22731,6 +22843,34 @@
    "bytes": {
     "avif": 20179,
     "cell": 3806
+   }
+  },
+  "henry-wade_the-duke-of-yorks-steps": {
+   "v": 1,
+   "source": "Standard Ebooks",
+   "work": "The Duke of York’s Steps",
+   "edition": "https://standardebooks.org/ebooks/henry-wade/the-duke-of-yorks-steps",
+   "repository": "https://github.com/standardebooks/henry-wade_the-duke-of-yorks-steps",
+   "commit": "4f43073c64da88e9cf3242f9d88c7da9fae03062",
+   "file": "https://github.com/standardebooks/henry-wade_the-duke-of-yorks-steps/blob/4f43073c64da88e9cf3242f9d88c7da9fae03062/images/cover.jpg",
+   "original": "1400x2100",
+   "picture": {
+    "title": "Mrs. Charles S. Carstairs",
+    "form": "painting",
+    "year": "1914",
+    "artist": "William Orpen"
+   },
+   "credit": "The cover page is adapted from Mrs. Charles S. Carstairs, a painting completed in 1914 by William Orpen.",
+   "license": "Standard Ebooks dedicates its cover art to the public domain under CC0 1.0, and the work it is adapted from is believed to be in the US public domain (the repository's LICENSE.md and Uncopyright page).",
+   "alt": "Mrs. Charles S. Carstairs, a painting by William Orpen",
+   "avif": "/assets/img/covers/henry-wade_the-duke-of-yorks-steps-1.avif",
+   "cell": "scripts/lib/cover-cells/henry-wade_the-duke-of-yorks-steps-1.webp",
+   "width": 1000,
+   "height": 1500,
+   "tone": "dark",
+   "bytes": {
+    "avif": 27282,
+    "cell": 3812
    }
   },
   "henryk-sienkiewicz_pan-michael_jeremiah-curtin": {
@@ -24103,6 +24243,34 @@
    "bytes": {
     "avif": 8416,
     "cell": 2584
+   }
+  },
+  "italo-svevo_confessions-of-zeno_beryl-de-zoete": {
+   "v": 1,
+   "source": "Standard Ebooks",
+   "work": "Confessions of Zeno",
+   "edition": "https://standardebooks.org/ebooks/italo-svevo/confessions-of-zeno/beryl-de-zoete",
+   "repository": "https://github.com/standardebooks/italo-svevo_confessions-of-zeno_beryl-de-zoete",
+   "commit": "f8029149669134bc7e216dbef04b0e6db1c7c525",
+   "file": "https://github.com/standardebooks/italo-svevo_confessions-of-zeno_beryl-de-zoete/blob/f8029149669134bc7e216dbef04b0e6db1c7c525/images/cover.jpg",
+   "original": "1400x2100",
+   "picture": {
+    "title": "Portrait d’Ernest Cognacq",
+    "form": "painting",
+    "year": "1903",
+    "artist": "Jeanne-Magdeleine Favier"
+   },
+   "credit": "The cover page is adapted from Portrait d’Ernest Cognacq, a painting completed in 1903 by Jeanne-Magdeleine Favier.",
+   "license": "Standard Ebooks dedicates its cover art to the public domain under CC0 1.0, and the work it is adapted from is believed to be in the US public domain (the repository's LICENSE.md and Uncopyright page).",
+   "alt": "Portrait d’Ernest Cognacq, a painting by Jeanne-Magdeleine Favier",
+   "avif": "/assets/img/covers/italo-svevo_confessions-of-zeno_beryl-de-zoete-1.avif",
+   "cell": "scripts/lib/cover-cells/italo-svevo_confessions-of-zeno_beryl-de-zoete-1.webp",
+   "width": 1000,
+   "height": 1500,
+   "tone": "dark",
+   "bytes": {
+    "avif": 13506,
+    "cell": 2786
    }
   },
   "ivan-bunin_short-fiction_various-translators": {

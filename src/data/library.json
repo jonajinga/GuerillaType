@@ -558,7 +558,7 @@
     "genre": "adventure",
     "chapterCount": 67,
     "paragraphCount": 8523,
-    "charCount": 1266246
+    "charCount": 1266247
   },
   {
     "slug": "vicomte-bragelonne",
@@ -943,7 +943,7 @@
     "genre": "mystery",
     "chapterCount": 39,
     "paragraphCount": 3496,
-    "charCount": 599187
+    "charCount": 599230
   },
   {
     "slug": "the-sword-of-damocles",
@@ -1606,6 +1606,17 @@
     "charCount": 318906
   },
   {
+    "slug": "sir-nigel",
+    "title": "Sir Nigel",
+    "author": "Arthur Conan Doyle",
+    "year": "1905",
+    "pubYear": 1905,
+    "genre": "fiction",
+    "chapterCount": 27,
+    "paragraphCount": 2847,
+    "charCount": 688676
+  },
+  {
     "slug": "sherlock-holmes",
     "title": "The Adventures of Sherlock Holmes",
     "author": "Arthur Conan Doyle",
@@ -2109,7 +2120,7 @@
     "genre": "fiction",
     "chapterCount": 19,
     "paragraphCount": 3335,
-    "charCount": 834455
+    "charCount": 834473
   },
   {
     "slug": "roads-to-freedom",
@@ -2120,7 +2131,7 @@
     "genre": "philosophy",
     "chapterCount": 8,
     "paragraphCount": 800,
-    "charCount": 280616
+    "charCount": 280643
   },
   {
     "slug": "the-practice-and-theory-of-bolshevism",
@@ -2461,7 +2472,7 @@
     "genre": "mystery",
     "chapterCount": 24,
     "paragraphCount": 1324,
-    "charCount": 259236
+    "charCount": 259238
   },
   {
     "slug": "short-fiction-pirkis",
@@ -2516,7 +2527,7 @@
     "genre": "autobiography",
     "chapterCount": 94,
     "paragraphCount": 3058,
-    "charCount": 777306
+    "charCount": 777684
   },
   {
     "slug": "short-fiction-beaumont",
@@ -2676,8 +2687,8 @@
     "slug": "martin-chuzzlewit",
     "title": "Martin Chuzzlewit",
     "author": "Charles Dickens",
-    "year": "1843",
-    "pubYear": 1843,
+    "year": "1844",
+    "pubYear": 1844,
     "genre": "fiction",
     "chapterCount": 54,
     "paragraphCount": 8434,
@@ -3275,7 +3286,7 @@
     "genre": "philosophy",
     "chapterCount": 91,
     "paragraphCount": 3513,
-    "charCount": 1228524
+    "charCount": 1228581
   },
   {
     "slug": "an-enquiry-concerning-human-understanding",
@@ -3286,7 +3297,7 @@
     "genre": "philosophy",
     "chapterCount": 19,
     "paragraphCount": 791,
-    "charCount": 281432
+    "charCount": 281434
   },
   {
     "slug": "a-voyage-to-arcturus",
@@ -3341,7 +3352,7 @@
     "genre": "adventure",
     "chapterCount": 9,
     "paragraphCount": 1798,
-    "charCount": 368556
+    "charCount": 368584
   },
   {
     "slug": "perishable-goods",
@@ -3902,7 +3913,7 @@
     "genre": "stories",
     "chapterCount": 10,
     "paragraphCount": 1545,
-    "charCount": 334593
+    "charCount": 334599
   },
   {
     "slug": "the-amateur-cracksman",
@@ -3924,7 +3935,7 @@
     "genre": "stories",
     "chapterCount": 16,
     "paragraphCount": 1460,
-    "charCount": 289488
+    "charCount": 289489
   },
   {
     "slug": "behind-that-curtain",
@@ -4002,6 +4013,17 @@
     "chapterCount": 246,
     "paragraphCount": 678,
     "charCount": 200406
+  },
+  {
+    "slug": "a-fighting-man-of-mars",
+    "title": "A Fighting Man of Mars",
+    "author": "Edgar Rice Burroughs",
+    "year": "1930",
+    "pubYear": 1930,
+    "genre": "scifi",
+    "chapterCount": 17,
+    "paragraphCount": 2014,
+    "charCount": 444167
   },
   {
     "slug": "princess-of-mars",
@@ -4156,6 +4178,17 @@
     "chapterCount": 21,
     "paragraphCount": 1492,
     "charCount": 347379
+  },
+  {
+    "slug": "the-cave-girl",
+    "title": "The Cave Girl",
+    "author": "Edgar Rice Burroughs",
+    "year": "1925",
+    "pubYear": 1925,
+    "genre": "adventure",
+    "chapterCount": 24,
+    "paragraphCount": 1778,
+    "charCount": 378206
   },
   {
     "slug": "the-chessmen-of-mars",
@@ -4705,7 +4738,7 @@
     "genre": "nonfiction",
     "chapterCount": 72,
     "paragraphCount": 17682,
-    "charCount": 6436980
+    "charCount": 6436987
   },
   {
     "slug": "nonsense-books",
@@ -4782,7 +4815,7 @@
     "genre": "fiction",
     "chapterCount": 24,
     "paragraphCount": 602,
-    "charCount": 180126
+    "charCount": 180135
   },
   {
     "slug": "pollyanna",
@@ -6064,8 +6097,8 @@
     "slug": "beric-the-briton",
     "title": "Beric the Briton",
     "author": "G. A. Henty",
-    "year": "1911",
-    "pubYear": 1911,
+    "year": "1893",
+    "pubYear": 1893,
     "genre": "fiction",
     "chapterCount": 21,
     "paragraphCount": 2695,
@@ -6113,7 +6146,7 @@
     "genre": "fiction",
     "chapterCount": 10,
     "paragraphCount": 1252,
-    "charCount": 320225
+    "charCount": 320218
   },
   {
     "slug": "orthodoxy",
@@ -6245,7 +6278,7 @@
     "genre": "mystery",
     "chapterCount": 28,
     "paragraphCount": 2629,
-    "charCount": 449152
+    "charCount": 449164
   },
   {
     "slug": "freckles",
@@ -6442,8 +6475,8 @@
     "pubYear": 0,
     "genre": "play",
     "chapterCount": 59,
-    "paragraphCount": 5452,
-    "charCount": 930217
+    "paragraphCount": 5455,
+    "charCount": 930280
   },
   {
     "slug": "the-apple-cart",
@@ -6542,7 +6575,7 @@
     "genre": "fiction",
     "chapterCount": 70,
     "paragraphCount": 6430,
-    "charCount": 1721508
+    "charCount": 1721507
   },
   {
     "slug": "middlemarch",
@@ -7895,7 +7928,7 @@
     "genre": "fiction",
     "chapterCount": 42,
     "paragraphCount": 3190,
-    "charCount": 634037
+    "charCount": 634036
   },
   {
     "slug": "the-sowers",
@@ -7920,6 +7953,17 @@
     "charCount": 502477
   },
   {
+    "slug": "with-edged-tools",
+    "title": "With Edged Tools",
+    "author": "Henry Seton Merriman",
+    "year": "1894",
+    "pubYear": 1894,
+    "genre": "fiction",
+    "chapterCount": 45,
+    "paragraphCount": 3479,
+    "charCount": 580202
+  },
+  {
     "slug": "poetry-jr",
     "title": "Poetry",
     "author": "Henry van Dyke Jr.",
@@ -7940,6 +7984,17 @@
     "chapterCount": 7,
     "paragraphCount": 407,
     "charCount": 74058
+  },
+  {
+    "slug": "the-duke-of-yorks-steps",
+    "title": "The Duke of York’s Steps",
+    "author": "Henry Wade",
+    "year": "1929",
+    "pubYear": 1929,
+    "genre": "mystery",
+    "chapterCount": 26,
+    "paragraphCount": 2255,
+    "charCount": 442839
   },
   {
     "slug": "pan-michael",
@@ -8501,6 +8556,17 @@
     "chapterCount": 12,
     "paragraphCount": 1065,
     "charCount": 233760
+  },
+  {
+    "slug": "confessions-of-zeno",
+    "title": "Confessions of Zeno",
+    "author": "Italo Svevo",
+    "year": "1923",
+    "pubYear": 1923,
+    "genre": "fiction",
+    "chapterCount": 7,
+    "paragraphCount": 3408,
+    "charCount": 869222
   },
   {
     "slug": "short-fiction-bunin",
@@ -9776,7 +9842,7 @@
     "genre": "philosophy",
     "chapterCount": 30,
     "paragraphCount": 1266,
-    "charCount": 554953
+    "charCount": 555004
   },
   {
     "slug": "the-economic-consequences-of-the-peace",
@@ -9787,7 +9853,7 @@
     "genre": "nonfiction",
     "chapterCount": 15,
     "paragraphCount": 1165,
-    "charCount": 351308
+    "charCount": 351447
   },
   {
     "slug": "moonfleet",
@@ -9848,8 +9914,8 @@
     "slug": "olney-hymns",
     "title": "Olney Hymns",
     "author": "John Newton and William Cowper",
-    "year": "1840",
-    "pubYear": 1840,
+    "year": "1779",
+    "pubYear": 1779,
     "genre": "poetry",
     "chapterCount": 348,
     "paragraphCount": 4769,
@@ -10024,8 +10090,8 @@
     "slug": "an-inquiry-into-the-accordancy-of-war-with-the-principles-of-christianity",
     "title": "An Inquiry Into the Accordancy of War with the Principles of Christianity",
     "author": "Jonathan Dymond",
-    "year": "1892",
-    "pubYear": 1892,
+    "year": "1823",
+    "pubYear": 1823,
     "genre": "philosophy",
     "chapterCount": 3,
     "paragraphCount": 706,
@@ -10238,7 +10304,7 @@
     "genre": "fiction",
     "chapterCount": 42,
     "paragraphCount": 3232,
-    "charCount": 725572
+    "charCount": 725571
   },
   {
     "slug": "the-rover",
@@ -10502,7 +10568,7 @@
     "genre": "scifi",
     "chapterCount": 23,
     "paragraphCount": 1431,
-    "charCount": 299407
+    "charCount": 299416
   },
   {
     "slug": "round-the-moon",
@@ -10689,7 +10755,7 @@
     "genre": "stories",
     "chapterCount": 28,
     "paragraphCount": 807,
-    "charCount": 62846
+    "charCount": 62847
   },
   {
     "slug": "krakatit",
@@ -11151,7 +11217,7 @@
     "genre": "fiction",
     "chapterCount": 88,
     "paragraphCount": 5732,
-    "charCount": 1084355
+    "charCount": 1084401
   },
   {
     "slug": "a-tangled-tale",
@@ -11371,7 +11437,7 @@
     "genre": "adventure",
     "chapterCount": 27,
     "paragraphCount": 2492,
-    "charCount": 436363
+    "charCount": 436364
   },
   {
     "slug": "behind-a-mask",
@@ -11590,8 +11656,8 @@
     "pubYear": 1913,
     "genre": "fiction",
     "chapterCount": 26,
-    "paragraphCount": 16585,
-    "charCount": 6687959
+    "paragraphCount": 16586,
+    "charCount": 6687947
   },
   {
     "slug": "meditations",
@@ -12185,7 +12251,7 @@
     "genre": "scifi",
     "chapterCount": 30,
     "paragraphCount": 2826,
-    "charCount": 983156
+    "charCount": 983157
   },
   {
     "slug": "magnolia-leaves",
@@ -12917,8 +12983,8 @@
     "slug": "lord-arthur-saviles-crime-and-other-stories",
     "title": "Lord Arthur Savile’s Crime and Other Stories",
     "author": "Oscar Wilde",
-    "year": "1908",
-    "pubYear": 1908,
+    "year": "1891",
+    "pubYear": 1891,
     "genre": "stories",
     "chapterCount": 18,
     "paragraphCount": 819,
@@ -12999,7 +13065,7 @@
     "genre": "fiction",
     "chapterCount": 27,
     "paragraphCount": 2731,
-    "charCount": 421517
+    "charCount": 421519
   },
   {
     "slug": "a-gentleman-of-leisure",
@@ -13109,7 +13175,7 @@
     "genre": "fiction",
     "chapterCount": 26,
     "paragraphCount": 2984,
-    "charCount": 439625
+    "charCount": 439627
   },
   {
     "slug": "psmith-in-the-city",
@@ -13175,7 +13241,7 @@
     "genre": "fiction",
     "chapterCount": 12,
     "paragraphCount": 2402,
-    "charCount": 412653
+    "charCount": 412688
   },
   {
     "slug": "the-adventures-of-sally",
@@ -13560,7 +13626,7 @@
     "genre": "philosophy",
     "chapterCount": 35,
     "paragraphCount": 2502,
-    "charCount": 770077
+    "charCount": 770213
   },
   {
     "slug": "victory-odes",
@@ -13592,8 +13658,8 @@
     "pubYear": 0,
     "genre": "philosophy",
     "chapterCount": 85,
-    "paragraphCount": 29227,
-    "charCount": 6296492
+    "paragraphCount": 29228,
+    "charCount": 6296565
   },
   {
     "slug": "the-republic",
@@ -13824,7 +13890,7 @@
     "genre": "adventure",
     "chapterCount": 31,
     "paragraphCount": 3044,
-    "charCount": 633999
+    "charCount": 634000
   },
   {
     "slug": "scaramouche",
@@ -13929,8 +13995,8 @@
     "slug": "two-years-before-the-mast",
     "title": "Two Years Before the Mast",
     "author": "Richard Henry Dana Jr.",
-    "year": "1916",
-    "pubYear": 1916,
+    "year": "1840",
+    "pubYear": 1840,
     "genre": "travel",
     "chapterCount": 38,
     "paragraphCount": 2506,
@@ -15463,7 +15529,7 @@
     "genre": "philosophy",
     "chapterCount": 48,
     "paragraphCount": 3078,
-    "charCount": 1149631
+    "charCount": 1149676
   },
   {
     "slug": "tom-browns-school-days",
@@ -15584,7 +15650,7 @@
     "genre": "philosophy",
     "chapterCount": 10,
     "paragraphCount": 1372,
-    "charCount": 439492
+    "charCount": 439589
   },
   {
     "slug": "look-homeward-angel",
@@ -16629,7 +16695,7 @@
     "genre": "philosophy",
     "chapterCount": 20,
     "paragraphCount": 2597,
-    "charCount": 868127
+    "charCount": 868211
   },
   {
     "slug": "the-history-of-henry-esmond",
@@ -17200,8 +17266,8 @@
     "pubYear": 1722,
     "genre": "philosophy",
     "chapterCount": 9,
-    "paragraphCount": 1398,
-    "charCount": 495646
+    "paragraphCount": 1403,
+    "charCount": 495914
   },
   {
     "slug": "lyrical-ballads",

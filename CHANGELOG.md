@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 219: Six new books, and Standard Ebooks' November corrections (2026-11-29)
+
+The month's sync with Standard Ebooks (notes/standard-ebooks.md, "The sync of November 29, 2026").
+
+- `node scripts/sync-standard-ebooks.mjs check` found 1,551 of the 1,552 editions moved on (their November passes: new CSS boilerplate, lists set as `<ol>`, colophon and metadata fixes, and some text corrections) and 6 books in the open new-releases feed that the library lacked. All 1,557 were imported through the word check from sparse GitHub clones, one at a time with a pause, each clone deleted once its book was written. None was refused.
+- New books: Sir Nigel (Arthur Conan Doyle), A Fighting Man of Mars and The Cave Girl (Edgar Rice Burroughs), With Edged Tools (Henry Seton Merriman), The Duke of York's Steps (Henry Wade), and Confessions of Zeno (Italo Svevo, Beryl de Zoete's translation), added to scripts/lib/standard-ebooks-map.mjs. Covers by scripts/fetch-covers.mjs; THIRD-PARTY-NOTICES.md regenerated (it also picks up two earlier colophon fixes, A Voyage to Arcturus and Polynesian Mythology).
+- Standard Ebooks now sets numbered paragraphs as `<ol>` and lets the style sheet draw the numbers, so the plain import lost them ("1. By Road." became "By Road."). The importer writes each item's number back, from the list's `start` and the item's `value`, in the type the book's `local.css` gives (decimal, roman or letters, including `:nth-of-type` rules), and the word check reads the same number on the source side. The sync's sparse clone now also fetches `src/epub/css/local.css`.
+- The text of 58 books changed: corrections (A Damsel in Distress, "if I have"; A Bride of a Summer's Day, a dozen misprints), lists numbered as their edition shows them (The Rights of Man, Gibbon, Plato's introductions), and year fixes in six colophons (Two Years Before the Mast now 1840, and five more). Four books changed shape and lose their typed marks once, by the existing rule: In Search of Lost Time, Dialogues (Plato), Short Plays (Shaw) and The Religion of Nature Delineated.
+- An alt text cut short inside a quotation now closes the quotation (fetch-covers.mjs altFor; Sir Nigel's cover).
+- Files: 35 more in the full build (6 pages, 6 outlines, 11 parts, 6 covers, 6 link-preview cards); the 30 thumbnail sheets are redrawn under new names.
+
 ## Release 210: Word chain knows everyday words (2026-11-29)
 
 The owner, November 29, 2026: Word chain refused "eagle".
