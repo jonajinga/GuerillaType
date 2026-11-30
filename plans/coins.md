@@ -1,6 +1,6 @@
 # GuerillaCoin from achievements, challenges and leaderboards
 
-The owner's decision of November 29, 2026: "I agree with all recommendations, go ahead." The owner asked whether achievements, challenges and leaderboards should earn GuerillaCoin, and whether prices would then have to rise. These are the recommendations the owner accepted, and the two releases that carry them out.
+The owner's decision of November 29, 2026: "I agree with all recommendations, go ahead." The owner asked whether achievements, challenges and leaderboards should earn GuerillaCoin, and whether prices would then have to rise. These are the recommendations the owner accepted, and the releases that carry them out.
 
 ## Where coins stand
 
@@ -24,7 +24,7 @@ Coins come from missions and the daily supply drop (`src/assets/js/engine/depot.
 - The Depot, the guide and the Field Manual say how coins are earned, true in both builds.
 - Gates: `depot`, `trading-post`, `missions` (or the gate that reads missions.js), `achievements`, `voice`, `changelog`, `calm` in both builds; Worker tests for /trade/earn.
 
-## C2. Season honors on the boards (release 207)
+## C2. Season honors on the boards (a release after the dictionary page; it needs accounts launched)
 
 - At a season's close the account service records the top three on each ranked board (a migration, additive). A profile shows them, with a switch to hide them, as the privacy page says.
 - No coins. Accounts only; its What's new entry says `accounts: true`.

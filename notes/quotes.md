@@ -2,6 +2,10 @@
 
 The owner's decisions of 8 November 2026: thousands more quotes, quality first (stop when good ones run out); 10 to 60 words each (a little over for a famous line), self-contained, meaningful out of context, no near duplicates; nothing from a person or work under copyright, nothing published after 1930 except the words of US federal officials in office; no line whose purpose is to demean a group (and no list of what was left out); no content notes; no word filter, but no crude lines. All quotes on one list, as the songs are: no page and no link-preview card per quote.
 
+## Exhaustive (November 29, 2026)
+
+The owner: "be exhaustive and do not limit number of quotes from each book." Every book and story is read for every line that meets the rules above, with no cap for each book; the rules decide, not a count. The random quote picks a work first and then a quote from it.
+
 ## Where things are
 
 - `src/data/quotes.json`: every quote, in the list's order (by the author's surname): `{ id, text, author, source?, sourceKind?, year? }`. `source` is the work's title (as a poem's is), `sourceKind: "part"` sets it in quotation marks (a poem, an essay, a speech), and `year` is the work's year of publication, left out for a work from before the common era and for a translation.

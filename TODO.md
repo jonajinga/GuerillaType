@@ -32,7 +32,71 @@ For the owner, by hand: delete these branches on GitHub (the Branches page, or `
 
 ## Next: GuerillaCoin from achievements, challenges and leaderboards (29 November 2026)
 
-The owner agreed to every recommendation on November 29, 2026 ([plans/coins.md](plans/coins.md)). Achievements pay 10 coins once each, with back pay; prices stay as they are; games, duels, races and ranked runs pay only through missions, with an equal mission when there is no account; a place on a board earns a season badge and title, never coins. C1 is release 206 and C2 is release 207, after the releases now being prepared (201, 202, 204 and 205).
+The owner agreed to every recommendation on November 29, 2026 ([plans/coins.md](plans/coins.md)). Achievements pay 10 coins once each, with back pay; prices stay as they are; games, duels, races and ranked runs pay only through missions, with an equal mission when there is no account; a place on a board earns a season badge and title, never coins. C1 shipped as release 206 on November 29, 2026; C2 (season honors) follows the dictionary page and needs accounts.
+
+## Next: a page's lede goes in its i box (29 November 2026)
+
+The owner, November 29, 2026, with the Quotes title and its line "4,887 quotes from books, poems, plays and speeches published before 1931.": "Subtext like this belongs in the i modal, that way these types of pages are kept cleaner." Every page whose title (partials/apple.njk, title macro) has a lede: the lede leaves the page and becomes the first words of the i box, a small window with that sentence (its counts still computed from the data) and the guide link under it. 16 pages have a lede and an i button; the 3 with a lede and no i button gain one. The calm ceilings of those pages go down. Small; with the ranks page.
+
+## Next: Origins, from Brewer's Dictionary of Phrase and Fable (29 November 2026)
+
+The owner said yes on November 29, 2026 ([plans/dictionary.md](plans/dictionary.md), "Origins"): the 1898 edition, public domain; a mode and an A to Z page built on the dictionary's; each entry credited and presented as Brewer's account, since some of his origins were later disproved. After the dictionary page.
+
+## Next: seven new modes (29 November 2026)
+
+The owner chose them on November 29, 2026 ([plans/modes.md](plans/modes.md)): Number pad, 911 dispatcher, Correspondence, Word ladder, Recipes, Myths, and the 1911 encyclopedia, in that order, each its own release.
+
+## Next: dialogue, all of it (29 November 2026)
+
+The owner said yes on November 29, 2026: "capture everything" ([plans/dialogue.md](plans/dialogue.md)). Every exchange in every book and story (about 356,000 against 9,383 now), stored as locations, not copies; a dialogue page; "Dialogue only" for books and stories. Three releases after the library pages.
+
+## Next: more quotes from the library (29 November 2026)
+
+4,887 quotes from 1,487 works; 831 of the 1,579 books have none. The owner said yes on November 29, 2026: "be exhaustive and do not limit number of quotes from each book." Every book and story is read for every line that meets the rules of November 8 (notes/quotes.md: quality first, 10 to 60 words, standing alone, worth typing, no near duplicates, nothing after 1930, no crude lines), with no cap for each book. A script finds the candidates, every one is reviewed against the rules, each keeps its reader link, in batches of a few hundred books, a release each. With no cap, the random quote picks a work first and then a quote from it, so a long book never fills the test. After the library pages.
+
+## Held: the owner's plan of November 29, 2026 (do not build)
+
+A plan the owner decided on November 29, 2026 is recorded on the owner's private progress page, not here, because it needs a change to the rules in CLAUDE.md first. Do not build it, or write it into the repository, until the owner says so in their own words.
+
+## Held: transcription from page scans (29 November 2026, do not build)
+
+The owner asked to record the idea and not to work on it: people type lines from a book's scans, with italics, footnotes and the page's parts marked, until enough people agree. What was discussed is in plans/transcription.md. Nothing is built until the owner says so; it needs accounts to be live first.
+
+## Next: a picture's gear never covers the words under it (29 November 2026)
+
+The owner, November 29, 2026, with a screenshot: under a picture wearing the rank patch and the dog tags, the name line ("Female gorilla, or…") is covered by the gear that hangs below the disc. Wherever a picture is drawn above or beside words (Your picture's preview and its name, the menu card, You's head, a public profile, the Depot's try-on, the results card's who-typed-it), give the picture the room its gear can reach below and beside the disc (the outfit's own bounds, lib/og/outfit.js), so nothing it wears overlaps text, at 320, 390 and 1440 px. A gate checks that no worn item's box crosses the box of the text next to it, for every neck and back item on every head. With 205's neck placement (centered under the jaw) and 208's neckShift, check the dog tags in particular. Small; with the repairs or right after.
+
+## Next: the words blur until the test has focus (29 November 2026)
+
+The owner, November 29, 2026, with a screenshot of the test showing "Click or press a key to start" over clear words: "when the user cursor isn't focused on the typing section the text should be blurred out so they can't try to memorize it." While the typing area does not have focus (before the first click or key, or after focus leaves it), the words show blurred, with "Click or press a key to start" readable over them; focus or a key brings them back at once without moving them. A timed run that loses focus pauses as it does now, its words blurred until focus returns. With reduced motion the blur appears without a transition. A screen reader is not affected (the blur is visual only, and its text stays as it is). A setting under the typing test turns it off, on to begin with. Gates: practice-shift (no movement), scroll-jolt, screen-reader, the typing-test gates, calm. A small release after the repairs.
+
+## Next: the quiet pass (29 November 2026)
+
+The owner said yes on November 29, 2026: Settings, the menus, Lessons, Word lists, the Depot, Missions and Quarters introductions, and Your picture, one release each, with cards of a row the same height everywhere and the i box the only place for a page's explanation ([plans/quiet.md](plans/quiet.md), "The quiet pass"). After the lede release.
+
+## Next: Quarters, world class (29 November 2026)
+
+The owner: Quarters must be a mainstay that brings people back, front and center, entered through its door, with a living night sky ([plans/quarters.md](plans/quarters.md), "World class"; replaces Q3 to Q5). QW1 to QW5 right after the releases in progress, the Word chain fix and the ranks page, ahead of the dictionary page and the quiet pass.
+
+## Next: Word chain knows everyday words (29 November 2026)
+
+The owner, November 29, 2026: Word chain refused "eagle". Its list (src/data/quiz/chain-words.json, scripts/build-chain-words.mjs) holds only the 22,620 headwords that Dictionary mode kept, so "eagle", "giraffe", "went", "children", "mice" and "yes" are missing, and no plural or past tense is in it. Build it from every Webster 1913 headword (99,167, from src/content/dictionary/webster-1913.txt) with the site's English lists up to 50k and en-every (modern words, plurals and past tenses), still through the word filter; no made-up word forms. A gate holds about 500 everyday words (animals, foods, family words, past tenses, plurals, modern words) as accepted and a set of non-words as refused. A refused word offers the contact form with the word filled in. Check the account service's bundle still fits with the larger list (about 1.2 MB, 350 KB compressed). A fix: ahead of the ranks page.
+
+## Next: a ranks page (29 November 2026)
+
+The owner, November 29, 2026: "we need a dedicated ranks page so folks know the rank system and what it takes to get there." /ranks/: the twelve ranks from Recruit to Legend with their insignia (lib/og/rank-art.js), each rank's levels and the speed it starts at (engine/rank.js), in plain words what the level measures (skill.js: the effective speed on the language's common words, mistakes costing the time to fix them, the last few thousand presses, one bad run damped, time away changing nothing), that a rank follows the level up and down with a small grace (2 wpm or 3%), your own rank and how far to the next one (worked out in the browser, both builds), and where a rank shows. Linked from the rank in the picture menu card, Stats, the profile and the guide. Small; before the missions.
+
+## Next: missions widened (29 November 2026)
+
+The owner agreed to the revamp ([plans/missions.md](plans/missions.md)): M1 after the dictionary and the library pages, M2 with the season honors.
+
+## Next: Proverbs and Riddles get library pages (29 November 2026)
+
+The owner, November 29, 2026: "Proverbs and riddles should have a library page as a list kind of like idioms." /proverbs/ (1,660 from Preston's dictionary of 1880, filtered and searched by subject) and /riddles/ (101, each answer hidden until "Show the answer") on the shared list (partials/corpus/list.njk), each row typing that one; the Library menu links to them, and the modes stay on the mode bar. Built beside the dictionary page.
+
+## Next: the dictionary, A to Z (29 November 2026)
+
+The Library menu's Dictionary link opens the whole dictionary to read, with favorites, typed entries, stats, pages of 50 and an A to Z index ([plans/dictionary.md](plans/dictionary.md)). Release 210, after the caption fix (207), the Depot selling Quarters with kinds you can see and the cursor height (208), and nothing cut off anywhere (209).
 
 ## 0000. For the owner, by hand: a rival for everyone (23 November 2026)
 
@@ -694,6 +758,7 @@ These need accounts, money or decisions only the owner can provide. In this orde
 - [ ] The days each account was active (built 28 November 2026 on `task/active-days`), once it is merged: in `workers/api`, `npx wrangler d1 migrations apply guerillatype --remote` applies `0071_active_days`, which only adds the table `active_days` (one row for each account and each UTC day it was active) and an index. The Worker also makes both itself if this step is skipped, so the order is not critical, but run it first. Then `npx wrangler deploy`. Until a day has passed, the desk's retention figures have little to show.
 - [ ] Selling back in the Supply Depot (release 196): in `workers/api`, `npx wrangler d1 migrations apply guerillatype --remote` applies `0072_trade_sales`, which only adds the table of sales back. It must run before the Trading Post sells back, so apply it before or with the deploy of the account service.
 - [ ] Quarters through the Trading Post (release 199): the same command applies `0074_trade_quarters`, which only adds the table of quarters purchases. It must run before the Trading Post sells quarters.
+- Word chain's words (release 210): the account service imports the same word list as the page (src/data/quiz/chain-words.json, 134,070 words). When accounts launch, deploy the account service with the site, or a ranked chain using a newly added word is refused from the board as a mismatch. The list now accepts many rare 1913 words and a few informal ones ("blokes"), as decided.
 - [ ] Discover and open duels (release 203, built on `task/194`): in `workers/api`, `npx wrangler d1 migrations apply guerillatype --remote` applies `0075_discover_open_duels_listed`, which only adds the table `open_duel_unlisted` (a duel its maker took off the list). It must run before Discover and the list of open duels launch, so apply it before or with the deploy of the account service. Show me in Discover and List my open duels need nothing new: they are rows in `opt_outs`, which already exists.
 - [ ] Workers Paid ($5 a month) only if the free plan's daily limits are reached, for example once leaderboards grow beyond English.
 
