@@ -85,11 +85,11 @@ const cands = [];
 /* Quotes and parables first: they are written to stand alone. */
 for (const q of JSON.parse(readFileSync(resolve(ROOT, "src/data/quotes.json"), "utf8"))) {
   if (!q.author || !q.source || GONE.test(q.author) || !early(yearOf(q.year)) || !readsAlone(q.text)) continue;
-  cands.push({ text: q.text, author: q.author, work: q.source, kind: "quote" });
+  cands.push({ text: q.text, author: q.author, work: q.source, year: yearOf(q.year), kind: "quote" });
 }
 for (const p of JSON.parse(readFileSync(resolve(ROOT, "src/data/parables.json"), "utf8"))) {
   if (!early(yearOf(p.year)) || !readsAlone(p.text)) continue;
-  cands.push({ text: p.text, author: "Aesop", work: p.title, kind: "parable" });
+  cands.push({ text: p.text, author: "Aesop", work: p.title, year: yearOf(p.year), kind: "parable" });
 }
 /* From each book, the first paragraph that reads alone, past its first
    chapter's opening (front matter and dedications). */
@@ -106,7 +106,7 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith(".json")).sort()) {
     }
     if (found) break;
   }
-  if (found) cands.push({ text: found, author: b.author, work: b.title, kind: "book" });
+  if (found) cands.push({ text: found, author: b.author, work: b.title, year: yearOf(b.pubYear, b.year), kind: "book" });
 }
 
 for (const c of cands) c.score = score(c.text);
@@ -131,12 +131,15 @@ picks.sort((a, b) => a.score - b.score);
 
 const out = picks.map((c, i) => ({
   id: FIRST_ID + i,
-  title: `${authorName(c.author)}: ${c.work}`,
+  /* The work's name alone: the author is credited once, under the
+     lesson's title, as a library text's is (pages/practice-boot.js). */
+  title: c.work,
   source: "literal",
   difficulty: Math.min(5, 3 + Math.floor((3 * i) / picks.length)),
   tags: ["prose", "reading", c.kind],
-  author: c.author,
+  author: authorName(c.author),
   work: c.work,
+  year: c.year || null,
   score: Math.round(c.score * 100) / 100,
   text: c.text,
 }));

@@ -239,6 +239,9 @@ export function lessonList(stages) {
     key: `s${gi + 1}`, label: s.label, desc: s.desc || "", chip: s.chip,
     rows: s.lessons.map((l) => ({
       id: String(l.id), name: l.title, num: l.displayNum,
+      /* A reading passage's author, credited once beside its work's title
+         (release 247). */
+      author: l.author || null,
       keys: l.keys ? Array.from(String(l.keys)).slice(0, 10).join(" ") : null,
       stageLabel: s.label,
       href: `/practice/?lesson=${l.id}`,

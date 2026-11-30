@@ -105,6 +105,7 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
         <span class="lib-item__title" id="l-{{ r.id }}">{{ r.name }}</span>
         <p class="lc-meta">
           <span class="lesson-row__num">Lesson {{ r.num }}</span>
+          {%- if r.author %}<span class="lesson-row__author">{{ r.author }}</span>{% endif %}
           <span class="lc-row__stage">{{ r.stageLabel }}</span>
           {%- if r.keys %}<span><span class="lc-keys" translate="no">{{ r.keys }}</span></span>{% endif %}
           {%- if r.levelLabel %}<span class="lc-level" data-level="{{ r.level }}">{{ r.levelLabel }}</span>{% endif %}

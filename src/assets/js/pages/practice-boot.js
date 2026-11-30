@@ -5115,7 +5115,12 @@ function captionParts() {
     if (!Letters.courseTypes(state.layout)) return [["tt-lesson-latin", `${esc(Letters.COURSE_LATIN)} <a class="btn btn--primary" href="/practice/?mode=letters">Start training</a>`]];
     const keys = lesson.keys ? [...lesson.keys] : [];
     const pairs = Array.isArray(lesson.pairs) ? lesson.pairs : [];
+    /* A reading passage (release 247) is credited as a library text is:
+       its title is the work's, and its author and year on the line under
+       it, once. */
+    const cite = lesson.author ? [authorLinksHtml(linksNow(), lesson.author), lesson.year ? esc(String(lesson.year)) : ""].filter(Boolean).join(" · ") : "";
     return [
+      ...(cite ? [["tt-attribution__cite", cite]] : []),
       ["tt-lesson-keys", keys.length ? `Keys: <span class="tt-lesson-keys__set">${esc(keys.join(" "))}</span><span class="sr-only">. ${esc(keys.map((k) => `${spokenKey(k)}: ${spokenFinger(fingerForKey(k, state.layout))}`).join("; "))}.</span>` : pairs.length ? `Pairs: <span class="tt-lesson-keys__set">${esc(pairs.join(" "))}</span>` : ""],
       ["tt-lesson-rule", `Pass at ${sp(passRule(lesson.id).wpm)} and ${passRule(lesson.id).acc}% accuracy.`],
     ];
