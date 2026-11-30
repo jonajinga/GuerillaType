@@ -6,7 +6,9 @@
    scripts/import-standard-ebooks.mjs. notes/standard-ebooks.md has the
    research, and the terms this keeps to: the texts come from each book's
    public repository at github.com/standardebooks, fetched one at a time
-   with a pause, only the files that hold the text, never from their
+   with a pause, only the files that hold the text (and the book's own
+   small style sheet, which says how its numbered lists are numbered),
+   never from their
    website's /ebooks/.../text or /downloads addresses (their robots.txt
    asks bots not to), and never from their patron-only feeds.
 
@@ -77,7 +79,7 @@ function localHead(dir) {
 function clone(se, dir) {
   fs.rmSync(dir, { recursive: true, force: true });
   git(["clone", "-q", "--depth", "1", "--filter=blob:none", "--no-checkout", `https://github.com/standardebooks/${repoOf(se)}`, dir]);
-  git(["sparse-checkout", "set", "--no-cone", "/src/epub/content.opf", "/src/epub/toc.xhtml", "/src/epub/text/*"], dir);
+  git(["sparse-checkout", "set", "--no-cone", "/src/epub/content.opf", "/src/epub/toc.xhtml", "/src/epub/text/*", "/src/epub/css/local.css"], dir);
   // Hooks off: nothing in a downloaded repository runs here.
   git(["-c", "core.hooksPath=/dev/null", "checkout", "-q"], dir);
 }

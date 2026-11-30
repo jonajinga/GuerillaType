@@ -80,10 +80,9 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    84 with theirs (17 November 2026). 89, built beside 90 (Webster's
    words and Dictionary mode), landed first with its entry, and none is
    waiting now. 201 and 202 landed with their entries (November 29, 2026). 208 and 209 landed with
-   theirs, and none is waiting (November 29, 2026). 211 to 217 landed
-   together, and 218 with its entry; 219 is built beside them and waits
-   for its own commit (November 29, 2026). */
-const WAITING = [219];
+   theirs, and none is waiting (November 29, 2026). 211 to 221 landed
+   with their entries, and none is waiting (November 30, 2026). */
+const WAITING = [];
 
 /* Releases that never get a public entry: 77, the owner's desk designed
    again, is the owner's own tool, and the desk stays off the public site

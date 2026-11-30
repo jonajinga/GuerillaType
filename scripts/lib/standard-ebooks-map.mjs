@@ -62,6 +62,9 @@ export default {
   "a-farewell-to-arms": {
     "se": "ernest-hemingway/a-farewell-to-arms"
   },
+  "a-fighting-man-of-mars": {
+    "se": "edgar-rice-burroughs/a-fighting-man-of-mars"
+  },
   "a-general-history-of-the-pirates": {
     "se": "captain-charles-johnson/a-general-history-of-the-pirates"
   },
@@ -566,6 +569,9 @@ export default {
   "confessions-of-an-english-opium-eater": {
     "se": "thomas-de-quincey/confessions-of-an-english-opium-eater"
   },
+  "confessions-of-zeno": {
+    "se": "italo-svevo/confessions-of-zeno/beryl-de-zoete"
+  },
   "connecticut-yankee": {
     "se": "mark-twain/a-connecticut-yankee-in-king-arthurs-court"
   },
@@ -747,7 +753,7 @@ export default {
     "se": "oscar-wilde/the-importance-of-being-earnest"
   },
   "earth-to-moon": {
-    "se": "jules-verne/from-the-earth-to-the-moon/ward-lock-co"
+    "se": "jules-verne/from-the-earth-to-the-moon/louis-mercier"
   },
   "edward-ii": {
     "se": "christopher-marlowe/edward-ii"
@@ -846,7 +852,7 @@ export default {
     "se": "james-branch-cabell/figures-of-earth"
   },
   "file-no-113": {
-    "se": "emile-gaboriau/file-no-113/james-r-osgood-co"
+    "se": "emile-gaboriau/file-no-113/james-r-osgood-and-company"
   },
   "financier-dreiser": {
     "se": "theodore-dreiser/the-financier"
@@ -2221,7 +2227,7 @@ export default {
     "se": "mark-twain/roughing-it"
   },
   "round-the-moon": {
-    "se": "jules-verne/round-the-moon/ward-lock-co"
+    "se": "jules-verne/round-the-moon/louis-mercier"
   },
   "running-a-thousand-miles-for-freedom": {
     "se": "william-craft_ellen-craft/running-a-thousand-miles-for-freedom"
@@ -2555,6 +2561,9 @@ export default {
   },
   "sir-gawain-and-the-green-knight": {
     "se": "anonymous/sir-gawain-and-the-green-knight/s-o-andrew"
+  },
+  "sir-nigel": {
+    "se": "arthur-conan-doyle/sir-nigel"
   },
   "sir-percy-hits-back": {
     "se": "baroness-orczy/sir-percy-hits-back"
@@ -2922,6 +2931,9 @@ export default {
   "the-castle-of-otranto": {
     "se": "horace-walpole/the-castle-of-otranto"
   },
+  "the-cave-girl": {
+    "se": "edgar-rice-burroughs/the-cave-girl"
+  },
   "the-celibates": {
     "se": "honore-de-balzac/the-celibates/clara-bell"
   },
@@ -3126,6 +3138,9 @@ export default {
   "the-duel-kuprin": {
     "se": "aleksandr-kuprin/the-duel/george-allen-unwin"
   },
+  "the-duke-of-yorks-steps": {
+    "se": "henry-wade/the-duke-of-yorks-steps"
+  },
   "the-dukes-children": {
     "se": "anthony-trollope/the-dukes-children"
   },
@@ -3229,7 +3244,7 @@ export default {
     "se": "hilaire-belloc/the-four-men"
   },
   "the-fur-country": {
-    "se": "jules-verne/the-fur-country/n-danvers"
+    "se": "jules-verne/the-fur-country/nancy-bell"
   },
   "the-gadfly": {
     "se": "ethel-voynich/the-gadfly"
@@ -4126,7 +4141,7 @@ export default {
     "se": "tom-godwin/the-survivors"
   },
   "the-survivors-of-the-chancellor": {
-    "se": "jules-verne/the-survivors-of-the-chancellor/ellen-frewer"
+    "se": "jules-verne/the-survivors-of-the-chancellor/ellen-e-frewer"
   },
   "the-swiss-family-robinson": {
     "se": "johann-david-wyss/the-swiss-family-robinson/mary-jane-godwin_william-godwin"
@@ -4655,6 +4670,9 @@ export default {
   },
   "wired-love": {
     "se": "ella-cheever-thayer/wired-love"
+  },
+  "with-edged-tools": {
+    "se": "henry-seton-merriman/with-edged-tools"
   },
   "with-fire-and-sword": {
     "se": "henryk-sienkiewicz/with-fire-and-sword/jeremiah-curtin"

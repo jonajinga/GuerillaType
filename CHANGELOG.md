@@ -37,6 +37,18 @@ The owner, November 29, 2026, with a screenshot: under a picture wearing the ran
 - outfit-core.js wraps each piece in `<g data-gear="<id>">`, for the gate.
 - Surfaces: Your picture's preview, You's head, the Cache's preview, the picture menu's card, the results card's who typed it. The Supply Depot's try-on and the item sheet draw the whole wide box inside their own, and somebody else's picture wears nothing (the service sends no worn list), so those needed nothing; the gate holds both.
 - New gate: check-gear-room (npm run gear-room), in both builds.
+## Release 219: Six new books, and Standard Ebooks' November corrections (2026-11-29)
+
+The month's sync with Standard Ebooks (notes/standard-ebooks.md, "The sync of November 29, 2026").
+
+- `node scripts/sync-standard-ebooks.mjs check` found 1,551 of the 1,552 editions moved on (their November passes: new CSS boilerplate, lists set as `<ol>`, colophon and metadata fixes, and some text corrections) and 6 books in the open new-releases feed that the library lacked. All 1,557 were imported through the word check from sparse GitHub clones, one at a time with a pause, each clone deleted once its book was written. None was refused.
+- New books: Sir Nigel (Arthur Conan Doyle), A Fighting Man of Mars and The Cave Girl (Edgar Rice Burroughs), With Edged Tools (Henry Seton Merriman), The Duke of York's Steps (Henry Wade), and Confessions of Zeno (Italo Svevo, Beryl de Zoete's translation), added to scripts/lib/standard-ebooks-map.mjs. Covers by scripts/fetch-covers.mjs; THIRD-PARTY-NOTICES.md regenerated (it also picks up two earlier colophon fixes, A Voyage to Arcturus and Polynesian Mythology).
+- Standard Ebooks now sets numbered paragraphs as `<ol>` and lets the style sheet draw the numbers, so the plain import lost them ("1. By Road." became "By Road."). The importer writes each item's number back, from the list's `start` and the item's `value`, in the type the book's `local.css` gives (decimal, roman or letters, including `:nth-of-type` rules), and the word check reads the same number on the source side. The sync's sparse clone now also fetches `src/epub/css/local.css`.
+- The text of 58 books changed: corrections (A Damsel in Distress, "if I have"; A Bride of a Summer's Day, a dozen misprints), lists numbered as their edition shows them (The Rights of Man, Gibbon, Plato's introductions), and year fixes in six colophons (Two Years Before the Mast now 1840, and five more). Four books changed shape and lose their typed marks once, by the existing rule: In Search of Lost Time, Dialogues (Plato), Short Plays (Shaw) and The Religion of Nature Delineated.
+- Five editions moved to new addresses that name their translators (From the Earth to the Moon, Round the Moon, The Fur Country, The Survivors of the Chancellor, File No. 113): the map follows them and their covers were fetched under the new names; the old five cover records and files are gone, so a background set to one of them shows none until chosen again.
+- An alt text cut short inside a quotation now closes the quotation (fetch-covers.mjs altFor; Sir Nigel's cover).
+- Files: 35 more in the full build (6 pages, 6 outlines, 11 parts, 6 covers, 6 link-preview cards); the 30 thumbnail sheets are redrawn under new names.
+
 ## Release 218: Shared results name their mode (2026-11-29)
 
 The owner, November 29, 2026: free the room under Cloudflare Pages' 20,000 files for more texts and works; "I don't think we need 3k+ preview images." Then, for results: no wpm on the card at all, one card a mode.

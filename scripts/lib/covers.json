@@ -6997,6 +6997,34 @@
     "cell": 3044
    }
   },
+  "arthur-conan-doyle_sir-nigel": {
+   "v": 1,
+   "source": "Standard Ebooks",
+   "work": "Sir Nigel",
+   "edition": "https://standardebooks.org/ebooks/arthur-conan-doyle/sir-nigel",
+   "repository": "https://github.com/standardebooks/arthur-conan-doyle_sir-nigel",
+   "commit": "dde60957396703d461a9296333c717e0bcb3c054",
+   "file": "https://github.com/standardebooks/arthur-conan-doyle_sir-nigel/blob/dde60957396703d461a9296333c717e0bcb3c054/images/cover.jpg",
+   "original": "1400x2100",
+   "picture": {
+    "title": "“I Am Sir Launcelot du Lake, King Ban’s Son of Benwick, and Knight of the Round Table”",
+    "form": "painting",
+    "year": "1917",
+    "artist": "N. C. Wyeth"
+   },
+   "credit": "The cover page is adapted from “I Am Sir Launcelot du Lake, King Ban’s Son of Benwick, and Knight of the Round Table”, a painting completed in 1917 by N. C. Wyeth.",
+   "license": "Standard Ebooks dedicates its cover art to the public domain under CC0 1.0, and the work it is adapted from is believed to be in the US public domain (the repository's LICENSE.md and Uncopyright page).",
+   "alt": "“I Am Sir Launcelot du Lake”, a painting by N. C. Wyeth",
+   "avif": "/assets/img/covers/arthur-conan-doyle_sir-nigel-1.avif",
+   "cell": "scripts/lib/cover-cells/arthur-conan-doyle_sir-nigel-1.webp",
+   "width": 1000,
+   "height": 1500,
+   "tone": "dark",
+   "bytes": {
+    "avif": 52584,
+    "cell": 5980
+   }
+  },
   "arthur-conan-doyle_the-adventures-of-sherlock-holmes": {
    "v": 2,
    "source": "Standard Ebooks",
@@ -12961,6 +12989,34 @@
     "cell": 4612
    }
   },
+  "edgar-rice-burroughs_a-fighting-man-of-mars": {
+   "v": 1,
+   "source": "Standard Ebooks",
+   "work": "A Fighting Man of Mars",
+   "edition": "https://standardebooks.org/ebooks/edgar-rice-burroughs/a-fighting-man-of-mars",
+   "repository": "https://github.com/standardebooks/edgar-rice-burroughs_a-fighting-man-of-mars",
+   "commit": "2873d8f108212c33a95dcbb4f4eb6f48229209a5",
+   "file": "https://github.com/standardebooks/edgar-rice-burroughs_a-fighting-man-of-mars/blob/2873d8f108212c33a95dcbb4f4eb6f48229209a5/images/cover.jpg",
+   "original": "1400x2100",
+   "picture": {
+    "title": "Fighting Man of Mars",
+    "form": "painting",
+    "year": "1930",
+    "artist": "Laurence Herndon"
+   },
+   "credit": "The cover page is adapted from Fighting Man of Mars, a painting completed in 1930 by Laurence Herndon.",
+   "license": "Standard Ebooks dedicates its cover art to the public domain under CC0 1.0, and the work it is adapted from is believed to be in the US public domain (the repository's LICENSE.md and Uncopyright page).",
+   "alt": "Fighting Man of Mars, a painting by Laurence Herndon",
+   "avif": "/assets/img/covers/edgar-rice-burroughs_a-fighting-man-of-mars-1.avif",
+   "cell": "scripts/lib/cover-cells/edgar-rice-burroughs_a-fighting-man-of-mars-1.webp",
+   "width": 1000,
+   "height": 1500,
+   "tone": "light",
+   "bytes": {
+    "avif": 59910,
+    "cell": 5878
+   }
+  },
   "edgar-rice-burroughs_a-princess-of-mars": {
    "v": 2,
    "source": "Standard Ebooks",
@@ -13351,6 +13407,34 @@
    "bytes": {
     "avif": 94164,
     "cell": 5604
+   }
+  },
+  "edgar-rice-burroughs_the-cave-girl": {
+   "v": 1,
+   "source": "Standard Ebooks",
+   "work": "The Cave Girl",
+   "edition": "https://standardebooks.org/ebooks/edgar-rice-burroughs/the-cave-girl",
+   "repository": "https://github.com/standardebooks/edgar-rice-burroughs_the-cave-girl",
+   "commit": "4adcb6bb5d07f44f4ce037ef26b4fe8b6c66c947",
+   "file": "https://github.com/standardebooks/edgar-rice-burroughs_the-cave-girl/blob/4adcb6bb5d07f44f4ce037ef26b4fe8b6c66c947/images/cover.jpg",
+   "original": "1400x2100",
+   "picture": {
+    "title": "The Cave Girl",
+    "form": "painting",
+    "year": "1925",
+    "artist": "J. Allen St. John"
+   },
+   "credit": "The cover page is adapted from The Cave Girl, a painting completed in 1925 by J. Allen St. John.",
+   "license": "Standard Ebooks dedicates its cover art to the public domain under CC0 1.0, and the work it is adapted from is believed to be in the US public domain (the repository's LICENSE.md and Uncopyright page).",
+   "alt": "The Cave Girl, a painting by J. Allen St. John",
+   "avif": "/assets/img/covers/edgar-rice-burroughs_the-cave-girl-1.avif",
+   "cell": "scripts/lib/cover-cells/edgar-rice-burroughs_the-cave-girl-1.webp",
+   "width": 1000,
+   "height": 1500,
+   "tone": "dark",
+   "bytes": {
+    "avif": 21317,
+    "cell": 5698
    }
   },
   "edgar-rice-burroughs_the-chessmen-of-mars": {
@@ -15257,14 +15341,14 @@
     "cell": 4052
    }
   },
-  "emile-gaboriau_file-no-113_james-r-osgood-co": {
-   "v": 2,
+  "emile-gaboriau_file-no-113_james-r-osgood-and-company": {
+   "v": 1,
    "source": "Standard Ebooks",
    "work": "File No. 113",
-   "edition": "https://standardebooks.org/ebooks/emile-gaboriau/file-no-113/james-r-osgood-co",
-   "repository": "https://github.com/standardebooks/emile-gaboriau_file-no-113_james-r-osgood-co",
-   "commit": "da6da5d09ea9642777e2382870425ecabb285aa0",
-   "file": "https://github.com/standardebooks/emile-gaboriau_file-no-113_james-r-osgood-co/blob/da6da5d09ea9642777e2382870425ecabb285aa0/images/cover.jpg",
+   "edition": "https://standardebooks.org/ebooks/emile-gaboriau/file-no-113/james-r-osgood-and-company",
+   "repository": "https://github.com/standardebooks/emile-gaboriau_file-no-113_james-r-osgood-and-company",
+   "commit": "814490c15afdd509cd245ddd81f542f752b9da66",
+   "file": "https://github.com/standardebooks/emile-gaboriau_file-no-113_james-r-osgood-and-company/blob/814490c15afdd509cd245ddd81f542f752b9da66/images/cover.jpg",
    "original": "1400x2100",
    "picture": {
     "title": "The Place du Havre, Paris",
@@ -15275,8 +15359,8 @@
    "credit": "The cover page is adapted from The Place du Havre, Paris, a painting completed in 1893 by Camille Pissarro.",
    "license": "Standard Ebooks dedicates its cover art to the public domain under CC0 1.0, and the work it is adapted from is believed to be in the US public domain (the repository's LICENSE.md and Uncopyright page).",
    "alt": "The Place du Havre, Paris, a painting by Camille Pissarro",
-   "avif": "/assets/img/covers/emile-gaboriau_file-no-113_james-r-osgood-co-2.avif",
-   "cell": "scripts/lib/cover-cells/emile-gaboriau_file-no-113_james-r-osgood-co-2.webp",
+   "avif": "/assets/img/covers/emile-gaboriau_file-no-113_james-r-osgood-and-company-1.avif",
+   "cell": "scripts/lib/cover-cells/emile-gaboriau_file-no-113_james-r-osgood-and-company-1.webp",
    "width": 1000,
    "height": 1500,
    "tone": "light",
@@ -22677,6 +22761,34 @@
     "cell": 3164
    }
   },
+  "henry-seton-merriman_with-edged-tools": {
+   "v": 1,
+   "source": "Standard Ebooks",
+   "work": "With Edged Tools",
+   "edition": "https://standardebooks.org/ebooks/henry-seton-merriman/with-edged-tools",
+   "repository": "https://github.com/standardebooks/henry-seton-merriman_with-edged-tools",
+   "commit": "3efec42a0795e6012d44da4814ee4be51af506fe",
+   "file": "https://github.com/standardebooks/henry-seton-merriman_with-edged-tools/blob/3efec42a0795e6012d44da4814ee4be51af506fe/images/cover.jpg",
+   "original": "1400x2100",
+   "picture": {
+    "title": "Mt. Donia Sabuk",
+    "form": "painting",
+    "year": "1909",
+    "artist": "Akseli Gallen-Kallela"
+   },
+   "credit": "The cover page is adapted from Mt. Donia Sabuk, a painting completed in 1909 by Akseli Gallen-Kallela.",
+   "license": "Standard Ebooks dedicates its cover art to the public domain under CC0 1.0, and the work it is adapted from is believed to be in the US public domain (the repository's LICENSE.md and Uncopyright page).",
+   "alt": "Mt. Donia Sabuk, a painting by Akseli Gallen-Kallela",
+   "avif": "/assets/img/covers/henry-seton-merriman_with-edged-tools-1.avif",
+   "cell": "scripts/lib/cover-cells/henry-seton-merriman_with-edged-tools-1.webp",
+   "width": 1000,
+   "height": 1500,
+   "tone": "dark",
+   "bytes": {
+    "avif": 45824,
+    "cell": 4966
+   }
+  },
   "henry-van-dyke-jr_poetry": {
    "v": 1,
    "source": "Standard Ebooks",
@@ -22731,6 +22843,34 @@
    "bytes": {
     "avif": 20179,
     "cell": 3806
+   }
+  },
+  "henry-wade_the-duke-of-yorks-steps": {
+   "v": 1,
+   "source": "Standard Ebooks",
+   "work": "The Duke of York’s Steps",
+   "edition": "https://standardebooks.org/ebooks/henry-wade/the-duke-of-yorks-steps",
+   "repository": "https://github.com/standardebooks/henry-wade_the-duke-of-yorks-steps",
+   "commit": "4f43073c64da88e9cf3242f9d88c7da9fae03062",
+   "file": "https://github.com/standardebooks/henry-wade_the-duke-of-yorks-steps/blob/4f43073c64da88e9cf3242f9d88c7da9fae03062/images/cover.jpg",
+   "original": "1400x2100",
+   "picture": {
+    "title": "Mrs. Charles S. Carstairs",
+    "form": "painting",
+    "year": "1914",
+    "artist": "William Orpen"
+   },
+   "credit": "The cover page is adapted from Mrs. Charles S. Carstairs, a painting completed in 1914 by William Orpen.",
+   "license": "Standard Ebooks dedicates its cover art to the public domain under CC0 1.0, and the work it is adapted from is believed to be in the US public domain (the repository's LICENSE.md and Uncopyright page).",
+   "alt": "Mrs. Charles S. Carstairs, a painting by William Orpen",
+   "avif": "/assets/img/covers/henry-wade_the-duke-of-yorks-steps-1.avif",
+   "cell": "scripts/lib/cover-cells/henry-wade_the-duke-of-yorks-steps-1.webp",
+   "width": 1000,
+   "height": 1500,
+   "tone": "dark",
+   "bytes": {
+    "avif": 27282,
+    "cell": 3812
    }
   },
   "henryk-sienkiewicz_pan-michael_jeremiah-curtin": {
@@ -24103,6 +24243,34 @@
    "bytes": {
     "avif": 8416,
     "cell": 2584
+   }
+  },
+  "italo-svevo_confessions-of-zeno_beryl-de-zoete": {
+   "v": 1,
+   "source": "Standard Ebooks",
+   "work": "Confessions of Zeno",
+   "edition": "https://standardebooks.org/ebooks/italo-svevo/confessions-of-zeno/beryl-de-zoete",
+   "repository": "https://github.com/standardebooks/italo-svevo_confessions-of-zeno_beryl-de-zoete",
+   "commit": "f8029149669134bc7e216dbef04b0e6db1c7c525",
+   "file": "https://github.com/standardebooks/italo-svevo_confessions-of-zeno_beryl-de-zoete/blob/f8029149669134bc7e216dbef04b0e6db1c7c525/images/cover.jpg",
+   "original": "1400x2100",
+   "picture": {
+    "title": "Portrait d’Ernest Cognacq",
+    "form": "painting",
+    "year": "1903",
+    "artist": "Jeanne-Magdeleine Favier"
+   },
+   "credit": "The cover page is adapted from Portrait d’Ernest Cognacq, a painting completed in 1903 by Jeanne-Magdeleine Favier.",
+   "license": "Standard Ebooks dedicates its cover art to the public domain under CC0 1.0, and the work it is adapted from is believed to be in the US public domain (the repository's LICENSE.md and Uncopyright page).",
+   "alt": "Portrait d’Ernest Cognacq, a painting by Jeanne-Magdeleine Favier",
+   "avif": "/assets/img/covers/italo-svevo_confessions-of-zeno_beryl-de-zoete-1.avif",
+   "cell": "scripts/lib/cover-cells/italo-svevo_confessions-of-zeno_beryl-de-zoete-1.webp",
+   "width": 1000,
+   "height": 1500,
+   "tone": "dark",
+   "bytes": {
+    "avif": 13506,
+    "cell": 2786
    }
   },
   "ivan-bunin_short-fiction_various-translators": {
@@ -28893,14 +29061,14 @@
     "cell": 2432
    }
   },
-  "jules-verne_from-the-earth-to-the-moon_ward-lock-co": {
-   "v": 2,
+  "jules-verne_from-the-earth-to-the-moon_louis-mercier": {
+   "v": 1,
    "source": "Standard Ebooks",
    "work": "From the Earth to the Moon",
-   "edition": "https://standardebooks.org/ebooks/jules-verne/from-the-earth-to-the-moon/ward-lock-co",
-   "repository": "https://github.com/standardebooks/jules-verne_from-the-earth-to-the-moon_ward-lock-co",
-   "commit": "b68b0d62bc0ea0fed25204711041fb31416a3eee",
-   "file": "https://github.com/standardebooks/jules-verne_from-the-earth-to-the-moon_ward-lock-co/blob/b68b0d62bc0ea0fed25204711041fb31416a3eee/images/cover.jpg",
+   "edition": "https://standardebooks.org/ebooks/jules-verne/from-the-earth-to-the-moon/louis-mercier",
+   "repository": "https://github.com/standardebooks/jules-verne_from-the-earth-to-the-moon_louis-mercier",
+   "commit": "1a79ef0d84fb0f54ee35ff929cb1609fb0e5a7a8",
+   "file": "https://github.com/standardebooks/jules-verne_from-the-earth-to-the-moon_louis-mercier/blob/1a79ef0d84fb0f54ee35ff929cb1609fb0e5a7a8/images/cover.jpg",
    "original": "1400x2100",
    "picture": {
     "title": "Keelmen Heaving in Coals by Moonlight",
@@ -28911,8 +29079,8 @@
    "credit": "The cover page is adapted from Keelmen Heaving in Coals by Moonlight, a painting completed in 1835 by J. M. W. Turner.",
    "license": "Standard Ebooks dedicates its cover art to the public domain under CC0 1.0, and the work it is adapted from is believed to be in the US public domain (the repository's LICENSE.md and Uncopyright page).",
    "alt": "Keelmen Heaving in Coals by Moonlight, a painting by J. M. W. Turner",
-   "avif": "/assets/img/covers/jules-verne_from-the-earth-to-the-moon_ward-lock-co-2.avif",
-   "cell": "scripts/lib/cover-cells/jules-verne_from-the-earth-to-the-moon_ward-lock-co-2.webp",
+   "avif": "/assets/img/covers/jules-verne_from-the-earth-to-the-moon_louis-mercier-1.avif",
+   "cell": "scripts/lib/cover-cells/jules-verne_from-the-earth-to-the-moon_louis-mercier-1.webp",
    "width": 1000,
    "height": 1500,
    "tone": "light",
@@ -29033,14 +29201,14 @@
     "cell": 1704
    }
   },
-  "jules-verne_round-the-moon_ward-lock-co": {
+  "jules-verne_round-the-moon_louis-mercier": {
    "v": 1,
    "source": "Standard Ebooks",
    "work": "Round the Moon",
-   "edition": "https://standardebooks.org/ebooks/jules-verne/round-the-moon/ward-lock-co",
-   "repository": "https://github.com/standardebooks/jules-verne_round-the-moon_ward-lock-co",
-   "commit": "038d4264f7fa33e683e014ff540d2e9089472a62",
-   "file": "https://github.com/standardebooks/jules-verne_round-the-moon_ward-lock-co/blob/038d4264f7fa33e683e014ff540d2e9089472a62/images/cover.jpg",
+   "edition": "https://standardebooks.org/ebooks/jules-verne/round-the-moon/louis-mercier",
+   "repository": "https://github.com/standardebooks/jules-verne_round-the-moon_louis-mercier",
+   "commit": "d7b5224fffd1a7f3ad6de2f05f52bea73e43638f",
+   "file": "https://github.com/standardebooks/jules-verne_round-the-moon_louis-mercier/blob/d7b5224fffd1a7f3ad6de2f05f52bea73e43638f/images/cover.jpg",
    "original": "1400x2100",
    "picture": {
     "title": "Moonlit Landscape",
@@ -29051,8 +29219,8 @@
    "credit": "The cover page is adapted from Moonlit Landscape, a painting completed circa 1649 by Aert van der Neer.",
    "license": "Standard Ebooks dedicates its cover art to the public domain under CC0 1.0, and the work it is adapted from is believed to be in the US public domain (the repository's LICENSE.md and Uncopyright page).",
    "alt": "Moonlit Landscape, a painting by Aert van der Neer",
-   "avif": "/assets/img/covers/jules-verne_round-the-moon_ward-lock-co-1.avif",
-   "cell": "scripts/lib/cover-cells/jules-verne_round-the-moon_ward-lock-co-1.webp",
+   "avif": "/assets/img/covers/jules-verne_round-the-moon_louis-mercier-1.avif",
+   "cell": "scripts/lib/cover-cells/jules-verne_round-the-moon_louis-mercier-1.webp",
    "width": 1000,
    "height": 1500,
    "tone": "dark",
@@ -29117,14 +29285,14 @@
     "cell": 4708
    }
   },
-  "jules-verne_the-fur-country_n-danvers": {
+  "jules-verne_the-fur-country_nancy-bell": {
    "v": 1,
    "source": "Standard Ebooks",
    "work": "The Fur Country",
-   "edition": "https://standardebooks.org/ebooks/jules-verne/the-fur-country/n-danvers",
-   "repository": "https://github.com/standardebooks/jules-verne_the-fur-country_n-danvers",
-   "commit": "cbf43649befa93f62084caee3102e5392c0db15b",
-   "file": "https://github.com/standardebooks/jules-verne_the-fur-country_n-danvers/blob/cbf43649befa93f62084caee3102e5392c0db15b/images/cover.jpg",
+   "edition": "https://standardebooks.org/ebooks/jules-verne/the-fur-country/nancy-bell",
+   "repository": "https://github.com/standardebooks/jules-verne_the-fur-country_nancy-bell",
+   "commit": "dd5f9ff432536b389d73bfef7bd160cfdc8207fa",
+   "file": "https://github.com/standardebooks/jules-verne_the-fur-country_nancy-bell/blob/dd5f9ff432536b389d73bfef7bd160cfdc8207fa/images/cover.jpg",
    "original": "1400x2100",
    "picture": {
     "title": "Nest of Winter",
@@ -29135,8 +29303,8 @@
    "credit": "The cover page is adapted from Nest of Winter, a painting completed in 1907 by Stanisław Witkiewicz.",
    "license": "Standard Ebooks dedicates its cover art to the public domain under CC0 1.0, and the work it is adapted from is believed to be in the US public domain (the repository's LICENSE.md and Uncopyright page).",
    "alt": "Nest of Winter, a painting by Stanisław Witkiewicz",
-   "avif": "/assets/img/covers/jules-verne_the-fur-country_n-danvers-1.avif",
-   "cell": "scripts/lib/cover-cells/jules-verne_the-fur-country_n-danvers-1.webp",
+   "avif": "/assets/img/covers/jules-verne_the-fur-country_nancy-bell-1.avif",
+   "cell": "scripts/lib/cover-cells/jules-verne_the-fur-country_nancy-bell-1.webp",
    "width": 1000,
    "height": 1500,
    "tone": "dark",
@@ -29229,14 +29397,14 @@
     "cell": 5510
    }
   },
-  "jules-verne_the-survivors-of-the-chancellor_ellen-frewer": {
+  "jules-verne_the-survivors-of-the-chancellor_ellen-e-frewer": {
    "v": 1,
    "source": "Standard Ebooks",
    "work": "The Survivors of the Chancellor",
-   "edition": "https://standardebooks.org/ebooks/jules-verne/the-survivors-of-the-chancellor/ellen-frewer",
-   "repository": "https://github.com/standardebooks/jules-verne_the-survivors-of-the-chancellor_ellen-frewer",
-   "commit": "f90ade1622be8b9ee537a6b47b89b1fc01a493a9",
-   "file": "https://github.com/standardebooks/jules-verne_the-survivors-of-the-chancellor_ellen-frewer/blob/f90ade1622be8b9ee537a6b47b89b1fc01a493a9/images/cover.jpg",
+   "edition": "https://standardebooks.org/ebooks/jules-verne/the-survivors-of-the-chancellor/ellen-e-frewer",
+   "repository": "https://github.com/standardebooks/jules-verne_the-survivors-of-the-chancellor_ellen-e-frewer",
+   "commit": "9a7094746c6ef7e22ad51c0059a1300fee262a11",
+   "file": "https://github.com/standardebooks/jules-verne_the-survivors-of-the-chancellor_ellen-e-frewer/blob/9a7094746c6ef7e22ad51c0059a1300fee262a11/images/cover.jpg",
    "original": "1400x2100",
    "picture": {
     "title": "The Raft of the Medusa",
@@ -29247,8 +29415,8 @@
    "credit": "The cover page is adapted from The Raft of the Medusa, a painting completed in 1819 by Théodore Géricault.",
    "license": "Standard Ebooks dedicates its cover art to the public domain under CC0 1.0, and the work it is adapted from is believed to be in the US public domain (the repository's LICENSE.md and Uncopyright page).",
    "alt": "The Raft of the Medusa, a painting by Théodore Géricault",
-   "avif": "/assets/img/covers/jules-verne_the-survivors-of-the-chancellor_ellen-frewer-1.avif",
-   "cell": "scripts/lib/cover-cells/jules-verne_the-survivors-of-the-chancellor_ellen-frewer-1.webp",
+   "avif": "/assets/img/covers/jules-verne_the-survivors-of-the-chancellor_ellen-e-frewer-1.avif",
+   "cell": "scripts/lib/cover-cells/jules-verne_the-survivors-of-the-chancellor_ellen-e-frewer-1.webp",
    "width": 1000,
    "height": 1500,
    "tone": "dark",

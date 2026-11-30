@@ -288,7 +288,9 @@ export function altFor(p) {
   const by = artist ? ` by ${artist}` : "";
   /* A long title is named by its first part ("Design for “The Magic
      Flute”" of a title that goes on for a line more). */
-  const title = p.title && p.title.length > 80 ? p.title.split(/[:,;] /)[0] : p.title;
+  let title = p.title && p.title.length > 80 ? p.title.split(/[:,;] /)[0] : p.title;
+  // A first part that opens a quotation closes it ("“I Am Sir Launcelot du Lake”").
+  if (title && (title.match(/“/g) || []).length > (title.match(/”/g) || []).length) title += "”";
   if (title) return `${title}, ${an(p.form)} ${p.form}${by}`;
   return `${an(p.form).replace(/^a/, "A")} ${p.form}${by}`;
 }
