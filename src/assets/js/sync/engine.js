@@ -85,6 +85,9 @@ let selfSaving = false;   // true while THIS module writes the profiles
 let wired = false;
 
 let state = { status: "off", at: null, message: "", failed: [] };
+/* How long a cycle's news (a profile brought here, removed or now on
+   this device only) stays on the card through the quiet cycles after it. */
+const NEWS_MS = 10 * 60 * 1000;
 const listeners = new Set();
 
 export const getSyncState = () => state;
@@ -517,7 +520,7 @@ async function cycle() {
     clearKeepDirty();
   }
 
-  writeJson(KEY_SYNC_AT, { at: Date.now(), account }, false);
+  const now = Date.now(), prev = readJson(KEY_SYNC_AT, null);
   /* A cycle that changed nothing keeps the card's last sentence that
      said something, such as a profile now "on this device only, as
      chosen on another device": the cycle after it (the page's own look
@@ -525,11 +528,17 @@ async function cycle() {
      "Everything is up to date" before anyone could read it. */
   const said = describeSync(result);
   const quiet = !result.failed.length && said === describeSync({});
-  const keep = quiet && state.status === "ok" && state.message && state.message !== said;
+  /* Kept with the time of the last look (KEY_SYNC_AT), so the news
+     outlives the page it came on: the next page's own look is quiet. It
+     is kept for NEWS_MS, for this account only, and a failure clears it. */
+  const held = prev && prev.account === account && typeof prev.news === "string" && now - (Number(prev.newsAt) || 0) < NEWS_MS ? prev : null;
+  const news = quiet ? (held ? held.news : "") : (result.failed.length ? "" : said);
+  const newsAt = quiet ? (held ? held.newsAt : 0) : now;
+  writeJson(KEY_SYNC_AT, { at: now, account, ...(news ? { news, newsAt } : {}) }, false);
   setState({
     status: result.failed.length ? "partial" : "ok",
-    at: new Date().toISOString(),
-    message: keep ? state.message : said,
+    at: new Date(now).toISOString(),
+    message: quiet && news ? news : said,
     failed: result.failed,
   });
   try { window.dispatchEvent(new CustomEvent("gt:synced", { detail: { changed: applied.changed, result } })); } catch {}

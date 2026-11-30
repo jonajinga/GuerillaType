@@ -78,7 +78,8 @@ export const KEY_SYNC_DIRTY = NS + "sync-dirty";
 export const KEY_SYNC_DELETES = NS + "sync-deletes";
 // When this browser last compared itself with the account. Every page
 // load asks since release 248; coming back to a page asks once the last
-// look is ten seconds old.
+// look is ten seconds old. With it, the last cycle's news for the Account
+// card, kept for ten minutes (sync/engine.js, NEWS_MS).
 export const KEY_SYNC_AT = NS + "sync-at";
 // The accounts whose profiles this browser has sent once more since
 // release 248 (sync/engine.js, pushOnce): [account id].
