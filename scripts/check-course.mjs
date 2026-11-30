@@ -104,8 +104,13 @@ chk(course.lessonPassed(18, 90) && !course.lessonPassed(17.9, 99) && !course.les
   const rule = new RegExp(`^${course.PASS_ACC}% accuracy (?:at|and) ${course.PASS_WPM} wpm$`);
   {
     const f = "src/guide.md";
-    const said = pageSource(f).match(/\d+% accuracy (?:at|and) \d+ wpm/g) || [];
-    chk(said.length >= 2 && said.every((s) => rule.test(s)), `${f} states the rule, and no other, wherever it states one`, said.join(" | ") || "none");
+    /* Since release 244 the guide reads the rule from course.js
+       ({{ course.passAcc }}, {{ course.passWpm }}); a number written by
+       hand must still be the rule. */
+    const src = pageSource(f);
+    const said = src.match(/\d+% accuracy (?:at|and) \d+ wpm/g) || [];
+    const read = src.match(/\{\{ course\.passAcc \}\}% accuracy (?:at|and) \{\{ course\.passWpm \}\} wpm/g) || [];
+    chk(said.length + read.length >= 2 && said.every((s) => rule.test(s)), `${f} states the rule, and no other, wherever it states one`, [...said, ...read].join(" | ") || "none");
   }
   const prose = course.STAGES.find((s) => /prose/i.test(s.label));
   chk(!/95/.test(prose.desc || ""), "no stage promises a different rule", prose.desc);

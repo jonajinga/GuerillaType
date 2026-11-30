@@ -135,7 +135,7 @@ This site runs **[Umami](https://umami.is/)**, a privacy-friendly, cookieless ag
 - Screen size bucket.
 - Country (derived from IP, then IP discarded).
 - Event names and structural properties: which modes are picked, when runs start and finish, which library books are opened, which settings get toggled. Never a Wikipedia search or the name of an article: a run of one is counted as "wikipedia". None of these include user-typed text, the actual quote / paragraph content, or any string the user input. That still holds for a shared result, and the share page goes further: it loads no analytics at all, so nothing on it is counted or reported.
-- What each finished run was and how it went: its mode, word list, keyboard layout and length, how many characters you typed and whether you ended it early, and your speed and accuracy as whole numbers. The same run also goes as brackets: your speed (such as 40-50 wpm), your accuracy (such as 94-95%), each finger's accuracy, and how many runs you have done in all (such as 25-50). A lesson or a challenge also says whether you passed it, a fast or perfect run says so, and a game round sends its score.
+- What each finished run was and how it went: its mode, word list, keyboard layout and length, how many characters you typed and whether you ended it early, and your speed and accuracy as whole numbers. The same run also goes as brackets: your speed (such as 40 to 50 wpm), your accuracy (such as 94 to 95%), each finger's accuracy, and how many runs you have done in all (such as 25 to 50). A lesson or a challenge also says whether you passed it, a fast or perfect run says so, and a game round sends its score.
 
 **What Umami does NOT record:**
 
