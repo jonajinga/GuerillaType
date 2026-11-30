@@ -502,7 +502,10 @@ if (B && built) {
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
         const held = side.getBoundingClientRect().top;
         window.scrollTo(0, 0);
-        return { beside: s.right <= m.left + 1 && Math.abs(s.top - m.top) < 4, under: m.top >= s.bottom - 1, pos: getComputedStyle(side).position, unstuck: side.hasAttribute("data-unstuck"), held: Math.round(held - head), perRow, swipes, uneven };
+        return { /* Side by side: the left ends before the shelves begin. Their tops
+           are not compared: an open shelf may have scrolled the page, and the
+           left column, sticky, then sits lower than the shelves' top. */
+        beside: s.right <= m.left + 1 && s.width > 0 && m.width > 0, under: m.top >= s.bottom - 1, pos: getComputedStyle(side).position, unstuck: side.hasAttribute("data-unstuck"), held: Math.round(held - head), perRow, swipes, uneven };
       });
       if (width === 1440) chk(lay.beside && lay.pos === "sticky" && !lay.unstuck && lay.held >= 0 && lay.held <= 24 && lay.perRow >= 4 && !lay.swipes && !lay.uneven.length, "at 1440 px two columns: the left held under the header as the page scrolls, and an open shelf a grid of four cards or more a row, each as tall as the row", JSON.stringify(lay));
       else chk(lay.under && lay.pos !== "sticky" && lay.swipes && !lay.uneven.length, "at 390 px one column, each open shelf a row that scrolls sideways, its cards equally tall", JSON.stringify(lay));
