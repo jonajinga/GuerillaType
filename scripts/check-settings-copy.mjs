@@ -81,6 +81,10 @@ console.log("\nA. the data");
   chk(broken.length === 0, "every entry is whole: its group, hint, guide, old names and choices", few(broken));
   const badGroups = Object.entries(groups).filter(([, g]) => !(g.title === null || text(g.title)) || g.footnote === undefined || !categories.some((c) => c.id === g.category)).map(([id]) => id);
   chk(Object.keys(groups).length >= 40 && badGroups.length === 0, `every group has its title, footnote and category (${Object.keys(groups).length})`, few(badGroups));
+  /* Release 222: a note leaves its rows for the page's i box, unless
+     `beside` says why it stays: a warning, or a sub-page. */
+  const badBeside = Object.entries(groups).filter(([, g]) => g.beside !== undefined && (!["warning", "one level down"].includes(g.beside) || !(g.footnote || g.footnoteAccounts))).map(([id]) => id);
+  chk(badBeside.length === 0, "every note kept beside its rows says why, and has a note to keep", few(badBeside));
   const seen = new Set();
   const dup = [];
   for (const c of categories) for (const g of c.groups) { if (seen.has(g.id)) dup.push(g.id); seen.add(g.id); }

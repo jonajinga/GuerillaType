@@ -17,6 +17,7 @@
    build and never prints an empty label. */
 import { categories, groups, controls, renames, labelOf, choiceOf, titleOf, fill } from "../assets/js/util/settings-copy.js";
 import site from "./site.js";
+import settingsGroups from "./settingsGroups.js";
 
 const accounts = site.accounts.enabled;
 
@@ -111,6 +112,52 @@ function guide(id) {
   return best ? best[0] : "settings";
 }
 
+/* The i box of a group's page (release 222; plans/quiet.md, "The quiet
+   pass", item 1). Each group of Settings has one i button, beside its
+   large title, in place of one on every titled group of rows, and the
+   notes that stood under the rows are lines of its window, so the page
+   shows names and controls. Returns { guide, html }:
+
+     guide   the guide's heading the window's More in the Field Manual
+             opens: the first group's, passing over the guide's general
+             chapter on settings
+     html    the window's words. First the opening of that heading of
+             the guide; then, in page order, a line for each group that
+             brings another heading of the guide or a note, led by its
+             name: the category's title for the first group of a
+             category that shares the page (Text and cursor, Privacy),
+             else the group's `lead` or its own title. A group with no title of its
+             own brings only its note, led by its category's title. The guide's words are not copied
+             here: each <span data-guide-opening> is filled when the
+             site is built, from the built guide (eleventy.config.js,
+             scripts/lib/guide-sheets.mjs, fillOpenings), as every other
+             information sheet is; a group's note rides on its span
+             (data-note) and follows the opening, unless the opening
+             already says it. A note that `beside` keeps under its
+             rows is not repeated. */
+function about(pageId) {
+  const page = settingsGroups.groups.find((g) => g.id === pageId);
+  if (!page) throw new Error(`settingsCopy: no group of Settings "${pageId}"`);
+  const cats = page.parts.map((id) => categories.find((c) => c.id === id)).filter((c) => c && (accounts || !c.accountsOnly));
+  const list = cats.flatMap((c, ci) => (c.groups || []).filter((g) => accounts || !g.accountsOnly).map((g, gi) => ({ c, g, lead: g.lead || (gi === 0 && ci > 0 ? c.title : g.title) })));
+  const main = (list.find(({ g }) => guide(g.id) !== "settings") || list[0]).g;
+  const top = guide(main.id);
+  const seen = new Set([top]);
+  const span = (id, note = "") => `<span data-guide-opening="${id}"${note ? ` data-note="${note.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[ch]))}"` : ""}></span>`;
+  const items = [];
+  for (const { c, g, lead } of list) {
+    const sec = lead && guide(g.id) !== "settings" && !seen.has(guide(g.id)) ? guide(g.id) : null;
+    const note = g.beside ? "" : footnote(g.id);
+    if (!sec && !note) continue;
+    if (sec) seen.add(sec);
+    items.push(`<div class="settings-about__item"><dt>${lead || c.title}</dt><dd>${sec ? span(sec, note) : note}</dd></div>`);
+  }
+  return {
+    guide: top,
+    html: `<p>${span(top)}</p>` + (items.length ? `<dl class="settings-about">${items.join("")}</dl>` : ""),
+  };
+}
+
 export default {
   categories,
   groups,
@@ -127,4 +174,5 @@ export default {
   sub,
   footnote,
   guide,
+  about,
 };

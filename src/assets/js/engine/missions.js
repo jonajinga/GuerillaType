@@ -62,6 +62,20 @@
    are the same for everyone, and the coins a period earns never depend
    on whether the page knew you were signed in.
 
+   Release 223 (plans/missions.md, M1): the pools reach the whole
+   library, from the dictionary to the games one by one, in step for the
+   day, the week, the month and the year (ERAS: every period before
+   keeps the mission it had). Three tasks are measured against your own
+   record: your weak keys' practice (`weak`), last week's accuracy
+   (`lastacc`) and a new personal best (`pb`). With no record yet, the
+   first two fall back to a fixed task and say so (`fallback`). Each
+   period also has a second mission fixed by its date (altOf), the same
+   for everyone; a person may swap to it once, for the same reward. The
+   swap is the one thing a person chooses here, kept in
+   profile.depot.swaps (engine/depot.js, withSwap), which follows the
+   profile through sync as a union, so a swap on one device is a swap
+   on all of them.
+
    Pure: no DOM, no storage. scripts/check-missions.mjs tests it in node. */
 
 import { localDayIso } from "../util/format.js";
@@ -70,6 +84,27 @@ export const KINDS = ["daily", "weekly", "monthly", "annual"];
 /* The runs a usual speed is read from, and the fewest it needs. */
 export const USUAL_RUNS = 20;
 export const USUAL_MIN = 5;
+/* The games, one by one (src/_data/games.js, checked by
+   scripts/check-missions.mjs): each one's name and page. A round of each
+   is counted in each day's totals, `g_<id>` (games/shell.js, gameField),
+   added up by sync (sync/merge.js, ADDITIVE), from release 223 on. */
+export const GAMES = Object.freeze({
+  catch: { name: "Catch the Word", href: "/practice/game/" },
+  race: { name: "Typing Race", href: "/practice/race/" },
+  boss: { name: "Boss Battle", href: "/practice/boss/" },
+  storm: { name: "Punctuation Storm", href: "/practice/storm/" },
+  stars: { name: "Star Shooter", href: "/practice/star-shooter/" },
+  golf: { name: "Typing Golf", href: "/practice/typing-golf/" },
+  skyline: { name: "Skyline Guard", href: "/practice/skyline-guard/" },
+  ciphers: { name: "Ciphers", href: "/practice/ciphers/" },
+});
+export const gameField = (id) => `g_${id}`;
+export const GAME_FIELDS = Object.freeze(Object.keys(GAMES).map(gameField));
+/* The accuracy a run needs for `lastacc` when last week has fewer than
+   USUAL_MIN runs, and the most it ever asks (a week typed at 100% asks
+   98%, which slowing down reaches). */
+export const LASTACC_FIXED = 90;
+export const LASTACC_MAX = 98;
 
 /* ---------------------------------------------------------------- *
  * The calendar                                                       *
@@ -129,6 +164,18 @@ export function daysFrom(from, to) {
      campaigns campaigns completed (weeks whose Sunday is in the period)
      ranked    ranked runs, duels and races (accounts only: each names its
                equal, `instead`, for everyone else)
+   From release 223 (M1):
+     dict      dictations (pages/dictation-run.js: the run's `dict`)
+     code      timed or word tests on a code word list (`lang` code-...)
+     game      rounds of one game (`game`), from each day's g_<id>
+     gameKinds different games played, from each day's g_<id>
+     weak      runs of adaptive practice, which draws your weak keys;
+               any run while you have fewer than USUAL_MIN before the
+               period (`fallback`)
+     lastacc   runs at last week's accuracy or better (the middle of last
+               week's runs, at most LASTACC_MAX); at LASTACC_FIXED while
+               last week has fewer than USUAL_MIN runs (`fallback`)
+     pb        personal bests set (profile.testBests, each with its day)
    The daily pool's tasks are counted from the runs; the monthly and
    annual pools only from each day's totals, which a profile keeps for
    every day, so a long period never loses a run to the cap on runs. */
@@ -147,6 +194,26 @@ export const POOLS = {
     [T("mode", 3, { mode: "words" }), T("games", 3)],
     [T("mode", 1, { mode: "parable" }), T("acc", 2, { acc: 98 })],
     [T("minutes", 10), T("mode", 2, { mode: "idiom" })],
+    /* From December 7, 2026 (ERAS): the whole library, the games one
+       by one, and three tasks against your own record. */
+    [T("mode", 2, { mode: "dictionary" }), T("minutes", 10)],
+    [T("mode", 3, { mode: "proverb" }), T("acc", 2, { acc: 96 })],
+    [T("mode", 3, { mode: "riddle" }), T("runs", 5)],
+    [T("mode", 1, { mode: "wikipedia" }), T("minutes", 10)],
+    [T("dict", 2), T("minutes", 10)],
+    [T("mode", 2, { mode: "numbers" }), T("runs", 4)],
+    [T("code", 2), T("minutes", 10)],
+    [T("mode", 2, { mode: "parable" }), T("usual", 1)],
+    [T("mode", 2, { mode: "rhyme" }), T("games", 2)],
+    [T("mode", 1, { mode: "numpad" }), T("minutes", 10)],
+    [T("game", 2, { game: "catch" }), T("mode", 2, { mode: "quote" })],
+    [T("game", 2, { game: "stars" }), T("minutes", 10)],
+    [T("game", 1, { game: "golf" }), T("mode", 1, { mode: "proverb" })],
+    [T("game", 1, { game: "ciphers" }), T("acc", 2, { acc: 97 })],
+    [T("weak", 3), T("minutes", 10)],
+    [T("lastacc", 3), T("runs", 5)],
+    [T("pb", 1), T("minutes", 10)],
+    [T("game", 1, { game: "skyline" }), T("mode", 2, { mode: "twister" })],
   ],
   weekly: [
     [T("days", 4), T("minutes", 60)],
@@ -160,6 +227,22 @@ export const POOLS = {
     /* From the week of November 30, 2026 (ERAS). */
     [T("ranked", 3, { instead: T("usual", 3) }), T("minutes", 60)],
     [T("games", 6), T("ranked", 5, { instead: T("kinds", 4) })],
+    /* From the week of December 7, 2026 (ERAS). */
+    [T("mode", 5, { mode: "dictionary" }), T("days", 4)],
+    [T("mode", 5, { mode: "proverb" }), T("mode", 5, { mode: "riddle" })],
+    [T("mode", 3, { mode: "wikipedia" }), T("minutes", 60)],
+    [T("dict", 5), T("days", 4)],
+    [T("mode", 4, { mode: "numbers" }), T("mode", 3, { mode: "numpad" })],
+    [T("code", 5), T("runs", 20)],
+    [T("mode", 4, { mode: "parable" }), T("mode", 4, { mode: "rhyme" })],
+    [T("game", 3, { game: "boss" }), T("game", 3, { game: "storm" })],
+    [T("game", 3, { game: "race" }), T("games", 8)],
+    [T("game", 3, { game: "skyline" }), T("game", 3, { game: "stars" })],
+    [T("weak", 8), T("minutes", 60)],
+    [T("lastacc", 10), T("days", 4)],
+    [T("pb", 3), T("runs", 20)],
+    [T("gameKinds", 4), T("minutes", 60)],
+    [T("mode", 5, { mode: "fact" }), T("mode", 5, { mode: "twister" })],
   ],
   monthly: [
     [T("days", 12), T("minutes", 300)],
@@ -171,11 +254,28 @@ export const POOLS = {
     /* From December 2026 (ERAS). */
     [T("ranked", 10, { instead: T("games", 15) }), T("days", 12)],
     [T("games", 25), T("ranked", 15, { instead: T("runs", 60) })],
+    /* From January 2027 (ERAS). */
+    [T("pb", 5), T("days", 12)],
+    [T("game", 10, { game: "catch" }), T("minutes", 240)],
+    [T("game", 8, { game: "ciphers" }), T("dailies", 10)],
+    [T("gameKinds", 6), T("runs", 80)],
+    [T("game", 6, { game: "golf" }), T("days", 12)],
+    [T("game", 8, { game: "boss" }), T("words", 10000)],
+    [T("game", 10, { game: "stars" }), T("campaigns", 1)],
+    [T("pb", 8), T("minutes", 300)],
+    [T("game", 8, { game: "skyline" }), T("game", 8, { game: "storm" })],
+    [T("game", 10, { game: "race" }), T("days", 15)],
   ],
   annual: [
     [T("days", 100), T("minutes", 1800), T("campaigns", 4)],
     [T("dailies", 60), T("runs", 1000), T("words", 100000)],
     [T("days", 120), T("minutes", 2400), T("campaigns", 6)],
+    /* From 2027 (ERAS). */
+    [T("days", 150), T("pb", 20), T("campaigns", 4)],
+    [T("gameKinds", Object.keys(GAMES).length), T("minutes", 2100), T("dailies", 50)],
+    [T("dailies", 100), T("games", 200)],
+    [T("days", 100), T("campaigns", 8), T("words", 150000)],
+    [T("pb", 30), T("runs", 1200), T("days", 120)],
   ],
 };
 
@@ -223,20 +323,26 @@ const weekIndex = (key) => { const [y, m, d] = key.split("-").map(Number); retur
    grows at its end, so those keep their places), and a period from
    `from` on picks from the whole pool, in its own turn counted from
    `from`, never the mission of the period before it. So a past week's
-   or month's mission never changes when missions are added. */
+   or month's mission never changes when missions are added. Several
+   eras stand one after another: each `n` is the pool's size before its
+   era began. */
 export const ERAS = Object.freeze({
-  weekly: Object.freeze([{ from: "2026-11-30", n: 8 }]),
-  monthly: Object.freeze([{ from: "2026-12", n: 6 }]),
+  /* The days from a Monday, so no week mixes two pools. */
+  daily: Object.freeze([{ from: "2026-12-07", n: 12 }]),
+  weekly: Object.freeze([{ from: "2026-11-30", n: 8 }, { from: "2026-12-07", n: 10 }]),
+  monthly: Object.freeze([{ from: "2026-12", n: 6 }, { from: "2027-01", n: 8 }]),
+  annual: Object.freeze([{ from: "2027", n: 3 }]),
 });
 const indexOf = (kind, key) => {
   if (kind === "weekly") return weekIndex(key);
   if (kind === "monthly") { const [y, m] = key.split("-").map(Number); return y * 12 + (m - 1); }
   return Number(key);
 };
+const erasOf = (kind) => (ERAS[kind] || []).map((x) => ({ ...x, at: indexOf(kind, x.from) }));
+/* The latest era begun by `index`, or -1. */
+const eraAt = (eras, index) => { let e = -1; for (let i = 0; i < eras.length; i++) if (index >= eras[i].at) e = i; return e; };
 function pickIn(kind, index, eras, total) {
-  /* The latest era that has begun by `index`, if any. */
-  let e = -1;
-  for (let i = 0; i < eras.length; i++) if (index >= eras[i].at) e = i;
+  const e = eraAt(eras, index);
   if (e < 0) return inTurn(kind, index, eras.length ? eras[0].n : total);
   const start = eras[e].at;
   const n = e + 1 < eras.length ? eras[e + 1].n : total;
@@ -244,19 +350,48 @@ function pickIn(kind, index, eras, total) {
   return inTurn(`${kind}@${eras[e].from}`, index - start, n, before);
 }
 
+/* How many of its pool a period picks from: the first `n` before an
+   era, the whole pool after the last. */
+export function poolSize(kind, key) {
+  const total = POOLS[kind].length;
+  if (kind === "daily") {
+    const later = (ERAS.daily || []).filter((x) => String(key) < x.from);
+    return later.length ? later[0].n : total;
+  }
+  const eras = erasOf(kind);
+  const e = eraAt(eras, indexOf(kind, key));
+  if (e < 0) return eras.length ? eras[0].n : total;
+  return e + 1 < eras.length ? eras[e + 1].n : total;
+}
+
 /* Which of its pool a period's mission is. A week's seven dailies are
    seven different missions: the daily pool shuffled by the week, one a
    day. A week's, a month's and a year's mission come in turn from their
    pools, so none is the same as the one before. */
 export function pickOf(kind, key) {
-  const pool = POOLS[kind];
   if (kind === "daily") {
     const w = localDayIso(weekStart(dayOf(key)));
-    const order = shuffled("daily-week", w, pool.length);
+    const order = shuffled("daily-week", w, poolSize("daily", key));
     return order[(dayOf(key).getDay() + 6) % 7];
   }
-  const eras = (ERAS[kind] || []).map((x) => ({ ...x, at: indexOf(kind, x.from) }));
-  return pickIn(kind, indexOf(kind, key), eras, pool.length);
+  return pickIn(kind, indexOf(kind, key), erasOf(kind), POOLS[kind].length);
+}
+
+/* The second mission of a period, fixed by its date as the first is,
+   so everyone has the same pair (M1, item 3). A day's comes from the
+   same shuffle of the week as its seven dailies, from the places after
+   them, so it is never one of that week's dailies; a week's, a month's
+   and a year's is another of the same pool, never the first. */
+export function altOf(kind, key) {
+  const n = poolSize(kind, key);
+  if (kind === "daily") {
+    const w = localDayIso(weekStart(dayOf(key)));
+    const order = shuffled("daily-week", w, n);
+    const d = (dayOf(key).getDay() + 6) % 7;
+    return order[7 + (d % (n - 7))];
+  }
+  const main = pickOf(kind, key);
+  return (main + 1 + (hash(`alt:${kind}:${key}`) % (n - 1))) % n;
 }
 
 /* From when a mission needs every task, by kind: the day, the week
@@ -281,14 +416,22 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const plural = (n, one, many) => (n === 1 ? one : many);
 const MODE_WORDS = {
   quote: ["quote", "quotes"], lesson: ["lesson", "lessons"], book: ["page of a book", "pages of a book"],
-  poem: ["poem", "poems"], idiom: ["idiom", "idioms"], parable: ["parable", "parables"],
+  poem: ["poem", "poems"], idiom: ["idiom", "idioms"], parable: ["fable or parable", "fables or parables"],
   time: ["timed test", "timed tests"], words: ["word test", "word tests"],
+  dictionary: ["dictionary entry", "dictionary entries"], proverb: ["proverb", "proverbs"], riddle: ["riddle", "riddles"],
+  wikipedia: ["part of a Wikipedia article", "parts of Wikipedia articles"], numbers: ["set of numbers and dates", "sets of numbers and dates"],
+  numpad: ["number pad run", "number pad runs"], rhyme: ["rhyme", "rhymes"], twister: ["tongue twister", "tongue twisters"], fact: ["fact", "facts"],
 };
 /* Where each task is done: a plain link. None for days, dailies and
    campaigns, which are done by doing the others. */
 const MODE_HREF = {
   quote: "/practice/?mode=quote", lesson: "/lessons/", book: "/library/", poem: "/poetry/",
   idiom: "/idioms/", parable: "/parables/", time: "/practice/?mode=time&duration=60", words: "/practice/?mode=words&words=25",
+  dictionary: "/practice/?mode=dictionary", proverb: "/proverbs/", riddle: "/riddles/", wikipedia: "/wikipedia/",
+  numbers: "/practice/?mode=numbers", numpad: "/practice/?mode=numpad", rhyme: "/rhymes/", twister: "/tongue-twisters/", fact: "/facts/",
+  /* Adaptive practice, which draws your weak keys (the results card's
+     Practice weak keys), and a timed test on a code list. */
+  weak: "/practice/?mode=adaptive", code: "/practice/?mode=time&duration=60&lang=code-js",
 };
 const hoursText = (min) => (min % 60 ? `${num(min)} minutes` : `${num(min / 60)} ${plural(min / 60, "hour", "hours")}`);
 
@@ -305,8 +448,17 @@ export function taskText(task) {
     case "mode": {
       const [one, many] = MODE_WORDS[task.mode] || [task.mode, task.mode];
       const what = n === 1 ? `${/^[aeiou]/.test(one) ? "an" : "a"} ${one}` : `${num(n)} ${many}`;
+      /* A riddle's answer is what is typed. */
+      if (task.mode === "riddle") return `Answer ${n === 1 ? "a riddle" : `${num(n)} riddles`}${task.acc ? ` at ${task.acc}% accuracy or better` : ""}`;
       return `Type ${what}${task.acc ? ` at ${task.acc}% accuracy or better` : ""}`;
     }
+    case "dict": return `Type ${n === 1 ? "a dictation" : `${num(n)} dictations`}`;
+    case "code": return `Finish ${n === 1 ? "a timed or word test" : `${num(n)} timed or word tests`} on a code word list`;
+    case "game": return `Play ${n === 1 ? "a round" : `${num(n)} rounds`} of ${(GAMES[task.game] || { name: "a game" }).name}`;
+    case "gameKinds": return n >= Object.keys(GAMES).length ? `Play all ${num(n)} games` : `Play ${num(n)} different games`;
+    case "weak": return `Practice your weak keys ${n === 1 ? "once" : n === 2 ? "twice" : `${num(n)} times`}`;
+    case "lastacc": return `Finish ${n === 1 ? "a run" : `${num(n)} runs`} at last week's accuracy or better`;
+    case "pb": return n === 1 ? "Set a personal best" : `Set ${num(n)} personal bests`;
     case "acc": return `Finish ${n === 1 ? "a run" : `${num(n)} runs`} at ${task.acc}% accuracy or better`;
     case "usual": return `Finish ${n === 1 ? "a run" : `${num(n)} runs`} at your usual speed or faster`;
     case "kinds": return `Practice ${num(n)} kinds of typing`;
@@ -328,6 +480,11 @@ function unitOf(task, n) {
     case "mode": return (MODE_WORDS[task.mode] || ["", ""])[n === 1 ? 0 : 1];
     case "kinds": return plural(n, "kind", "kinds");
     case "campaigns": return plural(n, "campaign", "campaigns");
+    case "dict": return plural(n, "dictation", "dictations");
+    case "code": case "weak": case "lastacc": return plural(n, "run", "runs");
+    case "game": return plural(n, "round", "rounds");
+    case "gameKinds": return plural(n, "game", "games");
+    case "pb": return plural(n, "best", "bests");
     default: return "";
   }
 }
@@ -337,7 +494,11 @@ export function taskHref(task) {
   if (task.t === "games") return "/games/";
   if (task.t === "kinds") return "/modes/";
   if (task.t === "ranked") return "/ranked/";
-  if (["minutes", "runs", "words", "acc", "usual"].includes(task.t)) return "/practice/";
+  if (task.t === "dict") return "/dictation/";
+  if (task.t === "code" || task.t === "weak") return MODE_HREF[task.t];
+  if (task.t === "game") return (GAMES[task.game] || { href: "/games/" }).href;
+  if (task.t === "gameKinds") return "/games/";
+  if (["minutes", "runs", "words", "acc", "usual", "lastacc", "pb"].includes(task.t)) return "/practice/";
   return "";
 }
 
@@ -375,11 +536,13 @@ export function indexProfile(profile) {
       /* The runs too short to count (engine/run-counts.js), from
          release 206 on. */
       short: n0(b.short),
+      /* Each game's rounds, from release 223 on. */
+      perGame: Object.fromEntries(Object.keys(GAMES).map((g) => [g, n0(b[gameField(g)])]).filter((x) => x[1] > 0)),
     });
   }
   const runs = new Map();
   const sorted = (Array.isArray(p.sessions) ? p.sessions : []).filter(counted)
-    .map((s) => ({ at: Date.parse(s.at), day: localDayIso(new Date(s.at)), mode: String(s.mode || ""), acc: Number(s.acc), wpm: Number(s.wpm), ok: countsForMissions(s) }))
+    .map((s) => ({ at: Date.parse(s.at), day: localDayIso(new Date(s.at)), mode: String(s.mode || ""), acc: Number(s.acc), wpm: Number(s.wpm), ok: countsForMissions(s), dict: !!s.dict, lang: String(s.lang || "") }))
     .filter((s) => Number.isFinite(s.at))
     .sort((a, b) => a.at - b.at);
   for (const s of sorted) {
@@ -389,7 +552,19 @@ export function indexProfile(profile) {
   /* Missions already banked stay done (ALL_FROM). */
   const dep = p.depot && typeof p.depot === "object" ? p.depot : {};
   const banked = new Set(dep.banked && typeof dep.banked === "object" ? Object.keys(dep.banked).filter((id) => dep.banked[id]) : []);
-  return { days, runs, sorted, banked, cache: new Map() };
+  /* The missions swapped for the period's second one (altOf). */
+  const swaps = new Set(dep.swaps && typeof dep.swaps === "object" ? Object.keys(dep.swaps).filter((id) => dep.swaps[id] && SWAP_ID.test(id)) : []);
+  /* The day each standing personal best was set (profile.testBests:
+     a test's setup and a quote of its own, each the run that set it). */
+  const bests = new Map();
+  const tb = p.testBests && typeof p.testBests === "object" ? p.testBests : {};
+  for (const r of Object.values(tb)) {
+    const t = r && typeof r.at === "string" ? Date.parse(r.at) : NaN;
+    if (!Number.isFinite(t)) continue;
+    const d = localDayIso(new Date(t));
+    bests.set(d, (bests.get(d) || 0) + 1);
+  }
+  return { days, runs, sorted, banked, swaps, bests, cache: new Map() };
 }
 
 /* Your usual speed before a day began: the median of your last
@@ -408,16 +583,21 @@ export function usualSpeed(idx, from) {
 }
 
 /* The mission of a period: { kind, key, id, from, to, pick, tasks,
-   also }. `tasks` are the ones shown: with `accounts` false (the build
-   without accounts, or nobody signed in), a task that needs an account
-   gives its place to its equal (`instead`). `also` holds the other of
-   each such pair, counted but not shown, so the mission is done by the
-   same tasks for everyone and the ledger (engine/depot.js) never
-   depends on who the page thought was signed in. Each holds `at`, the
-   place of the task it stands behind. */
+   also, swapped }. `tasks` are the ones shown: with `accounts` false
+   (the build without accounts, or nobody signed in), a task that needs
+   an account gives its place to its equal (`instead`). `also` holds the
+   other of each such pair, counted but not shown, so the mission is
+   done by the same tasks for everyone and the ledger (engine/depot.js)
+   never depends on who the page thought was signed in. Each holds `at`,
+   the place of the task it stands behind.
+   `idx` (indexProfile's answer) says whether the period was swapped for
+   its second mission (altOf); `swapped`, when given, says which of the
+   two to draw, as the Missions page does to name the other one. */
 const plain = (t) => { const { instead, ...rest } = t; return { ...rest }; };
-export function missionOf(period, accounts = false) {
-  const pick = pickOf(period.kind, period.key);
+export const SWAP_ID = /^(daily|weekly|monthly|annual):\d{4}(-\d{2}){0,2}$/;
+export function missionOf(period, accounts = false, idx = null, swapped = null) {
+  const sw = swapped == null ? !!(idx && idx.swaps && idx.swaps.has(period.id)) : !!swapped;
+  const pick = sw ? altOf(period.kind, period.key) : pickOf(period.kind, period.key);
   const tasks = [], also = [];
   for (const t of POOLS[period.kind][pick]) {
     if (!t.instead) { tasks.push(plain(t)); continue; }
@@ -425,7 +605,7 @@ export function missionOf(period, accounts = false) {
     also.push({ ...hidden, at: tasks.length });
     tasks.push(shown);
   }
-  return { ...period, pick, tasks, also, all: allNeeded(period.kind, period.key) };
+  return { ...period, pick, tasks, also, swapped: sw, all: allNeeded(period.kind, period.key) };
 }
 
 function dayPeriod(day) {
@@ -437,7 +617,7 @@ function dayPeriod(day) {
 export function dailyDone(idx, day) {
   const k = `d:${day}`;
   if (idx.cache.has(k)) return idx.cache.get(k);
-  const done = progressOf(missionOf(dayPeriod(day)), idx).done;
+  const done = progressOf(missionOf(dayPeriod(day), false, idx), idx).done;
   idx.cache.set(k, done);
   return done;
 }
@@ -462,6 +642,25 @@ function campaignsIn(idx, from, to, now) {
     if (campaignOf(idx, localDayIso(w), now).done) n++;
   }
   return n;
+}
+
+/* The counted runs before a day began. */
+function runsBefore(idx, from) {
+  const start = dayOf(from).getTime();
+  let n = 0;
+  for (const s of idx.sorted) { if (s.at >= start) break; if (s.ok) n++; }
+  return n;
+}
+
+/* The middle accuracy of the counted runs of the week before the one
+   that holds `from`, or null with fewer than USUAL_MIN of them. */
+export function lastWeekAccuracy(idx, from) {
+  const mon = weekStart(dayOf(from));
+  const a = addDays(mon, -7).getTime(), b = mon.getTime();
+  const accs = idx.sorted.filter((s) => s.at >= a && s.at < b && s.ok && Number.isFinite(s.acc)).map((s) => s.acc).sort((x, y) => x - y);
+  if (accs.length < USUAL_MIN) return null;
+  const m = accs.length >> 1;
+  return accs.length % 2 ? accs[m] : (accs[m - 1] + accs[m]) / 2;
 }
 
 /* How far one task has come over a period's days up to today. */
@@ -505,6 +704,33 @@ function countTask(task, period, idx, now) {
     }
     case "dailies": return { count: days.filter((d) => dailyDone(idx, d)).length };
     case "campaigns": return { count: campaignsIn(idx, period.from, period.to, now) };
+    case "dict": return { count: runsIn().filter((s) => s.dict).length };
+    case "code": return { count: runsIn().filter((s) => (s.mode === "time" || s.mode === "words") && s.lang.startsWith("code-")).length };
+    case "game": return { count: sum((b) => b.perGame[task.game] || 0) };
+    case "gameKinds": {
+      const games = new Set();
+      for (const d of days) for (const g of Object.keys((idx.days.get(d) || { perGame: {} }).perGame)) games.add(g);
+      return { count: games.size, games: [...games] };
+    }
+    case "pb": return { count: days.reduce((a, d) => a + (idx.bests.get(d) || 0), 0) };
+    /* Your weak keys are known from your runs: with fewer than
+       USUAL_MIN before the period began, any run counts, and the task
+       says so (`fallback`). Read from the runs before the period, so the
+       task stays the same all through it. */
+    case "weak": {
+      if (runsBefore(idx, period.from) < USUAL_MIN) return { count: runsIn().length, fallback: { t: "runs", n: task.n }, note: `Your weak keys show after ${num(USUAL_MIN)} runs, so any run counts for now.` };
+      return { count: runsIn().filter((s) => s.mode === "adaptive").length };
+    }
+    /* Last week's accuracy: the middle of the runs of the week (Monday
+       to Sunday) before the period's own, at most LASTACC_MAX, so a week
+       typed at 100% asks 98%. With fewer than USUAL_MIN runs that week,
+       LASTACC_FIXED, and the task says so. */
+    case "lastacc": {
+      const last = lastWeekAccuracy(idx, period.from);
+      if (last == null) return { count: runsIn().filter((s) => s.acc >= LASTACC_FIXED).length, fallback: { t: "acc", n: task.n, acc: LASTACC_FIXED }, note: `Last week had fewer than ${num(USUAL_MIN)} runs, so ${LASTACC_FIXED}% counts.` };
+      const bar = Math.min(LASTACC_MAX, Math.floor(last));
+      return { count: runsIn().filter((s) => s.acc >= bar).length, last, bar };
+    }
     default: return { count: 0 };
   }
 }
@@ -521,11 +747,14 @@ export function progressOf(mission, idx, now = null) {
     const c = countTask(task, mission, idx, at);
     const count = Math.floor(c.count);
     const met = count >= task.n;
+    /* A task against your own record with no record yet is shown as
+       the fixed task it falls back to (`fallback`), with its `note`. */
+    const shown = c.fallback || task;
     return {
       ...task, ...c, count, met,
-      text: taskText(task),
-      href: taskHref(task),
-      progress: met ? "Done" : `${count.toLocaleString("en-US")} of ${task.n.toLocaleString("en-US")} ${unitOf(task, task.n)}`,
+      text: taskText(shown),
+      href: taskHref(shown),
+      progress: met ? "Done" : `${count.toLocaleString("en-US")} of ${task.n.toLocaleString("en-US")} ${unitOf(shown, task.n)}`,
     };
   };
   const tasks = mission.tasks.map(count1);
@@ -549,7 +778,14 @@ export function missionsNow(profile, now = new Date(), { accounts = false } = {}
   const idx = indexProfile(profile);
   const per = periodsOf(now);
   const out = { idx };
-  for (const k of KINDS) out[k] = progressOf(missionOf(per[k], accounts), idx, now);
+  for (const k of KINDS) {
+    const m = progressOf(missionOf(per[k], accounts, idx), idx, now);
+    /* The swap (M1, item 3): once a period, while its mission is not
+       done, to the period's second mission, named in `other`. */
+    m.canSwap = !m.swapped && !m.done;
+    m.other = m.canSwap ? missionText(missionOf(per[k], accounts, idx, true).tasks) : "";
+    out[k] = m;
+  }
   out.campaign = campaignOf(idx, per.weekly.key, now);
   out.campaignsWon = campaignsWonOf(idx, now);
   return out;
@@ -569,10 +805,16 @@ export function doneIds(profile, now = new Date()) {
   const idx = indexProfile(profile);
   const per = periodsOf(now);
   const ids = new Set();
-  for (const k of KINDS) if (progressOf(missionOf(per[k]), idx, now).done) ids.add(per[k].id);
+  for (const k of KINDS) if (progressOf(missionOf(per[k], false, idx), idx, now).done) ids.add(per[k].id);
   const c = campaignOf(idx, per.weekly.key, now);
   if (c.done) ids.add(c.id);
   return { ids, campaign: c };
+}
+
+/* The ids a run completed: those done after it and not before. */
+export function freshIds(before, after) {
+  if (!before || !after) return [];
+  return [...after.ids].filter((id) => !before.ids.has(id));
 }
 
 /* The one line on the results card for what a run completed, or "".

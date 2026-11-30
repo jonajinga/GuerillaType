@@ -251,17 +251,20 @@ export const DEFAULTS = {
   "pref-modLayout4": "",
   "pref-modLayoutEvery": "10",
   /* The results card's layout (util/results-layout.js): Standard, the
-     board's card (plans/apple-sitewide.md, phase 3). */
+     board's card (plans/apple-sitewide.md, phase 3). Since release 201
+     its top row ends with the time, and the time is shown, so these
+     follow LAYOUTS.standard there (release 222: they still said errors
+     and hidden, and a new profile showed both as changed). */
   "pref-resultsCard": "standard",
   "pref-cardHead1": "speed",
   "pref-cardHead2": "accuracy",
   "pref-cardHead3": "raw",
-  "pref-cardHead4": "errors",
+  "pref-cardHead4": "time",
   "pref-cardShow-speed": true,
   "pref-cardShow-accuracy": true,
   "pref-cardShow-raw": true,
   "pref-cardShow-consistency": false,
-  "pref-cardShow-time": false,
+  "pref-cardShow-time": true,
   "pref-cardShow-chart": true,
   "pref-cardShow-xp": false,
   "pref-cardShow-pb": true,

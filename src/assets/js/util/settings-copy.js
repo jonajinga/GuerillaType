@@ -44,10 +44,23 @@
                           reads it
                 footnote  the one short note under the group's rows
                           (decision 3), or null; footnoteAccounts is the
-                          note in a build with accounts, where it differs
-                guide     the guide's heading its information button
-                          opens; without one, the heading most of its
-                          controls name
+                          note in a build with accounts, where it differs.
+                          Since release 222 (plans/quiet.md, "The quiet
+                          pass", item 1) a note is not printed under the
+                          rows: it is a line in the i box of the group's
+                          page, led by the group's name (settingsCopy
+                          about), unless `beside` keeps it on the page
+                lead      the name its line in the page's i box takes,
+                          where that is not its title (optional)
+                beside    why the note stays under the rows: "warning"
+                          (a consequence a person must see before
+                          choosing, such as deleting for good) or "one
+                          level down" (on a sub-page, where the page's
+                          i button does not show)
+                guide     the guide's heading whose opening the page's
+                          i box shows for the group (the groups had an
+                          i button each until release 222); without
+                          one, the heading most of its controls name
                 controls  its settings, keyed by the control's id
      control    label     its name on the Settings page
                 hint      what the page said under the name (HTML), or
@@ -150,6 +163,7 @@ const ACCOUNT = {
       title: null,
       sub: null,
       footnote: "What arrives in quiet hours waits in your Field Post, with no notification later.",
+      beside: "warning",
       guide: "your-notifications",
       controls: {
         "push-quiet": { label: "Quiet hours", hint: null, guide: "your-notifications", oldNames: [], accountsOnly: true },
@@ -199,6 +213,7 @@ const PROFILE_AND_DATA = {
       title: "Start over",
       sub: "These cannot be undone.",
       footnote: "These cannot be undone.",
+      beside: "warning",
       guide: "profile-and-data-settings",
       controls: {},
     },
@@ -297,6 +312,7 @@ const TYPING_TEST = {
       title: "Difficulty",
       sub: null,
       footnote: "A test that fails is not saved.",
+      beside: "warning",
       guide: "difficulty-and-minimums",
       controls: {
         "pref-difficulty": {
@@ -367,6 +383,7 @@ const TYPING_TEST = {
       title: null,
       sub: null,
       footnote: "Hidden mistakes are still counted, and the results card shows them.",
+      beside: "one level down",
       guide: "mistakes",
       controls: {
         "pref-blindMode": { label: "Hide mistakes while typing", hint: null, guide: "mistakes", oldNames: ["Blind mode"] },
@@ -394,6 +411,7 @@ const TYPING_TEST = {
       title: null,
       sub: null,
       footnote: "A test that falls under a minimum fails. Burst is your speed on a single word.",
+      beside: "one level down",
       guide: "difficulty-and-minimums",
       controls: {
         "pref-minWpm": { label: "Minimum speed", unit: "speed", hint: null, guide: "difficulty-and-minimums", oldNames: [] },
@@ -417,6 +435,7 @@ const TYPING_TEST = {
       title: null,
       sub: null,
       footnote: "Difficulty and the minimums always apply to tests.",
+      beside: "one level down",
       guide: "difficulty-and-minimums",
       controls: {
         "pref-failRulesAlso": { label: "Also in practice", hint: null, guide: "difficulty-and-minimums", oldNames: ["Difficulty and minimums in practice"] },
@@ -428,6 +447,7 @@ const TYPING_TEST = {
       title: null,
       sub: null,
       footnote: "Tab, then Enter restarts a test whichever key you choose.",
+      beside: "one level down",
       guide: "restart-keys",
       controls: {
         "pref-quickRestart": {
@@ -461,6 +481,7 @@ const TYPING_TEST = {
       title: null,
       sub: null,
       footnote: "The next letter unlocks when every unlocked letter is this fast and this accurate.",
+      beside: "one level down",
       guide: "typing-test-settings",
       controls: {
         "pref-lettersWpm": { label: "Target speed for each letter", unit: "speed", hint: null, guide: "typing-test-settings", oldNames: [] },
@@ -496,6 +517,8 @@ const TYPING_TEST = {
       /* Training's stages after the letters (release 32;
          engine/letters.js, STAGES): one switch each, labels only. */
       id: "letters-stages",
+      /* Its line in the page's i box goes by the sub-page it sits on. */
+      lead: "Letter training",
       page: "letters-page",
       title: "After the letters",
       sub: null,
@@ -624,6 +647,7 @@ const WHILE_YOU_TYPE = {
       title: null,
       sub: null,
       footnote: "Until you choose a strength, the timer and numbers go to half strength while you type.",
+      beside: "one level down",
       guide: "while-you-type-settings",
       controls: {
         "pref-showLiveBurst": { label: "Live burst", hint: null, guide: "while-you-type-settings", oldNames: ["Show live burst"] },
@@ -944,6 +968,7 @@ const LOOK = {
       title: null,
       sub: null,
       footnote: "That site sees your IP address on every page.",
+      beside: "warning",
       controls: {},
     },
     {
@@ -1073,6 +1098,7 @@ const TEXT_AND_CURSOR = {
       title: null,
       sub: null,
       footnote: "Only the font you pick is downloaded.",
+      beside: "one level down",
       guide: "text-and-cursor-settings",
       controls: {
         "pref-typingFont": {
@@ -1095,6 +1121,7 @@ const TEXT_AND_CURSOR = {
       title: null,
       sub: null,
       footnote: "For the text you type and the text you read in the reader.",
+      beside: "one level down",
       guide: "text-and-cursor-settings",
       controls: {
         "pref-textJustify": { label: "Justify", hint: null, guide: "text-and-cursor-settings", oldNames: [] },
@@ -1121,6 +1148,7 @@ const TEXT_AND_CURSOR = {
       shortLabel: "How the text looks",
       sub: null,
       footnote: "None of these moves the text. A system set to reduce motion gets no sliding, fading or glow.",
+      beside: "one level down",
       guide: "text-and-cursor-settings",
       controls: {
         "pref-smoothLines": { label: "Smooth line scrolling", hint: null, guide: "text-and-cursor-settings", oldNames: [] },
@@ -1236,6 +1264,7 @@ const TEXT_AND_CURSOR = {
       title: null,
       sub: null,
       footnote: "A system set to reduce motion gets no blinking and no trail.",
+      beside: "one level down",
       guide: "text-and-cursor-settings",
       controls: {
         "pref-cursorColor": {

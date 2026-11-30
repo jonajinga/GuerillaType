@@ -164,6 +164,14 @@ for (const f of files) {
       const s = guideSection(guideHtml, guide);
       if (s.problem || plainOf(s.title) !== clean(textOf(title)) || plainOf(s.text) !== clean(textOf(text))) bad.words.push(`${url} #${guide}${s.problem ? ": " + s.problem : ""}`);
     }
+    /* A sheet a page writes may hold openings of the guide (Settings' i
+       box, release 222): each one filled, to the letter. */
+    for (const o of parts.filter((x) => x.tag === "span" && x.attrs["data-guide-opening"])) {
+      const gid = o.attrs["data-guide-opening"];
+      const s = guideSection(guideHtml, gid);
+      built++;
+      if (s.problem || !clean(textOf(o)) || plainOf(s.text) !== clean(textOf(o))) bad.words.push(`${url} #${opens} holds #${gid}${s.problem ? ": " + s.problem : ""}`);
+    }
   }
   sheets += all.filter((x) => x.tag === "dialog" && cls(x, "info-sheet")).length;
   const twice = [...ids].filter(([, v]) => v.length > 1).map(([id]) => id);
@@ -357,7 +365,8 @@ if (B && pages.length) {
     await p.click("#gate-settings-link");
     const ready = await p.waitForSelector('#gt-panel[open][data-panel="settings"][data-ready]', { timeout: 15000 }).then(() => true, () => false);
     await p.waitForTimeout(400);
-    const btn = await p.$("#gt-panel [data-settings-pane='sound'] a.info-btn");
+    /* Since release 222 a group's page has one i button, beside its large title. */
+    const btn = await p.$("#gt-panel .settings-group-head a.info-btn");
     let st = { ready };
     if (btn) {
       const id = await btn.getAttribute("data-opens");

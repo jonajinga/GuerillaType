@@ -398,8 +398,8 @@ import { lookTokens, firstPaintLook, readableAccent, highlightOf } from "../util
 import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor, firstPaintCursor } from "../util/cursor-look.js";
 import { wordEffectOf, wordEffectOnOf } from "../engine/word-effects.js";
 import { goalToday, mountGoalLine, typedTodayText } from "../engine/daily-goal.js";
-import { doneIds as missionsDone, missionLine } from "../engine/missions.js";
-import { dropFor, withDrop, ledgerOf, coinsEarned } from "../engine/depot.js";
+import { doneIds as missionsDone, missionLine, freshIds } from "../engine/missions.js";
+import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, REWARDS } from "../engine/depot.js";
 import { crateSvg, openDrop } from "../fx/supply-drop.js";
 import { coinLine, coinMark, playCoinLine } from "../fx/coin-line.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
@@ -4257,7 +4257,14 @@ function handleFinish(result) {
   const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome), { before: achBefore });
   const { meta, id: sessionId } = rec;
   result._meta = meta || {};
-  try { result._missionLine = rec.profile && missionsBefore ? missionLine(missionsBefore, missionsDone(rec.profile)) : ""; } catch { result._missionLine = ""; }
+  /* The line and, beside it, what the missions it completed earn
+     (plans/missions.md, M1, item 6), from the rewards table. */
+  result._missionCoins = 0;
+  try {
+    const after = rec.profile && missionsBefore ? missionsDone(rec.profile) : null;
+    result._missionLine = after ? missionLine(missionsBefore, after) : "";
+    if (result._missionLine) result._missionCoins = freshIds(missionsBefore, after).reduce((n, id) => n + (REWARDS[id.split(":")[0]] || 0), 0);
+  } catch { result._missionLine = ""; }
   /* A supply drop (engine/depot.js, plans/guerrilla-theme.md item 6):
      the day's first good run brings 5 to 25 GuerillaCoin, worked out
      from the run itself, so a reload changes nothing. Kept in the
@@ -4271,7 +4278,16 @@ function handleFinish(result) {
     }
   } catch { result._drop = null; }
   result._coins = null;
-  try { if (!result.failed && purseBefore) result._coins = coinsEarned(purseBefore, ledgerOf(getActive())); } catch { result._coins = null; }
+  try {
+    if (!result.failed && purseBefore) {
+      const purseAfter = ledgerOf(getActive());
+      result._coins = coinsEarned(purseBefore, purseAfter);
+      /* Bank what this run completed (engine/depot.js, banked), so a
+         mission done today stays done when a later run changes what it
+         was counted from (a personal best beaten again, say). */
+      if (purseAfter.fresh.length) updateActive((p) => { const dep = depotOf(p); for (const f of purseAfter.fresh) dep.banked[f] = 1; p.depot = dep; return p; });
+    }
+  } catch { result._coins = null; }
   /* Site totals (engine/site-totals.js): an anonymous record, without
      credentials, unless Count my visits is off or the browser asks not
      to be tracked. A run flagged as faster than a person types is not
@@ -6038,7 +6054,7 @@ function renderResults(r) {
     ${quoteBestLine ? `<p class="results__note" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${htmlEscape(quoteBestLine)}</p>` : ""}
     ${riddleLine ? `<p class="results__note" id="tt-riddle-answer">${htmlEscape(riddleLine)}</p>` : ""}
     ${goal ? `<p class="results__note results__goal" id="tt-goal-note"${goal.met ? " data-met" : ""}>${htmlEscape(goal.text)}</p>` : ""}
-    ${r._missionLine && !r.failed && !r._notSaved ? `<p class="results__note results__mission" id="tt-mission-note"><a href="/you/missions/">${htmlEscape(r._missionLine)}</a></p>` : ""}
+    ${r._missionLine && !r.failed && !r._notSaved ? `<p class="results__note results__mission" id="tt-mission-note"><a href="/you/missions/">${htmlEscape(r._missionLine)}</a>${r._missionCoins > 0 ? ` ${coinFigure(r._missionCoins)}` : ""}</p>` : ""}
     ${r._drop && !r.failed && !r._notSaved ? `<p class="results__note results__drop" id="tt-drop" data-coins="${Number(r._drop.n)}">${crateSvg()}<span>Supply drop: ${coinFigure(r._drop.n)}. <a href="/you/depot/">Supply Depot</a></span></p>` : ""}
     ${breakRowHtml(r._breakDue)}
     ${shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""}

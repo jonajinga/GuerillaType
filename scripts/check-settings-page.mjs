@@ -97,6 +97,19 @@ console.log("\nS. the source");
   const all = [...defaultIds, ...autoKinds.map((k) => `pref-autoAdvance-${k}`)];
   const missing = all.filter((id) => !ids.has(id));
   chk(defaultIds.length >= 50 && missing.length === 0, `every control with a default is on the page (${all.length})`, missing.join(", "));
+  /* The results card's defaults are the Standard layout's (release 222:
+     release 201 put the time in the top row and on the card, and the
+     table still said errors and hidden, so a new profile showed both as
+     changed). */
+  {
+    const { DEFAULTS } = await import(join(ROOT, "src/assets/js/util/settings-meta.js"));
+    const { cardLayout } = await import(join(ROOT, "src/assets/js/util/results-layout.js"));
+    const std = cardLayout({});
+    const off = [];
+    std.head.forEach((m, i) => { if (DEFAULTS[`pref-cardHead${i + 1}`] !== m) off.push(`pref-cardHead${i + 1}: ${DEFAULTS[`pref-cardHead${i + 1}`]} (Standard: ${m})`); });
+    for (const p of std.parts) if (DEFAULTS[`pref-cardShow-${p.id}`] !== p.on) off.push(`pref-cardShow-${p.id}: ${DEFAULTS[`pref-cardShow-${p.id}`]} (Standard: ${p.on})`);
+    chk(off.length === 0, "the results card's defaults are the Standard layout's top row and parts", off.join(", "));
+  }
   const kw = js.slice(js.indexOf("const KEYWORDS = {"), js.indexOf("};", js.indexOf("const KEYWORDS = {")));
   const kwIds = [...kw.matchAll(/"([a-zA-Z][\w-]*)":/g)].map((m) => m[1]).filter((id) => !heldId(id));
   const kwMissing = kwIds.filter((id) => !ids.has(id));
@@ -199,11 +212,17 @@ try {
           orphans: rows.filter((r) => !r.closest(".settings-section")).length,
           rows: rows.length, skip,
           hints: document.querySelectorAll("#settings-main .field__hint").length,
-          info: [...document.querySelectorAll("#settings-main .settings-group__head .info-btn")].map((a) => [a.getAttribute("href"), a.getAttribute("aria-label"), !!(a.dataset.opens && document.getElementById(a.dataset.opens) && document.getElementById(a.dataset.opens).matches("dialog.info-sheet"))]),
+          /* Release 222: one i button, beside the large title, and none on
+             a group of rows; its window holds the notes that left the rows. */
+          info: [...document.querySelectorAll("#settings-main .info-btn")].map((a) => [a.getAttribute("href"), a.getAttribute("aria-label"), !!(a.dataset.opens && document.getElementById(a.dataset.opens) && document.getElementById(a.dataset.opens).matches("dialog.info-sheet")), !!a.closest(".settings-group-head")]),
+          about: (document.getElementById("settings-about") || {}).textContent || "",
+          pageNotes: [...document.querySelectorAll("#settings-main .settings-group__note")].map((x) => x.textContent.replace(/\s+/g, " ").trim()),
           notes: [...document.querySelectorAll("#settings-main .settings-group")].filter((x) => x.querySelectorAll(":scope > .glist__footnote").length > 1).map((x) => x.id),
         };
       });
-      all.rows += s.rows; all.orphans += s.orphans; all.info.push(...s.info); all.notes.push(...s.notes);
+      all.rows += s.rows; all.orphans += s.orphans; all.info.push(...s.info.map((x) => [...x, g])); all.notes.push(...s.notes);
+      all.abouts = all.abouts || {}; all.abouts[g] = s.about;
+      all.pageNotes = all.pageNotes || {}; all.pageNotes[g] = s.pageNotes;
       if (!["typing-test", "while-you-type"].includes(g)) all.hints += s.hints;
       if (s.skip) all.skip.push(`${g}: ${s.skip}`);
       if (!s.named) all.named = false;
@@ -216,8 +235,28 @@ try {
     chk(all.named, "every category is a region named by its h2");
     chk(all.skip.length === 0, "the headings that show never skip a level", all.skip.join("; "));
     chk(all.hints === 0, "decision 3: the rebuilt groups print no hint under a row", String(all.hints));
-    const infoOk = ([h, l, sheet]) => /^\/guide\/#[\w-]+$/.test(h) && /^About [^,]+$/.test(l) && sheet;
-    chk(all.info.length >= 15 && all.info.every(infoOk), `each titled group's information button is a link to a heading of the guide, named for its group, and opens its sheet on the page (${all.info.length})`, JSON.stringify(all.info.filter((x) => !infoOk(x)).slice(0, 3)));
+    const infoOk = ([h, l, sheet, head]) => /^\/guide\/#[\w-]+$/.test(h) && /^About [^,]+$/.test(l) && sheet && head;
+    const perPage = GROUPS.map((g) => all.info.filter((x) => x[4] === g).length);
+    chk(perPage.every((n) => n === 1) && all.info.every(infoOk), `each group's page has one information button, beside its large title, a link to a heading of the guide named for the group, that opens its sheet on the page (${all.info.length} on ${GROUPS.length} pages)`, JSON.stringify(all.info.filter((x) => !infoOk(x)).slice(0, 3)) + " " + perPage.join(","));
+    /* Every note that left its rows is in its page's window, and every
+       note that stays (a warning, or on a sub-page) is still beside its
+       rows: notes[] above counts those. */
+    {
+      const copy = await import(join(ROOT, "src/assets/js/util/settings-copy.js"));
+      const clean = (t) => String(t || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+      const lost = [];
+      for (const c of copy.categories) for (const gr of c.groups || []) {
+        const note = clean((ACCOUNTS && gr.footnoteAccounts) || gr.footnote);
+        if (!note || gr.beside || (gr.accountsOnly && !ACCOUNTS) || (c.accountsOnly && !ACCOUNTS)) continue;
+        const page = c.newGroup;
+        if (!GROUPS.includes(page)) continue;
+        /* in the window's words, or already said by the guide's opening there */
+        const said = (t) => clean(t).toLowerCase().replace(/[.!?]$/, "");
+        if (!said(all.abouts[page]).includes(said(note))) lost.push(`${page}: ${note}`);
+        if (all.pageNotes[page].includes(note)) lost.push(`${page}: still under its rows: ${note}`);
+      }
+      chk(lost.length === 0, "release 222: each note that left its rows is a line of its page's i box", lost.join("; "));
+    }
     chk(all.notes.length === 0, "no group has more than one footnote", all.notes.join(", "));
     await ctx.close();
   }

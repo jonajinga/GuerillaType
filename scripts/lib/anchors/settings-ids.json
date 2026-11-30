@@ -1077,6 +1077,7 @@
   "settings-bar": "start-here",
   "settings-changed-only": "start-here",
   "settings-changed-count": "start-here",
-  "settings-show-all": "start-here"
+  "settings-show-all": "start-here",
+  "privacy-kept": "privacy-counting"
  }
 }

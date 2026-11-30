@@ -3,10 +3,11 @@
     and its rows with these macros, so a row is the same everywhere: the
     name at the left, the control or its value at the right, and nothing
     under it. The words come from assets/js/util/settings-copy.js, by the
-    control's id. A hint is not printed: it lives in the guide, and the
-    information button on the group's title opens the opening paragraph
-    of that part of the guide in a sheet, with More in the guide
-    (scripts/lib/guide-sheets.mjs).
+    control's id. A hint is not printed: it lives in the guide. Since
+    release 222 a group of rows has no information button of its own:
+    the page has one, beside its large title (src/settings.njk), whose
+    window holds the guide's openings for the page's groups and the
+    groups' notes (settingsCopy.about).
 
     HOW TO USE IT
 
@@ -17,10 +18,7 @@
 
     A group is opened and closed around its rows. Its title, and the
     guide's heading its information button opens, come from the group's
-    entry in settings-copy.js: `title`, `footnote`, and `guide` (where a
-    group names none, the heading most of its controls name). A group
-    with no title has no information button; { noInfo: true } leaves it
-    off one that has:
+    entry in settings-copy.js: `title` and `footnote`:
 
       {{ row.group("sounds") }}
         {{ row.toggle("pref-haptics") }}
@@ -28,8 +26,10 @@
         {{ row.range("pref-soundVolume", { min: 0, max: 100, step: 5, value: 50 }) }}
       {{ row.endgroup("sounds") }}
 
-    Pass the group's id to endgroup: it prints the group's footnote, as
-    <p id="<id>-note"> ({ noteId: "..." } gives it another id).
+    Pass the group's id to endgroup: where the group's entry has
+    `beside` (a warning, or a note on a sub-page), it prints the
+    footnote, as <p id="<id>-note"> ({ noteId: "..." } gives it another
+    id). Any other note is a line of the page's i box instead.
 
     The rows:
 
@@ -104,7 +104,6 @@
       <div class="settings__group settings-group glist__group" id="sounds">
         <div class="settings-group__head">
           <h3 class="settings-group__title glist__title">Sound</h3>
-          <a class="info-btn info-btn--hang" href="/guide/#sound-settings" aria-label="About Sound">…</a>
         </div>
         <div class="glist__rows">
           <div class="settings__row glist__row" data-kind="toggle">
@@ -132,9 +131,6 @@
 {%- if g and g.title %}
     <div class="settings-group__head">
       <h3 class="settings-group__title glist__title">{{ g.title | safe }}</h3>
-      {%- if not o.noInfo %}
-      <a class="info-btn info-btn--hang" href="/guide/#{{ settingsCopy.guide(id) }}" aria-label="About {{ g.title | striptags }}">{% inlineSvg "info" %}</a>
-      {%- endif %}
     </div>
 {%- endif %}
     <div class="glist__rows">
@@ -143,7 +139,7 @@
 {% macro endgroup(id, o = {}) -%}
 {%- set g = settingsCopy.groups[id] if id else null -%}
     </div>
-{%- set note = settingsCopy.footnote(id) if g else "" -%}
+{%- set note = settingsCopy.footnote(id) if (g and g.beside) else "" -%}
 {%- if note %}
     <p class="glist__footnote settings-group__note" id="{{ o.noteId if o.noteId else id ~ "-note" }}">{{ note | safe }}</p>
 {%- endif %}
