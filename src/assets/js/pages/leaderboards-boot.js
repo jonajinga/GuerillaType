@@ -684,9 +684,8 @@ function openEntry(e, total) {
   sheet.beat.textContent = beat == null ? "" : `${beat}% of this board`;
   sheet.watch.hidden = !e.proof;
   sheet.watch.disabled = false;
-  /* A board whose text is the same for everyone shows its replays once
-     it has closed, and a quote's own board 30 days after the entry
-     (release 246). An older service sends neither field. */
+  /* A daily, weekly or yearly board shows its replays once it has
+     closed (release 246). An older service sends neither field. */
   if (sheet.held) {
     sheet.held.hidden = !e.proofHeld;
     sheet.held.textContent = !e.proofHeld ? "" : e.proofAt

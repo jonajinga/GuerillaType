@@ -326,8 +326,8 @@ export async function verifiedFor(env: Env, userId: string, handle: string) {
   for (const r of [...(all?.results ?? []), ...(daily?.results ?? [])]) {
     out[r.board] = {
       period: r.period, wpm: r.wpm, raw: r.raw, acc: r.acc, consistency: r.consistency, ms: r.ms, at: r.at,
-      /* A fixed text's proof waits for its period to close (release
-         246, lb/fairness.ts); a quote's own board's, 30 days. */
+      /* A daily, weekly or yearly board's proof waits for its period to
+         close (release 246, lb/fairness.ts). */
       proof: r.proof_key && !proofHeld(r.board, r.period, Date.now(), r.at).held ? proofPath(r.board, r.period, handle) : null,
     };
   }

@@ -23,9 +23,9 @@ import type { Env } from "../env.js";
    people never type the same text with the same slips and fixes, key
    for key; two runs of one person rarely do, and when they do their
    rhythm is not the same to 0.95. The proofs of those boards are not
-   published until the period closes (proofHeld; a quote's own board,
-   which never closes, 30 days after the entry), so there is nothing to
-   copy while the board is open.
+   published until the period closes (proofHeld), so there is nothing to
+   copy while the board is open. A quote's own board never closes; its
+   proofs are public, and the copy check is what guards it.
 
    A run faster than REVIEW_WPM waits for the owner (lb_pending, the
    desk's Runs to review): its typist sees it as pending, and nobody
@@ -74,26 +74,16 @@ export function fixedText(board: string): boolean {
   return !!s && !!(s.daily || s.weekly || s.yearly || s.hour || s.list === "quote-one");
 }
 
-/* How long a quote's own board holds an entry's proof (the owner, 30
-   November 2026): its board never closes, so its proofs are held a
-   fixed time from the run instead, while the near match guards it. */
-export const QUOTE_PROOF_HOLD_MS = 30 * 86_400_000;
-
-/* Whether the proof of an entry on `board` in `period`, set at `at`, is
-   held back now, and from when it may be watched: a fixed text's board
-   publishes its proofs once its period has closed, and a quote's own
-   board, which never closes, 30 days after the entry was set. Every
-   other board's text is drawn afresh for each ticket, so its proofs are
-   public at once. */
-export function proofHeld(board: string, period: string, nowMs = Date.now(), at?: string): { held: boolean; opensAt: string | null } {
+/* Whether the proof of an entry on `board` in `period` is held back now,
+   and from when it may be watched: a daily, weekly or yearly board, or
+   the weekly hour, publishes its proofs once its period has closed.
+   Every other board's proof is public at once: a test's text is drawn
+   afresh for each ticket, and a quote's own board, which never closes,
+   is guarded by the copy check alone (the owner, 30 November 2026:
+   "Remove the 30 day hold"). */
+export function proofHeld(board: string, period: string, nowMs = Date.now(), _at?: string): { held: boolean; opensAt: string | null } {
   if (!fixedText(board)) return { held: false, opensAt: null };
-  const s = boardSpec(board)!;
-  if (s.list === "quote-one") {
-    const set = Date.parse(at ?? "");
-    if (!Number.isFinite(set)) return { held: true, opensAt: null };
-    const opens = set + QUOTE_PROOF_HOLD_MS;
-    return opens <= nowMs ? { held: false, opensAt: null } : { held: true, opensAt: new Date(opens).toISOString() };
-  }
+  if (boardSpec(board)!.list === "quote-one") return { held: false, opensAt: null };
   const end = periodEnd(period);
   if (end == null) return { held: true, opensAt: null };
   return end <= nowMs ? { held: false, opensAt: null } : { held: true, opensAt: new Date(end).toISOString() };

@@ -444,9 +444,8 @@ const SELECT_ROWS = `SELECT e.user_id, u.handle, e.wpm, e.raw, e.acc, e.consiste
 /* `view` is the layout the board is read for ("" for every layout): the
    proof link names it, so Watch plays the run that row shows. A fixed
    text's proof is held until its period closes (lb/fairness.ts): the
-   row then has no proof, and `proofAt` says from when it may be watched
-   (on a quote's own board, which never closes, 30 days after the entry
-   was set). Your own row always has its proof. */
+   row then has no proof, and `proofAt` says from when it may be watched.
+   Your own row always has its proof. */
 const entryOf = (env: Env, r: Row, rank: number, board: string, period: string, view: string, me?: string) => {
   const hold = r.user_id === me ? { held: false, opensAt: null } : proofHeld(board, period, Date.now(), r.at);
   return {
