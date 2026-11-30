@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 226: Quieter More modes (2026-11-30)
+
+The quiet pass (plans/quiet.md; the owner, November 30, 2026: "Yes to the every mode recommendation"). More modes (/modes/) was the one list page still showing a line under each row and a line under its title; both move into one i box, as Settings' did in release 222.
+
+- src/modes.njk: the title is apple.title with one information button (`#modes-about`, an `{% infoSheet %}`, guide section `more-modes`), in place of the hand-written header and its lede. A row is its icon, the mode's name, its count or your best, and a chevron; the `.glist__sub` line is gone. Names wrap and are never cut.
+- The window holds the line that stood under the title, the guide's opening for More modes (filled from the built guide, as Settings' openings are, so the guide stays their source), then each of the seven groups by name with each mode's name over its line (modeGroups.js `line`), so nothing is lost.
+- With the line gone, a row's count has room: at 390 px the Riddles row's 101 no longer broke over two lines.
+- At 390 px the title and its button were already shown (the menu pages' hidden title, `.section-page--places`, does not apply here), so the button stays beside the title.
+- The guide's More modes paragraph says where the lines are. check-voice O no longer waits on src/modes.njk. check-sequences F and H pin the new shape: no line under a row, the window's groups and lines equal to modeGroups.js. Calm ceilings for /modes/ go down in both builds (at 390 px, words 86 to 68 without accounts and 91 to 71 with them; controls in the first screen 16 to 14 and 18 to 15). check-changelog lists 225, built beside this release, as waiting.
+
 ## Release 224: Quieter lessons (2026-11-30)
 
 The quiet pass, item 3 (plans/quiet.md; the owner, November 29, 2026: "Good do all of those as well"). The lessons page measured 359 words and 26 phone screens, almost all of it Every lesson's 500 rows in 28 open stages. Where you stand and the next lesson were already first (the card and the path of the Apple-way front, approved on November 23, 2026), so this release folds the stages and moves the words.

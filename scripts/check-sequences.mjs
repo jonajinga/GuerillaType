@@ -257,6 +257,16 @@ console.log("\n## F. The site's source");
     "More modes lists every run once, pi first under Endless runs, then Counting and Sprints, each opening at its address in the typing test with your best beside it", seqRows.map((r) => r.id).join(" "));
   chk(/<details class="modes-fold" id="modes-fold-\{\{ g\.id \}\}">/.test(modes) && !/<details[^>]*\bopen\b/.test(modes) && /<summary class="glist__row"><h2 class="glist__label"/.test(modes) && /\.modes-fold\[open\]/.test(read("src/assets/css/partials/pages/learn.css")),
     "each group of More modes is a native details, closed, with a 44 px row for its summary, so the page keeps its calm ceilings and works with no script (the owner, 24 November 2026, answer A2)");
+  /* Release 226 (plans/quiet.md, "The quiet pass"; the owner, November
+     30, 2026: "Yes to the every mode recommendation"): a row is its
+     mode's name alone, and the line under the title and under each row
+     are in the one i box the title's button opens, each group's name
+     leading its modes' names and lines, so nothing is lost. */
+  chk(!/glist__sub|page-title__lede/.test(modes) && /apple\.title\("More modes", \{ info: \{ label: "About these modes", guide: "more-modes", opens: "modes-about" \} \}\)/.test(modes)
+    && /\{% infoSheet "modes-about", "About these modes", "more-modes" %\}/.test(modes) && /<p class="info-sheet__lede">Short runs with a twist, each with a best of its own\. Each opens in the typing test\.<\/p>/.test(modes)
+    && /<span data-guide-opening="more-modes"><\/span>/.test(modes) && /\{%- for g in modeGroups %\}[\s\S]*\{\{ g\.title \}\}[\s\S]*\{%- for r in g\.rows %\}[\s\S]*<dt>\{\{ r\.name \}\}<\/dt><dd>\{\{ r\.line \}\}<\/dd>/.test(modes)
+    && groups.every((g) => g.rows.every((r) => r.line)),
+    "More modes: each row is its name alone, and one i box beside the title holds the page's line, the guide's opening, and every group's modes with their lines (release 226)");
   const guide = read("src/_includes/partials/guide/endless-runs.md");
   const pub = guide.slice(0, guide.indexOf("{% if site.accounts.enabled %}\n<h3"));
   chk(read("src/guide.md").includes('{% include "partials/guide/endless-runs.md" %}') && /^## Endless runs/.test(guide) && /Sudden death/.test(guide) && /Ghost of your best/.test(guide) && /groups of ten/.test(guide) && /\(\/practice\/\?mode=pi\)/.test(guide), "the guide has the section: the run in the typing test, the groups of ten, the rules, sudden death and the ghost");
@@ -354,6 +364,18 @@ if (B && built) {
   }
   await p.goto(`${B}/modes/`);
   chk(await p.getAttribute("a#modes-pi", "href") === "/practice/?mode=pi", "More modes opens pi in the typing test");
+  {
+    /* Release 226: the i box holds every line that stood under a row. */
+    const groups = (await import("../src/_data/modeGroups.js")).default;
+    const subs = await p.$$eval(".modes-list .glist__sub", (els) => els.length);
+    await p.click(".page-title .info-btn");
+    await p.waitForSelector("#modes-about[open]", { timeout: 5000 }).catch(() => {});
+    const box = await p.evaluate(() => { const d = document.querySelector("#modes-about[open]"); return d ? [...d.querySelectorAll(".modes-about__group")].map((s) => [s.querySelector("h3").textContent, [...s.querySelectorAll(".modes-about__item")].map((i) => [i.querySelector("dt").textContent, i.querySelector("dd").textContent])]) : null; });
+    const want = groups.map((g) => [g.title, g.rows.map((r) => [r.name, r.line])]);
+    const straight = (x) => JSON.stringify(x).replace(/\u2019/g, "'"); /* the build curls an apostrophe */
+    chk(!subs && straight(box) === straight(want), "More modes: no line under a row, and the title's i box opens with each group's modes and their lines", JSON.stringify({ subs, box: box && box.length }));
+    await p.keyboard.press("Escape");
+  }
   chk(!errors.length, "no page errors", errors.join(" | "));
   await browser.close();
 } else if (built) console.log("\n(BASE_URL not set: the browser checks H are skipped)");

@@ -485,7 +485,7 @@ console.log("\nO. a page's lede is in its i box");
      beside an information button. The headers below were written by
      hand before that day and move in the quiet pass (TODO.md, "the quiet
      pass"); a new one fails. */
-  const WAITING = new Set(["src/dictation.njk", "src/modes.njk", "src/totals.njk", "src/board.njk", "src/endurance.njk", "src/_includes/partials/game-shell.njk"]);
+  const WAITING = new Set(["src/dictation.njk", "src/totals.njk", "src/board.njk", "src/endurance.njk", "src/_includes/partials/game-shell.njk"]);
   const files = [];
   (function walk(dir) {
     for (const e of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
