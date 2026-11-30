@@ -34,6 +34,12 @@
         the delete as a record of it, and more syncs bring nothing back.
      D3. A poem's favourite and an idiom's rating (itemFavorites,
         itemRatings) travel; an un-favourite travels and stays.
+     Q. Your quarters and your day (release 248, the owner's report of
+        November 30, 2026): things placed on the laptop and on the phone
+        while apart are all in the room on both, in the page itself; a
+        page opened on the phone just after its last look still brings
+        the laptop's newest run, and the card's time typed today counts
+        both devices.
      K. What the account keeps beside its profiles (release 41c): a word
         list, a text under the cap and the key that deletes a short link
         reach the other device; a text over 100,000 characters stays,
@@ -488,6 +494,63 @@ try {
   }
 
   /* ================================================================ K */
+  /* ================================================================ Q */
+  console.log("\n## Q. Your quarters and your day, on both devices");
+  {
+    /* As the Depot and the Trading Post's fold record a purchase (the
+       depot record), then placed as the quarters page places it
+       (social/my-quarters.js placeThing), which stamps the change. */
+    const furnish = (d, things) => d.page.evaluate(async (list) => {
+      const P = await import("/assets/js/profiles.js");
+      const M = await import("/assets/js/social/my-quarters.js");
+      P.updateActive((p) => { p.depot = { ...(p.depot || {}), bought: { ...((p.depot || {}).bought || {}) } }; for (const [, id] of list) p.depot.bought["q:" + id] = { at: "2026-11-29T10:00:00.000Z", price: 50 }; return p; });
+      const out = [];
+      for (const [place, id] of list) { out.push(M.placeThing(place, id)); await new Promise((r) => setTimeout(r, 5)); }
+      return out;
+    }, things);
+    const LAPTOP = [["desk", "desk-mug"], ["wall", "wall-fern"], ["light", "light-lantern"], ["window", "win-chime"], ["roof", "roof-birdhouse"]];
+    const PHONE = [["shelf", "shelf-crate"]];
+    await openSettings(laptop); await openSettings(phone);
+    const placedL = await furnish(laptop, LAPTOP);
+    const placedP = await furnish(phone, PHONE);
+    chk(placedL.every(Boolean) && placedP.every(Boolean), "the laptop places five things and the phone one, apart", JSON.stringify([placedL, placedP]));
+    await openSettings(laptop); await syncNow(laptop);
+    await openSettings(phone); await syncNow(phone);
+    await openSettings(laptop); await syncNow(laptop);
+    const roomRows = async (d) => {
+      await d.page.goto(B + "/you/quarters/", { waitUntil: "load" });
+      await d.page.waitForSelector("[data-quarters-places] .glist__row");
+      await settle(300);
+      return d.page.evaluate(() => Object.fromEntries([...document.querySelectorAll(".glist__row[data-place]")].map((b) => [b.dataset.place, (b.getAttribute("aria-label") || "").toLowerCase()])));
+    };
+    const wantNames = { desk: "tin mug", wall: "hanging fern", light: "hurricane lantern", window: "wind chime", roof: "birdhouse", shelf: "crate shelf" };
+    for (const d of [phone, laptop]) {
+      const rows = await roomRows(d);
+      const missing = Object.entries(wantNames).filter(([pl, name]) => !(rows[pl] || "").includes(name)).map(([pl]) => pl);
+      chk(!missing.length, `${d.name}: Your quarters shows all six things, inside and outside`, missing.length ? "missing " + missing.join(", ") + " " + JSON.stringify(rows) : "");
+    }
+
+    /* The phone has just looked (opening Your quarters). The laptop types
+       a run and sends it; the phone opens the typing page at once. */
+    await typeRun(laptop);
+    await openSettings(laptop); await syncNow(laptop);
+    const L1 = await profiles(laptop);
+    const newest = L1[0].sessions.slice().sort((a, b) => String(b.at).localeCompare(String(a.at)))[0].id;
+    await typeRun(phone);
+    const arrived = await phone.page.waitForFunction((id) => JSON.parse(localStorage.getItem("tt:profiles") || "[]").some((p) => (p.sessions || []).some((s) => s.id === id)), newest, { timeout: 15000 }).then(() => true, () => false);
+    chk(arrived, "a page opened on the phone just after its last look brings the laptop's newest run, unasked");
+    await settle(500);
+    const today = await phone.page.evaluate(async () => {
+      const g = await import("/assets/js/engine/daily-goal.js");
+      const el = document.querySelector("#tt-results .results__today");
+      return { shown: el ? el.textContent : null, want: g.typedTodayText() };
+    });
+    const P1 = await profiles(phone);
+    const day = Object.keys(P1[0].daily).sort().pop();
+    const ms = P1[0].sessions.filter((x) => !x.suspect && String(x.at).slice(0, 10) === isoDay).reduce((t, x) => t + (Number(x.ms) || 0), 0);
+    chk(P1[0].daily[day].timeMs >= ms - 1 && today.want && (today.shown === null || today.shown === today.want), "the time typed today on the phone counts both devices' runs, and the card says so", `${JSON.stringify(today)} ${P1[0].daily[day].timeMs} vs ${ms}`);
+  }
+
   console.log("\n## K. What the account keeps beside its profiles: word lists, texts, short links' keys, replays of bests");
   /* A fresh minute of the account's sync allowance (see E). */
   await new Promise((r) => setTimeout(r, 61000));

@@ -6,6 +6,7 @@ import { PROFILES_SOFT_LIMIT, SESSIONS_SHRINK_STEPS } from "./engine/limits.js";
 import { localDayIso } from "./util/format.js";
 import { failRulesAlso, RULE_GROUP_IDS } from "./engine/test-rules.js";
 import { cursorLook } from "./util/cursor-look.js";
+import { DEEP_PREFERENCES } from "./engine/pref-depth.js";
 
 const SHRINK_STEPS = SESSIONS_SHRINK_STEPS.length;
 
@@ -711,6 +712,8 @@ function snapshotForStamps(p) {
     name: p.name,
   };
 }
+const isPlainMap = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+const str0 = (v) => (typeof v === "string" ? v : "");
 const parseMap = (json) => {
   try { const v = JSON.parse(json); return v && typeof v === "object" && !Array.isArray(v) ? v : null; } catch { return null; }
 };
@@ -730,9 +733,28 @@ function stampChanges(next, before) {
          device saved last. The whole-key stamp stays for devices that
          know nothing of parts. */
       const av = parseMap(after[k]), bv = parseMap(before[field][k]);
+      /* The stamps as they were before this write, for the backfill
+         below. */
+      const was = next[tsField] && typeof next[tsField] === "object" ? next[tsField] : {};
       if (av || bv) {
         for (const sub of new Set([...Object.keys(av || {}), ...Object.keys(bv || {})])) {
-          if (JSON.stringify((av || {})[sub]) !== JSON.stringify((bv || {})[sub])) ts[k + "." + sub] = now;
+          const sa = (av || {})[sub], sb = (bv || {})[sub];
+          if (JSON.stringify(sa) !== JSON.stringify(sb)) ts[k + "." + sub] = now;
+          /* Your quarters (engine/pref-depth.js, release 248): a stamp
+             for each place and each step too, so a thing placed on the
+             phone and another on the desktop both stay. A place set
+             before these stamps existed is given the time its map last
+             changed, before this write moves that time on; otherwise
+             it would look as new as this change. */
+          if (field !== "preferences" || !DEEP_PREFERENCES.includes(k)) continue;
+          const ma = isPlainMap(sa) ? sa : null, mb = isPlainMap(sb) ? sb : null;
+          if (!ma && !mb) continue;
+          const old = str0(was[k + "." + sub]) || str0(was[k]);
+          for (const leaf of new Set([...Object.keys(ma || {}), ...Object.keys(mb || {})])) {
+            const p = k + "." + sub + "." + leaf;
+            if (JSON.stringify((ma || {})[leaf]) !== JSON.stringify((mb || {})[leaf])) ts[p] = now;
+            else if (!str0(was[p]) && old && mb && leaf in mb) ts[p] = old;
+          }
         }
       }
     }

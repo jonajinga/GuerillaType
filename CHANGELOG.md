@@ -17,6 +17,35 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 248: Your quarters and your day on every device (2026-11-30)
+
+The owner's report of November 30, 2026, 09:13, on the phone: the results card said "Under a minute today" after several minutes on the desktop, and the quarters, inside and outside, showed a bare hut while the desktop held a wind chime, a hanging plant, a lantern, a library ladder, a tin mug, a stove, a parrot perch and a roof birdhouse.
+
+What was wrong:
+- The phone's copy had not caught up. `typedTodayText` reads `profile.daily`, which already adds up every device once a pull lands (merge.js, daily, a sum); its "on this device" comment was out of date. The phone was behind for two reasons. First, a page load or a return to the page looked at the account only when the last look was over five minutes old (engine.js `STALE_MS`). Second, a hidden or closing tab sent a profile only when its body fit in a keepalive request (60 KB), so a large profile's changes waited for that device's next page.
+- Quarters places merged as one map. The stamps went one level down (`quarters.places`), so a placement or a clear on one device while the devices were apart replaced the whole arrangement of the other, on every device.
+- A map taken whole in `lwwFields` kept only the whole value's stamp and dropped its parts' stamps.
+- The Worker is not involved. It stores each blob as opaque bytes (8 MB a blob, 32 MB an account), with no schema and no trimming.
+
+What changed:
+- engine.js: every page load looks at the account (1.2 s after load, as before), and coming back to a page looks once the last look is 10 s old (`LOOK_AGAIN_MS`). A look that finds nothing new is one `GET /sync?rev=` answered "unchanged". `flushOnHide` sends a body over 60 KB as an ordinary request: a tab that is only hidden finishes it, a closing tab drops it, and the profile stays queued as before.
+- engine.js `pushOnce`: the first page of release 248 on each device queues every profile of the signed-in account for one upload (`tt:sync-pushed-248`, per account). The owner's desktop arrangement reaches the account the next time a page is opened on the desktop. The phone then brings it in on its next page load. Nothing is asked of the owner.
+- Quarters settle part by part (engine/pref-depth.js `DEEP_PREFERENCES`; merge.js `mergeDeep`):
+  - Each place (`quarters.places.<place>`) and each step's style (`quarters.style.<step>`) goes to its last writer; the kind goes to its own last writer (`quarters.kind`).
+  - A cleared place keeps its stamp, so the clear travels.
+  - A part with no stamp of its own is as old as its map when it holds something, and has never been set when it holds nothing. So a device from before these stamps can never empty a place another device filled.
+  - Ties go to the part that holds something, then to the value that sorts first.
+  - The stamps used are written back, so devices that have seen each other agree.
+  - Things bought and steps built stay a union (depot record, `mergeDepot`).
+- profiles.js `stampChanges` stamps each place and each step for quarters. A place left alone, set before these stamps existed, gets the time its map last changed, taken before this write moves that time on.
+- `lwwFields` keeps a map's part stamps when it takes the map whole.
+- The results card's "today" line is refreshed when a pull lands (practice-boot.js, `gt:synced`).
+
+Tests:
+- check-sync-engine K (a desktop and a phone through the real engine): eight things placed on the desktop and a shelf on the phone, apart, are all kept on both; a place cleared on the phone travels; a style on one step travels with every place intact; a page opened soon after its last look still pulls; today's time is the sum of both devices; a profile over 60 KB is sent when the tab is hidden; release 248 queues every profile once, and only once; the backfill stamp.
+- check-sync-merge has six tests for the quarters rules, with 200 random three-device histories for the three laws.
+- Every check above fails on main, except the time sum and the "only once" check.
+- check-sync-e2e Q holds the same in two real browsers against the Worker: Your quarters lists all six things on both, the phone's typing page brings the laptop's newest run unasked, and the card's line agrees.
 ## Release 245: Data integrity (2026-11-30)
 
 The client half of the data audit of November 30, 2026 (round 2, F4 to F6, F8 to F11 and F14). The server and fairness findings (F1 to F3, F7, F12 and F13) are release 246.

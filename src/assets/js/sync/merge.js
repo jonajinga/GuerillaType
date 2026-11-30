@@ -62,6 +62,7 @@ import { upgradeCollection } from "../engine/collection-items.js";
 import { mergeLetters } from "../engine/letters.js";
 import { mergeDepot, emptyDepot, KITS_MAX } from "../engine/depot.js";
 import { GAME_FIELDS } from "../engine/missions.js";
+import { DEEP_PREFERENCES } from "../engine/pref-depth.js";
 import { capWorks, mergePast, isWorkKey, parseChapterKey } from "../engine/work-stats.js";
 import { KEYED_LISTS, listOf, wholeOf, mergeKeyedList } from "../engine/keyed-lists.js";
 import { countsAsRun } from "../engine/run-counts.js";
@@ -348,8 +349,9 @@ export const unionSet = (a, b) => [...new Set([...arr(a), ...arr(b)])];
 /* `ts` maps field -> ISO time it was last changed. A field with no time
    on either side keeps the local value: with nothing to go on, the device
    the person is sitting at is the better guess. `skip` lists fields that
-   never leave the device. Returns the values and the times together. */
-export function lwwFields(a, b, tsA, tsB, skip = []) {
+   never leave the device. `deep` lists maps of maps settled two levels
+   down (mergeDeep below). Returns the values and the times together. */
+export function lwwFields(a, b, tsA, tsB, skip = [], deep = []) {
   const out = { ...obj(a) };
   const ts = { ...obj(tsA) };
   for (const k of keysOf(a, b)) {
@@ -363,6 +365,10 @@ export function lwwFields(a, b, tsA, tsB, skip = []) {
        stamps is read. */
     const va = obj(a)[k], vb = obj(b)[k];
     const isMap = (v) => v && typeof v === "object" && !Array.isArray(v);
+    if (deep.includes(k) && (inA || inB) && (isMap(va) || !inA) && (isMap(vb) || !inB)) {
+      out[k] = mergeDeep(k, va, vb, tsA, tsB, ts);
+      continue;
+    }
     const hasParts = (t) => Object.keys(obj(t)).some((x) => x.startsWith(k + "."));
     if (inA && inB && isMap(va) && isMap(vb) && (hasParts(tsA) || hasParts(tsB))) {
       const merged = { ...va };
@@ -385,9 +391,78 @@ export function lwwFields(a, b, tsA, tsB, skip = []) {
     if (inB && (tb > ta || (!inA && tb >= ta))) {
       out[k] = b[k];
       if (tb) ts[k] = tb;
+      /* The value is B's, so its parts' times are B's too (release 248).
+         Kept only the whole value's time, a device that took a map this
+         way uploaded it with no part times, and the next part changed
+         elsewhere was weighed against the whole map instead. */
+      for (const x of Object.keys(ts)) if (x.startsWith(k + ".")) delete ts[x];
+      for (const [x, t] of Object.entries(obj(tsB))) if (x.startsWith(k + ".") && str(t)) ts[x] = str(t);
     }
   }
   return { values: out, ts };
+}
+
+/* Your quarters (engine/pref-depth.js, release 248): settled place by
+   place and step by step, not as one map. Each part, and each part of a
+   part ("quarters.places.desk", "quarters.style.2", "quarters.kind"),
+   goes to whichever device changed it last, so a lantern hung on the
+   desktop and a rug laid on the phone, while the two were apart, both
+   stay. A place that was cleared carries the time it was cleared, so
+   the clearing travels too.
+
+   A part with no time of its own is as old as the map it sits in when
+   it holds something, and has never been set when it holds nothing.
+   That is how a device from before these times is read: a place it
+   left empty is not a clearing, so it cannot empty a place another
+   device filled. Every time used is written back, so devices that have
+   seen each other end with the same times. Between equal times a part
+   that holds something beats one that does not, and between two values
+   the one that sorts first, so the order blobs arrive in never matters. */
+const later2 = (x, y) => (x >= y ? x : y);
+function choosePart(inA, va, ta, inB, vb, tb) {
+  if (ta !== tb) return ta > tb ? { has: inA, v: va } : { has: inB, v: vb };
+  if (inA && inB) return JSON.stringify(va) <= JSON.stringify(vb) ? { has: true, v: va } : { has: true, v: vb };
+  if (inA) return { has: true, v: va };
+  if (inB) return { has: true, v: vb };
+  return { has: false };
+}
+export function mergeDeep(k, va, vb, tsA, tsB, ts) {
+  const isMap = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  const A = isMap(va) ? va : {}, B = isMap(vb) ? vb : {};
+  const SA = obj(tsA), SB = obj(tsB);
+  const ta = str(SA[k]), tb = str(SB[k]);
+  const out = {};
+  for (const sub of keysOf(A, B)) {
+    const p1 = k + "." + sub;
+    const sa = sub in A, sb = sub in B;
+    const ea = str(SA[p1]), eb = str(SB[p1]);
+    const fa = ea || (sa ? ta : ""), fb = eb || (sb ? tb : "");
+    const deep = (isMap(A[sub]) || !sa) && (isMap(B[sub]) || !sb);
+    if (deep) {
+      const la = isMap(A[sub]) ? A[sub] : {}, lb = isMap(B[sub]) ? B[sub] : {};
+      const m = {};
+      for (const leaf of keysOf(la, lb)) {
+        const p2 = p1 + "." + leaf;
+        const xa = leaf in la, xb = leaf in lb;
+        const ga = str(SA[p2]) || (xa ? fa : ""), gb = str(SB[p2]) || (xb ? fb : "");
+        const pick = choosePart(xa, la[leaf], ga, xb, lb[leaf], gb);
+        if (pick.has) m[leaf] = pick.v;
+        const t = later2(ga, gb);
+        if (t) ts[p2] = t; else delete ts[p2];
+      }
+      out[sub] = m;
+      const t = later2(fa, fb);
+      if (t) ts[p1] = t;
+    } else {
+      const pick = choosePart(sa, A[sub], fa, sb, B[sub], fb);
+      if (pick.has) out[sub] = pick.v;
+      const t = later2(fa, fb);
+      if (t) ts[p1] = t;
+    }
+  }
+  const t = later2(ta, tb);
+  if (t) ts[k] = t;
+  return out;
 }
 
 /* ---------------- resets ---------------- */
@@ -991,7 +1066,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   let collections = arr(L.collections), collectionsAt = str(L.collectionsAt);
   for (const r of remotes) {
     settings = lwwFields(settings.values, r.settings, settings.ts, r.settingsAt, DEVICE_SETTINGS);
-    prefs = lwwFields(prefs.values, r.preferences, prefs.ts, r.preferencesAt, DEVICE_PREFERENCES);
+    prefs = lwwFields(prefs.values, r.preferences, prefs.ts, r.preferencesAt, DEVICE_PREFERENCES, DEEP_PREFERENCES);
     if (str(r.nameAt) > nameAt && typeof r.name === "string" && r.name) { name = r.name; nameAt = str(r.nameAt); }
     // A collection is one small list; the whole list goes to
     // whoever changed it last, which is also how a deleted collection

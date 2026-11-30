@@ -12,7 +12,9 @@
    the profile through sync as the Depot's do (a union, engine/depot.js
    mergeDepot), and the Depot's ledger counts their price (spentOf below,
    always from these tables, never from the profile). Where things stand
-   is a preference, synced with a time like the outfit.
+   is a preference, synced place by place and step by step, each with
+   its own time (engine/pref-depth.js; sync/merge.js mergeDeep, release
+   248), so things placed on two devices while apart all stay.
 
    The steps (decision 2): coins and practice together, so coins alone
    cannot rush one. Days and hours are the site's own achievements, which

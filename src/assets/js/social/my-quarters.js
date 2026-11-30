@@ -3,8 +3,9 @@
    the gear, and where things stand in preferences.quarters. Without
    accounts that is all of it, on this device and backed up with the
    profile; with accounts both reach your other devices with the profile
-   (sync/merge.js: the depot record as a union, a preference with its
-   time). Like your picture, neither is a setting: Reset leaves them
+   (sync/merge.js: the depot record as a union; where things stand
+   place by place and step by step, each with its own time, mergeDeep,
+   since release 248). Like your picture, neither is a setting: Reset leaves them
    (profiles.js KEEP_ON_RESET). */
 
 import { getActive, updateActive } from "../profiles.js";

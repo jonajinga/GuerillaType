@@ -63,9 +63,12 @@ export function dayTotals(profile, day) {
   };
 }
 
-/* Time typed today on this device, for the line under a run's time on
-   the results card (release 91, board post 5): the tests' time only,
-   as Stats counts time, so the two agree; games are left out.
+/* Time typed today, for the line under a run's time on the results
+   card (release 91, board post 5): the tests' time only, as Stats counts
+   time, so the two agree; games are left out. It reads the profile's
+   day, which with accounts is the sum over every device in the account
+   once a pull has brought theirs (sync/merge.js, daily), so the phone
+   counts the desktop's typing too (release 248).
      "18 min today"   "1 h 5 min today"   "Under a minute today"
    Empty when today holds nothing. */
 export function typedTodayText(profile, day) {

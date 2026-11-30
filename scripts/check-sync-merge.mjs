@@ -1078,3 +1078,86 @@ test("M9 a backup imported after an un-favourite does not bring the favourite ba
   assert.ok(!("favorites" in merged) || merged.favorites.length === 0, "the favourite stays off");
   assert.equal(merged.presets.B.deleted, true, "and the deleted preset stays deleted");
 });
+
+/* ---------------- your quarters, place by place (release 248) ---------------- */
+
+const at = (m) => `2026-11-29T10:${String(m).padStart(2, "0")}:00.000Z`;
+const Qprefs = (q, ts) => ({ preferences: { quarters: q }, preferencesAt: ts });
+
+test("248 quarters: a thing placed on each device while apart stays on both", () => {
+  const a = device("devA"), b = device("devB");
+  Object.assign(a.p, Qprefs({ places: { desk: "desk-mug", light: "light-lantern" } },
+    { quarters: at(5), "quarters.places": at(5), "quarters.places.desk": at(1), "quarters.places.light": at(5) }));
+  Object.assign(b.p, Qprefs({ places: { shelf: "shelf-crate" } },
+    { quarters: at(9), "quarters.places": at(9), "quarters.places.shelf": at(9) }));
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  for (const d of [a, b]) eq(d.p.preferences.quarters.places, { desk: "desk-mug", light: "light-lantern", shelf: "shelf-crate" }, d.id);
+  eq(comparable(a.p).preferencesAt, comparable(b.p).preferencesAt, "and the two agree on every time");
+});
+
+test("248 quarters: a place cleared later travels; one cleared earlier does not win", () => {
+  const a = device("devA"), b = device("devB");
+  Object.assign(a.p, Qprefs({ places: { roof: "roof-birdhouse", desk: "desk-mug" } },
+    { quarters: at(3), "quarters.places": at(3), "quarters.places.roof": at(2), "quarters.places.desk": at(3) }));
+  Object.assign(b.p, Qprefs({ places: {} },
+    { quarters: at(7), "quarters.places": at(7), "quarters.places.roof": at(7), "quarters.places.desk": at(1) }));
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  for (const d of [a, b]) eq(d.p.preferences.quarters.places, { desk: "desk-mug" }, d.id);
+});
+
+test("248 quarters: a device from before the place times cannot empty places it never filled", () => {
+  const a = device("devA"), old = device("devOld");
+  Object.assign(a.p, Qprefs({ places: { desk: "desk-mug", wall: "wall-fern" } },
+    { quarters: at(4), "quarters.places": at(4), "quarters.places.desk": at(4), "quarters.places.wall": at(4) }));
+  // An older build: the map's times only, a later one, and an empty map.
+  Object.assign(old.p, Qprefs({ places: {}, kind: "field" }, { quarters: at(8), "quarters.places": at(8), "quarters.kind": at(8) }));
+  catchUp(a, [upload(old)]);
+  eq(a.p.preferences.quarters.places, { desk: "desk-mug", wall: "wall-fern" });
+  assert.equal(a.p.preferences.quarters.kind, "field", "and its kind, the later choice, is kept");
+});
+
+test("248 quarters: the style of each step is its own; a kind is settled on its own", () => {
+  const a = device("devA"), b = device("devB");
+  Object.assign(a.p, Qprefs({ style: { 2: "style-a" }, kind: "field" }, { quarters: at(2), "quarters.style": at(2), "quarters.style.2": at(2), "quarters.kind": at(1) }));
+  Object.assign(b.p, Qprefs({ style: { 3: "style-b" }, kind: "sub" }, { quarters: at(6), "quarters.style": at(6), "quarters.style.3": at(6), "quarters.kind": at(6) }));
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  for (const d of [a, b]) { eq(d.p.preferences.quarters.style, { 2: "style-a", 3: "style-b" }, d.id); assert.equal(d.p.preferences.quarters.kind, "sub", d.id); }
+});
+
+test("248 a map taken whole keeps its parts' times", () => {
+  const r = lwwFields({}, { autoAdvance: { book: true } }, {}, { autoAdvance: at(3), "autoAdvance.book": at(3) });
+  assert.equal(r.ts["autoAdvance.book"], at(3));
+});
+
+test("248 quarters: the fold is idempotent, commutative and convergent over random histories", () => {
+  let seed = 7; const rnd = (n) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; };
+  const PL = ["desk", "wall", "roof", "shelf"], TH = { desk: ["desk-mug", "desk-fan"], wall: ["wall-fern", "wall-map"], roof: ["roof-birdhouse", "roof-vane"], shelf: ["shelf-crate", "shelf-bamboo"] };
+  for (let trial = 0; trial < 200; trial++) {
+    const devs = ["d1", "d2", "d3"].map((id) => device(id));
+    for (const d of devs) {
+      const places = {}, ts = {};
+      const whole = at(rnd(50));
+      ts.quarters = whole;
+      if (rnd(2)) ts["quarters.places"] = whole;
+      for (const pl of PL) {
+        const r = rnd(4);
+        if (r === 0) continue;
+        if (r === 1) { if (rnd(2)) ts[`quarters.places.${pl}`] = at(rnd(50)); continue; }
+        places[pl] = TH[pl][rnd(2)];
+        if (rnd(3)) ts[`quarters.places.${pl}`] = at(rnd(50));
+      }
+      Object.assign(d.p, Qprefs({ places }, ts));
+    }
+    const blobs = devs.map(upload);
+    const x = clone(devs[0]); catchUp(x, [blobs[1], blobs[2]]);
+    const y = clone(devs[0]); catchUp(y, [blobs[2], blobs[1]]);
+    eq(x.p.preferences.quarters, y.p.preferences.quarters, "commutative " + trial);
+    const z = clone(x); catchUp(z, [blobs[1], blobs[2]]);
+    eq(z.p.preferences.quarters, x.p.preferences.quarters, "idempotent " + trial);
+    for (const d of devs) catchUp(d, blobs.filter((b) => b.deviceId !== d.id));
+    const again = devs.map(upload);
+    for (const d of devs) catchUp(d, again.filter((b) => b.deviceId !== d.id));
+    eq(devs[1].p.preferences.quarters, devs[0].p.preferences.quarters, "convergent " + trial);
+    eq(devs[2].p.preferences.quarters, devs[0].p.preferences.quarters, "convergent " + trial);
+  }
+});
