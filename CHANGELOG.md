@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 233: Next word goes on through the dictionary (2026-11-30)
+
+The owner, November 30, 2026: Next word after a word typed from the dictionary page went to a random word; it should go to the next word listed there, while Dictionary mode from the Mode list stays random.
+
+- Next word (practice-boot.js, `nextAction`): a run with `from=dictionary` and a `wid` looks up the entry after it while the run goes on (`dictionaryAfter`), from the A to Z files the page reads (`/data/dictionary/az/<letter>.json`, each letter's ids in order), on into the next letter at a letter's end and past X, which has no file. The link keeps `wid=<next>&from=dictionary`, so the chain and the way back go on. Its description names the word: "Type the next word in the dictionary, lucid."
+- The view: Type on the page adds `&view=fav`, `typed` or `todo` when Show is Favorites, Typed or Not yet (pages/dictionary-page.js), and Next word walks that list, read from the profile when the run starts. The Find a word search only moves the page, so it has no view to carry.
+- After the last entry (in the view), the card offers Back to the dictionary, at that entry, instead of wrapping around. Until the order loads, or if it does not, Next word draws a word at random as before.
+- Moving on by itself (auto-advance) goes to the same next entry; after the last it stops on the card. A restart keeps `wid`, so it retypes the same word, as it did already.
+- Without `from=dictionary`, Dictionary mode is unchanged: random, by length.
+- The guide's Dictionary paragraph says both.
+- Gates: check-dictionary-page K (Next word goes to the next entry and keeps from=dictionary, crosses a letter's end, keeps to Favorites, the last entry leads back, restart retypes the word, and without from it stays random).
 ## Release 226: Quieter More modes (2026-11-30)
 
 The quiet pass (plans/quiet.md; the owner, November 30, 2026: "Yes to the every mode recommendation"). More modes (/modes/) was the one list page still showing a line under each row and a line under its title; the rows' lines move into one i box, as Settings' did in release 222, and the title's line goes.

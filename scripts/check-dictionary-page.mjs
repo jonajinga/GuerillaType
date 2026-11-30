@@ -33,6 +33,12 @@
         scrolls with its pages laid out only near the screen.
      I. Keyboard and screen reader names: the search, Show, the index,
         the star (pressed or not, for its word) and Type (for its word).
+     K. Next word from a word typed on the page (release 233): the
+        next entry in order, with from=dictionary kept; on past a
+        letter's end (W into Y, past X); in the view Type carried
+        (Favorites); after the last entry, Back to the dictionary; a
+        restart retypes the same word; without from, Next word stays
+        random.
      J. No console error.
 
    Usage: npm run build, then
@@ -43,6 +49,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DICTIONARY_SHARDS, dictionaryLine } from "../src/assets/js/engine/dictionary.js";
+import { keyFor } from "../src/assets/js/engine/plain-keys.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = path.join(ROOT, "_site");
@@ -393,6 +400,81 @@ for (const [W, H] of SIZES) {
   await p.keyboard.press("Tab");
   chk(await p.evaluate(() => document.activeElement.matches(".dict-row [data-fav]")), "I. Tab goes on to the entry's star");
 
+  await ctx.close();
+}
+
+console.log("\nK. Next word from the dictionary page");
+{
+  const idsOf = (l) => JSON.parse(fs.readFileSync(path.join(AZ, `${l}.json`), "utf8"));
+  const entryOf = (id) => { for (let n = 0; n < letters[id[0]].pages; n++) { const e = az(id[0], n).find((x) => x.id === id); if (e) return e; } return null; };
+  const typeUrl = (id, view) => `/practice/?mode=dictionary&wid=${id}&from=dictionary${view ? `&view=${view}` : ""}`;
+  const { ctx, p } = await open(1440, 900);
+  const ready = () => p.waitForFunction(() => window.__tt && window.__tt.target && document.querySelector("#tt-text .tt-char"), null, { timeout: 30000 });
+  const targetOf = () => p.evaluate(() => { const t = window.__tt.target; return Array.isArray(t) ? t.join(" ") : String(t); });
+  const nextOf = () => p.evaluate(() => {
+    const x = [...document.querySelectorAll("#tt-results a, #tt-results button")].find((y) => /^\s*(Next word|Back to the dictionary)/.test(y.textContent));
+    return x ? { label: x.querySelector(".results__btn-label").textContent.trim(), href: x.getAttribute("href") || "" } : null;
+  });
+  /* Open the word as Type does, type it to its end, and read the card's
+     first action. */
+  async function typeIt(url) {
+    await p.goto(B + url, { waitUntil: "load" });
+    await ready();
+    const text = await targetOf();
+    /* The order loads while the run goes on. */
+    await p.waitForFunction(() => !window.__azNow, null, { timeout: 10000 }).catch(() => {});
+    await p.click("#tt-text").catch(() => {});
+    await p.keyboard.type([...text].map((c) => keyFor(c, true)).join(""), { delay: 12 });
+    await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 60000 });
+    await p.waitForTimeout(500);
+    return { text, next: await nextOf() };
+  }
+  const l = idsOf("l");
+  const mid = l[Math.floor(l.length / 2)];
+  let r = await typeIt(typeUrl(mid));
+  chk(r.text === dictionaryLine(entryOf(mid)), "K. a word typed from the page is that word", r.text.slice(0, 60));
+  chk(r.next && r.next.label === "Next word" && r.next.href === typeUrl(l[l.indexOf(mid) + 1]), "K. Next word goes to the next entry in order, and keeps from=dictionary", JSON.stringify({ want: typeUrl(l[l.indexOf(mid) + 1]), got: r.next }));
+  if (r.next && r.next.href) {
+    await Promise.all([p.waitForNavigation({ waitUntil: "load" }), p.click("#tt-results a[href^='/practice/']")]);
+    await ready();
+    const after = await p.evaluate(() => ({ back: (document.querySelector("#tt-back-link:not([hidden]) .tt-back-link__label") || {}).textContent || "", href: document.getElementById("tt-back-link").getAttribute("href") }));
+    chk((await targetOf()) === dictionaryLine(entryOf(l[l.indexOf(mid) + 1])) && after.back === "Back to the dictionary" && after.href === `/library/dictionary/#${l[l.indexOf(mid) + 1]}`, "K. it types that entry, and its way back is to that entry", JSON.stringify(after));
+    /* A restart types the same word again. */
+    const before = await targetOf();
+    await p.evaluate(() => window.ttRestart());
+    await p.waitForTimeout(800);
+    await ready();
+    chk((await targetOf()) === before && new globalThis.URL(p.url()).searchParams.get("wid") === l[l.indexOf(mid) + 1], "K. a restart types the same word again", (await targetOf()).slice(0, 60));
+  }
+  /* The end of W goes on into Y: X has no entries. */
+  const w = idsOf("w");
+  r = await typeIt(typeUrl(w[w.length - 1]));
+  chk(r.next && r.next.label === "Next word" && r.next.href === typeUrl(firstOf("y")), "K. at a letter's end, Next word goes on to the next letter's first entry", JSON.stringify(r.next));
+  /* The last entry of all leads back to it. */
+  const z = idsOf("z");
+  r = await typeIt(typeUrl(z[z.length - 1]));
+  chk(r.next && r.next.label === "Back to the dictionary" && r.next.href === `/library/dictionary/#${z[z.length - 1]}`, "K. after the last entry, the card offers Back to the dictionary, not a wrap", JSON.stringify(r.next));
+  /* Favorites: Type carries the view, and Next word keeps to it. */
+  const favs = [l[3], idsOf("m")[5], idsOf("p")[7]];
+  await p.goto(URL, { waitUntil: "load" });
+  await settle(p);
+  await p.evaluate(async (ids) => { const m = await import("/assets/js/personal.js"); for (const id of ids) m.setItemFavorite("dictionary", id, true); }, favs);
+  await p.reload({ waitUntil: "load" });
+  await settle(p);
+  await p.selectOption("#dict-show", "fav");
+  await settle(p);
+  const href = await p.evaluate((id) => { const a = document.querySelector(`#e-${id} .lib-item__type`); a.addEventListener("click", (e) => e.preventDefault(), { once: true }); a.click(); return a.getAttribute("href"); }, favs[0]);
+  chk(href === typeUrl(favs[0], "fav"), "K. Type from Favorites carries the view", href);
+  r = await typeIt(typeUrl(favs[0], "fav"));
+  chk(r.next && r.next.href === typeUrl(favs[1], "fav"), "K. in Favorites, Next word goes to the next favorite, across letters", JSON.stringify({ want: typeUrl(favs[1], "fav"), got: r.next }));
+  r = await typeIt(typeUrl(favs[2], "fav"));
+  chk(r.next && r.next.label === "Back to the dictionary", "K. after the last favorite, the way back", JSON.stringify(r.next));
+  /* Without from, Dictionary mode stays random. */
+  r = await typeIt(`/practice/?mode=dictionary&wid=${mid}`);
+  chk(r.next && r.next.label === "Next word" && r.next.href === "/practice/?mode=dictionary&dictionary=medium", "K. a word opened without from: Next word draws at random, as before", JSON.stringify(r.next));
+  r = await typeIt("/practice/?mode=dictionary&dictionary=short");
+  const fresh = await p.evaluate(() => { const x = [...document.querySelectorAll("#tt-results button")].find((y) => /^\s*Next word/.test(y.textContent)); return x ? x.getAttribute("onclick") || "" : ""; });
+  chk(/ttRestart/.test(fresh), "K. Dictionary mode from the Mode list: Next word draws another at random", fresh);
   await ctx.close();
 }
 
