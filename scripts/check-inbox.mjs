@@ -470,8 +470,16 @@ try {
   chk(rowsB.some((r) => r.kind === "reaction" && r.text === `${a.handle}: Nice run.`), "B's inbox shows A's reaction", JSON.stringify(rowsB));
 
   console.log("\n## D. A duel");
-  await pA.goto(B + "/you/friends/people/", { waitUntil: "load" });
-  await pA.waitForSelector(`#friends-following .friends__row[data-handle="${b.handle}"] [data-action="more"]`, { timeout: 15000 });
+  /* A has sent the Worker more than its 60 social requests a minute by
+     now (SOCIAL_LIMIT; since release 246 a quote shown signed in asks
+     for a ticket too), so a 429 here is the limit working: wait it out. */
+  for (let i = 0; i < 2; i++) {
+    await pA.goto(B + "/you/friends/people/", { waitUntil: "load" });
+    const ok = await pA.waitForSelector(`#friends-following .friends__row[data-handle="${b.handle}"] [data-action="more"]`, { timeout: 15000 }).then(() => true, () => false);
+    if (ok) break;
+    if (i === 0 && /could not be listed/.test(await pA.textContent("#friends-status").catch(() => ""))) { await pA.waitForTimeout(61000); continue; }
+    throw new Error("A's friends list did not show B");
+  }
   await pA.click(`#friends-following .friends__row[data-handle="${b.handle}"] [data-action="more"]`);
   await pA.waitForSelector("#friends-more[open]");
   chk(await pA.isVisible('#friends-more [data-action="duel"]'), "Duel is in a friend's sheet, above Block");
@@ -488,8 +496,16 @@ try {
   await pA.waitForFunction(() => /duels turned off/.test(document.getElementById("friends-status").textContent), null, { timeout: 10000 });
   chk(true, "with B's Duels off, A is told");
   await setSwitch(pB, "inbox-duels", true);
-  await pA.goto(B + "/you/friends/people/", { waitUntil: "load" });
-  await pA.waitForSelector(`#friends-following .friends__row[data-handle="${b.handle}"] [data-action="more"]`, { timeout: 15000 });
+  /* A has sent the Worker more than its 60 social requests a minute by
+     now (SOCIAL_LIMIT; since release 246 a quote shown signed in asks
+     for a ticket too), so a 429 here is the limit working: wait it out. */
+  for (let i = 0; i < 2; i++) {
+    await pA.goto(B + "/you/friends/people/", { waitUntil: "load" });
+    const ok = await pA.waitForSelector(`#friends-following .friends__row[data-handle="${b.handle}"] [data-action="more"]`, { timeout: 15000 }).then(() => true, () => false);
+    if (ok) break;
+    if (i === 0 && /could not be listed/.test(await pA.textContent("#friends-status").catch(() => ""))) { await pA.waitForTimeout(61000); continue; }
+    throw new Error("A's friends list did not show B");
+  }
   await pA.click(`#friends-following .friends__row[data-handle="${b.handle}"] [data-action="more"]`);
   await pA.click('#friends-more [data-action="duel"]');
   await pA.waitForSelector("#duel-new[open]");
@@ -517,7 +533,7 @@ try {
   await pB.waitForFunction((want) => [...document.querySelectorAll("#tt-text .tt-char")].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("") === want, duelText, { timeout: 10000 }).catch(() => {});
   chk((await surfaceText(pB)) === duelText, "B types the same text");
   await pB.click(".tt-stage").catch(() => {});
-  for (const ch of duelText) await pB.keyboard.type(ch, { delay: 120 + Math.floor(Math.random() * 60) });
+  for (const ch of duelText) await pB.keyboard.type(ch, { delay: 70 + Math.floor(Math.random() * 180) });
   await pB.waitForFunction(() => /^Sent\. You typed /.test((document.getElementById("tt-duel-verdict") || {}).textContent || ""), null, { timeout: 15000 });
   chk(true, "B's card shows the result");
   await pB.evaluate(() => document.getElementById("tt-duel-result").scrollIntoView({ block: "start" }));
