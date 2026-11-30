@@ -118,15 +118,18 @@ console.log("\n## C. The account service");
   const svc = read("workers/api/src/social/shared-boss.ts");
   const lb = read("workers/api/src/lb/routes.ts");
   const sub = lb.slice(lb.indexOf("export async function submit"), lb.indexOf("async function rankOf"));
-  chk(/if \(!quoteRun\) await recordBossDamage\(env, user\.id, v\.correctChars, now\);/.test(sub) && sub.indexOf("recordBossDamage") > sub.indexOf("return refuse(\"too_quick\""),
-    "a ranked run does damage only once every refusal is past, from the Worker's own replay, and never from a quote's own board");
+const applyFn = lb.slice(lb.indexOf("export async function applyRun"), lb.indexOf("async function rankOf"));
+  const subOnly = sub.slice(0, sub.indexOf("export interface AcceptedRun"));
+  const afterRefusals = (s) => { const at = s.indexOf("await applyRun(env, user.id, run,"); return at > s.indexOf('return refuse("too_quick"') && at > s.indexOf('return refuse("copied"') && at > s.indexOf('return refuse("mismatch"') && /if \(v\.flags\.length\) return refuse/.test(s) && /correct: v\.correctChars/.test(s); };
+  chk(afterRefusals(subOnly) && applyFn.includes("await recordBossDamage(env, userId, r.correct, now);") && !/quoteRun/.test(applyFn),
+    "a ranked run does damage only once every refusal is past, from the Worker's own replay; since release 246 a quote's own board takes a ticket and counts once, so its run does damage too");
   const duels = read("workers/api/src/social/duels.ts");
   const duelRun = duels.slice(duels.indexOf("export async function run"));
   chk(duelRun.indexOf("await recordBossDamage(env, user.id, correctChars);") > duelRun.indexOf('throw new HttpError(409, "typed"'), "a duel's run does damage once it is accepted");
   const races = read("workers/api/src/social/group-races.ts");
   const raceRun = races.slice(races.indexOf("export async function run"));
   chk(raceRun.indexOf("await recordBossDamage(env, user.id, correctChars);") > raceRun.indexOf('throw new HttpError(409, "typed"'), "a camp race's run does damage once it is accepted");
-  chk(/correctChars: v\.correctChars \}/.test(read("workers/api/src/social/replay.ts")), "the correct characters are the replay's, not the browser's");
+  chk(/correctChars: v\.correctChars[,}\s]/.test(read("workers/api/src/social/replay.ts")), "the correct characters are the replay's, not the browser's");
   const callers = ["lb/routes.ts", "social/duels.ts", "social/group-races.ts"];
   const others = ["social/groups.ts", "social/routes.ts", "social/inbox.ts", "totals/routes.ts", "sync/routes.ts", "index.ts"].filter((f) => /recordBossDamage\(/.test(read(`workers/api/src/${f}`)));
   chk(callers.every((f) => /recordBossDamage\(/.test(read(`workers/api/src/${f}`))) && !others.length, "and nothing else does damage", others.join(" "));

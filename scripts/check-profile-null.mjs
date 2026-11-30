@@ -338,6 +338,10 @@ console.log("\n## G. Census: who reads the raw storage key");
     "src/library.njk",
     /* Since 31 October: a pre-paint line for somebody with no runs. */
     "src/stats.njk",
+    /* Since release 225: the word lists' pre-paint reader opens the
+       group of the list in use. It skips a null element and null-checks
+       the profile it settles on, inside a try. */
+    "src/wordlists.njk",
   ];
   const files = execList(ROOT);
   eq(JSON.stringify(files), JSON.stringify(EXPECTED),
@@ -359,6 +363,9 @@ console.log("\n## G. Census: who reads the raw storage key");
     chk(src.includes("if(ps[i]&&ps[i].id===id)p=ps[i];p=p||ps[0]"), `${f}'s pre-paint reader skips a null element itself`);
     chk(/var b=\(p&&p\.lessonBests\)\|\|\{\}|var bp=p&&p\.bookProgress;/.test(src), "and null-checks the profile it settles on");
   }
+  const lists = readFileSync(join(ROOT, "src/wordlists.njk"), "utf8");
+  chk(lists.includes("if(ps[i]&&ps[i].id===id)p=ps[i];p=p||ps[0]"), "wordlists.njk's pre-paint reader skips a null element itself");
+  chk(lists.includes("var l=p&&p.settings&&p.settings.language;"), "and null-checks the profile it settles on");
   const nav = readFileSync(join(ROOT, "src/assets/js/nav.js"), "utf8");
   chk(nav.includes("ps.find((x) => x && x.id === id) || ps.find((x) => x && typeof x === \"object\") || null"),
     "nav.js's reader for the line beside Stats skips a null element itself");

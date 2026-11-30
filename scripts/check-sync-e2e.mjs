@@ -103,7 +103,7 @@ const WRANGLER = join(ROOT, "workers", "api", "node_modules", "wrangler", "bin",
 if (!existsSync(WRANGLER)) die("workers/api/node_modules is missing. Run: npm --prefix workers/api ci");
 const stateDir = mkdtempSync(join(tmpdir(), "gt-sync-"));
 const wr = (args) => spawnSync(process.execPath, [WRANGLER, ...args], {
-  cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" },
+  cwd: join(ROOT, "workers", "api"), encoding: "utf8", maxBuffer: 256 * 1024 * 1024, env: { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" },
 });
 const mig = wr(["d1", "migrations", "apply", "guerillatype", "--local", "--persist-to", stateDir]);
 if (mig.status !== 0) die("Could not apply the local D1 migrations:\n" + (mig.stdout || "") + (mig.stderr || ""));

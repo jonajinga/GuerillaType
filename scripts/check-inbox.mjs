@@ -186,7 +186,7 @@ if (!existsSync(WRANGLER)) die("workers/api/node_modules is missing. Run: npm --
 const stateDir = mkdtempSync(join(tmpdir(), "gt-inbox-"));
 const wrEnv = { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" };
 const mig = spawnSync(process.execPath, [WRANGLER, "d1", "migrations", "apply", "guerillatype", "--local", "--persist-to", stateDir],
-  { cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: wrEnv });
+  { cwd: join(ROOT, "workers", "api"), encoding: "utf8", maxBuffer: 256 * 1024 * 1024, env: wrEnv });
 if (mig.status !== 0) die("Could not apply the local D1 migrations:\n" + (mig.stdout || "") + (mig.stderr || ""));
 /* The owner's account, for the welcome dispatch's P.S. (W, below): one
    row made here and named by OWNER_ACCOUNT, as the secret names the
@@ -194,12 +194,12 @@ if (mig.status !== 0) die("Could not apply the local D1 migrations:\n" + (mig.st
 const OWNER_ID = "gate-owner-0000-0000-000000000001", OWNER_HANDLE = "SteadyHeron007";
 const seed = spawnSync(process.execPath, [WRANGLER, "d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--command",
   `INSERT INTO users (id, email, handle, created_at, updated_at) VALUES ('${OWNER_ID}', 'owner@example.com', '${OWNER_HANDLE}', '2026-11-01T00:00:00.000Z', '2026-11-01T00:00:00.000Z')`],
-  { cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: wrEnv });
+  { cwd: join(ROOT, "workers", "api"), encoding: "utf8", maxBuffer: 256 * 1024 * 1024, env: wrEnv });
 if (seed.status !== 0) die("Could not make the owner's account:\n" + (seed.stdout || "") + (seed.stderr || ""));
 /* The owner turns Duels on under What can reach you, as TODO.md asks. */
 const seedPrefs = spawnSync(process.execPath, [WRANGLER, "d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--command",
   `INSERT INTO inbox_prefs (user_id, race, reactions, runs, duels, at) VALUES ('${OWNER_ID}', 1, 0, 0, 1, '2026-11-01T00:00:00.000Z')`],
-  { cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: wrEnv });
+  { cwd: join(ROOT, "workers", "api"), encoding: "utf8", maxBuffer: 256 * 1024 * 1024, env: wrEnv });
 if (seedPrefs.status !== 0) die("Could not turn on the owner's Duels:\n" + (seedPrefs.stdout || "") + (seedPrefs.stderr || ""));
 let apiLog = "";
 const api = spawn(process.execPath, [

@@ -293,7 +293,7 @@ const stateDir = mkdtempSync(join(tmpdir(), "gt-messages-"));
 const wrEnv = { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" };
 const OWNER_ID = "gate-owner-account-0001";
 const OWNER_EMAIL = "desk-owner@example.com";
-const wr = (...a) => spawnSync(process.execPath, [WRANGLER, ...a], { cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: wrEnv });
+const wr = (...a) => spawnSync(process.execPath, [WRANGLER, ...a], { cwd: join(ROOT, "workers", "api"), encoding: "utf8", maxBuffer: 256 * 1024 * 1024, env: wrEnv });
 const mig = wr("d1", "migrations", "apply", "guerillatype", "--local", "--persist-to", stateDir);
 if (mig.status !== 0) die("Could not apply the local D1 migrations:\n" + (mig.stdout || "") + (mig.stderr || ""));
 /* The owner: an account made here, whose id is the Worker's OWNER_ACCOUNT.

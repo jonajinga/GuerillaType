@@ -108,7 +108,10 @@ console.log("\n## C. The account service");
   const routes = read("workers/api/src/lb/routes.ts");
   const imp = read("workers/api/src/lb/improved.ts");
   const sub = routes.slice(routes.indexOf("export async function submit"), routes.indexOf("async function rankOf"));
-  chk(/if \(v\.flags\.length\) return refuse/.test(sub) && sub.indexOf("await recordRun(env, user.id, board, computed.wpm, t.i, now)") > sub.indexOf("return refuse(\"too_quick\""),
+const applyFn = routes.slice(routes.indexOf("export async function applyRun"), routes.indexOf("async function rankOf"));
+  const subOnly = sub.slice(0, sub.indexOf("export interface AcceptedRun"));
+  const afterRefusals = (s) => { const at = s.indexOf("await applyRun(env, user.id, run,"); return at > s.indexOf('return refuse("too_quick"') && at > s.indexOf('return refuse("copied"') && at > s.indexOf('return refuse("mismatch"') && /if \(v\.flags\.length\) return refuse/.test(s) && /correct: v\.correctChars/.test(s); };
+  chk(afterRefusals(subOnly) && applyFn.includes("await recordRun(env, userId, board, computed.wpm, r.startMs, now)"),
     "a run is kept only after every refusal, with the Worker's own speed");
   chk(/export async function recordRun[\s\S]*?if \(!isImprovedBoard\(board\)/.test(imp), "and only for a board that counts");
   chk(/EXISTS \(SELECT 1 FROM lb_entries e WHERE e\.board = r\.board AND e\.period = 'all' AND e\.user_id = r\.user_id\)/.test(imp), "the board reads only people who hold an entry on it");
