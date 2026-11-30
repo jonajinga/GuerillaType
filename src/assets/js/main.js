@@ -98,8 +98,17 @@ if (document.querySelector('meta[name="gt-api"]')) {
      and the summary sent after a run, a few seconds after the last. */
   /* A family (release 70) the same way, for a member with or without an
      account (social/family-place.js). */
-  let inClass = false, inFamily = false;
-  try { inClass = !!localStorage.getItem("tt:classes"); inFamily = !!localStorage.getItem("tt:families"); } catch {}
+  /* Since release 249 the place is the open profile's (social/places.js),
+     and so reaches every device of its account; the old key of a browser
+     that has not moved its places into the profile yet still counts. */
+  const roomIn = (kind, key) => {
+    try {
+      if (localStorage.getItem(key)) return true;
+      const r = ((getActive() || {}).memberships || {})[kind];
+      return !!(r && !r.left && r.place);
+    } catch { return false; }
+  };
+  const inClass = roomIn("class", "tt:classes"), inFamily = roomIn("family", "tt:families");
   if (inClass || inFamily) {
     if (["practice", "index", "home"].includes(document.body.dataset.page)) {
       import("./social/class-work-card.js").then((m) => m.mountWorkCards()).catch(() => {});

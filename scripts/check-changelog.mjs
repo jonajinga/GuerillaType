@@ -84,7 +84,8 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    with their entries (November 30, 2026), and none is waiting. 245 (data
    integrity) and 248 (quarters and today's time on every device) were
    built beside 225 to 247, which wait; on merge, keep only those still
-   missing (November 30, 2026). */
+   missing (November 30, 2026). 249 (more of your things on every
+   device) follows 248 on its own branch. */
 const WAITING = [225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 246, 247];
 
 /* Releases that never get a public entry: 77, the owner's desk designed

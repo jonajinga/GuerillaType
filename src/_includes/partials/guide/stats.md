@@ -57,7 +57,7 @@ Every group shows, however small, so a line may come from one typist; it never n
 
 **Share my progress**, beside Print stats and under You, makes a link to a page of a few of your stats that someone else can read and nobody can change: your five weakest keys, your speed and accuracy over your last 30 runs, and the days you practiced. It shows nothing you typed, none of your own texts, and not your name. You need no account.
 
-Nothing is sent until you press **Make a link**. The link lasts 30 days; **Update with my latest stats** replaces what it shows and starts the 30 days again, and **Withdraw** deletes it at once. Each profile has one link, which you can give to as many people as you like. Only this browser can update or withdraw it. It is never listed or searched.
+Nothing is sent until you press **Make a link**. The link lasts 30 days; **Update with my latest stats** replaces what it shows and starts the 30 days again, and **Withdraw** deletes it at once. Each profile has one link, which you can give to as many people as you like. Only this browser can update or withdraw it{% if site.accounts.enabled %}, and, if you made it signed in, every other device of your account{% endif %}. It is never listed or searched.
 
 </details>
 
