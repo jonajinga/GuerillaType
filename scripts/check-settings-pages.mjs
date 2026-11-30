@@ -409,9 +409,12 @@ try {
       await p.reload({ waitUntil: "load" });
       await p.waitForTimeout(500);
       const w = await read(p);
-      const bad = w.filter((r) => r.cut || !r.oneLine || !r.beforeChevron || r.h > 48);
+      /* A long value may wrap onto a second line: text is never cut off
+         (CLAUDE.md, the owner, November 29, 2026), and since release 209
+         a long value wraps rather than being left out. */
+      const bad = w.filter((r) => r.cut || !r.beforeChevron);
       const wide = await p.evaluate(() => document.documentElement.scrollWidth);
-      chk(bad.length === 0 && wide <= width, `${width} px: with long values, none is cut, none wraps, and no row grows (${w.filter((r) => r.has && !r.shown).length} left out)`, JSON.stringify({ bad, wide, shown: w.filter((r) => r.shown).map((r) => r.text) }));
+      chk(bad.length === 0 && wide <= width, `${width} px: with long values, none is cut and the page never scrolls sideways (${w.filter((r) => r.has && !r.shown).length} left out)`, JSON.stringify({ bad, wide, shown: w.filter((r) => r.shown).map((r) => r.text) }));
     }
     const layoutRow = await p.evaluate(async () => {
       const m = await import("/assets/js/profiles.js");
