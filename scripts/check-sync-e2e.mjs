@@ -519,7 +519,9 @@ try {
     await openSettings(laptop); await syncNow(laptop);
     const roomRows = async (d) => {
       await d.page.goto(B + "/you/quarters/", { waitUntil: "load" });
-      await d.page.waitForSelector("[data-quarters-places] .glist__row");
+      /* The rows are drawn while the list view is closed, so they are
+         waited for in the page, not on the screen. */
+      await d.page.waitForSelector("[data-quarters-places] .glist__row", { state: "attached" });
       await settle(300);
       return d.page.evaluate(() => Object.fromEntries([...document.querySelectorAll(".glist__row[data-place]")].map((b) => [b.dataset.place, (b.getAttribute("aria-label") || "").toLowerCase()])));
     };

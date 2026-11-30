@@ -85,6 +85,7 @@ const browser = await chromium.launch();
 /* A run of ten words at 75 ms a key (well under the 285 wpm at which
    the engine flags a run), with one wrong key, fixed, in the second
    word, so the run has a mistake to practice. */
+let lastRun = null;
 async function typeRun(p, { url = "/practice/?mode=words&words=10", go = true, wrong = true } = {}) {
   if (go) await p.goto(B + url, { waitUntil: "networkidle" });
   await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
@@ -99,6 +100,10 @@ async function typeRun(p, { url = "/practice/?mode=words&words=10", go = true, w
   for (const c of t) if (/\S/.test(c)) tally[c] = (tally[c] || 0) + 1;
   const top = Object.entries(tally).sort((a, b) => b[1] - a[1])[0];
   const slip = top && top[1] >= 5 ? t.indexOf(top[0]) : t.indexOf(" ") + 2;
+  /* The card lists keys only once three keys have five presses or more
+     (slowKeysOfRun), so a short run may rightly list none. */
+  lastRun = { t, slip, word: t.slice(t.lastIndexOf(" ", slip) + 1).split(" ")[0],
+    keysShown: Object.values(tally).filter((n) => n >= 5).length >= 3 };
   for (let i = 0; i < t.length; i++) {
     if (wrong && i === slip) { await p.keyboard.type(t[i] === "x" ? "q" : "x", { delay: 75 }); await p.keyboard.press("Backspace"); }
     await p.keyboard.type(t[i], { delay: 75 });
@@ -181,6 +186,7 @@ for (const size of [
 
   // ── Run 1: a new profile's first run ──────────────────────────────
   await typeRun(p);
+  const firstRun = lastRun;
   const s = await firstScreen(p);
   for (const [name, b] of Object.entries(s.parts)) {
     chk(!!b && b.w > 0 && b.h > 0, `A. ${size.name}: the ${name} is drawn`, JSON.stringify(b));
@@ -327,7 +333,7 @@ for (const size of [
      Never the old "+37 XP" for showing up. */
   chk(/^(XP and level soon\. Your level on .+ shows after a few more runs of 30 seconds or more\.|No change to XP\. .+|XP [\d,]+(, (up|down) [\d,]+|, no change)?\. .*Level \d+ on .+: \d+ up to \d+ wpm.*)$/.test(det.xpText) && !/\+\d+ XP/.test(det.xpText),
     `E. ${size.name}: the XP line says what the run did to the level`, det.xpText);
-  chk(det.words === 10 && det.weak, `E. ${size.name}: each word and the keys that slowed you down`, JSON.stringify([det.words, det.weak]));
+  chk(det.words === 10 && (det.weak || !firstRun.keysShown), `E. ${size.name}: each word and the keys that slowed you down (once three keys have five presses, release 247)`, JSON.stringify([det.words, det.weak, firstRun.keysShown]));
   chk(det.tags > 0, `E. ${size.name}: the run's tags`, String(det.tags));
   chk(det.replay, `E. ${size.name}: and a replay of the run`);
   for (const a of ["View stats", "Send feedback", "Leave a review", "Practice weak keys"]) {
@@ -576,7 +582,7 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
   await setPrefs({ resultsCard: "everything" });
   const t3 = await typeRun(p);
   const ev = await shape();
-  const slipped = t3.split(" ")[1];
+  const slipped = lastRun.word;
   chk(ev.layout === "everything" && ev.title === "speed" && JSON.stringify(ev.side) === '["accuracy","time","errors"]' && JSON.stringify(ev.numbers) === '["raw","consistency"]',
     `L. ${size.name}: Everything puts errors in the top row and raw speed and consistency under it`, JSON.stringify(ev));
   chk(["numbers", "chart", "xp", "missed", "actions", "details"].every((x) => ev.parts.includes(x)), `L. ${size.name}: and shows every part`, JSON.stringify(ev.parts));

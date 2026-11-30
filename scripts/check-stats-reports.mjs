@@ -275,17 +275,20 @@ if (B) {
   chk(r.shown && r.range === "30 days" && /Fastest at 9 pm: 63 wpm\./.test(r.text) && /Day of the week/.test(r.text) && /Your speed rises through a sitting, to your third run\./.test(r.text) && r.tiny === 0 && r.sideways <= 0, "Habits: speed by hour, then by day, then through a sitting, labels 12 px or more (S4, S5)", JSON.stringify({ tiny: r.tiny, text: r.text.slice(0, 300) }));
   chk(await p.evaluate(() => document.querySelectorAll("#habits-hours-rows tr").length === 2 && document.querySelectorAll("#habits-sitting-rows tr").length === 3), "each chart is a table for a screen reader");
   await p.click("#habits .page-title__back");
+  /* Since release 242 the seed has 10 morning runs at 50 wpm and 95%, so
+     the word lists are 22 runs (12 at 60 and 66, 10 at 50): 57 wpm, and
+     95.5% accuracy shown rounded down (release 241). */
   r = await report("by-kind");
   const seg = await p.evaluate(() => [...document.querySelectorAll("#by-kind-view [data-kind-view]")].filter((b) => !b.hidden).map((b) => b.textContent.trim()).join());
-  chk(r.shown && seg === "Mode,Text" && /Word lists\s+15 runs\s+60 wpm, 96%/.test(r.text) && /Quotes\s+6 runs\s+63 wpm, 96%/.test(r.text), "By kind of typing: one choice above one list, Language and Layout hidden with one of each (S6)", seg + " / " + r.text.slice(0, 300));
+  chk(r.shown && seg === "Mode,Text" && /Word lists\s+22 runs\s+57 wpm, 95%/.test(r.text) && /Quotes\s+6 runs\s+63 wpm, 96%/.test(r.text), "By kind of typing: one choice above one list, Language and Layout hidden with one of each (S6)", seg + " / " + r.text.slice(0, 300));
   await p.click('#by-kind-view [data-kind-view="mode"]');
-  chk(/Time\s+15 runs/.test(await p.evaluate(() => document.getElementById("by-kind-list").innerText)), "Mode lists the runs by their mode");
+  chk(/Time\s+22 runs/.test(await p.evaluate(() => document.getElementById("by-kind-list").innerText)), "Mode lists the runs by their mode");
   await p.click("#by-kind .page-title__back");
   r = await report("library-stats");
   const allezPages = await p.evaluate(async () => (await (await fetch("/data/books/allez/index.json")).json()).chapters.reduce((n, c) => n + (c.pages || [0]).length, 0));
   chk(r.shown && r.range === "All time" && new RegExp(`Books typed\\s+0\\s+Pages\\s+${allezPages}\\s+Paragraphs\\s+48`).test(r.text) && /The Tyger\s+Poem · William Blake/.test(r.text) && /Allez!”\s+Story · Aleksandr I\. Kuprin/.test(r.text), "Library opens on all time, its figures with pages read from the paragraph marks, then what was typed to the end (S7, S8, S9)", allezPages + " / " + r.text.slice(0, 300));
   chk(errors.length === 0, "no error on the page", errors.join(" | "));
-  chk(seeded === 21, "the seeded profile", String(seeded));
+  chk(seeded === 28, "the seeded profile (18 evening runs and, since release 242, 10 morning ones)", String(seeded));
   await b.close();
 } else {
   console.log("\n(no BASE_URL: the browser half is skipped)");

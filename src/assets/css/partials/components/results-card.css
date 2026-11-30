@@ -471,6 +471,9 @@
   .results--run .results__actions{gap:var(--space-2) 0}
   .results--run .results__actions > .results__btn:not(.btn--primary):not([data-main]),
   .results--run .results__more-toggle{padding:.5rem .35rem;font-size:var(--fs-100)}
+  /* A short word in a narrow face still leaves a 44 px target. */
+  .results--run .results__actions > .results__btn:not(.btn--primary):not([data-main]),
+  .results--run .results__more-toggle{min-width:44px}
 }
 /* On a phone, Next test and Share are always on the screen (the owner,
    23 November 2026: "On mobile devices next test and share should always

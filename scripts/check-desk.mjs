@@ -804,7 +804,10 @@ try {
     await rv.waitForTimeout(800);
     chk(await rv.evaluate(() => document.getElementById("desk-review").hidden) && !sr.sent.includes("GET /desk/review"), "Runs to review is hidden while no run waits, and an older service's count asks nothing more");
     sr.review = [{ id: "rv1", handle: "SwiftOtter123", board: "words-50", layout: "qwerty", period: "all", wpm: 201.5, raw: 203, acc: 99.2, consistency: 80, ms: 15000, at: new Date().toISOString() }];
-    await onDesk(rv, "#today");
+    /* The same address again only moves to its hash; a reload asks the
+       count again. */
+    await rv.reload({ waitUntil: "load" });
+    await rv.waitForFunction(() => !document.getElementById("desk-cols").hidden, null, { timeout: 10000 });
     await rv.waitForFunction(() => !document.getElementById("desk-review").hidden, null, { timeout: 8000 }).catch(() => {});
     const row = await rv.evaluate(() => (document.querySelector('#desk-review-list [data-review="rv1"]') || {}).textContent || "");
     chk(/SwiftOtter123, 201\.5 wpm/.test(row) && /Watch/.test(row) && /Clear/.test(row) && /Remove/.test(row), "a run to review shows its codename and speed, with Watch, Clear and Remove", row);

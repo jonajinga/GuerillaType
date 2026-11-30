@@ -238,10 +238,13 @@ console.log("\nB. A book page: restart the paragraph, skip a paragraph and a sen
     const { analyseRun } = await import("/assets/js/engine/metrics.js");
     const e = window.__tt;
     const a = analyseRun(e.keylog, e.target, {});
-    return { a: a.correctKeys, e: e.correctChars, ka: a.totalKeys, ke: e.totalKeystrokes, skipped: a.chars.skipped, cursor: a.cursor, ec: e.cursor };
+    /* Since release 241 the engine keeps correct keys (accuracy) apart
+       from the characters that still stand credited (speed); the 12 typed
+       in the paragraph that was skipped are correct keys, not credit. */
+    return { a: a.correctKeys, e: e.correctKeys, na: a.netChars, ne: e.correctChars, ka: a.totalKeys, ke: e.totalKeystrokes, skipped: a.chars.skipped, cursor: a.cursor, ec: e.cursor };
   });
-  chk(agree.a === agree.e && agree.ka === agree.ke && agree.skipped === skippedChars && agree.cursor === agree.ec,
-    "B. the log read back agrees with the engine: keys, correct keys, skipped places, cursor", JSON.stringify(agree));
+  chk(agree.a === agree.e && agree.na === agree.ne && agree.ka === agree.ke && agree.skipped === skippedChars && agree.cursor === agree.ec,
+    "B. the log read back agrees with the engine: keys, correct keys, characters credited, skipped places, cursor", JSON.stringify(agree));
   const replay = await p.evaluate(async () => {
     const { encodeLog, decodeLog } = await import("/assets/js/share/codec.js");
     const e = window.__tt;

@@ -457,7 +457,7 @@ try {
   await pB.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
   await pB.waitForTimeout(300);
   await typeSurface(pB);
-  await pB.waitForFunction(() => /^Sent\. You /.test((document.getElementById("tt-duel-verdict") || {}).textContent || ""), null, { timeout: 15000 });
+  await pB.waitForFunction(() => /^Sent\. You /.test((document.getElementById("tt-duel-verdict") || {}).textContent || ""), null, { timeout: 15000 }).catch(() => {});
   const verdict = await pB.textContent("#tt-duel-verdict");
   chk(/^Sent\. You (beat your average by \d+%|were \d+% under your average|matched your average), and .+\. (You won\.|.+ won\.|Both of you .+\.)/.test(verdict), "B's line gives each share over its average, and who won", verdict);
   chk(/Your average is from runs I could not replay\. .+'s average is from runs I could not replay\.$/.test(verdict), "and says neither average is of replayed runs", verdict);

@@ -93,7 +93,9 @@ for (const r of recs) {
 chk(odd.length === 0, "every character in every fact can be typed with a plain key", some(odd));
 const wrongShard = recs.filter((r) => pageShard("fact", r.id) !== cardShard("fact", r.id)).map((r) => r.id);
 chk(wrongShard.length === 0 && SHORTS.fact.shards === SHARDS && SHORT_FILES.fact[1] === SHARDS && SHORT_FILES.fact[0] === SHORTS.fact.dir, "the import, the pages and the cards find a fact in the same file");
-const cardIds = [...fs.readFileSync("scripts/gen-og-images.mjs", "utf8").matchAll(/(?:FACT|SELFTALK)_CARD = "([a-z0-9-]+)"/g)].map((m) => m[1]);
+/* Since release 218 the two shared cards are listed in
+   scripts/lib/og-cards.mjs (og/facts.png and og/self-talk.png). */
+const cardIds = [...fs.readFileSync("scripts/lib/og-cards.mjs", "utf8").matchAll(/out: "og\/(?:facts|self-talk)\.png", src: "(?:ft|st):([a-z0-9-]+)"/g)].map((m) => m[1]);
 const selfTalk = JSON.parse(fs.readFileSync("scripts/lib/self-talk.json", "utf8"));
 chk(cardIds.length === 2 && ids.includes(cardIds.find((x) => /^[a-z]+-\d+$/.test(x) && ids.includes(x)) || "") && selfTalk.lines.some((l) => cardIds.includes(l.id)), "the shared cards draw a fact and a line that exist", cardIds.join(", "));
 

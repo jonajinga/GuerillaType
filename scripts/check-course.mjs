@@ -299,7 +299,9 @@ if (!B) {
   chk(lp.hint.length === 1 && /^New to touch typing\? Start with the Field Manual\.$/.test(lp.hint[0]), "the i box opens with one line for beginners", JSON.stringify(lp.hint));
   {
     const want = course.COURSE_STAGES.filter((st) => st.desc).map((st) => [st.label, st.desc]);
-    chk(JSON.stringify(lp.stages) === JSON.stringify(want), `and a line for each stage with a description, led by its name, in order (${want.length})`, `${lp.stages.length} lines`);
+    /* The build sets the site's prose apostrophes curly. */
+    const plain = (x) => JSON.stringify(x).replace(/\u2019/g, "'");
+    chk(plain(lp.stages) === plain(want), `and a line for each stage with a description, led by its name, in order (${want.length})`, `${lp.stages.length} lines`);
   }
   chk(lp.card10 === `Lesson ${N10}`, `lesson id 10's card reads Lesson ${N10}`, lp.card10);
   /* The reading was three blog posts until the blog was removed

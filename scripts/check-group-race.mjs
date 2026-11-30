@@ -298,7 +298,7 @@ try {
   chk(textA.split(" ").length === 25, "the text is 25 words the site picked", textA.slice(0, 60));
   const caption = await pA.evaluate(() => (document.querySelector(".tt-ranked-caption") || {}).textContent || "");
   chk(caption === `Race in ${g1.name}`, "the caption names the group", caption);
-  await pA.waitForFunction(() => /^Sent\./.test((document.getElementById("tt-grouprace-verdict") || {}).textContent || ""), null, { timeout: 15000 });
+  await pA.waitForFunction(() => /^Sent\./.test((document.getElementById("tt-grouprace-verdict") || {}).textContent || ""), null, { timeout: 15000 }).catch(() => {});
   const vA = await pA.textContent("#tt-grouprace-verdict");
   chk(/^Sent\. .+\. You are the first to type it\.$/.test(vA), "the verdict line says it was sent, and that A was first", vA);
 
@@ -321,7 +321,7 @@ try {
   await Promise.all([pB.waitForURL(/\/practice\/\?grouprace=/), pB.click('#inbox-list [data-kind="group_race"] [data-action="grouprace"]')]);
   const textB = await typeIt(pB);
   chk(textB === textA, "B types the same text");
-  await pB.waitForFunction(() => /^Sent\./.test((document.getElementById("tt-grouprace-verdict") || {}).textContent || ""), null, { timeout: 15000 });
+  await pB.waitForFunction(() => /^Sent\./.test((document.getElementById("tt-grouprace-verdict") || {}).textContent || ""), null, { timeout: 15000 }).catch(() => {});
   const vB = await pB.textContent("#tt-grouprace-verdict");
   chk(/^Sent\. .+, (1st|2nd) of 2 so far\.$/.test(vB), "B's verdict line gives B's place so far", vB);
   pageB = await racePage(pB);

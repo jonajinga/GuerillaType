@@ -213,9 +213,16 @@ export function keysTaughtBy(id, lessons, order) {
   for (const x of order || []) {
     const l = byId.get(x);
     if (l) {
-      if (l.keys) for (const c of l.keys) out.add(c);
-      else if (l.source === "literal" && l.text) for (const c of l.text) if (!/\s/.test(c)) out.add(c);
-      else if (!l.keys) for (const c of "abcdefghijklmnopqrstuvwxyz") if (l.pairs || l.source) out.add(c);
+      /* Braced: without them the last `else` bound to the `if` inside
+         the loop over a set text, and every space in it taught the
+         whole alphabet. */
+      if (l.keys) {
+        for (const c of l.keys) out.add(c);
+      } else if (l.source === "literal" && l.text) {
+        for (const c of l.text) if (!/\s/.test(c)) out.add(c);
+      } else if (l.pairs || l.source) {
+        for (const c of "abcdefghijklmnopqrstuvwxyz") out.add(c);
+      }
     }
     if (x === Number(id)) break;
   }

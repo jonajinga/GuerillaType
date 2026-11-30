@@ -454,7 +454,7 @@ if (!B) {
     };
   });
   chk(cap.shown && [...cap.open].length === 6 && cap.focus.length === 1 && cap.locked >= 20, "under the text: six unlocked letters, one focus, the rest locked", JSON.stringify(cap));
-  chk(cap.hidden === "true" && /^Unlocked letters: .+\. Focus letter: .+\. \d+ letters still locked\.$/.test(cap.said) && /25 wpm at 95% accuracy/.test(cap.rule), "the strip is drawn for the eye, said in words for a screen reader, with the rule", `${cap.said} | ${cap.rule}`);
+  chk(cap.hidden === "true" && /^Unlocked letters: .+\. Focus letter: .+\. \d+ letters still locked\.$/.test(cap.said) && /newest unlocked letter reaches 25 wpm and every unlocked letter 95% accuracy/.test(cap.rule), "the strip is drawn for the eye, said in words for a screen reader, with the rule", `${cap.said} | ${cap.rule}`);
   const first = await textNow();
   const ws = first.trim().split(/\s+/);
   const focus = cap.focus[0];

@@ -196,7 +196,8 @@ console.log("C. Recent average");
   await openPractice("/practice/?mode=words&words=25");
   const ten = runs.filter((r) => r.mode === "words").slice(0, 10);
   const wpm = Math.round(ten.reduce((a, r) => a + r.wpm, 0) / 10);
-  const acc = Math.round(ten.reduce((a, r) => a + r.acc, 0) / 10);
+  /* Accuracy is shown rounded down everywhere (release 241, util/number-look.js). */
+  const acc = Math.floor(ten.reduce((a, r) => a + r.acc, 0) / 10 + 1e-6);
   const read = () => page.evaluate(() => { const l = document.getElementById("tt-live"); return { show: l.dataset.showAvg, empty: l.dataset.avgEmpty, v: l.querySelector("[data-live='avg']").textContent, l: l.querySelector("[data-live-label='avg']").textContent }; });
   let r = await read();
   chk(r.show === "true" && r.v === `${wpm} wpm · ${acc}%` && r.l === "last 10", "C. both: the last ten word tests, speed and accuracy, as one readout", JSON.stringify(r) + ` want ${wpm} wpm · ${acc}%`);

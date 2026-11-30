@@ -247,7 +247,13 @@ console.log("\n## F. The real drill page actually uses it");
       const [cs, weak] = args;
       const prof = await import("/assets/js/profiles.js");
       prof.updateActive((x) => {
+        /* A person's usual keys besides the drill's (release 247,
+           engine/weak-keys.js): each key's error rate is shrunk toward
+           the rate of its class, letters or symbols, so with no other
+           symbol typed the drill's one clean symbol, "_", would take a
+           share of "@"'s errors and outweigh it. */
         x.perKey = {};
+        for (const c of "abcdefghijklmnopqrstuvwxyz!#$%&*()-+=[]{};:'\",./?") x.perKey[c] = { n: 200, errors: 4, sumMs: 200 * 90 };
         for (const c of cs) {
           x.perKey[c] = c === weak
             ? { n: 20, errors: 8, sumMs: 20 * 320 }

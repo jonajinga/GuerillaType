@@ -252,9 +252,10 @@ if (B) {
     return { hidden: s.hidden, title: s.querySelector("h2").textContent, cards, chart: !chart.hidden, bars: chart.querySelectorAll("rect.bc-bar").length, rows: chart.querySelectorAll("tbody tr").length, note: chart.querySelector("[data-wt-note]").textContent, sideways: document.documentElement.scrollWidth - innerWidth, link: s.querySelector(".work-typing__more a").getAttribute("href") };
   });
   /* Six old runs at 40 to 60 and the new at 70: 52.86; accuracy (94, 95,
-     96, 94, 95, 96, 99) / 7 = 95.57; 6 x 3 min + 2 min = 20 min. */
+     96, 94, 95, 96, 99) / 7 = 95.57, shown rounded down as 95% (release
+     241, util/number-look.js); 6 x 3 min + 2 min = 20 min. */
   chk(!book.hidden && book.title === "Your typing", "a book typed shows Your typing", j(book));
-  chk(book.cards[0] === "Average speed 53 wpm Best 70 wpm" && book.cards[1] === "Accuracy 96% 41 mistakes" && book.cards[2] === "Time typed 20 min 7 runs" && /^Typed \d+% Since [A-Z][a-z]+ \d{1,2}, \d{4}$/.test(book.cards[3]), "four large numbers, computed from the runs: speed with the best, accuracy, time with the runs, and how much is typed", j(book.cards));
+  chk(book.cards[0] === "Average speed 53 wpm Best 70 wpm" && book.cards[1] === "Accuracy 95% 41 mistakes" && book.cards[2] === "Time typed 20 min 7 runs" && /^Typed \d+% Since [A-Z][a-z]+ \d{1,2}, \d{4}$/.test(book.cards[3]), "four large numbers, computed from the runs: speed with the best, accuracy, time with the runs, and how much is typed", j(book.cards));
   chk(book.chart && book.bars === 4 && book.rows === 4 && /^Fastest in chapter 5\.$/.test(book.note), "speed by chapter: one bar for each chapter typed, a table for a screen reader", j(book));
   chk(book.sideways <= 0 && book.link === "/stats/#by-work", "no sideways scroll, and a link to By work");
   const small = await p.evaluate(() => [...document.querySelectorAll("#work-typing a, #work-typing summary")].filter((e) => e.getBoundingClientRect().height > 0 && e.getBoundingClientRect().height < 44).length);
@@ -289,7 +290,7 @@ if (B) {
     kinds: [...document.querySelectorAll("#by-work-kind option")].map((o) => o.textContent),
     sideways: document.documentElement.scrollWidth - innerWidth,
   }));
-  chk(rep.shown && rep.rows.length === 3 && /^Pride and Prejudice Book · Jane Austen · 96% · 20 min 53 wpm$/.test(rep.rows[0]), "the works, the last typed first, each with its kind, speed, accuracy and time", j(rep.rows));
+  chk(rep.shown && rep.rows.length === 3 && /^Pride and Prejudice Book · Jane Austen · 95% · 20 min 53 wpm$/.test(rep.rows[0]), "the works, the last typed first, each with its kind, speed, accuracy and time", j(rep.rows));
   chk(rep.hrefs[0] === "/library/pride-and-prejudice/" && rep.hrefs.includes(`/stories/${story}/`) && rep.hrefs.includes("/poetry/p-blake-tyger/"), "each links to its page", j(rep.hrefs));
   chk(rep.italic.includes("Pride and Prejudice") && rep.italic.includes("The Tyger"), "titles of works in italics");
   chk(rep.kinds.join() === "Every kind,Books,Stories,Poems" && rep.sideways <= 0, "a kind to narrow it, offering only the kinds typed", j(rep.kinds));
