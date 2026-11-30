@@ -7,6 +7,7 @@
 import { packSplits, keptKeys } from "./endurance-analysis.js";
 import { lessonPassed } from "./course.js";
 import { updateActive, noteRun, takePendingRuns } from "../profiles.js";
+import { modelChanges } from "./model-seen.js";
 import { todayIso, localHourKey } from "../util/format.js";
 import { evaluate as evaluateAchievements, passing as achievementsPassing, ALIASES as ACHIEVEMENT_ALIASES } from "./achievements.js";
 import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP, SESSIONS_SHRINK_STEPS } from "./limits.js";
@@ -109,6 +110,7 @@ function numOrNull(n) {
    far below the width of that mistake while keeping the record
    readable and about 50 bytes a session smaller than a raw double. */
 function num4(n) {
+  if (n === null || n === undefined) return null;
   const v = Number(n);
   return Number.isFinite(v) ? Math.round(v * 1e4) / 1e4 : null;
 }
@@ -140,7 +142,7 @@ function skillStep(p, entry, result, now) {
   const before = p.skill.tracks[tid] || null;
   const run = {
     keys: result.skillPresses, seconds: (Number(result.ms) || 0) / 1000, at: now.getTime(),
-    cons: Number(result.consistency), lang: "skillList" in result ? result.skillList : result.lang, script,
+    cons: result.consistency == null ? null : Number(result.consistency), lang: "skillList" in result ? result.skillList : result.lang, script,
     suspect: !!result.suspect, failed: result.failed, rule: result.rule, mods: result.mods,
   };
   const base = { track: tid, layout, input, script, fed: false, skipped: null, provisional: !(before && before.cur), xp: before && before.cur ? before.cur.x : null, change: null, level: before && before.cur ? before.cur.l : 0, levelBefore: before && before.cur ? before.cur.l : 0, langChanged: false, band: null, wpm: before && before.cur ? before.cur.w : null, reason: "" };
@@ -196,7 +198,11 @@ function skillStep(p, entry, result, now) {
    were written (engine/achievements.js, passing). The practice page
    reads it first, since it writes a book's paragraphs, a piece typed to
    its end, and the bests of an endurance run or a mode on More modes
-   before it calls this; with none given, it is read here. */
+   before it calls this; with none given, it is read here.
+   `opts.profileId`: the profile the run was begun in, which it is saved
+   to whichever profile is active by the end; `opts.modelOwner`: the
+   profile the key model in memory was built from, which alone receives
+   it (release 245). */
 export function recordSession(result, modelSerialized, link, opts = {}) {
   /* A failed run (difficulty, or a minimum it fell under) is not a
      session. It is not listed, sets no best, earns no achievement,
@@ -213,7 +219,8 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
     wpm: round1(result.wpm),
     raw: round1(result.raw),
     acc: round1(result.accuracy),
-    cons: round1(result.consistency),
+    /* null for a run with fewer than two finished words (release 241). */
+    cons: result.consistency == null ? null : round1(result.consistency),
     chars: result.chars,
     correctChars: result.correctChars,
     errors: result.errors,
@@ -226,6 +233,16 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
        sessions list already tried to read. */
     ms: numOrNull(result.ms),
   };
+  /* The net and raw characters behind the speeds (release 241), so
+     history works out every unit from them and the time, as the card
+     does, where the tenth kept in `wpm` would put cpm or wph one off.
+     Kept only when they give back the run's own speeds; a run from
+     before keeps the tenth alone (util/speed-unit.js runWpm). */
+  const chars5 = (w) => (entry.ms > 0 && Number.isFinite(Number(w)) ? Math.round(Number(w) * entry.ms / 12000) : null);
+  const fits = (n, w) => n != null && n >= 0 && Math.abs((n / 5) / (entry.ms / 60000) - Number(w)) < 0.001;
+  const nc = chars5(result.wpm), rk = chars5(result.raw);
+  if (fits(nc, result.wpm)) entry.nc = nc;
+  if (fits(rk, result.raw)) entry.rk = rk;
   /* Typed on a touch screen: the run belongs to that track of the
      layout's level (engine/skill.js), not to the keyboard's. Only when
      it was, so a keyboard run's record is the one it always was. */
@@ -241,9 +258,13 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
      minutes, 5 or 15 minutes to a split (release 33), and `en.spm`
      says how many (engine/endurance-analysis.js, packSplits). */
   if (Array.isArray(result.splits) && result.splits.length) {
-    const packed = packSplits(result.splits);
+    const packed = packSplits(result.splits, { partial: !!result.splitsPartial });
     entry.sp = packed.sp;
     if (packed.spm > 1) entry.en = { spm: packed.spm };
+    /* The last split holds less than its minutes (release 242): the
+       run ended part way through it, so the best stretches of Stats'
+       Endurance leave it out (endurance-analysis.js, speedByLength). */
+    if (packed.partial) entry.en = { ...(entry.en || {}), pl: 1 };
   }
   /* What the run's page reads again (release 33, E6): the keys that
      tired first, [[key, early ms, late ms]], the minutes at each end
@@ -260,8 +281,9 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
     if (Object.keys(en).length) entry.en = en;
   }
   /* A dictation (pages/dictation-run.js; release 26): "s" read a
-     sentence at a time, "w" a few words at a time. */
-  if (result.dictation) entry.dict = result.dictation === "words" ? "w" : "s";
+     sentence at a time, "w" a few words or one word at a time (one
+     word, release 227, is a dictation of words too). */
+  if (result.dictation) entry.dict = result.dictation === "words" || result.dictation === "word" ? "w" : "s";
   /* Character counts as the text stood at the end: correct,
      incorrect, extra, missed, in that order (engine/metrics.js
      charStats). Four small integers in an array rather than four
@@ -322,6 +344,10 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
      run counts toward a mission however short (engine/missions.js,
      countsForMissions; release 206). */
   if (!result.stopped && WHOLE_TEXT_MODES.has(entry.mode)) entry.end = 1;
+  /* A ranked run's board, "daily", "weekly", "year", "time-60" (release
+     235): the Ranked runs page shows your best run of the period on the
+     board's card. Only a run typed to its end, the kind a board takes. */
+  if (result.context === "ranked" && !result.stopped && !result.suspect && typeof result.rankedBoard === "string" && /^[a-z0-9-]{1,80}$/.test(result.rankedBoard)) entry.rb = result.rankedBoard;
 
   const meta = { newBest: false, bestKey: null, prevBest: null, noBest, quoteBestKey: null, quoteBest: null, newQuoteBest: false, achievementsEarned: [], achievementsQuiet: [], xp: null };
   const now = new Date();
@@ -378,9 +404,17 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
         const cur = p.testBests[key];
         meta.bestKey = key;
         meta.prevBest = cur && Number.isFinite(Number(cur.wpm)) ? Number(cur.wpm) : null;
+        entry.pb = 0;
         if (!cur || entry.wpm > (Number(cur.wpm) || 0)) {
           p.testBests[key] = { wpm: entry.wpm, acc: entry.acc, raw: entry.raw, cons: entry.cons, at: entry.at, id: entry.id };
           meta.newBest = true;
+          /* The run says so itself (release 242): 2 for the first best
+             of its setup, 1 for one that beat an earlier best, and 0 (set
+             above) for a test that could have set one and did not.
+             Stats' timeline of records and Progress's rings read it, so
+             a best is told right once the runs before it are no longer
+             kept (stats/now-view.js, recordBests). */
+          entry.pb = cur ? 1 : 2;
         }
       }
       if (entry.wpm > (Number(p.lifetime.bestTestWpm) || 0)) p.lifetime.bestTestWpm = entry.wpm;
@@ -447,6 +481,18 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
       day.sessions++;
       day.timeMs += result.ms || 0;
       day.chars += entry.chars;
+      /* The day's speed and accuracy as sums (release 242): the runs'
+         speeds added up, their accuracies added up, both in tenths so
+         the sums stay whole numbers through sync, and how many runs that
+         is, for a run Stats averages (a run that typed something, with a
+         speed and an accuracy). Stats' summary and Progress read a day's
+         average from these once its runs are no longer kept
+         (stats/kept-range.js). Only on a day with such a run. */
+      if (entry.chars > 0 && Number.isFinite(Number(entry.wpm)) && Number.isFinite(Number(entry.acc))) {
+        day.ws = (Number(day.ws) || 0) + Math.round(Number(entry.wpm) * 10);
+        day.as = (Number(day.as) || 0) + Math.round(Number(entry.acc) * 10);
+        day.wn = (Number(day.wn) || 0) + 1;
+      }
       /* A ranked run, a duel or a race (the page's context "ranked",
          as noBest has it), counted for the ranked missions
          (engine/missions.js, release 206). Only when there is one, so a
@@ -461,14 +507,18 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
 
       // Streak
       const yest = isoOffset(today, -1);
-      if (p.lifetime.lastDay === today) {
+      /* A last day later than today is a run typed in a time zone ahead
+         of this one, before flying west: it is today, already counted,
+         and stays the last day (release 242). */
+      if (p.lifetime.lastDay && p.lifetime.lastDay >= today) {
         /* already counted today */
       } else if (p.lifetime.lastDay === yest) {
         p.lifetime.streakDays = (p.lifetime.streakDays || 0) + 1;
+        p.lifetime.lastDay = today;
       } else {
         p.lifetime.streakDays = 1;
+        p.lifetime.lastDay = today;
       }
-      p.lifetime.lastDay = today;
     }
 
     /* The work it was typed from (engine/work-stats.js): its runs, time,
@@ -483,10 +533,18 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
        undo the reset. The run itself is still recorded. */
     const modelIsCurrent = !modelSerialized || !("epoch" in modelSerialized)
       || (modelSerialized.epoch || null) === (p.modelEpoch || null);
-    if (modelSerialized && modelIsCurrent) {
-      p.perKey = modelSerialized.perKey;
-      p.perBigram = modelSerialized.perBigram;
-      if (modelSerialized.perTrigram) p.perTrigram = capTrigrams(modelSerialized.perTrigram);
+    /* A model built from another profile (the page was opened in one
+       profile and the run saved to another, release 245) is not this
+       profile's to write. */
+    const modelIsOurs = !opts.modelOwner || opts.modelOwner === p.id;
+    if (modelSerialized && modelIsCurrent && modelIsOurs) {
+      /* Only the keys this page typed since it last saved are written
+         (release 245): what another tab, or a sync, stored for the other
+         keys meanwhile stays. A model the page never registered
+         (noteModelLoaded) is written whole, as before. */
+      p.perKey = modelChanges(p.perKey, modelSerialized.perKey);
+      p.perBigram = modelChanges(p.perBigram, modelSerialized.perBigram);
+      if (modelSerialized.perTrigram) p.perTrigram = capTrigrams(modelChanges(p.perTrigram, modelSerialized.perTrigram));
       if (modelSerialized.additive) {
         /* Sums, so ADD what this run counted to what is stored now
            rather than replace it: see serializeForSave() in adaptive.js. */
@@ -648,7 +706,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
     }
 
     return p;
-  }, { shrink: makeRoom });
+  }, { shrink: makeRoom, id: typeof opts.profileId === "string" && opts.profileId ? opts.profileId : undefined });
 
   /* The browser refused the save even after makeRoom gave up what it
      could. Nothing above happened as far as storage is concerned: no
@@ -722,6 +780,9 @@ function addCounts(stored, counted) {
   for (const k of Object.keys(counted || {})) {
     const d = counted[k] || {}, was = out[k] || {};
     const e = { ...was, n: (was.n || 0) + (d.n || 0), errors: (was.errors || 0) + (d.errors || 0), sumMs: (was.sumMs || 0) + (d.sumMs || 0) };
+    /* The timed presses and their time (release 238), where either side
+       keeps them. */
+    if ("t" in d || "t" in was) { e.t = (was.t || 0) + (d.t || 0); e.tMs = (was.tMs || 0) + (d.tMs || 0); }
     if ("lastSeen" in d || "lastSeen" in was) e.lastSeen = Math.max(d.lastSeen || 0, was.lastSeen || 0) || null;
     if ("lastError" in d || "lastError" in was) e.lastError = Math.max(d.lastError || 0, was.lastError || 0) || null;
     out[k] = e;

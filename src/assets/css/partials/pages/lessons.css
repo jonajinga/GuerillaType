@@ -2,36 +2,6 @@
    controls (list-controls.css). */
 .lessons-reading a{color:var(--fg-1)}
 
-/* Every lesson, a stage to a fold (release 224; plans/quiet.md, "The
-   quiet pass", item 3), as the Depot's shelves are: the stage's name and
-   its count on one row, which opens to its lessons. A long name wraps;
-   nothing is cut. */
-.lessons-stage.lc-group + .lessons-stage.lc-group{margin-top:0}
-.lessons-stage{border-top:1px solid var(--rule-soft)}
-.lessons-stage:last-child{border-bottom:1px solid var(--rule-soft)}
-.lessons-stage__sum{display:flex;align-items:center;gap:var(--space-3);min-height:56px;padding:var(--space-2) var(--space-1);cursor:pointer;list-style:none;border-radius:var(--radius)}
-.lessons-stage__sum::-webkit-details-marker{display:none}
-.lessons-stage__sum:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-/* A stage's mark (release 247): a ring for a stage still to do, filled
-   for one passed, and a larger dot for the stage of your next lesson. */
-.lessons-stage__dot{flex:none;width:20px;display:flex;justify-content:center}
-.lessons-stage__dot::after{content:"";width:10px;height:10px;border-radius:50%;border:2px solid var(--fg-2);background:var(--bg-0)}
-.lessons-stage[data-state="done"] .lessons-stage__dot::after{border-color:var(--fg-0);background:var(--fg-0)}
-.lessons-stage[data-state="next"] .lessons-stage__dot::after{width:14px;height:14px;border:0;background:var(--fg-0);box-shadow:0 0 0 4px var(--bg-2)}
-.lessons-stage[data-state="next"] .lc-group__title{font-weight:var(--fw-bold)}
-@media (forced-colors:active){.lessons-stage[data-state="done"] .lessons-stage__dot::after,.lessons-stage[data-state="next"] .lessons-stage__dot::after{background:CanvasText}}
-.lessons-stage__words{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
-.lessons-stage .lc-group__title{margin:0;font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold);line-height:1.3;overflow-wrap:anywhere}
-.lessons-stage__count{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);font-variant-numeric:tabular-nums}
-.lessons-stage__chev{flex:none;display:inline-flex;color:var(--fg-1);transition:transform var(--t-fast) var(--ease)}
-.lessons-stage__chev .icon{width:20px;height:20px}
-.lessons-stage[open] > .lessons-stage__sum .lessons-stage__chev{transform:rotate(180deg)}
-.lessons-stage > .lc-list{margin-bottom:var(--space-4)}
-@media (prefers-reduced-motion:reduce){.lessons-stage__chev{transition:none}}
-/* The i box's line for each stage, led by its name. */
-.lessons-about{margin:0;display:grid;gap:var(--space-3)}
-.lessons-about__item dt{font-weight:var(--fw-semibold);color:var(--fg-0)}
-.lessons-about__item dd{margin:0}
 
 /* Course or Training (release 24). The view not chosen is hidden; the
    head's line sets html[data-learn] before paint, so nothing moves. */

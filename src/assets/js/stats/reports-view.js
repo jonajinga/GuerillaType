@@ -5,30 +5,30 @@
    stats/reports-paint.js draws what they return.
 
    A range is "7", "30", "365" or "all", as the summary's
-   (stats/summary-view.js). Each report counts the runs the profile keeps
+   (stats/kept-range.js). Each report counts the runs the profile keeps
    (up to 1,000) whose end falls in it, a flagged run left out as
-   everywhere. Every figure here is computed from those runs or from the
+   everywhere; a range that reaches past them is cut (reportCut), and the
+   page says the report is from the runs kept. Every figure here is computed from those runs or from the
    library's marks; a figure that needs more runs than there are is null,
    and the row or line that would show it shows nothing. */
 
 import { KINDS, runKinds } from "../engine/error-kinds.js";
 import { modeName } from "./mode-names.js";
+import { rangeStart, rangeCut, counted } from "./kept-range.js";
 
-const DAY = 86400000;
 const num = (x) => Number(x) || 0;
 const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
-const counted = (s) => s && !s.suspect && Number.isFinite(Number(s.wpm)) && Number(s.chars) > 0 && s.at && Number.isFinite(Date.parse(s.at));
 
-/* The first moment of the range, as a time, or -Infinity for all time. */
-export function rangeStart(range, now = new Date()) {
-  if (range === "all" || range == null) return -Infinity;
-  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
-  return end - Number(range) * DAY;
-}
+/* The first moment of the range, counted back by calendar days
+   (stats/kept-range.js), or -Infinity for all time. */
+export { rangeStart };
 export function runsIn(profile, range, now = new Date()) {
   const from = rangeStart(range, now);
   return ((profile && profile.sessions) || []).filter((s) => counted(s) && Date.parse(s.at) >= from);
 }
+/* Whether the range reaches past the runs kept, so a report of it
+   counts only the runs kept (release 242). */
+export const reportCut = (profile, range, now = new Date()) => rangeCut(profile, rangeStart(range, now));
 const avg = (runs) => ({ runs: runs.length, wpm: mean(runs.map((s) => Number(s.wpm))), acc: mean(runs.map((s) => Number(s.acc)).filter(Number.isFinite)) });
 
 /* ── Errors (S3) ──────────────────────────────────────────────────── */
@@ -77,8 +77,14 @@ export function errorsReport(profile, range = "30", now = new Date()) {
 
 /* ── Habits (S4, S5) ──────────────────────────────────────────────── */
 
-/* At least this many runs before an hour or a day can be the fastest. */
+/* At least this many runs before a day can be the fastest. */
 export const MIN_RUNS = 3;
+/* An hour is named the fastest only with this many runs in it, and this
+   much faster than the next fastest hour of as many (release 242): with
+   24 hours to choose from, 3 runs and a tenth of a wpm named one by
+   chance. */
+export const HOUR_RUNS = 10;
+export const HOUR_MARGIN = 1;
 /* Runs less than this far apart are one sitting (S5). */
 export const SITTING_GAP = 10 * 60000;
 /* A sitting's first eight runs are drawn. */
@@ -87,11 +93,11 @@ export const SITTING_RUNS = 8;
 export const hourWords = (h) => (h === 0 ? "midnight" : h === 12 ? "noon" : `${h % 12} ${h < 12 ? "am" : "pm"}`);
 export const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-function fastest(rows) {
-  let best = null;
-  rows.forEach((r, i) => { if (r.runs >= MIN_RUNS && (!best || r.wpm > best.wpm)) best = { i, wpm: r.wpm, runs: r.runs }; });
-  /* A fastest needs another to be faster than. */
-  return best && rows.filter((r) => r.runs >= MIN_RUNS).length >= 2 ? best : null;
+function fastest(rows, min = MIN_RUNS, margin = 0) {
+  const ok = rows.map((r, i) => ({ i, wpm: r.wpm, runs: r.runs })).filter((r) => r.runs >= min).sort((a, b) => b.wpm - a.wpm || a.i - b.i);
+  /* A fastest needs another to be faster than, by the margin. */
+  if (ok.length < 2 || ok[0].wpm - ok[1].wpm < margin) return null;
+  return ok[0];
 }
 
 /* Where each run of the range stands in its sitting: 1 for the first. */
@@ -130,7 +136,7 @@ export function habitsReport(profile, range = "30", now = new Date()) {
     if (at.length < MIN_RUNS) break;
     points.push({ n, wpm: mean(at), count: at.length });
   }
-  return { runs: runs.length, hours: H, fastestHour: fastest(H), days: D, fastestDay: fastest(D), sitting: { points, sittings: long.length, line: sittingLine(points) } };
+  return { runs: runs.length, hours: H, fastestHour: fastest(H, HOUR_RUNS, HOUR_MARGIN), days: D, fastestDay: fastest(D), sitting: { points, sittings: long.length, line: sittingLine(points) } };
 }
 
 const ORD = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];

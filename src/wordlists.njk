@@ -5,32 +5,56 @@ description: "Every word list on GuerillaType: English by frequency, other langu
 ---
 {% import "partials/list-controls.njk" as lc %}
 {% import "partials/apple.njk" as apple %}
-{{ apple.title("Word lists", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (modeLists.wordlists.rows.length | num) + " lists of words to practice on: English, other languages, code, and more.", info: { label: "About the word lists", guide: "typing-test-settings", tip: true } }) }}
+{#- The i box (release 211 gave it the page's one line; release 225,
+    plans/quiet.md, "The quiet pass", item 4, adds what each list is,
+    the lines that stood under each row, each led by the list's name,
+    under its group's name). Written here, as #lessons-about is, since
+    the title's own window holds a lede alone. -#}
+{% set L = modeLists.wordlists %}
+{{ apple.title("Word lists", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", info: { label: "About the word lists", guide: "typing-test-settings", opens: "wordlists-about", tip: true } }) }}
+{% infoSheet "wordlists-about", "About the word lists", "typing-test-settings" %}
+<p class="info-sheet__lede">{{ L.rows.length | num }} lists of words to practice on: English, other languages, code, and more.</p>
+{%- for g in L.groups %}
+<h3 class="lc-about__group">{{ g.label }}</h3>
+<dl class="lc-about wordlists-about">
+  {%- for r in g.rows %}{% if r.line %}
+  <div class="lc-about__item"><dt>{{ r.name }}</dt><dd>{{ r.line }}</dd></div>
+  {%- endif %}{% endfor %}
+</dl>
+{%- endfor %}
+{% endinfoSheet %}
 
 {# The word lists, one group after another (English, other languages,
    code, drills and collections; src/_data/wordlists.js), one row each:
-   the list's name, linked to its page, what it is, its size, your best,
-   and Practice. The list controls (partials/list-controls.njk; the
-   owner's request of 8 November 2026) search, filter and sort them; any
-   sort but the page's own order lists them without their groups. The
+   the list's name, linked to its page, its size, your best, and
+   Practice. The list controls (partials/list-controls.njk; the owner's
+   request of 8 November 2026) search, filter and sort them; any sort
+   but the page's own order lists them without their groups. The
    sources of the language lists are credited under the list, where they
-   stay whatever is chosen. #}
-{% import "partials/list-controls.njk" as lc %}
-{% set L = modeLists.wordlists %}
+   stay whatever is chosen.
+
+   Each group is folded (release 225; plans/quiet.md, "The quiet pass",
+   item 4), as the lessons' stages are (release 224): a <details> whose
+   row shows the group's name and its count of lists. Every group is
+   closed as built, so a new visitor sees the four groups on one screen;
+   the line after the list opens the group of this browser's own list
+   when it is not a new profile's (L.defaultList, English 1k). A
+   search or a filter opens every group, so what matches
+   shows (pages/wordlists-boot.js). What each list is (its summary) is
+   in the i box, and still found by the search (data-more). #}
 {% set cfg = { key: L.key, one: L.one, many: L.many, search: L.search, placeholder: L.placeholder, filters: L.filters, sorts: L.sorts, total: L.rows.length } %}
 {{ lc.bar(cfg) }}
-<div class="lc-results" data-lc-results>
+<div class="lc-results lc-results--folds" data-lc-results>
 {{ lc.wait(cfg) }}
 <div class="lc-groups" data-lc-groups>
 {%- for g in L.groups %}
-<section class="wordlist-group lc-group" data-lc-group aria-labelledby="group-{{ g.label | slugify }}">
-<h2 class="wordlist-group__title lc-group__title" id="group-{{ g.label | slugify }}">{{ g.label }}</h2>
-<ul class="lib-list lc-list wordlist-grid">
+<details class="wordlist-group lc-group lc-fold" data-lc-group data-group-fold="{{ g.key }}">
+<summary class="lc-fold__sum"><span class="lc-fold__words"><h2 class="wordlist-group__title lc-group__title" id="group-{{ g.label | slugify }}">{{ g.label }}</h2><span class="lc-fold__count">{{ g.rows.length }} {{ "list" if g.rows.length == 1 else "lists" }}</span></span><span class="lc-fold__chev" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></summary>
+<ul class="lib-list lc-list wordlist-grid" aria-labelledby="group-{{ g.label | slugify }}">
   {%- for r in g.rows %}
-  <li class="lib-item lc-row wordlist-row" data-id="{{ r.id }}" data-list-id="{{ r.id }}" data-f-lang="{{ r.lang }}" data-f-kind="{{ r.kind }}" data-f-size="{{ r.size }}" data-s-size="{{ r.count }}">
+  <li class="lib-item lc-row wordlist-row" data-id="{{ r.id }}" data-list-id="{{ r.id }}" data-f-lang="{{ r.lang }}" data-f-kind="{{ r.kind }}" data-f-size="{{ r.size }}" data-s-size="{{ r.count }}" data-more="{{ r.line }}">
     <div class="lib-item__main">
       <a class="lib-item__title wordlist-row__title" id="wl-{{ r.id }}" href="{{ r.href }}">{{ r.name }}</a>
-      <p class="lib-item__line wordlist-row__summary">{{ r.line }}</p>
       <p class="lc-meta"><span class="lc-row__stage">{{ g.label }}</span><span class="wordlist-row__count" data-count-for="{{ r.id }}">{{ r.count | num }} words</span></p>
     </div>
     <span class="lc-row__progress" data-lc-progress></span>
@@ -38,9 +62,10 @@ description: "Every word list on GuerillaType: English by frequency, other langu
   </li>
   {%- endfor %}
 </ul>
-</section>
+</details>
 {%- endfor %}
 </div>
+<script>(function(){try{var ps=JSON.parse(localStorage.getItem("tt:profiles")||"null"),id=null;try{id=JSON.parse(localStorage.getItem("tt:active-profile"))}catch(e){}var p=null;if(ps&&ps.length){for(var i=0;i<ps.length;i++)if(ps[i]&&ps[i].id===id)p=ps[i];p=p||ps[0]}var l=p&&p.settings&&p.settings.language;if(typeof l!=="string"||!l||l==={{ L.defaultList | dump | safe }})return;var d=document,r=d.querySelector('[data-lc-groups] .wordlist-row[data-list-id="'+l.replace(/["\\]/g,"")+'"]');if(!r)return;var h=r.closest("[data-group-fold]");if(h)h.open=true}catch(e){}})()</script>
 {{ lc.tail(cfg, true) }}
 </div>
 
@@ -52,12 +77,15 @@ description: "Every word list on GuerillaType: English by frequency, other langu
    summaries, every other row), and would tell any crawler the page is
    CC BY. It is a credit for a third-party source, not this page's
    licence. #}
-<div class="wordlist-sources">
-<h2 class="wordlist-sources__title">Sources</h2>
+{#- Folded under one row (release 225; the owner, November 30, 2026), in
+    the groups' pattern: the credits stay on this page, whole, one press
+    away, and each list's own page still names its source. -#}
+<details class="wordlist-sources lc-fold" id="wordlist-sources">
+<summary class="lc-fold__sum"><span class="lc-fold__words"><h2 class="wordlist-sources__title lc-group__title">Sources and credits</h2></span><span class="lc-fold__chev" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></summary>
 <p class="wordlist-group__note">English 1k to 10k are counted from sentences by the contributors of <a href="https://tatoeba.org" rel="noopener">Tatoeba</a>, licensed <a href="https://creativecommons.org/licenses/by/2.0/fr/" rel="noopener">CC BY 2.0 FR</a>. English 20k and 50k are ranked by <a href="https://github.com/rspeer/wordfreq" rel="noopener">wordfreq</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>, and shared under the same license. Each list page names its source.</p>
 <p class="wordlist-group__note">Uncommon words, Long words and the field lists are headwords of <cite class="work">Webster’s Revised Unabridged Dictionary</cite> (1913), in the public domain, from the text of <a href="https://www.gutenberg.org/ebooks/29765" rel="noopener">Project Gutenberg</a>, kept when the library’s Standard Ebooks editions still print them. English, every word joins those headwords with the words of English 1k to 50k and advanced, and with the plurals and other forms of them that the editions print, so it is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a> as English 20k and 50k are.</p>
 <p class="wordlist-group__note">Of the lists in other languages, most are counted from sentences by the contributors of <a href="https://tatoeba.org" rel="noopener">Tatoeba</a>, licensed <a href="https://creativecommons.org/licenses/by/2.0/fr/" rel="noopener">CC BY 2.0 FR</a>. Where Tatoeba has too few sentences, the words are ranked by <a href="https://github.com/rspeer/wordfreq" rel="noopener">wordfreq</a> or by <a href="https://github.com/hermitdave/FrequencyWords" rel="noopener">FrequencyWords</a>, both licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>, and those lists are shared under the same license. Each list page names its source.</p>
-</div>
+</details>
 
 <script type="module">
   /* "My missed words" says how many words this profile has missed, in

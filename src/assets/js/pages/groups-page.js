@@ -114,12 +114,12 @@ export function gameText(state) {
 function row(label, value, who) {
   const li = document.createElement("li");
   li.className = who ? "glist__row person" : "glist__row";
-  if (who) li.append(discNode(who.handle, "", who.pic, who.rankNo));
   const l = document.createElement("span");
   l.className = "glist__label";
   l.textContent = label;
-  /* A member's rank before their codename (social/rank-tag.js). */
-  if (who) insigniaInLine(l, who.handle, who.rankNo);
+  /* A member's rank before their codename (social/rank-tag.js); where
+     it is written, the picture has no patch (release 252). */
+  if (who) { const written = insigniaInLine(l, who.handle, who.rankNo); li.append(discNode(who.handle, "", who.pic, who.rankNo, { patch: !written })); }
   li.append(l);
   if (value != null) {
     const v = document.createElement("span");

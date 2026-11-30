@@ -42,7 +42,8 @@ import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/pi
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKindOf, isShortBookSlug } from "../engine/book-structure.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
-import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, lessonBestsOf, NO_ROOM_MESSAGE, markRunning, noteRun, liveSpeedOn } from "../profiles.js";
+import { getActive, getActiveId, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, lessonBestsOf, NO_ROOM_MESSAGE, markRunning, noteRun, liveSpeedOn } from "../profiles.js";
+import { noteModelLoaded } from "../engine/model-seen.js";
 import { spotKey, sliceTarget, textBefore, readSpot, saveSpot, targetLength, bookPlace, typedShare } from "../engine/resume-spot.js";
 import { chapterParas, placeInChapter } from "../reader/doc.js";
 import { loadQuotes, pickQuote, quoteById, todaysQuote, randomQuote, normalize as normalizeQuote, bucket as quoteBucket, loadQuoteSources, quoteSourceNow, DICTIONARIES as QUOTE_DICTIONARIES } from "../engine/quotes.js";
@@ -53,7 +54,7 @@ import { DIALOGUE_CHOICES, dialogueById, randomDialogue, dialogueBucket, dialogu
 /* Dictionary mode (release 90): an entry of Webster's Revised
    Unabridged Dictionary (1913), with today's word and the missed words
    that come back on a schedule kept on this device. */
-import { DICTIONARY_CHOICES, DICTIONARY_CREDIT, REVIEW_DAYS, REVIEW_ACCURACY, dictionaryById, randomDictionary, wordOfTheDay, dictionaryBucket, dictionaryLine, dueReviews, recordReview } from "../engine/dictionary.js";
+import { DICTIONARY_CHOICES, DICTIONARY_CREDIT, REVIEW_DAYS, REVIEW_ACCURACY, dictionaryById, randomDictionary, wordOfTheDay, dictionaryBucket, dictionaryLine, dueReviews, recordReview, azAfter } from "../engine/dictionary.js";
 import { entriesOf, nextInCollection, readPlaying } from "../engine/collection-items.js";
 import { loadLinks, linksNow, authorLinksHtml, workLinkHtml, linkText, sourceHref as linkHref } from "../util/work-links.js";
 import { markIsCurrent } from "../engine/stale-marks.js";
@@ -399,38 +400,20 @@ import { lookTokens, firstPaintLook, readableAccent, highlightOf } from "../util
 import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor, firstPaintCursor } from "../util/cursor-look.js";
 import { wordEffectOf, wordEffectOnOf } from "../engine/word-effects.js";
 import { goalToday, mountGoalLine, typedTodayText } from "../engine/daily-goal.js";
+import { reviewStore } from "../dictionary-review.js";
 import { doneIds as missionsDone, missionLine, freshIds } from "../engine/missions.js";
 import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, REWARDS } from "../engine/depot.js";
-import { crateSvg, openDrop } from "../fx/supply-drop.js";
+import { dropNode, openDrop } from "../fx/supply-drop.js";
 import { coinLine, coinMark, playCoinLine } from "../fx/coin-line.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
-import { speedUnit, speedValue, speedText, preciseValue, inUnit, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES } from "../util/speed-unit.js";
-import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, graphsFromZero, axisFloor } from "../util/number-look.js";
+import { speedUnit, speedValue, speedText, preciseValue, inUnit, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES, speedBelow } from "../util/speed-unit.js";
+import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, wholeAccuracy, graphsFromZero, axisFloor, belowPair, shownConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
 import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
 /* Teasing remarks wait for release 16 (src/_data/held.js). */
 import { TEASING_RELEASED } from "../engine/teasing.js";
-import { mascotSvg, markSvg, parsePicture } from "../og/picture.js";
-import { shownPicture, pictureChosen } from "../social/my-picture.js";
-import { shareRank } from "../share/share-handle.js";
-/* The run whose card showed the gorilla, or your picture: once on a
-   page (release 38; 23 November 2026). */
-let mascotRun = null;
-/* Your picture beside New personal best (23 November 2026; plans/
-   boards.md, "Your picture, front and center"), 32 px, with your rank's
-   patch: the picture you chose, or your default one. A background or a
-   cover is drawn by its CSS, which arrives a moment later; the card's
-   string keeps it once it has, so a card laid out again keeps it. With
-   None chosen, the site's gorilla, as before. */
-function bestPictureHtml() {
-  let p = null;
-  try { p = parsePicture(shownPicture()); } catch { p = null; }
-  if (!p) return "";
-  const rank = shareRank();
-  if (p.kind === "mark") return `<span class="results__you" data-pic="mark">${markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 32, rank, idSeed: "best-" })}</span>`;
-  return `<span class="results__you" data-pic="bg" data-pic-id="${htmlEscape(p.id)}"></span>`;
-}
+import { pictureChosen } from "../social/my-picture.js";
 /* The Supply Depot's cursor and personal best effect (release 195): read
    straight from the outfit you chose (preferences.outfit), so the page
    loads the Depot's catalog never, and an item's own drawing only while it
@@ -513,16 +496,6 @@ function paintBestEffect(r) {
     head.appendChild(el);
   }).catch(() => {});
 }
-function fillBestPicture(card) {
-  const el = resultsEl && resultsEl.querySelector('.results__you[data-pic="bg"][data-pic-id]:not([style])');
-  if (!el) return;
-  const id = el.getAttribute("data-pic-id");
-  import("../social/person.js").then(({ backgroundPictureCss }) => backgroundPictureCss(id)).then((css) => {
-    if (!css) return;
-    for (const d of resultsEl.querySelectorAll(`.results__you[data-pic-id="${CSS.escape(id)}"]`)) d.setAttribute("style", css);
-    if (card && typeof card.pbHtml === "string") card.pbHtml = card.pbHtml.replace(`data-pic-id="${htmlEscape(id)}">`, `data-pic-id="${htmlEscape(id)}" style="${htmlEscape(css)}">`);
-  }).catch(() => {});
-}
 /* Make it yours (23 November 2026): one line under the actions, once on
    this device, on the card of a finished run, for a profile that has
    never chosen a picture. The card shows only once a run is over, so
@@ -576,7 +549,14 @@ const spv = (wpm) => speedValue(wpm, unitNow);
    than the unit's own (preciseValue), which for wpm is the record's
    tenth. */
 const cardNumber = (n) => shownNumber(n, showDecimals(prefs));
-const cardSpeed = (wpm) => (showDecimals(prefs) ? preciseValue(wpm, unitNow) : spv(wpm));
+/* `exact`, when the card has it, is the run's unrounded speed: a unit
+   other than wpm is converted from it and rounded once (release 241),
+   while wpm keeps the tenth the record keeps, so the card and history
+   agree. */
+const cardSpeed = (wpm, exact) => {
+  const v = unitNow !== "wpm" && Number.isFinite(exact) ? exact : wpm;
+  return showDecimals(prefs) ? preciseValue(v, unitNow) : spv(v);
+};
 
 /* The text of each year, { "2026": { id, ... } } (/data/year-texts.json,
    engine/periodic.js), fetched once when a quote test starts, so the
@@ -690,6 +670,18 @@ const liveEl = $("#tt-live");
 const hintEl = $("#tt-hint");
 const timerFill = document.getElementById("tt-progress-fill") || $("#tt-timer-fill");
 const resultsEl = $("#tt-results");
+/* A pull that lands while a card is shown brings the other devices'
+   typing today (release 248): the line under the time says so at once,
+   rather than at the next run. Only a card that has the line (a run
+   saved) is touched. */
+window.addEventListener("gt:synced", () => {
+  const lines = resultsEl ? resultsEl.querySelectorAll(".results__today") : [];
+  if (!lines.length) return;
+  const text = typedTodayText();
+  if (!text) return;
+  for (const el of lines) el.textContent = text;
+  if (resultsEl._card && resultsEl._card.measures && resultsEl._card.measures.time) resultsEl._card.measures.time.sub = text;
+});
 wireBreakScreen(resultsEl);
 
 // Guard: if any required element is missing, the practice surface
@@ -855,7 +847,7 @@ function paintRecentAverage(p) {
   const avg = kind ? recentAverage(p, state.mode, 10) : null;
   const unit = (u) => `<span class="live-stats__suffix">${u}</span>`;
   const w = avg ? `${spv(avg.wpm)}${unit(" " + unitNow)}` : "";
-  const a = avg && avg.acc != null ? `${Math.round(avg.acc)}${unit("%")}` : "";
+  const a = avg && avg.acc != null ? `${wholeAccuracy(avg.acc)}${unit("%")}` : "";
   const value = !avg ? "" : kind === "speed" ? w : kind === "acc" ? a : (a ? `${w} · ${a}` : w);
   const v = live.querySelector("[data-live='avg']");
   const l = live.querySelector("[data-live-label='avg']");
@@ -940,7 +932,9 @@ function onEngineTick({ wpm, accuracy, ms }) {
     const first = burstQ[0];
     const dt = ms - first.ms;
     if (dt >= 400) {
-      const v = spv(((engine.correctChars - first.chars) / 5) / (dt / 60000));
+      /* Speed counts what stands, so a backspace can take the count
+         down; a burst is never below nothing. */
+      const v = spv(Math.max(0, (engine.correctChars - first.chars) / 5) / (dt / 60000));
       if (burstEl.textContent !== v) burstEl.textContent = v;
     }
   }
@@ -1396,6 +1390,12 @@ function readMissedWordsFromProfile() {
 }
 
 const model = new AdaptiveModel(profile, { layout: state.layout });
+/* Its keys as they stand now, so a run writes back only what this page
+   typed (engine/model-seen.js, release 245). */
+noteModelLoaded(model);
+/* The profile the run in progress was begun in: the run is saved there
+   even if another tab switches profiles before it ends (release 245). */
+let runProfileId = null;
 
 /* What counts as "a lesson" for RECORDING purposes: a curriculum lesson,
    or a custom text the user pinned as one.
@@ -2145,7 +2145,8 @@ async function buildText() {
     }
     if (!d && !wid && sel === "today") d = await wordOfTheDay();
     if (!d && !wid && sel !== "today") {
-      for (const id of dueReviews(sel)) {
+      /* The schedule is the profile's since release 249 (dictionary-review.js). */
+      for (const id of dueReviews(sel, Date.now(), reviewStore())) {
         if (id === lastId) continue;
         d = await dictionaryById(id);
         if (d) { review = true; break; }
@@ -2172,6 +2173,14 @@ async function buildText() {
       review,
     };
     state._dictionaryLen = dictionaryBucket(d);
+    /* Typed from the dictionary's A to Z page (release 233): the entry
+       after this one in that order, looked up while the run goes on, for
+       Next word and for moving on by itself. */
+    state._dictNext = null;
+    if (wid && d.id === wid && params.get("from") === "dictionary") {
+      const at = d.id;
+      dictionaryAfter(at, dictionaryView()).then((v) => { if (state._customMeta && state._customMeta.sourceId === at) state._dictNext = v; }).catch(() => {});
+    }
     return dictionaryLine(d);
   }
   // Random idiom / poem modes -- pick from the public-domain
@@ -2897,7 +2906,7 @@ async function loadModSource(ids) {
   } catch (err) {
     console.warn("[modifiers] text", kind, err);
     modSource = null;
-    toast(kind === "wiki" ? "The Wikipedia article did not load, so this test uses the word list. Check your connection, then start a new test." : "The poems did not load, so this test uses the word list.");
+    toast(kind === "wiki" ? "The Wikipedia article did not load, so this test uses the word list. Check your connection, then start a new test." : "The poems did not load, so this test uses the word list. Check your connection, then start a new test.");
   }
 }
 /* The word filter, in the language of the list a word came from. */
@@ -3025,6 +3034,18 @@ function warmWho() {
 window.addEventListener("gt:account", warmWho);
 window.addEventListener("gt:picture", warmWho);
 window.addEventListener("gt:outfit", warmWho);
+/* What the run added to the purse, under the numbers: the coin line,
+   and a supply drop's crate with its own coins (release 229), the coin
+   line then holding only the rest. */
+function earnedNode(r) {
+  if (!r._drop) return coinLine(r._coins);
+  const box = document.createElement("div");
+  box.className = "results__earned-stack";
+  const rest = r._coins && r._coins.rest ? coinLine(r._coins.rest) : null;
+  if (rest) box.append(rest);
+  box.append(dropNode(r._drop.n));
+  return box;
+}
 /* An amount of coins: the coin drawing and the number (the owner, 28
    November 2026: every amount of GuerillaCoin shows the drawing, never
    the word). The drawing is named GuerillaCoin for a screen reader. */
@@ -3050,7 +3071,7 @@ function lettersStrip(rows, { card = false, cols = 0, rtl: rtlRun = false } = {}
   const items = rows.map((r) => {
     const conf = r.conf == null ? 0 : r.conf;
     const speed = r.wpm == null ? "" : sp(r.wpm);
-    const tip = r.state === "locked" ? "Locked." : r.conf == null ? `Not enough presses yet: ${Math.round(r.n)} of ${Letters.MIN_PRESSES}.` : `${speed}, ${Math.round(r.acc)}% accuracy, ${Math.round(conf * 100)}% confidence.`;
+    const tip = r.state === "locked" ? "Locked." : r.conf == null ? `Not enough presses yet: ${Math.round(r.n)} of ${Letters.MIN_PRESSES}.` : `${speed}, ${wholeAccuracy(r.acc)}% accuracy, ${Math.round(conf * 100)}% confidence.`;
     return `<span class="letter-strip__key letter-strip__key--${r.state}${r.ready ? " letter-strip__key--ready" : ""}" style="--conf:${conf.toFixed(2)}"${card ? ` data-tip="${htmlEscape(`${r.state === "focus" ? "Focus letter. " : ""}${tip}`)}"` : ""}><span class="letter-strip__ch">${htmlEscape(r.ch)}</span><span class="letter-strip__bar"></span></span>`;
   }).join("");
   /* Arabic and Hebrew letters run right to left, the first at the right,
@@ -3124,7 +3145,7 @@ function lettersCardHtml(out) {
        lessons to go on, while the next letter waits. */
     out.next && under ? nextLetterLine(out.est) : "",
   ].filter(Boolean).join(" ");
-  const cell = (r) => (r.conf == null ? `<td colspan="3">Not enough presses yet: ${Math.round(r.n)} of ${Letters.MIN_PRESSES}</td>` : `<td class="r">${htmlEscape(sp(r.wpm))}</td><td class="r">${Math.round(r.acc)}%</td><td class="r">${Math.round(r.conf * 100)}%</td>`);
+  const cell = (r) => (r.conf == null ? `<td colspan="3">Not enough presses yet: ${Math.round(r.n)} of ${Letters.MIN_PRESSES}</td>` : `<td class="r">${htmlEscape(sp(r.wpm))}</td><td class="r">${wholeAccuracy(r.acc)}%</td><td class="r">${Math.round(r.conf * 100)}%</td>`);
   const table = `<table class="letters-table"><caption class="sr-only">Each unlocked ${one}</caption><thead><tr><th scope="col">${one === "letter" ? "Letter" : "Key"}</th><th scope="col" class="r">Speed</th><th scope="col" class="r">Accuracy</th><th scope="col" class="r">Confidence</th></tr></thead><tbody>${open.map((r) => `<tr${r.state === "focus" ? ` class="letters-table__focus"` : ""}><th scope="row">${htmlEscape(r.ch)}${r.state === "focus" ? ` <span class="letters-table__tag">focus</span>` : ""}</th>${cell(r)}</tr>`).join("")}</tbody></table>`;
   /* One block, centered like the rest of the card (release 201; the owner's
      approval of 28 November 2026): its title, every letter of the
@@ -3482,7 +3503,7 @@ function startEngine(target) {
     onTick: onEngineTick,
     onFinish: handleFinish,
     onRunning: markRunning,
-    onBegin: () => { noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; },
+    onBegin: () => { runProfileId = getActiveId(); noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; },
     onResume: () => paintPauseButton(engine),
     onRestart: () => { if (restartRefused()) return; keepQuoteOnRestart(); boot(); },
     onEscape: () => {
@@ -3591,6 +3612,12 @@ function startEngine(target) {
     for (const k of ["time", "wpm", "acc"]) setBar(k, 0);
   }
   engine.start(target, { before: spotBefore() });
+  /* A quote with a board of its own: a ticket is asked for now, before
+     the run begins, so the run can post (release 246, lb/quote-board.js). */
+  if (!ranked && resultQuoteId() && document.querySelector('meta[name="gt-api"]')) {
+    const qid = resultQuoteId();
+    import("../lb/quote-board.js").then((m) => m.armQuoteTicket(qid)).catch(() => {});
+  }
   /* Spoken words and Listen only: the first word is said now (a browser
      that waits for a key says it with the first one). */
   stopSpeaking();
@@ -3796,9 +3823,11 @@ function failReasonText(f) {
   const r = f || {};
   if (r.reason === "master") return "a wrong key, on master difficulty";
   if (r.reason === "expert") return "a word left with an error in it, on expert difficulty";
-  if (r.reason === "minWpm") return `speed fell to ${sp(r.value)}, under your ${sp(r.min)} minimum`;
-  if (r.reason === "minAcc") return `accuracy fell to ${r.value}%, under your ${r.min}% minimum`;
-  if (r.reason === "minBurst") return `a word typed at ${sp(r.value)}, under your ${sp(r.min)} burst minimum`;
+  /* In the person's unit, rounded down, with a decimal where the two
+     whole numbers would read the same (util/number-look.js belowPair). */
+  if (r.reason === "minWpm") { const [v, m] = speedBelow(r.value, r.min, unitNow); return `speed fell to ${v}, under your ${m} minimum`; }
+  if (r.reason === "minAcc") { const [v, m] = belowPair(r.value, r.min, 0); return `accuracy fell to ${v}%, under your ${m}% minimum`; }
+  if (r.reason === "minBurst") { const [v, m] = speedBelow(r.value, r.min, unitNow); return `a word typed at ${v}, under your ${m} burst minimum`; }
   return "the run did not meet its rules";
 }
 
@@ -3845,6 +3874,10 @@ function handleFailed(result) {
    pace and the bests then all see the same figure, so a run of 158.46
    wpm cannot show 158 in one place and 159 in another. */
 function roundRun(result) {
+  /* The unrounded speeds stay beside them, for a unit other than wpm,
+     which is converted before it is rounded (cardSpeed). */
+  if (result._wpmExact === undefined && Number.isFinite(result.wpm)) result._wpmExact = result.wpm;
+  if (result._rawExact === undefined && Number.isFinite(result.raw)) result._rawExact = result.raw;
   for (const k of ["wpm", "raw", "accuracy", "consistency"]) {
     if (Number.isFinite(result[k])) result[k] = Math.round(result[k] * 10) / 10;
   }
@@ -4110,7 +4143,7 @@ function handleFinish(result) {
   if (activeChallenge && activeChallenge.id) {
     /* One verdict, the same one the card and the bests use below, so a
        challenge that scores only part of the run reports that part. */
-    const passed = evaluateGoal(activeChallenge.goal, result, activeChallenge.rules).passed;
+    const passed = evaluateGoal(activeChallenge.goal, result, activeChallenge.rules, unitNow).passed;
     if (passed) Analytics.challengeCompleted({ challenge: activeChallenge.id, wpm, acc });
     else Analytics.challengeFailed({ challenge: activeChallenge.id, wpm, acc });
   }
@@ -4211,7 +4244,7 @@ function handleFinish(result) {
      the record is written first and a link says whether the challenge
      was cleared. evaluateGoal is pure -- goal plus numbers in, a
      verdict out -- so reading it early changes nothing. */
-  const challengeOutcome = activeChallenge ? evaluateGoal(activeChallenge.goal, result, activeChallenge.rules) : null;
+  const challengeOutcome = activeChallenge ? evaluateGoal(activeChallenge.goal, result, activeChallenge.rules, unitNow) : null;
   /* The four character counts the history table shows, read off the
      keystroke log the same way the card below reads it, so the row
      and the card cannot disagree. Four small integers, which is all
@@ -4221,6 +4254,10 @@ function handleFinish(result) {
      the same log: each wrong key named, kept with the run. */
   try { result.errorKinds = errorKinds(result.keylog, result.target, { ms: result.ms, prefs: runPrefs, locale: runLocale(), mode: state.mode, layout: runLayout() }); } catch {}
   result.context = runContext();
+  /* A ranked run's board (release 235), so the Ranked runs page can show
+     your result on its card: only a run started from ?ranked=, not a
+     duel or a race. */
+  result.rankedBoard = params.get("ranked") && ranked && typeof ranked.board === "string" ? ranked.board : null;
   /* For the skill model (engine/skill.js): the keys, whether a touch
      screen typed them, and whether an input method did, which a phone
      reports on every tap and so only counts on a keyboard. */
@@ -4251,7 +4288,7 @@ function handleFinish(result) {
        (sourceCreditLines). */
     const xm = state.mode === "dictionary" && state._customMeta && state._customMeta.kind === "dictionary" ? state._customMeta : null;
     result.dictionaryLen = xm ? state._dictionaryLen || null : null;
-    state._dictReview = xm && !activeChallenge ? recordReview({ id: xm.sourceId, len: state._dictionaryLen }, result.accuracy, !result.stopped && result.endCursor >= String(result.target || "").length) : null;
+    state._dictReview = xm && !activeChallenge ? recordReview({ id: xm.sourceId, len: state._dictionaryLen }, result.accuracy, !result.stopped && result.endCursor >= String(result.target || "").length, Date.now(), reviewStore()) : null;
     /* The text of the year (engine/periodic.js): its best run of the
        year is kept when this quote is it. */
     const yr = String(new Date().getFullYear());
@@ -4279,7 +4316,7 @@ function handleFinish(result) {
      line under the card's numbers; engine/depot.js coinsEarned). */
   let purseBefore = null;
   try { purseBefore = ledgerOf(getActive()); } catch {}
-  const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome), { before: achBefore });
+  const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome), { before: achBefore, profileId: runProfileId || undefined, modelOwner: profile && profile.id });
   const { meta, id: sessionId } = rec;
   result._meta = meta || {};
   /* The line and, beside it, what the missions it completed earn
@@ -4365,7 +4402,7 @@ function handleFinish(result) {
   if (activeChallenge) {
     /* The list is in hand: the challenge was found in it. */
     try { const all = _challengesCache || []; challengesForDate = { day: dailyChallenge(all), week: weeklyChallenge(all) }; } catch {}
-    const evalRes = challengeOutcome || evaluateGoal(activeChallenge.goal, result, activeChallenge.rules);
+    const evalRes = challengeOutcome || evaluateGoal(activeChallenge.goal, result, activeChallenge.rules, unitNow);
     result._challenge = { id: activeChallenge.id, name: activeChallenge.name, goal: activeChallenge.goal, passed: evalRes.passed, reasons: evalRes.reasons };
     if (!result._notSaved) updateActive((p) => {
       p.challengeBests = p.challengeBests || {};
@@ -4636,10 +4673,51 @@ function getAutoAdvanceAction(result) {
     return { kind: "segment", seg: next };
   }
   if (state.mode === "zen" || state.mode === "tape-zen") return null;
+  /* From the dictionary's A to Z page (release 233): on to the next
+     entry in that order; after the last, or before the order has
+     loaded, the card, with its way back. */
+  if (state.mode === "dictionary" && params.get("from") === "dictionary" && params.get("wid")) {
+    return state._dictNext && state._dictNext.id ? { kind: "dictionary-next" } : null;
+  }
   // time / words / quote / adaptive / tape: buildText() draws fresh
   // text for the same settings on every boot.
   return { kind: "restart" };
 }
+
+/* The dictionary, A to Z (release 233; the whole dictionary since
+   release 236): the sense after `id` in the alphabetical order of
+   /library/dictionary/ (engine/dictionary.js, azAfter, reading the
+   files lib/dictionary-az.js writes), in the view the page showed: all,
+   your favorites, the ones typed, or the ones not yet typed. On into the
+   next letter at a letter's end; { last: true } after the last; null
+   when the order did not load or no longer holds the sense. */
+const azFiles = new Map();
+function azFile(name) {
+  if (!azFiles.has(name)) {
+    const p = fetch(`/data/dictionary/az/${name}.json`, { cache: "default" }).then((r) => {
+      /* A letter with no entries has no file. */
+      if (r.status === 404 || (r.ok && !/json/.test(r.headers.get("content-type") || ""))) return null;
+      if (!r.ok) throw new Error(`az/${name}.json: HTTP ${r.status}`);
+      return r.json();
+    });
+    p.catch(() => azFiles.delete(name));
+    azFiles.set(name, p);
+  }
+  return azFiles.get(name);
+}
+const dictionaryView = () => { const v = params.get("view"); return v === "fav" || v === "typed" || v === "todo" ? v : "all"; };
+async function dictionaryAfter(id, view) {
+  const prof = getActive() || profile || {};
+  const typed = (prof.corpusProgress && prof.corpusProgress.dictionary) || {};
+  let keep = null;
+  if (view === "fav") {
+    const { itemFavoritesOf } = await import("../engine/social.js");
+    keep = new Set(itemFavoritesOf(prof).filter((f) => f.id.startsWith("dictionary:")).map((f) => f.id.slice(11)));
+  } else if (view === "typed") keep = new Set(Object.keys(typed));
+  const shows = (x) => x !== id && (keep ? keep.has(x) : view === "todo" ? !typed[x] : true);
+  return azAfter(id, { shows, keep, get: azFile });
+}
+const dictionaryNextUrl = (id) => `/practice/?mode=dictionary&wid=${encodeURIComponent(id)}&from=dictionary${dictionaryView() === "all" ? "" : `&view=${dictionaryView()}`}`;
 
 /* Mutate state so the next boot() lands on the next item, and
    rewrite the URL to match so refresh and back-button agree.
@@ -4752,6 +4830,11 @@ async function applyAdvance(action) {
       state.mode = "custom";
       url = `/practice/?mode=custom&custom=${encodeURIComponent(item.id)}&seg=0&from=${encodeURIComponent(kind)}`;
     }
+  } else if (action.kind === "dictionary-next") {
+    const next = state._dictNext;
+    if (!next || !next.id) return false;
+    params.set("wid", next.id);
+    url = dictionaryNextUrl(next.id);
   } else if (action.kind === "restart") {
     // A single quote deep-linked by id would come back identical;
     // drop the pin so the bucket picker draws a fresh one. Daily
@@ -4797,7 +4880,7 @@ async function autoAdvance(result) {
 
 function lastRunSummary(result, action) {
   const wpm = spv(result.wpm || 0);
-  const acc = Math.round(result.accuracy || 0);
+  const acc = wholeAccuracy(result.accuracy || 0);
   let label = "Last run";
   if (action.kind === "segment") label = `Segment ${(state.customSeg || 0) + 1} of ${state._customSegCount} done`;
   else if (action.kind === "book") {
@@ -5668,10 +5751,16 @@ function sourceCreditLines() {
    much slower than the run's average key it was (the same weighting as
    the adaptive model, 0.6 and 0.4), keeping those missed at least once
    or at least 15% slower than average; eight at most. Spaces and line
-   ends are left out: a pause before a word is reading, not the key. */
+   ends are left out of the ranking: a pause before a word is reading,
+   not the key. `meanMs`, the line under them, is the true average of
+   every keystroke of the run, spaces included, leaving out gaps over
+   KEY_PAUSE_MS (release 241; before, it averaged each key's average,
+   a key typed twice weighing as much as one typed a hundred times). */
 function slowKeysOfRun() {
   /* At least five presses (release 247): one slip in two presses said
      nothing about a key. */
+  let allMs = 0, allN = 0;
+  for (const e of Object.values(runKeyStats)) { allMs += e.sumMs; allN += e.timed; }
   const rows = Object.entries(runKeyStats).filter(([ch, e]) => !/\s/.test(ch) && e.n >= 5);
   const timed = rows.filter(([, e]) => e.timed > 0).map(([, e]) => e.sumMs / e.timed);
   if (rows.length < 3 || !timed.length) return { keys: [], meanMs: 0 };
@@ -5684,7 +5773,7 @@ function slowKeysOfRun() {
   }).filter((k) => k.missed > 0 || k.ms >= meanMs * 1.15)
     .sort((a, b) => b.score - a.score || b.ms - a.ms)
     .slice(0, 8);
-  return { keys, meanMs: Math.round(meanMs) };
+  return { keys, meanMs: allN ? Math.round(allMs / allN) : 0 };
 }
 
 /* A break reminder that fell due during this run waits for its end, as
@@ -5729,7 +5818,6 @@ function renderResults(r) {
     timer: icon(`<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>`),
     share: icon(`<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>`),
     skip: icon(`<path d="M21 4v16"/><path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z"/>`),
-    ribbon: icon(`<path d="M12 11.22C11 9.997 10 9 10 8a2 2 0 0 1 4 0c0 1-.998 2.002-2.01 3.22"/><path d="m12 18 2.57-3.5"/><path d="M6.243 9.016a7 7 0 0 1 11.507-.009"/><path d="M9.35 14.53 12 11.22"/><path d="M9.35 14.53C7.728 12.246 6 10.221 6 7a6 5 0 0 1 12 0c-.005 3.22-1.778 5.235-3.43 7.5l3.557 4.527a1 1 0 0 1-.203 1.43l-1.894 1.36a1 1 0 0 1-1.384-.215L12 18l-2.679 3.593a1 1 0 0 1-1.39.213l-1.865-1.353a1 1 0 0 1-.203-1.422z"/>`),
     medal: icon(`<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>`),
     chevron: icon(`<path d="m6 9 6 6 6-6"/>`),
     ellipsis: icon(`<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>`),
@@ -5745,19 +5833,11 @@ function renderResults(r) {
   /* One badge (the owner's decision of 1 November 2026): a new best for
      this setup, the length, word list, extras, rules and keyboard layout
      together (engine/test-rules.js). */
-  /* Your picture (23 November 2026), or with None chosen the gorilla
-     (release 38, A8), takes the ribbon's place on the first new best of
-     a page, still, unless Settings keeps the card plain (After a run,
-     Your picture on a new best). The card is drawn after the run ends,
-     never while typing. */
-  const mascotOn = meta.newBest && (((getActive() || profile).preferences) || {}).cardMascot !== false
-    && (mascotRun === null || mascotRun === r);
-  if (mascotOn) mascotRun = r;
-  /* Your picture in the gorilla's place, kept on the run so the card
-     drawn again for it draws the same. */
-  if (mascotOn && r._bestPic === undefined) r._bestPic = bestPictureHtml();
+  /* The words alone (the owner, November 30, 2026: no picture beside
+     them), in capitals by CSS (results-card.css), so a screen reader
+     reads words, not letters. */
   const prBadge = meta.newBest
-    ? `<span class="results__pr results__pr--lifetime">${mascotOn ? (r._bestPic || `<span class="results__mascot" data-mascot="proud">${mascotSvg("proud", { size: 30 })}</span>`) : ICONS.ribbon}New personal best</span>`
+    ? `<span class="results__pr results__pr--lifetime">New personal best</span>`
     : "";
   /* A test that set no best says why, and what would set one
      (engine/test-rules.js). Practice keeps its own words. A run that
@@ -5786,8 +5866,11 @@ function renderResults(r) {
   /* The run's setup in words: "60 seconds · English 1k · punctuation",
      with the rules when they are not standard. */
   const testLine = [setupLineFor(r), r.suspect ? "flagged" : ""].filter(Boolean).join(" · ");
-  /* Time typed today on this device (release 91), once the run is saved
-     and so counted in it: under the time, on the card or in Details. */
+  /* Time typed today (release 91), once the run is saved and so
+     counted in it: under the time, on the card or in Details. It reads
+     the profile's day, which with accounts adds up every device in the
+     account (sync/merge.js, daily, a sum), so after a pull it counts
+     the desktop's typing on the phone too. */
   const todayText = r.failed || r._notSaved ? "" : typedTodayText();
   const segmented = state.mode === "custom" && (state._customSegCount || 0) > 1;
   const segLine = segmented ? `<p class="results__progress">Segment ${(state.customSeg || 0) + 1} of ${state._customSegCount}</p>` : "";
@@ -5889,6 +5972,21 @@ function renderResults(r) {
     /* Dictionary (release 90): another entry of the length chosen; after
        today's word or one opened by its id, an entry of any length. */
     if (state.mode === "dictionary") {
+      /* From the dictionary's A to Z page (release 233): the next entry
+         in its order, in the view it showed, and after the last, the
+         way back. Until the order loads, or if it cannot, another word
+         at random, as below. */
+      const az = params.get("from") === "dictionary" && params.get("wid") ? state._dictNext : null;
+      if (az && az.last) {
+        const view = dictionaryView();
+        return link("Back to the dictionary", `/library/dictionary/#${encodeURIComponent(params.get("wid"))}`,
+          view === "fav" ? "That was the last of your favorites in the dictionary." : view === "typed" ? "That was the last word you typed in the dictionary." : view === "todo" ? "That was the last word you have not typed in the dictionary." : "That was the last word in the dictionary.");
+      }
+      if (az && az.id) {
+        const view = dictionaryView();
+        return link("Next word", dictionaryNextUrl(az.id),
+          view === "fav" ? `Type the next of your favorites in the dictionary, ${az.word}.` : view === "typed" ? `Type the next word you typed in the dictionary, ${az.word}.` : view === "todo" ? `Type the next word you have not typed in the dictionary, ${az.word}.` : `Type the next word in the dictionary, ${az.word}.`);
+      }
       if (state.dictionary === "today" || params.get("wid")) {
         const next = state.dictionary === "today" ? "any" : state.dictionary;
         return link("Next word", `/practice/?mode=dictionary&dictionary=${encodeURIComponent(next)}`, next === "any" ? "Type another word from the dictionary, of any length." : `Type another ${next} entry from the dictionary.`);
@@ -6110,7 +6208,6 @@ function renderResults(r) {
     ${riddleLine ? `<p class="results__note" id="tt-riddle-answer">${htmlEscape(riddleLine)}</p>` : ""}
     ${goal ? `<p class="results__note results__goal" id="tt-goal-note"${goal.met ? " data-met" : ""}>${htmlEscape(goal.text)}</p>` : ""}
     ${r._missionLine && !r.failed && !r._notSaved ? `<p class="results__note results__mission" id="tt-mission-note"><a href="/you/missions/">${htmlEscape(r._missionLine)}</a>${r._missionCoins > 0 ? ` ${coinFigure(r._missionCoins)}` : ""}</p>` : ""}
-    ${r._drop && !r.failed && !r._notSaved ? `<p class="results__note results__drop" id="tt-drop" data-coins="${Number(r._drop.n)}">${crateSvg()}<span>Supply drop: ${coinFigure(r._drop.n)}. <a href="/you/depot/">Supply Depot</a></span></p>` : ""}
     ${breakRowHtml(r._breakDue)}
     ${shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""}
     ${skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""}
@@ -6150,8 +6247,8 @@ function renderResults(r) {
         ${detailRow("Characters", `<div id="results-chars"></div>`, `id="results-chars-row" hidden`)}
         ${detailRow("Speed", `
           <div class="results__metrics">
-            <div class="results__metric"><span class="results__value">${cardSpeed(r.raw)}</span><span class="results__label">raw</span></div>
-            <div class="results__metric"><span class="results__value">${cardNumber(r.consistency)}%</span><span class="results__label">consistency</span></div>
+            <div class="results__metric"><span class="results__value">${cardSpeed(r.raw, r._rawExact)}</span><span class="results__label">raw</span></div>
+            <div class="results__metric"><span class="results__value">${consistencyHtml(r.consistency, showDecimals(prefs))}</span><span class="results__label">consistency</span></div>
           </div>`)}
         ${detailRow("Time", `
           <div class="results__metrics">
@@ -6167,7 +6264,7 @@ function renderResults(r) {
              the line under the keys gives the average of them all. */
           const tip = [k.ms ? `${k.ms} ms` : "", k.missed ? `missed ${k.missed} of ${k.n}` : `${k.n} typed, none missed`].filter(Boolean).join(", ");
           return `<span class="results__weakkey" data-tip="'${name}': ${tip}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
-        }).join("")}</div><p class="results__weakavg">All your keys averaged ${slowKeys.meanMs} ms in this run.</p></div></div>` : ""}
+        }).join("")}</div><p class="results__weakavg">Your keys averaged ${slowKeys.meanMs} ms in this run, not counting pauses over ${KEY_PAUSE_MS / 1000} seconds.</p></div></div>` : ""}
         ${r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags" class="results__row results__row--tags"></div>`}
         ${resultQuoteId() ? detailRow("This quote", `<div id="tt-quote-marks"></div>`) : ""}
         ${detailRow("Replay", `<div class="results__replay" id="tt-results-replay"></div>`, `id="results-replay-row" hidden`)}
@@ -6185,14 +6282,19 @@ function renderResults(r) {
   resultsEl._card = {
     /* Each number shows its name; what a name means is in the guide. */
     measures: {
-      speed: { value: cardSpeed(r.wpm), label: unitNow },
-      cpm: { value: showDecimals(prefs) ? preciseValue(r.wpm, "cpm") : speedValue(r.wpm, "cpm"), label: "cpm" },
+      speed: { value: cardSpeed(r.wpm, r._wpmExact), label: unitNow },
+      cpm: { value: (showDecimals(prefs) ? preciseValue : speedValue)(Number.isFinite(r._wpmExact) ? r._wpmExact : r.wpm, "cpm"), label: "cpm" },
       accuracy: { value: `${shownAccuracy(r.accuracy, showDecimals(prefs))}%`, label: "accuracy" },
-      raw: { value: cardSpeed(r.raw), label: "raw speed" },
-      consistency: { value: `${cardNumber(r.consistency)}%`, label: "consistency" },
+      raw: { value: cardSpeed(r.raw, r._rawExact), label: "raw speed" },
+      /* A run with fewer than two finished words has no consistency: a
+         dash, with its reason as the tip and for a screen reader. */
+      consistency: shownConsistency(r.consistency) === null
+        ? { value: "\u2013", valueHtml: consistencyHtml(null), tip: CONSISTENCY_NONE, label: "consistency" }
+        : { value: `${shownConsistency(r.consistency, showDecimals(prefs))}%`, label: "consistency" },
       errors: { value: errs.toLocaleString("en-US"), label: errs === 1 ? "mistake" : "mistakes" },
-      /* Under the time, smaller: time typed today on this device
-         (release 91), once the run is saved and so counted in it. */
+      /* Under the time, smaller: time typed today (release 91), once
+         the run is saved and so counted in it; with accounts, on every
+         device in the account (release 248, see the listener below). */
       time: { value: timeText, label: "time", sub: todayText },
       xp: xpKnown ? { value: Math.round(Number(xp.xp)).toLocaleString("en-US"), label: "XP", tip: xp.change == null || !Math.round(xp.change) ? "" : `${xp.change > 0 ? "Up" : "Down"} ${Math.abs(Math.round(xp.change)).toLocaleString("en-US")}` } : null,
     },
@@ -6220,19 +6322,18 @@ function renderResults(r) {
     const share = mathRun.answered ? Math.round((mathRun.right / mathRun.answered) * 100) : 0;
     resultsEl._card.measures.speed = { value: cardNumber(mathRun.ppm), label: "problems a minute" };
     resultsEl._card.measures.accuracy = { value: `${share}%`, label: "answers right" };
-    resultsEl._card.metaHtml = `<p class="results__meta" id="tt-math-typing">Typed at ${htmlEscape(cardSpeed(r.wpm))} ${htmlEscape(unitNow)}, with ${htmlEscape(cardNumber(r.accuracy))}% of keys right.</p>`;
+    resultsEl._card.metaHtml = `<p class="results__meta" id="tt-math-typing">Typed at ${htmlEscape(cardSpeed(r.wpm, r._wpmExact))} ${htmlEscape(unitNow)}, with ${htmlEscape(shownAccuracy(r.accuracy, showDecimals(prefs)))}% of keys right.</p>`;
   }
   /* Who typed it, and what the run added to the purse (the card's first
      line, and the line under its numbers); both are nodes that
      util/results-layout.js keeps across a new layout. */
   if (r._who === undefined) r._who = whoNow ? whoNow.cloneNode(true) : null;
   if (r._who) resultsEl._card.who = r._who;
-  if (r._coins && !r.failed && !r._notSaved) {
-    if (r._coinNode === undefined) r._coinNode = coinLine(r._coins);
+  if ((r._coins || r._drop) && !r.failed && !r._notSaved) {
+    if (r._coinNode === undefined) r._coinNode = earnedNode(r);
     if (r._coinNode) resultsEl._card.coins = r._coinNode;
   }
   layoutCard();
-  fillBestPicture(resultsEl._card);
   if (meta.newBest) paintBestEffect(r);
   if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
   else if (qualify) qualify.decorate(resultsEl, r, { stopped: !!(engine && engine._stopped), setup: qualifySetup() });
@@ -6284,7 +6385,7 @@ function renderResults(r) {
     try {
       console.log("[GuerillaType] Results", {
         speed: `${speedValue(r.wpm, unitNow)} ${unitNow}`, raw: `${speedValue(r.raw, unitNow)} ${unitNow}`,
-        accuracy: `${shownAccuracy(r.accuracy, false)}%`, consistency: `${Math.round(Number(r.consistency) || 0)}%`,
+        accuracy: `${shownAccuracy(r.accuracy, false)}%`, consistency: shownConsistency(r.consistency) === null ? CONSISTENCY_NONE : `${shownConsistency(r.consistency)}%`,
         time: timeText, test: testLine, failed: r.failed ? r.failed.reason : null,
       });
     } catch {}
@@ -6306,7 +6407,8 @@ function renderResults(r) {
      the large speed, the numbers beside it and the row of measures. Not
      with reduced motion; a screen reader hears the final values. */
   countUp(resultsEl.querySelectorAll(".results__title-num, .results__head .results__value, .results__numbers .results__value"));
-  /* A supply drop's crate opens once, as the card first shows. */
+  /* The coin line plays, and a supply drop falls and opens, once, as
+     the card first shows. */
   playCoinLine(resultsEl.querySelector("#tt-coins"), !!r._coinsShown);
   if (r._coinNode) r._coinsShown = true;
   openDrop(resultsEl.querySelector("#tt-drop"), !!r._dropShown);
@@ -6659,14 +6761,16 @@ window.ttCardPreview = () => {
 /* The lesson's line on the card (release 247): passed, or which half of
    the rule this run missed. Accuracy first: when both are short, the
    advice is to slow down, since speed comes back once the mistakes stop
-   (the guide, Accuracy before speed). Accuracy is floored, so a run at
-   94.6% never reads "95%" beside a rule of 95%. */
+   (the guide, Accuracy before speed). */
 function lessonAdvice(r) {
   const rule = passRule(state.lessonId);
   if (r.lessonPassed) return "Lesson passed. You are ready for the next one.";
   const miss = missedRule(r.wpm, r.accuracy, state.lessonId);
-  if (miss.includes("acc")) return `Accuracy was ${Math.floor(Number(r.accuracy) || 0)}%. Slow down until it reaches ${rule.acc}%.`;
-  if (miss.includes("wpm")) return `Speed was ${sp(Math.floor(Number(r.wpm) || 0))}. Keep your accuracy and aim for ${sp(rule.wpm)}.`;
+  /* Rounded down, in the person's unit, with a decimal where the two
+     whole numbers would read the same (util/number-look.js belowPair,
+     release 241), so 94.6% never reads "95%" beside a rule of 95%. */
+  if (miss.includes("acc")) { const [v, m] = belowPair(r.accuracy, rule.acc, 0); return `Accuracy was ${v}%. Slow down until it reaches ${m}%.`; }
+  if (miss.includes("wpm")) { const [v, m] = speedBelow(r.wpm, rule.wpm, unitNow); return `Speed was ${v}. Keep your accuracy and aim for ${m}.`; }
   return "This run is not counted as a pass.";
 }
 function shiftLineFor(r) {
@@ -6741,7 +6845,11 @@ function wordsWorthPractising(r) {
   const uniq = (list) => [...new Set(list.filter((w) => w.length >= 2))];
   const errs = r.erroredCursors || [];
   const missed = uniq(words.filter((x) => errs.some((c) => c >= x.a && c < x.b)).map((x) => x.w));
-  const per = (r.perWordWpm || []).map((wpm, i) => ({ wpm, w: words[i] && words[i].w })).filter((x) => x.w);
+  /* Each speed knows its word by the place of the space that ended it
+     (perWordAt, release 241); a run from before reads them in order. */
+  const at = Array.isArray(r.perWordAt) && r.perWordAt.length === (r.perWordWpm || []).length ? r.perWordAt : null;
+  const byEnd = at ? new Map(words.map((x) => [x.b, x.w])) : null;
+  const per = (r.perWordWpm || []).map((wpm, i) => ({ wpm, w: at ? byEnd.get(at[i]) : words[i] && words[i].w })).filter((x) => x.w);
   let slow = [];
   if (per.length >= 4) {
     const avg = per.reduce((s, x) => s + x.wpm, 0) / per.length;
@@ -7341,6 +7449,27 @@ function pinTarget() {
   else if (params.get("dictation") === "1") label = `Dictation: ${label}`;
   else if (params.get("endurance") === "1") label = `Endurance: ${label}`;
   return { url, label };
+}
+/* Keep these settings, on the line of a test link (release 228;
+   pages/test-link.js): the link's test becomes the visitor's own, as if
+   chosen in the bar: the mode and its length are the test the page opens
+   on next, and the word list, punctuation, numbers and modifiers are
+   stored in the profile. Nothing was stored until this press. */
+function keepAddressTest() {
+  const m = barMode();
+  remembered = { m, d: state.duration, w: state.words, q: state.quote, dl: state.dialogue, xl: state.dictionary };
+  const x = extrasNow();
+  const ok = updateActive((p) => {
+    p.settings = p.settings || {};
+    if (WORD_STREAM_MODES.has(m) && state.language) p.settings.language = state.language;
+    if (m === "time" || m === "words") { p.settings.punctuation = !!x.punctuation; p.settings.numbers = !!x.numbers; }
+    return p;
+  });
+  urlExtras.punctuation = null;
+  urlExtras.numbers = null;
+  if (urlMods) { writeWholeSet(urlMods); urlMods = null; }
+  writeFirstTest();
+  return ok !== false;
 }
 /* Recent is written when the run ends, or the page moves on to another
    test or away, never on the key that begins it: writing it reads the
@@ -8210,8 +8339,17 @@ if (sheet) {
   });
 }
 summaryBtn && summaryBtn.addEventListener("click", openModeSheet);
-try { mountPracticePins({ target: pinTarget, sheet, sheetBody }); } catch (e) { console.warn("[pins]", e); }
-try { mountTestLink({ target: pinTarget }); } catch (e) { console.warn("[test link]", e); }
+/* The Pinned and recent menu (release 228; pins-ui.js), with Share this
+   setup, which makes the same link as Share this test on the card. */
+try {
+  mountPracticePins({
+    target: pinTarget,
+    canShare: () => { try { return testLinkOffer(pinTarget()); } catch { return null; } },
+    share: (opener) => shareThisTest(pinTarget(), opener, { heading: "Share this setup" }),
+    beforeOpen: () => { closeOptions(false); return closeModeSheet(); },
+  });
+} catch (e) { console.warn("[pins]", e); }
+try { mountTestLink({ target: pinTarget, keep: keepAddressTest }); } catch (e) { console.warn("[test link]", e); }
 
 /* Suggest to a friend (release 57), on the results card since release
    80 (H.2: beside Share, in the card's More), in a build with accounts
@@ -8883,6 +9021,25 @@ window.addEventListener("gt:panel-open", () => {
   eng.pauseTimer("panel");
   paintPauseButton(eng);
 });
+/* A test whose tab is hidden is paused, as Pause pauses it, and the
+   first key after the tab is back carries on (release 241). A browser
+   stops a hidden tab's frames, and the bell of a timed test rang only
+   on a frame, so a test left in another tab used to run on for as long
+   as it was away. A ranked run cannot pause; its timed test still ends
+   on time, since the engine refuses a key after the bell and caps the
+   time at the test's length. */
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "hidden") return;
+  const eng = window.__tt || engine;
+  if (!eng || ranked || !eng.running || eng.finished || eng._pauseAt || stage.dataset.state !== "running") return;
+  eng.pauseTimer("hidden");
+  if (eng._pauseAt) {
+    eng._userPaused = true;
+    if (speaker) speaker.stop();
+    paintPauseButton(eng);
+  }
+});
+
 /* A change made in Settings: the theme, the picture, the fonts and the
    sounds are on the page already (Settings puts them there). What the
    test reads for itself is brought up to date when the dialog closes,
@@ -9211,6 +9368,9 @@ document.addEventListener("keydown", (e) => {
   if (st !== "running" && st !== "ready") return;
   e.preventDefault();
   if (engine.startTs === 0) engine.startTs = performance.now();
+  /* As the other stop paths do: a paused run is resumed first, so the
+     pause is not counted and is marked in the log. */
+  if (engine._pauseAt) engine.resumeTimer();
   engine._stopped = true;
   engine.finish();
 });

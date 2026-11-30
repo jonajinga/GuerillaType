@@ -113,6 +113,9 @@ describe("the one import", () => {
     expect(w.coins).toBe(200);
     expect(w.quarters.map((q: any) => q.key).sort()).toEqual(["q:kind-tree", "q:shelf-brass", "q:step-2", "q:style-treehut"]);
     expect(await coins(a)).toBe(200);
+    // A frame for the Art place (release 253): Standard, 50; the plain wood frame is everyone's, never sold.
+    expect((await buyQ("q:frame-wood")).status).toBe(409);
+    expect((await (await buyQ("q:frame-oak")).json<any>()).coins).toBe(150);
     // Not started: nothing is sold.
     expect((await call("POST", "/trade/quarters", (await signIn()).h, { key: "q:kind-tree" })).status).toBe(409);
   });
@@ -167,8 +170,18 @@ describe("a fair trade", () => {
     expect(typeof after.traded).toBe("string");
     expect(await holdings(a)).toEqual(["head-cap"]);
     expect(await holdings(b)).toEqual(["frame-rope", "neck-tags"]);
-    expect(await coins(a)).toBe(100 + 30);
+    /* The coins leave B at once and reach A three days later (release 246). */
+    expect(await coins(a)).toBe(100);
     expect(await coins(b)).toBe(150 - 30);
+    const waiting = await view(a);
+    expect(waiting.coins).toBe(100);
+    expect(waiting.holdDays).toBe(3);
+    expect(waiting.arriving).toEqual([{ coins: 30, due: expect.any(String), trade: after.traded }]);
+    expect(Date.parse(waiting.arriving[0].due) - Date.now()).toBeGreaterThan(3 * 86_400_000 - 60_000);
+    await env.DB.prepare("UPDATE trade_arrivals SET due = ? WHERE user_id = ?").bind(new Date(Date.now() - 1000).toISOString(), a.u.id).run();
+    expect((await view(a)).coins).toBe(100 + 30);
+    expect(await coins(a)).toBe(100 + 30);
+    expect((await view(a)).arriving).toEqual([]);
     expect(after.trades[0]).toMatchObject({ in: ["frame-rope"], out: [], coins: -30, handle: a.u.handle });
     expect((await view(a)).trades[0]).toMatchObject({ in: [], out: ["frame-rope"], coins: 30, handle: b.u.handle });
     expect(await dispatches(a)).toEqual(["done"]);
@@ -205,7 +218,8 @@ describe("a fair trade", () => {
     expect(await holdings(a)).toEqual(["frame-rope"]);
     expect(await holdings(b)).toEqual(["head-cap", "neck-tags"]);
     expect(await coins(b)).toBe(150 - 40);
-    expect(await coins(a)).toBe(100 + 40);
+    expect(await coins(a)).toBe(100);
+    expect((await view(a)).arriving.map((x: any) => x.coins)).toEqual([40]);
     expect(await dispatches(a)).toEqual(["offer", "done"]);
   });
 

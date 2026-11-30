@@ -64,6 +64,9 @@ console.log("A. conversions and rounding");
   chk(U.inUnit("Hit 50 wpm.", "wpm") === "Hit 50 wpm.", "A. and wpm leaves a sentence alone");
   chk(U.fromUnit(300, "cpm") === 60 && U.inputWpm(1.1, "wps") === 66 && U.inputWpm(3600, "wph") === 60, "A. a speed typed in a unit is kept in wpm");
   chk(U.preciseText(54.3, "wpm") === "54.3 wpm" && U.preciseText(54.3, "wps") === "0.91 wps" && U.preciseText(54.3, "cpm") === "271.5 cpm", "A. the boards keep one more place", [U.preciseText(54.3, "wps"), U.preciseText(54.3, "cpm")].join(", "));
+  /* Release 250: a run opened from a board shows its speed as stored, to the hundredth, converted before it is rounded. */
+  chk(U.exactText(83.84, "wpm") === "83.84 wpm" && U.exactText(83.8, "wpm") === "83.80 wpm" && U.exactText(83.84, "cpm") === "419.20 cpm" && U.exactText(83.84, "wps") === "1.397 wps" && U.exactText(83.84, "cps") === "6.987 cps" && U.exactText(83.84, "wph") === "5,030.4 wph",
+    "A. a board's run, opened, shows its exact stored speed in every unit", ["wpm", "cpm", "wps", "cps", "wph"].map((u) => U.exactText(83.84, u)).join(", "));
 
   const rows = H.buildRows([
     { at: "2026-01-01T00:00:00Z", id: "a", mode: "time", wpm: 54.3, raw: 60.2, acc: 97 },

@@ -1,6 +1,6 @@
 ## Test behavior
 
-[Typing test](/settings/#typing-test), in Settings, decides how strict a run is. Nothing here is on unless you turn it on, and each profile keeps its own choices. In Settings a row shows a setting's name and its value; what each one does is written here, and the information button beside its title opens the first paragraph of each of these parts, with **More in the Field Manual** for the rest.
+[Typing test](/settings/#typing-test), in Settings, decides how strict a run is. Most of it is off until you turn it on. Three start on: **End on the last letter**, **Show a wrong key** (under the letter), and **Restart paragraph** (Tab). Each profile keeps its own choices. In Settings a row shows a setting's name and its value; what each one does is written here, and the information button beside its title opens the first paragraph of each of these parts, with **More in the Field Manual** for the rest.
 
 ### Rule levels
 
@@ -20,7 +20,7 @@ Help that makes a test more forgiving. Any assist makes a test assisted.
 - **Forgive errors.** Miss a letter and type the next one, and the test counts the miss and carries on.
 - **Space skips words.** A space in the middle of a word jumps to the start of the next word.
 - **Ignore capitalization.** `A` and `a` count as the same key. It turns Opposite-hand Shift off.
-- **Skip punctuation.** The marks `.` `,` `;` `:` `?` `!` `'` `"` in the text are typed for you.
+- **Skip punctuation.** The marks `.` `,` `;` `:` `?` `!` `'` `"` in the text are typed for you, and so are hyphens, dashes, the minus sign, and curly quotes.
 - **Accents optional** (once Lazy mode). `e` counts for `é`. The text keeps its accents.
 
 ### Difficulty and minimums
@@ -31,7 +31,7 @@ What fails a test. A failed run shows its results card with the reason, and is t
 - **Opposite-hand Shift** counts a capital only when you hold the Shift on the other hand from its letter, the way touch typists are taught: the right Shift for A, the left Shift for J. A capital typed with Caps Lock counts as wrong. The hand is the one your keyboard layout gives the letter, the emulated layout when emulation is on, and only a physical keyboard is judged. A test with it is *strict*, unless it is assisted, expert, or master; under expert or master a wrong Shift fails the test as any wrong key does. The results card says how many capitals used the wrong Shift.
 - **Minimum speed, accuracy, and burst**, under **Minimums**. A run that drops under the number ends there. Speed and accuracy are judged at the end of each word from the third word on, so the first second of a run cannot fail it. Burst is the speed of each single word. Empty, or 0, is off.
 - **Burst for long words.** With *Flex*, a word longer than five letters may be 10 percent slower than the minimum burst for each letter over five, down to half of it. *Fixed* holds every word to the same number.
-- **Also in practice.** Difficulty and the three minimums always apply to tests. Turn on a kind of practice to have them apply there too: {% for g in ruleGroups %}{% if loop.last %}or {% endif %}{{ g.noun }}{% if not loop.last %}; {% endif %}{% endfor %}. None is on at first, so a lesson, a drill, or a book page never fails for a test's minimum unless you choose it. A lesson still needs {{ course.passAcc }}% accuracy at {{ course.passWpm }} wpm to pass. The other rules here, the assists included, apply to practice as they do to tests. A challenge never uses your difficulty or minimums: it is judged by its own rules and goal. A ranked run uses the default settings. A lesson, drill, or other practice that fails also says that you chose to have your difficulty and minimums apply to it.
+- **Also in practice.** Difficulty and the three minimums always apply to tests. Turn on a kind of practice to have them apply there too: {% for g in ruleGroups %}{% if loop.last %}or {% endif %}{{ g.noun }}{% if not loop.last %}; {% endif %}{% endfor %}. None is on at first, so a lesson, a drill, or a book page never fails for a test's minimum unless you choose it. A lesson still needs {{ course.passAcc }}% accuracy, and its stage's speed, to pass. The other rules here, the assists included, apply to practice as they do to tests. A challenge never uses your difficulty or minimums: it is judged by its own rules and goal. {% if site.accounts.enabled %}A ranked run uses the default settings. {% endif %}A lesson, drill, or other practice that fails also says that you chose to have your difficulty and minimums apply to it.
 
 ### Mistakes
 

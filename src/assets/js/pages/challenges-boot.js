@@ -15,6 +15,7 @@ import { icon } from "../util/icons.js";
 import { mountListControls, fromHistory, whenText } from "../util/list-controls.js";
 import { resolveChallengeId, aliasesOf, dayKey, weekKey, dayRuns, hash } from "../engine/catalog.js";
 import { monthKey, yearKey, monthProgress, yearProgress, monthsMet, yearsPracticed, totalsFor, goalText, doneText, amountText, endsText, monthEnd, yearEnd } from "../engine/periodic.js";
+import { wholeAccuracy } from "../util/number-look.js";
 
 const root = document.querySelector('[data-lc="challenges"]');
 if (root) {
@@ -75,7 +76,7 @@ if (root) {
         const when = recent ? `, last played ${whenText(recent)}` : "";
         const status = cleared === tiers.length ? ["done", "some"] : cleared ? ["some", "todo"] : ["todo", "tried"];
         const html = cleared
-          ? `<span class="lc-done" data-tip="${cleared} of ${tiers.length} cleared. Your best: ${speedText(best.wpm, unit)} at ${Math.round(best.acc)}%${when}">${cleared === tiers.length ? icon("check") : ""}<span><span class="visually-hidden">Cleared </span>${cleared} of ${tiers.length}</span></span>`
+          ? `<span class="lc-done" data-tip="${cleared} of ${tiers.length} cleared. Your best: ${speedText(best.wpm, unit)} at ${wholeAccuracy(best.acc)}%${when}">${cleared === tiers.length ? icon("check") : ""}<span><span class="visually-hidden">Cleared </span>${cleared} of ${tiers.length}</span></span>`
           : `<span class="lc-tried" data-tip="Not cleared yet${when}">Tried</span>`;
         out.set(row.dataset.id, { status, best: best ? best.wpm : null, recent: recent || null, html });
       }
@@ -171,7 +172,7 @@ if (root) {
     const rec = ((p && p.yearText) || {})[y];
     const unit = speedUnit(p);
     const html = rec && rec.id === line.dataset.yearText
-      ? `${icon("check")} Your best this year: ${speedText(rec.wpm, unit)} at ${Math.round(Number(rec.acc) || 0)}% accuracy.`
+      ? `${icon("check")} Your best this year: ${speedText(rec.wpm, unit)} at ${wholeAccuracy(Number(rec.acc) || 0)}% accuracy.`
       : "Your best run of it is kept here.";
     if (best.innerHTML !== html) best.innerHTML = html;
   }

@@ -590,9 +590,12 @@ const sections = [
         line: ACCOUNTS ? "The Field Post, your dispatches, and the Assembly" : "Your dispatches, and the Assembly",
         items: [
           /* The inbox (release 35, plans/boards.md, R1), with its count,
-             in builds with accounts. */
+             in builds with accounts. Since release 227 it is also your
+             picture's menu's first row (panel: "post"), with the count,
+             so a notice is one press away (the owner, November 30, 2026:
+             "so users will actually read the messages they get"). */
           ...(ACCOUNTS ? [
-            { label: "Field Post", href: "/you/inbox/", note: "inbox", signedIn: true, keywords: "field post inbox dispatches notices race notices reactions duels runs from friends beat my run welcome" },
+            { label: "Field Post", href: "/you/inbox/", note: "inbox", signedIn: true, panel: "post", icon: "inbox", keywords: "field post inbox dispatches notices race notices reactions duels runs from friends beat my run welcome" },
           ] : []),
           /* Messages (release 46): the messages sent from the contact
              page, with replies, in both builds: a message needs no
@@ -840,11 +843,14 @@ for (const s of sections) {
   const tools = all.filter((i) => i.panelTool && !i.headerButton);
   if (s.panelCols) {
     const last = all.find((i) => i.panel === "last") || { label: s.everything, href: s.page.href };
+    /* You's Field Post (release 227, accounts only): one row of its own
+       over the groups, with the count of what waits there. */
+    const post = all.find((i) => i.panel === "post") || null;
     if (!last.label) throw new Error(`navigation: ${s.id} has no last row for its panel`);
     const blocks = s.panelCols.map((title) => ({ id: title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), label: title, items: all.filter((i) => i.panel === title).sort((a, b) => a.at - b.at) })).filter((b) => b.items.length);
     for (const b of blocks) b.cols = Math.ceil(b.items.length / 4);
     if (blocks.length < 1 || blocks.length > 5 || blocks.reduce((n, b) => n + b.cols, 0) > 5 && s.id !== "play") throw new Error(`navigation: ${s.id}'s panel holds at most five columns of four`);
-    s.page.panel = { blocks, last, tools };
+    s.page.panel = { blocks, last, tools, post };
     continue;
   }
   s.page.panel = {

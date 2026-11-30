@@ -110,7 +110,7 @@ describe("the day's answer", () => {
     const a = await res.json<any>();
     expect(a.day).toBe(new Date().toISOString().slice(0, 10));
     expect(a.people).toBe(10);
-    expect(a.groups).toEqual([{ from: 30, to: 39, people: 10, weeks: [33, 38, 41, 45, 47] }]);
+    expect(a.groups).toEqual([{ from: 30, to: 39, people: 10, weeks: [33, 38, 41, 45, 47], n: [10, 10, 10, 10, 10] }]);
   });
 
   it("keeps every group, week and count, however few people are behind it", async () => {
@@ -123,8 +123,8 @@ describe("the day's answer", () => {
     /* The middle of 30..39 is 34.5, of 40..49 is 44.5; week 3 has 9.
        The middle of 50..58 is 54. */
     expect(a.groups).toEqual([
-      { from: 30, to: 39, people: 10, weeks: [35, 45, 50, null, null] },
-      { from: 50, to: 59, people: 9, weeks: [54, 60, 70, 80, 90] },
+      { from: 30, to: 39, people: 10, weeks: [35, 45, 50, null, null], n: [10, 10, 9, 0, 0] },
+      { from: 50, to: 59, people: 9, weeks: [54, 60, 70, 80, 90], n: [9, 9, 9, 9, 9] },
     ]);
     expect(a.achievements).toEqual([{ id: "first-session", people: 19 }, { id: "ten-k-chars", people: 9 }]);
     expect(a.books).toEqual([{ id: "walden", people: 9 }]);
@@ -138,8 +138,8 @@ describe("the day's answer", () => {
     const a = await read();
     expect(a.people).toBe(3);
     expect(a.groups).toEqual([
-      { from: 40, to: 49, people: 2, weeks: [42, 50, 60, null, null] },
-      { from: 70, to: 79, people: 1, weeks: [72, 75, null, null, null] },
+      { from: 40, to: 49, people: 2, weeks: [42, 50, 60, null, null], n: [2, 2, 2, 0, 0] },
+      { from: 70, to: 79, people: 1, weeks: [72, 75, null, null, null], n: [1, 1, 0, 0, 0] },
     ]);
     expect(a.books).toEqual([{ id: "walden", people: 1 }]);
     expect(a.pairs).toEqual([{ pair: "qu", people: 2 }]);
@@ -151,7 +151,7 @@ describe("the day's answer", () => {
     expect((await put(many[0]!, pid(2), facts([36, 41, null, null, null]))).status).toBe(200);
     await buildProfileTotals(env);
     const a = await read();
-    expect(a.groups).toEqual([{ from: 30, to: 39, people: 9, weeks: [35, 40, null, null, null] }]);
+    expect(a.groups).toEqual([{ from: 30, to: 39, people: 9, weeks: [35, 40, null, null, null], n: [9, 9, 0, 0, 0] }]);
     expect(a.people).toBe(9);
   });
 
@@ -167,7 +167,7 @@ describe("the day's answer", () => {
     expect(text.includes(pid(1))).toBe(false);
     const a = JSON.parse(text);
     expect(Object.keys(a).sort()).toEqual(["achievements", "books", "day", "groups", "pairs", "people"]);
-    for (const g of a.groups) expect(Object.keys(g).sort()).toEqual(["from", "people", "to", "weeks"]);
+    for (const g of a.groups) expect(Object.keys(g).sort()).toEqual(["from", "n", "people", "to", "weeks"]);
   });
 
   it("keeps only the newest day", async () => {

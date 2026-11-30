@@ -7,7 +7,7 @@
    starts that is not part of that markup, a listener on the window or a
    timer, ends when `signal` aborts, as the dialog closes. */
 
-import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings, setFailRulesFor } from "../profiles.js";
+import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings, setFailRulesFor, runningProfileId } from "../profiles.js";
 import { listWordLists } from "../engine/own-lists.js";
 import { quotaUsed, clearAllAppData } from "../storage.js";
 import { $, toast, htmlEscape } from "../util/dom.js";
@@ -84,6 +84,11 @@ export async function mountSettings({ signal } = {}) {
     if (sw) sw.addEventListener("click", () => {
       const id = $("#profile-select").value;
       if (id && id !== getActiveId()) {
+        /* A run going on in another tab is saved to the profile it was
+           begun in either way (release 245), but switching under it would
+           leave that tab typing in one profile while every other page
+           shows another. */
+        if (runningProfileId()) { toast("A run is going on in another tab. Finish it, then switch profiles.", "bad"); return; }
         const before = themeOf();
         setActiveId(id);
         settleTheme(before);
@@ -331,8 +336,6 @@ export async function mountSettings({ signal } = {}) {
     "timerFlash", "showKeyTips", "focusWarning", "glarses",
     /* The words blurred until the text has the keyboard (release 221), on. */
     "focusBlur",
-    /* The gorilla beside a new best (release 38), on. */
-    "cardMascot",
     /* Fireworks on a new personal best, on. */
     "bestFireworks",
     "errorSoundAlone", "teasing",
@@ -439,7 +442,7 @@ export async function mountSettings({ signal } = {}) {
     // Each is true unless explicitly set to false in the profile. The
     // tap-to-type keyboard is not one: the practice page draws it only
     // when it is set true, so the switch showed on while it was off.
-    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "graphsFromZero", "quickEnd", "showKeyTips", "cardMascot", "bestFireworks", "crowdGhosts", "focusBlur"]);
+    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "crowdGhosts", "focusBlur"]);
     PREF_BOOLS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
       if (!el) return;

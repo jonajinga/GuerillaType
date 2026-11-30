@@ -295,10 +295,27 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
   /* Your typing on a work's page and By work in Stats (the owner, 23
      November 2026): the totals travel by sync, so both builds. */
   "book-stats",
+  /* One insignia for each person (release 252): You's head, Stats and
+     the Ranks page in both builds, the account places with accounts. */
+  "one-insignia",
+  /* The Ranked runs page's cards (release 235): with accounts the page
+     against a stand-in service, and without them no page. */
+  "ranked-cards",
   /* A picture's gear never covers words (release 220): the picture menu,
      the results card's who typed it and a public profile only with
      accounts. */
-  "gear-room"];
+  "gear-room",
+  /* Wide windows (release 237): the column, the header, the
+     announcement and the bar of Stats and Settings over a page share
+     one pair of edges; with accounts it adds the pages only that build
+     has. */
+  "wide-alignment",
+  /* Every thing quarters can hold, drawn, in its place and moving
+     (release 240): the page and its stand-in service differ by build. */
+  "quarters-items",
+  /* The arithmetic of Stats (release 242): the page it reads is built
+     in both, with People like you only in the one with accounts. */
+  "stats-math"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

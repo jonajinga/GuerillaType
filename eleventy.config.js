@@ -567,7 +567,7 @@ export default function (eleventyConfig) {
       console.warn("[passthrough] src/data copy failed:", e.message);
     }
     /* The dictionary, A to Z (release 214, lib/dictionary-az.js): the
-       entries Dictionary mode uses, in alphabetical files of fifty for
+       senses Dictionary mode uses, in alphabetical files of about 32 KB for
        /library/dictionary/, beside the hash files the test reads. */
     try {
       writeDictionaryAz(path.resolve("_site/data/dictionary/az"));

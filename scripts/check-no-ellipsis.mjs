@@ -21,12 +21,8 @@ const CSS = join(ROOT, "src/assets/css");
 
 /* Selector (as written, spaces collapsed) to its reason. */
 const ALLOW = new Map([
-  /* A field the person chooses in: a native select shows one choice and
-     cannot wrap, so a long chapter name ends in an ellipsis inside the
-     box; its open list shows every name whole. */
-  [".reader__select", "a select box, whose open list shows every chapter name whole"],
-  [".book-reader__chapter-select", "a select box, whose open list shows every chapter name whole"],
-
+  /* None. The chapter selects, the last two, wrap their titles since
+     release 244 (the owner's rule: text is never cut off). */
 ]);
 
 let passes = 0, fails = 0;

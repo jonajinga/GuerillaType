@@ -53,6 +53,7 @@ import { noteForCode } from "../engine/modifiers.js";
 import { speedUnit, speedValue, fillUnitLabels } from "../util/speed-unit.js";
 import { parsePicture } from "../og/picture.js";
 import { rankByNo } from "../engine/rank.js";
+import { wholeAccuracy } from "../util/number-look.js";
 const rankName = (n) => (rankByNo(n) || { name: "" }).name;
 
 /* The sharer's picture (release 38; since release 41b also with no handle
@@ -189,7 +190,7 @@ function paintNumbers(model) {
      nothing else (validate.js requires only that), and an empty metric
      cell under a label reads as a number that failed to load. */
   setText("raw", model.raw == null ? "n/a" : speedValue(model.raw, unit));
-  setText("acc", model.acc == null ? "n/a" : `${Math.round(model.acc)}%`);
+  setText("acc", model.acc == null ? "n/a" : `${wholeAccuracy(model.acc)}%`);
   setText("con", model.con == null ? "n/a" : `${Math.round(model.con)}%`);
 
   const meta = [];

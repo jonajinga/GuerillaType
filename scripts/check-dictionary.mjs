@@ -8,17 +8,23 @@
      A. The source: Project Gutenberg ebook 29765, saved byte for byte
         (its hash), its header and footer found and stripped, and every
         file the import writes is what that source gives.
-     B. Every entry's shape: an id, a headword of letters, a part of
-        speech the test names, a definition that begins with a capital
-        and ends a sentence, and a line of at most DICTIONARY_MAX
-        characters that a key types.
+     B. Every sense's shape (release 236, the whole dictionary): an id
+        whose key is its headword's, a headword, a part of speech when
+        the source gives one, a number when its entry has more than one,
+        and a line a key types; a line with a word over
+        DICTIONARY_WORD_MAX is left out of the random draw.
      C. The lengths: short, medium and long each well filled.
-     D. No pronunciation mark (* " `), no bracketed etymology or label,
-        no "Etym" or "Defn", no cross-reference.
-     E. No word the word filter blocks, no word of HOLD_TERMS, and no
-        skip-listed id.
+     D. No pronunciation mark (* " `), no bracketed etymology, no "Etym"
+        or "Defn", no cross-reference; brackets only round the source's
+        labels at a definition's end ("[Obs.]").
+     E. No word the word filter blocks, and none of the three entries
+        the skip list holds (since release 236, the owner's choice of
+        November 30, 2026, HOLD_TERMS holds back only list words).
      F. The files: DICTIONARY_SHARDS of them, each entry in the file its
         id names, no id twice, each file small.
+     P. The ids of before release 236 (notes/data/webster-legacy.json,
+        written from main at 5ad781fff): every one is still there, on the
+        sense it named, and they alone are today's words (t).
      G. The tiers: Uncommon words hold no word of English 50k; Long
         words have LONG_MIN letters or more; each field list has
         FIELD_MIN words or more; every word is lower case a to z, passes
@@ -60,12 +66,13 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import {
-  DICTIONARY_SHARDS, DICTIONARY_LENGTHS, DICTIONARY_MAX, dictionaryShardOf, dictionaryLine, dictionaryBucket,
+  DICTIONARY_SHARDS, DICTIONARY_LENGTHS, DICTIONARY_WORD_MAX, dictionaryShardOf, dictionaryLine, dictionaryBucket, dictionaryDrawable, inDictionaryBand, todaysPick,
   wordOfDayHash, recordReview, dueReviews, readReview, REVIEW_DAYS, REVIEW_KEY,
 } from "../src/assets/js/engine/dictionary.js";
 import { blockedIn, isBlocked } from "../src/assets/js/engine/wordfilter.js";
 import { keyFor } from "../src/assets/js/engine/plain-keys.js";
 import { body } from "./lib/webster.mjs";
+import { keyOf, idKeys, entryOf } from "../lib/dictionary-az.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(ROOT);
@@ -96,68 +103,77 @@ for (const [p, s] of W.files(res)) {
   if (!fs.existsSync(p) || fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n") !== s) stale.push(p);
 }
 chk(stale.length === 0, "every file the import writes is what the source gives (node scripts/import-webster.mjs)", few(stale));
-console.log(`  (read ${res.report.entriesRead.toLocaleString("en-US")} entries; kept ${res.report.kept.toLocaleString("en-US")}; held back by the word filter ${res.report.heldBackByFilter}, by HOLD_TERMS ${res.report.heldBackByTerms}; skip-listed ${res.report.skipListed})`);
+chk(!res.writeLists && ![...W.files(res).keys()].some((p) => p.startsWith(W.WORDS_DIR)), "the import leaves the word lists as they are (only --lists writes them), since lessons and tests rely on them");
+console.log(`  (read ${res.report.entriesRead.toLocaleString("en-US")} entries; kept ${res.report.dictionary.entries.toLocaleString("en-US")} entries, ${res.report.dictionary.senses.toLocaleString("en-US")} senses; held back by the word filter ${res.report.heldBackByFilter}; skip-listed ${res.report.skipListed})`);
 
 /* The data as committed. */
 const files = fs.readdirSync(W.OUT_DIR).filter((f) => f.endsWith(".json")).sort((a, b2) => parseInt(a, 10) - parseInt(b2, 10));
 const entries = [];
 for (const f of files) for (const x of readJson(path.join(W.OUT_DIR, f))) entries.push({ ...x, _file: parseInt(f, 10) });
 
-console.log("\nB. Every entry's shape");
+console.log("\nB. Every sense's shape");
 {
-  const POS = new Set(["n.", "adj.", "v.", "adv.", "prep.", "conj.", "interj.", "pron."]);
-  const bad = entries.filter((x) => !/^[a-zäëïöüéèàâêîôûç]+(?:-[a-zäëïöüéèàâêîôûç]+)*(?:-\d+)?$/.test(x.id) || x.id.replace(/-\d+$/, "") !== x.w
-    || !POS.has(x.p) || typeof x.d !== "string" || !/^\p{Lu}/u.test(x.d) || !/[.!?]$/.test(x.d) || x.d.length < W.DEF_MIN
-    || Object.keys(x).some((k) => !["id", "w", "p", "d", "f", "_file"].includes(k)));
-  chk(entries.length >= 20000 && bad.length === 0, `${entries.length.toLocaleString("en-US")} entries, each an id, a headword, a part of speech and a definition that ends a sentence`, few(bad.map((x) => x.id)));
-  const long = entries.filter((x) => dictionaryLine(x).length > DICTIONARY_MAX);
-  chk(long.length === 0, `every line is at most ${DICTIONARY_MAX} characters`, few(long.map((x) => x.id)));
-  const wide = entries.filter((x) => dictionaryLine(x).split(" ").some((w) => [...w].length > W.WORD_MAX));
-  chk(wide.length === 0, `no word over ${W.WORD_MAX} characters, so every line fits a 320 px phone`, few(wide.map((x) => x.id)));
+  const bad = entries.filter((x) => !/^[a-z0-9äëïöüéèàâêîôûç]+(?:-[a-z0-9äëïöüéèàâêîôûç]+)*$/.test(x.id) || x.id.length > 80 || !idKeys(x.id).includes(keyOf(x.w))
+    || typeof x.w !== "string" || !x.w.trim() || (x.p !== undefined && (typeof x.p !== "string" || !x.p)) || (x.n !== undefined && !(Number.isInteger(x.n) && x.n >= 1))
+    || typeof x.d !== "string" || !/\p{L}{2}/u.test(x.d) || (x.t !== undefined && x.t !== 1)
+    || Object.keys(x).some((k) => !["id", "w", "p", "n", "d", "t", "_file"].includes(k)));
+  chk(entries.length >= 140000 && bad.length === 0, `${entries.length.toLocaleString("en-US")} senses, each an id that names its headword, a headword, a definition, and a part of speech and number where there are any`, few(bad.map((x) => x.id)));
+  const byEntry = new Map();
+  for (const x of entries) { const e = entryOf(x.id); if (!byEntry.has(e)) byEntry.set(e, []); byEntry.get(e).push(x); }
+  const numbering = [...byEntry].filter(([, xs]) => { const ns = xs.map((x) => x.n || 0).sort((a, b) => a - b); return xs.length === 1 ? ns[0] !== 0 : ns.some((n, i) => n !== i + 1) || new Set(xs.map((x) => `${x.w}|${x.p}`)).size !== 1; });
+  chk(numbering.length === 0 && byEntry.size >= 100000, `${byEntry.size.toLocaleString("en-US")} entries: one sense unnumbered, several numbered 1, 2, 3, each under one headword and part of speech`, few(numbering.map(([e]) => e)));
   const untyped = entries.filter((x) => !W.typeable(dictionaryLine(x)));
-  chk(untyped.length === 0, "every character is one a key types (a plain letter types its accented form)", few(untyped.map((x) => x.id)));
-  chk(dictionaryLine({ w: "lucid", p: "adj.", d: "Shining; bright; resplendent." }) === "lucid (adj.): Shining; bright; resplendent.", "the line a test types is \"lucid (adj.): Shining; bright; resplendent.\"");
+  chk(untyped.length === 0, "every character is one a key types (a plain letter types its accented form); Greek and the like are left out", few(untyped.map((x) => x.id)));
+  const wide = entries.filter((x) => dictionaryLine(x).split(" ").some((w) => [...w].length > DICTIONARY_WORD_MAX));
+  chk(wide.length > 0 && wide.every((x) => !dictionaryDrawable(x) && !inDictionaryBand(x, dictionaryBucket(x)) && !inDictionaryBand(x, "any")) && entries.filter(dictionaryDrawable).length === entries.length - wide.length,
+    `a line with a word over ${DICTIONARY_WORD_MAX} characters is left out of the random draw, so a test drawn on a 320 px phone fits (${wide.length.toLocaleString("en-US")} of them, Type still opens them)`);
+  chk(dictionaryLine({ w: "lucid", p: "adj.", d: "Shining; bright; resplendent." }) === "lucid (adj.): Shining; bright; resplendent." && dictionaryLine({ w: "lucid", p: "adj.", n: 1, d: "Shining." }) === "lucid (adj.) 1: Shining." && dictionaryLine({ w: "American plan", d: "In hotels." }) === "American plan: In hotels.",
+    "the line a test types is \"lucid (adj.): Shining; bright; resplendent.\", with the sense's number when there are several (\"lucid (adj.) 1: ...\"), and no part of speech when the source gives none");
   const lucid = entries.find((x) => x.id === "lucid");
-  chk(!!lucid && dictionaryLine(lucid) === "lucid (adj.): Shining; bright; resplendent.", "and lucid is in the dictionary as the owner's example reads", lucid ? dictionaryLine(lucid) : "missing");
+  chk(!!lucid && dictionaryLine(lucid) === "lucid (adj.) 1: Shining; bright; resplendent." && entries.some((x) => x.id === "lucid-s2"), "and lucid is in the dictionary as the owner's example reads, now its first sense of several", lucid ? dictionaryLine(lucid) : "missing");
+  const names = ["American plan", "air engine", "Abaddon"].filter((w) => !entries.some((x) => x.w === w));
+  chk(!names.length, "names and phrases are kept (American plan, air engine, Abaddon)", names.join(", "));
 }
 
 console.log("\nC. The lengths");
 {
   const by = { short: 0, medium: 0, long: 0 };
   for (const x of entries) by[dictionaryBucket(x)]++;
-  chk(DICTIONARY_LENGTHS.every((k) => by[k] >= 3000), "short, medium and long each have thousands of entries", JSON.stringify(by));
+  chk(DICTIONARY_LENGTHS.every((k) => by[k] >= 20000), "short, medium and long each have tens of thousands of senses", JSON.stringify(by));
+  chk(JSON.stringify(by) === JSON.stringify(res.report.dictionary.lengths), "the report counts them", JSON.stringify(res.report.dictionary.lengths));
 }
 
 console.log("\nD. No pronunciation, etymology or cross-reference");
 {
-  const marks = entries.filter((x) => /[*`"#[\]{}<>|_\\]/.test(x.w + x.d));
-  chk(marks.length === 0, "no pronunciation mark (* \" `), bracket or markup", few(marks.map((x) => x.id)));
+  const marks = entries.filter((x) => /[*`"#{}<>|_\\]/.test(x.w + x.d) || /[[\]]/.test(x.d.replace(/(?: \[[^\][]+\])+$/, "")) || /[[\]]/.test(x.w));
+  chk(marks.length === 0, "no pronunciation mark (* \" `) or markup, and brackets only round the labels at a definition's end", few(marks.map((x) => x.id)));
   const words = entries.filter((x) => /\b(Etym|Defn|Syn|Ant)(?![a-z])/.test(x.d) || /\bGr\.\s*[,;.)]/.test(x.d));
   chk(words.length === 0, "no Etym, Defn, Syn or a Greek word the transcription dropped", few(words.map((x) => x.id)));
   const refs = entries.filter((x) => /^(See|Same as|Alt\. of|Pl\. of)\b/.test(x.d));
-  chk(refs.length === 0, "no entry that only sends the reader elsewhere", few(refs.map((x) => x.id)));
-  const obs = entries.filter((x) => /\[(Obs|Archaic)/.test(x.d));
-  chk(obs.length === 0, "no sense marked obsolete", few(obs.map((x) => x.id)));
+  chk(refs.length === 0, "no sense that only sends the reader elsewhere", few(refs.map((x) => x.id)));
+  const obs = entries.filter((x) => / \[Obs\.\]/.test(x.d));
+  chk(obs.length >= 5000 && !obs.some((x) => x.t), `old senses are kept with the source's label, [Obs.] (${obs.length.toLocaleString("en-US")}), and none is a word of the day`, obs.length);
 }
 
-console.log("\nE. Nothing the filter, the terms or the skip list holds back");
+console.log("\nE. Nothing the filter holds back, and the broken entries out");
 {
   const blocked = entries.filter((x) => blockedIn(dictionaryLine(x)).length);
   chk(blocked.length === 0, "no word the word filter blocks, in a headword or a definition", few(blocked.map((x) => x.id)));
-  const hold = new Set(W.HOLD_TERMS);
-  const held = entries.filter((x) => dictionaryLine(x).toLowerCase().split(/[^\p{L}-]+/u).some((t) => hold.has(t)));
-  chk(held.length === 0 && W.HOLD_TERMS.length >= 50, `no word of HOLD_TERMS (${W.HOLD_TERMS.length} words)`, few(held.map((x) => x.id)));
+  /* The owner, November 30, 2026: "None of those words concern me, add
+     them all except the ones where the definition is broken in the
+     file." HOLD_TERMS keeps words out of the word lists only (G). */
   const skip = readJson(W.SKIP_FILE);
-  const ids = new Set(entries.map((x) => x.id));
+  const ids = new Set(entries.map((x) => entryOf(x.id)));
   const listed = skip.skip.filter((s) => ids.has(s.id)).map((s) => s.id);
-  chk(skip.skip.length >= 50 && skip.skip.every((s) => s.id && s.why) && listed.length === 0, `no skip-listed id (${skip.skip.length} ids, each with its reason)`, few(listed));
-  for (const id of ["gypsy", "idiot", "harlot", "savage-2", "papoose", "heathen", "niggard", "cripple"]) chk(!ids.has(id), `${id} is held back`);
-  chk(res.report.heldBackByFilter > 0 && res.report.heldBackByTerms > 0 && res.report.skipListed > 0 && res.report.skipListed <= skip.skip.length, "the report counts what each held back", `${res.report.heldBackByFilter}, ${res.report.heldBackByTerms}, ${res.report.skipListed}`);
+  chk(JSON.stringify(skip.skip.map((s) => s.id)) === JSON.stringify(["devil", "gulf", "intercourse"]) && skip.skip.every((s) => s.why) && listed.length === 0, "the skip list holds only the three entries the transcription broke, and they are left out", few(listed));
+  for (const id of ["gypsy", "idiot", "harlot", "savage-2", "papoose", "heathen", "cripple"]) chk(ids.has(id), `${id}, which HOLD_TERMS or the skip list held back before, is in the dictionary`);
+  chk(res.report.heldBackByFilter > 0 && !("heldBackByTerms" in res.report) && res.report.skipListed === 3, "the report counts what the filter and the skip list held back", `${res.report.heldBackByFilter}, ${res.report.skipListed}`);
 }
 
 console.log("\nF. The files");
 {
-  chk(files.length === DICTIONARY_SHARDS && files.every((f, i) => f === `${i}.json`), `${DICTIONARY_SHARDS} files, 0.json to ${DICTIONARY_SHARDS - 1}.json`, files.length);
+  chk(files.length === DICTIONARY_SHARDS && DICTIONARY_SHARDS === 256 && files.every((f, i) => f === `${i}.json`), `${DICTIONARY_SHARDS} files, 0.json to ${DICTIONARY_SHARDS - 1}.json`, files.length);
+  chk(/var XS = 256,/.test(fs.readFileSync("src/_includes/partials/practice/early-data.njk", "utf8")), "the early script's hand copy names the same number of files");
   chk(entries.every((x) => x._file === dictionaryShardOf(x.id)), "each entry is in the file its id names (engine/dictionary.js)");
   const ids = entries.map((x) => x.id);
   chk(new Set(ids).size === ids.length, "no id twice", ids.length - new Set(ids).size);
@@ -244,8 +260,31 @@ console.log("\nH. Today's word");
 {
   const day = 20409;
   chk(wordOfDayHash(day) === wordOfDayHash(day) && new Set([0, 1, 2, 3, 4, 5, 6].map((k) => wordOfDayHash(day + k))).size === 7, "the same all day, and another the next");
-  const pick = (d) => { const h = wordOfDayHash(d); const items = readJson(path.join(W.OUT_DIR, `${h % DICTIONARY_SHARDS}.json`)); return items[Math.floor(h / DICTIONARY_SHARDS) % items.length].id; };
-  chk(new Set(Array.from({ length: 30 }, (_, k) => pick(day + k))).size >= 28, "a month of days gives a month of words");
+  const pick = (d) => { const h = wordOfDayHash(d); return todaysPick(readJson(path.join(W.OUT_DIR, `${h % DICTIONARY_SHARDS}.json`)), h); };
+  const month = Array.from({ length: 30 }, (_, k) => pick(day + k));
+  chk(new Set(month.map((x) => x && x.id)).size >= 28, "a month of days gives a month of words");
+  chk(month.every((x) => x && x.t === 1), "and each is a word the mode held before release 236, which passed the modern check (t)", month.filter((x) => !x || !x.t).length);
+}
+
+console.log("\nP. The ids of before release 236");
+{
+  const legacy = readJson(W.LEGACY_FILE).ids;
+  const byId = new Map(entries.map((x) => [x.id, x]));
+  const lost = Object.keys(legacy).filter((id) => !byId.has(id));
+  chk(Object.keys(legacy).length === 30780 && lost.length === 0, "every one of the 30,780 ids Dictionary mode held on main is still there, so typed marks and favorites stay", few(lost));
+  const today = entries.filter((x) => x.t).map((x) => x.id);
+  chk(today.length === 30780 && today.every((id) => id in legacy), "they, and they alone, are today's words", today.length);
+  /* Each on the sense it named: a few read on main (5ad781fff). */
+  const was = {
+    lucid: "Shining; bright; resplendent.",
+    abandon: "To give up absolutely; to forsake entirely; to renounce utterly; to relinquish all connection with or concern on; to desert, as a person to whom one owes allegiance or fidelity; to quit; to surrender.",
+    yard: "A measure of length, equaling three feet, or thirty-six inches, being the standard of English and American measure.",
+    "abode-2": "Stay or continuance in a place; sojourn.",
+  };
+  const moved = Object.entries(was).filter(([id, d]) => !byId.has(id) || !byId.get(id).d.startsWith(d));
+  chk(!moved.length && byId.has("abode-2-s1") && / \[Obs\.\]$/.test(byId.get("abode-2-s1").d), "each on the sense it named: abode-2 is still \"Stay or continuance\", its obsolete first sense now abode-2-s1", few(moved.map(([id]) => id)));
+  const other = entries.filter((x) => !(x.id in legacy) && !/-s\d+$/.test(x.id) && entryOf(x.id) !== x.id);
+  chk(other.length === 0 && entries.every((x) => entryOf(x.id) === x.id || /-s\d+$/.test(x.id)), "a new sense's id is its entry's and -s with its place, which no entry's id ends in");
 }
 
 console.log("\nI. The schedule of missed words");
@@ -368,8 +407,7 @@ async function browserHalf(B) {
     await p.waitForTimeout(800);
     const now = await p.evaluate(() => Date.now());
     const h = wordOfDayHash(Math.floor(now / 86400000));
-    const items = readJson(path.join(W.OUT_DIR, `${h % DICTIONARY_SHARDS}.json`));
-    const today = items[Math.floor(h / DICTIONARY_SHARDS) % items.length];
+    const today = todaysPick(readJson(path.join(W.OUT_DIR, `${h % DICTIONARY_SHARDS}.json`)), h);
     chk(await targetOf(p) === dictionaryLine(today), `L. ${vpName}: Today types the day's word, the same for everyone`, dictionaryLine(today).slice(0, 70));
     chk(/^Today’s word \/ from Webster/.test(await caption(p)), `L. ${vpName}: and the caption says it is today's word`, await caption(p));
 

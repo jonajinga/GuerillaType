@@ -46,6 +46,20 @@
         opens no sheet. A link that names someone's own text opens the
         visitor's usual test and says why.
      M. No page error, and nothing asks the account service.
+   Release 228, the setup link (engine/shared-test.js, setupLinkFor and
+   expandSetup; the head's early script):
+     N. Node: each test above becomes /practice/?setup=<code>, short and
+        readable, that stands for the same setup, its extras and
+        modifiers exact; nothing about the person or the rules; a
+        refused or unshareable test makes none; a broken code reads as
+        nothing; and the head reads every code as expandSetup does,
+        putting the release 45 address in its place, or dropping a code
+        it cannot read and marking the page "broken".
+     O. Browser, a fresh context at 1440 and 320 px: a setup link opens
+        its test, names it in the line above the text (no text cut, from
+        the first paint), and stores nothing; Keep these settings makes
+        it the visitor's own; a broken code opens the usual test, stores
+        nothing, and the line says so and what to do.
 
    Usage: node scripts/check-shared-test.mjs
           BASE_URL=http://127.0.0.1:8765 node scripts/check-shared-test.mjs */
@@ -56,6 +70,7 @@ import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import {
   sharedTestAddress, readSharedTest, setupOf, namesOwnWords, shareTextFor, REFUSED_MESSAGE, SETUP_PARAMS, SHARED_PARAM,
+  setupLinkFor, expandSetup, SETUP_PARAM,
 } from "../src/assets/js/engine/shared-test.js";
 import { PREF_BITS } from "../src/assets/js/share/codec.js";
 import { pageSource } from "./lib/page-source.mjs";
@@ -144,10 +159,11 @@ chk(!!linkScript && early.indexOf(linkScript) < dataScriptAt, "the head reads a 
 const runEarly = (address) => {
   const u = new URL(address, "https://gate.invalid");
   const out = { attr: null, replaced: null };
+  const loc = { search: u.search, pathname: u.pathname };
   const ctx = {
-    URLSearchParams,
-    location: { search: u.search, pathname: u.pathname },
-    history: { state: null, replaceState: (_s, _t, to) => { out.replaced = to; } },
+    URLSearchParams, RegExp,
+    location: loc,
+    history: { state: null, replaceState: (_s, _t, to) => { out.replaced = to; const n = new URL(to, "https://gate.invalid"); loc.search = n.search; loc.pathname = n.pathname; } },
     document: { documentElement: { setAttribute: (k, v) => { if (k === "data-test-link") out.attr = v; } } },
   };
   vm.runInNewContext(linkScript || "", ctx);
@@ -169,6 +185,44 @@ const disagree = EARLY.filter((a) => {
 });
 chk(linkScript && disagree.length === 0, "it marks each address as the module reads it, and a refused link loses its query", disagree.map((a) => `${a}: ${JSON.stringify(runEarly(a))}`).join(" | "));
 
+/* ---------------------------------------------------------------- N */
+console.log("\n## N. The setup link (release 228)");
+const codeOf = (address) => new URLSearchParams(String(address).split("?")[1] || "").get(SETUP_PARAM);
+const links = TESTS.map(([addr]) => [addr, setupLinkFor(addr)]);
+chk(links.every(([, r]) => r.ok && /^\/practice\/\?setup=[a-z]+(\/[A-Za-z0-9_.-]+)*$/.test(r.address) && r.address.length <= 60), "each test becomes /practice/?setup=, one short parameter that reads as words", links.map(([, r]) => r.address).join(" | "));
+const want = {
+  "/practice/?mode=time&duration=30&lang=en-1k&punctuation=1&numbers=0": "/practice/?setup=time/30/en-1k/p",
+  "/practice/?mode=words&words=50&lang=en-5k&punctuation=0&numbers=1&mods=backward.mirror": "/practice/?setup=words/50/en-5k/n/backward.mirror",
+  "/practice/?mode=quote&quote=long": "/practice/?setup=quote/long",
+  "/practice/?mode=letters&lang=ar-1k&punctuation=1&mods=backward": "/practice/?setup=letters/ar-1k",
+  "/?mode=words&words=25&lang=en-1k&punctuation=0&numbers=0": "/practice/?setup=words/25/en-1k",
+};
+const wrong = Object.entries(want).filter(([a, w]) => setupLinkFor(a).address !== w);
+chk(wrong.length === 0, "in the form the guide shows: mode, length, word list, extras, modifiers", wrong.map(([a, w]) => `${a}: ${setupLinkFor(a).address} (want ${w})`).join(" | "));
+const unmods = (o) => { const c = { ...o }; if (c.mods === "none") delete c.mods; return c; };
+const round = links.map(([addr, r]) => {
+  const long = expandSetup(codeOf(r.address));
+  const back = long && readSharedTest(long);
+  return { addr, long, ok: !!back && same(unmods(back.setup), setupOf(addr)) };
+});
+chk(round.every((t) => t.ok), "each code stands for the same setup as the pin's address", round.filter((t) => !t.ok).map((t) => `${t.addr}: ${t.long}`).join(" | "));
+const exact = readSharedTest(expandSetup("words/25/en-1k"));
+chk(exact && exact.setup.punctuation === "0" && exact.setup.numbers === "0" && exact.setup.mods === "none", "extras and modifiers left out are none, so the visitor's own are not mixed in", JSON.stringify(exact));
+chk(links.every(([, r]) => !/[?&](o|stopOnError|forgiveErrors|difficulty|name|handle|user|id)=/.test(r.address)), "nothing about the person or the rules is in it");
+chk(OWN.every((a) => !setupLinkFor(a).ok && setupLinkFor(a).why === "own") && NONE.every((a) => !setupLinkFor(a).ok), "a test of your own words, or one a link cannot set up, makes none");
+const BROKEN = ["", "nonsense", "words", "words/0", "words/abc/en-1k", "time/30/en-1k/zz", "quote/huge", "words/25/en-1k/-/mirror/extra", "letters/en-1k/p", "zen", "lesson/3", "time/30/EN 1K", "time/30/en-1k/p/<script>", "x".repeat(500)];
+chk(BROKEN.every((c) => expandSetup(c) === null), "a code that cannot be read stands for nothing", BROKEN.filter((c) => expandSetup(c) !== null).join(" | "));
+const CODES = [...links.map(([, r]) => codeOf(r.address)), "time/60/en-10k/pn/backward.mirror", "quote", "quote/daily/mirror", "letters", "words/25", "time/30/en-1k/own-ab12cd34", ...BROKEN.filter(Boolean)];
+const headDisagree = CODES.filter((c) => {
+  const e = runEarly("/practice/?" + new URLSearchParams({ [SETUP_PARAM]: c }).toString());
+  const long = expandSetup(c);
+  if (!long) return !(e.attr === "broken" && e.replaced === "/practice/");
+  const m = readSharedTest(long);
+  const mark = m === null ? null : m.refused ? "refused" : "test";
+  return e.attr !== mark || (mark === "test" && e.replaced !== long);
+});
+chk(headDisagree.length === 0, "the head reads every code as expandSetup does, and drops one it cannot read", headDisagree.map((c) => `${c}: ${JSON.stringify(runEarly("/practice/?setup=" + c))} want ${expandSetup(c)}`).join(" | "));
+
 /* ---------------------------------------------------------------- F */
 console.log("\n## F. The sources");
 const boot = read("src/assets/js/pages/practice-boot.js");
@@ -180,11 +234,11 @@ chk(/menuItem\(ICONS\.link, "Share this test", "button", `id="tt-share-test" typ
 chk(/function rewriteAddress\(\) \{\n  \/\*[^\n]*\*\/\n  syncTestLink\(\{ choice: true \}\);/.test(boot) && /function handleFinish\(result\) \{\n  flushStarted\(\);\n  testLinkRunEnded\(\);/.test(boot), "the line goes at a choice in the bar, or after its run");
 const shell = pageSource("src/_includes/partials/practice/typing-shell.njk").replace(/\r\n/g, "\n");
 const line = (shell.match(/<div class="tt-test-link" id="tt-test-link">[\s\S]*?<\/div>/) || [""])[0];
-chk(/data-for="test">A shared test\. Your own settings stay as they are\.<\/p>/.test(line) && /data-for="refused">That link named someone's own text or word list, which cannot be shared\. This is your usual test\.<\/p>/.test(line), "the line's two sentences", line);
-chk(/<button type="button" class="btn btn--quiet pin-btn tt-test-link__pin" id="tt-test-link-pin" aria-pressed="false" data-for="test">\{% inlineSvg "pin" %\}<span>Pin<\/span><\/button>/.test(line), "and Pin, a button with the Lucide pin and its name");
+chk(/data-for="test">Shared setup: <span class="tt-test-link__name" id="tt-test-link-name">a typing test<\/span>\. Your own settings stay as they are\.<\/p>/.test(line) && /data-for="refused">That link named someone's own text or word list, which cannot be shared\. This is your usual test\.<\/p>/.test(line) && /data-for="broken">That setup link could not be read, so this is your usual test\. Ask for the link again to try the setup\.<\/p>/.test(line), "the line's three sentences: the setup named, refused, and a link that could not be read", line);
+chk(/<button type="button" class="btn btn--quiet tt-test-link__keep" id="tt-test-link-keep">Keep these settings<\/button>/.test(line) && /<button type="button" class="btn btn--quiet pin-btn tt-test-link__pin" id="tt-test-link-pin" aria-pressed="false">\{% inlineSvg "pin" %\}<span>Pin this setup<\/span><\/button>/.test(line), "and Keep these settings, and Pin this setup, a button with the Lucide pin and its name");
 chk(shell.indexOf('id="tt-test-link"') > 0 && shell.indexOf('id="tt-test-link"') < shell.indexOf('id="tt-stage"'), "above the text");
 const css = read("src/assets/css/partials/components/typing-surface.css");
-chk(/\.tt-test-link\{display:none\}/.test(css) && /html\[data-test-link="test"\] \.tt-test-link,\nhtml\[data-test-link="refused"\] \.tt-test-link\{/.test(css) && /min-height:44px;min-width:44px/.test(css), "shown only by the head's mark, with a 44 px Pin");
+chk(/\.tt-test-link\{display:none\}/.test(css) && /html\[data-test-link="test"\] \.tt-test-link,\nhtml\[data-test-link="refused"\] \.tt-test-link,\nhtml\[data-test-link="broken"\] \.tt-test-link\{/.test(css) && /min-height:44px;min-width:44px/.test(css), "shown only by the head's mark, with 44 px buttons");
 const tl = read("src/assets/js/pages/test-link.js");
 chk(!/updateActive|writePreference|setItem\(|saveProfiles|p\.settings|p\.preferences/.test(tl), "test-link.js writes no setting, no preference and nothing in storage");
 chk(/togglePin\(safe\(\)(, \{ after: sync \})?\)/.test(tl) && /pinnedAt\(t\.url\)/.test(tl), "its Pin is release 43's");
@@ -193,9 +247,11 @@ chk(/const isTest = c\.kind === "test";/.test(share) && /runNote\.hidden = isTes
 const PINNED = [
   ["src/assets/js/share/share.js", "The link holds the test's setup and nothing about you or this run."],
   ["src/assets/js/engine/shared-test.js", "A test of your own text or word list cannot be shared this way. To share the run, use Share."],
-  ["src/_includes/partials/practice/typing-shell.njk", "A shared test. Your own settings stay as they are."],
+  ["src/_includes/partials/practice/typing-shell.njk", ". Your own settings stay as they are."],
   ["src/_includes/partials/practice/typing-shell.njk", "That link named someone's own text or word list, which cannot be shared. This is your usual test."],
-  ["src/_includes/partials/guide/sharing-a-run.md", "**Share this test**, under Share on a results card, sends a link to the test as you set it up"],
+  ["src/_includes/partials/practice/typing-shell.njk", "That setup link could not be read, so this is your usual test. Ask for the link again to try the setup."],
+  ["src/_includes/partials/guide/sharing-a-run.md", "**Share this test**, under Share on a results card, and **Share this setup**, in the test bar's Pinned and recent menu, send a link to the test as you set it up"],
+  ["src/assets/js/pages/test-link.js", "Kept. This setup is your own now."],
 ];
 const lost = PINNED.filter(([f, s]) => !read(f).includes(s));
 chk(lost.length === 0, "the sentences this gate pins are where they were", lost.map(([f, s]) => `${f}: ${s}`).join(" | "));
@@ -323,8 +379,8 @@ if (B) {
           address: location.pathname + location.search,
         };
       });
-      chk(opened.mark === "test" && opened.shown && opened.above && same(opened.words, ["A shared test. Your own settings stay as they are."]), `the line is above the text: "A shared test. Your own settings stay as they are."`, JSON.stringify(opened));
-      chk(opened.pin.shown && opened.pin.w >= 44 && opened.pin.h >= 44 && opened.pin.pressed === "false" && opened.small === 0, "with Pin, 44 px, and no text under 12 px", JSON.stringify(opened.pin));
+      chk(opened.mark === "test" && opened.shown && opened.above && same(opened.words, ["Shared setup: Word count test, 10 words, English 5k, with punctuation. Your own settings stay as they are."]), `the line is above the text and names the setup: "Shared setup: Word count test, 10 words, English 5k, with punctuation. Your own settings stay as they are."`, JSON.stringify(opened));
+      chk(opened.pin.shown && opened.pin.w >= 44 && opened.pin.h >= 44 && opened.pin.pressed === "false" && opened.small === 0, "with Pin this setup, 44 px, and no text under 12 px", JSON.stringify(opened.pin));
       chk(opened.tops.length >= 2 && new Set(opened.tops).size === 1, "the text does not move: the line is there from the first paint", JSON.stringify(opened.tops));
       chk(String(opened.target || "").split(" ").length === 10 && opened.list === "en-5k" && opened.punct === "true", "the link's test is set up: ten words of English 5k, with punctuation", JSON.stringify({ target: opened.target, list: opened.list, punct: opened.punct }));
 
@@ -371,7 +427,7 @@ if (B) {
           const note = d.querySelector("[data-share-run-note]");
           return { heading: d.querySelector("[data-share-heading]").textContent, url, note: note && !note.hidden ? note.textContent : "", preview: d.querySelector("[data-share-preview]").textContent };
         });
-        const expect = sharedTestAddress(typedAt);
+        const expect = setupLinkFor(typedAt);
         chk(sheet.heading === "Share this test" && expect.ok && sheet.url === new URL(expect.address, B).href, "it opens the share sheet, named Share this test, with the link to the setup", JSON.stringify({ sheet, expect }));
         chk(sheet.note === "The link holds the test's setup and nothing about you or this run." && /^A typing test to try: /.test(sheet.preview) && !/#/.test(sheet.url), "with the note, the test's name, and nothing after a #", JSON.stringify(sheet));
         await p.keyboard.press("Escape");
@@ -379,7 +435,7 @@ if (B) {
         await q.goto(sheet.url, { waitUntil: "load" });
         await q.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
         const got = await q.evaluate(() => ({ mark: document.documentElement.getAttribute("data-test-link"), address: location.pathname + location.search }));
-        chk(got.mark === "test" && same(setupOf(got.address), setupOf(typedAt)), "the link opens the same setup, for someone else", JSON.stringify({ got, typedAt }));
+        chk(got.mark === "test" && same(unmods(setupOf(got.address)), setupOf(typedAt)), "the link opens the same setup, for someone else", JSON.stringify({ got, typedAt }));
         await q.context().close();
 
         console.log("\n## L. Your own text");
@@ -399,6 +455,67 @@ if (B) {
         chk(refused.mark === "refused" && refused.address === "/practice/" && !/one two three four five six/.test(refused.text) && !refused.pin, "a link that names someone's own text opens the visitor's usual test", JSON.stringify(refused));
         chk(same(refused.words, ["That link named someone's own text or word list, which cannot be shared. This is your usual test."]), "and says why", JSON.stringify(refused.words));
       }
+      await p.context().close();
+    }
+
+    for (const [w, h] of [[1440, 900], [320, 640]]) {
+      console.log(`\n## O. A setup link, in a fresh browser (${w} px)`);
+      const p = await fresh(w, h);
+      await p.goto(B + "/practice/?mode=words&words=10&lang=en-1k&punctuation=0&numbers=0", { waitUntil: "load" });
+      await p.waitForSelector(".tt-char", { timeout: 15000 });
+      await storeDefault(p);
+      await p.evaluate(() => {
+        const ps = JSON.parse(localStorage.getItem("tt:profiles"));
+        for (const x of ps) { x.settings = { ...(x.settings || {}), language: "en-1k", punctuation: false, numbers: false }; }
+        localStorage.setItem("tt:profiles", JSON.stringify(ps));
+        localStorage.setItem("tt:first-test", JSON.stringify({ m: "time", d: 15, l: "en-1k", p: 0, n: 0, c: "line", t: 0, k: 0 }));
+      });
+      await p.goto(B + "/practice/", { waitUntil: "load" });
+      await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+      const before = await kept(p);
+      await p.goto(B + "/practice/?setup=words/10/en-5k/pn", { waitUntil: "load" });
+      await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+      await p.waitForTimeout(600);
+      const o = await p.evaluate(() => {
+        const box = document.getElementById("tt-test-link");
+        const cut = [...box.querySelectorAll("*")].filter((e) => e.getClientRects().length && (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== "visible" || getComputedStyle(e).textOverflow === "ellipsis"));
+        return {
+          mark: document.documentElement.getAttribute("data-test-link"),
+          name: document.getElementById("tt-test-link-name").textContent,
+          keep: document.getElementById("tt-test-link-keep").getClientRects().length > 0,
+          keepH: Math.round(document.getElementById("tt-test-link-keep").getBoundingClientRect().height),
+          right: Math.max(...[...box.querySelectorAll("*")].map((e) => e.getBoundingClientRect().right)), vw: innerWidth,
+          cut: cut.length,
+          list: document.getElementById("tt-wordlist").value,
+          punct: document.getElementById("tt-punct").getAttribute("aria-checked"),
+          nums: document.getElementById("tt-nums").getAttribute("aria-checked"),
+          words: String((window.__tt && window.__tt.target) || "").split(" ").length,
+          address: location.pathname + location.search,
+        };
+      });
+      chk(o.mark === "test" && o.address === "/practice/?mode=words&words=10&lang=en-5k&punctuation=1&numbers=1&mods=none&shared=1", "the code is read back as the test it stands for", JSON.stringify(o));
+      chk(o.list === "en-5k" && o.punct === "true" && o.nums === "true" && o.words === 10, "its settings apply: ten words of English 5k, with punctuation and numbers", JSON.stringify(o));
+      chk(o.name === "Word count test, 10 words, English 5k, with punctuation and numbers" && o.keep && o.keepH >= 44, "the line names the setup and offers Keep these settings, 44 px", JSON.stringify(o));
+      chk(o.cut === 0 && o.right <= o.vw + 1, "nothing in the line is cut off or runs past the screen", JSON.stringify(o));
+      chk(diff(before, await kept(p)).length === 0, "and nothing of the visitor's is stored", diff(before, await kept(p)).join(" | "));
+      await p.click("#tt-test-link-keep");
+      await p.waitForTimeout(300);
+      const after = await kept(p);
+      chk(after.settings.language === "en-5k" && after.settings.punctuation === true && after.settings.numbers === true && after.test && after.test.m === "words" && after.test.w === 10, "Keep these settings makes it the visitor's own: the list, the extras, and the test the page opens on", JSON.stringify(after));
+      chk(/^Kept\./.test(await toastText(p)) && !(await p.isVisible("#tt-test-link-keep")), "and says so, and the button goes", await toastText(p));
+      /* A code that cannot be read. */
+      await p.evaluate(() => {
+        const ps = JSON.parse(localStorage.getItem("tt:profiles"));
+        for (const x of ps) { x.settings = { ...(x.settings || {}), language: "en-1k", punctuation: false, numbers: false }; }
+        localStorage.setItem("tt:profiles", JSON.stringify(ps));
+        localStorage.setItem("tt:first-test", JSON.stringify({ m: "time", d: 15, l: "en-1k", p: 0, n: 0, c: "line", t: 0, k: 0 }));
+      });
+      const before2 = await kept(p);
+      await p.goto(B + "/practice/?setup=words/zzz/%3Cb%3E", { waitUntil: "load" });
+      await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+      const bad = await p.evaluate(() => ({ mark: document.documentElement.getAttribute("data-test-link"), address: location.pathname + location.search, words: [...document.querySelectorAll("#tt-test-link p")].filter((x) => x.getClientRects().length).map((x) => x.textContent.trim()), mode: document.getElementById("tt-mode-bar").getAttribute("data-mode") }));
+      chk(bad.mark === "broken" && bad.address === "/practice/" && bad.mode === "time" && same(bad.words, ["That setup link could not be read, so this is your usual test. Ask for the link again to try the setup."]), "a code that cannot be read is ignored: the usual test, and the line says so and what to do", JSON.stringify(bad));
+      chk(diff(before2, await kept(p)).length === 0, "and nothing of the visitor's changes", diff(before2, await kept(p)).join(" | "));
       await p.context().close();
     }
 

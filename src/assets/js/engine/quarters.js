@@ -8,11 +8,17 @@
      depot.bought["q:step-<n>"]    a step built: { at, price }
      depot.bought["q:<thing id>"]  a thing bought: { at, price }
      preferences.quarters          { places: { <place>: <thing id> } }
+     depot.bought["q:frame-<id>"]  a frame for the Art place: { at, price }
+     preferences.quarters.places.art
+                                   { pieces: [<background id>], frame,
+                                     every: "never|visit|hour|day" }
    The purchases sit in the depot record beside the gear, so they follow
    the profile through sync as the Depot's do (a union, engine/depot.js
    mergeDepot), and the Depot's ledger counts their price (spentOf below,
    always from these tables, never from the profile). Where things stand
-   is a preference, synced with a time like the outfit.
+   is a preference, synced place by place and step by step, each with
+   its own time (engine/pref-depth.js; sync/merge.js mergeDeep, release
+   248), so things placed on two devices while apart all stay.
 
    The steps (decision 2): coins and practice together, so coins alone
    cannot rush one. Days and hours are the site's own achievements, which
@@ -21,9 +27,9 @@
 
    Pure: no DOM, no storage. scripts/check-quarters.mjs tests it in node. */
 
-import { THINGS, KINDS, STYLES } from "./quarters-catalog.js";
+import { THINGS, KINDS, STYLES, FRAMES, FREE_FRAME } from "./quarters-catalog.js";
 
-export { THINGS, KINDS, STYLES };
+export { THINGS, KINDS, STYLES, FRAMES, FREE_FRAME };
 export const PREFIX = "q:";
 export const PRICES = Object.freeze({ standard: 50, rare: 150, unique: 400 });
 export const GRADE_NAMES = Object.freeze({ standard: "Standard", rare: "Rare", unique: "Unique" });
@@ -46,11 +52,18 @@ export const NEED_NAMES = Object.freeze({
 /* The places of the room (decisions 6 and 60), in the page's order. */
 export const PLACES = Object.freeze([
   { id: "shelf", name: "Trophy shelf" }, { id: "library", name: "Library shelf" }, { id: "desk", name: "Desk" }, { id: "keyboard", name: "Keyboard" },
-  { id: "wall", name: "Wall" }, { id: "window", name: "Window" }, { id: "floor", name: "Floor" },
+  { id: "wall", name: "Wall" }, { id: "art", name: "Art" }, { id: "window", name: "Window" }, { id: "floor", name: "Floor" },
   { id: "light", name: "Lighting" }, { id: "pet", name: "Pet's bed" },
 ].map((p) => Object.freeze(p)));
 /* The places outside (decision 60): visitors see them with your quarters. */
-export const OUTSIDE = Object.freeze([{ id: "door", name: "Door" }, { id: "roof", name: "Roof" }, { id: "yard", name: "Yard" }].map((p) => Object.freeze(p)));
+/* The Country flag (release 240; the owner, November 30, 2026: "add a
+   place for the users chosen flag"): the country flag you wear in your
+   picture, on a pole of its own beside your quarters. Free, and on from
+   the moment you wear one; Nothing takes it down, kept as "" in places. */
+export const FLAG_PLACE = "flag";
+export const OUTSIDE = Object.freeze([{ id: "door", name: "Door" }, { id: "roof", name: "Roof" }, { id: "yard", name: "Yard" }, { id: FLAG_PLACE, name: "Country flag" }].map((p) => Object.freeze(p)));
+/* A country flag's id in the Supply Depot (lib/og/flags.js). */
+const FLAG_ID = (cc) => (/^[a-z]{2}$/.test(String(cc || "")) ? `flag-cc-${cc}` : "");
 const ALL_PLACES = [...PLACES, ...OUTSIDE];
 
 export const thingById = (id) => THINGS.find((t) => t.id === id) || null;
@@ -69,6 +82,7 @@ export function priceOfKey(key) {
   const k = /^kind-(.+)$/.exec(id);
   if (k) { const kd = kindById(k[1]); return kd && PRICES[kd.grade] != null ? PRICES[kd.grade] : null; }
   if (/^style-/.test(id)) { const sd = styleById(id); return sd && PRICES[sd.grade] != null ? PRICES[sd.grade] : null; }
+  if (/^frame-/.test(id)) { const f = frameById(id); return f && PRICES[f.grade] != null ? PRICES[f.grade] : null; }
   return priceOfThing(thingById(id));
 }
 /* What every quarters purchase cost (engine/depot.js ledgerOf). */
@@ -212,14 +226,112 @@ export function buyThing(profile, id, balance, now = new Date()) {
    and the place stays empty. */
 export const KEYBOARD_PLACE = "keyboard";
 
+/* ---- the Art place (release 253) ------------------------------------
+   The owner, November 30, 2026: "an 'art' section inside quarters where
+   people can choose background pictures from the site that is already
+   there and display it in a frame (customizable in the supply depot)",
+   and "automatically transition to different art/background pieces".
+   Its value is one object, settled whole when two devices differ (a
+   place value, engine/pref-depth.js): the pieces chosen, in the order
+   chosen, by their ids in engine/backgrounds.js; the frame; and how
+   often the art changes. Which pieces are the site's is checked by
+   engine/quarters-art.js, which reads the pictures' list; this file
+   checks the shape alone, so the summary and the ledger never load it. */
+export const ART_PLACE = "art";
+export const ART_MAX = 50;
+export const ART_EVERY = Object.freeze(["never", "visit", "hour", "day"]);
+/* Every feature starts on: with several pieces chosen, the art changes
+   once a day until the person says otherwise. */
+export const ART_EVERY_DEFAULT = "day";
+const PIECE_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
+export const frameById = (id) => FRAMES.find((f) => f.id === id) || null;
+/* Yours: the plain wood frame always; any other once bought. */
+export function ownsFrame(profile, id) {
+  const f = frameById(id);
+  if (!f) return false;
+  if (f.grade === "free") return true;
+  return !!bought(profile)[PREFIX + id];
+}
+export const ownedFrames = (profile) => FRAMES.filter((f) => ownsFrame(profile, f.id)).map((f) => f.id);
+/* Buy a frame: { ok, profile, reason } as buyThing. */
+export function buyFrame(profile, id, balance, now = new Date()) {
+  const f = frameById(id);
+  if (!f) return { ok: false, reason: "unknown", profile };
+  if (ownsFrame(profile, id)) return { ok: true, reason: "owned", profile };
+  const price = priceOfKey(PREFIX + id);
+  if (price == null) return { ok: false, reason: "not-sold", profile };
+  if (balance < price) return { ok: false, reason: "short", profile, price };
+  const dep = { ...obj(profile.depot) };
+  dep.bought = { ...obj(dep.bought), [PREFIX + id]: { at: new Date(now).toISOString(), price } };
+  return { ok: true, reason: "", profile: { ...profile, depot: dep }, price, balance: balance - price };
+}
+/* An Art value made whole: the pieces as ids (each once, at most
+   ART_MAX, and only those `isPiece` knows when it is given), a frame
+   from the list (owned, when `owns` is given, else the free one), and
+   one of the four choices of how often. */
+export function artShape(v, { isPiece = null, owns = null } = {}) {
+  const raw = obj(v);
+  const pieces = [];
+  for (const id of Array.isArray(raw.pieces) ? raw.pieces : []) {
+    if (pieces.length >= ART_MAX) break;
+    if (typeof id === "string" && PIECE_RE.test(id) && !pieces.includes(id) && (!isPiece || isPiece(id))) pieces.push(id);
+  }
+  const f = typeof raw.frame === "string" ? frameById(raw.frame) : null;
+  const frame = f && (!owns || owns(f.id)) ? f.id : FREE_FRAME;
+  const every = ART_EVERY.includes(raw.every) ? raw.every : ART_EVERY_DEFAULT;
+  return { pieces, frame, every };
+}
+/* The Art place of a profile, made whole; its frame one it owns. */
+export const artOf = (profile, isPiece = null) => artShape(obj(obj(obj(obj(profile).preferences).quarters).places).art, { isPiece, owns: (id) => ownsFrame(profile, id) });
+/* Change the Art place (any of pieces, frame, every): the new
+   preferences.quarters, or null for a frame not owned. */
+export function setArt(profile, patch, isPiece = null) {
+  const now = artOf(profile, isPiece);
+  const p = obj(patch);
+  if (p.frame != null && !ownsFrame(profile, p.frame)) return null;
+  const next = artShape({ ...now, ...p }, { isPiece, owns: (id) => ownsFrame(profile, id) });
+  const q = obj(obj(obj(profile).preferences).quarters);
+  return { ...q, places: { ...obj(q.places), [ART_PLACE]: next } };
+}
+/* Which piece is up at `now`, as an index into the pieces (-1 for
+   none). Chosen from the time and the list alone, so two tabs agree:
+   Never, the first chosen; Every hour, by the hour; Every day, by the
+   day of this clock; Each visit, by the minute the visit began
+   (`visit`, a time; `now` when not given). */
+export function artIndex(art, now = new Date(), visit = null) {
+  const n = Array.isArray(obj(art).pieces) ? art.pieces.length : 0;
+  if (!n) return -1;
+  const t = new Date(now), every = obj(art).every;
+  let k = 0;
+  if (every === "hour") k = Math.floor(t.getTime() / 3600000);
+  else if (every === "day") k = Math.floor(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / 86400000);
+  else if (every === "visit") k = Math.floor(new Date(visit == null ? t : visit).getTime() / 60000);
+  else return 0;
+  return ((k % n) + n) % n;
+}
+/* How long until the piece up at `now` changes by itself, in ms, or
+   null when it does not while the page is open (Never, Each visit, or
+   one piece). */
+export function artChangesIn(art, now = new Date()) {
+  const n = Array.isArray(obj(art).pieces) ? art.pieces.length : 0, t = new Date(now);
+  if (n < 2) return null;
+  if (art.every === "hour") return 3600000 - (t.getTime() % 3600000);
+  if (art.every === "day") return new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1).getTime() - t.getTime();
+  return null;
+}
+
 /* Where things stand, made whole: each place holds one thing you own and
    that belongs there (decision 65: a room never crowds). */
-export function placesOf(profile, keyboards = []) {
+export function placesOf(profile, keyboards = [], country = "") {
   const raw = obj(obj(obj(obj(profile).preferences).quarters).places);
   const out = {};
   if (typeof raw.keyboard === "string" && keyboards.includes(raw.keyboard)) out.keyboard = raw.keyboard;
+  /* the country flag: the one worn (engine/depot.js countryWorn, handed
+     in), unless the place was set to Nothing */
+  if (FLAG_ID(country) && raw[FLAG_PLACE] !== "") out[FLAG_PLACE] = FLAG_ID(country);
   for (const pl of ALL_PLACES) {
-    if (pl.id === KEYBOARD_PLACE) continue;
+    /* the Art place holds an object of its own: artOf above */
+    if (pl.id === KEYBOARD_PLACE || pl.id === FLAG_PLACE || pl.id === ART_PLACE) continue;
     const id = raw[pl.id];
     const t = typeof id === "string" ? thingById(id) : null;
     if (t && t.place === pl.id && ownsThing(profile, id)) out[pl.id] = id;
@@ -228,10 +340,19 @@ export function placesOf(profile, keyboards = []) {
 }
 /* Put a thing in its place, or clear the place (id null): the new
    preferences.quarters. */
-export function setPlace(profile, place, id, keyboards = []) {
-  const places = placesOf(profile, keyboards);
-  if (!ALL_PLACES.some((p) => p.id === place)) return null;
-  if (id == null) delete places[place];
+export function setPlace(profile, place, id, keyboards = [], country = "") {
+  const places = placesOf(profile, keyboards, country);
+  if (!ALL_PLACES.some((p) => p.id === place) || place === ART_PLACE) return null;
+  /* the Art place stays as it is (setArt changes it) */
+  const art = obj(obj(obj(obj(profile).preferences).quarters).places)[ART_PLACE];
+  if (art !== undefined) places[ART_PLACE] = art;
+  /* the flag taken down stays down until it is put up again */
+  if (obj(obj(obj(obj(profile).preferences).quarters).places)[FLAG_PLACE] === "") places[FLAG_PLACE] = "";
+  if (place === FLAG_PLACE) {
+    if (id == null) places[FLAG_PLACE] = "";
+    else if (id === FLAG_ID(country)) places[FLAG_PLACE] = id;
+    else return null;
+  } else if (id == null) delete places[place];
   else if (place === KEYBOARD_PLACE) {
     if (!keyboards.includes(id)) return null;
     places[place] = id;

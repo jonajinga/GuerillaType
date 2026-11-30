@@ -19,7 +19,7 @@
    zero off (`opts.fromZero` false; util/number-look.js), when it is
    fitted to the attempts drawn. */
 
-import { axisFloor } from "../util/number-look.js";
+import { wholeAccuracy, axisFloor } from "../util/number-look.js";
 
 import { speedUnit, speedText, speedValue, toUnit, unitValueText } from "../util/speed-unit.js";
 
@@ -167,7 +167,7 @@ function panel(s, ox, oy, scale) {
   /* Speeds in the person's unit (util/speed-unit.js); the scale stays
      in wpm underneath, and only its two labels are converted. */
   const unit = speedUnit();
-  g.appendChild(text(2, 19, `${speedText(last.wpm, unit)} · ${Math.round(last.acc)}%`, "chart__tick chart__panel-caption"));
+  g.appendChild(text(2, 19, `${speedText(last.wpm, unit)} · ${wholeAccuracy(last.acc)}%`, "chart__tick chart__panel-caption"));
 
   // Shared WPM scale, so only the extremes need labelling per panel.
   g.appendChild(text(PAD_L - 4, yWpm(scale.maxWpm) + 3, unitValueText(toUnit(scale.maxWpm, unit), unit), "chart__tick", "end"));

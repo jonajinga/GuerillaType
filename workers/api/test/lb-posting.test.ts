@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { rankedText } from "../../../src/assets/js/engine/ranked.js";
 import { hourClock } from "../src/lb/hour.js";
 import { mintSession } from "../src/auth/session.js";
-import { anonHeaders, call, claimFor, clearAll, honestSubmission, pack, signIn, typeRun } from "./social-helpers.js";
+import { anonHeaders, call, claimFor, clearAll, honestSubmission, pack, signIn, ticketFor, typeRun } from "./social-helpers.js";
 
 /* Post my runs to the boards (24 November 2026; src/lb/posting.ts):
    on unless turned off, kept in opt_outs (what = 'boards'), and with it
@@ -18,9 +18,11 @@ const entriesOf = async (userId: string) =>
   (await env.DB.prepare("SELECT board, period FROM lb_entries WHERE user_id = ?").bind(userId).all<any>()).results ?? [];
 
 const QUOTE = "q-anthony-failure";
-const quoteRun = () => {
+/* A quote's run takes a ticket since release 246. */
+const quoteRun = async (userId: string) => {
+  const t = await ticketFor(userId, QUOTE);
   const log = typeRun(rankedText(QUOTE, 0), QUOTE, { seed: 7 });
-  return { board: QUOTE, log: pack(log), claimed: claimFor(log, QUOTE, 0), layout: "qwerty" };
+  return { ticket: t.ticket, board: QUOTE, log: pack(log), claimed: claimFor(log, QUOTE, 0), layout: "qwerty" };
 };
 
 describe("the switch", () => {
@@ -74,10 +76,10 @@ describe("with posting off", () => {
     expect((await entriesOf(u.id)).length).toBeGreaterThan(0);
   });
 
-  it("refuses a quote run, which needs no ticket", async () => {
+  it("refuses a quote run", async () => {
     const { u, h } = await signIn();
     await setPosting(h, false);
-    const res = await (await submit(h, quoteRun())).json<any>();
+    const res = await (await submit(h, await quoteRun(u.id))).json<any>();
     expect(res.accepted).toBe(false);
     expect(res.reason).toBe("posting_off");
     expect(res.board).toBe(QUOTE);

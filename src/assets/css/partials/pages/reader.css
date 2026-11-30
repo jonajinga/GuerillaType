@@ -55,12 +55,16 @@
 .reader-page .reader__tools > *{pointer-events:auto}
 .reader__more-wrap{position:relative;display:inline-flex}
 .reader__menu{text-align:left}
-/* A book's chapters: a row that is a list, filling the row. */
+/* A book's chapters: a row that is a list, filling the row. The
+   chosen chapter's title is never cut short (release 244): no ellipsis
+   and no cap under the row's width, and where the browser lets a
+   select's button be styled (forms.css, base-select) a long title
+   wraps onto another line. */
 .reader__chapter-pick{cursor:default;padding-right:var(--space-1)}
 .reader__select{
-  flex:1 1 auto;width:100%;min-width:0;max-width:20rem;min-height:44px;padding:0 var(--space-3);
+  flex:1 1 auto;width:100%;min-width:0;max-width:100%;min-height:44px;height:auto;padding:var(--space-1) var(--space-3);
   border:1px solid var(--rule);border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0);
-  font:inherit;text-overflow:ellipsis;
+  font:inherit;white-space:normal;text-align:left;
 }
 .reader__menu .more-menu__item:disabled{opacity:.4;cursor:default}
 /* How many highlights, at the row's end (pages/highlights.css). */

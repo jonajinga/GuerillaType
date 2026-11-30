@@ -257,8 +257,24 @@ async function inboxRows(p) {
     actions: [...li.querySelectorAll("[data-action]")].map((b) => b.dataset.action),
   })));
 }
+/* The switches sit in the sheet What can reach you, which the button by
+   the title opens (release 231); Escape closes it after. */
+async function openSwitches(p) {
+  if (!(await p.$("#inbox-switches-sheet[open]"))) await p.click("#inbox-switches-open");
+  await p.waitForSelector("#inbox-switches-sheet[open]");
+}
+/* A row's dispatch: whether it has a sender's disc, and how far its
+   words sit from the title above (release 231: the owner, November 30,
+   2026, "I dont know why those dots are there"). */
+const bodyShape = (p, kind) => p.$eval(`#inbox-list [data-kind="${kind}"]`, (li) => {
+  const body = li.querySelector(".inbox__body"), from = li.querySelector(".inbox__from");
+  const words = body && body.querySelector(":scope > .glist__label");
+  const r = words && words.getBoundingClientRect(), f = from && from.getBoundingClientRect();
+  return { discs: body ? body.querySelectorAll(":scope > .disc").length : -1, dx: r && f && r.width ? Math.round(r.left - f.left) : null };
+});
 async function setSwitch(p, id, on) {
   await inboxRows(p);
+  await openSwitches(p);
   await p.waitForSelector(`#${id}:not([disabled])`);
   if ((await p.isChecked(`#${id}`)) !== on) {
     await Promise.all([
@@ -266,11 +282,14 @@ async function setSwitch(p, id, on) {
       p.click(`label:has(#${id})`),
     ]);
   }
+  await p.keyboard.press("Escape");
+  await p.waitForSelector("#inbox-switches-sheet:not([open])", { state: "attached" });
 }
 const dotState = (p) => p.evaluate(() => ({
   /* Since release 200 your picture is the header's one button, at every
-     width, and Everything in You in its menu says how many are new. */
-  tab: !document.querySelector(".pm-row--last [data-notice-count]").hidden,
+     width; since release 227 the Field Post's row in its menu says how
+     many are new (Everything in You did before). */
+  tab: !document.querySelector(".pm-post [data-notice-count]").hidden,
   button: !document.querySelector("[data-you-button] [data-notice-dot]").hidden,
   label: document.querySelector("[data-you-button]").getAttribute("aria-label"),
 }));
@@ -393,7 +412,7 @@ try {
   await pA.waitForFunction(() => !document.querySelector("[data-you-button] [data-notice-dot]").hidden, null, { timeout: 10000 }).catch(() => {});
   const dot = await dotState(pA);
   await shot(pA, "1-you-page-with-dot");
-  chk(dot.tab && dot.button, "A has a dot on your picture, and Everything in You in its menu counts what is new (release 200)", JSON.stringify(dot));
+  chk(dot.tab && dot.button, "A has a dot on your picture, and the Field Post's row in its menu counts what is new (release 227)", JSON.stringify(dot));
   chk(dot.label === "You, new in your Field Post", "and your picture's name says so", dot.label);
   /* Since release 125 You lists every link again; the Inbox row,
      first in Messages, carries the count at its right, inside the link. */
@@ -407,6 +426,10 @@ try {
   let rowsA = await inboxRows(pA);
   chk(rowsA.length === 1 && rowsA[0].kind === "race" && /^Someone raced your run: /.test(rowsA[0].text), "the notice is from Someone: they are not friends", JSON.stringify(rowsA));
   chk(!rowsA[0].actions.includes("react"), "and Someone cannot be reacted to");
+  {
+    const shape = await bodyShape(pA, "race");
+    chk(shape.discs === 0 && shape.dx === 0, "Someone's dispatch has no empty disc, and its words line up with the title", JSON.stringify(shape));
+  }
   await pA.goto(B + "/", { waitUntil: "load" });
   await pA.waitForTimeout(500);
   chk(!(await dotState(pA)).tab, "opening the inbox cleared the dot");
@@ -425,6 +448,10 @@ try {
   rowsA = await inboxRows(pA);
   chk(rowsA[0] && rowsA[0].text.startsWith(`${b.handle} raced your run: `), "now friends, the notice names B", JSON.stringify(rowsA[0]));
   chk(rowsA[0] && rowsA[0].actions.includes("react"), "and A can react to it");
+  {
+    const shape = await pA.$eval("#inbox-list .inbox__row", (li) => li.querySelectorAll(".inbox__body > .disc").length);
+    chk(shape === 1, "and B's dispatch has B's disc", String(shape));
+  }
   await shot(pA, "3-inbox");
 
   console.log("\n## X. Reactions");
@@ -513,8 +540,9 @@ try {
   rB = await inboxRows(pB);
   const run = rB.find((r) => r.kind === "run");
   chk(run && run.text.startsWith(`${a.handle} sent you a run to beat: `) && run.actions.includes("race"), "B's inbox has the run, with Race", JSON.stringify(rB));
-  await pB.evaluate(() => document.querySelector("#inbox-switches").scrollIntoView({ block: "end" }));
+  await openSwitches(pB);
   await shot(pB, "8-inbox-b-switches");
+  await pB.keyboard.press("Escape");
   const href = await pB.getAttribute('#inbox-list [data-kind="run"] [data-action="race"]', "href");
   chk(/^\/r\/\?.+#.+/.test(href || ""), "Race opens the run's link", href);
 
@@ -584,15 +612,16 @@ try {
   await pB.waitForSelector("#you-partner:not([hidden])", { timeout: 15000 });
   chk((await pB.textContent("#you-partner")).startsWith(`${a.handle} asks to be your study partner.`), "B's You shows A's ask, with Yes and No", await pB.textContent("#you-partner"));
   await pB.click("#you-partner button:has-text('Yes')");
-  await pB.waitForFunction(() => /^Study partner: /.test([...document.getElementById("you-partner").childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("")), null, { timeout: 10000 });
+  await pB.waitForSelector("#you-partner .you-partner__row", { timeout: 10000 });
   chk(true, "Yes makes them study partners, and the line names A");
   await shot(pB, "10-you-partner");
   await pA.goto(B + "/menu/you/", { waitUntil: "load" });
-  await pA.waitForFunction(() => /^Study partner: /.test([...document.getElementById("you-partner").childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("")), null, { timeout: 15000 });
-  /* Since 41b the line starts with the partner's disc (a picture, or the
-     handle's first letter): read the line's own words. */
-  const lineA = await pA.evaluate(() => [...document.getElementById("you-partner").childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(""));
-  chk(lineA.startsWith(`Study partner: ${b.handle}.`), "A's You names B", lineA);
+  /* Since release 229 the partner is a row of its own: a small label,
+     their picture, codename and whether they typed today, linking to
+     their page. */
+  await pA.waitForSelector("#you-partner .you-partner__row", { timeout: 15000 });
+  const lineA = await pA.evaluate(() => { const r = document.querySelector("#you-partner .you-partner__row"); return `${document.querySelector("#you-partner .glist__title").textContent}|${r.querySelector(".codename").textContent}|${r.querySelector(".glist__sub").textContent}|${r.getAttribute("href")}`; });
+  chk(lineA === `Study partner|${b.handle}|Not typed yet today|/u/${encodeURIComponent(b.handle)}` || lineA === `Study partner|${b.handle}|Typed today|/u/${encodeURIComponent(b.handle)}`, "A's You names B in a row that opens B's page", lineA);
 
   /* F10: Books together, and the line on the book's page. */
   const pair = await apiCall(pA, "POST", "/together", { book: "princess-of-mars", to: b.handle });
@@ -659,6 +688,35 @@ try {
   chk(pick.groups.length === 2 && pick.groups[0][0] === "Books you have typed in" && pick.groups[1][0] === "Other books"
     && pick.groups[0][1] + pick.groups[1][1] === pick.lib && pick.value === "princess-of-mars",
     "Start a book together offers every book of the library, the one B has typed in first and chosen", JSON.stringify(pick));
+  await pB.keyboard.press("Escape");
+
+  console.log("\n## C. What can reach you (release 231)");
+  /* The owner, November 30, 2026: "place this in a collapsible modal
+     near the top". A button by the title opens a sheet with the nine
+     switches; Escape closes it, and focus goes back to the button. */
+  await inboxRows(pB);
+  const top = await pB.evaluate(() => {
+    const b = document.getElementById("inbox-switches-open"), d = document.getElementById("inbox-switches-sheet");
+    const ids = d ? [...d.querySelectorAll("input[type=checkbox]")].map((i) => i.id) : [];
+    return {
+      inTitle: !!b && !!b.closest(".page-title__actions"), shown: !!b && b.getClientRects().length > 0, text: b ? b.textContent.trim() : "",
+      popup: b && b.getAttribute("aria-haspopup"), small: !!b && b.classList.contains("btn--small"), icon: !!b && !!b.querySelector("svg"),
+      title: d ? d.querySelector(".dialog__title").textContent.trim() : "", ids,
+      foot: [...document.querySelectorAll("main h2")].some((h) => h.textContent.trim() === "What can reach you" && !h.closest("dialog")),
+    };
+  });
+  chk(top.inTitle && top.shown && top.text === "What can reach you" && top.popup === "dialog" && top.small && top.icon, "a small button by the title, What can reach you, with its icon", JSON.stringify(top));
+  chk(top.title === "What can reach you" && top.ids.join() === "inbox-race,inbox-duels,inbox-runs,inbox-reactions,inbox-fieldreport,inbox-suggestions,inbox-posts,inbox-boards,inbox-trades" && !top.foot, "its sheet holds the nine switches, and the foot of the page no longer does", JSON.stringify(top));
+  await pB.focus("#inbox-switches-open");
+  await pB.keyboard.press("Enter");
+  await pB.waitForSelector("#inbox-switches-sheet[open]");
+  chk(await pB.evaluate(() => document.getElementById("inbox-switches-sheet").contains(document.activeElement)), "Enter opens it, and focus moves into it");
+  await pB.keyboard.press("Escape");
+  await pB.waitForSelector("#inbox-switches-sheet:not([open])", { state: "attached" });
+  chk(await pB.evaluate(() => document.activeElement && document.activeElement.id === "inbox-switches-open"), "Escape closes it, and focus goes back to the button");
+  await pB.goto(B + "/you/inbox/#inbox-duels", { waitUntil: "load" });
+  await pB.waitForSelector("#inbox-switches-sheet[open]", { timeout: 15000 }).catch(() => {});
+  chk(await pB.evaluate(() => document.getElementById("inbox-switches-sheet").open && document.activeElement && document.activeElement.id === "inbox-duels"), "/you/inbox/#inbox-duels opens the sheet at that switch");
   await pB.keyboard.press("Escape");
 
   console.log("\n## B. Blocking");

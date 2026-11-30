@@ -1,30 +1,43 @@
-/* The dictionary, A to Z (release 214, plans/dictionary.md, D1), on
-   /library/dictionary/ (src/library-dictionary.njk).
+/* The dictionary, A to Z (release 214, plans/dictionary.md, D1; the
+   whole dictionary since release 236), on /library/dictionary/
+   (src/library-dictionary.njk).
 
    FILES   The alphabetical files lib/dictionary-az.js writes at build
-           time: /data/dictionary/az/<l>-<n>.json, fifty entries of one
-           letter, and /data/dictionary/az/<l>.json, the letter's ids in
-           order. Only one file is asked for at a time (`one`).
-   PAGES   The list is a run of pages, each a <section> of up to fifty
-           rows. The next page loads as the reader nears the end, while
-           it is the same letter, and Show the next 50 loads it from the
-           keyboard and a screen reader, and into the next letter, so
-           the footer can always be reached. Show the 50 before loads
-           the page above without moving what is on the screen.
-   ADDRESS The address names the entry at the top of the screen
+           time: /data/dictionary/az/<l>-<n>.json, whole entries of one
+           letter up to about 32 KB, each { e, w, p, s: [[suffix, d]] },
+           and /data/dictionary/az/<l>.json, the letter's pages, each
+           [its first entry's key, its senses]. Only one file is asked
+           for at a time (`one`).
+   ENTRIES An entry is a headword and its part of speech over its
+           senses, numbered when there are more than one; each sense is a
+           row with its own check, star and Type, and its own id
+           ("bear-2", "bear-2-s3"), which the profile keeps.
+   PAGES   The list is a run of pages, each a <section>. The next page
+           loads as the reader nears the end, while it is the same
+           letter, and Show more loads it from the keyboard and a screen
+           reader, and into the next letter, so the footer can always be
+           reached. Show earlier entries loads the page above without
+           moving what is on the screen.
+   FINDING An id's page, and a word's, come from the letter's file: the
+           pages are in order of key (engine/dictionary.js, azKeyOf and
+           azIdKeys, as lib/dictionary-az.js orders them), so the page is
+           the last whose first key is not after it.
+   ADDRESS The address names the sense at the top of the screen
            (#lucid, replaced as the reader scrolls), so Back returns to
            it and a link to a word opens there. A letter or a search adds
            a step to the history; Back goes to the place before it.
    SHOW    All, Favorites, Typed and Not yet. Favorites and Typed are
-           the pages that hold one, read from each letter's list of ids;
-           Not yet is every page, less the rows typed.
+           the pages that hold one; Not yet is every page, less the rows
+           typed. Type carries the view (&view=fav, typed or todo), and
+           the test's Next word walks it in the same order
+           (practice-boot.js, dictionaryAfter).
    MARKS   A check once typed (profile.corpusProgress.dictionary, as the
            test writes it) and the star of a favorite
            (profile.itemFavorites, "dictionary:<id>", engine/social.js),
            which follows the profile through sync as a quote's does.
 
-   A row drawn here (rowHtml) is the markup of the template's row():
-   change both. */
+   An entry drawn here (entryHtml) is the markup of the template's
+   entry(): change both. */
 
 import { getActive } from "../profiles.js";
 import { setItemFavorite } from "../personal.js";
@@ -32,12 +45,12 @@ import { itemFavoritesOf } from "../engine/social.js";
 import { icon } from "../util/icons.js";
 import { htmlEscape as esc } from "../util/dom.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
+import { azKeyOf, azEntryOf, azIdKeys, azPagesForKey } from "../engine/dictionary.js";
 
 const root = document.getElementById("dict");
 if (root) mount();
 
 function mount() {
-  const SIZE = Number(root.dataset.size) || 50;
   const TOTAL = Number(root.dataset.total) || 0;
   const ID = /^[a-z0-9-]{1,80}$/;
   const $ = (id) => document.getElementById(id);
@@ -69,9 +82,22 @@ function mount() {
     }
     return files.get(url);
   }
-  const idsOf = (l) => one(`/data/dictionary/az/${l}.json`);
+  const indexOf = (l) => one(`/data/dictionary/az/${l}.json`);
   const pageOf = (l, n) => one(`/data/dictionary/az/${l}-${n}.json`);
-  const wordOf = (id) => id.replace(/-\d+$/, "");
+
+  /* ---- keys (engine/dictionary.js, as lib/dictionary-az.js orders them) ---- */
+  const keyOf = azKeyOf, entryOf = azEntryOf, idKeys = azIdKeys, pagesForKey = azPagesForKey;
+  async function pagesForId(id) {
+    const keys = idKeys(id);
+    const l = keys[0][0];
+    if (!letterOf.has(l)) return [];
+    const index = await indexOf(l);
+    const ns = new Set();
+    for (const k of keys) for (const n of pagesForKey(index, k)) ns.add(n);
+    return [...ns].sort((a, b) => a - b).map((n) => ({ l, n }));
+  }
+  /* An entry's senses, each with its id and number. */
+  const sensesOf = (g) => g.s.map(([suf, d], i) => ({ id: g.e + suf, d, n: g.s.length > 1 ? i + 1 : 0 }));
 
   /* ---- the profile's marks ---- */
   let typed = {}, favs = new Set();
@@ -107,16 +133,22 @@ function mount() {
     for (const s of list.querySelectorAll(".dict-page:not([data-cv])")) s.dataset.cv = "";
   }));
 
-  /* ---- the rows ---- */
+  /* ---- the entries ---- */
   const typeHref = (id) => `/practice/?mode=dictionary&wid=${encodeURIComponent(id)}&from=dictionary`;
-  const rowHtml = (e) => `<li class="lib-item dict-row" id="e-${esc(e.id)}" data-id="${esc(e.id)}">
+  const rowHtml = (g, x) => {
+    const of = x.n ? `w-${esc(g.e)} n-${esc(x.id)}` : `w-${esc(g.e)}`;
+    return `<li class="lib-item dict-row" id="e-${esc(x.id)}" data-id="${esc(x.id)}">
   <div class="lib-item__main">
-    <p class="dict-row__head"><dfn class="dict-row__w" id="w-${esc(e.id)}">${esc(e.w)}</dfn> <span class="dict-row__p">${esc(e.p || "")}</span></p>
-    <p class="lib-item__line dict-row__d">${esc(e.d)}</p>
+    <p class="lib-item__line dict-row__d">${x.n ? `<span class="dict-row__n" id="n-${esc(x.id)}">${x.n}.</span> ` : ""}${esc(x.d)}</p>
   </div>
   <span class="lib-item__marks"></span>
-  <button type="button" class="dict-row__fav" data-fav aria-pressed="false" aria-label="Favorite" aria-describedby="w-${esc(e.id)}" data-tip="Add to your favorites">${icon("star")}</button>
-  <a class="btn btn--small lib-item__type" href="${esc(typeHref(e.id))}" aria-describedby="w-${esc(e.id)}">Type</a>
+  <button type="button" class="dict-row__fav" data-fav aria-pressed="false" aria-label="Favorite" aria-describedby="${of}" data-tip="Add to your favorites">${icon("star")}</button>
+  <a class="btn btn--small lib-item__type" href="${esc(typeHref(x.id))}" aria-describedby="${of}">Type</a>
+</li>`;
+  };
+  const entryHtml = (g, senses) => `<li class="dict-entry" data-e="${esc(g.e)}">
+  <p class="dict-row__head"><dfn class="dict-row__w" id="w-${esc(g.e)}">${esc(g.w)}</dfn>${g.p ? ` <span class="dict-row__p">${esc(g.p)}</span>` : ""}</p>
+  <ul class="lib-list dict-senses">${senses.map((x) => rowHtml(g, x)).join("")}</ul>
 </li>`;
 
   /* ---- what shows ---- */
@@ -127,25 +159,11 @@ function mount() {
   let from = -1, to = -1;    // the pages of seq on the screen
   let busy = false;
 
-  /* The pages that hold the given ids, in order, with the ids each holds. */
+  /* The pages that may hold the given ids, in order. */
   async function pagesHolding(ids) {
-    const byLetter = new Map();
-    for (const id of ids) {
-      const l = id[0];
-      if (!letterOf.has(l)) continue;
-      if (!byLetter.has(l)) byLetter.set(l, new Set());
-      byLetter.get(l).add(id);
-    }
-    const out = [];
-    for (const L of letters) {
-      const want = byLetter.get(L.l);
-      if (!want) continue;
-      const order = await idsOf(L.l);
-      const ns = new Set();
-      order.forEach((id, i) => { if (want.has(id)) ns.add(Math.floor(i / SIZE)); });
-      for (const n of [...ns].sort((a, b) => a - b)) out.push({ l: L.l, n });
-    }
-    return out;
+    const want = new Set();
+    for (const id of ids) for (const pg of await pagesForId(id)) want.add(`${pg.l}-${pg.n}`);
+    return allPages.filter((pg) => want.has(`${pg.l}-${pg.n}`));
   }
 
   async function setMode(m) {
@@ -162,15 +180,16 @@ function mount() {
       seq = allPages;
     }
   }
-  const shows = (e) => (keep ? keep.has(e.id) : mode === "todo" ? !typed[e.id] : true);
+  const shows = (x) => (keep ? keep.has(x.id) : mode === "todo" ? !typed[x.id] : true);
 
-  function sectionHtml(i, items) {
+  function sectionHtml(i, groups) {
     const pg = seq[i];
-    const rows = items.filter(shows);
+    let count = 0;
+    const html = groups.map((g) => { const ss = sensesOf(g).filter(shows); count += ss.length; return ss.length ? entryHtml(g, ss) : ""; }).join("");
     /* A letter's heading on its first page in this view. */
     const head = i === 0 || seq[i - 1].l !== pg.l;
     const L = pg.l.toUpperCase();
-    return { html: `<section class="dict-page" data-letter="${pg.l}" data-n="${pg.n}" data-i="${i}"${head ? ` aria-labelledby="dict-letter-${pg.l}"` : ` aria-label="${L}, page ${pg.n + 1}"`}>${head ? `<h2 class="dict-letter" id="dict-letter-${pg.l}">${L}</h2>` : ""}<ul class="lib-list dict-rows" data-calm-content>${rows.map(rowHtml).join("")}</ul></section>`, count: rows.length };
+    return { html: `<section class="dict-page" data-letter="${pg.l}" data-n="${pg.n}" data-i="${i}"${head ? ` aria-labelledby="dict-letter-${pg.l}"` : ` aria-label="${L}, page ${pg.n + 1}"`}>${head ? `<h2 class="dict-letter" id="dict-letter-${pg.l}">${L}</h2>` : ""}<ul class="lib-list dict-rows" data-calm-content>${html}</ul></section>`, count };
   }
   function place() {
     before.hidden = from <= 0;
@@ -233,18 +252,25 @@ function mount() {
     place();
   }
 
-  /* Go to an entry: its page alone on the screen, the entry at the top.
+  /* Go to a sense: its page alone on the screen, the sense at the top.
      `id` may be a letter ("s"), for its first entry in this view. */
   async function go(id, { push = false, focus = false } = {}) {
     if (!id) return;
-    const l = id[0];
+    const l = id.length > 1 ? idKeys(id)[0][0] : id;
     if (!letterOf.has(l)) { status.textContent = `No entry starts with ${l.toUpperCase()}.`; return; }
     busy = true;
     try {
-      const order = await idsOf(l);
-      let at = id.length > 1 ? order.indexOf(id) : 0;
-      if (at < 0) at = 0;
-      const want = { l, n: Math.floor(at / SIZE) };
+      /* The page that holds it: of the pages its key may be on, the one
+         whose entries name it. */
+      let want = { l, n: 0 };
+      if (id.length > 1) {
+        const cands = await pagesForId(id);
+        want = cands[0] || want;
+        for (const c of cands) {
+          const items = await pageOf(c.l, c.n);
+          if (items.some((g) => g.e === entryOf(id))) { want = c; break; }
+        }
+      }
       /* The page in this view: that page, or the first after it. */
       let i = seq.findIndex((pg) => pg.l === want.l && pg.n === want.n);
       if (i < 0) i = seq.findIndex((pg) => pg.l > want.l || (pg.l === want.l && pg.n > want.n));
@@ -255,10 +281,11 @@ function mount() {
         const items = await load(i);
         list.innerHTML = sectionHtml(i, items).html;
         from = to = i;
-        /* An entry in the page's second half comes to the top of the
+        /* A sense in the page's second half comes to the top of the
            screen only with the next page under it. */
-        const k = items.findIndex((e) => e.id === id);
-        if (k >= SIZE / 2 && i < seq.length - 1) {
+        const rows = [...list.querySelectorAll(".dict-row")];
+        const k = rows.findIndex((r) => r.dataset.id === id);
+        if (k >= rows.length / 2 && i < seq.length - 1) {
           list.insertAdjacentHTML("beforeend", sectionHtml(i + 1, await load(i + 1)).html);
           to = i + 1;
         }
@@ -268,7 +295,7 @@ function mount() {
       status.textContent = "";
       busy = false;
       place();
-      const row = document.getElementById(`e-${id}`) || (id.length === 1 ? list.querySelector(".dict-row") : null) || list.querySelector(".dict-row");
+      const row = document.getElementById(`e-${id}`) || list.querySelector(".dict-row");
       const target = row ? row.dataset.id : "";
       if (row) {
         row.scrollIntoView({ block: "start" });
@@ -366,9 +393,15 @@ function mount() {
       markRow(star.closest(".dict-row"));
       return;
     }
-    /* Type: the address names this entry first, so Back returns to it. */
+    /* Type: the address names this entry first, so Back returns to it.
+       Favorites, Typed or Not yet go with it (&view=), so Next word
+       there walks the same view (release 233). */
     const type = ev.target.closest("a.lib-item__type");
-    if (type) addr(type.closest(".dict-row").dataset.id, false);
+    if (type) {
+      const id = type.closest(".dict-row").dataset.id;
+      addr(id, false);
+      type.href = typeHref(id) + (mode === "all" ? "" : `&view=${mode}`);
+    }
   });
   show.addEventListener("change", async () => {
     const at = topRow();
@@ -379,23 +412,28 @@ function mount() {
     status.textContent = mode === "all" ? "" : `${SHOW_WORDS[mode]}: ${fmt(mode === "fav" ? favs.size : mode === "typed" ? Object.keys(typed).length : TOTAL - Object.keys(typed).length)} ${mode === "fav" && favs.size === 1 || mode === "typed" && Object.keys(typed).length === 1 ? "entry" : "entries"}.`;
   });
 
-  /* Find a word: the letter's list of ids, the first that starts with
-     the words typed, or the nearest after them. */
+  /* Find a word: the letter's page whose first key is not after the
+     words typed, then the first entry there that starts with them, or
+     the nearest after them. */
   $("dict-find").addEventListener("submit", async (ev) => {
     ev.preventDefault();
-    const raw = $("dict-q").value.trim().toLowerCase();
-    const q = raw.replace(/\s+/g, "-").replace(/[^a-z-]/g, "");
-    if (!q) { status.textContent = raw ? "Type a word of the letters a to z." : ""; return; }
+    const raw = $("dict-q").value.trim();
+    const q = keyOf(raw);
+    if (!q || !/^[a-z]/.test(q)) { status.textContent = raw ? "Type a word of the letters a to z." : ""; return; }
     const l = q[0];
     if (!letterOf.has(l)) { status.textContent = `No entry starts with ${l.toUpperCase()}.`; return; }
     if (mode !== "all") await setMode("all");
-    let order;
-    try { order = await idsOf(l); } catch { fail(); return; }
-    let id = order.find((x) => wordOf(x).startsWith(q));
-    let near = false;
-    if (!id) { id = order.find((x) => wordOf(x) > q) || order[order.length - 1]; near = true; }
-    await go(id, { push: true, focus: true });
-    status.textContent = near ? `No entry starts with "${raw}". The nearest is ${wordOf(id)}.` : "";
+    let found = null;
+    try {
+      const index = await indexOf(l);
+      let n = 0;
+      for (let k = 0; k < index.length; k++) if (index[k][0] <= q) n = k;
+      for (; n < index.length && !found; n++) found = (await pageOf(l, n)).find((g) => keyOf(g.w) >= q) || null;
+      if (!found) { const last = await pageOf(l, index.length - 1); found = last[last.length - 1]; }
+    } catch { fail(); return; }
+    const near = !keyOf(found.w).startsWith(q);
+    await go(sensesOf(found)[0].id, { push: true, focus: true });
+    status.textContent = near ? `No entry starts with "${raw}". The nearest is ${found.w}.` : "";
   });
 
   /* Back and Forward, and a link to a word on this page. */

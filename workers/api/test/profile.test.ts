@@ -2,6 +2,7 @@ import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import worker from "../src/index.js";
 import { cleanSummary } from "../src/profile/routes.js";
+import { BACKGROUNDS } from "../../../src/assets/js/engine/backgrounds.js";
 import { API, anonHeaders, call, clearAll, putEntry, signIn } from "./social-helpers.js";
 import { periodOf } from "../../../src/assets/js/engine/ranked.js";
 
@@ -276,6 +277,25 @@ describe("public profile: your quarters (plans/quarters.md, Q2b)", () => {
     expect(cleanSummary({ show: { quarters: true }, quarters: { step: 2, kind: "palace" } }).quarters).toBeUndefined();
     expect(cleanSummary({ show: { quarters: true }, quarters: { step: 9, kind: "tree" } }).quarters).toEqual({ step: 5, kind: "tree", places: {} });
     expect(cleanSummary({ show: { quarters: false }, quarters: { step: 2, kind: "field" } }).quarters).toBeUndefined();
+  });
+
+  it("keeps the Art place's pictures and frame from the site's lists only, at most 50 (release 253)", () => {
+    const art = (a: unknown) => cleanSummary({ show: { quarters: true }, quarters: { step: 3, kind: "field", places: { art: a } } }).quarters!.places.art;
+    expect(art({ pieces: ["alps", "not-a-picture", "twilight", "alps", 7], frame: "frame-gilt", every: "hour", note: "hi" }))
+      .toEqual({ pieces: ["alps", "twilight"], frame: "frame-gilt", every: "hour" });
+    // An unknown frame is the free one; an unknown choice of how often is the default.
+    expect(art({ pieces: ["alps"], frame: "frame-diamond", every: "weekly" })).toEqual({ pieces: ["alps"], frame: "frame-wood", every: "day" });
+    // Nothing the site has, or not an object: no art.
+    expect(art({ pieces: ["nope"], frame: "frame-gilt" })).toBeUndefined();
+    expect(art("alps")).toBeUndefined();
+    expect(art(["alps"])).toBeUndefined();
+    // At most 50 pieces, each once.
+    const ids = BACKGROUNDS.map((b: { id: string }) => b.id);
+    expect(ids.length).toBeGreaterThan(60);
+    expect((art({ pieces: [...ids.slice(0, 60), ...ids.slice(0, 5)], frame: "frame-oak", every: "visit" }) as { pieces: string[] }).pieces).toEqual(ids.slice(0, 50));
+    // The other places stay as they were.
+    expect(cleanSummary({ show: { quarters: true }, quarters: { step: 2, kind: "field", places: { shelf: "shelf-brass", art: { pieces: ["twilight"] } } } }).quarters!.places)
+      .toEqual({ shelf: "shelf-brass", art: { pieces: ["twilight"], frame: "frame-wood", every: "day" } });
   });
 });
 

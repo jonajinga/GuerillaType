@@ -14,6 +14,7 @@
    sibling of the site's own host, which is what lets a first-party
    SameSite cookie carry the session. Locally it is a `wrangler dev` port. */
 import { noteFlags } from "../social/name-flags.js";
+import { noteServerDate } from "../util/clock.js";
 
 function base() {
   const meta = document.querySelector('meta[name="gt-api"]');
@@ -45,6 +46,7 @@ export function setUnauthenticatedHandler(fn) { onUnauthenticated = fn; }
 async function request(path, init, headers) {
   const { quiet, anonymous, ...rest } = init;
   let res;
+  const sentAt = Date.now();
   try {
     res = await fetch(base() + path, {
       ...rest,
@@ -55,8 +57,10 @@ async function request(path, init, headers) {
       headers,
     });
   } catch (e) {
-    throw new ApiError(0, "network_error", "Could not reach the server.");
+    throw new ApiError(0, "network_error", "The account service could not be reached. Check your connection, then try again.");
   }
+  /* The service's clock, for the times sync's changes carry (util/clock.js). */
+  try { noteServerDate(res.headers.get("Date"), sentAt, Date.now()); } catch {}
 
   if (res.status === 401) {
     // `quiet` exists so the startup probe can interpret its own 401

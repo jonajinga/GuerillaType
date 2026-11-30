@@ -18,6 +18,7 @@ import { GAME_BOARDS, gameBoard } from "../games/game-boards.js";
 import { codenameBits } from "../social/rank-tag.js";
 import { ordinal, scoreText } from "../lb/game-post.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
+import { wholeAccuracy } from "../util/number-look.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -100,7 +101,7 @@ function render(data) {
     el.mine.hidden = false;
     if (data.me) {
       el.big.textContent = ordinal(data.me.rank);
-      el.line.textContent = `${scoreText(board, data.me.score)}, ${Math.round(Number(data.me.acc) || 0)}% accuracy`;
+      el.line.textContent = `${scoreText(board, data.me.score)}, ${wholeAccuracy(Number(data.me.acc) || 0)}% accuracy`;
     } else {
       el.big.textContent = "None yet";
       el.line.textContent = "A round you play while signed in posts itself here when it ends.";

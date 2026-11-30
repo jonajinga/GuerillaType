@@ -134,7 +134,7 @@ export function groupErrorText(err) {
     case "rate_limited": return "Too many requests just now. Wait a minute and try again.";
     case "unauthenticated": return "You are signed out. Sign in again to use camps.";
     case "not_found": return "That camp is gone.";
-    default: return (err && err.message) || "Something went wrong. Try again.";
+    default: return (err && err.message) || "The server did not answer as expected, so that did not go through. Try again in a minute.";
   }
 }
 

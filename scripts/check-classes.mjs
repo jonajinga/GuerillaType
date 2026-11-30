@@ -168,7 +168,7 @@ console.log("\n## C. The site");
   chk(!groups.includes('id="groups-classes"'), "Camps has no row of its own to Classes: the menu has it");
   chk(["src/classes-class.njk", "src/classes-join.njk"].every((p) => /you\.itemTitle\(/.test(read(p)) && !/hideBreadcrumbs/.test(read(p))), "a class and joining one go back to Classes by the breadcrumb");
   const main = read("src/assets/js/main.js");
-  chk(/inClass = !!localStorage\.getItem\("tt:classes"\)/.test(main) && /if \(inClass \|\| inFamily\) \{[\s\S]*?class-work-card\.js[\s\S]*?gt:run-recorded[\s\S]*?class-place\.js/.test(main),
+  chk(/inClass = roomIn\("class", "tt:classes"\)/.test(main) && /if \(inClass \|\| inFamily\) \{[\s\S]*?class-work-card\.js[\s\S]*?gt:run-recorded[\s\S]*?class-place\.js/.test(main),
     "the card on Practice and the summary after a run load only with a place kept");
   const meta = main.indexOf("if (document.querySelector('meta[name=\"gt-api\"]')) {");
   chk(meta > 0 && main.indexOf("inClass") > meta, "and only in the build with accounts");
@@ -226,6 +226,15 @@ if (B && built) {
   const { chromium } = await import("./lib/gate-browser.mjs");
   const browser = await chromium.launch();
   const errors = [];
+/* The open profile's place (release 249: kept in the profile,
+   memberships.<kind>, social/places.js), or null. */
+const keptIn = (p, kind) => p.evaluate((k) => {
+  const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
+  let id = null; try { id = JSON.parse(localStorage.getItem("tt:active-profile") || "null"); } catch { id = localStorage.getItem("tt:active-profile"); }
+  const pr = ps.find((x) => x && x.id === id) || ps[0];
+  const r = pr && pr.memberships && pr.memberships[k];
+  return r && !r.left ? r.place : null;
+}, kind);
   const PLACE_KEY = "tt:classes";
 
   if (!API) {
@@ -401,8 +410,8 @@ if (B && built) {
       await p.click("#join-go");
       await p.waitForSelector("#join-place:not([hidden])", { timeout: 10000 }).catch(() => {});
       chk(joined && J(joined) === J({ code: "QTR-4827" }), "Join sends the code and nothing else", J(joined));
-      const kept = await p.evaluate((k) => JSON.parse(localStorage.getItem(k) || "null"), PLACE_KEY);
-      chk(kept && kept.v === 1 && Object.values(kept.places)[0].key === "k".repeat(43), "this browser keeps the key, for the profile open");
+      const kept = await keptIn(p, "class");
+      chk(kept && kept.key === "k".repeat(43), "the profile open keeps the key, and so does every device of its account", J(kept));
       chk((await p.textContent("#join-class-name")) === "Quiet Otters" && (await p.textContent("#join-me")) === "Amber Otter" && (await p.textContent("#join-work-what")) === "Training: letter practice",
         "the page shows the class, the pupil's name in it, and the work");
       const put = puts[0];
@@ -440,7 +449,7 @@ if (B && built) {
       await p.click("#confirm-modal [data-ok]");
       await p.waitForSelector("#join-form-box:not([hidden])", { timeout: 10000 }).catch(() => {});
       chk(left && left.pupil === "p".repeat(16) && left.key === "k".repeat(43), "Leave the class, after a typed word, sends the key to leave", J(left));
-      chk((await p.evaluate((k) => localStorage.getItem(k), PLACE_KEY)) === null && (await p.textContent("#join-status")) === "You left the class. Your numbers are deleted.", "and the place is forgotten here");
+      chk((await keptIn(p, "class")) === null && (await p.textContent("#join-status")) === "You left the class. Your numbers are deleted.", "and the place is forgotten here");
       await ctx.close();
     }
 
@@ -450,7 +459,7 @@ if (B && built) {
       const { ctx, p } = await open((q) => (q.path === "/pupils/me" ? { status: 404, body: { error: "gone", message: "This class was closed, or you were taken out of it." } } : null),
         { signedIn: false, url: "/classes/join/", init: `localStorage.setItem(${J(PLACE_KEY)}, ${J(J(place))})` });
       await p.waitForFunction(() => !document.getElementById("join-status").hidden, null, { timeout: 10000 }).catch(() => {});
-      chk((await p.textContent("#join-status")) === "This class was closed, or you were taken out of it." && await p.isVisible("#join-form") && (await p.evaluate((k) => localStorage.getItem(k), PLACE_KEY)) === null,
+      chk((await p.textContent("#join-status")) === "This class was closed, or you were taken out of it." && await p.isVisible("#join-form") && (await keptIn(p, "class")) === null && (await p.evaluate((k) => localStorage.getItem(k), PLACE_KEY)) === null,
         "a class that was closed says so, and forgets the place");
       await ctx.close();
     }

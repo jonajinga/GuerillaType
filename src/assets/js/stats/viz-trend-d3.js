@@ -12,8 +12,8 @@
 import { loadD3 } from "./d3-loader.js";
 import { trendRuns, trendNote, TREND_RUNS } from "./viz-trend.js";
 import { modeName } from "./mode-names.js";
-import { speedUnit, toUnit, speedText, unitValueText } from "../util/speed-unit.js";
-import { axisFloor } from "../util/number-look.js";
+import { speedUnit, toUnit, speedText, unitValueText, runWpm } from "../util/speed-unit.js";
+import { wholeAccuracy, axisFloor } from "../util/number-look.js";
 
 /* `opts.n`: how many runs (the page passes site.trendRuns, which its
    heading names). `opts.noteEl`: where to say what was left out.
@@ -37,7 +37,7 @@ export async function renderTrendD3(svg, sessions, opts = {}) {
   const unit = speedUnit();
   const data = picked.runs.map((s, i) => ({
     idx: i,
-    w: Number(s.wpm) || 0,
+    w: runWpm(s, unit),
     wpm: toUnit(Number(s.wpm) || 0, unit),
     acc: Number(s.acc) || 0,
     mode: s.mode || "?",
@@ -159,7 +159,7 @@ export async function renderTrendD3(svg, sessions, opts = {}) {
   // One formatter for every dot; toLocaleDateString builds one per call.
   const dotFmt = new Intl.DateTimeFormat();
   dots.append("title")
-    .text((d) => `${dotFmt.format(d.at)}: ${speedText(d.w, unit)}, ${Math.round(d.acc)}% accuracy, ${modeName(d.mode)}`);
+    .text((d) => `${dotFmt.format(d.at)}: ${speedText(d.w, unit)}, ${wholeAccuracy(d.acc)}% accuracy, ${modeName(d.mode)}`);
 
   // X-axis label: range of dates.
   const first = data[0].at;

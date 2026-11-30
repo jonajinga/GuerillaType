@@ -21,6 +21,29 @@ export const KEY_CUSTOM_SAMPLE = NS + "custom-sample";
 export const KEY_META = NS + "meta";
 export const KEY_THEME = NS + "theme";
 export const KEY_DEVICE = NS + "device-id";
+/* The profiles as they were stored when they could not be read
+   (release 245): a damaged value is copied here, whole, before anything
+   is written over it, and the page offers it as a download
+   (damaged-copy.js). KEY_DAMAGED_AT holds when it was kept. */
+export const KEY_DAMAGED = NS + "profiles-damaged";
+export const KEY_DAMAGED_AT = NS + "profiles-damaged-at";
+export function hasDamagedCopy() {
+  try { return !!localStorage.getItem(KEY_DAMAGED); } catch { return false; }
+}
+/* Keep `raw` as the damaged copy. True when it is kept (now or already),
+   false when the browser refused it. */
+export function keepDamaged(raw) {
+  try {
+    if (localStorage.getItem(KEY_DAMAGED) === raw) return true;
+    /* An older damaged copy that was never downloaded is not replaced
+       by a newer one: the first is the person's data, the second most
+       likely the empty profile written after it. */
+    if (localStorage.getItem(KEY_DAMAGED)) return true;
+    localStorage.setItem(KEY_DAMAGED, raw);
+    localStorage.setItem(KEY_DAMAGED_AT, new Date().toISOString());
+    return true;
+  } catch { return false; }
+}
 
 export const SCHEMA_VERSION = 9;
 
@@ -53,9 +76,13 @@ export const KEY_SYNC_DIRTY = NS + "sync-dirty";
 // on every page, because a profile can be deleted while signed out and
 // the account still has to hear about it at the next sign-in.
 export const KEY_SYNC_DELETES = NS + "sync-deletes";
-// When this browser last compared itself with the account, so that not
-// every page load has to ask.
+// When this browser last compared itself with the account. Every page
+// load asks since release 248; coming back to a page asks once the last
+// look is ten seconds old.
 export const KEY_SYNC_AT = NS + "sync-at";
+// The accounts whose profiles this browser has sent once more since
+// release 248 (sync/engine.js, pushOnce): [account id].
+export const KEY_SYNC_PUSHED_248 = NS + "sync-pushed-248";
 // The last manifest this browser read from the account, with the
 // account's revision at that moment: { account, rev, manifest }. Sent
 // back as GET /sync?rev=, so a server with nothing new answers
@@ -280,6 +307,11 @@ export function migrate() {
   const meta = getMeta();
   const from = meta ? meta.version : versionWithoutMarker();
   if (meta && from === SCHEMA_VERSION) return;
+  /* Data a newer build has already moved on: an older page (a tab left
+     open, a cached copy) has nothing to do to it, and must never lower
+     the marker, or the newer build would run its steps again on data
+     that already has them (release 245). */
+  if (meta && Number(from) > SCHEMA_VERSION) return;
   /* A brand-new browser (no marker, no profiles) has nothing to migrate,
      and a visit stores nothing until the first save, which writes the
      marker together with the profiles (profiles.js, persistProfiles). */

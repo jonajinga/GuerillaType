@@ -39,7 +39,10 @@
         Owned for a flag you have, few drawings loaded at first, 44 px
         targets, no sideways scroll. The Cache wearing a flag: the
         picture shows it. With accounts, a codename beside its flag, on
-        one line, and none when the switch is off.
+        one line, and none when the switch is off; the flag on its pole
+        at the picture's left (release 252), left of the disc's box and
+        clear of the rank's patch at every size it shows, 390 and 1440
+        px, light and dark.
 
    Run: node scripts/check-flags.mjs
         BASE_URL=http://127.0.0.1:8765 node scripts/check-flags.mjs
@@ -312,6 +315,57 @@ if (B && built) {
     }
     if (SHOTS) await p.screenshot({ path: join(SHOTS, "flags-cache.png") });
     await ctx.close();
+  }
+  /* The pole stands at the picture's left (release 252; the owner,
+     November 30, 2026: "to the left of the user icon pic not the
+     right"): at every size it shows, its box, flag included, lies left
+     of the disc's, clear of the rank's patch, inside the room the disc
+     takes at its left, at 390 and 1440 px, light and dark. */
+  if (ACC) {
+    for (const theme of ["light", "dark"]) for (const width of [390, 1440]) {
+      const { ctx, p } = await open("/you/cache/", { width, theme, own: ["flag-cc-jp"], worn: ["flag-cc-jp"] });
+      await p.waitForTimeout(400);
+      const got = await p.evaluate(async (me) => {
+        /* The page's own copy of person.js (the build versions its
+           imports), so the flags it knows are the page's. */
+        const url = performance.getEntriesByType("resource").map((e) => e.name).find((u) => /\/assets\/js\/social\/person\.js/.test(u)) || "/assets/js/social/person.js";
+        const person = await import(url);
+        const host = document.createElement("div");
+        host.style.cssText = "position:absolute;left:0;top:0;width:100%;padding:60px 0 20px 0;display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;background:var(--bg-0);z-index:9999";
+        document.body.append(host);
+        const sizes = [24, 28, 32, 40, 48, 64, 96, 120];
+        const discs = sizes.map((px) => {
+          const d = document.createElement("span");
+          d.className = px < 28 ? "disc disc--small" : "disc";
+          d.style.cssText = `display:inline-grid;width:${px}px;height:${px}px`;
+          host.append(d);
+          person.fillDisc(d, me, "m:head:grin:teal", 3);
+          d.style.width = `${px}px`; d.style.height = `${px}px`; d.style.display = "inline-grid";
+          return d;
+        });
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        await new Promise((r) => setTimeout(r, 200));
+        return discs.map((d, i) => {
+          const pole = d.querySelector(":scope > .disc__pole");
+          const shown = !!pole && getComputedStyle(pole).display !== "none";
+          const b = d.getBoundingClientRect();
+          if (!shown) return { px: sizes[i], shown };
+          const r = pole.getBoundingClientRect(), f = pole.querySelector("img").getBoundingClientRect();
+          const patch = d.querySelector(":scope > .disc__patch svg");
+          const q = patch && getComputedStyle(patch.parentElement).display !== "none" ? patch.getBoundingClientRect() : null;
+          const meets = q ? Math.min(r.right, q.right) - Math.max(r.left, q.left) > 0.5 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 0.5 : false;
+          const room = parseFloat(getComputedStyle(d).marginLeft) || 0;
+          return { px: sizes[i], shown, left: r.right <= b.left + 0.5 && f.right <= b.left + 0.5, patch: meets, room: room + 0.5 >= b.left - r.left, gap: Math.round(b.left - r.right) };
+        });
+      }, ME);
+      const where = `${theme}, ${width} px`;
+      const shownAt = got.filter((g) => g.shown).map((g) => g.px);
+      chk(!got[0].shown && shownAt.join() === "28,32,40,48,64,96,120", `the pole (${where}) shows on every picture of 28 px and up, none smaller`, JSON.stringify(got));
+      chk(got.filter((g) => g.shown).every((g) => g.left), `its box and its flag lie left of the picture at every size (${where})`, JSON.stringify(got));
+      chk(got.filter((g) => g.shown).every((g) => !g.patch && g.room), `clear of the rank's patch, inside the room the picture takes at its left (${where})`, JSON.stringify(got));
+      if (SHOTS) await p.screenshot({ path: join(SHOTS, `flags-pole-${width}-${theme}.png`) });
+      await ctx.close();
+    }
   }
   chk(!errors.length, "no page errors", errors.join(" | "));
   await browser.close();

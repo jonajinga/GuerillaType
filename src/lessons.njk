@@ -86,18 +86,19 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
    the line after the list opens the stage of this browser's next lesson
    instead (or the stage an address names, ?stage=s3), and writes each
    stage's progress on its row, with a dot for the stage you are in,
-   before the page is drawn. A search or a filter opens every stage, so
+   before the page is drawn (release 247: the folds are the course, with
+   no path above them). A search or a filter opens every stage, so
    what matches shows (pages/lessons-boot.js), and clearing it puts the
    stages back as they were. The stages' descriptions are in the i box
    (lessons-about, below). #}
 {% set cfg = { key: L.key, one: L.one, many: L.many, search: L.search, placeholder: L.placeholder, filters: L.filters, sorts: L.sorts, total: L.rows.length, page: L.rows.length } %}
 {{ lc.bar(cfg) }}
-<div class="lc-results" data-lc-results>
+<div class="lc-results lc-results--folds" data-lc-results>
 {{ lc.wait(cfg) }}
 <div class="lc-groups" data-lc-groups>
 {%- for g in L.groups %}
-<details class="lessons-stage lc-group" data-lc-group data-stage-fold="{{ g.key }}"{% if loop.first %} open{% endif %}>
-  <summary class="lessons-stage__sum"><span class="lessons-stage__dot" aria-hidden="true"></span><span class="lessons-stage__words"><h2 class="lc-group__title" id="stage-{{ g.key }}">{{ g.label }}</h2><span class="lessons-stage__count" data-stage-value>{{ g.rows.length }} {{ "lesson" if g.rows.length == 1 else "lessons" }}</span></span><span class="lessons-stage__chev" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></summary>
+<details class="lessons-stage lc-group lc-fold" data-lc-group data-stage-fold="{{ g.key }}"{% if loop.first %} open{% endif %}>
+  <summary class="lc-fold__sum"><span class="lc-fold__dot" aria-hidden="true"></span><span class="lc-fold__words"><h2 class="lc-group__title" id="stage-{{ g.key }}">{{ g.label }}</h2><span class="lc-fold__count" data-stage-value>{{ g.rows.length }} {{ "lesson" if g.rows.length == 1 else "lessons" }}</span></span><span class="lc-fold__chev" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></summary>
   <ul class="lib-list lc-list" aria-labelledby="stage-{{ g.key }}">
     {%- for r in g.rows %}
     <li class="lib-item lc-row lc-row--start lesson-row" data-id="{{ r.id }}" data-lesson="{{ r.id }}" data-f-stage="{{ r.stage }}" data-f-text="{{ r.text }}" data-f-level="{{ r.level }}" data-s-difficulty="{{ r.level or 9 }}" data-s-newest="{{ r.added }}">
@@ -149,9 +150,9 @@ if(!nx){g("next-lesson-label").textContent="The course";g("next-lesson-title").t
     STAGES), so nothing the stages said is lost. -#}
 {% infoSheet "lessons-about", "About the lessons", "lessons" %}
 <p class="info-sheet__lede">New to touch typing? <a href="/guide/#new-to-touch-typing">Start with the Field Manual</a>.</p>
-<dl class="lessons-about">
+<dl class="lessons-about lc-about">
   {%- for g in L.groups %}{% if g.desc %}
-  <div class="lessons-about__item"><dt>{{ g.label }}</dt><dd>{{ g.desc }}</dd></div>
+  <div class="lessons-about__item lc-about__item"><dt>{{ g.label }}</dt><dd>{{ g.desc }}</dd></div>
   {%- endif %}{% endfor %}
 </dl>
 {% endinfoSheet %}

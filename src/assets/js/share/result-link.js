@@ -203,7 +203,9 @@ export function buildQuery(ctx) {
   p.set("raw", String(clampInt(result.raw, 0, 600)));
   /* Accuracy as the card shows it, rounded down, so 96.6% is 96 in both. */
   p.set("acc", String(clampInt(shownAccuracy(result.accuracy, false), 0, 100)));
-  p.set("con", String(clampInt(result.consistency, 0, 100)));
+  /* Left out for a run with no consistency (fewer than two finished
+     words); the shared page then says so rather than showing 0%. */
+  if (result.consistency != null && Number.isFinite(Number(result.consistency))) p.set("con", String(clampInt(result.consistency, 0, 100)));
   p.set("dur", String(clampInt((result.ms || 0) / 1000, 0, 3600)));
   p.set("n", String(clampInt(result.chars, 0, 1000000)));
   p.set("err", String(clampInt(result.errors, 0, 1000000)));

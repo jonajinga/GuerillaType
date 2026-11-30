@@ -26,13 +26,17 @@
    - the timing looks like a person: the median gap between keys is not
      under 30 ms, there is no stretch of more than ten gaps under 15 ms,
      and over 50 keys or more the gaps are not all within a few ms of
-     each other (a script replaying keys at a fixed rate).
+     each other (a script replaying keys at a fixed rate), nor all
+     inside a band too narrow for a hand (bot_shape, at timingFlags);
+   - a time board's run leaves standing at least half of the characters
+     it typed right: a run that types a word, erases it and types it
+     again for a minute never moves through the text (`cursor`).
 
    What it does NOT check, because it cannot know: the ticket, the time
    since the ticket, the account's age, and the numbers the browser
    claimed. Those are the Worker's (workers/api/src/lb/routes.ts). */
 
-import { analyseRun, consistency as consistencyOf } from "./metrics.js";
+import { analyseRun, consistency as consistencyOf, DEADLINE_SLACK } from "./metrics.js";
 import { MARK_PAUSE, MARK_END, MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_SKIP } from "../share/codec.js";
 import { boardSpec, RANKED_PREFS } from "./ranked.js";
 import { FLAG_WPM } from "./limits.js";
@@ -49,6 +53,13 @@ export const VERIFY_LIMITS = Object.freeze({
      `evenMinKeys` keys: a metronome, not a hand. */
   evenStdMs: 4,
   evenMinKeys: 50,
+  /* The shape of the gaps (release 246), over at least `evenMinKeys`
+     keys: the 10th percentile of the gaps over the 90th. See
+     timingFlags for the reasoning behind 0.65. */
+  shapeRatio: 0.65,
+  /* A time board's run: the text standing at the end (the cursor) must
+     be at least this share of the characters typed right. */
+  minTimedShare: 0.5,
   /* A time board's engine ends the run on the first frame after the
      bell; a key in that frame is logged. Anything this far past the
      bell was not typed during the run. */
@@ -105,25 +116,50 @@ export function timingFlags(entries) {
   }
   if (longest > L.burstRun) flags.push("bot_burst");
   if (entries.length >= L.evenMinKeys && stdev(gaps) < L.evenStdMs) flags.push("bot_even");
+  /* bot_shape (release 246): gaps too alike for a hand at any speed.
+     A person's gaps between keys spread widely and lean to the right:
+     a common pair of letters comes fast, an awkward reach or a word
+     being read comes slow, and now and then a hesitation runs long.
+     Studies of copy typing put the spread of a typist's gaps at about
+     a third to a half of their mean, at slow and fast speeds alike,
+     and the gaps fit a log-normal curve. For a log-normal curve the
+     10th percentile over the 90th is exp(-2.563 sigma): about 0.36 at
+     a spread of 0.4, and 0.65 only at a spread of 0.17, half or less
+     of what a steady expert shows. A script that adds random jitter to
+     a fixed rate (uniform gaps of 36 to 56 ms, say, which looks like
+     261 wpm) sits near 0.7. The ratio is the same at every speed,
+     since doubling every gap leaves it as it was, so one threshold
+     serves a slow run and a fast one. Below 50 keys a percentile says
+     too little, as for bot_even. */
+  if (gaps.length >= L.evenMinKeys) {
+    const at = (q) => sorted[Math.min(sorted.length - 1, Math.floor(q * (sorted.length - 1)))];
+    const hi = at(0.9);
+    if (hi > 0 && at(0.1) / hi > L.shapeRatio) flags.push("bot_shape");
+  }
   return flags;
 }
 
 /* The per-word speeds the engine's consistency figure is made of
    (typing-engine.js onChar, perWordWpm), for a run typed with ranked
    settings: free typing, nothing folded or skipped. A word is scored on
-   the correct space that ends it, as its letters over the time since the
-   previous correct space; the last word of a text has no space after it
-   and is never scored. analyseRun's word bursts are a different figure
-   (they count the space and rewind the clock on a correction), which is
-   why this short walk exists rather than reusing them. */
-function engineWordWpm(entries, text) {
+   the correct space that ends it, as its letters and that space over the
+   time since the previous correct space (release 241: the word strip's
+   figure, analyseRun closeWord); the last word of a text has no space
+   after it and is never scored, and a word timed at 0 ms is left out.
+   A backspace back over a word's space takes its score off and puts its
+   clock back, so a word fixed after a backspace counts once, as in the
+   engine (typing-engine.js _reopenWords). Keys after a time board's
+   bell are not counted, as the engine refuses them. */
+export function engineWordWpm(entries, text, deadline = 0) {
   const arr = Array.from(text);
   const out = [];
+  const marks = [];
   let cursor = 0, t = 0, wordStart = 0;
   for (const [op, d] of entries) {
     t += d;
     if (op === MARK_PAUSE) continue;
     if (op === MARK_END) break;
+    if (deadline && t > deadline + DEADLINE_SLACK) continue;
     if (op === MARK_BACKSPACE || op === MARK_WORD_BACKSPACE) {
       let steps = 1;
       if (op === MARK_WORD_BACKSPACE) {
@@ -134,6 +170,11 @@ function engineWordWpm(entries, text) {
         if (steps === 0) steps = 1;
       }
       cursor = Math.max(0, cursor - steps);
+      while (marks.length && marks[marks.length - 1].end >= cursor) {
+        const m = marks.pop();
+        if (m.scored) out.pop();
+        wordStart = m.t0;
+      }
       continue;
     }
     const expected = arr[cursor];
@@ -142,8 +183,10 @@ function engineWordWpm(entries, text) {
       let n = 0;
       for (let i = cursor - 1; i >= 0 && arr[i] !== " "; i--) n++;
       const wordMs = t - wordStart;
-      const wpm = (n / 5) / (wordMs / 60000 || 1);
-      if (wpm > 0 && wpm < 400) out.push(wpm);
+      const wpm = wordMs > 0 ? ((n + 1) / 5) / (wordMs / 60000) : 0;
+      const scored = n > 0 && wordMs > 0 && wpm < 400;
+      if (scored) out.push(wpm);
+      marks.push({ end: cursor, t0: wordStart, scored });
       wordStart = t;
     }
     cursor++;
@@ -195,7 +238,9 @@ export function verifyRun({ target, log, board } = {}) {
 
   const timed = spec.mode === "time";
   const durationMs = spec.duration * 1000;
-  const a = analyseRun(entries, text, { prefs: RANKED_PREFS, ms: timed ? durationMs : 0 });
+  /* A time board's run ends on its bell, as the engine ends it: keys
+     after it are not counted and the time is the duration. */
+  const a = analyseRun(entries, text, { prefs: RANKED_PREFS, ms: timed ? durationMs : 0, deadline: timed ? durationMs : 0 });
 
   if (timed) {
     if (a.lastKeyAt > durationMs + L.overtimeMs) flags.push("overtime");
@@ -213,15 +258,20 @@ export function verifyRun({ target, log, board } = {}) {
   if (a.accuracy < L.minAcc) flags.push("accuracy");
   if (a.wpm > L.maxWpm) flags.push("speed");
   flags.push(...timingFlags(entries));
+  /* A time board's run must move through its text (release 246). */
+  if (timed && !(a.cursor > 0 && a.cursor >= L.minTimedShare * a.correctKeys)) flags.push("cursor");
 
   return {
     wpm: a.wpm,
     raw: a.raw,
     acc: a.accuracy,
-    consistency: consistencyOf(engineWordWpm(entries, text)),
+    /* null with fewer than two finished words. */
+    consistency: consistencyOf(engineWordWpm(entries, text, timed ? durationMs : 0)),
     ms: a.ms,
     chars: a.totalKeys,
-    correctChars: a.correctKeys,
+    /* The characters that stand credited at the end, what speed counts
+       (release 241; before, every correct keystroke). */
+    correctChars: a.netChars,
     cursor: a.cursor,
     lastKeyAt: a.lastKeyAt,
     flags,

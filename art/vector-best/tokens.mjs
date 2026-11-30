@@ -41,6 +41,7 @@ export const SINGLES = {
   "flat-paper": ["#FFFFFF", "#111111"],
   shaft: ["rgba(255,246,220,.55)", "rgba(255,232,170,.13)"],   // window light
   glow: ["rgba(255,214,110,.30)", "rgba(255,200,90,.34)"],     // lamp and fire light
+  steam: ["rgba(255,255,255,.8)", "rgba(226,230,236,.62)"],     // a hot drink's steam
   shadow: ["rgba(40,28,12,.22)", "rgba(0,0,0,.42)"],           // contact shadows
   star: ["rgba(255,255,255,0)", "rgba(255,248,226,.9)"],       // stars: only at night
   sun: ["#FFF6D8", "#F2EBD3"],                                 // the sun, or the moon in dark

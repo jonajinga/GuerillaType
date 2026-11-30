@@ -22,12 +22,24 @@ html[data-panel-open]{overflow:hidden}
 html[data-panel-gutter]{scrollbar-gutter:stable}
 html[data-panel-open] body > :not(dialog, .backdrop, #toast, [data-tippy-root]){visibility:hidden}
 
+/* The bar's fill and hairline span the window; its title and Close sit
+   on the page column's edges (the owner, November 30, 2026: at 2000 px
+   they were at the window's edges, far outside the page). The inner row
+   is the column itself, as wide as .site-main below it and centered the
+   same way, and both the bar and the box that scrolls keep room for a
+   scrollbar on the right (none on a phone), so the two are centered in
+   the same width whether or not the page scrolls. */
 .gt-panel__bar{
   flex:none;
-  display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);
-  padding:max(var(--space-2), env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right)) var(--space-2) max(var(--gutter), env(safe-area-inset-left));
+  padding:max(var(--space-2), env(safe-area-inset-top)) 0 var(--space-2);
+  overflow:hidden;scrollbar-gutter:stable;
   background:var(--bg-0);
   border-bottom:1px solid var(--rule-soft);
+}
+.gt-panel__bar-in{
+  display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);
+  width:100%;max-width:var(--max-width);margin-inline:auto;
+  padding:0 max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left));
 }
 .gt-panel__title{
   margin:0;
@@ -56,7 +68,7 @@ html[data-panel-open] body > :not(dialog, .backdrop, #toast, [data-tippy-root]){
 .gt-panel__scroll{
   --header-h:0px;
   flex:1;min-height:0;
-  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;
   -webkit-overflow-scrolling:touch;
   scroll-padding-top:4.75rem;
   padding-bottom:env(safe-area-inset-bottom);

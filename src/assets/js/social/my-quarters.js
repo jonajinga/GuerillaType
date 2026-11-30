@@ -3,14 +3,15 @@
    the gear, and where things stand in preferences.quarters. Without
    accounts that is all of it, on this device and backed up with the
    profile; with accounts both reach your other devices with the profile
-   (sync/merge.js: the depot record as a union, a preference with its
-   time). Like your picture, neither is a setting: Reset leaves them
+   (sync/merge.js: the depot record as a union; where things stand
+   place by place and step by step, each with its own time, mergeDeep,
+   since release 248). Like your picture, neither is a setting: Reset leaves them
    (profiles.js KEEP_ON_RESET). */
 
 import { getActive, updateActive } from "../profiles.js";
-import { build, buyThing, setPlace, buyLook, setKind, setStyle } from "../engine/quarters.js";
+import { build, buyThing, setPlace, buyLook, setKind, setStyle, buyFrame, setArt } from "../engine/quarters.js";
 import { myLedger } from "./my-outfit.js";
-import { ownedIds, itemById } from "../engine/depot.js";
+import { ownedIds, itemById, countryWorn } from "../engine/depot.js";
 
 /* The keyboards the profile owns, from the Depot's own items: one
    purchase covers wearing it in the picture and placing it on the desk. */
@@ -55,7 +56,7 @@ export function buyQuartersThing(id, now = new Date()) {
 export function placeThing(place, id) {
   const p = getActive();
   if (!p) return false;
-  const next = setPlace(p, place, id, myKeyboards(p));
+  const next = setPlace(p, place, id, myKeyboards(p), countryWorn(p));
   if (!next) return false;
   const saved = updateActive((q) => { q.preferences = { ...(q.preferences || {}), quarters: next }; return q; });
   if (saved) announce();
@@ -87,3 +88,22 @@ const savePrefsQ = (next) => {
 };
 export const chooseKind = (id) => { const p = getActive(); return !!p && savePrefsQ(setKind(p, id)); };
 export const chooseStyle = (step, id) => { const p = getActive(); return !!p && savePrefsQ(setStyle(p, step, id)); };
+
+/* The Art place (release 253): buy a frame ({ ok, reason, balance,
+   price }, asking twice buys once), or change the pieces, the frame or
+   how often the art changes (`isPiece` from engine/quarters-art.js, so
+   only the site's pictures are kept). */
+export function buyQuartersFrame(id, now = new Date()) {
+  const balance = balanceNow();
+  let out = { ok: false, reason: "unknown" };
+  const saved = updateActive((p) => {
+    const r = buyFrame(p, id, balance, now);
+    out = r;
+    if (r.ok && r.reason !== "owned") p.depot = r.profile.depot;
+    return p;
+  });
+  if (!saved && out.ok && out.reason !== "owned") return { ok: false, reason: "not-saved" };
+  if (out.ok) announce();
+  return { ok: out.ok, reason: out.reason, balance: out.balance, price: out.price };
+}
+export const chooseArt = (patch, isPiece = null) => { const p = getActive(); return !!p && savePrefsQ(setArt(p, patch, isPiece)); };

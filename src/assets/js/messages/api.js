@@ -47,7 +47,7 @@ async function call(method, path, body, { anonymous = false } = {}) {
   }
   let out = null;
   try { out = await res.json(); } catch {}
-  if (!res.ok) throw new MessageError(res.status, (out && out.error) || `http_${res.status}`, (out && out.message) || "Something went wrong. Try again.");
+  if (!res.ok) throw new MessageError(res.status, (out && out.error) || `http_${res.status}`, (out && out.message) || "The server did not answer as expected, so that did not go through. Try again in a minute.");
   /* An answer that is not the service's JSON is not the service. */
   if (!out || typeof out !== "object") throw new MessageError(0, "network_error", "The message service could not be reached. Check your connection and try again.");
   return out;
@@ -118,6 +118,10 @@ export const whoAmI = () => call("GET", "/auth/me");
 /* Release 77: the archive, and the count of threads new to the owner. */
 export const deskArchive = (id, on) => call(on ? "POST" : "DELETE", `/desk/messages/${encodeURIComponent(id)}/archive`, {});
 export const deskCount = () => call("GET", "/desk/count");
+/* Runs to review (release 246, workers/api/src/lb/review.ts). */
+export const deskReview = () => call("GET", "/desk/review");
+export const deskReviewProof = (id) => call("GET", `/desk/review/${encodeURIComponent(id)}/proof`);
+export const deskReviewDecide = (id, clear) => call("POST", `/desk/review/${encodeURIComponent(id)}`, { clear });
 /* The desk's Insights (release 109): counts, and the newest handles. */
 export const deskInsights = (days = 30) => call("GET", `/desk/insights?days=${encodeURIComponent(days)}`);
 /* The desk's Planner (release 126): a draft post a day, with the owner's

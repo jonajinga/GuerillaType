@@ -115,14 +115,16 @@ function tag(kind) {
 
 function paint(data) {
   const s = data.summary || {};
-  /* The rank before the codename, and its patch on the picture, when
-     the account service knows it (rankNo; plans/guerrilla-theme.md). */
+  /* The rank before the codename, when the account service knows it
+     (rankNo; plans/guerrilla-theme.md). */
   const rank = rankByNo(data.rankNo);
   document.title = `${rank ? `${rank.name} ` : ""}${data.handle} | GuerillaType`;
   setCodename($("u-handle"), data.handle, data.rankNo);
   /* The picture comes with a public profile (release 38, A10); a
      Worker from before release 38 sends none, and the letter shows. */
-  fillDisc($("u-disc"), data.handle, data.pic, data.rankNo);
+  /* The rank and its insignia are in the heading, so the picture has no
+     patch (release 252: one insignia per person). */
+  fillDisc($("u-disc"), data.handle, data.pic, data.rankNo, undefined, { patch: false });
 
   const since = longDate(data.since), updated = longDate(data.updatedAt);
   $("u-since").textContent = since ? `Since ${since}` : "";
@@ -197,10 +199,44 @@ async function paintQuarters(s, data, sh) {
   $("u-shelf").hidden = true;
   sec.hidden = true;
   if (!q) return;
-  const { publicRoom } = await import("../quarters/public-room.js");
-  const room = publicRoom(q, { achievements: num(s.achievements, 0, 10000) ?? 0, pic: data.pic || "", handle: data.handle });
+  const { publicRoom, publicOutside } = await import("../quarters/public-room.js");
+  /* Drawn at the column's width (the part itself is still hidden here). */
+  const w = Math.round(sec.parentElement.getBoundingClientRect().width) || 320;
+  /* The Art place (release 253): the piece up at this visit, in its
+     frame. The pictures' list loads only when the part has art, and an
+     account service older than the Art place sends none: no painting. */
+  let art = null;
+  const raw = q.places && typeof q.places === "object" ? q.places.art : null;
+  if (raw && typeof raw === "object" && Array.isArray(raw.pieces) && raw.pieces.length) {
+    try {
+      const A = await import("../engine/quarters-art.js");
+      const { frameById } = await import("../engine/quarters.js");
+      const clean = A.cleanArt(raw), piece = A.pieceNow(clean, new Date());
+      if (piece) art = { piece, href: A.pieceThumb(piece), frame: clean.frame, label: `${A.pieceLabel(piece)}, in the ${frameById(clean.frame).name.replace(/^./, (c) => c.toLowerCase())}` };
+    } catch { art = null; }
+  }
+  const room = publicRoom(q, { achievements: num(s.achievements, 0, 10000) ?? 0, pic: data.pic || "", handle: data.handle, w: Math.max(320, w), art });
   if (!room) return;
   $("u-quarters-art").innerHTML = room.svg;
+  /* Outside first (release 234), with the door to press; Go inside and
+     Go outside swap the two, the focus staying on the button. */
+  const out = publicOutside(q, { pic: data.pic || "", handle: data.handle });
+  const fig = $("u-quarters-art").closest("figure"), toggle = $("u-quarters-toggle");
+  if (out) {
+    const d = out.door;
+    $("u-quarters-out").innerHTML = out.svg + (d ? `<span class="u-qdoor" style="--x:${d.x}%;--y:${d.y}%;--w:${d.w}%;--h:${d.h}%" data-u-quarters-door aria-hidden="true"></span>` : "");
+    setQuartersView(fig, "outside");
+    toggle.hidden = false;
+    if (!fig.dataset.wired) {
+      fig.dataset.wired = "1";
+      toggle.addEventListener("click", () => setQuartersView(fig, fig.dataset.view === "outside" ? "inside" : "outside"));
+      fig.addEventListener("click", (e) => { if (e.target.closest("[data-u-quarters-door]")) setQuartersView(fig, "inside"); });
+    }
+  } else {
+    $("u-quarters-out").innerHTML = "";
+    setQuartersView(fig, "inside");
+    toggle.hidden = true;
+  }
   const since = longDate(q.since);
   $("u-quarters-step").textContent = since ? `${room.name}, since ${since}` : room.name;
   sec.hidden = false;
@@ -223,6 +259,17 @@ async function paintQuarters(s, data, sh) {
     $("u-shelf-rows").innerHTML = rows.join("");
     $("u-shelf").hidden = !rows.length;
   }
+}
+
+/* The quarters' two views: one shown, the other hidden from sight and
+   from a screen reader; a quiet crossfade between them (CSS), at once
+   with less motion asked for. */
+function setQuartersView(fig, v) {
+  fig.dataset.view = v;
+  const toggle = $("u-quarters-toggle");
+  if (toggle) toggle.textContent = v === "outside" ? "Go inside" : "Go outside";
+  $("u-quarters-out").setAttribute("aria-hidden", v === "outside" ? "false" : "true");
+  $("u-quarters-art").setAttribute("aria-hidden", v === "inside" ? "false" : "true");
 }
 
 /* The season's rating and tier (release 37): present only when the owner

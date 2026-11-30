@@ -4,15 +4,17 @@ import { rankedText } from "../../../src/assets/js/engine/ranked.js";
 import {
   RATING_TEXTS, TIERS, isRatedBoard, nextTier, ratingOf, runPoints, seasonOf, textKey, tierOf,
 } from "../../../src/assets/js/engine/rating.js";
-import { anonHeaders, call, claimFor, clearAll, honestSubmission, pack, signIn, typeRun } from "./social-helpers.js";
+import { anonHeaders, call, claimFor, clearAll, honestSubmission, pack, signIn, ticketFor, typeRun } from "./social-helpers.js";
 
 beforeEach(clearAll);
 
 const submit = (h: Record<string, string>, body: unknown) => call("POST", "/lb/submit", h, body);
 const QUOTE = "q-anthony-failure";
-const quoteRun = (seed = 7, gap?: () => number) => {
+/* A quote's run takes a ticket since release 246. */
+const quoteRun = async (userId: string, seed = 7, gap?: () => number) => {
+  const t = await ticketFor(userId, QUOTE);
   const log = typeRun(rankedText(QUOTE, 0), QUOTE, { seed, ...(gap ? { gap } : {}) });
-  return { board: QUOTE, log: pack(log), claimed: claimFor(log, QUOTE, 0) };
+  return { ticket: t.ticket, board: QUOTE, log: pack(log), claimed: claimFor(log, QUOTE, 0) };
 };
 
 /* Rows straight into the tables, for tests about the board's order. */
@@ -67,7 +69,7 @@ describe("engine/rating.js", () => {
 describe("the rating from submitted runs", () => {
   it("counts an accepted quote run, from the Worker's own numbers", async () => {
     const { u, h } = await signIn();
-    const res = await (await submit(h, quoteRun())).json<any>();
+    const res = await (await submit(h, await quoteRun(u.id))).json<any>();
     expect(res.accepted).toBe(true);
     expect(res.rating.season).toBe(seasonOf(Date.now()));
     expect(res.rating.runPoints).toBe(runPoints(res.computed));
@@ -86,8 +88,8 @@ describe("the rating from submitted runs", () => {
 
   it("keeps the best run on each text, and one text once whichever board it was typed on", async () => {
     const { u, h } = await signIn();
-    const fast = await (await submit(h, quoteRun(7))).json<any>();
-    const slow = await (await submit(h, quoteRun(9, () => 400))).json<any>();
+    const fast = await (await submit(h, await quoteRun(u.id, 7))).json<any>();
+    const slow = await (await submit(h, await quoteRun(u.id, 9, () => 300 + Math.floor(Math.random() * 300)))).json<any>();
     expect(slow.accepted).toBe(true);
     expect(slow.rating.improved).toBe(false);
     expect(slow.rating.points).toBe(fast.rating.points);
@@ -120,8 +122,8 @@ describe("the rating from submitted runs", () => {
   });
 
   it("does not rate a refused run", async () => {
-    const { h } = await signIn();
-    const body = quoteRun();
+    const { u, h } = await signIn();
+    const body = await quoteRun(u.id);
     const res = await (await submit(h, { ...body, claimed: { ...body.claimed, wpm: body.claimed.wpm + 20 } })).json<any>();
     expect(res.accepted).toBe(false);
     expect(res.rating).toBeUndefined();
@@ -131,7 +133,7 @@ describe("the rating from submitted runs", () => {
 
   it("goes with the runs when the person removes their entries, and with the account", async () => {
     const a = await signIn();
-    await submit(a.h, quoteRun());
+    await submit(a.h, await quoteRun(a.u.id));
     await turnOn(a.h);
     const r = await call("DELETE", "/lb/me", a.h);
     expect(r.status).toBe(200);
@@ -140,7 +142,7 @@ describe("the rating from submitted runs", () => {
       expect(n.n).toBe(0);
     }
     const b = await signIn();
-    await submit(b.h, quoteRun());
+    await submit(b.h, await quoteRun(b.u.id, 11));
     await call("PUT", "/rating/public", b.h, { on: false });
     await env.DB.prepare(`DELETE FROM users WHERE id = ?`).bind(b.u.id).run();
     for (const t of ["rating_texts", "ratings", "rating_public", "opt_outs"]) {
@@ -153,7 +155,7 @@ describe("the rating from submitted runs", () => {
 describe("the switch on Your public page (Q10)", () => {
   it("is on by default, and nobody sees the rating once it is off", async () => {
     const { u, h } = await signIn();
-    await submit(h, quoteRun());
+    await submit(h, await quoteRun(u.id));
     // On from the start (the owner, 23 November 2026).
     expect((await (await call("GET", "/rating/me", h)).json<any>()).public).toBe(true);
     await call("PUT", "/rating/public", h, { on: false });
@@ -175,7 +177,7 @@ describe("the switch on Your public page (Q10)", () => {
 
   it("puts the rating on the public profile only while it is on", async () => {
     const { u, h } = await signIn();
-    await submit(h, quoteRun());
+    await submit(h, await quoteRun(u.id));
     const put = await call("PUT", "/me/public", h, { profileId: "11111111-2222-4333-8444-555555555555", summary: {} });
     expect(put.status).toBeLessThan(300);
     await call("PUT", "/rating/public", h, { on: false });

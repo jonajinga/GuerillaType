@@ -18,6 +18,7 @@ import { getActive } from "../profiles.js";
 import { workTotals } from "../engine/work-stats.js";
 import { speedUnit, speedValue, toUnit, unitDecimals } from "../util/speed-unit.js";
 import { barChart } from "../stats/line-chart.js";
+import { wholeAccuracy } from "../util/number-look.js";
 
 const esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const count = (n, one, many) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
@@ -52,7 +53,7 @@ export function mountWorkTyping(host, opts = {}) {
   const cards = host.querySelector("[data-wt-cards]");
   if (cards) {
     cards.innerHTML = card("Average speed", speedValue(t.wpm, unit), `Best ${speedValue(t.best, unit)} ${unit}`, unit)
-      + card("Accuracy", `${Math.round(t.acc)}%`, count(t.errors, "mistake", "mistakes"))
+      + card("Accuracy", `${wholeAccuracy(t.acc)}%`, count(t.errors, "mistake", "mistakes"))
       + card("Time typed", timeWords(t.ms), count(t.runs, "run", "runs"))
       + share;
   }
@@ -80,7 +81,7 @@ export function mountWorkTyping(host, opts = {}) {
     const head = noun.charAt(0).toUpperCase() + noun.slice(1);
     const th = chart.querySelector("[data-wt-col]");
     if (th) th.textContent = head;
-    chart.querySelector("tbody").innerHTML = chs.map((c) => `<tr><th scope="row">${c.ch + 1}</th><td>${esc(count(c.runs, "run", "runs"))}</td><td>${esc(speedValue(c.wpm, unit))} ${esc(unit)}</td><td>${Math.round(c.acc)}%</td></tr>`).join("");
+    chart.querySelector("tbody").innerHTML = chs.map((c) => `<tr><th scope="row">${c.ch + 1}</th><td>${esc(count(c.runs, "run", "runs"))}</td><td>${esc(speedValue(c.wpm, unit))} ${esc(unit)}</td><td>${wholeAccuracy(c.acc)}%</td></tr>`).join("");
     const note = chart.querySelector("[data-wt-note]");
     if (note) note.textContent = `Fastest in ${noun} ${fastest.ch + 1}.`;
   } else if (chart) {

@@ -427,7 +427,8 @@ const MUST = [
   ["/guide/", "Share without my name", "on"],
   ["/privacy/", "That is everything the site puts before the #."],
   ["/privacy/", "It never carries the text you typed, the title of one of your texts, or your keystrokes."],
-  ["/privacy/", "every whole number of wpm up to 200, one card for anything faster"],
+  /* Release 244: one card for each kind of text and each mode since release 218. */
+  ["/privacy/", "None of them shows a speed: a shared run's speed travels only in the link's words, its title and description."],
   ["/privacy/", "Browsers never send that part to this site"],
   ["/privacy/", "The fragment travels with the link, though, so it reaches whoever you send the link to, and whatever service carries it on the way."],
   ["/privacy/", "A share link is public."],

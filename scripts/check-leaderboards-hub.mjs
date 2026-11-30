@@ -23,6 +23,12 @@
         address; an old address opens its board; one line each at 360,
         390 and 1440 px, 44 px targets, no sideways scroll; Games and
         Endless lead to their pages; the service unreachable says so.
+     F. (release 250) The owner's board, one row of their own, at 390
+        and 1440 px: Play, Filters, Pin, More, the pop-up buttons, the
+        switch and the white space never open the run, and nothing in a
+        row is a layer stretched over the page; a press on the row opens
+        it, with its exact stored speed in the person's unit; the flag,
+        on its pole or after the codename, never meets "(you)".
    HUB_SHOTS=<dir> also saves the page at 390 and 1440 px, dark.
 
    Usage: node scripts/check-leaderboards-hub.mjs
@@ -244,7 +250,8 @@ if (B && built && API) {
     await p.waitForFunction(() => /words-100-pl/.test(location.search), null, { timeout: 8000 }).catch(() => {});
     chk((await texts(p)).search === "?board=words-100-pl", "the length and the word list too", (await texts(p)).search);
     await p.click('#lb-win-seg [data-win="all"]');
-    await p.waitForFunction(() => /period=all/.test(location.search), null, { timeout: 8000 }).catch(() => {});
+    /* The address changes before the board's answer clears the reset. */
+    await p.waitForFunction(() => /period=all/.test(location.search) && !document.getElementById("lb-reset").textContent, null, { timeout: 8000 }).catch(() => {});
     chk(/period=all/.test((await texts(p)).search) && (await texts(p)).reset === "", "All time has no reset", JSON.stringify(await texts(p)));
     await p.selectOption("#lb-kind", "daily");
     await p.waitForFunction(() => /daily/.test(location.search) && /^Resets in/.test(document.getElementById("lb-reset").textContent), null, { timeout: 8000 }).catch(() => {});
@@ -280,10 +287,12 @@ if (B && built && API) {
       const targets = [...document.querySelectorAll(".pop, .seg__opt, .lb__gap-btn, .lb__play, .lb__filters-open")].filter((e) => e.getClientRects().length).map((e) => Math.round(e.getBoundingClientRect().height));
       const names = [...document.querySelectorAll(".lb__open")].every(one);
       return { bars, rowMax: Math.max(...rows), rowMin: Math.min(...rows), targets: Math.min(...targets), names, wide: document.documentElement.scrollWidth - innerWidth,
-        acc: getComputedStyle(document.querySelector(".lb__table td.lb__acc")).display, rk: getComputedStyle(document.querySelector(".lb__rk")).display };
+        acc: getComputedStyle(document.querySelector(".lb__table td.lb__acc")).display, rk: (() => { const k = document.querySelector(".lb__rk"), cs = getComputedStyle(k), r = k.getBoundingClientRect(); return { display: cs.display, hidden: cs.position === "absolute" && r.width <= 1 && r.height <= 1, text: k.textContent }; })() };
     });
     chk(m.bars.every((h) => h <= 60) && m.rowMax <= 60 && m.targets >= 44 && m.names && m.wide <= 0, `at ${width} px: each line of controls and each row on one line, 44 px targets, no sideways scroll`, JSON.stringify(m));
-    chk(width < 400 ? m.acc === "none" && m.rk === "none" : m.acc !== "none" && m.rk !== "none", width < 400 ? "below 400 px accuracy and the rank title leave the row" : "above 400 px the row has them");
+    /* The rank's name leaves only the eye (release 252): a screen reader
+       still hears it, since the patch on the picture says nothing. */
+    chk(width < 400 ? m.acc === "none" && m.rk.display !== "none" && m.rk.hidden && !!m.rk.text : m.acc !== "none" && m.rk.display !== "none" && !m.rk.hidden, width < 400 ? "below 400 px accuracy leaves the row, and the rank title is hidden from the eye only" : "above 400 px the row has them", JSON.stringify(m.rk));
     await ctx.close();
   }
   {
@@ -292,6 +301,183 @@ if (B && built && API) {
     const said = await p.evaluate(() => document.getElementById("lb-status").textContent);
     chk(said === "The boards could not be reached. Check the connection and try again.", "without the service, one line says so", said);
     await ctx.close();
+  }
+  /* F. Only the row opens a run (release 250; the owner, November 30,
+     2026, on an iPhone: "Just about every button on this page opens the
+     user's run there instead of doing what they say. Also clicking in
+     the open white space also opens the user's run."). The row's
+     button carried a layer stretched over the row by the row's
+     position: relative, which Safari does not honor on a table row, so
+     the layer covered the page. Chromium honors it, so the layer itself
+     is held absent here, and each control and the white space are
+     pressed where a finger would press them. The board is the owner's:
+     one entry, their own, at 83.84 wpm, with a flag. */
+  console.log("\n## F. Only the row opens a run, its exact speed, and the flag beside (you)");
+  {
+    const ME = "CrimsonCypress834";
+    const own = () => ({ rank: 1, handle: ME, wpm: 83.84, acc: 97.5, consistency: 80, at: new Date(now).toISOString(), layout: "qwerty", rankNo: 3, public: false, pic: null, proof: null });
+    async function openOwn({ width, unit = "wpm", noPole = false }) {
+      const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, serviceWorkers: "block" });
+      /* Without the pole (a picture under 28 px, or a browser without
+         :has), the flag after the codename shows: it too keeps its room. */
+      if (noPole) await ctx.addInitScript(() => { document.addEventListener("DOMContentLoaded", () => { const s = document.createElement("style"); s.textContent = ".disc__pole{display:none!important}"; document.head.append(s); }); });
+      const p = await ctx.newPage();
+      p.on("pageerror", (e) => errors.push(`F ${width}: ${String(e).slice(0, 200)}`));
+      await p.route(`${API}/**`, async (r) => {
+        const req = r.request();
+        if (req.method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors });
+        const u = new URL(req.url());
+        const j = (o, st = 200) => r.fulfill({ status: st, contentType: "application/json", headers: cors, body: JSON.stringify(o) });
+        if (u.pathname === "/auth/me") return j({ user: { id: "u-1", handle: ME }, expiresAt: new Date(Date.now() + 864e5).toISOString() });
+        if (u.pathname.startsWith("/lb/")) {
+          const period = u.searchParams.get("period") || "2026-W48";
+          return j({ board: decodeURIComponent(u.pathname.slice(4)), period, layout: null, entries: [own()], total: 1, version: 1, now: new Date(now).toISOString(),
+            ...(period === "all" ? {} : { resetsAt: new Date(now + 6 * 864e5 + 14 * 3600e3).toISOString() }), me: own() });
+        }
+        return j({ error: "not_found" }, 404);
+      });
+      await p.goto(`${B}/privacy/`, { waitUntil: "load" });
+      await p.evaluate((me) => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u-1", handle: me }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })), ME);
+      await p.evaluate(async (unit) => {
+        const m = await import("/assets/js/profiles.js");
+        m.updateActive((x) => {
+          x.preferences = { ...(x.preferences || {}), outfit: ["flag-cc-us"], speedUnit: unit };
+          x.depot = { bought: { "flag-cc-us": { at: new Date(Date.now() - 864e5).toISOString(), price: 50 } }, banked: {}, drops: {} };
+          return x;
+        });
+      }, unit);
+      await p.goto(`${B}/leaderboards/`, { waitUntil: "load" });
+      await p.waitForSelector("#lb-rows tr.lb__row", { timeout: 10000 }).catch(() => {});
+      await p.waitForFunction(() => !document.getElementById("lb-play").hidden, null, { timeout: 8000 }).catch(() => {});
+      await p.waitForTimeout(700); /* the flag's pairing runs a frame, then 400 ms, after the row */
+      return { ctx, p };
+    }
+    const sheetOpen = (p) => p.evaluate(() => !!document.querySelector("#lb-entry[open]"));
+    const centre = (p, sel) => p.evaluate((s) => {
+      const e = document.querySelector(s);
+      if (!e || !e.getClientRects().length) return null;
+      e.scrollIntoView({ block: "center" });
+      const r = e.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }, sel);
+    /* What a finger at the middle of a control lands on: the control
+       itself, never the row or anything stretched from it. */
+    const lands = (p, sel) => p.evaluate((s) => {
+      const e = document.querySelector(s);
+      if (!e || !e.getClientRects().length) return "absent";
+      e.scrollIntoView({ block: "center" });
+      const r = e.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return hit && (hit === e || e.contains(hit) || hit.contains(e)) && !hit.closest("#lb-rows") ? "ok" : (hit ? `${hit.tagName}.${hit.className}` : "nothing");
+    }, sel);
+    for (const width of [390, 1440]) {
+      for (const noPole of [false, true]) {
+        const unit = width === 390 && noPole ? "cpm" : "wpm";
+        const { ctx, p } = await openOwn({ width, unit, noPole });
+        const where = `at ${width} px${noPole ? ", the flag after the codename" : ", the flag on its pole"}`;
+        const base = await p.evaluate(() => ({
+          rows: document.querySelectorAll("#lb-rows tr.lb__row").length, mine: !!document.querySelector("#lb-rows tr.is-me .lb__you"),
+          summary: document.getElementById("lb-summary").textContent.trim(), wpm: (document.querySelector("#lb-rows tr.is-me .lb__wpm") || {}).textContent,
+          layer: [...document.querySelectorAll("#lb-rows *")].some((n) => ["::before", "::after"].some((ps) => { const c = getComputedStyle(n, ps); return c.content !== "none" && c.content !== "normal" && c.position === "absolute" && !n.closest(".lb__disc"); })),
+        }));
+        chk(base.rows === 1 && base.mine && base.summary === "1 person", `${where}: the owner's board, one row, their own`, JSON.stringify(base));
+        chk(!base.layer, `${where}: nothing in a row is stretched over the page by a positioned layer`);
+        if (width === 390 && !noPole) chk(base.wpm === "83.8", "the row keeps one decimal", base.wpm);
+        /* Each control lands on itself. */
+        const controls = ["#lb-play", "#lb-filters-open", "#lb-pin", "#lb-more-open", "#lb-kind", "#lb-test", "#lb-lang", '#lb-win-seg [data-win="all"]', '#lb-win-seg [data-win="week"]'];
+        const landed = {};
+        for (const sel of controls) landed[sel] = await lands(p, sel);
+        const missed = Object.entries(landed).filter(([s, v]) => v !== "ok" && !(v === "absent" && s === "#lb-pin"));
+        chk(!missed.length, `${where}: a press on Play, Filters, Pin, More, each pop-up button and This week | All time lands on it, not on the row`, JSON.stringify(landed));
+        /* Pressed, each does its own job, and none opens the run. */
+        const did = {};
+        for (const [sel, sheet] of [["#lb-filters-open", "#lb-filters"], ["#lb-more-open", "#lb-more"]]) {
+          const c = await centre(p, sel);
+          if (!c) { did[sel] = "absent"; continue; }
+          await p.mouse.click(c.x, c.y);
+          await p.waitForTimeout(250);
+          did[sel] = { own: await p.evaluate((s) => !!document.querySelector(`${s}[open]`), sheet), run: await sheetOpen(p) };
+          await p.keyboard.press("Escape");
+          await p.waitForTimeout(250);
+        }
+        for (const sel of ["#lb-pin", "#lb-kind", '#lb-win-seg [data-win="all"]']) {
+          const c = await centre(p, sel);
+          if (!c) { did[sel] = "absent"; continue; }
+          await p.mouse.click(c.x, c.y);
+          await p.waitForTimeout(300);
+          did[sel] = { run: await sheetOpen(p) };
+          await p.keyboard.press("Escape");
+          if (await sheetOpen(p)) await p.evaluate(() => document.getElementById("lb-entry").close());
+        }
+        await p.waitForFunction(() => /period=all/.test(location.search), null, { timeout: 5000 }).catch(() => {});
+        did.period = /period=all/.test(await p.evaluate(() => location.search));
+        await p.click('#lb-win-seg [data-win="week"]').catch(() => {});
+        await p.waitForSelector("#lb-rows tr.lb__row", { timeout: 8000 }).catch(() => {});
+        await p.waitForTimeout(300);
+        chk(did["#lb-filters-open"].own && !did["#lb-filters-open"].run && did["#lb-more-open"].own && !did["#lb-more-open"].run
+          && Object.values(did).every((v) => v === true || v === "absent" || !v.run) && did.period,
+          `${where}: Filters and More open their own sheets, All time changes the period, and Pin, the pop-up button and the switch open no run`, JSON.stringify(did));
+        /* White space: beside the pop-up buttons, between the board and
+           Play, beside Play, and under the foot. */
+        const blanks = await p.evaluate(() => {
+          window.scrollTo(0, 0);
+          const r = (id) => document.getElementById(id).getBoundingClientRect();
+          const out = [];
+          const bar = document.querySelector(".lb__bar--pops").getBoundingClientRect();
+          const pops = [...document.querySelectorAll(".lb__bar--pops .pop")].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect().right);
+          if (Math.max(...pops) + 24 < bar.right) out.push({ x: (Math.max(...pops) + bar.right) / 2, y: bar.top + bar.height / 2 });
+          const table = r("lb-table"), foot = document.querySelector(".lb__foot").getBoundingClientRect();
+          out.push({ x: 8, y: (table.bottom + foot.top) / 2 });
+          const play = r("lb-play");
+          out.push({ x: Math.max(4, play.left / 2), y: play.top + play.height / 2 });
+          out.push({ x: innerWidth / 2, y: Math.min(innerHeight - 4, foot.bottom + 12) });
+          return out.map((pt) => ({ ...pt, hit: (() => { const h = document.elementFromPoint(pt.x, pt.y); return h ? `${h.tagName}${h.id ? "#" + h.id : ""}` : ""; })() }));
+        });
+        const opened = [];
+        for (const pt of blanks) {
+          if (/^(A|BUTTON|SELECT|INPUT|LABEL)\b/.test(pt.hit)) continue;
+          await p.mouse.click(pt.x, pt.y);
+          await p.waitForTimeout(200);
+          if (await sheetOpen(p)) { opened.push(pt); await p.evaluate(() => document.getElementById("lb-entry").close()); }
+        }
+        chk(blanks.length >= 3 && !opened.length, `${where}: a press in the white space opens nothing`, JSON.stringify({ blanks, opened }));
+        /* The row: anywhere on it, once. */
+        const speedCell = await centre(p, "#lb-rows tr.is-me .lb__wpm");
+        if (speedCell) await p.mouse.click(speedCell.x, speedCell.y);
+        await p.waitForSelector("#lb-entry[open]", { timeout: 4000 }).catch(() => {});
+        const sheet = await p.evaluate(() => ({ open: !!document.querySelector("#lb-entry[open]"), dialogs: document.querySelectorAll("dialog[open]").length, speed: document.getElementById("lb-entry-speed").textContent.trim(), unit: document.querySelector(".lb-entry__speed [data-speed-unit]").textContent.trim() }));
+        const want = unit === "cpm" ? ["419.20", "cpm"] : ["83.84", "wpm"];
+        chk(sheet.open && sheet.dialogs === 1, `${where}: a press on the row opens its run, once`, JSON.stringify(sheet));
+        chk(sheet.speed === want[0] && sheet.unit === want[1], `${where}: the run shows its exact stored speed, ${want.join(" ")}`, JSON.stringify(sheet));
+        await p.click("#lb-entry-close").catch(() => {});
+        await p.waitForSelector("#lb-entry:not([open])", { state: "attached", timeout: 4000 }).catch(() => {});
+        const byButton = await centre(p, "#lb-rows tr.is-me .lb__open");
+        if (byButton) await p.mouse.click(byButton.x, byButton.y);
+        await p.waitForSelector("#lb-entry[open]", { timeout: 4000 }).catch(() => {});
+        chk(await p.evaluate(() => document.querySelectorAll("dialog[open]").length === 1 && !!document.querySelector("#lb-entry[open]")), `${where}: a press on the name opens it too`);
+        await p.click("#lb-entry-close").catch(() => {});
+        /* The flag and "(you)": apart, and nothing cut. */
+        const boxes = await p.evaluate(() => {
+          const tr = document.querySelector("#lb-rows tr.is-me");
+          const box = (e) => { if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 ? { l: r.left, r: r.right, t: r.top, b: r.bottom } : null; };
+          const inline = tr.querySelector("img.name-flag");
+          const pole = tr.querySelector(".disc__pole");
+          const flag = inline && !inline.hasAttribute("data-on-pole") ? box(inline) : pole && getComputedStyle(pole).display !== "none" ? box(pole.querySelector("img")) : null;
+          const cn = tr.querySelector(".codename");
+          const range = document.createRange();
+          range.selectNodeContents(cn.firstChild);
+          const nr = range.getBoundingClientRect();
+          const open = tr.querySelector(".lb__open");
+          return { flag, you: box(tr.querySelector(".lb__you")), name: { l: nr.left, r: nr.right, t: nr.top, b: nr.bottom }, onPole: !!(inline && inline.hasAttribute("data-on-pole")),
+            cut: open.scrollWidth > open.clientWidth + 1, text: tr.querySelector(".lb__who").textContent.replace(/\s+/g, " ").trim() };
+        });
+        const meets = (a, b) => !!(a && b && a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 0.5 && b.t < a.b - 0.5);
+        chk(boxes.flag && boxes.you && !meets(boxes.flag, boxes.you) && !meets(boxes.name, boxes.you) && !meets(boxes.flag, boxes.name) && !boxes.cut && boxes.text.startsWith(ME) && boxes.text.endsWith("(you)"),
+          `${where}: the flag, the codename and "(you)" each keep their own room, uncut`, JSON.stringify(boxes));
+        chk(noPole ? !boxes.onPole : boxes.onPole, noPole ? `${where}: without the pole the flag after the codename shows` : `${where}: the flag flies on the picture's pole, and the one after the codename is for a screen reader`);
+        await ctx.close();
+      }
+    }
   }
   if (process.env.HUB_SHOTS) {
     const dir = resolve(process.env.HUB_SHOTS);

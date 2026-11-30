@@ -207,7 +207,7 @@ if (!B) {
     await page.keyboard.type(text.split("").map((c, i) => (i % 6 === 3 && c !== " " ? "q" : c)).join(""), { delay: 70 });
     await page.waitForTimeout(1500);
     const miss = await page.evaluate(() => ((document.getElementById("tt-lesson-advice") || {}).textContent || "").trim());
-    chk(new RegExp(`^Accuracy was \\d+%\\. Slow down until it reaches ${R9.acc}%\\.$`).test(miss), "a run under the accuracy says so and asks to slow down", miss);
+    chk(new RegExp(`^Accuracy was [\\d.]+%\\. Slow down until it reaches ${R9.acc}%\\.$`).test(miss), "a run under the accuracy says so and asks to slow down", miss);
   }
 
   console.log("\nH. auto-advance follows the course");
@@ -332,7 +332,7 @@ if (!B) {
     const shape = await page.evaluate(() => ({
       path: document.querySelectorAll(".course-path, .course-path__stage").length,
       title: ((document.getElementById("every-lesson") || {}).textContent || "").trim(),
-      dots: [...document.querySelectorAll("[data-lc-groups] > .lessons-stage")].every((d) => d.querySelector(":scope > summary .lessons-stage__dot")),
+      dots: [...document.querySelectorAll("[data-lc-groups] > .lessons-stage")].every((d) => d.querySelector(":scope > summary .lc-fold__dot")),
     }));
     chk(shape.path === 0 && shape.title === "The course" && shape.dots, "no stage path above the list; the list is The course, each stage's row with its dot", JSON.stringify(shape));
     chk(f.length === STAGES.length && f.every((x, i) => x.tag === "DETAILS" && x.name === STAGES[i].label && x.count === `${x.rows} ${x.rows === 1 ? "lesson" : "lessons"}`),

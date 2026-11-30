@@ -1,6 +1,6 @@
 ## Lessons
 
-{{ course.lessonCount | num }} lessons in {{ course.stageCount }} stages take you from one-key home-row drills to fluent typing across the full keyboard, then on through numbers, symbols, reading, prose, poetry, and speeches.
+{# Counted from the course (src/_data/lessons.js, engine/course.js), so the numbers stay true as lessons come and go. #}The course's {{ lessons.length | num }} lessons, in {{ modeLists.lessons.groups.length }} stages, take you from one-key home-row drills to fluent typing across the full keyboard, then on through numbers, symbols, reading, prose, poetry, and speeches.
 
 Every lesson uses only the keys the course has taught before it, or the one or two it is there to teach. Words come either from a filtered dictionary (every letter must be in the lesson's key set) or, for very small key sets, groupings of the lesson's keys, weighted toward the keys you miss. The pair lessons use real words that hold the pairs they name. Later lessons are set texts. A lesson counts as passed at {{ course.passAcc }}% accuracy, at a speed that starts at {{ course.passWpm }} wpm on the home row and rises stage by stage to {{ course.passWpmLast }} wpm in the last; the practice page names each lesson's speed under its text. Nothing is locked: every lesson opens whenever you like.
 

@@ -154,7 +154,11 @@ body:has(.book-header) .breadcrumbs__link .icon{display:none}
 /* The bar under the page: the chapter list at the column's left edge,
    and the pager at its right. */
 .book-reader__nav{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2) var(--space-3)}
-.book-reader__chapter-select{flex:1 1 12rem;min-width:0;width:auto;text-overflow:ellipsis}
+/* The chapter list shows the chosen title in full (release 244): as
+   wide as the title and no wider than the row, the pager dropping under
+   it when the two do not fit, and wrapping where the browser lets a
+   select's button be styled (forms.css). */
+.book-reader__chapter-select{flex:1 1 auto;min-width:0;max-width:100%;height:auto;white-space:normal;text-align:left}
 .book-reader__pager{display:flex;align-items:center;gap:var(--space-1);margin-left:auto}
 .book-reader__page{
   min-width:7.5em;text-align:center;

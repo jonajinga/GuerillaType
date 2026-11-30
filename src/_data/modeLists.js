@@ -11,6 +11,13 @@ import languages from "./languages.js";
 import { keyMap } from "../assets/js/engine/layouts.js";
 import { challengeList, drillList, lessonList, wordlistList } from "../assets/js/engine/mode-lists.js";
 import { dailyPool, weeklyPool } from "../assets/js/engine/catalog.js";
+import { DEFAULTS } from "../assets/js/util/settings-meta.js";
+
+/* The word lists, with the list a new profile types (DEFAULTS,
+   set-language): on /wordlists/ every group starts closed, and the
+   group of the profile's own list opens when it is not this one
+   (release 225). */
+const wordlistsList = wordlistList(wordlists, wordlistGroups, languages);
 
 export default {
   challenges: challengeList(challenges),
@@ -23,5 +30,5 @@ export default {
      words by rank. */
   drillLanguages: drillsByLanguage.map((l) => ({ code: l.code, name: l.name, list: drillList(l.drills, keyMap, `drills-${l.code}`) })),
   lessons: lessonList(lessonStages),
-  wordlists: wordlistList(wordlists, wordlistGroups, languages),
+  wordlists: { ...wordlistsList, defaultList: DEFAULTS["set-language"] },
 };

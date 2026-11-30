@@ -298,7 +298,6 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
   .mode-sheet__top{flex:none}
   .mode-sheet__title{font-size:1.375rem}
   .mode-sheet__body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
-  .mode-sheet .pins-row{gap:var(--space-1);padding:0 0 var(--space-3)}
   .mode-sheet .mode-bar{gap:var(--space-2)}
   .mode-sheet .mode-bar__cluster[data-for="time"],
   .mode-sheet .mode-bar__cluster[data-for="words"]{grid-template-columns:repeat(5, minmax(0, 1fr))}
@@ -330,7 +329,6 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
   .mode-sheet .mode-bar__label{top:-1.375rem;line-height:1.375rem}
   .mode-sheet .mode-bar,
   .mode-sheet .mode-bar__panel,.mode-sheet .mode-bar__panel[hidden]{gap:var(--space-2)}
-  .mode-sheet .pins-row{padding-bottom:var(--space-2)}
   .mode-sheet .mode-bar__panel :is([data-group="extras"],[data-group="setup"]) .glist__rows{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:var(--space-1);background:none;border-radius:0;overflow:visible}
   .mode-sheet .mode-bar__panel :is([data-group="extras"],[data-group="setup"]) .glist__row{gap:var(--space-2);padding:0 var(--space-2) 0 var(--space-3);border-radius:var(--radius);background:var(--bg-1);white-space:nowrap}
   .mode-sheet .mode-bar__panel :is([data-group="extras"],[data-group="setup"]) .glist__row[hidden]{display:none}
