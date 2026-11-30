@@ -7,7 +7,7 @@ import { bestYearTotal, allMonthsMet } from "./periodic.js";
 import { isOutsideLibrarySlug } from "./book-structure.js";
 import { quoteIdsOf, entriesOf } from "./collection-items.js";
 import { CHALLENGE_ALIASES, CHALLENGE_FAMILIES, challengeFamilyOf, dayRuns, resolveDrillId, drillRecipe } from "./catalog.js";
-import { STAGES } from "./course.js";
+import { STAGES, COURSE_STAGES, stageIds, RETIRED_LESSONS } from "./course.js";
 import { KINDS as PUZZLE_KIND_MAP } from "../puzzles/kinds.js";
 import { quoteAuthor } from "./quote-authors.js";
 import { countsAsRun } from "./run-counts.js";
@@ -103,9 +103,14 @@ const hasLesson = (p, i) => !!(p && p.lessonBests && p.lessonBests[i]);
 /* How many numbered lessons are cleared. This counted lessons 1 to 24
    only, from when the curriculum was 24 long, which made "clear 80
    lessons" impossible to earn. */
+/* The course's lessons, and every numbered lesson a pass can be saved
+   under: the course's and the retired ones (engine/course.js), whose
+   passes stay passed (release 247). */
+const COURSE_IDS = STAGES.flatMap((s) => stageIds(s));
+const LESSON_IDS = [...COURSE_IDS, ...Object.keys(RETIRED_LESSONS).map(Number)];
 const lessonClears = (p) => {
   let n = 0;
-  for (let i = 1; i <= 500; i++) if (hasLesson(p, i)) n++;
+  for (const i of LESSON_IDS) if (hasLesson(p, i)) n++;
   return n;
 };
 
@@ -480,18 +485,15 @@ export const ALL_ACHIEVEMENTS = [
   // ── Lessons ────────────────────────────────────────────────
   { id: "lesson-first", name: "First lesson", desc: "Clear lesson 1.", group: "Lessons",
     test: (p) => { try { return !!hasLesson(p, 1); } catch { return false; } } },
-  { id: "lesson-stage-1", name: "Home row complete", desc: "Clear all home-row lessons (1 to 7).", group: "Lessons",
-    test: (p) => {
-      try { for (let i = 1; i <= 7; i++) if (!hasLesson(p, i)) return false; return true; }
-      catch { return false; }
-    } },
+  { id: "lesson-stage-1", name: "Home row complete", desc: `Clear all ${countWord(stageLessons(STAGES[0]))} lessons of stage 1, ${STAGES[0].name}.`, group: "Lessons",
+    test: (p) => { try { return stageCleared(p, STAGES[0]); } catch { return false; } } },
   { id: "lesson-half", name: "Halfway through", desc: "Clear 12 lessons.", group: "Lessons",
     test: (p) => lessonClears(p) >= 12 },
   /* The final stage is the course's last (engine/course.js); this read
      lessons 20 to 24, the last stage of the course of 24 lessons, which
      is now stage 12. */
   { id: "lesson-graduate", name: "Lesson graduate", desc: "Clear a lesson of the final stage.", group: "Lessons",
-    test: (p) => STAGES[STAGES.length - 1].ranges.some(([lo, hi]) => { for (let i = lo; i <= hi; i++) if (hasLesson(p, i)) return true; return false; }) },
+    test: (p) => COURSE_STAGES[COURSE_STAGES.length - 1].ranges.some(([lo, hi]) => { for (let i = lo; i <= hi; i++) if (hasLesson(p, i)) return true; return false; }) },
   { id: "lesson-all", name: "Curriculum complete", desc: "Clear 80 lessons.", group: "Lessons",
     test: (p) => lessonClears(p) >= 80 },
 
@@ -903,11 +905,11 @@ export const ALL_ACHIEVEMENTS = [
   { id: "lesson-50",  name: "First fifty",   desc: "Clear 50 lessons.",  group: "Lessons",
     test: (p) => { try { let n=0; for (let i=1; i<=500; i++) if (hasLesson(p, i)) n++; return n>=50; } catch { return false; } } },
   { id: "lesson-100", name: "First hundred", desc: "Clear 100 lessons.", group: "Lessons",
-    test: (p) => { try { let n=0; for (let i=1; i<=500; i++) if (hasLesson(p, i)) n++; return n>=100; } catch { return false; } } },
+    test: (p) => { try { return lessonClears(p) >= 100; } catch { return false; } } },
   { id: "lesson-250", name: "Half the lessons", desc: "Clear 250 lessons.", group: "Lessons",
-    test: (p) => { try { let n=0; for (let i=1; i<=500; i++) if (hasLesson(p, i)) n++; return n>=250; } catch { return false; } } },
-  { id: "lesson-500", name: "Curriculum master", desc: "Clear all 500 lessons.", group: "Lessons",
-    test: (p) => { try { for (let i=1; i<=500; i++) if (!hasLesson(p, i)) return false; return true; } catch { return false; } } },
+    test: (p) => { try { return lessonClears(p) >= 250; } catch { return false; } } },
+  { id: "lesson-500", name: "Curriculum master", desc: `Clear all ${COURSE_IDS.length.toLocaleString("en-US")} lessons of the course.`, group: "Lessons",
+    test: (p) => { try { return COURSE_IDS.every((i) => hasLesson(p, i)); } catch { return false; } } },
 
   // ── Variety / coverage
   { id: "variety-langs-3",    name: "Multi-list", desc: "Practice from 3 different word lists.",  group: "Variety",
@@ -1226,9 +1228,12 @@ export const ALL_ACHIEVEMENTS = [
   { id: "lesson-wpm-80", name: "A lesson at 80 wpm", desc: "Clear a lesson at 80 wpm or faster.", group: "Lessons", test: (p) => lessonBestWpm(p) >= 80 },
   /* One for each stage of the course but the first, which "Home row
      complete" already asks for. */
-  ...STAGES.slice(1).map((stage, i) => ({
-    id: `course-stage-${i + 2}`, name: stage.label,
-    desc: `Clear ${stageLessons(stage) === 2 ? "both lessons" : `all ${countWord(stageLessons(stage))} lessons`} of stage ${i + 2}.`, group: "Course stages",
+  /* Each id is the stage's permanent place in STAGES (course-stage-2 is
+     STAGES[1]), so a stage added later gets a new id; they are listed,
+     named and numbered in teaching order (engine/course.js, SEQUENCE). */
+  ...COURSE_STAGES.filter((stage) => stage.index !== 0).map((stage) => ({
+    id: `course-stage-${stage.index + 1}`, name: stage.label,
+    desc: `Clear ${stageLessons(stage) === 2 ? "both lessons" : `all ${countWord(stageLessons(stage))} lessons`} of stage ${stage.num}.`, group: "Course stages",
     test: (p) => stageCleared(p, stage),
   })),
 

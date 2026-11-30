@@ -410,9 +410,12 @@ console.log("\nK. the catalog agrees with what it counts");
   /* A mode marked badges: false (Number pad, release 217) has none of its own yet. */
   const badged = Object.keys(KINDS).filter((k) => KINDS[k].badges !== false);
   chk(badged.every((k) => ["1", "25", "best"].every((t) => ALL_ACHIEVEMENTS.some((a) => a.id === `puzzle-${k}-${t}`))) && Object.keys(KINDS).filter((k) => !badged.includes(k)).every((k) => !ALL_ACHIEVEMENTS.some((a) => a.id.startsWith(`puzzle-${k}-`))), "each mode on More modes has a first run, 25 runs and a best, but one marked to have none yet", badged.join(","));
-  const { STAGES } = await mod("src/assets/js/engine/course.js");
+  const { STAGES, COURSE_STAGES } = await mod("src/assets/js/engine/course.js");
   const stages = ALL_ACHIEVEMENTS.filter((a) => a.group === "Course stages");
-  chk(stages.length === STAGES.length - 1 && stages.every((a, i) => a.name === STAGES[i + 1].label), `a badge for each of the ${STAGES.length} stages but the first, which Home row complete asks for`, stages.map((a) => a.id).join(","));
+  /* In teaching order, each id the stage's permanent place in STAGES
+     (release 247: a stage added later takes a new id, and none moves). */
+  const want = COURSE_STAGES.filter((st) => st.index !== 0);
+  chk(stages.length === STAGES.length - 1 && stages.every((a, i) => a.name === want[i].label && a.id === `course-stage-${want[i].index + 1}`), `a badge for each of the ${STAGES.length} stages but the first, which Home row complete asks for`, stages.map((a) => a.id).join(","));
   const lessons = (await mod("src/_data/lessons.js")).default;
   const lessonIds = new Set((Array.isArray(lessons) ? lessons : Object.values(lessons)).map((l) => Number(l.id)));
   const missing = STAGES.flatMap((s) => s.ranges.flatMap(([lo, hi]) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i))).filter((id) => !lessonIds.has(id));

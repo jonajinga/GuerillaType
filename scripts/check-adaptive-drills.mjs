@@ -33,6 +33,7 @@
    Usage: node scripts/check-adaptive-drills.mjs   (needs _site served on 8765) */
 import { drillText, buildPicker, uniformText } from "../src/assets/js/engine/wordpicker.js";
 import { AdaptiveModel } from "../src/assets/js/engine/adaptive.js";
+import { rankWeakKeys, weakestKeys, PRIOR_K } from "../src/assets/js/engine/weak-keys.js";
 import { chromium } from "./lib/gate-browser.mjs";
 
 let pass = 0, fail = 0;
@@ -142,7 +143,11 @@ for (let run = 0; run < 400; run++) {
     if (w) inSetTally[w]++;
   }
 }
-chk(inSetTally["qqq"] > inSetTally["sss"] * 1.3,
+/* 1.15 since release 247 (engine/weak-keys.js): each key's error rate is
+   drawn toward this person's own rate, which in this made-up profile is
+   50%, so s's 20 clean presses read as 25% and q's 8 misses in 20 as
+   45%; the drill still leans on q, by less than the raw rates did. */
+chk(inSetTally["qqq"] > inSetTally["sss"] * 1.15,
   "…while drillText finds it, on the very same model",
   `qqq=${inSetTally["qqq"]} sss=${inSetTally["sss"]}`);
 
@@ -160,6 +165,28 @@ for (let run = 0; run < 400; run++) {
 const spread = Math.max(...Object.values(uniTally)) - Math.min(...Object.values(uniTally));
 chk(spread === 0, "old behaviour was flat — every word exactly once, weakness ignored",
   `spread ${spread} across ${WORDS.length} words`);
+
+console.log("\n## W. One ranking of weak keys (engine/weak-keys.js, release 247)");
+{
+  /* A busy key the person misses 8% of the time, a rare key with one
+     slip in six, five clean presses of q, and clean common keys. */
+  const perKey = {
+    e: { n: 200, errors: 16, sumMs: 200 * 250 }, t: { n: 200, errors: 2, sumMs: 200 * 250 },
+    a: { n: 200, errors: 2, sumMs: 200 * 250 }, o: { n: 200, errors: 2, sumMs: 200 * 260 },
+    q: { n: 5, errors: 0, sumMs: 5 * 250 }, j: { n: 6, errors: 1, sumMs: 6 * 250 },
+    A: { n: 40, errors: 10, sumMs: 40 * 600 }, "{": { n: 8, errors: 4, sumMs: 8 * 900 },
+  };
+  const r = rankWeakKeys(perKey);
+  const letters = r.filter((x) => x.cls === "letter").map((x) => x.ch);
+  chk(letters[0] === "e", "errors first: the key missed 8% of 200 presses is the weakest letter, not one slip in six", letters.join(""));
+  const q = r.find((x) => x.ch === "q"), j = r.find((x) => x.ch === "j");
+  chk(q.rate > 0 && q.rate < j.rate && j.rate < r.find((x) => x.ch === "e").rate, `few presses are drawn toward the person's own rate (K = ${PRIOR_K}), with no jump`, JSON.stringify([q.rate, j.rate].map((v) => v.toFixed(3))));
+  chk(r.find((x) => x.ch === "A").cls === "capital" && r.find((x) => x.ch === "{").cls === "symbol", "capitals and symbols are ranked in classes of their own");
+  const shown = weakestKeys(perKey, { allowed: "abcdefghijklmnopqrstuvwxyz", max: 3 }).map((x) => x.ch);
+  chk(shown.length > 0 && shown.every((c) => /[a-z]/.test(c)) && shown[0] === "e", "only keys the practice can give are shown, the weakest first", shown.join(""));
+  const m = new AdaptiveModel({ perKey });
+  chk(m.weakChars(15, "abcdefghijklmnopqrstuvwxyz").every(([c]) => /[a-z]/.test(c)), "adaptive practice asks for the same, from its list's keys");
+}
 
 console.log("\n## F. The real drill page actually uses it");
 /* A correct function wired to nothing is still a broken feature. */

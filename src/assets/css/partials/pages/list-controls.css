@@ -135,6 +135,7 @@ span.lib-item__title:hover{text-decoration:none}
 .lc-done{display:inline-flex;align-items:center;gap:.3rem}
 .lc-done .icon{width:16px;height:16px;color:var(--good)}
 .lc-tried{color:var(--fg-2);font-weight:var(--fw-regular)}
+.lc-review{color:var(--fg-0);font-weight:var(--fw-semibold)}
 
 @media (max-width:600px){
   /* Start beside the name, your progress under Start. */

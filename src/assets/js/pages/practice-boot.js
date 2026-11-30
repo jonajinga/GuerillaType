@@ -57,8 +57,9 @@ import { DICTIONARY_CHOICES, DICTIONARY_CREDIT, REVIEW_DAYS, REVIEW_ACCURACY, di
 import { entriesOf, nextInCollection, readPlaying } from "../engine/collection-items.js";
 import { loadLinks, linksNow, authorLinksHtml, workLinkHtml, linkText, sourceHref as linkHref } from "../util/work-links.js";
 import { markIsCurrent } from "../engine/stale-marks.js";
-import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-text.js";
-import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "../engine/course.js";
+import { getLessonById, lessonText, loadCourseOrder, loadLessons, reviewText, keysTaughtBy } from "../engine/lesson-text.js";
+import { weakestKeys } from "../engine/weak-keys.js";
+import { passRule, missedRule, lessonPassed, nextInCourse, courseNumber, isRetiredLesson, RETIRED_LINE, reviewAfter } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules, sourceLists, sourceCount, streamPool, drillOutcome } from "../engine/challenge-runner.js";
 import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize } from "../viz/live-keyboard.js";
 import { mountHandGuide, showHandGuide, handGuideNext, handGuideWanted, handGuideShown } from "../viz/hand-guide.js";
@@ -1068,6 +1069,10 @@ const state = {
   customSeg: parseInt(params.get("seg") || "0", 10),
   bookSlug, bookCh, bookParaId, bookPage,
   lessonId: params.get("lesson") ? parseInt(params.get("lesson"), 10) : null,
+  /* A review lesson (release 247): ?review=<id>, the keys the course has
+     taught up to lesson <id>, built when it is typed. Practice: it passes
+     no lesson and counts toward no stage. */
+  _reviewAfter: params.get("review") && !params.get("lesson") ? parseInt(params.get("review"), 10) || null : null,
   drillId: publicParam(params.get("drill")),
 };
 /* Endurance mode (pages/endurance-run.js; release 25), for a run opened
@@ -1863,6 +1868,26 @@ async function buildText() {
     return text;
   }
 
+  /* A review lesson (release 247; engine/course.js, REVIEW_EVERY): the
+     keys taught up to the lesson it follows, with about half the words
+     holding one of this person's weakest among them (engine/weak-keys.js),
+     typed as word practice, so it sets no best and passes no lesson. */
+  if (state._reviewAfter != null) {
+    const [all, order] = await Promise.all([loadLessons(), loadCourseOrder()]);
+    state._course = order;
+    const taught = keysTaughtBy(state._reviewAfter, all, order);
+    const weak = weakestKeys(model.perKey, { allowed: taught, layout: state.layout, max: 4 }).map((r) => r.ch);
+    const text = reviewText(taught, await loadWordlist("en-1k"), weak);
+    if (text) {
+      state.mode = "words";
+      state._mods = [];
+      state._wordPractice = true;
+      state.words = text.split(" ").length;
+      return text;
+    }
+    state._reviewAfter = null;
+  }
+
   /* The daily text (release 59; engine/crowd.js): today's 50 words of a
      daily board, the same for everyone and the very words its ranked
      run has today, typed as an ordinary run under the person's own
@@ -2410,7 +2435,7 @@ async function buildText() {
     /* The lesson's own small file and the course order (2 KB), not the
        whole list of 500 lessons. */
     const [lesson, order] = await Promise.all([getLessonById(state.lessonId), loadCourseOrder()]);
-    if (!lesson) return "There is no lesson at this address. Choose one from the list of lessons.";
+    if (!lesson) return isRetiredLesson(state.lessonId) ? `${RETIRED_LINE} Choose one from the list of lessons.` : "There is no lesson at this address. Choose one from the list of lessons.";
     /* Kept for the lesson header, the "Lesson n passed" strip and the
        Next lesson link, which all go by the course, not the id. */
     state._lesson = lesson;
@@ -3056,7 +3081,7 @@ function lettersCaption() {
   const rows = Letters.stageRows(Letters.letterRows(L.rec, L.order, L.target), stage);
   const next = Letters.nextLetter(L.rec, L.order);
   const rule = next
-    ? `The next ${Letters.keyStage(next) === "letters" ? "letter" : "key"} unlocks when every unlocked ${one} reaches ${sp(L.target.wpm)} at ${L.target.acc}% accuracy.`
+    ? `The next ${Letters.keyStage(next) === "letters" ? "letter" : "key"} unlocks when the newest unlocked ${one} reaches ${sp(L.target.wpm)} and every unlocked ${one} ${L.target.acc}% accuracy.`
     : `Every ${one} is unlocked. Aim for ${sp(L.target.wpm)} at ${L.target.acc}% accuracy on each.`;
   const rtl = dirForList(L.list) === "rtl";
   /* One line (the quiet sweep): the letters, the focus underlined among
@@ -3085,7 +3110,7 @@ function lettersCardHtml(out) {
   const iso = (c) => (/[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(c || "") ? `\u2068${c}\u2069` : c);
   let line;
   if (out.added) line = `New ${noun(out.added)} unlocked: ${iso(out.added)}. It is the focus ${noun(out.added)}, in ${Letters.focusOnWord(out.added, 1) ? "every word" : "every other word"}, until it is as fast as the rest.`;
-  else if (out.next) line = `Next ${noun(out.next)}: ${iso(out.next)}. It unlocks when every unlocked ${one} reaches ${sp(t.wpm)} at ${t.acc}% accuracy.${focus ? ` Focus ${noun(focus.ch)}: ${iso(focus.ch)}.` : ""}`;
+  else if (out.next) line = `Next ${noun(out.next)}: ${iso(out.next)}. It unlocks when the newest unlocked ${one} reaches ${sp(t.wpm)} and every unlocked ${one} ${t.acc}% accuracy.${focus ? ` Focus ${noun(focus.ch)}: ${iso(focus.ch)}.` : ""}`;
   else line = `Every ${noun(out.rows.length ? out.rows[out.rows.length - 1].ch : "")} is unlocked.${focus ? ` Focus ${noun(focus.ch)}: ${iso(focus.ch)}.` : ""}`;
   const open = rows.filter((r) => r.state !== "locked");
   /* The lesson's summary (release 24): the keys that gained, and how
@@ -4078,7 +4103,7 @@ function handleFinish(result) {
   // the engine's pass criteria when state.lessonId or activeChallenge
   // is set).
   if (state.lessonId != null) {
-    const passed = lessonPassed(wpm, acc);
+    const passed = lessonPassed(wpm, acc, state.lessonId);
     if (passed) Analytics.lessonPassed({ lesson: state.lessonId, wpm, acc });
     else Analytics.lessonFailed({ lesson: state.lessonId, wpm, acc });
   }
@@ -4386,7 +4411,7 @@ function handleFinish(result) {
     // In the profile since schema 6 (profiles.js), so a lesson cleared
     // here is cleared in an export and on the person's other devices.
     const best = getLessonBest(lessonKey);
-    const passed = lessonPassed(result.wpm, result.accuracy);
+    const passed = lessonPassed(result.wpm, result.accuracy, state.lessonId);
     /* A quiet ticker (release 72; engine/ticker.js): the run that passes
        the last lesson of a stage still to pass says so, and which stage
        not, unless Count my visits is off. Read before this run's best is
@@ -4584,6 +4609,12 @@ function getAutoAdvanceAction(result) {
        lesson 10, which is the numbers row and number 175 in the course.
        At the end of the course there is nothing to advance to. */
     const next = state._course ? nextInCourse(state.lessonId, state._course) : null;
+    /* Every REVIEW_EVERY lessons, a review first (release 247). */
+    if (next != null && reviewAfter(state.lessonId, state._course)) return { kind: "review", id: state.lessonId };
+    return next != null ? { kind: "lesson", id: next } : null;
+  }
+  if (state._reviewAfter != null) {
+    const next = state._course ? nextInCourse(state._reviewAfter, state._course) : null;
     return next != null ? { kind: "lesson", id: next } : null;
   }
   if (state.drillId) return { kind: "drill" };
@@ -4635,9 +4666,14 @@ async function applyAdvance(action) {
   } else if (action.kind === "lesson") {
     const lesson = await getLessonById(action.id);
     if (!lesson) return false;
+    state._reviewAfter = null;
     state.lessonId = action.id;
     state.mode = "lesson";
     url = `/practice/?lesson=${action.id}`;
+  } else if (action.kind === "review") {
+    state._reviewAfter = action.id;
+    state.lessonId = null;
+    url = `/practice/?review=${action.id}`;
   } else if (action.kind === "drill") {
     const res = await fetch("/data/drills.json", { cache: "default" }).catch(() => null);
     const drills = res && res.ok ? await res.json() : [];
@@ -4768,11 +4804,12 @@ function lastRunSummary(result, action) {
     const pos = bookParaPos();
     label = pos ? `Paragraph ${pos.n} of ${pos.total} done` : isWiki() ? `${wikiWhere()} done` : `Page ${(state.bookPage || 0) + 1} of ${state._totalPages || "?"} done`;
   }
-  else if (action.kind === "lesson") {
+  else if (action.kind === "lesson" && state.lessonId == null) label = "Review done";
+  else if (action.kind === "lesson" || action.kind === "review") {
     const num = lessonNumber();
     label = result.lessonPassed
       ? `Lesson ${num} passed`
-      : `Lesson ${num} not passed (aim for ${PASS_ACC}% at ${sp(PASS_WPM)})`;
+      : `Lesson ${num} not passed (aim for ${passRule(state.lessonId).acc}% at ${sp(passRule(state.lessonId).wpm)})`;
   }
   else if (action.kind === "drill") label = result._drill && !result._drill.done ? `Drill not done yet · ${(result._drill.reasons || []).join("; ")}` : "Drill done";
   else if (action.kind === "challenge") {
@@ -5068,15 +5105,19 @@ function captionParts() {
       ["tt-attribution__source tt-challenge-rules", challengeBlurbCounts(activeChallenge) && activeChallenge.blurb ? esc(activeChallenge.blurb) : ""],
     ];
   }
+  if (state._reviewAfter != null && state.lessonId == null) {
+    return [["tt-lesson-rule", "Review: the keys taught so far, with more of the ones you miss most. It counts toward no lesson."]];
+  }
   const lesson = state.lessonId != null ? state._lesson : null;
   if (lesson && lesson.id === Number(state.lessonId)) {
     /* On a layout in another script the lesson cannot be typed: one
        sentence, and Training as its one button (release 32). */
     if (!Letters.courseTypes(state.layout)) return [["tt-lesson-latin", `${esc(Letters.COURSE_LATIN)} <a class="btn btn--primary" href="/practice/?mode=letters">Start training</a>`]];
     const keys = lesson.keys ? [...lesson.keys] : [];
+    const pairs = Array.isArray(lesson.pairs) ? lesson.pairs : [];
     return [
-      ["tt-lesson-keys", keys.length ? `Keys: <span class="tt-lesson-keys__set">${esc(keys.join(" "))}</span><span class="sr-only">. ${esc(keys.map((k) => `${spokenKey(k)}: ${spokenFinger(fingerForKey(k, state.layout))}`).join("; "))}.</span>` : ""],
-      ["tt-lesson-rule", `Pass at ${sp(PASS_WPM)} and ${PASS_ACC}% accuracy.`],
+      ["tt-lesson-keys", keys.length ? `Keys: <span class="tt-lesson-keys__set">${esc(keys.join(" "))}</span><span class="sr-only">. ${esc(keys.map((k) => `${spokenKey(k)}: ${spokenFinger(fingerForKey(k, state.layout))}`).join("; "))}.</span>` : pairs.length ? `Pairs: <span class="tt-lesson-keys__set">${esc(pairs.join(" "))}</span>` : ""],
+      ["tt-lesson-rule", `Pass at ${sp(passRule(lesson.id).wpm)} and ${passRule(lesson.id).acc}% accuracy.`],
     ];
   }
   if (state.mode === "book") {
@@ -5624,7 +5665,9 @@ function sourceCreditLines() {
    or at least 15% slower than average; eight at most. Spaces and line
    ends are left out: a pause before a word is reading, not the key. */
 function slowKeysOfRun() {
-  const rows = Object.entries(runKeyStats).filter(([ch, e]) => !/\s/.test(ch) && e.n >= 2);
+  /* At least five presses (release 247): one slip in two presses said
+     nothing about a key. */
+  const rows = Object.entries(runKeyStats).filter(([ch, e]) => !/\s/.test(ch) && e.n >= 5);
   const timed = rows.filter(([, e]) => e.timed > 0).map(([, e]) => e.sumMs / e.timed);
   if (rows.length < 3 || !timed.length) return { keys: [], meanMs: 0 };
   const meanMs = timed.reduce((a, b) => a + b, 0) / timed.length;
@@ -5953,7 +5996,14 @@ function renderResults(r) {
     if (!ranked && !nx.repeat) row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" type="button" onclick="window.ttRepeat && window.ttRepeat()"` }, "Type exactly the same text again."));
     const nextLesson = state.lessonId && state._course ? nextInCourse(state.lessonId, state._course) : null;
     if (state.lessonId) {
-      if (nextLesson != null) row.push(wrap(ICONS.skip, "Next lesson", { tag: "a", attrs: `href="/practice/?lesson=${nextLesson}"` }, "Move on to the next lesson in the course."));
+      /* Every REVIEW_EVERY lessons, a review comes first (release 247;
+         engine/course.js). */
+      if (nextLesson != null && reviewAfter(state.lessonId, state._course)) row.push(wrap(ICONS.skip, "Review", { tag: "a", attrs: `id="tt-review" href="/practice/?review=${state.lessonId}"` }, "A short review of the keys so far, before the next lesson."));
+      else if (nextLesson != null) row.push(wrap(ICONS.skip, "Next lesson", { tag: "a", attrs: `href="/practice/?lesson=${nextLesson}"` }, "Move on to the next lesson in the course."));
+      more.push(moreBtn("All lessons", { attrs: `href="/lessons/"` }, "See every lesson available."));
+    } else if (state._reviewAfter != null) {
+      const after = state._course ? nextInCourse(state._reviewAfter, state._course) : null;
+      if (after != null) row.push(wrap(ICONS.skip, "Next lesson", { tag: "a", attrs: `href="/practice/?lesson=${after}"` }, "Move on to the next lesson in the course."));
       more.push(moreBtn("All lessons", { attrs: `href="/lessons/"` }, "See every lesson available."));
     } else if (state.drillId) {
       row.push(wrap(ICONS.skip, "Next drill", { attrs: `id="tt-next-drill" type="button" onclick="window.ttAdvance && window.ttAdvance('drill')"` }, "Move on to the next drill in the list."));
@@ -6063,7 +6113,7 @@ function renderResults(r) {
     ${r._endurance ? endurance.cardHtml(r._endurance, r._sessionId) : ""}
     ${r._dictation ? dictation.cardHtml(r._dictation) : ""}
     ${r._puzzle ? puzzle.cardHtml(r._puzzle) : ""}
-    ${state.lessonId ? `<p class="results__note">${r.lessonPassed ? "Lesson passed. You are ready for the next one." : `Aim for ${PASS_ACC}% accuracy at ${sp(PASS_WPM)} or faster to pass this lesson.`}</p>` : ""}
+    ${state.lessonId ? `<p class="results__note" id="tt-lesson-advice">${htmlEscape(lessonAdvice(r))}</p>` : ""}
     ${r._drill ? `<p class="results__challenge ${r._drill.done ? "results__challenge--pass" : "results__challenge--fail"}">${r._drill.done ? ICONS.check + "Drill done" : ICONS.x + "Drill not done yet: " + htmlEscape((r._drill.reasons || []).join("; "))}</p>` : ""}
     ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? "results__challenge--pass" : "results__challenge--fail"}">${r._challenge.passed ? ICONS.check + "Challenge cleared: " + htmlEscape(r._challenge.name) : ICONS.x + "Challenge missed: " + htmlEscape(inUnit((r._challenge.reasons || []).join("; "), unitNow))}</p>` : ""}
     <div class="results__parts">
@@ -6601,6 +6651,19 @@ window.ttCardPreview = () => {
    the word list picker names it. */
 /* Opposite-hand Shift on the card: "2 of 9 capitals used the wrong
    Shift." Counted by the engine; nothing to say when it judged none. */
+/* The lesson's line on the card (release 247): passed, or which half of
+   the rule this run missed. Accuracy first: when both are short, the
+   advice is to slow down, since speed comes back once the mistakes stop
+   (the guide, Accuracy before speed). Accuracy is floored, so a run at
+   94.6% never reads "95%" beside a rule of 95%. */
+function lessonAdvice(r) {
+  const rule = passRule(state.lessonId);
+  if (r.lessonPassed) return "Lesson passed. You are ready for the next one.";
+  const miss = missedRule(r.wpm, r.accuracy, state.lessonId);
+  if (miss.includes("acc")) return `Accuracy was ${Math.floor(Number(r.accuracy) || 0)}%. Slow down until it reaches ${rule.acc}%.`;
+  if (miss.includes("wpm")) return `Speed was ${sp(Math.floor(Number(r.wpm) || 0))}. Keep your accuracy and aim for ${sp(rule.wpm)}.`;
+  return "This run is not counted as a pass.";
+}
 function shiftLineFor(r) {
   const n = Number(r && r.shiftJudged) || 0;
   if (!n) return "";
@@ -7431,6 +7494,7 @@ async function chooseSeq(change, { viaKeyboard = false } = {}) {
   activeChallenge = null;
   challengeId = null;
   state.lessonId = null;
+  state._reviewAfter = null;
   state.drillId = null;
   state.bookSlug = null;
   state.customId = null;
@@ -7614,6 +7678,7 @@ async function chooseQuiz(change, { viaKeyboard = false } = {}) {
   activeChallenge = null;
   challengeId = null;
   state.lessonId = null;
+  state._reviewAfter = null;
   state.drillId = null;
   state.bookSlug = null;
   state.customId = null;
@@ -7839,6 +7904,7 @@ async function applyChoice(change, { viaKeyboard = false } = {}) {
   activeChallenge = null;
   challengeId = null;
   state.lessonId = null;
+  state._reviewAfter = null;
   state.drillId = null;
   state.bookSlug = null;
   state.customId = null;

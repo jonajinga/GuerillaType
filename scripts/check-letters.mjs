@@ -178,9 +178,21 @@ console.log("\n## B. The unlock rule");
   chk(r.added === order[6] && r.rec.open === order.slice(0, 7).join(""), "every letter at 40 wpm and 99%: the seventh letter unlocks", JSON.stringify(r.added));
   const again = L.unlockStep(r.rec, order, T, NOW);
   chk(again.added === null, "the new letter has no presses, so the next does not unlock at once");
-  const slow = allAt(fresh, (c) => (c === order[2] ? at(30, 99) : at(40, 99)));
-  chk(L.unlockStep(slow, order, T, NOW).added === null, "one letter at 30 wpm holds the next letter back");
-  chk(L.focusLetter(slow, T) === order[2], "and is the focus letter", L.focusLetter(slow, T));
+  /* Release 247: only the newest open letter must reach the target
+     speed; the others need the accuracy alone. */
+  const slow = allAt(fresh, (c) => (c === order[5] ? at(30, 99) : at(40, 99)));
+  chk(L.unlockStep(slow, order, T, NOW).added === null, "the newest letter at 30 wpm holds the next letter back");
+  const slowOld = allAt(fresh, (c) => (c === order[2] ? at(30, 99) : at(40, 99)));
+  chk(L.unlockStep(slowOld, order, T, NOW).added === order[6], "an older letter at 30 wpm does not: its accuracy is enough");
+  {
+    /* The hold: a letter that was ready stays so at 90% confidence. */
+    const dip = allAt(fresh, (c) => (c === order[5] ? at(32, 99) : at(40, 99)));
+    chk(L.unlockStep(dip, order, T, NOW).added === null, "the newest letter at 32 of 35 wpm, never ready, holds it back");
+    chk(L.unlockStep({ ...dip, ok: dip.open }, order, T, NOW).added === order[6], `but once ready it stays so at ${L.READY_HOLD * 100}% confidence (32 of 35 wpm)`);
+    const fell = allAt(fresh, (c) => (c === order[5] ? at(30, 99) : at(40, 99)));
+    chk(L.unlockStep({ ...fell, ok: fell.open }, order, T, NOW).added === null, "and falls back under it (30 of 35 wpm)");
+  }
+  chk(L.focusLetter(slowOld, T) === order[2], "the slow older letter is still the focus letter", L.focusLetter(slowOld, T));
   const sloppy = allAt(fresh, (c) => (c === order[4] ? at(50, 90) : at(40, 99)));
   chk(L.unlockStep(sloppy, order, T, NOW).added === null && L.focusLetter(sloppy, T) === order[4], "one letter at 90% accuracy holds it back too, and is the focus");
   const few = allAt(fresh, (c) => (c === order[1] ? at(60, 100, L.MIN_PRESSES - 1) : at(40, 99)));
@@ -442,7 +454,7 @@ if (!B) {
     };
   });
   chk(cap.shown && [...cap.open].length === 6 && cap.focus.length === 1 && cap.locked >= 20, "under the text: six unlocked letters, one focus, the rest locked", JSON.stringify(cap));
-  chk(cap.hidden === "true" && /^Unlocked letters: .+\. Focus letter: .+\. \d+ letters still locked\.$/.test(cap.said) && /35 wpm at 95% accuracy/.test(cap.rule), "the strip is drawn for the eye, said in words for a screen reader, with the rule", `${cap.said} | ${cap.rule}`);
+  chk(cap.hidden === "true" && /^Unlocked letters: .+\. Focus letter: .+\. \d+ letters still locked\.$/.test(cap.said) && /25 wpm at 95% accuracy/.test(cap.rule), "the strip is drawn for the eye, said in words for a screen reader, with the rule", `${cap.said} | ${cap.rule}`);
   const first = await textNow();
   const ws = first.trim().split(/\s+/);
   const focus = cap.focus[0];
@@ -522,7 +534,7 @@ if (!B) {
       start: document.getElementById("train-start").getAttribute("href"),
     }));
     chk(v.addr === "?view=training" && v.training && v.focus.length === 1 && v.open === 7, "Training draws the keyboard: one focus letter and the seven unlocked of en:qwerty", JSON.stringify(v));
-    chk(/^7 of \d+ letters unlocked; the focus letter is .\. . unlocks when every unlocked letter reaches 35 wpm at 95% accuracy\. A lesson lasts about 45 seconds\.$/.test(v.status) && v.start === "/practice/?mode=letters", "it says where the letters stand and how long a lesson lasts, and Start training opens one", v.status);
+    chk(/^7 of \d+ letters unlocked; the focus letter is .\. . unlocks when the newest unlocked letter reaches 25 wpm and every unlocked letter 95% accuracy\. A lesson lasts about 45 seconds\.$/.test(v.status) && v.start === "/practice/?mode=letters", "it says where the letters stand and how long a lesson lasts, and Start training opens one", v.status);
     const c390 = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
     await c390.addInitScript(() => { window.__ls = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); } catch {} });
     const q = await c390.newPage();
@@ -539,16 +551,16 @@ if (!B) {
   await p.goto(B + "/settings/#letters", { waitUntil: "domcontentloaded" });
   await p.waitForFunction(() => /letters unlocked/.test((document.getElementById("letters-status") || {}).textContent || ""), null, { timeout: 20000 }).catch(() => {});
   const st = await p.evaluate(() => ({ wpm: document.getElementById("pref-lettersWpm").value, acc: document.getElementById("pref-lettersAcc").value, status: document.getElementById("letters-status").textContent }));
-  chk(st.wpm === "35" && st.acc === "95" && /English on QWERTY \(US\): 7 of \d+ letters unlocked/.test(st.status), "Settings shows the target and the progress for the list and layout", JSON.stringify(st));
+  chk(st.wpm === "25" && st.acc === "95" && /English on QWERTY \(US\): 7 of \d+ letters unlocked/.test(st.status), "Settings shows the target and the progress for the list and layout", JSON.stringify(st));
   await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.preferences.speedUnit = "cpm"; return x; }); });
   await p.reload({ waitUntil: "domcontentloaded" });
-  await p.waitForFunction(() => document.getElementById("pref-lettersWpm").value === "175", null, { timeout: 15000 }).catch(() => {});
+  await p.waitForFunction(() => document.getElementById("pref-lettersWpm").value === "125", null, { timeout: 15000 }).catch(() => {});
   const cpm = await p.evaluate(() => document.getElementById("pref-lettersWpm").value);
   await p.fill("#pref-lettersWpm", "200");
   await p.dispatchEvent("#pref-lettersWpm", "change");
   await p.selectOption("#pref-lettersAcc", "98");
   pr = await prof();
-  chk(cpm === "175" && pr.preferences.lettersWpm === 40 && pr.preferences.lettersAcc === 98, "the target is typed in the speed unit (175 cpm is 35 wpm) and kept in wpm", JSON.stringify({ cpm, wpm: pr.preferences.lettersWpm, acc: pr.preferences.lettersAcc }));
+  chk(cpm === "125" && pr.preferences.lettersWpm === 40 && pr.preferences.lettersAcc === 98, "the target is typed in the speed unit (125 cpm is 25 wpm) and kept in wpm", JSON.stringify({ cpm, wpm: pr.preferences.lettersWpm, acc: pr.preferences.lettersAcc }));
   await p.click("#letters-unlock-all");
   await p.waitForTimeout(400);
   pr = await prof();

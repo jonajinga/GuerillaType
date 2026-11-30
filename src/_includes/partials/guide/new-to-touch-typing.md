@@ -3,8 +3,8 @@
 <h3 id="where-to-start">Where to start</h3>
 
 1. **Find the home row.** Put your left index finger on F and your right index finger on J; both keys have a small bump you can feel. The other fingers rest on D, S, A, and on K, L, and semicolon, and your thumbs rest on the space bar. After every reach, your fingers come back to these keys.
-2. **Take Lessons 1 to 9 in order.** [Lesson 1](/practice/?lesson=1) uses only F and J, and each lesson after it adds a few keys: the home row first, then the top and bottom rows. Pass each with 90% accuracy at 18 wpm. Both numbers are low on purpose: they ask whether your fingers know the keys, not whether you are fast. If you catch yourself looking at the keyboard, slow down.
-3. **Take a one-minute test.** When those nine lessons feel easy, run a [one-minute timed test](/practice/?mode=time&duration=60). The number at the end is your starting speed, and [stats](/stats/) keeps every run after it.
+2. **Take the first two stages in order.** [Lesson 1](/practice/?lesson={{ navigation.courseOrder[0] }}) is the F key alone, and each lesson after it adds a key or two: the home row first, then the top and bottom rows. Pass each with {{ course.passAcc }}% accuracy at {{ course.passWpm }} wpm on the home row, a little faster after it. The speed is low on purpose: it asks whether your fingers know the keys, not whether you are fast. If you catch yourself looking at the keyboard, slow down.
+3. **Take a one-minute test.** When those two stages feel easy, run a [one-minute timed test](/practice/?mode=time&duration=60). The number at the end is your starting speed, and [stats](/stats/) keeps every run after it.
 
 Type a little every day. Twenty minutes a day for two weeks does more than four hours on a Saturday, and the streak on the stats page counts the days for you.
 
@@ -23,4 +23,4 @@ Take breaks. Every twenty minutes, look at something twenty feet away for twenty
 
 Every key you press practices something. At 88% accuracy you practice the wrong motion on about one key in eight, and it becomes a habit. So slow down until the mistakes stop, and let speed come back on its own.
 
-Aim for 96% accuracy or better. The [stats page](/stats/) shows the accuracy of every run; while yours is below 96%, make the next run slower. To make each mistake cost you at once, set **Stop on error** to *Letter* in Settings, under [Typing test](/settings/#test-behaviour): the cursor will not move past a wrong key until you type the right one.
+Aim for {{ course.passAcc }}% accuracy or better, the accuracy every lesson asks. The [stats page](/stats/) shows the accuracy of every run; while yours is below {{ course.passAcc }}%, make the next run slower. To make each mistake cost you at once, set **Stop on error** to *Letter* in Settings, under [Typing test](/settings/#test-behaviour): the cursor will not move past a wrong key until you type the right one.

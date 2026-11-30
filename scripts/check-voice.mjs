@@ -334,7 +334,10 @@ console.log("\nI. the catalogs");
     pick("challenges.js", (await load("src/_data/challenges.js")).default, items);
     pick("drills.js", (await load("src/_data/drills.js")).default, items);
     pick("wordlists.js", (await load("src/_data/wordlists.js")).default, items);
-    pick("lessons.js", (await load("src/_data/lessons.js")).default, items);
+    /* A reading passage's title is its author and the work's own title
+       (release 247): the author's words, as the passage is, so not held to
+       the site's voice. */
+    pick("lessons.js", (await load("src/_data/lessons.js")).default.map((l) => (l.author ? { ...l, title: undefined, work: undefined } : l)), items);
     pick("course.js", (await load("src/assets/js/engine/course.js")).STAGES, items);
     pick("modes.js", (await load("src/_data/modes.js")).default, items);
     pick("achievements.js", (await load("src/assets/js/engine/achievements.js")).ALL_ACHIEVEMENTS, items);

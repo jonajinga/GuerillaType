@@ -91,7 +91,14 @@ async function typeRun(p, { url = "/practice/?mode=words&words=10", go = true, w
   await p.waitForFunction(() => window.__tt && window.__tt.target && !/^Loading/.test(document.getElementById("tt-hint").textContent));
   await p.click(".tt-stage").catch(() => {});
   const t = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
-  const slip = t.indexOf(" ") + 2;
+  /* The slip lands on the run's most common letter when it has five or
+     more (release 247: Keys that slowed you down names a key only after
+     five presses), so the card has a key to list; otherwise in the
+     second word, as before. */
+  const tally = {};
+  for (const c of t) if (/\S/.test(c)) tally[c] = (tally[c] || 0) + 1;
+  const top = Object.entries(tally).sort((a, b) => b[1] - a[1])[0];
+  const slip = top && top[1] >= 5 ? t.indexOf(top[0]) : t.indexOf(" ") + 2;
   for (let i = 0; i < t.length; i++) {
     if (wrong && i === slip) { await p.keyboard.type(t[i] === "x" ? "q" : "x", { delay: 75 }); await p.keyboard.press("Backspace"); }
     await p.keyboard.type(t[i], { delay: 75 });
@@ -463,7 +470,8 @@ for (const size of [
   });
   const o = row.keys.find((k) => k.key === "o");
   const e = row.keys.find((k) => k.key === "e");
-  const hasO = t.includes("o"), hasE = (t.match(/e/g) || []).length >= 2;
+  /* A key is named after five presses (release 247). */
+  const hasO = (t.match(/o/g) || []).length >= 5, hasE = (t.match(/e/g) || []).length >= 5;
   chk(!hasO || (o && /^\d+ ms$/.test(o.ms) && parseInt(o.ms, 10) >= 300), "H. a key typed slowly is listed with its time in ms", JSON.stringify(o || row));
   chk(!hasE || (e && /^\d+ missed$/.test(e.missed) && /missed \d+ of \d+/.test(e.tip)), "H. a key missed says how often", JSON.stringify(e || row));
   /* A tooltip gives a few words (plans/quiet.md, decision 3): the key's

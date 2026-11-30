@@ -66,7 +66,7 @@ export const DEFAULTS = {
   "pref-paceCaretTag": MARKUP,
   "pref-paceRepeat": false,
   "pref-crowdGhosts": true,
-  "pref-breakReminder": "off",   // release 40: off for everyone until turned on (plans/boards.md, P4)
+  "pref-breakReminder": "25",    // release 247: on, every 25 minutes of typing (the owner, November 30, 2026)
   "pref-stopOnError": false,
   "pref-ruleLevel": "standard",   // shown from the rules below, and sets them (pages/settings-typing.js); Reset brings back Standard
   "pref-forgiveErrors": false,
@@ -276,7 +276,7 @@ export const DEFAULTS = {
   "pref-cardChartErrors": true,
   "pref-cardChartSmooth": "light",
   "pref-cardChartHeight": "medium",
-  "pref-lettersWpm": "35",
+  "pref-lettersWpm": "25",
   "pref-lettersAcc": "95",
   "pref-lettersSeconds": "45",
   /* Training's stages after the letters (release 32), each on. */

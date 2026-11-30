@@ -29,7 +29,7 @@ const PANEL_W = 168, PANEL_H = 112;
 const PAD_L = 26, PAD_R = 8, PAD_T = 22, PAD_B = 16;
 const MAX_COLS = 4;
 
-/* The curriculum is 500 lessons. Four columns with no row cap meant a
+/* The curriculum is about 500 lessons. Four columns with no row cap meant a
    section 12,000px tall -- about fourteen screens -- for exactly the
    user who has practiced the most, which is the opposite of the problem
    this chart was rewritten to solve. Cap the grid at the lessons the

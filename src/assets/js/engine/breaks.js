@@ -1,8 +1,9 @@
 /* Break reminders (release 40; plans/boards.md, P4 to P7; plans/
    endurance.md, section 5).
 
-   Off for everyone until the person turns them on: Settings, While you
-   type, Breaks (preference breakReminder: "off", "10" or "25", the
+   On for everyone, every 25 minutes of typing, since release 247 (the
+   owner, November 30, 2026; until then off until turned on): Settings,
+   While you type, Breaks (preference breakReminder: "off", "10" or "25", the
    minutes of typing between reminders). The typing time of each
    finished run adds up on this device. When it reaches the rhythm, the
    results card of the run that crossed it carries one row that says so,
@@ -28,7 +29,7 @@ export const AWAY_MS = 5 * 60 * 1000;
 
 /* The rhythm chosen, in minutes, or 0 when reminders are off. */
 export function breakRhythm(prefs) {
-  const v = prefs && prefs.breakReminder != null ? String(prefs.breakReminder) : "off";
+  const v = prefs && prefs.breakReminder != null ? String(prefs.breakReminder) : "25";
   return BREAK_RHYTHMS[v] || 0;
 }
 
