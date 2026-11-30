@@ -166,7 +166,7 @@ if (!fs.existsSync(path.join(SITE, "speeches", "index.html"))) {
     if (!h.includes(sp.sourceUrl)) pageFaults.push(`${sp.slug}: no link to its source`);
     if (!h.includes(sp.rightsReason.replace(/'/g, "’").slice(0, 30)) && !h.includes(sp.rightsReason.slice(0, 30))) pageFaults.push(`${sp.slug}: no reason it may be published`);
     if (/content note/i.test(h) || h.includes("book-header__note")) pageFaults.push(`${sp.slug}: a content note`);
-    if (h.includes(`/og/speech/`) || h.includes(`/og/book/${sp.slug}.png`)) pageFaults.push(`${sp.slug}: a card of its own`);
+    if (h.includes(`/og/speech/`) || h.includes(`/og/book/${sp.slug}.png`) || h.includes("/og/books.png") || h.includes("/og/stories.png")) pageFaults.push(`${sp.slug}: a card of its own`);
     const idx = path.join(SITE, "data", "books", sp.slug, "index.json");
     if (!fs.existsSync(idx)) { pageFaults.push(`${sp.slug}: no files for the practice page`); continue; }
     if (fs.existsSync(path.join(SITE, "data", "books", `${sp.slug}.json`))) pageFaults.push(`${sp.slug}: a whole file shipped`);

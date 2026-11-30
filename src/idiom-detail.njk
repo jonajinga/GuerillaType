@@ -15,8 +15,9 @@ eleventyComputed:
   # literal &#39; in og:title.
   title: "{{ idiom.text | safe }}: meaning and typing practice"
   description: "{{ idiom.text | safe }}: {{ idiom.meaning | safe }}. Type the phrase on GuerillaType."
-  ogImage: "/og/idiom/{{ idiom.id }}.png"
-  ogImageAlt: "The idiom {{ idiom.text | safe }}, on a GuerillaType card"
+  # One card for every idiom (release 218).
+  ogImage: "/og/idioms.png"
+  ogImageAlt: "Idioms on GuerillaType: old sayings and their meanings to type"
 ---
 {% set ITEM = {
   kind: "idiom",

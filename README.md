@@ -17,7 +17,7 @@ npm run dev          # the Eleventy dev server, with live reload
 
 ```sh
 npm run build                  # everything, link-preview images included
-OG_SKIP=1 npm run build        # skips the 3,600 link-preview images: much faster
+OG_SKIP=1 npm run build        # skips the link-preview images: faster
 GT_ACCOUNTS=1 npm run build    # the build with accounts switched on
 ```
 

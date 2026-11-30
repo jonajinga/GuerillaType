@@ -11,7 +11,7 @@
                 Everything after the "#" is never sent to any server by
                 any browser. Copy link, the native share sheet, email
                 and Telegram carry this, because those go to a person.
-     imageUrl   /og/result/<wpm>-<band>.png, the card the build
+     imageUrl   /og/run/<mode>.png, the card the build
                 pre-rendered. Free plan: no image is drawn per request.
 
    What may appear in the query is fixed by lib/og/validate.js and
@@ -341,7 +341,7 @@ export async function build(ctx) {
   const qs = query.toString();
   const shortUrl = `${origin}/r/?${qs}`;
   const fullUrl = frag.fragment ? `${shortUrl}#${frag.fragment}` : shortUrl;
-  const imageUrl = origin + resultImagePath(query.get("wpm"), query.get("acc"));
+  const imageUrl = origin + resultImagePath(query.get("mode"));
   const { title, text, kindMode } = shareText(c);
 
   return {
@@ -410,7 +410,7 @@ export function wireResultShare(btn, ctx) {
     btn.setAttribute("data-share-text", text);
     btn.setAttribute("data-share-short-url", shortUrl);
     btn.setAttribute("data-share-url", shortUrl);
-    btn.setAttribute("data-share-image", origin + resultImagePath(query.get("wpm"), query.get("acc")));
+    btn.setAttribute("data-share-image", origin + resultImagePath(query.get("mode")));
     /* A run of your own: signed in, it names you, and the sheet offers
        Share without my name (release 41b, share.js). */
     btn.setAttribute("data-share-own", "1");

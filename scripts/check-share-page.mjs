@@ -47,7 +47,6 @@ import { chromium } from "./lib/gate-browser.mjs";
 /* The quiet redesign (plans/quiet.md, S5 and S8): the press that reaches a control now one level down. */
 import { pressShare } from "./lib/test-bar.mjs";
 
-import { bandFor } from "../lib/og/labels.js";
 
 /* The pure halves, imported rather than reimplemented: if the gate
    carried its own idea of the wire format or the band thresholds it
@@ -242,21 +241,26 @@ console.log("\nE. lib/og/r-meta.js: what a scraper is told");
   const good = "v=1&wpm=62&raw=70&acc=96&con=88&dur=30&n=180&err=7&mode=time&lang=en-1k&lay=qwerty&d=2026-09-16";
   const meta = rMeta(good, { origin: "https://guerillatype.com" });
   chk(meta.ok === true, "E. a good query validates");
-  chk(meta.image === `https://guerillatype.com${resultCardPath(62, 96)}`
-    && meta.image.endsWith("/og/result/62.png"),
-    "E. og:image is the pre-rendered card for these numbers", meta.image);
+  /* Release 218: the build's card names the run's mode, never a
+     number; the words carry the number. */
+  chk(meta.image === `https://guerillatype.com${resultCardPath("time")}`
+    && meta.image.endsWith("/og/run/time.png"),
+    "E. og:image is the pre-rendered card for the run's mode", meta.image);
+  chk(!/\d/.test(meta.alt) && /Time/.test(meta.alt), "E. and its alt names the mode and no number, as the card does", meta.alt);
   chk(meta.title.includes("62") && /wpm/i.test(meta.title), "E. the title carries the wpm", meta.title);
   /* Release 98: a run that names its sharer says who, in the words a
      preview shows; one that does not names nobody. */
   const named = rMeta(good + "&by=BrassKestrel482", { origin: "https://guerillatype.com" });
-  chk(named.title === "62 wpm at 96% accuracy, a 30-second test, by BrassKestrel482 on GuerillaType" && /typed by BrassKestrel482/.test(named.description) && /typed by BrassKestrel482/.test(named.alt),
-    "E. a run that names its sharer says who in the title, the description and the alt text (release 98)", named.title);
+  chk(named.title === "62 wpm at 96% accuracy, a 30-second test, by BrassKestrel482 on GuerillaType" && /typed by BrassKestrel482/.test(named.description) && named.alt === meta.alt,
+    "E. a run that names its sharer says who in the title and the description (release 98); the alt describes the card, which names only the mode (release 218)", named.title);
   chk(!/\bby\b/.test(meta.title) && !/typed by/.test(meta.description), "E. and one that does not names nobody", meta.title);
   chk(meta.description.includes("96%"), "E. the description carries the accuracy", meta.description.slice(0, 70));
   chk(meta.url === `https://guerillatype.com/r/?${canonicalQuery(good)}`, "E. og:url is the canonical /r/ link", meta.url);
 
   const over = rMeta("v=1&wpm=260&acc=100&mode=words", { origin: "https://x.test" });
-  chk(over.image.endsWith("/og/result/200p.png"), "E. over 200 wpm shares the 200+ card", over.image);
+  chk(over.image.endsWith("/og/run/words.png") && over.title.startsWith("260 wpm"), "E. a words run of 260 wpm shares the words card, its speed in the title", over.image);
+  const none = rMeta("v=1&wpm=62&acc=96", { origin: "https://x.test" });
+  chk(none.image.endsWith("/og/run.png"), "E. a run with no mode shares the card for any run", none.image);
 
   for (const bad of ["v=1&wpm=9999", "v=1", "wpm=62", "v=1&wpm=62&src=q:../../x", "v=1&wpm=62&lang=BUY-NOW", ""]) {
     const m = rMeta(bad, { origin: "https://x.test" });
@@ -621,7 +625,7 @@ for (const [name, link] of Object.entries(built)) {
     "B. words: mode, language and layout are label ids");
   chk(q.get("pb") === "1", "B. words: a new mode best is pb=1", q.get("pb"));
   chk(/^\d{4}-\d{2}-\d{2}$/.test(q.get("d") || ""), "B. words: the date is the shape validate.js wants", q.get("d"));
-  chk(w.imageUrl === `https://guerillatype.com${resultCardPath(71, 96)}`, "B. words: the image is this run's card", w.imageUrl);
+  chk(w.imageUrl === `https://guerillatype.com${resultCardPath("words")}`, "B. words: the image is the words card", w.imageUrl);
 }
 {
   const q = qOf(built.quote), f = fragOf(built.quote);
@@ -889,8 +893,8 @@ const cardQ = new URLSearchParams(new URL(shortU).search);
 chk(Number(cardQ.get("wpm")) === card.wpm && Number(cardQ.get("acc")) === card.acc,
   "F. the query carries the numbers the card shows", `${cardQ.get("wpm")}/${cardQ.get("acc")} vs ${card.wpm}/${card.acc}`);
 chk(card.acc < 100, "F. the run really did land below 100 % (the band is not a constant)", `${card.acc}%`);
-chk(card.d.shareImage.endsWith(`/og/result/${card.wpm > 200 ? "200p" : card.wpm}.png`),
-  "F. the image is the pre-rendered card for these numbers", card.d.shareImage);
+chk(/\/og\/run\/[a-z]+\.png$/.test(card.d.shareImage) && card.d.shareImage.endsWith(`/og/run/${cardQ.get("mode")}.png`),
+  "F. the image is the pre-rendered card for the run's mode", card.d.shareImage);
 const cardFrag = new URLSearchParams(fullU.split("#")[1] || "");
 chk(cardFrag.get("t") === surfaceText, "F. what was on screen is in the fragment, whole",
   (cardFrag.get("t") || "").slice(0, 40));

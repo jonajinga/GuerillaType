@@ -1,18 +1,26 @@
 #!/usr/bin/env node
 /* Build-time Open Graph cards.
  *
- * Runs after Eleventy in `npm run build` and writes ~3,200 PNGs into
- * _site/og/**. They are NOT in git (_site is ignored) -- they are built
+ * Runs after Eleventy in `npm run build` and writes 38 PNGs into
+ * _site/og/ (scripts/lib/og-cards.mjs lists them): one card for each kind
+ * of text (og/<kind>.png), one result card for each mode a shared run
+ * can come from (og/run/<mode>.png) and one for a run with no mode
+ * (og/run.png). They are NOT in git (_site is ignored) -- they are built
  * on every deploy and uploaded by Cloudflare Pages, which only sends
  * files whose hash changed.
+ *
+ * Until release 218 there was a card for every book, story, idiom,
+ * parable, poem, lesson and challenge, and a result card for every wpm
+ * from 0 to 200: about 3,600 files, a fifth of what Cloudflare Pages
+ * allows a site. The owner (29 November 2026): "I don't think we need
+ * 3k+ preview images." A book or a story is now previewed by the books
+ * or the stories card, and a shared run's link carries its speed in
+ * its words (functions/r/index.js), not in its picture.
  *
  * Why pre-render instead of rendering on demand: the site is on the Workers
  * FREE plan, 10 ms CPU per request. satori + resvg is 60-250 ms. So
  * every card a share link can point at has to exist as a static file
- * before the request arrives. That is also why there is a result GRID:
- * a result card cannot be rendered per visitor, so one is built for
- * every wpm 0-200 (plus 200+) x accuracy band -- 1,212 cards that cover
- * every result anyone can share.
+ * before the request arrives.
  *
  *   OG_SKIP=1   skip the whole step (fast local builds, `npm run dev`)
  *   OG_FORCE=1  rebuild even when the PNG is newer than its sources
@@ -37,7 +45,6 @@ import { dirname, resolve, join } from "node:path";
 import { mkdirSync, existsSync, readdirSync, readFileSync, writeFileSync, statSync, rmSync, copyFileSync, renameSync, utimesSync } from "node:fs";
 import { createHash } from "node:crypto";
 
-import { BAND_IDS } from "../lib/og/labels.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
@@ -57,7 +64,7 @@ const FORCE = process.env.OG_FORCE === "1";
    unless OG_CACHE says otherwise: Pages keeps an Eleventy project's
    top-level .cache between builds once Build cache is on (the Pages
    project's build settings), so a release draws only the cards whose
-   inputs changed instead of all 3,600 (owner, 15 November 2026). Without
+   inputs changed instead of all of them (owner, 15 November 2026). Without
    the build cache the folder starts empty and every card is drawn, as
    before. */
 const CACHE_DIR = process.env.OG_CACHE || (process.env.CF_PAGES ? ".cache/og-cards" : "");
@@ -103,123 +110,44 @@ function want(out, srcMtime) {
 
 function readJson(p) { return JSON.parse(readFileSync(p, "utf8")); }
 
-/* content cards from the four corpus JSONs */
-const CORPUS = [
-  { file: "idioms.json", prefix: "id", dir: "idiom" },
-  { file: "parables.json", prefix: "pa", dir: "parable" },
-  { file: "poetry.json", prefix: "po", dir: "poem" },
-];
-const counts = {};
-for (const c of CORPUS) {
-  const path = join(DATA, c.file);
-  const items = readJson(path);
-  const m = mtime(path);
-  counts[c.dir] = items.length;
-  for (const it of items) {
-    if (!it || !it.id) continue;
-    const out = `og/${c.dir}/${it.id}.png`;
-    if (want(out, m)) jobs.push({ t: "content", src: `${c.prefix}:${it.id}`, out });
+/* Every card the build draws: one for each kind of text and one result
+   card for each mode (scripts/lib/og-cards.mjs, release 218). */
+const { cardList, RETIRED_DIRS } = await import("./lib/og-cards.mjs");
+const list = cardList(ROOT);
+const counts = { kind: 0, mode: 0 };
+for (const c of list) {
+  const p = join(ROOT, c.data);
+  const m = existsSync(p) && statSync(p).isDirectory() ? newestIn(p) : mtime(p);
+  if (c.t === "content") counts.kind++; else counts.mode++;
+  if (!want(c.out, m)) continue;
+  jobs.push(c.t === "mode" ? { t: "mode", mode: c.mode, out: c.out } : { t: "content", src: c.src, out: c.out });
+}
+
+/* Cards an earlier build drew and this one does not: a card for each
+   item (og/book/, og/idiom/ and the rest, and the quotes' og/quote/),
+   the result cards for each speed (og/result/), and anything else in
+   og/ off the list. Their old addresses lead on (src/_redirects). */
+for (const d of [...Object.keys(RETIRED_DIRS), "quote", "drill", "result"]) rmSync(join(OG, d), { recursive: true, force: true });
+{
+  const keep = new Set(list.map((c) => c.out.slice(3)));
+  if (existsSync(OG)) {
+    for (const f of readdirSync(OG, { recursive: true })) {
+      const full = join(OG, f);
+      if (f.endsWith(".png") && !keep.has(f.split("\\").join("/"))) rmSync(full, { force: true });
+    }
   }
 }
-
-/* books: one card per book, chapter 0 page 0. None for a book held back
-   (src/_data/bookDrafts.js), and a card an earlier build drew for it is
-   removed: a draft has no page to preview. */
-const bookDrafts = (await import(new URL("../src/_data/bookDrafts.js", import.meta.url).href)).default;
-for (const slug of Object.keys(bookDrafts)) rmSync(join(OG, "book", `${slug}.png`), { force: true });
-const bookFiles = readdirSync(join(DATA, "books")).filter((f) => f.endsWith(".json") && !Object.hasOwn(bookDrafts, f.slice(0, -5)));
-counts.book = bookFiles.length;
-for (const f of bookFiles) {
-  const slug = f.slice(0, -5);
-  const out = `og/book/${slug}.png`;
-  if (want(out, mtime(join(DATA, "books", f)))) jobs.push({ t: "content", src: `bk:${slug}`, out });
-}
-
-/* short stories: one card per story, its first page, drawn as a book's
-   (a story is a one-chapter book; og-node.mjs reads it from
-   src/data/stories/ when src/data/books/ has no such slug) */
-const storyDir = join(DATA, "stories");
-const storyFiles = existsSync(storyDir) ? readdirSync(storyDir).filter((f) => f.endsWith(".json")) : [];
-counts.story = storyFiles.length;
-for (const f of storyFiles) {
-  const slug = f.slice(0, -5);
-  const out = `og/story/${slug}.png`;
-  if (want(out, mtime(join(storyDir, f)))) jobs.push({ t: "content", src: `bk:${slug}`, out });
-}
-
-/* quotes: one card for them all, at /og/quotes.png (notes/quotes.md: no
-   quote has a page of its own since 8 November 2026, so none has a card
-   of its own). It shows one well-known quote, drawn as a quote's card.
-   The cards an earlier build drew for each quote are removed. */
-const QUOTE_CARD = "q-thousand-miles";
-rmSync(join(OG, "quote"), { recursive: true, force: true });
-counts.quotes = 1;
-if (want("og/quotes.png", mtime(join(DATA, "quotes.json")))) jobs.push({ t: "content", src: `q:${QUOTE_CARD}`, out: "og/quotes.png" });
-
-/* songs: one card for them all, at /og/songs.png (notes/songs.md: no
-   song has a page of its own, so none has a card of its own). It shows
-   the first page of one well-known song, drawn as a song's card. */
-const SONG_CARD = "auld-lang-syne";
-counts.songs = 1;
-if (want("og/songs.png", mtime(join(DATA, "songs")))) jobs.push({ t: "content", src: `sg:${SONG_CARD}:0:0`, out: "og/songs.png" });
-
-/* self-talk and facts: one card for each list, at /og/self-talk.png and
-   /og/facts.png (no line or fact has a page of its own), each drawn as
-   that kind's card from one line or fact. */
-const SELFTALK_CARD = "marcus-37";
-const FACT_CARD = "space-21";
-counts.selftalk = 1;
-counts.facts = 1;
-if (want("og/self-talk.png", mtime(join(DATA, "self-talk")))) jobs.push({ t: "content", src: `st:${SELFTALK_CARD}`, out: "og/self-talk.png" });
-if (want("og/facts.png", mtime(join(DATA, "facts")))) jobs.push({ t: "content", src: `ft:${FACT_CARD}`, out: "og/facts.png" });
-/* rhymes and tongue twisters: one card each, /og/rhymes.png and
-   /og/tongue-twisters.png (notes/rhymes.md), each the first page of one
-   well-known item, drawn as its kind's card. */
-counts.rhymes = 1;
-if (want("og/rhymes.png", mtime(join(DATA, "rhymes")))) jobs.push({ t: "content", src: "rh:the-owl-and-the-pussy-cat:0:0", out: "og/rhymes.png" });
-counts.twisters = 1;
-if (want("og/tongue-twisters.png", mtime(join(DATA, "twisters")))) jobs.push({ t: "content", src: "tw:peter-piper:0:0", out: "og/tongue-twisters.png" });
-
-/* lessons / challenges / drills live in src/_data as ESM */
-const { cardItems } = await import(new URL("../lib/og/content-cards.js", import.meta.url).href);
-for (const [name, prefix, dir] of [["lessons", "ls", "lesson"], ["challenges", "ch", "challenge"], ["drills", "dr", "drill"]]) {
-  const mod = await import(new URL(`../src/_data/${name}.js`, import.meta.url).href);
-  const items = typeof mod.default === "function" ? await mod.default() : mod.default;
-  const m = mtime(join(ROOT, "src", "_data", `${name}.js`));
-  /* One card a lesson, one a challenge ladder, none a drill
-     (lib/og/content-cards.js). */
-  const cards = cardItems(name, items);
-  counts[dir] = cards.length;
-  for (const it of cards) {
-    const out = `og/${dir}/${it.id}.png`;
-    if (want(out, m)) jobs.push({ t: "content", src: it.src, out });
-  }
-}
-
-/* the Free-plan result grid */
-/* Release 101: one card a speed, no accuracy band, 202 in all. */
-let gridCount = 0;
-for (let wpm = 0; wpm <= 200; wpm++) {
-  gridCount++;
-  const out = `og/result/${wpm}.png`;
-  if (want(out, 0)) jobs.push({ t: "grid", wpm, label: String(wpm), out });
-}
-gridCount++;
-if (want("og/result/200p.png", 0)) jobs.push({ t: "grid", wpm: 200, label: "200+", out: "og/result/200p.png" });
-counts.result = gridCount;
 
 /* the committed default card */
 const DEFAULT_PNG = join(ROOT, "src", "assets", "img", "og-default.png");
 jobs.push({ t: "default", out: null });
 
 /* ── output directories, once, on this thread ────────────────────── */
-for (const d of ["idiom", "parable", "poem", "book", "story", "lesson", "challenge", "drill", "result"]) {
-  mkdirSync(join(OG, d), { recursive: true });
-}
+mkdirSync(join(OG, "run"), { recursive: true });
 
 /* ── the card cache (OG_CACHE) ───────────────────────────────────────
    A card is a pure function of its model (scripts/lib/og-node.mjs
-   modelFor: the resolved text, or the grid's wpm and band) and of the
+   modelFor: the resolved text, or the result card's mode) and of the
    renderer: lib/og/, og-worker.mjs, the drawing half of og-node.mjs
    (RENDERER_SOURCE; its data half is covered by the model), the card
    fonts and the versions of satori, resvg and yoga. So the hash of exactly those
@@ -351,10 +279,7 @@ console.log(
   `[og] ${done - failed} rendered, ${CACHE ? `${fromCache} from cache, ` : ""}${skipped} unchanged, ${failed} failed  ` +
   `(${n} PNGs, ${(bytes / 1048576).toFixed(1)} MB in _site/og)  ${ms} ms, ${poolSize} threads`,
 );
-console.log(
-  "[og] " + ["quotes", "idiom", "parable", "poem", "book", "lesson", "challenge", "drill", "result"]
-    .map((k) => `${k} ${counts[k]}`).join(" · "),
-);
+console.log(`[og] ${counts.kind} kind cards · ${counts.mode} result cards, one a mode`);
 if (failed) {
   for (const f of failures.slice(0, 10)) console.error("  " + f);
   if (failures.length > 10) console.error(`  …and ${failures.length - 10} more`);

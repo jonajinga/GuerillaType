@@ -42,10 +42,10 @@ const read = (slug) => { try { return JSON.parse(fs.readFileSync(path.join(BOOKS
 const FILE_LIMIT = 20000;
 /* What this gate allows: 1,000 under Cloudflare's 20,000. Since every
    cover came to the site (8 November 2026) the full build aims at
-   18,800 at most; the gate allows that and 200 more, about three months
-   of new Standard Ebooks releases at a cover, a page, an outline, a
-   part and a card a book, so it fails while there is still room to act
-   (notes/standard-ebooks.md, "Every cover"). It was 19,500. */
+   18,800 at most; the gate allows that and 200 more, so it fails while
+   there is still room to act (notes/standard-ebooks.md, "Every cover").
+   It was 19,500. Since release 218 (1 MB parts, no card an item) a new
+   book costs about three files: a cover, a page and an outline. */
 const FILE_BUDGET = 19000;
 const BUILD_LIMIT_MS = 20 * 60 * 1000;
 
@@ -194,25 +194,10 @@ if (!fs.existsSync(path.join(SITE, "library"))) {
   chk(lic.includes("https://standardebooks.org/") && /CC0 1\.0 Universal Public Domain Dedication/.test(lic), "/license/ credits Standard Ebooks and their dedication");
   /* The cards the full build draws, listed as scripts/gen-og-images.mjs
      lists them, so a build made without them (OG_SKIP=1) is counted as
-     Cloudflare would count the real one. */
-  const ids = (f) => { try { return JSON.parse(fs.readFileSync(path.join("src/data", f), "utf8")).filter((x) => x && x.id).length; } catch { return 0; } };
-  const { cardItems } = await import(path.resolve("lib/og/content-cards.js"));
-  const mods = async (n) => { const m = await import(path.resolve(`src/_data/${n}.js`)); const v = typeof m.default === "function" ? await m.default() : m.default; return cardItems(n, v).length; };
-  const storyCards = fs.existsSync("src/data/stories") ? fs.readdirSync("src/data/stories").filter((f) => f.endsWith(".json")).length : 0;
-  /* One card for all the songs, /og/songs.png (notes/songs.md). */
-  const songCards = fs.existsSync("src/data/songs") ? 1 : 0;
-  /* One card each for self-talk and facts, /og/self-talk.png and
-     /og/facts.png (notes/self-talk.md, notes/facts.md). */
-  const shortCards = (fs.existsSync("src/data/self-talk") ? 1 : 0) + (fs.existsSync("src/data/facts") ? 1 : 0);
-  /* And one for all the quotes, /og/quotes.png (notes/quotes.md). */
-  const quoteCards = ids("quotes.json") ? 1 : 0;
-  /* And one each for the rhymes and the tongue twisters (notes/rhymes.md). */
-  const rhymeCards = (fs.existsSync("src/data/rhymes") ? 1 : 0) + (fs.existsSync("src/data/twisters") ? 1 : 0);
-  const expectedCards = quoteCards + ids("idioms.json") + ids("parables.json") + ids("poetry.json") + liveAll.length + storyCards + songCards + rhymeCards + shortCards
-    + (await mods("lessons")) + (await mods("challenges")) + (await mods("drills"))
-    /* The result cards, one a speed from 0 to 200 and one past it, with
-       no accuracy band since release 101. */
-    + 202;
+     Cloudflare would count the real one. One a kind of text and one a mode since release 218
+     (scripts/lib/og-cards.mjs). */
+  const { cardList } = await import(path.resolve("scripts/lib/og-cards.mjs"));
+  const expectedCards = cardList(path.resolve(".")).length;
   let files = 0;
   const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) walk(path.join(d, e.name)); else files++; } };
   walk(SITE);

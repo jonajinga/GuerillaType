@@ -25,95 +25,63 @@ const die = (msg) => { console.log(`  FAIL  ${msg}`); console.log("\nRUN ABORTED
 
 if (!existsSync(OG)) die("_site/og is missing — run `npm run build` first (OG_SKIP=1 skips this step).");
 
-const pngs = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".png")) : []);
 const json = (p) => JSON.parse(readFileSync(p, "utf8"));
 
-// ── A. one card per shareable thing ─────────────────────────────────
+// ── A. the cards the build lists ───────────────────────────────────
 console.log("\nA. counts");
 
-/* Quotes have no card each (notes/quotes.md, 8 November 2026): one
-   list, one card, below. */
-const CORPUS = [
-  ["idiom", "src/data/idioms.json"],
-  ["parable", "src/data/parables.json"],
-  ["poem", "src/data/poetry.json"],
+/* Since release 218 there is no card for each item: one card for each
+   kind of text, one result card for each mode and one for any run
+   (scripts/lib/og-cards.mjs). */
+const { cardList, KIND_CARDS, RETIRED_DIRS, RUN_CARD } = await import("./lib/og-cards.mjs");
+const { MODES } = await import("../lib/og/labels.js");
+const listed = cardList(ROOT).map((c) => c.out);
+const drawn = existsSync(OG) ? readdirSync(OG, { recursive: true }).filter((f) => f.endsWith(".png")).map((f) => `og/${f}`) : [];
+const notDrawn = listed.filter((f) => !drawn.includes(f));
+const offList = drawn.filter((f) => !listed.includes(f));
+chk(notDrawn.length === 0, `every card on the list was drawn (${listed.length})`, notDrawn.slice(0, 5).join(", "));
+chk(offList.length === 0, "no card is drawn off the list", offList.slice(0, 5).join(", "));
+chk(listed.length < 60, "a few dozen cards in all, not one an item", `${listed.length} cards`);
+chk(KIND_CARDS.every((c) => listed.includes(c.out)), `one card for each kind of text (${KIND_CARDS.length})`);
+chk(Object.keys(MODES).every((m) => listed.includes(`og/run/${m}.png`)) && listed.includes(RUN_CARD),
+  `one result card for each mode (${Object.keys(MODES).length}) and one for any run`);
+const retired = [...Object.keys(RETIRED_DIRS), "quote", "drill", "result"].filter((d) => existsSync(join(OG, d)));
+chk(retired.length === 0, "no folder of cards one an item, or one a speed, is left", retired.join(", "));
+
+/* Each page that previews with a kind's card names it. */
+const ogOf = (f) => (existsSync(f) ? readFileSync(f, "utf8").match(/<meta[^>]*property=["']?og:image["'\s>][^>]*>/g) || [] : []);
+const pageCards = [
+  ["quotes/index.html", "og/quotes.png"],
+  ["idioms/index.html", "og/idioms.png"],
+  ["parables/index.html", "og/parables.png"],
+  ["poetry/index.html", "og/poems.png"],
+  ["lessons/index.html", "og/lessons.png"],
+  ["challenges/index.html", "og/challenges.png"],
 ];
-for (const [dir, file] of CORPUS) {
-  const ids = json(join(ROOT, file)).map((x) => x.id).filter(Boolean);
-  const files = pngs(join(OG, dir));
-  chk(files.length === ids.length, `_site/og/${dir} has one PNG per id in ${file}`,
-    `${files.length} PNGs vs ${ids.length} ids`);
-  const missing = ids.filter((id) => !files.includes(`${id}.png`));
-  chk(missing.length === 0, `every ${dir} id has its own card`, missing.slice(0, 3).join(", "));
+const idiom = json(join(ROOT, "src/data/idioms.json")).find((x) => x && x.id);
+const parable = json(join(ROOT, "src/data/parables.json")).find((x) => x && x.id);
+const poem = json(join(ROOT, "src/data/poetry.json")).find((x) => x && x.id);
+pageCards.push([`idioms/${idiom.id}/index.html`, "og/idioms.png"], [`parables/${parable.id}/index.html`, "og/parables.png"], [`poetry/${poem.id}/index.html`, "og/poems.png"]);
+const wrong = pageCards.filter(([f, card]) => !ogOf(join(SITE, f)).some((t) => t.includes(`/${card}`)));
+chk(wrong.length === 0, "each list page and an item of each kind names its kind's card", wrong.map(([f]) => f).join(", "));
+const stale = [];
+for (const f of [join(SITE, "index.html"), join(SITE, "read", "index.html"), join(SITE, "practice", "index.html"), ...pageCards.map(([f]) => join(SITE, f))]) {
+  if (existsSync(f) && /\/og\/(?:quote|idiom|parable|poem|book|story|lesson|challenge|result)\//.test(readFileSync(f, "utf8"))) stale.push(f.slice(SITE.length));
 }
+chk(stale.length === 0, "no page points at a card one an item, or one a speed", stale.join(", "));
 
-/* The quotes: one card for them all, /og/quotes.png, and none of the
-   old cards each. /quotes/ and each of its pages of 200 name that card,
-   and no built page still points at a card at /og/quote/<id>.png (an
-   old quote page's address leads to /read/?quote=<id>, src/_redirects). */
-chk(existsSync(join(OG, "quotes.png")), "one card for all the quotes: /og/quotes.png");
-chk(!existsSync(join(OG, "quote")), "no quote has a card of its own (no _site/og/quote)");
-{
-  const quotePages = [join(SITE, "quotes", "index.html")];
-  const pageDir = join(SITE, "quotes", "page");
-  if (existsSync(pageDir)) for (const n of readdirSync(pageDir)) quotePages.push(join(pageDir, n, "index.html"));
-  const ogOf = (f) => (readFileSync(f, "utf8").match(/<meta[^>]*property=["']?og:image["'\s>][^>]*>/) || [""])[0];
-  const wrong = quotePages.filter((f) => !existsSync(f) || !/\/og\/quotes\.png/.test(ogOf(f)));
-  chk(quotePages.length > 1 && wrong.length === 0, "/quotes/ and every page of it share /og/quotes.png",
-    `${quotePages.length} pages${wrong.length ? "; wrong: " + wrong.map((f) => f.slice(SITE.length)).join(", ") : ""}`);
-  const redirects = existsSync(join(SITE, "_redirects")) ? readFileSync(join(SITE, "_redirects"), "utf8") : "";
-  chk(/^\/quotes\/q-[^\s]+ \/read\/\?quote=q-[^\s]+ 301$/m.test(redirects), "an old quote page's address leads to the reader");
-  const stale = [];
-  for (const f of [join(SITE, "index.html"), join(SITE, "read", "index.html"), join(SITE, "practice", "index.html"), ...quotePages]) {
-    if (existsSync(f) && /\/og\/quote\//.test(readFileSync(f, "utf8"))) stale.push(f.slice(SITE.length));
-  }
-  chk(stale.length === 0, "no page points at a card at /og/quote/<id>.png", stale.join(", "));
-}
-
-/* One card per book on the site: none for a book held back
-   (src/_data/bookDrafts.js), which has no page to preview. */
-const bookDrafts = (await import("../src/_data/bookDrafts.js")).default;
-const books = readdirSync(join(ROOT, "src", "data", "books")).filter((f) => f.endsWith(".json") && !Object.hasOwn(bookDrafts, f.slice(0, -5)));
-chk(pngs(join(OG, "book")).length === books.length, "one card per book",
-  `${pngs(join(OG, "book")).length} vs ${books.length}`);
-
-/* Short stories (src/_data/stories.js): one card each, drawn as a book's. */
-const stories = readdirSync(join(ROOT, "src", "data", "stories")).filter((f) => f.endsWith(".json"));
-chk(pngs(join(OG, "story")).length === stories.length, "one card per short story",
-  `${pngs(join(OG, "story")).length} vs ${stories.length}`);
-
-const { cardItems } = await import("../lib/og/content-cards.js");
-for (const [dir, mod] of [["lesson", "lessons"], ["challenge", "challenges"], ["drill", "drills"]]) {
-  const items = (await import(`../src/_data/${mod}.js`)).default;
-  const list = cardItems(mod, typeof items === "function" ? await items() : items);
-  /* A lesson each, a challenge ladder each, no drill (lib/og/content-cards.js). */
-  chk(pngs(join(OG, dir)).length === list.length, `one card per ${dir === "challenge" ? "challenge ladder" : dir}${dir === "drill" ? " (none)" : ""}`,
-    `${pngs(join(OG, dir)).length} vs ${list.length}`);
-}
-
-// ── B. the Free-plan result grid ────────────────────────────────────
-console.log("\nB. result grid");
-
-/* Release 101: one card a speed, no accuracy band. */
-const result = pngs(join(OG, "result"));
-const expected = 202;   // wpm 0..200 plus "200p"
-chk(result.length === expected, "a card for every speed, and no band (release 101)", `${result.length} vs ${expected}`);
-for (const name of ["62.png", "0.png", "200.png", "200p.png", "120.png"]) {
-  chk(result.includes(name), `result/${name} exists`);
-}
-chk(!result.includes("201.png") && !result.some((f) => /-/.test(f)), "the grid stops at 200 (201+ folds into 200p), and no file names a band");
+/* An old card's address, which a preview already shared may hold, leads
+   to its kind's card (src/_redirects). */
+const redirects = existsSync(join(SITE, "_redirects")) ? readFileSync(join(SITE, "_redirects"), "utf8") : "";
+const lost = [...Object.entries(RETIRED_DIRS), ["quote", "og/quotes.png"], ["result", RUN_CARD]]
+  .filter(([d, to]) => !redirects.includes(`/og/${d}/* /${to} 301`) || !listed.includes(to));
+chk(lost.length === 0, "every old card's address leads to a card that is drawn", lost.map(([d]) => d).join(", "));
 
 // ── C. the files are real cards ─────────────────────────────────────
 console.log("\nC. the files themselves");
 
 const SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-const SAMPLE = [
-  join(OG, "result", "62.png"),
-  join(OG, "quotes.png"),
-  join(OG, "poem", json(join(ROOT, "src/data/poetry.json"))[0].id + ".png"),
-  join(OG, "book", books[0].replace(/\.json$/, ".png")),
-  join(OG, "story", stories[0].replace(/\.json$/, ".png")),
-];
+const SAMPLE = [join(OG, "run", "time.png"), join(OG, "run.png"), join(OG, "quotes.png"), join(OG, "poems.png"), join(OG, "books.png"), join(OG, "stories.png")];
 let bytes = 0, n = 0;
 for (const f of SAMPLE) {
   if (!existsSync(f)) { chk(false, `sample exists: ${f.slice(SITE.length)}`); continue; }
@@ -129,7 +97,7 @@ function walk(dir) {
   }
 }
 walk(OG);
-chk(n > 3000, "the whole set was written", `${n} PNGs, ${(bytes / 1048576).toFixed(1)} MB`);
+chk(n === listed.length, "the whole set was written", `${n} PNGs, ${(bytes / 1048576).toFixed(1)} MB`);
 chk(bytes / n > 5 * 1024, "average card is not an empty placeholder", `${(bytes / n / 1024).toFixed(1)} KB average`);
 
 // ── D. the deployed rules ───────────────────────────────────────────

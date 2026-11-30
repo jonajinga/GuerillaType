@@ -1,9 +1,8 @@
 /* The share card, drawn in the browser, for results the server may
    never see.
 
-   A run on a text of your own gets the Free-plan grid card
-   /og/result/<wpm>-<band>.png, which shows a number and an accuracy
-   band and nothing else. It cannot show the text, and that is not a
+   A run on a text of your own gets the Free-plan card
+   /og/run/<mode>.png, which names the mode and nothing else. It cannot show the text, and that is not a
    gap to be closed server-side: the text never leaves the device, so
    there is nothing at guerillatype.com that could draw it. The only
    place a picture of your result can include your words is here.

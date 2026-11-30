@@ -241,7 +241,7 @@ function itemMore(kind, item) {
   share.dataset.shareTitle = kind === "quote" ? `A quote by ${item.author || "an unknown author"}` : kind === "poem" && item.author ? `${item.title} by ${item.author}` : title;
   share.dataset.shareText = kind === "idiom" && item.meaning ? `${one}: ${item.meaning}` : cut;
   share.dataset.shareUrl = location.origin + page;
-  share.dataset.shareImage = location.origin + (kind === "quote" ? "/og/quotes.png" : `/og/${kind}/${encodeURIComponent(item.id)}.png`);
+  share.dataset.shareImage = location.origin + (kind === "quote" ? "/og/quotes.png" : `/og/${kind}s.png`);
   share.dataset.shareKind = kind;
   rows.push(share);
   /* A quote's favorite and rating, and since 14 November 2026 a poem's,

@@ -19,8 +19,8 @@
         destination reports which one and which url it carried. (This
         was the blog post's icon row until the blog was removed.)
      G. The results card carries a Share button whose image points at
-        the pre-rendered card for THIS run's numbers —
-        /og/result/<wpm>-<band>.png — and that file exists in the build.
+        the pre-rendered card for THIS run's mode — /og/run/<mode>.png
+        (release 218) — and that file exists in the build.
      H. Nothing typed leaks. A custom text with sentinel words in its
         title and body is typed to the end; the sentinels appear in no
         intent url, no share text, no dialog text, and no analytics
@@ -33,7 +33,7 @@
 
    Usage:
      npm run build          # not optional: reads _site, and section G
-     node scripts/check-share-sheet.mjs   # needs the /og/result cards
+     node scripts/check-share-sheet.mjs   # needs the /og/run cards
 */
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
@@ -41,12 +41,12 @@ import { extname, join, normalize, resolve } from "node:path";
 import { chromium } from "./lib/gate-browser.mjs";
 /* The quiet redesign (plans/quiet.md, S5 and S8): the press that reaches a control now one level down. */
 import { pressShare } from "./lib/test-bar.mjs";
-/* The Node-side band table, imported rather than copied. lib/og/labels.js
-   is what scripts/gen-og-images.mjs used to NAME the files; if the
-   browser's copy in share/share.js disagrees with it, a result links to
-   a card that was never rendered. The gate must not carry a third
-   opinion about where the boundaries are. */
-import { bandFor as nodeBandFor } from "../lib/og/labels.js";
+/* The Node-side rule, imported rather than copied: lib/og/r-meta.js
+   resultCardPath names the files scripts/gen-og-images.mjs draws; if
+   the browser's copy in share/share.js disagrees with it, a result links
+   to a card that was never rendered. */
+import { resultCardPath as nodeCardPath } from "../lib/og/r-meta.js";
+import { MODES } from "../lib/og/labels.js";
 
 /* Port from the task id, not from habit. 8080 is never ours. */
 const TASK = "share-sheet";
@@ -358,12 +358,10 @@ const shareData = await page.evaluate(() => {
     .find((m) => /accuracy/.test(m.textContent)).querySelector(".results__value").textContent, 10);
   return { d: Object.assign({}, b.dataset), wpm, acc };
 });
-const band = nodeBandFor;   // lib/og/labels.js, the file the cards were named from
-const wantImg = `${B}/og/result/${shareData.wpm > 200 ? "200p" : shareData.wpm}.png`;
+const wantImg = `${B}/og/run/words.png`;
 chk(shareData.d.shareImage === wantImg,
-  `G. image is the pre-rendered card for ${shareData.wpm} wpm / ${shareData.acc}% (band ${band(shareData.acc)})`,
+  `G. image is the pre-rendered card for the run's mode, words (${shareData.wpm} wpm / ${shareData.acc}% is in the words)`,
   shareData.d.shareImage);
-chk(shareData.acc < 100, "G. the run really did land below 100 % (the band is not a constant)", `${shareData.acc}%`);
 const imgRes = await fetch(shareData.d.shareImage).catch(() => null);
 const imgBuf = imgRes && imgRes.ok ? Buffer.from(await imgRes.arrayBuffer()) : null;
 chk(!!imgBuf && imgBuf.length > 1000 && imgBuf[0] === 0x89 && imgBuf.toString("latin1", 1, 4) === "PNG",
@@ -400,30 +398,17 @@ chk(!!openedRes && openedRes.props.surface === "result" && openedRes.props.mode 
   "G. share_opened carries surface=result and the mode", JSON.stringify(openedRes && openedRes.props));
 await page.keyboard.press("Escape");
 
-/* The band boundaries, all of them, not just the one this run landed
-   in. Four files used to carry this table; share.js is the browser's
-   copy and practice-boot now calls it rather than repeating it. The
-   comparison is against lib/og/labels.js, imported above — so moving a
-   boundary in either file is caught whatever the run scored. */
-const BOUNDARIES = [0, 79, 80, 89, 90, 94, 95, 97, 98, 99, 100];
-const browserBands = await page.evaluate(async (accs) => {
+/* Every mode, and a run with none or an unknown one: the browser's
+   copy (share.js resultImagePath) and lib/og/r-meta.js agree. */
+const PROBES = [...Object.keys(MODES), "", "no-such-mode", "__proto__"];
+const browserPaths = await page.evaluate(async (modes) => {
   const m = await import("/assets/js/share/share.js");
-  return {
-    bands: accs.map((a) => m.bandFor(a)),
-    paths: [[0, 100], [61, 95], [200, 100], [201, 98], [999, 79]].map(([w, a]) => m.resultImagePath(w, a)),
-  };
-}, BOUNDARIES);
-const nodeBands = BOUNDARIES.map((a) => nodeBandFor(a));
-chk(JSON.stringify(browserBands.bands) === JSON.stringify(nodeBands),
-  "G. share.js bandFor() agrees with lib/og/labels.js at every boundary",
-  `${BOUNDARIES.map((a, i) => `${a}:${browserBands.bands[i]}`).join(" ")} vs ${nodeBands.join(",")}`);
-/* Expected names built from lib/og/labels.js, not typed out here: the
-   gate carrying its own idea of the boundaries is what this round of
-   review removed. Accuracies sit ON the boundaries on purpose. */
-const wantPaths = [[0, 100], [61, 95], [200, 100], [201, 98], [999, 79]]
-  .map(([w]) => `/og/result/${w > 200 ? "200p" : w}.png`);
-chk(JSON.stringify(browserBands.paths) === JSON.stringify(wantPaths),
-  "G. resultImagePath clamps at 200, one card a speed (release 101)", browserBands.paths.join(" "));
+  return modes.map((x) => m.resultImagePath(x));
+}, PROBES);
+const nodePaths = PROBES.map((x) => nodeCardPath(x));
+chk(JSON.stringify(browserPaths) === JSON.stringify(nodePaths),
+  "G. share.js resultImagePath agrees with lib/og/r-meta.js for every mode, and for none",
+  PROBES.map((x, i) => browserPaths[i] === nodePaths[i] ? "" : `${x}:${browserPaths[i]} vs ${nodePaths[i]}`).filter(Boolean).join(" "));
 
 // ================================================================ I
 console.log("\nI. the result links back to the text that produced it");

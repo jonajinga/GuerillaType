@@ -392,7 +392,7 @@ async function boot() {
         fullUrl: shortLink || location.href,
         runUrl: location.href,
         sharedShort: !!shortLink,
-        imageUrl: location.origin + resultCardPath(model.wpm, model.acc),
+        imageUrl: location.origin + resultCardPath(model.mode),
         kind: "result",
         mode: model.mode || "",
         surface: "share-landing",

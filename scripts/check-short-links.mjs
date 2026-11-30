@@ -330,7 +330,7 @@ const browserNav = { "Sec-Fetch-Mode": "navigate", "Sec-Fetch-Dest": "document",
   chk(res.status === 200 && /text\/html/.test(res.headers.get("content-type") || ""), "C. a link preview gets a page", String(res.status));
   chk(tag(/<title>([^<]*)<\/title>/) === meta.title && tag(/property="og:title" content="([^"]*)"/) === meta.title, "C. with the long link's own title", meta.title);
   chk(tag(/property="og:description" content="([^"]*)"/) === meta.description, "C. and its description");
-  chk(tag(/property="og:image" content="([^"]*)"/) === meta.image && /\/og\/result\/60\.png$/.test(meta.image), "C. and its pre-rendered result card", meta.image);
+  chk(tag(/property="og:image" content="([^"]*)"/) === meta.image && /\/og\/run\/words\.png$/.test(meta.image), "C. and its pre-rendered result card, the words card (release 218)", meta.image);
   chk(tag(/name="twitter:card" content="([^"]*)"/) === "summary_large_image" && tag(/name="twitter:image" content="([^"]*)"/) === meta.image, "C. a large card on X too");
   chk(tag(/property="og:url" content="([^"]*)"/) === `${ORIGIN_T}/s/${made.code}`, "C. og:url is the short link itself");
   chk(tag(/http-equiv="refresh" content="0; url=([^"]*)"/) === `${ORIGIN_T}/r/?${WORDS_Q}#${WORDS_F}&s=${made.code}`, "C. and a refresh to the replay, for anything that follows one");

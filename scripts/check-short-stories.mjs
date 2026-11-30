@@ -143,7 +143,8 @@ if (!fs.existsSync(path.join(SITE, "stories", "index.html"))) {
     const h = fs.readFileSync(f, "utf8");
     if (!h.includes(st.sourceUrl)) pageFaults.push(`${st.slug}: no link to its edition`);
     if (/content note/i.test(h) || h.includes("book-header__note")) pageFaults.push(`${st.slug}: a content note`);
-    if (!h.includes(`/og/story/${st.slug}.png`)) pageFaults.push(`${st.slug}: no card of its own`);
+    /* Its cover, or the stories card (release 218: no card a story). */
+    if (!h.includes("/og/stories.png")) pageFaults.push(`${st.slug}: no stories card`);
     const idx = path.join(SITE, "data", "books", st.slug, "index.json");
     if (!fs.existsSync(idx)) { pageFaults.push(`${st.slug}: no files for the practice page`); continue; }
     /* No whole file ships, as for the books: the outline and parts. */

@@ -18,7 +18,7 @@
  *      a label draws an empty chip; section D compares the maps against
  *      wordlists.js, modes.js and layouts.js.
  *   4. Non-determinism. Two identical renders must be byte-identical,
- *      or every deploy re-uploads 3,600 files and no "did the design
+ *      or every deploy re-uploads every card and no "did the design
  *      change?" question can ever be answered.
  *
  * Run: npm run og-render */
@@ -35,7 +35,7 @@ const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x
 const die = (msg) => { console.log(`  FAIL  ${msg}`); console.log("\nRUN ABORTED — counts below are partial."); console.log(`\n${pass} passed, ${fail + 1} failed`); process.exit(1); };
 
 const { FONT_FILES, CARD } = await import("../lib/og/theme.js");
-const { MODES, LANGS, LAYOUTS, BANDS, BAND_IDS, bandFor, durationLabel } = await import("../lib/og/labels.js");
+const { MODES, LANGS, LAYOUTS, durationLabel } = await import("../lib/og/labels.js");
 const { validate, parseSrc } = await import("../lib/og/validate.js");
 const { resolveSrc, pageStarts: ogPageStarts } = await import("../lib/og/resolve.js");
 const { pageStarts } = await import("../src/assets/js/engine/book-structure.js");
@@ -96,7 +96,9 @@ const CONTENT_MODEL = {
   layout: "content",
   content: { kind: "quote", text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
 };
-const GRID_MODEL = { layout: "result", variant: "grid", wpm: 62, wpmLabel: "62" };
+/* The build's result card for a mode (release 218): the mode's name and
+   no number. */
+const GRID_MODEL = { layout: "result", variant: "mode", mode: "twister" };
 
 const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
@@ -125,7 +127,10 @@ async function render(name, model) {
 
 const resultPng = await render("result", RESULT_MODEL);
 const contentPng = await render("content", CONTENT_MODEL);
-const gridPng = await render("grid", GRID_MODEL);
+const gridPng = await render("mode", GRID_MODEL);
+const timePng = await render("mode time", { layout: "result", variant: "mode", mode: "time" });
+const anyPng = await render("any run", { layout: "result", variant: "mode", mode: "" });
+if (timePng && anyPng && gridPng) chk(!timePng.equals(anyPng) && !timePng.equals(gridPng), "each mode's result card is its own");
 
 if (resultPng && contentPng && gridPng) {
   chk(!resultPng.equals(contentPng) && !resultPng.equals(gridPng) && !contentPng.equals(gridPng),
@@ -301,9 +306,14 @@ chk(layoutIds.length >= 4, "layouts.js read", layoutIds.join(", "));
 const missingLay = layoutIds.filter((id) => !LAYOUTS[id]);
 chk(missingLay.length === 0, "every keyboard layout has a label", missingLay.join(", "));
 
-chk(BAND_IDS.every((b) => BANDS[b]), "every accuracy band has a label", BAND_IDS.join(","));
-chk(bandFor(96.4) === "95" && bandFor(100) === "100" && bandFor(79) === "u80" && bandFor(98) === "98",
-  "bandFor puts accuracy in the right band");
+/* The build's result cards show no number and no accuracy (release
+   218): the tree for a mode's card holds its name and no digit. */
+{
+  const { buildCard } = await import("../lib/og/card.js");
+  const words = (n) => { const out = []; const walk = (x) => { if (!x) return; if (typeof x === "string") out.push(x); else if (Array.isArray(x)) x.forEach(walk); else if (x.props) walk(x.props.children); }; walk(n); return out.join(" "); };
+  const bad = Object.keys(MODES).filter((m) => { const t = words(buildCard({ layout: "result", variant: "mode", mode: m })); return !t.includes(MODES[m]) || /\d/.test(t.replace(/guerillatype\.com/g, "")); });
+  chk(bad.length === 0, "each mode's result card names its mode and no number", bad.join(", "));
+}
 chk(durationLabel(30) === "30s" && durationLabel(90) === "1:30" && durationLabel(300) === "5:00",
   "durationLabel", `${durationLabel(30)} / ${durationLabel(90)} / ${durationLabel(300)}`);
 

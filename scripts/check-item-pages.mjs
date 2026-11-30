@@ -319,9 +319,10 @@ for (const c of CORPORA) {
     const html = readFileSync(file, "utf8");
     const m = metaMap(html);
 
-    const wantImg = `${ORIGIN}/og/${c.kind}/${it.id}.png`;
+    /* One card for each kind since release 218 (scripts/lib/og-cards.mjs). */
+    const wantImg = `${ORIGIN}/og/${c.kind}s.png`;
     if (m.get("og:image") !== wantImg && badImg.length < 3) badImg.push(`${it.id} → ${m.get("og:image")}`);
-    const card = resolve(ROOT, "og", c.kind, `${it.id}.png`);
+    const card = resolve(ROOT, "og", `${c.kind}s.png`);
     if (!existsSync(card)) { if (missingCard.length < 3) missingCard.push(it.id); }
     else {
       // PNG headers are read once per card; 1,547 opens, 8 bytes each.
@@ -342,15 +343,15 @@ for (const c of CORPORA) {
     const sp = shareProblems(html, {
       pageUrl: `/${c.dir}/${it.id}/`,
       kind: c.kind,
-      wantImage: `${ORIGIN}/og/${c.kind}/${it.id}.png`,
+      wantImage: `${ORIGIN}/og/${c.kind}s.png`,
     });
     if (sp.length === 0) shareOk++;
     else if (shareEg.length < 3) shareEg.push(`${it.id}: ${sp.join("; ")}`);
     if (/id=["']?corpus-save["'\s>]/.test(html)) sawSave++;
   }
   const n = data.length;
-  chk(badImg.length === 0, `${c.kind}: every og:image is /og/${c.kind}/<id>.png`, badImg.join(" | "));
-  chk(missingCard.length === 0, `${c.kind}: every one of those ${n} cards exists in _site`, missingCard.join(", "));
+  chk(badImg.length === 0, `${c.kind}: every og:image is /og/${c.kind}s.png, the kind's one card`, badImg.join(" | "));
+  chk(missingCard.length === 0, `${c.kind}: that card exists in _site`, missingCard.join(", "));
   chk(notPng.length === 0, `${c.kind}: every card starts with a PNG signature`, notPng.join(", "));
   chk(noHref.length === 0, `${c.kind}: every page has a Type this link`, noHref.join(", "));
   chk(badHref.length === 0, `${c.kind}: every Type this link is the id-based deep link`, badHref.join(" | "));
@@ -416,7 +417,7 @@ for (const slug of bookSlugs) {
   const sp = shareProblems(html, {
     pageUrl: `/library/${slug}/`,
     kind: "book",
-    wantImage: `${ORIGIN}/og/book/${slug}.png`,
+    wantImage: `${ORIGIN}/og/books.png`,
   });
   if (sp.length === 0) bookShareOk++;
   else if (bookShareEg.length < 3) bookShareEg.push(`${slug}: ${sp.join("; ")}`);
@@ -433,9 +434,9 @@ chk(bookShareOk === bookSlugs.length,
    never rendered, and confirm each is caught. Without this, a helper
    that returned [] on everything would report 1,818 perfect pages. */
 const GOOD = `<button data-share data-share-title="T" data-share-text="X"`
-  + ` data-share-url="${ORIGIN}/library/s/" data-share-image="${ORIGIN}/og/book/${bookSlugs[0]}.png"`
+  + ` data-share-url="${ORIGIN}/library/s/" data-share-image="${ORIGIN}/og/books.png"`
   + ` data-share-kind="book">Share</button>`;
-const ARGS = { pageUrl: "/library/s/", kind: "book", wantImage: `${ORIGIN}/og/book/${bookSlugs[0]}.png` };
+const ARGS = { pageUrl: "/library/s/", kind: "book", wantImage: `${ORIGIN}/og/books.png` };
 chk(shareProblems(GOOD, ARGS).length === 0, "the attribute reader passes a complete button",
   shareProblems(GOOD, ARGS).join("; "));
 let caught = 0;

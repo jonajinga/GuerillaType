@@ -183,7 +183,7 @@ if (!existsSync(bookFile)) {
   chk(false, "library page built", bookFile);
 } else {
   const book = metaMap(readFileSync(bookFile, "utf8"));
-  chk(/\.png$/i.test(book.get("og:image") || ""), "book og:image is a .png", String(book.get("og:image")));
+  chk(book.get("og:image") === "https://guerillatype.com/og/books.png", "book og:image is the books card (release 218)", String(book.get("og:image")));
   chk(existsSync(localPath(book.get("og:image") || "") || ""), "book og:image file exists");
   chk(book.get("og:image:width") === "1200", "book og:image:width", String(book.get("og:image:width")));
   chk(book.get("og:image:height") === "630", "book og:image:height", String(book.get("og:image:height")));
@@ -200,7 +200,7 @@ if (!existsSync(storyFile)) {
   chk(false, "story page built", storyFile);
 } else {
   const story = metaMap(readFileSync(storyFile, "utf8"));
-  chk(story.get("og:image") === "https://guerillatype.com/og/story/the-gift-of-the-magi.png" || /\/og\/story\/the-gift-of-the-magi\.png$/.test(story.get("og:image") || ""), "story og:image is its own card", String(story.get("og:image")));
+  chk(story.get("og:image") === "https://guerillatype.com/og/stories.png", "story og:image is the stories card (release 218)", String(story.get("og:image")));
   chk(existsSync(localPath(story.get("og:image") || "") || ""), "story og:image file exists");
   chk((story.get("twitter:image") || "") === (story.get("og:image") || ""), "story twitter:image", String(story.get("twitter:image")));
   chk(/Gift of the Magi/.test(story.get("og:title") || ""), "story og:title", String(story.get("og:title")));

@@ -1047,3 +1047,20 @@
 /quotes/q-carl-sagan-the-absence-of-evidence-is-not-evidence- /read/?quote=q-carl-sagan-the-absence-of-evidence-is-not-evidence- 301
 /quotes/q-carl-sagan-the-absence-of-evidence-is-not-evidence-/ /read/?quote=q-carl-sagan-the-absence-of-evidence-is-not-evidence- 301
 # End of the retired quote pages.
+
+# Link-preview cards (release 218). Until then every book, story, idiom,
+# parable, poem, lesson and challenge had a card of its own, and a shared
+# run had one for its speed; now each kind has one card and a run has one
+# for its mode (scripts/lib/og-cards.mjs). A preview already shared with
+# an old card's address gets its kind's card, and an old result card the
+# result card for any run, since the old address names a speed and no
+# mode. Splats: 9 of the 100 dynamic rules Cloudflare Pages allows.
+/og/book/* /og/books.png 301
+/og/story/* /og/stories.png 301
+/og/idiom/* /og/idioms.png 301
+/og/parable/* /og/parables.png 301
+/og/poem/* /og/poems.png 301
+/og/lesson/* /og/lessons.png 301
+/og/challenge/* /og/challenges.png 301
+/og/quote/* /og/quotes.png 301
+/og/result/* /og/run.png 301
