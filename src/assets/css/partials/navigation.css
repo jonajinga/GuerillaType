@@ -598,12 +598,15 @@ html:has(.tab-sheet[open]){overflow:hidden}
 .announce__close svg{width:18px;height:18px}
 /* From 768 px (the owner, November 30, 2026: "On desktop the
    announcement should be centered"): the bar keeps to the page's column
-   (--frame-pad, as the header does), its words centered in it, and Close
-   at the column's right edge. The words keep Close's width free on their
-   left too, so they center on the column, not beside the button. */
+   (--frame-pad, as the header does), its words centered in it, and the
+   close mark ending on the column's right edge (release 237), its 44 px
+   target hanging outside. The words keep Close's width free on their
+   left too, so they center on the column, not beside the button. The
+   bar's fill and hairline still span the window. */
 @media (min-width:768px){
   .announce{padding:0 max(var(--frame-pad), env(safe-area-inset-right)) 0 max(var(--frame-pad), env(safe-area-inset-left))}
   .announce__text{max-width:none;padding-left:calc(44px + var(--space-2));text-align:center}
+  .announce__close{margin-right:calc((18px - 44px) / 2)}
 }
 @media print{.announce{display:none}}
 
