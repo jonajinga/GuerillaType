@@ -456,7 +456,7 @@ try {
   chk((await pa.textContent("#lb-summary")).trim() === "1 person", "one line says how many are on the board", await pa.textContent("#lb-summary"));
   const sheetA = await openRow(pa, handleA);
   chk(sheetA.watch && !sheetA.follow && !sheetA.report && !sheetA.block, "my row's sheet has Watch, and no Follow, Report or Block", JSON.stringify(sheetA));
-  chk(sheetA.speed === fmt1(best50.wpm) && sheetA.acc === `${fmt1(best50.acc)}%` && /^\d+%$/.test(sheetA.con) && /^[A-Z][a-z]+ \d{1,2}, \d{4}$/.test(sheetA.date) && sheetA.place === "1st on this week's board", "the sheet has the run's details: speed, accuracy, consistency, date and place", JSON.stringify(sheetA));
+  chk(sheetA.speed === Number(best50.wpm).toFixed(2) && sheetA.acc === `${fmt1(best50.acc)}%` && /^\d+%$/.test(sheetA.con) && /^[A-Z][a-z]+ \d{1,2}, \d{4}$/.test(sheetA.date) && sheetA.place === "1st on this week's board", "the sheet has the run's details: its speed as stored, to the hundredth (release 250), accuracy, consistency, date and place", JSON.stringify(sheetA));
   await closeRow(pa);
   /* On a phone the row is rank, picture, name and speed; accuracy and the rank's name leave it (release 202). */
   await pa.setViewportSize({ width: 390, height: 844 });

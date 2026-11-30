@@ -54,7 +54,7 @@ import { whenText, tick } from "../lb/countdown.js";
 import { boardFor, boardSpec, boardTest, boardLang, periodOf, periodStart, windowOf, shiftPeriod, layoutName, isRankedLayout, testHasLanguages, QUOTE_BOARD_RE } from "../engine/ranked.js";
 import { confirmModal } from "../util/modal.js";
 import { getActive } from "../profiles.js";
-import { speedUnit, speedUnitOf, preciseValue, preciseText, fillUnitLabels } from "../util/speed-unit.js";
+import { speedUnit, speedUnitOf, preciseValue, preciseText, exactValue, fillUnitLabels } from "../util/speed-unit.js";
 import { swipeToClose } from "../util/sheet-swipe.js";
 
 const $ = (id) => document.getElementById(id);
@@ -585,8 +585,20 @@ function row(e, me) {
   /* The handle is the row's one control: it opens the sheet, and its
      target is the whole row. The codename, then the rank's name in
      quieter type (release 202): rank, picture, name and speed stay on
-     one line, and below 400 px the rank's name and the accuracy go. */
+     one line, and below 400 px the rank's name and the accuracy go.
+     The row itself takes the press (release 250). Until then a layer
+     drawn over the button stood for the row, placed by the row's
+     position: relative, which Safari does not honor on a table row: on
+     an iPhone the layer covered the whole page, and Play, Filters, Pin,
+     More, the pop-up buttons, the switch and the white space all opened
+     the run. A press on the button bubbles here too, so the sheet opens
+     once; the keyboard and a screen reader still have the button. */
+  tr.classList.add("lb__row");
+  tr.addEventListener("click", () => openEntry(e));
   const who = cell(null, "lb__who");
+  /* The name, the flag and "(you)" in one line that wraps (release
+     250): each keeps its own room, so none is drawn over another. */
+  const line = span("lb__who-line", "");
   const open = document.createElement("button");
   open.type = "button";
   open.className = "lb__open";
@@ -597,9 +609,9 @@ function row(e, me) {
   open.append(name);
   const r = rankByNo(rankFor(e.handle, e.rankNo));
   if (r) open.append(" ", span("lb__rk", r.name));
-  open.addEventListener("click", () => openEntry(e));
-  who.appendChild(open);
-  if (mine) who.appendChild(span("lb__you", " (you)"));
+  line.appendChild(open);
+  if (mine) line.appendChild(span("lb__you", "(you)"));
+  who.appendChild(line);
   tr.appendChild(who);
 
   tr.appendChild(cell(preciseValue(e.wpm, UNIT), "lb__num lb__wpm"));
@@ -659,7 +671,9 @@ function openEntry(e, total) {
   setCodename(sheet.title, e.handle, e.rankNo);
   if (mine) sheet.title.append(" (you)");
   sheet.place.textContent = friends ? `${ordinal(e.rank)} among your friends` : `${ordinal(e.rank)} on ${periodPhrase(current.period, now())}`;
-  sheet.speed.textContent = preciseValue(e.wpm, UNIT);
+  /* The run's speed as the service keeps it, to the hundredth (release
+     250); the row keeps one decimal. */
+  sheet.speed.textContent = exactValue(e.wpm, UNIT);
   sheet.acc.textContent = `${fmt1(e.acc)}%`;
   sheet.con.textContent = `${Math.round(Number(e.consistency) || 0)}%`;
   /* The layout the run was typed on, as its typist's setting said

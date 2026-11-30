@@ -17,6 +17,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 250: Leaderboard buttons that do what they say (2026-11-30)
+
+The owner's report of November 30, 2026, on an iPhone with accounts on: "Just about every button on this page opens the user's run there instead of doing what they say. Also clicking in the open white space also opens the user's run. Also when I open the run it should give exact wpm not rounded." The screenshot also showed the flag drawn over the start of "(you)".
+
+- **The tap target.** A board row's button (pages/leaderboards-boot.js `row()`) stood for the whole row through a stretched `::after` (`position: absolute; inset: 0`), placed by `.lb__table tbody tr{position:relative}`. Safari does not make a table row the containing block of an absolutely positioned descendant, so on an iPhone the layer was placed by the page and covered it: every control and the white space opened the run. Chromium honors it, which is why no gate saw it. The layer is gone: the row itself takes the click (`tr.lb__row`), the press on the button bubbles to it, so the sheet opens once, and the button keeps the keyboard and the screen reader. Its focus ring is now drawn on the button. Only the main board's row had this; the Time typed and Skill rows have nothing to press, and the game and endless boards draw no table rows.
+- **Exact speed.** A board entry is stored to the hundredth (workers/api/src/lb/routes.ts, `round2`). The row's sheet now shows all of it with the new `exactValue` (util/speed-unit.js): wpm and cpm to two places, wph to one, and wps and cps to three, converted from the stored value before rounding, as release 241 does. The row keeps one decimal.
+- **The flag over "(you)".** The button was an inline block held to `calc(100% - 2.75rem)` of the cell, while a codename with a flag does not wrap (`.codename:has(.name-flag)`), so the name and flag ran out of the button over "(you)". The name, flag, and "(you)" now sit in one wrapping flex line (`.lb__who-line`), and the codename may wrap there. The row's 32 px picture carries release 229's flagpole, so the flag after the codename is hidden from the eye, as before.
+- Tests:
+  - check-leaderboards-hub F, at 390 and 1440 px, uses the owner's board (one row of their own, 83.84 wpm, a US flag), once with the pole and once without. It checks that no row holds a layer stretched by a positioned pseudo-element; that Play, Filters, Pin, More, each pop-up button, and the switch each land on themselves, and those safe to press do their own job without opening the run; that presses in the white space open nothing; that the row, and its name, open the run once with 83.84 wpm (419.20 cpm in cpm); and that the flag, codename, and "(you)" never meet and nothing is cut.
+  - E waits for the reset to clear after All time, a race it lost now and then.
+  - check-leaderboards reads the sheet's speed to the hundredth.
+  - check-speed-units holds `exactText` in every unit.
+
 ## Release 249: More of your things on every device (2026-11-30)
 
 The owner's answer of November 30, 2026 to release 248's three recommendations: "sync all three". Each of these was kept on one device before.
