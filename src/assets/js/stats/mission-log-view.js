@@ -29,6 +29,6 @@ export function paintMissionLog(profile, now = new Date()) {
   const wrap = document.getElementById("mission-log-months-box");
   if (!months || !wrap) return;
   const rows = log.months.slice(0, 12);
-  months.innerHTML = rows.map((r) => `<li class="glist__row"><span class="glist__label">${htmlEscape(monthName(r.month))}<span class="glist__sub">${htmlEscape(monthLine(r))}</span></span><span class="glist__value">${htmlEscape(plural(r.total, "mission", "missions"))}</span></li>`).join("");
+  months.innerHTML = rows.map((r) => `<li><div class="glist__row"><span class="glist__label">${htmlEscape(monthName(r.month))}<span class="glist__sub">${htmlEscape(monthLine(r))}</span></span><span class="glist__value">${htmlEscape(plural(r.total, "mission", "missions"))}</span></div></li>`).join("");
   wrap.hidden = !rows.length;
 }
