@@ -118,7 +118,7 @@ describe("Ciphers, replayed from the seed", () => {
         let done = true;
         for (const ch of b.rest()) {
           if (used + (t + 150 - start) >= 60_000 + extra) { done = false; break; }
-          t += 150 + (events.length % 5) * 9;
+          t += 110 + (events.length % 5) * 30;
           events.push([t, ch, "r"]);
         }
         if (!done) return { events, ms: t + 16 };
@@ -233,7 +233,10 @@ describe("the action games, held to their bounds", () => {
   it("takes a Typing Race only as a win over its ghost, at the speed its keys show", async () => {
     const { u, h } = await signIn();
     /* 150 right keys in 30 seconds: 60 wpm. */
-    const events: Ev[] = Array.from({ length: 150 }, (_, i) => [200 * (i + 1) + (i % 3) * 7, "a", "r"] as Ev);
+    /* Gaps of 130 to 270 ms in turn, a hand's spread (verify.js, bot_shape). */
+    const G = [130, 170, 230, 270];
+    let tt = 0;
+    const events: Ev[] = Array.from({ length: 150 }, (_, i) => [(tt += G[i % 4]!), "a", "r"] as Ev);
     const at = events[events.length - 1]![0];
     const speed = Math.round((150 / 5) / (at / 60000));
     const a = await issueGameTicket(env, u.id, "race-easy", Date.now() - 5 * 60_000);

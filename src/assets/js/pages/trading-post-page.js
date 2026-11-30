@@ -22,7 +22,7 @@ import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { $, $$, htmlEscape } from "../util/dom.js";
 import { getActive } from "../profiles.js";
 import { ITEMS, itemById } from "../engine/depot.js";
-import { GRADE_NAMES, LISTING_CAP, audienceText, cooldownText, numberText, ready, termsText, tradable } from "../engine/trading-post.js";
+import { GRADE_NAMES, LISTING_CAP, arrivesText, audienceText, cooldownText, numberText, ready, termsText, tradable } from "../engine/trading-post.js";
 import { codenameNode, codenameText } from "../social/rank-tag.js";
 import { parsePicture } from "../og/picture.js";
 import { itemArtSvg } from "../og/outfit.js";
@@ -140,6 +140,23 @@ export function mountTrading() {
   function paint() {
     if (!box || !box.started) return;
     q("[data-trading-coins]").textContent = n(box.coins);
+    /* Coins on the way (release 246): each trade's, and what of the
+       import is still to come, each with when it arrives. */
+    const wayRows = q("[data-trading-way-rows]");
+    const way = $("#trading-way");
+    if (wayRows && way) {
+      wayRows.textContent = "";
+      const coinRow = (coins, sub, due) => {
+        const li = document.createElement("li");
+        li.className = "glist__row trading-way__row";
+        li.innerHTML = `<span class="glist__label"><span class="trading-row__name">${mark("coin")}<span>${n(coins)}</span></span><span class="glist__sub">${htmlEscape(sub)}</span></span>`
+          + `<span class="glist__value">${htmlEscape(arrivesText(due))}</span>`;
+        wayRows.append(li);
+      };
+      for (const a of box.arriving || []) coinRow(a.coins, "From a trade", a.due);
+      if (box.carried && box.carried.coins > 0) coinRow(box.carried.coins, `Carried over from this browser, ${n(box.carried.perDay)} a day`, box.carried.due);
+      way.hidden = !wayRows.children.length;
+    }
     q("[data-trading-open]").textContent = n((box.mine || []).length);
     const toMe = (box.offersToMe || []).filter((o) => o.state === "open");
     q("[data-trading-to-me-count]").textContent = n(toMe.length);

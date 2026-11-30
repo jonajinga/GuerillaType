@@ -8,6 +8,7 @@ import { duelFinished, tell } from "./shared.js";
 import { MAX_LOG_CHARS, checkedRun } from "./replay.js";
 import { recordTeamRun } from "./teams.js";
 import { recordTime } from "../lb/time-skill.js";
+import { claimLog, fingerprint } from "../lb/fairness.js";
 import { recordBossDamage } from "./shared-boss.js";
 import { addRound, afterRound, seriesOf, seriesView, startSeries } from "./duel-series.js";
 import { BEST_OF } from "../../../../src/assets/js/social/best-of.js";
@@ -295,20 +296,24 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
   if (a ? d.a_at : d.b_at) throw new HttpError(409, "typed", "You have already typed this duel.");
   if (d.ends_at <= nowIso()) throw new HttpError(410, "ended", "This duel has ended.");
   if (d.handicap && !a && d.b_ok !== 1) throw new HttpError(409, "accept_first", "Accept the handicap first, in your Field Post.");
-  const { wpm, acc, ms, correctChars } = checkedRun(d.board, d.seed, body.log, () => new HttpError(404, "not_found", "That duel is gone."));
+  const { wpm, acc, ms, correctChars, entries } = checkedRun(d.board, d.seed, body.log, () => new HttpError(404, "not_found", "That duel is gone."));
   const at = nowIso();
   const col = a ? "a" : "b";
   const done = await env.DB.prepare(
     `UPDATE duels SET ${col}_wpm = ?, ${col}_acc = ?, ${col}_at = ? WHERE id = ? AND ${col}_at IS NULL`,
   ).bind(wpm, acc, at, id).run();
   if (!done.meta.changes) throw new HttpError(409, "typed", "You have already typed this duel.");
-  /* A team (release 65): the run's characters count toward the week. */
-  await recordTeamRun(env, user.id, correctChars);
-  /* Time typed (release 88, lb/time-skill.ts): the replay's own length. */
-  await recordTime(env, user.id, { board: d.board, ms, acc });
-  /* A counted run: damage to the boss of each group this person is in
-     (release 69, social/shared-boss.ts). */
-  await recordBossDamage(env, user.id, correctChars);
+  /* A run counts once (release 246, lb/fairness.ts): a log accepted
+     before, here or on a board, adds nothing more. */
+  if (await claimLog(env, await fingerprint(entries), "duel", id, user.id)) {
+    /* A team (release 65): the run's characters count toward the week. */
+    await recordTeamRun(env, user.id, correctChars);
+    /* Time typed (release 88, lb/time-skill.ts): the replay's own length. */
+    await recordTime(env, user.id, { board: d.board, ms, acc });
+    /* A counted run: damage to the boss of each group this person is in
+       (release 69, social/shared-boss.ts). */
+    await recordBossDamage(env, user.id, correctChars);
+  }
   const after = (await env.DB.prepare(`SELECT * FROM duels WHERE id = ?`).bind(id).first<DuelRow>())!;
   let shared: string[] = [];
   if (after.a_at && after.b_at) {

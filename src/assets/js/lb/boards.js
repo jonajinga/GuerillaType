@@ -224,6 +224,10 @@ const REASONS = {
   bot_median: "the timing between keys did not look like a person typing.",
   bot_burst: "the timing between keys did not look like a person typing.",
   bot_even: "the timing between keys did not look like a person typing.",
+  bot_shape: "the timing between keys did not look like a person typing.",
+  /* Release 246 (workers/api/src/lb/fairness.ts). */
+  cursor: "the text did not move on: what stood at the bell was far less than what was typed.",
+  copied: "the same keystrokes were posted before. A board takes each run once, and only from the person who typed it.",
   short: "it did not reach the end. A words board needs every word, a time board the whole time.",
   mismatch: "the numbers on this card and the server's replay of the keystrokes did not agree.",
   too_quick: "it took longer than the time since the run was started, which cannot happen.",
@@ -240,6 +244,9 @@ const REASONS = {
   /* Post my runs to the boards is off (lb/posting.js). */
   posting_off: "posting to the boards is off.",
 };
+
+/* A run fast enough to wait for review (release 246): the card's line. */
+export const PENDING_TEXT = "Waiting for review: a run this fast goes on the board once it is checked.";
 
 export function reasonText(code) {
   return REASONS[code] || "the server would not accept it.";

@@ -115,6 +115,18 @@ Tests:
 - check-sync-merge has six tests for the quarters rules, with 200 random three-device histories for the three laws.
 - Every check above fails on main, except the time sum and the "only once" check.
 - check-sync-e2e Q holds the same in two real browsers against the Worker: Your quarters lists all six things on both, the phone's typing page brings the laptop's newest run unasked, and the card's line agrees.
+## Release 246: Fairer boards and trades (2026-11-30)
+
+Hardens the account service before launch, from the data audit of 30 November 2026 (findings F1, F2, F3, F7, F12 and F13).
+
+- F1, a board entry is a run its holder typed: every accepted log leaves a fingerprint in `lb_logs` (migration 0076; workers/api/src/lb/fairness.ts). An exact repeat is refused everywhere (`copied`); on a fixed-text board (daily, weekly, year, hour, a quote's own board) a run with the same key sequence whose gaps correlate above 0.95 with an accepted run of that board and period is refused too. Every proof stays public at once, as before (the owner removed the holds on November 30, 2026), so the copy check is the whole defence against a copied run; fairness.test.ts copies a leader's replay from the board while the day is open, as it is, sped up and nudged, and each is refused. Quote boards now take a ticket (the practice page asks for one when the quote is shown, lb/quote-board.js armQuoteTicket) and get too_quick.
+- F2, a run counts once: everything a run adds (rating, rival, team, group league, Most improved, boss damage, time typed, Skill) runs only after its fingerprint is claimed, in applyRun; duels and camp races claim theirs before team, time typed and boss damage. Quote runs now do boss damage and time typed, since they are ticketed and counted once.
+- F3: verify.js adds `bot_shape` (10th over 90th percentile of the gaps above 0.65, over 50 keys or more; the reasoning is in timingFlags) and `cursor` (a time run must leave standing at least half of the characters it typed right). Time boards count net characters with release 241. Runs over 180 wpm go to `lb_pending`: the typist's card and board say waiting for review, and the desk's Today has Runs to review with Watch, Clear and Remove (GET /desk/review, GET /desk/review/:id/proof, POST /desk/review/:id). Submits are limited to 10 a minute per account and board (SUBMIT_LIMIT, new in wrangler.jsonc), before the ticket is spent.
+- F7: recordTime counts nothing while Post my runs to the boards is off, whichever route calls it, and the Time typed and Skill boards leave out everyone who has it off.
+- F12: leagues place only once last week's longest ticket (45 minutes) has expired, rather than refusing late tickets, so no honest run at the week's edge is lost.
+- F13: the import gives a new account at most 1,000 coins plus 250 a day of age, the rest arriving as it ages (`trade_import_owed`); coins received in a trade wait three days in `trade_arrivals`. The Trading Post shows Coins on the way, with "Arrives in N days", and says the rule in its footnote and help; the guide and the privacy page follow.
+- Worker tests: test/fairness.test.ts (the audit's v1 and v2 as tests, and one for each finding); quote, rating, trading and duel tests updated for tickets, held coins and hand-shaped gaps.
+
 ## Release 245: Data integrity (2026-11-30)
 
 The client half of the data audit of November 30, 2026 (round 2, F4 to F6, F8 to F11 and F14). The server and fairness findings (F1 to F3, F7, F12 and F13) are release 246.

@@ -10,6 +10,9 @@ export interface Env {
   /* Limiter for the site totals' anonymous records (totals/routes.ts),
      keyed by client address and kept only by the limiter itself. */
   TOTALS_LIMIT?: RateLimit;
+  /* Limiter for leaderboard submits, keyed by account and board
+     (release 246, lb/fairness.ts limitSubmit). */
+  SUBMIT_LIMIT?: RateLimit;
 
   APP_ORIGIN: string;
   SESSION_TTL_DAYS?: string;
