@@ -19,6 +19,7 @@
 
 import { parseServedPicture, markSvg, ownerSvg } from "../og/picture.js";
 import { patchNode, rankFor } from "./rank-tag.js";
+import { gearRoom } from "../og/gear-reach.js";
 
 /* The rank's patch at the lower left (plans/guerrilla-theme.md,
    "Approvals of 22 November 2026"), over the letter or the picture,
@@ -29,6 +30,58 @@ function addPatch(el, rankNo) {
   if (!p) { delete el.dataset.rankPatch; return; }
   el.dataset.rankPatch = p.dataset.rank;
   el.append(p);
+}
+
+/* The room a picture's gear needs (release 220; the owner, November 29,
+   2026: the dog tags covered the name line under the picture). Your own
+   picture may wear gear that breaks the circle, and the rank's patch
+   breaks it at the lower left; the disc takes a margin on each side as
+   far as they reach (lib/og/gear-reach.js, from the items' painted
+   boxes), so the words beside and under it are placed clear of them.
+   The room is known from what is worn before any drawing loads, so
+   nothing moves when the drawings arrive. Where a link of the disc's own
+   size holds it (You's head, the picture menu), the link takes the room,
+   so its round focus ring stays round on the disc. */
+const LARGE = 96; /* lib/og/outfit-core.js, LARGE_PX */
+const PATCH_ROOM = [0, 0, 0.1, 0.08]; /* .disc__patch: left -8%, bottom -10% */
+const ROOM_HOST = ".you-head__pic, .pm-card__pic";
+const roomOf = new WeakMap();
+const sides = ["t", "r", "b", "l"];
+const resized = typeof ResizeObserver === "function" ? new ResizeObserver((rows) => { for (const r of rows) placeRoom(r.target); }) : null;
+const hostOf = (el) => (el.parentElement && el.parentElement.matches(ROOM_HOST) && el.parentElement.children.length === 1 ? el.parentElement : el);
+function clearRoom(el) {
+  roomOf.delete(el);
+  if (resized) resized.unobserve(el);
+  for (const n of [el, hostOf(el)]) {
+    if (!n.hasAttribute("data-gear-room")) continue;
+    n.removeAttribute("data-gear-room");
+    for (const k of sides) n.style.removeProperty(`--room-${k}`);
+  }
+}
+function placeRoom(el) {
+  const worn = roomOf.get(el);
+  if (!worn) return;
+  const w = el.getBoundingClientRect().width;
+  if (!w) return;
+  const svg = el.querySelector(":scope > svg[data-outfit]");
+  /* Drawn large or small as dress() drew it; until then, as it will. */
+  const large = svg ? svg.dataset.outfit === "wide" : w >= LARGE;
+  const gear = gearRoom(worn, large);
+  const patch = el.querySelector(":scope > .disc__patch");
+  const shown = patch && getComputedStyle(patch).display !== "none";
+  const room = gear.map((g, i) => Math.ceil(Math.max(g, shown ? PATCH_ROOM[i] : 0) * w));
+  const host = hostOf(el);
+  if (room.every((x) => !x)) {
+    for (const n of [el, host]) { n.removeAttribute("data-gear-room"); for (const k of sides) n.style.removeProperty(`--room-${k}`); }
+    return;
+  }
+  host.setAttribute("data-gear-room", "");
+  sides.forEach((k, i) => host.style.setProperty(`--room-${k}`, `${room[i]}px`));
+}
+function giveRoom(el, worn) {
+  roomOf.set(el, worn);
+  placeRoom(el);
+  if (resized) resized.observe(el);
 }
 
 const tone = (handle) => {
@@ -76,6 +129,7 @@ export function fillDisc(el, handle, pic, rankNo, worn) {
   rankNo = rankFor(handle, rankNo);
   const stamp = String(++stamps);
   el.dataset.picStamp = stamp;
+  clearRoom(el);
   el.removeAttribute("style");
   delete el.dataset.pic;
   el.textContent = ((String(handle || "").match(/[A-Za-z0-9]/) || [""])[0]).toUpperCase();
@@ -98,7 +152,7 @@ export function fillDisc(el, handle, pic, rankNo, worn) {
     el.dataset.pic = "mark";
     el.innerHTML = markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 64 });
     addPatch(el, rankNo);
-    if (Array.isArray(worn) && worn.length && p.cut !== "whole") dress(el, p, worn, stamp, rankNo);
+    if (Array.isArray(worn) && worn.length && p.cut !== "whole") { giveRoom(el, worn); dress(el, p, worn, stamp, rankNo); }
     return;
   }
   addPatch(el, rankNo);
@@ -124,6 +178,7 @@ async function dress(el, p, worn, stamp, rankNo) {
     el.innerHTML = svg;
     el.dataset.pic = "outfit";
     addPatch(el, rankNo);
+    placeRoom(el);
   } catch { /* the plain picture stays */ }
 }
 

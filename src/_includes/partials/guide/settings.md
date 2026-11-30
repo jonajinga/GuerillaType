@@ -72,7 +72,7 @@ What the screen shows during a test, besides the text.
 - **Caps Lock warning:** a line above the text, in place of the numbers there, while Caps Lock is on. It starts on.
 - **Live burst measures** the last two seconds, or the last word you finished, which is what Minimum burst judges.
 - **Flash the timer** hides the timer during a run and shows it for a moment at each mark: every 15 seconds of a timed test, every 10 words of a word test, every quarter of any other text.
-- **Out-of-focus warning**, off at first, says so above the text if the text loses the keyboard during a run. **Key tips**, on at first, is the line of keys under the text.
+- **Out-of-focus warning**, off at first, says so above the text if the text loses the keyboard during a run. **Blur the text until it has focus**, on at first: on a computer, the words are blurred while the text does not have the keyboard, before you start or when you click away, so you can't learn them by heart before a run. A click or a key brings them back at once. **Key tips**, on at first, is the line of keys under the text.
 - **Frame rate**, under Advanced, draws the live numbers, the timer bar and the pace cursor at most 60, 30 or 15 times a second, for an old or busy computer. It is kept on this device.
 - **Ticker of your last keys** (once Show ticker) adds a strip below the text that flashes green or red with each key and shows your speed over the last five seconds.
 

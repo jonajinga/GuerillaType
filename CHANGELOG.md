@@ -17,6 +17,26 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 221: The words blur until you start (2026-11-29)
+
+The owner, November 29, 2026: "when the user cursor isn't focused on the typing section the text should be blurred out so they can't try to memorize it."
+
+- On a computer, the stage's text (`.tt-stage > .tt-text`) takes `filter: blur(6px)` while `data-focused="false"`, before a run and during one, and not on the results card (`data-state="done"`) or while the text is being read (`data-reading`). The prompt in the line above stays sharp. A filter repaints and never lays out, so nothing moves; it fades in over 0.18 s only with `prefers-reduced-motion: no-preference`, and goes at once when focus is back (typing-surface.css).
+- Only once the engine has decided focus: typing-engine.js sets `data-focus-known` after its constructor's focus step, so a page whose text takes the keyboard as it loads never flashes blurred words at the first paint.
+- Phones and tablets without a keyboard (`html[data-touch="true"]`) never blur: they wait for a tap on the words.
+- New setting `focusBlur` (While you type, Around the text, beside Out-of-focus warning), on by default. Off puts `sharp` in the stage's data-look (util/text-look.js lookTokens), which the first paint already copies from tt:first-test, so the choice holds from the first frame; Settings patches the record on change.
+- Covered: every test of the practice shell (time, words, quote, dialogue, dictionary, books, your texts, lessons, zen, and the modes it runs) and a ghost race (share/ghost.js), whose stage uses the same attributes. A replay's stage is always focused and never blurs.
+- The guide's While you type list and Troubleshooting's "The practice text is blurry" say so.
+
+## Release 220: Room for what your picture wears (2026-11-29)
+
+The owner, November 29, 2026, with a screenshot: under a picture wearing the rank patch and the dog tags, the name line was covered by the gear hanging below the disc.
+
+- lib/og/gear-reach.js: every frame's and piece of gear's painted box (largest over the six heads, large and small), written by scripts/gear-reach.mjs, which paints each picture in Chromium and takes the box of its pixels (halo and strokes included, cut to the picture's box). `gearRoom(worn, large)` follows outfit-core.js (four pieces, small ones only under 96 px, the wide, ring or circle box) and returns the room on each side as a share of the disc.
+- social/person.js: a disc that wears something takes margins (`data-gear-room`, `--room-t/r/b/l` in px) for its gear and the rank's patch (left 8%, bottom 10%), known from the worn list before the drawings load, so nothing moves when they arrive; a ResizeObserver keeps them right when the disc's size changes. You's head and the picture menu put the room on the link of the disc's size, so its round focus ring stays round.
+- outfit-core.js wraps each piece in `<g data-gear="<id>">`, for the gate.
+- Surfaces: Your picture's preview, You's head, the Cache's preview, the picture menu's card, the results card's who typed it. The Supply Depot's try-on and the item sheet draw the whole wide box inside their own, and somebody else's picture wears nothing (the service sends no worn list), so those needed nothing; the gate holds both.
+- New gate: check-gear-room (npm run gear-room), in both builds.
 ## Release 218: Shared results name their mode (2026-11-29)
 
 The owner, November 29, 2026: free the room under Cloudflare Pages' 20,000 files for more texts and works; "I don't think we need 3k+ preview images." Then, for results: no wpm on the card at all, one card a mode.

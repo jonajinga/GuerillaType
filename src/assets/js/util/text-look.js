@@ -42,6 +42,9 @@ export function lookTokens(prefs) {
   if (p.flipColors === true) out.push("flip");
   if (p.colorfulWords === true) out.push("colorful");
   if (EFFECTS.includes(p.typedEffect)) out.push("fx-" + p.typedEffect);
+  /* sharp: the words stay clear while the text lacks the keyboard
+     (Blur the text until it has focus, off; release 221). */
+  if (p.focusBlur === false) out.push("sharp");
   return out.join(" ");
 }
 

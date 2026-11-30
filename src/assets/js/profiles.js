@@ -221,6 +221,8 @@ const DEFAULT_PREFERENCES = {
        tapeBy            "letter" | "word": how the tape moves
        showKeyTips       the line of keys under the text
        focusWarning      a line when the text loses the keyboard in a run
+       focusBlur         the words blurred while the text lacks the keyboard
+                         (release 221); off shows them sharp
        glarses           the results card hidden, the numbers in the console
        cardMascot        the gorilla beside a new personal best on the
                          results card (release 38); off keeps the card plain
@@ -235,7 +237,7 @@ const DEFAULT_PREFERENCES = {
        teasing           a teasing remark on the results card */
   lockCorrectWords: false, ignoreLeadSpace: false, minBurstMode: "fixed", quickEnd: true,
   hideExtraLetters: false, liveBurst: "seconds", timerFlash: false, tapeBy: "letter",
-  showKeyTips: true, focusWarning: false, glarses: false, cardMascot: true, bestFireworks: true, fpsLimit: 0,
+  showKeyTips: true, focusWarning: false, focusBlur: true, glarses: false, cardMascot: true, bestFireworks: true, fpsLimit: 0,
   errorSoundAlone: false, backgroundFit: "cover", backgroundUrl: "",
   commandList: "flat", teasing: false,   // stayed off on 23 November 2026, as the daily goal did (notes/defaults.md)
   /* Ghosts on the daily text (release 59; engine/crowd.js): faint
