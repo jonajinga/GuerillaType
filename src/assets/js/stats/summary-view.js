@@ -98,15 +98,22 @@ export function longestStreak(profile) {
 
 /* The slowest keys, slowest first: a key pressed five times or more
    with a press time, the space bar left out. `keys` is
-   stats/key-numbers.js's map. Each { ch, wpm, n, errorRate }; `average`
-   is the speed over all of them. */
+   stats/key-numbers.js's map, with each case of a letter its own row:
+   a capital is typed with Shift and is slower, and the page names it
+   "Shift Z" (key-numbers.js, keyCapHtml). Each { ch, wpm, n, errorRate };
+   a key's speed is from its summed press time over its timed presses
+   (key-numbers.js, pressTiming), as Keys at a glance works it out, not
+   from the rounded milliseconds. `average` is the
+   speed over all of them: the time of the average press of every key
+   ever typed, for all time, which is faster than a run's speed, since a
+   run also counts its pauses and mistakes. */
 export function slowestKeys(keys, max = 30) {
   const rows = [];
   let n = 0, ms = 0;
   for (const [ch, k] of Object.entries(keys || {})) {
-    if (!k || ch === " " || !(k.n >= 5) || !(k.avgMs > 0)) continue;
-    rows.push({ ch, wpm: 12000 / k.avgMs, n: k.n, errorRate: k.errorRate });
-    n += k.n; ms += k.sumMs;
+    if (!k || ch === " " || !(k.n >= 5) || !(k.timedMs > 0) || !(k.timedN > 0)) continue;
+    rows.push({ ch, wpm: 12000 / (k.timedMs / k.timedN), n: k.n, errorRate: k.errorRate });
+    n += k.timedN; ms += k.timedMs;
   }
   rows.sort((a, b) => a.wpm - b.wpm || (a.ch < b.ch ? -1 : 1));
   return { rows: rows.slice(0, max), total: rows.length, average: ms > 0 ? 12000 / (ms / n) : null };

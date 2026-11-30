@@ -77,7 +77,7 @@ const PARTS = {
   "../stats/viz-lesson-trends.js": ["renderLessonTrends"],
   "../stats/viz-bigram-chord-d3.js": ["renderBigramChordD3"],
   "../stats/viz-key-strip.js": ["renderKeyStrip"],
-  "../stats/key-numbers.js": ["keyNumbers"],
+  "../stats/key-numbers.js": ["keyNumbers", "letterKeys", "keyName", "keyCapHtml"],
   "../stats/mode-names.js": ["modeName"],
   "../stats/skill-view.js": ["paintSkill"],
   "../stats/games-view.js": ["renderGames"],
@@ -131,6 +131,9 @@ const renderLessonTrends = lazy("../stats/viz-lesson-trends.js", "renderLessonTr
 const renderBigramChordD3 = lazy("../stats/viz-bigram-chord-d3.js", "renderBigramChordD3");
 const renderKeyStrip = lazy("../stats/viz-key-strip.js", "renderKeyStrip");
 const keyNumbers = lazy("../stats/key-numbers.js", "keyNumbers");
+const letterKeys = lazy("../stats/key-numbers.js", "letterKeys");
+const keyName = lazy("../stats/key-numbers.js", "keyName");
+const keyCapHtml = lazy("../stats/key-numbers.js", "keyCapHtml");
 const modeName = lazy("../stats/mode-names.js", "modeName");
 const paintSkill = lazy("../stats/skill-view.js", "paintSkill");
 const renderGames = lazy("../stats/games-view.js", "renderGames");
@@ -540,6 +543,10 @@ document.querySelectorAll('#speed-by [data-unit="run"]').forEach((b) => b.addEve
    agree with each other and with Keys at a glance. */
 let keyStatsMemo = null;
 const keyStats = () => (keyStatsMemo || (keyStatsMemo = keyNumbers(profile.perCharDetail, profile.perKey)));
+/* The same map with a letter's two cases added together: the heatmap
+   draws keys, and Z is the z key with Shift (release 238). */
+let boardStatsMemo = null;
+const boardStats = () => (boardStatsMemo || (boardStatsMemo = letterKeys(keyStats())));
 
 // Keyboard heatmap: the keys colored by errors or by speed, one layer
 // at a time on a phone (stats/viz-keyboard.js), and the figures of the
@@ -554,7 +561,7 @@ let kbKey = null;
 const keySpeed = (k) => (k && k.avgMs > 0 ? sp(12000 / k.avgMs) : "None yet");
 function paintKbDetail() {
   if (!kbDetail) return;
-  const keys = keyStats();
+  const keys = boardStats();
   if (kbKey == null || !keys[kbKey]) {
     /* The key to look at first: the worst by the measure chosen. */
     kbKey = Object.keys(keys).filter((ch) => ch !== " " && keys[ch].n >= 5).sort((a, b) => (kbMetric === "errorRate" ? keys[b].errorRate - keys[a].errorRate : keys[b].avgMs - keys[a].avgMs))[0] || null;
@@ -566,10 +573,11 @@ function paintKbDetail() {
   const on = [...kbSvg.querySelectorAll("rect[data-ch]")].find((r) => r.getAttribute("data-ch") === kbKey);
   if (on) on.classList.add("kb__key--on");
   kbDetail.innerHTML = `<kbd class="key-cap key-cap--big">${htmlEscape(kbKey === " " ? "space" : kbKey)}</kbd>
-    <dl class="kb-detail__figs"><div><dt>Speed</dt><dd>${htmlEscape(keySpeed(k))}</dd></div><div><dt>Errors</dt><dd>${(k.errorRate * 100).toFixed(1)}%</dd></div><div><dt>Presses</dt><dd>${k.n.toLocaleString("en-US")}</dd></div></dl>`;
+    <dl class="kb-detail__figs"><div><dt>Speed</dt><dd>${htmlEscape(keySpeed(k))}</dd></div><div><dt>Errors</dt><dd>${(k.errorRate * 100).toFixed(1)}%</dd></div><div><dt>Presses</dt><dd>${k.n.toLocaleString("en-US")}</dd></div></dl>`
+    + (k.cases ? `<p class="kb-detail__split">${[[kbKey, k.cases.lower], [`${kbKey.toUpperCase()} with Shift`, k.cases.upper]].map(([label, c]) => `${htmlEscape(label)}: ${htmlEscape(keySpeed(c))}, ${(c ? c.n : 0).toLocaleString("en-US")} ${c && c.n === 1 ? "press" : "presses"}`).join("<br>")}</p>` : "");
 }
 function paintKb() {
-  renderKeyboard(kbSvg, keyStats(), { layout: profile.settings.layout, metric: kbMetric, layer: kbLayer });
+  renderKeyboard(kbSvg, boardStats(), { layout: profile.settings.layout, metric: kbMetric, layer: kbLayer });
   if (kbLayerBox) kbLayerBox.hidden = !kbSvg.dataset.layered;
   if (kbSum) {
     const total = parseInt(kbSvg.dataset.totalSamples || "0", 10);
@@ -605,7 +613,7 @@ if (kbSvg) {
   const pick = (e) => {
     const g = e.target.closest && e.target.closest("g, rect[data-ch]");
     const r = g && (g.matches("rect") ? g : g.querySelector("rect[data-ch]"));
-    if (!r || !keyStats()[r.getAttribute("data-ch")]) return;
+    if (!r || !boardStats()[r.getAttribute("data-ch")]) return;
     kbKey = r.getAttribute("data-ch");
     paintKbDetail();
   };
@@ -620,7 +628,10 @@ part("#perkey-list", () => {
   const sec = document.getElementById("slowest-keys");
   const note = document.getElementById("perkey-note");
   const { rows, total, average } = slowestKeys(keyStats());
-  if (note) note.textContent = average ? `Average: ${sp(average)}` : "";
+  /* The average press of every key, for all time: not the Summary's
+     average speed, which is the runs of the period chosen, pauses and
+     mistakes and all (release 238). */
+  if (note) note.innerHTML = average ? `<span class="stats-section__nobreak">Average key: ${htmlEscape(sp(average))},</span> <span class="stats-section__nobreak">all time</span>` : "";
   const go = sec && sec.querySelector(".slow-keys__go");
   if (go) go.hidden = !rows.length;
   if (!rows.length) {
@@ -633,7 +644,7 @@ part("#perkey-list", () => {
   const FIRST = 6;
   const keys = keyStats();
   const tip = (r) => { const k = keys[r.ch]; return `${k.n.toLocaleString("en-US")} ${k.n === 1 ? "sample" : "samples"} · ${(k.errorRate * 100).toFixed(1)}% errors · ${k.avgMs} ms on average`; };
-  const row = (r, i) => `<li class="slow-keys__row" data-ch="${htmlEscape(r.ch)}" data-tip="${htmlEscape(tip(r))}"${i >= FIRST ? " data-more hidden" : ""}><span class="slow-keys__rank">${i + 1}</span><kbd class="key-cap">${htmlEscape(r.ch)}</kbd><span class="slow-keys__bar" aria-hidden="true"><span style="width:${((r.wpm / top) * 100).toFixed(1)}%"></span>${average ? `<i style="left:${((average / top) * 100).toFixed(1)}%"></i>` : ""}</span><span class="slow-keys__value">${htmlEscape(sp(r.wpm))}</span></li>`;
+  const row = (r, i) => `<li class="slow-keys__row" data-ch="${htmlEscape(r.ch)}" data-tip="${htmlEscape(tip(r))}"${i >= FIRST ? " data-more hidden" : ""}><span class="slow-keys__rank">${i + 1}</span>${keyCapHtml(r.ch, htmlEscape)}<span class="slow-keys__bar" aria-hidden="true"><span style="width:${((r.wpm / top) * 100).toFixed(1)}%"></span>${average ? `<i style="left:${((average / top) * 100).toFixed(1)}%"></i>` : ""}</span><span class="slow-keys__value">${htmlEscape(sp(r.wpm))}</span></li>`;
   host.innerHTML = `<ol class="slow-keys__list">${rows.map(row).join("")}</ol>`
     + (rows.length > FIRST ? `<button type="button" class="glist__row slow-keys__all" aria-expanded="false"><span class="glist__label">Show all ${rows.length}</span><span class="glist__chevron">${statsIcon("chevron-down")}</span></button>` : "");
   const all = host.querySelector(".slow-keys__all");
@@ -1251,15 +1262,15 @@ part("#summary-svg", () => {
   const slow = slowestKeys(keyStats()).rows.slice(0, 3);
   const next = root.querySelector(".stats-next");
   if (next) next.hidden = !slow.length;
-  sumEl("keys").innerHTML = slow.map((r) => `<kbd class="key-cap">${htmlEscape(r.ch)}</kbd>`).join("");
+  sumEl("keys").innerHTML = slow.map((r) => keyCapHtml(r.ch, htmlEscape)).join("");
   const nextRow = root.querySelector(".stats-next__row");
-  if (nextRow && slow.length) nextRow.setAttribute("aria-label", `Work on next: the keys ${slow.map((r) => r.ch).join(", ")}`);
+  if (nextRow && slow.length) nextRow.setAttribute("aria-label", `Work on next: the keys ${slow.map((r) => keyName(r.ch)).join(", ")}`);
 
   /* The one figure on each report's row. */
   const pv = (id, text) => root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => { el.textContent = text; });
   const m = rangeSummary(profile, "30");
   pv("progress", m.speedChange == null ? (m.speed == null ? "" : sp(m.speed)) : Math.abs(m.speedChange) < 0.5 ? "No change" : `${m.speedChange > 0 ? "Up" : "Down"} ${sp(Math.abs(m.speedChange))}`);
-  pv("keys-and-fingers", slow.length ? `Slowest: ${slow.map((r) => r.ch).join(", ")}` : "");
+  pv("keys-and-fingers", slow.length ? `Slowest: ${slow.map((r) => keyName(r.ch)).join(", ")}` : "");
   const missed = Object.keys(profile.missedWords || {}).length;
   pv("letters-and-words", missed ? `${missed.toLocaleString("en-US")} missed ${missed === 1 ? "word" : "words"}` : "");
   const best = Number(lifetimeBest(profile).wpm) || 0;

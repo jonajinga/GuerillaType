@@ -4,6 +4,7 @@
    shows samples + avg ms + error count for each finger. */
 
 import { loadD3 } from "./d3-loader.js";
+import { pressTiming } from "./key-numbers.js";
 import { inkRamp } from "./ink-ramp.js";
 
 const FINGERS = [
@@ -33,7 +34,8 @@ export async function renderPerFingerD3(svg, perFinger) {
       n: f.n || 0,
       errors: f.errors || 0,
       errorRate: f.n ? (f.errors / f.n) * 100 : 0,
-      avgMs: f.n ? Math.round(f.sumMs / f.n) : 0,
+      /* Over the timed presses (key-numbers.js, pressTiming). */
+      avgMs: (() => { const tm = pressTiming(f); return tm.n > 0 && tm.ms > 0 ? Math.round(tm.ms / tm.n) : 0; })(),
     };
   });
 

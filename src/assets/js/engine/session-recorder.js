@@ -725,6 +725,9 @@ function addCounts(stored, counted) {
   for (const k of Object.keys(counted || {})) {
     const d = counted[k] || {}, was = out[k] || {};
     const e = { ...was, n: (was.n || 0) + (d.n || 0), errors: (was.errors || 0) + (d.errors || 0), sumMs: (was.sumMs || 0) + (d.sumMs || 0) };
+    /* The timed presses and their time (release 238), where either side
+       keeps them. */
+    if ("t" in d || "t" in was) { e.t = (was.t || 0) + (d.t || 0); e.tMs = (was.tMs || 0) + (d.tMs || 0); }
     if ("lastSeen" in d || "lastSeen" in was) e.lastSeen = Math.max(d.lastSeen || 0, was.lastSeen || 0) || null;
     if ("lastError" in d || "lastError" in was) e.lastError = Math.max(d.lastError || 0, was.lastError || 0) || null;
     out[k] = e;

@@ -143,17 +143,19 @@ Speed and accuracy for each lesson you have practiced, one panel each, for your 
 
 Each key's speed or error rate, as you choose at the top of Keys and fingers, drawn on your layout. A pale key is clean. A darker key is slower or less accurate, scaled against your worst key.
 
-A key with fewer than two samples is left unfilled. Press or point at a key to read its speed, its error rate and how often you pressed it.
+A key with fewer than two samples is left unfilled. Press or point at a key to read its speed, its error rate and how often you pressed it. A letter key counts both its cases, z and Z with Shift, and gives each one under the figures.
 
 On a phone the keyboard shows the letters, and **123** shows the numbers and marks.
 
 <h3 id="slowest-keys-in-stats">Slowest keys</h3>
 
-Your slowest keys in order, slowest first, each with its speed as a bar and a mark at your average. The list opens to 30 keys. **Practice these keys** starts adaptive practice, which gives you more of the keys that slow you down.
+Your slowest keys in order, slowest first, each with its speed as a bar and a mark at your average key. The list opens to 30 keys. A capital letter has a row of its own, marked **Shift**, since a letter typed with Shift is slower than the same letter alone. **Practice these keys** starts adaptive practice, which gives you more of the keys that slow you down.
+
+The key views count every press you have ever typed, so they do not follow the Week, Month, Year and All time switch. A key's speed is the time of a single press, so it is usually faster than a run's speed, which also counts pauses, spaces and mistakes. That is why your average key can be faster than your average speed.
 
 ### Keys at a glance and per-finger errors
 
-Point at, tap or focus a letter for its average speed, samples and error rate. Fingers gives each finger's error rate and average key time, so you can see which one needs work. The darker a bar, the slower that finger's average press.
+Point at, tap or focus a letter for its average speed, samples and error rate. Each letter counts both its cases, so Z adds every z to every Z, and the tooltip gives each case on its own. Fingers gives each finger's error rate and average key time, so you can see which one needs work. The darker a bar, the slower that finger's average press.
 
 <h3 id="character-report-in-stats">Character report</h3>
 

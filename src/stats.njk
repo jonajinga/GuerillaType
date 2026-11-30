@@ -448,7 +448,9 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   </section>
 
   <section class="stats-section" id="keys-at-a-glance">
-    {{ head("keys-at-a-glance-title", "Keys at a glance") }}
+    {#- Every press ever typed, as Slowest keys counts them: the key
+        views do not follow a period switch (release 238). -#}
+    {{ head("keys-at-a-glance-title", "Keys at a glance", null, null, '<span class="stats-section__note">All time</span>') }}
     <div id="key-strip-host"></div>
   </section>
 </section>
