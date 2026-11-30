@@ -2,8 +2,8 @@
   "page": "/settings/after-a-run/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 142, "first": 19, "screens": 4.1, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 202, "first": 30, "screens": 3.7 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 136, "first": 19, "screens": 4.1, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 196, "first": 30, "screens": 3.6 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 145, "first": 20, "screens": 4.1, "tabs": 5 },

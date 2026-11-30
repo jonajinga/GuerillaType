@@ -5,7 +5,7 @@ On the [dictation page](/dictation/), a voice on your device reads a text aloud,
 Choose three things, then press **Start dictation**:
 
 - **Text:** a short, medium or long quote, or 10, 25 or 50 words. The quotes are in English. The words come from the word list chosen in the test bar and are read in that list's language.
-- **Read:** a sentence at a time, with a long one cut every 12 words, or a few words at a time, five at most. A word list is always read a few words at a time, since a list has no sentences.
+- **Read:** a sentence at a time, with a long one cut every 12 words, a few words at a time, five at most, or one word at a time. A word list has no sentences, so A sentence reads it a few words at a time.
 - **Type punctuation and capitals:** a voice says neither, so both are passed over for you unless you turn this on. With them passed over, the run counts as assisted and keeps bests of its own.
 
 While you type:

@@ -260,8 +260,9 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
     if (Object.keys(en).length) entry.en = en;
   }
   /* A dictation (pages/dictation-run.js; release 26): "s" read a
-     sentence at a time, "w" a few words at a time. */
-  if (result.dictation) entry.dict = result.dictation === "words" ? "w" : "s";
+     sentence at a time, "w" a few words or one word at a time (one
+     word, release 227, is a dictation of words too). */
+  if (result.dictation) entry.dict = result.dictation === "words" || result.dictation === "word" ? "w" : "s";
   /* Character counts as the text stood at the end: correct,
      incorrect, extra, missed, in that order (engine/metrics.js
      charStats). Four small integers in an array rather than four

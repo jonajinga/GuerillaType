@@ -595,7 +595,8 @@ console.log("\nI. your picture's menu on a phone");
   const nav = (await import(pathToFileURL(resolve("src/_data/navigation.js")).href)).default;
   const sections = nav.barSections.map((s) => [s.label, s.page.href]);
   const pm = nav.youSection.page.panel;
-  const wantRows = [...pm.blocks.flatMap((b) => b.items.map((i) => [i.label, i.href])), [pm.last.label, pm.last.href], ...(ACCOUNTS ? [["Sign in", "/you/account/?from=%2Fprivacy%2F"]] : [])];
+  /* The Field Post's own row, with accounts (release 227), then the groups. */
+  const wantRows = [...(pm.post ? [[pm.post.label, pm.post.href]] : []), ...pm.blocks.flatMap((b) => b.items.map((i) => [i.label, i.href])), [pm.last.label, pm.last.href], ...(ACCOUNTS ? [["Sign in", "/you/account/?from=%2Fprivacy%2F"]] : [])];
   const read = (p) => p.evaluate(() => {
     const d = document.getElementById("picture-menu");
     const shown = (e) => e.getClientRects().length > 0;

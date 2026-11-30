@@ -11,7 +11,9 @@
     search field, which "/" opens from any page (shortcuts.js) and which
     hands what is typed to the site search (search.js); then Settings
     and Sound side by side, each a button that opens a small window of
-    its own (below); then the groups Yours, People and Gear, read from
+    its own (below); with accounts, the Field Post, a row of its own with
+    the count of notices waiting there (social/notice-dot.js; release
+    227); then the groups Yours, People and Gear, read from
     You's data (src/_data/navigation.js, `panel` and `at`), each row a
     Lucide icon and a name; and a last row, Everything in You, to You's
     page, which keeps every link. Signed out, with accounts, Sign in is
@@ -78,6 +80,12 @@
     </ul>
   </nav>
 
+  {%- if pm.post %}
+  <ul class="pm-post pm-rows">
+    <li><a class="pm-row" href="{{ pm.post.href }}"{% if page.url == pm.post.href %} aria-current="page"{% endif %}>{% inlineSvg pm.post.icon %}<span class="pm-row__label">{{ pm.post.label }}</span><span class="pm-row__value" data-notice-count hidden></span></a></li>
+  </ul>
+  {%- endif %}
+
   <div class="pm-groups pm-groups--{{ pm.blocks.length }}">
     {%- for g in pm.blocks %}
     <section class="pm-group pm-group--{{ g.id }}" aria-labelledby="pm-group-{{ g.id }}">
@@ -92,10 +100,9 @@
   </div>
 
   <ul class="pm-rows pm-foot">
-    {#- With accounts, how many notices wait in the Field Post, on You's
-        page, which this row opens, as the dot on your picture says
-        (social/notice-dot.js). -#}
-    <li><a class="pm-row pm-row--last" href="{{ pm.last.href }}"{% if page.url == pm.last.href %} aria-current="page"{% endif %}><span class="pm-row__label">{{ pm.last.label }}</span>{% if site.accounts.enabled %}<span class="pm-row__value" data-notice-count hidden></span>{% endif %}{% inlineSvg "chevron-right" %}</a></li>
+    {#- The count of the Field Post's notices moved to its own row
+        (release 227). -#}
+    <li><a class="pm-row pm-row--last" href="{{ pm.last.href }}"{% if page.url == pm.last.href %} aria-current="page"{% endif %}><span class="pm-row__label">{{ pm.last.label }}</span>{% inlineSvg "chevron-right" %}</a></li>
     {%- if site.accounts.enabled and page.url != "/you/account/" %}
     {#- It carries the page it was pressed on, so signing in ends back
         here (account-panel.js, returnPath). Signed in it is gone before
