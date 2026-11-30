@@ -382,6 +382,18 @@ quarters = mountQuarters({
   onBought: async () => { if (purse) purse = (await loadSync()).keptPurse(); paint(); },
 });
 function openFromHash() {
+  /* A card of its own, as /you/depot/#item-q-kind-tree from a quarters
+     card not yet yours (release 230): its section opens, and the card
+     comes into view with the focus on it. */
+  const card = /^#item-q-[a-z0-9-]+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
+  if (card) {
+    const sec = card.closest("details");
+    if (sec) { sec.open = true; openNow = sec.dataset.slot; }
+    card.scrollIntoView({ block: "center", inline: "center" });
+    const b = card.querySelector("button");
+    if (b) b.focus({ preventScroll: true });
+    return;
+  }
   const d = /^#depot-sec-[a-z0-9-]+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
   if (!d || !(d instanceof HTMLDetailsElement)) return;
   d.open = true;
