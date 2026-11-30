@@ -109,19 +109,49 @@
   {% endminscript %}</script>
 
 {% include "partials/practice/shell/test-bar.njk" %}
-  {#- A test link, opened (release 45, plans/boards.md, Q6): one line
-      above the text that says what was shared and that the visitor's
-      settings stay as they are, with Pin (release 43's pins). Shown from
+  {#- A test link, opened (release 45, plans/boards.md, Q6; a setup link
+      since release 228): one line above the text that names the shared
+      setup and says the visitor's settings stay as they are, with Keep
+      these settings and Pin this setup (release 43's pins). Shown from
       the first paint by html[data-test-link], which the head sets
-      (early-data.njk), so the text never moves for it; pages/test-link.js
-      wires Pin and takes the line away after the link's run, or at the
-      first choice in the bar. A link that named someone's own text or
-      word list opens the visitor's usual test, and the line says why. -#}
+      (early-data.njk), so the text never moves for it; the script under
+      it writes the setup's name before the first paint too, from the
+      address and the word list's own name in the bar. pages/test-link.js
+      wires the two buttons and takes the line away after the link's run,
+      or at the first choice in the bar. A link that named someone's own
+      text or word list, or one whose setup could not be read, opens the
+      visitor's usual test, and the line says why. -#}
   <div class="tt-test-link" id="tt-test-link">
-    <p class="tt-test-link__text" data-for="test">A shared test. Your own settings stay as they are.</p>
+    <p class="tt-test-link__text" data-for="test">Shared setup: <span class="tt-test-link__name" id="tt-test-link-name">a typing test</span>. Your own settings stay as they are.</p>
     <p class="tt-test-link__text" data-for="refused">That link named someone's own text or word list, which cannot be shared. This is your usual test.</p>
-    <button type="button" class="btn btn--quiet pin-btn tt-test-link__pin" id="tt-test-link-pin" aria-pressed="false" data-for="test">{% inlineSvg "pin" %}<span>Pin</span></button>
+    <p class="tt-test-link__text" data-for="broken">That setup link could not be read, so this is your usual test. Ask for the link again to try the setup.</p>
+    <span class="tt-test-link__acts" data-for="test">
+      <button type="button" class="btn btn--quiet tt-test-link__keep" id="tt-test-link-keep">Keep these settings</button>
+      <button type="button" class="btn btn--quiet pin-btn tt-test-link__pin" id="tt-test-link-pin" aria-pressed="false">{% inlineSvg "pin" %}<span>Pin this setup</span></button>
+    </span>
   </div>
+  <script>{% minscript %}
+    (function(){
+      try{
+        if (document.documentElement.getAttribute("data-test-link") !== "test") return;
+        var q = new URLSearchParams(location.search), m = q.get("mode"), parts = [];
+        var span = function (s) { return s >= 60 && s % 60 === 0 ? (s / 60) + (s === 60 ? " minute" : " minutes") : s + " seconds"; };
+        if (m === "time") parts.push("Timed test, " + span(parseInt(q.get("duration"), 10) || 30));
+        else if (m === "words") parts.push("Word count test, " + (parseInt(q.get("words"), 10) || 25) + " words");
+        else if (m === "quote") parts.push((q.get("quote") === "daily" ? "Today's quote" : "A quote, " + (q.get("quote") || "medium").replace("-", " ")));
+        else if (m === "letters") parts.push("Letter practice");
+        else return;
+        var sel = document.getElementById("tt-wordlist"), lang = q.get("lang");
+        if (sel && lang) for (var i = 0; i < sel.options.length; i++) if (sel.options[i].value === lang) parts.push(sel.options[i].textContent.trim());
+        if (q.get("punctuation") === "1") parts.push("with punctuation");
+        if (q.get("numbers") === "1") parts.push(q.get("punctuation") === "1" ? "and numbers" : "with numbers");
+        var md = q.get("mods");
+        if (md && md !== "none") parts.push(md.split(".").length > 1 ? "with " + md.split(".").length + " modifiers" : "with a modifier");
+        var el = document.getElementById("tt-test-link-name");
+        if (el) el.textContent = parts.join(", ").replace(", and numbers", " and numbers");
+      }catch(e){}
+    })();
+  {% endminscript %}</script>
   {# On a phone the bar sits in the header's own row (header.njk, the
      slot): the room a bar of its own took goes to the text (the owner's
      request of 1 November 2026). Moved here, before the first paint, and

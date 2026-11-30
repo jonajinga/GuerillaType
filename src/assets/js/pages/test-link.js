@@ -11,14 +11,19 @@
      partials/practice/typing-shell.njk has already marked the page
      (html[data-test-link], "test" or "refused") and drawn the line
      above the text before the first paint, so nothing moves. This file
-     wires its Pin (release 43's pins) and takes the line away once its
-     run is over or the person chooses another test. Nothing here
-     writes a setting: the test is the address's, for this visit only. */
+     wires its Pin (release 43's pins) and Keep these settings (release
+     228), and takes the line away once its run is over or the person
+     chooses another test. Nothing here writes a setting until Keep is
+     pressed: the test is the address's, for this visit only.
+
+   Since release 228 a link is the short ?setup= one (engine/shared-test.js,
+   setupLinkFor), made here and from the Pinned and recent menu's Share
+   this setup; the head reads it back as the release 45 address. */
 
 import { toast } from "../util/dom.js";
 import { togglePin } from "../pins-ui.js";
 import { pinnedAt } from "../pins.js";
-import { sharedTestAddress, shareTextFor, REFUSED_MESSAGE, SHARED_PARAM } from "../engine/shared-test.js";
+import { setupLinkFor, shareTextFor, REFUSED_MESSAGE, SHARED_PARAM } from "../engine/shared-test.js";
 
 const root = document.documentElement;
 const ATTR = "data-test-link";
@@ -29,14 +34,15 @@ const ATTR = "data-test-link";
    link can set up). `target` is practice-boot.js's pinTarget(). */
 export function testLinkOffer(target) {
   if (!target || !target.url) return null;
-  const r = sharedTestAddress(target.url);
+  const r = setupLinkFor(target.url);
   if (r.ok) return "share";
   return r.why === "own" ? "refuse" : null;
 }
 
-/* Share this test pressed. */
-export async function shareThisTest(target, opener) {
-  const r = target ? sharedTestAddress(target.url) : { ok: false, why: "none" };
+/* Share this test pressed (the card), or Share this setup (the Pinned
+   and recent menu, with its own heading). */
+export async function shareThisTest(target, opener, { heading = "Share this test" } = {}) {
+  const r = target ? setupLinkFor(target.url) : { ok: false, why: "none" };
   if (!r.ok) {
     toast(r.why === "own" ? REFUSED_MESSAGE : "This test cannot be shared as a link.");
     return false;
@@ -49,7 +55,7 @@ export async function shareThisTest(target, opener) {
     shortUrl: url,
     kind: "test",
     surface: "result",
-    heading: "Share this test",
+    heading,
     opener,
   };
   const open = window.ttOpenShareSheet || (await import("../share/share.js")).openShareSheet;
@@ -62,10 +68,13 @@ export async function shareThisTest(target, opener) {
 let used = false;
 
 /* The line's Pin: pins the test as the bar shows it (pinTarget), which
-   is the link's test without the mark that it was shared. */
-export function mountTestLink({ target }) {
+   is the link's test without the mark that it was shared. Keep these
+   settings (release 228) makes the link's test the visitor's own:
+   `keep()` (practice-boot.js) stores it as a choice in the bar would. */
+export function mountTestLink({ target, keep }) {
   const box = document.getElementById("tt-test-link");
   const pin = document.getElementById("tt-test-link-pin");
+  const kept = document.getElementById("tt-test-link-keep");
   if (!box || !root.hasAttribute(ATTR)) return;
   const safe = () => { try { return target(); } catch { return null; } };
   const sync = () => {
@@ -76,6 +85,17 @@ export function mountTestLink({ target }) {
     pin.addEventListener("click", () => { togglePin(safe(), { after: sync }); sync(); });
     window.addEventListener("gt:profiles-saved", sync);
     sync();
+  }
+  if (kept && keep) {
+    kept.addEventListener("click", () => {
+      let ok = false;
+      try { ok = keep() !== false; } catch { ok = false; }
+      if (!ok) { toast("These settings could not be kept. Choose them in the test bar instead."); return; }
+      toast("Kept. This setup is your own now.");
+      /* Focus goes to Pin, beside it, as the button goes. */
+      if (pin) pin.focus({ preventScroll: true });
+      kept.hidden = true;
+    });
   }
 }
 

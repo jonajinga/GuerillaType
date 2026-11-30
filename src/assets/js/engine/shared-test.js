@@ -150,3 +150,97 @@ export function shareTextFor(label) {
   const name = String(label || "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim();
   return name ? `A typing test to try: ${name}.` : "A typing test to try.";
 }
+
+/* ---- Share this setup (release 228) ----
+
+   The link Share makes since release 228: the practice page with the
+   whole setup in one short parameter, ?setup=, its parts joined by "/"
+   so the link stays short and can be read:
+
+     /practice/?setup=words/25/en-1k          a word test, 25 words
+     /practice/?setup=time/60/en-10k/pn       punctuation and numbers on
+     /practice/?setup=time/30/en-1k/-/mirror  none of them, a modifier
+     /practice/?setup=quote/long              a long quote
+     /practice/?setup=letters/en-1k           letters practice
+
+   time and words: the length, the word list, then "p", "n", "pn" or
+   "-" (punctuation and numbers on; none: the default when it is left
+   out), then the modifiers as the bar writes them (engine/modifiers.js,
+   encodeMods). quote: the length, then the modifiers. letters: the word
+   list. A part left out at the end is "none": a link sets the test up
+   as it was, so the sender's extras and modifiers come with it and the
+   visitor's own are not mixed in. It is the same setup a pin keeps and
+   a release 45 link carried, read by the same rules (sharedTestAddress),
+   and never anything about the person: no name, no run, no rules.
+
+   The head's early script (partials/practice/early-data.njk) reads the
+   code before the first paint and puts the release 45 address in its
+   place, with shared=1, so everything after it reads a test link as it
+   always did; a code it cannot read is dropped there, and the page says
+   so. expandSetup below is the same reading, for the gate; change both. */
+
+export const SETUP_PARAM = "setup";
+const EXTRAS = { "-": [0, 0], p: [1, 0], n: [0, 1], pn: [1, 1] };
+const LENGTH = /^[1-9]\d{0,4}$/;
+
+/* The address of what the page is typing -> its ?setup= link:
+   { ok: true, address: "/practice/?setup=..." }, or the refusals of
+   sharedTestAddress. */
+export function setupLinkFor(address) {
+  const r = sharedTestAddress(address);
+  if (!r.ok) return r;
+  const q = new URLSearchParams(r.address.split("?")[1]);
+  const mode = q.get("mode");
+  const parts = [mode];
+  if (mode === "time" || mode === "words") {
+    const n = q.get(mode === "time" ? "duration" : "words");
+    if (!n) return { ok: false, why: "none" };
+    parts.push(n, q.get("lang") || "");
+    const p = q.get("punctuation") === "1", nm = q.get("numbers") === "1";
+    parts.push(p && nm ? "pn" : p ? "p" : nm ? "n" : "-");
+    parts.push(q.get("mods") || "");
+  } else if (mode === "quote") {
+    parts.push(q.get("quote") || "medium", q.get("mods") || "");
+  } else if (mode === "letters") {
+    parts.push(q.get("lang") || "");
+  }
+  /* What is left out at the end is "none". */
+  while (parts.length > 1 && (parts[parts.length - 1] === "" || parts[parts.length - 1] === "-")) parts.pop();
+  if (parts.includes("")) return { ok: false, why: "none" };
+  return { ok: true, address: `/practice/?${SETUP_PARAM}=` + parts.map((s) => encodeURIComponent(s)).join("/") };
+}
+
+/* A ?setup= code -> the release 45 address it stands for
+   ("/practice/?mode=...&shared=1"), or null when it cannot be read. */
+export function expandSetup(code) {
+  if (typeof code !== "string" || !code || code.length > 400) return null;
+  const parts = code.split("/");
+  const mode = parts[0];
+  const q = new URLSearchParams();
+  q.set("mode", mode);
+  const mods = (v) => {
+    if (v == null || v === "") { q.set("mods", "none"); return true; }
+    if (!VALID.mods(v)) return false;
+    q.set("mods", v);
+    return true;
+  };
+  if (mode === "time" || mode === "words") {
+    if (parts.length < 2 || parts.length > 5 || !LENGTH.test(parts[1])) return null;
+    q.set(mode === "time" ? "duration" : "words", parts[1]);
+    if (parts[2] != null && parts[2] !== "") { if (!SLUG.test(parts[2])) return null; q.set("lang", parts[2]); }
+    const x = EXTRAS[parts[3] == null || parts[3] === "" ? "-" : parts[3]];
+    if (!x) return null;
+    q.set("punctuation", String(x[0]));
+    q.set("numbers", String(x[1]));
+    if (!mods(parts[4])) return null;
+  } else if (mode === "quote") {
+    if (parts.length > 3 || (parts[1] != null && !VALID.quote(parts[1]))) return null;
+    q.set("quote", parts[1] || "medium");
+    if (!mods(parts[2])) return null;
+  } else if (mode === "letters") {
+    if (parts.length > 2) return null;
+    if (parts[1] != null && parts[1] !== "") { if (!SLUG.test(parts[1])) return null; q.set("lang", parts[1]); }
+  } else return null;
+  q.set(SHARED_PARAM, "1");
+  return "/practice/?" + q.toString();
+}

@@ -2,14 +2,11 @@
    pins.js the writers).
 
    Three things:
-   - The row: the pins, then Recent with a dashed edge, one row that
-     scrolls sideways. On the typing page it sits at the top of Options
-     in the test bar (a tablet or a computer) and moves to the top of
-     the test's sheet while the sheet is open (a phone). Hidden while
-     there is nothing to show.
-   - Pin in the test's Options and the phone's sheet (in More until
-     release 80; plans/boards.md, release 43, Q4), a switch like Tape:
-     it pins or unpins what the page is typing.
+   - On the typing page, the Pinned and recent menu (release 228): one
+     button beside Options opens the pins, then Recent, each a row of its
+     own, with Pin this setup (a switch, in Options from release 80 to
+     227, and in More before that) and Share this setup. Until release
+     228 the pins were a row of chips at the top of Options.
    - A Pin button anywhere else something starts ([data-pin-here]: a
      game's start screen, a leaderboard, a list's Filters), which pins
      the page's own address, as it is when pressed, with the name the
@@ -66,7 +63,11 @@ export function wirePinLinks(root) {
   });
 }
 
-/* ---- the row ---- */
+/* ---- the row (release 43 to 227) ----
+
+   The row of chips at the top of Options went in release 228, for the
+   Pinned and recent menu below. renderPinsRow is kept for a page that
+   still holds one (.pins-row, with .pins-row__title and .pins-row__list). */
 
 function chip(item, recent, current) {
   const cls = recent ? "pin-chip pin-chip--recent" : "pin-chip";
@@ -76,8 +77,6 @@ function chip(item, recent, current) {
   return `<a class="${cls}" href="${htmlEscape(item.url)}"${id}${cur}>${recent ? "" : icon("pin")}<span class="pin-chip__label">${htmlEscape(item.label)}</span>${mark}</a>`;
 }
 
-/* Fill a row: `box` holds a title (.pins-row__title) and a list
-   (.pins-row__list). */
 export function renderPinsRow(box) {
   if (!box) return;
   const pins = pinsNow();
@@ -91,54 +90,143 @@ export function renderPinsRow(box) {
   list.innerHTML = pins.map((p) => chip(p, false, cur)).join("") + recent.map((r) => chip(r, true, cur)).join("");
 }
 
-/* ---- the typing page ---- */
+/* ---- the typing page: the Pinned and recent menu (release 228) ----
+
+   The owner, November 30, 2026: the pins "in their own icon submenu
+   instead of inside the options menu", since the row there scrolled
+   sideways and cut their names short. One button beside Options (and
+   beside the mode in a phone's header) opens one dialog
+   (shell/test-bar.njk): the pins, then Recent, each a full-width row
+   whose name wraps onto more lines, never cut; each pin with Unpin
+   after it; then Pin this setup, the switch that was in Options, and
+   Share this setup. From 1,024 px it drops down under its button as
+   Options' panel does and works as it does (Escape, a click outside or
+   focus that leaves closes it, and focus goes back to the button); below
+   that, where Options is in the test's sheet, it is a sheet of its own,
+   a modal dialog. The arrow keys move between its rows, and Tab goes
+   through them as well. */
+
+const WIDE = "(min-width: 1024px)";
+
+function menuRow(item, recent, current) {
+  const id = recent ? "" : ` data-pin-id="${htmlEscape(item.id)}"`;
+  const cur = current === item.url ? ' aria-current="page"' : "";
+  const name = htmlEscape(item.label || "");
+  const mark = recent ? '<span class="visually-hidden">, recent</span>' : (current === item.url ? '<span class="visually-hidden">, this setup</span>' : "");
+  const open = `<a class="pins-menu__open" href="${htmlEscape(item.url)}"${id}${cur}>${icon(recent ? "clock" : "pin")}<span class="pins-menu__name">${name}</span>${mark}</a>`;
+  const unpin = recent ? "" : `<button type="button" class="pins-menu__unpin" data-unpin="${htmlEscape(item.id)}" aria-label="Unpin ${name}" data-tip="Unpin">${icon("x")}</button>`;
+  return `<li class="glist__row pins-menu__row${recent ? " pins-menu__row--recent" : ""}">${open}${unpin}</li>`;
+}
 
 /* `target()` says what the page is typing now, { url, label }, or null
-   when it cannot be pinned (a duel). */
-export function mountPracticePins({ target, sheet, sheetBody }) {
+   when it cannot be pinned (a duel). `canShare()` is "share", "refuse"
+   or null (pages/test-link.js, testLinkOffer); `share(opener)` opens the
+   share sheet; `beforeOpen()` closes Options or the test's sheet first. */
+export function mountPracticePins({ target, canShare, share, beforeOpen } = {}) {
   const safe = () => { try { return target(); } catch { return null; } };
-  const box = document.getElementById("tt-pins");
+  const btn = document.getElementById("tt-pins-btn");
+  const menu = document.getElementById("tt-pins-menu");
   const item = document.getElementById("tt-pin");
-  const home = box && box.parentNode;
-  /* Drawn once, and again only as Options or the sheet opens after a
-     change: reading the profile while somebody types would cost a key
-     its time. */
-  let stale = false;
-  const paint = () => { stale = false; renderPinsRow(box); };
-  const later = () => { stale = true; };
-  if (box) {
-    wirePinLinks(box);
-    paint();
-    window.addEventListener("gt:profiles-saved", later);
-    window.addEventListener("gt:recent-changed", later);
-    window.addEventListener("storage", later);
-    const opts = document.getElementById("tt-options");
-    if (opts) opts.addEventListener("click", () => { if (stale) paint(); }, true);
-    /* On a phone the row is the first thing in the test's sheet. */
-    if (sheet && sheetBody && home) {
-      new MutationObserver(() => {
-        if (sheet.open && stale) paint();
-        if (sheet.open && box.parentNode !== sheetBody) sheetBody.prepend(box);
-        else if (!sheet.open && box.parentNode !== home) home.prepend(box);
-      }).observe(sheet, { attributes: true, attributeFilter: ["open"] });
-    }
-  }
-  if (item) {
-    /* Read as Options or the phone's sheet opens, never while somebody
-       types. */
-    const sync = () => {
-      const t = safe();
+  const shareRow = document.getElementById("tt-share-setup");
+  if (!btn || !menu) return;
+  const pinnedBox = document.getElementById("tt-pins-pinned");
+  const recentBox = document.getElementById("tt-pins-recent");
+  const pinList = document.getElementById("tt-pins-list");
+  const recentList = document.getElementById("tt-recent-list");
+  const empty = document.getElementById("tt-pins-empty");
+  const wrap = btn.parentNode;
+  wirePinLinks(menu);
+
+  /* Read as the menu opens, never while somebody types: reading the
+     profile would cost a key its time. */
+  const paint = () => {
+    const pins = pinsNow();
+    const recent = recentShownList();
+    const cur = cleanAddress((safe() || {}).url || "") || cleanAddress(here());
+    pinList.innerHTML = pins.map((p) => menuRow(p, false, cur)).join("");
+    recentList.innerHTML = recent.map((r) => menuRow(r, true, cur)).join("");
+    pinnedBox.hidden = !pins.length;
+    recentBox.hidden = !recent.length;
+    empty.hidden = !!(pins.length || recent.length);
+    const t = safe();
+    if (item) {
       item.hidden = !t || !cleanAddress(t.url);
       item.setAttribute("aria-checked", t && pinnedAt(t.url) ? "true" : "false");
-    };
-    sync();
-    for (const id of ["tt-options", "tt-mode-summary"]) {
-      const opener = document.getElementById(id);
-      if (opener) opener.addEventListener("click", () => setTimeout(sync, 0));
     }
+    if (shareRow) shareRow.hidden = !(share && canShare && canShare());
+  };
+  const isOpen = () => menu.open;
+  const modal = () => !window.matchMedia || !window.matchMedia(WIDE).matches;
+  const close = (returnFocus = true) => {
+    if (!menu.open) return;
+    menu.close();
+    btn.setAttribute("aria-expanded", "false");
+    if (returnFocus) btn.focus({ preventScroll: true });
+  };
+  const rows = () => [...menu.querySelectorAll(".pins-menu__open, .pins-menu__unpin, #tt-pin, #tt-share-setup, .pins-menu__all a")].filter((el) => !el.hidden && el.getClientRects().length);
+  const open = async () => {
+    if (menu.open) return;
+    try { if (beforeOpen) await beforeOpen(); } catch {}
+    paint();
+    if (modal()) menu.showModal(); else menu.show();
+    btn.setAttribute("aria-expanded", "true");
+    const first = rows()[0];
+    if (first) first.focus({ preventScroll: true });
+  };
+  btn.addEventListener("click", () => { if (isOpen()) close(false); else open(); });
+  document.getElementById("tt-pins-close")?.addEventListener("click", () => close());
+  /* The dialog's own close (Escape in the sheet, a choice that leaves). */
+  menu.addEventListener("close", () => {
+    btn.setAttribute("aria-expanded", "false");
+    const a = document.activeElement;
+    if (!a || a === document.body || menu.contains(a)) btn.focus({ preventScroll: true });
+  });
+  /* A tap on the dimmed page around the sheet closes it. */
+  menu.addEventListener("click", (e) => { if (e.target === menu) close(); });
+  menu.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); return; }
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+    const list = rows();
+    const i = list.indexOf(document.activeElement);
+    if (i < 0 && e.key !== "Home" && e.key !== "End") return;
+    e.preventDefault();
+    const j = e.key === "Home" ? 0 : e.key === "End" ? list.length - 1 : e.key === "ArrowDown" ? (i + 1) % list.length : (i - 1 + list.length) % list.length;
+    list[j].focus({ preventScroll: true });
+  });
+  /* On a computer, as Options does: focus that leaves for anything else,
+     or a press outside, closes it. */
+  wrap.addEventListener("focusout", (e) => {
+    if (menu.open && !modal() && e.relatedTarget && !wrap.contains(e.relatedTarget)) close(false);
+  });
+  document.addEventListener("pointerdown", (e) => {
+    if (menu.open && !modal() && !wrap.contains(e.target)) close(false);
+  });
+  /* Unpin, in a pin's row: the toast's Undo pins it back in its place. */
+  menu.addEventListener("click", (e) => {
+    const un = e.target.closest("[data-unpin]");
+    if (!un) return;
+    const pin = pinsNow().find((p) => p.id === un.dataset.unpin);
+    if (!pin) return;
+    const list = rows();
+    const at = list.indexOf(un);
+    togglePin({ url: pin.url, label: pin.label }, { after: () => { if (menu.open) paint(); } });
+    paint();
+    /* Focus stays in the menu: on the row that took its place. */
+    const next = rows();
+    const to = next[Math.min(Math.max(0, at - 1), next.length - 1)];
+    if (to) to.focus({ preventScroll: true });
+  });
+  if (item) {
     item.addEventListener("click", () => {
-      togglePin(safe(), { after: sync });
-      sync();
+      togglePin(safe(), { after: () => { if (menu.open) paint(); } });
+      paint();
+      item.focus({ preventScroll: true });
+    });
+  }
+  if (shareRow && share) {
+    shareRow.addEventListener("click", () => {
+      close(false);
+      Promise.resolve(share(btn)).then((ok) => { if (!ok) btn.focus({ preventScroll: true }); }, () => btn.focus({ preventScroll: true }));
     });
   }
 }

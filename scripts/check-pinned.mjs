@@ -21,9 +21,10 @@
         fold and a backup restored, and a blob from an older build
         without pins drops none.
      D. Recent: newest first, one per address, at most five, cleaned.
-     E. The sources: Pin in the test's Options, a switch after the rules
-        and the modifiers (in the test's More menu until release 80);
-        the row at the top of Options; Pin on a game's start screen, a
+     E. The sources: Pin this setup, a switch in the Pinned and recent
+        menu (release 228; in Options from release 80 to 227, and in More
+        before), a dialog beside Options and before Restart, with no row
+        of pins left in Options; Pin on a game's start screen, a
         leaderboard and a list's Filters; You, then Pinned in the
         navigation in both builds; Settings' Presets group one line to
         it; Recent kept in this browser (tt:recent:<profile>); the pin
@@ -31,15 +32,27 @@
      F. With a build in _site: /you/pinned/ is built, and the menus,
         Settings and the typing page carry what E says.
    Browser (BASE_URL), signed out, at 1440 and 390 px:
-     G. Options, then Pin, pins the test as it is set up (its address names
-        the mode, the length, the word list, punctuation and numbers);
-        Pin is on then; Options shows the row with the pin, 44 px
-        tall, no text under 12 px; Pin again unpins.
-     H. On a phone the row is the first thing in the test's sheet while
-        it is open, and back in Options when it closes.
-     I. A run begun goes to Recent, shown after the pins with a dashed
-        edge; Show recent off hides it; Clear recent empties it; Recent
-        is never in the profile.
+     G. Pinned and recent, then Pin this setup, pins the test as it is
+        set up (its address names the mode, the length, the word list,
+        punctuation and numbers); the switch is on then; the menu lists
+        the pin as a row, 44 px tall, a link to its test, no text under
+        12 px; Options holds no pins; Pin again unpins.
+     H. On a phone the menu is a sheet of its own (a modal dialog); the
+        test's sheet holds no pins; Escape closes it and focus goes back
+        to its button.
+     I. A run begun goes to Recent, shown after the pins; Show recent
+        off hides it; Clear recent empties it; Recent is never in the
+        profile.
+     P. The menu (release 228): its button is named Pinned and recent,
+        says it opens a dialog and whether it is open; with nothing in
+        it, it says how pinning works and offers Pin this setup; at 320
+        px long names wrap onto more lines inside their rows, nothing is
+        cut off and nothing scrolls sideways, and every row is the whole
+        width; Down, Up, Home and End move between its rows and Tab goes
+        through them; from 1,024 px Escape, a click outside or Tab out
+        closes it, focus back on the button; Unpin in a row unpins it,
+        with Undo; a row's link starts its setup in one press; Share
+        this setup opens the share sheet with the ?setup= link.
      J. A thirteenth pin is refused, and says why.
      K. You, then Pinned: each pin with Move up, Move down and Unpin, 44
         px each; a move is saved and keeps the focus; "N of 12"; no text
@@ -107,7 +120,7 @@ chk(cleanAddress("/poetry/?q=my+secret&sort=title") === "/poetry/?sort=title" &&
 chk(cleanAddress("/practice/?lesson=3#t=abc") === "/practice/?lesson=3", "and so is the part after #");
 chk(pinIdFor("/practice/?lesson=3") === pinIdFor("/practice/?lesson=3") && pinIdFor("/practice/?lesson=3") !== pinIdFor("/practice/?lesson=4") && /^p-[a-z0-9]+$/.test(pinIdFor("/practice/?lesson=3")), "one address is one id, on every device", pinIdFor("/practice/?lesson=3"));
 const cleaned = cleanPin({ at: T(1), url: "/practice/?lesson=3", label: "  Lesson 3:\n<b>Home</b> row " + "x".repeat(100), order: 2 });
-chk(cleaned && cleaned.kind === "lesson" && !/[<>\n]/.test(cleaned.label) && cleaned.label.length <= 80, "a name is one line of at most 80 characters, with no markup", JSON.stringify(cleaned));
+chk(cleaned && cleaned.kind === "lesson" && !/[<>\n]/.test(cleaned.label) && cleaned.label.length <= 200 && !/…$/.test(cleaned.label), "a name is one line of at most 200 characters, with no markup and no ellipsis", JSON.stringify(cleaned));
 const coll = cleanPin({ at: T(1), url: "/practice/?mode=quote&collection=c_ab12cd", label: "My secret list" });
 chk(coll && !("label" in coll), "a collection's pin keeps no name: the collection's own is read from the profile", JSON.stringify(coll));
 const collShown = pinsOf({ pins: { [pinIdFor(coll.url)]: coll }, collections: [{ id: "c_ab12cd", name: "Warm up" }] });
@@ -195,12 +208,17 @@ chk(cleanRecent([{ url: "https://example.com/", at: T(1) }, { url: "/practice/?d
 console.log("\n## E. The sources");
 const bar = read("src/_includes/partials/practice/shell/test-bar.njk");
 {
-  const setup = bar.indexOf('data-group="setup"'), pin = bar.indexOf('id="tt-pin"');
-  chk(setup > bar.indexOf('id="tt-mods"') && pin > setup && /id="tt-pin" role="switch" aria-checked="false" hidden><span class="glist__label">Pin<\/span>/.test(bar), "Pin is a switch in the test's Options, after the rules and the modifiers (release 80, H.2)");
+  const menuAt = bar.indexOf('id="tt-pins-menu"'), pin = bar.indexOf('id="tt-pin"');
+  const panelAt = bar.indexOf('id="tt-options-panel"');
+  chk(menuAt > 0 && pin > menuAt && /id="tt-pin" role="switch" aria-checked="false" hidden><span class="glist__label">Pin this setup<\/span>/.test(bar), "Pin this setup is a switch in the Pinned and recent menu (release 228)");
+  chk(!/id="tt-pins"/.test(bar) && !/pins-row/.test(bar) && !/id="tt-pin"/.test(bar.slice(panelAt, bar.indexOf('id="tt-pins-wrap"'))), "Options holds no row of pins and no Pin");
+  chk(/<button type="button" class="test-bar__btn test-bar__pins-btn" id="tt-pins-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="tt-pins-menu" aria-label="Pinned and recent"/.test(bar) && /<dialog class="sheet pins-menu" id="tt-pins-menu" aria-labelledby="tt-pins-title">/.test(bar), "an icon button named Pinned and recent opens the menu, a dialog");
+  chk(bar.indexOf('id="tt-pins-wrap"') > bar.indexOf('id="tt-mode-slot"') && bar.indexOf('id="tt-pins-wrap"') < bar.indexOf('class="test-bar__actions"'), "beside Options and before Restart");
+  const ui = read("src/assets/js/pins-ui.js");
+  chk(/menu\.showModal\(\)/.test(ui) && /menu\.show\(\)/.test(ui) && /"\(min-width: 1024px\)"/.test(ui) && !/sheetBody/.test(ui), "a panel from 1,024 px and a sheet below; nothing moves into the test's sheet");
+  const css = read("src/assets/css/partials/components/pins.css");
+  chk(/\.pins-menu__name\{[^}]*white-space:normal;overflow-wrap:anywhere/.test(css) && !/\.pins-menu[^{]*\{[^}]*(text-overflow:ellipsis|white-space:nowrap|overflow-x:auto)/.test(css), "its names wrap, with no ellipsis and no sideways scroll");
 }
-const panelAt = bar.indexOf('id="tt-options-panel"');
-chk(panelAt > 0 && bar.indexOf('id="tt-pins"') > panelAt && bar.indexOf('id="tt-pins"') < bar.indexOf('data-group="extras"', panelAt), "the row is the first thing in Options");
-chk(/sheetBody\.prepend\(box\)/.test(read("src/assets/js/pins-ui.js")), "and moves to the top of the phone's sheet while it is open");
 for (const [f, what] of [["src/_includes/partials/game-shell.njk", "a game's start screen"], ["src/leaderboards.njk", "a leaderboard"], ["src/_includes/partials/list-controls.njk", "a list's Filters"]]) {
   const s = read(f);
   /* The list bar is a macro imported without the page's context, so
@@ -225,7 +243,8 @@ const PINNED = [
   ["src/_includes/partials/guide/tags-presets-and-favorites.md", "Recent stays on this device."],
   ["src/_includes/partials/guide/tags-presets-and-favorites.md", "The presets you saved in Settings are pins now: one opens its test and puts back the settings it saved."],
   ["src/assets/js/util/settings-copy.js", "Your presets are pins now, under You, then Pinned. Each one opens its test and puts back the settings it saved."],
-  ["src/you-pinned.njk", "The last five things you started, after your pins, with a dashed edge. Recent stays on this device."],
+  ["src/you-pinned.njk", "The last five things you started, after your pins. Recent stays on this device."],
+  ["src/_includes/partials/practice/shell/test-bar.njk", "Pin a setup to start it again in one press. The tests you start show here too, under Recent."],
   ["src/privacy.md", "So do Recent, the last five things you started, and a pin of one of your own texts."],
   ["src/assets/js/pins-ui.js", "Unpin one under You, then Pinned, to pin this."],
 ];
@@ -247,7 +266,7 @@ if (pinnedHtml) {
   const st = settingsPagesHtml(SITE);
   chk(/id="?presets-pinned"?/.test(st) && !/id="?preset-slot"?/.test(st), "Settings has the one line and none of the old controls");
   const pr = built("practice/index.html") || "";
-  chk(/id="?tt-pin"?/.test(pr) && /id="?tt-pins"?/.test(pr), "the typing page has Pin and the row");
+  chk(/id="?tt-pin"?/.test(pr) && /id="?tt-pins-menu"?/.test(pr) && !/id="?tt-pins"?[\s>]/.test(pr), "the typing page has Pin this setup and the menu, and no row");
 } else {
   console.log("  (no build in _site: F is skipped)");
 }
@@ -278,45 +297,53 @@ if (B) {
   });
   const livePins = (prof) => Object.entries((prof && prof.pins) || {}).filter(([, r]) => r && !r.deleted);
   const toastText = (p) => p.evaluate(() => (document.getElementById("toast") || {}).textContent || "");
-  /* Pin is in Options since release 80 (H.2). */
+  /* Pin this setup is in the Pinned and recent menu since release 228. */
   const openMore = async (p) => {
-    if (await p.evaluate(() => document.getElementById("tt-options-panel").hidden)) await p.click("#tt-options");
-    await p.waitForSelector("#tt-options-panel:not([hidden])", { timeout: 5000 });
+    if (!(await p.evaluate(() => document.getElementById("tt-pins-menu").open))) await p.click("#tt-pins-btn");
+    await p.waitForFunction(() => document.getElementById("tt-pins-menu").open, null, { timeout: 5000 });
+  };
+  const closeMenu = async (p) => {
+    if (await p.evaluate(() => document.getElementById("tt-pins-menu").open)) await p.keyboard.press("Escape");
+    await p.waitForFunction(() => !document.getElementById("tt-pins-menu").open, null, { timeout: 5000 });
   };
   const smallText = (p, scope) => p.evaluate((sel) => [...document.querySelectorAll(`${sel} *`)].filter((e) => e.getClientRects().length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).map((e) => e.textContent.trim().slice(0, 30)), scope);
   const TEST = "/practice/?mode=time&duration=15&lang=en-1k&punctuation=0&numbers=0";
 
   try {
-    console.log("\n## G. Pin in Options, and the row in Options");
+    console.log("\n## G. Pin this setup, and the menu");
     const p = await fresh(1440, 900);
     await p.goto(B + TEST, { waitUntil: "load" });
     await p.waitForSelector(".tt-char", { timeout: 15000 });
     await storeDefault(p);
+    await p.reload({ waitUntil: "load" });
+    await p.waitForSelector(".tt-char", { timeout: 15000 });
     await openMore(p);
-    let item = await p.evaluate(() => { const i = document.getElementById("tt-pin"); return { shown: !i.hidden && i.getClientRects().length > 0, role: i.getAttribute("role"), checked: i.getAttribute("aria-checked"), h: i.getBoundingClientRect().height }; });
-    chk(item.shown && item.role === "switch" && item.checked === "false" && item.h >= 44, "Options offers Pin, a switch, off, 44 px tall", JSON.stringify(item));
+    let item = await p.evaluate(() => { const i = document.getElementById("tt-pin"); return { shown: !i.hidden && i.getClientRects().length > 0, role: i.getAttribute("role"), checked: i.getAttribute("aria-checked"), h: i.getBoundingClientRect().height, empty: (() => { const e = document.getElementById("tt-pins-empty"); return !e.hidden && e.getClientRects().length ? e.textContent.trim() : ""; })() }; });
+    chk(item.shown && item.role === "switch" && item.checked === "false" && item.h >= 44, "the menu offers Pin this setup, a switch, off, 44 px tall", JSON.stringify(item));
+    chk(item.empty === "Pin a setup to start it again in one press. The tests you start show here too, under Recent.", "with nothing pinned or recent, it says how pinning works", JSON.stringify(item));
     await p.click("#tt-pin");
     let prof = await profileOf(p);
     let live = livePins(prof);
     chk(live.length === 1 && live[0][1].url === TEST && /^Timed test, 15 seconds, English/.test(live[0][1].label), "it pins the test as it is set up, by its address and its name", JSON.stringify(live));
     chk(/^Pinned\./.test(await toastText(p)), "and says so", await toastText(p));
-    await openMore(p);
-    chk((await p.getAttribute("#tt-pin", "aria-checked")) === "true", "Pin is on while it is pinned");
-    await p.focus("#tt-pin");
-    await p.keyboard.press("Escape");
+    chk((await p.getAttribute("#tt-pin", "aria-checked")) === "true", "Pin this setup is on while it is pinned");
+    const row = await p.evaluate(() => {
+      const box = document.getElementById("tt-pins-pinned");
+      const rows = [...box.querySelectorAll(".pins-menu__open")];
+      return { shown: !box.hidden && box.getClientRects().length > 0, title: box.querySelector(".glist__title").textContent, empty: !document.getElementById("tt-pins-empty").hidden, rows: rows.map((c) => [c.getAttribute("href"), Math.round(c.getBoundingClientRect().height), c.getAttribute("aria-current")]) };
+    });
+    chk(row.shown && !row.empty && row.title === "Pinned" && row.rows.length === 1 && row.rows[0][0] === TEST && row.rows[0][1] >= 44 && row.rows[0][2] === "page", "the menu lists the pin: a row 44 px tall, a link to its test, marked as this one", JSON.stringify(row));
+    chk((await smallText(p, "#tt-pins-menu")).length === 0, "no text in it under 12 px");
+    await closeMenu(p);
     await p.click("#tt-options");
     await p.waitForSelector("#tt-options-panel:not([hidden])", { timeout: 5000 });
-    const row = await p.evaluate(() => {
-      const box = document.getElementById("tt-pins");
-      const chips = [...box.querySelectorAll(".pin-chip")];
-      return { shown: !box.hidden && box.getClientRects().length > 0, first: box.parentNode.firstElementChild === box, title: box.querySelector(".pins-row__title").textContent, chips: chips.map((c) => [c.getAttribute("href"), Math.round(c.getBoundingClientRect().height)]) };
-    });
-    chk(row.shown && row.first && row.title === "Pinned" && row.chips.length === 1 && row.chips[0][0] === TEST && row.chips[0][1] >= 44, "Options opens on the row: the pin, 44 px tall, a link to its test", JSON.stringify(row));
-    chk((await smallText(p, "#tt-pins")).length === 0, "no text in it under 12 px");
+    const opts = await p.evaluate(() => ({ chips: document.querySelectorAll("#tt-options-panel .pin-chip, #tt-options-panel .pins-row, #tt-options-panel #tt-pin").length, rows: [...document.querySelectorAll("#tt-options-panel .glist__label")].filter((e) => e.getClientRects().length).map((e) => e.textContent.trim()) }));
+    chk(opts.chips === 0 && !opts.rows.includes("Pin"), "Options holds no pins and no Pin", JSON.stringify(opts));
     await p.keyboard.press("Escape");
     await openMore(p);
     await p.click("#tt-pin");
     chk(livePins(await profileOf(p)).length === 0 && /^Unpinned/.test(await toastText(p)), "Pin again unpins");
+    await closeMenu(p);
 
     console.log("\n## J. Twelve at most");
     await p.evaluate(() => {
@@ -331,6 +358,9 @@ if (B) {
     await openMore(p);
     await p.click("#tt-pin");
     chk(livePins(await profileOf(p)).length === 12 && /12 pins, the most there can be/.test(await toastText(p)), "a thirteenth is refused, and the page says why", await toastText(p));
+    const twelve = await p.evaluate(() => { const m = document.getElementById("tt-pins-menu"); return { rows: m.querySelectorAll("#tt-pins-list .pins-menu__row").length, sh: m.scrollHeight, ch: m.clientHeight, sw: m.scrollWidth, cw: m.clientWidth, oy: getComputedStyle(m).overflowY }; });
+    chk(twelve.rows === 12 && twelve.sw <= twelve.cw + 1 && (twelve.sh <= twelve.ch + 1 || twelve.oy === "auto"), "twelve pins are twelve rows, which scroll up and down inside the menu and never sideways", JSON.stringify(twelve));
+    await closeMenu(p);
 
     console.log("\n## I. Recent");
     await p.evaluate(() => { const ps = JSON.parse(localStorage.getItem("tt:profiles")); for (const x of ps) delete x.pins; localStorage.setItem("tt:profiles", JSON.stringify(ps)); });
@@ -350,10 +380,9 @@ if (B) {
     chk(!JSON.stringify(await profileOf(p)).includes("mode=words&words=10&lang"), "and Recent is not in the profile");
     await openMore(p);
     await p.click("#tt-pin");
-    await p.keyboard.press("Escape");
-    await p.click("#tt-options");
-    const both = await p.evaluate(() => ({ title: document.querySelector("#tt-pins .pins-row__title").textContent, chips: [...document.querySelectorAll("#tt-pins .pin-chip")].map((c) => [c.classList.contains("pin-chip--recent"), getComputedStyle(c).borderTopStyle]) }));
-    chk(both.title === "Pinned and recent" && both.chips.length === 2 && !both.chips[0][0] && both.chips[1][0] && both.chips[1][1] === "dashed", "Recent comes after the pins, with a dashed edge", JSON.stringify(both));
+    const both = await p.evaluate(() => ({ groups: [...document.querySelectorAll("#tt-pins-menu .pins-menu__group:not([hidden]) > .glist__title")].map((t) => t.textContent), rows: [...document.querySelectorAll("#tt-pins-menu .pins-menu__row")].map((c) => [c.classList.contains("pins-menu__row--recent"), c.querySelector("a").getAttribute("href")]) }));
+    chk(both.groups.join() === "Pinned,Recent" && both.rows.length === 2 && !both.rows[0][0] && both.rows[1][0] && /mode=words&words=10/.test(both.rows[1][1]), "Recent comes after the pins, under its own name", JSON.stringify(both));
+    await closeMenu(p);
 
     console.log("\n## K. You, then Pinned");
     await p.evaluate(() => {
@@ -416,20 +445,120 @@ if (B) {
     await m.goto(B + TEST, { waitUntil: "load" });
     await m.waitForSelector(".tt-char", { timeout: 15000 });
     await storeDefault(m);
-    /* On a phone Pin is in the sheet (release 80, H.2): pin there, close
-       it, and open it again, as the row is drawn as the sheet opens. */
-    await m.click("#tt-mode-summary");
-    await m.waitForSelector("#tt-mode-sheet[open]", { timeout: 5000 });
+    await m.click("#tt-pins-btn");
+    await m.waitForFunction(() => document.getElementById("tt-pins-menu").open, null, { timeout: 5000 });
+    await m.waitForTimeout(400);
+    const sheetM = await m.evaluate(() => { const d = document.getElementById("tt-pins-menu"); const r = d.getBoundingClientRect(); return { modal: d.matches(":modal"), left: Math.round(r.left), width: Math.round(r.width), bottom: Math.round(r.bottom), vw: innerWidth, vh: innerHeight, focus: d.contains(document.activeElement), close: Math.round(document.getElementById("tt-pins-close").getBoundingClientRect().height) }; });
+    chk(sheetM.modal && sheetM.left === 0 && sheetM.width === sheetM.vw && Math.abs(sheetM.bottom - sheetM.vh) <= 1 && sheetM.focus && sheetM.close >= 44, "the menu is a sheet of its own, the full width, with focus inside and a 44 px Close", JSON.stringify(sheetM));
     await m.click("#tt-pin");
     await m.keyboard.press("Escape");
-    await m.waitForFunction(() => !document.getElementById("tt-mode-sheet").open, null, { timeout: 5000 });
+    await m.waitForFunction(() => !document.getElementById("tt-pins-menu").open, null, { timeout: 5000 });
+    chk(await m.evaluate(() => document.activeElement && document.activeElement.id === "tt-pins-btn"), "Escape closes it, and focus goes back to its button");
     await m.click("#tt-mode-summary");
     await m.waitForSelector("#tt-mode-sheet[open]", { timeout: 5000 });
-    const inSheet = await m.evaluate(() => { const box = document.getElementById("tt-pins"); const body = document.getElementById("tt-mode-sheet-body"); return { first: body.firstElementChild === box, shown: !box.hidden && box.getClientRects().length > 0, h: Math.round(box.querySelector(".pin-chip").getBoundingClientRect().height) }; });
-    chk(inSheet.first && inSheet.shown && inSheet.h >= 44, "the row is the first thing in the test's sheet", JSON.stringify(inSheet));
+    chk(await m.evaluate(() => !document.querySelector("#tt-mode-sheet .pin-chip, #tt-mode-sheet .pins-row, #tt-mode-sheet #tt-pin")), "the test's sheet holds no pins and no Pin");
     await m.keyboard.press("Escape");
     await m.waitForFunction(() => !document.getElementById("tt-mode-sheet").open, null, { timeout: 5000 });
-    chk(await m.evaluate(() => document.getElementById("tt-pins").parentNode.id === "tt-options-panel"), "and back in Options when it closes");
+
+    console.log("\n## P. The menu: names that wrap, the keyboard, a screen reader, Share");
+    const LONG = "Ranked: Word count test, 100 words, English advanced vocabulary, with backward, mirrored, no e, hidden ahead";
+    const n = await fresh(320, 640);
+    await n.goto(B + TEST, { waitUntil: "load" });
+    await n.waitForSelector(".tt-char", { timeout: 15000 });
+    await storeDefault(n);
+    await n.evaluate((LONG) => {
+      const ps = JSON.parse(localStorage.getItem("tt:profiles"));
+      const pins = {};
+      pins["p-gatelong"] = { at: "2026-11-15T00:00:00.000Z", kind: "lesson", url: "/practice/?lesson=7", label: LONG, order: 1 };
+      pins["p-gatedia"] = { at: "2026-11-15T00:00:00.000Z", kind: "test", url: "/practice/?mode=dialogue&dialogue=long", label: "A dialogue passage", order: 2 };
+      pins["p-gateword"] = { at: "2026-11-15T00:00:00.000Z", kind: "lesson", url: "/practice/?lesson=8", label: "Supercalifragilisticexpialidociousnessofthepinnedsetups", order: 3 };
+      for (const x of ps) x.pins = pins;
+      localStorage.setItem("tt:profiles", JSON.stringify(ps));
+    }, LONG);
+    await n.reload({ waitUntil: "load" });
+    await n.waitForSelector(".tt-char", { timeout: 15000 });
+    const btnInfo = await n.evaluate(() => { const b = document.getElementById("tt-pins-btn"); const r = b.getBoundingClientRect(); return { name: b.getAttribute("aria-label"), popup: b.getAttribute("aria-haspopup"), expanded: b.getAttribute("aria-expanded"), w: Math.round(r.width), h: Math.round(r.height), shown: b.getClientRects().length > 0, right: Math.round(r.right), vw: innerWidth }; });
+    chk(btnInfo.shown && btnInfo.name === "Pinned and recent" && btnInfo.popup === "dialog" && btnInfo.expanded === "false" && btnInfo.w >= 44 && btnInfo.h >= 44 && btnInfo.right <= btnInfo.vw, "at 320 px the button is there, 44 px, named Pinned and recent, saying it opens a dialog", JSON.stringify(btnInfo));
+    await n.click("#tt-pins-btn");
+    await n.waitForFunction(() => document.getElementById("tt-pins-menu").open, null, { timeout: 5000 });
+    await n.waitForTimeout(300);
+    const wrapM = await n.evaluate(() => {
+      const d = document.getElementById("tt-pins-menu");
+      const rows = [...d.querySelectorAll("#tt-pins-list .pins-menu__row")];
+      const names = rows.map((r) => { const nm = r.querySelector(".pins-menu__name"); const cs = getComputedStyle(nm); const lh = parseFloat(cs.lineHeight) || 20; return { text: nm.textContent, lines: Math.round(nm.getBoundingClientRect().height / lh), cut: nm.scrollWidth > nm.clientWidth + 1 || cs.textOverflow === "ellipsis" || cs.whiteSpace === "nowrap", right: Math.round(nm.getBoundingClientRect().right), rowRight: Math.round(r.getBoundingClientRect().right), rowW: Math.round(r.getBoundingClientRect().width) }; });
+      const list = d.querySelector("#tt-pins-list").getBoundingClientRect();
+      return { names, listW: Math.round(list.width), sw: d.scrollWidth, cw: d.clientWidth, labelled: document.getElementById(d.getAttribute("aria-labelledby")).textContent, expanded: document.getElementById("tt-pins-btn").getAttribute("aria-expanded"), unpins: [...d.querySelectorAll(".pins-menu__unpin")].map((u) => [u.getAttribute("aria-label"), Math.round(u.getBoundingClientRect().width), Math.round(u.getBoundingClientRect().height)]) };
+    });
+    const longRow = wrapM.names.find((x) => x.text === LONG);
+    chk(longRow && longRow.lines >= 2 && wrapM.names.every((x) => !x.cut && x.right <= x.rowRight + 1 && x.rowW === wrapM.listW), "at 320 px a long name wraps onto more lines inside its row, nothing is cut, and every row is the list's whole width", JSON.stringify(wrapM.names));
+    chk(wrapM.sw <= wrapM.cw + 1, "nothing in the menu scrolls sideways", JSON.stringify({ sw: wrapM.sw, cw: wrapM.cw }));
+    chk(wrapM.labelled === "Pinned and recent" && wrapM.expanded === "true" && wrapM.unpins.length === 3 && wrapM.unpins.every(([l, w, h]) => /^Unpin /.test(l) && w >= 44 && h >= 44) && wrapM.unpins[1][0] === "Unpin A dialogue passage", "a screen reader hears the menu's name, that it is open, and each Unpin with its pin's name, 44 px", JSON.stringify({ labelled: wrapM.labelled, expanded: wrapM.expanded, unpins: wrapM.unpins }));
+    await n.screenshot({ path: process.env.GT_SHOTS ? `${process.env.GT_SHOTS}/menu-320-long-names.png` : "/dev/null" }).catch(() => {});
+    await n.keyboard.press("Escape");
+    await n.context().close();
+
+    const k = await fresh(1440, 900);
+    await k.goto(B + TEST, { waitUntil: "load" });
+    await k.waitForSelector(".tt-char", { timeout: 15000 });
+    await storeDefault(k);
+    await k.evaluate(() => {
+      const ps = JSON.parse(localStorage.getItem("tt:profiles"));
+      const pins = {};
+      for (let i = 1; i <= 3; i++) pins["p-gatek" + i] = { at: "2026-11-15T00:00:00.000Z", kind: "lesson", url: `/practice/?lesson=${i}`, label: `Lesson ${i}`, order: i };
+      for (const x of ps) x.pins = pins;
+      localStorage.setItem("tt:profiles", JSON.stringify(ps));
+    });
+    await k.reload({ waitUntil: "load" });
+    await k.waitForSelector(".tt-char", { timeout: 15000 });
+    await k.focus("#tt-pins-btn");
+    await k.keyboard.press("Enter");
+    await k.waitForFunction(() => document.getElementById("tt-pins-menu").open, null, { timeout: 5000 });
+    const where = () => k.evaluate(() => { const a = document.activeElement; return a ? (a.getAttribute("href") || a.id || a.getAttribute("aria-label") || a.className) : ""; });
+    const panel = await k.evaluate(() => { const d = document.getElementById("tt-pins-menu"); const r = d.getBoundingClientRect(), b = document.getElementById("tt-pins-btn").getBoundingClientRect(); return { modal: d.matches(":modal"), below: r.top >= b.bottom - 1, near: Math.abs(r.right - b.right) <= 4 }; });
+    chk(!panel.modal && panel.below && panel.near, "from 1,024 px the menu drops down under its button, as Options' panel does", JSON.stringify(panel));
+    const f0 = await where();
+    await k.keyboard.press("ArrowDown");
+    const f1 = await where();
+    await k.keyboard.press("ArrowDown");
+    const f2 = await where();
+    await k.keyboard.press("ArrowUp");
+    const f3 = await where();
+    await k.keyboard.press("End");
+    const fEnd = await where();
+    await k.keyboard.press("Home");
+    const fHome = await where();
+    chk(f0 === "/practice/?lesson=1" && f1 === "Unpin Lesson 1" && f2 === "/practice/?lesson=2" && f3 === f1 && fEnd === "/you/pinned/" && fHome === f0, "focus starts on the first row; Down, Up, End and Home move between the rows", JSON.stringify([f0, f1, f2, f3, fEnd, fHome]));
+    await k.keyboard.press("Tab");
+    chk((await where()) === f1, "Tab goes through them too", await where());
+    await k.keyboard.press("Escape");
+    const esc = await k.evaluate(() => ({ open: document.getElementById("tt-pins-menu").open, focus: document.activeElement && document.activeElement.id, expanded: document.getElementById("tt-pins-btn").getAttribute("aria-expanded") }));
+    chk(!esc.open && esc.focus === "tt-pins-btn" && esc.expanded === "false", "Escape closes it, and focus goes back to the button", JSON.stringify(esc));
+    await k.click("#tt-pins-btn");
+    await k.waitForFunction(() => document.getElementById("tt-pins-menu").open, null, { timeout: 5000 });
+    await k.mouse.click(700, 600);
+    chk(!(await k.evaluate(() => document.getElementById("tt-pins-menu").open)), "a click outside closes it, as it closes Options");
+    await k.click("#tt-pins-btn");
+    await k.waitForFunction(() => document.getElementById("tt-pins-menu").open, null, { timeout: 5000 });
+    await k.click('.pins-menu__unpin[data-unpin="p-gatek2"]');
+    const un = await k.evaluate(() => ({ rows: [...document.querySelectorAll("#tt-pins-list .pins-menu__open")].map((a) => a.textContent.trim()), open: document.getElementById("tt-pins-menu").open, focusIn: document.getElementById("tt-pins-menu").contains(document.activeElement) }));
+    chk(un.rows.join() === "Lesson 1,Lesson 3" && un.open && un.focusIn && /^Unpinned/.test(await toastText(k)) && (await profileOf(k)).pins["p-gatek2"].deleted === true, "Unpin in a row unpins it, the menu stays open, and focus stays in it", JSON.stringify(un));
+    await Promise.all([k.waitForURL(/\/practice\/\?lesson=3$/, { timeout: 10000 }), k.click('#tt-pins-list a[data-pin-id="p-gatek3"]')]);
+    chk(true, "a row's link starts its setup in one press");
+    await k.goto(B + TEST, { waitUntil: "load" });
+    await k.waitForSelector(".tt-char", { timeout: 15000 });
+    await openMore(k);
+    chk(await k.isVisible("#tt-share-setup"), "Share this setup is in the menu for a test a link can set up");
+    await k.click("#tt-share-setup");
+    await k.waitForSelector("dialog.share-sheet[open]", { timeout: 5000 });
+    const sh = await k.evaluate(() => { const d = document.querySelector("dialog.share-sheet"); const tg = d.querySelector('[data-share-target="telegram"]'); return { heading: d.querySelector("[data-share-heading]").textContent, url: tg ? new URL(tg.getAttribute("href")).searchParams.get("url") : "", menu: document.getElementById("tt-pins-menu").open }; });
+    chk(sh.heading === "Share this setup" && sh.url === new URL("/practice/?setup=time/15/en-1k", B).href && !sh.menu, "Share this setup opens the share sheet with the ?setup= link", JSON.stringify(sh));
+    await k.keyboard.press("Escape");
+    await k.goto(B + "/practice/?lesson=1", { waitUntil: "load" });
+    await k.waitForSelector(".tt-char", { timeout: 15000 });
+    await openMore(k);
+    chk(!(await k.isVisible("#tt-share-setup")) && (await k.isVisible("#tt-pin")), "a lesson has Pin this setup and no Share this setup, since a link cannot set it up");
+    await closeMenu(k);
+    await k.context().close();
 
     console.log("\n## N. Quiet");
     chk(api.length === 0, "nothing asks the account service", api.slice(0, 3).join(" | "));
