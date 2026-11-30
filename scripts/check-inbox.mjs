@@ -584,15 +584,16 @@ try {
   await pB.waitForSelector("#you-partner:not([hidden])", { timeout: 15000 });
   chk((await pB.textContent("#you-partner")).startsWith(`${a.handle} asks to be your study partner.`), "B's You shows A's ask, with Yes and No", await pB.textContent("#you-partner"));
   await pB.click("#you-partner button:has-text('Yes')");
-  await pB.waitForFunction(() => /^Study partner: /.test([...document.getElementById("you-partner").childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("")), null, { timeout: 10000 });
+  await pB.waitForSelector("#you-partner .you-partner__row", { timeout: 10000 });
   chk(true, "Yes makes them study partners, and the line names A");
   await shot(pB, "10-you-partner");
   await pA.goto(B + "/menu/you/", { waitUntil: "load" });
-  await pA.waitForFunction(() => /^Study partner: /.test([...document.getElementById("you-partner").childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("")), null, { timeout: 15000 });
-  /* Since 41b the line starts with the partner's disc (a picture, or the
-     handle's first letter): read the line's own words. */
-  const lineA = await pA.evaluate(() => [...document.getElementById("you-partner").childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(""));
-  chk(lineA.startsWith(`Study partner: ${b.handle}.`), "A's You names B", lineA);
+  /* Since release 229 the partner is a row of its own: a small label,
+     their picture, codename and whether they typed today, linking to
+     their page. */
+  await pA.waitForSelector("#you-partner .you-partner__row", { timeout: 15000 });
+  const lineA = await pA.evaluate(() => { const r = document.querySelector("#you-partner .you-partner__row"); return `${document.querySelector("#you-partner .glist__title").textContent}|${r.querySelector(".codename").textContent}|${r.querySelector(".glist__sub").textContent}|${r.getAttribute("href")}`; });
+  chk(lineA === `Study partner|${b.handle}|Not typed yet today|/u/${encodeURIComponent(b.handle)}` || lineA === `Study partner|${b.handle}|Typed today|/u/${encodeURIComponent(b.handle)}`, "A's You names B in a row that opens B's page", lineA);
 
   /* F10: Books together, and the line on the book's page. */
   const pair = await apiCall(pA, "POST", "/together", { book: "princess-of-mars", to: b.handle });

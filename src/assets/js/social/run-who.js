@@ -1,7 +1,7 @@
 /* Who typed it, on the results card (release 201; the owner's approval
    of 28 November 2026): signed in, the card's first line is the person,
    centered on one line: picture, codename, rank with its insignia and,
-   when one is worn, the flag. Signed out, or in a build without
+   when one is worn, the flag, on its pole beside the picture. Signed out, or in a build without
    accounts, there is no line.
 
    The same drawings as You's head and the header: the picture code of
@@ -39,6 +39,8 @@ export async function whoLine() {
   const rank = tag.rankTag(rankNo);
   if (rank) { rank.classList.add("results__who-rank"); line.append(rank); }
   const flag = flags && flags.flagNode ? flags.flagNode(tag.flagFor(handle)) : null;
-  if (flag) line.append(flag);
+  /* With the flag on its pole beside the picture (release 229), the
+     flag after the name is for a screen reader only. */
+  if (flag) { if (disc.dataset.pole === flag.dataset.flag) flag.dataset.onPole = ""; line.append(flag); }
   return line;
 }

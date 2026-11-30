@@ -56,5 +56,55 @@ export function flagNode(cc) {
   img.decoding = "async";
   img.dataset.flag = cc;
   import("../engine/countries.js").then((m) => { const t = m.flagOfText(cc); if (t) img.alt = t.replace(/^the f/, "F"); }).catch(() => {});
+  pairSoon();
   return img;
+}
+
+/* The flag on a flagpole beside a picture (release 229; the owner,
+   November 30, 2026: "couldnt we show the flag as the flagpole here? I'd
+   prefer to show the flag like that wherever the user icon is
+   actually"). social/person.js puts it on every disc whose person shows
+   a flag: a thin pole in the theme's ink standing at the picture's
+   right, the same small flag at its top. The disc says nothing to a
+   screen reader, so the flag after the codename beside it stays, for
+   its name, and is only hidden from the eye (data-on-pole). */
+export function poleNode(cc, handle) {
+  const src = flagSrc(cc);
+  if (!src) return null;
+  const s = document.createElement("span");
+  s.className = "disc__pole";
+  s.setAttribute("aria-hidden", "true");
+  s.dataset.flag = cc;
+  s.dataset.handle = String(handle || "");
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = "";
+  img.width = 16;
+  img.height = 12;
+  img.decoding = "async";
+  s.append(img);
+  return s;
+}
+
+/* Hide from the eye each flag after a codename whose picture beside it
+   (the nearest few boxes around) carries the same flag on its pole. */
+const shownPole = (p) => getComputedStyle(p).display !== "none";
+const nameOf = (img) => {
+  const c = img.closest(".codename") || (img.parentElement && img.parentElement.querySelector(".codename"));
+  return c ? c.textContent.trim() : "";
+};
+export function pairPoles(root = document) {
+  for (const img of root.querySelectorAll("img.name-flag")) {
+    const cc = img.dataset.flag, who = nameOf(img);
+    let on = false;
+    for (let a = img.parentElement, i = 0; a && i < 5 && !on; a = a.parentElement, i++) {
+      on = [...a.querySelectorAll(`.disc__pole[data-flag="${cc}"]`)].some((p) => p.dataset.handle === who && (shownPole(p) || !!p.parentElement.querySelector("image[data-flag]")));
+    }
+    if (on) img.dataset.onPole = ""; else delete img.dataset.onPole;
+  }
+}
+let pending = 0;
+export function pairSoon() {
+  if (pending || typeof requestAnimationFrame !== "function") return;
+  pending = requestAnimationFrame(() => { pending = 0; pairPoles(); setTimeout(pairPoles, 400); });
 }

@@ -400,7 +400,7 @@ import { wordEffectOf, wordEffectOnOf } from "../engine/word-effects.js";
 import { goalToday, mountGoalLine, typedTodayText } from "../engine/daily-goal.js";
 import { doneIds as missionsDone, missionLine, freshIds } from "../engine/missions.js";
 import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, REWARDS } from "../engine/depot.js";
-import { crateSvg, openDrop } from "../fx/supply-drop.js";
+import { dropNode, openDrop } from "../fx/supply-drop.js";
 import { coinLine, coinMark, playCoinLine } from "../fx/coin-line.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
@@ -3000,6 +3000,18 @@ function warmWho() {
 window.addEventListener("gt:account", warmWho);
 window.addEventListener("gt:picture", warmWho);
 window.addEventListener("gt:outfit", warmWho);
+/* What the run added to the purse, under the numbers: the coin line,
+   and a supply drop's crate with its own coins (release 229), the coin
+   line then holding only the rest. */
+function earnedNode(r) {
+  if (!r._drop) return coinLine(r._coins);
+  const box = document.createElement("div");
+  box.className = "results__earned-stack";
+  const rest = r._coins && r._coins.rest ? coinLine(r._coins.rest) : null;
+  if (rest) box.append(rest);
+  box.append(dropNode(r._drop.n));
+  return box;
+}
 /* An amount of coins: the coin drawing and the number (the owner, 28
    November 2026: every amount of GuerillaCoin shows the drawing, never
    the word). The drawing is named GuerillaCoin for a screen reader. */
@@ -6055,7 +6067,6 @@ function renderResults(r) {
     ${riddleLine ? `<p class="results__note" id="tt-riddle-answer">${htmlEscape(riddleLine)}</p>` : ""}
     ${goal ? `<p class="results__note results__goal" id="tt-goal-note"${goal.met ? " data-met" : ""}>${htmlEscape(goal.text)}</p>` : ""}
     ${r._missionLine && !r.failed && !r._notSaved ? `<p class="results__note results__mission" id="tt-mission-note"><a href="/you/missions/">${htmlEscape(r._missionLine)}</a>${r._missionCoins > 0 ? ` ${coinFigure(r._missionCoins)}` : ""}</p>` : ""}
-    ${r._drop && !r.failed && !r._notSaved ? `<p class="results__note results__drop" id="tt-drop" data-coins="${Number(r._drop.n)}">${crateSvg()}<span>Supply drop: ${coinFigure(r._drop.n)}. <a href="/you/depot/">Supply Depot</a></span></p>` : ""}
     ${breakRowHtml(r._breakDue)}
     ${shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""}
     ${skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""}
@@ -6172,8 +6183,8 @@ function renderResults(r) {
      util/results-layout.js keeps across a new layout. */
   if (r._who === undefined) r._who = whoNow ? whoNow.cloneNode(true) : null;
   if (r._who) resultsEl._card.who = r._who;
-  if (r._coins && !r.failed && !r._notSaved) {
-    if (r._coinNode === undefined) r._coinNode = coinLine(r._coins);
+  if ((r._coins || r._drop) && !r.failed && !r._notSaved) {
+    if (r._coinNode === undefined) r._coinNode = earnedNode(r);
     if (r._coinNode) resultsEl._card.coins = r._coinNode;
   }
   layoutCard();
@@ -6251,7 +6262,8 @@ function renderResults(r) {
      the large speed, the numbers beside it and the row of measures. Not
      with reduced motion; a screen reader hears the final values. */
   countUp(resultsEl.querySelectorAll(".results__title-num, .results__head .results__value, .results__numbers .results__value"));
-  /* A supply drop's crate opens once, as the card first shows. */
+  /* The coin line plays, and a supply drop falls and opens, once, as
+     the card first shows. */
   playCoinLine(resultsEl.querySelector("#tt-coins"), !!r._coinsShown);
   if (r._coinNode) r._coinsShown = true;
   openDrop(resultsEl.querySelector("#tt-drop"), !!r._dropShown);
