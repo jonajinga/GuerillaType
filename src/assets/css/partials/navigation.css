@@ -593,6 +593,15 @@ html:has(.tab-sheet[open]){overflow:hidden}
 .announce__close:hover{background:var(--bg-1)}
 .announce__close:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .announce__close svg{width:18px;height:18px}
+/* From 768 px the line sits on the page column's edges, as the header's
+   contents do (the owner, November 30, 2026): the words start where the
+   page starts, and the close mark ends where it ends, its 44 px target
+   hanging outside. The bar's fill and hairline still span the window. */
+@media (min-width:768px){
+  .announce{padding:0 max(var(--frame-pad), env(safe-area-inset-right)) 0 max(var(--frame-pad), env(safe-area-inset-left))}
+  .announce__text{max-width:none}
+  .announce__close{margin-right:calc((18px - 44px) / 2)}
+}
 @media print{.announce{display:none}}
 
 /* Release 188 (the owner, November 28, 2026): a section of the header's row

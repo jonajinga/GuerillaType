@@ -298,7 +298,12 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
   /* A picture's gear never covers words (release 220): the picture menu,
      the results card's who typed it and a public profile only with
      accounts. */
-  "gear-room"];
+  "gear-room",
+  /* Wide windows (release 237): the column, the header, the
+     announcement and the bar of Stats and Settings over a page share
+     one pair of edges; with accounts it adds the pages only that build
+     has. */
+  "wide-alignment"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {
