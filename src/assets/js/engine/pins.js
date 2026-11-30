@@ -46,7 +46,10 @@ export const PINS_CAP = 12;
 export const RECENT_CAP = 5;
 /* The longest address and name a pin keeps. */
 const URL_MAX = 400;
-const LABEL_MAX = 80;
+/* 200 since release 228, from 80, which cut the longest names (a test
+   with its word list and modifiers) short with an ellipsis; the menu
+   wraps a name instead (the owner, November 29 and 30, 2026). */
+const LABEL_MAX = 200;
 
 /* What can be pinned, by its address. */
 export const PIN_KINDS = Object.freeze(["test", "ranked", "board", "lesson", "drill", "challenge", "game", "dictation", "endurance", "book", "library", "text", "collection", "list"]);
@@ -117,12 +120,16 @@ export function pinIdFor(url) {
 const PIN_ID = /^(p-[a-z0-9]{2,16}|preset-[A-H])$/;
 export const isPinId = (id) => typeof id === "string" && PIN_ID.test(id);
 
-/* A name the page gave a pin: one line, at most 80 characters, and no
-   markup. */
+/* A name the page gave a pin: one line, at most 200 characters, and no
+   markup. A longer one ends at the last whole word that fits, with no
+   ellipsis. */
 export function cleanLabel(raw) {
   if (typeof raw !== "string") return "";
   const s = raw.replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim();
-  return s.length > LABEL_MAX ? s.slice(0, LABEL_MAX - 1).trimEnd() + "…" : s;
+  if (s.length <= LABEL_MAX) return s;
+  const cut = s.slice(0, LABEL_MAX);
+  const at = cut.lastIndexOf(" ");
+  return (at > LABEL_MAX / 2 ? cut.slice(0, at) : cut).replace(/[\s,;:]+$/, "");
 }
 
 /* One stored pin, cleaned, or null. An unpinned one is a stamp. */

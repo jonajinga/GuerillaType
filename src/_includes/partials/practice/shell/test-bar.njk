@@ -3,7 +3,8 @@
      opens the list of every mode (release 193), the lengths for the mode with
      a custom value, and one Options button that holds punctuation,
      numbers, the word list, the rules, the modifiers, and what else
-     sets up a test (Auto-advance, Tape, Pin); then Restart.
+     sets up a test (Auto-advance, Tape); then Pinned and recent (release
+     228), and Restart.
      There is no More menu (release 80, plans/boards.md): what it held
      went where it belongs. Every target is 44 px. The lengths are
      radio groups whose arrow keys move inside them, so a keyboard
@@ -204,22 +205,14 @@
            panel drops down from the button; in the phone sheet the
            button is gone and the panel is the sheet's lists. Since
            release 80 (H.2) it also holds what sets up a test that the
-           More menu held: Auto-advance, Tape and Pin, three switches in
-           a group of their own. For a test with no modes to choose
+           More menu held: Auto-advance and Tape, switches in a group of
+           their own (Pin, the third, and the row of pins at the top went
+           to the Pinned and recent menu in release 228). For a test with no modes to choose
            (data-mode is empty) the bar holds Options alone, with the
            rules, the modifiers and those three. #}
         <div class="mode-bar__group mode-bar__options" data-group="options" data-for="time words quote dialogue dictionary zen adaptive letters seq puzzle">
           <button type="button" class="mode-bar__opt mode-bar__options-btn" id="tt-options" aria-expanded="false" aria-controls="tt-options-panel">{% inlineSvg "sliders-horizontal" %}<span>Options</span> <span class="mode-bar__options-value" id="tt-options-value" data-for="time words zen adaptive letters">English 1k</span><span class="mode-bar__options-value" id="tt-options-rule" data-for="seq">Stop on error</span><span class="mode-bar__options-value" id="tt-options-puzzle" data-for="puzzle"></span></button>
           <div class="mode-bar__panel glist" id="tt-options-panel" role="group" aria-label="Options" hidden>
-            {#- Pinned (release 43, plans/boards.md): one row, the pins
-                and then Recent, the last five things started, with a
-                dashed edge. At the top of Options here; on a phone,
-                pins-ui.js moves it to the top of the sheet while the
-                sheet is open. Hidden while there is nothing in it. -#}
-            <div class="pins-row" id="tt-pins" role="group" aria-labelledby="tt-pins-title" hidden>
-              <h3 class="pins-row__title" id="tt-pins-title">Pinned</h3>
-              <div class="pins-row__list"></div>
-            </div>
             {#- Mental math's and Morse code's other choices (release 184;
                 decision 6): the size of the numbers, numbers below zero and
                 a length in problems, which takes the place of the seconds;
@@ -304,20 +297,58 @@
                 test goes, which the More menu held. Auto-advance
                 (practice-boot.js, syncAutoAdvanceButton) skips the card
                 for this kind of test; Tape (decision 16) shows the words
-                as one sliding line, never in a ranked run; Pin (release
-                43, pins-ui.js) keeps what the page is typing under You,
-                then Pinned, never for a duel. Each hides itself where it
+                as one sliding line, never in a ranked run. Pin was the
+                third until release 228, when it moved to the Pinned and
+                recent menu beside Options. Each hides itself where it
                 has no use. -#}
             <div class="glist__group mode-bar__setup" data-group="setup">
               <div class="glist__rows">
                 <button type="button" class="glist__row" id="tt-autoadvance" role="switch" aria-checked="false" onclick="window.ttToggleAutoAdvance && window.ttToggleAutoAdvance()"><span class="glist__label">Auto-advance</span><span class="switch__track" aria-hidden="true"></span></button>
                 <button type="button" class="glist__row" id="tt-tape" role="switch" aria-checked="false" hidden><span class="glist__label">Tape</span><span class="switch__track" aria-hidden="true"></span></button>
-                <button type="button" class="glist__row" id="tt-pin" role="switch" aria-checked="false" hidden><span class="glist__label">Pin</span><span class="switch__track" aria-hidden="true"></span></button>
               </div>
             </div>
           </div>
         </div>
       </div>
+    </div>
+
+    {#- Pinned and recent (release 228; the owner's request of November
+        30, 2026): one icon button beside Options, and in a phone's header
+        beside the mode, that opens a menu of the pins and then Recent,
+        each a full-width row whose name wraps and is never cut off, with
+        Pin this setup and Share this setup at its foot. Until release 228
+        the pins were a row of chips at the top of Options, which scrolled
+        sideways. One dialog: from 1,024 px it drops down under the button
+        as Options' panel does (show()); below, where Options is in the
+        test's sheet, it is a sheet of its own (showModal()). pins-ui.js
+        (mountPracticePins) fills and works it. -#}
+    <div class="test-bar__pins" id="tt-pins-wrap">
+      <button type="button" class="test-bar__btn test-bar__pins-btn" id="tt-pins-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="tt-pins-menu" aria-label="Pinned and recent" data-tip="Pinned and recent">{% inlineSvg "pin" %}</button>
+      <dialog class="sheet pins-menu" id="tt-pins-menu" aria-labelledby="tt-pins-title">
+        <div class="sheet__grip pins-menu__grip" aria-hidden="true"></div>
+        <div class="sheet__head pins-menu__head">
+          <h2 class="sheet__title pins-menu__title" id="tt-pins-title">Pinned and recent</h2>
+          <button type="button" class="sheet__close pins-menu__close" id="tt-pins-close" aria-label="Close">{% inlineSvg "x" %}</button>
+        </div>
+        <div class="sheet__body pins-menu__body">
+          <p class="pins-menu__empty" id="tt-pins-empty" hidden>Pin a setup to start it again in one press. The tests you start show here too, under Recent.</p>
+          <section class="glist__group pins-menu__group" id="tt-pins-pinned" aria-labelledby="tt-pins-pinned-title" hidden>
+            <h3 class="glist__title" id="tt-pins-pinned-title">Pinned</h3>
+            <ul class="glist__rows pins-menu__list" id="tt-pins-list"></ul>
+          </section>
+          <section class="glist__group pins-menu__group" id="tt-pins-recent" aria-labelledby="tt-pins-recent-title" hidden>
+            <h3 class="glist__title" id="tt-pins-recent-title">Recent</h3>
+            <ul class="glist__rows pins-menu__list" id="tt-recent-list"></ul>
+          </section>
+          <div class="glist__group pins-menu__group" id="tt-pins-this">
+            <div class="glist__rows">
+              <button type="button" class="glist__row" id="tt-pin" role="switch" aria-checked="false" hidden><span class="glist__label">Pin this setup</span><span class="switch__track" aria-hidden="true"></span></button>
+              <button type="button" class="glist__row" id="tt-share-setup" hidden><span class="glist__label">Share this setup</span><span class="glist__chevron">{% inlineSvg "share-2" %}</span></button>
+            </div>
+          </div>
+          <p class="pins-menu__all"><a href="/you/pinned/">All your pins</a></p>
+        </div>
+      </dialog>
     </div>
 
     <div class="test-bar__actions" role="group" aria-label="Test actions">

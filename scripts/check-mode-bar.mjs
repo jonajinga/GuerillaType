@@ -12,8 +12,9 @@
      C. A screen reader hears radio groups (Mode, Seconds, Words, Quote
         length), then Options, a button that shows its panel: two
         switches (Punctuation, Numbers), a named word list, the rules,
-        the modifiers and three more switches (Auto-advance, Tape, Pin;
-        release 80); each
+        the modifiers and two more switches (Auto-advance and Tape;
+        release 80; Pin moved to the Pinned and recent menu in release
+        228); each
         radio group is one Tab stop, all before the text; the arrow
         keys move inside a group and choose, and focus stays.
      D. The bar fits a 320 px screen with no sideways scroll, folded into
@@ -34,7 +35,7 @@
         the text and the cursor, no "Loading" and no blur; on a phone no
         "Tap here" bubble.
      J. No More menu (release 80, H.2): what sets up a test is in
-        Options, Auto-advance, Tape and Pin as switches after the rules
+        Options, Auto-advance and Tape as switches after the rules
         and the modifiers; no Quick settings; every row at least 44 px
         tall.
      K. When a run ends the results card takes the text's place, and
@@ -281,7 +282,7 @@ for (const path of ["/", "/practice/"]) {
   {
     await p.click("#tt-options");
     const open = await p.evaluate(() => { const panel = document.getElementById("tt-options-panel"); const rows = [...panel.querySelectorAll(".glist__row")].filter((r) => r.offsetParent); return { shown: !panel.hidden, expanded: document.getElementById("tt-options").getAttribute("aria-expanded"), rows: rows.map((r) => r.querySelector(".glist__label").textContent.trim()), minH: Math.min(...rows.map((r) => r.getBoundingClientRect().height)), right: panel.getBoundingClientRect().right, vw: innerWidth }; });
-    chk(open.shown && open.expanded === "true" && open.rows.join(", ") === "Punctuation, Numbers, Word list, Rules, Modifiers, Auto-advance, Tape, Pin" && open.minH >= 44 && open.right <= open.vw, "C. a press opens it: punctuation, numbers, the word list, the rules, the modifiers, then Auto-advance, Tape and Pin (release 80), each row 44 px or more", JSON.stringify(open));
+    chk(open.shown && open.expanded === "true" && open.rows.join(", ") === "Punctuation, Numbers, Word list, Rules, Modifiers, Auto-advance, Tape" && open.minH >= 44 && open.right <= open.vw, "C. a press opens it: punctuation, numbers, the word list, the rules, the modifiers, then Auto-advance and Tape (release 80), each row 44 px or more; no pins and no Pin (release 228)", JSON.stringify(open));
     await p.keyboard.press("Escape");
     const shut = await p.evaluate(() => ({ hidden: document.getElementById("tt-options-panel").hidden, focus: document.activeElement && document.activeElement.id }));
     chk(shut.hidden && shut.focus === "tt-options", "C. Escape closes it, back on the button", JSON.stringify(shut));
@@ -529,7 +530,7 @@ for (const path of ["/", "/practice/"]) {
     };
   });
   chk(!menu.more, "J. the test bar has no More menu", JSON.stringify(menu));
-  chk(JSON.stringify(menu.shown) === JSON.stringify(["switch:Auto-advance", "switch:Tape", "switch:Pin"]), "J. Options holds Auto-advance, Tape and Pin, each a switch", menu.shown.join(", "));
+  chk(JSON.stringify(menu.shown) === JSON.stringify(["switch:Auto-advance", "switch:Tape"]), "J. Options holds Auto-advance and Tape, each a switch; Pin is in the Pinned and recent menu (release 228)", menu.shown.join(", "));
   chk(!menu.quick && menu.minH >= 44, "J. no Quick settings, and every row is 44 px or more", JSON.stringify({ quick: menu.quick, minH: menu.minH }));
   await p.keyboard.press("Escape");
 
@@ -1005,7 +1006,7 @@ for (const path of ["/", "/practice/"]) {
       small, cut, uneven, grids: grids.length, rows: rows.size, checked,
       /* From the sheet's own top: the grip, then the title row. */
       top: { close: [Math.round(close.top - r.top), Math.round(close.width), Math.round(close.height)], title: Math.round(title.top - r.top) },
-      pins: !document.getElementById("tt-pins").hidden,
+      pins: !!s.querySelector(".pins-row, .pin-chip, #tt-pin"),
     };
   });
   for (const [w, h] of [[390, 844], [360, 640]]) {
@@ -1015,12 +1016,13 @@ for (const path of ["/", "/practice/"]) {
       const errs = [];
       p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
       if (pins) {
-        /* A pin, and so the row of pins at the top of the sheet. */
+        /* A pin: since release 228 it is in the Pinned and recent menu,
+           and the test's sheet holds no row of pins. */
         await p.goto(B + "/practice/?mode=time&duration=60", { waitUntil: "load" });
         await ready(p);
         await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); if (!m.hasStoredProfiles()) m.saveProfiles(m.getProfiles()); });
-        await p.tap("#tt-mode-summary");
-        await p.waitForSelector("#tt-mode-sheet[open]", { timeout: 5000 });
+        await p.tap("#tt-pins-btn");
+        await p.waitForFunction(() => document.getElementById("tt-pins-menu").open, null, { timeout: 5000 });
         await p.tap("#tt-pin");
         await p.keyboard.press("Escape");
         await p.waitForTimeout(600);
@@ -1035,7 +1037,7 @@ for (const path of ["/", "/practice/"]) {
         const tag = `R. ${w} by ${h}, ${url.replace("/practice/?", "")}${pins ? ", with a pin" : ""}`;
         const covers = h < 800;
         const placed = m.box[0] === 0 && m.box[2] === m.vw && m.box[1] + m.box[3] === m.vh && (covers ? m.box[1] === 0 : m.box[1] > 0);
-        chk(placed && (!pins || m.pins), `${tag}: the sheet ${covers ? "covers the screen" : "rises from the bottom, the full width"}`, JSON.stringify({ box: m.box, vw: m.vw, vh: m.vh, pins: m.pins }));
+        chk(placed && !m.pins, `${tag}: the sheet ${covers ? "covers the screen" : "rises from the bottom, the full width"}, with no pins in it (release 228)`, JSON.stringify({ box: m.box, vw: m.vw, vh: m.vh, pins: m.pins }));
         chk(m.sheet[0] <= m.sheet[1] + 1 && m.body[0] <= m.body[1] + 1 && m.sheet[2] <= m.sheet[3] + 1 && m.body[2] <= m.body[3] + 1, `${tag}: nothing in it scrolls`, JSON.stringify({ sheet: m.sheet, body: m.body }));
         chk(m.top.title <= 40 && m.top.close[0] <= 32 && m.top.close[1] >= 44 && m.top.close[2] >= 44, `${tag}: its title and a 44 px Close at its top`, JSON.stringify(m.top));
         chk(m.small.length === 0, `${tag}: every target is 44 px or more`, m.small.join(", "));

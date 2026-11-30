@@ -29,10 +29,41 @@
     is refused: data-test-link="refused", and the address loses its
     query here, first of all, so every script after this one and
     practice-boot.js open the visitor's usual test. -#}
+{#- A setup link (release 228; engine/shared-test.js, expandSetup, reads
+    it the same way): ?setup=words/25/en-1k is put back as the release 45
+    address it stands for, with shared=1, before anything else reads the
+    address, so the rest of this script and the page read a test link as
+    they always did. A code that cannot be read is dropped, the visitor's
+    usual test opens, and data-test-link="broken" has the line above the
+    text say so. -#}
 <script>{% minscript %}
 (function(){
   try{
     var q = new URLSearchParams(location.search);
+    if (q.has("setup")) {
+      var code = q.get("setup") || "", parts = code.split("/"), mode = parts[0], out = null;
+      var slug = new RegExp("^[\\p{Ll}\\p{Lo}\\p{M}0-9-]{1,80}$", "u"), len = /^[1-9]\d{0,4}$/, mods = /^[A-Za-z0-9_.-]{1,300}$/;
+      var x = { "-": "0&numbers=0", p: "1&numbers=0", n: "0&numbers=1", pn: "1&numbers=1" };
+      var mod = function (v) { return v == null || v === "" ? "none" : mods.test(v) ? v : null; };
+      var lang = function (v) { return v == null || v === "" ? "" : slug.test(v) ? "&lang=" + v : null; };
+      if (code.length <= 400 && (mode === "time" || mode === "words") && parts.length >= 2 && parts.length <= 5 && len.test(parts[1])) {
+        var l = lang(parts[2]), e = x[parts[3] == null || parts[3] === "" ? "-" : parts[3]], md = mod(parts[4]);
+        if (l != null && e && md) out = "mode=" + mode + "&" + (mode === "time" ? "duration=" : "words=") + parts[1] + l + "&punctuation=" + e + "&mods=" + md;
+      } else if (code.length <= 400 && mode === "quote" && parts.length <= 3 && (parts[1] == null || /^(short|medium|long|very-long|any|daily)$/.test(parts[1]))) {
+        var mq = mod(parts[2]);
+        if (mq) out = "mode=quote&quote=" + (parts[1] || "medium") + "&mods=" + mq;
+      } else if (mode === "letters" && parts.length <= 2) {
+        var ll = lang(parts[1]);
+        if (ll != null) out = "mode=letters" + ll;
+      }
+      if (!out) {
+        document.documentElement.setAttribute("data-test-link", "broken");
+        history.replaceState(history.state, "", location.pathname);
+        return;
+      }
+      history.replaceState(history.state, "", location.pathname + "?" + out + "&shared=1");
+      q = new URLSearchParams(location.search);
+    }
     if (q.get("shared") !== "1") return;
     var own = function (v) { return /^own-/i.test(v || ""); };
     var mods = (q.get("mods") || "").split(/[._]/), mine = false;

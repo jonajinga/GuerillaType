@@ -7323,6 +7323,27 @@ function pinTarget() {
   else if (params.get("endurance") === "1") label = `Endurance: ${label}`;
   return { url, label };
 }
+/* Keep these settings, on the line of a test link (release 228;
+   pages/test-link.js): the link's test becomes the visitor's own, as if
+   chosen in the bar: the mode and its length are the test the page opens
+   on next, and the word list, punctuation, numbers and modifiers are
+   stored in the profile. Nothing was stored until this press. */
+function keepAddressTest() {
+  const m = barMode();
+  remembered = { m, d: state.duration, w: state.words, q: state.quote, dl: state.dialogue, xl: state.dictionary };
+  const x = extrasNow();
+  const ok = updateActive((p) => {
+    p.settings = p.settings || {};
+    if (WORD_STREAM_MODES.has(m) && state.language) p.settings.language = state.language;
+    if (m === "time" || m === "words") { p.settings.punctuation = !!x.punctuation; p.settings.numbers = !!x.numbers; }
+    return p;
+  });
+  urlExtras.punctuation = null;
+  urlExtras.numbers = null;
+  if (urlMods) { writeWholeSet(urlMods); urlMods = null; }
+  writeFirstTest();
+  return ok !== false;
+}
 /* Recent is written when the run ends, or the page moves on to another
    test or away, never on the key that begins it: writing it reads the
    profile, which is too slow for that key. */
@@ -8188,8 +8209,17 @@ if (sheet) {
   });
 }
 summaryBtn && summaryBtn.addEventListener("click", openModeSheet);
-try { mountPracticePins({ target: pinTarget, sheet, sheetBody }); } catch (e) { console.warn("[pins]", e); }
-try { mountTestLink({ target: pinTarget }); } catch (e) { console.warn("[test link]", e); }
+/* The Pinned and recent menu (release 228; pins-ui.js), with Share this
+   setup, which makes the same link as Share this test on the card. */
+try {
+  mountPracticePins({
+    target: pinTarget,
+    canShare: () => { try { return testLinkOffer(pinTarget()); } catch { return null; } },
+    share: (opener) => shareThisTest(pinTarget(), opener, { heading: "Share this setup" }),
+    beforeOpen: () => { closeOptions(false); return closeModeSheet(); },
+  });
+} catch (e) { console.warn("[pins]", e); }
+try { mountTestLink({ target: pinTarget, keep: keepAddressTest }); } catch (e) { console.warn("[test link]", e); }
 
 /* Suggest to a friend (release 57), on the results card since release
    80 (H.2: beside Share, in the card's More), in a build with accounts
