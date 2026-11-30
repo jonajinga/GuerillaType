@@ -264,7 +264,9 @@ const surfaceText = (page) => page.$$eval("#tt-text .tt-char", (els) => els.map(
 async function typeSurface(p) {
   await p.click(".tt-stage").catch(() => {});
   const t = await surfaceText(p);
-  for (const ch of t) await p.keyboard.type(ch, { delay: 80 + Math.floor(Math.random() * 60) });
+  /* Gaps spread as a hand's do: since release 246 the Worker refuses a
+     run whose gaps all sit in a narrow band (verify.js, bot_shape). */
+  for (const ch of t) await p.keyboard.type(ch, { delay: 70 + Math.floor(Math.random() * 180) });
 }
 /* One plain test typed to the end, so the browser has a run to average. */
 async function typeTest(p) {

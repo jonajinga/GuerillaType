@@ -104,7 +104,9 @@ async function typeIt(page) {
   await page.waitForTimeout(300);
   await page.click(".tt-stage").catch(() => {});
   const t = await surfaceText(page);
-  for (const ch of t) await page.keyboard.type(ch, { delay: 80 + Math.floor(Math.random() * 60) });
+  /* Gaps spread as a hand's do: since release 246 the Worker refuses a
+     run whose gaps all sit in a narrow band (verify.js, bot_shape). */
+  for (const ch of t) await page.keyboard.type(ch, { delay: 70 + Math.floor(Math.random() * 180) });
   return t;
 }
 

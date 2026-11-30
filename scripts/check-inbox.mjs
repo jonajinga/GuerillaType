@@ -503,7 +503,9 @@ try {
   const duelText = await surfaceText(pA);
   chk(duelText.split(" ").length === 25, "the text is 25 words the site picked", duelText.slice(0, 60));
   await pA.click(".tt-stage").catch(() => {});
-  for (const ch of duelText) await pA.keyboard.type(ch, { delay: 80 + Math.floor(Math.random() * 60) });
+  /* Gaps spread as a hand's do: since release 246 the Worker refuses a
+     run whose gaps all sit in a narrow band (verify.js, bot_shape). */
+  for (const ch of duelText) await pA.keyboard.type(ch, { delay: 70 + Math.floor(Math.random() * 180) });
   await pA.waitForFunction(() => /^Sent\./.test((document.getElementById("tt-duel-verdict") || {}).textContent || ""), null, { timeout: 15000 });
   chk(true, "A's run is sent when it ends");
   let rB = await inboxRows(pB);
