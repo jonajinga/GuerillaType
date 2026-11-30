@@ -210,19 +210,23 @@ describe("POST /lb/submit", () => {
   });
 
   /* The flag limit is 285 wpm (engine/limits.js, FLAG_WPM; raised from
-     250 on November 22, 2026): the boards refuse what the run flag flags. */
+     250 on November 22, 2026): the boards refuse what the run flag flags.
+     A run that fast is taken for the owner's review (release 246). The
+     gaps cycle through four values so their spread is a hand's, not a
+     metronome's (verify.js, bot_shape). */
   it("accepts a clean run just under 285 wpm and refuses one just over it", async () => {
     const { u, h } = await signIn();
-    const alt = (a: number, b: number) => { let i = 0; return () => (i++ % 2 ? a : b); };
+    const cycle = (...g: number[]) => { let i = 0; return () => g[i++ % g.length]!; };
     const t = await ticketFor(u.id, "words-50");
-    const under = typeRun(rankedText("words-50", t.seed), "words-50", { errRate: 0, gap: alt(38, 48) });
+    const under = typeRun(rankedText("words-50", t.seed), "words-50", { errRate: 0, gap: cycle(27, 37, 49, 59) });
     const a = await (await submit(h, { ticket: t.ticket, log: pack(under), claimed: claimFor(under, "words-50", t.seed) })).json<any>();
     expect(a.accepted).toBe(true);
+    expect(a.pending).toBe(true);
     expect(a.computed.wpm).toBeGreaterThan(250);
     expect(a.computed.wpm).toBeLessThanOrEqual(285);
 
     const t2 = await ticketFor(u.id, "words-50");
-    const over = typeRun(rankedText("words-50", t2.seed), "words-50", { errRate: 0, gap: alt(36, 45) });
+    const over = typeRun(rankedText("words-50", t2.seed), "words-50", { errRate: 0, gap: cycle(25, 35, 47, 57) });
     const b = await (await submit(h, { ticket: t2.ticket, log: pack(over), claimed: claimFor(over, "words-50", t2.seed) })).json<any>();
     expect(b.accepted).toBe(false);
     expect(b.reason).toBe("speed");
@@ -328,7 +332,7 @@ describe("POST /lb/submit", () => {
 
   it("keeps the best run only, and its proof", async () => {
     const { u, h } = await signIn();
-    const slowGap = (r: () => number) => 160 + Math.floor(r() * 120);
+    const slowGap = (r: () => number) => 140 + Math.floor(r() * 180);
     const fastGap = (r: () => number) => 80 + Math.floor(r() * 100);
     const send = async (gap: (r: () => number) => number) => {
       const t = await ticketFor(u.id, "words-50");
@@ -645,7 +649,7 @@ describe("release 31: windows, languages and layouts", () => {
     // A slower run on another layout still makes that layout's board,
     // and the board itself keeps the faster one; the proofs both stay.
     const slow = await ticketFor(a.u.id, "words-50");
-    const log = typeRun(rankedText("words-50", slow.seed), "words-50", { gap: (r) => 200 + Math.floor(r() * 120) });
+    const log = typeRun(rankedText("words-50", slow.seed), "words-50", { gap: (r) => 180 + Math.floor(r() * 200) });
     const res = await (await submit(a.h, { ticket: slow.ticket, log: pack(log), claimed: claimFor(log, "words-50", slow.seed), layout: "colemak" })).json<any>();
     expect(res.accepted).toBe(true);
     expect(res.improved).toBe(false);
@@ -818,18 +822,20 @@ describe("release 31: more ranked runs", () => {
 });
 
 /* Release 37 (plans/boards.md, Q1 to Q3): a board for every quote on
-   plain keys, whose id is the quote's id. Any run of the quote can be
-   sent afterwards, so it needs no ticket. */
+   plain keys, whose id is the quote's id. Since release 246 a run of it
+   needs a ticket, as every board's does, which the page asks for when
+   the quote is shown. */
 describe("a quote's own board", () => {
   const QUOTE = "q-anthony-failure";
-  const quoteRun = (seed = 7) => {
-    const log = typeRun(rankedText(QUOTE, 0), QUOTE, { seed });
-    return { log, body: { board: QUOTE, log: pack(log), claimed: claimFor(log, QUOTE, 0), layout: "qwerty" } };
+  const quoteRun = async (userId: string, seed = 7, gap?: (r: () => number) => number) => {
+    const t = await ticketFor(userId, QUOTE);
+    const log = typeRun(rankedText(QUOTE, 0), QUOTE, { seed, gap });
+    return { log, body: { ticket: t.ticket, board: QUOTE, log: pack(log), claimed: claimFor(log, QUOTE, 0), layout: "qwerty" } };
   };
 
-  it("takes a run of the quote without a ticket and ranks it for all time", async () => {
-    const { h } = await signIn();
-    const r = await submit(h, quoteRun().body);
+  it("takes a run of the quote with a ticket and ranks it for all time", async () => {
+    const { u, h } = await signIn();
+    const r = await submit(h, (await quoteRun(u.id)).body);
     expect(r.status).toBe(200);
     const res = await r.json<any>();
     expect(res.accepted).toBe(true);
@@ -840,37 +846,51 @@ describe("a quote's own board", () => {
     const b = await (await call("GET", `/lb/${QUOTE}`, anonHeaders())).json<any>();
     expect(b.board).toBe(QUOTE);
     expect(b.entries.length).toBe(1);
-    expect(b.entries[0].proof).toBeTruthy();
+    /* A quote's board never closes, so its proofs are never public. */
+    expect(b.entries[0].proof).toBeNull();
+    expect(b.entries[0].proofHeld).toBe(true);
+    expect(b.entries[0].proofAt).toBeNull();
+    const mine = await (await call("GET", `/lb/${QUOTE}`, h)).json<any>();
+    expect(mine.entries[0].proof).toBeTruthy();
   });
 
   it("keeps the person's best only", async () => {
-    const { h } = await signIn();
-    const fast = quoteRun(7);
-    await submit(h, fast.body);
-    const slow = { ...fast.body };
-    const log = typeRun(rankedText(QUOTE, 0), QUOTE, { seed: 9, gap: () => 400 });
-    slow.log = pack(log);
-    slow.claimed = claimFor(log, QUOTE, 0);
-    const res = await (await submit(h, slow)).json<any>();
+    const { u, h } = await signIn();
+    await submit(h, (await quoteRun(u.id, 7)).body);
+    const slow = await quoteRun(u.id, 9, () => 300 + Math.floor(Math.random() * 300));
+    const res = await (await submit(h, slow.body)).json<any>();
     expect(res.accepted).toBe(true);
     expect(res.improved).toBe(false);
     const b = await (await call("GET", `/lb/${QUOTE}`, anonHeaders())).json<any>();
     expect(b.entries.length).toBe(1);
   });
 
-  it("refuses a run of other text, an unknown quote and a test's board without a ticket", async () => {
-    const { h } = await signIn();
+  it("refuses a run without a ticket, a run of other text, and an unknown quote", async () => {
+    const { u, h } = await signIn();
+    const run = await quoteRun(u.id);
+    const { ticket: _t, ...bare } = run.body;
+    expect((await submit(h, bare)).status).toBe(400);
     const other = typeRun("Something else entirely.", QUOTE);
-    const wrong = await (await submit(h, { board: QUOTE, log: pack(other), claimed: claimFor(other, QUOTE, 0) })).json<any>();
+    const t = await ticketFor(u.id, QUOTE);
+    const wrong = await (await submit(h, { ticket: t.ticket, board: QUOTE, log: pack(other), claimed: claimFor(other, QUOTE, 0) })).json<any>();
     expect(wrong.accepted).toBe(false);
-    expect((await submit(h, { ...quoteRun().body, board: "q-no-such-quote" })).status).toBe(400);
-    expect((await submit(h, { ...quoteRun().body, board: "time-15" })).status).toBe(400);
+    expect((await call("POST", "/lb/ticket", h, { board: "q-no-such-quote" })).status).toBe(400);
+  });
+
+  it("refuses a run longer than its ticket's age (too_quick)", async () => {
+    const { u, h } = await signIn();
+    const t = await ticketFor(u.id, QUOTE, 1_000);
+    const log = typeRun(rankedText(QUOTE, 0), QUOTE, { seed: 7 });
+    const res = await (await submit(h, { ticket: t.ticket, board: QUOTE, log: pack(log), claimed: claimFor(log, QUOTE, 0) })).json<any>();
+    expect(res.accepted).toBe(false);
+    expect(res.reason).toBe("too_quick");
   });
 
   it("is open to an account made a minute ago, and closed to the signed out", async () => {
     const young = await signIn(60_000);
-    expect((await submit(young.h, quoteRun().body)).status).toBe(200);
-    expect((await submit({ Origin: "https://guerillatype.com" }, quoteRun().body)).status).toBe(401);
+    expect((await submit(young.h, (await quoteRun(young.u.id)).body)).status).toBe(200);
+    const other = await signIn();
+    expect((await submit({ Origin: "https://guerillatype.com" }, (await quoteRun(other.u.id)).body)).status).toBe(401);
   });
 
   it("is a 404 for a quote with no board", async () => {

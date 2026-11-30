@@ -116,6 +116,7 @@ const sheet = {
   race: $("lb-entry-race"),
   follow: $("lb-entry-follow"),
   note: $("lb-entry-note"),
+  held: $("lb-entry-held"),
   more: $("lb-entry-more"),
   profile: $("lb-entry-profile"),
   report: $("lb-entry-report"),
@@ -512,12 +513,22 @@ function paintPlay() {
 function paintMe(data, closed) {
   el.me.textContent = "";
   const none = signedIn() && !near && !friends && !data.me;
-  el.me.hidden = !none;
-  if (!none) return;
-  const p = document.createElement("p");
-  p.className = "lb__me-none";
-  p.textContent = closed ? "You have no entry on this board." : "You are not on this board yet.";
-  el.me.appendChild(p);
+  /* A run of yours waiting for review (release 246), seen by you alone. */
+  const wait = signedIn() && !friends && Array.isArray(data.pending) && data.pending.length ? data.pending[0] : null;
+  el.me.hidden = !none && !wait;
+  if (none) {
+    const p = document.createElement("p");
+    p.className = "lb__me-none";
+    p.textContent = closed ? "You have no entry on this board." : "You are not on this board yet.";
+    el.me.appendChild(p);
+  }
+  if (wait) {
+    const p = document.createElement("p");
+    p.className = "lb__me-none";
+    p.dataset.pending = "1";
+    p.textContent = `Your run of ${preciseText(wait.wpm, UNIT)} is waiting for review. It goes on the board once it is checked.`;
+    el.me.appendChild(p);
+  }
 }
 
 /* Near me: the five places above yours and the five below. From an
@@ -673,6 +684,14 @@ function openEntry(e, total) {
   sheet.beat.textContent = beat == null ? "" : `${beat}% of this board`;
   sheet.watch.hidden = !e.proof;
   sheet.watch.disabled = false;
+  /* A board whose text is the same for everyone shows its replays once
+     it has closed (release 246); a quote's own board never closes. */
+  if (sheet.held) {
+    sheet.held.hidden = !e.proofHeld;
+    sheet.held.textContent = !e.proofHeld ? "" : e.proofAt
+      ? `The replay can be watched from ${longDate(e.proofAt)}, once this board closes.`
+      : "Replays of a quote's own board are not shown, since its board never closes.";
+  }
   sheet.watch.querySelector("span").textContent = "Watch";
   if (sheet.race) {
     sheet.race.hidden = !e.proof;

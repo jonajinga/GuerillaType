@@ -507,6 +507,12 @@ function standIn() {
       else Object.assign(e, { title: body.title.trim(), body: body.body.trim() });
       return ok({ draft: planned(d) });
     }
+    /* Runs to review (release 246, workers/api/src/lb/review.ts). */
+    if (p === "/desk/review") return ok({ runs: s.review || [] });
+    if ((x = /^\/desk\/review\/([^/]+)$/.exec(p)) && m === "POST") {
+      s.review = (s.review || []).filter((y) => y.id !== x[1]);
+      return ok({ ok: true, cleared: !!body.clear });
+    }
     if (p === "/inbox/count") return ok({ unseen: 0, groups: 0, ...(s.desk != null ? { desk: s.desk } : {}) });
     return no();
   };
@@ -785,6 +791,27 @@ try {
     await t.waitForFunction(() => !document.getElementById("desk-planner-view").hidden, null, { timeout: 8000 }).catch(() => {});
     chk(new URL(t.url()).hash === "#planner=2026-12-02" && (await t.isVisible("#desk-planner-view")), `${w}: a planner row opens the planner at its day`);
     await tc.close();
+  }
+  {
+    /* Runs to review (release 246): hidden with none; with one, its
+       codename and speed on Today, and Clear takes it off the list. */
+    const rc = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block" });
+    const rv = await rc.newPage();
+    rv.on("pageerror", (e) => errors.push(`review: ${String(e).slice(0, 200)}`));
+    const sr = standIn();
+    await rv.route(`${MSG_API}/**`, sr.handle);
+    await onDesk(rv, "#today");
+    await rv.waitForTimeout(800);
+    chk(await rv.evaluate(() => document.getElementById("desk-review").hidden), "Runs to review is hidden while no run waits");
+    sr.review = [{ id: "rv1", handle: "SwiftOtter123", board: "words-50", layout: "qwerty", period: "all", wpm: 201.5, raw: 203, acc: 99.2, consistency: 80, ms: 15000, at: new Date().toISOString() }];
+    await onDesk(rv, "#today");
+    await rv.waitForFunction(() => !document.getElementById("desk-review").hidden, null, { timeout: 8000 }).catch(() => {});
+    const row = await rv.evaluate(() => (document.querySelector('#desk-review-list [data-review="rv1"]') || {}).textContent || "");
+    chk(/SwiftOtter123, 201\.5 wpm/.test(row) && /Watch/.test(row) && /Clear/.test(row) && /Remove/.test(row), "a run to review shows its codename and speed, with Watch, Clear and Remove", row);
+    await rv.click('#desk-review-list [data-review="rv1"] .btn--primary');
+    await rv.waitForFunction(() => document.getElementById("desk-review").hidden, null, { timeout: 5000 }).catch(() => {});
+    chk(sr.sent.includes("POST /desk/review/rv1") && (await rv.evaluate(() => document.getElementById("desk-review").hidden)), "Clear sends the decision and the list empties");
+    await rc.close();
   }
   {
     // An older service, with no `responded` and nothing else new: Today shows what it can, Stats shows what it has.

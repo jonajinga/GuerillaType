@@ -1,6 +1,6 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
-import { DAY_MS, nowIso, randomToken } from "../crypto.js";
+import { DAY_MS, nowIso } from "../crypto.js";
 import { deletePrefix } from "../sweep.js";
 import { HANDLE_RE, NO_STORE, boardHeaders, cacheHeaders, cleanPicture, isDay, limitClient, limitUser, readJsonObject, round2, userIdByHandle } from "../social/common.js";
 import { issueTicket, readTicket, ticketTtlMs } from "./ticket.js";
@@ -17,7 +17,7 @@ import { markReportsGone, writeReport } from "./reports.js";
 import { closesAt, isHourBoard } from "../../../../src/assets/js/engine/hour.js";
 import {
   boardSpec, periodFor, periodsFor, periodOf, periodStart, periodEnd, windowOf, isRankedLayout,
-  rankedText, utcDay, useRankedWords, useRankedQuotes, useRankedPassages, isQuoteBoard,
+  rankedText, utcDay, useRankedWords, useRankedQuotes, useRankedPassages,
 } from "../../../../src/assets/js/engine/ranked.js";
 import ALL_WORDS from "../../../../src/assets/js/engine/ranked-words/all.js";
 import CODE_WORDS from "../../../../src/assets/js/engine/ranked-words/code-all.js";
@@ -34,6 +34,7 @@ useRankedPassages(RANKED_PASSAGES as unknown as unknown[]);
 import { verifyRun, VERIFY_LIMITS } from "../../../../src/assets/js/engine/verify.js";
 import { decodeLog, fromBase64Url, toBase64Url } from "../../../../src/assets/js/share/codec.js";
 import { postingOff } from "./posting.js";
+import { REVIEW_WPM, claimLog, ensureFairness, fingerprint, forgetLogs, limitSubmit, proofHeld, seenBefore } from "./fairness.js";
 import { deleteGameEntries } from "./games.js";
 import { deleteSeqEntries } from "./sequences.js";
 import type { Env } from "../env.js";
@@ -55,7 +56,11 @@ import type { Env } from "../env.js";
    2026: "Any qualifying run should be automatically posted"). No time
    limit stands before a board: an account's first run can be placed.
    What keeps a board fair is the ticket, the replay, the claim checks,
-   too_quick, the rate limits and the flags. An accepted run replaces the person's entry only if it is faster, and
+   too_quick, the rate limits and the flags, and since release 246 the
+   log's fingerprint (a log counts once, and on a fixed text a copy of
+   someone's run is refused), proofs of a fixed text held until its
+   period closes, and the owner's review of a very fast run
+   (lb/fairness.ts). An accepted run replaces the person's entry only if it is faster, and
    its log is kept in R2 as the proof anyone can replay on /r/. The person
    can remove every entry and proof at any time (DELETE /lb/me), and
    deleting the account removes them too (the rows cascade; the proofs
@@ -124,24 +129,26 @@ function reasonFor(flags: string[]): string {
 }
 
 /* POST /lb/submit { ticket, log, claimed: { wpm, raw, acc, ms }, board?, prefs? }
-   -> { accepted, rank, best, improved, computed, board, period, reason?, flags? }
+   -> { accepted, rank, best, improved, computed, board, period, reason?, flags?, pending? }
 
    `log` is the keystroke log as share/codec.js encodeLog writes it at
    quantum 1, base64url, NOT deflated. `board`, when sent, must be the
    ticket's. `prefs`, when sent, is the share mask the run was typed with
    and must be 0. Problems with the ticket or the account are HTTP errors;
    a run that was read and refused is a 200 with accepted: false, because
-   the ticket was spent on it either way. */
+   the ticket was spent on it either way. A run faster than REVIEW_WPM
+   (lb/fairness.ts) is accepted with `pending: true`: it waits for the
+   owner's review and shows on no board until it is cleared. */
 export async function submit(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
   const body = await readJsonObject(request, MAX_SUBMIT_BYTES, "A leaderboard submission is at most 256 KB.");
-  /* A quote's own board (release 37, plans/boards.md, Q2) takes any run
-     of the quote, sent afterwards, so it needs no ticket: its text is
-     the quote, fixed for good, and a ticket would only have chosen it. */
-  const quoteRun = body.ticket === undefined && isQuoteBoard(body.board);
-  if ((!quoteRun && typeof body.ticket !== "string") || typeof body.log !== "string" || !isPlainObject(body.claimed)) {
+  /* A quote's own board (release 37, plans/boards.md, Q2) takes a ticket
+     like every board since release 246: the page asks for one when the
+     quote is shown, so a run's length is bounded by its ticket's age and
+     a log cannot be sent again and again without one. */
+  if (typeof body.ticket !== "string" || typeof body.log !== "string" || !isPlainObject(body.claimed)) {
     throw new HttpError(400, "bad_request", "A ticket, a log and the claimed numbers are required.");
   }
 
@@ -156,24 +163,21 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   }
 
   const now = isHourBoard(body.board) ? hourClock.now() : Date.now();
-  let t: { n: string; u: string; b: string; s: number; i: number };
-  if (quoteRun) {
-    t = { n: randomToken(16), u: user.id, b: body.board as string, s: 0, i: now };
-  } else {
-    t = await readTicket(env, body.ticket as string);
-    if (t.u !== user.id) throw new HttpError(403, "wrong_ticket", "That ticket was issued to someone else.");
-    if (body.board !== undefined && body.board !== t.b) throw new HttpError(400, "wrong_board", "That ticket is for another board.");
-    if (now > t.i + ticketTtlMs(t.b)) throw new HttpError(410, "ticket_expired", "That ticket has expired. Start a new ranked run.");
-    /* The weekly hour (release 63): a run counts only inside the hour,
-       so one sent after the close is refused before its ticket is spent.
-       (`now` is the hour's clock, which is Date.now outside the tests.) */
-    if (isHourBoard(t.b)) assertCounts(periodFor(t.b, t.i)!, now);
+  const t = await readTicket(env, body.ticket as string);
+  if (t.u !== user.id) throw new HttpError(403, "wrong_ticket", "That ticket was issued to someone else.");
+  if (body.board !== undefined && body.board !== t.b) throw new HttpError(400, "wrong_board", "That ticket is for another board.");
+  if (now > t.i + ticketTtlMs(t.b)) throw new HttpError(410, "ticket_expired", "That ticket has expired. Start a new ranked run.");
+  /* The weekly hour (release 63): a run counts only inside the hour,
+     so one sent after the close is refused before its ticket is spent.
+     (`now` is the hour's clock, which is Date.now outside the tests.) */
+  if (isHourBoard(t.b)) assertCounts(periodFor(t.b, t.i)!, now);
+  /* So many runs a minute on one board, before the ticket is spent. */
+  await limitSubmit(env, user.id, t.b);
 
-    // Spend it. From here on the ticket is gone whatever the verdict.
-    const spent = await env.DB.prepare(`DELETE FROM lb_tickets WHERE nonce = ? AND user_id = ? AND board = ?`)
-      .bind(t.n, user.id, t.b).run();
-    if (!spent.meta.changes) throw new HttpError(409, "ticket_used", "That ticket has already been used.");
-  }
+  // Spend it. From here on the ticket is gone whatever the verdict.
+  const spent = await env.DB.prepare(`DELETE FROM lb_tickets WHERE nonce = ? AND user_id = ? AND board = ?`)
+    .bind(t.n, user.id, t.b).run();
+  if (!spent.meta.changes) throw new HttpError(409, "ticket_used", "That ticket has already been used.");
 
   const board = t.b;
   const spec = boardSpec(board)!;
@@ -218,7 +222,16 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
     return refuse("mismatch", [], computed);
   }
   // A run cannot have taken longer than the ticket has existed.
-  if (!quoteRun && now - t.i < v.ms) return refuse("too_quick", [], computed);
+  if (now - t.i < v.ms) return refuse("too_quick", [], computed);
+
+  /* A run its holder typed, counted once (lb/fairness.ts): a log this
+     Worker accepted before, or on a fixed text a copy of one with its
+     gaps changed, is refused; and the fingerprint is recorded in the
+     same step that lets the run count, so two copies sent at once do
+     not both count. */
+  const print = await fingerprint(entries);
+  if (await seenBefore(env, board, period, print)) return refuse("copied", [], computed);
+  if (!(await claimLog(env, print, board, period, user.id, now))) return refuse("copied", [], computed);
 
   /* The weekly hour (release 63; lb/hour.ts): the run is kept on the
      person's row of the week, not on a leaderboard, and no place is
@@ -233,6 +246,49 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
     }, request, env);
   }
 
+  const layout = isRankedLayout(body.layout) ? (body.layout as string) : "";
+  const run: AcceptedRun = {
+    board, layout, seed: t.s, startMs: t.i, nonce: t.n, computed, chars: v.chars, correct: v.correctChars,
+  };
+
+  /* A run faster than REVIEW_WPM waits for the owner (lb/fairness.ts):
+     its keystroke log is kept as a proof would be, and nothing else is
+     written until it is cleared on the desk. */
+  if (computed.wpm > REVIEW_WPM) {
+    await holdForReview(env, user.id, run, bytes, now);
+    return json({ accepted: true, pending: true, computed, board, period, layout }, request, env);
+  }
+
+  const out = await applyRun(env, user.id, run, { bytes }, now);
+  return json({ accepted: true, ...out, computed, board, layout }, request, env);
+}
+
+/* An accepted run, as applyRun and the review queue keep it. */
+export interface AcceptedRun {
+  board: string; layout: string; seed: number; startMs: number; nonce: string;
+  computed: { wpm: number; raw: number; acc: number; consistency: number; ms: number };
+  chars: number; correct: number;
+}
+
+/* Keep a run for the owner's review: its log under the account's prefix
+   (so deleting the account sweeps it), and its numbers in lb_pending. */
+async function holdForReview(env: Env, userId: string, r: AcceptedRun, bytes: Uint8Array, nowMs: number): Promise<void> {
+  await ensureFairness(env);
+  const key = `u/${userId}/lb/${r.board}/${r.nonce}.bin`;
+  await env.SYNC.put(key, bytes, { httpMetadata: { contentType: "application/octet-stream" } });
+  await env.DB.prepare(
+    `INSERT INTO lb_pending (id, user_id, board, layout, seed, start_ms, wpm, raw, acc, consistency, ms, chars, correct, proof_key, at)
+     SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15 WHERE EXISTS (SELECT 1 FROM users WHERE id = ?2)`,
+  ).bind(r.nonce, userId, r.board, r.layout, r.seed, r.startMs, r.computed.wpm, r.computed.raw, r.computed.acc,
+    r.computed.consistency, r.computed.ms, r.chars, r.correct, key, new Date(nowMs).toISOString()).run();
+}
+
+/* Put an accepted run on its boards and count it everywhere it counts:
+   POST /lb/submit for a run that needs no review, and the desk's Clear
+   for one that waited. `proof` is the log's bytes, or the key of the
+   log already kept for the review. */
+export async function applyRun(env: Env, userId: string, r: AcceptedRun, proof: { bytes: Uint8Array } | { key: string }, now: number) {
+  const { board, layout, computed } = r;
   /* Best only, in every period the run counts toward (a test's week,
      month, season and all time; the daily board's day; the year's
      board's year), on the board and on its layout's board. The proof is
@@ -243,18 +299,18 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
      no row moved) is deleted afterwards. A row is only written while the
      account exists, so a submission racing an account deletion leaves
      none, and its object is removed here or by the hourly sweep. */
-  const layout = isRankedLayout(body.layout) ? (body.layout as string) : "";
   const at = new Date(now).toISOString();
-  const periods = periodsFor(board, t.i) as string[];
+  const periods = periodsFor(board, r.startMs) as string[];
   const targets = periods.flatMap((p) => [{ b: board, p }, ...(layout ? [{ b: rowBoard(board, layout), p }] : [])]);
   const before = await env.DB.batch<{ wpm: number; proof_key: string | null }>(targets.map(({ b, p }) =>
-    env.DB.prepare(`SELECT wpm, proof_key FROM lb_entries WHERE board = ? AND period = ? AND user_id = ?`).bind(b, p, user.id)));
-  const was = before.map((r) => r.results?.[0] ?? null);
+    env.DB.prepare(`SELECT wpm, proof_key FROM lb_entries WHERE board = ? AND period = ? AND user_id = ?`).bind(b, p, userId)));
+  const was = before.map((x) => x.results?.[0] ?? null);
 
   const moved: boolean[] = targets.map(() => false);
+  const key = "key" in proof ? proof.key : `u/${userId}/lb/${board}/${r.nonce}.bin`;
+  const doomed = new Set<string>();
   if (was.some((w) => !w || computed.wpm > w.wpm)) {
-    const key = `u/${user.id}/lb/${board}/${t.n}.bin`;
-    await env.SYNC.put(key, bytes, { httpMetadata: { contentType: "application/octet-stream" } });
+    if ("bytes" in proof) await env.SYNC.put(key, proof.bytes, { httpMetadata: { contentType: "application/octet-stream" } });
     const writes = await env.DB.batch(targets.map(({ b, p }) => env.DB.prepare(
       `INSERT INTO lb_entries (board, period, user_id, wpm, raw, acc, consistency, ms, at, proof_key, seed, layout)
        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM users WHERE id = ?)
@@ -262,17 +318,19 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
          wpm = excluded.wpm, raw = excluded.raw, acc = excluded.acc, consistency = excluded.consistency,
          ms = excluded.ms, at = excluded.at, proof_key = excluded.proof_key, seed = excluded.seed, layout = excluded.layout
        WHERE excluded.wpm > lb_entries.wpm`,
-    ).bind(b, p, user.id, computed.wpm, computed.raw, computed.acc, computed.consistency,
-      computed.ms, at, key, t.s, layout, user.id)));
+    ).bind(b, p, userId, computed.wpm, computed.raw, computed.acc, computed.consistency,
+      computed.ms, at, key, r.seed, layout, userId)));
     writes.forEach((w, i) => { moved[i] = (w.meta.changes ?? 0) > 0; });
-    const doomed = new Set<string>([key]);
+    doomed.add(key);
     was.forEach((w, i) => { if (moved[i] && w?.proof_key) doomed.add(w.proof_key); });
-    for (const k of doomed) {
-      const used = await env.DB.prepare(`SELECT 1 FROM lb_entries WHERE user_id = ? AND proof_key = ? LIMIT 1`).bind(user.id, k).first();
-      if (used) continue;
-      try { await env.SYNC.delete(k); } catch (e) {
-        console.error("[guerillatype-api] could not delete a superseded proof", e);
-      }
+  } else if ("key" in proof) {
+    doomed.add(key);
+  }
+  for (const k of doomed) {
+    const used = await env.DB.prepare(`SELECT 1 FROM lb_entries WHERE user_id = ? AND proof_key = ? LIMIT 1`).bind(userId, k).first();
+    if (used) continue;
+    try { await env.SYNC.delete(k); } catch (e) {
+      console.error("[guerillatype-api] could not delete a superseded proof", e);
     }
   }
 
@@ -286,43 +344,44 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
     if (b !== board) continue;
     const best = await env.DB.prepare(
       `SELECT wpm, raw, acc, consistency, ms, at FROM lb_entries WHERE board = ? AND period = ? AND user_id = ?`,
-    ).bind(b, p, user.id).first<{ wpm: number; raw: number; acc: number; consistency: number; ms: number; at: string }>();
+    ).bind(b, p, userId).first<{ wpm: number; raw: number; acc: number; consistency: number; ms: number; at: string }>();
     const rank = best ? await rankOf(env, b, p, best.wpm, best.at) : null;
     windows.push({ window: windowOf(p), period: p, improved: moved[i]!, rank, best });
   }
-  const primary = windows.find((w) => w.period === periodFor(board, t.i)) ?? windows[0]!;
+  const primary = windows.find((w) => w.period === periodFor(board, r.startMs)) ?? windows[0]!;
+  /* Everything below counts a run once: the caller has recorded its
+     log's fingerprint first (lb/fairness.ts, claimLog), and a log seen
+     before never reaches here. */
   /* Quotes and passages also count toward the season's rating (release
      37, Q6), from this Worker's own replayed numbers. */
-  const rating = await recordRated(env, user.id, board, target, computed.wpm, t.i, now);
+  const rating = await recordRated(env, userId, board, rankedText(board, r.seed), computed.wpm, r.startMs, now);
   /* A rival (release 60): the run counts toward this week's speed, only
      while Find me a rival is on (social/rival.ts). */
-  await recordRivalRun(env, user.id, computed.wpm, now);
+  await recordRivalRun(env, userId, computed.wpm, now);
   /* A team (release 65): the run's characters typed correctly count
      toward the week, only while the typist is on a team
      (social/teams.ts). */
-  await recordTeamRun(env, user.id, v.correctChars, now);
+  await recordTeamRun(env, userId, r.correct, now);
   /* Group against group (release 67): the replay's own characters typed
      correctly count toward this week, only for someone in a group in
      the group league (social/group-league.ts). */
-  await recordGroupLeagueRun(env, user.id, v.correctChars, now);
+  await recordGroupLeagueRun(env, userId, r.correct, now);
   /* Every accepted run of a windowed test is also kept for Most
      improved (release 54), with the Worker's own speed, best or not. */
-  await recordRun(env, user.id, board, computed.wpm, t.i, now);
-  /* A shared boss (release 69): a run sent with a ticket does damage, its
-     correct characters by this replay, to the boss of each group the
-     person is in. A quote's own board takes a run without a ticket, so
-     the same run could be sent again; it does none. */
-  if (!quoteRun) await recordBossDamage(env, user.id, v.correctChars, now);
+  await recordRun(env, userId, board, computed.wpm, r.startMs, now);
+  /* A shared boss (release 69): a run does damage, its correct
+     characters by this replay, to the boss of each group the person is
+     in. Since release 246 a quote's own board takes a ticket too, and a
+     log counts once, so a quote's run does damage as any run does. */
+  await recordBossDamage(env, userId, r.correct, now);
   /* Time typed and Skill (release 88; lb/time-skill.ts), from this
-     replay's own numbers. A quote's own board takes a run without a
-     ticket, which could be sent again, so it adds no time. Skill keeps
-     the run on its layout's track. */
-  if (!quoteRun) await recordTime(env, user.id, { board, ms: computed.ms, acc: computed.acc }, now);
-  await recordSkill(env, user.id, board, layout, { raw: computed.raw, acc: computed.acc, consistency: computed.consistency, ms: computed.ms, keys: v.chars }, now);
-  return json({
-    accepted: true, improved: primary.improved, rank: primary.rank, best: primary.best, computed, board,
-    period: primary.period, layout, windows, ...(rating ? { rating } : {}),
-  }, request, env);
+     replay's own numbers. Skill keeps the run on its layout's track. */
+  await recordTime(env, userId, { board, ms: computed.ms, acc: computed.acc }, now);
+  await recordSkill(env, userId, board, layout, { raw: computed.raw, acc: computed.acc, consistency: computed.consistency, ms: computed.ms, keys: r.chars }, now);
+  return {
+    improved: primary.improved, rank: primary.rank, best: primary.best,
+    period: primary.period, windows, ...(rating ? { rating } : {}),
+  };
 }
 
 /* 1 + how many entries are ahead: faster, or as fast and earlier. */
@@ -381,14 +440,23 @@ const SELECT_ROWS = `SELECT e.user_id, u.handle, e.wpm, e.raw, e.acc, e.consiste
     LEFT JOIN public_profiles p ON p.user_id = e.user_id`;
 
 /* `view` is the layout the board is read for ("" for every layout): the
-   proof link names it, so Watch plays the run that row shows. */
-const entryOf = (env: Env, r: Row, rank: number, board: string, period: string, view: string) => ({
-  rank, handle: r.handle, wpm: r.wpm, raw: r.raw, acc: r.acc, consistency: r.consistency, ms: r.ms, at: r.at,
-  layout: r.layout || null, public: !!r.pub,
-  /* Release 38: the picture, only while the profile is public (A10),
-     the owner's as anyone's (release 205). */
-  pic: r.pub ? cleanPicture(r.pic) : null, proof: r.proof_key ? proofPath(board, period, r.handle, view) : null,
-});
+   proof link names it, so Watch plays the run that row shows. A fixed
+   text's proof is held until its period closes (lb/fairness.ts): the
+   row then has no proof, and `proofAt` says from when it may be watched
+   (null for a quote's own board, which never closes). Your own row
+   always has its proof. */
+const entryOf = (env: Env, r: Row, rank: number, board: string, period: string, view: string, me?: string) => {
+  const hold = r.user_id === me ? { held: false, opensAt: null } : proofHeld(board, period);
+  return {
+    rank, handle: r.handle, wpm: r.wpm, raw: r.raw, acc: r.acc, consistency: r.consistency, ms: r.ms, at: r.at,
+    layout: r.layout || null, public: !!r.pub,
+    /* Release 38: the picture, only while the profile is public (A10),
+       the owner's as anyone's (release 205). */
+    pic: r.pub ? cleanPicture(r.pic) : null,
+    proof: r.proof_key && !hold.held ? proofPath(board, period, r.handle, view) : null,
+    ...(r.proof_key && hold.held ? { proofHeld: true, proofAt: hold.opensAt } : {}),
+  };
+};
 
 /* The GLOB that matches every period of one window, for "first". */
 const WINDOW_GLOB: Record<string, string> = {
@@ -398,6 +466,24 @@ const WINDOW_GLOB: Record<string, string> = {
   day: "[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]",
   year: "[0-9][0-9][0-9][0-9]",
 };
+
+/* A board id without its layout (rowBoard's "~<layout>"). */
+const rowBoardBase = (b: string) => b.split("~")[0]!;
+
+/* A person's runs on a board that wait for review: [{ wpm, at, layout }],
+   fastest first. */
+export async function pendingOf(env: Env, userId: string, board: string): Promise<{ wpm: number; at: string; layout: string | null }[]> {
+  try {
+    await ensureFairness(env);
+    const { results } = await env.DB.prepare(
+      `SELECT wpm, at, layout FROM lb_pending WHERE user_id = ? AND board = ? ORDER BY wpm DESC LIMIT 5`,
+    ).bind(userId, board).all<{ wpm: number; at: string; layout: string }>();
+    return (results ?? []).map((r) => ({ wpm: r.wpm, at: r.at, layout: r.layout || null }));
+  } catch (e) {
+    console.error("[guerillatype-api] could not read runs waiting for review", e);
+    return [];
+  }
+}
 
 /* GET /lb/:board?period=&layout=&friends=1&near=1
    -> { board, period, layout, entries: [{ rank, handle, wpm, raw, acc, consistency, ms, at, layout, public, proof }],
@@ -425,7 +511,7 @@ export async function board(request: Request, env: Env, ctx: ExecutionContext, b
   const friends = url.searchParams.get("friends") === "1";
   if (friends && !session) throw new HttpError(401, "unauthenticated", "Sign in to see your friends' board.");
   const me = session?.user.id;
-  const entry = (r: Row, rank: number) => entryOf(env, r, rank, boardId, period, layout);
+  const entry = (r: Row, rank: number) => entryOf(env, r, rank, boardId, period, layout, me);
 
   let entries: ReturnType<typeof entryOf>[];
   let mine: ReturnType<typeof entryOf> | null = null;
@@ -481,7 +567,12 @@ export async function board(request: Request, env: Env, ctx: ExecutionContext, b
     total: count?.results?.[0]?.n ?? entries.length, now: new Date(nowMs).toISOString(), resetsAt,
     first: firstRow?.results?.[0]?.p ?? null, near, version: 2,
   };
-  if (session) out.me = mine;
+  if (session) {
+    out.me = mine;
+    /* Your own runs on this board that wait for the owner's review
+       (lb/fairness.ts): seen by you alone, until they are cleared. */
+    out.pending = await pendingOf(env, me!, rowBoardBase(boardId));
+  }
   return json(out, request, env, { headers: boardHeaders(!!session) });
 }
 
@@ -521,18 +612,29 @@ export async function spread(request: Request, env: Env, boardId: string): Promi
    and kept by no cache, the browser's or any between (release 89): once
    Remove my entries or the account's deletion takes the entry, the next
    request for it, from anyone, is a 404. */
-export async function proof(request: Request, env: Env, boardId: string, handle: string): Promise<Response> {
+export async function proof(request: Request, env: Env, ctx: ExecutionContext, boardId: string, handle: string): Promise<Response> {
   await limitClient(env, request);
   if (!boardSpec(boardId) || isHourBoard(boardId) || !HANDLE_RE.test(handle)) throw new HttpError(404, "not_found", "No such proof.");
   const url = new URL(request.url);
   const period = periodParam(url, boardId);
   const layout = layoutParam(url);
   const r = await env.DB.prepare(
-    `SELECT e.wpm, e.raw, e.acc, e.consistency, e.ms, e.at, e.proof_key, e.seed, e.layout
+    `SELECT e.user_id, e.wpm, e.raw, e.acc, e.consistency, e.ms, e.at, e.proof_key, e.seed, e.layout
        FROM lb_entries e JOIN users u ON u.id = e.user_id
       WHERE e.board = ? AND e.period = ? AND u.handle = ?`,
-  ).bind(rowBoard(boardId, layout), period, handle).first<{ wpm: number; raw: number; acc: number; consistency: number; ms: number; at: string; proof_key: string | null; seed: number; layout: string }>();
+  ).bind(rowBoard(boardId, layout), period, handle).first<{ user_id: string; wpm: number; raw: number; acc: number; consistency: number; ms: number; at: string; proof_key: string | null; seed: number; layout: string }>();
   if (!r || !r.proof_key) throw new HttpError(404, "not_found", "No such proof.");
+  /* A fixed text's proof waits for its period to close (lb/fairness.ts),
+     except for the person who typed it. */
+  const hold = proofHeld(boardId, period);
+  if (hold.held) {
+    const session = await authenticate(request, env, ctx);
+    if (session?.user.id !== r.user_id) {
+      throw new HttpError(403, "proof_held", hold.opensAt
+        ? "This replay can be watched once the board closes."
+        : "Replays of a quote's own board are not shown, since its board never closes.", { opensAt: hold.opensAt });
+    }
+  }
   const obj = await env.SYNC.get(r.proof_key);
   if (!obj) throw new HttpError(404, "not_found", "No such proof.");
   const bytes = new Uint8Array(await obj.arrayBuffer());
@@ -609,6 +711,12 @@ export async function deleteMine(request: Request, env: Env, ctx: ExecutionConte
   await deleteHourRuns(env, user.id);
   /* Time typed and Skill (release 88), kept for people on the boards. */
   await deleteTimeSkill(env, user.id);
+  /* Release 246 (lb/fairness.ts): runs waiting for review, and the gaps
+     kept with each accepted log; the fingerprints, which name nobody,
+     stay, so the same log is still refused. */
+  await ensureFairness(env);
+  await env.DB.prepare(`DELETE FROM lb_pending WHERE user_id = ?`).bind(user.id).run();
+  await forgetLogs(env, user.id);
   await markReportsGone(env, user.id);
   await deletePrefix(env, `u/${user.id}/lb/`);
   /* The game boards (lb/games.ts): every round's entry, counted as runs are. */

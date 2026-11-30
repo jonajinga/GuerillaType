@@ -8,6 +8,7 @@ import { DUEL_BOARD } from "./duels.js";
 import { MAX_LOG_CHARS, checkedRun } from "./replay.js";
 import { recordTeamRun } from "./teams.js";
 import { recordTime } from "../lb/time-skill.js";
+import { claimLog, fingerprint } from "../lb/fairness.js";
 import { groupOf, notFound, notOwner } from "./groups.js";
 import { recordBossDamage } from "./shared-boss.js";
 import type { Env } from "../env.js";
@@ -195,18 +196,23 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
   const had = await env.DB.prepare(`SELECT 1 FROM group_race_runs WHERE race_id = ? AND user_id = ?`).bind(id, user.id).first();
   if (had) throw new HttpError(409, "typed", "You have already typed this race.");
   if (r.ends_at <= nowIso()) throw new HttpError(410, "ended", "This race has ended.");
-  const { wpm, acc, ms, correctChars } = checkedRun(r.board, r.seed, body.log, gone);
+  const { wpm, acc, ms, correctChars, entries } = checkedRun(r.board, r.seed, body.log, gone);
   const done = await env.DB.prepare(
     `INSERT INTO group_race_runs (race_id, user_id, wpm, acc, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
   ).bind(id, user.id, wpm, acc, nowIso()).run();
   if (!done.meta.changes) throw new HttpError(409, "typed", "You have already typed this race.");
-  /* A team (release 65): the run's characters count toward the week. */
-  await recordTeamRun(env, user.id, correctChars);
-  /* Time typed (release 88, lb/time-skill.ts): the replay's own length. */
-  await recordTime(env, user.id, { board: r.board, ms, acc });
-  /* A counted run: damage to the boss of each group this person is in
-     (release 69, social/shared-boss.ts). */
-  await recordBossDamage(env, user.id, correctChars);
+  /* A run counts once (release 246, lb/fairness.ts): the race's text is
+     the same for its whole group, so a member's log sent again by
+     another, or one accepted before anywhere, adds nothing more. */
+  if (await claimLog(env, await fingerprint(entries), "race", id, user.id)) {
+    /* A team (release 65): the run's characters count toward the week. */
+    await recordTeamRun(env, user.id, correctChars);
+    /* Time typed (release 88, lb/time-skill.ts): the replay's own length. */
+    await recordTime(env, user.id, { board: r.board, ms, acc });
+    /* A counted run: damage to the boss of each group this person is in
+       (release 69, social/shared-boss.ts). */
+    await recordBossDamage(env, user.id, correctChars);
+  }
   await env.DB.prepare(`UPDATE notices SET seen = 1 WHERE kind = 'group_race' AND ref = ? AND user_id = ?`).bind(id, user.id).run();
   return json(await raceView(env, r, user.id), request, env);
 }

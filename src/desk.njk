@@ -105,6 +105,13 @@
           </div>
         </div>
         <ul class="desk-rows" id="desk-today-list" aria-labelledby="desk-today-title"></ul>
+        {#- Runs to review (release 246): runs too fast to show on a
+            board before I have looked. Shown only while one waits
+            (desk/review.js). -#}
+        <section class="desk-review" id="desk-review" aria-labelledby="desk-review-title" hidden>
+          <h3 class="desk-pane-title" id="desk-review-title">Runs to review</h3>
+          <ul class="desk-rows" id="desk-review-list" aria-labelledby="desk-review-title"></ul>
+        </section>
       </section>
 
       {#- The messages: a switch for the status, then Kind. -#}

@@ -92,7 +92,11 @@
     // address. Five messages a day is the real limit (messages/routes.ts);
     // this stops a burst. The owner adds a rate-limiting rule on
     // /messages in the dashboard too.
-    { "name": "MESSAGE_LIMIT", "namespace_id": "1005", "simple": { "limit": 20, "period": 60 } }
+    { "name": "MESSAGE_LIMIT", "namespace_id": "1005", "simple": { "limit": 20, "period": 60 } },
+    // Leaderboard submits, per account and board (release 246,
+    // src/lb/fairness.ts): ten a minute is more than anyone types on the
+    // shortest board.
+    { "name": "SUBMIT_LIMIT", "namespace_id": "1006", "simple": { "limit": 10, "period": 60 } }
   ]
 
   // Custom domain, enable once DNS is ready:

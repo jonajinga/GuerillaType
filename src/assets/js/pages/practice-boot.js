@@ -3566,6 +3566,12 @@ function startEngine(target) {
     for (const k of ["time", "wpm", "acc"]) setBar(k, 0);
   }
   engine.start(target, { before: spotBefore() });
+  /* A quote with a board of its own: a ticket is asked for now, before
+     the run begins, so the run can post (release 246, lb/quote-board.js). */
+  if (!ranked && resultQuoteId() && document.querySelector('meta[name="gt-api"]')) {
+    const qid = resultQuoteId();
+    import("../lb/quote-board.js").then((m) => m.armQuoteTicket(qid)).catch(() => {});
+  }
   /* Spoken words and Listen only: the first word is said now (a browser
      that waits for a key says it with the first one). */
   stopSpeaking();

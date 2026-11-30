@@ -8,6 +8,8 @@ import {
   countedMs, effectiveWpm, isSkillLang, isSkillRun, skillBoardFor, skillOf,
 } from "../../../../src/assets/js/engine/time-skill.js";
 import { levelFor } from "../../../../src/assets/js/engine/skill.js";
+import { ensureDefaults, notOptedOut } from "../social/defaults.js";
+import { postingOff } from "./posting.js";
 import type { Env } from "../env.js";
 
 /* Time typed and Skill (release 88; plans/boards.md, "Release 88, Time
@@ -22,6 +24,11 @@ import type { Env } from "../env.js";
    deletion cascades. A row shows a generated
    handle and a number, never words of anyone's; the people you blocked
    are hidden for you, and places stay the board's, as on the boards.
+
+   Post my runs to the boards (lb/posting.ts) keeps a person off these
+   two boards as off every other (release 246): off, recordTime counts
+   nothing, whichever route calls it, and both boards leave out the rows
+   of everyone who has it off.
 
    Time typed (recordTime): POST /lb/submit (a run with a ticket, the
    weekly hour's included), a duel's run and a group race's run call it
@@ -70,6 +77,7 @@ let made = false;
    error. */
 export async function ensureTables(env: Env): Promise<void> {
   if (made) return;
+  await ensureDefaults(env);
   await env.DB.batch(CREATE.map((s) => env.DB.prepare(s)));
   /* The level with its grace (ranks, migration 0061), added here too for
      a database made before that migration. */
@@ -92,6 +100,8 @@ export async function recordTime(env: Env, userId: string, run: { board: string;
   if (!ms) return 0;
   try {
     await ensureTables(env);
+    /* Post my runs to the boards off: nothing reaches Time typed. */
+    if (await postingOff(env, userId)) return 0;
     /* The clock moves only for someone on the boards, and only when the
        run began after the last one counted ended. */
     const moved = await env.DB.prepare(
@@ -197,15 +207,18 @@ const placedSql = (from: string, cols: string, order: string) => `
       LEFT JOIN public_profiles p ON p.user_id = x.user_id
   )`;
 
-const timeFrom = `SELECT user_id, ms, runs, at FROM lb_time WHERE period = ?1`;
+/* Every board leaves out the people who turned Post my runs to the
+   boards off (release 246). */
+const posting = (col: string) => notOptedOut(col, "boards");
+const timeFrom = `SELECT user_id, ms, runs, at FROM lb_time WHERE period = ?1 AND ${posting("lb_time.user_id")}`;
 const timePlaced = placedSql(timeFrom, "x.ms, x.runs, x.at", "x.ms DESC, x.at ASC");
 
 /* One language's skill rows: a layout's, or, for every layout, each
    person's best track. */
 const skillFrom = (layout: boolean) => layout
-  ? `SELECT user_id, layout, xp, wpm, runs, at, level FROM lb_skill WHERE lang = ?1 AND layout = ?2`
+  ? `SELECT user_id, layout, xp, wpm, runs, at, level FROM lb_skill WHERE lang = ?1 AND layout = ?2 AND ${posting("lb_skill.user_id")}`
   : `SELECT user_id, layout, xp, wpm, runs, at, level FROM (
-       SELECT s.*, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY xp DESC, at ASC) AS k FROM lb_skill s WHERE lang = ?1
+       SELECT s.*, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY xp DESC, at ASC) AS k FROM lb_skill s WHERE lang = ?1 AND ${posting("s.user_id")}
      ) WHERE k = 1`;
 const skillPlaced = (layout: boolean) => placedSql(skillFrom(layout), "x.layout, x.xp, x.wpm, x.runs, x.at, x.level", "x.xp DESC, x.at ASC");
 

@@ -25,6 +25,19 @@ export const OFFER_CAP = 10;           // offers a person has waiting at once
 export const COOLDOWN_HOURS = 24;      // an item just received waits this long
 export const COOLDOWN_MS = COOLDOWN_HOURS * 3600 * 1000;
 export const MAX_COINS = 10000;        // the most a listing may ask, or an offer give
+/* Coins a trade brings arrive this many days later, and only then can
+   be spent or traded again (release 246), so coins cannot be passed on
+   from account to account as fast as accounts are made. */
+export const HOLD_DAYS = 3;
+export const HOLD_MS = HOLD_DAYS * 86400 * 1000;
+/* The one import, by the account's age (release 246): a new account is
+   given at most IMPORT_START_COINS of the coins its browser counted, and
+   IMPORT_DAY_COINS more each day it is old, until all have arrived.
+   That is about four times what the calendar lets anyone earn in a day,
+   so a long history arrives within weeks, while an account made today
+   to hand its coins to another brings 1,000 at most. */
+export const IMPORT_START_COINS = 1000;
+export const IMPORT_DAY_COINS = 250;
 export const AUDIENCES = Object.freeze(["everyone", "friends"]);
 /* Everything starts on (the owner, 23 November 2026): a listing is seen
    by everyone unless its trader chooses friends only. */
@@ -182,6 +195,20 @@ export function importPlan(body, nowMs = Date.now()) {
   const spent = items.reduce((a, x) => a + PRICES[itemById(x.id).grade], 0) + lost + quarters.reduce((a, q) => a + q.price, 0);
   const earned = [...credits.values()].reduce((a, c) => a + c.coins, 0);
   return { items, quarters, credits: [...credits.values()], earned, spent, coins: Math.max(0, earned - spent) };
+}
+
+/* How many of the imported coins an account `ageMs` old may hold. */
+export const importAllowance = (ageMs) => IMPORT_START_COINS + IMPORT_DAY_COINS * Math.max(0, Math.floor(Number(ageMs) / 86400000) || 0);
+
+/* Whole days until `due`, at least 1 while it is still ahead. */
+export function daysUntil(due, nowMs = Date.now()) {
+  const left = Date.parse(due) - nowMs;
+  return left > 0 ? Math.max(1, Math.ceil(left / 86400000)) : 0;
+}
+/* "Arrives in 3 days", "Arrives in 1 day", or "" once it has. */
+export function arrivesText(due, nowMs = Date.now()) {
+  const d = daysUntil(due, nowMs);
+  return d ? `Arrives in ${d} ${d === 1 ? "day" : "days"}` : "";
 }
 
 /* The words of a listing's sheet and a dispatch. */

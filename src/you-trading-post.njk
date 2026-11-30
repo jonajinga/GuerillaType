@@ -41,6 +41,15 @@
 
     <p class="you-notice" id="trading-status" role="status" hidden></p>
 
+    {#- Coins on their way (release 246): a trade's arrive {{ tradingRules.holdDays }} days after it. -#}
+    <section class="glist ap-rows trading-group" id="trading-way" aria-labelledby="trading-way-h" hidden>
+      <div class="glist__group">
+        <h2 class="glist__title" id="trading-way-h">Coins on the way</h2>
+        <ul class="glist__rows" data-trading-way-rows></ul>
+        <p class="glist__footnote">Coins you receive in a trade arrive {{ tradingRules.holdDays }} days later, and until then they cannot be spent or traded.</p>
+      </div>
+    </section>
+
     <section class="glist ap-rows trading-group" id="trading-to-me" aria-labelledby="trading-to-me-h" hidden>
       <div class="glist__group">
         <h2 class="glist__title" id="trading-to-me-h">Offers to you</h2>
@@ -74,7 +83,7 @@
         <div class="glist__rows">
           <button type="button" class="glist__row" id="trading-new-open"><span class="glist__icon">{% inlineSvg "plus" %}</span><span class="glist__label">List an item</span></button>
         </div>
-        <p class="glist__footnote">Up to {{ tradingRules.cap }} at once. Gear you just received can be listed {{ tradingRules.cooldownHours }} hours after it arrives.</p>
+        <p class="glist__footnote">Up to {{ tradingRules.cap }} at once. Gear you just received can be listed {{ tradingRules.cooldownHours }} hours after it arrives. Coins you receive in a trade arrive {{ tradingRules.holdDays }} days later.</p>
       </div>
     </section>
 
@@ -182,10 +191,10 @@
     ["The Trading Post", "Trade your gear with other people, item for item or item for GuerillaCoin. Coins are earned, never bought, and nothing here is ever sold for money."],
     ["A listing", "One item of yours, what you want for it, and who sees it: everyone, or friends only. Others see the item, its grade, what you want, and your codename and rank. Up to " + tradingRules.cap + " open at once."],
     ["Offers", "Take a listing as it is, or offer something else. The trader takes your offer, counters it once with an item or an amount of coins, or declines. There is no chat."],
-    ["The trade", "Both sides confirm, and the items and coins change hands at once, all together, or not at all."],
+    ["The trade", "Both sides confirm, and the items change hands at once, all together, or not at all. Coins you receive arrive " + tradingRules.holdDays + " days later, and until then they cannot be spent or traded."],
     ["Just received", "An item that just came to you, from a trade or the Supply Depot, can be traded " + tradingRules.cooldownHours + " hours after it arrived."],
     ["Grades", "Standard, Rare, Unique and Revolutionary, each with its mark."],
-    ["Counted by the service", "The first time you open the Trading Post, the gear and coins your browser counted come with you, once. From then on the account service keeps what you own and checks every purchase, coin and trade."]
+    ["Counted by the service", "The first time you open the Trading Post, the gear and coins your browser counted come with you, once. A new account gets up to " + tradingRules.importStart + " of those coins at first and " + tradingRules.importDay + " more each day until all have arrived. From then on the account service keeps what you own and checks every purchase, coin and trade."]
   ] %}
   {{ you.help("trading-help", "How the Trading Post works", tradingHelp, "trading-about", "trading-post") }}
 </div>
