@@ -4204,6 +4204,10 @@ function handleFinish(result) {
      the same log: each wrong key named, kept with the run. */
   try { result.errorKinds = errorKinds(result.keylog, result.target, { ms: result.ms, prefs: runPrefs, locale: runLocale(), mode: state.mode, layout: runLayout() }); } catch {}
   result.context = runContext();
+  /* A ranked run's board (release 235), so the Ranked runs page can show
+     your result on its card: only a run started from ?ranked=, not a
+     duel or a race. */
+  result.rankedBoard = params.get("ranked") && ranked && typeof ranked.board === "string" ? ranked.board : null;
   /* For the skill model (engine/skill.js): the keys, whether a touch
      screen typed them, and whether an input method did, which a phone
      reports on every tap and so only counts on a keyboard. */
