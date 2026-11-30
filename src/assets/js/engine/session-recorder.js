@@ -228,6 +228,16 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
        sessions list already tried to read. */
     ms: numOrNull(result.ms),
   };
+  /* The net and raw characters behind the speeds (release 241), so
+     history works out every unit from them and the time, as the card
+     does, where the tenth kept in `wpm` would put cpm or wph one off.
+     Kept only when they give back the run's own speeds; a run from
+     before keeps the tenth alone (util/speed-unit.js runWpm). */
+  const chars5 = (w) => (entry.ms > 0 && Number.isFinite(Number(w)) ? Math.round(Number(w) * entry.ms / 12000) : null);
+  const fits = (n, w) => n != null && n >= 0 && Math.abs((n / 5) / (entry.ms / 60000) - Number(w)) < 0.001;
+  const nc = chars5(result.wpm), rk = chars5(result.raw);
+  if (fits(nc, result.wpm)) entry.nc = nc;
+  if (fits(rk, result.raw)) entry.rk = rk;
   /* Typed on a touch screen: the run belongs to that track of the
      layout's level (engine/skill.js), not to the keyboard's. Only when
      it was, so a keyboard run's record is the one it always was. */

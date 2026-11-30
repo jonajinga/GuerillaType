@@ -33,7 +33,7 @@
 
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 let pass = 0, fail = 0;
@@ -309,6 +309,45 @@ console.log("\n## 13. A word timed at 0 ms has no per-word speed");
   chk(r.perWordWpm.length === 2 && r.perWordWpm.every((x) => x > 50), "engine: the word typed in one tick is left out, not scored at a few wpm", JSON.stringify(r.perWordWpm));
   const w = engineWordWpm(r.keylog, "ab cd ef gh");
   chk(w.length === 2, "verify: the same", JSON.stringify(w));
+}
+
+console.log("\n## 5b. History works out every unit from the run's characters and time");
+{
+  /* recordSession in node, with a storage of its own. */
+  const store = new Map();
+  globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k), clear: () => store.clear(), key: (i) => [...store.keys()][i] ?? null, get length() { return store.size; } };
+  if (!globalThis.window) globalThis.window = globalThis;
+  if (!globalThis.addEventListener) globalThis.addEventListener = () => {};
+  if (!globalThis.dispatchEvent) globalThis.dispatchEvent = () => {};
+  if (!globalThis.CustomEvent) globalThis.CustomEvent = class { constructor(t, o) { this.type = t; this.detail = o && o.detail; } };
+  const { recordSession } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/session-recorder.js")).href);
+  const P = await import(pathToFileURL(join(ROOT, "src/assets/js/profiles.js")).href);
+  const U = await import(pathToFileURL(join(ROOT, "src/assets/js/util/speed-unit.js")).href);
+  const H = await import(pathToFileURL(join(ROOT, "src/assets/js/stats/history.js")).href);
+  /* 299 characters in 61 seconds: 58.8197 wpm, kept as 58.8, which in
+     wph is 3528 where the run's own speed is 3529. */
+  const ms = 61000, nc = 299, rk = 310;
+  const res = { mode: "time", duration: 60, wpm: nc / 5 / (ms / 60000), raw: rk / 5 / (ms / 60000), accuracy: 97, consistency: 80, chars: 305, correctChars: nc, errors: 2, ms, target: "a b", lang: "english" };
+  recordSession(res, null);
+  const e = (P.getActive().sessions || []).slice(-1)[0] || {};
+  chk(e.nc === nc && e.rk === rk && e.ms === ms && e.wpm === 58.8, "a new run keeps its net and raw characters and its time beside the tenth", JSON.stringify({ nc: e.nc, rk: e.rk, ms: e.ms, wpm: e.wpm }));
+  const n0 = (P.getActive().sessions || []).length;
+  const back = recordSession({ ...res, wpm: 70, raw: 70 }, null);
+  const odd = (P.getActive().sessions || []).find((x) => x.id === back.id) || {};
+  chk(back.id && (P.getActive().sessions || []).length > n0, "a second run is recorded", back.id);
+  chk(odd.nc === undefined && odd.rk === undefined, "characters that do not give back the run's speed are not kept", JSON.stringify({ nc: odd.nc, rk: odd.rk }));
+  const card = U.speedValue(res.wpm, "wph"), cardRaw = U.speedValue(res.raw, "cpm");
+  const [row] = H.buildRows([e]);
+  chk(U.speedValue(U.runWpm(row, "wph"), "wph") === card && card === "3,529", "history's wph is the card's, from the characters", `${U.speedValue(U.runWpm(row, "wph"), "wph")} vs ${card}`);
+  chk(U.speedValue(U.runRaw(row, "cpm"), "cpm") === cardRaw, "and raw in cpm", `${U.speedValue(U.runRaw(row, "cpm"), "cpm")} vs ${cardRaw}`);
+  chk(U.speedValue(U.runWpm(row, "wpm"), "wpm") === U.speedValue(58.8, "wpm"), "wpm keeps the record's tenth, as the card does");
+  const old = H.buildRows([{ ...e, nc: undefined, rk: undefined }])[0];
+  chk(U.speedValue(U.runWpm(old, "wph"), "wph") === "3,528", "a run from before uses the tenth it holds", U.speedValue(U.runWpm(old, "wph"), "wph"));
+  const csv = H.toCsv([row], "wph").split("\r\n")[1].split(",");
+  chk(Number(csv[8]) === Math.round(res.wpm * 60), "the CSV in wph works it out from the characters too", csv[8]);
+  for (const f of ["src/assets/js/stats/history.js", "src/assets/js/stats/viz-sessions-d3.js", "src/assets/js/stats/viz-trend.js", "src/assets/js/stats/viz-trend-d3.js"]) {
+    chk(readFileSync(join(ROOT, f), "utf8").includes("runWpm("), `${f.split("/").pop()} shows a run's speed through runWpm`);
+  }
 }
 
 /* ── the browser half ─────────────────────────────────────────────── */

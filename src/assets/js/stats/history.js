@@ -27,7 +27,7 @@ import { loadD3 } from "./d3-loader.js";
 import { TAG_IDS, tagLabel, cleanTags } from "../engine/social.js";
 import { modeName } from "./mode-names.js";
 import { setupNote, testKey, setupOfRun } from "../engine/test-rules.js";
-import { speedUnit, speedUnitOf, speedValue, speedText, toUnit, unitValueText } from "../util/speed-unit.js";
+import { speedUnit, speedUnitOf, speedValue, speedText, toUnit, unitValueText, runWpm, runRaw } from "../util/speed-unit.js";
 import { wholeAccuracy, hasConsistency, consistencyHtml } from "../util/number-look.js";
 import { FLAG_WPM } from "../engine/limits.js";
 
@@ -83,6 +83,10 @@ export function buildRows(sessions) {
       lenLabel: len.startsWith("d:") ? `${s.duration}s` : len.startsWith("w:") ? `${words} words` : len.startsWith("q:") ? `${len.slice(2).replace("-", " ")} quote` : len.startsWith("g:") ? `${len.slice(2)} dialogue` : len.startsWith("e:") ? `${len.slice(2)} definition` : "",
       wpm: Number(s.wpm) || 0,
       raw: Number(s.raw) || 0,
+      /* The characters behind the speeds, on a run saved since release
+         241 (util/speed-unit.js runWpm). */
+      nc: Number.isFinite(Number(s.nc)) ? Number(s.nc) : null,
+      rk: Number.isFinite(Number(s.rk)) ? Number(s.rk) : null,
       acc: Number(s.acc) || 0,
       /* null: fewer than two finished words (release 241). */
       cons: hasConsistency(s.cons) ? Number(s.cons) : null,
@@ -226,7 +230,7 @@ export function toCsv(rows, unit = "wpm") {
   for (const r of rows) {
     lines.push([
       r.id, r.at, r.day, r.mode, r.lang, r.layout, r.lenLabel, r.ms || "",
-      u === "wpm" ? r.wpm : csvSpeed(r.wpm, u), u === "wpm" ? r.raw : csvSpeed(r.raw, u),
+      u === "wpm" ? r.wpm : csvSpeed(runWpm(r, u), u), u === "wpm" ? r.raw : csvSpeed(runRaw(r, u), u),
       r.acc, r.cons == null ? "" : r.cons, r.chars, r.correctChars, r.errors,
       r.cs ? r.cs[0] : "", r.cs ? r.cs[1] : "", r.cs ? r.cs[2] : "", r.cs ? r.cs[3] : "",
       r.pb ? 1 : 0, r.suspect ? 1 : 0,
@@ -431,8 +435,8 @@ export function mountHistory(root, sessions, opts = {}) {
       <td>${r.long && r.id ? `<a class="history__long" href="/long-run/?id=${encodeURIComponent(r.id)}">Endurance</a>` : htmlEscape(modeName(r.mode))}</td>
       <td>${htmlEscape(r.lang)}</td>
       <td>${htmlEscape(r.lenLabel)}</td>
-      <td class="r history__wpm">${speedValue(r.wpm, unit)}${r.suspect ? ` <span title="flagged: over ${speedText(FLAG_WPM, unit)}">⚠</span>` : ""}</td>
-      <td class="r">${speedValue(r.raw, unit)}</td>
+      <td class="r history__wpm">${speedValue(runWpm(r, unit), unit)}${r.suspect ? ` <span title="flagged: over ${speedText(FLAG_WPM, unit)}">⚠</span>` : ""}</td>
+      <td class="r">${speedValue(runRaw(r, unit), unit)}</td>
       <td class="r">${wholeAccuracy(r.acc)}%</td>
       <td class="r">${consistencyHtml(r.cons, false)}</td>
       <td class="r">${r.chars}</td>

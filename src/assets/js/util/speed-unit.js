@@ -104,6 +104,28 @@ export function speedValue(wpm, unit) {
   return u === "wph" ? group(String(n)) : String(n);
 }
 
+/* A saved run's speed, as the number to hand to speedValue in `unit`.
+   A run saved since release 241 keeps its net characters (`nc`), raw
+   characters (`rk`) and time (`ms`), so a unit other than wpm is
+   worked out from those exactly, as the card does; wpm keeps the
+   record's tenth, so history and the card agree. A run from before
+   has only the tenth, and uses it. */
+function exactFrom(chars, ms) {
+  if (chars == null || chars === "") return null;
+  const c = Number(chars), t = Number(ms);
+  return Number.isFinite(c) && c >= 0 && t > 0 ? (c / 5) / (t / 60000) : null;
+}
+export function runWpm(run, unit) {
+  if (!run) return 0;
+  const x = speedUnitOf(unit) === "wpm" ? null : exactFrom(run.nc, run.ms);
+  return x == null ? Number(run.wpm) || 0 : x;
+}
+export function runRaw(run, unit) {
+  if (!run) return 0;
+  const x = speedUnitOf(unit) === "wpm" ? null : exactFrom(run.rk, run.ms);
+  return x == null ? Number(run.raw) || 0 : x;
+}
+
 /* The number and its unit: "54 wpm", "4.5 cps", "3,258 wph". */
 export const speedText = (wpm, unit) => `${speedValue(wpm, unit)} ${speedUnitOf(unit)}`;
 
