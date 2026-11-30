@@ -1,33 +1,44 @@
 /* Dictionary mode (release 90, plans/boards.md, "Release 90, Webster's
-   words and Dictionary mode"): one entry of Webster's Revised Unabridged
-   Dictionary (1913) a test, its headword, part of speech and first
-   definition in living use, typed as one line:
+   words and Dictionary mode"): one sense of Webster's Revised Unabridged
+   Dictionary (1913) a test, its headword, part of speech, the sense's
+   number when the entry has more than one, and the definition, typed as
+   one line:
 
-     lucid (adj.): Shining; bright; resplendent.
+     lucid (adj.) 1: Shining; bright; resplendent.
+     emulate (v.): To strive to equal or to excel in qualities or actions.
 
-   scripts/import-webster.mjs writes the entries in DICTIONARY_SHARDS
-   files, /data/dictionary/<n>.json, each an array of entries, an entry
-   in file dictionaryShardOf(id). A test reads one file and types one
-   entry of the chosen length from it, so the page never fetches them
-   all.
+   Since release 236 (the owner, November 30, 2026) the mode holds every
+   sense of the source, names, phrases and old senses among them, but
+   what the word filter holds back, cross-references, and senses a key
+   cannot type (scripts/import-webster.mjs, buildFull).
 
-   An entry: { id ("lucid", "bear-2"), w (the headword), p (its part of
-   speech: n., adj., v., adv., prep., conj., interj., pron.), d (the
-   definition), f (the dictionary's field label, "Bot.", when it gives
-   one) }.
+   scripts/import-webster.mjs writes the senses in DICTIONARY_SHARDS
+   files, /data/dictionary/<n>.json, each an array, a sense in file
+   dictionaryShardOf(id). A test reads one file and types one sense of
+   the chosen length from it, so the page never fetches them all.
+
+   A sense: { id ("lucid", "bear-2", "bear-2-s3"), w (the headword), p
+   (its part of speech: n., adj., v., adv., prep., conj., interj.,
+   pron., or what the source prints, "imp.", or none), n (its number,
+   when its entry has more than one), d (the definition, the source's
+   labels at its end, "[Obs.]"), t (1 for the senses the mode held
+   before release 236, which today's word is drawn from) }.
 
    The lengths are by the characters of the line typed: short under 60,
-   medium under 110, long up to DICTIONARY_MAX. The early script on the
-   practice page (partials/practice/typing-shell.njk) holds hand copies
-   of the shard function, the line and the lengths: change them
-   together. Used by the import too, so it imports nothing of the
-   browser's. */
+   medium under 110, long the rest. A test drawn at random leaves out a
+   line with a word over DICTIONARY_WORD_MAX characters, which a 320 px
+   phone's line cannot hold at the widest text settings; Type on the
+   dictionary's page still opens it. The early script on the practice
+   page (partials/practice/typing-shell.njk, early-data.njk) holds hand
+   copies of the shard function, the line, the lengths and the draw:
+   change them together. Used by the import too, so it imports nothing
+   of the browser's. */
 
-export const DICTIONARY_SHARDS = 64;
+export const DICTIONARY_SHARDS = 256;
 export const DICTIONARY_LENGTHS = ["short", "medium", "long"];
 export const DICTIONARY_CHOICES = ["short", "medium", "long", "any"];
-export const DICTIONARY_MAX = 260;
-const CUTS = { short: 60, medium: 110, long: DICTIONARY_MAX + 1 };
+export const DICTIONARY_WORD_MAX = 14;
+const CUTS = { short: 60, medium: 110 };
 export const DICTIONARY_CREDIT = "Webster’s Revised Unabridged Dictionary (1913)";
 
 export function dictionaryShardOf(id) {
@@ -39,7 +50,7 @@ export function dictionaryShardOf(id) {
 
 /* The line a test types. */
 export function dictionaryLine(item) {
-  return item ? `${item.w} (${item.p}): ${item.d}` : "";
+  return item ? `${item.w}${item.p ? ` (${item.p})` : ""}${item.n ? ` ${item.n}` : ""}: ${item.d}` : "";
 }
 export function dictionaryBucket(item) {
   const n = dictionaryLine(item).length;
@@ -47,8 +58,12 @@ export function dictionaryBucket(item) {
   if (n < CUTS.medium) return "medium";
   return "long";
 }
+/* Whether a test drawn at random may type it. */
+export function dictionaryDrawable(item) {
+  return !!(item && item.w && item.d) && !dictionaryLine(item).split(" ").some((w) => [...w].length > DICTIONARY_WORD_MAX);
+}
 export function inDictionaryBand(item, choice) {
-  if (!item || !item.w || !item.d) return false;
+  if (!dictionaryDrawable(item)) return false;
   if (!DICTIONARY_LENGTHS.includes(choice)) return true;
   return dictionaryBucket(item) === choice;
 }
@@ -151,12 +166,20 @@ export async function dictionaryById(id) {
   } catch { return null; }
 }
 
-/* Today's word: the entry the day's hash picks. */
+/* Today's word: the entry the day's hash picks, among its file's
+   senses marked t, the ones the mode held before release 236. Those
+   passed the modern check (a headword printed in lower case in at least
+   ten Standard Ebooks editions, with a part of speech the test names
+   and a sense in living use), so today's word stays a sensible modern
+   word while a test may draw any sense. */
+export function todaysPick(items, h) {
+  const pool = (Array.isArray(items) ? items : []).filter((x) => x && x.t);
+  return pool.length ? pool[Math.floor(h / DICTIONARY_SHARDS) % pool.length] : null;
+}
 export async function wordOfTheDay(now = Date.now()) {
   const h = wordOfDayHash(dayOf(now));
   try {
-    const items = (await loadShard(h % DICTIONARY_SHARDS)) || [];
-    return items.length ? items[Math.floor(h / DICTIONARY_SHARDS) % items.length] : null;
+    return todaysPick(await loadShard(h % DICTIONARY_SHARDS), h);
   } catch { return null; }
 }
 

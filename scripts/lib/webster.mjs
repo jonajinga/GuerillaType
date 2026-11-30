@@ -102,7 +102,7 @@ function fieldsIn(s) {
    `text` is a sense's words as the source prints them, lines joined by
    spaces, up to its quotations; `tags` are its bracketed labels
    ("Obs.", "R."). */
-export function entries(text) {
+export function entries(text, opts = {}) {
   const lines = body(text).split("\n");
   const out = [];
   const starts = [];
@@ -117,16 +117,29 @@ export function entries(text) {
     const i = starts[k];
     const stop = k + 1 < starts.length ? starts[k + 1] : lines.length;
     const block = lines.slice(i + 1, stop);
-    out.push(readEntry(lines[i], block, i + 1));
+    out.push(readEntry(lines[i], block, i + 1, opts));
   }
   return out;
 }
 
-function readEntry(headLine, block, line) {
+/* With `opts.full` (release 236, the whole dictionary on the site), two
+   layouts the plain reading passes over are read as senses too: lettered
+   senses that follow the header with no blank line between ("Storm"cock`,
+   n. (Zoöl.)" then "(a) The missel thrush."), and lettered senses that
+   share one block. The word lists read the plain way, so they stay as
+   they are. */
+const LETTER_LINE = /^\s*\([a-z]\)\s/;
+/* The words a part of speech is made of, as the source abbreviates
+   them; anything else after the comma is the etymology's. */
+const RAW_POS = new Set("n. a. v. t. i. adv. prep. conj. interj. pron. p. pr. imp. pret. pl. sing. obs. superl. compar. pref. suff. def. art. neut. masc. fem. vb. contr. inf. impers. num.".split(" "));
+function readEntry(headLine, block, line, opts = {}) {
   const heads = headLine.split(/;\s*/).map((h) => h.trim()).filter(Boolean);
   let h = 0;
   const header = [];
-  while (h < block.length && block[h].trim() !== "") header.push(block[h++]);
+  while (h < block.length && block[h].trim() !== "") {
+    if (opts.full && header.length && (LETTER_LINE.test(block[h]) || /^(?:Defn:|\d+\.\s)/.test(block[h]))) break;
+    header.push(block[h++]);
+  }
   const headerText = header.join("\n");
   const plain = dropEtym(headerText).replace(/\[[^\]]*\]/g, " ");
   /* The part of speech: the first abbreviation after the pronounced
@@ -134,6 +147,11 @@ function readEntry(headLine, block, line) {
   const comma = plain.indexOf(",");
   const pm = comma >= 0 ? POS_RE.exec(plain.slice(comma).replace(/\n/g, " ")) : null;
   const pos = pm ? posKey(pm[1]) : "";
+  /* The part of speech as the source prints it, whatever it is ("pret.",
+     "p. p.", "prefix."), for an entry whose part of speech the test does
+     not name (release 236). */
+  const rm = comma >= 0 ? /^,\s*([a-z]{1,8}\.(?:\s+(?:&\s+)?[a-z]{1,8}\.)*)(?![\p{L}])/u.exec(plain.slice(comma).replace(/\n/g, " ")) : null;
+  const posRaw = rm && rm[1].split(/\s+/).every((t) => t === "&" || RAW_POS.has(t)) ? rm[1].replace(/\s+/g, " ").trim() : "";
   const hf = fieldsIn(plain);
   const field = hf.length ? hf[hf.length - 1] : "";
 
@@ -142,7 +160,8 @@ function readEntry(headLine, block, line) {
   let cur = [];
   for (let j = h; j < block.length; j++) {
     if (block[j].trim() === "") { if (cur.length) blocks.push(cur); cur = []; }
-    else cur.push(block[j]);
+    else if (opts.full && cur.length && LETTER_LINE.test(block[j]) && LETTER_LINE.test(cur[0])) { blocks.push(cur); cur = [block[j].trim()]; }
+    else cur.push(opts.full && !cur.length ? block[j].replace(/^\s+(?=\([a-z]\)\s)/, "") : block[j]);
   }
   if (cur.length) blocks.push(cur);
 
@@ -185,6 +204,7 @@ function readEntry(headLine, block, line) {
     line,
     header: headerText,
     pos,
+    posRaw,
     field,
     senses: senses.map((s) => ({ n: s.n, field: s.field, ...senseText(s.lines) })),
   };

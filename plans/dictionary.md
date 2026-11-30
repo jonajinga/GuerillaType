@@ -4,6 +4,8 @@ The owner's idea of November 29, 2026: the Dictionary link in the Library menu o
 
 ## What there is
 
+Since release 236 (below), the whole dictionary. Before it:
+
 - 30,780 entries of Webster's Revised Unabridged Dictionary (1913), 3.8 MB, in 64 files under /data/dictionary/ split by a hash of the id (engine/dictionary.js), which suits a random test and not reading in order.
 - By first letter: S 3,806, C 3,076, P 2,497, B 1,949 down to Y 88 and Z 24. No entry starts with X.
 - Typed entries are already kept in the profile (corpusProgress.dictionary; two achievements count them). Quotes already have favorites (engine/quotes.js), the pattern to follow.
@@ -21,6 +23,19 @@ The owner's idea of November 29, 2026: the Dictionary link in the Library menu o
 9. **Only the entries Dictionary mode already uses** are listed, so nothing shows that the test leaves out.
 10. **Quiet**: plain rows (plans/quiet.md); the page's first calm ceilings are written at its merge.
 11. Favorites follow the profile through sync, as the quotes' do, and work in both builds.
+
+## Release 236: the whole dictionary (done)
+
+The owner, November 30, 2026: "I want every definition from the webster dictionary we are using to be on the site unless it is on the word filter list or a cross reference. All other terms should be on our website, i want to reflect the dictionary as full as possible in a common sense way and this seems to be the right way." And the same day: "you can leave out the greek letters and special print marks too".
+
+- **What is kept**: every headword and every sense of the source, names, phrases, old senses (with their label, "[Obs.]"), and entries with no part of speech the test names (the source's own, "imp.", or none): 148,314 senses under 105,402 entries (91,208 headwords), from 113,298 entries read (scripts/import-webster.mjs, buildFull; the counts and reasons are in notes/data/webster-report.json, `dictionary` and `leftOut`).
+- **What is left out**: the word filter (129 headwords, 615 senses), cross-references (6,198), senses with Greek or another character no key types (1,514), print marks of the transcription (558), text the transcription broke (830), and the three entries of the skip list whose text it broke (devil, gulf, intercourse). HOLD_TERMS and the rest of the skip list held back nothing more, by the owner's word of November 30, 2026: "None of those words concern me, add them all except the ones where the definition is broken in the file." HOLD_TERMS and LIST_STEMS still keep words out of the word lists.
+- **Typing**: a sense a test, "bear (v.) 2: To support and remove or carry; to convey." A test at random leaves out a line with a word over 14 letters (4,997 lines), which a 320 px phone cannot hold at the widest text settings; Type on the page still opens it. Today's word is drawn only from the 30,780 entries of before (t), which passed the modern check.
+- **Ids**: the 30,780 ids of before stay on the senses they named (scripts/lib/webster-legacy.json); a new sense is its entry's id and "-s" with its place in the source's entry ("abode-2-s1"); a headword that is not one word of letters is its letters and digits joined by hyphens ("air-engine").
+- **Files**: 256 hash shards for the test (62 to 77 KB each, 17.7 MB in all), and the A to Z page's pages of whole entries up to 32 KB (505 files) with one small file per letter of each page's first key (26), about 787 files where there were about 704.
+- **The page**: an entry is its headword and part of speech over its senses, numbered when there are more than one, each sense a row with its own check, star and Type. Show more and Show earlier entries load a page at a time.
+- **The word lists stay as they were**: the library's editions have grown since 17 November 2026, so the modern check would now give other lists; the import writes them only with --lists.
+- **Open for the owner**: whether a line with a word over 14 letters may be drawn at random.
 
 ## Origins: Brewer's Dictionary of Phrase and Fable (1898)
 

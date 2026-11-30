@@ -61,7 +61,8 @@ export function websterHeads(text) {
 export function buildChainWords() {
   const heads = websterHeads(readFileSync(WEBSTER, "utf8"));
   for (const f of readdirSync(DICT).filter((x) => /^\d+\.json$/.test(x))) {
-    for (const e of JSON.parse(readFileSync(join(DICT, f), "utf8"))) if (e && typeof e.w === "string") heads.push(e.w);
+    /* Only the entries the mode held before release 236 (t: 1): since then it holds every sense, names and phrases among them. */
+    for (const e of JSON.parse(readFileSync(join(DICT, f), "utf8"))) if (e && e.t && typeof e.w === "string") heads.push(e.w);
   }
   const fields = readdirSync(WORDS).filter((f) => /^en-field-[a-z]+\.json$/.test(f)).map((f) => f.replace(/\.json$/, "")).sort();
   for (const id of [...LISTS, ...fields]) {

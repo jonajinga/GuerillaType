@@ -1139,13 +1139,20 @@
           var xsel = set.dictionary;
           window.__ttWait = get("/data/dictionary/" + xp.shard + ".json").then(function (all) {
             var it = null;
-            var xline = function (x) { return x.w + " (" + x.p + "): " + x.d; };
+            var xline = function (x) { return x.w + (x.p ? " (" + x.p + ")" : "") + (x.n ? " " + x.n : "") + ": " + x.d; };
             var xband = function (x) { var n = xline(x).length; return n < 60 ? "short" : n < 110 ? "medium" : "long"; };
-            if (xp.id && xp.id.charAt(0) === "#") it = all.length ? all[Number(xp.id.slice(1)) % all.length] : null;
+            /* dictionaryDrawable: no word over 14 characters. */
+            var xdraw = function (x) { return x && x.w && x.d && !xline(x).split(" ").some(function (w) { return Array.from(w).length > 14; }); };
+            if (xp.id && xp.id.charAt(0) === "#") {
+              /* todaysPick: among the senses marked t. */
+              var tp = [];
+              for (var ti = 0; ti < all.length; ti++) if (all[ti] && all[ti].t) tp.push(all[ti]);
+              it = tp.length ? tp[Number(xp.id.slice(1)) % tp.length] : null;
+            }
             else if (xp.id) it = byId(all, xp.id);
             else {
               var pool = [];
-              for (var i = 0; i < all.length; i++) if (all[i] && all[i].d && (xsel === "any" || xband(all[i]) === xsel)) pool.push(all[i]);
+              for (var i = 0; i < all.length; i++) if (xdraw(all[i]) && (xsel === "any" || xband(all[i]) === xsel)) pool.push(all[i]);
               it = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
             }
             if (!it || !it.d) return;

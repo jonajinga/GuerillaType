@@ -118,7 +118,7 @@
          the entry's own (?wid=), today's word, a missed word that is due
          (tt:dictionary-review), or one at random, which typing-shell.njk
          then picks from (window.__ttDictPick). */
-      var XS = 64, wid = q.get("wid"), xsel = (q.has("mode") ? q.get("dictionary") : saved.xl) || "medium", xn, xid = "", xrev = false;
+      var XS = 256, wid = q.get("wid"), xsel = (q.has("mode") ? q.get("dictionary") : saved.xl) || "medium", xn, xid = "", xrev = false;
       var xshard = function (s) { var h = 2166136261; for (var k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 16777619); } return (h >>> 0) % XS; };
       if (!/^(short|medium|long|any|today)$/.test(xsel)) xsel = "medium";
       if (wid) { xid = wid; xn = xshard(wid); }

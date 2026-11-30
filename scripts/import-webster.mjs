@@ -114,7 +114,7 @@ import { entries, posName, isOldSense, isCrossRef, tidyDefinition, body } from "
 import { isBlocked, blockedIn } from "../src/assets/js/engine/wordfilter.js";
 import { listFile, EVERY_WORD } from "../lib/word-sources.js";
 import { plainKey, baseLetter } from "../src/assets/js/engine/plain-keys.js";
-import { DICTIONARY_SHARDS, dictionaryShardOf, dictionaryLine } from "../src/assets/js/engine/dictionary.js";
+import { DICTIONARY_SHARDS, dictionaryShardOf, dictionaryLine, dictionaryBucket, dictionaryDrawable } from "../src/assets/js/engine/dictionary.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(ROOT);
@@ -342,7 +342,162 @@ function cleanReason(def, line) {
   return "";
 }
 
-export function buildAll() {
+/* -- the whole dictionary (release 236) ---------------------------------
+
+   The owner, November 30, 2026: "I want every definition from the webster
+   dictionary we are using to be on the site unless it is on the word
+   filter list or a cross reference." And the same day: "you can leave out
+   the greek letters and special print marks too". So every headword and
+   every sense of the source is kept, names, phrases, old senses and
+   entries with no part of speech the test names among them, except:
+     - a headword the word filter blocks, and a sense whose definition it
+       blocks (the same test as before: blockedIn);
+     - a sense that is only a cross-reference (isCrossRef), and a sense
+       that is only "of Abide." under a past-tense or participle label
+       ("A*bode", pret."), which says the same;
+     - a sense with a character no key types (Greek, "‖", "½"), a print
+       mark of the transcription (* " ` # [ ] { } and the like), or a
+       place the transcription broke where it dropped Greek;
+     - every sense of an entry on the skip list (SKIP_FILE), which since
+       release 236 holds only the three entries whose text the
+       transcription broke (devil, gulf, intercourse). The owner chose on
+       November 30, 2026 to put on the site every sense HOLD_TERMS and the
+       rest of the skip list held back: "None of those words concern me,
+       add them all except the ones where the definition is broken in
+       the file." HOLD_TERMS and LIST_STEMS still keep words out of the
+       word lists, which have their own rules.
+   Each sense is its own passage, "bear (v.) 2: To support; to sustain."
+   A sense keeps the source's labels ("[Obs.]") at its end.
+
+   Ids. An entry Dictionary mode had before release 236 keeps its id, on
+   the same sense it named, so typed marks and favorites stay true. Every
+   other sense of an entry is the entry's id and "-s" and the sense's
+   place in the source's entry ("bear-s2"); the first kept sense of an
+   entry that had no id before takes the entry's id. A headword that is
+   not one word of letters ("A 1", "air engine") has an id of its letters
+   and digits joined by hyphens ("air-engine"), made unique. */
+const FULL_MARKS = /[*`"#[\]{}<>|_\\@~^=+]/;
+const FULL_BROKEN = /\(\s*[),;.]|\(\s*$|\s[,;:]\s|\bEtym\b|\bDefn\b|\bAnt:|\bSyn\.|\bGr\.\s*[,;.)]|\s\(\s|\bpl\.\s*$|\p{L}- \p{L}/u;
+const INFLECTION_POS = /^(?:pret|imp|p\. ?p|p\. ?pr|vb\. ?n|pl)\b/i;
+export const SENSE_SUFFIX = "-s";
+/* The bracketed labels a sense keeps: how the word is used ("[Obs.]",
+   "[R.]", "[Colloq.]", "[Written also ...]"), not a note on its origin
+   ("[L., literally, ...]"). */
+const LABEL_TAG = /^(?:Obs|R|Archaic|Obsolescent|Colloq|Poetic|Prov|Scot|Local|Dial|Slang|Cant|Low|Vulgar|Written|Eng|U\. ?S|Ir|Sometimes|Also|Often|Usually|Formerly|Rare|Humorous|Ludicrous|Jocose|Contemptuous|Familiar|Old)\b/i;
+const slugOf = (h) => h.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/æ/gi, "ae").replace(/œ/gi, "oe").toLowerCase()
+  .replace(/['’.]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+function fullReason(def, line) {
+  if (!typeable(line)) return "untypeable";
+  if (FULL_MARKS.test(def)) return "print marks";
+  const opens = (def.match(/\(/g) || []).length, closes = (def.match(/\)/g) || []).length;
+  /* Nothing left but marks (".", ", One who ..."): the transcription lost the words, or their start. */
+  if (opens !== closes || FULL_BROKEN.test(def) || !/^[\p{L}\d(]/u.test(def) || !/\p{L}{2}/u.test(def)) return "broken";
+  return "";
+}
+
+/* The ids Dictionary mode held before release 236, each with the place
+   of the sense it named among its entry's senses (the full reading),
+   written once from the files of release 224 (src/data/dictionary/*.json
+   at 5ad781fff): they stay, on the same senses, so typed marks and
+   favorites stay true, and they are the words today's word is drawn
+   from. */
+export const LEGACY_FILE = "scripts/lib/webster-legacy.json";
+export function readLegacy() {
+  const j = readJson(LEGACY_FILE, null);
+  if (!j || !j.ids) throw new Error(`${LEGACY_FILE} is missing`);
+  return new Map(Object.entries(j.ids));
+}
+
+export function buildFull(text, ctx) {
+  const { legacy, skip, modern, capitals } = ctx;
+  const all = entries(text, { full: true });
+  const plainAll = ctx.all;
+  if (all.length !== plainAll.length) throw new Error(`the full reading found ${all.length} entries, the plain one ${plainAll.length}`);
+  /* The case a headword is written in: the source prints every headword
+     in capitals, so a word the editions print with a capital more often
+     than twice as often as without one is a name ("Abaddon"). */
+  const caseOf = (h) => h.replace(/\p{L}+/gu, (w) => {
+    const lo = modern.get(w) || 0, up = capitals.get(w) || 0;
+    return up > 0 && up > lo * 2 ? w[0].toUpperCase() + w.slice(1) : w;
+  });
+  const ids = new Set();
+  const why = {};
+  const note = (k, n = 1) => { why[k] = (why[k] || 0) + n; };
+  const held = { filter: [], skip: [] };
+  const groups = [];
+  const lost = [];
+  let headsSeen = 0;
+  /* First the ids the plain reading gave (ctx.all[i].id), for every entry
+     whose headword is one word of letters; then the others. */
+  const pending = [];
+  for (let i = 0; i < all.length; i++) {
+    const e = all[i], pe = plainAll[i];
+    if (plainHead(e.head) !== pe.word) throw new Error(`entry ${i} reads ${e.head} and ${pe.word}`);
+    e.word = pe.word;
+    if (HEAD_OK.test(pe.word)) { e.id = pe.id; ids.add(e.id); }
+    else pending.push(e);
+  }
+  for (const e of pending) {
+    const base = slugOf(e.word) || "entry";
+    let id = base, k = 1;
+    while (ids.has(id)) id = `${base}-${++k}`;
+    e.id = id;
+    ids.add(id);
+  }
+  for (const e of all) if (/-s\d+$/.test(e.id)) throw new Error(`the entry id ${e.id} looks like a sense's`);
+  for (const e of all) {
+    headsSeen++;
+    /* The sense this id named before release 236 (LEGACY_FILE), by its
+       place among the entry's senses. */
+    const was = legacy.get(e.id) || 0;
+    const w = was ? e.word : caseOf(e.word);
+    if (blockedIn(e.word).length) { held.filter.push({ id: e.id, words: blockedIn(e.word) }); note("headword on the word filter"); continue; }
+    if (skip.has(e.id)) { held.skip.push(e.id); note("entry broken in the file (skip list)"); continue; }
+    if (!e.senses.length) { note("no sense the reader finds"); continue; }
+    const p = posName(e.pos) || posName(e.posRaw) || e.posRaw || "";
+    const inflection = !posName(e.pos) && INFLECTION_POS.test(e.posRaw || "");
+    const out = [];
+    e.senses.forEach((s, i) => {
+      if (!s.text) { note("sense empty"); return; }
+      if (isCrossRef(s.text) || isCrossRef(tidyDefinition(s.text).replace(/^\([a-z]\)\s+/, "")) || (inflection && /^of\s/i.test(s.text)) || /^(?:imp|pret|p\. ?p|p\. ?pr)\.(?:\s|$)/i.test(s.text)) { note("cross-reference"); return; }
+      /* A lettered sense read as its own ("(a) A strap ...") types without its letter. */
+      const def0 = tidyDefinition(s.text).replace(/^\([a-z]\)\s+/, "");
+      /* The labels as the source prints them, "[Obs.]", "[R.]"; a note
+         a key cannot type ("[Written also tædium.]") is left off. */
+      const tags = s.tags.filter((t) => LABEL_TAG.test(t) && typeable(t) && !FULL_MARKS.test(t) && !blockedIn(t).length);
+      const d = tags.length ? `${def0} ${tags.map((t) => `[${t}]`).join(" ")}` : def0;
+      const line = `${w}${p ? ` (${p})` : ""}: ${d}`;
+      const bad = fullReason(def0, line);
+      if (bad) { note(`definition ${bad}`); return; }
+      const blocked = [...new Set(blockedIn(def0))];
+      if (blocked.length) { held.filter.push({ id: `${e.id}${SENSE_SUFFIX}${i + 1}`, words: blocked }); note("definition on the word filter"); return; }
+      out.push({ i: i + 1, d, def0 });
+    });
+    if (!out.length) continue;
+    /* The entry's own id: the sense it named before, or the first kept. */
+    let anchor = 0;
+    if (was) {
+      anchor = out.findIndex((x) => x.i === was);
+      if (anchor < 0) { lost.push(e.id); anchor = 0; }
+    }
+    /* Today's word is drawn only from the senses Dictionary mode held
+       before release 236 (t: 1): a headword written in lower case in at
+       least MODE_MIN_BOOKS editions (the modern check), with a part of
+       speech the test names and a sense in living use, so the word of
+       the day stays a sensible modern word while a test may draw any
+       sense. */
+    const senses = out.map((x, k) => {
+      const id = k === anchor ? e.id : `${e.id}${SENSE_SUFFIX}${x.i}`;
+      return { id, d: x.d, ...(k === anchor && was && !lost.includes(e.id) ? { t: 1 } : {}) };
+    });
+    for (const s of senses) { if (s.id !== e.id) { if (ids.has(s.id)) throw new Error(`the id ${s.id} is taken twice`); ids.add(s.id); } }
+    groups.push({ e: e.id, w, p, senses });
+  }
+  return { groups, why, held, lost, entriesRead: all.length, headsSeen };
+}
+
+export function buildAll({ lists: ctxLists = false } = {}) {
   if (!fs.existsSync(SOURCE_FILE)) throw new Error(`${SOURCE_FILE} is missing: run node scripts/import-webster.mjs --fetch`);
   const buf = fs.readFileSync(SOURCE_FILE);
   const hash = sha256(buf);
@@ -397,6 +552,12 @@ export function buildAll() {
     if (s.field) item.f = s.field;
     kept.push(item);
   }
+
+  /* The whole dictionary (release 236): Dictionary mode's senses and the
+     A to Z page's entries. `kept`, above, is what the mode held before:
+     its ids stay, and its entries are the words today's word is drawn
+     from. The word lists below read the plain reading, as before. */
+  const full = buildFull(text, { all, legacy: readLegacy(), skip, modern, capitals });
 
   /* The word lists. */
   const holdWords = new Set(HOLD_TERMS);
@@ -506,28 +667,58 @@ export function buildAll() {
     listCheck[id] = { words: words.length, notInDictionary: missing.length, list: missing };
   }
 
-  /* The shards. */
+  /* The shards: every sense of the whole dictionary (buildFull), in the
+     file its id hashes to. */
   const shards = Array.from({ length: DICTIONARY_SHARDS }, () => []);
-  for (const it of kept) shards[dictionaryShardOf(it.id)].push(it);
+  const senses = [];
+  for (const g of full.groups) {
+    g.senses.forEach((x, k) => {
+      const it = { id: x.id, w: g.w, ...(g.p ? { p: g.p } : {}), ...(g.senses.length > 1 ? { n: k + 1 } : {}), d: x.d, ...(x.t ? { t: 1 } : {}) };
+      senses.push(it);
+      shards[dictionaryShardOf(it.id)].push(it);
+    });
+  }
+  const buckets = { short: 0, medium: 0, long: 0 };
+  for (const it of senses) buckets[dictionaryBucket(it)]++;
 
+  /* The word lists are written only with --lists (release 236): the
+     library's Standard Ebooks editions have grown since 17 November 2026,
+     so the modern check would now give other lists, and lessons and tests
+     rely on the lists as they are. The report keeps their counts as the
+     files hold them. */
+  const was = readJson(REPORT, {});
+  const frozen = !ctxLists;
   const report = {
     source: { file: SOURCE_FILE, url: SOURCE_URL, page: SOURCE_PAGE, sha256: hash, bytes: buf.length },
     modernCheck: { standardEbooks: books, minBooks: MODERN_MIN_BOOKS, britishSpellings: british.size },
     entriesRead: all.length,
-    headwords: headSet.size,
-    kept: kept.length,
-    heldBackByFilter: held.filter.length,
-    heldBackByTerms: held.terms.length,
-    skipListed: held.skip.length,
+    headwords: new Set(all.map((e) => e.word)).size,
+    /* Dictionary mode and the A to Z page since release 236. */
+    dictionary: {
+      rule: "every headword and every sense of the source, but what the word filter holds back, cross-references, and senses a key cannot type or the transcription broke (the skip list's three entries among them)",
+      entries: full.groups.length,
+      headwords: new Set(full.groups.map((g) => g.w.toLowerCase())).size,
+      senses: senses.length,
+      today: senses.filter((x) => x.t).length,
+      lengths: buckets,
+      drawable: senses.filter((x) => dictionaryDrawable(x)).length,
+      shards: DICTIONARY_SHARDS,
+      bytes: shards.reduce((n, items) => n + Buffer.byteLength(shardJson(items)), 0),
+    },
+    /* What the mode held before release 236 (LEGACY_FILE), and what the
+       same rule gives today. */
+    before236: { kept: readLegacy().size, sameRuleNow: kept.length, leftOut: Object.fromEntries(Object.entries(why).sort((a, b) => b[1] - a[1])) },
+    heldBackByFilter: full.held.filter.length,
+    skipListed: full.held.skip.length,
     skipList: skip.size,
-    leftOut: Object.fromEntries(Object.entries(why).sort((a, b) => b[1] - a[1])),
-    lists: Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, v.length])),
-    every,
-    fieldCounts: Object.fromEntries(Object.entries(fieldCounts).sort((a, b) => b[1] - a[1]).slice(0, 40)),
-    heldBack: held,
-    listCheck,
+    leftOut: Object.fromEntries(Object.entries(full.why).sort((a, b) => b[1] - a[1])),
+    lists: frozen && was.lists ? was.lists : Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, v.length])),
+    every: frozen && was.every ? was.every : every,
+    fieldCounts: frozen && was.fieldCounts ? was.fieldCounts : Object.fromEntries(Object.entries(fieldCounts).sort((a, b) => b[1] - a[1]).slice(0, 40)),
+    heldBack: full.held,
+    listCheck: frozen && was.listCheck ? was.listCheck : listCheck,
   };
-  return { kept, shards, lists, report };
+  return { kept, full, senses, shards, lists, report, writeLists: !frozen };
 }
 
 /* -- writing ------------------------------------------------------------ */
@@ -540,7 +731,7 @@ const listJson = (words, id) => JSON.stringify(id === EVERY_ID ? listFile(words,
 export function files(res) {
   const out = new Map();
   res.shards.forEach((items, n) => out.set(path.join(OUT_DIR, `${n}.json`), shardJson(items)));
-  for (const [id, words] of Object.entries(res.lists)) out.set(path.join(WORDS_DIR, `${id}.json`), listJson(words, id));
+  if (res.writeLists) for (const [id, words] of Object.entries(res.lists)) out.set(path.join(WORDS_DIR, `${id}.json`), listJson(words, id));
   out.set(REPORT, JSON.stringify(res.report, null, 1) + "\n");
   return out;
 }
@@ -548,7 +739,7 @@ export function files(res) {
 async function main() {
   const args = process.argv.slice(2);
   if (args.includes("--fetch")) { await fetchSource(); return; }
-  const res = buildAll();
+  const res = buildAll({ lists: args.includes("--lists") });
   const out = files(res);
   if (args.includes("--check")) {
     const wrong = [...out].filter(([p, s]) => !fs.existsSync(p) || fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n") !== s).map(([p]) => p);
@@ -561,7 +752,8 @@ async function main() {
   fs.mkdirSync(path.dirname(REPORT), { recursive: true });
   for (const [p, s] of out) fs.writeFileSync(p, s);
   const r = res.report;
-  console.log(`read ${r.entriesRead.toLocaleString("en-US")} entries (${r.headwords.toLocaleString("en-US")} headwords); kept ${r.kept.toLocaleString("en-US")}; held back by the word filter ${r.heldBackByFilter}, by the terms ${r.heldBackByTerms}; skip-listed ${r.skipListed}`);
+  const D = r.dictionary, f = (n) => n.toLocaleString("en-US");
+  console.log(`read ${f(r.entriesRead)} entries (${f(r.headwords)} headwords); kept ${f(D.entries)} entries, ${f(D.headwords)} headwords, ${f(D.senses)} senses (${f(D.bytes)} bytes in ${D.shards} files); held back by the word filter ${r.heldBackByFilter}; skip-listed ${r.skipListed}${res.writeLists ? "" : "; the word lists left as they are (--lists writes them)"}`);
   console.log("left out:", r.leftOut);
   console.log("lists:", r.lists);
 }
