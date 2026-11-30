@@ -9,15 +9,18 @@
         its entry, numbered as the test types it; pages of whole entries
         up to PAGE_BYTES, none over 100 KB, no page holding two letters;
         each letter's file is its pages' first keys and counts, and
-        small; the page's HTML holds A's first page and each letter's
+        small; the page's HTML holds the first screen of A's first page
+        (whole entries, about 40 senses, batch 6a) and each letter's
         count.
 
    Browser (BASE_URL), at 1440, 390 and 320 px:
      B. The index: a column at the left on a computer, each letter with
         its count; a thin column at the right edge on a phone, which
         covers no row; X dimmed and not a link.
-     C. Paging: A's first page; the next as the reader nears the end of a
-        letter; Show more loads it from the keyboard and moves
+     C. Paging: a screen of A's first page; more of it, then the next
+        page, as the reader nears the end of a letter (a page is drawn a
+        screen at a time since batch 6a, from the file already fetched);
+        Show more loads it from the keyboard and moves
         the focus to the first new row; at a letter's end the button
         waits, so the footer can be reached; no more than one file is
         asked for at a time.
@@ -114,7 +117,11 @@ const letters = {};
   /* The minified HTML: attributes in any order, quoted or not. */
   const attrs = (tag) => Object.fromEntries([...tag.matchAll(/([\w-]+)=("[^"]*"|[^\s>]+)/g)].map((m) => [m[1], m[2].replace(/^"|"$/g, "")]));
   const rows = [...html.matchAll(/<li [^>]*>/g)].map((m) => attrs(m[0])).filter((a) => /\bdict-row\b/.test(a.class || "")).map((a) => a.id.replace(/^e-/, ""));
-  chk(JSON.stringify(rows) === JSON.stringify(a0.flatMap((g) => sensesOf(g).map((x) => x.id))), "the page's HTML holds A's first page, in order", rows.slice(0, 3).join());
+  /* A screen of it (batch 6a): whole entries until 40 senses. */
+  const a0ids = a0.flatMap((g) => sensesOf(g).map((x) => x.id));
+  let firstN = 0;
+  for (const g of a0) { if (firstN >= 40) break; firstN += sensesOf(g).length; }
+  chk(JSON.stringify(rows) === JSON.stringify(a0ids.slice(0, firstN)), "the page's HTML holds the first screen of A's first page, whole entries, in order", `${rows.length} of ${a0ids.length}: ${rows.slice(0, 3).join()}`);
   console.log(`  (the page's HTML: ${(Buffer.byteLength(html) / 1024).toFixed(0)} KB)`);
   const tags = [...html.matchAll(/<(a|span) [^>]*data-letter=[^>]*>/g)].map((m) => ({ tag: m[1], ...attrs(m[0]) }));
   const counts = Object.fromEntries(tags.filter((a) => a.tag === "a").map((a) => [a["data-letter"], [Number(a["data-count"]), Number(a["data-pages"])]]));
@@ -222,25 +229,38 @@ for (const [W, H] of SIZES) {
   // C. Paging.
   const a0 = azIds("a", 0);
   let ids = await rowsNow(p);
-  chk(ids.length === a0.length && ids[0] === firstOf("a"), "C. the page opens on A's first page", `${ids.length} of ${a0.length}`);
-  /* Scrolled by a script, as a gate or a crawler does, it stays at one page. */
+  const first = ids.length;
+  chk(first >= 40 && first < 80 && first < a0.length && JSON.stringify(ids) === JSON.stringify(a0.slice(0, first)), "C. the page opens on a screen of A's first page, in order", `${ids.length} of ${a0.length}`);
+  /* Scrolled by a script, as a gate or a crawler does, it stays as drawn. */
   await p.evaluate(() => { const a = document.getElementById("dict-after"); window.scrollTo(0, a.getBoundingClientRect().top + scrollY - innerHeight + 200); });
   await p.waitForTimeout(700);
-  chk((await rowsNow(p)).length === a0.length, "C. a page only opened and scrolled by a script loads no more");
+  chk((await rowsNow(p)).length === first, "C. a page only opened and scrolled by a script draws no more");
   await p.byHand();
   await p.evaluate(() => window.scrollBy(0, -50));
   await p.evaluate(() => window.scrollBy(0, 50));
-  await p.waitForFunction((n) => document.querySelectorAll(".dict-row").length > n, a0.length, { timeout: 10000 }).catch(() => {});
+  await p.waitForFunction((n) => document.querySelectorAll(".dict-row").length > n, first, { timeout: 10000 }).catch(() => {});
   await settle(p);
   ids = await rowsNow(p);
-  chk(ids.length > a0.length && ids[a0.length] === azIds("a", 1)[0], "C. the next page loads as the reader nears the end", ids.length);
+  chk(ids.length > first && JSON.stringify(ids.slice(0, Math.min(ids.length, a0.length))) === JSON.stringify(a0.slice(0, Math.min(ids.length, a0.length))), "C. more of the page comes, in order, as the reader nears the end", ids.length);
+  /* and on into the next page */
+  for (let k = 0; k < 40 && (await rowsNow(p)).length <= a0.length; k++) {
+    await p.byHand();
+    await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await p.waitForTimeout(250);
+  }
+  ids = await rowsNow(p);
+  chk(ids.length > a0.length && ids[a0.length] === azIds("a", 1)[0], "C. then the next page, as the reader goes on", ids.length);
   const btn = await p.evaluate(() => { const b = document.getElementById("dict-next"); const r = b.getBoundingClientRect(); return { text: b.textContent.trim(), w: r.width, h: r.height, hidden: b.closest("[hidden]") !== null }; });
   chk(btn.text === "Show more" && !btn.hidden && btn.h >= 44, "C. Show more is a real button, 44 px tall", JSON.stringify(btn));
   // Y: two pages, then Z: the button waits at Y's end, so the footer can be reached.
   await p.click('.dict-index__a[data-letter="y"]');
   await settle(p);
-  await p.byHand();
-  await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  /* Scrolled down by hand, a screen of rows at a time, to Y's end. */
+  for (let k = 0; k < 60 && (await p.evaluate(() => document.querySelectorAll(".dict-row").length)) < letters.y.count; k++) {
+    await p.byHand();
+    await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await p.waitForTimeout(250);
+  }
   await p.waitForFunction((n) => document.querySelectorAll(".dict-row").length >= n, letters.y.count, { timeout: 8000 }).catch(() => {});
   await settle(p);
   await p.waitForTimeout(800);
@@ -255,7 +275,8 @@ for (const [W, H] of SIZES) {
   await settle(p);
   const focusZ = await p.evaluate(() => ({ id: document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.id : "", after: document.getElementById("dict-after").hidden, status: document.getElementById("dict-status").textContent }));
   chk(focusZ.id === firstOf("z"), "C. Enter on Show more loads Z and moves the focus to its first entry", JSON.stringify(focusZ));
-  chk(new RegExp(`^${azIds("z", 0).length.toLocaleString("en-US")} more entries shown\\.$`).test(focusZ.status), "C. and says how many more show", focusZ.status);
+  const zn = await p.evaluate(() => document.querySelectorAll(".dict-row[data-id^='z']").length);
+  chk(zn > 0 && zn <= azIds("z", 0).length && new RegExp(`^${zn.toLocaleString("en-US")} more (entries|entry) shown\\.$`).test(focusZ.status), "C. and says how many more show", `${focusZ.status} (${zn} drawn)`);
   chk((await p.evaluate(() => window.__azMax)) === 1, "C. no more than one file is asked for at a time", await p.evaluate(() => window.__azMax));
 
   // D. The address.
@@ -336,7 +357,7 @@ for (const [W, H] of SIZES) {
   await p.selectOption("#dict-show", "todo");
   await settle(p);
   ids = await rowsNow(p);
-  chk(ids.length >= azIds("m", 3).length - 1 && !ids.includes(typedId), "F. Show Not yet leaves it out", ids.length);
+  chk(ids.length >= 40 && !ids.includes(typedId), "F. Show Not yet leaves it out", ids.length);
   await p.selectOption("#dict-show", "all");
   await settle(p);
 
@@ -372,7 +393,7 @@ for (const [W, H] of SIZES) {
     /* A long scroll of S: page after page loaded as the reader goes,
        and the longest frame in the scroll. Since release 236 a page is
        whole entries up to 32 KB, some 300 rows and about 30,000 px on a
-       phone, so the scroll goes on until a third page is in (or 200
+       phone, so the scroll goes on until a third page is in (or 400
        screens' worth), not a fixed 60 steps. */
     const frames = await p.evaluate(async () => {
       let worst = 0, last = performance.now();
@@ -380,7 +401,7 @@ for (const [W, H] of SIZES) {
       const tick = (t) => { worst = Math.max(worst, t - last); last = t; if (go) requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
       window.dispatchEvent(new WheelEvent("wheel"));
-      for (let i = 0; i < 200 && document.querySelectorAll(".dict-page").length < 3; i++) { window.scrollBy(0, 600); await new Promise((r) => setTimeout(r, 60)); }
+      for (let i = 0; i < 400 && document.querySelectorAll(".dict-page").length < 3; i++) { window.scrollBy(0, 600); await new Promise((r) => setTimeout(r, 60)); }
       for (let i = 0; i < 10; i++) { window.scrollBy(0, 600); await new Promise((r) => setTimeout(r, 60)); }
       go = false;
       return { worst: Math.round(worst), pages: document.querySelectorAll(".dict-page").length, rows: document.querySelectorAll(".dict-row").length };

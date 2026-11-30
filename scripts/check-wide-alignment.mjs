@@ -15,8 +15,9 @@
         its left and right margins agree within 2 px.
      B. The header's mark starts on the column's left edge, and the
         picture at its right ends on the column's right edge.
-     C. The announcement: its text starts on the column's left edge, and
-        its close mark ends on the column's right edge.
+     C. The announcement: its words are centered on the column (release
+        227, the owner asked for a centered announcement), and its close
+        mark ends on the column's right edge.
      D. Stats and Settings open over a page: the bar's title starts on
         the column's left edge, and its Close button ends on the
         column's right edge.
@@ -125,7 +126,11 @@ const MEASURE = () => {
   out.pic = inner ? inner.getBoundingClientRect().right : null;
   const ann = document.getElementById("announce");
   if (shown(ann)) {
-    out.annText = textLeft(ann.querySelector(".announce__text"));
+    /* the middle of the words as drawn, not of their box */
+    const rg = document.createRange();
+    rg.selectNodeContents(ann.querySelector(".announce__text"));
+    const tr = rg.getBoundingClientRect();
+    out.annText = (tr.left + tr.right) / 2;
     const x = ann.querySelector(".announce__close svg");
     out.annClose = shown(x) ? x.getBoundingClientRect().right : null;
   }
@@ -166,7 +171,7 @@ for (const w of WIDTHS) {
       chk(near(m.logo, m.col.left), `${name}: the header's mark starts on the column's left edge`, `mark ${r1(m.logo)}, column ${r1(m.col.left)}`);
       chk(near(m.pic, m.col.right), `${name}: the header's picture ends on the column's right edge`, `picture ${r1(m.pic)}, column ${r1(m.col.right)}`);
       if (m.annText !== undefined) {
-        chk(near(m.annText, m.col.left), `${name}: the announcement starts on the column's left edge`, `text ${r1(m.annText)}, column ${r1(m.col.left)}`);
+        chk(near(m.annText, (m.col.left + m.col.right) / 2), `${name}: the announcement's words are centered on the column`, `words' middle ${r1(m.annText)}, column's ${r1((m.col.left + m.col.right) / 2)}`);
         chk(near(m.annClose, m.col.right), `${name}: the announcement's close mark ends on the column's right edge`, `close ${r1(m.annClose)}, column ${r1(m.col.right)}`);
       } else if (name === "home") {
         chk(false, "home: the announcement shows for this check", "no line on 2026-11-30?");

@@ -180,6 +180,9 @@ const CSS_ORDER = [
      practice page and the games draw it. Out of global.css for its
      budget too. */
   "pages/virtual-keyboard.css",
+  /* Pinned and recent on the typing page, and You, then Pinned: out of
+     global.css for its budget (batch 6a). */
+  "pages/pins.css",
   "pages/practice.css",
   /* The reader: the reader page, and Read on the practice page. */
   "pages/reader.css",
@@ -295,11 +298,11 @@ const PAGE_BUNDLES = {
   leaderboards: ["pages/apple.css", "pages/leaderboards.css", "pages/popup.css", "pages/profile.css", "pages/list-controls.css"],
   /* A public profile (release 23 gave it a sheet of its own, with the
      list rows and covers of quotes.css for its library). */
-  profile: ["pages/apple.css", "pages/contribution-grid.css", "pages/public-profile.css", "pages/quotes.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css"],
+  profile: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/public-profile.css", "pages/quotes.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css"],
   /* Your picture (release 38): the You pages' rows, the background
      picker for its sheet, and its own tiles. */
   picture: ["pages/apple.css", "pages/profile.css", "pages/background-picker.css", "pages/picture.css"],
-  practice: ["pages/apple.css", "pages/live-aids.css", "pages/virtual-keyboard.css", "pages/practice.css", "pages/reader.css", "pages/highlights.css"],
+  practice: ["pages/apple.css", "pages/live-aids.css", "pages/virtual-keyboard.css", "pages/pins.css", "pages/practice.css", "pages/reader.css", "pages/highlights.css"],
   read: ["pages/apple.css", "pages/reader.css", "pages/highlights.css"],
   highlights: ["pages/apple.css", "pages/highlights.css"],
   /* The games share one shell and one stylesheet (notes/games-review.md). */

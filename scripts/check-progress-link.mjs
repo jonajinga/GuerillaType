@@ -407,7 +407,12 @@ console.log("\n## S. Accounts on, the service stood in by this script");
   await p.waitForFunction(() => !document.getElementById("progress-make").hidden, null, { timeout: 8000 }).catch(() => {});
   const del = svc.asked.find((a) => a.method === "DELETE");
   chk(del && del.path === `/progress/${code}` && del.body.token === kept.token && !svc.links.has(code), "Withdraw deletes the link at once, with the key", JSON.stringify(del));
-  chk(await p.evaluate(() => localStorage.getItem("tt:progress-links") === null && !document.getElementById("progress-make").hidden), "and the page offers Make a link again, with nothing kept");
+  /* Since release 249 a withdrawn link leaves a record that it is gone,
+     its code and when, with no key, until it would have ended
+     (social/progress-keys.js), so another device of the account does
+     not bring the key back. */
+  const noKey = () => p.evaluate(() => { const v = JSON.parse(localStorage.getItem("tt:progress-links") || "null"); return !v || (Object.keys(v.links || {}).length === 0 && Object.values(v.gone || {}).every((g) => g && !g.token && !g.k)); });
+  chk(await noKey() && await p.evaluate(() => !document.getElementById("progress-make").hidden), "and the page offers Make a link again, with no key kept (only the record that it is gone)");
   await t.reload({ waitUntil: "networkidle" });
   await t.waitForFunction(() => !document.getElementById("pv-ended").hidden, null, { timeout: 8000 }).catch(() => {});
   const gone = await t.evaluate(() => ({ h1: document.getElementById("pv-ended-h").textContent, why: document.getElementById("pv-ended-why").textContent, card: !document.getElementById("pv-card").hidden }));
@@ -424,7 +429,7 @@ console.log("\n## S. Accounts on, the service stood in by this script");
   chk(await t.evaluate(() => !document.getElementById("pv-ended").hidden && document.getElementById("pv-card").hidden), "a link past its end says it has ended too");
   await p.reload({ waitUntil: "networkidle" });
   await p.waitForFunction(() => !document.getElementById("progress-status").hidden, null, { timeout: 8000 }).catch(() => {});
-  chk(await p.evaluate(() => /has ended/.test(document.getElementById("progress-status").textContent) && !document.getElementById("progress-make").hidden && localStorage.getItem("tt:progress-links") === null), "and the maker's page forgets it and offers Make a link");
+  chk(await p.evaluate(() => /has ended/.test(document.getElementById("progress-status").textContent) && !document.getElementById("progress-make").hidden) && await noKey(), "and the maker's page forgets its key and offers Make a link");
   chk(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "no sideways scroll at 390 px");
   await tctx.close();
   await ctx.close();

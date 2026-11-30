@@ -605,7 +605,10 @@ html:has(.tab-sheet[open]){overflow:hidden}
    bar's fill and hairline still span the window. */
 @media (min-width:768px){
   .announce{padding:0 max(var(--frame-pad), env(safe-area-inset-right)) 0 max(var(--frame-pad), env(safe-area-inset-left))}
-  .announce__text{max-width:none;padding-left:calc(44px + var(--space-2));text-align:center}
+  /* as wide on the left as the close mark takes on the right (its 44 px
+     less the 13 px it hangs past the edge, and the gap), so the words
+     sit on the column's middle */
+  .announce__text{max-width:none;padding-left:calc(44px + var(--space-2) + (18px - 44px) / 2);text-align:center}
   .announce__close{margin-right:calc((18px - 44px) / 2)}
 }
 @media print{.announce{display:none}}

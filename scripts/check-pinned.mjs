@@ -216,7 +216,8 @@ const bar = read("src/_includes/partials/practice/shell/test-bar.njk");
   chk(bar.indexOf('id="tt-pins-wrap"') > bar.indexOf('id="tt-mode-slot"') && bar.indexOf('id="tt-pins-wrap"') < bar.indexOf('class="test-bar__actions"'), "beside Options and before Restart");
   const ui = read("src/assets/js/pins-ui.js");
   chk(/menu\.showModal\(\)/.test(ui) && /menu\.show\(\)/.test(ui) && /"\(min-width: 1024px\)"/.test(ui) && !/sheetBody/.test(ui), "a panel from 1,024 px and a sheet below; nothing moves into the test's sheet");
-  const css = read("src/assets/css/partials/components/pins.css");
+  /* the menu's rules left global.css for its budget (batch 6a) */
+  const css = read("src/assets/css/partials/pages/pins.css");
   chk(/\.pins-menu__name\{[^}]*white-space:normal;overflow-wrap:anywhere/.test(css) && !/\.pins-menu[^{]*\{[^}]*(text-overflow:ellipsis|white-space:nowrap|overflow-x:auto)/.test(css), "its names wrap, with no ellipsis and no sideways scroll");
 }
 for (const [f, what] of [["src/_includes/partials/game-shell.njk", "a game's start screen"], ["src/leaderboards.njk", "a leaderboard"], ["src/_includes/partials/list-controls.njk", "a list's Filters"]]) {
@@ -445,18 +446,27 @@ if (B) {
     await m.goto(B + TEST, { waitUntil: "load" });
     await m.waitForSelector(".tt-char", { timeout: 15000 });
     await storeDefault(m);
-    await m.click("#tt-pins-btn");
+    /* Under 400 px the header has no room for the button (it cut the
+       mode's name short, batch 6a): the menu opens from a row of the
+       test's sheet, Pinned and recent. */
+    chk(await m.evaluate(() => document.getElementById("tt-pins-btn").getClientRects().length === 0), "at 390 px the header holds no Pinned and recent button");
+    await m.click("#tt-mode-summary");
+    await m.waitForSelector("#tt-mode-sheet[open]", { timeout: 5000 });
+    const openRow = await m.evaluate(() => { const r = document.getElementById("tt-pinned-open"); const b = r && r.getBoundingClientRect(); return r ? { shown: r.getClientRects().length > 0, text: r.textContent.trim(), h: Math.round(b.height), popup: r.getAttribute("aria-haspopup") } : null; });
+    chk(openRow && openRow.shown && openRow.text === "Pinned and recent" && openRow.h >= 44 && openRow.popup === "dialog", "the test's sheet has a Pinned and recent row, 44 px, saying it opens a dialog", JSON.stringify(openRow));
+    await m.click("#tt-pinned-open");
     await m.waitForFunction(() => document.getElementById("tt-pins-menu").open, null, { timeout: 5000 });
     await m.waitForTimeout(400);
+    chk(await m.evaluate(() => !document.getElementById("tt-mode-sheet").open), "and the test's sheet closes as the menu opens");
     const sheetM = await m.evaluate(() => { const d = document.getElementById("tt-pins-menu"); const r = d.getBoundingClientRect(); return { modal: d.matches(":modal"), left: Math.round(r.left), width: Math.round(r.width), bottom: Math.round(r.bottom), vw: innerWidth, vh: innerHeight, focus: d.contains(document.activeElement), close: Math.round(document.getElementById("tt-pins-close").getBoundingClientRect().height) }; });
     chk(sheetM.modal && sheetM.left === 0 && sheetM.width === sheetM.vw && Math.abs(sheetM.bottom - sheetM.vh) <= 1 && sheetM.focus && sheetM.close >= 44, "the menu is a sheet of its own, the full width, with focus inside and a 44 px Close", JSON.stringify(sheetM));
     await m.click("#tt-pin");
     await m.keyboard.press("Escape");
     await m.waitForFunction(() => !document.getElementById("tt-pins-menu").open, null, { timeout: 5000 });
-    chk(await m.evaluate(() => document.activeElement && document.activeElement.id === "tt-pins-btn"), "Escape closes it, and focus goes back to its button");
+    chk(await m.evaluate(() => document.activeElement && document.activeElement.id === "tt-mode-summary"), "Escape closes it, and focus goes back to the mode's name, which opens the sheet");
     await m.click("#tt-mode-summary");
     await m.waitForSelector("#tt-mode-sheet[open]", { timeout: 5000 });
-    chk(await m.evaluate(() => !document.querySelector("#tt-mode-sheet .pin-chip, #tt-mode-sheet .pins-row, #tt-mode-sheet #tt-pin")), "the test's sheet holds no pins and no Pin");
+    chk(await m.evaluate(() => !document.querySelector("#tt-mode-sheet .pin-chip, #tt-mode-sheet .pins-row, #tt-mode-sheet #tt-pin")), "the test's sheet holds no pins and no Pin, only the row that opens them");
     await m.keyboard.press("Escape");
     await m.waitForFunction(() => !document.getElementById("tt-mode-sheet").open, null, { timeout: 5000 });
 
@@ -477,9 +487,10 @@ if (B) {
     }, LONG);
     await n.reload({ waitUntil: "load" });
     await n.waitForSelector(".tt-char", { timeout: 15000 });
-    const btnInfo = await n.evaluate(() => { const b = document.getElementById("tt-pins-btn"); const r = b.getBoundingClientRect(); return { name: b.getAttribute("aria-label"), popup: b.getAttribute("aria-haspopup"), expanded: b.getAttribute("aria-expanded"), w: Math.round(r.width), h: Math.round(r.height), shown: b.getClientRects().length > 0, right: Math.round(r.right), vw: innerWidth }; });
-    chk(btnInfo.shown && btnInfo.name === "Pinned and recent" && btnInfo.popup === "dialog" && btnInfo.expanded === "false" && btnInfo.w >= 44 && btnInfo.h >= 44 && btnInfo.right <= btnInfo.vw, "at 320 px the button is there, 44 px, named Pinned and recent, saying it opens a dialog", JSON.stringify(btnInfo));
-    await n.click("#tt-pins-btn");
+    /* At 320 px the menu opens from the test's sheet (batch 6a). */
+    await n.click("#tt-mode-summary");
+    await n.waitForSelector("#tt-mode-sheet[open]", { timeout: 5000 });
+    await n.click("#tt-pinned-open");
     await n.waitForFunction(() => document.getElementById("tt-pins-menu").open, null, { timeout: 5000 });
     await n.waitForTimeout(300);
     const wrapM = await n.evaluate(() => {
