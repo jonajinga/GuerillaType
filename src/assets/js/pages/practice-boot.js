@@ -42,7 +42,8 @@ import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/pi
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKindOf, isShortBookSlug } from "../engine/book-structure.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
-import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, lessonBestsOf, NO_ROOM_MESSAGE, markRunning, noteRun, liveSpeedOn } from "../profiles.js";
+import { getActive, getActiveId, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, lessonBestsOf, NO_ROOM_MESSAGE, markRunning, noteRun, liveSpeedOn } from "../profiles.js";
+import { noteModelLoaded } from "../engine/model-seen.js";
 import { spotKey, sliceTarget, textBefore, readSpot, saveSpot, targetLength, bookPlace, typedShare } from "../engine/resume-spot.js";
 import { chapterParas, placeInChapter } from "../reader/doc.js";
 import { loadQuotes, pickQuote, quoteById, todaysQuote, randomQuote, normalize as normalizeQuote, bucket as quoteBucket, loadQuoteSources, quoteSourceNow, DICTIONARIES as QUOTE_DICTIONARIES } from "../engine/quotes.js";
@@ -1391,6 +1392,12 @@ function readMissedWordsFromProfile() {
 }
 
 const model = new AdaptiveModel(profile, { layout: state.layout });
+/* Its keys as they stand now, so a run writes back only what this page
+   typed (engine/model-seen.js, release 245). */
+noteModelLoaded(model);
+/* The profile the run in progress was begun in: the run is saved there
+   even if another tab switches profiles before it ends (release 245). */
+let runProfileId = null;
 
 /* What counts as "a lesson" for RECORDING purposes: a curriculum lesson,
    or a custom text the user pinned as one.
@@ -3457,7 +3464,7 @@ function startEngine(target) {
     onTick: onEngineTick,
     onFinish: handleFinish,
     onRunning: markRunning,
-    onBegin: () => { noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; },
+    onBegin: () => { runProfileId = getActiveId(); noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; },
     onResume: () => paintPauseButton(engine),
     onRestart: () => { if (restartRefused()) return; keepQuoteOnRestart(); boot(); },
     onEscape: () => {
@@ -4254,7 +4261,7 @@ function handleFinish(result) {
      line under the card's numbers; engine/depot.js coinsEarned). */
   let purseBefore = null;
   try { purseBefore = ledgerOf(getActive()); } catch {}
-  const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome), { before: achBefore });
+  const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome), { before: achBefore, profileId: runProfileId || undefined, modelOwner: profile && profile.id });
   const { meta, id: sessionId } = rec;
   result._meta = meta || {};
   /* The line and, beside it, what the missions it completed earn

@@ -73,7 +73,8 @@ function type(dev, { day, hour = "10", wpm = 60, acc = 97, chars = 100, ms = 300
   return dev;
 }
 const upload = (dev) => clone(toBlob(dev.p, dev.id, "2026-06-01T00:00:00.000Z"));
-function catchUp(dev, blobs) { dev.p = mergeRemote(dev.p, blobs, { deviceId: dev.id, now: Date.parse("2026-06-01T00:00:00Z") }); return dev; }
+/* "Now" for the fold: after every time the tests stamp, since no change can be later than now (release 245, clampStamps). */
+function catchUp(dev, blobs) { dev.p = mergeRemote(dev.p, blobs, { deviceId: dev.id, now: Date.parse("2026-08-01T00:00:00Z") }); return dev; }
 
 /* ---------------- rule 1: additive ---------------- */
 

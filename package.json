@@ -264,6 +264,7 @@
     "filter-words": "node scripts/filter-words.mjs",
     "public-profile": "node scripts/check-public-profile.mjs",
     "storage-migrations": "node scripts/check-storage-migrations.mjs",
+    "data-integrity": "node scripts/check-data-integrity.mjs",
     "collections-share": "node scripts/check-collections-share.mjs",
     "sync-reconcile": "node scripts/check-sync-reconcile.mjs",
     "sync-e2e": "node scripts/check-sync-e2e.mjs",

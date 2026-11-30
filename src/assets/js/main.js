@@ -2,7 +2,7 @@
    switch, profile init, and the back-to-top button. The navigation's
    behavior is nav.js. */
 
-import { migrate } from "./storage.js";
+import { migrate, hasDamagedCopy } from "./storage.js";
 import { getActive, updateActive } from "./profiles.js";
 import { Analytics } from "./analytics.js";
 import { wireShareButtons } from "./share/share.js";
@@ -34,6 +34,9 @@ import { wireOpens } from "./util/opens.js";
    page load tries again. The page still has to boot. */
 try { migrate(); } catch (e) { console.warn("[storage] migration did not complete:", e); }
 const _profile = getActive(); // ensure default profile exists
+/* Profiles that could not be read were kept as they were (release
+   245, storage.js KEY_DAMAGED): say so, and offer them as a file. */
+if (hasDamagedCopy()) import("./damaged-copy.js").then((m) => m.offerDamaged()).catch(() => {});
 /* Keeps tt:speed-unit, the copy of the speed unit the first paint reads
    (util/speed-unit.js), in step with the profile. When the two differed
    (a unit that arrived by sync, on another tab), the first paint used

@@ -185,13 +185,32 @@ export function cleanFilenameTitle(filename) {
    be read as text and saved as its bytes. Anything that is not a text
    this page can read throws an Error whose message says what it is and
    what to do. */
+/* The most a zipped file (an EPUB, a Word or OpenDocument file) may
+   unpack to, its pictures and fonts left out: far more than the text of
+   any book, and little enough for a phone to hold (release 245). */
+export const ZIP_TEXT_LIMIT = 100 * 1024 * 1024;
+const SKIP_IN_ZIP = /\.(?:jpe?g|png|gif|webp|avif|bmp|tiff?|ico|otf|ttf|woff2?|eot|mp3|mp4|m4a|aac|wav|ogg|oga|webm|mov|avi)$/i;
+export const TOO_BIG_UNPACKED = (what) => `This ${what} unpacks to more than 100 MB of text, more than any book holds, so it was not read. Choose a smaller file, or paste the text instead.`;
 export async function parseBytes(name, bytes, onProgress) {
   const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || []);
   let format = sniffFormat(name, b);
   let unzipped = null;
   if (format === "zip" || format === "epub" || format === "docx" || format === "odt") {
     const { unzipSync } = await fflate();
-    try { unzipped = unzipSync(b); } catch { throw new Error(UNREADABLE(format === "zip" ? "file" : format.toUpperCase() + " file")); }
+    /* What the file would unpack to is read from its directory before
+       anything is inflated (release 245), so a small file that unpacks
+       to gigabytes is refused instead of taking the page down. fflate
+       inflates each entry into a buffer of the size the directory
+       declares, so the sum below bounds what is unpacked. Pictures,
+       fonts and media are never read, so they are not unpacked. */
+    let unpacked = 0;
+    const filter = (f) => {
+      if (SKIP_IN_ZIP.test(f.name)) return false;
+      unpacked += Math.max(0, Number(f.originalSize) || 0);
+      return unpacked <= ZIP_TEXT_LIMIT;
+    };
+    try { unzipped = unzipSync(b, { filter }); } catch { throw new Error(UNREADABLE(format === "zip" ? "file" : format.toUpperCase() + " file")); }
+    if (unpacked > ZIP_TEXT_LIMIT) throw new Error(TOO_BIG_UNPACKED(format === "zip" ? "file" : FORMAT_NAME[format] || "file"));
     if (format === "zip") {
       if (unzipped["META-INF/container.xml"]) format = "epub";
       else if (unzipped["word/document.xml"]) format = "docx";

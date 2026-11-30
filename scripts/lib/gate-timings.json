@@ -127,6 +127,7 @@
  "stats-numbers": 109,
  "stats-share": 316,
  "storage-migrations": 2,
+ "data-integrity": 3,
  "support-copy": 4,
  "sync-e2e": 210,
  "sync-engine": 1,
