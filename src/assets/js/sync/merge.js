@@ -99,8 +99,10 @@ export const ADDITIVE = {
      release 223), sparse too. */
   daily:         { sum: ["sessions", "timeMs", "chars", "games", "gameMs", "gameChars", "ranked", "short", ...GAME_FIELDS], max: [], sparse: ["games", "gameMs", "gameChars", "ranked", "short", ...GAME_FIELDS] },
   hourly:        { sum: ["sessions", "timeMs", "chars", "short"], max: [], sparse: ["short"] },
-  perFinger:     { sum: ["n", "errors", "sumMs"], max: [] },
-  perCharDetail: { sum: ["n", "errors", "sumMs"], max: ["lastSeen", "lastError"] },
+  /* t and tMs: the timed presses and their time (release 238; a key's
+     press time is tMs / t), sparse, so a key from before has none. */
+  perFinger:     { sum: ["n", "errors", "sumMs", "t", "tMs"], max: [], sparse: ["t", "tMs"] },
+  perCharDetail: { sum: ["n", "errors", "sumMs", "t", "tMs"], max: ["lastSeen", "lastError"], sparse: ["t", "tMs"] },
   /* Typing totals per work and per chapter of one (engine/work-stats.js):
      runs, time, characters, mistakes and the sums of speed and accuracy
      add; the best speed and the last day take the larger, and the first

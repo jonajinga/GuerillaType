@@ -41,7 +41,8 @@ export function renderKeyStrip(host, keys) {
     const e = source[ch] || {};
     const n = e.n || 0;
     const errors = e.errors || 0;
-    const avgMs = (n > 0 && e.sumMs > 0) ? e.sumMs / n : 0;
+    /* Over the timed presses (key-numbers.js, pressTiming). */
+    const avgMs = (e.timedN > 0 && e.timedMs > 0) ? e.timedMs / e.timedN : 0;
     const wpm = avgMs > 0 ? (60000 / avgMs) / 5 * 1 : 0;
     return {
       ch, n, errors,
@@ -70,7 +71,7 @@ export function renderKeyStrip(host, keys) {
   /* One case's line: "z: 44.0 wpm, 300 samples". */
   function caseLine(label, k) {
     const n = k ? k.n : 0;
-    const speed = k && k.sumMs > 0 && n > 0 ? keySpeed(12000 / (k.sumMs / n)) : "none yet";
+    const speed = k && k.timedMs > 0 && k.timedN > 0 ? keySpeed(12000 / (k.timedMs / k.timedN)) : "none yet";
     return `${label}: ${speed}, ${n.toLocaleString()} ${n === 1 ? "sample" : "samples"}`;
   }
 

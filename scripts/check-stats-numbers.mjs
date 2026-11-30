@@ -54,6 +54,10 @@
         give each in the tooltip; Slowest keys names a capital "Shift Z";
         the heatmap and the character report agree; and the note says
         "Average key" and "all time", with its number from the presses.
+     N. A key's press time is over its timed presses: 10 at 400 ms and
+        3 with no time read 400 ms (30 wpm), not 307 ms; a key from
+        before keeps sumMs / n until it has 20 timed presses; sync adds
+        the timed count (the Stats audit, A1).
      M. Your picture beside Your stats draws, on /stats/ and in the
         Stats dialog over another page, not an empty disc beside its
         rank's patch, with no id shared with the header's drawing.
@@ -67,6 +71,9 @@
 
 import { chromium } from "./lib/gate-browser.mjs";
 import { AdaptiveModel } from "../src/assets/js/engine/adaptive.js";
+import { keyNumbers, TIMED_ENOUGH } from "../src/assets/js/stats/key-numbers.js";
+import { slowestKeys } from "../src/assets/js/stats/summary-view.js";
+import { addMaps, ADDITIVE } from "../src/assets/js/sync/merge.js";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -103,6 +110,37 @@ console.log("\n## A. The adaptive model keeps a key's rate past its cap");
   const old = new AdaptiveModel({ perKey: { e: { n: 200, errors: 1.7, sumMs: 3200 } } });
   for (let i = 0; i < 1500; i++) old.record(null, "e", i % 12 !== 0, 160, null);
   chk(Math.abs(old.perKey.e.sumMs / old.perKey.e.n - 160) < 5 && old.perKey.e.n === 200, "an entry saved under the old rule recovers its press time within 1,500 presses", (old.perKey.e.sumMs / old.perKey.e.n).toFixed(1));
+}
+
+/* ── N. node: a key's press time is over its timed presses ────────── */
+console.log("\n## N. A key's press time leaves out its untimed presses (the Stats audit, A1)");
+{
+  /* 10 presses at 400 ms and 3 with no time: a run's first key (0 ms)
+     and two after a pause of 2 s or more. */
+  const m = new AdaptiveModel({});
+  for (let i = 0; i < 10; i++) m.record("t", "q", true, 400, "h");
+  for (const ms of [0, 2500, 3100]) m.record("t", "q", true, ms, "h");
+  const d = m.perCharDetail.q;
+  chk(d.n === 13 && d.t === 10 && d.tMs === 4000 && d.sumMs === 4000, "the recorder counts 13 presses, 10 of them timed, 4,000 ms", JSON.stringify(d));
+  const fq = Object.values(m.perFinger)[0] || {};
+  chk(fq.n === 13 && fq.t === 10 && fq.tMs === 4000, "and the finger the same", JSON.stringify(fq));
+  const k = keyNumbers(m.perCharDetail).q;
+  chk(k.avgMs === 400 && k.n === 13, "the key reads 400 ms over 13 samples, not 307 ms", JSON.stringify(k));
+  const sl = slowestKeys(keyNumbers(m.perCharDetail));
+  chk(sl.rows[0] && Math.abs(sl.rows[0].wpm - 30) < 1e-9 && Math.abs(sl.average - 30) < 1e-9, "Slowest keys gives it 30 wpm, and the average key 30 wpm", JSON.stringify(sl.rows[0]));
+  const saved = m.serializeForSave().additive.perCharDetail.q;
+  chk(saved.t === 10 && saved.tMs === 4000, "what is saved carries the timed count", JSON.stringify(saved));
+  /* A key from before t: sumMs / n, until t has TIMED_ENOUGH presses. */
+  const old = { n: 13, errors: 0, sumMs: 4000 };
+  chk(keyNumbers({ q: old }).q.avgMs === 308, "a key from before keeps its old figure (no honest estimate of its untimed presses)", JSON.stringify(keyNumbers({ q: old }).q));
+  const mixed = { n: 13 + 5, errors: 0, sumMs: 4000 + 5 * 400, t: 5, tMs: 2000 };
+  chk(keyNumbers({ q: mixed }).q.avgMs === Math.round(6000 / 18), "with fewer than " + TIMED_ENOUGH + " timed presses since, it still does", JSON.stringify(keyNumbers({ q: mixed }).q));
+  const enough = { n: 13 + 25, errors: 0, sumMs: 4000 + 20 * 400, t: 20, tMs: 8000 };
+  chk(keyNumbers({ q: enough }).q.avgMs === 400, "and from " + TIMED_ENOUGH + " timed presses on it reads only them", JSON.stringify(keyNumbers({ q: enough }).q));
+  const sum = addMaps({ q: { n: 13, errors: 1, sumMs: 4000, t: 10, tMs: 4000, lastSeen: 1, lastError: 1 }, e: { n: 5, errors: 0, sumMs: 900 } }, { q: { n: 4, errors: 0, sumMs: 1200, t: 3, tMs: 1200, lastSeen: 2, lastError: null } }, ADDITIVE.perCharDetail);
+  chk(sum.q.t === 13 && sum.q.tMs === 5200 && sum.q.n === 17 && !("t" in sum.e), "sync adds t and tMs across devices, and writes none for a key from before", JSON.stringify(sum));
+  const fsum = addMaps({ a: { n: 3, errors: 0, sumMs: 600, t: 2, tMs: 600 } }, { a: { n: 1, errors: 0, sumMs: 100, t: 1, tMs: 100 } }, ADDITIVE.perFinger);
+  chk(fsum.a.t === 3 && fsum.a.tMs === 700, "the fingers too", JSON.stringify(fsum));
 }
 
 const b = await chromium.launch();
@@ -745,6 +783,19 @@ console.log("\n## L. Keys at a glance, Slowest keys, the heatmap and the charact
   chk(/^1,880 keystrokes across 3 keys/.test(v.kbSum), "the keystroke count is every press, over three keys", v.kbSum);
   chk(v.tableZ && v.tableZ[1] === "40" && v.tableLowZ && v.tableLowZ[1] === "300", "the character report names the capital \"Shift Z\", beside z", JSON.stringify([v.tableZ, v.tableLowZ]));
   chk(v.next === "Work on next: the keys Shift Z, Shift S, z", "Work on next names the capitals with Shift", v.next);
+
+  /* N in the page: 10 timed presses at 400 ms and 3 untimed. */
+  await seed(`x.perCharDetail = { q: { n: 13, errors: 0, sumMs: 4000, t: 10, tMs: 4000, lastSeen: 1, lastError: null } }; x.perKey = {}; x.lifetime = x.lifetime || {}; x.lifetime.sessions = 2;
+    x.sessions = [{ id: "s_t1", at: new Date().toISOString(), mode: "words", wpm: 60, raw: 62, acc: 96, cons: 80, chars: 200, ms: 20000 }];`);
+  await p.waitForSelector("#perkey-list [data-ch]", { timeout: 15000 }).catch(() => {});
+  const q = await p.evaluate(() => {
+    const li = document.querySelector('#perkey-list [data-ch="q"]');
+    const r = document.querySelector('#kb-svg rect[data-ch="q"]');
+    const t = [...document.querySelectorAll("#key-strip-host .key-strip__tile")].find((x) => x.textContent.trim() === "Q");
+    return { tip: li ? li.getAttribute("data-tip") : "", value: li ? li.querySelector(".slow-keys__value").textContent : "", kb: r ? r.parentNode.getAttribute("data-tip") : "", tile: t ? t.getAttribute("data-tip").replace(/\s+/g, " ") : "", note: document.getElementById("perkey-note").textContent };
+  });
+  chk(/13 samples/.test(q.tip) && /400 ms on average/.test(q.tip) && q.value === "30 wpm" && q.note === "Average key: 30 wpm, all time", "a key with 10 presses at 400 ms and 3 untimed reads 400 ms and 30 wpm in Slowest keys, not 307 ms", JSON.stringify(q));
+  chk(/400 ms on average/.test(q.kb) && /Average speed: 30\.0 wpm/.test(q.tile) && /Samples: 13/.test(q.tile), "and on the heatmap and Keys at a glance", q.kb + " / " + q.tile);
 }
 
 /* ── M. your picture beside Your stats ─────────────────────────────── */

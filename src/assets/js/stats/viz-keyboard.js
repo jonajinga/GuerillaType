@@ -61,8 +61,8 @@ export function renderKeyboard(svg, keys, opts = {}) {
     keysWithData++;
     /* A key with samples but no press time (every press was the first
        of a run, or followed a long pause) has no speed to color. */
-    if (metric !== "errorRate" && !(e.sumMs > 0)) continue;
-    const v = metric === "errorRate" ? (e.errors / e.n) : (e.sumMs / e.n);
+    if (metric !== "errorRate" && !(e.timedMs > 0 && e.timedN > 0)) continue;
+    const v = metric === "errorRate" ? (e.errors / e.n) : (e.timedMs / e.timedN);
     scores[ch] = v;
     if (v > max) max = v;
   }

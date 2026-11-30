@@ -12,7 +12,30 @@
    So every chart of keys on the page reads this one map.
 
    A profile from before perCharDetail existed has only perKey, and gets
-   its numbers from there, rounded the same way. */
+   its numbers from there, rounded the same way.
+
+   Press time (release 238; the Stats audit, A1): n counts every press,
+   but sumMs only the timed ones, since a run's first key has no time
+   and a press after a pause of 2 s or more is left out. sumMs / n read
+   a key typed at 400 ms as about 300 ms. From release 238 the recorder
+   keeps t, the timed presses, and tMs, their time (engine/adaptive.js),
+   as the results card does (pages/practice-boot.js, runKeyStats). */
+export const TIMED_ENOUGH = 20;
+/* { n, ms }: the presses and the time a key's press time divides.
+   tMs / t when it is exact (every timed ms in sumMs was counted by t,
+   so the entry began with release 238) or when t has TIMED_ENOUGH
+   presses. A key from before has no exact answer: how many of its
+   presses were a run's first or followed a long pause was never kept,
+   and no share of them can be worked out honestly from what was. So
+   until t reaches TIMED_ENOUGH it keeps the old sumMs / n, a little
+   fast, and then reads only its timed presses. */
+export function pressTiming(e) {
+  const n = Number(e && e.n) || 0, sumMs = Number(e && e.sumMs) || 0;
+  const t = Number(e && e.t) || 0, tMs = Number(e && e.tMs) || 0;
+  if (t > 0 && tMs > 0 && (t >= TIMED_ENOUGH || Math.abs(sumMs - tMs) < 0.5)) return { n: t, ms: tMs };
+  return { n, ms: sumMs };
+}
+
 export function keyNumbers(perCharDetail, perKey) {
   const detail = perCharDetail && typeof perCharDetail === "object" ? perCharDetail : {};
   const src = Object.keys(detail).length ? detail : (perKey && typeof perKey === "object" ? perKey : {});
@@ -24,14 +47,19 @@ export function keyNumbers(perCharDetail, perKey) {
     if (n <= 0) continue;
     const errors = Math.min(n, Math.max(0, Math.round(Number(e.errors) || 0)));
     const sumMs = Math.max(0, Number(e.sumMs) || 0);
+    /* The presses and time the press time divides (pressTiming). */
+    const tm = pressTiming({ n, sumMs, t: e.t, tMs: e.tMs });
+    const timedN = Math.max(0, Math.round(tm.n)), timedMs = Math.max(0, tm.ms);
     out[ch] = {
       n,
       errors,
       sumMs,
+      timedN,
+      timedMs,
       /* A fraction (0 to 1) and whole milliseconds; 0 when the key was
          never timed. */
       errorRate: errors / n,
-      avgMs: sumMs > 0 ? Math.round(sumMs / n) : 0,
+      avgMs: timedMs > 0 && timedN > 0 ? Math.round(timedMs / timedN) : 0,
       lastError: Number(e.lastError) || null,
     };
   }
@@ -66,7 +94,8 @@ export function keyCapHtml(ch, esc, cls = "key-cap") {
 
 /* The map with each letter's two cases added together: n, errors and
    sumMs summed, the rate and press time worked out again from the sums,
-   under the lowercase letter. A letter typed in both cases keeps each
+   under the lowercase letter (each case's timed presses and time too,
+   pressTiming). A letter typed in both cases keeps each
    case's own numbers as `cases` ({ lower, upper }, each from the map
    above, or null), for a tooltip that gives the split. Every other key
    is as it was. */
@@ -84,11 +113,13 @@ export function letterKeys(keys) {
     const n = (lower ? lower.n : 0) + (upper ? upper.n : 0);
     const errors = (lower ? lower.errors : 0) + (upper ? upper.errors : 0);
     const sumMs = (lower ? lower.sumMs : 0) + (upper ? upper.sumMs : 0);
+    const timedN = (lower ? lower.timedN : 0) + (upper ? upper.timedN : 0);
+    const timedMs = (lower ? lower.timedMs : 0) + (upper ? upper.timedMs : 0);
     const last = Math.max(lower && lower.lastError || 0, upper && upper.lastError || 0);
     out[lo] = {
-      n, errors, sumMs,
+      n, errors, sumMs, timedN, timedMs,
       errorRate: n > 0 ? errors / n : 0,
-      avgMs: sumMs > 0 && n > 0 ? Math.round(sumMs / n) : 0,
+      avgMs: timedMs > 0 && timedN > 0 ? Math.round(timedMs / timedN) : 0,
       lastError: last || null,
       cases: upper ? { lower, upper } : null,
     };
