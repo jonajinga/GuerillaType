@@ -55,14 +55,13 @@
 
   {%- set missionsHelp = [
     ["Missions", "One for each day, week, month and year, each two or three tasks. Do every task to complete it."],
-    ["The same for everyone", "The date chooses each mission and a second one, so everyone has the same pair on the same day."],
-    ["Swap", "Once for each mission, before it is done, you may swap it for the second one. The reward stays the same."],
-    ["Rewards", "The coins beside each mission are what it earns, once."],
-    ["When they begin", "The day, week and month begin at midnight by your device's clock, and a week runs from Monday to Sunday."],
+    ["The same for everyone", "The date chooses each mission and its second, so everyone has the same pair."],
+    ["Swap", "Once for each mission, before it is done, swap it for the second. The reward stays the same."],
+    ["When they begin", "At midnight by your device's clock. A week runs from Monday to Sunday."],
     ["Campaigns", "Finish the daily mission on all seven days of a week to complete its campaign."],
     ["What counts", "Every run you save and every round of a game. A run counts when it lasts 15 seconds, types 10 words, or finishes a whole text."],
-    ["Your own record", "Some tasks measure you against yourself: your usual speed, your weak keys, last week's accuracy, a personal best. Until you have the runs to measure, a fixed task stands in, and says so."],
-    ["Counted here", "In your browser, from the last 1,000 runs your profile keeps and each day's totals. No mission is sent anywhere."]
+    ["Your own record", "Some tasks measure you against yourself. Until you have the runs to measure, a fixed task stands in, and says so."],
+    ["Counted here", "In your browser, from your last 1,000 runs and each day's totals. No mission is sent anywhere."]
   ] %}
   {%- if site.accounts.enabled %}{% set missionsHelp = missionsHelp.concat([["Your devices", "Signed in, your runs reach your other devices, so your missions count there too."]]) %}{% endif %}
   {{ you.help("missions-help", "How missions work", missionsHelp, "missions-about", "missions") }}
