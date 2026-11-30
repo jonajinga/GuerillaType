@@ -30,7 +30,9 @@ A run keeps its wrong keys from this report's first day on, so runs typed before
 
 <details class="article-more"><summary>How habits are worked out</summary>
 
-Your average speed by the hour and by the day of the week, from your device's clock. The fastest hour is named once it has 10 runs and is at least 1 wpm faster than the next hour with as many; until then the report says there is no clear fastest hour yet. The fastest day is named once it has 3 runs and another day to compare with. **Through a sitting** takes runs less than 10 minutes apart as one sitting, and draws your average speed at each run of a sitting, the first eight, once 3 sittings reach it.
+Your average speed by the hour and by the day of the week, from your device's clock. The fastest hour is named once it has 10 runs and is at least 1 wpm faster than the next hour with as many; until then the report says there is no clear fastest hour yet.
+
+The fastest day is named once it has 3 runs and another day to compare with. **Through a sitting** takes runs less than 10 minutes apart as one sitting, and draws your average speed at each run of a sitting, the first eight, once 3 sittings reach it.
 
 </details>
 
@@ -151,13 +153,17 @@ On a phone the keyboard shows the letters, and **123** shows the numbers and mar
 
 <h3 id="slowest-keys-in-stats">Slowest keys</h3>
 
-Your slowest keys in order, slowest first, each with its speed as a bar and a mark at your average key. The list opens to 30 keys. A capital letter has a row of its own, marked **Shift**, since a letter typed with Shift is slower than the same letter alone. **Practice these keys** starts adaptive practice, which gives you more of the keys that slow you down.
+Your slowest keys in order, slowest first, each with its speed as a bar and a mark at your average key. The list opens to 30 keys.
+
+A capital letter has a row of its own, marked **Shift**, since a letter typed with Shift is slower than the same letter alone. **Practice these keys** starts adaptive practice, which gives you more of the keys that slow you down.
 
 The key views count every press you have ever typed, so they do not follow the Week, Month, Year and All time switch. A key's speed is the time of a single press, so it is usually faster than a run's speed, which also counts pauses, spaces and mistakes. That is why your average key can be faster than your average speed.
 
 ### Keys at a glance and per-finger errors
 
-Point at, tap or focus a letter for its average speed, samples and error rate. Each letter counts both its cases, so Z adds every z to every Z, and the tooltip gives each case on its own. Fingers gives each finger's error rate and average key time, so you can see which one needs work. The darker a bar, the slower that finger's average press.
+Point at, tap or focus a letter for its average speed, samples and error rate. Each letter counts both its cases, so Z adds every z to every Z, and the tooltip gives each case on its own.
+
+Fingers gives each finger's error rate and average key time, so you can see which one needs work. The darker a bar, the slower that finger's average press.
 
 <h3 id="character-report-in-stats">Character report</h3>
 
@@ -177,7 +183,9 @@ The counts are recent, not lifetime: the model keeps about the last 100 samples 
 
 <h3 id="missed-words-in-stats">Missed words</h3>
 
-The words you mistype most, by a score of how often and how recently you missed them, the highest first. The list keeps up to {{ site.missedWordsCap | num }}; once it is full it names them your {{ site.missedWordsCap | num }} most-missed words. **Practice these** starts a 25-word test from them, and **Clear** empties the list. The "My missed words" word list draws from it.
+The words you mistype most, by a score of how often and how recently you missed them, the highest first. The list keeps up to {{ site.missedWordsCap | num }}; once it is full it names them your {{ site.missedWordsCap | num }} most-missed words.
+
+**Practice these** starts a 25-word test from them, and **Clear** empties the list. The "My missed words" word list draws from it.
 
 <h3 id="personal-bests-in-stats">Personal bests</h3>
 
