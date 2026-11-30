@@ -72,6 +72,10 @@ const ALIASES = {
   "preset-save": "presets",
   "preset-list": "presets",
   "preset-status": "presets",
+  /* Release 227: Your picture on a new best is gone (the card says the
+     words alone); its address leads to the fireworks beside it. */
+  "pref-cardMascot": "pref-bestFireworks",
+  "pref-cardMascot-name": "pref-bestFireworks",
 };
 
 /* Settings that are not one control. The theme: changed when the theme

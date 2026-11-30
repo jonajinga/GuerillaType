@@ -105,7 +105,9 @@ export function codenameText(codename, rankNo) {
 }
 
 /* The rank's patch at the lower left of a picture (social/person.js),
-   on pictures 32 px and larger; a smaller disc hides it (social.css). */
+   on pictures 32 px and larger; a smaller disc hides it (social.css).
+   Only where the rank is not written beside the picture: one insignia
+   for a person in one place (release 252). */
 export function patchNode(rankNo) {
   const r = rankByNo(rankNo);
   if (!r) return null;
@@ -141,10 +143,11 @@ export function paintOwnRank(el, level, speed) {
    first place it names them. Words that already say the rank ("Scout
    BrassKestrel482 asked you to a duel.") lose it to the tag, which
    carries the name itself; words with the codename alone gain it. Text
-   nodes only; nothing else in `root` changes. */
+   nodes only; nothing else in `root` changes. True when the tag went in,
+   so the caller's picture can leave its patch off (release 252). */
 export function insigniaInLine(root, codename, rankNo) {
   const r = rankByNo(rankFor(codename, rankNo));
-  if (!root || !r || !codename) return;
+  if (!root || !r || !codename) return false;
   const doc = root.ownerDocument;
   for (const words of [`${r.name} ${codename}`, String(codename)]) {
     const walker = doc.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */);
@@ -157,9 +160,10 @@ export function insigniaInLine(root, codename, rankNo) {
         rest.nodeValue = rest.nodeValue.slice(r.name.length);
         rest.before(rankTag(r.n));
       }
-      return;
+      return true;
     }
   }
+  return false;
 }
 
 /* For a line of words with a codename in it: the rank and codename as a

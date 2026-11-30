@@ -2,6 +2,7 @@
 
 import { mergeFills, boxes, sh, fl, ln, at, C, ell, rect, poly, r2, inside, contact, castOn, glow, metal, plank, book, bookRow, cup, medal, plaque, markAt, TIER, bandHex, flame } from "./kit.js";
 import { ITEMS, WINDOW_BOX, viewBody, trophyShelf, bookcase, rug, garland, globe } from "./items.js";
+import { artPlace } from "./frames.js";
 export const W = 400, H = 250, FY = 186;
 const BYID = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
 export const WALLPAPERS = [
@@ -123,22 +124,28 @@ export const SLOTS = {
   top: { label: "Along the top", box: [0, 0, 400, 14] },
   wallpaper: { label: "Wallpaper", box: [124, 112, 50, 24] }, flooring: { label: "Flooring", box: [150, 230, 60, 18] },
 };
+export const tagged = (id, slot, body, attrs = "") => `<g data-q-item="${id}" data-q-place="${slot}"${attrs}>${body}</g>`;
 function place(item, slot, o, at2 = null) {
   if (!item) return "";
+  return tagged(item.id, slot, placed(item, slot, o, at2));
+}
+function placed(item, slot, o, at2) {
   const body = item.draw({ band: o.band });
   if (item.anchor === "window") { const k = GL.w / WINDOW_BOX.w; return `<g transform="translate(${r2(GL.x - WINDOW_BOX.x * k)} ${r2(GL.y - WINDOW_BOX.y * k)}) scale(${r2(k)})">${body}</g>`; }
   if (item.anchor === "top") return item.wide ? item.wide(4, W - 4, slot === "light" ? 4 : 12) : "";
   const S = SLOTS[slot]; let [x, y] = at2 || S.at, k = S.s;
-  if (slot === "light" && (item.anchor === "desk" || item.anchor === "floor")) { x = at2 ? 176 : 100; y = at2 ? 186 : 122; k = 0.62; }
+  if (slot === "light" && (item.anchor === "desk" || item.anchor === "floor")) { x = at2 ? 176 : o.sillFree ? 100 : 142; y = at2 ? 186 : o.sillFree ? 122 : 200; k = 0.62; }
   const dy = (item.anchor === "desk" || item.anchor === "floor") ? 44 : item.anchor === "hang" ? 2 : 0;
   const dx = 24;
   return `<g transform="translate(${r2(x - dx * k)} ${r2(y - dy * k)}) scale(${k})">${body}</g>`;
 }
 const TROPHY_ROW = [(x, y) => cup(x, y, 1.05, true), (x, y) => medal(x, y, "#C8372D"), (x, y) => plaque(x, y), (x, y) => cup(x, y, 0.82), (x, y) => medal(x, y, "#1F8585", 1, true), (x, y) => plaque(x, y, 0.85, true), (x, y) => cup(x, y, 0.9), (x, y) => medal(x, y, "#8350C8")];
-function trophies(kind, n, step = 5) {
-  const y = kind === "crate" ? 92 : kind === "glass" ? 92 : 86, w = step >= 4 ? 122 : step === 3 ? 84 : 66, x0 = 184 + (122 - w) / 2;
-  let s = trophyShelf(kind, x0, y, w);
-  for (let i = 0; i < n; i++) s += `<g${i === 0 ? ` class="shine-host"` : ""}>` + TROPHY_ROW[i](x0 + 8 + i * ((w - 16) / Math.max(1, (step >= 4 ? 7 : n - 1))), y) + `</g>`;
+function trophies(kind, n, step = 5, id = "") {
+  const y = kind === "crate" ? 90 : kind === "glass" ? 92 : 86, w = step >= 4 ? 122 : step === 3 ? 84 : 66, x0 = 184 + (122 - w) / 2;
+  let s = id ? tagged(id, "shelf", trophyShelf(kind, x0, y, w)) : `<g data-q-fixed="shelf">${trophyShelf(kind, x0, y, w)}</g>`;
+  const slots = Math.max(1, STEP[step].trophies - 1), gap = (w - 28) / slots;
+  const k = STEP[step].trophies >= 8 ? 0.8 : 1;
+  for (let i = 0; i < n; i++) { const tx = r2(x0 + 14 + i * gap); s += `<g data-q-trophy="${i}"${i === 0 ? ` class="shine-host"` : ""}>` + (k === 1 ? TROPHY_ROW[i](tx, y) : `<g transform="translate(${tx} ${y}) scale(${k}) translate(${-tx} ${-y})">${TROPHY_ROW[i](tx, y)}</g>`) + `</g>`; }
   return s;
 }
 export const STEP = {
@@ -168,6 +175,35 @@ function bedroll(x, by) {
   return contact(x + 30, by, 34, 2.4) + sh(rect(x, by - 12, 54, 12, 6), "olive", { lo: [1, 1.4], hi: [0.8, 0.8] }) + sh(ell(x + 54, by - 7, 6, 7), "olive", { lo: [1, 1], hi: [0.6, 0.6] }) + at(1, ln(ell(x + 54, by - 7, 3, 3.6), C("olive", 2), 0.8)) + fl(rect(x + 12, by - 12, 3, 12) + rect(x + 36, by - 12, 3, 12), "leather");
 }
 function wallShelf(x, y, w, n) { return castOn(rect(x, y, w, 3)) + bookRow(x + 2, x + 2 + n * 3.6, y, 22, 2) + plank(x, y, w, 3.4, "woodDark") + sh(poly([[x + 4, y + 3], [x + 9, y + 3], [x + 4, y + 9]]), "woodDark", { lo: [0.8, 0], hi: 0 }) + sh(poly([[x + w - 9, y + 3], [x + w - 4, y + 3], [x + w - 4, y + 9]]), "woodDark", { lo: [0.8, 0], hi: 0 }); }
+export const LIBRARY = Object.freeze({
+  2: Object.freeze({ x: 316, w: 72, top: 70 }),
+  3: Object.freeze({ x: 308, w: 84, top: 104 }),
+  4: Object.freeze({ x: 308, w: 84, top: 22 }),
+  5: Object.freeze({ x: 308, w: 84, top: 22 }),
+});
+export const PLACE_FROM = Object.freeze({ window: 2, wall: 2, shelf: 2, library: 2, keyboard: 3, art: 2 });
+function library(step, id) {
+  if (step < 2) return "";
+  const L = LIBRARY[step], it = id && BYID[id];
+  let s;
+  if (it && id === "lib-crate") {
+    const sx = L.w / 28, sy = step >= 4 ? 4.7 : step === 3 ? 2.4 : 2.6, top = FY - 34 * sy;
+    s = tagged(id, "library", `<g transform="translate(${L.x} ${r2(top)}) scale(${r2(sx)} ${sy}) translate(-10 -10)">${it.draw({})}</g>`);
+  } else {
+    s = `<g data-q-fixed="library">${step === 2 ? wallShelf(L.x, L.top, L.w, STEP[2].books) : step === 3 ? bookcase(L.x, L.top, L.w, FY - L.top, 2, 0) : bookcase(L.x, L.top, L.w, FY - L.top, 3, 0)}</g>`;
+  }
+  if (!it || id === "lib-crate") return s;
+  if (id === "lib-globe") { const gx = 352; return s + tagged(id, "library", `<g transform="translate(${r2(gx - 24 * 1.3)} ${r2(192 - 44 * 1.3)}) scale(1.3)">${it.draw({})}</g>`); }
+  if (id === "lib-ladder") {
+    const ty = step >= 4 ? 40 : L.top - 4, k = (FY + 4 - ty) / 38, kx = Math.min(k, 2.6), lx = 350;
+    return s + tagged(id, "library", `<g transform="translate(${r2(lx - 26 * kx)} ${r2(ty - 6 * k)}) scale(${r2(kx)} ${r2(k)})">${it.draw({})}</g>`);
+  }
+  if (id === "lib-bookends") {
+    const cx = step === 2 ? 367 : 350;
+    return s + tagged(id, "library", `<g transform="translate(${r2(cx - 24 * 0.9)} ${r2(L.top - 40 * 0.9)}) scale(.9)">${it.draw({})}</g>`);
+  }
+  return s;
+}
 export function roomBody(o = {}) {
   const pl = o.places || {}, get = (p) => BYID[pl[p]];
   const step = o.step || 5, ST = STEP[step];
@@ -178,7 +214,7 @@ export function roomBody(o = {}) {
   if (step === 1 && !o.empty) {
     s = shelter(o) + floorFill(o.shelter === "tent" ? "floor-reed" : o.shelter === "cave" ? "floor-rock" : o.shelter === "bell" ? "floor-metal" : o.floor || "floor-planks", 0, FY, W, H - FY);
     s += `<path d="${rect(0, FY, W, 5)}" fill="var(--vb-shadow)"/>`;
-    s += bedroll(40, 232) + crateDesk(196, 186) + bookStack(204, 156, ST.books) + cup(246, 156, 1.2);
+    s += bedroll(40, 232) + `<g data-q-fixed="desk">${crateDesk(196, 186)}</g><g data-q-fixed="books">${bookStack(204, 156, ST.books)}</g><g data-q-fixed="cup">${cup(246, 156, 1.2)}</g>`;
     s += place(get("light") || BYID["light-lantern"], "light", { ...o }, [200, o.shelter === "tent" ? 14 : 0]);
     for (const p of ["floor", "pet"]) s += place(get(p), p, o);
     if (pl.desk) s += place(get("desk"), "desk", o, [262, 156]);
@@ -188,23 +224,19 @@ export function roomBody(o = {}) {
   s += `<path d="${rect(0, FY, W, 5)}" fill="var(--vb-shadow)"/>` + sh(rect(0, FY - 6, W, 6), "woodDark", { lo: [0, 2], hi: [0, 1.2] });
   s += beam() + windowAt(o);
   if (!o.empty) s += place(get("window"), "window", o);
-  s += pictureFrame(px, o.picture);
-  s += trophies(o.empty ? "plain" : shelfKind, o.empty ? 0 : n, step);
-  if (step === 2) s += wallShelf(316, 70, 72, ST.books);
-  else if (step === 3) s += bookcase(308, 104, 84, 82, 2, 0);
-  else s += pl.library === "lib-crate" && !o.empty ? `<g transform="translate(308 32) scale(3 3.24) translate(-10 -10)">${BYID["lib-crate"].draw({})}</g>` : bookcase(308, 22, 84, 164, 3, 0);
-  if (!o.empty && pl.library === "lib-globe") s += `<g transform="translate(${r2(300 - 24 * 1.3)} ${r2(192 - 44 * 1.3)}) scale(1.3)">${BYID["lib-globe"].draw({})}</g>`;
-  if (!o.empty && step >= 4 && pl.library === "lib-ladder") s += `<g transform="translate(296 0) scale(4) translate(-24 4)">${BYID["lib-ladder"].draw({})}</g>`;
-  if (!o.empty && step >= 4 && pl.library === "lib-bookends") s += `<g transform="translate(${r2(350 - 24 * 0.9)} ${r2(22 - 40 * 0.9)}) scale(.9)">${BYID["lib-bookends"].draw({})}</g>`;
+  s += `<g data-q-fixed="picture">${pictureFrame(px, o.picture)}</g>`;
+  if (!o.empty && o.art) s += artPlace(step, o.art);
+  s += trophies(o.empty ? "plain" : shelfKind, o.empty ? 0 : n, step, o.empty ? "" : get("shelf") ? pl.shelf : "");
+  s += library(step, o.empty ? "" : pl.library);
   if (step >= 3) s += rug(178, 222, 118, 20, o.band || "teal");
   s += `<path d="${poly([[104, 202], [186, 200], [236, 250], [118, 250]])}" fill="var(--vb-shaft)" fill-opacity=".5"/>`;
-  if (step === 2) s += crateDesk(196, 186) + bookStack(204, 156, 2) + place(get("desk"), "desk", o, [250, 156]);
-  else s += desk()
-    + `<g transform="translate(${r2(DESK.book.cx)} 137) scale(${DESK.book.k}) translate(-256 -137)">${openBook()}</g>`
-    + `<g transform="translate(${DESK.lamp.shift} 0)">${lamp(o.lamp ?? 1)}</g>`
+  if (step === 2) s += `<g data-q-fixed="desk">${crateDesk(196, 186)}</g><g data-q-fixed="books">${bookStack(204, 156, 2)}</g>` + place(get("desk"), "desk", o, [250, 156]);
+  else s += `<g data-q-fixed="desk">${desk()}</g>`
+    + `<g data-q-fixed="book" transform="translate(${r2(DESK.book.cx)} 137) scale(${DESK.book.k}) translate(-256 -137)">${openBook()}</g>`
+    + `<g data-q-fixed="lamp" transform="translate(${DESK.lamp.shift} 0)">${lamp(o.lamp ?? 1)}</g>`
     + (o.keyboard ? `<g data-desk-keyboard>${o.keyboard}</g>` : "");
   if (!o.empty) {
-    for (const p of ["wall", "floor", "pet", "light"]) s += place(get(p) || (p === "wall" && step === 3 ? BYID["wall-notice"] : null), p, o);
+    for (const p of ["wall", "floor", "pet", "light"]) s += place(get(p) || (p === "wall" && step === 3 ? BYID["wall-notice"] : null), p, { ...o, sillFree: !get("window") });
     if (step >= 3) s += place(get("desk"), "desk", o);
     if (o.season) for (const it of ITEMS.filter((i) => i.season === o.season)) {
       const slot = it.place === "top" ? "top" : it.place;

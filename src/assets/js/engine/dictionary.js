@@ -1,33 +1,44 @@
 /* Dictionary mode (release 90, plans/boards.md, "Release 90, Webster's
-   words and Dictionary mode"): one entry of Webster's Revised Unabridged
-   Dictionary (1913) a test, its headword, part of speech and first
-   definition in living use, typed as one line:
+   words and Dictionary mode"): one sense of Webster's Revised Unabridged
+   Dictionary (1913) a test, its headword, part of speech, the sense's
+   number when the entry has more than one, and the definition, typed as
+   one line:
 
-     lucid (adj.): Shining; bright; resplendent.
+     lucid (adj.) 1: Shining; bright; resplendent.
+     emulate (v.): To strive to equal or to excel in qualities or actions.
 
-   scripts/import-webster.mjs writes the entries in DICTIONARY_SHARDS
-   files, /data/dictionary/<n>.json, each an array of entries, an entry
-   in file dictionaryShardOf(id). A test reads one file and types one
-   entry of the chosen length from it, so the page never fetches them
-   all.
+   Since release 236 (the owner, November 30, 2026) the mode holds every
+   sense of the source, names, phrases and old senses among them, but
+   what the word filter holds back, cross-references, and senses a key
+   cannot type (scripts/import-webster.mjs, buildFull).
 
-   An entry: { id ("lucid", "bear-2"), w (the headword), p (its part of
-   speech: n., adj., v., adv., prep., conj., interj., pron.), d (the
-   definition), f (the dictionary's field label, "Bot.", when it gives
-   one) }.
+   scripts/import-webster.mjs writes the senses in DICTIONARY_SHARDS
+   files, /data/dictionary/<n>.json, each an array, a sense in file
+   dictionaryShardOf(id). A test reads one file and types one sense of
+   the chosen length from it, so the page never fetches them all.
+
+   A sense: { id ("lucid", "bear-2", "bear-2-s3"), w (the headword), p
+   (its part of speech: n., adj., v., adv., prep., conj., interj.,
+   pron., or what the source prints, "imp.", or none), n (its number,
+   when its entry has more than one), d (the definition, the source's
+   labels at its end, "[Obs.]"), t (1 for the senses the mode held
+   before release 236, which today's word is drawn from) }.
 
    The lengths are by the characters of the line typed: short under 60,
-   medium under 110, long up to DICTIONARY_MAX. The early script on the
-   practice page (partials/practice/typing-shell.njk) holds hand copies
-   of the shard function, the line and the lengths: change them
-   together. Used by the import too, so it imports nothing of the
-   browser's. */
+   medium under 110, long the rest. A test drawn at random leaves out a
+   line with a word over DICTIONARY_WORD_MAX characters, which a 320 px
+   phone's line cannot hold at the widest text settings; Type on the
+   dictionary's page still opens it. The early script on the practice
+   page (partials/practice/typing-shell.njk, early-data.njk) holds hand
+   copies of the shard function, the line, the lengths and the draw:
+   change them together. Used by the import too, so it imports nothing
+   of the browser's. */
 
-export const DICTIONARY_SHARDS = 64;
+export const DICTIONARY_SHARDS = 256;
 export const DICTIONARY_LENGTHS = ["short", "medium", "long"];
 export const DICTIONARY_CHOICES = ["short", "medium", "long", "any"];
-export const DICTIONARY_MAX = 260;
-const CUTS = { short: 60, medium: 110, long: DICTIONARY_MAX + 1 };
+export const DICTIONARY_WORD_MAX = 14;
+const CUTS = { short: 60, medium: 110 };
 export const DICTIONARY_CREDIT = "Webster’s Revised Unabridged Dictionary (1913)";
 
 export function dictionaryShardOf(id) {
@@ -39,7 +50,7 @@ export function dictionaryShardOf(id) {
 
 /* The line a test types. */
 export function dictionaryLine(item) {
-  return item ? `${item.w} (${item.p}): ${item.d}` : "";
+  return item ? `${item.w}${item.p ? ` (${item.p})` : ""}${item.n ? ` ${item.n}` : ""}: ${item.d}` : "";
 }
 export function dictionaryBucket(item) {
   const n = dictionaryLine(item).length;
@@ -47,8 +58,12 @@ export function dictionaryBucket(item) {
   if (n < CUTS.medium) return "medium";
   return "long";
 }
+/* Whether a test drawn at random may type it. */
+export function dictionaryDrawable(item) {
+  return !!(item && item.w && item.d) && !dictionaryLine(item).split(" ").some((w) => [...w].length > DICTIONARY_WORD_MAX);
+}
 export function inDictionaryBand(item, choice) {
-  if (!item || !item.w || !item.d) return false;
+  if (!dictionaryDrawable(item)) return false;
   if (!DICTIONARY_LENGTHS.includes(choice)) return true;
   return dictionaryBucket(item) === choice;
 }
@@ -69,16 +84,20 @@ export function wordOfDayHash(day = dayOf()) {
   return h >>> 0;
 }
 
-/* -- missed words: a spaced schedule kept on this device ---------------- */
+/* -- missed words: a spaced schedule, kept in the profile ---------------- */
 
 /* A word is missed when its line was typed under REVIEW_ACCURACY percent
    accuracy, or left unfinished. It comes back REVIEW_DAYS[0] days later;
    typed at that accuracy or better when it does, it comes back after the
    next step, and after the last it is learned and leaves the schedule.
-   Missed again on a review, it starts over. The schedule is this
-   device's own (localStorage, REVIEW_KEY), as the remembered test is:
-   { [id]: { step, due (ms), len (its length, so a test of that length
-   or of any brings it back; the early script reads it too) } }. */
+   Missed again on a review, it starts over. The functions below read
+   and write it through a store with getItem and setItem under
+   REVIEW_KEY: { [id]: { step, due (ms), len (its length, so a test of
+   that length or of any brings it back) } }. Since release 249 the
+   practice page hands them the profile's schedule, which syncs with the
+   profile (dictionary-review.js), and the early script reads its copy
+   under REVIEW_KEY in localStorage; without a store they use
+   localStorage itself, as the gates do. */
 export const REVIEW_KEY = "tt:dictionary-review";
 export const REVIEW_ACCURACY = 95;
 export const REVIEW_DAYS = [1, 3, 7];
@@ -151,12 +170,20 @@ export async function dictionaryById(id) {
   } catch { return null; }
 }
 
-/* Today's word: the entry the day's hash picks. */
+/* Today's word: the entry the day's hash picks, among its file's
+   senses marked t, the ones the mode held before release 236. Those
+   passed the modern check (a headword printed in lower case in at least
+   ten Standard Ebooks editions, with a part of speech the test names
+   and a sense in living use), so today's word stays a sensible modern
+   word while a test may draw any sense. */
+export function todaysPick(items, h) {
+  const pool = (Array.isArray(items) ? items : []).filter((x) => x && x.t);
+  return pool.length ? pool[Math.floor(h / DICTIONARY_SHARDS) % pool.length] : null;
+}
 export async function wordOfTheDay(now = Date.now()) {
   const h = wordOfDayHash(dayOf(now));
   try {
-    const items = (await loadShard(h % DICTIONARY_SHARDS)) || [];
-    return items.length ? items[Math.floor(h / DICTIONARY_SHARDS) % items.length] : null;
+    return todaysPick(await loadShard(h % DICTIONARY_SHARDS), h);
   } catch { return null; }
 }
 
@@ -173,4 +200,90 @@ export async function randomDictionary(choice, excludeId, first = -1) {
     if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
   }
   return null;
+}
+
+/* -- the A to Z order (release 214, release 236) --------------------------
+
+   The dictionary's page, /library/dictionary/, reads alphabetical files
+   that lib/dictionary-az.js writes at build time: for each letter,
+   /data/dictionary/az/<l>.json, its pages' first keys and counts
+   ([[key, senses], ...]), and /data/dictionary/az/<l>-<n>.json, the
+   pages, each a run of whole entries { e, w, p, s: [[suffix, d]] }. The
+   order is by key (azKeyOf), then by the entry's number. An id's key is
+   its letters before "-s3" and, where it ends in one, before "-2"
+   (azIdKeys), so the page an id is on comes from its letter's file
+   alone. lib/dictionary-az.js and pages/dictionary-page.js use these. */
+
+export const AZ_LETTERS = "abcdefghijklmnopqrstuvwxyz";
+export const azKeyOf = (w) => String(w).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+  .replace(/æ/g, "ae").replace(/œ/g, "oe").replace(/['’.]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+export const azEntryOf = (id) => String(id).replace(/-s\d+$/, "");
+export const azIdKeys = (id) => { const e = azEntryOf(id); const k = e.replace(/-\d+$/, ""); return k !== e ? [k, e] : [e]; };
+/* The pages of a letter's file that may hold a key: from the last whose
+   first key comes before it, to the last whose first key is it. */
+export function azPagesForKey(index, k) {
+  let lo = 0;
+  for (let n = 0; n < index.length; n++) if (index[n][0] < k) lo = n;
+  const out = [lo];
+  for (let n = lo + 1; n < index.length && index[n][0] <= k; n++) out.push(n);
+  return out;
+}
+/* A page's senses, in order, with their entry's headword and number. */
+export const azSenses = (page) => page.flatMap((g) => g.s.map(([suf], i) => ({ id: g.e + suf, w: g.w, n: g.s.length > 1 ? i + 1 : 0 })));
+
+/* The sense after `id` in that order for which `shows(id)` holds, on
+   into the next letter at a letter's end: { id, word } ("lucid, sense
+   2" when its entry has several), { last: true } after the last, or
+   null when the order did not load or does not hold `id`. `keep`, a set
+   of ids, is the view when it is a short list (favorites, the ones
+   typed): only their own pages are read. `get(name)` fetches
+   /data/dictionary/az/<name>.json, null for a letter with no file. */
+export async function azAfter(id, { shows = () => true, keep = null, get }) {
+  const word = (x) => (x.n ? `${x.w}, sense ${x.n}` : x.w);
+  /* Where an id is: [letter, page, place], with its sense. */
+  async function locate(x) {
+    const keys = azIdKeys(x);
+    const l = keys[0][0];
+    const L = AZ_LETTERS.indexOf(l);
+    if (L < 0) return null;
+    const index = await get(l);
+    if (!Array.isArray(index)) return null;
+    const ns = [...new Set(keys.flatMap((k) => azPagesForKey(index, k)))].sort((a, b) => a - b);
+    for (const n of ns) {
+      const page = await get(`${l}-${n}`);
+      if (!Array.isArray(page)) return null;
+      const ss = azSenses(page);
+      const k = ss.findIndex((s) => s.id === x);
+      if (k >= 0) return { at: [L, n, k], s: ss[k] };
+    }
+    return null;
+  }
+  const before = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+  const me = await locate(id);
+  if (!me) return null;
+  if (keep) {
+    const mine = azIdKeys(id)[0];
+    const cands = [...keep].filter((x) => x !== id && shows(x) && azIdKeys(x)[0] >= mine).sort((a, b) => (azIdKeys(a)[0] < azIdKeys(b)[0] ? -1 : azIdKeys(a)[0] > azIdKeys(b)[0] ? 1 : 0));
+    let best = null;
+    for (const x of cands) {
+      const k = azIdKeys(x)[0];
+      if (best && k > best.key) break;
+      const where = await locate(x);
+      if (where && before(where.at, me.at) > 0 && (!best || before(where.at, best.at) < 0)) best = { ...where, key: k };
+    }
+    return best ? { id: best.s.id, word: word(best.s) } : { last: true };
+  }
+  for (let L = me.at[0]; L < AZ_LETTERS.length; L++) {
+    const l = AZ_LETTERS[L];
+    const index = await get(l);
+    if (index === null) continue;
+    if (!Array.isArray(index)) return null;
+    for (let n = L === me.at[0] ? me.at[1] : 0; n < index.length; n++) {
+      const page = await get(`${l}-${n}`);
+      if (!Array.isArray(page)) return null;
+      const ss = azSenses(page);
+      for (let k = L === me.at[0] && n === me.at[1] ? me.at[2] + 1 : 0; k < ss.length; k++) if (shows(ss[k].id)) return { id: ss[k].id, word: word(ss[k]) };
+    }
+  }
+  return { last: true };
 }

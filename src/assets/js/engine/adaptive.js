@@ -91,14 +91,19 @@ export class AdaptiveModel {
       const f = this.perFinger[finger] || { n: 0, errors: 0, sumMs: 0 };
       f.n++;
       if (!correct) f.errors++;
-      if (Number.isFinite(keyMs) && keyMs > 0 && keyMs < 2000) f.sumMs += keyMs;
+      if (timed(keyMs)) { f.sumMs += keyMs; f.t = (f.t || 0) + 1; f.tMs = (f.tMs || 0) + keyMs; }
       this.perFinger[finger] = f;
     }
     // Per-char detail (v2). Mirrors perKey but adds lastSeen + lastError
     // for the character report's "recently failed" surfacing.
     const d = this.perCharDetail[ch] || { n: 0, errors: 0, sumMs: 0, lastSeen: null, lastError: null };
     d.n++;
-    if (Number.isFinite(keyMs) && keyMs > 0 && keyMs < 2000) d.sumMs += keyMs;
+    /* n counts every press; sumMs only the timed ones (a run's first
+       key has no time, and a press after a pause of 2 s or more is left
+       out). So t counts the timed presses and tMs their time, from
+       release 238 on, and a key's press time is tMs / t, not sumMs / n,
+       which read too fast (stats/key-numbers.js, pressTiming). */
+    if (timed(keyMs)) { d.sumMs += keyMs; d.t = (d.t || 0) + 1; d.tMs = (d.tMs || 0) + keyMs; }
     d.lastSeen = Date.now();
     if (!correct) { d.errors++; d.lastError = d.lastSeen; }
     this.perCharDetail[ch] = d;
@@ -247,11 +252,14 @@ export class AdaptiveModel {
   }
 }
 
+/* A press with a time that counts toward a key's press time. */
+function timed(keyMs) { return Number.isFinite(keyMs) && keyMs > 0 && keyMs < 2000; }
+
 function cloneCounts(map) {
   const out = {};
   for (const k of Object.keys(map || {})) {
     const e = map[k] || {};
-    out[k] = { n: e.n || 0, errors: e.errors || 0, sumMs: e.sumMs || 0 };
+    out[k] = { n: e.n || 0, errors: e.errors || 0, sumMs: e.sumMs || 0, t: e.t || 0, tMs: e.tMs || 0 };
   }
   return out;
 }
@@ -263,6 +271,8 @@ function countsSince(now, then) {
   for (const k of Object.keys(now || {})) {
     const e = now[k] || {}, was = (then && then[k]) || {};
     const d = { n: (e.n || 0) - (was.n || 0), errors: (e.errors || 0) - (was.errors || 0), sumMs: (e.sumMs || 0) - (was.sumMs || 0) };
+    const t = (e.t || 0) - (was.t || 0), tMs = (e.tMs || 0) - (was.tMs || 0);
+    if (t > 0) { d.t = t; d.tMs = tMs; }
     if (d.n <= 0 && d.errors <= 0 && d.sumMs <= 0) continue;
     if ("lastSeen" in e) d.lastSeen = e.lastSeen || null;
     if ("lastError" in e) d.lastError = e.lastError || null;

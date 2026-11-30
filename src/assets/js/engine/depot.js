@@ -414,13 +414,17 @@ export function ledgerOf(profile, now = new Date()) {
 }
 
 /* What one run added to the purse (release 201): `before` and `after`
-   are ledgerOf's answers on either side of the run. Returns { n, reason }
-   or null for a run that earned nothing. Several at once add up, and the
-   reason names every kind that paid (release 243), in this order: the
-   missions (today's, this week's, this month's, this year's), the
-   week's campaign, the achievements, a drop. "+27 for today's mission
-   and a drop", "+60 for today's and this week's missions", "+17 from a
-   drop". The amount is the coins themselves, from REWARDS and the drop. */
+   are ledgerOf's answers on either side of the run. Returns
+   { n, reason, drop, rest }, or null for a run that earned nothing.
+   Several at once add up. The reason names every kind that paid
+   (release 243), in this order: the missions (today's, this week's,
+   this month's, this year's), the week's campaign, the achievements, a
+   drop: "+60 for today's and this week's missions", "+17 from a drop".
+   `drop` is what came from a drop and `rest` ({ n, reason } or null)
+   everything else, with a reason that names the kinds other than the
+   drop (release 229): the card shows a drop's coins rising out of its
+   crate, without words, and the rest on the coin line. The amounts are
+   the coins themselves, from REWARDS and the drop. */
 const MISSION_WHOSE = Object.freeze({ daily: "today's", weekly: "this week's", monthly: "this month's", annual: "this year's" });
 const listWords = (xs) => (xs.length <= 2 ? xs.join(" and ") : `${xs.slice(0, -1).join(", ")}, and ${xs[xs.length - 1]}`);
 export function coinsEarned(before, after) {
@@ -438,10 +442,12 @@ export function coinsEarned(before, after) {
   /* Achievements pay too (release 206), named as one kind. */
   const ach = gained.filter((e) => e.kind === "achievement").length;
   if (ach) parts.push(ach === 1 ? "an achievement" : `${ach.toLocaleString("en-US")} achievements`);
-  if (dropped.some((d) => d.coins > 0)) parts.push("a drop");
-  if (!parts.length) return { n, reason: "" };
-  if (parts.length === 1 && parts[0] === "a drop") return { n, reason: "from a drop" };
-  return { n, reason: `for ${listWords(parts)}` };
+  const drop = dropped.reduce((a, d) => a + d.coins, 0);
+  const restN = n - drop;
+  const rest = restN > 0 && parts.length ? { n: restN, reason: `for ${listWords(parts)}` } : null;
+  const all = drop > 0 ? [...parts, "a drop"] : parts;
+  const reason = !all.length ? "" : all.length === 1 && drop > 0 ? "from a drop" : `for ${listWords(all)}`;
+  return { n, reason, drop, rest };
 }
 
 export const owns = (profile, id) => heldOf(depotOf(profile), featsEarned(profile)).has(id);
@@ -586,6 +592,14 @@ export function cleanWorn(worn, owned) {
   }
   const order = (id) => SLOTS.findIndex((s) => s.id === itemById(id).slot);
   return list.sort((a, b) => order(a) - order(b) || (a < b ? -1 : 1));
+}
+/* The country flag the profile wears (one it holds), as its code ("fr"),
+   or "": the flag your quarters fly on their own pole (release 240),
+   from the profile alone, so a public page draws the same. */
+export function countryWorn(profile) {
+  const p = profile && typeof profile === "object" ? profile : {};
+  const it = cleanWorn(p.preferences && p.preferences.outfit, ownedIds(p)).map(itemById).find((x) => x && x.country);
+  return it ? it.country : "";
 }
 export const gearCount = (worn) => (worn || []).filter((id) => { const it = itemById(id); return it && GEAR_SLOTS.includes(it.slot); }).length;
 

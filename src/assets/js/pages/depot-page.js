@@ -382,12 +382,38 @@ quarters = mountQuarters({
   onBought: async () => { if (purse) purse = (await loadSync()).keptPurse(); paint(); },
 });
 function openFromHash() {
+  /* A card of its own, as /you/depot/#item-q-kind-tree from a quarters
+     card not yet yours (release 230): its section opens, and the card
+     comes into view with the focus on it. */
+  const card = /^#item-q-[a-z0-9-]+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
+  if (card) {
+    const sec = card.closest("details");
+    if (sec) { sec.open = true; openNow = sec.dataset.slot; }
+    card.scrollIntoView({ block: "center", inline: "center" });
+    const b = card.querySelector("button");
+    if (b) b.focus({ preventScroll: true });
+    return;
+  }
   const d = /^#depot-sec-[a-z0-9-]+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
   if (!d || !(d instanceof HTMLDetailsElement)) return;
   d.open = true;
   d.scrollIntoView({ block: "start" });
 }
 window.addEventListener("hashchange", openFromHash);
+
+/* ---- The left column (release 239) ----
+   From 1024 px it stays under the header while the shelves scroll
+   (profile.css). Taller than the window, it would hide its own foot, so
+   it scrolls with the page instead. */
+const side = root && root.querySelector("[data-depot-side]");
+if (side && typeof ResizeObserver === "function") {
+  const fit = () => {
+    const head = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 64;
+    side.toggleAttribute("data-unstuck", side.offsetHeight + head + 16 > window.innerHeight);
+  };
+  new ResizeObserver(fit).observe(side);
+  window.addEventListener("resize", fit, { passive: true });
+}
 
 if (root) {
   const draw = () => paint();

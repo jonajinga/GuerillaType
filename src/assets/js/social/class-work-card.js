@@ -16,8 +16,8 @@ import { getActive } from "../profiles.js";
 import { workDone, workHref, workText } from "./classes.js";
 
 const SOURCES = [
-  { id: "class-work", key: "tt:classes", title: "From your class", by: "Your teacher set it.", load: () => import("./class-place.js") },
-  { id: "family-work", key: "tt:families", title: "From your family", by: "It was set for your family.", load: () => import("./family-place.js") },
+  { id: "class-work", key: "tt:classes", kind: "class", title: "From your class", by: "Your teacher set it.", load: () => import("./class-place.js") },
+  { id: "family-work", key: "tt:families", kind: "family", title: "From your family", by: "It was set for your family.", load: () => import("./family-place.js") },
 ];
 
 function card(src, place) {
@@ -69,6 +69,8 @@ export async function mountWorkCards() {
   for (const src of SOURCES) {
     let has = false;
     try { has = !!localStorage.getItem(src.key); } catch {}
+    /* The profile's place (release 249, social/places.js). */
+    if (!has) { try { const r = ((getActive() || {}).memberships || {})[src.kind]; has = !!(r && !r.left && r.place); } catch {} }
     if (!has) continue;
     const m = await src.load();
     const place = m.keptPlace();

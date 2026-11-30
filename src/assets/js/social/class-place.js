@@ -20,7 +20,7 @@ import { workDone } from "./classes.js";
 import { placeStore } from "./places.js";
 
 export const STORE_KEY = "tt:classes";
-const store = placeStore(STORE_KEY);
+const store = placeStore(STORE_KEY, "class");
 
 export const anyPlace = () => store.anyPlace();
 /* The open profile's place: { pupil, key, name, me, work }, or null. */

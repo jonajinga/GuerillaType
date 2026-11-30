@@ -94,7 +94,7 @@
     ["Kits", "An outfit saved with a name, worn again with one press. Up to six."],
     ["Who sees it", "Only you, wherever this browser draws your own picture. " + ("Friends, your public page and the runs you share" if site.accounts.enabled else "The runs you share") + " show your picture without its gear for now."]
   ] %}
-  {%- if site.accounts.enabled %}{% set cacheHelp = cacheHelp.concat([["Your devices", "Signed in, what you own and what you wear reach your other devices with your profile."], ["Your flag and codename", "While you wear a country flag, a small flag shows beside your codename wherever it is shown. Turn off Show my flag beside my codename, here in the Cache, to show none."]]) %}{% endif %}
+  {%- if site.accounts.enabled %}{% set cacheHelp = cacheHelp.concat([["Your devices", "Signed in, what you own and what you wear reach your other devices with your profile."], ["Your flag and codename", "While you wear a country flag, a small flag shows beside your codename wherever it is shown, on a flagpole beside your picture where that shows too. Turn off Show my flag beside my codename, here in the Cache, to show none."]]) %}{% endif %}
   {{ you.help("cache-help", "How outfitting works", cacheHelp, "cache-about", "guerillacoin") }}
 </div>
 {% include "partials/you/item-sheet.njk" %}

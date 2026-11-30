@@ -25,6 +25,7 @@
 
 import { totalsFor, monthKey } from "../engine/periodic.js";
 import { testKey, setupOfRun, TEST_MODES } from "../engine/test-rules.js";
+import { keptCover, rangeCut, rangeEnd, speedDays, periodSeries, periodKey } from "./kept-range.js";
 
 const pad = (n) => String(n).padStart(2, "0");
 const localDay = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -80,30 +81,37 @@ export function plainWords(profile, sum, sp) {
 }
 
 /* The periods of `unit` ("day", "week" or "month"), oldest first, each
-   { key, label, runs, wpm, acc, best }. At most `max` of the latest. */
-function periodKey(d, unit) {
-  if (unit === "month") return monthKey(d);
-  if (unit === "week") {
-    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-    x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
-    return localDay(x);
-  }
-  return localDay(d);
+   { key, label, runs, wpm, acc, best }: every period of the last `max`,
+   in order and empty ones too (wpm null, runs 0), so a chart keeps time
+   (release 242). The window starts at the first period with a run when
+   that is later, so a new profile's chart is not mostly gaps. Speed and
+   accuracy come from the runs kept and, past them, each day's sums
+   (stats/kept-range.js). */
+/* The first moment of the earliest of the last `max` periods. */
+export function windowStart(unit, max, now = new Date()) {
+  const y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+  if (unit === "month") return new Date(y, m - (max - 1), 1).getTime();
+  if (unit === "week") return new Date(y, m, d - ((now.getDay() + 6) % 7) - 7 * (max - 1)).getTime();
+  return new Date(y, m, d - (max - 1)).getTime();
 }
-export function progressSeries(profile, unit = "week", max = 26) {
-  const runs = ((profile && profile.sessions) || []).filter(counted).slice().sort((a, b) => (a.at < b.at ? -1 : 1));
-  const bests = new Set(recordBests(profile).map((b) => b.id));
-  const map = new Map();
-  for (const s of runs) {
-    const k = periodKey(new Date(s.at), unit);
-    const p = map.get(k) || { key: k, w: [], a: [], best: false };
-    p.w.push(Number(s.wpm)); p.a.push(Number(s.acc));
-    if (bests.has(s.id)) p.best = true;
-    map.set(k, p);
-  }
-  return [...map.values()].sort((a, b) => (a.key < b.key ? -1 : 1)).slice(-max).map((p) => ({
-    key: p.key, runs: p.w.length, wpm: mean(p.w), acc: mean(p.a), best: p.best,
-  }));
+export function progressSeries(profile, unit = "week", max = 26, now = new Date()) {
+  const from = windowStart(unit, max, now);
+  const cover = keptCover(profile);
+  const days = speedDays(profile, from, rangeEnd(now), cover);
+  if (!days.size) return [];
+  const bestRuns = new Set(recordBests(profile).map((b) => b.id));
+  const bestKeys = new Set(((profile && profile.sessions) || []).filter((s) => s && s.id && bestRuns.has(s.id) && s.at).map((s) => periodKey(new Date(s.at), unit)));
+  /* The profile's first day with a run, kept or counted by day. */
+  const daily = (profile && profile.daily) || {};
+  const first = [cover.oldest, ...Object.keys(daily).filter((k) => daily[k] && Number(daily[k].sessions) > 0)].filter(Boolean).sort()[0] || [...days.keys()].sort()[0];
+  const [fy, fm, fd] = first.split("-").map(Number);
+  const start = new Date(Math.max(from, new Date(fy, fm - 1, fd).getTime()));
+  return periodSeries(days, start, new Date(now.getFullYear(), now.getMonth(), now.getDate()), unit)
+    .map((p) => ({ key: p.key, runs: p.runs, wpm: p.wpm, acc: p.acc, best: bestKeys.has(p.key) }));
+}
+/* Whether a Progress window reaches past the runs kept and their sums. */
+export function progressCut(profile, unit = "week", max = 26, now = new Date()) {
+  return rangeCut(profile, windowStart(unit, max, now), rangeEnd(now), { sums: true });
 }
 export function periodLabel(key, unit) {
   const [y, m, d] = key.split("-").map(Number);
@@ -113,19 +121,45 @@ export function periodLabel(key, unit) {
 }
 
 /* Each run that set a new personal best, oldest first: a counted test,
-   faster than every earlier counted test of its setup in the runs kept. */
+   faster than every earlier counted test of its setup.
+
+   The runs kept may not reach back to the start (the cap,
+   engine/limits.js), so the comparison starts from the bests the
+   profile holds (profile.testBests, what the results card and Personal
+   bests read): a best whose run is no longer kept stands before every
+   run kept, and a slower run after it is no best (release 242). A run
+   recorded from release 242 on carries `pb` itself (0 for none, 1, or 2
+   for the first best of its setup; engine/session-recorder.js): a 0 is
+   never a best, though the runs before it are gone. A first best is
+   called so only when the runs kept are every run, or the run says so. */
 export function recordBests(profile) {
-  const runs = ((profile && profile.sessions) || []).filter((s) => counted(s) && TEST_MODES.has(s.mode) && !s.noBest).slice().sort((a, b) => (a.at < b.at ? -1 : 1));
+  const p = profile || {};
+  const runs = (p.sessions || []).filter((s) => counted(s) && TEST_MODES.has(s.mode) && !s.noBest).slice().sort((a, b) => (a.at < b.at ? -1 : 1));
+  const cover = keptCover(p);
+  const keptIds = new Set((p.sessions || []).map((s) => s && s.id).filter(Boolean));
+  const oldest = runs.length ? runs[0].at : null;
   const top = new Map();
+  for (const [key, b] of Object.entries(p.testBests || {})) {
+    if (!b || !Number.isFinite(Number(b.wpm))) continue;
+    if (b.id && keptIds.has(b.id)) continue;
+    if (b.at && oldest && b.at >= oldest) continue;
+    top.set(key, Number(b.wpm));
+  }
   const out = [];
   for (const s of runs) {
     let key = null;
     try { key = testKey(setupOfRun(s)); } catch { key = null; }
     if (!key) continue;
-    const prev = top.get(key);
-    if (prev == null || Number(s.wpm) > prev) {
-      top.set(key, Number(s.wpm));
-      out.push({ id: s.id, at: s.at, key, wpm: Number(s.wpm), acc: Number(s.acc), first: prev == null, setup: setupOfRun(s) });
+    const prev = top.has(key) ? top.get(key) : null;
+    const faster = prev == null || Number(s.wpm) > prev;
+    if (faster) top.set(key, Number(s.wpm));
+    /* A run that says it set no best set none; one that says it did is
+       still checked against the bests before it, since another device's
+       faster run may have come first. */
+    const told = s.pb === 0 || s.pb === 1 || s.pb === 2;
+    if (faster && (!told || s.pb > 0)) {
+      const first = s.pb === 2 || (!told && prev == null && !cover.trimmed);
+      out.push({ id: s.id, at: s.at, key, wpm: Number(s.wpm), acc: Number(s.acc), first, setup: setupOfRun(s) });
     }
   }
   return out;

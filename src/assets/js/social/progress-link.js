@@ -95,7 +95,10 @@ export function dayText(day) {
 /* A weakest key's line on the link's page: "88% accurate, 31 wpm".
    `sp(wpm)` writes a speed in the reader's unit. */
 export function keyLine(k, sp) {
-  const acc = `${Math.round(k.acc)}% accurate`;
+  /* Rounded down, as every accuracy on the site is (util/number-look.js
+     shownAccuracy); written out here, since the account service reads
+     this file too. */
+  const acc = `${Math.floor((Number(k.acc) || 0) + 1e-6)}% accurate`;
   return k.wpm == null ? acc : `${acc}, ${sp(k.wpm)}`;
 }
 

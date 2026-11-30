@@ -761,8 +761,13 @@ export class ReplayPlayer {
 
     const sharedWpm = this.model.wpm;
     const sharedAcc = this.model.acc;
+    /* A link made before release 241 carries the speed as it was then
+       counted, every correct keystroke; since then speed counts only what
+       stands at the end. Either reading of the same keys is the same run. */
+    const before241 = Number(res.ms) > 0 ? ((Number(res.correctKeys) || 0) / 5) / (Number(res.ms) / 60000) : 0;
     const wpmOk = sharedWpm == null
-      || Math.abs(Math.round(res.wpm) - Math.round(sharedWpm)) <= WPM_TOLERANCE;
+      || Math.abs(Math.round(res.wpm) - Math.round(sharedWpm)) <= WPM_TOLERANCE
+      || Math.abs(Math.round(before241) - Math.round(sharedWpm)) <= WPM_TOLERANCE;
     const accOk = sharedAcc == null
       || Math.abs(Math.round(res.accuracy) - Math.round(sharedAcc)) <= ACC_TOLERANCE;
     /* Numbers close to the shared ones are not enough. A run that

@@ -39,11 +39,15 @@
         (release 196, the redesign board): your character, the sections
         in order and closed, the cards drawn from each item's own file,
         See all and what is not on sale, trying on and leaving, Buy from
-        a card, the result, In your Cache, selling back, 44 px targets.
+        a card, the result, In your Cache, selling back, 44 px targets;
+        at 1440 px two columns, the left held in view, a shelf a grid of
+        four cards or more a row, at 390 px one column (release 239).
      H. Your cache: More opens In your Cache; wear and take off (aria-pressed), the picture wearing
         it on You and in the header, the four-piece limit, a kit.
-     I. A supply drop on the results card: with reduced motion drawn
-        open with no animation; with motion, opened by anime.js.
+     I. A supply drop on the results card (release 229): an aircraft, a
+        crate under a parachute and the coin with "+N", on the card's axis
+        in a stage that holds its height; with reduced motion drawn open
+        at once; one sentence for a screen reader.
 
    Run: node scripts/check-depot.mjs
         BASE_URL=http://127.0.0.1:8765 node scripts/check-depot.mjs
@@ -481,6 +485,32 @@ if (B && built) {
       chk(got.rope === "Wearing" && got.names && got.find, "an item you wear says so; every Buy names the item and its price by its grade; Flags opens on Find a flag", JSON.stringify({ rope: got.rope, find: got.find }));
       chk(!whole.length, "the drawings came from each item's own file, never the whole catalog's", whole.join(" "));
       chk(!got.small44.length && !got.wide, "every target 44 px or more, and no sideways scroll", JSON.stringify(got.small44.slice(0, 5)));
+      /* Wider on a computer (release 239; the owner, November 30, 2026):
+         at 1440 px two columns, the left held under the header as the
+         page scrolls, and an open shelf a grid of four cards or more a
+         row; at 390 px one column, each shelf a row that scrolls
+         sideways, as before. On both, a row's cards are equally tall. */
+      const lay = await p.evaluate(async () => {
+        const side = document.querySelector("[data-depot-side]"), main = document.querySelector(".depot-main");
+        const s = side.getBoundingClientRect(), m = main.getBoundingClientRect();
+        const rowsOf = (ul) => { const by = new Map(); for (const li of ul.children) { const r = li.getBoundingClientRect(), k = Math.round(r.top); if (!by.has(k)) by.set(k, []); by.get(k).push(Math.round(r.height)); } return [...by.values()]; };
+        const uneven = [];
+        for (const ul of document.querySelectorAll(".depot-sec[open] .depot-row")) for (const hs of rowsOf(ul)) if (Math.max(...hs) - Math.min(...hs) > 1) uneven.push(`${ul.id}: ${hs.join(",")}`);
+        const band = document.querySelector("#depot-sec-bandana .depot-row");
+        const perRow = rowsOf(band)[0].length;
+        const swipes = band.scrollWidth > band.clientWidth + 1;
+        const head = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 64;
+        window.scrollTo(0, 1600);
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const held = side.getBoundingClientRect().top;
+        window.scrollTo(0, 0);
+        return { /* Side by side: the left ends before the shelves begin. Their tops
+           are not compared: an open shelf may have scrolled the page, and the
+           left column, sticky, then sits lower than the shelves' top. */
+        beside: s.right <= m.left + 1 && s.width > 0 && m.width > 0, under: m.top >= s.bottom - 1, pos: getComputedStyle(side).position, unstuck: side.hasAttribute("data-unstuck"), held: Math.round(held - head), perRow, swipes, uneven };
+      });
+      if (width === 1440) chk(lay.beside && lay.pos === "sticky" && !lay.unstuck && lay.held >= 0 && lay.held <= 24 && lay.perRow >= 4 && !lay.swipes && !lay.uneven.length, "at 1440 px two columns: the left held under the header as the page scrolls, and an open shelf a grid of four cards or more a row, each as tall as the row", JSON.stringify(lay));
+      else chk(lay.under && lay.pos !== "sticky" && lay.swipes && !lay.uneven.length, "at 390 px one column, each open shelf a row that scrolls sideways, its cards equally tall", JSON.stringify(lay));
       /* See all: the grid, and what is not on sale today under it (B8). */
       await p.click("#depot-sec-frame [data-see-all]");
       await p.waitForTimeout(300);
@@ -611,27 +641,66 @@ if (B && built) {
       await p.click(".tt-stage").catch(() => {});
       const text = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
       for (const ch of text) await p.keyboard.type(ch, { delay: 85 });
-      await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 30000 });
-      await p.waitForTimeout(reduced ? 300 : 1800);
+      if (!reduced) await p.waitForSelector('#tt-drop[data-open="moving"]', { timeout: 30000 }).catch(() => {});
+      else await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 30000 });
+      /* Release 229 (the owner, November 30, 2026): an aircraft crosses
+         the stage under the numbers, a crate falls under a parachute,
+         lands on the card's axis and opens, and the coin rises with
+         "+N"; no words but one sentence for a screen reader. Its stage
+         holds its height from the start, so nothing on the card moves. */
+      const stageAt = await p.evaluate(() => { const s = document.querySelector("#tt-drop .drop__stage"); return s ? Math.round(s.getBoundingClientRect().height) : 0; });
+      if (!reduced) {
+        const mid = await p.evaluate(() => ({ open: document.getElementById("tt-drop").dataset.open, moving: document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest("#tt-drop")).length }));
+        chk(mid.open === "moving" && mid.moving >= 5, "with motion, the drop plays with the browser's own animations", JSON.stringify(mid));
+        /* Its key moments, held still for a picture: the aircraft over
+           the axis, the crate under its canopy, the lid opening, then
+           played on. */
+        const at = (ms) => p.evaluate((ms) => { for (const a of document.getAnimations()) if (a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest("#tt-drop")) { a.pause(); a.currentTime = ms; } }, ms);
+        await at(480); await shot(p, `drop-${width}-${theme}-flight`);
+        await at(1050); await shot(p, `drop-${width}-${theme}-falling`);
+        await at(1900); await shot(p, `drop-${width}-${theme}-opening`);
+        await p.evaluate(() => { for (const a of document.getAnimations()) if (a.playState === "paused") a.play(); });
+        await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 30000 });
+      }
+      await p.waitForTimeout(reduced ? 300 : 1200);
       const drop = await p.evaluate(async () => {
         const el = document.getElementById("tt-drop");
         const d = await import("/assets/js/engine/depot.js");
         const { getActive } = await import("/assets/js/profiles.js");
         const day = Object.keys((getActive().depot || {}).drops || {});
-        return el ? { text: el.textContent.trim(), open: el.dataset.open, coins: Number(el.dataset.coins), animated: !!window.__ttDropAnimated, hidden: el.querySelector(".drop-crate").getAttribute("aria-hidden"), href: el.querySelector("a").getAttribute("href"), kept: day.length, n: getActive().depot.drops[day[0]].n, balance: d.ledgerOf(getActive()).drops.length } : null;
+        if (!el) return null;
+        const mid = (r) => (r.left + r.right) / 2;
+        const card = document.querySelector("#tt-results .results__head").getBoundingClientRect();
+        const stage = el.querySelector(".drop__stage"), crate = el.querySelector(".drop__crate"), pill = el.querySelector(".drop__pill");
+        const side = document.querySelector("#tt-results .results__side, #tt-results .results__title");
+        const said = el.querySelector(".sr-only");
+        return {
+          said: said && said.textContent, words: el.textContent.replace(said ? said.textContent : "", "").replace(/\s+/g, " ").trim(),
+          open: el.dataset.open, coins: Number(el.dataset.coins), animated: !!window.__ttDropAnimated, hidden: stage.getAttribute("aria-hidden"),
+          plane: !!el.querySelector("svg.drop__plane"), links: el.querySelectorAll("a, button").length,
+          axis: [mid(card), mid(crate.getBoundingClientRect()), mid(pill.getBoundingClientRect())].map((x) => Math.round(x)),
+          clear: !side || side.getBoundingClientRect().bottom <= stage.getBoundingClientRect().top + 1,
+          h: Math.round(stage.getBoundingClientRect().height), coinName: (pill.querySelector('svg[role="img"]') || { getAttribute: () => "" }).getAttribute("aria-label"),
+          kept: day.length, n: getActive().depot.drops[day[0]].n, balance: d.ledgerOf(getActive()).drops.length,
+          wide: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
       });
-      chk(drop && /^Supply drop: \d+\. Supply Depot$/.test(drop.text) && drop.coins >= 5 && drop.coins <= 25 && drop.kept === 1 && drop.n === drop.coins && drop.hidden === "true" && drop.href === "/you/depot/",
-        `the card (${theme}, ${width} px): a supply drop's line, its coins kept once, the crate hidden from a screen reader`, JSON.stringify(drop));
-      chk(drop && drop.open === "true" && drop.animated === !reduced, reduced ? "with reduced motion the crate is drawn open, and nothing moves" : "with motion, anime.js opens the crate", JSON.stringify(drop));
-      /* Release 201 (the owner's approval of 28 November 2026): the run raised the coin balance, so one line under the numbers shows the coin drawing, "+N" and why; with motion anime.js plays it, with reduced motion it is shown at once, still. */
+      chk(drop && /^Supply drop: \d+ coins\.$/.test(drop.said) && drop.words === `+${drop.coins}` && drop.coins >= 5 && drop.coins <= 25 && drop.kept === 1 && drop.n === drop.coins && drop.hidden === "true" && drop.plane && !drop.links && drop.coinName === "GuerillaCoin",
+        `the card (${theme}, ${width} px): a supply drop shows the coin and "+N", says one sentence to a screen reader, and keeps its coins once`, JSON.stringify(drop));
+      chk(drop && Math.abs(drop.axis[0] - drop.axis[1]) <= 1 && Math.abs(drop.axis[0] - drop.axis[2]) <= 1 && drop.clear && drop.h === stageAt && drop.h > 0 && !drop.wide,
+        `the crate and the coin on the card's axis, under the numbers, the stage's height held from the start`, JSON.stringify(drop));
+      chk(drop && drop.open === "true" && drop.animated === !reduced, reduced ? "with reduced motion the crate is drawn open with the coin, and nothing moves" : "the drop ends open, with the coin out", JSON.stringify(drop));
+      /* Release 201: a run that raised the coin balance in other ways too
+         shows the coin line, "+N" and why, for the rest; a drop alone
+         shows none. */
       const coin = await p.evaluate(() => {
         const el = document.getElementById("tt-coins");
         if (!el) return null;
         const img = el.querySelector('svg[role="img"]');
         return { text: el.textContent.replace(/\s+/g, " ").trim(), name: img && img.getAttribute("aria-label"), animated: !!window.__ttCoinAnimated, opacity: el.style.opacity, n: Number(el.dataset.coins) };
       });
-      chk(coin && /^\+[\d,]+ (from a drop|for ((today's|this week's|this month's|this year's)( and (this week's|this month's|this year's))? missions?|this week's campaign|an achievement|[\d,]+ achievements|a drop)((, | and |, and )(this week's campaign|an achievement|[\d,]+ achievements|a drop))*)$/.test(coin.text) && coin.name === "GuerillaCoin" && coin.n >= 5 && coin.opacity === "" && coin.animated === !reduced,
-        reduced ? "with reduced motion the coin line is shown at once, still" : "the coin line: the drawing named GuerillaCoin, +N and why, played with anime.js", JSON.stringify(coin));
+      chk(!coin || (/^\+[\d,]+ for ((today's|this week's|this month's|this year's)( and (this week's|this month's|this year's))? missions?|this week's campaign|an achievement|[\d,]+ achievements)((, | and |, and )(this week's campaign|an achievement|[\d,]+ achievements))*$/.test(coin.text) && coin.name === "GuerillaCoin" && coin.opacity === ""),
+        "no coin line says \"from a drop\": the crate holds those coins, and the line names every other kind that paid (release 243)", JSON.stringify(coin));
       await shot(p, `drop-${width}-${theme}${reduced ? "-reduced" : ""}`);
       if (reduced && width === 390) {
         /* A second good run the same day brings none. */

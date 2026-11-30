@@ -342,7 +342,7 @@ export function challengeCatalog(lists = {}) {
   }
   for (const secs of [60, 120]) for (const cons of [70, 80, 90]) for (const wpm of [30, 50, 70]) {
     add("consistency", `cs-${secs}-${cons}`, `Consistency, ${timeText(secs)} at ${cons}%`, `${wpm} wpm`, { id: `cs-${secs}-${cons}-${wpm}`, mode: "time", durationSec: secs, source: lang("1k"), goal: { wpm, acc: 95, consistency: cons },
-      blurb: `Type for ${timeText(secs)} at ${wpm} wpm or faster with ${cons}% consistency: an even speed, second by second.` });
+      blurb: `Type for ${timeText(secs)} at ${wpm} wpm or faster with ${cons}% consistency: an even speed, word by word.` });
   }
   for (const words of [50, 100, 200]) for (const acc of [95, 97, 99]) for (const wpm of [30, 50, 70]) {
     add("nofix", `nf-${words}-${acc}`, `No fixing, ${plural(words, "word", "words")} at ${acc}%`, `${wpm} wpm`, { id: `nf-${words}-${acc}-${wpm}`, mode: "words", words, source: lang("1k"), goal: { wpm, acc },

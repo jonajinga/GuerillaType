@@ -51,9 +51,10 @@
        stayed off on 23 November 2026 (notes/defaults.md). #}
     {% if held.teasing %}{{ row.toggle("pref-teasing") }}{% endif %}
     {{ row.toggle("pref-glarses") }}
-    {# The gorilla beside a new personal best (release 38, A8): on, and
-       off keeps the results card plain. #}
-    {{ row.toggle("pref-cardMascot") }}
+    {# Your picture on a new best (release 38) went with release 227: the
+       owner (November 30, 2026) keeps the words alone, so the switch had
+       nothing left to turn off. Its address leads to the fireworks
+       (settings-page.js, ALIASES). #}
     {# Fireworks on any new personal best (fx/best-fireworks.js): on. #}
     {{ row.toggle("pref-bestFireworks") }}
   {{ row.endgroup("results-numbers") }}

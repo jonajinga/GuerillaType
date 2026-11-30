@@ -48,6 +48,7 @@ import { rankOfLevel, nextRank, rankFloorWpm } from "./rank.js";
 import { mainTrack } from "./skill-summary.js";
 import { weakestKeys } from "../stats/progress-snapshot.js";
 import { modeName } from "../stats/mode-names.js";
+import { wholeAccuracy } from "../util/number-look.js";
 
 export const FIELD_REPORT_KIND = "field_report";
 /* As long as the Field Post keeps a dispatch (its help: "A dispatch is
@@ -133,7 +134,7 @@ export function fieldReport(profile, monday, { speed = (w) => `${Math.round(w)} 
     : `You played ${parts.join(" and ")}.`);
   /* The best run. */
   if (best) {
-    body.push(`Your best run was ${speed(Number(best.wpm))} at ${Math.round(Number(best.acc) || 0)}% accuracy, ${runKind(best.mode)}, on ${weekday(localDayIso(new Date(best.at)))}.`);
+    body.push(`Your best run was ${speed(Number(best.wpm))} at ${wholeAccuracy(Number(best.acc) || 0)}% accuracy, ${runKind(best.mode)}, on ${weekday(localDayIso(new Date(best.at)))}.`);
   }
   /* The rank. */
   const tid = mainTrack(p, to);

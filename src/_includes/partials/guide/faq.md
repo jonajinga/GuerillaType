@@ -20,7 +20,7 @@ Leaderboards need accounts, and this site runs without them. Your personal bests
 
 {% endif %}### Can I message other people?
 
-No. People cannot send messages to one another here. The Dead Drop reaches me, and reviews and the ideas board show only what I choose to publish.
+{% if site.accounts.enabled %}Not in your own words. Signed in, friends can send each other set phrases, runs, duels and suggestions, which arrive in the Field Post, but nobody can write a message of their own to another person. The Dead Drop reaches me, and reviews and the ideas board show only what I choose to publish.{% else %}No. People cannot send messages to one another here. The Dead Drop reaches me, and reviews and the ideas board show only what I choose to publish.{% endif %}
 
 ### Why an editorial style instead of pure mono?
 

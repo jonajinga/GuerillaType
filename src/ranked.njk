@@ -15,7 +15,12 @@ pageSlug: ranked
   your place this week on the board chosen below, and your best speed
   this week; a figure the service cannot give is left out. Then the three
   runs everyone types the same, each a card that starts it: the Daily,
-  the Weekly challenge and the Text of the year. Then one grouped list
+  the Weekly challenge and the Text of the year. Each card has the same
+  lines (release 235): its period on top, with Done beside it once you
+  have run it in this period; its name; your best run of the period,
+  from this device's own saved runs; your place on its board, when the
+  service gives it; when its board resets; and Start, or Try again once
+  you have run it, at the foot. Then one grouped list
   of choices, the test, its length (for code, the language), and, where
   a ranked run offers it, punctuation and numbers; and one large button
   that names the choice. Signed out the button is Sign in, and a line
@@ -49,8 +54,9 @@ pageSlug: ranked
   <div class="rk-trio">
     {%- for r in [["daily", "Daily", "Daily 50 words"], ["weekly", "Weekly", "Weekly challenge"], ["year", "Year", "Text of the year"]] %}
     <a class="rk-shared ranked__run" id="ranked-{{ r[0] }}" data-ranked-row="{{ r[0] }}" href="/practice/?ranked={{ r[0] }}">
-      <span class="rk-shared__top"><span>{{ r[1] }}</span><span class="rk-shared__reset" data-ranked-reset hidden></span></span>
+      <span class="rk-shared__top"><span data-ranked-period>{{ r[1] }}</span><span class="rk-shared__done" data-ranked-done hidden>{% inlineSvg "check" %}Done</span></span>
       <b class="rk-shared__name" data-ranked-name>{{ r[2] }}</b>
+      <span class="rk-shared__lines"><span data-ranked-mine hidden></span><span data-ranked-place hidden></span><span class="rk-shared__reset" data-ranked-reset hidden></span></span>
       <span class="rk-shared__go"><span data-ranked-go>Start</span>{% inlineSvg "chevron-right" %}</span>
     </a>
     {%- endfor %}

@@ -52,6 +52,26 @@ const ORDER_NS = "tt:list-order:";
 const fmt = (n) => Number(n).toLocaleString("en-US");
 const cap = (k) => k.replace(/(^|-)([a-z])/g, (m, d, c) => c.toUpperCase());
 
+/* For a page whose groups are folded (<details data-lc-group>; the
+   lessons' stages, release 224, and the word lists' groups, release
+   225): an onRender that opens every group while a search or a filter
+   is on, so what matches shows, and puts back the groups that were
+   open before once it is cleared. */
+export function foldsFollowFilters(root, results) {
+  let wasOpen = null;
+  return () => {
+    const on = !!(root.querySelector("[data-lc-q]").value.trim()) || [...root.querySelectorAll("[data-lc-filter]")].some((el) => el.value);
+    const folds = [...results.querySelectorAll("details[data-lc-group]")];
+    if (on && !wasOpen) {
+      wasOpen = new Set(folds.filter((d) => d.open));
+      for (const d of folds) d.open = true;
+    } else if (!on && wasOpen) {
+      for (const d of folds) d.open = wasOpen.has(d);
+      wasOpen = null;
+    }
+  };
+}
+
 export function mountListControls(opts) {
   const root = opts.root;
   const results = opts.results;

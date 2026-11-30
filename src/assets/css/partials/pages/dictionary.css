@@ -29,12 +29,12 @@
 .dict-main{min-width:0}
 .dict-main[data-wait] .dict-list{visibility:hidden;min-height:100vh}
 
-/* Each page of fifty is laid out only when it is near the screen, so a
+/* Each page (about 32 KB of entries) is laid out only when it is near the screen, so a
    long scroll of S stays smooth. A page is laid out in full once when it
    comes, and only then (data-cv, pages/dictionary-page.js) is it left
    out while far away, so the height kept for it is its own and nothing
    on the screen moves. */
-.dict-page{contain-intrinsic-size:auto 4600px}
+.dict-page{contain-intrinsic-size:auto 16000px}
 .dict-page[data-cv]{content-visibility:auto}
 .dict-letter{margin:var(--space-5) 0 var(--space-2);font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.2;color:var(--fg-0)}
 .dict-page:first-child .dict-letter{margin-top:var(--space-2)}
@@ -94,3 +94,12 @@ a.dict-index__a:focus-visible{outline:2px solid var(--focus);outline-offset:-2px
   .dict-index{bottom:var(--space-2)}
 }
 @media (prefers-reduced-motion:reduce){.dict-row{transition:none}}
+
+/* An entry (release 236): its headword and part of speech, then its
+   senses, each a row of its own with its number, check, star and Type. */
+.dict-entry{list-style:none;padding:var(--space-2) 0 0}
+.dict-entry > .dict-row__head{padding:0 0 var(--space-1)}
+.dict-senses{list-style:none;margin:0;padding:0}
+.dict-senses > .dict-row{padding-top:var(--space-2);padding-bottom:var(--space-2)}
+.dict-senses .dict-row__d{margin-top:0}
+.dict-row__n{font-weight:var(--fw-medium);color:var(--fg-1);font-variant-numeric:tabular-nums}

@@ -6,6 +6,7 @@
 
 import { loadD3 } from "./d3-loader.js";
 import { inkRamp } from "./ink-ramp.js";
+import { shiftOf } from "./key-numbers.js";
 
 let _sortBy = "errorRate";   // errorRate | n | avgMs | char
 
@@ -61,7 +62,9 @@ export async function renderCharacterTableD3(host, keys) {
           ${rows.map((r) => {
             const errPct = Math.max(2, Math.min(100, (r.errorRate / maxErr) * 100));
             const msPct = Math.max(2, Math.min(100, (r.avgMs / maxMs) * 100));
-            const display = r.ch === " " ? "␣" : escape(r.ch);
+            /* A capital is typed with Shift: "Shift Z", as Slowest keys
+               names it, so it is not read as the z key (release 238). */
+            const display = r.ch === " " ? "␣" : shiftOf(r.ch) ? `<span class="key-shift__mod">Shift</span> ${escape(r.ch)}` : escape(r.ch);
             return `
               <tr>
                 <td class="chart-table__char">${display}</td>

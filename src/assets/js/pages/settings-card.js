@@ -24,11 +24,9 @@ import { MARK_BACKSPACE } from "../share/codec.js";
 const CHART_CONTROLS = { "pref-cardChartSpeed": "speed", "pref-cardChartRaw": "raw", "pref-cardChartErrors": "errors", "pref-cardChartSmooth": "smooth", "pref-cardChartHeight": "height" };
 const prefs = () => ((getActive() || {}).preferences) || {};
 
-/* Lucide (ISC), as the card draws them: ribbon for the personal best,
-   chevron-down for Details, and the four actions' own. */
+/* Lucide (ISC), as the card draws them: chevron-down for Details, and the four actions' own. */
 const svg = (inner) => `<svg class="results__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${inner}</svg>`;
 const ICON = {
-  ribbon: svg(`<path d="M12 11.22C11 9.997 10 9 10 8a2 2 0 0 1 4 0c0 1-.998 2.002-2.01 3.22"/><path d="m12 18 2.57-3.5"/><path d="M6.243 9.016a7 7 0 0 1 11.507-.009"/><path d="M9.35 14.53 12 11.22"/><path d="M9.35 14.53C7.728 12.246 6 10.221 6 7a6 5 0 0 1 12 0c-.005 3.22-1.778 5.235-3.43 7.5l3.557 4.527a1 1 0 0 1-.203 1.43l-1.894 1.36a1 1 0 0 1-1.384-.215L12 18l-2.679 3.593a1 1 0 0 1-1.39.213l-1.865-1.353a1 1 0 0 1-.203-1.422z"/>`),
   chevron: svg(`<path d="m6 9 6 6 6-6"/>`),
   next: svg(`<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>`),
   repeat: svg(`<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>`),
@@ -69,7 +67,7 @@ function sampleCard() {
       time: { value: "30s", label: "time" },
       xp: { value: "1,240", label: "XP" },
     },
-    pbHtml: `<span class="results__pr results__pr--lifetime">${ICON.ribbon}New personal best</span>`,
+    pbHtml: `<span class="results__pr results__pr--lifetime">New personal best</span>`,
     xpHtml: `<p class="results__xp"><span class="results__xp-gain">XP 1,240, up 12.</span></p>`,
     missed: ["which", "their", "every", "might"],
     leadHtml: `<p class="results__meta">30 seconds · English 1k</p>`,

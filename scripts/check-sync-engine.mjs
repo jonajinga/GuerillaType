@@ -34,6 +34,20 @@
      J. Keep on this device only (release 41c, 41c.1): a profile switched
         off leaves the account, the other device keeps its copy on that
         device only, and switching it on again puts it back.
+     K. A desktop and a phone (the owner's report, November 30, 2026):
+        the quarters arranged on the desktop reach the phone and stay
+        there when the phone places a thing of its own while the two
+        are apart; a place cleared travels; the phone opened a minute
+        after its last look still looks; the time typed today counts
+        both; a profile too large for a closing tab's request is still
+        sent when the tab is hidden; and release 248 sends every
+        profile once from each device.
+     L. Release 249 (the owner, November 30, 2026: "sync all three"): the
+        dictionary's schedule of missed words, a place in a class or a
+        family, and the keys of progress links, each kept on one device
+        before, are moved in on the first load and reach the other
+        device; a word learned, a class left and a link withdrawn travel
+        too.
 
    (The harness grew out of the reviewers' scripts.) */
 
@@ -63,11 +77,14 @@ class MemStorage {
   clear() { this.m.clear(); }
 }
 const win = new EventTarget();
+const docListeners = {};
 win.matchMedia = () => ({ matches: false });
 globalThis.window = win;
 globalThis.document = {
   visibilityState: "visible",
-  addEventListener() {}, removeEventListener() {},
+  /* Recorded, so section K can hide the page (sync/engine.js,
+     flushOnHide). */
+  addEventListener(type, fn) { (docListeners[type] ||= []).push(fn); }, removeEventListener() {},
   querySelector: (sel) => (String(sel).includes("gt-api") ? { getAttribute: () => "http://api.test" } : null),
   documentElement: { setAttribute() {}, removeAttribute() {} },
 };
@@ -592,6 +609,208 @@ try {
     await sync(lap);
     chk([...acct("jo").blobs.values()].some((b) => b.profileId === X && b.deviceId === getDevice(lap)) && !acct("jo").tombs.has(X), "switched on again, it goes back into the account");
     chk(all(lap).find((p) => p.id === X).sync.account === "jo", "and the laptop's copy is in it");
+  }
+
+  /* ============================================================ K */
+  console.log("\nK. A desktop and a phone: the quarters, the time typed today, and looking on every page");
+  {
+    const Q = await import("../src/assets/js/engine/quarters.js");
+    const { typedTodayText } = await import("../src/assets/js/engine/daily-goal.js");
+    const later = () => new Promise((r) => realSetTimeout(r, 5));
+    /* As social/my-quarters.js does it: the thing bought (here written
+       straight into the depot record, as the Trading Post's fold does),
+       then placed through updateActive, which stamps the change. */
+    const own = (b, ids) => { use(b); engine.startSync({ id: b.user, handle: "H" + b.user }); profiles.updateActive((p) => { p.depot = { ...(p.depot || {}), bought: { ...((p.depot || {}).bought || {}) } }; for (const id of ids) p.depot.bought["q:" + id] = { at: "2026-11-29T10:00:00.000Z", price: 50 }; return p; }); };
+    const place = (b, pl, id) => { use(b); engine.startSync({ id: b.user, handle: "H" + b.user }); const next = Q.setPlace(profiles.getActive(), pl, id, []); if (!next) throw new Error("setPlace refused " + pl + " " + id); profiles.updateActive((q) => { q.preferences = { ...(q.preferences || {}), quarters: next }; return q; }); };
+    const placesOn = (b) => Q.placesOf(all(b)[0]);
+    const owner = { window: "win-chime", wall: "wall-fern", light: "light-lantern", library: "lib-ladder", desk: "desk-mug", floor: "floor-stove", pet: "pet-parrot", roof: "roof-birdhouse" };
+    const desk = browser("desk-k"), phone = browser("phone-k");
+    typeRun(desk);
+    await signIn(desk, "ko");
+    await signIn(phone, "ko");
+    own(desk, Object.values(owner));
+    own(phone, [...Object.values(owner), "shelf-crate"]);
+    await sync(desk); await sync(phone);
+    // Apart: the desktop is furnished, and the phone puts a shelf up.
+    for (const [pl, id] of Object.entries(owner)) { place(desk, pl, id); await later(); }
+    place(phone, "shelf", "shelf-crate");
+    await sync(desk); await sync(phone); await sync(desk);
+    const want = { ...owner, shelf: "shelf-crate" };
+    const same = (got) => JSON.stringify(Object.keys(want).sort().map((k) => [k, got[k]])) === JSON.stringify(Object.keys(want).sort().map((k) => [k, want[k]]));
+    chk(same(placesOn(phone)), "the phone shows the eight things placed on the desktop, and its own shelf", JSON.stringify(placesOn(phone)));
+    chk(same(placesOn(desk)), "and the desktop keeps them all, with the phone's shelf", JSON.stringify(placesOn(desk)));
+    // A place cleared on the phone is cleared on the desktop.
+    place(phone, "roof", null);
+    await sync(phone); await sync(desk);
+    chk(!placesOn(desk).roof && placesOn(desk).desk === "desk-mug", "the birdhouse taken down on the phone comes down on the desktop, and nothing else does", JSON.stringify(placesOn(desk)));
+    // A style on one step, and a kind, each on its own.
+    const st = Q.STYLES.find((x) => x.step === 2);
+    if (st) {
+      use(desk); profiles.updateActive((p) => { p.depot.bought["q:" + st.id] = { at: "2026-11-29T10:00:00.000Z", price: 50 }; return p; });
+      use(desk); engine.startSync({ id: "ko", handle: "Hko" });
+      const nx = Q.setStyle(profiles.getActive(), 2, st.id);
+      profiles.updateActive((q) => { q.preferences = { ...(q.preferences || {}), quarters: nx }; return q; });
+      place(phone, "yard", null);
+      await sync(desk); await sync(phone);
+      chk(Q.styleOf(all(phone)[0], 2) && Q.styleOf(all(phone)[0], 2).id === st.id && same({ ...placesOn(phone), roof: "roof-birdhouse" }), "a style chosen on the desktop reaches the phone with every place as it was", JSON.stringify(all(phone)[0].preferences.quarters));
+    }
+
+    // The Art place (release 253): hung on the desktop while the phone,
+    // apart, clears the yard; both reach both, and the art stays whole.
+    {
+      use(desk); engine.startSync({ id: "ko", handle: "Hko" });
+      const art = { pieces: ["alps", "twilight"], frame: "frame-wood", every: "hour" };
+      const nx = Q.setArt(profiles.getActive(), art);
+      profiles.updateActive((q) => { q.preferences = { ...(q.preferences || {}), quarters: nx }; return q; });
+      await later();
+      place(phone, "pet", null);
+      await sync(desk); await sync(phone); await sync(desk);
+      const artOn = (b) => JSON.stringify(Q.artOf(all(b)[0]));
+      chk(artOn(phone) === JSON.stringify(art) && artOn(desk) === JSON.stringify(art) && !placesOn(desk).pet && !placesOn(phone).pet && placesOn(phone).desk === "desk-mug",
+        "the art hung on the desktop reaches the phone whole, and the pet's bed cleared on the phone comes down on both", artOn(phone));
+      place(phone, "pet", "pet-parrot"); await sync(phone); await sync(desk);
+    }
+
+    // The phone opens a page a minute after its last look: it looks again.
+    use(phone); await sync(phone);
+    typeRun(desk); await sync(desk);
+    place(desk, "roof", "roof-birdhouse"); await sync(desk);
+    use(phone);
+    engine.stopSync();
+    const queued = [];
+    globalThis.setTimeout = (fn) => { queued.push(fn); return 1; };
+    try { engine.startSync({ id: "ko", handle: "Hko" }); } finally { globalThis.setTimeout = () => 0; }
+    // Only the page's own timer may start the look: none queued, none made.
+    if (queued.length) { for (const fn of queued) fn(); await engine.syncNow(); }
+    chk(placesOn(phone).roof === "roof-birdhouse", "a page opened on the phone soon after its last look still brings the desktop's change", JSON.stringify(placesOn(phone)));
+
+    // The time typed today counts both devices.
+    typeRun(phone); await sync(phone);
+    use(phone);
+    const pd = all(phone)[0], dd = all(desk)[0];
+    const day = Object.keys(pd.daily).sort().pop();
+    const runsMs = (b) => all(b)[0].sessions.reduce((t, x) => t + (Number(x.ms) || 0), 0);
+    const deskOwn = runsMs(desk);
+    chk(pd.sessions.length === dd.sessions.length + 1 && pd.daily[day].timeMs === deskOwn + Number(pd.sessions[0].ms) && pd.daily[day].timeMs === runsMs(phone), "today's time on the phone is the sum of both devices' runs", `${pd.daily[day].timeMs} vs desktop ${deskOwn} and ${pd.sessions.length} runs`);
+    use(phone);
+    chk(typedTodayText(pd, day) === typedTodayText({ daily: { [day]: { timeMs: runsMs(phone) } } }, day), "and the card's line says it", typedTodayText(pd, day));
+
+    // A profile too large for a closing tab's request is sent when the tab is hidden.
+    for (let i = 0; i < 350; i++) typeRun(desk);
+    await sync(desk);
+    place(desk, "yard", null);
+    place(desk, "roof", null);
+    const before = requests.length;
+    use(desk);
+    engine.startSync({ id: "ko", handle: "Hko" });
+    globalThis.document.visibilityState = "hidden";
+    try { for (const fn of docListeners.visibilitychange || []) fn(); } finally { globalThis.document.visibilityState = "visible"; }
+    await later(); await later();
+    const puts = requests.slice(before).filter((r) => r.method === "PUT");
+    const server = await blobOf("ko", all(desk)[0].id, getDevice(desk));
+    chk(puts.length >= 1 && puts.every((r) => !r.keepalive) && !(server.preferences.quarters.places || {}).roof, "hidden, a large profile is still sent, as an ordinary request", JSON.stringify(puts.map((r) => r.keepalive)));
+
+    // Release 248 sends every profile once from each device.
+    const fresh = browser("laptop-k");
+    await signIn(fresh, "ko");
+    use(fresh); engine.stopSync(); fresh.ls.removeItem("tt:sync-pushed-248");
+    engine.startSync({ id: "ko", handle: "Hko" });
+    chk(Object.keys(JSON.parse(fresh.ls.getItem("tt:sync-dirty") || "{}")).length === all(fresh).length && !!fresh.ls.getItem("tt:sync-pushed-248"), "the first page of release 248 queues every profile in the account to be sent once");
+    use(fresh); engine.stopSync(); fresh.ls.removeItem("tt:sync-dirty");
+    engine.startSync({ id: "ko", handle: "Hko" });
+    chk(!fresh.ls.getItem("tt:sync-dirty"), "and only once");
+
+    // A place set before the place times keeps its old time when another changes.
+    use(fresh);
+    const T0 = "2026-11-20T08:00:00.000Z";
+    const list = profiles.getProfiles();
+    list[0].preferences = { ...list[0].preferences, quarters: { places: { desk: "desk-mug", wall: "wall-fern" } } };
+    list[0].preferencesAt = { ...Object.fromEntries(Object.entries(list[0].preferencesAt || {}).filter(([k]) => !k.startsWith("quarters"))), quarters: T0, "quarters.places": T0 };
+    profiles.saveProfiles(list);
+    profiles.updateActive((q) => { q.preferences = { ...q.preferences, quarters: { places: { desk: "desk-mug" } } }; return q; });
+    const ts = profiles.getActive().preferencesAt;
+    chk(ts["quarters.places.desk"] === T0 && ts["quarters.places.wall"] > T0 && ts["quarters.places"] > T0, "a change to one place stamps it, and the place left alone keeps the time it had", JSON.stringify(ts));
+  }
+
+  /* ============================================================ L */
+  console.log("\nL. The dictionary's schedule, a place in a class or a family, and progress links' keys, on every device");
+  {
+    const dict = await import("../src/assets/js/engine/dictionary.js");
+    const DR = await import("../src/assets/js/dictionary-review.js");
+    const { placeStore } = await import("../src/assets/js/social/places.js");
+    const PK = await import("../src/assets/js/social/progress-keys.js");
+    const D = 86400000;
+    const desk = browser("desk-l"), phone = browser("phone-l");
+    typeRun(desk);
+    await signIn(desk, "lo");
+    await signIn(phone, "lo");
+    const X = all(desk)[0].id;
+    chk(all(phone)[0].id === X, "one profile on both");
+
+    // The dictionary: a schedule kept on the desktop before release 249.
+    const t0 = Date.now() - 2 * D;
+    use(desk);
+    desk.ls.setItem(dict.REVIEW_KEY, JSON.stringify({ lucid: { step: 0, due: t0 + D, len: "short" }, crisp: { step: 1, due: t0 + 3 * D, len: "long" } }));
+    engine.startSync({ id: "lo", handle: "Hlo" });
+    const st = DR.reviewStore();
+    chk(Object.keys(dict.readReview(st)).sort().join() === "crisp,lucid" && desk.ls.getItem(DR.MOVED_KEY) === "1", "the desktop's schedule moves into the profile on the first load", JSON.stringify(all(desk)[0].dictionaryReview));
+    const r1 = dict.recordReview({ id: "bear", len: "medium" }, 60, true, Date.now(), DR.reviewStore());
+    chk(r1.what === "missed", "a word missed on the desktop goes on the schedule");
+    await sync(desk); await sync(phone);
+    use(phone);
+    chk(Object.keys(dict.readReview(DR.reviewStore())).sort().join() === "bear,crisp,lucid" && JSON.parse(phone.ls.getItem(dict.REVIEW_KEY) || "{}").bear, "the phone has all three, and its early script's copy too", phone.ls.getItem(dict.REVIEW_KEY));
+    // The phone passes lucid's last review: learned.
+    use(phone); engine.startSync({ id: "lo", handle: "Hlo" });
+    profiles.updateActive((p) => { p.dictionaryReview.lucid = { step: 2, due: Date.now() - 1000, len: "short", at: p.dictionaryReview.lucid.at }; return p; });
+    const r2 = dict.recordReview({ id: "lucid", len: "short" }, 99, true, Date.now(), DR.reviewStore());
+    chk(r2.what === "learned", "the phone learns lucid");
+    await sync(phone); await sync(desk);
+    use(desk);
+    chk(!dict.readReview(DR.reviewStore()).lucid && dict.readReview(DR.reviewStore()).bear, "and it leaves the desktop's schedule too", JSON.stringify(all(desk)[0].dictionaryReview));
+
+    // A place in a class kept on the desktop before release 249.
+    const place = { pupil: "p".repeat(16), key: "k".repeat(43), name: "Quiet Otters", me: "Amber Heron", work: null };
+    use(desk);
+    desk.ls.setItem("tt:classes", JSON.stringify({ v: 1, places: { [X]: place } }));
+    engine.startSync({ id: "lo", handle: "Hlo" });
+    const deskClass = placeStore("tt:classes", "class");
+    chk(JSON.stringify(deskClass.keptPlace()) === JSON.stringify(place) && !desk.ls.getItem("tt:classes"), "the desktop's place in a class moves into the profile, and the old key goes");
+    const at0 = all(desk)[0].memberships.class.at;
+    deskClass.keepPlace({ ...place, work: { id: "w".repeat(16), at: "2026-11-30T08:00:00Z", work: { kind: "training" } } });
+    chk(all(desk)[0].memberships.class.at === at0, "the service's latest work changes the place, not when it was joined");
+    await sync(desk); await sync(phone);
+    use(phone);
+    const phoneClass = placeStore("tt:classes", "class");
+    chk(phoneClass.keptPlace() && phoneClass.keptPlace().key === place.key, "the phone is in the class too, with the same key");
+    // A family joined on the phone, then the class left there.
+    use(phone); engine.startSync({ id: "lo", handle: "Hlo" });
+    placeStore("tt:families", "family").keepPlace({ family: "f1", account: "lo", name: "Bright Lantern", me: "Calm Finch", goal: 60, work: null });
+    phoneClass.keepPlace(null);
+    await sync(phone); await sync(desk);
+    use(desk);
+    chk(placeStore("tt:classes", "class").keptPlace() === null, "leaving the class on the phone leaves it on the desktop");
+    chk((placeStore("tt:families", "family").keptPlace() || {}).family === "f1", "and the family joined on the phone is the desktop's too");
+
+    // Progress links' keys (the account's copy is folded by sync/keep.js).
+    use(desk);
+    // A link made ten days ago: it ends in twenty (links last 30 days).
+    const ends = new Date(Date.now() + 20 * D).toISOString().slice(0, 10);
+    desk.ls.setItem(PK.STORE_KEY, JSON.stringify({ v: 1, links: { [X]: { code: "a".repeat(12), token: "T".repeat(43), expires: ends }, other: { code: "b".repeat(12), token: "U".repeat(43), expires: ends } } }));
+    const deskCopy = { progress: PK.progressView([X]) };
+    chk(deskCopy.progress.length === 1 && deskCopy.progress[0].k === "T".repeat(43) && deskCopy.progress[0].at, "a link made before release 249 goes to the account with its key, and only for a profile in it", JSON.stringify(deskCopy.progress));
+    use(phone);
+    chk(PK.foldProgress([deskCopy], [X]) && PK.readStore().links[X].token === "T".repeat(43), "the phone holds the key, so it can withdraw the link");
+    chk(!PK.foldProgress([{ progress: [{ ...deskCopy.progress[0], p: "elsewhere" }] }], [X]), "a key for a profile not in this account is not taken");
+    const s = PK.readStore();
+    const had = s.links[X];
+    delete s.links[X];
+    s.gone[X] = { code: had.code, at: new Date(Date.now() + 1000).toISOString(), expires: had.expires };
+    PK.writeStore(s);
+    const phoneCopy = { progress: PK.progressView([X]) };
+    use(desk);
+    chk(PK.foldProgress([phoneCopy], [X]) && !PK.readStore().links[X] && PK.readStore().gone[X], "withdrawn on the phone, the desktop forgets the key");
+    use(phone);
+    chk(!PK.foldProgress([deskCopy], [X]) && !PK.readStore().links[X], "and the desktop's older copy cannot bring it back");
   }
 } catch (e) {
   chk(false, "the run completed", (e && e.stack) || String(e));

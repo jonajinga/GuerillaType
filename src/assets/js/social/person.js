@@ -18,18 +18,49 @@
    --pic-paper on the disc). */
 
 import { parseServedPicture, markSvg, ownerSvg } from "../og/picture.js";
-import { patchNode, rankFor } from "./rank-tag.js";
+import { patchNode, rankFor, flagFor } from "./rank-tag.js";
+import { poleNode, pairSoon } from "./name-flags.js";
 import { gearRoom } from "../og/gear-reach.js";
 
 /* The rank's patch at the lower left (plans/guerrilla-theme.md,
    "Approvals of 22 November 2026"), over the letter or the picture,
    breaking the circle a little. A disc under 32 px hides it
-   (components/social.css). */
+   (components/social.css).
+
+   One insignia for a person in one place (release 252; the owner,
+   November 30, 2026: "We have the rank insignia shown twice in some
+   places. That's duplicative."). Where the caller writes the rank's
+   name with its insignia beside the picture ("Fighter
+   CrimsonCypress834"), it passes { patch: false } and the patch is not
+   drawn; where no rank is written, the patch is the only sign of it and
+   stays. */
+const patchOff = new WeakMap();
+const rankOfDisc = new WeakMap();
 function addPatch(el, rankNo) {
-  const p = patchNode(rankNo);
+  addPole(el);
+  el.querySelector(":scope > .disc__patch")?.remove();
+  rankOfDisc.set(el, rankNo);
+  const p = patchOff.get(el) ? null : patchNode(rankNo);
   if (!p) { delete el.dataset.rankPatch; return; }
   el.dataset.rankPatch = p.dataset.rank;
   el.append(p);
+}
+
+/* The flag on its pole at the left (release 229, moved from the right
+   in release 252; social/name-flags.js poleNode), for a person who shows
+   a flag. A disc under 28 px hides it, and the flag after the codename
+   shows there instead (apple.css). The room it takes at the left and
+   the top is given as the gear's is. */
+const poleOf = new WeakMap();
+function addPole(el) {
+  const cc = poleOf.get(el);
+  el.querySelector(":scope > .disc__pole")?.remove();
+  if (!cc) { delete el.dataset.pole; return; }
+  const pole = poleNode(cc, el.dataset.poleHandle || "");
+  if (!pole) { delete el.dataset.pole; return; }
+  el.dataset.pole = cc;
+  el.append(pole);
+  pairSoon();
 }
 
 /* The room a picture's gear needs (release 220; the owner, November 29,
@@ -61,7 +92,8 @@ function clearRoom(el) {
 function placeRoom(el) {
   const worn = roomOf.get(el);
   if (!worn) return;
-  const w = el.getBoundingClientRect().width;
+  const box = el.getBoundingClientRect();
+  const w = box.width;
   if (!w) return;
   const svg = el.querySelector(":scope > svg[data-outfit]");
   /* Drawn large or small as dress() drew it; until then, as it will. */
@@ -70,6 +102,13 @@ function placeRoom(el) {
   const patch = el.querySelector(":scope > .disc__patch");
   const shown = patch && getComputedStyle(patch).display !== "none";
   const room = gear.map((g, i) => Math.ceil(Math.max(g, shown ? PATCH_ROOM[i] : 0) * w));
+  /* The flag's pole, measured as drawn. */
+  const pole = el.querySelector(":scope > .disc__pole");
+  if (pole && getComputedStyle(pole).display !== "none") {
+    const r = pole.getBoundingClientRect();
+    room[0] = Math.max(room[0], Math.ceil(box.top - r.top));
+    room[3] = Math.max(room[3], Math.ceil(box.left - r.left) + 2);
+  }
   const host = hostOf(el);
   if (room.every((x) => !x)) {
     for (const n of [el, host]) { n.removeAttribute("data-gear-room"); for (const k of sides) n.style.removeProperty(`--room-${k}`); }
@@ -124,15 +163,19 @@ let stamps = 0;
    (social/my-outfit.js), drawn over the mark's head by lib/og/outfit.js,
    which is loaded only when something is worn. The disc's size decides
    what shows: gear that breaks the circle only from 96 px up. */
-export function fillDisc(el, handle, pic, rankNo, worn) {
+export function fillDisc(el, handle, pic, rankNo, worn, { patch = true } = {}) {
   if (!el) return;
   rankNo = rankFor(handle, rankNo);
+  if (patch) patchOff.delete(el); else patchOff.set(el, true);
   const stamp = String(++stamps);
   el.dataset.picStamp = stamp;
   clearRoom(el);
   el.removeAttribute("style");
   delete el.dataset.pic;
   el.textContent = ((String(handle || "").match(/[A-Za-z0-9]/) || [""])[0]).toUpperCase();
+  let cc = "";
+  try { cc = handle ? flagFor(handle) : ""; } catch { cc = ""; }
+  if (cc) { poleOf.set(el, cc); el.dataset.poleHandle = String(handle); } else { poleOf.delete(el); delete el.dataset.poleHandle; }
   el.dataset.tone = String(tone(handle));
   delete el.dataset.rankPatch;
   /* An id the account service sent, or one already checked by
@@ -140,6 +183,7 @@ export function fillDisc(el, handle, pic, rankNo, worn) {
      release 205 and sends it no more (workers/api/src/social/
      owner-picture.ts); it is still read, so an answer cached before
      then draws. No link or profile can carry it: parsePicture refuses it. */
+  if (cc) giveRoom(el, []);
   const p = parseServedPicture(pic);
   if (!p) { addPatch(el, rankNo); return; }
   if (p.kind === "owner") {
@@ -182,11 +226,22 @@ async function dress(el, p, worn, stamp, rankNo) {
   } catch { /* the plain picture stays */ }
 }
 
-/* A new disc. It says nothing to a screen reader: the handle beside it does. */
-export function discNode(handle, extra = "", pic, rankNo) {
+/* Draw or take away the patch on a disc already filled, as the words
+   beside it come and go (You's head, when a nameplate hides the
+   codename's line). */
+export function setDiscPatch(el, on) {
+  if (!el || !rankOfDisc.has(el) || !patchOff.get(el) === !!on) return;
+  if (on) patchOff.delete(el); else patchOff.set(el, true);
+  addPatch(el, rankOfDisc.get(el));
+  placeRoom(el);
+}
+
+/* A new disc. It says nothing to a screen reader: the handle beside it
+   does. `patch: false` where the caller writes the rank beside it. */
+export function discNode(handle, extra = "", pic, rankNo, { patch = true } = {}) {
   const s = document.createElement("span");
   s.className = "disc" + (extra ? " " + extra : "");
   s.setAttribute("aria-hidden", "true");
-  fillDisc(s, handle, pic, rankNo);
+  fillDisc(s, handle, pic, rankNo, undefined, { patch });
   return s;
 }

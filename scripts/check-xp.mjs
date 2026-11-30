@@ -245,7 +245,9 @@ console.log("\n## E. The public summary");
   chk(keys.length === MAX_BESTS && keys.slice(0, 3).join() === "time:15,time:60,words:50" && keys.every((x) => /^(time|words):\d{1,4}$/.test(x)), "at most 16 bests, the standard ones first, timed and word-count only", keys.slice(0, 4).join());
   chk(same(s.bests["time:60"], { wpm: 81.25, acc: 97.4 }), "of several setups at one length, the fastest, and an assisted one is left out");
   chk(same(Object.keys(s.activity).sort(), [dayOff(now, -364), dayOff(now, -1), today].sort()) && s.activity[today] === 3, "activity: the last 365 days, today included, days with sessions only");
-  chk(buildSummary({ ...profile, lifetime: { ...profile.lifetime, lastDay: dayOff(now, -2) } }, now).streakDays === 0 && currentStreak({ lifetime: { streakDays: 4, lastDay: dayOff(now, -1) } }, now) === 4, "a lapsed streak is published as 0; one that ended yesterday is still alive");
+  /* Without day buckets, from the recorder's count alone; with them,
+     the days decide too (release 242), so the lapsed profile has none. */
+  chk(buildSummary({ ...profile, daily: {}, lifetime: { ...profile.lifetime, lastDay: dayOff(now, -2) } }, now).streakDays === 0 && currentStreak({ lifetime: { streakDays: 4, lastDay: dayOff(now, -1) } }, now) === 4, "a lapsed streak is published as 0; one that ended yesterday is still alive");
   const blank = buildSummary({}, now);
   chk(same(blank, { streakDays: 0, bests: {}, achievements: 0, activity: {}, show: { records: true, activity: true, library: true, achievements: true, favorites: true, curve: true, ranks: true, quarters: true }, library: [], ach: [], pinned: [], fav: {}, curve: {} }), "a profile with no level publishes none, and no errors; one that never chose shows every part, your quarters included (23 November 2026; release 197)", JSON.stringify(blank));
   /* Release 36: the speed-duration curve, only once chosen, as the

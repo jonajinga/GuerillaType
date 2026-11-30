@@ -81,10 +81,10 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    words and Dictionary mode), landed first with its entry, and none is
    waiting now. 201 and 202 landed with their entries (November 29, 2026). 208 and 209 landed with
    theirs, and none is waiting (November 29, 2026). 211 to 223 landed
-   with their entries (November 30, 2026), and none is waiting. 225 to
-   242 are being built beside 243 (November 30, 2026), and each takes
-   itself off with its entry. */
-const WAITING = [225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242];
+   with their entries (November 30, 2026), and none is waiting. 225
+   (order 253) is built beside 226 and lands with its entry, which takes
+   it off this list (November 30, 2026). 243 landed with its entry */
+const WAITING = [246, 247];
 
 /* Releases that never get a public entry: 77, the owner's desk designed
    again, is the owner's own tool, and the desk stays off the public site

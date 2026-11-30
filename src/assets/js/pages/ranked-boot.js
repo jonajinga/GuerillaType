@@ -5,9 +5,11 @@
    draws the choice and the figures.
 
    - Three cards start the runs everyone types the same: the Daily, the
-     Weekly challenge and the Text of the year. The Daily and the Weekly
-     say when their boards reset, by this device's clock until the
-     service has answered: midnight UTC, and Monday's for the week.
+     Weekly challenge and the Text of the year. Each says when its board
+     resets, by this device's clock until the service has answered:
+     midnight UTC, Monday's for the week, January 1 for the year. Once
+     you have run one in its period, it says Done, your best run, and
+     your place when the service gives it (release 235).
    - One choice, then one button: the test (Time, Words, Quote, Code),
      its length (for code, the language of the code), and punctuation and
      numbers where a ranked run offers it (60 seconds). The button names
@@ -35,6 +37,7 @@ import { boardFor, periodEnd, periodOf } from "../engine/ranked.js";
 import { kindById, languageName, isLanguage, optionName } from "../lb/picker.js";
 import { leftShort } from "../lb/picker-ui.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
+import { getActive } from "../profiles.js";
 
 const $ = (id) => document.getElementById(id);
 const cards = new Map([...document.querySelectorAll("[data-ranked-row]")].map((r) => [r.dataset.rankedRow, r]));
@@ -145,29 +148,76 @@ function paintStart() {
   el.note.hidden = !note;
 }
 
-/* The cards: each run in the language chosen, its reset, and Start (Sign
-   in when signed out). */
+/* The cards (release 235, the owner's note of November 30, 2026): each
+   run in the language chosen; Done beside its period once you have run
+   it in this period (the Daily today, the Weekly this week, the Text of
+   the year this year, each by the board's own UTC period); your best run
+   of the period, its accuracy rounded down so that 100% means no
+   error, from this device's saved runs (engine/session-
+   recorder.js keeps a ranked run's board as `rb`), with the service's
+   speed when only the service has it; your place on the period's board,
+   when the service gives it; when the board resets; and Start, Try
+   again once run (a board keeps your fastest run of the period, so
+   another can only help), or Sign in when signed out. */
+const WIN = { daily: "day", weekly: "week", year: "year" };
+const whole = (n) => Number(n).toLocaleString("en-US");
+
+/* Your best saved run on `board` in `period` of window `win`, or null. */
+function bestOnDevice(board, win, period) {
+  let best = null;
+  let runs = [];
+  try { const p = getActive(); runs = (p && Array.isArray(p.sessions)) ? p.sessions : []; } catch {}
+  for (const s of runs) {
+    if (!s || s.rb !== board || !(Number(s.wpm) > 0)) continue;
+    const at = Date.parse(s.at);
+    if (!Number.isFinite(at) || periodOf(win, at) !== period) continue;
+    if (!best || Number(s.wpm) > Number(best.wpm)) best = s;
+  }
+  return best;
+}
+
+/* "Resets in 16 h 51 min" for the Daily and the Weekly; the year's
+   board, months away, says the day: "Resets on December 31". */
+function resetText(win, now) {
+  const at = periodEnd(periodOf(win, now));
+  const left = at - now;
+  if (!(left > 0)) return "";
+  if (win !== "year" || left < 7 * 86400000) return `Resets in ${leftShort(left)}`;
+  return `Resets on ${new Date(at).toLocaleDateString("en-US", { month: "long", day: "numeric" })}`;
+}
+
 function paintCards() {
   const now = Date.now() + skew;
   const out = signedOut();
   for (const [id, card] of cards) {
     const b = resolve(id);
+    const win = WIN[id];
+    const period = periodOf(win, now);
+    const local = bestOnDevice(b, win, period);
+    const svc = mine && mine.got[b] && mine.got[b].period === period ? mine.got[b] : null;
+    const done = !!(local || svc);
     card.setAttribute("href", out ? "/you/account/" : `/practice/?ranked=${encodeURIComponent(b)}`);
+    const set = (sel, text) => {
+      const n = card.querySelector(sel);
+      if (!n) return;
+      n.textContent = text || "";
+      n.hidden = !text;
+    };
     const name = card.querySelector("[data-ranked-name]");
     if (name) name.textContent = b === id ? boardName(id) : `${boardName(id, "short")}, ${languageName(language())}`;
+    const top = card.querySelector("[data-ranked-period]");
+    if (top && id === "year") top.textContent = period;
+    const tick = card.querySelector("[data-ranked-done]");
+    if (tick) tick.hidden = !done;
+    set("[data-ranked-mine]", local
+      ? `${speedText(Number(local.wpm), UNIT)}, ${Math.floor(Number(local.acc) || 0)}% accuracy`
+      : svc && Number(svc.wpm) > 0 ? speedText(Number(svc.wpm), UNIT) : "");
+    set("[data-ranked-place]", svc && Number(svc.rank) > 0
+      ? (Number(svc.total) >= Number(svc.rank) ? `${ordinal(Number(svc.rank))} of ${whole(svc.total)}` : ordinal(Number(svc.rank)))
+      : "");
+    set("[data-ranked-reset]", resetText(win, now));
     const go = card.querySelector("[data-ranked-go]");
-    if (go) go.textContent = out ? "Sign in" : "Start";
-    const win = id === "daily" ? "day" : id === "weekly" ? "week" : null;
-    const reset = card.querySelector("[data-ranked-reset]");
-    if (reset) {
-      const left = win ? periodEnd(periodOf(win, now)) - now : 0;
-      reset.textContent = left > 0 ? `Resets in ${leftShort(left)}` : "";
-      reset.hidden = !(left > 0);
-    }
-    if (id === "year") {
-      const top = card.querySelector(".rk-shared__top > span:first-child");
-      if (top) top.textContent = periodOf("year", now);
-    }
+    if (go) go.textContent = out ? "Sign in" : done ? "Try again" : "Start";
   }
 }
 

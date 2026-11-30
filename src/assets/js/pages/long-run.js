@@ -9,6 +9,7 @@ import { htmlEscape as esc } from "../util/dom.js";
 import { speedUnit, speedText, speedValue } from "../util/speed-unit.js";
 import { readSplits, fatigueOf, fatigueWords, steadiestOf, barsOf, keptKeys, slowedBy } from "../engine/endurance-analysis.js";
 import { lengthName, spanName, typedLine } from "./endurance-run.js";
+import { wholeAccuracy } from "../util/number-look.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -41,7 +42,7 @@ if (!run) {
   /* When, how fast, and how long, with the breaks. */
   const at = new Date(run.at);
   const when = `${at.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}, ${at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).toLowerCase()}`;
-  $("long-run-when").textContent = `${when}. ${st(run.wpm)} at ${Math.round(Number(run.acc) || 0)}%. ${typedLine({ typedMs: run.ms, breaks: en.b, breakMs: en.bm })}`;
+  $("long-run-when").textContent = `${when}. ${st(run.wpm)} at ${wholeAccuracy(Number(run.acc) || 0)}%. ${typedLine({ typedMs: run.ms, breaks: en.b, breakMs: en.bm })}`;
 
   /* Three figures: fatigue, the steadiest stretch, the second half. */
   const f = fatigueWords(fatigueOf(splits, spm === 1 ? run.ms : 0), sv, st);

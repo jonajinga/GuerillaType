@@ -12,9 +12,13 @@
      B. Opening: a press opens a modal dialog named You, hanging from the
         picture under the header from 768 px, in about 220 ms, and at
         once with reduced motion. It holds, in order, (with accounts) the
-        card, the search field, Settings and Sound side by side, then the
-        groups of You's data (Yours, People with accounts, Gear) with
-        their links in the data's order, and Everything in You. With
+        card, the search field, Settings and Sound side by side, (with
+        accounts) the Field Post, then the groups of You's data (Yours,
+        People with accounts, Gear) with their links in the data's order,
+        and Everything in You. The Field Post's row (release 227) opens
+        it, with the inbox icon and the count of what waits there, and
+        no count at zero; Everything in You carries no count; without
+        accounts the menu never names it. With
         accounts the card's coins are the coin's drawing, named
         GuerillaCoin, and the number, and the word is not written; signed
         out, Sign in is at the foot, and signed in the card names your
@@ -79,7 +83,8 @@ const isOpen = (p) => p.evaluate(() => document.getElementById("picture-menu").o
 const prefs = (p) => p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); const a = m.getActive() || {}; return { prefs: a.preferences || {}, settings: a.settings || {} }; });
 const you = nav.youSection;
 const blocks = you.page.panel.blocks;
-const wantLinks = [...blocks.flatMap((b) => b.items.map((i) => i.href)), you.page.panel.last.href];
+const post = you.page.panel.post;
+const wantLinks = [...(post ? [post.href] : []), ...blocks.flatMap((b) => b.items.map((i) => i.href)), you.page.panel.last.href];
 const session = (handle = "BrassKestrel482") => JSON.stringify({ user: { id: "u-gate", handle }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() });
 
 console.log(`\n## A. The header${ACCOUNTS ? " (accounts on)" : ""}`);
@@ -123,8 +128,8 @@ console.log("\n## B. Opening");
       under: r.top >= head.bottom - 1 && r.top <= head.bottom + 12, right: Math.abs(r.right - pic.right) <= 12, inside: r.left >= 0 && r.right <= document.documentElement.clientWidth && r.bottom <= innerHeight,
       anim: getComputedStyle(m).animationDuration, kids,
       titles: [...m.querySelectorAll(".pm-group__title")].map((h) => h.textContent.trim()),
-      links: [...m.querySelectorAll(".pm-groups a[href], .pm-foot a.pm-row--last")].map((a) => a.getAttribute("href")),
-      icons: [...m.querySelectorAll(".pm-groups a[href]")].every((a) => a.querySelectorAll("svg").length === 1),
+      links: [...m.querySelectorAll(".pm-post a[href], .pm-groups a[href], .pm-foot a.pm-row--last")].map((a) => a.getAttribute("href")),
+      icons: [...m.querySelectorAll(".pm-post a[href], .pm-groups a[href]")].every((a) => a.querySelectorAll("svg").length === 1),
       pair: [...m.querySelectorAll(".pm-pair > button")].map((x) => x.textContent.trim().replace(/\s+/g, " ")),
       pairRow: (() => { const [x, y] = [...m.querySelectorAll(".pm-pair > button")].map((e) => e.getBoundingClientRect()); return x && y && Math.abs(x.top - y.top) < 1 && x.right <= y.left; })(),
       signin: (() => { const s = m.querySelector("#header-signin"); return s ? s.getClientRects().length > 0 : null; })(),
@@ -140,8 +145,35 @@ console.log("\n## B. Opening");
   chk(b.under && b.right && b.inside, "it hangs from your picture, under the header, inside the window", JSON.stringify({ under: b.under, right: b.right, inside: b.inside }));
   const secs = parseFloat(b.anim) * (b.anim.includes("ms") ? 0.001 : 1);
   chk(secs >= 0.2 && secs <= 0.25, "it opens in about 220 ms", b.anim);
-  const wantKids = [...(ACCOUNTS ? ["pm-card"] : []), "pm-search", "pm-pair", "pm-groups", "pm-rows"];
-  chk(b.kids.join() === wantKids.join(), `in order: ${ACCOUNTS ? "the card, " : ""}search, Settings and Sound, the groups, and the foot`, b.kids.join(" "));
+  const wantKids = [...(ACCOUNTS ? ["pm-card"] : []), "pm-search", "pm-pair", ...(ACCOUNTS ? ["pm-post"] : []), "pm-groups", "pm-rows"];
+  chk(b.kids.join() === wantKids.join(), `in order: ${ACCOUNTS ? "the card, " : ""}search, Settings and Sound, ${ACCOUNTS ? "the Field Post, " : ""}the groups, and the foot`, b.kids.join(" "));
+  /* The Field Post (release 227): one press from the menu, with the count
+     of what waits there; the count left Everything in You. */
+  const fp = await p.evaluate(async () => {
+    const m = document.getElementById("picture-menu");
+    const row = m.querySelector(".pm-post a.pm-row");
+    const last = m.querySelector(".pm-foot a.pm-row--last");
+    const out = { row: !!row, named: /Field Post/.test(m.textContent), lastCount: !!(last && last.querySelector("[data-notice-count]")) };
+    if (!row) return out;
+    const count = row.querySelector("[data-notice-count]");
+    out.href = row.getAttribute("href");
+    out.label = row.querySelector(".pm-row__label").textContent.trim();
+    out.icon = row.querySelectorAll("svg").length === 1 && /lucide-inbox|inbox/.test(row.querySelector("svg").getAttribute("class") || row.querySelector("svg").outerHTML);
+    out.zero = { shown: row.getClientRects().length > 0, count: !!count && count.hidden };
+    const dot = await import("/assets/js/social/notice-dot.js");
+    dot.paintNoticeCount(2);
+    out.two = { text: count.textContent, shown: !count.hidden && count.getClientRects().length > 0, oneLine: row.getBoundingClientRect().height < 60 };
+    dot.paintNoticeCount(0);
+    out.back = { shown: row.getClientRects().length > 0, count: count.hidden && count.textContent === "" };
+    return out;
+  });
+  if (ACCOUNTS) {
+    chk(fp.row && fp.href === "/you/inbox/" && fp.label === "Field Post" && fp.icon, "the Field Post has a row of its own, with the inbox icon, that opens it", JSON.stringify(fp));
+    chk(fp.zero && fp.zero.shown && fp.zero.count && fp.two && fp.two.text === "2 new" && fp.two.shown && fp.two.oneLine && fp.back && fp.back.shown && fp.back.count, "its row says how many wait there, and at zero shows no count and stays", JSON.stringify({ zero: fp.zero, two: fp.two, back: fp.back }));
+    chk(!fp.lastCount, "Everything in You carries no count", String(fp.lastCount));
+  } else {
+    chk(!fp.row && !fp.named && !fp.lastCount, "without accounts the menu has no Field Post and never names it", JSON.stringify(fp));
+  }
   chk(b.pair.join("|").startsWith("Settings|Sound") && b.pairRow, "Settings and Sound sit side by side", JSON.stringify(b.pair));
   chk(JSON.stringify(b.titles) === JSON.stringify(blocks.map((x) => x.label)) && JSON.stringify(b.titles) === JSON.stringify(ACCOUNTS ? ["Yours", "People", "Gear"] : ["Yours", "Gear"]), `the groups are ${ACCOUNTS ? "Yours, People and Gear" : "Yours and Gear"}`, JSON.stringify(b.titles));
   chk(JSON.stringify(b.links) === JSON.stringify(wantLinks) && b.icons, "each group's links in the data's order, each with its icon, then Everything in You", JSON.stringify(b.links));

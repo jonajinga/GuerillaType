@@ -24,33 +24,37 @@ import { getActive } from "../profiles.js";
 import { buildSnapshot } from "../stats/progress-snapshot.js";
 import { CODE_RE, TOKEN_RE, dayText, linkFor } from "../social/progress-link.js";
 
-export const STORE_KEY = "tt:progress-links";
+/* The keys are kept by social/progress-keys.js, and since release 249
+   also in the account (sync/keep.js), so any device signed in to it can
+   update or withdraw the link. */
+import { STORE_KEY, readStore, writeStore, validLink } from "../social/progress-keys.js";
+import { touched } from "../sync/keep-marks.js";
+import { nowIso } from "../util/clock.js";
+export { STORE_KEY };
 
 let api = null;
 const loadApi = () => (api ||= import("../net/progress-api.js"));
 
-function readAll() {
-  try {
-    const v = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
-    return v && v.links && typeof v.links === "object" ? v.links : {};
-  } catch { return {}; }
-}
-function writeAll(links) {
-  try {
-    if (Object.keys(links).length) localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, links }));
-    else localStorage.removeItem(STORE_KEY);
-  } catch { /* storage refused: the link still works, it just cannot be changed from here */ }
-}
-const valid = (l) => l && CODE_RE.test(l.code) && TOKEN_RE.test(l.token) && /^\d{4}-\d\d-\d\d$/.test(l.expires);
 export function keptLink(profileId) {
-  const l = readAll()[profileId];
-  return valid(l) ? l : null;
+  const l = readStore().links[profileId];
+  return validLink(l) ? l : null;
 }
+/* A link made, updated or withdrawn: kept with its time, a withdrawal
+   as a record of it, and the account told (sync/keep-marks.js). A store
+   the browser refuses leaves the link working, only not changeable
+   from here. */
 function keepLink(profileId, link) {
-  const all = readAll();
-  if (link) all[profileId] = { code: link.code, token: link.token, expires: link.expires };
-  else delete all[profileId];
-  writeAll(all);
+  const s = readStore();
+  const had = s.links[profileId];
+  if (link) {
+    s.links[profileId] = { code: link.code, token: link.token, expires: link.expires, at: nowIso() };
+    delete s.gone[profileId];
+  } else {
+    delete s.links[profileId];
+    if (had) s.gone[profileId] = { code: had.code, at: nowIso(), expires: had.expires };
+  }
+  writeStore(s);
+  touched();
 }
 
 export function mountProgressLink() {
@@ -185,6 +189,15 @@ export function mountProgressLink() {
   });
 
   load();
+  /* A link made, updated or withdrawn on another device of the account
+     arrives with a sync (release 249): the page shows it at once. */
+  let shown = JSON.stringify(keptLink(profileId()));
+  window.addEventListener("gt:synced", () => {
+    const now = JSON.stringify(keptLink(profileId()));
+    if (now === shown) return;
+    shown = now;
+    load();
+  });
 }
 
 export default { mountProgressLink };

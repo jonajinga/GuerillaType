@@ -39,6 +39,7 @@ description: "Your device reads a quote or a list of words aloud, a part at a ti
             <span class="seg">
               <label class="seg__opt"><input type="radio" name="by" value="sentence" checked><span>A sentence</span></label>
               <label class="seg__opt"><input type="radio" name="by" value="words"><span>A few words</span></label>
+              <label class="seg__opt"><input type="radio" name="by" value="word"><span>One word</span></label>
             </span>
           </div>
           <label class="glist__row">
@@ -46,7 +47,6 @@ description: "Your device reads a quote or a list of words aloud, a part at a ti
             <span class="switch"><input type="checkbox" name="marks" value="1"><span class="switch__track"></span></span>
           </label>
         </div>
-        <p class="glist__footnote">A word list is always read a few words at a time.</p>
       </div>
       <section class="glist__group" aria-labelledby="dictation-voice-title">
         <h2 class="glist__title" id="dictation-voice-title">Voice</h2>
@@ -78,7 +78,8 @@ description: "Your device reads a quote or a list of words aloud, a part at a ti
     q.set("mode", mode);
     q.set(mode === "quote" ? "quote" : "words", size);
     q.set("dictation", "1");
-    if (mode === "words" || f.get("by") === "words") q.set("by", "words");
+    if (f.get("by") === "word") q.set("by", "word");
+    else if (mode === "words" || f.get("by") === "words") q.set("by", "words");
     if (f.get("marks") === "1") q.set("marks", "1");
     location.href = "/practice/?" + q.toString();
   });

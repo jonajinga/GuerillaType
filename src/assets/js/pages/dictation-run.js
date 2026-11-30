@@ -13,7 +13,8 @@
            mistake never gives the letter away. The key hints (the
            on-screen keyboard's next key, the hand guide) are off, and
            so is Read.
-   PARTS   A sentence at a time, or a few words at a time (?by=words).
+   PARTS   A sentence at a time, a few words at a time (?by=words), or
+           one word at a time (?by=word; release 227).
            A part is said as the cursor reaches it.
    KEYS    Shift+Enter says the part again. Ctrl+Enter (or the button)
            shows the word the cursor is in; the card counts those.
@@ -39,10 +40,10 @@ const PAUSES = /[,;:.!?…—]["'”’)\]]?$/;
 
 /* The parts of a text, as [start, end) spans over its characters.
    `chars` is the engine's array (one entry per place); `by` is
-   "sentence" or "words". */
+   "sentence", "words" or "word". */
 export function parts(chars, by = "sentence") {
   const t = Array.isArray(chars) ? chars : Array.from(String(chars || ""));
-  const cap = by === "words" ? WORDS_AT_A_TIME : SENTENCE_WORDS;
+  const cap = by === "word" ? 1 : by === "words" ? WORDS_AT_A_TIME : SENTENCE_WORDS;
   const stop = by === "words" ? PAUSES : ENDS;
   const out = [];
   let start = 0, words = 0, inWord = false, word = "";
@@ -114,7 +115,7 @@ const NO_TEXT_MODES = new Set(["zen", "tape", "tape-zen", "letters", "adaptive"]
 
 export function createDictation({ params, state, blocked, esc }) {
   const asked = params.get("dictation") === "1";
-  const by = params.get("by") === "words" ? "words" : "sentence";
+  const by = params.get("by") === "word" ? "word" : params.get("by") === "words" ? "words" : "sentence";
   const strict = params.get("marks") === "1";
   const root = document.documentElement;
   const el = (id) => document.getElementById(id);
@@ -141,7 +142,7 @@ export function createDictation({ params, state, blocked, esc }) {
     if (!active()) { waitingKey = true; status("Press any key, or tap the text, to hear the first part."); return; }
     waitingKey = false;
     speaker.say(t);
-    status(by === "words" ? "Type the words you hear." : "Type the sentence you hear.");
+    status(by === "word" ? "Type the word you hear." : by === "words" ? "Type the words you hear." : "Type the sentence you hear.");
   }
   function failed(message) {
     cannot = message;
@@ -234,7 +235,7 @@ export function createDictation({ params, state, blocked, esc }) {
         lines.push(`${o.clean} of ${o.total} ${o.total === 1 ? "word" : "words"} typed with no mistake.`);
         if (o.shown) lines.push(`${o.shown} ${o.shown === 1 ? "word was" : "words were"} shown to you.`);
         if (o.again) lines.push(`You asked to hear a part again ${times(o.again)}.`);
-        lines.push(o.strict ? "The speed counts the time you spent listening." : "The speed counts the time you spent listening. Punctuation was passed over for you and capitals did not count, so this run is assisted.");
+        lines.push(o.strict ? "The clock started at your first key, so the time you spent listening before it does not count." : "The clock started at your first key, so the time you spent listening before it does not count. Punctuation was passed over for you and capitals did not count, so this run is assisted.");
       }
       const body = o.words.slice(0, 3000).map((w) => (w.state === "missed" ? `<u class="dictation-miss">${esc(w.text)}</u>` : w.state === "shown" ? `<i class="dictation-told">${esc(w.text)}</i>` : esc(w.text))).join(" ");
       const key = o.cannot ? "" : `<p class="results__note">${o.missed || o.shown ? "The text you typed, with each word that had a mistake underlined, and each word shown to you in italics:" : "The text you typed:"}</p>`;

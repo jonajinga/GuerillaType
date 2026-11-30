@@ -233,3 +233,52 @@ describe("keep on this device only, and deleting the account", () => {
     }
   });
 });
+
+/* Release 249 (the owner, November 30, 2026): the keys of progress links
+   travel in the account's own copy of its things, as short links' keys
+   do, so a link made on one device can be withdrawn from another. The
+   progress link service still holds no account. */
+describe("progress links' keys, in the account's copy", () => {
+  const SNAP = { v: 1, wpm: 52.3, acc: 96.4, days: 41, keys: [{ k: "q", acc: 88, wpm: 31.3 }] };
+  const anon = (method: string, path: string, body?: unknown) => SELF.fetch(`${API}${path}`, {
+    method, headers: { Origin: "https://guerillatype.com", "Content-Type": "application/json", "CF-Connecting-IP": `198.51.100.${Math.floor(Math.random() * 200) + 20}` },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+
+  it("a link made on the laptop is withdrawn from the phone with the key the account kept", async () => {
+    const { h, u } = await signIn();
+    const made = await anon("POST", "/progress", { snapshot: SNAP });
+    expect(made.status).toBe(201);
+    const link = await made.json<any>();
+    // The laptop's copy, as sync/keep.js sends it (social/progress-keys.js).
+    const copy = JSON.stringify({ v: 1, lists: [], links: [], texts: [], progress: [{ p: PROFILE, c: link.code, k: link.token, x: link.expires, at: new Date().toISOString() }] });
+    expect((await SELF.fetch(`${API}/sync/account?device=${DEV_A}`, { method: "PUT", headers: h, body: await gzip(copy) })).status).toBe(200);
+    // The phone: the same account, a session of its own.
+    const { token } = await mintSession(env, u.id, "phone");
+    const hp = { Authorization: `Bearer ${token}`, Origin: "https://guerillatype.com" };
+    expect((await manifest(hp)).keep.devices.map((d: any) => d.deviceId)).toEqual([DEV_A]);
+    const got = await SELF.fetch(`${API}/sync/account/${DEV_A}`, { headers: hp });
+    const bytes = new Uint8Array(await got.arrayBuffer());
+    const text = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    expect(text).toBe(copy);
+    const key = JSON.parse(text).progress[0];
+    expect((await anon("GET", `/progress/${key.c}`)).status).toBe(200);
+    expect((await anon("DELETE", `/progress/${key.c}`, { token: key.k })).status).toBe(204);
+    expect((await anon("GET", `/progress/${key.c}`)).status).toBe(404);
+  });
+
+  it("the progress link service never learns the account: its row holds no user", async () => {
+    const made = await anon("POST", "/progress", { snapshot: SNAP });
+    const link = await made.json<any>();
+    const cols = (await env.DB.prepare("PRAGMA table_info(progress_links)").all<any>()).results.map((c: any) => c.name);
+    expect(cols).not.toContain("user_id");
+    expect(await env.DB.prepare("SELECT code FROM progress_links WHERE code = ?").bind(link.code).first<any>()).toBeTruthy();
+  });
+
+  it("another account cannot read the copy that holds the keys", async () => {
+    const { h } = await signIn();
+    await SELF.fetch(`${API}/sync/account?device=${DEV_A}`, { method: "PUT", headers: h, body: "keys" });
+    const other = await signIn();
+    expect((await SELF.fetch(`${API}/sync/account/${DEV_A}`, { headers: other.h })).status).toBe(404);
+  });
+});

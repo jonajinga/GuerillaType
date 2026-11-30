@@ -2,7 +2,7 @@
 
 The [More modes page](/modes/) lists short runs with a twist in seven groups. Press a group to open it, then a row, and the mode opens in the typing test at once.
 
-The groups are Words and sayings, Numbers, Quizzes, Endless runs, Counting, Sprints, and Games of words. Each row is a mode's name and one line about it. Some rows say how many proverbs, riddles, sentences, countries or elements the mode holds, and the rows of Endless runs, Counting and Sprints show your best on this device, once you have one. A mode's choices are beside the test, not on the list. The Practice menu names many of the modes too, and Every mode there opens the list.
+The groups are Words and sayings, Numbers, Quizzes, Endless runs, Counting, Sprints, and Games of words. Each row is a mode's name, and the information button beside the title says in a line what each one is. Some rows say how many proverbs, riddles, sentences, countries or elements the mode holds, and the rows of Endless runs, Counting and Sprints show your best on this device, once you have one. A mode's choices are beside the test, not on the list. The Practice menu names many of the modes too, and Every mode there opens the list.
 
 Proverbs, Riddles, Numbers and dates, Morse code and Fill in the blank run under your own settings, and **Next** on the results card brings another of the same kind.
 

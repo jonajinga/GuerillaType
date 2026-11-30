@@ -39,7 +39,10 @@
 .lb__table{width:100%;border-collapse:collapse;font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
 .lb__table th{padding:.4rem .75rem;border-bottom:1px solid var(--rule-soft);text-align:left;font-size:var(--fs-150);font-weight:var(--fw-regular);color:var(--fg-2);text-transform:none;letter-spacing:normal;white-space:nowrap}
 .lb__table td{height:var(--tap-target);padding:0 .75rem;border-bottom:1px solid var(--rule-soft);vertical-align:middle;white-space:nowrap}
-.lb__table tbody tr{position:relative}
+/* A row takes its own press (release 250; leaderboards-boot.js row()):
+   no layer stretched over the button, since Safari places such a layer
+   by the page, not by a table row. */
+.lb__table tbody tr.lb__row{cursor:pointer}
 .lb__table tr.is-me{background:var(--bg-2)}
 @media (hover:hover){.lb__table tbody tr:hover{background:var(--bg-1)}}
 .lb__table .lb__num,.lb__me-row .lb__num{text-align:right;white-space:nowrap}
@@ -54,11 +57,9 @@
 /* A person, until pictures exist: the handle's first letter (P4). */
 .lb__disc{display:inline-grid;place-items:center;width:2rem;height:2rem;margin-left:.75rem;border-radius:50%;background:var(--bg-3);color:var(--fg-1);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1;vertical-align:middle}
 .lb__table td.lb__who{width:32%;overflow-wrap:anywhere}
-/* The handle is the row's control; its target is the whole row. */
+/* The handle is the row's control; the row takes its press too. */
 .lb__open{appearance:none;min-height:0;margin:0;padding:0;border:0;background:none;color:var(--fg-0);font:inherit;font-weight:var(--fw-medium);text-align:left;cursor:pointer;overflow-wrap:anywhere}
-.lb__open::after{content:"";position:absolute;inset:0}
-.lb__open:focus-visible{outline:none}
-.lb__open:focus-visible::after{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.lb__open:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
 .lb__you{color:var(--fg-2)}
 .lb__table td.lb__wpm{font-weight:var(--fw-semibold);color:var(--fg-0)}
 .lb__acc-word{display:none}
@@ -212,9 +213,15 @@
 .lb__link .glist__label{overflow-wrap:anywhere}
 /* The board's rows: picture, name, the rank's name in quieter type, the
    speed and the accuracy, on one line; the table needs no head. */
-.lb__table td.lb__who{width:100%}
-.lb__open:has(+ .lb__you){max-width:calc(100% - 2.75rem)}
-.lb__open{display:inline-block;vertical-align:middle;max-width:100%;overflow-wrap:anywhere}
+.lb__table td.lb__who{width:100%;white-space:normal}
+/* The name, its flag and "(you)" (release 250): a line of their own that
+   wraps, so each keeps its room and none is drawn over another. Until
+   then the button had a fixed share of the cell while the name and flag
+   would not wrap, and the flag ran out of the button over "(you)". */
+.lb__who-line{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.3em;min-width:0}
+.lb__open{display:inline;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.lb__who-line .codename:has(.name-flag){white-space:normal}
+.lb__you{flex:none}
 .lb__rk{margin-left:.25em;font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-2)}
 .lb__table td.lb__acc{color:var(--fg-2)}
 .lb__table td.lb__rank{width:6rem}
@@ -233,9 +240,12 @@
 .lb__window-row{display:flex;align-items:center;gap:var(--space-1)}
 .lb__window-row .lb__period{flex:1 1 auto;text-align:center;overflow-wrap:anywhere}
 /* Below 400 px accuracy and the rank's name leave the row, so that it
-   stays on one line. */
+   stays on one line. The rank's name leaves only the eye, as the
+   visually-hidden class does (release 252): a screen reader still says
+   it, since the patch on the picture says nothing to one. */
 @media (max-width:400px){
-  .lb__table td.lb__acc,.lb__rk{display:none}
+  .lb__table td.lb__acc{display:none}
+  .lb__rk{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   .lb__table td.lb__rank{width:5rem}
   .lb__reset{font-size:var(--fs-200)}
   .lb__bar--pops{gap:6px}
@@ -255,9 +265,19 @@
 .rk-shared:hover,.rk-shared:visited{color:var(--fg-0);text-decoration:none}
 @media (hover:hover){.rk-shared:hover{background:var(--bg-2)}}
 .rk-shared:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.rk-shared__top{display:flex;justify-content:space-between;gap:var(--space-2);min-width:0;font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums;white-space:nowrap}
-.rk-shared__top > span{overflow-wrap:anywhere}
+/* Every card has the same lines (release 235): the period, with Done
+   beside it once run; the name; your best run, your place and the reset,
+   each a muted line that wraps; and Start at the foot. The cards in a
+   row are the grid's height, so Start lines up along the bottom. */
+.rk-shared__top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;column-gap:var(--space-2);row-gap:2px;min-width:0;font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
+.rk-shared__top > span{min-width:0;overflow-wrap:anywhere}
+.rk-shared__done{display:inline-flex;align-items:center;gap:3px;color:var(--fg-1)}
+.rk-shared__done[hidden]{display:none}
+.rk-shared__done .icon{flex:none;width:14px;height:14px}
 .rk-shared__name{font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.2;overflow-wrap:anywhere}
+.rk-shared__lines{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:var(--fs-200);line-height:1.35;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.rk-shared__lines > span{min-width:0;overflow-wrap:anywhere}
+.rk-shared__lines > [hidden]{display:none}
 .rk-shared__go{display:flex;align-items:center;gap:4px;margin-top:auto;font-size:var(--fs-300);font-weight:var(--fw-semibold)}
 .rk-shared__go .icon{width:16px;height:16px}
 .rk-choice .glist__row > .pop{margin-left:auto;padding-right:0;background:none}

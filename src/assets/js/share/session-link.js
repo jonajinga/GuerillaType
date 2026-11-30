@@ -95,7 +95,8 @@ export function resultForSession(session) {
     wpm: numOr(e.wpm, numOr(s.wpm, 0)),
     raw: numOr(e.raw, numOr(s.raw, 0)),
     accuracy: numOr(e.acc, numOr(s.acc, 0)),
-    consistency: numOr(e.con, numOr(s.cons, 0)),
+    /* null: a run with fewer than two finished words has none. */
+    consistency: e.con === null || (e.con === undefined && s.cons == null) ? null : numOr(e.con, numOr(s.cons, null)),
     /* Elapsed time. Older records kept only the SETTING (30 for a
        30-second test, nothing for a words run), so a run from before
        `ms` existed reports the setting when it has one and 0 when it

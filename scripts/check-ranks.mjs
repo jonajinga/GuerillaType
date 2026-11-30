@@ -20,8 +20,9 @@
         from, and What's new has the entry.
    Browser (BASE_URL; the account service answered by the gate):
      F. With accounts: the insignia and the rank's name before codenames
-        on a leaderboard, the friends list, a dispatch and a profile, the
-        patch on the pictures there, in the light and the dark theme,
+        on a leaderboard, the friends list, a dispatch and a profile; the
+        patch on a leaderboard's pictures, and none beside a written
+        insignia (release 252), in the light and the dark theme,
         16 px and legible. Your own rank on You and Stats at 48 px, with
         the next rank's threshold, in both builds.
 
@@ -162,7 +163,7 @@ console.log("\n## E. The words");
   chk(/\*\*Ranks\.\*\* Each level has a rank: \{% for r in ranks %\}/.test(guide) && guide.includes("Your rank follows your level up and down, with the same grace.") && guide.includes("the speed where the next rank begins"),
     "the guide lists the ranks from the data and says they follow the level");
   const priv = squash(read("src/privacy.md"));
-  const P = ["Wherever the site shows your codename, to you or to anyone else, it shows your rank before it, and the rank's patch on your picture.",
+  const P = ["Wherever the site shows your codename, to you or to anyone else, it shows your rank with it: its name, before the codename or, on the leaderboards, after it, and its insignia once, before the name or as a patch on your picture.",
     "The rank comes from the skill level your runs produce:", "Only the rank is sent with your codename, never the level or the speed under it."];
   chk(P.every((s) => priv.includes(s)), "the privacy page says the rank shows wherever the codename does, and comes from the skill level the runs produce", P.filter((s) => !priv.includes(s)).join(" | "));
   const where = priv.indexOf("**Your rank.**"), on = priv.indexOf('<h2 id="site-totals">'), end = priv.indexOf("{% endif %}## Cookies");
@@ -183,7 +184,7 @@ const API = built ? apiOf(readFileSync(join(SITE, "index.html"), "utf8")) : null
 if (built) {
   console.log(`\n## The build, with accounts ${API ? "on" : "off"}`);
   const you = readFileSync(join(SITE, "menu/you/index.html"), "utf8"), stats = readFileSync(join(SITE, "stats/index.html"), "utf8");
-  chk(/data-rank-own\b/.test(you) && /data-rank-own\b/.test(stats), "You and Stats have the place for your own rank");
+  chk(!/data-rank-own\b/.test(you) && /data-you-speed-sub\b/.test(you) && /data-rank-own\b/.test(stats), "Stats has the place for your own rank; You has it in its head (release 229)");
   const guide = readFileSync(join(SITE, "guide/index.html"), "utf8").replace(/<[^>]+>/g, "");
   chk(/Each level has a rank: Recruit for levels 1 to 4, Lookout for levels 5 and 6,[^.]*, and Legend for levels 32 and up\./.test(squash(guide)), "the guide's list of ranks, as built");
   chk(API ? /your rank shows before your codename/.test(guide) : !/codename/i.test(guide), API ? "with accounts, the guide says where a rank shows" : "without accounts, the guide never names a codename");
@@ -298,8 +299,10 @@ if (B && built) {
           const tags = await tagsIn(p, "#friends-following .rank-tag, #friends-followers .rank-tag");
           chk(names.join("|") === "Marksman KeenLynx|Scout BrassKestrel482|PlainWren|Field Commander CalmHeron", `the friends list (${at}): ranks before codenames`, names.join("|"));
           chk(tags.length >= 2 && legible(tags), "16 px and legible, on each one in view", JSON.stringify(tags.map((t) => [t.w, t.ink && t.ink.toFixed(1)])));
+          /* One insignia for a person (release 252): the tag before the
+             codename, and no patch on the picture beside it. */
           const ps = await patches(p, "#friends-following .disc");
-          chk(ps.length === 3 && ps[0].patch && ps[1].patch && !ps[2].patch, "and the patch on the ranked pictures", JSON.stringify(ps));
+          chk(ps.length === 3 && ps.every((x) => !x.patch), "and no patch on the pictures beside them: one insignia each", JSON.stringify(ps));
           await shot(p, `friends-${width}-${theme}`);
           await ctx.close();
         }
@@ -318,24 +321,27 @@ if (B && built) {
           await p.waitForSelector("#u-handle .rank-tag", { timeout: 10000 }).catch(() => {});
           const h = await p.evaluate(() => document.getElementById("u-handle").textContent.replace(/\s+/g, " ").trim());
           const ps = await patches(p, "#u-disc");
-          chk(h === "Courier BrassKestrel482" && ps.length === 1 && ps[0].patch && ps[0].size >= 64, `a profile (${at}): the rank in the heading and the patch on the large picture`, JSON.stringify({ h, ps }));
+          chk(h === "Courier BrassKestrel482" && ps.length === 1 && !ps[0].patch && ps[0].size >= 64, `a profile (${at}): the rank in the heading, and no patch on the large picture (release 252: one insignia)`, JSON.stringify({ h, ps }));
           await ctx.close();
         }
       }
       /* Your own rank, large: You and Stats, in both builds. */
       {
         const { ctx, p } = await open("/menu/you/", { width, theme, level: 7 });
-        await p.waitForSelector("[data-rank-own]:not([hidden])", { timeout: 10000 }).catch(() => {});
+        /* Release 229 (the owner, November 30, 2026: "no need to
+           duplicate the rank text here"): the rank before the codename is
+           the link to the ranks page, its insignia as tall as the
+           letters; the next rank's threshold is the speed tile's line. */
+        await p.waitForSelector("[data-you-handle] .you-head__rank", { timeout: 10000 }).catch(() => {});
         const own = await p.evaluate(() => {
-          const el = document.querySelector("[data-rank-own]");
-          const svg = el && el.querySelector("svg"); const r = svg ? svg.getBoundingClientRect() : { width: 0 };
-          return { shown: !!el && !el.hidden, name: el && el.querySelector("[data-rank-own-name]").textContent, next: el && el.querySelector("[data-rank-own-next]").textContent, w: Math.round(r.width) };
+          const a = document.querySelector("[data-you-handle] .you-head__rank");
+          const svg = a && a.querySelector("svg"), h = document.querySelector("[data-you-handle]");
+          const fs = parseFloat(getComputedStyle(h).fontSize);
+          return { row: !!document.querySelector("[data-you-head] [data-rank-own]"), href: a && a.getAttribute("href"), label: a && a.getAttribute("aria-label"), w: svg ? Math.round(svg.getBoundingClientRect().width) : 0, fs: Math.round(fs), sub: (document.querySelector("[data-you-speed-sub]") || {}).textContent };
         });
-        chk(own.shown && own.name === "Scout" && own.next === "Courier at 40 wpm" && own.w === 48, `You (${at}): your rank at 48 px, and the next rank's threshold`, JSON.stringify(own));
-        if (API) {
-          const head = await p.evaluate(() => document.querySelector("[data-you-handle]").textContent.replace(/\s+/g, " ").trim());
-          chk(head === `Scout ${ME}`, "and your rank before your codename in the head", head);
-        }
+        chk(!own.row && own.href === "/ranks/" && own.label === "Scout, all the ranks" && Math.abs(own.w - own.fs) <= 1 && own.sub === "Last 30 days. Courier at 40 wpm.", `You (${at}): the rank is the link to the ranks page, its insignia 1em, and the next rank under the speed`, JSON.stringify(own));
+        const head = await p.evaluate(() => document.querySelector("[data-you-handle]").textContent.replace(/\s+/g, " ").trim());
+        chk(head === (API ? `Scout ${ME}` : "Scout"), API ? "and your rank before your codename in the head" : "and, without a codename, your rank alone in its place", head);
         await shot(p, `you-${width}-${theme}${API ? "" : "-no-accounts"}`);
         await ctx.close();
       }

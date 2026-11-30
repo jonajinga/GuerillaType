@@ -97,7 +97,7 @@ const ADVICE = {
   distance: "Over a long count, an even pace beats a fast start. Settle in for the first few words, then hold what feels easy.",
   accuracy: "Slow down until the mistakes stop, then build back up. A wrong key costs more than the time it takes to fix.",
   endurance: "Sit back, drop your shoulders, and choose a pace you could keep all day. The last minute is where it is won.",
-  consistency: "Consistency is how even your speed is, second by second. Aim for a steady beat, not bursts and pauses.",
+  consistency: "Consistency is how even your speed is, word by word. Aim for a steady beat, not bursts and pauses.",
   nofix: "There is no Backspace in this one, so a wrong key stays wrong. Look at each word before you type it.",
   stop: "Every mistake holds you up, so the fastest way through is to make fewer of them.",
   second: "Only the second half counts, so use the first half to warm up and find your pace.",
