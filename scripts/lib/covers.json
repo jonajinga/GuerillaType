@@ -15341,14 +15341,14 @@
     "cell": 4052
    }
   },
-  "emile-gaboriau_file-no-113_james-r-osgood-co": {
-   "v": 2,
+  "emile-gaboriau_file-no-113_james-r-osgood-and-company": {
+   "v": 1,
    "source": "Standard Ebooks",
    "work": "File No. 113",
-   "edition": "https://standardebooks.org/ebooks/emile-gaboriau/file-no-113/james-r-osgood-co",
-   "repository": "https://github.com/standardebooks/emile-gaboriau_file-no-113_james-r-osgood-co",
-   "commit": "da6da5d09ea9642777e2382870425ecabb285aa0",
-   "file": "https://github.com/standardebooks/emile-gaboriau_file-no-113_james-r-osgood-co/blob/da6da5d09ea9642777e2382870425ecabb285aa0/images/cover.jpg",
+   "edition": "https://standardebooks.org/ebooks/emile-gaboriau/file-no-113/james-r-osgood-and-company",
+   "repository": "https://github.com/standardebooks/emile-gaboriau_file-no-113_james-r-osgood-and-company",
+   "commit": "814490c15afdd509cd245ddd81f542f752b9da66",
+   "file": "https://github.com/standardebooks/emile-gaboriau_file-no-113_james-r-osgood-and-company/blob/814490c15afdd509cd245ddd81f542f752b9da66/images/cover.jpg",
    "original": "1400x2100",
    "picture": {
     "title": "The Place du Havre, Paris",
@@ -15359,8 +15359,8 @@
    "credit": "The cover page is adapted from The Place du Havre, Paris, a painting completed in 1893 by Camille Pissarro.",
    "license": "Standard Ebooks dedicates its cover art to the public domain under CC0 1.0, and the work it is adapted from is believed to be in the US public domain (the repository's LICENSE.md and Uncopyright page).",
    "alt": "The Place du Havre, Paris, a painting by Camille Pissarro",
-   "avif": "/assets/img/covers/emile-gaboriau_file-no-113_james-r-osgood-co-2.avif",
-   "cell": "scripts/lib/cover-cells/emile-gaboriau_file-no-113_james-r-osgood-co-2.webp",
+   "avif": "/assets/img/covers/emile-gaboriau_file-no-113_james-r-osgood-and-company-1.avif",
+   "cell": "scripts/lib/cover-cells/emile-gaboriau_file-no-113_james-r-osgood-and-company-1.webp",
    "width": 1000,
    "height": 1500,
    "tone": "light",
@@ -29061,14 +29061,14 @@
     "cell": 2432
    }
   },
-  "jules-verne_from-the-earth-to-the-moon_ward-lock-co": {
-   "v": 2,
+  "jules-verne_from-the-earth-to-the-moon_louis-mercier": {
+   "v": 1,
    "source": "Standard Ebooks",
    "work": "From the Earth to the Moon",
-   "edition": "https://standardebooks.org/ebooks/jules-verne/from-the-earth-to-the-moon/ward-lock-co",
-   "repository": "https://github.com/standardebooks/jules-verne_from-the-earth-to-the-moon_ward-lock-co",
-   "commit": "b68b0d62bc0ea0fed25204711041fb31416a3eee",
-   "file": "https://github.com/standardebooks/jules-verne_from-the-earth-to-the-moon_ward-lock-co/blob/b68b0d62bc0ea0fed25204711041fb31416a3eee/images/cover.jpg",
+   "edition": "https://standardebooks.org/ebooks/jules-verne/from-the-earth-to-the-moon/louis-mercier",
+   "repository": "https://github.com/standardebooks/jules-verne_from-the-earth-to-the-moon_louis-mercier",
+   "commit": "1a79ef0d84fb0f54ee35ff929cb1609fb0e5a7a8",
+   "file": "https://github.com/standardebooks/jules-verne_from-the-earth-to-the-moon_louis-mercier/blob/1a79ef0d84fb0f54ee35ff929cb1609fb0e5a7a8/images/cover.jpg",
    "original": "1400x2100",
    "picture": {
     "title": "Keelmen Heaving in Coals by Moonlight",
@@ -29079,8 +29079,8 @@
    "credit": "The cover page is adapted from Keelmen Heaving in Coals by Moonlight, a painting completed in 1835 by J. M. W. Turner.",
    "license": "Standard Ebooks dedicates its cover art to the public domain under CC0 1.0, and the work it is adapted from is believed to be in the US public domain (the repository's LICENSE.md and Uncopyright page).",
    "alt": "Keelmen Heaving in Coals by Moonlight, a painting by J. M. W. Turner",
-   "avif": "/assets/img/covers/jules-verne_from-the-earth-to-the-moon_ward-lock-co-2.avif",
-   "cell": "scripts/lib/cover-cells/jules-verne_from-the-earth-to-the-moon_ward-lock-co-2.webp",
+   "avif": "/assets/img/covers/jules-verne_from-the-earth-to-the-moon_louis-mercier-1.avif",
+   "cell": "scripts/lib/cover-cells/jules-verne_from-the-earth-to-the-moon_louis-mercier-1.webp",
    "width": 1000,
    "height": 1500,
    "tone": "light",
@@ -29201,14 +29201,14 @@
     "cell": 1704
    }
   },
-  "jules-verne_round-the-moon_ward-lock-co": {
+  "jules-verne_round-the-moon_louis-mercier": {
    "v": 1,
    "source": "Standard Ebooks",
    "work": "Round the Moon",
-   "edition": "https://standardebooks.org/ebooks/jules-verne/round-the-moon/ward-lock-co",
-   "repository": "https://github.com/standardebooks/jules-verne_round-the-moon_ward-lock-co",
-   "commit": "038d4264f7fa33e683e014ff540d2e9089472a62",
-   "file": "https://github.com/standardebooks/jules-verne_round-the-moon_ward-lock-co/blob/038d4264f7fa33e683e014ff540d2e9089472a62/images/cover.jpg",
+   "edition": "https://standardebooks.org/ebooks/jules-verne/round-the-moon/louis-mercier",
+   "repository": "https://github.com/standardebooks/jules-verne_round-the-moon_louis-mercier",
+   "commit": "d7b5224fffd1a7f3ad6de2f05f52bea73e43638f",
+   "file": "https://github.com/standardebooks/jules-verne_round-the-moon_louis-mercier/blob/d7b5224fffd1a7f3ad6de2f05f52bea73e43638f/images/cover.jpg",
    "original": "1400x2100",
    "picture": {
     "title": "Moonlit Landscape",
@@ -29219,8 +29219,8 @@
    "credit": "The cover page is adapted from Moonlit Landscape, a painting completed circa 1649 by Aert van der Neer.",
    "license": "Standard Ebooks dedicates its cover art to the public domain under CC0 1.0, and the work it is adapted from is believed to be in the US public domain (the repository's LICENSE.md and Uncopyright page).",
    "alt": "Moonlit Landscape, a painting by Aert van der Neer",
-   "avif": "/assets/img/covers/jules-verne_round-the-moon_ward-lock-co-1.avif",
-   "cell": "scripts/lib/cover-cells/jules-verne_round-the-moon_ward-lock-co-1.webp",
+   "avif": "/assets/img/covers/jules-verne_round-the-moon_louis-mercier-1.avif",
+   "cell": "scripts/lib/cover-cells/jules-verne_round-the-moon_louis-mercier-1.webp",
    "width": 1000,
    "height": 1500,
    "tone": "dark",
@@ -29285,14 +29285,14 @@
     "cell": 4708
    }
   },
-  "jules-verne_the-fur-country_n-danvers": {
+  "jules-verne_the-fur-country_nancy-bell": {
    "v": 1,
    "source": "Standard Ebooks",
    "work": "The Fur Country",
-   "edition": "https://standardebooks.org/ebooks/jules-verne/the-fur-country/n-danvers",
-   "repository": "https://github.com/standardebooks/jules-verne_the-fur-country_n-danvers",
-   "commit": "cbf43649befa93f62084caee3102e5392c0db15b",
-   "file": "https://github.com/standardebooks/jules-verne_the-fur-country_n-danvers/blob/cbf43649befa93f62084caee3102e5392c0db15b/images/cover.jpg",
+   "edition": "https://standardebooks.org/ebooks/jules-verne/the-fur-country/nancy-bell",
+   "repository": "https://github.com/standardebooks/jules-verne_the-fur-country_nancy-bell",
+   "commit": "dd5f9ff432536b389d73bfef7bd160cfdc8207fa",
+   "file": "https://github.com/standardebooks/jules-verne_the-fur-country_nancy-bell/blob/dd5f9ff432536b389d73bfef7bd160cfdc8207fa/images/cover.jpg",
    "original": "1400x2100",
    "picture": {
     "title": "Nest of Winter",
@@ -29303,8 +29303,8 @@
    "credit": "The cover page is adapted from Nest of Winter, a painting completed in 1907 by Stanisław Witkiewicz.",
    "license": "Standard Ebooks dedicates its cover art to the public domain under CC0 1.0, and the work it is adapted from is believed to be in the US public domain (the repository's LICENSE.md and Uncopyright page).",
    "alt": "Nest of Winter, a painting by Stanisław Witkiewicz",
-   "avif": "/assets/img/covers/jules-verne_the-fur-country_n-danvers-1.avif",
-   "cell": "scripts/lib/cover-cells/jules-verne_the-fur-country_n-danvers-1.webp",
+   "avif": "/assets/img/covers/jules-verne_the-fur-country_nancy-bell-1.avif",
+   "cell": "scripts/lib/cover-cells/jules-verne_the-fur-country_nancy-bell-1.webp",
    "width": 1000,
    "height": 1500,
    "tone": "dark",
@@ -29397,14 +29397,14 @@
     "cell": 5510
    }
   },
-  "jules-verne_the-survivors-of-the-chancellor_ellen-frewer": {
+  "jules-verne_the-survivors-of-the-chancellor_ellen-e-frewer": {
    "v": 1,
    "source": "Standard Ebooks",
    "work": "The Survivors of the Chancellor",
-   "edition": "https://standardebooks.org/ebooks/jules-verne/the-survivors-of-the-chancellor/ellen-frewer",
-   "repository": "https://github.com/standardebooks/jules-verne_the-survivors-of-the-chancellor_ellen-frewer",
-   "commit": "f90ade1622be8b9ee537a6b47b89b1fc01a493a9",
-   "file": "https://github.com/standardebooks/jules-verne_the-survivors-of-the-chancellor_ellen-frewer/blob/f90ade1622be8b9ee537a6b47b89b1fc01a493a9/images/cover.jpg",
+   "edition": "https://standardebooks.org/ebooks/jules-verne/the-survivors-of-the-chancellor/ellen-e-frewer",
+   "repository": "https://github.com/standardebooks/jules-verne_the-survivors-of-the-chancellor_ellen-e-frewer",
+   "commit": "9a7094746c6ef7e22ad51c0059a1300fee262a11",
+   "file": "https://github.com/standardebooks/jules-verne_the-survivors-of-the-chancellor_ellen-e-frewer/blob/9a7094746c6ef7e22ad51c0059a1300fee262a11/images/cover.jpg",
    "original": "1400x2100",
    "picture": {
     "title": "The Raft of the Medusa",
@@ -29415,8 +29415,8 @@
    "credit": "The cover page is adapted from The Raft of the Medusa, a painting completed in 1819 by Théodore Géricault.",
    "license": "Standard Ebooks dedicates its cover art to the public domain under CC0 1.0, and the work it is adapted from is believed to be in the US public domain (the repository's LICENSE.md and Uncopyright page).",
    "alt": "The Raft of the Medusa, a painting by Théodore Géricault",
-   "avif": "/assets/img/covers/jules-verne_the-survivors-of-the-chancellor_ellen-frewer-1.avif",
-   "cell": "scripts/lib/cover-cells/jules-verne_the-survivors-of-the-chancellor_ellen-frewer-1.webp",
+   "avif": "/assets/img/covers/jules-verne_the-survivors-of-the-chancellor_ellen-e-frewer-1.avif",
+   "cell": "scripts/lib/cover-cells/jules-verne_the-survivors-of-the-chancellor_ellen-e-frewer-1.webp",
    "width": 1000,
    "height": 1500,
    "tone": "dark",

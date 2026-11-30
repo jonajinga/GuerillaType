@@ -753,7 +753,7 @@ export default {
     "se": "oscar-wilde/the-importance-of-being-earnest"
   },
   "earth-to-moon": {
-    "se": "jules-verne/from-the-earth-to-the-moon/ward-lock-co"
+    "se": "jules-verne/from-the-earth-to-the-moon/louis-mercier"
   },
   "edward-ii": {
     "se": "christopher-marlowe/edward-ii"
@@ -852,7 +852,7 @@ export default {
     "se": "james-branch-cabell/figures-of-earth"
   },
   "file-no-113": {
-    "se": "emile-gaboriau/file-no-113/james-r-osgood-co"
+    "se": "emile-gaboriau/file-no-113/james-r-osgood-and-company"
   },
   "financier-dreiser": {
     "se": "theodore-dreiser/the-financier"
@@ -2227,7 +2227,7 @@ export default {
     "se": "mark-twain/roughing-it"
   },
   "round-the-moon": {
-    "se": "jules-verne/round-the-moon/ward-lock-co"
+    "se": "jules-verne/round-the-moon/louis-mercier"
   },
   "running-a-thousand-miles-for-freedom": {
     "se": "william-craft_ellen-craft/running-a-thousand-miles-for-freedom"
@@ -3244,7 +3244,7 @@ export default {
     "se": "hilaire-belloc/the-four-men"
   },
   "the-fur-country": {
-    "se": "jules-verne/the-fur-country/n-danvers"
+    "se": "jules-verne/the-fur-country/nancy-bell"
   },
   "the-gadfly": {
     "se": "ethel-voynich/the-gadfly"
@@ -4141,7 +4141,7 @@ export default {
     "se": "tom-godwin/the-survivors"
   },
   "the-survivors-of-the-chancellor": {
-    "se": "jules-verne/the-survivors-of-the-chancellor/ellen-frewer"
+    "se": "jules-verne/the-survivors-of-the-chancellor/ellen-e-frewer"
   },
   "the-swiss-family-robinson": {
     "se": "johann-david-wyss/the-swiss-family-robinson/mary-jane-godwin_william-godwin"
