@@ -287,10 +287,12 @@ if (B && built && API) {
       const targets = [...document.querySelectorAll(".pop, .seg__opt, .lb__gap-btn, .lb__play, .lb__filters-open")].filter((e) => e.getClientRects().length).map((e) => Math.round(e.getBoundingClientRect().height));
       const names = [...document.querySelectorAll(".lb__open")].every(one);
       return { bars, rowMax: Math.max(...rows), rowMin: Math.min(...rows), targets: Math.min(...targets), names, wide: document.documentElement.scrollWidth - innerWidth,
-        acc: getComputedStyle(document.querySelector(".lb__table td.lb__acc")).display, rk: getComputedStyle(document.querySelector(".lb__rk")).display };
+        acc: getComputedStyle(document.querySelector(".lb__table td.lb__acc")).display, rk: (() => { const k = document.querySelector(".lb__rk"), cs = getComputedStyle(k), r = k.getBoundingClientRect(); return { display: cs.display, hidden: cs.position === "absolute" && r.width <= 1 && r.height <= 1, text: k.textContent }; })() };
     });
     chk(m.bars.every((h) => h <= 60) && m.rowMax <= 60 && m.targets >= 44 && m.names && m.wide <= 0, `at ${width} px: each line of controls and each row on one line, 44 px targets, no sideways scroll`, JSON.stringify(m));
-    chk(width < 400 ? m.acc === "none" && m.rk === "none" : m.acc !== "none" && m.rk !== "none", width < 400 ? "below 400 px accuracy and the rank title leave the row" : "above 400 px the row has them");
+    /* The rank's name leaves only the eye (release 252): a screen reader
+       still hears it, since the patch on the picture says nothing. */
+    chk(width < 400 ? m.acc === "none" && m.rk.display !== "none" && m.rk.hidden && !!m.rk.text : m.acc !== "none" && m.rk.display !== "none" && !m.rk.hidden, width < 400 ? "below 400 px accuracy leaves the row, and the rank title is hidden from the eye only" : "above 400 px the row has them", JSON.stringify(m.rk));
     await ctx.close();
   }
   {

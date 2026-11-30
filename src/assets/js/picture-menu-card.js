@@ -39,7 +39,10 @@ export function paintCard(root = document) {
   const tid = p && mainTrack(p);
   const cur = tid && p.skill && p.skill.tracks && p.skill.tracks[tid] && p.skill.tracks[tid].cur;
   const rank = cur && cur.l >= 1 ? rankOfLevel(cur.l) : null;
-  try { fillDisc(disc, handle, shownPicture(), rank && rank.n, myWorn(p)); } catch {}
+  /* Signed in, the rank and its insignia come before the codename, so
+     the picture has no patch (release 252: one insignia per person);
+     signed out the rank is not written, and the patch shows it. */
+  try { fillDisc(disc, handle, shownPicture(), rank && rank.n, myWorn(p), { patch: !handle }); } catch {}
   if (handle) {
     setCodename(name, handle, rank && rank.n);
     /* The rank is a link to the ranks page (release 211), which says

@@ -25,19 +25,32 @@ import { gearRoom } from "../og/gear-reach.js";
 /* The rank's patch at the lower left (plans/guerrilla-theme.md,
    "Approvals of 22 November 2026"), over the letter or the picture,
    breaking the circle a little. A disc under 32 px hides it
-   (components/social.css). */
+   (components/social.css).
+
+   One insignia for a person in one place (release 252; the owner,
+   November 30, 2026: "We have the rank insignia shown twice in some
+   places. That's duplicative."). Where the caller writes the rank's
+   name with its insignia beside the picture ("Fighter
+   CrimsonCypress834"), it passes { patch: false } and the patch is not
+   drawn; where no rank is written, the patch is the only sign of it and
+   stays. */
+const patchOff = new WeakMap();
+const rankOfDisc = new WeakMap();
 function addPatch(el, rankNo) {
   addPole(el);
-  const p = patchNode(rankNo);
+  el.querySelector(":scope > .disc__patch")?.remove();
+  rankOfDisc.set(el, rankNo);
+  const p = patchOff.get(el) ? null : patchNode(rankNo);
   if (!p) { delete el.dataset.rankPatch; return; }
   el.dataset.rankPatch = p.dataset.rank;
   el.append(p);
 }
 
-/* The flag on its pole at the right (release 229; social/name-flags.js
-   poleNode), for a person who shows a flag. A disc under 28 px hides it,
-   and the flag after the codename shows there instead (social.css). The
-   room it takes at the right and the top is given as the gear's is. */
+/* The flag on its pole at the left (release 229, moved from the right
+   in release 252; social/name-flags.js poleNode), for a person who shows
+   a flag. A disc under 28 px hides it, and the flag after the codename
+   shows there instead (apple.css). The room it takes at the left and
+   the top is given as the gear's is. */
 const poleOf = new WeakMap();
 function addPole(el) {
   const cc = poleOf.get(el);
@@ -94,7 +107,7 @@ function placeRoom(el) {
   if (pole && getComputedStyle(pole).display !== "none") {
     const r = pole.getBoundingClientRect();
     room[0] = Math.max(room[0], Math.ceil(box.top - r.top));
-    room[1] = Math.max(room[1], Math.ceil(r.right - box.right) + 2);
+    room[3] = Math.max(room[3], Math.ceil(box.left - r.left) + 2);
   }
   const host = hostOf(el);
   if (room.every((x) => !x)) {
@@ -150,9 +163,10 @@ let stamps = 0;
    (social/my-outfit.js), drawn over the mark's head by lib/og/outfit.js,
    which is loaded only when something is worn. The disc's size decides
    what shows: gear that breaks the circle only from 96 px up. */
-export function fillDisc(el, handle, pic, rankNo, worn) {
+export function fillDisc(el, handle, pic, rankNo, worn, { patch = true } = {}) {
   if (!el) return;
   rankNo = rankFor(handle, rankNo);
+  if (patch) patchOff.delete(el); else patchOff.set(el, true);
   const stamp = String(++stamps);
   el.dataset.picStamp = stamp;
   clearRoom(el);
@@ -212,11 +226,22 @@ async function dress(el, p, worn, stamp, rankNo) {
   } catch { /* the plain picture stays */ }
 }
 
-/* A new disc. It says nothing to a screen reader: the handle beside it does. */
-export function discNode(handle, extra = "", pic, rankNo) {
+/* Draw or take away the patch on a disc already filled, as the words
+   beside it come and go (You's head, when a nameplate hides the
+   codename's line). */
+export function setDiscPatch(el, on) {
+  if (!el || !rankOfDisc.has(el) || !patchOff.get(el) === !!on) return;
+  if (on) patchOff.delete(el); else patchOff.set(el, true);
+  addPatch(el, rankOfDisc.get(el));
+  placeRoom(el);
+}
+
+/* A new disc. It says nothing to a screen reader: the handle beside it
+   does. `patch: false` where the caller writes the rank beside it. */
+export function discNode(handle, extra = "", pic, rankNo, { patch = true } = {}) {
   const s = document.createElement("span");
   s.className = "disc" + (extra ? " " + extra : "");
   s.setAttribute("aria-hidden", "true");
-  fillDisc(s, handle, pic, rankNo);
+  fillDisc(s, handle, pic, rankNo, undefined, { patch });
   return s;
 }

@@ -102,6 +102,7 @@
     "shared-test": "node scripts/check-shared-test.mjs",
     "pictures": "node scripts/check-pictures.mjs",
     "ranks": "node scripts/check-ranks.mjs",
+    "one-insignia": "node scripts/check-one-insignia.mjs",
     "missions": "node scripts/check-missions.mjs",
     "depot": "node scripts/check-depot.mjs",
     "quarters": "node scripts/check-quarters.mjs",

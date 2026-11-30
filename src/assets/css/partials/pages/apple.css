@@ -212,7 +212,6 @@
 .results__who{display:flex;justify-content:center;margin:0 0 var(--space-2);min-width:0}
 .results__who-line{display:flex;align-items:center;justify-content:center;gap:var(--space-2);min-width:0;max-width:100%;white-space:nowrap}
 .results__who-pic{flex:none;width:32px;height:32px;font-size:var(--fs-200)}
-.results__who-pic .disc__patch{display:none}
 .results__who-name{flex:0 1 auto;min-width:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0);overflow-wrap:anywhere}
 .results__who-rank{flex:none;display:inline-flex;align-items:center;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 .results__who-rank svg{flex:none}
@@ -224,14 +223,19 @@
 .results__coin{display:inline-flex;flex:none;line-height:0;transform-style:preserve-3d}
 .results__coin .coin{width:20px;height:20px}
 /* A flag on its pole beside a picture (release 229; social/person.js):
-   the pole in the theme's ink at the disc's right, rising past its top,
-   the flag at its head; under 28 px the flag after the codename shows
+   the pole in the theme's ink at the disc's left (release 252; the
+   owner, November 30, 2026: "to the left of the user icon pic not the
+   right"), rising past its top, the flag at its head flying toward the
+   picture, so it shows its front with the hoist at the pole; the
+   pole stands clear of the rank's patch, which reaches 8% past the
+   disc's left; under 28 px the flag after the codename shows
    instead, and a large picture that wears the flag needs no pole. The
    flag after the codename beside it is then for a screen reader only.
    Here, in every page's bundle, since global.css is at its cap. */
 .disc[data-pole],.lb__disc[data-pole]{overflow:visible}
-.lb__disc[data-gear-room]{margin-right:var(--room-r,0)}
-.disc__pole{position:absolute;left:calc(100% + 2px);bottom:2%;height:112%;width:clamp(15px,44%,30px);line-height:0;pointer-events:none}
+.lb__disc[data-gear-room]{margin-left:calc(.75rem + var(--room-l,0))}
+.lb__disc--big[data-gear-room],.lb__disc--me[data-gear-room]{margin-left:var(--room-l,0)}
+.disc__pole{position:absolute;right:calc(108% + 2px);bottom:2%;height:112%;width:clamp(15px,44%,30px);line-height:0;pointer-events:none}
 .disc__pole::before{content:"";position:absolute;left:0;top:-1px;bottom:0;width:max(1.5px,5%);border-radius:1px;background:var(--fg-0)}
 .disc__pole img{position:absolute;left:max(1.5px,5%);top:4%;width:calc(100% - max(1.5px,5%));height:auto;aspect-ratio:4/3;border-radius:0 1px 1px 0;box-shadow:0 0 0 1px var(--rule)}
 .disc--small .disc__pole,:is(.disc,.lb__disc):has(> svg image[data-flag]) > .disc__pole{display:none}

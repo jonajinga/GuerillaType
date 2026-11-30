@@ -41,14 +41,14 @@ async function linkWhenPublic(label, by) {
     if (!p || p.handle !== by) return;
     /* The beret, only from an answer cached before release 205: the
        account service sends the owner's own picture now, as anyone's. */
-    if (p.pic === "owner") fillDisc(label.closest("#tt-shared-by")?.querySelector("[data-person-disc]"), by, "owner");
+    if (p.pic === "owner") fillDisc(label.closest("#tt-shared-by")?.querySelector("[data-person-disc]"), by, "owner", undefined, undefined, { patch: false });
     const a = document.createElement("a");
     a.href = "/u/" + encodeURIComponent(by);
     /* The rank the account service knows, over the one the link carries. */
     const rk = Number.isInteger(p.rankNo) ? p.rankNo : rankOf(label);
     setCodename(a, by, rk);
     label.replaceChildren(a);
-    if (rk) fillDisc(label.closest("#tt-shared-by")?.querySelector("[data-person-disc]"), by, p.pic === "owner" ? "owner" : (label.dataset.pic || ""), rk);
+    if (rk) fillDisc(label.closest("#tt-shared-by")?.querySelector("[data-person-disc]"), by, p.pic === "owner" ? "owner" : (label.dataset.pic || ""), rk, undefined, { patch: false });
   } catch { /* no page, or no answer: the handle stays as text */ }
 }
 
@@ -65,7 +65,9 @@ export async function mountRunBy(by, pic, model) {
   label.dataset.pic = pic || "";
   /* Their picture, when the link carries one: it goes only where the
      handle goes. One the site cannot draw keeps the letter. */
-  fillDisc(box.querySelector("[data-person-disc]"), by, pic, rk);
+  /* The rank and its insignia are written before the codename, so the
+     picture has no patch (release 252: one insignia per person). */
+  fillDisc(box.querySelector("[data-person-disc]"), by, pic, rk, undefined, { patch: false });
   box.hidden = false;
   linkWhenPublic(label, by);
   const follow = box.querySelector("[data-follow]");

@@ -203,7 +203,8 @@ function row(e, me) {
   rank.appendChild(span_(e.rank <= 3 ? `lb__n lb__medal lb__medal--${e.rank}` : "lb__n", String(e.rank)));
   const disc = span_("lb__disc", "");
   disc.setAttribute("aria-hidden", "true");
-  fillDisc(disc, e.handle, picOf(e), e.rankNo);
+  /* The rank and its insignia are written before the codename: no patch (release 252). */
+  fillDisc(disc, e.handle, picOf(e), e.rankNo, undefined, { patch: false });
   rank.appendChild(disc);
   tr.appendChild(rank);
   const who = cell("lb__who");

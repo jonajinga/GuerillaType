@@ -26,7 +26,7 @@
 import { getActive } from "../profiles.js";
 import { mainTrack } from "../engine/skill-summary.js";
 import { currentStreak } from "../engine/public-summary.js";
-import { fillDisc } from "../social/person.js";
+import { fillDisc, setDiscPatch } from "../social/person.js";
 import { shownPicture, pictureChosen, PICTURE_EVENT } from "../social/my-picture.js";
 import { readSessionCache } from "../util/session-cache.js";
 import { myWorn, OUTFIT_EVENT } from "../social/my-outfit.js";
@@ -60,7 +60,7 @@ function paintDepotHead(head, worn, rankName, name) {
   const key = [bg, plate, rankName, name].join("|");
   if (key === depotDrawn) return;
   depotDrawn = key;
-  if (!bg && !plate) { bgEl.hidden = true; bgEl.textContent = ""; plateEl.hidden = true; plateEl.textContent = ""; nameEl.classList.remove("visually-hidden"); head.removeAttribute("data-bg"); return; }
+  if (!bg && !plate) { bgEl.hidden = true; bgEl.textContent = ""; plateEl.hidden = true; plateEl.textContent = ""; nameEl.classList.remove("visually-hidden"); head.removeAttribute("data-bg"); setDiscPatch(head.querySelector("[data-you-disc]"), false); return; }
   Promise.all([import("../og/outfit-lazy.js"), import("../og/item-views.js")]).then(async ([lazy, views]) => {
     await lazy.loadDepotItems([bg, plate].filter(Boolean));
     if (key !== depotDrawn) return;
@@ -71,8 +71,14 @@ function paintDepotHead(head, worn, rankName, name) {
     plateEl.innerHTML = pl && name ? views.nameplateSvg(pl, { width: 264, rank: rankName, handle: name, seed: "yp" }) : "";
     plateEl.hidden = !(pl && name);
     nameEl.classList.toggle("visually-hidden", !plateEl.hidden);
+    /* The plate writes the rank's name without its insignia, and hides
+       the line that has it: the picture's patch shows the rank then
+       (release 252: one insignia, never none). */
+    setDiscPatch(head.querySelector("[data-you-disc]"), !plateEl.hidden);
   }).catch(() => {});
 }
+
+const plateShown = (head) => { const pl = head.querySelector("[data-you-plate]"); return !!pl && !pl.hidden; };
 
 export function mountYouHead(head = document.querySelector("[data-you-head]")) {
   if (!head) return;
@@ -92,11 +98,13 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
     const level = cur && cur.l >= 1 ? `Level ${cur.l.toLocaleString()}` : "";
     const days = streak > 0 ? `${streak.toLocaleString()}-day streak` : "";
     /* Your rank (plans/guerrilla-theme.md, items 1 and 2), from this
-       browser's level: its patch on your picture, its name before your
-       codename, and the next one's threshold under the speed. */
+       browser's level: its name and insignia before your codename, and
+       the next one's threshold under the speed. The picture has no
+       patch then (release 252: one insignia per person), except while
+       a nameplate hides that line (paintDepotHead). */
     const rank = cur && cur.l >= 1 ? rankOfLevel(cur.l) : null;
     /* What your picture wears from the Supply Depot (social/my-outfit.js). */
-    fillDisc(disc, handle, pic, rank && rank.n, myWorn(p));
+    fillDisc(disc, handle, pic, rank && rank.n, myWorn(p), { patch: !rank || !plateShown(head) });
     paintDepotHead(head, myWorn(p), rank ? rank.name : "", handle || level);
     const unit = speedUnit(p);
     /* The rank before the codename is the way to the ranks page

@@ -20,7 +20,8 @@
         picture above or beside words (Your picture's preview and its
         name, You's head, the Cache's preview, the Supply Depot's try-on;
         with accounts, the picture menu's card, the results card's who
-        typed it, and a public profile's picture and its patch), at 320,
+        typed it, and a public profile's picture, with no patch beside
+        the heading's insignia since release 252), at 320,
         390 and 1440 px, every item that reaches past the disc (every
         neck and back piece, flags, frames, hats and face pieces that
         break the circle, and the fullest sets of four) is put on every
@@ -83,9 +84,14 @@ console.log("N. The boxes and the room");
     const rel = f.slice(JS.length + 1);
     if (rel === "social/person.js") continue;
     for (const m of readFileSync(f, "utf8").matchAll(/fillDisc\(([^;\n]*)\)/g)) {
-      let depth = 0, commas = 0;
-      for (const c of m[1]) { if ("([{".includes(c)) depth++; else if (")]}".includes(c)) depth--; else if (c === "," && depth === 0) commas++; }
-      if (commas >= 4 && !OWN.has(rel)) stray.push(`${rel}: fillDisc(${m[1]})`);
+      /* The arguments at the top level; the fifth is what is worn (a
+         sixth, { patch }, says only whether the rank's patch is drawn). */
+      let depth = 0, cur = "";
+      const args = [];
+      for (const c of m[1]) { if ("([{".includes(c)) depth++; else if (")]}".includes(c)) depth--; if (c === "," && depth === 0) { args.push(cur.trim()); cur = ""; } else cur += c; }
+      args.push(cur.trim());
+      const worn = args[4] || "";
+      if (worn && worn !== "undefined" && worn !== "null" && !OWN.has(rel)) stray.push(`${rel}: fillDisc(${m[1]})`);
     }
   }
   chk(!stray.length, "somebody else's picture wears nothing: only your own picture's pages pass what is worn", stray.join("\n       "));
@@ -300,8 +306,9 @@ if (!BASE) {
     chk(!missing && !bad.length, `${s.name}: nothing worn covers a line of text (${checks} pictures, ${WIDTHS.join(", ")} px)`, missing || `${bad.length} crossings:\n       ${bad.slice(0, 12).join("\n       ")}`);
   }
 
-  /* Somebody else's picture: no gear, and its rank's patch clear of the
-     codename (a public profile, with accounts). */
+  /* Somebody else's picture: no gear, and no rank's patch, since the
+     heading writes the rank with its insignia (release 252; a public
+     profile, with accounts). */
   if (ACCOUNTS) {
     const bad = [];
     for (const width of WIDTHS) {
@@ -317,21 +324,15 @@ if (!BASE) {
       await p.waitForTimeout(300);
       const r = await p.evaluate(() => {
         const el = document.getElementById("u-disc");
-        const patch = el && el.querySelector(".disc__patch svg");
-        if (!el || !patch) return { none: true, gear: el ? !!el.querySelector("[data-gear]") : false };
-        const pr = patch.getBoundingClientRect();
-        const hits = [];
-        for (const t of document.querySelectorAll("#u-handle, .u-head__sub, .u-head__meta")) for (const q of t.getClientRects()) {
-          const w = Math.min(pr.right, q.right) - Math.max(pr.left, q.left), h = Math.min(pr.bottom, q.bottom) - Math.max(pr.top, q.top);
-          if (w > 0.5 && h > 0.5) hits.push(`patch over ${t.id || t.className}`);
-        }
-        return { hits, gear: !!el.querySelector("[data-gear]") };
+        if (!el || !el.getClientRects().length) return { none: true };
+        const tag = document.querySelector("#u-handle .rank-tag svg");
+        return { patch: !!el.querySelector(".disc__patch"), tag: !!tag && tag.getClientRects().length > 0, gear: !!el.querySelector("[data-gear]") };
       });
-      if (r.none) bad.push(`${width} px: no picture with a patch`);
-      else { if (r.gear) bad.push(`${width} px: somebody else's picture wears gear`); for (const h of r.hits) bad.push(`${width} px: ${h}`); }
+      if (r.none) bad.push(`${width} px: no picture`);
+      else { if (r.gear) bad.push(`${width} px: somebody else's picture wears gear`); if (r.patch) bad.push(`${width} px: a patch on the picture beside the rank's insignia in the heading`); if (!r.tag) bad.push(`${width} px: no insignia before the codename`); }
       await ctx.close();
     }
-    chk(!bad.length, "a public profile: the picture wears nothing, and its rank's patch is clear of the codename and the lines under it", bad.join("\n       "));
+    chk(!bad.length, "a public profile: the picture wears nothing, and the rank shows once, its insignia before the codename and no patch on the picture", bad.join("\n       "));
   }
   console.log(`  (${Math.round((Date.now() - t0) / 1000)} s in the browser)`);
   await browser.close();
