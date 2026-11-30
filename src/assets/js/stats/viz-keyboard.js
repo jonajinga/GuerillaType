@@ -2,7 +2,10 @@
    error-rate or avg key time. Toggle via the `metric` arg.
 
    `keys` is stats/key-numbers.js's map: each key's lifetime samples,
-   errors and press time, not the adaptive model's capped store. */
+   errors and press time, not the adaptive model's capped store, with a
+   letter's two cases added together (letterKeys), since the z key is
+   pressed for z and, with Shift, for Z. A letter typed in both cases
+   gives each case in its tooltip. */
 
 import { LAYOUTS, NUMPAD_KEYS, layoutRows } from "../engine/layouts.js";
 import { inkMix } from "./ink-ramp.js";
@@ -154,7 +157,9 @@ function tipFor(label, e) {
     `${e.errors.toLocaleString()} ${e.errors === 1 ? "error" : "errors"} (${(e.errorRate * 100).toFixed(1)}%)`,
   ];
   if (e.avgMs > 0) parts.push(`${e.avgMs} ms on average`);
-  return `<strong>${label}</strong><br>${parts.join(" · ")}`;
+  const one = (name, c) => `${name}: ${c ? c.n.toLocaleString() : 0} ${c && c.n === 1 ? "sample" : "samples"}${c && c.avgMs > 0 ? `, ${c.avgMs} ms` : ""}`;
+  const split = e.cases ? `<br>${one(label, e.cases.lower)}<br>${one(`${label.toUpperCase()} with Shift`, e.cases.upper)}` : "";
+  return `<strong>${label}</strong><br>${parts.join(" · ")}${split}`;
 }
 
 function mix(t) {

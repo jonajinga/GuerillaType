@@ -49,6 +49,14 @@
         Games sits after Runs and bests and before Achievements, in the
         page and in its contents; and with no game, it says how to
         start one.
+     L. A letter key is one key (release 238): with z and Z, s and S
+        typed, the Z and S tiles of Keys at a glance add both cases and
+        give each in the tooltip; Slowest keys names a capital "Shift Z";
+        the heatmap and the character report agree; and the note says
+        "Average key" and "all time", with its number from the presses.
+     M. Your picture beside Your stats draws, on /stats/ and in the
+        Stats dialog over another page, not an empty disc beside its
+        rank's patch, with no id shared with the header's drawing.
 
    Half of A runs in node against the source; the rest drives a built
    site in a real browser, seeding profiles through the real profile API
@@ -680,6 +688,102 @@ console.log("\n## K. Games: each game and mode, from gameStats");
   await p.waitForFunction(() => /No games yet/.test(document.getElementById("game-stats-root").textContent), null, { timeout: 15000 }).catch(() => {});
   const none = await p.evaluate(() => ({ text: document.getElementById("game-stats-root").textContent, href: (document.querySelector("#game-stats-root a") || {}).getAttribute?.("href") }));
   chk(none.text === "No games yet. Play one from the games page, and its best score, rounds and wins appear here." && none.href === "/games/", "with no game, Games says how to start one", JSON.stringify(none));
+}
+
+/* ── L. a letter key is one key ───────────────────────────────────── */
+console.log("\n## L. Keys at a glance, Slowest keys, the heatmap and the characters agree on a letter's two cases");
+{
+  const CASES = {
+    z: { n: 300, errors: 6, sumMs: 300 * 272, lastSeen: 1, lastError: 1 },
+    Z: { n: 40, errors: 4, sumMs: 40 * 545, lastSeen: 1, lastError: 1 },
+    s: { n: 1000, errors: 10, sumMs: 1000 * 150, lastSeen: 1, lastError: 1 },
+    S: { n: 20, errors: 2, sumMs: 20 * 400, lastSeen: 1, lastError: 1 },
+    e: { n: 500, errors: 5, sumMs: 500 * 200, lastSeen: 1, lastError: 1 },
+  };
+  /* Worked out here from the same presses. */
+  const wpm = (ms, n) => 12000 / (ms / n);
+  const one = (x) => x.toFixed(1);
+  const zAll = { n: 340, errors: 10, ms: 300 * 272 + 40 * 545 };
+  const sAll = { n: 1020, errors: 12, ms: 1000 * 150 + 20 * 400 };
+  const allN = Object.values(CASES).reduce((t, k) => t + k.n, 0), allMs = Object.values(CASES).reduce((t, k) => t + k.sumMs, 0);
+  await seed(`x.perCharDetail = arg; x.perKey = {}; x.lifetime = x.lifetime || {}; x.lifetime.sessions = 40;
+    x.sessions = [{ id: "s_c1", at: new Date().toISOString(), mode: "words", wpm: 60, raw: 62, acc: 96, cons: 80, chars: 200, ms: 20000 }];`, CASES);
+  await p.waitForSelector("#perkey-list [data-ch]", { timeout: 15000 }).catch(() => {});
+  await p.waitForSelector("#char-table-host tbody tr", { timeout: 15000 }).catch(() => {});
+  const v = await p.evaluate(() => {
+    const tile = (L) => { const t = [...document.querySelectorAll("#key-strip-host .key-strip__tile")].find((x) => x.textContent.trim() === L); return t ? t.getAttribute("data-tip").replace(/\s+/g, " ") : ""; };
+    const li = (ch) => document.querySelector(`#perkey-list [data-ch="${ch}"]`);
+    const kb = (ch) => { const r = document.querySelector(`#kb-svg rect[data-ch="${ch}"]`); return r ? (r.parentNode.getAttribute("data-tip") || "") : ""; };
+    const row = (txt) => { const tr = [...document.querySelectorAll("#char-table-host tbody tr")].find((t) => t.children[0].textContent.replace(/\s+/g, " ").trim() === txt); return tr ? [...tr.children].map((td) => td.textContent.trim()) : null; };
+    const strip = [...document.querySelectorAll(".stats-section__title")].find((t) => /Keys at a glance/.test(t.textContent));
+    return {
+      zTip: tile("Z"), sTip: tile("S"), eTip: tile("E"),
+      order: [...document.querySelectorAll("#perkey-list [data-ch]")].map((x) => x.getAttribute("data-ch")).join(""),
+      capRow: li("Z") ? [...li("Z").children].map((c) => c.textContent.replace(/\s+/g, " ").trim()).filter(Boolean).join(" | ") : "",
+      capCap: li("Z") ? li("Z").querySelector("kbd").textContent : "",
+      lowCap: li("z") ? li("z").querySelector("kbd").textContent : "",
+      lowRow: li("z") ? li("z").textContent.replace(/\s+/g, " ").trim() : "",
+      lowCase: li("z") ? getComputedStyle(li("z").querySelector("kbd")).textTransform : "",
+      note: document.getElementById("perkey-note").textContent,
+      stripHead: strip ? strip.textContent.replace(/\s+/g, " ").trim() : "",
+      kbZ: kb("z"),
+      kbSum: document.getElementById("kb-summary").textContent,
+      tableZ: row("Shift Z"), tableLowZ: row("z"),
+      next: (document.querySelector(".stats-next__row") || { getAttribute: () => "" }).getAttribute("aria-label"),
+    };
+  });
+  chk(v.zTip.includes(`Average speed: ${one(wpm(zAll.ms, zAll.n))} wpm`) && v.zTip.includes(`Samples: ${zAll.n}`) && v.zTip.includes(`Error rate: ${one(zAll.errors / zAll.n * 100)}%`), `the Z tile adds z and Z: ${zAll.n} samples at ${one(wpm(zAll.ms, zAll.n))} wpm, ${one(zAll.errors / zAll.n * 100)}% errors`, v.zTip);
+  chk(v.zTip.includes(`z: ${one(wpm(300 * 272, 300))} wpm, 300 samples`) && v.zTip.includes(`Z with Shift: ${one(wpm(40 * 545, 40))} wpm, 40 samples`), "and its tooltip gives each case: z at 44.1 wpm, Z with Shift at 22.0 wpm", v.zTip);
+  chk(v.sTip.includes(`Average speed: ${one(wpm(sAll.ms, sAll.n))} wpm`) && v.sTip.includes("Samples: 1,020") && v.sTip.includes("s: 80.0 wpm, 1,000 samples") && v.sTip.includes("S with Shift: 30.0 wpm, 20 samples"), "the S tile does the same", v.sTip);
+  chk(v.eTip.includes("Samples: 500") && !/with Shift/.test(v.eTip), "a letter typed only in lowercase has no split", v.eTip);
+  chk(v.order === "ZSzes", "Slowest keys keeps each case its own row, slowest first", v.order);
+  chk(v.capRow === "1 | Shift Z | 22 wpm" && v.capCap === "Z", "the capital's row reads \"Shift Z\", so it is never taken for the z key", v.capRow);
+  chk(v.lowCap === "z" && v.lowCase !== "uppercase" && !/Shift/.test(v.lowRow), "the lowercase row shows a lowercase z on its cap", `${v.lowCap} ${v.lowCase} ${v.lowRow}`);
+  chk(v.note === `Average key: ${Math.round(wpm(allMs, allN))} wpm, all time`, "the note says \"Average key\" and \"all time\", from every press", v.note);
+  chk(/All time$/.test(v.stripHead), "Keys at a glance says All time", v.stripHead);
+  chk(v.kbZ.includes("340 samples") && v.kbZ.includes("z: 300 samples, 272 ms") && v.kbZ.includes("Z with Shift: 40 samples, 545 ms"), "the heatmap's z key adds both cases and gives each", v.kbZ);
+  chk(/^1,880 keystrokes across 3 keys/.test(v.kbSum), "the keystroke count is every press, over three keys", v.kbSum);
+  chk(v.tableZ && v.tableZ[1] === "40" && v.tableLowZ && v.tableLowZ[1] === "300", "the character report names the capital \"Shift Z\", beside z", JSON.stringify([v.tableZ, v.tableLowZ]));
+  chk(v.next === "Work on next: the keys Shift Z, Shift S, z", "Work on next names the capitals with Shift", v.next);
+}
+
+/* ── M. your picture beside Your stats ─────────────────────────────── */
+console.log("\n## M. Your picture beside Your stats draws, on the page and in the dialog");
+{
+  const look = (sel) => p.evaluate((sel) => {
+    const d = document.querySelector(sel);
+    if (!d) return null;
+    const ids = [...d.querySelectorAll("[id]")].map((e) => e.id);
+    const r = d.getBoundingClientRect();
+    return {
+      shown: document.documentElement.hasAttribute("data-you"), pic: d.getAttribute("data-pic") || "",
+      shapes: d.querySelectorAll("svg path, svg circle, svg ellipse").length, bg: getComputedStyle(d).backgroundImage,
+      size: [Math.round(r.width), Math.round(r.height)], shared: ids.filter((id) => document.querySelectorAll("#" + CSS.escape(id)).length > 1),
+      patch: !!d.closest(".stats-you").querySelector("[data-stats-you-patch] svg"),
+    };
+  }, sel);
+  const SEED_PIC = `x.preferences = Object.assign(x.preferences || {}, { picture: arg }); x.lifetime = Object.assign(x.lifetime || {}, { sessions: 5 });
+    x.skill = { tracks: { "qwerty|keyboard": { pace: [0, 0, 0, 0, 0, 0], keys: {}, bg: {}, runs: [0, 0, 0], at: Date.now(), cur: { x: 5000, w: 36, l: 8, p: [3600, 700, 700, 400], at: Date.now() } } }, days: {}, peak: 8 };
+    x.sessions = [{ id: "s_p1", at: new Date().toISOString(), mode: "words", wpm: 60, raw: 62, acc: 96, cons: 80, chars: 200, ms: 20000 }];`;
+  for (const pic of ["m:head:grin:teal:orangutan", "bg:twilight"]) {
+    await seed(SEED_PIC, pic);
+    await p.waitForSelector("[data-stats-you-patch] svg", { timeout: 15000 }).catch(() => {});
+    const page = await look("#stats-title [data-you-nav]");
+    const drawn = (v) => !!v && v.shown && v.size[0] === 40 && v.size[1] === 40 && (v.pic === "mark" ? v.shapes > 3 : v.pic === "bg" && /url\(/.test(v.bg)) && !v.shared.length && v.patch;
+    chk(drawn(page), `on /stats/, the picture (${pic}) draws at 40 px with its patch, and shares no id`, JSON.stringify(page));
+    /* The dialog over another page, from your picture's menu. */
+    await p.goto(B + "/practice/", { waitUntil: "load" });
+    for (let i = 0; i < 4; i++) {
+      if (!(await p.evaluate(() => document.getElementById("picture-menu").open))) await p.click("#section-button-you");
+      if (await p.waitForSelector('#picture-menu a.pm-row[href="/stats/"]', { state: "visible", timeout: 6000 }).then(() => true, () => false)) break;
+    }
+    await p.click('#picture-menu a.pm-row[href="/stats/"]');
+    await p.waitForFunction(() => { const d = document.getElementById("gt-panel"); return d && d.open && d.dataset.ready === "true"; }, null, { timeout: 30000 }).catch(() => {});
+    await p.waitForSelector("#gt-panel [data-stats-you-patch] svg", { timeout: 15000 }).catch(() => {});
+    const dlg = await look("#gt-panel #stats-title [data-you-nav]");
+    chk(drawn(dlg), `in the Stats dialog over another page, the same picture draws, not an empty disc`, JSON.stringify(dlg));
+    await p.keyboard.press("Escape");
+  }
 }
 
 await b.close();
