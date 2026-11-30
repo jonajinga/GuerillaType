@@ -369,15 +369,19 @@ for (const [W, H] of SIZES) {
   const cv = await p.evaluate(() => getComputedStyle(document.querySelector(".dict-page")).contentVisibility);
   chk(cv === "auto", "H. each page is laid out only near the screen", cv);
   if (W === 390) {
-    /* A long scroll of S: eight pages loaded as the reader goes, and the
-       longest frame in the scroll. */
+    /* A long scroll of S: page after page loaded as the reader goes,
+       and the longest frame in the scroll. Since release 236 a page is
+       whole entries up to 32 KB, some 300 rows and about 30,000 px on a
+       phone, so the scroll goes on until a third page is in (or 200
+       screens' worth), not a fixed 60 steps. */
     const frames = await p.evaluate(async () => {
       let worst = 0, last = performance.now();
       let go = true;
       const tick = (t) => { worst = Math.max(worst, t - last); last = t; if (go) requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
       window.dispatchEvent(new WheelEvent("wheel"));
-      for (let i = 0; i < 60; i++) { window.scrollBy(0, 600); await new Promise((r) => setTimeout(r, 60)); }
+      for (let i = 0; i < 200 && document.querySelectorAll(".dict-page").length < 3; i++) { window.scrollBy(0, 600); await new Promise((r) => setTimeout(r, 60)); }
+      for (let i = 0; i < 10; i++) { window.scrollBy(0, 600); await new Promise((r) => setTimeout(r, 60)); }
       go = false;
       return { worst: Math.round(worst), pages: document.querySelectorAll(".dict-page").length, rows: document.querySelectorAll(".dict-row").length };
     });

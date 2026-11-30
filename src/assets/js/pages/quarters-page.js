@@ -472,7 +472,7 @@ function popAt(r, pw, ph, box, gap = 12) {
 const popFrom = new WeakMap();
 function beside(d, from) {
   if (from) popFrom.set(d, from);
-  d.classList.remove("is-pop");
+  d.classList.remove("is-pop", "is-narrow");
   for (const v of ["--pop-x", "--pop-y", "--pop-h"]) d.style.removeProperty(v);
   if (!from || !from.closest("[data-quarters-scene]") || !matchMedia(WIDE).matches) return;
   d.classList.add("is-pop");
@@ -481,6 +481,11 @@ function beside(d, from) {
     const gap = 12, vw = document.documentElement.clientWidth, vh = innerHeight;
     const st = from.closest(".qscene__stage") || scene, s = st.getBoundingClientRect();
     let box = { l: Math.max(gap, s.left + 8), r: Math.min(vw - gap, s.right - 8), t: Math.max(gap, s.top + 8), b: Math.min(vh - gap, s.bottom - 8) };
+    /* A choice grid too wide to sit beside its spot (a spot near the
+       middle of a wide scene) takes three columns instead of four, when
+       that lets it sit beside. */
+    const at = from.getBoundingClientRect(), fits = () => at.right + gap + d.offsetWidth <= box.r || at.left - gap - d.offsetWidth >= box.l;
+    if (d.classList.contains("qsheet") && !fits()) { d.classList.add("is-narrow"); if (!fits()) d.classList.remove("is-narrow"); }
     if (box.r - box.l < d.offsetWidth) box = { ...box, l: gap, r: vw - gap };
     if (box.b - box.t < Math.min(d.offsetHeight, 320)) box = { ...box, t: gap, b: vh - gap };
     d.style.setProperty("--pop-h", `${Math.floor(box.b - box.t)}px`);

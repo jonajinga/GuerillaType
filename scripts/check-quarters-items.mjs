@@ -458,7 +458,10 @@ if (!B || !built) {
       await p.waitForTimeout(600);
       const s1 = await p.screenshot({ clip: a });
       let d = await differ(s0, s1);
-      if (!reduced && should && d < 4) { await p.waitForTimeout(300); d = Math.max(d, await differ(s1, await p.screenshot({ clip: a }))); }
+      /* A loop of 0.9 s (the flicker) seen at 0.6 and 0.3 s apart, with a
+         slow screenshot under load, can land on the same phase twice:
+         look again at uneven steps before calling it still. */
+      for (let prev = s1, k = 0; !reduced && should && d < 4 && k < 4; k++) { await p.waitForTimeout([230, 370, 410, 170][k]); const nx = await p.screenshot({ clip: a }); d = Math.max(d, await differ(prev, nx)); prev = nx; }
       /* a change once, from the sky's minute or a late repaint, is not
          motion: ask again */
       if (reduced && d > 0) { await p.waitForTimeout(200); const b2 = await alone(p, id, place); const t0 = await p.screenshot({ clip: b2 }); await p.waitForTimeout(600); d = await differ(t0, await p.screenshot({ clip: b2 })); }
@@ -525,6 +528,10 @@ if (!B || !built) {
     for (const reduced of [false, true]) {
       const { ctx, p } = await open({ theme: "light", reduced });
       await state(p, artState("frame-gilt", "visit"), false);
+      /* A whole new load: from the page itself, a goto to its own
+         address with #inside only changes the hash, and the page would
+         never read the state just set. */
+      await p.goto(`${B}/privacy/`, { waitUntil: "load" });
       await p.goto(`${B}${PAGE}#inside`, { waitUntil: "load" });
       await p.waitForSelector("[data-quarters-room] [data-art-piece]", { state: "attached", timeout: 15000 }).catch(() => {});
       await p.addStyleTag({ content: ".qscene__spots{visibility:hidden!important}" });

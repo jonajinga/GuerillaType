@@ -128,6 +128,9 @@
   dialog.qsheet:not(.is-pop){left:0;right:0;margin-inline:auto;width:min(40rem, 100vw)}
 }
 @media (min-width:1024px){dialog.qsheet.is-pop{width:min(38rem, calc(100vw - 24px))}}
+/* Narrowed by quarters-page.js (beside) when four columns would not fit
+   beside the spot. */
+@media (min-width:1024px){dialog.qsheet.is-pop.is-narrow{width:min(30rem, calc(100vw - 24px))}dialog.qsheet.is-pop.is-narrow .qgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* Hide spots (release 230): the dots and their tags go, the places to
    press stay, and a spot the keyboard is on shows itself. */
 .qscene__spots-btn{min-height:44px}

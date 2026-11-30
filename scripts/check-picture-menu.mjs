@@ -122,7 +122,11 @@ console.log("\n## B. Opening");
     const r = m.getBoundingClientRect();
     const pic = document.getElementById("section-button-you").getBoundingClientRect();
     const head = document.getElementById("site-header").getBoundingClientRect();
-    const kids = [...m.querySelectorAll(".pm__inner > *")].filter((e) => e.getClientRects().length).map((e) => e.className.split(" ")[0]);
+    /* Named by the part's own class, not the first in the list: the
+       build's minifier sorts class names, so "pm-post pm-rows" can come
+       out "pm-rows pm-post". */
+    const PARTS = ["pm-card", "pm-search", "pm-pair", "pm-sections", "pm-post", "pm-groups", "pm-foot"];
+    const kids = [...m.querySelectorAll(".pm__inner > *")].filter((e) => e.getClientRects().length).map((e) => PARTS.find((c) => e.classList.contains(c)) || e.className.split(" ")[0]);
     return {
       open: m.open, modal: m.matches(":modal"), name: m.getAttribute("aria-label"), exp: document.getElementById("section-button-you").getAttribute("aria-expanded"),
       under: r.top >= head.bottom - 1 && r.top <= head.bottom + 12, right: Math.abs(r.right - pic.right) <= 12, inside: r.left >= 0 && r.right <= document.documentElement.clientWidth && r.bottom <= innerHeight,
@@ -145,7 +149,7 @@ console.log("\n## B. Opening");
   chk(b.under && b.right && b.inside, "it hangs from your picture, under the header, inside the window", JSON.stringify({ under: b.under, right: b.right, inside: b.inside }));
   const secs = parseFloat(b.anim) * (b.anim.includes("ms") ? 0.001 : 1);
   chk(secs >= 0.2 && secs <= 0.25, "it opens in about 220 ms", b.anim);
-  const wantKids = [...(ACCOUNTS ? ["pm-card"] : []), "pm-search", "pm-pair", ...(ACCOUNTS ? ["pm-post"] : []), "pm-groups", "pm-rows"];
+  const wantKids = [...(ACCOUNTS ? ["pm-card"] : []), "pm-search", "pm-pair", ...(ACCOUNTS ? ["pm-post"] : []), "pm-groups", "pm-foot"];
   chk(b.kids.join() === wantKids.join(), `in order: ${ACCOUNTS ? "the card, " : ""}search, Settings and Sound, ${ACCOUNTS ? "the Field Post, " : ""}the groups, and the foot`, b.kids.join(" "));
   /* The Field Post (release 227): one press from the menu, with the count
      of what waits there; the count left Everything in You. */
