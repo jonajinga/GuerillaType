@@ -25,6 +25,7 @@
 
 import { FAMILY_FIELDS, KEEP_DAYS, checkSummary, checkWork, normalizeCode, workDone, workHref, workText } from "./classes.js";
 
+import { wholeAccuracy } from "../util/number-look.js";
 export { FAMILY_FIELDS, KEEP_DAYS, checkSummary, checkWork, normalizeCode, workDone, workHref, workText };
 
 export const MAX_MEMBERS = 12;    // in one family, the maker apart
@@ -47,7 +48,7 @@ export function memberLines(s, goal, sp) {
   const left = goal - mins;
   return {
     sub: `${mins} min, ${left <= 0 ? "goal met" : `${left} to go`}`,
-    value: s.wpm == null ? "No runs yet" : `${sp(s.wpm)}, ${Math.round(s.acc)}%`,
+    value: s.wpm == null ? "No runs yet" : `${sp(s.wpm)}, ${wholeAccuracy(s.acc)}%`,
   };
 }
 

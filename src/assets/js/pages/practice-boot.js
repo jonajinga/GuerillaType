@@ -406,8 +406,8 @@ import { dropNode, openDrop } from "../fx/supply-drop.js";
 import { coinLine, coinMark, playCoinLine } from "../fx/coin-line.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
-import { speedUnit, speedValue, speedText, preciseValue, inUnit, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES } from "../util/speed-unit.js";
-import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, graphsFromZero, axisFloor } from "../util/number-look.js";
+import { speedUnit, speedValue, speedText, preciseValue, inUnit, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES, speedBelow } from "../util/speed-unit.js";
+import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, wholeAccuracy, graphsFromZero, axisFloor, belowPair, shownConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
 import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
 /* Teasing remarks wait for release 16 (src/_data/held.js). */
@@ -548,7 +548,14 @@ const spv = (wpm) => speedValue(wpm, unitNow);
    than the unit's own (preciseValue), which for wpm is the record's
    tenth. */
 const cardNumber = (n) => shownNumber(n, showDecimals(prefs));
-const cardSpeed = (wpm) => (showDecimals(prefs) ? preciseValue(wpm, unitNow) : spv(wpm));
+/* `exact`, when the card has it, is the run's unrounded speed: a unit
+   other than wpm is converted from it and rounded once (release 241),
+   while wpm keeps the tenth the record keeps, so the card and history
+   agree. */
+const cardSpeed = (wpm, exact) => {
+  const v = unitNow !== "wpm" && Number.isFinite(exact) ? exact : wpm;
+  return showDecimals(prefs) ? preciseValue(v, unitNow) : spv(v);
+};
 
 /* The text of each year, { "2026": { id, ... } } (/data/year-texts.json,
    engine/periodic.js), fetched once when a quote test starts, so the
@@ -839,7 +846,7 @@ function paintRecentAverage(p) {
   const avg = kind ? recentAverage(p, state.mode, 10) : null;
   const unit = (u) => `<span class="live-stats__suffix">${u}</span>`;
   const w = avg ? `${spv(avg.wpm)}${unit(" " + unitNow)}` : "";
-  const a = avg && avg.acc != null ? `${Math.round(avg.acc)}${unit("%")}` : "";
+  const a = avg && avg.acc != null ? `${wholeAccuracy(avg.acc)}${unit("%")}` : "";
   const value = !avg ? "" : kind === "speed" ? w : kind === "acc" ? a : (a ? `${w} · ${a}` : w);
   const v = live.querySelector("[data-live='avg']");
   const l = live.querySelector("[data-live-label='avg']");
@@ -924,7 +931,9 @@ function onEngineTick({ wpm, accuracy, ms }) {
     const first = burstQ[0];
     const dt = ms - first.ms;
     if (dt >= 400) {
-      const v = spv(((engine.correctChars - first.chars) / 5) / (dt / 60000));
+      /* Speed counts what stands, so a backspace can take the count
+         down; a burst is never below nothing. */
+      const v = spv(Math.max(0, (engine.correctChars - first.chars) / 5) / (dt / 60000));
       if (burstEl.textContent !== v) burstEl.textContent = v;
     }
   }
@@ -3037,7 +3046,7 @@ function lettersStrip(rows, { card = false, cols = 0, rtl: rtlRun = false } = {}
   const items = rows.map((r) => {
     const conf = r.conf == null ? 0 : r.conf;
     const speed = r.wpm == null ? "" : sp(r.wpm);
-    const tip = r.state === "locked" ? "Locked." : r.conf == null ? `Not enough presses yet: ${Math.round(r.n)} of ${Letters.MIN_PRESSES}.` : `${speed}, ${Math.round(r.acc)}% accuracy, ${Math.round(conf * 100)}% confidence.`;
+    const tip = r.state === "locked" ? "Locked." : r.conf == null ? `Not enough presses yet: ${Math.round(r.n)} of ${Letters.MIN_PRESSES}.` : `${speed}, ${wholeAccuracy(r.acc)}% accuracy, ${Math.round(conf * 100)}% confidence.`;
     return `<span class="letter-strip__key letter-strip__key--${r.state}${r.ready ? " letter-strip__key--ready" : ""}" style="--conf:${conf.toFixed(2)}"${card ? ` data-tip="${htmlEscape(`${r.state === "focus" ? "Focus letter. " : ""}${tip}`)}"` : ""}><span class="letter-strip__ch">${htmlEscape(r.ch)}</span><span class="letter-strip__bar"></span></span>`;
   }).join("");
   /* Arabic and Hebrew letters run right to left, the first at the right,
@@ -3111,7 +3120,7 @@ function lettersCardHtml(out) {
        lessons to go on, while the next letter waits. */
     out.next && under ? nextLetterLine(out.est) : "",
   ].filter(Boolean).join(" ");
-  const cell = (r) => (r.conf == null ? `<td colspan="3">Not enough presses yet: ${Math.round(r.n)} of ${Letters.MIN_PRESSES}</td>` : `<td class="r">${htmlEscape(sp(r.wpm))}</td><td class="r">${Math.round(r.acc)}%</td><td class="r">${Math.round(r.conf * 100)}%</td>`);
+  const cell = (r) => (r.conf == null ? `<td colspan="3">Not enough presses yet: ${Math.round(r.n)} of ${Letters.MIN_PRESSES}</td>` : `<td class="r">${htmlEscape(sp(r.wpm))}</td><td class="r">${wholeAccuracy(r.acc)}%</td><td class="r">${Math.round(r.conf * 100)}%</td>`);
   const table = `<table class="letters-table"><caption class="sr-only">Each unlocked ${one}</caption><thead><tr><th scope="col">${one === "letter" ? "Letter" : "Key"}</th><th scope="col" class="r">Speed</th><th scope="col" class="r">Accuracy</th><th scope="col" class="r">Confidence</th></tr></thead><tbody>${open.map((r) => `<tr${r.state === "focus" ? ` class="letters-table__focus"` : ""}><th scope="row">${htmlEscape(r.ch)}${r.state === "focus" ? ` <span class="letters-table__tag">focus</span>` : ""}</th>${cell(r)}</tr>`).join("")}</tbody></table>`;
   /* One block, centered like the rest of the card (release 201; the owner's
      approval of 28 November 2026): its title, every letter of the
@@ -3783,9 +3792,11 @@ function failReasonText(f) {
   const r = f || {};
   if (r.reason === "master") return "a wrong key, on master difficulty";
   if (r.reason === "expert") return "a word left with an error in it, on expert difficulty";
-  if (r.reason === "minWpm") return `speed fell to ${sp(r.value)}, under your ${sp(r.min)} minimum`;
-  if (r.reason === "minAcc") return `accuracy fell to ${r.value}%, under your ${r.min}% minimum`;
-  if (r.reason === "minBurst") return `a word typed at ${sp(r.value)}, under your ${sp(r.min)} burst minimum`;
+  /* In the person's unit, rounded down, with a decimal where the two
+     whole numbers would read the same (util/number-look.js belowPair). */
+  if (r.reason === "minWpm") { const [v, m] = speedBelow(r.value, r.min, unitNow); return `speed fell to ${v}, under your ${m} minimum`; }
+  if (r.reason === "minAcc") { const [v, m] = belowPair(r.value, r.min, 0); return `accuracy fell to ${v}%, under your ${m}% minimum`; }
+  if (r.reason === "minBurst") { const [v, m] = speedBelow(r.value, r.min, unitNow); return `a word typed at ${v}, under your ${m} burst minimum`; }
   return "the run did not meet its rules";
 }
 
@@ -3832,6 +3843,10 @@ function handleFailed(result) {
    pace and the bests then all see the same figure, so a run of 158.46
    wpm cannot show 158 in one place and 159 in another. */
 function roundRun(result) {
+  /* The unrounded speeds stay beside them, for a unit other than wpm,
+     which is converted before it is rounded (cardSpeed). */
+  if (result._wpmExact === undefined && Number.isFinite(result.wpm)) result._wpmExact = result.wpm;
+  if (result._rawExact === undefined && Number.isFinite(result.raw)) result._rawExact = result.raw;
   for (const k of ["wpm", "raw", "accuracy", "consistency"]) {
     if (Number.isFinite(result[k])) result[k] = Math.round(result[k] * 10) / 10;
   }
@@ -4097,7 +4112,7 @@ function handleFinish(result) {
   if (activeChallenge && activeChallenge.id) {
     /* One verdict, the same one the card and the bests use below, so a
        challenge that scores only part of the run reports that part. */
-    const passed = evaluateGoal(activeChallenge.goal, result, activeChallenge.rules).passed;
+    const passed = evaluateGoal(activeChallenge.goal, result, activeChallenge.rules, unitNow).passed;
     if (passed) Analytics.challengeCompleted({ challenge: activeChallenge.id, wpm, acc });
     else Analytics.challengeFailed({ challenge: activeChallenge.id, wpm, acc });
   }
@@ -4198,7 +4213,7 @@ function handleFinish(result) {
      the record is written first and a link says whether the challenge
      was cleared. evaluateGoal is pure -- goal plus numbers in, a
      verdict out -- so reading it early changes nothing. */
-  const challengeOutcome = activeChallenge ? evaluateGoal(activeChallenge.goal, result, activeChallenge.rules) : null;
+  const challengeOutcome = activeChallenge ? evaluateGoal(activeChallenge.goal, result, activeChallenge.rules, unitNow) : null;
   /* The four character counts the history table shows, read off the
      keystroke log the same way the card below reads it, so the row
      and the card cannot disagree. Four small integers, which is all
@@ -4356,7 +4371,7 @@ function handleFinish(result) {
   if (activeChallenge) {
     /* The list is in hand: the challenge was found in it. */
     try { const all = _challengesCache || []; challengesForDate = { day: dailyChallenge(all), week: weeklyChallenge(all) }; } catch {}
-    const evalRes = challengeOutcome || evaluateGoal(activeChallenge.goal, result, activeChallenge.rules);
+    const evalRes = challengeOutcome || evaluateGoal(activeChallenge.goal, result, activeChallenge.rules, unitNow);
     result._challenge = { id: activeChallenge.id, name: activeChallenge.name, goal: activeChallenge.goal, passed: evalRes.passed, reasons: evalRes.reasons };
     if (!result._notSaved) updateActive((p) => {
       p.challengeBests = p.challengeBests || {};
@@ -4823,7 +4838,7 @@ async function autoAdvance(result) {
 
 function lastRunSummary(result, action) {
   const wpm = spv(result.wpm || 0);
-  const acc = Math.round(result.accuracy || 0);
+  const acc = wholeAccuracy(result.accuracy || 0);
   let label = "Last run";
   if (action.kind === "segment") label = `Segment ${(state.customSeg || 0) + 1} of ${state._customSegCount} done`;
   else if (action.kind === "book") {
@@ -5684,8 +5699,14 @@ function sourceCreditLines() {
    much slower than the run's average key it was (the same weighting as
    the adaptive model, 0.6 and 0.4), keeping those missed at least once
    or at least 15% slower than average; eight at most. Spaces and line
-   ends are left out: a pause before a word is reading, not the key. */
+   ends are left out of the ranking: a pause before a word is reading,
+   not the key. `meanMs`, the line under them, is the true average of
+   every keystroke of the run, spaces included, leaving out gaps over
+   KEY_PAUSE_MS (release 241; before, it averaged each key's average,
+   a key typed twice weighing as much as one typed a hundred times). */
 function slowKeysOfRun() {
+  let allMs = 0, allN = 0;
+  for (const e of Object.values(runKeyStats)) { allMs += e.sumMs; allN += e.timed; }
   const rows = Object.entries(runKeyStats).filter(([ch, e]) => !/\s/.test(ch) && e.n >= 2);
   const timed = rows.filter(([, e]) => e.timed > 0).map(([, e]) => e.sumMs / e.timed);
   if (rows.length < 3 || !timed.length) return { keys: [], meanMs: 0 };
@@ -5698,7 +5719,7 @@ function slowKeysOfRun() {
   }).filter((k) => k.missed > 0 || k.ms >= meanMs * 1.15)
     .sort((a, b) => b.score - a.score || b.ms - a.ms)
     .slice(0, 8);
-  return { keys, meanMs: Math.round(meanMs) };
+  return { keys, meanMs: allN ? Math.round(allMs / allN) : 0 };
 }
 
 /* A break reminder that fell due during this run waits for its end, as
@@ -6165,8 +6186,8 @@ function renderResults(r) {
         ${detailRow("Characters", `<div id="results-chars"></div>`, `id="results-chars-row" hidden`)}
         ${detailRow("Speed", `
           <div class="results__metrics">
-            <div class="results__metric"><span class="results__value">${cardSpeed(r.raw)}</span><span class="results__label">raw</span></div>
-            <div class="results__metric"><span class="results__value">${cardNumber(r.consistency)}%</span><span class="results__label">consistency</span></div>
+            <div class="results__metric"><span class="results__value">${cardSpeed(r.raw, r._rawExact)}</span><span class="results__label">raw</span></div>
+            <div class="results__metric"><span class="results__value">${consistencyHtml(r.consistency, showDecimals(prefs))}</span><span class="results__label">consistency</span></div>
           </div>`)}
         ${detailRow("Time", `
           <div class="results__metrics">
@@ -6182,7 +6203,7 @@ function renderResults(r) {
              the line under the keys gives the average of them all. */
           const tip = [k.ms ? `${k.ms} ms` : "", k.missed ? `missed ${k.missed} of ${k.n}` : `${k.n} typed, none missed`].filter(Boolean).join(", ");
           return `<span class="results__weakkey" data-tip="'${name}': ${tip}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
-        }).join("")}</div><p class="results__weakavg">All your keys averaged ${slowKeys.meanMs} ms in this run.</p></div></div>` : ""}
+        }).join("")}</div><p class="results__weakavg">Your keys averaged ${slowKeys.meanMs} ms in this run, not counting pauses over ${KEY_PAUSE_MS / 1000} seconds.</p></div></div>` : ""}
         ${r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags" class="results__row results__row--tags"></div>`}
         ${resultQuoteId() ? detailRow("This quote", `<div id="tt-quote-marks"></div>`) : ""}
         ${detailRow("Replay", `<div class="results__replay" id="tt-results-replay"></div>`, `id="results-replay-row" hidden`)}
@@ -6200,11 +6221,15 @@ function renderResults(r) {
   resultsEl._card = {
     /* Each number shows its name; what a name means is in the guide. */
     measures: {
-      speed: { value: cardSpeed(r.wpm), label: unitNow },
-      cpm: { value: showDecimals(prefs) ? preciseValue(r.wpm, "cpm") : speedValue(r.wpm, "cpm"), label: "cpm" },
+      speed: { value: cardSpeed(r.wpm, r._wpmExact), label: unitNow },
+      cpm: { value: (showDecimals(prefs) ? preciseValue : speedValue)(Number.isFinite(r._wpmExact) ? r._wpmExact : r.wpm, "cpm"), label: "cpm" },
       accuracy: { value: `${shownAccuracy(r.accuracy, showDecimals(prefs))}%`, label: "accuracy" },
-      raw: { value: cardSpeed(r.raw), label: "raw speed" },
-      consistency: { value: `${cardNumber(r.consistency)}%`, label: "consistency" },
+      raw: { value: cardSpeed(r.raw, r._rawExact), label: "raw speed" },
+      /* A run with fewer than two finished words has no consistency: a
+         dash, with its reason as the tip and for a screen reader. */
+      consistency: shownConsistency(r.consistency) === null
+        ? { value: "\u2013", valueHtml: consistencyHtml(null), tip: CONSISTENCY_NONE, label: "consistency" }
+        : { value: `${shownConsistency(r.consistency, showDecimals(prefs))}%`, label: "consistency" },
       errors: { value: errs.toLocaleString("en-US"), label: errs === 1 ? "mistake" : "mistakes" },
       /* Under the time, smaller: time typed today (release 91), once
          the run is saved and so counted in it; with accounts, on every
@@ -6236,7 +6261,7 @@ function renderResults(r) {
     const share = mathRun.answered ? Math.round((mathRun.right / mathRun.answered) * 100) : 0;
     resultsEl._card.measures.speed = { value: cardNumber(mathRun.ppm), label: "problems a minute" };
     resultsEl._card.measures.accuracy = { value: `${share}%`, label: "answers right" };
-    resultsEl._card.metaHtml = `<p class="results__meta" id="tt-math-typing">Typed at ${htmlEscape(cardSpeed(r.wpm))} ${htmlEscape(unitNow)}, with ${htmlEscape(cardNumber(r.accuracy))}% of keys right.</p>`;
+    resultsEl._card.metaHtml = `<p class="results__meta" id="tt-math-typing">Typed at ${htmlEscape(cardSpeed(r.wpm, r._wpmExact))} ${htmlEscape(unitNow)}, with ${htmlEscape(shownAccuracy(r.accuracy, showDecimals(prefs)))}% of keys right.</p>`;
   }
   /* Who typed it, and what the run added to the purse (the card's first
      line, and the line under its numbers); both are nodes that
@@ -6299,7 +6324,7 @@ function renderResults(r) {
     try {
       console.log("[GuerillaType] Results", {
         speed: `${speedValue(r.wpm, unitNow)} ${unitNow}`, raw: `${speedValue(r.raw, unitNow)} ${unitNow}`,
-        accuracy: `${shownAccuracy(r.accuracy, false)}%`, consistency: `${Math.round(Number(r.consistency) || 0)}%`,
+        accuracy: `${shownAccuracy(r.accuracy, false)}%`, consistency: shownConsistency(r.consistency) === null ? CONSISTENCY_NONE : `${shownConsistency(r.consistency)}%`,
         time: timeText, test: testLine, failed: r.failed ? r.failed.reason : null,
       });
     } catch {}
@@ -6744,7 +6769,11 @@ function wordsWorthPractising(r) {
   const uniq = (list) => [...new Set(list.filter((w) => w.length >= 2))];
   const errs = r.erroredCursors || [];
   const missed = uniq(words.filter((x) => errs.some((c) => c >= x.a && c < x.b)).map((x) => x.w));
-  const per = (r.perWordWpm || []).map((wpm, i) => ({ wpm, w: words[i] && words[i].w })).filter((x) => x.w);
+  /* Each speed knows its word by the place of the space that ended it
+     (perWordAt, release 241); a run from before reads them in order. */
+  const at = Array.isArray(r.perWordAt) && r.perWordAt.length === (r.perWordWpm || []).length ? r.perWordAt : null;
+  const byEnd = at ? new Map(words.map((x) => [x.b, x.w])) : null;
+  const per = (r.perWordWpm || []).map((wpm, i) => ({ wpm, w: at ? byEnd.get(at[i]) : words[i] && words[i].w })).filter((x) => x.w);
   let slow = [];
   if (per.length >= 4) {
     const avg = per.reduce((s, x) => s + x.wpm, 0) / per.length;
@@ -8913,6 +8942,25 @@ window.addEventListener("gt:panel-open", () => {
   eng.pauseTimer("panel");
   paintPauseButton(eng);
 });
+/* A test whose tab is hidden is paused, as Pause pauses it, and the
+   first key after the tab is back carries on (release 241). A browser
+   stops a hidden tab's frames, and the bell of a timed test rang only
+   on a frame, so a test left in another tab used to run on for as long
+   as it was away. A ranked run cannot pause; its timed test still ends
+   on time, since the engine refuses a key after the bell and caps the
+   time at the test's length. */
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "hidden") return;
+  const eng = window.__tt || engine;
+  if (!eng || ranked || !eng.running || eng.finished || eng._pauseAt || stage.dataset.state !== "running") return;
+  eng.pauseTimer("hidden");
+  if (eng._pauseAt) {
+    eng._userPaused = true;
+    if (speaker) speaker.stop();
+    paintPauseButton(eng);
+  }
+});
+
 /* A change made in Settings: the theme, the picture, the fonts and the
    sounds are on the page already (Settings puts them there). What the
    test reads for itself is brought up to date when the dialog closes,
@@ -9241,6 +9289,9 @@ document.addEventListener("keydown", (e) => {
   if (st !== "running" && st !== "ready") return;
   e.preventDefault();
   if (engine.startTs === 0) engine.startTs = performance.now();
+  /* As the other stop paths do: a paused run is resumed first, so the
+     pause is not counted and is marked in the log. */
+  if (engine._pauseAt) engine.resumeTimer();
   engine._stopped = true;
   engine.finish();
 });

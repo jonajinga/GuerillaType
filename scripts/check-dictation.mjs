@@ -223,7 +223,7 @@ if (B) {
   chk(card.attr === "shown" && card.text === words.map(([s, e]) => target.slice(s, e)).join(" "), "the whole text is shown at the end", card.text.slice(0, 80));
   chk(card.miss.join() === target.slice(words[0][0], words[0][1]) && card.told.join() === target.slice(words[2][0], words[2][1]), "the word with a mistake is underlined and the word shown is in italics", JSON.stringify([card.miss, card.told]));
   chk(card.notes[0] === `${n - 2} of ${n} words typed with no mistake.` && card.notes[1] === "1 word was shown to you." && card.notes[2] === "You asked to hear a part again twice.", "the counts are the run's own", card.notes.join(" | "));
-  chk(card.notes.some((t) => t === "The speed counts the time you spent listening. Punctuation was passed over for you and capitals did not count, so this run is assisted."), "it says the speed counts listening and that the run is assisted", card.notes.join(" | "));
+  chk(card.notes.some((t) => t === "The clock started at your first key, so the time you spent listening before it does not count. Punctuation was passed over for you and capitals did not count, so this run is assisted."), "it says the clock starts at the first key and that the run is assisted", card.notes.join(" | "));
   const rec = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); const s = m.getActive().sessions[0] || {}; return { dict: s.dict, rule: s.rule, mode: s.mode }; });
   chk(rec.dict === "s" && rec.rule === "assisted", "the run is kept as a dictation, assisted", JSON.stringify(rec));
   await ctx.close();

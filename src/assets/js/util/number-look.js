@@ -84,6 +84,46 @@ export function shownAccuracy(n, decimals) {
   return decimals ? (Math.floor(v * 10 + 1e-6) / 10).toFixed(1) : String(Math.floor(v + 1e-6));
 }
 
+/* Every accuracy shown to a whole percent, anywhere on the site (the
+   card, the live bar, history, Stats, the screen reader line), goes
+   through shownAccuracy, so 99.6% never shows as 100% in one place and
+   99% in another (release 241). */
+export const wholeAccuracy = (n) => shownAccuracy(n, false);
+
+/* Consistency as shown: a percent, or null for a run with fewer than
+   two finished words (util/stats-math.js consistency), which shows as
+   a dash with CONSISTENCY_NONE as its tip. */
+export const CONSISTENCY_NONE = "Needs two finished words";
+export function hasConsistency(n) {
+  return n !== null && n !== undefined && n !== "" && Number.isFinite(Number(n));
+}
+export function shownConsistency(n, decimals) {
+  return hasConsistency(n) ? shownNumber(n, decimals) : null;
+}
+/* As HTML: "87%", or a dash a screen reader reads as the tip's words. */
+export function consistencyHtml(n, decimals) {
+  const v = shownConsistency(n, decimals);
+  if (v !== null) return `${v}%`;
+  return `<span data-tip="${CONSISTENCY_NONE}"><span aria-hidden="true">\u2013</span><span class="sr-only">${CONSISTENCY_NONE}</span></span>`;
+}
+
+/* A value under a limit, in one unit, as two pieces of text that never
+   contradict each other: the value rounded down at `decimals` places,
+   or, where the two would read the same when rounded ("50 under 50"),
+   with a decimal more, rounded down (49.6 under 50). The limit keeps
+   its own places when it is exact at `decimals`. For "speed fell to
+   49.6 wpm, under your 50 wpm minimum" and "94.6% accuracy, below 95%". */
+export function belowPair(value, limit, decimals = 0) {
+  const v = Number(value) || 0, l = Number(limit) || 0;
+  const at = (x, q) => Math.round(x * 10 ** q) / 10 ** q;
+  const down = (q) => Math.floor(v * 10 ** q + 1e-6) / 10 ** q;
+  const exact = Math.abs(at(l, decimals) - l) < 1e-9;
+  const pair = (q) => [down(q).toFixed(q), at(l, exact ? decimals : q).toFixed(exact ? decimals : q)];
+  if (at(v, decimals) < at(l, decimals)) return pair(decimals);
+  for (let q = decimals + 1; q < decimals + 3; q++) if (down(q) < at(l, q)) return pair(q);
+  return pair(decimals + 3);
+}
+
 /* ---- the speed charts ---- */
 
 export const graphsFromZero = (prefs) => !(prefs && prefs.graphsFromZero === false);

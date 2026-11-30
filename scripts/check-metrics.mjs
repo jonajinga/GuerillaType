@@ -152,7 +152,7 @@ console.log("\n## Wrappers and helpers");
   chk(wordHistory(log, target, { ms: 2400 }).length === 4, "wordHistory returns the words");
   chk(JSON.stringify(smoothSeries([0, 10, 20, 30], 3)) === JSON.stringify([5, 10, 20, 25]), "smoothSeries averages a centred window, edges over what is there");
   chk(JSON.stringify(smoothSeries([1, 2, 3], 1)) === JSON.stringify([1, 2, 3]), "smoothSeries with width 1 is the identity");
-  chk(consistency([50, 50, 50]) === 100 && consistency([]) === 100, "consistency is 100 for a steady or empty run");
+  chk(consistency([50, 50, 50]) === 100 && consistency([]) === null && consistency([80]) === null, "consistency is 100 for a steady run, and none (null) with fewer than two finished words");
   const e = analyseRun([], "abc", { ms: 0 });
   chk(e.series.seconds === 1 && e.chars.correct === 0 && e.words.length === 0, "an empty log is a quiet run, not a crash");
   const g = analyseRun(null, null, {});

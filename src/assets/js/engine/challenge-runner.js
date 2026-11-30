@@ -5,6 +5,8 @@ import { TypingEngine } from "./typing-engine.js";
 import { testText } from "./wordpicker.js";
 import { randomQuote } from "./quotes.js";
 import { loadLessons } from "./lesson-text.js";
+import { speedBelow } from "../util/speed-unit.js";
+import { belowPair } from "../util/number-look.js";
 
 /* The word list a challenge's text is drawn from, by its source: the
    list it names, or the site's own list of numbers, punctuation or code
@@ -149,7 +151,11 @@ export function challengeRules(challenge) {
   return out;
 }
 
-export function evaluateGoal(goal, result, rules) {
+/* `unit`, the person's speed unit (util/speed-unit.js): a reason is
+   written in it, compared there, rounded down, and given a decimal
+   where the two whole numbers would read the same, so it never says
+   "60 wpm, below the 60 wpm goal" (release 241). */
+export function evaluateGoal(goal, result, rules, unit = "wpm") {
   /* A failed run (difficulty, a minimum) clears nothing, goal or no
      goal. Nor does a run flagged as faster than a person types, one
      typed with test modifiers, or one an assist helped (a challenge
@@ -168,9 +174,14 @@ export function evaluateGoal(goal, result, rules) {
     if (!s) return { passed: false, reasons: ["the run ended before the scored part began"] };
     result = Object.assign({}, result, { wpm: s.wpm, accuracy: s.accuracy });
   }
-  if (goal.wpm != null && result.wpm < goal.wpm) { passed = false; reasons.push(`${Math.round(result.wpm)} wpm, below the ${goal.wpm} wpm goal`); }
-  if (goal.acc != null && result.accuracy < goal.acc) { passed = false; reasons.push(`${Math.round(result.accuracy)}% accuracy, below ${goal.acc}%`); }
-  if (goal.consistency != null && result.consistency < goal.consistency) { passed = false; reasons.push(`${Math.round(result.consistency)}% consistency, below ${goal.consistency}%`); }
+  if (goal.wpm != null && result.wpm < goal.wpm) { passed = false; const [v, g] = speedBelow(result.wpm, goal.wpm, unit); reasons.push(`${v}, below the ${g} goal`); }
+  if (goal.acc != null && result.accuracy < goal.acc) { passed = false; const [v, g] = belowPair(result.accuracy, goal.acc, 0); reasons.push(`${v}% accuracy, below ${g}%`); }
+  if (goal.consistency != null) {
+    /* A run with fewer than two finished words has no consistency, and
+       so does not reach a consistency goal. */
+    if (result.consistency == null || !Number.isFinite(Number(result.consistency))) { passed = false; reasons.push(`no consistency, which needs two finished words`); }
+    else if (result.consistency < goal.consistency) { passed = false; const [v, g] = belowPair(result.consistency, goal.consistency, 0); reasons.push(`${v}% consistency, below ${g}%`); }
+  }
   return { passed, reasons };
 }
 
@@ -187,7 +198,7 @@ export function drillOutcome(result) {
   if (r.rule === "assisted") return { done: false, reasons: ["an assist was on"] };
   const reasons = [];
   if ((Number(r.chars) || 0) < DRILL_DONE.keys) reasons.push(`${Number(r.chars) || 0} keys typed, fewer than ${DRILL_DONE.keys}`);
-  if ((Number(r.accuracy) || 0) < DRILL_DONE.acc) reasons.push(`${Math.round(Number(r.accuracy) || 0)}% accuracy, below ${DRILL_DONE.acc}%`);
+  if ((Number(r.accuracy) || 0) < DRILL_DONE.acc) { const [v, g] = belowPair(Number(r.accuracy) || 0, DRILL_DONE.acc, 0); reasons.push(`${v}% accuracy, below ${g}%`); }
   return { done: reasons.length === 0, reasons };
 }
 /* The same rule over a run in history (its acc and chars as stored). */

@@ -475,7 +475,9 @@ for (const size of [
   /* A tooltip gives a few words (plans/quiet.md, decision 3): the key's
      own time and misses. The run's average is the line under the keys. */
   chk(row.keys.every((k) => /^'.+': (\d+ ms, )?(missed \d+ of \d+|\d+ typed, none missed)$/.test(k.tip) && k.tip.split(" ").length <= 7), "H. each tooltip is the key's numbers in a few words", JSON.stringify(row.keys.map((k) => k.tip)));
-  chk(/^All your keys averaged \d+ ms in this run\.$/.test(row.avg), "H. the line under them names the run's average", row.avg);
+  /* Every keystroke's time, spaces included, leaving out pauses over
+     2 seconds (release 241), and it says so. */
+  chk(/^Your keys averaged \d+ ms in this run, not counting pauses over 2 seconds\.$/.test(row.avg), "H. the line under them names the run's average, and what it leaves out", row.avg);
   chk(row.keys.every((k) => k.key && k.key.trim() !== ""), "H. no space or line end is listed: a pause before a word is reading", JSON.stringify(row.keys.map((k) => k.key)));
   await ctx.close();
 }
