@@ -109,6 +109,7 @@ function numOrNull(n) {
    far below the width of that mistake while keeping the record
    readable and about 50 bytes a session smaller than a raw double. */
 function num4(n) {
+  if (n === null || n === undefined) return null;
   const v = Number(n);
   return Number.isFinite(v) ? Math.round(v * 1e4) / 1e4 : null;
 }
@@ -140,7 +141,7 @@ function skillStep(p, entry, result, now) {
   const before = p.skill.tracks[tid] || null;
   const run = {
     keys: result.skillPresses, seconds: (Number(result.ms) || 0) / 1000, at: now.getTime(),
-    cons: Number(result.consistency), lang: "skillList" in result ? result.skillList : result.lang, script,
+    cons: result.consistency == null ? null : Number(result.consistency), lang: "skillList" in result ? result.skillList : result.lang, script,
     suspect: !!result.suspect, failed: result.failed, rule: result.rule, mods: result.mods,
   };
   const base = { track: tid, layout, input, script, fed: false, skipped: null, provisional: !(before && before.cur), xp: before && before.cur ? before.cur.x : null, change: null, level: before && before.cur ? before.cur.l : 0, levelBefore: before && before.cur ? before.cur.l : 0, langChanged: false, band: null, wpm: before && before.cur ? before.cur.w : null, reason: "" };
@@ -213,7 +214,8 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
     wpm: round1(result.wpm),
     raw: round1(result.raw),
     acc: round1(result.accuracy),
-    cons: round1(result.consistency),
+    /* null for a run with fewer than two finished words (release 241). */
+    cons: result.consistency == null ? null : round1(result.consistency),
     chars: result.chars,
     correctChars: result.correctChars,
     errors: result.errors,
@@ -226,6 +228,16 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
        sessions list already tried to read. */
     ms: numOrNull(result.ms),
   };
+  /* The net and raw characters behind the speeds (release 241), so
+     history works out every unit from them and the time, as the card
+     does, where the tenth kept in `wpm` would put cpm or wph one off.
+     Kept only when they give back the run's own speeds; a run from
+     before keeps the tenth alone (util/speed-unit.js runWpm). */
+  const chars5 = (w) => (entry.ms > 0 && Number.isFinite(Number(w)) ? Math.round(Number(w) * entry.ms / 12000) : null);
+  const fits = (n, w) => n != null && n >= 0 && Math.abs((n / 5) / (entry.ms / 60000) - Number(w)) < 0.001;
+  const nc = chars5(result.wpm), rk = chars5(result.raw);
+  if (fits(nc, result.wpm)) entry.nc = nc;
+  if (fits(rk, result.raw)) entry.rk = rk;
   /* Typed on a touch screen: the run belongs to that track of the
      layout's level (engine/skill.js), not to the keyboard's. Only when
      it was, so a keyboard run's record is the one it always was. */

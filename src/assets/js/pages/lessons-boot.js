@@ -6,6 +6,7 @@ import { getActive } from "../profiles.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
 import { mountListControls, fromHistory, whenText } from "../util/list-controls.js";
+import { wholeAccuracy } from "../util/number-look.js";
 
 const root = document.querySelector('[data-lc="lessons"]');
 let wasOpen = null;
@@ -25,7 +26,7 @@ if (root) {
         const recent = Math.max(h ? h.recent || 0 : 0, b ? Date.parse(b.at) || 0 : 0) || null;
         const when = recent ? `, last played ${whenText(recent)}` : "";
         out.set(id, b
-          ? { status: ["done"], best: b.wpm, recent, html: `<span class="lc-done" data-tip="Passed. Your best: ${speedText(b.wpm, unit)} at ${Math.round(b.acc)}%${when}">${icon("check")}<span><span class="visually-hidden">Passed, best </span>${speedText(b.wpm, unit)}</span></span>` }
+          ? { status: ["done"], best: b.wpm, recent, html: `<span class="lc-done" data-tip="Passed. Your best: ${speedText(b.wpm, unit)} at ${wholeAccuracy(b.acc)}%${when}">${icon("check")}<span><span class="visually-hidden">Passed, best </span>${speedText(b.wpm, unit)}</span></span>` }
           : { status: ["todo"], best: null, recent, html: `<span class="lc-tried" data-tip="Not passed yet${when}">Tried</span>` });
       }
       /* The mark the stats and older gates read, beside the new one. */

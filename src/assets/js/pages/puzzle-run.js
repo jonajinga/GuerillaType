@@ -364,7 +364,10 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
       at = end + 1;
     }
     const ms = Number(result.ms) || 0;
-    const keys = Math.max(0, (Number(result.correctChars) || 0) - (Number(engine.autoCorrect) || 0));
+    /* The right keys that stand in the text at the end (release 241:
+       correctChars is net of every key taken back), less any cleared
+       for free. */
+    const keys = Math.max(0, (Number(result.correctChars) || 0) - (Number(result.autoChars) || 0));
     const rate = kph(keys, ms);
     const done = cursor >= engine.targetArr.length || (round.secs > 0 && !result.stopped);
     const counts = done && !result.suspect && entered > 0;

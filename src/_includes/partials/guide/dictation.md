@@ -15,6 +15,6 @@ While you type:
 - **Show the word**, or <kbd>Ctrl</kbd> <kbd>Enter</kbd>, shows the word you are on, for a word you cannot make out or one that sounds like another. The card counts it.
 - The key hints on the keyboard and the hand guide stay off while the text is hidden.
 
-At the end the card shows the whole text, with each word that had a mistake underlined and each word shown to you in italics, and counts the words typed with no mistake. The speed counts the time you spend listening.
+At the end the card shows the whole text, with each word that had a mistake underlined and each word shown to you in italics, and counts the words typed with no mistake. The clock starts at your first key, so the time you spend listening before it does not count toward your speed.
 
 Only voices that run on your device are used, so the text never leaves it. **Hear the voice** on the dictation page says a line in the voice that will read. Choose the voice and its speed under [Spoken words](/settings/#spoken-words). A browser that cannot speak, or has no voice for the text's language, says so and shows the text instead.

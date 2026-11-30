@@ -17,7 +17,7 @@ import { Analytics } from "../analytics.js";
 import { listLessonPinned } from "../engine/custom-text.js";
 import { ACHIEVEMENTS } from "../engine/achievements.js";
 import { localDayIso } from "../util/format.js";
-import { graphsFromZero } from "../util/number-look.js";
+import { graphsFromZero, wholeAccuracy, hasConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
 import { currentStreak } from "../engine/public-summary.js";
 import { $, htmlEscape, toast } from "../util/dom.js";
 import { accuracySummary, totalsOf, fmtPct, fmtShare, fmtRate, timeText } from "../stats/accuracy-view.js";
@@ -246,7 +246,7 @@ function paintRecords(p, UNIT) {
   const label = (s) => setupWords(s, { listName: (id) => (names.lists && names.lists[id]) || ownListName(id) || id });
   list.classList.remove("stats-empty");
   list.innerHTML = items.slice(0, 200).map((it) => it.kind === "best"
-    ? `<li><time datetime="${htmlEscape(it.at)}">${when(it.at)}</time><span>${it.best.first ? "First best" : "New best"}, ${htmlEscape(label(it.best.setup))}: <strong>${htmlEscape(speedText(it.best.wpm, UNIT))}</strong> at ${Math.round(it.best.acc)}%</span></li>`
+    ? `<li><time datetime="${htmlEscape(it.at)}">${when(it.at)}</time><span>${it.best.first ? "First best" : "New best"}, ${htmlEscape(label(it.best.setup))}: <strong>${htmlEscape(speedText(it.best.wpm, UNIT))}</strong> at ${wholeAccuracy(it.best.acc)}%</span></li>`
     : `<li><time datetime="${htmlEscape(it.at)}">${when(it.at)}</time><span>Achievement: <strong>${htmlEscape(it.name)}</strong></span></li>`).join("");
 }
 
@@ -317,7 +317,7 @@ const sp = (wpm) => speedText(wpm, UNIT);
 fillUnitLabels(document, UNIT);
 $('[data-tile="bestWpm"]').textContent = spv(lifetimeBest(profile).wpm);
 const acc = accuracySummary(profile.sessions);
-$('[data-tile="avgAcc"]').textContent = acc.average == null ? "0%" : Math.round(acc.average) + "%";
+$('[data-tile="avgAcc"]').textContent = acc.average == null ? "0%" : wholeAccuracy(acc.average) + "%";
 paintAccuracy(acc, UNIT);
 paintTotals(totalsOf(lt));
 paintYear(profile);
@@ -418,7 +418,7 @@ function openDay(iso) {
       `${chars.toLocaleString()} characters`,
       ms >= 60000 ? `${Math.round(ms / 60000)} min` : null,
       `best ${sp(best)}`,
-      `${Math.round(acc)}% accuracy on average`,
+      `${wholeAccuracy(acc)}% accuracy on average`,
     ].filter(Boolean).join(", ");
   }
   detailSessions.innerHTML = sessions.map((s) => dayRunHtml(s, rows.get(s.id))).join("");
@@ -439,8 +439,8 @@ function dayRunHtml(s, r) {
   const facts = [
     fact("speed", sp(Number(s.wpm) || 0)),
     fact("raw", Number(s.raw) > 0 ? sp(Number(s.raw)) : ""),
-    fact("accuracy", `${Math.round(Number(s.acc) || 0)}%`),
-    fact("consistency", Number(s.cons) > 0 ? `${Math.round(Number(s.cons))}%` : ""),
+    fact("accuracy", `${wholeAccuracy(Number(s.acc) || 0)}%`),
+    fact("consistency", hasConsistency(s.cons) ? `${Math.round(Number(s.cons))}%` : s.cons === null ? CONSISTENCY_NONE.toLowerCase() : ""),
     fact("time", secs),
     fact("characters", cs || (Number(s.chars) > 0 ? String(s.chars) : "")),
     fact("word list", r && LIST_MODE_SET.has(s.mode) ? r.lang : ""),
@@ -454,7 +454,7 @@ function dayRunHtml(s, r) {
           <span class="day-run__time">${htmlEscape(hhmm)}</span>
           <span class="day-run__kind">${htmlEscape(kind)}</span>
           <span class="day-run__wpm tabular"><strong>${spv(Number(s.wpm) || 0)}</strong> ${UNIT}</span>
-          <span class="day-run__acc tabular">${Math.round(Number(s.acc) || 0)}%</span>
+          <span class="day-run__acc tabular">${wholeAccuracy(Number(s.acc) || 0)}%</span>
         </summary>
         <div class="day-run__body">
           <dl class="day-run__facts">${facts}</dl>
@@ -837,7 +837,7 @@ part("#mode-bests", () => {
     const size = (s) => (s.mode === "quote" ? QUOTE_LENGTHS.indexOf(s.length) : (s.mode === "dialogue" || s.mode === "dictionary") ? ["short", "medium", "long"].indexOf(s.length) : Number(s.length));
     const num = (v) => (Number.isFinite(Number(v)) ? Math.round(Number(v)) : null);
     const card = ({ key, b, name }) => {
-      const more = [num(b.raw) != null ? `raw ${sp(b.raw)}` : "", num(b.cons) != null ? `consistency ${num(b.cons)}%` : ""].filter(Boolean).join(" · ");
+      const more = [num(b.raw) != null ? `raw ${sp(b.raw)}` : "", hasConsistency(b.cons) ? `consistency ${num(b.cons)}%` : ""].filter(Boolean).join(" · ");
       const when = b.at && !isNaN(Date.parse(b.at)) ? new Date(b.at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
       return `
         <div class="mode-best" data-best-key="${htmlEscape(key)}">
@@ -1326,7 +1326,7 @@ if (sessions.length) {
         <table class="sessions-table">
           <thead><tr><th>When</th><th>Mode</th><th class="r">${UNIT}</th><th class="r">accuracy</th><th class="r">cons</th><th></th></tr></thead>
           <tbody>
-          ${sessions.slice(0, 60).map((s) => `<tr data-session-id="${htmlEscape(s.id || "")}"><td>${new Date(s.at).toLocaleString()}</td><td>${htmlEscape(modeName(s.mode))} ${runLength(s) ? `· ${htmlEscape(runLength(s))}` : ""}</td><td class="r" style="color:var(--accent)">${spv(s.wpm)}</td><td class="r">${Math.round(s.acc)}%</td><td class="r">${Math.round(s.cons)}%</td><td class="r" data-share-slot></td></tr>`).join("")}
+          ${sessions.slice(0, 60).map((s) => `<tr data-session-id="${htmlEscape(s.id || "")}"><td>${new Date(s.at).toLocaleString()}</td><td>${htmlEscape(modeName(s.mode))} ${runLength(s) ? `· ${htmlEscape(runLength(s))}` : ""}</td><td class="r" style="color:var(--accent)">${spv(s.wpm)}</td><td class="r">${wholeAccuracy(s.acc)}%</td><td class="r">${consistencyHtml(s.cons, false)}</td><td class="r" data-share-slot></td></tr>`).join("")}
           </tbody></table>`;
       await wireRowShare(sl);
     }

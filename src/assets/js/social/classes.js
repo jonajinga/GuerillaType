@@ -39,6 +39,7 @@
 
 import { STAGES } from "../engine/course.js";
 import { MAX_WPM, WEAK_KEYS, isKeyChar } from "./progress-link.js";
+import { wholeAccuracy } from "../util/number-look.js";
 
 export const MAX_PUPILS = 40;     // in one class
 export const MAX_CLASSES = 10;    // made by one account
@@ -210,7 +211,7 @@ export function pupilLines(s, sp) {
   if (!s) return { sub: "Nothing sent yet", value: "" };
   return {
     sub: `${lessonsText(s.lessons)}, ${minsText(s.mins)}`,
-    value: s.wpm == null ? "No runs yet" : `${sp(s.wpm)}, ${Math.round(s.acc)}%`,
+    value: s.wpm == null ? "No runs yet" : `${sp(s.wpm)}, ${wholeAccuracy(s.acc)}%`,
   };
 }
 

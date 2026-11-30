@@ -10,6 +10,7 @@ import { lineChart, barChart } from "./line-chart.js";
 import { timeText } from "./accuracy-view.js";
 import { statsIcon } from "./icons.js";
 
+import { wholeAccuracy } from "../util/number-look.js";
 const esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const count = (n, one, many) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 const keyName = (c) => (c === " " ? "space" : c === "" ? "nothing" : c);
@@ -104,7 +105,7 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
     const r = kindsReport(profile, ranges["by-kind"], kindView, names);
     empty("by-kind", r.runs ? "" : "No runs in this time.");
     $("by-kind-list").hidden = !r.rows.length;
-    $("by-kind-list").innerHTML = r.rows.map((x) => `<li><div class="glist__row"><span class="glist__label">${esc(x.label)}<span class="glist__sub">${count(x.runs, "run", "runs")}</span></span><span class="glist__value">${esc(sp(x.wpm))}${x.acc == null ? "" : `, ${Math.round(x.acc)}%`}</span></div></li>`).join("");
+    $("by-kind-list").innerHTML = r.rows.map((x) => `<li><div class="glist__row"><span class="glist__label">${esc(x.label)}<span class="glist__sub">${count(x.runs, "run", "runs")}</span></span><span class="glist__value">${esc(sp(x.wpm))}${x.acc == null ? "" : `, ${wholeAccuracy(x.acc)}%`}</span></div></li>`).join("");
     $("by-kind-note").textContent = r.runs && kindView === "language" ? "A run's language is its word list's, so only runs from a word list are here." : "";
   }
 

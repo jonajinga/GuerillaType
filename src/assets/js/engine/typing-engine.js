@@ -15,6 +15,7 @@ import { netWpm, rawWpm, accuracy, consistency } from "./metrics.js";
 import { toast } from "../util/dom.js";
 import { setRunning } from "../util/run-state.js";
 import { speedUnitOf, speedValue } from "../util/speed-unit.js";
+import { wholeAccuracy } from "../util/number-look.js";
 /* The four non-character markers a keystroke log can carry. They live
    in share/codec.js because that file is the one that has to turn them
    into bytes, and a second table would be a second opinion. codec.js
@@ -170,14 +171,13 @@ export class TypingEngine {
     this.lastTs = 0;
     this.lastWordStartTs = 0;
     this.perWordWpm = [];
+    this._wordMarks = [];
+    /* The place of the space that ended each word in perWordWpm, so a
+       page can tell which word each speed belongs to. */
+    this._perWordAt = [];
     this.errors = 0;
     this.totalKeystrokes = 0;
-    this.correctChars = 0;
-    /* Characters cleared for the typist with no key pressed (skip
-       punctuation): they count toward speed, never toward accuracy,
-       which is right keys over keys pressed (the owner, 22 November
-       2026: dictation showed 103% accuracy). */
-    this.autoCorrect = 0;
+    this._resetCounts();
     this.suspect = false;
     this.imeUsed = false;
     this.running = false;
@@ -474,6 +474,73 @@ export class TypingEngine {
     this.keylog.push([op, Math.max(0, Math.round(ts - prev))]);
   }
 
+  /* The counts behind speed and accuracy (release 241).
+
+     correctChars  the characters that stand credited in the text now:
+                   what speed counts. A correct character taken back
+                   (Backspace, Ctrl+Backspace, Delete on error, Restart
+                   paragraph) takes its credit with it, so speed is net
+                   of every correction and a word typed, erased and
+                   typed again counts once. Runs saved before release
+                   241 counted every correct keystroke here; their
+                   stored speeds are not recomputed.
+     correctKeys   correct keystrokes, whatever became of them: what
+                   accuracy counts, with autoCorrect taken off.
+     autoCorrect   characters cleared for the typist with no key pressed
+                   (skip punctuation): they count toward speed and raw,
+                   never toward accuracy, which is right keys over keys
+                   pressed (the owner, 22 November 2026: dictation
+                   showed 103% accuracy).
+     netAuto       how many of correctChars were cleared that way.
+
+     engine/metrics.js analyseRun keeps the same counts from the log. */
+  _resetCounts() {
+    this.correctChars = 0;
+    this.correctKeys = 0;
+    this.autoCorrect = 0;
+    this.netAuto = 0;
+    /* Per place: 1 credited by a key, 2 cleared for free, else empty. */
+    this._cred = [];
+  }
+  _credit(pos, auto) {
+    if (this._cred[pos]) return;
+    this._cred[pos] = auto ? 2 : 1;
+    this.correctChars++;
+    if (auto) this.netAuto++;
+  }
+  /* Every place from `pos` on gives its credit back. */
+  _uncreditFrom(pos) {
+    const c = this._cred;
+    for (let i = pos; i < c.length; i++) {
+      if (!c[i]) continue;
+      this.correctChars--;
+      if (c[i] === 2) this.netAuto--;
+    }
+    if (c.length > pos) c.length = pos;
+  }
+  /* A word whose closing space a backspace has gone back over is not
+     finished any more: its per-word speed comes off the list and its
+     clock goes back to when it began, so typed again it is timed and
+     counted once (as metrics.js closeWord does with its t0). */
+  _reopenWords() {
+    const m = this._wordMarks;
+    while (m.length && m[m.length - 1].end >= this.cursor) {
+      const w = m.pop();
+      if (w.scored) { this.perWordWpm.pop(); this._perWordAt.pop(); }
+      if (w.done) this._wordsDone = Math.max(0, this._wordsDone - 1);
+      this.lastWordStartTs = w.t0;
+    }
+  }
+  /* A timed test ends on time: is the clock at or past its duration?
+     Read with the clock frozen at a pause. */
+  _timedMode() {
+    return this.mode === "time" || this.mode === "tape" || !!this.timed;
+  }
+  _pastDeadline(ts) {
+    if (!this.running || !this._timedMode() || !(this.duration > 0)) return false;
+    return ((this._pauseAt || ts) - this.startTs) >= this.duration;
+  }
+
   setHint(text) {
     if (!this.opts.hintEl) return;
     this.opts.hintEl.textContent = text;
@@ -507,15 +574,14 @@ export class TypingEngine {
     this.lastKeyTs = 0;
     this.errors = 0;
     this.totalKeystrokes = 0;
-    this.correctChars = 0;
-    /* Characters cleared for the typist with no key pressed (skip
-       punctuation): they count toward speed, never toward accuracy,
-       which is right keys over keys pressed (the owner, 22 November
-       2026: dictation showed 103% accuracy). */
-    this.autoCorrect = 0;
+    this._resetCounts();
     this.wrongShift = 0;
     this.shiftJudged = 0;
     this.perWordWpm = [];
+    this._wordMarks = [];
+    /* The place of the space that ended each word in perWordWpm, so a
+       page can tell which word each speed belongs to. */
+    this._perWordAt = [];
     this.lastWordStartTs = 0;
     this.suspect = false;
     this.imeUsed = false;
@@ -626,6 +692,10 @@ export class TypingEngine {
       if (ch === " ") this.finish();
       return;
     }
+    /* A timed test ends on time: a key that falls at or after the bell
+       (the frame loop that rings it stops in a hidden tab) is refused,
+       and ends the run there. */
+    if (this._pastDeadline(ts)) { this.finish(); return; }
     // Stamp the very last keystroke so any pause path (notably the
     // mobile soft-keyboard tap accidentally hitting the Pause button)
     // can short-circuit when the user was clearly mid-typing.
@@ -659,7 +729,7 @@ export class TypingEngine {
     }
     this._dashAt = -1;
     if (this.splitAt && !this._split && this._pastSplit(ts)) {
-      this._split = { correctChars: this.correctChars, auto: this.autoCorrect, keys: this.totalKeystrokes, ms: ts - this.startTs };
+      this._split = { correctChars: this.correctChars, ok: this.correctKeys, auto: this.autoCorrect, keys: this.totalKeystrokes, ms: ts - this.startTs };
     }
     /* Logged here, next to totalKeystrokes++, so the log and the
        keystroke count stay one-to-one: every key that counts is in the
@@ -700,8 +770,9 @@ export class TypingEngine {
     if (this.skipPunctuation && expected && SKIP_PUNCT.test(expected) && ch !== expected) {
       while (this.cursor < this.targetArr.length && SKIP_PUNCT.test(this.targetArr[this.cursor])) {
         this.renderer.setCorrect(this.cursor);
-        this.correctChars++;
+        this.correctKeys++;
         this.autoCorrect++;
+        this._credit(this.cursor, true);
         this.cursor++;
       }
       this.renderer.moveCaretTo(this.cursor);
@@ -750,7 +821,11 @@ export class TypingEngine {
       // Skip the space itself, count it as a correct keystroke.
       if (this.cursor < this.targetArr.length && this.targetArr[this.cursor] === " ") {
         this.renderer.setCorrect(this.cursor);
-        this.correctChars++;
+        this.correctKeys++;
+        this._credit(this.cursor);
+        /* Not a finished word for the per-word speeds, but a backspace
+           back over this space must still put the word's clock back. */
+        this._wordMarks.push({ end: this.cursor, t0: this.lastWordStartTs, scored: false, done: false });
         this.cursor++;
       }
       this.renderer.moveCaretTo(this.cursor);
@@ -802,7 +877,8 @@ export class TypingEngine {
     if (correct) {
       if (ch === "-" && isDash(expected)) this._dashAt = this.cursor;
       this.renderer.setCorrect(this.cursor);
-      this.correctChars++;
+      this.correctKeys++;
+      this._credit(this.cursor);
       this.onCorrect(ch, this.cursor);
     } else {
       this.renderer.setIncorrect(this.cursor, ch);
@@ -832,17 +908,29 @@ export class TypingEngine {
     // Word-WPM bookkeeping: when finishing a word boundary, snapshot.
     let wordWpm = -1;
     if (expected === " " && correct) {
+      /* One speed per word (release 241), the standard per-word timing
+         and the word strip's (metrics.js closeWord): its letters and the
+         space that ends it, over the time from the space before (or the
+         first key). Before, this counted the letters alone, so the strip
+         and the "Each word" chart gave one word two speeds. The space is
+         the one under the cursor, or, when the forgiving setting let a
+         dropped space go, the one just passed. */
+      const spaceAt = forgave ? this.cursor - 1 : this.cursor;
+      let letters = 0;
+      for (let i = spaceAt - 1; i >= 0 && this.targetArr[i] !== " "; i--) letters++;
       const wordMs = ts - this.lastWordStartTs;
-      // assume 5-char standard word: chars in this word = positions since last space
-      const wordChars = this._charsBetweenLastSpace();
-      this._lastWordChars = wordChars;
-      const wpm = (wordChars / 5) / (wordMs / 60000 || 1);
-      if (wpm > 0 && wpm < 400) this.perWordWpm.push(wpm);
+      this._lastWordChars = letters;
+      const wpm = wordMs > 0 ? ((letters + 1) / 5) / (wordMs / 60000) : 0;
+      /* A word timed at 0 ms (keys on one tick of a coarse clock) has no
+         speed to give, and is left out rather than scored at a few wpm. */
+      const scored = letters > 0 && wordMs > 0 && wpm < 400;
+      if (scored) { this.perWordWpm.push(wpm); this._perWordAt.push(spaceAt); }
+      this._wordMarks.push({ end: spaceAt, t0: this.lastWordStartTs, scored, done: true });
       this.lastWordStartTs = ts;
       this._wordsDone++;
       /* A word that took no measurable time (a replay fed in one
          tick) has no burst to judge; Infinity passes every minimum. */
-      wordWpm = wordMs > 0 ? wpm : Infinity;
+      if (letters > 0) wordWpm = wordMs > 0 ? wpm : Infinity;
     }
 
     // Advance cursor if freedom-allowed or correct.
@@ -950,6 +1038,8 @@ export class TypingEngine {
       this.renderer.setUntyped(this.cursor);
     }
     if (this.typed.length > to) this.typed.length = to;
+    this._uncreditFrom(this.cursor);
+    this._reopenWords();
     this.renderer.moveCaretTo(this.cursor);
     /* A quick flash on the cursor says a key was taken back. Two names
        for one animation, so a second erase straight after restarts it. */
@@ -990,14 +1080,6 @@ export class TypingEngine {
     }
   }
 
-  _charsBetweenLastSpace() {
-    let n = 0;
-    for (let i = this.cursor - 1; i >= 0; i--) {
-      if (this.targetArr[i] === " ") break;
-      n++;
-    }
-    return n;
-  }
 
   /* Is `ch` the key for `expected`, under the settings in force?
      One comparison for every place that asks, so lazy mode and ignore
@@ -1072,15 +1154,18 @@ export class TypingEngine {
       this.cursor++;
       if (!clean) return this.fail("expert");
     }
+    /* The values go out unrounded: the page writes them in the
+       person's unit, rounded down, with a decimal where the two whole
+       numbers would read the same (util/number-look.js belowPair). */
     if (this.minBurst && wordWpm < burstFloor(this.minBurst, this._lastWordChars, this.minBurstFlex)) {
-      return this.fail("minBurst", { value: Math.round(wordWpm), min: Math.round(burstFloor(this.minBurst, this._lastWordChars, this.minBurstFlex)) });
+      return this.fail("minBurst", { value: wordWpm, min: burstFloor(this.minBurst, this._lastWordChars, this.minBurstFlex) });
     }
     if (this._wordsDone >= 3) {
       const ms = ts - this.startTs;
       const w = netWpm(this.correctChars, ms);
-      if (this.minWpm && w < this.minWpm) return this.fail("minWpm", { value: Math.round(w), min: this.minWpm });
-      const a = accuracy(this.correctChars - this.autoCorrect, this.totalKeystrokes);
-      if (this.minAcc && a < this.minAcc) return this.fail("minAcc", { value: Math.round(a), min: this.minAcc });
+      if (this.minWpm && w < this.minWpm) return this.fail("minWpm", { value: w, min: this.minWpm });
+      const a = accuracy(this.correctKeys - this.autoCorrect, this.totalKeystrokes);
+      if (this.minAcc && a < this.minAcc) return this.fail("minAcc", { value: a, min: this.minAcc });
     }
     return false;
   }
@@ -1100,6 +1185,7 @@ export class TypingEngine {
   onBackspace(wholeWord = false) {
     this._dashAt = -1;
     if (this.finished) return;
+    if (this._pastDeadline(this.now())) { this.finish(); return; }
     /* A key pressed, whatever comes of it below. */
     if (this.running) this._lastKeyAt = this.now();
     if (this.cursor === 0) return;
@@ -1136,6 +1222,8 @@ export class TypingEngine {
       // Trim the typed array so subsequent reads never see undefined holes.
       if (this.typed.length > this.cursor) this.typed.length = this.cursor;
     }
+    this._uncreditFrom(this.cursor);
+    this._reopenWords();
     this._pruneSkips();
     this.renderer.moveCaretTo(this.cursor);
     this.tickLive();
@@ -1349,7 +1437,9 @@ export class TypingEngine {
     /* "panel": Settings or Stats opened over the page (panels.js).
        That is a deliberate choice too, made by a click or a shortcut,
        so it pauses however recently a key was typed. */
-    if (reason !== "user-pause" && reason !== "panel") return;
+    /* "hidden": the tab was hidden (practice-boot, visibilitychange),
+       which no key typed a moment before can have caused. */
+    if (reason !== "user-pause" && reason !== "panel" && reason !== "hidden") return;
     const now = this.now();
     // Belt + suspenders: even with the token, reject if the user
     // typed within the last 450 ms. Catches accidental physical-
@@ -1371,6 +1461,11 @@ export class TypingEngine {
         this._keylogTs = now;
         this._pauses++;
         this._pausedMs += delta;
+        /* The word clocks skip the pause as the log does, so a word
+           typed across a pause is timed as the replay times it. */
+        if (this.lastWordStartTs) this.lastWordStartTs += delta;
+        if (this.lastKeyTs) this.lastKeyTs += delta;
+        for (const w of this._wordMarks) w.t0 += delta;
       }
       this.startTs += delta;
       this._pauseAt = 0;
@@ -1404,7 +1499,7 @@ export class TypingEngine {
     const now = this._pauseAt || this.now();
     const ms = now - this.startTs;
     const w = netWpm(this.correctChars, ms);
-    const acc = accuracy(this.correctChars - this.autoCorrect, this.totalKeystrokes);
+    const acc = accuracy(this.correctKeys - this.autoCorrect, this.totalKeystrokes);
     this.updateLive(w, acc, ms);
     this.onTick({ wpm: w, accuracy: acc, ms });
   }
@@ -1445,7 +1540,8 @@ export class TypingEngine {
       const tlb = this.liveEl.querySelector("[data-live-label='time']");
       /* Only when the number changes: an identical write still replaces
          the text node, at frame rate. */
-      const w = speedValue(this.shown.wpm, this.speedUnit), a = String(Math.round(this.shown.acc));
+      /* Accuracy rounded down, as the card shows it (wholeAccuracy). */
+      const w = speedValue(this.shown.wpm, this.speedUnit), a = wholeAccuracy(this.shown.acc);
       if (wel && wel.textContent !== w) wel.textContent = w;
       if (ael && ael.textContent !== a) ael.textContent = a;
       if (tel) {
@@ -1498,8 +1594,14 @@ export class TypingEngine {
 
   finish() {
     if (this.finished) return;
+    /* Ended while paused (Esc with the focus off the text, a page
+       action): the pause is taken off first, as every stop path does,
+       so the time away is not counted and the run reads as paused. */
+    if (this._pauseAt && this.running) this.resumeTimer();
     const endTs = this.now();
-    const ms = endTs - this.startTs;
+    /* A timed test ends on time: whenever the end is noticed (a frame
+       late, or after a hidden tab), its time is its duration. */
+    const ms = this.running && this._timedMode() && this.duration > 0 ? Math.min(endTs - this.startTs, this.duration) : endTs - this.startTs;
     /* How long the end of the run went without a key: the bell of a
        timed test that rang over a quiet keyboard. engine/test-rules.js
        decides what that means. */
@@ -1510,8 +1612,11 @@ export class TypingEngine {
        endings and look different on screen. */
     if (this._stopped) this._klog(MARK_END, this.now());
     const w = netWpm(this.correctChars, ms);
-    const r = rawWpm(this.totalKeystrokes, ms);
-    const acc = accuracy(this.correctChars - this.autoCorrect, this.totalKeystrokes);
+    /* Raw counts every key, and the marks Skip punctuation cleared for
+       one, so raw is never below speed (release 241). */
+    const r = rawWpm(this.totalKeystrokes + this.autoCorrect, ms);
+    const acc = accuracy(this.correctKeys - this.autoCorrect, this.totalKeystrokes);
+    /* null with fewer than two finished words (util/stats-math.js). */
     const cons = consistency(this.perWordWpm);
     /* The last word of a text has no space after it, so nothing above
        ever submitted it, and a timed run can drift under a minimum
@@ -1521,9 +1626,9 @@ export class TypingEngine {
       if (this.difficulty !== "normal" && this.cursor >= this.targetArr.length && !this._wordClean()) {
         this.failed = { reason: "expert" };
       } else if (this.minWpm && w < this.minWpm) {
-        this.failed = { reason: "minWpm", value: Math.round(w), min: this.minWpm };
+        this.failed = { reason: "minWpm", value: w, min: this.minWpm };
       } else if (this.minAcc && acc < this.minAcc) {
-        this.failed = { reason: "minAcc", value: Math.round(acc), min: this.minAcc };
+        this.failed = { reason: "minAcc", value: acc, min: this.minAcc };
       }
     }
     /* A run ended early, by Escape or Stop, counts only once it has at
@@ -1547,9 +1652,10 @@ export class TypingEngine {
     if (this._split) {
       const sMs = ms - this._split.ms;
       const sCorrect = this.correctChars - this._split.correctChars;
+      const sKeys = this.correctKeys - (this._split.ok || 0);
       afterSplit = {
-        wpm: netWpm(sCorrect, sMs),
-        accuracy: accuracy(sCorrect - (this.autoCorrect - (this._split.auto || 0)), this.totalKeystrokes - this._split.keys),
+        wpm: netWpm(Math.max(0, sCorrect), sMs),
+        accuracy: accuracy(sKeys - (this.autoCorrect - (this._split.auto || 0)), this.totalKeystrokes - this._split.keys),
         ms: sMs,
       };
     }
@@ -1569,6 +1675,9 @@ export class TypingEngine {
     this.onFinish({
       wpm: w, raw: r, accuracy: acc, consistency: cons,
       ms, chars: this.totalKeystrokes, correctChars: this.correctChars,
+      /* Correct keystrokes (accuracy's count), and how many of the
+         credited characters Skip punctuation cleared for free. */
+      correctKeys: this.correctKeys, autoChars: this.netAuto,
       errors: this.errors, suspect: this.suspect, mode: this.mode,
       /* Opposite-hand Shift: the capitals typed with the wrong Shift,
          and the capitals judged, or null when the rule was off. A
@@ -1584,6 +1693,7 @@ export class TypingEngine {
       skipped: this.skippedSummary(),
       skippedSpans: (this._skips || []).filter((k) => k.to > k.from && k.kind !== "keyless").map((k) => [k.from, k.to]),
       perWordWpm: this.perWordWpm.slice(),
+      perWordAt: this._perWordAt.slice(),
       /* The append-only record of the session. Never persisted by
          session-recorder.js and never sent anywhere: the results card
          hands it to share/codec.js, which puts it in a URL fragment,

@@ -220,9 +220,11 @@ const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":
    with their decimals. It shows its name, so it has no tooltip
    (plans/quiet.md, decision 3); a caller that still passes `tip` gets
    one. `sub` is a smaller line under the name, such as the time typed
-   today under a run's time (release 91). */
+   today under a run's time (release 91). `valueHtml`, when given, is
+   trusted markup for the value: the dash, with its words for a screen
+   reader, of a consistency a run does not have (release 241). */
 export function metricHtml(id, m) {
-  return `<div class="results__metric" data-measure="${id}"${m.tip ? ` data-tip="${esc(m.tip)}"` : ""}><span class="results__value">${esc(m.value)}</span><span class="results__label">${esc(m.label)}</span>${m.sub ? `<span class="results__today">${esc(m.sub)}</span>` : ""}</div>`;
+  return `<div class="results__metric" data-measure="${id}"${m.tip ? ` data-tip="${esc(m.tip)}"` : ""}><span class="results__value">${m.valueHtml || esc(m.value)}</span><span class="results__label">${esc(m.label)}</span>${m.sub ? `<span class="results__today">${esc(m.sub)}</span>` : ""}</div>`;
 }
 /* The top row (the board's card, phase 3): a short line of what the run
    was (data.leadHtml) with the personal best in it when the best comes
@@ -247,7 +249,7 @@ function headHtml(layout, data, pbInHead) {
   return (data.who ? `<div class="results__who" data-who></div>` : "")
     + (best ? `<div class="results__lead results__lead--best">${best}</div>` : "")
     + (lead ? `<div class="results__lead">${lead}</div>` : "")
-    + (f ? `<p class="results__title" data-measure="${first}"${f.tip ? ` data-tip="${esc(f.tip)}"` : ""}><span class="results__title-num">${esc(f.value)}</span> <small class="results__title-unit">${esc(f.label)}</small></p>` : "")
+    + (f ? `<p class="results__title" data-measure="${first}"${f.tip ? ` data-tip="${esc(f.tip)}"` : ""}><span class="results__title-num">${f.valueHtml || esc(f.value)}</span> <small class="results__title-unit">${esc(f.label)}</small></p>` : "")
     + (rest.length ? `<div class="results__side">${rest.map((id) => metricHtml(id, measureOf(id))).join("")}</div>` : "")
     + (data.coins ? `<div class="results__earned-slot" data-earned-slot></div>` : "")
     + (data.metaHtml || "");
