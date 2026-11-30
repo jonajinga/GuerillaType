@@ -824,11 +824,12 @@ if (B && built) {
       /* Release 201 (the owner's approval of 28 November 2026): a run that raises the coin balance shows one line under the numbers, the coin drawing, "+N" and the reason, in both builds. */
       const coin = await p.evaluate(() => {
         const el = document.getElementById("tt-coins");
-        if (!el) return null;
+        /* A supply drop's crate holds its own coins (release 229). */
+        if (!el) return document.getElementById("tt-drop") ? { drop: true } : null;
         const img = el.querySelector('svg[role="img"]');
         return { text: el.textContent.replace(/\s+/g, " ").trim(), name: img && img.getAttribute("aria-label"), word: /GuerillaCoin/.test(el.textContent), one: el.getBoundingClientRect().height < 40 };
       });
-      chk(coin && /^\+[\d,]+ for (today's mission|this week's (mission|campaign))( and (an achievement|[\d,]+ achievements))?$|^\+[\d,]+ from a drop$/.test(coin.text) && coin.name === "GuerillaCoin" && !coin.word && coin.one,
+      chk(coin && coin.drop || coin && /^\+[\d,]+ for (today's mission|this week's (mission|campaign))( and (an achievement|[\d,]+ achievements))?$/.test(coin.text) && coin.name === "GuerillaCoin" && !coin.word && coin.one,
         `the card (task ${t.t} ${n}): the coin line, with the drawing named GuerillaCoin and no word`, JSON.stringify(coin));
       await shot(p, `results-card-390-light${API ? "" : "-no-accounts"}`);
       if (SHOTS) {

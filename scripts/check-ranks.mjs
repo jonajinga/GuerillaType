@@ -183,7 +183,7 @@ const API = built ? apiOf(readFileSync(join(SITE, "index.html"), "utf8")) : null
 if (built) {
   console.log(`\n## The build, with accounts ${API ? "on" : "off"}`);
   const you = readFileSync(join(SITE, "menu/you/index.html"), "utf8"), stats = readFileSync(join(SITE, "stats/index.html"), "utf8");
-  chk(/data-rank-own\b/.test(you) && /data-rank-own\b/.test(stats), "You and Stats have the place for your own rank");
+  chk(!/data-rank-own\b/.test(you) && /data-you-speed-sub\b/.test(you) && /data-rank-own\b/.test(stats), "Stats has the place for your own rank; You has it in its head (release 229)");
   const guide = readFileSync(join(SITE, "guide/index.html"), "utf8").replace(/<[^>]+>/g, "");
   chk(/Each level has a rank: Recruit for levels 1 to 4, Lookout for levels 5 and 6,[^.]*, and Legend for levels 32 and up\./.test(squash(guide)), "the guide's list of ranks, as built");
   chk(API ? /your rank shows before your codename/.test(guide) : !/codename/i.test(guide), API ? "with accounts, the guide says where a rank shows" : "without accounts, the guide never names a codename");
@@ -325,17 +325,20 @@ if (B && built) {
       /* Your own rank, large: You and Stats, in both builds. */
       {
         const { ctx, p } = await open("/menu/you/", { width, theme, level: 7 });
-        await p.waitForSelector("[data-rank-own]:not([hidden])", { timeout: 10000 }).catch(() => {});
+        /* Release 229 (the owner, November 30, 2026: "no need to
+           duplicate the rank text here"): the rank before the codename is
+           the link to the ranks page, its insignia as tall as the
+           letters; the next rank's threshold is the speed tile's line. */
+        await p.waitForSelector("[data-you-handle] .you-head__rank", { timeout: 10000 }).catch(() => {});
         const own = await p.evaluate(() => {
-          const el = document.querySelector("[data-rank-own]");
-          const svg = el && el.querySelector("svg"); const r = svg ? svg.getBoundingClientRect() : { width: 0 };
-          return { shown: !!el && !el.hidden, name: el && el.querySelector("[data-rank-own-name]").textContent, next: el && el.querySelector("[data-rank-own-next]").textContent, w: Math.round(r.width) };
+          const a = document.querySelector("[data-you-handle] .you-head__rank");
+          const svg = a && a.querySelector("svg"), h = document.querySelector("[data-you-handle]");
+          const fs = parseFloat(getComputedStyle(h).fontSize);
+          return { row: !!document.querySelector("[data-you-head] [data-rank-own]"), href: a && a.getAttribute("href"), label: a && a.getAttribute("aria-label"), w: svg ? Math.round(svg.getBoundingClientRect().width) : 0, fs: Math.round(fs), sub: (document.querySelector("[data-you-speed-sub]") || {}).textContent };
         });
-        chk(own.shown && own.name === "Scout" && own.next === "Courier at 40 wpm" && own.w === 48, `You (${at}): your rank at 48 px, and the next rank's threshold`, JSON.stringify(own));
-        if (API) {
-          const head = await p.evaluate(() => document.querySelector("[data-you-handle]").textContent.replace(/\s+/g, " ").trim());
-          chk(head === `Scout ${ME}`, "and your rank before your codename in the head", head);
-        }
+        chk(!own.row && own.href === "/ranks/" && own.label === "Scout, all the ranks" && Math.abs(own.w - own.fs) <= 1 && own.sub === "Last 30 days. Courier at 40 wpm.", `You (${at}): the rank is the link to the ranks page, its insignia 1em, and the next rank under the speed`, JSON.stringify(own));
+        const head = await p.evaluate(() => document.querySelector("[data-you-handle]").textContent.replace(/\s+/g, " ").trim());
+        chk(head === (API ? `Scout ${ME}` : "Scout"), API ? "and your rank before your codename in the head" : "and, without a codename, your rank alone in its place", head);
         await shot(p, `you-${width}-${theme}${API ? "" : "-no-accounts"}`);
         await ctx.close();
       }
