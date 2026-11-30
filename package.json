@@ -95,6 +95,7 @@
     "speed-units": "node scripts/check-speed-units.mjs",
     "metrics": "node scripts/check-metrics.mjs",
     "verify": "node scripts/check-verify.mjs",
+    "engine-math": "node scripts/check-engine-math.mjs",
     "leaderboards": "node scripts/check-leaderboards.mjs",
     "social": "node scripts/check-social.mjs",
     "pinned": "node scripts/check-pinned.mjs",

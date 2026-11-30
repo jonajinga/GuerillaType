@@ -13,6 +13,7 @@ import { allWorkTotals, kindOfKey, idOfKey } from "../engine/work-stats.js";
 import { timeText } from "./accuracy-view.js";
 import { statsIcon } from "./icons.js";
 
+import { wholeAccuracy } from "../util/number-look.js";
 const esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /* Each kind: what one is called, and the filter's name for them all. */
@@ -152,7 +153,7 @@ export function mountWorks({ root = document, profile, sp, signal, onPreview } =
     pick.closest("label").hidden = r.kinds.length < 2;
     list.hidden = !r.rows.length;
     list.innerHTML = r.rows.map((x) => {
-      const sub = [ONE[x.kind] || "", x.by, `${Math.round(x.acc)}%`, timeText(x.ms)].filter(Boolean).map((t) => `<span class="stats-work__bit">${esc(t)}</span>`).join(" · ");
+      const sub = [ONE[x.kind] || "", x.by, `${wholeAccuracy(x.acc)}%`, timeText(x.ms)].filter(Boolean).map((t) => `<span class="stats-work__bit">${esc(t)}</span>`).join(" · ");
       const inner = `<span class="glist__label">${name(x)}<span class="glist__sub">${sub}</span></span><span class="glist__value">${esc(sp(x.wpm))}</span>`;
       return x.href
         ? `<li><a class="glist__row stats-work__row" href="${esc(x.href)}">${inner}<span class="glist__chevron">${statsIcon("chevron-right")}</span></a></li>`

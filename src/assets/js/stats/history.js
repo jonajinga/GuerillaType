@@ -28,6 +28,7 @@ import { TAG_IDS, tagLabel, cleanTags } from "../engine/social.js";
 import { modeName } from "./mode-names.js";
 import { setupNote, testKey, setupOfRun } from "../engine/test-rules.js";
 import { speedUnit, speedUnitOf, speedValue, speedText, toUnit, unitValueText } from "../util/speed-unit.js";
+import { wholeAccuracy, hasConsistency, consistencyHtml } from "../util/number-look.js";
 import { FLAG_WPM } from "../engine/limits.js";
 
 export const PAGE_SIZE = 50;
@@ -83,7 +84,8 @@ export function buildRows(sessions) {
       wpm: Number(s.wpm) || 0,
       raw: Number(s.raw) || 0,
       acc: Number(s.acc) || 0,
-      cons: Number(s.cons) || 0,
+      /* null: fewer than two finished words (release 241). */
+      cons: hasConsistency(s.cons) ? Number(s.cons) : null,
       chars: Number(s.chars) || 0,
       correctChars: Number(s.correctChars) || 0,
       errors: Number(s.errors) || 0,
@@ -225,7 +227,7 @@ export function toCsv(rows, unit = "wpm") {
     lines.push([
       r.id, r.at, r.day, r.mode, r.lang, r.layout, r.lenLabel, r.ms || "",
       u === "wpm" ? r.wpm : csvSpeed(r.wpm, u), u === "wpm" ? r.raw : csvSpeed(r.raw, u),
-      r.acc, r.cons, r.chars, r.correctChars, r.errors,
+      r.acc, r.cons == null ? "" : r.cons, r.chars, r.correctChars, r.errors,
       r.cs ? r.cs[0] : "", r.cs ? r.cs[1] : "", r.cs ? r.cs[2] : "", r.cs ? r.cs[3] : "",
       r.pb ? 1 : 0, r.suspect ? 1 : 0,
       // Tag ids, space-separated: slugs from a fixed list, so no quoting.
@@ -431,8 +433,8 @@ export function mountHistory(root, sessions, opts = {}) {
       <td>${htmlEscape(r.lenLabel)}</td>
       <td class="r history__wpm">${speedValue(r.wpm, unit)}${r.suspect ? ` <span title="flagged: over ${speedText(FLAG_WPM, unit)}">⚠</span>` : ""}</td>
       <td class="r">${speedValue(r.raw, unit)}</td>
-      <td class="r">${Math.round(r.acc)}%</td>
-      <td class="r">${Math.round(r.cons)}%</td>
+      <td class="r">${wholeAccuracy(r.acc)}%</td>
+      <td class="r">${consistencyHtml(r.cons, false)}</td>
       <td class="r">${r.chars}</td>
       <td class="r history__cs" data-tip="correct / incorrect / extra / missed, as the text stood when the run ended. A run recorded before these were kept says not kept.">${csText}</td>
       <td>${r.pb ? '<span class="history__pb" data-tip="Your fastest test with this setup (length, word list, extras, rules and keyboard layout) among the runs kept here.">best</span>' : ""}</td>

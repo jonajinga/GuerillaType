@@ -198,7 +198,9 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   const v = verifyRun({ target, log: entries, board });
   const computed = {
     wpm: round2(v.wpm), raw: round2(v.raw), acc: round2(v.acc),
-    consistency: round2(v.consistency), ms: Math.round(v.ms),
+    /* verify gives null for fewer than two finished words, which no
+       ranked board's text allows; the column is NOT NULL, so 0. */
+    consistency: round2(v.consistency ?? 0), ms: Math.round(v.ms),
   };
   if (v.flags.length) return refuse(reasonFor(v.flags), v.flags, computed);
 

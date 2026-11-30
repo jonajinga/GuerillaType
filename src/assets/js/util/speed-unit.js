@@ -13,12 +13,18 @@
    images and the run video stay in wpm, since they are made once and
    seen by anyone.
 
-   Rounding. A speed is first rounded to the tenth of a wpm the record
-   keeps (session-recorder.js), then converted, then rounded to the
-   unit's own precision: whole numbers for wpm, cpm and wph (wph with a
+   Rounding. A speed in wpm is rounded to the tenth of a wpm the record
+   keeps (session-recorder.js), then to a whole number: the results
+   card's old shownWhole(), so the card, the live bar, history and stats
+   always show one number for one run. Any other unit is converted from
+   the value it is given, unrounded, and rounded once to the unit's own
+   precision (release 241): whole numbers for cpm and wph (wph with a
    comma between the thousands, "3,600 wph"), one decimal for wps and
-   cps. For wpm that is the results card's old shownWhole(), so the
-   card, history and stats always show one number for one run.
+   cps. Before, it was converted from the tenth, so 271 characters in
+   59.93 seconds (271.3 cpm) showed as 272. The card hands over the
+   run's unrounded speed for this; history and stats have only the
+   tenth the record keeps, so there a cpm figure can differ from the
+   card's by one.
 
    The unit lives in profile.preferences.speedUnit, so it syncs like any
    setting. A copy is kept in localStorage under tt:speed-unit, for the
@@ -26,6 +32,7 @@
    before anything paints. */
 
 import { getActive } from "../profiles.js";
+import { belowPair } from "./number-look.js";
 
 export const SPEED_UNITS = ["wpm", "cpm", "wps", "cps", "wph"];
 export const DEFAULT_UNIT = "wpm";
@@ -75,13 +82,14 @@ export const toUnit = (wpm, unit) => (Number(wpm) || 0) * PER_WPM[speedUnitOf(un
    a speed (the pace cursor, the minimums). */
 export const fromUnit = (v, unit) => (Number(v) || 0) / PER_WPM[speedUnitOf(unit)];
 
-/* The number as shown, a Number: tenth of a wpm, converted, then the
-   unit's precision. The 1e6 step keeps 54.3 x 5 from landing a hair
-   under 271.5. */
+/* The number as shown, a Number. wpm: its tenth, then whole. Any other
+   unit: converted from the value given, then rounded once to the unit's
+   precision. The 1e6 step keeps 54.3 x 5 from landing a hair under
+   271.5. */
 export function speedNumber(wpm, unit) {
   const u = speedUnitOf(unit);
-  const tenth = Math.round((Number(wpm) || 0) * 10) / 10;
-  const v = Math.round(tenth * PER_WPM[u] * 1e6) / 1e6;
+  const n = Number(wpm) || 0;
+  const v = u === "wpm" ? Math.round(n * 10) / 10 : Math.round(n * PER_WPM[u] * 1e6) / 1e6;
   const k = Math.pow(10, DECIMALS[u]);
   return Math.round(v * k) / k;
 }
@@ -109,6 +117,18 @@ export function preciseValue(wpm, unit) {
   return u === "wph" ? group(String(n)) : n.toFixed(PRECISE[u]);
 }
 export const preciseText = (wpm, unit) => `${preciseValue(wpm, unit)} ${speedUnitOf(unit)}`;
+
+/* A speed under a minimum or a goal, in the person's unit, so the
+   sentence never contradicts itself: [value, limit] as text, each with
+   the unit. The value is rounded down; where it would read the same as
+   the limit it gets a decimal more ("49.6 wpm, under your 50 wpm
+   minimum"). util/number-look.js belowPair does the arithmetic. */
+export function speedBelow(wpm, limitWpm, unit) {
+  const u = speedUnitOf(unit);
+  const [v, l] = belowPair(toUnit(wpm, u), toUnit(limitWpm, u), DECIMALS[u]);
+  const g = (t) => (u === "wph" ? t.replace(/^\d+/, (m) => group(m)) : t);
+  return [`${g(v)} ${u}`, `${g(l)} ${u}`];
+}
 
 /* A number already in a unit (a chart's axis tick) as text. */
 export function unitValueText(v, unit) {

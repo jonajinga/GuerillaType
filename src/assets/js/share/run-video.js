@@ -26,6 +26,7 @@ import { readRunLink, runMsFor, testFromLink, testLabel } from "./run-link.js";
 import { HeadlessRun, reachedText } from "./replay.js";
 import { videoSupport } from "./share.js";
 import { dirForList } from "../engine/text-direction.js";
+import { wholeAccuracy } from "../util/number-look.js";
 
 export const SIZE = 720;
 const FPS = 30;
@@ -132,7 +133,7 @@ export async function makeRunVideo({ url, onProgress } = {}) {
   const final = full.runToEnd() || {};
   full.destroy();
   const finalWpm = Math.round(run.model.wpm != null ? run.model.wpm : final.wpm || 0);
-  const finalAcc = run.model.acc != null ? Math.round(run.model.acc) : Math.round(final.accuracy || 0);
+  const finalAcc = run.model.acc != null ? Number(wholeAccuracy(run.model.acc)) : Number(wholeAccuracy(final.accuracy || 0));
 
   /* The text block: monospace, wrapped to the width, four lines on show,
      scrolled so the cursor's line is the second. */

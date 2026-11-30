@@ -14,6 +14,7 @@ import { fmtDuration } from "../util/format.js";
 import { modeName } from "./mode-names.js";
 import { speedUnit, speedText, speedValue, toUnit, unitValueText } from "../util/speed-unit.js";
 
+import { wholeAccuracy } from "../util/number-look.js";
 /* How long a run was, for its row. `duration` is the timer setting,
    and the engine stores it for every mode (a words run typed in five
    seconds was listed as "30s"), so it is shown only for a timed test,
@@ -107,7 +108,7 @@ export async function renderSessionsD3(host, sessions, opts = {}) {
           <span class="session-row__wpm" style="color:var(--accent)">${speedValue(s.wpm, unit)}</span>
           <span class="session-row__wpm-label">${unit}</span>
         </div>
-        <div class="session-row__acc" style="color:${accColor(s.acc)}">${Math.round(s.acc)}%</div>
+        <div class="session-row__acc" style="color:${accColor(s.acc)}">${wholeAccuracy(s.acc)}%</div>
       </div>
     </article>
   `).join("");

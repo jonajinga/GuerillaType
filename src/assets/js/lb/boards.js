@@ -413,7 +413,7 @@ export async function watchUrl(proof, origin = "") {
   q.set("wpm", String(clampInt(p.wpm, 0, 400)));
   q.set("raw", String(clampInt(p.raw, 0, 600)));
   q.set("acc", String(clampInt(p.acc, 0, 100)));
-  q.set("con", String(clampInt(p.consistency, 0, 100)));
+  if (p.consistency != null && Number.isFinite(Number(p.consistency))) q.set("con", String(clampInt(p.consistency, 0, 100)));
   q.set("dur", String(clampInt((Number(p.ms) || 0) / 1000, 0, 3600)));
   q.set("mode", spec.mode);
   q.set("lang", spec.lang ? `${spec.lang}-1k` : "en-1k");

@@ -109,6 +109,7 @@ function numOrNull(n) {
    far below the width of that mistake while keeping the record
    readable and about 50 bytes a session smaller than a raw double. */
 function num4(n) {
+  if (n === null || n === undefined) return null;
   const v = Number(n);
   return Number.isFinite(v) ? Math.round(v * 1e4) / 1e4 : null;
 }
@@ -140,7 +141,7 @@ function skillStep(p, entry, result, now) {
   const before = p.skill.tracks[tid] || null;
   const run = {
     keys: result.skillPresses, seconds: (Number(result.ms) || 0) / 1000, at: now.getTime(),
-    cons: Number(result.consistency), lang: "skillList" in result ? result.skillList : result.lang, script,
+    cons: result.consistency == null ? null : Number(result.consistency), lang: "skillList" in result ? result.skillList : result.lang, script,
     suspect: !!result.suspect, failed: result.failed, rule: result.rule, mods: result.mods,
   };
   const base = { track: tid, layout, input, script, fed: false, skipped: null, provisional: !(before && before.cur), xp: before && before.cur ? before.cur.x : null, change: null, level: before && before.cur ? before.cur.l : 0, levelBefore: before && before.cur ? before.cur.l : 0, langChanged: false, band: null, wpm: before && before.cur ? before.cur.w : null, reason: "" };
@@ -213,7 +214,8 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
     wpm: round1(result.wpm),
     raw: round1(result.raw),
     acc: round1(result.accuracy),
-    cons: round1(result.consistency),
+    /* null for a run with fewer than two finished words (release 241). */
+    cons: result.consistency == null ? null : round1(result.consistency),
     chars: result.chars,
     correctChars: result.correctChars,
     errors: result.errors,
