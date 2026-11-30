@@ -322,6 +322,10 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
      run counts toward a mission however short (engine/missions.js,
      countsForMissions; release 206). */
   if (!result.stopped && WHOLE_TEXT_MODES.has(entry.mode)) entry.end = 1;
+  /* A ranked run's board, "daily", "weekly", "year", "time-60" (release
+     235): the Ranked runs page shows your best run of the period on the
+     board's card. Only a run typed to its end, the kind a board takes. */
+  if (result.context === "ranked" && !result.stopped && !result.suspect && typeof result.rankedBoard === "string" && /^[a-z0-9-]{1,80}$/.test(result.rankedBoard)) entry.rb = result.rankedBoard;
 
   const meta = { newBest: false, bestKey: null, prevBest: null, noBest, quoteBestKey: null, quoteBest: null, newQuoteBest: false, achievementsEarned: [], achievementsQuiet: [], xp: null };
   const now = new Date();

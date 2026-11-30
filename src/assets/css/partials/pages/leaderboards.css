@@ -255,9 +255,19 @@
 .rk-shared:hover,.rk-shared:visited{color:var(--fg-0);text-decoration:none}
 @media (hover:hover){.rk-shared:hover{background:var(--bg-2)}}
 .rk-shared:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.rk-shared__top{display:flex;justify-content:space-between;gap:var(--space-2);min-width:0;font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums;white-space:nowrap}
-.rk-shared__top > span{overflow-wrap:anywhere}
+/* Every card has the same lines (release 235): the period, with Done
+   beside it once run; the name; your best run, your place and the reset,
+   each a muted line that wraps; and Start at the foot. The cards in a
+   row are the grid's height, so Start lines up along the bottom. */
+.rk-shared__top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;column-gap:var(--space-2);row-gap:2px;min-width:0;font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
+.rk-shared__top > span{min-width:0;overflow-wrap:anywhere}
+.rk-shared__done{display:inline-flex;align-items:center;gap:3px;color:var(--fg-1)}
+.rk-shared__done[hidden]{display:none}
+.rk-shared__done .icon{flex:none;width:14px;height:14px}
 .rk-shared__name{font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.2;overflow-wrap:anywhere}
+.rk-shared__lines{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:var(--fs-200);line-height:1.35;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.rk-shared__lines > span{min-width:0;overflow-wrap:anywhere}
+.rk-shared__lines > [hidden]{display:none}
 .rk-shared__go{display:flex;align-items:center;gap:4px;margin-top:auto;font-size:var(--fs-300);font-weight:var(--fw-semibold)}
 .rk-shared__go .icon{width:16px;height:16px}
 .rk-choice .glist__row > .pop{margin-left:auto;padding-right:0;background:none}
