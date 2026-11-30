@@ -36,6 +36,7 @@ import { listLanguage, trackId } from "../engine/skill.js";
 import { localeForList } from "../engine/case-fold.js";
 import { AdaptiveModel } from "../engine/adaptive.js";
 import { recordSession } from "../engine/session-recorder.js";
+import { noteModelLoaded } from "../engine/model-seen.js";
 import { charStats, netWpm } from "../engine/metrics.js";
 import { errorKinds } from "../engine/error-kinds.js";
 import { textHash } from "../engine/replay-store.js";
@@ -268,6 +269,8 @@ export class GhostTest {
     const layout = settings.layout || "qwerty";
     this.layout = layout;
     this.model = new AdaptiveModel(profile, { layout });
+    noteModelLoaded(this.model);
+    this.profileId = profile && profile.id;
     /* The settings that change what a key MEANS, as this engine runs
        them: the viewer's, read the way the practice page reads them. */
     this.viewerPrefs = {
@@ -520,7 +523,7 @@ export class GhostTest {
         sourceId: state._customMeta ? state._customMeta.sourceId : null,
         prefs: prefsMask(this.viewerPrefs),
         textHash: textHash(res.target),
-      });
+      }, { profileId: this.profileId || undefined, modelOwner: this.profileId });
     } catch (err) {
       console.warn("[ghost] record", err);
       rec = null;

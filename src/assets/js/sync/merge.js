@@ -60,10 +60,16 @@ import { mergeSkill, cleanSkill } from "../engine/skill.js";
 import { clearOldXp } from "../storage.js";
 import { upgradeCollection } from "../engine/collection-items.js";
 import { mergeLetters } from "../engine/letters.js";
-import { mergeDepot, emptyDepot } from "../engine/depot.js";
+import { mergeDepot, emptyDepot, KITS_MAX } from "../engine/depot.js";
 import { GAME_FIELDS } from "../engine/missions.js";
 import { DEEP_PREFERENCES } from "../engine/pref-depth.js";
 import { capWorks, mergePast, isWorkKey, parseChapterKey } from "../engine/work-stats.js";
+import { KEYED_LISTS, listOf, wholeOf, mergeKeyedList } from "../engine/keyed-lists.js";
+import { countsAsRun } from "../engine/run-counts.js";
+import { localDayIso, localHourKey } from "../util/format.js";
+/* The cap of saved history filters, written out so the fold does not
+   load the history page (stats/history.js PRESETS_MAX). */
+const PRESETS_MAX = 8;
 
 /* ---------------- small helpers ---------------- */
 
@@ -597,6 +603,8 @@ export function toBlob(profile, deviceId, nowIso) {
 
     collections: arr(p.collections),
     collectionsAt: p.collectionsAt || null,
+    /* Per item of each list settled item by item (engine/keyed-lists.js). */
+    ...(p.listStamps && typeof p.listStamps === "object" ? { listStamps: obj(p.listStamps) } : {}),
 
     /* Social-lite (M9). Every one is a choice the person made, never
        words they typed (engine/social.js), and each carries its own
@@ -638,8 +646,15 @@ function usable(blobs, deviceId) {
    the list. */
 export function mergeRemote(local, blobs, opts = {}) {
   const deviceId = opts.deviceId || "";
-  const remotes = usable(blobs, deviceId);
-  const L = obj(local);
+  const nowMs = num(opts.now) || Date.now();
+  /* No change can have been made after its copy reached the account,
+     or, for this copy, after now (release 245): a device whose clock
+     runs fast stamps its changes in the future, and they would beat
+     every later change made elsewhere. Each blob's stamps are held to
+     the time the account service received it (`serverAt`, from the
+     manifest, by the service's own clock), and this copy's to now. */
+  const remotes = usable(blobs, deviceId).map((r) => clampStamps(r, Math.min(nowMs, Date.parse(str(r.serverAt)) || nowMs)));
+  const L = clampStamps(obj(local), nowMs);
   const epoch = latestEpoch(L, remotes);
   const localStale = str(L.modelEpoch) < epoch;
   const current = (r) => str(r.modelEpoch) === epoch;
@@ -674,6 +689,17 @@ export function mergeRemote(local, blobs, opts = {}) {
      uses (mergeSnapshot), for the same reason. From then on it has a
      base like any other device and syncs normally. */
   const own = ownOf(opts.joining ? { ...L, sync: { base } } : L);
+  /* The larger of the two sides is right for the counters both hold,
+     and wrong for runs typed here that the others never saw: a backup
+     restored on this device and typed in before it signed in, or a
+     profile kept on this device only for a while. Those runs are in
+     the list of runs, so their part of each total is known, and a
+     joining copy contributes at least that (release 245). */
+  if (opts.joining) {
+    const mine = uniqueRunTotals(L, remotes);
+    for (const f of ["daily", "hourly"]) own[f] = maxMaps(own[f], mine[f], ADDITIVE[f]);
+    for (const k of Object.keys(mine.lifetime)) own.lifetime[k] = Math.max(num(own.lifetime[k]), mine.lifetime[k]);
+  }
   const P = { ...L };
   for (const f of Object.keys(ADDITIVE)) {
     const bound = EPOCH_BOUND.includes(f);
@@ -683,8 +709,85 @@ export function mergeRemote(local, blobs, opts = {}) {
   for (const k of LIFETIME_SUMS) lifetime[k] = num(own.lifetime[k]) + num(base.lifetime[k]);
   P.lifetime = sparseLifetime(lifetime);
 
-  const out = foldShared(P, L, remotes, { deviceId, now: opts.now, epoch, localStale });
+  const out = foldShared(P, L, remotes, { deviceId, now: nowMs, epoch, localStale });
   out.sync = { ...obj(L.sync), base };
+  return out;
+}
+
+/* A copy with every time it carries held to `limitMs` at the latest.
+   Returns the same object when nothing was later, else a copy; never
+   changes what it is given. */
+export function clampStamps(side, limitMs) {
+  if (!side || typeof side !== "object" || !Number.isFinite(limitMs)) return side;
+  const lim = new Date(limitMs).toISOString();
+  const late = (v) => typeof v === "string" && v > lim;
+  const isoMap = (m) => {
+    if (!m || typeof m !== "object" || Array.isArray(m) || !Object.values(m).some(late)) return m;
+    return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, late(v) ? lim : v]));
+  };
+  const atMap = (m) => {
+    if (!m || typeof m !== "object" || Array.isArray(m) || !Object.values(m).some((e) => e && late(e.at))) return m;
+    return Object.fromEntries(Object.entries(m).map(([k, e]) => [k, e && late(e.at) ? { ...e, at: lim } : e]));
+  };
+  const atList = (l) => (Array.isArray(l) && l.some((e) => e && late(e.at)) ? l.map((e) => (e && late(e.at) ? { ...e, at: lim } : e)) : l);
+  const out = { ...side };
+  for (const f of ["settingsAt", "preferencesAt", "resets"]) if (f in out) out[f] = isoMap(out[f]);
+  for (const f of ["nameAt", "collectionsAt"]) if (late(out[f])) out[f] = lim;
+  for (const f of ["tagDefs", "presets", "pins", "ratings", "itemRatings"]) if (f in out) out[f] = atMap(out[f]);
+  for (const f of ["favorites", "itemFavorites"]) if (f in out) out[f] = atList(out[f]);
+  if (out.listStamps && typeof out.listStamps === "object") {
+    const ls = {};
+    for (const [path, m] of Object.entries(out.listStamps)) ls[path] = atMap(m);
+    out.listStamps = ls;
+  }
+  if (Array.isArray(out.sessions) && out.sessions.some((r) => r && late(r.tagsAt))) {
+    out.sessions = out.sessions.map((r) => (r && late(r.tagsAt) ? { ...r, tagsAt: lim } : r));
+  }
+  if (out.missedWords && typeof out.missedWords === "object" && Object.values(out.missedWords).some((e) => e && (num(e.last) > limitMs || num(e.since) > limitMs))) {
+    out.missedWords = Object.fromEntries(Object.entries(out.missedWords).map(([w, e]) => [w, e && (num(e.last) > limitMs || num(e.since) > limitMs)
+      ? { ...e, last: Math.min(num(e.last), limitMs), since: Math.min(num(e.since), limitMs) } : e]));
+  }
+  return out;
+}
+
+/* What the runs only this copy holds add to the totals, worked out
+   the way engine/session-recorder.js adds each run: a flagged run adds
+   nothing, and a run too short to count adds to `short` too. A run
+   older than the oldest a full list of another copy keeps may be one
+   that copy dropped at its cap rather than one it never saw, so it is
+   left out. */
+function uniqueRunTotals(L, remotes) {
+  const known = new Set();
+  let cutoff = "";
+  for (const r of remotes) {
+    const list = arr(r.sessions);
+    for (const s of list) if (s && s.id != null) known.add(s.id);
+    if (list.length >= SESSIONS_CAP) {
+      const oldest = list.reduce((t, s) => (s && str(s.at) && (!t || str(s.at) < t) ? str(s.at) : t), "");
+      if (oldest > cutoff) cutoff = oldest;
+    }
+  }
+  const out = { daily: {}, hourly: {}, lifetime: {} };
+  const add = (map, key, run, short) => {
+    const b = map[key] || (map[key] = { sessions: 0, timeMs: 0, chars: 0 });
+    b.sessions += 1; b.timeMs += num(run.ms); b.chars += num(run.chars);
+    if (short) b.short = num(b.short) + 1;
+  };
+  const lt = out.lifetime;
+  for (const run of arr(L.sessions)) {
+    if (!run || run.id == null || known.has(run.id) || run.suspect || !str(run.at)) continue;
+    if (cutoff && str(run.at) < cutoff) continue;
+    const d = new Date(run.at);
+    if (isNaN(d)) continue;
+    const short = !countsAsRun(run);
+    add(out.daily, localDayIso(d), run, short);
+    add(out.hourly, localHourKey(d), run, short);
+    lt.sessions = num(lt.sessions) + 1;
+    lt.chars = num(lt.chars) + num(run.chars);
+    lt.correctChars = num(lt.correctChars) + num(run.correctChars);
+    lt.totalMs = num(lt.totalMs) + num(run.ms);
+    if (short) lt.shortRuns = num(lt.shortRuns) + 1;
+  }
   return out;
 }
 
@@ -700,7 +803,8 @@ export function mergeRemote(local, blobs, opts = {}) {
    of what its devices have uploaded, and raising them here would make
    this device upload the difference as new work of its own. */
 export function mergeSnapshot(local, imported, opts = {}) {
-  const L = obj(local), I = obj(imported);
+  const limit = num(opts.now) || Date.now();
+  const L = clampStamps(obj(local), limit), I = clampStamps(obj(imported), limit);
   /* A backup is the person's own file, so its missed words come whole:
      toBlob() leaves out the ones from their own texts, which is right for
      a blob that goes to the server but drops them from a restore. */
@@ -980,6 +1084,33 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
      (engine/collection-items.js). */
   P.collections = collections.map(upgradeCollection);
   P.collectionsAt = collectionsAt || null;
+
+  /* Lists settled item by item (engine/keyed-lists.js, release 245): your
+     collections, saved outfits, saved themes and saved history filters.
+     The whole-list rule above is what an older build does and what its
+     copy still says; here each item goes to the copy that changed it
+     last, and an item taken out stays out. */
+  {
+    const all = [L, ...remotes];
+    const stamps = {};
+    for (const [path, spec] of Object.entries(KEYED_LISTS)) {
+      const sides = all.map((s) => ({
+        list: path === "collections" ? arr(s.collections).map(upgradeCollection) : listOf(s, path),
+        stamps: s.listStamps && typeof s.listStamps === "object" ? obj(s.listStamps[path]) : null,
+        whole: wholeOf(s, path),
+      }));
+      /* While no copy stamps its items (every copy from before release
+         245, until a list is next changed), the whole-list rule above
+         stands as it always did, deletions included. */
+      if (!sides.some((x) => x.stamps && Object.keys(x.stamps).length)) continue;
+      const cap = path === "preferences.kits" ? KITS_MAX : path === "preferences.historyPresets" ? PRESETS_MAX : Infinity;
+      const m = mergeKeyedList(sides, spec.key, cap, new Date(nowMs).toISOString());
+      if (Object.keys(m.stamps).length) stamps[path] = m.stamps;
+      if (path === "collections") P.collections = m.list;
+      else if (m.list.length || listOf(P, path).length) P.preferences = { ...P.preferences, [spec.pref]: m.list };
+    }
+    if (Object.keys(stamps).length) P.listStamps = stamps; else delete P.listStamps;
+  }
 
   /* ---- social-lite (M9) ---- */
   foldSocial(P, L, remotes, resets);

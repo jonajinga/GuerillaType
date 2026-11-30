@@ -47,6 +47,20 @@ Tests:
 - Every check above fails on main, except the time sum and the "only once" check.
 - check-sync-e2e Q holds the same in two real browsers against the Worker: Your quarters lists all six things on both, the phone's typing page brings the laptop's newest run unasked, and the card's line agrees.
 
+## Release 245: Data integrity (2026-11-30)
+
+The client half of the data audit of November 30, 2026 (round 2, F4 to F6, F8 to F11 and F14). The server and fairness findings (F1 to F3, F7, F12 and F13) are release 246.
+
+- F4, a run saved to the wrong profile: the practice page keeps the profile active at the run's first key (`onBegin`) and passes it to recordSession as `profileId`; updateActive takes `opts.id`. The key model is written only into the profile it was built from (`modelOwner`). markRunning holds the run's profile for the whole run, so the mark no longer follows a switch made in another tab, and Settings refuses Switch while a run is going on elsewhere ("A run is going on in another tab. Finish it, then switch profiles."). The ghost run does the same.
+- F10, two tabs erasing each other's key timing: engine/model-seen.js snapshots the page's model when it is built (noteModelLoaded), and session-recorder writes back only the perKey, perBigram and perTrigram entries that moved since the last save. adaptive.js is unchanged; a model never registered is written whole, as before.
+- F5, a damaged profiles value written over: profiles.js readProfiles copies a value that does not parse (or is not a list) to `tt:profiles-damaged` before anything else, and persistProfiles refuses every save until that copy is made. main.js loads damaged-copy.js on any page while a copy exists: a toast says what happened and Download saves the copy as a text file and frees its space.
+- F11: migrate() returns at once when the marker is newer than this build's schema, so an old tab never lowers it.
+- F14: import-parsers.js reads the uncompressed sizes from the zip's directory (fflate's filter), never unpacks pictures, fonts or media, and refuses a file whose text would pass 100 MB (`ZIP_TEXT_LIMIT`), saying so.
+- F6, lists settled as one value: engine/keyed-lists.js. Collections and the preferences kits, customThemes and historyPresets carry per-item stamps and deletion records in `profile.listStamps`, written by stampChanges; the fold takes each item from the copy that changed it last and keeps a deletion (kept a year, at most 200 a list). While no copy of a list has stamps, the old whole-list rule stands; a copy without stamps removes nothing.
+- F8, a restored backup losing runs on joining: the joining fold adds, counter by counter, at least the totals of the runs no other copy holds (from the list of runs, as session-recorder counts them; runs older than a full copy's oldest are left out).
+- F9, clock skew: util/clock.js keeps the difference to the account service's Date header (net/api.js reads it on every answer; the Worker now exposes Date to the site), ignored under a minute. profiles.js stamps resets, settings, names, collections and deletions with the corrected time. The fold holds every stamp in a blob to the time the service received it (`serverAt`, from the manifest) and this copy's to now (merge.js clampStamps).
+- Gates: check-data-integrity (new, node, sections A to H, each failing on the tree before this release); check-sync-merge's fold now runs at a "now" after the dates its tests stamp. check-changelog: 225 to 244 wait.
+
 ## Release 224: Quieter lessons (2026-11-30)
 
 The quiet pass, item 3 (plans/quiet.md; the owner, November 29, 2026: "Good do all of those as well"). The lessons page measured 359 words and 26 phone screens, almost all of it Every lesson's 500 rows in 28 open stages. Where you stand and the next lesson were already first (the card and the path of the Apple-way front, approved on November 23, 2026), so this release folds the stages and moves the words.

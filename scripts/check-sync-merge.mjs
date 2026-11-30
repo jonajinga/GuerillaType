@@ -73,7 +73,8 @@ function type(dev, { day, hour = "10", wpm = 60, acc = 97, chars = 100, ms = 300
   return dev;
 }
 const upload = (dev) => clone(toBlob(dev.p, dev.id, "2026-06-01T00:00:00.000Z"));
-function catchUp(dev, blobs) { dev.p = mergeRemote(dev.p, blobs, { deviceId: dev.id, now: Date.parse("2026-06-01T00:00:00Z") }); return dev; }
+/* "Now" for the fold: after every time the tests stamp, since no change can be later than now (release 245, clampStamps). */
+function catchUp(dev, blobs) { dev.p = mergeRemote(dev.p, blobs, { deviceId: dev.id, now: Date.parse("2026-08-01T00:00:00Z") }); return dev; }
 
 /* ---------------- rule 1: additive ---------------- */
 
@@ -1080,7 +1081,9 @@ test("M9 a backup imported after an un-favourite does not bring the favourite ba
 
 /* ---------------- your quarters, place by place (release 248) ---------------- */
 
-const at = (m) => `2026-11-29T10:${String(m).padStart(2, "0")}:00.000Z`;
+/* Before the fold's simulated now (August 1): release 245 holds every
+   stamp to now, so a later one would be read as a tie. */
+const at = (m) => `2026-07-20T10:${String(m).padStart(2, "0")}:00.000Z`;
 const Qprefs = (q, ts) => ({ preferences: { quarters: q }, preferencesAt: ts });
 
 test("248 quarters: a thing placed on each device while apart stays on both", () => {

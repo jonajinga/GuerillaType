@@ -21,6 +21,29 @@ export const KEY_CUSTOM_SAMPLE = NS + "custom-sample";
 export const KEY_META = NS + "meta";
 export const KEY_THEME = NS + "theme";
 export const KEY_DEVICE = NS + "device-id";
+/* The profiles as they were stored when they could not be read
+   (release 245): a damaged value is copied here, whole, before anything
+   is written over it, and the page offers it as a download
+   (damaged-copy.js). KEY_DAMAGED_AT holds when it was kept. */
+export const KEY_DAMAGED = NS + "profiles-damaged";
+export const KEY_DAMAGED_AT = NS + "profiles-damaged-at";
+export function hasDamagedCopy() {
+  try { return !!localStorage.getItem(KEY_DAMAGED); } catch { return false; }
+}
+/* Keep `raw` as the damaged copy. True when it is kept (now or already),
+   false when the browser refused it. */
+export function keepDamaged(raw) {
+  try {
+    if (localStorage.getItem(KEY_DAMAGED) === raw) return true;
+    /* An older damaged copy that was never downloaded is not replaced
+       by a newer one: the first is the person's data, the second most
+       likely the empty profile written after it. */
+    if (localStorage.getItem(KEY_DAMAGED)) return true;
+    localStorage.setItem(KEY_DAMAGED, raw);
+    localStorage.setItem(KEY_DAMAGED_AT, new Date().toISOString());
+    return true;
+  } catch { return false; }
+}
 
 export const SCHEMA_VERSION = 9;
 
@@ -284,6 +307,11 @@ export function migrate() {
   const meta = getMeta();
   const from = meta ? meta.version : versionWithoutMarker();
   if (meta && from === SCHEMA_VERSION) return;
+  /* Data a newer build has already moved on: an older page (a tab left
+     open, a cached copy) has nothing to do to it, and must never lower
+     the marker, or the newer build would run its steps again on data
+     that already has them (release 245). */
+  if (meta && Number(from) > SCHEMA_VERSION) return;
   /* A brand-new browser (no marker, no profiles) has nothing to migrate,
      and a visit stores nothing until the first save, which writes the
      marker together with the profiles (profiles.js, persistProfiles). */
