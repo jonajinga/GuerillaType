@@ -325,5 +325,100 @@ console.log("\n## H. Lists held back stay off the site, and the people who used 
   }
 }
 
+/* Release 225 (plans/quiet.md, "The quiet pass", item 4): /wordlists/
+   folds each group, as the lessons' stages are folded (release 224): a
+   <details> whose row shows the group's name and its count of lists,
+   every group closed as built (the planner, November 30, 2026: a new
+   visitor sees the four groups on one screen), and the group of the
+   profile's own list open when that list is not a new profile's. A row
+   holds the list's name, size and Practice, with no line under it; what
+   each list is sits in the i box, a line for each list led by its name,
+   and the search still finds a list by those words (data-more). With a
+   served build (BASE_URL), the browser half: the default list opens
+   nothing, the group of another list opens, Tab and Enter open a group, and a search
+   opens every group it finds and clearing it puts them back. */
+console.log("\nThe page of every list, folded");
+{
+  const ML = (await import("../src/_data/modeLists.js")).default.wordlists;
+  const { DEFAULTS } = await import("../src/assets/js/util/settings-meta.js");
+  chk(ML.defaultList === DEFAULTS["set-language"] && ML.rows.some((r) => r.id === ML.defaultList), `the page knows a new profile's list (${DEFAULTS["set-language"]})`, ML.defaultList);
+  if (existsSync("_site/wordlists/index.html")) {
+    const html = readFileSync("_site/wordlists/index.html", "utf8");
+    const folds = [...html.matchAll(/<details\b[^>]*\bdata-group-fold=(?:"|)?(g\d+)[^>]*>([\s\S]*?)<\/details>/g)];
+    const want = ML.groups.map((g) => [g.key, g.label, `${g.rows.length} ${g.rows.length === 1 ? "list" : "lists"}`]);
+    const got = folds.map((m) => {
+      const sum = (m[2].match(/<summary[\s\S]*?<\/summary>/) || [""])[0].replace(/<[^>]+>/g, "|").split("|").map((t) => t.trim()).filter(Boolean);
+      return [m[1], sum[0], sum[1]];
+    });
+    chk(JSON.stringify(got) === JSON.stringify(want), `each of the ${want.length} groups is a fold, its name and its count of lists on its row`, JSON.stringify(got));
+    const open = folds.filter((m) => /^<details\b[^>]*\sopen\b/.test(m[0])).map((m) => m[1]);
+    chk(open.length === 0, "as built, every group is closed", open.join());
+    chk(!/wordlist-row__summary/.test(html) && (html.match(/\sdata-more=/g) || []).length >= ML.rows.filter((r) => r.line).length,
+      "no row has a line under its name; the search still reads each summary");
+    const sheet = (html.match(/<dialog\b[^>]*\bid=(?:"|)?wordlists-about[\s\S]*?<\/dialog>/) || [""])[0];
+    const items = [...sheet.matchAll(/<dt>([^<]*)/g)].map((m) => m[1].trim());
+    const named = ML.groups.flatMap((g) => g.rows.filter((r) => r.line).map((r) => r.name));
+    const dec = (t) => t.replace(/&amp;/g, "&").replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, "\"");
+    chk(items.length === named.length && items.every((t, i) => dec(t).replace(/[’]/g, "'") === named[i].replace(/[’]/g, "'")), `the i box holds a line for each of the ${named.length} lists, led by its name, in the page's order`, `${items.length} lines`);
+    /* The owner, November 30, 2026: the credits fold under one row,
+       "Sources and credits", in the groups' pattern, whole, the
+       Tatoeba CC BY credit with its deed among them. */
+    const src = (html.match(/<details\b[^>]*\bid=(?:"|)?wordlist-sources[\s\S]*?<\/details>/) || [""])[0];
+    const srcText = src.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    chk(!!src && !/^<details\b[^>]*\sopen\b/.test(src) && /<summary[\s\S]*Sources and credits[\s\S]*<\/summary>/.test(src)
+      && /Tatoeba/.test(srcText) && /CC BY 2\.0 FR/.test(srcText) && src.includes("creativecommons.org/licenses/by/2.0/fr/") && /wordfreq/.test(srcText) && /Webster/.test(srcText),
+      "the credits are folded, whole, under Sources and credits, the Tatoeba CC BY credit and its deed among them", srcText.slice(0, 80));
+    chk(/class=(?:"|)?info-btn[^>]*data-opens=(?:"|)?wordlists-about/.test(html) || /data-opens=(?:"|)?wordlists-about[^>]*class=(?:"|)?info-btn/.test(html), "the title's i button opens it");
+  } else {
+    console.log("  SKIP  the built page (no _site)");
+  }
+  const B = process.env.BASE_URL;
+  if (B) {
+    const { chromium } = await import("./lib/gate-browser.mjs");
+    const browser = await chromium.launch();
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const folds = () => page.evaluate(() => [...document.querySelectorAll("[data-lc-groups] > details[data-group-fold]")].map((d) => ({ key: d.dataset.groupFold, open: d.open, hidden: d.hidden })));
+    await page.goto(B + "/wordlists/", { waitUntil: "load" });
+    let f = await folds();
+    chk(f.every((x) => !x.open), "a new visitor sees every group closed", JSON.stringify(f));
+    await page.evaluate(async (id) => {
+      const m = await import("/assets/js/profiles.js");
+      m.updateActive((p) => { p.settings = { ...(p.settings || {}), language: id }; return p; });
+    }, ML.defaultList);
+    await page.goto(B + "/wordlists/", { waitUntil: "load" });
+    f = await folds();
+    chk(f.every((x) => !x.open), `a profile on the default list (${ML.defaultList}) sees every group closed too`, JSON.stringify(f));
+    const code = ML.groups.find((g) => g.label === "Code");
+    await page.evaluate(async (id) => {
+      const m = await import("/assets/js/profiles.js");
+      m.updateActive((p) => { p.settings = { ...(p.settings || {}), language: id }; return p; });
+    }, code.rows[0].id);
+    await page.goto(B + "/wordlists/", { waitUntil: "load" });
+    f = await folds();
+    chk(f.filter((x) => x.open).map((x) => x.key).join() === code.key, `with ${code.rows[0].name} as the profile's list, Code alone is open`, JSON.stringify(f));
+    const other = f.find((x) => !x.open).key;
+    await page.focus(`[data-group-fold="${other}"] > summary`);
+    await page.keyboard.press("Enter");
+    f = await folds();
+    chk(f.find((x) => x.key === other).open, "a group's row is reached by focus and opened with Enter");
+    await page.waitForFunction(() => document.querySelector("[data-lc][data-lc-ready]"), null, { timeout: 15000 }).catch(() => {});
+    await page.fill("[data-lc-q]", "words");
+    await page.waitForTimeout(400);
+    f = await folds();
+    chk(f.every((x) => x.hidden || x.open), "while a search is on, every group that holds a match is open", JSON.stringify(f));
+    await page.fill("[data-lc-q]", "");
+    await page.waitForTimeout(400);
+    f = await folds();
+    chk(f.filter((x) => x.open).map((x) => x.key).sort().join() === [code.key, other].sort().join(), "clearing it leaves open only the groups that were open before", JSON.stringify(f));
+    chk(errors.length === 0, "no page errors", errors.join(" | "));
+    await browser.close();
+  } else {
+    console.log("  SKIP  the browser half (no BASE_URL)");
+  }
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
