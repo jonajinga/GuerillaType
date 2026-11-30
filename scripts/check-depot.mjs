@@ -613,7 +613,8 @@ if (B && built) {
       await p.click(".tt-stage").catch(() => {});
       const text = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
       for (const ch of text) await p.keyboard.type(ch, { delay: 85 });
-      await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 30000 });
+      if (!reduced) await p.waitForSelector('#tt-drop[data-open="moving"]', { timeout: 30000 }).catch(() => {});
+      else await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 30000 });
       /* Release 229 (the owner, November 30, 2026): an aircraft crosses
          the stage under the numbers, a crate falls under a parachute,
          lands on the card's axis and opens, and the coin rises with
@@ -621,12 +622,19 @@ if (B && built) {
          holds its height from the start, so nothing on the card moves. */
       const stageAt = await p.evaluate(() => { const s = document.querySelector("#tt-drop .drop__stage"); return s ? Math.round(s.getBoundingClientRect().height) : 0; });
       if (!reduced) {
-        await p.waitForTimeout(700);
         const mid = await p.evaluate(() => ({ open: document.getElementById("tt-drop").dataset.open, moving: document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest("#tt-drop")).length }));
         chk(mid.open === "moving" && mid.moving >= 5, "with motion, the drop plays with the browser's own animations", JSON.stringify(mid));
-        await shot(p, `drop-${width}-${theme}-flight`);
+        /* Its key moments, held still for a picture: the aircraft over
+           the axis, the crate under its canopy, the lid opening, then
+           played on. */
+        const at = (ms) => p.evaluate((ms) => { for (const a of document.getAnimations()) if (a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest("#tt-drop")) { a.pause(); a.currentTime = ms; } }, ms);
+        await at(480); await shot(p, `drop-${width}-${theme}-flight`);
+        await at(1050); await shot(p, `drop-${width}-${theme}-falling`);
+        await at(1900); await shot(p, `drop-${width}-${theme}-opening`);
+        await p.evaluate(() => { for (const a of document.getAnimations()) if (a.playState === "paused") a.play(); });
+        await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 30000 });
       }
-      await p.waitForTimeout(reduced ? 300 : 2400);
+      await p.waitForTimeout(reduced ? 300 : 1200);
       const drop = await p.evaluate(async () => {
         const el = document.getElementById("tt-drop");
         const d = await import("/assets/js/engine/depot.js");

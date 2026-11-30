@@ -124,17 +124,6 @@ html[data-touch="true"] .quote-marks__collect{min-height:44px}
 .disc__patch{position:absolute;left:-8%;bottom:-10%;width:42%;line-height:0;pointer-events:none;--rank-ink:var(--fg-0);--rank-paper:var(--bg-0)}
 .disc__patch svg{display:block;width:100%;height:auto}
 .disc--small .disc__patch{display:none}
-/* A flag on its pole beside a picture (release 229; social/person.js):
-   the pole in the theme's ink at the disc's right, rising past its top,
-   the flag at its head; under 28 px the flag after the codename shows
-   instead, and a large picture that wears the flag needs no pole. The
-   flag after the codename beside it is then for a screen reader only. */
-.disc[data-pole],.lb__disc[data-pole]{overflow:visible}
-.disc__pole{position:absolute;left:94%;bottom:6%;height:112%;width:clamp(13px,46%,30px);line-height:0;pointer-events:none}
-.disc__pole::before{content:"";position:absolute;left:0;top:-1px;bottom:0;width:max(1.5px,5%);border-radius:1px;background:var(--fg-0)}
-.disc__pole img{position:absolute;left:max(1.5px,5%);top:4%;width:calc(100% - max(1.5px,5%));height:auto;aspect-ratio:4/3;border-radius:0 1px 1px 0;box-shadow:0 0 0 1px var(--rule)}
-.disc--small .disc__pole,:is(.disc,.lb__disc):has(> svg image[data-flag]) > .disc__pole{display:none}
-.name-flag[data-on-pole]{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);box-shadow:none}
 /* Your own rank, large, on You and Stats. */
 .rank-own{display:flex;align-items:center;gap:var(--space-3);margin:0 0 var(--space-5);font-family:var(--font-sans);--rank-ink:var(--fg-0);--rank-paper:var(--bg-0)}
 .rank-own[hidden]{display:none}
@@ -227,9 +216,7 @@ html:not([data-signed-in]) .glist__rows > [data-signed-in-only]:first-child + li
 .feed__line{display:block;overflow-wrap:anywhere}
 .feed__empty{color:var(--fg-2)}
 /* Your study partner, the line at the top of You (release 39, F9). */
-.you-partner{margin:0 0 var(--space-5);color:var(--fg-1)}
-.you-partner__row{gap:var(--space-3)}
-.you-partner__name{display:block;font-weight:var(--fw-medium);color:var(--fg-0);overflow-wrap:anywhere}
+.you-partner{margin:0 0 var(--space-4);color:var(--fg-1)}
 .together__row .glist__label{flex:1 1 auto;min-width:0}
 .together__row > .btn{flex:none}
 /* Tell, at the end of a race on /r/ (share/ghost.js). */

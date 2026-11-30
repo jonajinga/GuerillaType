@@ -23,16 +23,19 @@
 
 import { coinMark } from "./coin-line.js";
 
-/* Seen from the side, flying right: a high wing, a tail with its ramp,
-   the cockpit's windows and a propeller's blur. */
-const PLANE = `<svg class="drop__plane" viewBox="0 0 72 26" width="72" height="26" focusable="false">`
+/* Seen from the side, flying right: a high wing over a deep body, an
+   engine and its propeller's blur, an upswept tail with the cargo ramp
+   under it, the cockpit's windows and a side door. */
+const PLANE = `<svg class="drop__plane" viewBox="0 0 80 30" width="80" height="30" focusable="false">`
   + `<g fill="var(--bg-0)" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">`
-  + `<path d="M6 13c0-2 2-4 6-4h40c6 0 11 2 13 5c-2 3-7 4-13 4H16l-6 3H5l1-4z"/>`
-  + `<path d="M6 13 3 3h5l7 6"/>`
-  + `<path d="M26 9h22l-3-3H30z"/>`
-  + `<path d="M3 17h9"/></g>`
-  + `<g fill="currentColor"><circle cx="56" cy="12" r="1.2"/><circle cx="60" cy="12.4" r="1.2"/><rect x="34" y="11" width="9" height="1.6" rx=".8"/></g>`
-  + `<path d="M67 8v12" stroke="currentColor" stroke-width="1.2" opacity=".5"/></svg>`;
+  + `<path d="M5 6h6l9 8"/>`
+  + `<path d="M20 13h40c7 0 12 2.5 14 6c-2 3.5-7 5-14 5H24c-6 0-11-2-14-6l-5-12h6l9 8"/>`
+  + `<path d="M3 15h11"/>`
+  + `<path d="M31 12.5 33 9h24l1 3.5"/>`
+  + `<rect x="44" y="12.5" width="11" height="4.5" rx="2"/>`
+  + `<path d="M40 24v2h9v-2"/></g>`
+  + `<g fill="currentColor"><path d="M64 15.5h3.5l2.5 2h-6z"/><rect x="29" y="16" width="5" height="6" rx=".8" fill="none" stroke="currentColor" stroke-width="1.1"/></g>`
+  + `<path d="M56.5 9v12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".5"/></svg>`;
 
 /* The canopy and its four cords, meeting at the crate's top. */
 const CHUTE = `<svg class="drop__chute" viewBox="0 0 40 26" width="40" height="26" focusable="false">`
@@ -41,9 +44,9 @@ const CHUTE = `<svg class="drop__chute" viewBox="0 0 40 26" width="40" height="2
   + `<path d="M3 11l14 15M11.5 11 18 26M28.5 11 22 26M37 11 23 26" fill="none" stroke="currentColor" stroke-width=".8"/></svg>`;
 
 /* The crate: planks in the paper's color drawn in the theme's ink, the
-   grain, two straps across it with their buckles, and a lid hinged at
-   its left, which opens flat beside it. */
-const CRATE = `<svg class="drop__crate" viewBox="0 0 44 34" width="44" height="34" focusable="false">`
+   grain, two straps across it with their buckles, and its lid, which
+   pops off and comes to rest against its side. */
+const CRATE = `<svg class="drop__crate" viewBox="0 0 44 34" width="52" height="40" focusable="false">`
   + `<g class="drop__box"><rect x="3" y="9" width="38" height="23.5" rx="1.2" fill="var(--bg-0)" stroke="currentColor" stroke-width="1.4"/>`
   + `<path d="M3 17h38M3 25h38" fill="none" stroke="currentColor" stroke-width=".9" opacity=".55"/>`
   + `<path d="M15 13.5l1.5-1M28 20l1.5-1M19 28.5l1.5-1" fill="none" stroke="currentColor" stroke-width=".8" opacity=".5"/>`
@@ -97,9 +100,9 @@ export function openDrop(box, still = false) {
   const plane = q(".drop__plane"), fall = q(".drop__fall"), chute = q(".drop__chute"), body = q(".drop__box"), lid = q(".drop__lid"), pill = q(".drop__pill"), coin = q(".results__coin");
   const sr = stage.getBoundingClientRect();
   const w = sr.width || 320;
-  const pw = plane.getBoundingClientRect().width || 72;
+  const pw = plane.getBoundingClientRect().width || 80;
   /* How far the crate falls: from under the aircraft to the ground. */
-  const fallBy = Math.max(24, (sr.height || 88) - 34 - 16);
+  const fallBy = Math.max(24, (sr.height || 96) - 41 - 22);
   box.dataset.open = "moving";
   window.__ttDropAnimated = true;
   /* The aircraft crosses in 1.1 s; the crate leaves it as it passes the
@@ -123,8 +126,10 @@ export function openDrop(box, still = false) {
     { transform: "none" }, { transform: "scale(1.05,.9)", offset: 0.4 }, { transform: "none" },
   ], { duration: 220, delay: 1400, easing: "ease-out" });
   lid.animate([
-    { transform: "none" }, { transform: "rotate(-195deg)" },
-  ], { duration: 460, delay: 1560, easing: "cubic-bezier(.3,1.25,.5,1)", fill: "backwards" });
+    { transform: "none" },
+    { transform: "translate(-3px,-9px) rotate(-28deg)", offset: 0.35 },
+    { transform: "translate(-40px,18px) rotate(-12deg)" },
+  ], { duration: 520, delay: 1520, easing: "ease-in", fill: "backwards" });
   if (coin) coin.animate([{ transform: "rotateY(0)" }, { transform: "rotateY(360deg)" }], { duration: 640, delay: 1760, easing: "ease-in-out" });
   const last = pill.animate([
     { transform: "translateY(26px) scale(.5)", opacity: 0 },

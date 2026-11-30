@@ -223,21 +223,39 @@
 .results__earned-why{min-width:0;color:var(--fg-1);overflow-wrap:anywhere}
 .results__coin{display:inline-flex;flex:none;line-height:0;transform-style:preserve-3d}
 .results__coin .coin{width:20px;height:20px}
+/* A flag on its pole beside a picture (release 229; social/person.js):
+   the pole in the theme's ink at the disc's right, rising past its top,
+   the flag at its head; under 28 px the flag after the codename shows
+   instead, and a large picture that wears the flag needs no pole. The
+   flag after the codename beside it is then for a screen reader only.
+   Here, in every page's bundle, since global.css is at its cap. */
+.disc[data-pole],.lb__disc[data-pole]{overflow:visible}
+.lb__disc[data-gear-room]{margin-right:var(--room-r,0)}
+.disc__pole{position:absolute;left:calc(100% + 2px);bottom:2%;height:112%;width:clamp(15px,44%,30px);line-height:0;pointer-events:none}
+.disc__pole::before{content:"";position:absolute;left:0;top:-1px;bottom:0;width:max(1.5px,5%);border-radius:1px;background:var(--fg-0)}
+.disc__pole img{position:absolute;left:max(1.5px,5%);top:4%;width:calc(100% - max(1.5px,5%));height:auto;aspect-ratio:4/3;border-radius:0 1px 1px 0;box-shadow:0 0 0 1px var(--rule)}
+.disc--small .disc__pole,:is(.disc,.lb__disc):has(> svg image[data-flag]) > .disc__pole{display:none}
+.name-flag[data-on-pole]{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);box-shadow:none}
+/* Your study partner on You (release 229; social/partner-line.js): a
+   grouped-list row under a small label. */
+.you-partner{margin:0 0 var(--space-5)}
+.you-partner__row{gap:var(--space-3)}
+.you-partner__name{display:block;font-weight:var(--fw-medium);color:var(--fg-0);overflow-wrap:anywhere}
 /* A supply drop (release 229; fx/supply-drop.js): a stage of fixed
    height under the numbers, centered on the card's axis, drawn in its
    last state (the crate open, the coin out); the motion plays over it. */
 .results__earned-stack{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);width:100%;min-width:0}
 .drop{width:100%;min-width:0}
-.drop__stage{position:relative;height:88px;overflow:clip;color:var(--fg-0);pointer-events:none}
+.drop__stage{position:relative;height:96px;overflow:clip;color:var(--fg-0);pointer-events:none}
 .drop__stage svg{display:block;overflow:visible}
 .drop__plane,.drop__pill,.drop__fall{position:absolute;left:50%;translate:-50% 0}
-.drop__plane{top:0;opacity:0}
+.drop__plane{top:0;z-index:1;opacity:0}
 .drop__pill{bottom:38px}
-.drop__fall{bottom:1px;width:44px;height:57px}
-.drop__chute{position:absolute;top:0;left:2px;opacity:0;transform-origin:50% 100%}
+.drop__fall{bottom:1px;width:52px;height:63px}
+.drop__chute{position:absolute;top:0;left:6px;opacity:0;transform-origin:50% 100%}
 .drop__crate{position:absolute;bottom:0;left:0}
 .drop__box{transform-box:fill-box;transform-origin:50% 100%}
-.drop__lid{transform-box:fill-box;transform-origin:0 100%;transform:rotate(-195deg)}
+.drop__lid{transform-box:fill-box;transform-origin:50% 50%;transform:translate(-40px,18px) rotate(-12deg)}
 .results__coins{display:inline-flex;align-items:center;gap:.3em;vertical-align:middle;white-space:nowrap}
 .results__coins .coin{width:16px;height:16px;flex:none}
 @media (max-width:639.98px) and (max-height:700px){
@@ -245,7 +263,6 @@
   .results--run .results__who-pic{width:28px;height:28px}
   .results--run .results__earned-slot{margin-top:var(--space-1)}
   .results--run .results__earned{padding:0 .6rem;font-size:var(--fs-200)}
-  .results--run .drop__stage{height:72px}
-  .results--run .drop__pill{bottom:36px}
+  .results--run .drop__stage{height:84px}
   .results--run .results__earned .coin,.results--run .results__coin .coin{width:16px;height:16px}
 }
