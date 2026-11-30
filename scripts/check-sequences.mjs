@@ -259,14 +259,14 @@ console.log("\n## F. The site's source");
     "each group of More modes is a native details, closed, with a 44 px row for its summary, so the page keeps its calm ceilings and works with no script (the owner, 24 November 2026, answer A2)");
   /* Release 226 (plans/quiet.md, "The quiet pass"; the owner, November
      30, 2026: "Yes to the every mode recommendation"): a row is its
-     mode's name alone, and the line under the title and under each row
-     are in the one i box the title's button opens, each group's name
+     mode's name alone; the line under the title gives way to the
+     guide's opening, and the line under each row is in the one i box the title's button opens, each group's name
      leading its modes' names and lines, so nothing is lost. */
   chk(!/glist__sub|page-title__lede/.test(modes) && /apple\.title\("More modes", \{ info: \{ label: "About these modes", guide: "more-modes", opens: "modes-about" \} \}\)/.test(modes)
-    && /\{% infoSheet "modes-about", "About these modes", "more-modes" %\}/.test(modes) && /<p class="info-sheet__lede">Short runs with a twist, each with a best of its own\. Each opens in the typing test\.<\/p>/.test(modes)
+    && /\{% infoSheet "modes-about", "About these modes", "more-modes" %\}/.test(modes) && !/Short runs with a twist, each with a best/.test(modes)
     && /<span data-guide-opening="more-modes"><\/span>/.test(modes) && /\{%- for g in modeGroups %\}[\s\S]*\{\{ g\.title \}\}[\s\S]*\{%- for r in g\.rows %\}[\s\S]*<dt>\{\{ r\.name \}\}<\/dt><dd>\{\{ r\.line \}\}<\/dd>/.test(modes)
     && groups.every((g) => g.rows.every((r) => r.line)),
-    "More modes: each row is its name alone, and one i box beside the title holds the page's line, the guide's opening, and every group's modes with their lines (release 226)");
+    "More modes: each row is its name alone, and one i box beside the title holds the guide's opening, then every group's modes with their lines (release 226)");
   const guide = read("src/_includes/partials/guide/endless-runs.md");
   const pub = guide.slice(0, guide.indexOf("{% if site.accounts.enabled %}\n<h3"));
   chk(read("src/guide.md").includes('{% include "partials/guide/endless-runs.md" %}') && /^## Endless runs/.test(guide) && /Sudden death/.test(guide) && /Ghost of your best/.test(guide) && /groups of ten/.test(guide) && /\(\/practice\/\?mode=pi\)/.test(guide), "the guide has the section: the run in the typing test, the groups of ten, the rules, sudden death and the ghost");

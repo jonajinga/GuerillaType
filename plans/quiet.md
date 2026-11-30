@@ -295,7 +295,7 @@ After the ledes moved into the i box (TODO.md, "a page's lede goes in its i box"
 4. **Word lists.** Grouped by kind, each group folded with its count as the Depot's shelves are; the long descriptions in the i box (245 words, 17 screens).
 5. **The Depot, Missions and Quarters.** Paragraphs on the page that say again what the "How it works" window says leave the page (the Depot 298 words, Missions 171).
 6. **Your picture.** Tabs, one for each part (who, face, bandana, background), so only the part in hand shows its choices (27 controls in the first screen).
-7. **Every mode** (the owner, November 30, 2026: "Yes to the every mode recommendation"). Done in release 226: each row of More modes (/modes/) is the mode's name alone, and the line under the title and under each row are in one i box beside the title, each group's name leading its modes' names and lines, as Settings' are (release 222).
+7. **Every mode** (the owner, November 30, 2026: "Yes to the every mode recommendation"). Done in release 226: each row of More modes (/modes/) is the mode's name alone, and the line under each row is in one i box beside the title, after the guide's opening, each group's name leading its modes' names and lines, as Settings' are (release 222); the line under the title went, since the guide's opening says the same.
 
 Standing, with a gate each:
 

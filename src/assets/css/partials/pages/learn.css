@@ -143,7 +143,6 @@ a.endurance__plan:focus-visible{outline:2px solid var(--focus);outline-offset:3p
 .modes-fold .glist__footnote{padding:var(--space-2) var(--space-4) var(--space-3)}
 /* The i box of More modes (release 226): each group's name, then each
    mode's name over its line. Names wrap; nothing is cut. */
-#modes-about .info-sheet__lede{margin-bottom:var(--space-3)}
 .modes-about__group{margin-top:var(--space-5)}
 .modes-about__title{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.4;color:var(--fg-2)}
 .modes-about__list{margin:0;display:grid;gap:var(--space-2)}

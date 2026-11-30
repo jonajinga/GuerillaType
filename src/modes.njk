@@ -20,9 +20,9 @@ description: "Short runs with a twist, each opening in the typing test: proverbs
    The i box (release 226; plans/quiet.md, "The quiet pass", the
    owner's decision of November 30, 2026): the line under the title and
    the line under each row moved into the one window the title's
-   information button opens. It holds the page's line, the guide's
-   opening for More modes, and then each group's name with each mode's
-   name and its line (modeGroups.js, line), so nothing is lost. A name
+   information button opens. It holds the guide's opening for More
+   modes, which says what the line under the title said, and then each
+   group's name with each mode's name and its line (modeGroups.js, line), so nothing is lost. A name
    on a row wraps; nothing is cut. #}
 {%- macro group(g) %}
       <section class="glist__group" id="{{ g.id }}" aria-labelledby="modes-{{ g.id }}-title">
@@ -55,7 +55,6 @@ description: "Short runs with a twist, each opening in the typing test: proverbs
   </div>
 </div>
 {% infoSheet "modes-about", "About these modes", "more-modes" %}
-<p class="info-sheet__lede">Short runs with a twist, each with a best of its own. Each opens in the typing test.</p>
 <p><span data-guide-opening="more-modes"></span></p>
 {%- for g in modeGroups %}
 <section class="modes-about__group" aria-labelledby="modes-about-{{ g.id }}">
