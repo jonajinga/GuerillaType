@@ -12,12 +12,16 @@
            senses, numbered when there are more than one; each sense is a
            row with its own check, star and Type, and its own id
            ("bear-2", "bear-2-s3"), which the profile keeps.
-   PAGES   The list is a run of pages, each a <section>. The next page
-           loads as the reader nears the end, while it is the same
-           letter, and Show more loads it from the keyboard and a screen
-           reader, and into the next letter, so the footer can always be
-           reached. Show earlier entries loads the page above without
-           moving what is on the screen.
+   PAGES   The list is a run of pages, each a <section>. A page of the
+           file is drawn about a screen at a time (ROWS senses, whole
+           entries; batch 6a: since release 236 a file holds some 300),
+           the rest from the file already fetched. More rows, then the
+           next page, come as the reader nears the end, while it is the
+           same letter, and Show more brings them from the keyboard and
+           a screen reader, and into the next letter, so the footer can
+           always be reached. Show earlier entries loads the page above,
+           whole, without moving what is on the screen. Going to a sense
+           draws its page down to it, and a screen more.
    FINDING An id's page, and a word's, come from the letter's file: the
            pages are in order of key (engine/dictionary.js, azKeyOf and
            azIdKeys, as lib/dictionary-az.js orders them), so the page is
@@ -151,6 +155,19 @@ function mount() {
   <ul class="lib-list dict-senses">${senses.map((x) => rowHtml(g, x)).join("")}</ul>
 </li>`;
 
+  /* ---- a page a screen at a time ---- */
+  /* About a screen of senses at a time, in whole entries; the template
+     draws A's first page the same way (src/_data/dictionaryAz.js,
+     FIRST_ROWS). */
+  const ROWS = 40;
+  /* The pages of seq drawn only in part: index -> { vis, at }, the
+     page's entries in this view and how many are drawn. */
+  const pending = new Map();
+  /* How many entries of `vis` to draw for at least `min` senses. */
+  const upTo = (vis, min) => { let at = 0, rows = 0; while (at < vis.length && rows < min) { rows += vis[at].ss.length; at++; } return at; };
+  const visOf = (groups) => groups.map((g) => ({ g, ss: sensesOf(g).filter(shows) })).filter((x) => x.ss.length);
+  const htmlOf = (vis) => vis.map((x) => entryHtml(x.g, x.ss)).join("");
+
   /* ---- what shows ---- */
   const SHOW_WORDS = { all: "All", fav: "Favorites", typed: "Typed", todo: "Not yet" };
   let mode = "all";
@@ -158,6 +175,9 @@ function mount() {
   let keep = null;           // the ids the view shows, or null for every row
   let from = -1, to = -1;    // the pages of seq on the screen
   let busy = false;
+  /* Each go() starts a new list: a page still loading for the old one
+     is dropped when it comes. */
+  let gen = 0;
 
   /* The pages that may hold the given ids, in order. */
   async function pagesHolding(ids) {
@@ -182,10 +202,16 @@ function mount() {
   }
   const shows = (x) => (keep ? keep.has(x.id) : mode === "todo" ? !typed[x.id] : true);
 
-  function sectionHtml(i, groups) {
+  /* A page's section, drawn down to `min` senses (every one by
+     default); the rest wait in `pending`. */
+  function sectionHtml(i, groups, min = Infinity) {
     const pg = seq[i];
-    let count = 0;
-    const html = groups.map((g) => { const ss = sensesOf(g).filter(shows); count += ss.length; return ss.length ? entryHtml(g, ss) : ""; }).join("");
+    const vis = visOf(groups);
+    const at = upTo(vis, min);
+    if (at < vis.length) pending.set(i, { vis, at }); else pending.delete(i);
+    const drawn = vis.slice(0, at);
+    const count = drawn.reduce((n, x) => n + x.ss.length, 0);
+    const html = htmlOf(drawn);
     /* A letter's heading on its first page in this view. */
     const head = i === 0 || seq[i - 1].l !== pg.l;
     const L = pg.l.toUpperCase();
@@ -193,7 +219,7 @@ function mount() {
   }
   function place() {
     before.hidden = from <= 0;
-    after.hidden = to < 0 || to >= seq.length - 1;
+    after.hidden = to < 0 || (to >= seq.length - 1 && !pending.has(to));
     const none = !list.querySelector(".dict-row");
     empty.hidden = !none || busy;
     if (none && !busy) {
@@ -210,14 +236,29 @@ function mount() {
     status.textContent = "Part of the dictionary did not load. Check your connection, then try again.";
     status.dataset.failed = "1";
   }
-  /* The page after the last one on the screen. */
+  /* More of the last page on the screen, or the page after it. */
   async function next() {
-    if (busy || to < 0 || to >= seq.length - 1) return;
+    if (busy || to < 0) return;
+    const part = pending.get(to);
+    if (part) {
+      const ul = list.lastElementChild && list.lastElementChild.querySelector(".dict-rows");
+      const at = part.at + upTo(part.vis.slice(part.at), ROWS);
+      const before = ul ? ul.children.length : 0;
+      if (ul) ul.insertAdjacentHTML("beforeend", htmlOf(part.vis.slice(part.at, at)));
+      if (at < part.vis.length) part.at = at; else pending.delete(to);
+      if (ul) [...ul.children].slice(before).forEach((e) => e.querySelectorAll(".dict-row").forEach(markRow));
+      place();
+      nearEnd();
+      return;
+    }
+    if (to >= seq.length - 1) return;
     busy = true;
+    const g0 = gen;
     try {
       const i = to + 1;
       const items = await load(i);
-      const s = sectionHtml(i, items);
+      if (g0 !== gen) return;
+      const s = sectionHtml(i, items, ROWS);
       list.insertAdjacentHTML("beforeend", s.html);
       to = i;
       list.lastElementChild.querySelectorAll(".dict-row").forEach(markRow);
@@ -232,9 +273,11 @@ function mount() {
   async function prev() {
     if (busy || from <= 0) return;
     busy = true;
+    const g0 = gen;
     try {
       const i = from - 1;
       const items = await load(i);
+      if (g0 !== gen) return;
       const s = sectionHtml(i, items);
       const anchor = list.firstElementChild;
       const top = anchor ? anchor.getBoundingClientRect().top : 0;
@@ -259,6 +302,7 @@ function mount() {
     const l = id.length > 1 ? idKeys(id)[0][0] : id;
     if (!letterOf.has(l)) { status.textContent = `No entry starts with ${l.toUpperCase()}.`; return; }
     busy = true;
+    const g0 = ++gen;
     try {
       /* The page that holds it: of the pages its key may be on, the one
          whose entries name it. */
@@ -272,21 +316,26 @@ function mount() {
         }
       }
       /* The page in this view: that page, or the first after it. */
+      if (g0 !== gen) return;
       let i = seq.findIndex((pg) => pg.l === want.l && pg.n === want.n);
       if (i < 0) i = seq.findIndex((pg) => pg.l > want.l || (pg.l === want.l && pg.n > want.n));
       if (i < 0 && seq.length) i = seq.length - 1;
       list.textContent = "";
+      pending.clear();
       from = to = -1;
       if (i >= 0) {
         const items = await load(i);
-        list.innerHTML = sectionHtml(i, items).html;
+        if (g0 !== gen) return;
+        /* Drawn down to the sense, and a screen more under it. */
+        const vis = visOf(items);
+        const k = vis.findIndex((x) => x.ss.some((y) => y.id === id));
+        const min = (k < 0 ? 0 : vis.slice(0, k + 1).reduce((n, x) => n + x.ss.length, 0)) + ROWS;
+        list.innerHTML = sectionHtml(i, items, min).html;
         from = to = i;
-        /* A sense in the page's second half comes to the top of the
-           screen only with the next page under it. */
-        const rows = [...list.querySelectorAll(".dict-row")];
-        const k = rows.findIndex((r) => r.dataset.id === id);
-        if (k >= rows.length / 2 && i < seq.length - 1) {
-          list.insertAdjacentHTML("beforeend", sectionHtml(i + 1, await load(i + 1)).html);
+        /* A sense near the page's end comes to the top of the screen
+           only with the next page under it. */
+        if (!pending.has(i) && k >= 0 && vis.slice(k).reduce((n, x) => n + x.ss.length, 0) < ROWS && i < seq.length - 1) {
+          list.insertAdjacentHTML("beforeend", sectionHtml(i + 1, await load(i + 1), ROWS).html);
           to = i + 1;
         }
         markAll();
@@ -353,10 +402,13 @@ function mount() {
   let reading = false;
   for (const t of ["wheel", "touchmove", "keydown", "pointerdown"]) window.addEventListener(t, () => { reading = true; }, { passive: true, capture: true });
   function nearEnd() {
-    if (!reading || busy || after.hidden || to < 0 || to >= seq.length - 1) return;
-    /* Only on into the same letter: at a letter's end the button waits,
-       so the footer can be reached. */
-    if (seq[to + 1].l !== seq[to].l) return;
+    if (!reading || busy || after.hidden || to < 0) return;
+    if (!pending.has(to)) {
+      if (to >= seq.length - 1) return;
+      /* Only on into the same letter: at a letter's end the button
+         waits, so the footer can be reached. */
+      if (seq[to + 1].l !== seq[to].l) return;
+    }
     if (after.getBoundingClientRect().top < window.innerHeight + 900) next();
   }
   if ("IntersectionObserver" in window) {
@@ -460,7 +512,17 @@ function mount() {
     /* A's first page is in the HTML: it is the first of the view. */
     if (mode === "all") {
       const s = list.querySelector(".dict-page");
-      if (s) { s.dataset.i = "0"; from = to = 0; }
+      if (s) {
+        s.dataset.i = "0"; from = to = 0;
+        /* The rest of A's first page, from its file. */
+        busy = true;
+        try {
+          const vis = visOf(await load(0));
+          const at = s.querySelectorAll(".dict-entry").length;
+          if (at < vis.length) pending.set(0, { vis, at });
+        } catch { /* the rows drawn stay; Show more goes on to the next page */ }
+        busy = false;
+      }
       markAll();
       settle();
       place();

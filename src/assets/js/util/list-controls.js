@@ -267,6 +267,9 @@ export function mountListControls(opts) {
     say(idle);
     if (opts.keepOrder) keepOrderSoon();
     if (opts.onRender) { try { opts.onRender(matched, shown, { idle }); } catch (e) { console.warn("[list] render", e); } }
+    /* A list of folds keeps the screen's height while a filter or a
+       sort is on (list-controls.css, .lc-results--folds). */
+    results.toggleAttribute("data-lc-on", filtered() || !!state.sort);
     results.removeAttribute("data-lc-wait");
     if (!window.__lcDrawnAt) window.__lcDrawnAt = performance.now();
   }

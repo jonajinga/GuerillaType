@@ -20,6 +20,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release 254: Compete's countdown, on the screen (2026-11-30)
 
 In the two phone columns of the Compete page (and Learn's Teams), a link's value sat beside its name on one line that could not wrap, so the weekly hour's countdown ran off the screen. Below 768 px a link with a value now stacks the value under its name inside the same 44 px row (pages/section-page.css).
+
+- Batch 6a, with it: the dictionary, A to Z, draws about a screen of entries at a time (40 senses, whole entries) and adds more from the file already fetched as you scroll, where since release 236 it drew a whole file of some 300 at once (40 screens on a phone). Going to a word draws its page down to it. The Show more paragraph is never the scroll's anchor, so a reader resting at the end no longer draws on without scrolling (pages/dictionary-page.js, src/_data/dictionaryAz.js, dictionary.css).
+- And: on a phone under 400 px, the Pinned and recent button leaves the test's header, where it cut the mode's name short ("Dialogue" for "Dialogue · medium"); the test's sheet has a Pinned and recent row that opens the same menu, and closing it returns to the mode's name (test-bar.njk, test-bar.css, pins-ui.js). The menu's rules moved out of global.css into pages/pins.css, for its 44 KB budget. The announcement's words now sit on the column's middle, 6.5 px left of where they were (navigation.css).
 ## Release 253: Art on your quarters' wall (2026-11-30)
 
 The owner, November 30, 2026: "It'd be great to have an 'art' section inside quarters where people can choose background pictures from the site that is already there and display it in a frame (customizable in the supply depot). Also they should be able to customize it so that it can automatically transition to different art/background pieces."

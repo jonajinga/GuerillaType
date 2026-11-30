@@ -391,7 +391,20 @@ function openFromHash() {
     if (sec) { sec.open = true; openNow = sec.dataset.slot; }
     card.scrollIntoView({ block: "center", inline: "center" });
     const b = card.querySelector("button");
-    if (b) b.focus({ preventScroll: true });
+    if (b) {
+      b.focus({ preventScroll: true });
+      /* The browser's own jump to the address's card, once the page has
+         loaded, clears the focus when the card itself cannot take it
+         (Chromium does). Put it back once, unless the person has pressed
+         somewhere in the meantime. */
+      const t0 = performance.now();
+      let pressed = false;
+      document.addEventListener("pointerdown", () => { pressed = true; }, { once: true, capture: true });
+      b.addEventListener("blur", () => setTimeout(() => {
+        const btn = document.getElementById(card.id)?.querySelector("button");
+        if (!pressed && performance.now() - t0 < 3000 && btn && (!document.activeElement || document.activeElement === document.body)) btn.focus({ preventScroll: true });
+      }, 0), { once: true });
+    }
     return;
   }
   const d = /^#depot-sec-[a-z0-9-]+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;

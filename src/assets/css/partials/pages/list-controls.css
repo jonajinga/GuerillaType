@@ -82,6 +82,11 @@ body:is([data-page="drills"]) .corpus-suggest-cta{max-width:var(--col-list);marg
    2026): closed folds are short, and the screen's height left a screen
    of white between them and what follows. */
 .lc-results--folds{min-height:0}
+/* But while it waits to draw an address's or this browser's filter or
+   sort, and while one is on (the groups open, or one sorted list), it
+   keeps the screen's height as a flat list does, so what follows never
+   jumps as the page opens (util/list-controls.js, data-lc-on). */
+.lc-results--folds:is([data-lc-wait],[data-lc-on]){min-height:100vh}
 .lc-results[data-lc-wait] > :not(script){display:none}
 .lc-more{margin:var(--space-4) 0 0;text-align:center}
 .lc-more[hidden]{display:none}

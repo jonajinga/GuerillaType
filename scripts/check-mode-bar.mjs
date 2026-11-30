@@ -1021,7 +1021,10 @@ for (const path of ["/", "/practice/"]) {
         await p.goto(B + "/practice/?mode=time&duration=60", { waitUntil: "load" });
         await ready(p);
         await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); if (!m.hasStoredProfiles()) m.saveProfiles(m.getProfiles()); });
-        await p.tap("#tt-pins-btn");
+        /* Below 400 px the menu opens from the test's sheet, the header
+           having no room for its button (release 254's fixes). */
+        if (w < 400) { await p.tap("#tt-mode-summary"); await p.waitForTimeout(400); await p.tap("#tt-pinned-open"); }
+        else await p.tap("#tt-pins-btn");
         await p.waitForFunction(() => document.getElementById("tt-pins-menu").open, null, { timeout: 5000 });
         await p.tap("#tt-pin");
         await p.keyboard.press("Escape");

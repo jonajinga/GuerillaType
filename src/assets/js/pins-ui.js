@@ -157,11 +157,15 @@ export function mountPracticePins({ target, canShare, share, beforeOpen } = {}) 
   };
   const isOpen = () => menu.open;
   const modal = () => !window.matchMedia || !window.matchMedia(WIDE).matches;
+  /* Below 400 px the button is not shown (test-bar.css) and the menu
+     opens from a row of the test's sheet, which closes first: focus
+     goes back to the mode's name, which opens that sheet. */
+  const opener = () => (btn.getClientRects().length ? btn : document.getElementById("tt-mode-summary") || btn);
   const close = (returnFocus = true) => {
     if (!menu.open) return;
     menu.close();
     btn.setAttribute("aria-expanded", "false");
-    if (returnFocus) btn.focus({ preventScroll: true });
+    if (returnFocus) opener().focus({ preventScroll: true });
   };
   const rows = () => [...menu.querySelectorAll(".pins-menu__open, .pins-menu__unpin, #tt-pin, #tt-share-setup, .pins-menu__all a")].filter((el) => !el.hidden && el.getClientRects().length);
   const open = async () => {
@@ -174,12 +178,13 @@ export function mountPracticePins({ target, canShare, share, beforeOpen } = {}) 
     if (first) first.focus({ preventScroll: true });
   };
   btn.addEventListener("click", () => { if (isOpen()) close(false); else open(); });
+  document.getElementById("tt-pinned-open")?.addEventListener("click", () => open());
   document.getElementById("tt-pins-close")?.addEventListener("click", () => close());
   /* The dialog's own close (Escape in the sheet, a choice that leaves). */
   menu.addEventListener("close", () => {
     btn.setAttribute("aria-expanded", "false");
     const a = document.activeElement;
-    if (!a || a === document.body || menu.contains(a)) btn.focus({ preventScroll: true });
+    if (!a || a === document.body || menu.contains(a)) opener().focus({ preventScroll: true });
   });
   /* A tap on the dimmed page around the sheet closes it. */
   menu.addEventListener("click", (e) => { if (e.target === menu) close(); });

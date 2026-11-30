@@ -224,6 +224,12 @@ await page.evaluate(async () => {
 await page.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
 await waitOr((t) => page.waitForSelector(".saved-item", { timeout: Math.max(t, 20000) }),
   "A. the sample seeded itself into an empty list");
+/* Since release 191 a first visit stores nothing: the sample is offered,
+   and saved, with its id minted by the app, when the person keeps it. */
+if (await page.locator('[data-action="sample-keep"]').count()) {
+  await page.locator('[data-action="sample-keep"]').click();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]").some((x) => x && x.sample), null, { timeout: 20000 }).catch(() => {});
+}
 const sample = await page.evaluate(() => {
   const list = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]");
   const it = list.find((x) => x && x.sample) || list[0] || null;

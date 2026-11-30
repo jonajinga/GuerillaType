@@ -57,6 +57,10 @@
 
 .dict-more{max-width:none;margin:var(--space-4) 0;text-align:center}
 .dict-more[hidden]{display:none}
+/* Never the scroll's anchor: held still at the foot of the screen while
+   rows come in above it, it would keep the reader at the end and draw
+   on with nobody scrolling. */
+#dict-after,.dict-empty{overflow-anchor:none}
 .dict-empty{max-width:none;margin:var(--space-6) 0;text-align:center;font-size:var(--fs-300);color:var(--fg-2)}
 .dict-empty[hidden]{display:none}
 .dict-about p{max-width:none;font-size:var(--fs-200);line-height:1.6}
