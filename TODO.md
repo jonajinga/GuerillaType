@@ -98,6 +98,10 @@ The owner, November 29, 2026: "Proverbs and riddles should have a library page a
 
 The Library menu's Dictionary link opens the whole dictionary to read, with favorites, typed entries, stats, pages of 50 and an A to Z index ([plans/dictionary.md](plans/dictionary.md)). Release 210, after the caption fix (207), the Depot selling Quarters with kinds you can see and the cursor height (208), and nothing cut off anywhere (209).
 
+## 0000. For the owner, by hand: the account service for releases 240 and 245 (30 November 2026)
+
+The site takes these on the push; the account service's part comes with its deploy. In `workers/api`: `npx wrangler deploy` (no migration). After it, the service passes its clock time to the site (release 245), so a device whose clock runs fast or slow stamps its changes with the corrected time, and a public page's quarters show the country flag on its pole (release 240). Until the deploy, nothing breaks: devices stamp changes with their own clocks as before, and public pages show quarters without the country flag.
+
 ## 0000. For the owner, by hand: a rival for everyone (23 November 2026)
 
 Your words of November 23, 2026: "it should pair them with someone no matter what", and "Even if it's just me they pair with as a fallback." And, the same day: "turn on all notifications and all features as default and then let people turn them off as they wish." Built on `task/rival-always` (plans/boards.md, "A rival for everyone"). Find me a rival is now on for every account, those that exist included, unless it is turned off. Turning it on, or opening the Rival page or Compete without a rival, pairs at once, every hourly sweep pairs whoever is waiting, nearest speed first and then anyone, and when nobody else can be paired, your account stands in as their rival, even with your own switch off. Your Rival page says how many people you stand in for. The site takes the page and its words on the push; the pairing comes with the account service's deploy. In `workers/api`, in this order:
