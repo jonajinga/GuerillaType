@@ -693,8 +693,12 @@ try {
       await rs.save({ id, keylog: [[0, "h", 0], [180, "i", 0]], textHash: rs.textHash("hi"), prefs: 0, text: "hi", at: new Date().toISOString() });
       pf.updateActive((p) => {
         p.testBests = p.testBests || {};
-        const key = Object.keys(p.testBests).find((k) => k.startsWith("words:10|")) || "words:10|en-1k|-|standard|qwerty";
-        p.testBests[key] = { wpm, acc: 100, raw: wpm, cons: 90, at: new Date().toISOString(), id };
+        /* The runs above set a best for each layout they were typed on
+           (qwerty, and dvorak on the phone), each with its replay: the
+           new, faster best takes each of them, so a merge keeps it and
+           only its replay is the best's. */
+        const keys = Object.keys(p.testBests).filter((k) => k.startsWith("words:10|"));
+        for (const key of keys.length ? keys : ["words:10|en-1k|-|standard|qwerty"]) p.testBests[key] = { wpm, acc: 100, raw: wpm, cons: 90, at: new Date().toISOString(), id };
         return p;
       });
       return true;
