@@ -345,7 +345,7 @@ console.log("\n## 5b. History works out every unit from the run's characters and
   chk(U.speedValue(U.runWpm(old, "wph"), "wph") === "3,528", "a run from before uses the tenth it holds", U.speedValue(U.runWpm(old, "wph"), "wph"));
   const csv = H.toCsv([row], "wph").split("\r\n")[1].split(",");
   chk(Number(csv[8]) === Math.round(res.wpm * 60), "the CSV in wph works it out from the characters too", csv[8]);
-  for (const f of ["src/assets/js/stats/history.js", "src/assets/js/stats/viz-sessions-d3.js", "src/assets/js/stats/viz-trend.js", "src/assets/js/stats/viz-trend-d3.js"]) {
+  for (const f of ["src/assets/js/stats/history.js", "src/assets/js/stats/viz-trend.js", "src/assets/js/stats/viz-trend-d3.js"]) {
     chk(readFileSync(join(ROOT, f), "utf8").includes("runWpm("), `${f.split("/").pop()} shows a run's speed through runWpm`);
   }
 }

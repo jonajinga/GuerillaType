@@ -17,11 +17,13 @@
         and the guide name, with the newest inside the chart; flagged and
         empty runs are left out before the runs are numbered, and the
         line beside the heading counts them (B5, B6).
-     E. Recent runs show a timed test's length and every other run's
-        time taken, sort By duration on the time taken, and carry no
-        empty per-word chart (B7, B11).
-     F. Keys at a glance shows each letter's average speed and no "top
-        speed" made up from it (B8).
+     E. History's Time column (Recent runs until release 255) shows a
+        timed test's length and every other run's time taken, sorts on
+        the time taken, and carries no empty per-word chart (B7, B11);
+        the old address of Recent runs opens History.
+     F. The keyboard's mastery coloring (Keys at a glance until release
+        255) gives each letter's average speed and no "top speed" made
+        up from it (B8).
      G. A flagged run is recorded but sets no best accuracy and adds
         nothing to profile.hourly, as it already set no best speed and
         added nothing to profile.daily (B9).
@@ -50,8 +52,8 @@
         page and in its contents; and with no game, it says how to
         start one.
      L. A letter key is one key (release 238): with z and Z, s and S
-        typed, the Z and S tiles of Keys at a glance add both cases and
-        give each in the tooltip; Slowest keys names a capital "Shift Z";
+        typed, the z and s keys of the keyboard add both cases and give
+        each in the tooltip and the card; Slowest keys names a capital "Shift Z";
         the heatmap and the character report agree; and the note says
         "Average key" and "all time", with its number from the presses.
      N. A key's press time is over its timed presses: 10 at 400 ms and
@@ -391,48 +393,65 @@ console.log("\n## D. The trend draws the number its heading and the site map nam
   chk(/your last 100 runs as a line/.test(guide) && !/your last 30 runs as a line/.test(guide), "and so does the guide", (guide.match(/your last \d+ runs[^<]*/) || [""])[0]);
 }
 
-/* ── E. Recent runs: a run's real length ──────────────────────────── */
-console.log("\n## E. Recent runs show a timed test's length and every other run's time taken, and sort on the time taken");
+/* ── E. History's Time: a run's real length ───────────────────────── */
+console.log("\n## E. History's Time shows a timed test's length and every other run's time taken, and sorts on the time taken");
 {
   /* The engine stores the timer setting (30) as `duration` for every
-     mode; only the timed test's is its length. */
+     mode; only the timed test's is its length. Recent runs showed it
+     until release 255, when it became History's Time column. */
   const SEED_RECENT = `const now = Date.now();
     const run = (i, mode, duration, ms) => ({ id: "s_r" + i, at: new Date(now - i * 60e3).toISOString(), mode, duration, wpm: 60 + i, raw: 62, acc: 96, cons: 80, chars: 100, ms });
     x.sessions = [run(0, "words", 30, 5400), run(1, "time", 60, 60000), run(2, "quote", 30, 125000)];
     x.lifetime = Object.assign(x.lifetime || {}, { sessions: 3 });`;
   await seed(SEED_RECENT, null, "#recent-runs");
-  await p.waitForSelector("#sessions-list .session-row", { timeout: 15000 }).catch(() => {});
-  const rows = () => p.evaluate(() => [...document.querySelectorAll("#sessions-list .session-row__mode")].map((e) => e.textContent.trim()));
-  let r = await rows();
+  await p.waitForSelector("#history-root tbody tr[data-history-id]", { timeout: 15000 }).catch(() => {});
+  const cell = () => p.evaluate(() => {
+    const col = [...document.querySelectorAll("#history-root thead th")].findIndex((th) => th.dataset.col === "time");
+    return [...document.querySelectorAll("#history-root tbody tr[data-history-id]")].map((tr) => `${tr.children[1].textContent.trim()} · ${tr.children[col].textContent.trim()}`);
+  });
+  let r = await cell();
   chk(/^words · 5 s$/i.test(r[0]), "a words run typed in 5.4 seconds says 5 s, not the timer's 30", r[0]);
   chk(/^time · 1 min$/i.test(r[1]), "a 60-second test says its length", r[1]);
   chk(/^quote · 2 min 5 s$/i.test(r[2]), "a quote says the time it took", r[2]);
-  const spark = await p.evaluate(() => ({ text: /per-word/.test(document.getElementById("sessions-list").textContent), svgs: document.querySelectorAll("#sessions-list .session-row svg:not(.session-row__share-icon)").length }));
-  chk(!spark.text && spark.svgs === 0, "no row carries an empty per-word chart", JSON.stringify(spark));
-  await p.click('#sessions-list [data-sort="duration"]');
+  const there = await p.evaluate(() => ({ view: document.getElementById("stats-main").dataset.view, recent: !!document.getElementById("sessions-list"), svgs: document.querySelectorAll("#history-root tbody svg:not(.session-row__share-icon)").length }));
+  chk(there.view === "runs-and-bests" && !there.recent, "the address of Recent runs opens Runs and bests, where History lists the runs", JSON.stringify(there));
+  chk(there.svgs === 0, "no row carries an empty per-word chart", JSON.stringify(there));
+  await p.click('#history-root [data-sort="time"]');
   await p.waitForTimeout(300);
-  r = await rows();
-  chk(/^quote/i.test(r[0]) && /^time/i.test(r[1]) && /^words/i.test(r[2]), "By duration puts the longest run first, by the time it took", r.join(" | "));
+  r = await cell();
+  chk(/^quote/i.test(r[0]) && /^time/i.test(r[1]) && /^words/i.test(r[2]), "Time puts the longest run first, by the time it took", r.join(" | "));
   await blockD3(true);
   await seed(SEED_RECENT, null, "#recent-runs");
-  await p.waitForSelector("#sessions-list tbody tr", { timeout: 15000 }).catch(() => {});
-  r = await p.evaluate(() => [...document.querySelectorAll("#sessions-list tbody tr")].map((tr) => tr.children[1].textContent.trim().replace(/\s+/g, " ")));
+  await p.waitForSelector("#history-root tbody tr[data-history-id]", { timeout: 15000 }).catch(() => {});
+  r = await cell();
   chk(/words · 5 s$/i.test(r[0]) && /time · 1 min$/i.test(r[1]), "without d3, the table says the same", r.join(" | "));
   await blockD3(false);
 }
 
-/* ── F. Keys at a glance: only what was measured ──────────────────── */
-console.log("\n## F. Keys at a glance shows the average speed and no made-up top speed");
+/* ── F. The keyboard's mastery: only what was measured ─────────────── */
+console.log("\n## F. The keyboard's mastery coloring gives the average speed and no made-up top speed");
 {
-  await seed(SEED_KEYS, KEYS);
+  await seed(SEED_KEYS, KEYS, "#heatmap");
+  await p.waitForSelector("#kb-svg .kb__keygroup", { timeout: 15000 }).catch(() => {});
+  await p.click('.kb-toggle__btn[data-metric="mastery"]');
+  await p.waitForTimeout(300);
   const f = await p.evaluate(() => {
-    const tile = [...document.querySelectorAll("#key-strip-host .key-strip__tile")].find((t) => t.textContent.trim() === "E");
-    const sub = [...document.querySelectorAll(".stats-section__title")].find((t) => /Keys at a glance/.test(t.textContent));
-    return { tip: tile ? tile.getAttribute("data-tip") : "", touch: tile ? tile.hasAttribute("data-tip-touch") : false, sub: sub ? sub.textContent : "" };
+    const g = document.querySelector('#kb-svg .kb__keygroup[data-ch="e"]');
+    if (g) g.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    const card = document.getElementById("kb-detail");
+    return {
+      tip: g ? g.getAttribute("data-tip") : "", name: g ? g.getAttribute("aria-label") : "",
+      card: card.textContent.replace(/\s+/g, " ").trim(), status: g ? g.getAttribute("data-status") : "",
+      legend: document.getElementById("kb-legend").textContent.replace(/\s+/g, " ").trim(),
+      strip: !!document.getElementById("key-strip-host"),
+    };
   });
-  chk(/Average speed: 75\.0 wpm/.test(f.tip) && /Samples: 2,433/.test(f.tip), "E's tooltip gives its average speed (160 ms a press is 75 wpm) and its samples", f.tip.replace(/\s+/g, " "));
-  chk(!/top speed|last speed/i.test(f.tip + f.sub), "no top speed and no \"last speed\", in the tooltip or the line under the heading", f.sub.replace(/\s+/g, " "));
-  chk(f.touch, "a tap on a touch screen opens the tooltip, as the line under the heading says");
+  chk(/160 ms on average/.test(f.tip) && /2,433 samples/.test(f.tip), "e's tooltip gives its press time (160 ms) and its samples", f.tip.replace(/\s+/g, " "));
+  chk(/^e: 75 wpm, [\d.]+% errors, 2,433 presses, (mastered|learning|untyped)$/.test(f.name), "and its name says them, with its mastery (160 ms a press is 75 wpm)", f.name);
+  chk(/Speed\s*75 wpm/.test(f.card) && /Presses\s*2,433/.test(f.card) && new RegExp(`${f.status[0].toUpperCase()}${f.status.slice(1)}\\.`).test(f.card), "the card under the board follows the key, with its mastery", f.card);
+  chk(!/top speed|last speed/i.test(f.tip + f.card + f.name), "no top speed and no \"last speed\"", f.card);
+  chk(/^Mastered \(\d+\) Learning \(\d+\) Untyped \(\d+\)$/.test(f.legend), "the legend names the three tones and counts the keys in each", f.legend);
+  chk(!f.strip, "Keys at a glance is gone; it is this coloring now");
 }
 
 /* ── G. a flagged run counts toward nothing ───────────────────────── */
@@ -576,7 +595,8 @@ console.log("\n## I. The page says accuracy, run, samples and Clear, and names m
       histHead: [...document.querySelectorAll("#history-root th[data-col]")].map((t) => t.textContent.trim()),
       histModes: [...document.querySelectorAll("#history-root tbody tr")].map((r) => r.children[1].textContent.trim()),
       modeOpts: [...document.querySelectorAll('#history-root [data-filter="mode"] option')].map((o) => o.textContent),
-      recent: [...document.querySelectorAll("#sessions-list .session-row__mode, #sessions-list tbody td:nth-child(2)")].map((e) => e.textContent.trim().replace(/\s+/g, " ")),
+      /* The speed chart's table, out of sight under it (release 255). */
+      trendModes: [...document.querySelectorAll("#trend-rows tr")].map((tr) => tr.children[5].textContent.trim()),
       dots: [...document.querySelectorAll("#trend-svg circle")].map((c) => (c.querySelector("title") || {}).textContent || c.getAttribute("data-tip") || ""),
     };
   });
@@ -606,7 +626,7 @@ console.log("\n## I. The page says accuracy, run, samples and Clear, and names m
       chk(w.histHead.includes("accuracy") && !w.histHead.includes("acc"), "History's column says accuracy", w.histHead.join(" "));
       chk(w.histModes.includes("Your text") && w.histModes.includes("Poem") && w.modeOpts.includes("Your text"), "History names the modes, in the rows and the filter", w.histModes.join(" "));
     }
-    chk(w.recent.some((r) => /^Your text · /.test(r)) && w.recent.some((r) => /^Words · /.test(r)), `Recent runs name the modes${how}`, w.recent.join(" | "));
+    chk(w.trendModes.includes("Your text") && w.trendModes.includes("Words"), `the speed chart's table names the modes${how}`, w.trendModes.join(" | "));
     chk(w.dots.length > 0 && w.dots.every((d) => /accuracy/.test(d) && !/--|@/.test(d)) && w.dots.some((d) => /Your text/.test(d)), `the trend's tooltips read as words${how}`, w.dots[0]);
   }
   await blockD3(false);
@@ -734,7 +754,7 @@ console.log("\n## K. Games: each game and mode, from gameStats");
 }
 
 /* ── L. a letter key is one key ───────────────────────────────────── */
-console.log("\n## L. Keys at a glance, Slowest keys, the heatmap and the characters agree on a letter's two cases");
+console.log("\n## L. The keyboard, Slowest keys and the characters table agree on a letter's two cases");
 {
   const CASES = {
     z: { n: 300, errors: 6, sumMs: 300 * 272, lastSeen: 1, lastError: 1 },
@@ -756,36 +776,38 @@ console.log("\n## L. Keys at a glance, Slowest keys, the heatmap and the charact
   await p.waitForSelector("#perkey-list [data-ch]", { timeout: 15000 }).catch(() => {});
   await p.waitForSelector("#char-table-host tbody tr", { timeout: 15000 }).catch(() => {});
   const v = await p.evaluate(() => {
-    const tile = (L) => { const t = [...document.querySelectorAll("#key-strip-host .key-strip__tile")].find((x) => x.textContent.trim() === L); return t ? t.getAttribute("data-tip").replace(/\s+/g, " ") : ""; };
+    /* A key focused, as the arrow keys focus it: the card under the board
+       follows it (release 255; Keys at a glance's tiles became this). */
+    const card = (ch) => { const g = document.querySelector(`#kb-svg .kb__keygroup[data-ch="${ch}"]`); if (!g) return ""; g.dispatchEvent(new FocusEvent("focusin", { bubbles: true })); return document.getElementById("kb-detail").textContent.replace(/\s+/g, " ").trim(); };
+    const named = (ch) => { const g = document.querySelector(`#kb-svg .kb__keygroup[data-ch="${ch}"]`); return g ? g.getAttribute("aria-label") : ""; };
     const li = (ch) => document.querySelector(`#perkey-list [data-ch="${ch}"]`);
     const kb = (ch) => { const r = document.querySelector(`#kb-svg rect[data-ch="${ch}"]`); return r ? (r.parentNode.getAttribute("data-tip") || "") : ""; };
     const row = (txt) => { const tr = [...document.querySelectorAll("#char-table-host tbody tr")].find((t) => t.children[0].textContent.replace(/\s+/g, " ").trim() === txt); return tr ? [...tr.children].map((td) => td.textContent.trim()) : null; };
-    const strip = [...document.querySelectorAll(".stats-section__title")].find((t) => /Keys at a glance/.test(t.textContent));
     return {
-      zTip: tile("Z"), sTip: tile("S"), eTip: tile("E"),
+      zCard: card("z"), sCard: card("s"), eCard: card("e"), zName: named("z"), sName: named("s"),
       order: [...document.querySelectorAll("#perkey-list [data-ch]")].map((x) => x.getAttribute("data-ch")).join(""),
-      capRow: li("Z") ? [...li("Z").children].map((c) => c.textContent.replace(/\s+/g, " ").trim()).filter(Boolean).join(" | ") : "",
+      capRow: li("Z") ? [...li("Z").children].filter((c) => !c.classList.contains("visually-hidden")).map((c) => c.textContent.replace(/\s+/g, " ").trim()).filter(Boolean).join(" | ") : "",
       capCap: li("Z") ? li("Z").querySelector("kbd").textContent : "",
       lowCap: li("z") ? li("z").querySelector("kbd").textContent : "",
       lowRow: li("z") ? li("z").textContent.replace(/\s+/g, " ").trim() : "",
       lowCase: li("z") ? getComputedStyle(li("z").querySelector("kbd")).textTransform : "",
       note: document.getElementById("perkey-note").textContent,
-      stripHead: strip ? strip.textContent.replace(/\s+/g, " ").trim() : "",
       kbZ: kb("z"),
       kbSum: document.getElementById("kb-summary").textContent,
       tableZ: row("Shift Z"), tableLowZ: row("z"),
       next: (document.querySelector(".stats-next__row") || { getAttribute: () => "" }).getAttribute("aria-label"),
     };
   });
-  chk(v.zTip.includes(`Average speed: ${one(wpm(zAll.ms, zAll.n))} wpm`) && v.zTip.includes(`Samples: ${zAll.n}`) && v.zTip.includes(`Error rate: ${one(zAll.errors / zAll.n * 100)}%`), `the Z tile adds z and Z: ${zAll.n} samples at ${one(wpm(zAll.ms, zAll.n))} wpm, ${one(zAll.errors / zAll.n * 100)}% errors`, v.zTip);
-  chk(v.zTip.includes(`z: ${one(wpm(300 * 272, 300))} wpm, 300 samples`) && v.zTip.includes(`Z with Shift: ${one(wpm(40 * 545, 40))} wpm, 40 samples`), "and its tooltip gives each case: z at 44.1 wpm, Z with Shift at 22.0 wpm", v.zTip);
-  chk(v.sTip.includes(`Average speed: ${one(wpm(sAll.ms, sAll.n))} wpm`) && v.sTip.includes("Samples: 1,020") && v.sTip.includes("s: 80.0 wpm, 1,000 samples") && v.sTip.includes("S with Shift: 30.0 wpm, 20 samples"), "the S tile does the same", v.sTip);
-  chk(v.eTip.includes("Samples: 500") && !/with Shift/.test(v.eTip), "a letter typed only in lowercase has no split", v.eTip);
+  /* The card rounds as Slowest keys does: whole wpm, from whole ms. */
+  const keyWpm = (ms, n) => `${Math.round(12000 / Math.round(ms / n))} wpm`;
+  chk(new RegExp(`^z: ${keyWpm(zAll.ms, zAll.n)}, ${one(zAll.errors / zAll.n * 100)}% errors, ${zAll.n} presses, learning$`).test(v.zName), `the z key adds z and Z: ${zAll.n} presses at ${keyWpm(zAll.ms, zAll.n)}, ${one(zAll.errors / zAll.n * 100)}% errors, learning (slower than the middle of the letters)`, v.zName);
+  chk(v.zCard.includes(`z: ${keyWpm(300 * 272, 300)}, 300 presses`) && v.zCard.includes(`Z with Shift: ${keyWpm(40 * 545, 40)}, 40 presses`) && /Presses\s*340/.test(v.zCard), "and its card gives each case: z at 44 wpm, Z with Shift at 22 wpm", v.zCard);
+  chk(/Presses\s*1,020/.test(v.sCard) && v.sCard.includes("s: 80 wpm, 1,000 presses") && v.sCard.includes("S with Shift: 30 wpm, 20 presses") && /, mastered$/.test(v.sName), "the s key does the same, and is mastered", `${v.sCard} / ${v.sName}`);
+  chk(/Presses\s*500/.test(v.eCard) && !/with Shift/.test(v.eCard), "a letter typed only in lowercase has no split", v.eCard);
   chk(v.order === "ZSzes", "Slowest keys keeps each case its own row, slowest first", v.order);
   chk(v.capRow === "1 | Shift Z | 22 wpm" && v.capCap === "Z", "the capital's row reads \"Shift Z\", so it is never taken for the z key", v.capRow);
   chk(v.lowCap === "z" && v.lowCase !== "uppercase" && !/Shift/.test(v.lowRow), "the lowercase row shows a lowercase z on its cap", `${v.lowCap} ${v.lowCase} ${v.lowRow}`);
   chk(v.note === `Average key: ${Math.round(wpm(allMs, allN))} wpm, all time`, "the note says \"Average key\" and \"all time\", from every press", v.note);
-  chk(/All time$/.test(v.stripHead), "Keys at a glance says All time", v.stripHead);
   chk(v.kbZ.includes("340 samples") && v.kbZ.includes("z: 300 samples, 272 ms") && v.kbZ.includes("Z with Shift: 40 samples, 545 ms"), "the heatmap's z key adds both cases and gives each", v.kbZ);
   chk(/^1,860 keystrokes across 3 keys/.test(v.kbSum), "the keystroke count is every press, over three keys", v.kbSum);
   chk(v.tableZ && v.tableZ[1] === "40" && v.tableLowZ && v.tableLowZ[1] === "300", "the character report names the capital \"Shift Z\", beside z", JSON.stringify([v.tableZ, v.tableLowZ]));
@@ -802,11 +824,11 @@ console.log("\n## L. Keys at a glance, Slowest keys, the heatmap and the charact
   const q = await p.evaluate(() => {
     const li = document.querySelector('#perkey-list [data-ch="q"]');
     const r = document.querySelector('#kb-svg rect[data-ch="q"]');
-    const t = [...document.querySelectorAll("#key-strip-host .key-strip__tile")].find((x) => x.textContent.trim() === "Q");
-    return { tip: li ? li.getAttribute("data-tip") : "", value: li ? li.querySelector(".slow-keys__value").textContent : "", kb: r ? r.parentNode.getAttribute("data-tip") : "", tile: t ? t.getAttribute("data-tip").replace(/\s+/g, " ") : "", note: document.getElementById("perkey-note").textContent };
+    const g = r && r.closest(".kb__keygroup");
+    return { tip: li ? li.getAttribute("data-tip") : "", value: li ? li.querySelector(".slow-keys__value").textContent : "", kb: r ? r.parentNode.getAttribute("data-tip") : "", tile: g ? g.getAttribute("aria-label") : "", note: document.getElementById("perkey-note").textContent };
   });
   chk(/13 samples/.test(q.tip) && /400 ms on average/.test(q.tip) && q.value === "30 wpm" && q.note === "Average key: 30 wpm, all time", "a key with 10 presses at 400 ms and 3 untimed reads 400 ms and 30 wpm in Slowest keys, not 307 ms", JSON.stringify(q));
-  chk(/400 ms on average/.test(q.kb) && /Average speed: 30\.0 wpm/.test(q.tile) && /Samples: 13/.test(q.tile), "and on the heatmap and Keys at a glance", q.kb + " / " + q.tile);
+  chk(/400 ms on average/.test(q.kb) && /^q: 30 wpm, 0\.0% errors, 13 presses, learning$/.test(q.tile), "and on the keyboard, in the tooltip and the key's name", q.kb + " / " + q.tile);
 }
 
 /* ── M. your picture beside Your stats ─────────────────────────────── */

@@ -126,3 +126,29 @@ export function letterKeys(keys) {
   }
   return out;
 }
+
+/* Mastery (release 255, C2): what Keys at a glance showed as a tile for
+   each letter, and the keyboard now shows as its third coloring. A
+   letter key, both cases together (letterKeys), is untyped under 10
+   presses; mastered at 60 presses or more, under 5% errors, and at or
+   above the middle speed of the letters typed 10 times or more; and
+   learning otherwise. `letters` are the letter keys of the layout drawn;
+   any other key has no mastery. */
+export const MASTERY_LEARNING = 10;
+export const MASTERY_MASTERED = 60;
+export const MASTERY_ERRORS = 0.05;
+export function keyMastery(board, letters) {
+  const src = board && typeof board === "object" ? board : {};
+  const speed = (e) => (e && e.timedN > 0 && e.timedMs > 0 ? 12000 / (e.timedMs / e.timedN) : 0);
+  const typed = letters.filter((ch) => ((src[ch] && src[ch].n) || 0) >= MASTERY_LEARNING).map((ch) => speed(src[ch])).sort((a, b) => a - b);
+  const m = typed.length ? (typed.length % 2 ? typed[(typed.length - 1) / 2] : (typed[typed.length / 2 - 1] + typed[typed.length / 2]) / 2) : 0;
+  const out = {};
+  for (const ch of letters) {
+    const e = src[ch];
+    const n = (e && e.n) || 0;
+    if (n < MASTERY_LEARNING) out[ch] = "untyped";
+    else if (n >= MASTERY_MASTERED && e.errors / n < MASTERY_ERRORS && speed(e) >= m) out[ch] = "mastered";
+    else out[ch] = "learning";
+  }
+  return out;
+}

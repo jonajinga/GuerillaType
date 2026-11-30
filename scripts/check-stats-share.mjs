@@ -160,7 +160,7 @@ const B = `http://127.0.0.1:${PORT}`;
    HTTP and compared byte for byte with the one in this worktree's
    _site. */
 const probe = await fetch(B + "/stats/").then((r) => r.text()).catch(() => "");
-const isThisProject = /<title>[^<]*GuerillaType<\/title>/.test(probe) && /id=["']?sessions-list/.test(probe);
+const isThisProject = /<title>[^<]*GuerillaType<\/title>/.test(probe) && /id=["']?history-root/.test(probe);
 chk(isThisProject, `server on ${PORT} is this project's /stats/ page`);
 const md5 = (buf) => createHash("md5").update(buf).digest("hex");
 let servedSame = false, servedHash = "", diskHash = "";
@@ -286,9 +286,12 @@ const newestSession = () => page.evaluate(() => {
 
 /* Open /stats/ and wait for one row's Share button to finish its
    second pass (data-share-ready), then read every attribute off it. */
-/* Recent runs is in the Runs and bests report (plans/quiet.md, T1), so
-   every visit names it; the changing query makes each visit a new page
-   load, where the same address twice would only move within the page. */
+/* Since release 255 the rows with Share are History's, in the Runs and
+   bests report; "#recent-runs", the address of the list that carried
+   them before, leads there (data-alias), so every visit names it and
+   proves that old address still lands. The changing query makes each
+   visit a new page load, where the same address twice would only move
+   within the page. */
 async function shareFromStats(sessionId, { reload = true } = {}) {
   if (reload) await page.goto(B + "/stats/?" + Date.now() + "#recent-runs", { waitUntil: "domcontentloaded" });
   const sel = `[data-session-id="${sessionId}"] button[data-share][data-share-ready]`;
@@ -1001,14 +1004,14 @@ hPage.on("pageerror", (e) => hErrors.push(String(e).slice(0, 200)));
 await hPage.goto(B + "/stats/?" + Date.now() + "#recent-runs", { waitUntil: "domcontentloaded" });
 const hSel = `[data-session-id="${customSession.id}"] button[data-share][data-share-ready]`;
 const hOk = await hPage.waitForSelector(hSel, { timeout: 15000 }).then(() => true).catch(() => false);
-chk(hOk, "H. the fallback list still offers Share on the row");
+chk(hOk, "H. without d3, History still offers Share on the row");
 if (hOk) {
   const h = await hPage.evaluate((sel) => {
     const b = document.querySelector(sel);
     const row = b.closest("[data-session-id]");
     return { tag: row.tagName, label: b.textContent.trim(), url: b.getAttribute("data-share-url"), d3: !!document.querySelector(".session-row") };
   }, hSel);
-  chk(h.tag === "TR" && !h.d3, "H. and it is the plain table, not the D3 rows", `${h.tag} d3rows=${h.d3}`);
+  chk(h.tag === "TR" && !h.d3, "H. in History's table, the one list of runs since release 255", `${h.tag} d3rows=${h.d3}`);
   chk(h.label === "Share" && fragOf(h.url).get("t"), "H. with the same label and the same link", h.label);
   chk(hErrors.length === 0, "H. and nothing threw", hErrors.join(" | "));
 }

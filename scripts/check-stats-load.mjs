@@ -234,7 +234,9 @@ console.log("\nC. a part that never arrives, or throws");
   await q.route("**/assets/js/stats/viz-month.js*", (route) => (block ? route.abort("connectionreset") : route.continue()));
   /* Games (stats/games-view.js, since 8 November 2026) is a part too. */
   await q.route("**/assets/js/stats/games-view.js*", (route) => (block ? route.abort("connectionreset") : route.continue()));
-  await q.route("**/assets/js/stats/viz-key-strip.js*", (route) => route.fulfill({ status: 200, contentType: "text/javascript", body: "export function renderKeyStrip() { throw new Error('a part that meets data it does not expect'); }" }));
+  /* A part whose code arrives and throws: the lessons (Keys at a glance
+     was this part until it became the keyboard's mastery, release 255). */
+  await q.route("**/assets/js/stats/viz-lesson-trends.js*", (route) => route.fulfill({ status: 200, contentType: "text/javascript", body: "export function renderLessonTrends() { throw new Error('a part that meets data it does not expect'); }" }));
   await q.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
   await q.waitForTimeout(400);
   await openFromMenu(q);

@@ -22,7 +22,7 @@
    keep), and sync merges preferences last-writer-wins per field. */
 
 import { htmlEscape } from "../util/dom.js";
-import { localDayIso } from "../util/format.js";
+import { localDayIso, fmtDuration } from "../util/format.js";
 import { loadD3 } from "./d3-loader.js";
 import { TAG_IDS, tagLabel, cleanTags } from "../engine/social.js";
 import { modeName } from "./mode-names.js";
@@ -52,7 +52,30 @@ const COLUMNS = [
   ["cs", "c / i / e / m", "r"],
   ["pb", "best", "l"],
   ["setup", "Setup", "l"],
+  /* The time a run took (release 255): Recent runs showed it and sorted
+     by it, and became part of this table (stats.njk). Last but Tags and
+     Share, so the columns before it keep their places. */
+  ["time", "Time", "r"],
 ];
+
+/* How long a run was, as Recent runs showed it. `duration` is the timer
+   setting, and the engine stores it for every mode (a words run typed
+   in five seconds was listed as "30s"), so it is the length only of a
+   timed test; any other run shows the time it took (`ms`), and a
+   record without one shows nothing. */
+export function runLength(s) {
+  if (!s) return "";
+  if (s.mode === "time" && Number(s.duration) > 0) return fmtDuration(Number(s.duration));
+  const ms = Number(s.ms);
+  return ms > 0 ? fmtDuration(ms / 1000) : "";
+}
+/* What the Time column sorts on: the time the run took. A timed record
+   from before `ms` was kept falls back to its setting. */
+export function runMs(s) {
+  const ms = Number(s && s.ms);
+  if (ms > 0) return ms;
+  return s && s.mode === "time" && Number(s.duration) > 0 ? Number(s.duration) * 1000 : 0;
+}
 
 /* One row per stored session, with the derived fields the table sorts
    and filters on worked out once. `len` is the length setting of the
@@ -94,6 +117,10 @@ export function buildRows(sessions) {
       correctChars: Number(s.correctChars) || 0,
       errors: Number(s.errors) || 0,
       ms: Number(s.ms) || 0,
+      /* The Time column: the time taken, and its words, null and empty
+         when the record has neither (runMs, runLength). */
+      time: runMs(s) || null,
+      timeLabel: runLength(s),
       cs,
       suspect: !!s.suspect,
       tags: cleanTags(s.tags),
@@ -348,7 +375,7 @@ export function mountHistory(root, sessions, opts = {}) {
     </figure>
     <div class="history__table-wrap">
       <table class="sessions-table history__table" data-history-table>
-        <thead><tr>${COLUMNS.map(([k, label, align]) => `<th class="${align}" aria-sort="${k === "at" ? "descending" : "none"}" data-col="${k}"><button type="button" class="history__sort" data-sort="${k}">${htmlEscape(k === "wpm" ? unit : label)}</button></th>`).join("")}<th class="l history__tags-col" scope="col">Tags</th></tr></thead>
+        <thead><tr>${COLUMNS.map(([k, label, align]) => `<th class="${align}" aria-sort="${k === "at" ? "descending" : "none"}" data-col="${k}"><button type="button" class="history__sort" data-sort="${k}">${htmlEscape(k === "wpm" ? unit : label)}</button></th>`).join("")}<th class="l history__tags-col" scope="col">Tags</th><th class="l history__share-col" scope="col">Share</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -407,7 +434,7 @@ export function mountHistory(root, sessions, opts = {}) {
     const page = shown.slice(start, start + PAGE_SIZE);
     tbody.innerHTML = page.length
       ? page.map(rowHtml).join("")
-      : `<tr><td colspan="${COLUMNS.length + 1}" class="muted">No runs match this filter.</td></tr>`;
+      : `<tr><td colspan="${COLUMNS.length + 2}" class="muted">No runs match this filter.</td></tr>`;
     $("[data-history-count]").textContent = shown.length === rows.length
       ? `${rows.length} ${rows.length === 1 ? "run" : "runs"}`
       : `${shown.length} of ${rows.length} runs`;
@@ -420,17 +447,22 @@ export function mountHistory(root, sessions, opts = {}) {
       th.setAttribute("aria-sort", th.dataset.col === state.sort.key ? (state.sort.dir === "asc" ? "ascending" : "descending") : "none");
     }
     drawHistogram($("[data-histogram]"), $("[data-histogram-note]"), shown, $("[data-histogram-list]"), unit);
+    /* The page hangs a Share button in each row's last cell (pages/
+       stats-boot.js), after every drawing: a sort, a filter or a page. */
+    if (typeof opts.onRows === "function") {
+      try { opts.onRows(tbody); } catch (err) { console.warn("[stats] history rows", err); }
+    }
   }
 
-  /* `data-history-id`, not `data-session-id`: the second is the hook
-     the Recent sessions list on the same page hangs its Share buttons
-     on, and anything that looks for every row with a session id (the
-     share gate does) found these too and counted them as rows that
-     had lost their Share button. */
+  /* `data-history-id` names the run for the table's own use, and
+     `data-session-id` is the hook the page hangs a run's Share button
+     on (pages/stats-boot.js, wireRowShare), in the cell that says
+     data-share-slot. Recent runs carried the Share buttons until it
+     became part of this table (release 255). */
   function rowHtml(r) {
     const when = new Date(r.at);
     const csText = r.cs ? r.cs.join(" / ") : '<span class="muted">not kept</span>';
-    return `<tr data-history-id="${htmlEscape(r.id)}"${r.pb ? " data-pb" : ""}>
+    return `<tr data-history-id="${htmlEscape(r.id)}" data-session-id="${htmlEscape(r.id)}"${r.pb ? " data-pb" : ""}>
       <td><time datetime="${htmlEscape(r.at)}">${htmlEscape(when.toLocaleDateString())} ${htmlEscape(when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}</time></td>
       <td>${r.long && r.id ? `<a class="history__long" href="/long-run/?id=${encodeURIComponent(r.id)}">Endurance</a>` : htmlEscape(modeName(r.mode))}</td>
       <td>${htmlEscape(r.lang)}</td>
@@ -443,7 +475,9 @@ export function mountHistory(root, sessions, opts = {}) {
       <td class="r history__cs" data-tip="correct / incorrect / extra / missed, as the text stood when the run ended. A run recorded before these were kept says not kept.">${csText}</td>
       <td>${r.pb ? '<span class="history__pb" data-tip="Your fastest test with this setup (length, word list, extras, rules and keyboard layout) among the runs kept here.">best</span>' : ""}</td>
       <td class="history__setup">${r.setup ? htmlEscape(r.setup) : '<span class="muted" data-tip="This run was recorded before its extras and rules were kept.">not kept</span>'}</td>
+      <td class="r">${htmlEscape(r.timeLabel)}</td>
       <td class="history__tags">${(r.tags || []).map((t) => `<span class="history__tag">${htmlEscape(tagLabel(t))}</span>`).join(" ")}</td>
+      <td class="history__share" data-share-slot></td>
     </tr>`;
   }
 
@@ -469,7 +503,7 @@ export function mountHistory(root, sessions, opts = {}) {
     if (!b) return;
     const key = b.dataset.sort;
     if (state.sort.key === key) state.sort.dir = state.sort.dir === "asc" ? "desc" : "asc";
-    else state.sort = { key, dir: key === "at" || key === "wpm" || key === "raw" || key === "acc" || key === "cons" || key === "chars" || key === "pb" ? "desc" : "asc" };
+    else state.sort = { key, dir: key === "at" || key === "wpm" || key === "raw" || key === "acc" || key === "cons" || key === "chars" || key === "pb" || key === "time" ? "desc" : "asc" };
     state.page = 0;
     render();
   });

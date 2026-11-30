@@ -20,14 +20,12 @@ const FINGERS = [
   ["R_pinky",  "Right pinky"],
 ];
 
-export async function renderPerFingerD3(svg, perFinger) {
-  const d3 = await loadD3();
-  if (!d3) {
-    const fallback = await import("./viz-per-finger.js");
-    fallback.renderPerFinger(svg, perFinger || {});
-    return;
-  }
-  const rows = FINGERS.map(([id, label]) => {
+/* Each finger's figures, left pinky to right pinky: the bars below,
+   and the table out of sight under the chart (stats.njk, perfinger-rows;
+   release 255), which is what a screen reader reads, since the chart's
+   words are SVG text. */
+export function fingerRows(perFinger) {
+  return FINGERS.map(([id, label]) => {
     const f = perFinger?.[id] || { n: 0, errors: 0, sumMs: 0 };
     return {
       id, label,
@@ -38,6 +36,21 @@ export async function renderPerFingerD3(svg, perFinger) {
       avgMs: (() => { const tm = pressTiming(f); return tm.n > 0 && tm.ms > 0 ? Math.round(tm.ms / tm.n) : 0; })(),
     };
   });
+}
+
+/* The table's rows, as HTML. */
+export function fingerTableHtml(perFinger) {
+  return fingerRows(perFinger).map((r) => `<tr><th scope="row">${r.label}</th><td>${r.n > 0 ? `${r.errorRate.toFixed(1)}%` : "None yet"}</td><td>${r.avgMs > 0 ? `${r.avgMs} ms` : "None yet"}</td><td>${r.n.toLocaleString("en-US")}</td></tr>`).join("");
+}
+
+export async function renderPerFingerD3(svg, perFinger) {
+  const d3 = await loadD3();
+  if (!d3) {
+    const fallback = await import("./viz-per-finger.js");
+    fallback.renderPerFinger(svg, perFinger || {});
+    return;
+  }
+  const rows = fingerRows(perFinger);
 
   /* Drawn at the width of its own box, so its words are 12 px on a
      phone as on a computer (plans/quiet.md, standard 3). */

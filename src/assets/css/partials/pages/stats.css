@@ -93,31 +93,33 @@
 
 /* D3 missed-words viz + sessions viz + char-table viz share a
    common sort-toolbar / scrollable container pattern. */
-.missed-d3__toolbar, .sessions-d3__toolbar, .chart-table__toolbar{
+.missed-d3__toolbar, .chart-table__toolbar{
   display:flex;flex-wrap:wrap;gap:.4rem;
   padding:.4rem 0;margin-bottom:.4rem;
 }
-.missed-d3__sort, .sessions-d3__sort, .chart-table__sort{
+.missed-d3__sort, .chart-table__sort{
   font-family:var(--font-sans);font-size:var(--fs-100);letter-spacing:.04em;
   padding:.3rem .7rem;border:1px solid var(--rule);
   border-radius:var(--radius);background:transparent;
   color:var(--fg-1);cursor:pointer;
   transition:color var(--t-fast), background var(--t-fast), border-color var(--t-fast);
 }
-.missed-d3__sort:hover, .sessions-d3__sort:hover, .chart-table__sort:hover{
+.missed-d3__sort:hover, .chart-table__sort:hover{
   color:var(--fg-0);background:var(--bg-2);border-color:var(--fg-3);
 }
-.missed-d3__sort.is-active, .sessions-d3__sort.is-active, .chart-table__sort.is-active{
+.missed-d3__sort.is-active, .chart-table__sort.is-active{
   color:var(--accent);border-color:var(--accent);
   background:color-mix(in oklab, var(--accent) 12%, transparent);
 }
-.missed-d3__scroll, .sessions-d3__scroll, .chart-table__scroll{
+.missed-d3__scroll, .chart-table__scroll{
   max-height:60vh;overflow-y:auto;
   background:var(--bg-1);border:1px solid var(--rule);
   border-radius:var(--radius);padding:.6rem;
   scrollbar-width:thin;scrollbar-color:var(--fg-3) var(--bg-1);
 }
-.missed-d3__svg{display:block;width:100%}
+/* Missed words (release 255): a real list of HTML rows in the box. */
+.missed-list{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
+.missed-d3__scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* Session row layout. Each row: date + mode and length + wpm + acc + Share. */
 .session-row{
@@ -173,13 +175,13 @@ td .session-row__link{justify-content:flex-end}
 .chart-table{
   width:100%;border-collapse:collapse;font-family:var(--font-sans);
 }
-.chart-table th{
+.chart-table thead th{
   text-align:left;padding:.4rem .5rem;
   font-size:var(--fs-100);
   color:var(--fg-3);font-weight:500;border-bottom:1px solid var(--rule);text-transform:none;letter-spacing:normal}
-.chart-table td{padding:.35rem .5rem;border-bottom:1px solid color-mix(in oklab, var(--rule) 40%, transparent)}
-.chart-table tr:last-child td{border-bottom:0}
-.chart-table__char{font-size:1rem;color:var(--fg-0);min-width:2em}
+.chart-table td,.chart-table tbody th{padding:.35rem .5rem;border-bottom:1px solid color-mix(in oklab, var(--rule) 40%, transparent)}
+.chart-table tr:last-child td,.chart-table tr:last-child th{border-bottom:0}
+.chart-table__char{font-size:1rem;color:var(--fg-0);min-width:2em;text-align:left;font-weight:var(--fw-regular)}
 .chart-table__num{font-size:.78rem;color:var(--fg-1);font-variant-numeric:tabular-nums;text-align:right;min-width:3em}
 .chart-table__bar-col{min-width:160px;width:1%}
 /* The <td> stays display:table-cell so the table layout keeps
@@ -333,11 +335,6 @@ td .session-row__link{justify-content:flex-end}
 .stats-table{width:100%;border-collapse:collapse;margin-top:var(--space-2);font-variant-numeric:tabular-nums}
 .stats-table th,.stats-table td{padding:.35rem .5rem;border-bottom:1px solid var(--rule);text-align:right}
 .stats-table th:first-child,.stats-table td:first-child{text-align:left}
-.stats-timeline{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;max-height:28rem;overflow-y:auto}
-.stats-timeline li{display:grid;grid-template-columns:9.5rem 1fr;gap:.75rem;color:var(--fg-1)}
-.stats-timeline time{color:var(--fg-2);font-variant-numeric:tabular-nums}
-.stats-timeline strong{color:var(--fg-0);font-weight:var(--fw-medium)}
-@media (max-width:600px){.stats-timeline li{grid-template-columns:1fr;gap:0}}
 /* The link under your rank to the ranks page (partials/you/rank.njk;
    release 211), a 44 px target. */
 .rank-own__link{display:inline-flex;align-items:center;min-height:44px;font-size:var(--fs-200)}

@@ -158,14 +158,14 @@ await visit("/stats/");
 await page.waitForTimeout(900);
 const tiles = await page.$$eval(".stats-tile", (els) => els.length);
 check("stats: 4 summary tiles", tiles === 4, `got ${tiles}`);
-for (const id of ["contrib-svg", "trend-svg", "kb-svg", "perkey-svg", "perfinger-svg", "lesson-trends-svg"]) {
+for (const id of ["contrib-svg", "trend-svg", "kb-svg", "perkey-svg", "perfinger-svg", "lesson-trends-list"]) {
   const has = await page.$(`#${id}`);
   check(`stats: #${id} present`, !!has);
 }
 const charTableHost = await page.$("#char-table-host");
 check("stats: character table host present", !!charTableHost);
-const keyStripTiles = await page.$$eval(".key-strip__tile", (els) => els.length);
-check("stats: 26 key-strip tiles", keyStripTiles === 26, `got ${keyStripTiles}`);
+const masteryButton = await page.$('.kb-toggle__btn[data-metric="mastery"]');
+check("stats: the keyboard's mastery coloring (Keys at a glance until release 255)", !!masteryButton);
 const togglePresent = await page.$$eval(".contrib-toggle__btn", (els) => els.length);
 check("stats: year/month/week toggle exists", togglePresent === 3, `got ${togglePresent}`);
 

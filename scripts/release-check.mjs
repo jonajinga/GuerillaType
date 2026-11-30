@@ -318,7 +318,10 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
   "quarters-items",
   /* The arithmetic of Stats (release 242): the page it reads is built
      in both, with People like you only in the one with accounts. */
-  "stats-math"];
+  "stats-math",
+  /* Every chart of Stats reached by keyboard and read as text (release
+     255): the page is built in both. */
+  "stats-a11y"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

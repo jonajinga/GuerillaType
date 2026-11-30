@@ -101,7 +101,7 @@ const PAGES = [
   { title: "Achievements", url: "/stats/#achievements-grid", section: "You" },
   { title: "Errors by finger", url: "/stats/#perfinger-svg", section: "You" },
   { title: "Every character", url: "/stats/#char-table-host", section: "You" },
-  { title: "Lesson trends", url: "/stats/#lesson-trends-svg", section: "You" },
+  { title: "Lesson trends", url: "/stats/#lesson-trends", section: "You" },
   { title: "Letter pairs", url: "/stats/#bigram-chord-svg", section: "You" },
   { title: "Missed words ranking", url: "/stats/#missed-words-section", section: "You" },
   { title: "Daily activity", url: "/stats/#contribution", section: "You" },

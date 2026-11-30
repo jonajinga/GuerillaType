@@ -154,18 +154,19 @@
   "lesson-trends": "lesson-trends-in-stats",
   "keyboard-heatmap": "keyboard-heatmap-in-stats",
   "slowest-keys": "slowest-keys-in-stats",
-  "character-report": "character-report-in-stats",
+  "character-report": "keyboard-heatmap-in-stats",
   "bigram-chord": "bigram-chord-in-stats",
   "missed-words": "missed-words-in-stats",
   "personal-bests": "personal-bests-in-stats",
-  "timeline-of-records": "timeline-of-records-in-stats",
+  "timeline-of-records": "personal-bests-in-stats",
   "history": "history-in-stats",
-  "recent-runs": "recent-runs-in-stats",
+  "recent-runs": "history-in-stats",
   "games": "typing-games",
   "assists": "test-assists",
   "tags-presets-and-favorites": "tags-pins-and-favorites",
   "notifications": "your-notifications",
   "people-like-you": "people-like-you-in-stats",
-  "site-totals": "strength-in-numbers"
+  "site-totals": "strength-in-numbers",
+  "keys-at-a-glance-and-per-finger-errors": "fingers-in-stats"
  }
 }
