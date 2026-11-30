@@ -8,6 +8,7 @@ import { icon } from "../util/icons.js";
 import { mountListControls, fromHistory, whenText } from "../util/list-controls.js";
 
 const root = document.querySelector('[data-lc="lessons"]');
+let wasOpen = null;
 if (root) {
   mountListControls({
     root,
@@ -32,6 +33,20 @@ if (root) {
         if (bests[card.dataset.lesson]) card.dataset.mastered = "true"; else delete card.dataset.mastered;
       }
       return out;
+    },
+    /* The stages are folded (release 224). A search or a filter opens
+       every stage, so what matches shows; clearing it closes again the
+       stages that were closed before. */
+    onRender() {
+      const on = !!(root.querySelector("[data-lc-q]").value.trim()) || [...root.querySelectorAll("[data-lc-filter]")].some((el) => el.value);
+      const folds = [...document.querySelectorAll("[data-stage-fold]")];
+      if (on && !wasOpen) {
+        wasOpen = new Set(folds.filter((d) => d.open));
+        for (const d of folds) d.open = true;
+      } else if (!on && wasOpen) {
+        for (const d of folds) d.open = wasOpen.has(d);
+        wasOpen = null;
+      }
     },
     tally(matched) {
       const n = matched.filter((r) => r.prog && r.prog.status.includes("done")).length;
