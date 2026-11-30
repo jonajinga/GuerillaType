@@ -12,8 +12,10 @@
 
    Release 223 (plans/missions.md, M1): beside each mission and the
    campaign, its reward (in the page's markup, from the rewards table);
-   under each mission not done yet, one row to swap it for the period's
-   second mission, named there, once (engine/depot.js, withSwap). */
+   under each mission not done yet, one row, Swap mission, which opens a
+   small window (#missions-swap-confirm) naming the period's second
+   mission, with Swap and Cancel; Swap makes it, once (engine/depot.js,
+   withSwap). Cancel and Escape give focus back to the row. */
 
 import { getActive, updateActive } from "../profiles.js";
 import { missionsNow, DAY_NAMES, USUAL_MIN, GAMES } from "../engine/missions.js";
@@ -57,15 +59,22 @@ function rows(m, speed, big) {
   }).join("");
 }
 
-/* The row that swaps a mission for the period's second one, named in
-   its second line; nothing once it is swapped or done. */
+/* The row that opens the swap's window; nothing once the mission is
+   swapped or done. Its name says which mission ("Swap mission for
+   today"). */
+const FOR = { daily: "for today", weekly: "for this week", monthly: "for this month", annual: "for this year" };
+const WHOSE = { daily: "today's", weekly: "this week's", monthly: "this month's", annual: "this year's" };
+const PERIOD = { daily: "today", weekly: "this week", monthly: "this month", annual: "this year" };
+let others = {};
 function swapRow(m) {
   if (!m.canSwap || !m.other) return "";
-  return `<button type="button" class="glist__row missions-swap__row" data-swap="${m.kind}"><span class="glist__label"><span>Swap for another mission</span><span class="glist__sub">${htmlEscape(m.other)}</span></span></button>`;
+  others[m.kind] = m.other;
+  return `<button type="button" class="glist__row missions-swap__row" data-swap="${m.kind}" aria-haspopup="dialog"><span class="glist__label">Swap mission<span class="visually-hidden"> ${FOR[m.kind]}</span></span><span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></button>`;
 }
 const SWAPPED = "Swapped for the second mission.";
 
 function paint() {
+  others = {};
   const p = getActive();
   const unit = speedUnit(p);
   const speed = (w) => speedText(w, unit);
@@ -129,12 +138,38 @@ function swap(kind) {
   if (h) { h.setAttribute("tabindex", "-1"); h.focus(); }
 }
 
+/* The window: what the second mission is, that a swap is final, Swap
+   and Cancel. */
+const dlg = document.getElementById("missions-swap-confirm");
+let asked = null, swapped = false;
+function ask(kind) {
+  if (!dlg || !others[kind]) return;
+  asked = kind; swapped = false;
+  document.getElementById("missions-swap-title").textContent = `Swap ${WHOSE[kind]} mission?`;
+  document.getElementById("missions-swap-other").textContent = others[kind];
+  document.getElementById("missions-swap-text").textContent = `A swap is final for ${PERIOD[kind]}. The reward stays the same.`;
+  dlg.showModal();
+  document.getElementById("missions-swap-go").focus();
+}
+
 if (root) {
   paint();
   root.addEventListener("click", (e) => {
     const b = e.target.closest("[data-swap]");
-    if (b && root.contains(b)) swap(b.dataset.swap);
+    if (b && root.contains(b)) ask(b.dataset.swap);
   });
+  if (dlg) {
+    for (const b of dlg.querySelectorAll("[data-swap-cancel]")) b.addEventListener("click", () => dlg.close());
+    document.getElementById("missions-swap-go").addEventListener("click", () => { swapped = true; dlg.close(); });
+    dlg.addEventListener("close", () => {
+      const kind = asked;
+      asked = null;
+      if (!kind) return;
+      if (swapped) { swap(kind); return; }
+      const row = root.querySelector(`[data-swap="${kind}"]`);
+      if (row) row.focus();
+    });
+  }
   let raf = 0;
   const again = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); };
   for (const ev of ["gt:profiles-saved", "gt:synced", "storage"]) window.addEventListener(ev, again);

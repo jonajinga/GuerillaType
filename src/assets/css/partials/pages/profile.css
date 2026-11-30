@@ -204,8 +204,12 @@ html[data-age13="no"] .signin-under{display:flex}
 .missions-swap{margin-top:var(--space-3)}
 .missions-swap[hidden]{display:none}
 .missions-swap__row{width:100%;text-align:left;font:inherit;color:inherit;border:0}
-.missions-swap__row .glist__label{white-space:normal;color:var(--link)}
-.missions-swap__row .glist__sub{white-space:normal}
+.missions-swap__row .glist__label{color:var(--link)}
+/* The swap's window, as the Depot's confirm. */
+.missions-confirm__mission{margin:0;color:var(--fg-0);font-weight:var(--fw-medium)}
+.missions-confirm__text{margin:var(--space-3) 0;color:var(--fg-1)}
+.missions-confirm__actions{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.missions-confirm__actions .btn{min-height:44px}
 
 /* The field report in the Field Post (engine/field-report.js): a
    briefing, as the welcome's words are drawn. */

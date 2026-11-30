@@ -675,7 +675,7 @@ if (B && built) {
         const { getActive } = await import("/assets/js/profiles.js");
         const x = m.missionsNow(getActive());
         const head = (sel) => { const r = document.querySelector(sel).closest(".missions-head").querySelector("[data-missions-reward]"); const img = r.querySelector('svg[role="img"]'); return { n: r.textContent.trim(), name: img && img.getAttribute("aria-label"), word: /coin/i.test(r.textContent), top: Math.round(r.getBoundingClientRect().top - document.querySelector(sel).getBoundingClientRect().top) }; };
-        const swaps = [...document.querySelectorAll("[data-swap]")].map((b) => [b.dataset.swap, b.querySelector(".glist__sub").textContent]);
+        const swaps = [...document.querySelectorAll("[data-swap]")].map((b) => [b.dataset.swap, b.textContent.replace(/\s+/g, " ").trim(), b.getAttribute("aria-haspopup"), Math.round(b.getBoundingClientRect().height)]);
         return {
           want: { daily: D.REWARDS.daily, campaign: D.REWARDS.campaign, weekly: D.REWARDS.weekly, monthly: D.REWARDS.monthly, annual: D.REWARDS.annual },
           got: { daily: head("#missions-today-h"), campaign: head("#missions-campaign-h"), weekly: head("#missions-weekly-h"), monthly: head("#missions-monthly-h"), annual: head("#missions-annual-h") },
@@ -684,21 +684,54 @@ if (B && built) {
       });
       chk(Object.keys(m1.want).every((k) => m1.got[k].n === m1.want[k].toLocaleString("en-US") && m1.got[k].name === "GuerillaCoin" && !m1.got[k].word && Math.abs(m1.got[k].top) < 12),
         `Missions (${where}): beside each mission and the campaign, the coin drawing and its reward from the table, never the word`, JSON.stringify(m1.got));
-      chk(m1.swaps.length === Object.values(m1.other).filter(Boolean).length && m1.swaps.every(([k, t]) => m1.other[k] === t), "under each mission not done, Swap for another mission, naming the second one", JSON.stringify(m1.swaps));
+      const FOR = { daily: "for today", weekly: "for this week", monthly: "for this month", annual: "for this year" };
+      chk(m1.swaps.length === Object.values(m1.other).filter(Boolean).length && m1.swaps.every(([k, t, pop, h]) => m1.other[k] && t === `Swap mission ${FOR[k]}` && pop === "dialog" && h <= 60),
+        "under each mission not done, one row, Swap mission, named for its period and opening a window", JSON.stringify(m1.swaps));
       if (width === 390 && theme === "light") {
-        const done = await p.evaluate(async () => {
-          const b = document.querySelector('[data-swap="daily"]');
-          if (!b) return null;
-          const named = b.querySelector(".glist__sub").textContent;
-          b.click();
-          await new Promise((r) => setTimeout(r, 300));
+        /* The window: opened from the keyboard, it names the second
+           mission and says a swap is final; Escape and Cancel change
+           nothing and give focus back to the row; Swap swaps. */
+        const state = () => p.evaluate(async () => {
           const m = await import("/assets/js/engine/missions.js");
           const { getActive } = await import("/assets/js/profiles.js");
           const x = m.missionsNow(getActive());
-          return { named, now: m.missionText(x.daily.tasks), swapped: x.daily.swapped, row: !!document.querySelector('[data-swap="daily"]'), note: (document.querySelector('[data-missions-swap="daily"]') || { textContent: "" }).textContent.trim(), focus: document.activeElement && document.activeElement.id, kept: Object.keys((getActive().depot || {}).swaps || {}), rows: [...document.querySelectorAll('[data-missions-tasks="daily"] .missions-task__text')].length };
+          const d = document.getElementById("missions-swap-confirm");
+          const a = document.activeElement;
+          const lab = d && document.getElementById(d.getAttribute("aria-labelledby"));
+          return {
+            open: !!(d && d.open), title: lab ? lab.textContent : "", other: (document.getElementById("missions-swap-other") || {}).textContent || "",
+            text: (document.getElementById("missions-swap-text") || {}).textContent || "", describedby: d && d.getAttribute("aria-describedby"),
+            focus: a ? (a.dataset.swap ? `row:${a.dataset.swap}` : a.id || a.textContent.trim()) : "", swapped: x.daily.swapped, now: m.missionText(x.daily.tasks), want: x.daily.other,
+            kept: Object.keys((getActive().depot || {}).swaps || {}), row: !!document.querySelector('[data-swap="daily"]'),
+            note: (document.querySelector('[data-missions-swap="daily"]') || { textContent: "" }).textContent.trim(),
+            rows: document.querySelectorAll('[data-missions-tasks="daily"] .missions-task__text').length,
+          };
         });
-        chk(done && done.swapped && done.named === done.now && !done.row && /Swapped/.test(done.note) && done.focus === "missions-today-h" && done.kept.length === 1 && done.rows >= 2,
-          "Swap: today's mission becomes the one the row named, the row goes, the page says so, focus moves to Today, and the profile keeps it", JSON.stringify(done));
+        const before = await state();
+        await p.focus('[data-swap="daily"]');
+        await p.keyboard.press("Enter");
+        await p.waitForTimeout(200);
+        const opened = await state();
+        chk(opened.open && opened.title === "Swap today's mission?" && opened.other === before.want && /^A swap is final for today\. The reward stays the same\.$/.test(opened.text) && opened.focus === "missions-swap-go" && opened.describedby === "missions-swap-other missions-swap-text",
+          "Swap mission opens a window from the keyboard: named Swap today's mission?, the second mission, that a swap is final, focus on Swap", JSON.stringify(opened));
+        await p.keyboard.press("Escape");
+        await p.waitForTimeout(200);
+        const esc = await state();
+        chk(!esc.open && esc.focus === "row:daily" && !esc.swapped && esc.now === before.now && !esc.kept.length, "Escape closes it, nothing changes, and focus is back on the row", JSON.stringify(esc));
+        await p.click('[data-swap="daily"]');
+        await p.waitForTimeout(200);
+        await p.click('#missions-swap-confirm .missions-confirm__actions [data-swap-cancel]');
+        await p.waitForTimeout(200);
+        const can = await state();
+        chk(!can.open && can.focus === "row:daily" && !can.swapped && can.now === before.now && !can.kept.length, "Cancel does the same", JSON.stringify(can));
+        await p.click('[data-swap="daily"]');
+        await p.waitForTimeout(200);
+        if (SHOTS) await p.screenshot({ path: join(SHOTS, `missions-390-swap-window${API ? "" : "-no-accounts"}.png`) });
+        await p.click("#missions-swap-go");
+        await p.waitForTimeout(400);
+        const done = await state();
+        chk(!done.open && done.swapped && done.now === before.want && !done.row && done.note === "Swapped for the second mission." && done.focus === "missions-today-h" && done.kept.length === 1 && done.rows >= 2,
+          "Swap: today's mission becomes the one the window named, the row goes, the page says so, focus moves to Today, and the profile keeps it", JSON.stringify(done));
       }
       await shot(p, `missions-${width}-${theme}${API ? "" : "-no-accounts"}`);
       await ctx.close();

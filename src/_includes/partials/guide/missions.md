@@ -6,7 +6,7 @@ Until November 29, 2026, any one task completed a mission; those missions still 
 
 **Your own record.** A few tasks measure you against yourself, so they are as hard for a beginner as for a fast typist. A run at your usual speed or faster: the middle speed of your last 20 runs before the mission began, or any run while you have fewer than five. Practice your weak keys: runs of [adaptive practice](/practice/?mode=adaptive), which draws the keys that slow you down; with fewer than five runs before the mission began, any run counts, and the task says so. Last week's accuracy: runs at the middle accuracy of last week's runs or better, at most 98%; with fewer than five runs last week, 90% counts, and the task says so. A personal best: a test sets one when it is your fastest of its kind, or your first.
 
-**The swap.** Each mission has a second one, chosen by the date as the first is, so everyone has the same pair. Once for each mission, before it is done, you may swap it for the second one, under its tasks on the Missions page. The reward stays the same, and a swap cannot be undone.
+**The swap.** Each mission has a second one, chosen by the date as the first is, so everyone has the same pair. Once for each mission, before it is done, you may swap it for the second one: Swap mission, under its tasks on the Missions page, names the second mission and asks before it swaps. The reward stays the same, and a swap cannot be undone.
 
 **Rewards.** Each mission and campaign earns its coins once, shown beside it on the Missions page:
 
