@@ -740,6 +740,22 @@ try {
      the site's: the page shows only ids it knows. */
   chk(seen.pinned.length === 1 && seen.badges === 2, "the pinned achievement on the page, and both real ones as badges in All achievements; an unknown id is left out", JSON.stringify(seen));
   chk(/Keyboard layout\s*Dvorak/.test(seen.fav), "the favorite layout, by its name", seen.fav);
+  /* Release 253: the Art place on a public page. The piece up at the
+     visit hangs in its frame inside, named in the room's label; a
+     summary from an account service older than the Art place carries no
+     art, and the room draws none, with no error. */
+  const pubArt = await vp.evaluate(async () => {
+    const R = await import("/assets/js/quarters/public-room.js");
+    const A = await import("/assets/js/engine/quarters-art.js");
+    const q = { step: 3, kind: "field", places: { art: { pieces: ["alps", "twilight"], frame: "frame-gilt", every: "never" } } };
+    const clean = A.cleanArt(q.places.art), piece = A.pieceNow(clean, new Date());
+    const withArt = R.publicRoom(q, { art: { piece, href: A.pieceThumb(piece), frame: clean.frame, label: `${A.pieceLabel(piece)}, in the gilt frame` } });
+    const without = R.publicRoom({ step: 3, kind: "field", places: {} });
+    const d = document.createElement("div"); d.innerHTML = withArt.svg;
+    return { frame: (d.querySelector("[data-art-frame]") || { dataset: {} }).dataset.artFrame, piece: (d.querySelector("[data-art-piece]") || { dataset: {} }).dataset.artPiece, href: (d.querySelector("[data-art-piece]") || { getAttribute: () => "" }).getAttribute("href"), label: d.querySelector("svg").getAttribute("aria-label"), none: !/data-art-frame/.test(without.svg) };
+  });
+  chk(pubArt.frame === "frame-gilt" && pubArt.piece === "alps" && /\/assets\/img\/backgrounds\/thumbs\/alps-\d+\.webp$/.test(pubArt.href) && /On the wall: Panoramic View of the Alps, Les Dents du Midi, by Gustave Courbet, in the gilt frame\./.test(pubArt.label) && pubArt.none,
+    "the public room hangs the piece up in its frame and names it; with no art in the summary, none", JSON.stringify(pubArt));
   /* Release 234 (the owner, November 30, 2026: "let us make quarters
      larger and show outside with ability to go inside here"): the
      quarters across the column, outside first; Go inside and Go outside

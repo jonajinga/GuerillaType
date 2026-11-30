@@ -41,6 +41,8 @@ import * as Q from "../src/assets/js/engine/quarters.js";
 import * as D from "../src/assets/js/engine/depot.js";
 import { mergeDepot } from "../src/assets/js/engine/depot.js";
 import { expected } from "./quarters-art.mjs";
+import { PLACE_FROM as R_PLACE_FROM } from "../art/quarters/room.mjs";
+const QP0 = await import("../src/assets/js/engine/quarters-public.js");
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -158,6 +160,41 @@ chk(!Q.placesOf(kb, []).keyboard && Q.placesOf(kb, ["kb-test"]).keyboard === "kb
   const QPf = await import("../src/assets/js/engine/quarters-public.js");
   chk((QPf.quartersPart({ ...worn, lifetime: { sessions: 1 } }) || { places: {} }).places.flag === "flag-cc-fr" && /FLAG_PLACE \? \/\^flag-cc-\[a-z\]\{2\}\$\/\.test\(id\)/.test(readFileSync(join(ROOT, "workers/api/src/profile/routes.ts"), "utf8")),
     "the public part carries the country flag, and the account service accepts a Depot country flag there");
+}
+
+/* The Art place (release 253; the owner, November 30, 2026): the site's
+   pictures in a frame, changing on their own. Six frames, the plain wood
+   one free and everyone's, the rest at the quarters' grades; the place is
+   one object; the piece up comes from the time and the list alone. */
+{
+  const QA = await import("../src/assets/js/engine/quarters-art.js");
+  const F = Q.FRAMES;
+  chk(F.length === 6 && F.filter((f) => f.grade === "free").map((f) => f.id).join() === Q.FREE_FRAME && ["standard", "rare", "unique"].every((g) => F.some((f) => f.grade === g))
+    && F.every((f) => f.grade === "free" ? Q.priceOfKey(`q:${f.id}`) === null : Q.priceOfKey(`q:${f.id}`) === Q.PRICES[f.grade]), "six frames: the plain wood frame free, the rest Standard, Rare and Unique at the tables' prices", F.map((f) => `${f.id}:${Q.priceOfKey(`q:${f.id}`)}`).join());
+  const base = { ...r2.profile };
+  const fb1 = Q.buyFrame(base, "frame-gilt", 1000, NOW), fb2 = Q.buyFrame(fb1.profile, "frame-gilt", 600, NOW);
+  chk(Q.ownsFrame(base, Q.FREE_FRAME) && !Q.ownsFrame(base, "frame-gilt") && fb1.ok && fb2.reason === "owned" && Q.buyFrame(base, Q.FREE_FRAME, 1000, NOW).reason === "owned" && Q.buyFrame(base, "frame-oak", 10, NOW).reason === "short"
+    && Q.spentOf(fb2.profile) === Q.spentOf(base) + 400, "a frame is bought once, at its price, and the free one is everyone's already");
+  const qp3 = (await import("../src/assets/js/engine/trading-post.js")).importPlan({ bought: { "q:frame-oak": {}, "q:frame-wood": {} } });
+  chk(qp3.spent === 50, "the Trading Post's import counts a frame bought, never the free one", qp3.spent);
+  chk(Q.PLACES.some((pl) => pl.id === "art" && pl.name === "Art") && R_PLACE_FROM.art === 2, "the Art place is a place of the room, shown from the Hut");
+  const ids = QA.ART_PIECES.map((b) => b.id);
+  const set = Q.setArt(fb2.profile, { pieces: [ids[0], "nope", ids[1], ids[0]], frame: "frame-gilt", every: "hour" }, QA.isPiece);
+  const withArt = { ...fb2.profile, preferences: { quarters: set } };
+  chk(JSON.stringify(QA.myArt(withArt)) === JSON.stringify({ pieces: [ids[0], ids[1]], frame: "frame-gilt", every: "hour" }) && Q.setArt(base, { frame: "frame-gilt" }) === null, "the place keeps the site's pictures, each once, and a frame owned", JSON.stringify(set));
+  chk(JSON.stringify(Q.artOf({ preferences: { quarters: { places: { art: { pieces: ids.slice(0, 70) } } } } }).pieces) === JSON.stringify(ids.slice(0, Q.ART_MAX)) && Q.ART_MAX === 50 && Q.artOf({}).every === "day" && Q.artOf({}).frame === Q.FREE_FRAME, "at most 50 pictures; every feature starts on: the art changes each day, in the free frame, until changed");
+  const moved = { ...withArt, preferences: { quarters: Q.setPlace(withArt, t.place, t.id) } };
+  chk(JSON.stringify(moved.preferences.quarters.places.art) === JSON.stringify(set.places.art) && !("art" in Q.placesOf(withArt)) && Q.setPlace(withArt, "art", ids[0]) === null, "placing a thing elsewhere leaves the art as it was; the Art place is changed only as a whole");
+  const art3 = { pieces: ["a", "b", "c"], every: "hour" };
+  const h0 = new Date(2026, 10, 30, 9, 5), h1 = new Date(2026, 10, 30, 9, 55), h2 = new Date(2026, 10, 30, 10, 1);
+  chk(Q.artIndex(art3, h0) === Q.artIndex(art3, h1) && Q.artIndex(art3, h2) === (Q.artIndex(art3, h1) + 1) % 3 && Q.artIndex({ ...art3, every: "never" }, h2) === 0 && Q.artIndex({ pieces: [] }, h2) === -1
+    && Q.artIndex({ ...art3, every: "day" }, h0) === Q.artIndex({ ...art3, every: "day" }, new Date(2026, 10, 30, 23, 59)) && Q.artIndex({ ...art3, every: "day" }, new Date(2026, 11, 1, 0, 1)) === (Q.artIndex({ ...art3, every: "day" }, h0) + 1) % 3
+    && Q.artIndex({ ...art3, every: "visit" }, h2, h0) === Q.artIndex({ ...art3, every: "visit" }, h1, h0) && Q.artChangesIn(art3, h1) === 5 * 60000 && Q.artChangesIn({ ...art3, every: "visit" }, h1) === null,
+  "the piece up comes from the time and the list alone, so two tabs agree: by the hour, the day, the visit, and Never the first");
+  const pub = QP0.quartersPart({ ...withArt, lifetime: { sessions: 3 } });
+  chk(pub && JSON.stringify(pub.places.art) === JSON.stringify(set.places.art) && !("art" in (QP0.quartersPart({ ...base, lifetime: { sessions: 3 } }) || { places: {} }).places), "the public part carries the Art place whole, and nothing when no picture is chosen", JSON.stringify(pub && pub.places));
+  chk(/if \(pl\.id === ART_PLACE\)/.test(readFileSync(join(ROOT, "workers/api/src/profile/routes.ts"), "utf8")) && /cleanArt\(id\)/.test(readFileSync(join(ROOT, "workers/api/src/profile/routes.ts"), "utf8")), "the account service keeps only the site's pictures and frames in the Art place (its tests: workers/api/test/profile.test.ts)");
+  chk(/buyQuartersFrame/.test(dq) && !/buyQuartersFrame/.test(qpage), "frames are bought in the Depot alone, beside the things");
 }
 
 /* Q2b: your quarters on your public page (decisions 10, 11, 19, 26). */
@@ -304,7 +341,7 @@ if (B && built) {
     chk((await stepText(p)) === "Step 1 of 5: Tent", `${where}: its step under it`);
     chk(await p.locator(".quarters-outside__svg").count() === 1, `${where}: the quarters from outside`);
     const rows = await p.locator("[data-quarters-places] button").count();
-    chk(rows === 9, `${where}: the nine places of the room, the desk's Keyboard among them`, rows);
+    chk(rows === 10, `${where}: the ten places of the room, the desk's Keyboard and the Art place among them`, rows);
     chk(await p.locator("[data-quarters-outside-list] button").count() === 6 && await p.locator('.qscene [data-look="kind"]').count() === 1, `${where}: outside, the Kind, Outside, Door, Roof, Yard and Country flag rows`);
     const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     chk(over <= 0, `${where}: nothing runs off the page sideways`, over);
@@ -394,8 +431,8 @@ if (B && built) {
     const { ctx, p } = await open("/you/depot/", { width: 390 });
     await p.waitForSelector("[data-depot-quarters] .depot-sec", { timeout: 10000 }).catch(() => {});
     const heads = await p.evaluate(() => ({ group: (document.getElementById("depot-quarters-h") || {}).textContent, secs: [...document.querySelectorAll("[data-depot-quarters] .depot-sec__title")].map((h) => h.textContent), state: [...document.querySelectorAll("[data-depot-quarters] .depot-sec__state")].map((h) => h.textContent), sheet: !!document.getElementById("depot-quarters") }));
-    const places = [...Q.PLACES, ...Q.OUTSIDE].filter((pl) => Q.THINGS.some((t) => t.place === pl.id)).map((pl) => pl.name);
-    chk(heads.group === "Quarters" && JSON.stringify(heads.secs) === JSON.stringify(["Kinds", "Styles", ...places]) && !heads.sheet, "the Supply Depot sells quarters under Quarters, beside the Gear: Kinds, Styles and a section a place, with no sheet of their own", JSON.stringify(heads));
+    const sec = (list) => list.filter((pl) => Q.THINGS.some((t) => t.place === pl.id)).map((pl) => pl.name);
+    chk(heads.group === "Quarters" && JSON.stringify(heads.secs) === JSON.stringify(["Kinds", "Styles", ...sec(Q.PLACES), "Frames for art", ...sec(Q.OUTSIDE)]) && !heads.sheet, "the Supply Depot sells quarters under Quarters, beside the Gear: Kinds, Styles, a section a place, and the frames for art (release 253), with no sheet of their own", JSON.stringify(heads));
     const sold = Q.THINGS.filter((t) => t.place === "shelf").length;
     chk(heads.state[2] === `${sold} on sale`, "each section counts what is on sale in it, from the data", heads.state[2]);
     for (const sec of ["shelf", "roof"]) await p.click(`#depot-sec-q-${sec} > summary`);
@@ -576,7 +613,7 @@ if (B && built) {
     const i = await aligned(p, "[data-quarters-room]");
     const st = await p.evaluate(() => ({ hash: location.hash, out: !document.querySelector("[data-quarters-outside]").hidden, inn: !document.querySelector("[data-quarters-room]").hidden }));
     chk(st.hash === "#inside" && st.inn && !st.out, `${where}: the door takes you inside, and the address says #inside`, JSON.stringify(st));
-    chk(i.n === 9 && !i.bad.length && Q.PLACES.every((pl) => i.names.some((x) => x.startsWith(`${pl.name}: `))), `${where}: inside, a named button over each of the nine places, lined up with the drawing`, i.bad.concat(i.names).join(" | "));
+    chk(i.n === 10 && !i.bad.length && Q.PLACES.every((pl) => i.names.some((x) => x.startsWith(`${pl.name}: `))), `${where}: inside, a named button over each of the ten places, lined up with the drawing`, i.bad.concat(i.names).join(" | "));
     if (theme === "light" && width === 1440) {
       await p.locator('.qspot[data-place="desk"]').click();
       await p.waitForTimeout(250);
@@ -604,8 +641,8 @@ if (B && built) {
       await p.waitForTimeout(700);
       const order = [];
       chk(await p.evaluate(() => document.activeElement === document.querySelector("[data-quarters-room]")), "Enter on the door goes in, the focus on the room");
-      for (let k = 0; k < 10; k++) { await p.keyboard.press("Tab"); order.push(await p.evaluate(() => document.activeElement.dataset.place || (document.activeElement.matches("[data-quarters-out]") ? "out" : document.activeElement.tagName))); }
-      chk(JSON.stringify(order) === JSON.stringify(["window", "light", "wall", "shelf", "library", "desk", "keyboard", "floor", "pet", "out"]), "Tab goes through the room top to bottom, then Step outside", order.join(","));
+      for (let k = 0; k < 11; k++) { await p.keyboard.press("Tab"); order.push(await p.evaluate(() => document.activeElement.dataset.place || (document.activeElement.matches("[data-quarters-out]") ? "out" : document.activeElement.tagName))); }
+      chk(JSON.stringify(order) === JSON.stringify(["window", "art", "light", "wall", "shelf", "library", "desk", "keyboard", "floor", "pet", "out"]), "Tab goes through the room top to bottom, then Step outside", order.join(","));
       const ring = await p.evaluate(() => { const b = document.querySelector('.qspot[data-place="desk"]'); b.focus(); const cs = getComputedStyle(b); return cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) >= 2; });
       chk(ring, "a spot in focus shows a ring");
       await p.keyboard.press("Escape");
@@ -618,7 +655,7 @@ if (B && built) {
       await p.reload({ waitUntil: "load" });
       await p.waitForTimeout(300);
       const b2 = await lv();
-      chk(a.pressed === "true" && !a.scene && a.list && a.rows === 9 && JSON.stringify(a) === JSON.stringify(b2), "List view shows the same nine places as rows, and stays after a reload", JSON.stringify([a, b2]));
+      chk(a.pressed === "true" && !a.scene && a.list && a.rows === 10 && JSON.stringify(a) === JSON.stringify(b2), "List view shows the same ten places as rows, and stays after a reload", JSON.stringify([a, b2]));
       await p.locator("[data-quarters-listview]").click();
       chk((await lv()).scene, "List view off brings the scene back");
     }
@@ -711,6 +748,90 @@ if (B && built) {
       chk(s5.sky === "night" && s5.moon === nodeSky.night.moon.name && s5.moonOp > 0.9 && w.stars >= 8 && s5.all === 0 && s5.transitions === "0s" && !(await p.locator(".qsky__shoot").count()), "with reduced motion: a still frame of the night, the right moon, nothing moving, no shooting star", JSON.stringify(s5));
     }
     await ctx.close();
+  }
+  /* L. The Art place (release 253): its sheet, from its spot. The
+     pictures first, under one row: Frame (its swatch and name, opening
+     the frames as release 230's cards in a panel of the sheet, the free
+     one yours, the Depot a link away) and Change the art, starting at
+     Every day; the site's pictures as check boxes, each named in full; a
+     search; and what is chosen hangs in the room, in the frame chosen. On
+     a phone the row and the first pictures are on the first screen. At
+     the Tent the sheet says it shows from the Hut. */
+  {
+    const QA = await import("../src/assets/js/engine/quarters-art.js");
+    const { ctx, p } = await open("/you/quarters/#inside", { width: 1280, seedWith: { own: ["q:step-2", "q:frame-oak"] } });
+    await p.waitForSelector('.qspot[data-place="art"]', { state: "attached", timeout: 10000 }).catch(() => {});
+    chk(/^Art: nothing yet$/.test((await p.locator('.qspot[data-place="art"]').textContent().catch(() => "")) || "") && await p.locator("[data-quarters-room] [data-art-frame]").count() === 0, "the Art place: a named spot under your picture, empty at first");
+    await p.locator('.qspot[data-place="art"]').click();
+    await p.waitForSelector("#quarters-art[open]", { timeout: 3000 }).catch(() => {});
+    const a0 = await p.evaluate(() => {
+      const d = document.getElementById("quarters-art");
+      return {
+        lead: d.querySelector("[data-quarters-art-lead]").textContent,
+        order: [...d.querySelectorAll("[data-quarters-art-frame-open], [data-quarters-art-every], [data-quarters-art-search], [data-art-piece]")].slice(0, 4).map((e) => e.matches("[data-quarters-art-frame-open]") ? "frame" : e.matches("select") ? "every" : e.matches("[type=search]") ? "search" : "piece"),
+        row: (() => { const a = d.querySelector("[data-quarters-art-frame-open]").getBoundingClientRect(), b = d.querySelector("[data-quarters-art-every]").getBoundingClientRect(); return Math.abs(a.top - b.top) < a.height; })(),
+        btn: d.querySelector("[data-quarters-art-frame-open]").getAttribute("aria-label"), swatch: !!d.querySelector("[data-quarters-art-frame-swatch] svg path"),
+        framesHidden: d.querySelector("[data-q-frames]").hidden,
+        radios: [...d.querySelectorAll('[data-quarters-art-frames] input[type=radio]')].map((r) => `${r.value}:${r.checked}`),
+        locked: [...d.querySelectorAll("[data-quarters-art-frames] [data-q-see]")].map((b) => `${b.dataset.qSee}:${b.querySelector(".qcard__badge").textContent.trim()}`),
+        shop: (d.querySelector("[data-quarters-art-shop] a") || {}).getAttribute?.("href") || "",
+        every: [...d.querySelectorAll("[data-quarters-art-every] option")].map((o) => o.textContent), value: d.querySelector("[data-quarters-art-every]").value,
+        everyName: (d.querySelector("[data-quarters-art-every]").labels[0] || {}).textContent,
+        cards: d.querySelectorAll("[data-art-piece]").length, imgs: d.querySelectorAll(".qcard--piece img").length,
+        named: [...d.querySelectorAll(".qcard--piece")].every((c) => c.querySelector(".qcard__name").textContent.trim() && c.querySelector("input").labels[0] === c),
+        count: d.querySelector("[data-quarters-art-count]").textContent, pop: d.classList.contains("is-pop"),
+      };
+    });
+    const sold = Q.FRAMES.filter((f) => f.grade !== "free");
+    chk(JSON.stringify(a0.order) === JSON.stringify(["frame", "every", "search", "piece"]) && a0.row && a0.btn === "Frame: Plain wood frame" && a0.swatch && a0.framesHidden, "the pictures come first, under one row of Frame, with its swatch and name, and Change the art", JSON.stringify(a0));
+    await p.locator("#quarters-art [data-quarters-art-frame-open]").click();
+    await p.waitForTimeout(150);
+    const fp = await p.evaluate(() => { const d = document.getElementById("quarters-art"); return { panel: !d.querySelector("[data-q-frames]").hidden, main: !d.querySelector("[data-q-main]").hidden, focus: document.activeElement && document.activeElement.matches(".qframes__title") }; });
+    chk(fp.panel && !fp.main && fp.focus, "Frame opens the frames in the sheet, the focus on its title", JSON.stringify(fp));
+    chk(a0.lead === "" && JSON.stringify(a0.radios) === JSON.stringify(["frame-wood:true", "frame-oak:false"]) && JSON.stringify(a0.locked) === JSON.stringify(sold.filter((f) => f.id !== "frame-oak").map((f) => `${f.id}:${Q.priceOfKey(`q:${f.id}`)}`)) && a0.shop === "/you/depot/#depot-sec-q-art" && a0.pop,
+      "the Art sheet opens beside its spot; its frames: those you own as choices, the plain wood one chosen, the rest with their prices, and the Depot's frames a link away", JSON.stringify(a0));
+    await p.locator('#quarters-art label.qcard:has(input[value="frame-oak"])').click();
+    await p.waitForTimeout(150);
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(150);
+    const fb = await p.evaluate(() => { const d = document.getElementById("quarters-art"); return { open: d.open, main: !d.querySelector("[data-q-main]").hidden, focus: document.activeElement && document.activeElement.matches("[data-quarters-art-frame-open]"), name: d.querySelector("[data-quarters-art-frame-name]").textContent }; });
+    chk(fb.open && fb.main && fb.focus && fb.name === "Dark oak frame", "a frame chosen, Escape goes back to the pictures, the focus on Frame, which names it", JSON.stringify(fb));
+    chk(JSON.stringify(a0.every) === JSON.stringify(["Never", "Each visit", "Every hour", "Every day"]) && a0.value === "day" && /Change the art/.test(a0.everyName), "Change the art: Never, Each visit, Every hour and Every day, on from the start at Every day", JSON.stringify(a0));
+    chk(a0.cards === QA.ART_PIECES.length && a0.imgs === a0.cards && a0.named && /^None chosen yet/.test(a0.count), `every one of the site's ${QA.ART_PIECES.length} pictures is a card with its small picture and its name, none chosen yet`, JSON.stringify(a0));
+    const [p1, p2] = [QA.ART_PIECES[0], QA.ART_PIECES[1]];
+    await p.locator(`#quarters-art label[data-piece="${p1.id}"]`).click();
+    await p.locator(`#quarters-art label[data-piece="${p2.id}"]`).click();
+    await p.waitForTimeout(200);
+    const a1 = await p.evaluate(() => ({ frame: (document.querySelector("[data-quarters-room] [data-art-frame]") || { dataset: {} }).dataset.artFrame, pieces: [...document.querySelectorAll("[data-quarters-room] [data-art-piece]")].map((x) => x.dataset.artPiece), ring: [...document.querySelectorAll("#quarters-art .qcard--piece")].filter((c) => c.querySelector("input:checked")).every((c) => getComputedStyle(c).boxShadow !== "none" && getComputedStyle(c.querySelector(".qcard__check")).display !== "none"), count: document.querySelector("[data-quarters-art-count]").textContent, label: document.querySelector(".quarters-room__svg").getAttribute("aria-label"), note: document.getElementById("quarters-status").textContent }));
+    const up = QA.pieceNow({ pieces: [p1.id, p2.id], every: "day" }, new Date());
+    chk(a1.frame === "frame-oak" && a1.pieces.length >= 1 && a1.pieces.every((x) => [p1.id, p2.id].includes(x)) && a1.ring && /^2 chosen\. They take turns/.test(a1.count) && a1.label.includes(`On the wall: ${QA.pieceLabel(up)}, in the dark oak frame.`) && / added\. 2 pictures take turns in the frame\.$/.test(a1.note),
+      "two pictures chosen, ringed and ticked, hang in turn in the dark oak frame, and the room's name says which is up", JSON.stringify(a1));
+    await p.fill("#quarters-art [data-quarters-art-search]", "cezanne");
+    const s1 = await p.evaluate(() => [...document.querySelectorAll("#quarters-art .qcard--piece")].filter((c) => !c.hidden).map((c) => c.textContent));
+    chk(s1.length > 0 && s1.length < a0.cards && s1.every((t) => /C.zanne/.test(t)), "the search finds a painter's pictures, accents or none", s1.length);
+    await p.fill("#quarters-art [data-quarters-art-search]", "");
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(150);
+    chk(await p.evaluate(() => !document.getElementById("quarters-art").open && document.activeElement && document.activeElement.dataset.place === "art"), "Escape closes the sheet, the focus back on the Art spot");
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.locator('.qspot[data-place="art"]').click();
+    await p.waitForTimeout(400);
+    const ph = await p.evaluate(() => { const d = document.getElementById("quarters-art"), r = d.querySelector(".qart-bar").getBoundingClientRect(), c = d.querySelector(".qcard--piece").getBoundingClientRect(); return { pop: d.classList.contains("is-pop"), bar: r.bottom <= innerHeight, card: c.top < innerHeight - 40 }; });
+    chk(!ph.pop && ph.bar && ph.card, "on a phone the sheet's first screen shows the row and the first pictures", JSON.stringify(ph));
+    await p.keyboard.press("Escape");
+    await p.setViewportSize({ width: 360, height: 780 });
+    await p.locator('.qspot[data-place="art"]').click();
+    await p.waitForTimeout(300);
+    const cut = await p.evaluate(() => [...document.querySelectorAll("#quarters-art .qcard__name, #quarters-art .qcard__by, #quarters-art .qart-every__label, #quarters-art .qart-frame-btn__name")].filter((l) => { const cs = getComputedStyle(l); return cs.textOverflow === "ellipsis" || l.scrollWidth > l.clientWidth + 1; }).map((l) => l.textContent).slice(0, 5));
+    chk(!cut.length, "at 360 px every picture's name and painter in the Art sheet wraps, never cut", cut.join(" | "));
+    await p.keyboard.press("Escape");
+    await ctx.close();
+    const t2 = await open("/you/quarters/#inside", { width: 390 });
+    await t2.p.waitForSelector('.qspot[data-place="art"]', { state: "attached", timeout: 10000 }).catch(() => {});
+    await t2.p.locator('.qspot[data-place="art"]').click();
+    await t2.p.waitForTimeout(250);
+    chk((await t2.p.locator("#quarters-art [data-quarters-art-lead]").textContent()) === "The Tent has no wall for art yet: what you choose shows from the Hut.", "at the Tent the Art sheet says the art shows from the Hut");
+    await t2.ctx.close();
   }
   chk(!errors.length, "no page or console errors", errors.slice(0, 5).join(" | "));
   await browser.close();

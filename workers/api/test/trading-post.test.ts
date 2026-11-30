@@ -113,6 +113,9 @@ describe("the one import", () => {
     expect(w.coins).toBe(200);
     expect(w.quarters.map((q: any) => q.key).sort()).toEqual(["q:kind-tree", "q:shelf-brass", "q:step-2", "q:style-treehut"]);
     expect(await coins(a)).toBe(200);
+    // A frame for the Art place (release 253): Standard, 50; the plain wood frame is everyone's, never sold.
+    expect((await buyQ("q:frame-wood")).status).toBe(409);
+    expect((await (await buyQ("q:frame-oak")).json<any>()).coins).toBe(150);
     // Not started: nothing is sold.
     expect((await call("POST", "/trade/quarters", (await signIn()).h, { key: "q:kind-tree" })).status).toBe(409);
   });

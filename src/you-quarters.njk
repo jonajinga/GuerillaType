@@ -64,7 +64,7 @@
     <section class="glist__group" aria-labelledby="quarters-places-h">
       <h2 class="glist__title" id="quarters-places-h">In the room</h2>
       <ul class="glist__rows" data-quarters-places></ul>
-      <p class="glist__footnote">Each place holds one thing. Choose from what you own, or buy more in the Supply Depot.</p>
+      <p class="glist__footnote">Each place but Art holds one thing. Choose from what you own, or buy more in the Supply Depot.</p>
     </section>
 
     <section class="glist__group" aria-labelledby="quarters-outside-h" data-quarters-outside-rows hidden>
@@ -146,17 +146,58 @@
       <div class="qdetail" data-q-detail hidden></div>
     </div>
   </dialog>
+  {#- The Art place (release 253): the pictures first, under one row of
+      the Frame (which opens the frames) and Change the art; each picture
+      a check box. Filled by
+      pages/quarters-page.js (paintArt). -#}
+  <dialog class="sheet dialog quarters-sheet qsheet qsheet--art" id="quarters-art" aria-labelledby="quarters-art-title">
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head dialog__head">
+      <h2 class="sheet__title dialog__title" id="quarters-art-title" tabindex="-1">Art</h2>
+      <button type="button" class="sheet__close dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="sheet__body">
+      <div class="qsheet__main" data-q-main>
+        <p class="qsheet__lead" data-quarters-art-lead></p>
+        <div class="qart-bar">
+          <button type="button" class="qart-frame-btn" data-quarters-art-frame-open aria-haspopup="true"><span class="qart-frame-btn__swatch qart" data-quarters-art-frame-swatch aria-hidden="true"></span><span class="qart-frame-btn__words"><span class="qart-frame-btn__label">Frame</span><span class="qart-frame-btn__name" data-quarters-art-frame-name>Plain wood frame</span></span>{% inlineSvg "chevron-right" %}</button>
+          <label class="qart-every"><span class="qart-every__label">Change the art</span><select class="qart-every__select" data-quarters-art-every></select></label>
+        </div>
+        <fieldset class="quarters-sheet__set">
+          <legend class="visually-hidden">Pictures</legend>
+          <p class="qart-count" data-quarters-art-count></p>
+          <label class="qart-search"><span class="visually-hidden">Search the pictures</span><input type="search" class="qart-search__input" placeholder="Search by title or painter" autocomplete="off" data-quarters-art-search></label>
+          <p class="qart-none" data-quarters-art-none hidden>No picture matches that search.</p>
+          <div class="qart-gallery" data-quarters-art-gallery></div>
+        </fieldset>
+        <p class="qsheet__note" data-quarters-art-note role="status"></p>
+      </div>
+      {#- The frames, from the Frame button: release 230's cards, the
+          Depot's frames a link away. -#}
+      <div class="qframes" data-q-frames hidden>
+        <button type="button" class="btn btn--small qdetail__back" data-q-frames-back>{% inlineSvg "chevron-left" %}<span>Back</span></button>
+        <h3 class="qframes__title" tabindex="-1">Frame</h3>
+        <fieldset class="quarters-sheet__set">
+          <legend class="visually-hidden">Frame</legend>
+          <div class="qgrid" data-quarters-art-frames></div>
+        </fieldset>
+        <div class="qsheet__foot" data-quarters-art-shop></div>
+      </div>
+      <div class="qdetail" data-q-detail hidden></div>
+    </div>
+  </dialog>
   <template id="quarters-marks"><span data-mark="coin">{{ depotArt.coin(16) | safe }}</span></template>
   {%- set quartersHelp = [
     ["Your quarters", "A place of your own that grows in five steps. It is a picture, not a game: nothing in it changes how the site works."],
     ["The steps", "The Tent is yours from your first run. Each step after it takes GuerillaCoin and practice together, as its scaffolding shows. The guide lists them all."],
     ["Never lost", "Days and hours count different days, not a streak, so a missed day never takes a step away. Coins are spent once, when you build."],
     ["Spots", "Hide spots, under the picture, takes away the dots over its places. Each place still opens when you press it."],
-    ["Things", "The Supply Depot sells things for each place: Standard 50 coins, Rare 150, Unique 400. Each place holds one thing, and the desk's Keyboard holds a keyboard you own. The pet sleeps and never needs feeding."],
+    ["Things", "The Supply Depot sells things for each place: Standard 50 coins, Rare 150, Unique 400. Each place but Art holds one thing, and the desk's Keyboard holds a keyboard you own. The pet sleeps and never needs feeding."],
     ["Kinds", "Twelve more kinds, from a treehouse village to a castle keep, sold in the Supply Depot at 150 or 400 coins. Each step of the field quarters has styles of its own. The Airship and the Submarine are earned, never sold. Changing kind keeps every step."],
     ["The trophy shelf", "Your achievements stand on it, as many as your step holds: 1, 3, 4, 6 or 8."],
     ["The desk lamp", "It is lit on a day you typed, and dark on a day you did not."],
-    ["Country flag", "The country flag you wear in your picture flies on a pole beside your quarters, free. Choose Nothing to take it down."]
+    ["Country flag", "The country flag you wear in your picture flies on a pole beside your quarters, free. Choose Nothing to take it down."],
+    ["Art", "From the Hut, the place under your picture holds art: the site's pictures you choose, in a frame, changing as often as you say."]
   ] %}
   {%- if site.accounts.enabled %}{% set quartersHelp = quartersHelp.concat([["Your devices", "Signed in, your quarters reach your other devices with your profile."]]) %}{% else %}{% set quartersHelp = quartersHelp.concat([["Kept here", "Your quarters stay in this browser, with your profile."]]) %}{% endif %}
   {{ you.help("quarters-help", "How quarters work", quartersHelp, "quarters-about", "guerillacoin") }}

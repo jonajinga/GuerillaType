@@ -1126,6 +1126,30 @@ test("248 quarters: the style of each step is its own; a kind is settled on its 
   for (const d of [a, b]) { eq(d.p.preferences.quarters.style, { 2: "style-a", 3: "style-b" }, d.id); assert.equal(d.p.preferences.quarters.kind, "sub", d.id); }
 });
 
+test("253 quarters: the Art place is one place value, settled whole, beside the other places", () => {
+  const a = device("devA"), b = device("devB");
+  const artA = { pieces: ["alps", "twilight"], frame: "frame-gilt", every: "hour" };
+  const artB = { pieces: ["campagna"], frame: "frame-wood", every: "visit" };
+  // A hangs two pictures in the gilt frame; B, later, one in the plain frame and lays a rug.
+  Object.assign(a.p, Qprefs({ places: { art: artA, desk: "desk-mug" } },
+    { quarters: at(3), "quarters.places": at(3), "quarters.places.art": at(3), "quarters.places.desk": at(2) }));
+  Object.assign(b.p, Qprefs({ places: { art: artB, floor: "floor-mat" } },
+    { quarters: at(6), "quarters.places": at(6), "quarters.places.art": at(6), "quarters.places.floor": at(6) }));
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  // The later Art place wins whole: its pieces, frame and choice together, never a mix.
+  for (const d of [a, b]) eq(d.p.preferences.quarters.places, { art: artB, desk: "desk-mug", floor: "floor-mat" }, d.id);
+  eq(comparable(a.p).preferencesAt, comparable(b.p).preferencesAt, "and the two agree on every time");
+});
+
+test("253 quarters: a later change of the art travels; an earlier one does not win", () => {
+  const a = device("devA"), b = device("devB");
+  const old = { pieces: ["alps"], frame: "frame-wood", every: "day" }, late = { pieces: ["alps", "twilight"], frame: "frame-wood", every: "never" };
+  Object.assign(a.p, Qprefs({ places: { art: late } }, { quarters: at(9), "quarters.places": at(9), "quarters.places.art": at(9) }));
+  Object.assign(b.p, Qprefs({ places: { art: old, wall: "wall-map" } }, { quarters: at(4), "quarters.places": at(4), "quarters.places.art": at(4), "quarters.places.wall": at(4) }));
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  for (const d of [a, b]) eq(d.p.preferences.quarters.places, { art: late, wall: "wall-map" }, d.id);
+});
+
 test("248 a map taken whole keeps its parts' times", () => {
   const r = lwwFields({}, { autoAdvance: { book: true } }, {}, { autoAdvance: at(3), "autoAdvance.book": at(3) });
   assert.equal(r.ts["autoAdvance.book"], at(3));

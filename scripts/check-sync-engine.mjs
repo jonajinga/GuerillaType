@@ -655,6 +655,22 @@ try {
       chk(Q.styleOf(all(phone)[0], 2) && Q.styleOf(all(phone)[0], 2).id === st.id && same({ ...placesOn(phone), roof: "roof-birdhouse" }), "a style chosen on the desktop reaches the phone with every place as it was", JSON.stringify(all(phone)[0].preferences.quarters));
     }
 
+    // The Art place (release 253): hung on the desktop while the phone,
+    // apart, clears the yard; both reach both, and the art stays whole.
+    {
+      use(desk); engine.startSync({ id: "ko", handle: "Hko" });
+      const art = { pieces: ["alps", "twilight"], frame: "frame-wood", every: "hour" };
+      const nx = Q.setArt(profiles.getActive(), art);
+      profiles.updateActive((q) => { q.preferences = { ...(q.preferences || {}), quarters: nx }; return q; });
+      await later();
+      place(phone, "pet", null);
+      await sync(desk); await sync(phone); await sync(desk);
+      const artOn = (b) => JSON.stringify(Q.artOf(all(b)[0]));
+      chk(artOn(phone) === JSON.stringify(art) && artOn(desk) === JSON.stringify(art) && !placesOn(desk).pet && !placesOn(phone).pet && placesOn(phone).desk === "desk-mug",
+        "the art hung on the desktop reaches the phone whole, and the pet's bed cleared on the phone comes down on both", artOn(phone));
+      place(phone, "pet", "pet-parrot"); await sync(phone); await sync(desk);
+    }
+
     // The phone opens a page a minute after its last look: it looks again.
     use(phone); await sync(phone);
     typeRun(desk); await sync(desk);

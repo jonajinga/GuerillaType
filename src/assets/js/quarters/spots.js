@@ -13,6 +13,7 @@
    with it. Each spot is { id, cx, cy, w, h }: a center and a size. */
 
 import { DESK } from "./art/room.js";
+import { ART_SPOT } from "./art/frames.js";
 import { ITEMS } from "./art/items.js";
 import { W as OW, H as OH, GY, countryFlagAt, FLAG_POLE } from "./art/kinds.js";
 
@@ -21,8 +22,9 @@ export const OUTSIDE = { w: OW, h: OH };
 
 const box = (x, y, w, h) => ({ cx: x + w / 2, cy: y + h / 2, w, h });
 
-/* The nine places in the order they are read: the top of the room left
-   to right, then the desk, then the floor. */
+/* The ten places in the order they are read: the top of the room left
+   to right (the Art place under the picture, beside the window), then
+   the desk, then the floor. */
 export function roomSpots(step, places = {}) {
   const n = Math.max(1, step || 1);
   const at = {};
@@ -34,7 +36,11 @@ export function roomSpots(step, places = {}) {
     at.library = box(200, 136, 28, 20);    // the stack of books
     at.desk = box(198, 162, 58, 26);       // the crate
     at.keyboard = box(266, 160, 32, 28);   // beside the crate
+    at.art = box(108, 104, 40, 34);        // the tent's left wall, under the window's spot
   } else {
+    /* the Art place (release 253): its frame under your picture */
+    const a = ART_SPOT[n] || ART_SPOT[2];
+    at.art = box(a.x, a.y, a.w, a.h);
     at.window = box(24, 34, 92, 100);
     at.wall = box(191, 10, 46, 46);
     at.light = box(247, 0, 50, 46);
@@ -57,7 +63,7 @@ export function roomSpots(step, places = {}) {
   if (lt && (lt.anchor === "desk" || lt.anchor === "floor")) at.light = n === 1 ? box(161, 158, 30, 28) : places.window ? box(127, 172, 30, 30) : box(85, 94, 30, 30);
   at.floor = box(10, 186, 60, 52);
   at.pet = box(292, 202, 52, 44);
-  return ["window", "light", "wall", "shelf", "library", "desk", "keyboard", "floor", "pet"].map((id) => ({ id, ...at[id] }));
+  return ["window", "art", "light", "wall", "shelf", "library", "desk", "keyboard", "floor", "pet"].map((id) => ({ id, ...at[id] }));
 }
 
 /* The outside: the way in (a door, a flap, a hatch), the Door, Roof,

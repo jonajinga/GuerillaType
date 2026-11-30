@@ -202,7 +202,20 @@ async function paintQuarters(s, data, sh) {
   const { publicRoom, publicOutside } = await import("../quarters/public-room.js");
   /* Drawn at the column's width (the part itself is still hidden here). */
   const w = Math.round(sec.parentElement.getBoundingClientRect().width) || 320;
-  const room = publicRoom(q, { achievements: num(s.achievements, 0, 10000) ?? 0, pic: data.pic || "", handle: data.handle, w: Math.max(320, w) });
+  /* The Art place (release 253): the piece up at this visit, in its
+     frame. The pictures' list loads only when the part has art, and an
+     account service older than the Art place sends none: no painting. */
+  let art = null;
+  const raw = q.places && typeof q.places === "object" ? q.places.art : null;
+  if (raw && typeof raw === "object" && Array.isArray(raw.pieces) && raw.pieces.length) {
+    try {
+      const A = await import("../engine/quarters-art.js");
+      const { frameById } = await import("../engine/quarters.js");
+      const clean = A.cleanArt(raw), piece = A.pieceNow(clean, new Date());
+      if (piece) art = { piece, href: A.pieceThumb(piece), frame: clean.frame, label: `${A.pieceLabel(piece)}, in the ${frameById(clean.frame).name.replace(/^./, (c) => c.toLowerCase())}` };
+    } catch { art = null; }
+  }
+  const room = publicRoom(q, { achievements: num(s.achievements, 0, 10000) ?? 0, pic: data.pic || "", handle: data.handle, w: Math.max(320, w), art });
   if (!room) return;
   $("u-quarters-art").innerHTML = room.svg;
   /* Outside first (release 234), with the door to press; Go inside and

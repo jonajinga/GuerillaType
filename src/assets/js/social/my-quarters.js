@@ -9,7 +9,7 @@
    (profiles.js KEEP_ON_RESET). */
 
 import { getActive, updateActive } from "../profiles.js";
-import { build, buyThing, setPlace, buyLook, setKind, setStyle } from "../engine/quarters.js";
+import { build, buyThing, setPlace, buyLook, setKind, setStyle, buyFrame, setArt } from "../engine/quarters.js";
 import { myLedger } from "./my-outfit.js";
 import { ownedIds, itemById, countryWorn } from "../engine/depot.js";
 
@@ -88,3 +88,22 @@ const savePrefsQ = (next) => {
 };
 export const chooseKind = (id) => { const p = getActive(); return !!p && savePrefsQ(setKind(p, id)); };
 export const chooseStyle = (step, id) => { const p = getActive(); return !!p && savePrefsQ(setStyle(p, step, id)); };
+
+/* The Art place (release 253): buy a frame ({ ok, reason, balance,
+   price }, asking twice buys once), or change the pieces, the frame or
+   how often the art changes (`isPiece` from engine/quarters-art.js, so
+   only the site's pictures are kept). */
+export function buyQuartersFrame(id, now = new Date()) {
+  const balance = balanceNow();
+  let out = { ok: false, reason: "unknown" };
+  const saved = updateActive((p) => {
+    const r = buyFrame(p, id, balance, now);
+    out = r;
+    if (r.ok && r.reason !== "owned") p.depot = r.profile.depot;
+    return p;
+  });
+  if (!saved && out.ok && out.reason !== "owned") return { ok: false, reason: "not-saved" };
+  if (out.ok) announce();
+  return { ok: out.ok, reason: out.reason, balance: out.balance, price: out.price };
+}
+export const chooseArt = (patch, isPiece = null) => { const p = getActive(); return !!p && savePrefsQ(setArt(p, patch, isPiece)); };

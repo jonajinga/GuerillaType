@@ -3,7 +3,7 @@
 // owner on November 28, 2026; plans/quarters.md).
 //
 //   src/assets/js/quarters/art/*.js       the drawing code itself
-//                                         (art/quarters kit, items, room,
+//                                         (art/quarters kit, items, frames, room,
 //                                         kinds, keycap, and their
 //                                         tokens), comments taken out, so
 //                                         the browser draws any room at
@@ -56,7 +56,8 @@ const SOURCES = [
   ["quarters/keycap.mjs", "keycap.js", []],
   ["quarters/kit.mjs", "kit.js", [["../vector-best/tokens.mjs", "./vb-tokens.js"], ["../../lib/og/picture.js", "../../og/picture.js"], ["../tokens.mjs", "./art-tokens.js"]]],
   ["quarters/items.mjs", "items.js", [["./kit.mjs", "./kit.js"], ["./keycap.mjs", "./keycap.js"]]],
-  ["quarters/room.mjs", "room.js", [["./kit.mjs", "./kit.js"], ["./items.mjs", "./items.js"]]],
+  ["quarters/frames.mjs", "frames.js", [["./kit.mjs", "./kit.js"]]],
+  ["quarters/room.mjs", "room.js", [["./kit.mjs", "./kit.js"], ["./items.mjs", "./items.js"], ["./frames.mjs", "./frames.js"]]],
   ["quarters/kinds.mjs", "kinds.js", [["./kit.mjs", "./kit.js"], ["./items.mjs", "./items.js"], ["../../lib/og/flags.js", "../../og/flags.js"]]],
 ];
 
@@ -110,6 +111,10 @@ export async function catalogFile() {
   const K = await import(join(ART, "quarters/kinds.mjs"));
   const kinds = K.KINDS.map((k) => ({ id: k.id, name: k.name, grade: k.grade === "free" ? "free" : k.grade, steps: k.steps, ...(EARN[k.id] ? { earn: EARN[k.id] } : {}) }));
   const styles = K.STYLES.map((s) => ({ id: s.id, name: s.name, step: s.step, grade: s.grade, ...(EARN[s.id] ? { earn: EARN[s.id] } : {}) }));
+  /* The Art place's frames (release 253): the plain wood frame free and
+     everyone's, the rest sold at the quarters' grades. */
+  const F = await import(join(ART, "quarters/frames.mjs"));
+  const frames = F.FRAMES.map((f) => ({ id: f.id, name: f.name, grade: f.grade }));
   const rows = I.ITEMS.filter((it) => it.id !== "desk-lamp" && !WAITS.has(it.id) && Q1_PLACES.includes(it.place) && !it.season && ["standard", "rare", "unique"].includes(it.grade))
     .map((it) => ({ id: it.id, name: it.name.replace(/^Rug, (\w)/, (m, c) => `Rug, ${c}`), place: it.place, grade: it.grade, ...(it.motion ? { motion: it.motion } : {}) }));
   return `/* The quarters things on sale (plans/quarters.md; quarters boards 1 and 2,
@@ -124,6 +129,11 @@ export const KINDS = Object.freeze(${list(kinds)}.map((t) => Object.freeze(t)));
 /* The styles of the field quarters' steps (decisions 57 and 58): only
    the outside of their step. */
 export const STYLES = Object.freeze(${list(styles)}.map((t) => Object.freeze(t)));
+/* The frames of the Art place (release 253): the plain wood frame is
+   everyone's; the rest are sold at the quarters' grades. Drawn by
+   assets/js/quarters/art/frames.js, found by the same id. */
+export const FRAMES = Object.freeze(${list(frames)}.map((t) => Object.freeze(t)));
+export const FREE_FRAME = ${JSON.stringify(F.FREE_FRAME)};
 `;
 }
 
