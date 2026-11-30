@@ -20,8 +20,9 @@ import { localDayIso } from "../util/format.js";
 import { graphsFromZero, wholeAccuracy, hasConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
 import { currentStreak } from "../engine/public-summary.js";
 import { $, htmlEscape, toast } from "../util/dom.js";
-import { accuracySummary, totalsOf, fmtPct, fmtShare, fmtRate, timeText } from "../stats/accuracy-view.js";
-import { speedUnit, speedValue, speedText, inUnit, fillUnitLabels } from "../util/speed-unit.js";
+import { accuracySummary, totalsOf, fmtPct, fmtShare, fmtRate, timeText, MIN_FIX_ERRORS } from "../stats/accuracy-view.js";
+import { speedUnit, speedValue, speedText, inUnit, fillUnitLabels, preciseText } from "../util/speed-unit.js";
+import { slowScore, usualRatio } from "../engine/slow-words.js";
 import { confirmModal } from "../util/modal.js";
 import { partFailed } from "../stats/part-error.js";
 /* A past run, turned back into the link the results card would have
@@ -79,7 +80,6 @@ const PARTS = {
   "../stats/viz-sessions-d3.js": ["renderSessionsD3", "runLength"],
   "../stats/history.js": ["mountHistory", "applyPresetChange", "buildRows"],
   "../stats/viz-lesson-trends.js": ["renderLessonTrends"],
-  "../stats/viz-bigram-chord-d3.js": ["renderBigramChordD3"],
   "../stats/viz-key-strip.js": ["renderKeyStrip"],
   "../stats/key-numbers.js": ["keyNumbers", "letterKeys", "keyName", "keyCapHtml"],
   "../stats/mode-names.js": ["modeName"],
@@ -90,6 +90,12 @@ const PARTS = {
   "../stats/endurance-view.js": ["mountEndurance"],
   "../stats/training-view.js": ["mountTraining"],
   "../stats/mission-log-view.js": ["paintMissionLog"],
+  /* Release 256: measured speed, the slowest pairs, key hesitation and
+     the keys typed instead. */
+  "../stats/measured-view.js": ["measuredReadings", "measuredSeries", "trendOf", "trendLine"],
+  "../stats/slow-pairs.js": ["slowPairs", "pairTriples"],
+  "../stats/key-hesitation.js": ["hesitationText"],
+  "../engine/typed-instead.js": ["typedFor", "typedText"],
 };
 const loaded = new Map();
 const tries = new Map();
@@ -132,7 +138,6 @@ const mountHistory = lazy("../stats/history.js", "mountHistory");
 const applyPresetChange = lazy("../stats/history.js", "applyPresetChange");
 const buildRows = lazy("../stats/history.js", "buildRows");
 const renderLessonTrends = lazy("../stats/viz-lesson-trends.js", "renderLessonTrends");
-const renderBigramChordD3 = lazy("../stats/viz-bigram-chord-d3.js", "renderBigramChordD3");
 const renderKeyStrip = lazy("../stats/viz-key-strip.js", "renderKeyStrip");
 const keyNumbers = lazy("../stats/key-numbers.js", "keyNumbers");
 const letterKeys = lazy("../stats/key-numbers.js", "letterKeys");
@@ -146,6 +151,15 @@ const mountWorks = lazy("../stats/works-view.js", "mountWorks");
 const mountEndurance = lazy("../stats/endurance-view.js", "mountEndurance");
 const mountTraining = lazy("../stats/training-view.js", "mountTraining");
 const paintMissionLog = lazy("../stats/mission-log-view.js", "paintMissionLog");
+const measuredReadings = lazy("../stats/measured-view.js", "measuredReadings");
+const measuredSeries = lazy("../stats/measured-view.js", "measuredSeries");
+const trendOf = lazy("../stats/measured-view.js", "trendOf");
+const trendLine = lazy("../stats/measured-view.js", "trendLine");
+const slowPairs = lazy("../stats/slow-pairs.js", "slowPairs");
+const pairTriples = lazy("../stats/slow-pairs.js", "pairTriples");
+const hesitationText = lazy("../stats/key-hesitation.js", "hesitationText");
+const typedFor = lazy("../engine/typed-instead.js", "typedFor");
+const typedText = lazy("../engine/typed-instead.js", "typedText");
 
 /* Draw one part of the page; if it throws (its code did not arrive, or
    it met data it did not expect), a short line in its own section says
@@ -190,6 +204,10 @@ function paintAccuracy(a, unit) {
   set("errorsSub", a.errorsAll == null ? "" : `${fmtRate(a.errorsAll)} over all runs kept.`);
   set("fast", fmtPct(a.fast));
   set("fastSub", a.fast == null ? "Needs six runs." : `On faster runs. ${fmtPct(a.slow)} on slower ones.`);
+  /* Mistakes fixed against left in (release 256). */
+  const f = a.fixed;
+  set("fixed", f ? fmtShare(f.share) : "None yet");
+  set("fixedSub", f ? `${f.fixed.toLocaleString("en-US")} fixed, ${f.left.toLocaleString("en-US")} left in.` : `Needs ${MIN_FIX_ERRORS} mistakes.`);
 }
 /* This month against last month, and the summary in words when Settings
    asks for it (stats/now-view.js). */
@@ -226,7 +244,40 @@ function paintNow(p, UNIT) {
   }
 }
 
-/* Speed in Progress: by run (the last runs, stats/viz-trend-d3.js), or
+/* Speed in Progress (release 256): your measured speed, the default once
+   there is a reading, or All runs (stats/measured-view.js). Measured is
+   a line of each day's reading, averaged over a week either side, in a
+   band of one standard error, with one sentence on the trend; the same
+   as a table. */
+let speedKind = null;
+function paintSpeed(p, UNIT) {
+  const reading = measuredReadings(p);
+  if (speedKind == null) speedKind = reading.points.length ? "measured" : "runs";
+  /* Before the first reading there is one choice, so no switch. */
+  const kindBox = document.getElementById("speed-kind");
+  if (kindBox) kindBox.hidden = !reading.points.length;
+  document.querySelectorAll("#speed-kind [data-kind]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kind === speedKind)));
+  const mBox = document.getElementById("speed-measured"), rBox = document.getElementById("speed-runs");
+  if (mBox) mBox.hidden = speedKind !== "measured";
+  if (rBox) rBox.hidden = speedKind === "measured";
+  if (speedKind !== "measured") return paintProgress(p, UNIT);
+  const svg = document.getElementById("measured-svg"), rows = document.getElementById("measured-rows");
+  const line = document.getElementById("measured-line"), note = document.getElementById("speed-note");
+  if (!svg || !rows) return;
+  const series = measuredSeries(reading.points);
+  const short = (k) => { const [yy, mm, dd] = k.split("-").map(Number); return new Date(yy, mm - 1, dd).toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
+  const spv = (w) => (w == null ? null : speedValue(w, UNIT));
+  lineChart(svg, series.map((d) => ({ v: spv(d.v), lo: spv(d.lo), hi: spv(d.hi), label: short(d.key) })), { fromZero: graphsFromZero(p.preferences), band: true, empty: "Your measured speed shows after a few runs of 30 seconds or more." });
+  const days = series.filter((d) => d.w != null);
+  if (note) note.textContent = series.length ? `Last ${series.length === 1 ? "day" : `${series.length} days`}` : "";
+  rows.innerHTML = days.slice().reverse().map((d) => `<tr><td>${htmlEscape(periodLabel(d.key, "day"))}</td><td>${htmlEscape(speedText(d.w, UNIT))}</td></tr>`).join("");
+  const track = reading.track && p.skill && p.skill.tracks && p.skill.tracks[reading.track];
+  const cur = track && track.cur;
+  const text = cur ? trendLine(trendOf(reading.points), cur.w, cur.l, { rise: (x) => preciseText(x, UNIT) }) : "";
+  if (line) { line.textContent = text; line.hidden = !text; }
+}
+
+/* All runs: by run (the last runs, stats/viz-trend-d3.js), or
    the average of each day, week or month (stats/now-view.js) as a line
    with a ring where a test set a new best, and the same as a table. The
    choice is this report's own (plans/quiet.md, T5). */
@@ -353,9 +404,15 @@ paintTotals(totalsOf(lt));
 paintYear(profile);
 part("#mission-log-tiles", () => paintMissionLog(profile));
 paintNow(profile, UNIT);
-part("#progress-svg", () => paintProgress(profile, UNIT));
+part("#progress-svg", () => paintSpeed(profile, UNIT));
 paintRecords(profile, UNIT);
 document.querySelectorAll("#speed-by [data-unit]").forEach((b) => b.addEventListener("click", () => { progressUnit = b.dataset.unit; part("#progress-svg", () => paintProgress(getActive(), UNIT)); }, { signal }));
+document.querySelectorAll("#speed-kind [data-kind]").forEach((b) => b.addEventListener("click", () => {
+  speedKind = b.dataset.kind;
+  part("#progress-svg", () => paintSpeed(getActive(), UNIT));
+  /* By run, drawn again once its box shows, at its width. */
+  if (speedKind === "runs" && progressUnit === "run") part("#trend-svg", paintTrend);
+}, { signal }));
 /* The streak as of today: lifetime.streakDays is only rewritten when a
    run is saved, so a streak that ended a week ago would still show. */
 {
@@ -615,7 +672,21 @@ function paintKbDetail() {
   if (on) on.classList.add("kb__key--on");
   kbDetail.innerHTML = `<kbd class="key-cap key-cap--big">${htmlEscape(kbKey === " " ? "space" : kbKey)}</kbd>
     <dl class="kb-detail__figs"><div><dt>Speed</dt><dd>${htmlEscape(keySpeed(k))}</dd></div><div><dt>Errors</dt><dd>${(k.errorRate * 100).toFixed(1)}%</dd></div><div><dt>Presses</dt><dd>${k.n.toLocaleString("en-US")}</dd></div></dl>`
-    + (k.cases ? `<p class="kb-detail__split">${[[kbKey, k.cases.lower], [`${kbKey.toUpperCase()} with Shift`, k.cases.upper]].map(([label, c]) => `${htmlEscape(label)}: ${htmlEscape(keySpeed(c))}, ${(c ? c.n : 0).toLocaleString("en-US")} ${c && c.n === 1 ? "press" : "presses"}`).join("<br>")}</p>` : "");
+    + (k.cases ? `<p class="kb-detail__split">${[[kbKey, k.cases.lower], [`${kbKey.toUpperCase()} with Shift`, k.cases.upper]].map(([label, c]) => `${htmlEscape(label)}: ${htmlEscape(keySpeed(c))}, ${(c ? c.n : 0).toLocaleString("en-US")} ${c && c.n === 1 ? "press" : "presses"}`).join("<br>")}</p>` : "")
+    + keyMoreHtml(kbKey, k);
+}
+/* Two lines more for a key (release 256): how it holds you up (stats/
+   key-hesitation.js) and what you type in its place (engine/
+   typed-instead.js), each only once there is enough of it. */
+function keyMoreHtml(ch, k) {
+  const out = [];
+  const hes = k && k.hist ? hesitationText(k.hist) : "";
+  if (hes) out.push(`<p class="kb-detail__more" data-key-hesitation>${htmlEscape(hes.charAt(0).toUpperCase() + hes.slice(1))}.</p>`);
+  const up = ch && ch.toUpperCase() !== ch && Array.from(ch.toUpperCase()).length === 1 ? ch.toUpperCase() : null;
+  /* A letter key is both its cases, as the heatmap draws it. */
+  const t = typedFor(profile.typedInstead, ch, { also: up });
+  if (t.rows.length) out.push(`<p class="kb-detail__more" data-key-typed>Typed instead: ${htmlEscape(typedText(t.rows))}.</p>`);
+  return out.join("");
 }
 function paintKb() {
   renderKeyboard(kbSvg, boardStats(), { layout: profile.settings.layout, metric: kbMetric, layer: kbLayer });
@@ -712,8 +783,10 @@ part("#perfinger-svg", () => {
 part("#char-table-host", async () => {
   const host = document.getElementById("char-table-host");
   if (!host) return;
-  const ok = await renderCharacterTableD3(host, keyStats());
-  if (!ok) renderCharacterTable(host, keyStats());
+  /* Each row's keys typed instead (release 256), as words. */
+  const typed = (ch) => typedText(typedFor(profile.typedInstead, ch).rows);
+  const ok = await renderCharacterTableD3(host, keyStats(), { typed });
+  if (!ok) renderCharacterTable(host, keyStats(), { typed });
 });
 part("#lesson-trends-svg", async () => {
   // Titles for any custom text pinned as a lesson, so its panel reads
@@ -736,17 +809,37 @@ part("#lesson-trends-svg", async () => {
   renderLessonTrends(svg, profile.lessonResults || [], { labels, numbers, fromZero });
 });
 
-// Bigram chord — ribbons are perBigram (recorded since the model
-// existed), chains are perTrigram (recorded only since the chart
-// needed them, because no arithmetic on aggregate bigram counts can
-// recover which trigram they came from). Lazy-loads d3; the legacy
-// hand-rolled chord renders instead if that fails.
-part("#bigram-chord-svg", () => renderBigramChordD3(
-  document.getElementById("bigram-chord-svg"),
-  profile.perBigram || {},
-  profile.perTrigram || {},
-  { chainHost: document.getElementById("bigram-chord-chains") },
-));
+/* Slowest letter pairs (release 256; stats/slow-pairs.js): a list, the
+   slowest first, each pair with its speed and how many presses that is
+   from; pressing a pair opens the triples that end in it. */
+part("#slow-pairs", () => {
+  const host = document.getElementById("slow-pairs");
+  const note = document.getElementById("pairs-note");
+  if (!host) return;
+  const { rows, usual } = slowPairs(profile.perBigram || {});
+  if (note) note.textContent = rows.length ? "Last 100 presses of each" : "";
+  if (!rows.length) {
+    host.innerHTML = `<p class="stats-section__note">Type a few tests and your letter pairs appear here.</p>`;
+    return;
+  }
+  const presses = (n) => `${n.toLocaleString("en-US")} ${n === 1 ? "press" : "presses"}`;
+  const shown = rows.slice(0, 10);
+  host.innerHTML = `<div class="glist"><ol class="glist__rows slow-pairs__list">${shown.map((r, i) => {
+    const tri = pairTriples(profile.perTrigram || {}, r.ab);
+    const id = `pair-more-${i}`;
+    const label = `<span class="slow-pairs__rank" aria-hidden="true">${i + 1}</span><span class="glist__label"><kbd class="key-cap">${htmlEscape(r.ab)}</kbd><span class="glist__sub">${presses(r.timed)}, ${(r.errorRate * 100).toFixed(1)}% errors</span></span><span class="glist__value">${htmlEscape(sp(12000 / r.shrunkMs))}</span>`;
+    if (!tri.length) return `<li><div class="glist__row slow-pairs__row">${label}</div></li>`;
+    return `<li><button type="button" class="glist__row slow-pairs__row" aria-expanded="false" aria-controls="${id}">${label}<span class="glist__chevron" aria-hidden="true">${statsIcon("chevron-down")}</span></button>`
+      + `<ul class="slow-pairs__triples" id="${id}" aria-label="${htmlEscape(r.ab)} after each key, slowest first" hidden>${tri.map((t) => `<li><kbd class="key-cap">${htmlEscape(t.abc)}</kbd> ${htmlEscape(sp(12000 / t.ms))}, ${presses(t.n)}</li>`).join("")}</ul></li>`;
+  }).join("")}</ol></div>`;
+  host.querySelectorAll(".slow-pairs__row[aria-controls]").forEach((b) => b.addEventListener("click", () => {
+    const open = b.getAttribute("aria-expanded") !== "true";
+    b.setAttribute("aria-expanded", String(open));
+    const list = document.getElementById(b.getAttribute("aria-controls"));
+    if (list) list.hidden = !open;
+  }));
+  host.dataset.usual = String(Math.round(usual));
+});
 
 // ── Missed-words ranked list ─────────────────────────────────────
 // Render missed-words via the D3 viz; falls back to the legacy
@@ -820,13 +913,62 @@ function formatAgo(ms) {
   return `${Math.floor(day / 30)}mo ago`;
 }
 part("#missed-words-list", renderMissedWords);
+
+/* Slow words (release 256; engine/slow-words.js): the words you pause
+   before, as a plain list, behind the Missed and Slow switch, with the
+   same Practice these and Clear. */
+const SLOW_SHOWN = 20;
+let wordKind = "missed";
+function renderSlowWords() {
+  const listEl = document.getElementById("slow-words-list");
+  if (!listEl) return;
+  const now = Date.now();
+  const rows = Object.entries(profile.slowWords || {}).filter(([, e]) => e && Number(e.n) > 0)
+    .sort((a, b) => (slowScore(b[1], now) - slowScore(a[1], now)) || (a[0] < b[0] ? -1 : 1));
+  listEl.innerHTML = rows.slice(0, SLOW_SHOWN).map(([w, e]) => {
+    const r = usualRatio(e);
+    const n = Number(e.n) || 0;
+    return `<li class="glist__row slow-words__row"><span class="glist__label"><span class="slow-words__word">${htmlEscape(w)}</span>${r ? `<span class="glist__sub">${r.toLocaleString("en-US")} times your usual pause</span>` : ""}</span><span class="glist__value">${n.toLocaleString("en-US")} ${n === 1 ? "run" : "runs"}</span></li>`;
+  }).join("");
+  listEl.dataset.total = String(rows.length);
+}
+function slowSummary() {
+  const n = Object.keys(profile.slowWords || {}).length;
+  if (!n) return "No slow words yet. A word you pause before for twice your usual time shows here.";
+  return n > SLOW_SHOWN ? `Your ${SLOW_SHOWN} slowest of ${n.toLocaleString("en-US")} words` : `${n.toLocaleString("en-US")} ${n === 1 ? "word" : "words"} tracked`;
+}
+function paintWordKind() {
+  /* Before the first slow word there is one list, so no switch. */
+  const kindBox = document.getElementById("word-list-kind");
+  const anySlow = Object.keys(profile.slowWords || {}).length > 0;
+  if (kindBox) kindBox.hidden = !anySlow && wordKind !== "slow";
+  const slow = wordKind === "slow";
+  document.querySelectorAll("#word-list-kind [data-words]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.words === wordKind)));
+  const missedList = document.getElementById("missed-words-list"), box = document.getElementById("slow-words-box");
+  if (missedList) missedList.hidden = slow;
+  if (box) box.hidden = !slow;
+  const go = document.getElementById("word-list-practice");
+  const has = slow ? Object.keys(profile.slowWords || {}).length > 0 : true;
+  if (go) { go.href = slow ? "/practice/?practice=slow" : "/practice/?mode=words&words=25&lang=missed"; go.hidden = !has; }
+  const clear = document.getElementById("missed-words-reset");
+  if (clear) clear.hidden = !has;
+  if (slow) {
+    part("#slow-words-list", renderSlowWords);
+    const summary = document.getElementById("missed-words-summary");
+    if (summary) summary.textContent = slowSummary();
+  } else part("#missed-words-list", renderMissedWords);
+}
+document.querySelectorAll("#word-list-kind [data-words]").forEach((b) => b.addEventListener("click", () => { wordKind = b.dataset.words; paintWordKind(); }, { signal }));
+{ const kindBox = document.getElementById("word-list-kind"); if (kindBox) kindBox.hidden = !Object.keys(profile.slowWords || {}).length; }
+
 const resetMissedBtn = document.getElementById("missed-words-reset");
 if (resetMissedBtn) {
   resetMissedBtn.addEventListener("click", async () => {
+    const slow = wordKind === "slow";
     try {
       const ok = await confirmModal({
-        title: "Clear your missed words?",
-        message: "The list starts again with the next word you miss.",
+        title: slow ? "Clear your slow words?" : "Clear your missed words?",
+        message: slow ? "The list starts again with the next word you pause before." : "The list starts again with the next word you miss.",
         confirmLabel: "Clear the list",
         danger: true,
         typed: "clear",
@@ -835,9 +977,14 @@ if (resetMissedBtn) {
     } catch {
       return;
     }
-    updateActive((p) => { p.missedWords = {}; return markReset(p, "missed"); });
-    profile.missedWords = {};
-    part("#missed-words-list", renderMissedWords);
+    if (slow) {
+      updateActive((p) => { p.slowWords = {}; return markReset(p, "slow"); });
+      profile.slowWords = {};
+    } else {
+      updateActive((p) => { p.missedWords = {}; return markReset(p, "missed"); });
+      profile.missedWords = {};
+    }
+    paintWordKind();
   });
 }
 

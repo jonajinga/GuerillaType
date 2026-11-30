@@ -33,6 +33,17 @@ const avg = (runs) => ({ runs: runs.length, wpm: mean(runs.map((s) => Number(s.w
 
 /* ── Errors (S3) ──────────────────────────────────────────────────── */
 
+/* Early and late in a run reads speed from this many runs (release 256). */
+export const MIN_PACE_RUNS = 5;
+/* Within this share, the two halves read as the same pace. */
+export const PACE_SAME = 0.02;
+/* "5% slower in the second half", "3% faster", or "The same pace". */
+export function paceText(pace) {
+  if (pace == null) return "None yet";
+  if (Math.abs(pace) < PACE_SAME) return "The same pace";
+  return `${Math.round(Math.abs(pace) * 100)}% ${pace < 0 ? "slower" : "faster"}`;
+}
+
 /* What each kind is called, and its line under the name. */
 export const KIND_NAMES = {
   next: ["Next key", "A key beside the right one"],
@@ -72,7 +83,12 @@ export function errorsReport(profile, range = "30", now = new Date()) {
   const six = kinds.slice(0, 6).sort((x, y) => y.n - x.n || KINDS.indexOf(x.key) - KINDS.indexOf(y.key));
   const other = kinds[6];
   const halves = h[0] >= 200 && h[2] >= 200 ? { early: (h[1] / h[0]) * 1000, late: (h[3] / h[2]) * 1000 } : null;
-  return { runs: kept.length, total, kinds: other.n ? [...six, other] : six, halves, top: total && six[0].n ? six[0].key : null };
+  /* Pace (release 256): the keys of the second half of each run's time
+     against the first, as a change. The halves are equal in time, so
+     this is the change in raw speed, from MIN_PACE_RUNS runs and the
+     same 200 keys a half as the errors. */
+  const pace = halves && kept.length >= MIN_PACE_RUNS ? h[2] / h[0] - 1 : null;
+  return { runs: kept.length, total, kinds: other.n ? [...six, other] : six, halves, pace, top: total && six[0].n ? six[0].key : null };
 }
 
 /* ── Habits (S4, S5) ──────────────────────────────────────────────── */

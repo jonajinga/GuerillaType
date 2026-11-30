@@ -69,7 +69,9 @@ import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWp
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
 import { Analytics } from "../analytics.js";
 import { prefsMask, prefsFromMask } from "../share/codec.js";
-import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun, wordCount, RULE_LEVELS, levelRules } from "../engine/test-rules.js";
+import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun, wordCount, RULE_LEVELS, levelRules, setupOfRun } from "../engine/test-rules.js";
+import { leftIn } from "../stats/accuracy-view.js";
+import { slowScore } from "../engine/slow-words.js";
 import { makeSet, activeIds, cleanOn, modifierById, decodeMods, encodeMods, modsNote, noteForCode, modWords, changesWords, makesNewWords, withoutLetter, layoutFor, textSourceOf, textWords, orderedSource, ARROW_KEYS, MIRROR_CODES } from "../engine/modifiers.js";
 import { isBlocked } from "../engine/wordfilter.js";
 import * as Letters from "../engine/letters.js";
@@ -407,7 +409,7 @@ import { dropNode, openDrop } from "../fx/supply-drop.js";
 import { coinLine, coinMark, playCoinLine } from "../fx/coin-line.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
-import { speedUnit, speedValue, speedText, preciseValue, inUnit, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES, speedBelow } from "../util/speed-unit.js";
+import { speedUnit, speedValue, speedText, preciseValue, inUnit, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES, speedBelow, runWpm } from "../util/speed-unit.js";
 import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, wholeAccuracy, graphsFromZero, axisFloor, belowPair, shownConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
 import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
@@ -1389,6 +1391,19 @@ function readMissedWordsFromProfile() {
   }
 }
 
+/* The slow words to practice (release 256; engine/slow-words.js): the
+   twenty that score highest, the score being the pauses, weighted by how
+   recent they are. */
+function slowPracticeWords() {
+  try {
+    const map = (getActive() || profile).slowWords || {};
+    const now = Date.now();
+    return Object.entries(map).filter(([w, e]) => w && e && Number(e.n) > 0)
+      .sort((a, b) => (slowScore(b[1], now) - slowScore(a[1], now)) || (a[0] < b[0] ? -1 : 1))
+      .slice(0, 20).map(([w]) => w);
+  } catch { return []; }
+}
+
 const model = new AdaptiveModel(profile, { layout: state.layout });
 /* Its keys as they stand now, so a run writes back only what this page
    typed (engine/model-seen.js, release 245). */
@@ -1866,6 +1881,22 @@ async function buildText() {
        this person just missed, so it sets no test best. */
     state._wordPractice = true;
     return text;
+  }
+
+  /* Practice these, from Stats' slow words (release 256): a short run of
+     the words you pause before, the slowest most often, typed as word
+     practice, so it sets no best. Once for the address. */
+  if (params.get("practice") === "slow" && !state._slowPracticeDone) {
+    state._slowPracticeDone = true;
+    const list = slowPracticeWords();
+    if (list.length) {
+      const text = practiceTextFrom(list);
+      state.mode = "words";
+      state._mods = [];
+      state._wordPractice = true;
+      state.words = text.split(" ").length;
+      return text;
+    }
   }
 
   /* A review lesson (release 247; engine/course.js, REVIEW_EVERY): the
@@ -5839,9 +5870,15 @@ function renderResults(r) {
   /* The words alone (the owner, November 30, 2026: no picture beside
      them), in capitals by CSS (results-card.css), so a screen reader
      reads words, not letters. */
+  /* With it (release 256), what it beat: "up 2.4 on 68", the gain to the
+     place the leaderboards show and the old best as the card rounds a
+     speed. A test that could set a best and did not says the best and
+     your usual instead, in the same place: "Your best here: 72. Usual:
+     64." (bestUsualLine). */
+  const gain = meta.newBest && !r.failed && !r._notSaved ? bestGainText(r, meta) : "";
   const prBadge = meta.newBest
-    ? `<span class="results__pr results__pr--lifetime">New personal best</span>`
-    : "";
+    ? `<span class="results__pr results__pr--lifetime">New personal best</span>${gain ? `<span class="results__gain" id="tt-best-gain">, ${htmlEscape(gain)}</span>` : ""}`
+    : (() => { const u = r.failed || r._notSaved ? "" : bestUsualLine(r, meta); return u ? `<span class="results__usual" id="tt-best-usual">${htmlEscape(u)}</span>` : ""; })();
   /* A test that set no best says why, and what would set one
      (engine/test-rules.js). Practice keeps its own words. A run that
      is saved and has nothing else to say says nothing: the guide says
@@ -6166,6 +6203,12 @@ function renderResults(r) {
   /* Details rows. Each is a title and its content; a row with nothing
      to show is left out. */
   const errs = Math.max(0, Number(r.errors) || 0);
+  /* How many of them were fixed (release 256): the wrong keys against the
+     characters still wrong at the end, as Stats' Accuracy counts them
+     (stats/accuracy-view.js, leftIn). */
+  const csNow = r.charStats ? [r.charStats.correct, r.charStats.incorrect, r.charStats.extra, r.charStats.missed] : null;
+  const leftNow = errs > 0 ? leftIn(errs, csNow) : null;
+  const fixedText = leftNow == null ? "" : `${(errs - leftNow).toLocaleString("en-US")} fixed`;
   const detailRow = (title, body, attrs = "") => `<div class="results__row"${attrs ? " " + attrs : ""}><h3 class="results__row-title">${title}</h3><div class="results__row-body">${body}</div></div>`;
   const hasPerWord = r.perWordWpm && r.perWordWpm.length >= 2;
   const xpHtml = r.failed || r._notSaved ? "" : xpResultHtml(meta.xp, { suspect: !!r.suspect });
@@ -6244,7 +6287,7 @@ function renderResults(r) {
       <div class="results__details-body" id="results-detail">
         ${detailRow("Mistakes", `
           <div class="results__metrics">
-            <div class="results__metric" data-measure="errors"><span class="results__value">${errs.toLocaleString("en-US")}</span><span class="results__label">${errs === 1 ? "mistake" : "mistakes"}</span></div>
+            <div class="results__metric" data-measure="errors"><span class="results__value">${errs.toLocaleString("en-US")}</span><span class="results__label">${errs === 1 ? "mistake" : "mistakes"}</span>${fixedText ? `<span class="results__today" id="tt-mistakes-fixed">${htmlEscape(fixedText)}</span>` : ""}</div>
           </div>`, `id="results-errors-row" data-errors-row`)}
         ${lettersCard.detail ? detailRow("Letters", lettersCard.detail, `id="results-letters-row"`) : ""}
         ${detailRow("Characters", `<div id="results-chars"></div>`, `id="results-chars-row" hidden`)}
@@ -6294,7 +6337,7 @@ function renderResults(r) {
       consistency: shownConsistency(r.consistency) === null
         ? { value: "\u2013", valueHtml: consistencyHtml(null), tip: CONSISTENCY_NONE, label: "consistency" }
         : { value: `${shownConsistency(r.consistency, showDecimals(prefs))}%`, label: "consistency" },
-      errors: { value: errs.toLocaleString("en-US"), label: errs === 1 ? "mistake" : "mistakes" },
+      errors: { value: errs.toLocaleString("en-US"), label: errs === 1 ? "mistake" : "mistakes", sub: fixedText },
       /* Under the time, smaller: time typed today (release 91), once
          the run is saved and so counted in it; with accounts, on every
          device in the account (release 248, see the listener below). */
@@ -6881,6 +6924,45 @@ function practiceTextFrom(list) {
     if (j !== -1) [bag[i], bag[j]] = [bag[j], bag[i]];
   }
   return bag.join(" ");
+}
+
+/* The line in a personal best's place (release 256): what a new best beat,
+   "up 2.4 on 68", in the person's unit. The gain is the run's speed less
+   the old best, to the place the leaderboards show (preciseValue): in
+   wpm both are the tenths the record keeps, in another unit the run's
+   exact speed against the best's tenth (release 241). The old best is
+   rounded as the card rounds a speed. Empty for a first best. */
+function bestGainText(r, meta) {
+  const prev = Number(meta.prevBest);
+  if (!(prev > 0)) return "";
+  const now = unitNow === "wpm" ? Number(r.wpm) : (Number.isFinite(r._wpmExact) ? r._wpmExact : Number(r.wpm));
+  const up = now - prev;
+  if (!(up > 0)) return "";
+  return `up ${preciseValue(up, unitNow)} on ${spv(prev)}`;
+}
+/* A test that could set a best and did not: "Your best here: 72.
+   Usual: 64." The best is the setup's; usual is the median speed of
+   the last USUAL_RUNS counted runs of the same setup before this one,
+   once there are USUAL_MIN of them. */
+const USUAL_RUNS = 10, USUAL_MIN = 3;
+function bestUsualLine(r, meta) {
+  const prev = Number(meta.prevBest);
+  if (!meta.bestKey || meta.newBest || !(prev > 0)) return "";
+  const p = getActive() || profile;
+  const speeds = [];
+  for (const s of (p && Array.isArray(p.sessions) ? p.sessions : [])) {
+    if (!s || s.id === r._sessionId || s.suspect || s.noBest) continue;
+    let key = null;
+    try { key = testKey(setupOfRun(s)); } catch {}
+    if (key !== meta.bestKey) continue;
+    speeds.push(runWpm(s, unitNow));
+    if (speeds.length >= USUAL_RUNS) break;
+  }
+  const best = `Your best here: ${spv(prev)}.`;
+  if (speeds.length < USUAL_MIN) return best;
+  const a = speeds.sort((x, y) => x - y), m = a.length >> 1;
+  const usual = a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+  return `${best} Usual: ${spv(usual)}.`;
 }
 
 function startWordPractice(list) {

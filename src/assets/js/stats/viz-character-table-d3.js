@@ -11,14 +11,15 @@ import { shiftOf } from "./key-numbers.js";
 let _sortBy = "errorRate";   // errorRate | n | avgMs | char
 
 /* `keys` is stats/key-numbers.js's map: every number in a row comes
-   from the same lifetime store, rounded. */
-export async function renderCharacterTableD3(host, keys) {
+   from the same lifetime store, rounded. `typed(ch)` gives the keys
+   typed in a key's place, as words ("r 12, w 3"; release 256). */
+export async function renderCharacterTableD3(host, keys, { typed = () => "" } = {}) {
   const d3 = await loadD3();
   if (!d3) return false;
 
   const rows = Object.keys(keys || {}).map((ch) => {
     const k = keys[ch];
-    return { ch, n: k.n, errors: k.errors, errorRate: k.errorRate * 100, avgMs: k.avgMs };
+    return { ch, n: k.n, errors: k.errors, errorRate: k.errorRate * 100, avgMs: k.avgMs, typed: typed(ch) };
   }).filter((r) => r.n >= 3);
 
   if (!rows.length) {
@@ -56,6 +57,7 @@ export async function renderCharacterTableD3(host, keys) {
             <th>Errors</th>
             <th class="chart-table__bar-col">Error rate</th>
             <th class="chart-table__bar-col">Avg keystroke</th>
+            <th>Typed instead</th>
           </tr>
         </thead>
         <tbody>
@@ -86,6 +88,7 @@ export async function renderCharacterTableD3(host, keys) {
                     <span class="chart-table__bar-val">${r.avgMs}ms</span>
                   </div>
                 </td>
+                <td class="chart-table__typed">${escape(r.typed)}</td>
               </tr>
             `;
           }).join("")}
@@ -97,7 +100,7 @@ export async function renderCharacterTableD3(host, keys) {
     btn.classList.toggle("is-active", btn.dataset.sort === _sortBy);
     btn.addEventListener("click", async () => {
       _sortBy = btn.dataset.sort;
-      await renderCharacterTableD3(host, keys);
+      await renderCharacterTableD3(host, keys, { typed });
     });
   });
   return true;

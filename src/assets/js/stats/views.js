@@ -12,6 +12,11 @@
    (util/scroller.js). */
 import { scrollerOf, addressHash } from "../util/scroller.js";
 
+/* Parts that are gone, and where their old addresses now lead: the
+   bigram chord's drawing and chains, which Slowest letter pairs replaced
+   in release 256. */
+const GONE = { "bigram-chord-svg": "bigram-chord", "bigram-chord-chains": "bigram-chord" };
+
 export function mountViews(root, { signal, onShow } = {}) {
   const app = root.querySelector("[data-stats]");
   if (!app) return null;
@@ -19,7 +24,10 @@ export function mountViews(root, { signal, onShow } = {}) {
   const links = [...app.querySelectorAll(".stats-nav a[href^='#']")];
   const byHash = (hash) => {
     let el = null;
-    try { el = hash && hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null; } catch {}
+    try {
+      const id = hash && hash.length > 1 ? decodeURIComponent(hash.slice(1)) : "";
+      el = id ? document.getElementById(GONE[id] || id) : null;
+    } catch {}
     return el && app.contains(el) ? el : null;
   };
 

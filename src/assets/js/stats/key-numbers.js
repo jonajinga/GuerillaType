@@ -61,10 +61,14 @@ export function keyNumbers(perCharDetail, perKey) {
       errorRate: errors / n,
       avgMs: timedMs > 0 && timedN > 0 ? Math.round(timedMs / timedN) : 0,
       lastError: Number(e.lastError) || null,
+      /* The timed presses in each of six bands of time, h0 to h5 (release
+         256; engine/adaptive.js, HESITATION_EDGES), from then on. */
+      hist: HIST.map((h) => Math.max(0, Math.round(Number(e[h]) || 0))),
     };
   }
   return out;
 }
+const HIST = ["h0", "h1", "h2", "h3", "h4", "h5"];
 
 /* A letter key is one key on the keyboard (30 November 2026, release
    238): "Z" is the z key with Shift held. perCharDetail keeps each case
@@ -116,8 +120,9 @@ export function letterKeys(keys) {
     const timedN = (lower ? lower.timedN : 0) + (upper ? upper.timedN : 0);
     const timedMs = (lower ? lower.timedMs : 0) + (upper ? upper.timedMs : 0);
     const last = Math.max(lower && lower.lastError || 0, upper && upper.lastError || 0);
+    const hist = HIST.map((_, i) => (lower && lower.hist ? lower.hist[i] : 0) + (upper && upper.hist ? upper.hist[i] : 0));
     out[lo] = {
-      n, errors, sumMs, timedN, timedMs,
+      n, errors, sumMs, timedN, timedMs, hist,
       errorRate: n > 0 ? errors / n : 0,
       avgMs: timedMs > 0 && timedN > 0 ? Math.round(timedMs / timedN) : 0,
       lastError: last || null,

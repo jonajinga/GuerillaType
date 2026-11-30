@@ -18,7 +18,8 @@ import {
   mergeRemote, mergeSnapshot, toBlob, ownOf, comparable, recomputeStreak, unionById, maxByField, lwwFields,
   ADDITIVE, DEVICE_SETTINGS, DEVICE_PREFERENCES,
 } from "../src/assets/js/sync/merge.js";
-import { SESSIONS_CAP, MISSED_WORDS_CAP } from "../src/assets/js/engine/limits.js";
+import { SESSIONS_CAP, MISSED_WORDS_CAP, SLOW_WORDS_CAP, TYPED_INSTEAD_TOP } from "../src/assets/js/engine/limits.js";
+import { addTyped } from "../src/assets/js/engine/typed-instead.js";
 import { feedRun, newTrack, curOf, reading, buildReference, cleanSkill } from "../src/assets/js/engine/skill.js";
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -687,7 +688,8 @@ test("a blob carries no bookkeeping from the device that made it", () => {
   assert.ok(!("lifetime" in blob));
   /* works and workCh: the typing totals per work (engine/work-stats.js),
      sums like the days. */
-  eq(Object.keys(blob.own).sort(), ["daily", "hourly", "lifetime", "perCharDetail", "perFinger", "workCh", "works"]);
+  /* typedInstead: the keys typed in each key's place (release 256), sums. */
+  eq(Object.keys(blob.own).sort(), ["daily", "hourly", "lifetime", "perCharDetail", "perFinger", "typedInstead", "workCh", "works"]);
 });
 
 test("garbage in the list is skipped, not thrown on", () => {
@@ -1261,4 +1263,169 @@ test("249 a profile with neither gets neither field; a blob from before carries 
   const old = upload(b); delete old.memberships; delete old.dictionaryReview;
   catchUp(a, [old]);
   eq(a.p.memberships.class.place, { pupil: "x", key: "y" });
+});
+
+/* ---------------- release 256: the new measures ---------------- */
+
+/* One run's new measures, written as the recorder writes them: the keys
+   typed instead added and trimmed (engine/typed-instead.js), a key's
+   hesitation bands summed in perCharDetail, a pair's timed presses in
+   perBigram, and the slow words like the missed words. */
+function type256(dev, { day = "2026-03-01", tx = [], bands = {}, pair = null, slow = [], quick = [], own = false } = {}) {
+  type(dev, { day });
+  const p = dev.p, now = Date.parse(`${day}T12:00:00Z`) + seq;
+  if (tx.length) p.typedInstead = addTyped(p.typedInstead, tx);
+  for (const [k, hs] of Object.entries(bands)) {
+    const c = p.perCharDetail[k] || { n: 0, errors: 0, sumMs: 0, lastSeen: null, lastError: null };
+    hs.forEach((v, i) => { if (v) c["h" + i] = (c["h" + i] || 0) + v; });
+    p.perCharDetail[k] = c;
+  }
+  if (pair) p.perBigram[pair.ab] = { n: pair.n, errors: 0, sumMs: pair.tMs, t: pair.t, tMs: pair.tMs };
+  p.slowWords = p.slowWords || {};
+  for (const [w, r] of slow) {
+    const e = p.slowWords[w] || { n: 0, s: 0, last: 0, since: now };
+    e.n++; e.s = Math.round((e.s + r) * 10) / 10; e.last = now; delete e.k;
+    if (own) e.c = 1;
+    p.slowWords[w] = e;
+  }
+  for (const w of quick) {
+    const e = p.slowWords[w];
+    if (!e) continue;
+    e.k = (e.k || 0) + 1;
+    if (e.k >= 3) { delete p.slowWords[w]; p.slowRetired = { ...(p.slowRetired || {}), [w]: now }; }
+  }
+  return dev;
+}
+
+test("256 what you type instead: summed across devices, run twice and in any order", () => {
+  const start = type256(device("devA"), { tx: [["e", "r", 3], ["e", "w", 1], ["t", "y", 2]] });
+  const b = upload(type256(device("devB"), { day: "2026-03-02", tx: [["e", "r", 2], ["a", "s", 4]] }));
+  const c = upload(type256(device("devC"), { day: "2026-03-03", tx: [["e", "w", 5]] }));
+  const first = catchUp(device("devA", start.p), [b, c]).p;
+  eq(first.typedInstead, { e: { w: 6, r: 5 }, a: { s: 4 }, t: { y: 2 } });
+  // In any order, and folded twice.
+  eq(catchUp(device("devA", start.p), [c, b]).p, first);
+  const twice = catchUp(catchUp(device("devA", start.p), [b, c]), [b, c]).p;
+  eq(twice, first);
+  // What A uploads is only its own.
+  eq(ownOf(first).typedInstead, { e: { r: 3, w: 1 }, t: { y: 2 } });
+  // Every device ends with the same map (convergent).
+  const cSide = catchUp(type256(device("devC"), { day: "2026-03-03", tx: [["e", "w", 5]] }), [upload(device("devA", first)), b]).p;
+  eq(cSide.typedInstead, first.typedInstead);
+});
+
+test("256 what you type instead: trimmed the same on every device, and the base never trimmed, so nothing inflates", () => {
+  const many = Array.from({ length: TYPED_INSTEAD_TOP + 3 }, (_, i) => ["e", String.fromCharCode(102 + i), i + 1]);
+  const a = type256(device("devA"), { tx: many.slice(0, 5) });
+  const b = type256(device("devB"), { day: "2026-03-02", tx: many.slice(5) });
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  for (let i = 0; i < 3; i++) { catchUp(a, [upload(b)]); catchUp(b, [upload(a)]); }
+  eq(a.p.typedInstead, b.p.typedInstead);
+  assert.equal(Object.keys(a.p.typedInstead.e).length, TYPED_INSTEAD_TOP);
+  const total = Object.values(a.p.typedInstead.e).reduce((x, y) => x + y, 0);
+  const want = many.map((x) => x[2]).sort((x, y) => y - x).slice(0, TYPED_INSTEAD_TOP).reduce((x, y) => x + y, 0);
+  assert.equal(total, want, "the kept counts are the true sums, not inflated by the round trips");
+});
+
+test("256 what you type instead: a blob's junk keys are dropped, and a reset of the model clears it everywhere", () => {
+  const a = type256(device("devA"), { tx: [["e", "r", 2]] });
+  const bad = upload(type256(device("devB"), { day: "2026-03-02", tx: [["q", "w", 1]] }));
+  bad.own.typedInstead = { ...bad.own.typedInstead, "not a key": { r: 9 }, x: { "two": 3, y: "7", z: -2 } };
+  catchUp(a, [bad]);
+  eq(a.p.typedInstead, { e: { r: 2 }, q: { w: 1 } });
+  // Device B resets its model: its later epoch drops A's counts from before.
+  const b = device("devB");
+  b.p.modelEpoch = "2026-04-01T00:00:00.000Z";
+  catchUp(a, [upload(b)]);
+  eq(a.p.typedInstead, {});
+});
+
+test("256 key hesitation: the six bands are summed like the other per-key counts, run twice and in any order", () => {
+  const start = type256(device("devA"), { bands: { a: [1, 2, 3, 0, 0, 1] } });
+  const b = upload(type256(device("devB"), { day: "2026-03-02", bands: { a: [0, 1, 0, 0, 4, 0], b: [2, 0, 0, 0, 0, 0] } }));
+  const first = catchUp(device("devA", start.p), [b]).p;
+  const pick = (e) => [0, 1, 2, 3, 4, 5].map((i) => e["h" + i] || 0);
+  eq(pick(first.perCharDetail.a), [1, 3, 3, 0, 4, 1]);
+  eq(pick(first.perCharDetail.b), [2, 0, 0, 0, 0, 0]);
+  // A band that is zero is not written (sparse).
+  assert.ok(!("h3" in first.perCharDetail.a));
+  eq(catchUp(catchUp(device("devA", start.p), [b]), [b]).p, first);
+  const c = upload(type256(device("devC"), { day: "2026-03-03", bands: { b: [0, 0, 0, 0, 0, 9] } }));
+  eq(catchUp(device("devA", start.p), [b, c]).p, catchUp(device("devA", start.p), [c, b]).p);
+});
+
+test("256 letter pairs: the entry with the most presses keeps its timed presses through the fold", () => {
+  const a = type256(device("devA"), { pair: { ab: "th", n: 90, t: 80, tMs: 12000 } });
+  const b = upload(type256(device("devB"), { day: "2026-03-02", pair: { ab: "th", n: 40, t: 40, tMs: 9000 } }));
+  catchUp(a, [b]);
+  eq(a.p.perBigram.th, { n: 90, errors: 0, sumMs: 12000, t: 80, tMs: 12000 });
+  const c = catchUp(device("devC"), [upload(a), b]);
+  eq(c.p.perBigram.th, a.p.perBigram.th);
+  // An entry from before keeps no t, and gains none.
+  const old = upload(device("devD")); old.model.perBigram = { he: { n: 50, errors: 1, sumMs: 6000 } };
+  catchUp(c, [old]);
+  eq(c.p.perBigram.he, { n: 50, errors: 1, sumMs: 6000 });
+});
+
+test("256 slow words: synced like missed words, the larger count and the later sighting, run twice and in any order", () => {
+  const start = type256(device("devA"), { slow: [["their", 2.4], ["quickly", 3]] });
+  const b = upload(type256(device("devB"), { day: "2026-03-02", slow: [["their", 2.2], ["their", 2.6], ["about", 2]] }));
+  const c = upload(type256(device("devC"), { day: "2026-03-03", slow: [["about", 2.1]] }));
+  const first = catchUp(device("devA", start.p), [b, c]).p;
+  assert.equal(first.slowWords.their.n, 2);
+  assert.equal(first.slowWords.their.s, 4.8);
+  assert.deepEqual(Object.keys(first.slowWords).sort(), ["about", "quickly", "their"]);
+  eq(catchUp(device("devA", start.p), [c, b]).p, first);
+  eq(catchUp(catchUp(device("devA", start.p), [b, c]), [b, c]).p, first);
+});
+
+test("256 slow words: three quick, clean typings retire a word everywhere, and a clear travels", () => {
+  const a = type256(device("devA"), { slow: [["their", 2.4], ["about", 2]] });
+  const b = catchUp(device("devB"), [upload(a)]);
+  assert.ok(b.p.slowWords.their);
+  type256(b, { day: "2026-03-05", quick: ["their"] });
+  type256(b, { day: "2026-03-06", quick: ["their"] });
+  type256(b, { day: "2026-03-07", quick: ["their"] });
+  assert.ok(!b.p.slowWords.their && b.p.slowRetired.their > 0);
+  catchUp(a, [upload(b)]);
+  assert.ok(!a.p.slowWords.their, "retired on the other device too");
+  assert.ok(a.p.slowWords.about);
+  // A clear on A ("slow") empties B as well, and leaves the missed words alone.
+  a.p.slowWords = {};
+  a.p.resets = { ...(a.p.resets || {}), slow: "2026-07-01T00:00:00.000Z" };
+  b.p.missedWords = { fox: { n: 2, last: Date.parse("2026-03-01T00:00:00Z"), since: Date.parse("2026-03-01T00:00:00Z") } };
+  catchUp(b, [upload(a)]);
+  eq(b.p.slowWords, {});
+  assert.equal(b.p.missedWords.fox.n, 2);
+});
+
+test("256 slow words: a word of your own text never leaves the device", () => {
+  const a = type256(device("devA"), { slow: [["zorblax", 3]], own: true });
+  type256(a, { day: "2026-03-02", slow: [["their", 2.5]] });
+  const blob = upload(a);
+  assert.ok(!("zorblax" in blob.slowWords));
+  assert.ok("their" in blob.slowWords);
+  // It stays on the device through a fold.
+  catchUp(a, [upload(device("devB"))]);
+  assert.ok(a.p.slowWords.zorblax);
+});
+
+test("256 slow words: trimmed to the cap, the same words on every device", () => {
+  const a = device("devA"), b = device("devB");
+  const at0 = Date.parse("2026-03-01T00:00:00Z");
+  a.p.slowWords = {}; b.p.slowWords = {};
+  for (let i = 0; i < SLOW_WORDS_CAP; i++) a.p.slowWords["wa" + i] = { n: 1 + (i % 3), s: 2 + (i % 3) * 2, last: at0 + i * 1000, since: at0 };
+  for (let i = 0; i < 40; i++) b.p.slowWords["wb" + i] = { n: 3, s: 9, last: at0 + 5e6 + i, since: at0 };
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  assert.equal(Object.keys(a.p.slowWords).length, SLOW_WORDS_CAP);
+  eq(Object.keys(a.p.slowWords).sort(), Object.keys(b.p.slowWords).sort());
+});
+
+test("256 a profile from before keeps its shape: no slow words appear, and a blob from before changes nothing", () => {
+  const a = type(device("devA"), { day: "2026-03-01" });
+  const b = upload(type(device("devB"), { day: "2026-03-02" }));
+  delete b.slowWords; delete b.slowRetired; delete b.own.typedInstead;
+  catchUp(a, [b]);
+  assert.ok(!("slowWords" in a.p) && !("slowRetired" in a.p));
+  eq(a.p.typedInstead, {});
 });

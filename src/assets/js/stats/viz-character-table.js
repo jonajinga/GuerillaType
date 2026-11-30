@@ -15,11 +15,11 @@ const SORTS = {
   lastErr: (a, b) => (b.lastError || 0) - (a.lastError || 0),
 };
 
-export function renderCharacterTable(host, keys) {
+export function renderCharacterTable(host, keys, { typed = () => "" } = {}) {
   if (!host) return;
   const rows = Object.keys(keys || {}).map((ch) => {
     const e = keys[ch];
-    return { ch, n: e.n, errors: e.errors, errRate: e.errorRate, avgMs: e.avgMs, lastError: e.lastError };
+    return { ch, n: e.n, errors: e.errors, errRate: e.errorRate, avgMs: e.avgMs, lastError: e.lastError, typed: typed(ch) };
   }).filter((r) => r.n > 0);
 
   if (!rows.length) {
@@ -47,6 +47,7 @@ export function renderCharacterTable(host, keys) {
             <th data-sort="errRate" class="num is-desc">Error %</th>
             <th data-sort="avgMs" class="num">Avg ms</th>
             <th data-sort="lastErr">Last error</th>
+            <th>Typed instead</th>
           </tr>
         </thead>
         <tbody></tbody>
@@ -68,6 +69,7 @@ export function renderCharacterTable(host, keys) {
         <td class="num tabular">${(r.errRate * 100).toFixed(1)}%</td>
         <td class="num tabular">${r.avgMs > 0 ? Math.round(r.avgMs) : '<span class="muted">not timed</span>'}</td>
         <td class="char-table__when">${r.lastError ? relativeTime(r.lastError) : '<span class="muted">never</span>'}</td>
+        <td>${escapeHtml(r.typed)}</td>
       </tr>
     `).join("");
     host.querySelectorAll("th[data-sort]").forEach((th) => {

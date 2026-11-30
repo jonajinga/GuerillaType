@@ -160,9 +160,14 @@ export function analyseRun(keylog, target, opts = {}) {
      word started: without it the word, closed a second time, would be
      timed from its FIRST closing space and read as a burst of speed it
      never had. */
+  /* `f` is when the word's first key fell (release 256), so the pause
+     before a word, from the key that closed the word before it to the
+     word's first key, can be read (engine/slow-words.js). */
+  let wordFirstT = null;
   const closeWord = (end, burst) => {
-    if (end > wordStartPos) words.push({ a: wordStartPos, b: end, burst, t0: wordStartT });
+    if (end > wordStartPos) words.push({ a: wordStartPos, b: end, burst, t0: wordStartT, f: wordFirstT });
     wordStartPos = end + 1;
+    wordFirstT = null;
   };
   /* When the caret last reached the end of the text, for the burst of
      the final word, which has no space after it to close it. */
@@ -189,6 +194,7 @@ export function analyseRun(keylog, target, opts = {}) {
       }
       wordStartPos = cursor;
       wordStartT = t;
+      wordFirstT = null;
       if (cursor >= arr.length && doneAt < 0) doneAt = t;
       continue;
     }
@@ -219,6 +225,7 @@ export function analyseRun(keylog, target, opts = {}) {
       while (words.length && words[words.length - 1].b >= cursor) {
         const w = words.pop();
         wordStartT = w.t0;
+        wordFirstT = w.f;
       }
       if (cursor < arr.length) doneAt = -1;
       wordStartPos = cursor;
@@ -228,6 +235,7 @@ export function analyseRun(keylog, target, opts = {}) {
 
     const ch = String(op);
     totalKeys++;
+    if (wordFirstT == null && cursor === wordStartPos) wordFirstT = t;
     if (lastSlip) { lastSlip.next = ch; lastSlip = null; }
     let expected = arr[cursor];
     /* `c0` is the count of correct characters before this key. After
@@ -350,7 +358,7 @@ export function analyseRun(keylog, target, opts = {}) {
      as it always has, rather than one "word" across the gap. */
   if (cursor > wordStartPos && wordStartPos < arr.length) {
     if (cursor >= arr.length && doneAt >= 0 && nextSpace(arr, wordStartPos) >= arr.length) {
-      words.push({ a: wordStartPos, b: arr.length, burst: burstOf(arr.length - wordStartPos, doneAt - wordStartT) });
+      words.push({ a: wordStartPos, b: arr.length, burst: burstOf(arr.length - wordStartPos, doneAt - wordStartT), t0: wordStartT, f: wordFirstT });
     } else {
       words.push({ a: wordStartPos, b: Math.min(cursor, nextSpace(arr, wordStartPos)), burst: null, partial: true });
     }
@@ -507,7 +515,11 @@ function describeWord(arr, typed, erroredAt, w) {
     got += t.ch;
     if (!t.ok) clean = false;
   }
-  return { word: arr.slice(w.a, w.b).join(""), typed: got, a: w.a, b: w.b, burst: w.burst, errors, clean, partial: !!w.partial };
+  /* `lead`: the pause before the word, in ms, from the key that closed
+     the word before it to this word's first key; null for the text's
+     first word, which follows no word (release 256). */
+  const lead = w.a > 0 && Number.isFinite(w.f) && Number.isFinite(w.t0) && w.f >= w.t0 ? w.f - w.t0 : null;
+  return { word: arr.slice(w.a, w.b).join(""), typed: got, a: w.a, b: w.b, burst: w.burst, errors, clean, partial: !!w.partial, lead };
 }
 
 /* The three questions the brief asks, each answered from one walk. */

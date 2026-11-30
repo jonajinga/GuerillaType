@@ -79,6 +79,8 @@ html[data-you] .stats-you .you-disc{width:40px;height:40px;font-size:var(--fs-40
 .stats-chart svg{display:block;width:100%;height:220px;overflow:visible}
 .lc .lc-grid{stroke:var(--sep);stroke-width:1}
 .lc .lc-area{fill:var(--bg-2);opacity:.7}
+/* Measured speed's band (release 256): one standard error either side. */
+.lc .lc-band{fill:var(--fg-0);opacity:.14}
 .lc .lc-line{fill:none;stroke:var(--fg-0);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .lc .lc-dot{fill:var(--fg-0)}
 .lc .lc-best{fill:var(--bg-0);stroke:var(--fg-0);stroke-width:2}
@@ -155,6 +157,7 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .stats-progress__foot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:var(--space-2) var(--space-4);margin-top:var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 .stats-key{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target)}
 .stats-key__ring{width:12px;height:12px;border:2px solid var(--fg-0);border-radius:50%;background:var(--bg-0)}
+.stats-key__band{width:16px;height:12px;border-radius:2px;background:color-mix(in oklab, var(--fg-0) 14%, transparent)}
 .stats-progress__table{margin:0;justify-self:end}
 .stats-progress__table[open]{grid-column:1 / -1;justify-self:stretch}
 .stats-progress__table summary{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target);padding:0 var(--space-2);border-radius:var(--radius);color:var(--fg-0);font-weight:var(--fw-medium);list-style:none;cursor:pointer}
@@ -212,6 +215,12 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .kb-detail{flex-wrap:wrap}
 .kb-detail[hidden]{display:none}
 .kb-detail__split{flex:1 1 100%;margin:0;font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
+/* A key's hesitation and the keys typed in its place (release 256). */
+.kb-detail__more{flex:1 1 100%;margin:0;font-size:var(--fs-200);color:var(--fg-1);font-variant-numeric:tabular-nums}
+/* Slow words (release 256): a plain list beside the missed words. */
+.slow-words{list-style:none;margin:0;padding:0}
+.slow-words__word{display:block;font-family:var(--font-mono);overflow-wrap:anywhere}
+#slow-words-box[hidden],#missed-words-list[hidden],#speed-kind[hidden],#word-list-kind[hidden]{display:none}
 .kb-detail__figs{flex:1 1 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);margin:0}
 .kb-detail__figs dt{font-size:var(--fs-200);color:var(--fg-2)}
 .kb-detail__figs dd{margin:0;font-size:var(--fs-400);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;color:var(--fg-0)}

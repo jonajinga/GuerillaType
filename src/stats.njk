@@ -186,10 +186,28 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 <section class="stats-view stats-category" id="progress" data-stats-view data-off aria-labelledby="progress-title">
   {{ top("progress-title", "Progress") }}
 
-  {# Speed: by run (the last runs, stats/viz-trend-d3.js) or by day, week
-     or month (stats/now-view.js). The two older parts keep their ids. #}
+  {# Speed: your measured speed (release 256; stats/measured-view.js),
+     the default, or All runs: by run (the last runs, stats/viz-trend-d3.js)
+     or by day, week or month (stats/now-view.js). The older parts keep
+     their ids. #}
   <section class="stats-section" id="trend">
     {{ head("speed-trend", "Speed", "speed-trend-in-stats", "the speed charts", '<span class="stats-section__note" id="speed-note"></span>') }}
+    <div class="seg seg--full" id="speed-kind" role="group" aria-label="Speed shown" hidden>
+      <button type="button" class="seg__opt" data-kind="measured" aria-pressed="true">Measured</button>
+      <button type="button" class="seg__opt" data-kind="runs" aria-pressed="false">All runs</button>
+    </div>
+    <div id="speed-measured">
+      <div class="stats-chart stats-progress"><svg id="measured-svg" role="img" aria-label="Your measured speed each day, with a band"></svg></div>
+      <p class="stats-section__lede" id="measured-line" hidden></p>
+      <div class="stats-progress__foot">
+        <span class="stats-key"><span class="stats-key__band" aria-hidden="true"></span>How sure the line is</span>
+        <details class="stats-progress__table">
+          <summary>{% inlineSvg "table-2" %}<span>Show as a table</span></summary>
+          <table class="stats-table"><thead><tr><th scope="col">Day</th><th scope="col">Measured speed</th></tr></thead><tbody id="measured-rows"></tbody></table>
+        </details>
+      </div>
+    </div>
+    <div id="speed-runs" hidden>
     <div class="seg seg--full" id="speed-by" role="group" aria-label="Speed by">
       <button type="button" class="seg__opt" data-unit="run" aria-pressed="false">Run</button>
       <button type="button" class="seg__opt" data-unit="day" aria-pressed="false">Day</button>
@@ -209,6 +227,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
           <table class="stats-table"><thead><tr><th scope="col">Period</th><th scope="col">Runs</th><th scope="col">Speed</th><th scope="col">Accuracy</th><th scope="col">New best</th></tr></thead><tbody id="progress-rows"></tbody></table>
         </details>
       </div>
+    </div>
     </div>
   </section>
 
@@ -256,6 +275,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
       {{ fig("Clean runs", "acc", "clean", "None yet") }}
       {{ fig("Errors per 1,000 keys", "acc", "errors", "None yet", "errorsSub", "") }}
       {{ fig("Accuracy at speed", "acc", "fast", "None yet", "fastSub", "") }}
+      {{ fig("Mistakes fixed", "acc", "fixed", "None yet", "fixedSub", "") }}
     </div></div>
   </section>
 
@@ -477,6 +497,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     <div class="glist"><div class="glist__rows" id="error-halves">
       {{ fig("First half", "halves", "early", "None yet") }}
       {{ fig("Second half", "halves", "late", "None yet") }}
+      {{ fig("Speed, second half", "halves", "pace", "None yet", "paceSub", "") }}
     </div></div>
   </section>
 </section>
@@ -487,9 +508,17 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 
   <section class="stats-section" id="missed-words-section">
     {{ head("missed-words", "Missed words", "missed-words-in-stats", "missed words", '<span class="stats-section__note" id="missed-words-summary"></span>') }}
+    {#- Missed or Slow (release 256): the words you mistype, or the words
+        you pause before (engine/slow-words.js), with the same Practice
+        and Clear. -#}
+    <div class="seg seg--full" id="word-list-kind" role="group" aria-label="Words shown" hidden>
+      <button type="button" class="seg__opt" data-words="missed" aria-pressed="true">Missed</button>
+      <button type="button" class="seg__opt" data-words="slow" aria-pressed="false">Slow</button>
+    </div>
     <ol class="missed-words" id="missed-words-list"></ol>
+    <div class="glist" id="slow-words-box" hidden><ol class="glist__rows slow-words" id="slow-words-list"></ol></div>
     <div class="stats-section__actions">
-      <a class="btn btn--primary" href="/practice/?mode=words&words=25&lang=missed">Practice these</a>
+      <a class="btn btn--primary" id="word-list-practice" href="/practice/?mode=words&words=25&lang=missed">Practice these</a>
       <button type="button" class="btn" id="missed-words-reset">Clear</button>
     </div>
   </section>
@@ -499,18 +528,13 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     <div id="char-table-host"></div>
   </section>
 
-  {# The section id must NOT be "bigram-chord": its heading holds that id,
-     so older links still land. #}
+  {#- Slowest letter pairs (release 256; stats/slow-pairs.js), where the
+      bigram chord was: a list, each pair a button that opens the triples
+      that end in it. The section and its heading keep the chord's ids,
+      so older links land. -#}
   <section class="stats-section" id="bigram-chord-section">
-    {{ head("bigram-chord", "Bigram chord", "bigram-chord-in-stats", "the bigram chord") }}
-    <div class="chart"><svg id="bigram-chord-svg" class="chart__svg" aria-label="Chord diagram of your letter-to-letter transitions"></svg></div>
-    <div class="chord-legend" aria-hidden="true">
-      <span class="chord-legend__item"><span class="chord-legend__swatch" data-sev="clean"></span>no errors</span>
-      <span class="chord-legend__item"><span class="chord-legend__swatch" data-sev="ok"></span>under 5%</span>
-      <span class="chord-legend__item"><span class="chord-legend__swatch" data-sev="warn"></span>5 to 15%</span>
-      <span class="chord-legend__item"><span class="chord-legend__swatch" data-sev="bad"></span>over 15%</span>
-    </div>
-    <div id="bigram-chord-chains" class="chord-chains"></div>
+    {{ head("bigram-chord", "Slowest letter pairs", "bigram-chord-in-stats", "the slowest letter pairs", '<span class="stats-section__note" id="pairs-note"></span>') }}
+    <div id="slow-pairs" class="slow-pairs"></div>
   </section>
 </section>
 

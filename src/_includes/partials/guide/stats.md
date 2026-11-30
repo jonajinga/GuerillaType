@@ -22,7 +22,7 @@ Each wrong key is named as one of six kinds: **next key** (a key beside the righ
 
 Each row gives its kind's share of your wrong keys, and a kind opens the mistakes it is made of, most often first. A letter left out with Stop on error off puts the keys after it one place off; those count once.
 
-A run keeps its wrong keys from this report's first day on, so runs typed before it are not counted. **Early and late in a run** compares your errors per 1,000 keys in the first and the second half of each run's time.
+A run keeps its wrong keys from this report's first day on, so runs typed before it are not counted. **Early and late in a run** compares your errors per 1,000 keys in the first and the second half of each run's time. **Speed, second half** compares the keys you typed in each half, which take equal time, so it is the change in your raw speed as a run goes on: "5% slower" means you tire, "3% faster" that you warm up. It needs 5 runs and 200 keys in each half.
 
 </details>
 
@@ -104,6 +104,7 @@ In Progress, from your recent runs that counted. A best accuracy says little onc
 - **Clean runs** is the share of those runs with no error left in the text.
 - **Errors per 1,000 keys** counts every mistake, corrected or not, over those runs and over every run kept.
 - **Accuracy at speed** compares your runs at or above your median speed with the slower ones. It shows whether going faster costs you accuracy.
+- **Mistakes fixed** is the share of your wrong keys in those runs that you fixed before each run ended, with how many you fixed and how many you left in. A run's mistakes left in are the characters still wrong at its end, held to its wrong keys, since one wrong key can leave two characters wrong; so the figure is close rather than exact. It needs 20 mistakes. The results card gives the same for one run, under Mistakes in Details.
 
 A flagged run enters none of these.
 
@@ -131,13 +132,19 @@ From the keyboard, Tab reaches the calendar once. The arrow keys move a day (lef
 
 <h3 id="speed-trend-in-stats">Speed trend</h3>
 
-Speed, in Progress, has four views. **Run** draws your last {{ site.trendRuns }} runs as a line. It helps you see a plateau.
+Speed, in Progress, opens on **Measured**: your measured speed each day, the speed your level is read from, mistakes included, which the skill model works out from your keys after each run of 30 seconds or more. It does not move with how hard a text was, so a day of long quotes or code does not read as a slump. **All runs** shows the speed of the runs themselves instead.
+
+The line is the average of your readings within a week either side of each day. The shaded band around it is how sure that average is: the true average lies inside it about two times in three, so it is wider where the readings around a day differ more. **Show as a table** lists each day's reading.
+
+Under the chart is one sentence on your last four to six weeks, from a straight line fitted to their readings once 8 days have one. When the line clearly rises, so that nine times in ten its true slope is above zero, it says how many weeks the next rank may take at that pace, as a range and never a date, and only when that is a year or less; your rank in Level and XP says the same. When it clearly falls, it says so. Otherwise it says you are **holding steady**, with one thing to try. With fewer readings it says nothing.
+
+Under **All runs**, **Run** draws your last {{ site.trendRuns }} runs as a line. It helps you see a plateau.
 
 A flagged run (over {{ site.flagWpm }} wpm) is left out. The note under the chart says how many were, and how many runs the chart holds until it has {{ site.trendRuns }}.
 
 ### Progress over time
 
-**Day**, **Week** and **Month**, in Speed, draw the average speed of your runs in each of the last 30 days, 26 weeks or 24 months, from your first period with a run if that is later. Every period has its place, so a gap in the line is time you did not type, and the note says how many periods the chart spans. A ring marks a period in which a test set a new personal best. **Show as a table** gives each period with runs: its runs, speed and accuracy.
+**Day**, **Week** and **Month**, under All runs in Speed, draw the average speed of your runs in each of the last 30 days, 26 weeks or 24 months, from your first period with a run if that is later. Every period has its place, so a gap in the line is time you did not type, and the note says how many periods the chart spans. A ring marks a period in which a test set a new personal best. **Show as a table** gives each period with runs: its runs, speed and accuracy.
 
 <h3 id="lesson-trends-in-stats">Lesson trends</h3>
 
@@ -150,6 +157,8 @@ Each key's speed or error rate, as you choose at the top of Keys and fingers, dr
 A key with fewer than two samples is left unfilled. Press or point at a key to read its speed, its error rate and how often you pressed it. A letter key counts both its cases, z and Z with Shift, and gives each one under the figures.
 
 On a phone the keyboard shows the letters, and **123** shows the numbers and marks.
+
+Two more lines follow once there is enough to go on. "Median 160 ms, hesitates 1 in 8" gives the middle of the key's press times, half quicker and half slower, and how many of its presses take twice that or longer. Each press is counted in one of six bands of time, so both are close rather than exact, and a key needs 30 presses counted since the bands began. **Typed instead** lists the keys you typed in its place, most often first, with how many times, counted from the day it began; a letter key counts both its cases.
 
 <h3 id="slowest-keys-in-stats">Slowest keys</h3>
 
@@ -167,17 +176,15 @@ Fingers gives each finger's error rate and average key time, so you can see whic
 
 <h3 id="character-report-in-stats">Character report</h3>
 
-Every character you have typed, with its samples, errors, error rate and average time. Sort by any column.
+Every character you have typed, with its samples, errors, error rate and average time, and the keys you typed in its place (**Typed instead**). Sort by any column.
 
-<h3 id="bigram-chord-in-stats">Bigram chord</h3>
+<h3 id="bigram-chord-in-stats">Slowest letter pairs</h3>
 
-<details class="article-more"><summary>How to read the chord</summary>
+<details class="article-more"><summary>How the pairs are ranked</summary>
 
-Pairs of letters you type, and how often you miss them. Each ribbon is a pair of letters you have typed.
+The pairs of letters you type slowest, slowest first, in Letters and words, each with its speed, the presses it is from and its error rate. A pair's time is the time of its second key after the first, over about your last 100 presses of that pair. Press a pair to see the three letters that end in it, which show the letter before it that slows it most.
 
-It leaves the key you pressed first and lands on the key you pressed next. Its width is the number of samples the adaptive model holds for the pair. Its color is how often you got the pair wrong. Choose a ribbon to see the trigrams it leads into.
-
-The counts are recent, not lifetime: the model keeps about the last 100 samples of each pair. The space bar is left out, because every word boundary passes through it.
+A pair typed only a few times could be slow by chance, so its time is pulled toward your usual pair time, as if it had 10 more presses at that time; a pair with many presses keeps nearly its own. The speed shown is that time as a speed. A press after a pause of two seconds or more is not timed and not counted, and pairs with a space are left out, because every word passes through the space bar.
 
 </details>
 
@@ -187,11 +194,15 @@ The words you mistype most, by a score of how often and how recently you missed 
 
 **Practice these** starts a 25-word test from them, and **Clear** empties the list. The "My missed words" word list draws from it.
 
+**Slow** shows instead the words you pause before. After each run, the pause before each word, from the key that ended the word before it to the word's first key, is read against your usual pause in that run: twice as long or more, and at least 0.2 seconds longer, marks the word slow. A pause of over three seconds is a break, not a pause, and a run needs 8 words to compare. Each slow word shows how many runs it was slow in, and how long you usually pause before it, as times your usual pause. A word typed quickly and with no wrong key three times leaves the list. **Practice these** and **Clear** work on the list shown{% if site.accounts.enabled %}, and slow words sync as missed words do, the words of your own texts staying on this device{% endif %}.
+
 <h3 id="personal-bests-in-stats">Personal bests</h3>
 
 One for each setup of a timed, word or quote test: its length, word list, punctuation and numbers, rules and keyboard layout. They are grouped as timed tests, word tests and quotes, and ordered by length. Each quote you have typed keeps a best of its own.
 
 A run sets a best only if it counts: not practice, an early end, a pause, a repeat, a run from a link, a run under the minimum length, or a flagged run.
+
+On the results card a new best says what it beat, "New personal best, up 2.4 on 68": the gain to a tenth and your old best. A test that could set a best and did not says your best for its setup and your usual speed there, the middle of your last 10 counted runs of it once there are 3: "Your best here: 72. Usual: 64."
 
 ### Run detail
 

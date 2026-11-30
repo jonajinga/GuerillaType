@@ -245,7 +245,8 @@ function headHtml(layout, data, pbInHead) {
   const best = pbInHead && data.pbHtml ? data.pbHtml : "";
   /* Standard keeps the time typed today in Details, under the time
      there, so the three numbers stay one line tall. */
-  const measureOf = (id) => (id === "time" && layout.preset === "standard" ? { ...data.measures[id], sub: "" } : data.measures[id]);
+  /* Mistakes fixed (release 256) likewise stays in Details there. */
+  const measureOf = (id) => ((id === "time" || id === "errors") && layout.preset === "standard" ? { ...data.measures[id], sub: "" } : data.measures[id]);
   return (data.who ? `<div class="results__who" data-who></div>` : "")
     + (best ? `<div class="results__lead results__lead--best">${best}</div>` : "")
     + (lead ? `<div class="results__lead">${lead}</div>` : "")

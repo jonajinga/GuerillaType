@@ -68,6 +68,9 @@ import { capWorks, mergePast, isWorkKey, parseChapterKey } from "../engine/work-
 import { KEYED_LISTS, listOf, wholeOf, mergeKeyedList } from "../engine/keyed-lists.js";
 import { countsAsRun } from "../engine/run-counts.js";
 import { localDayIso, localHourKey } from "../util/format.js";
+import { isOneChar, trimTyped } from "../engine/typed-instead.js";
+import { slowScore } from "../engine/slow-words.js";
+import { SLOW_WORDS_CAP } from "../engine/limits.js";
 /* The cap of saved history filters, written out so the fold does not
    load the history page (stats/history.js PRESETS_MAX). */
 const PRESETS_MAX = 8;
@@ -115,7 +118,18 @@ export const ADDITIVE = {
   /* t and tMs: the timed presses and their time (release 238; a key's
      press time is tMs / t), sparse, so a key from before has none. */
   perFinger:     { sum: ["n", "errors", "sumMs", "t", "tMs"], max: [], sparse: ["t", "tMs"] },
-  perCharDetail: { sum: ["n", "errors", "sumMs", "t", "tMs"], max: ["lastSeen", "lastError"], sparse: ["t", "tMs"] },
+  /* h0 to h5: a key's timed presses in each of six bands of time, its
+     hesitation (release 256; engine/adaptive.js, HESITATION_EDGES),
+     sparse, so a key from before has none. */
+  perCharDetail: { sum: ["n", "errors", "sumMs", "t", "tMs", "h0", "h1", "h2", "h3", "h4", "h5"], max: ["lastSeen", "lastError"], sparse: ["t", "tMs", "h0", "h1", "h2", "h3", "h4", "h5"] },
+  /* What you type instead (release 256; engine/typed-instead.js): under
+     each key, a count for every key typed in its place. Its fields are
+     the keys themselves (`any`), each one character (`key` checks both
+     levels), and the summed map is trimmed (`trim`) to the keys typed
+     most, the same on every device. Only the totals are trimmed, never
+     the base, so what a device uploads as its own is never more than it
+     typed. */
+  typedInstead:  { sum: [], max: [], any: true, key: isOneChar, trim: trimTyped },
   /* Typing totals per work and per chapter of one (engine/work-stats.js):
      runs, time, characters, mistakes and the sums of speed and accuracy
      add; the best speed and the last day take the larger, and the first
@@ -125,7 +139,7 @@ export const ADDITIVE = {
 };
 /* Additive, but part of what "Reset adaptive model" clears, so they are
    only summed across devices that share the current model epoch. */
-export const EPOCH_BOUND = ["perFinger", "perCharDetail"];
+export const EPOCH_BOUND = ["perFinger", "perCharDetail", "typedInstead"];
 /* The old XP was a lifetime sum here until schema 8 removed it; XP now
    comes from skill (engine/skill.js), which is folded by rule 2. */
 /* runsStarted, runsFinished and restarts are the per-person totals of
@@ -164,14 +178,21 @@ export const DEVICE_PREFERENCES = ["physicalKeyboard", "mobileKeyboard", "layout
 
 /* ---------------- rule 1: additive ---------------- */
 
-/* A sparse field (see ADDITIVE) that came out zero is not written. */
+/* A sparse field (see ADDITIVE) that came out zero is not written; in a
+   family of `any` fields, no zero is. */
 function dropSparseZeros(out, spec) {
-  for (const f of spec.sparse || []) if (out[f] === 0) delete out[f];
+  for (const f of spec.any ? Object.keys(out) : spec.sparse || []) if (out[f] === 0) delete out[f];
   return out;
+}
+/* The fields a bucket sums: the family's own, or for `any`, every field
+   either side holds that the family's `key` takes. */
+function sumFields(spec, a, b) {
+  if (!spec.any) return spec.sum;
+  return [...keysOf(a, b)].filter((f) => !spec.key || spec.key(f));
 }
 function addBucket(a, b, spec) {
   const out = {};
-  for (const f of spec.sum) out[f] = num(a && a[f]) + num(b && b[f]);
+  for (const f of sumFields(spec, a, b)) out[f] = num(a && a[f]) + num(b && b[f]);
   for (const f of spec.max) {
     const v = Math.max(num(a && a[f]), num(b && b[f]));
     // 0 means "never"; these fields are null until the first time.
@@ -190,29 +211,37 @@ function subBucket(a, b, spec) {
   // Clamped: a contribution cannot be negative. It could only go below
   // zero if the totals were edited by hand, and a negative count uploaded
   // as "mine" would subtract from everybody else.
-  for (const f of spec.sum) out[f] = Math.max(0, num(a && a[f]) - num(b && b[f]));
+  for (const f of sumFields(spec, a)) out[f] = Math.max(0, num(a && a[f]) - num(b && b[f]));
   for (const f of [...spec.max, ...(spec.min || [])]) { const v = num(a && a[f]); out[f] = v > 0 ? v : null; }
   return dropSparseZeros(out, spec);
 }
 function maxBucket(a, b, spec) {
   const out = {};
-  for (const f of [...spec.sum, ...spec.max]) {
+  for (const f of [...sumFields(spec, a, b), ...spec.max]) {
     const v = Math.max(num(a && a[f]), num(b && b[f]));
     out[f] = spec.max.includes(f) && v <= 0 ? null : v;
   }
   for (const f of spec.min || []) out[f] = minOf(a && a[f], b && b[f]);
   return dropSparseZeros(out, spec);
 }
-const emptyBucket = (e, spec) => spec.sum.every((f) => num(e[f]) === 0);
+const emptyBucket = (e, spec) => sumFields(spec, e).every((f) => num(e[f]) === 0);
+/* The buckets of a map a family takes (its `key`, where it has one). */
+const bucketKeys = (spec, ...maps) => [...keysOf(...maps)].filter((k) => !spec.key || spec.key(k));
 
 export function addMaps(a, b, spec) {
   const out = {};
-  for (const k of keysOf(a, b)) out[k] = addBucket(obj(a)[k], obj(b)[k], spec);
+  for (const k of bucketKeys(spec, a, b)) {
+    const e = addBucket(obj(a)[k], obj(b)[k], spec);
+    if (!spec.any || !emptyBucket(e, spec)) out[k] = e;
+  }
   return out;
 }
+/* The totals as shown: summed, then trimmed where the family is
+   (typedInstead). */
+const shownMap = (m, spec) => (spec.trim ? spec.trim(m) : m);
 export function subMaps(a, b, spec) {
   const out = {};
-  for (const k of Object.keys(obj(a))) {
+  for (const k of bucketKeys(spec, a)) {
     const e = subBucket(a[k], obj(b)[k], spec);
     // A bucket this device added nothing to is not part of its
     // contribution. Leaving it in would be harmless to the sums and would
@@ -223,7 +252,10 @@ export function subMaps(a, b, spec) {
 }
 function maxMaps(a, b, spec) {
   const out = {};
-  for (const k of keysOf(a, b)) out[k] = maxBucket(obj(a)[k], obj(b)[k], spec);
+  for (const k of bucketKeys(spec, a, b)) {
+    const e = maxBucket(obj(a)[k], obj(b)[k], spec);
+    if (!spec.any || !emptyBucket(e, spec)) out[k] = e;
+  }
   return out;
 }
 
@@ -260,7 +292,13 @@ function bestEvidence(sources, family) {
     }
   }
   const out = {};
-  for (const k of Object.keys(pick)) out[k] = { n: num(pick[k].e.n), errors: num(pick[k].e.errors), sumMs: num(pick[k].e.sumMs) };
+  for (const k of Object.keys(pick)) {
+    const e = pick[k].e;
+    out[k] = { n: num(e.n), errors: num(e.errors), sumMs: num(e.sumMs) };
+    /* The timed presses and their time (release 256; engine/adaptive.js,
+       addSample), with the entry they belong to. */
+    if (num(e.t) > 0) { out[k].t = num(e.t); out[k].tMs = num(e.tMs); }
+  }
   return out;
 }
 function better(e, s, curE, curS) {
@@ -575,6 +613,10 @@ export function toBlob(profile, deviceId, nowIso) {
     missedWords: publicMissed(p.missedWords),
     missedRetired: obj(p.missedRetired),
     missedWordsPeak: num(p.missedWordsPeak),
+    /* Slow words (release 256), kept off the wire for a word of one's own
+       text, as the missed words are. */
+    slowWords: publicMissed(p.slowWords),
+    slowRetired: obj(p.slowRetired),
 
     sessions: arr(p.sessions),
     testBests: obj(p.testBests),
@@ -720,7 +762,7 @@ export function mergeRemote(local, blobs, opts = {}) {
   const P = { ...L };
   for (const f of Object.keys(ADDITIVE)) {
     const bound = EPOCH_BOUND.includes(f);
-    P[f] = addMaps(bound && localStale ? {} : own[f], base[f], ADDITIVE[f]);
+    P[f] = shownMap(addMaps(bound && localStale ? {} : own[f], base[f], ADDITIVE[f]), ADDITIVE[f]);
   }
   const lifetime = { ...obj(L.lifetime) };
   for (const k of LIFETIME_SUMS) lifetime[k] = num(own.lifetime[k]) + num(base.lifetime[k]);
@@ -760,9 +802,11 @@ export function clampStamps(side, limitMs) {
   if (Array.isArray(out.sessions) && out.sessions.some((r) => r && late(r.tagsAt))) {
     out.sessions = out.sessions.map((r) => (r && late(r.tagsAt) ? { ...r, tagsAt: lim } : r));
   }
-  if (out.missedWords && typeof out.missedWords === "object" && Object.values(out.missedWords).some((e) => e && (num(e.last) > limitMs || num(e.since) > limitMs))) {
-    out.missedWords = Object.fromEntries(Object.entries(out.missedWords).map(([w, e]) => [w, e && (num(e.last) > limitMs || num(e.since) > limitMs)
-      ? { ...e, last: Math.min(num(e.last), limitMs), since: Math.min(num(e.since), limitMs) } : e]));
+  for (const f of ["missedWords", "slowWords"]) {
+    if (out[f] && typeof out[f] === "object" && Object.values(out[f]).some((e) => e && (num(e.last) > limitMs || num(e.since) > limitMs))) {
+      out[f] = Object.fromEntries(Object.entries(out[f]).map(([w, e]) => [w, e && (num(e.last) > limitMs || num(e.since) > limitMs)
+        ? { ...e, last: Math.min(num(e.last), limitMs), since: Math.min(num(e.since), limitMs) } : e]));
+    }
   }
   return out;
 }
@@ -825,7 +869,7 @@ export function mergeSnapshot(local, imported, opts = {}) {
   /* A backup is the person's own file, so its missed words come whole:
      toBlob() leaves out the ones from their own texts, which is right for
      a blob that goes to the server but drops them from a restore. */
-  const snapshot = { ...toBlob({ ...I, sync: undefined }, "(backup file)"), missedWords: obj(I.missedWords), pins: obj(I.pins) };
+  const snapshot = { ...toBlob({ ...I, sync: undefined }, "(backup file)"), missedWords: obj(I.missedWords), slowWords: obj(I.slowWords), pins: obj(I.pins) };
   const remotes = [snapshot];
   const epoch = latestEpoch(L, remotes);
   const localStale = str(L.modelEpoch) < epoch;
@@ -835,7 +879,7 @@ export function mergeSnapshot(local, imported, opts = {}) {
     for (const f of Object.keys(ADDITIVE)) {
       const mine = EPOCH_BOUND.includes(f) && localStale ? {} : obj(L[f]);
       const theirs = EPOCH_BOUND.includes(f) && str(I.modelEpoch) !== epoch ? {} : obj(I[f]);
-      P[f] = maxMaps(mine, theirs, ADDITIVE[f]);
+      P[f] = shownMap(maxMaps(mine, theirs, ADDITIVE[f]), ADDITIVE[f]);
     }
   } else if (localStale) {
     /* A syncing profile keeps its totals, but the model counts are not
@@ -858,6 +902,66 @@ function latestEpoch(L, remotes) {
   let epoch = str(L.modelEpoch);
   for (const r of remotes) epoch = laterStr(epoch, r.modelEpoch);
   return epoch;
+}
+
+/* A rolling list of words, { word: { n, last, since, k, c, ...also } },
+   folded from every copy: per word the highest count and the latest
+   sighting, never a sum (the missed words since release 53, the slow
+   words since release 256). `also` names more counts taken the same way
+   as n (the slow words' sum of pauses). A clear at `reset` drops what
+   was last seen before it and the counts begun before it; a word retired
+   (typed cleanly three times, release 247) is dropped where its last
+   sighting is no later than the latest retirement any copy knows. The
+   list is trimmed to `cap` by `score`, the word as the tiebreak, so
+   every device keeps the same words. */
+function foldWords(L, remotes, resets, { field, retired: retiredField, reset, cap, score, also = [] }) {
+  const out = {};
+  for (const src of [obj(L[field]), ...remotes.map((r) => obj(r[field]))]) {
+    for (const w of Object.keys(src)) {
+      const e = src[w];
+      if (!e || typeof e !== "object") continue;
+      if (resetCovers(resets, num(e.last), reset)) continue;
+      /* The count only holds sightings made since the latest clear. An
+         entry that started before it (a device that has not heard about
+         the clear yet) has its count dropped, and keeps only what came
+         after the clear. Entries from before `since` existed count as
+         started before any clear. */
+      const clearedAt = ms(resets[reset]);
+      const started = num(e.since);
+      const before = clearedAt && started <= clearedAt;
+      const n = before ? 0 : num(e.n);
+      if (n <= 0) continue;
+      const cur = out[w];
+      out[w] = cur
+        ? { n: max(cur.n, n), last: max(cur.last, e.last), since: cur.since && started ? Math.min(cur.since, started) : started }
+        : { n, last: num(e.last), since: started };
+      for (const f of also) {
+        const v = max(cur && cur[f], before ? 0 : e[f]);
+        if (v > 0) out[w][f] = v;
+      }
+      // The mark that keeps a word of one's own text off the wire
+      // survives the fold; only a public sighting removes it, and
+      // that happens in the recorder, not here.
+      if (e.c || (cur && cur.c)) out[w].c = 1;
+      /* Clean typings since the latest sighting (release 247): kept from
+         a copy that saw that sighting, the higher of them. */
+      const k = max(cur && num(cur.last) >= num(e.last) ? num(cur.k) : 0, num(e.last) >= num(out[w].last) ? num(e.k) : 0);
+      if (k > 0) out[w].k = k;
+    }
+  }
+  /* A word that left the list on some device: the latest such time from
+     every copy, and a word last seen before it stays gone. */
+  const retired = {};
+  for (const src of [obj(L[retiredField]), ...remotes.map((r) => obj(r[retiredField]))]) {
+    for (const [w, t] of Object.entries(src)) if (num(t) > 0) retired[w] = max(retired[w] || 0, num(t));
+  }
+  for (const w of Object.keys(out)) if (retired[w] && num(out[w].last) <= retired[w]) delete out[w];
+  const gone = Object.entries(retired);
+  const keptRetired = Object.fromEntries(gone.sort((a, b) => b[1] - a[1]).slice(0, cap));
+  const ws = Object.keys(out);
+  if (ws.length <= cap) return { words: out, retired: keptRetired };
+  ws.sort((a, b) => (score(out[b]) - score(out[a])) || (a < b ? -1 : 1));
+  return { words: Object.fromEntries(ws.slice(0, cap).map((w) => [w, out[w]])), retired: keptRetired };
 }
 
 /* Rules 2, 3 and 4, and the resets. `P` already has its additive fields
@@ -935,57 +1039,17 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   /* Missed words: a rolling list of what is currently hard, so the same
      reasoning as the model -- the highest count and the latest sighting,
      never a sum. A "clear the list" on any device removes everything
-     last missed before it. */
+     last missed before it. Slow words (release 256, engine/
+     slow-words.js) are folded by the same rule, with their sum of pauses
+     taken like the count, and their own clear ("slow"). */
   {
-    const out = {};
-    for (const src of [obj(L.missedWords), ...remotes.map((r) => obj(r.missedWords))]) {
-      for (const w of Object.keys(src)) {
-        const e = src[w];
-        if (!e || typeof e !== "object") continue;
-        if (resetCovers(resets, num(e.last), "missed")) continue;
-        /* The count only holds misses made since the latest clear. An entry
-           that started before it (a device that has not heard about the
-           clear yet) has its count dropped, and keeps only what it missed
-           after the clear. Entries from before `since` existed count as
-           started before any clear. */
-        const clearedAt = ms(resets["missed"]);
-        const started = num(e.since);
-        const n = clearedAt && started <= clearedAt ? 0 : num(e.n);
-        if (n <= 0) continue;
-        const cur = out[w];
-        out[w] = cur
-          ? { n: max(cur.n, n), last: max(cur.last, e.last), since: cur.since && started ? Math.min(cur.since, started) : started }
-          : { n, last: num(e.last), since: started };
-        // The mark that keeps a word of one's own text off the wire
-        // survives the fold; only a public sighting removes it, and
-        // that happens in the recorder, not here.
-        if (e.c || (cur && cur.c)) out[w].c = 1;
-        /* Clean typings since the latest miss (release 247): kept from a
-           copy that saw that miss, the higher of them. */
-        const k = max(cur && num(cur.last) >= num(e.last) ? num(cur.k) : 0, num(e.last) >= num(out[w].last) ? num(e.k) : 0);
-        if (k > 0) out[w].k = k;
-      }
-    }
-    /* A word typed cleanly three times left the list on some device
-       (release 247, engine/session-recorder.js): the latest such time from
-       every copy, and a word last missed before it stays gone. */
-    const retired = {};
-    for (const src of [obj(L.missedRetired), ...remotes.map((r) => obj(r.missedRetired))]) {
-      for (const [w, t] of Object.entries(src)) if (num(t) > 0) retired[w] = max(retired[w] || 0, num(t));
-    }
-    for (const w of Object.keys(out)) if (retired[w] && num(out[w].last) <= retired[w]) delete out[w];
-    {
-      const gone = Object.entries(retired);
-      P.missedRetired = Object.fromEntries(gone.sort((a, b) => b[1] - a[1]).slice(0, MISSED_WORDS_CAP));
-    }
-    const ws = Object.keys(out);
-    if (ws.length > MISSED_WORDS_CAP) {
-      ws.sort((a, b) => (weightedMissScore(out[b], nowMs) - weightedMissScore(out[a], nowMs)) || (a < b ? -1 : 1));
-      P.missedWords = Object.fromEntries(ws.slice(0, MISSED_WORDS_CAP).map((w) => [w, out[w]]));
-    } else {
-      P.missedWords = out;
-    }
+    const missed = foldWords(L, remotes, resets, { field: "missedWords", retired: "missedRetired", reset: "missed", cap: MISSED_WORDS_CAP, score: (e) => weightedMissScore(e, nowMs) });
+    P.missedWords = missed.words;
+    P.missedRetired = missed.retired;
     P.missedWordsPeak = remotes.reduce((n, r) => max(n, r.missedWordsPeak), num(L.missedWordsPeak));
+    const slow = foldWords(L, remotes, resets, { field: "slowWords", retired: "slowRetired", reset: "slow", cap: SLOW_WORDS_CAP, score: (e) => slowScore(e, nowMs), also: ["s"] });
+    if (Object.keys(slow.words).length || "slowWords" in L) P.slowWords = slow.words;
+    if (Object.keys(slow.retired).length || "slowRetired" in L) P.slowRetired = slow.retired;
   }
 
   /* ---- 3. best / union ---- */

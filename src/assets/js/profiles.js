@@ -900,7 +900,7 @@ export function saveCollections(list) {
    reset leaves a note -- a path and the time -- and the fold drops any
    record older than a note that covers it (sync/merge.js).
 
-   Paths: "missed"; "corpus:<kind>" and "corpus:<kind>:<id>";
+   Paths: "missed"; "slow" (the slow words, release 256); "corpus:<kind>" and "corpus:<kind>:<id>";
    "book:<slug>" and "book:<slug>:<chapter>:<paragraph>"; "fav:<quote
    id>" for a quote taken off the favourites (personal.js); "read:<kind>"
    and "read:<kind>:<id>" for read marks (engine/reading.js);
@@ -925,9 +925,11 @@ export function resetAdaptiveModel() {
   return updateActive((p) => {
     p.perKey = {}; p.perBigram = {}; p.perTrigram = {};
     p.perFinger = {}; p.perCharDetail = {};
+    /* What you type instead (release 256) is part of the key model. */
+    if (p.typedInstead) p.typedInstead = {};
     p.modelEpoch = at;
     p.modelAt = null;
-    if (p.sync && p.sync.base) p.sync = { ...p.sync, base: { ...p.sync.base, perFinger: {}, perCharDetail: {} } };
+    if (p.sync && p.sync.base) p.sync = { ...p.sync, base: { ...p.sync.base, perFinger: {}, perCharDetail: {}, typedInstead: {} } };
     return p;
   });
 }

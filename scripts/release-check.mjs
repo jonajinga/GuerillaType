@@ -318,7 +318,10 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
   "quarters-items",
   /* The arithmetic of Stats (release 242): the page it reads is built
      in both, with People like you only in the one with accounts. */
-  "stats-math"];
+  "stats-math",
+  /* The stats additions and the new measures (release 256): the card and
+     Stats in both builds, as asked. */
+  "stats-additions"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

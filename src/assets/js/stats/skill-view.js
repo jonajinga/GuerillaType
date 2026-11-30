@@ -26,6 +26,7 @@ import { loadReference, referenceList } from "../engine/skill-ref.js";
 import { trackLabel, bandWords, toNext, levelMeterHtml, effSpeed, languageName } from "./xp-view.js";
 import { speedText, speedValue, speedUnit } from "../util/speed-unit.js";
 import { partFailed } from "./part-error.js";
+import { measuredReadings, trendOf, rankCardWeeks } from "./measured-view.js";
 
 /* Your rank, large (social/rank-tag.js). Loaded with the page, not with
    this file, which the simulator also reads in Node. */
@@ -201,7 +202,13 @@ export async function paintSkill(root, profile, now = Date.now()) {
   const t = tracks[first.track];
   /* Your rank, over the level (engine/rank.js). */
   const unit = speedUnit(profile);
-  paintOwnRank(ownRank, first.level, (w) => speedText(w, unit));
+  /* How long the next rank may take (release 256; stats/measured-view.js),
+     after "to go", only when the last weeks are clearly rising. */
+  const weeks = rankCardWeeks(trendOf(measuredReadings(profile, now).points, now), first.wpm, first.level);
+  paintOwnRank(ownRank, first.level, (w) => speedText(w, unit)).then(() => {
+    const next = weeks && ownRank && ownRank.querySelector("[data-rank-own-next]");
+    if (next && next.textContent && !next.textContent.endsWith(weeks) && next.textContent !== "The highest rank") next.textContent += weeks;
+  });
   q("level").textContent = fmt(first.level);
   q("line").textContent = first.line;
   q("meter").innerHTML = levelMeterHtml(first.level, first.wpm);
