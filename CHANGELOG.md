@@ -17,6 +17,31 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 249: More of your things on every device (2026-11-30)
+
+The owner's answer of November 30, 2026 to release 248's three recommendations: "sync all three". Each of these was kept on one device before.
+
+- **The dictionary's schedule of missed words.** It is now the profile's `dictionaryReview`. Each word is `{ step, due, len, at }`; a learned word becomes `{ at, done: true }`. `at` is the time of the word's last review.
+  - Sync (merge.js, foldSocial): the later review wins per word, and the union of words is kept. A learned word stays learned on every device. 245's `clampStamps` holds the times like any other.
+  - engine/dictionary.js keeps its rules, and the practice page hands it a store backed by the profile (dictionary-review.js `reviewStore`).
+  - The early script still reads `tt:dictionary-review`, which is now a copy written whenever the schedule is read or changed.
+  - On a device's first load, the schedule it kept before is merged into the open profile word by word (`tt:dictionary-review-moved`). Each word's last review is worked out from its due time and step.
+- **A place in a class or a family.** It is now the profile's `memberships.class` and `memberships.family`: `{ place, at }` while joined, `{ at, left: true }` once left.
+  - Sync: last writer per kind, so joining and leaving both travel.
+  - The service's answers (the names, the work) change the place but not its `at`. A device that only heard the latest work cannot undo a leave made elsewhere.
+  - social/places.js moves a browser's old `tt:classes` and `tt:families` places into their profiles on first read, with an old time (`MOVED_AT`) so any later join or leave wins, and then removes the keys.
+  - main.js and the work card load when the open profile holds a place, or while an old key is still there.
+- **Progress links' keys.** They travel in the account's own copy of its things, as short links' keys do (sync/keep.js, `progress`), for the profiles of the account only (social/progress-keys.js).
+  - Per profile the later record wins: a link made, updated or withdrawn. A withdrawal is kept as a record until the link would have ended.
+  - A link from before this release gets its make time from its end day.
+  - The progress page loads again when a sync changes its link.
+  - The progress link service still keeps no account, and the Worker's account copy is opaque, so no Worker code changed. New Worker tests (keep.test.ts) show that a key put in the account by one device lets a second session of the account withdraw the link, that the service's row holds no user, and that another account cannot read the copy.
+- Words: the privacy page, the guide (practice modes, stats), and the class, family and progress link pages now say where each is kept, true in both builds.
+- Tests:
+  - check-sync-merge has four tests: the later review per word and the union, a learned word that stays learned, joining and leaving a class and a family, and older blobs.
+  - check-sync-engine L runs through the real modules on two devices: each of the three moves in on first load and reaches the other device, and a learned word, a class left and a withdrawn link all travel.
+  - check-classes and check-families read the place from the profile.
+
 ## Release 248: Your quarters and your day on every device (2026-11-30)
 
 The owner's report of November 30, 2026, 09:13, on the phone: the results card said "Under a minute today" after several minutes on the desktop, and the quarters, inside and outside, showed a bare hut while the desktop held a wind chime, a hanging plant, a lantern, a library ladder, a tin mug, a stove, a parrot perch and a roof birdhouse.

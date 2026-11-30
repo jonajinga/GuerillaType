@@ -622,6 +622,14 @@ export function toBlob(profile, deviceId, nowIso) {
        stays on the device, as the text does. */
     pins: sharedPins(p.pins),
 
+    /* Release 249. The dictionary's spaced schedule of missed words
+       (dictionary-review.js), one record per word with the time of its
+       last review, a word learned kept as a record of that; and the
+       profile's place in a class and in a family (social/places.js),
+       each with the time it was joined or left. */
+    dictionaryReview: obj(p.dictionaryReview),
+    memberships: obj(p.memberships),
+
     resets: obj(p.resets),
   };
 }
@@ -733,7 +741,7 @@ export function clampStamps(side, limitMs) {
   const out = { ...side };
   for (const f of ["settingsAt", "preferencesAt", "resets"]) if (f in out) out[f] = isoMap(out[f]);
   for (const f of ["nameAt", "collectionsAt"]) if (late(out[f])) out[f] = lim;
-  for (const f of ["tagDefs", "presets", "pins", "ratings", "itemRatings"]) if (f in out) out[f] = atMap(out[f]);
+  for (const f of ["tagDefs", "presets", "pins", "ratings", "itemRatings", "dictionaryReview", "memberships"]) if (f in out) out[f] = atMap(out[f]);
   for (const f of ["favorites", "itemFavorites"]) if (f in out) out[f] = atList(out[f]);
   if (out.listStamps && typeof out.listStamps === "object") {
     const ls = {};
@@ -1183,6 +1191,24 @@ function lwwById(maps, keyOk, clean) {
   }
   return out;
 }
+/* Release 249: a missed word's place in the dictionary's schedule
+   (engine/dictionary.js recordReview), or a word learned. */
+const isReviewId = (k) => typeof k === "string" && k.length > 0 && k.length <= 120;
+function cleanReview(e) {
+  if (!e || typeof e !== "object" || !str(e.at)) return null;
+  if (e.done === true) return { at: str(e.at), done: true };
+  if (!Number.isFinite(e.due) || !Number.isInteger(e.step) || e.step < 0 || typeof e.len !== "string") return null;
+  return { step: e.step, due: e.due, len: e.len.slice(0, 20), at: str(e.at) };
+}
+/* Release 249: a place in a class (social/class-place.js) or a family
+   (social/family-place.js), kept as the service handed it, or left. */
+const isRoomKind = (k) => k === "class" || k === "family";
+function cleanRoom(e) {
+  if (!e || typeof e !== "object" || Array.isArray(e) || !str(e.at)) return null;
+  if (e.left === true) return { at: str(e.at), left: true };
+  if (!e.place || typeof e.place !== "object" || Array.isArray(e.place)) return null;
+  return { place: e.place, at: str(e.at) };
+}
 const cleanTagDef = (d) => (d && typeof d === "object" && str(d.at) ? { on: d.on === true, at: str(d.at) } : null);
 const cleanRating = (e) => (e && typeof e === "object" && str(e.at) && isRating(e.r) ? { r: e.r, at: str(e.at) } : null);
 const cleanFavorite = (f) => (f && typeof f === "object" && isQuoteId(f.id) && str(f.at) ? { id: f.id, at: str(f.at) } : null);
@@ -1203,6 +1229,16 @@ function foldSocial(P, L, remotes, resets) {
 
   const ratings = lwwById(all.map((s) => s.ratings), isQuoteId, cleanRating);
   put("ratings", ratings, !Object.keys(ratings).length);
+
+  /* Release 249. The dictionary's schedule: LAST REVIEW PER WORD, a
+     union of the words, a word learned (done) kept as the record of it,
+     so another device cannot bring it back. */
+  const review = lwwById(all.map((s) => s.dictionaryReview), isReviewId, cleanReview);
+  put("dictionaryReview", review, !Object.keys(review).length);
+  /* A place in a class or a family: LAST WRITER PER KIND, a place left
+     kept as the record of it, so leaving travels. */
+  const rooms = lwwById(all.map((s) => s.memberships), isRoomKind, cleanRoom);
+  put("memberships", rooms, !Object.keys(rooms).length);
 
   /* Favourites: resets applied to each side first, as for corpus marks
      above, then one record per quote (the later), newest first. */

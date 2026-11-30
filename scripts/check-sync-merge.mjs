@@ -1163,3 +1163,53 @@ test("248 quarters: the fold is idempotent, commutative and convergent over rand
     eq(devs[2].p.preferences.quarters, devs[0].p.preferences.quarters, "convergent " + trial);
   }
 });
+
+/* ---------------- release 249: the dictionary's schedule and places ---------------- */
+
+test("249 the dictionary's schedule: the later review of each word, every word of either device", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.dictionaryReview = { lucid: { step: 1, due: 100, len: "short", at: at(5) }, bear: { step: 0, due: 50, len: "medium", at: at(1) } };
+  b.p.dictionaryReview = { lucid: { step: 0, due: 90, len: "short", at: at(3) }, crisp: { step: 0, due: 70, len: "long", at: at(4) } };
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  for (const d of [a, b]) {
+    eq(Object.keys(d.p.dictionaryReview).sort(), ["bear", "crisp", "lucid"], d.id);
+    assert.equal(d.p.dictionaryReview.lucid.step, 1, d.id);
+  }
+});
+
+test("249 a word learned on one device stays learned on the other; one missed again later comes back", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.dictionaryReview = { lucid: { at: at(6), done: true }, bear: { at: at(2), done: true } };
+  b.p.dictionaryReview = { lucid: { step: 2, due: 100, len: "short", at: at(4) }, bear: { step: 0, due: 90, len: "short", at: at(8) } };
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  for (const d of [a, b]) {
+    assert.equal(d.p.dictionaryReview.lucid.done, true, d.id);
+    assert.equal(d.p.dictionaryReview.bear.step, 0, d.id);
+  }
+});
+
+test("249 a place in a class joined on one device reaches the other, and leaving travels", () => {
+  const a = device("devA"), b = device("devB");
+  const place = { pupil: "p".repeat(16), key: "k".repeat(43), name: "Quiet Otters", me: "Amber Heron", work: null };
+  a.p.memberships = { class: { place, at: at(3) } };
+  catchUp(b, [upload(a)]);
+  eq(b.p.memberships.class.place, place);
+  b.p.memberships = { class: { at: at(9), left: true } };
+  catchUp(a, [upload(b)]);
+  assert.equal(a.p.memberships.class.left, true);
+  // A family is its own kind: leaving the class leaves it alone.
+  a.p.memberships.family = { place: { family: "f1", account: "u-1" }, at: at(10) };
+  catchUp(b, [upload(a)]);
+  assert.equal(b.p.memberships.class.left, true);
+  eq(b.p.memberships.family.place, { family: "f1", account: "u-1" });
+});
+
+test("249 a profile with neither gets neither field; a blob from before carries none and changes nothing", () => {
+  const a = device("devA"), b = device("devB");
+  catchUp(a, [upload(b)]);
+  assert.ok(!("dictionaryReview" in a.p) && !("memberships" in a.p));
+  a.p.memberships = { class: { place: { pupil: "x", key: "y" }, at: at(1) } };
+  const old = upload(b); delete old.memberships; delete old.dictionaryReview;
+  catchUp(a, [old]);
+  eq(a.p.memberships.class.place, { pupil: "x", key: "y" });
+});

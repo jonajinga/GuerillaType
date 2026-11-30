@@ -84,16 +84,20 @@ export function wordOfDayHash(day = dayOf()) {
   return h >>> 0;
 }
 
-/* -- missed words: a spaced schedule kept on this device ---------------- */
+/* -- missed words: a spaced schedule, kept in the profile ---------------- */
 
 /* A word is missed when its line was typed under REVIEW_ACCURACY percent
    accuracy, or left unfinished. It comes back REVIEW_DAYS[0] days later;
    typed at that accuracy or better when it does, it comes back after the
    next step, and after the last it is learned and leaves the schedule.
-   Missed again on a review, it starts over. The schedule is this
-   device's own (localStorage, REVIEW_KEY), as the remembered test is:
-   { [id]: { step, due (ms), len (its length, so a test of that length
-   or of any brings it back; the early script reads it too) } }. */
+   Missed again on a review, it starts over. The functions below read
+   and write it through a store with getItem and setItem under
+   REVIEW_KEY: { [id]: { step, due (ms), len (its length, so a test of
+   that length or of any brings it back) } }. Since release 249 the
+   practice page hands them the profile's schedule, which syncs with the
+   profile (dictionary-review.js), and the early script reads its copy
+   under REVIEW_KEY in localStorage; without a store they use
+   localStorage itself, as the gates do. */
 export const REVIEW_KEY = "tt:dictionary-review";
 export const REVIEW_ACCURACY = 95;
 export const REVIEW_DAYS = [1, 3, 7];

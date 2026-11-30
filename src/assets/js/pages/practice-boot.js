@@ -399,6 +399,7 @@ import { lookTokens, firstPaintLook, readableAccent, highlightOf } from "../util
 import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor, firstPaintCursor } from "../util/cursor-look.js";
 import { wordEffectOf, wordEffectOnOf } from "../engine/word-effects.js";
 import { goalToday, mountGoalLine, typedTodayText } from "../engine/daily-goal.js";
+import { reviewStore } from "../dictionary-review.js";
 import { doneIds as missionsDone, missionLine, freshIds } from "../engine/missions.js";
 import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, REWARDS } from "../engine/depot.js";
 import { dropNode, openDrop } from "../fx/supply-drop.js";
@@ -2110,7 +2111,8 @@ async function buildText() {
     }
     if (!d && !wid && sel === "today") d = await wordOfTheDay();
     if (!d && !wid && sel !== "today") {
-      for (const id of dueReviews(sel)) {
+      /* The schedule is the profile's since release 249 (dictionary-review.js). */
+      for (const id of dueReviews(sel, Date.now(), reviewStore())) {
         if (id === lastId) continue;
         d = await dictionaryById(id);
         if (d) { review = true; break; }
@@ -4240,7 +4242,7 @@ function handleFinish(result) {
        (sourceCreditLines). */
     const xm = state.mode === "dictionary" && state._customMeta && state._customMeta.kind === "dictionary" ? state._customMeta : null;
     result.dictionaryLen = xm ? state._dictionaryLen || null : null;
-    state._dictReview = xm && !activeChallenge ? recordReview({ id: xm.sourceId, len: state._dictionaryLen }, result.accuracy, !result.stopped && result.endCursor >= String(result.target || "").length) : null;
+    state._dictReview = xm && !activeChallenge ? recordReview({ id: xm.sourceId, len: state._dictionaryLen }, result.accuracy, !result.stopped && result.endCursor >= String(result.target || "").length, Date.now(), reviewStore()) : null;
     /* The text of the year (engine/periodic.js): its best run of the
        year is kept when this quote is it. */
     const yr = String(new Date().getFullYear());
