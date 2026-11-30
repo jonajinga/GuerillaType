@@ -3,8 +3,10 @@
 // "The heads, phase 1") into the site, from the art's own construction:
 //
 //   lib/og/picture.js        the layers MARK_HEAD, MARK_BANDANA, MARK_FACE,
-//                            MARK_KEYBOARD and MARK_KEYS, and FAR_EYES (the
-//                            second eye for each of the ten faces)
+//                            MARK_KEYBOARD and MARK_KEYS, FACE_EYES (the eye
+//                            in each of the ten faces, art/parts/
+//                            expressions.mjs) and FAR_EYES (the second eye
+//                            for each face)
 //   src/assets/img/mark/mark.svg   the same drawing as a file
 //
 // The drawing: today's mark rebuilt as our own paths (art/parts/
@@ -26,7 +28,8 @@ import { GRIN, BODY } from "../art/parts/head.mjs";
 import { EYE, IRIS } from "../art/parts/eye.mjs";
 import { FAR } from "../art/parts/fareye.mjs";
 import { G_CASE_512 } from "../art/parts/keyboard.mjs";
-import { faceParts as oldFaceParts, FACES } from "../lib/og/picture.js";
+import { expressionEye } from "../art/parts/expressions.mjs";
+import { FACES } from "../lib/og/picture.js";
 
 /* Today's ten keys (the mark of November 14, 2026), before the move. */
 const OLD_KEYS = [[177, 214, 24, 24], [212, 214, 24, 24], [247, 214, 24, 24], [283, 214, 24, 24], [177, 249, 38, 24], [227, 249, 24, 24], [177, 284, 57, 24], [247, 284, 32, 24], [177, 319, 24, 24], [212, 318, 119, 25]];
@@ -108,10 +111,22 @@ const HOLE = "M323.5,242 Q323.5,249 316.5,249 H269 A5,5 0 0 0 264,254 V284 A5,5 
 export const KEYBOARD = [["keyboard", "paper", G_CASE_512], ["keys", "ink", HOLE]];
 export const KEYS = OLD_KEYS.map(([x, y, w, h], i) => [x - (i === 7 ? 19 : 17), y, w, h]);
 
+/* ---- the eye in each face ----
+   The original eye, cut by its lids, opened, or shut for each face
+   (art/parts/expressions.mjs), on the 96 grid and then in 512 units. The
+   pupil and the catchlight keep their place in the iris. */
+const PUPIL = { dx: 0.22 / 4.5, dy: 0.13 / 4.5, r: IRIS.r * 0.48 };
+const GLINT = { dx: -1.08 / 4.5, dy: -1.08 / 4.5, r: 1.17 / 4.5 };
+const IRIS_NEAR = { cx: IRIS.cx + SH, cy: IRIS.cy, r: IRIS.r };
+const eyeFor = (face, far) => expressionEye(face, { pts: near, iris: IRIS_NEAR, inner: far ? "right" : "left", far, pupil: PUPIL, glint: GLINT })
+  .map(([id, cls, d]) => [id, cls, to512(d)]);
+export const FACE_EYES = Object.fromEntries(FACES.map(({ id }) => [id, id === "original" ? EYE_PARTS : eyeFor(id, false)]));
+
 /* ---- the second eye, for each face ----
    The second eye (L2) is the face's own eye, smaller (0.909) and moved left
-   to sit an eye's width from it, on the same line. A wink keeps the second
-   eye open. */
+   to sit an eye's width from it, on the same line, its lids mirrored so
+   both inner corners are toward the nose. A wink keeps the second eye
+   open. */
 const k = 3.0 / 3.3, CY = 154.84, FX = 362.93;
 const farOf = (d, cx) => {
   const tok = d.match(/[MLCQHVAZ]|-?\d*\.?\d+(?:e[-+]?\d+)?/g) || [];
@@ -130,12 +145,9 @@ const farOf = (d, cx) => {
   }
   return out;
 };
-const ORIGINAL_FAR = EYE_PARTS.map(([id, cls, d]) => [`${id}-far`, cls, farOf(d, 389.25 + SH * 4.5)]);
-export const FAR_EYES = Object.fromEntries(FACES.map(({ id }) => {
-  if (id === "original" || id === "wink") return [id, ORIGINAL_FAR];
-  const own = oldFaceParts(id).find((p) => p[0] === "eye");
-  return [id, own ? [["eye-far", own[1], farOf(own[2], 389.25)]] : ORIGINAL_FAR];
-}));
+const farParts = (list) => list.map(([id, cls, d]) => [`${id}-far`, cls, farOf(d, 389.25 + SH * 4.5)]);
+const ORIGINAL_FAR = farParts(EYE_PARTS);
+export const FAR_EYES = Object.fromEntries(FACES.map(({ id }) => [id, id === "original" || id === "wink" ? ORIGINAL_FAR : farParts(eyeFor(id, true))]));
 
 /* ---- writing ---- */
 const j = JSON.stringify;
@@ -147,6 +159,9 @@ export const MARK_FACE = [\n${rows(FACE)}\n];
 export const MARK_KEYBOARD = [\n${rows(KEYBOARD)}\n];
 /* The keyboard's keys, [x, y, width, height]; each has 3 px corners. */
 export const MARK_KEYS = [\n  ${KEYS.map((k4) => j(k4)).join(", ")},\n];
+/* The eye in each face (scripts/gen-mark.mjs, art/parts/expressions.mjs):
+   the original eye cut by its lids, opened, or shut. */
+export const FACE_EYES = Object.freeze({\n${Object.entries(FACE_EYES).map(([f, list]) => `  ${j(f)}: [\n${list.map(([id, cls, d]) => `    [${j(id)}, ${j(cls)}, ${j(d)}],`).join("\n")}\n  ],`).join("\n")}\n});
 /* The second eye for each face (scripts/gen-mark.mjs): drawn where the
    picture is large enough for two eyes to read (markSvg, TWO_EYES_PX). */
 export const FAR_EYES = Object.freeze({\n${Object.entries(FAR_EYES).map(([f, list]) => `  ${j(f)}: [\n${list.map(([id, cls, d]) => `    [${j(id)}, ${j(cls)}, ${j(d)}],`).join("\n")}\n  ],`).join("\n")}\n});

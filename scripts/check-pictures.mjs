@@ -86,10 +86,28 @@ console.log("\nN. The drawing, the choices and the ids");
   for (const f of P.FACES) {
     const parts = P.faceParts(f.id);
     const changed = parts.filter(([id, , d]) => { const o = P.MARK_FACE.find((x) => x[0] === id); return !o || o[2] !== d; }).map((p) => p[0]);
-    /* The eye is the almond and, on the mark's own eye, its iris, pupil
-       and catchlight; a face with an eye of its own drops those three. */
+    /* The eye is the face's own (FACE_EYES, art/parts/expressions.mjs):
+       the original almond, iris, pupil and catchlight with its lids moved,
+       or the lash line of a closed eye. */
     const kept = P.MARK_FACE.filter(([id]) => !["eye", "iris", "pupil", "glint", "smile", "lip"].includes(id)).every(([id, , d]) => parts.some((p) => p[0] === id && p[2] === d));
-    chk(kept && changed.every((id) => ["eye", "smile", "lip", "mouth", "teeth"].includes(id)), `${f.id}: only the eye, the mouth and the lip change`, changed.join());
+    chk(kept && changed.every((id) => ["eye", "iris", "pupil", "glint", "smile", "lip", "mouth", "teeth"].includes(id)), `${f.id}: only the eye, the mouth and the lip change`, changed.join());
+  }
+  /* Every face's eyes are built as the original's (the owner, November
+     30, 2026): an open eye keeps its iris and pupil, near and far; a shut
+     eye is one paper line. */
+  {
+    const SHUT = { calm: ["eye"], proud: ["eye"], wink: ["eye"] };
+    const bad = P.FACES.filter((f) => {
+      const near = (P.FACE_EYES[f.id] || []).map((p) => p[0]).join(), far = (P.FAR_EYES[f.id] || []).map((p) => p[0]).join();
+      const open = (ids, sfx) => ids.startsWith(`eye${sfx},iris${sfx},pupil${sfx}`);
+      return (SHUT[f.id] ? near !== "eye" : !open(near, "")) || !(f.id === "calm" || f.id === "proud" ? far === "eye-far" : open(far, "-far"));
+    }).map((f) => f.id);
+    /* clean outlines (art/STANDARD.md, section 8): no point closer than a
+       quarter of the art's unit (4.5 of the mark's) to the next */
+    const { pointCheck } = await mod("art/check.mjs");
+    const rough = P.FACES.filter((f) => !pointCheck([...P.FACE_EYES[f.id], ...P.FAR_EYES[f.id]].map(([, , d]) => `<path d="${d}"/>`).join(""), 4.5).pass).map((f) => f.id);
+    chk(!rough.length, "every face's eyes are clean outlines: no point closer than a quarter unit to the next", rough.join());
+    chk(!bad.length && JSON.stringify(P.FACE_EYES.original) === JSON.stringify(P.MARK_FACE.filter(([id]) => ["eye", "iris", "pupil", "glint"].includes(id))), "every face's eyes are the original eye with its lids moved: open with an iris and a pupil, or shut", bad.join());
   }
   /* Two eyes (the owner, November 28, 2026: L2): the second eye on a head
      from 32 px and on the whole mark from 96 px, where it is two pixels
