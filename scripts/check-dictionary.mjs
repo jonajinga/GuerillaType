@@ -22,7 +22,7 @@
         November 30, 2026, HOLD_TERMS holds back only list words).
      F. The files: DICTIONARY_SHARDS of them, each entry in the file its
         id names, no id twice, each file small.
-     P. The ids of before release 236 (scripts/lib/webster-legacy.json,
+     P. The ids of before release 236 (notes/data/webster-legacy.json,
         written from main at 5ad781fff): every one is still there, on the
         sense it named, and they alone are today's words (t).
      G. The tiers: Uncommon words hold no word of English 50k; Long

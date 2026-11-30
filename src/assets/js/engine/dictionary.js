@@ -197,3 +197,89 @@ export async function randomDictionary(choice, excludeId, first = -1) {
   }
   return null;
 }
+
+/* -- the A to Z order (release 214, release 236) --------------------------
+
+   The dictionary's page, /library/dictionary/, reads alphabetical files
+   that lib/dictionary-az.js writes at build time: for each letter,
+   /data/dictionary/az/<l>.json, its pages' first keys and counts
+   ([[key, senses], ...]), and /data/dictionary/az/<l>-<n>.json, the
+   pages, each a run of whole entries { e, w, p, s: [[suffix, d]] }. The
+   order is by key (azKeyOf), then by the entry's number. An id's key is
+   its letters before "-s3" and, where it ends in one, before "-2"
+   (azIdKeys), so the page an id is on comes from its letter's file
+   alone. lib/dictionary-az.js and pages/dictionary-page.js use these. */
+
+export const AZ_LETTERS = "abcdefghijklmnopqrstuvwxyz";
+export const azKeyOf = (w) => String(w).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+  .replace(/æ/g, "ae").replace(/œ/g, "oe").replace(/['’.]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+export const azEntryOf = (id) => String(id).replace(/-s\d+$/, "");
+export const azIdKeys = (id) => { const e = azEntryOf(id); const k = e.replace(/-\d+$/, ""); return k !== e ? [k, e] : [e]; };
+/* The pages of a letter's file that may hold a key: from the last whose
+   first key comes before it, to the last whose first key is it. */
+export function azPagesForKey(index, k) {
+  let lo = 0;
+  for (let n = 0; n < index.length; n++) if (index[n][0] < k) lo = n;
+  const out = [lo];
+  for (let n = lo + 1; n < index.length && index[n][0] <= k; n++) out.push(n);
+  return out;
+}
+/* A page's senses, in order, with their entry's headword and number. */
+export const azSenses = (page) => page.flatMap((g) => g.s.map(([suf], i) => ({ id: g.e + suf, w: g.w, n: g.s.length > 1 ? i + 1 : 0 })));
+
+/* The sense after `id` in that order for which `shows(id)` holds, on
+   into the next letter at a letter's end: { id, word } ("lucid, sense
+   2" when its entry has several), { last: true } after the last, or
+   null when the order did not load or does not hold `id`. `keep`, a set
+   of ids, is the view when it is a short list (favorites, the ones
+   typed): only their own pages are read. `get(name)` fetches
+   /data/dictionary/az/<name>.json, null for a letter with no file. */
+export async function azAfter(id, { shows = () => true, keep = null, get }) {
+  const word = (x) => (x.n ? `${x.w}, sense ${x.n}` : x.w);
+  /* Where an id is: [letter, page, place], with its sense. */
+  async function locate(x) {
+    const keys = azIdKeys(x);
+    const l = keys[0][0];
+    const L = AZ_LETTERS.indexOf(l);
+    if (L < 0) return null;
+    const index = await get(l);
+    if (!Array.isArray(index)) return null;
+    const ns = [...new Set(keys.flatMap((k) => azPagesForKey(index, k)))].sort((a, b) => a - b);
+    for (const n of ns) {
+      const page = await get(`${l}-${n}`);
+      if (!Array.isArray(page)) return null;
+      const ss = azSenses(page);
+      const k = ss.findIndex((s) => s.id === x);
+      if (k >= 0) return { at: [L, n, k], s: ss[k] };
+    }
+    return null;
+  }
+  const before = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+  const me = await locate(id);
+  if (!me) return null;
+  if (keep) {
+    const mine = azIdKeys(id)[0];
+    const cands = [...keep].filter((x) => x !== id && shows(x) && azIdKeys(x)[0] >= mine).sort((a, b) => (azIdKeys(a)[0] < azIdKeys(b)[0] ? -1 : azIdKeys(a)[0] > azIdKeys(b)[0] ? 1 : 0));
+    let best = null;
+    for (const x of cands) {
+      const k = azIdKeys(x)[0];
+      if (best && k > best.key) break;
+      const where = await locate(x);
+      if (where && before(where.at, me.at) > 0 && (!best || before(where.at, best.at) < 0)) best = { ...where, key: k };
+    }
+    return best ? { id: best.s.id, word: word(best.s) } : { last: true };
+  }
+  for (let L = me.at[0]; L < AZ_LETTERS.length; L++) {
+    const l = AZ_LETTERS[L];
+    const index = await get(l);
+    if (index === null) continue;
+    if (!Array.isArray(index)) return null;
+    for (let n = L === me.at[0] ? me.at[1] : 0; n < index.length; n++) {
+      const page = await get(`${l}-${n}`);
+      if (!Array.isArray(page)) return null;
+      const ss = azSenses(page);
+      for (let k = L === me.at[0] && n === me.at[1] ? me.at[2] + 1 : 0; k < ss.length; k++) if (shows(ss[k].id)) return { id: ss[k].id, word: word(ss[k]) };
+    }
+  }
+  return { last: true };
+}

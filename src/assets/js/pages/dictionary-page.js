@@ -19,16 +19,18 @@
            reached. Show earlier entries loads the page above without
            moving what is on the screen.
    FINDING An id's page, and a word's, come from the letter's file: the
-           pages are in order of key (keyOf, idKeys: hand copies of
-           lib/dictionary-az.js), so the page is the last whose first key
-           is not after it.
+           pages are in order of key (engine/dictionary.js, azKeyOf and
+           azIdKeys, as lib/dictionary-az.js orders them), so the page is
+           the last whose first key is not after it.
    ADDRESS The address names the sense at the top of the screen
            (#lucid, replaced as the reader scrolls), so Back returns to
            it and a link to a word opens there. A letter or a search adds
            a step to the history; Back goes to the place before it.
    SHOW    All, Favorites, Typed and Not yet. Favorites and Typed are
            the pages that hold one; Not yet is every page, less the rows
-           typed.
+           typed. Type carries the view (&view=fav, typed or todo), and
+           the test's Next word walks it in the same order
+           (practice-boot.js, dictionaryAfter).
    MARKS   A check once typed (profile.corpusProgress.dictionary, as the
            test writes it) and the star of a favorite
            (profile.itemFavorites, "dictionary:<id>", engine/social.js),
@@ -43,6 +45,7 @@ import { itemFavoritesOf } from "../engine/social.js";
 import { icon } from "../util/icons.js";
 import { htmlEscape as esc } from "../util/dom.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
+import { azKeyOf, azEntryOf, azIdKeys, azPagesForKey } from "../engine/dictionary.js";
 
 const root = document.getElementById("dict");
 if (root) mount();
@@ -82,22 +85,8 @@ function mount() {
   const indexOf = (l) => one(`/data/dictionary/az/${l}.json`);
   const pageOf = (l, n) => one(`/data/dictionary/az/${l}-${n}.json`);
 
-  /* ---- keys (lib/dictionary-az.js) ---- */
-  const keyOf = (w) => String(w).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
-    .replace(/æ/g, "ae").replace(/œ/g, "oe").replace(/['’.]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-  const entryOf = (id) => String(id).replace(/-s\d+$/, "");
-  const idKeys = (id) => { const e = entryOf(id); const k = e.replace(/-\d+$/, ""); return k !== e ? [k, e] : [e]; };
-  /* The pages of a letter that may hold a key: from the last whose first
-     key comes before it, to the last whose first key is it. */
-  function pagesForKey(index, k) {
-    let lo = 0;
-    for (let n = 0; n < index.length; n++) if (index[n][0] < k) lo = n;
-    let hi = lo;
-    for (let n = lo; n < index.length; n++) { if (index[n][0] <= k) hi = n; else break; }
-    const out = [];
-    for (let n = lo; n <= hi; n++) out.push(n);
-    return out;
-  }
+  /* ---- keys (engine/dictionary.js, as lib/dictionary-az.js orders them) ---- */
+  const keyOf = azKeyOf, entryOf = azEntryOf, idKeys = azIdKeys, pagesForKey = azPagesForKey;
   async function pagesForId(id) {
     const keys = idKeys(id);
     const l = keys[0][0];
@@ -404,9 +393,15 @@ function mount() {
       markRow(star.closest(".dict-row"));
       return;
     }
-    /* Type: the address names this entry first, so Back returns to it. */
+    /* Type: the address names this entry first, so Back returns to it.
+       Favorites, Typed or Not yet go with it (&view=), so Next word
+       there walks the same view (release 233). */
     const type = ev.target.closest("a.lib-item__type");
-    if (type) addr(type.closest(".dict-row").dataset.id, false);
+    if (type) {
+      const id = type.closest(".dict-row").dataset.id;
+      addr(id, false);
+      type.href = typeHref(id) + (mode === "all" ? "" : `&view=${mode}`);
+    }
   });
   show.addEventListener("change", async () => {
     const at = topRow();

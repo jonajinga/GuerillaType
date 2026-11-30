@@ -53,7 +53,7 @@ import { DIALOGUE_CHOICES, dialogueById, randomDialogue, dialogueBucket, dialogu
 /* Dictionary mode (release 90): an entry of Webster's Revised
    Unabridged Dictionary (1913), with today's word and the missed words
    that come back on a schedule kept on this device. */
-import { DICTIONARY_CHOICES, DICTIONARY_CREDIT, REVIEW_DAYS, REVIEW_ACCURACY, dictionaryById, randomDictionary, wordOfTheDay, dictionaryBucket, dictionaryLine, dueReviews, recordReview } from "../engine/dictionary.js";
+import { DICTIONARY_CHOICES, DICTIONARY_CREDIT, REVIEW_DAYS, REVIEW_ACCURACY, dictionaryById, randomDictionary, wordOfTheDay, dictionaryBucket, dictionaryLine, dueReviews, recordReview, azAfter } from "../engine/dictionary.js";
 import { entriesOf, nextInCollection, readPlaying } from "../engine/collection-items.js";
 import { loadLinks, linksNow, authorLinksHtml, workLinkHtml, linkText, sourceHref as linkHref } from "../util/work-links.js";
 import { markIsCurrent } from "../engine/stale-marks.js";
@@ -2147,6 +2147,14 @@ async function buildText() {
       review,
     };
     state._dictionaryLen = dictionaryBucket(d);
+    /* Typed from the dictionary's A to Z page (release 233): the entry
+       after this one in that order, looked up while the run goes on, for
+       Next word and for moving on by itself. */
+    state._dictNext = null;
+    if (wid && d.id === wid && params.get("from") === "dictionary") {
+      const at = d.id;
+      dictionaryAfter(at, dictionaryView()).then((v) => { if (state._customMeta && state._customMeta.sourceId === at) state._dictNext = v; }).catch(() => {});
+    }
     return dictionaryLine(d);
   }
   // Random idiom / poem modes -- pick from the public-domain
@@ -4605,10 +4613,51 @@ function getAutoAdvanceAction(result) {
     return { kind: "segment", seg: next };
   }
   if (state.mode === "zen" || state.mode === "tape-zen") return null;
+  /* From the dictionary's A to Z page (release 233): on to the next
+     entry in that order; after the last, or before the order has
+     loaded, the card, with its way back. */
+  if (state.mode === "dictionary" && params.get("from") === "dictionary" && params.get("wid")) {
+    return state._dictNext && state._dictNext.id ? { kind: "dictionary-next" } : null;
+  }
   // time / words / quote / adaptive / tape: buildText() draws fresh
   // text for the same settings on every boot.
   return { kind: "restart" };
 }
+
+/* The dictionary, A to Z (release 233; the whole dictionary since
+   release 236): the sense after `id` in the alphabetical order of
+   /library/dictionary/ (engine/dictionary.js, azAfter, reading the
+   files lib/dictionary-az.js writes), in the view the page showed: all,
+   your favorites, the ones typed, or the ones not yet typed. On into the
+   next letter at a letter's end; { last: true } after the last; null
+   when the order did not load or no longer holds the sense. */
+const azFiles = new Map();
+function azFile(name) {
+  if (!azFiles.has(name)) {
+    const p = fetch(`/data/dictionary/az/${name}.json`, { cache: "default" }).then((r) => {
+      /* A letter with no entries has no file. */
+      if (r.status === 404 || (r.ok && !/json/.test(r.headers.get("content-type") || ""))) return null;
+      if (!r.ok) throw new Error(`az/${name}.json: HTTP ${r.status}`);
+      return r.json();
+    });
+    p.catch(() => azFiles.delete(name));
+    azFiles.set(name, p);
+  }
+  return azFiles.get(name);
+}
+const dictionaryView = () => { const v = params.get("view"); return v === "fav" || v === "typed" || v === "todo" ? v : "all"; };
+async function dictionaryAfter(id, view) {
+  const prof = getActive() || profile || {};
+  const typed = (prof.corpusProgress && prof.corpusProgress.dictionary) || {};
+  let keep = null;
+  if (view === "fav") {
+    const { itemFavoritesOf } = await import("../engine/social.js");
+    keep = new Set(itemFavoritesOf(prof).filter((f) => f.id.startsWith("dictionary:")).map((f) => f.id.slice(11)));
+  } else if (view === "typed") keep = new Set(Object.keys(typed));
+  const shows = (x) => x !== id && (keep ? keep.has(x) : view === "todo" ? !typed[x] : true);
+  return azAfter(id, { shows, keep, get: azFile });
+}
+const dictionaryNextUrl = (id) => `/practice/?mode=dictionary&wid=${encodeURIComponent(id)}&from=dictionary${dictionaryView() === "all" ? "" : `&view=${dictionaryView()}`}`;
 
 /* Mutate state so the next boot() lands on the next item, and
    rewrite the URL to match so refresh and back-button agree.
@@ -4716,6 +4765,11 @@ async function applyAdvance(action) {
       state.mode = "custom";
       url = `/practice/?mode=custom&custom=${encodeURIComponent(item.id)}&seg=0&from=${encodeURIComponent(kind)}`;
     }
+  } else if (action.kind === "dictionary-next") {
+    const next = state._dictNext;
+    if (!next || !next.id) return false;
+    params.set("wid", next.id);
+    url = dictionaryNextUrl(next.id);
   } else if (action.kind === "restart") {
     // A single quote deep-linked by id would come back identical;
     // drop the pin so the bucket picker draws a fresh one. Daily
@@ -5841,6 +5895,21 @@ function renderResults(r) {
     /* Dictionary (release 90): another entry of the length chosen; after
        today's word or one opened by its id, an entry of any length. */
     if (state.mode === "dictionary") {
+      /* From the dictionary's A to Z page (release 233): the next entry
+         in its order, in the view it showed, and after the last, the
+         way back. Until the order loads, or if it cannot, another word
+         at random, as below. */
+      const az = params.get("from") === "dictionary" && params.get("wid") ? state._dictNext : null;
+      if (az && az.last) {
+        const view = dictionaryView();
+        return link("Back to the dictionary", `/library/dictionary/#${encodeURIComponent(params.get("wid"))}`,
+          view === "fav" ? "That was the last of your favorites in the dictionary." : view === "typed" ? "That was the last word you typed in the dictionary." : view === "todo" ? "That was the last word you have not typed in the dictionary." : "That was the last word in the dictionary.");
+      }
+      if (az && az.id) {
+        const view = dictionaryView();
+        return link("Next word", dictionaryNextUrl(az.id),
+          view === "fav" ? `Type the next of your favorites in the dictionary, ${az.word}.` : view === "typed" ? `Type the next word you typed in the dictionary, ${az.word}.` : view === "todo" ? `Type the next word you have not typed in the dictionary, ${az.word}.` : `Type the next word in the dictionary, ${az.word}.`);
+      }
       if (state.dictionary === "today" || params.get("wid")) {
         const next = state.dictionary === "today" ? "any" : state.dictionary;
         return link("Next word", `/practice/?mode=dictionary&dictionary=${encodeURIComponent(next)}`, next === "any" ? "Type another word from the dictionary, of any length." : `Type another ${next} entry from the dictionary.`);

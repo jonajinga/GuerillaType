@@ -402,7 +402,7 @@ function fullReason(def, line) {
    at 5ad781fff): they stay, on the same senses, so typed marks and
    favorites stay true, and they are the words today's word is drawn
    from. */
-export const LEGACY_FILE = "scripts/lib/webster-legacy.json";
+export const LEGACY_FILE = "notes/data/webster-legacy.json";
 export function readLegacy() {
   const j = readJson(LEGACY_FILE, null);
   if (!j || !j.ids) throw new Error(`${LEGACY_FILE} is missing`);
