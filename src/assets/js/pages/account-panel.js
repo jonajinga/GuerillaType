@@ -740,7 +740,8 @@ mounted.add(card);
     }
     /* The picture: a friend's always, anyone else's only while their
        public page is on (release 41b; the account service decides). */
-    li.append(discNode(handle, "", pic, rankNo), what);
+    /* The rank and its insignia are before the codename: no patch (release 252). */
+    li.append(discNode(handle, "", pic, rankNo, { patch: false }), what);
     const [label, action, fn] = button;
     const b = document.createElement("button");
     b.type = "button";
@@ -789,7 +790,7 @@ mounted.add(card);
     const partner = fr.more.querySelector('[data-action="partner"]');
     if (partner) partner.hidden = !mutual;
     setCodename(fr.more.querySelector("[data-person-handle]"), handle, rankNo);
-    fillDisc(fr.more.querySelector("[data-person-disc]"), handle, pic, rankNo);
+    fillDisc(fr.more.querySelector("[data-person-disc]"), handle, pic, rankNo, undefined, { patch: false });
     fr.more.showModal();
   }
   /* Friends (release 203) asks for the sheet of a friend's row by this

@@ -547,7 +547,9 @@ function focusMine() {
    the first letter of the handle. Your own row shows the picture you
    chose, on your own screen, whether or not your profile is public. */
 const picOf = (e) => (e && myHandle() && e.handle === myHandle() ? myPicture() : (e && e.pic) || "");
-const paintDisc = (node, e) => fillDisc(node, e && e.handle, picOf(e), e && e.rankNo);
+/* `patch: false` where the rank is written beside it with its insignia
+   (the sheet), so the person shows one insignia (release 252). */
+const paintDisc = (node, e, opts) => fillDisc(node, e && e.handle, picOf(e), e && e.rankNo, undefined, opts);
 
 function cell(text, cls) {
   const td = document.createElement("td");
@@ -667,7 +669,7 @@ function openEntry(e, total) {
   shown = e;
   const mine = e.handle === myHandle();
   const n = Number(total) || Number(current.total) || 0;
-  paintDisc(sheet.disc, e);
+  paintDisc(sheet.disc, e, { patch: false });
   setCodename(sheet.title, e.handle, e.rankNo);
   if (mine) sheet.title.append(" (you)");
   sheet.place.textContent = friends ? `${ordinal(e.rank)} among your friends` : `${ordinal(e.rank)} on ${periodPhrase(current.period, now())}`;

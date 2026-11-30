@@ -678,7 +678,8 @@ function paintWho() {
   sheetEl.querySelector("[data-share-who-sub]").textContent = c.named ? "Shown with the run" : pic ? "Your picture only" : "Not shown";
   sheetEl.querySelector("[data-share-unnamed]").setAttribute("aria-checked", c.named ? "false" : "true");
   const disc = sheetEl.querySelector("[data-share-who-disc]");
-  import("../social/person.js").then((m) => { if (ctx === c) m.fillDisc(disc, c.handle, pic, rk); }).catch(() => {});
+  /* The rank and its insignia are before the codename: no patch (release 252). */
+  import("../social/person.js").then((m) => { if (ctx === c) m.fillDisc(disc, c.handle, pic, rk, undefined, { patch: false }); }).catch(() => {});
 }
 function onUnnamed() {
   const c = ctx;

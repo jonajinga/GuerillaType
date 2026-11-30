@@ -31,12 +31,14 @@ export async function whoLine() {
   const disc = document.createElement("span");
   disc.className = "disc results__who-pic";
   disc.setAttribute("aria-hidden", "true");
-  person.fillDisc(disc, handle, mine.shownPicture(p), rankNo, outfit.myWorn(p));
+  const rank = tag.rankTag(rankNo);
+  /* The rank and its insignia follow the codename, so the picture has
+     no patch (release 252: one insignia per person). */
+  person.fillDisc(disc, handle, mine.shownPicture(p), rankNo, outfit.myWorn(p), { patch: !rank });
   const name = document.createElement("b");
   name.className = "results__who-name codename";
   name.textContent = handle;
   line.append(disc, name);
-  const rank = tag.rankTag(rankNo);
   if (rank) { rank.classList.add("results__who-rank"); line.append(rank); }
   const flag = flags && flags.flagNode ? flags.flagNode(tag.flagFor(handle)) : null;
   /* With the flag on its pole beside the picture (release 229), the

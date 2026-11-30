@@ -84,7 +84,8 @@ function paint(el, box, uid) {
     chev.className = "glist__chevron";
     chev.setAttribute("aria-hidden", "true");
     chev.innerHTML = icon("chevron-right");
-    row.append(discNode(partner.handle, "you-partner__pic", partner.pic, partner.rankNo), label, chev);
+    /* The rank and its insignia are before the codename: no patch (release 252). */
+    row.append(discNode(partner.handle, "you-partner__pic", partner.pic, partner.rankNo, { patch: false }), label, chev);
     rows.append(row);
     const group = document.createElement("div");
     group.className = "glist__group";

@@ -471,9 +471,11 @@ export function mountInbox() {
     });
     /* The sender's insignia before their rank and codename, in the line
        and, where the sender is drawn above it, there too. */
-    insigniaInLine(head.querySelector(".inbox__line"), n.from, n.fromRankNo);
+    /* Once only (release 252): above the line where the sender is drawn
+       there, or else in the line; the picture in the dispatch then has
+       no patch. */
     const above = head.querySelector(":scope > .inbox__from");
-    if (above && who) insigniaInLine(above, n.from, n.fromRankNo);
+    const written = above && who ? insigniaInLine(above, n.from, n.fromRankNo) || insigniaInLine(head.querySelector(".inbox__line"), n.from, n.fromRankNo) : insigniaInLine(head.querySelector(".inbox__line"), n.from, n.fromRankNo);
     const what = document.createElement("span");
     what.className = "glist__label";
     if (subText) {
@@ -488,7 +490,7 @@ export function mountInbox() {
        from the site, or from Someone, has no disc: an empty circle told
        nobody anything (the owner, November 30, 2026), and its words
        line up under the title. */
-    const box = mailRow(li, head, n.from ? [discNode(n.from, "", n.pic, n.fromRankNo), what] : [what], open);
+    const box = mailRow(li, head, n.from ? [discNode(n.from, "", n.pic, n.fromRankNo, { patch: !written }), what] : [what], open);
     if (n.kind === "run" && n.data && n.data.q) {
       box.append(action("Race", "race", { href: `/r/?${n.data.q}${n.data.f ? "#" + n.data.f : ""}` }));
     } else if (n.kind === "duel" && n.open && n.handicap && !n.handicap.accepted) {

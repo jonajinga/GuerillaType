@@ -73,8 +73,9 @@ export function mountGroupRace() {
         li.className = "glist__row person";
         li.dataset.handle = m.handle;
         const l = label(m.me ? `${m.handle} (you)` : m.handle);
-        insigniaInLine(l, m.handle, m.rankNo);
-        li.append(discNode(m.handle, "", m.pic, m.rankNo), l, value(memberValue(m, race)));
+        /* Where the rank is written, the picture has no patch (release 252). */
+        const written = insigniaInLine(l, m.handle, m.rankNo);
+        li.append(discNode(m.handle, "", m.pic, m.rankNo, { patch: !written }), l, value(memberValue(m, race)));
         ul.append(li);
       }
       if (race.open) {

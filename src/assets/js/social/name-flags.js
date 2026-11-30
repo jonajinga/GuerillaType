@@ -65,7 +65,8 @@ export function flagNode(cc) {
    prefer to show the flag like that wherever the user icon is
    actually"). social/person.js puts it on every disc whose person shows
    a flag: a thin pole in the theme's ink standing at the picture's
-   right, the same small flag at its top. The disc says nothing to a
+   left (release 252), the same small flag at its top, flying toward
+   the picture. The disc says nothing to a
    screen reader, so the flag after the codename beside it stays, for
    its name, and is only hidden from the eye (data-on-pole). */
 export function poleNode(cc, handle) {

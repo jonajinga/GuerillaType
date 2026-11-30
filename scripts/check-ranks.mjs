@@ -20,8 +20,9 @@
         from, and What's new has the entry.
    Browser (BASE_URL; the account service answered by the gate):
      F. With accounts: the insignia and the rank's name before codenames
-        on a leaderboard, the friends list, a dispatch and a profile, the
-        patch on the pictures there, in the light and the dark theme,
+        on a leaderboard, the friends list, a dispatch and a profile; the
+        patch on a leaderboard's pictures, and none beside a written
+        insignia (release 252), in the light and the dark theme,
         16 px and legible. Your own rank on You and Stats at 48 px, with
         the next rank's threshold, in both builds.
 
@@ -162,7 +163,7 @@ console.log("\n## E. The words");
   chk(/\*\*Ranks\.\*\* Each level has a rank: \{% for r in ranks %\}/.test(guide) && guide.includes("Your rank follows your level up and down, with the same grace.") && guide.includes("the speed where the next rank begins"),
     "the guide lists the ranks from the data and says they follow the level");
   const priv = squash(read("src/privacy.md"));
-  const P = ["Wherever the site shows your codename, to you or to anyone else, it shows your rank before it, and the rank's patch on your picture.",
+  const P = ["Wherever the site shows your codename, to you or to anyone else, it shows your rank with it: its name and insignia before the codename, or, where the name is not written, the rank's patch on your picture.",
     "The rank comes from the skill level your runs produce:", "Only the rank is sent with your codename, never the level or the speed under it."];
   chk(P.every((s) => priv.includes(s)), "the privacy page says the rank shows wherever the codename does, and comes from the skill level the runs produce", P.filter((s) => !priv.includes(s)).join(" | "));
   const where = priv.indexOf("**Your rank.**"), on = priv.indexOf('<h2 id="site-totals">'), end = priv.indexOf("{% endif %}## Cookies");
@@ -298,8 +299,10 @@ if (B && built) {
           const tags = await tagsIn(p, "#friends-following .rank-tag, #friends-followers .rank-tag");
           chk(names.join("|") === "Marksman KeenLynx|Scout BrassKestrel482|PlainWren|Field Commander CalmHeron", `the friends list (${at}): ranks before codenames`, names.join("|"));
           chk(tags.length >= 2 && legible(tags), "16 px and legible, on each one in view", JSON.stringify(tags.map((t) => [t.w, t.ink && t.ink.toFixed(1)])));
+          /* One insignia for a person (release 252): the tag before the
+             codename, and no patch on the picture beside it. */
           const ps = await patches(p, "#friends-following .disc");
-          chk(ps.length === 3 && ps[0].patch && ps[1].patch && !ps[2].patch, "and the patch on the ranked pictures", JSON.stringify(ps));
+          chk(ps.length === 3 && ps.every((x) => !x.patch), "and no patch on the pictures beside them: one insignia each", JSON.stringify(ps));
           await shot(p, `friends-${width}-${theme}`);
           await ctx.close();
         }
@@ -318,7 +321,7 @@ if (B && built) {
           await p.waitForSelector("#u-handle .rank-tag", { timeout: 10000 }).catch(() => {});
           const h = await p.evaluate(() => document.getElementById("u-handle").textContent.replace(/\s+/g, " ").trim());
           const ps = await patches(p, "#u-disc");
-          chk(h === "Courier BrassKestrel482" && ps.length === 1 && ps[0].patch && ps[0].size >= 64, `a profile (${at}): the rank in the heading and the patch on the large picture`, JSON.stringify({ h, ps }));
+          chk(h === "Courier BrassKestrel482" && ps.length === 1 && !ps[0].patch && ps[0].size >= 64, `a profile (${at}): the rank in the heading, and no patch on the large picture (release 252: one insignia)`, JSON.stringify({ h, ps }));
           await ctx.close();
         }
       }

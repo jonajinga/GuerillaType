@@ -115,14 +115,16 @@ function tag(kind) {
 
 function paint(data) {
   const s = data.summary || {};
-  /* The rank before the codename, and its patch on the picture, when
-     the account service knows it (rankNo; plans/guerrilla-theme.md). */
+  /* The rank before the codename, when the account service knows it
+     (rankNo; plans/guerrilla-theme.md). */
   const rank = rankByNo(data.rankNo);
   document.title = `${rank ? `${rank.name} ` : ""}${data.handle} | GuerillaType`;
   setCodename($("u-handle"), data.handle, data.rankNo);
   /* The picture comes with a public profile (release 38, A10); a
      Worker from before release 38 sends none, and the letter shows. */
-  fillDisc($("u-disc"), data.handle, data.pic, data.rankNo);
+  /* The rank and its insignia are in the heading, so the picture has no
+     patch (release 252: one insignia per person). */
+  fillDisc($("u-disc"), data.handle, data.pic, data.rankNo, undefined, { patch: false });
 
   const since = longDate(data.since), updated = longDate(data.updatedAt);
   $("u-since").textContent = since ? `Since ${since}` : "";
