@@ -1,0 +1,101 @@
+/* Where each place of your quarters sits in its drawing (plans/quarters.md,
+   QW1: the scene is the page). The buttons drawn over the room and over
+   the outside are placed from these, in the drawings' own units (the
+   room 400 by 250, the outside 240 by 150), so they scale with the
+   picture at every width and line up in light and dark alike.
+
+   Inside, the boxes follow art/quarters/room.mjs: SLOTS and DESK, and
+   the tent's crate, book stack, cup and lantern at the first step. A
+   place the step does not draw yet (the tent has no window) keeps a
+   spot of its own on the open wall, so every place has its button at
+   every step. Outside, the door, roof and yard come from the kind's own
+   drawing (its draw() returns them), so a new kind brings its spots
+   with it. Each spot is { id, cx, cy, w, h }: a center and a size. */
+
+import { DESK } from "./art/room.js";
+import { W as OW, H as OH, GY } from "./art/kinds.js";
+
+export const ROOM = { w: 400, h: 250 };
+export const OUTSIDE = { w: OW, h: OH };
+
+const box = (x, y, w, h) => ({ cx: x + w / 2, cy: y + h / 2, w, h });
+
+/* The nine places in the order they are read: the top of the room left
+   to right, then the desk, then the floor. */
+export function roomSpots(step) {
+  const n = Math.max(1, step || 1);
+  const at = {};
+  if (n === 1) {
+    at.window = box(56, 70, 52, 52);       // the tent's left wall
+    at.light = box(180, 14, 40, 44);       // the lantern under the ridge
+    at.wall = box(292, 70, 52, 52);        // the tent's right wall
+    at.shelf = box(234, 122, 26, 32);      // the cup on the crate
+    at.library = box(200, 136, 28, 20);    // the stack of books
+    at.desk = box(198, 162, 58, 26);       // the crate
+    at.keyboard = box(266, 160, 32, 28);   // beside the crate
+  } else {
+    at.window = box(24, 34, 92, 100);
+    at.wall = box(191, 10, 46, 46);
+    at.light = box(247, 0, 50, 46);
+    if (n === 2) {
+      at.shelf = box(212, 66, 66, 34);
+      at.library = box(316, 44, 72, 28);
+      at.desk = box(198, 160, 58, 26);
+      at.keyboard = box(266, 160, 32, 28);
+    } else {
+      at.shelf = n === 3 ? box(203, 66, 84, 34) : box(184, 66, 122, 34);
+      at.library = n === 3 ? box(312, 104, 76, 82) : box(318, 26, 68, 156);
+      at.desk = box(DESK.thing.x - 12, 112, 24, 28);
+      at.keyboard = box(DESK.keyboard.x - 2, DESK.keyboard.y - 4, DESK.keyboard.w + 4, DESK.keyboard.h + 8);
+    }
+  }
+  at.floor = box(10, 186, 60, 52);
+  at.pet = box(292, 202, 52, 44);
+  return ["window", "light", "wall", "shelf", "library", "desk", "keyboard", "floor", "pet"].map((id) => ({ id, ...at[id] }));
+}
+
+/* The outside: the way in (a door, a flap, a hatch), the Door, Roof and
+   Yard places, and where the next step's scaffolding stands. `art` is a
+   kind or a style from art/kinds.js; `o` the options sceneBody takes. */
+export function outsideSpots(art, step, o = {}) {
+  const n = Math.max(1, step || 1);
+  let r = {};
+  try { r = (art.fam === "styles" ? art.draw(o) : art.draw(n, o)) || {}; } catch { r = {}; }
+  const roof = r.roof || [120, 40];
+  /* A kind with no door (a raft, a balloon, a submarine) is entered
+     through its middle, between its top and the ground. */
+  const entry = r.door ? box(...r.door) : { cx: roof[0], cy: Math.round((roof[1] + GY) / 2), w: 24, h: 24 };
+  const spots = [{ id: "enter", ...entry, w: Math.max(entry.w, 12), h: Math.max(entry.h, 16) }];
+  spots.push({ id: "door", cx: entry.cx + entry.w / 2 + 12, cy: entry.cy, w: 16, h: 16 });
+  spots.push({ id: "roof", cx: roof[0] + 6, cy: roof[1] - 8, w: 26, h: 22 });
+  const yard = r.yard || [204, GY + 8];
+  spots.push({ id: "yard", cx: yard[0], cy: yard[1] - 14, w: 30, h: 28 });
+  /* The scaffolding stands on the side away from the yard. */
+  const left = !!(r.yard && r.yard[0] > OW / 2);
+  const sx = left ? 12 : OW - 50;
+  return { spots, scaffold: { x: sx, y: GY - 52, w: 38, h: 52 } };
+}
+
+/* The next step's scaffolding, drawn in the outside's own units: poles,
+   ledgers and braces, with planks laid as far up as the step's coins
+   and practice have come (`fill`, 0 to 1). The colors are the
+   drawings' own tokens, so it follows the theme. */
+export function scaffoldSvg(sc, fill) {
+  const { x, y, w, h } = sc;
+  const levels = 5, step = h / levels;
+  const pole = "var(--vb-woodDark, #5A3B22)", plank = "var(--vb-wood, #9A6A3A)", rope = "var(--vb-rope, #B89A68)";
+  let s = `<g class="qscaffold" aria-hidden="true">`;
+  s += `<path d="M${x},${y + h + 1}h${w}l3,2h-${w + 3}z" fill="var(--vb-shadow, rgba(0,0,0,.18))"/>`;
+  for (const px of [x + 2, x + w / 2, x + w - 2]) s += `<rect x="${px - 1}" y="${y}" width="2" height="${h}" rx=".6" fill="${pole}"/>`;
+  for (let i = 1; i <= levels; i++) {
+    const ly = y + h - i * step;
+    s += `<rect x="${x}" y="${ly}" width="${w}" height="1.2" fill="${pole}"/>`;
+    if (i < levels) s += `<path d="M${x + 2},${ly + step}L${x + w / 2},${ly}M${x + w / 2},${ly + step}L${x + w - 2},${ly}" stroke="${rope}" stroke-width=".7" fill="none"/>`;
+  }
+  const done = Math.round(Math.max(0, Math.min(1, fill)) * levels);
+  for (let i = 1; i <= done; i++) {
+    const ly = y + h - i * step;
+    s += `<rect x="${x - 1}" y="${ly - 2.4}" width="${w + 2}" height="2.6" rx=".6" fill="${plank}"/>`;
+  }
+  return s + `</g>`;
+}

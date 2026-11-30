@@ -173,6 +173,25 @@
           </div>
         </div>
 
+        {#- Number pad (release 217; puzzles/numpad.js): the figures, then
+            the time; a length in figures is under Options. -#}
+        <div class="mode-bar__cluster" data-for="puzzle" data-puzzle="numpad" hidden>
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-pad-figures" data-group="pad-figures">
+            <span class="mode-bar__label" id="tt-mb-pad-figures">Figures</span>
+            {%- for f in puzzleBar.numpad.figures %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if f.id == 'mixed' else 'false' }}" tabindex="{{ '0' if f.id == 'mixed' else '-1' }}" data-puzzle-opt data-pad-figures="{{ f.id }}" aria-label="{{ f.name }}">{{ f.label }}</button>
+            {%- endfor %}
+          </div>
+        </div>
+        <div class="mode-bar__cluster" data-for="puzzle" data-puzzle="numpad" hidden>
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-pad-time" data-group="pad-time">
+            <span class="mode-bar__label" id="tt-mb-pad-time">Time</span>
+            {%- for t in puzzleBar.numpad.times %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if t.id == 't60' else 'false' }}" tabindex="{{ '0' if t.id == 't60' else '-1' }}" data-puzzle-opt data-pad-time="{{ t.id }}" aria-label="{{ t.name }}">{{ t.label }}</button>
+            {%- endfor %}
+          </div>
+        </div>
+
         {# Options (S5): one button, which names the word list, and what
            it holds: punctuation and numbers (two switches, for time and
            words tests only; stored in profile.settings, as they always
@@ -234,6 +253,19 @@
                   <select id="tt-morse-speed" class="mode-bar__select" aria-labelledby="tt-mb-morse-speed">
                     {%- for v in puzzleBar.morse.speeds %}
                     <option value="{{ v.id }}"{% if v.id == 10 %} selected{% endif %}>{{ v.label }}</option>
+                    {%- endfor %}
+                  </select>
+                </label>
+              </div>
+            </div>
+            <div class="glist__group" data-group="pad-options" data-for="puzzle" data-puzzle="numpad" hidden>
+              <div class="glist__rows">
+                <label class="glist__row mode-bar__pick">
+                  <span class="glist__label" id="tt-mb-pad-count">Length in figures</span>
+                  <select id="tt-pad-count" class="mode-bar__select" aria-labelledby="tt-mb-pad-count">
+                    <option value="" selected>Use the time</option>
+                    {%- for n in puzzleBar.numpad.counts %}
+                    <option value="{{ n.id }}">{{ n.label }}</option>
                     {%- endfor %}
                   </select>
                 </label>

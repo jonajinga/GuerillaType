@@ -135,7 +135,7 @@ const fmt = (n) => n.toLocaleString("en-US");
    count. */
 const READ = (key) => {
   const results = document.querySelector("[data-lc-results]");
-  const all = [...results.querySelectorAll(".lc-row")];
+  const all = [...results.querySelectorAll(".lc-row:not([data-everyone])")];
   const fold = (s) => String(s || "").toLowerCase().replace(/[‘’ʼ]/g, "'").replace(/[“”]/g, "\"").replace(/[‐-―−⸺⸻]/g, "-").replace(/-{2,}/g, "-").normalize("NFD").replace(/[̀-ͯ]/g, "");
   const visible = (el) => !el.hidden && !!el.offsetParent;
   return {
@@ -143,7 +143,7 @@ const READ = (key) => {
       f: Object.fromEntries(Object.entries(el.dataset).filter(([k]) => /^f[A-Z]/.test(k)).map(([k, v]) => [k.slice(1).toLowerCase(), v.split(" ").filter(Boolean)])),
       s: Object.fromEntries(Object.entries(el.dataset).filter(([k]) => /^s[A-Z]/.test(k)).map(([k, v]) => [k.slice(1).replace(/[A-Z]/g, (c) => "-" + c.toLowerCase()).replace(/^-/, ""), v])),
       title: ((el.querySelector(".lib-item__title") || {}).textContent || "").trim() })),
-    shown: [...results.querySelectorAll(".lc-row")].filter(visible).map((el) => el.dataset.id),
+    shown: [...results.querySelectorAll(".lc-row:not([data-everyone])")].filter(visible).map((el) => el.dataset.id),
     count: (document.querySelector(`[data-lc="${key}"] [data-lc-count]`) || {}).textContent || "",
     empty: !!document.querySelector("[data-lc-empty]:not([hidden])"),
     search: location.search,
@@ -181,12 +181,12 @@ for (const pg of PAGES) {
     const p = await ctx.newPage();
     await p.goto(B + pg.path, { waitUntil: "load" });
     const got = await p.evaluate((key) => ({
-      rows: document.querySelectorAll("[data-lc-results] .lc-row").length,
-      shown: [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((el) => !!el.offsetParent).length,
+      rows: document.querySelectorAll("[data-lc-results] .lc-row:not([data-everyone])").length,
+      shown: [...document.querySelectorAll("[data-lc-results] .lc-row:not([data-everyone])")].filter((el) => !!el.offsetParent).length,
       bar: getComputedStyle(document.querySelector(".lc-bar")).display,
       count: (document.querySelector(`[data-lc="${key}"] [data-lc-count]`) || {}).textContent || "",
-      starts: [...document.querySelectorAll("[data-lc-results] .lc-row a[href]")].length,
-      ids: [...document.querySelectorAll("[data-lc-results] .lc-row")].map((el) => el.dataset.id),
+      starts: [...document.querySelectorAll("[data-lc-results] .lc-row:not([data-everyone]) a[href]")].length,
+      ids: [...document.querySelectorAll("[data-lc-results] .lc-row:not([data-everyone])")].map((el) => el.dataset.id),
     }), pg.key);
     /* The page's own order, as the HTML has it: a draw moves the rows
        it shows, so the order in the page after it is not this. */
@@ -230,7 +230,7 @@ for (const pg of PAGES) {
       const before = window.__cls;
       window.scrollTo(0, document.documentElement.scrollHeight);
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-      const at = () => [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((el) => { if (el.hidden) return false; const b = el.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; }).map((el) => [el.dataset.id, Math.round(el.getBoundingClientRect().top)]);
+      const at = () => [...document.querySelectorAll("[data-lc-results] .lc-row:not([data-everyone])")].filter((el) => { if (el.hidden) return false; const b = el.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; }).map((el) => [el.dataset.id, Math.round(el.getBoundingClientRect().top)]);
       const first = at();
       await new Promise((r) => setTimeout(r, 700));
       const later = new Map(at());
@@ -413,7 +413,7 @@ for (const pg of PAGES) {
        a phone's row shows none; where one stays (a first line leads to
        its book), it is 44 px. */
     const rowsAt = await q.evaluate(() => {
-      const rows = [...document.querySelectorAll("[data-lc-results] .lc-row:not([hidden])")].filter((r) => r.offsetParent).slice(0, 40);
+      const rows = [...document.querySelectorAll("[data-lc-results] .lc-row:not([data-everyone]):not([hidden])")].filter((r) => r.offsetParent).slice(0, 40);
       const covers = (a, row) => { if (!a) return false; const cs = getComputedStyle(a, "::after"); return cs.content !== "none" && cs.position === "absolute" && Math.abs(parseFloat(cs.height) - row.clientHeight) <= 1 && Math.abs(parseFloat(cs.width) - row.clientWidth) <= 1; };
       return rows.map((r) => {
         const start = r.querySelector(".lib-item__type");
@@ -468,11 +468,11 @@ if (LIBRARY && (!ONLY || ONLY.has("library"))) {
   await p.goto(`${B}/library/page/2/`, { waitUntil: "load" });
   await waitDrawn(p);
   const look = () => p.evaluate(() => ({
-    shown: [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((el) => !el.hidden && el.offsetParent).map((el) => el.dataset.id),
+    shown: [...document.querySelectorAll("[data-lc-results] .lc-row:not([data-everyone])")].filter((el) => !el.hidden && el.offsetParent).map((el) => el.dataset.id),
     count: document.querySelector("[data-lc-count]").textContent,
     pager: !!(document.getElementById("library-pager") || {}).offsetParent,
     /* The covers of the rows on the screen. */
-    covers: [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((el) => { if (el.hidden) return false; const b = el.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; })
+    covers: [...document.querySelectorAll("[data-lc-results] .lc-row:not([data-everyone])")].filter((el) => { if (el.hidden) return false; const b = el.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; })
       .map((el) => el.querySelector(".lib-item__cover")).filter((c) => !c.classList.contains("lib-item__cover--none")).map((c) => c.style.backgroundImage),
   }));
   let r = await look();
@@ -486,7 +486,7 @@ if (LIBRARY && (!ONLY || ONLY.has("library"))) {
   /* To the last rows found: the footer's directory (release 155) is
      taller than a screen's worth of rows, so the page's very bottom
      shows few of them. */
-  await p.evaluate(() => { const rows = [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((el) => !el.hidden); if (rows.length) rows[rows.length - 1].scrollIntoView({ block: "end" }); });
+  await p.evaluate(() => { const rows = [...document.querySelectorAll("[data-lc-results] .lc-row:not([data-everyone])")].filter((el) => !el.hidden); if (rows.length) rows[rows.length - 1].scrollIntoView({ block: "end" }); });
   await p.waitForTimeout(600);
   r = await look();
   const cells = new Set(r.covers.filter(Boolean)).size;
@@ -509,7 +509,7 @@ if (!ONLY || ONLY.has("quotes")) {
   await p.goto(`${B}/quotes/page/2/`, { waitUntil: "load" });
   await waitDrawn(p);
   const look = () => p.evaluate(() => ({
-    shown: [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((el) => !el.hidden && el.offsetParent).map((el) => el.dataset.id),
+    shown: [...document.querySelectorAll("[data-lc-results] .lc-row:not([data-everyone])")].filter((el) => !el.hidden && el.offsetParent).map((el) => el.dataset.id),
     count: document.querySelector("[data-lc-count]").textContent,
     pager: !!(document.getElementById("quotes-pager") || {}).offsetParent,
   }));
@@ -557,7 +557,7 @@ if (!ONLY || ONLY.has("record")) {
   const look = async (path, sort, status) => {
     await p.goto(`${B}${path}?${sort ? `sort=${sort}` : ""}${status ? `&status=${status}` : ""}`, { waitUntil: "load" });
     await waitDrawn(p);
-    return p.evaluate(() => [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((el) => !el.hidden && el.offsetParent).map((el) => [el.dataset.id, (el.querySelector("[data-lc-progress]") || {}).textContent || ""]));
+    return p.evaluate(() => [...document.querySelectorAll("[data-lc-results] .lc-row:not([data-everyone])")].filter((el) => !el.hidden && el.offsetParent).map((el) => [el.dataset.id, (el.querySelector("[data-lc-progress]") || {}).textContent || ""]));
   };
   /* The old ids open their recipes (engine/catalog.js): word-50 is a
      tier of Distance, 50 words; sprint of Speed, 60 seconds; blitz-30 of
@@ -585,10 +585,10 @@ if (!ONLY || ONLY.has("record")) {
   r = await look("/drills/", "", "");
   await p.goto(`${B}/drills/?row=home`, { waitUntil: "load" });
   await waitDrawn(p);
-  const home = await p.evaluate(() => [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((el) => !el.hidden).map((el) => el.dataset.id));
+  const home = await p.evaluate(() => [...document.querySelectorAll("[data-lc-results] .lc-row:not([data-everyone])")].filter((el) => !el.hidden).map((el) => el.dataset.id));
   await p.goto(`${B}/drills/?layout=mine`, { waitUntil: "load" });
   await waitDrawn(p);
-  const mine = await p.evaluate(() => ({ ids: [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((el) => !el.hidden).map((el) => el.dataset.id), label: document.querySelector('[data-lc-filter="layout"] option[value="mine"]').textContent, count: document.querySelector('[data-lc="drills"] [data-lc-count]').textContent }));
+  const mine = await p.evaluate(() => ({ ids: [...document.querySelectorAll("[data-lc-results] .lc-row:not([data-everyone])")].filter((el) => !el.hidden).map((el) => el.dataset.id), label: document.querySelector('[data-lc-filter="layout"] option[value="mine"]').textContent, count: document.querySelector('[data-lc="drills"] [data-lc-count]').textContent }));
   const want = suitsOn("dvorak");
   chk(home.includes("vowels") && home.includes("home-row") && !home.includes("top-row"), "G9 on Dvorak, the Home row filter means Dvorak's home row: the vowels are on it, and the Home row drill follows it", home.join(","));
   /* 200 shown at a time; the count says how many in all. */
@@ -606,7 +606,9 @@ if (!ONLY || ONLY.has("big")) {
     let html = await res.text();
     /* The built page is minified: attributes may be unquoted and in
        any order, and a row's </li> left out. */
-    const m = html.match(/<li class="?[^">]*\blc-row\b[^>]*>[\s\S]*?(?=<li |<\/li>|<\/ul>)/);
+    /* The first ordinary row: with accounts, "Words everyone misses"
+       comes first, hidden until its words load, and is not copied. */
+    const m = [...html.matchAll(/<li class="?[^">]*\blc-row\b[^>]*>[\s\S]*?(?=<li |<\/li>|<\/ul>)/g)].find((x) => !/data-everyone/.test(x[0].slice(0, x[0].indexOf(">"))));
     const A = (name) => new RegExp(`${name}=("[^"]*"|[^\\s>]+)`);
     const kinds = ["rows", "fingers", "letters", "pairs", "words", "shift", "numbers", "numpad", "punctuation", "code", "real"];
     const rows = [];
@@ -625,7 +627,7 @@ if (!ONLY || ONLY.has("big")) {
      (reading 4.5 MB of HTML is the browser's, and the expansion's
      page will not be one HTML file of that size). */
   const ready = await p.evaluate(() => Math.round(window.__lcDrawnAt - performance.getEntriesByType("navigation")[0].domInteractive));
-  const n = await p.evaluate(() => ({ rows: document.querySelectorAll("[data-lc-results] .lc-row").length, shown: [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((el) => !el.hidden).length, count: document.querySelector("[data-lc-count]").textContent }));
+  const n = await p.evaluate(() => ({ rows: document.querySelectorAll("[data-lc-results] .lc-row:not([data-everyone])").length, shown: [...document.querySelectorAll("[data-lc-results] .lc-row:not([data-everyone])")].filter((el) => !el.hidden).length, count: document.querySelector("[data-lc-count]").textContent }));
   chk(n.rows === 5000 && n.shown === 200 && /^5,000 drills/.test(n.count), "J1 5,000 rows: the count is 5,000 and 200 are shown", JSON.stringify(n));
   chk(ready >= 0 && ready < 2500, "J2 with 5,000 rows, the controls are ready within 2.5 seconds of the HTML (about 1 on a quiet machine)", `${ready} ms`);
   /* A keystroke and a choice, timed in the page from the event to the
@@ -649,11 +651,11 @@ if (!ONLY || ONLY.has("big")) {
   times.push(["sort newest", await best3({ sel: "[data-lc-sort]", v: "newest" })]);
   const worst = times.reduce((m, t) => (t[1] > m[1] ? t : m), ["", 0]);
   chk(worst[1] < 100, "J3 every keystroke, filter and sort redraws in under 100 ms", times.map(([k, t]) => `${k} ${Math.round(t)}`).join(", "));
-  const after = await p.evaluate(() => ({ shown: [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((el) => !el.hidden).length, count: document.querySelector("[data-lc-count]").textContent, more: !document.querySelector(".lc-more").hidden }));
+  const after = await p.evaluate(() => ({ shown: [...document.querySelectorAll("[data-lc-results] .lc-row:not([data-everyone])")].filter((el) => !el.hidden).length, count: document.querySelector("[data-lc-count]").textContent, more: !document.querySelector(".lc-more").hidden }));
   chk(after.shown === 200 && /^454 of 5,000/.test(after.count) && after.more, "J4 454 code drills of 5,000, 200 shown, with Show more", JSON.stringify(after));
   await p.click("[data-lc-more]");
   await waitDrawn(p);
-  const more = await p.evaluate(() => ({ shown: [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((el) => !el.hidden).length, focus: document.activeElement && document.activeElement.closest(".lc-row") ? document.activeElement.closest(".lc-row").dataset.id : null }));
+  const more = await p.evaluate(() => ({ shown: [...document.querySelectorAll("[data-lc-results] .lc-row:not([data-everyone])")].filter((el) => !el.hidden).length, focus: document.activeElement && document.activeElement.closest(".lc-row:not([data-everyone])") ? document.activeElement.closest(".lc-row:not([data-everyone])").dataset.id : null }));
   chk(more.shown === 400 && more.focus, "J5 Show more shows 200 more and moves focus to the first of them", JSON.stringify(more));
   await ctx.close();
 }

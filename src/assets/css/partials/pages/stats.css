@@ -338,3 +338,6 @@ td .session-row__link{justify-content:flex-end}
 .stats-timeline time{color:var(--fg-2);font-variant-numeric:tabular-nums}
 .stats-timeline strong{color:var(--fg-0);font-weight:var(--fw-medium)}
 @media (max-width:600px){.stats-timeline li{grid-template-columns:1fr;gap:0}}
+/* The link under your rank to the ranks page (partials/you/rank.njk;
+   release 211), a 44 px target. */
+.rank-own__link{display:inline-flex;align-items:center;min-height:44px;font-size:var(--fs-200)}

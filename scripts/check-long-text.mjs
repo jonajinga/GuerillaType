@@ -146,10 +146,12 @@ const QUOTE_IDS = [];  // the bar has no quote buttons since 22 November 2026
 const ready = (p) => p.waitForFunction(() => window.__tt && window.__tt.target && window.__tt.target.length > 0
   && document.getElementById("tt-stage").dataset.state === "ready" && document.querySelector("#tt-text .tt-char"), null, { timeout: 30000 });
 const eng = (p, expr) => p.evaluate(`(() => { const e = window.__tt; return ${expr}; })()`);
-/* Also forgets the spots where a text was left (engine/resume-spot.js),
-   so the next page opens at the top of its text. */
+/* Also forgets the spots where a text was left and the paragraphs
+   marked typed (engine/resume-spot.js: a book read by chapter goes on
+   from the newer of the two), so the next page opens at the top of its
+   text. */
 const setPrefs = (p, prefs) => p.evaluate(async (o) => {
-  (await import("/assets/js/profiles.js")).updateActive((q) => { q.preferences = Object.assign(q.preferences || {}, o); q.resume = {}; return q; });
+  (await import("/assets/js/profiles.js")).updateActive((q) => { q.preferences = Object.assign(q.preferences || {}, o); q.resume = {}; q.bookProgress = {}; return q; });
 }, prefs);
 /* Leave the page first, so the spot it saves as it goes is forgotten too. */
 const freshWith = async (p, prefs) => { await p.goto(B + "/privacy/"); await setPrefs(p, prefs); };

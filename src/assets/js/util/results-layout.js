@@ -231,7 +231,11 @@ export function metricHtml(id, m) {
    (data.metaHtml: the rank, the crowd and the like). */
 function headHtml(layout, data, pbInHead) {
   const list = headMeasures(layout).filter((id) => data.measures[id]);
-  const [first, ...rest] = list;
+  const [first, ...after] = list;
+  /* A mode's own measure (data.beside: Number pad's keystrokes per
+     hour, release 217) comes right after the first number, whatever
+     the layout. */
+  const rest = [...(data.beside || []).filter((id) => data.measures[id] && !list.includes(id)), ...after];
   const f = first ? data.measures[first] : null;
   /* The personal best has a line of its own above the test's name (the
      owner, November 29, 2026); with none, the name stands alone. */

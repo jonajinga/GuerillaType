@@ -36,11 +36,19 @@ p.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 140)));
    link rather than hard-coding an id that dies on the next profile. */
 await p.goto(`${B}/custom/`, { waitUntil: "networkidle" });
 await p.waitForTimeout(1500);
+/* Since release 191 (the owner's answer F12) a first visit is offered
+   the sample without storing it: its Type button keeps it and opens it
+   in the test (pages/custom-boot.js). A text already kept is a link. */
 const href = await p.evaluate(() => document.querySelector('a[href*="mode=custom"]')?.getAttribute("href") || null);
-chk(!!href, "the custom page offers a saved text to type");
-if (!href) { await b.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(1); }
+const offered = !href && await p.locator('[data-action="sample-type"]').count() > 0;
+chk(!!href || offered, "the custom page offers a saved text, or the sample, to type");
+if (!href && !offered) { await b.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(1); }
 
-await p.goto(new URL(href, B).href, { waitUntil: "networkidle" });
+if (href) await p.goto(new URL(href, B).href, { waitUntil: "networkidle" });
+else {
+  await Promise.all([p.waitForURL(/mode=custom/, { timeout: 15000 }), p.click('[data-action="sample-type"]')]);
+  await p.waitForLoadState("networkidle");
+}
 const rendered = await p.waitForSelector(".tt-char", { timeout: 25000 }).then(() => true).catch(() => false);
 chk(rendered, "custom passage renders");
 await p.waitForTimeout(1400);   // let the webfont settle before measuring

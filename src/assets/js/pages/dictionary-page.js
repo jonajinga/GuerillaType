@@ -1,0 +1,433 @@
+/* The dictionary, A to Z (release 214, plans/dictionary.md, D1), on
+   /library/dictionary/ (src/library-dictionary.njk).
+
+   FILES   The alphabetical files lib/dictionary-az.js writes at build
+           time: /data/dictionary/az/<l>-<n>.json, fifty entries of one
+           letter, and /data/dictionary/az/<l>.json, the letter's ids in
+           order. Only one file is asked for at a time (`one`).
+   PAGES   The list is a run of pages, each a <section> of up to fifty
+           rows. The next page loads as the reader nears the end, while
+           it is the same letter, and Show the next 50 loads it from the
+           keyboard and a screen reader, and into the next letter, so
+           the footer can always be reached. Show the 50 before loads
+           the page above without moving what is on the screen.
+   ADDRESS The address names the entry at the top of the screen
+           (#lucid, replaced as the reader scrolls), so Back returns to
+           it and a link to a word opens there. A letter or a search adds
+           a step to the history; Back goes to the place before it.
+   SHOW    All, Favorites, Typed and Not yet. Favorites and Typed are
+           the pages that hold one, read from each letter's list of ids;
+           Not yet is every page, less the rows typed.
+   MARKS   A check once typed (profile.corpusProgress.dictionary, as the
+           test writes it) and the star of a favorite
+           (profile.itemFavorites, "dictionary:<id>", engine/social.js),
+           which follows the profile through sync as a quote's does.
+
+   A row drawn here (rowHtml) is the markup of the template's row():
+   change both. */
+
+import { getActive } from "../profiles.js";
+import { setItemFavorite } from "../personal.js";
+import { itemFavoritesOf } from "../engine/social.js";
+import { icon } from "../util/icons.js";
+import { htmlEscape as esc } from "../util/dom.js";
+import { speedText, speedUnit } from "../util/speed-unit.js";
+
+const root = document.getElementById("dict");
+if (root) mount();
+
+function mount() {
+  const SIZE = Number(root.dataset.size) || 50;
+  const TOTAL = Number(root.dataset.total) || 0;
+  const ID = /^[a-z0-9-]{1,80}$/;
+  const $ = (id) => document.getElementById(id);
+  const list = $("dict-list"), main = list.parentElement;
+  const before = $("dict-before"), after = $("dict-after");
+  const prevBtn = $("dict-prev"), nextBtn = $("dict-next");
+  const status = $("dict-status"), empty = $("dict-empty");
+  const show = $("dict-show"), showText = $("dict-show-text");
+  const fmt = (n) => Number(n).toLocaleString("en-US");
+
+  /* The letters, from the index: each with its count and pages. */
+  const letters = [...document.querySelectorAll(".dict-index__a[data-count]")].map((a) => ({ l: a.dataset.letter, count: Number(a.dataset.count), pages: Number(a.dataset.pages), a }));
+  const letterOf = new Map(letters.map((L) => [L.l, L]));
+  /* Every page in order, for All and Not yet. */
+  const allPages = letters.flatMap((L) => Array.from({ length: L.pages }, (_, n) => ({ l: L.l, n })));
+
+  /* ---- the files, one at a time ---- */
+  let chain = Promise.resolve();
+  const files = new Map();
+  function one(url) {
+    if (!files.has(url)) {
+      const p = chain.then(() => fetch(url, { cache: "default" })).then((r) => {
+        if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+        return r.json();
+      });
+      chain = p.catch(() => {});
+      p.catch(() => files.delete(url));
+      files.set(url, p);
+    }
+    return files.get(url);
+  }
+  const idsOf = (l) => one(`/data/dictionary/az/${l}.json`);
+  const pageOf = (l, n) => one(`/data/dictionary/az/${l}-${n}.json`);
+  const wordOf = (id) => id.replace(/-\d+$/, "");
+
+  /* ---- the profile's marks ---- */
+  let typed = {}, favs = new Set();
+  function readMarks() {
+    const p = getActive() || {};
+    typed = ((p.corpusProgress || {}).dictionary) || {};
+    favs = new Set(itemFavoritesOf(p).filter((f) => f.id.startsWith("dictionary:")).map((f) => f.id.slice(11)));
+    const ids = Object.keys(typed);
+    $("dict-typed").textContent = `${fmt(ids.length)} of ${fmt(TOTAL)}`;
+    $("dict-favs").textContent = fmt(favs.size);
+    let best = 0;
+    for (const id of ids) best = Math.max(best, Number(typed[id] && typed[id].wpm) || 0);
+    $("dict-best").textContent = best > 0 ? speedText(best, speedUnit(p)) : "None yet";
+  }
+  const TYPED = `<span class="lib-item__mark lib-item__mark--done" role="img" aria-label="Typed" data-tip="You typed this">${icon("check")}</span>`;
+  function markRow(li) {
+    const id = li.dataset.id;
+    const done = !!typed[id];
+    const marks = li.querySelector(".lib-item__marks");
+    if (marks && marks.dataset.done !== String(done)) { marks.innerHTML = done ? TYPED : ""; marks.dataset.done = String(done); }
+    li.classList.toggle("is-done", done);
+    const star = li.querySelector("[data-fav]");
+    const fav = favs.has(id);
+    if (star && star.getAttribute("aria-pressed") !== String(fav)) {
+      star.setAttribute("aria-pressed", String(fav));
+      star.dataset.tip = fav ? "In your favorites" : "Add to your favorites";
+    }
+  }
+  const markAll = () => list.querySelectorAll(".dict-row").forEach(markRow);
+  /* A page is laid out in full once, then left out while far from the
+     screen (dictionary.css, data-cv). */
+  const settle = () => requestAnimationFrame(() => requestAnimationFrame(() => {
+    for (const s of list.querySelectorAll(".dict-page:not([data-cv])")) s.dataset.cv = "";
+  }));
+
+  /* ---- the rows ---- */
+  const typeHref = (id) => `/practice/?mode=dictionary&wid=${encodeURIComponent(id)}&from=dictionary`;
+  const rowHtml = (e) => `<li class="lib-item dict-row" id="e-${esc(e.id)}" data-id="${esc(e.id)}">
+  <div class="lib-item__main">
+    <p class="dict-row__head"><dfn class="dict-row__w" id="w-${esc(e.id)}">${esc(e.w)}</dfn> <span class="dict-row__p">${esc(e.p || "")}</span></p>
+    <p class="lib-item__line dict-row__d">${esc(e.d)}</p>
+  </div>
+  <span class="lib-item__marks"></span>
+  <button type="button" class="dict-row__fav" data-fav aria-pressed="false" aria-label="Favorite" aria-describedby="w-${esc(e.id)}" data-tip="Add to your favorites">${icon("star")}</button>
+  <a class="btn btn--small lib-item__type" href="${esc(typeHref(e.id))}" aria-describedby="w-${esc(e.id)}">Type</a>
+</li>`;
+
+  /* ---- what shows ---- */
+  const SHOW_WORDS = { all: "All", fav: "Favorites", typed: "Typed", todo: "Not yet" };
+  let mode = "all";
+  let seq = allPages;        // the pages this view walks, in order
+  let keep = null;           // the ids the view shows, or null for every row
+  let from = -1, to = -1;    // the pages of seq on the screen
+  let busy = false;
+
+  /* The pages that hold the given ids, in order, with the ids each holds. */
+  async function pagesHolding(ids) {
+    const byLetter = new Map();
+    for (const id of ids) {
+      const l = id[0];
+      if (!letterOf.has(l)) continue;
+      if (!byLetter.has(l)) byLetter.set(l, new Set());
+      byLetter.get(l).add(id);
+    }
+    const out = [];
+    for (const L of letters) {
+      const want = byLetter.get(L.l);
+      if (!want) continue;
+      const order = await idsOf(L.l);
+      const ns = new Set();
+      order.forEach((id, i) => { if (want.has(id)) ns.add(Math.floor(i / SIZE)); });
+      for (const n of [...ns].sort((a, b) => a - b)) out.push({ l: L.l, n });
+    }
+    return out;
+  }
+
+  async function setMode(m) {
+    mode = SHOW_WORDS[m] ? m : "all";
+    show.value = mode;
+    showText.textContent = SHOW_WORDS[mode];
+    readMarks();
+    if (mode === "fav" || mode === "typed") {
+      const ids = mode === "fav" ? [...favs] : Object.keys(typed);
+      keep = new Set(ids);
+      seq = ids.length ? await pagesHolding(ids) : [];
+    } else {
+      keep = null;
+      seq = allPages;
+    }
+  }
+  const shows = (e) => (keep ? keep.has(e.id) : mode === "todo" ? !typed[e.id] : true);
+
+  function sectionHtml(i, items) {
+    const pg = seq[i];
+    const rows = items.filter(shows);
+    /* A letter's heading on its first page in this view. */
+    const head = i === 0 || seq[i - 1].l !== pg.l;
+    const L = pg.l.toUpperCase();
+    return { html: `<section class="dict-page" data-letter="${pg.l}" data-n="${pg.n}" data-i="${i}"${head ? ` aria-labelledby="dict-letter-${pg.l}"` : ` aria-label="${L}, page ${pg.n + 1}"`}>${head ? `<h2 class="dict-letter" id="dict-letter-${pg.l}">${L}</h2>` : ""}<ul class="lib-list dict-rows" data-calm-content>${rows.map(rowHtml).join("")}</ul></section>`, count: rows.length };
+  }
+  function place() {
+    before.hidden = from <= 0;
+    after.hidden = to < 0 || to >= seq.length - 1;
+    const none = !list.querySelector(".dict-row");
+    empty.hidden = !none || busy;
+    if (none && !busy) {
+      empty.textContent = mode === "fav" ? "No favorites yet. Press the star on an entry to keep it here."
+        : mode === "typed" ? "Nothing typed yet. Press Type on an entry to type it."
+        : mode === "todo" ? "You typed every entry here." : "The dictionary did not load. Check your connection, then reload the page.";
+    }
+  }
+  async function load(i) {
+    const pg = seq[i];
+    return pageOf(pg.l, pg.n);
+  }
+  function fail() {
+    status.textContent = "Part of the dictionary did not load. Check your connection, then try again.";
+    status.dataset.failed = "1";
+  }
+  /* The page after the last one on the screen. */
+  async function next() {
+    if (busy || to < 0 || to >= seq.length - 1) return;
+    busy = true;
+    try {
+      const i = to + 1;
+      const items = await load(i);
+      const s = sectionHtml(i, items);
+      list.insertAdjacentHTML("beforeend", s.html);
+      to = i;
+      list.lastElementChild.querySelectorAll(".dict-row").forEach(markRow);
+      settle();
+      if (status.dataset.failed) { status.textContent = ""; delete status.dataset.failed; }
+    } catch { fail(); }
+    busy = false;
+    place();
+    nearEnd();
+  }
+  /* The page before the first one, with what is on the screen kept still. */
+  async function prev() {
+    if (busy || from <= 0) return;
+    busy = true;
+    try {
+      const i = from - 1;
+      const items = await load(i);
+      const s = sectionHtml(i, items);
+      const anchor = list.firstElementChild;
+      const top = anchor ? anchor.getBoundingClientRect().top : 0;
+      /* The first page's letter heading moves to the page above when
+         that page is the same letter's. */
+      if (anchor && seq[i].l === seq[from].l) { const h = anchor.querySelector(".dict-letter"); if (h) { h.remove(); anchor.removeAttribute("aria-labelledby"); anchor.setAttribute("aria-label", `${seq[from].l.toUpperCase()}, page ${seq[from].n + 1}`); } }
+      list.insertAdjacentHTML("afterbegin", s.html);
+      from = i;
+      list.firstElementChild.querySelectorAll(".dict-row").forEach(markRow);
+      settle();
+      if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - top);
+      if (status.dataset.failed) { status.textContent = ""; delete status.dataset.failed; }
+    } catch { fail(); }
+    busy = false;
+    place();
+  }
+
+  /* Go to an entry: its page alone on the screen, the entry at the top.
+     `id` may be a letter ("s"), for its first entry in this view. */
+  async function go(id, { push = false, focus = false } = {}) {
+    if (!id) return;
+    const l = id[0];
+    if (!letterOf.has(l)) { status.textContent = `No entry starts with ${l.toUpperCase()}.`; return; }
+    busy = true;
+    try {
+      const order = await idsOf(l);
+      let at = id.length > 1 ? order.indexOf(id) : 0;
+      if (at < 0) at = 0;
+      const want = { l, n: Math.floor(at / SIZE) };
+      /* The page in this view: that page, or the first after it. */
+      let i = seq.findIndex((pg) => pg.l === want.l && pg.n === want.n);
+      if (i < 0) i = seq.findIndex((pg) => pg.l > want.l || (pg.l === want.l && pg.n > want.n));
+      if (i < 0 && seq.length) i = seq.length - 1;
+      list.textContent = "";
+      from = to = -1;
+      if (i >= 0) {
+        const items = await load(i);
+        list.innerHTML = sectionHtml(i, items).html;
+        from = to = i;
+        /* An entry in the page's second half comes to the top of the
+           screen only with the next page under it. */
+        const k = items.findIndex((e) => e.id === id);
+        if (k >= SIZE / 2 && i < seq.length - 1) {
+          list.insertAdjacentHTML("beforeend", sectionHtml(i + 1, await load(i + 1)).html);
+          to = i + 1;
+        }
+        markAll();
+        settle();
+      }
+      status.textContent = "";
+      busy = false;
+      place();
+      const row = document.getElementById(`e-${id}`) || (id.length === 1 ? list.querySelector(".dict-row") : null) || list.querySelector(".dict-row");
+      const target = row ? row.dataset.id : "";
+      if (row) {
+        row.scrollIntoView({ block: "start" });
+        if (focus) { row.tabIndex = -1; row.focus({ preventScroll: true }); }
+      } else window.scrollTo(0, 0);
+      if (target) addr(target, push);
+      else if (push) history.pushState({ show: mode }, "", location.pathname + location.search);
+      nearEnd();
+    } catch {
+      busy = false;
+      fail();
+      place();
+    } finally {
+      main.removeAttribute("data-wait");
+    }
+  }
+
+  /* ---- the address ---- */
+  let shown = "", shownMode = "";
+  function addr(id, push) {
+    if (!id || (id === shown && mode === shownMode && !push)) return;
+    shown = id;
+    shownMode = mode;
+    const url = `${location.pathname}${location.search}#${id}`;
+    if (push) history.pushState({ show: mode }, "", url);
+    else history.replaceState({ show: mode }, "", url);
+  }
+  /* The entry at the top of the screen: the page under the line below
+     the header, then the row in it. */
+  function topRow() {
+    const line = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 64) + 12;
+    const pages = list.children;
+    let page = null;
+    for (const s of pages) { const r = s.getBoundingClientRect(); if (r.bottom > line) { page = s; break; } }
+    if (!page) return null;
+    for (const li of page.querySelectorAll(".dict-row")) if (li.getBoundingClientRect().bottom > line) return li;
+    return null;
+  }
+  let scrollTimer = 0;
+  window.addEventListener("scroll", () => {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+      if (busy) return;
+      nearEnd();
+      const li = topRow();
+      if (li) addr(li.dataset.id, false);
+      else if (window.scrollY < 40 && location.hash) { shown = ""; history.replaceState({ show: mode }, "", location.pathname + location.search); }
+    }, 150);
+  }, { passive: true });
+
+  /* ---- nearing the end ---- */
+  /* Only once the reader scrolls (a wheel, a finger, a key or a press):
+     a page that is only opened, or scrolled by a script, stays at what
+     it drew. */
+  let reading = false;
+  for (const t of ["wheel", "touchmove", "keydown", "pointerdown"]) window.addEventListener(t, () => { reading = true; }, { passive: true, capture: true });
+  function nearEnd() {
+    if (!reading || busy || after.hidden || to < 0 || to >= seq.length - 1) return;
+    /* Only on into the same letter: at a letter's end the button waits,
+       so the footer can be reached. */
+    if (seq[to + 1].l !== seq[to].l) return;
+    if (after.getBoundingClientRect().top < window.innerHeight + 900) next();
+  }
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) nearEnd(); }, { rootMargin: "0px 0px 900px 0px" }).observe(after);
+  }
+
+  /* ---- the controls ---- */
+  nextBtn.addEventListener("click", () => {
+    const n = list.querySelectorAll(".dict-row").length;
+    next().then(() => {
+      /* The first new row takes the focus, so the keyboard goes on. */
+      const rows = list.querySelectorAll(".dict-row");
+      if (rows.length > n) {
+        rows[n].tabIndex = -1;
+        rows[n].focus({ preventScroll: true });
+        status.textContent = `${fmt(rows.length - n)} more ${rows.length - n === 1 ? "entry" : "entries"} shown.`;
+      }
+    });
+  });
+  prevBtn.addEventListener("click", () => prev());
+  document.getElementById("dict-index").addEventListener("click", (ev) => {
+    const a = ev.target.closest("a.dict-index__a");
+    if (!a) return;
+    ev.preventDefault();
+    go(a.dataset.letter, { push: true, focus: true });
+  });
+  list.addEventListener("click", (ev) => {
+    const star = ev.target.closest("[data-fav]");
+    if (star) {
+      const id = star.closest(".dict-row").dataset.id;
+      const on = star.getAttribute("aria-pressed") !== "true";
+      setItemFavorite("dictionary", id, on);
+      readMarks();
+      markRow(star.closest(".dict-row"));
+      return;
+    }
+    /* Type: the address names this entry first, so Back returns to it. */
+    const type = ev.target.closest("a.lib-item__type");
+    if (type) addr(type.closest(".dict-row").dataset.id, false);
+  });
+  show.addEventListener("change", async () => {
+    const at = topRow();
+    await setMode(show.value);
+    const id = at ? at.dataset.id : (seq[0] ? seq[0].l : "a");
+    await go(id);
+    if (!list.querySelector(".dict-row")) place();
+    status.textContent = mode === "all" ? "" : `${SHOW_WORDS[mode]}: ${fmt(mode === "fav" ? favs.size : mode === "typed" ? Object.keys(typed).length : TOTAL - Object.keys(typed).length)} ${mode === "fav" && favs.size === 1 || mode === "typed" && Object.keys(typed).length === 1 ? "entry" : "entries"}.`;
+  });
+
+  /* Find a word: the letter's list of ids, the first that starts with
+     the words typed, or the nearest after them. */
+  $("dict-find").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const raw = $("dict-q").value.trim().toLowerCase();
+    const q = raw.replace(/\s+/g, "-").replace(/[^a-z-]/g, "");
+    if (!q) { status.textContent = raw ? "Type a word of the letters a to z." : ""; return; }
+    const l = q[0];
+    if (!letterOf.has(l)) { status.textContent = `No entry starts with ${l.toUpperCase()}.`; return; }
+    if (mode !== "all") await setMode("all");
+    let order;
+    try { order = await idsOf(l); } catch { fail(); return; }
+    let id = order.find((x) => wordOf(x).startsWith(q));
+    let near = false;
+    if (!id) { id = order.find((x) => wordOf(x) > q) || order[order.length - 1]; near = true; }
+    await go(id, { push: true, focus: true });
+    status.textContent = near ? `No entry starts with "${raw}". The nearest is ${wordOf(id)}.` : "";
+  });
+
+  /* Back and Forward, and a link to a word on this page. */
+  const hashId = () => { try { const h = decodeURIComponent(location.hash.slice(1)); return ID.test(h) ? h : ""; } catch { return ""; } };
+  window.addEventListener("popstate", async (ev) => {
+    const m = (ev.state && ev.state.show) || "all";
+    if (m !== mode) await setMode(m);
+    const id = hashId();
+    shown = id;
+    go(id || (seq[0] ? seq[0].l : "a"));
+  });
+  window.addEventListener("hashchange", () => { const id = hashId(); if (id && id !== shown) go(id); });
+  window.addEventListener("gt:profiles-saved", () => { readMarks(); markAll(); });
+  window.addEventListener("pageshow", (ev) => { if (ev.persisted) { readMarks(); markAll(); } });
+
+  /* ---- the start ---- */
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  readMarks();
+  const startMode = history.state && SHOW_WORDS[history.state.show] ? history.state.show : "all";
+  const startId = hashId();
+  (async () => {
+    if (startMode !== "all") await setMode(startMode);
+    if (startId) { await go(startId); return; }
+    /* A's first page is in the HTML: it is the first of the view. */
+    if (mode === "all") {
+      const s = list.querySelector(".dict-page");
+      if (s) { s.dataset.i = "0"; from = to = 0; }
+      markAll();
+      settle();
+      place();
+      main.removeAttribute("data-wait");
+      nearEnd();
+    } else go(seq[0] ? seq[0].l : "a");
+  })();
+}

@@ -120,7 +120,9 @@ function quietInput(on) {
     input.setAttribute("inputmode", "none");
     input.setAttribute("readonly", "");
   } else {
-    input.setAttribute("inputmode", "text");
+    /* The keyboard the run asks for (Number pad's figures, set by
+       pages/puzzle-run.js in data-inputmode), else the usual one. */
+    input.setAttribute("inputmode", input.dataset.inputmode || "text");
     input.removeAttribute("readonly");
   }
 }

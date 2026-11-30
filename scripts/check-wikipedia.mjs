@@ -66,7 +66,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 import * as api from "../lib/wikipedia/api.js";
 import { mergeRemote, toBlob, comparable } from "../src/assets/js/sync/merge.js";
 import { texText, typeable, typeableChar, spellOut } from "../src/assets/js/wikipedia/clean.js";
@@ -381,7 +381,11 @@ async function browserHalf() {
   const feat = await page.$eval("#wiki-featured", (el) => ({ title: el.querySelector(".wiki-featured__title").textContent, href: el.querySelector(".wiki-featured__title a").getAttribute("href"), extract: (el.querySelector(".wiki-featured__extract") || {}).textContent || "" }));
   chk(feat.title && /^\/read\/\?wiki=en:\d+$/.test(feat.href) && feat.extract.length > 40, "today's featured article, with its first lines, opens in the reader", JSON.stringify(feat).slice(0, 160));
   chk(await page.$eval("h1", (h) => h.textContent.trim()) === "Wikipedia" && !(await page.$(".wiki-note")) && !/filters it/.test(await page.textContent("main")), "the page has its title and no note about filtering (the owner, 8 November 2026)");
-  chk(await page.$$eval(".site-header a[href='/wikipedia/'], nav a[href='/wikipedia/']", (as) => as.length) > 0, "Wikipedia is in the Library menu");
+  /* Since the quieter menus (release 188) the Library's menu holds its
+     main places and Everything in the Library, the page of every link
+     of it, Wikipedia among them. */
+  const all = await (await fetch(BASE + "/menu/library/")).text();
+  chk(await page.$$eval(".site-header a[href='/menu/library/']", (as) => as.length) > 0 && /href="?\/wikipedia\/"?/.test(all), "Wikipedia is in Everything in the Library, which the Library menu links");
   await page.fill("#wiki-q", "typewriter");
   await page.press("#wiki-q", "Enter");
   await page.waitForSelector("#wiki-results .wiki-row", { timeout: 15000 });

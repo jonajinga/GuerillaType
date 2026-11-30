@@ -24,7 +24,7 @@
     in, and wired by pages/inbox-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="inbox">
-  {{ you.title("Field Post", "You", "/menu/you/", "inbox-help", "How the Field Post works", "accounts-leaderboards-and-public-profiles", "Dispatches for you, newest first.") }}
+  {{ you.title("Field Post", "You", "/menu/you/", "inbox-help", "How the Field Post works", "accounts-leaderboards-and-public-profiles") }}
 
   {{ you.signedOut("A Field Post belongs to an account, so the site knows whose dispatches are whose.") }}
 
@@ -129,5 +129,5 @@
     ["What can reach you", "Every kind starts on. Turn off any you do not want, and nothing of that kind reaches you."],
     ["Kept", "A dispatch is deleted after 30 days. Nobody can send more than 20 a day."],
     ["Blocking", "Blocking someone deletes everything between you in the Field Post."]
-  ]) }}
+  ], "", "accounts-leaderboards-and-public-profiles", "Dispatches for you, newest first.") }}
 </div>

@@ -161,12 +161,16 @@ console.log("\n## C. The account service");
 console.log("\n## D. The site's source");
 {
   const nav = read("src/_data/navigation.js");
-  const compete = nav.slice(nav.indexOf('id: "play"'), nav.indexOf('id: "you"'));
+  /* Compete, its own section since release 125, after Practice and
+     before the Library in the owner's order (release 188), from the
+     ACCOUNTS spread that holds it. */
+  const compete = nav.slice(nav.lastIndexOf("...(ACCOUNTS", nav.indexOf('id: "compete"')), nav.indexOf('id: "library"'));
   /* Until release 76 Compete's panel was full and the hour had no menu
      row: Compete's page drew a group of its own for it (lb/hour-row.js).
      Release 76 (M.3) made it a real row, Weekly hour, in Compete's This
      week group, in the build with accounts; the drawn group went. */
-  const week = compete.slice(compete.indexOf('label: "This week"'), compete.indexOf('label: "Together"'));
+  /* This week is Compete's last group. */
+  const week = compete.slice(compete.indexOf('label: "This week"'));
   chk(/\{ label: "Weekly hour", href: "\/weekly-hour\/"/.test(week) && !existsSync(join(ROOT, "src/assets/js/lb/hour-row.js")) && !/hour-row\.js/.test(read("src/menu.njk")),
     "a menu row, Weekly hour, in Compete's This week group; no group drawn for it (M.3; Play's from release 119 to release 124)");
   chk(/permalink: on \? "\/weekly-hour\/" : false/.test(read("src/weekly-hour.11tydata.js")), "the page is built only with accounts");

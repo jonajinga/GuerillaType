@@ -148,7 +148,10 @@ console.log("\n## C. The account service");
 console.log("\n## D. The site's source");
 {
   const nav = read("src/_data/navigation.js");
-  const compete = nav.slice(nav.indexOf('id: "play"'), nav.indexOf('id: "you"'));
+  /* Compete, its own section since release 125, after Practice and
+     before the Library in the owner's order (release 188), from the
+     ACCOUNTS spread that holds it. */
+  const compete = nav.slice(nav.lastIndexOf("...(ACCOUNTS", nav.indexOf('id: "compete"')), nav.indexOf('id: "library"'));
   chk(/label: "Most improved"[\s\S]{0,400}?label: "Weekly leagues", href: "\/leagues\/"/.test(compete), "Weekly leagues is a row under Compete's Leaderboards, beside Most improved");
   chk(/\.\.\.\(ACCOUNTS \? \[[\s\S]*?id: "leaderboards"/.test(compete), "Compete's Leaderboards, with its rows, only with accounts");
   chk(/permalink: on \? "\/leagues\/" : false/.test(read("src/leagues.11tydata.js")), "the page is built only with accounts");

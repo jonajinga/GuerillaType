@@ -8,8 +8,8 @@ import { ITEMS, DOOR_BOX, fireRing } from "./items.js";
 export const W = 240, H = 150, GY = 124;
 const BYID = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
 function sky(o = {}) {
-  let s = fl(rect(0, 0, W, H), "campSky") + fl(ell(196, 26, 15), "campSky-hi") + fl(ell(196, 26, 8), "var(--vb-sun)");
-  s += [[30, 18], [70, 32], [110, 12], [150, 28], [220, 50], [12, 50], [90, 46], [170, 8]].map(([x, y], i) => fl(ell(x, y, 0.7 + (i % 3) * 0.3), "var(--vb-star)")).join("");
+  let s = fl(rect(0, 0, W, H), "campSky") + `<g data-sky>` + fl(ell(196, 26, 15), "campSky-hi") + fl(ell(196, 26, 8), "var(--vb-sun)");
+  s += [[30, 18], [70, 32], [110, 12], [150, 28], [220, 50], [12, 50], [90, 46], [170, 8]].map(([x, y], i) => fl(ell(x, y, 0.7 + (i % 3) * 0.3), "var(--vb-star)")).join("") + `</g>`;
   if (!o.noCloud) s += cloud(40, 40, 34) + cloud(128, 22, 26);
   return s;
 }
