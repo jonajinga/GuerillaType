@@ -228,16 +228,32 @@ if (!B) {
 
   console.log("\nJ. the lessons page");
   await page.goto(B + "/lessons/", { waitUntil: "load" });
-  const lp = await page.evaluate(() => ({
-    hint: [...document.querySelectorAll(".page-title__lede")].map((p) => p.textContent.replace(/\s+/g, " ").trim()),
-    card10: ((document.querySelector('.lesson-row[data-lesson="10"] .lesson-row__num') || {}).textContent || "").trim(),
-    reading: [...document.querySelectorAll(".page-title a")].map((a) => a.getAttribute("href")),
-  }));
+  /* Since release 224 (plans/quiet.md, "The quiet pass", item 3) the
+     line for beginners is the first line of the i box beside the title,
+     which holds a line for each stage that has a description, led by
+     its name; the title has no line under it. */
+  const lp = await page.evaluate(() => {
+    const box = document.getElementById("lessons-about");
+    return {
+      under: [...document.querySelectorAll(".page-title__lede")].map((p) => p.textContent.replace(/\s+/g, " ").trim()),
+      info: [...document.querySelectorAll(".page-title a.info-btn")].map((a) => [a.getAttribute("href"), a.getAttribute("data-opens")]),
+      hint: box ? [...box.querySelectorAll(".info-sheet__lede")].map((p) => p.textContent.replace(/\s+/g, " ").trim()) : [],
+      stages: box ? [...box.querySelectorAll(".lessons-about__item")].map((i) => [i.querySelector("dt").textContent.trim(), i.querySelector("dd").textContent.trim()]) : [],
+      card10: ((document.querySelector('.lesson-row[data-lesson="10"] .lesson-row__num') || {}).textContent || "").trim(),
+      reading: box ? [...box.querySelectorAll(".info-sheet__lede a")].map((a) => a.getAttribute("href")) : [],
+    };
+  });
   /* Since 31 October 2026 the page opens on its title and one line for
      beginners; the rule and "nothing is locked" are told in the guide. */
   const guideText = (await (await page.request.get(B + "/guide/")).text()).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   chk(/A lesson counts as cleared at 90% accuracy and 18 wpm\. Nothing is locked/.test(guideText), "the guide states the rule and that nothing is locked");
-  chk(lp.hint.length === 1 && /^New to touch typing\? Start with the Field Manual\.$/.test(lp.hint[0]), "the page has one line under its title, for beginners", JSON.stringify(lp.hint));
+  chk(lp.under.length === 0 && lp.info.length === 1 && lp.info[0][0] === "/guide/#lessons" && lp.info[0][1] === "lessons-about", "the title has no line under it, and one i button, to the guide's Lessons", JSON.stringify({ under: lp.under, info: lp.info }));
+  chk(lp.hint.length === 1 && /^New to touch typing\? Start with the Field Manual\.$/.test(lp.hint[0]), "the i box opens with one line for beginners", JSON.stringify(lp.hint));
+  {
+    const { STAGES } = await mod("src/assets/js/engine/course.js");
+    const want = STAGES.filter((st) => st.desc).map((st) => [st.label, st.desc]);
+    chk(JSON.stringify(lp.stages) === JSON.stringify(want), `and a line for each stage with a description, led by its name, in order (${want.length})`, `${lp.stages.length} lines`);
+  }
   chk(lp.card10 === "Lesson 175", "lesson id 10's card reads Lesson 175", lp.card10);
   /* The reading was three blog posts until the blog was removed
      (31 October 2026); it is now three sections of the guide. Each
@@ -249,6 +265,46 @@ if (!B) {
   const noAnchor = READING.filter((id) => !new RegExp(`\\sid=["']?${id}["'\\s>]`).test(guideHtml));
   chk(noAnchor.length === 0, "and the guide has each of those sections, by id, in its HTML", noAnchor.join(" ") || READING.join(" "));
   chk(!lp.reading.some((h) => /^\/blog\//.test(h)), "and nothing on it links the blog", lp.reading.filter((h) => /^\/blog\//.test(h)).join(" "));
+
+  /* Release 224 (plans/quiet.md, "The quiet pass", item 3): each stage of
+     Every lesson is folded, as the Depot's shelves are: a <details>
+     whose row holds the stage's name (a heading) and its count, the
+     first open for a new visitor, the stage of the next lesson open
+     once there is progress, every stage open while a search is on. */
+  {
+    const folds = () => page.evaluate(() => [...document.querySelectorAll("[data-lc-groups] > .lessons-stage")].map((d) => ({
+      tag: d.tagName, key: d.dataset.stageFold, open: d.open,
+      name: ((d.querySelector(":scope > summary h2") || {}).textContent || "").trim(),
+      count: ((d.querySelector(":scope > summary [data-stage-value]") || {}).textContent || "").trim(),
+      rows: d.querySelectorAll(".lesson-row").length, ids: [...d.querySelectorAll(".lesson-row")].map((r) => r.dataset.lesson),
+    })));
+    const { STAGES } = await mod("src/assets/js/engine/course.js");
+    let f = await folds();
+    chk(f.length === STAGES.length && f.every((x, i) => x.tag === "DETAILS" && x.name === STAGES[i].label && x.count === `${x.rows} ${x.rows === 1 ? "lesson" : "lessons"}`),
+      `each of the ${STAGES.length} stages is a fold, its name and its count of lessons on its row`, JSON.stringify(f.slice(0, 2).map(({ ids, ...x }) => x)));
+    chk(f.filter((x) => x.open).map((x) => x.key).join() === f[0].key, "with no progress, the first stage alone is open", f.filter((x) => x.open).map((x) => x.key).join());
+    const passed = [...f[0].ids, ...f[1].ids];
+    await setProfile("p.lessonBests = {}; for (const id of a) p.lessonBests[id] = { wpm: 30, acc: 95, at: '2026-11-01T10:00:00.000Z' };", passed);
+    await page.goto(B + "/lessons/", { waitUntil: "load" });
+    f = await folds();
+    chk(f.filter((x) => x.open).map((x) => x.key).join() === f[2].key && f[0].count === "Passed", "with the first two stages passed, the third stage alone is open, and the first reads Passed", JSON.stringify(f.map((x) => [x.key, x.open, x.count]).slice(0, 4)));
+    await page.focus(`[data-stage-fold="${f[3].key}"] > summary`);
+    await page.keyboard.press("Enter");
+    f = await folds();
+    const named = await page.evaluate((k) => { const s = document.querySelector(`[data-stage-fold="${k}"] > summary`); return { focus: document.activeElement === s, tabbable: s.tabIndex >= 0 }; }, f[3].key);
+    chk(f[3].open && named.focus && named.tabbable, "a stage's row is reached by Tab and opened with Enter", JSON.stringify(named));
+    await page.waitForFunction(() => document.querySelector("[data-lc][data-lc-ready]"), null, { timeout: 15000 }).catch(() => {});
+    await page.fill("[data-lc-q]", "lesson");
+    await page.waitForTimeout(400);
+    f = await folds();
+    const hiddenOrOpen = await page.evaluate(() => [...document.querySelectorAll("[data-lc-groups] > .lessons-stage")].every((d) => d.hidden || d.open));
+    chk(hiddenOrOpen, "while a search is on, every stage that holds a match is open");
+    await page.fill("[data-lc-q]", "");
+    await page.waitForTimeout(400);
+    f = await folds();
+    chk(f.filter((x) => x.open).map((x) => x.key).join() === [f[2].key, f[3].key].join(), "clearing it leaves open only the stages that were open before", f.filter((x) => x.open).map((x) => x.key).join());
+    await setProfile("p.lessonBests = {};");
+  }
 
   console.log("\nK. lesson trends use the course numbers");
   await setProfile("p.lessonResults = [{ lessonId: 10, at: '2026-10-15T10:00:00.000Z', wpm: 30, acc: 95, errors: 1, durMs: 60000, passed: true, sessionId: 's10' }];");

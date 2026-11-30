@@ -106,7 +106,10 @@ const PAGES = [
   { key: "challenges", path: "/challenges/", many: "ladders" },
   { key: "drills", path: "/drills/", many: "drills" },
   { key: "drills-en", path: "/drills/en/", many: "drills", data: "drillsEn" },
-  { key: "lessons", path: "/lessons/", many: "lessons" },
+  /* The lessons' stages are folded (release 224), so every lesson is
+     drawn at once (`shows`), and a row in a closed stage counts as
+     shown: the list holds it, one press away. */
+  { key: "lessons", path: "/lessons/", many: "lessons", shows: Infinity },
   { key: "wordlists", path: "/wordlists/", many: "word lists" },
   { key: "quotes", path: "/quotes/", many: "quotes", paged: 200, pager: "quotes" },
   { key: "poem", path: "/poetry/", many: "poems", data: "poetry" },
@@ -137,7 +140,7 @@ const READ = (key) => {
   const results = document.querySelector("[data-lc-results]");
   const all = [...results.querySelectorAll(".lc-row:not([data-everyone])")];
   const fold = (s) => String(s || "").toLowerCase().replace(/[‘’ʼ]/g, "'").replace(/[“”]/g, "\"").replace(/[‐-―−⸺⸻]/g, "-").replace(/-{2,}/g, "-").normalize("NFD").replace(/[̀-ͯ]/g, "");
-  const visible = (el) => !el.hidden && !!el.offsetParent;
+  const visible = (el) => !el.hidden && (!!el.offsetParent || (!!el.closest("details:not([open])") && !el.closest("[hidden]")));
   return {
     rows: all.map((el) => ({ id: el.dataset.id, text: fold(`${(el.querySelector(".lib-item__main") || el).textContent} ${el.dataset.more || ""}`.replace(/\s+/g, " ")),
       f: Object.fromEntries(Object.entries(el.dataset).filter(([k]) => /^f[A-Z]/.test(k)).map(([k, v]) => [k.slice(1).toLowerCase(), v.split(" ").filter(Boolean)])),
@@ -182,7 +185,7 @@ for (const pg of PAGES) {
     await p.goto(B + pg.path, { waitUntil: "load" });
     const got = await p.evaluate((key) => ({
       rows: document.querySelectorAll("[data-lc-results] .lc-row:not([data-everyone])").length,
-      shown: [...document.querySelectorAll("[data-lc-results] .lc-row:not([data-everyone])")].filter((el) => !!el.offsetParent).length,
+      shown: [...document.querySelectorAll("[data-lc-results] .lc-row:not([data-everyone])")].filter((el) => !!el.offsetParent || (!!el.closest("details:not([open])") && !el.closest("[hidden]"))).length,
       bar: getComputedStyle(document.querySelector(".lc-bar")).display,
       count: (document.querySelector(`[data-lc="${key}"] [data-lc-count]`) || {}).textContent || "",
       starts: [...document.querySelectorAll("[data-lc-results] .lc-row:not([data-everyone]) a[href]")].length,
@@ -219,7 +222,7 @@ for (const pg of PAGES) {
   await p.goto(B + pg.path, { waitUntil: "load" });
   await waitDrawn(p);
   let s = await p.evaluate(READ, pg.key);
-  chk(s.count.startsWith(`${fmt(total)} ${pg.many}`) && s.shown.length === Math.min(total, 200), "C0 with JavaScript: the whole count, and up to 200 rows shown", `${s.count}; ${s.shown.length} shown`);
+  chk(s.count.startsWith(`${fmt(total)} ${pg.many}`) && s.shown.length === Math.min(total, pg.shows || 200), `C0 with JavaScript: the whole count, and up to ${pg.shows === Infinity ? "every" : pg.shows || 200} rows shown`, `${s.count}; ${s.shown.length} shown`);
   const cls0 = await p.evaluate(() => window.__cls);
   /* ── N. a jump to the end ───────────────────────────────────────── */
   {
@@ -248,7 +251,7 @@ for (const pg of PAGES) {
       "L1 the search, Filters and Random are one height, on one line", JSON.stringify({ h: h.map((x) => x[0]), row1 }));
   }
   const all = s.rows.slice().sort((a, b) => pg.order.get(a.id) - pg.order.get(b.id));
-  const visibleOrder = (ids) => ids.slice(0, 200);
+  const visibleOrder = (ids) => ids.slice(0, pg.shows || 200);
   const expectShown = (ids) => { const want = visibleOrder(ids); return same(s.shown, want); };
 
   /* ── C. search ───────────────────────────────────────────────────── */
@@ -272,7 +275,7 @@ for (const pg of PAGES) {
     await p.click("[data-lc-empty] [data-lc-clear]");
     await waitDrawn(p);
     s = await p.evaluate(READ, pg.key);
-    chk(s.shown.length === Math.min(total, 200) && (await p.inputValue("[data-lc-q]")) === "" && s.search === "", "C5 Clear filters in the empty list brings the whole list back", s.search);
+    chk(s.shown.length === Math.min(total, pg.shows || 200) && (await p.inputValue("[data-lc-q]")) === "" && s.search === "", "C5 Clear filters in the empty list brings the whole list back", s.search);
     chk(await p.evaluate(() => document.activeElement && document.activeElement.matches("[data-lc-q]")), "C6 and focus goes to the search");
   }
 
@@ -347,11 +350,11 @@ for (const pg of PAGES) {
     await p.click(".lc-summary [data-lc-clear]");
     await waitDrawn(p);
     s = await p.evaluate(READ, pg.key);
-    chk(s.search === "" && s.shown.length === Math.min(total, 200), "F3 Clear filters beside the count clears them", s.search);
+    chk(s.search === "" && s.shown.length === Math.min(total, pg.shows || 200), "F3 Clear filters beside the count clears them", s.search);
     await p.goto(B + pg.path, { waitUntil: "load" });
     await waitDrawn(p);
     s = await p.evaluate(READ, pg.key);
-    chk(s.search === "" && s.shown.length === Math.min(total, 200), "F4 and the browser forgets them", s.search);
+    chk(s.search === "" && s.shown.length === Math.min(total, pg.shows || 200), "F4 and the browser forgets them", s.search);
     const ctx2 = await desk();
     const p2 = await ctx2.newPage();
     const url = `${B}${pg.path}?${f1.key}=${encodeURIComponent(f1.values[0])}${sortTo ? `&sort=${sortTo}` : ""}`;
