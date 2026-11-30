@@ -32,3 +32,7 @@ The owner said yes on November 29, 2026. Built after the dictionary page (D1), o
 4. **Credit on every entry**: "from Brewer's *Dictionary of Phrase and Fable* (1898)".
 5. **As Brewer told it.** Many of his origins were later shown wrong; the mode and its page present each entry as Brewer's account of 1898, not as settled fact, and the i box says that some of its stories have since been disproved, so every sentence on the site stays true.
 6. **Entries whose purpose is to demean a group are left out** at import, the rule of the quotes (notes/quotes.md); the words of those kept are never changed.
+
+## Origins: waiting for a source (owner, November 30, 2026)
+
+The owner chose to wait for a clean transcription of the 1898 Brewer's *Dictionary of Phrase and Fable* to appear on Project Gutenberg, rather than clean the Internet Archive's machine-read text. On November 30, 2026, Gutenberg's catalog (GUTINDEX.ALL, updated November 13, 2026) held only Brewer's *Character Sketches of Romance, Fiction, and the Drama*, not the dictionary. Check the catalog again from time to time; build nothing until a clean text is there.
