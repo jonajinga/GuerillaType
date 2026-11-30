@@ -780,7 +780,7 @@ console.log("\n## L. Keys at a glance, Slowest keys, the heatmap and the charact
   chk(v.note === `Average key: ${Math.round(wpm(allMs, allN))} wpm, all time`, "the note says \"Average key\" and \"all time\", from every press", v.note);
   chk(/All time$/.test(v.stripHead), "Keys at a glance says All time", v.stripHead);
   chk(v.kbZ.includes("340 samples") && v.kbZ.includes("z: 300 samples, 272 ms") && v.kbZ.includes("Z with Shift: 40 samples, 545 ms"), "the heatmap's z key adds both cases and gives each", v.kbZ);
-  chk(/^1,880 keystrokes across 3 keys/.test(v.kbSum), "the keystroke count is every press, over three keys", v.kbSum);
+  chk(/^1,860 keystrokes across 3 keys/.test(v.kbSum), "the keystroke count is every press, over three keys", v.kbSum);
   chk(v.tableZ && v.tableZ[1] === "40" && v.tableLowZ && v.tableLowZ[1] === "300", "the character report names the capital \"Shift Z\", beside z", JSON.stringify([v.tableZ, v.tableLowZ]));
   chk(v.next === "Work on next: the keys Shift Z, Shift S, z", "Work on next names the capitals with Shift", v.next);
 

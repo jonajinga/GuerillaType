@@ -137,6 +137,11 @@ html[data-you] .stats-you .you-disc{width:40px;height:40px;font-size:var(--fs-40
 .stats-section__note{margin:0 0 0 auto;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);text-align:right;font-variant-numeric:tabular-nums}
 p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .stats-section__note:empty{display:none}
+/* Slowest keys' note names its average ("Average key: 62 wpm, all
+   time", release 238): on a phone the note wraps after its comma, never the heading. */
+#slowest-keys .stats-section__title h3{flex:none}
+#slowest-keys .stats-section__title .stats-section__note{min-width:0;flex:0 1 auto}
+.stats-section__nobreak{white-space:nowrap}
 .stats-section__actions{margin-top:var(--space-3)}
 .stats-section .glist + .glist,.stats-section .glist__rows + .glist__rows{margin-top:var(--space-3)}
 .stats-section .glist{gap:0}

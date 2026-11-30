@@ -631,7 +631,7 @@ part("#perkey-list", () => {
   /* The average press of every key, for all time: not the Summary's
      average speed, which is the runs of the period chosen, pauses and
      mistakes and all (release 238). */
-  if (note) note.textContent = average ? `Average key: ${sp(average)}, all time` : "";
+  if (note) note.innerHTML = average ? `<span class="stats-section__nobreak">Average key: ${htmlEscape(sp(average))},</span> <span class="stats-section__nobreak">all time</span>` : "";
   const go = sec && sec.querySelector(".slow-keys__go");
   if (go) go.hidden = !rows.length;
   if (!rows.length) {
