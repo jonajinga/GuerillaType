@@ -10,7 +10,7 @@ The address follows your choice, the word list, punctuation and numbers included
 
 While you type on a computer, everything but the text fades: the site's header, the bar, the footer, and **Restart**, **Pause**, **End test** and the sound button in the line above the text. The time or the words left stays in that line at half strength, and nothing on the page moves. Move the mouse, press Tab to reach the buttons, pause, or end the run, and everything comes back.
 
-Pause stops the clock until you press a key; End test shows your results, as `Esc` does; Restart starts again, as `Tab` then `Enter` does. The mode choices come back when the run ends. A lesson, drill, book, text of your own{% if site.accounts.enabled %}, challenge or ranked run{% else %} or challenge{% endif %} has no mode choices, only Options and Restart.
+Pause stops the clock until you press a key; End test shows your results, as `Esc` does; Restart starts again, as `Tab` then `Enter` does. The mode choices come back when the run ends. A lesson, drill, book, text of your own{% if site.accounts.enabled %}, challenge or ranked run{% else %}, or challenge{% endif %} has no mode choices, only Options and Restart.
 
 ### Tests and practice
 
