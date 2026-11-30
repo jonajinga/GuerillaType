@@ -43,6 +43,10 @@
                                             achievements seen earned
      drops:  { <day>: { n, at } }           a supply drop: its coins and
                                             the run that brought it
+     swaps:  { <mission id>: <time> }       a period whose mission was
+                                            swapped for its second one
+                                            (engine/missions.js, altOf;
+                                            release 223), once
      trades: { <trade id>: { at, in, out, coins } }
                                             a trade the account service
                                             finished (the Trading Post):
@@ -66,7 +70,7 @@
    Pure: no DOM, no storage. scripts/check-depot.mjs tests it in node. */
 
 import { ITEMS, SEASON_NAMES } from "./depot-catalog.js";
-import { indexProfile, missionOf, progressOf, campaignOf, weekStart, usualSpeed, hash, KINDS } from "./missions.js";
+import { indexProfile, missionOf, progressOf, campaignOf, weekStart, usualSpeed, hash, KINDS, periodsOf, SWAP_ID } from "./missions.js";
 import { localDayIso } from "../util/format.js";
 import { spentOf as quartersSpent } from "./quarters.js";
 import { rankById } from "./rank.js";
@@ -194,7 +198,7 @@ const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export function depotOf(profile) {
   const d = obj(profile && profile.depot);
-  return { bought: { ...obj(d.bought) }, buys: { ...obj(d.buys) }, sold: { ...obj(d.sold) }, banked: { ...obj(d.banked) }, drops: { ...obj(d.drops) }, trades: { ...obj(d.trades) } };
+  return { bought: { ...obj(d.bought) }, buys: { ...obj(d.buys) }, sold: { ...obj(d.sold) }, banked: { ...obj(d.banked) }, drops: { ...obj(d.drops) }, trades: { ...obj(d.trades) }, swaps: { ...obj(d.swaps) } };
 }
 
 /* Purchases and sales back (release 196; the owner's answers B17 to B23,
@@ -333,21 +337,21 @@ export function missionIdsDone(profile, now = new Date()) {
     years.add(d.slice(0, 4));
   }
   for (const d of days) {
-    const m = progressOf(missionOf({ kind: "daily", key: d, id: `daily:${d}`, from: d, to: d }), idx, at(d));
+    const m = progressOf(missionOf({ kind: "daily", key: d, id: `daily:${d}`, from: d, to: d }, false, idx), idx, at(d));
     if (m.done) ids.add(m.id);
   }
   for (const w of weeks) {
     const end = localDayIso(new Date(dayOf(w).getFullYear(), dayOf(w).getMonth(), dayOf(w).getDate() + 6));
-    if (progressOf(missionOf({ kind: "weekly", key: w, id: `weekly:${w}`, from: w, to: end }), idx, at(end)).done) ids.add(`weekly:${w}`);
+    if (progressOf(missionOf({ kind: "weekly", key: w, id: `weekly:${w}`, from: w, to: end }, false, idx), idx, at(end)).done) ids.add(`weekly:${w}`);
     if (campaignOf(idx, w, end < today ? dayOf(end) : now).done) ids.add(`campaign:${w}`);
   }
   for (const mo of months) {
     const [y, m] = mo.split("-").map(Number);
     const end = localDayIso(new Date(y, m, 0));
-    if (progressOf(missionOf({ kind: "monthly", key: mo, id: `monthly:${mo}`, from: `${mo}-01`, to: end }), idx, at(end)).done) ids.add(`monthly:${mo}`);
+    if (progressOf(missionOf({ kind: "monthly", key: mo, id: `monthly:${mo}`, from: `${mo}-01`, to: end }, false, idx), idx, at(end)).done) ids.add(`monthly:${mo}`);
   }
   for (const y of years) {
-    if (progressOf(missionOf({ kind: "annual", key: y, id: `annual:${y}`, from: `${y}-01-01`, to: `${y}-12-31` }), idx, at(`${y}-12-31`)).done) ids.add(`annual:${y}`);
+    if (progressOf(missionOf({ kind: "annual", key: y, id: `annual:${y}`, from: `${y}-01-01`, to: `${y}-12-31` }, false, idx), idx, at(`${y}-12-31`)).done) ids.add(`annual:${y}`);
   }
   return ids;
 }
@@ -635,7 +639,7 @@ export function cleanKits(kits, owned) {
    day (the earlier run's). Idempotent, commutative and convergent. */
 export function mergeDepot(a, b) {
   const A = depotOf({ depot: a }), B = depotOf({ depot: b });
-  const out = { bought: {}, buys: {}, sold: {}, banked: {}, drops: {}, trades: {} };
+  const out = { bought: {}, buys: {}, sold: {}, banked: {}, drops: {}, trades: {}, swaps: {} };
   for (const src of [A, B]) {
     /* A trade is the service's, the same on every device: kept once. */
     for (const [tid, t] of Object.entries(src.trades)) {
@@ -655,6 +659,12 @@ export function mergeDepot(a, b) {
       if (!cur || (at && at < cur.at)) out.sold[key] = { item: obj(r).item, at };
     }
     for (const id of Object.keys(src.banked)) out.banked[id] = 1;
+    /* A swap is made once: kept on every device, at its earlier time. */
+    for (const [id, at] of Object.entries(src.swaps)) {
+      if (!SWAP_ID.test(id)) continue;
+      const t = typeof at === "string" ? at : "";
+      if (!(id in out.swaps) || (t && (!out.swaps[id] || t < out.swaps[id]))) out.swaps[id] = t;
+    }
     for (const [day, r] of Object.entries(src.drops)) {
       const cur = out.drops[day];
       const at = typeof obj(r).at === "string" ? r.at : "";
@@ -664,6 +674,72 @@ export function mergeDepot(a, b) {
   }
   return out;
 }
-export const emptyDepot = (d) => { const x = depotOf({ depot: d }); return !Object.keys(x.bought).length && !Object.keys(x.buys).length && !Object.keys(x.sold).length && !Object.keys(x.banked).length && !Object.keys(x.drops).length && !Object.keys(x.trades).length; };
+export const emptyDepot = (d) => { const x = depotOf({ depot: d }); return !Object.keys(x.bought).length && !Object.keys(x.buys).length && !Object.keys(x.sold).length && !Object.keys(x.banked).length && !Object.keys(x.drops).length && !Object.keys(x.trades).length && !Object.keys(x.swaps).length; };
+
+/* ---------------------------------------------------------------- *
+ * The swap (release 223; plans/missions.md, M1, item 3)              *
+ * ---------------------------------------------------------------- */
+
+/* Swap this period's mission of `kind` for its second one: the depot
+   record with the swap, or null when it cannot be (not this period, swapped already,
+   or done, so a mission done is never taken back). The reward is the
+   same, since the id is. */
+export function withSwap(profile, kind, now = new Date()) {
+  const per = periodsOf(now)[kind];
+  if (!per) return null;
+  const dep = depotOf(profile);
+  if (dep.swaps[per.id] || dep.banked[per.id]) return null;
+  const idx = indexProfile(profile);
+  if (progressOf(missionOf(per, false, idx), idx, now).done) return null;
+  dep.swaps[per.id] = new Date(now).toISOString();
+  return dep;
+}
+
+/* ---------------------------------------------------------------- *
+ * The mission log in Stats (release 223; M1, item 4)                 *
+ * ---------------------------------------------------------------- */
+
+/* Every mission and campaign done, as the ledger counts them (the ones
+   counted now and the ones banked), as a record, not a pressure:
+     months   [{ month: "2026-11", daily, weekly, monthly, annual,
+                campaign, total }], newest first; each counted in the
+                month its period ended, or this month while it runs
+     total    missions done, campaigns apart
+     campaigns
+     longest  the most days in a row with the daily mission done */
+export function missionLog(profile, now = new Date()) {
+  const today = localDayIso(now);
+  const l = ledgerOf(profile, now);
+  const months = new Map();
+  const dailies = [];
+  let total = 0, campaigns = 0;
+  const endOf = (kind, key) => {
+    if (kind === "daily") return key;
+    if (kind === "weekly" || kind === "campaign") { const d = dayOf(key); return localDayIso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 6)); }
+    if (kind === "monthly") { const [y, m] = key.split("-").map(Number); return localDayIso(new Date(y, m, 0)); }
+    return `${key}-12-31`;
+  };
+  for (const e of l.earned) {
+    if (e.kind === "achievement") continue;
+    const key = e.id.slice(e.kind.length + 1);
+    const end = endOf(e.kind, key);
+    const month = (end > today ? today : end).slice(0, 7);
+    if (!months.has(month)) months.set(month, { month, daily: 0, weekly: 0, monthly: 0, annual: 0, campaign: 0, total: 0 });
+    const row = months.get(month);
+    row[e.kind]++;
+    if (e.kind === "campaign") campaigns++;
+    else { row.total++; total++; }
+    if (e.kind === "daily") dailies.push(key);
+  }
+  dailies.sort();
+  let longest = 0, run = 0, prev = null;
+  for (const d of dailies) {
+    const next = prev ? (() => { const p = dayOf(prev); return localDayIso(new Date(p.getFullYear(), p.getMonth(), p.getDate() + 1)); })() : null;
+    run = next === d ? run + 1 : 1;
+    if (run > longest) longest = run;
+    prev = d;
+  }
+  return { months: [...months.values()].sort((a, b) => (a.month < b.month ? 1 : -1)), total, campaigns, longest };
+}
 
 export { KINDS };

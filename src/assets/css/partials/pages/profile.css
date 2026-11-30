@@ -194,6 +194,18 @@ html[data-age13="no"] .signin-under{display:flex}
 .missions-campaign__text{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.4;color:var(--fg-1)}
 .missions-rest{display:flex;flex-direction:column;gap:var(--space-5)}
 .missions-won[hidden]{display:none}
+/* Each mission's reward beside its title, the coin drawing and the
+   number (release 223), and the row that swaps it, under it. */
+.missions-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-2)}
+.missions-head > h2{flex:1 1 auto;min-width:0}
+.missions-head--rows{padding-right:var(--space-4)}
+.missions-reward{display:inline-flex;align-items:center;gap:4px;flex:none;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-1);font-variant-numeric:tabular-nums}
+.missions-reward .coin{width:16px;height:16px;flex:none;align-self:center}
+.missions-swap{margin-top:var(--space-3)}
+.missions-swap[hidden]{display:none}
+.missions-swap__row{width:100%;text-align:left;font:inherit;color:inherit;border:0}
+.missions-swap__row .glist__label{white-space:normal;color:var(--link)}
+.missions-swap__row .glist__sub{white-space:normal}
 
 /* The field report in the Field Post (engine/field-report.js): a
    briefing, as the welcome's words are drawn. */

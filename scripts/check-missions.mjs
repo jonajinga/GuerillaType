@@ -21,6 +21,12 @@
      C. The field report: its words for a seeded week, none for a week
         with nothing typed, none with the switch off, a deleted week
         gone, the newest seen, and the rank's rise.
+     M1. Missions widened (release 223, plans/missions.md): the pools
+        reach the whole library and the games one by one, past periods
+        keep their missions, the tasks against your own record and their
+        fixed tasks without one, the swap (fixed by the date, once, the
+        same id, folded by sync), each game's rounds in the day's totals,
+        the mission log, and each reward read from the rewards table.
      D. The words: the guide, the Missions page's help, What's new, the
         navigation, and the daily goal untouched.
    The build (_site): the Missions page in both builds, under You's
@@ -28,7 +34,8 @@
    Browser (BASE_URL):
      E. Missions with practice seeded, light and dark, 390 and 1440 px:
         today's mission large, each task's count from the data, the
-        campaign's seven marks, 44 px targets, no sideways scroll.
+        campaign's seven marks, 44 px targets, no sideways scroll; each
+        reward beside its mission, and the swap (release 223).
      F. The results card: one line, linking to Missions, when a run
         completes today's mission, and none for a run that completes
         nothing.
@@ -100,7 +107,9 @@ console.log("## A. The picker");
   for (let i = 0; i < 120; i++) seen.monthly.add(M.pickOf("monthly", `${2026 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, "0")}`));
   for (let y = 2026; y < 2066; y++) seen.annual.add(M.pickOf("annual", String(y)));
   chk(M.KINDS.every((k) => seen[k].size === M.POOLS[k].length), "every mission of every pool comes up", M.KINDS.map((k) => `${k} ${seen[k].size}/${M.POOLS[k].length}`).join(", "));
-  const DAILY_ONLY = new Set(["minutes", "runs", "words", "days", "games", "dailies", "campaigns", "ranked"]);
+  /* A game's rounds (release 223) are in each day's totals too, and a
+     personal best in profile.testBests, which no cap trims. */
+  const DAILY_ONLY = new Set(["minutes", "runs", "words", "days", "games", "dailies", "campaigns", "ranked", "game", "gameKinds", "pb"]);
   chk([...M.POOLS.monthly, ...M.POOLS.annual].flat().flatMap((t) => (t.instead ? [t, t.instead] : [t])).every((t) => DAILY_ONLY.has(t.t)), "the month's and the year's tasks, and their equals, count each day's totals, never the runs list, which is capped");
   /* Release 206 (plans/coins.md, C1): ranked runs, duels and races join
      the weekly and monthly pools, each with an equal anyone can do. A
@@ -112,7 +121,7 @@ console.log("## A. The picker");
   for (let m = 1; m <= 11; m++) pastMonths.push(M.pickOf("monthly", `2026-${String(m).padStart(2, "0")}`));
   chk(pastWeeks.join("") === "62715430631420575416032704327165704561325316207" && pastMonths.join("") === "50142343250",
     "a past week's and a past month's mission are the ones they always were", `${pastWeeks.join("")} ${pastMonths.join("")}`);
-  chk(M.ERAS.weekly[0].from === "2026-11-30" && M.ERAS.monthly[0].from === "2026-12" && M.POOLS.weekly.slice(M.ERAS.weekly[0].n).every((x) => x.some((t) => t.t === "ranked")) && M.POOLS.monthly.slice(M.ERAS.monthly[0].n).every((x) => x.some((t) => t.t === "ranked")),
+  chk(M.ERAS.weekly[0].from === "2026-11-30" && M.ERAS.monthly[0].from === "2026-12" && M.POOLS.weekly.slice(M.ERAS.weekly[0].n, M.ERAS.weekly[1].n).every((x) => x.some((t) => t.t === "ranked")) && M.POOLS.monthly.slice(M.ERAS.monthly[0].n, M.ERAS.monthly[1].n).every((x) => x.some((t) => t.t === "ranked")),
     "the new missions are added at the end of their pools, from the week of November 30 and from December 2026");
   const RANKED_FREE = M.POOLS.daily.concat(M.POOLS.annual).flat().every((t) => t.t !== "ranked");
   const needs = Object.values(M.POOLS).flat().flat().filter((t) => t.t === "ranked");
@@ -164,7 +173,7 @@ console.log("## A. The picker");
   /* A ranked task's page is built only with accounts (the build's own
      check is below). */
   const links = all.flat().filter((t) => M.taskHref(t) && t.t !== "ranked");
-  chk(links.every((t) => /^\/[a-z-]*\/?(\?[a-z=&0-9]+)?$/.test(M.taskHref(t))) && M.taskHref({ t: "mode", mode: "quote" }) === "/practice/?mode=quote" && M.taskHref({ t: "games" }) === "/games/" && M.taskHref({ t: "days" }) === "",
+  chk(links.every((t) => /^\/([a-z-]+\/)*(\?[a-z=&0-9-]+)?$/.test(M.taskHref(t))) && M.taskHref({ t: "mode", mode: "quote" }) === "/practice/?mode=quote" && M.taskHref({ t: "games" }) === "/games/" && M.taskHref({ t: "days" }) === "",
     "a task done somewhere links there; days, dailies and campaigns link nowhere");
   for (const href of new Set(links.map((t) => M.taskHref(t).split("?")[0]))) {
     if (existsSync(SITE)) chk(existsSync(join(SITE, href, "index.html")), `the page ${href} is built`);
@@ -338,6 +347,174 @@ console.log("\n## C2. Every task, from this day, week, month and year");
 }
 
 /* ---------------------------------------------------------------- D */
+/* ------------------------------------------------ M1. Widened */
+console.log("\n## M1. Missions widened (release 223, plans/missions.md)");
+{
+  const D = await import("../src/assets/js/engine/depot.js");
+  const { ADDITIVE } = await import("../src/assets/js/sync/merge.js");
+  const { MODE_NAMES } = await import("../src/assets/js/stats/mode-names.js");
+  const { KINDS: PUZZLES } = await import("../src/assets/js/puzzles/kinds.js");
+  const { WHOLE_TEXT_MODES } = await import("../src/assets/js/engine/run-counts.js");
+  const GAMES_DATA = (await import("../src/_data/games.js")).default;
+  const per = (kind, key, from, to) => ({ kind, key, id: `${kind}:${key}`, from, to });
+  const flat = Object.values(M.POOLS).flat().flat().flatMap((t) => (t.instead ? [t, t.instead] : [t]));
+
+  /* 1. The pools reach the whole library, in step. */
+  chk(M.POOLS.daily.length >= 28 && M.POOLS.daily.length <= 32 && M.POOLS.weekly.length > 20 && M.POOLS.monthly.length > 15 && M.POOLS.annual.length > 5,
+    "the pools: about 30 dailies, and the week's, the month's and the year's grown in step", M.KINDS.map((k) => `${k} ${M.POOLS[k].length}`).join(", "));
+  const modes = new Set(flat.filter((t) => t.t === "mode").map((t) => t.mode));
+  const LIB = ["dictionary", "proverb", "riddle", "wikipedia", "numbers", "parable", "rhyme", "numpad"];
+  chk(LIB.every((m) => modes.has(m)) && flat.some((t) => t.t === "dict") && flat.some((t) => t.t === "code"), "the library: the dictionary, proverbs, riddles, Wikipedia, dictation, numbers, code, fables, rhymes and the number pad", [...modes].join(", "));
+  chk([...modes].every((m) => MODE_NAMES[m] || PUZZLES[m] || WHOLE_TEXT_MODES.has(m)), "every mode a task names is a mode a run records", [...modes].filter((m) => !(MODE_NAMES[m] || PUZZLES[m] || WHOLE_TEXT_MODES.has(m))).join(", "));
+  const gameIds = Object.keys(M.GAMES);
+  chk(JSON.stringify(gameIds) === JSON.stringify(GAMES_DATA.map((g) => g.id)) && GAMES_DATA.every((g) => M.GAMES[g.id].name === g.title && M.GAMES[g.id].href === g.url),
+    "the games one by one: each game of src/_data/games.js, by its name and its page", gameIds.join(", "));
+  chk(gameIds.every((g) => flat.some((t) => t.t === "game" && t.game === g)), "every game has a mission of its own");
+  chk(["weak", "lastacc", "pb"].every((k) => M.POOLS.daily.flat().some((t) => t.t === k) && M.POOLS.weekly.flat().some((t) => t.t === k)), "tasks against your own record, daily and weekly: weak keys, last week's accuracy, a personal best");
+  chk(M.POOLS.monthly.concat(M.POOLS.annual).flat().every((t) => !["weak", "lastacc", "dict", "code", "mode"].includes(t.t)), "the month's and the year's never count from the runs list");
+  /* Past periods pick as before (computed from release 222's picker). */
+  const days = [], weeks = [], months = [];
+  for (let d = day(2026, 11, 1); d < day(2026, 12, 7); d = add(d, 1)) days.push(M.pickOf("daily", iso(d)).toString(36));
+  for (let d = day(2026, 1, 5); d < day(2026, 12, 7); d = add(d, 7)) weeks.push(M.pickOf("weekly", iso(d)).toString(36));
+  for (let m = 1; m <= 12; m++) months.push(M.pickOf("monthly", `2026-${String(m).padStart(2, "0")}`).toString(36));
+  const years = [2020, 2021, 2022, 2023, 2024, 2025, 2026].map((y) => M.pickOf("annual", String(y))).join("");
+  chk(days.join("") === "354902ba598a672a231894268a03b806b4a9" && weeks.join("") === "627154306314205754160327043271657045613253162072" && months.join("") === "501423432502" && years === "0120101",
+    "every day to December 6, every week to the week of November 30, every month of 2026 and every year to 2026 keeps its mission", `${days.join("")} ${weeks.join("")} ${months.join("")} ${years}`);
+  chk(M.ERAS.daily[0].from === "2026-12-07" && M.ERAS.daily[0].n === 12 && M.ERAS.weekly[1].from === "2026-12-07" && M.ERAS.monthly[1].from === "2027-01" && M.ERAS.annual[0].from === "2027" && new Date(2026, 11, 7).getDay() === 1,
+    "the new missions from Monday, December 7, 2026, January 2027 and 2027");
+  const after = { daily: new Set(), weekly: new Set(), monthly: new Set(), annual: new Set() };
+  for (let i = 0; i < 700; i++) after.daily.add(M.pickOf("daily", iso(add(day(2026, 12, 7), i))));
+  for (let i = 0; i < 300; i++) after.weekly.add(M.pickOf("weekly", iso(add(day(2026, 12, 7), 7 * i))));
+  for (let i = 0; i < 200; i++) after.monthly.add(M.pickOf("monthly", `${2027 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, "0")}`));
+  for (let y = 2027; y < 2080; y++) after.annual.add(M.pickOf("annual", String(y)));
+  chk(M.KINDS.every((k) => after[k].size === M.POOLS[k].length), "from then on, every mission of the grown pools comes up", M.KINDS.map((k) => `${k} ${after[k].size}`).join(", "));
+
+  /* 3. The swap: a second mission, fixed by the date. */
+  const altBad = [];
+  for (let i = 0; i < 400; i++) {
+    const k = iso(add(day(2026, 11, 23), i));
+    const w = iso(M.weekStart(add(day(2026, 11, 23), i)));
+    const week = [0, 1, 2, 3, 4, 5, 6].map((j) => M.pickOf("daily", iso(add(new Date(`${w}T12:00:00`), j))));
+    const a = M.altOf("daily", k);
+    if (a === M.pickOf("daily", k) || week.includes(a) || a == null || a >= M.poolSize("daily", k) || a !== M.altOf("daily", k)) altBad.push(k);
+  }
+  for (let i = 0; i < 120; i++) { const k = iso(add(day(2026, 11, 23), 7 * i)); if (M.altOf("weekly", k) === M.pickOf("weekly", k) || M.altOf("weekly", k) >= M.poolSize("weekly", k)) altBad.push(k); }
+  for (let i = 0; i < 60; i++) { const k = `${2026 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, "0")}`; if (M.altOf("monthly", k) === M.pickOf("monthly", k)) altBad.push(k); }
+  for (let y = 2026; y < 2040; y++) if (M.altOf("annual", String(y)) === M.pickOf("annual", String(y))) altBad.push(String(y));
+  chk(!altBad.length, "each period's second mission is fixed by its date, never its first, and a day's is none of its week's seven dailies", altBad.slice(0, 5).join(", "));
+  {
+    const now = new Date(2026, 11, 8, 9);
+    const P = M.periodsOf(now);
+    const prof = profile({ days: { [P.daily.key]: { sessions: 1, timeMs: 60000, chars: 300 } }, runs: [{ at: at(now, 8), mode: "time", ms: 60000 }] });
+    const dep = D.withSwap(prof, "daily", now);
+    chk(dep && typeof dep.swaps[P.daily.id] === "string" && Object.keys(dep.swaps).length === 1, "Swap marks today's mission, once", JSON.stringify(dep && dep.swaps));
+    const swapped = { ...prof, depot: dep };
+    const a = M.missionsNow(prof, now), b = M.missionsNow(swapped, now);
+    chk(a.daily.canSwap && a.daily.other === M.missionText(b.daily.tasks) && b.daily.swapped && !b.daily.canSwap && b.daily.id === a.daily.id && b.daily.pick === M.altOf("daily", P.daily.key),
+      "swapped, the page shows the second mission it named, under the same id (the same reward), and offers no second swap", `${M.missionText(a.daily.tasks)} -> ${M.missionText(b.daily.tasks)}`);
+    chk(D.withSwap(swapped, "daily", now) === null, "a swap is made once");
+    chk(D.withSwap({ ...prof, depot: { banked: { [P.daily.id]: 1 } } }, "daily", now) === null, "a mission done (banked) cannot be swapped, so nothing earned is taken back");
+    const W = D.withSwap(prof, "weekly", now), Mo = D.withSwap(prof, "monthly", now), An = D.withSwap(prof, "annual", now);
+    chk(W && Mo && An && W.swaps[P.weekly.id] && Mo.swaps[P.monthly.id] && An.swaps[P.annual.id], "the week's, the month's and the year's mission swap the same way");
+    /* The ledger counts the swapped mission's tasks. */
+    const alt = M.POOLS.daily[M.altOf("daily", P.daily.key)];
+    chk(M.missionOf(P.daily, false, M.indexProfile(swapped)).tasks.map((t) => t.t).join() === alt.map((t) => (t.instead || t).t).join(), "the ledger and the campaign count the mission swapped to (missionOf reads the swap)");
+    /* Sync: a union, the earlier time kept; idempotent and commutative. */
+    const A1 = { swaps: { [P.daily.id]: "2026-12-08T09:00:00.000Z", bad: "x" } }, A2 = { swaps: { [P.daily.id]: "2026-12-08T08:00:00.000Z", [P.weekly.id]: "2026-12-08T07:00:00.000Z" } };
+    const m12 = D.mergeDepot(A1, A2), m21 = D.mergeDepot(A2, A1);
+    chk(JSON.stringify(m12.swaps) === JSON.stringify(Object.fromEntries(Object.entries(m21.swaps).sort())) || (m12.swaps[P.daily.id] === m21.swaps[P.daily.id] && Object.keys(m12.swaps).length === 2 && Object.keys(m21.swaps).length === 2), "a swap folds as a union across devices, in any order", JSON.stringify(m12.swaps));
+    chk(m12.swaps[P.daily.id] === "2026-12-08T08:00:00.000Z" && !("bad" in m12.swaps) && JSON.stringify(D.mergeDepot(m12, m12).swaps) === JSON.stringify(m12.swaps) && !D.emptyDepot({ swaps: m12.swaps }), "the earlier time is kept, a malformed id dropped, and folding twice changes nothing");
+    const { mergeRemote } = await import("../src/assets/js/sync/merge.js");
+    const merged = mergeRemote({ ...prof, id: "p1" }, [{ v: 2, deviceId: "dev-b", id: "p1", depot: dep, sessions: [], preferences: {}, preferencesAt: {} }], { deviceId: "dev-a" });
+    chk(merged && merged.depot && merged.depot.swaps && merged.depot.swaps[P.daily.id] === dep.swaps[P.daily.id], "sync/merge.js brings another device's swap into this one");
+  }
+
+  /* 2. Tasks against your own record, fair to anyone, honest without one. */
+  {
+    const mon = day(2026, 12, 14), now = new Date(2026, 11, 14, 20), k = iso(mon);
+    const P = per("daily", k, k, k);
+    const last = Array.from({ length: 8 }, (_, i) => ({ at: at(add(mon, -7 + (i % 7)), 9 + i), mode: "time", acc: 90 + i, wpm: 30, ms: 60000 }));
+    const today = [
+      { at: at(mon, 9), mode: "adaptive", acc: 95, ms: 60000 },
+      { at: at(mon, 10), mode: "adaptive", acc: 99, ms: 60000 },
+      { at: at(mon, 11), mode: "adaptive", acc: 99, ms: 2000, chars: 20 },
+      { at: at(mon, 12), mode: "time", lang: "code-py", acc: 99, ms: 60000 },
+      { at: at(mon, 13), mode: "quote", lang: "code-js", acc: 99, ms: 60000, end: 1 },
+      { at: at(mon, 14), mode: "quote", dict: "s", acc: 99, ms: 60000, end: 1 },
+    ];
+    const idx = M.indexProfile(profile({ runs: [...last, ...today], days: { [k]: { sessions: 6, timeMs: 6e5, chars: 2000, games: 4, gameMs: 6e4, gameChars: 300, g_catch: 3, g_golf: 1 } } }));
+    const t = (task) => M.progressOf({ ...M.missionOf(P), tasks: [task], also: [] }, idx, now).tasks[0];
+    const weak = t({ t: "weak", n: 3 }), lacc = t({ t: "lastacc", n: 3 }), code = t({ t: "code", n: 1 }), dict = t({ t: "dict", n: 1 });
+    chk(weak.count === 2 && !weak.fallback && weak.text === "Practice your weak keys three times" && weak.href === "/practice/?mode=adaptive", "weak keys: runs of adaptive practice, which draws them; a run too short counts for nothing", JSON.stringify([weak.count, weak.text]));
+    chk(lacc.last === 93.5 && lacc.bar === 93 && lacc.count === 5 && /last week's accuracy/.test(lacc.text), "last week's accuracy: the middle of last week's runs, and runs at it or better", JSON.stringify([lacc.last, lacc.bar, lacc.count]));
+    chk(code.count === 1 && dict.count === 1 && M.taskHref({ t: "dict" }) === "/dictation/", "code: a timed or word test on a code list (a quote is not); a dictation, from the run's mark", `${code.count} ${dict.count}`);
+    const g = t({ t: "game", n: 3, game: "catch" }), gk = t({ t: "gameKinds", n: 2 });
+    chk(g.count === 3 && g.met && g.text === "Play three rounds of Catch the Word" && g.href === "/practice/game/" && gk.count === 2, "one game's rounds, and different games, from each day's totals", `${g.count} ${gk.count}`);
+    /* No record yet: a fixed task, and the words say so. */
+    const fresh = M.indexProfile(profile({ runs: today.slice(0, 2) }));
+    const tf = (task) => M.progressOf({ ...M.missionOf(P), tasks: [task], also: [] }, fresh, now).tasks[0];
+    const w0 = tf({ t: "weak", n: 3 }), l0 = tf({ t: "lastacc", n: 2 });
+    chk(w0.fallback && w0.text === "Finish three runs" && w0.count === 2 && /after five runs/.test(w0.note), "weak keys with fewer than five runs before: any run counts, and the task says so", JSON.stringify([w0.text, w0.note]));
+    chk(l0.fallback && l0.text === "Finish two runs at 90% accuracy or better" && l0.count === 2 && l0.met && /fewer than five runs, so 90% counts/.test(l0.note), "last week's accuracy with no week to measure: 90%, and the task says so", JSON.stringify([l0.text, l0.note]));
+    /* A fast typist at 100% is asked 98%, which slowing down reaches. */
+    const perfect = M.indexProfile(profile({ runs: Array.from({ length: 6 }, (_, i) => ({ at: at(add(mon, -6), 9 + i), mode: "time", acc: 100, ms: 60000 })) }));
+    chk(M.progressOf({ ...M.missionOf(P), tasks: [{ t: "lastacc", n: 1 }], also: [] }, perfect, now).tasks[0].bar === M.LASTACC_MAX, "last week at 100% asks 98%");
+    /* A personal best: each standing best by the day it was set. */
+    const pbi = M.indexProfile({ ...profile(), testBests: { "time:60": { wpm: 50, at: at(mon, 9) }, "q:abc": { wpm: 40, at: at(mon, 10) }, "words:25": { wpm: 30, at: at(add(mon, -3), 9) } } });
+    const pb = M.progressOf({ ...M.missionOf(P), tasks: [{ t: "pb", n: 2 }], also: [] }, pbi, now).tasks[0];
+    chk(pb.count === 2 && pb.met && M.taskText({ t: "pb", n: 1 }) === "Set a personal best", "a personal best: the bests set in the period, a quote's own included", pb.count);
+  }
+
+  /* Each day's game rounds are kept and summed by sync. */
+  {
+    const shell = read("src/assets/js/games/shell.js");
+    chk(M.GAME_FIELDS.every((f) => ADDITIVE.daily.sum.includes(f) && ADDITIVE.daily.sparse.includes(f)) && /const gf = gameField\(game\.id\);\s*if \(GAME_FIELDS\.includes\(gf\)\) b\[gf\] = /.test(shell),
+      "a round of a game is counted for that game in the day's totals, and added up by sync, sparse");
+  }
+
+  /* 4. The mission log. */
+  {
+    const wdays = {}, wruns = [];
+    const mon = day(2026, 11, 16);
+    for (let i = 0; i < 14; i++) {
+      const d = add(mon, i);
+      wdays[iso(d)] = { sessions: 12, timeMs: 40 * 60000, chars: 9000, games: 6, gameMs: 6e5, gameChars: 900 };
+      for (const mode of ["quote", "quote", "quote", "lesson", "lesson", "poem", "parable", "idiom", "idiom", "book", "time", "words"]) wruns.push({ at: at(d, 10), mode, acc: 99, wpm: 40, ms: 60000 });
+    }
+    const prof = profile({ days: wdays, runs: wruns });
+    const log = D.missionLog(prof, new Date(2026, 10, 29, 22));
+    const ledger = D.ledgerOf(prof, new Date(2026, 10, 29, 22)).earned.filter((e) => e.kind !== "achievement");
+    chk(log.total === ledger.filter((e) => e.kind !== "campaign").length && log.campaigns === ledger.filter((e) => e.kind === "campaign").length && log.months.length === 1 && log.months[0].month === "2026-11" && log.months[0].total === log.total,
+      "the log: missions done and campaigns finished, by month, from the same count as the coins", JSON.stringify(log));
+    const dailies = ledger.filter((e) => e.kind === "daily").map((e) => e.id.slice(6)).sort();
+    let best = 0, run = 0;
+    for (let i = 0; i < dailies.length; i++) { run = i && iso(add(new Date(`${dailies[i - 1]}T12:00:00`), 1)) === dailies[i] ? run + 1 : 1; best = Math.max(best, run); }
+    chk(log.longest === best && best >= 1, "the longest run of days with the daily mission done", `${log.longest} ${best}`);
+    const banked = D.missionLog({ ...prof, sessions: [], daily: {}, depot: { banked: { "daily:2026-10-01": 1, "daily:2026-10-02": 1, "daily:2026-10-03": 1, "campaign:2026-09-28": 1 } } }, new Date(2026, 10, 29, 22));
+    chk(banked.total === 3 && banked.longest === 3 && banked.campaigns === 1 && banked.months.map((m) => m.month).join() === "2026-10", "missions banked stay in the log, and another device's banked ones join it through sync", JSON.stringify(banked));
+  }
+
+  /* 6. Each mission shows its reward, from the rewards table. */
+  {
+    const page = read("src/you-missions.njk"), guide = read("src/_includes/partials/guide/missions.md"), data = read("src/_data/rewards.js");
+    chk(/import \{ REWARDS \} from "\.\.\/assets\/js\/engine\/depot\.js";\s*export default REWARDS;/.test(data), "the pages read the rewards table itself (src/_data/rewards.js)");
+    const marks = page.match(/depotArt\.coin\(16, "GuerillaCoin"\) \| safe \}\}<span>\{\{ rewards[.[]/g) || [];
+    chk(marks.length === 3 && /rewards\.daily/.test(page) && /rewards\.campaign/.test(page) && /rewards\[m\[0\]\]/.test(page) && !/>\s*(10|50|200|1,000|100)\s*</.test(page),
+      "Missions: the coin drawing and the number beside today's mission, the campaign, and the week's, the month's and the year's, none written by hand", marks.length);
+    chk(["daily", "weekly", "monthly", "annual", "campaign"].every((k) => guide.includes(`{{ rewards.${k} | num }}`)) && (guide.match(/depotArt\.coin\(16, "GuerillaCoin"\)/g) || []).length === 5,
+      "the Field Manual's table: the drawing and the number of each, from the table");
+    chk(/freshIds\(missionsBefore, after\)\.reduce\(\(n, id\) => n \+ \(REWARDS\[id\.split\(":"\)\[0\]\] \|\| 0\), 0\)/.test(read("src/assets/js/pages/practice-boot.js")), "the results card's mission line: what it earns, from the table");
+  }
+
+  /* The words. */
+  {
+    const words = flat.map((t) => M.taskText(t));
+    chk(words.every((w) => w && /^[A-Z]/.test(w) && !DASH.test(w) && !/undefined|NaN|a game\b.*Catch/.test(w)) && M.taskText({ t: "gameKinds", n: gameIds.length }) === `Play all ${gameIds.length === 8 ? "eight" : gameIds.length} games` && M.taskText({ t: "mode", n: 3, mode: "riddle" }) === "Answer three riddles",
+      "every new task has words, with no dash; a count of games is counted", words.filter((w) => !w || DASH.test(w)).join(" | "));
+    chk(flat.filter((t) => t.t !== "days" && t.t !== "dailies" && t.t !== "campaigns").every((t) => M.taskHref(t)), "every task done somewhere links there");
+  }
+}
+
 console.log("\n## D. The words");
 {
   const guide = read("src/_includes/partials/guide/missions.md");
@@ -489,6 +666,40 @@ if (B && built) {
       chk(got.marks.length === 7 && got.marks.filter((s) => s === "done").length === want.count && got.said.every((s, i) => s.startsWith(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][i])) && /Monday to Sunday|Complete/.test(got.campaign), "the campaign's seven marks, Monday first, each named for a screen reader", JSON.stringify(got.marks));
       chk(!got.small44.length && !got.wide, "every target 44 px or more, and no sideways scroll", JSON.stringify(got.small44));
       if (theme === "dark") chk(/rgb\((\d{1,2}), (\d{1,2}), (\d{1,2})\)/.test(got.bg), "the dark theme's paper", got.bg);
+      /* Release 223: each mission's and the campaign's reward, the
+         drawing and the number from the rewards table; the swap row,
+         naming the second mission. */
+      const m1 = await p.evaluate(async () => {
+        const D = await import("/assets/js/engine/depot.js");
+        const m = await import("/assets/js/engine/missions.js");
+        const { getActive } = await import("/assets/js/profiles.js");
+        const x = m.missionsNow(getActive());
+        const head = (sel) => { const r = document.querySelector(sel).closest(".missions-head").querySelector("[data-missions-reward]"); const img = r.querySelector('svg[role="img"]'); return { n: r.textContent.trim(), name: img && img.getAttribute("aria-label"), word: /coin/i.test(r.textContent), top: Math.round(r.getBoundingClientRect().top - document.querySelector(sel).getBoundingClientRect().top) }; };
+        const swaps = [...document.querySelectorAll("[data-swap]")].map((b) => [b.dataset.swap, b.querySelector(".glist__sub").textContent]);
+        return {
+          want: { daily: D.REWARDS.daily, campaign: D.REWARDS.campaign, weekly: D.REWARDS.weekly, monthly: D.REWARDS.monthly, annual: D.REWARDS.annual },
+          got: { daily: head("#missions-today-h"), campaign: head("#missions-campaign-h"), weekly: head("#missions-weekly-h"), monthly: head("#missions-monthly-h"), annual: head("#missions-annual-h") },
+          swaps, other: Object.fromEntries(["daily", "weekly", "monthly", "annual"].map((k) => [k, x[k].canSwap ? x[k].other : null])),
+        };
+      });
+      chk(Object.keys(m1.want).every((k) => m1.got[k].n === m1.want[k].toLocaleString("en-US") && m1.got[k].name === "GuerillaCoin" && !m1.got[k].word && Math.abs(m1.got[k].top) < 12),
+        `Missions (${where}): beside each mission and the campaign, the coin drawing and its reward from the table, never the word`, JSON.stringify(m1.got));
+      chk(m1.swaps.length === Object.values(m1.other).filter(Boolean).length && m1.swaps.every(([k, t]) => m1.other[k] === t), "under each mission not done, Swap for another mission, naming the second one", JSON.stringify(m1.swaps));
+      if (width === 390 && theme === "light") {
+        const done = await p.evaluate(async () => {
+          const b = document.querySelector('[data-swap="daily"]');
+          if (!b) return null;
+          const named = b.querySelector(".glist__sub").textContent;
+          b.click();
+          await new Promise((r) => setTimeout(r, 300));
+          const m = await import("/assets/js/engine/missions.js");
+          const { getActive } = await import("/assets/js/profiles.js");
+          const x = m.missionsNow(getActive());
+          return { named, now: m.missionText(x.daily.tasks), swapped: x.daily.swapped, row: !!document.querySelector('[data-swap="daily"]'), note: (document.querySelector('[data-missions-swap="daily"]') || { textContent: "" }).textContent.trim(), focus: document.activeElement && document.activeElement.id, kept: Object.keys((getActive().depot || {}).swaps || {}), rows: [...document.querySelectorAll('[data-missions-tasks="daily"] .missions-task__text')].length };
+        });
+        chk(done && done.swapped && done.named === done.now && !done.row && /Swapped/.test(done.note) && done.focus === "missions-today-h" && done.kept.length === 1 && done.rows >= 2,
+          "Swap: today's mission becomes the one the row named, the row goes, the page says so, focus moves to Today, and the profile keeps it", JSON.stringify(done));
+      }
       await shot(p, `missions-${width}-${theme}${API ? "" : "-no-accounts"}`);
       await ctx.close();
     }
@@ -518,6 +729,7 @@ if (B && built) {
          seeded as done, with runs that cannot finish the one the test
          finishes (slow, at 90%, of a kind already counted). */
       const filler = (more) => ({ mode: t.t === "kinds" ? "quote" : "time", acc: 90, wpm: 30, ...more });
+      let pbs = 0;
       for (const o of plan.all.filter((x) => x !== plan.all.find((y) => JSON.stringify(y) === JSON.stringify(t)))) {
         if (o.t === "minutes") { bucket.timeMs += o.n * 60000; todayRuns.push(filler({ ms: o.n * 60000 })); }
         else if (o.t === "words") { bucket.chars += o.n * 5; todayRuns.push(filler({ chars: o.n * 5 })); }
@@ -527,6 +739,14 @@ if (B && built) {
         else if (o.t === "acc") for (let k = 0; k < o.n; k++) todayRuns.push(filler({ acc: o.acc }));
         else if (o.t === "usual") for (let k = 0; k < o.n; k++) todayRuns.push(filler({ wpm: 200 }));
         else if (o.t === "kinds") for (let k = 0; k < o.n; k++) todayRuns.push(filler({ mode: ["quote", "lesson", "poem", "book", "idiom"][k] }));
+        /* Release 223's kinds. */
+        else if (o.t === "game") { bucket.games = (bucket.games || 0) + o.n; bucket.gameMs = (bucket.gameMs || 0) + o.n * 30000; bucket.gameChars = (bucket.gameChars || 0) + o.n * 100; bucket[`g_${o.game}`] = o.n; }
+        else if (o.t === "gameKinds") ["catch", "race", "boss", "storm", "stars", "golf", "skyline", "ciphers"].slice(0, o.n).forEach((g) => { bucket.games = (bucket.games || 0) + 1; bucket[`g_${g}`] = 1; });
+        else if (o.t === "dict") for (let k = 0; k < o.n; k++) todayRuns.push(filler({ dict: "s" }));
+        else if (o.t === "code") for (let k = 0; k < o.n; k++) todayRuns.push(filler({ lang: "code-js" }));
+        else if (o.t === "weak") for (let k = 0; k < o.n; k++) todayRuns.push(filler({ mode: "adaptive" }));
+        else if (o.t === "lastacc") for (let k = 0; k < o.n; k++) todayRuns.push(filler({ acc: 100 }));
+        else if (o.t === "pb") pbs = o.n;
       }
       const others = todayRuns.length;
       if (t.t === "runs") for (let k = others; k < n - 1; k++) todayRuns.push(filler());
@@ -535,14 +755,15 @@ if (B && built) {
       if (["acc", "usual", "mode"].includes(t.t)) for (let k = 0; k < n - 1; k++) todayRuns.push({ mode: t.mode || "time", acc: 100, wpm: 200 });
       if (t.t === "kinds") for (let k = 0; k < n - 1; k++) todayRuns.push({ mode: ["quote", "lesson", "poem", "book"][k], acc: 99, wpm: 40 });
       bucket.sessions = todayRuns.length;
-      await p.evaluate(async ({ bucket, todayRuns, day }) => {
+      await p.evaluate(async ({ bucket, todayRuns, day, pbs }) => {
         const m = await import("/assets/js/profiles.js");
         m.updateActive((x) => {
           x.daily[day] = bucket;
+          for (let k = 0; k < pbs; k++) { x.testBests = x.testBests || {}; x.testBests[`time:seeded${k}`] = { wpm: 30, acc: 95, at: new Date(Date.now() - 120000).toISOString() }; }
           todayRuns.forEach((r, k) => x.sessions.unshift({ id: `s_today_${k}`, at: new Date(Date.now() - (k + 1) * 60000).toISOString(), raw: r.wpm, cons: 80, chars: 300, correctChars: 300, errors: 0, ms: 60000, layout: "qwerty", ...r }));
           return x;
         });
-      }, { bucket, todayRuns, day: plan.day });
+      }, { bucket, todayRuns, day: plan.day, pbs });
       /* The usual speed of the seeded days is about 42 wpm: a run at 75 ms
          a key is faster, as the task wants. */
       await p.goto(B + "/practice/?mode=words&words=10", { waitUntil: "networkidle" });
@@ -557,8 +778,14 @@ if (B && built) {
         const el = document.getElementById("tt-mission-note");
         if (!el) return null;
         const a = el.querySelector("a"), lh = parseFloat(getComputedStyle(el).lineHeight) || 24;
-        return { text: el.textContent.trim(), href: a && a.getAttribute("href"), lines: Math.round(el.getBoundingClientRect().height / lh) };
+        const img = el.querySelector('.results__coins svg[role="img"]');
+        return { text: el.textContent.trim(), link: a && a.textContent.trim(), href: a && a.getAttribute("href"), lines: Math.round(el.getBoundingClientRect().height / lh), coin: img && img.getAttribute("aria-label"), n: (el.querySelector(".results__coins") || { textContent: "" }).textContent.trim() };
       });
+      /* Release 223 (M1, item 6): beside the line, the coins it earns,
+         the drawing and the number, from the rewards table. */
+      const rewards = await p.evaluate(async () => (await import("/assets/js/engine/depot.js")).REWARDS);
+      chk(note && note.coin === "GuerillaCoin" && Number(note.n.replace(/,/g, "")) >= rewards.daily && Number(note.n.replace(/,/g, "")) % 10 === 0 && !/coin/i.test(note.text.replace(note.link, "")),
+        `the card's mission line: the coin drawing and what the missions earn, from the table`, JSON.stringify(note));
       chk(note && /^Daily mission done(: \d of 7 days this week| and weekly missions done|\. Campaign complete)?\.?/.test(note.text) && note.href === "/you/missions/" && note.lines <= 1,
         `the card (task ${t.t} ${n}): one line, linking to Missions`, JSON.stringify(note));
       /* Release 201 (the owner's approval of 28 November 2026): a run that raises the coin balance shows one line under the numbers, the coin drawing, "+N" and the reason, in both builds. */

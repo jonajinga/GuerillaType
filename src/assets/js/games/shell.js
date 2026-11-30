@@ -39,6 +39,7 @@
    and one line under the end card's buttons says where it went. */
 
 import { attachInput } from "../engine/input-capture.js";
+import { gameField, GAME_FIELDS } from "../engine/missions.js";
 import { plainKey } from "../engine/plain-keys.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish } from "../engine/sounds.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey } from "../engine/virtual-keyboard.js";
@@ -593,6 +594,10 @@ export function runGame(game) {
           b.games = (Number(b.games) || 0) + 1;
           b.gameMs = (Number(b.gameMs) || 0) + Math.max(0, Math.round(tally.typingMs || 0));
           b.gameChars = (Number(b.gameChars) || 0) + Math.max(0, Math.round(tally.typedChars || 0));
+          /* And this game's own rounds, for a mission of one game
+             (engine/missions.js, gameField; release 223). */
+          const gf = gameField(game.id);
+          if (GAME_FIELDS.includes(gf)) b[gf] = (Number(b[gf]) || 0) + 1;
           p.daily[day] = b;
           return p;
         });

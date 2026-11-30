@@ -2,7 +2,7 @@
 
 Missions, campaigns, achievements, and supply drops earn **GuerillaCoin**. Coins are earned, never bought: no coin is ever sold for money, and the site takes no payments of any kind. They buy gear for your picture and things for your quarters in the [Supply Depot](/you/depot/), in You, and nothing they buy changes how the site works.
 
-**Earning.** A daily mission earns 10 coins, a weekly mission 50, a monthly mission 200, the year's mission 1,000, and a week's campaign 100. Each mission counts once. Each achievement earns 10 coins, once, and the ones you earned before count too. Your coins are the sum of what you earned, less what you spent, worked out in your browser from your missions, your achievements, and the runs your profile keeps.
+**Earning.** A daily mission earns {{ rewards.daily | num }} coins, a weekly mission {{ rewards.weekly | num }}, a monthly mission {{ rewards.monthly | num }}, the year's mission {{ rewards.annual | num }}, and a week's campaign {{ rewards.campaign | num }} ([Missions](#missions) has them as a table). Each mission counts once. Each achievement earns {{ rewards.achievement | num }} coins, once, and the ones you earned before count too. Your coins are the sum of what you earned, less what you spent, worked out in your browser from your missions, your achievements, and the runs your profile keeps.
 
 **Supply drops.** Now and then after a good run, a crate on the results card holds 5 to 25 coins, at most once a day. A good run is a personal best, or a run at your usual speed or faster at 96% accuracy or better, of at least 20 words. The run itself decides how many coins the crate holds, so running the same test again cannot change it. With reduced motion turned on, the crate is shown open and nothing moves.
 

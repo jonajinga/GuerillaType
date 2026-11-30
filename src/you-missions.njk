@@ -18,19 +18,25 @@
     (from November 29, 2026; engine/missions.js, ALL_FROM). In both builds: everything is worked out in this browser from
     the open profile (engine/missions.js), so the page holds no mission
     of its own; pages/missions-page.js writes them in. A task with a
-    place to do it is a link there. -#}
+    place to do it is a link there. Beside each mission and the
+    campaign, its reward: the coin drawing and the number, from the
+    rewards table (src/_data/rewards.js, engine/depot.js REWARDS; release
+    223, plans/missions.md, M1, item 6). Under each, while it is not
+    done, the swap to the period's second mission (item 3). -#}
+
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page missions-page" data-missions>
   {{ you.title("Missions", "Play", "/menu/play/", "missions-help", "How missions work", "missions") }}
 
   <section class="missions-today" aria-labelledby="missions-today-h">
-    <h2 class="missions-today__title" id="missions-today-h">Today</h2>
+    <div class="missions-head"><h2 class="missions-today__title" id="missions-today-h">Today</h2><span class="missions-reward" data-missions-reward>{{ depotArt.coin(16, "GuerillaCoin") | safe }}<span>{{ rewards.daily | num }}</span></span></div>
     <p class="missions-today__state" id="missions-today-state" data-missions-state></p>
     <ul class="missions-today__tasks" data-missions-tasks="daily" aria-labelledby="missions-today-h"></ul>
+    <div class="glist missions-swap" data-missions-swap="daily" hidden></div>
   </section>
 
   <section class="missions-campaign" aria-labelledby="missions-campaign-h">
-    <h2 class="missions-campaign__title" id="missions-campaign-h">This week's campaign</h2>
+    <div class="missions-head"><h2 class="missions-campaign__title" id="missions-campaign-h">This week's campaign</h2><span class="missions-reward" data-missions-reward>{{ depotArt.coin(16, "GuerillaCoin") | safe }}<span>{{ rewards.campaign | num }}</span></span></div>
     <ol class="missions-campaign__marks" data-missions-marks aria-labelledby="missions-campaign-h"></ol>
     <p class="missions-campaign__text" data-missions-campaign></p>
   </section>
@@ -38,7 +44,7 @@
   <div class="glist ap-rows missions-rest">
     {%- for m in [["weekly", "This week"], ["monthly", "This month"], ["annual", "This year"]] %}
     <section class="glist__group" aria-labelledby="missions-{{ m[0] }}-h">
-      <h2 class="glist__title" id="missions-{{ m[0] }}-h">{{ m[1] }}</h2>
+      <div class="missions-head missions-head--rows"><h2 class="glist__title" id="missions-{{ m[0] }}-h">{{ m[1] }}</h2><span class="missions-reward" data-missions-reward>{{ depotArt.coin(16, "GuerillaCoin") | safe }}<span>{{ rewards[m[0]] | num }}</span></span></div>
       <ul class="glist__rows" data-missions-tasks="{{ m[0] }}" aria-labelledby="missions-{{ m[0] }}-h"></ul>
       <p class="glist__footnote" data-missions-note="{{ m[0] }}"></p>
     </section>
@@ -49,13 +55,14 @@
 
   {%- set missionsHelp = [
     ["Missions", "One for each day, week, month and year, each two or three tasks. Do every task to complete it."],
-    ["The same for everyone", "The date chooses each mission, so everyone has the same one on the same day."],
+    ["The same for everyone", "The date chooses each mission and a second one, so everyone has the same pair on the same day."],
+    ["Swap", "Once for each mission, before it is done, you may swap it for the second one. The reward stays the same."],
+    ["Rewards", "The coins beside each mission are what it earns, once."],
     ["When they begin", "The day, week and month begin at midnight by your device's clock, and a week runs from Monday to Sunday."],
     ["Campaigns", "Finish the daily mission on all seven days of a week to complete its campaign."],
-    ["What counts", "Every run you save and every round of a game. A run that fails a rule does not count."],
-    ["Short runs", "A run counts when it lasts 15 seconds, types 10 words, or finishes a whole text."],
-    ["Your usual speed", "The middle speed of your last 20 runs before the mission began. With fewer than five runs before then, any run counts."],
-    ["Counted here", "Missions are worked out in your browser from the runs your profile keeps, the last 1,000, and each day's totals. No mission is sent anywhere."]
+    ["What counts", "Every run you save and every round of a game. A run counts when it lasts 15 seconds, types 10 words, or finishes a whole text."],
+    ["Your own record", "Some tasks measure you against yourself: your usual speed, your weak keys, last week's accuracy, a personal best. Until you have the runs to measure, a fixed task stands in, and says so."],
+    ["Counted here", "In your browser, from the last 1,000 runs your profile keeps and each day's totals. No mission is sent anywhere."]
   ] %}
   {%- if site.accounts.enabled %}{% set missionsHelp = missionsHelp.concat([["Your devices", "Signed in, your runs reach your other devices, so your missions count there too."]]) %}{% endif %}
   {{ you.help("missions-help", "How missions work", missionsHelp, "missions-about", "missions") }}
