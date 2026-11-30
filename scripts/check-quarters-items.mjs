@@ -295,11 +295,32 @@ if (!B || !built) {
       await state(p, { kind: "field", step: from - 1, own: [THINGS(pl)[0]], places: { [pl]: THINGS(pl)[0] } });
       await p.evaluate((pl) => { const b = document.querySelector(`.qspot[data-place="${pl}"]`); b.click(); }, pl);
       await p.waitForSelector("#quarters-sheet[open]", { timeout: 3000 }).catch(() => {});
-      const t = await p.locator("#quarters-sheet [data-quarters-sheet-note]").textContent().catch(() => "");
+      /* said in the sheet's lead line, over the grid of cards (release 230) */
+      const t = await p.locator("#quarters-sheet [data-quarters-sheet-lead]").textContent().catch(() => "");
       if (!new RegExp(`from the ${Q.STEPS[from - 1].name}`, "i").test(t || "")) notYet.push(`${pl}: "${t}"`);
       await p.keyboard.press("Escape");
     }
     chk(!notYet.length, `a place a step does not draw yet says from which step it shows (${Object.keys(FROM).join(", ")})`, notYet.join("; "));
+    if (FLAG) {
+      /* The Country flag's sheet: Your flag as a card, drawn, beside
+         Nothing; with no flag worn, the lead line and its link instead. */
+      await view(p, "outside");
+      const fl = [];
+      for (const worn of [true, false]) {
+        await state(p, { kind: "field", step: 3, own: worn ? ["flag-cc-fr"] : [], outfit: worn ? ["flag-cc-fr"] : [], places: {} });
+        await p.evaluate(() => document.querySelector('.qspot[data-place="flag"]').click());
+        await p.waitForSelector("#quarters-sheet[open]", { timeout: 3000 }).catch(() => {});
+        const r = await p.evaluate(() => {
+          const d = document.getElementById("quarters-sheet");
+          return { cards: [...d.querySelectorAll(".qcard")].map((c) => c.querySelector(".qcard__name").textContent), flag: !!d.querySelector('.qcard input[value="flag-cc-fr"]:checked') && !!d.querySelector('.qcard [data-q-fixed="country-flag"] image'), lead: d.querySelector("[data-quarters-sheet-lead]").textContent, link: (d.querySelector("[data-quarters-sheet-lead] a") || {}).href || "" };
+        });
+        if (worn && !(r.cards.join() === "Nothing,Your flag" && r.flag && /the flag of France/.test(r.lead))) fl.push(`worn: ${JSON.stringify(r)}`);
+        if (!worn && !(r.cards.length === 0 && /Wear a country flag/.test(r.lead) && /\/you\/depot\/#depot-sec-flag$/.test(r.link))) fl.push(`none: ${JSON.stringify(r)}`);
+        await p.keyboard.press("Escape");
+      }
+      chk(!fl.length, "the Country flag's sheet: Your flag, drawn, up from the first wear; with none worn, a line to the Supply Depot", fl.join("; "));
+      await view(p, "inside");
+    }
     /* The trophies earned: as many as the step holds, each on the shelf. */
     const tro = [];
     for (const n of [2, 3, 4, 5]) for (const shelf of [null, ...THINGS("shelf")]) {
@@ -463,7 +484,7 @@ if (!B || !built) {
     await view(p, "inside");
     await p.evaluate(() => document.querySelector('.qspot[data-place="desk"]').click());
     await p.waitForSelector("#quarters-sheet[open]", { timeout: 3000 }).catch(() => {});
-    await p.locator('#quarters-sheet input[value="desk-mug"]').check();
+    await p.locator('#quarters-sheet label.qcard:has(input[value="desk-mug"])').click();
     await p.waitForTimeout(120);
     const n = await p.evaluate(() => {
       const st = document.getElementById("quarters-status"), scene = document.querySelector("[data-quarters-scene]").getBoundingClientRect();

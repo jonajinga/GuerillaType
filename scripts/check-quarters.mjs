@@ -19,6 +19,9 @@
      F. Reduced motion: nothing in a drawing moves.
      G. At 360 px every row, label, button and caption shows all its
         words, wrapping rather than cut off.
+     K. Release 230: the choice sheets are grids of picture cards (D and
+        E check the Kind's and the shelf's); an empty place shows what
+        the Depot sells for it and a button there; Hide spots.
    The living sky (QW2, quarters/sky.js):
      I. Node: the moon's phase on published dates, counted here again
         from a known new moon and the synodic month; dawn, day, dusk and
@@ -321,18 +324,57 @@ if (B && built) {
       await p.keyboard.press("Escape");
       await p.locator('.qscene [data-look="kind"]').click();
       await p.waitForTimeout(100);
-      chk(await p.locator("#quarters-look[open]").count() === 1 && await p.locator('#quarters-look input[value="field"]:checked').count() === 1 && /Earned with Triple digits/.test(await p.locator("#quarters-look").textContent()), "the Kind row opens every kind: the field quarters yours, the Airship earned");
-      const kinds = await p.evaluate(() => [...document.querySelectorAll("#quarters-look .quarters-look")].map((r) => {
-        const l = r.querySelector(".glist__label"), cs = getComputedStyle(l);
-        return { art: !!r.querySelector(".quarters-look__art svg path"), cut: cs.textOverflow === "ellipsis" || l.scrollWidth > l.clientWidth + 1 };
-      }));
-      chk(kinds.length === Q.KINDS.length && kinds.every((k) => k.art && !k.cut), "each kind in the sheet has a drawing of it and its whole name", JSON.stringify(kinds.filter((k) => !k.art || k.cut)));
-      chk(await p.locator('#quarters-look a[href="/you/depot/#depot-sec-q-kind"]').count() === Q.KINDS.filter((k) => k.grade !== "free" && !k.earn).length, "a kind you do not own leads to the Supply Depot, which sells it");
+      chk(await p.locator("#quarters-look[open]").count() === 1 && await p.locator('#quarters-look input[value="field"]:checked').count() === 1, "the Kind button opens every kind, the field quarters yours and chosen");
+      /* Release 230: a grid of picture cards (the owner, November 30,
+         2026), each the drawing and only the name, never cut; a row's
+         cards one height; what you own a radio, with a ring and a check;
+         what you do not, a price on the picture and a lock, or an award. */
+      const g = await p.evaluate(() => {
+        const cards = [...document.querySelectorAll("#quarters-look .qgrid > .qcard")];
+        const rows = new Map();
+        for (const c of cards) { const r = c.getBoundingClientRect(), k = Math.round(r.top); rows.set(k, [...(rows.get(k) || []), Math.round(r.height)]); }
+        const cs = getComputedStyle(document.querySelector("#quarters-look .qgrid"));
+        return {
+          n: cards.length, cols: cs.gridTemplateColumns.split(" ").length,
+          art: cards.every((c) => c.querySelector(".qcard__pic svg path")),
+          cut: cards.map((c) => c.querySelector(".qcard__name")).filter((l) => { const s = getComputedStyle(l); return s.textOverflow === "ellipsis" || l.scrollWidth > l.clientWidth + 1 || l.scrollHeight > l.clientHeight + 1; }).map((l) => l.textContent),
+          extra: cards.filter((c) => c.querySelectorAll(".qcard__name").length !== 1 || /at your step|Supply Depot|Earned with/.test(c.textContent)).length,
+          even: [...rows.values()].every((h) => Math.max(...h) - Math.min(...h) <= 1),
+          ring: (() => { const c = document.querySelector('#quarters-look input[value="field"]').closest(".qcard"); return getComputedStyle(c).boxShadow !== "none" && getComputedStyle(c.querySelector(".qcard__check")).display !== "none"; })(),
+          radios: document.querySelectorAll("#quarters-look fieldset input[type=radio]").length,
+          price: [...document.querySelectorAll("#quarters-look [data-q-see]")].map((b) => ({ k: b.dataset.qSee, badge: (b.querySelector(".qcard__badge") || {}).textContent || "", coin: !!b.querySelector(".qcard__badge svg.coin"), award: !!b.querySelector(".qcard__badge .icon--award"), lock: !!b.querySelector(".qcard__lock .icon--lock"), label: b.getAttribute("aria-label") })),
+        };
+      });
+      const sale = Q.KINDS.filter((k) => k.grade !== "free" && !k.earn), earned = Q.KINDS.filter((k) => k.earn);
+      chk(g.n === Q.KINDS.length && g.art && !g.cut.length && !g.extra && g.cols === 2, "each kind is a card in two columns at 390 px: its drawing and its whole name, nothing more", JSON.stringify(g).slice(0, 300));
+      chk(g.even, "cards in a row are the same height");
+      chk(g.ring && g.radios === 1, "the kind you have is a radio, chosen with a ring and a check");
+      chk(sale.every((k) => g.price.some((x) => x.k === `kind-${k.id}` && x.coin && x.lock && x.badge.trim() === String(Q.priceOfKey(`q:kind-${k.id}`)) && x.label === `${k.name}, ${Q.GRADE_NAMES[k.grade]}, ${Q.priceOfKey(`q:kind-${k.id}`)} GuerillaCoin in the Supply Depot`)), "a kind on sale shows its price with the coin and a lock, and says so to a screen reader", JSON.stringify(g.price.slice(0, 3)));
+      chk(earned.every((k) => g.price.some((x) => x.k === `kind-${k.id}` && x.award && x.lock && !x.coin && /^.+, earned with .+$/.test(x.label))), "an earned kind shows an award and a lock in place of a price", JSON.stringify(g.price.filter((x) => x.award)));
+      /* The card of a kind not yours: drawn large, its grade and price,
+         and Get it in the Supply Depot, at its own card there. */
+      await p.locator('[data-q-see="kind-tree"]').click();
+      await p.waitForTimeout(100);
+      const det = await p.evaluate(() => { const d = document.querySelector("#quarters-look [data-q-detail]"), a = d.querySelector(".qdetail__go"); return { shown: !d.hidden, grid: !document.querySelector("#quarters-look [data-q-main]").hidden, name: (d.querySelector(".qdetail__name") || {}).textContent, focus: document.activeElement && document.activeElement.matches(".qdetail__name"), meta: (d.querySelector(".qdetail__meta") || {}).textContent, coin: !!d.querySelector(".qdetail__meta svg.coin"), art: !!d.querySelector(".qdetail__pic svg path"), href: a && a.getAttribute("href"), go: a && a.textContent, primary: a && a.classList.contains("btn--primary"), back: !!d.querySelector("[data-q-back]") }; });
+      chk(det.shown && !det.grid && det.name === "Treehouse village" && det.focus && det.art && det.coin && /Rare/.test(det.meta) && /150/.test(det.meta) && det.back, "pressing a kind on sale opens its card in the sheet, the focus on its name: drawn large, Rare, 150 coins", JSON.stringify(det));
+      chk(det.href === "/you/depot/#item-q-kind-tree" && det.go === "Get it in the Supply Depot" && det.primary, "its one button, Get it in the Supply Depot, goes to its own card there", JSON.stringify(det));
       await p.keyboard.press("Escape");
-      /* Q2 in the Depot: buy a kind there, and live in it. */
-      await p.goto(`${B}/you/depot/#depot-sec-q-kind`, { waitUntil: "load" });
+      await p.waitForTimeout(100);
+      chk(await p.evaluate(() => document.getElementById("quarters-look").open && document.querySelector("#quarters-look [data-q-detail]").hidden && document.activeElement && document.activeElement.dataset.qSee === "kind-tree"), "Escape goes back one step, to the grid and the card pressed");
+      await p.locator('[data-q-see="kind-airship"]').click();
+      await p.waitForTimeout(100);
+      const ea = await p.evaluate(() => { const d = document.querySelector("#quarters-look [data-q-detail]"), a = d.querySelector(".qdetail__go"); return { meta: d.querySelector(".qdetail__meta").textContent, award: !!d.querySelector(".qdetail__meta .icon--award"), href: a.getAttribute("href"), go: a.textContent }; });
+      chk(ea.award && /Earned with Triple digits/.test(ea.meta) && ea.href === "/stats/#achievements" && ea.go === "See achievements", "an earned kind's card names its achievement and leads to the achievements", JSON.stringify(ea));
+      await p.locator("#quarters-look [data-q-back]").click();
+      await p.waitForTimeout(50);
+      chk(await p.evaluate(() => document.activeElement && document.activeElement.dataset.qSee === "kind-airship"), "Back returns to the grid, on the card pressed");
+      await p.keyboard.press("Escape");
+      chk(await p.evaluate(() => !document.getElementById("quarters-look").open), "Escape on the grid closes the sheet");
+      /* Q2 in the Depot: Get it in the Supply Depot lands on its card;
+         buy the kind there, and live in it. */
+      await p.goto(`${B}/you/depot/#item-q-kind-tree`, { waitUntil: "load" });
       await p.waitForSelector("#depot-sec-q-kind[open] #item-q-kind-tree .depot-item__art svg", { timeout: 15000 }).catch(() => {});
-      chk(await p.locator("#item-q-kind-tree .depot-item__art svg").count() === 1, "the Depot's Kinds section opens from the link and draws each kind");
+      chk(await p.locator("#item-q-kind-tree .depot-item__art svg").count() === 1 && await p.evaluate(() => !!document.activeElement && !!document.activeElement.closest("#item-q-kind-tree")), "the card's link opens the Depot's Kinds section, draws each kind, and puts the focus on the Treehouse village");
       await p.locator('[data-buy-q="kind-tree"]').click();
       await p.locator("#depot-q-confirm-buy").click();
       await p.waitForTimeout(150);
@@ -379,7 +421,18 @@ if (B && built) {
     await p.waitForTimeout(100);
     chk(await p.locator("#quarters-sheet[open]").count() === 1, "Enter on the Trophy shelf's spot in the room opens its choices");
     const radio = p.locator('#quarters-sheet input[value="shelf-bamboo"]');
-    chk(await radio.count() === 1, "the sheet offers the shelf you own");
+    const sh = await p.evaluate(() => { const cards = [...document.querySelectorAll("#quarters-sheet .qgrid > .qcard")]; return { first: cards[0] && cards[0].querySelector('input[value=""]') && cards[0].textContent.trim(), none: cards[0] && !!cards[0].querySelector(".qcard__pic--none"), radios: document.querySelectorAll("#quarters-sheet fieldset input[type=radio][name=quarters-choice]").length, sale: [...document.querySelectorAll("#quarters-sheet [data-q-see]")].map((b) => b.dataset.qSee + ":" + b.querySelector(".qcard__badge").textContent.trim()), shop: (document.querySelector("#quarters-sheet .qsheet__shop") || {}).className || "" }; });
+    const others = Q.THINGS.filter((t) => t.place === "shelf" && t.id !== "shelf-bamboo").map((t) => `${t.id}:${Q.priceOfThing(t)}`);
+    chk(await radio.count() === 1 && sh.first === "Nothing" && sh.none && sh.radios === 2, "the sheet offers Nothing, an empty frame first, and the shelf you own, as radios", JSON.stringify(sh));
+    chk(JSON.stringify(sh.sale) === JSON.stringify(others) && !/btn--primary/.test(sh.shop), "and the shelves you do not own, each with its price, then a plain button to the Depot", JSON.stringify(sh));
+    /* The arrow keys move between the radios, as a radio group does. */
+    await p.locator('#quarters-sheet input[value=""]').focus();
+    await p.keyboard.press("ArrowRight");
+    await p.waitForTimeout(150);
+    chk(await p.evaluate(() => document.activeElement && document.activeElement.value === "shelf-bamboo"), "an arrow key moves from Nothing to the bamboo shelf");
+    await p.locator('#quarters-sheet input[value=""]').focus();
+    await p.keyboard.press("Space");
+    await p.waitForTimeout(150);
     await radio.focus();
     await p.keyboard.press("Space");
     await p.waitForTimeout(150);
@@ -423,6 +476,71 @@ if (B && built) {
     await ctx.close();
   }
 
+
+  /* K. Release 230 (the owner, November 30, 2026). A place you own
+     nothing for: one line, the Depot's things for it with their prices,
+     and a full-width button to its section there; with one owned,
+     Nothing comes back first. Hide spots: the dots go, the places to
+     press stay, a spot the keyboard is on shows itself, and the choice
+     is kept on reload. */
+  for (const width of [390, 1440]) {
+    const { ctx, p } = await open("/you/quarters/", { width });
+    await p.waitForSelector(".quarters-outside__svg", { timeout: 10000 }).catch(() => {});
+    await p.locator("[data-quarters-in]").click();
+    await p.waitForTimeout(700);
+    await p.locator('.qspot[data-place="window"]').click();
+    await p.waitForTimeout(250);
+    const w = await p.evaluate(() => {
+      const d = document.getElementById("quarters-sheet"), a = d.querySelector(".qsheet__shop"), cards = [...d.querySelectorAll(".qgrid > .qcard")], r = a && a.getBoundingClientRect(), body = d.querySelector(".qsheet__main").getBoundingClientRect();
+      return { lead: d.querySelector("[data-quarters-sheet-lead]").textContent, radios: d.querySelectorAll("input[type=radio]").length, cards: cards.length, badges: cards.filter((c) => c.matches("[data-q-see]") && c.querySelector(".qcard__badge svg.coin") && /^\d+$/.test(c.querySelector(".qcard__badge").textContent.trim())).length, href: a && a.getAttribute("href"), text: a && a.textContent, primary: a && a.classList.contains("btn--primary"), full: r && Math.abs(r.width - body.width) <= 1, cols: getComputedStyle(d.querySelector(".qgrid")).gridTemplateColumns.split(" ").length, inside: cards.every((c) => { const b = c.getBoundingClientRect(), o = d.getBoundingClientRect(); return b.left >= o.left + 8 && b.right <= o.right - 8; }) };
+    });
+    const sold = Q.THINGS.filter((t) => t.place === "window").length;
+    /* at the Tent, which has no window yet, the lead says so first (release 240) */
+    chk(w.lead === "The Tent has no window yet: what you choose shows from the Hut. Nothing here yet." && w.radios === 0 && w.cards === sold && w.badges === sold, `${width} px: an empty Window says Nothing here yet. and shows the ${sold} windows things on sale, each with its price`, JSON.stringify(w));
+    chk(w.href === "/you/depot/#depot-sec-q-window" && w.text === "Shop windows in the Supply Depot" && w.primary && w.full, `${width} px: a full-width primary button, Shop windows in the Supply Depot, opens the Depot's Window section`, JSON.stringify(w));
+    chk(w.cols === (width < 600 ? 2 : 4) && w.inside, `${width} px: the grid is ${width < 600 ? 2 : 4} across, clear of the sheet's edges`, JSON.stringify(w));
+    await p.keyboard.press("Escape");
+    await ctx.close();
+  }
+  {
+    const { ctx, p } = await open("/you/quarters/", { width: 390, seedWith: { own: ["q:win-curtains"] } });
+    await p.waitForSelector(".quarters-outside__svg", { timeout: 10000 }).catch(() => {});
+    await p.locator("[data-quarters-in]").click();
+    await p.waitForTimeout(700);
+    await p.locator('.qspot[data-place="window"]').click();
+    await p.waitForTimeout(250);
+    const o = await p.evaluate(() => { const d = document.getElementById("quarters-sheet"), a = d.querySelector(".qsheet__shop"); return { lead: d.querySelector("[data-quarters-sheet-lead]").textContent, first: d.querySelector(".qgrid > .qcard").textContent.trim(), radios: [...d.querySelectorAll("input[type=radio]")].map((r) => r.value), primary: a && a.classList.contains("btn--primary") }; });
+    chk(o.lead === "The Tent has no window yet: what you choose shows from the Hut." && o.first === "Nothing" && JSON.stringify(o.radios) === JSON.stringify(["", "win-curtains"]) && o.primary === false, "with one window owned, Nothing comes first to clear the place, then the curtains, and the Depot's button is a plain one; the Tent says the window shows from the Hut", JSON.stringify(o));
+    await p.keyboard.press("Escape");
+    await p.locator("[data-quarters-out]").click();
+    await p.waitForTimeout(700);
+    /* Hide spots. */
+    const t = p.locator("[data-quarters-spots-toggle]");
+    const dot = () => p.evaluate(() => { const b = document.querySelector("[data-quarters-in]"); return { dot: getComputedStyle(b, "::before").display !== "none", tag: getComputedStyle(b.querySelector(".qspot__tag")).opacity }; });
+    chk(await t.getAttribute("aria-pressed") === "false" && (await t.textContent()).trim() === "Hide spots" && (await dot()).dot, "spots show at first, and Hide spots is not pressed");
+    await t.click();
+    await p.waitForTimeout(300);
+    const h = await dot();
+    chk(await t.getAttribute("aria-pressed") === "true" && !h.dot && h.tag === "0", "Hide spots takes away the dots and the door's tag", JSON.stringify(h));
+    await p.reload({ waitUntil: "load" });
+    await p.waitForSelector(".quarters-outside__svg", { timeout: 10000 }).catch(() => {});
+    chk(await p.locator("[data-quarters-spots-toggle]").getAttribute("aria-pressed") === "true" && !(await dot()).dot, "the choice is kept on reload");
+    await p.locator('.qspot[data-place="roof"]').click();
+    await p.waitForTimeout(250);
+    chk(await p.evaluate(() => document.getElementById("quarters-sheet").open && document.getElementById("quarters-sheet-title").textContent === "Roof"), "pressing a hidden spot still opens its place");
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(100);
+    await p.locator("[data-quarters-in]").focus();
+    await p.keyboard.press("Shift+Tab");
+    await p.keyboard.press("Tab");
+    await p.waitForTimeout(300);
+    const f = await p.evaluate(() => { const b = document.activeElement; return { door: b.matches("[data-quarters-in]"), dot: getComputedStyle(b, "::before").display !== "none", tag: getComputedStyle(b.querySelector(".qspot__tag")).opacity }; });
+    chk(f.door && f.dot && f.tag !== "0", "Tab to a hidden spot shows it, its dot and its name", JSON.stringify(f));
+    await p.locator("[data-quarters-spots-toggle]").click();
+    await p.waitForTimeout(300);
+    chk(await p.locator("[data-quarters-spots-toggle]").getAttribute("aria-pressed") === "false" && (await dot()).dot, "pressed again, the spots come back");
+    await ctx.close();
+  }
 
   /* H. The scene is the page (QW1; the owner, November 29, 2026): the
      outside first, its door a button into the room (#inside), and Back
