@@ -18,7 +18,7 @@
    read as running text with common words weighted most, with every
    mistake charged the time it takes to fix. That is the EFFECTIVE SPEED.
 
-     level  1 + floor(effective wpm / 5): level 13 is 60 to 65 wpm. A
+     level  1 + floor(effective wpm / 5): level 13 is 60 up to 65 wpm. A
             level is kept until the speed falls under its floor by more
             than 2 wpm or 3% of the speed, whichever is larger.
      XP     100 x effective wpm
@@ -544,7 +544,7 @@ export function curOf(r, atMin) {
   const order = r.parts.map((p, i) => [p - Math.floor(p), i]).sort((a, b) => b[0] - a[0]);
   for (let i = 0; i < order.length && left > 0; i++, left--) floors[order[i][1]]++;
   /* The speed to the tenth below, never above: 64.96 wpm is level 13
-     and shows as 64.9, not as 65.0 beside "60 to 65 wpm". */
+     and shows as 64.9, not as 65.0 beside "60 up to 65 wpm". */
   return { x: r.xp, w: Math.floor(r.speed.wpm * 10 + 1e-9) / 10, l: r.level, p: floors, at: atMin };
 }
 

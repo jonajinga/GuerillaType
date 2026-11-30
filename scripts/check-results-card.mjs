@@ -312,7 +312,7 @@ for (const size of [
   /* XP measures skill (engine/skill.js): the line is a level still to
      come, a run that does not count and why, or the XP with its change.
      Never the old "+37 XP" for showing up. */
-  chk(/^(XP and level soon\. Your level on .+ shows after a few more runs of 30 seconds or more\.|No change to XP\. .+|XP [\d,]+(, (up|down) [\d,]+|, no change)?\. .*Level \d+ on .+: \d+ to \d+ wpm.*)$/.test(det.xpText) && !/\+\d+ XP/.test(det.xpText),
+  chk(/^(XP and level soon\. Your level on .+ shows after a few more runs of 30 seconds or more\.|No change to XP\. .+|XP [\d,]+(, (up|down) [\d,]+|, no change)?\. .*Level \d+ on .+: \d+ up to \d+ wpm.*)$/.test(det.xpText) && !/\+\d+ XP/.test(det.xpText),
     `E. ${size.name}: the XP line says what the run did to the level`, det.xpText);
   chk(det.words === 10 && det.weak, `E. ${size.name}: each word and the keys that slowed you down`, JSON.stringify([det.words, det.weak]));
   chk(det.tags > 0, `E. ${size.name}: the run's tags`, String(det.tags));

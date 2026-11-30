@@ -30,6 +30,11 @@
      K. The words: "60 up to 65 wpm", and one name, measured speed.
      L. Ten achievements, chosen with a fixed seed, read against their
         tests; a flagged run sets no lesson best.
+     N. The owner's answers on the audit's four questions: the account
+        service tops a day's drop up to the larger, the challenges' days
+        count days with a run ("Type on 20 days"), every level band reads
+        "60 up to 65 wpm", and the speed achievements need a run of 100
+        characters or more.
    Browser (BASE_URL):
      M. The Ranks page at 29.6 wpm: "Level 6, at 29.6 wpm." and "Scout
         begins at level 7, 30 wpm: 0.4 wpm to go."
@@ -264,6 +269,26 @@ console.log("\n## L. Ten achievements against their tests");
   chk(ok.every(Boolean), "the sample's countable ones pass at their number and fail under it", ok.join(","));
   const boot = read("src/assets/js/pages/practice-boot.js");
   chk(/if \(passed && !result\.suspect && \(!best \|\| result\.wpm > best\.wpm\)\) \{\s*setLessonBest/.test(boot), "a flagged run sets no lesson best, so Clear a lesson at 80 wpm is never earned by one");
+}
+
+/* ---------------------------------------------------------------- N */
+console.log("\n## N. The four answers");
+{
+  const tp = read("workers/api/src/social/trading-post.ts");
+  chk(/c\.ref\.startsWith\("drop:"\) && have\.has\(c\.ref\) && c\.coins > /.test(tp) && /UPDATE trade_credits SET coins = \?, at = \? WHERE user_id = \? AND ref = \? AND coins = \?/.test(tp)
+    && /topped up once \(release 243\)/.test(read("workers/api/test/trading-post.test.ts")),
+    "the account service tops a day's drop up to the larger reported, once, with a Worker test");
+  chk(/\{% if site\.accounts\.enabled %\} If two of your devices each find a crate on the same day, the larger one is kept\.\{% endif %\}/.test(read("src/_includes/partials/guide/supply-depot.md")), "the guide says so, with accounts only");
+  const P = await import("../src/assets/js/engine/periodic.js");
+  const t = P.totalsFor({ daily: { "2026-11-01": { sessions: 1, timeMs: 60000, chars: 300 }, "2026-11-02": { sessions: 0, games: 3, gameMs: 60000, gameChars: 200 } } }, "2026-11");
+  chk(t.days === 1 && t.words === 100 && P.goalText({ kind: "days", amount: 20 }) === "Type on 20 days" && ach("year-days-100").desc === "Type on 100 days in one calendar year.",
+    "a challenge's day is a day with a run, and it says \"Type on 20 days\"; the games' words still count", JSON.stringify(t));
+  const XV = await import("../src/assets/js/stats/xp-view.js");
+  chk(XV.bandWords(13, "wpm") === "60 up to 65 wpm", "every level band reads 60 up to 65 wpm, Stats' line and the results card's alike", XV.bandWords(13, "wpm"));
+  const fast = (chars) => ({ sessions: [run(atDay(2026, 11, 1), { wpm: 85, acc: 99, cons: 92, chars, lang: "punctuation", rule: "master" })], daily: {}, lifetime: {} });
+  const ids = ["speed-and-acc", "punctuation-master", "cons-90-80", "master-60"];
+  const bad = ids.filter((id) => !(ach(id).test(fast(100)) && !ach(id).test(fast(99)) && /100 characters or more/.test(ach(id).desc)));
+  chk(!bad.length, "a speed achievement needs a run of 100 characters or more, and its description says so", bad.join(", "));
 }
 
 /* ---------------------------------------------------------------- M */

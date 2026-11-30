@@ -502,7 +502,7 @@ const playRound = (p, count) => {
   const lost = evaluate(p2, ctx, null);
   chk(lost.earned.every(games), "with no reading from before (the catalog failed to load), a round still celebrates only the games'", lost.earned.filter((id) => !games(id)).join(","));
   const yd = evaluate({ ...p2, achievements: [...p2.achievements, ...lost.unlocked], daily: { ...Object.fromEntries(Array.from({ length: 100 }, (_, i) => [new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), { sessions: 0, games: 1 }])) } }, ctx, new Set());
-  chk(yd.earned.includes("year-days-100") && yd.earned.every((id) => games(id) || ALL_ACHIEVEMENTS.find((a) => a.id === id).games), "a round that brings the year to 100 days of practice celebrates A hundred days, as the round counts toward the year", yd.earned.join(","));
+  chk(!yd.earned.includes("year-days-100") && yd.earned.every((id) => games(id) || ALL_ACHIEVEMENTS.find((a) => a.id === id).games), "100 days of games alone are not 100 days of practice: a day counts with a run in it (release 243)", yd.earned.join(","));
   const tests = evaluate({ lifetime: { sessions: 5, chars: 1200 }, sessions: [], daily: {}, achievements: [], gameStats: { byMode: { "stars-classic": { rounds: 1, bestCount: 3 } } } }, ctx, new Set());
   chk(!tests.earned.some((id) => /^(first-session|sessions-5|first-1k-chars|vol-1k)$/.test(id)) && tests.unlocked.includes("first-session"), "a test's achievement found true at a round's end is added, and never on the round's card", tests.earned.join(","));
 

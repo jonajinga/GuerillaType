@@ -36,11 +36,11 @@ export function trackLabel(tid) {
   const alphabet = own === ownFamily ? "" : ` in ${own}`;
   return `${layoutName(t.layout)}${alphabet}${t.input === "touch" ? " on a touch screen" : ""}`;
 }
-/* "55 to 60 wpm", in the person's speed unit (util/speed-unit.js):
+/* "55 up to 60 wpm" (release 243: 60 begins the next level), in the person's speed unit (util/speed-unit.js):
    a level is defined in wpm, and shown in the unit like every speed. */
 export function bandWords(level, unit = speedUnit()) {
   const [lo, hi] = levelBand(level);
-  return `${speedValue(lo, unit)} to ${speedText(hi, unit)}`;
+  return `${speedValue(lo, unit)} up to ${speedText(hi, unit)}`;
 }
 /* An effective speed to the tenth of a wpm: "57.3 wpm". */
 export const effSpeed = (wpm, unit = speedUnit()) => `${preciseValue(wpm, unit)} ${unit}`;

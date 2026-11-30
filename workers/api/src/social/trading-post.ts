@@ -361,7 +361,8 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
    (creditOf): a mission at the table's reward for a period still
    running the day before the import, an achievement (ach:<id>, one of
    the catalog's ids, engine/achievement-ids.js) at 10 whenever it is
-   reported (release 206), each ref once. The first 2,000 ids are read. */
+   reported (release 206), each ref once; a day's drop at the larger of
+   the amounts reported (release 243). The first 2,000 ids are read. */
 export async function earn(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const user = await signedIn(request, env, ctx, true);
   return guarded(async () => {
@@ -381,17 +382,29 @@ export async function earn(request: Request, env: Env, ctx: ExecutionContext): P
     }
     let credited = 0;
     if (asked.size) {
-      const { results } = await env.DB.prepare(`SELECT ref FROM trade_credits WHERE user_id = ?`).bind(user.id).all<{ ref: string }>();
-      const have = new Set((results ?? []).map((r) => r.ref));
+      const { results } = await env.DB.prepare(`SELECT ref, coins FROM trade_credits WHERE user_id = ?`).bind(user.id).all<{ ref: string; coins: number }>();
+      const have = new Map((results ?? []).map((r) => [r.ref, Number(r.coins) || 0]));
       const fresh = [...asked.values()].filter((c) => !have.has(c.ref)).slice(0, 400);
-      if (fresh.length) {
-        const total = fresh.reduce((a, c) => a + c.coins, 0);
+      /* One drop a day, the larger of those reported (release 243): two
+         devices that each found one keep the larger, as the browser's
+         sync does (engine/depot.js, mergeDepot), so the service and the
+         client agree. A drop credited smaller is topped up by the
+         difference, once; it can never pass DROP_MAX, which creditOf
+         checks. */
+      const raise = [...asked.values()].filter((c) => c.ref.startsWith("drop:") && have.has(c.ref) && c.coins > (have.get(c.ref) as number)).slice(0, 400);
+      if (fresh.length || raise.length) {
+        const total = fresh.reduce((a, c) => a + c.coins, 0) + raise.reduce((a, c) => a + c.coins - (have.get(c.ref) as number), 0);
         try {
-          await env.DB.batch([
+          const done = await env.DB.batch([
             ...fresh.map((c) => env.DB.prepare(`INSERT INTO trade_credits (user_id, ref, coins, at, how) VALUES (?, ?, ?, ?, 'earned')`).bind(user.id, c.ref, c.coins, now)),
+            ...raise.map((c) => env.DB.prepare(`UPDATE trade_credits SET coins = ?, at = ? WHERE user_id = ? AND ref = ? AND coins = ?`).bind(c.coins, now, user.id, c.ref, have.get(c.ref))),
             env.DB.prepare(`UPDATE trade_purses SET coins = coins + ?, updated_at = ? WHERE user_id = ?`).bind(total, now, user.id),
           ]);
-          credited = total;
+          /* A top-up another tab made first changed no row: take back
+             what it would have added, so nothing is counted twice. */
+          const missed = raise.reduce((a, c, i) => a + ((done[fresh.length + i]?.meta?.changes ?? 1) === 0 ? c.coins - (have.get(c.ref) as number) : 0), 0);
+          if (missed) await env.DB.prepare(`UPDATE trade_purses SET coins = coins - ?, updated_at = ? WHERE user_id = ?`).bind(missed, now, user.id).run();
+          credited = total - missed;
         } catch (e) {
           /* Another tab credited the same just now: nothing is counted twice. */
           if (!/UNIQUE|PRIMARY KEY/i.test(String((e as Error)?.message ?? e))) throw e;

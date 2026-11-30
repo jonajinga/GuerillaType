@@ -67,10 +67,13 @@ export function totalsFor(profile, prefix) {
   let chars = 0, ms = 0, days = 0;
   for (const [day, b] of Object.entries(daily)) {
     if (!day.startsWith(prefix) || !b || typeof b !== "object") continue;
-    const runs = num(b.sessions) + num(b.games);
     chars += num(b.chars) + num(b.gameChars);
     ms += num(b.timeMs) + num(b.gameMs);
-    if (runs > 0) days++;
+    /* A day of practice is a day with a run, as the streak, the
+       missions and the achievements have it (release 243): a day of
+       games alone is not one, though its rounds still count toward the
+       words and the hours. */
+    if (num(b.sessions) > 0) days++;
   }
   return { words: chars / 5, hours: ms / 3600000, days };
 }
@@ -128,13 +131,14 @@ export function amountText(kind, n) {
   if (kind === "hours") return `${fmt(n)} ${Math.floor(n) === 1 ? "hour" : "hours"}`;
   return `${fmt(n)} ${Math.floor(n) === 1 ? "day" : "days"}`;
 }
-/* "Type 50,000 words in runs or games", "Type or play on 20 days",
-   "Type or play for 10 hours": a game's round counts toward the goal,
-   and the sentence says so (the owner, November 22, 2026). */
+/* "Type 50,000 words in runs or games", "Type on 20 days",
+   "Type or play for 10 hours": a game's round counts toward the words
+   and the hours, and the sentence says so (the owner, November 22,
+   2026); a day counts with a run in it (release 243). */
 export function goalText(goal) {
   if (goal.kind === "words") return `Type ${amountText("words", goal.amount)} in runs or games`;
   if (goal.kind === "hours") return `Type or play for ${amountText("hours", goal.amount)}`;
-  return `Type or play on ${amountText("days", goal.amount)}`;
+  return `Type on ${amountText("days", goal.amount)}`;
 }
 /* How far: "12,340 of 50,000 words". Hours show one decimal under ten. */
 export function doneText(kind, done, amount) {

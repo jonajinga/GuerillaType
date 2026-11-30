@@ -130,6 +130,24 @@ describe("the one import", () => {
     expect(twice.coins).toBe(52);
   });
 
+  it("a day's drop is the larger of those reported, topped up once (release 243)", async () => {
+    const a = await signIn();
+    await start(a, { earned: dailies(3) });
+    expect(await coins(a)).toBe(30);
+    // Device B's 7 reaches the service first, then device A's 20 for the same day.
+    const b = await (await call("POST", "/trade/earn", a.h, { drops: { [day(0)]: { n: 7 } } })).json<any>();
+    expect(b.credited).toBe(7);
+    const up = await (await call("POST", "/trade/earn", a.h, { drops: { [day(0)]: { n: 20 } } })).json<any>();
+    expect(up.credited).toBe(13);
+    expect(up.coins).toBe(50);
+    // Reported again, or smaller, it changes nothing; past the largest drop it is refused.
+    for (const n of [20, 7, 900]) {
+      const again = await (await call("POST", "/trade/earn", a.h, { drops: { [day(0)]: { n } } })).json<any>();
+      expect(again.credited).toBe(0);
+      expect(again.coins).toBe(50);
+    }
+  });
+
   it("a purchase is checked: on sale, the coins there, bought once", async () => {
     const a = await signIn();
     await start(a, { earned: dailies(6) });
