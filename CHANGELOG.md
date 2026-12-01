@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 259: Your picture, one part at a time (2026-12-01)
+
+The quiet pass, step 6 (plans/quiet.md; the owner, November 29, 2026). Your picture showed every part's choices at once, 27 controls in the first screen at 390 px.
+
+- /you/picture/ (src/you-picture.njk) is a tablist of four tabs in the editor's order: Character (with its Cut, which is the gorilla's alone, so it stays in Character's panel rather than a tab that comes and goes), Face, Bandana and More (A picture or a book cover, Gear, No picture). The tabs are the segmented control across the width (components/segmented.css), each at least as wide as its name; when they do not fit, the row scrolls sideways inside itself. The preview stays above the tabs; the footnote on who sees the picture stays under them, shown with every tab.
+- role=tablist, tab and tabpanel, aria-selected, aria-controls and aria-labelledby; the chosen tab is the row's one Tab stop. pages/picture-boot.js answers a press, Right and Left (round the ends), Home, End, and a hash changed on the page. The legends of the three tile groups are visually hidden, since the tab names them.
+- An inline script after the tablist opens the tab a #anchor names (#who, #character, #cut, #face, #bandana, #band, #more, #background, #picture, #cover, #gear), else the tab kept on this device (tt:picture-tab, read and written in try), before the first paint. An anchor alone keeps nothing.
+- Gates: check-pictures gains T (node: the tablist's markup, the panels, where each part sits, the early script and the keys) and, in B, the tabs in a browser (roles, keys, one panel at a time, the kept tab, the anchors, and the page's own first-screen controls under 27); B and check-you-picture press the tab before a part's choice.
+
 ## Release 256: Stats that show what holds you back (2026-11-30)
 
 The owner's decision of November 30, 2026 on the round 2 stats audit, part B (gaps.md): five additions from data already kept and three new measures recorded from now on. Release 255 (the accessibility fixes and the merges) is built beside it; this release stays off its sections.

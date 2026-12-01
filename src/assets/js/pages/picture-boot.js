@@ -12,6 +12,13 @@
    shows the picture it would make. Only the gorilla has the whole mark:
    another character is the head, and the cut is hidden for it.
 
+   The parts are tabs (release 259, the quiet pass, step 6): Character
+   (with its Cut), Face, Bandana and More, one shown at a time. The page's
+   own script (src/you-picture.njk) opens the tab a #anchor names, or the
+   one this device last chose, before the first paint; here the tabs
+   answer a press, the arrow keys, Home and End, and a hash changed
+   later. The tab chosen is kept on this device (TAB_KEY), never synced.
+
    One level down, the sheet offers every background picture and book
    cover, drawn by the same picker as Settings' (background-picker.js);
    choosing one makes it your picture, and None there, or No picture
@@ -90,6 +97,43 @@ noneBtn.addEventListener("click", () => {
 onMyPicture(paint);
 window.addEventListener("gt:account", () => paint(myPicture()));
 window.addEventListener(OUTFIT_EVENT, () => paint(myPicture()));
+
+/* ---- the tabs (release 259) ---- */
+const TAB_KEY = "tt:picture-tab";
+const tabs = [...document.querySelectorAll("[data-picture-tab]")];
+function showTab(tab, keep) {
+  for (const t of tabs) {
+    const on = t === tab;
+    t.setAttribute("aria-selected", on ? "true" : "false");
+    t.tabIndex = on ? 0 : -1;
+    const panel = $(t.getAttribute("aria-controls"));
+    if (panel) panel.hidden = !on;
+  }
+  if (keep) { try { localStorage.setItem(TAB_KEY, tab.dataset.pictureTab); } catch { /* storage off: the tab is still shown */ } }
+}
+/* A part's #anchor: the tab's own name or one it answers to (data-also),
+   so /you/picture/#face and #cut both open a tab. */
+function tabForHash() {
+  const h = decodeURIComponent((location.hash || "").slice(1)).toLowerCase();
+  if (!h) return null;
+  return tabs.find((t) => t.dataset.pictureTab === h || (t.dataset.also || "").split(" ").includes(h)) || null;
+}
+for (const t of tabs) {
+  t.addEventListener("click", () => showTab(t, true));
+  t.addEventListener("keydown", (e) => {
+    const i = tabs.indexOf(t);
+    let next = null;
+    if (e.key === "ArrowRight") next = tabs[(i + 1) % tabs.length];
+    else if (e.key === "ArrowLeft") next = tabs[(i - 1 + tabs.length) % tabs.length];
+    else if (e.key === "Home") next = tabs[0];
+    else if (e.key === "End") next = tabs[tabs.length - 1];
+    if (!next) return;
+    e.preventDefault();
+    showTab(next, true);
+    next.focus();
+  });
+}
+window.addEventListener("hashchange", () => { const t = tabForHash(); if (t) showTab(t, false); });
 
 /* ---- the sheet: a background picture or a book cover ---- */
 const sheet = $("picture-sheet");

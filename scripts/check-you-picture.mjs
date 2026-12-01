@@ -134,8 +134,11 @@ async function choosePicture(p) {
   await p.waitForFunction(() => { const el = document.querySelector("[data-picture-preview]"); return !!el && ("tone" in el.dataset || "pic" in el.dataset) && document.getElementById("picture-name").textContent.trim() !== "None"; }, null, { timeout: 15000 }).catch(() => {});
   /* The default picture is the page's first choice, so the face and the
      mark's own bandana make PIC whatever bandana the profile had. */
+  /* Each part is a tab since release 259. */
+  await p.locator("#picture-tab-face").click();
   await p.locator("#picture-face-grin").check();
   await p.waitForTimeout(200);
+  await p.locator("#picture-tab-bandana").click();
   await p.locator("#picture-band-own").check();
   await p.waitForFunction((id) => document.documentElement.getAttribute("data-you-key") === "p:" + id, PIC, { timeout: 5000 }).catch(() => {});
 }
@@ -239,6 +242,7 @@ console.log("\nY. Your picture in the header, on a computer and on a phone");
     /* None, chosen: no picture, from the first paint on. */
     await p.goto(B + "/you/picture/", { waitUntil: "load" });
     await p.waitForTimeout(300);
+    await p.locator("#picture-tab-more").click();
     await p.locator("#picture-none").click();
     await p.waitForTimeout(300);
     chk(await pref(p) === "", `${where}: No picture is kept as a choice`, JSON.stringify(await pref(p)));
