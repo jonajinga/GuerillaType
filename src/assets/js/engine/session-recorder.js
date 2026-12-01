@@ -21,6 +21,7 @@ import { referenceFor } from "./skill-ref.js";
 import { countsAsRun as countsForMissions, WHOLE_TEXT_MODES, tallyRun } from "./run-counts.js";
 import { keyCellFor } from "./layouts.js";
 import { bucket as quoteBucket } from "./quotes.js";
+import { runWpm } from "../util/speed-unit.js";
 import { noBestReason, TEST_MODES, RULE_WORDS, testKey, setupOfRun, quoteBestKey, countsForQuoteBest, quoteOpening } from "./test-rules.js";
 
 /* How many of each list a profile keeps is in limits.js, because the
@@ -206,6 +207,15 @@ function skillStep(p, entry, result, now) {
    to whichever profile is active by the end; `opts.modelOwner`: the
    profile the key model in memory was built from, which alone receives
    it (release 245). */
+/* A best keeps the characters and time of the run that set it, as the
+   run's own record does (release 241), so Stats, the card and Personal
+   bests all show its exact speed, rounded once (release 257). A run
+   without them leaves the record as it was, its tenth alone. */
+function withChars(rec, entry) {
+  for (const k of ["nc", "rk", "ms"]) if (entry[k] != null && Number.isFinite(Number(entry[k]))) rec[k] = entry[k];
+  return rec;
+}
+
 export function recordSession(result, modelSerialized, link, opts = {}) {
   /* A failed run (difficulty, or a minimum it fell under) is not a
      session. It is not listed, sets no best, earns no achievement,
@@ -413,10 +423,15 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
       if (key) {
         const cur = p.testBests[key];
         meta.bestKey = key;
-        meta.prevBest = cur && Number.isFinite(Number(cur.wpm)) ? Number(cur.wpm) : null;
+        /* The old best's exact speed where it keeps its characters
+           (release 257), else its tenth: the card's "up 2.47 on 68.00"
+           and "Your best here" show the same figure Stats shows. */
+        meta.prevBest = cur && Number.isFinite(Number(cur.wpm)) ? runWpm(cur) : null;
         entry.pb = 0;
-        if (!cur || entry.wpm > (Number(cur.wpm) || 0)) {
-          p.testBests[key] = { wpm: entry.wpm, acc: entry.acc, raw: entry.raw, cons: entry.cons, at: entry.at, id: entry.id };
+        /* Decided on the exact speeds the card shows, so a run that
+           reads faster than the best is the best (release 257). */
+        if (!cur || runWpm(entry) > runWpm(cur)) {
+          p.testBests[key] = withChars({ wpm: entry.wpm, acc: entry.acc, raw: entry.raw, cons: entry.cons, at: entry.at, id: entry.id }, entry);
           meta.newBest = true;
           /* The run says so itself (release 242): 2 for the first best
              of its setup, 1 for one that beat an earlier best, and 0 (set
@@ -441,8 +456,8 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
       const y = String(result.yearText);
       p.yearText = p.yearText && typeof p.yearText === "object" ? p.yearText : {};
       const cur = p.yearText[y];
-      if (!cur || entry.wpm > (Number(cur.wpm) || 0)) {
-        p.yearText[y] = { id: String(result.quoteId), wpm: entry.wpm, acc: entry.acc, at: entry.at };
+      if (!cur || runWpm(entry) > runWpm(cur)) {
+        p.yearText[y] = withChars({ id: String(result.quoteId), wpm: entry.wpm, acc: entry.acc, at: entry.at }, entry);
         meta.newYearTextBest = true;
       }
     }
@@ -451,14 +466,14 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
       if (qkey) {
         const cur = p.testBests[qkey];
         meta.quoteBestKey = qkey;
-        if (!cur || entry.wpm > (Number(cur.wpm) || 0)) {
-          const rec = { wpm: entry.wpm, acc: entry.acc, raw: entry.raw, cons: entry.cons, at: entry.at, id: entry.id, t: quoteOpening(result.target) };
+        if (!cur || runWpm(entry) > runWpm(cur)) {
+          const rec = withChars({ wpm: entry.wpm, acc: entry.acc, raw: entry.raw, cons: entry.cons, at: entry.at, id: entry.id, t: quoteOpening(result.target) }, entry);
           if (typeof result.quoteBy === "string" && result.quoteBy.trim()) rec.by = result.quoteBy.trim().slice(0, 80);
           p.testBests[qkey] = rec;
           meta.newQuoteBest = true;
-          meta.quoteBest = entry.wpm;
+          meta.quoteBest = runWpm(entry);
         } else {
-          meta.quoteBest = Number(cur.wpm) || null;
+          meta.quoteBest = runWpm(cur) || null;
         }
       }
     }

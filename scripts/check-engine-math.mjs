@@ -339,6 +339,9 @@ console.log("\n## 5b. History works out every unit from the run's characters and
   const viaCard = recordSession({ ...res, wpm: 58.8, raw: 61, _wpmExact: res.wpm, _rawExact: res.raw }, null);
   const vc = (P.getActive().sessions || []).find((x) => x.id === viaCard.id) || {};
   chk(vc.nc === nc && vc.rk === rk && vc.wpm === 58.8, "a run from the practice page, its speeds already a tenth, keeps its characters from the exact speeds", JSON.stringify({ nc: vc.nc, rk: vc.rk, wpm: vc.wpm }));
+  /* Release 257: its best keeps the characters too, so Stats' best tile and Personal bests show the exact speed the card showed, not the tenth (144.5 kept, 12.04 cps, beside a card's 12.05). */
+  const bestRec = Object.values(P.getActive().testBests || {}).find((b) => b && b.id === e.id) || {};
+  chk(bestRec.nc === nc && U.speedValue(U.runWpm(bestRec), "cps") === U.speedValue(res.wpm, "cps") && U.speedValue(U.runWpm(bestRec), "wpm") === "58.82", "a personal best keeps its characters, so it shows the card's exact speed", JSON.stringify(bestRec));
   const n0 = (P.getActive().sessions || []).length;
   const back = recordSession({ ...res, wpm: 70, raw: 70 }, null);
   const odd = (P.getActive().sessions || []).find((x) => x.id === back.id) || {};

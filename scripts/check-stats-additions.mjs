@@ -365,13 +365,14 @@ if (!B) {
   chk(one.pr === "New personal best" && !one.gain && !one.usual, "a first best says New personal best, with nothing it beat", JSON.stringify(one));
   chk(one.fixed === "1 fixed", "Details: under Mistakes, how many were fixed", JSON.stringify(one));
   const two = await typeRun(160);
-  const best1 = await p.evaluate(async () => { const pr = (await import("/assets/js/profiles.js")).getActive(); return Object.values(pr.testBests || {}).map((b) => b.wpm); });
-  chk(!two.pr && two.usual === `Your best here: ${Math.max(...best1).toFixed(2)}.`, "a slower run says the best here, in the best's place, one line", JSON.stringify(two));
+  const best1 = await p.evaluate(async () => { const pr = (await import("/assets/js/profiles.js")).getActive(); return Object.values(pr.testBests || {}).map((b) => (b.nc != null && b.ms > 0 ? b.nc / 5 / (b.ms / 60000) : b.wpm)); });
+  chk(!two.pr && two.usual === `Your best here: ${(Math.round(Math.round(Math.max(...best1) * 100 * 1e6) / 1e6) / 100).toFixed(2)}.`, "a slower run says the best here, in the best's place, one line", JSON.stringify(two));
   const three = await typeRun(60);
   const recs = await p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().sessions.slice(0, 3).map((s) => ({ wpm: s.wpm, exact: s.nc / 5 / (s.ms / 60000) })));
-  /* Release 257: the run's exact speed less the old best's tenth, rounded once to two places. */
+  /* Release 257: the run's exact speed less the old best's, rounded once to two places. */
   const two2 = (x) => (Math.round(Math.round(x * 100 * 1e6) / 1e6) / 100).toFixed(2);
-  const want = `, up ${two2(recs[0].exact - recs[2].wpm)} on ${recs[2].wpm.toFixed(2)}`;
+  /* Both exact, as the best keeps the run's characters (release 257). */
+  const want = `, up ${two2(recs[0].exact - recs[2].exact)} on ${two2(recs[2].exact)}`;
   chk(three.pr === "New personal best" && three.gain === want, "a new best says what it beat: up the gain on the old best", `${JSON.stringify(three)} want ${want}`);
   const four = await typeRun(130);
   chk(/^Your best here: \d+\.\d\d\. Usual: \d+\.\d\d\.$/.test(four.usual), "with three runs of the setup before it, Usual too", JSON.stringify(four));
