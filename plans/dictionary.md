@@ -51,3 +51,5 @@ The owner said yes on November 29, 2026. Built after the dictionary page (D1), o
 ## Origins: waiting for a source (owner, November 30, 2026)
 
 The owner chose to wait for a clean transcription of the 1898 Brewer's *Dictionary of Phrase and Fable* to appear on Project Gutenberg, rather than clean the Internet Archive's machine-read text. On November 30, 2026, Gutenberg's catalog (GUTINDEX.ALL, updated November 13, 2026) held only Brewer's *Character Sketches of Romance, Fiction, and the Drama*, not the dictionary. Check the catalog again from time to time; build nothing until a clean text is there.
+
+Checked again on December 1, 2026, at the owner's request: Gutenberg's catalog (updated November 13, 2026) still lacks the dictionary, and Wikisource's transcription of the 1898 edition (Index: Brewer's Dictionary of Phrase and Fable.djvu) had 15 of 1,453 pages proofread. The owner chose to keep waiting rather than clean the machine-read text.
