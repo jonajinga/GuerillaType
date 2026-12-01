@@ -79,3 +79,62 @@ export function typedFor(map, ch, { also = null, k = 4 } = {}) {
 export function typedText(rows) {
   return (rows || []).map((r) => `${r.ch} ${r.n.toLocaleString("en-US")}`).join(", ");
 }
+
+/* When each slip was last made (release 272): profile.typedInsteadDay
+   is { "e": { "r": 20788 } }, the same keys as typedInstead, and under
+   each the day that key was last typed in the other's place, as a day
+   number: whole days since January 1, 1970, in UTC, so every device
+   counts the same days. A day is a max field: sync keeps the latest any
+   device has seen (sync/merge.js, ADDITIVE), and only the pairs
+   typedInstead still holds are kept (keepDays). engine/confusions.js
+   fades a pair's count by the time since it last slipped. A pair
+   counted before this release has no day. */
+export const DAY_MS = 86400000;
+export const dayNumber = (ms = Date.now()) => Math.floor(ms / DAY_MS);
+const dayOf = (v) => (typeof v === "number" && Number.isFinite(v) && v >= 1 ? Math.floor(v) : 0);
+
+/* The map of days, cleaned: one character each, two different keys, a
+   whole day number. Never changes what it is given. */
+export function cleanDays(map) {
+  const src = map && typeof map === "object" && !Array.isArray(map) ? map : {};
+  const out = {};
+  for (const a of Object.keys(src)) {
+    if (!isOneChar(a)) continue;
+    const inner = src[a] && typeof src[a] === "object" && !Array.isArray(src[a]) ? src[a] : {};
+    const row = {};
+    for (const b of Object.keys(inner)) if (isOneChar(b) && b !== a && dayOf(inner[b])) row[b] = dayOf(inner[b]);
+    if (Object.keys(row).length) out[a] = row;
+  }
+  return out;
+}
+
+/* The days of the pairs `typed` (the typedInstead map) still holds, so
+   the days never outgrow the counts. */
+export function keepDays(days, typed) {
+  const t = typed && typeof typed === "object" ? typed : {};
+  const src = cleanDays(days);
+  const out = {};
+  for (const a of Object.keys(src)) {
+    const row = {};
+    for (const b of Object.keys(src[a])) if (t[a] && typeof t[a] === "object" && whole(t[a][b])) row[b] = src[a][b];
+    if (Object.keys(row).length) out[a] = row;
+  }
+  return out;
+}
+
+/* The stored days with one run's [[a, b, n]] marked as slipped on
+   `day`, kept to the pairs of `typed` (the map after the run). */
+export function addDays(stored, tx, day, typed) {
+  const out = cleanDays(stored);
+  const d = dayOf(day);
+  if (d) {
+    for (const x of Array.isArray(tx) ? tx : []) {
+      if (!Array.isArray(x) || x.length !== 3) continue;
+      const [a, b, n] = x;
+      if (!isOneChar(a) || !isOneChar(b) || a === b || !whole(n)) continue;
+      out[a] = out[a] || {};
+      out[a][b] = Math.max(dayOf(out[a][b]), d);
+    }
+  }
+  return keepDays(out, typed);
+}

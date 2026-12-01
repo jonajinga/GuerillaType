@@ -19,7 +19,7 @@ import {
   ADDITIVE, DEVICE_SETTINGS, DEVICE_PREFERENCES,
 } from "../src/assets/js/sync/merge.js";
 import { SESSIONS_CAP, MISSED_WORDS_CAP, SLOW_WORDS_CAP, TYPED_INSTEAD_TOP } from "../src/assets/js/engine/limits.js";
-import { addTyped } from "../src/assets/js/engine/typed-instead.js";
+import { addTyped, addDays, dayNumber } from "../src/assets/js/engine/typed-instead.js";
 import { feedRun, newTrack, curOf, reading, buildReference, cleanSkill } from "../src/assets/js/engine/skill.js";
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -688,8 +688,9 @@ test("a blob carries no bookkeeping from the device that made it", () => {
   assert.ok(!("lifetime" in blob));
   /* works and workCh: the typing totals per work (engine/work-stats.js),
      sums like the days. */
-  /* typedInstead: the keys typed in each key's place (release 256), sums. */
-  eq(Object.keys(blob.own).sort(), ["daily", "hourly", "lifetime", "perCharDetail", "perFinger", "typedInstead", "workCh", "works"]);
+  /* typedInstead: the keys typed in each key's place (release 256), sums;
+     typedInsteadDay: the day each was last typed (release 272), maxes. */
+  eq(Object.keys(blob.own).sort(), ["daily", "hourly", "lifetime", "perCharDetail", "perFinger", "typedInstead", "typedInsteadDay", "workCh", "works"]);
 });
 
 test("garbage in the list is skipped, not thrown on", () => {
@@ -1274,7 +1275,11 @@ test("249 a profile with neither gets neither field; a blob from before carries 
 function type256(dev, { day = "2026-03-01", tx = [], bands = {}, pair = null, slow = [], quick = [], own = false } = {}) {
   type(dev, { day });
   const p = dev.p, now = Date.parse(`${day}T12:00:00Z`) + seq;
-  if (tx.length) p.typedInstead = addTyped(p.typedInstead, tx);
+  if (tx.length) {
+    p.typedInstead = addTyped(p.typedInstead, tx);
+    /* The day of each slip (release 272), as the recorder marks it. */
+    p.typedInsteadDay = addDays(p.typedInsteadDay, tx, dayNumber(now), p.typedInstead);
+  }
   for (const [k, hs] of Object.entries(bands)) {
     const c = p.perCharDetail[k] || { n: 0, errors: 0, sumMs: 0, lastSeen: null, lastError: null };
     hs.forEach((v, i) => { if (v) c["h" + i] = (c["h" + i] || 0) + v; });
@@ -1338,6 +1343,77 @@ test("256 what you type instead: a blob's junk keys are dropped, and a reset of 
   b.p.modelEpoch = "2026-04-01T00:00:00.000Z";
   catchUp(a, [upload(b)]);
   eq(a.p.typedInstead, {});
+});
+
+/* ---------------- release 272: the day of each slip ---------------- */
+
+const dn = (iso) => dayNumber(Date.parse(`${iso}T12:00:00Z`));
+
+test("272 the day of each slip: the latest any device saw, run twice and in any order, the same on every device", () => {
+  const start = type256(device("devA"), { day: "2026-03-01", tx: [["e", "r", 3], ["t", "y", 2]] });
+  const b = upload(type256(device("devB"), { day: "2026-03-05", tx: [["e", "r", 2], ["a", "s", 4]] }));
+  const c = upload(type256(device("devC"), { day: "2026-03-03", tx: [["e", "w", 5], ["t", "y", 1]] }));
+  const first = catchUp(device("devA", start.p), [b, c]).p;
+  eq(first.typedInsteadDay, { e: { r: dn("2026-03-05"), w: dn("2026-03-03") }, a: { s: dn("2026-03-05") }, t: { y: dn("2026-03-03") } });
+  eq(catchUp(device("devA", start.p), [c, b]).p, first);
+  eq(catchUp(catchUp(device("devA", start.p), [b, c]), [b, c]).p, first);
+  // A max needs no base: a device uploads every day it holds, and nothing is added.
+  eq(ownOf(first).typedInsteadDay, first.typedInsteadDay);
+  const cSide = catchUp(type256(device("devC"), { day: "2026-03-03", tx: [["e", "w", 5], ["t", "y", 1]] }), [upload(device("devA", first)), b]).p;
+  eq(cSide.typedInsteadDay, first.typedInsteadDay);
+  // Round trips change nothing.
+  const a2 = device("devA", first), c2 = device("devC", cSide);
+  for (let i = 0; i < 3; i++) { catchUp(a2, [upload(c2), b]); catchUp(c2, [upload(a2), b]); }
+  eq(a2.p.typedInsteadDay, first.typedInsteadDay);
+  eq(a2.p.typedInstead, first.typedInstead);
+});
+
+test("272 an older build: a blob without days takes none away, and its pairs get none", () => {
+  const a = type256(device("devA"), { day: "2026-03-04", tx: [["e", "r", 3]] });
+  const old = upload(type256(device("devB"), { day: "2026-03-06", tx: [["e", "r", 2], ["q", "w", 6]] }));
+  delete old.own.typedInsteadDay;
+  catchUp(a, [old]);
+  eq(a.p.typedInstead, { e: { r: 5 }, q: { w: 6 } });
+  eq(a.p.typedInsteadDay, { e: { r: dn("2026-03-04") } });
+  // The same device later on this build: its blob brings its days.
+  const now = upload(type256(device("devB"), { day: "2026-03-06", tx: [["e", "r", 2], ["q", "w", 6]] }));
+  catchUp(a, [now]);
+  eq(a.p.typedInsteadDay, { e: { r: dn("2026-03-06") }, q: { w: dn("2026-03-06") } });
+  // And back on the older build, its blob without days: the days stay.
+  catchUp(a, [old]);
+  eq(a.p.typedInsteadDay, { e: { r: dn("2026-03-06") }, q: { w: dn("2026-03-06") } });
+  // A profile from before release 272 has no days and gains none from nothing.
+  const pre = type(device("devC"), { day: "2026-03-01" });
+  pre.p.typedInstead = { e: { r: 9 } };
+  catchUp(pre, []);
+  eq(pre.p.typedInstead, { e: { r: 9 } });
+  eq(pre.p.typedInsteadDay, {});
+});
+
+test("272 the days: kept to the pairs the counts hold, a later day held to the fold's day, junk dropped, and a reset clears them everywhere", () => {
+  const many = Array.from({ length: TYPED_INSTEAD_TOP + 2 }, (_, i) => ["e", String.fromCharCode(102 + i), i + 1]);
+  const a = type256(device("devA"), { day: "2026-03-01", tx: many });
+  // Only the pairs the trimmed counts hold have a day, on the device that typed them...
+  eq(Object.keys(a.p.typedInsteadDay.e).sort(), Object.keys(a.p.typedInstead.e).sort());
+  // ...and after a fold, whatever a blob brings.
+  const bad = upload(type256(device("devB"), { day: "2026-03-02", tx: [["q", "w", 1]] }));
+  bad.own.typedInsteadDay = { ...bad.own.typedInsteadDay, e: { f: dn("2026-03-09"), g: dn("2026-03-09") }, "not a key": { r: 30000 }, x: { two: 1, y: "7", z: -2 }, z: { x: dn("2026-03-02") } };
+  bad.own.typedInsteadDay.q = { w: dn("2027-05-01") };
+  catchUp(a, [bad]);
+  eq(Object.keys(a.p.typedInsteadDay).sort(), ["e", "q"]);
+  assert.ok(!("f" in a.p.typedInsteadDay.e) && !("g" in a.p.typedInsteadDay.e), "a day of a pair the counts dropped is not kept");
+  assert.equal(a.p.typedInsteadDay.q.w, dayNumber(Date.parse("2026-08-01T00:00:00Z")), "a day after now is held to now");
+  // A backup brings its days the same way: the later of the two.
+  const file = clone(a.p);
+  file.typedInsteadDay = { ...file.typedInsteadDay, q: { w: dn("2026-07-30") } };
+  const restored = mergeSnapshot(type256(device("devC"), { day: "2026-03-02", tx: [["q", "w", 1]] }).p, file, { now: Date.parse("2026-08-01T00:00:00Z") });
+  assert.equal(restored.typedInsteadDay.q.w, dn("2026-07-30"));
+  // Device B resets its model: the days go with the counts.
+  const b = device("devB");
+  b.p.modelEpoch = "2026-04-01T00:00:00.000Z";
+  catchUp(a, [upload(b)]);
+  eq(a.p.typedInstead, {});
+  eq(a.p.typedInsteadDay, {});
 });
 
 test("256 key hesitation: the six bands are summed like the other per-key counts, run twice and in any order", () => {

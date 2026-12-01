@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 272: Old slips fade (2026-12-01)
+
+Drills from your own mistakes (release 260) ranked the pairs a person mixes up by count alone, since profile.typedInstead keeps counts only, so a pair long mended ranked forever. Built from task/mistake-drills (260) beside 257 to 259 and 261 to 271, which the changelog gate lists as waiting.
+
+- profile.typedInsteadDay (engine/typed-instead.js): the same keys as typedInstead, and under each the day number (whole days since 1970-01-01, UTC) that key was last typed in the other's place. The recorder marks it beside addTyped (addDays) and keeps only the pairs the trimmed counts hold (keepDays).
+- Sync (sync/merge.js): a new ADDITIVE family, typedInsteadDay, with `anyMax`: every field a key, every field a max, so the latest day any device saw wins and nothing is added; a max needs no base. EPOCH_BOUND, so a reset of the model drops it everywhere. After each fold (mergeRemote, mergeSnapshot) the days are kept to the pairs the counts hold. clampStamps holds a day after the blob's (or now's) day to that day. An older build neither sends nor folds the family; since a day only goes up, its blob takes nothing away. The Worker stores blobs whole and needed no change.
+- engine/confusions.js: a pair's count fades by half every HALF_LIFE_DAYS = 30 days since its last slip (fadedCount); pairs rank by the faded count (`w`), then the raw count (`n`), then the letters; the floor of 5 is on the faded count, so a mended pair drops out. A pair with no day counts as last slipped on SHIP_DAY, December 1, 2026. A day after today counts as today. Stats' line, a key's offer and the results card's offer pass the days; the link's name still gives the raw count.
+- "Reset adaptive model" clears the days with the counts. The guide's Errors paragraph says how old slips fade. check-confusions (node J; browser: a mended pair not shown or offered, a run marks its slip's day), check-sync-merge (three tests) and check-stats-additions (the recorder's day, the reset) cover it.
+
 ## Release 260: Drills from your own mistakes (2026-12-01)
 
 The owner's acceptance of December 1, 2026 of the learning audit's B9 (mirror-finger and neighbor-key drills from the person's own substitution errors). Built from main beside 257 to 259, which the changelog gate lists as waiting.

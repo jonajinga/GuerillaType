@@ -84,7 +84,7 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    with their entries (November 30, 2026), and none is waiting. 225
    (order 253) is built beside 226 and lands with its entry, which takes
    it off this list (November 30, 2026). 243 landed with its entry. */
-const WAITING = [257, 258, 259];
+const WAITING = [257, 258, 259, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271];
 
 /* Releases that never get a public entry: 77, the owner's desk designed
    again, is the owner's own tool, and the desk stays off the public site

@@ -11,7 +11,7 @@ import { modelChanges } from "./model-seen.js";
 import { todayIso, localHourKey } from "../util/format.js";
 import { evaluate as evaluateAchievements, passing as achievementsPassing, ALIASES as ACHIEVEMENT_ALIASES } from "./achievements.js";
 import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP, SESSIONS_SHRINK_STEPS, SLOW_WORDS_CAP } from "./limits.js";
-import { addTyped } from "./typed-instead.js";
+import { addTyped, addDays, dayNumber } from "./typed-instead.js";
 import { slowScore, SLOW_CLEAN_TO_RETIRE } from "./slow-words.js";
 import { HESITATION_FIELDS } from "./limits.js";
 import { isCustomBookSlug } from "./book-structure.js";
@@ -562,7 +562,12 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
            and trimmed. Part of the key model, so only when the model is
            this profile's and current. */
         const tx = result.errorKinds && Array.isArray(result.errorKinds.tx) ? result.errorKinds.tx : null;
-        if (tx && tx.length) p.typedInstead = addTyped(p.typedInstead, tx);
+        if (tx && tx.length) {
+          p.typedInstead = addTyped(p.typedInstead, tx);
+          /* And the day each of those slips was last made (release 272),
+             so an old slip fades (engine/confusions.js). */
+          p.typedInsteadDay = addDays(p.typedInsteadDay, tx, dayNumber(Date.parse(entry.at) || Date.now()), p.typedInstead);
+        }
       } else {
         if (modelSerialized.perFinger) p.perFinger = modelSerialized.perFinger;
         if (modelSerialized.perCharDetail) p.perCharDetail = modelSerialized.perCharDetail;
