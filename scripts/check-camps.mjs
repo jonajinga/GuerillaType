@@ -149,7 +149,7 @@ console.log("\n## A. The rules");
   const t = C.campTotals([{ secs: 900, runs: 4, best: 61.3 }, { secs: 1800, runs: 7, best: 84.5 }, { secs: 0, runs: 0, best: null }, null]);
   chk(JSON.stringify(t) === '{"secs":2700,"runs":11,"best":84.5}', "totals: time and runs add up, the best run is the fastest", JSON.stringify(t));
   chk(JSON.stringify(Object.keys(t)) === '["secs","runs","best"]', "and nobody is named in them");
-  chk(JSON.stringify(C.totalsRows(t)) === '[["Time typed","45 min"],["Runs","11"],["Best run","85 wpm"]]', "This week: Time typed, Runs, Best run", JSON.stringify(C.totalsRows(t)));
+  chk(JSON.stringify(C.totalsRows(t)) === '[["Time typed","45 min"],["Runs","11"],["Best run","84.50 wpm"]]', "This week: Time typed, Runs, Best run", JSON.stringify(C.totalsRows(t)));
   chk(JSON.stringify(C.totalsRows({ secs: 0, runs: 0, best: null })) === '[["Time typed","None yet"]]' && C.totalsRows(null).length === 0, "a count is shown only once there is one to count; no totals, no rows");
   chk(C.timeText(3700) === "1 hr 1 min" && C.timeText(30) === "Under a minute" && C.timeText(0) === "None yet", "time as each member's is written");
 }

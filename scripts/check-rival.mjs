@@ -96,9 +96,9 @@ console.log("## N. The band, the words, and what the service can send");
 {
   const r = await import(pathToFileURL(join(ROOT, "src/assets/js/social/rival.js")).href);
   chk(r.inBand(60, 66) && !r.inBand(60, 67) && r.inBand(20, 25) && !r.inBand(20, 26), "two speeds are near within a tenth of the faster, or 5 wpm");
-  chk(r.changeText(62, 50) === "Up 12 wpm" && r.changeText(47, 50) === "Down 3 wpm" && r.changeText(50.2, 50) === "The same" && r.changeText(50, null) === "Not known yet",
+  chk(r.changeText(62, 50) === "Up 12.00 wpm" && r.changeText(47, 50) === "Down 3.00 wpm" && r.changeText(50.2, 50) === "Up 0.20 wpm" && r.changeText(50.004, 50) === "The same" && r.changeText(50, null) === "Not known yet",
     "the change since last week reads Up, Down, The same or Not known yet", [r.changeText(62, 50), r.changeText(47, 50), r.changeText(50.2, 50), r.changeText(50, null)].join(" | "));
-  chk(r.weekText(null) === "No ranked runs yet" && r.weekText(61.6) === "62 wpm", "a week with no ranked run says so");
+  chk(r.weekText(null) === "No ranked runs yet" && r.weekText(61.6) === "61.60 wpm", "a week with no ranked run says so, and a week's speed shows to two places");
   chk(r.waitingText({ on: true, mine: { runs: 5 }, min: 3 }) === "Nobody can be paired with you yet. I look every hour.", "no rival: I look every hour");
   chk(r.waitingText({ on: true, ended: true, mine: { runs: 5 }, min: 3 }) === "The pairing ended. I look for someone new every hour.", "ended by the other: only that it ended");
   chk(r.waitingText({ on: true, rival: { handle: "AmberBeacon917" }, mine: { runs: 5 }, min: 3 }) === "", "paired: no waiting line");

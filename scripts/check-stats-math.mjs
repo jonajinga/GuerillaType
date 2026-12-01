@@ -331,7 +331,7 @@ if (B) {
   await p.click('#stats-range [data-range="7"]');
   await p.waitForTimeout(300);
   got = await p.evaluate(() => ({ acc: document.querySelector('[data-sum="accChange"]').textContent.replace(/\s+/g, " ").trim(), speed: document.querySelector('[data-sum="speedChange"]').textContent.replace(/\s+/g, " ").trim() }));
-  chk(got.acc === "Up 0.5 points" && /^Up 10 wpm against the 7 days before$/.test(got.speed), "B5. the change in accuracy is in points", JSON.stringify(got));
+  chk(got.acc === "Up 0.5 points" && /^Up 10\.00 wpm against the 7 days before$/.test(got.speed), "B5. the change in accuracy is in points", JSON.stringify(got));
 
   await seed(FILL);
   console.log("\n## Progress");
@@ -357,7 +357,7 @@ if (B) {
   await p.click(`#contrib-month [data-day="${iso(today)}"]`);
   await p.waitForTimeout(300);
   got = await p.evaluate(() => ({ sum: document.getElementById("contrib-detail-sum").textContent, rows: document.querySelectorAll("#contrib-detail-sessions > li").length }));
-  chk(/^3 runs, 600 characters, 2 min, best 61 wpm, 96% accuracy on average$/.test(got.sum) && got.rows === 4, "A7. a day's figures leave its flagged run out, which is still listed", JSON.stringify(got));
+  chk(/^3 runs, 600 characters, 2 min, best 61\.00 wpm, 96% accuracy on average$/.test(got.sum) && got.rows === 4, "A7. a day's figures leave its flagged run out, which is still listed", JSON.stringify(got));
   if (today.getDate() !== 1) {
     await p.click(`#contrib-month [data-day="${iso(new Date(today.getFullYear(), today.getMonth(), 1))}"]`);
     await p.waitForTimeout(300);

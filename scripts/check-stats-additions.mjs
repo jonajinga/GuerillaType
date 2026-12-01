@@ -82,7 +82,7 @@ const { keyNumbers, letterKeys } = await mod("src/assets/js/stats/key-numbers.js
 const storage = await mod("src/assets/js/storage.js");
 const profiles = await mod("src/assets/js/profiles.js");
 const { recordSession } = await mod("src/assets/js/engine/session-recorder.js");
-const { preciseValue, speedValue } = await mod("src/assets/js/util/speed-unit.js");
+const { speedValue } = await mod("src/assets/js/util/speed-unit.js");
 
 /* ------------------------------------------------------------------ */
 console.log("\n## A. Pairs and triples count their timed presses");
@@ -312,11 +312,12 @@ console.log("\n## F, G, H. The recorder keeps them");
 console.log("\n## I. The card's line, and the guide");
 {
   /* As practice-boot.js bestGainText works it out. */
-  const gain = (wpm, exact, prev, unit) => preciseValue((unit === "wpm" ? wpm : exact) - prev, unit);
-  chk(gain(70.4, 70.43, 68, "wpm") === "2.4" && speedValue(68, "wpm") === "68", "up 2.4 on 68: the gain to a tenth, the old best as the card rounds it");
-  chk(gain(70.4, 70.43, 68, "cpm") === "12.2", "in cpm, from the run's exact speed against the best's tenth", gain(70.4, 70.43, 68, "cpm"));
+  /* Release 257: the run's exact speed less the old best, rounded once, as every speed. */
+  const gain = (exact, prev, unit) => speedValue(exact - prev, unit);
+  chk(gain(70.43, 68, "wpm") === "2.43" && speedValue(68, "wpm") === "68.00", "up 2.43 on 68.00: the gain from the run's exact speed, the old best to two places");
+  chk(gain(70.43, 68, "cpm") === "12.15", "in cpm, from the run's exact speed against the best's tenth", gain(70.43, 68, "cpm"));
   const src = readFileSync(resolve(ROOT, "src/assets/js/pages/practice-boot.js"), "utf8");
-  chk(/`up \$\{preciseValue\(up, unitNow\)\} on \$\{spv\(prev\)\}`/.test(src) && /Your best here: \$\{spv\(prev\)\}\./.test(src) && /\$\{best\} Usual: \$\{spv\(usual\)\}\./.test(src), "the card writes it so, and the best and usual line");
+  chk(/const up = exactWpm\(r\) - prev;/.test(src) && /`up \$\{spv\(up\)\} on \$\{spv\(prev\)\}`/.test(src) && /Your best here: \$\{spv\(prev\)\}\./.test(src) && /\$\{best\} Usual: \$\{spv\(usual\)\}\./.test(src), "the card writes it so, and the best and usual line");
   const guide = readFileSync(resolve(ROOT, "src/_includes/partials/guide/stats.md"), "utf8");
   for (const words of ["Slowest letter pairs", "holding steady", "Mistakes fixed", "Speed, second half", "Typed instead", "hesitates", "**Slow** shows"]) chk(guide.includes(words), `the guide says "${words}"`);
 }
@@ -365,13 +366,15 @@ if (!B) {
   chk(one.fixed === "1 fixed", "Details: under Mistakes, how many were fixed", JSON.stringify(one));
   const two = await typeRun(160);
   const best1 = await p.evaluate(async () => { const pr = (await import("/assets/js/profiles.js")).getActive(); return Object.values(pr.testBests || {}).map((b) => b.wpm); });
-  chk(!two.pr && two.usual === `Your best here: ${Math.round(Math.max(...best1))}.`, "a slower run says the best here, in the best's place, one line", JSON.stringify(two));
+  chk(!two.pr && two.usual === `Your best here: ${Math.max(...best1).toFixed(2)}.`, "a slower run says the best here, in the best's place, one line", JSON.stringify(two));
   const three = await typeRun(60);
-  const recs = await p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().sessions.slice(0, 3).map((s) => s.wpm));
-  const want = `, up ${(Math.round((recs[0] - recs[2]) * 10) / 10).toFixed(1)} on ${Math.round(recs[2])}`;
+  const recs = await p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().sessions.slice(0, 3).map((s) => ({ wpm: s.wpm, exact: s.nc / 5 / (s.ms / 60000) })));
+  /* Release 257: the run's exact speed less the old best's tenth, rounded once to two places. */
+  const two2 = (x) => (Math.round(Math.round(x * 100 * 1e6) / 1e6) / 100).toFixed(2);
+  const want = `, up ${two2(recs[0].exact - recs[2].wpm)} on ${recs[2].wpm.toFixed(2)}`;
   chk(three.pr === "New personal best" && three.gain === want, "a new best says what it beat: up the gain on the old best", `${JSON.stringify(three)} want ${want}`);
   const four = await typeRun(130);
-  chk(/^Your best here: \d+\. Usual: \d+\.$/.test(four.usual), "with three runs of the setup before it, Usual too", JSON.stringify(four));
+  chk(/^Your best here: \d+\.\d\d\. Usual: \d+\.\d\d\.$/.test(four.usual), "with three runs of the setup before it, Usual too", JSON.stringify(four));
 
   console.log("\n## K. Stats");
   /* The new measures, written into the profile as the recorder and the

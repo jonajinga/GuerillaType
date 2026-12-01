@@ -397,8 +397,8 @@ console.log("\n## Personal bests: one per setup, by kind and length, named in wo
     "ordered by length (15 before 120), each named in words, the rules only when not standard", JSON.stringify(timed.labels));
   chk(JSON.stringify((v.groups[1] || {}).labels) === JSON.stringify(["25 words · English 1k · punctuation · expert"]), "a word test with its extras and rule level", JSON.stringify((v.groups[1] || {}).labels));
   chk(JSON.stringify((v.groups[2] || {}).labels) === JSON.stringify(["Short quote", "Long quote"]), "quotes from short to long, with no word list", JSON.stringify((v.groups[2] || {}).labels));
-  chk(JSON.stringify(timed.wpms) === JSON.stringify([88, 74, 70, 61]) && /^raw 91 wpm · consistency 80%$/.test((timed.more || [])[0] || ""), "with speed, accuracy, raw and consistency", JSON.stringify([timed.wpms, timed.more && timed.more[0]]));
-  chk(v.tiles[0] === "88" && v.tiles[1] === "None yet", "the best speed tile is the counted tests' own, and the accuracy tile, an average of kept runs, does not read the old lifetime best (this profile keeps no run)", JSON.stringify(v.tiles));
+  chk(JSON.stringify(timed.wpms) === JSON.stringify([88, 74, 70, 61]) && /^raw 91\.00 wpm · consistency 80%$/.test((timed.more || [])[0] || ""), "with speed, accuracy, raw and consistency", JSON.stringify([timed.wpms, timed.more && timed.more[0]]));
+  chk(v.tiles[0] === "88.00" && v.tiles[1] === "None yet", "the best speed tile is the counted tests' own, and the accuracy tile, an average of kept runs, does not read the old lifetime best (this profile keeps no run)", JSON.stringify(v.tiles));
   v = await panel({ ...bests, [K("time:60", "en-1k", "-", "standard", "dvorak")]: rec(52, "2026-10-07T10:00:00.000Z") });
   chk(v.groups[0].labels.some((l) => /Dvorak$/.test(l)) && v.groups[0].labels.every((l) => / · [^·]+$/.test(l)), "with bests on two keyboard layouts, each names its layout", JSON.stringify(v.groups[0].labels));
   /* A best for each quote (qid keys), under Quotes, named by its first
@@ -415,7 +415,7 @@ console.log("\n## Personal bests: one per setup, by kind and length, named in wo
   chk(JSON.stringify(qg.labels) === JSON.stringify(["Short quote", "Long quote"]) && qg.sub === "By quote", "the Quotes group keeps its lengths, then a list By quote", JSON.stringify([qg.labels, qg.sub]));
   chk(JSON.stringify(qg.byQuote) === JSON.stringify(['"A journey of a thousand miles..." · Lao Tzu', '"The only way to do great..." · Steve Jobs', '"The only way to do great..." · Steve Jobs · assisted']),
     "each quote's best is named by its first words and author, with its rules when not standard", JSON.stringify(qg.byQuote));
-  chk(v.groups.every((g) => g.labels.every((l) => !/qid|\|/.test(l))) && v.tiles[0] === "88", "no key shows as a code, and a quote's best leaves the tiles alone", JSON.stringify(v.tiles));
+  chk(v.groups.every((g) => g.labels.every((l) => !/qid|\|/.test(l))) && v.tiles[0] === "88.00", "no key shows as a code, and a quote's best leaves the tiles alone", JSON.stringify(v.tiles));
   /* A best on a quote since taken off the site (q-do-love went on 8
      November 2026, src/data/quotes-removed.json) keeps its place, and
      says the quote is no longer on the site; the others say nothing. */
@@ -488,7 +488,7 @@ console.log("\n## The results card and the /r/ page carry the run detail");
   await p.focus("#results-speed .run-detail__chart");
   await p.keyboard.press("ArrowLeft");
   const readout = await p.$eval("#results-speed .run-detail__readout", (el) => el.textContent);
-  chk(/^\d+s: \d+ wpm, \d+ raw/.test(readout), "focus plus an arrow key reads a second aloud", readout);
+  chk(/^\d+s: \d+\.\d\d wpm, \d+\.\d\d raw/.test(readout), "focus plus an arrow key reads a second aloud", readout);
   const sl = await p.$eval("#results-speed .run-detail__chart", (el) => ({ role: el.getAttribute("role"), text: el.getAttribute("aria-valuetext"), now: el.getAttribute("aria-valuenow") }));
   chk(sl.role === "slider" && sl.text === readout && Number(sl.now) >= 1, "the chart is a slider whose value text is the readout, so a screen reader hears it", JSON.stringify(sl));
   const strip = await p.evaluate(() => {
@@ -635,7 +635,7 @@ for (const kind of ["poem", "parable"]) {
   });
   chk(got.vals.join() === `${link.len},0,0,0`, `a perfect ${kind} reads as ${link.len} correct and nothing else`, JSON.stringify(got.vals));
   chk(got.words === link.words && got.partial === 0, `every word of the ${kind} is in the strip, the last one finished`, `${got.words} of ${link.words}, ${got.partial} partial`);
-  const fin = Number((got.sum.match(/finished at (\d+) wpm/) || [])[1]);
+  const fin = Number((got.sum.match(/finished at ([\d.]+) wpm/) || [])[1]);
   chk(Math.abs(fin - Math.round(link.wpm)) <= 1, `the chart finishes at the card's ${Math.round(link.wpm)} wpm`, got.sum);
 }
 

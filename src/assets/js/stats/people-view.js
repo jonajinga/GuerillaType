@@ -24,8 +24,8 @@ import { htmlEscape as esc } from "../util/dom.js";
 
 const GET = { method: "GET", credentials: "omit", mode: "cors", referrerPolicy: "no-referrer" };
 
-/* A band's name in the person's unit: "30 to 39 wpm", "150 to 199 cpm",
-   "0.5 to under 0.7 wps", "150 wpm and faster". */
+/* A band's name in the person's unit: "30 to under 40 wpm", "150 to under 200 cpm",
+   "0.5 to under 0.67 wps", "150 wpm and faster". */
 export function bandText(from, unit = "wpm") {
   if (from >= TOP_BAND) return `${ruleText(TOP_BAND, unit)} and faster`;
   return `${ruleValue(from, unit)} to under ${ruleText(from + BAND, unit)}`;

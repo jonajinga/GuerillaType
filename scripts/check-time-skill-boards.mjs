@@ -291,7 +291,7 @@ if (B && built && API) {
     await shown(p);
     await p.waitForTimeout(300);
     const s = await state(p);
-    chk(s.heading === "Skill, English" && s.summary === "All layouts · 8 people" && s.reset === "" && s.rows[0] === "1B | BraveFinch | 9,800 XP | Level 17, 80.0 wpm", "Skill: XP, level, speed and layout, with no reset", JSON.stringify([s.heading, s.summary, s.rows[0]]));
+    chk(s.heading === "Skill, English" && s.summary === "All layouts · 8 people" && s.reset === "" && s.rows[0] === "1B | BraveFinch | 9,800 XP | Level 17, 80.00 wpm", "Skill: XP, level, speed and layout, with no reset", JSON.stringify([s.heading, s.summary, s.rows[0]]));
     chk(/so it can differ from the XP on your Stats\.$/.test(s.note), "the note says the board's XP is the server's measure", s.note);
     await p.click("#lb-filters-open");
     await p.waitForSelector("#lb-filters[open]", { timeout: 5000 }).catch(() => {});

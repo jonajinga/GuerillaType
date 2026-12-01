@@ -19,6 +19,7 @@ import { getActive } from "../profiles.js";
 import { cardLayout, arrangeCard, chartInput, partOn, writeCardPreset, writeCardPart, writeCardOrder, writeCardHead, writeCardChart, PART_NAMES, PRESET_NAMES } from "../util/results-layout.js";
 import { mountRunDetail } from "../stats/run-detail.js";
 import { speedUnit, speedValue, unitTip } from "../util/speed-unit.js";
+import { showDecimals, shownAccuracy, shownNumber } from "../util/number-look.js";
 import { MARK_BACKSPACE } from "../share/codec.js";
 
 const CHART_CONTROLS = { "pref-cardChartSpeed": "speed", "pref-cardChartRaw": "raw", "pref-cardChartErrors": "errors", "pref-cardChartSmooth": "smooth", "pref-cardChartHeight": "height" };
@@ -56,13 +57,15 @@ function sampleRun() {
 }
 function sampleCard() {
   const unit = speedUnit();
+  /* As the card shows its numbers: with Show decimals, to one place. */
+  const dec = showDecimals(prefs());
   return {
     measures: {
       speed: { value: speedValue(72, unit), label: unit, tip: unitTip(unit) },
       cpm: { value: speedValue(72, "cpm"), label: "cpm" },
-      accuracy: { value: "96%", label: "accuracy" },
+      accuracy: { value: `${shownAccuracy(96.4, dec)}%`, label: "accuracy" },
       raw: { value: speedValue(76, unit), label: "raw speed" },
-      consistency: { value: "81%", label: "consistency" },
+      consistency: { value: `${shownNumber(81.2, dec)}%`, label: "consistency" },
       errors: { value: "4", label: "mistakes" },
       time: { value: "30s", label: "time" },
       xp: { value: "1,240", label: "XP" },

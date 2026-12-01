@@ -541,12 +541,12 @@ const shownWhole = (n) => Math.round(Math.round((Number(n) || 0) * 10) / 10);
    starts, so a change in Settings applies to the next
    run. Speeds are kept in wpm; `sp` and `spv` show one in the unit,
    rounded once from the value given, to two places or whole (Show
-   decimals; release 257). `rule` writes a speed a rule sets, a target
+   decimals; release 257). `ruleSp` writes a speed a rule sets, a target
    or a pass mark, with no zeros after the point ("40 wpm"). */
 let unitNow = speedUnit();
 const sp = (wpm) => speedText(wpm, unitNow);
 const spv = (wpm) => speedValue(wpm, unitNow);
-const rule = (wpm) => ruleText(wpm, unitNow);
+const ruleSp = (wpm) => ruleText(wpm, unitNow);
 /* A non-speed share on the card (problems a minute), whole or to the
    one decimal the record keeps (Show decimals, util/number-look.js). */
 const cardNumber = (n) => shownNumber(n, showDecimals(prefs));
@@ -3132,8 +3132,8 @@ function lettersCaption() {
   const rows = Letters.stageRows(Letters.letterRows(L.rec, L.order, L.target), stage);
   const next = Letters.nextLetter(L.rec, L.order);
   const rule = next
-    ? `The next ${Letters.keyStage(next) === "letters" ? "letter" : "key"} unlocks when the newest unlocked ${one} reaches ${rule(L.target.wpm)} and every unlocked ${one} ${L.target.acc}% accuracy.`
-    : `Every ${one} is unlocked. Aim for ${rule(L.target.wpm)} at ${L.target.acc}% accuracy on each.`;
+    ? `The next ${Letters.keyStage(next) === "letters" ? "letter" : "key"} unlocks when the newest unlocked ${one} reaches ${ruleSp(L.target.wpm)} and every unlocked ${one} ${L.target.acc}% accuracy.`
+    : `Every ${one} is unlocked. Aim for ${ruleSp(L.target.wpm)} at ${L.target.acc}% accuracy on each.`;
   const rtl = dirForList(L.list) === "rtl";
   /* One line (the quiet sweep): the letters, the focus underlined among
      them. The rule is said to a screen reader; the guide and the
@@ -3161,7 +3161,7 @@ function lettersCardHtml(out) {
   const iso = (c) => (/[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(c || "") ? `\u2068${c}\u2069` : c);
   let line;
   if (out.added) line = `New ${noun(out.added)} unlocked: ${iso(out.added)}. It is the focus ${noun(out.added)}, in ${Letters.focusOnWord(out.added, 1) ? "every word" : "every other word"}, until it is as fast as the rest.`;
-  else if (out.next) line = `Next ${noun(out.next)}: ${iso(out.next)}. It unlocks when the newest unlocked ${one} reaches ${rule(t.wpm)} and every unlocked ${one} ${t.acc}% accuracy.${focus ? ` Focus ${noun(focus.ch)}: ${iso(focus.ch)}.` : ""}`;
+  else if (out.next) line = `Next ${noun(out.next)}: ${iso(out.next)}. It unlocks when the newest unlocked ${one} reaches ${ruleSp(t.wpm)} and every unlocked ${one} ${t.acc}% accuracy.${focus ? ` Focus ${noun(focus.ch)}: ${iso(focus.ch)}.` : ""}`;
   else line = `Every ${noun(out.rows.length ? out.rows[out.rows.length - 1].ch : "")} is unlocked.${focus ? ` Focus ${noun(focus.ch)}: ${iso(focus.ch)}.` : ""}`;
   const open = rows.filter((r) => r.state !== "locked");
   /* The lesson's summary (release 24): the keys that gained, and how
@@ -3192,7 +3192,7 @@ function lettersCardHtml(out) {
     </section>`;
   const detail = `<p class="results__note" id="tt-letters-next">${htmlEscape(line)}</p>
         <p class="results__note" id="tt-letters-summary">${htmlEscape(summary)}</p>
-        ${table}<p class="results__letters-hint">Confidence is how close a ${one} is to your target: its speed as a share of ${htmlEscape(rule(t.wpm))}, held back when its accuracy is under ${t.acc}%. <a href="/settings/#letters">Change the target</a></p>`;
+        ${table}<p class="results__letters-hint">Confidence is how close a ${one} is to your target: its speed as a share of ${htmlEscape(ruleSp(t.wpm))}, held back when its accuracy is under ${t.acc}%. <a href="/settings/#letters">Change the target</a></p>`;
   return { block, detail };
 }
 
@@ -4928,7 +4928,7 @@ function lastRunSummary(result, action) {
     const num = lessonNumber();
     label = result.lessonPassed
       ? `Lesson ${num} passed`
-      : `Lesson ${num} not passed (aim for ${passRule(state.lessonId).acc}% at ${rule(passRule(state.lessonId).wpm)})`;
+      : `Lesson ${num} not passed (aim for ${passRule(state.lessonId).acc}% at ${ruleSp(passRule(state.lessonId).wpm)})`;
   }
   else if (action.kind === "drill") label = result._drill && !result._drill.done ? `Drill not done yet · ${(result._drill.reasons || []).join("; ")}` : "Drill done";
   else if (action.kind === "challenge") {
@@ -5217,7 +5217,7 @@ function captionParts() {
   if (activeChallenge) {
     const g = activeChallenge.goal || {};
     const goal = [];
-    if (g.wpm) goal.push(rule(g.wpm));
+    if (g.wpm) goal.push(ruleSp(g.wpm));
     if (g.acc) goal.push(`${g.acc}% accuracy`);
     return [
       ["tt-attribution__cite", goal.length ? `Goal: ${goal.join(" · ")}` : ""],
@@ -5241,7 +5241,7 @@ function captionParts() {
     return [
       ...(cite ? [["tt-attribution__cite", cite]] : []),
       ["tt-lesson-keys", keys.length ? `Keys: <span class="tt-lesson-keys__set">${esc(keys.join(" "))}</span><span class="sr-only">. ${esc(keys.map((k) => `${spokenKey(k)}: ${spokenFinger(fingerForKey(k, state.layout))}`).join("; "))}.</span>` : pairs.length ? `Pairs: <span class="tt-lesson-keys__set">${esc(pairs.join(" "))}</span>` : ""],
-      ["tt-lesson-rule", `Pass at ${rule(passRule(lesson.id).wpm)} and ${passRule(lesson.id).acc}% accuracy.`],
+      ["tt-lesson-rule", `Pass at ${ruleSp(passRule(lesson.id).wpm)} and ${passRule(lesson.id).acc}% accuracy.`],
     ];
   }
   if (state.mode === "book") {

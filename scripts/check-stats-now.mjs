@@ -144,11 +144,11 @@ if (B) {
     alias: (document.querySelector('[data-alias~="records-list"]') || {}).id || "",
     toc: document.querySelector("#now-title") && document.querySelector("#now-title").textContent,
   }));
-  chk(got.wpm === "58 wpm", "this month's average speed", got.wpm);
+  chk(got.wpm === "58.00 wpm", "this month's average speed", got.wpm);
   chk(!got.words, "the summary in words, on at first, says nothing with three runs this month");
   chk(got.pressed === "Week" && got.rows.length === 1 && /New best|Yes$/.test(got.rows[0]), "progress is by week at first, with its best marked", got.rows.join(" | "));
   chk(got.histories.length === 1 && !got.histories[0].open && /^Its history 3 bests$/.test(got.histories[0].summary), "the 30-second best has its history, closed, saying how many bests it holds", JSON.stringify(got.histories));
-  chk(got.records.length === 3 && /New best: 61 wpm at 96%$/.test(got.records[0].replace(/\s+/g, " ")) && /First best: 55 wpm at 96%$/.test(got.records[2].replace(/\s+/g, " ")), "it lists each best, newest first, the oldest the first", got.records.join(" | "));
+  chk(got.records.length === 3 && /New best: 61.00 wpm at 96%$/.test(got.records[0].replace(/\s+/g, " ")) && /First best: 55.00 wpm at 96%$/.test(got.records[2].replace(/\s+/g, " ")), "it lists each best, newest first, the oldest the first", got.records.join(" | "));
   chk(!got.records.some((r) => /Achievement/.test(r)), "and no achievement, which is under Achievements", got.records.join(" | "));
   chk(!got.timeline && got.alias === "personal-bests", "the Records timeline is gone, and its address leads to Personal bests", JSON.stringify({ timeline: got.timeline, alias: got.alias }));
   /* Day is pressed while Progress is shown; #records-list then leaves
@@ -165,7 +165,7 @@ if (B) {
   chk(!got.shown, "with the summary on, three runs this month are too few for a sentence", got.text);
   await seed({ statsSummary: true }, [...runs, mk("r4", 4, 52), mk("r5", 5, 54)]);
   got = await p.evaluate(() => ({ shown: !document.getElementById("now-words").hidden, text: document.getElementById("now-words").textContent }));
-  chk(got.shown && got.text === "This month your runs average 56 wpm at 96.0% accuracy.", "with five runs it says their average", got.text);
+  chk(got.shown && got.text === "This month your runs average 56.00 wpm at 96.0% accuracy.", "with five runs it says their average", got.text);
   await seed({}, [...runs, mk("r4", 4, 52), mk("r5", 5, 54)]);
   got = await p.evaluate(() => ({ shown: !document.getElementById("now-words").hidden }));
   chk(got.shown, "a profile that never touched the switch has it on (23 November 2026)");

@@ -120,7 +120,7 @@ console.log("\n## D. The page asks once, and takes a speed from one run");
   const w = fake([{ text: "id:id-a", runs: 42, wpm: 57.4 }]);
   const a = await typicalSpeed("id:id-a", { win: w });
   const again = await typicalSpeed("id:id-a", { win: w });
-  chk(a === 57 && again === 57 && w.sent.length === 1, "one question a text for the visit, and the speed is kept", `${a} ${again} ${w.sent.length}`);
+  chk(a === 57.4 && again === 57.4 && w.sent.length === 1, "one question a text for the visit, and the speed is kept, unrounded (release 257)", `${a} ${again} ${w.sent.length}`);
   chk(w.sent[0].url === "https://api.example/totals/text/id%3Aid-a" && w.sent[0].init.credentials === "omit" && w.sent[0].init.referrerPolicy === "no-referrer", "asked by the text's key, without credentials or referrer", JSON.stringify(w.sent[0]));
   const few = fake([{ text: "id:id-b", runs: 1, wpm: 40 }]);
   chk(await typicalSpeed("id:id-b", { win: few }) === 40, "an answer from one run gives its speed");

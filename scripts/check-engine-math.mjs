@@ -335,6 +335,10 @@ console.log("\n## 5b. History works out every unit from the run's characters and
   recordSession(res, null);
   const e = (P.getActive().sessions || []).slice(-1)[0] || {};
   chk(e.nc === nc && e.rk === rk && e.ms === ms && e.wpm === 58.8, "a new run keeps its net and raw characters and its time beside the tenth", JSON.stringify({ nc: e.nc, rk: e.rk, ms: e.ms, wpm: e.wpm }));
+  /* Release 257: the practice page hands over the tenths with the exact speeds beside them; the characters still come back. */
+  const viaCard = recordSession({ ...res, wpm: 58.8, raw: 61, _wpmExact: res.wpm, _rawExact: res.raw }, null);
+  const vc = (P.getActive().sessions || []).find((x) => x.id === viaCard.id) || {};
+  chk(vc.nc === nc && vc.rk === rk && vc.wpm === 58.8, "a run from the practice page, its speeds already a tenth, keeps its characters from the exact speeds", JSON.stringify({ nc: vc.nc, rk: vc.rk, wpm: vc.wpm }));
   const n0 = (P.getActive().sessions || []).length;
   const back = recordSession({ ...res, wpm: 70, raw: 70 }, null);
   const odd = (P.getActive().sessions || []).find((x) => x.id === back.id) || {};

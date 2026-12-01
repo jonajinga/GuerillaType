@@ -316,9 +316,9 @@ let sharedQuery = "";
   await practiceReady(p);
   const first = await p.evaluate(() => ({ flash: window.__flash, label: document.querySelector("#tt-live .live-stats__metric--wpm .live-stats__label").textContent, reserve: document.querySelector("#tt-live [data-live='wpm']").getAttribute("data-reserve") }));
   chk(!first.flash.length, "E. practice: no speed label shows wpm at any frame of the load", first.flash.slice(0, 3).join("; "));
-  chk(first.label === "cps" && first.reserve === "00.0", "E. practice: the live readout is labeled cps, with room for 00.0", JSON.stringify(first));
+  chk(first.label === "cps" && first.reserve === "00.00", "E. practice: the live readout is labeled cps, with room for 00.00", JSON.stringify(first));
   const live = await typeRun(p);
-  chk(live && live.l === "cps" && /^\d+\.\d$/.test(live.v), "F. while typing, the live speed is in cps, to a tenth", JSON.stringify(live));
+  chk(live && live.l === "cps" && /^\d+\.\d\d$/.test(live.v), "F. while typing, the live speed is in cps, to two places", JSON.stringify(live));
   const card = await p.evaluate(() => ({
     num: document.querySelector("#tt-results .results__title-num").textContent.trim(),
     unit: document.querySelector("#tt-results .results__title-unit").textContent.trim(),
@@ -366,8 +366,9 @@ let sharedQuery = "";
     histHead: (document.querySelector('#history-root th[data-col="wpm"]') || {}).textContent || "",
     histCell: (document.querySelector("#history-root .history__wpm") || {}).textContent || "",
     histCap: (document.querySelector("#history-root .history__histogram .chart__title") || {}).textContent || "",
-    recent: (document.querySelector(".session-row__wpm") || {}).textContent || "",
-    recentUnit: (document.querySelector(".session-row__wpm-label") || {}).textContent || "",
+    /* The day's runs (the recent runs' list became it). */
+    recent: (document.querySelector(".day-run__wpm strong") || {}).textContent || "",
+    recentUnit: ((document.querySelector(".day-run__wpm") || {}).textContent || "").replace(/^[\d.,]+\s*/, "").trim(),
     best: (document.querySelector(".mode-best__wpm") || {}).textContent || "",
     ach: [...document.querySelectorAll(".ach")].filter((a) => a.dataset.id === "wpm-50").map((a) => a.querySelector(".ach__desc").textContent).join(""),
     achName: [...document.querySelectorAll(".ach")].filter((a) => a.dataset.id === "wpm-70").map((a) => a.querySelector(".ach__name").textContent).join(""),
@@ -377,9 +378,9 @@ let sharedQuery = "";
   chk(st.tileLabel === "Best cps" && st.tile === card.num, "F. stats: the best tile is in cps and agrees with the card", `${st.tileLabel} ${st.tile} / card ${card.num}`);
   chk(st.histHead === "cps" && st.histCell === card.num, "F. history: the column is cps and the run's number agrees with the card", `${st.histHead} ${st.histCell}`);
   chk(/^cps distribution/.test(st.histCap), "F. history: the histogram is of cps", st.histCap);
-  chk(st.recent === card.num && st.recentUnit === "cps", "F. recent runs: the same number, in cps", `${st.recent} ${st.recentUnit}`);
+  chk(st.recent === card.num && st.recentUnit === "cps", "F. the day's runs: the same number, in cps", `${st.recent} ${st.recentUnit}`);
   chk(st.best === `${card.num}cps`, "F. personal bests: in cps, the same number", st.best);
-  chk(st.ach === "Hit 4.2 cps in a test." && st.achName === "70 wpm".replace("70 wpm", U.speedText(70, "cps")), "F. achievements state their speeds in cps", `${st.ach} / ${st.achName}`);
+  chk(st.ach === "Hit 4.17 cps in a test." && st.achName === U.ruleText(70, "cps"), "F. achievements state their speeds in cps", `${st.ach} / ${st.achName}`);
   const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 10000 }), p.click("#history-root [data-history-csv]")]);
   const csv = readFileSync(await dl.path(), "utf8").split("\r\n");
   const head = csv[0].split(","), row = csv[1].split(",");
@@ -400,28 +401,28 @@ let sharedQuery = "";
   const lessonRule = await p.evaluate(() => { const e = [...document.querySelectorAll("*")].find((x) => x.children.length === 0 && /^Pass at/.test(x.textContent.trim())); return e ? e.textContent.trim() : ""; });
   /* Each lesson carries its own pass mark since release 247 (L.pass). */
   const pass1 = await p.evaluate(async () => (await (await fetch("/data/lessons/1.json")).json()).pass);
-  chk(!!pass1 && lessonRule === `Pass at ${U.speedText(pass1.wpm, "cps")} and ${pass1.acc}% accuracy.`, "H. a lesson's pass mark is shown in cps", `${lessonRule} ${JSON.stringify(pass1)}`);
+  chk(!!pass1 && lessonRule === `Pass at ${U.ruleText(pass1.wpm, "cps")} and ${pass1.acc}% accuracy.`, "H. a lesson's pass mark is shown in cps", `${lessonRule} ${JSON.stringify(pass1)}`);
   await p.goto(B + "/challenges/", { waitUntil: "load" });
   /* Each challenge is a tier of a ladder (8 November 2026): its goal is
      on the tier's mark, and the ladder's line says "the tier's speed"
      where one tier's line said its number. */
   const ch = await p.evaluate(() => ({ flash: window.__flash, goals: [...document.querySelectorAll(".ch-tier [data-speed-wpm]")].map((e) => e.getAttribute("data-speed-wpm") + "=" + e.textContent), blurbs: [...document.querySelectorAll(".challenge-row__blurb")].map((e) => e.textContent) }));
   chk(!ch.flash.length, "E. challenges: no speed shows wpm at any frame of the load", ch.flash.slice(0, 3).join("; "));
-  const wrongGoals = ch.goals.filter((g) => { const [w, t] = g.split("="); return t !== U.speedText(Number(w), "cps"); });
+  const wrongGoals = ch.goals.filter((g) => { const [w, t] = g.split("="); return t !== U.ruleText(Number(w), "cps"); });
   chk(ch.goals.length > 100 && !wrongGoals.length, "H. challenges: each tier's goal in cps", `${ch.goals.length} tiers; ${ch.goals.slice(0, 2).join(", ")}${wrongGoals.length ? "; wrong: " + wrongGoals.slice(0, 3).join(", ") : ""}`);
   const wpmBlurbs = ch.blurbs.filter((b) => /\bwpm\b/.test(b) || (/\d\s*(?:cps|cpm|wps|wph)\b/.test(b) && !/\bcps\b/.test(b)));
   chk(ch.blurbs.length > 100 && !wpmBlurbs.length, "H. challenges: no ladder's line gives a speed in wpm", wpmBlurbs[0] || `${ch.blurbs.length} lines`);
   await p.goto(B + "/practice/?challenge=sprint", { waitUntil: "load" });
   await p.waitForFunction(() => /Goal:/.test(document.body.textContent), null, { timeout: 10000 }).catch(() => {});
   const goal = await p.evaluate(() => { const e = [...document.querySelectorAll("*")].find((x) => x.children.length === 0 && /^Goal:/.test(x.textContent.trim())); return e ? e.textContent.trim() : ""; });
-  chk(/^Goal: \d+\.\d cps/.test(goal), "H. a challenge's goal above its text is in cps", goal);
+  chk(/^Goal: \d+(\.\d\d?)? cps/.test(goal), "H. a challenge's goal above its text is in cps", goal);
   await p.goto(B + "/practice/race/", { waitUntil: "load" });
   await p.waitForTimeout(300);
   /* The games' shell (games/shell.js): each ghost's speed on its mode's
      tab, which carries the mode and its best (the quiet sweep). */
   const race = await p.evaluate(() => ({ flash: window.__flash, easy: document.querySelector('[data-gx-mode="easy"] .gx-mode__label').textContent.trim(), best: document.querySelector('[data-gx-mode="easy"] [data-gx-best]').textContent.trim() }));
   chk(!race.flash.length, "E. a game: no speed shows wpm at any frame of the load", race.flash.slice(0, 3).join("; "));
-  chk(race.easy === U.speedText(40, "cps") && race.best === "", "H. a game's ghost speeds are in cps", JSON.stringify(race));
+  chk(race.easy === U.ruleText(40, "cps") && race.best === "", "H. a game's ghost speeds are in cps", JSON.stringify(race));
   await ctx.close();
 }
 
@@ -447,8 +448,8 @@ console.log("\nE. the first paint's copy of the rounding");
     await p.reload({ waitUntil: "load" });
     const vals = [0, 5, 18, 54.3, 54.45, 60, 99.95, 189.47, 250];
     const got = await p.evaluate((vals) => vals.map((v) => window.__gtSpeed(v)), vals);
-    const want = vals.map((v) => U.speedText(v, u));
-    chk(JSON.stringify(got) === JSON.stringify(want), `E. __gtSpeed agrees with speedText in ${u}`, got.join(", "));
+    const want = vals.map((v) => U.ruleText(v, u));
+    chk(JSON.stringify(got) === JSON.stringify(want), `E. __gtSpeed agrees with ruleText in ${u}`, got.join(", "));
   }
   await ctx.close();
 }
