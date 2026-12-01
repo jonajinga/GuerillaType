@@ -368,7 +368,17 @@ const UNIT = speedUnit(profile);
 const spv = (wpm) => speedValue(wpm, UNIT);
 const sp = (wpm) => speedText(wpm, UNIT);
 fillUnitLabels(document, UNIT);
-$('[data-tile="bestWpm"]').textContent = spv(lifetimeBest(profile).wpm);
+/* The best counted test's speed, exact where its record keeps the
+   run's characters (release 257): the fastest of the setups' bests,
+   which the card and Personal bests show the same way. The lifetime
+   tenth stands in when no best record says more. */
+function bestTestSpeed(p) {
+  const life = Number(lifetimeBest(p).wpm) || 0;
+  let top = 0;
+  for (const [k, b] of Object.entries((p && p.testBests) || {})) if (b && !k.startsWith("qid:")) top = Math.max(top, runWpm(b));
+  return Math.round(top * 10) / 10 >= life ? top : life;
+}
+$('[data-tile="bestWpm"]').textContent = spv(bestTestSpeed(profile));
 const acc = accuracySummary(profile.sessions);
 /* Over the last 30 runs, as the Accuracy section has it, and to the
    same one decimal (release 242): the label says which runs. */
@@ -1097,13 +1107,13 @@ part("#mode-bests", () => {
         + `<ol class="mode-best__steps">${list.map((h) => `<li><time datetime="${htmlEscape(h.at)}">${htmlEscape(longDay(h.at))}</time><span>${h.first ? "First best" : "New best"}: <strong>${htmlEscape(sp(h.wpm))}</strong> at ${wholeAccuracy(h.acc)}%</span></li>`).join("")}</ol></details>`;
     };
     const card = ({ key, b, name }) => {
-      const more = [num(b.raw) != null ? `raw ${sp(b.raw)}` : "", hasConsistency(b.cons) ? `consistency ${num(b.cons)}%` : ""].filter(Boolean).join(" · ");
+      const more = [num(b.raw) != null ? `raw ${sp(runRaw(b))}` : "", hasConsistency(b.cons) ? `consistency ${num(b.cons)}%` : ""].filter(Boolean).join(" · ");
       const when = b.at && !isNaN(Date.parse(b.at)) ? new Date(b.at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
       return `
         <div class="mode-best" data-best-key="${htmlEscape(key)}">
           <div class="mode-best__label">${htmlEscape(name)}</div>
           <div class="mode-best__values">
-            <span class="mode-best__wpm">${spv(b.wpm)}<small>${UNIT}</small></span>
+            <span class="mode-best__wpm">${spv(runWpm(b))}<small>${UNIT}</small></span>
             <span class="mode-best__acc">${num(b.acc)}<small>%</small></span>
           </div>
           ${more ? `<div class="mode-best__more">${more}</div>` : ""}
@@ -1518,7 +1528,7 @@ part("#summary-svg", () => {
   pv("keys-and-fingers", slow.length ? `Slowest: ${slow.map((r) => keyName(r.ch)).join(", ")}` : "");
   const missed = Object.keys(profile.missedWords || {}).length;
   pv("letters-and-words", !missed ? "" : missed >= MISSED_WORDS_CAP ? `Your ${MISSED_WORDS_CAP.toLocaleString("en-US")} most-missed words` : `${missed.toLocaleString("en-US")} missed ${missed === 1 ? "word" : "words"}`);
-  const best = Number(lifetimeBest(profile).wpm) || 0;
+  const best = bestTestSpeed(profile);
   pv("runs-and-bests", best > 0 ? `Best: ${sp(best)}` : "");
   const rounds = gameRounds(profile);
   pv("games", rounds ? `${rounds.toLocaleString("en-US")} ${rounds === 1 ? "round" : "rounds"}` : "");

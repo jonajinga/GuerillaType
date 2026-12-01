@@ -329,7 +329,8 @@ let sharedQuery = "";
   }));
   const pr = await prof(p);
   const s = pr.sessions[0];
-  chk(card.unit === "cps" && card.num === U.speedValue(s.wpm, "cps"), "F. the results card: the speed in cps, the run's wpm converted", `${card.num} ${card.unit} for ${s.wpm} wpm`);
+  /* The run's exact speed, from its characters and time, never the record's tenth (release 257). */
+  chk(card.unit === "cps" && s.nc != null && card.num === U.speedValue(U.runWpm(s), "cps"), "F. the results card: the speed in cps, the run's exact speed converted", `${card.num} ${card.unit} for ${U.runWpm(s)} wpm (kept as ${s.wpm})`);
   /* The card's numbers carry no tips since the quiet redesign: each
      shows its name (plans/quiet.md, decision 3; the results card of 13
      November 2026). What a unit measures is said where it is chosen,
@@ -342,7 +343,7 @@ let sharedQuery = "";
     return { option: opt ? opt.textContent.trim() : null, guide: /cps \(characters per second\)/.test(guide) };
   });
   chk(told.option === "cps: characters per second" && told.guide, "F. what the unit measures is said where it is chosen, and in the guide", JSON.stringify(told));
-  chk(card.raw.replace(/\s/g, "") === `${U.speedValue(s.raw, "cps")}raw`, "F. raw is in cps too", card.raw);
+  chk(card.raw.replace(/\s/g, "") === `${U.speedValue(U.runRaw(s), "cps")}raw`, "F. raw is in cps too", card.raw);
   chk(card.legend === "cps" && / cps\b/.test(card.word), "F. the speed chart's legend and each word's speed are in cps", `${card.legend} / ${card.word}`);
   chk(Number.isFinite(s.wpm) && s.wpm > 20 && pr.preferences.speedUnit === "cps", "F. the run is kept in wpm underneath", String(s.wpm));
   sharedQuery = await p.evaluate(async (id) => {
