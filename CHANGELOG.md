@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 258: Quieter Missions and quarters (2026-12-01)
+
+The quiet pass, step 5 (plans/quiet.md; the owner, November 29, 2026): on the Supply Depot, Missions and Your quarters, each paragraph that said again what the page's "How it works" window says leaves the page; each fact stays in the window.
+
+- Missions (pages/missions-page.js): "Do all of these today" and "Do all of these by Sunday, by the end of the month, by the end of the year" go, since the window's Missions row says every task completes a mission. A period from before ALL_FROM, which any one task completes, still says "Do one of these", and Done and Swapped still show. The campaign's "Finish the daily mission every day from Monday to Sunday to complete it." goes (the window's Campaigns row); under the marks only "3 of 7 days done." or "Complete: all seven days done." An empty line is hidden. check-missions pins the new lines.
+- Your quarters (List view, hidden until chosen): the notes "Each place but Art holds one thing. Choose from what you own, or buy more in the Supply Depot." and "Changing kind keeps every step and every thing in its place." go; the window's Kinds row now ends "Changing kind keeps every step and every thing in place.", and The steps drops "The guide lists them all.", which the window's own link to the guide says, so the window keeps its word count (296 without accounts, 298 with).
+- The Supply Depot: nothing on the page repeats its window since releases 197 and 239. The Country flags sheet keeps its note: its rows show no price, and the line that a flag says nothing about where you live is pinned by check-flags where a flag is chosen.
+- Calm, measured on the gate's day (November 13, 2026, as a new visitor): Missions 33 words fewer in each of its four measures; Your quarters, the Depot and the three windows unchanged in words.
+
 ## Release 256: Stats that show what holds you back (2026-11-30)
 
 The owner's decision of November 30, 2026 on the round 2 stats audit, part B (gaps.md): five additions from data already kept and three new measures recorded from now on. Release 255 (the accessibility fixes and the merges) is built beside it; this release stays off its sections.

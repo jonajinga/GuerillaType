@@ -642,7 +642,7 @@ if (B && built) {
         const m = await import("/assets/js/engine/missions.js");
         const { getActive } = await import("/assets/js/profiles.js");
         const x = m.missionsNow(getActive());
-        return { daily: x.daily.tasks.map((t) => [t.text, t.met ? "Done" : t.progress]), weekly: x.weekly.tasks.map((t) => [t.text, t.met ? "Done" : t.progress]), count: x.campaign.count, won: x.campaignsWon, done: x.daily.done, all: x.daily.all };
+        return { daily: x.daily.tasks.map((t) => [t.text, t.met ? "Done" : t.progress]), weekly: x.weekly.tasks.map((t) => [t.text, t.met ? "Done" : t.progress]), count: x.campaign.count, campaignDone: x.campaign.done, won: x.campaignsWon, done: x.daily.done, all: x.daily.all };
       });
       const got = await p.evaluate(() => {
         const rows = (k) => [...document.querySelectorAll(`[data-missions-tasks="${k}"] .missions-task`)].map((r) => [r.querySelector(".missions-task__text").textContent, r.querySelector(".missions-task__count").textContent.trim()]);
@@ -656,14 +656,16 @@ if (B && built) {
           big: big ? parseFloat(getComputedStyle(big).fontSize) : 0, small: small ? parseFloat(getComputedStyle(small).fontSize) : 0,
           marks: marks.map((m) => m.dataset.state), said: marks.map((m) => m.querySelector(".visually-hidden").textContent),
           campaign: document.querySelector("[data-missions-campaign]").textContent,
+          notes: [...document.querySelectorAll("[data-missions-note]")].map((n) => n.textContent),
           small44: targets.filter((t) => t[1] < 44 || t[2] < 44),
           wide: document.documentElement.scrollWidth > window.innerWidth + 1,
           bg: getComputedStyle(document.body).backgroundColor,
         };
       });
       chk(JSON.stringify(got.daily) === JSON.stringify(want.daily) && JSON.stringify(got.weekly) === JSON.stringify(want.weekly), `Missions (${where}): each task and its count, as the profile has them`, JSON.stringify({ got: got.daily, want: want.daily }));
-      chk(got.big >= 20 && got.big > got.small && got.state === (want.done ? "Done for today." : `Do ${want.all ? "all" : "one"} of these today.`), "today's mission large, the rest smaller", `${got.big} ${got.small} ${got.state}`);
-      chk(got.marks.length === 7 && got.marks.filter((s) => s === "done").length === want.count && got.said.every((s, i) => s.startsWith(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][i])) && /Monday to Sunday|Complete/.test(got.campaign), "the campaign's seven marks, Monday first, each named for a screen reader", JSON.stringify(got.marks));
+      chk(got.big >= 20 && got.big > got.small && got.state === (want.done ? "Done for today." : want.all ? "" : "Do one of these today."), "today's mission large, the rest smaller; no line says again that every task completes it (release 258)", `${got.big} ${got.small} ${got.state}`);
+      chk(got.marks.length === 7 && got.marks.filter((s) => s === "done").length === want.count && got.said.every((s, i) => s.startsWith(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][i])) && got.campaign === (want.campaignDone ? "Complete: all seven days done." : want.count ? `${want.count} of 7 days done.` : "") && !/Finish the daily mission/.test(got.campaign) && got.notes.every((t) => !/^Do all of these/.test(t)),
+        "the campaign's seven marks, Monday first, each named for a screen reader; under them only the days done, how a campaign is won left to the i box (release 258)", JSON.stringify({ marks: got.marks, campaign: got.campaign, notes: got.notes }));
       chk(!got.small44.length && !got.wide, "every target 44 px or more, and no sideways scroll", JSON.stringify(got.small44));
       if (theme === "dark") chk(/rgb\((\d{1,2}), (\d{1,2}), (\d{1,2})\)/.test(got.bg), "the dark theme's paper", got.bg);
       /* Release 223: each mission's and the campaign's reward, the

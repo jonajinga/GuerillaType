@@ -87,11 +87,15 @@ function paint() {
 
   /* Today. */
   const d = m.daily;
-  /* "Do all of these" from ALL_FROM (engine/missions.js); a period
-     before it was done by any one task. */
-  const which = (x) => (x.all ? "all" : "one");
-  q("[data-missions-state]").textContent = d.done ? "Done for today." : `Do ${which(d)} of these today.`;
-  q("[data-missions-state]").toggleAttribute("data-met", d.done);
+  /* That every task completes a mission is the i box's to say
+     (release 258, the quiet pass); a line says only what is not the
+     rule: Done, or a period from before ALL_FROM (engine/missions.js),
+     which any one task completes. */
+  const rest = (x, when) => (x.all ? "" : `Do one of these ${when}.`);
+  const st = q("[data-missions-state]");
+  st.textContent = d.done ? "Done for today." : rest(d, "today");
+  st.toggleAttribute("data-met", d.done);
+  st.hidden = !st.textContent;
   q('[data-missions-tasks="daily"]').innerHTML = rows(d, speed, true);
   const ds = q('[data-missions-swap="daily"]');
   ds.innerHTML = d.canSwap ? `<div class="glist__rows">${swapRow(d)}</div>` : d.swapped ? `<p class="glist__footnote">${SWAPPED}</p>` : "";
@@ -107,14 +111,17 @@ function paint() {
       + `<span class="missions-mark__day" aria-hidden="true">${SHORT[i]}</span>`
       + `<span class="visually-hidden">${DAY_NAMES[i]}: ${said}</span></li>`;
   }).join("");
-  q("[data-missions-campaign]").textContent = c.done
-    ? "Complete: the daily mission on all seven days."
-    : `${c.count ? `${c.count} of 7 days done. ` : ""}Finish the daily mission every day from Monday to Sunday to complete it.`;
+  /* How a campaign is completed is the i box's to say (release 258). */
+  const ct = q("[data-missions-campaign]");
+  ct.textContent = c.done ? "Complete: all seven days done." : c.count ? `${c.count} of 7 days done.` : "";
+  ct.hidden = !ct.textContent;
 
   /* The week, the month and the year. */
   for (const k of ["weekly", "monthly", "annual"]) {
     q(`[data-missions-tasks="${k}"]`).innerHTML = rows(m[k], speed, false) + (m[k].canSwap ? `<li>${swapRow(m[k])}</li>` : "");
-    q(`[data-missions-note="${k}"]`).textContent = (m[k].done ? `Done for ${KIND_DONE[k]}.` : `Do ${which(m[k])} of these ${KIND_ENDS[k]}.`) + (m[k].swapped ? ` ${SWAPPED}` : "");
+    const note = q(`[data-missions-note="${k}"]`);
+    note.textContent = [m[k].done ? `Done for ${KIND_DONE[k]}.` : rest(m[k], KIND_ENDS[k]), m[k].swapped ? SWAPPED : ""].filter(Boolean).join(" ");
+    note.hidden = !note.textContent;
   }
 
   /* Campaigns completed, from the days the profile keeps. */
