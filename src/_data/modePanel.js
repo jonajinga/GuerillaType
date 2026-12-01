@@ -24,7 +24,10 @@ export default {
       row("quote", "Quote", "/practice/?mode=quote"), row("dialogue", "Dialogue", "/practice/?mode=dialogue"),
       row("dictionary", "Dictionary", "/practice/?mode=dictionary"), row("zen", "Zen", "/practice/?mode=zen", true),
     ] },
-    { id: "sayings", title: "Words and sayings", rows: ["proverb", "riddle", "blank", "morse"].map(kind) },
+    /* The 1911 encyclopedia (release 264): an article's opening
+       paragraph, drawn at random (practice-boot.js), with the words and
+       sayings, as More modes lists it (modeGroups.js). */
+    { id: "sayings", title: "Words and sayings", rows: [...["proverb", "riddle", "blank", "morse"].map(kind), row("encyclopedia", "Encyclopedia", "/practice/?mode=encyclopedia")] },
     { id: "numbers", title: "Numbers", rows: ["numbers", "math", "numpad"].map(kind) },
     { id: "quizzes", title: "Quizzes", rows: quizPages.map(quiz) },
     { id: "constants", title: "Endless runs", rows: runs("constants") },

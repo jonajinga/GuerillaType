@@ -1442,7 +1442,7 @@ const cleanReading = (r) => {
   if (str(r.done) && !Number.isNaN(Date.parse(r.done)) && r.done <= r.at) out.done = r.done;
   return out;
 };
-const READ_KEY = /^(?:(quote|idiom|parable|poem|book):[A-Za-z0-9._-]{1,120}|wiki:[a-z]{2,3}:[1-9]\d{0,11}|(?:song|rhyme|twister|selftalk|fact):[a-z0-9-]{1,80})$/;
+const READ_KEY = /^(?:(quote|idiom|parable|poem|book):[A-Za-z0-9._-]{1,120}|wiki:[a-z]{2,3}:[1-9]\d{0,11}|(?:song|rhyme|twister|selftalk|fact):[a-z0-9-]{1,80}|eb:[a-z0-9-]{1,120})$/;
 function mergeReading(a, b) {
   const out = {};
   for (const k of keysOf(a, b)) {

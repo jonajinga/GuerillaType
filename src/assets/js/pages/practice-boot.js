@@ -39,7 +39,7 @@ import { createEmulator, createMismatchDetector } from "../engine/layout-emulati
 import { localeForList } from "../engine/case-fold.js";
 import { dirForList } from "../engine/text-direction.js";
 import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/piece-target.js";
-import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKindOf, isShortBookSlug } from "../engine/book-structure.js";
+import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKindOf, isShortBookSlug, isEbBookSlug } from "../engine/book-structure.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
 import { getActive, getActiveId, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, lessonBestsOf, NO_ROOM_MESSAGE, markRunning, noteRun, liveSpeedOn } from "../profiles.js";
@@ -260,6 +260,23 @@ function loadSongs() {
 }
 const isSong = () => isSongBookSlug(state.bookSlug);
 const songReadUrl = (slug) => `/read/?song=${encodeURIComponent(String(slug || state.bookSlug).slice(5))}${state.bookCh ? `&ch=${state.bookCh}` : ""}`;
+
+/* An article of the 1911 encyclopedia typed as a book (?book=eb:<id>;
+   release 264, eb1911/data.js), as a song is: its sections the
+   chapters, its way back to it in the reader, its runs their own mode
+   ("encyclopedia"). Its opening paragraph alone is ?book=eb:<id>&ch=0&p=p0,
+   and Encyclopedia on the mode bar (?mode=encyclopedia) types the
+   opening paragraph of an article drawn at random. */
+let ebLoading = null;
+function loadEb() {
+  if (!ebLoading) {
+    ebLoading = import("../eb1911/data.js");
+    ebLoading.catch(() => { ebLoading = null; });
+  }
+  return ebLoading;
+}
+const isEb = () => isEbBookSlug(state.bookSlug);
+const ebReadUrl = (slug) => `/read/?eb=${encodeURIComponent(String(slug || state.bookSlug).slice(3))}${state.bookCh ? `&ch=${state.bookCh}` : ""}`;
 
 /* A self-talk line or a fact typed as a book (?book=selftalk:<id>,
    ?book=fact:<id>; shorts/data.js), as a song is: its words from its
@@ -652,7 +669,7 @@ function chapterPageStarts(c) {
 const bookSig = (book) => bookStructureSig(book.chapters.map((c) => ({ title: c.title, paragraphs: { length: chapterSize(c) } })));
 /* The page a library text lives on: /library/<slug>/ for a book, and
    the page its outline names for a short story (/stories/<slug>/). */
-const bookHome = (slug) => (isWikiBookSlug(slug) ? wikiReadUrl(slug) : isSongBookSlug(slug) ? songReadUrl(slug) : rhymeKindOf(slug) ? rhymeReadUrl(slug) : isShortBookSlug(slug) ? shortReadUrl(slug) : (state._book && typeof state._book.home === "string" && state._book.home) || `/library/${encodeURIComponent(slug)}/`);
+const bookHome = (slug) => (isWikiBookSlug(slug) ? wikiReadUrl(slug) : isSongBookSlug(slug) ? songReadUrl(slug) : isEbBookSlug(slug) ? ebReadUrl(slug) : rhymeKindOf(slug) ? rhymeReadUrl(slug) : isShortBookSlug(slug) ? shortReadUrl(slug) : (state._book && typeof state._book.home === "string" && state._book.home) || `/library/${encodeURIComponent(slug)}/`);
 /* A short story is typed as a book (src/_data/stories.js); what the
    page calls it is the one difference. */
 const isStory = () => !!(state._book && state._book.kind === "story");
@@ -663,7 +680,7 @@ const isSpeech = () => !!(state._book && state._book.kind === "speech");
    short play, typed as a story is, its runs a book's. */
 const isPlay = () => !!(state._book && state._book.kind === "play");
 /* What a text typed as a book is called on this page. */
-const bookNoun = () => (isStory() ? "story" : isSpeech() ? "speech" : isPlay() ? "play" : isSong() ? "song" : isRhyme() ? rhymeNames().noun : shortKind() ? SHORT_NOUN[shortKind()] : "book");
+const bookNoun = () => (isStory() ? "story" : isSpeech() ? "speech" : isPlay() ? "play" : isSong() ? "song" : isEb() ? "article" : isRhyme() ? rhymeNames().noun : shortKind() ? SHORT_NOUN[shortKind()] : "book");
 
 const stage = $("#tt-stage");
 const inputEl = $("#tt-input");
@@ -955,6 +972,23 @@ function onEngineTick({ wpm, accuracy, ms }) {
     if (engine.duration - ms <= warnAt * 1000) { warned = true; playTimeWarning(); }
   }
 }
+/* Encyclopedia on the mode bar (?mode=encyclopedia; release 264): the
+   opening paragraph of an article of the 1911 encyclopedia drawn at
+   random, as a dictionary test draws an entry. The address becomes the
+   article's own opening paragraph (?book=eb:<id>&ch=0&p=p0), so Restart,
+   a reload and a shared link type the same one. */
+if (params.get("mode") === "encyclopedia" && !params.get("book")) {
+  try {
+    const id = await (await loadEb()).randomArticleId();
+    if (id) {
+      params.delete("mode");
+      params.set("book", `eb:${id}`);
+      params.set("ch", "0");
+      params.set("p", "p0");
+      try { history.replaceState(history.state, "", `${location.pathname}?${params}${location.hash}`); } catch {}
+    }
+  } catch {}
+}
 const bookSlug = params.get("book") || null;
 const bookCh = params.get("ch") != null ? parseInt(params.get("ch"), 10) : null;
 const bookParaId = params.get("p") || null;
@@ -1190,7 +1224,7 @@ state._wikiIntro = isWikiBookSlug(state.bookSlug) && params.get("intro") === "1"
    page (Type on the Wikipedia page, Continue typing in the reader):
    typed from where typing stopped in it, to
    the character, found once its text is here (continueBook). */
-state._continue = (isWikiBookSlug(state.bookSlug) || isSongBookSlug(state.bookSlug) || rhymeKindOf(state.bookSlug) || isShortBookSlug(state.bookSlug) || isCustomBook(state.bookSlug)) && state.bookCh == null && state.bookPage == null && !state.bookParaId;
+state._continue = (isWikiBookSlug(state.bookSlug) || isSongBookSlug(state.bookSlug) || isEbBookSlug(state.bookSlug) || rhymeKindOf(state.bookSlug) || isShortBookSlug(state.bookSlug) || isCustomBook(state.bookSlug)) && state.bookCh == null && state.bookPage == null && !state.bookParaId;
 if (state._continue) { state.bookCh = 0; state.bookPage = 0; }
 
 // "Corpus" modes have an attribution card above the typing surface
@@ -2539,6 +2573,25 @@ async function buildText() {
         }
         state._song = song;
         state._book = { title: song.title, author: m.songByline(song), chapters: song.chapters.map((c) => ({ title: c.title, paragraphs: c.paragraphs })) };
+      } else if (isEb()) {
+        /* An article of the 1911 encyclopedia: its sections as the
+           chapters (eb1911/data.js). A sign no key types, a Greek word
+           say, is passed over while typing, as in a Wikipedia article. */
+        const id = state.bookSlug.slice(3);
+        const m = await loadEb();
+        let art;
+        try { art = await m.loadArticle(id); } catch {
+          state._bookMissing = true;
+          return "This article did not load. Check your connection and reload the page.";
+        }
+        if (!art) {
+          state._bookMissing = true;
+          return "There is no article at this address. Choose one from the 1911 encyclopedia.";
+        }
+        state._eb = art;
+        state._book = { title: art.title, author: m.ebByline(art), chapters: art.chapters };
+        const { typeableChar } = await import("../wikipedia/clean.js");
+        state._keyless = (ch) => !typeableChar(ch);
       } else if (shortKind()) {
         /* A self-talk line or a fact: one paragraph, as a book of one
            chapter. */
@@ -4066,7 +4119,7 @@ function handleFinish(result) {
          file on one person's device, which tells the analytics nothing
          and is not ours to send. Report the kind instead. */
       emit("bookCompletion", {
-        book: isCustomBook(state.bookSlug) ? "custom" : isWiki() ? "wikipedia" : isSong() ? "song" : isRhyme() ? rhymeKind() : shortKind() || publicParam(state.bookSlug),
+        book: isCustomBook(state.bookSlug) ? "custom" : isWiki() ? "wikipedia" : isSong() ? "song" : isEb() ? "encyclopedia" : isRhyme() ? rhymeKind() : shortKind() || publicParam(state.bookSlug),
         event: completed ? "finished" : "started",
       });
     }
@@ -4335,6 +4388,8 @@ function handleFinish(result) {
   /* A song's run is its own mode too ("song"; notes/songs.md), counted
      like a Wikipedia article's. */
   if (isSong()) result.mode = "song";
+  /* An encyclopedia article's ("encyclopedia"; release 264). */
+  if (isEb()) result.mode = "encyclopedia";
   /* A self-talk line's or a fact's too ("selftalk", "fact"). */
   if (shortKind()) result.mode = shortKind();
   /* A rhyme's and a tongue twister's likewise ("rhyme", "twister"). */
@@ -4576,7 +4631,7 @@ function autoAdvanceKey() {
      opened by chapter is book mode internally, but "Auto-advance for
      this book" is the library's switch and turning it on for an
      imported PDF would turn it on for Moby-Dick too. */
-  if (state.bookSlug) return isCustomBook(state.bookSlug) ? "custom" : isWiki() ? "wikipedia" : isSong() ? "song" : isRhyme() ? rhymeKind() : shortKind() || "book";
+  if (state.bookSlug) return isCustomBook(state.bookSlug) ? "custom" : isWiki() ? "wikipedia" : isSong() ? "song" : isEb() ? "encyclopedia" : isRhyme() ? rhymeKind() : shortKind() || "book";
   if (state.lessonId != null) return "lesson";
   if (state.drillId) return "drill";
   if (state.mode === "custom") {
@@ -4632,7 +4687,7 @@ function setAutoAdvance(on) {
 const AUTO_ADVANCE_LABELS = {
   time: "time tests", words: "word tests", quote: "quotes", dialogue: "dialogue passages", dictionary: "dictionary entries", adaptive: "adaptive runs", letters: "letter practice",
   custom: "this text", book: "this book", lesson: "lessons", drill: "drills",
-  challenge: "challenges", idiom: "idioms", poem: "poems", parable: "parables", wikipedia: "Wikipedia articles", song: "songs", rhyme: "rhymes", twister: "tongue twisters", selftalk: "self-talk lines", fact: "facts",
+  challenge: "challenges", idiom: "idioms", poem: "poems", parable: "parables", wikipedia: "Wikipedia articles", song: "songs", encyclopedia: "encyclopedia articles", rhyme: "rhymes", twister: "tongue twisters", selftalk: "self-talk lines", fact: "facts",
 };
 function syncAutoAdvanceButton() {
   const btn = document.getElementById("tt-autoadvance");
@@ -5008,6 +5063,7 @@ function renderBackLink() {
   else if (from === "dictionary") { place = "the dictionary"; href = "/library/dictionary/" + (/^[a-z0-9-]{1,80}$/.test(params.get("wid") || "") ? "#" + params.get("wid") : ""); }
   else if (state.bookSlug && state._bookMissing && isWiki()) { place = "Wikipedia"; href = "/wikipedia/"; }
   else if (state.bookSlug && state._bookMissing && isSong()) { place = "songs"; href = "/songs/"; }
+  else if (state.bookSlug && state._bookMissing && isEb()) { place = "the 1911 encyclopedia"; href = "/library/encyclopedia/"; }
   else if (state.bookSlug && state._bookMissing && shortKind()) { [place, href] = SHORT_LIST[shortKind()]; }
   else if (state.bookSlug && state._bookMissing && isRhyme()) { place = rhymeNames().nouns; href = rhymeNames().list; }
   else if (state.bookSlug && state._bookMissing) { place = "the library"; href = "/library/"; }
@@ -5015,6 +5071,7 @@ function renderBackLink() {
     if (isCustomBook(state.bookSlug)) { place = "your texts"; href = customChapterListUrl(); }
     else if (isWiki()) { place = "the article"; href = wikiReadUrl(); }
     else if (isSong()) { place = "the song"; href = songReadUrl(); }
+    else if (isEb()) { place = "the article"; href = ebReadUrl(); }
     else if (shortKind()) { place = `the ${SHORT_NOUN[shortKind()]}`; href = shortReadUrl(); }
     else if (isRhyme()) { place = `the ${rhymeNames().noun}`; href = rhymeReadUrl(); }
     /* The book by name once it is known, so the page says which book
@@ -5752,6 +5809,14 @@ function sourceCreditLines() {
     const sg = state._song;
     out.push(line(`From ${workLinkHtml(linksNow(), `<cite class="work">${htmlEscape(sg.source)}</cite>`, sg.source, sg.writer || "", `song:${sg.id}`)} (${htmlEscape(sg.printed || "")}), <a href="${htmlEscape(sg.sourceUrl)}" rel="noopener">Project Gutenberg</a>. ${htmlEscape(sg.rights || "")}`));
   }
+  /* An encyclopedia article's printing and transcription (release 264;
+     notes/eb1911.md): the 1911 encyclopedia, its volume and page, the
+     contributor Wikisource credits, and that it is a reference of 1911. */
+  if (isEb() && state._eb) {
+    const a = state._eb;
+    const src = `https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/${encodeURIComponent(String(a.title).replace(/ /g, "_"))}`;
+    out.push(line(`From <cite class="work">Encyclopædia Britannica</cite>, eleventh edition (1911)${a.volume ? `, volume ${a.volume}${a.page ? `, page ${a.page}` : ""}` : ""}${a.by ? `, by ${htmlEscape(a.by)}` : ""}, as printed, from the transcription on <a href="${htmlEscape(src)}" rel="noopener">Wikisource</a>. In the public domain. A reference work of 1911: later knowledge has overtaken it in places.`));
+  }
   /* A self-talk line's book and printing, and a fact's source (notes/
      self-talk.md, notes/facts.md), out of the way of the words. */
   if (shortKind() === "selftalk" && state._short) {
@@ -6112,12 +6177,13 @@ function renderResults(r) {
       row.push(wrap(ICONS.next, "Continue", { tag: "a", attrs: `id="tt-next-page" href="${stoppedShort ? hereBookUrl() : nextBookUrl()}"` }, stoppedShort ? "Go on from where you stopped." : inPage ? "Go on to the next part of this page." : "Go on to the next page of this article.", true));
       row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, parts ? "Type this part again from the start." : "Type this page again from the start."));
     } else {
-    row.push(wrap(ICONS.next, "Continue", { tag: "a", attrs: `id="tt-next-page" href="${stoppedShort ? hereBookUrl() : nextBookUrl()}"` }, stoppedShort ? "Go on from where you stopped." : paraMode ? `Go on to the next ${isSong() || isRhyme() ? "verse" : "paragraph"} in this ${isWiki() ? "page" : isStory() || isSpeech() || isPlay() || isSong() || isRhyme() ? whole : "chapter"}.` : `Go on to the next page in this ${whole}.`, true));
+    row.push(wrap(ICONS.next, "Continue", { tag: "a", attrs: `id="tt-next-page" href="${stoppedShort ? hereBookUrl() : nextBookUrl()}"` }, stoppedShort ? "Go on from where you stopped." : paraMode ? `Go on to the next ${isSong() || isRhyme() ? "verse" : "paragraph"} in this ${isWiki() ? "page" : isEb() ? (state._book && state._book.chapters.length > 1 ? "section" : whole) : isStory() || isSpeech() || isPlay() || isSong() || isRhyme() ? whole : "chapter"}.` : `Go on to the next page in this ${whole}.`, true));
     row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, paraMode ? "Type this paragraph again from the start." : "Type this page again from the start."));
     }
     if (isStory() || isSpeech() || isPlay()) more.push(moreBtn(`Back to the ${whole}`, { attrs: `href="${bookHome(state.bookSlug)}"` }, `Return to the ${whole}'s page.`));
     else if (isWiki()) more.push(moreBtn("Back to the article", { attrs: `href="${bookHome(state.bookSlug)}"` }, "Return to the article in the reader."));
     else if (isSong()) more.push(moreBtn("Back to the song", { attrs: `href="${bookHome(state.bookSlug)}"` }, "Return to the song in the reader."));
+    else if (isEb()) more.push(moreBtn("Back to the article", { attrs: `href="${bookHome(state.bookSlug)}"` }, "Return to the article in the reader."));
     else if (shortKind()) more.push(moreBtn(`Back to the ${SHORT_NOUN[shortKind()]}`, { attrs: `href="${bookHome(state.bookSlug)}"` }, `Return to the ${SHORT_NOUN[shortKind()]} in the reader.`));
     else if (isRhyme()) more.push(moreBtn(`Back to the ${rhymeNames().noun}`, { attrs: `href="${bookHome(state.bookSlug)}"` }, `Return to the ${rhymeNames().noun} in the reader.`));
     else more.push(moreBtn("Back to chapter list", { attrs: `href="${isCustomBook(state.bookSlug) ? customChapterListUrl() : bookHome(state.bookSlug)}"` }, isCustomBook(state.bookSlug) ? "Return to this text's chapter list." : "Return to the book's chapter index."));
@@ -6858,7 +6924,7 @@ function setupLinePlain(r) {
   else if (state._hourText) what = HOUR_LABEL;
   else if (state.lessonId != null) what = `Lesson ${lessonNumber()}`;
   else if (state.drillId) what = "Drill";
-  else if (state.bookSlug) what = isCustomBook(state.bookSlug) ? "Your text" : isWiki() ? "Wikipedia" : isSpeech() ? "Speech" : isPlay() ? "Play" : isSong() ? "Song" : isRhyme() ? rhymeNames().Noun : shortKind() === "selftalk" ? "Self-talk" : shortKind() === "fact" ? "Fact" : "Book";
+  else if (state.bookSlug) what = isCustomBook(state.bookSlug) ? "Your text" : isWiki() ? "Wikipedia" : isSpeech() ? "Speech" : isPlay() ? "Play" : isSong() ? "Song" : isEb() ? "Encyclopedia" : isRhyme() ? rhymeNames().Noun : shortKind() === "selftalk" ? "Self-talk" : shortKind() === "fact" ? "Fact" : "Book";
   else if (state.mode === "zen") what = `Zen · ${listName(state.language)}`;
   else if (state.mode === "adaptive") what = `Adaptive practice · ${listName(state.language)}`;
   else if (state.mode === "letters") what = `Letter practice · ${listName(lettersListId())}`;
@@ -7168,7 +7234,7 @@ function layoutInputOptions() {
    its arrow. Mirrored keys: a key of the letter rows or the number row
    types what the key across from it types, on the layout in use. */
 function runAutoSkip(ids) {
-  const keyless = isWiki() && state._keyless ? state._keyless : null;
+  const keyless = (isWiki() || isEb()) && state._keyless ? state._keyless : null;
   if (!(ids || []).includes("noSpace")) return keyless;
   return keyless ? (ch) => ch === " " || keyless(ch) : (ch) => ch === " ";
 }
@@ -8890,7 +8956,7 @@ async function boot() {
          run (see handleFinish). */
       /* A Wikipedia article is reported as "wikipedia" and never by its
          id or name: analytics never say what a person reads. */
-      bookSlug: state.bookSlug ? (isCustomBook(state.bookSlug) ? "custom" : isWiki() ? "wikipedia" : isSong() ? "song" : isRhyme() ? rhymeKind() : shortKind() || publicParam(state.bookSlug)) : null,
+      bookSlug: state.bookSlug ? (isCustomBook(state.bookSlug) ? "custom" : isWiki() ? "wikipedia" : isSong() ? "song" : isEb() ? "encyclopedia" : isRhyme() ? rhymeKind() : shortKind() || publicParam(state.bookSlug)) : null,
     });
     syncReadButton();
   } catch (err) {
@@ -9363,6 +9429,7 @@ async function openRead() {
       if (isWiki()) ctx.readAs = { kind: "wiki", id: state.bookSlug.slice(5) };
       /* A song's place is the song's ("song:<id>"), as in the reader. */
       if (isSong()) ctx.readAs = { kind: "song", id: state.bookSlug.slice(5) };
+      if (isEb()) ctx.readAs = { kind: "eb", id: state.bookSlug.slice(3) };
       if (shortKind()) ctx.readAs = { kind: shortKind(), id: state.bookSlug.slice(shortKind().length + 1) };
       /* A rhyme's and a tongue twister's, theirs ("rhyme:<id>", "twister:<id>"). */
       if (isRhyme()) ctx.readAs = { kind: rhymeKind(), id: state.bookSlug.slice(rhymeKind().length + 1) };

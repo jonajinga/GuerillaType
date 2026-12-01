@@ -6,7 +6,7 @@ export const MODE_NAMES = {
   time: "Time", words: "Words", quote: "Quote", zen: "Zen", adaptive: "Adaptive", letters: "Letters",
   lesson: "Lesson", drill: "Drill", challenge: "Challenge", book: "Book", custom: "Your text",
   idiom: "Idiom", poem: "Poem", parable: "Parable", tape: "Tape", "tape-zen": "Tape zen",
-  wikipedia: "Wikipedia", speech: "Speech", song: "Song",
+  wikipedia: "Wikipedia", speech: "Speech", song: "Song", encyclopedia: "Encyclopedia",
   selftalk: "Self-talk", fact: "Fact",
   rhyme: "Rhyme", twister: "Tongue twister",
   /* The modes on /modes/ (release 114 on). */

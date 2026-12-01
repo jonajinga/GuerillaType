@@ -73,6 +73,7 @@ cta:
 {% include "partials/guide/facts.md" %}
 {% include "partials/guide/rhymes-and-tongue-twisters.md" %}
 {% include "partials/guide/wikipedia.md" %}
+{% include "partials/guide/encyclopedia.md" %}
 {% include "partials/guide/quotes-idioms-parables-and-poems.md" %}
 {% include "partials/guide/reading.md" %}
 {% include "partials/guide/tags-presets-and-favorites.md" %}

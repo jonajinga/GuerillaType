@@ -28,7 +28,7 @@
 
 import { getActive, updateActive, markReset } from "../profiles.js";
 
-export const READ_KINDS = ["quote", "idiom", "parable", "poem", "book", "wiki", "song", "rhyme", "twister", "selftalk", "fact"];
+export const READ_KINDS = ["quote", "idiom", "parable", "poem", "book", "wiki", "song", "rhyme", "twister", "selftalk", "fact", "eb"];
 
 /* Kinds read by chapter, whose place carries its chapter and the
    structure it was saved for: a library book, and a Wikipedia article
@@ -37,8 +37,10 @@ export const READ_KINDS = ["quote", "idiom", "parable", "poem", "book", "wiki", 
    song ("song", keyed by its id, songs/data.js), read as a book of one
    chapter or a few parts; a rhyme and a tongue twister ("rhyme",
    "twister", rhymes/data.js), read as songs are; and a self-talk line or
-   a fact ("selftalk", "fact", shorts/data.js), a book of one paragraph. */
-const CHAPTERED = new Set(["book", "wiki", "song", "rhyme", "twister", "selftalk", "fact"]);
+   a fact ("selftalk", "fact", shorts/data.js), a book of one paragraph;
+   and an article of the 1911 encyclopedia ("eb", keyed by its id,
+   eb1911/data.js), its sections the chapters (release 264). */
+const CHAPTERED = new Set(["book", "wiki", "song", "rhyme", "twister", "selftalk", "fact", "eb"]);
 
 export const readKey = (kind, id) => `${kind}:${id}`;
 

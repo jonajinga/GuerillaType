@@ -154,6 +154,7 @@
     "dialogue": "node scripts/check-dialogue.mjs",
     "dictionary": "node scripts/check-dictionary.mjs",
     "dictionary-page": "node scripts/check-dictionary-page.mjs",
+    "encyclopedia": "node scripts/check-encyclopedia.mjs",
     "quiet-header": "node scripts/check-quiet-header.mjs",
     "qualifying-runs": "node scripts/check-qualifying-runs.mjs",
     "time-skill-boards": "node scripts/check-time-skill-boards.mjs",

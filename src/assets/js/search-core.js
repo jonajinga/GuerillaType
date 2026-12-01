@@ -48,7 +48,7 @@ export function quoteRows(data) {
   const rows = (data && Array.isArray(data.rows)) ? data.rows : [];
   return rows.filter((r) => Array.isArray(r) && r[0] && r[1]).map((r) => ({ id: r[0], text: String(r[1]), author: (authors[r[2]] || [""])[0], source: r[3] || "" }));
 }
-export function* textEntries({ quotes, library, stories, speeches, idioms, parables, poetry, songs, rhymes = [], twisters = [], selftalk = [], facts = [], authors = [] }) {
+export function* textEntries({ quotes, library, stories, speeches, idioms, parables, poetry, songs, rhymes = [], twisters = [], selftalk = [], facts = [], authors = [], encyclopedia = [] }) {
   /* An author with an entry on /authors/ (/data/authors.json: [slug,
      name, what there is by them]), ahead of their works when the name
      is what was typed. */
@@ -92,6 +92,13 @@ export function* textEntries({ quotes, library, stories, speeches, idioms, parab
     kind: "Song", title: s.title, sub: by(s.writer, s.year), body: s.first || "", url: `/read/?song=${encodeURIComponent(s.id)}`,
     f: [[low(s.title), 1, true], [low(s.writer), 0.8, true], [low(s.first), 0.6, false]],
   });
+  /* An article of the 1911 encyclopedia (release 264) opens in the
+     reader too, found by its title (/data/eb1911/titles.json, the A to Z
+     list's rows: [id, title, ...]). */
+  for (const r of encyclopedia) if (Array.isArray(r) && r[0] && r[1]) yield ({
+    kind: "Encyclopedia article", title: r[1], sub: "The 1911 encyclopedia", url: `/read/?eb=${encodeURIComponent(r[0])}`,
+    f: [[low(r[1]), 1, true]], mult: 0.8,
+  });
   /* A self-talk line and a fact open in the reader too, found by their
      words (/data/self-talk.json, /data/facts.json). */
   for (const l of selftalk) yield ({
@@ -122,17 +129,17 @@ export function* textEntries({ quotes, library, stories, speeches, idioms, parab
 }
 
 /* The files search reads, in this order (readFiles below). */
-export const TEXT_URLS = ["/data/quotes-list.json", "/data/library.json", "/data/stories.json", "/data/speeches.json", "/data/idioms.json", "/data/parables.json", "/data/poetry.json", "/data/search-pages.json", "/data/songs.json", "/data/rhymes.json", "/data/twisters.json", "/data/self-talk.json", "/data/facts.json", "/data/authors.json"];
+export const TEXT_URLS = ["/data/quotes-list.json", "/data/library.json", "/data/stories.json", "/data/speeches.json", "/data/idioms.json", "/data/parables.json", "/data/poetry.json", "/data/search-pages.json", "/data/songs.json", "/data/rhymes.json", "/data/twisters.json", "/data/self-talk.json", "/data/facts.json", "/data/authors.json", "/data/eb1911/titles.json"];
 /* Fetched and read: the generated pages (/data/search-pages.json), which
    stay with the page, and the texts' sources for textEntries. A file
    that fails is an empty list. */
 export async function readFiles() {
   const data = await Promise.all(TEXT_URLS.map((u) => fetch(u).then((r) => (r.ok ? r.json() : [])).catch(() => [])));
-  const [quotes, library, stories, speeches, idioms, parables, poetry, generated, songs, rhymes, twisters, selftalk, facts, authors] = data;
+  const [quotes, library, stories, speeches, idioms, parables, poetry, generated, songs, rhymes, twisters, selftalk, facts, authors, encyclopedia] = data;
   const list = (v) => (Array.isArray(v) ? v : []);
   return {
     generated: list(generated),
-    sources: { quotes: quoteRows(quotes), library: list(library), stories: list(stories), speeches: list(speeches), idioms: list(idioms), parables: list(parables), poetry: list(poetry), songs: list(songs), rhymes: list(rhymes), twisters: list(twisters), selftalk: list(selftalk), facts: list(facts), authors: list(authors) },
+    sources: { quotes: quoteRows(quotes), library: list(library), stories: list(stories), speeches: list(speeches), idioms: list(idioms), parables: list(parables), poetry: list(poetry), songs: list(songs), rhymes: list(rhymes), twisters: list(twisters), selftalk: list(selftalk), facts: list(facts), authors: list(authors), encyclopedia: list(encyclopedia) },
   };
 }
 
@@ -239,7 +246,7 @@ const result = (e, score) => {
 
 /* The kinds, in the order the search page groups them, with the names
    of its group headings. */
-export const KINDS = [["Page", "Pages"], ["Author", "Authors"], ["Quote", "Quotes"], ["Book", "Books"], ["Story", "Stories"], ["Speech", "Speeches"], ["Poem", "Poems"], ["Song", "Songs"], ["Rhyme", "Rhymes"], ["Tongue twister", "Tongue twisters"], ["Self-talk", "Self-talk"], ["Fact", "Facts"], ["Fable", "Fables"], ["Idiom", "Idioms"]];
+export const KINDS = [["Page", "Pages"], ["Author", "Authors"], ["Quote", "Quotes"], ["Book", "Books"], ["Story", "Stories"], ["Speech", "Speeches"], ["Poem", "Poems"], ["Song", "Songs"], ["Encyclopedia article", "Encyclopedia articles"], ["Rhyme", "Rhymes"], ["Tongue twister", "Tongue twisters"], ["Self-talk", "Self-talk"], ["Fact", "Facts"], ["Fable", "Fables"], ["Idiom", "Idioms"]];
 
 /* One question to a texts' index, as the worker is asked it: { q, top }
    for the dialog, { q, per } for the search page, { q, kind, from } for

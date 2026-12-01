@@ -73,7 +73,7 @@ const enc = encodeURIComponent;
    known mode. The browser's copy of resultCardPath in lib/og/r-meta.js,
    kept here so this file loads no more of lib/og; check-share-sheet
    holds the two to the same answer for every mode. */
-const RESULT_MODES = new Set(["time", "words", "quote", "zen", "custom", "adaptive", "letters", "lesson", "drill", "challenge", "book", "poem", "idiom", "parable", "fable", "tape", "game", "wikipedia", "speech", "song", "selftalk", "fact", "rhyme", "twister"]);
+const RESULT_MODES = new Set(["time", "words", "quote", "zen", "custom", "adaptive", "letters", "lesson", "drill", "challenge", "book", "poem", "idiom", "parable", "fable", "tape", "game", "wikipedia", "speech", "song", "encyclopedia", "selftalk", "fact", "rhyme", "twister"]);
 export function resultImagePath(mode) {
   const m = String(mode || "");
   return RESULT_MODES.has(m) ? `/og/run/${m}.png` : "/og/run.png";

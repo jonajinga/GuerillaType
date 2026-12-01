@@ -115,6 +115,9 @@ export const PAGES = [
      fifty entries, as the page opens (it loads more only as a reader
      scrolls by hand). */
   { slug: "dictionary", url: "/library/dictionary/", builds: BOTH },
+  /* The 1911 encyclopedia, A to Z (release 264), on the dictionary's
+     pattern: its first screen of articles, as the page opens. */
+  { slug: "encyclopedia", url: "/library/encyclopedia/", builds: BOTH },
   { slug: "authors", url: "/authors/", builds: BOTH },
   /* An author's page (plans/apple-sitewide.md, phase 1): the name, the
      life, the note, the books as covers and each kind under a heading. */

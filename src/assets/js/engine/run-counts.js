@@ -22,7 +22,7 @@ export const MIN_SECONDS = 15;
 export const MIN_WORDS = 10;
 export const MIN_MS = MIN_SECONDS * 1000;
 export const MIN_CHARS = MIN_WORDS * 5;
-export const WHOLE_TEXT_MODES = new Set(["quote", "dialogue", "dictionary", "lesson", "book", "idiom", "poem", "parable", "wikipedia", "speech", "song", "fact", "rhyme", "twister", "proverb", "riddle", "numbers", "morse", "blank", "math"]);
+export const WHOLE_TEXT_MODES = new Set(["quote", "dialogue", "dictionary", "lesson", "book", "idiom", "poem", "parable", "wikipedia", "speech", "song", "encyclopedia", "fact", "rhyme", "twister", "proverb", "riddle", "numbers", "morse", "blank", "math"]);
 
 export function countsAsRun(run) {
   if (!run || typeof run !== "object") return false;

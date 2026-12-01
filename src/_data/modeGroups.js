@@ -16,6 +16,7 @@
 import endless from "./endless.js";
 import puzzleModes from "./puzzleModes.js";
 import { roman } from "../assets/js/sequences/sequences.js";
+import eb1911 from "./eb1911.js";
 
 const num = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");
 const href = (id) => `/practice/?mode=${id}`;
@@ -31,6 +32,8 @@ export default [
       row("riddle", "Riddles", "Read a riddle and type its answer.", "circle-help", { count: c.riddle, unit: "riddles" }),
       row("blank", "Fill in the blank", "A quote with one word missing.", "text-cursor-input", { count: c.blank, unit: "sentences" }),
       row("morse", "Morse code", "Read or hear the code, and type the letters.", "radio"),
+      /* The 1911 encyclopedia (release 264): an article drawn at random. */
+      row("encyclopedia", "Encyclopedia", "The opening paragraph of an article of 1911.", "book-open-text", { count: eb1911.total, unit: "articles" }),
     ],
   },
   {

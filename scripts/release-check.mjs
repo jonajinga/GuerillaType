@@ -324,7 +324,11 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
   "stats-a11y",
   /* The stats additions and the new measures (release 256): the card and
      Stats in both builds, as asked. */
-  "stats-additions"];
+  "stats-additions",
+  /* The 1911 encyclopedia (release 264): its page, the reader and the
+     typing of it are built in both, and the menu that leads to it
+     differs by build. */
+  "encyclopedia"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {
