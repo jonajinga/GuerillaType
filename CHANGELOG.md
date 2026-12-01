@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 271: Quotes from the library, batch 2 (2026-12-01)
+
+The owner, November 29, 2026: "be exhaustive and do not limit number of quotes from each book" (notes/quotes.md, Exhaustive). Batch 2 is the rest of the rule's 491 books.
+
+- The finder read batch 2, the other 241 books (`the-big-four` to `zuni-folktales`), and proposed 1,572 candidates from 222 of them; every one was read by the rules of November 8, as batch 1 was. 396 kept from 132 books, 13 of them cut to the sentences that stand alone. notes/quotes-batch-2.md records every line with its verdict and reason (the 8 demeaning lines counted, not listed); scripts/lib/quotes-batch-2.json is the kept list, and scripts/add-library-quotes.mjs --batch=2 wrote it in with new ids (no existing id changes), marked `batch: 2`. 5,816 quotes now.
+- Three books of the batch are translations their editions do not flag (*The Pearl*, *Vikram and the Vampire*, *Zuni Folktales*); they join *Pinocchio* in the finder's NO_CANDIDATES and give none.
+- The second pass batch 1 recommended, with Wikiquote's known lines for both batches' books as a finding aid, was not done: Wikiquote's API answered "too many requests" (HTTP 429) to the first request and to one retry half an hour later, so it stopped there (notes/quotes-batch-2.md).
+- Gates: check-quotes checks batch 2 as batch 1 (it already read every batch), and now also that the batches run from 1 with none missing, that each batch's quotes come from its own slice of books, and that each batch's review note keeps exactly its kept list.
+
 ## Release 269: More quotes from the library, batch 1, and a work first (2026-12-01)
 
 The owner, November 29 and December 1, 2026: "be exhaustive and do not limit number of quotes from each book" (TODO.md, "more quotes from the library"; notes/quotes.md, Exhaustive).

@@ -1,0 +1,1590 @@
+{
+ "note": "Batch 2 of the quotes from the library (December 1, 2026): every candidate scripts/find-quotes.mjs proposed for the batch was read against the rules of November 8, 2026; these are the ones kept, each with its reader link, some cut to the sentences that stand alone. The whole review, kept and dropped with reasons, is notes/quotes-batch-2.md. scripts/add-library-quotes.mjs writes them into the quotes.",
+ "batch": 2,
+ "kept": [
+  {
+   "link": "/read/?book=the-blacker-the-berry&ch=3&p=50",
+   "text": "We are all living in a totally white world, where all standards are the standards of the white man, and where almost invariably what the white man does is right, and what the black man does is wrong, unless it is precedented by something a white man has done."
+  },
+  {
+   "link": "/read/?book=the-blue-castle&ch=4&p=31",
+   "text": "Almost all the evil in the world has its origin in the fact that someone is afraid of something. It is a cold, slimy serpent coiling about you. It is horrible to live with fear; and it is of all things degrading."
+  },
+  {
+   "link": "/read/?book=the-blue-castle&ch=13&p=0",
+   "text": "Life cannot stop because tragedy enters it. Meals must be made ready though a son dies and porches must be repaired even if your only daughter is going out of her mind."
+  },
+  {
+   "link": "/read/?book=the-blue-castle&ch=20&p=1",
+   "text": "‘If you can sit in silence with a person for half an hour and yet be entirely comfortable, you and that person can be friends. If you cannot, friends you’ll never be and you need not waste time in trying.’"
+  },
+  {
+   "link": "/read/?book=the-book-of-jade&ch=0&p=4",
+   "text": "Surely all things are vain, and great thanksgiving\nIs due not; surely all things now are vain;\nAnd all my heart is fain\nOf something, something, far too great for living;\nNothing is very sad, nor wonderful,\nNor beautiful."
+  },
+  {
+   "link": "/read/?book=the-book-of-jade&ch=21&p=2",
+   "text": "Life is all vanity, a loathed sore,\nA scatter’d dust, a vain and soiled heap.—\nThou shalt have golden rest forevermore."
+  },
+  {
+   "link": "/read/?book=the-book-of-jade&ch=26&p=2",
+   "text": "Thou art that light that doth the stars illume,\nThou art the glimmer of the moon divine;\nAll these are but the garment that is thine;\nThou art the wonder and the glow, the bloom,\nThou art the lonely lamp in night’s great gloom,\nThou art the skyey light, the starry shine."
+  },
+  {
+   "link": "/read/?book=the-book-of-jade&ch=27&p=0",
+   "text": "The lady awoke before the cold gray dawn,\nAnd had no joy thereof;\n—What joy is mine of all the joy of love,\nWhen love is gone?"
+  },
+  {
+   "link": "/read/?book=the-book-of-jade&ch=28&p=0",
+   "text": "Remember, ye whom the skies delight,\nWhose faces flame with the falling sun,\nThat after sunset cometh the night,\nThat sorrow followeth all delight,\nWhen love, and lover, and lov’d are one."
+  },
+  {
+   "link": "/read/?book=the-brooklyn-murders&ch=22&p=57",
+   "text": "It is always wise to have the police on your side—when you can."
+  },
+  {
+   "link": "/read/?book=the-brooklyn-murders&ch=23&p=16",
+   "text": "Nothing that is worth while is easy to get. Our job is to do things that are difficult."
+  },
+  {
+   "link": "/read/?book=the-casebook-of-sherlock-holmes&ch=0&p=66",
+   "text": "Woman’s heart and mind are insoluble puzzles to the male. Murder might be condoned or explained, and yet some smaller offence might rankle."
+  },
+  {
+   "link": "/read/?book=the-casebook-of-sherlock-holmes&ch=1&p=4",
+   "text": "A confederate who foresees your conclusions and course of action is always dangerous, but one to whom each development comes as a perpetual surprise, and to whom the future is always a closed book, is indeed an ideal helpmate."
+  },
+  {
+   "link": "/read/?book=the-casebook-of-sherlock-holmes&ch=7&p=13",
+   "text": "Whoever saw a frisky dog in a gloomy family, or a sad dog in a happy one? Snarling people have snarling dogs, dangerous people have dangerous ones."
+  },
+  {
+   "link": "/read/?book=the-cheyne-mystery&ch=11&p=86",
+   "text": "There are those who tell us that in this world there are no trifles: that every event, however unimportant it may appear, is preordained and weighty as every other."
+  },
+  {
+   "link": "/read/?book=the-chink-in-the-armour&ch=15&p=0",
+   "text": "There is something very bewildering and distressing in the sudden disappearance or even the absence of a human being to whose affectionate and constant presence one has become accustomed."
+  },
+  {
+   "link": "/read/?book=the-chink-in-the-armour&ch=18&p=62",
+   "text": "There are certain scenes, certain human groupings of individuals, which remain fixed forever against the screen of memory."
+  },
+  {
+   "link": "/read/?book=the-circular-staircase&ch=29&p=25",
+   "text": "There is an air of finality about a grave: one watches the earth thrown in, with the feeling that this is the end. Whatever has gone before, whatever is to come in eternity, that particular temple of the soul has been given back to the elements from which it came."
+  },
+  {
+   "link": "/read/?book=the-claverings&ch=3&p=49",
+   "text": "Never lose a day. In losing a day now, you don’t lose what you might earn now in a day, but what you might be earning when you’re at your best. A young man should always remember that."
+  },
+  {
+   "link": "/read/?book=the-claverings&ch=4&p=14",
+   "text": "Where is the man or woman who has not a special face for sorrow before company? The man or woman who has no such face, would at once be accused of heartless impropriety."
+  },
+  {
+   "link": "/read/?book=the-claverings&ch=7&p=78",
+   "text": "We are driven to work because work never palls on us, whereas pleasure always does. What a wonderful scheme it is when one looks at it all."
+  },
+  {
+   "link": "/read/?book=the-claverings&ch=7&p=78",
+   "text": "No man can follow pleasure long continually. When a man strives to do so, he turns his pleasure at once into business, and works at that."
+  },
+  {
+   "link": "/read/?book=the-claverings&ch=13&p=14",
+   "text": "To be rich is not to have one or ten thousand a year, but to be able to get out of that one or ten thousand all that every pound, and every shilling, and every penny will give you."
+  },
+  {
+   "link": "/read/?book=the-claverings&ch=14&p=17",
+   "text": "There are men who fib with so bad a grace and with so little tact that they might as well not fib at all. They not only never arrive at success, but never even venture to expect it."
+  },
+  {
+   "link": "/read/?book=the-claverings&ch=17&p=73",
+   "text": "Love is very pretty at seventeen, when the imagination is telling a parcel of lies, and when life is one dream."
+  },
+  {
+   "link": "/read/?book=the-claverings&ch=21&p=94",
+   "text": "No man has a right to be peculiar. Every man is bound to accept such usage as is customary in the world."
+  },
+  {
+   "link": "/read/?book=the-claverings&ch=24&p=3",
+   "text": "The man who tells himself that he is brave, will struggle much before he flies; but the man who never does so tell himself, will find flying easy unless his heart be of nature very high."
+  },
+  {
+   "link": "/read/?book=the-claverings&ch=24&p=11",
+   "text": "No man ceases to love without a cause. No man need cease to love without a cause."
+  },
+  {
+   "link": "/read/?book=the-claverings&ch=27&p=61",
+   "text": "A man, you say, delicate reader, a true man can love but one woman—but one at a time."
+  },
+  {
+   "link": "/read/?book=the-claverings&ch=29&p=19",
+   "text": "Principals are never the best for this kind of work. When a man has to pay the money himself he can never make so good a bargain as another can make for him. That stands to reason."
+  },
+  {
+   "link": "/read/?book=the-claverings&ch=30&p=29",
+   "text": "How is it that man doubts between vice and virtue, between honour and dishonour, between heaven and hell?"
+  },
+  {
+   "link": "/read/?book=the-claverings&ch=30&p=53",
+   "text": "No man should ever be in a position in which he cannot defend himself. No man, at any rate, should admit himself to be so placed."
+  },
+  {
+   "link": "/read/?book=the-claverings&ch=31&p=74",
+   "text": "It is necessary to get a lot of men together, for the show of the thing—otherwise the world will not believe. That is the meaning of committees. But the real work must always be done by one or two men."
+  },
+  {
+   "link": "/read/?book=the-claverings&ch=36&p=35",
+   "text": "Truth is always better than a lie;—so at least people say, though they sometimes act differently; but silence may be better than either."
+  },
+  {
+   "link": "/read/?book=the-claverings&ch=36&p=53",
+   "text": "Men are not always fond of perfection. The angels may be too angelic for this world."
+  },
+  {
+   "link": "/read/?book=the-claverings&ch=39&p=94",
+   "text": "Sorrow should not be killed too quickly. I always think that those who are impervious to grief must be impervious also to happiness."
+  },
+  {
+   "link": "/read/?book=the-claverings&ch=41&p=11",
+   "text": "The word that is written is a thing capable of permanent life, and lives frequently to the confusion of its parent. A man should make his confessions always by word of mouth if it be possible."
+  },
+  {
+   "link": "/read/?book=the-claverings&ch=44&p=4",
+   "text": "Given the absolute faculty of reading, the task of going through the pages of a book must be, of all tasks, the most certainly within the grasp of the man or woman who attempts it! Alas, no;—if the habit be not there, of all tasks it is the most difficult."
+  },
+  {
+   "link": "/read/?book=the-claverings&ch=45&p=88",
+   "text": "There are services for which one is ready to give almost any amount of money payment—if only one can be sure that that money payment will be taken as sufficient recompence for the service in question."
+  },
+  {
+   "link": "/read/?book=the-cloven-foot&ch=8&p=62",
+   "text": "There is a subtle power in the love which keeps silence mightier than all love’s eloquence. A hand that trembles when it touches another, one swift look from loving eyes, a sigh, a tone, will tell more than an oration."
+  },
+  {
+   "link": "/read/?book=the-cloven-foot&ch=18&p=4",
+   "text": "What is there to hope for in a parish where there are only two eligible bachelors, one of the two as ugly as sin, and the other an incorrigible flirt, a man who seems always on the brink of proposing, yet never proposes?"
+  },
+  {
+   "link": "/read/?book=the-cloven-foot&ch=18&p=52",
+   "text": "There are some truths difficult of utterance; and it is not easy to all men to lie."
+  },
+  {
+   "link": "/read/?book=the-cloven-foot&ch=21&p=29",
+   "text": "A man who doesn’t believe that good deeds come from the hearts of men—a man who looks for an unworthy motive behind every generous action—such a man as that will never be a great poet."
+  },
+  {
+   "link": "/read/?book=the-cloven-foot&ch=27&p=2",
+   "text": "There are men and women whose animosity is not to be appeased by kindness—who will take all they can get from a man, and go on detesting him cordially to the end."
+  },
+  {
+   "link": "/read/?book=the-clue-of-the-new-pin&ch=10&p=0",
+   "text": "Human nature being what it is, trouble and misery have a larger sale value to newspapers, than have comfort and happiness."
+  },
+  {
+   "link": "/read/?book=the-columbiad&ch=2&p=41",
+   "text": "Who can behold his all delighting soul\nGive life and joy, and heaven and earth control,\nBid death and darkness from his presence move,\nWho can behold and not adore and love?"
+  },
+  {
+   "link": "/read/?book=the-coming-of-bill&ch=0&p=144",
+   "text": "It is the crying evil of the day, men’s selfish absorption in the present, their utter lack of a sense of duty with regard to the future."
+  },
+  {
+   "link": "/read/?book=the-coming-of-bill&ch=1&p=10",
+   "text": "It is a hard world for a conscientious young man of twenty-seven."
+  },
+  {
+   "link": "/read/?book=the-coming-of-bill&ch=2&p=14",
+   "text": "A man, living alone, without money troubles to worry him, sinks inevitably into a routine. Fatted ease is good for no one. It sucks the soul out of a man."
+  },
+  {
+   "link": "/read/?book=the-coming-of-bill&ch=12&p=87",
+   "text": "Life with all its troubles and its explanations and its burdening sense of failure must be faced."
+  },
+  {
+   "link": "/read/?book=the-coming-of-bill&ch=13&p=134",
+   "text": "It is always unpleasant to be the person to whom things have to be explained."
+  },
+  {
+   "link": "/read/?book=the-coming-of-bill&ch=18&p=0",
+   "text": "There are some men whose mission in life it appears to be to go about the world creating crises in the lives of other people."
+  },
+  {
+   "link": "/read/?book=the-coming-of-bill&ch=26&p=41",
+   "text": "Great is the magic of love that can restore a man in an instant of time from being an obsequious wreck to a thing of fire and resolution."
+  },
+  {
+   "link": "/read/?book=the-conscious-lovers&ch=2&p=41",
+   "text": "To hope for perfect happiness is vain,\nAnd love has ever its allays of pain."
+  },
+  {
+   "link": "/read/?book=the-conscious-lovers&ch=2&p=148",
+   "text": "If pleasure be worth purchasing, how great a pleasure is it to him, who has a true taste of life, to ease an aching heart; to see the human countenance lighted up into smiles of joy, on the receipt of a bit of ore which is superfluous and otherwise useless in a man’s own pocket?"
+  },
+  {
+   "link": "/read/?book=the-conscious-lovers&ch=3&p=152",
+   "text": "Truth is too simple, of all art bereaved:\nSince the world will—why let it be deceived."
+  },
+  {
+   "link": "/read/?book=the-cords-of-vanity&ch=46&p=9",
+   "text": "The main purpose of writing any book, I take it, is to be read; and people simply will not read a book when they suspect it of being carefully written."
+  },
+  {
+   "link": "/read/?book=the-cords-of-vanity&ch=46&p=10",
+   "text": "Since time was young, a generally incompetent humanity has been willing to pardon anything rather than the maddening spectacle of labour competently done. And they are perfectly right; it is abominable how such weak-minded persons occasionally thrust themselves into a world quite obviously designed for persons who have not any minds at all."
+  },
+  {
+   "link": "/read/?book=the-cords-of-vanity&ch=59&p=4",
+   "text": "Take my advice, and always marry a woman who is abundantly furnished with attractive and visitable relations, for this precaution is the true secret of every happy marriage."
+  },
+  {
+   "link": "/read/?book=the-council-of-justice&ch=0&p=4",
+   "text": "There are crimes for which there is no adequate punishment, and offences that the machinery of the written law cannot efface."
+  },
+  {
+   "link": "/read/?book=the-country-wife&ch=1&p=14",
+   "text": "Doctor, there are quacks in love as well as physic, who get but the fewer and worse patients for their boasting; a good name is seldom got by giving it one’s self; and women, no more than honour, are compassed by bragging."
+  },
+  {
+   "link": "/read/?book=the-country-wife&ch=1&p=96",
+   "text": "Wine gives you joy; love, grief and tortures, besides surgeons. Wine makes us witty; love, only sots. Wine makes us sleep; love breaks it."
+  },
+  {
+   "link": "/read/?book=the-country-wife&ch=2&p=116",
+   "text": "Marriage is rather a sign of interest than love; and he that marries a fortune covets a mistress, not loves her. But if you take marriage for a sign of love, take it from me immediately."
+  },
+  {
+   "link": "/read/?book=the-country-wife&ch=7&p=9",
+   "text": "For your bigots in honour are just like those in religion; they fear the eye of the world more than the eye of Heaven; and think there is no virtue, but railing at vice, and no sin, but giving scandal."
+  },
+  {
+   "link": "/read/?book=the-dead-secret&ch=10&p=6",
+   "text": "The power of wealth may do much with impunity, but it is not privileged to offer any practical contradictions to a man’s good opinion of himself."
+  },
+  {
+   "link": "/read/?book=the-dead-secret&ch=12&p=133",
+   "text": "The worst injury I have done is injury to myself; the worst death I have to fear is the death that releases a worn-out spirit and cures a broken heart."
+  },
+  {
+   "link": "/read/?book=the-dead-secret&ch=15&p=31",
+   "text": "There is only one kind of speaker who is quite certain never to break down under any stress of circumstances—the man whose capability of talking does not include any dangerous underlying capacity for knowing what he means."
+  },
+  {
+   "link": "/read/?book=the-dead-secret&ch=27&p=2",
+   "text": "Time may claim many victories, but not the victory over grief. The great consolation for the loss of the dead who are gone is to be found in the great necessity of thinking of the living who remain."
+  },
+  {
+   "link": "/read/?book=the-elusive-pimpernel&ch=13&p=17",
+   "text": "Is not a woman who loves—be it husband or child—the most truly selfish, the most cruelly callous creature in the world, there, where the safety and the well-being of the loved one is in direct conflict with the safety and well-being of others."
+  },
+  {
+   "link": "/read/?book=the-enchanted-april&ch=10&p=77",
+   "text": "The great thing is to have lots of love about."
+  },
+  {
+   "link": "/read/?book=the-enchanted-castle&ch=5&p=130",
+   "text": "There are some days like that, you know, when everything goes well from the very beginning; all the things you want are in their places, nobody misunderstands you, and all that you do turns out admirably."
+  },
+  {
+   "link": "/read/?book=the-enchanted-castle&ch=8&p=0",
+   "text": "There is a curtain, thin as gossamer, clear as glass, strong as iron, that hangs forever between the world of magic and the world that seems to us to be real."
+  },
+  {
+   "link": "/read/?book=the-enchanted-castle&ch=11&p=74",
+   "text": "Everything changes or, rather, everything is revealed. There are no more secrets. The plan of the world seems plain, like an easy sum that one writes in big figures on a child’s slate."
+  },
+  {
+   "link": "/read/?book=the-enchanted-castle&ch=11&p=75",
+   "text": "Time is not; into this instant is crowded all that one has ever done or dreamed of doing. It is a moment and it is eternity. It is the centre of the universe and it is the universe itself. The eternal light rests on and illuminates the eternal heart of things."
+  },
+  {
+   "link": "/read/?book=the-enormous-room&ch=6&p=75",
+   "text": "There are some specimens of humanity in whose presence one instantly and instinctively feels a profound revulsion, a revulsion which—perhaps because it is profound—cannot be analysed."
+  },
+  {
+   "link": "/read/?book=the-eustace-diamonds&ch=0&p=42",
+   "text": "As man is never strong enough to take unmixed delight in good, so may we presume also that he cannot be quite so weak as to find perfect satisfaction in evil."
+  },
+  {
+   "link": "/read/?book=the-eustace-diamonds&ch=1&p=12",
+   "text": "There are people who can be wise within a certain margin, but beyond that commit great imprudences."
+  },
+  {
+   "link": "/read/?book=the-eustace-diamonds&ch=2&p=50",
+   "text": "It is a great nuisance, a loss that maims the whole life—a misfortune to be much regretted. But because a leg is gone, everything is not gone. A man with a wooden leg may stump about through much action, and may enjoy the keenest pleasures of humanity."
+  },
+  {
+   "link": "/read/?book=the-eustace-diamonds&ch=3&p=18",
+   "text": "To be in love, as an absolute, well-marked, acknowledged fact, is the condition of a woman more frequently and more readily than of a man. Such is not the common theory on the matter, as it is the man’s business to speak, and the woman’s business to be reticent."
+  },
+  {
+   "link": "/read/?book=the-eustace-diamonds&ch=5&p=15",
+   "text": "Who is there that has lived to be a man or woman, and has not experienced a moment in which a combat has impended, and a call for such sudden courage has been necessary? Alas!—sometimes the combat comes, and the courage is not there."
+  },
+  {
+   "link": "/read/?book=the-eustace-diamonds&ch=8&p=4",
+   "text": "There is, probably, no man who becomes naturally so hard in regard to money as he who is bound to live among rich men, who is not rich himself, and who is yet honest."
+  },
+  {
+   "link": "/read/?book=the-eustace-diamonds&ch=12&p=54",
+   "text": "There are many men, and some women, who pass their lives without knowing what it is to be or to have been in love. They not improbably marry—the men do, at least—and make good average husbands."
+  },
+  {
+   "link": "/read/?book=the-eustace-diamonds&ch=17&p=13",
+   "text": "Within the figure and frame and clothes and cuticle, within the bones and flesh of many of us, there is but one person—a man or woman, with a preponderance either of good or evil, whose conduct in any emergency may be predicted with some assurance of accuracy by anyone knowing the man or woman."
+  },
+  {
+   "link": "/read/?book=the-eustace-diamonds&ch=17&p=43",
+   "text": "To be alone with the girl to whom he is not engaged is a man’s delight;—to be alone with the man to whom she is engaged is the woman’s."
+  },
+  {
+   "link": "/read/?book=the-eustace-diamonds&ch=18&p=37",
+   "text": "There are men by whom a woman, if she have wit, beauty, and no conscience, cannot be withstood."
+  },
+  {
+   "link": "/read/?book=the-eustace-diamonds&ch=22&p=0",
+   "text": "Women, when they are fond of men, do think much of men’s comfort in small matters, and men are apt to take the good things provided almost as a matter of course."
+  },
+  {
+   "link": "/read/?book=the-eustace-diamonds&ch=22&p=5",
+   "text": "The best of the legal profession consists in this;—that when you get fairly at work you may give over working. An aspirant must learn everything; but a man may make his fortune at it, and know almost nothing."
+  },
+  {
+   "link": "/read/?book=the-eustace-diamonds&ch=34&p=3",
+   "text": "A man carried away by abnormal appetites, and wickedness, and the devil, may of course commit murder, or forge bills, or become a fraudulent director of a bankrupt company. And so may a man be untrue to his troth—and leave true love in pursuit of tinsel, and beauty, and false words, and a large income."
+  },
+  {
+   "link": "/read/?book=the-eustace-diamonds&ch=36&p=48",
+   "text": "There are people, very many people, to whom an act of hospitality is in itself a good thing; but there are others who are always making calculations, and endeavouring to count up the thing purchased against the cost."
+  },
+  {
+   "link": "/read/?book=the-eustace-diamonds&ch=48&p=34",
+   "text": "Such censure, as we all know, is very common, and in nine cases out of ten it is unjust. They who write it probably know but little of the circumstances;—and, in speaking of a failure here and a failure there, make no reference to the numerous successes, which are so customary as to partake of the nature of routine."
+  },
+  {
+   "link": "/read/?book=the-eustace-diamonds&ch=56&p=11",
+   "text": "To be discreet is a fine thing—especially for a policeman; but when discretion is carried to such a length in the direction of self-confidence as to produce a belief that no aid is wanted for the achievement of great results, it will often militate against all achievement."
+  },
+  {
+   "link": "/read/?book=the-eustace-diamonds&ch=62&p=23",
+   "text": "There are men who always ride lame horses, and yet see as much of the hunting as others."
+  },
+  {
+   "link": "/read/?book=the-eustace-diamonds&ch=63&p=5",
+   "text": "Love will excuse roughness. Spoken love will palliate even spoken roughness."
+  },
+  {
+   "link": "/read/?book=the-eustace-diamonds&ch=75&p=1",
+   "text": "A man born to great wealth may—without injury to himself or friends—do pretty nearly what he likes in regard to marriage, always presuming that the wife he selects be of his own rank."
+  },
+  {
+   "link": "/read/?book=the-eustace-diamonds&ch=75&p=23",
+   "text": "Is it not the fate of women to play the tunes which men dictate—except in some rare case in which the woman can make herself the dictator?"
+  },
+  {
+   "link": "/read/?book=the-fifth-queen&ch=13&p=193",
+   "text": "It is a folly to be too proud to fight the world with the world’s weapons."
+  },
+  {
+   "link": "/read/?book=the-forerunner&ch=0&p=2",
+   "text": "Always have we been our own forerunners, and always shall we be. And all that we have gathered and shall gather shall be but seeds for fields yet unploughed."
+  },
+  {
+   "link": "/read/?book=the-forerunner&ch=24&p=32",
+   "text": "Night is over, and we children of night must die when dawn comes leaping upon the hills; and out of our ashes a mightier love shall rise. And it shall laugh in the sun, and it shall be deathless."
+  },
+  {
+   "link": "/read/?book=the-four-just-men&ch=2&p=4",
+   "text": "There are thousands of men who are physically heroes and morally poltroons, men who would laugh at death—and live in terror of personal embarrassment. Coroners’ courts listen daily to the tale of such men’s lives—and deaths."
+  },
+  {
+   "link": "/read/?book=the-gadfly&ch=13&p=113",
+   "text": "Life would be unendurable without quarrels. A good quarrel is the salt of the earth; it’s better than a variety show!"
+  },
+  {
+   "link": "/read/?book=the-gadfly&ch=19&p=158",
+   "text": "We will forget this loud, insistent world that howls about our ears; we will go away together, hand in hand; we will go away into the secret halls of death, and lie among the poppy-flowers."
+  },
+  {
+   "link": "/read/?book=the-getting-of-wisdom&ch=21&p=20",
+   "text": "People who are always up in arms about things are the greatest bores in the world."
+  },
+  {
+   "link": "/read/?book=the-gold-bat&ch=4&p=71",
+   "text": "It is never pleasant to have to discuss games with the very man one has ousted from the team."
+  },
+  {
+   "link": "/read/?book=the-gold-bat&ch=6&p=24",
+   "text": "It always does get serious when anything bad happens to one’s self. It always strikes one as rather funny when things happen to other people."
+  },
+  {
+   "link": "/read/?book=the-great-roxhythe&ch=42&p=160",
+   "text": "Be sure of your supporters; do nothing rashly. When the time comes, strike firm and true; above all, strike home. But do not endanger success by precipitous action."
+  },
+  {
+   "link": "/read/?book=the-haunted-hotel&ch=11&p=53",
+   "text": "In every class of society, gratitude is the rarest of all human virtues."
+  },
+  {
+   "link": "/read/?book=the-haunted-hotel&ch=11&p=55",
+   "text": "Nature, always abhorring monotony, institutes reserves of temper as elements in the composition of the gentlest women living."
+  },
+  {
+   "link": "/read/?book=the-haunted-hotel&ch=17&p=8",
+   "text": "A man who is the successful manager of a theatre is probably the last man in the civilized universe who is capable of being impressed with favourable opinions of his fellow-creatures."
+  },
+  {
+   "link": "/read/?book=the-head-of-kays&ch=19&p=47",
+   "text": "There is nothing more pleasant than to be accused to your face of something which you can deny on the spot with an easy conscience. It is like getting a very loose ball at cricket."
+  },
+  {
+   "link": "/read/?book=the-history-of-mr-polly&ch=43&p=1",
+   "text": "There is only one sort of man who is absolutely to blame for his own misery, and that is the man who finds life dull and dreary."
+  },
+  {
+   "link": "/read/?book=the-history-of-mr-polly&ch=45&p=27",
+   "text": "Whatever the truth may be about love, there is certainly such a thing as friendship at first sight."
+  },
+  {
+   "link": "/read/?book=the-history-of-mr-polly&ch=55&p=4",
+   "text": "Arson, after all, is an artificial crime. Some crimes are crimes in themselves, would be crimes without any law, the cruelties, mockery, the breaches of faith that astonish and wound, but the burning of things is in itself neither good nor bad."
+  },
+  {
+   "link": "/read/?book=the-history-of-mr-polly&ch=57&p=28",
+   "text": "It isn’t what we try to get that we get, it isn’t the good we think we do is good. What makes us happy isn’t our trying, what makes others happy isn’t our trying."
+  },
+  {
+   "link": "/read/?book=the-homemaker&ch=11&p=46",
+   "text": "What a ghastly thing to have sensitive, helpless human beings absolutely in the power of other human beings! Absolute, unquestioned power! Nobody can stand that."
+  },
+  {
+   "link": "/read/?book=the-hoosier-schoolmaster&ch=4&p=1",
+   "text": "Novelists always make lovers walk in the moonlight. But if love is not, as the cynics believe, all moonshine, it can at least make its own light. Moonlight is never so little needed or heeded, never so much of an impertinence, as in a love-scene."
+  },
+  {
+   "link": "/read/?book=the-hoosier-schoolmaster&ch=4&p=2",
+   "text": "Love does not go by words, and there are times when conventionality is impossible. There are people who understand one another at once."
+  },
+  {
+   "link": "/read/?book=the-hoosier-schoolmaster&ch=4&p=8",
+   "text": "I am not sure but these lovers whom we write down fools are the only wise people after all. Is it not wise to be happy?"
+  },
+  {
+   "link": "/read/?book=the-hoosier-schoolmaster&ch=14&p=11",
+   "text": "Nothing is worse than a religious experience kept ready to be exposed to the gaze of everybody, whether the time is appropriate or not."
+  },
+  {
+   "link": "/read/?book=the-hoosier-schoolmaster&ch=15&p=1",
+   "text": "Blessed is that man in whose life the driving of duty and the drawing of love impel the same way!"
+  },
+  {
+   "link": "/read/?book=the-hoosier-schoolmaster&ch=18&p=23",
+   "text": "There is a real heaven in bravely lifting the load of one’s own sorrow and work."
+  },
+  {
+   "link": "/read/?book=the-hoosier-schoolmaster&ch=20&p=1",
+   "text": "There is no nobler life possible to anyone than to an unmarried woman."
+  },
+  {
+   "link": "/read/?book=the-hoosier-schoolmaster&ch=24&p=1",
+   "text": "The man who is never abashed in the presence of womanhood, the man who tells his love without a tremor, is a shallow egotist."
+  },
+  {
+   "link": "/read/?book=the-hoosier-schoolmaster&ch=26&p=12",
+   "text": "Justice may be blind, but all the pictures of blind cupids in the world can not make Love blind."
+  },
+  {
+   "link": "/read/?book=the-hoosier-schoolmaster&ch=29&p=7",
+   "text": "With the fear of God the love of God is ever consistent; but where the terror of the Lord reigns, there can neither be fear, faith, nor love; nay, nor hope either."
+  },
+  {
+   "link": "/read/?book=the-hoosier-schoolmaster&ch=31&p=0",
+   "text": "Nothing can be more demoralizing in the long run than lynch law. And yet lynch law often originates in a burst of generous indignation which is not willing to suffer a bold oppressor to escape by means of corrupt and cowardly courts. It is oftener born of fear."
+  },
+  {
+   "link": "/read/?book=the-house-of-arden&ch=2&p=2",
+   "text": "Shepherds and country people can tell the hour of night by the feel of the air. So perhaps very sensitive people can tell the century by much the same means."
+  },
+  {
+   "link": "/read/?book=the-house-of-arden&ch=2&p=86",
+   "text": "It is always difficult to remember exactly where one is when one happens to get into a century that is not one’s own."
+  },
+  {
+   "link": "/read/?book=the-house-of-arden&ch=12&p=16",
+   "text": "All the woods with flowers are gay,\nLords and ladies, come and play!\nLords and ladies, rich and poor,\nCome to the wild woods’ open door!"
+  },
+  {
+   "link": "/read/?book=the-house-of-the-arrow&ch=14&p=34",
+   "text": "It is always of value to know what the other man thinks, and even more what the other man sees."
+  },
+  {
+   "link": "/read/?book=the-just-men-of-cordova&ch=2&p=29",
+   "text": "Society is very lenient to its children. There are crimes and sins which it readily, or if not readily, at any rate eventually, forgives and condones, but there are some which are unpardonable, unforgivable."
+  },
+  {
+   "link": "/read/?book=the-last-post&ch=7&p=86",
+   "text": "Beauty and truth have a way of appearing to be akin; and it is true that no man knows what another man is doing when he is out of sight."
+  },
+  {
+   "link": "/read/?book=the-last-post&ch=7&p=102",
+   "text": "For it is to be remembered that one of the chief torments of the woman who has been abandoned by a man is the sheer thirst of curiosity for material details as to how that man subsequently lives."
+  },
+  {
+   "link": "/read/?book=the-last-post&ch=8&p=6",
+   "text": "God is probably—and very rightly—on the side of the stuffy domesticities. Otherwise the world could not continue—the children would not be healthy. And certainly God desired the production of large crops of healthy children."
+  },
+  {
+   "link": "/read/?book=the-laughing-cavalier&ch=41&p=30",
+   "text": "The world doth at times allow a man to fail in the task of his life, it will forgive that one failure and allow the man to try again. But a second failure is unforgivable, men turn away from the blunderer in contempt."
+  },
+  {
+   "link": "/read/?book=the-law-and-the-lady&ch=7&p=35",
+   "text": "Women, children, and dogs proverbially know by instinct who the people are who really like them."
+  },
+  {
+   "link": "/read/?book=the-law-and-the-lady&ch=21&p=57",
+   "text": "There are some people who are never young, and there are other people who are never old."
+  },
+  {
+   "link": "/read/?book=the-law-and-the-lady&ch=35&p=38",
+   "text": "The greatest scoundrel living always has a friend—in a woman or a dog."
+  },
+  {
+   "link": "/read/?book=the-law-and-the-lady&ch=37&p=6",
+   "text": "Time has got all the credit of being the great consoler of afflicted mortals."
+  },
+  {
+   "link": "/read/?book=the-layton-court-mystery&ch=0&p=13",
+   "text": "There are many who hold that eight o’clock in the morning is the most perfect time of a summer’s day. The air, they advance, is by that time only pleasantly warmed through, without being burned to a cinder as it is an hour or two later."
+  },
+  {
+   "link": "/read/?book=the-layton-court-mystery&ch=21&p=85",
+   "text": "There are some things of which it’s better that everyone should remain in ignorance. Don’t go and find out a lot of things that you’d give anything afterwards not to have discovered."
+  },
+  {
+   "link": "/read/?book=the-leavenworth-case&ch=23&p=82",
+   "text": "One should never deliberate upon the causes which have led to the destruction of a rich man without taking into account that most common passion of the human race."
+  },
+  {
+   "link": "/read/?book=the-leavenworth-case&ch=37&p=5",
+   "text": "What heart, soul, and feeling could a man have who never sported, never smoked, and never laughed?"
+  },
+  {
+   "link": "/read/?book=the-line-of-love&ch=0&p=133",
+   "text": "Love is immortal when it is really love and when one is the right sort of person."
+  },
+  {
+   "link": "/read/?book=the-line-of-love&ch=4&p=35",
+   "text": "The stars are beautiful, m’amye, and a man may reasonably admire them; but the stars vanish and are forgotten when the sun appears."
+  },
+  {
+   "link": "/read/?book=the-line-of-love&ch=5&p=73",
+   "text": "Love is a divine insanity, in which the sufferer fancies the world mad. And the world is made up of madmen who condemn and punish one another."
+  },
+  {
+   "link": "/read/?book=the-line-of-love&ch=8&p=89",
+   "text": "It is not your fault that every now and then is born a man who serves an idea which is to him the most important thing in the world. It is not your fault that this man perforce inhabits a body to which the most important thing in the world is a woman."
+  },
+  {
+   "link": "/read/?book=the-magic-city&ch=3&p=164",
+   "text": "The task that is without difficulties can never really appeal to a hero."
+  },
+  {
+   "link": "/read/?book=the-magic-city&ch=9&p=102",
+   "text": "There is no hope. There is nothing good but sleep. And of that we have never enough."
+  },
+  {
+   "link": "/read/?book=the-man-in-the-brown-suit&ch=2&p=48",
+   "text": "Men will not be nice to you if you are not good-looking, and women will not be nice to you if you are."
+  },
+  {
+   "link": "/read/?book=the-man-in-the-brown-suit&ch=13&p=12",
+   "text": "A man who has shot lions in large quantities has an unfair advantage over other men."
+  },
+  {
+   "link": "/read/?book=the-man-in-the-brown-suit&ch=17&p=40",
+   "text": "A man who has permitted himself to be made a thorough fool of is not anxious to broadcast the fact."
+  },
+  {
+   "link": "/read/?book=the-man-in-the-brown-suit&ch=25&p=111",
+   "text": "All the world’s before you—love, life, everything. Mine’s behind me—scorched, spoiled, with a taste of bitter ashes."
+  },
+  {
+   "link": "/read/?book=the-man-of-destiny&ch=0&p=503",
+   "text": "There are three sorts of people in the world, the low people, the middle people, and the high people. The low people and the high people are alike in one thing: they have no scruples, no morality."
+  },
+  {
+   "link": "/read/?book=the-man-of-destiny&ch=0&p=504",
+   "text": "It is the middle people who are dangerous: they have both knowledge and purpose."
+  },
+  {
+   "link": "/read/?book=the-man-of-destiny&ch=0&p=510",
+   "text": "There is nothing so bad or so good that you will not find Englishmen doing it; but you will never find an Englishman in the wrong."
+  },
+  {
+   "link": "/read/?book=the-man-who-knew&ch=15&p=55",
+   "text": "There are some thoughts which flourish in one’s mind like weeds, and which refuse to be uprooted."
+  },
+  {
+   "link": "/read/?book=the-man-within&ch=8&p=77",
+   "text": "For a day we are disgusted and disappointed and disillusioned and feel dirty all over. But we are clean again in a very short time, clean enough to go back and soil ourselves all over again."
+  },
+  {
+   "link": "/read/?book=the-maracot-deep&ch=2&p=78",
+   "text": "There is always a basis of fact even if in the course of the years it should become distorted."
+  },
+  {
+   "link": "/read/?book=the-maracot-deep&ch=5&p=71",
+   "text": "Each life is but one chapter in a story which God has designed. You cannot judge its wisdom or its justice until in some supreme day, from some pinnacle of knowledge, you look back and see at last the cause and the effect, acting and reacting, down all the long chronicles of Time."
+  },
+  {
+   "link": "/read/?book=the-marrow-of-tradition&ch=27&p=15",
+   "text": "Patriotism, humanity, or the love of God may lead to sporadic outbursts which sweep away the heaped-up wrongs of centuries; but they languish at times, while the love of self works on ceaselessly, unwearyingly, burrowing always at the very roots of life, and heaping up fresh wrongs for other centuries to sweep away."
+  },
+  {
+   "link": "/read/?book=the-melody-of-death&ch=7&p=65",
+   "text": "There is no man or woman in the world who does not think that the chance in a million may be his or hers; there is no human creature so diffident that it does not imagine in its favour is created exception to evident and universal rules."
+  },
+  {
+   "link": "/read/?book=the-middle-temple-murder&ch=30&p=35",
+   "text": "All you’ve got to do is to tell the truth—and prove that it is the truth."
+  },
+  {
+   "link": "/read/?book=the-mind-of-mr-j-g-reeder&ch=0&p=152",
+   "text": "Love is a very beautiful experience—I have frequently read about it."
+  },
+  {
+   "link": "/read/?book=the-monster&ch=2&p=21",
+   "text": "There is not an accident in our lives, not a sorrow, a misfortune, a catastrophe, a happiness that is not due to our own conduct in this existence or in a previous one. In accordance with the nature of our deeds there are thrown about us the tentacles of pain or the arms of joy."
+  },
+  {
+   "link": "/read/?book=the-monster&ch=2&p=82",
+   "text": "A man with some sense of humour and no sense of honour may go far."
+  },
+  {
+   "link": "/read/?book=the-monster&ch=8&p=27",
+   "text": "For when has reason governed the world? It is only by the heartstrings that men can be led and women alone can lead them."
+  },
+  {
+   "link": "/read/?book=the-monster&ch=12&p=57",
+   "text": "The world is very well bred. It never sees anything that was not intended for it. But on the open scandal of scandalous conduct instantly it turns its well bred back. It will turn it on you."
+  },
+  {
+   "link": "/read/?book=the-moon-pool&ch=27&p=5",
+   "text": "The world is not as we think it is—therefore everything we think impossible is possible in it."
+  },
+  {
+   "link": "/read/?book=the-murder-at-the-vicarage&ch=15&p=98",
+   "text": "There is nothing so inhuman as the mask of the good servant."
+  },
+  {
+   "link": "/read/?book=the-murder-at-the-vicarage&ch=21&p=51",
+   "text": "A man who goes about systematically rubbing people up the wrong way cannot hope to be popular."
+  },
+  {
+   "link": "/read/?book=the-murders-in-praed-street&ch=1&p=0",
+   "text": "It is the proud boast of our modern educationalists that the process of forcing knowledge down unwilling throats, known as compulsory education, has resulted in the triumph of science over superstition."
+  },
+  {
+   "link": "/read/?book=the-murders-in-praed-street&ch=14&p=69",
+   "text": "There is only one true court of justice, the court of our own hearts."
+  },
+  {
+   "link": "/read/?book=the-mysteries-of-udolpho&ch=1&p=7",
+   "text": "All excess is vicious; even that sorrow, which is amiable in its origin, becomes a selfish and unjust passion, if indulged at the expense of our duties—by our duties I mean what we owe to ourselves, as well as to others."
+  },
+  {
+   "link": "/read/?book=the-mysteries-of-udolpho&ch=6&p=24",
+   "text": "In death there is nothing new, or surprising, since we all know, that we are born to die; and nothing terrible to those, who can confide in an all-powerful God."
+  },
+  {
+   "link": "/read/?book=the-mysteries-of-udolpho&ch=6&p=51",
+   "text": "Always remember how much more valuable is the strength of fortitude, than the grace of sensibility. Do not, however, confound fortitude with apathy; apathy cannot know the virtue."
+  },
+  {
+   "link": "/read/?book=the-mysteries-of-udolpho&ch=46&p=25",
+   "text": "We are taught to hope, that prayer and penitence will work our salvation. There is hope for all who repent!"
+  },
+  {
+   "link": "/read/?book=the-mysteries-of-udolpho&ch=47&p=53",
+   "text": "How strange it is, that a fool or a knave, with riches, should be treated with more respect by the world, than a good man, or a wise man in poverty!"
+  },
+  {
+   "link": "/read/?book=the-mystery-of-31-new-inn&ch=1&p=15",
+   "text": "Pride and reserve between people who are going to be husband and wife, is an absurdity."
+  },
+  {
+   "link": "/read/?book=the-mystery-of-31-new-inn&ch=11&p=63",
+   "text": "The man who will swear unconditionally to identity from memory only is a man whose evidence should be discredited."
+  },
+  {
+   "link": "/read/?book=the-mystery-of-31-new-inn&ch=15&p=50",
+   "text": "It is a perfectly sound method, for one knows that if a hypothesis be true, it will lead one, sooner or later, to a crucial fact by which its truth can be demonstrated."
+  },
+  {
+   "link": "/read/?book=the-mystery-of-edwin-drood&ch=13&p=148",
+   "text": "All through the night, the wind blows, and abates not. But early in the morning, when there is barely enough light in the east to dim the stars, it begins to lull. From that time, with occasional wild charges, like a wounded monster dying, it drops and sinks; and at full daylight it is dead."
+  },
+  {
+   "link": "/read/?book=the-mystery-of-edwin-drood&ch=18&p=65",
+   "text": "My love for you is above all other love, and my truth to you is above all other truth."
+  },
+  {
+   "link": "/read/?book=the-mystery-of-the-blue-train&ch=7&p=12",
+   "text": "It is the sort of thing that is always happening. Cheeseparing old women are always dying in villages and leaving fortunes of millions to their humble companions."
+  },
+  {
+   "link": "/read/?book=the-mystery-of-the-blue-train&ch=25&p=32",
+   "text": "A good man may be ruined by his love for a bad woman—but the other way holds good also. A bad man may equally be ruined by his love for a good woman."
+  },
+  {
+   "link": "/read/?book=the-mystery-of-the-blue-train&ch=29&p=71",
+   "text": "A man when he is making up to anybody can be cordial and gallant and full of little attentions and altogether charming. But when a man is really in love he can’t help looking like a sheep."
+  },
+  {
+   "link": "/read/?book=the-necromancers&ch=6&p=66",
+   "text": "What is that link between soul and body? You do not know! Nor does the wisest scientist in the world."
+  },
+  {
+   "link": "/read/?book=the-nigger-of-the-narcissus&ch=0&p=114",
+   "text": "The sea and the earth are unfaithful to their children: a truth, a faith, a generation of men goes—and is forgotten, and it does not matter!"
+  },
+  {
+   "link": "/read/?book=the-octopus&ch=8&p=136",
+   "text": "The earth, long empty, teemed with green life. Once more the pendulum of the seasons swung in its mighty arc, from death back to life. Life out of death, eternity rising from out dissolution."
+  },
+  {
+   "link": "/read/?book=the-octopus&ch=13&p=121",
+   "text": "Nature was, then, a gigantic engine, a vast cyclopean power, huge, terrible, a leviathan with a heart of steel, knowing no compunction, no forgiveness, no tolerance; crushing out the human atom standing in its way, with nirvanic calm, the agony of destruction sending never a jar, never the faintest tremour through all that prodigious mechanism of wheels and cogs."
+  },
+  {
+   "link": "/read/?book=the-octopus&ch=13&p=257",
+   "text": "Death is at the end of that devious, winding maze of paths, crossed and re-crossed and crossed again. There is but one goal to the via dolorosa; there is no escape from the central chamber of that labyrinth."
+  },
+  {
+   "link": "/read/?book=the-octopus&ch=14&p=194",
+   "text": "Life never departs. Life simply is. For certain seasons, it is hidden in the dark, but is that death, extinction, annihilation?"
+  },
+  {
+   "link": "/read/?book=the-octopus&ch=14&p=194",
+   "text": "Death is only real for all the detritus of the world, for all the sorrow, for all the injustice, for all the grief."
+  },
+  {
+   "link": "/read/?book=the-octopus&ch=14&p=200",
+   "text": "Never judge of the whole round of life by the mere segment you can see. The whole is, in the end, perfect."
+  },
+  {
+   "link": "/read/?book=the-old-wives-tale&ch=7&p=96",
+   "text": "There is nothing like secrecy in marriage for discouraging the generous impulses of one’s friends."
+  },
+  {
+   "link": "/read/?book=the-old-wives-tale&ch=23&p=133",
+   "text": "Nothing will sharpen the memory, evoke the past, raise the dead, rejuvenate the ageing, and cause both sighs and smiles, like a collection of photographs gathered together during long years of life."
+  },
+  {
+   "link": "/read/?book=the-painted-veil&ch=51&p=14",
+   "text": "Beauty is also a gift of God, one of the most rare and precious, and we should be thankful if we are happy enough to possess it and thankful, if we are not, that others possess it for our pleasure."
+  },
+  {
+   "link": "/read/?book=the-painted-veil&ch=53&p=38",
+   "text": "Life is so strange. I feel like someone who’s lived all his life by a duck-pond and suddenly is shown the sea."
+  },
+  {
+   "link": "/read/?book=the-painted-veil&ch=59&p=29",
+   "text": "There is only one way to win hearts and that is to make oneself like unto those of whom one would be loved."
+  },
+  {
+   "link": "/read/?book=the-painted-veil&ch=65&p=23",
+   "text": "Failure is the foundation of success and success is the lurking-place of failure; but who can tell when the turning point will come? He who strives after tenderness can become even as a little child."
+  },
+  {
+   "link": "/read/?book=the-perennial-bachelor&ch=21&p=1",
+   "text": "Spring is not gentle or sentimental, for all its pretty pink and white cloak of blossoming boughs. The wet, new green in the woods, intense in the sunlight, is as fierce as a sword-thrust, flowers in the grass are as awful as stars in the sky."
+  },
+  {
+   "link": "/read/?book=the-perennial-bachelor&ch=29&p=45",
+   "text": "Winter must come, and death. But the seed lives, and rises again from the dark earth, from the grave. The only way to life is through the door of death."
+  },
+  {
+   "link": "/read/?book=the-perpetual-curate&ch=18&p=1",
+   "text": "A man does not decide easily when everything he prizes on earth is at stake."
+  },
+  {
+   "link": "/read/?book=the-phoenix-and-the-carpet&ch=6&p=37",
+   "text": "There is nothing like light when you are afraid of burglars—or of anything else, for that matter."
+  },
+  {
+   "link": "/read/?book=the-plastic-age&ch=24&p=6",
+   "text": "All men are sentimental about college, and in that sentimentality there is continuous pleasure."
+  },
+  {
+   "link": "/read/?book=the-plastic-age&ch=24&p=14",
+   "text": "Every intelligent man with ideals eventually becomes a cynic. It is inevitable."
+  },
+  {
+   "link": "/read/?book=the-plastic-age&ch=24&p=25",
+   "text": "As we grow older, we forget the hours of storm and stress, the classroom humiliations, the terror of examinations, the awful periods of doubt of God and man—we forget everything but athletic victories, long discussions with friends, campus sings, fraternity life, moonlight on the campus, and everything that is romantic."
+  },
+  {
+   "link": "/read/?book=the-pothunters&ch=0&p=47",
+   "text": "It is a very cheering thing at any time to have one’s arms and legs kneaded like bread, and it is especially pleasant if one is at all nervous."
+  },
+  {
+   "link": "/read/?book=the-princess-and-curdie&ch=0&p=2",
+   "text": "For the heart of the earth is a great wallowing mass, not of blood, as in the hearts of men and animals, but of glowing hot melted metals and stones. And as our hearts keep us alive, so that great lump of heat keeps the earth alive: it is a huge power of buried sunlight—that is what it is."
+  },
+  {
+   "link": "/read/?book=the-princess-and-curdie&ch=2&p=40",
+   "text": "Remember, then, that whoever does not mean good is always in danger of harm."
+  },
+  {
+   "link": "/read/?book=the-princess-and-curdie&ch=2&p=42",
+   "text": "It is a good thing to eat your breakfast, but you don’t fancy it’s very good of you to do it. The thing is good—not you."
+  },
+  {
+   "link": "/read/?book=the-princess-and-curdie&ch=2&p=57",
+   "text": "There is only one way I care for. Do better, and grow better, and be better. And never kill anything without a good reason for it."
+  },
+  {
+   "link": "/read/?book=the-rasp&ch=26&p=46",
+   "text": "Knowledge is always useful; learning isn’t—until you’ve got plenty."
+  },
+  {
+   "link": "/read/?book=the-rasp&ch=35&p=27",
+   "text": "There is a peculiar and subtle and quite indefinable pleasure that comes to a man when the woman he loves first writes to him. Soever curt, soever banal the letter, there is no matter."
+  },
+  {
+   "link": "/read/?book=the-rasp&ch=38&p=21",
+   "text": "There is always something sinister in a knocking upon a window. With a jump one exchanges the dull safety of ordinary life for the uncomfortable excitement of the sensational novel."
+  },
+  {
+   "link": "/read/?book=the-rector-and-the-doctors-family&ch=8&p=9",
+   "text": "It is only idle people who have time to think of falling in love and such nonsense. When one is very busy it never comes into one’s head."
+  },
+  {
+   "link": "/read/?book=the-rector-and-the-doctors-family&ch=15&p=44",
+   "text": "Love, patience, charity, after all, are but human qualities, when they have to be held against daily disgusts, irritations, and miseries."
+  },
+  {
+   "link": "/read/?book=the-red-house-mystery&ch=9&p=12",
+   "text": "There was never a missing man yet but a dozen people come forward who swear to have seen him at a dozen different places at the same time."
+  },
+  {
+   "link": "/read/?book=the-rescue&ch=14&p=43",
+   "text": "A man who looks so picturesque is capable of anything."
+  },
+  {
+   "link": "/read/?book=the-rescue&ch=37&p=28",
+   "text": "It is a very binding agreement with which sincerity and good faith and honour have nothing to do."
+  },
+  {
+   "link": "/read/?book=the-rescue&ch=38&p=16",
+   "text": "All colour seemed to have gone out of the world. The oncoming shadow rose as subtle as a perfume from the black coast lying athwart the eastern semicircle; and such was the silence within the horizon that one might have fancied oneself come to the end of time."
+  },
+  {
+   "link": "/read/?book=the-rescue&ch=41&p=41",
+   "text": "There is room for a whole world of suffering on a sandbank, for all the bitterness and resentment a human soul may be made to feel."
+  },
+  {
+   "link": "/read/?book=the-rise-of-silas-lapham&ch=0&p=65",
+   "text": "A man can’t make a greater mistake with a reporter than to hold back anything out of modesty. It may be the very thing we want to know. What we want is the whole truth; and more; we’ve got so much modesty of our own that we can temper almost any statement."
+  },
+  {
+   "link": "/read/?book=the-rise-of-silas-lapham&ch=10&p=25",
+   "text": "There are people who give dinners, and who are not cognoscible. But people who have never yet given a dinner, how is society to assimilate them?"
+  },
+  {
+   "link": "/read/?book=the-road-to-oz&ch=6&p=11",
+   "text": "Books are only for those who know nothing, and so are obliged to learn things from other people."
+  },
+  {
+   "link": "/read/?book=the-road-to-oz&ch=10&p=52",
+   "text": "The only way to do a thing\nIs do it when you can,\nAnd do it cheerfully, and sing\nAnd work and think and plan.\nThe only real unhappy one\nIs he who dares to shirk;\nThe only really happy one\nIs he who cares to work."
+  },
+  {
+   "link": "/read/?book=the-roman-hat-mystery&ch=15&p=0",
+   "text": "It is the peculiar gift of the truly great detective that he can apply to the inexorable rules of logic three catalyzers: an abnormal observation of events, a knowledge of the human mind and an insight into the human heart."
+  },
+  {
+   "link": "/read/?book=the-room-in-the-dragon-volant&ch=5&p=0",
+   "text": "A man who has been posting all day long, and changing the air he breathes every half hour, who is well pleased with himself, and has nothing on earth to trouble him, and who sits alone by a fire in a comfortable chair after having eaten a hearty supper, may be pardoned if he takes an accidental nap."
+  },
+  {
+   "link": "/read/?book=the-room-in-the-dragon-volant&ch=12&p=58",
+   "text": "Love, if not a religion, as the oracle had just pronounced it, is, at least, a superstition. How it exalts the imagination! How it enervates the reason! How credulous it makes us!"
+  },
+  {
+   "link": "/read/?book=the-room-in-the-dragon-volant&ch=13&p=47",
+   "text": "The world is not so ungrateful as you suppose; or if it be, there are, nevertheless, a few hearts that redeem it."
+  },
+  {
+   "link": "/read/?book=the-room-in-the-dragon-volant&ch=24&p=25",
+   "text": "No one who has not tried it knows the terror of the approach of death, when the mind is clear, the instincts of life unimpaired, and no excitement to disturb the appreciation of that entirely new horror."
+  },
+  {
+   "link": "/read/?book=the-rough-riders&ch=3&p=51",
+   "text": "Always when men have been lying down under cover for some time, and are required to advance, there is a little hesitation, each looking to see whether the others are going forward."
+  },
+  {
+   "link": "/read/?book=the-rover&ch=5&p=82",
+   "text": "A man who is in such a frame of mind that a leaping goat makes him start cannot be happy."
+  },
+  {
+   "link": "/read/?book=the-sea-mystery&ch=7&p=0",
+   "text": "It is wonderful what an effect a good night’s sleep and a bright morning will have on the mind of a healthy man."
+  },
+  {
+   "link": "/read/?book=the-second-mrs-tanqueray&ch=1&p=113",
+   "text": "Love is not a feeling that is under one’s control."
+  },
+  {
+   "link": "/read/?book=the-secret-of-chimneys&ch=21&p=162",
+   "text": "Bad habit, lunch. A banana and a water biscuit is all any sane and healthy man should need in the middle of the day."
+  },
+  {
+   "link": "/read/?book=the-secret-of-chimneys&ch=29&p=5",
+   "text": "No one will ever know. That is, a lot of people will know, but it won’t get about."
+  },
+  {
+   "link": "/read/?book=the-secret-of-father-brown&ch=1&p=52",
+   "text": "All the best people seem to get over garden walls nowadays."
+  },
+  {
+   "link": "/read/?book=the-small-bachelor&ch=28&p=100",
+   "text": "There is no one who becomes so primitive, when gripped by love, as the man who all his life has dwelt in the cool empyrean of the intellect."
+  },
+  {
+   "link": "/read/?book=the-small-bachelor&ch=35&p=14",
+   "text": "Everything in this world, every little experience which we undergo or even merely read about, is intended, philosophers tell us, to teach us something, to help to equip us for the battle of life."
+  },
+  {
+   "link": "/read/?book=the-son-of-tarzan&ch=21&p=41",
+   "text": "In the heart and soul of every son of woman lies the germ of manhood and honor."
+  },
+  {
+   "link": "/read/?book=the-song-of-the-lark&ch=8&p=5",
+   "text": "The old woman who can never learn not to put the kerosene can on the stove, may yet be able to tell fortunes, to persuade a backward child to grow, to cure warts, or to tell people what to do with a young girl who has gone melancholy."
+  },
+  {
+   "link": "/read/?book=the-song-of-the-lark&ch=17&p=50",
+   "text": "There is no work of art so big or so beautiful that it was not once all contained in some youthful body, like this one which lay on the floor in the moonlight, pulsing with ardor and anticipation."
+  },
+  {
+   "link": "/read/?book=the-song-of-the-lark&ch=18&p=0",
+   "text": "The only men who are incurably nervous about railway travel are the railroad operatives. A railroad man never forgets that the next run may be his turn."
+  },
+  {
+   "link": "/read/?book=the-song-of-the-lark&ch=22&p=9",
+   "text": "Every artist makes himself born. It is very much harder than the other time, and longer. Your mother did not bring anything into the world to play piano. That you must bring into the world yourself."
+  },
+  {
+   "link": "/read/?book=the-song-of-the-lark&ch=25&p=20",
+   "text": "All the intelligence and talent in the world can’t make a singer. The voice is a wild thing. It can’t be bred in captivity. It is a sport, like the silver fox."
+  },
+  {
+   "link": "/read/?book=the-song-of-the-lark&ch=32&p=36",
+   "text": "The rich, noisy, city, fat with food and drink, is a spent thing; its chief concern is its digestion and its little game of hide-and-seek with the undertaker. Money and office and success are the consolations of impotence."
+  },
+  {
+   "link": "/read/?book=the-song-of-the-lark&ch=55&p=50",
+   "text": "Your audience never knows its own mind, and its mind is never twice the same."
+  },
+  {
+   "link": "/read/?book=the-song-of-the-lark&ch=58&p=57",
+   "text": "If you love the good thing vitally, enough to give up for it all that one must give up for it, then you must hate the cheap thing just as hard."
+  },
+  {
+   "link": "/read/?book=the-song-of-the-lark&ch=61&p=34",
+   "text": "If our dream comes true, we are almost afraid to believe it; for that is the best of all good fortune, and nothing better can happen to any of us."
+  },
+  {
+   "link": "/read/?book=the-splendid-spur&ch=4&p=119",
+   "text": "Men are fools that wish to die!\nIs’t not fine to laugh and sing\nWhen the bells of death do ring?"
+  },
+  {
+   "link": "/read/?book=the-square-emerald&ch=0&p=32",
+   "text": "It is a horrible thing to have been pretty once and to have produced certain reactions. You can never believe that the spirit has evaporated."
+  },
+  {
+   "link": "/read/?book=the-story-of-doctor-dolittle&ch=7&p=17",
+   "text": "Nobody but a fool is ever rude to a good doctor."
+  },
+  {
+   "link": "/read/?book=the-story-of-ivy&ch=14&p=125",
+   "text": "Hatred, as well as love, has sometimes the power of tearing asunder the most skilfully woven web of lies."
+  },
+  {
+   "link": "/read/?book=the-story-of-ivy&ch=17&p=38",
+   "text": "Money can do anything nowadays, for everybody wants money, and spends money as they never did before."
+  },
+  {
+   "link": "/read/?book=the-story-of-the-amulet&ch=10&p=31",
+   "text": "The great thing is to get people to love you by being generous."
+  },
+  {
+   "link": "/read/?book=the-story-of-the-amulet&ch=11&p=139",
+   "text": "I must try in work and play\nTo make things beautiful every day.\nI must be kind to everyone,\nAnd never let cruel things be done."
+  },
+  {
+   "link": "/read/?book=the-third-round&ch=4&p=38",
+   "text": "It is not the truth that counts, but what people think is the truth."
+  },
+  {
+   "link": "/read/?book=the-third-round&ch=4&p=107",
+   "text": "Nothing is more fatal to any enterprise than the knowledge on the part of subordinates that the man in charge is shaken."
+  },
+  {
+   "link": "/read/?book=the-three-just-men&ch=9&p=57",
+   "text": "All people are beautiful—just as all onions are beautiful. What is the difference between a lovely maid and the ugliest of duennas—what but a matter of pigmentation and activity of tissue?"
+  },
+  {
+   "link": "/read/?book=the-truth-about-tristrem-varick&ch=2&p=6",
+   "text": "The general opinion to the contrary notwithstanding, there are, after all, very few people who know what love really is."
+  },
+  {
+   "link": "/read/?book=the-truth-about-tristrem-varick&ch=4&p=17",
+   "text": "The fairest, truest, and best may be stricken in the flush of health; yet after the grave has opened and closed again does not memory still subsist, and to the mourner may not the old dreams return?"
+  },
+  {
+   "link": "/read/?book=the-truth-about-tristrem-varick&ch=5&p=1",
+   "text": "Even in winter the sensation ought not to be disagreeable; yet when to the consciousness of being in love is added the belief that the love is returned, then the bleakest day of all the year must seem like a rose of June."
+  },
+  {
+   "link": "/read/?book=the-truth-about-tristrem-varick&ch=11&p=9",
+   "text": "What is art, after all, if it be not an imitation of nature?"
+  },
+  {
+   "link": "/read/?book=the-tunnel&ch=3&p=267",
+   "text": "Freedom is life. We may be slaves all day and guttersnipes all the rest of the time but ach Gott, we are free."
+  },
+  {
+   "link": "/read/?book=the-tunnel&ch=3&p=326",
+   "text": "Whatever happens, whatever things look like, life is not a trick."
+  },
+  {
+   "link": "/read/?book=the-tunnel&ch=3&p=336",
+   "text": "All that has been said and known in the world is in language, in words; all we know of Christ is in Jewish words; all the dogmas of religion are words; the meanings of words change with people’s thoughts."
+  },
+  {
+   "link": "/read/?book=the-tunnel&ch=14&p=27",
+   "text": "It is always the unexpected that happens. Things you dread never happen."
+  },
+  {
+   "link": "/read/?book=the-tunnel&ch=14&p=43",
+   "text": "There are a million sides to every question; as many sides as there are people to see and feel them and in all big national struggles two clear sides, both right and both wrong."
+  },
+  {
+   "link": "/read/?book=the-tunnel&ch=21&p=25",
+   "text": "Life is a chain of happy moments that cannot die."
+  },
+  {
+   "link": "/read/?book=the-tunnel&ch=29&p=49",
+   "text": "To be very poor meant getting more and more social life with no appearances to keep up, getting up each day with a holiday feeling of one more day and the surprise of seeing everybody again; and the certainty that if you died somebody would do something."
+  },
+  {
+   "link": "/read/?book=the-uncalled&ch=1&p=0",
+   "text": "The body politic is busy and has no time to waste on an inert human body. It does its duty to its own interest and to the pauper dead when the body is dropped with all celerity into the ground."
+  },
+  {
+   "link": "/read/?book=the-uncalled&ch=5&p=3",
+   "text": "Human beings are by nature evil: evil must be crushed: ergo, everything natural must be crushed."
+  },
+  {
+   "link": "/read/?book=the-uncalled&ch=5&p=51",
+   "text": "There is nothing so terrible as the just anger of a child—terrible in its very powerlessness."
+  },
+  {
+   "link": "/read/?book=the-uncalled&ch=5&p=57",
+   "text": "In life it is sometimes God and sometimes the devil that comes to the aid of oppressed humanity. From the means, it is often hard to tell whose handiwork are the results."
+  },
+  {
+   "link": "/read/?book=the-uncalled&ch=8&p=15",
+   "text": "There are two acids in the tea which cultured women take. There is only one in the beverage brewed by commonplace people. But that is enough."
+  },
+  {
+   "link": "/read/?book=the-uncalled&ch=13&p=27",
+   "text": "It is one of the defects of the provincial mind that it can never see any good in a great city. It concludes that, as many people are wicked, where large numbers of human beings are gathered together there must be a much greater amount of evil than in a smaller place."
+  },
+  {
+   "link": "/read/?book=the-uncalled&ch=14&p=24",
+   "text": "There are plenty of interesting characters in a small town. Its life is just what the life of a larger city is, only the scale is smaller."
+  },
+  {
+   "link": "/read/?book=the-unicorn-from-the-stars&ch=0&p=97",
+   "text": "What you are called to, and what everyone having no great estate is called to, is to work. Sure the world itself could not go on without work."
+  },
+  {
+   "link": "/read/?book=the-unicorn-from-the-stars&ch=1&p=9",
+   "text": "Nature is a great sleep; there are dangerous and evil spirits in her dreams, but God is above Nature."
+  },
+  {
+   "link": "/read/?book=the-unicorn-from-the-stars&ch=1&p=118",
+   "text": "Events that are not begotten in joy are misbegotten and darken the world, and nothing is begotten in joy if the joy of a thousand years has not been crushed into a moment."
+  },
+  {
+   "link": "/read/?book=the-unicorn-from-the-stars&ch=2&p=93",
+   "text": "There is a fiery moment, perhaps once in a lifetime, and in that moment we see the only thing that matters. It is in that moment the great battles are lost and won, for in that moment we are a part of the host of heaven."
+  },
+  {
+   "link": "/read/?book=the-unicorn-from-the-stars&ch=2&p=140",
+   "text": "To be too headstrong and too open, that is the beginning of trouble. To keep to yourself the thing that you know, and to do in quiet the thing you want to do. There would be no disturbance at all in the world, all people to bear that in mind!"
+  },
+  {
+   "link": "/read/?book=the-venetians&ch=1&p=120",
+   "text": "We have done with romance and adventure. Life is pretty much the same all over Europe."
+  },
+  {
+   "link": "/read/?book=the-venetians&ch=4&p=69",
+   "text": "Youth is as common as chickweed or groundsel, and it lasts such a short time; and if one has to spend that one bright little bit of life in a state of perpetual hard-uppishness, I am sure one deserves to be pitied."
+  },
+  {
+   "link": "/read/?book=the-venetians&ch=5&p=57",
+   "text": "We have arrived at a state of things in which there is nothing respected or respectable except money. We pretend to honour rank and ancient lineage, but in our secret hearts we set no value on either unless sustained by wealth."
+  },
+  {
+   "link": "/read/?book=the-venetians&ch=5&p=159",
+   "text": "What is this cloud of unseen witnesses which compasses about village life so that what a man owes, what a man eats, what a man thinks and purposes are common topics of conversation for people who never enter his house?"
+  },
+  {
+   "link": "/read/?book=the-venetians&ch=13&p=62",
+   "text": "It is better to love a good man ever so little than a scoundrel ever so much."
+  },
+  {
+   "link": "/read/?book=the-venetians&ch=16&p=74",
+   "text": "Perhaps in every man’s life there comes one such ordeal as that—love cast at his feet, love worthless to him; but true love all the same, and priceless."
+  },
+  {
+   "link": "/read/?book=the-venetians&ch=17&p=11",
+   "text": "Life that seems like a happy dream seldom lasts very long. There is generally a rough awakening. Fate comes, like the servant bidden to call us of a morning, and shakes the sleeper by the shoulder. The dream vanishes through the ivory gate, and the waking world in all its harsh reality is there."
+  },
+  {
+   "link": "/read/?book=the-venetians&ch=20&p=42",
+   "text": "Nobody has ever come back to tell us. Oh, if but once, only once, for one moment in a year, our dead could come back and look at us, and speak to us, death would not be death."
+  },
+  {
+   "link": "/read/?book=the-venetians&ch=21&p=1",
+   "text": "People are hopeful before the fact, and disappointed after the fact; the great chorus of humanity goes on. Such is life. A season of hope and disillusion."
+  },
+  {
+   "link": "/read/?book=the-venetians&ch=29&p=6",
+   "text": "Every man must die somehow; and it may not be the worst doom to drop down in the fullness of youth and vigour, knowing not the slow agonies of gradual extinction, the torture of dying by inches."
+  },
+  {
+   "link": "/read/?book=the-viaduct-murder&ch=0&p=0",
+   "text": "Nothing is ever wasted. The death of the animal fertilizes the vegetable world: bees swarm in the disused pillar-box; sooner or later, somebody will find a use for the munition-factories."
+  },
+  {
+   "link": "/read/?book=the-viaduct-murder&ch=8&p=19",
+   "text": "Always tell the truth, and people will never believe you."
+  },
+  {
+   "link": "/read/?book=the-viaduct-murder&ch=18&p=49",
+   "text": "Death will be a quiet sleep, to just and to unjust alike, nothing but a sleep."
+  },
+  {
+   "link": "/read/?book=the-vicar-of-bullhampton&ch=22&p=20",
+   "text": "There is something mean to a man in the want of success in love."
+  },
+  {
+   "link": "/read/?book=the-vicar-of-bullhampton&ch=30&p=1",
+   "text": "We are apt to suppose that love should follow personal acquaintance; and yet love at third sight is probably as common as any love at all, and it takes a great many sights before one human being can know another."
+  },
+  {
+   "link": "/read/?book=the-vicar-of-bullhampton&ch=36&p=5",
+   "text": "Such sorrow a woman feeds;—but a man starves it. Many will say that a woman feeds it, because she cannot but feed it; and that a man starves it, because his heart is of the starving kind."
+  },
+  {
+   "link": "/read/?book=the-vicar-of-bullhampton&ch=41&p=57",
+   "text": "Good law is not defined very clearly here in England; but good manners have never been defined at all."
+  },
+  {
+   "link": "/read/?book=the-vicar-of-bullhampton&ch=51&p=5",
+   "text": "It is hardly recognised that a sudden change from billiards to good books requires a strength of character which, if possessed, would probably have kept the young man altogether from falling into bad habits."
+  },
+  {
+   "link": "/read/?book=the-vicar-of-bullhampton&ch=51&p=13",
+   "text": "Men can live upon poison, can learn to endure absolute solitude, can bear contumely, scorn, and shame, and never show it."
+  },
+  {
+   "link": "/read/?book=the-vicar-of-bullhampton&ch=59&p=9",
+   "text": "It isn’t always easy to look at a man’s life. We are always looking at men’s lives, and always making mistakes."
+  },
+  {
+   "link": "/read/?book=the-vicar-of-bullhampton&ch=66&p=14",
+   "text": "The matchmaking of mothers is the natural result of mother’s love; for the ambition of one woman for another is never other than this—that the one loved by her shall be given to a man to be loved more worthily."
+  },
+  {
+   "link": "/read/?book=the-vicar-of-bullhampton&ch=66&p=74",
+   "text": "To be flattered by the love of a woman whom he does not love is almost equally unpleasant—if the man be anything of a man."
+  },
+  {
+   "link": "/read/?book=the-vicar-of-bullhampton&ch=67&p=41",
+   "text": "There are debts you can only settle by daily payments. To every man living on your land you owe such a debt. To every friend connected with you by name, or blood, or love, you owe such a debt."
+  },
+  {
+   "link": "/read/?book=the-vultures&ch=0&p=9",
+   "text": "For human confidences must be mutual. It is only to God that man can continue telling, telling, telling, and getting never a word in return."
+  },
+  {
+   "link": "/read/?book=the-vultures&ch=2&p=15",
+   "text": "Some will say that it is easy enough to be gay at the threshold of life; but experience tells that gayety is an inward sun which shines through all the changes and chances of a journey which has assuredly more bad weather than good."
+  },
+  {
+   "link": "/read/?book=the-vultures&ch=2&p=54",
+   "text": "Music and seamanship are two arts daily practised in harmony by men who have no common language. For a man is a seaman or a musician quite independently of speech."
+  },
+  {
+   "link": "/read/?book=the-vultures&ch=3&p=9",
+   "text": "For it is a lamentable fact that all men and all women are painfully like each other; it is only their faces that differ. For God has made the faces, but men have manufactured their own thoughts."
+  },
+  {
+   "link": "/read/?book=the-vultures&ch=11&p=9",
+   "text": "There is no moderation in principles. If a man has any at all, he always has some to spare for his neighbors. And who wants to act up to another man’s principles?"
+  },
+  {
+   "link": "/read/?book=the-vultures&ch=15&p=0",
+   "text": "If we contemplate our neighbour’s life with that calm indifference to his good or ill which is the only true philosophy, it will become apparent that the gods amuse themselves with men as children amuse themselves with toys. Most lives are marked by a series of events, a long roll of monotonous years, and perhaps another series of events."
+  },
+  {
+   "link": "/read/?book=the-vultures&ch=16&p=18",
+   "text": "Everybody is so kind. Do you not find it so? I hate people to be cynical. There is much more kindness in the world than anybody suspects."
+  },
+  {
+   "link": "/read/?book=the-vultures&ch=20&p=40",
+   "text": "The friendship that grows in absence and the love that comes to life between two people who are apart, are the love and friendship which raise men to such heights as human nature is permitted to attain."
+  },
+  {
+   "link": "/read/?book=the-vultures&ch=27&p=13",
+   "text": "There is no silence like that of a northern pinewood in winter; for the creatures living in the twilight there have been given by God silent feet and a stealthy habit—the smaller ones going in fear of the larger, and the beasts of prey ever alert for their natural enemy—man."
+  },
+  {
+   "link": "/read/?book=the-vultures&ch=29&p=20",
+   "text": "There are many great and good men who will write a check readily enough and look twice at a penny."
+  },
+  {
+   "link": "/read/?book=the-vultures&ch=30&p=35",
+   "text": "There is a silence that follows those great events brought about by a man which seems to call aloud for a word from God."
+  },
+  {
+   "link": "/read/?book=the-vultures&ch=31&p=5",
+   "text": "It is a pity that the word nice as applied to the character of a young man dimly suggests a want of interest."
+  },
+  {
+   "link": "/read/?book=the-vultures&ch=31&p=8",
+   "text": "All people engaging in the game of love should be warned that it is a game which never stands still, but must move onward or backward. You may play it one day in jest, and find that it must be played in earnest next time."
+  },
+  {
+   "link": "/read/?book=the-vultures&ch=36&p=46",
+   "text": "It is not only the world which appears differently to two different people, even a letter may have two meanings to two readers."
+  },
+  {
+   "link": "/read/?book=the-walls-of-jericho&ch=15&p=26",
+   "text": "Self-revelation is the supreme experience, the chief victory, of a man’s life."
+  },
+  {
+   "link": "/read/?book=the-wheels-of-chance&ch=23&p=8",
+   "text": "There is a magic quality in moonshine; it touches all that is sweet and beautiful, and the rest of the night is hidden. It has created the fairies, whom the sunlight kills, and fairyland rises again in our hearts at the sight of it, the voices of the filmy route, and their faint, soul-piercing melodies."
+  },
+  {
+   "link": "/read/?book=the-wheels-of-chance&ch=25&p=10",
+   "text": "There is very little deliberate wickedness in the world. The stupidity of our selfishness gives much the same results indeed, but in the ethical laboratory it shows a different nature."
+  },
+  {
+   "link": "/read/?book=the-white-company&ch=7&p=51",
+   "text": "It is a fool’s plan to teach a man to be a cur in peace, and think that he will be a lion in war."
+  },
+  {
+   "link": "/read/?book=the-white-company&ch=27&p=65",
+   "text": "It is easy, lady, for a man to ride forth in the light of day, and do his devoir when all men have eyes for him. But in a woman’s heart there is a strength and truth which asks no praise, and can but be known to him whose treasure it is."
+  },
+  {
+   "link": "/read/?book=the-white-feather&ch=0&p=44",
+   "text": "It is always unpleasant to be the only survivor of an exceptionally good team."
+  },
+  {
+   "link": "/read/?book=the-white-feather&ch=2&p=60",
+   "text": "It is never pleasant to feel one has been bluffed."
+  },
+  {
+   "link": "/read/?book=the-white-feather&ch=8&p=30",
+   "text": "A man may be a fine boxer himself, up to every move of the game, and a champion of champions, but for all that he may not be a good teacher."
+  },
+  {
+   "link": "/read/?book=the-wisdom-of-father-brown&ch=1&p=13",
+   "text": "Men who see the shortcut to good living will never go by the new elaborate roads."
+  },
+  {
+   "link": "/read/?book=the-woodlanders&ch=14&p=34",
+   "text": "The countryman who is obliged to judge the time of day from changes in external nature sees a thousand successive tints and traits in the landscape which are never discerned by him who hears the regular chime of a clock, because they are never in request."
+  },
+  {
+   "link": "/read/?book=the-woodlanders&ch=15&p=38",
+   "text": "Human love is a subjective thing—the essence itself of man, as that great thinker Spinoza the philosopher says—ipsa hominis essentia—it is joy accompanied by an idea which we project against any suitable object in the line of our vision, just as the rainbow iris is projected against an oak, ash, or elm tree indifferently."
+  },
+  {
+   "link": "/read/?book=the-woodlanders&ch=37&p=9",
+   "text": "There is no such thing as a stationary love: men are either loving more or loving less."
+  },
+  {
+   "link": "/read/?book=the-worm-ouroboros&ch=27&p=82",
+   "text": "Kings and governors that do exult in strength and beauty and lustihood and rich apparel, showing themselves for awhile upon the stage of the world and open dominion of high heaven, what are they but the gilded summer fly that decayeth with the dying day?"
+  },
+  {
+   "link": "/read/?book=theodore-savage&ch=3&p=13",
+   "text": "If the human animal must fight—and nothing seems to stop it—it should kill off its scientific men."
+  },
+  {
+   "link": "/read/?book=there-is-confusion&ch=11&p=15",
+   "text": "Love is a wonderful, rare thing, very beautiful, very sweet, but you can do without it."
+  },
+  {
+   "link": "/read/?book=there-is-confusion&ch=35&p=2",
+   "text": "There is nothing like humor to speed the wheels of life."
+  },
+  {
+   "link": "/read/?book=these-old-shades&ch=12&p=42",
+   "text": "It is a vulgarity. There are many sins, ma belle, but only one that is unforgivable. That is vulgarity."
+  },
+  {
+   "link": "/read/?book=through-the-brazilian-wilderness&ch=6&p=30",
+   "text": "Travelling through a wild country where there is little food for man or beast is beset with difficulties almost inconceivable to the man who does not himself know this kind of wilderness, and especially to the man who only knows the ease of civilization."
+  },
+  {
+   "link": "/read/?book=through-the-looking-glass&ch=2&p=20",
+   "text": "Never mind what they all say, my dear, but take a return-ticket every time the train stops."
+  },
+  {
+   "link": "/read/?book=unnatural-death&ch=21&p=116",
+   "text": "In those last weeks or hours of pain and unconsciousness, the soul may be undergoing some necessary part of its pilgrimage on earth. It isn’t our business to cut it short. Who are we to take life and death into our hands?"
+  },
+  {
+   "link": "/read/?book=waverley&ch=21&p=46",
+   "text": "There is mist on the mountain, and night on the vale,\nBut more dark is the sleep of the sons of the Gael.\nA stranger commanded—it sunk on the land,\nIt has frozen each heart, and benumb’d every hand!"
+  },
+  {
+   "link": "/read/?book=waverley&ch=28&p=5",
+   "text": "There are mists too in the mental as well as the natural horizon, to conceal what is less pleasing in distant objects, and there are happy lights, to stream in full glory upon those points which can profit by brilliant illumination."
+  },
+  {
+   "link": "/read/?book=waverley&ch=53&p=23",
+   "text": "Love will subsist on wonderfully little hope, but not altogether without it."
+  },
+  {
+   "link": "/read/?book=when-the-world-shook&ch=0&p=29",
+   "text": "For if one had real faith one would always persevere, knowing that in every work undertaken with high aim, there is an element of nobility, however humble and unrecognised that work may seem to be."
+  },
+  {
+   "link": "/read/?book=when-the-world-shook&ch=0&p=58",
+   "text": "It is easy to make money on a rising market, but when it is falling the matter is very different."
+  },
+  {
+   "link": "/read/?book=when-the-world-shook&ch=20&p=27",
+   "text": "Whatever else is false, at least the stars in their motions can never die."
+  },
+  {
+   "link": "/read/?book=when-the-world-shook&ch=21&p=57",
+   "text": "What is the use of showing miracles to a man who could always work a bigger one himself?"
+  },
+  {
+   "link": "/read/?book=when-the-world-shook&ch=22&p=83",
+   "text": "Life passes like breath fading from a mirror. So should all talk who breathe beneath the sun."
+  },
+  {
+   "link": "/read/?book=when-the-world-shook&ch=23&p=118",
+   "text": "It is a long road and the climb is steep, but at last it leads to the light of the blessed sun, nor are there any pitfalls in the path."
+  },
+  {
+   "link": "/read/?book=while-the-billy-boils&ch=27&p=13",
+   "text": "Nearly every man the traveller meets in the bush is about as dirty and ragged as himself, and just about as hard up; but in the city nearly every man the poor unemployed meets is a dude, or at least, well dressed, and the unemployed feels dirty and mean and degraded by the contrast—and despised."
+  },
+  {
+   "link": "/read/?book=while-the-billy-boils&ch=50&p=11",
+   "text": "There is something sad and pathetic about that old practical joke—as indeed there is with all bush jokes. There seems a quiet sort of sadness always running through outback humour—whether alleged or otherwise."
+  },
+  {
+   "link": "/read/?book=white-fang&ch=15&p=15",
+   "text": "With the simpler creatures, good and bad are things simply understood. The good stands for all things that bring easement and satisfaction and surcease from pain. Therefore, the good is liked. The bad stands for all things that are fraught with discomfort, menace, and hurt, and is hated accordingly."
+  },
+  {
+   "link": "/read/?book=whose-body&ch=12&p=9",
+   "text": "The really essential factors of success in any undertaking are money and opportunity, and as a rule, the man who can make the first can make the second."
+  },
+  {
+   "link": "/read/?book=william-an-englishman&ch=1&p=10",
+   "text": "It is a mistake to suppose that either nations or individuals will necessarily like the people they see most of; if you must know a man in order to love him, you seldom hate a man with whom you have not acquaintance."
+  },
+  {
+   "link": "/read/?book=william-an-englishman&ch=14&p=0",
+   "text": "There is, and always will be, the self-centred temperament that can shut its eyes to the fact and tread the pathways of the paradise of fools, even if it treads them alone; but on the whole humanity is reasonable and, given a fact, however surprising and savagely unpleasant, accepts it because it must."
+  },
+  {
+   "link": "/read/?book=wind-in-the-willows&ch=1&p=5",
+   "text": "All along the backwater,\nThrough the rushes tall,\nDucks are a-dabbling,\nUp tails all!"
+  },
+  {
+   "link": "/read/?book=wind-in-the-willows&ch=9&p=6",
+   "text": "It is all very well, when you have a light heart, and a clear conscience, and money in your pocket, and nobody scouring the country for you to drag you off to prison again, to follow where the road beckons and points, not caring whither."
+  },
+  {
+   "link": "/read/?book=wings-of-dove&ch=11&p=73",
+   "text": "Hard things have come to you in youth, but you mustn’t think life will be for you all hard things. You’ve the right to be happy. You must make up your mind to it. You must accept any form in which happiness may come."
+  },
+  {
+   "link": "/read/?book=wired-love&ch=9&p=119",
+   "text": "Love, it is said, is blind. So, to some things, perhaps, it is, but never to a rival."
+  },
+  {
+   "link": "/read/?book=wired-love&ch=14&p=172",
+   "text": "Love brings the most intense sorrows, the keenest joys of life. But there must always be some lives, into which comes only the sadness, and none of the bliss, of loving."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=0&p=18",
+   "text": "Nothing succeeds like the success that knows how to draw a crowd."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=1&p=0",
+   "text": "A man who never makes mistakes never makes anything else either."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=2&p=2",
+   "text": "Youth has the upper hand in these cases, for life is a larger thing when we are young. As we get on in years, our eggs, to use a homely simile, have a way of accumulating into one basket."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=7&p=4",
+   "text": "Men are in the habit of associating in daily, almost hourly, intercourse with others who are never really their friends and are always held at a distance."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=7&p=8",
+   "text": "Men have carried through a brilliant campaign—a world-affecting scheme—side by side, working with one mind and one heart; and when the result has been attained they drop out of each other’s lives forever."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=14&p=1",
+   "text": "There is nothing that brings men so close to each other as a common grievance or a common danger. Men who find pleasure in the same game or the same pursuit are drawn together by a common taste; but in the indulgence of it there is sure to arise, sooner or later, a spirit of competition."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=15&p=1",
+   "text": "There is no power so subtle and so strong as that of association. We have learnt to associate mustard with beef, and therefore mustard shall be eaten with beef until the day when the lion shall lie down with the lamb."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=15&p=25",
+   "text": "It is the little trifle that betrays the man, and not the larger issues of life in which we usually follow precedent."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=17&p=28",
+   "text": "The best way to take the world is to wring it dry—not to try and convert it and make it better, but to turn its vices to account. That method has the double advantage of serving one’s purpose at the time, and standing as a warning later."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=19&p=37",
+   "text": "No man can define a true leader; for one is too autocratic and the next too easily led; one is too quick-tempered, another too reserved."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=19&p=43",
+   "text": "The only novelty is the human heart—Central Man. That is never stale, and there are depths still unexplored, heights still unattained, warm rivers of love, cold streams of hatred, and vast plains where strange motives grow."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=20&p=0",
+   "text": "Since all that I can ever do for thee\nIs to do nothing, may’st thou never see,\nNever divine, the all that nothing costeth me."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=20&p=14",
+   "text": "It is not, after all, the life that makes the man. There are gentle backwoodsmen, and ruffians among those who live in drawing-rooms."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=21&p=0",
+   "text": "Who has lost all hope has also lost all fear."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=24&p=3",
+   "text": "There is nothing so wearing as a constant suspense, a never-resting fear; and if a man knows that both may be relieved by a slight overindulgence he must be a strong man indeed if he can turn aside."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=24&p=15",
+   "text": "To be a thorough villain one must possess, first of all, good health; secondly, untiring energy; and thirdly, a certain enthusiasm for wrongdoing for its own sake. Criminals of the first standard have always loved crime."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=26&p=14",
+   "text": "There is something in the spring of human muscles unlike any other motive power; the power of thought may be felt even on the pole of a litter, and one thing that modern invention can never equal is the comfort of being carried on the human shoulder."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=26&p=56",
+   "text": "There are times when a man may actually be afraid for the want of a woman, but that is usually for the want of one particular woman."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=28&p=19",
+   "text": "The great secret of success in the world is to be different from other people and conceal the fact."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=34&p=69",
+   "text": "The human heart has a singular way of seeing farther than its astute friend and coadjutor, the brain. It sometimes refuses to be filled with glee, when outward circumstances most distinctly demand that state. And at other times, when outward things are strong, not to say opaque, the heart is joyful, and we know not why."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=35&p=57",
+   "text": "It seems that there is such a thing as a humdrum happiness in marriage. I have seen quite elderly people who seem still to take pleasure in each other’s society."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=36&p=13",
+   "text": "Men do not want to love so much as to be loved."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=36&p=16",
+   "text": "There was no reason why the young people should wait. And when there is no reason why the young people should wait, there is every reason why they should not do so."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=40&p=12",
+   "text": "There is a time that comes as surely as death will come in the life of every beautiful woman—a time wherein she suddenly realises how trivial a thing her beauty is—how limited, how useless, how ineffectual!"
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=41&p=79",
+   "text": "The ways of Nature are past comprehension, and no man can say who sows the seed that crops up in strange places."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=43&p=12",
+   "text": "There is no patience like that of expectation in an old heart."
+  },
+  {
+   "link": "/read/?book=with-edged-tools&ch=43&p=13",
+   "text": "The battle between old age and a stubborn will is long. But old age wins. It never raises the siege."
+  },
+  {
+   "link": "/read/?book=within-and-without&ch=9&p=1",
+   "text": "Of noise alone is born the inward sense\nOf silence; and from action springs alone\nThe inward knowledge of true love and faith."
+  },
+  {
+   "link": "/read/?book=within-and-without&ch=41&p=0",
+   "text": "And should the twilight darken into night,\nAnd sorrow grow to anguish, be thou strong;\nThou art in God, and nothing can go wrong\nWhich a fresh life-pulse cannot set aright.\nThat thou dost know the darkness, proves the light."
+  },
+  {
+   "link": "/read/?book=within-and-without&ch=67&p=0",
+   "text": "Each time we smell the autumn’s dying scent,\nWe know the primrose time will come again;\nNot more we hope, nor less would soothe our pain."
+  },
+  {
+   "link": "/read/?book=within-and-without&ch=67&p=1",
+   "text": "Work on. One day, beyond all thoughts of praise,\nA sunny joy will crown thee with its rays;\nNor other than thy need, thy recompense."
+  },
+  {
+   "link": "/read/?book=wolf-solent&ch=2&p=55",
+   "text": "All history lies in selection. We can’t put in everything. We must put in only what’s got pith and sap and salt."
+  },
+  {
+   "link": "/read/?book=wolf-solent&ch=14&p=29",
+   "text": "There is no reality but what the mind fashions out of itself. There is nothing but a mirror opposite a mirror, and a round crystal opposite a round crystal, and a sky in water opposite water in a sky."
+  },
+  {
+   "link": "/read/?book=wolf-solent&ch=15&p=189",
+   "text": "All the world over people say good night. They think it does something, I suppose."
+  },
+  {
+   "link": "/read/?book=wolf-solent&ch=21&p=149",
+   "text": "Ay! the god of human sorrow is a man; but Love crucifies women."
+  },
+  {
+   "link": "/read/?book=yashka&ch=6&p=79",
+   "text": "There is great satisfaction in helping a suffering human being. There is great reward in the gratitude of a man tortured with suffering whom one has saved."
+  },
+  {
+   "link": "/read/?book=years-of-grace&ch=66&p=24",
+   "text": "Love and fear, which always go hand in hand. When you love people, you are always really afraid—afraid of hurting them, afraid of disillusioning them, afraid of the spoken word which may upset the apple cart."
+  }
+ ]
+}

@@ -221,6 +221,31 @@ console.log("\n## The quotes the finder found, by batch (notes/quotes.md, Exhaus
   }
   const unrecorded = batched.filter((q) => !kept.has(`${sources[q.id].batch}\u0000${sources[q.id].link}\u0000${q.text}`));
   chk(unrecorded.length === 0 && kept.size === batched.length, "the quotes of each batch are exactly the lines its review kept (scripts/lib/quotes-batch-<n>.json)", `${batched.length} quotes, ${kept.size} kept${unrecorded.length ? `; ${unrecorded.slice(0, 3).map((q) => q.id).join(", ")}` : ""}`);
+  /* Each batch is its own slice of the books, reviewed in its own note
+     (batch 2 and on, as batch 1): the batches run 1, 2, ... with none
+     missing; a quote of batch n comes from a book of batch n's slice
+     that gives candidates; and the note's kept lines are the kept list. */
+  const { batchBooks, NO_CANDIDATES } = await import("./find-quotes.mjs");
+  const maxN = Math.max(...batchNos);
+  const gaps = Array.from({ length: maxN }, (_, i) => i + 1).filter((n) => !batchNos.includes(n));
+  chk(gaps.length === 0, "the batches run from 1 with none missing", gaps.length ? `no quotes in batch ${gaps.join(", ")}` : `1 to ${maxN}`);
+  const outside = [];
+  const notes = [];
+  for (const n of [...batchNos].sort((x, y) => x - y)) {
+    const slice = new Set((await batchBooks(n)).books);
+    for (const q of batched.filter((x) => sources[x.id].batch === n)) {
+      const slug = LINK.exec(sources[q.id].link)[1];
+      if (!slice.has(slug) || Object.hasOwn(NO_CANDIDATES, slug)) outside.push(`${q.id} (batch ${n})`);
+    }
+    let md = "";
+    try { md = readFileSync(resolve(`notes/quotes-batch-${n}.md`), "utf8"); } catch { notes.push(`batch ${n}: no notes/quotes-batch-${n}.md`); continue; }
+    const f = JSON.parse(readFileSync(resolve(`scripts/lib/quotes-batch-${n}.json`), "utf8"));
+    const keptLinks = [...md.matchAll(/^- K(?:, cut)?: .*?\(\[book=[^\]]+\]\((\/read\/\?book=[a-z0-9-]+&ch=\d+&p=\d+)\)/gm)].map((m) => m[1]).sort();
+    const listLinks = f.kept.map((k) => k.link).sort();
+    if (keptLinks.length !== listLinks.length || keptLinks.some((l, i) => l !== listLinks[i])) notes.push(`batch ${n}: the note keeps ${keptLinks.length}, the list ${listLinks.length}`);
+  }
+  chk(outside.length === 0, "each quote of a batch comes from a book of that batch's slice, one that gives candidates", outside.slice(0, 3).join(", "));
+  chk(notes.length === 0, "each batch's review note (notes/quotes-batch-<n>.md) keeps exactly the lines of its kept list", notes.slice(0, 3).join("; "));
 }
 
 console.log("\n## The random quote picks a work first (engine/quotes.js, randomQuote)");
