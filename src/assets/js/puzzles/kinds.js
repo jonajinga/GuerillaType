@@ -23,7 +23,11 @@
              kept from it.
    `one`     the prompt shows one item at a time, the one the cursor
              is in (mental math's problem).
-   `noun`    one of them, in a sentence; `nouns` several. */
+   `noun`    one of them, in a sentence; `nouns` several.
+   `pd`      a public-domain text kept in a few files by id (Correspondence
+             and Myths, release 262; puzzles/pd-texts.js): the run sets
+             the text's title over it and its writer under it, as a poem
+             does, and a run typed to its end marks it typed on its list. */
 
 export const KINDS = {
   proverb: {
@@ -75,6 +79,20 @@ export const KINDS = {
     blurb: "type figures as data-entry tests set them, each ended with Enter.",
     hides: false, assists: false, literary: false, enter: true, window: true, badges: false, keep: ["figures", "len"],
     startLine: "Type each figure, then Enter.",
+  },
+  /* Famous letters in the public domain, each whole (release 262;
+     plans/modes.md, item 3), and Bulfinch's tellings of the myths
+     (item 6). Named Correspondence so it is not taken for Letter
+     practice. No achievements of their own yet (`badges: false`). */
+  correspondence: {
+    id: "correspondence", name: "Correspondence", noun: "letter", nouns: "letters", label: "A letter",
+    blurb: "type a famous letter, whole, as its edition prints it.",
+    hides: false, assists: false, literary: true, pd: true, badges: false,
+  },
+  myth: {
+    id: "myth", name: "Myths", noun: "myth", nouns: "myths", label: "A myth",
+    blurb: "type a myth as Thomas Bulfinch told it: Greek and Roman, Norse, or Arthurian.",
+    hides: false, assists: false, literary: true, pd: true, badges: false,
   },
 };
 
@@ -129,5 +147,31 @@ export function riddleRound(item, source) {
     verse: item.text,
     reveal: [`The answer: ${item.answer}`],
     source,
+  };
+}
+
+/* A letter or a myth as it is typed (release 262): its paragraphs, its
+   title, and what the card says after it. `source` is its edition, as
+   meta.json lists it. `meta` is what the practice page shows over and
+   under the text, as it shows a poem's. */
+export function pdRound(kind, id, r, source) {
+  if (!r || !Array.isArray(r.paras) || !r.paras.length) return null;
+  const letter = kind === "correspondence";
+  const src = source || {};
+  return {
+    id,
+    text: r.paras.length > 1 ? r.paras.slice() : r.paras[0],
+    title: letter ? "Correspondence" : "Myths",
+    reveal: letter
+      ? [`${r.writer} to ${r.recipient}, ${r.dateText}.`]
+      : [`${r.title}, from ${r.chapter}.`],
+    source: { title: src.title || "", by: letter ? "" : src.by || "", printed: [letter ? src.credit : "", src.printed].filter(Boolean).join(", "), rights: src.rights || "", host: src.host || "", url: src.url || "" },
+    meta: {
+      kind, sourceId: id,
+      title: letter ? `To ${r.recipient}` : r.title,
+      author: letter ? r.writer : "Thomas Bulfinch",
+      year: letter ? r.dateText : null,
+      source: src.title || "",
+    },
   };
 }

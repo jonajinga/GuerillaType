@@ -17,6 +17,9 @@ export default {
   counts: {
     proverb: ((read("src/data/proverbs.json") || {}).proverbs || []).length,
     riddle: ((read("src/data/riddles.json") || {}).riddles || []).length,
+    /* The letters and the myths (release 262), every id in their files. */
+    correspondence: ((read("src/data/correspondence/meta.json") || {}).ids || []).length,
+    myth: ((read("src/data/myths/meta.json") || {}).ids || []).length,
     blank: blanks.length,
     capitals: quiz.capitals.count,
     elements: quiz.elements.count,

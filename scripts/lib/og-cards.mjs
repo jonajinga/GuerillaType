@@ -45,6 +45,9 @@ export const KIND_CARDS = [
   { out: "og/poems.png", src: "po:p-dickinson-hope-is-thing-with-feathers", data: "src/data/poetry.json" },
   { out: "og/lessons.png", src: "ls:1", data: "src/_data/lessons.js" },
   { out: "og/challenges.png", src: "ch:sp-15", data: "src/_data/challenges.js" },
+  /* Correspondence and Myths (release 262). */
+  { out: "og/correspondence.png", src: "lt:lincoln-to-bixby-1864-11-21", data: "src/data/correspondence" },
+  { out: "og/myths.png", src: "my:cupid-and-psyche-1", data: "src/data/myths" },
 ];
 
 /* The kinds whose items once had a card each, at og/<dir>/<id>.png, and

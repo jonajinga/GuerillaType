@@ -111,6 +111,9 @@ export const PAGES = [
   /* The proverbs and the riddles, each a list (release 215). */
   { slug: "proverbs", url: "/proverbs/", builds: BOTH },
   { slug: "riddles", url: "/riddles/", builds: BOTH },
+  /* The letters and the myths, each a list (release 262). */
+  { slug: "correspondence", url: "/correspondence/", builds: BOTH },
+  { slug: "myths", url: "/myths/", builds: BOTH },
   /* The dictionary, A to Z (release 214, plans/dictionary.md): its first
      fifty entries, as the page opens (it loads more only as a reader
      scrolls by hand). */

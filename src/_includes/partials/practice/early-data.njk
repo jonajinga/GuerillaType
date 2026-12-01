@@ -166,6 +166,8 @@
     else if (m === "poem" && q.has("pid")) f.push("/data/poetry.json");
     else if (m === "parable" && q.has("pid")) f.push("/data/parables.json");
     else if (m === "idiom" && q.has("iid")) f.push("/data/idioms.json");
+    /* A letter or a myth (release 262): the list of ids every run reads. */
+    else if (m === "correspondence" || m === "myth") f.push("/data/" + (m === "myth" ? "myths" : "correspondence") + "/meta.json");
     for (var i = 0; i < f.length; i++) get(f[i]);
   }catch(e){}
 })();
