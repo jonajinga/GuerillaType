@@ -85,7 +85,9 @@ export const STYLES = [
   { id: "style-hammock", step: 1, name: "Jungle hammock tent", grade: "standard", scene: { ground: "grass", trees: "jungle" },
     draw: (o) => ({ body: broadleaf(52, GY, 90, 30, "pine") + broadleaf(176, GY, 86, 28, "pine") + ln("M56,70Q114,108 172,70", C("rope"), 0.8)
       + sh(poly([[70, 66], [158, 66], [178, 100], [50, 100]]), "olive", { lo: [0, 2], hi: [0, 1] }) + fl(poly([[114, 58], [70, 66], [158, 66]]), "olive-lo") + ln("M114,58V66", C("rope"), 0.6)
-      + sh(`M70,88Q114,112 158,88L158,92Q114,118 70,92Z`, bandTones(bandHex(o.band || "teal")), { lo: [0, 1.4], hi: [0, 0.8] }) + ln("M58,72L70,88M170,72L158,88", C("rope"), 0.6) + fireRing(114, GY + 4, 0.5), roof: [114, 58], yard: [200, GY], door: null }) },
+      + sh(`M70,88Q114,112 158,88L158,92Q114,118 70,92Z`, bandTones(bandHex(o.band || "teal")), { lo: [0, 1.4], hi: [0, 0.8] }) + ln("M58,72L70,88M170,72L158,88", C("rope"), 0.6) + fireRing(114, GY + 4, 0.5)
+      + `<path d="${rect(150, 100, 14, 24)}" fill="${C("cream")}" fill-opacity=".6"/>` + ln("M150,100V124M155,100V124M159,100V124M164,100V124M150,106H164M150,112H164M150,118H164", C("cream", 2), 0.35) + plank(149, 99, 16, 2, "olive"),
+      roof: [114, 58], yard: [200, GY], door: [150, 100, 14, 24] }) },
   { id: "style-desert-tent", step: 1, name: "Desert tent", grade: "standard", scene: { ground: "sand" },
     draw: (o) => { let s = shadowUnder(64, 170) + sh(`M60,124L72,82L120,74L168,82L176,124Z`, "cloth", { lo: [2, 0], hi: [1.2, 0] }); for (const x of [80, 104, 128, 152]) s += fl(poly([[x, 80.6], [x + 8, 79.4], [x + 12 + (x - 120) * 0.1, 124], [x + 4 + (x - 120) * 0.1, 124]]), "red"); s += fl(`M104,124L110,98H130L136,124Z`, "hole") + pennant(120, 56, o.band || "teal", 18) + palm(28, GY, 60, -1); return { body: s, door: [108, 98, 24, 26], roof: [120, 74], yard: [200, GY] }; } },
   { id: "style-snow-tent", step: 1, name: "Snow tent", grade: "standard", scene: { ground: "snow" },
@@ -135,8 +137,29 @@ function wheel(cx, cy, r) { let s = ln(ell(cx, cy, r), C("iron"), 1.4); for (let
 function railcar(x, w, mat, o = {}) {
   let s = shadowUnder(x, x + w, GY - 2) + wheel(x + 12, GY - 5, 5) + wheel(x + w - 12, GY - 5, 5) + plank(x - 2, GY - 13, w + 4, 4, "iron");
   s += sh(rect(x, GY - 13 - (o.h || 30), w, o.h || 30, 1), mat, { lo: [1.6, 1], hi: [1, 0.6] }) + sh(`M${x - 3},${GY - 13 - (o.h || 30)}Q${x + w / 2},${GY - 22 - (o.h || 30)} ${x + w + 3},${GY - 13 - (o.h || 30)}Z`, "iron", { lo: [0, 1], hi: [0, 0.6] });
-  for (let i = 0; i < (o.wins || 0); i++) s += winOut(x + 8 + i * ((w - 16) / o.wins), GY - 35, (w - 16) / o.wins - 5, 10, { sill: false });
+  const ww = w - 16 - (o.door ? 14 : 0);
+  for (let i = 0; i < (o.wins || 0); i++) s += winOut(x + 8 + i * (ww / o.wins), GY - 35, ww / o.wins - 5, 10, { sill: false });
+  if (o.door) s += doorOut(x + w - 18, GY - 13 - (o.h || 30) + 6, 10, (o.h || 30) - 6, [C(mat, 1), C(mat, 2), C(mat, 2)]) + plank(x + w - 20, GY - 12, 14, 2, "iron");
   return s;
+}
+function mooredFloat(cx, y, toX, toY) {
+  let s = ln(`M${cx + 18},${y + 1}Q${r2((cx + 18 + toX) / 2)},${r2(Math.max(y, toY) + 6)} ${toX},${toY}`, C("rope"), 0.6);
+  s += [cx - 11, cx + 11].map((x) => sh(ell(x, y + 3.4, 7, 3.4), "red", { lo: [0, 1], hi: [0, 0.6] })).join("") + plank(cx - 21, y - 1, 42, 3, "wood");
+  s += at(1, ln(`M${cx - 26},${y + 6}h8M${cx + 18},${y + 7}h8`, C("water", 0), 0.6));
+  return { s, yard: [cx, y - 1] };
+}
+function trackPlatform(cx, y) {
+  const x = cx - 22;
+  return { s: shadowUnder(x, x + 44, y + 7) + sh(rect(x, y, 44, 7, 0.6), "stone", { lo: [0, 1.4], hi: [0, 0.8] }) + plank(x - 1, y - 1.6, 46, 2.4, "wood"), yard: [cx, y - 1.6] };
+}
+function skyDeck(cx, y, toX, toY) {
+  let s = ln(`M${toX},${toY}Q${r2((toX + (toX < cx ? cx - 18 : cx + 18)) / 2)},${r2(Math.max(y, toY) - 2)} ${toX < cx ? cx - 18 : cx + 18},${y}`, C("rope"), 0.5);
+  s += [cx - 14, cx + 14].map((x) => fl(rect(x - 1, y, 2, 8), "woodDark")).join("") + plank(cx - 20, y - 1, 40, 3, "wood");
+  s += fl(`M${cx - 26},${y + 12}c2,-5 8,-7 12,-4c3,-5 11,-6 15,-1c4,-4 12,-3 13,2c4,0 6,3 5,6h-46c-3,0 -3,-3 1,-3z`, "var(--vb-campSky-hi)");
+  return { s, yard: [cx, y - 1] };
+}
+function seaLedge(cx, y) {
+  return { s: sh(poly([[cx - 20, y + 10], [cx - 16, y + 1], [cx - 8, y - 1], [cx + 12, y - 1], [cx + 18, y + 2], [cx + 22, y + 10]]), "stone", { lo: [1.2, 1.2], hi: [0.8, 0.8] }), yard: [cx, y - 1] };
 }
 function dome(cx, by, r, mat = "steel", open = true) {
   let s = sh(`M${cx - r},${by}A${r},${r} 0 0 1 ${cx + r},${by}Z`, mat, { lo: [2, 1.4], hi: [1.2, 1] });
@@ -157,7 +180,10 @@ export const KINDS = [
       s += ln("M84,84V124M94,84V124", C("woodDark"), 1);
       let door = null, roof = [118, 40];
       if (n >= 2) { const hh = house({ x: 96, by: 80, w: n >= 3 ? 50 : 34, h: 24, roof: "thatch", roofH: 18, wall: n >= 3 ? "bamboo" : "boards", wins: n >= 3 ? [[6, 7, 10, 9]] : [], door: [n >= 3 ? 30 : 12, 12, 18] }); s += hh.s; door = hh.door; roof = hh.roof; }
-      else s += ln("M86,80V68H150V80", C("rope"), 0.8);
+      else {
+        s += ln("M97,68H150V80", C("rope"), 0.8) + [85, 96].map((x) => sh(rect(x, 62, 2.4, 18, 0.4), "woodDark", { lo: [0.6, 0], hi: 0 })).join("") + plank(83.6, 59.6, 16.2, 2.6, "woodDark");
+        door = [87.4, 62, 8.6, 18];
+      }
       if (n >= 3) s += pennant(121, 32, o.band || "teal", 14);
       if (n >= 4) { const h2 = house({ x: 178, by: 72, w: 32, h: 18, roof: "thatch", roofH: 14, wall: "bamboo", wins: [[11, 5, 9, 8]] }); s += plank(170, 72, 48, 3, "wood") + h2.s + bridge(154, 172, 78); }
       if (n >= 5) { const h3 = house({ x: 26, by: 74, w: 30, h: 18, roof: "thatch", roofH: 14, wall: "bamboo", wins: [[10, 5, 9, 8]] }); s += plank(18, 74, 46, 3, "wood") + h3.s + bridge(62, 84, 80) + ln("M30,56Q118,74 206,52", C("iron"), 0.4) + [50, 80, 150, 180].map((x, i) => fl(ell(x, 60 + (i % 2) * 6, 1.8), "#FFE6A6")).join(""); }
@@ -169,7 +195,11 @@ export const KINDS = [
       let s = "", door = null, roof = null;
       const L = [0, 70, 64, 46, 32, 22][n], R = 240 - L;
       if (n <= 2) { for (let i = 0; i < 8; i++) s += sh(rect(L + i * 13, 112, 13, 9, 4.5), "wood", { lo: [0, 1.4], hi: [0, 0.8] });
-        if (n === 1) s += sh(poly([[104, 112], [120, 80], [120, 112]]), "cloth", { lo: [1, 0], hi: 0 }) + fl(rect(119.4, 72, 1.2, 40), "woodDark") + pennant(120, 66, o.band || "teal"), roof = [120, 70];
+        if (n === 1) {
+          s += sh(poly([[104, 112], [120, 80], [120, 112]]), "cloth", { lo: [1, 0], hi: 0 }) + fl(rect(119.4, 72, 1.2, 40), "woodDark") + pennant(120, 66, o.band || "teal"), roof = [120, 70];
+          s += sh(poly([[134, 112], [134, 98], [149, 86], [164, 98], [164, 112]]), "cloth", { lo: [1.4, 0], hi: [0.8, 0] }) + ln("M134,98L149,86L164,98", C("woodDark"), 0.8) + fl(rect(143, 98, 12, 14), "hole");
+          door = [143, 98, 12, 14];
+        }
         else { const hh = house({ x: 92, by: 112, w: 44, h: 24, roof: "gable", roofH: 12, roofMat: "iron", wall: "boards", wins: [[5, 6, 9, 8]], door: [26, 11, 18] }); s += hh.s + pennant(150, 84, o.band || "teal", 26); door = hh.door; roof = hh.roof; } }
       else {
         s += hull(L, R, 110, 14, n === 5 ? "red" : "woodDark");
@@ -179,7 +209,8 @@ export const KINDS = [
         if (n >= 5) s += [L + 70, L + 84].map((x) => sh(rect(x, 34, 7, 32), "iron", { lo: [1.4, 0], hi: [0.8, 0] }) + smoke(x + 3.5, 30, "smoke")).join("") + sh(`M${R - 26},110A16,16 0 0 1 ${R + 6},110Z`, "red", { lo: [1.2, 1.2], hi: [0.8, 0.8] });
         s += flagPole(L + 8, 110, n >= 4 ? 52 : 34, o.band || "teal");
       }
-      return { body: s, door, roof, yard: null };
+      const f = mooredFloat(34, 137, L + 2, n <= 2 ? 116 : 118);
+      return { body: s + f.s, door, roof, yard: f.yard };
     } },
   { id: "cave", name: "Cave by a waterfall", grade: "unique", steps: ["Rock shelter", "Cave", "Cave with a door", "Waterfall cave", "Hidden headquarters"], scene: { ground: "rock" },
     room: { wall: "wall-stone", floor: "floor-rock", win: "arch", view: "view-falls" , shelter: "cave" },
@@ -188,7 +219,12 @@ export const KINDS = [
       let door = null;
       const mouth = n === 1 ? `M80,124V104Q110,86 146,104V124Z` : `M86,124V96Q112,64 138,96V124Z`;
       s += fl(mouth, "hole");
-      if (n <= 2) s += fireRing(112, 126, 0.55);
+      if (n <= 2) {
+        const top = n === 1 ? 100 : 96;
+        s += fireRing(152, 126, 0.55) + [99, 123].map((x) => sh(rect(x, top - 2, 2.4, 126 - top, 0.4), "wood", { lo: [0.6, 0], hi: 0 })).join("") + plank(97, top - 3.4, 30, 2.4, "wood")
+          + sh(`M101.4,${top - 1}H113Q109,${(top + 124) / 2} 104.6,124H101.4Z`, "leather", { lo: [1, 0], hi: [0.6, 0] });
+        door = [101.4, top, 21.6, 124 - top];
+      }
       if (n >= 3) { s += plank(84, 92, 56, 4, "wood") + [86, 134].map((x) => fl(rect(x, 92, 4, 32), "wood")).join("") + doorOut(100, 98, 24, 26, "woodDark", { arch: true }); door = [100, 98, 24, 26]; s += winOut(146, 100, 12, 10) + pennant(112, 58, o.band || "teal", 14); }
       if (n >= 4) s += `<g>` + inside(rect(176, 36, 26, 92), Array.from({ length: 7 }, (_, i) => fl(rect(176 + i * 4, -60, 3, 200), i % 2 ? "water" : "water-hi")).join("")) + `</g>` + fl(ell(189, 126, 26, 4), "water-hi");
       if (n >= 5) s += winOut(46, 80, 12, 10) + winOut(60, 56, 12, 10) + winOut(150, 60, 12, 10) + flagPole(130, 30, 30, o.band || "teal") + ln("M70,26V6", C("steel"), 1);
@@ -198,7 +234,11 @@ export const KINDS = [
     room: { wall: "wall-logs", floor: "floor-planks", win: "square", view: "view-mountains" , shelter: "tent", tent: "olive" },
     draw: (n, o) => {
       let s = pine(22, GY, 70, 20, true) + pine(220, GY, 60, 18, true), door = null, roof;
-      if (n === 1) { s += sh(poly([[86, 80], [140, 80], [148, 124], [70, 124]]), "olive", { lo: [0, 2], hi: [0, 1] }) + ln("M86,80V124M140,80V124", C("woodDark"), 1.6) + fireRing(166, GY + 4, 0.5) + pennant(140, 62, o.band || "teal"); roof = [113, 80]; }
+      if (n === 1) {
+        s += sh(poly([[86, 80], [140, 80], [148, 124], [70, 124]]), "olive", { lo: [0, 2], hi: [0, 1] }) + ln("M86,80V124M140,80V124", C("woodDark"), 1.6) + fireRing(166, GY + 4, 0.5) + pennant(140, 62, o.band || "teal"); roof = [113, 80];
+        s += fl(rect(105, 100, 16, 24), "hole") + sh(rect(103, 96.6, 20, 3.4, 1.7), "olive", { lo: [0, 1], hi: [0, 0.6] });
+        door = [105, 100, 16, 24];
+      }
       else {
         const w = n === 2 ? 60 : n === 3 ? 84 : 100, x = 120 - w / 2;
         const hh = house({ x, w, h: n >= 4 ? 52 : 36, roof: "gable", roofH: n >= 4 ? 30 : 22, wall: "logs", chimney: n >= 3, snow: true, wins: n >= 3 ? [[8, 10, 14, 12], [w - 22, 10, 14, 12]].concat(n >= 4 ? [[w / 2 - 7, 6, 14, 10]] : []) : [], door: [w / 2 - 7, 14, 22] });
@@ -229,8 +269,12 @@ export const KINDS = [
     room: { wall: "wall-whitewash", floor: "floor-planks", win: "round", view: "view-sea" , shelter: "open" },
     draw: (n, o) => {
       let s = "", door = null, roof = null;
-      if (n === 1) { s += stones(100, GY - 16, 40, 16) + `<g class="fire-glow">${glow(120, GY - 26, 26, "#FFB347", 0.55)}</g>` + flame(120, GY - 16, 22, 9, "flicker"); roof = [120, GY - 40]; }
-      if (n === 2) { s += sh(`M108,124L114,50H126L132,124Z`, "cream", { lo: [1.4, 0], hi: [1, 0] }) + inside(`M108,124L114,50H126L132,124Z`, fl(rect(100, 70, 40, 14), "red") + fl(rect(100, 98, 40, 14), "red")) + sh(poly([[110, 50], [120, 36], [130, 50]]), "red", { lo: [0.8, 0.8], hi: 0 }); roof = [120, 36]; }
+      if (n === 1) {
+        s += stones(100, GY - 16, 40, 16) + `<g class="fire-glow">${glow(120, GY - 26, 26, "#FFB347", 0.55)}</g>` + flame(120, GY - 16, 22, 9, "flicker"); roof = [120, GY - 40];
+        const st = house({ x: 52, w: 28, h: 18, roof: "gable", roofH: 10, roofMat: "woodDark", wall: "stones", door: [9.5, 9, 14] });
+        s += st.s; door = st.door;
+      }
+      if (n === 2) { s += sh(`M108,124L114,50H126L132,124Z`, "cream", { lo: [1.4, 0], hi: [1, 0] }) + inside(`M108,124L114,50H126L132,124Z`, fl(rect(100, 70, 40, 14), "red") + fl(rect(100, 98, 40, 14), "red")) + sh(poly([[110, 50], [120, 36], [130, 50]]), "red", { lo: [0.8, 0.8], hi: 0 }) + doorOut(116, 110, 8, 14, "woodDark"); roof = [120, 36]; door = [116, 110, 8, 14]; }
       if (n >= 3) { const h = n === 3 ? 66 : 92; s += lighthouse(n >= 4 ? 150 : 120, GY, h, true); door = [(n >= 4 ? 150 : 120) - 4, GY - 12, 8, 12]; roof = [n >= 4 ? 150 : 120, GY - h - 6]; }
       if (n >= 4) { const hh = house({ x: 52, w: 60, h: 28, roof: "gable", roofH: 16, roofMat: "red", wall: "plaster", wallMat: "cream", wins: [[8, 8, 12, 10]], door: [36, 13, 22] }); s += hh.s; door = hh.door; }
       if (n >= 5) s += house({ x: 192, w: 34, h: 22, roof: "gable", roofH: 12, roofMat: "red", wall: "plaster", wallMat: "cream", wins: [[11, 6, 12, 9]] }).s + flagPole(30, GY, 50, o.band || "teal");
@@ -241,48 +285,74 @@ export const KINDS = [
     room: { wall: "wall-planks", floor: "floor-herring", win: "long", view: "view-mountains" , shelter: "open" },
     draw: (n, o) => {
       let s = "", door = null, roof = null;
-      if (n === 1) { s += plank(96, GY - 13, 48, 4, "wood") + wheel(106, GY - 5, 5) + wheel(134, GY - 5, 5) + sh(rect(118, GY - 30, 4, 17), "iron", { lo: [1, 0], hi: 0 }) + ln("M104,96L136,90", C("iron"), 1.6) + pennant(120, 78, o.band || "teal", 12); roof = [120, 92]; }
-      if (n >= 2) { s += railcar(n === 2 ? 92 : 70, n === 2 ? 56 : 100, "red", { h: 32, wins: n === 2 ? 2 : 4 }); door = n === 2 ? [114, GY - 41, 12, 28] : null; roof = [n === 2 ? 120 : 120, GY - 52]; if (n === 2) s += sh(rect(108, GY - 58, 24, 14, 1), "red", { lo: [1, 0.6], hi: [0.6, 0.4] }) + winOut(112, GY - 54, 16, 6, { sill: false }) + doorOut(114, GY - 41, 12, 28, "red-lo"); }
+      const pf = trackPlatform(100.5, 134);
+      if (n === 1) {
+        s += plank(96, GY - 13, 48, 4, "wood") + wheel(106, GY - 5, 5) + wheel(134, GY - 5, 5) + sh(rect(118, GY - 30, 4, 17), "iron", { lo: [1, 0], hi: 0 }) + ln("M104,96L136,90", C("iron"), 1.6) + pennant(120, 78, o.band || "teal", 12); roof = [120, 92];
+        s += sh(rect(126, 97, 16, 14, 0.8), "woodDark", { lo: [1, 0.8], hi: [0.6, 0.5] }) + doorOut(129, 98.6, 10, 12.4, "wood");
+        door = [129, 98.6, 10, 12.4];
+      }
+      if (n >= 2) { s += railcar(n === 2 ? 92 : 70, n === 2 ? 56 : 100, "red", { h: 32, wins: n === 2 ? 2 : 4, door: n >= 3 }); door = n === 2 ? [114, GY - 41, 12, 28] : [152, GY - 39, 10, 26]; roof = [n === 2 ? 120 : 120, GY - 52]; if (n === 2) s += sh(rect(108, GY - 58, 24, 14, 1), "red", { lo: [1, 0.6], hi: [0.6, 0.4] }) + winOut(112, GY - 54, 16, 6, { sill: false }) + doorOut(114, GY - 41, 12, 28, "red-lo"); }
       if (n >= 4) s += railcar(174, 60, "#2F5C9A", { h: 28, wins: 2 });
       if (n >= 5) s += railcar(4, 62, "iron", { h: 26, wins: 0 }) + sh(`M14,${GY - 39}V${GY - 60}H24V${GY - 39}Z`, "iron", { lo: [1, 0], hi: 0 }) + smoke(19, GY - 64, "smoke") + flagPole(60, GY - 39, 24, o.band || "teal");
       if (n >= 3 && n < 5) s += pennant(160, GY - 66, o.band || "teal");
-      return { body: s, door, roof, yard: null };
+      return { body: s + pf.s, door, roof, yard: pf.yard };
     } },
   { id: "airship", name: "Airship", grade: "revolutionary", how: "Earned with the achievement 100 wpm, never sold", steps: ["Kite balloon", "Basket balloon", "Blimp", "Airship", "Sky station"], scene: { ground: "clouds" },
     room: { wall: "wall-ticking", floor: "floor-planks", win: "gondola", view: "view-clouds" , shelter: "open" },
     draw: (n, o) => {
       const band = bandTones(bandHex(o.band || "teal"));
-      let s = "", roof = null;
-      if (n === 1) { s += ln("M120,124L120,80", C("rope"), 0.6) + sh(`M120,40L134,62L120,82L106,62Z`, band, { lo: [1.4, 1.4], hi: [0.8, 0.8] }) + ln("M120,82q-6,8 0,14q6,8 0,14", C(band[2]), 0.8); roof = [120, 40]; }
-      if (n === 2) { s += sh(smooth([[120, 20], [146, 34], [150, 60], [132, 82], [108, 82], [90, 60], [94, 34]]), band, { lo: [3, 3], hi: [2, 2] }) + inside(smooth([[120, 20], [146, 34], [150, 60], [132, 82], [108, 82], [90, 60], [94, 34]]), [108, 132].map((x) => fl(rect(x - 3, 0, 6, 100), "cream")).join("")) + ln("M110,82L112,98M130,82L128,98", C("rope"), 0.6) + sh(rect(110, 98, 20, 12, 1), "straw", { lo: [1.2, 1], hi: [0.8, 0.6] }); roof = [120, 20]; }
+      let s = "", roof = null, door = null, deck;
+      if (n === 1) {
+        deck = skyDeck(60, 130, 120, 102);
+        s += deck.s + sh(`M120,40L134,62L120,82L106,62Z`, band, { lo: [1.4, 1.4], hi: [0.8, 0.8] }) + ln("M106,62q-6,8 0,14q6,8 0,14", C(band[2]), 0.8)
+          + ln("M114,89L120,82L126,89", C("rope"), 0.5) + sh(rect(112, 89, 16, 13, 1), "straw", { lo: [1.2, 1], hi: [0.8, 0.6] }) + doorOut(115, 90.6, 7, 11, "woodDark");
+        door = [115, 90.6, 7, 11]; roof = [120, 40];
+      }
+      if (n === 2) {
+        deck = skyDeck(60, 130, 108, 111);
+        s += deck.s + sh(smooth([[120, 20], [146, 34], [150, 60], [132, 82], [108, 82], [90, 60], [94, 34]]), band, { lo: [3, 3], hi: [2, 2] }) + inside(smooth([[120, 20], [146, 34], [150, 60], [132, 82], [108, 82], [90, 60], [94, 34]]), [108, 132].map((x) => fl(rect(x - 3, 0, 6, 100), "cream")).join(""))
+          + ln("M110,82L111,96M130,82L129,96", C("rope"), 0.6) + sh(rect(108, 96, 24, 15, 1), "straw", { lo: [1.2, 1], hi: [0.8, 0.6] }) + doorOut(111, 98, 8, 12, "woodDark");
+        door = [111, 98, 8, 12]; roof = [120, 20];
+      }
       if (n >= 3) {
         const L = n === 3 ? 60 : 30, R = 240 - L;
+        const gw = n === 3 ? 40 : 70, x0 = 120 - gw / 2;
+        deck = n === 5 ? skyDeck(196, 130, x0 + gw, 108) : skyDeck(60, 130, x0, 108);
+        s += deck.s;
         s += sh(`M${L},56C${L},36 ${L + 40},28 120,28C${R - 30},28 ${R},38 ${R},56C${R},74 ${R - 30},84 120,84C${L + 40},84 ${L},76 ${L},56Z`, "steel", { lo: [3, 3], hi: [2, 2] })
           + sh(poly([[R - 8, 50], [R + 12, 36], [R + 12, 50]]), band, { lo: [0.8, 0.8], hi: 0 }) + sh(poly([[R - 8, 62], [R + 12, 76], [R + 12, 62]]), band, { lo: [0.8, 0.8], hi: 0 })
           + at(1, [0.3, 0.5, 0.7].map((u) => ln(`M${r2(L + (R - L) * u)},30Q${r2(L + (R - L) * u + 4)},56 ${r2(L + (R - L) * u)},83`, C("steel", 2), 0.6)).join(""));
-        const gw = n === 3 ? 40 : 70; s += ln(`M${120 - gw / 2},84L${120 - gw / 2 + 4},94M${120 + gw / 2},84L${120 + gw / 2 - 4},94`, C("rope"), 0.6) + sh(rect(120 - gw / 2, 94, gw, 14, 3), "woodDark", { lo: [1.2, 1], hi: [0.8, 0.6] }) + Array.from({ length: Math.floor(gw / 14) }, (_, i) => winOut(120 - gw / 2 + 4 + i * 14, 97, 8, 6, { sill: false })).join("");
-        roof = [120, 28];
+        const nw = Math.floor((gw - 12) / 12), step = (gw - 16) / nw;
+        s += ln(`M${x0},84L${x0 + 4},94M${x0 + gw},84L${x0 + gw - 4},94`, C("rope"), 0.6) + sh(rect(x0, 94, gw, 14, 3), "woodDark", { lo: [1.2, 1], hi: [0.8, 0.6] })
+          + doorOut(x0 + 3.4, 95.6, 7, 11, "wood") + Array.from({ length: nw }, (_, i) => winOut(r2(x0 + 13 + i * step), 97, 8, 6, { sill: false })).join("");
+        door = [x0 + 3.4, 95.6, 7, 11]; roof = [120, 28];
         if (n >= 4) s += [L + 10, R - 10].map((x) => sh(ell(x, 86, 4), "iron", { lo: [0.8, 0.8], hi: 0 }) + `<g class="prop" style="transform-origin:${x}px 86px">` + fl(rect(x - 0.8, 76, 1.6, 20, 0.8), "iron") + `</g>`).join("");
         if (n >= 5) s += sh(smooth([[10, 140], [30, 118], [70, 112], [100, 124], [100, 150], [10, 150]]), "cream", { lo: [0, 2], hi: [0, 1] }) + house({ x: 34, by: 120, w: 34, h: 18, roof: "dome", roofH: 10, wall: "steel", wins: [[11, 5, 12, 7]] }).s + ln("M86,120V96", C("steel"), 0.8) + ln("M68,104L86,96L104,104", C("rope"), 0.5);
       }
-      return { body: s, door: null, roof, yard: null };
+      return { body: s, door, roof, yard: deck.yard };
     } },
   { id: "sub", name: "Submarine", grade: "revolutionary", how: "Earned with the achievement Year of practice, never sold", steps: ["Diving bell", "Little sub", "Submarine", "Deep-sea sub", "Sea base"], scene: { ground: "deep" },
     room: { wall: "wall-rivets", floor: "floor-metal", win: "round", view: "view-deep" , shelter: "bell" },
     draw: (n, o) => {
-      let s = "", roof = null;
-      if (n === 1) { s += ln("M120,0V40", C("iron"), 0.8) + sh(`M100,90V64C100,48 108,40 120,40C132,40 140,48 140,64V90Z`, "brass", { lo: [2, 1], hi: [1.2, 0.8] }) + porthole(120, 64, 7) + fl(rect(98, 88, 44, 3, 1), "iron"); roof = [120, 40]; }
+      let s = "", roof = null, door = null;
+      const ledge = seaLedge(30, 129);
+      s += ledge.s;
+      if (n === 1) {
+        s += ln("M120,0V40", C("iron"), 0.8) + sh(`M100,90V64C100,48 108,40 120,40C132,40 140,48 140,64V90Z`, "brass", { lo: [2, 1], hi: [1.2, 0.8] }) + porthole(120, 64, 7) + fl(rect(98, 88, 44, 3, 1), "iron") + doorOut(115, 73, 10, 15, "iron", { arch: true });
+        door = [115, 73, 10, 15]; roof = [120, 40];
+      }
       else {
-        const L = [0, 0, 84, 50, 30, 30][n], R = 240 - L, cy = n === 5 ? 64 : 80, h = n === 2 ? 16 : 22;
-        s += sh(`M${L},${cy}C${L},${cy - h} ${L + 20},${cy - h} ${L + 30},${cy - h}H${R - 24}C${R},${cy - h} ${R + 6},${cy} ${R},${cy + h * 0.4}C${R - 6},${cy + h} ${R - 20},${cy + h} ${R - 30},${cy + h}H${L + 20}C${L + 6},${cy + h} ${L},${cy + 6} ${L},${cy}Z`, n >= 4 ? "pumpkin" : "#E2B227", { lo: [2, 2.4], hi: [1.2, 1.4] });
-        s += sh(rect(120 - 10, cy - h - 16, 22, 17, 3), n >= 4 ? "pumpkin" : "#E2B227", { lo: [1.2, 1], hi: [0.8, 0.6] }) + ln(`M126,${cy - h - 16}V${cy - h - 28}H132`, C("steel"), 1) + porthole(121, cy - h - 8, 4);
+        const L = [0, 0, 84, 50, 30, 30][n], R = 240 - L, cy = n === 5 ? 64 : 80, h = n === 2 ? 16 : 22, mat = n >= 4 ? "pumpkin" : "#E2B227", T = cy - h - 16;
+        s += sh(`M${L},${cy}C${L},${cy - h} ${L + 20},${cy - h} ${L + 30},${cy - h}H${R - 24}C${R},${cy - h} ${R + 6},${cy} ${R},${cy + h * 0.4}C${R - 6},${cy + h} ${R - 20},${cy + h} ${R - 30},${cy + h}H${L + 20}C${L + 6},${cy + h} ${L},${cy + 6} ${L},${cy}Z`, mat, { lo: [2, 2.4], hi: [1.2, 1.4] });
+        s += sh(rect(96, T + 7, 16, 11, 1.4), mat, { lo: [1, 0.8], hi: [0.6, 0.5] }) + sh(rect(120 - 10, T, 22, 17, 3), mat, { lo: [1.2, 1], hi: [0.8, 0.6] }) + ln(`M126,${T}V${T - 12}H132`, C("steel"), 1) + porthole(127, T + 8, 3.6) + doorOut(114.6, T + 3, 7, 13, "iron", { arch: true });
+        door = [114.6, T + 3, 7, 13];
         for (let i = 0; i < Math.floor((R - L - 60) / 22); i++) s += porthole(L + 40 + i * 22, cy, 5);
         s += `<g class="prop" style="transform-origin:${L - 2}px ${cy}px">` + fl(rect(L - 3, cy - 9, 2, 18, 1), "iron") + `</g>`;
-        roof = [121, cy - h - 28];
+        roof = [121, T - 12];
         if (n >= 4) s += flagPole(140, cy - h, 20, o.band || "teal", 12);
-        if (n >= 5) s += [[30, 140], [130, 140]].map(([x]) => sh(`M${x},150V128C${x},110 ${x + 20},104 ${x + 40},104C${x + 60},104 ${x + 80},110 ${x + 80},128V150Z`, "steel", { lo: [2, 1.4], hi: [1.2, 1] }) + porthole(x + 24, 124, 5) + porthole(x + 56, 124, 5)).join("") + ln("M110,126H130", C("steel"), 4);
+        if (n >= 5) s += [56, 146].map((x) => sh(`M${x},150V128C${x},110 ${x + 18},104 ${x + 36},104C${x + 54},104 ${x + 72},110 ${x + 72},128V150Z`, "steel", { lo: [2, 1.4], hi: [1.2, 1] }) + porthole(x + 22, 124, 5) + porthole(x + 50, 124, 5)).join("") + ln("M128,126H146", C("steel"), 4);
       }
-      return { body: s + at(1, [[60, 30], [70, 18], [180, 40], [186, 28]].map(([x, y], i) => ln(ell(x, y, 1 + i % 2), "rgba(255,255,255,.6)", 0.5)).join("")), door: null, roof, yard: null };
+      return { body: s + at(1, [[60, 30], [70, 18], [180, 40], [186, 28]].map(([x, y], i) => ln(ell(x, y, 1 + i % 2), "rgba(255,255,255,.6)", 0.5)).join("")), door, roof, yard: ledge.yard };
     } },
   { id: "castle", name: "Castle keep", grade: "unique", steps: ["Palisade", "Watchtower", "Keep", "Walled keep", "Castle"], scene: { ground: "grass" },
     room: { wall: "wall-stone", floor: "floor-flag", win: "arch", view: "view-mountains" , shelter: "open" },
@@ -290,7 +360,11 @@ export const KINDS = [
       let s = "", door = null, roof = null;
       const crenel = (x, y, w, mat = "stone") => boxes(Array.from({ length: Math.floor(w / 8) + 1 }, (_, i) => [x + i * 8, y - 5, 5, 5]), mat, [0.8, 0.6], [0.5, 0.4]);
       if (n === 1) { for (let x = 60; x < 180; x += 7) s += sh(`M${x},124V90L${x + 3.5},84L${x + 7},90V124Z`, "wood", { lo: [1.2, 0], hi: [0.8, 0] }); s += doorOut(108, 96, 24, 28) + pennant(120, 66, o.band || "teal"); door = [108, 96, 24, 28]; roof = [120, 84]; }
-      if (n === 2) { s += [104, 136].map((x) => fl(rect(x, 70, 3, 54), "woodDark")).join("") + ln("M104,124L139,74M139,124L104,74", C("woodDark"), 1) + house({ x: 98, by: 70, w: 44, h: 22, roof: "gable", roofH: 14, wall: "boards", wins: [[16, 6, 12, 9]] }).s + pennant(120, 22, o.band || "teal"); roof = [120, 34]; }
+      if (n === 2) {
+        const hut = house({ x: 98, by: 70, w: 44, h: 22, roof: "gable", roofH: 14, wall: "boards", wins: [[18, 6, 12, 9]], door: [3, 10, 16] });
+        s += [104, 136].map((x) => fl(rect(x, 70, 3, 54), "woodDark")).join("") + ln("M104,124L139,74M139,124L104,74", C("woodDark"), 1) + hut.s + pennant(120, 22, o.band || "teal"); roof = [120, 34]; door = hut.door;
+        s += ln("M95,124V70M101,124V70", C("wood"), 1) + ln(Array.from({ length: 9 }, (_, i) => `M95,${118 - i * 6}H101`).join(""), C("wood"), 0.8);
+      }
       if (n >= 3) {
         if (n >= 4) s += stones(14, GY - 34, 212, 34, "stone", 8.5, 17) + crenel(14, GY - 34, 212);
         if (n >= 5) s += [8, 204].map((x) => stones(x, GY - 72, 28, 72, "stone", 9, 14) + crenel(x, GY - 72, 28) + winOut(x + 10, GY - 56, 7, 10, { arch: true, sill: false })).join("");
@@ -303,7 +377,10 @@ export const KINDS = [
     room: { wall: "wall-maps", floor: "floor-check", win: "arch", view: "view-stars" , shelter: "open" },
     draw: (n, o) => {
       let s = "", door = null, roof = null;
-      if (n === 1) { s += ln("M110,124L118,98M130,124L122,98M120,124V98", C("woodDark"), 1.2) + `<g transform="rotate(-35 120 96)">` + metal(rect(104, 92, 34, 7, 2), "brass") + fl(ell(138, 95.5, 2, 3.5), "iron") + `</g>` + pennant(140, 96, o.band || "teal"); roof = [120, 92]; }
+      if (n === 1) { s += ln("M110,124L118,98M130,124L122,98M120,124V98", C("woodDark"), 1.2) + `<g transform="rotate(-35 120 96)">` + metal(rect(104, 92, 34, 7, 2), "brass") + fl(ell(138, 95.5, 2, 3.5), "iron") + `</g>` + pennant(140, 96, o.band || "teal"); roof = [120, 92];
+        s += shadowUnder(88, 104) + sh(rect(88, 102, 16, 22, 0.8), "woodDark", { lo: [1, 0.8], hi: [0.6, 0.5] }) + doorOut(91, 104.4, 10, 18.6, "wood");
+        door = [91, 104.4, 10, 18.6];
+      }
       if (n === 2) { const hh = house({ x: 96, w: 48, h: 30, roof: "gable", roofH: 14, wall: "boards", wins: [[6, 8, 10, 9]], door: [28, 13, 20] }); s += hh.s + `<g transform="rotate(-35 136 78)">` + metal(rect(126, 75, 24, 5, 2), "brass") + `</g>` + pennant(102, 66, o.band || "teal"); door = hh.door; roof = hh.roof; }
       if (n >= 3) {
         const one = (cx, r, h) => stones(cx - r, GY - h, 2 * r, h, "cream", 6, 10) + dome(cx, GY - h, r, "steel");
@@ -319,9 +396,16 @@ export const KINDS = [
     draw: (n, o) => {
       let s = broadleaf(20, GY, 90, 26, "pine") + broadleaf(222, GY, 80, 24, "pine"), door = null, roof = null;
       const steps = (k) => Array.from({ length: k }, (_, i) => stones(70 + i * 8, GY - (i + 1) * 9, 100 - i * 16, 9, "moss", 9, 14)).join("");
-      if (n === 1) { s += rock(90, GY, 20, 14, "moss") + rock(130, GY, 16, 10, "stone") + sh(rect(104, 112, 26, 12, 1), "stone", { lo: [1, 1], hi: [0.6, 0.6] }) + pennant(118, 92, o.band || "teal"); roof = [118, 104]; }
+      if (n === 1) {
+        s += rock(90, GY, 20, 14, "moss") + rock(130, GY, 16, 10, "stone") + sh(rect(104, 112, 26, 12, 1), "stone", { lo: [1, 1], hi: [0.6, 0.6] }) + pennant(118, 92, o.band || "teal"); roof = [118, 104];
+        s += [158, 175].map((x) => sh(rect(x, 98, 5, 26, 0.6), "stone", { lo: [1, 0], hi: [0.6, 0] })).join("") + sh(rect(155, 93, 28, 5, 0.8), "moss", { lo: [0, 1], hi: [0, 0.6] });
+        door = [163, 99, 12, 25];
+      }
       if (n >= 2) s += steps(n === 2 ? 3 : 4);
-      if (n === 2) { s += pennant(120, 74, o.band || "teal"); roof = [120, 92]; }
+      if (n === 2) {
+        s += [105, 130].map((x) => sh(rect(x, 73, 5, 24, 0.6), "stone", { lo: [1, 0], hi: [0.6, 0] })).join("") + sh(rect(102, 68, 36, 5, 0.8), "moss", { lo: [0, 1], hi: [0, 0.6] }) + pennant(134, 54, o.band || "teal");
+        door = [110, 75, 20, 22]; roof = [120, 68];
+      }
       if (n >= 3) { s += stones(96, GY - 70, 48, 34, "moss", 8, 12) + sh(poly([[90, GY - 70], [120, GY - 92], [150, GY - 70]]), "moss", { lo: [1.4, 1.4], hi: [1, 1] }) + fl(`M112,${GY - 36}V${GY - 52}Q120,${GY - 62} 128,${GY - 52}V${GY - 36}Z`, "hole"); door = [112, GY - 58, 16, 22]; roof = [120, GY - 92]; s += pennant(144, GY - 100, o.band || "teal"); }
       if (n >= 4) s += vines(94, GY - 70, 7) + vines(72, GY - 36, 4);
       if (n >= 5) s += [30, 186].map((x) => stones(x, GY - 50, 24, 50, "moss", 8, 12) + sh(rect(x - 3, GY - 54, 30, 5, 1), "moss", { lo: [0, 1], hi: 0 })).join("") + winOut(36, GY - 40, 12, 10, { arch: true }) + winOut(192, GY - 40, 12, 10, { arch: true });
@@ -349,30 +433,32 @@ const meets = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h &&
 export const COUNTRY_FLAG = Object.freeze({
   "field:1": [72, 125], "field:2": [64, 125], "field:3": [210, 125], "field:4": [54, 125], "field:5": [220, 125],
   "tree:1": [130, 125], "tree:2": [130, 125], "tree:3": [132, 125], "tree:4": [132, 125], "tree:5": [132, 125],
-  "boat:1": [145, 112], "boat:2": [67, 112], "boat:3": [169, 110], "boat:4": [159, 110], "boat:5": [191, 110],
-  "cave:1": [150, 125], "cave:2": [150, 125], "cave:3": [126, 125], "cave:4": [126, 125], "cave:5": [220, 125],
+  "boat:1": [78, 112], "boat:2": [67, 112], "boat:3": [169, 110], "boat:4": [159, 110], "boat:5": [191, 110],
+  "cave:1": [170, 125], "cave:2": [170, 125], "cave:3": [126, 125], "cave:4": [126, 125], "cave:5": [220, 125],
   "mountain:1": [150, 125], "mountain:2": [156, 125], "mountain:3": [56, 125], "mountain:4": [54, 125], "mountain:5": [44, 125],
   "desert:1": [220, 125], "desert:2": [162, 125], "desert:3": [162, 125], "desert:4": [154, 125], "desert:5": [154, 125],
   "lighthouse:1": [142, 125], "lighthouse:2": [148, 125], "lighthouse:3": [138, 125], "lighthouse:4": [168, 125], "lighthouse:5": [168, 125],
-  "train:1": [146, 125], "train:2": [152, 125], "train:3": [50, 125], "train:4": [50, 125], "train:5": [68, 125],
-  "airship:1": null, "airship:2": null, "airship:3": null, "airship:4": null, "airship:5": null,
-  "sub:1": null, "sub:2": null, "sub:3": null, "sub:4": null, "sub:5": null,
+  "train:1": [162, 125], "train:2": [152, 125], "train:3": [50, 125], "train:4": [50, 125], "train:5": [68, 125],
+  "airship:1": [132, 101, 16, 128], "airship:2": [136, 109, 16, 132], "airship:3": [144, 106, 16, 140], "airship:4": [159, 106, 16, 155], "airship:5": [159, 106, 16, 155],
+  "sub:1": [146, 80, 18, 140], "sub:2": [99, 55, 18, null], "sub:3": [99, 49, 18, null], "sub:4": [99, 49, 18, null], "sub:5": [99, 33, 18, null],
   "castle:1": [220, 125], "castle:2": [142, 125], "castle:3": [156, 125], "castle:4": [164, 90], "castle:5": [164, 90],
-  "observatory:1": [86, 125], "observatory:2": [152, 125], "observatory:3": [152, 125], "observatory:4": [70, 125], "observatory:5": [152, 125],
-  "ruin:1": [154, 125], "ruin:2": [168, 125], "ruin:3": [168, 125], "ruin:4": [168, 125], "ruin:5": [164, 125],
+  "observatory:1": [160, 125], "observatory:2": [152, 125], "observatory:3": [152, 125], "observatory:4": [70, 125], "observatory:5": [152, 125],
+  "ruin:1": [82, 125], "ruin:2": [168, 125], "ruin:3": [168, 125], "ruin:4": [168, 125], "ruin:5": [164, 125],
   "style-hammock": [220, 125], "style-desert-tent": [220, 125], "style-snow-tent": [56, 125], "style-stilt": [152, 98], "style-treehut": [160, 125],
   "style-beach": [54, 125], "style-garden": [160, 125], "style-mtn-lodge": [220, 125], "style-longhouse": [190, 125], "style-bunker": [26, 125],
   "style-stockade": [220, 125], "style-lighthouse-hq": [168, 125],
 });
 export const countryFlagAt = (kind, step) => COUNTRY_FLAG[kind.fam === "styles" ? kind.id : `${kind.id}:${step}`] || null;
 export const FLAG_POLE = 32, FLAG_W = 14, FLAG_H = 10.5;
-export function countryFlag(x, by, cc, dir) {
+export function countryFlag(x, by, cc, dir, h = 0, brace = null) {
   const src = flagSrc(cc, dir);
   if (!src) return "";
-  const top = by - FLAG_POLE, fx = x + 0.7, fy = top + 1, id = uid("cfold");
+  const pole = h || FLAG_POLE, top = by - pole, fx = x + 0.7, fy = top + 1, id = uid("cfold");
   const box = `x="${r2(fx)}" y="${r2(fy)}" width="${FLAG_W}" height="${FLAG_H}"`;
-  return `<g data-q-fixed="country-flag" data-flag="${cc}">` + `<path d="${poly([[x - 3, by + 0.6], [x + 5, by + 0.6], [x + 7, by + 2], [x - 1, by + 2]])}" fill="var(--vb-shadow)"/>`
-    + `<path d="${rect(x - 0.75, top, 1.5, FLAG_POLE, 0.6)}" fill="var(--q-ink)"/>` + fl(ell(x, top - 0.6, 1.5), "brass")
+  const foot = h ? (brace != null ? `<path d="${rect(Math.min(brace, x) - 0.2, by - 2, Math.abs(x - brace) + 0.4, 1.1)}${rect(Math.min(brace, x) - 0.2, by - 7, Math.abs(x - brace) + 0.4, 1.1)}" fill="var(--q-ink)"/>` : "")
+    : `<path d="${poly([[x - 3, by + 0.6], [x + 5, by + 0.6], [x + 7, by + 2], [x - 1, by + 2]])}" fill="var(--vb-shadow)"/>`;
+  return `<g data-q-fixed="country-flag" data-flag="${cc}">` + foot
+    + `<path d="${rect(x - 0.75, top, 1.5, pole, 0.6)}" fill="var(--q-ink)"/>` + fl(ell(x, top - 0.6, 1.5), "brass")
     + `<g class="wave" style="transform-origin:${r2(fx)}px ${r2(fy + FLAG_H / 2)}px"><linearGradient id="${id}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity=".18"/><stop offset=".55" stop-color="#000" stop-opacity=".12"/><stop offset=".8" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".08"/></linearGradient>`
     + `<image href="${src}" ${box} preserveAspectRatio="none"/><rect ${box} fill="url(#${id})"/><rect ${box} fill="none" stroke="var(--q-ink)" stroke-opacity=".35" stroke-width=".4"/></g></g>`;
 }
@@ -393,7 +479,7 @@ export function sceneBody(kind, step, o = {}) {
   if (pl.yard && r.yard) s += put(pl.yard, "yard", r.yard, 0.62);
   const cc = pl.flag ? o.flag || (/^flag-cc-([a-z]{2})$/.exec(pl.flag) || [])[1] : "";
   const cf = cc ? countryFlagAt(kind, step) : null;
-  if (cf) s += countryFlag(cf[0], cf[1], cc, o.flagDir);
+  if (cf) s += countryFlag(cf[0], cf[1], cc, o.flagDir, cf[2], cf[3]);
   return s;
 }
 export const scene = (kind, step, o = {}) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${kind.name}${kind.steps ? `, ${kind.steps[step - 1]}` : ""}">${sceneBody(kind, step, o)}</svg>`;
