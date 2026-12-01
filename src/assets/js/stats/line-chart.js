@@ -39,7 +39,10 @@ export function segments(pts) {
   return out;
 }
 
-export function lineChart(svg, pts, { fromZero = true, height = 220, empty = "No runs yet.", rings = false } = {}) {
+/* With `band` (release 256, Progress's measured speed): each point may
+   carry `lo` and `hi`, in the same unit, and the line runs inside a band
+   between them, broken where a point has none. */
+export function lineChart(svg, pts, { fromZero = true, height = 220, empty = "No runs yet.", rings = false, band = false } = {}) {
   if (!svg) return;
   const W = Math.round(Math.max(260, Math.min(1200, svg.clientWidth || (svg.parentElement && svg.parentElement.clientWidth) || 640)));
   const H = height, L = 34, R = 8, T = 10, B = 26;
@@ -50,7 +53,8 @@ export function lineChart(svg, pts, { fromZero = true, height = 220, empty = "No
     return;
   }
   const vals = pts.map((p) => (has(p) ? toNum(p.v) : null));
-  const real = vals.filter((v) => v != null);
+  const bandOf = (p) => (band && p && Number.isFinite(toNum(p.lo)) && Number.isFinite(toNum(p.hi)) ? [toNum(p.lo), toNum(p.hi)] : null);
+  const real = [...vals.filter((v) => v != null), ...pts.flatMap((p) => bandOf(p) || [])];
   const { lo, hi, ticks } = niceScale(Math.min(...real), Math.max(...real), fromZero);
   const x = (i) => (pts.length === 1 ? (L + W - R) / 2 : L + (i * (W - L - R)) / (pts.length - 1));
   const y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
@@ -62,6 +66,17 @@ export function lineChart(svg, pts, { fromZero = true, height = 220, empty = "No
     const d = g.map((i, k) => `${k ? "L" : "M"}${f(x(i))},${f(y(vals[i]))}`).join("");
     return `<path class="lc-area" d="${d}L${f(x(g[g.length - 1]))},${f(y(lo))}L${f(x(g[0]))},${f(y(lo))}Z"/>`;
   }).join("");
+  let bands = "";
+  if (band) {
+    const runs = [];
+    let cur = null;
+    pts.forEach((p, i) => { if (!bandOf(p)) { cur = null; return; } if (!cur) runs.push(cur = []); cur.push(i); });
+    bands = runs.filter((g) => g.length > 1).map((g) => {
+      const top = g.map((i, k) => `${k ? "L" : "M"}${f(x(i))},${f(y(bandOf(pts[i])[1]))}`).join("");
+      const bottom = [...g].reverse().map((i) => `L${f(x(i))},${f(y(bandOf(pts[i])[0]))}`).join("");
+      return `<path class="lc-band" d="${top}${bottom}Z"/>`;
+    }).join("");
+  }
   const at = [...new Set([0, Math.floor((pts.length - 1) / 2), pts.length - 1])];
   const anchor = (k) => (at.length === 1 ? "middle" : k === 0 ? "start" : k === at.length - 1 ? "end" : "middle");
   const labels = at.map((i, k) => `<text class="lc-tick" x="${f(x(i))}" y="${H - 6}" text-anchor="${anchor(k)}">${pts[i].label}</text>`).join("");
@@ -72,7 +87,7 @@ export function lineChart(svg, pts, { fromZero = true, height = 220, empty = "No
     ? pts.map((p, i) => (p.best && vals[i] != null ? `<circle class="lc-best" cx="${f(x(i))}" cy="${f(y(vals[i]))}" r="5"/>` : "")).join("")
       + lone.filter((i) => !pts[i].best).map(dot).join("")
     : [...new Set([...lone, last])].map(dot).join("");
-  svg.innerHTML = `${grid}${area}<path class="lc-line" d="${line}"/>${marks}${labels}`;
+  svg.innerHTML = `${grid}${band ? bands : area}<path class="lc-line" d="${line}"/>${marks}${labels}`;
 }
 
 const escLabel = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

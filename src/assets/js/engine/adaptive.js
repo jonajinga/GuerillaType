@@ -17,6 +17,7 @@ import { bigramsOf } from "./bigrams.js";
 import { laplaceRate, mean, stdev, clamp } from "../util/stats-math.js";
 import { fingerForKey } from "./layouts.js";
 import { rankWeakKeys, keyWeakness, MIN_SHOWN } from "./weak-keys.js";
+import { HESITATION_EDGES, HESITATION_FIELDS } from "./limits.js";
 
 const MAX_KEY_N = 200;
 const MAX_BG_N = 100;
@@ -43,19 +44,41 @@ const MAX_TG_N = 60;
 
    A press with no usable time (the first of a run, or one after a pause
    of two seconds or more) still counts as a sample, as perCharDetail
-   counts it, and adds nothing to sumMs. */
+   counts it, and adds nothing to sumMs.
+
+   So sumMs / n reads too fast, the flaw release 238 found in the key
+   views. From release 256 every entry also keeps t, its timed presses,
+   and tMs, their time, scaled with the rest at the cap, so a pair's
+   press time is tMs / t (stats/key-numbers.js, pressTiming, which also
+   says how an entry from before is read). */
 function addSample(entry, cap, correct, keyMs) {
-  const e = entry || { n: 0, errors: 0, sumMs: 0 };
+  const e = entry || { n: 0, errors: 0, sumMs: 0, t: 0, tMs: 0 };
+  /* An entry from before keeps no t. Its sumMs is the time of most of its
+     n presses, and which of them were untimed was never kept, so it is
+     taken as n timed presses, as engine/weak-keys.js has read it; the
+     window carries that guess out within a cap's worth of presses. */
+  if (!Number.isFinite(e.t)) { e.t = e.sumMs > 0 ? e.n : 0; e.tMs = e.sumMs > 0 ? e.sumMs : 0; }
   if (e.n >= cap) {
     const f = (cap - 1) / e.n;
     e.n = cap - 1;
     e.errors *= f;
     e.sumMs *= f;
+    if (e.t) { e.t *= f; e.tMs *= f; }
   }
   e.n++;
   if (!correct) e.errors++;
-  if (Number.isFinite(keyMs) && keyMs > 0 && keyMs < 2000) e.sumMs += keyMs;
+  if (timed(keyMs)) { e.sumMs += keyMs; e.t = (e.t || 0) + 1; e.tMs = (e.tMs || 0) + keyMs; }
   return e;
+}
+
+/* Key hesitation (release 256): each timed press of a key counts in one
+   of six bands of its time, h0 to h5, kept in perCharDetail beside the
+   sums and summed by sync like them (engine/limits.js, HESITATION_EDGES). */
+export { HESITATION_EDGES, HESITATION_FIELDS };
+export function hesitationBand(keyMs) {
+  let i = 0;
+  while (i < HESITATION_EDGES.length && keyMs >= HESITATION_EDGES[i]) i++;
+  return i;
 }
 
 export class AdaptiveModel {
@@ -104,7 +127,11 @@ export class AdaptiveModel {
        out). So t counts the timed presses and tMs their time, from
        release 238 on, and a key's press time is tMs / t, not sumMs / n,
        which read too fast (stats/key-numbers.js, pressTiming). */
-    if (timed(keyMs)) { d.sumMs += keyMs; d.t = (d.t || 0) + 1; d.tMs = (d.tMs || 0) + keyMs; }
+    if (timed(keyMs)) {
+      d.sumMs += keyMs; d.t = (d.t || 0) + 1; d.tMs = (d.tMs || 0) + keyMs;
+      const h = HESITATION_FIELDS[hesitationBand(keyMs)];
+      d[h] = (d[h] || 0) + 1;
+    }
     d.lastSeen = Date.now();
     if (!correct) { d.errors++; d.lastError = d.lastSeen; }
     this.perCharDetail[ch] = d;
@@ -132,7 +159,7 @@ export class AdaptiveModel {
     const avgs = [];
     for (const k of keys) {
       const e = this.perKey[k];
-      if (e.n >= 5 && e.sumMs > 0) avgs.push(e.sumMs / e.n);
+      if (e.n >= 5 && e.sumMs > 0) avgs.push(perPress(e));
     }
     const m = mean(avgs);
     const sd = stdev(avgs) || 1;
@@ -150,7 +177,7 @@ export class AdaptiveModel {
     const e = this.perBigram[ab];
     if (!e || e.n < 5) return 0;
     const errRate = laplaceRate(e.errors, e.n);
-    const avg = e.sumMs / e.n;
+    const avg = perPress(e);
     const { meanMs, stdevMs } = this.keySnapshot();
     const norm = clamp((avg - meanMs) / (stdevMs || 1), 0, 3) / 3;
     return 0.7 * errRate + 0.3 * norm;
@@ -251,6 +278,12 @@ export class AdaptiveModel {
   }
 }
 
+/* An entry's time a press: over its timed presses where it keeps them
+   (release 256), else over every press, as before. */
+function perPress(e) {
+  return e.t > 0 && e.tMs > 0 ? e.tMs / e.t : e.sumMs / e.n;
+}
+
 /* A press with a time that counts toward a key's press time. */
 function timed(keyMs) { return Number.isFinite(keyMs) && keyMs > 0 && keyMs < 2000; }
 
@@ -259,6 +292,7 @@ function cloneCounts(map) {
   for (const k of Object.keys(map || {})) {
     const e = map[k] || {};
     out[k] = { n: e.n || 0, errors: e.errors || 0, sumMs: e.sumMs || 0, t: e.t || 0, tMs: e.tMs || 0 };
+    for (const h of HESITATION_FIELDS) if (e[h]) out[k][h] = e[h];
   }
   return out;
 }
@@ -272,6 +306,8 @@ function countsSince(now, then) {
     const d = { n: (e.n || 0) - (was.n || 0), errors: (e.errors || 0) - (was.errors || 0), sumMs: (e.sumMs || 0) - (was.sumMs || 0) };
     const t = (e.t || 0) - (was.t || 0), tMs = (e.tMs || 0) - (was.tMs || 0);
     if (t > 0) { d.t = t; d.tMs = tMs; }
+    /* The six bands of key hesitation (release 256), where they moved. */
+    for (const h of HESITATION_FIELDS) { const v = (e[h] || 0) - (was[h] || 0); if (v > 0) d[h] = v; }
     if (d.n <= 0 && d.errors <= 0 && d.sumMs <= 0) continue;
     if ("lastSeen" in e) d.lastSeen = e.lastSeen || null;
     if ("lastError" in e) d.lastError = e.lastError || null;

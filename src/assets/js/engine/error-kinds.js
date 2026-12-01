@@ -33,6 +33,7 @@
 
 import { analyseRun } from "./metrics.js";
 import { keyCellFor } from "./layouts.js";
+import { runSlowWords } from "./slow-words.js";
 
 export const KINDS = ["next", "missed", "extra", "swapped", "doubled", "case", "other"];
 export const EXAMPLES = 8;
@@ -105,7 +106,32 @@ export function errorKinds(keylog, target, opts = {}) {
   const out = { eh: run.halves.slice() };
   if (ek.some((x) => x > 0)) out.ek = ek;
   if (ex.length) out.ex = ex;
+  /* Two things the recorder adds to the profile and does not keep on the
+     run (release 256): `tx`, the keys typed in place of each key, and
+     `sw`, the run's slow and quick words (engine/slow-words.js). */
+  const tx = typedInstead(run.slips, kinds);
+  if (tx.length) out.tx = tx;
+  out.sw = runSlowWords(run.words);
   return out;
+}
+
+/* What you type instead (release 256): for each wrong key that took the
+   place of the text's character, [the text's character, the key typed,
+   count]. A letter left out or added and two letters swapped say what
+   happened to the text, not which key took a key's place, so those
+   kinds are left out, as is a key that only follows a mistake already
+   counted. One character each, never a word. */
+const IN_PLACE = new Set([K.next, K.doubled, K.case, K.other]);
+export function typedInstead(slips, kinds) {
+  const m = new Map();
+  (Array.isArray(slips) ? slips : []).forEach((s, n) => {
+    if (!s || s.hole || !IN_PLACE.has(kinds[n])) return;
+    const a = oneChar(s.exp), b = oneChar(s.ch);
+    if (!a || !b || a === b || a === " " || b === " ") return;
+    const key = a + "\u0000" + b;
+    m.set(key, (m.get(key) || 0) + 1);
+  });
+  return [...m].map(([k, n]) => { const [a, b] = k.split("\u0000"); return [a, b, n]; });
 }
 
 const oneChar = (c) => (typeof c === "string" ? Array.from(c).slice(0, 1).join("") : "");

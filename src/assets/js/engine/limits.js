@@ -61,6 +61,24 @@ export const SESSIONS_BY_LESSON_CAP = 200;
 /* Most-missed words, ranked by a recency-weighted count. */
 export const MISSED_WORDS_CAP = 500;
 
+/* Slow words (release 256, engine/slow-words.js), ranked by their
+   pauses, weighted by how recent they are. */
+export const SLOW_WORDS_CAP = 300;
+
+/* What you type instead (release 256): for each key, the keys typed in
+   its place, the TYPED_INSTEAD_TOP most often kept (Stats shows four),
+   for at most TYPED_INSTEAD_KEYS keys, those with the most first. Both
+   the recorder and the sync fold trim to these. */
+export const TYPED_INSTEAD_TOP = 6;
+export const TYPED_INSTEAD_KEYS = 120;
+
+/* Key hesitation (release 256; engine/adaptive.js, stats/key-hesitation.js):
+   the upper edges, in ms, of the first five of the six bands a key's
+   timed presses are counted in, h0 to h5; the last runs to the two
+   seconds past which a press is not timed. */
+export const HESITATION_EDGES = [100, 150, 225, 350, 500];
+export const HESITATION_FIELDS = ["h0", "h1", "h2", "h3", "h4", "h5"];
+
 /* Distinct trigrams. perKey and perBigram are naturally bounded (a
    keyboard has about ninety keys); the trigram map is not. */
 export const TRIGRAM_CAP = 600;

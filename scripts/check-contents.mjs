@@ -636,7 +636,10 @@ try {
     const pg = { name: "Stats", path: "/stats/", seed: true };
     const state = (p, id) => p.evaluate((id) => {
       const app = document.getElementById("stats-main");
-      const el = id ? document.getElementById(id) : null;
+      /* An old address is an alias (data-alias) of the part that took its
+         place: the chord's svg (release 256) and the lessons' chart
+         (release 255) are gone. */
+      const el = id ? (document.getElementById(id) || document.querySelector(`[data-alias~="${CSS.escape(id)}"]`)) : null;
       const shown = [...app.querySelectorAll("[data-stats-view]")].filter((v) => !v.hasAttribute("data-off") && getComputedStyle(v).visibility === "visible" && v.getBoundingClientRect().height > 0).map((v) => v.id);
       const nav = document.getElementById("stats-nav");
       return {
@@ -658,7 +661,13 @@ try {
       chk(r.view === "summary" && r.shown.join() === "summary" && r.current.join() === "#summary", "/stats/ opens on the summary, and nothing else is shown", JSON.stringify(r));
       chk(r.nav && r.sticky, "on a wide screen the reports are a sidebar that stays in view");
       const rows = await p.evaluate(() => [...document.querySelectorAll("#stats-nav a.glist__row")].map((a) => a.getAttribute("href") + "=" + (a.querySelector(".glist__value") || { textContent: "" }).textContent.trim()));
-      chk(rows.length === 14 && rows.slice(1).filter((x) => /=.+/.test(x)).length >= 1, "the thirteen reports (Endurance since release 33, Training since release 40, By work since 23 November 2026) are listed after the summary, with a figure where there is one", rows.join(" | "));
+      /* People like you is a fourteenth report in the build with accounts,
+         which also adds a link out to the progress page (/you/...), no
+         report of this page. */
+      const reports = await p.evaluate(() => document.querySelectorAll("[data-stats-view]").length);
+      const want = await p.evaluate(() => (document.getElementById("people-like-you") ? 15 : 14));
+      const own = rows.filter((x) => x.startsWith("#"));
+      chk(own.length === want && reports === want && own.slice(1).filter((x) => /=.+/.test(x)).length >= 1, "the thirteen reports (Endurance since release 33, Training since release 40, By work since 23 November 2026) are listed after the summary, with a figure where there is one", rows.join(" | "));
       await p.click('#stats-nav a[href="#progress"]');
       await p.waitForTimeout(300);
       r = await state(p);
@@ -670,7 +679,7 @@ try {
       chk(r.view === "summary" && r.shown.join() === "summary", "Back returns to the summary", JSON.stringify(r));
       await ctx.close();
     }
-    for (const [hash, view] of [["#achievements-grid", "achievements"], ["#mode-bests", "runs-and-bests"], ["#contribution", "progress"], ["#trend", "progress"], ["#level", "progress"], ["#heatmap", "keys-and-fingers"], ["#perfinger-svg", "keys-and-fingers"], ["#char-table-host", "letters-and-words"], ["#bigram-chord-svg", "letters-and-words"], ["#missed-words-section", "letters-and-words"], ["#lesson-trends-svg", "progress"], ["#keys-and-fingers", "keys-and-fingers"], ["#letters-and-words", "letters-and-words"], ["#runs-and-bests", "runs-and-bests"], ["#progress", "progress"], ["#game-stats", "games"], ["#totals", "runs-and-bests"], ["#accuracy", "progress"], ["#errors", "errors"], ["#error-kinds", "errors"], ["#habits", "habits"], ["#by-kind", "by-kind"], ["#library-stats", "library-stats"], ["#by-work", "by-work"]]) {
+    for (const [hash, view] of [["#achievements-grid", "achievements"], ["#mode-bests", "runs-and-bests"], ["#contribution", "progress"], ["#trend", "progress"], ["#level", "progress"], ["#heatmap", "keys-and-fingers"], ["#perfinger-svg", "keys-and-fingers"], ["#char-table-host", "keys-and-fingers"], ["#bigram-chord-svg", "letters-and-words"], ["#slow-pairs", "letters-and-words"], ["#missed-words-section", "letters-and-words"], ["#lesson-trends-svg", "progress"], ["#keys-and-fingers", "keys-and-fingers"], ["#letters-and-words", "letters-and-words"], ["#runs-and-bests", "runs-and-bests"], ["#progress", "progress"], ["#game-stats", "games"], ["#totals", "runs-and-bests"], ["#accuracy", "progress"], ["#errors", "errors"], ["#error-kinds", "errors"], ["#habits", "habits"], ["#by-kind", "by-kind"], ["#library-stats", "library-stats"], ["#by-work", "by-work"]]) {
       const { ctx, p } = await open(pg, { path: "/stats/" + hash });
       await p.waitForTimeout(3000);
       const r = await state(p, hash.slice(1));
@@ -688,8 +697,10 @@ try {
       await p.emulateMedia({ media: "print" });
       const printed = await p.evaluate(() => [...document.querySelectorAll("[data-stats-view]")].filter((v) => getComputedStyle(v).visibility === "visible" && v.getBoundingClientRect().height > 40).length + ":" + getComputedStyle(document.getElementById("stats-nav")).display);
       /* The summary and thirteen reports in this build: By work joined
-         in release 154; People like you shows only with accounts. */
-      chk(printed === "14:none", "on paper the summary and every report (By work since release 154) are printed, and the list of reports is not", printed);
+         in release 154; People like you shows only with accounts, the
+         fifteenth there. */
+      const views = await p.evaluate(() => (document.getElementById("people-like-you") ? 15 : 14));
+      chk(printed === `${views}:none`, "on paper the summary and every report (By work since release 154) are printed, and the list of reports is not", printed);
       await ctx.close();
     }
     {

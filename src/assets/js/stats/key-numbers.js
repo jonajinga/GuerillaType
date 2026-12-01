@@ -61,10 +61,14 @@ export function keyNumbers(perCharDetail, perKey) {
       errorRate: errors / n,
       avgMs: timedMs > 0 && timedN > 0 ? Math.round(timedMs / timedN) : 0,
       lastError: Number(e.lastError) || null,
+      /* The timed presses in each of six bands of time, h0 to h5 (release
+         256; engine/adaptive.js, HESITATION_EDGES), from then on. */
+      hist: HIST.map((h) => Math.max(0, Math.round(Number(e[h]) || 0))),
     };
   }
   return out;
 }
+const HIST = ["h0", "h1", "h2", "h3", "h4", "h5"];
 
 /* A letter key is one key on the keyboard (30 November 2026, release
    238): "Z" is the z key with Shift held. perCharDetail keeps each case
@@ -116,13 +120,40 @@ export function letterKeys(keys) {
     const timedN = (lower ? lower.timedN : 0) + (upper ? upper.timedN : 0);
     const timedMs = (lower ? lower.timedMs : 0) + (upper ? upper.timedMs : 0);
     const last = Math.max(lower && lower.lastError || 0, upper && upper.lastError || 0);
+    const hist = HIST.map((_, i) => (lower && lower.hist ? lower.hist[i] : 0) + (upper && upper.hist ? upper.hist[i] : 0));
     out[lo] = {
-      n, errors, sumMs, timedN, timedMs,
+      n, errors, sumMs, timedN, timedMs, hist,
       errorRate: n > 0 ? errors / n : 0,
       avgMs: timedMs > 0 && timedN > 0 ? Math.round(timedMs / timedN) : 0,
       lastError: last || null,
       cases: upper ? { lower, upper } : null,
     };
+  }
+  return out;
+}
+
+/* Mastery (release 255, C2): what Keys at a glance showed as a tile for
+   each letter, and the keyboard now shows as its third coloring. A
+   letter key, both cases together (letterKeys), is untyped under 10
+   presses; mastered at 60 presses or more, under 5% errors, and at or
+   above the middle speed of the letters typed 10 times or more; and
+   learning otherwise. `letters` are the letter keys of the layout drawn;
+   any other key has no mastery. */
+export const MASTERY_LEARNING = 10;
+export const MASTERY_MASTERED = 60;
+export const MASTERY_ERRORS = 0.05;
+export function keyMastery(board, letters) {
+  const src = board && typeof board === "object" ? board : {};
+  const speed = (e) => (e && e.timedN > 0 && e.timedMs > 0 ? 12000 / (e.timedMs / e.timedN) : 0);
+  const typed = letters.filter((ch) => ((src[ch] && src[ch].n) || 0) >= MASTERY_LEARNING).map((ch) => speed(src[ch])).sort((a, b) => a - b);
+  const m = typed.length ? (typed.length % 2 ? typed[(typed.length - 1) / 2] : (typed[typed.length / 2 - 1] + typed[typed.length / 2]) / 2) : 0;
+  const out = {};
+  for (const ch of letters) {
+    const e = src[ch];
+    const n = (e && e.n) || 0;
+    if (n < MASTERY_LEARNING) out[ch] = "untyped";
+    else if (n >= MASTERY_MASTERED && e.errors / n < MASTERY_ERRORS && speed(e) >= m) out[ch] = "mastered";
+    else out[ch] = "learning";
   }
   return out;
 }

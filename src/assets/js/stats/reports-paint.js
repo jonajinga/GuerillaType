@@ -5,7 +5,7 @@
    for its titles and lengths, fetched once and only when the profile has
    typed in a book, a story or a poem. */
 
-import { errorsReport, habitsReport, kindsReport, kindViews, libraryReport, libraryWanted, reportPreviews, reportCut, KIND_NAMES, hourWords, DAY_NAMES, MIN_RUNS, HOUR_RUNS } from "./reports-view.js";
+import { errorsReport, habitsReport, kindsReport, kindViews, libraryReport, libraryWanted, reportPreviews, reportCut, KIND_NAMES, hourWords, DAY_NAMES, MIN_RUNS, HOUR_RUNS, MIN_PACE_RUNS, paceText } from "./reports-view.js";
 import { capNote } from "./kept-range.js";
 import { lineChart, barChart } from "./line-chart.js";
 import { timeText } from "./accuracy-view.js";
@@ -79,6 +79,11 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
     const per = (x) => `${x.toFixed(1)} per 1,000 keys`;
     root.querySelector('[data-halves="early"]').textContent = h ? per(h.early) : "None yet";
     root.querySelector('[data-halves="late"]').textContent = h ? per(h.late) : "None yet";
+    /* Speed early and late (release 256): the second half's keys against
+       the first's, from the same halves of time. */
+    const pace = root.querySelector('[data-halves="pace"]'), paceSub = root.querySelector('[data-halves="paceSub"]');
+    if (pace) pace.textContent = paceText(r.pace);
+    if (paceSub) paceSub.textContent = r.pace == null ? `Needs ${MIN_PACE_RUNS} runs and 200 keys in each half.` : paceText(r.pace) === "The same pace" ? "As in the first half." : "Than in the first half.";
     $("error-halves-line").textContent = !h ? "Not enough keys in this time yet."
       : h.late > h.early * 1.1 ? "You make more errors in the second half of a run."
       : h.late < h.early * 0.9 ? "You make fewer errors in the second half of a run."

@@ -186,19 +186,41 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 <section class="stats-view stats-category" id="progress" data-stats-view data-off aria-labelledby="progress-title">
   {{ top("progress-title", "Progress") }}
 
-  {# Speed: by run (the last runs, stats/viz-trend-d3.js) or by day, week
-     or month (stats/now-view.js). The two older parts keep their ids. #}
+  {# Speed: your measured speed (release 256; stats/measured-view.js),
+     the default, or All runs: by run (the last runs, stats/viz-trend-d3.js)
+     or by day, week or month (stats/now-view.js). The older parts keep
+     their ids. #}
   <section class="stats-section" id="trend">
     {{ head("speed-trend", "Speed", "speed-trend-in-stats", "the speed charts", '<span class="stats-section__note" id="speed-note"></span>') }}
+    <div class="seg seg--full" id="speed-kind" role="group" aria-label="Speed shown" hidden>
+      <button type="button" class="seg__opt" data-kind="measured" aria-pressed="true">Measured</button>
+      <button type="button" class="seg__opt" data-kind="runs" aria-pressed="false">All runs</button>
+    </div>
+    <div id="speed-measured">
+      <div class="stats-chart stats-progress"><svg id="measured-svg" role="img" aria-label="Your measured speed each day, with a band"></svg></div>
+      <p class="stats-section__lede" id="measured-line" hidden></p>
+      <div class="stats-progress__foot">
+        <span class="stats-key"><span class="stats-key__band" aria-hidden="true"></span>How sure the line is</span>
+        <details class="stats-progress__table">
+          <summary>{% inlineSvg "table-2" %}<span>Show as a table</span></summary>
+          <table class="stats-table"><thead><tr><th scope="col">Day</th><th scope="col">Measured speed</th></tr></thead><tbody id="measured-rows"></tbody></table>
+        </details>
+      </div>
+    </div>
+    <div id="speed-runs" hidden>
     <div class="seg seg--full" id="speed-by" role="group" aria-label="Speed by">
       <button type="button" class="seg__opt" data-unit="run" aria-pressed="false">Run</button>
       <button type="button" class="seg__opt" data-unit="day" aria-pressed="false">Day</button>
       <button type="button" class="seg__opt" data-unit="week" aria-pressed="true">Week</button>
       <button type="button" class="seg__opt" data-unit="month" aria-pressed="false">Month</button>
     </div>
+    {#- By run (release 255): the chart is one picture whose name gives
+        the range, and a table under it, out of sight, gives each run, so
+        a screen reader reads the values the dots hold. -#}
     <div id="speed-run" hidden>
-      <div class="chart"><svg id="trend-svg" class="chart__svg" data-runs="{{ site.trendRuns }}" aria-label="Your speed over your last {{ site.trendRuns }} runs"></svg></div>
+      <div class="chart"><svg id="trend-svg" class="chart__svg" data-runs="{{ site.trendRuns }}" role="img" aria-label="Your speed over your last {{ site.trendRuns }} runs"></svg></div>
       <p class="stats-section__note" id="trend-note"></p>
+      <table class="visually-hidden"><caption>Your speed in each of your last runs, oldest first, with the average of each seven</caption><thead><tr><th scope="col">Run</th><th scope="col">When</th><th scope="col">Speed</th><th scope="col">Average of seven</th><th scope="col">Accuracy</th><th scope="col">Mode</th></tr></thead><tbody id="trend-rows"></tbody></table>
     </div>
     <div id="progress-time">
       <div class="stats-chart stats-progress"><svg id="progress-svg" role="img" aria-label="The average speed of your runs in each period"></svg></div>
@@ -209,6 +231,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
           <table class="stats-table"><thead><tr><th scope="col">Period</th><th scope="col">Runs</th><th scope="col">Speed</th><th scope="col">Accuracy</th><th scope="col">New best</th></tr></thead><tbody id="progress-rows"></tbody></table>
         </details>
       </div>
+    </div>
     </div>
   </section>
 
@@ -223,7 +246,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
         <button type="button" class="btn btn--small" id="contrib-detail-close">Close</button>
       </div>
       <p class="contrib-detail__sum muted" id="contrib-detail-sum"></p>
-      <svg id="contrib-day-svg" class="contrib__svg" aria-label="Hourly breakdown"></svg>
+      <svg id="contrib-day-svg" class="contrib__svg" role="img" aria-label="The day by hour"></svg>
       <ul class="contrib-detail__sessions" id="contrib-detail-sessions"></ul>
     </div>
   </section>
@@ -256,6 +279,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
       {{ fig("Clean runs", "acc", "clean", "None yet") }}
       {{ fig("Errors per 1,000 keys", "acc", "errors", "None yet", "errorsSub", "") }}
       {{ fig("Accuracy at speed", "acc", "fast", "None yet", "fastSub", "") }}
+      {{ fig("Mistakes fixed", "acc", "fixed", "None yet", "fixedSub", "") }}
     </div></div>
   </section>
 
@@ -305,9 +329,18 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     <div class="glist" id="mission-log-months-box" hidden><section class="glist__group" aria-labelledby="mission-log-months-h"><h4 class="glist__title" id="mission-log-months-h">By month</h4><ul class="glist__rows" id="mission-log-months" role="list"></ul></section></div>
   </section>
 
-  <section class="stats-section" id="lesson-trends">
-    {{ head("lesson-trends-title", "Lessons", "lesson-trends-in-stats", "the lesson charts") }}
-    <div class="chart"><svg id="lesson-trends-svg" class="chart__svg" aria-label="Speed and accuracy trend per lesson"></svg></div>
+  {#- Lessons (release 255, C4): one row a lesson, most recent first,
+      with its latest result, its best, whether it is passed, and an
+      arrow for the way its speed is going (stats/viz-lesson-trends.js).
+      "lesson-trends-svg" was the chart's id, and leads here. -#}
+  <section class="stats-section" id="lesson-trends" data-alias="lesson-trends-svg">
+    {{ head("lesson-trends-title", "Lessons", "lesson-trends-in-stats", "the lessons") }}
+    <p class="stats-section__note" id="lesson-trends-empty">Finish a lesson, and its speed and accuracy appear here.</p>
+    <div class="glist" id="lesson-trends-box" hidden><ul class="glist__rows lesson-rows" id="lesson-trends-list"></ul></div>
+    <details class="stats-progress__table" id="lesson-trends-table" hidden>
+      <summary>{% inlineSvg "table-2" %}<span>Show as a table</span></summary>
+      <table class="stats-table"><thead><tr><th scope="col">Lesson</th><th scope="col">Runs</th><th scope="col">Latest</th><th scope="col">Best</th><th scope="col">Passed</th><th scope="col">Trend</th></tr></thead><tbody id="lesson-trends-rows"></tbody></table>
+    </details>
   </section>
 </section>
 
@@ -425,18 +458,30 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 <section class="stats-view stats-category" id="keys-and-fingers" data-stats-view data-off aria-labelledby="keys-and-fingers-title">
   {{ top("keys-and-fingers-title", "Keys and fingers") }}
 
-  <section class="stats-section" id="heatmap">
+  {#- The keyboard (release 255, C2): colored by speed, errors or
+      mastery (what Keys at a glance showed), each key a stop for the
+      arrow keys, with its figures in the card under it; the characters
+      table is its "Show as a table". The ids of Keys at a glance lead
+      here. -#}
+  <section class="stats-section" id="heatmap" data-alias="keys-at-a-glance keys-at-a-glance-title key-strip-host">
     <div class="seg seg--full kb-toggle" role="group" aria-label="Color the keys by">
       <button type="button" class="seg__opt kb-toggle__btn" data-metric="avgMs" aria-pressed="false">Speed</button>
       <button type="button" class="seg__opt kb-toggle__btn" data-metric="errorRate" aria-pressed="true">Errors</button>
+      <button type="button" class="seg__opt kb-toggle__btn" data-metric="mastery" aria-pressed="false">Mastery</button>
     </div>
     {{ head("keyboard-heatmap", "Keyboard", "keyboard-heatmap-in-stats", "the keyboard", '<span class="seg kb-layer" id="kb-layer" role="group" aria-label="Keys shown"><button type="button" class="seg__opt" data-layer="abc" aria-pressed="true">abc</button><button type="button" class="seg__opt" data-layer="123" aria-pressed="false">123</button></span>') }}
-    <div class="kb"><svg id="kb-svg" aria-label="Keyboard heatmap"></svg></div>
+    <div class="kb"><svg id="kb-svg" role="group" aria-label="Keyboard"></svg></div>
     <div class="kb-footer">
-      <div class="kb-legend"><span class="kb-legend__lbl">good</span><span class="kb-legend__bar"></span><span class="kb-legend__lbl">poor</span></div>
+      <div class="kb-legend" id="kb-legend"><span class="kb-legend__lbl">Fewer errors</span><span class="kb-legend__bar" aria-hidden="true"></span><span class="kb-legend__lbl">More errors</span></div>
       <p class="kb-summary" id="kb-summary"></p>
     </div>
     <div class="kb-detail" id="kb-detail" hidden></div>
+    {#- "character-report" was its own section, under Letters and words;
+        its heading's id leads here too. -#}
+    <details class="stats-progress__table kb-table" id="character-report" data-alias="character-report-title">
+      <summary>{% inlineSvg "table-2" %}<span>Show as a table</span></summary>
+      <div id="char-table-host"></div>
+    </details>
   </section>
 
   <section class="stats-section" id="slowest-keys">
@@ -446,17 +491,12 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   </section>
 
   <section class="stats-section" id="per-finger-errors">
-    {{ head("per-finger-errors-title", "Fingers", "keys-at-a-glance-and-per-finger-errors", "the fingers") }}
+    {{ head("per-finger-errors-title", "Fingers", "fingers-in-stats", "the fingers") }}
     <p class="stats-section__lede" id="perfinger-summary"></p>
-    <div class="chart"><svg id="perfinger-svg" class="chart__svg" aria-label="Per-finger error rate and average key time"></svg></div>
+    <div class="chart" aria-hidden="true"><svg id="perfinger-svg" class="chart__svg"></svg></div>
+    <table class="visually-hidden"><caption>Each finger's error rate, average key time and presses</caption><thead><tr><th scope="col">Finger</th><th scope="col">Error rate</th><th scope="col">Average key time</th><th scope="col">Presses</th></tr></thead><tbody id="perfinger-rows"></tbody></table>
   </section>
 
-  <section class="stats-section" id="keys-at-a-glance">
-    {#- Every press ever typed, as Slowest keys counts them: the key
-        views do not follow a period switch (release 238). -#}
-    {{ head("keys-at-a-glance-title", "Keys at a glance", null, null, '<span class="stats-section__note">All time</span>') }}
-    <div id="key-strip-host"></div>
-  </section>
 </section>
 
 {# ───────────── Errors (S3; stats/reports-paint.js) ─────────────
@@ -477,6 +517,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     <div class="glist"><div class="glist__rows" id="error-halves">
       {{ fig("First half", "halves", "early", "None yet") }}
       {{ fig("Second half", "halves", "late", "None yet") }}
+      {{ fig("Speed, second half", "halves", "pace", "None yet", "paceSub", "") }}
     </div></div>
   </section>
 </section>
@@ -487,30 +528,29 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 
   <section class="stats-section" id="missed-words-section">
     {{ head("missed-words", "Missed words", "missed-words-in-stats", "missed words", '<span class="stats-section__note" id="missed-words-summary"></span>') }}
-    <ol class="missed-words" id="missed-words-list"></ol>
+    {#- Missed or Slow (release 256): the words you mistype, or the words
+        you pause before (engine/slow-words.js), with the same Practice
+        and Clear. -#}
+    <div class="seg seg--full" id="word-list-kind" role="group" aria-label="Words shown" hidden>
+      <button type="button" class="seg__opt" data-words="missed" aria-pressed="true">Missed</button>
+      <button type="button" class="seg__opt" data-words="slow" aria-pressed="false">Slow</button>
+    </div>
+    <div class="missed-words" id="missed-words-list"></div>
+    <div class="glist" id="slow-words-box" hidden><ol class="glist__rows slow-words" id="slow-words-list"></ol></div>
     <div class="stats-section__actions">
-      <a class="btn btn--primary" href="/practice/?mode=words&words=25&lang=missed">Practice these</a>
+      <a class="btn btn--primary" id="word-list-practice" href="/practice/?mode=words&words=25&lang=missed">Practice these</a>
       <button type="button" class="btn" id="missed-words-reset">Clear</button>
     </div>
   </section>
 
-  <section class="stats-section" id="character-report">
-    {{ head("character-report-title", "Characters", "character-report-in-stats", "the character report") }}
-    <div id="char-table-host"></div>
-  </section>
 
-  {# The section id must NOT be "bigram-chord": its heading holds that id,
-     so older links still land. #}
-  <section class="stats-section" id="bigram-chord-section">
-    {{ head("bigram-chord", "Bigram chord", "bigram-chord-in-stats", "the bigram chord") }}
-    <div class="chart"><svg id="bigram-chord-svg" class="chart__svg" aria-label="Chord diagram of your letter-to-letter transitions"></svg></div>
-    <div class="chord-legend" aria-hidden="true">
-      <span class="chord-legend__item"><span class="chord-legend__swatch" data-sev="clean"></span>no errors</span>
-      <span class="chord-legend__item"><span class="chord-legend__swatch" data-sev="ok"></span>under 5%</span>
-      <span class="chord-legend__item"><span class="chord-legend__swatch" data-sev="warn"></span>5 to 15%</span>
-      <span class="chord-legend__item"><span class="chord-legend__swatch" data-sev="bad"></span>over 15%</span>
-    </div>
-    <div id="bigram-chord-chains" class="chord-chains"></div>
+  {#- Slowest letter pairs (release 256; stats/slow-pairs.js), where the
+      bigram chord was: a list, each pair a button that opens the triples
+      that end in it. The section and its heading keep the chord's ids,
+      so older links land. -#}
+  <section class="stats-section" id="bigram-chord-section" data-alias="bigram-chord-svg bigram-chord-chains">
+    {{ head("bigram-chord", "Slowest letter pairs", "bigram-chord-in-stats", "the slowest letter pairs", '<span class="stats-section__note" id="pairs-note"></span>') }}
+    <div id="slow-pairs" class="slow-pairs"></div>
   </section>
 </section>
 
@@ -520,7 +560,9 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 
   {# The heading keeps "personal-bests-by-mode", the id its older title
      had, so links made before the test mode still land here. #}
-  <section class="stats-section" id="personal-bests">
+  {#- Each best opens its own history (release 255, C3), so the ids of
+      the Records timeline lead here. -#}
+  <section class="stats-section" id="personal-bests" data-alias="records timeline-of-records records-list">
     {{ head("personal-bests-by-mode", "Personal bests", "personal-bests-in-stats", "personal bests") }}
     <div id="mode-bests" class="mode-bests"></div>
     {#- The names of the word lists (held-back ones too, whose bests are
@@ -531,23 +573,14 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     <script type="application/json" id="mode-bests-names">{"lists":{ {%- for w in wordlists.concat(wordlistsHidden) %}{{ w.id | dump | safe }}:{{ w.name | dump | safe }}{% if not loop.last %},{% endif %}{% endfor -%} },"layouts":{ {%- for l in layouts %}{{ l.id | dump | safe }}:{{ l.name | dump | safe }}{% if not loop.last %},{% endif %}{% endfor -%} }}</script>
   </section>
 
-  {# The timeline of records (stats/now-view.js): each new personal best
-     and each achievement, newest first. #}
-  <section class="stats-section" id="records">
-    {{ head("timeline-of-records", "Records", "timeline-of-records-in-stats", "the records") }}
-    <ol class="stats-timeline stats-empty" id="records-list"><li>No records yet. A test that beats your best of its kind shows here.</li></ol>
-  </section>
 
-  {# Not "history": the heading keeps that id. #}
-  <section class="stats-section" id="history-section">
+  {# Not "history": the heading keeps that id. Recent runs became part
+     of it (release 255, C1), so its ids lead here. #}
+  <section class="stats-section" id="history-section" data-alias="recent-runs recent-runs-title sessions-list">
     {{ head("history", "History", "history-in-stats", "the history of your runs") }}
     <div id="history-root" class="history stats-empty">No runs yet. Your finished tests will be listed here.</div>
   </section>
 
-  <section class="stats-section" id="recent-runs">
-    {{ head("recent-runs-title", "Recent runs", "recent-runs-in-stats", "recent runs") }}
-    <div id="sessions-list" class="stats-empty">No runs yet. Your finished tests will be listed here.</div>
-  </section>
 
   {# The person's totals (stats/accuracy-view.js), with the four figures
      that stood at the top of the old page. #}
@@ -674,9 +707,9 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 {#- Lucide drawings for markup the scripts build (stats/icons.js clones
     them by name), so the page carries only the ones it uses. -#}
 <template id="stats-icons">
-  {%- for n in ["footprints", "gauge", "crosshair", "layers", "hourglass", "chevrons-up", "flame", "graduation-cap", "sliders-horizontal", "swords", "dumbbell", "ribbon", "sparkles", "undo-2", "sun-moon", "timer", "target", "book-open", "shuffle", "clock", "coffee", "crown", "sprout", "gamepad-2", "scale", "pin", "flag", "blocks", "puzzle", "keyboard", "wand-sparkles", "trophy", "arrow-down-to-line", "car", "castle", "cloud-lightning", "rocket", "building-2", "key-round", "worm", "eye-off", "chevron-down", "chevron-left", "chevron-right", "arrow-up", "arrow-down", "medal", "check"] %}{% inlineSvg n %}{% endfor -%}
+  {%- for n in ["footprints", "gauge", "crosshair", "layers", "hourglass", "chevrons-up", "flame", "graduation-cap", "sliders-horizontal", "swords", "dumbbell", "ribbon", "sparkles", "undo-2", "sun-moon", "timer", "target", "book-open", "shuffle", "clock", "coffee", "crown", "sprout", "gamepad-2", "scale", "pin", "flag", "blocks", "puzzle", "keyboard", "wand-sparkles", "trophy", "arrow-down-to-line", "car", "castle", "cloud-lightning", "rocket", "building-2", "key-round", "worm", "eye-off", "chevron-down", "chevron-left", "chevron-right", "arrow-up", "arrow-down", "minus", "medal", "check"] %}{% inlineSvg n %}{% endfor -%}
 </template>
 </div>
 {# Before the first paint: an address that names a report shows that
    report, so nothing changes when the stats script arrives. #}
-<script>(function(){try{var app=document.getElementById("stats-main");var h=decodeURIComponent(location.hash.slice(1)),el=h&&document.getElementById(h),v=el&&el.closest("[data-stats-view]");if(v&&app.contains(v)&&v.id!=="summary"){var all=app.querySelectorAll("[data-stats-view]");for(var j=0;j<all.length;j++)all[j].toggleAttribute("data-off",all[j]!==v);app.setAttribute("data-view",v.id);}}catch(e){}})();</script>
+<script>(function(){try{var app=document.getElementById("stats-main");var h=decodeURIComponent(location.hash.slice(1)),el=h&&(document.getElementById(h)||app.querySelector('[data-alias~="'+h.replace(/["\\]/g,"")+'"]')),v=el&&el.closest("[data-stats-view]");if(v&&app.contains(v)&&v.id!=="summary"){var all=app.querySelectorAll("[data-stats-view]");for(var j=0;j<all.length;j++)all[j].toggleAttribute("data-off",all[j]!==v);app.setAttribute("data-view",v.id);}}catch(e){}})();</script>

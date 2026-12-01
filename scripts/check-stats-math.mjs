@@ -16,7 +16,8 @@
          run of more than four hours keeps its later minutes.
      A5. The streak after flying west: a last day later than today is
          today.
-     A6. The timeline of records starts from the bests the profile holds,
+     A6. A best's history (the timeline of records until release 255)
+         starts from the bests the profile holds,
          and a run's own `pb` is read.
      B1. Progress and the summary chart draw every period, empty ones as
          a gap.
@@ -152,7 +153,7 @@ await part(async () => {
   chk(currentStreak({ daily: { "2026-11-28": { sessions: 1 } }, lifetime: { streakDays: 1, lastDay: "2026-11-28" } }, now) === 0, "a streak that lapsed is still 0");
 });
 
-console.log("\n## A6. The timeline of records past the cap");
+console.log("\n## A6. A best's history past the cap (the timeline of records until release 255)");
 await part(async () => {
   const { recordBests, progressSeries } = await mod("src/assets/js/stats/now-view.js");
   const { testKey, setupOfRun } = await mod("src/assets/js/engine/test-rules.js");
@@ -243,6 +244,10 @@ if (B) {
   const b = await chromium.launch();
   const errors = [];
   const ctx = await b.newContext({ viewport: { width: 1280, height: 1000 }, serviceWorkers: "block", timezoneId: "America/Los_Angeles" });
+  /* The page's clock is pinned, so no check turns on today's date or on
+     the gate's own time zone: noon on November 18, 2026, in Los Angeles. */
+  const NOW = new Date("2026-11-18T20:00:00Z");
+  await ctx.clock.setFixedTime(NOW);
   const p = await ctx.newPage();
   p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
 
@@ -340,10 +345,10 @@ if (B) {
     nowHead: document.getElementById("now-title").textContent,
   }));
   chk(got.accNote === "Last 3 runs" && got.accSub === "Last 3 runs.", "B2. the Accuracy section names the runs it is from", JSON.stringify(got));
-  const monthName = new Date().toLocaleDateString("en-US", { month: "long" });
-  chk(got.nowHead === `This month (${monthName})`, "C1. Progress names its calendar month", got.nowHead);
-  const today = new Date();
-  const wantDays = today.getDate() === 1 ? 1 : 2;
+  chk(got.nowHead === "This month (November)", "C1. Progress names its calendar month", got.nowHead);
+  /* The page's today, November 18 in Los Angeles, as a local date here. */
+  const today = new Date(2026, 10, 18, 12);
+  const wantDays = 2;
   chk(got.month === `${wantDays} ${wantDays === 1 ? "day" : "days"} this month`, "B4. the calendar's note counts the month shown", got.month);
   /* A7: today's panel leaves the flagged run out (three runs of 30
      seconds: 2 min); the first of the

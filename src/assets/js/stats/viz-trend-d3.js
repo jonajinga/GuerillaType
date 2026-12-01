@@ -4,13 +4,16 @@
      - WPM line (one point per session, oldest -> newest)
      - Area fill below the line (accent at 22% alpha)
      - 7-session rolling mean as a second contrasting line
-     - X-axis brush for zoom selection (drag to pick a date range)
      - Hover tooltip with session date + wpm + acc + mode
+   It is one picture (role=img) whose name gives the range of the runs,
+   with a table out of sight under it, one row a run (viz-trend.js,
+   trendWords; release 255). There is no brush: one was promised here
+   and never drawn, and went from this comment in release 255.
    Falls back to the existing hand-rolled viz-trend if D3 fails to
    load (offline, network blocked, etc.). */
 
 import { loadD3 } from "./d3-loader.js";
-import { trendRuns, trendNote, TREND_RUNS } from "./viz-trend.js";
+import { trendRuns, trendNote, trendWords, rollingSeven, TREND_RUNS } from "./viz-trend.js";
 import { modeName } from "./mode-names.js";
 import { speedUnit, toUnit, speedText, unitValueText, runWpm } from "../util/speed-unit.js";
 import { wholeAccuracy, axisFloor } from "../util/number-look.js";
@@ -32,6 +35,7 @@ export async function renderTrendD3(svg, sessions, opts = {}) {
      the newest dot was drawn off the right edge. */
   const picked = trendRuns(sessions, opts.n || TREND_RUNS);
   if (opts.noteEl) opts.noteEl.textContent = trendNote(picked, opts.n || TREND_RUNS);
+  trendWords(svg, picked, opts);
   /* Drawn in the person's speed unit (util/speed-unit.js); `w` keeps
      the run's own wpm for the tip, rounded as the card rounds it. */
   const unit = speedUnit();
@@ -64,8 +68,7 @@ export async function renderTrendD3(svg, sessions, opts = {}) {
   }
 
   // Scales -- use index on x for even spacing across irregular session
-  // intervals. The brush below maps back to date ranges via the data
-  // array's `at` field. One run sits in the middle.
+  // intervals. One run sits in the middle.
   const x = d3.scaleLinear()
     .domain(data.length > 1 ? [0, data.length - 1] : [-1, 1])
     .range([M.left, W - M.right]);
@@ -127,11 +130,8 @@ export async function renderTrendD3(svg, sessions, opts = {}) {
 
   // Rolling mean (7 sessions) -- gives a sense of trend through noise.
   if (data.length >= 7) {
-    const rolling = data.map((d, i) => {
-      const window = data.slice(Math.max(0, i - 6), i + 1);
-      const mean = window.reduce((s, w) => s + w.wpm, 0) / window.length;
-      return { idx: i, wpm: mean };
-    });
+    const means = rollingSeven(data.map((d) => d.wpm));
+    const rolling = data.map((d, i) => ({ idx: i, wpm: means[i] }));
     sel.append("path")
       .datum(rolling)
       .attr("fill", "none")

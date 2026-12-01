@@ -9,7 +9,7 @@
    closes. Its body is kept at the left margin, where it was when this
    file ran it at load, so its history lines up. */
 
-import { nowSummary, plainWords, progressSeries, progressCut, periodLabel, recordsTimeline } from "../stats/now-view.js";
+import { nowSummary, plainWords, progressSeries, progressCut, periodLabel, bestHistories } from "../stats/now-view.js";
 import { monthKey, yearKey, monthProgress, yearProgress, goalText, amountText, endsText, monthEnd, yearEnd } from "../engine/periodic.js";
 import { getActive, updateActive, markReset } from "../profiles.js";
 import { ownListName } from "../engine/own-lists.js";
@@ -17,11 +17,12 @@ import { Analytics } from "../analytics.js";
 import { listLessonPinned } from "../engine/custom-text.js";
 import { ACHIEVEMENTS } from "../engine/achievements.js";
 import { localDayIso } from "../util/format.js";
-import { graphsFromZero, wholeAccuracy, hasConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
+import { graphsFromZero, wholeAccuracy, hasConsistency, CONSISTENCY_NONE } from "../util/number-look.js";
 import { currentStreak } from "../engine/public-summary.js";
 import { $, htmlEscape, toast } from "../util/dom.js";
-import { accuracySummary, totalsOf, fmtPct, fmtShare, fmtRate, timeText } from "../stats/accuracy-view.js";
-import { speedUnit, speedValue, speedText, inUnit, fillUnitLabels } from "../util/speed-unit.js";
+import { accuracySummary, totalsOf, fmtPct, fmtShare, fmtRate, timeText, MIN_FIX_ERRORS } from "../stats/accuracy-view.js";
+import { speedUnit, speedValue, speedText, inUnit, fillUnitLabels, preciseText } from "../util/speed-unit.js";
+import { slowScore, usualRatio } from "../engine/slow-words.js";
 import { confirmModal } from "../util/modal.js";
 import { partFailed } from "../stats/part-error.js";
 /* A past run, turned back into the link the results card would have
@@ -64,7 +65,7 @@ import { RETIRED_LESSONS } from "../engine/course.js";
    the page is drawn (part, below). */
 const VQ = typeof window !== "undefined" && window.__cssVersion ? "v=" + window.__cssVersion : "";
 const PARTS = {
-  "../stats/viz-keyboard.js": ["renderKeyboard"],
+  "../stats/viz-keyboard.js": ["renderKeyboard", "layoutLetters"],
   "../stats/viz-trend-d3.js": ["renderTrendD3"],
   "../stats/viz-contribution.js": ["renderDayStrip"],
   "../stats/viz-month.js": ["renderMonth"],
@@ -72,16 +73,13 @@ const PARTS = {
   "../stats/summary-view.js": ["rangeSummary", "rangeWords", "longestStreak", "slowestKeys", "gameRounds"],
   "../stats/achievements-view.js": ["renderAchievements"],
   "../stats/viz-per-finger.js": ["summarizePerFinger"],
-  "../stats/viz-per-finger-d3.js": ["renderPerFingerD3"],
+  "../stats/viz-per-finger-d3.js": ["renderPerFingerD3", "fingerTableHtml"],
   "../stats/viz-character-table.js": ["renderCharacterTable"],
   "../stats/viz-character-table-d3.js": ["renderCharacterTableD3"],
   "../stats/viz-missed-words-d3.js": ["renderMissedWordsD3"],
-  "../stats/viz-sessions-d3.js": ["renderSessionsD3", "runLength"],
   "../stats/history.js": ["mountHistory", "applyPresetChange", "buildRows"],
   "../stats/viz-lesson-trends.js": ["renderLessonTrends"],
-  "../stats/viz-bigram-chord-d3.js": ["renderBigramChordD3"],
-  "../stats/viz-key-strip.js": ["renderKeyStrip"],
-  "../stats/key-numbers.js": ["keyNumbers", "letterKeys", "keyName", "keyCapHtml"],
+  "../stats/key-numbers.js": ["keyNumbers", "letterKeys", "keyName", "keyCapHtml", "keyMastery"],
   "../stats/mode-names.js": ["modeName"],
   "../stats/skill-view.js": ["paintSkill"],
   "../stats/games-view.js": ["renderGames"],
@@ -90,6 +88,12 @@ const PARTS = {
   "../stats/endurance-view.js": ["mountEndurance"],
   "../stats/training-view.js": ["mountTraining"],
   "../stats/mission-log-view.js": ["paintMissionLog"],
+  /* Release 256: measured speed, the slowest pairs, key hesitation and
+     the keys typed instead. */
+  "../stats/measured-view.js": ["measuredReadings", "measuredSeries", "trendOf", "trendLine"],
+  "../stats/slow-pairs.js": ["slowPairs", "pairTriples"],
+  "../stats/key-hesitation.js": ["hesitationText"],
+  "../engine/typed-instead.js": ["typedFor", "typedText"],
 };
 const loaded = new Map();
 const tries = new Map();
@@ -111,6 +115,7 @@ const lazy = (path, name) => (...args) => {
   return m[name](...args);
 };
 const renderKeyboard = lazy("../stats/viz-keyboard.js", "renderKeyboard");
+const layoutLetters = lazy("../stats/viz-keyboard.js", "layoutLetters");
 const renderTrendD3 = lazy("../stats/viz-trend-d3.js", "renderTrendD3");
 const renderDayStrip = lazy("../stats/viz-contribution.js", "renderDayStrip");
 const renderMonth = lazy("../stats/viz-month.js", "renderMonth");
@@ -123,21 +128,19 @@ const gameRounds = lazy("../stats/summary-view.js", "gameRounds");
 const renderAchievements = lazy("../stats/achievements-view.js", "renderAchievements");
 const summarizePerFinger = lazy("../stats/viz-per-finger.js", "summarizePerFinger");
 const renderPerFingerD3 = lazy("../stats/viz-per-finger-d3.js", "renderPerFingerD3");
+const fingerTableHtml = lazy("../stats/viz-per-finger-d3.js", "fingerTableHtml");
 const renderCharacterTable = lazy("../stats/viz-character-table.js", "renderCharacterTable");
 const renderCharacterTableD3 = lazy("../stats/viz-character-table-d3.js", "renderCharacterTableD3");
 const renderMissedWordsD3 = lazy("../stats/viz-missed-words-d3.js", "renderMissedWordsD3");
-const renderSessionsD3 = lazy("../stats/viz-sessions-d3.js", "renderSessionsD3");
-const runLength = lazy("../stats/viz-sessions-d3.js", "runLength");
 const mountHistory = lazy("../stats/history.js", "mountHistory");
 const applyPresetChange = lazy("../stats/history.js", "applyPresetChange");
 const buildRows = lazy("../stats/history.js", "buildRows");
 const renderLessonTrends = lazy("../stats/viz-lesson-trends.js", "renderLessonTrends");
-const renderBigramChordD3 = lazy("../stats/viz-bigram-chord-d3.js", "renderBigramChordD3");
-const renderKeyStrip = lazy("../stats/viz-key-strip.js", "renderKeyStrip");
 const keyNumbers = lazy("../stats/key-numbers.js", "keyNumbers");
 const letterKeys = lazy("../stats/key-numbers.js", "letterKeys");
 const keyName = lazy("../stats/key-numbers.js", "keyName");
 const keyCapHtml = lazy("../stats/key-numbers.js", "keyCapHtml");
+const keyMastery = lazy("../stats/key-numbers.js", "keyMastery");
 const modeName = lazy("../stats/mode-names.js", "modeName");
 const paintSkill = lazy("../stats/skill-view.js", "paintSkill");
 const renderGames = lazy("../stats/games-view.js", "renderGames");
@@ -146,6 +149,15 @@ const mountWorks = lazy("../stats/works-view.js", "mountWorks");
 const mountEndurance = lazy("../stats/endurance-view.js", "mountEndurance");
 const mountTraining = lazy("../stats/training-view.js", "mountTraining");
 const paintMissionLog = lazy("../stats/mission-log-view.js", "paintMissionLog");
+const measuredReadings = lazy("../stats/measured-view.js", "measuredReadings");
+const measuredSeries = lazy("../stats/measured-view.js", "measuredSeries");
+const trendOf = lazy("../stats/measured-view.js", "trendOf");
+const trendLine = lazy("../stats/measured-view.js", "trendLine");
+const slowPairs = lazy("../stats/slow-pairs.js", "slowPairs");
+const pairTriples = lazy("../stats/slow-pairs.js", "pairTriples");
+const hesitationText = lazy("../stats/key-hesitation.js", "hesitationText");
+const typedFor = lazy("../engine/typed-instead.js", "typedFor");
+const typedText = lazy("../engine/typed-instead.js", "typedText");
 
 /* Draw one part of the page; if it throws (its code did not arrive, or
    it met data it did not expect), a short line in its own section says
@@ -190,6 +202,10 @@ function paintAccuracy(a, unit) {
   set("errorsSub", a.errorsAll == null ? "" : `${fmtRate(a.errorsAll)} over all runs kept.`);
   set("fast", fmtPct(a.fast));
   set("fastSub", a.fast == null ? "Needs six runs." : `On faster runs. ${fmtPct(a.slow)} on slower ones.`);
+  /* Mistakes fixed against left in (release 256). */
+  const f = a.fixed;
+  set("fixed", f ? fmtShare(f.share) : "None yet");
+  set("fixedSub", f ? `${f.fixed.toLocaleString("en-US")} fixed, ${f.left.toLocaleString("en-US")} left in.` : `Needs ${MIN_FIX_ERRORS} mistakes.`);
 }
 /* This month against last month, and the summary in words when Settings
    asks for it (stats/now-view.js). */
@@ -226,7 +242,40 @@ function paintNow(p, UNIT) {
   }
 }
 
-/* Speed in Progress: by run (the last runs, stats/viz-trend-d3.js), or
+/* Speed in Progress (release 256): your measured speed, the default once
+   there is a reading, or All runs (stats/measured-view.js). Measured is
+   a line of each day's reading, averaged over a week either side, in a
+   band of one standard error, with one sentence on the trend; the same
+   as a table. */
+let speedKind = null;
+function paintSpeed(p, UNIT) {
+  const reading = measuredReadings(p);
+  if (speedKind == null) speedKind = reading.points.length ? "measured" : "runs";
+  /* Before the first reading there is one choice, so no switch. */
+  const kindBox = document.getElementById("speed-kind");
+  if (kindBox) kindBox.hidden = !reading.points.length;
+  document.querySelectorAll("#speed-kind [data-kind]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kind === speedKind)));
+  const mBox = document.getElementById("speed-measured"), rBox = document.getElementById("speed-runs");
+  if (mBox) mBox.hidden = speedKind !== "measured";
+  if (rBox) rBox.hidden = speedKind === "measured";
+  if (speedKind !== "measured") return paintProgress(p, UNIT);
+  const svg = document.getElementById("measured-svg"), rows = document.getElementById("measured-rows");
+  const line = document.getElementById("measured-line"), note = document.getElementById("speed-note");
+  if (!svg || !rows) return;
+  const series = measuredSeries(reading.points);
+  const short = (k) => { const [yy, mm, dd] = k.split("-").map(Number); return new Date(yy, mm - 1, dd).toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
+  const spv = (w) => (w == null ? null : speedValue(w, UNIT));
+  lineChart(svg, series.map((d) => ({ v: spv(d.v), lo: spv(d.lo), hi: spv(d.hi), label: short(d.key) })), { fromZero: graphsFromZero(p.preferences), band: true, empty: "Your measured speed shows after a few runs of 30 seconds or more." });
+  const days = series.filter((d) => d.w != null);
+  if (note) note.textContent = series.length ? `Last ${series.length === 1 ? "day" : `${series.length} days`}` : "";
+  rows.innerHTML = days.slice().reverse().map((d) => `<tr><td>${htmlEscape(periodLabel(d.key, "day"))}</td><td>${htmlEscape(speedText(d.w, UNIT))}</td></tr>`).join("");
+  const track = reading.track && p.skill && p.skill.tracks && p.skill.tracks[reading.track];
+  const cur = track && track.cur;
+  const text = cur ? trendLine(trendOf(reading.points), cur.w, cur.l, { rise: (x) => preciseText(x, UNIT) }) : "";
+  if (line) { line.textContent = text; line.hidden = !text; }
+}
+
+/* All runs: by run (the last runs, stats/viz-trend-d3.js), or
    the average of each day, week or month (stats/now-view.js) as a line
    with a ring where a test set a new best, and the same as a table. The
    choice is this report's own (plans/quiet.md, T5). */
@@ -252,23 +301,6 @@ function paintProgress(p, UNIT) {
   const short = (k) => { const [yy, mm, dd] = k.split("-").map(Number); return progressUnit === "month" ? new Date(yy, mm - 1, 1).toLocaleDateString("en-US", { month: "short", year: "2-digit" }) : new Date(yy, mm - 1, dd).toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
   lineChart(svg, series.map((x) => ({ v: x.wpm == null ? null : speedValue(x.wpm, UNIT), label: short(x.key), best: x.best })), { fromZero: graphsFromZero(p.preferences), rings: true });
   rows.innerHTML = series.filter((s) => s.runs > 0).reverse().map((s) => `<tr><td>${htmlEscape(periodLabel(s.key, progressUnit))}</td><td>${s.runs.toLocaleString("en-US")}</td><td>${htmlEscape(sp(s.wpm))}</td><td>${s.acc == null ? "None yet" : `${shownAccuracy(s.acc, true)}%`}</td><td>${s.best ? "Yes" : ""}</td></tr>`).join("");
-}
-
-/* The timeline of records (stats/now-view.js). */
-function paintRecords(p, UNIT) {
-  const list = document.getElementById("records-list");
-  if (!list) return;
-  let names = { lists: {}, layouts: {} };
-  try { names = JSON.parse(document.getElementById("mode-bests-names").textContent) || names; } catch {}
-  const byId = new Map(ACHIEVEMENTS.map((a) => [a.id, a.name]));
-  const items = recordsTimeline(p, (id) => byId.get(id) || null);
-  if (!items.length) return;
-  const when = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-  const label = (s) => setupWords(s, { listName: (id) => (names.lists && names.lists[id]) || ownListName(id) || id });
-  list.classList.remove("stats-empty");
-  list.innerHTML = items.slice(0, 200).map((it) => it.kind === "best"
-    ? `<li><time datetime="${htmlEscape(it.at)}">${when(it.at)}</time><span>${it.best.first ? "First best" : "New best"}, ${htmlEscape(label(it.best.setup))}: <strong>${htmlEscape(speedText(it.best.wpm, UNIT))}</strong> at ${wholeAccuracy(it.best.acc)}%</span></li>`
-    : `<li><time datetime="${htmlEscape(it.at)}">${when(it.at)}</time><span>Achievement: <strong>${htmlEscape(it.name)}</strong></span></li>`).join("");
 }
 
 /* This month and this year (engine/periodic.js). */
@@ -353,9 +385,14 @@ paintTotals(totalsOf(lt));
 paintYear(profile);
 part("#mission-log-tiles", () => paintMissionLog(profile));
 paintNow(profile, UNIT);
-part("#progress-svg", () => paintProgress(profile, UNIT));
-paintRecords(profile, UNIT);
+part("#progress-svg", () => paintSpeed(profile, UNIT));
 document.querySelectorAll("#speed-by [data-unit]").forEach((b) => b.addEventListener("click", () => { progressUnit = b.dataset.unit; part("#progress-svg", () => paintProgress(getActive(), UNIT)); }, { signal }));
+document.querySelectorAll("#speed-kind [data-kind]").forEach((b) => b.addEventListener("click", () => {
+  speedKind = b.dataset.kind;
+  part("#progress-svg", () => paintSpeed(getActive(), UNIT));
+  /* By run, drawn again once its box shows, at its width. */
+  if (speedKind === "runs" && progressUnit === "run") part("#trend-svg", paintTrend);
+}, { signal }));
 /* The streak as of today: lifetime.streakDays is only rewritten when a
    run is saved, so a streak that ended a week ago would still show. */
 {
@@ -571,6 +608,7 @@ const paintTrend = () => {
   return renderTrendD3(trendSvg, profile.sessions || [], {
     n: Number(trendSvg && trendSvg.dataset.runs) || undefined,
     noteEl: document.getElementById("trend-note"),
+    rowsEl: document.getElementById("trend-rows"),
     fromZero,
   });
 };
@@ -589,36 +627,107 @@ const keyStats = () => (keyStatsMemo || (keyStatsMemo = keyNumbers(profile.perCh
 let boardStatsMemo = null;
 const boardStats = () => (boardStatsMemo || (boardStatsMemo = letterKeys(keyStats())));
 
-// Keyboard heatmap: the keys colored by errors or by speed, one layer
-// at a time on a phone (stats/viz-keyboard.js), and the figures of the
-// key pressed or pointed at in a card under it.
+// Keyboard heatmap: the keys colored by errors, by speed or by mastery,
+// one layer at a time on a phone (stats/viz-keyboard.js), and the
+// figures of the key pressed, pointed at or focused in a card under it.
+// Each key is a stop for the arrow keys, one of them for Tab, and its
+// name says its figures (release 255; the gaps audit, part A and C2).
 const kbSvg = document.getElementById("kb-svg");
 const kbSum = document.getElementById("kb-summary");
 const kbDetail = document.getElementById("kb-detail");
+const kbLegend = document.getElementById("kb-legend");
 const kbLayerBox = document.getElementById("kb-layer");
 let kbMetric = "errorRate";
 let kbLayer = "abc";
 let kbKey = null;
 const keySpeed = (k) => (k && k.avgMs > 0 ? sp(12000 / k.avgMs) : "None yet");
+const keyWord = (ch) => (ch === " " ? "space" : ch);
+/* "2 days ago", from a time in ms. */
+const agoWords = (t) => {
+  const d = Math.max(0, Date.now() - t);
+  const n = (v, w) => `${v} ${w}${v === 1 ? "" : "s"} ago`;
+  if (d < 60000) return "just now";
+  if (d < 3600000) return n(Math.round(d / 60000), "minute");
+  if (d < 86400000) return n(Math.round(d / 3600000), "hour");
+  return n(Math.round(d / 86400000), "day");
+};
+const kbGroups = () => (kbSvg ? [...kbSvg.querySelectorAll(".kb__keygroup")] : []);
+const kbGroupOf = (ch) => kbGroups().find((g) => g.getAttribute("data-ch") === ch) || null;
 function paintKbDetail() {
   if (!kbDetail) return;
   const keys = boardStats();
-  if (kbKey == null || !keys[kbKey]) {
+  if (kbKey == null || !kbGroupOf(kbKey)) {
     /* The key to look at first: the worst by the measure chosen. */
-    kbKey = Object.keys(keys).filter((ch) => ch !== " " && keys[ch].n >= 5).sort((a, b) => (kbMetric === "errorRate" ? keys[b].errorRate - keys[a].errorRate : keys[b].avgMs - keys[a].avgMs))[0] || null;
+    kbKey = Object.keys(keys).filter((ch) => ch !== " " && keys[ch].n >= 5 && kbGroupOf(ch)).sort((a, b) => (kbMetric === "avgMs" ? keys[b].avgMs - keys[a].avgMs : keys[b].errorRate - keys[a].errorRate))[0] || null;
   }
-  const k = kbKey != null ? keys[kbKey] : null;
-  kbDetail.hidden = !k;
   kbSvg.querySelectorAll(".kb__key--on").forEach((r) => r.classList.remove("kb__key--on"));
-  if (!k) return;
-  const on = [...kbSvg.querySelectorAll("rect[data-ch]")].find((r) => r.getAttribute("data-ch") === kbKey);
+  const g = kbKey != null ? kbGroupOf(kbKey) : null;
+  kbDetail.hidden = !g;
+  if (!g) return;
+  const on = g.querySelector("rect[data-ch]");
   if (on) on.classList.add("kb__key--on");
-  kbDetail.innerHTML = `<kbd class="key-cap key-cap--big">${htmlEscape(kbKey === " " ? "space" : kbKey)}</kbd>
-    <dl class="kb-detail__figs"><div><dt>Speed</dt><dd>${htmlEscape(keySpeed(k))}</dd></div><div><dt>Errors</dt><dd>${(k.errorRate * 100).toFixed(1)}%</dd></div><div><dt>Presses</dt><dd>${k.n.toLocaleString("en-US")}</dd></div></dl>`
-    + (k.cases ? `<p class="kb-detail__split">${[[kbKey, k.cases.lower], [`${kbKey.toUpperCase()} with Shift`, k.cases.upper]].map(([label, c]) => `${htmlEscape(label)}: ${htmlEscape(keySpeed(c))}, ${(c ? c.n : 0).toLocaleString("en-US")} ${c && c.n === 1 ? "press" : "presses"}`).join("<br>")}</p>` : "");
+  const k = keys[kbKey] || null;
+  const status = g.getAttribute("data-status");
+  const more = [status ? `${status[0].toUpperCase()}${status.slice(1)}.` : "", k ? (k.lastError ? `Last error ${agoWords(k.lastError)}.` : "No errors yet.") : ""].filter(Boolean).join(" ");
+  kbDetail.innerHTML = `<kbd class="key-cap key-cap--big">${htmlEscape(keyWord(kbKey))}</kbd>`
+    + (k
+      ? `<dl class="kb-detail__figs"><div><dt>Speed</dt><dd>${htmlEscape(keySpeed(k))}</dd></div><div><dt>Errors</dt><dd>${(k.errorRate * 100).toFixed(1)}%</dd></div><div><dt>Presses</dt><dd>${k.n.toLocaleString("en-US")}</dd></div></dl>`
+      : `<p class="kb-detail__split">No presses yet.</p>`)
+    + (k && k.cases ? `<p class="kb-detail__split">${[[kbKey, k.cases.lower], [`${kbKey.toUpperCase()} with Shift`, k.cases.upper]].map(([label, c]) => `${htmlEscape(label)}: ${htmlEscape(keySpeed(c))}, ${(c ? c.n : 0).toLocaleString("en-US")} ${c && c.n === 1 ? "press" : "presses"}`).join("<br>")}</p>` : "")
+    + (more ? `<p class="kb-detail__split">${htmlEscape(more)}</p>` : "")
+    + keyMoreHtml(kbKey, k);
+}
+/* Two lines more for a key (release 256): how it holds you up (stats/
+   key-hesitation.js) and what you type in its place (engine/
+   typed-instead.js), each only once there is enough of it. */
+function keyMoreHtml(ch, k) {
+  const out = [];
+  const hes = k && k.hist ? hesitationText(k.hist) : "";
+  if (hes) out.push(`<p class="kb-detail__more" data-key-hesitation>${htmlEscape(hes.charAt(0).toUpperCase() + hes.slice(1))}.</p>`);
+  const up = ch && ch.toUpperCase() !== ch && Array.from(ch.toUpperCase()).length === 1 ? ch.toUpperCase() : null;
+  /* A letter key is both its cases, as the heatmap draws it. */
+  const t = typedFor(profile.typedInstead, ch, { also: up });
+  if (t.rows.length) out.push(`<p class="kb-detail__more" data-key-typed>Typed instead: ${htmlEscape(typedText(t.rows))}.</p>`);
+  return out.join("");
+}
+/* Each key's name: its figures, as the card gives them. */
+function nameKbKeys() {
+  const keys = boardStats();
+  for (const g of kbGroups()) {
+    const ch = g.getAttribute("data-ch");
+    const k = keys[ch];
+    const status = g.getAttribute("data-status");
+    const figs = k ? `${keySpeed(k)}, ${(k.errorRate * 100).toFixed(1)}% errors, ${k.n.toLocaleString("en-US")} ${k.n === 1 ? "press" : "presses"}` : "no presses yet";
+    g.setAttribute("aria-label", `${keyWord(ch)}: ${figs}${status ? `, ${status}` : ""}`);
+  }
+}
+/* The legend says what the colors mean, in words, for the coloring
+   chosen: a scale for speed and errors, three tones with their counts
+   for mastery. A space between the parts, so a screen reader and a
+   copy read "Fewer errors More errors", not one run-together word. */
+function paintKbLegend() {
+  if (!kbLegend) return;
+  if (kbMetric === "mastery") {
+    const n = (k) => Number(kbSvg.dataset[k] || 0);
+    kbLegend.innerHTML = ["mastered", "learning", "untyped"].map((k) => `<span class="kb-legend__item"><span class="kb-legend__swatch" data-status="${k}" aria-hidden="true"></span>${k[0].toUpperCase()}${k.slice(1)} (${n(k)})</span>`).join(" ");
+  } else {
+    const [lo, hi] = kbMetric === "avgMs" ? ["Faster", "Slower"] : ["Fewer errors", "More errors"];
+    kbLegend.innerHTML = `<span class="kb-legend__lbl">${lo}</span> <span class="kb-legend__bar" aria-hidden="true"></span> <span class="kb-legend__lbl">${hi}</span>`;
+  }
 }
 function paintKb() {
-  renderKeyboard(kbSvg, boardStats(), { layout: profile.settings.layout, metric: kbMetric, layer: kbLayer });
+  renderKeyboard(kbSvg, boardStats(), { layout: profile.settings.layout, metric: kbMetric, layer: kbLayer, focusKey: kbKey });
+  /* A layout with no letter keys (the number pad) has no mastery to
+     show: the choice is not offered, and Errors is drawn in its place
+     (the owner, November 30, 2026). */
+  const masteryBtn = document.querySelector('.kb-toggle__btn[data-metric="mastery"]');
+  const lettered = Number(kbSvg.dataset.letters || 0) > 0;
+  if (masteryBtn) masteryBtn.hidden = !lettered;
+  if (!lettered && kbMetric === "mastery") {
+    kbMetric = "errorRate";
+    document.querySelectorAll(".kb-toggle__btn").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.metric === kbMetric)));
+    renderKeyboard(kbSvg, boardStats(), { layout: profile.settings.layout, metric: kbMetric, layer: kbLayer, focusKey: kbKey });
+  }
   if (kbLayerBox) kbLayerBox.hidden = !kbSvg.dataset.layered;
   if (kbSum) {
     const total = parseInt(kbSvg.dataset.totalSamples || "0", 10);
@@ -631,7 +740,12 @@ function paintKb() {
       kbSum.textContent = `${total.toLocaleString()} keystrokes across ${keys} keys with enough samples to score.`;
     }
   }
+  nameKbKeys();
+  paintKbLegend();
   paintKbDetail();
+  /* The key Tab reaches is the one the card shows. */
+  const shown = kbKey != null ? kbGroupOf(kbKey) : null;
+  if (shown) for (const g of kbGroups()) g.setAttribute("tabindex", g === shown ? "0" : "-1");
 }
 part("#kb-svg", paintKb);
 document.querySelectorAll(".kb-toggle__btn").forEach((b) => {
@@ -647,19 +761,49 @@ if (kbLayerBox) kbLayerBox.querySelectorAll("[data-layer]").forEach((b) => {
   b.addEventListener("click", () => {
     kbLayerBox.querySelectorAll("[data-layer]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     kbLayer = b.dataset.layer;
+    kbKey = null;
     part("#kb-svg", paintKb);
   });
 });
 if (kbSvg) {
-  const pick = (e) => {
-    const g = e.target.closest && e.target.closest("g, rect[data-ch]");
-    const r = g && (g.matches("rect") ? g : g.querySelector("rect[data-ch]"));
-    if (!r || !boardStats()[r.getAttribute("data-ch")]) return;
-    kbKey = r.getAttribute("data-ch");
+  const choose = (g) => {
+    if (!g) return;
+    kbKey = g.getAttribute("data-ch");
+    for (const x of kbGroups()) x.setAttribute("tabindex", x === g ? "0" : "-1");
     paintKbDetail();
   };
+  const pick = (e) => choose(e.target.closest && e.target.closest(".kb__keygroup"));
   kbSvg.addEventListener("click", pick);
   kbSvg.addEventListener("pointerover", pick);
+  /* The card follows focus, however it came. */
+  kbSvg.addEventListener("focusin", pick);
+  /* The arrow keys: left and right along a row, up and down to the
+     nearest key of the row above or below, Home and End to the row's
+     ends. */
+  const box = (g) => { const r = g.querySelector("rect[data-ch]"); const x = Number(r.getAttribute("x")), y = Number(r.getAttribute("y")); return { g, cx: x + Number(r.getAttribute("width")) / 2, y }; };
+  kbSvg.addEventListener("keydown", (e) => {
+    const from = e.target.closest && e.target.closest(".kb__keygroup");
+    if (!from || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
+    const all = kbGroups().map(box);
+    const here = all.find((b) => b.g === from);
+    const rowYs = [...new Set(all.map((b) => b.y))].sort((a, b) => a - b);
+    const row = (y) => all.filter((b) => b.y === y).sort((a, b) => a.cx - b.cx);
+    const mine = row(here.y);
+    const at = mine.indexOf(here);
+    let to = null;
+    if (e.key === "ArrowLeft") to = mine[at - 1];
+    else if (e.key === "ArrowRight") to = mine[at + 1];
+    else if (e.key === "Home") to = mine[0];
+    else if (e.key === "End") to = mine[mine.length - 1];
+    else {
+      const y = rowYs[rowYs.indexOf(here.y) + (e.key === "ArrowUp" ? -1 : 1)];
+      if (y != null) to = row(y).reduce((best, b) => (!best || Math.abs(b.cx - here.cx) < Math.abs(best.cx - here.cx) ? b : best), null);
+    }
+    e.preventDefault();
+    if (!to) return;
+    choose(to.g);
+    to.g.focus();
+  });
 }
 
 // Slowest keys: a ranked list, each key's speed as a bar against the
@@ -685,7 +829,13 @@ part("#perkey-list", () => {
   const FIRST = 6;
   const keys = keyStats();
   const tip = (r) => { const k = keys[r.ch]; return `${k.n.toLocaleString("en-US")} ${k.n === 1 ? "sample" : "samples"} · ${(k.errorRate * 100).toFixed(1)}% errors · ${k.avgMs} ms on average`; };
-  const row = (r, i) => `<li class="slow-keys__row" data-ch="${htmlEscape(r.ch)}" data-tip="${htmlEscape(tip(r))}"${i >= FIRST ? " data-more hidden" : ""}><span class="slow-keys__rank">${i + 1}</span>${keyCapHtml(r.ch, htmlEscape)}<span class="slow-keys__bar" aria-hidden="true"><span style="width:${((r.wpm / top) * 100).toFixed(1)}%"></span>${average ? `<i style="left:${((average / top) * 100).toFixed(1)}%"></i>` : ""}</span><span class="slow-keys__value">${htmlEscape(sp(r.wpm))}</span></li>`;
+  /* The samples and the error rate were in the tooltip alone, on a row
+     nothing could focus (release 255; the gaps audit, part A). A row is
+     now a stop for Tab, which opens the tooltip (tooltips.js), and its
+     words carry the same figures out of sight, after the speed, for a
+     screen reader. */
+  const said = (r) => { const k = keys[r.ch]; return `, ${k.n.toLocaleString("en-US")} ${k.n === 1 ? "sample" : "samples"}, ${(k.errorRate * 100).toFixed(1)}% errors, ${k.avgMs} ms on average`; };
+  const row = (r, i) => `<li class="slow-keys__row" tabindex="0" data-ch="${htmlEscape(r.ch)}" data-tip="${htmlEscape(tip(r))}"${i >= FIRST ? " data-more hidden" : ""}><span class="slow-keys__rank">${i + 1}</span>${keyCapHtml(r.ch, htmlEscape)}<span class="slow-keys__bar" aria-hidden="true"><span style="width:${((r.wpm / top) * 100).toFixed(1)}%"></span>${average ? `<i style="left:${((average / top) * 100).toFixed(1)}%"></i>` : ""}</span><span class="slow-keys__value">${htmlEscape(sp(r.wpm))}</span><span class="visually-hidden">${htmlEscape(said(r))}</span></li>`;
   host.innerHTML = `<ol class="slow-keys__list">${rows.map(row).join("")}</ol>`
     + (rows.length > FIRST ? `<button type="button" class="glist__row slow-keys__all" aria-expanded="false"><span class="glist__label">Show all ${rows.length}</span><span class="glist__chevron">${statsIcon("chevron-down")}</span></button>` : "");
   const all = host.querySelector(".slow-keys__all");
@@ -693,37 +843,42 @@ part("#perkey-list", () => {
     host.querySelectorAll("[data-more]").forEach((li) => { li.hidden = false; });
     all.remove();
     const first = host.querySelector("[data-more]");
-    if (first) { first.tabIndex = -1; first.focus(); }
+    if (first) first.focus();
   });
   host.dataset.total = String(total);
 });
 
-// New v2 reports — per-finger errors, character table, lesson trends.
-part("#key-strip-host", () => renderKeyStrip(document.getElementById("key-strip-host"), keyStats()));
+// Fingers, the characters table and the lessons.
 part("#perfinger-svg", () => {
+  const rowsEl = document.getElementById("perfinger-rows");
+  if (rowsEl) rowsEl.innerHTML = fingerTableHtml(profile.perFinger || {});
   const drawn = renderPerFingerD3(document.getElementById("perfinger-svg"), profile.perFinger || {});
   const sum = summarizePerFinger(profile.perFinger || {});
   const target = document.getElementById("perfinger-summary");
   if (target && sum) target.textContent = sum.message;
   return drawn;
 });
-// D3 character table -- richer than the legacy renderCharacterTable
-// (inline bar viz, sort toggles). Falls back to legacy if d3 fails.
+// The characters table, the keyboard's "Show as a table" (release 255,
+// C2): each character's numbers, and a letter's mastery, as the
+// keyboard colors it. Falls back to the legacy table if d3 fails.
 part("#char-table-host", async () => {
   const host = document.getElementById("char-table-host");
   if (!host) return;
-  const ok = await renderCharacterTableD3(host, keyStats());
-  if (!ok) renderCharacterTable(host, keyStats());
+  const mastery = keyMastery(boardStats(), layoutLetters(profile.settings.layout));
+  /* Each row's keys typed instead (release 256), as words. */
+  const typed = (ch) => typedText(typedFor(profile.typedInstead, ch).rows);
+  const ok = await renderCharacterTableD3(host, keyStats(), { mastery, typed });
+  if (!ok) renderCharacterTable(host, keyStats(), { typed });
 });
-part("#lesson-trends-svg", async () => {
-  // Titles for any custom text pinned as a lesson, so its panel reads
-  // as the book rather than as "Lesson custom:c_ab7f".
+part("#lesson-trends-list", async () => {
+  // Titles for any custom text pinned as a lesson, so its row reads as
+  // the book rather than as "Lesson custom:c_ab7f".
   const labels = {}, numbers = {};
   for (const it of listLessonPinned()) labels["custom:" + it.id] = it.title;
-  /* A course lesson is labelled and ordered by its number in the course
-     (lesson.n, engine/course.js), the number the lessons page prints,
-     not by its id: lesson id 10 is Lesson 175. */
-  const svg = document.getElementById("lesson-trends-svg");
+  /* A course lesson is named by its number in the course (lesson.n,
+     engine/course.js), the number the lessons page prints, not by its
+     id: lesson id 10 is Lesson 175. */
+  const list = document.getElementById("lesson-trends-list");
   try {
     const res = await fetch("/data/lessons.json", { cache: "default" });
     if (res.ok) for (const l of await res.json()) if (l.n) { numbers[l.id] = l.n; labels[l.id] = `Lesson ${l.n}`; }
@@ -732,74 +887,63 @@ part("#lesson-trends-svg", async () => {
      had (engine/course.js, RETIRED_LESSONS; release 247). */
   for (const [id, title] of Object.entries(RETIRED_LESSONS)) if (!labels[id]) labels[id] = `${title} (retired)`;
   /* The Stats dialog may have closed while the list was on its way. */
-  if (!svg || !svg.isConnected) return;
-  renderLessonTrends(svg, profile.lessonResults || [], { labels, numbers, fromZero });
+  if (!list || !list.isConnected) return;
+  renderLessonTrends({
+    list,
+    rows: document.getElementById("lesson-trends-rows"),
+    box: document.getElementById("lesson-trends-box"),
+    table: document.getElementById("lesson-trends-table"),
+    empty: document.getElementById("lesson-trends-empty"),
+  }, profile.lessonResults || [], { labels, numbers, bests: profile.lessonBests || {} });
 });
 
-// Bigram chord — ribbons are perBigram (recorded since the model
-// existed), chains are perTrigram (recorded only since the chart
-// needed them, because no arithmetic on aggregate bigram counts can
-// recover which trigram they came from). Lazy-loads d3; the legacy
-// hand-rolled chord renders instead if that fails.
-part("#bigram-chord-svg", () => renderBigramChordD3(
-  document.getElementById("bigram-chord-svg"),
-  profile.perBigram || {},
-  profile.perTrigram || {},
-  { chainHost: document.getElementById("bigram-chord-chains") },
-));
+/* Slowest letter pairs (release 256; stats/slow-pairs.js): a list, the
+   slowest first, each pair with its speed and how many presses that is
+   from; pressing a pair opens the triples that end in it. */
+part("#slow-pairs", () => {
+  const host = document.getElementById("slow-pairs");
+  const note = document.getElementById("pairs-note");
+  if (!host) return;
+  const { rows, usual } = slowPairs(profile.perBigram || {});
+  if (note) note.textContent = rows.length ? "Last 100 presses of each" : "";
+  if (!rows.length) {
+    host.innerHTML = `<p class="stats-section__note">Type a few tests and your letter pairs appear here.</p>`;
+    return;
+  }
+  const presses = (n) => `${n.toLocaleString("en-US")} ${n === 1 ? "press" : "presses"}`;
+  const shown = rows.slice(0, 10);
+  host.innerHTML = `<div class="glist"><ol class="glist__rows slow-pairs__list">${shown.map((r, i) => {
+    const tri = pairTriples(profile.perTrigram || {}, r.ab);
+    const id = `pair-more-${i}`;
+    const label = `<span class="slow-pairs__rank" aria-hidden="true">${i + 1}</span><span class="glist__label"><kbd class="key-cap">${htmlEscape(r.ab)}</kbd><span class="glist__sub">${presses(r.timed)}, ${(r.errorRate * 100).toFixed(1)}% errors</span></span><span class="glist__value">${htmlEscape(sp(12000 / r.shrunkMs))}</span>`;
+    if (!tri.length) return `<li><div class="glist__row slow-pairs__row">${label}</div></li>`;
+    return `<li><button type="button" class="glist__row slow-pairs__row" aria-expanded="false" aria-controls="${id}">${label}<span class="glist__chevron" aria-hidden="true">${statsIcon("chevron-down")}</span></button>`
+      + `<ul class="slow-pairs__triples" id="${id}" aria-label="${htmlEscape(r.ab)} after each key, slowest first" hidden>${tri.map((t) => `<li><kbd class="key-cap">${htmlEscape(t.abc)}</kbd> ${htmlEscape(sp(12000 / t.ms))}, ${presses(t.n)}</li>`).join("")}</ul></li>`;
+  }).join("")}</ol></div>`;
+  host.querySelectorAll(".slow-pairs__row[aria-controls]").forEach((b) => b.addEventListener("click", () => {
+    const open = b.getAttribute("aria-expanded") !== "true";
+    b.setAttribute("aria-expanded", String(open));
+    const list = document.getElementById(b.getAttribute("aria-controls"));
+    if (list) list.hidden = !open;
+  }));
+  host.dataset.usual = String(Math.round(usual));
+});
 
-// ── Missed-words ranked list ─────────────────────────────────────
-// Render missed-words via the D3 viz; falls back to the legacy
-// list if D3 fails. The legacy code below stays as the fallback.
+// ── Missed words (stats/viz-missed-words-d3.js) ──────────────────
+/* A list of the words, sorted as chosen, in a box that scrolls; the
+   line beside the heading says how many it holds. */
 function renderMissedWords() {
   const map = profile.missedWords || {};
   const summary = document.getElementById("missed-words-summary");
   const listEl = document.getElementById("missed-words-list");
-  const section = document.getElementById("missed-words-section");
   if (!summary || !listEl) return;
-  // Try D3 first.
   return (async () => {
-    const ok = await renderMissedWordsD3(listEl, map);
-    if (ok) {
-      const total = Object.keys(map).length;
-      summary.textContent = total > 0
-        ? `${missedCount(total)} · sortable, scroll for more`
-        : "No missed words yet. Finish a test, and any word you get wrong will appear here.";
-    }
+    await renderMissedWordsD3(listEl, map);
+    const total = Object.keys(map).length;
+    summary.textContent = total > 0
+      ? `${missedCount(total)} · sortable, scroll for more`
+      : "No missed words yet. Finish a test, and any word you get wrong will appear here.";
   })();
-  const now = Date.now();
-  const halfLifeMs = 14 * 24 * 60 * 60 * 1000;
-  const ranked = Object.entries(map).map(([w, e]) => {
-    const ageMs = Math.max(0, now - (e.last || 0));
-    const decay = Math.pow(0.5, ageMs / halfLifeMs);
-    return { word: w, n: e.n || 0, last: e.last || 0, score: (e.n || 0) * decay };
-  }).filter((r) => r.score > 0.05).sort((a, b) => b.score - a.score);
-  const total = ranked.length;
-  if (!total) {
-    summary.textContent = "No missed words yet. Finish a test, and any word you get wrong will appear here.";
-    listEl.innerHTML = "";
-    return;
-  }
-  summary.textContent = `${missedCount(Object.keys(map).length)} · scroll to see all`;
-  // Show the full list -- the list-wrapper CSS provides a fixed
-  // max-height with overflow-y:auto so the user can scroll through
-  // every tracked word instead of being capped at 20.
-  const top = ranked.slice(0, 500);
-  const maxN = top[0].n || 1;
-  listEl.innerHTML = top.map((r) => {
-    const pct = Math.max(8, Math.round((r.n / maxN) * 100));
-    const ago = formatAgo(now - r.last);
-    return `
-      <li class="missed-word">
-        <span class="missed-word__text">${htmlEscape(r.word)}</span>
-        <span class="missed-word__bar" aria-hidden="true">
-          <span class="missed-word__bar-fill" style="width:${pct}%"></span>
-        </span>
-        <span class="missed-word__count" data-tip="Times missed across all your tests"><strong>${r.n}</strong> miss${r.n === 1 ? "" : "es"}</span>
-        <span class="missed-word__age muted">${ago}</span>
-      </li>
-    `;
-  }).join("");
 }
 /* How many missed words the list holds. At the cap (engine/limits.js) it
    is a choice of them, not a count: "Your 500 most-missed words"
@@ -808,25 +952,63 @@ function missedCount(total) {
   if (total >= MISSED_WORDS_CAP) return `Your ${MISSED_WORDS_CAP.toLocaleString("en-US")} most-missed words`;
   return `${total.toLocaleString("en-US")} ${total === 1 ? "word" : "words"} tracked`;
 }
-function formatAgo(ms) {
-  const sec = Math.floor(ms / 1000);
-  if (sec < 60) return "just now";
-  const min = Math.floor(sec / 60);
-  if (min < 60) return `${min}m ago`;
-  const hr = Math.floor(min / 60);
-  if (hr < 24) return `${hr}h ago`;
-  const day = Math.floor(hr / 24);
-  if (day < 30) return `${day}d ago`;
-  return `${Math.floor(day / 30)}mo ago`;
-}
 part("#missed-words-list", renderMissedWords);
+
+/* Slow words (release 256; engine/slow-words.js): the words you pause
+   before, as a plain list, behind the Missed and Slow switch, with the
+   same Practice these and Clear. */
+const SLOW_SHOWN = 20;
+let wordKind = "missed";
+function renderSlowWords() {
+  const listEl = document.getElementById("slow-words-list");
+  if (!listEl) return;
+  const now = Date.now();
+  const rows = Object.entries(profile.slowWords || {}).filter(([, e]) => e && Number(e.n) > 0)
+    .sort((a, b) => (slowScore(b[1], now) - slowScore(a[1], now)) || (a[0] < b[0] ? -1 : 1));
+  listEl.innerHTML = rows.slice(0, SLOW_SHOWN).map(([w, e]) => {
+    const r = usualRatio(e);
+    const n = Number(e.n) || 0;
+    return `<li class="glist__row slow-words__row"><span class="glist__label"><span class="slow-words__word">${htmlEscape(w)}</span>${r ? `<span class="glist__sub">${r.toLocaleString("en-US")} times your usual pause</span>` : ""}</span><span class="glist__value">${n.toLocaleString("en-US")} ${n === 1 ? "run" : "runs"}</span></li>`;
+  }).join("");
+  listEl.dataset.total = String(rows.length);
+}
+function slowSummary() {
+  const n = Object.keys(profile.slowWords || {}).length;
+  if (!n) return "No slow words yet. A word you pause before for twice your usual time shows here.";
+  return n > SLOW_SHOWN ? `Your ${SLOW_SHOWN} slowest of ${n.toLocaleString("en-US")} words` : `${n.toLocaleString("en-US")} ${n === 1 ? "word" : "words"} tracked`;
+}
+function paintWordKind() {
+  /* Before the first slow word there is one list, so no switch. */
+  const kindBox = document.getElementById("word-list-kind");
+  const anySlow = Object.keys(profile.slowWords || {}).length > 0;
+  if (kindBox) kindBox.hidden = !anySlow && wordKind !== "slow";
+  const slow = wordKind === "slow";
+  document.querySelectorAll("#word-list-kind [data-words]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.words === wordKind)));
+  const missedList = document.getElementById("missed-words-list"), box = document.getElementById("slow-words-box");
+  if (missedList) missedList.hidden = slow;
+  if (box) box.hidden = !slow;
+  const go = document.getElementById("word-list-practice");
+  const has = slow ? Object.keys(profile.slowWords || {}).length > 0 : true;
+  if (go) { go.href = slow ? "/practice/?practice=slow" : "/practice/?mode=words&words=25&lang=missed"; go.hidden = !has; }
+  const clear = document.getElementById("missed-words-reset");
+  if (clear) clear.hidden = !has;
+  if (slow) {
+    part("#slow-words-list", renderSlowWords);
+    const summary = document.getElementById("missed-words-summary");
+    if (summary) summary.textContent = slowSummary();
+  } else part("#missed-words-list", renderMissedWords);
+}
+document.querySelectorAll("#word-list-kind [data-words]").forEach((b) => b.addEventListener("click", () => { wordKind = b.dataset.words; paintWordKind(); }, { signal }));
+{ const kindBox = document.getElementById("word-list-kind"); if (kindBox) kindBox.hidden = !Object.keys(profile.slowWords || {}).length; }
+
 const resetMissedBtn = document.getElementById("missed-words-reset");
 if (resetMissedBtn) {
   resetMissedBtn.addEventListener("click", async () => {
+    const slow = wordKind === "slow";
     try {
       const ok = await confirmModal({
-        title: "Clear your missed words?",
-        message: "The list starts again with the next word you miss.",
+        title: slow ? "Clear your slow words?" : "Clear your missed words?",
+        message: slow ? "The list starts again with the next word you pause before." : "The list starts again with the next word you miss.",
         confirmLabel: "Clear the list",
         danger: true,
         typed: "clear",
@@ -835,9 +1017,14 @@ if (resetMissedBtn) {
     } catch {
       return;
     }
-    updateActive((p) => { p.missedWords = {}; return markReset(p, "missed"); });
-    profile.missedWords = {};
-    part("#missed-words-list", renderMissedWords);
+    if (slow) {
+      updateActive((p) => { p.slowWords = {}; return markReset(p, "slow"); });
+      profile.slowWords = {};
+    } else {
+      updateActive((p) => { p.missedWords = {}; return markReset(p, "missed"); });
+      profile.missedWords = {};
+    }
+    paintWordKind();
   });
 }
 
@@ -898,6 +1085,17 @@ part("#mode-bests", () => {
     });
     const size = (s) => (s.mode === "quote" ? QUOTE_LENGTHS.indexOf(s.length) : (s.mode === "dialogue" || s.mode === "dictionary") ? ["short", "medium", "long"].indexOf(s.length) : Number(s.length));
     const num = (v) => (Number.isFinite(Number(v)) ? Math.round(Number(v)) : null);
+    /* Each best's own history (release 255, C3; stats/now-view.js): the
+       runs kept that set a new best of its setup, newest first, closed
+       until it is opened. It took the place of the Records timeline. */
+    const histories = bestHistories(profile);
+    const longDay = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+    const history = (key) => {
+      const list = histories.get(key) || [];
+      if (!list.length) return "";
+      return `<details class="mode-best__history"><summary><span>Its history</span> <span class="mode-best__history-n">${list.length} ${list.length === 1 ? "best" : "bests"}</span></summary>`
+        + `<ol class="mode-best__steps">${list.map((h) => `<li><time datetime="${htmlEscape(h.at)}">${htmlEscape(longDay(h.at))}</time><span>${h.first ? "First best" : "New best"}: <strong>${htmlEscape(sp(h.wpm))}</strong> at ${wholeAccuracy(h.acc)}%</span></li>`).join("")}</ol></details>`;
+    };
     const card = ({ key, b, name }) => {
       const more = [num(b.raw) != null ? `raw ${sp(b.raw)}` : "", hasConsistency(b.cons) ? `consistency ${num(b.cons)}%` : ""].filter(Boolean).join(" · ");
       const when = b.at && !isNaN(Date.parse(b.at)) ? new Date(b.at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
@@ -910,6 +1108,7 @@ part("#mode-bests", () => {
           </div>
           ${more ? `<div class="mode-best__more">${more}</div>` : ""}
           ${when ? `<div class="mode-best__date">${htmlEscape(when)}</div>` : ""}
+          ${history(key)}
         </div>`;
     };
     const byQuote = qrows
@@ -951,39 +1150,9 @@ part("#game-stats-root", () => {
   });
 });
 
-// ── History: every stored session, filtered, sorted, exported ─────
-/* The presets are the one thing the table writes back, and they go
-   through updateActive like everything else that belongs to the
-   person: one preference, one plain JSON list, so sync can carry it
-   as a field. */
-part("#history-root", () => {
-  const historyRoot = $("#history-root");
-  const all = profile.sessions || [];
-  if (historyRoot && all.length) {
-    historyRoot.classList.remove("stats-empty");
-    {
-      mountHistory(historyRoot, all, {
-        unit: UNIT,
-        presets: (profile.preferences || {}).historyPresets,
-        /* The change is applied to the presets as they are stored at
-           this moment, not to the list this page read when it loaded,
-           so a preset saved in another tab since is kept. Returns the
-           list that was saved, or null when the browser refused it. */
-        onPresetChange: (op) => {
-          const saved = updateActive((p) => {
-            p.preferences = p.preferences || {};
-            p.preferences.historyPresets = applyPresetChange(p.preferences.historyPresets, op);
-            return p;
-          });
-          return saved ? (saved.preferences || {}).historyPresets || [] : null;
-        },
-      });
-    }
-  }
-});
-
-// ── Recent sessions (D3 with sparklines) ─────────────────────────
-const sl = $("#sessions-list");
+// ── A past run's Share button, in History's rows and the day's runs ──
+/* Recent runs, which carried these until release 255, became part of
+   History: each History row hangs its Share in its last cell. */
 const sessions = profile.sessions || [];
 
 /* ── Share a past run ─────────────────────────────────────────────
@@ -1236,7 +1405,7 @@ async function paintShortLinks(root) {
   });
 }
 
-document.addEventListener("tt:short-links", () => { paintShortLinks(sl); }, { signal });
+document.addEventListener("tt:short-links", () => { paintShortLinks(document.getElementById("history-root")); }, { signal });
 document.addEventListener("click", async (e) => {
   const btn = e.target.closest && e.target.closest(".session-row__unlink");
   if (!btn) return;
@@ -1400,25 +1569,40 @@ root.querySelectorAll("#stats-range [data-range]").forEach((b) => b.addEventList
   part("#summary-svg", paintSummary);
 }, { signal }));
 
-if (sessions.length) {
-  sl.classList.remove("stats-empty");
-  part("#sessions-list", async () => {
-    const ok = await renderSessionsD3(sl, sessions, { onRows: (rows) => { wireRowShare(rows); } });
-    if (!ok) {
-      /* Legacy fallback if D3 fails to load. The same sixty rows the
-         D3 list draws, and the same number the roadmap and the
-         changelog tell people: a claim that is only true when a CDN
-         answers is not a claim worth publishing. */
-      sl.innerHTML = `
-        <table class="sessions-table">
-          <thead><tr><th>When</th><th>Mode</th><th class="r">${UNIT}</th><th class="r">accuracy</th><th class="r">cons</th><th></th></tr></thead>
-          <tbody>
-          ${sessions.slice(0, 60).map((s) => `<tr data-session-id="${htmlEscape(s.id || "")}"><td>${new Date(s.at).toLocaleString()}</td><td>${htmlEscape(modeName(s.mode))} ${runLength(s) ? `· ${htmlEscape(runLength(s))}` : ""}</td><td class="r" style="color:var(--accent)">${spv(s.wpm)}</td><td class="r">${wholeAccuracy(s.acc)}%</td><td class="r">${consistencyHtml(s.cons, false)}</td><td class="r" data-share-slot></td></tr>`).join("")}
-          </tbody></table>`;
-      await wireRowShare(sl);
+// ── History: every stored session, filtered, sorted, exported ─────
+/* The presets are the one thing the table writes back, and they go
+   through updateActive like everything else that belongs to the
+   person: one preference, one plain JSON list, so sync can carry it
+   as a field. */
+part("#history-root", () => {
+  const historyRoot = $("#history-root");
+  const all = profile.sessions || [];
+  if (historyRoot && all.length) {
+    historyRoot.classList.remove("stats-empty");
+    {
+      mountHistory(historyRoot, all, {
+        unit: UNIT,
+        /* After every drawing of the rows: each run's Share button, and
+           the short link under it (wireRowShare, above). */
+        onRows: (tbody) => { wireRowShare(tbody); },
+        presets: (profile.preferences || {}).historyPresets,
+        /* The change is applied to the presets as they are stored at
+           this moment, not to the list this page read when it loaded,
+           so a preset saved in another tab since is kept. Returns the
+           list that was saved, or null when the browser refused it. */
+        onPresetChange: (op) => {
+          const saved = updateActive((p) => {
+            p.preferences = p.preferences || {};
+            p.preferences.historyPresets = applyPresetChange(p.preferences.historyPresets, op);
+            return p;
+          });
+          return saved ? (saved.preferences || {}).historyPresets || [] : null;
+        },
+      });
     }
-  });
-}
+  }
+});
+
 /* What panels.js asks, to go to the part an address names. */
 return { page: { reveal: (el) => { if (views) views.reveal(el); } } };
 }

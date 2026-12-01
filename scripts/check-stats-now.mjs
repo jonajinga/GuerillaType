@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-/* check-stats-now: the top of Stats, progress over time and the timeline
-   of records (stats/now-view.js; release 20).
+/* check-stats-now: the top of Stats, progress over time and each
+   personal best's history (stats/now-view.js; release 20, and release
+   255, where the timeline of records became each best's history).
 
    Node:
      A. This month and last month: speed and accuracy from each month's
@@ -10,17 +11,18 @@
         with too few runs.
      C. Progress over time groups runs by day, week (from Monday) and
         month, and marks a period with a new personal best.
-     D. The timeline: each new best in order, a practice run or a flagged
-        one never a best, and achievements by their dates, newest first.
+     D. The bests: each new best in order, a practice run or a flagged
+        one never a best; each setup's history, newest first.
    Browser (BASE_URL):
      E. Stats shows a seeded profile's month; the summary is on until
         Settings turns it off (the owner, 23 November 2026); the progress table and its Day, Week and
-        Month buttons; the timeline lists the bests and achievements.
+        Month buttons; a personal best opens its own history, closed
+        until it is opened, and the Records timeline is gone.
 
    Usage: node scripts/check-stats-now.mjs
           BASE_URL=http://127.0.0.1:8765 node scripts/check-stats-now.mjs */
 
-import { nowSummary, plainWords, progressSeries, recordBests, recordsTimeline, mostMissedKey } from "../src/assets/js/stats/now-view.js";
+import { nowSummary, plainWords, progressSeries, recordBests, bestHistories, mostMissedKey } from "../src/assets/js/stats/now-view.js";
 
 const B = process.env.BASE_URL || "";
 let pass = 0, fail = 0;
@@ -79,25 +81,31 @@ console.log("\n## C. Progress over time");
   chk(three.length === 3 && three[0].key === "2026-11-11" && three[2].key === "2026-11-13" && three[2].runs === 0 && three[2].wpm == null, "the latest periods asked for, each in its place, an empty one with no speed", JSON.stringify(three.map((d) => [d.key, d.runs])));
 }
 
-console.log("\n## D. The timeline of records");
+console.log("\n## D. The bests, and each one's history");
 {
   const bests = recordBests(P);
   chk(JSON.stringify(bests.map((b) => b.id)) === '["a1","a2","a4","b1","b2","b4"]', "each run faster than every earlier one of its setup, in order", bests.map((b) => b.id).join(" "));
   chk(bests[0].first && !bests[1].first, "the first run of a setup is its first best");
-  const tl = recordsTimeline(P, (id) => (id === "first-session" ? "First keystroke" : id === "ten-k-chars" ? "Ten thousand" : null));
-  chk(tl[0].kind === "best" && tl[0].best.id === "b4" && tl[1].kind === "achievement" && tl[1].name === "Ten thousand" && tl[2].best.id === "b2", "newest first, achievements among the bests by date", tl.slice(0, 2).map((t) => t.name || t.best.id).join(" "));
-  chk(tl.length === 8, "six bests and two achievements", String(tl.length));
-  chk(recordsTimeline(P, () => null).every((t) => t.kind === "best"), "an achievement with no name is left out");
+  const h = bestHistories(P);
+  const only = [...h.values()];
+  chk(h.size === 1 && only[0].length === 6, "one setup, so one history of six bests", JSON.stringify([...h].map(([k, v]) => [k, v.length])));
+  chk(JSON.stringify(only[0].map((b) => b.id)) === '["b4","b2","b1","a4","a2","a1"]', "newest first", only[0].map((b) => b.id).join(" "));
+  chk(only[0][5].first && only[0].slice(0, 5).every((b) => !b.first), "the oldest is the first best, and only it");
+  const two = bestHistories({ sessions: [run("w1", 10, 1, 40, 95, { mode: "words", duration: undefined, len: "w:25" }), ...sessions] });
+  chk(two.size === 2 && [...two.values()].some((v) => v.length === 1 && v[0].id === "w1"), "a second setup has a history of its own", JSON.stringify([...two].map(([k, v]) => [k, v.map((b) => b.id)])));
 }
 
 if (B) {
   const { chromium } = await import("./lib/gate-browser.mjs");
   const b = await chromium.launch();
   const errors = [];
-  const ctx = await b.newContext({ viewport: { width: 1280, height: 1000 }, serviceWorkers: "block" });
+  /* The page's clock is pinned to noon on November 18, 2026 (UTC), so
+     runs a few minutes old never fall into last month. */
+  const now = new Date("2026-11-18T12:00:00Z");
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 1000 }, serviceWorkers: "block", timezoneId: "UTC" });
+  await ctx.clock.setFixedTime(now);
   const p = await ctx.newPage();
   p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
-  const now = new Date();
   const mk = (id, minsAgo, wpm) => { const d = new Date(now.getTime() - minsAgo * 60000); return { id, at: d.toISOString(), mode: "time", duration: 30, wpm, acc: 96, chars: 200, correctChars: 190, errors: 5, lang: "en-1k", layout: "qwerty" }; };
   const runs = [mk("r1", 1, 61), mk("r2", 2, 58), mk("r3", 3, 55)];
   async function seed(prefs, runs) {
@@ -105,8 +113,14 @@ if (B) {
     await p.evaluate(async ({ runs, prefs }) => {
       localStorage.clear();
       const prof = await import("/assets/js/profiles.js");
+      const T = await import("/assets/js/engine/test-rules.js");
       prof.updateActive((x) => {
         x.sessions = runs;
+        /* The best the profile holds for their setup, as the recorder
+           keeps it: Personal bests draws a card from it, and the card
+           opens its history. */
+        const top = runs.reduce((a, b) => (b.wpm > a.wpm ? b : a));
+        x.testBests = { [T.testKey(T.setupOfRun(top))]: { wpm: top.wpm, acc: top.acc, at: top.at, id: top.id } };
         x.achievementDates = { "first-session": runs[2].at };
         x.achievements = ["first-session"];
         x.preferences = { ...(x.preferences || {}), ...prefs };
@@ -124,17 +138,28 @@ if (B) {
     words: !document.getElementById("now-words").hidden,
     rows: [...document.querySelectorAll("#progress-rows tr")].map((r) => r.textContent),
     pressed: document.querySelector('#speed-by [aria-pressed="true"]').textContent,
-    records: [...document.querySelectorAll("#records-list li")].map((li) => li.textContent.trim()),
+    records: [...document.querySelectorAll("#mode-bests .mode-best__history li")].map((li) => li.textContent.trim()),
+    histories: [...document.querySelectorAll("#mode-bests .mode-best__history")].map((d) => ({ open: d.open, summary: d.querySelector("summary").textContent.replace(/\s+/g, " ").trim() })),
+    timeline: !!document.getElementById("records-list"),
+    alias: (document.querySelector('[data-alias~="records-list"]') || {}).id || "",
     toc: document.querySelector("#now-title") && document.querySelector("#now-title").textContent,
   }));
   chk(got.wpm === "58 wpm", "this month's average speed", got.wpm);
   chk(!got.words, "the summary in words, on at first, says nothing with three runs this month");
   chk(got.pressed === "Week" && got.rows.length === 1 && /New best|Yes$/.test(got.rows[0]), "progress is by week at first, with its best marked", got.rows.join(" | "));
-  chk(got.records.length === 4 && /New best, 30 seconds.*: 61 wpm at 96%$/.test(got.records[0].replace(/\s+/g, " ")) && /First best/.test(got.records[2]), "the timeline lists each best, newest first, and the achievement", got.records.join(" | "));
-  chk(got.records.some((r) => /Achievement: First keystroke/.test(r)), "the achievement by name", got.records.join(" | "));
+  chk(got.histories.length === 1 && !got.histories[0].open && /^Its history 3 bests$/.test(got.histories[0].summary), "the 30-second best has its history, closed, saying how many bests it holds", JSON.stringify(got.histories));
+  chk(got.records.length === 3 && /New best: 61 wpm at 96%$/.test(got.records[0].replace(/\s+/g, " ")) && /First best: 55 wpm at 96%$/.test(got.records[2].replace(/\s+/g, " ")), "it lists each best, newest first, the oldest the first", got.records.join(" | "));
+  chk(!got.records.some((r) => /Achievement/.test(r)), "and no achievement, which is under Achievements", got.records.join(" | "));
+  chk(!got.timeline && got.alias === "personal-bests", "the Records timeline is gone, and its address leads to Personal bests", JSON.stringify({ timeline: got.timeline, alias: got.alias }));
+  /* Day is pressed while Progress is shown; #records-list then leaves
+     for Runs and bests, where the buttons are out of sight. */
   await p.click('#speed-by [data-unit="day"]');
   const pressed = await p.evaluate(() => document.querySelector('#speed-by [aria-pressed="true"]').textContent);
   chk(pressed === "Day", "Day groups by day");
+  await p.goto(B + "/stats/#records-list", { waitUntil: "domcontentloaded" });
+  await p.waitForTimeout(500);
+  const shown = await p.evaluate(() => document.getElementById("stats-main").dataset.view);
+  chk(shown === "runs-and-bests", "/stats/#records-list opens Runs and bests", shown);
   await seed({ statsSummary: true }, runs);
   got = await p.evaluate(() => ({ shown: !document.getElementById("now-words").hidden, text: document.getElementById("now-words").textContent }));
   chk(!got.shown, "with the summary on, three runs this month are too few for a sentence", got.text);

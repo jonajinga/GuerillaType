@@ -165,14 +165,18 @@ export function recordBests(profile) {
   return out;
 }
 
-/* The timeline: bests and achievements, newest first. `nameOf(id)` names
-   an achievement (null drops it). */
-export function recordsTimeline(profile, nameOf) {
-  const items = recordBests(profile).map((b) => ({ at: b.at, kind: "best", best: b }));
-  const dates = (profile && profile.achievementDates) || {};
-  for (const [id, at] of Object.entries(dates)) {
-    const name = nameOf ? nameOf(id) : id;
-    if (name && typeof at === "string") items.push({ at, kind: "achievement", id, name });
+/* Each personal best's own history (release 255, C3): the runs that
+   set a new best of its setup, newest first, under the setup's key, as
+   Personal bests names it (profile.testBests). The Records timeline
+   listed the same runs, all setups in one line with the achievements
+   between them; the achievements are under Achievements, each with its
+   day. */
+export function bestHistories(profile) {
+  const out = new Map();
+  for (const b of recordBests(profile)) {
+    if (!out.has(b.key)) out.set(b.key, []);
+    out.get(b.key).push(b);
   }
-  return items.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+  for (const list of out.values()) list.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+  return out;
 }

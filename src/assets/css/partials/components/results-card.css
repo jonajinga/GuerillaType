@@ -73,6 +73,10 @@
 }
 .results__head > .results__pr{grid-column:2;justify-self:start;align-self:center;margin-top:.4rem}
 .results__pr--lifetime{background:var(--fg-0);color:var(--bg-0)}
+/* What a new best beat, after it, and a test's best and usual in its
+   place (release 256): quiet words, not a badge. */
+.results__gain,.results__usual{font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.results__gain{color:var(--fg-0)}
 .results__pr[hidden]{display:none}
 .results__side{grid-column:3;grid-row:1;display:flex;gap:var(--space-5);align-items:flex-end}
 .results__metric{display:flex;flex-direction:column;gap:.15rem;min-width:0}
@@ -81,8 +85,11 @@
 /* A smaller line under a measure's name: the time typed today under the
    run's time (release 91). The side's numbers then align at the top, so
    accuracy and time still read along one line. */
-.results__today{font-family:var(--font-sans);font-size:var(--fs-100);line-height:1.3;color:var(--fg-2);white-space:nowrap;font-variant-numeric:tabular-nums}
-.results__side:has(.results__today){align-items:flex-start}
+/* A line under a number: .results__today, the time typed today under
+   Time, which a sync brings up to date; .results__fixed, how many
+   mistakes were fixed, under Mistakes (release 256). */
+.results__today,.results__fixed{font-family:var(--font-sans);font-size:var(--fs-100);line-height:1.3;color:var(--fg-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.results__side:has(.results__today,.results__fixed){align-items:flex-start}
 .results__meta{grid-column:1 / -1;margin:var(--space-1) 0 0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
 .results__progress{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);text-transform:none;letter-spacing:normal;font-variant-numeric:tabular-nums}
 .results__head > .results__progress{grid-column:1 / -1}
@@ -95,12 +102,12 @@
      they are, or they reach above the card's top under the header. */
   .results__title{grid-column:1;grid-row:1;line-height:1.1}
   .results__side{grid-column:1;grid-row:2;justify-self:stretch;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:var(--space-4);align-items:start}
-  .results__today{white-space:normal}
+  .results__today,.results__fixed{white-space:normal}
   .results__head > .results__pr{grid-column:1 / -1;grid-row:3;margin-top:0}
   /* Each number on one line with its name ("100% accuracy"), the today
      line under them, so the second line stays one line tall. */
   .results__side .results__metric{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:.4rem;row-gap:0}
-  .results__side .results__today{flex-basis:100%}
+  .results__side :is(.results__today,.results__fixed){flex-basis:100%}
   .results__value{font-size:var(--fs-600)}
   .results__meta{margin-top:0}
 }
@@ -397,7 +404,7 @@
 .results--run .results__side .results__metric,
 .results--run .results__numbers .results__metric{flex-direction:column;align-items:center;gap:.2rem;min-width:5.5rem}
 .results--run .results__side .results__value{font-size:var(--fs-700)}
-.results--run .results__side .results__today{white-space:nowrap}
+.results--run .results__side :is(.results__today,.results__fixed){white-space:nowrap}
 .results--run .results__head > .results__meta{margin:var(--space-3) 0 0}
 .results--run .results__head > .results__meta + .results__meta{margin-top:var(--space-1)}
 .results--run .results__numbers{justify-content:center}
@@ -453,7 +460,7 @@
   .results--run .results__side{width:100%;gap:var(--space-2);margin-top:var(--space-4)}
   .results--run .results__side .results__metric{min-width:0}
   .results--run .results__side .results__value{font-size:var(--fs-600)}
-  .results--run .results__side .results__today{white-space:normal}
+  .results--run .results__side :is(.results__today,.results__fixed){white-space:normal}
   .results--run .results__actions{max-width:none}
   .results--run .results__actions > :is(.btn--primary, [data-main]){min-height:48px;padding:.5rem .6rem;white-space:nowrap}
   /* Repeat, Practice my mistakes and More on one line at 360 px. */

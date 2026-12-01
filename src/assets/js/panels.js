@@ -329,7 +329,13 @@ function settingsTarget(where, hash) {
 /* Go to the part of the dialog an address names. */
 function goTo(hash, { settle = false } = {}) {
   let el = null;
-  try { el = document.getElementById(decodeURIComponent(hash.slice(1))); } catch {}
+  try {
+    const id = decodeURIComponent(hash.slice(1));
+    el = document.getElementById(id);
+    /* An id Stats gave up when two of its parts merged is kept as an
+       alias by the part that took its place (stats/views.js, byId). */
+    if ((!el || !main.contains(el)) && id) el = main.querySelector(`[data-alias~="${id.replace(/["\\]/g, "")}"]`);
+  } catch {}
   if (!el || !main.contains(el)) return;
   const page = current && current.handle && current.handle.page;
   if (page && page.reveal) { page.reveal(el); return; }

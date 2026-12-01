@@ -79,6 +79,8 @@ html[data-you] .stats-you .you-disc{width:40px;height:40px;font-size:var(--fs-40
 .stats-chart svg{display:block;width:100%;height:220px;overflow:visible}
 .lc .lc-grid{stroke:var(--sep);stroke-width:1}
 .lc .lc-area{fill:var(--bg-2);opacity:.7}
+/* Measured speed's band (release 256): one standard error either side. */
+.lc .lc-band{fill:var(--fg-0);opacity:.14}
 .lc .lc-line{fill:none;stroke:var(--fg-0);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .lc .lc-dot{fill:var(--fg-0)}
 .lc .lc-best{fill:var(--bg-0);stroke:var(--fg-0);stroke-width:2}
@@ -155,6 +157,7 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .stats-progress__foot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:var(--space-2) var(--space-4);margin-top:var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 .stats-key{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target)}
 .stats-key__ring{width:12px;height:12px;border:2px solid var(--fg-0);border-radius:50%;background:var(--bg-0)}
+.stats-key__band{width:16px;height:12px;border-radius:2px;background:color-mix(in oklab, var(--fg-0) 14%, transparent)}
 .stats-progress__table{margin:0;justify-self:end}
 .stats-progress__table[open]{grid-column:1 / -1;justify-self:stretch}
 .stats-progress__table summary{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target);padding:0 var(--space-2);border-radius:var(--radius);color:var(--fg-0);font-weight:var(--fw-medium);list-style:none;cursor:pointer}
@@ -196,6 +199,7 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 
 /* Keys and fingers. */
 #heatmap > .kb-toggle{margin-bottom:var(--space-4)}
+.kb-toggle__btn[hidden]{display:none}
 .kb-layer{margin-left:auto}
 .kb-layer[hidden]{display:none}
 .kb-layer .seg__opt{font-family:var(--font-mono)}
@@ -212,6 +216,12 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .kb-detail{flex-wrap:wrap}
 .kb-detail[hidden]{display:none}
 .kb-detail__split{flex:1 1 100%;margin:0;font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
+/* A key's hesitation and the keys typed in its place (release 256). */
+.kb-detail__more{flex:1 1 100%;margin:0;font-size:var(--fs-200);color:var(--fg-1);font-variant-numeric:tabular-nums}
+/* Slow words (release 256): a plain list beside the missed words. */
+.slow-words{list-style:none;margin:0;padding:0}
+.slow-words__word{display:block;font-family:var(--font-mono);overflow-wrap:anywhere}
+#slow-words-box[hidden],#missed-words-list[hidden],#speed-kind[hidden],#word-list-kind[hidden]{display:none}
 .kb-detail__figs{flex:1 1 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);margin:0}
 .kb-detail__figs dt{font-size:var(--fs-200);color:var(--fg-2)}
 .kb-detail__figs dd{margin:0;font-size:var(--fs-400);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;color:var(--fg-0)}
@@ -231,9 +241,40 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .slow-keys__go{margin-top:var(--space-3)}
 .slow-keys__go[hidden]{display:none}
 
-/* Keys at a glance: each letter a 44 px target. */
-#key-strip-host .key-strip__row{grid-template-columns:repeat(auto-fill,minmax(var(--tap-target),1fr))}
-#key-strip-host .key-strip__tile{aspect-ratio:auto;min-height:var(--tap-target)}
+/* The keyboard's third coloring, mastery (release 255): three tones,
+   what Keys at a glance's tiles were, and the same in its legend. */
+.kb__svg[data-metric="mastery"] .kb__key[data-status="mastered"]{fill:color-mix(in oklab, var(--good) 55%, var(--bg-2))}
+.kb__svg[data-metric="mastery"] .kb__key[data-status="learning"]{fill:color-mix(in oklab, var(--fg-0) 22%, var(--bg-2))}
+.kb__svg[data-metric="mastery"] .kb__key[data-status="untyped"]{fill:var(--bg-2);stroke-dasharray:3 2}
+.kb-legend{flex-wrap:wrap}
+.kb-legend__item{display:inline-flex;align-items:center;gap:var(--space-2)}
+.kb-legend__swatch{display:inline-block;width:14px;height:14px;border:1px solid var(--rule)}
+.kb-legend__swatch[data-status="mastered"]{background:color-mix(in oklab, var(--good) 55%, var(--bg-2))}
+.kb-legend__swatch[data-status="learning"]{background:color-mix(in oklab, var(--fg-0) 22%, var(--bg-2))}
+.kb-legend__swatch[data-status="untyped"]{background:var(--bg-2);border-style:dashed}
+/* A key takes focus (the arrow keys move it): its outline is its cap's. */
+.kb__keygroup{outline:none}
+.kb__keygroup:focus-visible .kb__key{stroke:var(--accent);stroke-width:3}
+/* The characters table, the keyboard's "Show as a table". */
+.kb-table{margin-top:var(--space-3)}
+.kb-table[open] summary{margin-bottom:var(--space-2)}
+.chart-table__scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.slow-keys__row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+/* A personal best's own history (release 255). */
+.mode-best__history summary{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-height:var(--tap-target);cursor:pointer;color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium)}
+.mode-best__history-n{color:var(--fg-2);font-weight:var(--fw-regular)}
+.mode-best__steps{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.mode-best__steps li{display:flex;flex-wrap:wrap;gap:0 var(--space-2)}
+.mode-best__steps time{color:var(--fg-2)}
+
+/* Lessons as a list (release 255): a title wraps, never cut. */
+.lesson-row{align-items:center}
+.lesson-row .glist__label{overflow-wrap:anywhere;white-space:normal}
+.lesson-row__trend{display:inline-flex;align-items:center;gap:var(--space-1);color:var(--fg-2)}
+.lesson-row__trend .icon{width:16px;height:16px}
+#lesson-trends-box[hidden],#lesson-trends-table[hidden]{display:none}
+#lesson-trends-table{margin-top:var(--space-2)}
 /* A chart with nothing to draw yet does not hold a tall empty box. */
 .stats-section .chart__svg--empty{max-height:6rem}
 /* The chord keeps its letters legible: on a phone its box scrolls sideways. */
@@ -243,8 +284,8 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 
 /* The controls inside the reports' lists and tables: 44 px targets, and
    14 px words (plans/quiet.md, standard 2). */
-.stats-view :is(.missed-d3__sort,.sessions-d3__sort,.chart-table__sort){min-height:var(--tap-target);padding:0 var(--space-3);border:0;background:var(--bg-2);font-size:var(--fs-200);letter-spacing:0}
-.stats-view :is(.missed-d3__sort,.sessions-d3__sort,.chart-table__sort).is-active{background:var(--fg-0);color:var(--bg-0)}
+.stats-view :is(.missed-d3__sort,.chart-table__sort){min-height:var(--tap-target);padding:0 var(--space-3);border:0;background:var(--bg-2);font-size:var(--fs-200);letter-spacing:0}
+.stats-view :is(.missed-d3__sort,.chart-table__sort).is-active{background:var(--fg-0);color:var(--bg-0)}
 .stats-view .history__sort{min-height:var(--tap-target)}
 .stats-view .history__field :is(select,input[type="date"],input[type="text"]){min-height:var(--tap-target)}
 .stats-view .history__field--check{min-height:var(--tap-target)}

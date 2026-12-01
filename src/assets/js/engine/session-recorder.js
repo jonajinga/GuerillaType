@@ -10,7 +10,10 @@ import { updateActive, noteRun, takePendingRuns } from "../profiles.js";
 import { modelChanges } from "./model-seen.js";
 import { todayIso, localHourKey } from "../util/format.js";
 import { evaluate as evaluateAchievements, passing as achievementsPassing, ALIASES as ACHIEVEMENT_ALIASES } from "./achievements.js";
-import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP, SESSIONS_SHRINK_STEPS } from "./limits.js";
+import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP, SESSIONS_SHRINK_STEPS, SLOW_WORDS_CAP } from "./limits.js";
+import { addTyped } from "./typed-instead.js";
+import { slowScore, SLOW_CLEAN_TO_RETIRE } from "./slow-words.js";
+import { HESITATION_FIELDS } from "./limits.js";
 import { isCustomBookSlug } from "./book-structure.js";
 import { addRun as addWorkRun, ensureWorks } from "./work-stats.js";
 import { feedRun, skipReason, newTrack, reading, curOf, runReport, reasonLine, regions, levelBand, trackId, cleanSkill, capSkill, emptySkill, parseTrackId, textScript, trackLang, SCRIPTS } from "./skill.js";
@@ -554,6 +557,12 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
            rather than replace it: see serializeForSave() in adaptive.js. */
         p.perFinger = addCounts(p.perFinger, modelSerialized.additive.perFinger);
         p.perCharDetail = addCounts(p.perCharDetail, modelSerialized.additive.perCharDetail);
+        /* What you type instead (release 256; engine/typed-instead.js):
+           the keys this run typed in each key's place, from its log, added
+           and trimmed. Part of the key model, so only when the model is
+           this profile's and current. */
+        const tx = result.errorKinds && Array.isArray(result.errorKinds.tx) ? result.errorKinds.tx : null;
+        if (tx && tx.length) p.typedInstead = addTyped(p.typedInstead, tx);
       } else {
         if (modelSerialized.perFinger) p.perFinger = modelSerialized.perFinger;
         if (modelSerialized.perCharDetail) p.perCharDetail = modelSerialized.perCharDetail;
@@ -642,6 +651,49 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
         }
         const gone = Object.entries(p.missedRetired || {});
         if (gone.length > MISSED_WORDS_CAP) p.missedRetired = Object.fromEntries(gone.sort((a, b) => b[1] - a[1]).slice(0, MISSED_WORDS_CAP));
+      }
+      /* Slow words (release 256; engine/slow-words.js): the words this run
+         paused before, read from its log against the run's own usual
+         pause. Kept like the missed words, marked as a word of one's own
+         text the same way, and a word typed quickly and cleanly three
+         times leaves the list. A flagged run adds none. */
+      const sw = !entry.suspect && result.errorKinds && result.errorKinds.sw;
+      if (sw && typeof sw === "object") {
+        const own = !!(link && (link.own || link.customId || link.mode === "custom" || isCustomBookSlug(link.bookSlug)));
+        const now = Date.now();
+        const slow = Array.isArray(sw.slow) ? sw.slow.filter((x) => x && typeof x.word === "string" && x.word && Number(x.ratio) > 0) : [];
+        if (slow.length) p.slowWords = p.slowWords && typeof p.slowWords === "object" ? p.slowWords : {};
+        for (const { word, ratio } of slow) {
+          const cur = p.slowWords[word] || { n: 0, s: 0, last: 0, since: now };
+          cur.n += 1;
+          cur.s = Math.round(((Number(cur.s) || 0) + Number(ratio)) * 10) / 10;
+          cur.last = now;
+          delete cur.k;
+          if (own) cur.c = 1; else delete cur.c;
+          p.slowWords[word] = cur;
+        }
+        if (p.slowWords && Object.keys(p.slowWords).length > SLOW_WORDS_CAP) {
+          const entries = Object.entries(p.slowWords).sort((a, b) => (slowScore(b[1], now) - slowScore(a[1], now)) || (a[0] < b[0] ? -1 : 1));
+          p.slowWords = Object.fromEntries(entries.slice(0, SLOW_WORDS_CAP));
+        }
+        const slowNow = new Set(slow.map((x) => x.word));
+        if (p.slowWords && Array.isArray(sw.quick)) {
+          for (const word of sw.quick) {
+            const cur = typeof word === "string" ? p.slowWords[word] : null;
+            if (!cur || slowNow.has(word)) continue;
+            cur.k = (Number(cur.k) || 0) + 1;
+            if (cur.k >= SLOW_CLEAN_TO_RETIRE) {
+              const mine = !!cur.c;
+              delete p.slowWords[word];
+              if (!mine) {
+                p.slowRetired = p.slowRetired && typeof p.slowRetired === "object" ? p.slowRetired : {};
+                p.slowRetired[word] = now;
+              }
+            }
+          }
+          const gone = Object.entries(p.slowRetired || {});
+          if (gone.length > SLOW_WORDS_CAP) p.slowRetired = Object.fromEntries(gone.sort((a, b) => b[1] - a[1]).slice(0, SLOW_WORDS_CAP));
+        }
       }
     }
 
@@ -787,6 +839,9 @@ function addCounts(stored, counted) {
     /* The timed presses and their time (release 238), where either side
        keeps them. */
     if ("t" in d || "t" in was) { e.t = (was.t || 0) + (d.t || 0); e.tMs = (was.tMs || 0) + (d.tMs || 0); }
+    /* The six bands of key hesitation (release 256), where either side
+       has one. */
+    for (const h of HESITATION_FIELDS) if (h in d || h in was) e[h] = (was[h] || 0) + (d[h] || 0);
     if ("lastSeen" in d || "lastSeen" in was) e.lastSeen = Math.max(d.lastSeen || 0, was.lastSeen || 0) || null;
     if ("lastError" in d || "lastError" in was) e.lastError = Math.max(d.lastError || 0, was.lastError || 0) || null;
     out[k] = e;
