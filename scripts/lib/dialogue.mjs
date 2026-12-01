@@ -349,6 +349,13 @@ function endsWell(t, info) {
   if (/[―—–-][”’]?$/.test(t) || /(\.\.\.|…)\s*[”’]?$/.test(t)) return false;
   return /[.!?][”’]?$|[”’]$/.test(t);
 }
+/* Can an exchange end on this paragraph? */
+function endsTalk(t, info, style) {
+  if (info.runsOn) return sentenceEnds(t);
+  if (/[.!?…][”’]?$|[”’]$/.test(t)) return true;
+  /* A dash speech broken off. */
+  return style === "dash" && /[―—–-]$/.test(t);
+}
 /* A paragraph that opens in the middle of a sentence. */
 const midSentence = (t) => /^[“‘―—–]?\s*\p{Ll}/u.test(t);
 /* A sentence ends here (a break inside a long speech). */
@@ -393,7 +400,9 @@ function readsAlone(texts, infos, style, before = "", first = false, after = "")
 
 /* A run of quoted paragraphs that never says who speaks, just after
    narration about a letter, a book or a message, is that text quoted
-   (the letter of the churches in Marius the Epicurean). */
+   (the letter of the churches in Marius the Epicurean); so is one that
+   never says who speaks and is still open where it stops (an article
+   quoted paragraph by paragraph). */
 const SPEAK_WORD = new RegExp(`\\b(?:${SPEAK})\\b`, "i");
 function tagged(texts, infos, style, before) {
   return SAID_BEFORE.test(before) || infos.some((x) => x.mixed) || texts.some((t, k) => SPEAK_WORD.test(outside(t, style, !!infos[k].cont)));
@@ -477,7 +486,7 @@ export const EXCHANGE_LEFT_OUT = {
   written: "words quoted from a writer, a book or a review",
   document: "a letter or document read out or quoted",
   start: "opens mid-sentence, or carries on a speech begun in the narration",
-  end: "a speech not closed where the talk stops",
+  end: "a turn that stops mid-sentence where the talk stops (a colon before a verse or a text)",
   short: "an exchange too short to type",
   alone: "a lone speech of several paragraphs that opens like a letter, or an epigraph",
   narration: "a paragraph too long for one passage with a piece of narration alone",
@@ -510,19 +519,20 @@ export function chapterExchanges(texts, style = "double", left = null) {
     const afterQuoted = (k) => k === i && k > 0 && rules.why[k - 1] === "quoted" && texts[k].startsWith(style === "single" ? "‘" : "“");
     while (a < j && ((a > i && infos[a - 1].runsOn) || (infos[a].cont && !afterQuoted(a)) || midSentence(texts[a]) || (a === i && !afterQuoted(a) && speechOpenBefore(texts, a, style)))) a++;
     count("start", a - i);
-    /* And ends where a speech ends. */
+    /* And ends where a speech ends: closed, even when it breaks off
+       with a dash or trails away ("It—”", "Oh, all right. ...”"), or,
+       where the speech runs on past the run (into a verse, a text it
+       reads out, or a paragraph that cannot be typed), at its last full
+       sentence (the owner, December 1, 2026: exhaustive). */
     let z = j - 1;
-    /* A speech the chapter's end, or a paragraph that cannot be typed,
-       breaks off: kept to its last full sentence. */
-    const brokenOff = j === texts.length || !!rules[j] || !!rules.why[j];
-    while (z >= a && !endsWell(texts[z], infos[z]) && !(brokenOff && z === j - 1 && infos[z].runsOn && sentenceEnds(texts[z]))) z--;
+    while (z >= a && !endsTalk(texts[z], infos[z], style)) z--;
     count("end", j - 1 - Math.max(z, a - 1));
     if (a <= z) {
       const t = texts.slice(a, z + 1), inf = infos.slice(a, z + 1);
       const why = dialogueChars(t) < DIALOGUE_MIN || wordCount(t) < MIN_WORDS ? "short"
         : readsAlone(t, inf, style, a > 0 ? texts[a - 1] : "", a === 0, z + 1 < texts.length ? texts[z + 1] : "")
-        || (style !== "dash" && !tagged(t, inf, style, a > 0 ? texts[a - 1] : "") && (textBefore(texts, a) || t.some((x) => SIGNED.test(x))) ? "document" : null);
-      if (why) count(why, t.length);
+        || (style !== "dash" && !tagged(t, inf, style, a > 0 ? texts[a - 1] : "") && (textBefore(texts, a) || t.some((x) => SIGNED.test(x)) || inf[inf.length - 1].runsOn) ? "document" : null);
+      if (why) { count(why, t.length); count(`${why} conversations`, 1); }
       else {
         const parts = splitExchange(t, inf).map((x) => ({ p: a + x.j, n: x.n, k: x.k, b: dialogueBucket(x.text) }));
         out.push({ p: a, n: z - a + 1, parts, key: sameWords(t) });
