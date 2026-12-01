@@ -111,6 +111,9 @@ export const PAGES = [
   /* The proverbs and the riddles, each a list (release 215). */
   { slug: "proverbs", url: "/proverbs/", builds: BOTH },
   { slug: "riddles", url: "/riddles/", builds: BOTH },
+  /* The dialogue page (release 267, plans/dialogue.md, DL2): the list
+     of works, as a visitor first meets it. */
+  { slug: "dialogue", url: "/dialogue/", builds: BOTH },
   /* The dictionary, A to Z (release 214, plans/dictionary.md): its first
      fifty entries, as the page opens (it loads more only as a reader
      scrolls by hand). */

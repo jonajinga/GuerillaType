@@ -5013,6 +5013,9 @@ function renderBackLink() {
   else if (from === "proverb") { place = "proverbs"; href = "/proverbs/"; }
   else if (from === "riddle") { place = "riddles"; href = "/riddles/"; }
   else if (from === "dictionary") { place = "the dictionary"; href = "/library/dictionary/" + (/^[a-z0-9-]{1,80}$/.test(params.get("wid") || "") ? "#" + params.get("wid") : ""); }
+  /* The dialogue page (release 267): back to the exchange typed, in its
+     work. */
+  else if (from === "dialogue") { const dm = /^([a-z0-9-]{1,120})\.(\d+)\.(\d+)$/.exec(params.get("did") || ""); place = "dialogue"; href = "/dialogue/" + (dm ? `#w=${dm[1]}&x=${dm[2]}.${dm[3]}` : ""); }
   else if (state.bookSlug && state._bookMissing && isWiki()) { place = "Wikipedia"; href = "/wikipedia/"; }
   else if (state.bookSlug && state._bookMissing && isSong()) { place = "songs"; href = "/songs/"; }
   else if (state.bookSlug && state._bookMissing && shortKind()) { [place, href] = SHORT_LIST[shortKind()]; }

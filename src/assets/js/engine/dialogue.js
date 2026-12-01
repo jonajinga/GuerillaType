@@ -209,6 +209,57 @@ export async function passageOf(work, tok, get = load) {
   };
 }
 
+/* A work's outline (/data/books/<slug>/index.json), fetched once, as
+   passageOf reads it. */
+export const dialogueOutline = (slug) => load(`/data/books/${encodeURIComponent(slug)}/index.json`);
+
+/* A work's entry in its file, by its slug, or null (the dialogue page,
+   release 267, opens a work's exchanges with it). */
+export async function dialogueWork(slug) {
+  const shard = await loadShard(dialogueShardOf(slug));
+  return ((shard && shard.works) || []).find((w) => w && w.s === slug) || null;
+}
+
+/* A work's exchanges in order, each with its passages (one, or the parts
+   of a long one): [{ ex, c, p, parts: [token, ...] }]. Their count is
+   the work's `e`. */
+export function dialogueExchanges(work) {
+  const out = [];
+  for (const t of dialogueTokens(work)) {
+    const last = out[out.length - 1];
+    if (last && last.ex === t.ex) last.parts.push(t);
+    else out.push({ ex: t.ex, c: t.c, p: t.p, parts: [t] });
+  }
+  return out;
+}
+
+/* The opening sentence of a paragraph, whole, never cut (the owner,
+   November 29, 2026: "text should never get cut off"): the paragraph up
+   to the end of its first sentence, or all of it. A sentence ends at a
+   full stop, a question or exclamation mark (with any closing marks
+   after it) followed by a space and a capital, a quotation mark, a dash
+   or a figure; never at a title such as "Mr." or an initial, and not
+   while a speech it opened is still open, unless no later end closes
+   it. The dialogue page shows it as an exchange's first words. */
+const TITLE_STOP = /(?:^|[\s“‘(―—–])(?:Mr|Mrs|Ms|Messrs|Mme|Mlle|Dr|St|Mt|Jr|Sr|Col|Capt|Gen|Lt|Sgt|Rev|Prof|Hon|Gov|Sen|Rep|No|Vol|vs|etc|viz|cf|[A-Z])\.$/;
+export function openingSentence(paragraph) {
+  const s = String(paragraph || "");
+  const end = /[.!?…]+[”’)\]]*(?=\s)/g;
+  let first = "", m;
+  while ((m = end.exec(s))) {
+    const at = m.index + m[0].length;
+    if (m[0][0] === "." && TITLE_STOP.test(s.slice(0, m.index + 1))) continue;
+    if (!/^\s+[\p{Lu}“‘(\d―—–]/u.test(s.slice(at))) continue;
+    const head = s.slice(0, at);
+    if (!first) first = head;
+    if ((head.match(/“/g) || []).length <= (head.match(/”/g) || []).length) return head;
+  }
+  /* No end closed the speech: the paragraph's own end, when it closes
+     it, or else the first end. */
+  const shut = (s.match(/“/g) || []).length <= (s.match(/”/g) || []).length;
+  return shut || !first ? s : first;
+}
+
 /* One passage by its id, or null when there is none. */
 export async function dialogueById(id, hop = 0) {
   const at = parseDialogueId(id);

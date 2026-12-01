@@ -153,6 +153,7 @@
     "add-friend": "node scripts/check-add-friend.mjs",
     "dialogue": "node scripts/check-dialogue.mjs",
     "dialogue-finder": "node scripts/check-dialogue-finder.mjs",
+    "dialogue-page": "node scripts/check-dialogue-page.mjs",
     "dictionary": "node scripts/check-dictionary.mjs",
     "dictionary-page": "node scripts/check-dictionary-page.mjs",
     "quiet-header": "node scripts/check-quiet-header.mjs",

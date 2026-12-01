@@ -520,3 +520,26 @@ export function writeDialogue(outDir, works) {
   for (const f of fs.readdirSync(outDir)) if (!names.has(f)) fs.rmSync(path.join(outDir, f), { force: true });
   return { shards, index };
 }
+
+/* The dialogue page's list of works (release 267, plans/dialogue.md,
+   DL2): every work with an exchange, books first and then stories, each
+   by its title without "The", "A" or "An"; for each its slug, kind,
+   title, author and count of exchanges (`e`, the same count its file
+   stores), and the keys the page sorts by. Only these few words of each
+   work go in the page; the exchanges are read from the files when a
+   work is opened. */
+const sortTitle = (t) => String(t || "").replace(/^[^\p{L}\d]+/u, "").replace(/^(The|A|An) /, "");
+/* "Doyle" from "Arthur Conan Doyle", as src/_data/quotes.js sorts. */
+const surname = (a) => {
+  const w = String(a || "").replace(/\s*\(.*?\)\s*/g, " ").replace(/,? (Jr\.|Sr\.|the Younger|the Elder)$/, "").trim().split(/\s+/);
+  return w.length ? w[w.length - 1] : "";
+};
+export function dialogueWorkList(works) {
+  const list = (works || []).filter((w) => w && w.exchanges && w.exchanges.length).map((w) => ({
+    s: w.slug, k: w.kind === "story" ? "story" : "book", t: w.title || w.slug, a: w.author || "", e: w.exchanges.length,
+    sortTitle: sortTitle(w.title || w.slug), sortAuthor: `${surname(w.author)} ${w.author || ""}`.trim(),
+  }));
+  list.sort((x, y) => (x.k === y.k ? 0 : x.k === "book" ? -1 : 1) || x.sortTitle.localeCompare(y.sortTitle, "en") || x.s.localeCompare(y.s));
+  const books = list.filter((w) => w.k === "book"), stories = list.filter((w) => w.k === "story");
+  return { list, books, stories, exchanges: list.reduce((n, w) => n + w.e, 0) };
+}
