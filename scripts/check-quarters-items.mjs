@@ -103,7 +103,8 @@ chk(Q.KINDS.length === KD.KINDS.length && Q.STYLES.length === KD.STYLES.length &
      copies from lib/og; in node it is read from there */
   const { register } = await import("node:module");
   const { pathToFileURL } = await import("node:url");
-  const OGU = pathToFileURL(join(ROOT, "src/assets/js/og/")).href, LIBU = pathToFileURL(join(ROOT, "lib/og/")).href;
+  const { realpathSync } = await import("node:fs");
+  const OGU = pathToFileURL(join(realpathSync(join(ROOT, "src")), "assets/js/og/")).href, LIBU = pathToFileURL(realpathSync(join(ROOT, "lib/og")) + "/").href;
   register(`data:text/javascript,${encodeURIComponent(`export async function resolve(s, c, next) { const u = c.parentURL && /^\\.{1,2}\\//.test(s) ? new URL(s, c.parentURL).href : ""; return next(u.startsWith(${JSON.stringify(OGU)}) ? ${JSON.stringify(LIBU)} + u.slice(${JSON.stringify(OGU)}.length) : s, c); }`)}`);
   const SP = await import("../src/assets/js/quarters/spots.js").catch((e) => { console.log(`    (spots.js: ${e.message})`); return null; });
   const scenes = [...KD.KINDS.flatMap((k) => [1, 2, 3, 4, 5].map((n) => ({ art: k, n, where: `${k.id} step ${n}` }))), ...KD.STYLES.map((s) => ({ art: s, n: s.step, where: s.id }))];
