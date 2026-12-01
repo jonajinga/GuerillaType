@@ -12,7 +12,7 @@ How it is done (release 269):
 - Every candidate is read. `notes/quotes-batch-<n>.md` records each, kept or dropped with its reason (a line that demeans a group, or a crude one, is counted and not listed). `scripts/lib/quotes-batch-<n>.json` is the kept list, a line cut where only part of it stands alone.
 - `scripts/add-library-quotes.mjs --batch=<n>` writes the kept lines into the quotes with new ids, `q-<surname>-<first words>` (no id in use changes), their source marked `batch: n`. A quote of a collection names its poem or story as its work, with no year, as in step 7 above.
 - The random quote (engine/quotes.js, randomQuote): every work with a quote of the length chosen is equally likely, then each of its quotes. Each quote in a quote file carries `wn` and `wa` (its work's count of its length, and of any length but a passage); a file is picked by its weight, the sum of 1/wn (`/data/quote-weights.json`, src/_data/quoteWeights.js, copied into the practice page's head), and a quote in it by 1/wn. A work is its author and its `source`. Your favorites stay even by quote.
-- Batch 1 (December 1, 2026): 1,974 candidates read from 250 books, 533 kept from 153 books.
+- Batch 1 (December 1, 2026): 1,974 candidates read from 250 books, 533 kept from 153 books. Release 273 took off the 2 from *Right Ho, Jeeves*, first published in 1934 though its colophon gave 1922 (its year is corrected in src/_data/bookMeta.js, the library and the import; `SLICE_YEAR` in scripts/find-quotes.mjs keeps the batches' slices as drawn).
 
 ## Wikiquote to full advantage (release 273)
 

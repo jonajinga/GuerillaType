@@ -622,6 +622,10 @@ export function colophonYear(colophon) {
      title   the title to show (default: theirs, or for a work taken out
              of a collection, its table of contents entry)
      author  the author to show (default: theirs) */
+/* Colophons that give the wrong first year (found while reviewing
+   release 273): the slug and the year the work first appeared. */
+export const YEAR_FIX = { "right-ho-jeeves": 1934 };
+
 export function importBook(dir, { slug, only, title, author } = {}) {
   const { info, docs, roots, toc } = readSource(dir, only);
   const bookTitle = typeable(title || (only && toc.length && (toc.find((e) => e.own) || toc.length === 1) ? (toc.find((e) => e.own) || toc[0]).label : info.title));
@@ -705,6 +709,9 @@ export function importBook(dir, { slug, only, title, author } = {}) {
      schema:genre tags (scripts/lib/book-facts.mjs). */
   const year = colophonYear(docs.get("colophon.xhtml"));
   if (year) { book.year = year > 0 ? String(year) : `${-year} BCE`; book.pubYear = year; }
+  /* A colophon that gives the wrong year (src/_data/bookMeta.js keeps the
+     right one for the pages). */
+  if (Object.hasOwn(YEAR_FIX, book.slug)) { book.year = String(YEAR_FIX[book.slug]); book.pubYear = YEAR_FIX[book.slug]; }
   book.genre = genreFromSE(info.genre);
 
   const transcriptions = info.sources.filter((u) => /gutenberg|wikisource|fadedpage|shakespeare\.mit|opensourceshakespeare|spoonriveranthology|sacred-texts|perseus|bartleby|gutenberg\.net\.au|gutenberg\.ca/.test(u));

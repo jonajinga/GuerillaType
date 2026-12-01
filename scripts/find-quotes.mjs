@@ -60,7 +60,13 @@ export const NO_CANDIDATES = {
   "the-pearl": "a translation from Middle English (Sophie Jewett's) the edition does not flag, of a year the data does not give",
   "vikram-and-the-vampire": "Burton's rendering of tales told in Sanskrit, a translation the edition does not flag",
   "zuni-folktales": "Cushing's renderings of tales told in Zuni, a translation the edition does not flag",
+  /* Found while reviewing release 273. */
+  "right-ho-jeeves": "first published in 1934; its edition's colophon gave 1922",
 };
+
+/* Books whose year was corrected after the slices were drawn: the year
+   the slices were drawn with, so that every batch keeps its books. */
+export const SLICE_YEAR = { "right-ho-jeeves": 1922 };
 
 /* A site collection gathers pieces of several years under the year of
    its earliest (notes/quotes.md, step 7), so a piece may be later than
@@ -110,7 +116,8 @@ export async function batchBooks(n) {
   const eligible = [];
   for (const b of lib) {
     if (Object.hasOwn(drafts, b.slug) || before.has(b.slug) || Object.hasOwn(SKIP, b.slug)) continue;
-    if (!(typeof b.pubYear === "number" && b.pubYear > 0 && b.pubYear <= 1930)) continue;
+    const py = Object.hasOwn(SLICE_YEAR, b.slug) ? SLICE_YEAR[b.slug] : b.pubYear;
+    if (!(typeof py === "number" && py > 0 && py <= 1930)) continue;
     const d = read(`src/data/books/${b.slug}.json`);
     const src = d.source || {};
     if (src.name !== "Standard Ebooks") continue;
