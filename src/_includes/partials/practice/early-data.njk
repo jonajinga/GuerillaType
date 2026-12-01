@@ -149,15 +149,15 @@
       var dtoks = function (w) {
         var out = [], ex = -1, xs = String((w && w.x) || "").split(" ");
         for (var k = 0; k < xs.length; k++) {
-          var mm = /^(\d+)\.(\d+)\.(\d+)([sml])(\+?)$/.exec(xs[k]);
+          var mm = /^(\d+)\.(\d+)\.(\d+)([sml])(?::(\d+))?(\+?)$/.exec(xs[k]);
           if (!mm) continue;
-          if (!mm[5] || ex < 0) ex++;
-          out.push({ c: +mm[1], p: +mm[2], n: +mm[3], b: { s: "short", m: "medium", l: "long" }[mm[4]], ex: ex });
+          if (!mm[6] || ex < 0) ex++;
+          out.push({ c: +mm[1], p: +mm[2], n: +mm[3], b: { s: "short", m: "medium", l: "long" }[mm[4]], k: mm[5] == null ? null : +mm[5], ex: ex });
         }
         return out;
       };
       var dfits = function (t) { return dsel === "any" || t.b === dsel; };
-      var dm = /^([a-z0-9-]+)\.(\d+)\.(\d+)$/.exec(did);
+      var dm = /^([a-z0-9-]+)\.(\d+)\.(\d+)(?::(\d+))?$/.exec(did);
       if (did && dm) dpick = get("/data/dialogue/" + dshard(dm[1]) + ".json").then(function (sh) {
         var w = null, ws = (sh && sh.works) || [], k;
         for (k = 0; k < ws.length; k++) if (ws[k] && ws[k].s === dm[1]) w = ws[k];
@@ -168,7 +168,7 @@
           var t = ts[k];
           if (!near || far(t) < far(near)) near = t;
           if (t.c !== ch) continue;
-          if (t.p === p && !hit) hit = t;
+          if (t.p === p && (t.k || 0) === (+dm[4] || 0) && !hit) hit = t;
           else if (t.p <= p && p < t.p + t.n && !hold) hold = t;
         }
         var tok = hit || hold || near;

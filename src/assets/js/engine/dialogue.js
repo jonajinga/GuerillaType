@@ -12,9 +12,11 @@
    reader serves (/data/books/<slug>/, scripts/lib/book-parts.mjs).
 
    A passage in `x` is "c.p.nB": its chapter, its first paragraph, its
-   count of paragraphs, and B the letter of its length (s, m, l); a "+"
-   after it when it is a later part of the exchange before it (a long
-   exchange is kept whole and offered in parts at its natural breaks).
+   count of paragraphs, and B the letter of its length (s, m, l); then
+   ":k" when it is the k-th piece of one paragraph too long for a test
+   ("c.p.1B:k", dialoguePieces); and a "+" when it is a later part of
+   the exchange before it (a long exchange is kept whole and offered in
+   parts at its natural breaks).
    Its id is "<slug>.<c>.<p>", the shape the passages of release 82 had,
    so an old link, pin or best still finds its passage (dialogueById).
 
@@ -23,6 +25,7 @@
        ch (the chapter's index), chapter (its title, or ""),
        page (the reader's page that holds its first paragraph),
        p (that paragraph's index in the chapter), n (its paragraphs),
+       k (the piece of a paragraph too long for a test, or null),
        text (its paragraphs, as the edition prints them),
        part, parts (1 and 1 for a whole exchange), nextId (the next
        part's id, or "") }
@@ -61,10 +64,49 @@ export function dialogueShardOf(slug) {
   return (h >>> 0) % DIALOGUE_SHARDS;
 }
 
-/* "<slug>.<c>.<p>" read back, or null. */
+/* "<slug>.<c>.<p>", or "<slug>.<c>.<p>:<k>" for the k-th piece of a
+   long paragraph, read back; or null. */
 export function parseDialogueId(id) {
-  const m = /^([a-z0-9-]+)\.(\d+)\.(\d+)$/.exec(String(id || ""));
-  return m ? { slug: m[1], ch: Number(m[2]), p: Number(m[3]) } : null;
+  const m = /^([a-z0-9-]+)\.(\d+)\.(\d+)(?::(\d+))?$/.exec(String(id || ""));
+  return m ? { slug: m[1], ch: Number(m[2]), p: Number(m[3]), k: m[4] == null ? null : Number(m[4]) } : null;
+}
+
+/* A paragraph longer than one passage, in pieces cut at the ends of its
+   sentences, each as near an even share as a sentence end allows and
+   none over DIALOGUE_MAX unless one sentence is (a sentence is never
+   cut). A period after a title or an initial ("Mr.", "J.") ends no
+   sentence. The pieces joined by a space are the paragraph. The early
+   script (partials/practice/typing-shell.njk) holds a hand copy. */
+const ABBR = /(?:^|[\s“‘(])(?:Mr|Mrs|Ms|Dr|St|Mme|Mlle|Messrs|Capt|Col|Gen|Lt|Sgt|Rev|Prof|Hon|Jr|Sr|Gov|Pres|Sen|Rep|No|Vol|vs|etc|[A-Z])\.$/;
+export function dialoguePieces(t, max = DIALOGUE_MAX) {
+  const s = String(t || "");
+  if (s.length <= max) return [s];
+  const ends = [];
+  const re = /[.!?…][”’"')\]]*(?= [“‘"(]?[A-Z\u00C0-\u00DE])/g;
+  let m;
+  while ((m = re.exec(s))) {
+    const at = m.index + m[0].length;
+    if (m[0][0] === "." && ABBR.test(s.slice(Math.max(0, m.index - 12), m.index + 1))) continue;
+    ends.push(at);
+  }
+  const target = s.length / Math.ceil(s.length / max);
+  const out = [];
+  let start = 0;
+  while (s.length - start > max) {
+    let best = -1;
+    for (let i = 0; i < ends.length; i++) {
+      const e = ends[i];
+      if (e <= start) continue;
+      if (e - start > max) break;
+      if (best < 0 || Math.abs(e - start - target) < Math.abs(best - start - target)) best = e;
+    }
+    if (best < 0) for (let i = 0; i < ends.length && best < 0; i++) if (ends[i] > start) best = ends[i];
+    if (best < 0) break;
+    out.push(s.slice(start, best));
+    start = best + 1;
+  }
+  out.push(s.slice(start));
+  return out;
 }
 
 /* The characters a passage types: its paragraphs and a space between. */
@@ -93,19 +135,20 @@ export function dialogueHref(item) {
   return `${base}#ch=${Number(item.ch) || 0}&page=${Number(item.page) || 0}`;
 }
 
-/* A work's passages, read from its `x`: [{ c, p, n, b, ex, part,
-   parts }], `ex` the exchange's place among the work's exchanges. The
-   list is shared: read it, never change it. */
+/* A work's passages, read from its `x`: [{ c, p, n, b, k, ex, part,
+   parts }], `ex` the exchange's place among the work's exchanges, `k`
+   the piece of a long paragraph ("c.p.1B:k", dialoguePieces) or null.
+   The list is shared: read it, never change it. */
 const tokensOf = new WeakMap();
 export function dialogueTokens(work) {
   if (work && typeof work === "object" && tokensOf.has(work)) return tokensOf.get(work);
   const out = [];
   let ex = -1;
   for (const tok of String((work && work.x) || "").split(" ")) {
-    const m = /^(\d+)\.(\d+)\.(\d+)([sml])(\+?)$/.exec(tok);
+    const m = /^(\d+)\.(\d+)\.(\d+)([sml])(?::(\d+))?(\+?)$/.exec(tok);
     if (!m) continue;
-    if (!m[5] || ex < 0) ex++;
-    out.push({ c: Number(m[1]), p: Number(m[2]), n: Number(m[3]), b: CODE_BUCKET[m[4]], ex, part: 1, parts: 1 });
+    if (!m[6] || ex < 0) ex++;
+    out.push({ c: Number(m[1]), p: Number(m[2]), n: Number(m[3]), b: CODE_BUCKET[m[4]], k: m[5] == null ? null : Number(m[5]), ex, part: 1, parts: 1 });
   }
   for (let i = 1; i < out.length; i++) if (out[i].ex === out[i - 1].ex) out[i].part = out[i - 1].part + 1;
   for (let i = out.length - 1; i >= 0; i--) out[i].parts = i + 1 < out.length && out[i + 1].ex === out[i].ex ? out[i + 1].parts : out[i].part;
@@ -113,17 +156,18 @@ export function dialogueTokens(work) {
   if (work && typeof work === "object") tokensOf.set(work, out);
   return out;
 }
-export const dialogueIdOf = (slug, tok) => `${slug}.${tok.c}.${tok.p}`;
+export const dialogueIdOf = (slug, tok) => `${slug}.${tok.c}.${tok.p}${tok.k ? `:${tok.k}` : ""}`;
 
 /* The passage an id names in its work: the one that starts at its
    paragraph; else the one that holds it (an exchange the finder now
    reads from an earlier turn); else the nearest, in its chapter first
    (a speech the finder no longer takes). */
 const farness = (t, ch, p) => Math.abs(t.c - ch) * 1e6 + Math.abs(t.p - p);
-export function findInWork(work, ch, p) {
+export function findInWork(work, ch, p, k = null) {
   const toks = dialogueTokens(work);
   if (!toks.length) return null;
-  return toks.find((t) => t.c === ch && t.p === p)
+  return toks.find((t) => t.c === ch && t.p === p && (t.k || 0) === (k || 0))
+    || toks.find((t) => t.c === ch && t.p === p)
     || toks.find((t) => t.c === ch && t.p <= p && p < t.p + t.n)
     || toks.reduce((a, t) => (farness(t, ch, p) < farness(a, ch, p) ? t : a), toks[0]);
 }
@@ -186,10 +230,15 @@ export async function passageOf(work, tok, get = load) {
   const part = info.part === 0 && outline.text && outline.text.chapters ? outline.text : await get(`${base}${info.part}.json`);
   const raw = (part && part.chapters && part.chapters[tok.c - part.first]) || [];
   const paras = raw.map((x) => String(typeof x === "string" ? x : (x && x.text) || ""));
-  const text = paras.slice(tok.p, tok.p + tok.n);
+  let text = paras.slice(tok.p, tok.p + tok.n);
   if (text.length !== tok.n || text.some((t) => !t)) return null;
+  if (tok.k != null) {
+    const piece = dialoguePieces(text[0])[tok.k];
+    if (!piece) return null;
+    text = [piece];
+  }
   const toks = dialogueTokens(work);
-  const at = toks.findIndex((t) => t.c === tok.c && t.p === tok.p);
+  const at = toks.findIndex((t) => t.c === tok.c && t.p === tok.p && t.k === tok.k);
   const next = at >= 0 && toks[at + 1] && toks[at + 1].ex === tok.ex ? toks[at + 1] : null;
   return {
     id: dialogueIdOf(work.s, tok),
@@ -202,6 +251,7 @@ export async function passageOf(work, tok, get = load) {
     page: Array.isArray(info.pages) && info.pages.length ? pageOf(info.pages, tok.p) : 0,
     p: tok.p,
     n: tok.n,
+    k: tok.k,
     text,
     part: tok.part,
     parts: tok.parts,
@@ -224,7 +274,7 @@ export async function dialogueById(id, hop = 0) {
       const hit = went.length ? went.reduce((a, x) => (farness(x, at.ch, at.p) < farness(a, at.ch, at.p) ? x : a), went[0]) : null;
       return hit ? dialogueById(hit.to, 1) : null;
     }
-    const tok = findInWork(work, at.ch, at.p);
+    const tok = findInWork(work, at.ch, at.p, at.k);
     return tok ? await passageOf(work, tok) : null;
   } catch { return null; }
 }

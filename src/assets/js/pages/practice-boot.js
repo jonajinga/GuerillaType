@@ -6017,7 +6017,7 @@ function renderResults(r) {
     if (state.mode === "dialogue") {
       /* The next part of a long exchange, when there is one (release 266). */
       const cm = state._customMeta;
-      if (cm && cm.kind === "dialogue" && cm.nextId) return link("Next part", `/practice/?mode=dialogue&dialogue=${encodeURIComponent(state.dialogue)}&did=${encodeURIComponent(cm.nextId)}`, `Type part ${cm.part + 1} of ${cm.parts} of this exchange.`);
+      if (cm && cm.kind === "dialogue" && cm.nextId) return link("Next part", `/practice/?mode=dialogue&dialogue=${encodeURIComponent(state.dialogue)}&did=${encodeURIComponent(cm.nextId)}`, `Type part ${cm.part + 1} of ${cm.parts} of this conversation.`);
       const tip = state.dialogue === "any" ? "Type another passage of dialogue, of any length." : `Type another ${state.dialogue} passage of dialogue.`;
       return params.get("did") ? link("Next passage", `/practice/?mode=dialogue&dialogue=${encodeURIComponent(state.dialogue)}`, tip) : fresh("Next passage", tip);
     }

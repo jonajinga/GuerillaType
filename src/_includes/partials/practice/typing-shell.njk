@@ -1138,13 +1138,31 @@
             var raw = (r.part && r.part.chapters && r.part.chapters[r.t.c - r.part.first]) || [], text = [];
             for (var i = r.t.p; i < r.t.p + r.t.n && i < raw.length; i++) text.push(String(typeof raw[i] === "string" ? raw[i] : (raw[i] && raw[i].text) || ""));
             if (text.length !== r.t.n) return;
+            /* A piece of a paragraph too long for one test (engine/
+               dialogue.js, dialoguePieces, of which this is a hand copy):
+               cut at the ends of its sentences. */
+            if (r.t.k != null) {
+              var s0 = text[0], ends = [], re = /[.!?…][”’"')\]]*(?= [“‘"(]?[A-Z\u00C0-\u00DE])/g, ab = /(?:^|[\s“‘(])(?:Mr|Mrs|Ms|Dr|St|Mme|Mlle|Messrs|Capt|Col|Gen|Lt|Sgt|Rev|Prof|Hon|Jr|Sr|Gov|Pres|Sen|Rep|No|Vol|vs|etc|[A-Z])\.$/, mt, pcs = [], st = 0;
+              while ((mt = re.exec(s0))) { if (mt[0].charAt(0) === "." && ab.test(s0.slice(Math.max(0, mt.index - 12), mt.index + 1))) continue; ends.push(mt.index + mt[0].length); }
+              var tg = s0.length / Math.ceil(s0.length / 900);
+              if (s0.length > 900) while (s0.length - st > 900) {
+                var bs = -1, e2;
+                for (e2 = 0; e2 < ends.length; e2++) { if (ends[e2] <= st) continue; if (ends[e2] - st > 900) break; if (bs < 0 || Math.abs(ends[e2] - st - tg) < Math.abs(bs - st - tg)) bs = ends[e2]; }
+                if (bs < 0) for (e2 = 0; e2 < ends.length && bs < 0; e2++) if (ends[e2] > st) bs = ends[e2];
+                if (bs < 0) break;
+                pcs.push(s0.slice(st, bs)); st = bs + 1;
+              }
+              pcs.push(s0.slice(st));
+              if (!pcs[r.t.k]) return;
+              text = [pcs[r.t.k]];
+            }
             var target = text.length > 1 ? text : text[0];
             draw(target, LONG, "dialogue", "dialogue");
             /* The caption as practice-boot.js draws it (captionParts): the
                author, and the work. */
             var by = r.w.a || r.o.author || "", wt = r.w.t || r.o.title || "";
             caption([["tt-attribution__cite", esc(by)], ["tt-attribution__source", wt ? 'from <cite class="work">' + esc(wt) + "</cite>" : ""]]);
-            window.__ttFirst = { variant: "dialogue", sel: did ? "id" : set.dialogue, did: r.w.s + "." + r.t.c + "." + r.t.p, target: target };
+            window.__ttFirst = { variant: "dialogue", sel: did ? "id" : set.dialogue, did: r.w.s + "." + r.t.c + "." + r.t.p + (r.t.k ? ":" + r.t.k : ""), target: target };
             listen();
           }).catch(function () {});
           return;

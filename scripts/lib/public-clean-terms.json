@@ -80,6 +80,7 @@
       "scripts/fixtures/*lejournal*",
       "scripts/fixtures/wikipedia/**",
       "scripts/lib/covers.json",
+      "scripts/lib/dialogue-sample.json",
       "scripts/lib/short-stories.json",
       "scripts/lib/speeches.json",
       "scripts/lib/plays.json",

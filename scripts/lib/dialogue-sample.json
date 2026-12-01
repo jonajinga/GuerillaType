@@ -1,5 +1,5 @@
 {
- "about": "Dialogue finder sample (release 266, plans/dialogue.md, DL1): 300 paragraphs from 30 works of different styles (double quotes, single quotes, a dash before a speech, quoted letters, journals, verse, frame tales), each marked by hand, by reading it in its place. speech: true when the paragraph holds words a character says aloud in the scene (a turn of talk, a cry, a monologue or a tale told aloud); false for narration, a thought, words written or printed (a letter, a note, a sign, a book), a quoted title or phrase, and verse. scripts/check-dialogue-finder.mjs measures every rule of scripts/lib/dialogue.mjs against it.",
+ "about": "Dialogue finder sample (release 266, plans/dialogue.md, DL1): 300 paragraphs from 30 works of different styles (double quotes, single quotes, a dash before a speech, quoted letters, journals, verse, frame tales), each marked by hand, by reading it in its place. speech: true when the paragraph holds words a character says aloud in the scene (a turn of talk, a cry, a monologue or a tale told aloud); false for narration, a thought, words written or printed (a letter, a note, a sign, a book), a quoted title or phrase, and verse. scripts/check-dialogue-finder.mjs measures every rule of scripts/lib/dialogue.mjs against it. Corrected on December 1, 2026, on a second reading in context: black-beauty 33.17 is part of a tale the old horse Captain tells aloud (the edition prints some paragraphs of it without opening marks), so speech.",
  "marked": "December 1, 2026",
  "items": [
   {
@@ -1252,7 +1252,7 @@
    "work": "black-beauty",
    "kind": "book",
    "id": "33.17",
-   "speech": false,
+   "speech": true,
    "text": "Many a brave man went down, many a horse fell, flinging his rider to the earth; many a horse without a rider ran wildly out of the ranks; then terrified at being alone, with no hand to guide him, came pressing in among his old companions, to gallop with them to the charge."
   },
   {

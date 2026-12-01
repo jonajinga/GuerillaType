@@ -32,23 +32,45 @@
    - "several": a speech of several paragraphs. The editions open each of
      its paragraphs with a quotation mark and close only the last; a
      paragraph whose speech runs on, and the ones that carry it on, are
-     one turn. A paragraph that carries it on without its opening mark,
-     and closes it, counts too.
+     one turn. A paragraph that carries it on without its opening mark
+     counts too, when the speech closes or goes on after it.
+   - "mixed" (since the owner's answer of December 1, 2026: "we really
+     want it be exhaustive even if it is long and untidy"): narration
+     with a speech in it, kept whole: a quotation that opens on a capital
+     with a word of speaking just before or after it ("and asked, ‘Who
+     was that?’"). A word set in quotes opens on a small letter, and a
+     title has no word of speaking.
 
-   The quality tests: a paragraph with a chapter heading, a footnote
-   mark or any markup, a straight double quote, a line of verse, a
-   character no keyboard types (util/typeset.js, typedOk), mostly
-   capitals, or a word of more than WORD_MAX characters is not spoken
-   for this; an exchange that begins in the middle of a sentence, or
-   carries on a speech begun in the narration before it, starts at its
-   next turn instead; one of fewer than MIN_WORDS words or DIALOGUE_MIN
-   characters is too short to type; one lone speech needs its "said X".
+   Kept out, as never speech: a thought ("thought Alice", "said to
+   himself"); words a speaker quotes within a speech ("“ ‘Fourth, upon
+   request"); words quoted from a writer, a book or a review; a letter
+   or document read out (after "read as follows:", or a run that never
+   says who speaks just after narration about a letter or a message, or
+   one signed); a line of verse; a credit under a quotation; quotation
+   marks in an edition that prints speech with dashes (its headlines).
+   Each is counted, by reason (LEFT_OUT, EXCHANGE_LEFT_OUT).
 
-   An exchange is a run of spoken paragraphs with no narration between,
-   ending where a speech ends. It is kept whole. One longer than
-   DIALOGUE_MAX characters is offered in parts, each a passage, cut at
-   its natural breaks (between turns first, then between the sentences
-   of a long speech), never mid-paragraph.
+   Untidy text is kept (the owner, December 1, 2026): a paragraph is
+   left out only when a character in it has no plain key
+   (engine/plain-keys.js: a curly quote, a dash or an accented letter is
+   typed with the plain one), when it is mostly capitals, when a word is
+   longer than a 320 px phone's line holds (the surface never breaks a
+   word, and text is never cut off), or when it has a space at either
+   end. An exchange that begins in the middle of a sentence, or carries
+   on a speech begun in the narration before it, starts at its next turn
+   instead; one cut off by the chapter's end or by a paragraph that
+   cannot be typed ends at its last full sentence; one of fewer than
+   MIN_WORDS words or DIALOGUE_MIN characters is too short to type. A
+   lone speech is kept when its marks show it is speech, unless it
+   opens like a letter or stands first in its chapter (an epigraph).
+
+   An exchange is a run of spoken paragraphs with no narration between.
+   It is kept whole, however long. One longer than DIALOGUE_MAX
+   characters is offered in parts, each a passage, cut at its natural
+   breaks (between turns first, then between the sentences of a long
+   speech), and a paragraph longer than DIALOGUE_MAX is cut into pieces
+   at the ends of its sentences (engine/dialogue.js, dialoguePieces),
+   never inside a sentence.
 
    No speaker is named (the owner, November 29, 2026: a wrong name would
    be worse than none). The words are the edition's, untouched; the word
@@ -59,22 +81,14 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { typedOk } from "../../src/assets/js/util/typeset.js";
+import { keyFor } from "../../src/assets/js/engine/plain-keys.js";
 import { bookFacts } from "./book-facts.mjs";
-import { DIALOGUE_SHARDS, DIALOGUE_LENGTHS, DIALOGUE_MIN, DIALOGUE_MAX, dialogueShardOf, dialogueBucket, dialogueChars, BUCKET_CODE } from "../../src/assets/js/engine/dialogue.js";
+import { DIALOGUE_SHARDS, DIALOGUE_LENGTHS, DIALOGUE_MIN, DIALOGUE_MAX, dialogueShardOf, dialogueBucket, dialogueChars, dialoguePieces, BUCKET_CODE } from "../../src/assets/js/engine/dialogue.js";
 
 export const FICTION_GENRES = new Set(["fiction", "adventure", "mystery", "scifi", "fantasy", "gothic", "children", "stories", "fables"]);
 export const MIN_WORDS = 12;
-const PARA_MAX = 700;
 export const WORD_MAX = 20;
-export const RULES = ["double", "single", "dash", "several"];
-
-/* Markup, footnote marks and signs a chapter heading or an apparatus
-   carries; a paragraph with any of them is not read. */
-const MARKUP = /[[\]{}<>|_*#@\\~^=+†‡§¹²³⁰-⁹"]/;
-const HEADING = /^\s*[“‘―—–]?\s*(chapter|book|part|volume|section|canto|act|scene|letter|footnote|note)\b\s*[\divxlc]/i;
-/* A footnote's number stuck to a word ("word12"). */
-const STUCK_NUMBER = /\p{L}\d/u;
+export const RULES = ["double", "single", "dash", "several", "mixed"];
 const DASHES = "―—–";
 /* A dash that opens a speech, and what may follow it. */
 const DASH_SPEECH = /^[―—–] ?[\p{L}\d“‘(]/u;
@@ -129,29 +143,56 @@ export function quoteShape(t, style = "double", open = false) {
   return { opens, closes, inside, startsInside, runsOn: depth === 1, ok, lastOpen };
 }
 
-/* Is this paragraph clean enough to type as it stands? Read in one
-   pass, as the build reads every spoken paragraph of the library. */
+/* Why a paragraph cannot be typed as it stands, or null when it can
+   (the owner, December 1, 2026: long and untidy is fine). Every
+   character must have a plain key (engine/plain-keys.js: a curly quote,
+   a dash or an accented letter types with the plain one); no line of
+   verse (a speech is typed as prose); not mostly capitals; no word
+   longer than WORD_MAX characters, which would run off a 320 px phone's
+   line (the surface never breaks a word, and text is never cut off);
+   no space at either end. Read in one pass, as the build reads every
+   spoken paragraph of the library. */
 const LETTER = /\p{L}/u, UPPER = /\p{Lu}/u;
-export function cleanParagraph(t) {
-  if (typeof t !== "string" || !t || t.length > PARA_MAX) return false;
-  if (t.includes("\n") || t !== t.trim()) return false;
-  if (MARKUP.test(t) || HEADING.test(t)) return false;
-  /* Mostly capitals, and a word the typing surface cannot break: no
-     more than WORD_MAX characters between spaces, so every line fits a
-     320 px phone. */
+const keyed = new Map();
+function hasPlainKey(ch) {
+  let v = keyed.get(ch);
+  if (v === undefined) {
+    const k = keyFor(ch, true);
+    v = typeof k === "string" && k.length >= 1 && [...k].every((x) => x >= " " && x <= "~");
+    keyed.set(ch, v);
+  }
+  return v;
+}
+export const LEFT_OUT = {
+  key: "a character with no plain key",
+  verse: "a line of verse",
+  caps: "mostly capitals",
+  word: "a word too long for a phone's line",
+  space: "a space at either end",
+};
+export function cleanReason(t) {
+  if (typeof t !== "string" || !t) return "space";
+  if (t.includes("\n")) return "verse";
+  if (t !== t.trim()) return "space";
   let letters = 0, caps = 0, run = 0;
   for (let i = 0; i < t.length; i++) {
     const c = t.charCodeAt(i);
     if (c === 32) { run = 0; continue; }
-    if ((c < 0xdc00 || c > 0xdfff) && ++run > WORD_MAX) return false;
+    if ((c < 0xdc00 || c > 0xdfff) && ++run > WORD_MAX) return "word";
     if (c < 128) {
+      if (c < 32 || c === 127) return "key";
       if (c >= 65 && c <= 90) { letters++; caps++; } else if (c >= 97 && c <= 122) letters++;
-    } else if (LETTER.test(t[i])) { letters++; if (UPPER.test(t[i])) caps++; }
+    } else {
+      const ch = String.fromCodePoint(t.codePointAt(i));
+      if (ch.length === 2) i++;
+      if (!hasPlainKey(ch)) return "key";
+      if (LETTER.test(ch)) { letters++; if (UPPER.test(ch)) caps++; }
+    }
   }
-  if (letters > 10 && caps / letters > 0.5) return false;
-  if (STUCK_NUMBER.test(t)) return false;
-  return typedOk(t);
+  if (letters > 10 && caps / letters > 0.5) return "caps";
+  return null;
 }
+export const cleanParagraph = (t) => cleanReason(t) === null;
 
 /* Which rule finds speech in each paragraph of a chapter, read in order
    (the rule needs the paragraph before: a speech of several paragraphs).
@@ -168,6 +209,9 @@ export function speechRules(texts, style = "double") {
   /* A document read or quoted, not spoken: what follows a paragraph that
      ends by introducing it ("and read as follows:"). */
   let doc = false;
+  /* Why a paragraph a rule would take is not taken (EXCHANGE_LEFT_OUT):
+     "thought", "quoted", "written", "document" or "verse". */
+  const why = [];
   for (let i = 0; i < texts.length; i++) {
     const t = String(texts[i] || "");
     if (!t) { doc = false; continue; }
@@ -181,37 +225,98 @@ export function speechRules(texts, style = "double") {
     /* A line of verse, or a credit under one ("—“The Devil on Earth”"). */
     /* An edition that prints its speech with dashes sets only titles
        and headlines in quotation marks ("You Can Do It!"). */
-    else if (style === "dash" || t.includes("\n") || DASHES.includes(t[0])) r = null;
+    else if (style === "dash" || t.includes("\n") || DASHES.includes(t[0])) {
+      if (t.includes("\n") && t.includes(O)) why[i] = "verse";
+    }
     else {
       const s = quoteShape(t, q);
       if (s.opens && s.ok && !s.startsInside && (t.startsWith(O) || s.inside >= t.length * 0.5)) {
         r = { rule: carry || s.runsOn ? "several" : q, runsOn: s.runsOn, cont: carry && t.startsWith(O) };
+      } else if (s.opens && s.ok && !s.startsInside && saidAt(t, q)) {
+        /* Narration with a speech in it, kept whole ("I beckoned the
+           clerk into my room, and asked, ‘Who was that?’"): a quotation
+           that opens on a capital, with a word of speaking just before
+           it or just after. A word set in quotes ("a “psychosis”") opens
+           on a small letter, and a title has no word of speaking. */
+        r = { rule: carry || s.runsOn ? "several" : "mixed", runsOn: s.runsOn, cont: false, mixed: true };
       } else if (carry && !t.startsWith(O)) {
-        /* A paragraph of a long speech printed without its opening mark,
-           which closes it. */
+        /* A paragraph of a long speech printed without its opening mark:
+           one that closes it, or one with no mark at all when, a few
+           paragraphs on, one with none before it closes the speech. */
         const c = quoteShape(t, q, true);
         if (c.startsInside && c.ok && c.inside >= t.length * 0.5) r = { rule: "several", runsOn: c.runsOn, cont: true };
+        else if (!c.opens && !c.closes && closesLater(texts, i + 1, q)) r = { rule: "several", runsOn: true, cont: true };
       }
-      /* A thought, not a speech ("thought Alice"), and words quoted
-         within a speech. */
-      if (r && (RECITAL.test(t) || THOUGHT.test(outside(t, style)))) r = { ...r, rule: null };
+      /* A thought, not a speech ("thought Alice", next to a quotation),
+         and words quoted within a speech. */
+      if (r && RECITAL.test(t)) r = { ...r, rule: null, why: "quoted" }; else if (r && writtenAt(t, q)) r = { ...r, rule: null, why: "written" };
+      else if (r && thoughtAt(t, q)) r = { ...r, rule: null, why: "thought" };
     }
-    if (r && doc) r = { ...r, rule: null };
-    out[i] = r && r.rule ? r : r ? { rule: null, runsOn: r.runsOn, cont: r.cont } : null;
+    /* What a text read out or quoted carries on is read too. */
+    if (r && (doc || (carry && (prev.why === "written" || prev.why === "document")))) r = { ...r, rule: null, why: "document" };
+    if (r && !r.rule) why[i] = r.why;
+    out[i] = r && r.rule ? r : r ? { rule: null, runsOn: r.runsOn, cont: r.cont, why: r.why } : null;
   }
   /* Kept only to carry a speech on: a paragraph no rule takes is null. */
-  return out.map((r) => (r && r.rule ? r : null));
+  const res = out.map((r) => (r && r.rule ? r : null));
+  res.why = why;
+  return res;
+}
+
+function closesLater(texts, from, q) {
+  for (let k = from; k < texts.length && k < from + 5; k++) {
+    const u = String(texts[k] || "");
+    const c = quoteShape(u, q, true);
+    if (!c.opens && !c.closes) continue;
+    /* The speech closes, or goes on in a paragraph that opens with its
+       mark, as a long speech's paragraphs do. */
+    return (c.startsInside && c.ok) || u.startsWith(q === "single" ? "‘" : "“");
+  }
+  return false;
+}
+
+/* Words of speaking, next to a quotation in narration. */
+const SPEAK = "said|says|asked|asks|cried|cries|answered|answers|replied|replies|shouted|shouts|called|calls|whispered|whispers|murmured|murmurs|muttered|mutters|exclaimed|exclaims|added|adds|began|begins|continued|went on|goes on|remarked|declared|inquired|enquired|repeated|returned|rejoined|observed|retorted|interrupted|demanded|yelled|screamed|roared|groaned|sobbed|gasped|stammered|stuttered|protested|insisted|explained|admitted|agreed|urged|pleaded|begged|told|spoke|saying|crying|shouting|calling|whispering|answering|replying|asking|adding";
+const THINK = "thought|thinks|thinking|wondered|wonders|reflected|reflects|mused|muses";
+const SPEAK_BEFORE = new RegExp(`\\b(?:${SPEAK})\\b[^“”‘’.!?;]{0,40}[,:—–]\\s*$`, "i");
+const SPEAK_AFTER = new RegExp(`^[,.!?—–]?\\s*(?:(?:\\p{Lu}[\\p{L}’.-]*\\s+){0,3}|(?:he|she|they|I|we|you|it|the\\s+\\p{L}+|his\\s+\\p{L}+|her\\s+\\p{L}+|my\\s+\\p{L}+)\\s+)?(?:${SPEAK})\\b`, "iu");
+/* "said to himself" is as often a thought as a word aloud: left out. */
+const THINK_NEAR = new RegExp(`\\b(?:${THINK})\\b|\\bto (?:him|her|my|them|our|your)sel(?:f|ves)\\b`, "i");
+/* Each quotation of a paragraph: [open, close) and what stands just
+   before and after it. */
+function quotations(t, q) {
+  const single = q === "single";
+  const O = single ? "‘" : "“", C = single ? "’" : "”";
+  const out = [];
+  let at = -1;
+  for (let i = 0; i < t.length; i++) {
+    if (t[i] === O && at < 0) at = i;
+    else if (t[i] === C && at >= 0 && (!single || i === t.length - 1 || CLOSE_AFTER.test(t[i - 1]))) { out.push([at, i + 1]); at = -1; }
+  }
+  if (at >= 0) out.push([at, t.length]);
+  return out.map(([a, b]) => ({ inner: t.slice(a + 1, b), before: t.slice(Math.max(0, a - 60), a), after: t.slice(b, b + 60) }));
+}
+function saidAt(t, q) {
+  return quotations(t, q).some((x) => /^[“‘"(]?\s?[\p{Lu}\d]/u.test(x.inner) && (SPEAK_BEFORE.test(x.before) || SPEAK_AFTER.test(x.after)) && !THINK_NEAR.test(x.before.slice(-30) + " " + x.after.slice(0, 30)));
+}
+/* Words quoted from a writer or a book ("saith the renowned author of
+   Diversiones Sanctorum"), not spoken. */
+const WRITTEN_NEAR = /\b(?:author|authors|writer|writes|wrote|written|scripture|scriptures|inscription|inscribed|journal|diary|saith|reviewer|review|critic|article|editorial|column|advertisement)\b/i;
+function writtenAt(t, q) {
+  return quotations(t, q).some((x) => WRITTEN_NEAR.test(x.before.slice(-40) + " " + x.after.slice(0, 50)));
+}
+function thoughtAt(t, q) {
+  return quotations(t, q).some((x) => THINK_NEAR.test(x.before.slice(-30) + " " + x.after.slice(0, 30)));
 }
 
 /* Does this paragraph end by introducing a text to be read out: a
    colon, after words of reading or writing in its last sentence? */
-const TEXT_WORDS = /\b(read|reads|reading|wrote|written|writes|writing|letter|letters|note|notes|paper|papers|follows|following|thus|inscription|inscribed|telegram|message|card|page|book|notice|document|copied|copy|aloud|recited|recites|words|lines|ran|runs|printed|headline|advertisement|placard|sign)\b/i;
+const TEXT_WORDS = /\b(read|reads|reading|wrote|written|writes|writing|letter|letters|note|notes|paper|papers|inscription|inscribed|telegram|message|document|copied|copy|printed|headline|advertisement|placard|notice|card|book|page)\b/i;
 function introducesText(t) {
   if (!/:\s*[—–-]?\s*$/.test(t)) return false;
   const last = t.replace(/:\s*[—–-]?\s*$/, "").split(/[.!?][”’]?\s+/).pop();
   return TEXT_WORDS.test(last);
 }
-const THOUGHT = /\b(thought|thinks|thinking|wondered|wonders|reflected|reflects|mused|muses)\b/i;
 
 /* The spoken paragraphs as the finder takes them: a rule finds speech,
    and the paragraph is clean. */
@@ -250,11 +355,11 @@ const midSentence = (t) => /^[“‘―—–]?\s*\p{Ll}/u.test(t);
 const sentenceEnds = (t) => /[.!?][”’]?$/.test(t) && !/(\.\.\.|…)[”’]?$/.test(t);
 
 /* The words of a paragraph outside its quotation marks. */
-function outside(t, style) {
+function outside(t, style, open = false) {
   if (style === "dash") return "";
   const single = style === "single";
   const O = single ? "‘" : "“", C = single ? "’" : "”";
-  let out = "", depth = 0;
+  let out = "", depth = open ? 1 : 0;
   for (let i = 0; i < t.length; i++) {
     const c = t[i];
     if (c === O) { depth = 1; continue; }
@@ -264,59 +369,88 @@ function outside(t, style) {
   return out;
 }
 
-/* An exchange reads on its own when it has two turns or more, or when
-   its one speech says who speaks (words outside the quotation marks),
-   and is not a thought. */
-function readsAlone(texts, infos, style, before = "") {
+/* An exchange reads on its own when it has two turns or more. One
+   lone speech is kept when its quotation marks show it is speech (the
+   owner, December 1, 2026): it says who speaks, in it or just before it
+   ("Then Cranly said:"); or it is one paragraph, not the first of its
+   chapter (an epigraph) and with no credit under it. A lone speech of
+   several paragraphs that never says who speaks is how a letter or a
+   document is printed, and is left out. Returns null, or why not. */
+function readsAlone(texts, infos, style, before = "", first = false, after = "") {
   let turns = 1;
   for (let k = 1; k < infos.length; k++) if (!infos[k - 1].runsOn) turns++;
-  if (turns >= 2) return true;
-  /* Its "said X" in the narration just before it ("Then Cranly said:"). */
-  if (SAID_BEFORE.test(before)) return true;
-  /* A dash speech carries its "said X" within it: "―Tell me, Mulligan,
-     Stephen said quietly." */
-  if (style === "dash") return DASH_SAID.test(texts.join(" "));
-  const said = texts.map((t) => outside(t, style)).join(" ");
-  if (/\b(thought|thinks|thinking|wondered|reflected|mused|wrote|read)\b/i.test(said)) return false;
-  return (said.match(/\p{L}{2,}/gu) || []).length >= 2;
+  if (turns >= 2) return null;
+  if (SAID_BEFORE.test(before) || infos.some((x) => x.mixed)) return null;
+  if (style === "dash") return texts.length === 1 && !first ? null : DASH_SAID.test(texts.join(" ")) ? null : "alone";
+  const said = texts.map((t, k) => outside(t, style, !!infos[k].cont)).join(" ");
+  if (/\b(wrote|writes|read|reads)\b/i.test(said)) return "written";
+  if ((said.match(/\p{L}{2,}/gu) || []).length >= 2) return null;
+  if (first || DASHES.includes(String(after)[0])) return "alone";
+  /* A letter is printed so too: its greeting first. */
+  if (/^[“‘](?:My )?(?:Dear|Dearest|Sir|Madam|Gentlemen)\b/.test(texts[0])) return "alone";
+  return null;
 }
 
+/* A run of quoted paragraphs that never says who speaks, just after
+   narration about a letter, a book or a message, is that text quoted
+   (the letter of the churches in Marius the Epicurean). */
+const SPEAK_WORD = new RegExp(`\\b(?:${SPEAK})\\b`, "i");
+function tagged(texts, infos, style, before) {
+  return SAID_BEFORE.test(before) || infos.some((x) => x.mixed) || texts.some((t, k) => SPEAK_WORD.test(outside(t, style, !!infos[k].cont)));
+}
+const TEXT_CUE = /\b(?:letter|letters|epistle|message|lection|document|manuscript|journal|diary|inscription|meditations|telegram|testament|memo|memorandum|wire|cable|attach|attached|enclose|enclosed)\b/i;
+const SIGNED = /\((?:Signed|Sgd\.?)\)|^[“‘](?:Yours (?:truly|faithfully|sincerely|ever|affectionately)|Your (?:obedient|affectionate|loving|devoted))\b/i;
+function textBefore(texts, a) {
+  for (let k = a - 1; k >= 0 && k >= a - 3; k--) if (TEXT_CUE.test(String(texts[k] || ""))) return true;
+  return false;
+}
 const SAID_BEFORE = /\b(?:said|says|asked|asks|cried|answered|replied|shouted|called|whispered|murmured|began|went on|added|continued)\b[^.!?:]{0,40}:[—–]?\s*$/;
 const DASH_SAID = /[,.!?] (?:\p{Lu}[\p{L}’.]*(?: \p{Lu}[\p{L}’.]*)*|he|she|they|I|we|you) (?:said|says|asked|asks|cried|cries|answered|answers|replied|replies|shouted|called|whispered|murmured|began|went on|added|repeated)\b|[,.!?] (?:said|says|asked|cried|answered|replied|shouted|called|whispered|murmured) (?:\p{Lu}|he\b|she\b|the\b)/u;
 const wordCount = (texts) => texts.join(" ").split(/\s+/).filter(Boolean).length;
 
 /* The parts of an exchange longer than DIALOGUE_MAX: the cut with the
-   least cost, found by trying every one (an exchange is a few dozen
-   paragraphs at most). A break between turns costs nothing; between
-   the sentences of one speech a little; anywhere else a great deal. A
-   part over DIALOGUE_MAX, or under DIALOGUE_MIN, costs more than any
-   break; parts near an even share cost least. Returns the paragraph
-   counts of the parts. */
+   least cost, found by trying every one. The units are its paragraphs,
+   and a paragraph longer than DIALOGUE_MAX is its pieces
+   (engine/dialogue.js, dialoguePieces: cut at sentence ends), each a
+   part of its own. A break between turns costs nothing; between the
+   sentences of one speech a little; anywhere else a great deal. A part
+   over DIALOGUE_MAX, or under DIALOGUE_MIN, costs more than any break;
+   parts near an even share cost least. Returns [{ j, n, k, text }]: the
+   part's first paragraph in the exchange, its paragraph count, and its
+   piece (or null). */
 export function splitExchange(texts, infos) {
-  const n = texts.length;
-  const len = texts.map((t) => t.length);
+  const units = [];
+  texts.forEach((t, j) => {
+    if (t.length <= DIALOGUE_MAX) units.push({ j, k: null, text: t });
+    else dialoguePieces(t).forEach((x, k) => units.push({ j, k, text: x }));
+  });
   const total = dialogueChars(texts);
-  if (total <= DIALOGUE_MAX) return [n];
-  const k = Math.ceil(total / DIALOGUE_MAX);
-  const target = total / k;
-  /* A part ends after paragraph j. */
-  const breakCost = (j) => {
-    if (j === n - 1) return 0;
-    const t = texts[j];
+  if (total <= DIALOGUE_MAX && units.every((u) => u.k === null)) return [{ j: 0, n: texts.length, k: null, text: texts.slice() }];
+  const n = units.length;
+  const target = total / Math.ceil(total / DIALOGUE_MAX);
+  /* A part ends after unit u. */
+  const breakCost = (u) => {
+    if (u === n - 1) return 0;
+    const a = units[u], b = units[u + 1];
+    if (b.j === a.j) return 0.5;
+    const t = texts[a.j], info = infos[a.j];
     let c;
-    if (!infos[j].runsOn && endsWell(t, infos[j])) c = 0;
-    else if (!infos[j].runsOn) c = 1;
+    if (!info.runsOn && endsWell(t, info)) c = 0;
+    else if (!info.runsOn) c = 1;
     else if (sentenceEnds(t)) c = 1.5;
     else c = 6;
-    if (midSentence(texts[j + 1])) c += 6;
+    if (midSentence(texts[b.j])) c += 6;
     return c;
   };
   const best = new Array(n + 1).fill(Infinity), from = new Array(n + 1).fill(-1);
   best[0] = 0;
   for (let e = 1; e <= n; e++) {
-    let chars = -1;
+    let chars = -1, piece = false;
     for (let s = e - 1; s >= 0; s--) {
-      chars += len[s] + 1;
+      chars += units[s].text.length + 1;
+      if (units[s].k !== null) piece = true;
+      /* A piece of a long paragraph is a part of its own. */
+      if (piece && e - s > 1) break;
       if (best[s] === Infinity) continue;
       let c = 1 + breakCost(e - 1) + (0.5 * Math.abs(chars - target)) / target;
       if (chars > DIALOGUE_MAX) c += 100 + chars / 100;
@@ -326,14 +460,42 @@ export function splitExchange(texts, infos) {
       if (chars > 3 * DIALOGUE_MAX) break;
     }
   }
-  const counts = [];
-  for (let e = n; e > 0; e = from[e]) counts.unshift(e - from[e]);
-  return counts;
+  const out = [];
+  for (let e = n; e > 0; e = from[e]) {
+    const us = units.slice(from[e], e);
+    out.unshift({ j: us[0].j, n: us[0].k !== null ? 1 : us.length, k: us[0].k, text: us.map((u) => u.text) });
+  }
+  return out;
 }
 
-/* Every exchange of one chapter: { p, n, parts: [{ p, n, b }], key }. */
-export function chapterExchanges(texts, style = "double") {
-  const infos = spokenParagraphs(texts, style);
+/* Every exchange of one chapter: { p, n, parts: [{ p, n, k, b }], key }.
+   `left`, when given, counts the paragraphs a rule found speech in that
+   are left out, by reason (LEFT_OUT and EXCHANGE_LEFT_OUT). */
+export const EXCHANGE_LEFT_OUT = {
+  thought: "a thought, not a speech",
+  quoted: "words a speaker quotes within a speech",
+  written: "words quoted from a writer, a book or a review",
+  document: "a letter or document read out or quoted",
+  start: "opens mid-sentence, or carries on a speech begun in the narration",
+  end: "a speech not closed where the talk stops",
+  short: "an exchange too short to type",
+  alone: "a lone speech of several paragraphs that opens like a letter, or an epigraph",
+  narration: "a paragraph too long for one passage with a piece of narration alone",
+};
+export function chapterExchanges(texts, style = "double", left = null) {
+  const rules = speechRules(texts, style);
+  const infos = rules.map((r, i) => {
+    if (!r) return null;
+    const t = String(texts[i] || "");
+    let why = cleanReason(t);
+    /* A paragraph too long for one passage: kept only when every piece
+       of it holds speech, so no piece is narration alone. */
+    if (!why && t.length > DIALOGUE_MAX && style !== "dash" && !piecesSpeak(t, style, r.cont)) why = "narration";
+    if (why) { if (left) left[why] = (left[why] || 0) + 1; return null; }
+    return r;
+  });
+  if (left) for (const w of rules.why) if (w) left[w] = (left[w] || 0) + 1;
+  const count = (why, n) => { if (left && n > 0) left[why] = (left[why] || 0) + n; };
   const out = [];
   let i = 0;
   while (i < texts.length) {
@@ -343,25 +505,53 @@ export function chapterExchanges(texts, style = "double") {
     /* The run is i..j-1. Its exchange starts at the first turn that
        neither opens mid-sentence nor carries on a speech begun before. */
     let a = i;
-    while (a < j && ((a > i && infos[a - 1].runsOn) || infos[a].cont || midSentence(texts[a]) || (a === i && speechOpenBefore(texts, a, style)))) a++;
+    /* After words the speaker quotes ("“ ‘Are they Germans?’"), the
+       speech goes on in the speaker's own words: a start. */
+    const afterQuoted = (k) => k === i && k > 0 && rules.why[k - 1] === "quoted" && texts[k].startsWith(style === "single" ? "‘" : "“");
+    while (a < j && ((a > i && infos[a - 1].runsOn) || (infos[a].cont && !afterQuoted(a)) || midSentence(texts[a]) || (a === i && !afterQuoted(a) && speechOpenBefore(texts, a, style)))) a++;
+    count("start", a - i);
     /* And ends where a speech ends. */
     let z = j - 1;
-    while (z >= a && !endsWell(texts[z], infos[z])) z--;
+    /* A speech the chapter's end, or a paragraph that cannot be typed,
+       breaks off: kept to its last full sentence. */
+    const brokenOff = j === texts.length || !!rules[j] || !!rules.why[j];
+    while (z >= a && !endsWell(texts[z], infos[z]) && !(brokenOff && z === j - 1 && infos[z].runsOn && sentenceEnds(texts[z]))) z--;
+    count("end", j - 1 - Math.max(z, a - 1));
     if (a <= z) {
       const t = texts.slice(a, z + 1), inf = infos.slice(a, z + 1);
-      if (dialogueChars(t) >= DIALOGUE_MIN && wordCount(t) >= MIN_WORDS && readsAlone(t, inf, style, a > 0 ? texts[a - 1] : "")) {
-        const parts = [];
-        let p = a;
-        for (const n of splitExchange(t, inf)) {
-          parts.push({ p, n, b: dialogueBucket(texts.slice(p, p + n)) });
-          p += n;
-        }
+      const why = dialogueChars(t) < DIALOGUE_MIN || wordCount(t) < MIN_WORDS ? "short"
+        : readsAlone(t, inf, style, a > 0 ? texts[a - 1] : "", a === 0, z + 1 < texts.length ? texts[z + 1] : "")
+        || (style !== "dash" && !tagged(t, inf, style, a > 0 ? texts[a - 1] : "") && (textBefore(texts, a) || t.some((x) => SIGNED.test(x))) ? "document" : null);
+      if (why) count(why, t.length);
+      else {
+        const parts = splitExchange(t, inf).map((x) => ({ p: a + x.j, n: x.n, k: x.k, b: dialogueBucket(x.text) }));
         out.push({ p: a, n: z - a + 1, parts, key: sameWords(t) });
       }
     }
     i = j;
   }
   return out;
+}
+
+/* Does every piece of a long paragraph (dialoguePieces) hold some words
+   inside quotation marks? */
+function piecesSpeak(t, style, open) {
+  const single = style === "single";
+  const O = single ? "‘" : "“", C = single ? "’" : "”";
+  const pieces = dialoguePieces(t);
+  let at = 0, depth = open ? 1 : 0;
+  for (const x of pieces) {
+    let inside = 0;
+    for (let i = at; i < at + x.length; i++) {
+      const c = t[i];
+      if (c === O) depth = 1;
+      else if (c === C && (!single || i === t.length - 1 || CLOSE_AFTER.test(t[i - 1]))) depth = 0;
+      else if (depth && c !== " ") inside++;
+    }
+    if (!inside) return false;
+    at += x.length + 1;
+  }
+  return true;
 }
 
 /* A short fingerprint of an exchange's words, to keep the same words
@@ -383,23 +573,24 @@ function sameWords(texts) {
 }
 
 /* Every exchange of one work, chapter by chapter. */
-export function workExchanges(work) {
+export function workExchanges(work, left = null) {
   const style = workStyle(work);
   const ex = [];
   (work.chapters || []).forEach((c, ci) => {
     const texts = (c.paragraphs || []).map((p) => String((p && p.text) || ""));
-    for (const e of chapterExchanges(texts, style)) ex.push({ c: ci, ...e });
+    for (const e of chapterExchanges(texts, style, left)) ex.push({ c: ci, ...e });
   });
   return { style, exchanges: ex };
 }
 
 /* A work's passages as the files hold them: "c.p.nB" for each, B the
-   length's letter (s, m or l), and "+" after a part that carries on the
+   length's letter (s, m or l), ":k" for the k-th piece of a paragraph
+   too long for one test, and "+" after a part that carries on the
    exchange before it, all joined by spaces (engine/dialogue.js,
    dialogueTokens, reads them). */
 export function encodeWork(exchanges) {
   const out = [];
-  for (const e of exchanges) e.parts.forEach((pt, k) => out.push(`${e.c}.${pt.p}.${pt.n}${BUCKET_CODE[pt.b]}${k ? "+" : ""}`));
+  for (const e of exchanges) e.parts.forEach((pt, k) => out.push(`${e.c}.${pt.p}.${pt.n}${BUCKET_CODE[pt.b]}${pt.k != null ? `:${pt.k}` : ""}${k ? "+" : ""}`));
   return out.join(" ");
 }
 
@@ -411,8 +602,9 @@ export function encodeWork(exchanges) {
    src/_data/bookMeta.js, for a book's genre. */
 export function dialogueCollector({ meta = {} } = {}) {
   const found = { story: new Map(), book: new Map() };
+  const left = {};
   const take = (kind, work, slug) => {
-    const { style, exchanges } = workExchanges(work);
+    const { style, exchanges } = workExchanges(work, left);
     found[kind].set(slug, { slug, kind, title: String(work.title || ""), author: String(work.author || ""), style, exchanges });
   };
   return {
@@ -445,7 +637,9 @@ export function dialogueCollector({ meta = {} } = {}) {
           else if (same.length) works.push({ ...w, exchanges, same });
         }
       }
-      return { works, counts: dialogueCounts(works.filter((w) => w.exchanges.length)) };
+      const counts = dialogueCounts(works.filter((w) => w.exchanges.length));
+      counts.leftOut = left;
+      return { works, counts };
     },
   };
 }
@@ -459,7 +653,7 @@ export function dialogueCounts(works) {
     for (const e of w.exchanges) {
       c.exchanges++;
       if (e.parts.length > 1) c.inParts++;
-      for (const pt of e.parts) { c.passages++; c[pt.b]++; }
+      for (const pt of e.parts) { c.passages++; c[pt.b]++; if (pt.k != null) c.pieces = (c.pieces || 0) + 1; }
     }
   }
   return c;
