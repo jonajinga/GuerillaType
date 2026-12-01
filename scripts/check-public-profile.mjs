@@ -542,7 +542,7 @@ try {
   chk(fnOut.status === 200, "the Function answers 200", fnOut.status);
   /* Level 13 published: Marksman, before the codename (ranks). */
   chk(titleOf(fnOut.html) === `Marksman ${handle} on GuerillaType`, "the title is rewritten to the rank and codename", titleOf(fnOut.html));
-  chk(metaContent(fnOut.html, "property", "og:title") === `Marksman ${handle} on GuerillaType` && /Level 13 on QWERTY \(US\) · 7,400 XP · 3-day streak · best 89 wpm \(60 s, verified\)/.test(metaContent(fnOut.html, "property", "og:description") || ""),
+  chk(metaContent(fnOut.html, "property", "og:title") === `Marksman ${handle} on GuerillaType` && /Level 13 on QWERTY \(US\) · 7,400 XP · 3-day streak · best 88\.50 wpm \(60 s, verified\)/.test(metaContent(fnOut.html, "property", "og:description") || ""),
     "the preview tags carry the numbers", metaContent(fnOut.html, "property", "og:description"));
   chk(metaContent(fnOut.html, "property", "og:url") === `${B}/u/${handle}`, "og:url is the profile's address", metaContent(fnOut.html, "property", "og:url"));
   chk(/noindex/.test(fnOut.headers.get("x-robots-tag") || "") && /max-age=60/.test(fnOut.headers.get("cache-control") || ""), "noindex, and a minute of cache", `${fnOut.headers.get("x-robots-tag")} ${fnOut.headers.get("cache-control")}`);
@@ -602,15 +602,15 @@ try {
      sent like a chosen one, where the handle's first letter used to be. */
   chk(v.discPic.kind === "mark" && v.discPic.svg, "the disc holds the default picture, the gorilla's head, not the handle's letter (P4, release 151)", JSON.stringify(v.discPic) + " " + v.disc);
   chk(v.follow.shown && v.follow.text === "Sign in to add friends" && v.follow.href === "/you/account/" && !v.follow.button, "a visitor who is not signed in sees Sign in to add friends, a link to Sign in (P3; release 83)", JSON.stringify(v.follow));
-  chk(v.short.length === 1 && v.short[0].key === "time-60" && v.short[0].speed === "89", "the page lists the verified run, and only it", JSON.stringify(v.short));
-  chk(v.best === "89" && v.bestVerified, "Best speed is the verified run, with its check mark", `${v.best} ${v.bestVerified}`);
+  chk(v.short.length === 1 && v.short[0].key === "time-60" && v.short[0].speed === "88.50", "the page lists the verified run, and only it", JSON.stringify(v.short));
+  chk(v.best === "88.50" && v.bestVerified, "Best speed is the verified run, with its check mark", `${v.best} ${v.bestVerified}`);
   chk(v.bars === 52 && v.barsOn >= 1 && v.barsOn <= 2, "the year is 52 weekly bars, and only the weeks with runs stand up (P2)", `${v.bars} ${v.barsOn}`);
   chk(v.into === "on QWERTY (US)", "the layout the level is on", v.into);
   chk(/As recorded in the owner.s browser/.test(v.selfLabel) && /Level, XP, streak and achievements are of this kind/.test(v.selfLabel), "and those four are said to be as recorded in the owner's browser, behind the information button", v.selfLabel);
   chk(v.badges.includes("Early adopter"), "the badge", v.badges.join(","));
   const row = (kind, key) => v.rows.find((r) => r.kind === kind && r.key === key);
-  chk(row("verified", "time-60") && row("verified", "time-60").wpm === "89" && /Verified: replayed by the server/.test(row("verified", "time-60").label), "the verified 60-second run, labelled verified", JSON.stringify(row("verified", "time-60")));
-  chk(row("self", "time:60") && row("self", "time:60").wpm === "81" && row("self", "time:60").acc === "97.4%" && /As recorded in the owner.s browser/.test(row("self", "time:60").label), "the browser's own 60-second best, labelled as recorded in the browser", JSON.stringify(row("self", "time:60")));
+  chk(row("verified", "time-60") && row("verified", "time-60").wpm === "88.50" && /Verified: replayed by the server/.test(row("verified", "time-60").label), "the verified 60-second run, labelled verified", JSON.stringify(row("verified", "time-60")));
+  chk(row("self", "time:60") && row("self", "time:60").wpm === "81.25" && row("self", "time:60").acc === "97.4%" && /As recorded in the owner.s browser/.test(row("self", "time:60").label), "the browser's own 60-second best, labelled as recorded in the browser", JSON.stringify(row("self", "time:60")));
   chk(v.rows.findIndex((r) => r.key === "time-60") === v.rows.findIndex((r) => r.key === "time:60") - 1, "verified first, then the browser's own for the same test");
   chk(row("self", "time:15") && row("self", "words:50") && v.rows.length === 4, "every published best has a row, and nothing else does", v.rows.map((r) => r.kind + ":" + r.key).join(" "));
   chk(v.rows.filter((r) => r.kind === "self").every((r) => !/Verified/.test(r.label)) && v.rows.filter((r) => r.kind === "verified").every((r) => !/browser/.test(r.label)), "the two labels are never mixed up");

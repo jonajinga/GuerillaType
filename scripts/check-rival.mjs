@@ -344,8 +344,8 @@ try {
   void C;
   st = await rivalPage(pA);
   chk(st.paired && st.handle === b.handle, "A's Rival page names B", JSON.stringify(st));
-  chk(st.today === "Not yet" && st.week === "62 wpm" && st.change === "Up 12 wpm" && st.mine === "60 wpm",
-    "with Not yet, B's speed this week, Up 12 wpm and A's own speed", JSON.stringify(st));
+  chk(st.today === "Not yet" && st.week === "62.00 wpm" && st.change === "Up 12.00 wpm" && st.mine === "60.00 wpm",
+    "with Not yet, B's speed this week, Up 12.00 wpm and A's own speed", JSON.stringify(st));
   chk(st.links === 0 && st.discs === 0, "and no link to B and no picture", JSON.stringify(st));
   chk(JSON.stringify(st.buttons) === JSON.stringify(["End pairing"]) && st.status === "", "the only thing to press is End pairing", JSON.stringify(st));
   let row = await competeRow(pA);
@@ -403,7 +403,7 @@ try {
     mine: { week: null, last: null, runs: 0 }, min: 3, ended: false }) });
   await pC.route(`${API}/rival`, standIn);
   st = await rivalPage(pC);
-  chk(st.paired && st.handle === b.handle && st.week === "71 wpm" && st.weekLabel === "Their speed this week", "C's page names the owner standing in, with the owner's speed", JSON.stringify(st));
+  chk(st.paired && st.handle === b.handle && st.week === "71.00 wpm" && st.weekLabel === "Their speed this week", "C's page names the owner standing in, with the owner's speed", JSON.stringify(st));
   chk(st.ownerNote === "Nobody else can be paired with you yet, so I stand in: I run this site. When someone else can be paired with you, they take my place." && !st.personNote && !st.sparNote,
     "with the line that says I stand in", JSON.stringify(st));
   chk(st.end && st.endNote === "I stop standing in for you until you have had another rival.", "and End pairing says what it does", JSON.stringify(st));
