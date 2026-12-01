@@ -99,10 +99,13 @@ if (B) {
   const { chromium } = await import("./lib/gate-browser.mjs");
   const b = await chromium.launch();
   const errors = [];
-  const ctx = await b.newContext({ viewport: { width: 1280, height: 1000 }, serviceWorkers: "block" });
+  /* The page's clock is pinned to noon on November 18, 2026 (UTC), so
+     runs a few minutes old never fall into last month. */
+  const now = new Date("2026-11-18T12:00:00Z");
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 1000 }, serviceWorkers: "block", timezoneId: "UTC" });
+  await ctx.clock.setFixedTime(now);
   const p = await ctx.newPage();
   p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
-  const now = new Date();
   const mk = (id, minsAgo, wpm) => { const d = new Date(now.getTime() - minsAgo * 60000); return { id, at: d.toISOString(), mode: "time", duration: 30, wpm, acc: 96, chars: 200, correctChars: 190, errors: 5, lang: "en-1k", layout: "qwerty" }; };
   const runs = [mk("r1", 1, 61), mk("r2", 2, 58), mk("r3", 3, 55)];
   async function seed(prefs, runs) {
@@ -148,13 +151,15 @@ if (B) {
   chk(got.records.length === 3 && /New best: 61 wpm at 96%$/.test(got.records[0].replace(/\s+/g, " ")) && /First best: 55 wpm at 96%$/.test(got.records[2].replace(/\s+/g, " ")), "it lists each best, newest first, the oldest the first", got.records.join(" | "));
   chk(!got.records.some((r) => /Achievement/.test(r)), "and no achievement, which is under Achievements", got.records.join(" | "));
   chk(!got.timeline && got.alias === "personal-bests", "the Records timeline is gone, and its address leads to Personal bests", JSON.stringify({ timeline: got.timeline, alias: got.alias }));
+  /* Day is pressed while Progress is shown; #records-list then leaves
+     for Runs and bests, where the buttons are out of sight. */
+  await p.click('#speed-by [data-unit="day"]');
+  const pressed = await p.evaluate(() => document.querySelector('#speed-by [aria-pressed="true"]').textContent);
+  chk(pressed === "Day", "Day groups by day");
   await p.goto(B + "/stats/#records-list", { waitUntil: "domcontentloaded" });
   await p.waitForTimeout(500);
   const shown = await p.evaluate(() => document.getElementById("stats-main").dataset.view);
   chk(shown === "runs-and-bests", "/stats/#records-list opens Runs and bests", shown);
-  await p.click('#speed-by [data-unit="day"]');
-  const pressed = await p.evaluate(() => document.querySelector('#speed-by [aria-pressed="true"]').textContent);
-  chk(pressed === "Day", "Day groups by day");
   await seed({ statsSummary: true }, runs);
   got = await p.evaluate(() => ({ shown: !document.getElementById("now-words").hidden, text: document.getElementById("now-words").textContent }));
   chk(!got.shown, "with the summary on, three runs this month are too few for a sentence", got.text);

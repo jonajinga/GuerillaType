@@ -146,7 +146,12 @@ console.log("\n## N. A key's press time leaves out its untimed presses (the Stat
 }
 
 const b = await chromium.launch();
-const ctx = await b.newContext({ viewport: { width: 1366, height: 1200 }, serviceWorkers: "block" });
+const ctx = await b.newContext({ viewport: { width: 1366, height: 1200 }, serviceWorkers: "block", timezoneId: "UTC" });
+/* The page's clock is pinned (noon on November 18, 2026, UTC), so no
+   check turns on today's date: a month's first day or a run an hour
+   old in yesterday. */
+const PIN = Date.parse("2026-11-18T12:00:00Z");
+await ctx.clock.setFixedTime(new Date(PIN));
 const p = await ctx.newPage();
 const errors = [];
 p.on("pageerror", (e) => { errors.push(String(e)); console.log("  PAGEERROR:", String(e).slice(0, 200)); });
@@ -644,7 +649,8 @@ console.log("\n## J. Level and XP: the stored reading, and mastery worked out fr
   const pick = S.zipfPicker(words, r);
   /* A real table: a month ago at 45 wpm, now at 58. */
   let early = K.newTrack();
-  const nowMs = Date.now();
+  /* The page's pinned clock (PIN), so "Last measured" agrees. */
+  const nowMs = PIN;
   for (let i = 0; i < 20; i++) early = K.feedRun(early, { ...S.typeRun({ tr, pick, s: S.factorFor(tr, ref, 45, 1), e: 1, seconds: 60, r }), at: nowMs - 31 * 86400000 + i * 60000, lang: "en-1k" }).track;
   let t = early;
   for (let i = 0; i < 40; i++) t = K.feedRun(t, { ...S.typeRun({ tr, pick, s: S.factorFor(tr, ref, 58, 1), e: 1, seconds: 60, r }), at: nowMs - 2 * 86400000 + i * 60000, lang: "en-1k" }).track;
@@ -684,8 +690,8 @@ console.log("\n## J. Level and XP: the stored reading, and mastery worked out fr
     };
   });
   const fmt = (n) => Math.round(n).toLocaleString("en-US");
-  const measured = (at) => { const d = K.daysSince(at); return d === 0 ? "Last measured today." : d === 1 ? "Last measured yesterday." : `Last measured ${d} days ago.`; };
-  chk(K.daysSince(Math.floor(nowMs / 60000) - 60 * 24 * 2) === 2, "two days ago is two days ago, by the calendar");
+  const measured = (at) => { const d = K.daysSince(at, PIN); return d === 0 ? "Last measured today." : d === 1 ? "Last measured yesterday." : `Last measured ${d} days ago.`; };
+  chk(K.daysSince(Math.floor(nowMs / 60000) - 60 * 24 * 2, PIN) === 2, "two days ago is two days ago, by the calendar");
   chk(v.level === String(t.cur.l), "the level is the stored one", `${v.level} vs ${t.cur.l}`);
   chk(v.line === `${t.cur.w.toFixed(1)} wpm measured speed on everyday English, mistakes included, on QWERTY (US). Level ${t.cur.l} is ${K.levelBand(t.cur.l)[0]} up to ${K.levelBand(t.cur.l)[1]} wpm; ${(Math.round((target - t.cur.w) * 10) / 10).toFixed(1)} wpm to level ${t.cur.l + 1}.`, "the speed, the level's band and the way to the next, in words", v.line);
   chk(v.sub === `${fmt(t.cur.x)} XP: ${fmt(t.cur.p[0])} for speed, ${fmt(t.cur.p[1])} for keys, ${fmt(t.cur.p[2])} for words, ${fmt(t.cur.p[3])} for consistency. ${measured(t.cur.at)}`, "the XP and its four parts, which add up, and when it was measured", v.sub);
@@ -799,7 +805,9 @@ console.log("\n## L. The keyboard, Slowest keys and the characters table agree o
     };
   });
   /* The card rounds as Slowest keys does: whole wpm, from whole ms. */
-  const keyWpm = (ms, n) => `${Math.round(12000 / Math.round(ms / n))} wpm`;
+  /* The site's rule for wpm since release 241 (util/speed-unit.js,
+     speedNumber): its tenth, then whole, so 39.47 wpm reads 40. */
+  const keyWpm = (ms, n) => `${Math.round(Math.round(12000 / Math.round(ms / n) * 10) / 10)} wpm`;
   chk(new RegExp(`^z: ${keyWpm(zAll.ms, zAll.n)}, ${one(zAll.errors / zAll.n * 100)}% errors, ${zAll.n} presses, learning$`).test(v.zName), `the z key adds z and Z: ${zAll.n} presses at ${keyWpm(zAll.ms, zAll.n)}, ${one(zAll.errors / zAll.n * 100)}% errors, learning (slower than the middle of the letters)`, v.zName);
   chk(v.zCard.includes(`z: ${keyWpm(300 * 272, 300)}, 300 presses`) && v.zCard.includes(`Z with Shift: ${keyWpm(40 * 545, 40)}, 40 presses`) && /Presses\s*340/.test(v.zCard), "and its card gives each case: z at 44 wpm, Z with Shift at 22 wpm", v.zCard);
   chk(/Presses\s*1,020/.test(v.sCard) && v.sCard.includes("s: 80 wpm, 1,000 presses") && v.sCard.includes("S with Shift: 30 wpm, 20 presses") && /, mastered$/.test(v.sName), "the s key does the same, and is mastered", `${v.sCard} / ${v.sName}`);

@@ -68,7 +68,11 @@ function synth(n, startDay = Date.UTC(2026, 0, 1)) {
 
 const b = await chromium.launch();
 const downloadDir = mkdtempSync(join(tmpdir(), "tt-history-"));
-const ctx = await b.newContext({ viewport: { width: 1366, height: 1200 }, serviceWorkers: "block", acceptDownloads: true });
+const ctx = await b.newContext({ viewport: { width: 1366, height: 1200 }, serviceWorkers: "block", acceptDownloads: true, timezoneId: "UTC" });
+/* Each page's clock starts at noon on November 18, 2026 (UTC) and runs
+   on, so no check turns on today's date. */
+const CLOCK = new Date("2026-11-18T12:00:00Z");
+await ctx.clock.setSystemTime(CLOCK);
 const p = await ctx.newPage();
 p.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 200)));
 
@@ -336,12 +340,15 @@ const a11y = await p.evaluate(() => {
   const fields = [...root.querySelectorAll("[data-filter]")];
   return {
     buttons: headers.length,
+    cols: headers.map((h) => h.dataset.sort).join(","),
     labelled: fields.every((f) => f.closest("label") || f.getAttribute("aria-label")),
     nav: !!root.querySelector("nav[aria-label]"),
     live: !!root.querySelector("[data-history-count][aria-live]"),
   };
 });
-chk(a11y.buttons === 12, "twelve sortable headers, each a real button (Setup is the twelfth)", String(a11y.buttons));
+/* Release 255 added Time, the thirteenth, after Setup (Recent runs
+   sorted by it); Tags and Share are not sorted. */
+chk(a11y.buttons === 13 && /time$/.test(a11y.cols), "thirteen sortable headers, each a real button (Setup the twelfth, Time the thirteenth)", `${a11y.buttons}: ${a11y.cols}`);
 chk(a11y.labelled && a11y.nav && a11y.live, "fields are labelled, the pager is a nav, the count is a live region");
 
 console.log("\n## Personal bests: one per setup, by kind and length, named in words");
@@ -558,6 +565,7 @@ console.log("\n## The calendar's day: today's runs, each with its card and Share
   /* East of UTC, where the calendar used to be a day off. Asia/Tokyo is
      UTC+9: a run typed at 08:00 there is still the day before in UTC. */
   const tz = await b.newContext({ timezoneId: "Asia/Tokyo", viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+  await tz.clock.setSystemTime(CLOCK);
   const tp = await tz.newPage();
   await tp.goto(B + "/stats/#contribution", { waitUntil: "domcontentloaded" });
   const seeded = await tp.evaluate(async () => {

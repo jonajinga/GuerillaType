@@ -222,9 +222,16 @@ const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":
    one. `sub` is a smaller line under the name, such as the time typed
    today under a run's time (release 91). `valueHtml`, when given, is
    trusted markup for the value: the dash, with its words for a screen
-   reader, of a consistency a run does not have (release 241). */
+   reader, of a consistency a run does not have (release 241). The
+   line under Mistakes, how many were fixed (release 256), is
+   .results__fixed, after a comma only a screen reader hears ("1
+   mistake, 1 fixed"), so a sync that brings the time typed today up to
+   date (.results__today) leaves it alone. */
 export function metricHtml(id, m) {
-  return `<div class="results__metric" data-measure="${id}"${m.tip ? ` data-tip="${esc(m.tip)}"` : ""}><span class="results__value">${m.valueHtml || esc(m.value)}</span><span class="results__label">${esc(m.label)}</span>${m.sub ? `<span class="results__today">${esc(m.sub)}</span>` : ""}</div>`;
+  const sub = !m.sub ? "" : id === "errors"
+    ? `<span class="visually-hidden">,</span> <span class="results__fixed">${esc(m.sub)}</span>`
+    : `<span class="results__today">${esc(m.sub)}</span>`;
+  return `<div class="results__metric" data-measure="${id}"${m.tip ? ` data-tip="${esc(m.tip)}"` : ""}><span class="results__value">${m.valueHtml || esc(m.value)}</span><span class="results__label">${esc(m.label)}</span>${sub}</div>`;
 }
 /* The top row (the board's card, phase 3): a short line of what the run
    was (data.leadHtml) with the personal best in it when the best comes

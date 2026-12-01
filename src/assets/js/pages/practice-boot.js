@@ -6287,7 +6287,7 @@ function renderResults(r) {
       <div class="results__details-body" id="results-detail">
         ${detailRow("Mistakes", `
           <div class="results__metrics">
-            <div class="results__metric" data-measure="errors"><span class="results__value">${errs.toLocaleString("en-US")}</span><span class="results__label">${errs === 1 ? "mistake" : "mistakes"}</span>${fixedText ? `<span class="results__today" id="tt-mistakes-fixed">${htmlEscape(fixedText)}</span>` : ""}</div>
+            <div class="results__metric" data-measure="errors"><span class="results__value">${errs.toLocaleString("en-US")}</span> <span class="results__label">${errs === 1 ? "mistake" : "mistakes"}</span>${fixedText ? `<span class="visually-hidden">,</span> <span class="results__fixed" id="tt-mistakes-fixed">${htmlEscape(fixedText)}</span>` : ""}</div>
           </div>`, `id="results-errors-row" data-errors-row`)}
         ${lettersCard.detail ? detailRow("Letters", lettersCard.detail, `id="results-letters-row"`) : ""}
         ${detailRow("Characters", `<div id="results-chars"></div>`, `id="results-chars-row" hidden`)}

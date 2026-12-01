@@ -235,8 +235,10 @@ for (const size of [
   chk(/^\d+$/.test(s.speedText || "") && /^\d+%$/.test(s.accText || "") && /^\d+$/.test(s.rawText || "") && /^(\d+ min )?\d+(\.\d)?s$|^\d+ min$|^\d+ h/.test(s.errText || ""),
     `A. ${size.name}: speed, accuracy, raw speed and time read as numbers (time in the site's own format)`, JSON.stringify([s.speedText, s.accText, s.rawText, s.errText]));
   /* Release 201 (the owner's approval of 28 November 2026): time takes
-     mistakes' place under the speed; Mistakes is the first row of More about this run. */
-  chk(!!s.inDetails && s.inDetails.first && /^Mistakes \d+ ?mistakes?$/.test(s.inDetails.text), `A. ${size.name}: Mistakes is the first row of More about this run`, JSON.stringify(s.inDetails));
+     mistakes' place under the speed; Mistakes is the first row of More about this run.
+     Since release 256 it says how many were fixed, after a comma a
+     screen reader hears: "1 mistake, 1 fixed". */
+  chk(!!s.inDetails && s.inDetails.first && /^Mistakes \d+ mistakes?(, \d+ fixed)?$/.test(s.inDetails.text), `A. ${size.name}: Mistakes is the first row of More about this run`, JSON.stringify(s.inDetails));
   chk(s.cardH <= s.vh, `B. ${size.name}: with Details closed the card (above any offer of an account) is no taller than the window`, `${Math.round(s.cardH)} of ${s.vh}`);
   chk(s.detailsOpen === false && s.detailsDrawn === false, `E. ${size.name}: Details is closed for a new visitor`, JSON.stringify([s.detailsOpen, s.detailsDrawn]));
 
@@ -668,7 +670,10 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
    along one line. */
 {
   console.log("\nM. time typed today, 360x640");
-  const ctx = await browser.newContext({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true, serviceWorkers: "block", reducedMotion: "reduce" });
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true, serviceWorkers: "block", reducedMotion: "reduce", timezoneId: "UTC" });
+  /* The clock starts at noon on November 18, 2026 (UTC) and runs on, so
+     today's bucket is one day for every run here. */
+  await ctx.clock.setSystemTime(new Date("2026-11-18T12:00:00Z"));
   const p = await ctx.newPage();
   const errs = [];
   p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));

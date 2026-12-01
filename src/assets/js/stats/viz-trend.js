@@ -45,7 +45,9 @@ export function trendNote({ runs, flagged, empty }, n = TREND_RUNS) {
 }
 
 /* The average of each run and the six before it, the dashed line, in
-   the person's unit; null before the seventh run, where none is drawn. */
+   the person's unit; none at all under seven runs. The line starts at
+   the first run, over the runs so far; the table gives the average only
+   from the seventh run, where it is truly an average of seven. */
 export function rollingSeven(values) {
   if (values.length < 7) return values.map(() => null);
   return values.map((_, i) => {
@@ -79,7 +81,7 @@ export function trendWords(svg, picked, opts = {}) {
   svg.setAttribute("aria-label", `Your speed over your last ${n} runs: ${span}. Slowest ${speedText(lo, unit)}, fastest ${speedText(hi, unit)}, average ${speedText(mean, unit)}.${runs.length >= 7 ? " The dashed line is the average of each run and the six before it." : ""}`);
   if (!opts.rowsEl) return;
   const esc = (t) => String(t).replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
-  opts.rowsEl.innerHTML = runs.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(day.format(new Date(s.at)))}</td><td>${esc(speedText(runWpm(s, unit), unit))}</td><td>${roll[i] == null ? "" : esc(unitValueText(roll[i], unit))}</td><td>${wholeAccuracy(Number(s.acc) || 0)}%</td><td>${esc(modeName(s.mode || ""))}</td></tr>`).join("");
+  opts.rowsEl.innerHTML = runs.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(day.format(new Date(s.at)))}</td><td>${esc(speedText(runWpm(s, unit), unit))}</td><td>${i < 6 || roll[i] == null ? "" : esc(unitValueText(roll[i], unit))}</td><td>${wholeAccuracy(Number(s.acc) || 0)}%</td><td>${esc(modeName(s.mode || ""))}</td></tr>`).join("");
 }
 
 export function renderTrend(svg, sessions, opts = {}) {

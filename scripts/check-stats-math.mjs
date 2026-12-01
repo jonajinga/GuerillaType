@@ -244,6 +244,10 @@ if (B) {
   const b = await chromium.launch();
   const errors = [];
   const ctx = await b.newContext({ viewport: { width: 1280, height: 1000 }, serviceWorkers: "block", timezoneId: "America/Los_Angeles" });
+  /* The page's clock is pinned, so no check turns on today's date or on
+     the gate's own time zone: noon on November 18, 2026, in Los Angeles. */
+  const NOW = new Date("2026-11-18T20:00:00Z");
+  await ctx.clock.setFixedTime(NOW);
   const p = await ctx.newPage();
   p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
 
@@ -341,10 +345,10 @@ if (B) {
     nowHead: document.getElementById("now-title").textContent,
   }));
   chk(got.accNote === "Last 3 runs" && got.accSub === "Last 3 runs.", "B2. the Accuracy section names the runs it is from", JSON.stringify(got));
-  const monthName = new Date().toLocaleDateString("en-US", { month: "long" });
-  chk(got.nowHead === `This month (${monthName})`, "C1. Progress names its calendar month", got.nowHead);
-  const today = new Date();
-  const wantDays = today.getDate() === 1 ? 1 : 2;
+  chk(got.nowHead === "This month (November)", "C1. Progress names its calendar month", got.nowHead);
+  /* The page's today, November 18 in Los Angeles, as a local date here. */
+  const today = new Date(2026, 10, 18, 12);
+  const wantDays = 2;
   chk(got.month === `${wantDays} ${wantDays === 1 ? "day" : "days"} this month`, "B4. the calendar's note counts the month shown", got.month);
   /* A7: today's panel leaves the flagged run out (three runs of 30
      seconds: 2 min); the first of the

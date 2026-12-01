@@ -185,7 +185,11 @@ const context = await browser.newContext({
   serviceWorkers: "block",
   hasTouch: false,
   acceptDownloads: true,
+  timezoneId: "UTC",
 });
+/* The clock starts at noon on November 18, 2026 (UTC) and runs on, so
+   a run and its row never fall on two days. */
+await context.clock.setSystemTime(new Date("2026-11-18T12:00:00Z"));
 await context.addInitScript(() => {
   window.__ttEvents = [];
   window.__ttErrors = [];
@@ -420,8 +424,10 @@ chk(rowShare.visible, "A. and it is visible on the row");
   /* Sorting re-renders every row from scratch. A button that is wired
      once and never again is a button that disappears the first time
      somebody sorts by WPM. */
-  const sortBtn = await page.$(".sessions-d3__sort[data-sort='wpm']");
-  chk(!!sortBtn, "A. the list has its sort buttons (the D3 rows, not the fallback)");
+  /* Since release 255 the rows are History's, whose headers sort
+     (Recent runs and its D3 sort buttons are gone). */
+  const sortBtn = await page.$("#history-root .history__sort[data-sort='wpm']");
+  chk(!!sortBtn, "A. History has its sort buttons");
   if (sortBtn) {
     await sortBtn.click();
     const back = await page.waitForSelector(

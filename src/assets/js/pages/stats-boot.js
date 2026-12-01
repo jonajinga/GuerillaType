@@ -703,15 +703,16 @@ function nameKbKeys() {
 }
 /* The legend says what the colors mean, in words, for the coloring
    chosen: a scale for speed and errors, three tones with their counts
-   for mastery. */
+   for mastery. A space between the parts, so a screen reader and a
+   copy read "Fewer errors More errors", not one run-together word. */
 function paintKbLegend() {
   if (!kbLegend) return;
   if (kbMetric === "mastery") {
     const n = (k) => Number(kbSvg.dataset[k] || 0);
-    kbLegend.innerHTML = ["mastered", "learning", "untyped"].map((k) => `<span class="kb-legend__item"><span class="kb-legend__swatch" data-status="${k}" aria-hidden="true"></span>${k[0].toUpperCase()}${k.slice(1)} (${n(k)})</span>`).join("");
+    kbLegend.innerHTML = ["mastered", "learning", "untyped"].map((k) => `<span class="kb-legend__item"><span class="kb-legend__swatch" data-status="${k}" aria-hidden="true"></span>${k[0].toUpperCase()}${k.slice(1)} (${n(k)})</span>`).join(" ");
   } else {
     const [lo, hi] = kbMetric === "avgMs" ? ["Faster", "Slower"] : ["Fewer errors", "More errors"];
-    kbLegend.innerHTML = `<span class="kb-legend__lbl">${lo}</span><span class="kb-legend__bar" aria-hidden="true"></span><span class="kb-legend__lbl">${hi}</span>`;
+    kbLegend.innerHTML = `<span class="kb-legend__lbl">${lo}</span> <span class="kb-legend__bar" aria-hidden="true"></span> <span class="kb-legend__lbl">${hi}</span>`;
   }
 }
 function paintKb() {

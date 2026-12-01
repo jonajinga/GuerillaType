@@ -328,7 +328,11 @@ if (!B) {
 } else {
   const { chromium } = await import("./lib/gate-browser.mjs");
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce", timezoneId: "UTC" });
+  /* The page's clock starts at noon on November 18, 2026 (UTC) and runs
+     on from there, so the runs typed have their time and no check turns
+     on today's date. */
+  await ctx.clock.setSystemTime(new Date("2026-11-18T12:00:00Z"));
   const p = await ctx.newPage();
   const errs = [];
   p.on("pageerror", (e) => errs.push(String(e).slice(0, 200)));
@@ -386,6 +390,10 @@ if (!B) {
       pr.perCharDetail = { ...(pr.perCharDetail || {}), e: { n: 200, errors: 6, sumMs: 30000, t: 200, tMs: 30000, h0: 2, h1: 60, h2: 100, h3: 20, h4: 10, h5: 8, lastSeen: now, lastError: now } };
       pr.typedInstead = { e: { r: 12, w: 3 }, E: { R: 2 } };
       pr.slowWords = { their: { n: 3, s: 7.5, last: now, since: now }, about: { n: 1, s: 2.2, last: now - 86400000, since: now } };
+      /* J typed four runs; Speed, second half needs five (MIN_PACE_RUNS),
+         so a fifth, a minute before the oldest. */
+      const last = pr.sessions[pr.sessions.length - 1];
+      if (pr.sessions.length < 5) pr.sessions.push({ ...last, id: last.id + "-5", at: new Date(Date.parse(last.at) - 60000).toISOString() });
       pr.sessions = pr.sessions.map((s, i) => ({ ...s, cs: [40, 0, 0, i === 0 ? 1 : 0], errors: 6, eh: [200, 3, 190, 4] }));
       return pr;
     });
@@ -394,7 +402,8 @@ if (!B) {
   await p.waitForSelector("#slow-pairs .slow-pairs__list", { timeout: 15000 });
   const pairs = await p.evaluate(() => ({
     rows: [...document.querySelectorAll("#slow-pairs .slow-pairs__row")].map((r) => r.querySelector("kbd").textContent),
-    svg: !!document.querySelector("#bigram-chord-section svg"),
+    /* The chart is gone: no svg but the heading's info icon. */
+    svg: !!document.querySelector("#bigram-chord-section svg:not(.icon)"),
     note: document.getElementById("pairs-note").textContent,
     head: document.getElementById("bigram-chord").textContent,
   }));
@@ -403,7 +412,8 @@ if (!B) {
   await btn.click();
   const open = await p.evaluate(() => { const b = document.querySelector("#slow-pairs .slow-pairs__row[aria-controls]"); const l = document.getElementById(b.getAttribute("aria-controls")); return { exp: b.getAttribute("aria-expanded"), hidden: l.hidden, items: [...l.querySelectorAll("kbd")].map((k) => k.textContent) }; });
   chk(open.exp === "true" && !open.hidden && JSON.stringify(open.items) === JSON.stringify(["ace", "nce"]), "pressing a pair opens the triples that end in it, slowest first", JSON.stringify(open));
-  chk((await p.locator("#bigram-chord-section [tabindex]").count()) === 0, "no tab stops but the pairs' own buttons");
+  /* The heading's tabindex=-1 (a link's landing) is no Tab stop. */
+  chk((await p.locator('#bigram-chord-section [tabindex]:not([tabindex="-1"])').count()) === 0, "no tab stops but the pairs' own buttons");
 
   await p.click('#word-list-kind [data-words="slow"]');
   const words = await p.evaluate(() => ({
