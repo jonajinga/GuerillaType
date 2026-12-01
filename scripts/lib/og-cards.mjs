@@ -45,6 +45,8 @@ export const KIND_CARDS = [
   { out: "og/poems.png", src: "po:p-dickinson-hope-is-thing-with-feathers", data: "src/data/poetry.json" },
   { out: "og/lessons.png", src: "ls:1", data: "src/_data/lessons.js" },
   { out: "og/challenges.png", src: "ch:sp-15", data: "src/_data/challenges.js" },
+  /* The recipes (release 263): a cake everyone knows the shape of. */
+  { out: "og/recipes.png", src: "rc:31-quick-cake", data: "src/data/recipes" },
 ];
 
 /* The kinds whose items once had a card each, at og/<dir>/<id>.png, and

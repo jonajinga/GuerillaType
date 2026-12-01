@@ -5,6 +5,8 @@ import { issueGameTicket } from "../src/lb/games.js";
 import { seeded } from "../../../src/assets/js/games/ciphers-rules.js";
 import { firstLetter, lastLetter, replayChain, wordSet } from "../../../src/assets/js/puzzles/chain.js";
 import CHAIN_WORDS from "../../../src/data/quiz/chain-words.json";
+import LADDERS from "../../../src/data/quiz/ladders.json";
+import { LADDER_TOP, laddersOf, ladderOfDay, oneApart, replayLadder } from "../../../src/assets/js/puzzles/ladder.js";
 
 /* Word chain's board (release quizzes; plans/boards.md, "Quiz modes";
    src/lb/games.ts, board "chain"): the first letter drawn from the
@@ -126,5 +128,75 @@ describe("Word chain's board", () => {
     const res = await (await submit(h, { ticket: tk.ticket, log: pack(again), claimed: { score: 1, ms: again[again.length - 1]![0] } })).json<any>();
     expect(res.accepted).toBe(false);
     expect(res.flags).toContain("short");
+  });
+});
+
+/* Word ladder's board (release 263; puzzles/ladder.js, board "ladder"):
+   the day's ladder drawn again from the ticket's day, the keys typed
+   again into steps against the same words, the score LADDER_TOP less the
+   steps over the shortest, once a day an account, and Ciphers' Daily
+   never spent by it. */
+const LADDER_LIST = laddersOf(LADDERS);
+
+/* A ladder as a person types it: each word of `words`, its keys at a
+   hand's uneven gaps, Enter after each. */
+function playLadder(words: string[], seed = 5) {
+  const rand = seeded(seed);
+  const events: Ev[] = [];
+  let t = 900;
+  for (const w of words) {
+    t += 1100 + Math.floor(rand() * 800);
+    for (const ch of w) { t += 120 + Math.floor(rand() * 150); events.push([t, ch, "r"]); }
+    t += 220;
+    events.push([t, "\n", "-"]);
+  }
+  return { events, ms: t };
+}
+
+describe("Word ladder's board", () => {
+  it("accepts the day's ladder climbed in the fewest steps, scored by the Worker, on today's board", async () => {
+    const { u, h } = await signIn();
+    const tk = await issueGameTicket(env, u.id, "ladder", Date.now() - 10 * 60_000);
+    const L = ladderOfDay(LADDER_LIST, tk.day)!;
+    expect(L.shortest).toBeGreaterThanOrEqual(3);
+    const run = playLadder(L.path.slice(1));
+    const res = await (await submit(h, { ticket: tk.ticket, board: "ladder", log: pack(run.events), claimed: { score: LADDER_TOP, ms: run.ms } })).json<any>();
+    expect(res.accepted).toBe(true);
+    expect(res.computed.score).toBe(LADDER_TOP);
+    expect(res.windows.map((w: any) => w.window)).toEqual(["day", "all"]);
+    const b = await (await call("GET", "/lb/games/ladder", h)).json<any>();
+    expect(b.entries[0].score).toBe(LADDER_TOP);
+  });
+
+  it("counts a step over the shortest, and refuses a claim of fewer", async () => {
+    const { u, h } = await signIn();
+    const tk = await issueGameTicket(env, u.id, "ladder", Date.now() - 10 * 60_000);
+    const L = ladderOfDay(LADDER_LIST, tk.day)!;
+    /* Out to a word one letter from the start and back, then the ladder: two steps more. */
+    const aside = [...WORDS].find((w) => w.length === L.from.length && w !== L.path[1] && oneApart(w, L.from))!;
+    const run = playLadder([aside, L.from, ...L.path.slice(1)]);
+    expect(replayLadder({ ladder: L, events: run.events.map(([a, k]) => [a, k]), words: WORDS }).steps).toBe(L.shortest + 2);
+    const res = await (await submit(h, { ticket: tk.ticket, log: pack(run.events), claimed: { score: LADDER_TOP, ms: run.ms } })).json<any>();
+    expect(res.accepted).toBe(false);
+    expect(res.reason).toBe("mismatch");
+    expect(res.computed.score).toBe(LADDER_TOP - 2);
+  });
+
+  it("refuses a ladder not climbed to its end", async () => {
+    const { u, h } = await signIn();
+    const tk = await issueGameTicket(env, u.id, "ladder", Date.now() - 10 * 60_000);
+    const L = ladderOfDay(LADDER_LIST, tk.day)!;
+    const run = playLadder(L.path.slice(1, -1));
+    const res = await (await submit(h, { ticket: tk.ticket, log: pack(run.events), claimed: { score: LADDER_TOP, ms: run.ms } })).json<any>();
+    expect(res.accepted).toBe(false);
+    expect(res.flags).toContain("not_solved");
+  });
+
+  it("gives one ticket a day an account, and leaves Ciphers' Daily its own", async () => {
+    const { u } = await signIn();
+    await issueGameTicket(env, u.id, "ladder", Date.now());
+    await expect(issueGameTicket(env, u.id, "ladder", Date.now())).rejects.toMatchObject({ code: "played_today" });
+    const c = await issueGameTicket(env, u.id, "ciphers-daily", Date.now());
+    expect(typeof c.ticket).toBe("string");
   });
 });

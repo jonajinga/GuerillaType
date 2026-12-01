@@ -279,7 +279,7 @@ console.log("\n## E. The board, and the migration");
   chk(!post || (post.scoreText("chain", 14) === "14 words" && post.scoreText("chain", 1) === "1 word" && post.scoreText("catch-classic", 3) === "3 points"), "a chain's score reads in words");
   const data = (await import("../src/_data/gameBoards.js")).default;
   const row = data.find((g) => g.id === "chain");
-  chk(row && row.url === "/modes/word-chain/" && row.boards.length === 1 && row.boards[0].board === "chain" && row.boards[0].only && data[data.length - 1] === row, "on the game boards page and the hub, after the games, named Word chain");
+  chk(row && row.url === "/modes/word-chain/" && row.boards.length === 1 && row.boards[0].board === "chain" && row.boards[0].only && data[data.length - 2] === row && data[data.length - 1].id === "ladder", "on the game boards page and the hub, after the games, named Word chain, then Word ladder (release 263)");
   chk(/chain: "The server draws each chain's first letter again/.test(read("src/assets/js/pages/game-boards-page.js")), "the board page says what is checked (the leaderboards hub, which named it alone, is gone since release 202)");
   const games = read("workers/api/src/lb/games.ts");
   chk(/import CHAIN_WORDS from "\.\.\/\.\.\/\.\.\/\.\.\/src\/data\/quiz\/chain-words\.json"/.test(games) && /chainWords \?\?= wordSet\(CHAIN_WORDS\)/.test(games) && /get chainWords\(\)/.test(games), "the Worker imports the same word file the page fetches");
@@ -304,18 +304,20 @@ console.log("\n## F. The site's source");
   const groups = (await import("../src/_data/modeGroups.js")).default;
   const rowsOf = (id) => ((groups.find((g) => g.id === id) || {}).rows || []).map((r) => [r.id, r.name, r.href]);
   chk(JSON.stringify(rowsOf("quizzes")) === JSON.stringify([["capitals", "Capitals", "/practice/?mode=capitals"], ["elements", "Element symbols", "/practice/?mode=elements"]])
-    && JSON.stringify(rowsOf("games-of-words")) === JSON.stringify([["spelling", "Spelling bee", "/practice/?mode=spelling"], ["chain", "Word chain", "/practice/?mode=chain"]])
+    && JSON.stringify(rowsOf("games-of-words")) === JSON.stringify([["spelling", "Spelling bee", "/practice/?mode=spelling"], ["chain", "Word chain", "/practice/?mode=chain"], ["ladder", "Word ladder", "/practice/?mode=ladder"]])
     && /id="modes-\{\{ r\.id \}\}" href="\{\{ r\.href \}\}"/.test(modes), "/modes/ has a row for each, in Quizzes and Games of words, opening it in the typing test");
   chk(!/\b(leader)?boards?\b/i.test(modes.replace(/\{#[\s\S]*?#\}/g, "")) && !groups.some((g) => /\b(leader)?boards?\b/i.test(JSON.stringify(g))), "and names no board in either build");
   const pages = (await import("../src/_data/quizPages.js")).default;
-  chk(JSON.stringify(pages.map((p) => p.slug)) === '["capitals","elements","spelling-bee","word-chain"]' && pages.every((p) => p.countText && !DASH.test(p.countText + p.lede + p.description)), "four pages, their counts from the data, no dash");
+  /* Word ladder (release 263) is a quiz mode with no old page (quizForwards.js). */
+  const forwards = (await import("../src/_data/quizForwards.js")).default;
+  chk(JSON.stringify(pages.map((p) => p.slug)) === '["capitals","elements","spelling-bee","word-chain","word-ladder"]' && JSON.stringify(forwards.map((p) => p.slug)) === '["capitals","elements","spelling-bee","word-chain"]' && pages.every((p) => p.countText && !DASH.test(p.countText + p.lede + p.description)), "five modes, four of them with an old page, their counts from the data, no dash");
 
   /* The addresses (puzzles/quiz-modes.js): the mode, then only the
      choices that differ from its start; the old pages' addresses forward. */
   const QM = await import("../src/assets/js/puzzles/quiz-modes.js");
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   chk(same(QM.QUIZ_MODE_IDS, Object.keys(Q.QUIZZES)) && same(pages.map((p) => p.id), QM.QUIZ_MODE_IDS) && same(QM.QUIZ_LENGTHS, Q.LENGTHS.map((l) => l.id))
-    && same(QM.OLD_SLUGS, Object.fromEntries(pages.map((p) => [p.slug, p.id]))), "the modes, their lengths and their old slugs agree with the quizzes and the pages' data");
+    && same(QM.OLD_SLUGS, Object.fromEntries(forwards.map((p) => [p.slug, p.id]))), "the modes, their lengths and their old slugs agree with the quizzes and the pages' data");
   chk(["capitals", "elements", "spelling"].every((m) => QM.quizAddress(m, Q.QUIZZES[m].picks[0].id, "q10") === `/practice/?mode=${m}`) && QM.quizAddress("chain") === "/practice/?mode=chain" && QM.quizAddress("chain", "chain", "t60") === "/practice/?mode=chain",
     "each mode's start is its address alone, and Word chain has no length");
   chk(QM.quizAddress("capitals", "country", "t60") === "/practice/?mode=capitals&ask=country&length=t60" && QM.quizAddress("elements", "symbol") === "/practice/?mode=elements&ask=symbol" && QM.quizAddress("spelling", "harder", "q20") === "/practice/?mode=spelling&words=harder&length=q20" && QM.quizAddress("pi") === "/practice/",
@@ -330,7 +332,7 @@ console.log("\n## F. The site's source");
 
   /* /modes/<quiz>/ is a small noindex page that forwards (decision 15). */
   const tpl = read("src/modes-quiz.njk");
-  chk(/permalink: "\/modes\/\{\{ qz\.slug \}\}\/"/.test(tpl) && /^noindex: true$/m.test(tpl) && /pagination:\n\s+data: quizPages/.test(tpl) && !/pageSlug/.test(tpl), "one small template, a page for each slug, kept out of the sitemap and the index");
+  chk(/permalink: "\/modes\/\{\{ qz\.slug \}\}\/"/.test(tpl) && /^noindex: true$/m.test(tpl) && /pagination:\n\s+data: quizForwards/.test(tpl) && !/pageSlug/.test(tpl), "one small template, a page for each slug, kept out of the sitemap and the index");
   chk(/item\.data\.noindex/.test(read("src/sitemap.njk")), "the sitemap leaves out a noindex page");
   chk(/<a id="quiz-forward-link" href="\/practice\/\?mode=\{\{ qz\.id \}\}">/.test(tpl) && /location\.replace\(u\)/.test(tpl) && /qz\.picks \| dump/.test(tpl) && /qz\.lengths \| dump/.test(tpl) && /q\.get\("pick"\)/.test(tpl) && /q\.get\("length"\)/.test(tpl) && /"words" if qz\.id == "spelling"/.test(tpl),
     "it sends the browser to /practice/?mode=<id> keeping pick and length, and holds a plain link for when scripts are off");
@@ -350,7 +352,7 @@ console.log("\n## F. The site's source");
   chk(/<div class="tt-quiz__ask" id="tt-quiz-ask" aria-hidden="true">/.test(prompt) && /id="tt-quiz-said" aria-live="polite"/.test(prompt) && /aria-describedby="tt-quiz-said tt-quiz-status"/.test(prompt) && /id="tt-quiz-status" role="status"/.test(prompt) && /id="tt-quiz-area" aria-hidden="true"/.test(prompt),
     "a screen reader: the prompt said once, politely, in words, the box described by it, and a status line; the drawn prompt and area are hidden from it");
   chk(/id="tt-quiz-input"/.test(prompt) && /id="tt-quiz-again"[^>]*\shidden>/.test(prompt) && /id="tt-quiz-pass"/.test(prompt) && /id="tt-quiz-end"/.test(prompt) && ["tt-quiz-n1", "tt-quiz-u1", "tt-quiz-n2", "tt-quiz-u2", "tt-quiz-time"].every((id) => prompt.includes(`id="${id}"`)), "the answer box, Say it again (off until a quiz speaks), Pass, End the run, and the live numbers");
-  chk(/data-quiz",m\)/.test(prompt) && /\(capitals\|elements\|spelling\|chain\)/.test(prompt) && /data-puzzle-hide/.test(prompt) && /id="tt-puzzle"/.test(prompt) && /puzzleModes\.hiding/.test(prompt), "html[data-quiz] is set from the address before the first paint, beside the riddle's, Morse code's and math's prompt");
+  chk(/data-quiz",m\)/.test(prompt) && /\(capitals\|elements\|spelling\|chain\|ladder\)/.test(prompt) && /data-puzzle-hide/.test(prompt) && /id="tt-puzzle"/.test(prompt) && /puzzleModes\.hiding/.test(prompt), "html[data-quiz] is set from the address before the first paint, beside the riddle's, Morse code's and math's prompt");
   const ids = [...shell.matchAll(/\sid="([\w-]+)"/g)].map((m) => m[1]);
   chk(ids.length === new Set(ids).size && !/id="quiz-/.test(prompt), "no id twice in the shell, and none of the old page's quiz- ids", ids.filter((x, i) => ids.indexOf(x) !== i).join(" "));
   chk(!DASH.test(prompt.replace(/\{#[\s\S]*?#\}/g, "")), "no dash in the prompt part's words");
@@ -359,7 +361,7 @@ console.log("\n## F. The site's source");
   const bar = read("src/_includes/partials/practice/shell/test-bar.njk");
   chk(/for qz in quizPages/.test(bar) && /data-for="quiz" data-quiz="\{\{ qz\.id \}\}" hidden/.test(bar) && /data-group="quiz-pick"/.test(bar) && /data-quiz-pick="\{\{ p\.id \}\}"/.test(bar) && /\{% if qz\.picks\.length %\}/.test(bar), "the bar: a group of picks for each quiz that asks, Word chain none");
   chk(/id="tt-quiz-lengths" hidden/.test(bar) && /data-group="quiz-length"/.test(bar) && /data-quiz-length="\{\{ l\.id \}\}"/.test(bar) && /role="radiogroup"/.test(bar) && /aria-label="\{\{ l\.label \}\}"/.test(bar), "and one group of lengths, as radios, each named in words");
-  chk(/data-quiz-pick|data-quiz-length/.test(shell) && /mode === "spelling" \? "words" : "ask"/.test(shell) && /\^\(capitals\|elements\|spelling\|chain\)\$/.test(shell), "the first paint marks the bar's choices from the address, so the bar does not jump");
+  chk(/data-quiz-pick|data-quiz-length/.test(shell) && /mode === "spelling" \? "words" : mode === "ladder" \? "ladder" : "ask"/.test(shell) && /\^\(capitals\|elements\|spelling\|chain\|ladder\)\$/.test(shell), "the first paint marks the bar's choices from the address, so the bar does not jump");
 
   /* The run itself (pages/quiz-mode.js; practice-boot.js hands it the area). */
   const qm = read("src/assets/js/pages/quiz-mode.js");
@@ -380,7 +382,7 @@ console.log("\n## F. The site's source");
   const quizPart = guide.slice(guide.indexOf('<h3 id="capitals-mode">'));
   chk(["capitals-mode", "elements-mode", "spelling-bee-mode", "word-chain-mode"].every((id) => guide.includes(`<h3 id="${id}">`)) && !DASH.test(quizPart), "the guide has a section for each, without a dash");
   chk(/\{% if site\.accounts\.enabled %\} Signed in, a chain goes on the \[Word chain board\]/.test(quizPart) && !/board/i.test(quizPart.replace(/\{% if site\.accounts\.enabled %\}[\s\S]*?\{% endif %\}/g, "")), "the guide names the board only with accounts");
-  chk(/\*\*Word chain\.\*\*/.test(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md")) && /a run of Word chain, asks the account service/.test(read("src/privacy.md")), "Game boards says how a chain is checked, and the privacy page that it posts as a round does");
+  chk(/\*\*Word chain\.\*\*/.test(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md")) && /a run of Word chain, or a climb of today's Word ladder asks the account service/.test(read("src/privacy.md")), "Game boards says how a chain is checked, and the privacy page that it posts as a round does");
   const labels = (await import("../src/_data/changeLabels.js")).default.labels.map((l) => l.id);
   for (const [n, date, board] of [[177, "2026-11-24", true], [183, "2026-11-28", false]]) {
     const entry = read(`src/changelog/release-${n}.md`);

@@ -1,0 +1,201 @@
+{
+ "about": "The recipes of The Boston Cooking-School Cook Book, a test each, in the book's chapters. Made by scripts/import-recipes.mjs from src/content/recipes/; do not edit by hand.",
+ "source": {
+  "title": "The Boston Cooking-School Cook Book",
+  "by": "Fannie Merritt Farmer",
+  "first": 1896,
+  "printed": "revised edition, Little, Brown, and Company, Boston, 1910",
+  "rights": "Printed in 1910, so in the public domain in the United States.",
+  "host": "Project Gutenberg",
+  "url": "https://www.gutenberg.org/ebooks/65061"
+ },
+ "count": 810,
+ "chapters": [
+  {
+   "n": 3,
+   "roman": "III",
+   "title": "Beverages",
+   "count": 24
+  },
+  {
+   "n": 4,
+   "roman": "IV",
+   "title": "Bread and Bread Making",
+   "count": 29
+  },
+  {
+   "n": 5,
+   "roman": "V",
+   "title": "Biscuits, Breakfast Cakes, and Shortcakes",
+   "count": 53
+  },
+  {
+   "n": 6,
+   "roman": "VI",
+   "title": "Cereals",
+   "count": 12
+  },
+  {
+   "n": 7,
+   "roman": "VII",
+   "title": "Eggs",
+   "count": 21
+  },
+  {
+   "n": 8,
+   "roman": "VIII",
+   "title": "Soups",
+   "count": 45
+  },
+  {
+   "n": 9,
+   "roman": "IX",
+   "title": "Soups Without Stock",
+   "count": 28
+  },
+  {
+   "n": 10,
+   "roman": "X",
+   "title": "Soup Garnishings and Force-Meats",
+   "count": 9
+  },
+  {
+   "n": 11,
+   "roman": "XI",
+   "title": "Fish",
+   "count": 26
+  },
+  {
+   "n": 12,
+   "roman": "XII",
+   "title": "Beef",
+   "count": 5
+  },
+  {
+   "n": 13,
+   "roman": "XIII",
+   "title": "Lamb and Mutton",
+   "count": 1
+  },
+  {
+   "n": 14,
+   "roman": "XIV",
+   "title": "Veal",
+   "count": 2
+  },
+  {
+   "n": 17,
+   "roman": "XVII",
+   "title": "Poultry and Game",
+   "count": 17
+  },
+  {
+   "n": 18,
+   "roman": "XVIII",
+   "title": "Fish and Meat Sauces",
+   "count": 41
+  },
+  {
+   "n": 19,
+   "roman": "XIX",
+   "title": "Vegetables",
+   "count": 6
+  },
+  {
+   "n": 20,
+   "roman": "XX",
+   "title": "Potatoes",
+   "count": 4
+  },
+  {
+   "n": 21,
+   "roman": "XXI",
+   "title": "Salads and Salad Dressings",
+   "count": 15
+  },
+  {
+   "n": 22,
+   "roman": "XXII",
+   "title": "Entrées",
+   "count": 60
+  },
+  {
+   "n": 23,
+   "roman": "XXIII",
+   "title": "Hot Puddings",
+   "count": 41
+  },
+  {
+   "n": 24,
+   "roman": "XXIV",
+   "title": "Pudding Sauces",
+   "count": 19
+  },
+  {
+   "n": 25,
+   "roman": "XXV",
+   "title": "Cold Desserts",
+   "count": 45
+  },
+  {
+   "n": 26,
+   "roman": "XXVI",
+   "title": "Ices, Ice Creams, and Other Frozen Desserts",
+   "count": 82
+  },
+  {
+   "n": 27,
+   "roman": "XXVII",
+   "title": "Pastry",
+   "count": 7
+  },
+  {
+   "n": 28,
+   "roman": "XXVIII",
+   "title": "Pies",
+   "count": 17
+  },
+  {
+   "n": 29,
+   "roman": "XXIX",
+   "title": "Pastry Desserts",
+   "count": 8
+  },
+  {
+   "n": 30,
+   "roman": "XXX",
+   "title": "Gingerbreads, Cookies, and Wafers",
+   "count": 44
+  },
+  {
+   "n": 31,
+   "roman": "XXXI",
+   "title": "Cake",
+   "count": 62
+  },
+  {
+   "n": 32,
+   "roman": "XXXII",
+   "title": "Cake Fillings and Frostings",
+   "count": 27
+  },
+  {
+   "n": 33,
+   "roman": "XXXIII",
+   "title": "Fancy Cakes and Confections",
+   "count": 29
+  },
+  {
+   "n": 35,
+   "roman": "XXXV",
+   "title": "Recipes for the Chafing-Dish",
+   "count": 20
+  },
+  {
+   "n": 36,
+   "roman": "XXXVI",
+   "title": "Fruits: Fresh, Preserved, and Canned",
+   "count": 11
+  }
+ ]
+}

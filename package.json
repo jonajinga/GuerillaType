@@ -135,6 +135,8 @@
     "trading-post": "node scripts/check-trading-post.mjs",
     "camps": "node scripts/check-camps.mjs",
     "quizzes": "node scripts/check-quizzes.mjs",
+    "ladders": "node scripts/check-ladders.mjs",
+    "recipes": "node scripts/check-recipes.mjs",
     "sequences": "node scripts/check-sequences.mjs",
     "digits": "node scripts/build-digits.mjs",
     "site-book": "node scripts/check-site-book.mjs",

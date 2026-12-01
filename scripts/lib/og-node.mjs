@@ -84,7 +84,7 @@ export async function loadData(name) {
       try { value = JSON.parse(await readFile(join(DATA_DIR, "stories", `${slug}.json`), "utf8")); }
       catch { value = JSON.parse(await readFile(join(DATA_DIR, "speeches", `${slug}.json`), "utf8")); }
     }
-  } else if (/^(?:songs|rhymes|twisters|self-talk|facts)\/\d{1,2}$/.test(name)) {
+  } else if (/^(?:songs|rhymes|twisters|self-talk|facts|recipes)\/\d{1,2}$/.test(name)) {
     value = JSON.parse(await readFile(join(DATA_DIR, `${name}.json`), "utf8"));
   } else if (name === "lessons" || name === "challenges" || name === "drills") {
     const mod = await import(new URL(`../../src/_data/${name}.js`, import.meta.url).href);

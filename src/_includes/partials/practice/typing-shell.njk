@@ -246,9 +246,10 @@
           setLabel(two ? name + " · " + two[on ? 1 : 0] : name, name);
           return;
         }
-        /* A quiz or Word chain (release 183; puzzles/quiz-modes.js): its
-           name, its own choices and its length, as syncQuizBar draws them. */
-        if (fromUrl && /^(capitals|elements|spelling|chain)$/.test(mode)) {
+        /* A quiz, Word chain or Word ladder (release 183, 263; puzzles/
+           quiz-modes.js): its name, its own choices and its length, as
+           syncQuizBar draws them. */
+        if (fromUrl && /^(capitals|elements|spelling|chain|ladder)$/.test(mode)) {
           bar.setAttribute("data-plain", "true");
           mb.setAttribute("data-mode", "quiz");
           var qrow = d.querySelector('#tt-mode-panel [data-mode-row="' + mode + '"]'), qnm = d.getElementById("tt-mode-pick-name");
@@ -257,17 +258,18 @@
           var cl = mb.querySelectorAll(".mode-bar__cluster[data-quiz]");
           for (var c = 0; c < cl.length; c++) cl[c].hidden = cl[c].getAttribute("data-quiz") !== mode;
           var ql = d.getElementById("tt-quiz-lengths"), len = q.get("length") || "q10";
-          if (ql) ql.hidden = mode === "chain";
+          var nolen = mode === "chain" || mode === "ladder";
+          if (ql) ql.hidden = nolen;
           var mark = function (sel, attr, val) {
             var os = mb.querySelectorAll(sel), hit = false;
             for (var k = 0; k < os.length; k++) if (os[k].getAttribute(attr) === val) hit = true;
             for (var k2 = 0; k2 < os.length; k2++) { var on = hit ? os[k2].getAttribute(attr) === val : k2 === 0; os[k2].setAttribute("aria-checked", on ? "true" : "false"); os[k2].tabIndex = on ? 0 : -1; }
             return hit;
           };
-          mark('[data-quiz="' + mode + '"] [data-quiz-pick]', "data-quiz-pick", q.get(mode === "spelling" ? "words" : "ask") || "");
+          mark('[data-quiz="' + mode + '"] [data-quiz-pick]', "data-quiz-pick", q.get(mode === "spelling" ? "words" : mode === "ladder" ? "ladder" : "ask") || "");
           if (!mark("[data-quiz-length]", "data-quiz-length", len)) len = "q10";
           var ls = { q10: "10", q20: "20", t60: "1 min", t120: "2 min" }[len];
-          setLabel(mode === "chain" ? qname : qname + " · " + ls, qname);
+          setLabel(nolen ? qname : qname + " · " + ls, qname);
           return;
         }
         /* Mental math, Morse code and the other puzzle modes (release
@@ -275,7 +277,7 @@
            with choices their buttons, as syncPuzzleBar draws them (the
            last choices kept in the profile are read once the script is
            here, and press their buttons then). */
-        if (fromUrl && /^(proverb|riddle|numbers|morse|blank|math|numpad)$/.test(mode)) {
+        if (fromUrl && /^(proverb|riddle|numbers|morse|blank|math|numpad|recipe)$/.test(mode)) {
           bar.setAttribute("data-plain", "true");
           mb.setAttribute("data-mode", "puzzle");
           /* Mental math's answers sit in a short column under the

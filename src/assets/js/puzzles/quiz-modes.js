@@ -10,22 +10,29 @@
      /practice/?mode=spelling&words=harder       harder words
      /practice/?mode=capitals&length=t60         one minute
      /practice/?mode=chain                       Word chain
+     /practice/?mode=ladder                      Word ladder, today's
+     /practice/?mode=ladder&ladder=any           Word ladder, any one
 
    The choices' ids are puzzles/quizzes.js's (picks, LENGTHS), so every
    best keeps its key (quizBestKey). This module imports nothing, so the
    practice page can know these modes without loading a quiz. */
 
-export const QUIZ_MODE_IDS = Object.freeze(["capitals", "elements", "spelling", "chain"]);
+export const QUIZ_MODE_IDS = Object.freeze(["capitals", "elements", "spelling", "chain", "ladder"]);
 export const isQuizMode = (mode) => typeof mode === "string" && QUIZ_MODE_IDS.includes(mode);
 
 /* Each quiz's choice: the address's name for it, its values (the first
-   is the start), and the lengths (Word chain has none). */
+   is the start), and the lengths (Word chain and Word ladder have none). */
 const PICKS = Object.freeze({
   capitals: { param: "ask", values: ["capital", "country"] },
   elements: { param: "ask", values: ["name", "symbol"] },
   spelling: { param: "words", values: ["common", "harder", "hardest"] },
   chain: { param: "", values: ["chain"] },
+  /* Word ladder (release 263): today's ladder, or any one. */
+  ladder: { param: "ladder", values: ["daily", "any"] },
 });
+/* The modes with no length: a run of them ends when it ends. */
+export const NO_LENGTH = Object.freeze(["chain", "ladder"]);
+export const hasLength = (mode) => isQuizMode(mode) && !NO_LENGTH.includes(mode);
 export const QUIZ_LENGTHS = Object.freeze(["q10", "q20", "t60", "t120"]);
 export const pickParam = (quiz) => (PICKS[quiz] ? PICKS[quiz].param : "");
 
@@ -37,7 +44,7 @@ export function quizChoicesFromParams(params) {
   const want = p.param ? params.get(p.param) : "";
   const pick = p.values.includes(want) ? want : p.values[0];
   const len = params.get("length");
-  const length = mode === "chain" ? "" : QUIZ_LENGTHS.includes(len) ? len : QUIZ_LENGTHS[0];
+  const length = !hasLength(mode) ? "" : QUIZ_LENGTHS.includes(len) ? len : QUIZ_LENGTHS[0];
   return { mode, pick, length };
 }
 
@@ -48,7 +55,7 @@ export function quizAddress(mode, pick = "", length = "") {
   const q = new URLSearchParams();
   q.set("mode", mode);
   if (p.param && p.values.includes(pick) && pick !== p.values[0]) q.set(p.param, pick);
-  if (mode !== "chain" && QUIZ_LENGTHS.includes(length) && length !== QUIZ_LENGTHS[0]) q.set("length", length);
+  if (hasLength(mode) && QUIZ_LENGTHS.includes(length) && length !== QUIZ_LENGTHS[0]) q.set("length", length);
   return `/practice/?${q}`;
 }
 
@@ -61,4 +68,4 @@ export function forwardOf(slug, params) {
   return quizAddress(mode, params.get("pick") || "", params.get("length") || "");
 }
 
-export default { QUIZ_MODE_IDS, isQuizMode, quizChoicesFromParams, quizAddress, forwardOf };
+export default { QUIZ_MODE_IDS, isQuizMode, hasLength, quizChoicesFromParams, quizAddress, forwardOf };

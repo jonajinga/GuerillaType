@@ -46,7 +46,8 @@ const PLAIN = new Map([
 /* A lesson is one too (release 247): the course's prose, poems and
    reading passages keep their authors' letters (Ántonia, Château d'If),
    and no lesson is about typing an accent. */
-export const LIBRARY_MODES = new Set(["book", "quote", "dialogue", "dictionary", "poem", "parable", "idiom", "proverb", "blank", "lesson"]);
+/* A recipe too (release 263): an old cookbook's words (purée, entrée). */
+export const LIBRARY_MODES = new Set(["book", "quote", "dialogue", "dictionary", "poem", "parable", "idiom", "proverb", "blank", "lesson", "recipe"]);
 
 export const isDash = (ch) => typeof ch === "string" && ch.length === 1 && DASHES.includes(ch);
 

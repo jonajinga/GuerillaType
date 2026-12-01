@@ -38,7 +38,7 @@
 
 const PRACTICE = /^\/(custom|endurance|dictation|modes)\//;
 const LEARN = /^\/(lessons|drills|challenges)\//;
-const LIBRARY = /^\/(today|shelves|site-book|totals|library|stories|speeches|plays|collections|songs|rhymes|tongue-twisters|self-talk|facts|quotes|poetry|idioms|parables|proverbs|riddles|wikipedia|wordlists|first-lines|last-lines|authors)\//;
+const LIBRARY = /^\/(today|shelves|site-book|totals|library|stories|speeches|plays|collections|songs|rhymes|tongue-twisters|self-talk|facts|quotes|poetry|idioms|parables|proverbs|riddles|recipes|wikipedia|wordlists|first-lines|last-lines|authors)\//;
 const YOU = /^\/(stats|settings|highlights|camps|camp-boss|camp-league|groups|group-boss|teams|classes|families)\//;
 const PLAY = /^\/games\/|^\/you\/missions\/$/;
 const COMPETE = /^\/(leaderboards|ranked|rating|most-improved|leagues|weekly-hour|d)\/|^\/you\/rival\/$/;

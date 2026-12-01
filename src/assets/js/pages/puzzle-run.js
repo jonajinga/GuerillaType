@@ -28,7 +28,7 @@
            in columns, and Enter ends each. Its card gives keystrokes per
            hour beside the speed, and its best is the most KPH. */
 
-import { KINDS, kindOf, isPuzzleMode, bestKey, pickOne, PUZZLE_ID, proverbRound, riddleRound } from "../puzzles/kinds.js";
+import { KINDS, kindOf, isPuzzleMode, bestKey, pickOne, PUZZLE_ID, proverbRound, riddleRound, recipeRound, recipeChapter } from "../puzzles/kinds.js";
 import { getActive, updateActive } from "../profiles.js";
 import { numbersRound, NUMBER_CHOICES, seeded } from "../puzzles/numbers.js";
 import { blankSaid } from "../puzzles/blank.js";
@@ -64,6 +64,25 @@ const ROUNDS = {
     const item = (pinned && list.find((x) => x.id === pinned)) || pickOne(list, last);
     const src = item && ((all && all.sources) || []).find((x) => x.id === item.source);
     return riddleRound(item, src || null);
+  },
+  /* A recipe (release 263): the one ?pz= names, from its chapter's file;
+     else one at random from the chapter ?chapter= names, or from the
+     whole book, each chapter drawn as often as it has recipes. */
+  async recipe({ pinned, last, params }) {
+    const index = await load(KINDS.recipe.data);
+    const chapters = (index && index.chapters) || [];
+    if (!chapters.length) return null;
+    const want = Number(params.get("chapter"));
+    let ch = chapters.find((c) => c.n === recipeChapter(pinned)) || chapters.find((c) => c.n === want);
+    if (!ch) {
+      let k = Math.random() * chapters.reduce((n, c) => n + c.count, 0);
+      ch = chapters.find((c) => (k -= c.count) < 0) || chapters[chapters.length - 1];
+    }
+    const file = await load(`${KINDS.recipe.dir}${ch.n}.json`);
+    const list = (file && file.recipes) || [];
+    const item = (pinned && list.find((x) => x.id === pinned)) || pickOne(list, last);
+    const src = index.source || null;
+    return recipeRound(item, ch, src ? { title: src.title, by: src.by, printed: src.printed, url: src.url, host: src.host, rights: src.rights } : null);
   },
   /* Five numbers, years or dates, drawn from a seed: ?pz=<seed> draws
      the same five again. */
@@ -563,10 +582,11 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
         const p = getActive() || {};
         prevBest = (p.puzzleBests || {})[key] || null;
       }
-      /* A proverb or a riddle typed to its end at 80% accuracy or better
-         is marked typed on its list (release 215; /proverbs/, /riddles/),
-         as a poem or an idiom is (profile.corpusProgress). */
-      if (done && !result.suspect && Number(result.accuracy) >= 80 && (kind.id === "proverb" || kind.id === "riddle") && round.id) {
+      /* A proverb, a riddle or a recipe typed to its end at 80% accuracy
+         or better is marked typed on its list (release 215; /proverbs/,
+         /riddles/; /recipes/ since release 263), as a poem or an idiom is
+         (profile.corpusProgress). */
+      if (done && !result.suspect && Number(result.accuracy) >= 80 && (kind.id === "proverb" || kind.id === "riddle" || kind.id === "recipe") && round.id) {
         updateActive((p) => {
           p.corpusProgress = p.corpusProgress || {};
           const bucket = p.corpusProgress[kind.id] = p.corpusProgress[kind.id] || {};
