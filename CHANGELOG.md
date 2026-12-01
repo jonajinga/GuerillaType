@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 273: Quotes found with Wikiquote, to full advantage (2026-12-01)
+
+The owner, December 1, 2026: "take all of your recommendations for using wikiquote to full advantage". Wikiquote (CC BY-SA) is a finding aid only, read from a downloaded dump of English Wikiquote (November 1, 2026), never the live site; every quote takes its words from a public-domain text (notes/quotes.md, steps 5 and 8; notes/quotes-wikiquote.md).
+
+- A, the library's own works: every library author's lines (the author's page and the pages of the author's works) looked for in the site's own texts by that author with scripts/find-wikiquote-quotes.mjs and scripts/lib/line-match.mjs; 6,123 candidates read, 1,634 kept from 196 authors and 395 works (books, stories, plays, poems and speeches). This is the second pass batch 1 recommended, over batches 1 and 2 and the older books.
+- B, authors the library does not hold: English-writing authors' lines from works of 1930 or earlier, looked for in up to four Project Gutenberg transcriptions each (gutenberg.pglaf.org, 3 seconds apart, cached in .cache/gutenberg/); 413 ebooks fetched, 350 read for 140 authors, 1,513 candidates read, 578 kept from 81 authors and 122 ebooks, each naming its ebook as its printing. 633 authors with 1,380 ebooks remain for a later release; authors who wrote in another language wait for known translators and years.
+- Every verdict is in notes/quotes-wikiquote.md (dropped lines by place and opening words, so the note does not reproduce Wikiquote's selection); scripts/lib/quotes-wikiquote.json is the kept list; scripts/add-wikiquote-quotes.mjs writes it in, each source marked found: { in: "wikiquote" }.
+- *Right Ho, Jeeves* is dated 1922 in the library but was published in 1934: the finder now gives it nothing (MISDATED).
+- License page: the Wikiquote sentence counts both kinds, computed (src/_data/quoteFacets.js, read and wikiquote); the Gutenberg-confirmed quotes count with the other early printings. engine/quote-authors.js rebuilt.
+- Gates: check-quotes gains the Wikiquote set (where each is from, 10 to 60 words, nothing after 1930, no near duplicates, the kept list and the review note are the record).
+
 ## Release 271: Quotes from the library, batch 2 (2026-12-01)
 
 The owner, November 29, 2026: "be exhaustive and do not limit number of quotes from each book" (notes/quotes.md, Exhaustive). Batch 2 is the rest of the rule's 491 books.

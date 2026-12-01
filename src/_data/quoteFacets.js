@@ -19,8 +19,13 @@ export default {
     bartlett: quotes.filter((q) => q.found && q.found.in === "bartlett").length,
     /* Found by reading the site's texts with a list of an author's
        known lines as a guide: not a passage (a "very long" quote, picked
-       by its own rule) and not one the finder proposed (batch). */
-    read: quotes.filter((q) => q.from === "library" && !q.found && !q.batch && !/^p-/.test(q.id)).length,
+       by its own rule) and not one the finder proposed (batch). Since
+       release 273 such a quote records the guide, found: { in:
+       "wikiquote" }; the earlier ones record none. */
+    read: quotes.filter((q) => q.from === "library" && (!q.found || q.found.in === "wikiquote") && !q.batch && !/^p-/.test(q.id)).length,
+    /* Found with the same lists in the early printings of authors the
+       site does not hold (release 273), and typed from those printings. */
+    wikiquote: quotes.filter((q) => q.from === "dictionary" && q.found && q.found.in === "wikiquote").length,
     combed: quotes.filter((q) => q.from === "library" && q.batch).length,
     passages: quotes.filter((q) => /^p-/.test(q.id)).length,
   },
