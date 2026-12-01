@@ -41,8 +41,9 @@
         sets no personal best, because its text came from a link.
      M. What each mistake cost (release 282): both mistakes marked where
         they began, each a button whose name says its cost, said again
-        under the strip when focused, and listed behind a press; a line
-        goes to its wrong key.
+        under the strip when focused, and listed behind its own button,
+        which Space opens as any button; Space elsewhere in the player
+        still plays and pauses; a line goes to its wrong key.
      L. A timed run that reached ten words replays those ten and no
         word past them, before and after Play, on the results card and on
         /r/ (where the words at rest are hidden for the replay), and
@@ -433,7 +434,8 @@ chk(endState.shownChars === endState.fullChars && endState.fullChars === Array.f
       mistakes: st.mistakes,
       marks: marks.map((b) => ({ label: b.getAttribute("aria-label") || "", tag: b.tagName, w: b.getBoundingClientRect().width, fixed: b.getAttribute("data-fixed") })),
       lines: lines.map((b) => b.textContent.trim()),
-      summary: (document.querySelector("#tt-replay-root [data-replay-mistakes] summary") || {}).textContent || "",
+      summary: (document.querySelector("#tt-replay-root [data-replay-list]") || {}).textContent || "",
+      listHidden: !!(document.getElementById("tt-replay-mistakes") || {}).hidden,
       said,
     };
   });
@@ -444,8 +446,23 @@ chk(endState.shownChars === endState.fullChars && endState.fullChars === Array.f
   chk(/fixed in \d+\.\d\d seconds\.$/.test(m.marks[0].label.replace(/ Go to it\.$/, "")) && /left in\.$/.test(m.marks[1].label.replace(/ Go to it\.$/, "")),
     "M. fixed in so long, or left in", m.marks.map((x) => x.label).join(" | "));
   chk(/\d+\.\d\d seconds lost/.test(m.said), "M. a mark focused says its cost under the strip", m.said);
-  chk(m.lines.length === 2 && m.summary === "2 mistakes, and what each cost", "M. and the same two are a list behind a press", JSON.stringify([m.summary, m.lines]));
-  await pageB.click("#tt-replay-root [data-replay-mistakes] summary");
+  chk(m.lines.length === 2 && m.summary === "2 mistakes, and what each cost" && m.listHidden, "M. and the same two are a list behind a press", JSON.stringify([m.summary, m.listHidden, m.lines]));
+  /* Space still plays and pauses (the coordinator, December 1, 2026):
+     the list does not take it. On the slider, Space plays, then
+     pauses; on the list's own button, Space opens the list, as any
+     button, and plays nothing. */
+  await pageB.evaluate(() => { window.__ttReplay.pause(); window.__ttReplay.seek(0); });
+  await pageB.focus("#tt-replay-root [data-replay-scrub]");
+  await pageB.keyboard.press(" ");
+  const spacePlays = await pageB.evaluate(() => window.__ttReplay.state().playing);
+  await pageB.keyboard.press(" ");
+  const spacePauses = await pageB.evaluate(() => window.__ttReplay.state().playing);
+  chk(spacePlays === true && spacePauses === false, "M. Space in the player still plays, and pauses", JSON.stringify({ spacePlays, spacePauses }));
+  await pageB.evaluate(() => window.__ttReplay.seek(0));
+  await pageB.focus("#tt-replay-root [data-replay-list]");
+  await pageB.keyboard.press(" ");
+  const opened = await pageB.evaluate(() => ({ hidden: document.getElementById("tt-replay-mistakes").hidden, expanded: document.querySelector("#tt-replay-root [data-replay-list]").getAttribute("aria-expanded"), playing: window.__ttReplay.state().playing }));
+  chk(opened.hidden === false && opened.expanded === "true" && opened.playing === false, "M. Space on the list's own button opens the list and plays nothing", JSON.stringify(opened));
   await pageB.click("#tt-replay-root [data-replay-goto=\"1\"]");
   const at = await pageB.evaluate(() => window.__ttReplay.state());
   chk(at.index === LEAVE_AT + 3 && at.playing === false && at.incorrect === 1,

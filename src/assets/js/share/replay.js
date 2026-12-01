@@ -123,7 +123,7 @@ const CSS = `
 .replay__mark[data-fixed="true"]::before{opacity:.55}
 .replay__note{margin:var(--space-2) 0 0;min-height:1.5em;font-size:var(--fs-200);color:var(--fg-2);overflow-wrap:anywhere}
 .replay__mistakes{margin:var(--space-2) 0 0;font-size:var(--fs-200)}
-.replay__mistakes summary{cursor:pointer;min-height:2.5rem;display:flex;align-items:center}
+.replay__list-toggle{min-height:2.5rem;padding:.3rem 0;font:inherit;color:var(--fg-1);background:transparent;border:0;cursor:pointer;text-align:start;overflow-wrap:anywhere}
 .replay__mistakes ol{margin:var(--space-2) 0 0;padding-left:1.25rem}
 .replay__goto{display:block;width:100%;min-height:2.5rem;padding:.3rem 0;text-align:start;font:inherit;color:var(--fg-1);background:transparent;border:0;cursor:pointer;overflow-wrap:anywhere}
 .replay__goto:hover{color:var(--accent)}
@@ -628,7 +628,7 @@ export class ReplayPlayer {
     const n = list.length;
     return `<div class="replay__marks" data-replay-marks role="group" aria-label="Where each mistake began">${marks}</div>
       <p class="replay__note" data-replay-note aria-hidden="true"></p>
-      <details class="replay__mistakes" data-replay-mistakes><summary>${n.toLocaleString("en-US")} ${n === 1 ? "mistake" : "mistakes"}, and what each cost</summary><ol>${lines}</ol></details>`;
+      <div class="replay__mistakes" data-replay-mistakes><button type="button" class="replay__list-toggle" data-replay-list aria-expanded="false" aria-controls="tt-replay-mistakes">${n.toLocaleString("en-US")} ${n === 1 ? "mistake" : "mistakes"}, and what each cost</button><ol id="tt-replay-mistakes" hidden>${lines}</ol></div>`;
   }
 
   _bindMistakes(wrap) {
@@ -650,6 +650,15 @@ export class ReplayPlayer {
       b.addEventListener("blur", hush);
       b.addEventListener("click", () => go(Number(b.getAttribute("data-replay-mark"))));
     }
+    /* The list opens with its own button, as any button does: Space
+       anywhere else in the player still plays and pauses. */
+    const toggle = wrap.querySelector("[data-replay-list]");
+    const ol = toggle && wrap.querySelector(`#${toggle.getAttribute("aria-controls")}`);
+    if (toggle && ol) toggle.addEventListener("click", () => {
+      const open = toggle.getAttribute("aria-expanded") !== "true";
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      ol.hidden = !open;
+    });
     for (const b of wrap.querySelectorAll("[data-replay-goto]")) {
       b.addEventListener("click", () => go(Number(b.getAttribute("data-replay-goto"))));
     }
@@ -659,9 +668,7 @@ export class ReplayPlayer {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target;
     const onRange = t && t.tagName === "INPUT" && t.type === "range";
-    /* A details' summary (the list of mistakes) opens on Space as a
-       button does. */
-    const onButton = t && (t.tagName === "BUTTON" || t.tagName === "SUMMARY");
+    const onButton = t && t.tagName === "BUTTON";
     switch (e.key) {
       case " ":
       case "Spacebar":
