@@ -1,6 +1,6 @@
 # GuerillaType
 
-A free typing tutor at guerillatype.com. It is an Eleventy 3 static site: pages and data in `src/`, plain ES modules in `src/assets/js/`, output in `_site/`. Cloudflare Pages builds and deploys `main` on every push. Optional accounts live in `workers/api/` (a Cloudflare Worker) and `functions/` (Pages functions), and stay switched off until the owner launches them (TODO.md, section 5).
+A free typing tutor at guerillatype.com. It is an Eleventy 3 static site: pages and data in `src/`, plain ES modules in `src/assets/js/`, output in `_site/`. Cloudflare Pages builds and deploys `main` on every push. Optional accounts live in `workers/api/` (a Cloudflare Worker) and `functions/` (Pages functions), and have been on since the owner switched them on, November 9, 2026 (TODO.md, section 5a); the site is built with `GT_ACCOUNTS=1`.
 
 ## Where the work stands
 
