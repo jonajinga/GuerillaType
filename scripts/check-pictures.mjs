@@ -328,6 +328,7 @@ console.log("\nT. The tabs (release 259)");
   chk(njk.indexOf("data-picture-preview") < njk.indexOf('role="tablist"'), "the preview stands above the tabs");
   const early = (/<script>(\(function\(\)\{try\{var tabs=[\s\S]*?)<\/script>/.exec(njk) || [])[1] || "";
   chk(/location\.hash/.test(early) && /try\{k=localStorage\.getItem\("tt:picture-tab"\)/.test(early) && early.indexOf("location.hash") < early.indexOf("localStorage"), "the early script opens the #anchor's tab first, then the kept one, reading storage in a try");
+  chk(njk.indexOf("(function(){try{var tabs=") > njk.lastIndexOf('role="tabpanel"'), "and it comes after the last panel, so the panels it shows are there to show");
   chk(tabs.find((t) => t.id === "who").also.split(" ").includes("cut") && tabs.find((t) => t.id === "more").also.split(" ").includes("gear"), "#cut opens Character and #gear opens More");
   const boot = read("src/assets/js/pages/picture-boot.js");
   chk(["ArrowRight", "ArrowLeft", "Home", "End"].every((k) => boot.includes(`"${k}"`)) && /addEventListener\("hashchange"/.test(boot), "the script answers the arrow keys, Home, End and a later hash");
@@ -360,15 +361,23 @@ if (BASE) {
   chk(await page.locator("#picture-face-original").isChecked() && await page.locator("#picture-band-own").isChecked(), "and its face and bandana checked");
   chk(await pref() === undefined, "nothing stored at first");
   const tab = (id) => page.locator(`#picture-tab-${id}`);
-  await tab("face").click();
+  /* Press a part's tab until its panel shows (the page's script may
+     still be wiring the tabs on a cold first load). */
+  const openTab = async (id) => {
+    for (let i = 0; i < 3; i++) {
+      await tab(id).click();
+      if (await page.waitForSelector(`#picture-panel-${id}:not([hidden])`, { timeout: 2000 }).then(() => true, () => false)) return;
+    }
+  };
+  await openTab("face");
   await page.locator("#picture-face-grin").check();
   await page.waitForTimeout(200);
   chk(await pref() === "m:head:grin:own", "a face saves a picture at once", await pref());
   chk((await page.locator("#picture-name").textContent()).trim() === "Grin", "and names it");
   chk(await page.locator('[data-picture-preview][data-pic="mark"] svg').count() === 1, "the preview draws it");
-  await tab("bandana").click();
+  await openTab("bandana");
   await page.locator("#picture-band-teal").check();
-  await tab("who").click();
+  await openTab("who");
   await page.locator("label:has(#picture-cut-whole)").click();
   await page.waitForTimeout(200);
   chk(await pref() === "m:whole:grin:teal", "the bandana and the cut change it", await pref());
@@ -387,7 +396,7 @@ if (BASE) {
   await page.locator("#picture-who-gorilla").check();
   await page.waitForTimeout(200);
   chk(await pref() === "m:head:grin:teal" && await page.locator("[data-picture-cuts]").isVisible(), "the gorilla again: the id as before, and the cut back", await pref());
-  await tab("more").click();
+  await openTab("more");
   await page.locator("#picture-none").click();
   await page.waitForTimeout(200);
   chk(await pref() === "", "No picture goes back to none, kept as a choice", JSON.stringify(await pref()));

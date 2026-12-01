@@ -126,6 +126,14 @@ const pref = (p) => p.evaluate(() => {
 /* pages/you-head.js (release 41b) draws the head after the load event:
    wait until it has (it sets data-who), not a fixed 500 ms. */
 const headDrawn = (p, who = null) => p.waitForSelector(who ? `[data-you-head][data-who="${who}"]` : "[data-you-head][data-who]", { state: "attached", timeout: 10000 }).catch(() => {});
+/* Each part is a tab since release 259: press it until its panel shows
+   (the page's script may still be wiring the tabs on a cold load). */
+async function openTab(p, id) {
+  for (let i = 0; i < 3; i++) {
+    await p.locator(`#picture-tab-${id}`).click();
+    if (await p.waitForSelector(`#picture-panel-${id}:not([hidden])`, { timeout: 2000 }).then(() => true, () => false)) return;
+  }
+}
 async function choosePicture(p) {
   await p.goto(B + "/you/picture/", { waitUntil: "load" });
   /* The page has drawn the picture as it stands, so its choices are
@@ -135,10 +143,10 @@ async function choosePicture(p) {
   /* The default picture is the page's first choice, so the face and the
      mark's own bandana make PIC whatever bandana the profile had. */
   /* Each part is a tab since release 259. */
-  await p.locator("#picture-tab-face").click();
+  await openTab(p, "face");
   await p.locator("#picture-face-grin").check();
   await p.waitForTimeout(200);
-  await p.locator("#picture-tab-bandana").click();
+  await openTab(p, "bandana");
   await p.locator("#picture-band-own").check();
   await p.waitForFunction((id) => document.documentElement.getAttribute("data-you-key") === "p:" + id, PIC, { timeout: 5000 }).catch(() => {});
 }
@@ -242,7 +250,7 @@ console.log("\nY. Your picture in the header, on a computer and on a phone");
     /* None, chosen: no picture, from the first paint on. */
     await p.goto(B + "/you/picture/", { waitUntil: "load" });
     await p.waitForTimeout(300);
-    await p.locator("#picture-tab-more").click();
+    await openTab(p, "more");
     await p.locator("#picture-none").click();
     await p.waitForTimeout(300);
     chk(await pref(p) === "", `${where}: No picture is kept as a choice`, JSON.stringify(await pref(p)));

@@ -134,6 +134,9 @@ for (const t of tabs) {
   });
 }
 window.addEventListener("hashchange", () => { const t = tabForHash(); if (t) showTab(t, false); });
+/* The panels follow the tab chosen before the first paint (the page's
+   own script), should that script not have reached them. */
+{ const t = tabForHash() || tabs.find((x) => x.getAttribute("aria-selected") === "true"); if (t) showTab(t, false); }
 
 /* ---- the sheet: a background picture or a book cover ---- */
 const sheet = $("picture-sheet");
