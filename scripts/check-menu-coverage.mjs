@@ -1007,7 +1007,7 @@ chk(nav.sections.map((s) => s.id).join() === (site.accounts.enabled ? "practice,
 const rowsOf = (sec, grp) => ((nav.sections.find((s) => s.id === sec) || { groups: [] }).groups.find((g) => g.label === grp) || { items: [] }).items.map((i) => i.label);
 const ROWS = [
   ["practice", "Type a test", ["Start typing", "Today's quote", "Dialogue", "Your texts"]],
-  ["practice", "Other ways to type", ["Endurance", "Dictation", "Every mode"]],  // More modes, releases 114 to 118; Every mode since release 185
+  ["practice", "Other ways to type", ["Endurance", "Dictation", "911 dispatcher", "Every mode"]],  // More modes, releases 114 to 118; Every mode since release 185; 911 dispatcher since release 265
   /* Release 185 (art/more-modes/plan.md, decision 16, board B): each
      link opens its mode in the typing test. */
   ["practice", "Endless runs", ["Pi", "Count up", "Primes", "Roman numerals", "The alphabet", "The periodic table"]],

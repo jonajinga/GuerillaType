@@ -423,7 +423,7 @@ const PAGE_CSS_RULES = [
   [/^\/(404\.html|s\/|sw-reset\/)$/, "notfound"],
   [/^\/menu\//, "section"],
   // Endless runs (plans/boards.md, "Endless runs"): grouped lists and one line of text.
-  [/^\/(endurance|long-run|dictation|endless)\/$/, "tools"],
+  [/^\/(endurance|long-run|dictation|dispatcher|endless)\/$/, "tools"],
   // The quiz modes (release quizzes): a setup list, then a prompt and a box.
   [/^\/modes\/(capitals|elements|spelling-bee|word-chain)\/$/, "tools"],
   // Today's picks (src/today.njk): a short grouped list, as a section page is.

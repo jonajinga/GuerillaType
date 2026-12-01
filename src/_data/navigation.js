@@ -162,7 +162,7 @@ const sections = [
     lead: "Type a test",
     page: {
       href: "/menu/practice/",
-      description: "Every way to type a test here: the typing test, today's quote, dialogue, your texts, endurance, dictation, and every mode, from pi to Morse code.",
+      description: "Every way to type a test here: the typing test, today's quote, dialogue, your texts, endurance, dictation, 911 calls, and every mode, from pi to Morse code.",
     },
     /* Practice keeps the ways to type a test (release 76, N.2): Letter
        practice and Adaptive practice moved to Learn's Training group. */
@@ -183,16 +183,19 @@ const sections = [
       {
         id: "other",
         label: "Other ways to type",
-        line: "Endurance and dictation",
+        line: "Endurance, dictation, and a dispatcher's calls",
         items: [
           /* Endurance (release 25): long runs with splits. */
           { label: "Endurance", href: "/endurance/", panel: "Other ways to type", at: 1, keywords: "endurance long run stamina hour minutes splits marathon" },
           /* Dictation (release 26): the device reads, the text stays hidden. */
           { label: "Dictation", href: "/dictation/", panel: "Other ways to type", at: 2, keywords: "dictation listen hear voice spoken read aloud hidden text spelling" },
+          /* 911 dispatcher (release 265): a made-up caller in the device's
+             voice, and the key facts typed into a dispatcher's fields. */
+          { label: "911 dispatcher", href: "/dispatcher/", panel: "Other ways to type", at: 3, keywords: "911 dispatcher emergency call taker dispatch listen voice address callback number fields tab data entry phonetic alphabet" },
           /* Every mode (releases 114 to 118 as More modes; renamed in
              release 185, the owner's decision 16 of 24 November 2026):
              the list of every mode, the small link under Type a test. */
-          { label: "Every mode", href: "/modes/", panel: "Other ways to type", at: 3, under: true, keywords: "every mode more modes all modes proverbs riddles numbers dates morse code fill in the blank puzzles mental math arithmetic number pad data entry quizzes endless runs sprints" },
+          { label: "Every mode", href: "/modes/", panel: "Other ways to type", at: 4, under: true, keywords: "every mode more modes all modes proverbs riddles numbers dates morse code fill in the blank puzzles mental math arithmetic number pad data entry quizzes endless runs sprints" },
         ],
       },
       /* The modes brought forward (release 185; art/more-modes/plan.md,

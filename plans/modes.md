@@ -13,6 +13,7 @@ The owner chose these on November 29, 2026, from a list of new modes. Each is bu
    - **Plain language**, no ten-codes, as national incident guidance asks.
    - **Settings in the spirit of agencies' call-taker tests**: typing while listening, data entry against time, a call played once; nothing copied from any testing company.
    - **No medical instructions**: the protocols dispatchers read are privately owned; the mode is taking the call only.
+   Built in release 265 (December 1, 2026) at /dispatcher/, from the two standards the owner supplied; notes/dispatcher-standards.md records each figure with its section and what was left out. The time-to-dispatch target came from the call-processing standard (60 and 90 seconds); no typing-speed target exists in either, so the card shows the person's own speed alone.
 3. **Correspondence.** Famous letters in the public domain, each short and complete (Lincoln to Mrs. Bixby, Abigail Adams's "Remember the Ladies", Keats, Austen, Van Gogh in a public-domain translation), with a page to browse them. Named so as not to be mistaken for Letter practice.
 4. **Word ladder.** From one word to another a letter at a time (COLD to WARM), on Word chain's list once it holds every Webster headword; a board for the shortest ladder.
 5. **Recipes.** Old cookbooks in the public domain (Fannie Farmer's of 1896): fractions, measures and numbers.

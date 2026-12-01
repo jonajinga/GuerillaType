@@ -45,6 +45,9 @@ export const PAGES = [
      its words change with the machine. calm reads it as one fixed
      sentence of a usual length (release 105). */
   { slug: "dictation", url: "/dictation/", builds: BOTH, steady: { "#dictation-voice": "The English voice on this device is Samantha." } },
+  /* The 911 dispatcher (release 265): its voice line, read as one fixed
+     sentence as Dictation's is. */
+  { slug: "dispatcher", url: "/dispatcher/", builds: BOTH, steady: { "#dispatcher-voice": "The English voice on this device is Samantha." } },
   { slug: "modes", url: "/modes/", builds: BOTH },
   /* The quiz modes (release quizzes), in the typing test since release
      183: Capitals. /modes/<quiz>/ only forwards, so it is not measured. */

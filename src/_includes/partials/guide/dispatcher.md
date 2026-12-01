@@ -1,0 +1,42 @@
+## Dispatcher
+
+On the [911 dispatcher page](/dispatcher/), a made-up caller reports an emergency in your device's voice, and you type what you hear into a call taker's fields. It is typing practice in the shape of the work, not training for the job and no qualification for it.
+
+There are {{ dispatcher.calls }} calls, each given a new made-up address, callback number and caller's name every time it comes. The streets, numbers and names are invented, and every phone number is in the range 555-0100 to 555-0199, which is kept for fiction. No call is a recording, none is graphic, and no call asks you to give instructions: the mode is taking the call only. Every call comes once before any comes again.
+
+Choose two things, then press **Take a call**:
+
+- **Call:** **Normal** plays the call at the speed set under [Spoken words](/settings/#spoken-words), **Faster** a quarter faster, and **Once** at that speed with no **Play again**, as some call-taker tests play a call.
+- **Names spelled in:** the caller spells their family name a letter at a time, in the {% for a in dispatcher.alphabets %}{% if not loop.first %} or the {% endif %}{{ a.name }} alphabet ({{ a.first }}){% endfor %}. Versions of the older police alphabet differ in a word or two.
+
+### The call taker's fields
+
+The fields come in the order the national 911 call-processing standard (2026) sets for a call: where help is needed first, then the number to call back, then what happened and the details, and the caller's name last. <kbd>Tab</kbd> or <kbd>Enter</kbd> moves to the next field, and <kbd>Enter</kbd> in the last one sends.
+
+{% for f in dispatcher.fields %}- **{{ f.label }}:** {{ f.hint }}.
+{% endfor %}
+The number the call came from shows above the fields, as **Number on screen**. When a caller gives another number, they say it twice, and the one they give is the callback number.
+
+Type the address in the standard form the Postal Service uses: the house number, a direction if there is one, the street's name, its type, and a unit if there is one, each abbreviated as below. Capitals, periods and commas do not count; every other character does.
+
+| Said | Typed |
+| --- | --- |
+{% for t in dispatcher.directions %}| {{ t.word }} | {{ t.abbr }} |
+{% endfor %}{% for t in dispatcher.types %}| {{ t.word }} | {{ t.abbr }} |
+{% endfor %}{% for t in dispatcher.units %}| {{ t.word }} | {{ t.abbr }} |
+{% endfor %}
+### How a 911 call is scored
+
+The clock starts with the call and stops at **Send**. A call is ready to send help only when its address, with any cross street, and its callback number match what the caller said character for character, since the call-processing standard asks for both to be checked with the caller. Either one wrong, and help can't be sent, whatever the points.
+
+The points follow the sample score sheets of the national quality-assurance standard for emergency communications (2025). Each item is right or wrong and worth what those sheets give it, and the score is the share of the {{ dispatcher.possible }} points:
+
+- **Address:** {{ dispatcher.points.address }}.
+- **Callback number:** {{ dispatcher.points.callback }}.
+- **What happened:** {{ dispatcher.points.what }}, for one of the call's key words.
+- **How many need care:** {{ dispatcher.points.hurt }}, as a number or a word ("2", "two", "none").
+- **Caller's name:** {{ dispatcher.points.name }}, first and last, spelled right.
+- **Every field, and the urgent detail:** {{ dispatcher.points.complete }}. Each call holds one detail the crews must not miss, such as a gas can in a burning shed or a gate code; the card says whether you caught it.
+- **Key words spelled right:** {{ dispatcher.points.accurate }}. A key word typed with a slip still counts as caught, but costs these points.
+
+The card shows the time beside the standard's target: {{ dispatcher.target.high }} seconds from the start of a call to help being ready to send when there is a threat to life, a serious injury or a risk to property, and {{ dispatcher.target.other }} seconds for any other call. Your speed counts every character you typed, over the time from the start of the call, so listening counts too. The calls and your scores stay on this device and are not kept in your stats.
