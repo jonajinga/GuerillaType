@@ -7073,7 +7073,7 @@ function drawSessionChart(svg, wpms) {
   /* Drawn at the width it is shown at, so its tick text is its own
      12 px on a phone too (plans/quiet.md, standard 3). In a closed
      Details it has no width yet, and is drawn again as Details opens. */
-  const W = Math.max(280, Math.round(svg.getBoundingClientRect().width) || 640), H = 160, PAD_L = 44, PAD_R = 12, PAD_T = 12, PAD_B = 22;
+  const W = Math.max(280, Math.round(svg.getBoundingClientRect().width) || 640), H = 160, PAD_L = 48, PAD_R = 12, PAD_T = 12, PAD_B = 22;
   /* From zero, or fitted to the words' speeds (Settings > After a run >
      Charts start at zero; util/number-look.js). */
   const min = axisFloor(samples, graphsFromZero(prefs));

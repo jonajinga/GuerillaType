@@ -314,7 +314,7 @@ if (B) {
     await p.goto(`${B}/ranks/`, { waitUntil: "load" });
     await p.waitForFunction(() => { const c = document.querySelector("[data-ranks-you]"); return c && !c.hidden; }, null, { timeout: 8000 }).catch(() => {});
     const got = await p.evaluate(() => ({ level: (document.querySelector("[data-ranks-you-level]") || {}).textContent, next: (document.querySelector("[data-ranks-you-next]") || {}).textContent }));
-    chk(got.level === "Level 6, at 29.6 wpm." && got.next === "Scout begins at level 7, 30 wpm: 0.4 wpm to go.", "29.6 wpm reads 29.6, with 0.4 wpm to go to Scout", JSON.stringify(got));
+    chk(got.level === "Level 6, at 29.60 wpm." && got.next === "Scout begins at level 7, 30 wpm: 0.40 wpm to go.", "29.6 wpm reads 29.60, with 0.40 wpm to go to Scout", JSON.stringify(got));
     await ctx.close();
   } finally { await browser.close(); }
   chk(!errors.length, "no page errors", errors.join(" | "));

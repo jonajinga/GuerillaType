@@ -368,11 +368,11 @@ const keptIn = (p, kind) => p.evaluate((k) => {
       }));
       chk(v.title === "Quiet Otters" && v.code === "QTR-4827" && v.count === "2 of 40", "the class's name, its code and how many pupils", J(v));
       chk(v.work === "Stage 1: Home row" && v.done === "Done by 1 of 2", "the work, and how many have done it", J(v));
-      chk(J(v.rows) === J([["Amber Otter", "12 lessons, 25 min this week", "31 wpm, 94%"], ["Brisk Heron", "Nothing sent yet", ""]]), "each pupil: lessons, minutes, speed and accuracy, and no run (S.4 A)", J(v.rows));
+      chk(J(v.rows) === J([["Amber Otter", "12 lessons, 25 min this week", "31.30 wpm, 94%"], ["Brisk Heron", "Nothing sent yet", ""]]), "each pupil: lessons, minutes, speed and accuracy, and no run (S.4 A)", J(v.rows));
       await p.click('#class-pupils button[data-pupil="pa"]');
       await p.waitForSelector("#class-pupil[open]", { timeout: 5000 });
       const keys = await p.$$eval("#class-pupil-keys li", (ls) => ls.map((l) => l.textContent.replace(/\s+/g, " ").trim()));
-      chk(J(keys) === J(["q81% accurate, 20.3 wpm", ";85% accurate"]) || J(keys) === J(["q81% accurate, 20 wpm", ";85% accurate"]), "a pupil's row opens their weakest keys", J(keys));
+      chk(J(keys) === J(["q81% accurate, 20.30 wpm", ";85% accurate"]), "a pupil's row opens their weakest keys", J(keys));
       await p.click("#class-pupil [data-closes]");
       await p.click("#class-work-open");
       await p.waitForSelector("#work-sheet[open]", { timeout: 5000 });

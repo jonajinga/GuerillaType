@@ -85,7 +85,7 @@ export function trendWords(svg, picked, opts = {}) {
 }
 
 export function renderTrend(svg, sessions, opts = {}) {
-  const W = 600, H = 160, PAD_L = 36, PAD_R = 12, PAD_T = 12, PAD_B = 22;
+  const W = 600, H = 160, PAD_L = 48, PAD_R = 12, PAD_T = 12, PAD_B = 22;
   const picked = trendRuns(sessions, opts.n || TREND_RUNS);
   if (opts.noteEl) opts.noteEl.textContent = trendNote(picked, opts.n || TREND_RUNS);
   trendWords(svg, picked, opts);

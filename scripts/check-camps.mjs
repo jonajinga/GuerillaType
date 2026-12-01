@@ -359,7 +359,7 @@ if (B && built && API) {
     const ink = await p.evaluate(() => getComputedStyle(document.body).color);
     chk(s[0].edge === ink, `${theme}: its edge is the theme's ink`, `${s[0].edge} vs ${ink}`);
     if (theme === "light") {
-      chk(JSON.stringify(s[0].week) === JSON.stringify(["Time typed = 2 hr 30 min", "Runs = 41", "Best run = 88 wpm"]), "This week: time typed, runs and best run, nobody named", JSON.stringify(s[0].week));
+      chk(JSON.stringify(s[0].week) === JSON.stringify(["Time typed = 2 hr 30 min", "Runs = 41", "Best run = 88.40 wpm"]), "This week: time typed, runs and best run, nobody named", JSON.stringify(s[0].week));
       chk(JSON.stringify(s[1].week) === JSON.stringify(["Time typed = None yet"]), "a camp with nothing typed: only its time, None yet", JSON.stringify(s[1].week));
       chk(JSON.stringify(s[0].members) === JSON.stringify(["BraveFinch = 1 hr 30 min", "KeenLynx =", "QuietOtter (you) = 1 hr"]), "Members by codename, each with their own time, none for one who is not counted", JSON.stringify(s[0].members));
       chk(s.every((x) => !x.clipped.length && !x.broken.length), "no member's codename or time is cut short or broken", JSON.stringify(s.map((x) => [x.clipped, x.broken])));

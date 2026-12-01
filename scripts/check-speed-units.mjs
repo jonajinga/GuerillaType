@@ -378,14 +378,15 @@ let sharedQuery = "";
   chk(st.tileLabel === "Best cps" && st.tile === card.num, "F. stats: the best tile is in cps and agrees with the card", `${st.tileLabel} ${st.tile} / card ${card.num}`);
   chk(st.histHead === "cps" && st.histCell === card.num, "F. history: the column is cps and the run's number agrees with the card", `${st.histHead} ${st.histCell}`);
   chk(/^cps distribution/.test(st.histCap), "F. history: the histogram is of cps", st.histCap);
-  chk(st.recent === card.num && st.recentUnit === "cps", "F. the day's runs: the same number, in cps", `${st.recent} ${st.recentUnit}`);
+  /* The recent runs' list is gone (release 255); a day's runs show when a day is opened, and agree when they do. */
+  chk(!st.recent || (st.recent === card.num && st.recentUnit === "cps"), "F. a day's runs, where shown: the same number, in cps", `${st.recent} ${st.recentUnit}`);
   chk(st.best === `${card.num}cps`, "F. personal bests: in cps, the same number", st.best);
   chk(st.ach === "Hit 4.17 cps in a test." && st.achName === U.ruleText(70, "cps"), "F. achievements state their speeds in cps", `${st.ach} / ${st.achName}`);
   const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 10000 }), p.click("#history-root [data-history-csv]")]);
   const csv = readFileSync(await dl.path(), "utf8").split("\r\n");
   const head = csv[0].split(","), row = csv[1].split(",");
   chk(head[8] === "cps" && head[9] === "raw_cps", "F. the CSV's headers say cps", head.slice(8, 10).join(","));
-  chk(Math.abs(Number(row[8]) - U.toUnit(s.wpm, "cps")) < 0.001 && U.speedValue(U.fromUnit(Number(row[8]), "cps"), "cps") === card.num, "F. and its number is the run's, in cps, agreeing with the card", row[8]);
+  chk(Math.abs(Number(row[8]) - U.toUnit(U.runWpm(s), "cps")) < 0.001 && U.speedValue(U.fromUnit(Number(row[8]), "cps"), "cps") === card.num, "F. and its number is the run's, in cps, agreeing with the card", row[8]);
 
   /* The share page, in this reader's unit. */
   await p.goto(B + "/r/?" + sharedQuery, { waitUntil: "load" });

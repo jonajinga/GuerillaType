@@ -27,7 +27,8 @@ import { axisFloor } from "../util/number-look.js";
 /* The chart is drawn at the width its box actually has, measured at
    draw time, rather than stretched from a fixed viewBox: stretching
    squeezes the tick labels at phone width. A resize redraws it. */
-const PAD = { l: 40, r: 40, t: 14, b: 26 };
+/* The left side holds the widest tick, "10,000" in wph, uncut. */
+const PAD = { l: 48, r: 40, t: 14, b: 26 };
 function sizeOf(svg) {
   const r = svg.getBoundingClientRect();
   return { W: Math.max(240, Math.round(r.width) || 640), H: Math.max(80, Math.round(r.height) || 200) };

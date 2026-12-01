@@ -305,10 +305,10 @@ const ANSWER = {
   chk(few.line === "I have no chart for this starting speed yet. No typist had begun at 50 to under 60 wpm when I last counted." && !few.why && few.chart, "a band with no group says so and draws nothing (61.5)", JSON.stringify(few));
   await p.selectOption("#people-band", "60");
   const sixty = await p.evaluate(() => ({ line: document.getElementById("people-line").textContent, dots: document.querySelectorAll("#people-svg circle.people-group__dot").length, cells: [...document.querySelectorAll("#people-rows tr td:first-of-type")].map((td) => td.textContent) }));
-  chk(/^Typists who began at 60 to 69 wpm.* From up to 2 typists, with no names\.$/.test(sixty.line) && sixty.dots === 2 && sixty.cells[2] === "None yet", "a group of two shows, up to 2 typists since later weeks have fewer, and a week nobody in it reached is not drawn", JSON.stringify(sixty));
+  chk(/^Typists who began at 60 to under 70 wpm.* From up to 2 typists, with no names\.$/.test(sixty.line) && sixty.dots === 2 && sixty.cells[2] === "None yet", "a group of two shows, up to 2 typists since later weeks have fewer, and a week nobody in it reached is not drawn", JSON.stringify(sixty));
   await p.selectOption("#people-band", "90");
   const ninety = await p.evaluate(() => ({ line: document.getElementById("people-line").textContent, chart: document.getElementById("people-chart").hidden, dots: document.querySelectorAll("#people-svg circle.people-group__dot").length, cell: (document.querySelector("#people-rows tr td") || {}).textContent }));
-  chk(/ From 1 typist, with no names\.$/.test(ninety.line) && !ninety.chart && ninety.dots === 1 && ninety.cell === "92 wpm", "a group of one shows its chart, with its true speed", JSON.stringify(ninety));
+  chk(/ From 1 typist, with no names\.$/.test(ninety.line) && !ninety.chart && ninety.dots === 1 && ninety.cell === "92.00 wpm", "a group of one shows its chart, with its true speed", JSON.stringify(ninety));
   const page = await p.evaluate(() => document.getElementById("people-like-you").outerHTML);
   /* "u-" only at the start of a word: class names such as menu-title
      hold it too. */

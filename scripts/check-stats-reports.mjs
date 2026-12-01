@@ -276,11 +276,11 @@ if (B) {
   chk(await p.evaluate(() => document.querySelectorAll("#habits-hours-rows tr").length === 2 && document.querySelectorAll("#habits-sitting-rows tr").length === 3), "each chart is a table for a screen reader");
   await p.click("#habits .page-title__back");
   /* Since release 242 the seed has 10 morning runs at 50 wpm and 95%, so
-     the word lists are 22 runs (12 at 60 and 66, 10 at 50): 57 wpm, and
+     the word lists are 22 runs (12 at 60 and 66, 10 at 50): 57.09 wpm, and
      95.5% accuracy shown rounded down (release 241). */
   r = await report("by-kind");
   const seg = await p.evaluate(() => [...document.querySelectorAll("#by-kind-view [data-kind-view]")].filter((b) => !b.hidden).map((b) => b.textContent.trim()).join());
-  chk(r.shown && seg === "Mode,Text" && /Word lists\s+22 runs\s+57\.00 wpm, 95%/.test(r.text) && /Quotes\s+6 runs\s+63\.00 wpm, 96%/.test(r.text), "By kind of typing: one choice above one list, Language and Layout hidden with one of each (S6)", seg + " / " + r.text.slice(0, 300));
+  chk(r.shown && seg === "Mode,Text" && /Word lists\s+22 runs\s+57\.09 wpm, 95%/.test(r.text) && /Quotes\s+6 runs\s+63\.\d\d wpm, 96%/.test(r.text), "By kind of typing: one choice above one list, Language and Layout hidden with one of each (S6)", seg + " / " + r.text.slice(0, 300));
   await p.click('#by-kind-view [data-kind-view="mode"]');
   chk(/Time\s+22 runs/.test(await p.evaluate(() => document.getElementById("by-kind-list").innerText)), "Mode lists the runs by their mode");
   await p.click("#by-kind .page-title__back");

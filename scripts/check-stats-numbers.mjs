@@ -815,7 +815,7 @@ console.log("\n## L. The keyboard, Slowest keys and the characters table agree o
   chk(v.order === "ZSzes", "Slowest keys keeps each case its own row, slowest first", v.order);
   chk(v.capRow === `1 | Shift Z | ${keyWpm(40 * 545, 40)}` && v.capCap === "Z", "the capital's row reads \"Shift Z\", so it is never taken for the z key", v.capRow);
   chk(v.lowCap === "z" && v.lowCase !== "uppercase" && !/Shift/.test(v.lowRow), "the lowercase row shows a lowercase z on its cap", `${v.lowCap} ${v.lowCase} ${v.lowRow}`);
-  chk(v.note === `Average key: ${Math.round(wpm(allMs, allN))} wpm, all time`, "the note says \"Average key\" and \"all time\", from every press", v.note);
+  chk(v.note === `Average key: ${(Math.round(Math.round(wpm(allMs, allN) * 100 * 1e6) / 1e6) / 100).toFixed(2)} wpm, all time`, "the note says \"Average key\" and \"all time\", from every press", v.note);
   chk(v.kbZ.includes("340 samples") && v.kbZ.includes("z: 300 samples, 272 ms") && v.kbZ.includes("Z with Shift: 40 samples, 545 ms"), "the heatmap's z key adds both cases and gives each", v.kbZ);
   chk(/^1,860 keystrokes across 3 keys/.test(v.kbSum), "the keystroke count is every press, over three keys", v.kbSum);
   chk(v.tableZ && v.tableZ[1] === "40" && v.tableLowZ && v.tableLowZ[1] === "300", "the character report names the capital \"Shift Z\", beside z", JSON.stringify([v.tableZ, v.tableLowZ]));
@@ -836,7 +836,7 @@ console.log("\n## L. The keyboard, Slowest keys and the characters table agree o
     return { tip: li ? li.getAttribute("data-tip") : "", value: li ? li.querySelector(".slow-keys__value").textContent : "", kb: r ? r.parentNode.getAttribute("data-tip") : "", tile: g ? g.getAttribute("aria-label") : "", note: document.getElementById("perkey-note").textContent };
   });
   chk(/13 samples/.test(q.tip) && /400 ms on average/.test(q.tip) && q.value === "30.00 wpm" && q.note === "Average key: 30.00 wpm, all time", "a key with 10 presses at 400 ms and 3 untimed reads 400 ms and 30 wpm in Slowest keys, not 307 ms", JSON.stringify(q));
-  chk(/400 ms on average/.test(q.kb) && /^q: 30 wpm, 0\.0% errors, 13 presses, learning$/.test(q.tile), "and on the keyboard, in the tooltip and the key's name", q.kb + " / " + q.tile);
+  chk(/400 ms on average/.test(q.kb) && /^q: 30\.00 wpm, 0\.0% errors, 13 presses, learning$/.test(q.tile), "and on the keyboard, in the tooltip and the key's name", q.kb + " / " + q.tile);
 }
 
 /* ── M. your picture beside Your stats ─────────────────────────────── */
