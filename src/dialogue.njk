@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "Dialogue"
-description: "The exchanges of spoken lines in the library's novels and short stories, work by work and in order. Open a book or a story, read where each exchange begins, and type it."
+description: "The conversations in the library's novels and short stories, work by work and in order. Open a book or a story, read where each conversation begins, and type it."
 permalink: /dialogue/
 ---
 {#- The dialogue page (release 267; plans/dialogue.md, DL2; the owner,
@@ -29,7 +29,7 @@ permalink: /dialogue/
 {% set groups = [{ key: "book", label: "Books", rows: W.books }, { key: "story", label: "Short stories", rows: W.stories }] %}
 {% set cfg = { key: "dialogue", one: "work", many: "works", search: "Search titles and authors", placeholder: "Search titles and authors", searchId: "dialogue-search", countId: "dialogue-count", total: W.list.length, page: W.list.length or 200,
   filters: [{ key: "kind", label: "Kind", all: "Books and stories", options: [["book", "Books"], ["story", "Short stories"]] }],
-  sorts: [["", "Books, then stories", 1], ["name", "Title, A to Z", 1], ["author", "Author, A to Z", 1], ["count-desc", "Most exchanges first", -1], ["count", "Fewest exchanges first", 1]],
+  sorts: [["", "Books, then stories", 1], ["name", "Title, A to Z", 1], ["author", "Author, A to Z", 1], ["count-desc", "Most conversations first", -1], ["count", "Fewest conversations first", 1]],
   random: { id: "dialogue-random", label: "Random passage", tip: "Type a passage of dialogue picked at random" } } %}
 <div class="dlg" id="dlg">
 {{ apple.title("Dialogue", { cls: "lc-head", id: "dlg-heading", back: "Library", backHref: "/menu/library/", info: { label: "About dialogue", guide: "dialogue-mode", opens: "dialogue-about", tip: true } }) }}
@@ -47,7 +47,7 @@ permalink: /dialogue/
   <li class="lib-item lc-row" data-id="{{ w.s }}" data-f-kind="{{ w.k }}" data-s-name="{{ w.sortTitle }}" data-s-author="{{ w.sortAuthor }}" data-s-count="{{ w.e }}">
     <div class="lib-item__main">
       <a class="lib-item__title" href="#w={{ w.s }}" data-dlg-work="{{ w.s }}">{{ w.t }}</a>
-      <p class="lib-item__line">{{ w.a }} · {{ w.e | num }} {{ "exchange" if w.e == 1 else "exchanges" }}</p>
+      <p class="lib-item__line">{{ w.a }} · {{ w.e | num }} {{ "conversation" if w.e == 1 else "conversations" }}</p>
     </div>
   </li>
   {%- endfor %}
@@ -70,7 +70,7 @@ permalink: /dialogue/
     <summary class="dlg-chapters__sum">Chapters</summary>
     <ol class="dlg-chapters__list" id="dlg-chapter-list"></ol>
   </details>
-  <p class="dlg-more" id="dlg-before" hidden><button type="button" class="btn" id="dlg-prev">Show earlier exchanges</button></p>
+  <p class="dlg-more" id="dlg-before" hidden><button type="button" class="btn" id="dlg-prev">Show earlier conversations</button></p>
   <div class="dlg-list" id="dlg-list"></div>
   <p class="dlg-status" id="dlg-status" role="status"></p>
   <p class="dlg-more" id="dlg-after" hidden><button type="button" class="btn" id="dlg-next">Show more</button></p>
@@ -78,13 +78,13 @@ permalink: /dialogue/
 {#- An address that names a work shows its view at once, so the list
     never shows and then goes. -#}
 <script>(function(){try{if(/^#w=[a-z0-9-]/.test(location.hash)){document.getElementById("dlg-all").hidden=true;document.getElementById("dlg-work").hidden=false}}catch(e){}})()</script>
-<noscript><p class="dlg-noscript">A work's exchanges open only with JavaScript on.</p></noscript>
+<noscript><p class="dlg-noscript">A work's conversations open only with JavaScript on.</p></noscript>
 </div>
 
 {% infoSheet "dialogue-about", "About dialogue", "dialogue-mode" %}
   <div class="corpus-about">
-    <p>Every exchange of spoken lines found in {{ W.list.length | num }} novels and short stories in the library, {{ W.exchanges | num }} in all. Search finds a work by its title or its author.</p>
-    <p>Open a work to see its exchanges in order, under their chapters: the first sentence of each, as the edition prints it, and its length. Press Type to type that exchange. A long one is typed in parts, with Next part after each.</p>
+    <p>Every conversation found in {{ W.list.length | num }} novels and short stories in the library, {{ W.exchanges | num }} in all. Search finds a work by its title or its author.</p>
+    <p>Open a work to see its conversations in order, under their chapters: the first sentence of each, as the edition prints it, and its length. Press Type to type that conversation. A long one is typed in parts, with Next part after each.</p>
     <p>No speaker is named, since a wrong name would be worse than none. The words are the edition's own. Dialogue in the mode bar of the typing test brings one at random.</p>
   </div>
 {% endinfoSheet %}

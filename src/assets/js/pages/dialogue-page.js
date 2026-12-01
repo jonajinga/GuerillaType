@@ -109,7 +109,7 @@ function row(work, e, passages) {
   li.dataset.x = `${first.c}.${first.p}`;
   const main = el("div", "lib-item__main");
   const ok = passages.every(Boolean);
-  const words = el("p", "dlg-row__words", ok ? openingSentence(passages[0].text[0]) : "The words of this exchange did not load.");
+  const words = el("p", "dlg-row__words", ok ? openingSentence(passages[0].text[0]) : "The words of this conversation did not load.");
   words.id = `xw-${first.c}-${first.p}`;
   main.append(words);
   if (ok) {
@@ -135,7 +135,7 @@ async function draw(from, to, atStart) {
   const s = shown;
   const slice = s.ex.slice(from, to);
   const my = ++busy;
-  status.textContent = "Loading the exchanges.";
+  status.textContent = "Loading the conversations.";
   const words = await wordsOf(s.work, slice);
   if (my !== busy || shown !== s) return false;
   const failed = words.filter((w) => !w.every(Boolean)).length;
@@ -144,7 +144,7 @@ async function draw(from, to, atStart) {
   } else {
     slice.forEach((e, i) => chapterBox(e.c, false).append(row(s.work, e, words[i])));
   }
-  status.textContent = failed === slice.length ? "The exchanges did not load. Check your connection, then open the work again." : "";
+  status.textContent = failed === slice.length ? "The conversations did not load. Check your connection, then open the work again." : "";
   before.hidden = s.from <= 0;
   after.hidden = s.to >= s.ex.length;
   if (!after.hidden) $("dlg-next").textContent = `Show ${fmt(Math.min(PAGE, s.ex.length - s.to))} more`;
@@ -161,7 +161,7 @@ function fillChapters(work, ex) {
     const li = el("li", "dlg-chapters__item");
     const a = el("a", "dlg-chapters__link", chapterTitle(c));
     a.href = `#w=${work.s}&ch=${c}`;
-    li.append(a, el("span", "dlg-chapters__n", ` · ${fmt(n)} ${n === 1 ? "exchange" : "exchanges"}`));
+    li.append(a, el("span", "dlg-chapters__n", ` · ${fmt(n)} ${n === 1 ? "conversation" : "conversations"}`));
     chapterList.append(li);
   }
 }
@@ -187,14 +187,14 @@ async function openWork(want) {
     if (!now || now.slug !== want.slug) return;
     const ex = work ? dialogueExchanges(work) : [];
     if (!work || !ex.length) {
-      status.textContent = work ? "This work has no exchanges." : "That work did not load. Check your connection, then try again.";
+      status.textContent = work ? "This work has no conversations." : "That work did not load. Check your connection, then try again.";
       return;
     }
     shown = { slug: want.slug, work, ex, from: 0, to: 0, outline };
     titleEl.textContent = work.t;
     document.title = `${work.t} · ${baseTitle}`;
     const home = work.k === "story" ? `/stories/${work.s}/` : `/library/${work.s}/`;
-    lineEl.textContent = `${work.a} · ${fmt(ex.length)} ${ex.length === 1 ? "exchange" : "exchanges"} · `;
+    lineEl.textContent = `${work.a} · ${fmt(ex.length)} ${ex.length === 1 ? "conversation" : "conversations"} · `;
     const read = el("a", "", work.k === "story" ? "Read the story" : "Read the book");
     read.href = home;
     lineEl.append(read);
