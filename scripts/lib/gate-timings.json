@@ -20,6 +20,8 @@
  "ciphers": 120,
  "ciphers@accounts": 120,
  "combinations": 472,
+ "confusions": 40,
+ "confusions@accounts": 40,
  "contact": 14,
  "content-style": 46,
  "contents": 120,

@@ -218,6 +218,10 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .kb-detail__split{flex:1 1 100%;margin:0;font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
 /* A key's hesitation and the keys typed in its place (release 256). */
 .kb-detail__more{flex:1 1 100%;margin:0;font-size:var(--fs-200);color:var(--fg-1);font-variant-numeric:tabular-nums}
+/* Keys you mix up (release 260): a line of drills under the kinds. */
+.mix-ups{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin:var(--space-3) 0 0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.mix-ups[hidden]{display:none}
+.mix-ups__label{margin-right:var(--space-1)}
 /* Slow words (release 256): a plain list beside the missed words. */
 .slow-words{list-style:none;margin:0;padding:0}
 .slow-words__word{display:block;font-family:var(--font-mono);overflow-wrap:anywhere}

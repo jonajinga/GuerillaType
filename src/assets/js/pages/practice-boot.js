@@ -72,6 +72,7 @@ import { prefsMask, prefsFromMask } from "../share/codec.js";
 import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun, wordCount, RULE_LEVELS, levelRules, setupOfRun } from "../engine/test-rules.js";
 import { leftIn } from "../stats/accuracy-view.js";
 import { slowScore } from "../engine/slow-words.js";
+import { parsePairs, confusionDrill, seedOf, runPairs, drillHref } from "../engine/confusions.js";
 import { makeSet, activeIds, cleanOn, modifierById, decodeMods, encodeMods, modsNote, noteForCode, modWords, changesWords, makesNewWords, withoutLetter, layoutFor, textSourceOf, textWords, orderedSource, ARROW_KEYS, MIRROR_CODES } from "../engine/modifiers.js";
 import { isBlocked } from "../engine/wordfilter.js";
 import * as Letters from "../engine/letters.js";
@@ -1404,6 +1405,43 @@ function slowPracticeWords() {
   } catch { return []; }
 }
 
+/* The pairs a finished run's slips belong to that are worth a drill
+   (release 260): its keys typed in another's place (errorKinds' tx),
+   read against the profile's map, which this run has joined. */
+function mixedPairs(r) {
+  try {
+    const tx = r && r.errorKinds && Array.isArray(r.errorKinds.tx) ? r.errorKinds.tx : null;
+    if (!tx || !tx.length) return [];
+    const p = getActive() || profile;
+    return runPairs(tx, p.typedInstead, { layout: state.layout || "qwerty", max: 3 });
+  } catch { return []; }
+}
+
+/* The text of a drill of the pairs you mix up (release 260;
+   engine/confusions.js): words from the 5,000-word list of your word
+   list's language, through its word filter, and while you are in
+   Training on this layout, only words of the letters you have opened.
+   "" when no pair asked for can be drilled. */
+async function confusionText(pairsParam) {
+  const ids = parsePairs(pairsParam);
+  if (!ids.length) return "";
+  const layout = state.layout || "qwerty";
+  const { lang } = Letters.trainingList(state.language, layout);
+  let allowed = null;
+  try {
+    const p = getActive() || profile;
+    const key = Letters.progressKey(lang, layout);
+    if (p.letters && p.letters[key]) {
+      const L = await lettersSetup();
+      const open = new Set([...L.rec.open]);
+      if (!L.letters.every((c) => open.has(c))) allowed = [...open].join("");
+    }
+  } catch { allowed = null; }
+  const words = await drillWords(layout);
+  const blocked = await lettersBlocked(lang);
+  return confusionDrill(ids, words, { layout, allowed, blocked, seed: seedOf(`${ids.join(",")}|${lang}|${layout}`) });
+}
+
 const model = new AdaptiveModel(profile, { layout: state.layout });
 /* Its keys as they stand now, so a run writes back only what this page
    typed (engine/model-seen.js, release 245). */
@@ -1891,6 +1929,23 @@ async function buildText() {
     const list = slowPracticeWords();
     if (list.length) {
       const text = practiceTextFrom(list);
+      state.mode = "words";
+      state._mods = [];
+      state._wordPractice = true;
+      state.words = text.split(" ").length;
+      return text;
+    }
+  }
+
+  /* Drills from your own mistakes (release 260; engine/confusions.js):
+     /practice/?practice=confusions&pairs=rt,ei, from Stats or the
+     results card, the pairs of keys you mix up, in contrast and in
+     words that hold both, typed as word practice, so it sets no best.
+     The text is seeded from the address, so a restart brings the same
+     run back; a choice in the test bar drops it with the address. */
+  if (params.get("practice") === "confusions") {
+    const text = await confusionText(params.get("pairs"));
+    if (text) {
       state.mode = "words";
       state._mods = [];
       state._wordPractice = true;
@@ -6171,6 +6226,11 @@ function renderResults(r) {
     if (plain || ranked) {
       more.push(moreBtn("Practice weak keys", { attrs: `href="/practice/?mode=adaptive"` }, "Practice that gives you more of the keys that slow you down."));
     }
+    /* Drills from your own mistakes (release 260; engine/confusions.js):
+       when a key this run typed in another's place makes a pair you
+       have mixed up often enough to drill, counted with this run. */
+    const mixed = mixedPairs(r);
+    if (mixed.length) more.push(moreBtn("Practice the keys you mixed up", { attrs: `id="tt-practice-confusions" href="${htmlEscape(drillHref(mixed))}"` }, "A short drill of the pairs of keys you mixed up, in words that hold both."));
   }
   /* A failed run in a lesson, a book or a text of its own still gets
      the same text again, the reason it can be failed at all. */

@@ -26,6 +26,8 @@ A run keeps its wrong keys from this report's first day on, so runs typed before
 
 </details>
 
+**Keys you mix up**, under the kinds, names the pairs of letters you most often type in each other's place, from what you typed instead of each key; a pair shows once you have mixed it up 5 times, either way round, and a slip of case alone does not count. Press a pair for a short drill: the two letters in turn, then words that hold both, and for keys under the same finger of each hand, words that move from hand to hand. A key on the keyboard offers the same drill, as **Practice r against t**, and after a run with such a slip, so does **Practice the keys you mixed up** in the results card's Details. A slip between two keys tends to repeat, and typing the two side by side teaches each finger its own key. The drill is practice, so it sets no personal best, and in Training it uses only the letters you have opened.
+
 <h3 id="habits-in-stats">Habits</h3>
 
 <details class="article-more"><summary>How habits are worked out</summary>
