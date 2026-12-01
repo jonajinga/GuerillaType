@@ -211,9 +211,13 @@ function openMore(el) {
   return true;
 }
 
-/* how: "smooth" (the default), "instant" or "auto"; true means "instant". */
+/* how: "smooth" (the default), "instant" or "auto"; true means "instant".
+   A device that asks for reduced motion never gets the slide (release
+   279, as nav.js and the reader do): the jump is made at once. */
+const reduceMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 function scrollToHeading(el, how = "smooth") {
-  const behavior = how === true ? "instant" : how || "smooth";
+  let behavior = how === true ? "instant" : how || "smooth";
+  if (behavior === "smooth" && reduceMotion()) behavior = "auto";
   const y = el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
   window.scrollTo({ top: y, behavior });
 }

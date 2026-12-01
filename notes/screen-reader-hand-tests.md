@@ -136,6 +136,15 @@ Before each test, open Settings, find Screen reader, and choose the level the te
 7. On a phone, select a few words with a long press and the handles.
    The bar should sit at the foot of the screen; swiping from the selection should reach its buttons, each with a name.
 
+## 14. Reporting a problem (NVDA, JAWS, VoiceOver on a Mac; VoiceOver on an iPhone, TalkBack)
+
+1. Open `/accessibility/` and follow the link to the contact form under Report a problem.
+   You should land on the form with Report a problem chosen, and hear its field "What happened?".
+2. Fill it in and Tab on to Send.
+   If a spam check shows before Send (the form shows one when the site has its key), note what you hear: whether it has a name, whether it can be passed by keyboard and by touch with the screen reader on, and whether anything asks you to see a picture or solve a puzzle. The form is the only way to reach me, so a check that blocks a screen reader blocks every report.
+3. Send it.
+   You should hear that the message was sent, and land on the page that says so.
+
 ## What to send back
 
 For each screen reader: the browser and version, any step where what you heard was different from what is written here, and anything you would change. A short line per step is enough.

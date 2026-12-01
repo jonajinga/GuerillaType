@@ -53,7 +53,6 @@ The checks prove that a page holds the right words in the right places. Only a p
 - **Windows High Contrast.** The cursor and the switches keep their shape in its colors, but I have not checked the rest of the site there.
 - **Zoom.** I have not yet checked every page at 400 percent zoom.
 - **Tooltips.** Moving the mouse onto a tooltip closes it, so you cannot point at its words.
-- **Scrolling.** With reduced motion, a jump to a heading from a page's contents still slides.
 - **Small controls.** A few pages, such as the dictionary, still have controls smaller than 44 pixels. The standard asks for 24, and I aim for 44.
 - **No scan of every page.** An automated scan of every page in several themes is planned and not yet built.
 

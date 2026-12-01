@@ -99,6 +99,13 @@ console.log("\nB. what it says is so");
   const toGuide = [...body.matchAll(/\]\(\/guide\/#([\w-]+)\)/g)].map((m) => m[1]);
   chk(toGuide.length >= 1 && toGuide.every((id) => new RegExp(`<h[23] id="${id}"`).test(guide)), "its link into the Field Manual is a heading of the guide", toGuide.join(", "));
   chk(existsSync(join(ROOT, "src/dictation.njk")), "Dictation, which it links, is a page");
+  /* Release 279 made the jump from a page's contents honor reduced
+     motion, so the page no longer lists it among the shortfalls. */
+  const toc = read("src/assets/js/auto-toc.js");
+  chk(/if \(behavior === "smooth" && reduceMotion\(\)\) behavior = "auto";/.test(toc) && /prefers-reduced-motion: reduce/.test(toc) && !/heading from a page's contents still slides/.test(flat),
+    "a jump from a page's contents is made at once with reduced motion, and the page does not say it slides");
+  chk(/^## 14\. Reporting a problem/m.test(read("notes/screen-reader-hand-tests.md")) && /spam check/.test(read("notes/screen-reader-hand-tests.md")),
+    "the hand tests check the contact form, its spam check included, as the way to report a problem");
 }
 {
   const { controls } = await import(pathToFileURL(join(ROOT, "src/assets/js/util/settings-copy.js")).href);
@@ -161,7 +168,11 @@ console.log("\nC. linked from every place a person looks");
 {
   const search = read("src/assets/js/search.js");
   chk(/\{ title: "Accessibility", url: "\/accessibility\/", section: "More", keywords: "[^"]*screen reader[^"]*" \}/.test(search), "search's own list names it, with its words");
-  chk(/<li><a href="\/accessibility\/">Accessibility<\/a>: /.test(read("src/sitemap-human.njk")), "the site map lists it");
+  {
+    const map = read("src/sitemap-human.njk");
+    const group = (/<h2>Legal and accessibility<\/h2>[\s\S]*?<\/details>/.exec(map) || [""])[0];
+    chk(/<li><a href="\/accessibility\/">Accessibility<\/a>: /.test(group), "the site map lists it, under Legal and accessibility");
+  }
   const settings = pageSource("src/settings.njk");
   const acc = read("src/_includes/partials/settings/accessibility.njk");
   chk(/row\.opens\("accessibility-page-link", \{ label: "The accessibility page", href: "\/accessibility\/" \}\)/.test(acc)
