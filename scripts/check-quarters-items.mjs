@@ -432,10 +432,27 @@ if (!B || !built) {
       /* alone, on a plain ground no drawing uses, so pale steam or a
          firefly shows against it in either theme */
       svg.style.background = full ? "" : "#ff00ff";
+      svg.dataset.alone = full ? "" : "1";
       if (!g) return null;
       const r = g.getBoundingClientRect(), pad = full ? 14 : 2;
       return { x: Math.max(0, Math.floor(r.left - pad)), y: Math.max(0, Math.floor(r.top - pad + scrollY)), width: Math.ceil(r.width + 2 * pad), height: Math.ceil(r.height + 2 * pad) };
     }, { id, place, full });
+  }
+  /* The ink of a thing alone. A late repaint (the account's sync or the
+     wall picture's gear, in the build with accounts) draws the room
+     again between hiding the rest and the picture, and the whole box
+     reads as the thing: so the picture counts only while the drawing it
+     was taken of is still the one on the page. */
+  async function aloneInk(p, id, place) {
+    for (let k = 0; k < 4; k++) {
+      const a = await alone(p, id, place);
+      if (!a) return 0;
+      const buf = await p.screenshot({ clip: a });
+      const same = await p.evaluate(() => { const v = document.querySelector("[data-quarters-scene]").dataset.view === "inside" ? document.querySelector("[data-quarters-room]") : document.querySelector("[data-quarters-outside]"); const svg = v.querySelector(".qscene__art svg"); return !!svg && svg.dataset.alone === "1"; });
+      if (same) return inked(buf);
+      await p.waitForTimeout(300);
+    }
+    return 0;
   }
   const raw = async (buf) => { const { data, info } = await sharp(buf).raw().toBuffer({ resolveWithObject: true }); return { data, info }; };
   async function differ(a, b) {
@@ -465,8 +482,7 @@ if (!B || !built) {
       await state(p, c.s);
       const box = await alone(p, id, place, { full: true });
       if (box) { (shots[id] ||= {})[theme] = await p.screenshot({ clip: box }); }
-      const a = await alone(p, id, place);
-      ink[theme][id] = a ? await inked(await p.screenshot({ clip: a })) : 0;
+      ink[theme][id] = await aloneInk(p, id, place);
       await alone(p, id, place, { full: true });
     }
     await ctx.close();
@@ -547,8 +563,7 @@ if (!B || !built) {
         await p.waitForTimeout(150);
         const box = await alone(p, id, "art", { full: true });
         if (box) (fshots[id] ||= {})[theme] = await p.screenshot({ clip: box });
-        const a = await alone(p, id, "art");
-        fink[theme][id] = a ? await inked(await p.screenshot({ clip: a })) : 0;
+        fink[theme][id] = await aloneInk(p, id, "art");
         await alone(p, id, "art", { full: true });
       }
       await ctx.close();
