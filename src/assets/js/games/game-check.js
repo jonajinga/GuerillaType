@@ -29,7 +29,9 @@
              on the game's rules (ciphers-rules.js replayCiphers,
              golf-rules.js replayGolf). The score is the replay's.
      race    the speed is worked out from the right keys and the time of
-             the last; it must be the card's, and a win over the ghost.
+             the last; it must be the card's, within one wpm, and a win
+             over the ghost. The score is that speed to two places
+             (release 277), where it was whole.
      bounds  the score must be one the right keys could earn.
      chain   Word chain (puzzles/chain.js replayChain): the first letter
              is drawn again from the seed and the keys typed again into
@@ -48,6 +50,7 @@ import { replayGolf, course, HOLES } from "./golf-rules.js";
 import { golfOk, GOLF_LONG } from "./pools.js";
 import { timingFlags } from "../engine/verify.js";
 import { FLAG_WPM } from "../engine/limits.js";
+import { speedFigure } from "../util/speed-figure.js";
 
 export const GAME_LIMITS = Object.freeze({
   /* Right keys a second: FLAG_WPM, five characters a word. */
@@ -88,6 +91,9 @@ export function reasonFor(flags) {
 }
 
 const num = (x) => typeof x === "number" && Number.isFinite(x);
+/* A race's speed as the board keeps it: two places, rounded once, as
+   every speed shown is (util/speed-figure.js; release 277). */
+const twoPlaces = (v) => Number(speedFigure(v, 2).replace(/,/g, ""));
 
 /* checkRound({ board, seed, day, log, claimed, pools, texts, wallMs })
      claimed  { score, ms, won?, count?, quit? }: the card's
@@ -103,7 +109,7 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
   const out = (score = 0, rights = 0, wrongs = 0, ms = 0) => {
     const keys = rights + wrongs;
     return {
-      ok: !flags.length, score: Math.max(0, Math.round(score)), ms: Math.max(0, Math.round(ms)),
+      ok: !flags.length, score: spec && spec.speed ? twoPlaces(Math.max(0, score)) : Math.max(0, Math.round(score)), ms: Math.max(0, Math.round(ms)),
       acc: keys ? Math.round((rights / keys) * 1000) / 10 : 0, rights, wrongs, flags: [...new Set(flags)], reason: flags.length ? reasonFor(flags) : null,
     };
   };
@@ -156,7 +162,10 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
     if (spec.check === "race") {
       const lastRight = [...events].reverse().find((e) => e[2] === "r");
       const at = lastRight ? lastRight[0] : 0;
-      const speed = at > 0 ? Math.round((rights / 5) / (at / 60000)) : 0;
+      /* The exact speed (release 277): judged against the ghost as it
+         is, and kept to two places as the board's score. A card from
+         before claims it whole, within the one wpm allowed. */
+      const speed = at > 0 ? (rights / 5) / (at / 60000) : 0;
       if (rights < GAME_LIMITS.raceKeys[0] || rights > GAME_LIMITS.raceKeys[1]) flags.push("bad_log");
       if (Math.abs(c.score - speed) > 1) flags.push("mismatch");
       if (c.won !== true || speed < spec.ghost) flags.push("not_won");

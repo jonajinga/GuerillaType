@@ -72,6 +72,8 @@
 import { ITEMS, SEASON_NAMES } from "./depot-catalog.js";
 import { indexProfile, missionOf, progressOf, campaignOf, weekStart, usualSpeed, hash, KINDS, periodsOf, SWAP_ID } from "./missions.js";
 import { localDayIso } from "../util/format.js";
+/* The run's exact speed beside the usual one (release 277). */
+import { runWpm } from "../util/run-speed.js";
 import { spentOf as quartersSpent } from "./quarters.js";
 import { rankById } from "./rank.js";
 import { ACHIEVEMENT_IDS, ACHIEVEMENT_ALIASES } from "./achievement-ids.js";
@@ -541,7 +543,7 @@ export function goodRun(profile, run, meta = {}) {
   if (meta && meta.newBest) return true;
   const day = localDayIso(new Date(run.at));
   const usual = usualSpeed(indexProfile(profile), day);
-  return usual != null && Number(run.wpm) >= usual && Number(run.acc) >= DROP_ACC;
+  return usual != null && runWpm(run) >= usual && Number(run.acc) >= DROP_ACC;
 }
 
 /* The coins in a run's drop, 5 to 25, from the run itself: the same run

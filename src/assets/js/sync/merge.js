@@ -58,6 +58,7 @@ import { isTagId, cleanTags, isPresetSlot, cleanPreset, isQuoteId, isRating, FAV
 import { isPinId, cleanPin, sharedPins, deviceOnly } from "../engine/pins.js";
 import { mergeSkill, cleanSkill } from "../engine/skill.js";
 import { clearOldXp } from "../storage.js";
+import { runWpm } from "../util/run-speed.js";
 import { upgradeCollection } from "../engine/collection-items.js";
 import { mergeLetters } from "../engine/letters.js";
 import { mergeDepot, emptyDepot, KITS_MAX } from "../engine/depot.js";
@@ -366,7 +367,7 @@ export function maxTries(a, b) {
 /* The bests of the modes on /modes/: a quiz's by its score, mental
    math's by problems right a minute (pages/puzzle-run.js), Number
    pad's by keystrokes per hour, the rest by speed. */
-export const puzzleRank = (r) => (r && r.score != null ? r.score : r && r.ppm != null ? r.ppm : r && r.kph != null ? r.kph : r && r.wpm);
+export const puzzleRank = (r) => (r && r.score != null ? r.score : r && r.ppm != null ? r.ppm : r && r.kph != null ? r.kph : r && runWpm(r));
 export const mergePuzzleBests = (a, b) => maxByField(a, b, puzzleRank);
 export function maxByField(a, b, field = "wpm") {
   const out = {};
@@ -380,9 +381,13 @@ export function maxByField(a, b, field = "wpm") {
   return out;
 }
 /* field: the name of the number that ranks two records, or a function
-   that reads it from one. */
+   that reads it from one. A speed ("wpm") ranks by the exact speed
+   where a record keeps its characters and time (release 277;
+   util/run-speed.js), so two devices never rank two runs that round to
+   the same tenth differently from the device that kept them; a record
+   with only its tenth ranks by the tenth. */
 function betterRecord(y, x, field) {
-  const v = typeof field === "function" ? (r) => num(field(r)) : (r) => num(r[field]);
+  const v = typeof field === "function" ? (r) => num(field(r)) : field === "wpm" ? (r) => num(runWpm(r)) : (r) => num(r[field]);
   if (v(y) !== v(x)) return v(y) > v(x);
   if (str(y.at) !== str(x.at)) return !!str(y.at) && (!str(x.at) || str(y.at) < str(x.at));
   return JSON.stringify(y) < JSON.stringify(x);
@@ -977,7 +982,9 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
      bestAccuracy, which any run could set) were removed for everyone in
      schema 7 (storage.js): a device still on an older build may send
      them in `best`, or have written them here itself, and the fold
-     drops them rather than bring them back. */
+     drops them rather than bring them back. Since release 277 a device
+     keeps bestTestWpm as the run's exact speed, so the larger is the
+     faster run; a tenth kept before compares as it is. */
   const lifetime = { ...obj(P.lifetime) };
   for (const r of remotes) {
     lifetime.bestTestWpm = max(lifetime.bestTestWpm, obj(r.testBest).wpm);

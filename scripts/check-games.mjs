@@ -284,6 +284,15 @@ for (const view of VIEWS) {
       chk(m.rounds === 1 && typeof m.lastPlayedAt === "string" && m.bestCount != null, `E. ${tag}: the round is kept under ${key}`, JSON.stringify(m));
       chk(typeof m.bestAcc === "number" && m.bestAcc > 0 && m.bestAcc <= 100, `E. ${tag}: with its accuracy, the best so far, for Stats`, JSON.stringify(m));
       if (g.id === "race" && longPlay) chk(m.wins === 1 && m.highScore > 0, `E. ${tag}: a win counts, and its speed is the personal best`, JSON.stringify(m));
+      /* Release 277: a race's score is its exact speed, not a whole number: the big score is the Speed row, to two places. */
+      if (g.id === "race" && longPlay) {
+        await p.waitForTimeout(2000); // the numbers count up first
+        const e = await p.evaluate(() => {
+          const dt = [...document.querySelectorAll("#gx-end-stats dt")].find((d) => d.textContent === "Speed");
+          return { score: document.getElementById("gx-end-score").textContent.trim(), speed: dt ? dt.nextElementSibling.textContent.trim() : "" };
+        });
+        chk(/^[\d,]+\.\d\d wpm$/.test(e.score) && e.score === e.speed && !Number.isInteger(m.highScore), `E. ${tag}: the score is the exact speed to two places, as the Speed row shows it, and kept exact`, JSON.stringify({ ...e, highScore: m.highScore }));
+      }
       if (g.id === "race" && mode === "pro") chk(!m.highScore && !m.wins, `E. ${tag}: a lost race sets no personal best`, JSON.stringify(m));
       chk((prof.achievements || []).includes("game-first-round"), `E. ${tag}: First round is earned`, JSON.stringify(prof.achievements));
 

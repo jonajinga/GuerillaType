@@ -98,7 +98,6 @@ console.log("A. conversions and rounding");
       ["src/assets/js/pages/practice-boot.js", "Math.max(0, Math.round(wpm || 0))"], // the same bucket
       ["src/assets/js/pages/practice-boot.js", "Math.round(repeatWpm)"],             // the pace cursor's speed
       ["src/assets/js/pages/practice-boot.js", "const wpm = Math.round(result.wpm || 0);"], // the finish event's bucket
-      ["src/assets/js/games/race.js", "score: Math.round(speed)"],                   // a board's score, kept whole
       ["src/assets/js/lb/percentile.js", "Math.floor(wpm)"],                         // a band to count in
       ["src/assets/js/share/replay.js", "Math.round(sharedWpm)"],                    // the check of a replayed run
       ["src/assets/js/share/replay.js", "wpm: this.result ? Math.round(this.result.wpm) : null"], // state for the gates

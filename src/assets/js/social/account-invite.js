@@ -7,6 +7,8 @@
    away for good, on this browser. Nothing is sent anywhere: the two keys
    it keeps stay in this browser (tt:account-invite). */
 
+import { resultWpm } from "../util/run-speed.js";
+
 const KEY = "tt:account-invite";
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 
@@ -23,7 +25,7 @@ export function inviteDue(r, { now = Date.now(), state = read(), accounts, signe
   const on = accounts ?? !!document.querySelector('meta[name="gt-api"]');
   const inNow = signedIn ?? document.documentElement.hasAttribute("data-signed-in");
   if (!on || inNow || !r || r.failed) return false;
-  if (!(Number(r.wpm) >= 10 && Number(r.accuracy) >= 90)) return false;
+  if (!(resultWpm(r) >= 10 && Number(r.accuracy) >= 90)) return false;
   if (state.dismissed) return false;
   if (Number(state.last) > 0 && now - Number(state.last) < WEEK) return false;
   return true;

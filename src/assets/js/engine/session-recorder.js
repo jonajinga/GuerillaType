@@ -442,7 +442,11 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
           entry.pb = cur ? 1 : 2;
         }
       }
-      if (entry.wpm > (Number(p.lifetime.bestTestWpm) || 0)) p.lifetime.bestTestWpm = entry.wpm;
+      /* The run's exact speed, not its tenth (release 277), so a test
+         shown at 79.96 wpm is not the 80 wpm the speed achievements ask
+         for, and two devices compare the same figure (sync/merge.js).
+         A best kept before, a tenth, is compared as it is. */
+      if (runWpm(entry) > (Number(p.lifetime.bestTestWpm) || 0)) p.lifetime.bestTestWpm = runWpm(entry);
       if (entry.acc > (Number(p.lifetime.bestTestAcc) || 0)) p.lifetime.bestTestAcc = entry.acc;
     }
     /* The quote's own best (test-rules.js, quoteBestKey): a counted
@@ -739,7 +743,8 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
     // Lesson results — append a per-lesson trend entry when this session
     // came from a lesson. Index it for fast lookup by lessonId.
     if (result.lessonId != null) {
-      const passed = lessonPassed(entry.wpm, entry.acc, result.lessonId);
+      /* Judged on the exact speed, as the card judges it (release 277). */
+      const passed = lessonPassed(runWpm(entry), entry.acc, result.lessonId);
       const lr = {
         lessonId: result.lessonId,
         sessionId: entry.id,

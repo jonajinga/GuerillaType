@@ -53,6 +53,7 @@ export { negativeSplit };
 import { icon } from "../util/icons.js";
 import { trainKind, blocksOf, phaseAt, phaseLine, paceCharsAt } from "../engine/endurance-training.js";
 import { paceTargetWpm } from "../engine/pace-caret.js";
+import { runWpm, resultWpm, keepChars } from "../util/run-speed.js";
 
 /* The lengths a run may have, in seconds. 15 minutes is the stamina
    plan's third step (release 40, P2; engine/endurance-training.js); the
@@ -304,8 +305,11 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
       updateActive((p) => {
         p.enduranceBests = p.enduranceBests && typeof p.enduranceBests === "object" ? p.enduranceBests : {};
         prevBest = p.enduranceBests[k] || null;
-        if (!prevBest || result.wpm > (Number(prevBest.wpm) || 0)) {
-          best = { wpm: Math.round(result.wpm * 10) / 10, acc: Math.round(result.accuracy * 10) / 10, at: new Date().toISOString() };
+        /* Decided on the exact speeds, with the run's characters kept
+           beside the tenth, so the endurance marks judge the exact
+           speed (release 277; util/run-speed.js). */
+        if (!prevBest || resultWpm(result) > runWpm(prevBest)) {
+          best = keepChars({ wpm: Math.round(result.wpm * 10) / 10, acc: Math.round(result.accuracy * 10) / 10, at: new Date().toISOString() }, { wpm: resultWpm(result), ms: result.ms });
           p.enduranceBests[k] = best;
         }
         return p;

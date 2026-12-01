@@ -13,6 +13,7 @@
    (scripts/check-catalog.mjs) read the same file. */
 
 import { getLayout, ROW_CODES } from "./layouts.js";
+import { runWpm } from "../util/run-speed.js";
 
 /* Every key of the main block, rows 0 (numbers) to 3, with its row and
    column. The letter block is the first ten keys of rows 1 to 3, where
@@ -397,8 +398,9 @@ export function challengeBestFor(bests, c) {
   for (const old of aliasesOf(c.id)) {
     const o = b[old];
     if (!o || !c.goal) continue;
-    if ((c.goal.wpm != null && o.wpm < c.goal.wpm) || (c.goal.acc != null && o.acc < c.goal.acc)) continue;
-    if (!best || o.wpm > best.wpm) best = o;
+    /* The old best's exact speed against the goal (release 277). */
+    if ((c.goal.wpm != null && runWpm(o) < c.goal.wpm) || (c.goal.acc != null && o.acc < c.goal.acc)) continue;
+    if (!best || runWpm(o) > runWpm(best)) best = o;
   }
   return best;
 }

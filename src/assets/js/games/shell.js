@@ -551,7 +551,8 @@ export function runGame(game) {
     const wpm = sum.wpm != null ? sum.wpm : (typingMin > 0 ? (tally.typedChars / 5) / typingMin : 0);
     const keys = tally.right + tally.wrong;
     const acc = keys ? Math.round((tally.right / keys) * 1000) / 10 : 0;
-    const score = Math.max(0, Math.round(sum.score || 0));
+    /* Points are whole; a race's score is its exact speed (release 277). */
+    const score = game.exactScore ? Math.max(0, Number(sum.score) || 0) : Math.max(0, Math.round(sum.score || 0));
     const before = readBest(mode);
     const kept = tally.right >= MIN_KEYS;
     const counts = sum.counts !== false;           // a lost race sets no best

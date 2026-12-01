@@ -35,6 +35,7 @@ import { blankSaid } from "../puzzles/blank.js";
 import { morseRound, MORSE_CHOICES, SPEEDS, HOW, saidCode, schedule, scheduleMs } from "../puzzles/morse.js";
 import { mathRound, choicesFromParams, maxAnswerLength, scoreRun, perMinute, timeWords, choicesSaid } from "../puzzles/math.js";
 import { numpadRound, choicesFromParams as padChoicesFromParams, kph, choicesSaid as padSaid } from "../puzzles/numpad.js";
+import { runWpm, resultWpm, keepChars } from "../util/run-speed.js";
 
 const files = new Map();
 function load(url) {
@@ -553,8 +554,11 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
         updateActive((p) => {
           p.puzzleBests = p.puzzleBests && typeof p.puzzleBests === "object" ? p.puzzleBests : {};
           prevBest = p.puzzleBests[key] || null;
-          if (!prevBest || result.wpm > (Number(prevBest.wpm) || 0)) {
-            best = { wpm: Math.round(result.wpm * 10) / 10, acc: Math.round(result.accuracy * 10) / 10, at: new Date().toISOString() };
+          /* Decided on the exact speeds, and the run's characters kept
+             beside the tenth, so a mark's speed is judged exactly
+             (release 277; util/run-speed.js). */
+          if (!prevBest || resultWpm(result) > runWpm(prevBest)) {
+            best = keepChars({ wpm: Math.round(result.wpm * 10) / 10, acc: Math.round(result.accuracy * 10) / 10, at: new Date().toISOString() }, { wpm: resultWpm(result), ms: result.ms });
             p.puzzleBests[key] = best;
           }
           return p;

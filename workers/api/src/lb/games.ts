@@ -78,12 +78,30 @@ const CREATE = [
 ];
 let made = false;
 /* Made on first use as well as by migration 0064, so a Worker deployed
-   before the migration is applied answers as it should. */
+   before the migration is applied answers as it should; the column
+   `exact` likewise, as migration 0078 adds it. */
 export async function ensureGameTables(env: Env): Promise<void> {
   if (made) return;
   await env.DB.batch(CREATE.map((s) => env.DB.prepare(s)));
+  try {
+    await env.DB.prepare(`SELECT exact FROM game_entries LIMIT 0`).all();
+  } catch {
+    await env.DB.prepare(`ALTER TABLE game_entries ADD COLUMN exact REAL`).run().catch(() => {});
+  }
   made = true;
 }
+
+/* A board's score (release 277; the owner, December 1, 2026: "two
+   decimals"). A race's score is its speed to two places, kept in
+   `exact` (migration 0078), and `score` keeps it rounded to a whole
+   number, as an older Worker reads it; a game's points are whole, and
+   the two agree. An entry from before 0078 has its whole score copied
+   to `exact`, so it reads as that value to two places, "87.00 wpm".
+   `exact` is believed only while it rounds to `score`: an entry an
+   older Worker raised after the migration, before this one was live,
+   has a stale `exact` and reads as its whole score. */
+const SCORE_OF = (t: string) => `(CASE WHEN ${t}.exact IS NOT NULL AND ROUND(${t}.exact) = ${t}.score THEN ${t}.exact ELSE ${t}.score END)`;
+const SCORE = SCORE_OF("e");
 
 interface GameTicket { v: 1; n: string; u: string; b: string; s: number; i: number; d: string }
 
@@ -152,8 +170,8 @@ export async function issueGameTicket(env: Env, userId: string, board: string, n
    as high as fast and earlier. */
 async function rankOf(env: Env, board: string, period: string, score: number, ms: number, at: string): Promise<number> {
   const r = await env.DB.prepare(
-    `SELECT COUNT(*) AS n FROM game_entries WHERE board = ?1 AND period = ?2
-       AND (score > ?3 OR (score = ?3 AND (ms < ?4 OR (ms = ?4 AND at < ?5))))`,
+    `SELECT COUNT(*) AS n FROM game_entries e WHERE e.board = ?1 AND e.period = ?2
+       AND (${SCORE} > ?3 OR (${SCORE} = ?3 AND (e.ms < ?4 OR (e.ms = ?4 AND e.at < ?5))))`,
   ).bind(board, period, score, ms, at).first<{ n: number }>();
   return (r?.n ?? 0) + 1;
 }
@@ -198,17 +216,20 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   if (!v.ok) return json({ accepted: false, reason: v.reason, flags: v.flags, computed, board, period: periods[0] }, request, env);
 
   const at = new Date(now).toISOString();
+  /* `score` whole, `exact` the score as checked (two places for a
+     race); a better entry replaces the one kept, judged on `exact`. */
+  const kept = SCORE_OF("game_entries");
   const writes = await env.DB.batch(periods.map((p) => env.DB.prepare(
-    `INSERT INTO game_entries (board, period, user_id, score, ms, acc, at)
-     SELECT ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM users WHERE id = ?)
+    `INSERT INTO game_entries (board, period, user_id, score, exact, ms, acc, at)
+     SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM users WHERE id = ?)
      ON CONFLICT (board, period, user_id) DO UPDATE SET
-       score = excluded.score, ms = excluded.ms, acc = excluded.acc, at = excluded.at
-     WHERE excluded.score > game_entries.score OR (excluded.score = game_entries.score AND excluded.ms < game_entries.ms)`,
-  ).bind(board, p, user.id, v.score, v.ms, v.acc, at, user.id)));
+       score = excluded.score, exact = excluded.exact, ms = excluded.ms, acc = excluded.acc, at = excluded.at
+     WHERE excluded.exact > ${kept} OR (excluded.exact = ${kept} AND excluded.ms < game_entries.ms)`,
+  ).bind(board, p, user.id, Math.round(v.score), v.score, v.ms, v.acc, at, user.id)));
   const windows = [];
   for (let i = 0; i < periods.length; i++) {
     const p = periods[i]!;
-    const best = await env.DB.prepare(`SELECT score, ms, acc, at FROM game_entries WHERE board = ? AND period = ? AND user_id = ?`)
+    const best = await env.DB.prepare(`SELECT ${SCORE} AS score, e.ms, e.acc, e.at FROM game_entries e WHERE e.board = ? AND e.period = ? AND e.user_id = ?`)
       .bind(board, p, user.id).first<{ score: number; ms: number; acc: number; at: string }>();
     const total = await env.DB.prepare(`SELECT COUNT(*) AS n FROM game_entries WHERE board = ? AND period = ?`).bind(board, p).first<{ n: number }>();
     windows.push({
@@ -221,10 +242,10 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
 }
 
 interface Row { user_id: string; handle: string; score: number; ms: number; acc: number; at: string; pub: number; pic: string | null }
-const SELECT_ROWS = `SELECT e.user_id, u.handle, e.score, e.ms, e.acc, e.at, (p.user_id IS NOT NULL) AS pub, p.pic
+const SELECT_ROWS = `SELECT e.user_id, u.handle, ${SCORE} AS score, e.ms, e.acc, e.at, (p.user_id IS NOT NULL) AS pub, p.pic
     FROM game_entries e JOIN users u ON u.id = e.user_id
     LEFT JOIN public_profiles p ON p.user_id = e.user_id`;
-const ORDER = `ORDER BY e.score DESC, e.ms ASC, e.at ASC`;
+const ORDER = `ORDER BY ${SCORE} DESC, e.ms ASC, e.at ASC`;
 const entryOf = (r: Row, rank: number) => ({
   rank, handle: r.handle, score: r.score, ms: r.ms, acc: r.acc, at: r.at, public: !!r.pub,
   pic: r.pub ? cleanPicture(r.pic) : null,
@@ -293,8 +314,8 @@ export async function hub(request: Request, env: Env, ctx: ExecutionContext): Pr
   const week = periodOf("week", nowMs)!, day = periodOf("day", nowMs)!;
   const { results } = await env.DB.prepare(
     `WITH placed AS (
-       SELECT e.board, e.period, e.user_id, u.handle, e.score,
-              ROW_NUMBER() OVER (PARTITION BY e.board, e.period ORDER BY e.score DESC, e.ms ASC, e.at ASC) AS place,
+       SELECT e.board, e.period, e.user_id, u.handle, ${SCORE} AS score,
+              ROW_NUMBER() OVER (PARTITION BY e.board, e.period ORDER BY ${SCORE} DESC, e.ms ASC, e.at ASC) AS place,
               COUNT(*) OVER (PARTITION BY e.board, e.period) AS n,
               (e.user_id IN (SELECT blocked_id FROM blocks WHERE user_id = ?1)) AS hid
          FROM game_entries e JOIN users u ON u.id = e.user_id

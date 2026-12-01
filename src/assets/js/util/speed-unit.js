@@ -34,6 +34,7 @@
 import { getActive } from "../profiles.js";
 import { belowPair, showDecimals } from "./number-look.js";
 import { speedFigure, speedFigureDown } from "./speed-figure.js";
+import { runWpm, runRaw } from "./run-speed.js";
 
 export const SPEED_UNITS = ["wpm", "cpm", "wps", "cps", "wph"];
 export const DEFAULT_UNIT = "wpm";
@@ -135,26 +136,11 @@ export function speedNumber(wpm, unit, places = speedPlaces()) {
    whole with Show decimals off: "54", "272", "1", "5", "3,258". */
 export const speedValue = (wpm, unit, places = speedPlaces()) => speedFigure(toUnit(wpm, unit), places);
 
-/* A saved run's speed in wpm, exact where the run allows. A run saved
-   since release 241 keeps its net characters (`nc`), raw characters
-   (`rk`) and time (`ms`), so its speed is worked out from those
-   exactly, as the card does; a run from before has only the tenth, and
-   uses it ("39.40"). The unit is no longer needed and is ignored. */
-function exactFrom(chars, ms) {
-  if (chars == null || chars === "") return null;
-  const c = Number(chars), t = Number(ms);
-  return Number.isFinite(c) && c >= 0 && t > 0 ? (c / 5) / (t / 60000) : null;
-}
-export function runWpm(run) {
-  if (!run) return 0;
-  const x = exactFrom(run.nc, run.ms);
-  return x == null ? Number(run.wpm) || 0 : x;
-}
-export function runRaw(run) {
-  if (!run) return 0;
-  const x = exactFrom(run.rk, run.ms);
-  return x == null ? Number(run.raw) || 0 : x;
-}
+/* A saved run's speed in wpm, exact where the run allows: worked out
+   from its characters and time (nc, rk, ms), else its tenth ("39.40").
+   In util/run-speed.js since release 277, which has no imports, so the
+   engine and sync judge thresholds and bests on the same speed. */
+export { runWpm, runRaw };
 
 /* The number and its unit: "54.30 wpm", "4.53 cps", "3,258.00 wph". */
 export const speedText = (wpm, unit, places = speedPlaces()) => `${speedValue(wpm, unit, places)} ${speedUnitOf(unit)}`;

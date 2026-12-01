@@ -25,7 +25,8 @@ export function bestWin() {
   const by = (p.gameStats || {}).byMode || {};
   let best = 0;
   for (const [k, m] of Object.entries(by)) if (/^race-/.test(k) && m && Number(m.highScore) > best) best = Number(m.highScore);
-  return Math.round(best);
+  /* Exact since release 277: a win kept before is whole. */
+  return best;
 }
 
 function ghostOf(mode, data) {
@@ -44,6 +45,11 @@ export default {
     { id: "ghost", label: "Ghost" },
   ],
   formatScore: (n, unit) => speedText(n, unit),
+  /* A race's score is its speed, kept exact, not rounded to a whole
+     number as a game's points are (release 277): the shell keeps it,
+     the board stores it to two places, and a mark of 120 wpm is
+     judged on it. */
+  exactScore: true,
   /* The game board (lb/game-post.js): a lost race sets no best, and is not posted. */
   notCounted: () => "Not posted: only a win goes on the board.",
   modeBlocked: (mode) => (mode === "best" && !bestWin() ? "Win a race first. This ghost types at the speed of your fastest win." : ""),
@@ -157,11 +163,12 @@ export default {
       summary(out) {
         const won = !!out.won;
         const ms = finishedAt || api.gameMs;
-        /* The board keeps a race's speed whole, as its score
-           (games/game-check.js checks it); the card shows it exact. */
+        /* The score is the exact speed (release 277): the card shows
+           it, and the board keeps it to two places (games/game-check.js
+           works it out again from the keys). */
         const speed = ms > 0 ? (cursor / 5) / (ms / 60000) : 0;
         return {
-          score: Math.round(speed), wpm: speed, won, counts: won, count: words,
+          score: speed, wpm: speed, won, counts: won, count: words,
           title: out.quit ? "Race ended" : won ? "You won" : "The ghost won",
           rows: [
             ["Result", won ? "Won" : `${pct(cursor)} of the way`],

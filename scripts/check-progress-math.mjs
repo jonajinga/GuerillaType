@@ -268,7 +268,7 @@ console.log("\n## L. Ten achievements against their tests");
   ];
   chk(ok.every(Boolean), "the sample's countable ones pass at their number and fail under it", ok.join(","));
   const boot = read("src/assets/js/pages/practice-boot.js");
-  chk(/if \(passed && !result\.suspect && \(!best \|\| result\.wpm > best\.wpm\)\) \{\s*setLessonBest/.test(boot), "a flagged run sets no lesson best, so Clear a lesson at 80 wpm is never earned by one");
+  chk(/if \(passed && !result\.suspect && \(!best \|\| exactWpm\(result\) > runWpm\(best\)\)\) \{\s*setLessonBest/.test(boot), "a flagged run sets no lesson best, so Clear a lesson at 80 wpm is never earned by one");
 }
 
 /* ---------------------------------------------------------------- N */

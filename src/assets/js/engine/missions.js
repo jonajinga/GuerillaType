@@ -79,6 +79,9 @@
    Pure: no DOM, no storage. scripts/check-missions.mjs tests it in node. */
 
 import { localDayIso } from "../util/format.js";
+/* A run's exact speed, not its tenth, for the usual speed and the runs
+   at it (release 277). */
+import { runWpm } from "../util/run-speed.js";
 
 export const KINDS = ["daily", "weekly", "monthly", "annual"];
 /* The runs a usual speed is read from, and the fewest it needs. */
@@ -546,7 +549,7 @@ export function indexProfile(profile) {
   }
   const runs = new Map();
   const sorted = (Array.isArray(p.sessions) ? p.sessions : []).filter(counted)
-    .map((s) => ({ at: Date.parse(s.at), day: localDayIso(new Date(s.at)), mode: String(s.mode || ""), acc: Number(s.acc), wpm: Number(s.wpm), ok: countsForMissions(s), dict: !!s.dict, lang: String(s.lang || "") }))
+    .map((s) => ({ at: Date.parse(s.at), day: localDayIso(new Date(s.at)), mode: String(s.mode || ""), acc: Number(s.acc), wpm: runWpm(s), ok: countsForMissions(s), dict: !!s.dict, lang: String(s.lang || "") }))
     .filter((s) => Number.isFinite(s.at))
     .sort((a, b) => a.at - b.at);
   for (const s of sorted) {

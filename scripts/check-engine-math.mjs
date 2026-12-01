@@ -22,6 +22,12 @@
     10. The line under the slow keys is the true average, and says so.
     11. Dictation says the clock starts at the first key.
     13. A word timed at 0 ms has no per-word speed.
+    14. Exact speeds everywhere (release 277): the speed marks, a
+        lesson's pass and best, the bests of drills, challenges,
+        endurance and /modes/, a mission's usual speed, the lifetime
+        best and sync's choice between two bests judge the exact speed,
+        not the tenth kept; a race's board score is its speed to two
+        places, from the replay check to migration 0078.
 
    Browser half (with BASE_URL): a hidden tab pauses a running test and
    the next key resumes it (2); Esc on a paused run takes the pause off
@@ -359,6 +365,100 @@ console.log("\n## 5b. History works out every unit from the run's characters and
   for (const f of ["src/assets/js/stats/history.js", "src/assets/js/stats/viz-trend.js", "src/assets/js/stats/viz-trend-d3.js"]) {
     chk(readFileSync(join(ROOT, f), "utf8").includes("runWpm("), `${f.split("/").pop()} shows a run's speed through runWpm`);
   }
+}
+
+console.log("\n## 14. Exact speeds everywhere (release 277)");
+{
+  /* The owner, December 1, 2026: a mark, a lesson's pass, a mission's
+     usual speed and sync's choice between two bests judge the exact
+     speed, not the tenth a record keeps; and a race's board score is
+     its speed to two places. localStorage is the stand-in 5b made. */
+  const RS = await import(pathToFileURL(join(ROOT, "src/assets/js/util/run-speed.js")).href);
+  const { recordSession } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/session-recorder.js")).href);
+  const P = await import(pathToFileURL(join(ROOT, "src/assets/js/profiles.js")).href);
+  const A = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/achievements.js")).href);
+  const M = await import(pathToFileURL(join(ROOT, "src/assets/js/sync/merge.js")).href);
+  const MI = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/missions.js")).href);
+  const { checkRound } = await import(pathToFileURL(join(ROOT, "src/assets/js/games/game-check.js")).href);
+  const { gameBoard } = await import(pathToFileURL(join(ROOT, "src/assets/js/games/game-boards.js")).href);
+  const { scoreText } = await import(pathToFileURL(join(ROOT, "src/assets/js/lb/game-post.js")).href);
+  const src = (f) => readFileSync(join(ROOT, f), "utf8");
+
+  /* 400 characters in 60.023 seconds: 79.9693 wpm, kept as 80.0. */
+  const ms = 60023, nc = 400, exact = nc / 5 / (ms / 60000);
+  chk(Math.round(exact * 10) / 10 === 80 && exact < 80, "the run: 79.97 wpm exact, 80.0 as its tenth", String(exact));
+  const rec = RS.keepChars({ wpm: 80, acc: 99, at: "2026-12-01T10:00:00.000Z" }, { wpm: exact, ms });
+  chk(rec.nc === nc && rec.ms === ms && near(RS.runWpm(rec), exact) && RS.runWpm({ wpm: 80 }) === 80, "a best keeps the characters behind its exact speed; one from before keeps its tenth", JSON.stringify(rec));
+  chk(RS.keepChars({ wpm: 80 }, { wpm: 80.0123, ms: 60023 }).nc === undefined, "characters that do not give back the speed are not kept");
+  chk(RS.resultWpm({ wpm: 80, _wpmExact: exact }) === exact && RS.resultWpm({ wpm: 61.5 }) === 61.5, "a result's exact speed: _wpmExact where the practice page kept it, else wpm");
+
+  /* lifetime.bestTestWpm and the 80 wpm marks. */
+  P.updateActive((p) => { p.lifetime = { sessions: 0, chars: 0, correctChars: 0, totalMs: 0, bestTestWpm: 0, bestTestAcc: 0, streakDays: 0, lastDay: null }; p.sessions = []; p.testBests = {}; p.lessonBests = {}; p.achievements = []; return p; });
+  const res = { mode: "time", duration: 60, wpm: 80, raw: 80, _wpmExact: exact, _rawExact: exact, accuracy: 99, consistency: 80, chars: 404, correctChars: nc, errors: 1, ms, target: "a b", lang: "english" };
+  const out = recordSession(res, null);
+  const prof = P.getActive();
+  chk(near(prof.lifetime.bestTestWpm, exact), "lifetime.bestTestWpm keeps the exact speed, not the tenth", String(prof.lifetime.bestTestWpm));
+  chk(!(prof.achievements || []).includes("wpm-80") && (prof.achievements || []).includes("wpm-75"), "a test shown at 79.97 wpm earns 75 wpm, and not 80", JSON.stringify((out.meta || {}).achievementsEarned));
+  const run = prof.sessions[0];
+  const fake = (over) => ({ ...run, chars: 2500, acc: 99, cons: 95, noBest: "ranked", ...over });
+  const byId = (id) => A.ALL_ACHIEVEMENTS.find((a) => a.id === id);
+  for (const id of ["speed-and-acc", "sustain-80-500", "cons-90-80", "ranked-80"]) {
+    const a = byId(id);
+    chk(!!a && !a.test({ sessions: [fake({})] }) && a.test({ sessions: [fake({ nc: undefined })] }), `${id}: not with a run of 79.97 kept as 80.0; yes with a run from before kept as 80.0`);
+  }
+  /* A record with only its tenth is judged on it, as before. */
+  chk(A.ALL_ACHIEVEMENTS.find((a) => a.id === "wpm-80").test({ lifetime: { bestTestWpm: 80 } }), "a lifetime best kept before as 80.0 still earns 80 wpm");
+
+  /* Lessons: the pass, the best and the lesson marks. */
+  const lessonMark = byId("lesson-wpm-80");
+  chk(!lessonMark.test({ lessonBests: { 5: rec } }) && lessonMark.test({ lessonBests: { 5: { wpm: 80, acc: 99 } } }), "Clear a lesson at 80 wpm: not with a best of 79.97 kept as 80.0; yes with an old best of 80.0");
+  const sr = src("src/assets/js/engine/session-recorder.js");
+  chk(/lessonPassed\(runWpm\(entry\)/.test(sr), "the lesson's record says passed on the exact speed");
+  const pb = src("src/assets/js/pages/practice-boot.js");
+  chk(/exactWpm\(result\) > runWpm\(best\)/.test(pb) && /setLessonBest\(lessonKey, bestOf\(result\)\)/.test(pb) && /p\.drillBests\[state\.drillId\] = bestOf\(result\)/.test(pb) && /p\.challengeBests\[activeChallenge\.id\] = bestOf\(result\)/.test(pb), "a lesson's, drill's and challenge's best is decided on the exact speed and keeps its characters");
+  chk(/lessonPassed\(exactW, result\.accuracy/.test(pb), "and the lesson's analytics event agrees with the card");
+  for (const f of ["src/assets/js/pages/puzzle-run.js", "src/assets/js/pages/endurance-run.js"]) {
+    chk(/resultWpm\(result\) > runWpm\(prevBest\)/.test(src(f)) && /keepChars\(/.test(src(f)), `${f.split("/").pop()}: its best is decided on the exact speed and keeps its characters`);
+  }
+  const endBest = RS.keepChars({ wpm: 80 }, { wpm: 11998 / 150, ms: 1800000 });
+  chk(endBest.nc === 11998 && !byId("endurance-80-30").test({ enduranceBests: { "t:1800": endBest } }) && byId("endurance-80-30").test({ enduranceBests: { "t:1800": { wpm: 80 } } }), "an endurance best of 79.99 kept as 80.0 is not 80 wpm for half an hour; one from before of 80.0 is", JSON.stringify(endBest));
+
+  /* Missions: the usual speed and the runs at it. */
+  const day = (d, w, n) => ({ id: `u${d}`, at: `2026-11-${String(d).padStart(2, "0")}T10:00:00.000Z`, mode: "time", acc: 97, wpm: w, chars: 300, ms: 60000, ...(n != null ? { nc: n } : {}) });
+  const idx = MI.indexProfile({ sessions: [day(20, 80, 400), day(21, 80, 400), day(22, 80, 400), day(23, 80, 399), day(24, 80, 399)] });
+  chk(near(MI.usualSpeed(idx, "2026-11-30"), 80) && idx.sorted.some((s) => near(s.wpm, 79.8)), "a mission's usual speed reads each run's exact speed", JSON.stringify(idx.sorted.map((s) => s.wpm)));
+
+  /* Sync: two bests that keep the same tenth rank by their exact speeds, either way round. */
+  const slow = { wpm: 80, acc: 99, at: "2026-11-01T00:00:00.000Z", nc: 400, ms: 60023 }, fast = { wpm: 80, acc: 97, at: "2026-11-02T00:00:00.000Z", nc: 400, ms: 59990 };
+  const ab = M.maxByField({ k: slow }, { k: fast }), ba = M.maxByField({ k: fast }, { k: slow });
+  chk(ab.k === fast && ba.k === fast, "sync keeps the faster of two bests that round to the same tenth, whichever device it came from", JSON.stringify(ab.k));
+  const old1 = { wpm: 80.1, acc: 99, at: "2026-11-01T00:00:00.000Z" };
+  chk(M.maxByField({ k: old1 }, { k: fast }).k === old1, "a best from before, with only its tenth, is compared on it");
+  chk(M.puzzleRank(fast) === RS.runWpm(fast) && M.puzzleRank({ score: 7, wpm: 99 }) === 7, "a mode's best on /modes/ ranks by its exact speed, a quiz's by its score");
+  const blobOf = (best) => M.toBlob({ id: "p1", lifetime: { bestTestWpm: best } }, "d", "2026-12-01T00:00:00.000Z");
+  chk(near(blobOf(exact).testBest.wpm, exact), "a device sends its exact lifetime best");
+
+  /* Race boards: the score is the speed to two places. */
+  const G = [130, 170, 230, 270];
+  let tt = 0;
+  const keysAt = (at) => { tt = 0; const base = Array.from({ length: 150 }, (_, i) => (tt += G[i % 4])); return base.map((t, i) => [i === 149 ? at : Math.round((t * at) / tt), "a", "r"]); };
+  const logOf = (ev) => { let last = 0; const t = []; for (const [a] of ev) { t.push(a - last); last = a; } return { t, k: ev.map((e) => e[1]).join(""), r: ev.map((e) => e[2]).join("") }; };
+  const raceAt = (board, at, claim) => checkRound({ board, log: logOf(keysAt(at)), claimed: { score: claim, ms: at, won: true }, wallMs: 3600000 });
+  const r1 = raceAt("race-easy", 29900, 1800000 / 29900);
+  chk(r1.ok && r1.score === 60.2, "a race's score is its exact speed to two places (60.20)", JSON.stringify(r1));
+  const r2 = raceAt("race-easy", 29900, 60);
+  chk(r2.ok && r2.score === 60.2, "a card from before, claiming it whole, is taken, and the score is the exact speed", JSON.stringify(r2));
+  const r3 = raceAt("race-medium", 30005, 60);
+  chk(!r3.ok && r3.flags.includes("not_won"), "59.99 wpm does not beat a ghost at 60", JSON.stringify(r3.flags));
+  chk(gameBoard("race-pro").speed && scoreText("race-pro", 101) === "101.00 wpm" && scoreText("race-pro", 60.2) === "60.20 wpm" && scoreText("catch-sprint", 3000) === "3,000 points", "a race's board shows two places, an old whole entry as 101.00; points stay whole");
+  const r120 = byId("race-120"), raced = (hs) => ({ gameStats: { byMode: { "race-pro": { highScore: hs, wins: 1, rounds: 1 } } } });
+  chk(!r120.test(raced(119.996)) && r120.test(raced(120)), "A win at 120 wpm: not with a race of 119.996 wpm, which a whole score made 120", JSON.stringify([r120.test(raced(119.996)), r120.test(raced(120))]));
+  const race = src("src/assets/js/games/race.js"), shell = src("src/assets/js/games/shell.js");
+  chk(/exactScore: true/.test(race) && /score: speed, wpm: speed/.test(race) && /game\.exactScore \?/.test(shell), "the race keeps and posts its exact speed as its score");
+  const worker = src("workers/api/src/lb/games.ts");
+  chk(/ADD COLUMN exact REAL/.test(worker) && /exact = excluded\.exact/.test(worker) && /ORDER BY \$\{SCORE\} DESC/.test(worker), "the account service stores, orders and reads the two-place score");
+  const mig = src("workers/api/migrations/0078_game_scores_exact.sql");
+  chk(/ALTER TABLE game_entries ADD COLUMN exact REAL;/.test(mig) && /UPDATE game_entries SET exact = score WHERE exact IS NULL;/.test(mig) && !/\bDROP\b|\bDELETE\b/i.test(mig.replace(/^--.*$/gm, "")), "migration 0078 adds the column and copies each old score, dropping nothing");
 }
 
 /* ── the browser half ─────────────────────────────────────────────── */

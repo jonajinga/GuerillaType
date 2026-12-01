@@ -293,3 +293,87 @@ describe("tickets and the switch", () => {
     expect(await env.DB.prepare("SELECT 1 FROM game_entries WHERE user_id = ?").bind(u.id).first()).toBeNull();
   });
 });
+
+/* Release 277 (the owner, December 1, 2026: "two decimals"): a race's
+   score is its speed to two places, kept in game_entries.exact
+   (migration 0078) beside the whole score an older Worker reads. */
+describe("Typing Race to two decimal places", () => {
+  /* 150 right keys with a hand's gaps, stretched so the last is at `at` ms. */
+  function race(at: number): Ev[] {
+    const G = [130, 170, 230, 270];
+    let tt = 0;
+    const base = Array.from({ length: 150 }, (_, i) => (tt += G[i % 4]!));
+    return base.map((t, i) => [i === 149 ? at : Math.round((t * at) / tt), "a", "r"] as Ev);
+  }
+  const exact = (at: number) => (150 / 5) / (at / 60000);
+  const two = (v: number) => Math.round(v * 100) / 100;
+  const post = async (h: Record<string, string>, id: string, board: string, at: number, claim = exact(at)) => {
+    const tk = await issueGameTicket(env, id, board, Date.now() - 5 * 60_000);
+    return (await submit(h, { ticket: tk.ticket, log: pack(race(at)), claimed: { score: claim, ms: at, won: true } })).json<any>();
+  };
+
+  it("keeps and shows the speed to two places, from an exact claim or a whole one", async () => {
+    const { u, h } = await signIn();
+    /* 30 words in 29.9 seconds: 60.2006... wpm. */
+    const res = await post(h, u.id, "race-easy", 29_900);
+    expect(res.accepted).toBe(true);
+    expect(res.computed.score).toBe(60.2);
+    expect(res.windows[0].best.score).toBe(60.2);
+    const row = await env.DB.prepare("SELECT score, exact FROM game_entries WHERE user_id = ? AND period = 'all'").bind(u.id).first<any>();
+    expect(row).toEqual({ score: 60, exact: 60.2 });
+    const b = await (await call("GET", "/lb/games/race-easy", h)).json<any>();
+    expect(b.entries[0].score).toBe(60.2);
+    expect(b.me.score).toBe(60.2);
+    const hub = await (await call("GET", "/lb/games/hub", h)).json<any>();
+    expect(hub.boards.find((x: any) => x.board === "race-easy").leader.score).toBe(60.2);
+    /* A card from before claims the speed whole: the Worker's own speed is kept. */
+    const other = await signIn();
+    const old = await post(other.h, other.u.id, "race-easy", 27_700, Math.round(exact(27_700)));
+    expect(old.accepted).toBe(true);
+    expect(old.computed.score).toBe(two(exact(27_700)));
+  });
+
+  it("judges the ghost on the exact speed: 59.99 wpm does not beat a ghost at 60", async () => {
+    const { u, h } = await signIn();
+    const res = await post(h, u.id, "race-medium", 30_005);
+    expect(two(exact(30_005))).toBe(59.99);
+    expect(res.accepted).toBe(false);
+    expect(res.reason).toBe("not_won");
+  });
+
+  it("ranks two speeds with the same whole number by their two places", async () => {
+    const a = await signIn(), b = await signIn();
+    /* 60.25 and 60.40 wpm: both 60 whole. */
+    const ra = await post(a.h, a.u.id, "race-easy", Math.round(1_800_000 / 60.25));
+    const rb = await post(b.h, b.u.id, "race-easy", Math.round(1_800_000 / 60.4));
+    expect(ra.rank).toBe(1);
+    expect(rb.rank).toBe(1);
+    const board = await (await call("GET", "/lb/games/race-easy", a.h)).json<any>();
+    expect(board.entries.map((e: any) => e.score)).toEqual([60.4, 60.25]);
+    expect(board.me.rank).toBe(2);
+    /* A slower round of the same whole speed does not replace a faster one. */
+    const slower = await post(b.h, b.u.id, "race-easy", Math.round(1_800_000 / 60.1));
+    expect(slower.windows[0].improved).toBe(false);
+    expect(slower.windows[0].best.score).toBe(60.4);
+    /* A faster one does. */
+    const faster = await post(a.h, a.u.id, "race-easy", Math.round(1_800_000 / 60.45));
+    expect(faster.windows[0].improved).toBe(true);
+    expect(faster.rank).toBe(1);
+  });
+
+  it("reads an entry from before as its whole score to two places, and a stale exact as its whole score", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    const at = new Date().toISOString();
+    const put = (id: string, score: number, ex: number | null) => env.DB.prepare(
+      "INSERT INTO game_entries (board, period, user_id, score, exact, ms, acc, at) VALUES ('race-pro', 'all', ?, ?, ?, 20000, 100, ?)",
+    ).bind(id, score, ex, at).run();
+    /* As migration 0078 leaves an old entry: its whole score copied. */
+    await put(a.u.id, 101, 101);
+    /* Written by an older Worker after the migration: no exact. */
+    await put(b.u.id, 104, null);
+    /* Raised by an older Worker after the migration: exact left behind. */
+    await put(c.u.id, 107, 102.5);
+    const board = await (await call("GET", "/lb/games/race-pro?window=all", a.h)).json<any>();
+    expect(board.entries.map((e: any) => e.score)).toEqual([107, 104, 101]);
+  });
+});

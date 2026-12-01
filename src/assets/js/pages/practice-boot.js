@@ -411,6 +411,7 @@ import { coinLine, coinMark, playCoinLine } from "../fx/coin-line.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
 import { speedUnit, speedValue, speedText, ruleText, inUnit, fillUnitLabels, tickText, toUnit, UNIT_NAMES, speedBelow, runWpm } from "../util/speed-unit.js";
+import { resultWpm, keepChars } from "../util/run-speed.js";
 import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, wholeAccuracy, graphsFromZero, axisFloor, belowPair, shownConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
 import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
@@ -556,7 +557,11 @@ const cardNumber = (n) => shownNumber(n, showDecimals(prefs));
    its lines show is rounded once from these (release 257), so 39.47
    wpm reads 39.47, and history, worked out from the run's characters
    and time, agrees. */
-const exactWpm = (r) => (r && Number.isFinite(r._wpmExact) ? r._wpmExact : Number(r && r.wpm) || 0);
+const exactWpm = resultWpm;
+/* A lesson's, a drill's or a challenge's best: the tenths, as before,
+   and the characters and time behind the run's exact speed (release
+   277), which the achievements and sync judge (util/run-speed.js). */
+const bestOf = (r) => keepChars({ wpm: r.wpm, acc: r.accuracy, at: new Date().toISOString() }, { wpm: resultWpm(r), ms: r.ms });
 const exactRaw = (r) => (r && Number.isFinite(r._rawExact) ? r._rawExact : Number(r && r.raw) || 0);
 const cardSpeed = (wpm, exact) => spv(Number.isFinite(exact) ? exact : wpm);
 
@@ -4213,15 +4218,17 @@ function handleFinish(result) {
     Analytics.perfectSession({ mode: state.mode, wpm, chars: result.chars });
   }
   // Speed milestones (50 / 75 / 100 / 125 / 150 wpm).
-  if (wpm >= 50) {
-    const tier = wpm >= 150 ? 150 : wpm >= 125 ? 125 : wpm >= 100 ? 100 : wpm >= 75 ? 75 : 50;
+  /* Each tier and a lesson's pass judged on the exact speed (release 277). */
+  const exactW = exactWpm(result);
+  if (exactW >= 50) {
+    const tier = exactW >= 150 ? 150 : exactW >= 125 ? 125 : exactW >= 100 ? 100 : exactW >= 75 ? 75 : 50;
     Analytics.speedMilestone({ mode: state.mode, tier, wpm });
   }
   // Lesson + challenge outcome (passed/failed semantics derived from
   // the engine's pass criteria when state.lessonId or activeChallenge
   // is set).
   if (state.lessonId != null) {
-    const passed = lessonPassed(wpm, acc, state.lessonId);
+    const passed = lessonPassed(exactW, result.accuracy, state.lessonId);
     if (passed) Analytics.lessonPassed({ lesson: state.lessonId, wpm, acc });
     else Analytics.lessonFailed({ lesson: state.lessonId, wpm, acc });
   }
@@ -4492,8 +4499,11 @@ function handleFinish(result) {
     if (!result._notSaved) updateActive((p) => {
       p.challengeBests = p.challengeBests || {};
       const cur = p.challengeBests[activeChallenge.id];
-      if (evalRes.passed && (!cur || result.wpm > cur.wpm)) {
-        p.challengeBests[activeChallenge.id] = { wpm: result.wpm, acc: result.accuracy, at: new Date().toISOString() };
+      /* Decided on the exact speeds, and the run's characters kept, so
+         sync and the achievements judge the speed the card showed
+         (release 277). */
+      if (evalRes.passed && (!cur || exactWpm(result) > runWpm(cur))) {
+        p.challengeBests[activeChallenge.id] = bestOf(result);
       }
       /* A challenge tried and not cleared is kept too, so its list can
          say "Tried" after the run has left history. */
@@ -4524,7 +4534,7 @@ function handleFinish(result) {
     if (d.done && !result._notSaved) updateActive((p) => {
       p.drillBests = p.drillBests && typeof p.drillBests === "object" ? p.drillBests : {};
       const cur = p.drillBests[state.drillId];
-      if (!cur || result.wpm > cur.wpm) p.drillBests[state.drillId] = { wpm: result.wpm, acc: result.accuracy, at: new Date().toISOString() };
+      if (!cur || exactWpm(result) > runWpm(cur)) p.drillBests[state.drillId] = bestOf(result);
       return p;
     });
   }
@@ -4547,8 +4557,8 @@ function handleFinish(result) {
     /* A flagged run (engine/limits.js, FLAG_WPM) counts toward nothing,
        so it sets no lesson best, which the lesson achievements read
        (release 243: "Clear a lesson at 80 wpm" was earned by one). */
-    if (passed && !result.suspect && (!best || result.wpm > best.wpm)) {
-      setLessonBest(lessonKey, { wpm: result.wpm, acc: result.accuracy, at: new Date().toISOString() });
+    if (passed && !result.suspect && (!best || exactWpm(result) > runWpm(best))) {
+      setLessonBest(lessonKey, bestOf(result));
     }
     result.lessonPassed = passed;
   }
