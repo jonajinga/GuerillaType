@@ -24,7 +24,7 @@
 import { QUOTE_BOARD_RE, isQuoteBoard, useRankedQuotes, hasRankedQuotes, rankedText, windowOf, periodOf } from "../engine/ranked.js";
 import { preflight, reasonText, errorText, ordinal, periodPhrase, PENDING_TEXT } from "./boards.js";
 import { icon } from "../util/icons.js";
-import { speedUnit, preciseText, inUnit } from "../util/speed-unit.js";
+import { speedUnit, speedText, inUnit } from "../util/speed-unit.js";
 import { OFF_TEXT, offHtml, postingNow, rememberPosting } from "./posting.js";
 import { htmlEscape } from "../util/dom.js";
 
@@ -105,7 +105,7 @@ export function outcomeOf(res) {
   if (!res.accepted && res.reason === "posting_off") return { state: "refused", reason: res.reason, text: OFF_TEXT };
   if (!res.accepted) return { state: "refused", reason: res.reason, text: `Not posted: ${inUnit(reasonText(res.reason), unit)} Your next run can post.` };
   if (res.pending) return { state: "posted", reason: "pending", text: PENDING_TEXT };
-  const wpm = (n) => (unit === "wpm" ? `${Math.round(Number(n) * 100) / 100} wpm` : preciseText(n, unit));
+  const wpm = (n) => speedText(n, unit);
   const list = Array.isArray(res.windows) ? res.windows : [];
   const w = list.find((x) => x.window === "all") || list[0] || { period: res.period, rank: res.rank, best: res.best, improved: res.improved };
   const when = whenOf(w.period);

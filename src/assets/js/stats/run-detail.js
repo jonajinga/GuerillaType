@@ -21,7 +21,7 @@
 import { analyseRun } from "../engine/metrics.js";
 import { loadD3 } from "./d3-loader.js";
 import { htmlEscape } from "../util/dom.js";
-import { speedUnit, speedUnitOf, speedText, speedValue, toUnit, unitValueText } from "../util/speed-unit.js";
+import { speedUnit, speedUnitOf, speedText, speedValue, toUnit, unitValueText, tickText, runWpm } from "../util/speed-unit.js";
 import { axisFloor } from "../util/number-look.js";
 
 /* The chart is drawn at the width its box actually has, measured at
@@ -152,7 +152,7 @@ function chartLabel(run, unit) {
   const s = run.series;
   const peak = speedValue(Math.max(0, ...s.burst), unit);
   const errs = s.errors.reduce((a, b) => a + b, 0);
-  return `Speed over ${s.seconds} seconds: finished at ${speedText(run.wpm, unit)}, fastest second ${peak} raw, ${errs} wrong ${errs === 1 ? "key" : "keys"}.`;
+  return `Speed over ${s.seconds} seconds: finished at ${speedText(runWpm(run), unit)}, fastest second ${peak} raw, ${errs} wrong ${errs === 1 ? "key" : "keys"}.`;
 }
 
 /* The series with its speeds in a unit, for the chart and its readout;
@@ -269,7 +269,7 @@ function drawChart(el, series, d3, fromZero = true) {
   for (const tv of ticksY) {
     const ty = y(tv);
     parts.push(`<line class="chart__axis" x1="${PAD.l}" x2="${W - PAD.r}" y1="${ty}" y2="${ty}" stroke-dasharray="2,4" stroke-opacity=".3"></line>`);
-    parts.push(`<text class="chart__tick" x="${PAD.l - 6}" y="${ty + 3}" text-anchor="end">${unitValueText(tv, series.unit)}</text>`);
+    parts.push(`<text class="chart__tick" x="${PAD.l - 6}" y="${ty + 3}" text-anchor="end">${tickText(tv)}</text>`);
   }
   for (const tv of ticksX) {
     parts.push(`<text class="chart__tick" x="${x(tv)}" y="${H - PAD.b + 16}" text-anchor="middle">${secondsLabel(tv)}</text>`);

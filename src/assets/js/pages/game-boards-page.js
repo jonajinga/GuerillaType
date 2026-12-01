@@ -17,7 +17,7 @@
 import { GAME_BOARDS, gameBoard } from "../games/game-boards.js";
 import { codenameBits } from "../social/rank-tag.js";
 import { ordinal, scoreText } from "../lb/game-post.js";
-import { speedUnit, speedText } from "../util/speed-unit.js";
+import { speedUnit, speedText, ruleText } from "../util/speed-unit.js";
 import { wholeAccuracy } from "../util/number-look.js";
 
 const $ = (id) => document.getElementById(id);
@@ -42,7 +42,7 @@ const find = (id) => {
   for (const g of games) for (const b of g.boards) if (b.board === id) return { g, b };
   return null;
 };
-const modeName = (b) => (b.ghost ? speedText(b.ghost, UNIT) : b.label);
+const modeName = (b) => (b.ghost ? ruleText(b.ghost, UNIT) : b.label);
 /* "Ciphers, Sprint"; a game's one board (Word chain) by the game alone. */
 const boardName = (f) => (f.b.only ? f.g.title : `${f.g.title}, ${modeName(f.b)}`);
 

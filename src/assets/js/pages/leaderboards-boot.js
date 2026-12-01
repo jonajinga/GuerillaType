@@ -54,7 +54,7 @@ import { whenText, tick } from "../lb/countdown.js";
 import { boardFor, boardSpec, boardTest, boardLang, periodOf, periodStart, windowOf, shiftPeriod, layoutName, isRankedLayout, testHasLanguages, QUOTE_BOARD_RE } from "../engine/ranked.js";
 import { confirmModal } from "../util/modal.js";
 import { getActive } from "../profiles.js";
-import { speedUnit, speedUnitOf, preciseValue, preciseText, exactValue, fillUnitLabels } from "../util/speed-unit.js";
+import { speedUnit, speedUnitOf, speedValue, speedText, fillUnitLabels } from "../util/speed-unit.js";
 import { swipeToClose } from "../util/sheet-swipe.js";
 
 const $ = (id) => document.getElementById(id);
@@ -226,9 +226,8 @@ function say(text) {
 
 const fmt1 = (n) => (Math.round(Number(n) * 10) / 10).toFixed(1);
 /* Each reader sees the boards in their own speed unit
-   (util/speed-unit.js), to one more place than elsewhere so that ties
-   show, as the boards' one decimal of wpm always did. The boards keep
-   wpm. */
+   (util/speed-unit.js), to two places as every speed is (release 257),
+   which is all a board keeps. The boards keep wpm. */
 const UNIT = speedUnit();
 fillUnitLabels(document, UNIT);
 
@@ -525,7 +524,7 @@ function paintMe(data, closed) {
     const p = document.createElement("p");
     p.className = "lb__me-none";
     p.dataset.pending = "1";
-    p.textContent = `Your run of ${preciseText(wait.wpm, UNIT)} is waiting for review. It goes on the board once it is checked.`;
+    p.textContent = `Your run of ${speedText(wait.wpm, UNIT)} is waiting for review. It goes on the board once it is checked.`;
     el.me.appendChild(p);
   }
 }
@@ -626,7 +625,7 @@ function row(e, me) {
   who.appendChild(line);
   tr.appendChild(who);
 
-  tr.appendChild(cell(preciseValue(e.wpm, UNIT), "lb__num lb__wpm"));
+  tr.appendChild(cell(speedValue(e.wpm, UNIT), "lb__num lb__wpm"));
   tr.appendChild(cell(`${fmt1(e.acc)}%`, "lb__num lb__acc"));
   return tr;
 }
@@ -685,7 +684,7 @@ function openEntry(e, total) {
   sheet.place.textContent = friends ? `${ordinal(e.rank)} among your friends` : `${ordinal(e.rank)} on ${periodPhrase(current.period, now())}`;
   /* The run's speed as the service keeps it, to the hundredth (release
      250); the row keeps one decimal. */
-  sheet.speed.textContent = exactValue(e.wpm, UNIT);
+  sheet.speed.textContent = speedValue(e.wpm, UNIT);
   sheet.acc.textContent = `${fmt1(e.acc)}%`;
   sheet.con.textContent = `${Math.round(Number(e.consistency) || 0)}%`;
   /* The layout the run was typed on, as its typist's setting said
@@ -781,7 +780,7 @@ function report() {
   closeEntry();
   const period = current.period;
   const boardId = current.board;
-  el.reportWho.textContent = `${e.handle}, ${ordinal(e.rank)}, ${preciseText(e.wpm, UNIT)} on ${periodPhrase(period, now())}, ${boardName(boardId).replace(/^./, (c) => c.toLowerCase())}.`;
+  el.reportWho.textContent = `${e.handle}, ${ordinal(e.rank)}, ${speedText(e.wpm, UNIT)} on ${periodPhrase(period, now())}, ${boardName(boardId).replace(/^./, (c) => c.toLowerCase())}.`;
   const form = el.report.querySelector("form");
   form.reset();
   el.report.returnValue = "";

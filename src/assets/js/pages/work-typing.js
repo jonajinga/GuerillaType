@@ -16,7 +16,7 @@
 
 import { getActive } from "../profiles.js";
 import { workTotals } from "../engine/work-stats.js";
-import { speedUnit, speedValue, toUnit, unitDecimals } from "../util/speed-unit.js";
+import { speedUnit, speedValue, speedNumber } from "../util/speed-unit.js";
 import { barChart } from "../stats/line-chart.js";
 import { wholeAccuracy } from "../util/number-look.js";
 
@@ -73,8 +73,7 @@ export function mountWorkTyping(host, opts = {}) {
     /* One bar per chapter typed, in order, labeled by its number; with
        many, every few labeled, so no two labels meet. */
     const every = Math.max(1, Math.ceil(chs.length / 12));
-    const dec = unitDecimals(unit);
-    const draw = () => barChart(svg, chs.map((c, i) => ({ v: Number(toUnit(c.wpm, unit).toFixed(dec)), label: i % every === 0 ? String(c.ch + 1) : "", on: c === fastest })), { height: 160 });
+    const draw = () => barChart(svg, chs.map((c, i) => ({ v: speedNumber(c.wpm, unit), label: i % every === 0 ? String(c.ch + 1) : "", on: c === fastest })), { height: 160 });
     draw();
     let w = svg.clientWidth;
     if (typeof ResizeObserver === "function") new ResizeObserver(() => { if (svg.clientWidth !== w) { w = svg.clientWidth; draw(); } }).observe(svg);

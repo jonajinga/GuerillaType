@@ -174,7 +174,11 @@ export function evaluateGoal(goal, result, rules, unit = "wpm") {
     if (!s) return { passed: false, reasons: ["the run ended before the scored part began"] };
     result = Object.assign({}, result, { wpm: s.wpm, accuracy: s.accuracy });
   }
-  if (goal.wpm != null && result.wpm < goal.wpm) { passed = false; const [v, g] = speedBelow(result.wpm, goal.wpm, unit); reasons.push(`${v}, below the ${g} goal`); }
+  /* The run's exact speed where it has one (the practice page keeps it
+     beside the record's tenth), the speed its card shows (release 257),
+     so a run shown under the goal never passes it. */
+  const wpm = !(rules && rules.scoreFrom) && Number.isFinite(result._wpmExact) ? result._wpmExact : result.wpm;
+  if (goal.wpm != null && wpm < goal.wpm) { passed = false; const [v, g] = speedBelow(wpm, goal.wpm, unit); reasons.push(`${v}, below the ${g} goal`); }
   if (goal.acc != null && result.accuracy < goal.acc) { passed = false; const [v, g] = belowPair(result.accuracy, goal.acc, 0); reasons.push(`${v}% accuracy, below ${g}%`); }
   if (goal.consistency != null) {
     /* A run with fewer than two finished words has no consistency, and

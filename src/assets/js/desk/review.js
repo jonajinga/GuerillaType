@@ -6,6 +6,7 @@
    while a run waits; to anyone but the owner the service answers 404
    and nothing shows. Codenames are written with textContent only. */
 
+import { wpmText } from "../util/speed-figure.js";
 import { boardName, longDate, watchUrl } from "../lb/boards.js";
 
 export async function mountReview(msgs, say = () => {}) {
@@ -37,7 +38,7 @@ export async function mountReview(msgs, say = () => {}) {
       li.append(row);
       row.append(el("span", "desk-row__dot"));
       const main = el("span", "desk-row__main");
-      main.append(el("span", "desk-row__title", `${r.handle}, ${Math.round(r.wpm * 100) / 100} wpm`));
+      main.append(el("span", "desk-row__title", `${r.handle}, ${wpmText(r.wpm)}`));
       main.append(el("span", "desk-row__sub", `${boardName(r.board)}, ${Math.round(r.acc * 10) / 10}% accuracy, ${longDate(r.at)}`));
       row.append(main);
       const actions = el("span", "desk-row__end desk-review__actions");

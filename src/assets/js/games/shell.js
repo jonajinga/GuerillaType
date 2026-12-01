@@ -46,7 +46,7 @@ import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey } from "
 import { getActive, updateActive } from "../profiles.js";
 import { todayIso } from "../util/format.js";
 import { setRunning, setPaused } from "../util/run-state.js";
-import { speedUnit, speedText } from "../util/speed-unit.js";
+import { speedUnit, speedText, ruleText } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
 import { countUp } from "../fx/count-up.js";
 import { Analytics } from "../analytics.js";
@@ -548,7 +548,7 @@ export function runGame(game) {
     playFinish();
 
     const typingMin = tally.typingMs / 60000;
-    const wpm = sum.wpm != null ? sum.wpm : (typingMin > 0 ? Math.round((tally.typedChars / 5) / typingMin) : 0);
+    const wpm = sum.wpm != null ? sum.wpm : (typingMin > 0 ? (tally.typedChars / 5) / typingMin : 0);
     const keys = tally.right + tally.wrong;
     const acc = keys ? Math.round((tally.right / keys) * 1000) / 10 : 0;
     const score = Math.max(0, Math.round(sum.score || 0));
@@ -683,7 +683,7 @@ export function runGame(game) {
       const roundLog = { t: log.t, k: log.k, r: log.r };
       const claimed = { score, ms: Math.round(gameMs), won: !!sum.won, count: Number(sum.count) || 0, quit: !!outcome.quit };
       /* A race's mode is its ghost's speed, in the reader's unit. */
-      const name = `${data.title}, ${modeOf(mode).ghost ? speedText(modeOf(mode).ghost, UNIT) : modeOf(mode).label}`;
+      const name = `${data.title}, ${modeOf(mode).ghost ? ruleText(modeOf(mode).ghost, UNIT) : modeOf(mode).label}`;
       const notCounted = game.notCounted ? game.notCounted(mode) : "";
       import("../lb/game-post.js")
         .then((m) => m.postRound(boardBox, boardStart, { board: boardId, name, log: roundLog, claimed, texts: sum.texts || null, counts, notCounted }))

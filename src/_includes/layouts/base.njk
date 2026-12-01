@@ -145,21 +145,23 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
    observer that stops when the page is parsed, so no frame ever shows
    wpm first. __gtSpeed(40) is "40 wpm", or "200 cpm" (with true, the
    number alone), and __gtSpeeds(text) does the same to every "40 wpm"
-   in a sentence, for the inline scripts that write a speed later. The
-   rounding is speedNumber()'s; check-speed-units holds the two equal. #}
+   in a sentence, for the inline scripts that write a speed later. A
+   speed in markup is a rule's speed (a goal, a rank's start), written
+   as util/speed-unit.js ruleText writes it: rounded once to two places,
+   with no zeros after the point. tt:speed-whole is Show decimals off,
+   which the readouts' room (data-reserve) follows: "000.00", or "000"
+   whole. check-speed-units holds the two equal. #}
 <script>{% minscript %}
 (function(){
-  var u = "wpm";
-  try { var s = localStorage.getItem("tt:speed-unit"); if (/^(cpm|wps|cps|wph)$/.test(s || "")) u = s; } catch (e) {}
-  var k = { wpm: 1, cpm: 5, wps: 1 / 60, cps: 5 / 60, wph: 60 }[u], dec = u === "wps" || u === "cps" ? 1 : 0, p = Math.pow(10, dec);
+  var u = "wpm", whole = false;
+  try { var s = localStorage.getItem("tt:speed-unit"); if (/^(cpm|wps|cps|wph)$/.test(s || "")) u = s; whole = localStorage.getItem("tt:speed-whole") === "1"; } catch (e) {}
+  var k = { wpm: 1, cpm: 5, wps: 1 / 60, cps: 5 / 60, wph: 60 }[u];
   var sp = function (wpm, bare) {
-    /* As util/speed-unit.js speedNumber (release 241): wpm from its
-       tenth, any other unit converted from the value given, unrounded. */
-    var n = Number(wpm) || 0;
-    var w = u === "wpm" ? Math.round(n * 10) / 10 : Math.round(n * k * 1e6) / 1e6;
-    var v = Math.round(w * p) / p;
-    var t = dec ? v.toFixed(dec) : String(v);
-    if (u === "wph") t = t.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    /* As util/speed-unit.js ruleValue: converted, then rounded once to
+       two places (util/speed-figure.js), the zeros after the point left off. */
+    var n = (Number(wpm) || 0) * k;
+    var t = (Math.round(Math.round(n * 100 * 1e6) / 1e6) / 100).toFixed(2).replace(/\.?0+$/, "");
+    t = t.replace(/^(\d+)/, function (m) { return m.replace(/\B(?=(\d{3})+(?!\d))/g, ","); });
     return bare ? t : t + " " + u;
   };
   window.__gtUnit = u;
@@ -167,8 +169,8 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
   window.__gtSpeeds = function (text) {
     return u === "wpm" ? String(text) : String(text).replace(/(\d[\d,]*(?:\.\d+)?)(\+?) wpm\b/g, function (m, n, plus) { return sp(Number(n.replace(/,/g, "")), true) + plus + " " + u; });
   };
-  if (u === "wpm" || !window.MutationObserver) return;
-  var R = { cpm: "0000", wps: "0.0", cps: "00.0", wph: "00,000" }[u];
+  if ((u === "wpm" && !whole) || !window.MutationObserver) return;
+  var R = { wpm: "000", cpm: "0,000", wps: "0", cps: "00", wph: "00,000" }[u] + (whole ? "" : ".00");
   var SEL = "[data-speed-unit],[data-speed-wpm],[data-speed-reserve],[data-speed-reserve-text]";
   var put = function (el, t) { if (el.textContent !== t) el.textContent = t; };
   var fix = function (el) {

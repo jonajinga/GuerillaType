@@ -24,7 +24,7 @@ import { mainTrack, daysSince, masteryTarget, parseTrackId, keyMastery, listMast
 import { isOwnList, getWordList, ownListName } from "../engine/own-lists.js";
 import { loadReference, referenceList } from "../engine/skill-ref.js";
 import { trackLabel, bandWords, toNext, levelMeterHtml, effSpeed, languageName } from "./xp-view.js";
-import { speedText, speedValue, speedUnit } from "../util/speed-unit.js";
+import { speedText, speedValue, speedUnit, ruleText } from "../util/speed-unit.js";
 import { partFailed } from "./part-error.js";
 import { measuredReadings, trendOf, rankCardWeeks } from "./measured-view.js";
 
@@ -113,7 +113,7 @@ export function skillLines(profile, { ref = null, words = new Map(), listName = 
   /* Mastery, at the next level's floor (the owner's decision 7). */
   if (ref) {
     const target = masteryTarget(cur.l);
-    const at = speedText(target, unit);
+    const at = ruleText(target, unit);
     const km = keyMastery(t, ref, target, PARAMS);
     const k = km.kinds;
     const seen = km.letters.filter((x) => x.n >= PARAMS.SOLID_KEY_N);
@@ -205,7 +205,7 @@ export async function paintSkill(root, profile, now = Date.now()) {
   /* How long the next rank may take (release 256; stats/measured-view.js),
      after "to go", only when the last weeks are clearly rising. */
   const weeks = rankCardWeeks(trendOf(measuredReadings(profile, now).points, now), first.wpm, first.level);
-  paintOwnRank(ownRank, first.level, (w) => speedText(w, unit)).then(() => {
+  paintOwnRank(ownRank, first.level, (w) => ruleText(w, unit)).then(() => {
     const next = weeks && ownRank && ownRank.querySelector("[data-rank-own-next]");
     if (next && next.textContent && !next.textContent.endsWith(weeks) && next.textContent !== "The highest rank") next.textContent += weeks;
   });

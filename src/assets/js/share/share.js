@@ -58,6 +58,7 @@
    the whole sheet as it always has.
 */
 
+import { speedFigure } from "../util/speed-figure.js";
 import { toast } from "../util/dom.js";
 import { Analytics } from "../analytics.js";
 import { signedInShareHandle, shareUnnamed, setShareUnnamed, shareRank, HANDLE_RE } from "./share-handle.js";
@@ -283,7 +284,7 @@ const runCardKey = (r) => (r ? ["run", r.size, r.theme, r.stats, r.handle, r.pic
 let cardUrl = "";
 function cardAlt(c) {
   const q = new URLSearchParams(renameQuery(c.runCard.stats, c.handle, c.named));
-  const bits = [`${c.runCard.speed || Math.round(Number(q.get("wpm")) || 0)} ${c.runCard.unit}`];
+  const bits = [`${c.runCard.speed || speedFigure(Number(q.get("wpm")) || 0)} ${c.runCard.unit}`];
   if (q.get("acc")) bits.push(`${q.get("acc")}% accuracy`);
   if (c.named && c.handle) {
     const rk = new URLSearchParams(renameQuery(c.runCard.stats, c.handle, c.named)).get("rk");

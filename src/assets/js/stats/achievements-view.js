@@ -12,7 +12,7 @@
    groupsOf() and nearest() are pure, so a gate can test them in node. */
 
 import { htmlEscape } from "../util/dom.js";
-import { inUnit, speedValue, speedText } from "../util/speed-unit.js";
+import { inUnit, floorValue, ruleText } from "../util/speed-unit.js";
 import { statsIcon } from "./icons.js";
 import { longestStreak } from "./summary-view.js";
 
@@ -44,7 +44,7 @@ export function ladderOf(a, profile) {
   const p = profile || {};
   const lt = p.lifetime || {};
   let m;
-  if ((m = /^wpm-(\d+)$/.exec(a.id))) return { ladder: "wpm", need: +m[1], done: Math.floor(Number(lt.bestTestWpm) || 0), unit: "wpm", mark: m[1] };
+  if ((m = /^wpm-(\d+)$/.exec(a.id))) return { ladder: "wpm", need: +m[1], done: Number(lt.bestTestWpm) || 0, unit: "wpm", mark: m[1] };
   if ((m = /^sessions-(\d+)$/.exec(a.id))) return { ladder: "runs", need: +m[1], done: Number(lt.sessions) || 0, unit: "runs", mark: short(+m[1]) };
   if ((m = /^streak-(\d+)$/.exec(a.id))) return { ladder: "streak", need: +m[1], done: longestStreak(p), unit: "days", mark: m[1] };
   if ((m = /^level-(\d+)$/.exec(a.id))) return { ladder: "level", need: +m[1], done: Number(p.skill && p.skill.peak) || 0, unit: "levels", mark: m[1] };
@@ -103,8 +103,11 @@ function medal(item, glyph, tag = "span") {
   const mark = item.step && item.step.mark ? `<span class="ach__mark">${htmlEscape(item.step.mark)}</span>` : statsIcon(glyph);
   return `<${tag} class="ach__medal" aria-hidden="true">${mark}</${tag}>`;
 }
-const count = (n, unit, UNIT) => (unit === "wpm" ? speedValue(n, UNIT).toLocaleString("en-US") : n.toLocaleString("en-US"));
-const total = (n, unit, UNIT) => (unit === "wpm" ? speedText(n, UNIT) : `${n.toLocaleString("en-US")} ${unit}`);
+/* A best speed toward a speed to reach: rounded down, never up, so it
+   never reads as reached before it is (release 243); the speed to
+   reach is a rule's. */
+const count = (n, unit, UNIT) => (unit === "wpm" ? floorValue(n, UNIT) : n.toLocaleString("en-US"));
+const total = (n, unit, UNIT) => (unit === "wpm" ? ruleText(n, UNIT) : `${n.toLocaleString("en-US")} ${unit}`);
 
 /* Draw the report. `els` are its places in the page. */
 export function renderAchievements(els, all, profile, UNIT) {

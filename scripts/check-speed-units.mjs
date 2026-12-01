@@ -47,26 +47,83 @@ const H = await mod("src/assets/js/stats/history.js");
 console.log("A. conversions and rounding");
 {
   chk(JSON.stringify(U.SPEED_UNITS) === JSON.stringify(["wpm", "cpm", "wps", "cps", "wph"]), "A. five units, wpm first", U.SPEED_UNITS.join(","));
+  /* Release 257 (the owner, December 1, 2026: "Show exact speeds to two
+     decimal places"): converted from the exact value, rounded once. */
   const cases = [
-    [54.3, "wpm", "54 wpm"], [54.3, "cpm", "272 cpm"], [54.3, "wps", "0.9 wps"], [54.3, "cps", "4.5 cps"], [54.3, "wph", "3,258 wph"],
-    [60, "wph", "3,600 wph"], [60, "cps", "5.0 cps"], [60, "wps", "1.0 wps"], [100, "cpm", "500 cpm"], [0, "cps", "0.0 cps"],
-    [189.47, "wpm", "190 wpm"], [54.45, "wpm", "55 wpm"],
+    [54.3, "wpm", "54.30 wpm"], [54.3, "cpm", "271.50 cpm"], [54.3, "wps", "0.91 wps"], [54.3, "cps", "4.53 cps"], [54.3, "wph", "3,258.00 wph"],
+    [39.47, "wpm", "39.47 wpm"], [39.47, "cpm", "197.35 cpm"], [39.47, "wps", "0.66 wps"], [39.47, "wph", "2,368.20 wph"],
+    [60, "wph", "3,600.00 wph"], [60, "cps", "5.00 cps"], [0, "cps", "0.00 cps"], [39.4, "wpm", "39.40 wpm"], [39.465, "wpm", "39.47 wpm"], [250, "cpm", "1,250.00 cpm"],
   ];
-  for (const [w, u, want] of cases) chk(U.speedText(w, u) === want, `A. ${w} wpm in ${u} is ${want}`, U.speedText(w, u));
-  /* The card's rounding: one decimal first, as the record keeps it. */
-  const shownWhole = (n) => Math.round(Math.round((Number(n) || 0) * 10) / 10);
-  const odd = [189.47, 54.45, 99.95, 12.349, 0.04, 250.5];
-  chk(odd.every((n) => U.speedValue(n, "wpm") === String(shownWhole(n))), "A. wpm rounds as the results card always did (shownWhole)", odd.map((n) => U.speedValue(n, "wpm")).join(","));
+  for (const [w, u, want] of cases) chk(U.speedText(w, u, 2) === want, `A. ${w} wpm in ${u} is ${want}`, U.speedText(w, u, 2));
+  chk(U.speedText(39.47, "wpm") === "39.47 wpm", "A. 39.47 wpm shows as 39.47, never 40: rounded once, not to a tenth and then whole", U.speedText(39.47, "wpm"));
+  /* Show decimals off: whole numbers, rounded once from the exact value. */
+  const whole = [[39.47, "wpm", "39 wpm"], [39.5, "wpm", "40 wpm"], [39.47, "cpm", "197 cpm"], [39.47, "wph", "2,368 wph"], [54.45, "wpm", "54 wpm"], [189.47, "wpm", "189 wpm"]];
+  for (const [w, u, want] of whole) chk(U.speedText(w, u, 0) === want, `A. Show decimals off: ${w} wpm in ${u} is ${want}`, U.speedText(w, u, 0));
+  chk(U.speedPlacesOf({}) === 2 && U.speedPlacesOf({ showDecimals: true }) === 2 && U.speedPlacesOf({ showDecimals: false }) === 0, "A. Show decimals is on unless turned off: two places, or whole");
+  chk(U.speedPlaces() === 2, "A. with nothing stored, a speed shows two places");
+  /* A rule's speed (a goal, a rank's start) has no zeros after the point. */
+  chk(U.ruleText(30) === "30 wpm" && U.ruleText(90, "wps") === "1.5 wps" && U.ruleText(35, "cps") === "2.92 cps" && U.ruleText(50, "cpm") === "250 cpm", "A. a rule's speed: 30 wpm, 1.5 wps, 2.92 cps", [U.ruleText(90, "wps"), U.ruleText(35, "cps")].join(", "));
   chk(U.speedUnitOf("mph") === "wpm" && U.speedUnitOf(undefined) === "wpm" && U.speedUnitOf("cps") === "cps", "A. a stored value that is not a unit reads as wpm");
   chk(U.speedUnit({ preferences: { speedUnit: "kph" } }) === "wpm" && U.speedUnit({ preferences: { speedUnit: "wph" } }) === "wph", "A. a profile's unit is read tolerantly");
   chk(U.inUnit("Hit 50 wpm in a test.", "cpm") === "Hit 250 cpm in a test.", "A. a sentence in wpm, in cpm", U.inUnit("Hit 50 wpm in a test.", "cpm"));
   chk(U.inUnit("Three runs in a row at 90+ wpm and 95+ accuracy.", "wps") === "Three runs in a row at 1.5+ wps and 95+ accuracy.", "A. 90+ wpm keeps its plus", U.inUnit("Three runs in a row at 90+ wpm and 95+ accuracy.", "wps"));
   chk(U.inUnit("Hit 50 wpm.", "wpm") === "Hit 50 wpm.", "A. and wpm leaves a sentence alone");
   chk(U.fromUnit(300, "cpm") === 60 && U.inputWpm(1.1, "wps") === 66 && U.inputWpm(3600, "wph") === 60, "A. a speed typed in a unit is kept in wpm");
-  chk(U.preciseText(54.3, "wpm") === "54.3 wpm" && U.preciseText(54.3, "wps") === "0.91 wps" && U.preciseText(54.3, "cpm") === "271.5 cpm", "A. the boards keep one more place", [U.preciseText(54.3, "wps"), U.preciseText(54.3, "cpm")].join(", "));
-  /* Release 250: a run opened from a board shows its speed as stored, to the hundredth, converted before it is rounded. */
-  chk(U.exactText(83.84, "wpm") === "83.84 wpm" && U.exactText(83.8, "wpm") === "83.80 wpm" && U.exactText(83.84, "cpm") === "419.20 cpm" && U.exactText(83.84, "wps") === "1.397 wps" && U.exactText(83.84, "cps") === "6.987 cps" && U.exactText(83.84, "wph") === "5,030.4 wph",
-    "A. a board's run, opened, shows its exact stored speed in every unit", ["wpm", "cpm", "wps", "cps", "wph"].map((u) => U.exactText(83.84, u)).join(", "));
+  /* A board entry keeps its wpm to the hundredth (release 250), and shows all of it, converted before it is rounded. */
+  chk(U.speedText(83.84, "wpm", 2) === "83.84 wpm" && U.speedText(83.8, "wpm", 2) === "83.80 wpm" && U.speedText(83.84, "cpm", 2) === "419.20 cpm" && U.speedText(83.84, "wps", 2) === "1.40 wps" && U.speedText(83.84, "wph", 2) === "5,030.40 wph",
+    "A. a board's run shows its stored speed, converted, to two places", ["wpm", "cpm", "wps", "cps", "wph"].map((u) => U.speedText(83.84, u, 2)).join(", "));
+  /* A run saved since release 241 shows its exact speed from its characters and time; an older one its tenth. */
+  chk(Math.abs(U.runWpm({ wpm: 39.5, nc: 3947, ms: 1200000 }) - 39.47) < 1e-9 && U.runWpm({ wpm: 39.4 }) === 39.4 && U.speedText(U.runWpm({ wpm: 39.4 }), "wpm", 2) === "39.40 wpm", "A. history: a new run's exact speed, an old run's tenth to two places (39.40)");
+
+  /* One helper (release 257): every speed shown goes through
+     util/speed-figure.js speedFigure; nothing rounds a speed by hand
+     on its way to the page. The scan, like release 241's for accuracy:
+     a rounding written straight before a unit ("...toFixed(1)} wpm",
+     "Math.round(w)} wpm"), a speed's toFixed, or a Math.round of a
+     speed, unless it is one of the few that are not shown (a board's
+     score, a bucket for counting, a check, a stored record). */
+  {
+    const { readdirSync, statSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const files = [];
+    const walk = (d) => { for (const f of readdirSync(d)) { const q = join(d, f); if (f === "vendor" || f === "node_modules") continue; if (statSync(q).isDirectory()) walk(q); else if (/\.(js|njk)$/.test(q)) files.push(q); } };
+    for (const d of ["src", "lib/og", "functions"]) walk(resolve(ROOT, d));
+    const HELPERS = new Set(["src/assets/js/util/speed-figure.js", "lib/og/speed-figure.js", "src/assets/js/util/speed-unit.js"]);
+    const BEFORE_UNIT = /(?:Math\.(?:round|floor|ceil)\((?:[^()]|\([^()]*\))*\)(?:\s*\/\s*\d+)?|\.toFixed\(\d\))\s*\)?\s*\}?\s*(?:wpm|cpm|wps|cps|wph)\b/;
+    const SPEED_FIXED = /\b\w*(?:wpm|Wpm|WPM|speed|Speed|burst|Burst)\w*\s*\)?\s*\.toFixed\(/;
+    const SPEED_ROUND = /Math\.(?:round|floor|ceil)\(\s*(?:\(?\s*)?[\w.]*(?:wpm|Wpm|speed|Speed|burst)\w*(?:\s*\|\|\s*0)?\s*\)/;
+    /* Not shown as a speed: each says what it is. */
+    const NOT_SHOWN = [
+      ["src/assets/js/analytics.js", "Math.round(wpm || 0)"],                       // a bucket for counting
+      ["src/assets/js/pages/practice-boot.js", "Math.max(0, Math.round(wpm || 0))"], // the same bucket
+      ["src/assets/js/pages/practice-boot.js", "Math.round(repeatWpm)"],             // the pace cursor's speed
+      ["src/assets/js/pages/practice-boot.js", "const wpm = Math.round(result.wpm || 0);"], // the finish event's bucket
+      ["src/assets/js/games/race.js", "score: Math.round(speed)"],                   // a board's score, kept whole
+      ["src/assets/js/lb/percentile.js", "Math.floor(wpm)"],                         // a band to count in
+      ["src/assets/js/share/replay.js", "Math.round(sharedWpm)"],                    // the check of a replayed run
+      ["src/assets/js/share/replay.js", "wpm: this.result ? Math.round(this.result.wpm) : null"], // state for the gates
+      ["src/assets/js/share/ghost.js", "wpm: Math.round(this.result.wpm)"],          // state for the gates
+      ["src/assets/js/share/ghost.js", "wpm: Math.round(this.sharerResult.wpm)"],    // state for the gates
+      ["src/_includes/partials/corpus/detail-actions.njk", "if (Math.round(done.wpm || 0))"], // whether there is one
+      ["src/assets/js/reader/reader.js", "t && Math.round(t.wpm || 0) ?"],           // whether there is one
+    ];
+    const bad = [];
+    for (const f of files) {
+      const rel = f.slice(ROOT.length + 1);
+      if (HELPERS.has(rel)) continue;
+      readFileSync(f, "utf8").split("\n").forEach((line, i) => {
+        if (BEFORE_UNIT.test(line) || SPEED_FIXED.test(line)) bad.push(`${rel}:${i + 1}`);
+        else if (SPEED_ROUND.test(line) && !NOT_SHOWN.some(([nf, snip]) => nf === rel && line.includes(snip))) bad.push(`${rel}:${i + 1}`);
+      });
+    }
+    chk(bad.length === 0, "A. no speed is rounded by hand: every one goes through speedFigure", bad.join(", "));
+    /* lib/og's copy, for the link previews, is the same letter for letter. */
+    const tail = (rel) => { const t = readFileSync(resolve(ROOT, rel), "utf8"); return t.slice(t.indexOf("\nconst group")); };
+    chk(tail("src/assets/js/util/speed-figure.js") === tail("lib/og/speed-figure.js"), "A. lib/og/speed-figure.js is util/speed-figure.js, letter for letter");
+    /* The first paint's copy of a rule's speed agrees with ruleText. */
+    const base = readFileSync(resolve(ROOT, "src/_includes/layouts/base.njk"), "utf8");
+    chk(/tt:speed-whole/.test(base) && /\.toFixed\(2\)\.replace\(\/\\\.\?0\+\$\/, ""\)/.test(base), "A. the first paint writes a rule's speed as ruleText does, and reads Show decimals");
+  }
 
   const rows = H.buildRows([
     { at: "2026-01-01T00:00:00Z", id: "a", mode: "time", wpm: 54.3, raw: 60.2, acc: 97 },

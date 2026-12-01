@@ -46,7 +46,7 @@ export const DEFAULTS = {
   "pref-liveStyle": "text",
   "pref-liveColor": "accent",
   "pref-liveFade": "100",
-  "pref-showDecimals": false,
+  "pref-showDecimals": true,   // on since release 257 (profiles.js, ON_BY_DEFAULT)
   "pref-graphsFromZero": true,
   "pref-statsSummary": true,   // on since 23 November 2026 (profiles.js, ON_BY_DEFAULT)
   "set-smooth-caret": true,
@@ -387,7 +387,7 @@ export const KEYWORDS = {
   "own-picture-choose": "wallpaper background custom image own picture photo upload file my picture",
   "pref-liveColor": "timer color colour live numbers accent text faint readout",
   "pref-liveFade": "timer opacity transparency faint faintness subtle live numbers readout strength",
-  "pref-showDecimals": "decimals decimal places precision results numbers wpm accuracy",
+  "pref-showDecimals": "decimals decimal places two places precision exact speed whole numbers results wpm accuracy",
   "pref-graphsFromZero": "graph chart axis zero start scale fit",
   "pref-statsSummary": "summary words sentences coach stats month change plain",
   "pref-capsLockWarning": "caps lock capitals uppercase warning",

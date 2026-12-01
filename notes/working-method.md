@@ -78,5 +78,6 @@ The owner, November 28, 2026: always pose questions and improvements as the work
 
 - Commit to the session's branch as work is done, so nothing lives only in the container; push only to that branch.
 - Nothing goes to main without the owner's word, since main goes live within minutes.
+- The account service (`workers/api`) deploys and applies its own migrations on every push to main, as the site does. Nothing is run by hand: never write a `npx wrangler deploy` or a `d1 migrations apply` step for the owner (the owner, December 1, 2026; the old steps are in `notes/todo-archive-2026-12-01.md`).
 - Model names stay out of everything pushed: commit messages, code, and notes. The required co-author lines are the exception.
 - Update the day's handoff whenever the state changes, not only at the end.

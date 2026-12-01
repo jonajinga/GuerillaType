@@ -15,7 +15,7 @@
 import { loadD3 } from "./d3-loader.js";
 import { trendRuns, trendNote, trendWords, rollingSeven, TREND_RUNS } from "./viz-trend.js";
 import { modeName } from "./mode-names.js";
-import { speedUnit, toUnit, speedText, unitValueText, runWpm } from "../util/speed-unit.js";
+import { speedUnit, toUnit, speedText, runWpm, tickText } from "../util/speed-unit.js";
 import { wholeAccuracy, axisFloor } from "../util/number-look.js";
 
 /* `opts.n`: how many runs (the page passes site.trendRuns, which its
@@ -100,7 +100,7 @@ export async function renderTrendD3(svg, sessions, opts = {}) {
     .attr("x", M.left - 6).attr("y", (d) => y(d) + 3)
     .attr("text-anchor", "end")
     .attr("class", "chart__tick")
-    .text((d) => unitValueText(d, unit));
+    .text((d) => tickText(d));
 
   // Area below the line.
   const area = d3.area()
