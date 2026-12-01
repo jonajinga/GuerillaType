@@ -86,7 +86,10 @@ if (!B) {
 
 const { chromium } = await import("./lib/gate-browser.mjs");
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 1280, height: 1000 }, serviceWorkers: "block" });
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 1000 }, serviceWorkers: "block", timezoneId: "UTC" });
+/* The page's clock is pinned to noon on November 18, 2026 (UTC), so the
+   twelve runs of the last few minutes are all today's. */
+await ctx.clock.setFixedTime(new Date("2026-11-18T12:00:00Z"));
 const p = await ctx.newPage();
 const errors = [];
 p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
@@ -241,7 +244,8 @@ await p.waitForTimeout(300);
       box: box ? { tab: box.getAttribute("tabindex"), role: box.getAttribute("role"), name: box.getAttribute("aria-label") } : null,
     };
   });
-  chk(c.open && c.cols.length === 6 && c.cols.every((x) => x.startsWith("col:")) && c.rowHead && /mastery/.test(c.caption), "the characters table: a caption, a header for each column, a row header for each character", JSON.stringify(c.cols));
+  /* Release 256 added Typed instead, the seventh column. */
+  chk(c.open && c.cols.length === 7 && c.cols[6] === "col:Typed instead" && c.cols.every((x) => x.startsWith("col:")) && c.rowHead && /mastery/.test(c.caption), "the characters table: a caption, a header for each column (Typed instead the seventh), a row header for each character", JSON.stringify({ cols: c.cols, rowHead: c.rowHead, caption: c.caption }));
   chk(/^(mastered|learning)$/.test(c.mastery.trim()), "and a letter's mastery, as the keyboard colors it", c.mastery);
   chk(c.pressed.filter((x) => x === "true").length === 1 && c.pressed.every((x) => x === "true" || x === "false"), "its sort buttons say which one is pressed", c.pressed.join(" "));
   chk(c.box && c.box.tab === "0" && c.box.role === "region" && !!c.box.name, "its box takes focus, so the arrow keys scroll it", JSON.stringify(c.box));
