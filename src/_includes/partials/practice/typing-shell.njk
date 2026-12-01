@@ -1126,32 +1126,25 @@
           }).catch(function () {});
           return;
         }
-        /* ── Dialogue: a passage by its id, or one of a length (release
-           82) ── */
+        /* ── Dialogue: a passage by its id, or one of a length by the
+           fair pick (release 266), which early-data.njk has chosen and
+           fetched with its work's text (window.__ttDialogue) ── */
         if (mode === "dialogue") {
-          if (q.has("challenge")) return;
-          /* One of the dialogue files (engine/dialogue.js, dialogueShardOf
-             and dialogueBucket, of which these are hand copies): the
-             passage's own, or the one early-data.njk asked for. */
-          var did = q.get("did"), dsel = set.dialogue, DS = 64, dn;
-          if (did) { var dh2 = 2166136261; for (var di = 0; di < did.length; di++) { dh2 ^= did.charCodeAt(di); dh2 = Math.imul(dh2, 16777619); } dn = (dh2 >>> 0) % DS; }
-          else dn = window.__ttDialogueShard >= 0 ? window.__ttDialogueShard : Math.floor(Math.random() * DS);
-          window.__ttWait = get("/data/dialogue/" + dn + ".json").then(function (all) {
-            var it = null;
-            var dband = function (x) { var n = 0; for (var k = 0; k < x.text.length; k++) n += String(x.text[k]).length + (k ? 1 : 0); return n < 250 ? "short" : n < 500 ? "medium" : "long"; };
-            if (did) it = byId(all, did);
-            else {
-              var pool = [];
-              for (var i = 0; i < all.length; i++) if (all[i] && all[i].text && (dsel === "any" || dband(all[i]) === dsel)) pool.push(all[i]);
-              it = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
-            }
-            if (!it || !it.text || !it.text.length) return;
-            var text = it.text.length > 1 ? it.text.slice() : String(it.text[0]);
-            draw(text, LONG, "dialogue", "dialogue");
+          if (q.has("challenge") || !window.__ttDialogue) return;
+          window.__ttWait = window.__ttDialogue.then(function (r) {
+            if (!r || window.__ttBooted) return;
+            var did = q.get("did");
+            if (!did && r.sel !== set.dialogue) return;
+            var raw = (r.part && r.part.chapters && r.part.chapters[r.t.c - r.part.first]) || [], text = [];
+            for (var i = r.t.p; i < r.t.p + r.t.n && i < raw.length; i++) text.push(String(typeof raw[i] === "string" ? raw[i] : (raw[i] && raw[i].text) || ""));
+            if (text.length !== r.t.n) return;
+            var target = text.length > 1 ? text : text[0];
+            draw(target, LONG, "dialogue", "dialogue");
             /* The caption as practice-boot.js draws it (captionParts): the
                author, and the work. */
-            caption([["tt-attribution__cite", esc(it.author || "")], ["tt-attribution__source", it.title ? 'from <cite class="work">' + esc(it.title) + "</cite>" : ""]]);
-            window.__ttFirst = { variant: "dialogue", sel: did ? "id" : dsel, did: it.id, target: text };
+            var by = r.w.a || r.o.author || "", wt = r.w.t || r.o.title || "";
+            caption([["tt-attribution__cite", esc(by)], ["tt-attribution__source", wt ? 'from <cite class="work">' + esc(wt) + "</cite>" : ""]]);
+            window.__ttFirst = { variant: "dialogue", sel: did ? "id" : set.dialogue, did: r.w.s + "." + r.t.c + "." + r.t.p, target: target };
             listen();
           }).catch(function () {});
           return;
