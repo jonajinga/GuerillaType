@@ -14,6 +14,7 @@ import * as invites from "./social/invites.js";
 import * as openDuels from "./social/open-duels.js";
 import * as discover from "./social/discover.js";
 import * as rating from "./lb/rating.js";
+import * as honors from "./lb/honors.js";
 import * as improved from "./lb/improved.js";
 import * as hour from "./lb/hour.js";
 import * as leagues from "./lb/leagues.js";
@@ -184,6 +185,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/rating") return rating.board(request, env, ctx);
   if (m === "GET" && pathname === "/rating/me") return rating.mine(request, env, ctx);
   if (m === "PUT" && pathname === "/rating/public") return rating.setPublic(request, env, ctx);
+  // Season honors (release 270). See src/lb/honors.ts.
+  if (m === "GET" && pathname === "/honors/me") return honors.mine(request, env, ctx);
+  if (m === "PUT" && pathname === "/honors/public") return honors.setPublic(request, env, ctx);
   const spread = match(pathname, "/lb/:board/spread");
   if (spread && m === "GET") return lb.spread(request, env, spread.board!);
   const board = match(pathname, "/lb/:board");

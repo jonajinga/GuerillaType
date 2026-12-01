@@ -20,6 +20,10 @@ Until November 29, 2026, any one task completed a mission; those missions still 
 
 **Campaigns.** Finish the daily mission on all seven days of a week, Monday to Sunday, to complete that week's campaign. The Missions page shows its seven marks, and the year's and the month's missions can ask for campaigns.
 
+**Operations.** From December 14, 2026, each week's campaign is an operation, with a name and a shape, such as Operation Bookshelf: a different part of the library each day. The week chooses its operation, so everyone has the same one, and no two weeks in a row share one. It is still seven daily missions for the same coins, each with its swap. When all seven are done, the Missions page shows the operation's dispatch.
+
+**The season mission.** Each season, a calendar quarter (winter is January to March, spring April to June, summer July to September, and fall October to December), has a long mission of its own, such as "Practice on 45 days, and type 40,000 words." It earns that season's badge, such as the Fall 2026 season badge, and no coins. The Missions page shows it under the year's mission, with the badges you have earned. It is counted from each day's totals, by your device's clock, so a badge stays yours.
+
 **What counts.** Everything you type that is saved counts, as it does for the daily goal: tests, lessons, drills, challenges, books, quotes, poems, your texts and the rounds of the games. Since November 29, 2026, a run counts toward a mission or an achievement when it lasts 15 seconds, types 10 words, or finishes a whole text, such as a quote, an idiom, or a poem. A run that fails a rule is not saved and does not count, and neither does a run flagged as faster than a person types. A day of practice is a day with a run in it; a day of games alone is not one, as with your streak. The day, week, month and year begin at midnight by your device's clock.
 
 When a run completes a mission, one line on its results card says so, such as "Daily mission done: 4 of 7 days this week.", with the coins it earns beside it. It links to Missions.

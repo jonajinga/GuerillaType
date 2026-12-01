@@ -148,6 +148,15 @@ export const getRatingBoard = (season) =>
 export const setRatingPublic = (on) =>
   apiFetch("/rating/public", { method: "PUT", body: JSON.stringify({ on: !!on }) });
 
+/* Season honors (release 270; workers/api/src/lb/honors.ts).
+   GET /honors/me -> { on, honors: [{ season, board, place, wpm }] }, your
+   own, shown or not; PUT /honors/public { on } -> { on }, the switch on
+   Your public page. An account service from before release 270 answers
+   404, and the page stays as it was. */
+export const getMyHonors = () => apiFetch("/honors/me", { quiet: true });
+export const setHonorsPublic = (on) =>
+  apiFetch("/honors/public", { method: "PUT", body: JSON.stringify({ on: !!on }) });
+
 /* Most improved (release 54; workers/api/src/lb/improved.ts).
    GET /lb/improved?board= -> { board, week, now, resetsAt, need, weeksBefore, top,
    entries: [{ rank, handle, gain }], me?, version }. Public, like a board:

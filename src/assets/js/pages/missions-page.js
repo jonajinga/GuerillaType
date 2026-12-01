@@ -15,7 +15,10 @@
    under each mission not done yet, one row, Swap mission, which opens a
    small window (#missions-swap-confirm) naming the period's second
    mission, with Swap and Cancel; Swap makes it, once (engine/depot.js,
-   withSwap). Cancel and Escape give focus back to the row. */
+   withSwap). Cancel and Escape give focus back to the row.
+
+   Release 270 (M2): the week's operation and its dispatch, and the
+   season's mission with its badge and the badges earned. */
 
 import { getActive, updateActive } from "../profiles.js";
 import { missionsNow, DAY_NAMES, USUAL_MIN, GAMES } from "../engine/missions.js";
@@ -117,10 +120,47 @@ function paint() {
     q(`[data-missions-note="${k}"]`).textContent = (m[k].done ? `Done for ${KIND_DONE[k]}.` : `Do ${which(m[k])} of these ${KIND_ENDS[k]}.`) + (m[k].swapped ? ` ${SWAPPED}` : "");
   }
 
+  /* The week's operation and the season (release 270). */
+  paintOperation(c);
+  paintSeason(m, speed);
+
   /* Campaigns completed, from the days the profile keeps. */
   const won = q("[data-missions-won]");
   won.textContent = m.campaignsWon ? `Campaigns completed: ${m.campaignsWon.toLocaleString("en-US")}.` : "";
   won.hidden = !m.campaignsWon;
+}
+
+/* The week's operation (release 270; plans/missions.md, M2): its name
+   and shape under the campaign's heading, and its dispatch once the
+   seven days are done. A week before the operations has none. */
+function paintOperation(c) {
+  const op = c.operation;
+  const line = q("[data-missions-op]");
+  line.innerHTML = op ? `<strong>${htmlEscape(op.name)}</strong>. ${htmlEscape(op.shape)}` : "";
+  line.hidden = !op;
+  const dis = q("[data-missions-dispatch]");
+  dis.textContent = op && c.done ? `Dispatch: ${op.dispatch}` : "";
+  dis.hidden = !dis.textContent;
+}
+
+/* The season's mission (release 270; M2): its tasks as the week's are
+   drawn, its badge beside the heading in place of coins, and the
+   season badges earned under the missions. */
+const SEASON_ENDS = ["March 31", "June 30", "September 30", "December 31"];
+function paintSeason(m, speed) {
+  const sec = q("[data-missions-season]");
+  const s = m.season;
+  sec.hidden = !s;
+  if (s) {
+    q('[data-missions-tasks="season"]').innerHTML = rows(s, speed, false);
+    q("[data-missions-badge]").innerHTML = `${icon("award")}<span>${htmlEscape(s.badge)}</span>`;
+    q("[data-missions-season-note]").textContent = s.done
+      ? `Done for this season. The ${s.badge} badge is yours.`
+      : `Earns the ${s.badge} badge, not coins, by ${SEASON_ENDS[Number(s.key.slice(-1)) - 1]}.`;
+  }
+  const b = q("[data-missions-badges]");
+  b.textContent = m.badges && m.badges.length ? `Season badges: ${m.badges.map((x) => x.name.replace(/ season$/, "")).join(", ")}.` : "";
+  b.hidden = !b.textContent;
 }
 
 /* Swap: once, for this period, while its mission is not done. Focus
