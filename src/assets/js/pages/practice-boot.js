@@ -5015,7 +5015,7 @@ function renderBackLink() {
   else if (from === "dictionary") { place = "the dictionary"; href = "/library/dictionary/" + (/^[a-z0-9-]{1,80}$/.test(params.get("wid") || "") ? "#" + params.get("wid") : ""); }
   /* The dialogue page (release 267): back to the exchange typed, in its
      work. */
-  else if (from === "dialogue") { const dm = /^([a-z0-9-]{1,120})\.(\d+)\.(\d+)$/.exec(params.get("did") || ""); place = "dialogue"; href = "/dialogue/" + (dm ? `#w=${dm[1]}&x=${dm[2]}.${dm[3]}` : ""); }
+  else if (from === "dialogue") { const dm = /^([a-z0-9-]{1,120})\.(\d+)\.(\d+(?::\d+)?)$/.exec(params.get("did") || ""); place = "dialogue"; href = "/dialogue/" + (dm ? `#w=${dm[1]}&x=${dm[2]}.${dm[3]}` : ""); }
   else if (state.bookSlug && state._bookMissing && isWiki()) { place = "Wikipedia"; href = "/wikipedia/"; }
   else if (state.bookSlug && state._bookMissing && isSong()) { place = "songs"; href = "/songs/"; }
   else if (state.bookSlug && state._bookMissing && shortKind()) { [place, href] = SHORT_LIST[shortKind()]; }
@@ -6020,7 +6020,7 @@ function renderResults(r) {
     if (state.mode === "dialogue") {
       /* The next part of a long exchange, when there is one (release 266). */
       const cm = state._customMeta;
-      if (cm && cm.kind === "dialogue" && cm.nextId) return link("Next part", `/practice/?mode=dialogue&dialogue=${encodeURIComponent(state.dialogue)}&did=${encodeURIComponent(cm.nextId)}`, `Type part ${cm.part + 1} of ${cm.parts} of this exchange.`);
+      if (cm && cm.kind === "dialogue" && cm.nextId) return link("Next part", `/practice/?mode=dialogue&dialogue=${encodeURIComponent(state.dialogue)}&did=${encodeURIComponent(cm.nextId)}`, `Type part ${cm.part + 1} of ${cm.parts} of this conversation.`);
       const tip = state.dialogue === "any" ? "Type another passage of dialogue, of any length." : `Type another ${state.dialogue} passage of dialogue.`;
       return params.get("did") ? link("Next passage", `/practice/?mode=dialogue&dialogue=${encodeURIComponent(state.dialogue)}`, tip) : fresh("Next passage", tip);
     }

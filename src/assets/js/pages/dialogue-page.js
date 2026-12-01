@@ -1,7 +1,7 @@
 /* The dialogue page (release 267; plans/dialogue.md, DL2;
    src/dialogue.njk): the list of works runs on the shared list controls
    (util/list-controls.js), and a work opens in the page when the address
-   names it, #w=<slug>, with #w=<slug>&x=<c>.<p> for one exchange (the
+   names it, #w=<slug>, with #w=<slug>&x=<c>.<p> (or <c>.<p>:<k>, a piece of a long paragraph) for one exchange (the
    typing test's Back to dialogue).
 
    A work's exchanges come from the file that holds its locations
@@ -44,9 +44,9 @@ function wanted() {
   const h = new URLSearchParams(location.hash.slice(1));
   const slug = h.get("w");
   if (!slug || !SLUG.test(slug)) return null;
-  const x = /^(\d+)\.(\d+)$/.exec(h.get("x") || "");
+  const x = /^(\d+)\.(\d+)(?::(\d+))?$/.exec(h.get("x") || "");
   const ch = /^\d+$/.test(h.get("ch") || "") ? Number(h.get("ch")) : null;
-  return { slug, ch, x: x ? { c: Number(x[1]), p: Number(x[2]) } : null };
+  return { slug, ch, x: x ? { c: Number(x[1]), p: Number(x[2]), k: x[3] ? Number(x[3]) : 0 } : null };
 }
 
 let shown = null; /* { slug, work, ex, from, to, outline } */
@@ -100,21 +100,28 @@ function chapterBox(c, atStart) {
   return ol;
 }
 
+/* Where an exchange is: its first passage's chapter and paragraph, and
+   the piece of a long paragraph after the first (":k", release 266), as
+   the address names it (&x=) and as its row's id. */
+const xOf = (t) => `${t.c}.${t.p}${t.k ? `:${t.k}` : ""}`;
+const rowId = (e) => `x-${xOf(e.parts[0]).replace(/[.:]/g, "-")}`;
+
 /* One exchange's row, from its passages' words. */
 function row(work, e, passages) {
   const li = el("li", "lib-item dlg-row");
   const first = e.parts[0];
   const id = dialogueIdOf(work.s, first);
-  li.id = `x-${first.c}-${first.p}`;
-  li.dataset.x = `${first.c}.${first.p}`;
+  li.id = rowId(e);
+  li.dataset.x = xOf(first);
   const main = el("div", "lib-item__main");
   const ok = passages.every(Boolean);
   const words = el("p", "dlg-row__words", ok ? openingSentence(passages[0].text[0]) : "The words of this conversation did not load.");
-  words.id = `xw-${first.c}-${first.p}`;
+  words.id = `xw-${rowId(e).slice(2)}`;
   main.append(words);
   if (ok) {
     const chars = passages.reduce((n, p, i) => n + dialogueChars(p.text) + (i ? 1 : 0), 0);
-    const paras = e.parts.reduce((n, t) => n + t.n, 0);
+    /* A long paragraph's pieces (release 266) are one paragraph. */
+    const paras = new Set(e.parts.flatMap((t) => Array.from({ length: t.n }, (_, i) => `${t.c}.${t.p + i}`))).size;
     const bits = [`${fmt(chars)} characters`, paras === 1 ? "1 paragraph" : `${fmt(paras)} paragraphs`];
     if (e.parts.length > 1) bits.push(`in ${e.parts.length} parts`);
     main.append(el("p", "lib-item__line dlg-row__line", bits.join(" · ")));
@@ -205,7 +212,9 @@ async function openWork(want) {
      work's first. */
   let at = 0;
   if (want.x) {
-    const i = s.ex.findIndex((e) => e.parts.some((t) => t.c === want.x.c && t.p === want.x.p));
+    const has = (exact) => (e) => e.parts.some((t) => t.c === want.x.c && t.p === want.x.p && (!exact || (t.k || 0) === want.x.k));
+    let i = s.ex.findIndex(has(true));
+    if (i < 0) i = s.ex.findIndex(has(false));
     if (i >= 0) at = i;
   } else if (want.ch != null) {
     const i = s.ex.findIndex((e) => e.c === want.ch);
@@ -220,7 +229,7 @@ async function openWork(want) {
   }
   if (want.x || want.ch != null) {
     const e = s.ex[at];
-    const target = want.x ? document.getElementById(`x-${e.c}-${e.p}`) : list.querySelector(`.dlg-chapter[data-c="${e.c}"]`);
+    const target = want.x ? document.getElementById(rowId(e)) : list.querySelector(`.dlg-chapter[data-c="${e.c}"]`);
     if (target) {
       target.scrollIntoView({ block: "start" });
       const t = target.querySelector(".lib-item__type, h3");
@@ -240,7 +249,7 @@ $("dlg-next").addEventListener("click", async () => {
   s.to = Math.min(s.ex.length, s.to + PAGE);
   if (await draw(from, s.to, false)) {
     const e = s.ex[from];
-    const link = e && document.querySelector(`#x-${e.c}-${e.p} .lib-item__type`);
+    const link = e && document.querySelector(`#${rowId(e)} .lib-item__type`);
     if (link) link.focus();
   }
 });
@@ -249,11 +258,11 @@ $("dlg-prev").addEventListener("click", async () => {
   if (!s) return;
   const to = s.from;
   s.from = Math.max(0, s.from - PAGE);
-  const keep = document.getElementById(`x-${s.ex[to].c}-${s.ex[to].p}`);
+  const keep = document.getElementById(rowId(s.ex[to]));
   const y = keep ? keep.getBoundingClientRect().top : 0;
   if (await draw(s.from, to, true) && keep) {
     window.scrollBy(0, keep.getBoundingClientRect().top - y);
-    const link = document.querySelector(`#x-${s.ex[s.from].c}-${s.ex[s.from].p} .lib-item__type`);
+    const link = document.querySelector(`#${rowId(s.ex[s.from])} .lib-item__type`);
     if (link) link.focus({ preventScroll: true });
   }
 });

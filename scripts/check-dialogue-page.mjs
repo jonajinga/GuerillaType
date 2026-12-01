@@ -18,6 +18,9 @@
         the first paragraph of every exchange of a spread of works. Text
         is never cut off: no ellipsis is added, and the page's styles cut
         nothing (no text-overflow, no line clamp).
+     B2. A piece of a long paragraph (release 266): its own words, its
+        opening sentence, its id with :k after the first, one paragraph
+        in its row's count, and its own address back.
      C. The places that lead to it: the menu's Practice (Type a test) and
         Library (Long texts) hold Dialogue, which opens /dialogue/, one
         label for one place, found once by the search; the footer's
@@ -51,7 +54,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { DIALOGUE_SHARDS, dialogueTokens, dialogueExchanges, openingSentence } from "../src/assets/js/engine/dialogue.js";
+import { DIALOGUE_SHARDS, DIALOGUE_MAX, dialogueTokens, dialogueExchanges, dialogueIdOf, dialoguePieces, openingSentence } from "../src/assets/js/engine/dialogue.js";
 import { buildDialogue, dialogueFiles, dialogueWorkList } from "./lib/dialogue.mjs";
 import { sectionOf } from "../src/assets/js/nav-current.js";
 import { pageSource } from "./lib/page-source.mjs";
@@ -139,6 +142,38 @@ const dlgCss = css.slice(css.indexOf("/* The dialogue page"));
 const tpl = read("src/dialogue.njk");
 chk(!/…|\.\.\.|\\u2026/.test(pageJs.replace(/\/\*[\s\S]*?\*\//g, "")) && !/text-overflow|line-clamp|white-space:\s*nowrap/.test(dlgCss) && dlgCss.length > 100,
   "the page adds no ellipsis, and its styles cut no text (text-overflow, line clamp, nowrap)");
+
+console.log("\nB2. A piece of a long paragraph (release 266)");
+/* A paragraph too long for one test is typed in pieces ("c.p.1B:k"):
+   the page shows the piece's own opening sentence and length, and Type
+   opens it by its id, "slug.c.p:k" after the first. */
+const pieceWorks = withEx.filter((w) => dialogueTokens(w).some((t) => t.k));
+const pbad = [];
+let pieces = 0;
+for (const w of pieceWorks.slice(0, 60)) {
+  const book = readWork(w.k, w.s);
+  if (!book) continue;
+  for (const e of dialogueExchanges(w)) {
+    for (const t of e.parts) {
+      if (t.k == null) continue;
+      pieces++;
+      const para = String(book.chapters[t.c].paragraphs[t.p].text || "");
+      const all = dialoguePieces(para);
+      const piece = all[t.k];
+      const id = dialogueIdOf(w.s, t);
+      const o = piece ? openingSentence(piece) : "";
+      if (!piece || all.join(" ") !== para || !piece.startsWith(o) || !o.trim()) pbad.push(`${id} piece`);
+      if (t.k ? id !== `${w.s}.${t.c}.${t.p}:${t.k}` : id !== `${w.s}.${t.c}.${t.p}`) pbad.push(`${id} id`);
+      if (e.parts.indexOf(t) === 0 && t.k) pbad.push(`${id} opens an exchange`);
+    }
+    /* Its pieces are one paragraph in the row's count. */
+  }
+}
+chk(pieces > 0 && pbad.length === 0, "each piece is its paragraph's own words, cut at a sentence, its opening sentence a prefix of it, and its id carries :k after the first", `${pieces} pieces in ${Math.min(60, pieceWorks.length)} works; ${pbad.slice(0, 3).join(", ")}`);
+chk(/new Set\(e\.parts\.flatMap\(\(t\) => Array\.from\(\{ length: t\.n \}/.test(pageJs) && /const xOf = \(t\) => `\$\{t\.c\}\.\$\{t\.p\}\$\{t\.k \? `:\$\{t\.k\}` : ""\}`;/.test(pageJs),
+  "the page counts a paragraph's pieces as one paragraph, and names a piece in the address as c.p:k");
+chk(/\(\\d\+\(\?::\\d\+\)\?\)\$\/\.exec\(params\.get\("did"\)/.test(read("src/assets/js/pages/practice-boot.js")) && /\(\\d\+\(\?::\\d\+\)\?\)\$\/\.exec\(q\.get\("did"\)/.test(pageSource("src/_includes/partials/practice/typing-shell.njk")),
+  "Back to dialogue from a piece returns to that piece (&x=c.p:k), in practice-boot.js and the early script");
 
 console.log("\nC. The places that lead to it");
 const nav = await imp("src/_data/navigation.js");
@@ -247,7 +282,8 @@ async function browserHalf(B) {
     });
     chk(f.listHidden && f.title === big.t && f.line.startsWith(`${big.a} · ${fmt(big.e)} conversations · Read the`), `F. ${vpName}: the work opens in the page with its title, author and count`, `${f.title} / ${f.line}`);
     chk(f.n === Math.min(PAGE, big.e) && f.chapters.length >= 1 && f.chapters.every((t) => t.trim()), `F. ${vpName}: its first ${PAGE} exchanges, under their chapters' titles`, `${f.n} rows, ${f.chapters.length} chapters`);
-    const ordered = f.xs.every((x, i) => { if (!i) return true; const [a, b] = f.xs[i - 1].split(".").map(Number); const [c, d] = x.split(".").map(Number); return c > a || (c === a && d > b); });
+    const at = (x) => x.split(/[.:]/).map(Number).concat([0]).slice(0, 3);
+    const ordered = f.xs.every((x, i) => { if (!i) return true; const [a, b, k0] = at(f.xs[i - 1]); const [c, d, k1] = at(x); return c > a || (c === a && (d > b || (d === b && k1 > k0))); });
     chk(ordered, `F. ${vpName}: in the work's order`);
     chk(f.words.every((w) => w.length > 0 && !/…$/.test(w)) && f.cut === 0, `F. ${vpName}: each shows its opening sentence, nothing cut off on screen`, `${f.cut} cut; ${f.words[0]}`);
     chk(f.lines.every((l) => /^\d[\d,]* characters · \d[\d,]* paragraphs?( · in \d+ parts)?$/.test(l)), `F. ${vpName}: and its length`, f.lines[0]);
@@ -259,6 +295,20 @@ async function browserHalf(B) {
       const n2 = await p.evaluate(() => document.querySelectorAll("#dlg-list .dlg-row").length);
       chk(n2 === Math.min(2 * PAGE, big.e), `F. ${vpName}: Show more adds the next ones`, n2);
     }
+
+    /* A piece of a long paragraph, by its address (release 266). */
+    const pw = list.list.find((w) => { const st = stored.find((x) => x.s === w.s); return st && dialogueTokens(st).some((t) => t.k); });
+    if (pw) {
+      const st = stored.find((x) => x.s === pw.s);
+      const ex = dialogueExchanges(st).find((e) => e.parts[0].k === 0 && e.parts.length > 1);
+      const second = ex && ex.parts.find((t) => t.k);
+      const x = ex ? `${ex.c}.${ex.p}` : "";
+      await p.evaluate(([slug, xx]) => { location.hash = `w=${slug}&x=${xx}`; }, [pw.s, x]);
+      await p.waitForFunction((id) => !!document.getElementById(id), `x-${x.replace(/[.:]/g, "-")}`, { timeout: 30000 }).catch(() => {});
+      const pr = await p.evaluate((id) => { const r = document.getElementById(id); return r ? { type: r.querySelector(".lib-item__type").getAttribute("href"), line: (r.querySelector(".dlg-row__line") || {}).textContent || "", words: r.querySelector(".dlg-row__words").textContent } : null; }, `x-${x.replace(/[.:]/g, "-")}`);
+      chk(!!pr && pr.type === `/practice/?mode=dialogue&did=${encodeURIComponent(`${pw.s}.${x}`)}&from=dialogue` && / in \d+ parts$/.test(pr.line) && pr.words.length > 0 && second && dialogueIdOf(pw.s, second).endsWith(`:${second.k}`),
+        `F. ${vpName}: a long paragraph in pieces is one conversation, typed in parts, its Type by its first piece's id`, JSON.stringify(pr));
+    } else chk(true, `F. ${vpName}: (no work has a piece)`);
 
     // G. Type, and back.
     const pick = 1 % f.n;
@@ -274,12 +324,12 @@ async function browserHalf(B) {
     chk(g.mode === "dialogue" && g.text.startsWith(opening), `G. ${vpName}: Type opens that exchange in the typing test`, `${g.mode}: ${g.text.slice(0, 60)}`);
     chk(g.back === `/dialogue/#w=${big.s}&x=${f.xs[pick]}` && g.label === "Back to dialogue", `G. ${vpName}: Back to dialogue returns to it`, `${g.label} ${g.back}`);
     await p.goto(B + g.back, { waitUntil: "load" });
-    await p.waitForFunction((id) => !!document.getElementById(id), `x-${f.xs[pick].replace(".", "-")}`, { timeout: 30000 }).catch(() => {});
+    await p.waitForFunction((id) => !!document.getElementById(id), `x-${f.xs[pick].replace(/[.:]/g, "-")}`, { timeout: 30000 }).catch(() => {});
     const back = await p.evaluate((id) => {
       const r = document.getElementById(id);
       const a = document.activeElement;
       return { there: !!r, focus: !!(r && a && r.contains(a)), listShown: !document.getElementById("dlg-all").hidden };
-    }, `x-${f.xs[pick].replace(".", "-")}`);
+    }, `x-${f.xs[pick].replace(/[.:]/g, "-")}`);
     chk(back.there && back.focus && !back.listShown, `G. ${vpName}: the page opens at that exchange, with the focus on it`, JSON.stringify(back));
 
     // H. Chapters, and All works.

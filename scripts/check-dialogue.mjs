@@ -24,9 +24,9 @@
      D. The lengths: every passage between the shortest and the longest
         (engine/dialogue.js), each of short, medium and long well
         filled; a long exchange kept whole, in parts.
-     E. No chapter heading, footnote mark or markup in any passage, no
-        character a keyboard does not type, and no word too long for a
-        320 px phone's line.
+     E. Untidy text is kept (the owner, December 1, 2026), but every
+        character has a plain key, there is no line of verse, and no word
+        is too long for a 320 px phone's line.
      F. No passage twice: no id twice, no paragraph in two passages, no
         exchange's words twice, and the files of a size a phone fetches
         quickly.
@@ -51,11 +51,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { DIALOGUE_SHARDS, DIALOGUE_LENGTHS, DIALOGUE_MIN, DIALOGUE_MAX, dialogueShardOf, dialogueBucket, dialogueChars, dialogueHref, dialogueTokens, dialogueIdOf } from "../src/assets/js/engine/dialogue.js";
+import { DIALOGUE_SHARDS, DIALOGUE_LENGTHS, DIALOGUE_MIN, DIALOGUE_MAX, dialogueShardOf, dialogueBucket, dialogueChars, dialogueHref, dialogueTokens, dialogueIdOf, dialoguePieces } from "../src/assets/js/engine/dialogue.js";
 import { buildDialogue, dialogueFiles, FICTION_GENRES, WORD_MAX, cleanParagraph, workStyle, quoteShape } from "./lib/dialogue.mjs";
 import { bookFacts } from "./lib/book-facts.mjs";
 import { pageStarts, pageOf } from "../src/assets/js/engine/book-structure.js";
-import { typedOk } from "../src/assets/js/util/typeset.js";
 import { keyFor } from "../src/assets/js/engine/plain-keys.js";
 /* What a person types for a passage: the plain key for each character
    (engine/plain-keys.js): " for a curly quote, - for a dash. */
@@ -113,13 +112,15 @@ for (const w of works) {
     ids.add(id);
     const c = book.chapters[t.c];
     const paras = c ? c.paragraphs.map((p) => String(p.text || "")) : [];
-    const text = paras.slice(t.p, t.p + t.n);
+    let text = paras.slice(t.p, t.p + t.n);
     if (!c || text.length !== t.n) { bad.notSame.push(id); continue; }
+    /* A piece of a paragraph too long for one test (dialoguePieces). */
+    if (t.k != null) text = [dialoguePieces(text[0])[t.k] || ""];
     if (!starts.has(t.c)) starts.set(t.c, pageStarts(paras));
     const page = pageOf(starts.get(t.c), t.p);
     if (!Number.isInteger(page) || page < 0) bad.badPage.push(id);
     if (hrefs.length < 50) hrefs.push(dialogueHref({ kind, slug: w.s, ch: t.c, page }));
-    for (let k = t.p; k < t.p + t.n; k++) { const key = `${t.c}:${k}`; if (used.has(key)) bad.overlap.push(id); used.add(key); }
+    for (let k = t.p; k < t.p + t.n; k++) { const key = `${t.c}:${k}${t.k != null ? `:${t.k}` : ""}`; if (used.has(key)) bad.overlap.push(id); used.add(key); }
     if (t.part > 1) parted++;
     if (t.part === 1) {
       const key = text.join(" ").toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 400);
@@ -129,15 +130,20 @@ for (const w of works) {
     const all = text.join(" ");
     if (/’/.test(all)) curly++;
     const style = wstyle;
-    if (dash ? !text.every((x) => /^[―—–]/.test(x)) : !/[“”‘]/.test(all) || (t.part === t.parts && quoteShape(text[text.length - 1], style).runsOn)) bad.noMarks.push(id);
-    if (!dash && text.some((x) => !/[“”‘’]/.test(x))) bad.silent.push(id);
+    const whole = paras.slice(t.p, t.p + t.n);
+    /* An exchange ends with a speech closed, or, where the chapter or a
+       paragraph that cannot be typed cuts it off, with a full sentence. */
+    const last = whole[whole.length - 1];
+    const endsOpen = t.part === t.parts && t.k == null && quoteShape(last, style).runsOn && !/[.!?][”’]?$/.test(last);
+    if (t.k == null && (dash ? !text.every((x) => /^[―—–]/.test(x)) : (t.part === 1 && !/[“‘]/.test(text[0])) || endsOpen)) bad.noMarks.push(id);
+    /* A paragraph of a long speech may be printed without marks; the
+       speech it carries on is in the passage or the part before. */
+    if (!dash && t.k == null && t.part === 1 && !/[“”‘’]/.test(text[text.length - 1]) && !quoteShape(text[text.length - 1], style, true).runsOn) bad.silent.push(id);
     const n = dialogueChars(text);
-    if (n < DIALOGUE_MIN || n > DIALOGUE_MAX || dialogueBucket(text) !== t.b) bad.length.push(`${id} ${n}`);
+    if ((t.parts === 1 && n < DIALOGUE_MIN) || (n > DIALOGUE_MAX && !(t.k != null && dialoguePieces(text[0]).length === 1)) || dialogueBucket(text) !== t.b) bad.length.push(`${id} ${n}`);
     by[t.b]++;
-    if (text.some((x) => /^\s*[“‘]?\s*(chapter|book|part|volume|section|canto)\s+[\divxlc]+\b/i.test(x))) bad.heading.push(id);
-    if (text.some((x) => /[[\]{}<>|_*#\\†‡§¹²³"]|\p{L}\d/u.test(x))) bad.marks.push(id);
-    if (text.some((x) => !typedOk(x) || /\n/.test(x))) bad.typed.push(id);
-    if (text.some((x) => !cleanParagraph(x))) bad.unclean.push(id);
+    if (whole.some((x) => /\n/.test(x))) bad.typed.push(id);
+    if (whole.some((x) => !cleanParagraph(x))) bad.unclean.push(id);
     if (text.some((x) => x.split(" ").some((y) => [...y].length > WORD_MAX))) bad.long.push(id);
   }
 }
@@ -148,24 +154,22 @@ chk(works.length > 1000 && storySlugs.size > 300, "spread across the library", `
 
 console.log("\nB and C. The edition's own words, with their source");
 chk(bad.notSame.length === 0, "B. every passage's paragraphs are in its work, at its chapter and paragraph", bad.notSame.slice(0, 4).join(", "));
-chk(bad.noMarks.length === 0, "B. every passage has its quotation marks (or its dashes), and every exchange ends with a speech closed (a part may break between the sentences of a long speech)", bad.noMarks.slice(0, 4).join(", "));
-chk(bad.silent.length === 0, "B. every paragraph of a passage holds speech", bad.silent.slice(0, 4).join(", "));
+chk(bad.noMarks.length === 0, "B. every conversation opens on a quotation mark (or a dash) and ends with a speech closed, or with a full sentence where the chapter or an untypable paragraph cuts it off", bad.noMarks.slice(0, 4).join(", "));
+chk(bad.silent.length === 0, "B. every passage ends on speech (a paragraph of a long speech may be printed without marks)", bad.silent.slice(0, 4).join(", "));
 chk(curly > passages / 4, "B. the edition's curly apostrophes and quotes are kept", `${curly} passages with ’`);
 chk(bad.noSource.length === 0, "C. every work names its title, author and slug, as its book does", bad.noSource.slice(0, 4).join(", "));
 chk(bad.badPage.length === 0, "C. and the reader's page that holds each passage", bad.badPage.slice(0, 4).join(", "));
 chk(hrefs.every((h) => /^\/(library|stories)\/[a-z0-9-]+\/#ch=\d+&page=\d+$/.test(h)), "C. the link to the place is its work's page at that chapter and page", hrefs[0]);
 
 console.log("\nD. The lengths");
-chk(bad.length.length === 0, `every passage is ${DIALOGUE_MIN} to ${DIALOGUE_MAX} characters, of the length stored`, bad.length.slice(0, 4).join(", "));
+chk(bad.length.length === 0, `every passage is ${DIALOGUE_MIN} to ${DIALOGUE_MAX} characters, of the length stored (a piece of a long paragraph is cut only at sentence ends)`, bad.length.slice(0, 4).join(", "));
 chk(DIALOGUE_LENGTHS.every((b) => by[b] >= 10000), "short, medium and long each have thousands of passages", JSON.stringify(by));
 chk(parted > 1000, "a long exchange is kept whole, offered in parts", `${parted} later parts`);
 
 console.log("\nE. Clean");
 chk(bad.long.length === 0, `no word over ${WORD_MAX} characters, so every line fits a 320 px phone`, bad.long.slice(0, 3).join(", "));
-chk(bad.heading.length === 0, "no chapter heading", bad.heading.slice(0, 3).join(", "));
-chk(bad.marks.length === 0, "no footnote mark, markup or straight double quote", bad.marks.slice(0, 3).join(", "));
-chk(bad.typed.length === 0, "every character is typed with a key (util/typeset.js, typedOk), and no line of verse", bad.typed.slice(0, 3).join(", "));
-chk(bad.unclean.length === 0, "every paragraph passes the finder's own rule", bad.unclean.slice(0, 3).join(", "));
+chk(bad.typed.length === 0, "no line of verse", bad.typed.slice(0, 3).join(", "));
+chk(bad.unclean.length === 0, "every character has a plain key (engine/plain-keys.js), and every paragraph passes the finder's own tests", bad.unclean.slice(0, 3).join(", "));
 
 console.log("\nF. No duplicates, and the files");
 chk(bad.dupId.length === 0, "no id twice", bad.dupId.slice(0, 3).join(", "));
