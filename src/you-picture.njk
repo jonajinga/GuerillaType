@@ -38,8 +38,8 @@
       2026): one tab for each part, in the editor's own order, so only
       the part in hand shows its choices; the preview stays above them.
       The cut is the gorilla's alone, so it sits in Character's tab
-      rather than in a tab that comes and goes. The script just below
-      opens the tab a #anchor names (/you/picture/#face), or else the one
+      rather than in a tab that comes and goes. The script after the
+      last panel (it must follow the panels it shows) opens the tab a #anchor names (/you/picture/#face), or else the one
       this device last had, before the first paint; pages/picture-boot.js
       wires the presses, the arrow keys, Home and End, and a hash
       changed later. -#}
@@ -53,7 +53,6 @@
     <button type="button" class="seg__opt picture-tabs__tab" role="tab" id="picture-tab-{{ t.id }}" aria-controls="picture-panel-{{ t.id }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}" data-picture-tab="{{ t.id }}"{% if t.also %} data-also="{{ t.also }}"{% endif %}>{{ t.name }}</button>
     {%- endfor %}
   </div>
-  <script>(function(){try{var tabs=document.querySelectorAll("[data-picture-tab]"),h=(location.hash||"").slice(1).toLowerCase(),want=null,i,t;for(i=0;i<tabs.length;i++){t=tabs[i];if(h&&(t.getAttribute("data-picture-tab")===h||(" "+(t.getAttribute("data-also")||"")+" ").indexOf(" "+h+" ")>=0))want=t;}if(!want){var k=null;try{k=localStorage.getItem("tt:picture-tab");}catch(e){}for(i=0;i<tabs.length;i++)if(tabs[i].getAttribute("data-picture-tab")===k)want=tabs[i];}if(!want)return;for(i=0;i<tabs.length;i++){t=tabs[i];var on=t===want;t.setAttribute("aria-selected",on?"true":"false");t.tabIndex=on?0:-1;var p=document.getElementById(t.getAttribute("aria-controls"));if(p)p.hidden=!on;}}catch(e){}})();</script>
 
   <div class="picture-page__panel" role="tabpanel" id="picture-panel-who" aria-labelledby="picture-tab-who" data-picture-choices>
     <fieldset class="picture-page__set">
@@ -126,6 +125,8 @@
       </button>
     </div>
   </div>
+
+  <script>(function(){try{var tabs=document.querySelectorAll("[data-picture-tab]"),h=(location.hash||"").slice(1).toLowerCase(),want=null,i,t;for(i=0;i<tabs.length;i++){t=tabs[i];if(h&&(t.getAttribute("data-picture-tab")===h||(" "+(t.getAttribute("data-also")||"")+" ").indexOf(" "+h+" ")>=0))want=t;}if(!want){var k=null;try{k=localStorage.getItem("tt:picture-tab");}catch(e){}for(i=0;i<tabs.length;i++)if(tabs[i].getAttribute("data-picture-tab")===k)want=tabs[i];}if(!want)return;for(i=0;i<tabs.length;i++){t=tabs[i];var on=t===want;t.setAttribute("aria-selected",on?"true":"false");t.tabIndex=on?0:-1;var p=document.getElementById(t.getAttribute("aria-controls"));if(p)p.hidden=!on;}}catch(e){}})();</script>
 
   <p class="glist__footnote picture-page__note">
     {%- if site.accounts.enabled %}Friends always see it, and runs you share carry it.{% else %}Runs you share carry it.{% endif -%}
