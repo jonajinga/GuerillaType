@@ -36,7 +36,7 @@ import { roomBody, PLACE_FROM } from "../quarters/art/room.js";
 import { framePreview } from "../quarters/art/frames.js";
 import { atTier, keyed, VARS } from "../quarters/art/kit.js";
 import { ITEMS } from "../quarters/art/items.js";
-import { KINDS as KIND_ART, STYLES as STYLE_ART, sceneBody, countryFlagAt, countryFlag } from "../quarters/art/kinds.js";
+import { KINDS as KIND_ART, STYLES as STYLE_ART, sceneBody, countryFlag } from "../quarters/art/kinds.js";
 import { ROOM, OUTSIDE as OUT_BOX, roomSpots, outsideSpots, scaffoldSvg } from "../quarters/spots.js";
 import { livingSky, clockFrom } from "../quarters/sky.js";
 
@@ -223,7 +223,7 @@ function drawOutside(p, kind, step, places, values, nx, bal) {
   const art = style ? STYLE_ART.find((s) => s.id === style.id) : artKind(kind.id);
   const out = { door: places.door, roof: places.roof, yard: places.yard, flag: places.flag };
   const cc = places.flag ? countryWorn(p) : "";
-  const names = OUTSIDE.filter((pl) => places[pl.id] && (pl.id !== "flag" || countryFlagAt(art, sn))).map((pl) => lower(nameOf(pl.id, places[pl.id])));
+  const names = OUTSIDE.filter((pl) => places[pl.id]).map((pl) => lower(nameOf(pl.id, places[pl.id])));
   const here = style ? style.name : stepName(kind, sn);
   const hour = sky ? `, ${sky.words((artKind(kind.id).scene || {}).ground)}` : "";
   const label = `Your quarters from outside: the ${here}${names.length ? `, with ${names.join(", ")}` : ""}${nx ? `, and scaffolding for the ${stepName(kind, nx.step.n)} beside it` : ""}${hour}.`;
@@ -574,20 +574,16 @@ function paintSheet(place) {
   for (const t of sale) entries.push({ id: t.id, key: t.id, name: t.name, grade: t.grade, price: priceOfKey(PREFIX + t.id), pic: thingSvg(t.id, band) });
   fillGrid(sheet, sheet.querySelector("[data-quarters-choices]"), entries, "quarters-choice");
   /* The lead line says what the sheet needs said first: a place this
-     step does not draw yet (the Tent has no window), a place this kind
-     does not draw at its step (a raft has no door), and for the Country
-     flag, whose it is or how to have one. */
+     step does not draw yet (the Tent has no window), and for the Country
+     flag, whose it is or how to have one. Outside, every kind has every
+     place at every step (release 261), so nothing there is ever lost. */
   const step = Math.max(1, stepOf(p)), from = PLACE_FROM[place] || 1, kind = kindOf(p);
-  const outArt = styleOf(p, step) ? STYLE_ART.find((x) => x.id === styleOf(p, step).id) : artKind(kind.id);
-  const lacks = ["door", "roof", "yard"].includes(place) && !outsideSpots(outArt, step).spots.some((x) => x.id === place);
-  const where = step < from ? `The ${htmlEscape(stepName(kind, step))} has no ${isKey ? "desk for a keyboard" : htmlEscape(pl.name.toLowerCase())} yet: what you choose shows from the ${htmlEscape(stepName(kind, from))}.`
-    : lacks ? `The ${htmlEscape(stepName(kind, step))} has no ${place}: what you choose shows where your quarters have one.` : "";
+  const where = step < from ? `The ${htmlEscape(stepName(kind, step))} has no ${isKey ? "desk for a keyboard" : htmlEscape(pl.name.toLowerCase())} yet: what you choose shows from the ${htmlEscape(stepName(kind, from))}.` : "";
   let lead = mine.length ? "" : isKey ? "You own no keyboard yet." : "Nothing here yet.";
   if (isFlag) {
-    const pole = countryFlagAt(outArt, step) ? "" : ` The ${htmlEscape(stepName(kind, step))} has no ground for a flagpole, so it flies at the other kinds.`;
     const have = ownedIds(p).some((id) => /^flag-cc-[a-z]{2}$/.test(id));
-    lead = (cc ? `Your flag is ${htmlEscape(flagOfText(cc))}, the one you wear in your picture.`
-      : `Wear a country flag in your picture and it flies here. ${have ? `<a href="/you/cache/">Your cache</a> holds the flags you own.` : `<a href="/you/depot/#depot-sec-flag">The Supply Depot</a> sells them.`}`) + pole;
+    lead = cc ? `Your flag is ${htmlEscape(flagOfText(cc))}, the one you wear in your picture.`
+      : `Wear a country flag in your picture and it flies here. ${have ? `<a href="/you/cache/">Your cache</a> holds the flags you own.` : `<a href="/you/depot/#depot-sec-flag">The Supply Depot</a> sells them.`}`;
   }
   sheet.querySelector("[data-quarters-sheet-lead]").innerHTML = [where, lead].filter(Boolean).join(" ");
   sheet.querySelector("[data-quarters-sheet-foot]").innerHTML = sale.length

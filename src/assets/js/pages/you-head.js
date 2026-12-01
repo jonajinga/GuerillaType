@@ -32,7 +32,7 @@ import { readSessionCache } from "../util/session-cache.js";
 import { myWorn, OUTFIT_EVENT } from "../social/my-outfit.js";
 import { rankOfLevel, nextRankText } from "../engine/rank.js";
 import { setCodename, rankTag } from "../social/rank-tag.js";
-import { speedText, speedUnit, speedValue, speedUnitOf } from "../util/speed-unit.js";
+import { speedText, speedUnit, speedValue, speedUnitOf, ruleText } from "../util/speed-unit.js";
 import { daysBack, rangeEnd, speedDays, meanOf } from "../stats/kept-range.js";
 
 const ACCOUNTS = !!document.querySelector('meta[name="gt-api"]');
@@ -142,7 +142,7 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
       else { val.textContent = String(speedValue(sp, unit)); u.textContent = speedUnitOf(unit); }
       /* The next rank's threshold, after the tile's line ("Last 30
          days. Courier at 40 wpm."); nothing at the top rank. */
-      const next = rank ? nextRankText(cur.l, (w) => speedText(w, unit)) : "";
+      const next = rank ? nextRankText(cur.l, (w) => ruleText(w, unit)) : "";
       head.querySelector("[data-you-speed-sub]").textContent = next ? `Last 30 days. ${next}.` : "Last 30 days";
       head.querySelector("[data-you-streak]").textContent = streak.toLocaleString();
       head.querySelector("[data-you-streak-unit]").textContent = streak === 1 ? "day" : "days";

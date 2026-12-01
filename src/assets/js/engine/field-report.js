@@ -44,6 +44,7 @@ import { localDayIso } from "../util/format.js";
 import { weekStart, daysFrom, indexProfile, campaignOf, countedRuns } from "./missions.js";
 import { countsAsRun, fairSpeed } from "./run-counts.js";
 import { floorText, thresholdText } from "../util/speed-unit.js";
+import { wpmText } from "../util/speed-figure.js";
 import { rankOfLevel, nextRank, rankFloorWpm } from "./rank.js";
 import { mainTrack } from "./skill-summary.js";
 import { weakestKeys } from "../stats/progress-snapshot.js";
@@ -99,7 +100,7 @@ function levelAsOf(skill, tid, day) {
 /* The report for the week that starts on `monday`, or null for a week
    with nothing typed. `speed` writes a speed in the person's unit, and
    `unit` is that unit, for the rank's line. */
-export function fieldReport(profile, monday, { speed = (w) => `${Math.round(w)} wpm`, unit = "wpm", now = new Date(), idx = null } = {}) {
+export function fieldReport(profile, monday, { speed = (w) => wpmText(w), unit = "wpm", now = new Date(), idx = null } = {}) {
   const p = profile && typeof profile === "object" ? profile : {};
   const days = daysFrom(monday, localDayIso(addDays(dayOf(monday), 6)));
   const daily = p.daily && typeof p.daily === "object" ? p.daily : {};

@@ -18,7 +18,7 @@
      [data-time-basis]   a list's "Typing times at 40 wpm." */
 
 import { getActive } from "../profiles.js";
-import { speedUnit, speedText } from "./speed-unit.js";
+import { speedUnit, speedText, ruleText } from "./speed-unit.js";
 import { DEFAULT_WPM, timeLine, scopedLine, typeTime } from "./time-text.js";
 
 /* How many runs the recent speed is taken from, and how few will do. */
@@ -44,15 +44,16 @@ export function recentSpeed(profile) {
   got.sort((a, b) => a - b);
   const mid = got.length >> 1;
   const m = got.length % 2 ? got[mid] : (got[mid - 1] + got[mid]) / 2;
-  return Math.max(1, Math.round(m));
+  return Math.max(1, m);
 }
 
 /* The speed the times use now: { wpm, own, speed } where speed is the
-   text ("48 wpm", "240 cpm"). */
+   text: the person's own speed as any speed shows ("48.35 wpm"), or
+   the default as a rule's speed ("40 wpm"). */
 export function speedNow(profile) {
   const own = recentSpeed(profile);
   const wpm = own || DEFAULT_WPM;
-  return { wpm, own: !!own, speed: speedText(wpm, speedUnit()) };
+  return { wpm, own: !!own, speed: own ? speedText(wpm, speedUnit()) : ruleText(wpm, speedUnit()) };
 }
 
 const numAttr = (el, name) => {

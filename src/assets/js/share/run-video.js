@@ -27,6 +27,7 @@ import { HeadlessRun, reachedText } from "./replay.js";
 import { videoSupport } from "./share.js";
 import { dirForList } from "../engine/text-direction.js";
 import { wholeAccuracy } from "../util/number-look.js";
+import { speedFigure } from "../util/speed-figure.js";
 
 export const SIZE = 720;
 const FPS = 30;
@@ -132,7 +133,10 @@ export async function makeRunVideo({ url, onProgress } = {}) {
   const full = new HeadlessRun({ entries, text: shown, prefs: run.prefs, model: run.model });
   const final = full.runToEnd() || {};
   full.destroy();
-  const finalWpm = Math.round(run.model.wpm != null ? run.model.wpm : final.wpm || 0);
+  /* The speed as the link keeps it, rounded once to two places, as
+     every speed on the site is (release 257); the video stays in wpm. */
+  const finalWpm = Number(run.model.wpm != null ? run.model.wpm : final.wpm || 0) || 0;
+  const finalText = speedFigure(finalWpm);
   const finalAcc = run.model.acc != null ? Number(wholeAccuracy(run.model.acc)) : Number(wholeAccuracy(final.accuracy || 0));
 
   /* The text block: monospace, wrapped to the width, four lines on show,
@@ -224,8 +228,8 @@ export async function makeRunVideo({ url, onProgress } = {}) {
     head.advanceTo(runT);
     const e = head.engine;
     const t = Math.min(runT, runMs);
-    const wpm = e && e.running && t > 0 ? Math.round((e.correctChars / 5) / (t / 60000)) : 0;
-    drawHeader(wpm);
+    const wpm = e && e.running && t > 0 ? (e.correctChars / 5) / (t / 60000) : 0;
+    drawHeader(speedFigure(wpm));
     const cur = Math.min(head.cursor, shown.length);
     const curLine = lineOf(cur);
     const first = Math.max(0, Math.min(curLine - 1, lines.length - SHOW));
@@ -297,9 +301,9 @@ export async function makeRunVideo({ url, onProgress } = {}) {
     ctx.globalAlpha = Math.min(1, k);
     ctx.fillStyle = INK;
     ctx.textAlign = "center";
-    const s = fit(ctx, String(finalWpm), SIZE - PAD * 2, `600 {s}px ${sans}`, [200, 170, 140]);
+    const s = fit(ctx, finalText, SIZE - PAD * 2, `600 {s}px ${sans}`, [200, 170, 140]);
     ctx.font = `600 ${s}px ${sans}`;
-    ctx.fillText(String(finalWpm), SIZE / 2, 380);
+    ctx.fillText(finalText, SIZE / 2, 380);
     ctx.font = `400 34px ${sans}`;
     ctx.fillStyle = FAINT;
     ctx.fillText("wpm", SIZE / 2, 430);

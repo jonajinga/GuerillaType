@@ -156,7 +156,10 @@ export function attachTestReader(engine, { host, input, level = "words", label =
       if (result.failed) { say("Test failed."); return; }
       /* In the person's speed unit, spoken in full (util/speed-unit.js). */
       const unit = speedUnit();
-      say(`Test finished: ${speedValue(result.wpm || 0, unit)} ${UNIT_NAMES[unit]}, ${wholeAccuracy(result.accuracy || 0)} percent accuracy.`);
+      /* The run's exact speed, rounded once as the card shows it
+         (release 257); the record's tenth only when there is no other. */
+      const wpm = Number.isFinite(result._wpmExact) ? result._wpmExact : Number(result.wpm) || 0;
+      say(`Test finished: ${speedValue(wpm, unit)} ${UNIT_NAMES[unit]}, ${wholeAccuracy(result.accuracy || 0)} percent accuracy.`);
     },
     /* Say a line now, outside the run (a lesson's keys, a restart). */
     describe(line) { if (line) say(line); },

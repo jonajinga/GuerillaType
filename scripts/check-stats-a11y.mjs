@@ -139,8 +139,8 @@ await p.waitForFunction(() => document.querySelectorAll("#trend-rows tr").length
     const svg = document.getElementById("trend-svg");
     return { role: svg.getAttribute("role"), name: svg.getAttribute("aria-label") || "", rows: [...document.querySelectorAll("#trend-rows tr")].map((tr) => [...tr.children].map((c) => c.textContent.trim())), caption: (svg.closest("#speed-run").querySelector("table caption") || {}).textContent || "" };
   });
-  chk(t.role === "img" && /: 12 runs, from .+ to .+\. Slowest 59 wpm, fastest 70 wpm, average \d+ wpm\. The dashed line is the average of each run and the six before it\.$/.test(t.name), "a picture named with its runs, their range and what the dashed line is", t.name);
-  chk(t.rows.length === 12 && t.rows[11][2] === "70 wpm" && t.rows[0][2] === "59 wpm" && t.rows[6][3] !== "" && t.rows[5][3] === "" && t.rows[0][4] === "96%" && /^(Words|Time|Timed)/i.test(t.rows[0][5]), "its table gives each run, oldest first, with the average of seven from the seventh", JSON.stringify(t.rows.slice(0, 1).concat(t.rows.slice(6, 7))));
+  chk(t.role === "img" && /: 12 runs, from .+ to .+\. Slowest 59\.00 wpm, fastest 70\.00 wpm, average \d+\.\d\d wpm\. The dashed line is the average of each run and the six before it\.$/.test(t.name), "a picture named with its runs, their range and what the dashed line is", t.name);
+  chk(t.rows.length === 12 && t.rows[11][2] === "70.00 wpm" && t.rows[0][2] === "59.00 wpm" && t.rows[6][3] !== "" && t.rows[5][3] === "" && t.rows[0][4] === "96%" && /^(Words|Time|Timed)/i.test(t.rows[0][5]), "its table gives each run, oldest first, with the average of seven from the seventh", JSON.stringify(t.rows.slice(0, 1).concat(t.rows.slice(6, 7))));
   chk(/each seven/.test(t.caption), "and says what it holds", t.caption);
 }
 
@@ -186,7 +186,7 @@ await p.waitForTimeout(300);
   });
   chk(k.role === "group" && /colored by errors/.test(k.name), "a group, named for its coloring", k.name);
   chk(k.keys >= 27 && k.stops === 1 && k.roles, "every key a button, and one of them a Tab stop", JSON.stringify(k));
-  chk(k.named === 0 && /^t: \d+ wpm, [\d.]+% errors, 388 presses, (mastered|learning)$/.test(k.t), "every key named with its figures and its mastery", k.t);
+  chk(k.named === 0 && /^t: \d+\.\d\d wpm, [\d.]+% errors, 388 presses, (mastered|learning)$/.test(k.t), "every key named with its figures and its mastery", k.t);
   chk(/^Fewer errors More errors$/.test(k.legend), "the legend says what the shades of errors mean", k.legend);
   /* Tab from the last button of the coloring reaches the key. */
   await p.focus('.kb-toggle__btn[data-metric="mastery"]');

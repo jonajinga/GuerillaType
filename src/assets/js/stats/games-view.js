@@ -13,6 +13,7 @@
    (release 242). A round
    kept before 8 November has no accuracy recorded. Text only, through
    textContent. */
+import { inUnit } from "../util/speed-unit.js";
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
@@ -116,7 +117,7 @@ export function renderGames(host, profile, { games, speedText, unit, dateText })
     for (const { mode, row } of rows) {
       const tr = make("tr");
       tr.dataset.mode = mode.key;
-      const name = make("th", "game-stats__mode", mode.ghost ? `Ghost at ${speedText(mode.ghost, unit)}` : mode.label);
+      const name = make("th", "game-stats__mode", mode.ghost ? `Ghost at ${inUnit(`${mode.ghost} wpm`, unit)}` : mode.label);
       name.scope = "row";
       const score = !row.best ? "None yet" : game.id === "race" ? speedText(row.best, unit) : Math.round(row.best).toLocaleString();
       const cells = [

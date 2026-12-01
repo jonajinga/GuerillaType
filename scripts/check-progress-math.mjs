@@ -74,10 +74,10 @@ const atDay = (y, m, d, h = 10, mi = 0) => new Date(y, m - 1, d, h, mi).toISOStr
 console.log("## A. Rank speeds never round up");
 {
   const has = typeof U.floorText === "function" && typeof U.gapText === "function" && typeof U.thresholdText === "function";
-  chk(has && U.floorText(29.96) === "29.9 wpm" && U.floorText(29.6) === "29.6 wpm" && U.floorText(64.9) === "64.9 wpm" && U.floorText(36) === "36.0 wpm",
-    "a measured speed is floored to the tenth, never rounded up", has ? [U.floorText(29.96), U.floorText(64.9)].join(" | ") : "no floorText");
-  chk(has && U.gapText(29.6, 30) === "0.4 wpm" && U.gapText(25.6, 30) === "4.4 wpm" && U.gapText(29.96, 30) === "0.1 wpm" && U.gapText(30, 30) === "",
-    "the way to the next rank comes from the two numbers shown: 29.6 to 30 is 0.4 wpm", has ? [U.gapText(29.6, 30), U.gapText(25.6, 30)].join(" | ") : "");
+  chk(has && U.floorText(29.996) === "29.99 wpm" && U.floorText(29.96) === "29.96 wpm" && U.floorText(29.6) === "29.60 wpm" && U.floorText(64.9) === "64.90 wpm" && U.floorText(36) === "36.00 wpm" && U.floorText(29.996, "wpm", 0) === "29 wpm",
+    "a measured speed is floored to two places (whole with Show decimals off), never rounded up", has ? [U.floorText(29.96), U.floorText(64.9)].join(" | ") : "no floorText");
+  chk(has && U.gapText(29.6, 30) === "0.40 wpm" && U.gapText(25.6, 30) === "4.40 wpm" && U.gapText(29.96, 30) === "0.04 wpm" && U.gapText(29.996, 30) === "0.01 wpm" && U.gapText(30, 30) === "" && U.gapText(29.6, 30, "wpm", 0) === "1 wpm",
+    "the way to the next rank comes from the two numbers shown: 29.60 to 30 is 0.40 wpm", has ? [U.gapText(29.6, 30), U.gapText(25.6, 30)].join(" | ") : "");
   chk(has && U.thresholdText(30) === "30 wpm" && U.thresholdText(30, "wps") === "0.5 wps" && U.thresholdText(35, "cps") === "2.92 cps" && U.floorText(34.9, "cps") === "2.90 cps" && U.gapText(34.9, 35, "cps") === "0.02 cps",
     "in another unit the two numbers are written to the same place, so they still add up", has ? [U.thresholdText(35, "cps"), U.floorText(34.9, "cps"), U.gapText(34.9, 35, "cps")].join(" | ") : "");
   const tid = "qwerty|keyboard";
@@ -88,7 +88,7 @@ console.log("## A. Rank speeds never round up");
   };
   const r = F.fieldReport(p, "2026-11-23", { now: new Date(2026, 11, 1), speed: (w) => U.speedText(w) });
   const line = r && r.body.find((x) => /begins at/.test(x));
-  chk(line === "You held the rank of Lookout. Scout begins at 30 wpm. Your measured speed is 29.6 wpm.", "the field report at 29.6 wpm says 29.6, not 30, beside Scout's 30", line);
+  chk(line === "You held the rank of Lookout. Scout begins at 30 wpm. Your measured speed is 29.60 wpm.", "the field report at 29.6 wpm says 29.60, not 30, beside Scout's 30", line);
   const src = read("src/assets/js/pages/ranks-page.js");
   chk(/floorText\(wpm, unit\)/.test(src) && /gapText\(wpm, floor, unit\)/.test(src) && !/Math\.ceil\(floor - wpm\)/.test(src), "the Ranks page writes your speed with floorText and the way to go with gapText");
 }
@@ -171,7 +171,7 @@ console.log("\n## F. The field report counts as missions and Stats do");
   const p = { sessions, daily: { "2026-11-23": { sessions: 11, short: 4, timeMs: 7 * 60000 + 15000, chars: 2185, games: 3, gameMs: 10 * 60000, gameChars: 400 } } };
   const r = F.fieldReport(p, "2026-11-23", { now: new Date(2026, 11, 1) });
   chk(r && r.body[0] === "You typed for seven minutes on one day: seven runs and three rounds of games.", "seven runs that count, the games' rounds apart, and no game time in the time typed", r && r.body[0]);
-  chk(r && r.body[1] === "Your best run was 46 wpm at 96% accuracy, a timed test, on Monday.", "the best run leaves out the early end and the modified run", r && r.body[1]);
+  chk(r && r.body[1] === "Your best run was 46.00 wpm at 96% accuracy, a timed test, on Monday.", "the best run leaves out the early end and the modified run", r && r.body[1]);
   const games = F.fieldReport({ sessions: [], daily: { "2026-11-24": { sessions: 0, timeMs: 0, chars: 0, games: 2, gameMs: 120000, gameChars: 100 } } }, "2026-11-23", { now: new Date(2026, 11, 1) });
   chk(games && games.body[0] === "You played two rounds of games.", "a week of games alone says so", games && games.body[0]);
 }
@@ -314,7 +314,7 @@ if (B) {
     await p.goto(`${B}/ranks/`, { waitUntil: "load" });
     await p.waitForFunction(() => { const c = document.querySelector("[data-ranks-you]"); return c && !c.hidden; }, null, { timeout: 8000 }).catch(() => {});
     const got = await p.evaluate(() => ({ level: (document.querySelector("[data-ranks-you-level]") || {}).textContent, next: (document.querySelector("[data-ranks-you-next]") || {}).textContent }));
-    chk(got.level === "Level 6, at 29.6 wpm." && got.next === "Scout begins at level 7, 30 wpm: 0.4 wpm to go.", "29.6 wpm reads 29.6, with 0.4 wpm to go to Scout", JSON.stringify(got));
+    chk(got.level === "Level 6, at 29.60 wpm." && got.next === "Scout begins at level 7, 30 wpm: 0.40 wpm to go.", "29.6 wpm reads 29.60, with 0.40 wpm to go to Scout", JSON.stringify(got));
     await ctx.close();
   } finally { await browser.close(); }
   chk(!errors.length, "no page errors", errors.join(" | "));

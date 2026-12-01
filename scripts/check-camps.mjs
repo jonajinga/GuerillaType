@@ -149,7 +149,7 @@ console.log("\n## A. The rules");
   const t = C.campTotals([{ secs: 900, runs: 4, best: 61.3 }, { secs: 1800, runs: 7, best: 84.5 }, { secs: 0, runs: 0, best: null }, null]);
   chk(JSON.stringify(t) === '{"secs":2700,"runs":11,"best":84.5}', "totals: time and runs add up, the best run is the fastest", JSON.stringify(t));
   chk(JSON.stringify(Object.keys(t)) === '["secs","runs","best"]', "and nobody is named in them");
-  chk(JSON.stringify(C.totalsRows(t)) === '[["Time typed","45 min"],["Runs","11"],["Best run","85 wpm"]]', "This week: Time typed, Runs, Best run", JSON.stringify(C.totalsRows(t)));
+  chk(JSON.stringify(C.totalsRows(t)) === '[["Time typed","45 min"],["Runs","11"],["Best run","84.50 wpm"]]', "This week: Time typed, Runs, Best run", JSON.stringify(C.totalsRows(t)));
   chk(JSON.stringify(C.totalsRows({ secs: 0, runs: 0, best: null })) === '[["Time typed","None yet"]]' && C.totalsRows(null).length === 0, "a count is shown only once there is one to count; no totals, no rows");
   chk(C.timeText(3700) === "1 hr 1 min" && C.timeText(30) === "Under a minute" && C.timeText(0) === "None yet", "time as each member's is written");
 }
@@ -359,7 +359,7 @@ if (B && built && API) {
     const ink = await p.evaluate(() => getComputedStyle(document.body).color);
     chk(s[0].edge === ink, `${theme}: its edge is the theme's ink`, `${s[0].edge} vs ${ink}`);
     if (theme === "light") {
-      chk(JSON.stringify(s[0].week) === JSON.stringify(["Time typed = 2 hr 30 min", "Runs = 41", "Best run = 88 wpm"]), "This week: time typed, runs and best run, nobody named", JSON.stringify(s[0].week));
+      chk(JSON.stringify(s[0].week) === JSON.stringify(["Time typed = 2 hr 30 min", "Runs = 41", "Best run = 88.40 wpm"]), "This week: time typed, runs and best run, nobody named", JSON.stringify(s[0].week));
       chk(JSON.stringify(s[1].week) === JSON.stringify(["Time typed = None yet"]), "a camp with nothing typed: only its time, None yet", JSON.stringify(s[1].week));
       chk(JSON.stringify(s[0].members) === JSON.stringify(["BraveFinch = 1 hr 30 min", "KeenLynx =", "QuietOtter (you) = 1 hr"]), "Members by codename, each with their own time, none for one who is not counted", JSON.stringify(s[0].members));
       chk(s.every((x) => !x.clipped.length && !x.broken.length), "no member's codename or time is cut short or broken", JSON.stringify(s.map((x) => [x.clipped, x.broken])));

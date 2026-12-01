@@ -43,7 +43,7 @@ import { textHash } from "../engine/replay-store.js";
 import { getActive, testConfig, physicalKeyboardOn, NO_ROOM_MESSAGE } from "../profiles.js";
 import { attachTestReader, readAloudLevel } from "../a11y/test-reader.js";
 import { prefsMask } from "./codec.js";
-import { speedUnit, speedValue } from "../util/speed-unit.js";
+import { speedUnit, speedValue, speedNumber } from "../util/speed-unit.js";
 import { lookTokens, readableAccent, highlightOf } from "../util/text-look.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake } from "../engine/sounds.js";
 import { HeadlessRun, reachTimes } from "./replay.js";
@@ -561,8 +561,8 @@ export class GhostTest {
     const where = fasterWhere(text, youReach, themReach);
     const s = this.sharerResult || {};
     return {
-      you: { wpm: Math.round(res.wpm), exact: Number(res.wpm) || 0, acc: Number(wholeAccuracy(res.accuracy)), ms: res.ms },
-      them: { wpm: Math.round(s.wpm || 0), exact: Number(s.wpm) || 0, acc: Number(wholeAccuracy(s.accuracy || 0)), ms: s.ms || 0 },
+      you: { wpm: speedNumber(res.wpm, this.unit), exact: Number(res.wpm) || 0, acc: Number(wholeAccuracy(res.accuracy)), ms: res.ms },
+      them: { wpm: speedNumber(s.wpm || 0, this.unit), exact: Number(s.wpm) || 0, acc: Number(wholeAccuracy(s.accuracy || 0)), ms: s.ms || 0 },
       where,
     };
   }

@@ -215,7 +215,7 @@ export default {
       ];
       return {
         score: points, count: decoded, counts: !replay,
-        wpm: typingMs > 0 ? Math.round((chars / 5) / (typingMs / 60000)) : 0,
+        wpm: typingMs > 0 ? (chars / 5) / (typingMs / 60000) : 0,
         title, rows,
         card: card.length ? {
           caption: mode === "daily" ? `Today's dispatch, ${dayName(day)}` : "Dispatches decoded",

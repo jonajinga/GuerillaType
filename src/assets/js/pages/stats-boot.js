@@ -21,7 +21,7 @@ import { graphsFromZero, wholeAccuracy, hasConsistency, CONSISTENCY_NONE } from 
 import { currentStreak } from "../engine/public-summary.js";
 import { $, htmlEscape, toast } from "../util/dom.js";
 import { accuracySummary, totalsOf, fmtPct, fmtShare, fmtRate, timeText, MIN_FIX_ERRORS } from "../stats/accuracy-view.js";
-import { speedUnit, speedValue, speedText, inUnit, fillUnitLabels, preciseText } from "../util/speed-unit.js";
+import { speedUnit, speedValue, speedText, inUnit, fillUnitLabels, ruleText, runWpm, runRaw } from "../util/speed-unit.js";
 import { slowScore, usualRatio } from "../engine/slow-words.js";
 import { confirmModal } from "../util/modal.js";
 import { partFailed } from "../stats/part-error.js";
@@ -94,6 +94,8 @@ const PARTS = {
   "../stats/slow-pairs.js": ["slowPairs", "pairTriples"],
   "../stats/key-hesitation.js": ["hesitationText"],
   "../engine/typed-instead.js": ["typedFor", "typedText"],
+  /* Release 260: the pairs of keys you mix up, and their drill. */
+  "../engine/confusions.js": ["confusionPairs", "pairsForKey", "drillHref"],
 };
 const loaded = new Map();
 const tries = new Map();
@@ -158,6 +160,9 @@ const pairTriples = lazy("../stats/slow-pairs.js", "pairTriples");
 const hesitationText = lazy("../stats/key-hesitation.js", "hesitationText");
 const typedFor = lazy("../engine/typed-instead.js", "typedFor");
 const typedText = lazy("../engine/typed-instead.js", "typedText");
+const confusionPairs = lazy("../engine/confusions.js", "confusionPairs");
+const pairsForKey = lazy("../engine/confusions.js", "pairsForKey");
+const drillHref = lazy("../engine/confusions.js", "drillHref");
 
 /* Draw one part of the page; if it throws (its code did not arrive, or
    it met data it did not expect), a short line in its own section says
@@ -271,7 +276,7 @@ function paintSpeed(p, UNIT) {
   rows.innerHTML = days.slice().reverse().map((d) => `<tr><td>${htmlEscape(periodLabel(d.key, "day"))}</td><td>${htmlEscape(speedText(d.w, UNIT))}</td></tr>`).join("");
   const track = reading.track && p.skill && p.skill.tracks && p.skill.tracks[reading.track];
   const cur = track && track.cur;
-  const text = cur ? trendLine(trendOf(reading.points), cur.w, cur.l, { rise: (x) => preciseText(x, UNIT) }) : "";
+  const text = cur ? trendLine(trendOf(reading.points), cur.w, cur.l, { rise: (x) => speedText(x, UNIT) }) : "";
   if (line) { line.textContent = text; line.hidden = !text; }
 }
 
@@ -368,7 +373,17 @@ const UNIT = speedUnit(profile);
 const spv = (wpm) => speedValue(wpm, UNIT);
 const sp = (wpm) => speedText(wpm, UNIT);
 fillUnitLabels(document, UNIT);
-$('[data-tile="bestWpm"]').textContent = spv(lifetimeBest(profile).wpm);
+/* The best counted test's speed, exact where its record keeps the
+   run's characters (release 257): the fastest of the setups' bests,
+   which the card and Personal bests show the same way. The lifetime
+   tenth stands in when no best record says more. */
+function bestTestSpeed(p) {
+  const life = Number(lifetimeBest(p).wpm) || 0;
+  let top = 0;
+  for (const [k, b] of Object.entries((p && p.testBests) || {})) if (b && !k.startsWith("qid:")) top = Math.max(top, runWpm(b));
+  return Math.round(top * 10) / 10 >= life ? top : life;
+}
+$('[data-tile="bestWpm"]').textContent = spv(bestTestSpeed(profile));
 const acc = accuracySummary(profile.sessions);
 /* Over the last 30 runs, as the Accuracy section has it, and to the
    same one decimal (release 242): the label says which runs. */
@@ -518,15 +533,15 @@ function dayRunHtml(s, r) {
   const cs = r && r.cs ? `${r.cs[0]} correct, ${r.cs[1]} incorrect, ${r.cs[2]} extra, ${r.cs[3]} missed` : "";
   const secs = Number(s.ms) > 0 ? `${Math.round(Number(s.ms) / 100) / 10} s` : "";
   const facts = [
-    fact("speed", sp(Number(s.wpm) || 0)),
-    fact("raw", Number(s.raw) > 0 ? sp(Number(s.raw)) : ""),
+    fact("speed", sp(runWpm(s))),
+    fact("raw", Number(s.raw) > 0 ? sp(runRaw(s)) : ""),
     fact("accuracy", `${wholeAccuracy(Number(s.acc) || 0)}%`),
     fact("consistency", hasConsistency(s.cons) ? `${Math.round(Number(s.cons))}%` : s.cons === null ? CONSISTENCY_NONE.toLowerCase() : ""),
     fact("time", secs),
     fact("characters", cs || (Number(s.chars) > 0 ? String(s.chars) : "")),
     fact("word list", r && LIST_MODE_SET.has(s.mode) ? r.lang : ""),
     fact("tags", r && r.tags.length ? r.tags.join(", ") : ""),
-    fact("note", s.suspect ? `Over ${sp(FLAG_WPM)}, so it counts toward nothing.` : ""),
+    fact("note", s.suspect ? `Over ${ruleText(FLAG_WPM, UNIT)}, so it counts toward nothing.` : ""),
   ].join("");
   return `
     <li class="day-run" data-session-id="${htmlEscape(s.id || "")}">
@@ -534,7 +549,7 @@ function dayRunHtml(s, r) {
         <summary class="day-run__summary">
           <span class="day-run__time">${htmlEscape(hhmm)}</span>
           <span class="day-run__kind">${htmlEscape(kind)}</span>
-          <span class="day-run__wpm tabular"><strong>${spv(Number(s.wpm) || 0)}</strong> ${UNIT}</span>
+          <span class="day-run__wpm tabular"><strong>${spv(runWpm(s))}</strong> ${UNIT}</span>
           <span class="day-run__acc tabular">${wholeAccuracy(Number(s.acc) || 0)}%</span>
         </summary>
         <div class="day-run__body">
@@ -688,6 +703,13 @@ function keyMoreHtml(ch, k) {
   /* A letter key is both its cases, as the heatmap draws it. */
   const t = typedFor(profile.typedInstead, ch, { also: up });
   if (t.rows.length) out.push(`<p class="kb-detail__more" data-key-typed>Typed instead: ${htmlEscape(typedText(t.rows))}.</p>`);
+  /* A drill of the key against the key you mix it up with most
+     (release 260; engine/confusions.js), once the pair is at the floor. */
+  const pair = ch ? pairsForKey(profile.typedInstead, ch, { layout: profile.settings.layout, max: 1 })[0] : null;
+  if (pair) {
+    const me = pair.a === ch.toLowerCase() ? pair.a : pair.b, other = me === pair.a ? pair.b : pair.a;
+    out.push(`<p class="kb-detail__more"><a class="btn btn--small" data-key-confusion href="${htmlEscape(drillHref([pair]))}">Practice ${htmlEscape(me)} against ${htmlEscape(other)}</a></p>`);
+  }
   return out.join("");
 }
 /* Each key's name: its figures, as the card gives them. */
@@ -1097,13 +1119,13 @@ part("#mode-bests", () => {
         + `<ol class="mode-best__steps">${list.map((h) => `<li><time datetime="${htmlEscape(h.at)}">${htmlEscape(longDay(h.at))}</time><span>${h.first ? "First best" : "New best"}: <strong>${htmlEscape(sp(h.wpm))}</strong> at ${wholeAccuracy(h.acc)}%</span></li>`).join("")}</ol></details>`;
     };
     const card = ({ key, b, name }) => {
-      const more = [num(b.raw) != null ? `raw ${sp(b.raw)}` : "", hasConsistency(b.cons) ? `consistency ${num(b.cons)}%` : ""].filter(Boolean).join(" · ");
+      const more = [num(b.raw) != null ? `raw ${sp(runRaw(b))}` : "", hasConsistency(b.cons) ? `consistency ${num(b.cons)}%` : ""].filter(Boolean).join(" · ");
       const when = b.at && !isNaN(Date.parse(b.at)) ? new Date(b.at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
       return `
         <div class="mode-best" data-best-key="${htmlEscape(key)}">
           <div class="mode-best__label">${htmlEscape(name)}</div>
           <div class="mode-best__values">
-            <span class="mode-best__wpm">${spv(b.wpm)}<small>${UNIT}</small></span>
+            <span class="mode-best__wpm">${spv(runWpm(b))}<small>${UNIT}</small></span>
             <span class="mode-best__acc">${num(b.acc)}<small>%</small></span>
           </div>
           ${more ? `<div class="mode-best__more">${more}</div>` : ""}
@@ -1518,11 +1540,23 @@ part("#summary-svg", () => {
   pv("keys-and-fingers", slow.length ? `Slowest: ${slow.map((r) => keyName(r.ch)).join(", ")}` : "");
   const missed = Object.keys(profile.missedWords || {}).length;
   pv("letters-and-words", !missed ? "" : missed >= MISSED_WORDS_CAP ? `Your ${MISSED_WORDS_CAP.toLocaleString("en-US")} most-missed words` : `${missed.toLocaleString("en-US")} missed ${missed === 1 ? "word" : "words"}`);
-  const best = Number(lifetimeBest(profile).wpm) || 0;
+  const best = bestTestSpeed(profile);
   pv("runs-and-bests", best > 0 ? `Best: ${sp(best)}` : "");
   const rounds = gameRounds(profile);
   pv("games", rounds ? `${rounds.toLocaleString("en-US")} ${rounds === 1 ? "round" : "rounds"}` : "");
   pv("achievements", achCount ? `${achCount.earned} of ${achCount.total}` : "");
+});
+/* Keys you mix up (release 260; engine/confusions.js): the pairs worth a
+   drill, most first, each a link to its drill. From every run since
+   release 256 began counting, so it does not follow the report's range. */
+part("#mix-ups", () => {
+  const host = document.getElementById("mix-ups");
+  if (!host) return;
+  const pairs = confusionPairs(profile.typedInstead, { layout: profile.settings.layout, max: 3 });
+  host.hidden = !pairs.length;
+  host.innerHTML = pairs.length
+    ? `<span class="mix-ups__label">Keys you mix up</span>${pairs.map((p) => `<a class="btn btn--small" href="${htmlEscape(drillHref([p]))}" aria-label="Practice ${htmlEscape(p.a)} and ${htmlEscape(p.b)}, mixed up ${p.n.toLocaleString("en-US")} times">${htmlEscape(p.a)} and ${htmlEscape(p.b)}</a>`).join("")}`
+    : "";
 });
 /* The reports of release 30: Errors, Habits, By kind of typing and
    Library (stats/reports-paint.js), each with its own range, and the

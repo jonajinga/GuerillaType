@@ -195,7 +195,8 @@ console.log("C. Recent average");
   await setPrefs({ showAverage: "both" }, {}, { sessions: runs });
   await openPractice("/practice/?mode=words&words=25");
   const ten = runs.filter((r) => r.mode === "words").slice(0, 10);
-  const wpm = Math.round(ten.reduce((a, r) => a + r.wpm, 0) / 10);
+  /* A speed to two places, rounded once (release 257). */
+  const wpm = (Math.round(Math.round(ten.reduce((a, r) => a + r.wpm, 0) / 10 * 100 * 1e6) / 1e6) / 100).toFixed(2);
   /* Accuracy is shown rounded down everywhere (release 241, util/number-look.js). */
   const acc = Math.floor(ten.reduce((a, r) => a + r.acc, 0) / 10 + 1e-6);
   const read = () => page.evaluate(() => { const l = document.getElementById("tt-live"); return { show: l.dataset.showAvg, empty: l.dataset.avgEmpty, v: l.querySelector("[data-live='avg']").textContent, l: l.querySelector("[data-live-label='avg']").textContent }; });
@@ -209,7 +210,7 @@ console.log("C. Recent average");
   await setPrefs({ showAverage: "speed" });
   await openPractice("/practice/?mode=time&duration=15");
   r = await read();
-  chk(r.v === "99 wpm" && r.l === "last run", "C. speed, in a mode with one run: that run, said as one", JSON.stringify(r));
+  chk(r.v === "99.00 wpm" && r.l === "last run", "C. speed, in a mode with one run: that run, said as one", JSON.stringify(r));
   await setPrefs({ showAverage: "acc" });
   await openPractice("/practice/?mode=zen");
   r = await read();

@@ -23,6 +23,7 @@
    runs the profile keeps, and each achievement on the date it was
    earned. Newest first. */
 
+import { runWpm } from "../util/speed-unit.js";
 import { totalsFor, monthKey } from "../engine/periodic.js";
 import { testKey, setupOfRun, TEST_MODES } from "../engine/test-rules.js";
 import { keptCover, rangeCut, rangeEnd, speedDays, periodSeries, periodKey } from "./kept-range.js";
@@ -159,7 +160,8 @@ export function recordBests(profile) {
     const told = s.pb === 0 || s.pb === 1 || s.pb === 2;
     if (faster && (!told || s.pb > 0)) {
       const first = s.pb === 2 || (!told && prev == null && !cover.trimmed);
-      out.push({ id: s.id, at: s.at, key, wpm: Number(s.wpm), acc: Number(s.acc), first, setup: setupOfRun(s) });
+      /* Shown at the run's exact speed (release 257), as the card showed it. */
+      out.push({ id: s.id, at: s.at, key, wpm: runWpm(s), acc: Number(s.acc), first, setup: setupOfRun(s) });
     }
   }
   return out;

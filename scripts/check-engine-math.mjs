@@ -200,9 +200,10 @@ console.log("\n## 4. Consistency needs two finished words");
 console.log("\n## 5. Convert before rounding");
 {
   const w = netWpm(271, 59930);
-  chk(speedValue(w, "cpm") === "271", "271 characters in 59.93 seconds is 271 cpm, not 272", speedValue(w, "cpm"));
-  chk(speedNumber(w, "wph") === Math.round(w * 60), "wph from the unrounded speed", String(speedNumber(w, "wph")));
-  chk(speedValue(54.45, "wpm") === "55" && speedValue(54.44, "wpm") === "54", "wpm keeps the record's tenth, so the card and history agree");
+  chk(speedValue(w, "cpm") === "271.32", "271 characters in 59.93 seconds is 271.32 cpm, converted before it is rounded", speedValue(w, "cpm"));
+  chk(speedNumber(w, "wph") === Math.round(w * 60 * 100) / 100, "wph from the unrounded speed", String(speedNumber(w, "wph")));
+  /* Release 257: rounded once, to two places; never to a tenth first. */
+  chk(speedValue(39.47, "wpm") === "39.47" && speedValue(54.449, "wpm") === "54.45" && speedValue(39.47, "wpm", 0) === "39", "a speed is rounded once: 39.47 wpm is 39.47, and 39 whole, never 40");
 }
 
 console.log("\n## 6. One accuracy rounding: down");
@@ -237,9 +238,12 @@ console.log("\n## 7. Failure and goal messages never contradict themselves");
   }
   chk(true, "in every unit, a speed under a minimum reads lower than the minimum");
   const g = evaluateGoal({ wpm: 60, acc: 95 }, { wpm: 59.6, accuracy: 94.6 }, null, "wpm");
-  chk(g.reasons.includes("59.6 wpm, below the 60 wpm goal") && g.reasons.includes("94.6% accuracy, below 95%"), "a challenge's reasons: \"59.6 wpm, below the 60 wpm goal\"", JSON.stringify(g.reasons));
+  chk(g.reasons.includes("59.60 wpm, below the 60 wpm goal") && g.reasons.includes("94.6% accuracy, below 95%"), "a challenge's reasons: \"59.60 wpm, below the 60 wpm goal\"", JSON.stringify(g.reasons));
+  /* The exact speed the card shows decides it (release 257): 59.96 wpm, kept as 60.0, does not pass 60. */
+  const ge = evaluateGoal({ wpm: 60 }, { wpm: 60, _wpmExact: 59.96, accuracy: 99 }, null, "wpm");
+  chk(!ge.passed && ge.reasons[0] === "59.96 wpm, below the 60 wpm goal", "a run shown at 59.96 wpm does not pass a 60 wpm goal", JSON.stringify(ge));
   const gc = evaluateGoal({ wpm: 60 }, { wpm: 59.6, accuracy: 99 }, null, "cpm");
-  chk(gc.reasons[0] === "298 cpm, below the 300 cpm goal", "and in the person's unit", gc.reasons[0]);
+  chk(gc.reasons[0] === "298.00 cpm, below the 300 cpm goal", "and in the person's unit", gc.reasons[0]);
   const dr = drillOutcome({ chars: 40, accuracy: 94.96 });
   chk(dr.reasons[0] === "94.9% accuracy, below 95%", "a drill's reason too", dr.reasons[0]);
   /* The engine hands over the unrounded value. */
@@ -331,6 +335,13 @@ console.log("\n## 5b. History works out every unit from the run's characters and
   recordSession(res, null);
   const e = (P.getActive().sessions || []).slice(-1)[0] || {};
   chk(e.nc === nc && e.rk === rk && e.ms === ms && e.wpm === 58.8, "a new run keeps its net and raw characters and its time beside the tenth", JSON.stringify({ nc: e.nc, rk: e.rk, ms: e.ms, wpm: e.wpm }));
+  /* Release 257: the practice page hands over the tenths with the exact speeds beside them; the characters still come back. */
+  const viaCard = recordSession({ ...res, wpm: 58.8, raw: 61, _wpmExact: res.wpm, _rawExact: res.raw }, null);
+  const vc = (P.getActive().sessions || []).find((x) => x.id === viaCard.id) || {};
+  chk(vc.nc === nc && vc.rk === rk && vc.wpm === 58.8, "a run from the practice page, its speeds already a tenth, keeps its characters from the exact speeds", JSON.stringify({ nc: vc.nc, rk: vc.rk, wpm: vc.wpm }));
+  /* Release 257: its best keeps the characters too, so Stats' best tile and Personal bests show the exact speed the card showed, not the tenth (144.5 kept, 12.04 cps, beside a card's 12.05). */
+  const bestRec = Object.values(P.getActive().testBests || {}).find((b) => b && b.id === e.id) || {};
+  chk(bestRec.nc === nc && U.speedValue(U.runWpm(bestRec), "cps") === U.speedValue(res.wpm, "cps") && U.speedValue(U.runWpm(bestRec), "wpm") === "58.82", "a personal best keeps its characters, so it shows the card's exact speed", JSON.stringify(bestRec));
   const n0 = (P.getActive().sessions || []).length;
   const back = recordSession({ ...res, wpm: 70, raw: 70 }, null);
   const odd = (P.getActive().sessions || []).find((x) => x.id === back.id) || {};
@@ -338,11 +349,11 @@ console.log("\n## 5b. History works out every unit from the run's characters and
   chk(odd.nc === undefined && odd.rk === undefined, "characters that do not give back the run's speed are not kept", JSON.stringify({ nc: odd.nc, rk: odd.rk }));
   const card = U.speedValue(res.wpm, "wph"), cardRaw = U.speedValue(res.raw, "cpm");
   const [row] = H.buildRows([e]);
-  chk(U.speedValue(U.runWpm(row, "wph"), "wph") === card && card === "3,529", "history's wph is the card's, from the characters", `${U.speedValue(U.runWpm(row, "wph"), "wph")} vs ${card}`);
+  chk(U.speedValue(U.runWpm(row, "wph"), "wph") === card && card === "3,529.18", "history's wph is the card's, from the characters", `${U.speedValue(U.runWpm(row, "wph"), "wph")} vs ${card}`);
   chk(U.speedValue(U.runRaw(row, "cpm"), "cpm") === cardRaw, "and raw in cpm", `${U.speedValue(U.runRaw(row, "cpm"), "cpm")} vs ${cardRaw}`);
-  chk(U.speedValue(U.runWpm(row, "wpm"), "wpm") === U.speedValue(58.8, "wpm"), "wpm keeps the record's tenth, as the card does");
+  chk(U.speedValue(U.runWpm(row, "wpm"), "wpm") === U.speedValue(res.wpm, "wpm") && U.speedValue(res.wpm, "wpm") === "58.82", "wpm too is the run's exact speed, as the card shows it (58.82, not the record's 58.8)", U.speedValue(U.runWpm(row, "wpm"), "wpm"));
   const old = H.buildRows([{ ...e, nc: undefined, rk: undefined }])[0];
-  chk(U.speedValue(U.runWpm(old, "wph"), "wph") === "3,528", "a run from before uses the tenth it holds", U.speedValue(U.runWpm(old, "wph"), "wph"));
+  chk(U.speedValue(U.runWpm(old, "wph"), "wph") === "3,528.00" && U.speedValue(U.runWpm(old, "wpm"), "wpm") === "58.80", "a run from before uses the tenth it holds, to two places: 58.80", U.speedValue(U.runWpm(old, "wph"), "wph"));
   const csv = H.toCsv([row], "wph").split("\r\n")[1].split(",");
   chk(Number(csv[8]) === Math.round(res.wpm * 60), "the CSV in wph works it out from the characters too", csv[8]);
   for (const f of ["src/assets/js/stats/history.js", "src/assets/js/stats/viz-trend.js", "src/assets/js/stats/viz-trend-d3.js"]) {

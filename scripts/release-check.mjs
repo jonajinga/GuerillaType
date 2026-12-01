@@ -324,7 +324,10 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
   "stats-a11y",
   /* The stats additions and the new measures (release 256): the card and
      Stats in both builds, as asked. */
-  "stats-additions"];
+  "stats-additions",
+  /* Drills from your own mistakes (release 260): Stats' two offers and
+     the results card's, in both builds. */
+  "confusions"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

@@ -32,6 +32,16 @@
         the Worker or the browser; an old cached one is still read and
         drawn, and no list, link, summary or PUT /me/picture can carry
         it; the picture page has no line for the owner.
+     T. Node only. The tabs (release 259, the quiet pass, step 6;
+        plans/quiet.md): src/you-picture.njk has one tablist of four
+        tabs, Character, Face, Bandana and More, in the editor's order,
+        each a role=tab button with aria-selected and aria-controls
+        naming its role=tabpanel, labelled by the tab; the first is the
+        one Tab stop and every other panel starts hidden; the cut sits
+        in Character's panel and the Gear row in More's; the page's
+        early script reads the #anchor and then the tab kept on this
+        device, in a try; pages/picture-boot.js answers the arrow keys,
+        Home, End and a hash changed later, and keeps the tab in a try.
      B. In a browser, with BASE_URL:
         - /you/picture/: the default picture at first (23 November 2026,
           util/default-picture.js), with nothing stored; a face saves a
@@ -39,6 +49,13 @@
           change it; a character changes it and hides the cut, and the
           gorilla brings the cut back; No picture goes back to none,
           kept as a choice.
+        - The tabs (release 259): a tablist with one Tab stop; Right,
+          Left (round the ends), Home and End move the choice and the
+          focus; only the chosen tab's panel shows; a press keeps the
+          tab for the next visit, and #face, #cut and #gear open their
+          tabs whatever was kept; the preview stays above the tabs; the
+          controls in the first screen at 390 by 844 are the tabs and
+          the shown panel's, under the 27 of every part at once.
         - /menu/you/: the Your picture row names the picture.
         - The 404 page and the offline page show the mascot, hidden from
           screen readers. Settings has no Your picture on a new best
@@ -293,6 +310,31 @@ console.log("\nD. The default picture (23 November 2026)");
   chk(early.includes(Y.colors[2]) && !/#BAND|data-part/.test(early) && /fill="var\(--pic-ink/.test(early), "and draws the head in the theme's ink and the bandana's color");
 }
 
+console.log("\nT. The tabs (release 259)");
+{
+  const njk = read("src/you-picture.njk");
+  const list = /<div class="[^"]*picture-tabs[^"]*" role="tablist" aria-label="([^"]+)"/.exec(njk);
+  chk(!!list && (njk.match(/role="tablist"/g) || []).length === 1, "one tablist, named", list && list[1]);
+  const block = njk.slice(njk.indexOf('role="tablist"'), njk.indexOf("</div>", njk.indexOf('role="tablist"')));
+  const tabs = [...block.matchAll(/\{ id: "([a-z]+)", name: "([^"]+)", also: "([^"]*)" \}/g)].map((m) => ({ id: m[1], name: m[2], also: m[3] }));
+  chk(JSON.stringify(tabs.map((t) => t.name)) === JSON.stringify(["Character", "Face", "Bandana", "More"]), "four tabs in the editor's order: Character, Face, Bandana and More", tabs.map((t) => t.name).join(", "));
+  chk(/role="tab" id="picture-tab-\{\{ t\.id \}\}" aria-controls="picture-panel-\{\{ t\.id \}\}" aria-selected="\{\{ 'true' if loop\.first else 'false' \}\}" tabindex="\{\{ '0' if loop\.first else '-1' \}\}"/.test(block), "each a role=tab button with aria-controls, aria-selected and one Tab stop, the first");
+  const panels = [...njk.matchAll(/<div class="[^"]*" role="tabpanel" id="picture-panel-([a-z]+)" aria-labelledby="picture-tab-([a-z]+)"([^>]*)>/g)].map((m) => ({ id: m[1], by: m[2], hidden: /\bhidden\b/.test(m[3]) }));
+  chk(JSON.stringify(panels.map((x) => x.id)) === JSON.stringify(tabs.map((t) => t.id)) && panels.every((x) => x.by === x.id), "a role=tabpanel for each tab, in order, labelled by its tab", JSON.stringify(panels));
+  chk(panels.length === 4 && !panels[0].hidden && panels.slice(1).every((x) => x.hidden), "only the first panel shows before any script");
+  const panelOf = (needle) => { const at = njk.indexOf(needle); const before = njk.slice(0, at); const m = [...before.matchAll(/id="picture-panel-([a-z]+)"/g)].pop(); return m ? m[1] : null; };
+  chk(panelOf('name="picture-who"') === "who" && panelOf("data-picture-cuts") === "who" && panelOf('name="picture-face"') === "face" && panelOf('name="picture-band"') === "bandana", "the characters and the cut in Character, the faces in Face, the bandanas in Bandana");
+  chk(panelOf('id="picture-other"') === "more" && panelOf('id="picture-gear"') === "more" && panelOf('id="picture-none"') === "more", "A picture or a book cover, Gear and No picture in More");
+  chk(njk.indexOf("data-picture-preview") < njk.indexOf('role="tablist"'), "the preview stands above the tabs");
+  const early = (/<script>(\(function\(\)\{try\{var tabs=[\s\S]*?)<\/script>/.exec(njk) || [])[1] || "";
+  chk(/location\.hash/.test(early) && /try\{k=localStorage\.getItem\("tt:picture-tab"\)/.test(early) && early.indexOf("location.hash") < early.indexOf("localStorage"), "the early script opens the #anchor's tab first, then the kept one, reading storage in a try");
+  chk(njk.indexOf("(function(){try{var tabs=") > njk.lastIndexOf('role="tabpanel"'), "and it comes after the last panel, so the panels it shows are there to show");
+  chk(tabs.find((t) => t.id === "who").also.split(" ").includes("cut") && tabs.find((t) => t.id === "more").also.split(" ").includes("gear"), "#cut opens Character and #gear opens More");
+  const boot = read("src/assets/js/pages/picture-boot.js");
+  chk(["ArrowRight", "ArrowLeft", "Home", "End"].every((k) => boot.includes(`"${k}"`)) && /addEventListener\("hashchange"/.test(boot), "the script answers the arrow keys, Home, End and a later hash");
+  chk(/try \{ localStorage\.setItem\(TAB_KEY/.test(boot) && /TAB_KEY = "tt:picture-tab"/.test(boot), "and keeps the tab chosen on this device, in a try");
+}
+
 if (BASE) {
   console.log("\nB. In a browser");
   const { chromium } = await import("./lib/gate-browser.mjs");
@@ -318,12 +360,24 @@ if (BASE) {
   chk((await page.locator("#picture-name").textContent()).trim() === "Original", "the default picture at first, named", await page.locator("#picture-name").textContent());
   chk(await page.locator("#picture-face-original").isChecked() && await page.locator("#picture-band-own").isChecked(), "and its face and bandana checked");
   chk(await pref() === undefined, "nothing stored at first");
+  const tab = (id) => page.locator(`#picture-tab-${id}`);
+  /* Press a part's tab until its panel shows (the page's script may
+     still be wiring the tabs on a cold first load). */
+  const openTab = async (id) => {
+    for (let i = 0; i < 3; i++) {
+      await tab(id).click();
+      if (await page.waitForSelector(`#picture-panel-${id}:not([hidden])`, { timeout: 2000 }).then(() => true, () => false)) return;
+    }
+  };
+  await openTab("face");
   await page.locator("#picture-face-grin").check();
   await page.waitForTimeout(200);
   chk(await pref() === "m:head:grin:own", "a face saves a picture at once", await pref());
   chk((await page.locator("#picture-name").textContent()).trim() === "Grin", "and names it");
   chk(await page.locator('[data-picture-preview][data-pic="mark"] svg').count() === 1, "the preview draws it");
+  await openTab("bandana");
   await page.locator("#picture-band-teal").check();
+  await openTab("who");
   await page.locator("label:has(#picture-cut-whole)").click();
   await page.waitForTimeout(200);
   chk(await pref() === "m:whole:grin:teal", "the bandana and the cut change it", await pref());
@@ -332,6 +386,7 @@ if (BASE) {
   chk((await page.locator("[data-you-picture-value]").first().textContent()).trim() === "Grin, teal, whole mark", "the Your picture row on You names the picture", await page.locator("[data-you-picture-value]").first().textContent());
   chk(await page.locator('[data-you-picture][data-pic="mark"] svg').first().count() === 1, "and draws it");
   await page.goto(BASE + "/you/picture/", { waitUntil: "networkidle" });
+  chk(await tab("who").getAttribute("aria-selected") === "true", "Character's tab was the last pressed, so it opens again", await tab("who").getAttribute("aria-selected"));
   await page.locator("#picture-who-chimpanzee").check();
   await page.waitForTimeout(200);
   chk(await pref() === "m:head:grin:teal:chimpanzee", "a character changes it, to the head", await pref());
@@ -341,10 +396,98 @@ if (BASE) {
   await page.locator("#picture-who-gorilla").check();
   await page.waitForTimeout(200);
   chk(await pref() === "m:head:grin:teal" && await page.locator("[data-picture-cuts]").isVisible(), "the gorilla again: the id as before, and the cut back", await pref());
+  await openTab("more");
   await page.locator("#picture-none").click();
   await page.waitForTimeout(200);
   chk(await pref() === "", "No picture goes back to none, kept as a choice", JSON.stringify(await pref()));
   chk(await page.locator("#picture-none").isHidden(), "and the button goes");
+
+  /* The tabs (release 259). */
+  {
+    const tp = await ctx.newPage();
+    tp.on("pageerror", (e) => errors.push(String(e)));
+    await tp.goto(BASE + "/you/picture/", { waitUntil: "networkidle" });
+    await tp.evaluate(() => { try { localStorage.removeItem("tt:picture-tab"); } catch {} });
+    await tp.reload({ waitUntil: "networkidle" });
+    const state = () => tp.evaluate(() => {
+      const tabs = [...document.querySelectorAll('[role="tablist"] [role="tab"]')];
+      const panels = [...document.querySelectorAll('[role="tabpanel"]')];
+      const shown = (el) => !!el && !el.hidden && el.getClientRects().length > 0;
+      return {
+        lists: document.querySelectorAll('[role="tablist"]').length,
+        names: tabs.map((t) => t.textContent.trim()),
+        selected: tabs.filter((t) => t.getAttribute("aria-selected") === "true").map((t) => t.textContent.trim()),
+        stops: tabs.filter((t) => t.tabIndex === 0).map((t) => t.textContent.trim()),
+        shown: panels.filter(shown).map((p) => p.id),
+        controls: tabs.every((t) => { const p = document.getElementById(t.getAttribute("aria-controls")); return p && p.getAttribute("role") === "tabpanel" && p.getAttribute("aria-labelledby") === t.id; }),
+        focus: document.activeElement && document.activeElement.textContent.trim(),
+        previewAbove: document.querySelector("[data-picture-preview]").getBoundingClientRect().bottom <= document.querySelector('[role="tablist"]').getBoundingClientRect().top,
+        cut: [...tabs.map((t) => t.textContent)].every((n, i) => tabs[i].scrollWidth <= tabs[i].clientWidth + 1),
+      };
+    });
+    let s0 = await state();
+    chk(s0.lists === 1 && s0.names.join(",") === "Character,Face,Bandana,More" && s0.controls, "a tablist of Character, Face, Bandana and More, each tab naming its panel", JSON.stringify(s0));
+    chk(s0.selected.join() === "Character" && s0.stops.join() === "Character" && s0.shown.join() === "picture-panel-who", "a first visit: Character chosen, the one Tab stop, and its panel alone shown", JSON.stringify(s0));
+    chk(s0.previewAbove && s0.cut, "the preview above the tabs, and no tab's name cut", JSON.stringify(s0));
+    await tp.locator("#picture-tab-who").focus();
+    const steps = [["ArrowRight", "Face"], ["ArrowRight", "Bandana"], ["End", "More"], ["ArrowRight", "Character"], ["ArrowLeft", "More"], ["Home", "Character"], ["ArrowLeft", "More"]];
+    let keysOk = true, keysAt = "";
+    for (const [key, want] of steps) {
+      await tp.keyboard.press(key);
+      const st = await state();
+      const panel = "picture-panel-" + { Character: "who", Face: "face", Bandana: "bandana", More: "more" }[want];
+      if (!(st.selected.join() === want && st.stops.join() === want && st.focus === want && st.shown.join() === panel)) { keysOk = false; keysAt = `${key}: ${JSON.stringify(st)}`; break; }
+    }
+    chk(keysOk, "Right, Left (round the ends), Home and End move the choice, the Tab stop and the focus, and one panel shows at a time", keysAt);
+    /* One Tab stop: Tab from the chosen tab leaves the row for its panel. */
+    await tp.locator("#picture-tab-face").click();
+    await tp.keyboard.press("Tab");
+    const after = await tp.evaluate(() => ({ role: document.activeElement.getAttribute("role"), name: document.activeElement.name || "", inPanel: !!document.activeElement.closest("#picture-panel-face") }));
+    chk(after.role !== "tab" && after.inPanel && after.name === "picture-face", "Tab from the chosen tab goes into its panel, not to the next tab", JSON.stringify(after));
+    chk(await tp.evaluate(() => { try { return localStorage.getItem("tt:picture-tab"); } catch { return null; } }) === "face", "a press keeps the tab on this device");
+    await tp.reload({ waitUntil: "networkidle" });
+    s0 = await state();
+    chk(s0.selected.join() === "Face" && s0.shown.join() === "picture-panel-face", "and it opens again on the next visit", JSON.stringify(s0));
+    for (const [hash, want, panel] of [["#bandana", "Bandana", "picture-panel-bandana"], ["#cut", "Character", "picture-panel-who"], ["#gear", "More", "picture-panel-more"]]) {
+      /* A fresh load, so the page's early script reads the anchor. */
+      await tp.goto("about:blank");
+      await tp.goto(BASE + "/you/picture/" + hash, { waitUntil: "networkidle" });
+      const st = await state();
+      chk(st.selected.join() === want && st.shown.join() === panel, `/you/picture/${hash} opens ${want}, whatever was kept`, JSON.stringify(st));
+    }
+    await tp.evaluate(() => { location.hash = "face"; });
+    await tp.waitForTimeout(100);
+    s0 = await state();
+    chk(s0.selected.join() === "Face" && s0.shown.join() === "picture-panel-face", "a hash changed on the page opens its tab", JSON.stringify(s0));
+    chk(await tp.evaluate(() => { try { return localStorage.getItem("tt:picture-tab"); } catch { return null; } }) === "face", "and an #anchor alone changes nothing kept");
+    /* The first screen, as the calm gate counts it: a shown control with
+       at least half its box inside 390 by 844 before any scroll. */
+    await tp.evaluate(() => { try { localStorage.removeItem("tt:picture-tab"); } catch {} history.replaceState(null, "", location.pathname); });
+    await tp.reload({ waitUntil: "networkidle" });
+    await tp.evaluate(() => window.scrollTo(0, 0));
+    const first = await tp.evaluate(() => {
+      const H = innerHeight, W = innerWidth;
+      const page = document.querySelector("[data-picture-page]");
+      const els = [...page.querySelectorAll('a[href],button,input:not([type="hidden"]),select,[role="tab"]')];
+      const seen = new Set();
+      let n = 0, hiddenPanel = 0;
+      for (const el of els) {
+        if (seen.has(el)) continue; seen.add(el);
+        if (el.closest("dialog")) continue;
+        const box = (el.labels && el.labels[0] ? el.labels[0] : el).getBoundingClientRect();
+        if (!box.width || !box.height) continue;
+        const inH = Math.max(0, Math.min(box.bottom, H) - Math.max(box.top, 0)) * Math.max(0, Math.min(box.right, W) - Math.max(box.left, 0));
+        if (inH * 2 < box.width * box.height) continue;
+        n++;
+        if (el.closest('[role="tabpanel"][hidden]')) hiddenPanel++;
+      }
+      const tabs = document.querySelectorAll('[role="tab"]').length;
+      const panel = [...document.querySelector('[role="tabpanel"]:not([hidden])').querySelectorAll('a[href],button:not([hidden]),input')].filter((el) => (el.labels && el.labels[0] ? el.labels[0] : el).getClientRects().length).length;
+      return { n, hiddenPanel, tabs, panel };
+    });
+    chk(first.hiddenPanel === 0 && first.n <= first.tabs + first.panel + 2 && first.n < 27, "the page's own controls in the first screen at 390 are the tabs and the shown panel's, under the 27 of every part at once", JSON.stringify(first));
+    await tp.close();
+  }
 
   for (const [url, face] of [["/404.html", "skeptical"], ["/offline/", "sleepy"]]) {
     await page.goto(BASE + url, { waitUntil: "load" });

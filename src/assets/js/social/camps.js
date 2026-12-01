@@ -23,6 +23,7 @@
    Shared, unchanged, by the account service (workers/api/src/social/
    groups.ts, which keeps and counts) and the site (pages/groups-page.js,
    which says it). Pure: no DOM. scripts/check-camps.mjs tests it. */
+import { wpmText } from "../util/speed-figure.js";
 
 /* The colors a camp may have: every free bandana with a color, in the
    picture page's order. Each id is a bandana's id in lib/og/picture.js,
@@ -123,7 +124,7 @@ export function timeText(secs) {
 /* The rows of a camp's This week, each [label, value], from its totals:
    Time typed always; Runs and Best run once there is a run to count.
    `speed` writes a speed in the person's unit. */
-export function totalsRows(t, speed = (w) => `${Math.round(w)} wpm`) {
+export function totalsRows(t, speed = (w) => wpmText(w)) {
   if (!t) return [];
   const rows = [["Time typed", timeText(t.secs)]];
   const runs = Math.max(0, Math.floor(Number(t.runs) || 0));

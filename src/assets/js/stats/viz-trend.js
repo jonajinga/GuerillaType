@@ -1,5 +1,5 @@
 import { modeName } from "./mode-names.js";
-import { speedUnit, speedText, toUnit, unitValueText, runWpm } from "../util/speed-unit.js";
+import { speedUnit, speedText, toUnit, unitValueText, runWpm, ruleText, tickText } from "../util/speed-unit.js";
 import { wholeAccuracy, axisFloor } from "../util/number-look.js";
 import { FLAG_WPM } from "../engine/limits.js";
 
@@ -39,7 +39,7 @@ export function trendNote({ runs, flagged, empty }, n = TREND_RUNS) {
   const bits = [];
   const drawn = Array.isArray(runs) ? runs.length : 0;
   if (drawn && drawn < n) bits.push(`${drawn} ${drawn === 1 ? "run" : "runs"} so far`);
-  if (flagged) bits.push(`${flagged} flagged ${flagged === 1 ? "run" : "runs"} (over ${speedText(FLAG_WPM, speedUnit())}) left out`);
+  if (flagged) bits.push(`${flagged} flagged ${flagged === 1 ? "run" : "runs"} (over ${ruleText(FLAG_WPM, speedUnit())}) left out`);
   if (empty) bits.push(`${empty} ${empty === 1 ? "run" : "runs"} with no speed left out`);
   return bits.join(" · ");
 }
@@ -85,7 +85,7 @@ export function trendWords(svg, picked, opts = {}) {
 }
 
 export function renderTrend(svg, sessions, opts = {}) {
-  const W = 600, H = 160, PAD_L = 36, PAD_R = 12, PAD_T = 12, PAD_B = 22;
+  const W = 600, H = 160, PAD_L = 48, PAD_R = 12, PAD_T = 12, PAD_B = 22;
   const picked = trendRuns(sessions, opts.n || TREND_RUNS);
   if (opts.noteEl) opts.noteEl.textContent = trendNote(picked, opts.n || TREND_RUNS);
   trendWords(svg, picked, opts);
@@ -125,7 +125,7 @@ export function renderTrend(svg, sessions, opts = {}) {
     const ln = el("line", { x1: PAD_L, y1: yt, x2: W - PAD_R, y2: yt, class: "chart__axis", "stroke-dasharray": "2,4", "stroke-opacity": ".25" });
     svg.appendChild(ln);
     const tx = el("text", { x: PAD_L - 6, y: yt + 3, "text-anchor": "end", class: "chart__tick" });
-    tx.textContent = unitValueText(t, unit);
+    tx.textContent = tickText(t);
     svg.appendChild(tx);
   }
 

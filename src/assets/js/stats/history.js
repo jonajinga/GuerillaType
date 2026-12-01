@@ -27,7 +27,7 @@ import { loadD3 } from "./d3-loader.js";
 import { TAG_IDS, tagLabel, cleanTags } from "../engine/social.js";
 import { modeName } from "./mode-names.js";
 import { setupNote, testKey, setupOfRun } from "../engine/test-rules.js";
-import { speedUnit, speedUnitOf, speedValue, speedText, toUnit, unitValueText, runWpm, runRaw } from "../util/speed-unit.js";
+import { speedUnit, speedUnitOf, speedValue, toUnit, runWpm, runRaw, ruleText, tickText } from "../util/speed-unit.js";
 import { wholeAccuracy, hasConsistency, consistencyHtml } from "../util/number-look.js";
 import { FLAG_WPM } from "../engine/limits.js";
 
@@ -467,7 +467,7 @@ export function mountHistory(root, sessions, opts = {}) {
       <td>${r.long && r.id ? `<a class="history__long" href="/long-run/?id=${encodeURIComponent(r.id)}">Endurance</a>` : htmlEscape(modeName(r.mode))}</td>
       <td>${htmlEscape(r.lang)}</td>
       <td>${htmlEscape(r.lenLabel)}</td>
-      <td class="r history__wpm">${speedValue(runWpm(r, unit), unit)}${r.suspect ? ` <span title="flagged: over ${speedText(FLAG_WPM, unit)}">⚠</span>` : ""}</td>
+      <td class="r history__wpm">${speedValue(runWpm(r, unit), unit)}${r.suspect ? ` <span title="flagged: over ${ruleText(FLAG_WPM, unit)}">⚠</span>` : ""}</td>
       <td class="r">${speedValue(runRaw(r, unit), unit)}</td>
       <td class="r">${wholeAccuracy(r.acc)}%</td>
       <td class="r">${consistencyHtml(r.cons, false)}</td>
@@ -658,7 +658,7 @@ function lenOrder(a, b) {
 async function drawHistogram(svg, noteEl, rows, listEl, unit = "wpm") {
   if (!svg) return;
   const { width, bins, flagged } = histogram(rows, unit);
-  const v = (n) => unitValueText(n, unit);
+  const v = (n) => tickText(n);
   if (noteEl) {
     const bits = bins.length ? [`${v(width)} ${unit} per bar`] : [];
     if (flagged) bits.push(`${flagged} flagged ${flagged === 1 ? "run" : "runs"} left out`);

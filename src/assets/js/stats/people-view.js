@@ -18,19 +18,17 @@
 
 import { firstWeeks, bandOf, BANDS, BAND, TOP_BAND, WEEKS, groupOf } from "../engine/profile-totals.js";
 import { niceScale } from "./line-chart.js";
-import { speedValue, speedText, unitValueText, unitDecimals, toUnit } from "../util/speed-unit.js";
+import { speedValue, speedText, tickText, toUnit, ruleText, ruleValue } from "../util/speed-unit.js";
 import { KEY_PEOPLE_MINE } from "../storage.js";
 import { htmlEscape as esc } from "../util/dom.js";
 
 const GET = { method: "GET", credentials: "omit", mode: "cors", referrerPolicy: "no-referrer" };
 
-/* A band's name in the person's unit: "30 to 39 wpm", "150 to 199 cpm",
-   "0.5 to under 0.7 wps", "150 wpm and faster". */
+/* A band's name in the person's unit: "30 to under 40 wpm", "150 to under 200 cpm",
+   "0.5 to under 0.67 wps", "150 wpm and faster". */
 export function bandText(from, unit = "wpm") {
-  if (from >= TOP_BAND) return `${speedText(TOP_BAND, unit)} and faster`;
-  if (unitDecimals(unit)) return `${speedValue(from, unit)} to under ${speedText(from + BAND, unit)}`;
-  const hi = Math.round(toUnit(from + BAND, unit)) - 1;
-  return `${speedValue(from, unit)} to ${unitValueText(hi, unit)} ${unit}`;
+  if (from >= TOP_BAND) return `${ruleText(TOP_BAND, unit)} and faster`;
+  return `${ruleValue(from, unit)} to under ${ruleText(from + BAND, unit)}`;
 }
 
 /* The lines of the page for one band. */
@@ -68,7 +66,7 @@ export function drawPeople(svg, group, mine, { unit = "wpm", fromZero = true } =
   const f = (n) => n.toFixed(1);
   const x = (i) => L + (i * (W - L - R)) / (WEEKS - 1);
   const y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
-  const grid = ticks.map((t) => `<line class="lc-grid" x1="${L}" x2="${W - R}" y1="${f(y(t))}" y2="${f(y(t))}"/><text class="lc-tick" x="${L - 8}" y="${f(y(t) + 4)}" text-anchor="end">${esc(unitValueText(t, unit))}</text>`).join("");
+  const grid = ticks.map((t) => `<line class="lc-grid" x1="${L}" x2="${W - R}" y1="${f(y(t))}" y2="${f(y(t))}"/><text class="lc-tick" x="${L - 8}" y="${f(y(t) + 4)}" text-anchor="end">${esc(tickText(t))}</text>`).join("");
   const path = (pts) => {
     let d = "", prev = false;
     pts.forEach((v, i) => { if (v == null) { prev = false; return; } d += `${prev ? "L" : "M"}${f(x(i))},${f(y(v))}`; prev = true; });

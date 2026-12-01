@@ -125,7 +125,7 @@ const OP = await imp("src/assets/js/own-picture.js");
     chk(/body\[data-live-fade="100"\]\{--live-fade:1\}/.test(css) && /s\.lo === 100/.test(inline), "N. the style sheet and the first paint know a chosen 100");
   }
   chk(NL.shownNumber(71.46, false) === "72" && NL.shownNumber(71.46, true) === "71.5" && NL.shownNumber(189.47, false) === "190" && NL.shownNumber(100, true) === "100.0", "N. the card rounds the kept one-decimal value: 71.46 is kept as 71.5, so 72 whole and 71.5 with decimals, as the stats page rounds it", `${NL.shownNumber(71.46, false)} ${NL.shownNumber(71.46, true)} ${NL.shownNumber(189.47, false)}`);
-  chk(NL.graphsFromZero({}) === true && NL.graphsFromZero({ graphsFromZero: false }) === false && NL.showDecimals({}) === false, "N. charts start at zero and decimals are off unless chosen");
+  chk(NL.graphsFromZero({}) === true && NL.graphsFromZero({ graphsFromZero: false }) === false && NL.showDecimals({}) === true && NL.showDecimals({ showDecimals: false }) === false, "N. charts start at zero, and decimals are on unless turned off (release 257)");
   chk(NL.axisFloor([60, 70, 80], true) === 0 && NL.axisFloor([60, 70, 80], false) === 55 && NL.axisFloor([3, 5], false) === 0 && NL.axisFloor([], false) === 0, "N. the axis starts at zero, or a little under the slowest speed, never below zero", `${NL.axisFloor([60, 70, 80], false)}`);
 }
 {
@@ -405,19 +405,26 @@ console.log("B, C. Decimals on the card, and charts from zero");
   let c = await cardNumbers();
   let s = await lastRun();
   const whole = (n) => String(Math.round(n));
-  /* Each by its label (the top row, then Details). */
+  const one = (n) => (Math.round(n * 10) / 10).toFixed(1);
+  /* The run's exact speeds, from its characters and time (release 241). */
+  const exact = (chars, ms) => (chars / 5) / (ms / 60000);
+  const two = (n) => (Math.round(Math.round(n * 100 * 1e6) / 1e6) / 100).toFixed(2);
+  /* Each by its label (the top row, then Details). Decimals are on by
+     default (release 257): every speed to two places, rounded once from
+     the exact speed, and accuracy and consistency to the one decimal
+     the run was saved with. */
   const acc = c.by.accuracy, raw = c.by.raw, cons = c.by.consistency;
-  chk(c.wpm === whole(s.wpm) && acc === whole(s.acc) + "%" && raw === whole(s.raw) && cons === whole(s.cons) + "%", "B. off: speed, accuracy, raw and consistency are whole numbers, rounded from what the run saved", JSON.stringify({ c, s: { wpm: s.wpm, acc: s.acc, raw: s.raw, cons: s.cons } }));
+  chk(c.wpm === two(exact(s.nc, s.ms)) && acc === one(s.acc) + "%" && raw === two(exact(s.rk, s.ms)) && cons === one(s.cons) + "%", "B. on, by default: speed and raw to two places from the exact speed, accuracy and consistency to one", JSON.stringify({ c, s: { wpm: s.wpm, nc: s.nc, rk: s.rk, ms: s.ms, acc: s.acc, raw: s.raw, cons: s.cons } }));
   chk(c.chartMin === "0" && (c.wordMin === null || c.wordMin === "0"), "C. on, by default: the card's speed chart and the chart of each word start at 0", JSON.stringify(c));
   /* The stats page agrees with the card. */
   await page.goto(BASE + "/stats/");
   await page.waitForSelector("#trend-svg circle, #trend-svg path", { timeout: 15000 }).catch(() => {});
   const statsRow = await page.evaluate(() => { const r = document.querySelector("#history tbody tr, .history tbody tr"); return r ? r.textContent : ""; });
-  chk(!statsRow || statsRow.includes(whole(s.wpm)), "B. the stats page shows the same whole speed", statsRow.replace(/\s+/g, " ").trim().slice(0, 80));
+  chk(!statsRow || statsRow.includes(two(exact(s.nc, s.ms))), "B. the stats page shows the same speed, to two places", statsRow.replace(/\s+/g, " ").trim().slice(0, 80));
   const trendMin = await page.evaluate(() => document.getElementById("trend-svg").getAttribute("data-axis-min"));
   chk(trendMin === "0", "C. on: the stats page's trend starts at 0", trendMin);
 
-  await setPrefs(page, { showDecimals: true, graphsFromZero: false });
+  await setPrefs(page, { showDecimals: false, graphsFromZero: false });
   /* Runs from 60 to 80 wpm, so a fitted trend has room under it. */
   await page.evaluate(async () => {
     const m = await import("/assets/js/profiles.js");
@@ -430,9 +437,8 @@ console.log("B, C. Decimals on the card, and charts from zero");
   await typeRun(page, "/practice/?mode=words&words=10", 70);
   c = await cardNumbers();
   s = await lastRun();
-  const one = (n) => (Math.round(n * 10) / 10).toFixed(1);
   const acc2 = c.by.accuracy, raw2 = c.by.raw, cons2 = c.by.consistency;
-  chk(c.wpm === one(s.wpm) && acc2 === one(s.acc) + "%" && raw2 === one(s.raw) && cons2 === one(s.cons) + "%", "B. on: each of the four shows the one decimal the run was saved with", JSON.stringify({ c, s: { wpm: s.wpm, acc: s.acc, raw: s.raw, cons: s.cons } }));
+  chk(c.wpm === whole(exact(s.nc, s.ms)) && acc2 === String(Math.floor(s.acc + 1e-6)) + "%" && raw2 === whole(exact(s.rk, s.ms)) && cons2 === whole(s.cons) + "%", "B. off: whole numbers, each speed rounded once from the exact speed", JSON.stringify({ c, s: { wpm: s.wpm, acc: s.acc, raw: s.raw, cons: s.cons } }));
   chk(Number(c.chartMin) > 0 && Number(c.chartMin) <= Math.min(s.wpm, s.raw), "C. off: the card's speed chart starts a little under its slowest speed", JSON.stringify({ min: c.chartMin, wpm: s.wpm, raw: s.raw }));
   await page.goto(BASE + "/stats/");
   await page.waitForFunction(() => document.getElementById("trend-svg").hasAttribute("data-axis-min"), null, { timeout: 15000 }).catch(() => {});
@@ -441,11 +447,11 @@ console.log("B, C. Decimals on the card, and charts from zero");
   /* Settings shows and saves both. */
   await openSettings(page, "#results-numbers");
   const both = await page.evaluate(() => ({ d: document.getElementById("pref-showDecimals").checked, z: document.getElementById("pref-graphsFromZero").checked }));
-  chk(both.d === true && both.z === false, "B, C. Settings shows both as saved", JSON.stringify(both));
+  chk(both.d === false && both.z === false, "B, C. Settings shows both as saved", JSON.stringify(both));
   await page.evaluate(() => { for (const id of ["pref-showDecimals", "pref-graphsFromZero"]) { const el = document.getElementById(id); el.checked = !el.checked; el.dispatchEvent(new Event("change", { bubbles: true })); } });
   await page.waitForTimeout(100);
   const pr = (await profile(page)).preferences;
-  chk(pr.showDecimals === false && pr.graphsFromZero === true, "B, C. Settings saves both switches", JSON.stringify({ d: pr.showDecimals, z: pr.graphsFromZero }));
+  chk(pr.showDecimals === true && pr.graphsFromZero === true, "B, C. Settings saves both switches", JSON.stringify({ d: pr.showDecimals, z: pr.graphsFromZero }));
   chk(errors.length === 0, "B, C. no uncaught error", errors.join(" | "));
   await ctx.close();
 }
@@ -660,7 +666,7 @@ console.log("G. Rows, defaults, search, Reset and sync");
   /* The picture's rows show once a picture is chosen. */
   await page.selectOption("#pref-background", B.BACKGROUNDS[0].id);
   await page.waitForTimeout(150);
-  chk(dflt.liveColor === "accent" && dflt.liveFade === 100 && dflt.liveFadeChosen === false && dflt.showDecimals === false && dflt.graphsFromZero === true && dflt.backgroundBrightness === 100 && dflt.backgroundSaturation === 100 && dflt.backgroundOpacity === 100, "G. a new profile holds the defaults");
+  chk(dflt.liveColor === "accent" && dflt.liveFade === 100 && dflt.liveFadeChosen === false && dflt.showDecimals === true && dflt.graphsFromZero === true && dflt.backgroundBrightness === 100 && dflt.backgroundSaturation === 100 && dflt.backgroundOpacity === 100, "G. a new profile holds the defaults");
   for (const [q, id] of [["timer color", "pref-liveColor"], ["timer opacity", "pref-liveFade"], ["decimal", "pref-showDecimals"], ["graph", "pref-graphsFromZero"], ["wallpaper brightness", "pref-backgroundBrightness"], ["grayscale", "pref-backgroundSaturation"], ["transparency", "pref-backgroundOpacity"], ["upload", "pref-background"]]) {
     /* Find a setting, on /settings/ since release 128, matches every
        word of the search among a setting's name, group and words
@@ -673,11 +679,11 @@ console.log("G. Rows, defaults, search, Reset and sync");
     chk(found, `G. searching "${q}" finds it`);
   }
   /* Reset settings puts them back. */
-  await setPrefs(page, { liveColor: "faint", liveFade: 25, showDecimals: true, graphsFromZero: false, backgroundBrightness: 50, backgroundSaturation: 0, backgroundOpacity: 25 });
+  await setPrefs(page, { liveColor: "faint", liveFade: 25, showDecimals: false, graphsFromZero: false, backgroundBrightness: 50, backgroundSaturation: 0, backgroundOpacity: 25 });
   const chosenBefore = (await profile(page)).preferences.liveFadeChosen;
   await page.evaluate(async () => (await import("/assets/js/profiles.js")).resetSettings());
   const reset = (await profile(page)).preferences;
-  chk(reset.liveColor === "accent" && reset.liveFade === 100 && reset.showDecimals === false && reset.graphsFromZero === true && reset.backgroundBrightness === 100 && reset.backgroundSaturation === 100 && reset.backgroundOpacity === 100, "G. Reset settings puts every default back");
+  chk(reset.liveColor === "accent" && reset.liveFade === 100 && reset.showDecimals === true && reset.graphsFromZero === true && reset.backgroundBrightness === 100 && reset.backgroundSaturation === 100 && reset.backgroundOpacity === 100, "G. Reset settings puts every default back");
   chk(chosenBefore === true && reset.liveFadeChosen === false, "G. Reset settings forgets the strength was chosen, so the quiet half strength applies again", JSON.stringify({ before: chosenBefore, after: reset.liveFadeChosen }));
   /* The sync merge settles each field by its own stamp. */
   const merged = await page.evaluate(async () => {

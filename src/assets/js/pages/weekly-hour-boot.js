@@ -19,7 +19,7 @@
 import { ordinal } from "../lb/boards.js";
 import { codenameBits } from "../social/rank-tag.js";
 import { cardView, closedLine, countLine, failText, startedText, RANKED_URL, UNRANKED_URL } from "../lb/hour.js";
-import { speedUnit, preciseText } from "../util/speed-unit.js";
+import { speedUnit, speedText } from "../util/speed-unit.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -41,7 +41,7 @@ const el = {
 };
 
 const UNIT = speedUnit();
-const speed = (wpm) => preciseText(wpm, UNIT);
+const speed = (wpm) => speedText(wpm, UNIT);
 
 let account = null;
 let api = null;

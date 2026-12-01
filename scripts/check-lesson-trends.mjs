@@ -149,7 +149,8 @@ chk(g.rows.length > 0 && g.rows[0].title === titleOf(12) && g.rows[g.rows.length
     const row = g.rows.find((r) => r.title === titleOf(L));
     const want = lastOf(L);
     const passed = L === 9 || L % 3 !== 0;
-    const text = `Latest ${Math.round(want.wpm)} wpm at ${want.acc}%. Best ${Math.round(bestOf(L))} wpm. ${passed ? "Passed." : "Not passed yet."}`;
+    const two = (x) => (Math.round(Math.round(x * 100 * 1e6) / 1e6) / 100).toFixed(2);
+    const text = `Latest ${two(want.wpm)} wpm at ${want.acc}%. Best ${two(bestOf(L))} wpm. ${passed ? "Passed." : "Not passed yet."}`;
     if (!row || row.sub !== text) wrong.push(`${titleOf(L)}: ${row ? row.sub : "no row"}; want ${text}`);
   }
   chk(wrong.length === 0, "each row gives its own latest speed and accuracy, its best and whether it is passed", wrong.slice(0, 3).join(" | "));
@@ -180,8 +181,8 @@ chk(g.table.length === LESSONS && g.table.every((r) => r[0].startsWith("TH:")), 
 {
   const t7 = g.table.find((r) => r[0] === `TH:${titleOf(7)}`) || [];
   const t9 = g.table.find((r) => r[0] === `TH:${titleOf(9)}`) || [];
-  chk(t7.join("|") === `TH:${titleOf(7)}|TD:3|TD:99 wpm at ${lastOf(7).acc}%|TD:99 wpm|TD:Yes|TD:Up`, "with the same figures as the row", t7.join("|"));
-  chk(t9[4] === "TD:Yes" && t9[3] === "TD:60 wpm", "a pass and a best kept for the lesson count in the table too", t9.join("|"));
+  chk(t7.join("|") === `TH:${titleOf(7)}|TD:3|TD:99.00 wpm at ${lastOf(7).acc}%|TD:99.00 wpm|TD:Yes|TD:Up`, "with the same figures as the row", t7.join("|"));
+  chk(t9[4] === "TD:Yes" && t9[3] === "TD:60.00 wpm", "a pass and a best kept for the lesson count in the table too", t9.join("|"));
 }
 
 console.log("\n## E. Titles wrap, and nothing is in a tooltip alone");

@@ -53,7 +53,7 @@
 import { boardSpec, windowOf, periodOf, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, yearText, dailySeed } from "../engine/ranked.js";
 import { boardName, boardPhrase, dailyLanguage, preflight, reasonText, errorText, periodPhrase, ordinal, RANKED_ENGINE, todayUtc, PENDING_TEXT } from "../lb/boards.js";
 import { icon } from "../util/icons.js";
-import { speedUnit, preciseText, inUnit, speedText } from "../util/speed-unit.js";
+import { speedUnit, speedText, inUnit } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
 import { getActive } from "../profiles.js";
 import { celebrateBest } from "../fx/best-fireworks.js";
@@ -445,7 +445,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     }
     /* A very fast run waits for the owner's review (release 246). */
     if (res.pending) return { state: "posted", reason: "pending", text: PENDING_TEXT };
-    const wpm = (n) => (unit === "wpm" ? `${Math.round(Number(n) * 100) / 100} wpm` : preciseText(n, unit));
+    const wpm = (n) => speedText(n, unit);
     /* The weekly hour gives no place until it closes (release 63). */
     if (spec.hour) {
       const closes = Date.parse(res.hour && res.hour.closesAt);

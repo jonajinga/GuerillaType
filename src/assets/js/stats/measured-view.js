@@ -27,6 +27,7 @@
 
 import { mainTrack } from "../engine/skill-summary.js";
 import { rankOfLevel, nextRank, rankFloorWpm } from "../engine/rank.js";
+import { wpmText } from "../util/speed-figure.js";
 
 export const SMOOTH_DAYS = 7;
 export const TREND_DAYS = 42;
@@ -134,7 +135,7 @@ const weeksText = (p) => (p.lo === p.hi ? `about ${p.lo} ${p.lo === 1 ? "week" :
 
 /* The one sentence under the line, or "" when there is too little to
    say. `rise(wpm)` writes a rise a week in the person's unit. */
-export function trendLine(trend, w, level, { rise = (x) => `${x.toFixed(1)} wpm` } = {}) {
+export function trendLine(trend, w, level, { rise = (x) => wpmText(x) } = {}) {
   if (!trend || !trend.state) return "";
   const span = `the last ${trend.weeks} weeks`;
   if (trend.state === "up") {
