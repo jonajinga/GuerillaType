@@ -43,6 +43,7 @@
         "revenue*", "monetiz*", "monetis*", "funding", "affiliate link*", "patrons circle"
       ]
     },
+    {"name": "emergency standards bodies", "why": "The dispatcher mode follows the national 911 standards but names no organization and no document number (plans/modes.md, item 2).", "scope": "own", "terms": ["nena", "apco", "nfpa", "number association", "communications officials", "fire protection association"]},
     {
       "name": "license history",
       "why": "The project's own work is dedicated to the public domain, and the repository says nothing of any license it had before. Third-party licenses (MIT among them) are not caught: these are the phrases the project used about itself.",
