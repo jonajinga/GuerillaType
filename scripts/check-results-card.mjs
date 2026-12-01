@@ -61,6 +61,11 @@
         Standard keeps the time in Details, with the line under it; a
         layout with the time on the card has it there, and the card
         still fits at 360x640.
+     N. What each mistake cost (release 282): after a run with a
+        mistake, one quiet line under the numbers ("Mistakes cost you
+        0.15 seconds, about 1.20 wpm"), and in Details the mistake with
+        its word, what was typed, the time lost and the fix, to two
+        places; a run with none has neither.
      L. The layout (util/results-layout.js; the owner's request of 8
         November 2026): Standard is the board's card above; Minimal and
         Everything; a custom layout's order, hidden parts, top row and
@@ -239,6 +244,19 @@ for (const size of [
      Since release 256 it says how many were fixed, after a comma a
      screen reader hears: "1 mistake, 1 fixed". */
   chk(!!s.inDetails && s.inDetails.first && /^Mistakes \d+ mistakes?(, \d+ fixed)?$/.test(s.inDetails.text), `A. ${size.name}: Mistakes is the first row of More about this run`, JSON.stringify(s.inDetails));
+  /* What each mistake cost (release 282, engine/mistake-cost.js): one
+     quiet line under the numbers after a run with a mistake, and in
+     Details the costliest few, each with its word, what was typed, the
+     time lost and the fix, to two places. */
+  const cost = await p.evaluate(() => ({
+    line: (document.getElementById("tt-mistake-cost") || {}).textContent || "",
+    lineShown: !!document.getElementById("tt-mistake-cost") && document.getElementById("tt-mistake-cost").checkVisibility(),
+    rows: [...document.querySelectorAll("#results-costs-row .results__cost")].map((li) => li.textContent.trim()),
+    title: (document.querySelector("#results-costs-row .results__row-title") || {}).textContent || "",
+  }));
+  chk(cost.lineShown && /^Mistakes cost you \d+\.\d\d seconds(, about [\d,]+\.\d\d wpm)?\.$/.test(cost.line), `N. ${size.name}: after a run with a mistake, the card says what it cost, to two places`, JSON.stringify(cost.line));
+  const costRe = new RegExp(`^“[^”]*[xq]” for “${firstRun.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}”: \\d+\\.\\d\\d seconds lost, fixed in \\d+\\.\\d\\d seconds\\.$`);
+  chk(cost.title === "What mistakes cost" && cost.rows.length === 1 && costRe.test(cost.rows[0]), `N. ${size.name}: Details lists the mistake: its word, what was typed, the time lost and the fix`, JSON.stringify(cost));
   chk(s.cardH <= s.vh, `B. ${size.name}: with Details closed the card (above any offer of an account) is no taller than the window`, `${Math.round(s.cardH)} of ${s.vh}`);
   chk(s.detailsOpen === false && s.detailsDrawn === false, `E. ${size.name}: Details is closed for a new visitor`, JSON.stringify([s.detailsOpen, s.detailsDrawn]));
 
@@ -510,6 +528,9 @@ for (const size of [
     });
   };
   const q = await firstAction("/practice/?mode=quote&quote=short");
+  /* N. A run with no mistake says nothing of what mistakes cost. */
+  const clean = await p.evaluate(() => [!!document.getElementById("tt-mistake-cost"), !!document.getElementById("results-costs-row")]);
+  chk(JSON.stringify(clean) === "[false,false]", "N. a run with no mistake has no line of what mistakes cost, and no list in Details", JSON.stringify(clean));
   chk(q && q.label === "Next quote" && q.tag === "BUTTON", "I. a quote's first action is Next quote", JSON.stringify(q));
   const qid = await p.evaluate(async () => ((await (await fetch("/data/quotes.json")).json()).find((x) => x.text.length < 90) || {}).id);
   const pinned = await firstAction(`/practice/?mode=quote&qid=${encodeURIComponent(qid)}`);

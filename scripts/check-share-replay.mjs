@@ -39,6 +39,10 @@
         the viewer's own, saved with the viewer's numbers and keys and
         never the sharer's, with no request off this site meanwhile. It
         sets no personal best, because its text came from a link.
+     M. What each mistake cost (release 282): both mistakes marked where
+        they began, each a button whose name says its cost, said again
+        under the strip when focused, and listed behind a press; a line
+        goes to its wrong key.
      L. A timed run that reached ten words replays those ten and no
         word past them, before and after Play, on the results card and on
         /r/ (where the words at rest are hidden for the replay), and
@@ -410,6 +414,43 @@ chk(bErrors.length === 0, "B. the page threw nothing while playing", bErrors.joi
 chk(endState.shownChars === endState.fullChars && endState.fullChars === Array.from(TARGET).length,
   "B. a words run typed to its end shows its whole text, cut nowhere",
   `${endState.shownChars} of ${endState.fullChars} characters shown`);
+
+/* M. What each mistake cost (release 282, engine/mistake-cost.js): the
+   run's two mistakes, the one fixed and the one left, each marked where
+   it began and listed, with its cost said on focus and in words a
+   screen reader hears; a mark or a line goes to its wrong key. The
+   events: the wrong key at FIX_AT, its backspace and the right key, so
+   the mistake left at LEAVE_AT is event LEAVE_AT + 2. */
+{
+  const m = await pageB.evaluate(() => {
+    const st = window.__ttReplay.state();
+    const marks = [...document.querySelectorAll("#tt-replay-root [data-replay-mark]")];
+    const lines = [...document.querySelectorAll("#tt-replay-root [data-replay-goto]")];
+    const note = document.querySelector("#tt-replay-root [data-replay-note]");
+    marks[0] && marks[0].focus();
+    const said = note ? note.textContent : "";
+    return {
+      mistakes: st.mistakes,
+      marks: marks.map((b) => ({ label: b.getAttribute("aria-label") || "", tag: b.tagName, w: b.getBoundingClientRect().width, fixed: b.getAttribute("data-fixed") })),
+      lines: lines.map((b) => b.textContent.trim()),
+      summary: (document.querySelector("#tt-replay-root [data-replay-mistakes] summary") || {}).textContent || "",
+      said,
+    };
+  });
+  chk(m.mistakes.length === 2 && m.mistakes[0].k === FIX_AT && m.mistakes[0].fixed === true && m.mistakes[1].k === LEAVE_AT + 2 && m.mistakes[1].fixed === false,
+    "M. the replay finds both mistakes where they began: the one fixed and the one left", JSON.stringify(m.mistakes));
+  chk(m.marks.length === 2 && m.marks.every((x) => x.tag === "BUTTON" && x.w >= 24 && /\d+\.\d\d seconds lost/.test(x.label)) && m.marks[0].fixed === "true" && m.marks[1].fixed === "false",
+    "M. each is a mark, a button at least 24 px wide whose name says its cost", JSON.stringify(m.marks));
+  chk(/fixed in \d+\.\d\d seconds\.$/.test(m.marks[0].label.replace(/ Go to it\.$/, "")) && /left in\.$/.test(m.marks[1].label.replace(/ Go to it\.$/, "")),
+    "M. fixed in so long, or left in", m.marks.map((x) => x.label).join(" | "));
+  chk(/\d+\.\d\d seconds lost/.test(m.said), "M. a mark focused says its cost under the strip", m.said);
+  chk(m.lines.length === 2 && m.summary === "2 mistakes, and what each cost", "M. and the same two are a list behind a press", JSON.stringify([m.summary, m.lines]));
+  await pageB.click("#tt-replay-root [data-replay-mistakes] summary");
+  await pageB.click("#tt-replay-root [data-replay-goto=\"1\"]");
+  const at = await pageB.evaluate(() => window.__ttReplay.state());
+  chk(at.index === LEAVE_AT + 3 && at.playing === false && at.incorrect === 1,
+    "M. a line goes to its mistake: the wrong key shown, red, the replay paused", JSON.stringify({ index: at.index, playing: at.playing, incorrect: at.incorrect }));
+}
 
 /* Speed has to mean something. Every wait in the scheduler is divided
    by it, so the same run at 4x must take appreciably less wall time

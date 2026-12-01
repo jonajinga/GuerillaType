@@ -29,6 +29,7 @@ import { firstNotSlash, leadingSlashes } from "../engine/first-key.js";
 import { buildPicker, uniformText, testText, drillText, decorate } from "../engine/wordpicker.js";
 import { charStats } from "../engine/metrics.js";
 import { errorKinds } from "../engine/error-kinds.js";
+import { mistakeCosts, costliest, costLine, mistakeText, SHOWN as COSTS_SHOWN } from "../engine/mistake-cost.js";
 import { keyFor, LIBRARY_MODES } from "../engine/plain-keys.js";
 import { readingForm } from "../util/typeset.js";
 import { fingerForKey, keyCellFor, LAYOUT_LIST } from "../engine/layouts.js";
@@ -6271,6 +6272,19 @@ function renderResults(r) {
   const csNow = r.charStats ? [r.charStats.correct, r.charStats.incorrect, r.charStats.extra, r.charStats.missed] : null;
   const leftNow = errs > 0 ? leftIn(errs, csNow) : null;
   const fixedText = leftNow == null ? "" : `${(errs - leftNow).toLocaleString("en-US")} fixed`;
+  /* What each mistake cost (release 282, engine/mistake-cost.js): one
+     quiet line under the numbers, and in Details the costliest few,
+     only after a run with a mistake. */
+  let cost = null;
+  try {
+    if (errs > 0 && Array.isArray(r.keylog) && r.keylog.length && targetStr) {
+      cost = mistakeCosts(r.keylog, r.target, { ms: r.ms, prefs: runPrefs, locale: runLocale(), mode: state.mode });
+    }
+  } catch (e) { console.warn("[results] mistake cost", e); cost = null; }
+  const costGain = cost && Number(speedValue(cost.gainWpm, unitNow).replace(/,/g, "")) > 0 ? speedText(cost.gainWpm, unitNow) : "";
+  const costCardLine = cost ? costLine(cost, costGain) : "";
+  const costTop = cost && costCardLine ? costliest(cost.mistakes) : [];
+  const costRow = costTop.length ? `<ol class="results__costs" id="tt-mistake-costs">${costTop.map((m) => `<li class="results__cost" data-fixed="${m.fixed ? "true" : "false"}">${htmlEscape(mistakeText(m))}</li>`).join("")}</ol>${cost.mistakes.length > COSTS_SHOWN ? `<p class="results__weakavg">The ${COSTS_SHOWN.toLocaleString("en-US")} costliest of ${cost.mistakes.length.toLocaleString("en-US")} mistakes.</p>` : ""}` : "";
   const detailRow = (title, body, attrs = "") => `<div class="results__row"${attrs ? " " + attrs : ""}><h3 class="results__row-title">${title}</h3><div class="results__row-body">${body}</div></div>`;
   const hasPerWord = r.perWordWpm && r.perWordWpm.length >= 2;
   const xpHtml = r.failed || r._notSaved ? "" : xpResultHtml(meta.xp, { suspect: !!r.suspect });
@@ -6351,6 +6365,7 @@ function renderResults(r) {
           <div class="results__metrics">
             <div class="results__metric" data-measure="errors"><span class="results__value">${errs.toLocaleString("en-US")}</span> <span class="results__label">${errs === 1 ? "mistake" : "mistakes"}</span>${fixedText ? `<span class="visually-hidden">,</span> <span class="results__fixed" id="tt-mistakes-fixed">${htmlEscape(fixedText)}</span>` : ""}</div>
           </div>`, `id="results-errors-row" data-errors-row`)}
+        ${costRow ? detailRow("What mistakes cost", costRow, `id="results-costs-row"`) : ""}
         ${lettersCard.detail ? detailRow("Letters", lettersCard.detail, `id="results-letters-row"`) : ""}
         ${detailRow("Characters", `<div id="results-chars"></div>`, `id="results-chars-row" hidden`)}
         ${detailRow("Speed", `
@@ -6412,7 +6427,7 @@ function renderResults(r) {
        personal best beside it (util/results-layout.js, headHtml); the
        quiet lines under the numbers are added to metaHtml as they come. */
     leadHtml: `<p class="results__meta" id="tt-setup-line">${htmlEscape(testLine)}</p>${segLine}`,
-    metaHtml: "",
+    metaHtml: costCardLine ? `<p class="results__meta" id="tt-mistake-cost">${htmlEscape(costCardLine)}</p>` : "",
   };
   /* Mental math (pages/puzzle-run.js) is measured in problems, not
      speed: its large figure is the problems right a minute, beside it

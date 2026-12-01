@@ -44,6 +44,7 @@ import { cursorLook, applyCursorLook } from "../util/cursor-look.js";
 import { localeForList } from "../engine/case-fold.js";
 import { dirForList } from "../engine/text-direction.js";
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP } from "./codec.js";
+import { mistakeCosts, mistakeText } from "../engine/mistake-cost.js";
 
 /* The four speeds with buttons. play() takes any number -- the gate
    drives at 16x -- these are only what the UI offers. */
@@ -112,6 +113,20 @@ const CSS = `
 .replay__verdict--match{color:var(--good,var(--accent))}
 .replay__verdict--differ{color:var(--fg-2)}
 .replay__hint{margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-3,var(--fg-2))}
+/* What each mistake cost (release 282): a mark on a strip of the run's
+   keys where each mistake began, 24 px wide to press, and the same
+   mistakes as a list. A mark pointed at or focused says its cost in
+   the line under the strip. */
+.replay__marks{position:relative;height:24px;margin:var(--space-3) 12px 0;border-radius:var(--radius);background:var(--bg-2)}
+.replay__mark{position:absolute;top:0;width:24px;height:24px;margin-left:-12px;padding:0;border:0;background:transparent;cursor:pointer}
+.replay__mark::before{content:"";position:absolute;left:11px;top:4px;width:2px;height:16px;border-radius:1px;background:var(--bad,var(--accent))}
+.replay__mark[data-fixed="true"]::before{opacity:.55}
+.replay__note{margin:var(--space-2) 0 0;min-height:1.5em;font-size:var(--fs-200);color:var(--fg-2);overflow-wrap:anywhere}
+.replay__mistakes{margin:var(--space-2) 0 0;font-size:var(--fs-200)}
+.replay__mistakes summary{cursor:pointer;min-height:2.5rem;display:flex;align-items:center}
+.replay__mistakes ol{margin:var(--space-2) 0 0;padding-left:1.25rem}
+.replay__goto{display:block;width:100%;min-height:2.5rem;padding:.3rem 0;text-align:start;font:inherit;color:var(--fg-1);background:transparent;border:0;cursor:pointer;overflow-wrap:anywhere}
+.replay__goto:hover{color:var(--accent)}
 /* The only thing in this panel that moves without being asked: the
    caret blink, which comes from the typing surface's own stylesheet.
    Somebody who has asked for less motion gets a still caret, and the
@@ -433,6 +448,12 @@ export class ReplayPlayer {
     this.fullText = typeof opts.text === "string" ? opts.text : "";
     this.text = reachedText({ entries: this.events, text: this.fullText, prefs: this.prefs, model: this.model });
     this.destroyed = false;
+    /* What each mistake cost (engine/mistake-cost.js), read from the same
+       keys against the same text the engine plays: each one's `k` is
+       its wrong key's place in this.events. */
+    try {
+      this.costs = mistakeCosts(this.events, this.text, { prefs: this.prefs, mode: this.model.mode, locale: localeForList(this.model && this.model.lang) });
+    } catch { this.costs = null; }
 
     /* Absolute recorded time of each event: the running sum of the
        deltas. times[0] is 0, which is also the engine's startTs, so
@@ -526,6 +547,7 @@ export class ReplayPlayer {
         <button type="button" class="btn" data-replay-restart aria-label="Restart the replay from the first keystroke">Restart</button>
         <span class="replay__badge" data-replay-badge hidden>${this.own ? "You paused here" : "They paused here"}</span>
       </div>
+      ${this._mistakesHtml()}
       <p class="replay__verdict" data-replay-verdict aria-live="polite" hidden></p>
       <p class="replay__hint">Space plays or pauses. Left and right step ten keystrokes; Home and End jump to the ends.</p>
     `;
@@ -578,6 +600,7 @@ export class ReplayPlayer {
       this.seek(Number(this.scrub.value) || 0);
     });
     wrap.querySelector("[data-replay-restart]").addEventListener("click", () => this.restart());
+    this._bindMistakes(wrap);
 
     /* Bound to the player, never to the document. input-capture.js
        binds a document keydown on the practice page that pulls focus
@@ -588,11 +611,57 @@ export class ReplayPlayer {
     wrap.addEventListener("keydown", (e) => this._onKey(e));
   }
 
+  /* Each mistake, marked where it began, and listed: a mark or a line
+     goes to the wrong key, shown. Nothing at all for a run without a
+     mistake. */
+  _mistakesHtml() {
+    const list = this.costs && Array.isArray(this.costs.mistakes) ? this.costs.mistakes : [];
+    if (!list.length) return "";
+    const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const total = Math.max(1, this.events.length);
+    const marks = list.map((m, i) => {
+      const at = Math.max(0, Math.min(100, ((m.k + 1) / total) * 100));
+      const words = mistakeText(m);
+      return `<button type="button" class="replay__mark" data-replay-mark="${i}" data-fixed="${m.fixed ? "true" : "false"}" style="left:${at.toFixed(2)}%" aria-label="Mistake ${i + 1}: ${esc(words)} Go to it." data-note="${esc(words)}"></button>`;
+    }).join("");
+    const lines = list.map((m, i) => `<li><button type="button" class="replay__goto" data-replay-goto="${i}" aria-label="Go to mistake ${i + 1}: ${esc(mistakeText(m))}">${esc(mistakeText(m))}</button></li>`).join("");
+    const n = list.length;
+    return `<div class="replay__marks" data-replay-marks role="group" aria-label="Where each mistake began">${marks}</div>
+      <p class="replay__note" data-replay-note aria-hidden="true"></p>
+      <details class="replay__mistakes" data-replay-mistakes><summary>${n.toLocaleString("en-US")} ${n === 1 ? "mistake" : "mistakes"}, and what each cost</summary><ol>${lines}</ol></details>`;
+  }
+
+  _bindMistakes(wrap) {
+    const list = this.costs && Array.isArray(this.costs.mistakes) ? this.costs.mistakes : [];
+    if (!list.length) return;
+    const note = wrap.querySelector("[data-replay-note]");
+    const go = (i) => {
+      const m = list[i];
+      if (!m) return;
+      this.pause();
+      this.seek(m.k + 1);
+    };
+    for (const b of wrap.querySelectorAll("[data-replay-mark]")) {
+      const say = () => { if (note) note.textContent = b.getAttribute("data-note") || ""; };
+      const hush = () => { if (note && note.textContent === (b.getAttribute("data-note") || "")) note.textContent = ""; };
+      b.addEventListener("mouseenter", say);
+      b.addEventListener("focus", say);
+      b.addEventListener("mouseleave", hush);
+      b.addEventListener("blur", hush);
+      b.addEventListener("click", () => go(Number(b.getAttribute("data-replay-mark"))));
+    }
+    for (const b of wrap.querySelectorAll("[data-replay-goto]")) {
+      b.addEventListener("click", () => go(Number(b.getAttribute("data-replay-goto"))));
+    }
+  }
+
   _onKey(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target;
     const onRange = t && t.tagName === "INPUT" && t.type === "range";
-    const onButton = t && t.tagName === "BUTTON";
+    /* A details' summary (the list of mistakes) opens on Space as a
+       button does. */
+    const onButton = t && (t.tagName === "BUTTON" || t.tagName === "SUMMARY");
     switch (e.key) {
       case " ":
       case "Spacebar":
@@ -944,6 +1013,9 @@ export class ReplayPlayer {
       wpm: this.result ? Math.round(this.result.wpm) : null,
       accuracy: this.result ? Math.round(this.result.accuracy) : null,
       shared: { wpm: this.model.wpm ?? null, acc: this.model.acc ?? null },
+      /* What each mistake cost: where each began in the events, and
+         whether it was fixed. */
+      mistakes: this.costs && Array.isArray(this.costs.mistakes) ? this.costs.mistakes.map((m) => ({ k: m.k, fixed: m.fixed, lostMs: m.lostMs, fixMs: m.fixMs })) : [],
     };
   }
 

@@ -28,6 +28,14 @@ A run keeps its wrong keys from this report's first day on, so runs typed before
 
 **Keys you mix up**, under the kinds, names the pairs of letters you most often type in each other's place, from what you typed instead of each key; a pair shows once you have mixed it up 5 times, either way round, and a slip of case alone does not count. Press a pair for a short drill: the two letters in turn, then words that hold both, and for keys under the same finger of each hand, words that move from hand to hand. A key on the keyboard offers the same drill, as **Practice r against t**, and after a run with such a slip, so does **Practice the keys you mixed up** in the results card's Details. A slip between two keys tends to repeat, and typing the two side by side teaches each finger its own key. The drill is practice, so it sets no personal best, and in Training it uses only the letters you have opened.
 
+<details class="article-more" id="mistake-cost"><summary>What each mistake cost</summary>
+
+After a run with a mistake, the results card says what your mistakes cost: "Mistakes cost you 3.20 seconds, about 4.10 wpm." The speed is how much faster the run would have been with that time back. **More about this run** lists the costliest five, each with its word, what you typed, the time it lost and how long the fix took, and the replay marks each mistake where it began; press a mark, or a line of its list, to go to it.
+
+A mistake begins with a wrong key while the text is right, and every wrong key after it until the text is right again is part of it. It is fixed when the wrong keys are gone and you have typed back to where you were, and left when you type on past the end of its word or the run ends. The time it lost runs from the key before it to that moment, less the time the run's own pace takes for the characters that stand typed at the end of it. The pace is your time outside every mistake over the characters you typed there. So a word typed wrong, erased and typed again costs the wrong keys, the backspaces and any right letters erased with them, and a wrong letter left in costs the key itself. The fix runs from the first backspace to the last key typed again; with Stop on error it is the right key typed over the wrong one.
+
+</details>
+
 <h3 id="habits-in-stats">Habits</h3>
 
 <details class="article-more"><summary>How habits are worked out</summary>

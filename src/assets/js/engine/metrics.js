@@ -56,7 +56,16 @@ export { consistency };
                (release 241): the engine refuses a key at or after the
                bell, so a key logged later than the bell (with
                DEADLINE_SLACK for the rounding of the log's deltas) is
-               not counted, and the run's time is the duration. */
+               not counted, and the run's time is the duration.
+     trace     true for `trace` in the result (release 282, what each
+               mistake cost: engine/mistake-cost.js): one step for each
+               entry of the log that the walk took in, a key, a
+               backspace or a skip, as { k, t, op, puts, cut, cursor,
+               net }: the entry's index in the log, when it fell, "key",
+               "bs" or "skip", each place it wrote as [index, character,
+               right], the first place it took away (or null), and the
+               caret and the credited characters after it. Off, nothing
+               is kept and nothing changes. */
 
 /* The same set as typing-engine.js SKIP_PUNCT: the marks on a keyboard
    and the typographic forms they type (engine/plain-keys.js). */
@@ -133,13 +142,20 @@ export function analyseRun(keylog, target, opts = {}) {
      release 241 counted every correct keystroke (`correctKeys`, which
      accuracy still uses) and their stored speeds are left as they were. */
   let net = 0;
+  /* The steps, when asked for (opts.trace above); `step` is the one
+     being walked. */
+  const trace = opts.trace ? [] : null;
+  let step = null;
+  const endStep = () => { if (step) { step.cursor = cursor; step.net = net; } };
   const put = (i, rec) => {
+    if (step) step.puts.push([i, rec && typeof rec.ch === "string" ? rec.ch : "", !!(rec && rec.ok)]);
     const old = typed[i];
     if (old && old.credit) net--;
     typed[i] = rec;
     if (rec && rec.credit) net++;
   };
   const cut = (n) => {
+    if (step && typed.length > n) step.cut = step.cut == null ? n : Math.min(step.cut, n);
     for (let i = n; i < typed.length; i++) if (typed[i] && typed[i].credit) net--;
     if (typed.length > n) typed.length = n;
   };
@@ -174,13 +190,19 @@ export function analyseRun(keylog, target, opts = {}) {
   let doneAt = -1;
 
   const deadline = Number(opts.deadline) > 0 ? Number(opts.deadline) : 0;
-  for (const entry of log) {
+  for (let k = 0; k < log.length; k++) {
+    const entry = log[k];
     if (!Array.isArray(entry)) continue;
     const op = entry[0];
     t += Math.max(0, Number(entry[1]) || 0);
     if (op === MARK_PAUSE) continue;
     if (deadline && t > deadline + DEADLINE_SLACK) continue;
     if (op === MARK_END) { stoppedEarly = true; break; }
+    if (trace) {
+      endStep();
+      step = { k, t, op: op === MARK_SKIP ? "skip" : (op === MARK_BACKSPACE || op === MARK_WORD_BACKSPACE ? "bs" : "key"), puts: [], cut: null, cursor: 0, net: 0 };
+      trace.push(step);
+    }
     /* A part of a long text skipped without typing (TypingEngine.skip):
        the caret moves on over it, and nothing in it is a key. Its
        places are marked so the counts below leave them out, and the
@@ -338,6 +360,8 @@ export function analyseRun(keylog, target, opts = {}) {
     if (cursor >= arr.length && doneAt < 0) doneAt = t;
   }
 
+  endStep();
+  step = null;
   /* What each key credited (see `c0` above): the last event runs to the
      final count. */
   for (let i = 0; i < events.length; i++) {
@@ -386,6 +410,7 @@ export function analyseRun(keylog, target, opts = {}) {
     slips,
     freedom,
     halves: halvesOf(events, ms),
+    ...(trace ? { trace } : {}),
   };
 }
 
