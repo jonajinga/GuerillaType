@@ -51,6 +51,8 @@ export const MIN_SECTION = 3000;
 /* A letter or a figure a keyboard types, accented Latin letters included. */
 export const TYPEABLE = /[A-Za-z0-9\u00C0-\u024F]/;
 export const PART_CHARS = 8000;
+/* Signs of a formula set on a line of its own. */
+export const FORMULA_LINE = /[=＝+∫√≯≮≤≥·×÷∑^]| − |\/\s*[(√]/;
 
 /* The articles of one rendered batch, by their place in it. */
 export function splitBatch(html, n) {
@@ -195,7 +197,10 @@ export function articleFromHtml(title, html) {
   const items = [];
   for (const b of blocks) {
     const short = b.text.length <= 70 && !/[.;:,?!]\s+\S/.test(b.text.replace(/\b[A-Za-z]{1,4}\.\s/g, ""));
-    if (items.some((x) => x.text) && (b.kind === "head" || (b.centered && short))) { const h = b.text.replace(/[.:]$/, "").trim(); if (h) items.push({ head: h }); }
+    /* A centered line that is a formula (an "=" or a sign of
+       mathematics in it) is not a heading (release 274: Mechanics had
+       sections named "R2 = X2 + Y2 + Z2"); it is typed as a paragraph. */
+    if (items.some((x) => x.text) && (b.kind === "head" || (b.centered && short && !FORMULA_LINE.test(b.text)))) { const h = b.text.replace(/[.:]$/, "").trim(); if (h) items.push({ head: h }); }
     else items.push({ text: b.text, runIn: b.runIn });
   }
   /* Sections, each at least MIN_SECTION long, or the rest. */

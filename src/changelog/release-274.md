@@ -10,3 +10,4 @@ labels: [library]
 - New: Articles whose pages are not proofread yet are here too, and the guide says how many.
 - Better: The search on the encyclopedia's page finds an article by the start of the words in its title, and loads much less to do it.
 - Fixed: A note printed in an article's margin no longer runs into the sentence beside it. It names the section it starts.
+- Fixed: A formula set on a line of its own no longer names a section of an article.

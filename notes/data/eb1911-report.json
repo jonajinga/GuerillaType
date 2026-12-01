@@ -7,20 +7,24 @@
   "parts": 260
  },
  "redirects": 1770,
- "kept": 36697,
- "chars": 237011898,
+ "kept": 36695,
+ "chars": 237017527,
  "marked": {
   "not proofread": 1427,
   "set on its own page": 168
  },
  "leftOut": {
   "no text on Wikisource": 5,
-  "excluded": 3
+  "excluded": 5
  },
  "left": [
   {
    "title": "Cory, William Johnson",
    "why": "no text on Wikisource"
+  },
+  {
+   "title": "Freedmen's Bureau",
+   "why": "excluded"
   },
   {
    "title": "Germonius, Anastasius",
@@ -49,8 +53,12 @@
   {
    "title": "Suczawa",
    "why": "no text on Wikisource"
+  },
+  {
+   "title": "Union League of America, The",
+   "why": "excluded"
   }
  ],
  "files": 1081,
- "bytes": 248313469
+ "bytes": 248317810
 }
