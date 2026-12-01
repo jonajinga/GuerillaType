@@ -268,7 +268,7 @@ console.log("\n## B. A streak that has ended shows 0, on the tile and in the men
   await seed(SEED_STREAK, 6);
   let s = await read();
   chk(s.tile === "0 days", "a nine-day streak whose last day was six days ago shows 0 days", s.tile);
-  chk(!/streak/.test(s.menu) && /best 64 wpm/.test(s.menu), "and the line beside Stats in the menu leaves the streak out", s.menu);
+  chk(!/streak/.test(s.menu) && /best 64\.00 wpm/.test(s.menu), "and the line beside Stats in the menu leaves the streak out", s.menu);
   await seed(SEED_STREAK, 1);
   s = await read();
   chk(s.tile === "9 days" && /9-day streak/.test(s.menu), "a streak last kept yesterday still counts, on both", JSON.stringify(s));
@@ -452,8 +452,8 @@ console.log("\n## F. The keyboard's mastery coloring gives the average speed and
     };
   });
   chk(/160 ms on average/.test(f.tip) && /2,433 samples/.test(f.tip), "e's tooltip gives its press time (160 ms) and its samples", f.tip.replace(/\s+/g, " "));
-  chk(/^e: 75 wpm, [\d.]+% errors, 2,433 presses, (mastered|learning|untyped)$/.test(f.name), "and its name says them, with its mastery (160 ms a press is 75 wpm)", f.name);
-  chk(/Speed\s*75 wpm/.test(f.card) && /Presses\s*2,433/.test(f.card) && new RegExp(`${f.status[0].toUpperCase()}${f.status.slice(1)}\\.`).test(f.card), "the card under the board follows the key, with its mastery", f.card);
+  chk(/^e: 75\.00 wpm, [\d.]+% errors, 2,433 presses, (mastered|learning|untyped)$/.test(f.name), "and its name says them, with its mastery (160 ms a press is 75 wpm)", f.name);
+  chk(/Speed\s*75\.00 wpm/.test(f.card) && /Presses\s*2,433/.test(f.card) && new RegExp(`${f.status[0].toUpperCase()}${f.status.slice(1)}\\.`).test(f.card), "the card under the board follows the key, with its mastery", f.card);
   chk(!/top speed|last speed/i.test(f.tip + f.card + f.name), "no top speed and no \"last speed\"", f.card);
   chk(/^Mastered \(\d+\) Learning \(\d+\) Untyped \(\d+\)$/.test(f.legend), "the legend names the three tones and counts the keys in each", f.legend);
   chk(!f.strip, "Keys at a glance is gone; it is this coloring now");
@@ -693,7 +693,7 @@ console.log("\n## J. Level and XP: the stored reading, and mastery worked out fr
   const measured = (at) => { const d = K.daysSince(at, PIN); return d === 0 ? "Last measured today." : d === 1 ? "Last measured yesterday." : `Last measured ${d} days ago.`; };
   chk(K.daysSince(Math.floor(nowMs / 60000) - 60 * 24 * 2, PIN) === 2, "two days ago is two days ago, by the calendar");
   chk(v.level === String(t.cur.l), "the level is the stored one", `${v.level} vs ${t.cur.l}`);
-  chk(v.line === `${t.cur.w.toFixed(1)} wpm measured speed on everyday English, mistakes included, on QWERTY (US). Level ${t.cur.l} is ${K.levelBand(t.cur.l)[0]} up to ${K.levelBand(t.cur.l)[1]} wpm; ${(Math.round((target - t.cur.w) * 10) / 10).toFixed(1)} wpm to level ${t.cur.l + 1}.`, "the speed, the level's band and the way to the next, in words", v.line);
+  chk(v.line === `${t.cur.w.toFixed(2)} wpm measured speed on everyday English, mistakes included, on QWERTY (US). Level ${t.cur.l} is ${K.levelBand(t.cur.l)[0]} up to ${K.levelBand(t.cur.l)[1]} wpm; ${(Math.round((target - t.cur.w) * 100) / 100).toFixed(2)} wpm to level ${t.cur.l + 1}.`, "the speed, the level's band and the way to the next, in words", v.line);
   chk(v.sub === `${fmt(t.cur.x)} XP: ${fmt(t.cur.p[0])} for speed, ${fmt(t.cur.p[1])} for keys, ${fmt(t.cur.p[2])} for words, ${fmt(t.cur.p[3])} for consistency. ${measured(t.cur.at)}`, "the XP and its four parts, which add up, and when it was measured", v.sub);
   chk(t.cur.p.reduce((a, b) => a + b, 0) === t.cur.x, "the parts shown add up to the XP shown");
   chk(v.heads.includes(`At ${target} wpm, the floor of level ${t.cur.l + 1}:`), "mastery is said at the next level's floor", v.heads.join(" | "));
@@ -701,7 +701,7 @@ console.log("\n## J. Level and XP: the stored reading, and mastery worked out fr
   const k = km.kinds;
   const named = k.letters.keys.length ? ` (${k.letters.keys.length === 1 ? k.letters.keys[0] : k.letters.keys.slice(0, -1).join(", ") + " and " + k.letters.keys.at(-1)})` : "";
   chk(v.items.some((x) => x.startsWith(`Solid keys: ${k.letters.solid} of ${k.letters.of} letters${named}, ${k.digits.solid} of ${k.digits.of} digits, ${k.punctuation.solid} of ${k.punctuation.of} punctuation keys.`)), "solid keys, by kind and by name, as skill.js counts them", v.items.join(" | "));
-  chk(v.items.some((x) => x === `Level 5 on Dvorak: 22.4 wpm, 2,600 XP. ${measured(dvorak.cur.at)}`), "the other track is listed with its level", v.items.join(" | "));
+  chk(v.items.some((x) => x === `Level 5 on Dvorak: 22.40 wpm, 2,600 XP. ${measured(dvorak.cur.at)}`), "the other track is listed with its level", v.items.join(" | "));
   chk(changes.length > 0 && v.head === "In the last month:" && changes.every((c) => v.items.includes(c)), "the change in the last month, hand by hand and row by row", `${v.head} ${changes[0]}`);
   v.menu = await menuLine();
   chk(/level \d+/.test(v.menu) && v.menu.includes(`level ${t.cur.l}`), "the menu shows the level of the track used most lately", v.menu);
@@ -747,7 +747,7 @@ console.log("\n## K. Games: each game and mode, from gameStats");
   chk(g("catch").title === "Catch the Word" && g("catch").href === "/practice/game/", "each game is named and links to it", JSON.stringify(g("catch")));
   chk(g("catch").cols.join("|") === "Mode|Best score|Rounds|Last played" && g("race").cols.join("|") === "Mode|Best score|Rounds|Wins|Last played", "Wins is a column only in the games that can be won", g("catch").cols.join("|") + " / " + g("race").cols.join("|"));
   chk(JSON.stringify(g("catch").rows) === JSON.stringify([["catch-classic", "Classic", "4,210", "7", day]]), "Catch the Word's Classic: the profile's numbers, and no row for a mode never played", JSON.stringify(g("catch").rows));
-  chk(JSON.stringify(g("race").rows) === JSON.stringify([["race-medium", "Ghost at 60 wpm", "72 wpm", "3", "2", day], ["race-pro", "Ghost at 100 wpm", "None yet", "1", "0", day]]), "Typing Race: a best speed in wpm, and None yet with no win", JSON.stringify(g("race").rows));
+  chk(JSON.stringify(g("race").rows) === JSON.stringify([["race-medium", "Ghost at 60 wpm", "72.00 wpm", "3", "2", day], ["race-pro", "Ghost at 100 wpm", "None yet", "1", "0", day]]), "Typing Race: a best speed in wpm, and None yet with no win", JSON.stringify(g("race").rows));
   chk(JSON.stringify(g("boss").rows) === JSON.stringify([["boss-hard", "Hard", "3,120", "2", "1", day]]), "Boss Battle: its score, rounds and wins", JSON.stringify(g("boss").rows));
   const i = v.order.indexOf("games");
   chk(i > 0 && v.order[i - 1] === "by-work" && v.order[i - 2] === "library-stats" && v.order[i + 1] === "achievements", "Games comes after Library and By work, and before Achievements", v.order.join(","));
@@ -805,17 +805,17 @@ console.log("\n## L. The keyboard, Slowest keys and the characters table agree o
     };
   });
   /* The card rounds as Slowest keys does: whole wpm, from whole ms. */
-  /* The site's rule for wpm since release 241 (util/speed-unit.js,
-     speedNumber): its tenth, then whole, so 39.47 wpm reads 40. */
-  const keyWpm = (ms, n) => `${Math.round(Math.round(12000 / Math.round(ms / n) * 10) / 10)} wpm`;
+  /* The site's rule since release 257 (util/speed-figure.js): rounded
+     once, to two places, so 39.47 wpm reads 39.47, never 40. */
+  const keyWpm = (ms, n) => `${(Math.round(Math.round(12000 / Math.round(ms / n) * 100 * 1e6) / 1e6) / 100).toFixed(2)} wpm`;
   chk(new RegExp(`^z: ${keyWpm(zAll.ms, zAll.n)}, ${one(zAll.errors / zAll.n * 100)}% errors, ${zAll.n} presses, learning$`).test(v.zName), `the z key adds z and Z: ${zAll.n} presses at ${keyWpm(zAll.ms, zAll.n)}, ${one(zAll.errors / zAll.n * 100)}% errors, learning (slower than the middle of the letters)`, v.zName);
   chk(v.zCard.includes(`z: ${keyWpm(300 * 272, 300)}, 300 presses`) && v.zCard.includes(`Z with Shift: ${keyWpm(40 * 545, 40)}, 40 presses`) && /Presses\s*340/.test(v.zCard), "and its card gives each case: z at 44 wpm, Z with Shift at 22 wpm", v.zCard);
-  chk(/Presses\s*1,020/.test(v.sCard) && v.sCard.includes("s: 80 wpm, 1,000 presses") && v.sCard.includes("S with Shift: 30 wpm, 20 presses") && /, mastered$/.test(v.sName), "the s key does the same, and is mastered", `${v.sCard} / ${v.sName}`);
+  chk(/Presses\s*1,020/.test(v.sCard) && v.sCard.includes("s: 80.00 wpm, 1,000 presses") && v.sCard.includes("S with Shift: 30.00 wpm, 20 presses") && /, mastered$/.test(v.sName), "the s key does the same, and is mastered", `${v.sCard} / ${v.sName}`);
   chk(/Presses\s*500/.test(v.eCard) && !/with Shift/.test(v.eCard), "a letter typed only in lowercase has no split", v.eCard);
   chk(v.order === "ZSzes", "Slowest keys keeps each case its own row, slowest first", v.order);
-  chk(v.capRow === "1 | Shift Z | 22 wpm" && v.capCap === "Z", "the capital's row reads \"Shift Z\", so it is never taken for the z key", v.capRow);
+  chk(v.capRow === `1 | Shift Z | ${keyWpm(40 * 545, 40)}` && v.capCap === "Z", "the capital's row reads \"Shift Z\", so it is never taken for the z key", v.capRow);
   chk(v.lowCap === "z" && v.lowCase !== "uppercase" && !/Shift/.test(v.lowRow), "the lowercase row shows a lowercase z on its cap", `${v.lowCap} ${v.lowCase} ${v.lowRow}`);
-  chk(v.note === `Average key: ${Math.round(wpm(allMs, allN))} wpm, all time`, "the note says \"Average key\" and \"all time\", from every press", v.note);
+  chk(v.note === `Average key: ${(Math.round(Math.round(wpm(allMs, allN) * 100 * 1e6) / 1e6) / 100).toFixed(2)} wpm, all time`, "the note says \"Average key\" and \"all time\", from every press", v.note);
   chk(v.kbZ.includes("340 samples") && v.kbZ.includes("z: 300 samples, 272 ms") && v.kbZ.includes("Z with Shift: 40 samples, 545 ms"), "the heatmap's z key adds both cases and gives each", v.kbZ);
   chk(/^1,860 keystrokes across 3 keys/.test(v.kbSum), "the keystroke count is every press, over three keys", v.kbSum);
   chk(v.tableZ && v.tableZ[1] === "40" && v.tableLowZ && v.tableLowZ[1] === "300", "the character report names the capital \"Shift Z\", beside z", JSON.stringify([v.tableZ, v.tableLowZ]));
@@ -835,8 +835,8 @@ console.log("\n## L. The keyboard, Slowest keys and the characters table agree o
     const g = r && r.closest(".kb__keygroup");
     return { tip: li ? li.getAttribute("data-tip") : "", value: li ? li.querySelector(".slow-keys__value").textContent : "", kb: r ? r.parentNode.getAttribute("data-tip") : "", tile: g ? g.getAttribute("aria-label") : "", note: document.getElementById("perkey-note").textContent };
   });
-  chk(/13 samples/.test(q.tip) && /400 ms on average/.test(q.tip) && q.value === "30 wpm" && q.note === "Average key: 30 wpm, all time", "a key with 10 presses at 400 ms and 3 untimed reads 400 ms and 30 wpm in Slowest keys, not 307 ms", JSON.stringify(q));
-  chk(/400 ms on average/.test(q.kb) && /^q: 30 wpm, 0\.0% errors, 13 presses, learning$/.test(q.tile), "and on the keyboard, in the tooltip and the key's name", q.kb + " / " + q.tile);
+  chk(/13 samples/.test(q.tip) && /400 ms on average/.test(q.tip) && q.value === "30.00 wpm" && q.note === "Average key: 30.00 wpm, all time", "a key with 10 presses at 400 ms and 3 untimed reads 400 ms and 30 wpm in Slowest keys, not 307 ms", JSON.stringify(q));
+  chk(/400 ms on average/.test(q.kb) && /^q: 30\.00 wpm, 0\.0% errors, 13 presses, learning$/.test(q.tile), "and on the keyboard, in the tooltip and the key's name", q.kb + " / " + q.tile);
 }
 
 /* ── M. your picture beside Your stats ─────────────────────────────── */

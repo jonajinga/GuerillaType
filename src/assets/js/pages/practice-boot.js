@@ -410,7 +410,7 @@ import { dropNode, openDrop } from "../fx/supply-drop.js";
 import { coinLine, coinMark, playCoinLine } from "../fx/coin-line.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
-import { speedUnit, speedValue, speedText, preciseValue, inUnit, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES, speedBelow, runWpm } from "../util/speed-unit.js";
+import { speedUnit, speedValue, speedText, ruleText, inUnit, fillUnitLabels, tickText, toUnit, UNIT_NAMES, speedBelow, runWpm } from "../util/speed-unit.js";
 import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, wholeAccuracy, graphsFromZero, axisFloor, belowPair, shownConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
 import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
@@ -541,25 +541,24 @@ const shownWhole = (n) => Math.round(Math.round((Number(n) || 0) * 10) / 10);
 /* The person's speed unit (util/speed-unit.js), read again as each run
    starts, so a change in Settings applies to the next
    run. Speeds are kept in wpm; `sp` and `spv` show one in the unit,
-   with the same rounding as shownWhole for wpm. */
+   rounded once from the value given, to two places or whole (Show
+   decimals; release 257). `ruleSp` writes a speed a rule sets, a target
+   or a pass mark, with no zeros after the point ("40 wpm"). */
 let unitNow = speedUnit();
 const sp = (wpm) => speedText(wpm, unitNow);
 const spv = (wpm) => speedValue(wpm, unitNow);
-/* The card's four numbers (speed, raw, accuracy and consistency), whole
-   by the same rule, or with the one decimal the record keeps when
-   Settings > After a run > Show decimals is on (util/number-look.js).
-   A speed is in the person's unit: with decimals on, one place more
-   than the unit's own (preciseValue), which for wpm is the record's
-   tenth. */
+const ruleSp = (wpm) => ruleText(wpm, unitNow);
+/* A non-speed share on the card (problems a minute), whole or to the
+   one decimal the record keeps (Show decimals, util/number-look.js). */
 const cardNumber = (n) => shownNumber(n, showDecimals(prefs));
-/* `exact`, when the card has it, is the run's unrounded speed: a unit
-   other than wpm is converted from it and rounded once (release 241),
-   while wpm keeps the tenth the record keeps, so the card and history
-   agree. */
-const cardSpeed = (wpm, exact) => {
-  const v = unitNow !== "wpm" && Number.isFinite(exact) ? exact : wpm;
-  return showDecimals(prefs) ? preciseValue(v, unitNow) : spv(v);
-};
+/* A finished run's exact speed and raw speed, unrounded (roundRun keeps
+   them beside the tenths the record keeps): every speed the card and
+   its lines show is rounded once from these (release 257), so 39.47
+   wpm reads 39.47, and history, worked out from the run's characters
+   and time, agrees. */
+const exactWpm = (r) => (r && Number.isFinite(r._wpmExact) ? r._wpmExact : Number(r && r.wpm) || 0);
+const exactRaw = (r) => (r && Number.isFinite(r._rawExact) ? r._rawExact : Number(r && r.raw) || 0);
+const cardSpeed = (wpm, exact) => spv(Number.isFinite(exact) ? exact : wpm);
 
 /* The text of each year, { "2026": { id, ... } } (/data/year-texts.json,
    engine/periodic.js), fetched once when a quote test starts, so the
@@ -3188,8 +3187,8 @@ function lettersCaption() {
   const rows = Letters.stageRows(Letters.letterRows(L.rec, L.order, L.target), stage);
   const next = Letters.nextLetter(L.rec, L.order);
   const rule = next
-    ? `The next ${Letters.keyStage(next) === "letters" ? "letter" : "key"} unlocks when the newest unlocked ${one} reaches ${sp(L.target.wpm)} and every unlocked ${one} ${L.target.acc}% accuracy.`
-    : `Every ${one} is unlocked. Aim for ${sp(L.target.wpm)} at ${L.target.acc}% accuracy on each.`;
+    ? `The next ${Letters.keyStage(next) === "letters" ? "letter" : "key"} unlocks when the newest unlocked ${one} reaches ${ruleSp(L.target.wpm)} and every unlocked ${one} ${L.target.acc}% accuracy.`
+    : `Every ${one} is unlocked. Aim for ${ruleSp(L.target.wpm)} at ${L.target.acc}% accuracy on each.`;
   const rtl = dirForList(L.list) === "rtl";
   /* One line (the quiet sweep): the letters, the focus underlined among
      them. The rule is said to a screen reader; the guide and the
@@ -3217,7 +3216,7 @@ function lettersCardHtml(out) {
   const iso = (c) => (/[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(c || "") ? `\u2068${c}\u2069` : c);
   let line;
   if (out.added) line = `New ${noun(out.added)} unlocked: ${iso(out.added)}. It is the focus ${noun(out.added)}, in ${Letters.focusOnWord(out.added, 1) ? "every word" : "every other word"}, until it is as fast as the rest.`;
-  else if (out.next) line = `Next ${noun(out.next)}: ${iso(out.next)}. It unlocks when the newest unlocked ${one} reaches ${sp(t.wpm)} and every unlocked ${one} ${t.acc}% accuracy.${focus ? ` Focus ${noun(focus.ch)}: ${iso(focus.ch)}.` : ""}`;
+  else if (out.next) line = `Next ${noun(out.next)}: ${iso(out.next)}. It unlocks when the newest unlocked ${one} reaches ${ruleSp(t.wpm)} and every unlocked ${one} ${t.acc}% accuracy.${focus ? ` Focus ${noun(focus.ch)}: ${iso(focus.ch)}.` : ""}`;
   else line = `Every ${noun(out.rows.length ? out.rows[out.rows.length - 1].ch : "")} is unlocked.${focus ? ` Focus ${noun(focus.ch)}: ${iso(focus.ch)}.` : ""}`;
   const open = rows.filter((r) => r.state !== "locked");
   /* The lesson's summary (release 24): the keys that gained, and how
@@ -3248,7 +3247,7 @@ function lettersCardHtml(out) {
     </section>`;
   const detail = `<p class="results__note" id="tt-letters-next">${htmlEscape(line)}</p>
         <p class="results__note" id="tt-letters-summary">${htmlEscape(summary)}</p>
-        ${table}<p class="results__letters-hint">Confidence is how close a ${one} is to your target: its speed as a share of ${htmlEscape(sp(t.wpm))}, held back when its accuracy is under ${t.acc}%. <a href="/settings/#letters">Change the target</a></p>`;
+        ${table}<p class="results__letters-hint">Confidence is how close a ${one} is to your target: its speed as a share of ${htmlEscape(ruleSp(t.wpm))}, held back when its accuracy is under ${t.acc}%. <a href="/settings/#letters">Change the target</a></p>`;
   return { block, detail };
 }
 
@@ -4534,7 +4533,10 @@ function handleFinish(result) {
     // In the profile since schema 6 (profiles.js), so a lesson cleared
     // here is cleared in an export and on the person's other devices.
     const best = getLessonBest(lessonKey);
-    const passed = lessonPassed(result.wpm, result.accuracy, state.lessonId);
+    /* Judged on the run's exact speed, the one the card shows (release
+       257), so 59.96 wpm never passes a 60 wpm rule its card says it
+       missed. */
+    const passed = lessonPassed(exactWpm(result), result.accuracy, state.lessonId);
     /* A quiet ticker (release 72; engine/ticker.js): the run that passes
        the last lesson of a stage still to pass says so, and which stage
        not, unless Count my visits is off. Read before this run's best is
@@ -4952,7 +4954,7 @@ async function autoAdvance(result) {
   const meta = result._meta || {};
   const earned = result._earnedAchievements || [];
   const notes = [];
-  if (meta.newBest) notes.push(`New personal best: ${sp(result.wpm)}`);
+  if (meta.newBest) notes.push(`New personal best: ${sp(exactWpm(result))}`);
   /* With no card to say it, the first sentence of why a test set no
      best ("Paused, so this run sets no best."). */
   const why = noBestText(meta.noBest, result);
@@ -4968,7 +4970,7 @@ async function autoAdvance(result) {
 }
 
 function lastRunSummary(result, action) {
-  const wpm = spv(result.wpm || 0);
+  const wpm = spv(exactWpm(result));
   const acc = wholeAccuracy(result.accuracy || 0);
   let label = "Last run";
   if (action.kind === "segment") label = `Segment ${(state.customSeg || 0) + 1} of ${state._customSegCount} done`;
@@ -4981,7 +4983,7 @@ function lastRunSummary(result, action) {
     const num = lessonNumber();
     label = result.lessonPassed
       ? `Lesson ${num} passed`
-      : `Lesson ${num} not passed (aim for ${passRule(state.lessonId).acc}% at ${sp(passRule(state.lessonId).wpm)})`;
+      : `Lesson ${num} not passed (aim for ${passRule(state.lessonId).acc}% at ${ruleSp(passRule(state.lessonId).wpm)})`;
   }
   else if (action.kind === "drill") label = result._drill && !result._drill.done ? `Drill not done yet · ${(result._drill.reasons || []).join("; ")}` : "Drill done";
   else if (action.kind === "challenge") {
@@ -5270,7 +5272,7 @@ function captionParts() {
   if (activeChallenge) {
     const g = activeChallenge.goal || {};
     const goal = [];
-    if (g.wpm) goal.push(sp(g.wpm));
+    if (g.wpm) goal.push(ruleSp(g.wpm));
     if (g.acc) goal.push(`${g.acc}% accuracy`);
     return [
       ["tt-attribution__cite", goal.length ? `Goal: ${goal.join(" · ")}` : ""],
@@ -5294,7 +5296,7 @@ function captionParts() {
     return [
       ...(cite ? [["tt-attribution__cite", cite]] : []),
       ["tt-lesson-keys", keys.length ? `Keys: <span class="tt-lesson-keys__set">${esc(keys.join(" "))}</span><span class="sr-only">. ${esc(keys.map((k) => `${spokenKey(k)}: ${spokenFinger(fingerForKey(k, state.layout))}`).join("; "))}.</span>` : pairs.length ? `Pairs: <span class="tt-lesson-keys__set">${esc(pairs.join(" "))}</span>` : ""],
-      ["tt-lesson-rule", `Pass at ${sp(passRule(lesson.id).wpm)} and ${passRule(lesson.id).acc}% accuracy.`],
+      ["tt-lesson-rule", `Pass at ${ruleSp(passRule(lesson.id).wpm)} and ${passRule(lesson.id).acc}% accuracy.`],
     ];
   }
   if (state.mode === "book") {
@@ -5941,7 +5943,7 @@ function renderResults(r) {
   const noBestLine = r.failed || r._notSaved ? null : noBestText(meta.noBest, r);
   /* A quote's own best, one quiet line: a new one, or the one to beat. */
   const quoteBestLine = r.failed || r._notSaved || !meta.quoteBestKey ? ""
-    : meta.newQuoteBest ? `A new best on this quote: ${sp(r.wpm)}.`
+    : meta.newQuoteBest ? `A new best on this quote: ${sp(exactWpm(r))}.`
       : meta.quoteBest ? `Your best on this quote: ${sp(meta.quoteBest)}.` : "";
   /* Opposite-hand Shift: how many capitals used the wrong Shift, of
      those judged (typing-engine.js). Nothing when the rule was off or
@@ -6389,7 +6391,7 @@ function renderResults(r) {
     /* Each number shows its name; what a name means is in the guide. */
     measures: {
       speed: { value: cardSpeed(r.wpm, r._wpmExact), label: unitNow },
-      cpm: { value: (showDecimals(prefs) ? preciseValue : speedValue)(Number.isFinite(r._wpmExact) ? r._wpmExact : r.wpm, "cpm"), label: "cpm" },
+      cpm: { value: speedValue(exactWpm(r), "cpm"), label: "cpm" },
       accuracy: { value: `${shownAccuracy(r.accuracy, showDecimals(prefs))}%`, label: "accuracy" },
       raw: { value: cardSpeed(r.raw, r._rawExact), label: "raw speed" },
       /* A run with fewer than two finished words has no consistency: a
@@ -6490,7 +6492,7 @@ function renderResults(r) {
     resultsEl.dataset.glarses = "true";
     try {
       console.log("[GuerillaType] Results", {
-        speed: `${speedValue(r.wpm, unitNow)} ${unitNow}`, raw: `${speedValue(r.raw, unitNow)} ${unitNow}`,
+        speed: sp(exactWpm(r)), raw: sp(exactRaw(r)),
         accuracy: `${shownAccuracy(r.accuracy, false)}%`, consistency: shownConsistency(r.consistency) === null ? CONSISTENCY_NONE : `${shownConsistency(r.consistency)}%`,
         time: timeText, test: testLine, failed: r.failed ? r.failed.reason : null,
       });
@@ -6584,7 +6586,7 @@ function renderResults(r) {
       const stats = new URL(link, location.origin).search.slice(1);
       const words = /(?:^|&)src=/.test(stats) || sb.getAttribute("data-share-private") === "1";
       setRunCard({
-        stats, unit: unitNow, speed: spv(r.wpm), raw: spv(r.raw),
+        stats, unit: unitNow, speed: spv(exactWpm(r)), raw: spv(exactRaw(r)),
         series: detail && detail.series && Array.isArray(detail.series.wpm) ? detail.series.wpm.map((v) => toUnit(v, unitNow)) : [],
         rawSeries: detail && detail.series && Array.isArray(detail.series.raw) ? detail.series.raw.map((v) => toUnit(v, unitNow)) : [],
         text: words ? targetStr : "",
@@ -6871,12 +6873,12 @@ window.ttCardPreview = () => {
 function lessonAdvice(r) {
   const rule = passRule(state.lessonId);
   if (r.lessonPassed) return "Lesson passed. You are ready for the next one.";
-  const miss = missedRule(r.wpm, r.accuracy, state.lessonId);
+  const miss = missedRule(exactWpm(r), r.accuracy, state.lessonId);
   /* Rounded down, in the person's unit, with a decimal where the two
      whole numbers would read the same (util/number-look.js belowPair,
      release 241), so 94.6% never reads "95%" beside a rule of 95%. */
   if (miss.includes("acc")) { const [v, m] = belowPair(r.accuracy, rule.acc, 0); return `Accuracy was ${v}%. Slow down until it reaches ${m}%.`; }
-  if (miss.includes("wpm")) { const [v, m] = speedBelow(r.wpm, rule.wpm, unitNow); return `Speed was ${v}. Keep your accuracy and aim for ${m}.`; }
+  if (miss.includes("wpm")) { const [v, m] = speedBelow(exactWpm(r), rule.wpm, unitNow); return `Speed was ${v}. Keep your accuracy and aim for ${m}.`; }
   return "This run is not counted as a pass.";
 }
 function shiftLineFor(r) {
@@ -6987,18 +6989,15 @@ function practiceTextFrom(list) {
 }
 
 /* The line in a personal best's place (release 256): what a new best beat,
-   "up 2.4 on 68", in the person's unit. The gain is the run's speed less
-   the old best, to the place the leaderboards show (preciseValue): in
-   wpm both are the tenths the record keeps, in another unit the run's
-   exact speed against the best's tenth (release 241). The old best is
-   rounded as the card rounds a speed. Empty for a first best. */
+   "up 2.47 on 68.00", in the person's unit. The gain is the run's exact
+   speed less the old best, the tenth the record keeps, rounded once as
+   every speed is (release 257). Empty for a first best. */
 function bestGainText(r, meta) {
   const prev = Number(meta.prevBest);
   if (!(prev > 0)) return "";
-  const now = unitNow === "wpm" ? Number(r.wpm) : (Number.isFinite(r._wpmExact) ? r._wpmExact : Number(r.wpm));
-  const up = now - prev;
+  const up = exactWpm(r) - prev;
   if (!(up > 0)) return "";
-  return `up ${preciseValue(up, unitNow)} on ${spv(prev)}`;
+  return `up ${spv(up)} on ${spv(prev)}`;
 }
 /* A test that could set a best and did not: "Your best here: 72.
    Usual: 64." The best is the setup's; usual is the median speed of
@@ -7134,7 +7133,7 @@ function drawSessionChart(svg, wpms) {
   /* Drawn at the width it is shown at, so its tick text is its own
      12 px on a phone too (plans/quiet.md, standard 3). In a closed
      Details it has no width yet, and is drawn again as Details opens. */
-  const W = Math.max(280, Math.round(svg.getBoundingClientRect().width) || 640), H = 160, PAD_L = 44, PAD_R = 12, PAD_T = 12, PAD_B = 22;
+  const W = Math.max(280, Math.round(svg.getBoundingClientRect().width) || 640), H = 160, PAD_L = 48, PAD_R = 12, PAD_T = 12, PAD_B = 22;
   /* From zero, or fitted to the words' speeds (Settings > After a run >
      Charts start at zero; util/number-look.js). */
   const min = axisFloor(samples, graphsFromZero(prefs));
@@ -7154,7 +7153,7 @@ function drawSessionChart(svg, wpms) {
     const yt = y(t);
     svg.appendChild(el("line", { x1: PAD_L, y1: yt, x2: W - PAD_R, y2: yt, class: "chart__axis", "stroke-dasharray": "2,4", "stroke-opacity": ".25" }));
     const tx = el("text", { x: PAD_L - 6, y: yt + 3, "text-anchor": "end", class: "chart__tick" });
-    tx.textContent = unitValueText(t, unitNow);
+    tx.textContent = tickText(t);
     svg.appendChild(tx);
   }
   let path = "";

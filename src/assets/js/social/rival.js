@@ -21,6 +21,7 @@
    Shared, unchanged, by the account service (workers/api/src/social/
    rival.ts, which pairs) and the site (pages/rival-page.js and
    lb/compete-values.js, which say it). Pure: no DOM. */
+import { wpmText } from "../util/speed-figure.js";
 
 export const MIN_RUNS = 3;
 export const SPEED_WEEKS = 4;
@@ -38,8 +39,8 @@ export function inBand(a, b) {
 /* The change since last week, in words: "Up 3 wpm", "Down 2 wpm", "The
    same", or "Not known yet" while either week has no ranked run.
    `fmt` writes a speed with its unit (util/speed-unit.js, speedText);
-   the default is whole wpm. */
-export function changeText(now, before, fmt = (n) => `${Math.round(n)} wpm`) {
+   the default is wpm, rounded once (util/speed-figure.js). */
+export function changeText(now, before, fmt = (n) => wpmText(n)) {
   if (now == null || before == null) return "Not known yet";
   const d = Number(now) - Number(before);
   if (!Number.isFinite(d)) return "Not known yet";
@@ -50,7 +51,7 @@ export function changeText(now, before, fmt = (n) => `${Math.round(n)} wpm`) {
 
 /* A week's speed in words: the speed, or `none` ("No ranked runs
    yet"). */
-export function weekText(wpm, fmt = (n) => `${Math.round(n)} wpm`, none = "No ranked runs yet") {
+export function weekText(wpm, fmt = (n) => wpmText(n), none = "No ranked runs yet") {
   return wpm == null || !Number.isFinite(Number(wpm)) ? none : fmt(Number(wpm));
 }
 

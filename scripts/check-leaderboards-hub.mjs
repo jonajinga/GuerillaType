@@ -382,7 +382,7 @@ if (B && built && API) {
         }));
         chk(base.rows === 1 && base.mine && base.summary === "1 person", `${where}: the owner's board, one row, their own`, JSON.stringify(base));
         chk(!base.layer, `${where}: nothing in a row is stretched over the page by a positioned layer`);
-        if (width === 390 && !noPole) chk(base.wpm === "83.8", "the row keeps one decimal", base.wpm);
+        if (width === 390 && !noPole) chk(base.wpm === "83.84", "the row shows the board's speed to two places, as it keeps it (release 257)", base.wpm);
         /* Each control lands on itself. */
         const controls = ["#lb-play", "#lb-filters-open", "#lb-pin", "#lb-more-open", "#lb-kind", "#lb-test", "#lb-lang", '#lb-win-seg [data-win="all"]', '#lb-win-seg [data-win="week"]'];
         const landed = {};

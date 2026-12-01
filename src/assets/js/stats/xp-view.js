@@ -13,7 +13,7 @@
 
 import { LAYOUT_LIST } from "../engine/layouts.js";
 import { parseTrackId, levelBand, masteryTarget, SCRIPTS } from "../engine/skill.js";
-import { speedUnit, speedValue, speedText, preciseValue } from "../util/speed-unit.js";
+import { speedUnit, speedValue, speedText, ruleValue, ruleText } from "../util/speed-unit.js";
 
 const fmt = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -40,10 +40,10 @@ export function trackLabel(tid) {
    a level is defined in wpm, and shown in the unit like every speed. */
 export function bandWords(level, unit = speedUnit()) {
   const [lo, hi] = levelBand(level);
-  return `${speedValue(lo, unit)} up to ${speedText(hi, unit)}`;
+  return `${ruleValue(lo, unit)} up to ${ruleText(hi, unit)}`;
 }
-/* An effective speed to the tenth of a wpm: "57.3 wpm". */
-export const effSpeed = (wpm, unit = speedUnit()) => `${preciseValue(wpm, unit)} ${unit}`;
+/* An effective speed, rounded once as every speed is: "57.31 wpm". */
+export const effSpeed = (wpm, unit = speedUnit()) => `${speedValue(wpm, unit)} ${unit}`;
 /* "English", "Spanish": a language code from a list id, in words. */
 export function languageName(code) {
   try {

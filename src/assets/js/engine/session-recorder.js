@@ -243,9 +243,16 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
      before keeps the tenth alone (util/speed-unit.js runWpm). */
   const chars5 = (w) => (entry.ms > 0 && Number.isFinite(Number(w)) ? Math.round(Number(w) * entry.ms / 12000) : null);
   const fits = (n, w) => n != null && n >= 0 && Math.abs((n / 5) / (entry.ms / 60000) - Number(w)) < 0.001;
-  const nc = chars5(result.wpm), rk = chars5(result.raw);
-  if (fits(nc, result.wpm)) entry.nc = nc;
-  if (fits(rk, result.raw)) entry.rk = rk;
+  /* From the run's exact speeds where the practice page kept them
+     beside the tenths (_wpmExact, _rawExact): the tenth itself seldom
+     gives back a whole count of characters, so before release 257 a
+     run typed on the practice page kept none, and history showed its
+     tenth where the card showed the exact speed. */
+  const exW = Number.isFinite(result._wpmExact) ? result._wpmExact : result.wpm;
+  const exR = Number.isFinite(result._rawExact) ? result._rawExact : result.raw;
+  const nc = chars5(exW), rk = chars5(exR);
+  if (fits(nc, exW)) entry.nc = nc;
+  if (fits(rk, exR)) entry.rk = rk;
   /* Typed on a touch screen: the run belongs to that track of the
      layout's level (engine/skill.js), not to the keyboard's. Only when
      it was, so a keyboard run's record is the one it always was. */

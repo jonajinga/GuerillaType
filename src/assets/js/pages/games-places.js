@@ -11,14 +11,14 @@
 
 import { GAME_BOARDS } from "../games/game-boards.js";
 import { ordinal } from "../lb/game-post.js";
-import { speedUnit, speedText } from "../util/speed-unit.js";
+import { speedUnit, speedText, ruleText } from "../util/speed-unit.js";
 
 const slots = [...document.querySelectorAll("[data-game-place]")];
 /* Each board's mode, as its tab names it: a race's by its ghost's speed. */
 const labels = {};
 try {
   for (const g of JSON.parse((document.getElementById("games-boards") || {}).textContent || "[]")) {
-    for (const b of g.boards) labels[b.board] = b.ghost ? speedText(b.ghost, speedUnit()) : b.label;
+    for (const b of g.boards) labels[b.board] = b.ghost ? ruleText(b.ghost, speedUnit()) : b.label;
   }
 } catch {}
 

@@ -13,7 +13,7 @@ import { getActive } from "../profiles.js";
 import { mainTrack } from "../engine/skill-summary.js";
 import { rankOfLevel, nextRank, rankFloorWpm } from "../engine/rank.js";
 import { insigniaSvg } from "../og/rank-art.js";
-import { speedText, speedUnit, floorText, thresholdText, gapText } from "../util/speed-unit.js";
+import { speedText, speedUnit, floorText, thresholdText, gapText, ruleText } from "../util/speed-unit.js";
 
 const fmt = (n) => Number(n).toLocaleString("en-US");
 
@@ -22,7 +22,7 @@ export function paintRanks(root = document, profile = getActive()) {
   const none = root.querySelector("[data-ranks-none]");
   if (!card || !none) return null;
   const unit = speedUnit(profile);
-  for (const el of root.querySelectorAll("[data-ranks-wpm]")) el.textContent = `From ${speedText(Number(el.dataset.ranksWpm), unit)}`;
+  for (const el of root.querySelectorAll("[data-ranks-wpm]")) el.textContent = `From ${ruleText(Number(el.dataset.ranksWpm), unit)}`;
 
   const tid = profile && mainTrack(profile);
   const cur = tid && profile.skill && profile.skill.tracks && profile.skill.tracks[tid] && profile.skill.tracks[tid].cur;

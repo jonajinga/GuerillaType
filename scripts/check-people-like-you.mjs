@@ -164,19 +164,19 @@ console.log("\n## W. The Worker");
 console.log("\n## P. The page's words, and the privacy page");
 {
   const V = await import(pathToFileURL(join(ROOT, "src/assets/js/stats/people-view.js")).href);
-  chk(V.bandText(30) === "30 to 39 wpm" && V.bandText(30, "cpm") === "150 to 199 cpm" && V.bandText(150) === "150 wpm and faster" && V.bandText(30, "wps") === "0.5 to under 0.7 wps", "a band in the person's unit", [V.bandText(30), V.bandText(30, "cpm"), V.bandText(150), V.bandText(30, "wps")].join(" | "));
+  chk(V.bandText(30) === "30 to under 40 wpm" && V.bandText(30, "cpm") === "150 to under 200 cpm" && V.bandText(150) === "150 wpm and faster" && V.bandText(30, "wps") === "0.5 to under 0.67 wps", "a band in the person's unit", [V.bandText(30), V.bandText(30, "cpm"), V.bandText(150), V.bandText(30, "wps")].join(" | "));
   const answer = { day: "2026-11-16", people: 40, groups: [{ from: 30, to: 39, people: 12, weeks: [34, 38, 41, 44, 46], n: [12, 12, 12, 12, 12] }] };
   const g = V.peopleLines({ answer, band: 30, own: 35 });
-  chk(g.line === "Typists who began at 30 to 39 wpm, and the middle speed of their group in each of their first five weeks. From 12 typists, with no names.", "a group: who they are and how many, with no names", g.line);
+  chk(g.line === "Typists who began at 30 to under 40 wpm, and the middle speed of their group in each of their first five weeks. From 12 typists, with no names.", "a group: who they are and how many, with no names", g.line);
   /* A later week of fewer, or an answer counted before each week's
      typists were (release 242): "up to". */
   const fewer = V.peopleLines({ answer: { ...answer, groups: [{ ...answer.groups[0], n: [12, 12, 9, 5, 2] }] }, band: 30 });
   const uncounted = V.peopleLines({ answer: { ...answer, groups: [{ from: 30, to: 39, people: 12, weeks: [34, 38, 41, 44, 46] }] }, band: 30 });
   chk(/From up to 12 typists, with no names\.$/.test(fewer.line) && /From up to 12 typists, with no names\.$/.test(uncounted.line), "with fewer in a later week, or no count of each week, the line says up to", fewer.line);
   const lone = V.peopleLines({ answer: { ...answer, groups: [{ from: 70, to: 79, people: 1, weeks: [72, null, null, null, null] }] }, band: 70 });
-  chk(lone.line === "Typists who began at 70 to 79 wpm, and the middle speed of their group in each of their first five weeks. From 1 typist, with no names.", "a group of one shows, and says 1 typist", lone.line);
+  chk(lone.line === "Typists who began at 70 to under 80 wpm, and the middle speed of their group in each of their first five weeks. From 1 typist, with no names.", "a group of one shows, and says 1 typist", lone.line);
   const few = V.peopleLines({ answer, band: 50, own: 55 });
-  chk(few.line === "I have no chart for your starting speed yet. No typist had begun at 50 to 59 wpm when I last counted.", "a band nobody began in says so in plain words (61.5)", few.line);
+  chk(few.line === "I have no chart for your starting speed yet. No typist had begun at 50 to under 60 wpm when I last counted.", "a band nobody began in says so in plain words (61.5)", few.line);
   chk(V.peopleLines({ answer, band: 50, own: 35 }).line.startsWith("I have no chart for this starting speed yet."), "another band than your own is not called yours");
   chk(/^Nothing has been counted yet\./.test(V.peopleLines({ answer: { day: null, groups: [] }, band: 30 }).line), "before the first day's answer, it says so");
   const html = readFileSync(join(ROOT, "src/stats.njk"), "utf8");
@@ -277,7 +277,7 @@ const ANSWER = {
   await p.waitForTimeout(800);
   chk(asked.length === 0, "opening Stats asks nothing of the service", JSON.stringify(asked));
   const row = await p.evaluate(() => (document.querySelector('[data-preview="people-like-you"]') || {}).textContent || "");
-  chk(row === "30 to 39 wpm", "its row shows your starting band", row);
+  chk(row === "30 to under 40 wpm", "its row shows your starting band", row);
   await p.click('#stats-nav a[href="#people-like-you"]');
   await p.waitForFunction(() => /Typists who began|no chart|could not/.test(document.getElementById("people-line").textContent), null, { timeout: 8000 }).catch(() => {});
   const seen = await p.evaluate(() => ({
@@ -292,7 +292,7 @@ const ANSWER = {
     wide: document.documentElement.scrollWidth > innerWidth + 1,
   }));
   chk(asked.length === 1 && !asked[0].cookie && !asked[0].query, "the report asks once, without a cookie and with nothing about you", JSON.stringify(asked));
-  chk(seen.line === "Typists who began at 30 to 39 wpm, and the middle speed of their group in each of their first five weeks. From 23 typists, with no names.", "it opens on your own group (61.4 A), with how many typists", seen.line);
+  chk(seen.line === "Typists who began at 30 to under 40 wpm, and the middle speed of their group in each of their first five weeks. From 23 typists, with no names.", "it opens on your own group (61.4 A), with how many typists", seen.line);
   chk(seen.group === 1 && seen.mine === 1 && seen.dash && seen.dash !== "none", "the group's line, and yours dashed (61.3 A)", JSON.stringify(seen));
   chk(seen.options === 16 && seen.band === "30" && seen.rows === 5, "Started at lists every band; the chart is a table too", JSON.stringify(seen));
   chk(seen.tiny === 0 && !seen.wide, "its text is 12 px or more, with no sideways scroll", JSON.stringify(seen));
@@ -302,13 +302,13 @@ const ANSWER = {
   await p.click(mineSwitch);
   await p.selectOption("#people-band", "50");
   const few = await p.evaluate(() => ({ line: document.getElementById("people-line").textContent, why: !!document.getElementById("people-why"), chart: document.getElementById("people-chart").hidden }));
-  chk(few.line === "I have no chart for this starting speed yet. No typist had begun at 50 to 59 wpm when I last counted." && !few.why && few.chart, "a band with no group says so and draws nothing (61.5)", JSON.stringify(few));
+  chk(few.line === "I have no chart for this starting speed yet. No typist had begun at 50 to under 60 wpm when I last counted." && !few.why && few.chart, "a band with no group says so and draws nothing (61.5)", JSON.stringify(few));
   await p.selectOption("#people-band", "60");
   const sixty = await p.evaluate(() => ({ line: document.getElementById("people-line").textContent, dots: document.querySelectorAll("#people-svg circle.people-group__dot").length, cells: [...document.querySelectorAll("#people-rows tr td:first-of-type")].map((td) => td.textContent) }));
-  chk(/^Typists who began at 60 to 69 wpm.* From up to 2 typists, with no names\.$/.test(sixty.line) && sixty.dots === 2 && sixty.cells[2] === "None yet", "a group of two shows, up to 2 typists since later weeks have fewer, and a week nobody in it reached is not drawn", JSON.stringify(sixty));
+  chk(/^Typists who began at 60 to under 70 wpm.* From up to 2 typists, with no names\.$/.test(sixty.line) && sixty.dots === 2 && sixty.cells[2] === "None yet", "a group of two shows, up to 2 typists since later weeks have fewer, and a week nobody in it reached is not drawn", JSON.stringify(sixty));
   await p.selectOption("#people-band", "90");
   const ninety = await p.evaluate(() => ({ line: document.getElementById("people-line").textContent, chart: document.getElementById("people-chart").hidden, dots: document.querySelectorAll("#people-svg circle.people-group__dot").length, cell: (document.querySelector("#people-rows tr td") || {}).textContent }));
-  chk(/ From 1 typist, with no names\.$/.test(ninety.line) && !ninety.chart && ninety.dots === 1 && ninety.cell === "92 wpm", "a group of one shows its chart, with its true speed", JSON.stringify(ninety));
+  chk(/ From 1 typist, with no names\.$/.test(ninety.line) && !ninety.chart && ninety.dots === 1 && ninety.cell === "92.00 wpm", "a group of one shows its chart, with its true speed", JSON.stringify(ninety));
   const page = await p.evaluate(() => document.getElementById("people-like-you").outerHTML);
   /* "u-" only at the start of a word: class names such as menu-title
      hold it too. */

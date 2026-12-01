@@ -20,7 +20,7 @@ import { codenameBits } from "../social/rank-tag.js";
 import {
   EMPTY, GROUPS, LEFT, NOTE, NO_BOARD, UNLISTED, entryLabel, failText, groupsOf, introText, leagueName, movedText, saveFailText,
 } from "../lb/leagues.js";
-import { speedUnit, preciseText } from "../util/speed-unit.js";
+import { speedUnit, speedText } from "../util/speed-unit.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -47,7 +47,7 @@ const el = {
 const groups = Object.fromEntries(GROUPS.map(([k]) => [k, { box: $(`wl-${k}`), rows: $(`wl-${k}-rows`) }]));
 
 const UNIT = speedUnit();
-const speed = (wpm) => preciseText(wpm, UNIT);
+const speed = (wpm) => speedText(wpm, UNIT);
 
 let account = null;
 let api = null;

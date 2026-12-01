@@ -232,8 +232,8 @@ for (const size of [
   chk(!!setupLine && setupLine.top >= s.floor - 1 && setupLine.bottom <= s.vh + 1 && setupLine.h <= setupLine.fs * 2.2 && !!s.parts.speed && setupLine.bottom <= s.parts.speed.top + 1, `A. ${size.name}: on one line, over the speed, on the first screen`, JSON.stringify([setupLine, s.parts.speed]));
   const kept = await p.evaluate(async () => { const r = ((await import("/assets/js/profiles.js")).getActive().sessions || [])[0] || {}; return { rule: r.rule, extras: r.extras || null, lang: r.lang, layout: r.layout }; });
   chk(kept.rule === "standard" && kept.extras === null && kept.lang === "en-1k" && !!kept.layout, `A. ${size.name}: and the run keeps its setup: standard rules, no extras, its list and layout`, JSON.stringify(kept));
-  chk(/^\d+$/.test(s.speedText || "") && /^\d+%$/.test(s.accText || "") && /^\d+$/.test(s.rawText || "") && /^(\d+ min )?\d+(\.\d)?s$|^\d+ min$|^\d+ h/.test(s.errText || ""),
-    `A. ${size.name}: speed, accuracy, raw speed and time read as numbers (time in the site's own format)`, JSON.stringify([s.speedText, s.accText, s.rawText, s.errText]));
+  chk(/^\d+\.\d\d$/.test(s.speedText || "") && /^\d+\.\d%$/.test(s.accText || "") && /^\d+\.\d\d$/.test(s.rawText || "") && /^(\d+ min )?\d+(\.\d)?s$|^\d+ min$|^\d+ h/.test(s.errText || ""),
+    `A. ${size.name}: speed and raw speed to two places, accuracy to one (Show decimals, on by default), and time read as numbers (time in the site's own format)`, JSON.stringify([s.speedText, s.accText, s.rawText, s.errText]));
   /* Release 201 (the owner's approval of 28 November 2026): time takes
      mistakes' place under the speed; Mistakes is the first row of More about this run.
      Since release 256 it says how many were fixed, after a comma a
@@ -403,7 +403,7 @@ for (const size of [
     return { note: box(note), noteText: note ? note.textContent.trim() : "", why: box(why), reason: why ? why.dataset.reason : null };
   });
   const s5 = await firstScreen(p);
-  chk(qlines.reason === "repeat" && /^(A new best|Your best) on this quote: \d+ wpm\.$/.test(qlines.noteText), `K. ${size.name}: a quote's Repeat says why and names the quote's best`, JSON.stringify(qlines));
+  chk(qlines.reason === "repeat" && /^(A new best|Your best) on this quote: \d+\.\d\d wpm\.$/.test(qlines.noteText), `K. ${size.name}: a quote's Repeat says why and names the quote's best`, JSON.stringify(qlines));
   chk(!!qlines.note && !!qlines.why && [qlines.note, qlines.why].every((b) => b.top >= s5.floor - 1 && b.bottom <= s5.vh + 1), `K. ${size.name}: both lines are on the first screen`, JSON.stringify([qlines.note, qlines.why, s5.floor, s5.vh]));
   /* As in A: on a phone under 600 px tall (320 by 568), More about this
      run, under the actions that hold to the foot of the screen, may be

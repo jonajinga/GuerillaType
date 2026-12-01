@@ -142,7 +142,10 @@ const DEFAULT_PREFERENCES = {
      by util/pref-write.js writePreference whenever a person writes it,
      even unchanged. Reset puts it back to false. */
   liveFadeChosen: false,
-  showDecimals: false,
+  /* Show decimals (util/number-look.js): every speed to two decimal
+     places. On since release 257 (the owner, December 1, 2026); see
+     ON_BY_DEFAULT below. */
+  showDecimals: true,
   graphsFromZero: true,
   /* A few sentences in plain words at the top of Stats (stats/now-view.js).
      On (the owner, 23 November 2026; it was off until chosen from 12
@@ -317,8 +320,10 @@ export function testConfig(profile) {
    (readProfiles), so every reader sees the same; nothing is written
    until the next save, which stamps nothing it did not change. */
 /* Break reminders joined it in release 247 (the owner, November 30,
-   2026: on by default, every 25 minutes of typing). */
-export const ON_BY_DEFAULT = Object.freeze({ statsSummary: true, breakReminder: "25" });
+   2026: on by default, every 25 minutes of typing), and Show decimals
+   in release 257 (the owner, December 1, 2026: "Show exact speeds to
+   two decimal places"). */
+export const ON_BY_DEFAULT = Object.freeze({ statsSummary: true, breakReminder: "25", showDecimals: true });
 export function withNewDefaults(p) {
   if (!p || typeof p !== "object" || !p.preferences || typeof p.preferences !== "object") return p;
   const at = (p.preferencesAt && typeof p.preferencesAt === "object") ? p.preferencesAt : {};

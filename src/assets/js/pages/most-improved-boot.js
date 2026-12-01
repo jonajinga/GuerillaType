@@ -21,7 +21,7 @@ import { codenameBits } from "../social/rank-tag.js";
 import { gainText, mineView, failText } from "../lb/improved.js";
 import { boardFor, boardLang, boardTest, testHasLanguages } from "../engine/ranked.js";
 import { isImprovedBoard } from "../engine/improved.js";
-import { speedUnit, preciseText } from "../util/speed-unit.js";
+import { speedUnit, speedText } from "../util/speed-unit.js";
 import { swipeToClose } from "../util/sheet-swipe.js";
 
 const $ = (id) => document.getElementById(id);
@@ -52,7 +52,7 @@ const f = {
 const LANG_KEY = "tt:lb-lang";
 const DEFAULT_TEST = "time-60";
 const UNIT = speedUnit();
-const speed = (wpm) => preciseText(wpm, UNIT);
+const speed = (wpm) => speedText(wpm, UNIT);
 
 let lang = "en";
 try { lang = localStorage.getItem(LANG_KEY) || "en"; } catch {}

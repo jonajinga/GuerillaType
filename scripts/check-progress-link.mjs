@@ -374,7 +374,7 @@ console.log("\n## S. Accounts on, the service stood in by this script");
     stored: Object.keys(localStorage).filter((k) => k.startsWith("tt:")),
   }));
   chk(seen.shown && seen.h1 === "A typist’s progress", "the link's page says \"A typist's progress\", and no name (73.3 A)", JSON.stringify(seen.h1));
-  chk(seen.wpm === "48 wpm" && seen.acc === "96.0%" && seen.days === "12", "speed, accuracy and days practiced, as drawn", JSON.stringify(seen));
+  chk(seen.wpm === "48.00 wpm" && seen.acc === "96.0%" && seen.days === "12", "speed, accuracy and days practiced, as drawn", JSON.stringify(seen));
   chk(seen.keys.length === 5 && /^r\s?\d+% accurate, [\d.]+ wpm$/.test(seen.keys[0]), "the weakest keys, each with its accuracy and speed", JSON.stringify(seen.keys));
   chk(seen.ends === made.ends, "and the day it ends", seen.ends);
   chk(!/zebra|quokka|marmalade|Sam|handle/i.test(seen.text), "nothing typed, no name and no handle anywhere on it");

@@ -480,7 +480,7 @@ await category("While you type", async () => {
   }, effect: async () => {
     await openPractice();
     const v = await page.evaluate(() => (document.querySelector("[data-live='avg']") || {}).textContent || "");
-    return [await attr("#tt-live", "data-avg") === "both" && /54\s*wpm/.test(v) && /96%/.test(v), "the average of the mode's runs shows beside the timer", v];
+    return [await attr("#tt-live", "data-avg") === "both" && /54\.00\s*wpm/.test(v) && /96%/.test(v), "the average of the mode's runs shows beside the timer", v];
   } });
   for (const [pick, timeText, bar] of [["off", false, false], ["bar", false, true], ["text", true, false]]) {
     await setting(`Timer and progress, ${pick}`, "pref-timerStyle", { pick }, { path: "p.timerStyle", value: pick, def: ["both", undefined], effect: async () => {
@@ -522,7 +522,7 @@ await category("While you type", async () => {
   } });
   await setting("Update speed and accuracy every Page", "pref-reportFrequency", { pick: "page" }, { path: "p.reportFrequency", value: "page", def: ["word"], effect: async () => {
     const r = await refreshes();
-    return [r.changes === 0 && r.last === "0/100", "they wait for the end of the run", JSON.stringify(r)];
+    return [r.changes === 0 && r.last === "0.00/100", "they wait for the end of the run", JSON.stringify(r)];
   } });
   await setPrefs({ showLiveAccuracy: false });
   await page.evaluate(async () => (await import("/assets/js/profiles.js")).setLiveSpeed(false));

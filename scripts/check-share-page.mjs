@@ -251,14 +251,14 @@ console.log("\nE. lib/og/r-meta.js: what a scraper is told");
   /* Release 98: a run that names its sharer says who, in the words a
      preview shows; one that does not names nobody. */
   const named = rMeta(good + "&by=BrassKestrel482", { origin: "https://guerillatype.com" });
-  chk(named.title === "62 wpm at 96% accuracy, a 30-second test, by BrassKestrel482 on GuerillaType" && /typed by BrassKestrel482/.test(named.description) && named.alt === meta.alt,
+  chk(named.title === "62.00 wpm at 96% accuracy, a 30-second test, by BrassKestrel482 on GuerillaType" && /typed by BrassKestrel482/.test(named.description) && named.alt === meta.alt,
     "E. a run that names its sharer says who in the title and the description (release 98); the alt describes the card, which names only the mode (release 218)", named.title);
   chk(!/\bby\b/.test(meta.title) && !/typed by/.test(meta.description), "E. and one that does not names nobody", meta.title);
   chk(meta.description.includes("96%"), "E. the description carries the accuracy", meta.description.slice(0, 70));
   chk(meta.url === `https://guerillatype.com/r/?${canonicalQuery(good)}`, "E. og:url is the canonical /r/ link", meta.url);
 
   const over = rMeta("v=1&wpm=260&acc=100&mode=words", { origin: "https://x.test" });
-  chk(over.image.endsWith("/og/run/words.png") && over.title.startsWith("260 wpm"), "E. a words run of 260 wpm shares the words card, its speed in the title", over.image);
+  chk(over.image.endsWith("/og/run/words.png") && over.title.startsWith("260.00 wpm"), "E. a words run of 260 wpm shares the words card, its speed in the title", over.image);
   const none = rMeta("v=1&wpm=62&acc=96", { origin: "https://x.test" });
   chk(none.image.endsWith("/og/run.png"), "E. a run with no mode shares the card for any run", none.image);
 
@@ -327,6 +327,11 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
        picture.js draws them. Plain ESM with no imports, written by
        scripts/character-art.mjs; scripts/check-pictures.mjs checks it. */
     "lib/og/characters.js",
+    /* The one rounding of a speed shown (release 257): r-meta, u-meta
+       and link-meta write a speed to two places with it. Plain ESM with
+       no imports; scripts/check-speed-units holds it to its twin in
+       src/assets/js/util/. */
+    "lib/og/speed-figure.js",
     "src/assets/js/share/codec.js",
     "src/assets/js/engine/layout-registry.js",
     /* The Wikipedia relay (functions/wikipedia-api/): no imports of its
@@ -422,7 +427,7 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
     }
   }
   chk(bad.length === 0,
-    "G. every import under functions/ is lib/og/{validate,labels,r-meta,u-meta,short-run,s-meta,link-meta,picture,characters,rank-art}.js, the share codec, the layout registry the Wikipedia relay or the people-online count, and nothing else",
+    "G. every import under functions/ is lib/og/{validate,labels,r-meta,u-meta,short-run,s-meta,link-meta,picture,characters,rank-art,speed-figure}.js, the share codec, the layout registry the Wikipedia relay or the people-online count, and nothing else",
     bad.length ? bad.join(" | ") : `${seen.size} files walked, all clean`);
 
   /* Named rather than counted: satori and resvg are the two that
@@ -619,7 +624,7 @@ for (const [name, link] of Object.entries(built)) {
   chk(f.get("t") === FIXTURES.words.result.target, "B. words: the text is in the fragment, whole", (f.get("t") || "").slice(0, 40));
   chk(!w.shortUrl.includes(encodeURIComponent(FIXTURES.words.result.target.slice(0, 12))),
     "B. words: and not in the query");
-  chk(q.get("wpm") === "71" && q.get("acc") === "96" && q.get("err") === "5" && q.get("n") === "128",
+  chk(q.get("wpm") === "71.4" && q.get("acc") === "96" && q.get("err") === "5" && q.get("n") === "128",
     "B. words: the numbers are the run's", q.toString().slice(0, 70));
   chk(q.get("mode") === "words" && q.get("lang") === "en-1k" && q.get("lay") === "qwerty",
     "B. words: mode, language and layout are label ids");
@@ -767,9 +772,9 @@ const offsiteTags = scriptSrcs.filter((s) => /^(https?:)?\/\//.test(s));
 chk(offsiteTags.length === 0, "C. and the built HTML names no off-site script at all",
   offsiteTags.join(" | ") || `${scriptSrcs.length} script tags, all same-origin`);
 
-chk((await pageC.textContent('[data-r="wpm"]')) === "62", "C. the wpm renders from the query");
+chk((await pageC.textContent('[data-r="wpm"]')) === "62.00", "C. the wpm renders from the query, to two places");
 chk((await pageC.textContent('[data-r="acc"]')) === "96%", "C. so does the accuracy");
-chk((await pageC.textContent('[data-r="raw"]')) === "70", "C. and the raw speed");
+chk((await pageC.textContent('[data-r="raw"]')) === "70.00", "C. and the raw speed");
 /* This link carries a replay, so the words show in the replay and the
    block of words at rest is hidden (the owner's decision of
    14 November 2026), kept in the page by its id. */
@@ -879,7 +884,7 @@ await waitOr((t) => page.waitForFunction(() => {
 
 const card = await page.evaluate(() => {
   const b = document.getElementById("tt-share");
-  const wpm = parseInt(document.querySelector(".results__title-num").textContent, 10);
+  const wpm = parseFloat(document.querySelector(".results__title-num").textContent);
   const acc = parseInt(Array.from(document.querySelectorAll(".results__metric"))
     .find((m) => /accuracy/.test(m.textContent)).querySelector(".results__value").textContent, 10);
   return { d: Object.assign({}, b.dataset), wpm, acc };

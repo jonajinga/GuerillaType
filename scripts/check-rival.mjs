@@ -96,9 +96,9 @@ console.log("## N. The band, the words, and what the service can send");
 {
   const r = await import(pathToFileURL(join(ROOT, "src/assets/js/social/rival.js")).href);
   chk(r.inBand(60, 66) && !r.inBand(60, 67) && r.inBand(20, 25) && !r.inBand(20, 26), "two speeds are near within a tenth of the faster, or 5 wpm");
-  chk(r.changeText(62, 50) === "Up 12 wpm" && r.changeText(47, 50) === "Down 3 wpm" && r.changeText(50.2, 50) === "The same" && r.changeText(50, null) === "Not known yet",
+  chk(r.changeText(62, 50) === "Up 12.00 wpm" && r.changeText(47, 50) === "Down 3.00 wpm" && r.changeText(50.2, 50) === "Up 0.20 wpm" && r.changeText(50.004, 50) === "The same" && r.changeText(50, null) === "Not known yet",
     "the change since last week reads Up, Down, The same or Not known yet", [r.changeText(62, 50), r.changeText(47, 50), r.changeText(50.2, 50), r.changeText(50, null)].join(" | "));
-  chk(r.weekText(null) === "No ranked runs yet" && r.weekText(61.6) === "62 wpm", "a week with no ranked run says so");
+  chk(r.weekText(null) === "No ranked runs yet" && r.weekText(61.6) === "61.60 wpm", "a week with no ranked run says so, and a week's speed shows to two places");
   chk(r.waitingText({ on: true, mine: { runs: 5 }, min: 3 }) === "Nobody can be paired with you yet. I look every hour.", "no rival: I look every hour");
   chk(r.waitingText({ on: true, ended: true, mine: { runs: 5 }, min: 3 }) === "The pairing ended. I look for someone new every hour.", "ended by the other: only that it ended");
   chk(r.waitingText({ on: true, rival: { handle: "AmberBeacon917" }, mine: { runs: 5 }, min: 3 }) === "", "paired: no waiting line");
@@ -344,8 +344,8 @@ try {
   void C;
   st = await rivalPage(pA);
   chk(st.paired && st.handle === b.handle, "A's Rival page names B", JSON.stringify(st));
-  chk(st.today === "Not yet" && st.week === "62 wpm" && st.change === "Up 12 wpm" && st.mine === "60 wpm",
-    "with Not yet, B's speed this week, Up 12 wpm and A's own speed", JSON.stringify(st));
+  chk(st.today === "Not yet" && st.week === "62.00 wpm" && st.change === "Up 12.00 wpm" && st.mine === "60.00 wpm",
+    "with Not yet, B's speed this week, Up 12.00 wpm and A's own speed", JSON.stringify(st));
   chk(st.links === 0 && st.discs === 0, "and no link to B and no picture", JSON.stringify(st));
   chk(JSON.stringify(st.buttons) === JSON.stringify(["End pairing"]) && st.status === "", "the only thing to press is End pairing", JSON.stringify(st));
   let row = await competeRow(pA);
@@ -403,7 +403,7 @@ try {
     mine: { week: null, last: null, runs: 0 }, min: 3, ended: false }) });
   await pC.route(`${API}/rival`, standIn);
   st = await rivalPage(pC);
-  chk(st.paired && st.handle === b.handle && st.week === "71 wpm" && st.weekLabel === "Their speed this week", "C's page names the owner standing in, with the owner's speed", JSON.stringify(st));
+  chk(st.paired && st.handle === b.handle && st.week === "71.00 wpm" && st.weekLabel === "Their speed this week", "C's page names the owner standing in, with the owner's speed", JSON.stringify(st));
   chk(st.ownerNote === "Nobody else can be paired with you yet, so I stand in: I run this site. When someone else can be paired with you, they take my place." && !st.personNote && !st.sparNote,
     "with the line that says I stand in", JSON.stringify(st));
   chk(st.end && st.endNote === "I stop standing in for you until you have had another rival.", "and End pairing says what it does", JSON.stringify(st));

@@ -27,6 +27,7 @@
 
 import { parsePicture } from "../og/picture.js";
 import { shownAccuracy } from "../util/number-look.js";
+import { speedFigure } from "../util/speed-figure.js";
 import { resultImagePath, setLocalCard, setRunCard } from "./share.js";
 export { setRunCard };
 import { buildFragment, prefsMask } from "./codec.js";
@@ -65,6 +66,15 @@ const PREFIX = {
 
 const okId = (v) => ID_RE.test(String(v == null ? "" : v));
 
+/* A run's exact speed: the unrounded value the practice page keeps
+   beside the record's tenth (_wpmExact, _rawExact), or the tenth. */
+const exactOf = (r, k) => {
+  const x = r[k === "wpm" ? "_wpmExact" : "_rawExact"];
+  return Number.isFinite(x) ? x : Number(r[k]) || 0;
+};
+/* A speed for the link: in [0, hi], to two places, with no zeros after
+   the point ("39.47", "39.5", "40"), as lib/og/validate.js reads it. */
+const linkSpeed = (n, hi) => speedFigure(Math.max(0, Math.min(hi, Number(n) || 0))).replace(/,/g, "").replace(/\.?0+$/, "");
 function clampInt(n, lo, hi) {
   const v = Math.round(Number(n) || 0);
   return Math.max(lo, Math.min(hi, v));
@@ -199,8 +209,11 @@ export function buildQuery(ctx) {
   const meta = result._meta || {};
   const p = new URLSearchParams();
   p.set("v", "1");
-  p.set("wpm", String(clampInt(result.wpm, 0, 400)));
-  p.set("raw", String(clampInt(result.raw, 0, 600)));
+  /* The speeds to two places, rounded once from the run's exact speed
+     (release 257): "wpm=39.47". A link from before holds whole numbers,
+     which the page shows as they are, "39.00". */
+  p.set("wpm", linkSpeed(exactOf(result, "wpm"), 400));
+  p.set("raw", linkSpeed(exactOf(result, "raw"), 600));
   /* Accuracy as the card shows it, rounded down, so 96.6% is 96 in both. */
   p.set("acc", String(clampInt(shownAccuracy(result.accuracy, false), 0, 100)));
   /* Left out for a run with no consistency (fewer than two finished
@@ -268,7 +281,7 @@ export function buildQuery(ctx) {
    typed. */
 export function shareText(ctx) {
   const { result = {}, state = {} } = ctx || {};
-  const wpm = clampInt(result.wpm, 0, 400);
+  const wpm = speedFigure(Math.max(0, Math.min(400, exactOf(result, "wpm"))));
   const acc = clampInt(shownAccuracy(result.accuracy, false), 0, 100);
   const own = isOwnText(state);
   const mode = modeFor(ctx);

@@ -21,7 +21,7 @@ import { graphsFromZero, wholeAccuracy, hasConsistency, CONSISTENCY_NONE } from 
 import { currentStreak } from "../engine/public-summary.js";
 import { $, htmlEscape, toast } from "../util/dom.js";
 import { accuracySummary, totalsOf, fmtPct, fmtShare, fmtRate, timeText, MIN_FIX_ERRORS } from "../stats/accuracy-view.js";
-import { speedUnit, speedValue, speedText, inUnit, fillUnitLabels, preciseText } from "../util/speed-unit.js";
+import { speedUnit, speedValue, speedText, inUnit, fillUnitLabels, ruleText, runWpm, runRaw } from "../util/speed-unit.js";
 import { slowScore, usualRatio } from "../engine/slow-words.js";
 import { confirmModal } from "../util/modal.js";
 import { partFailed } from "../stats/part-error.js";
@@ -276,7 +276,7 @@ function paintSpeed(p, UNIT) {
   rows.innerHTML = days.slice().reverse().map((d) => `<tr><td>${htmlEscape(periodLabel(d.key, "day"))}</td><td>${htmlEscape(speedText(d.w, UNIT))}</td></tr>`).join("");
   const track = reading.track && p.skill && p.skill.tracks && p.skill.tracks[reading.track];
   const cur = track && track.cur;
-  const text = cur ? trendLine(trendOf(reading.points), cur.w, cur.l, { rise: (x) => preciseText(x, UNIT) }) : "";
+  const text = cur ? trendLine(trendOf(reading.points), cur.w, cur.l, { rise: (x) => speedText(x, UNIT) }) : "";
   if (line) { line.textContent = text; line.hidden = !text; }
 }
 
@@ -523,15 +523,15 @@ function dayRunHtml(s, r) {
   const cs = r && r.cs ? `${r.cs[0]} correct, ${r.cs[1]} incorrect, ${r.cs[2]} extra, ${r.cs[3]} missed` : "";
   const secs = Number(s.ms) > 0 ? `${Math.round(Number(s.ms) / 100) / 10} s` : "";
   const facts = [
-    fact("speed", sp(Number(s.wpm) || 0)),
-    fact("raw", Number(s.raw) > 0 ? sp(Number(s.raw)) : ""),
+    fact("speed", sp(runWpm(s))),
+    fact("raw", Number(s.raw) > 0 ? sp(runRaw(s)) : ""),
     fact("accuracy", `${wholeAccuracy(Number(s.acc) || 0)}%`),
     fact("consistency", hasConsistency(s.cons) ? `${Math.round(Number(s.cons))}%` : s.cons === null ? CONSISTENCY_NONE.toLowerCase() : ""),
     fact("time", secs),
     fact("characters", cs || (Number(s.chars) > 0 ? String(s.chars) : "")),
     fact("word list", r && LIST_MODE_SET.has(s.mode) ? r.lang : ""),
     fact("tags", r && r.tags.length ? r.tags.join(", ") : ""),
-    fact("note", s.suspect ? `Over ${sp(FLAG_WPM)}, so it counts toward nothing.` : ""),
+    fact("note", s.suspect ? `Over ${ruleText(FLAG_WPM, UNIT)}, so it counts toward nothing.` : ""),
   ].join("");
   return `
     <li class="day-run" data-session-id="${htmlEscape(s.id || "")}">
@@ -539,7 +539,7 @@ function dayRunHtml(s, r) {
         <summary class="day-run__summary">
           <span class="day-run__time">${htmlEscape(hhmm)}</span>
           <span class="day-run__kind">${htmlEscape(kind)}</span>
-          <span class="day-run__wpm tabular"><strong>${spv(Number(s.wpm) || 0)}</strong> ${UNIT}</span>
+          <span class="day-run__wpm tabular"><strong>${spv(runWpm(s))}</strong> ${UNIT}</span>
           <span class="day-run__acc tabular">${wholeAccuracy(Number(s.acc) || 0)}%</span>
         </summary>
         <div class="day-run__body">

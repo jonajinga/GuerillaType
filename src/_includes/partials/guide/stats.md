@@ -51,7 +51,7 @@ Your runs, their count, average speed and accuracy, grouped by **Mode** (dictati
 
 <details class="article-more"><summary>How the groups are made</summary>
 
-People like you shows how typists who started at a speed went on over their first five weeks. A group is everyone whose first week averaged within the same 10 wpm, such as 30 to 39 wpm, and its line is the middle speed of the group in each week, counted from each person's first run. It comes from the synced profiles of people with an account, and I work it out once a day.
+People like you shows how typists who started at a speed went on over their first five weeks. A group is everyone whose first week averaged within the same 10 wpm, such as 30 to under 40 wpm, and its line is the middle speed of the group in each week, counted from each person's first run. It comes from the synced profiles of people with an account, and I work it out once a day.
 
 Every group shows, however small, so a line may come from one typist; it never names anyone. A week's middle speed is of the typists who reached that week, so a later week may come from fewer, and the line says "up to" the group's number when it does. A starting speed nobody has begun at has no chart. **Started at** chooses the group, and opens on your own. Your own line is dashed, drawn in your browser from your own runs, and **Show my line** hides it; nobody else sees it. Anyone can open the page and choose a group.
 

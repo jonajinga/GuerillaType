@@ -30,7 +30,7 @@ import {
   TIME_BOARD, TIME_WINDOWS, TIME_WINDOW_NAMES, TIME_OPENS_ON, SKILL_MIN_RUNS, SKILL_MIN_KEYS,
   skillBoardFor, skillLangOf, timeText, xpText,
 } from "../engine/time-skill.js";
-import { speedUnit, preciseText } from "../util/speed-unit.js";
+import { speedUnit, speedText } from "../util/speed-unit.js";
 import { swipeToClose } from "../util/sheet-swipe.js";
 import { kindById, boardOfChoice, isLanguage } from "../lb/picker.js";
 import { mountPicker, leftShort } from "../lb/picker-ui.js";
@@ -190,7 +190,7 @@ function cell(cls, text) {
 const valueOf = (e) => (kind === "time" ? timeText(e.ms) : xpText(e.xp));
 const detailOf = (e) => (kind === "time"
   ? `${e.runs} ${e.runs === 1 ? "run" : "runs"}`
-  : `Level ${e.level}, ${preciseText(e.wpm, UNIT)}`);
+  : `Level ${e.level}, ${speedText(e.wpm, UNIT)}`);
 
 function row(e, me) {
   const tr = document.createElement("tr");

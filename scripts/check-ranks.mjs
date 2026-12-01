@@ -141,7 +141,8 @@ console.log("\n## D. The account service");
     "a Skill track keeps its level with the grace (migration 0061)");
   chk(existsSync(join(ROOT, "workers/api/test/ranks.test.ts")) && ["where a rank comes from", "a Skill track's level keeps the level's grace", "answers carry rankNo beside each codename"].every((d) => read("workers/api/test/ranks.test.ts").includes(`describe("${d}"`)),
     "the Worker's tests are there (workers/api/test/ranks.test.ts)");
-  chk(/npx wrangler d1 migrations apply guerillatype --remote/.test(read("TODO.md")) && /0061_rank_level/.test(read("TODO.md")), "TODO.md has the owner's steps: the migration, then the deploy");
+  /* The service deploys and migrates on every push since December 1, 2026; the old steps by hand are kept in the archive. */
+  chk(/0061_rank_level/.test(read("notes/todo-archive-2026-12-01.md")) && !/0061_rank_level/.test(read("TODO.md")), "the old steps by hand for migration 0061 are archived, out of TODO.md");
 }
 
 /* ---------------------------------------------------------------- E */

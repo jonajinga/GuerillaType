@@ -195,7 +195,7 @@ for (const view of VIEWS) {
       chk(a.title && a.pressed.length === 1 && a.pressed[0] === mode && a.start, `A. ${tag}: start screen, the mode pressed, Start ready`, JSON.stringify(a));
       if (mode === g.modes[0][0]) chk(a.small.length === 0 && a.startInView, `A. ${tag}: no control under 44 px, Start on the first screen`, JSON.stringify(a.small));
       if (mode === g.modes[0][0]) chk(!a.line && Object.values(a.bests).every((t) => t === "") && a.howto === "#" + String(a.title).toLowerCase().replace(/ /g, "-") && guideIds.has(a.howto.slice(1)), `A. ${tag}: no mode line, no best on a tab before a round, How to play in the guide`, JSON.stringify(a));
-      if (mode === "best") chk(!a.line && a.bests.easy === ", personal best 30 wpm" && a.bests.best === "", `A. ${tag}: a tab carries its mode's best, and only its own`, JSON.stringify(a.bests));
+      if (mode === "best") chk(!a.line && a.bests.easy === ", personal best 30.00 wpm" && a.bests.best === "", `A. ${tag}: a tab carries its mode's best, and only its own`, JSON.stringify(a.bests));
 
       /* B */
       await p.evaluate((r) => { window.__ttGameRate = r; }, g.rate || 4);
@@ -432,10 +432,10 @@ if (!ONLY.length) {
     retired: /Hangman|Memory Type|Bigram Drill|Story Mode|Stroop|Asteroids|Word Stack|Word Snake/.test(document.querySelector("main").textContent),
     overflowX: document.documentElement.scrollWidth > innerWidth,
   }));
-  chk(j.cards.join() === "ciphers,catch,race,boss,storm,stars,golf,skyline" && j.sprint === "Best 1,234" && j.race === "Best 64 wpm" && j.none === "" && !j.retired && !j.overflowX, "J. eight games, the newest first; each mode's best from the profile, and nothing beside a mode with none; no retired game", JSON.stringify(j));
+  chk(j.cards.join() === "ciphers,catch,race,boss,storm,stars,golf,skyline" && j.sprint === "Best 1,234" && j.race === "Best 64.00 wpm" && j.none === "" && !j.retired && !j.overflowX, "J. eight games, the newest first; each mode's best from the profile, and nothing beside a mode with none; no retired game", JSON.stringify(j));
   const GAMES = (await import("../src/_data/games.js")).default;
   chk(GAMES.filter((g) => g.newest).length === 1, "J. one game is marked the newest (src/_data/games.js)");
-  chk(j.feature === "ciphers" && j.play === "/practice/ciphers/" && j.tiles === 7 && j.tops.catch === "Your best: 1,234 points" && j.tops.race === "Your best: 64 wpm" && j.tops.boss === "Not played yet" && j.tops.ciphers === "Not played yet" && j.tops.skyline === "Not played yet",
+  chk(j.feature === "ciphers" && j.play === "/practice/ciphers/" && j.tiles === 7 && j.tops.catch === "Your best: 1,234 points" && j.tops.race === "Your best: 64.00 wpm" && j.tops.boss === "Not played yet" && j.tops.ciphers === "Not played yet" && j.tops.skyline === "Not played yet",
     "J. the newest game large with Play and its own best, every other a tile with its best from any mode, or Not played yet", JSON.stringify({ feature: j.feature, play: j.play, tiles: j.tiles, tops: j.tops }));
   chk(p.errors.length === 0, "J. no console errors", p.errors.join(" | "));
   await ctx.close();

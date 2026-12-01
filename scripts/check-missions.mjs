@@ -268,8 +268,8 @@ console.log("\n## C. The field report");
   chk(r && r.id === "fr-2026-11-16" && r.kind === "field_report" && r.at === new Date(2026, 10, 23).toISOString(), "one report for the week, dated the Monday after", r && r.at);
   chk(r.title === "Field report: the week of November 16" && r.lead === "Briefing for November 16 to 22.", "its title and its lead, as a briefing", `${r.title} | ${r.lead}`);
   chk(r.body[0] === "You typed for one hour and 40 minutes on five days: 20 runs and three rounds of games.", "what you typed: the time typed without the games' (release 243), days, runs and rounds", r.body[0]);
-  chk(r.body[1] === "Your best run was 37 wpm at 95% accuracy, a quote, on Friday.", "the best run, leaving out the flagged one", r.body[1]);
-  chk(r.body[2] === "You rose from Lookout to Scout. Courier begins at 40 wpm. Your measured speed is 36.0 wpm.", "the rank's progress and where the next begins, the speed never rounded up (release 243)", r.body[2]);
+  chk(r.body[1] === "Your best run was 37.00 wpm at 95% accuracy, a quote, on Friday.", "the best run, leaving out the flagged one", r.body[1]);
+  chk(r.body[2] === "You rose from Lookout to Scout. Courier begins at 40 wpm. Your measured speed is 36.00 wpm.", "the rank's progress and where the next begins, the speed never rounded up (release 243)", r.body[2]);
   chk(r.key && r.key.k === "j" && r.key.acc === 85 && /One key to work on: j, typed right 85% of the time\./.test(text), "one key to work on, never the space bar", JSON.stringify(r.key));
   chk(!DASH.test(text) && !/undefined|NaN|null/.test(text), "no dash, and nothing missing", text);
   chk(F.fieldReport(prof, iso(add(mon, -7)), { now }) === null, "no report for a week with nothing typed");
@@ -887,7 +887,7 @@ if (B && built) {
            levels are 12 and 3 days back, so on a Sunday last week's report
            starts before the first of them and says the rank was earned
            (engine/field-report.js), which is true of that profile. */
-        chk(/^Briefing for /.test(b) && /You typed for .* on seven days/.test(b) && /Your best run was \d+ wpm at \d+% accuracy/.test(b) && /(rose from|held the rank of|earned your first rank,) /.test(b) && /One key to work on: j, typed right 91% of the time\./.test(b) && /This week's orders are on Missions\./.test(b),
+        chk(/^Briefing for /.test(b) && /You typed for .* on seven days/.test(b) && /Your best run was \d+\.\d\d wpm at \d+% accuracy/.test(b) && /(rose from|held the rank of|earned your first rank,) /.test(b) && /One key to work on: j, typed right 91% of the time\./.test(b) && /This week's orders are on Missions\./.test(b),
           "the briefing: what you typed, the best run, the rank, one key, and the way to Missions", b);
         if (width === 390 && theme === "light") {
           const sw = await p.evaluate(() => { const i = document.getElementById("inbox-fieldreport"); return i && { checked: i.checked, disabled: i.disabled }; });

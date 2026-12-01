@@ -8,14 +8,16 @@
      and Quick settings, and by the first paint (tt:first-test lc and lo,
      util/text-look.js firstPaintLook, read back by the inline script in
      partials/practice/live-stats.njk).
-   - The results card: whole numbers, or one decimal.
+   - Show decimals: every speed to two decimal places, and the results
+     card's accuracy and consistency to one; or whole numbers. On by
+     default since release 257.
    - The speed charts on the card and on the stats page: from zero, or
      fitted to the numbers they draw.
 
    Every one is display only. None changes what is measured, recorded or
    shared. Unknown values (an old backup, a hand-edited file) read as the
-   defaults, which are the site as it was before these existed: the
-   accent at full strength, whole numbers, and charts from zero.
+   defaults: the accent at full strength, decimals shown, and charts
+   from zero.
 
    The strength has one more part. While a run goes, the quiet screen
    (pages/practice.css, release "family H") shows the timer and the live
@@ -61,13 +63,15 @@ export function firstPaintLive(prefs) {
 
 /* ---- the results card ---- */
 
-export const showDecimals = (prefs) => !!(prefs && prefs.showDecimals === true);
+/* Show decimals: on unless turned off (release 257; profiles.js
+   ON_BY_DEFAULT). On, every speed shows two decimal places and the
+   card's accuracy and consistency one; off, whole numbers. Speeds are
+   util/speed-unit.js speedFigure's. */
+export const showDecimals = (prefs) => !(prefs && prefs.showDecimals === false);
 
-/* A speed or a share as the card shows it. The record keeps one decimal
-   (engine/session-recorder.js, round1), so the card rounds that, not the
-   raw measure: whole, 189.47 is kept as 189.5 and shows as 190, here and
-   on the stats page; with decimals on, the card shows the 189.5 the
-   record keeps. */
+/* A share as the card shows it (consistency): the record keeps one
+   decimal (engine/session-recorder.js, round1), shown whole or to that
+   decimal. Never a speed: a speed is util/speed-unit.js speedFigure's. */
 export const keptValue = (n) => Math.round((Number(n) || 0) * 10) / 10;
 export function shownNumber(n, decimals) {
   const kept = keptValue(n);

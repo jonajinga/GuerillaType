@@ -327,8 +327,8 @@ export async function mountSettings({ signal } = {}) {
     "smoothLines", "flipColors", "colorfulWords", "showAllLines",
     /* The cursor (util/cursor-look.js), every one off by default. */
     "cursorLetter", "cursorShowsErrors", "cursorTrail",
-    /* The results card's decimals, off, and the speed charts from zero,
-       on (util/number-look.js; DEFAULT_ON below). */
+    /* Show decimals, on since release 257, and the speed charts from
+       zero, on (util/number-look.js; DEFAULT_ON below). */
     "showDecimals", "graphsFromZero", "statsSummary",
     /* The configurable test's remaining settings (9 November 2026), each
        off unless noted: showKeyTips and quickEnd are on (DEFAULT_ON). */
@@ -442,7 +442,7 @@ export async function mountSettings({ signal } = {}) {
     // Each is true unless explicitly set to false in the profile. The
     // tap-to-type keyboard is not one: the practice page draws it only
     // when it is set true, so the switch showed on while it was off.
-    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "crowdGhosts", "focusBlur"]);
+    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "crowdGhosts", "focusBlur"]);
     PREF_BOOLS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
       if (!el) return;

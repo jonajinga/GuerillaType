@@ -217,7 +217,7 @@ console.log("\nD. a book's page");
   await seed(page, RUNS + " p.preferences.speedUnit = 'cpm';", 60);
   await page.reload({ waitUntil: "networkidle" });
   const t1 = await page.textContent("#book-time");
-  chk(/to type at 300 cpm, your recent speed$/.test(t1), "D. with runs: the recent speed, in the person's unit", t1);
+  chk(/to type at 300\.00 cpm, your recent speed$/.test(t1), "D. with runs: the recent speed, in the person's unit", t1);
   const hours = (s) => Number((s.match(/about ([\d,.]+) hours? (?:left )?to type/) || [, "0"])[1].replace(/,/g, ""));
   chk(hours(t1) > 0 && hours(t1) < hours(t0), "D. faster, so less time", `${hours(t0)} then ${hours(t1)}`);
   /* Typed marks, against the book's structure as the page checks it
@@ -231,7 +231,7 @@ console.log("\nD. a book's page");
   await seed(page, `p.bookProgress = p.bookProgress || {}; const typed = {}; a.counts.slice(0, 10).forEach((n, c) => { for (let i = 0; i < n; i++) typed[c + ':p' + i] = { at: new Date().toISOString() }; }); p.bookProgress['${BOOK}'] = { typed, lastChapter: 0, lastParagraphId: null, sig: a.sig };`, sig);
   await page.reload({ waitUntil: "networkidle" });
   const t2 = await page.textContent("#book-time");
-  chk(/left to type at 300 cpm, your recent speed$/.test(t2) && hours(t2) < hours(t1), "D. part typed: the time left from the place", t2);
+  chk(/left to type at 300\.00 cpm, your recent speed$/.test(t2) && hours(t2) < hours(t1), "D. part typed: the time left from the place", t2);
   if (SIMILAR) {
   const links = await page.$$eval(".similar .lib-item__title", (as) => as.map((a) => a.getAttribute("href")));
   chk(links.length >= 3 && links.length <= 6, "D. three to six similar books", links.length);
@@ -275,7 +275,7 @@ console.log("\nE. the library");
   }
   await speedNamed(page, /recent/);
   const basis2 = await page.textContent("[data-time-basis]");
-  chk(basis2 === "Typing times at 50 wpm, your recent speed.", "E. and the times are at the recent speed", basis2);
+  chk(basis2 === "Typing times at 50.00 wpm, your recent speed.", "E. and the times are at the recent speed", basis2);
   const left = await page.textContent(`#library-list .library-row[data-id="${BOOK}"] [data-time-type]`);
   chk(/left$/.test(left), "E. a book part typed shows the time left", left);
   chk(asked.length === 0, "E. nothing is sent: no request but reading", asked.join(" "));

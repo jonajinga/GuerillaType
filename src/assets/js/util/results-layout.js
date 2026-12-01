@@ -257,7 +257,9 @@ function headHtml(layout, data, pbInHead) {
   return (data.who ? `<div class="results__who" data-who></div>` : "")
     + (best ? `<div class="results__lead results__lead--best">${best}</div>` : "")
     + (lead ? `<div class="results__lead">${lead}</div>` : "")
-    + (f ? `<p class="results__title" data-measure="${first}"${f.tip ? ` data-tip="${esc(f.tip)}"` : ""}><span class="results__title-num">${f.valueHtml || esc(f.value)}</span> <small class="results__title-unit">${esc(f.label)}</small></p>` : "")
+    /* --len, the figure's characters: a long one ("9,335.78" wph) is set
+       smaller, so it never runs past a phone's edge (results-card.css). */
+    + (f ? `<p class="results__title" data-measure="${first}" style="--len:${Math.max(4, String(f.value == null ? "" : f.value).length)}"${f.tip ? ` data-tip="${esc(f.tip)}"` : ""}><span class="results__title-num">${f.valueHtml || esc(f.value)}</span> <small class="results__title-unit">${esc(f.label)}</small></p>` : "")
     + (rest.length ? `<div class="results__side">${rest.map((id) => metricHtml(id, measureOf(id))).join("")}</div>` : "")
     + (data.coins ? `<div class="results__earned-slot" data-earned-slot></div>` : "")
     + (data.metaHtml || "");

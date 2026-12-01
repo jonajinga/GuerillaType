@@ -135,7 +135,7 @@ if (B) {
   const typed = await typeFor(8);
   await p.waitForTimeout(1500);
   const noteText = await p.textContent("#tt-endurance-note");
-  chk(/^Minute \d+: \d+ wpm at [\d.]+%, (faster|slower) than the minute before\.$|^Minute \d+: \d+ wpm at [\d.]+%, the same as the minute before\.$/.test(noteText.trim()), "a split line, against the minute before", noteText);
+  chk(/^Minute \d+: \d+\.\d\d wpm at [\d.]+%, (faster|slower) than the minute before\.$|^Minute \d+: \d+\.\d\d wpm at [\d.]+%, the same as the minute before\.$/.test(noteText.trim()), "a split line, against the minute before", noteText);
   const savedRun = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:endurance") || "null"));
   chk(savedRun && savedRun.total === 300 && savedRun.splits.length >= 2 && savedRun.ms > 5000 && typeof savedRun.rest === "string" && savedRun.rest.length > 50, "the run is saved as it goes, with its splits and the text to come", JSON.stringify(savedRun && { ms: savedRun.ms, splits: savedRun.splits.length }));
 

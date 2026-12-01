@@ -366,7 +366,7 @@ export function typicalOf(bands) {
   for (const [b, n] of rows) {
     if (before + n >= half) {
       const wpm = b >= TOP_BAND ? TOP_BAND : b + ((half - before) / n) * BAND;
-      return { runs, wpm: Math.max(1, Math.round(wpm)) };
+      return { runs, wpm: Math.max(1, wpm) };
     }
     before += n;
   }
@@ -396,7 +396,7 @@ export function typicalSpeed(key, opts = {}) {
     if (!typicalAsked.has(key)) {
       typicalAsked.set(key, w.fetch(`${api}/totals/text/${encodeURIComponent(key)}`, withTimeout(GET))
         .then((r) => (r && r.ok ? r.json() : null))
-        .then((j) => (j && Number.isInteger(j.runs) && j.runs >= 1 && Number.isFinite(j.wpm) && j.wpm > 0 ? Math.round(j.wpm) : null))
+        .then((j) => (j && Number.isInteger(j.runs) && j.runs >= 1 && Number.isFinite(j.wpm) && j.wpm > 0 ? j.wpm : null))
         .catch(() => null));
     }
     return typicalAsked.get(key);

@@ -1896,8 +1896,8 @@ const AFTER_A_RUN = {
       footnote: null,
       controls: {
         "pref-showDecimals": {
-          label: "Show decimals on the results card",
-          hint: "Speed, raw speed, accuracy and consistency with one decimal, as each run is saved: 71.5 wpm in place of 72. The stats page shows whole numbers, rounded from the same saved number. Off by default.",
+          label: "Show decimals",
+          hint: "Every speed to two decimal places, such as 39.47 wpm, and the results card's accuracy and consistency to one. Off, speeds show as whole numbers, such as 39 wpm. On by default.",
           guide: "after-a-run-settings",
           oldNames: [],
         },

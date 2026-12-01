@@ -255,7 +255,7 @@ if (B) {
      96, 94, 95, 96, 99) / 7 = 95.57, shown rounded down as 95% (release
      241, util/number-look.js); 6 x 3 min + 2 min = 20 min. */
   chk(!book.hidden && book.title === "Your typing", "a book typed shows Your typing", j(book));
-  chk(book.cards[0] === "Average speed 53 wpm Best 70 wpm" && book.cards[1] === "Accuracy 95% 41 mistakes" && book.cards[2] === "Time typed 20 min 7 runs" && /^Typed \d+% Since [A-Z][a-z]+ \d{1,2}, \d{4}$/.test(book.cards[3]), "four large numbers, computed from the runs: speed with the best, accuracy, time with the runs, and how much is typed", j(book.cards));
+  chk(book.cards[0] === "Average speed 52.86 wpm Best 70.00 wpm" && book.cards[1] === "Accuracy 95% 41 mistakes" && book.cards[2] === "Time typed 20 min 7 runs" && /^Typed \d+% Since [A-Z][a-z]+ \d{1,2}, \d{4}$/.test(book.cards[3]), "four large numbers, computed from the runs: speed with the best, accuracy, time with the runs, and how much is typed", j(book.cards));
   chk(book.chart && book.bars === 4 && book.rows === 4 && /^Fastest in chapter 5\.$/.test(book.note), "speed by chapter: one bar for each chapter typed, a table for a screen reader", j(book));
   chk(book.sideways <= 0 && book.link === "/stats/#by-work", "no sideways scroll, and a link to By work");
   const small = await p.evaluate(() => [...document.querySelectorAll("#work-typing a, #work-typing summary")].filter((e) => e.getBoundingClientRect().height > 0 && e.getBoundingClientRect().height < 44).length);
@@ -263,11 +263,11 @@ if (B) {
   await p.goto(B + `/stories/${story}/`, { waitUntil: "networkidle" });
   await p.waitForFunction(() => !document.getElementById("work-typing").hidden, null, { timeout: 10000 }).catch(() => {});
   const st = await p.evaluate(() => ({ hidden: document.getElementById("work-typing").hidden, cards: [...document.querySelectorAll(".work-typing__card")].map((c) => c.innerText.replace(/\s+/g, " ").trim()), chart: !document.querySelector("[data-wt-chart]").hidden }));
-  chk(!st.hidden && st.cards[0] === "Average speed 55 wpm Best 55 wpm" && st.cards[2] === "Time typed 3 min 1 run" && !st.chart, "a story's page shows it, with no chart for one part", j(st));
+  chk(!st.hidden && st.cards[0] === "Average speed 55.00 wpm Best 55.00 wpm" && st.cards[2] === "Time typed 3 min 1 run" && !st.chart, "a story's page shows it, with no chart for one part", j(st));
   await p.goto(B + "/poetry/p-blake-tyger/", { waitUntil: "networkidle" });
   await p.waitForFunction(() => !document.getElementById("work-typing").hidden, null, { timeout: 10000 }).catch(() => {});
   const po = await p.evaluate(() => ({ hidden: document.getElementById("work-typing").hidden, cards: [...document.querySelectorAll(".work-typing__card")].map((c) => c.innerText.replace(/\s+/g, " ").trim()) }));
-  chk(!po.hidden && po.cards[0] === "Average speed 48 wpm Best 48 wpm" && po.cards[1] === "Accuracy 99% 1 mistake" && /^Typed In part Since /.test(po.cards[3]), "a poem's page shows it", j(po));
+  chk(!po.hidden && po.cards[0] === "Average speed 48.00 wpm Best 48.00 wpm" && po.cards[1] === "Accuracy 99% 1 mistake" && /^Typed In part Since /.test(po.cards[3]), "a poem's page shows it", j(po));
   await p.goto(B + "/poetry/p-dickinson-hope-is-thing-with-feathers/", { waitUntil: "networkidle" });
   await p.waitForTimeout(400);
   chk(await p.evaluate(() => document.getElementById("work-typing").hidden), "a poem never typed shows none");
@@ -290,7 +290,7 @@ if (B) {
     kinds: [...document.querySelectorAll("#by-work-kind option")].map((o) => o.textContent),
     sideways: document.documentElement.scrollWidth - innerWidth,
   }));
-  chk(rep.shown && rep.rows.length === 3 && /^Pride and Prejudice Book · Jane Austen · 95% · 20 min 53 wpm$/.test(rep.rows[0]), "the works, the last typed first, each with its kind, speed, accuracy and time", j(rep.rows));
+  chk(rep.shown && rep.rows.length === 3 && /^Pride and Prejudice Book · Jane Austen · 95% · 20 min 52\.86 wpm$/.test(rep.rows[0]), "the works, the last typed first, each with its kind, speed, accuracy and time", j(rep.rows));
   chk(rep.hrefs[0] === "/library/pride-and-prejudice/" && rep.hrefs.includes(`/stories/${story}/`) && rep.hrefs.includes("/poetry/p-blake-tyger/"), "each links to its page", j(rep.hrefs));
   chk(rep.italic.includes("Pride and Prejudice") && rep.italic.includes("The Tyger"), "titles of works in italics");
   chk(rep.kinds.join() === "Every kind,Books,Stories,Poems" && rep.sideways <= 0, "a kind to narrow it, offering only the kinds typed", j(rep.kinds));

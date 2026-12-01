@@ -12,7 +12,7 @@
 
 import { loadWords, makePicker, typesLetter } from "./words.js";
 import { getActive } from "../profiles.js";
-import { speedText } from "../util/speed-unit.js";
+import { speedText, ruleText } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
 
 const WORDS = 30;
@@ -69,7 +69,7 @@ export default {
         <div class="gx-race__lane"><span class="gx-race__who">You</span><div class="gx-race__road"><span class="gx-race__car" data-who="you">${icon("car")}</span></div></div>
         <div class="gx-race__lane"><span class="gx-race__who">Ghost</span><div class="gx-race__road"><span class="gx-race__car" data-who="ghost">${icon("ghost")}</span></div></div>
       </div>
-      <p class="gx-race__note">The ghost types at ${esc(speedText(ghostWpm, api.unit))}.</p>`;
+      <p class="gx-race__note">The ghost types at ${esc(ruleText(ghostWpm, api.unit))}.</p>`;
     const you = stage.querySelector('[data-who="you"]');
     const ghost = stage.querySelector('[data-who="ghost"]');
     const road = stage.querySelector(".gx-race__road");
@@ -82,7 +82,7 @@ export default {
     chars[0].classList.add("is-cur");
 
     const ghostAt = () => Math.min(N, (api.gameMs / 1000) * (ghostWpm * 5 / 60));
-    const wpm = () => (api.gameMs > 500 ? Math.round((cursor / 5) / (api.gameMs / 60000)) : 0);
+    const wpm = () => (api.gameMs > 500 ? (cursor / 5) / (api.gameMs / 60000) : 0);
     const pct = (n) => Math.floor((n / N) * 100) + "%";
 
     let lineW = W;
@@ -157,14 +157,16 @@ export default {
       summary(out) {
         const won = !!out.won;
         const ms = finishedAt || api.gameMs;
-        const speed = ms > 0 ? Math.round((cursor / 5) / (ms / 60000)) : 0;
+        /* The board keeps a race's speed whole, as its score
+           (games/game-check.js checks it); the card shows it exact. */
+        const speed = ms > 0 ? (cursor / 5) / (ms / 60000) : 0;
         return {
-          score: speed, wpm: speed, won, counts: won, count: words,
+          score: Math.round(speed), wpm: speed, won, counts: won, count: words,
           title: out.quit ? "Race ended" : won ? "You won" : "The ghost won",
           rows: [
             ["Result", won ? "Won" : `${pct(cursor)} of the way`],
             ["Time", (ms / 1000).toFixed(1) + "s"],
-            ["Ghost", speedText(ghostWpm, api.unit)],
+            ["Ghost", ruleText(ghostWpm, api.unit)],
           ],
         };
       },
