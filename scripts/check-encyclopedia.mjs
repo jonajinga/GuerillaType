@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-/* The 1911 encyclopedia (release 264; notes/eb1911.md, lib/eb1911.js,
-   src/assets/js/eb1911/data.js).
+/* The 1911 encyclopedia (release 264, the whole of it since release
+   274; notes/eb1911.md, lib/eb1911.js, src/assets/js/eb1911/data.js).
 
    Node, from the files in src/data/eb1911/:
      A. Every article has its credit and source: a title, the volume
-        and page where the encyclopedia printed it, and its Wikisource
-        address; the reader, the practice page's Details and the page's
+        and page where the encyclopedia printed it (the page when
+        Wikisource gives it), and its Wikisource address; the reader, the practice page's Details and the page's
         i box credit the encyclopedia of 1911 and say it is a reference
         of 1911 that later knowledge has overtaken in places, and no
         sentence of them says it is right.
@@ -19,8 +19,11 @@
         SHARD_BYTES or one article alone, an A to Z page within
         PAGE_BYTES, no page across two letters, the ids in order, and
         the index finds every article in its file (shardOf) and every
-        row on its page. The site's new files stay well under the file
-        budget (at most 1,500).
+        row on its page; the titles file names every article, and the
+        title search's files hold each row under the first character of
+        each word of its title, each small enough for a phone. The
+        site's new files stay well under the file budget (at most
+        1,500).
      E. The length estimate is right: "about 40 minutes" for 8,000
         characters at 40 wpm, the same rule as every typing time on the
         site (util/time-text.js), the person's own speed in its place.
@@ -29,7 +32,10 @@
         bookPlace, and reader/doc.js placeInChapter), a page left part
         way is kept to the character, and the article's slug is one the
         book machinery takes (engine/book-structure.js).
-     G. When the cache is here (.cache/eb1911), the files are what the
+     G. The counts in notes/eb1911.md and the report are the files'
+        own (notes/data/eb1911-report.json); an article not proofread
+        is marked; and when the cache is here (.cache/eb1911: the
+        download's, or Wikisource's rendering), the files are what the
         import makes of it (scripts/import-eb1911.mjs --check).
 
    With BASE_URL, a browser:
@@ -72,8 +78,10 @@ shards.forEach((file, k) => { for (const [id, a] of Object.entries(file)) all.pu
 
 /* ── A. credit and source ─────────────────────────────────────────── */
 console.log("A. Credit and source");
-const noCredit = all.filter(({ a }) => !(typeof a.t === "string" && a.t.trim() && Number.isInteger(a.v) && a.v >= 1 && a.v <= 29 && Number.isInteger(a.pg) && a.pg > 0));
-chk(noCredit.length === 0, `every article (${all.length.toLocaleString("en-US")}) has its title and the volume and page it was printed on`, noCredit.slice(0, 5).map((x) => x.id).join(", "));
+const noCredit = all.filter(({ a }) => !(typeof a.t === "string" && a.t.trim() && Number.isInteger(a.v) && a.v >= 1 && a.v <= 29 && Number.isInteger(a.pg) && a.pg >= 0));
+chk(noCredit.length === 0, `every article (${all.length.toLocaleString("en-US")}) has its title and the volume it was printed in`, noCredit.slice(0, 5).map((x) => x.id).join(", "));
+const paged = all.filter(({ a }) => a.pg > 0).length;
+chk(paged / all.length > 0.99, "and nearly every one the page it begins on (0 only where Wikisource gives none: an article set on its own page, or one that opens on a plate)", `${(all.length - paged).toLocaleString("en-US")} without`);
 const read = (f) => fs.readFileSync(f, "utf8");
 const readBoot = read("src/assets/js/pages/read-boot.js");
 const practice = read("src/assets/js/pages/practice-boot.js");
@@ -137,8 +145,29 @@ for (const [l, pages] of Object.entries(index.l)) {
 chk(bigPages.length === 0, `every A to Z page is within ${PAGE_BYTES / 1024} KB`, bigPages.join(", "));
 chk(crossed.length === 0 && misplaced.length === 0, "no page holds two letters, and the index names each page's first article and count", [...crossed, ...misplaced].join(", "));
 chk(rows === all.length, "the A to Z pages hold every article once", `${rows} / ${all.length}`);
+const { ebSlug, ebWords } = await import("../src/assets/js/eb1911/slug.js");
 const titlesFile = JSON.parse(read(path.join(EB_DIR, "titles.json")));
-chk(titlesFile.length === all.length && titlesFile.every((r) => ids.has(r[0])), "the titles file lists every article, for search");
+const fromTitles = titlesFile.map((r) => (typeof r === "string" ? [ebSlug(r), r] : r));
+const byId = new Map(all.map((x) => [x.id, x.a.t]));
+chk(fromTitles.length === all.length && fromTitles.every(([id, t]) => byId.get(id) === t), "the titles file names every article, by its bare title when the id is its slug, for site search");
+chk(articleId === ebSlug, "the import and site search make an id from a title the same way (eb1911/slug.js)");
+const tBytes = bytes(path.join(EB_DIR, "titles.json"));
+chk(tBytes <= 1024 * 1024, "the titles file stays within 1 MB", `${Math.round(tBytes / 1024)} KB`);
+/* The title search's files: every row under each first character of
+   its title's words, and nowhere else. */
+const wordFiles = index.w || [];
+let wRows = 0, wWrong = [], wBig = [];
+const wantRows = new Map();
+for (const x of all) for (const c of new Set(ebWords(x.a.t).map((w) => w[0]))) wantRows.set(c, (wantRows.get(c) || 0) + 1);
+for (const c of wordFiles) {
+  const f = path.join(EB_DIR, "t", `${c}.json`);
+  const list = JSON.parse(read(f));
+  wRows += list.length;
+  if (bytes(f) > 512 * 1024) wBig.push(`${c}: ${Math.round(bytes(f) / 1024)} KB`);
+  if (list.length !== wantRows.get(c) || list.some((r) => !ebWords(r[1]).some((w) => w[0] === c) || byId.get(r[0]) !== r[1])) wWrong.push(c);
+}
+chk(wordFiles.length === wantRows.size && wWrong.length === 0, "the title search's files hold each article under the first character of each word of its title", wWrong.join(", "));
+chk(wBig.length === 0, "each title search file stays within 512 KB, for a phone", wBig.join(", "));
 let files = 0;
 const walk = (dir) => { for (const f of fs.readdirSync(dir)) { const p = path.join(dir, f); if (fs.statSync(p).isDirectory()) walk(p); else files++; } };
 walk(EB_DIR);
@@ -182,10 +211,19 @@ chk(/isEbBookSlug\(state\.bookSlug\) \|\|/.test(practice) && /state\._continue =
 
 /* ── G. the files are the import's ────────────────────────────────── */
 console.log("G. The import");
-if (fs.existsSync(".cache/eb1911/list.json")) {
+const report = JSON.parse(read("notes/data/eb1911-report.json"));
+chk(report.kept === all.length && report.chars === index.chars && report.files === files, "the report's counts are the files' own", `${report.kept} / ${all.length}`);
+const num = (n) => Number(n).toLocaleString("en-US");
+chk(notes.includes(`Kept: ${num(report.kept)} articles`) && notes.includes(`${num(report.chars)} characters`), "notes/eb1911.md states the counts the report gives");
+const markedQ = all.filter(({ a }) => a.q != null);
+chk(markedQ.every(({ a }) => [0, 1, 2].includes(a.q)) && markedQ.length === Object.values(report.marked || {}).reduce((n, c) => n + c, 0), "an article not proofread on Wikisource is marked (q 1 or 2, 0 when set on its own page), as many as the report counts", `${markedQ.length}`);
+chk(index.u === markedQ.length && /\{\{ eb1911\.unproofread \| num \}\} are not proofread there yet/.test(guide) && /unproofread: d \? d\.index\.u/.test(read("src/_data/eb1911.js")), "the guide gives how many are not proofread from the files (index.json), not a number written in", `${index.u} / ${markedQ.length}`);
+chk(/\{\{ eb1911\.total \| num \}\}/.test(guide) && /\{\{ eb\.total \| num \}\}/.test(page) && /\{\{ eb1911\.total \| num \}\}/.test(read("src/license.md")), "the guide, the page's i box and the license page count the articles from the files");
+const hasDump = fs.existsSync(".cache/eb1911/dump") && fs.readdirSync(".cache/eb1911/dump").some((d) => fs.existsSync(path.join(".cache/eb1911/dump", d, "templates.json")));
+if (hasDump || (!/download/.test(report.source || "") && fs.existsSync(".cache/eb1911/list.json"))) {
   const r = spawnSync(process.execPath, ["scripts/import-eb1911.mjs", "--check"], { encoding: "utf8" });
   chk(r.status === 0, "the files are what scripts/import-eb1911.mjs makes of the cache", (r.stdout + r.stderr).trim().split("\n").pop());
-} else console.log("  SKIP  no cache here (.cache/eb1911): run node scripts/import-eb1911.mjs --fetch to check the files against Wikisource");
+} else console.log("  SKIP  no cache here (.cache/eb1911): run node scripts/import-eb1911.mjs --dump=<a download of English Wikisource> to check the files against it");
 
 /* ── H to J. in a browser ─────────────────────────────────────────── */
 if (B) {

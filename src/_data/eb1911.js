@@ -1,7 +1,7 @@
 /* The 1911 encyclopedia (release 264; lib/eb1911.js, notes/eb1911.md):
    what the page /library/encyclopedia/ and the guide draw at build time.
    Every count from the files themselves: the articles, their
-   characters, each letter with its count and pages, and A's first page,
+   characters, those not yet proofread, each letter with its count and pages, and A's first page,
    which the page holds in its HTML. The files are copied to the site as
    they are (src/data/eb1911/).
 
@@ -21,6 +21,9 @@ const FIRST_ROWS = 60;
 export default {
   total: d ? d.index.n : 0,
   chars: d ? d.index.chars : 0,
+  /* The articles whose printed pages Wikisource has not all proofread
+     yet (release 274), counted by the import (index.json, u). */
+  unproofread: d ? d.index.u || 0 : 0,
   letters,
   first: firstLetter ? {
     l: firstLetter.l,

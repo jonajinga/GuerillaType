@@ -30,6 +30,11 @@
    A fraction set as one sign (3 and a half) is written "3 1/2", which a
    keyboard types. A space of any width is a space.
 
+   A margin note (a shoulder heading) is left out of the text; at the
+   start of a paragraph it names the section that begins there, as a
+   run-in heading does (release 274: release 264 ran it into the
+   sentence beside it).
+
    Sections: the encyclopedia heads a section in two ways, a heading on
    a line of its own, and a run-in heading in italics at the start of a
    paragraph ("Area and Population.—The following ..."). Each starts a
@@ -80,6 +85,11 @@ function skipped(el) {
 }
 const isTable = (el) => el.name === "table";
 const isFigure = (el) => el.name === "figure" || el.name === "img" || / (mw-file-description|thumb|img-floatright|img-floatleft|gallery) /.test(cls(el));
+/* A margin note (the encyclopedia's shoulder headings, "Santa Laura,
+   Mount Athos."), printed beside the text and not in it: Wikisource
+   sets it as a floated span, and the download's renderer marks it
+   (scripts/lib/eb1911-wiki.mjs). Release 274. */
+const isShoulder = (el) => el.name === "span" && (has(el, "gt-shoulder") || (/float:\s*(left|right)/.test((el.attribs && el.attribs.style) || "") && /font-style:\s*italic/.test((el.attribs && el.attribs.style) || "") && /width:/.test((el.attribs && el.attribs.style) || "")));
 const isMath = (el) => el.name === "math" || / (mwe-math-element|mwe-math-fallback-image-inline|mwe-math-fallback-image-display) /.test(cls(el));
 
 /* The article from its rendered HTML, or null when it holds no text. */
@@ -142,6 +152,14 @@ export function articleFromHtml(title, html) {
     if (isTable(n)) { flush(); left.tables++; leftChars += measure(n); return; }
     if (isFigure(n)) { left.figures++; leftChars += measure(n); return; }
     if (isMath(n)) { left.formulas++; leftChars += Math.max(1, measure(n)); put(" "); return; }
+    /* A margin note is not typed. At the start of a paragraph it names
+       the section that begins there, as a run-in heading does. */
+    if (isShoulder(n)) {
+      const t = allText(n).replace(/\s+/g, " ").trim().replace(/[.:]$/, "");
+      if (t && cur && cur.first && cur.kind === "p" && !cur.runIn) cur.runIn = t;
+      else if (t && !cur) { open(); cur.runIn = t; }
+      return;
+    }
     if (has(n, "sfrac")) {
       const num = textOfClass(n, "num"), den = textOfClass(n, "den");
       if (num && den) put(`${/\d$/.test(sofar()) ? " " : ""}${num}/${den}`);
