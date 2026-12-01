@@ -369,6 +369,22 @@ async function browserHalf(B) {
       chk(okText && !asked.includes("/data/quotes.json") && asked.some((u) => /^\/data\/quotes\/\d+\.json$/.test(u)), `the practice page types ${addr.split("?")[1]} from one quote file, without /data/quotes.json`, `${[...new Set(asked)].join(" ")} | ${t.slice(0, 30)}`);
     }
 
+    /* A work first (engine/quotes.js, randomQuote): the head of the
+       page holds the files' weights, picks a file with a weight for
+       the length, and the files carry each quote's work counts. */
+    {
+      const weights = (await import(pathToFileURL(resolve("src/_data/quoteWeights.js")).href)).default;
+      asked.length = 0;
+      await page.goto(`${B}/practice/?mode=quote&quote=long`, { waitUntil: "domcontentloaded" });
+      await page.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 15000 }).catch(() => {});
+      const head = await page.evaluate(() => ({ qw: window.__ttQW || null, shard: window.__ttQuoteShard }));
+      const served = await page.evaluate(() => fetch("/data/quote-weights.json").then((r) => r.json()).catch(() => null));
+      const file = await page.evaluate((n) => fetch(`/data/quotes/${n}.json`).then((r) => r.json()).catch(() => null), head.shard);
+      const items = file ? Object.values(file) : [];
+      chk(!!head.qw && JSON.stringify(head.qw) === JSON.stringify(weights) && JSON.stringify(served) === JSON.stringify(weights), "the practice page's head and /data/quote-weights.json hold the quote files' weights, as the build works them out");
+      chk(head.shard >= 0 && weights.long[head.shard] > 0 && items.length > 0 && items.every((q) => q.wn >= 1 && (q.text.length >= 400 || q.wa >= 1)), "a long quote comes from a file with a weight for long, whose quotes carry their work's counts", `file ${head.shard}, weight ${weights.long[head.shard]}`);
+    }
+
     /* The practice page: the link names a gone quote. */
     await page.goto(`${B}/practice/?mode=quote&quote=id&qid=${goneId}`, { waitUntil: "domcontentloaded" });
     const said = await page.waitForFunction(() => { const t = document.getElementById("toast"); return t && !t.hidden && /no longer on the site/.test(t.textContent) ? t.textContent : null; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => "");
