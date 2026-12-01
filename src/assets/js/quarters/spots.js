@@ -69,30 +69,46 @@ export function roomSpots(step, places = {}) {
 /* The outside: the way in (a door, a flap, a hatch), the Door, Roof,
    Yard and Country flag places, and where the next step's scaffolding
    stands. `art` is a kind or a style from art/kinds.js; `o` the options
-   sceneBody takes. */
+   sceneBody takes. Every kind draws a door, a roof and a yard at every
+   step (release 261: a raft's shelter, a balloon's basket, a float, a
+   deck above the clouds, a ledge on the sea floor), and the country
+   flag has a pole or a staff at every one (kinds.js COUNTRY_FLAG), so
+   each place has its spot over the picture wherever your quarters are;
+   scripts/check-quarters-items.mjs holds that. A spot is held inside
+   the picture. */
+export const OUTSIDE_PLACES = ["door", "roof", "yard", "flag"];
+const held = (s) => ({ ...s, cx: Math.min(OW - s.w / 2, Math.max(s.w / 2, s.cx)), cy: Math.min(OH - s.h / 2, Math.max(s.h / 2, s.cy)) });
+const meets = (a, b) => Math.abs(a.cx - b.cx) * 2 < a.w + b.w - 4 && Math.abs(a.cy - b.cy) * 2 < a.h + b.h - 4;
 export function outsideSpots(art, step, o = {}) {
   const n = Math.max(1, step || 1);
   let r = {};
   try { r = (art.fam === "styles" ? art.draw(o) : art.draw(n, o)) || {}; } catch { r = {}; }
   const roof = r.roof || [120, 40];
-  /* A kind with no door (a raft, a balloon, a submarine) is entered
-     through its middle, between its top and the ground. */
   const entry = r.door ? box(...r.door) : { cx: roof[0], cy: Math.round((roof[1] + GY) / 2), w: 24, h: 24 };
-  const spots = [{ id: "enter", ...entry, w: Math.max(entry.w, 12), h: Math.max(entry.h, 16) }];
-  /* A place this kind does not draw at this step (a raft has no door, a
-     boat no yard) has no spot over the picture, so no button stands over
-     nothing; List view still offers it, and its sheet says where it shows. */
-  if (r.door) spots.push({ id: "door", cx: entry.cx + entry.w / 2 + 12, cy: entry.cy, w: 16, h: 16 });
-  if (r.roof) spots.push({ id: "roof", cx: roof[0] + 6, cy: roof[1] - 8, w: 26, h: 22 });
-  if (r.yard) spots.push({ id: "yard", cx: r.yard[0], cy: r.yard[1] - 14, w: 30, h: 28 });
-  /* The Country flag (release 240): on its own pole where the kind has
-     ground for one (kinds.js COUNTRY_FLAG); none in the air or the deep. */
+  const spots = [held({ id: "enter", ...entry, w: Math.max(entry.w, 12), h: Math.max(entry.h, 16) })];
+  if (r.roof) spots.push(held({ id: "roof", cx: roof[0] + 6, cy: roof[1] - 8, w: 26, h: 22 }));
+  if (r.yard) spots.push(held({ id: "yard", cx: r.yard[0], cy: r.yard[1] - 14, w: 30, h: 28 }));
+  /* The Country flag (release 240): its pole on the ground, or a short
+     staff where there is none (release 261); the spot over its cloth
+     and staff. */
   const cf = countryFlagAt(art, n);
-  if (cf) spots.push({ id: "flag", cx: cf[0] + 7, cy: cf[1] - FLAG_POLE / 2 - 4, w: 22, h: FLAG_POLE + 6 });
+  if (cf) {
+    const h = cf[2] || FLAG_POLE;
+    spots.push(held(cf[2] ? { id: "flag", cx: cf[0] + 7, cy: cf[1] - h / 2 - 1, w: 16, h: h + 2 } : { id: "flag", cx: cf[0] + 7, cy: cf[1] - h / 2 - 4, w: 22, h: h + 6 }));
+  }
   /* The scaffolding stands on the side away from the yard. */
-  const left = !!(r.yard && r.yard[0] > OW / 2);
-  const sx = left ? 12 : OW - 50;
-  return { spots, scaffold: { x: sx, y: GY - 52, w: 38, h: 52 } };
+  const away = !!(r.yard && r.yard[0] > OW / 2);
+  const scaffold = { x: away ? 12 : OW - 50, y: GY - 52, w: 38, h: 52 };
+  /* The Door place's spot stands beside the way in: to its right, or
+     to its left where the right would stand on another spot or on the
+     scaffolding. */
+  if (r.door) {
+    const side = (k) => held({ id: "door", cx: entry.cx + k * (entry.w / 2 + 12), cy: entry.cy, w: 16, h: 16 });
+    const taken = [...spots.slice(1), { cx: scaffold.x + scaffold.w / 2, cy: scaffold.y + scaffold.h / 2, w: scaffold.w, h: scaffold.h }];
+    const right = side(1), left = side(-1);
+    spots.splice(1, 0, taken.some((x) => meets(x, right)) && !taken.some((x) => meets(x, left)) ? left : right);
+  }
+  return { spots, scaffold };
 }
 
 /* The next step's scaffolding, drawn in the outside's own units: poles,

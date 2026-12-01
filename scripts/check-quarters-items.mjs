@@ -10,6 +10,11 @@
         Submarine earned) and the twelve styles. Each thing on sale has
         its drawing, and what the catalog says moves has a part that the
         drawings' motion rules move; a part drawn to move has a rule.
+        Every outside place (Door, Roof, Yard and Country flag) is drawn
+        at every step of every kind and in every style (release 261: the
+        owner's acceptance of December 1, 2026), its spot inside the
+        scene: a door, a roof and a yard from the kind's own drawing, and
+        a pole or a staff for the country flag (kinds.js COUNTRY_FLAG).
    Browser (BASE_URL), in the build served there, accounts on or off:
      B. Inside, at every step (and at the first step of every shelter and
         with every window shape at the last), every thing of every place,
@@ -28,7 +33,8 @@
         the Door, Roof and Yard, and the country flag: the same (a) and
         (b), and the kind's own flag or pennant, the scaffolding and the
         country flag are never covered (the owner: "the birdhouse covers
-        my flag").
+        my flag"). Every place has its spot in every scene and its thing
+        drawn there (release 261), the country flag on its pole or staff.
      D. Each thing alone, at the last step: (c) a thing that moves moves
         (two pictures of its box 600 ms apart differ) and stands still
         with reduced motion; (d) it draws in light and in dark, about as
@@ -88,6 +94,35 @@ const FR = await import("../art/quarters/frames.mjs");
 chk(Q.FRAMES.length === FR.FRAMES.length && Q.FRAMES.every((f) => FR.FRAMES.some((a) => a.id === f.id)) && [2, 3, 4, 5].every((n) => FR.ART_SPOT[n]) && !FR.ART_SPOT[1] && (R.PLACE_FROM || {}).art === 2,
   `${Q.FRAMES.length} frames for the Art place, each drawn, with a spot at every step from the Hut`);
 chk(Q.KINDS.length === KD.KINDS.length && Q.STYLES.length === KD.STYLES.length && Q.KINDS.every((k) => KD.KINDS.some((a) => a.id === k.id)), `${Q.KINDS.length} kinds (${Q.KINDS.filter((k) => k.earn).map((k) => k.name).join(" and ")} earned) and ${Q.STYLES.length} styles, each drawn`);
+/* Every outside place at every step of every kind and in every style
+   (release 261): the kind's drawing returns a door, a roof and a yard
+   inside the scene, COUNTRY_FLAG has a pole or a staff for it, and
+   outsideSpots gives each place its spot inside the scene. */
+{
+  /* the site's drawing code imports /assets/js/og/, which the build
+     copies from lib/og; in node it is read from there */
+  const { register } = await import("node:module");
+  const { pathToFileURL } = await import("node:url");
+  const OGU = pathToFileURL(join(ROOT, "src/assets/js/og/")).href, LIBU = pathToFileURL(join(ROOT, "lib/og/")).href;
+  register(`data:text/javascript,${encodeURIComponent(`export async function resolve(s, c, next) { const u = c.parentURL && /^\\.{1,2}\\//.test(s) ? new URL(s, c.parentURL).href : ""; return next(u.startsWith(${JSON.stringify(OGU)}) ? ${JSON.stringify(LIBU)} + u.slice(${JSON.stringify(OGU)}.length) : s, c); }`)}`);
+  const SP = await import("../src/assets/js/quarters/spots.js").catch((e) => { console.log(`    (spots.js: ${e.message})`); return null; });
+  const scenes = [...KD.KINDS.flatMap((k) => [1, 2, 3, 4, 5].map((n) => ({ art: k, n, where: `${k.id} step ${n}` }))), ...KD.STYLES.map((s) => ({ art: s, n: s.step, where: s.id }))];
+  const inScene = (x, y, w = 0, h = 0) => x >= 0 && y >= 0 && x + w <= KD.W && y + h <= KD.H;
+  const gaps = [];
+  for (const { art, n, where } of scenes) {
+    const r = art.fam === "styles" ? art.draw({}) : art.draw(n, {});
+    if (!r.door || !inScene(...r.door)) gaps.push(`${where}: door ${JSON.stringify(r.door)}`);
+    if (!r.roof || !inScene(...r.roof)) gaps.push(`${where}: roof ${JSON.stringify(r.roof)}`);
+    if (!r.yard || !inScene(...r.yard)) gaps.push(`${where}: yard ${JSON.stringify(r.yard)}`);
+    const cf = KD.countryFlagAt(art, n), h = cf && (cf[2] || KD.FLAG_POLE);
+    if (!cf || !inScene(cf[0] - 1, cf[1] - h - 2, KD.FLAG_W + 2, h + 2)) gaps.push(`${where}: country flag ${JSON.stringify(cf)}`);
+    if (SP) {
+      const ids = SP.outsideSpots(art, n, {}).spots;
+      for (const pl of OUTSIDE) { const sp = ids.find((x) => x.id === pl); if (!sp || !inScene(sp.cx - sp.w / 2, sp.cy - sp.h / 2, sp.w, sp.h)) gaps.push(`${where}: ${pl} spot ${JSON.stringify(sp)}`); }
+    }
+  }
+  chk(!gaps.length && !!SP && Object.keys(KD.COUNTRY_FLAG).length === scenes.length, `every outside place (${OUTSIDE.join(", ")}) is drawn, with its spot inside the scene, in all ${scenes.length} kinds, steps and styles`, gaps.join("; ") || (SP ? "COUNTRY_FLAG does not list every scene" : "quarters/spots.js does not load in node"));
+}
 /* What moves: the drawings' looping rules (kit.mjs MOTION_RULES), not
    the one-time plays (the lamp lighting, a page turning, a shine). */
 const LOOPS = new Set();
@@ -365,13 +400,12 @@ if (!B || !built) {
     for (const sc of scenes) for (const [r, places] of rounds(OUT_THINGS).entries()) for (const fc of r === 0 ? flagCases : flagCases.slice(0, 1)) {
       await state(p, { ...sc, own: [...Object.values(places), ...(fc.own || [])], places, outfit: fc.outfit });
       const m = await measure(p, "outside", PROTECT_OUT);
-      /* a place this kind does not draw at this step has no spot */
-      judge(m, places, `${sc.where}${fc.outfit ? ", with a flag" : ""}`, { drawn: (pl) => m.spots.some((x) => x.place === pl) });
+      /* every place has its spot at every kind and step (release 261) */
+      for (const pl of OUTSIDE) if (!m.spots.some((x) => x.place === pl)) note(`the ${pl} place: no spot`, sc.where);
+      judge(m, places, `${sc.where}${fc.outfit ? ", with a flag" : ""}`);
       if (FLAG) {
         const cf = m.fixed.find((f) => f.key === "fixed:country-flag");
-        const hasPole = m.spots.some((x) => x.place === "flag");
-        if (fc.outfit && hasPole && (!cf || !cf.painted)) note("the country flag: not drawn with a flag worn", sc.where);
-        if (!hasPole && cf) note("the country flag: drawn where the kind has no place for its pole", sc.where);
+        if (fc.outfit && (!cf || !cf.painted)) note("the country flag: not drawn with a flag worn", sc.where);
         if (!fc.outfit && cf) note("the country flag: drawn with no flag worn", sc.where);
         if (cf) { const [x, y, w, h] = cf.box; if (x < 0 || y < 0 || x + w > m.vb[0] || y + h > m.vb[1]) note("the country flag: runs out of the scene", `${sc.where} ${JSON.stringify(cf.box)}`); }
       }
