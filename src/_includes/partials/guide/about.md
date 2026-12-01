@@ -26,3 +26,5 @@ Everyone who types should be able to use this site. It is not all the way there 
 - Settings has high-contrast light and dark themes, and fonts made for easy reading, such as Atkinson Hyperlegible and Lexend.
 - [Spoken words](/settings/#spoken-words), in Settings under Accessibility, has your browser read the text aloud as you type, in a voice on your device. With it on, a screen reader is told only when a test starts and ends, so two voices never talk at once.
 - The typing test is built so a screen reader can follow it, and the site's own checks of it pass. Testing with real screen readers is still to come; if you use one and something gets in your way, say so through the [contact page](/contact/).
+
+The [accessibility page](/accessibility/) says what the site aims at, how I check it, and where it still falls short.

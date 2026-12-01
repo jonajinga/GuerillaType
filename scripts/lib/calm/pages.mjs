@@ -284,6 +284,9 @@ export const PAGES = [
      entry does not fail calm and a looser layout still does. */
   { slug: "guide", url: "/guide/", builds: BOTH, grows: true },
   { slug: "privacy", url: "/privacy/", builds: BOTH },
+  /* The accessibility statement (release 279): its ceilings are made
+     by the first CALM_WRITE=1 run in each build. */
+  { slug: "accessibility", url: "/accessibility/", builds: BOTH },
   { slug: "terms", url: "/terms/", builds: BOTH },
   { slug: "license", url: "/license/", builds: BOTH },
   { slug: "contact", url: "/contact/", builds: BOTH },

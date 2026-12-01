@@ -7,6 +7,9 @@
 
   {{ row.group("screen-reader") }}
     {{ row.select("pref-readAloud") }}
+    {#- The accessibility statement (release 279), as Privacy links
+        the privacy page from its first group. -#}
+    {{ row.opens("accessibility-page-link", { label: "The accessibility page", href: "/accessibility/" }) }}
   {{ row.endgroup("screen-reader") }}
 
   {#- Spoken words (a11y/speech.js; the owner's request of 9 November

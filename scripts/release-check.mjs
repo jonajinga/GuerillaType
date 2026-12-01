@@ -327,7 +327,10 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
   "stats-additions",
   /* Drills from your own mistakes (release 260): Stats' two offers and
      the results card's, in both builds. */
-  "confusions"];
+  "confusions",
+  /* The accessibility statement (release 279): every sentence true in
+     both builds, and the footer that links it differs by build. */
+  "a11y-statement"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

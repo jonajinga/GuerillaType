@@ -1140,8 +1140,9 @@ chk(WIDTHS.filter((x) => x.how === "panels").every((w) => Object.entries(firstBy
    phone menu's More rows (the owner: "Get rid of guide on the
    footer", "I'm good with it just there"). */
 /* The Assembly first (the owner, 22 November 2026: "positioned so
-   people actually use it"); it is a row of You's too. */
-const FOOTER = [["The Assembly", "/board/"], ["The Wire", "/changelog/"], ["Dead Drop", "/contact/"], ["Privacy", "/privacy/"], ...(site.accounts.enabled ? [["Strength in Numbers", "/totals/"]] : []), ["Terrain", "/sitemap/"]];
+   people actually use it"); it is a row of You's too. Accessibility,
+   the accessibility statement, after Privacy (release 279). */
+const FOOTER = [["The Assembly", "/board/"], ["The Wire", "/changelog/"], ["Dead Drop", "/contact/"], ["Privacy", "/privacy/"], ["Accessibility", "/accessibility/"], ...(site.accounts.enabled ? [["Strength in Numbers", "/totals/"]] : []), ["Terrain", "/sitemap/"]];
 const footShown = nav.footer.filter((i) => !i.menuOnly);
 /* The footer is a directory since the Apple way (plans/apple-sitewide.md,
    phase 8): five groups, the last of them The site, which is the
@@ -1156,7 +1157,7 @@ chk(dir.every((g) => g.id === "site" || g.items.every((i) => panelItems.some((x)
   "G. every link of the footer's directory but The site's is a link the menus hold", "");
 chk(JSON.stringify(footShown.map((i) => [i.label, i.href])) === JSON.stringify(FOOTER)
   && nav.footer.some((i) => i.menuOnly && i.href === "/guide/"),
-  `G. the footer is The Assembly, The Wire, Dead Drop, Privacy${site.accounts.enabled ? ", Strength in Numbers" : ""} and Terrain (N.3; the owner's names of 22 November 2026), and the Field Manual in the phone menu only`, nav.footer.map((i) => i.label).join(", "));
+  `G. the footer is The Assembly, The Wire, Dead Drop, Privacy, Accessibility${site.accounts.enabled ? ", Strength in Numbers" : ""} and Terrain (N.3; the owner's names of 22 November 2026; Accessibility since release 279), and the Field Manual in the phone menu only`, nav.footer.map((i) => i.label).join(", "));
 /* Terms and License, off the footer since N.3: on the site map and in
    a line at the foot of the privacy page, both one footer click away. */
 {

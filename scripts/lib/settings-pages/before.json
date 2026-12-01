@@ -1,5 +1,5 @@
 {
- "what": "The ids each group of Settings held inside its pane on the one-page Settings of 21 November 2026, before each group became a page of its own (release 128). check-settings-pages holds each group page to its list. shell: the ids outside the groups, which the hub and the group pages replace. Release 221 added pref-focusBlur to While you type; release 222 took the notes that left their rows for the page's i box (their ids, such as pace-cursor-note and privacy-kept, are gone; privacy-kept has an alias in scripts/lib/anchors/settings-ids.json). Release 227 took Your picture on a new best (pref-cardMascot) from After a run: the card says the words alone.",
+ "what": "The ids each group of Settings held inside its pane on the one-page Settings of 21 November 2026, before each group became a page of its own (release 128). check-settings-pages holds each group page to its list. shell: the ids outside the groups, which the hub and the group pages replace. Release 221 added pref-focusBlur to While you type; release 222 took the notes that left their rows for the page's i box (their ids, such as pace-cursor-note and privacy-kept, are gone; privacy-kept has an alias in scripts/lib/anchors/settings-ids.json). Release 227 took Your picture on a new best (pref-cardMascot) from After a run: the card says the words alone. Release 279 added The accessibility page (accessibility-page-link) to Accessibility's Screen reader group.",
  "off": {
   "profile-and-data": [
    "profile-and-data",
@@ -718,6 +718,7 @@
    "accessibility-title",
    "screen-reader",
    "pref-readAloud",
+   "accessibility-page-link",
    "spoken-words",
    "pref-speech",
    "pref-speechVoice",
@@ -1506,6 +1507,7 @@
    "accessibility-title",
    "screen-reader",
    "pref-readAloud",
+   "accessibility-page-link",
    "spoken-words",
    "pref-speech",
    "pref-speechVoice",

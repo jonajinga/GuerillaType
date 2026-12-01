@@ -113,6 +113,8 @@ const PAGES = [
   { title: "Test modifiers", url: "/settings/#modifiers", section: "You", keywords: "modifiers backward random capitals punctuation numbers made-up words letter held back mixed languages polyglot fade hidden one word mirrored upside down read ahead memory layout cycling layoutfluid" },
   { title: "About this site", url: "/guide/#about", section: "More", keywords: "about why this exists free open public domain" },
   { title: "Privacy", url: "/privacy/", section: "More" },
+  /* The accessibility statement (release 279), in the footer too. */
+  { title: "Accessibility", url: "/accessibility/", section: "More", keywords: "accessibility statement a11y wcag screen reader keyboard only reduced motion contrast report a barrier" },
   /* Off the footer since release 76 (N.3), so their old description
      words live here now. */
   { title: "Terms", url: "/terms/", section: "More", keywords: "terms of use plain-english" },

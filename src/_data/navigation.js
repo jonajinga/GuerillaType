@@ -748,6 +748,11 @@ const footer = [
   { label: "The Wire", href: "/changelog/", keywords: "the wire what's new whats new changelog changes updates recent release notes news feed rss" },
   { label: "Dead Drop", href: "/contact/", keywords: "dead drop contact email feedback bug feature hello report support" },
   { label: "Privacy", href: "/privacy/", keywords: "privacy policy data privacy-first analytics no cookies" },
+  /* The accessibility statement (release 279, plans/accessibility.md,
+     phase 6): what the site aims at, how it is checked, where it falls
+     short, and how to report a problem. Beside Privacy, the other page
+     that says what the site does for the person reading it. */
+  { label: "Accessibility", href: "/accessibility/", keywords: "accessibility statement a11y wcag screen reader keyboard only reduced motion contrast report a barrier" },
   /* Site totals (release 19), in the footer since 22 November 2026 (the
      owner): what everyone typed together, with accounts only. */
   ...(ACCOUNTS ? [{ label: "Strength in Numbers", href: "/totals/", keywords: "strength in numbers site totals everyone community runs characters typed languages layouts" }] : []),

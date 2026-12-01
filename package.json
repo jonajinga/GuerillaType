@@ -66,6 +66,7 @@
     "stats-history": "node scripts/check-stats-history.mjs",
     "stats-numbers": "node scripts/check-stats-numbers.mjs",
     "stats-a11y": "node scripts/check-stats-a11y.mjs",
+    "a11y-statement": "node scripts/check-a11y-statement.mjs",
     "periodic": "node scripts/check-periodic.mjs",
     "site-totals": "node scripts/check-site-totals.mjs",
     "stats-now": "node scripts/check-stats-now.mjs",
