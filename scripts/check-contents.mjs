@@ -661,10 +661,13 @@ try {
       chk(r.view === "summary" && r.shown.join() === "summary" && r.current.join() === "#summary", "/stats/ opens on the summary, and nothing else is shown", JSON.stringify(r));
       chk(r.nav && r.sticky, "on a wide screen the reports are a sidebar that stays in view");
       const rows = await p.evaluate(() => [...document.querySelectorAll("#stats-nav a.glist__row")].map((a) => a.getAttribute("href") + "=" + (a.querySelector(".glist__value") || { textContent: "" }).textContent.trim()));
-      /* People like you is a fourteenth report in the build with accounts. */
+      /* People like you is a fourteenth report in the build with accounts,
+         which also adds a link out to the progress page (/you/...), no
+         report of this page. */
       const reports = await p.evaluate(() => document.querySelectorAll("[data-stats-view]").length);
       const want = await p.evaluate(() => (document.getElementById("people-like-you") ? 15 : 14));
-      chk(rows.length === want && reports === want && rows.slice(1).filter((x) => /=.+/.test(x)).length >= 1, "the thirteen reports (Endurance since release 33, Training since release 40, By work since 23 November 2026) are listed after the summary, with a figure where there is one", rows.join(" | "));
+      const own = rows.filter((x) => x.startsWith("#"));
+      chk(own.length === want && reports === want && own.slice(1).filter((x) => /=.+/.test(x)).length >= 1, "the thirteen reports (Endurance since release 33, Training since release 40, By work since 23 November 2026) are listed after the summary, with a figure where there is one", rows.join(" | "));
       await p.click('#stats-nav a[href="#progress"]');
       await p.waitForTimeout(300);
       r = await state(p);
