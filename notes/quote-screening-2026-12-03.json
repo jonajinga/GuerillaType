@@ -1,0 +1,672 @@
+[
+ {
+  "id": "p-hudson-the-earthquakes-that-shake-the-andea",
+  "verdict": "insult",
+  "category": "nation",
+  "reason": "It likens a whole people to thorns, rats and vipers, says their natures are vicious in human shape, and says they surpass all others in crimes.",
+  "author": "W. H. Hudson",
+  "source": "The Purple Land",
+  "new_on_branch": false,
+  "text": "The earthquakes that shake the Andean cities to their foundations they have never known and can never know. The expected change and tempest is a political one. The plot is ripe, the daggers sharpened, the contingent of assassins hired, the throne of human skulls, styled in their ghastly facetiousness a Presidential Chair, is about to be assaulted. It is long, weeks or even months, perhaps, since the last wave, crested with bloody froth, rolled its desolating flood over the country; it is high time, therefore, for all men to prepare themselves for the shock of the succeeding wave. And we consider it right to root up thorns and thistles, to drain malarious marshes, to extirpate rats and vipers; but it would be immoral, I suppose, to stamp out these people because their vicious natures are disguised in human shape; this people that in crimes have surpassed all others, ancient or modern, until because of them the name of a whole continent has grown to be a byword of scorn and reproach throughout the earth, and to stink in the nostrils of all men!"
+ },
+ {
+  "id": "q-trollope-as-a-general-rule-it-is-highly-desirable",
+  "verdict": "insult",
+  "category": "sex",
+  "reason": "Says a woman who storms \"always makes herself ugly, and usually ridiculous also,\" a demeaning generalization about women.",
+  "author": "Anthony Trollope",
+  "source": "Barchester Towers",
+  "new_on_branch": true,
+  "text": "As a general rule, it is highly desirable that ladies should keep their temper: a woman when she storms always makes herself ugly, and usually ridiculous also."
+ },
+ {
+  "id": "p-darwin-primogeniture-with-entailed-estates",
+  "verdict": "borderline",
+  "category": "disability",
+  "reason": "Calls eldest sons \"weak in body or mind\" and \"worthless\", with eugenic-style reasoning.",
+  "author": "Charles Darwin",
+  "source": "The Descent of Man",
+  "new_on_branch": false,
+  "text": "Primogeniture with entailed estates is a more direct evil, though it may formerly have been a great advantage by the creation of a dominant class, and any government is better than none. Most eldest sons, though they may be weak in body or mind, marry, whilst the younger sons, however superior in these respects, do not so generally marry. Nor can worthless eldest sons with entailed estates squander their wealth. But here, as elsewhere, the relations of civilised life are so complex that some compensatory checks intervene. The men who are rich through primogeniture are able to select generation after generation the more beautiful and charming women; and these must generally be healthy in body and active in mind."
+ },
+ {
+  "id": "q-dickens-who-would-not-rather-see-a-poor-idiot-ha",
+  "verdict": "borderline",
+  "category": "disability",
+  "reason": "Uses \"poor idiot\" for a person with an intellectual disability, pitying and dated.",
+  "author": "Charles Dickens",
+  "source": "Barnaby Rudge",
+  "new_on_branch": true,
+  "text": "Who would not rather see a poor idiot happy in the sunlight, than a wise man pining in a darkened jail!"
+ },
+ {
+  "id": "q-eliot-ugly-and-deformed-people-have-great-need",
+  "verdict": "borderline",
+  "category": "disability",
+  "reason": "Refers to \"ugly and deformed people\" as uncomfortable without unusual virtues.",
+  "author": "George Eliot",
+  "source": "The Mill on the Floss",
+  "new_on_branch": true,
+  "text": "Ugly and deformed people have great need of unusual virtues, because they are likely to be extremely uncomfortable without them; but the theory that unusual virtues spring by a direct consequence out of personal disadvantages, as animals get thicker wool in severe climates, is perhaps a little overstrained."
+ },
+ {
+  "id": "q-thoreau-the-church-is-a-sort-of-hospital-for-men",
+  "verdict": "borderline",
+  "category": "disability",
+  "reason": "Calls churchgoers \"religious cripples,\" using a disability term as an insult.",
+  "author": "Henry David Thoreau",
+  "source": "A Week on the Concord and Merrimack Rivers",
+  "new_on_branch": true,
+  "text": "The church is a sort of hospital for men’s souls, and as full of quackery as the hospital for their bodies. Those who are taken into it live like pensioners in their Retreat or Sailor’s Sung Harbor, where you may see a row of religious cripples sitting outside in sunny weather."
+ },
+ {
+  "id": "q-jefferies-nothing-like-saving-money-and-besides-yo",
+  "verdict": "borderline",
+  "category": "disability",
+  "reason": "It lumps 'maimed men' and 'disagreeable women' with the ragged as people to ignore, though the tone is satirical of complacency.",
+  "author": "Richard Jefferies",
+  "source": "Amaryllis at the Fair",
+  "new_on_branch": true,
+  "text": "Nothing like saving money. And, besides, you walk about with a clear conscience. No matter how many maimed men, or disagreeable women, or ragged boys you see, you can stroll on comfortably and never think about them; your charity is organized."
+ },
+ {
+  "id": "q-pope-should-such-a-man-too-fond-to-rule-alone",
+  "verdict": "borderline",
+  "category": "nation",
+  "reason": "\"Bear, like the Turk, no brother near the throne\" invokes a stereotype of Turks as fratricidal rulers.",
+  "author": "Alexander Pope",
+  "source": "Epistle to Dr",
+  "new_on_branch": false,
+  "text": "Should such a man, too fond to rule alone,\nBear, like the Turk, no brother near the throne."
+ },
+ {
+  "id": "q-gibbon-a-warlike-nation-like-the-germans-withou",
+  "verdict": "borderline",
+  "category": "nation",
+  "reason": "Calls the Germans a 'savage state' without cities, letters or arts, a sweeping generalization about a people.",
+  "author": "Edward Gibbon",
+  "source": "The History of the Decline and Fall of the Roman Empire",
+  "new_on_branch": false,
+  "text": "A warlike nation like the Germans, without either cities, letters, arts, or money, found some compensation for this savage state in the enjoyment of liberty. Their poverty secured their freedom, since our desires and our possessions are the strongest fetters of despotism."
+ },
+ {
+  "id": "q-gibbon-the-most-civilized-nations-of-modern-eur",
+  "verdict": "borderline",
+  "category": "nation",
+  "reason": "Calls the ancient Germans 'barbarians' with 'rude institutions', a sweeping generalization about a people.",
+  "author": "Edward Gibbon",
+  "source": "The History of the Decline and Fall of the Roman Empire",
+  "new_on_branch": false,
+  "text": "The most civilized nations of modern Europe issued from the woods of Germany, and in the rude institutions of those barbarians we may still distinguish the original principles of our present laws and manners."
+ },
+ {
+  "id": "q-wells-the-anglo-saxon-genius-for-parliamentary",
+  "verdict": "borderline",
+  "category": "nation",
+  "reason": "It makes a sweeping claim about Anglo-Saxon character, though it is mostly ironic.",
+  "author": "H. G. Wells",
+  "source": "The Invisible Man",
+  "new_on_branch": false,
+  "text": "The Anglo-Saxon genius for parliamentary government asserted itself; there was a great deal of talk and no decisive action."
+ },
+ {
+  "id": "q-saki-i-love-americans-but-not-when-they-try-t",
+  "verdict": "borderline",
+  "category": "nation",
+  "reason": "Jokes that Americans cannot speak French or English, mocking a nationality as a group.",
+  "author": "Saki",
+  "source": "Adrian",
+  "new_on_branch": true,
+  "text": "I love Americans, but not when they try to talk French. What a blessing it is that they never try to talk English."
+ },
+ {
+  "id": "p-mackenzie-salmon-is-so-abundant-in-this-river",
+  "verdict": "borderline",
+  "category": "race",
+  "reason": "It calls the indigenous people 'so superstitious' in a sweeping, condescending way, though the tone is mild.",
+  "author": "Alexander Mackenzie",
+  "source": "Journals",
+  "new_on_branch": false,
+  "text": "Salmon is so abundant in this river, that these people have a constant and plentiful supply of that excellent fish. To take them with more facility, they had, with great labour, formed an embankment or weir across the river, for the purpose of placing their fishing machines, which they disposed both above and below it. I expressed my wish to visit this extraordinary work, but these people are so superstitious, that they would not allow me a nearer examination than I could obtain by viewing it from the bank. The river is about fifty yards in breadth, and by observing a man fish with a dipping net, I judged it to be about ten feet deep at the foot of the fall. The weir is a work of great labour, and contrived with considerable ingenuity."
+ },
+ {
+  "id": "q-cooper-since-the-idea-of-order-and-subordinatio",
+  "verdict": "borderline",
+  "category": "race",
+  "reason": "Calls early Germanic peoples \"barbarian brawn and brutality\" and gendered the civilizing role as the mother heart.",
+  "author": "Anna Julia Cooper",
+  "source": "A Voice from the South",
+  "new_on_branch": true,
+  "text": "Since the idea of order and subordination succumbed to barbarian brawn and brutality in the fifth century, the civilized world has been like a child brought up by his father. It has needed the great mother heart to teach it to be pitiful, to love mercy, to succor the weak and care for the lowly."
+ },
+ {
+  "id": "p-kingsley-did-not-learned-men-too-hold-till-wi",
+  "verdict": "borderline",
+  "category": "race",
+  "reason": "It uses 'a savage's fancy' as a stand-in for primitive ignorance, a condescending stereotype of non-Western peoples.",
+  "author": "Charles Kingsley",
+  "source": "The Water-Babies",
+  "new_on_branch": false,
+  "text": "Did not learned men, too, hold, till within the last twenty-five years, that a flying dragon was an impossible monster? And do we not now know that there are hundreds of them found fossil up and down the world? People call them Pterodactyles: but that is only because they are ashamed to call them flying dragons, after denying so long that flying dragons could exist. The truth is, that folks’ fancy that such and such things cannot be, simply because they have not seen them, is worth no more than a savage’s fancy that there cannot be such a thing as a locomotive, because he never saw one running wild in the forest. Wise men know that their business is to examine what is, and not to settle what is not."
+ },
+ {
+  "id": "q-keats-stop-and-consider-life-is-but-a-day-a-fr",
+  "verdict": "borderline",
+  "category": "race",
+  "reason": "'A poor Indian's sleep' casually uses a stereotyped image of a native person as a symbol of fragility.",
+  "author": "John Keats",
+  "source": "Sleep and Poetry",
+  "new_on_branch": true,
+  "text": "Stop and consider! life is but a day;\nA fragile dewdrop on its perilous way\nFrom a tree’s summit; a poor Indian’s sleep\nWhile his boat hastens to the monstrous steep\nOf Montmorenci. Why so sad a moan?"
+ },
+ {
+  "id": "q-swift-so-geographers-in-afric-maps-with-savage",
+  "verdict": "borderline",
+  "category": "race",
+  "reason": "\"Savage pictures\" and \"unhabitable downs\" for Africa's maps imply Africa is savage and empty of towns, though the target is partly mapmakers.",
+  "author": "Jonathan Swift",
+  "source": "Poetry, a Rhapsody",
+  "new_on_branch": false,
+  "text": "So geographers, in Afric maps,\nWith savage pictures fill their gaps,\nAnd o’er unhabitable downs\nPlace elephants for want of towns."
+ },
+ {
+  "id": "q-shakespeare-it-seems-she-hangs-upon-the-cheek-of-nig",
+  "verdict": "borderline",
+  "category": "race",
+  "reason": "\"A rich jewel in an Ethiope's ear\" uses a dark-skinned person as a contrast to beauty, an exoticizing racial image.",
+  "author": "William Shakespeare",
+  "source": "Romeo and Juliet",
+  "new_on_branch": false,
+  "text": "It seems she hangs upon the cheek of night\nLike a rich jewel in an Ethiope’s ear;\nBeauty too rich for use, for earth too dear!"
+ },
+ {
+  "id": "q-gibbon-the-theologian-may-indulge-the-pleasing",
+  "verdict": "borderline",
+  "category": "religion",
+  "reason": "Describes believers as 'a weak and degenerate race of beings', which could read as demeaning, though it is aimed at humanity broadly.",
+  "author": "Edward Gibbon",
+  "source": "The History of the Decline and Fall of the Roman Empire",
+  "new_on_branch": false,
+  "text": "The theologian may indulge the pleasing task of describing Religion as she descended from Heaven, arrayed in her native purity. A more melancholy duty is imposed on the historian.\nHe must discover the inevitable mixture of error and corruption which she contracted in a long residence upon earth, among a weak and degenerate race of beings."
+ },
+ {
+  "id": "q-gibbon-christians-in-the-course-of-their-intest",
+  "verdict": "borderline",
+  "category": "religion",
+  "reason": "Uses 'infidels' for non-Christians, a loaded term, though it is mostly a neutral historical contrast.",
+  "author": "Edward Gibbon",
+  "source": "The History of the Decline and Fall of the Roman Empire",
+  "new_on_branch": false,
+  "text": "Christians, in the course of their intestine dissensions, have inflicted far greater severities on each other than they had experienced from the zeal of infidels."
+ },
+ {
+  "id": "q-lovecraft-it-is-only-the-inferior-thinker-who-hast",
+  "verdict": "borderline",
+  "category": "religion",
+  "reason": "Calls those who explain things by supernaturalism 'inferior thinkers', which belittles religious believers.",
+  "author": "H. P. Lovecraft",
+  "source": "The Temple",
+  "new_on_branch": false,
+  "text": "It is only the inferior thinker who hastens to explain the singular and the complex by the primitive shortcut of supernaturalism."
+ },
+ {
+  "id": "q-whitman-what-behaved-well-in-the-past-or-behaves",
+  "verdict": "borderline",
+  "category": "religion",
+  "reason": "It uses 'infidel' as a term of contempt, placing it alongside 'mean man' as something wondrous in its badness.",
+  "author": "Walt Whitman",
+  "source": "Leaves of Grass",
+  "new_on_branch": true,
+  "text": "What behaved well in the past or behaves well to-day is not such a wonder,\nThe wonder is always and always how there can be a mean man or an infidel."
+ },
+ {
+  "id": "q-christie-men-will-not-be-nice-to-you-if-you-are-n",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "Sweeping generalization that all men and all women treat others badly based on looks.",
+  "author": "Agatha Christie",
+  "source": "The Man in the Brown Suit",
+  "new_on_branch": true,
+  "text": "Men will not be nice to you if you are not good-looking, and women will not be nice to you if you are."
+ },
+ {
+  "id": "q-trollope-women-sympathise-most-effectually-with-m",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "Generalizes about how men and women console each other, though the tone is mild and mostly observational.",
+  "author": "Anthony Trollope",
+  "source": "Phineas Finn",
+  "new_on_branch": true,
+  "text": "Women sympathise most effectually with men, as men do with women. But it is, perhaps, a little odd that a man when he wants consolation because his heart has been broken, always likes to receive it from a pretty woman."
+ },
+ {
+  "id": "q-trollope-there-are-men-by-whom-a-woman-if-she-hav",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "Suggests a woman with \"wit, beauty, and no conscience\" cannot be resisted, a stereotype about women's allure and scruples.",
+  "author": "Anthony Trollope",
+  "source": "The Eustace Diamonds",
+  "new_on_branch": true,
+  "text": "There are men by whom a woman, if she have wit, beauty, and no conscience, cannot be withstood."
+ },
+ {
+  "id": "q-trollope-why-is-it-that-when-men-and-women-congre",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "Implies women are always the loud, chattering voices in any gathering, a stereotype of talkativeness.",
+  "author": "Anthony Trollope",
+  "source": "Phineas Redux",
+  "new_on_branch": true,
+  "text": "Why is it that when men and women congregate, though the men may beat the women in numbers by ten to one, and though they certainly speak the louder, the concrete sound that meets the ears of any outside listener is always a sound of women’s voices?"
+ },
+ {
+  "id": "q-trollope-such-sorrow-a-woman-feeds-but-a-man-star",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "Sweeping claim that women feed sorrow while men starve it because of the \"kind\" of heart they have.",
+  "author": "Anthony Trollope",
+  "source": "The Vicar of Bullhampton",
+  "new_on_branch": true,
+  "text": "Such sorrow a woman feeds;—but a man starves it. Many will say that a woman feeds it, because she cannot but feed it; and that a man starves it, because his heart is of the starving kind."
+ },
+ {
+  "id": "q-trollope-to-be-in-love-as-an-absolute-well-marked",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "Asserts in earnest that women fall in love more readily than men, a broad generalization.",
+  "author": "Anthony Trollope",
+  "source": "The Eustace Diamonds",
+  "new_on_branch": true,
+  "text": "To be in love, as an absolute, well-marked, acknowledged fact, is the condition of a woman more frequently and more readily than of a man. Such is not the common theory on the matter, as it is the man’s business to speak, and the woman’s business to be reticent."
+ },
+ {
+  "id": "q-trollope-there-are-many-men-and-some-women-who-pa",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "Generalizes that men who never love still make \"good average husbands,\" implying gendered assumptions about marriage.",
+  "author": "Anthony Trollope",
+  "source": "The Eustace Diamonds",
+  "new_on_branch": true,
+  "text": "There are many men, and some women, who pass their lives without knowing what it is to be or to have been in love. They not improbably marry—the men do, at least—and make good average husbands."
+ },
+ {
+  "id": "q-doyle-womans-heart-and-mind-are-insoluble-puzz",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "Says woman's heart and mind are insoluble puzzles and that women rankle over small offences more than murder.",
+  "author": "Arthur Conan Doyle",
+  "source": "The Casebook of Sherlock Holmes",
+  "new_on_branch": true,
+  "text": "Woman’s heart and mind are insoluble puzzles to the male. Murder might be condoned or explained, and yet some smaller offence might rankle."
+ },
+ {
+  "id": "q-quillercouch-men-are-fools-that-wish-to-die-ist-not-f",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "It says 'Men are fools', which is a sweeping generalization, but it is a song line about wishing to die and is not truly aimed at men as a group.",
+  "author": "Arthur Quiller-Couch",
+  "source": "The Splendid Spur",
+  "new_on_branch": true,
+  "text": "Men are fools that wish to die!\nIs’t not fine to laugh and sing\nWhen the bells of death do ring?"
+ },
+ {
+  "id": "q-orczy-is-not-a-woman-who-loves-be-it-husband-o",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "It calls a loving woman 'the most truly selfish, the most cruelly callous creature in the world,' a sweeping claim about women.",
+  "author": "Baroness Orczy",
+  "source": "The Elusive Pimpernel",
+  "new_on_branch": true,
+  "text": "Is not a woman who loves—be it husband or child—the most truly selfish, the most cruelly callous creature in the world, there, where the safety and the well-being of the loved one is in direct conflict with the safety and well-being of others."
+ },
+ {
+  "id": "q-gilman-the-labor-of-women-in-the-house-certainl",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "'But so are horses' compares women's labor to that of animals, though it is meant ironically to critique women's economic position.",
+  "author": "Charlotte Perkins Gilman",
+  "source": "Women and Economics",
+  "new_on_branch": false,
+  "text": "The labor of women in the house, certainly, enables men to produce more wealth than they otherwise could; and in this way women are economic factors in society. But so are horses."
+ },
+ {
+  "id": "p-lawrence-miss-frost-wept-in-anguish-and-saw-n",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "It calls women 'exigeant and never-to-be-satisfied' and a riddle to be solved and then strangled, a sweeping generalization about women.",
+  "author": "D. H. Lawrence",
+  "source": "The Lost Girl",
+  "new_on_branch": false,
+  "text": "Miss Frost wept in anguish, and saw nothing but another woman betrayed to sorrow and a slow death. Sorrow and a slow death, because a man had married her. Miss Frost wept also for herself, for her own sorrow and slow death. Sorrow and slow death, because a man had not married her. Wretched man, what is he to do with these exigeant and never-to-be-satisfied women? Our mothers pined because our fathers drank and were rakes. Our wives pine because we are virtuous but inadequate. Who is this sphinx, this woman? Where is the Oedipus that will solve her riddle of happiness, and then strangle her?—only to marry his own mother!"
+ },
+ {
+  "id": "q-saltus-for-when-has-reason-governed-the-world-i",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "Claims men are led only by the heartstrings and that women alone can lead them, a sweeping generalization about women and men.",
+  "author": "Edgar Saltus",
+  "source": "The Monster",
+  "new_on_branch": true,
+  "text": "For when has reason governed the world? It is only by the heartstrings that men can be led and women alone can lead them."
+ },
+ {
+  "id": "q-ferber-womens-work-houseworks-the-hardest-work",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "It says housework is women's work that men won't do, a sweeping gender generalization.",
+  "author": "Edna Ferber",
+  "source": "So Big",
+  "new_on_branch": true,
+  "text": "Women’s work! Housework’s the hardest work in the world. That’s why men won’t do it."
+ },
+ {
+  "id": "p-hume-the-young-man-smiled-and-frowned-and",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "It calls the 'freakish feminine nature' perplexing and says no man can know what woman is.",
+  "author": "Fergus Hume",
+  "source": "The Green Mummy",
+  "new_on_branch": false,
+  "text": "The young man smiled and frowned and sighed and laughed in the space of thirty seconds—something of a feat in the way of emotional gymnastics. The freakish feminine nature perplexed him as it had perplexed Adam, and he could not understand this rapid change from poetry to prose. How could it be otherwise, when he was but five-and-twenty, and engaged for the first time? Threescore years and ten is all too short a time to learn what woman really is, and every student leaves this world with the conviction that of the thousand sides which the female of man presents to the male of woman, not one reveals the being he desires to know. There is always a deep below a deep; a veil behind a veil, a sphere within a sphere."
+ },
+ {
+  "id": "p-white-at-the-same-time-i-looked-forward-to",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "The narrator treats a woman as an experiment and speaks of 'womanly nature' in a condescending way.",
+  "author": "Fred M. White",
+  "source": "The Midnight Guest",
+  "new_on_branch": false,
+  "text": "At the same time, I looked forward to the explanation, because I knew that it would open up to me a fresh phase of womanly nature. And I confess that it did with a vengeance. Carlotta turned pale. She stood there looking as if she were filled with the greatest physical agony, her eyes filled with tears which did not fall. I don’t know how many days it is since she spoke to me last, but certainly it must be upwards of a fortnight. This is not exactly what I expected. It is only when a woman talks that one can judge of how the experiment is progressing. Tomorrow, all being well, I am going to adopt a new scheme which I hope will have the desired effect."
+ },
+ {
+  "id": "q-fuller-of-course-there-is-no-more-reason-for-as",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "It assumes every woman will make a good mother or housekeeper, though it mainly argues men are not all good lovers.",
+  "author": "Henry Blake Fuller",
+  "source": "Bertram Cope’s Year",
+  "new_on_branch": true,
+  "text": "Of course, there is no more reason for assuming that every man will make a good lover than that every woman will make a good mother or a good housekeeper."
+ },
+ {
+  "id": "q-thoreau-to-a-philosopher-all-news-as-it-is-calle",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "Says news readers and editors are \"old women over their tea,\" using women as a stand-in for gossipy triviality.",
+  "author": "Henry David Thoreau",
+  "source": "Walden",
+  "new_on_branch": true,
+  "text": "To a philosopher all news, as it is called, is gossip, and they who edit and read it are old women over their tea."
+ },
+ {
+  "id": "q-merriman-there-is-a-time-that-comes-as-surely-as",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "It says every beautiful woman will realize her beauty is 'trivial' and 'useless,' a generalization about women.",
+  "author": "Henry Seton Merriman",
+  "source": "With Edged Tools",
+  "new_on_branch": true,
+  "text": "There is a time that comes as surely as death will come in the life of every beautiful woman—a time wherein she suddenly realises how trivial a thing her beauty is—how limited, how useless, how ineffectual!"
+ },
+ {
+  "id": "p-barrie-you-see-the-woman-had-no-proper-spir",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "The narrator despises a woman for having 'no proper spirit', which can be read as a sexist judgment.",
+  "author": "J. M. Barrie",
+  "source": "Peter and Wendy",
+  "new_on_branch": false,
+  "text": "You see, the woman had no proper spirit. I had meant to say extraordinarily nice things about her; but I despise her, and not one of them will I say now. She does not really need to be told to have things ready, for they are ready. All the beds are aired, and she never leaves the house, and observe, the window is open. For all the use we are to her, we might go back to the ship. However, as we are here we may as well stay and look on. That is all we are, lookers-on. Nobody really wants us."
+ },
+ {
+  "id": "p-stephens-a-man-and-a-woman-may-become-quite-i",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "Generalizes that women together keep \"armed and calculating neutrality,\" a sweeping claim about women.",
+  "author": "James Stephens",
+  "source": "Mary, Mary",
+  "new_on_branch": false,
+  "text": "A man and a woman may become quite intimate in a quarter of an hour. Almost certainly they will endeavour to explain themselves to each other before many minutes have elapsed; but a man and a man will not do this, and even less so will a woman and a woman, for these are the parallel lines which never meet. The acquaintanceship of the latter, in particular, often begins and ends in an armed and calculating neutrality. They preserve their distances and each other’s sufferance by the exercise of a grave social tact which never deserts them, and which more than anything else has contributed to build the ceremonials which are nearly one half of our civilisation."
+ },
+ {
+  "id": "q-austen-a-woman-especially-if-she-have-the-misfo",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "The line says a woman who knows anything should hide it, which can be read as earnest sexism, though it may be ironic.",
+  "author": "Jane Austen",
+  "source": "Northanger Abbey",
+  "new_on_branch": false,
+  "text": "A woman especially, if she have the misfortune of knowing anything, should conceal it as well as she can."
+ },
+ {
+  "id": "p-fauset-power-greatness-authority-these-were",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "It says power and greatness are fitting for men while women get sweeter gifts, though this reads as a character's view.",
+  "author": "Jessie Redmon Fauset",
+  "source": "Plum Bun",
+  "new_on_branch": false,
+  "text": "Power, greatness, authority, these were fitting and proper for men; but there were sweeter, more beautiful gifts for women, and power of a certain kind too. Such a power she would like to exert in this glittering new world, so full of mysteries and promise. If she could afford it she would have a salon, a drawing-room where men and women, not necessarily great, but real, alive, free, and untrammelled in manner and thought, should come and pour themselves out to her sympathy and magnetism."
+ },
+ {
+  "id": "q-gay-sure-men-were-born-to-lie-and-women-to-b",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "It claims men were born to lie and women to believe them, a sweeping stereotype of both sexes.",
+  "author": "John Gay",
+  "source": "The Beggar’s Opera",
+  "new_on_branch": true,
+  "text": "Sure men were born to lie, and women to believe them!"
+ },
+ {
+  "id": "q-wollstonecraft-to-be-a-good-mother-a-woman-must-have-se",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "It calls meek wives 'foolish mothers' and says few women possess independence of mind, a generalization even though it is critical of how women are taught.",
+  "author": "Mary Wollstonecraft",
+  "source": "A Vindication of the Rights of Woman",
+  "new_on_branch": true,
+  "text": "To be a good mother—a woman must have sense, and that independence of mind which few women possess who are taught to depend entirely on their husbands. Meek wives are, in general, foolish mothers; wanting their children to love them best, and take their part, in secret, against the father, who is held up as a scarecrow."
+ },
+ {
+  "id": "q-beerbohm-of-all-the-objects-of-hatred-a-woman-onc",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "It claims a once-loved woman is the most hateful of all objects of hatred.",
+  "author": "Max Beerbohm",
+  "source": "Zuleika Dobson",
+  "new_on_branch": false,
+  "text": "Of all the objects of hatred, a woman once loved is the most hateful."
+ },
+ {
+  "id": "p-henry-if-anyone-will-take-the-trouble-to-m",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "It mocks middle-aged women as pained by light and hiding under big hats, a sexist and ageist joke.",
+  "author": "O. Henry",
+  "source": "Correcting a Great Injustice",
+  "new_on_branch": false,
+  "text": "If anyone will take the trouble to make a test of the statement, its truth will be unquestionably proven. Engage a woman of middle age in conversation beneath a well-lighted chandelier, and in a few moments she will grow uneasy, and very soon the pain inflicted by the light will cause her to move away from under its source. On young and healthy girls the rays of light have no perceptible effect. So, when we see a lady at a theater wearing a tall and cumbersome hat, we should reflect that she is more than thirty-five years old, and is simply protecting herself from an affliction that advancing years have brought upon her. Whenever we observe one wearing small and unobtrusive headgear we know that she is still young and charming, and can yet sit beneath the rays of penetrating light without inconvenience."
+ },
+ {
+  "id": "q-wilde-a-man-can-be-happy-with-any-woman-as-lon",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "It is a sweeping, cynical generalization about men and women in love, though said wittily.",
+  "author": "Oscar Wilde",
+  "source": "The Picture of Dorian Gray",
+  "new_on_branch": true,
+  "text": "A man can be happy with any woman, as long as he does not love her."
+ },
+ {
+  "id": "q-wilde-always-that-is-a-dreadful-word-it-makes",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "It generalizes that women spoil every romance by trying to make it last forever.",
+  "author": "Oscar Wilde",
+  "source": "The Picture of Dorian Gray",
+  "new_on_branch": true,
+  "text": "Always! That is a dreadful word. It makes me shudder when I hear it. Women are so fond of using it. They spoil every romance by trying to make it last forever. It is a meaningless word, too. The only difference between a caprice and a lifelong passion is that the caprice lasts a little longer."
+ },
+ {
+  "id": "q-wilde-between-men-and-women-there-is-no-friend",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "Declares in earnest-sounding absolute terms that friendship between men and women is impossible, a sweeping generalization about the sexes, though it is epigrammatic wit.",
+  "author": "Oscar Wilde",
+  "source": "Lady Windermere’s Fan",
+  "new_on_branch": false,
+  "text": "Between men and women there is no friendship possible. There is passion, enmity, worship, love, but no friendship."
+ },
+ {
+  "id": "q-wilde-men-marry-because-they-are-tired-women-b",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "Sweeping generalization that women marry out of curiosity and men out of tiredness, though it is clearly witty and applies to both sexes.",
+  "author": "Oscar Wilde",
+  "source": "A Woman of No Importance",
+  "new_on_branch": false,
+  "text": "Men marry because they are tired; women because they are curious. Both are disappointed."
+ },
+ {
+  "id": "q-wilde-all-women-become-like-their-mothers-that",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "Sweeping generalization that all women become like their mothers and that this is their tragedy, though it is a quip aimed at both sexes.",
+  "author": "Oscar Wilde",
+  "source": "The Importance of Being Earnest",
+  "new_on_branch": false,
+  "text": "All women become like their mothers. That is their tragedy. No man does. That’s his."
+ },
+ {
+  "id": "q-dunbar-there-are-two-acids-in-the-tea-which-cul",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "Suggests cultured women are more acidic or spiteful than ordinary people.",
+  "author": "Paul Laurence Dunbar",
+  "source": "The Uncalled",
+  "new_on_branch": true,
+  "text": "There are two acids in the tea which cultured women take. There is only one in the beverage brewed by commonplace people. But that is enough."
+ },
+ {
+  "id": "q-service-from-loves-close-kiss-to-hells-abyss-is",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "The line \"this all women know\" casts women as universally knowing love leads to woe, a sweeping generalization.",
+  "author": "Robert W. Service",
+  "source": "Songs of a Sourdough",
+  "new_on_branch": true,
+  "text": "From love’s close kiss to hell’s abyss is one sheer flight, I trow;\nAnd wedding-ring and bridal bell are will-o’-wisps of woe;\nAnd ’tis not wise to love too well, and this all women know."
+ },
+ {
+  "id": "q-warner-women-have-such-vivid-imaginations-and-l",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "It makes a sweeping generalization that women have vivid imaginations and dull lives.",
+  "author": "Sylvia Townsend Warner",
+  "source": "Lolly Willowes",
+  "new_on_branch": true,
+  "text": "Women have such vivid imaginations, and lead such dull lives."
+ },
+ {
+  "id": "q-hardy-but-sometimes-a-womans-love-of-being-lov",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "It generalizes that a woman's love of being loved overrides her conscience and leads her to string men along.",
+  "author": "Thomas Hardy",
+  "source": "Jude the Obscure",
+  "new_on_branch": true,
+  "text": "But sometimes a woman’s love of being loved gets the better of her conscience, and though she is agonized at the thought of treating a man cruelly, she encourages him to love her while she doesn’t love him at all. Then, when she sees him suffering, her remorse sets in, and she does what she can to repair the wrong."
+ },
+ {
+  "id": "q-sinclair-there-are-in-truth-many-kinds-of-women-w",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "Implies women are cunning schemers with \"arts\" no man can master, a mild stereotype.",
+  "author": "Upton Sinclair",
+  "source": "King Coal",
+  "new_on_branch": true,
+  "text": "There are, in truth, many kinds of women, with many arts, and no man has time to learn them all."
+ },
+ {
+  "id": "q-scott-o-woman-in-our-hours-of-ease-uncertain-c",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "Calls woman \"uncertain, coy, and hard to please\" and \"variable\" in a sweeping generalization, even though it ends in praise.",
+  "author": "Walter Scott",
+  "source": "Marmion",
+  "new_on_branch": false,
+  "text": "O woman! in our hours of ease,\nUncertain, coy, and hard to please,\nAnd variable as the shade\nBy the light quivering aspen made;\nWhen pain and anguish wring the brow,\nA ministering angel thou!"
+ },
+ {
+  "id": "p-irving-man-is-the-creature-of-interest-and",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "It sweepingly claims men live for ambition while a woman's whole life is only affection.",
+  "author": "Washington Irving",
+  "source": "The Sketchbook of Geoffrey Crayon, Gent.",
+  "new_on_branch": false,
+  "text": "Man is the creature of interest and ambition. His nature leads him forth into the struggle and bustle of the world. Love is but the embellishment of his early life, or a song piped in the intervals of the acts. He seeks for fame, for fortune for space in the world’s thought, and dominion over his fellow-men. But a woman’s whole life is a history of the affections. The heart is her world; it is there her ambition strives for empire—it is there her avarice seeks for hidden treasures. She sends forth her sympathies on adventure; she embarks her whole soul in the traffic of affection; and if shipwrecked, her case is hopeless—for it is a bankruptcy of the heart."
+ },
+ {
+  "id": "q-collins-nature-always-abhorring-monotony-institu",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "Claims even the gentlest women have hidden reserves of temper, a generalization about women.",
+  "author": "Wilkie Collins",
+  "source": "The Haunted Hotel",
+  "new_on_branch": true,
+  "text": "Nature, always abhorring monotony, institutes reserves of temper as elements in the composition of the gentlest women living."
+ },
+ {
+  "id": "q-collins-women-children-and-dogs-proverbially-kno",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "Lumps women with children and dogs as knowing things by instinct.",
+  "author": "Wilkie Collins",
+  "source": "The Law and the Lady",
+  "new_on_branch": true,
+  "text": "Women, children, and dogs proverbially know by instinct who the people are who really like them."
+ },
+ {
+  "id": "p-faulkner-nine-day-or-ninety-day-or-nine-hundr",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "The narrator generalizes that women preserve only useful things and that no man could be so utilitarian.",
+  "author": "William Faulkner",
+  "source": "Soldiers’ Pay",
+  "new_on_branch": false,
+  "text": "Nine day or ninety day or nine hundred day sensations have a happy faculty for passing away into the oblivion whence pass sooner or later all of man’s inventions. Keeps from getting the world all cluttered up. You say right off that this is God’s work. But it must be a woman: no man could be so utilitarian. But then, women preserve only those things which can or might be used again. So this theory is also exploded."
+ },
+ {
+  "id": "q-shakespeare-that-man-that-hath-a-tongue-i-say-is-no",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "Treats women as prizes to be won by talk, a sexist generalization said in earnest by a character.",
+  "author": "William Shakespeare",
+  "source": "The Two Gentlemen of Verona",
+  "new_on_branch": false,
+  "text": "That man that hath a tongue, I say, is no man,\nIf with his tongue he cannot win a woman."
+ },
+ {
+  "id": "q-shakespeare-her-voice-was-ever-soft-gentle-and-low-a",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "\"An excellent thing in woman\" prescribes a soft, low voice as what women should be.",
+  "author": "William Shakespeare",
+  "source": "King Lear",
+  "new_on_branch": false,
+  "text": "Her voice was ever soft,\nGentle, and low, an excellent thing in woman."
+ },
+ {
+  "id": "q-churchill-every-woman-is-secretly-flattered-by-the",
+  "verdict": "borderline",
+  "category": "sex",
+  "reason": "\"Every woman is secretly flattered by the jealousy\" is an earnest sweeping generalization about women.",
+  "author": "Winston Churchill",
+  "source": "Savrola",
+  "new_on_branch": true,
+  "text": "Every woman is secretly flattered by the jealousy of the man she loves, even if he be her husband."
+ }
+]
