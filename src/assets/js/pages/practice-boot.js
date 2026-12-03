@@ -5927,14 +5927,16 @@ function renderResults(r) {
   /* The words alone (the owner, November 30, 2026: no picture beside
      them), in capitals by CSS (results-card.css), so a screen reader
      reads words, not letters. */
-  /* With it (release 256), what it beat: "up 2.4 on 68", the gain to the
-     place the leaderboards show and the old best as the card rounds a
-     speed. A test that could set a best and did not says the best and
+  /* With it (release 256), what it beat: "2.47 wpm faster than your old
+     best, 68.00 wpm", the gain to the place the leaderboards show and the
+     old best as the card rounds a speed. Its own phrase in the line, with
+     no comma before it (release 285): the line is a flex row with a gap,
+     so a leading comma stood alone after the gap. A test that could set a best and did not says the best and
      your usual instead, in the same place: "Your best here: 72. Usual:
      64." (bestUsualLine). */
   const gain = meta.newBest && !r.failed && !r._notSaved ? bestGainText(r, meta) : "";
   const prBadge = meta.newBest
-    ? `<span class="results__pr results__pr--lifetime">New personal best</span>${gain ? `<span class="results__gain" id="tt-best-gain">, ${htmlEscape(gain)}</span>` : ""}`
+    ? `<span class="results__pr results__pr--lifetime">New personal best</span>${gain ? `<span class="results__gain" id="tt-best-gain">${htmlEscape(gain)}</span>` : ""}`
     : (() => { const u = r.failed || r._notSaved ? "" : bestUsualLine(r, meta); return u ? `<span class="results__usual" id="tt-best-usual">${htmlEscape(u)}</span>` : ""; })();
   /* A test that set no best says why, and what would set one
      (engine/test-rules.js). Practice keeps its own words. A run that
@@ -6989,7 +6991,7 @@ function practiceTextFrom(list) {
 }
 
 /* The line in a personal best's place (release 256): what a new best beat,
-   "up 2.47 on 68.00", in the person's unit. The gain is the run's exact
+   "2.47 wpm faster than your old best, 68.00 wpm", in the person's unit. The gain is the run's exact
    speed less the old best, the tenth the record keeps, rounded once as
    every speed is (release 257). Empty for a first best. */
 function bestGainText(r, meta) {
@@ -6997,7 +6999,7 @@ function bestGainText(r, meta) {
   if (!(prev > 0)) return "";
   const up = exactWpm(r) - prev;
   if (!(up > 0)) return "";
-  return `up ${spv(up)} on ${spv(prev)}`;
+  return `${sp(up)} faster than your old best, ${sp(prev)}`;
 }
 /* A test that could set a best and did not: "Your best here: 72.
    Usual: 64." The best is the setup's; usual is the median speed of
