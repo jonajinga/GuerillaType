@@ -8,13 +8,13 @@ pagination:
 permalink: "{% if pagination.pageNumber == 0 %}/quotes/{% else %}/quotes/page/{{ pagination.pageNumber + 1 }}/{% endif %}"
 eleventyComputed:
   title: "{% if pagination.pageNumber == 0 %}Quotes{% else %}Quotes, page {{ pagination.pageNumber + 1 }}{% endif %}"
-description: "Thousands of quotes from books, poems, plays and speeches published before 1931. Search them, read one or type it, and keep collections of your favorites."
+description: "Thousands of quotes from books, poems, plays and speeches, all in the public domain. Search them, read one or type it, and keep collections of your favorites."
 ogImage: "/og/quotes.png"
 ogImageAlt: "Quotes on GuerillaType: lines from books, poems, plays and speeches to type"
 ---
 {% import "partials/list-controls.njk" as lc %}
 {% import "partials/apple.njk" as apple %}
-{{ apple.title("Quotes", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (quotes.length | num) + " quotes from books, poems, plays and speeches published before 1931.", info: { label: "About the quotes", guide: "quotes-idioms-parables-and-poems", tip: true } }) }}
+{{ apple.title("Quotes", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (quotes.length | num) + " quotes from books, poems, plays and speeches, all in the public domain.", info: { label: "About the quotes", guide: "quotes-idioms-parables-and-poems", tip: true } }) }}
 
 {# The quotes (notes/quotes.md; the owner's decisions of 8 November
    2026, and plans/quiet.md, section 7, answer 4). No quote has a page of
