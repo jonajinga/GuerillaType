@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 286: The quotes, described truly (2026-12-03)
+
+The Quotes page's description and the first line of its information window said every quote was "published before 1931". Of the 4,887 quotes, 255 are later, nearly all from speeches by United States officials in office, which the guide already names as public domain. Both now say "all in the public domain" (src/quotes.njk). The songs, rhymes, self-talk lines and tongue twisters, which do all stop before 1931, keep their words.
+
 ## Release 261: Every place, at every step (2026-12-01)
 
 The owner accepted on December 1, 2026 the two gaps release 240 left: the Airship and the Submarine had no ground for the Country flag's pole, so the place was not offered there, and some kinds had no door, roof or yard at some steps, whose sheets said so.
