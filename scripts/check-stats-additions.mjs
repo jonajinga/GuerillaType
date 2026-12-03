@@ -27,7 +27,7 @@
      H. Key hesitation: six bands of press time, counted per key and
         added on save; the median and "hesitates 1 in N" read from them,
         with a floor.
-     I. The card's line in a best's place: "up 2.4 on 68" from the exact
+     I. The card's line in a best's place: "2.40 wpm faster than your old best, 68.00 wpm" from the exact
         speeds, and the words of the guide match.
    Browser (BASE_URL; GT_ACCOUNTS=1 for the build with accounts):
      J. The results card: a first best, a run under it ("Your best here"),
@@ -315,10 +315,10 @@ console.log("\n## I. The card's line, and the guide");
   /* As practice-boot.js bestGainText works it out. */
   /* Release 257: the run's exact speed less the old best, rounded once, as every speed. */
   const gain = (exact, prev, unit) => speedValue(exact - prev, unit);
-  chk(gain(70.43, 68, "wpm") === "2.43" && speedValue(68, "wpm") === "68.00", "up 2.43 on 68.00: the gain from the run's exact speed, the old best to two places");
+  chk(gain(70.43, 68, "wpm") === "2.43" && speedValue(68, "wpm") === "68.00", "2.43 wpm faster than your old best, 68.00 wpm: the gain from the run's exact speed, the old best to two places");
   chk(gain(70.43, 68, "cpm") === "12.15", "in cpm, from the run's exact speed against the best's tenth", gain(70.43, 68, "cpm"));
   const src = readFileSync(resolve(ROOT, "src/assets/js/pages/practice-boot.js"), "utf8");
-  chk(/const up = exactWpm\(r\) - prev;/.test(src) && /`up \$\{spv\(up\)\} on \$\{spv\(prev\)\}`/.test(src) && /Your best here: \$\{spv\(prev\)\}\./.test(src) && /\$\{best\} Usual: \$\{spv\(usual\)\}\./.test(src), "the card writes it so, and the best and usual line");
+  chk(/const up = exactWpm\(r\) - prev;/.test(src) && /`\$\{sp\(up\)\} faster than your old best, \$\{sp\(prev\)\}`/.test(src) && !/id="tt-best-gain">, /.test(src) && /Your best here: \$\{spv\(prev\)\}\./.test(src) && /\$\{best\} Usual: \$\{spv\(usual\)\}\./.test(src), "the card writes it so, and the best and usual line");
   const guide = readFileSync(resolve(ROOT, "src/_includes/partials/guide/stats.md"), "utf8");
   for (const words of ["Slowest letter pairs", "holding steady", "Mistakes fixed", "Speed, second half", "Typed instead", "hesitates", "**Slow** shows"]) chk(guide.includes(words), `the guide says "${words}"`);
 }
@@ -373,8 +373,8 @@ if (!B) {
   /* Release 257: the run's exact speed less the old best's, rounded once to two places. */
   const two2 = (x) => (Math.round(Math.round(x * 100 * 1e6) / 1e6) / 100).toFixed(2);
   /* Both exact, as the best keeps the run's characters (release 257). */
-  const want = `, up ${two2(recs[0].exact - recs[2].exact)} on ${two2(recs[2].exact)}`;
-  chk(three.pr === "New personal best" && three.gain === want, "a new best says what it beat: up the gain on the old best", `${JSON.stringify(three)} want ${want}`);
+  const want = `${two2(recs[0].exact - recs[2].exact)} wpm faster than your old best, ${two2(recs[2].exact)} wpm`;
+  chk(three.pr === "New personal best" && three.gain === want, "a new best says what it beat, with no comma standing alone: the gain and the old best", `${JSON.stringify(three)} want ${want}`);
   const four = await typeRun(130);
   chk(/^Your best here: \d+\.\d\d\. Usual: \d+\.\d\d\.$/.test(four.usual), "with three runs of the setup before it, Usual too", JSON.stringify(four));
 
