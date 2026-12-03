@@ -18,5 +18,7 @@ eleventyComputed:
   # `| safe` for the reason given in library-detail.njk.
   title: "{{ book.title | safe }} ({{ book.year }}) by {{ book.author | safe }}"
   description: "Type {{ book.title | safe }}, given by {{ book.author | safe }} in {{ book.year }}, a page at a time. The text is in the public domain, and your place in it is kept."
+  metaTitle: "{{ book | metaTitle('speech', speeches) | safe }}"
+  metaDescription: "{{ book | metaDescription('speech', speeches) | safe }}"
 ---
 {% include "partials/book-reader.njk" %}

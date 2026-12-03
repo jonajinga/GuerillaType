@@ -15,6 +15,8 @@ eleventyComputed:
   # `| safe` for the reason given in library-detail.njk.
   title: "{{ book.title | safe }} by {{ book.author | safe }}"
   description: "Type {{ book.title | safe }}, a short story by {{ book.author | safe }}, a page at a time. The text is in the public domain, and your place in it is kept."
+  metaTitle: "{{ book | metaTitle('story', books) | safe }}"
+  metaDescription: "{{ book | metaDescription('story', books) | safe }}"
   # One card for every story (release 218): the stories card.
   ogImage: "/og/stories.png"
   ogImageAlt: "Short stories to type on GuerillaType"
