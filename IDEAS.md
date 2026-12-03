@@ -45,3 +45,7 @@ Every idea must respect the owner's decisions: free, with no payments of any kin
 - The site's interface in other languages.
 - Worker-rendered profile pages instead of a client-rendered shell.
 - Replacing Umami with first-party analytics.
+
+## Giveaways
+
+- **A monthly giveaway of game keys** (owner, December 3, 2026, saved for later). Entries are earned by typing, never bought: for example one entry for each day the daily goal is met that month. The winner is drawn at random by a method anyone can check (the draw's seed published before the month closes), shown by codename only, with a switch to stay off the list. The key reaches the winner privately on the site, in the Field Post, revealed only to them, with a date to claim it by before it is drawn again. Needs official rules (who may enter, age, where it is void), keys that work in every region, and games suited to every age who may win. The storefront and the games are named only in data the owner adds from the desk, never in the repository, as partner keyboards are.
