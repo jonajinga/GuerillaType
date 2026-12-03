@@ -320,7 +320,7 @@ mounted.add(card);
       row.className = "glist__row glist__row--offer";
       const lab = document.createElement("span");
       lab.className = "glist__label";
-      lab.textContent = `This device has a profile named Default with ${runsWord(o.runs)}. Join them into ${o.intoName}?`;
+      lab.textContent = `This device has a profile named Default with ${runsWord(o.runs)}. Join them into ${o.intoName === "Default" ? "your account's profile named Default" : o.intoName}?`;
       const sub = document.createElement("span");
       sub.className = "glist__sub";
       sub.setAttribute("role", "status");
