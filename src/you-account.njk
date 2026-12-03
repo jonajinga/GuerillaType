@@ -133,6 +133,14 @@
       </div>
     </div>
 
+    {#- A Default with work in it, signing in on a new device (release
+        284): one plain question per profile, drawn by pages/account-panel.js
+        from the sync engine's offers. -#}
+    <section class="glist__group" id="sync-offers-group" aria-labelledby="sync-offers-h" hidden>
+      <h2 class="glist__title" id="sync-offers-h">Join your work</h2>
+      <ul class="glist__rows" id="sync-offers"></ul>
+    </section>
+
     {#- Profiles in your account (release 41c, 41c.1): one switch per
         profile on this device, drawn by pages/account-panel.js. Each
         joins the account at sign-in; off keeps it on this device only. -#}

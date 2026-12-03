@@ -35,6 +35,19 @@
      discarded when the account has profiles to offer. Empty is checked
      against everything a person could have done, not just sessions.
 
+   - A DEFAULT WITH WORK IN IT IS OFFERED A JOIN, NOT UPLOADED AS A
+     SECOND PROFILE. The Default of a new device is not empty if the
+     person typed one run in it before signing in, and it would then
+     join the account beside the profile they already have, with their
+     work split in two. When such a profile (never in this account,
+     never declined, still named "Default" and never renamed) meets an
+     account that has another profile, the plan is "offer-join": ask
+     whether to fold it into the profile used last. Nothing is uploaded
+     or removed until the person answers; the profile stays as it is.
+     "Keep both" is recorded on the profile (sync.joinDeclined) and it
+     then joins the account as it always did. A renamed one is the
+     person's own profile and is never asked about.
+
    - THE SAME ID IS THE SAME PROFILE. Ids are UUIDs minted once. A local
      profile whose id is in the account is that profile, however it got
      here (a restored backup, a second sign-in), and it syncs. */
@@ -118,6 +131,27 @@ const inThisAccount = (p, userId) => {
   return s.mode === "account" && s.account === userId;
 };
 
+/* Could this profile be offered a join? Still the Default a browser
+   makes (never renamed), never in this account, and not already
+   answered with "Keep both". The caller has checked it is not empty. */
+function isJoinable(p) {
+  const s = obj(p.sync);
+  return p.name === "Default" && !p.nameAt && !s.joinDeclined && !s.joinedAt;
+}
+
+/* The account's profile with the latest activity, other than `p`: for a
+   profile not here, the latest time any device listed for it; for one
+   already here, lastActivity(). "" when the account has none. */
+function latestAccountProfile(p, locals, remoteById, adoptable, userId) {
+  const cands = [];
+  for (const r of adoptable) cands.push({ id: r.id, at: arr(r.devices).reduce((t, d) => (d && str(d.updatedAt) > t ? str(d.updatedAt) : t), "") });
+  for (const q of arr(locals)) {
+    if (q && q !== p && q.id && inThisAccount(q, userId) && remoteById.has(q.id)) cands.push({ id: q.id, at: lastActivity(q) });
+  }
+  cands.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : a.id < b.id ? -1 : 1));
+  return cands.length ? cands[0].id : "";
+}
+
 /* Has another device changed since this device last folded it in? */
 function othersChanged(local, remote, deviceId) {
   const seen = obj(obj(local.sync).seen);
@@ -137,6 +171,7 @@ function othersChanged(local, remote, deviceId) {
      { action: "keep-local",    id }                  the person said to keep it on this device
      { action: "leave",         id, deletedAt }       kept on another device only: the copy here stays, here only
      { action: "discard-empty", id }                  an untouched Default giving way
+     { action: "offer-join",    id, into }            a Default with work in it, asked about: join it into profile `into`
      { action: "drop-deleted",  id, deletedAt }       deleted elsewhere, nothing newer here
      { action: "other-account", id }                  bound to another account: left alone
 */
@@ -222,6 +257,12 @@ export function planSync(locals, manifest, ctx) {
       // first profile, so the next device has something to adopt.
       else steps.push({ action: "upload", id: p.id, ...(tomb ? { resurrect: true } : {}) });
       continue;
+    }
+
+    /* A Default with work in it, on an account that has profiles: ask. */
+    if (!tomb && isJoinable(p)) {
+      const into = latestAccountProfile(p, locals, remoteById, adoptable, userId);
+      if (into) { steps.push({ action: "offer-join", id: p.id, into }); continue; }
     }
 
     /* Work that has never been in this account joins it (41c.1). */

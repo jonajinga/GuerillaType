@@ -322,9 +322,37 @@ try {
     const kept = all(laptop).some((p) => p.gameStats && p.gameStats.byMode && p.gameStats.byMode.snake && p.gameStats.byMode.snake.highScore === 120);
     chk(kept, "the Snake high score is still on the laptop");
     const snake = all(laptop).find((p) => p.gameStats && p.gameStats.byMode && p.gameStats.byMode.snake);
-    chk(!!snake && snake.sync && snake.sync.account === "gamer" && [...acct("gamer").blobs.values()].some((b) => b.profileId === snake.id), "and it joins the account instead of being thrown away", JSON.stringify(snake && snake.sync));
+    chk(!!snake && !snake.sync && ![...acct("gamer").blobs.values()].some((b) => b.profileId === snake.id), "it is asked about, not uploaded, and stays as it is", JSON.stringify(snake && snake.sync));
     chk(all(laptop).length === 2, "beside the account's profile, which arrives too", all(laptop).length);
+    chk(engine.getSyncState().offers.length === 1 && engine.getSyncState().offers[0].id === snake.id, "the card has one offer for it", JSON.stringify(engine.getSyncState().offers));
     chk(!/could not/i.test(st.message), "and the card's sentence says what happened", st.message);
+    await engine.keepBoth(snake.id);
+    const after = all(laptop).find((p) => p.id === snake.id);
+    chk(!!after && after.sync && after.sync.account === "gamer" && [...acct("gamer").blobs.values()].some((b) => b.profileId === snake.id), "Keep both puts it in the account as a profile of its own", JSON.stringify(after && after.sync));
+    chk(engine.getSyncState().offers.length === 0, "and it is not asked about again");
+  }
+
+  console.log("\nD2. A Default with a run in it, joined into the account's profile");
+  {
+    const phone = browser("phone-d2"), laptop = browser("laptop-d2");
+    typeRun(phone);
+    await signIn(phone, "joiner");
+    use(phone); engine.startSync({ id: "joiner" }); await engine.decide(all(phone)[0].id, "account");
+    const target = all(phone)[0];
+    const phoneRuns = target.lifetime.sessions;
+    typeRun(laptop);
+    const defId = all(laptop)[0].id;
+    await signIn(laptop, "joiner");
+    const offer = engine.getSyncState().offers[0];
+    chk(!!offer && offer.id === defId && offer.into === target.id && offer.runs >= 1, "the offer names the profile in the account", JSON.stringify(offer));
+    const r = await engine.joinOffer(defId, target.id);
+    chk(r && r.ok, "Join answers ok", JSON.stringify(r));
+    chk(all(laptop).length === 1 && all(laptop)[0].id === target.id, "the Default is gone and the account's profile is the only one");
+    chk(profiles.getActiveId() === target.id, "and it is the open profile");
+    chk(all(laptop)[0].lifetime.sessions === phoneRuns + 1, "with the runs of both", all(laptop)[0].lifetime.sessions);
+    chk(engine.getSyncState().offers.length === 0, "and no question left");
+    await sync(phone);
+    chk(all(phone)[0].lifetime.sessions === phoneRuns + 1, "the phone shows them once, after its next sync", all(phone)[0].lifetime.sessions);
   }
 
   /* ============================================================ E */

@@ -65,8 +65,8 @@ test("a second device does not end up with two profiles: its untouched Default g
   ]);
 });
 
-test("a second device that HAS been used keeps its work and puts it in the account; the account's profile still arrives", () => {
-  const p = used();
+test("a second device that HAS been used and is not a Default keeps its work and puts it in the account; the account's profile still arrives", () => {
+  const p = used({ name: "Laptop", nameAt: "2026-05-01T00:00:00.000Z" });
   const theirs = remote(uuid(), [[PHONE, "2026-05-02T00:00:00.000Z"]]);
   const plan = planSync([p], { profiles: [theirs], deleted: [] }, ctx());
   assert.deepEqual(actions(plan), ["upload", "adopt"]);
@@ -90,6 +90,57 @@ test("an untouched Default gives way when the account's profiles are already her
   const d = untouched();
   const plan = planSync([mineHere, d], { profiles: [remote(mineHere.id, [[DEV, "t0"], [PHONE, "t1"]])], deleted: [] }, ctx());
   assert.deepEqual(stepFor(plan, d.id), { action: "discard-empty", id: d.id });
+});
+
+/* ---------------- a Default with work in it is asked about (release 284) ---------------- */
+
+test("a Default with work, on an account that has a profile: offered a join into the profile used last, nothing uploaded", () => {
+  const p = used();
+  const old = remote(uuid(), [[PHONE, "2026-05-01T00:00:00.000Z"]], "Old");
+  const last = remote(uuid(), [[PHONE, "2026-05-09T00:00:00.000Z"], [TABLET, "2026-05-03T00:00:00.000Z"]], "Last");
+  const plan = planSync([p], { profiles: [old, last], deleted: [] }, ctx());
+  assert.deepEqual(stepFor(plan, p.id), { action: "offer-join", id: p.id, into: last.id });
+  assert.equal(actions(plan).includes("upload"), false);
+  // The profile it would join into is still brought here.
+  assert.deepEqual(actions(plan).sort(), ["adopt", "adopt", "offer-join"]);
+});
+
+test("the profile used last is judged by what is here for one already here, and by the account for one not", () => {
+  const here = mine(used({ sessions: [{ id: "h", at: "2026-06-01T00:00:00.000Z" }], name: "Here", nameAt: "2026-01-01T00:00:00.000Z" }), { [PHONE]: "t1" });
+  const away = remote(uuid(), [[PHONE, "2026-07-01T00:00:00.000Z"]], "Away");
+  const d = used();
+  const m = { profiles: [remote(here.id, [[DEV, "t0"], [PHONE, "t1"]], "Here"), away], deleted: [] };
+  assert.equal(stepFor(planSync([d, here], m, ctx()), d.id).into, away.id);
+  // With only the one already here, it is the one.
+  const only = { profiles: [remote(here.id, [[DEV, "t0"], [PHONE, "t1"]], "Here")], deleted: [] };
+  assert.deepEqual(stepFor(planSync([d, here], only, ctx()), d.id), { action: "offer-join", id: d.id, into: here.id });
+});
+
+test("a renamed Default is the person's own profile: it joins the account, with no question", () => {
+  const p = used({ nameAt: "2026-05-01T00:00:00.000Z" });
+  const plan = planSync([p], { profiles: [remote(uuid(), [[PHONE, "t1"]])], deleted: [] }, ctx());
+  assert.deepEqual(stepFor(plan, p.id), { action: "upload", id: p.id });
+});
+
+test("\"Keep both\" is remembered: the Default joins the account and is never asked about again", () => {
+  const p = { ...used(), sync: { joinDeclined: true } };
+  const plan = planSync([p], { profiles: [remote(uuid(), [[PHONE, "t1"]])], deleted: [] }, ctx());
+  assert.deepEqual(stepFor(plan, p.id), { action: "upload", id: p.id });
+});
+
+test("an untouched Default still gives way, and an empty account still takes a used Default as its first profile", () => {
+  const e = untouched();
+  assert.equal(stepFor(planSync([e], { profiles: [remote(uuid(), [[PHONE, "t1"]])], deleted: [] }, ctx()), e.id).action, "discard-empty");
+  const p = used();
+  assert.deepEqual(planSync([p], { profiles: [], deleted: [] }, ctx()), [{ action: "upload", id: p.id }]);
+});
+
+test("another account's profile is never offered a join, and is not counted as this account's profile", () => {
+  const theirs = { ...used(), sync: { mode: "account", account: OTHER_USER, base: {}, seen: {} } };
+  const d = used();
+  const plan = planSync([theirs, d], { profiles: [], deleted: [] }, ctx());
+  assert.deepEqual(stepFor(plan, theirs.id), { action: "other-account", id: theirs.id });
+  assert.deepEqual(stepFor(plan, d.id), { action: "upload", id: d.id });
 });
 
 /* ---------------- "empty" is a promise about what may be thrown away ---------------- */
@@ -281,7 +332,7 @@ test("lastActivity finds the latest thing that happened, wherever it is recorded
 
 test("every profile gets exactly one step, and each gets the right one", () => {
   const a = mine(used(), { [PHONE]: "t1" });          // ordinary
-  const b = used({ name: "Work" });                    // never in the account
+  const b = used({ name: "Work", nameAt: "2026-05-01T00:00:00.000Z" });   // never in the account
   const c = { ...used(), sync: { mode: "local" } };    // kept local
   const d = mine(used());                              // deleted elsewhere
   const e = remote(uuid(), [[PHONE, "t3"]], "Phone only");
