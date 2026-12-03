@@ -8,6 +8,7 @@ pagination:
 permalink: "{% if pagination.pageNumber == 0 %}/library/{% else %}/library/page/{{ pagination.pageNumber + 1 }}/{% endif %}"
 eleventyComputed:
   title: "{% if pagination.pageNumber == 0 %}Library{% else %}Library, page {{ pagination.pageNumber + 1 }}{% endif %}"
+  metaDescription: "{% if pagination.pageNumber > 0 %}Page {{ pagination.pageNumber + 1 }} of the library: public-domain books, most in the proofread editions of Standard Ebooks, ready to type a page at a time.{% endif %}"
 description: "Public-domain books, most in the proofread editions of Standard Ebooks, ready to type a page at a time. Your place in each book is kept."
 ---
 {% import "partials/list-controls.njk" as lc %}

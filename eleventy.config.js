@@ -38,6 +38,7 @@ import { fillContents } from "./lib/contents-list.js";
 import { guideSection, fillPage as fillGuideSheets, fillOpenings, sheet as guideSheet } from "./scripts/lib/guide-sheets.mjs";
 import { soundLabel } from "./lib/rhyme-list.js";
 import { buildAuthorIndex } from "./lib/authors.js";
+import { pageMeta } from "./lib/page-meta.js";
 import { writeDictionaryAz } from "./lib/dictionary-az.js";
 import { authorLinksHtml, workLinkHtml, sourceHref as linkHref } from "./src/assets/js/util/work-links.js";
 const themesCss = themesData.themesCss;
@@ -802,6 +803,10 @@ export default function (eleventyConfig) {
   /* The page bundles (see PAGE_BUNDLES above): written once the build
      is done, beside global.css, and named by base.njk through pageCss. */
   eleventyConfig.addFilter("pageCss", (url) => pageCssFor(url));
+  // Search and tab titles and descriptions for pages made from a template
+  // (lib/page-meta.js); the page's heading still reads from `title`.
+  eleventyConfig.addFilter("metaTitle", (item, kind, all) => pageMeta(kind, item, all).title);
+  eleventyConfig.addFilter("metaDescription", (item, kind, all) => pageMeta(kind, item, all).description);
   /* The announcements a page carries (release 108; partials/announcement.njk):
      those that end on or after the day of the build and start within the
      next 45 days, only the build's own (an accounts line only with

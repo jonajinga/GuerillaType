@@ -197,6 +197,7 @@
     "auto-advance": "node scripts/check-auto-advance.mjs",
     "og-default": "node scripts/gen-og-default.mjs",
     "og-meta": "node scripts/check-og-meta.mjs",
+    "page-meta": "node scripts/check-page-meta.mjs",
     "scroll-jolt": "node scripts/check-scroll-jolt.mjs",
     "og-images-gen": "node scripts/gen-og-images.mjs",
     "og-bundle": "node scripts/build-og-browser-bundle.mjs",
