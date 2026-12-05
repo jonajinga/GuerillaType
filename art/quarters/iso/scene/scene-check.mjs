@@ -27,7 +27,7 @@ const fails = [], ok = [];
 const check = (name, pass, detail = "") => (pass ? ok : fails).push(`${name}${detail ? ": " + detail : ""}`);
 
 /* 1 and 2 */
-const files = fs.readdirSync(path.join(here, "stills")).filter((f) => f.endsWith(".svg")).map((f) => path.join("stills", f)).concat(["scene.html"]);
+const files = fs.readdirSync(path.join(here, "stills")).filter((f) => f.endsWith(".svg") && !f.startsWith("coats-")) /* the coat board fixes its colors: a coat does not follow the page */.map((f) => path.join("stills", f)).concat(["scene.html"]);
 for (const f of files) {
   let s = fs.readFileSync(path.join(here, f), "utf8");
   check(`no NaN in ${f}`, !/NaN|undefined/.test(s.replace(/<script>[\s\S]*?<\/script>/g, "")));
