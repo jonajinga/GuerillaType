@@ -23,6 +23,28 @@ All five recommendations accepted:
 4. **Ribbons from achievements.** The top tier of each achievement family awards a ribbon. A person chooses up to six to wear on their profile, under their rank. This is the theme plan's "medals" (plans/guerrilla-theme.md, Order, item G).
 5. **The keycap system leads the design page**, with a refined military set beside it for comparison.
 
+## The owner's answers on the first board (December 5, 2026)
+
+- **The keycap system, mixed with the military set:** Direction A's keycap patches (ranks 1 to 6), commander badges and Legend, with Direction B's brass bars in the three shields (ranks 7 to 9), which read better at 16 px than small keys.
+- **Shaded brass is allowed:** a lighter and a darker tone of the rank brass, under the art standard's three-tone rule.
+- **Ribbons keep the material colors** (olive, canvas, leather, steel) with a brass edge.
+- **Honors grow** (owner: "I think we could expand on ribbons (more, more rows, etc.) and even make 'miniature medals' as well for a feature. we could also do 'patches'"). The ideas below go on the next board.
+
+## Honors, expanded (proposed for the next board)
+
+- **A ribbon for every achievement family**, about 120 to 150, worn in rows of three. The profile shows up to four rows (twelve); the Honors page shows the full rack. A ribbon is awarded at a family's first tier; each tier above it adds a small brass device on the ribbon (a keycap, one to four), so the rack shows depth without more ribbons.
+- **Precedence:** by default the rarest ribbon sits top left, computed from the account service's totals (with accounts) or a fixed site order (without); a person may set their own order.
+- **Campaign ribbons:** one for each year's dated achievements (Your year in typing, the text of the year, the twelve monthly goals), dated and kept.
+- **Medals:** each family's top tier also gives a medal, a brass piece hung from that family's ribbon, its shape chosen by family (round for speed, keycap for accuracy, star for streaks, book for the library, and so on). **Miniature medals** are the same medals small, worn in a row in place of ribbons. The profile's Honors section switches between Everyday (ribbons) and Dress (miniature medals). The full-size medals sit in a case in the quarters' trophy hall, planned with the Quarters wave.
+- **Patches:**
+  - **Tabs:** a small arched word above the rank for a qualification: the course finished ("Touch typist"), each layout learned ("Dvorak"), each language, the long tests ("Marathon").
+  - **Mission patches:** a round patch for each month's mission and each campaign completed.
+  - **Game patches:** one for each game's boss or top score tier.
+  - **Library patches:** a book finished, a collection completed.
+  - **Camp patches** (with accounts): a camp's own patch, worn by its members.
+  - Patches are drawn as embroidery (a stitched border, a woven face) in ink, paper, brass and the material colors. They show on the profile and on the jacket in the quarters; a person's picture keeps only the rank patch, so it stays clean at small sizes.
+- **Earned, never bought.** Ribbons, medals and patches are honors: never sold in the Depot, never traded, never given by hand. (Recommendation, for the owner to confirm.)
+
 ## The insignia system
 
 - **Shape rises with the rank.** The first ranks wear a cloth patch, the leaders a framed shield, the commanders a round badge edged in brass, and Legend a badge of its own.
