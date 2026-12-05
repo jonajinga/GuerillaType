@@ -89,6 +89,9 @@
   "title": "Contact and feedback",
   "description": "Report a problem, suggest an idea or something to type, leave a review, say thanks, or ask a question with one form that comes straight to me."
  },
+ "/correspondence/": {
+  "description": "Famous letters in the public domain, each whole, from Lincoln, the Adamses, Keats, Jane Austen, Darwin, and more, to read and type."
+ },
  "/custom/": {
   "title": "Your texts",
   "description": "Type your own texts by pasting a chapter or adding a Word, EPUB, PDF, Markdown, or plain-text file, and whole books work by chapter or in short parts."
@@ -105,6 +108,9 @@
  "/dictation/": {
   "title": "Dictation",
   "description": "Your device reads a quote or a list of words aloud, a part at a time, and you type what you hear while the text stays hidden until the end."
+ },
+ "/dispatcher/": {
+  "description": "A made-up caller reports an emergency aloud, and you type the address, the callback number, and the details into a dispatcher's form."
  },
  "/drills/": {
   "title": "Typing drills",
