@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 280: A quieter page for each encyclopedia article (2026-12-05)
+
+- An article of the 1911 encyclopedia (/read/?eb=) now opens as a book's page does: the title with an information button beside it, one line of how much is typed, and Type the whole article (Go on typing the article from a place) beside Type the opening paragraph. The printing (volume and page, as printed), the reminder that it is a reference of 1911, the length and time at the person's recent speed, and the progress with the time left moved into the information sheet, which carries the formal credit with its original spelling.
+- The site's own words call it Encyclopedia Britannica (the reader's subtitle, the practice page's source line, the encyclopedia page's i box and the guide). The formal spelling stays in the article's sheet and on the license page. Article texts are unchanged.
+
 ## Release 275: A cleaner personal best line (2026-12-05)
 
 - The results card's line for a new best had a comma standing alone after a gap ("New personal best   , up 6.40 on 99.20"), because the line is a flex row and the comma began its second item. The gain is now its own phrase, in the person's unit: "6.40 wpm faster than your old best, 99.20 wpm". A custom layout that puts the best in its own paragraph gets the same gap, so the two never touch. The guide's example and check-stats-additions follow the new words.

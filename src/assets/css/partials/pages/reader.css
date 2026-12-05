@@ -412,8 +412,14 @@ html[data-zen][data-read-mode] .test-bar{display:none !important}
 .reader__answer-text{margin:0;color:var(--text);font-style:italic}
 .reader__answer-text:focus{outline:none}
 /* An article of the 1911 encyclopedia (release 264; read-boot.js,
-   openEb): before its text, its printing, its length and its progress,
-   and the two ways to type it. */
-.reader__eb{margin:0 auto 1.2em;font-family:var(--font-sans);font-size:max(.8em, var(--fs-200));line-height:1.5;color:var(--text-muted, inherit)}
-.reader__eb p{margin:0 0 .4em;max-width:none}
-.reader__eb-actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:.8em}
+   openEb): the title with its information button, one quiet line of how
+   far it is typed, and the two ways to type it, as a book's page has
+   them. The rest is in the information sheet. */
+.reader__titlerow{display:flex;align-items:center;justify-content:center;gap:var(--space-1)}
+.reader__titlerow .reader__title{margin:0 0 .35em}
+.reader__eb{margin:0 auto 1.2em;font-family:var(--font-sans)}
+.reader__eb p{margin:0;max-width:none}
+.reader__eb-place{font-size:max(.8em, var(--fs-200));line-height:1.4;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.reader__eb-place{text-align:center}
+.reader__eb-go{margin:var(--space-4) auto 0;grid-template-columns:repeat(auto-fit, minmax(min(100%, 15rem), 1fr));white-space:normal}
+#eb-article-about .info-sheet__text p{margin:0 0 var(--space-3)}
