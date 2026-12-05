@@ -1571,12 +1571,17 @@ let runPrefs = prefs;
    of their own. Read the way autoAdvanceKey() reads the page: a text of
    yours opened by chapter, or pinned as a lesson, is one of your texts. */
 const TEXT_MODES = new Set(["custom", "book", "idiom", "poem", "parable", "fable"]);
+/* A myth, a recipe or a letter is a long text as a poem is (release 279,
+   the owner's request of December 5, 2026): the bar has no Mode button
+   for it, but Options, Pin, the paragraph actions, Read and Restart. They
+   run as puzzle modes (pages/puzzle-run.js) for their texts and bests. */
+const LONG_PD_MODES = new Set(["myth", "recipe", "correspondence"]);
 function ruleScope() {
   if (ranked || rankedParam || activeChallenge || challengeId) return null;
   if (state._wordPractice) return "mistakes";
   if (state.lessonId != null) return "lessons";
   if (state.drillId) return "drills";
-  if (state.bookSlug || state.customId || TEXT_MODES.has(state.mode)) return "texts";
+  if (state.bookSlug || state.customId || TEXT_MODES.has(state.mode) || LONG_PD_MODES.has(state.mode)) return "texts";
   const m = barMode();
   if (m === "zen" || m === "adaptive" || m === "letters") return "zen";
   return TEST_MODES.has(m) ? "test" : null;
@@ -1592,7 +1597,7 @@ function longTextRun() {
   if (ranked || rankedParam || activeChallenge || challengeId) return false;
   if (state._wordPractice || state.lessonId != null || state.drillId) return false;
   if (state.mode === "custom" && params.get("cm") === "1") return false;
-  return !!(state.bookSlug || state.customId || TEXT_MODES.has(state.mode));
+  return !!(state.bookSlug || state.customId || TEXT_MODES.has(state.mode) || LONG_PD_MODES.has(state.mode));
 }
 
 /* Everything the engine needs to know about test behaviour for the
@@ -1679,7 +1684,7 @@ function withLineJoins(target, joins) {
 let startAt = (() => {
   const at = parseInt(params.get("at"), 10);
   if (!(at > 0)) return null;
-  const key = spotKey({ book: params.get("book"), ch: params.get("ch"), page: params.get("page"), para: params.get("p"), kind: params.get("mode"), id: params.get("pid") || params.get("qid") || params.get("iid") });
+  const key = spotKey({ book: params.get("book"), ch: params.get("ch"), page: params.get("page"), para: params.get("p"), kind: params.get("mode"), id: params.get("pid") || params.get("qid") || params.get("iid") || params.get("pz") });
   return key ? { key, at } : null;
 })();
 function dropAtParam() {
@@ -2395,6 +2400,13 @@ async function buildText() {
        to its end marks it typed on its list (corpusProgress, below). */
     const round = puzzle.round;
     if (round && round.meta && puzzle.kind && puzzle.kind.pd) state._customMeta = { ...round.meta };
+    /* A long text typed from a spot, or back to where it was left (the
+       reader's Type this, a list's address with ?pz=): as a poem is. */
+    if (round && LONG_PD_MODES.has(state.mode) && params.get("pz") === round.id) {
+      const cut = resumeAt(spotKey({ kind: state.mode, id: round.id }), text);
+      /* A recipe's ingredients sit close together (the text's own marks). */
+      return text && text.joins && cut !== text ? withLineJoins(cut, Array.from(text.joins)) : cut;
+    }
     return text;
   }
   if (state.mode === "idiom") {
@@ -5131,7 +5143,7 @@ function renderBackLink() {
   else if (from === "proverb") { place = "proverbs"; href = "/proverbs/"; }
   else if (from === "riddle") { place = "riddles"; href = "/riddles/"; }
   /* The letters' and the myths' lists (release 262). */
-  else if (from === "correspondence") { place = "Correspondence"; href = "/correspondence/"; }
+  else if (from === "correspondence") { place = "correspondence"; href = "/correspondence/"; }
   else if (from === "myth") { place = "myths"; href = "/myths/"; }
   /* The recipes, by chapter (release 263). */
   else if (from === "recipe") { place = "recipes"; href = "/recipes/"; }
@@ -5162,6 +5174,12 @@ function renderBackLink() {
   else if (state.mode === "idiom") { place = "idioms"; href = "/idioms/"; }
   else if (state.mode === "poem") { place = "poetry"; href = "/poetry/"; }
   else if (state.mode === "parable") { place = "parables"; href = "/parables/"; }
+  /* Myths, recipes and letters are long texts, as a poem is (release
+     279): a way back to their list, whether or not the address says
+     where the test came from. */
+  else if (state.mode === "myth") { place = "myths"; href = "/myths/"; }
+  else if (state.mode === "recipe") { place = "recipes"; href = "/recipes/"; }
+  else if (state.mode === "correspondence") { place = "correspondence"; href = "/correspondence/"; }
   /* The mode's own button in the test bar names it now (release 184,
      decision 19), so there is no way back to the list from here. */
   else if (puzzle && puzzle.owns(state.mode) && !puzzleBarTest()) { place = "more modes"; href = "/modes/"; }
@@ -8117,7 +8135,7 @@ document.getElementById("tt-seq-ghost")?.addEventListener("click", () => {
 var mathNone = false;
 const MATH_NONE = "Choose at least one operation, then start again.";
 function puzzleBarTest() {
-  if (!isPuzzleMode(state.mode)) return false;
+  if (!isPuzzleMode(state.mode) || LONG_PD_MODES.has(state.mode)) return false;
   if (ranked || rankedParam || activeChallenge || challengeId) return false;
   return !(state.lessonId != null || state.drillId || state.bookSlug || state.customId);
 }
@@ -9337,8 +9355,15 @@ let readOpening = false;
    Read is pressed again is not drawn after all. */
 let readToken = 0;
 const READ_MODES = new Set(["quote", "idiom", "poem", "parable"]);
+/* The id of the library text on the page: a piece's own, or the myth's,
+   the recipe's or the letter's, which the puzzle run holds. */
+function readItemId() {
+  if (LONG_PD_MODES.has(state.mode)) return puzzle && puzzle.round && puzzle.round.id ? puzzle.round.id : null;
+  return state._customMeta && state._customMeta.sourceId ? state._customMeta.sourceId : null;
+}
 function readKind() {
   if (ranked || activeChallenge) return null;
+  if (LONG_PD_MODES.has(state.mode)) return readItemId() ? state.mode : null;
   if (READ_MODES.has(state.mode)) return state._customMeta && state._customMeta.sourceId ? state.mode : null;
   if (state.mode === "book" && state.bookSlug && !isCustomBook(state.bookSlug) && state._book) return "book";
   return null;
@@ -9382,6 +9407,18 @@ async function typeFromSpot(spec) {
     const key = spotKey({ book: state.bookSlug, ch: state.bookCh, page: state.bookPage, para: state.bookParaId });
     startAt = at > 0 ? { key, at } : null;
     /* From the top of the page: the same page, not the saved spot. */
+    if (!(at > 0)) lastSpotKey = key;
+  } else if (LONG_PD_MODES.has(kind)) {
+    /* A myth, a recipe or a letter: pinned by its id (?pz=), as a poem is
+       by its own, so the next run types the same one from the spot. */
+    const sid = readItemId();
+    if (params.get("pz") !== sid) {
+      params.set("pz", sid);
+      const from = params.get("from");
+      try { history.replaceState(null, "", `/practice/?mode=${kind}&pz=${encodeURIComponent(sid)}${from ? `&from=${encodeURIComponent(from)}` : ""}`); } catch {}
+    }
+    const key = spotKey({ kind, id: sid });
+    startAt = at > 0 ? { key, at } : null;
     if (!(at > 0)) lastSpotKey = key;
   } else if (kind === "poem" || kind === "parable" || ((kind === "quote" || kind === "idiom") && at > 0 && state._customMeta && state._customMeta.sourceId)) {
     /* A piece picked at random is pinned by its id first, as Next does
@@ -9498,7 +9535,7 @@ async function openRead() {
     const ctx = {
       host: readHost,
       kind,
-      id: kind === "book" ? state.bookSlug : state._customMeta.sourceId,
+      id: kind === "book" ? state.bookSlug : readItemId(),
       full: spot.full,
       at: spot.at,
       meta: state._customMeta ? { ...state._customMeta, title: state._customTitle || state._customMeta.title } : null,

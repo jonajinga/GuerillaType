@@ -16,8 +16,13 @@
 
 import { mountReader } from "./reader.js";
 import { itemDoc, chapterParas, locate, practiceHref, KIND_INFO } from "./doc.js";
+import { isPdKind, loadPdItem } from "./pd-items.js";
 
 async function itemFor(kind, id) {
+  /* A myth, a recipe or a letter is in files of its own (pd-items.js). */
+  if (isPdKind(kind)) {
+    try { const got = await loadPdItem(kind, id); return got ? got.item : null; } catch { return null; }
+  }
   const info = KIND_INFO[kind];
   if (!info || !id) return null;
   try {

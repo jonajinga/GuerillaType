@@ -37,9 +37,16 @@ body.is-hide-ui .test-bar{display:none}
 body[data-page="practice"] .site-main,
 body[data-page="home"] .site-main{padding-top:var(--space-4)}
 
-/* ---- The bar ---- */
+/* ---- The bar ----
+   Two clusters, on every page and in every mode (release 279, the
+   owner's request of December 5, 2026: the bar is the same everywhere).
+   Left: the way back where there is one, then the Mode button, the
+   lengths, Options and Pin. Right: the paragraph actions, Read and
+   Restart (.test-bar__actions, margin-left:auto). Nothing sits in the
+   middle: no child of the bar has an auto margin but the actions, and
+   the bar does not spread its children out. */
 .test-bar{
-  display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);
+  display:flex;align-items:center;justify-content:flex-start;gap:var(--space-3);
   /* As wide as the text's column (--tt-col, practice.css), or as its
      own contents when they are wider (the full mode bar beside a short
      line width); the way back starts on the text's edge and the last
@@ -62,7 +69,6 @@ body[data-page="home"] .site-main{padding-top:var(--space-4)}
    another width, and then move it (check-combinations, loading shifts).
    The script always sets data-plain, and so does practice-boot.js. */
 .test-bar:not([data-plain]){visibility:hidden}
-.test-bar[data-plain="false"]{justify-content:flex-end}
 /* A test with no modes to choose (a lesson, a drill, a book, a text of
    your own, a challenge, a ranked run): the mode bar holds Options
    alone, with the rules, the modifiers and the switches that set up a
@@ -75,8 +81,6 @@ body[data-page="home"] .site-main{padding-top:var(--space-4)}
 #tt-mode-bar[data-mode=""] .mode-bar__options-value{display:none}
 #tt-mode-bar[data-mode=""] > .mode-bar__options{margin-left:0;padding-left:0;border:0}
 #tt-mode-bar[data-mode=""] #tt-rules::before{content:none}
-/* Options sits beside Restart, the way back alone at the left. */
-.test-bar[data-plain="false"] .test-bar__actions{margin-left:0}
 .test-bar__summary-icon{display:none}
 .test-bar[data-plain="false"] .test-bar__summary{flex:none;padding:0;width:44px;justify-content:center;background:transparent;color:var(--fg-2)}
 .test-bar[data-plain="false"] .test-bar__summary:hover{background:var(--bg-1);color:var(--fg-0)}

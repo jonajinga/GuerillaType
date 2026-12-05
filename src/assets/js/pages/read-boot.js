@@ -795,7 +795,50 @@ async function openRhyme(kind, id) {
   soundButton();
 }
 
+/* ── A myth, a recipe or a letter (release 279) ──
+   Opened as a song is, by its address: ?myth=<id>, ?recipe=<id> or
+   ?correspondence=<id>. Their own pages are the lists, so the way back
+   is the list. A myth is read a part at a time, as it is typed, with the
+   part either side one press away; a recipe shows its ingredients as a
+   list, then its method. */
+async function openPd(kind, id) {
+  const m = await import("../reader/pd-items.js");
+  const info = m.PD_INFO[kind];
+  const backA = document.getElementById("reader-back");
+  if (backA) backA.href = info.list;
+  if (backLabel) backLabel.textContent = `Back to ${info.listName}`;
+  say(`Loading the ${info.one}.`);
+  let got;
+  try { got = await m.loadPdItem(kind, id); } catch {
+    say(`This ${info.one} did not load. Check your connection and reload the page, or choose another from the <a href="${info.list}">${info.listName}</a>.`);
+    return;
+  }
+  if (!got) {
+    say(`There is no ${info.one} at this address. Choose one from the <a href="${info.list}">${info.listName}</a>.`);
+    return;
+  }
+  const doc = itemDoc(kind, got.item, got.target);
+  document.title = `${got.item.title} (reader) | ${SITE}`;
+  const para = whole(q.get("p"));
+  mount(host, {
+    kind,
+    id,
+    heading: 1,
+    doc,
+    siblings: siblingsOf(kind, id, got.ids, got.hrefOf, got.titleOf),
+    srTitle: got.item.title,
+    open: para != null ? { para } : null,
+    view: VIEW,
+    typing: true,
+    hrefFor: (s) => practiceHref(kind, id, s.at),
+    onPlace: follow,
+    findHighlight: HL,
+  });
+  soundButton();
+}
+
 const slug = q.get("book");
+const pd = ["myth", "recipe", "correspondence"].map((k) => [k, q.get(k)]).find(([, v]) => v && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length <= 90);
 const want = Object.keys(KIND_INFO).map((k) => [k, q.get(k)]).find(([, v]) => v);
 const wiki = WIKI.exec(q.get("wiki") || "");
 const song = q.get("song");
@@ -807,6 +850,7 @@ else if (song && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(song) && song.length <= 80) o
 else if (eb && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(eb) && eb.length <= 80) openEb(eb);
 else if (rhyme) openRhyme(rhyme[0], rhyme[1]);
 else if (short) openShort(short[0], short[1]);
+else if (pd) openPd(pd[0], pd[1]);
 else if (slug && SLUG.test(slug)) openBook(slug);
 else if (want && ID.test(want[1])) openItem(want[0], want[1]);
-else say(`This address names no text to read. Choose one in the <a href="/library/">library</a>, <a href="/quotes/">quotes</a>, <a href="/poetry/">poetry</a>, <a href="/songs/">songs</a>, <a href="/rhymes/">rhymes</a>, <a href="/tongue-twisters/">tongue twisters</a>, <a href="/self-talk/">self-talk</a>, <a href="/facts/">facts</a>, <a href="/idioms/">idioms</a> or <a href="/parables/">parables</a>.`);
+else say(`This address names no text to read. Choose one in the <a href="/library/">library</a>, <a href="/quotes/">quotes</a>, <a href="/poetry/">poetry</a>, <a href="/myths/">myths</a>, <a href="/recipes/">recipes</a>, <a href="/correspondence/">correspondence</a>, <a href="/songs/">songs</a>, <a href="/rhymes/">rhymes</a>, <a href="/tongue-twisters/">tongue twisters</a>, <a href="/self-talk/">self-talk</a>, <a href="/facts/">facts</a>, <a href="/idioms/">idioms</a> or <a href="/parables/">parables</a>.`);
