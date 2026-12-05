@@ -156,10 +156,14 @@ html[data-bar-in-header] .site-header__slot .test-bar__summary{will-change:opaci
 html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__summary{opacity:0;visibility:hidden;background-color:transparent;transition:opacity 200ms var(--ease),visibility 0s linear 200ms}
 html[data-bar-in-header] body[data-running] .site-header__slot :is(.test-bar__restart,.test-bar__run){animation:tt-run-in 200ms var(--ease)}
 @keyframes tt-run-in{from{opacity:0}to{opacity:1}}
-/* The way back's name goes unseen, keeping its room: what follows it in
-   the bar is at the left now (release 281), so a name that gave its room
-   up would move the label beside it. */
-html[data-bar-in-header] body[data-running] .site-header__slot .tt-back-link__label{visibility:hidden}
+/* The way back gives its name's room up while a run goes, so Pause, End
+   test and Restart, which stand left of the actions, never cover it. What
+   follows it in the bar is at the left now (release 281) and would move
+   into that room, so when there is a way back the mode label is unseen
+   at the first key rather than fading: a label that is not seen does not
+   count as moving. */
+html[data-bar-in-header] body[data-running] .site-header__slot .tt-back-link__label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+html[data-bar-in-header] body[data-running] .site-header__slot .test-bar:has(.tt-back-link:not([hidden])) .test-bar__summary{transition:none}
 
 /* ---- The bar on a computer while a run goes ----
    From 768 px the bar fades with the header (above), and its run
