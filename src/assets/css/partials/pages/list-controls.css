@@ -22,6 +22,13 @@ body:is([data-page="drills"]) .corpus-suggest-cta{max-width:var(--col-list);marg
 .lc-bar .lib-tools__row > .lc-bar__open{display:inline-flex;flex:none;gap:.4rem;width:auto;padding:0 .85rem}
 .lc-bar .lib-tools__row > .lc-bar__open > span{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;white-space:nowrap}
 .lc-bar__open .icon,.lc-bar__random .icon{width:18px;height:18px}
+/* On the narrowest phones Filters is its icon (its word stays for a
+   screen reader), and the search box trims its padding (quotes.css), so the
+   hint is not cut. */
+@media (max-width:359.98px){
+  .lc-bar .lib-tools__row > .lc-bar__open{padding:0 .8rem}
+  .lc-bar .lib-tools__row > .lc-bar__open > span:not(.lc-bar__badge){position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+}
 .lc-bar .lib-tools__row > .lc-bar__random{flex:none;width:2.875rem;padding:0}
 .lc-bar__badge{
   display:inline-flex;align-items:center;justify-content:center;min-width:1.375rem;height:1.375rem;padding:0 .35rem;
@@ -165,7 +172,7 @@ span.lib-item__title:hover{text-decoration:none}
 /* The dot ends a fact, so a line that wraps ends on one rather than
    starting with one. */
 .lc-meta > :not(:last-child)::after{content:"·";margin:0 .45rem;color:var(--fg-2)}
-.lc-keys{display:inline;overflow-wrap:anywhere;white-space:normal;font-family:var(--font-mono);letter-spacing:.04em;color:var(--fg-1)}
+.lc-keys{display:inline;overflow-wrap:break-word;white-space:normal;font-family:var(--font-mono);letter-spacing:.04em;color:var(--fg-1)}
 
 /* A row's group, said only when the rows are not under their groups. */
 .lc-row__stage{display:none}

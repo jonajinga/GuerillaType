@@ -255,6 +255,7 @@
     "no-email": "node scripts/check-no-email.mjs",
     "results-guard": "node scripts/check-results-guard.mjs",
     "mode-bar": "node scripts/check-mode-bar.mjs",
+    "bar-layout": "node scripts/check-bar-layout.mjs",
     "practice-shift": "node scripts/check-practice-shift.mjs",
     "font-shift": "node scripts/check-font-shift.mjs",
     "settings-page": "node scripts/check-settings-page.mjs",
@@ -305,6 +306,8 @@
     "swipe": "node scripts/check-swipe.mjs",
     "texts-extras": "node scripts/check-texts-extras.mjs",
     "calm": "node scripts/check-calm.mjs",
+    "no-cut": "node scripts/check-no-cut.mjs",
+    "cls": "node scripts/check-cls.mjs",
     "anchors": "node scripts/check-anchors.mjs",
     "info-sheets": "node scripts/check-info-sheets.mjs",
     "settings-copy": "node scripts/check-settings-copy.mjs"

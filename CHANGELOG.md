@@ -17,6 +17,73 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 287: A quieter Library, with whole covers (2026-12-05)
+
+- The Library page loses the grid of large links under its shelves ("More in the Library"). The owner, December 5, 2026: that menu "definitely shouldn't be there like that"; it repeated the header's Library menu. `apple.links` and the `ap-links` styles were used nowhere else and went with it.
+- A shelf of covers (partials/shelf.njk, used by the Library, a kind's list and the themed shelves) now sizes its covers so a whole number fits the row at every width, 2 to 6 across, and snaps to a cover (mandatory). The last cover at the right edge was cut mid-title ("Metan" for Metamorphoses), against "text should never get cut off". The arrows move by the covers in view. `check-library-shelves` pins the removed grid and, at 320 to 1920 px, that every card in view sits whole inside its row.
+
+## Release 286: The dictionary stays put (2026-12-05)
+
+- /library/dictionary/ shifted its layout by 0.20 on a phone and 0.10 on a computer under a CPU four times slower: two animation frames after the first page was drawn, pages/dictionary-page.js set `data-cv` on it (content-visibility:auto, dictionary.css), and the page on the screen was laid out again with its rows moved up 310 px. A page now takes `data-cv` only once none of it is on the screen, and a scroll that settles checks again (`settle`). Measured under 0.02 at both sizes.
+- scripts/check-cls.mjs (npm run cls, in release-check; the same file as release 285's) holds the dictionary to 0.02 with the rest.
+
+## Release 285: The reader holds its place (2026-12-05)
+
+- A long book opened in the reader (/read/?book=the-moon-pool) shifted its layout by 0.60 on a phone and 0.24 on a computer under a CPU four times slower (0.69 and 0.35 with &zen=1): the chapter's Previous and Next buttons and the end note sat under "Loading this chapter." and the text pushed them down. A chapter of 12 or more paragraphs now keeps the window's height while it loads (reader.js showChapter, reader.css `.reader__body[data-reserve]`), taken off when the text is drawn, so the buttons start below the window.
+- scripts/check-cls.mjs (npm run cls, in release-check, both builds) loads twenty main pages on a phone and a computer under the same slowdown and fails above 0.02. The dictionary's list, 0.20 and 0.10, is held to a ceiling that only goes down.
+
+## Release 284: Back returns where you came from (2026-12-05)
+
+- The Back link on an item's page (a quote, an idiom, a poem, a parable, a book, a story, a speech and the rest) now returns to the page the person came from, when it was a page of this site that leads here: the search results, the item's own list with its filters, Home, Today, a shelf, an author or a collection. It is named for that page ("Back to search"). The browser's own Back is unchanged. util/back-trail.js reads the document's same-origin referrer; main.js sets the breadcrumb link, read-boot.js the quote reader's.
+- With no such page (a typed address, a bookmark, a shared link) the link goes to the item's list, unfiltered. A list remembers its last search and filters; the link carries `?fresh=1`, which util/list-controls.js takes off the address after forgetting them.
+- The typing page's own Back to quotes, idioms, poetry and parables (practice-boot.js renderBackLink, and the early script in typing-shell.njk, which says the same inline) takes the same rule, so the link is right from the first paint.
+- The books', stories' and speeches' pages already drew the link (the breadcrumb "Books", "Short stories", "Speeches"); they follow the same rule.
+
+## Release 283: A unit after every number (2026-12-05)
+
+Item 13f of the sweep.
+
+- The typing bar's choices of seconds, words, and a quiz's questions now carry their noun after the choices (quiet, lowercase), from 1,024 px up; the group names were visually hidden before. The phone's button already said "Time · 30 s".
+- The results card's raw speed tile reads "362.40 wpm raw" (the person's unit, from the same unit the speed uses), also in Settings' card preview. Gate: check-results-card finds the tile by its measure, not its words.
+- Each modifier group's count stays a bare number on screen ("28", "1 of 28") with " modifiers" after it for a screen reader only, so Modifiers keeps its calm ceiling of words. To make room for the bar's unit word, the key hint under the typing text drops "the": "Esc end test" (calm: /, /practice/ and the 30 s test).
+- Game results: Accuracy says "Nothing typed" when no key was typed, and the live region says the same. Catch the Word's Caught and Missed, and Punctuation Storm's Cleared and Leaks, carry their noun.
+
+## Release 282: Whole words at every width (2026-12-05)
+
+Item 13f of the sweep. A new gate, `npm run no-cut` (scripts/check-no-cut.mjs, in both builds), measures a page of each list template and the pages the sweep named at 320, 390 and 1440 px: no placeholder wider than its box, no clipped or elided text, no word split over two lines.
+
+- Search placeholders say what is searched in two words ("Search songs"); the full description stays in each box's accessible label. Below 360 px Filters is its icon alone and the box trims its padding, so the longest still fits.
+- The typing bar's mode summary wraps to two lines inside its button instead of clipping.
+- A shelf card's title steps down with the card's width (container query) and breaks a word only when it is longer than the card.
+- A word longer than a word-list column takes two or three columns (built in, `wordlist-detail__word--w2` and `--w3`; the whole row on a phone), so no word splits, and the cells' padding is a little tighter so the list is no taller than before.
+- A drill's key string wraps between groups of six letters (`wbr`), in the build and when the page re-lays it for a layout.
+- The Settings font box's two hints are shorter.
+
+## Release 281: One bar for every mode (2026-12-05)
+
+The owner, December 5, 2026: "we need a reading mode button for myths and cookbooks and to make sure the ui across modes is similar/same because for some reason myths has the pin button and a mode button front and center. deviations like this shouldn't be present across the site." Plan: the lead's decisions of that day; built on a survey of the bar in every mode at 1440 and 390 px.
+
+- The bar has two clusters on every page and mode, and no middle. Left: the way back where there is one, then the Mode button, the lengths, Options and Pin. Right: the paragraph actions, Read and Restart. Before, `.test-bar` spread its children (`justify-content: space-between`, the way back with an auto margin, Restart with another), so a test with a way back and a Mode button, such as a myth, put its Mode button and Pin in the middle, and a poem put Options and Pin beside the paragraph actions. Now only the actions have an auto margin (test-bar.css, typing-surface.css), so the bar's look in time, words, quote and the rest is unchanged, and a long text's Options and Pin sit beside its way back.
+- Myths, recipes and letters are long texts, as a poem is: the long-text bar (no Mode button; the way back, Options, Pin, Restart paragraph, Skip sentence, Skip paragraph, Read, Restart), set from the first paint (early-data.njk, typing-shell.njk) and by `LONG_PD_MODES` in practice-boot.js (longTextRun, ruleScope, puzzleBarTest). They still run as puzzle modes for their texts and bests. Typed from a spot (`?pz=<id>&at=`), a run resumes as a poem does; spots and read places for the three kinds are kept like a poem's (SPOT_KINDS, READ_KINDS, merge.js READ_KEY).
+- Read for the three: the Read button in the practice bar (readKind, typeFromSpot, openRead) and the reader at `/read/?myth=<id>`, `?recipe=<id>`, `?correspondence=<id>` (read-boot.js openPd, reader/pd-items.js: shard-aware loading through puzzles/pd-texts.js and the recipe's chapter file). A recipe shows its ingredients as a list and a blank line before the method. A myth is read a part at a time, with Previous and Next myth either side (the whole telling would take up to eight shard files for one reading; left for later). Library rows of /myths/, /recipes/ and /correspondence/ have a Read button as poems and songs do.
+- "Back to correspondence" in lower case, as the others (typing-shell.njk, practice-boot.js); a way back to the list for a myth, recipe or letter opened with no `from`.
+- New gate: `npm run bar-layout` (scripts/check-bar-layout.mjs, both builds): for every mode and text kind at 1440 and 390 px, the bar's controls in order and cluster; it fails on a control in a middle group, a long text with no Read or paragraph actions, a Mode button on a long text (or none elsewhere), a back link not in the common case, and controls out of order. (Named bar-layout because scripts/check-mode-bar.mjs already holds what the bar's choices do.)
+- Guide (more-modes.md, reading.md) and the three lists' info sheets say that Read is there and what the bar holds.
+
+## Release 280: A quieter page for each encyclopedia article (2026-12-05)
+
+- An article of the 1911 encyclopedia (/read/?eb=) now opens as a book's page does: the title with an information button beside it, one line of how much is typed, and Type the whole article (Go on typing the article from a place) beside Type the opening paragraph. The printing (volume and page, as printed), the reminder that it is a reference of 1911, the length and time at the person's recent speed, and the progress with the time left moved into the information sheet, which carries the formal credit with its original spelling.
+- The site's own words call it Encyclopedia Britannica (the reader's subtitle, the practice page's source line, the encyclopedia page's i box and the guide). The formal spelling stays in the article's sheet and on the license page. Article texts are unchanged.
+
+## Release 279: A fairer 911 call (2026-12-05)
+
+- The 911 dispatcher marked down small things: "Parkway" for "Pkwy" cost the address, a caller's first name spelled Jaime for Jamie cost the name, and an urgent detail typed under What happened was missed unless Hazards held it too. Now a street type, direction or unit word may be written out or abbreviated; a street's name of five letters or more may have one letter wrong (help can still be sent, half the address's points, shown as close), but the house number and every other word must match; the family name must match and the first name may be a letter off or two letters swapped (a wrong first name with the family name right earns half); and the urgent detail counts in What happened or Hazards, with Hazards allowed to be empty. The results tiles use a smaller figure and normal word wrapping, so "13.86 wpm" and "Missed" are never broken inside a word at 320 px. The guide and notes/dispatcher-standards.md follow.
+- A cross street the caller named and the record misses or gets wrong costs the address half its points and no longer stops help (scoreCall's why lists only the street address and the callback number). The project's note on the standard says a wrong cross street loses the address's points, not that it stops help.
+
+## Release 278: A blank line before a recipe's method (2026-12-05)
+
+- Recipes: the ingredients are drawn close as one list and a blank line parts them from the method. The joins marked each ingredient as joined to the block before it, but a joined block sits close to the block after it, so the first ingredient stood apart and the last ran into the method (src/assets/js/puzzles/kinds.js recipeRound). check-recipes pins each join.
+
 ## Release 277: A name for every page (2026-12-05)
 
 The owner approved on December 3, 2026 new titles and descriptions for every page, as search results, the tab and link previews show them. Before, over 1,300 titles ran past 60 characters, 673 descriptions past 155, seven pairs of pages shared a title, and poems and parables showed a passage cut off with an ellipsis.
@@ -24,7 +91,7 @@ The owner approved on December 3, 2026 new titles and descriptions for every pag
 - The head reads, in order: the page's line in `src/_data/pageMeta.json`, a template's `metaTitle` and `metaDescription`, then `title` and `description` (`src/_includes/layouts/base.njk`). The page's heading still reads `title`, so no heading changed.
 - `lib/page-meta.js` holds one rule per template (books, stories, speeches, plays, poems, parables, idioms): a longest form first and shorter ones after, the first that fits winning, so no word is cut. A story that shares its title with a library book says it is a short story; two speeches of one title and year are told apart by month. Short works are quoted in descriptions by the Standard Ebooks rule; idiom titles start with a capital. The numbered library and quote pages each name their page.
 - `src/_data/pageMeta.json` gives 209 pages their own words: the hand-made pages, and works whose own title is longer than 45 characters. The home page carries the owner's title, "GuerillaType | The maximalist typing site, free for everyone", and the description "Power to the typists: lessons, tests, books, and games, from timed words to Morse code, with no account needed."
-- The owner approved the head title matching the description: a short story, poem, speech, or parable's name is in curly quotation marks in the title too (`qt` in `lib/page-meta.js`; a name that is itself a quotation takes single marks inside), and the hand-made lines for those works in `pageMeta.json` were quoted likewise; a book or play stays plain, since a title tag cannot set italics. The quotes cost two characters, so nine more works and seven State of the Union addresses to Congress got their own lines. Release 285 also gives /correspondence/, /dialogue/, /dispatcher/, /library/encyclopedia/, /myths/ and /recipes/ (releases 262 to 274) their own lines.
+- The owner approved the head title matching the description: a short story, poem, speech, or parable's name is in curly quotation marks in the title too (`qt` in `lib/page-meta.js`; a name that is itself a quotation takes single marks inside), and the hand-made lines for those works in `pageMeta.json` were quoted likewise; a book or play stays plain, since a title tag cannot set italics. The quotes cost two characters, so nine more works and seven State of the Union addresses to Congress got their own lines. This release also gives /correspondence/, /dialogue/, /dispatcher/, /library/encyclopedia/, /myths/ and /recipes/ (releases 262 to 274) their own lines.
 - New gate `page-meta`, in both builds: every title 60 characters or fewer and unique, every description 155 or fewer, no ellipsis, the home title as the owner set it, and every line in `pageMeta.json` naming a built page.
 - Seven gates that check they are talking to this site found "GuerillaType" only at the end of a title; they now find it anywhere, since the home page's title begins with it.
 ## Release 276: Exact speeds in shared links (2026-12-05)

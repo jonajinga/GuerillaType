@@ -280,7 +280,7 @@
            with choices their buttons, as syncPuzzleBar draws them (the
            last choices kept in the profile are read once the script is
            here, and press their buttons then). */
-        if (fromUrl && /^(proverb|riddle|numbers|morse|blank|math|numpad|recipe|correspondence|myth)$/.test(mode)) {
+        if (fromUrl && /^(proverb|riddle|numbers|morse|blank|math|numpad)$/.test(mode)) {
           bar.setAttribute("data-plain", "true");
           mb.setAttribute("data-mode", "puzzle");
           /* Mental math's answers sit in a short column under the
@@ -411,15 +411,16 @@
       try{
         var d = document, q = new URLSearchParams(location.search), bar = d.getElementById("tt-bar");
         var from = q.get("from"), book = q.get("book"), mode = q.get("mode"), mine = book && /^custom:/.test(book);
-        var L = "", H = "";
-        if (from === "idiom") { L = "idioms"; H = "/idioms/"; }
-        else if (from === "parable") { L = "parables"; H = "/parables/"; }
-        else if (from === "poem") { L = "poetry"; H = "/poetry/"; }
-        else if (from === "quote") { L = "quotes"; H = "/quotes/"; }
+        var L = "", H = "", LB = 0;
+        if (from === "idiom") { L = "idioms"; H = "/idioms/"; LB = 1; }
+        else if (from === "parable") { L = "parables"; H = "/parables/"; LB = 1; }
+        else if (from === "poem") { L = "poetry"; H = "/poetry/"; LB = 1; }
+        else if (from === "quote") { L = "quotes"; H = "/quotes/"; LB = 1; }
         else if (from === "proverb") { L = "proverbs"; H = "/proverbs/"; }
         else if (from === "riddle") { L = "riddles"; H = "/riddles/"; }
-        else if (from === "correspondence") { L = "Correspondence"; H = "/correspondence/"; }
+        else if (from === "correspondence") { L = "correspondence"; H = "/correspondence/"; }
         else if (from === "myth") { L = "myths"; H = "/myths/"; }
+        else if (from === "recipe") { L = "recipes"; H = "/recipes/"; }
         else if (from === "dictionary") { L = "the dictionary"; H = "/library/dictionary/" + (/^[a-z0-9-]{1,80}$/.test(q.get("wid") || "") ? "#" + q.get("wid") : ""); }
         else if (from === "dialogue") { var dm = /^([a-z0-9-]{1,120})\.(\d+)\.(\d+(?::\d+)?)$/.exec(q.get("did") || ""); L = "dialogue"; H = "/dialogue/" + (dm ? "#w=" + dm[1] + "&x=" + dm[2] + "." + dm[3] : ""); }
         else if (book && /^wiki:[a-z]{2,3}:\d+$/.test(book)) { L = "the article"; H = "/read/?wiki=" + encodeURIComponent(book.slice(5)) + (q.get("ch") ? "&ch=" + encodeURIComponent(q.get("ch")) : ""); }
@@ -431,9 +432,26 @@
         else if (q.has("drill")) { L = "drills"; H = "/drills/"; }
         else if (q.has("custom")) { L = "your texts"; H = "/custom/"; }
         else if (q.has("challenge")) { L = "challenges"; H = "/challenges/"; }
-        else if (mode === "idiom") { L = "idioms"; H = "/idioms/"; }
-        else if (mode === "poem") { L = "poetry"; H = "/poetry/"; }
-        else if (mode === "parable") { L = "parables"; H = "/parables/"; }
+        else if (mode === "idiom") { L = "idioms"; H = "/idioms/"; LB = 1; }
+        else if (mode === "poem") { L = "poetry"; H = "/poetry/"; LB = 1; }
+        else if (mode === "parable") { L = "parables"; H = "/parables/"; LB = 1; }
+        else if (mode === "myth") { L = "myths"; H = "/myths/"; }
+        else if (mode === "recipe") { L = "recipes"; H = "/recipes/"; }
+        else if (mode === "correspondence") { L = "correspondence"; H = "/correspondence/"; }
+        /* A list's way back is the page the person came from, when it
+           leads here, else the list as it is: util/back-trail.js says the
+           same. */
+        if (LB) {
+          var tr = null, T = [[/^\/search\/$/, "search"], [/^\/$/, "Home"], [/^\/today\/$/, "Today"], [/^\/shelves\/(?:[a-z0-9-]+\/)?$/, "shelves"], [/^\/authors\/(?:[a-z0-9-]+\/)?$/, "authors"], [/^\/collections\/(?:[a-z0-9-]+\/)?$/, "collections"], [/^\/(first|last)-lines\/$/, "lines"]];
+          try {
+            var ru = new URL(d.referrer);
+            if (d.referrer && ru.origin === location.origin && ru.pathname + ru.search !== location.pathname + location.search) {
+              if (ru.pathname === H) tr = [ru.pathname + ru.search, L];
+              else for (var ti = 0; ti < T.length; ti++) if (T[ti][0].test(ru.pathname)) { tr = [ru.pathname + ru.search, T[ti][1]]; break; }
+            }
+          } catch (e) {}
+          if (tr) { H = tr[0]; L = tr[1]; } else H = H + "?fresh=1";
+        }
         var back = d.getElementById("tt-back-link");
         if (L && back) { back.querySelector(".tt-back-link__label").textContent = "Back to " + L; back.href = H; back.hidden = false; }
         /* One header, one line: <header id class="tt-head"><h2>. A reader
@@ -1387,7 +1405,7 @@
   <div class="practice-page__bottom">
     <p class="tt-keys">
       <span class="tt-keys__group"><kbd>Tab</kbd> <kbd>Enter</kbd> restart</span>
-      <span class="tt-keys__group"><kbd>Esc</kbd> end the test</span>
+      <span class="tt-keys__group"><kbd>Esc</kbd> end test</span>
     </p>
   </div>
 </div>

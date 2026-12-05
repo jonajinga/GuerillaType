@@ -71,6 +71,30 @@ function poemStanzas(source, lines) {
   return out;
 }
 
+/* A recipe, as the practice page types it: the title, then its
+   ingredients one to a line, then its method (puzzles/kinds.js,
+   recipeRound). The title is the heading; the ingredients are one block
+   of lines, a list, and the method follows a blank line. Each part
+   starts where it does in the typed text, whose elements are joined
+   with one typed character. */
+function recipeDoc(item, t) {
+  const list = (Array.isArray(t) ? t : [t]).map(String);
+  const starts = [];
+  let acc = 0;
+  for (const el of list) { starts.push(acc); acc += el.length + 1; }
+  const n = Math.max(0, Math.min(list.length - 1, Number.isInteger(item.ingredients) ? item.ingredients : 0));
+  const out = [];
+  const lines = list.slice(1, 1 + n).map((text, i) => ({ text, start: starts[1 + i] })).filter((p) => p.text.trim());
+  if (lines.length) out.push({ parts: lines, cls: "ingredients" });
+  let first = true;
+  list.slice(1 + n).forEach((text, i) => {
+    if (!text.trim()) return;
+    out.push({ parts: [{ text, start: starts[1 + n + i] }], cls: first && lines.length ? "method" : "" });
+    first = false;
+  });
+  return out;
+}
+
 /* The document for a quote, idiom, poem or parable. `target` is what the
    practice page types (itemTarget, or the run's own target, which for a
    quote picked by length is tidied); `item` is the record in /data/. */
@@ -94,6 +118,15 @@ export function itemDoc(kind, item, target) {
     doc.paras = proseParas(t);
     /* The moral is the last element of the target when there is one. */
     if (item.moral && Array.isArray(t)) for (const p of doc.paras) if (p.el === t.length - 1) p.cls = "moral";
+  } else if (kind === "myth" || kind === "correspondence") {
+    /* A myth's part, or a letter, each its own text (reader/pd-items.js). */
+    doc.title = item.title || "";
+    doc.byline = item.byline || "";
+    doc.paras = proseParas(t);
+  } else if (kind === "recipe") {
+    doc.title = item.title || "";
+    doc.byline = item.byline || "";
+    doc.paras = recipeDoc(item, t);
   } else if (kind === "idiom") {
     doc.title = String(t || item.text || "");
     doc.note = item.meaning || "";
@@ -232,6 +265,8 @@ export function practiceHref(kind, id, at, extra = {}) {
     q.set("mode", "quote"); q.set("quote", "id"); q.set("qid", id); q.set("from", "quote");
   } else if (kind === "idiom") {
     q.set("mode", "idiom"); q.set("iid", id); q.set("from", "idiom");
+  } else if (kind === "myth" || kind === "recipe" || kind === "correspondence") {
+    q.set("mode", kind); q.set("pz", id); q.set("from", kind);
   } else {
     q.set("mode", kind); q.set("pid", id); q.set("from", kind);
   }

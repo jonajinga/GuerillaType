@@ -45,7 +45,7 @@ export function spotKey({ book, ch, page, para, kind, id, custom, seg } = {}) {
   return null;
 }
 /* The library's pieces typed by their id. */
-export const SPOT_KINDS = new Set(["poem", "parable", "quote", "idiom"]);
+export const SPOT_KINDS = new Set(["poem", "parable", "quote", "idiom", "myth", "recipe", "correspondence"]);
 
 /* Where typing last stopped in a text read by chapter (a library book,
    a Wikipedia article, one of your own texts by chapter), from what the

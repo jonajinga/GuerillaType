@@ -263,8 +263,9 @@ if (B) {
   console.log("I. The article's page");
   await p.goto(`${B}/read/?eb=${target.id}`, { waitUntil: "load" });
   await p.waitForSelector(".reader__eb", { timeout: 15000 }).catch(() => {});
-  const lead = await p.evaluate(() => { const e = document.querySelector(".reader__eb"); return e ? { text: e.textContent, opening: (e.querySelector("[data-eb-opening]") || {}).getAttribute("href"), whole: (e.querySelector("[data-eb-whole]") || {}).getAttribute("href") } : null; });
-  chk(!!lead && /eleventh edition \(1911\)/.test(lead.text) && /later knowledge has overtaken it in places/.test(lead.text), "the article's page credits the encyclopedia of 1911", lead && lead.text.slice(0, 160));
+  const lead = await p.evaluate(() => { const e = document.querySelector(".reader__eb"); const sh = document.getElementById("eb-article-about"); return e && sh ? { text: e.textContent + " " + sh.textContent, sub: (document.querySelector(".reader__byline") || {}).textContent, info: !!document.querySelector(".reader__titlerow .info-btn[data-opens=eb-article-about]"), plain: !/Encyclopædia/.test([".reader__head", ".reader__eb", ".reader__titlerow"].map((x) => (document.querySelector(x) || {}).textContent || "").join(" ")), opening: (e.querySelector("[data-eb-opening]") || {}).getAttribute("href"), whole: (e.querySelector("[data-eb-whole]") || {}).getAttribute("href") } : null; });
+  chk(!!lead && /eleventh edition \(1911\)/.test(lead.text) && /later knowledge has overtaken it in places/.test(lead.text), "the article's information sheet credits the encyclopedia of 1911 and says later knowledge has overtaken it", lead && lead.text.slice(0, 160));
+  chk(!!lead && lead.info && /^Encyclopedia Britannica, 1911/.test(lead.sub || "") && lead.plain, "the page itself says Encyclopedia Britannica, 1911 under the title, has an information button beside it, and keeps the formal spelling to the sheet", lead && lead.sub);
   chk(!!lead && new RegExp(`${ebLength(target.a.n, 40)} to type at 40 wpm`).test(lead.text), "it says how long the article takes to type, before it starts", lead && lead.text);
   chk(!!lead && /Not typed yet\./.test(lead.text), "and how much of it is typed");
   chk(!!lead && lead.opening === `/practice/?book=eb%3A${target.id}&ch=0&p=p0` && lead.whole === `/practice/?book=eb%3A${target.id}`, "Type the opening paragraph and Type the whole article lead to the practice page");
@@ -298,7 +299,7 @@ if (B) {
   chk(new URLSearchParams(await p.evaluate(() => location.search)).get("ch") === "1", "with the first section typed, the whole article opens at the second", await p.evaluate(() => location.search));
   await p.goto(`${B}/read/?eb=${target.id}`, { waitUntil: "load" });
   await p.waitForSelector(".reader__eb", { timeout: 15000 }).catch(() => {});
-  chk(/\d+% typed: .* left at 40 wpm\./.test(await p.evaluate(() => (document.querySelector("[data-eb-progress]") || {}).textContent || "")) && /Go on typing the article/.test(await p.evaluate(() => (document.querySelector("[data-eb-whole]") || {}).textContent || "")), "the article's page shows the progress and goes on from the place", await p.evaluate(() => (document.querySelector("[data-eb-progress]") || {}).textContent || ""));
+  chk(/\d+% typed: .* left at 40 wpm\./.test(await p.evaluate(() => (document.querySelector("[data-eb-progress]") || {}).textContent || "")) && /\d+% typed\./.test(await p.evaluate(() => (document.querySelector("[data-eb-place]") || {}).textContent || "")) && /Go on typing the article/.test(await p.evaluate(() => (document.querySelector("[data-eb-whole]") || {}).textContent || "")), "the article's page shows the progress and goes on from the place", await p.evaluate(() => (document.querySelector("[data-eb-progress]") || {}).textContent || ""));
   chk(errors.length === 0, "no script error on these pages", errors.slice(0, 3).join(" | "));
   await browser.close();
 } else console.log("  SKIP  H to J: no BASE_URL (serve _site and set BASE_URL to run the browser half)");
