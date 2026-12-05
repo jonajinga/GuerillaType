@@ -179,8 +179,8 @@ console.log("\nC. The places that lead to it");
 const nav = await imp("src/_data/navigation.js");
 const items = nav.sections.flatMap((s) => s.groups.flatMap((g) => g.items.map((i) => ({ ...i, sec: s.id, grp: g.label }))));
 const dl = items.filter((i) => i.label === "Dialogue");
-chk(dl.length === 2 && dl.every((i) => i.href === "/dialogue/") && dl.some((i) => i.sec === "practice" && i.grp === "Type a test") && dl.some((i) => i.sec === "library" && i.grp === "Long texts" && !i.panel),
-  "Practice's Type a test and the Library's Long texts hold Dialogue, which opens /dialogue/ (the Library's on its page, not its panel)", dl.map((i) => `${i.sec}/${i.grp} ${i.href}`).join(", "));
+chk(dl.length === 2 && dl.every((i) => i.href === "/dialogue/") && dl.some((i) => i.sec === "practice" && i.grp === "Type a test") && dl.some((i) => i.sec === "library" && i.grp === "Letters, myths, and dialogue" && !i.panel),
+  "Practice's Type a test and the Library's Letters, myths, and dialogue (Long texts holds six since release 264) hold Dialogue, which opens /dialogue/ (the Library's on its page, not its panel)", dl.map((i) => `${i.sec}/${i.grp} ${i.href}`).join(", "));
 chk(!items.some((i) => i.href.startsWith("/practice/?mode=dialogue")), "no menu link opens the mode itself: it stays on the mode bar");
 chk(nav.searchIndex.filter((i) => i.url === "/dialogue/").length === 1, "the search finds the page once");
 chk(nav.directory.some((g) => g.items.some((i) => i.href === "/dialogue/")), "the footer's Practice links the page");
