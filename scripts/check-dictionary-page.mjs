@@ -387,8 +387,6 @@ for (const [W, H] of SIZES) {
     const o = await cutOff(p);
     chk(!o.wide && !o.cut.length, `H. nothing cut off or wider than the screen (${where})`, JSON.stringify(o));
   }
-  const cv = await p.evaluate(() => getComputedStyle(document.querySelector(".dict-page")).contentVisibility);
-  chk(cv === "auto", "H. each page is laid out only near the screen", cv);
   if (W === 390) {
     /* A long scroll of S: page after page loaded as the reader goes,
        and the longest frame in the scroll. Since release 236 a page is
@@ -409,6 +407,21 @@ for (const [W, H] of SIZES) {
     console.log(`  (S: ${frames.pages} pages, ${frames.rows} rows, longest frame ${frames.worst} ms)`);
     chk(frames.pages >= 3 && frames.worst < 400, "H. a long scroll of S on a phone loads page after page and stays smooth", JSON.stringify(frames));
   }
+  /* A page is left out only once none of it is on the screen (release
+     285: leaving it out while shown moved its rows). */
+  await p.goto(URL, { waitUntil: "load" });
+  await settle(p);
+  const cvShown = await p.evaluate(() => getComputedStyle(document.querySelector(".dict-page")).contentVisibility);
+  chk(cvShown !== "auto", "H. a page on the screen is laid out in full", cvShown);
+  /* Scroll on, a screen at a time (the next page comes as the end nears),
+     until the first page is above the screen. */
+  for (let i = 0; i < 150 && (await p.evaluate(() => document.querySelector(".dict-page").getBoundingClientRect().bottom >= 0)); i++) {
+    await p.evaluate(() => { window.scrollBy(0, innerHeight); const n = document.getElementById("dict-next"); if (n && n.offsetParent && innerHeight + scrollY >= document.documentElement.scrollHeight - 4) n.click(); });
+    await p.waitForTimeout(250);
+  }
+  await p.waitForTimeout(900);
+  const cv = await p.evaluate(() => getComputedStyle(document.querySelector(".dict-page")).contentVisibility);
+  chk(cv === "auto", "H. a page scrolled past is laid out only near the screen", cv + " " + JSON.stringify(await p.evaluate(() => ({ b: Math.round(document.querySelector(".dict-page").getBoundingClientRect().bottom), y: scrollY, h: document.documentElement.scrollHeight, w: innerWidth, n: document.querySelectorAll(".dict-page").length }))));
 
   // I. Keyboard and screen reader names.
   await p.goto(URL, { waitUntil: "load" });
