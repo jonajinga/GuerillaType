@@ -116,6 +116,7 @@
     "quarters": "node scripts/check-quarters.mjs",
     "quarters-items": "node scripts/check-quarters-items.mjs",
     "depot-fit": "node scripts/check-depot-fit.mjs",
+    "nameplate-fit": "node scripts/check-nameplate-fit.mjs",
     "gear-room": "node scripts/check-gear-room.mjs",
     "no-ellipsis": "node scripts/check-no-ellipsis.mjs",
     "ranked-cards": "node scripts/check-ranked-cards.mjs",
