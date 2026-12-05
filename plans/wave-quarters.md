@@ -86,7 +86,7 @@ Every batch is drawn and waits for the owner's approval. Each lives on an art br
 | D0, D23 | art/quarters-iso | Field headquarters as a moving scene: the house, the yard, the Deck and the Cellar, by day and by night, walls fading by part in front of a character | On a slowed computer, one room shown at 1280 px wide misses about one frame in five; see below |
 | D2, D11 to D13, D16 | art/avatars | The four apes in every pose; garments and gear on the body; a close drawing of each of the 56 small items for shop rows | None known |
 | D4 to D10 | art/quarters-things | All 75 of today's things in the new view, their switch states, and 20 new things across the grades | The fireplace flames are small at phone size; the stove's two states differ only a little |
-| D14 | art/quarters-pets | Eleven pets in every pose and coat, their homes, beds, cloths, bowls and collars, and the first-pet choice | Under review |
+| D14 | art/quarters-pets | Eleven pets in every pose and coat, their homes, beds, cloths, bowls and collars, and the first-pet choice | The panther reads more like a dog than a big cat |
 | D15 | art/quarters-keyboards | Keyboards on the desk, the computer behind them, the typewriter alone; the workbench drawn as a working page | None known |
 | D17, D18, D20 | art/quarters-iso | Seven outsides: the treehouse, the houseboat, the mountain cabin, the desert outpost, the lighthouse, the cave and the train car | None known |
 | D21, D22 | art/quarters-d21 | The castle, the observatory, the jungle ruin, the sky station and the submarine | The sky station's second balloon is small; the submarine's hull is faint at phone size |
