@@ -86,4 +86,7 @@ export default {
   "oedipus-rex":                 { pubYear: -429, genre: "play" },
   "antigone":                    { pubYear: -441, genre: "play" },
   "oedipus-at-colonus":          { pubYear: -401, genre: "play" },
+  /* Its edition's colophon gives 1922; the novel first appeared in 1934
+     (found while reviewing release 273). */
+  "right-ho-jeeves":             { pubYear: 1934, genre: "fiction" },
 };

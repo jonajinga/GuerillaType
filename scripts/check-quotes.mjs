@@ -113,7 +113,9 @@ chk(a.length + gone.size >= 441, "corpus has not shrunk unexpectedly: every quot
 console.log("\n## Where each quote is from (notes/quotes.md)");
 const sources = JSON.parse(readFileSync(resolve("src/data/quote-sources.json"), "utf8"));
 const FROM = new Set(["library", "dictionary", "checked"]);
-const DICTS = new Set(["bartlett"]);
+/* Wikiquote is a finding aid only (release 273): its lines guided the
+   search, and no wording was taken from it. */
+const DICTS = new Set(["bartlett", "wikiquote"]);
 const noSource = a.filter((q) => { const s = sources[q.id]; return !s || !FROM.has(s.from) || !String(s.pd || "").trim() || typeof s.y !== "number" || (s.from === "checked" && !String(s.where || "").trim()); });
 chk(noSource.length === 0, "every quote records where it is from, why it may be here and its year", noSource.slice(0, 3).map((q) => q.id).join(", "));
 chk(Object.keys(sources).every((id) => a.some((q) => q.id === id)), "the sources file names no quote that is not on the site");
@@ -246,6 +248,52 @@ console.log("\n## The quotes the finder found, by batch (notes/quotes.md, Exhaus
   }
   chk(outside.length === 0, "each quote of a batch comes from a book of that batch's slice, one that gives candidates", outside.slice(0, 3).join(", "));
   chk(notes.length === 0, "each batch's review note (notes/quotes-batch-<n>.md) keeps exactly the lines of its kept list", notes.slice(0, 3).join("; "));
+}
+
+console.log("\n## The quotes found with Wikiquote's lists as a guide (release 273; notes/quotes-wikiquote.md)");
+/* scripts/find-wikiquote-quotes.mjs proposes, a person reads every
+   candidate, notes/quotes-wikiquote.md records the review, and
+   scripts/add-wikiquote-quotes.mjs writes the kept lines, each marked
+   found: { in: "wikiquote" }: A, a line of the site's own text, by its
+   reader link; B, a line of an author the site does not hold, typed from
+   a Project Gutenberg transcription of the author's own work. */
+{
+  const { DupIndex, words: fwords, MIN_WORDS, MAX_WORDS } = await import("./find-quotes.mjs");
+  const LINK = /^\/read\/\?book=([a-z0-9-]+)&ch=(\d+)&p=(\d+)$/;
+  const GUT = /^https:\/\/www\.gutenberg\.org\/ebooks\/(\d+)$/;
+  const wq = a.filter((q) => ((sources[q.id] || {}).found || {}).in === "wikiquote");
+  const A = wq.filter((q) => sources[q.id].from === "library");
+  const B = wq.filter((q) => sources[q.id].from === "dictionary");
+  chk(wq.length > 0 && A.length + B.length === wq.length, "there are quotes found with Wikiquote's lists, each from a text on the site or a Project Gutenberg printing", `${A.length} from the site's texts, ${B.length} from Project Gutenberg`);
+  const badA = A.filter((q) => !LINK.test(sources[q.id].link || ""));
+  const badB = B.filter((q) => { const s = sources[q.id]; return !(s.print && GUT.test(s.print.url || "") && s.print.title) || s.link; });
+  chk(badA.length === 0 && badB.length === 0, "each names where its words are: the reader link, or the ebook it is typed from", [...badA, ...badB].slice(0, 3).map((q) => q.id).join(", "));
+  const offB = wq.filter((q) => fwords(q.text) < MIN_WORDS || fwords(q.text) > MAX_WORDS);
+  chk(offB.length === 0, `every one is ${MIN_WORDS} to ${MAX_WORDS} words`, offB.slice(0, 3).map((q) => `${q.id} (${fwords(q.text)})`).join(", "));
+  const lateW = wq.filter((q) => { const s = sources[q.id]; return !(s.y <= 1930 || gov(s)) || (typeof q.year === "number" && q.year > 1930 && !gov(s)); });
+  chk(lateW.length === 0, "nothing published after 1930 but the words of a US official in office", lateW.slice(0, 3).map((q) => q.id).join(", "));
+  const near = [];
+  for (const order of [a, [...a].reverse()]) {
+    const ix = new DupIndex();
+    for (const q of order) {
+      if (/^p-/.test(q.id)) continue;
+      const hit = ((sources[q.id] || {}).found || {}).in === "wikiquote" ? ix.find(q.text) : null;
+      if (hit) near.push(`${q.id} ~ ${hit}`);
+      ix.add(q.id, q.text);
+    }
+  }
+  chk(near.length === 0, "no near duplicates: none shares most of its runs of three words with another quote", [...new Set(near)].slice(0, 3).join("; "));
+  /* The kept list is the record, and the review note keeps the same lines. */
+  const keyOf = (q) => { const s = sources[q.id]; return `${s.link || `ebook ${(GUT.exec(s.print.url) || [])[1]}`}\u0000${q.text}`; };
+  const list = JSON.parse(readFileSync(resolve("scripts/lib/quotes-wikiquote.json"), "utf8"));
+  const kept = new Set(list.kept.map((k) => `${k.link || `ebook ${k.ebook}`}\u0000${k.text}`));
+  const unrec = wq.filter((q) => !kept.has(keyOf(q)));
+  chk(unrec.length === 0 && kept.size === wq.length, "the quotes are exactly the lines the review kept (scripts/lib/quotes-wikiquote.json)", `${wq.length} quotes, ${kept.size} kept${unrec.length ? `; ${unrec.slice(0, 3).map((q) => q.id).join(", ")}` : ""}`);
+  let md = "";
+  try { md = readFileSync(resolve("notes/quotes-wikiquote.md"), "utf8"); } catch {}
+  const noteKept = [...md.matchAll(/^- K(?:, cut)?: .*\((?:\[book=[^\]]+\]\((\/read\/\?book=[a-z0-9-]+&ch=\d+&p=\d+)\)|[^()]*?ebook (\d+))\)$/gm)].map((m) => m[1] || `ebook ${m[2]}`).sort();
+  const listKept = list.kept.map((k) => k.link || `ebook ${k.ebook}`).sort();
+  chk(md && noteKept.length === listKept.length && noteKept.every((l, i) => l === listKept[i]), "the review note (notes/quotes-wikiquote.md) keeps exactly the lines of the kept list", `the note keeps ${noteKept.length}, the list ${listKept.length}`);
 }
 
 console.log("\n## The random quote picks a work first (engine/quotes.js, randomQuote)");

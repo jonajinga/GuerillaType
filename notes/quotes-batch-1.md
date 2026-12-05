@@ -8,7 +8,7 @@ Release 269. The owner, November 29, 2026: "be exhaustive and do not limit numbe
 
 - In the rule: 491 books; batch 1: 250, `a-bride-of-a-summers-day` to `the-bellamy-trial`.
 - The finder proposed 1,974 candidates from them; after two rules found while reviewing (below), it proposes 1,842 from 214 books. Before that it had left out 5 lines as near duplicates of a quote on the site and 8 as near duplicates of another candidate.
-- Every one of the 1,974 was read. Kept: 533 from 153 books. Some were cut to the sentences that stand alone; a cut line is still the book's own words from the start of a sentence (or a line of verse) to the end of one.
+- Every one of the 1,974 was read. Kept: 533 from 153 books; 531 from 152 since release 273 (below, **T**). Some were cut to the sentences that stand alone; a cut line is still the book's own words from the start of a sentence (or a line of verse) to the end of one.
 
 Rules found while reviewing, now in the finder, so later batches keep them:
 
@@ -28,6 +28,7 @@ Rules found while reviewing, now in the finder, so later batches keep them:
 - **Q** (126): from a collection whose pieces may be later than 1930: its author died after 1930, or the data gives no year.
 - **L** (2): a translation the edition does not flag, of a year the data does not give.
 - **M** (1): opens a quotation that does not close within the line.
+- **T** (2): kept at first, then taken off in release 273: *Right Ho, Jeeves* was first published in 1934, though its edition's colophon gave 1922 (scripts/find-quotes.mjs, NO_CANDIDATES).
 
 Kept lines are marked **K**; a cut line gives the words kept. Each line has its reader link.
 
@@ -2208,13 +2209,13 @@ Kept lines are marked **K**; a cut line gives the words kept. Each line has its 
 - K: Greed, power, oppression, fanaticism, love, hate, revenge, justice, freedom—for these, men killed one another. ([book=riders-of-the-purple-sage&ch=22&p=29](/read/?book=riders-of-the-purple-sage&ch=22&p=29))
 - S: All of life, of good, of use in the world, of hope in heaven entered in Lassiter’s ride with little Fay to safety. (book=riders-of-the-purple-sage&ch=22&p=65)
 
-## Right Ho, Jeeves, P. G. Wodehouse (1922): 2 kept of 8
+## Right Ho, Jeeves, P. G. Wodehouse (1934): 0 kept of 8
 
 - S: We may have exchanged an occasional remark about it taking all sorts to make a world, but nothing more. You can guess the sequel. (book=right-ho-jeeves&ch=0&p=53)
 - S: It’s having the dickens of a time. Can’t eat, can’t sleep—all for love of you. And what makes it all so particularly rotten is that it—this aching heart—can’t bring itself up to the scratch and tell you the position of affairs, because your profile has gone and given it cold feet. (book=right-ho-jeeves&ch=9&p=51)
 - S: A girl who could make cracks about human pythons who ate nine or ten meals a day and ought to be careful not to hurry upstairs because of the danger of apoplectic fits is a girl, many people would say, in whose heart love is dead. (book=right-ho-jeeves&ch=12&p=8)
-- K: It is not always a simple matter to gauge the effect of alcohol on a subject unaccustomed to such stimulant. I have known it to have distressing results in the case of parrots. ([book=right-ho-jeeves&ch=12&p=92](/read/?book=right-ho-jeeves&ch=12&p=92))
-- K: There is a time for studying beetles and a time for not studying beetles. ([book=right-ho-jeeves&ch=14&p=5](/read/?book=right-ho-jeeves&ch=14&p=5))
+- T: It is not always a simple matter to gauge the effect of alcohol on a subject unaccustomed to such stimulant. I have known it to have distressing results in the case of parrots. (book=right-ho-jeeves&ch=12&p=92)
+- T: There is a time for studying beetles and a time for not studying beetles. (book=right-ho-jeeves&ch=14&p=5)
 - S: All right. Never mind about being careful, then. Just answer me that question. (book=right-ho-jeeves&ch=14&p=51)
 - S: I mean ladies and gentlemen and, of course, boys, what a beautiful world this is. A beautiful world, full of happiness on every side. (book=right-ho-jeeves&ch=16&p=83)
 - N: Never be a pessimist. Everything is for the best in this best of all possible worlds. It’s a long lane that has no turning. It’s always darkest before the dawn. (book=right-ho-jeeves&ch=18&p=95)

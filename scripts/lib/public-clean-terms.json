@@ -92,7 +92,9 @@
       "scripts/quotes-verification.json",
       "notes/data/**",
       "scripts/lib/quotes-batch-*.json",
-      "notes/quotes-batch-*.md"
+      "notes/quotes-batch-*.md",
+      "scripts/lib/quotes-wikiquote.json",
+      "notes/quotes-wikiquote.md"
     ],
     "site": [
       "data/books/**",
