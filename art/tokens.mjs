@@ -33,8 +33,11 @@ export const GROUNDS = {
 
 /* The materials, by base color (light, dark). The hi and lo are made by
    tones(); a material keeps its hue in dark and drops a step in value. */
+/* The canvas of ribbons, medal straps, patches and sleeves (the honors): a little
+   lighter than the canvas of the depot, so it parts from olive at 12 by 32 px. */
+export const ribbonCanvas = ["#A6B064", "#68733B"];
 export const MATERIALS = {
-  canvas: ["#A6B064", "#68733B"],
+  canvas: ["#98A257", "#565F33"],
   olive: ["#5F6B3A", "#4B552E"],
   leather: ["#7A4E2D", "#5E3B22"],
   brass: ["#CFA032", "#B08A25"],

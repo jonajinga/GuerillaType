@@ -12,7 +12,7 @@
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { mix, contrast, MATERIALS, FIXED } from "../../tokens.mjs";
+import { mix, contrast, MATERIALS, ribbonCanvas, FIXED } from "../../tokens.mjs";
 
 const OUT = dirname(fileURLToPath(import.meta.url));
 export const BRASS = FIXED.rankBrass;
@@ -268,7 +268,7 @@ export const FAMILIES = [
   { id: "library", name: "Library", mat: "leather" }, { id: "games", name: "Games", mat: "steel" },
   { id: "lessons", name: "Lessons", mat: "canvas" }, { id: "challenges", name: "Challenges", mat: "olive" },
 ];
-export const matColor = (mat, dark) => MATERIALS[mat][dark ? 1 : 0];
+export const matColor = (mat, dark) => (mat === "canvas" ? ribbonCanvas : MATERIALS[mat])[dark ? 1 : 0];
 /* Stripe colors by role: A is whichever of ink and paper reads best on the
    field (3:1 or more), B is the other and only ever sits on A. */
 const THEME_INK = { light: ["#111111", "#FFFFFF"], dark: ["#EDEDED", "#111111"] };
