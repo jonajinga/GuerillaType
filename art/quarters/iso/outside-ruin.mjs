@@ -11,7 +11,7 @@
    and the tall trees stand at the back and the sides. The places: sc.places.door (its z is the stair's top),
    .roof, .yard (4 by 3 on its own grid), .flag. Moss on every top, snow in winter, leaf color in autumn. */
 
-import { box, group, N, V, prism, archPts, fb, windowAt, scene, nat, tree, groundTop, snowOn, leaves, yardPad, flagPole, lantern, lampGlow, windowGlow, render, hash, lathe, WIN, ball } from "./outside-20-lib.mjs";
+import { box, group, N, V, prism, archPts, fb, windowAt, winL, scene, nat, tree, groundTop, snowOn, leaves, yardPad, flagPole, lantern, lampGlow, windowGlow, render, hash, lathe, WIN, ball } from "./outside-20-lib.mjs";
 import { snowRoof } from "./outside-mountain.mjs";
 
 export { render };
@@ -81,7 +81,7 @@ function shrine(sc, x0, x1, y0, y1, z, h, wins) {
   S.push(group([blk(x0, y0, z, x1 - x0, y1 - y0, h, "sh", { courses: Array.from({ length: 6 }, (_, i) => z + 0.4 + i * 0.4).filter((q) => q < z + h - 0.1) }), box(x0 - 0.06, y0 - 0.06, z, x1 - x0 + 0.12, y1 - y0 + 0.12, 0.14, "stone", { id: "sh-p" })], { id: "shg" }));
   S.push(snowRoof(x0 - 0.3, y0 - 0.3, x1 + 0.3, y1 + 0.3, z + h, 0.85, { axis: "x", ends: ["open", "open"], ovr: [0.12, 0.12], shrink: [0.12, 0.12], mat: "stone", gable: "stone", fascia: "stone", snow: winterOf(sc), id: "sh-roof" }));
   S.push(...doorTop(sc, y1, m - 0.3, m + 0.3, z, h - 0.3, "woodDark"));
-  for (const a of wins) { S.push(...windowAt("S", y1, a, a + 0.28, z + 0.55, z + h - 0.4, { cross: false, sill: "stone" })); windowGlow(sc, a + 0.14, y1 + 0.7, 0.7, z); }
+  for (const a of wins) { S.push(...winL(sc, "S", y1, a, a + 0.28, z + 0.55, z + h - 0.4, { cross: false, sill: "stone" })); windowGlow(sc, a + 0.14, y1 + 0.7, 0.7, z); }
   sc.places.door = { face: "S", x: m, y: y1, w: 0.6, h: h - 0.3, z };
   sc.places.roof = [m, (y0 + y1) / 2, z + h + 0.85 + 0.12];
   S.push(lantern(sc, m - 0.7, y1 + 0.12, z + 0.9, { floorZ: z, pool: 1.2 }), lantern(sc, m + 0.7, y1 + 0.12, z + 0.9, { floorZ: z, pool: 1.2 }));
@@ -116,32 +116,32 @@ function steps2to5(sc, view, step) {
     S.push(columnAt(sc, view, 5.55, 3.65, 1.5, "c0", false, 1.6), columnAt(sc, view, 8.45, 3.65, 1.5, "c1", false, 1.6), columnAt(sc, view, 5.5, 2.3, 1.5, "c2", true, 1.6), columnAt(sc, view, 8.5, 2.3, 1.5, "c3", true, 1.6));
     const vs = [[4.6, 0.8], [5.0, 0.6], [5.5, 0.8], [8.1, 0.5], [9.0, 0.8], [9.4, 0.6]]; S.push(group(vs.map(([x, l], i) => vineStrip(sc, x, 5.0, 0.8, l, "va" + i)), { id: "vines0" }));
     const vs2 = [[5.3, 0.7], [5.9, 1.0], [8.4, 0.9], [8.6, 0.6]]; S.push(group(vs2.map(([x, l], i) => vineStrip(sc, x, 4.0, 1.6, l, "vb" + i)), { id: "vines1" }));
-    rubble(sc, [[3.7, 3.4, 0.5, 0.5, 0.3], [9.9, 4.2, 0.7, 0.5, 0.35], [4.0, 5.4, 0.5, 0.4, 0.28], [9.2, 5.6, 0.4, 0.4, 0.25]]);
+    S.push(group([blk(3.9, 0.5, 0, 0.5, 4.9, 1.1, "pw0", { courses: [0.4, 0.8] }), blk(3.9, 0.5, 0, 6.5, 0.5, 1.1, "pw1", { courses: [0.4, 0.8] }), blk(9.9, 0.5, 0, 0.5, 4.9, 0.8, "pw2", { courses: [0.4] })], { id: "precinct" }));
+    rubble(sc, [[3.9, 5.7, 0.5, 0.5, 0.3], [10.6, 5.6, 0.5, 0.4, 0.28]]);
     return;
   }
-  // step 5: three tiers, a temple, braziers, a camp
-  const t0 = { x0: 4.0, x1: 10.0, y0: 0.8, y1: 5.2, z: 0.8 }, t1 = { x0: 4.7, x1: 9.3, y0: 1.2, y1: 4.3, z: 1.6 }, t2 = { x0: 5.2, x1: 8.8, y0: 1.5, y1: 3.4, z: 2.4 };
-  pyramid(sc, [t0, t1, t2]);
-  shrine(sc, 6.0, 8.0, 1.8, 3.0, 2.4, 1.5, [6.25, 7.45]);
-  S.push(columnAt(sc, view, 5.55, 3.1, 1.3, "c0", false, 2.4), columnAt(sc, view, 8.45, 3.1, 1.3, "c1", false, 2.4));
-  for (const [x, y, z, i] of [[4.4, 4.9, 0.8, 0], [9.6, 4.9, 0.8, 1], [5.0, 3.95, 1.6, 2], [9.0, 3.95, 1.6, 3]]) S.push(group([box(x - 0.17, y - 0.17, z, 0.34, 0.34, 0.5, "stone", { id: "bs" + i }), box(x - 0.25, y - 0.25, z + 0.5, 0.5, 0.5, 0.12, "iron", { id: "bb" + i }), box(x - 0.17, y - 0.17, z + 0.62, 0.34, 0.34, 0.12, sc.o.night ? "lit" : "red", { id: "bf" + i })], { id: "brazier" + i }));
-  if (sc.o.night) for (const [x, y, z] of [[4.4, 4.9, 0.8], [9.6, 4.9, 0.8], [5.0, 3.95, 1.6], [9.0, 3.95, 1.6]]) (sc.lamps ||= []).push({ x, y, z: z + 0.7, floorZ: z, pool: 1.6 });
-  const vs = [[4.2, 0.8], [4.6, 0.5], [5.0, 0.7], [9.2, 0.6], [9.6, 0.8]]; S.push(group(vs.map(([x, l], i) => vineStrip(sc, x, 5.2, 0.8, l, "va" + i)), { id: "vines0" }));
-  const vs2 = [[4.9, 0.7], [5.4, 0.9], [8.6, 0.7], [9.0, 0.5]]; S.push(group(vs2.map(([x, l], i) => vineStrip(sc, x, 4.3, 1.6, l, "vb" + i)), { id: "vines1" }));
-  // the camp at the foot: a lean-to, a cot and a lantern, east of the stair, and a banner on the top
-  S.push(group([box(8.3, 6.0, 0, 0.1, 0.1, 1.3, "woodDark", { id: "lp0" }), box(9.7, 6.0, 0, 0.1, 0.1, 1.3, "woodDark", { id: "lp1" })], { id: "leanposts" }));
-  S.push(group([box(8.2, 5.9, 1.3, 1.7, 0.7, 0.1, "olive", { id: "lt" })], { id: "lean" }));
-  S.push(box(8.4, 6.2, 0, 1.3, 0.3, 0.18, "cloth", { id: "cot" }), lantern(sc, 8.7, 6.7, 0.0, { post: true, pool: 1.2 }));
-  S.push(group([box(8.2, 2.0, 2.4, 0.07, 0.07, 1.2, "woodDark", { id: "bp" }), prism("y", [[8.27, 3.5], [8.9, 3.5], [8.9, 2.9], [8.6, 3.05], [8.27, 2.9]], 2.02, 0.04, "red", { id: "banner" })], { id: "bannerg" }));
-  rubble(sc, [[3.3, 3.0, 0.5, 0.5, 0.3], [10.3, 3.2, 0.7, 0.5, 0.35], [9.8, 5.4, 0.4, 0.4, 0.25]]);
+  // step 5: a tall stepped pyramid, a temple on top, braziers, a camp
+  const t0 = { x0: 3.9, x1: 10.1, y0: 0.6, y1: 5.6, z: 0.8 }, t1 = { x0: 4.4, x1: 9.6, y0: 1.0, y1: 4.9, z: 1.6 }, t2 = { x0: 4.9, x1: 9.1, y0: 1.4, y1: 4.2, z: 2.4 }, t3 = { x0: 5.4, x1: 8.6, y0: 1.8, y1: 3.5, z: 3.2 };
+  pyramid(sc, [t0, t1, t2, t3]);
+  shrine(sc, 6.1, 7.9, 2.0, 3.0, 3.2, 1.4, [6.35, 7.35]);
+  for (const [x, y, z, i] of [[4.3, 5.2, 0.8, 0], [9.7, 5.2, 0.8, 1], [4.8, 4.5, 1.6, 2], [9.2, 4.5, 1.6, 3], [5.3, 3.8, 2.4, 4], [8.7, 3.8, 2.4, 5]]) S.push(group([box(x - 0.17, y - 0.17, z, 0.34, 0.34, 0.5, "stone", { id: "bs" + i }), box(x - 0.25, y - 0.25, z + 0.5, 0.5, 0.5, 0.12, "iron", { id: "bb" + i }), box(x - 0.17, y - 0.17, z + 0.62, 0.34, 0.34, 0.12, sc.o.night ? "lit" : "red", { id: "bf" + i })], { id: "brazier" + i }));
+  if (sc.o.night) for (const [x, y, z] of [[4.3, 5.2, 0.8], [9.7, 5.2, 0.8], [4.8, 4.5, 1.6], [9.2, 4.5, 1.6]]) (sc.lamps ||= []).push({ x, y, z: z + 0.7, floorZ: z, pool: 1.6 });
+  const vs = [[4.1, 0.8], [4.5, 0.5], [4.8, 0.7], [9.6, 0.6], [9.9, 0.8]]; S.push(group(vs.map(([x, l], i) => vineStrip(sc, x, 5.6, 0.8, l, "va" + i)), { id: "vines0" }));
+  const vs2 = [[4.6, 0.7], [5.0, 0.9], [9.0, 0.7], [9.3, 0.5]]; S.push(group(vs2.map(([x, l], i) => vineStrip(sc, x, 4.9, 1.6, l, "vb" + i)), { id: "vines1" }));
+  // the camp at the foot, west of the stair: a lean-to, a cot and a lantern, and a banner on the top
+  S.push(group([box(4.2, 5.9, 0, 0.1, 0.1, 1.3, "woodDark", { id: "lp0" }), box(5.8, 5.9, 0, 0.1, 0.1, 1.3, "woodDark", { id: "lp1" })], { id: "leanposts" }));
+  S.push(group([box(4.1, 5.9, 1.3, 1.9, 0.8, 0.1, "olive", { id: "lt" })], { id: "lean" }));
+  S.push(box(4.4, 6.2, 0, 1.3, 0.3, 0.18, "cloth", { id: "cot" }), lantern(sc, 5.0, 6.9, 0.0, { post: true, pool: 1.2 }));
+  S.push(group([box(8.4, 2.0, 3.2, 0.07, 0.07, 1.2, "woodDark", { id: "bp" }), prism("y", [[8.47, 3.4], [8.9, 3.4], [8.9, 2.9], [8.7, 3.05], [8.47, 2.9]], 2.02, 0.04, "red", { id: "banner" })], { id: "bannerg" }));
+  rubble(sc, [[2.8, 3.0, 0.5, 0.5, 0.3], [11.0, 3.2, 0.5, 0.5, 0.35]]);
 }
 
 function plants(sc, step) {
   const winter = winterOf(sc);
-  tree(sc, "broadleaf", 0.8, 1.2, 1.7, { seed: 3 }); tree(sc, "broadleaf", 2.4, 0.8, 1.5, { seed: 4 }); tree(sc, "palm", 11.2, 0.8, 1.5, { seed: 9 }); tree(sc, "broadleaf", 10.6, 1.5, 1.6, { seed: 2 });
+  tree(sc, "broadleaf", 0.8, 1.2, 1.7, { seed: 3 }); tree(sc, "broadleaf", 2.4, 0.8, 1.5, { seed: 4 }); tree(sc, "palm", 11.2, 0.8, 1.5, { seed: 9 }); tree(sc, "broadleaf", step === 5 ? 11.3 : 10.6, step === 5 ? 2.4 : 1.5, 1.6, { seed: 2 });
   tree(sc, "palm", 0.7, 2.4, 1.3, { seed: 5 }); tree(sc, "broadleaf", 11.2, 6.9, 1.2, { seed: 8 }); tree(sc, "palm", 11.3, 4.0, 1.3, { seed: 6 });
   if (step < 4) tree(sc, "broadleaf", 3.4, 0.6, 1.3, { seed: 7 });
-  nat(sc, N.boulder, 4.0, 7.0, 1.2, { seed: 7, moss: !winter, snow: winter }, 0.9); nat(sc, N.rocks, 9.6, 7.4, 1.1, { seed: 6, snow: winter }, 0.5);
+  nat(sc, N.boulder, step === 5 ? 9.0 : 4.0, step === 5 ? 7.4 : 7.0, 1.2, { seed: 7, moss: !winter, snow: winter }, 0.9); nat(sc, N.rocks, 9.6, 7.4, 1.1, { seed: 6, snow: winter }, 0.5);
   nat(sc, N.dirtPath, 7.0, 7.0, 1.0, { axis: "y", len: 2.4, seed: 2 }, 0.04);
   if (!winter) { for (const [x, y, i] of [[2.0, 4.4, 1], [10.0, 6.0, 2], [5.6, 7.2, 3], [8.8, 7.5, 4], [1.0, 6.4, 5]]) nat(sc, N.fern, x, y, 1.2, { seed: i }, 0.5); nat(sc, N.flowers, 3.6, 4.7, 1.1, { seed: 1, color: "rose" }, 0.3); nat(sc, N.bush, 10.6, 5.2, 1.1, { seed: 2 }, 0.5); nat(sc, N.bush, 1.2, 7.4, 1.0, { seed: 3 }, 0.5); } else { nat(sc, N.snowDrift, 3.6, 4.7, 1.1, { seed: 1 }, 0.4); nat(sc, N.snowDrift, 5.6, 7.2, 1.0, { seed: 2 }, 0.4); nat(sc, N.fern, 2.0, 4.4, 1.2, { seed: 1 }, 0.5); }
   leaves(sc, 1.6, 4.3, 1.4, 12); leaves(sc, 10.0, 6.8, 1.6, 12);

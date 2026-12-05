@@ -13,7 +13,7 @@
    tall pieces stand beside it, never in front. The places: sc.places.door, .roof, .yard (4 by 3 on its own
    grid), .flag. By night the lamps, torches and windows glow; in winter the roofs and walls take snow. */
 
-import { box, group, N, V, prism, archPts, fb, windowAt, doorAt, scene, nat, tree, groundTop, snowOn, leaves, yardPad, flagPole, lantern, lampGlow, windowGlow, render, hash, lathe, WIN, crenel, extrude } from "./outside-20-lib.mjs";
+import { box, group, N, V, prism, archPts, fb, windowAt, winL, doorAt, scene, nat, tree, groundTop, snowOn, leaves, yardPad, flagPole, lantern, lampGlow, windowGlow, render, hash, lathe, WIN, crenel, extrude } from "./outside-20-lib.mjs";
 import { snowRoof } from "./outside-mountain.mjs";
 
 export { render };
@@ -55,7 +55,7 @@ function hut(sc, x0, y0, x1, y1, h, roofH) {
   const S = sc.solids;
   S.push(group([box(x0, y0, 0, x1 - x0, y1 - y0, h, "wood", { boards: 0.28, lineMat: "woodDark", id: "hut" }), box(x0 - 0.04, y0 - 0.04, 0, x1 - x0 + 0.08, y1 - y0 + 0.08, 0.1, "stone", { id: "hut-s" })], { id: "hutg" }));
   S.push(snowRoof(x0 - 0.3, y0 - 0.3, x1 + 0.3, y1 + 0.3, h, roofH, { axis: "x", ends: ["open", "open"], ovr: [0.15, 0.15], shrink: [0.15, 0.15], mat: "straw", gable: "wood", fascia: "straw", snow: seasonRoof(sc), id: "hut-roof" }));
-  S.push(...doorAt("S", y1, (x0 + x1) / 2 - 0.3, (x0 + x1) / 2 + 0.3, h - 0.15, { leaf: "woodDark" }), ...windowAt("S", y1, x0 + 0.22, x0 + 0.52, 0.45, 0.8, { cross: false }));
+  S.push(...doorAt("S", y1, (x0 + x1) / 2 - 0.3, (x0 + x1) / 2 + 0.3, h - 0.15, { leaf: "woodDark" }), ...winL(sc, "S", y1, x0 + 0.22, x0 + 0.52, 0.45, 0.8, { cross: false }));
 }
 function woodpile(sc, x, y) { const out = []; for (const [row, n] of [[0, 4], [1, 3], [2, 2]]) for (let i = 0; i < n; i++) out.push(box(x + (i + row * 0.5) * 0.24, y, row * 0.22, 0.22, 0.9, 0.22, i % 2 ? "cork" : "wood", { id: `lg${row}${i}` })); sc.solids.push(group(out, { id: "pile" })); }
 
@@ -101,8 +101,8 @@ function keep(sc, view, step) {
   S.push(group([wall(k0, y0, k1, y1, h, "keep"), box(k0 - 0.1, y0 - 0.1, 0, k1 - k0 + 0.2, y1 - y0 + 0.2, 0.3, "stone", { id: "keep-p" }), box(k0 - 0.14, y0 - 0.14, h - 0.12, k1 - k0 + 0.28, y1 - y0 + 0.28, 0.14, "stone", { id: "keep-c" })], { id: "keepg" }));
   S.push(crenel("x", k0 - 0.14, k1 + 0.14, y1 + 0.14 - 0.26, h + 0.02, "stone", "kcS"), crenel("x", k0 - 0.14, k1 + 0.14, y0 - 0.14, h + 0.02, "stone", "kcN"), crenel("y", y0 - 0.14, y1 + 0.14, k1 + 0.14 - 0.26, h + 0.02, "stone", "kcE"), crenel("y", y0 - 0.14, y1 + 0.14, k0 - 0.14, h + 0.02, "stone", "kcW"));
   if (snowOn(sc, 0, 0, 0, 1, 1).length) S.push(box(k0 - 0.1, y0 - 0.1, h + 0.02, k1 - k0 + 0.2, y1 - y0 + 0.2, 0.06, "snow", { id: "keep-snow" }));
-  for (const [a, z] of [[CX - 1.05, 2.1], [CX + 0.75, 2.1], [CX - 1.05, 3.1 - (step < 3 ? 0 : 0)], [CX + 0.75, 3.1]].slice(0, step >= 5 ? 4 : 2)) { S.push(...windowAt("S", y1, a, a + 0.3, z, z + 0.7, { cross: false, sill: "stone" })); windowGlow(sc, a + 0.15, y1 + 0.8, 0.8); }
-  S.push(...windowAt("E", k1, y0 + 0.7, y0 + 1.0, 2.1, 2.8, { cross: false, sill: "stone" }), ...windowAt("E", k1, y1 - 1.0, y1 - 0.7, 2.1, 2.8, { cross: false, sill: "stone" }));
+  for (const [a, z] of [[CX - 1.05, 2.1], [CX + 0.75, 2.1], [CX - 1.05, 3.1 - (step < 3 ? 0 : 0)], [CX + 0.75, 3.1]].slice(0, step >= 5 ? 4 : 2)) { S.push(...winL(sc, "S", y1, a, a + 0.38, z, z + 0.9, { cross: false, sill: "stone" })); windowGlow(sc, a + 0.19, y1 + 0.8, 0.8); }
+  S.push(...winL(sc, "E", k1, y0 + 0.7, y0 + 1.0, 2.1, 2.8, { cross: false, sill: "stone" }), ...winL(sc, "E", k1, y1 - 1.0, y1 - 0.7, 2.1, 2.8, { cross: false, sill: "stone" }));
   // a stair turret at the back corner, a banner on a pole at the front corner
   const tx = k0 - 0.1, ty = y0 + 0.1;
   S.push(group([box(tx - 0.2, ty - 0.2, 0, 0.8, 0.8, h + 0.9, "stone", { courses: Array.from({ length: 14 }, (_, i) => 0.45 + i * 0.45), lineMat: "stone", id: "turret" })], { id: "turretg" }));
@@ -150,14 +150,14 @@ function walls(sc, view, step) {
     arched(sc, gy1 - 0.15, CX - 0.55, CX + 0.55, 1.75, "gd", { bars: true, leaf: "woodDark" });
     sc.places.door = { face: "S", x: CX, y: gy1 - 0.15, w: 1.1, h: 1.75, z: 0 };
     S.push(box(gx0 - 0.1, gy1 - 0.15, 1.9, gx1 - gx0 + 0.2, 0.15, 0.08, "stone", { id: "gh-s" }));
-    S.push(...windowAt("S", gy1 - 0.15, CX - 0.15, CX + 0.15, 2.1, 2.6, { cross: false, sill: "stone" }));
+    S.push(...winL(sc, "S", gy1 - 0.15, CX - 0.15, CX + 0.15, 2.1, 2.6, { cross: false, sill: "stone" }));
     windowGlow(sc, CX, gy1 + 0.6, 0.8);
   } else {
     S.push(group([wall(gx0 - 0.1, gy0, gx1 + 0.1, gy1, gh, "gh"), box(gx0 - 0.2, gy0 - 0.1, gh - 0.1, gx1 - gx0 + 0.4, gy1 - gy0 + 0.2, 0.12, "stone", { id: "gh-c" })], { id: "ghg" }));
     S.push(crenel("x", gx0 - 0.2, gx1 + 0.2, gy1 + 0.1 - 0.26, gh + 0.02, "stone", "ghcS"), crenel("x", gx0 - 0.2, gx1 + 0.2, gy0 - 0.1, gh + 0.02, "stone", "ghcN"), crenel("y", gy0 - 0.1, gy1 + 0.1, gx0 - 0.2, gh + 0.02, "stone", "ghcW"), crenel("y", gy0 - 0.1, gy1 + 0.1, gx1 + 0.2 - 0.26, gh + 0.02, "stone", "ghcE"));
     arched(sc, gy1, CX - 0.55, CX + 0.55, 1.75, "gd", { bars: true });
     sc.places.door = { face: "S", x: CX, y: gy1, w: 1.1, h: 1.75, z: 0 };
-    S.push(...windowAt("S", gy1, CX - 0.15, CX + 0.15, 2.0, 2.4, { cross: false, sill: "stone" }));
+    S.push(...winL(sc, "S", gy1, CX - 0.15, CX + 0.15, 2.0, 2.4, { cross: false, sill: "stone" }));
   }
   S.push(lantern(sc, gx0 - 0.15, gy1 + 0.45, 1.3, { post: true, pool: 1.6 }), lantern(sc, gx1 + 0.15, gy1 + 0.45, 1.3, { post: true, pool: 1.6 }));
   // a paved way from the gate, a flag of the keep, a hall and a well in the courtyard
@@ -165,7 +165,7 @@ function walls(sc, view, step) {
   const hx0 = CX + 1.9, hy0 = 2.3;
   S.push(group([box(hx0, hy0, 0, 1.3, 1.6, 1.0, "plaster", { id: "hall" }), box(hx0 - 0.04, hy0 - 0.04, 0, 1.38, 1.68, 0.1, "stone", { id: "hall-p" })], { id: "hallg" }));
   S.push(snowRoof(hx0 - 0.25, hy0 - 0.25, hx0 + 1.55, hy0 + 1.85, 1.0, 0.8, { axis: "x", ends: ["open", "open"], ovr: [0.1, 0.1], shrink: [0.1, 0.1], mat: "red", gable: "plaster", fascia: "cream", snow: seasonRoof(sc), id: "hall-roof" }));
-  S.push(...windowAt("S", hy0 + 1.6, hx0 + 0.2, hx0 + 0.5, 0.45, 0.85, { cross: false }), ...doorAt("S", hy0 + 1.6, hx0 + 0.8, hx0 + 1.15, 0.75, { leaf: "woodDark" }));
+  S.push(...winL(sc, "S", hy0 + 1.6, hx0 + 0.2, hx0 + 0.5, 0.45, 0.85, { cross: false }), ...doorAt("S", hy0 + 1.6, hx0 + 0.8, hx0 + 1.15, 0.75, { leaf: "woodDark" }));
   S.push(group([box(CX - 2.5, 3.1, 0, 0.7, 0.7, 0.55, "stone", { courses: [0.28], lineMat: "stone", id: "well" }), box(CX - 2.5, 3.1, 0.55, 0.06, 0.06, 0.7, "woodDark", { id: "wp0" }), box(CX - 1.86, 3.1, 0.55, 0.06, 0.06, 0.7, "woodDark", { id: "wp1" }), box(CX - 2.52, 3.08, 1.25, 0.76, 0.12, 0.08, "woodDark", { id: "wb" })], { id: "wellg" }));
   if (step >= 5) { S.push(group([box(CX - 3.0, 1.5, 0, 1.4, 0.9, 0.7, "wood", { boards: 0.3, id: "stab" })], { id: "stableg" }), snowRoof(CX - 3.15, 1.3, CX - 1.45, 2.6, 0.7, 0.55, { axis: "x", ends: ["open", "open"], ovr: [0.1, 0.1], shrink: [0.1, 0.1], mat: "straw", gable: "wood", fascia: "straw", snow: seasonRoof(sc), id: "stab-roof" })); }
   void gy0;

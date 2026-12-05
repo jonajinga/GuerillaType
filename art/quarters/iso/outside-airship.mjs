@@ -12,7 +12,7 @@
    World: x east, y south, z up; 12 by 8. The craft lies along x at y 3.4; the gondola's door faces south.
    The places: sc.places.door (its z is the gondola's floor), .roof, .yard (4 by 3 on its own grid), .flag. */
 
-import { box, group, N, V, prism, archPts, fb, windowAt, scene, nat, tree, groundTop, snowOn, leaves, yardPad, flagPole, lantern, lampGlow, windowGlow, render, hash, lathe, WIN, ball, puff, beam, spindle, extrude } from "./outside-20-lib.mjs";
+import { box, group, N, V, prism, archPts, fb, windowAt, winL, scene, nat, tree, groundTop, snowOn, leaves, yardPad, flagPole, lantern, lampGlow, windowGlow, render, hash, lathe, WIN, ball, puff, beam, spindle, extrude } from "./outside-20-lib.mjs";
 import { snowRoof } from "./outside-mountain.mjs";
 
 export { render };
@@ -55,7 +55,7 @@ function gondola(sc, x0, x1, z0, h, decks, id) {
 }
 function windows(sc, a0, a1, z, h, n, y1, skip) {
   const gap = (a1 - a0) / n;
-  for (let i = 0; i < n; i++) { const m = a0 + gap * (i + 0.5); if (skip && Math.abs(m - skip) < 0.55) continue; sc.solids.push(...windowAt("S", y1, m - 0.15, m + 0.15, z, z + h, { cross: false, sill: "woodDark", frame: "woodDark" })); windowGlow(sc, m, y1 + 0.7, 0.7, 0.2); }
+  for (let i = 0; i < n; i++) { const m = a0 + gap * (i + 0.5); if (skip && Math.abs(m - skip) < 0.55) continue; sc.solids.push(...winL(sc, "S", y1, m - 0.15, m + 0.15, z, z + h, { cross: false, sill: "woodDark", frame: "woodDark" })); windowGlow(sc, m, y1 + 0.7, 0.7, 0.2); }
 }
 function steps(sc, a0, a1, y1, z0, id) {
   const n = Math.round(z0 / 0.18), st = [], run = 0.3;
@@ -88,7 +88,7 @@ function step2(sc) {
   S.push(box(bx - 0.85, CY - 0.85, 0, 1.7, 1.7, 0.12, "stone", { id: "pad" }));
   S.push(group([box(bx - w / 2, CY - w / 2, 0.12, w, w, 0.8, "straw", { boards: 0.2, lineMat: "woodDark", id: "bk" }), box(bx - w / 2 - 0.05, CY - w / 2 - 0.05, 0.12 + 0.72, w + 0.1, w + 0.1, 0.08, "woodDark", { id: "br" })], { id: "bg" }));
   S.push(...doorAtZ(sc, CY + w / 2, bx - 0.28, bx + 0.28, 0.12, 0.6));
-  S.push(...windowAt("S", CY + w / 2, bx + 0.42, bx + 0.58, 0.45, 0.75, { cross: false }).slice(0, 0));
+  S.push(...winL(sc, "S", CY + w / 2, bx + 0.42, bx + 0.58, 0.45, 0.75, { cross: false }).slice(0, 0));
   S.push(group([box(bx - 0.14, CY - 0.14, 0.92, 0.28, 0.28, 0.2, "iron", { id: "bn" }), box(bx - 0.08, CY - 0.08, 1.12, 0.16, 0.16, 0.14, sc.o.night ? "lit" : "pumpkin", { id: "fl" })], { id: "burner" }));
   if (sc.o.night) (sc.lamps ||= []).push({ x: bx, y: CY, z: 1.2, floorZ: 0.12, pool: 1.6, quiet: false });
   for (const [dx, dy, i] of [[-1, -1, 0], [1, -1, 1], [-1, 1, 2], [1, 1, 3]]) S.push(rope(bx + dx * (w / 2 - 0.07), CY + dy * (w / 2 - 0.07), 0.2 + 0.72, zb + 0.5, "rp" + i));
@@ -135,7 +135,7 @@ function step4(sc, cxx = 7.0, withMast = true) {
   windows(sc, x0 + 0.1, x1 - 0.1, zg + 0.42, 0.32, 5, g.y1, cx - 0.3);
   S.push(...doorAtZ(sc, g.y1, cx - 0.55, cx - 0.05, zg, 0.68, "red"));
   steps(sc, cx - 0.65, cx + 0.05, g.y1, zg, "st");
-  for (const x of [x0 + 0.5, cx + 0.9]) { S.push(...windowAt("S", g.y1 - 0.08, x, x + 0.3, zg + 1.0, zg + 1.38, { cross: false, sill: "woodDark" }).slice(0, 0)); }
+  for (const x of [x0 + 0.5, cx + 0.9]) { S.push(...winL(sc, "S", g.y1 - 0.08, x, x + 0.3, zg + 1.0, zg + 1.38, { cross: false, sill: "woodDark" }).slice(0, 0)); }
   S.push(lantern(sc, cx + 0.5, g.y1 + 0.08, zg + 0.5, { floorZ: zg, pool: 1.2 }));
   engine(sc, x0 - 0.7, "e0", CY - 0.8); engine(sc, x1 + 0.4, "e1");
   const cz = g.top + 0.7 + r;
@@ -152,18 +152,22 @@ function step5(sc) {
   // the mooring tower, its deck, a lamp, a dish
   const tx = 9.9, ty = 1.9;
   S.push(group([box(tx - 0.5, ty - 0.5, 0, 1.0, 1.0, 3.0, "stone", { courses: [0.5, 1.0, 1.5, 2.0, 2.5], lineMat: "stone", id: "tw" }), box(tx - 0.8, ty - 0.8, 3.0, 1.6, 1.6, 0.16, "woodDark", { id: "td" })], { id: "tower" }));
-  S.push(...windowAt("S", ty + 0.5, tx - 0.15, tx + 0.15, 1.5, 2.1, { cross: false, sill: "stone" }));
+  S.push(...winL(sc, "S", ty + 0.5, tx - 0.15, tx + 0.15, 1.5, 2.1, { cross: false, sill: "stone" }));
   const rl = []; for (const [x, y] of [[tx - 0.78, ty - 0.78], [tx + 0.7, ty - 0.78], [tx - 0.78, ty + 0.7], [tx + 0.7, ty + 0.7]]) rl.push(box(x, y, 3.16, 0.08, 0.08, 0.5, "woodDark", { id: "tr" + rl.length }));
   rl.push(box(tx - 0.78, ty + 0.7, 3.62, 1.56, 0.05, 0.05, "woodDark", { id: "trh" }));
   S.push(group(rl, { id: "trail" }));
-  S.push(group([box(tx - 0.05, ty - 0.05, 3.16, 0.1, 0.1, 1.1, "steel", { id: "tm" }), ball(tx, ty, 4.1, 0.28, sc.o.night ? "lit" : "glass", { steps: 4, n: 8, id: "tl" })], { id: "tmast" }));
-  S.push(group([box(tx - 0.5, ty - 0.45, 3.16, 0.1, 0.1, 0.5, "steel", { id: "dp" }), ball(tx - 0.46, ty - 0.4, 3.62, 0.3, "steel", { half: true, steps: 4, n: 10, id: "dish" })], { id: "dishg" }));
+  S.push(group([box(tx - 0.05, ty - 0.05, 3.16, 0.1, 0.1, 1.1, "steel", { id: "tm" }), ball(tx, ty, 4.1, 0.28, sc.o.night ? "lit" : "glass", { steps: 3, n: 8, id: "tl" })], { id: "tmast" }));
+  S.push(group([box(tx - 0.5, ty - 0.45, 3.16, 0.1, 0.1, 0.5, "steel", { id: "dp" }), ball(tx - 0.46, ty - 0.4, 3.62, 0.3, "steel", { half: true, steps: 2, n: 8, id: "dish" })], { id: "dishg" }));
   if (sc.o.night) (sc.lamps ||= []).push({ x: tx, y: ty + 0.6, z: 4.2, floorZ: 0, pool: 1.0, quiet: false });
   beam(sc, tx, ty, 4.2, tx + 1.0, ty - 5.0, 8.0, 0.1, 0.9, 0.028);
   // a crane and crates by the gangway side
   S.push(group([box(9.4, 5.2, 0, 0.7, 0.7, 0.15, "stone", { id: "cb" }), box(9.65, 5.45, 0.15, 0.2, 0.2, 2.0, "iron", { id: "cm" }), box(8.4, 5.5, 2.1, 1.4, 0.18, 0.18, "iron", { id: "ca" }), box(8.45, 5.53, 1.3, 0.05, 0.05, 0.8, "rope", { id: "cr" })], { id: "crane" }));
   S.push(group([box(8.3, 5.4, 0.0, 0.5, 0.5, 0.5, "wood", { boards: 0.25, id: "cr1" }), box(8.4, 5.9, 0.0, 0.4, 0.4, 0.35, "cork", { id: "cr2" })], { id: "crates" }));
   S.push(lantern(sc, 5.2, 4.9, 0.9, { post: true, pool: 1.5 }));
+  const k2x = 6.3, k2y = 6.3;
+  S.push(box(k2x - 0.25, k2y - 0.25, 0, 0.5, 0.5, 0.3, "straw", { id: "k2bk" }), rope(k2x - 0.2, k2y, 0.3, 1.0, "k2r0"), rope(k2x + 0.2, k2y, 0.3, 1.0, "k2r1"));
+  S.push(spindle(k2x, k2y, 1.5, 0.7, 0.4, "cream", { mats: ["cream", "red", "cream", "red", "cream"], id: "k2env", steps: 5, n: 8 }));
+  S.push(group([box(4.5, 6.4, 0, 0.08, 0.08, 1.7, "woodDark", { id: "wsp" }), box(4.58, 6.37, 1.45, 0.7, 0.14, 0.2, "red", { id: "wsa" }), box(5.28, 6.38, 1.47, 0.35, 0.1, 0.14, "cream", { id: "wsb" })], { id: "wsock" }));
   sc.places.roof = sc.places.roof;
 }
 

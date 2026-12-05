@@ -34,6 +34,11 @@ for (const [id, M] of kinds) {
 for (const [id, M] of kinds) {
   rows.push(`<section><h2>${M.NAME}: the growth, the five steps side by side at one scale (light)</h2><div class="row strip">${M.STEPS.map((s) => `<figure class="ql"><div class="art">${sized(draw(M, s, 0, false), 0.5)}</div><figcaption>${s.step}. ${s.name}</figcaption></figure>`).join("")}</div></section>`);
 }
+{
+  // the phone: the top step at the width it shows on a 390 px phone (358 px of picture), day on the light page and night on the dark page
+  const fig = (M, dark) => { const top = M.STEPS[4], r = draw(M, top, 0, dark), w = +/width="(\d+)"/.exec(r.svg)[1]; return `<figure class="${dark ? "qd" : "ql"}"><div class="art">${sized(r, 358 / w)}</div><figcaption>${M.NAME}, ${dark ? "night" : "day"}, 358 px wide</figcaption></figure>`; };
+  rows.push(`<section><h2>Phone size: each top step at the width it shows on a 390 px phone</h2><div class="row">${kinds.map(([, M]) => fig(M, false) + fig(M, true)).join("")}</div></section>`);
+}
 const html = `<!doctype html><meta charset="utf-8"><title>Quarters outsides, batch D22</title><style>
 ${boardCss()}
 body{margin:0;padding:20px;font:13px/1.35 Inter,system-ui,sans-serif;background:#f4f2ee;color:#222;width:2600px}

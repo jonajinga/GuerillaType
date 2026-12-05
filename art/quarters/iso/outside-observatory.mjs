@@ -11,7 +11,7 @@
    the front, so the door and the yard are clear in every view. The places: sc.places.door, .roof, .yard
    (4 by 3 on its own grid), .flag. By night the lamps and windows glow; in winter the roofs take snow. */
 
-import { box, group, N, V, prism, archPts, fb, windowAt, doorAt, scene, nat, tree, groundTop, snowOn, leaves, yardPad, flagPole, lantern, lampGlow, windowGlow, render, hash, lathe, WIN, ball, beam } from "./outside-20-lib.mjs";
+import { box, group, N, V, prism, archPts, fb, windowAt, winL, doorAt, scene, nat, tree, groundTop, snowOn, leaves, yardPad, flagPole, lantern, lampGlow, windowGlow, render, hash, lathe, WIN, ball, beam, slit } from "./outside-20-lib.mjs";
 import { snowRoof } from "./outside-mountain.mjs";
 
 export { render };
@@ -26,8 +26,17 @@ function tube(x, y0, z0, len, t, a, id, mat = "steel") {
   const c = Math.cos(a), s = Math.sin(a), ux = -c, uz = s, nx = s, nz = c, hw = t / 2;
   const q = (u, w) => [y0 + ux * u + nx * w * -1, z0 + uz * u + nz * w];
   const body = prism("x", [q(0, -hw), q(len, -hw * 0.8), q(len, hw * 0.8), q(0, hw)].map(([a2, b]) => [a2, b]), x - 0.14, 0.28, mat, { id });
-  const ring = (u, i) => prism("x", [q(u, -hw * 1.06), q(u + 0.1, -hw * 1.06), q(u + 0.1, hw * 1.06), q(u, hw * 1.06)], x - 0.16, 0.32, "brass", { id: id + "r" + i });
+  const ring = (u, i) => prism("x", [q(u, -hw * 1.04), q(u + 0.06, -hw * 1.04), q(u + 0.06, hw * 1.04), q(u, hw * 1.04)], x - 0.15, 0.3, "iron", { id: id + "r" + i });
   const dew = prism("x", [q(len, -hw * 0.95), q(len + 0.22, -hw * 1.0), q(len + 0.22, hw * 1.0), q(len, hw * 0.95)], x - 0.15, 0.3, "iron", { id: id + "d" });
+  return group([body, ring(len * 0.3, 0), ring(len * 0.65, 1), dew], { id: id + "g" });
+}
+/* the same tube pointing east and up, from (x0, y, z0) */
+function tubeE(x0, y, z0, len, t, a, id, mat = "steel") {
+  const c = Math.cos(a), s = Math.sin(a), nx = -s, nz = c, hw = t / 2;
+  const q = (u, w) => [x0 + c * u + nx * w, z0 + s * u + nz * w];
+  const body = prism("y", [q(0, -hw), q(len, -hw * 0.8), q(len, hw * 0.8), q(0, hw)], y - 0.14, 0.28, mat, { id });
+  const ring = (u, i) => prism("y", [q(u, -hw * 1.04), q(u + 0.06, -hw * 1.04), q(u + 0.06, hw * 1.04), q(u, hw * 1.04)], y - 0.15, 0.3, "iron", { id: id + "r" + i });
+  const dew = prism("y", [q(len, -hw * 0.95), q(len + 0.22, -hw), q(len + 0.22, hw), q(len, hw * 0.95)], y - 0.15, 0.3, "iron", { id: id + "d" });
   return group([body, ring(len * 0.3, 0), ring(len * 0.65, 1), dew], { id: id + "g" });
 }
 function mount(x, y, z, id) { return group([box(x - 0.2, y - 0.2, z, 0.4, 0.4, 0.18, "brass", { id: id + "m" }), box(x - 0.12, y - 0.12, z + 0.18, 0.24, 0.24, 0.12, "brass", { id: id + "n" })], { id }); }
@@ -62,7 +71,7 @@ function hut(sc, step) {
     S.push(box(x1 + 0.05, y0 + 0.2, 0, 0.4, 0.07, h + 0.14, "wood", { courses: Array.from({ length: 6 }, (_, i) => 0.25 + i * 0.28), lineMat: "woodDark", id: "ladder" }));
     sc.places.roof = [x0 + 0.9, y0 + 1.0, h + 1.9];
   }
-  S.push(...doorAt("S", y1, m - 0.3, m + 0.3, h - 0.25, { leaf: "red" }), ...windowAt("S", y1, x0 + 0.25, x0 + 0.6, 0.55, h - 0.35, { cross: false }), ...(x1 - x0 > 2 ? windowAt("S", y1, x1 - 0.65, x1 - 0.3, 0.55, h - 0.35, { cross: false }) : []));
+  S.push(...doorAt("S", y1, m - 0.3, m + 0.3, h - 0.25, { leaf: "red" }), ...winL(sc, "S", y1, x0 + 0.25, x0 + 0.6, 0.55, h - 0.35, { cross: false }), ...(x1 - x0 > 2 ? winL(sc, "S", y1, x1 - 0.65, x1 - 0.3, 0.55, h - 0.35, { cross: false }) : []));
   windowGlow(sc, x0 + 0.42, y1 + 0.6, 0.8);
   S.push(lantern(sc, m + 0.7, y1 + 0.12, h - 0.55, { floorZ: 0, pool: 1.3 }));
   sc.places.door = { face: "S", x: m, y: y1, w: 0.6, h: h - 0.25, z: 0 };
@@ -73,8 +82,9 @@ function hut(sc, step) {
 function dome(sc, view, x, y, r, hd, id, o = {}) {
   const S = sc.solids, gl = sc.o.night ? "lit" : "glass";
   S.push(group([lathe(x, y, 0, view, W, D, [[r + 0.02, hd], [r + 0.02, 0.35], [r + 0.12, 0.0]], "plaster", { id: id + "d" }), lathe(x, y, hd - 0.02, view, W, D, [[r + 0.14, 0.12], [r + 0.14, 0]], "stone", { id: id + "ring" })], { id: id + "dg" }));
-  S.push(group([ball(x, y, hd + 0.1, r * 1.02, "steel", { half: true, steps: 7, n: 16, id: id + "dm" }), lathe(x, y, hd + 0.1 + r * 1.0, view, W, D, [[0.04, 0.34], [0.05, 0]], "brass", { id: id + "fin" })], { id: id + "domeg" }));
-  if (o.tube !== false) S.push(tube(x, y - 0.1, hd + 0.1 + r * 0.55, r * 1.25, r * 0.34, 0.85, id + "t"));
+  const zc = hd + 0.1, R = r * 1.02, parts = [ball(x, y, zc, R, "steel", { half: true, steps: 7, n: 16, id: id + "dm" }), lathe(x, y, zc + R, view, W, D, [[0.04, 0.34], [0.05, 0]], "brass", { id: id + "fin" }), slit(x, y, zc, R, 0.06, 1.25, Math.max(0.22, r * 0.2), id + "slit")];
+  if (o.tube !== false) parts.push(tubeE(x + R * Math.sin(0.62) - 0.1, y, zc + R * Math.cos(0.62) - 0.1, r * 1.2, r * 0.3, 0.75, id + "t"));
+  S.push(group(parts, { id: id + "domeg" }));
   void gl;
 }
 
@@ -95,7 +105,7 @@ function hall(sc, x0, x1, y0, y1, h, id, wins = 3) {
   S.push(group([box(x0, y0, 0, x1 - x0, y1 - y0, h, "plaster", { id }), box(x0 - 0.06, y0 - 0.06, h - 0.02, x1 - x0 + 0.12, y1 - y0 + 0.12, 0.14, "stone", { id: id + "c" }), box(x0 - 0.04, y0 - 0.04, 0, x1 - x0 + 0.08, y1 - y0 + 0.08, 0.14, "stone", { id: id + "p" })], { id: id + "g" }));
   if (winterOf(sc)) S.push(box(x0 - 0.06, y0 - 0.06, h + 0.12, x1 - x0 + 0.12, y1 - y0 + 0.12, 0.07, "snow", { id: id + "sn" }));
   const n = wins, gap = (x1 - x0) / (n + 1);
-  for (let i = 1; i <= n; i++) { const m = x0 + gap * i; if (Math.abs(m - (x0 + x1) / 2) < 0.6) continue; S.push(...windowAt("S", y1, m - 0.17, m + 0.17, 0.6, h - 0.35, { cross: false })); windowGlow(sc, m, y1 + 0.6, 0.7); }
+  for (let i = 1; i <= n; i++) { const m = x0 + gap * i; if (Math.abs(m - (x0 + x1) / 2) < 0.6) continue; S.push(...winL(sc, "S", y1, m - 0.17, m + 0.17, 0.6, h - 0.35, { cross: false })); windowGlow(sc, m, y1 + 0.6, 0.7); }
 }
 
 function steps3(sc, view) {
