@@ -392,7 +392,15 @@ function shadesOf(n, scene, view) {
     const k = L * 0.3;
     cp.push([cx + k, cy + k], [cx - k, cy - k]); ch = hull2(cp);
   }
-  const cast = hull2([...(aloft ? [] : ch), ...V.map((v) => { const [x, y] = R(v[0], v[1]), h = Math.max(0, Math.min(v[2] - zs, CAST_CAP)); return [x + CAST[0] * h, y + CAST[1] * h]; })]);
+  const proj = (vs) => vs.map((v) => { const [x, y] = R(v[0], v[1]), h = Math.max(0, Math.min(v[2] - zs, CAST_CAP)); return [x + CAST[0] * h, y + CAST[1] * h]; });
+  const cast = hull2([...(aloft ? [] : ch), ...proj(V)]);
+  // an open thing (a hammock between its posts, a table on legs) casts the shadows of its parts, not one
+  // block: when its parts' shadows cover well under the whole hull, each part casts its own
+  let parts = null;
+  if (n.items && n.items.length > 1 && n.items.length <= 12) {
+    const ph = n.items.map((it) => vertsOf(it)).filter((vs) => vs.length).map((vs) => hull2(proj(vs))).filter((h) => h.length >= 3);
+    if (ph.reduce((a, h) => a + area2(h), 0) < 0.7 * area2(cast)) parts = [...(aloft ? [] : [ch]), ...ph];
+  }
   let rr = null;
   if (sf) { const a = R(sf.rect[0], sf.rect[1]), b = R(sf.rect[2], sf.rect[3]); rr = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; }
   const fit = (p) => (rr ? clipRect(p, rr) : p);
@@ -400,8 +408,9 @@ function shadesOf(n, scene, view) {
   if (castC.length < 3) return [];
   const toW = (p) => { const [x, y] = unrot(p[0], p[1], view, W, D); return [x, y, zs]; };
   const cw = castC.map(toW), kw = contC.length >= 3 && !aloft ? contC.map(toW) : null;
+  const pw = parts ? parts.map((h) => fit(thin(h, 6))).filter((h) => h.length >= 3).map((h) => h.map(toW)) : null;
   const xs = cw.map((p) => p[0]), ys = cw.map((p) => p[1]);
-  return [{ id: `${n.id}~sh`, polys: [], shade: [{ pts: cw, fill: "var(--q-cast)" }, ...(kw ? [{ pts: kw, fill: "var(--q-contact)" }] : [])], ground: { of: n.id, kind: "floor", base: base.map((v) => R(v[0], v[1])), contact: contC, surface: sf, zs },
+  return [{ id: `${n.id}~sh`, polys: [], shade: [pw ? { multi: pw, fill: "var(--q-cast)" } : { pts: cw, fill: "var(--q-cast)" }, ...(kw ? [{ pts: kw, fill: "var(--q-contact)" }] : [])], ground: { of: n.id, kind: "floor", base: base.map((v) => R(v[0], v[1])), contact: contC, surface: sf, zs },
     bb: [Math.min(...xs), Math.min(...ys), zs, Math.max(...xs), Math.max(...ys), zs], layer: "solid", shadow: null }];
 }
 /* a hung thing's shadow on its wall: its front faces laid on the wall plane and moved down and right on screen */
@@ -472,6 +481,34 @@ export function aoWall(r, side, ht = 0.45) {
   return aoBand([[...q[0], 0], [...q[1], 0], [...q[1], ht], [...q[0], ht]], [...q[0], 0], [...q[0], ht]);
 }
 
+/* ---- materials -------------------------------------------------- */
+/* The four families every quarters thing is made of, drawn one way each (the audit of 5 December 2026
+   found wood, metal, cloth and glass drawn four ways). A solid only names its material (a token name, or
+   the kit's three tones of one); render() gives the family's treatment:
+     wood   three tones and the one edge ink, and one grain: a few fine lines along the face's long side,
+            staggered (a fine mark, so it shows from about 96 px up and never at room scale);
+     metal  brass and gold (warm), iron and steel (cool): a hard highlight streak along the edge of each
+            lit face nearest the light, and down the lit side of a round body, where a face is big enough
+            to hold it (12 px across) and the drawing is above the room scale (S 40 and up: at S = 32 a
+            room keeps its bytes for its things). Copper and leather are colours here (book spines), not families;
+     cloth  soft: its inner edges are drawn in its own shadow tone, never the line ink, and it takes no
+            fine marks; the outline ring still holds its silhouette;
+     glass  translucent: what stands behind shows through at reduced strength, with a pale highlight
+            streak across the face; never an opaque panel. (A window's glass is the sky outside, q-win,
+            and stays as it is.)
+   QM lists them; matName() reads a material from a token name or from tones made of one token. */
+export const QM = {
+  wood: { family: "wood" }, woodDark: { family: "wood" }, floor: { family: "wood" }, cork: { family: "wood" }, bamboo: { family: "wood" },
+  brass: { family: "metal", shine: "warm" }, gold: { family: "metal", shine: "warm" },
+  iron: { family: "metal", shine: "cool" }, steel: { family: "metal", shine: "cool" },
+  cloth: { family: "cloth" }, canvas: { family: "cloth" }, cream: { family: "cloth" },
+  glass: { family: "glass" },
+};
+export const GLASS_OPACITY = 0.3;
+export const matName = (m) => (typeof m === "string" ? m : Array.isArray(m) && typeof m[1] === "string" ? (m[1].match(/^var\(--vb-([a-zA-Z]+)\)$/) || [])[1] || null : null);
+export const familyOf = (m) => (QM[matName(m)] || {}).family || null;
+const hash1 = (a) => { let h = 2166136261; for (const v of a) h = Math.imul(h ^ Math.round(v * 1000), 16777619); return ((h >>> 0) % 10007) / 10007; };
+
 /* ---- line weight by rank (art/STANDARD.md, section 5) --------------- */
 /* sw is the outline: the outer silhouette, at full weight. Inner edges (where two faces of a thing meet,
    seams, mullions, panel and stone courses) are 60 percent of it; fine marks (key grids, grain, a screen's
@@ -518,23 +555,66 @@ export function render(scene, cam, o = {}) {
     const m = dnorm([nx, ny, nz]);
     if (m[0] + m[1] + m[2] <= 1e-6) return;
     if (p.ao) return drawAo(p);
-    const t = p.tone ?? toneOf([nx, ny, nz]);
-    push({ d: poly(p.pts), fill: tones(p.mat)[t], kind: "f" });
-    if (p.lines) push({ d: p.lines.map((l) => compact(l.map((q) => pj(...q)), false)).join(""), stroke: tones(p.lineMat || p.mat)[2], kind: "l", rank: p.lineRank || "inner" });
+    const t = p.tone ?? toneOf([nx, ny, nz]), fam = familyOf(p.mat), T3 = tones(p.mat);
+    push({ d: poly(p.pts), fill: T3[t], kind: "f", ...(fam === "cloth" ? { stroke: T3[2] } : fam === "glass" ? { op: GLASS_OPACITY } : {}) });
+    if (p.lines) push({ d: p.lines.map((l) => compact(l.map((q) => pj(...q)), false)).join(""), stroke: tones(p.lineMat || p.mat)[2], kind: "l", rank: fam === "cloth" ? "fine" : p.lineRank || "inner" });
+    if (p.pts.length === 4 && !p.tone) {
+      if (fam === "wood" && !p.lines) woodGrain(p);
+      else if (fam === "metal" && t < 2) cand.push([p, QM[matName(p.mat)].shine === "warm" ? "var(--q-shine-warm)" : "var(--q-shine-cool)", 0.2, false]);
+      else if (fam === "glass") cand.push([p, "var(--q-glass-streak)", 0.16, true]);
+    }
+  };
+  /* wood: up to five fine lines along the long side of a face, each over part of its length */
+  const woodGrain = (p) => {
+    const [a, b, , d] = p.pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+    const lu = Math.hypot(...u), lv = Math.hypot(...v), [L, Sd, sw] = lu >= lv ? [u, v, false] : [v, u, true], ls = Math.min(lu, lv);
+    if (ls < 0.06 || Math.max(lu, lv) < 0.2) return;
+    const n = Math.max(1, Math.min(5, Math.round(ls / 0.09))), seed = hash1(a.concat(b)), ln = [];
+    for (let i = 0; i < n; i++) {
+      const f = (i + 0.5) / n, s0 = 0.06 + hash1([seed, i]) * 0.3, s1 = Math.min(0.96, s0 + 0.3 + hash1([i, seed]) * 0.4);
+      const P = (g) => [a[0] + L[0] * g + Sd[0] * f, a[1] + L[1] * g + Sd[1] * f, a[2] + L[2] * g + Sd[2] * f];
+      ln.push(compact([pj(...P(s0)), pj(...P(s1))], false));
+    }
+    void sw;
+    push({ d: ln.join(""), stroke: tones(p.mat)[2], kind: "l", rank: "fine" });
+  };
+  /* metal and glass: a hard streak. Metal: a band along the face's edge nearest the light, inset at the
+     ends. Glass: a slanted band across the face. Only where the face is 12 px across or more. */
+  const streak = (p, fill, wd, slant = false) => {
+    const q = p.pts.map((v) => pj(...v));
+    const side = (i, j) => Math.hypot(q[j][0] - q[i][0], q[j][1] - q[i][1]);
+    if (Math.min(side(0, 1), side(1, 2)) < 12) return;
+    // the pair of opposite edges that runs longer; of the two, the one nearer the upper left
+    const pairs = side(0, 1) >= side(1, 2) ? [[0, 1], [3, 2]] : [[1, 2], [0, 3]];
+    const mid = ([i, j]) => (q[i][0] + q[j][0] + q[i][1] + q[j][1]) / 2;
+    const [e, f] = mid(pairs[0]) <= mid(pairs[1]) ? pairs : [pairs[1], pairs[0]];
+    const L = (g, h) => [q[e[0]][0] + (q[e[1]][0] - q[e[0]][0]) * g + (q[f[0]][0] - q[e[0]][0] + (q[f[1]][0] - q[f[0]][0] - q[e[1]][0] + q[e[0]][0]) * g) * h,
+      q[e[0]][1] + (q[e[1]][1] - q[e[0]][1]) * g + (q[f[0]][1] - q[e[0]][1] + (q[f[1]][1] - q[f[0]][1] - q[e[1]][1] + q[e[0]][1]) * g) * h];
+    const pts = slant ? [L(0.18, 0.04), L(0.3, 0.04), L(0.12, 0.96), L(0.0 + 0.02, 0.96)] : [L(0.12, 0.12), L(0.88, 0.12), L(0.88, 0.12 + wd), L(0.12, 0.12 + wd)];
+    push({ d: compact(pts, true), fill, kind: "s" });
+    if (slant) push({ d: compact([L(0.36, 0.04), L(0.4, 0.04), L(0.3, 0.96), L(0.26, 0.96)], true), fill, kind: "s" });
   };
   const drawCyl = (c) => {
     const [cx, cy] = pj(c.cx, c.cy, c.z), [, ty] = pj(c.cx, c.cy, c.z + c.h);
-    const rx = r1(1.2247 * c.r * S), ry = r1(0.7071 * c.r * S), t = tones(c.mat);
+    const rx = r1(1.2247 * c.r * S), ry = r1(0.7071 * c.r * S), t = tones(c.mat), fam = familyOf(c.mat);
     const x0 = r1(cx), yb = r1(cy), yt = r1(ty);
     for (const q of [[x0 - rx, yb], [x0 + rx, yb], [x0, yb + ry], [x0, yt - ry]]) { minX = Math.min(minX, q[0]); maxX = Math.max(maxX, q[0]); minY = Math.min(minY, q[1]); maxY = Math.max(maxY, q[1]); }
     push({ d: `M${x0 - rx} ${yt}V${yb}A${rx} ${ry} 0 0 0 ${x0} ${r1(yb + ry)}V${r1(yt + ry)}A${rx} ${ry} 0 0 1 ${x0 - rx} ${yt}Z`, fill: t[1], kind: "f" });
     push({ d: `M${x0 + rx} ${yt}V${yb}A${rx} ${ry} 0 0 1 ${x0} ${r1(yb + ry)}V${r1(yt + ry)}A${rx} ${ry} 0 0 0 ${x0 + rx} ${yt}Z`, fill: t[2], kind: "f" });
     push({ d: `M${x0 - rx} ${yt}A${rx} ${ry} 0 1 1 ${x0 + rx} ${yt}A${rx} ${ry} 0 1 1 ${x0 - rx} ${yt}Z`, fill: t[0], kind: "f" });
+    if (fam === "glass") for (const e of els.slice(-3)) e.op = GLASS_OPACITY;
+    // metal and glass: a streak down the lit side of the body
+    if ((fam === "metal" || fam === "glass") && S >= 40 && rx >= 10 && yb - yt >= 8) {
+      const a = r1(x0 - rx * 0.62), b = r1(x0 - rx * (fam === "glass" ? 0.5 : 0.42)), k = (x) => r1(ry * Math.sqrt(Math.max(0, 1 - ((x - x0) / rx) ** 2)));
+      push({ d: `M${a} ${r1(yt + k(a) + 1)}H${b}V${r1(yb + k(b) - 1)}H${a}Z`, fill: fam === "glass" ? "var(--q-glass-streak)" : QM[matName(c.mat)].shine === "warm" ? "var(--q-shine-warm)" : "var(--q-shine-cool)", kind: "s" });
+    }
   };
   const grounds = [], defs = new Map();
+  let cand = [];
+  const shPath = (sh) => (sh.multi ? sh.multi.map((pts) => poly(pts)).join("") : poly(sh.pts));
   const drawShade = (s) => {
     for (const sh of s.shade) {
-      const d = sh.multi ? sh.multi.map((pts) => poly(pts)).join("") : poly(sh.pts);
+      const d = shPath(sh);
       push({ d, fill: sh.fill, kind: "s" });
     }
     if (s.ground) grounds.push(s.ground);
@@ -554,7 +634,10 @@ export function render(scene, cam, o = {}) {
   const drawLeaf = (s) => {
     if (s.shade) return drawShade(s);
     if (s.ao) return drawAo(s);
-    ids.push(s.bb.map((v) => r1(v)).join(",")); if (s.cyl) drawCyl(s.cyl); for (const p of s.polys) face(p);
+    ids.push(s.bb.map((v) => r1(v)).join(",")); if (s.cyl) drawCyl(s.cyl);
+    cand = []; for (const p of s.polys) face(p);
+    // one streak a part: on its biggest lit metal or glass face
+    if (cand.length && S >= 40) { const ar = (p) => { const q = p.pts.map((v) => pj(...v)); return area2(q); }; cand.sort((a, b) => ar(b[0]) - ar(a[0])); streak(...cand[0]); }
   };
   /* Line weight by rank (art/STANDARD.md, section 5): every face is stroked at the inner weight, and each
      thing (a top-level solid, or a nested one that casts its own shadow) is wrapped in a group whose filter
@@ -579,7 +662,7 @@ export function render(scene, cam, o = {}) {
         const it = s.items[i], shs = flat.includes(it) ? flat.filter((q) => Math.abs(q.ground.zs - it.ground.zs) < 1e-6) : [];
         if (shs.length > 1) {
           if (done.has(it.ground.zs)) continue; done.add(it.ground.zs);
-          for (const k of [0, 1]) for (const q of shs) if (q.shade[k]) push({ d: poly(q.shade[k].pts), fill: q.shade[k].fill, kind: "s" });
+          for (const k of [0, 1]) for (const q of shs) if (q.shade[k]) push({ d: shPath(q.shade[k]), fill: q.shade[k].fill, kind: "s" });
           for (const q of shs) grounds.push(q.ground);
           continue;
         }
@@ -599,7 +682,7 @@ export function render(scene, cam, o = {}) {
   // shadows that lie on the ground (z = 0) are under everything standing, so they go down first, all the
   // casts as one path and then all the contacts as one (overlapping casts do not darken twice)
   const all = withShades(scene.solids || [], scene, view, true), low = all.filter((s) => s.shade && s.ground.kind === "floor" && (s.ground.surface ? s.ground.surface.floor : s.bb[5] <= 1e-3));
-  for (const k of [0, 1]) for (const s of low) if (s.shade[k]) push({ d: poly(s.shade[k].pts), fill: s.shade[k].fill, kind: "s" });
+  for (const k of [0, 1]) for (const s of low) if (s.shade[k]) push({ d: shPath(s.shade[k]), fill: s.shade[k].fill, kind: "s" });
   for (const s of low) grounds.push(s.ground);
   drawList(all.filter((s) => !low.includes(s)));
 
@@ -607,7 +690,7 @@ export function render(scene, cam, o = {}) {
   const out = []; let last = null;
   for (const e of els) {
     if (e.kind === "close" && last && last.kind === "open") { out.pop(); last = out[out.length - 1] || null; continue; }
-    if (last && (e.kind === "f" || e.kind === "s") && last.kind === e.kind && e.fill === last.fill) last.d += e.d; else { last = { ...e }; out.push(last); }
+    if (last && (e.kind === "f" || e.kind === "s") && last.kind === e.kind && e.fill === last.fill && e.stroke === last.stroke && e.op === last.op) last.d += e.d; else { last = { ...e }; out.push(last); }
   }
   const pad = 3;
   const w = Math.ceil(maxX - minX + 2 * pad), h = Math.ceil(maxY - minY + 2 * pad), vx = r1(minX - pad), vy = r1(minY - pad);
@@ -619,7 +702,7 @@ export function render(scene, cam, o = {}) {
   // one gradient holds the stops; each band's gradient borrows them (href) and sets only its line
   const grads = defs.size ? `<linearGradient id="qao"><stop offset="0" stop-color="var(--q-ao)"/><stop offset="1" stop-color="var(--q-ao)" stop-opacity="0"/></linearGradient>` + [...defs].map(([g, id]) => `<linearGradient id="${id}" href="#qao" gradientUnits="userSpaceOnUse" ${g}/>`).join("") : "";
   const rings = out.filter((e) => e.kind === "open").length;
-  const body = `<defs>${grads}${rings ? ring : ""}</defs>`.replace("<defs></defs>", "") + out.map((e) => e.kind === "open" ? `<g filter="url(#${fid})">` : e.kind === "close" ? "</g>" : e.kind === "f" ? `<path d="${e.d}" fill="${e.fill}"/>` : e.kind === "s" ? `<path d="${e.d}" fill="${e.fill}" stroke="none"/>` : e.rank === "fine" && !L.fine ? "" : `<path d="${e.d}" fill="none" stroke="${e.stroke}" stroke-width="${lw(e.rank === "fine" ? L.fine : L.inner)}"/>`).join("");
+  const body = `<defs>${grads}${rings ? ring : ""}</defs>`.replace("<defs></defs>", "") + out.map((e) => e.kind === "open" ? `<g filter="url(#${fid})">` : e.kind === "close" ? "</g>" : e.kind === "f" ? `<path d="${e.d}" fill="${e.fill}"${e.stroke ? ` stroke="${e.stroke}"` : ""}${e.op ? ` fill-opacity="${e.op}"` : ""}/>` : e.kind === "s" ? `<path d="${e.d}" fill="${e.fill}" stroke="none"/>` : e.rank === "fine" && !L.fine ? "" : `<path d="${e.d}" fill="none" stroke="${e.stroke}" stroke-width="${lw(e.rank === "fine" ? L.fine : L.inner)}"/>`).join("");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vx} ${vy} ${w} ${h}" width="${w}" height="${h}"><g stroke="var(--vb-line)" stroke-width="${lw(L.inner)}" stroke-linejoin="round">${body}</g></svg>`;
   return { svg, body, elements: out.filter((e) => e.kind !== "close").length + 2 + (rings ? 6 : 0), bytes: Buffer.byteLength(svg), w, h, order: ids, grounds, weights: L };
 }

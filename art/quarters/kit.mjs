@@ -63,6 +63,11 @@ const SINGLE = {
   "q-cast": ["rgba(43,34,25,.17)", "rgba(0,0,0,.36)"],
   "q-contact": ["rgba(43,34,25,.2)", "rgba(0,0,0,.42)"],
   "q-ao": ["rgba(43,34,25,.2)", "rgba(0,0,0,.38)"],
+  /* the materials' highlights (iso/kit.mjs QM): warm metal (brass, gold, copper), cool metal (iron,
+     steel), and the pale streak across glass */
+  "q-shine-warm": ["rgba(255,244,205,.6)", "rgba(255,236,180,.42)"],
+  "q-shine-cool": ["rgba(255,255,255,.42)", "rgba(230,236,242,.3)"],
+  "q-glass-streak": ["rgba(255,255,255,.55)", "rgba(235,245,250,.35)"],
 };
 const THEMES = { light: theme("light"), dark: theme("dark") };
 /* Every variable, light and dark. */

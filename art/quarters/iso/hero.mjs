@@ -468,17 +468,18 @@ function shelfGlass(o = {}) {
   p.push(box(0, 0, H - 0.1, w, d, 0.1, "woodDark"));
   if (hero) p.push(box(-0.02, -0.0, H - 0.02, w + 0.04, d + 0.02, 0.025, "woodDark"));
   for (const [x, y] of [[0, 0], [w - 0.04, 0], [0, d - 0.04], [w - 0.04, d - 0.04]]) p.push(box(x, y, 0.14, 0.04, 0.04, H - 0.24, "woodDark"));
-  p.push(box(0.04, 0, 0.14, w - 0.08, 0.03, H - 0.24, "night"));
-  p.push(box(0.04, 0.03, 0.14, w - 0.08, d - 0.07, 0.012, "night"));
+  // a pale cloth lining at the back and on the floor of the case, so the glass reads as clear (the kit's glass)
+  p.push(box(0.04, 0, 0.14, w - 0.08, 0.03, H - 0.24, "cloth"));
+  p.push(box(0.04, 0.03, 0.14, w - 0.08, d - 0.07, 0.012, "cloth"));
   const set = o.set || ["medal", "cup", "plaque"];
   // the stands: three steps, so each trophy shows
   const xs = [0.25, 0.65, 1.05], zs = [0.152, 0.152, 0.152];
   if (hero) { p.push(box(0.13, 0.12, 0.152, 0.24, 0.2, 0.06, "woodDark"), box(0.53, 0.12, 0.152, 0.24, 0.2, 0.1, "woodDark"), box(0.93, 0.12, 0.152, 0.24, 0.2, 0.04, "woodDark")); zs[0] = 0.212; zs[1] = 0.252; zs[2] = 0.192; }
   set.forEach((kd, i) => p.push(tro(kd, xs[i], 0.22, zs[i], 1.0, { hero, rare: kd !== "medal", ribbon: "blue" })));
-  // the glass: the sheen on the front pane, and the pane's edge at the end
-  p.push(box(0.12, d - 0.012, 0.2, 0.07, 0.012, H - 0.4, "glass"));
-  p.push(box(0.24, d - 0.012, 0.2, 0.025, 0.012, H - 0.4, "glass"));
-  if (hero) { p.push(box(w - 0.012, 0.1, 0.2, 0.012, 0.06, H - 0.4, "glass"), box(w - 0.3, d - 0.012, 0.2, 0.04, 0.012, H - 0.4, "glass")); p.push(box(0.6, d - 0.0, 0.05, 0.1, 0.012, 0.04, "brass")); }
+  // the glass: one clear front pane and one end pane (the kit draws glass translucent, with its streak)
+  p.push(box(0.04, d - 0.012, 0.14, w - 0.08, 0.012, H - 0.24, "glass"));
+  p.push(box(w - 0.016, 0.04, 0.14, 0.012, d - 0.08, H - 0.24, "glass"));
+  if (hero) p.push(box(0.6, d - 0.0, 0.05, 0.1, 0.012, 0.04, "brass"));
   return group(p, { id: "shelf-glass" });
 }
 

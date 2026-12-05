@@ -124,7 +124,27 @@ for (const view of [0, 1]) {
   if (w(tree) !== w(room) || w(mt) !== w(room)) fails.push(`outsides view ${view}: weights ${w(tree)}, ${w(mt)} differ from the rooms' ${w(room)}`);
 }
 
+/* ---- 3. materials (iso/kit.mjs, QM) --------------------------------- */
+/* Glass is translucent and carries a pale streak, never an opaque panel; metal carries its shine above
+   the room scale; cloth has no hard inner line (its edges are drawn in its own shadow tone). */
+let matched = 0;
+{
+  const g = heroShow(HERO.shelfGlass, { surround: false }, 0, 192).svg;
+  const gl = [...g.matchAll(/<path d="[^"]*" fill="var\(--vb-glass[^"]*\)"([^>]*)\/>/g)];
+  if (!gl.length) fails.push("glass case: no glass drawn");
+  for (const m of gl) if (!/fill-opacity="0\.[0-9]+"/.test(m[1])) fails.push("glass case: an opaque glass face");
+  if (!g.includes("var(--q-glass-streak)")) fails.push("glass case: no streak on the glass at 192 px");
+  const b = heroShow(HERO.shelfBrass, { surround: false }, 0, 192).svg;
+  if (!b.includes("var(--q-shine-warm)")) fails.push("brass rail shelf: no warm shine on the brass at 192 px");
+  for (const spec of [...Object.values(HERO), ...Object.values(FLOOR_THINGS)]) {
+    const show = HERO[Object.keys(HERO).find((k) => HERO[k] === spec)] ? heroShow : floorShow;
+    const svg = show(spec, { surround: false }, 0, 192).svg;
+    for (const m of svg.matchAll(/fill="var\(--vb-(cloth|canvas)[^"]*\)" stroke="([^"]*)"/g)) if (!/^var\(--vb-(cloth|canvas)-lo\)$/.test(m[2])) fails.push(`${spec.id}: a hard line inside ${m[1]}`);
+    matched++;
+  }
+}
+
 void heroShow; void deskShow; void floorShow; void wallShow; void rot;
 
-console.log(fails.length ? "FAIL\n" + [...new Set(fails)].join("\n") : `PASS (${checked} shadows measured, ${weighed} drawings weighed)`);
+console.log(fails.length ? "FAIL\n" + [...new Set(fails)].join("\n") : `PASS (${checked} shadows measured, ${weighed} drawings weighed, ${matched} drawings checked for materials)`);
 process.exit(fails.length ? 1 : 0);
