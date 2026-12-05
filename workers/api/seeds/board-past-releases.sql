@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 221 new posts, one feature each, oldest first.
+-- 222 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1352,14 +1352,20 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-01T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-273' AND title = 'Lines people know, in the quotes' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'The whole 1911 encyclopedia', 'The 1911 encyclopedia now holds every article with text of its own, signed or not, from a line on a word to a long article on a country. An article in parts, such as Japan or Egypt, comes whole, each part a section of it. Articles whose pages are not proofread yet are here too, and the guide says how many. The search on the encyclopedia''s page finds an article by the start of the words in its title, and loads much less to do it. A note printed in an article''s margin no longer runs into the sentence beside it. It names the section it starts. A formula set on a line of its own no longer names a section of an article.', 'live', '["library"]', NULL, NULL, 'release-274', 0, NULL, NULL, '2026-12-01T12:00:00.000Z', '2026-12-01T12:00:00.000Z'
+  SELECT 'ideas', 'The whole 1911 encyclopedia', 'The 1911 encyclopedia now holds every article with text of its own, signed or not, from a line on a word to a long article on a country. An article in parts, such as Japan or Egypt, comes whole, each part a section of it. Articles whose pages are not proofread yet are here too, and the guide says how many. Each letter of the encyclopedia has a page of its own, so a page holds a letter''s articles and not all of them, and the first page holds the letters and the search. The search on the encyclopedia''s page finds an article by the start of the words in its title, and loads much less to do it. A note printed in an article''s margin no longer runs into the sentence beside it. It names the section it starts. A formula set on a line of its own no longer names a section of an article.', 'live', '["library"]', NULL, NULL, 'release-274', 0, NULL, NULL, '2026-12-01T12:00:00.000Z', '2026-12-01T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-274' AND title = 'The whole 1911 encyclopedia');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-01T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-274' AND title = 'The whole 1911 encyclopedia' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'A name for every page', 'Every page has its own name in the browser tab and in search results, short enough to read whole, and no two pages share one. The line under each page in search results is one plain sentence, and a poem or parable no longer shows a passage cut off partway. A short story, poem, speech, or parable has its name in quotation marks in the browser tab and in search results, as it does in the line under it. Books and plays stay plain.', 'live', '["library"]', NULL, NULL, 'release-285', 0, NULL, NULL, '2026-12-05T12:00:00.000Z', '2026-12-05T12:00:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-285' AND title = 'A name for every page');
+  SELECT 'ideas', 'A cleaner personal best line', 'A new personal best on the results card now reads "2.40 wpm faster than your old best, 68.00 wpm", beside the words New personal best, with no comma left standing on its own.', 'live', '["typing-test"]', NULL, NULL, 'release-275', 0, NULL, NULL, '2026-12-05T12:00:00.000Z', '2026-12-05T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-275' AND title = 'A cleaner personal best line');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-05T12:00:00.000Z' FROM board_posts
-  WHERE changelog = 'release-285' AND title = 'A name for every page' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+  WHERE changelog = 'release-275' AND title = 'A cleaner personal best line' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A name for every page', 'Every page has its own name in the browser tab and in search results, short enough to read whole, and no two pages share one. The line under each page in search results is one plain sentence, and a poem or parable no longer shows a passage cut off partway. A short story, poem, speech, or parable has its name in quotation marks in the browser tab and in search results, as it does in the line under it. Books and plays stay plain.', 'live', '["library"]', NULL, NULL, 'release-276', 0, NULL, NULL, '2026-12-05T12:00:00.000Z', '2026-12-05T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-276' AND title = 'A name for every page');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-05T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-276' AND title = 'A name for every page' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
