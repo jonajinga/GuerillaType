@@ -294,7 +294,7 @@ export function buildRoom(stepId, { view = 0, mode = "inside", things = true } =
   }
   const p = plan(st);
   sc.plan = st.rooms.map((id) => ROOMS[id]);
-  if (st.id === "hq") sc.floor.push(box(-3.25, 4.25, -0.2, 3, 3.25, 0.2, "grass")); // the courtyard
+  if (st.id === "hq") sc.floor.push(box(-3.25, 4.25, -0.2, 3, 3.25, 0.2, roomT("floor", "grass"))); // the courtyard (its tones sink at night with the floors)
   for (const r of p.rooms) sc.floor.push(roomFloor(r));
   sc.solids.push(...houseWalls(st, p, view, mode));
   if (mode === "outside") { sc.solids.push(...houseRoofs(st, p)); sc.autoGround = true; }

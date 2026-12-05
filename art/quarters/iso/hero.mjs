@@ -11,7 +11,7 @@
    the main features and stays under 6 KB in every view. Everything is the kit's solids, or solids made
    here from the kit's shapes (polys with outward normals), in the kit's material variables. */
 
-import { box, cyl, slope, group, place, render as kitRender, rot as camRot, rotVec, DESK_TOP, DESK_SURFACE } from "./kit.mjs";
+import { box, cyl, slope, group, place, revolve, render as kitRender, rot as camRot, rotVec, DESK_TOP, DESK_SURFACE } from "./kit.mjs";
 import { SPINE_MATS } from "./things.mjs";
 
 /* ---- small helpers on the kit ---------------------------------------- */
@@ -63,6 +63,18 @@ function prismXZ(pts, y0, t, mat, o = {}) {
     const [x0, z0] = pts[i], [x1, z1] = pts[(i + 1) % n];
     const ex = x1 - x0, ez = z1 - z0;
     polys.push({ pts: [[x0, y0, z0], [x1, y0, z1], [x1, y1, z1], [x0, y1, z0]], n: [ez * sg, 0, -ex * sg], mat });
+  }
+  return leafOf(polys, o);
+}
+/* A prism along x: the polygon pts [y, z] from x0 to x0 + t (a bolster running across a bed). */
+function prismYZ(pts, x0, t, mat, o = {}) {
+  const n = pts.length, x1 = x0 + t;
+  let a2 = 0; for (let i = 0; i < n; i++) { const [y0, z0] = pts[i], [y1, z1] = pts[(i + 1) % n]; a2 += y0 * z1 - y1 * z0; }
+  const sg = a2 > 0 ? 1 : -1;
+  const polys = [{ pts: pts.map(([y, z]) => [x1, y, z]), n: [1, 0, 0], mat }, { pts: pts.map(([y, z]) => [x0, y, z]), n: [-1, 0, 0], mat }];
+  for (let i = 0; i < n; i++) {
+    const [y0, z0] = pts[i], [y1, z1] = pts[(i + 1) % n];
+    polys.push({ pts: [[x0, y0, z0], [x0, y1, z1], [x1, y1, z1], [x1, y0, z0]], n: [0, (z1 - z0) * sg, -(y1 - y0) * sg], mat });
   }
   return leafOf(polys, o);
 }
@@ -202,15 +214,36 @@ function withScreen(body, kind, o, Y, x0, x1, z0, z1) {
   SCREEN_BOX[kind] = [[x0, Y, z1], [x1, Y, z1], [x1, Y, z0], [x0, Y, z0]];
   return body;
 }
+/* The keys of a sloped keyboard, a few and large (a grid of three rows, six keys across and a long space bar),
+   as dark patches on the slope: they read at the room's scale, where a fine grid of small keys did not. */
+function keyPatches(x, y, w, d, hb, hf, mat) {
+  const zAt = (Y) => hb + (hf - hb) * (Y - y) / d, ny = (hb - hf) / d, out = [], m = 0.045, pw = (w - 2 * m) / 6, rd = (d - 2 * m) / 3;
+  const key = (c0, c1, r) => {
+    const xa = x + m + c0 * pw + 0.008, xb = x + m + c1 * pw - 0.008, ya = y + m + r * rd + 0.01, yb = y + m + (r + 1) * rd - 0.01, za = zAt(ya) + 0.002, zb = zAt(yb) + 0.002;
+    out.push({ pts: [[xa, ya, za], [xb, ya, za], [xb, yb, zb], [xa, yb, zb]], n: [0, ny, 1], mat });
+  };
+  for (let c = 0; c < 6; c++) { key(c, c + 1, 0); key(c, c + 1, 1); }
+  key(0, 1, 2); key(1, 5, 2); key(5, 6, 2);
+  return out;
+}
 function desktopBuild(o = {}) {
   const hero = !!o.hero, p = [];
   p.push(box(0.06, 0.1, 0, 0.68, 0.48, 0.1, "cream"));
+  // the front of the box: a disk slot and a small lamp, large enough to read
+  p.push(leafOf([sheetXZ([[0.14, 0.04], [0.4, 0.04], [0.4, 0.062], [0.14, 0.062]], 0.581, flat(V("hole")))[0], sheetXZ([[0.6, 0.035], [0.66, 0.035], [0.66, 0.065], [0.6, 0.065]], 0.581, flat(V("leaf-hi")))[0]]));
   if (hero) { p.push(box(0.12, 0.58, 0.04, 0.3, 0.012, 0.018, "iron"), box(0.58, 0.58, 0.045, 0.05, 0.012, 0.05, "steel")); }
   p.push(box(0.34, 0.26, 0.1, 0.12, 0.1, 0.1, "steel"));
   p.push(withScreen(box(0.08, 0.2, 0.2, 0.64, 0.16, 0.54, "cream"), "desktop", o, 0.36, 0.14, 0.66, 0.26, 0.68));
-  p.push(wedge(0.12, 0.62, 0, 0.56, 0.2, 0.05, 0.025, "cloth", { rows: hero ? 3 : 1, cols: hero ? 10 : 0, lineMat: tri("steel") }));
+  // the back: a tube housing, a vent grille of four slats, and the cable down to the box
+  const hb = box(0.2, 0.1, 0.3, 0.4, 0.1, 0.36, "cream");
+  deco(hb, [0.34, 0.42, 0.5, 0.58].flatMap((z) => sheetXZ([[0.27, z], [0.53, z], [0.53, z + 0.045], [0.27, z + 0.045]], 0.0985, flat(V("iron-lo"))).slice(1)));
+  p.push(hb);
+  p.push(box(0.5, 0.06, 0.2, 0.035, 0.05, 0.035, "iron"), box(0.5, 0.06, 0.1, 0.035, 0.035, 0.13, "iron"), box(0.5, 0.06, 0.1, 0.035, 0.1, 0.035, "iron"));
+  const kw = wedge(0.12, 0.62, 0, 0.56, 0.2, 0.05, 0.025, "cloth", { rows: 1, cols: 0, lineMat: tri("steel") });
+  kw.polys.push(...keyPatches(0.12, 0.62, 0.56, 0.2, 0.05, 0.025, flat(V("steel-lo"))));
+  p.push(kw);
   if (hero) p.push(box(0.72, 0.66, 0, 0.07, 0.11, 0.03, "cloth"));
-  return group(p, { id: "desktop", shadow: [0.04, 0.08, 0.8, 0.84] });
+  return group(p, { id: "desktop", shadow: [0.04, 0.04, 0.8, 0.88] });
 }
 function terminalBuild(o = {}) {
   const hero = !!o.hero, p = [];
@@ -515,23 +548,33 @@ function libraryBuild(o = {}) {
 
 /* ======================================================================
    6. THE PET'S PLACE in four kinds (no animals: they come in a later batch) */
+/* The dog bed: a cloth pad ringed by four plump bolsters (eight-sided in section, so the top edge
+   catches the light and the outside turns away), in the olive of the pet's blanket. Flat sides only,
+   so the room's own renderer draws it as well as the kit does. */
 function dogBed(o = {}) {
-  const hero = !!o.hero, w = 1.3, d = 1.0, bt = 0.22, p = [];
-  p.push(box(0, 0, 0, w, d, 0.05, "brick"));
-  p.push(box(0, 0, 0.05, w, 0.2, bt - 0.05, "brick", hero ? { boards: 0.22, lineMat: "brick" } : {}), box(0, d - 0.2, 0.05, w, 0.2, bt - 0.05, "brick", hero ? { boards: 0.22 } : {}));
-  p.push(box(0, 0.2, 0.05, 0.2, d - 0.4, bt - 0.05, "brick"), box(w - 0.2, 0.2, 0.05, 0.2, d - 0.4, bt - 0.05, "brick"));
-  p.push(leafOf([sheetTop([[0.2, 0.2], [w - 0.2, 0.2], [w - 0.2, d - 0.2], [0.2, d - 0.2]], 0.1, flat(V("brick-lo")), hero ? { lines: [[[0.3, 0.4, 0.1], [w - 0.3, 0.4, 0.1]], [[0.3, 0.6, 0.1], [w - 0.3, 0.6, 0.1]]], lineMat: flat(V("brick")) } : {})]));
-  if (hero) { p.push(box(0.36, 0.34, 0.1, 0.1, 0.07, 0.04, "cream"), cyl(0.32, 0.34, 0.1, 0.04, 0.04, "cream"), cyl(0.32, 0.41, 0.1, 0.04, 0.04, "cream"), cyl(0.5, 0.34, 0.1, 0.04, 0.04, "cream"), cyl(0.5, 0.41, 0.1, 0.04, 0.04, "cream")); }
-  return group(p, { id: "pet-dog", shadow: [0, 0, w, d] });
+  const hero = !!o.hero, c = [0.65, 0.5], n = 10, sx = 1.0, sy = 0.78;
+  const inner = [[0.3, 0.04], [0.31, 0.11], [0.34, 0.18], [0.39, 0.225], [0.46, 0.24]];
+  const outer = [[0.46, 0.24], [0.56, 0.225], [0.625, 0.17], [0.645, 0.1], [0.625, 0.035], [0.59, 0.0]];
+  const pad = [[0, 0.115], [0.12, 0.112], [0.24, 0.1], [0.32, 0.075], [0.345, 0.04]];
+  const O = { n, sx, sy };
+  const a = revolve(c[0], c[1], 0, inner, "olive", O), b2 = revolve(c[0], c[1], 0, pad, "cloth", O), d = revolve(c[0], c[1], 0, outer, "olive", { ...O, mats: [tri("olive"), tri("olive"), tri("olive"), tri("olive"), tri("olive")] });
+  void hero;
+  return group([leafOf([...a.polys, ...b2.polys, ...d.polys])], { id: "pet-dog", shadow: [0, 0, 1.3, 1.0] });
 }
+/* The cat basket: a flared wicker basket (bands of two straws, a rolled rim) with a rose cushion
+   heaped inside. A solid of revolution, drawn in the kit's soft facets. */
 function catBasket(o = {}) {
-  const hero = !!o.hero, r = 0.45, c = 0.5, p = [];
-  p.push(cyl(c, c, 0, r, 0.3, "straw"));
-  if (hero) for (const z of [0.07, 0.17]) p.push(cyl(c, c, z, r + 0.008, 0.035, "rope"));
-  p.push(cyl(c, c, 0.3, r + 0.01, 0.025, "straw"));
-  p.push(cyl(c, c, 0.325, 0.37, 0.006, "cloth"));
-  if (hero) { p.push(cyl(c - 0.06, c - 0.04, 0.331, 0.2, 0.035, "cloth")); p.push(cyl(c + 0.18, c + 0.12, 0.331, 0.07, 0.03, "rose")); }
-  return group(p, { id: "pet-cat", shadow: [0.04, 0.04, 0.96, 0.96] });
+  const hero = !!o.hero, c = 0.5, n = hero ? 16 : 12;
+  const inner = [[0.33, 0.04], [0.37, 0.2], [0.43, 0.32], [0.46, 0.335]];
+  const outer = [[0.46, 0.335], [0.52, 0.295], [0.45, 0.25], [0.43, 0.15], [0.385, 0.06], [0.36, 0.0]];
+  const pad = [[0, 0.3], [0.2, 0.285], [0.35, 0.2], [0.37, 0.14]];
+  const rim = revolve(c, c, 0, inner, "straw", { n });
+  const mats = [tri("rope"), tri("straw"), tri("rope"), tri("straw"), tri("rope"), tri("straw"), tri("rope"), tri("straw")];
+  const body = revolve(c, c, 0, outer, "straw", { n, mats: [tri("straw"), tri("straw"), ...mats.slice(0, 4)] });
+  const cush = revolve(c, c, 0, pad, "rose", { n });
+  const polys = [...rim.polys, ...cush.polys, ...body.polys];
+  if (hero) polys.push({ pts: Array.from({ length: 10 }, (_, i) => [c - 0.04 + Math.cos(i * 0.628) * 0.07, c - 0.02 + Math.sin(i * 0.628) * 0.05, 0.3025]), n: [0, 0, 1], mat: flat(V("cream")), soft: true });
+  return group([leafOf(polys)], { id: "pet-cat", shadow: [0.04, 0.04, 0.96, 0.96] });
 }
 function parrotPerch(o = {}) {
   const hero = !!o.hero, c = 0.3, p = [];
@@ -544,18 +587,33 @@ function parrotPerch(o = {}) {
   if (hero) { p.push(cyl(c + 0.3, c, 0.91, 0.045, 0.006, "straw")); p.push(box(c - 0.015, c - 0.015, 0.7, 0.03, 0.03, 0.04, "brass")); p.push(box(c + 0.24, c - 0.01, 0.9, 0.06, 0.02, 0.02, "brass")); }
   return group(p, { id: "pet-parrot", shadow: [0.04, 0.04, 0.56, 0.56] });
 }
+/* The fish bowl: a round glass bowl on a wooden ring, water to two thirds, a goldfish and a frond.
+   One solid, its parts in painter's order (water, plant, fish, then the clear glass over them), so
+   the fish shows through in every view. A hard glint runs down the glass on the side toward the light. */
 function fishBowl(o = {}) {
-  const hero = !!o.hero, c = 0.35, p = [];
-  p.push(cyl(c, c, 0, 0.3, 0.05, "woodDark"));
-  p.push(cyl(c, c, 0.05, 0.2, 0.08, "glass"));
-  p.push(cyl(c, c, 0.13, 0.31, 0.3, "water"));
-  p.push(cyl(c, c, 0.43, 0.32, 0.04, "glass"));
-  p.push(cyl(c, c, 0.47, 0.265, 0.004, "water"));
-  if (hero) {
-    const L = []; for (let i = 0; i < 3; i++) { const th = (i * 55 + 20) * Math.PI / 180; L.push(...sheetXZ([[0, 0], [0.05, 0.14 + i * 0.03], [0.1, 0.02]].map(([u, z]) => [c - 0.1 + u * Math.cos(th) * 1.0, 0.47 + z]), c - 0.06 + i * 0.03, tri("leaf"))); }
-    p.push(leafOf(L)); p.push(box(c - 0.18, c + 0.2, 0.49, 0.03, 0.012, 0.12, "glass")); p.push(cyl(c + 0.16, c - 0.1, 0.5, 0.03, 0.02, "sand"), cyl(c + 0.08, c - 0.16, 0.5, 0.025, 0.02, "stone"));
+  const hero = !!o.hero, c = 0.4, view = o.view ?? 0, n = hero ? 16 : 11, p = [];
+  p.push(cyl(c, c, 0, 0.3, 0.035, "woodDark"), cyl(c, c, 0.035, 0.2, 0.04, "wood"));
+  const Z0 = 0.075;
+  const glass = [[0.25, 0.6], [0.285, 0.59], [0.3, 0.52], [0.335, 0.44], [0.35, 0.35], [0.335, 0.26], [0.29, 0.18], [0.22, 0.12], [0.15, 0.09]];
+  const water = [[0.33, 0.44], [0.34, 0.35], [0.325, 0.26], [0.282, 0.18], [0.215, 0.125], [0.15, 0.1]];
+  const polys = [...revolve(c, c, Z0 - 0.09 + 0.09, water.map(([r, z]) => [r, z - 0.0]), "water", { n }).polys];
+  polys.push({ pts: Array.from({ length: 12 }, (_, i) => [c + Math.cos((i / 12) * Math.PI * 2) * 0.33, c + Math.sin((i / 12) * Math.PI * 2) * 0.33, Z0 + 0.44]), n: [0, 0, 1], mat: tri("water"), tone: 0 });
+  // the frond, at the back right: three leaves in a vertical plane
+  for (const [x, z1] of [[0.06, 0.34], [0.1, 0.3], [0.02, 0.27]]) polys.push(...[[0, 1], [0, -1]].map(([, sd]) => ({ pts: [[c + x - 0.03, c - 0.1, Z0 + 0.1], [c + x, c - 0.1, Z0 + z1], [c + x + 0.03, c - 0.1, Z0 + 0.1]], n: [0, sd, 0], mat: tri("leaf") })));
+  const fish = (cx, cz, k, y0) => prismXZ([[0.11, 0], [0.04, 0.05], [-0.04, 0.04], [-0.08, 0.01], [-0.14, 0.065], [-0.14, -0.065], [-0.08, -0.01], [-0.04, -0.045], [0.04, -0.05]].map(([a, b]) => [cx + a * k, cz + b * k]), y0, 0.03, "pumpkin");
+  polys.push(...fish(c - 0.02, Z0 + 0.25, 1.15, c - 0.1).polys);
+  polys.push(...fish(c + 0.08, Z0 + 0.15, 0.7, c + 0.03).polys);
+  const gl = revolve(c, c, Z0 - 0.09, glass, "glass", { n });
+  polys.push(...gl.polys);
+  // the glint: the facet row facing the light, shrunk to a strip
+  let best = null;
+  for (const q of gl.polys) { const zc = q.pts.reduce((a, b) => a + b[2], 0) / q.pts.length - (Z0 - 0.09); if (zc < 0.17 || zc > 0.5 || q.pts.length !== 4) continue; const [rx, ry] = rotVec(q.n[0], q.n[1], view), sc = -Math.abs(Math.atan2(ry, rx) - 2.1); const key = sc - Math.abs(zc - 0.34); if (!best || sc > best.sc + 1e-6 || (Math.abs(sc - best.sc) < 1e-6 && key > best.key)) best = { q, sc, key }; }
+  if (best) {
+    const same = gl.polys.filter((q) => q.pts.length === 4 && Math.abs(q.n[0] - best.q.n[0]) < 1e-6 && Math.abs(q.n[1] - best.q.n[1]) < 1e-6 && q.n[2] > -0.5 && q.n[2] < 0.7);
+    for (const q of same) { const m = q.pts.reduce((a, b) => a.map((v, i) => v + b[i] / 4), [0, 0, 0]); polys.push({ pts: q.pts.map((v) => v.map((x, i) => m[i] + (x - m[i]) * 0.38 + (i < 2 ? q.n[i] * 0.006 : 0))), n: q.n, mat: flat("var(--q-glass-streak)"), glow: true }); }
   }
-  return group(p, { id: "pet-bowl", shadow: [0.05, 0.05, 0.65, 0.65] });
+  p.push(leafOf(polys));
+  return group(p, { id: "pet-bowl", shadow: [0.05, 0.05, 0.75, 0.75] });
 }
 
 /* ======================================================================
@@ -649,7 +707,7 @@ export const HERO = {
   petDog: mkSpec("pet-dog", "Dog bed", 1.3, 1.0, 0.22, dogBed),
   petCat: mkSpec("pet-cat", "Cat basket", 1.0, 1.0, 0.34, catBasket),
   petParrot: mkSpec("pet-parrot", "Parrot perch", 0.6, 0.6, 1.05, parrotPerch),
-  petBowl: mkSpec("pet-bowl", "Fish bowl", 0.7, 0.7, 0.55, fishBowl),
+  petBowl: mkSpec("pet-bowl", "Fish bowl", 0.8, 0.8, 0.63, fishBowl),
   garden: mkSpec("garden", "Garden bed", 2.0, 1.0, 0.7, gardenBed, { states: GARDEN_STAGES }),
 };
 export { SCREEN_BOX };

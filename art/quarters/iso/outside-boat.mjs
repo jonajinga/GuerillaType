@@ -29,9 +29,26 @@ const outset = (poly, e) => { const cx = poly.reduce((a, p) => a + p[0], 0) / po
 function hull(x0, L, B, mat, band) {
   const poly = hullPoly(x0, L, B), lines = []; for (let y = YC - B / 2 + 0.45; y < YC + B / 2 - 0.2; y += 0.45) lines.push([[x0, y], [x0 + L - 2 * (Math.abs(y - YC) / (B / 2) < 1 ? 1 : 1) * 0 - 2 * (1 - 0) * 0, y]]);
   const ln2 = lines.map(([a, b]) => { const y = a[1], k = Math.abs(y - YC) / (B / 2), xe = x0 + L - 2.0 * (1 - 0) * (k) + 0; return [[x0, y], [x0 + L - 2.0 * k, y]]; });
-  return [prismXY(poly, 0, HZ, mat, { topLines: ln2, lineMat: "woodDark", courses: [0.3, 0.6] }), prismXY(outset(poly, 0.05), HZ - 0.14, HZ, band)];
+  return [prismXY(poly, 0, HZ, mat, { topLines: ln2, lineMat: "woodDark", courses: [0.3, 0.6] }), wetBand(poly), prismXY(outset(poly, 0.05), HZ - 0.14, HZ, band)];
 }
-const foam = (x0, L, B) => prismXY(outset(hullPoly(x0, L, B), 0.18), 0, 0.03, "glass", { layer: "ground" });
+/* A polygon moved out by e on every side (mitred corners), so a ring round a hull has an even width. */
+function offset(poly, e) {
+  let a2 = 0; for (let i = 0; i < poly.length; i++) { const [x0, y0] = poly[i], [x1, y1] = poly[(i + 1) % poly.length]; a2 += x0 * y1 - x1 * y0; }
+  const sg = a2 > 0 ? 1 : -1, nrm = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dy / l * sg, -dx / l * sg]; };
+  return poly.map((p, i) => { const a = poly[(i + poly.length - 1) % poly.length], b = poly[(i + 1) % poly.length], n1 = nrm(a, p), n2 = nrm(p, b), m = [n1[0] + n2[0], n1[1] + n2[1]], k = 1 + (n1[0] * n2[0] + n1[1] * n2[1]);
+    return [p[0] + m[0] / k * e, p[1] + m[1] / k * e]; });
+}
+/* The foam where a hull meets the water: a ring of pale, see-through quads lying on the water between the hull's wet line
+   and 0.16 out from it (light, so no edge of its own), where there used to be a pale slab under the whole boat that
+   showed as a halo round it. */
+function foamRing(poly, e0 = 0.02, e1 = 0.24) {
+  const A = offset(poly, e0), B = offset(poly, e1), polys = [], m = ["var(--q-glass-streak)", "var(--q-glass-streak)", "var(--q-glass-streak)"];
+  for (let i = 0; i < A.length; i++) { const j = (i + 1) % A.length; polys.push({ pts: [A[i], A[j], B[j], B[i]].map(([x, y]) => [X(x), Y(y), 0.03]), n: [0, 0, 1], mat: m, glow: true }); }
+  const l = leafOf(polys, { id: "foam" }); l.layer = "ground"; return l;
+}
+/* the wet line: a darker band round the foot of a hull, where it stands in the water */
+const wetBand = (poly, h = 0.16) => prismXY(offset(poly, 0.012), 0, h, "deep", { id: "wet" });
+const foam = (x0, L, B) => foamRing(hullPoly(x0, L, B));
 
 /* the mooring post, with its ring and a rope to a cleat on the bow */
 function mooring(px, py, toX, toY, toZ) {
@@ -60,11 +77,16 @@ export function buildBoat(step, view = 0) {
     const rl = L, ry0 = YC - (step === 1 ? 1.7 : 2.0), rw = step === 1 ? 3.4 : 4.0;
     const raft = planked(bx(x0, ry0, -0.15, rl, rw, 0.5, "wood", { boards: 0.5 }), "x", 0.5);
     solids.push(raft, bx(x0 + 0.9, ry0 - 0.03, 0.2, 0.14, rw + 0.06, 0.07, "rope"), bx(x0 + rl - 1.0, ry0 - 0.03, 0.2, 0.14, rw + 0.06, 0.07, "rope"));
-    ground.push(prismXY([[x0 - 0.2, ry0 - 0.2], [x0 + rl + 0.2, ry0 - 0.2], [x0 + rl + 0.2, ry0 + rw + 0.2], [x0 - 0.2, ry0 + rw + 0.2]], 0, 0.03, "glass", { layer: "ground" }));
+    const rp = [[x0, ry0], [x0 + rl, ry0], [x0 + rl, ry0 + rw], [x0, ry0 + rw]];
+    ground.push(foamRing(rp, 0.02, 0.26));
+    solids.push(wetBand(rp, 0.14));
     const top = 0.35;
     if (step === 1) {
       // a canvas shelter at the stern, a mast with a sail and a pennant, a barrel, a coil, a lantern
-      solids.push(G([gableRoof(X(x0 + 0.3), Y(YC - 1.1), top, 2.4, 2.2, 1.35, "cloth", "x"), sheetYZ([[YC - 0.55, top], [YC + 0.55, top], [YC + 0.55, top + 0.75], [YC, top + 1.1], [YC - 0.55, top + 0.75]], x0 + 2.71, "hole"),
+      solids.push(G([gableRoof(X(x0 + 0.3), Y(YC - 1.1), top, 2.4, 2.2, 1.35, "cloth", "x"), sheetYZ([[YC - 0.55, top], [YC + 0.55, top], [YC + 0.55, top + 0.75], [YC, top + 1.1], [YC - 0.55, top + 0.75]], x0 + 2.71, "leather"),
+        sheetYZ([[YC - 0.5, top], [YC + 0.5, top], [YC + 0.5, top + 0.12], [YC - 0.5, top + 0.12]], x0 + 2.715, "woodDark"),
+        sheetYZ([[YC - 0.55, top], [YC - 0.12, top], [YC - 0.55, top + 0.88]], x0 + 2.73, "cloth"),
+        bx(x0 + 2.71, YC - 0.58, top + 0.38, 0.05, 0.1, 0.07, "rope"),
         bx(x0 + 2.55, YC - 1.2, top, 0.1, 0.1, 0.1, "woodDark"), bx(x0 + 0.3, YC - 0.05, top + 1.35, 2.4, 0.1, 0.1, "woodDark"), ...lantern(x0 + 2.8, YC - 0.9, top + 0.9)], "tent"));
       solids.push(G([post(x0 + 3.4, YC, top, 3.1, "woodDark", 0.13), sheetXZ([[x0 + 3.47, top + 0.9], [x0 + 3.47, top + 2.9], [x0 + 4.45, top + 0.9]], YC, "cloth"), ...flagAt(x0 + 3.4, YC, top + 2.9, 0.35, "red")], "mast"));
       solids.push(barrel(x0 + 3.9, YC + 1.0, top, 0.9), cylS(x0 + 1.0, YC + 1.2, top, 0.32, 0.12, "rope"));

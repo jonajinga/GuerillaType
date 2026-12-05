@@ -26,7 +26,7 @@
    a glass sheen, a bulb's glow) use the kit's own single variables and lose their outline in the
    render wrapper below. */
 
-import { box, cyl, group, place, rotVec, gableRoof } from "./kit.mjs";
+import { box, cyl, group, place, rotVec, gableRoof, revolve } from "./kit.mjs";
 import { leafOf, move, rotZ, lift, latheLeaf, render as heroRender } from "./hero.mjs";
 
 /* ---- colors ------------------------------------------------------------ */
@@ -499,12 +499,12 @@ function knotBuild(o) {
 const bandMat = (o) => o.band || "red";
 /* 13. Curtains (standard): a brass rod, two panels in the bandana's color, gathered by tie-backs. */
 function curtainsBuild(o) {
-  const H = !!o.hero, mat = bandMat(o), parts = [];
+  const mat = bandMat(o), parts = []; // one drawing at every size: the same five folds, hems and tie-backs in the room and on the board
   parts.push(boxB(0.0, 0.1, 2.145, 1.2, 0.125, 2.175, "brass"));
-  for (const x of [0.04, 1.16]) parts.push(solid(prism(circ(x, 2.16, 0.036, H ? 8 : 6), 0.095, 0.06, "brass")));
+  for (const x of [0.04, 1.16]) parts.push(solid(prism(circ(x, 2.16, 0.036, 8), 0.095, 0.06, "brass")));
   for (const x of [0.12, 1.08]) parts.push(boxB(x - 0.015, 0.0, 2.14, x + 0.015, 0.11, 2.18, "iron"));
   const zs = [2.13, 1.92, 1.7, 1.52, 1.4, 1.22, 1.12], ws = [0.5, 0.5, 0.42, 0.26, 0.26, 0.42, 0.48];
-  const nf = H ? 6 : 4, side = (s) => {
+  const nf = 5, side = (s) => {
     const strips = [];
     for (let i = 0; i < nf; i++) {
       const u0 = i / nf, u1 = (i + 1) / nf, y0 = i % 2 ? 0.145 : 0.075, y1 = (i + 1) % 2 ? 0.145 : 0.075;
@@ -520,7 +520,7 @@ function curtainsBuild(o) {
   };
   const L = side(-1), R = side(1);
   parts.push(solid(L), solid(R));
-  if (H) {
+  {
     // hems and the header's pleat shadows
     for (const s of [-1, 1]) parts.push(sheet(0.1475, [D(s > 0 ? rect(0.8, 1.12, 1.2, 1.145) : rect(0, 1.12, 0.4, 1.145), SHADE), D(s > 0 ? rect(0.8, 2.08, 1.2, 2.13) : rect(0, 2.08, 0.4, 2.13), SHADE)]));
   }
@@ -549,22 +549,22 @@ function shuttersBuild(o) {
 }
 /* 15. The window box (standard): a wooden planter on the sill, flowers in red, gold and rose. */
 function boxWinBuild(o) {
-  const H = !!o.hero, parts = [], x0 = 0.1, x1 = 1.1, z0 = 1.09, z1 = 1.31;
-  parts.push(boxB(x0, -0.04, z0, x1, 0.16, z1, "wood", { boards: 0.25, lineMat: "wood" }));
-  parts.push(boxB(x0 - 0.015, -0.04, z1 - 0.045, x1 + 0.015, 0.175, z1, "woodDark"));
-  parts.push(boxB(x0 + 0.03, -0.02, z1, x1 - 0.03, 0.14, z1 + 0.012, "dirt"));
-  const bl = [], fl = [];
-  const sprigs = [[0.2, 22], [0.38, -14], [0.58, 12], [0.76, -22], [0.94, 16]];
-  const gy = [0.03, 0.09, 0.05, 0.1, 0.06];
-  sprigs.forEach(([x, a], i) => {
-    const q = rad(a), L = 0.22 + (i % 2) * 0.05, w = 0.04, tip = [x + Math.sin(q) * L, z1 + Math.cos(q) * L], mid = [x + Math.sin(q) * L * 0.5, z1 + Math.cos(q) * L * 0.5], px = Math.cos(q) * w, pz = -Math.sin(q) * w;
-    bl.push({ y: gy[i], d: D([[x, z1], [mid[0] + px, mid[1] + pz], tip, [mid[0] - px, mid[1] - pz]], i % 2 ? "pine" : "leaf") });
-    if (H) bl.push({ y: gy[i] + 0.003, d: D([[x - 0.012, z1], [x + 0.012, z1], [tip[0] * 0.5 + x * 0.5, tip[1] * 0.5 + z1 * 0.5]], "pine") });
+  const H = !!o.hero, parts = [], x0 = 0.06, x1 = 1.14, z0 = 1.09, z1 = 1.34, y0 = -0.04, y1 = 0.2;
+  parts.push(boxB(x0, y0, z0, x1, y1, z1, "wood", { boards: 0.27, lineMat: "wood" }));
+  parts.push(boxB(x0 - 0.02, y0, z1 - 0.05, x1 + 0.02, y1 + 0.02, z1, "woodDark"));
+  parts.push(boxB(x0 + 0.04, y0 + 0.03, z1, x1 - 0.04, y1 - 0.03, z1 + 0.012, "dirt"));
+  // five plants: a mound of leaves, a stem, and a round bloom with a bright eye (round, so it reads from every side)
+  const xs = [0.2, 0.4, 0.6, 0.8, 1.0], hs = [0.22, 0.32, 0.2, 0.33, 0.24], ms = ["red", "gold", "rose", "red", "gold"];
+  xs.forEach((x, i) => {
+    const y = 0.07 + (i % 2) * 0.04, zt = z1 + 0.012;
+    parts.push(cyl(x, y, zt, 0.095, 0.07 + (i % 2) * 0.03, i % 2 ? "pine" : "leaf"));
+    parts.push(boxB(x - 0.011, y - 0.011, zt + 0.05, x + 0.011, y + 0.011, zt + hs[i], "pine"));
+    parts.push(cyl(x, y, zt + hs[i], 0.07, 0.04, ms[i]));
+    if (H) parts.push(cyl(x, y, zt + hs[i] + 0.04, 0.03, 0.024, ms[i] === "gold" ? "red" : "lit"));
   });
-  const fls = [[0.28, 0.5, "red"], [0.5, 0.55, "gold"], [0.66, 0.46, "rose"], [0.84, 0.52, "red"], [0.42, 0.42, "rose"], [0.9, 0.42, "gold"]];
-  (H ? fls : fls.filter((_, i) => i < 4)).forEach(([x, z, m], i) => { const zz = z1 + z * 0.55, y = gy[i % 5] + 0.012; fl.push({ y, d: D(star(x, zz, H ? 0.062 : 0.07, 0.034), m) }); if (H) fl.push({ y: y + 0.003, d: D(circ(x, zz, 0.016, 6), "gold") }); });
-  for (const e of [...bl, ...fl].sort((a, b) => a.y - b.y)) parts.push(sheet(e.y, [e.d]));
-  if (H) parts.push(sheet(0.1605, [D(rect(x0 + 0.04, z0 + 0.02, x1 - 0.04, z0 + 0.027), "wood-lo".replace("wood-lo", "woodDark"))]));
+  // two vines trailing over the front rim
+  for (const x of [0.3, 0.9]) parts.push(boxB(x - 0.03, y1 - 0.01, z1 - 0.2, x + 0.03, y1 + 0.03, z1 + 0.02, "pine"));
+  void H;
   return G(parts, "winbox");
 }
 /* a bracket on the wall above the window's middle: an iron arm that reaches into the room */
@@ -576,14 +576,15 @@ const JAR = [[0.0, 0.3], [0.05, 0.3], [0.05, 0.285], [0.06, 0.27], [0.1, 0.245],
 function chimeBuild(o) {
   const H = !!o.hero, parts = [], cx = 0.6, cy = 0.24;
   parts.push(bracket(cx, cy));
-  parts.push(boxB(cx - 0.006, cy - 0.006, 1.97, cx + 0.006, cy + 0.006, 2.1, "rope"));
-  parts.push(cyl(cx, cy, 1.935, 0.13, 0.038, "wood"));
-  const lens = [0.5, 0.42, 0.46, 0.36, 0.4];
-  lens.forEach((L, i) => { const a = rad(90 + i * 72), x = cx + Math.cos(a) * 0.085, y = cy + Math.sin(a) * 0.085; parts.push(cyl(x, y, 1.935 - L, H ? 0.021 : 0.024, L, "steel")); if (H) parts.push(boxB(x - 0.004, y - 0.004, 1.925, x + 0.004, y + 0.004, 1.935, "rope")); });
-  parts.push(boxB(cx - 0.005, cy - 0.005, 1.55, cx + 0.005, cy + 0.005, 1.935, "rope"));
-  o.lat.push({ cx, cy, z: 1.45, prof: BOB, mat: "wood" });
-  parts.push(boxB(cx - 0.05, cy - 0.012, 1.3, cx + 0.05, cy + 0.012, 1.4, "wood"));
-  if (H) { parts.push(boxB(cx - 0.004, cy - 0.004, 1.4, cx + 0.004, cy + 0.004, 1.45, "rope")); parts.push(solid(prism(circ(cx, 1.935 + 0.0, 0.01, 4), cy, 0.01, "brass").slice(0, 0))); parts.push(cyl(cx, cy, 1.972, 0.04, 0.012, "brass")); }
+  parts.push(boxB(cx - 0.008, cy - 0.008, 1.97, cx + 0.008, cy + 0.008, 2.1, "rope"));
+  parts.push(cyl(cx, cy, 1.925, 0.19, 0.045, "wood"));
+  // five stout steel tubes of different lengths round the ring, and a wooden sail below the clapper
+  const lens = [0.55, 0.46, 0.5, 0.4, 0.44];
+  lens.forEach((L, i) => { const a = rad(90 + i * 72), x = cx + Math.cos(a) * 0.12, y = cy + Math.sin(a) * 0.12; parts.push(cyl(x, y, 1.925 - L, 0.036, L, "steel")); parts.push(cyl(x, y, 1.925 - L - 0.012, 0.03, 0.012, "iron")); });
+  parts.push(boxB(cx - 0.008, cy - 0.008, 1.5, cx + 0.008, cy + 0.008, 1.925, "rope"));
+  o.lat.push({ cx, cy, z: 1.42, prof: [[0, 0.14], [0.045, 0.135], [0.075, 0.1], [0.08, 0.06], [0.055, 0.02], [0.0, 0.0]], mat: "wood" });
+  parts.push(boxB(cx - 0.1, cy - 0.016, 1.27, cx + 0.1, cy + 0.016, 1.38, "wood"));
+  if (H) parts.push(cyl(cx, cy, 1.97, 0.05, 0.014, "brass"));
   return G(parts, "chime");
 }
 /* 17. The bird feeder (rare): a glass seed house under a shingled roof, a tray, a songbird. */
@@ -619,33 +620,32 @@ function partyBuild(o) {
   const H = !!o.hero, parts = [], ys = 0.08, anchors = [0.04, 0.42, 0.8, 1.16], bulbMats = ["gold", "rose", "water", "lit"], glow = [], wires = [], bulbs = [];
   let k = 0;
   for (let s = 0; s < 3; s++) {
-    const a = [anchors[s], 2.12], b = [anchors[s + 1], 2.12], n = H ? 10 : 4, pts = Array.from({ length: n + 1 }, (_, i) => sagPt(a, b, 0.16, i / n));
-    wires.push(...cordQuads(pts, H ? 0.012 : 0.016, "iron"));
-    for (const u of (H ? [0.22, 0.5, 0.78] : [0.3, 0.7])) { const [x, z] = sagPt(a, b, 0.16, u), m = bulbMats[k++ % 4]; bulbs.push({ x, z, m }); if (H) glow.push(D(circ(x, z - 0.075, 0.1, 14), GLOW)); }
+    const a = [anchors[s], 2.12], b = [anchors[s + 1], 2.12], n = H ? 10 : 6, pts = Array.from({ length: n + 1 }, (_, i) => sagPt(a, b, 0.2, i / n));
+    wires.push(...cordQuads(pts, H ? 0.016 : 0.022, "iron"));
+    for (const u of (H ? [0.2, 0.5, 0.8] : [0.5])) { const [x, z] = sagPt(a, b, 0.2, u), m = bulbMats[k++ % 4]; bulbs.push({ x, z, m }); if (H) glow.push(D(circ(x, z - 0.12, 0.11, 14), GLOW)); }
   }
   for (const x of (H ? anchors : [anchors[0], anchors[3]])) parts.push(boxB(x - 0.015, 0.0, 2.1, x + 0.015, 0.075, 2.14, "iron"));
   if (H) parts.push(sheet(ys - 0.01, glow));
   parts.push(sheet(ys, wires));
-  for (const { x, z, m } of bulbs) { if (H) parts.push(boxB(x - 0.014, ys - 0.014, z - 0.03, x + 0.014, ys + 0.014, z, "iron")); parts.push(cyl(x, ys, z - 0.095, H ? 0.032 : 0.036, 0.07, m)); if (H) parts.push(cyl(x, ys, z - 0.105, 0.012, 0.012, "brass")); }
+  for (const { x, z, m } of bulbs) { if (H) parts.push(boxB(x - 0.014, ys - 0.014, z - 0.03, x + 0.014, ys + 0.014, z, "iron")); parts.push(boxB(x - 0.018, ys - 0.018, z - 0.05, x + 0.018, ys + 0.018, z, "iron")); parts.push(cyl(x, ys, z - 0.17, 0.062, 0.12, m)); parts.push(cyl(x, ys, z - 0.185, 0.026, 0.016, "brass")); }
   return G(parts, "party");
 }
 /* 19. Roses in a jar (standard): three roses in a glass jar standing on the sill. */
 function rosesBuild(o) {
-  const H = !!o.hero, parts = [], cx = 0.6, cy = 0.05, jz = 1.09;
-  const heads = [[cx - 0.07, cy - 0.015, 1.64], [cx + 0.0, cy + 0.03, 1.74], [cx + 0.08, cy - 0.01, 1.58]];
+  const H = !!o.hero, parts = [], cx = 0.6, cy = 0.07, jz = 1.09;
+  const heads = [[cx - 0.11, cy - 0.015, 1.62], [cx + 0.0, cy + 0.035, 1.76], [cx + 0.12, cy - 0.01, 1.55]];
   o.lat.push({ cx, cy, z: jz, prof: JAR, mat: "glass" });
-  heads.forEach(([x, y, z], i) => {
-    parts.push(boxB(x - 0.011, y - 0.011, jz + 0.26, x + 0.011, y + 0.011, z, "pine"));
-    if (H) parts.push(cyl(x, y, z - 0.012, 0.03, 0.024, "pine"));
-    parts.push(cyl(x, y, z, 0.07, 0.04, "rose"));
-    parts.push(cyl(x, y, z + 0.04, 0.045, 0.04, "rose"));
-    if (H) parts.push(cyl(x, y, z + 0.08, 0.03, 0.034, "rose"));
-    if (H) parts.push(cyl(x, y, z + 0.104, 0.014, 0.018, "rose"));
-    void i;
+  const bloom = [[0, 0.1], [0.045, 0.092], [0.08, 0.06], [0.085, 0.025], [0.045, 0.0]];
+  heads.forEach(([x, y, z]) => {
+    // a stem that rises out of the jar, a ring of green sepals, and a round, domed bloom (red heart, rose petals)
+    parts.push(boxB(x - 0.012, y - 0.012, jz + 0.26, x + 0.012, y + 0.012, z, "pine"));
+    parts.push(cyl(x, y, z - 0.015, 0.045, 0.03, "pine"));
+    parts.push(leafOf(revolve(x, y, z, bloom, "rose", { n: 8, mats: [tri("red"), tri("rose"), tri("rose"), tri("rose")] }).polys));
   });
-  const lv = [[cx - 0.07, 1.34, -1, "pine"], [cx + 0.0, 1.42, 1, "leaf"], [cx + 0.08, 1.38, 1, "pine"], [cx - 0.07, 1.48, 1, "leaf"]], items = [];
-  (H ? lv : lv.slice(0, 3)).forEach(([x, z, dir, m], i) => { const L = 0.15, w = 0.034, tip = [x + dir * L, z + L * 0.55], mid = [x + dir * L * 0.5, z + L * 0.2]; items.push(D([[x, z], [mid[0], mid[1] + w], tip, [mid[0], mid[1] - w]], m)); void i; });
-  parts.push(sheet(cy + 0.075, items));
+  // two leaves, solid so they show from the back too
+  const lf = (x, z, dir, m) => { const L = 0.2, w = 0.05, tip = [x + dir * L, z + L * 0.5], mid = [x + dir * L * 0.5, z + L * 0.15]; return solid(prism([[x, z], [mid[0], mid[1] + w], tip, [mid[0], mid[1] - w]], cy - 0.006, 0.012, m)); };
+  parts.push(lf(cx - 0.05, 1.36, -1, "pine"), lf(cx + 0.05, 1.44, 1, "leaf"));
+  if (H) parts.push(lf(cx - 0.02, 1.5, 1, "pine"));
   return G(parts, "roses");
 }
 

@@ -139,7 +139,8 @@ let matched = 0;
   for (const spec of [...Object.values(HERO), ...Object.values(FLOOR_THINGS)]) {
     const show = HERO[Object.keys(HERO).find((k) => HERO[k] === spec)] ? heroShow : floorShow;
     const svg = show(spec, { surround: false }, 0, 192).svg;
-    for (const m of svg.matchAll(/fill="var\(--vb-(cloth|canvas)[^"]*\)" stroke="([^"]*)"/g)) if (!/^var\(--vb-(cloth|canvas)-lo\)$/.test(m[2])) fails.push(`${spec.id}: a hard line inside ${m[1]}`);
+    // a seam in cloth is the cloth's shadow tone, or (on a soft, revolved shape) the face's own tone so the seam vanishes
+    for (const m of svg.matchAll(/fill="(var\(--vb-(cloth|canvas)[^"]*\))" stroke="([^"]*)"/g)) if (!/^var\(--vb-(cloth|canvas)-lo\)$/.test(m[3]) && m[3] !== m[1]) fails.push(`${spec.id}: a hard line inside ${m[2]}`);
     matched++;
   }
 }

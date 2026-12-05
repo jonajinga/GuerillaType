@@ -76,7 +76,7 @@ const SINGLE = {
   "q-lamp-pool": ["rgba(255,206,104,.42)", "rgba(255,190,84,.34)"],
 };
 const THEMES = { light: theme("light"), dark: theme("dark") };
-export const ROOM_WALLS = ["canvas", "wood", "woodDark", "stone", "plaster"], ROOM_FLOORS = ["floor", "wood", "stone", "clay"];
+export const ROOM_WALLS = ["canvas", "wood", "woodDark", "stone", "plaster"], ROOM_FLOORS = ["floor", "wood", "stone", "clay", "grass"]; // grass: the courtyard's lawn sinks with the floors at night, not above them
 /* at night, as relative luminance: a wall's face between these two, the floor's top at most this */
 export const WALL_NIGHT = [0.085, 0.13], FLOOR_NIGHT = 0.042;
 const mat3 = (k, mode) => (QMAT[k] || VB[k])[mode];

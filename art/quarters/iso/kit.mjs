@@ -95,6 +95,33 @@ export function cyl(cx, cy, z, r, h, mat, o = {}) {
   return s;
 }
 
+/* A solid of revolution (a bowl, a pouf, a basket, a balloon): prof is a list of [radius, height] pairs
+   walked so that the outside is on the right (down an outer wall, then up an inner one). Each segment is
+   a ring of n flat facets whose outward normals follow the profile, so the three tones shade it round;
+   the seams between facets are soft (drawn in the facet's own shadow tone, like cloth). o.sx and o.sy
+   stretch the plan (an oval), o.mats gives a material for each segment (bands), o.n the facets, o.glow a drawing with no edge and no outline ring (snow banked on the ground). The
+   facets are drawn in the order of the profile, so give an inner wall after the outer one it hides. */
+export function revolve(cx, cy, z0, prof, mat, o = {}) {
+  const n = o.n || 12, sx = o.sx ?? 1, sy = o.sy ?? 1, polys = [];
+  const sq = o.sq || 2, rho = (a) => (sq === 2 ? 1 : 1 / Math.pow(Math.pow(Math.abs(Math.cos(a)), sq) + Math.pow(Math.abs(Math.sin(a)), sq), 1 / sq));
+  const ring = (r, z, k) => { const a = (k / n) * Math.PI * 2 + (o.a0 ?? 0), q = r * rho(a); return [cx + Math.cos(a) * q * sx, cy + Math.sin(a) * q * sy, z0 + z]; };
+  for (let i = 0; i + 1 < prof.length; i++) {
+    const [r0, h0] = prof[i], [r1, h1] = prof[i + 1], m = o.mats ? o.mats[i % o.mats.length] : mat;
+    if (r0 < 1e-6 && r1 < 1e-6) continue;
+    const nr = -(h1 - h0), nz = r1 - r0, nl = Math.hypot(nr, nz) || 1;
+    for (let k = 0; k < n; k++) {
+      const am = ((k + 0.5) / n) * Math.PI * 2 + (o.a0 ?? 0), pts = [ring(r0, h0, k), ring(r0, h0, k + 1), ring(r1, h1, k + 1), ring(r1, h1, k)];
+      const q = pts.filter((p, j) => j === 0 || Math.hypot(p[0] - pts[j - 1][0], p[1] - pts[j - 1][1], p[2] - pts[j - 1][2]) > 1e-6);
+      if (q.length < 3) continue;
+      const hn = [Math.cos(am) * nr / nl / sx, Math.sin(am) * nr / nl / sy, nz / nl];
+      let g = [0, 0, 0]; for (let j = 0; j < q.length; j++) { const a = q[j], b = q[(j + 1) % q.length]; g = [g[0] + (a[1] - b[1]) * (a[2] + b[2]), g[1] + (a[2] - b[2]) * (a[0] + b[0]), g[2] + (a[0] - b[0]) * (a[1] + b[1])]; }
+      if (g[0] * hn[0] + g[1] * hn[1] + g[2] * hn[2] < 0) g = g.map((v) => -v);
+      polys.push({ pts: q, n: Math.hypot(...g) > 1e-9 ? dnorm(g) : dnorm(hn), mat: m, soft: true, ...(o.glow ? { glow: true } : {}) });
+    }
+  }
+  return leaf(polys, { id: o.id, layer: o.layer, shadow: o.shadow });
+}
+
 /* A wedge: height h at one side falling to 0 at the opposite side (a lean-to, a ramp). low: the
    world side that is low, "N" (y min), "S", "W" (x min), "E". */
 export function slope(x, y, z, w, d, h, mat, low = "N", o = {}) {
@@ -567,9 +594,9 @@ export function render(scene, cam, o = {}) {
     if (p.ao) return drawAo(p);
     const t = p.tone ?? toneOf([nx, ny, nz]), fam = familyOf(p.mat), T3 = tones(p.mat);
     if (p.glow) return push({ d: poly(p.pts), fill: T3[t], kind: "s" }); // light, not a surface: no edge, no ring
-    push({ d: poly(p.pts), fill: T3[t], kind: "f", ...(fam === "cloth" ? { stroke: T3[2] } : fam === "glass" ? { op: GLASS_OPACITY } : {}) });
+    push({ d: poly(p.pts), fill: T3[t], kind: "f", ...(fam === "glass" ? { op: GLASS_OPACITY, ...(p.soft ? { stroke: "none" } : {}) } : p.soft ? { stroke: T3[t] } : fam === "cloth" ? { stroke: T3[2] } : {}) });
     if (p.lines) push({ d: p.lines.map((l) => compact(l.map((q) => pj(...q)), false)).join(""), stroke: tones(p.lineMat || p.mat)[2], kind: "l", rank: fam === "cloth" ? "fine" : p.lineRank || "inner" });
-    if (p.pts.length === 4 && !p.tone) {
+    if (p.pts.length === 4 && !p.tone && !p.soft) {
       if (fam === "wood" && !p.lines) woodGrain(p);
       else if (fam === "metal" && t < 2) cand.push([p, QM[matName(p.mat)].shine === "warm" ? "var(--q-shine-warm)" : "var(--q-shine-cool)", 0.2, false]);
       else if (fam === "glass") cand.push([p, "var(--q-glass-streak)", 0.16, true]);

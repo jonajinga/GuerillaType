@@ -13,7 +13,7 @@
    This module is also the small library the desert outpost uses (prism, lathe, arch, palm, window and
    door furniture, a render that takes the lathe bands' strokes off). Nothing here edits the kit. */
 
-import { box, cyl, slope, roofWing, group, render as kitRender, rot as camRot, rotVec, rbb, sep, screenOverlap } from "./kit.mjs";
+import { box, cyl, slope, revolve, roofWing, group, render as kitRender, rot as camRot, rotVec, rbb, sep, screenOverlap } from "./kit.mjs";
 import { leafOf } from "./hero.mjs";
 
 export const W = 12, D = 8;
@@ -219,16 +219,36 @@ function ground(sc, view) {
   // gravel and trampled snow round the cabin
   sc.floor.push(box(0.6, 2.2, 0, 10.8, 5.0, 0.03, "dirt", { id: "yard" }));
   // snow drifts along the front and the sides, as low discs
-  const drifts = [[1.5, 7.6, 0.8], [3.4, 7.7, 0.65], [5.2, 7.6, 0.9], [9.4, 7.6, 0.85], [11.5, 7.5, 0.7], [11.6, 5.6, 0.7], [0.35, 3.6, 0.5], [10.9, 2.0, 0.6]];
-  drifts.forEach(([x, y, r], i) => sc.floor.push(cyl(x, y, 0, r, 0.06 + (i % 3) * 0.02, "snow", { id: "drift" + i })));
+  const drifts = [[1.5, 7.6, 0.8], [3.4, 7.7, 0.65], [5.2, 7.6, 0.9], [9.4, 7.6, 0.85], [11.5, 7.5, 0.7], [11.6, 5.6, 0.7], [10.9, 2.0, 0.6]];
+  // (low rounded mounds drawn without an edge, in the snow's own three tones: the discs they replace had a dark rim)
+  drifts.forEach(([x, y, r], i) => { const h = 0.14 + (i % 3) * 0.03; sc.floor.push(revolve(x, y, 0, [[0, h], [0.5 * r, h * 0.88], [0.86 * r, h * 0.45], [r, 0]], "snow", { n: 8, sx: 1, sy: 1, glow: true, id: "drift" + i })); });
+}
+/* A peak: four faces rising from a rectangle to an apex, each split along a crease into two facets (two tones, so it reads
+   as rock and not as a slab), and a jagged snow cap on every facet's upper part. (The stone wedges this replaces, each one
+   smooth ramp with a white top, read as roofs and buildings.) */
+function peak(x0, y0, w, d, h, ax, ay, id) {
+  const A = [x0, y0, 0], B = [x0 + w, y0, 0], C = [x0 + w, y0 + d, 0], Dd = [x0, y0 + d, 0], P = [x0 + w * ax, y0 + d * ay, h], polys = [];
+  const cross = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+  const add = (a, b, c, mat, lift = 0) => {
+    let n = cross([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]]);
+    if (n[0] * ((a[0] + b[0] + c[0]) / 3 - x0 - w / 2) + n[1] * ((a[1] + b[1] + c[1]) / 3 - y0 - d / 2) < 0) n = n.map((t) => -t);
+    const l = Math.hypot(...n) || 1, u = n.map((t) => t / l);
+    polys.push({ pts: [a, b, c].map((q) => q.map((t, i) => t + u[i] * lift)), n: u, mat });
+  };
+  const pull = (v, k) => P.map((t, i) => t + (v[i] - t) * k), onEdge = (p, q, f) => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, 0];
+  const faces = [[Dd, C, 0.6], [C, B, 0.36], [B, A, 0.55], [A, Dd, 0.42]];
+  for (const [p, q, f] of faces) {
+    const m = onEdge(p, q, f);
+    add(p, m, P, "stone"); add(m, q, P, "stone");
+    // the cap: the apex end of each facet, its lower corners pulled in by different amounts so the snow line is jagged
+    add(P, pull(p, 0.52), pull(m, 0.34), "snow", 0.004); add(P, pull(m, 0.34), pull(q, 0.46), "snow", 0.004);
+  }
+  return leafOf(polys, { id });
 }
 function rocks(sc) {
-  // the slope behind: two stone wedges rising to the north, snow on their upper parts, boulders between
+  // the range behind: three snow-capped peaks rising to the north, with boulders between
   const rg = [];
-  for (const [x, w, h, k] of [[0, 3.6, 1.5, "a"], [8.2, 3.8, 1.8, "b"], [3.6, 4.6, 0.7, "c"]]) {
-    const wy = 1.7, sd = 0.7, zb = h * (1 - sd / wy), sh = h * sd / wy;
-    rg.push(group([slope(x, 0, 0, w, wy, h, "stone", "S", { id: "ridge" + k }), slope(x + 0.2, 0, zb + 0.04, w - 0.4, sd, sh, "snow", "S", { id: "ridge-snow" + k })], { id: "ridge-g" + k }));
-  }
+  for (const [x, w, h, ax, k] of [[0, 3.6, 2.3, 0.42, "a"], [8.2, 3.8, 2.7, 0.55, "b"], [3.6, 4.6, 1.2, 0.4, "c"]]) rg.push(peak(x, 0, w, 1.7, h, ax, 0.2, "ridge" + k));
   sc.solids.push(group(rg, { id: "ridge-row" }));
   sc.solids.push(box(1.6, 1.9, 0, 1.0, 0.7, 0.6, "stone", { id: "rock1" }), box(1.75, 1.95, 0.6, 0.7, 0.5, 0.07, "snow"));
   sc.solids.push(box(9.6, 1.9, 0, 1.2, 0.8, 0.8, "stone", { id: "rock2" }), box(9.75, 1.95, 0.8, 0.9, 0.6, 0.07, "snow"));

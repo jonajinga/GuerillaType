@@ -360,12 +360,16 @@ function fan(o) {
 
 /* ======================================================================
    10. THE DESK LAMP (standard). A brass foot and arm, a green cone shade over a lit bulb. */
+/* the lamp's measurements, read by the check: the arm runs foot, elbow, cap, and the cap must sit on the shade's top */
+export const LAMP = { foot: [0.075, 0.22, 0.02], elbow: [0.095, 0.19, 0.31], cap: [0.15, 0.115, 0.267], shade: { x: 0.15, y: 0.115, z0: 0.175, z1: 0.255, r0: 0.085, r1: 0.03 } };
 function lamp(o) {
-  const H = o.hero, lit = o.lit !== false, p = [], sx = 0.15, sy = 0.115;
+  const H = o.hero, lit = o.lit !== false, p = [], sx = 0.15, sy = 0.115, el = LAMP.elbow, cap = LAMP.cap;
   p.push(cyl(0.075, 0.22, 0, 0.063, 0.02, "brass"));
   if (H) p.push(cyl(0.075, 0.22, 0.02, 0.04, 0.012, "brass"));
-  p.push(rod([0.075, 0.22, 0.02], [0.093, 0.185, 0.19], 0.009, "brass"));
-  p.push(cyl(0.093, 0.185, 0.19, 0.016, 0.014, "brass"));
+  // the arm: up from the foot to an elbow above the shade, then down to the shade's cap, so it holds the shade
+  p.push(rod(LAMP.foot, el, 0.009, "brass"));
+  p.push(cyl(el[0], el[1], el[2] - 0.008, 0.017, 0.016, "brass"));
+  p.push(rod(el, cap, 0.008, "brass"));
   p.push(cyl(sx, sy, 0.15, 0.028, 0.03, lit ? "lit" : "cream"));
   p.push(frustum(sx, sy, 0.175, 0.255, 0.085, 0.03, 8, "pine", Math.PI / 8));
   p.push(cyl(sx, sy, 0.255, 0.02, 0.012, "brass"));
@@ -499,7 +503,7 @@ function cake(o) {
    The specs. flat: today's drawing's item id; motion: what the flat one animates. */
 const anchor = (x, y, z) => [x, y, z];
 export const DESK_THINGS = {
-  mug: mkSpec("desk-mug", "Tin mug", "standard", 0.17, mug, { lathes: true, motion: "steam", scale: 0.6 }),
+  mug: mkSpec("desk-mug", "Tin mug", "standard", 0.17, mug, { lathes: true, motion: "steam", scale: 1.55 }),
   typewriter: mkSpec("desk-typewriter", "Typewriter", "rare", 0.245, typewriter, { scale: 1.75 }),
   hourglass: mkSpec("desk-hourglass", "Hourglass", "standard", 0.29, hourglass, { lathes: true, scale: 0.8 }),
   pencils: mkSpec("desk-pencils", "Pencil cup", "standard", 0.3, pencils, { scale: 0.85 }),
@@ -508,12 +512,12 @@ export const DESK_THINGS = {
   bonsai: mkSpec("desk-bonsai", "Bonsai", "rare", 0.25, bonsai, { scale: 1.2 }),
   quill: mkSpec("desk-quill", "Inkwell and quill", "standard", 0.3, quill, { scale: 0.75 }),
   fan: mkSpec("desk-fan", "Desk fan", "standard", 0.28, fan, { scale: 1.5 }),
-  lamp: mkSpec("desk-lamp", "Desk lamp", "standard", 0.27, lamp, { motion: "lamp", scale: 1.4 }),
+  lamp: mkSpec("desk-lamp", "Desk lamp", "standard", 0.32, lamp, { motion: "lamp", scale: 1.3 }),
   radio: mkSpec("desk-radio", "Radio", "standard", 0.29, radio, { scale: 2.0 }),
   sparklers: mkSpec("season-july4-sparklers", "Sparkler jar", "standard", 0.34, sparklers, { motion: "twinkle", scale: 0.9 }),
   halloweenCandle: mkSpec("season-halloween-candle", "A tall candle", "standard", 0.28, hcandle, { motion: "flicker", scale: 0.85 }),
   skull: mkSpec("season-dead-skull", "Sugar skull candle", "standard", 0.22, skull, { motion: "flicker", scale: 0.9 }),
-  card: mkSpec("season-valentine-card", "Card on the desk", "standard", 0.2, card, { scale: 1.1 }),
+  card: mkSpec("season-valentine-card", "Card on the desk", "standard", 0.2, card, { scale: 1.65 }),
   cake: mkSpec("season-birthday-cake", "A cake with one candle", "standard", 0.26, cake, { motion: "flicker", scale: 1.3 }),
 };
 

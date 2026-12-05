@@ -15,7 +15,7 @@
    3. Eight rug colors, taken from the bandana colors today's flat drawings use, as CSS variables
       --vb-rug-<color>(-hi|-lo): RUG_CSS gives them for both themes (the kit has no teal or purple). */
 
-import { box, cyl, group, place, render as kitRender, rot as camRot, rotVec } from "./kit.mjs";
+import { box, cyl, group, place, revolve, render as kitRender, rot as camRot, rotVec } from "./kit.mjs";
 import { buildRoom } from "./room.mjs";
 import { BANDANAS } from "../../../lib/og/picture.js";
 import { bandTones, mix } from "../kit.mjs";
@@ -301,39 +301,35 @@ function plant(o = {}) {
 
 /* ---- the cushion ------------------------------------------------------------------ */
 function cushion(o = {}) {
-  const hero = !!o.hero, m = "rug-" + (o.band || "orange"), c = 0.45, p = [], n = hero ? 20 : 16;
-  const ring = (s, z) => Array.from({ length: n }, (_, i) => { const a = (i / n) * 2 * Math.PI, ca = Math.cos(a), sa = Math.sin(a); return [c + Math.sign(ca) * Math.pow(Math.abs(ca), 0.5) * 0.44 * s, c + Math.sign(sa) * Math.pow(Math.abs(sa), 0.5) * 0.44 * s, z]; });
-  const R2 = (s) => ring(s, 0).map(([x, y]) => [x, y]);
-  p.push(X(R2(0.97), "xy", [0, 0, 0], 0.15, m)); // the soft sides
-  p.push(X(R2(1), "xy", [0, 0, 0.15], 0.02, m)); // the piping round the edge
-  const e = ring(0.97, 0.17), mid = ring(0.7, 0.225).map(([x, y, z]) => [x, y, z]), top = [c, c, 0.255], f = [];
-  for (let i = 0; i < n; i++) {
-    const j = (i + 1) % n, h = [(e[i][0] + e[j][0]) / 2 - c, (e[i][1] + e[j][1]) / 2 - c, 0.5];
-    f.push(facet([e[i], e[j], mid[j], mid[i]], flat(mark(m, "hi")), h), facet([mid[i], mid[j], top], flat(mark(m, "hi")), [h[0], h[1], 1]));
-  }
-  const tuft = [0, 4, 8, 12].map((i) => [mid[i], [c, c, 0.255]]);
-  tuft.forEach((l, k) => { const fc = f[((k * n) / 4) * 2 + 1]; fc.lines = [l.map((q) => [q[0], q[1], q[2] + 0.004])]; fc.lineMat = m; }); // creases running to the button
-  p.push(cluster(f)); // the puffed top
-  p.push(cyl(c, c, 0.25, 0.04, 0.014, m)); // the one tufted button
-  if (hero) for (const i of [0, 5, 10, 15]) p.push(cyl(e[i][0] + (c - e[i][0]) * 0.05, e[i][1] + (c - e[i][1]) * 0.05, 0.14, 0.03, 0.05, "gold"));
-  return G(p, "floor-cushion", [0.04, 0.04, 0.86, 0.86]);
+  const hero = !!o.hero, m = "rug-" + (o.band || "orange"), c = 0.45, p = [], n = hero ? 24 : 20;
+  /* a square floor cushion with rounded corners: a puffed top, a plump side, a darker welt where the two seams meet, one tufted button */
+  const prof = [[0, 0.285], [0.1, 0.283], [0.2, 0.272], [0.29, 0.25], [0.35, 0.21], [0.375, 0.15], [0.378, 0.085], [0.36, 0.03], [0.33, 0.0]];
+  const mats = prof.slice(1).map((_, i) => (i === 5 ? flat(mark(m, "lo")) : tri3(m)));
+  p.push(revolveSoft(c, c, 0, prof, m, { n, mats, sq: 4 }));
+  p.push(cyl(c, c, 0.283, 0.045, 0.012, m));
+  if (hero) for (const a of [0, 1, 2, 3, 4, 5]) { const t = (a / 6) * Math.PI * 2; p.push(cyl(c + Math.cos(t) * 0.2, c + Math.sin(t) * 0.2, 0.264, 0.018, 0.01, "gold")); }
+  return G(p, "floor-cushion", [0.06, 0.06, 0.84, 0.84]);
 }
+const revolveSoft = (cx, cy, z, prof, mat, o) => revolve(cx, cy, z, prof, mat, o);
 
 /* ---- the rugs: one spec in eight colors ------------------------------------------- */
 function rug(color) {
   return (o = {}) => {
-    const hero = !!o.hero, m = "rug-" + color, w = 2.4, d = 1.5, p = [];
-    p.push(box(0.08, 0, 0, w - 0.16, d, 0.03, m));
-    p.push(box(0, 0.04, 0, 0.08, d - 0.08, 0.012, "cream"), box(w - 0.08, 0.04, 0, 0.08, d - 0.08, 0.012, "cream")); // the fringe
-    const f = 0.13, bw = 0.05;
-    p.push(box(0.08 + f, f, 0.03, w - 0.16 - 2 * f, bw, 0.008, "cream"), box(0.08 + f, d - f - bw, 0.03, w - 0.16 - 2 * f, bw, 0.008, "cream"));
-    p.push(box(0.08 + f, f + bw, 0.03, bw, d - 2 * f - 2 * bw, 0.008, "cream"), box(w - 0.08 - f - bw, f + bw, 0.03, bw, d - 2 * f - 2 * bw, 0.008, "cream"));
-    const dm = [];
-    for (let k = -2; k <= 2; k++) {
-      const x = w / 2 + k * 0.45, y = d / 2, r = 0.22, hi = k % 2 === 0;
-      dm.push({ pts: [[x, y - r, 0.0385], [x + r, y, 0.0385], [x, y + r, 0.0385], [x - r, y, 0.0385]], n: [0, 0, 1], mat: flat(hi ? mark(m, "hi") : V("cream")) });
-      if (hero) dm.push({ pts: [[x, y - r * 0.4, 0.0395], [x + r * 0.4, y, 0.0395], [x, y + r * 0.4, 0.0395], [x - r * 0.4, y, 0.0395]], n: [0, 0, 1], mat: flat(hi ? V("cream") : V(m)) });
-    }
+    const hero = !!o.hero, m = "rug-" + color, w = 2.4, d = 1.5, Z = 0.03, p = [];
+    p.push(box(0.08, 0, 0, w - 0.16, d, Z, m));
+    p.push(box(0, 0.05, 0, 0.08, d - 0.1, 0.012, "cream"), box(w - 0.08, 0.05, 0, 0.08, d - 0.1, 0.012, "cream")); // the fringe
+    /* the weave, as flat patches in one leaf, laid from the outside in: a dark border band with cream
+       dashes, a cream pin stripe, the field, and a stepped medallion (nested bands, so it reads as a
+       pattern and never as a hole) */
+    const q = (x0, y0, x1, y1, z, mat) => ({ pts: [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], n: [0, 0, 1], mat });
+    const lo = flat(mark(m, "lo")), hi = flat(mark(m, "hi")), cr = flat(V("cream")), base = flat(mark(m, ""));
+    const z1 = Z + 0.002, z2 = Z + 0.004, z3 = Z + 0.006, z4 = Z + 0.008;
+    const dm = [q(0.18, 0.1, 2.22, 1.4, z1, lo), q(0.3, 0.22, 2.1, 1.28, z2, cr), q(0.335, 0.255, 2.065, 1.245, z3, base)];
+    const dash = hero ? 0.14 : 0.2;
+    for (let x = 0.3; x < 2.1; x += dash) for (const y of [0.155, 1.345]) dm.push(q(x, y - 0.015, Math.min(x + dash * 0.5, 2.1), y + 0.015, z2, cr));
+    for (let y = 0.28; y < 1.25; y += dash) for (const x of [0.24, 2.16]) dm.push(q(x - 0.015, y, x + 0.015, Math.min(y + dash * 0.5, 1.25), z2, cr));
+    dm.push(q(0.55, 0.42, 1.85, 1.08, z4, hi), q(0.67, 0.5, 1.73, 1.0, z4 + 0.002, cr), q(0.79, 0.58, 1.61, 0.92, z4 + 0.004, lo), q(1.03, 0.66, 1.37, 0.84, z4 + 0.006, cr));
+    if (hero) for (const x of [0.45, 1.95]) dm.push(q(x - 0.05, 0.65, x + 0.05, 0.85, z4, hi));
     p.push(leafOf(dm));
     return G(p, "floor-rug-" + color);
   };
@@ -401,13 +397,13 @@ function tree(o = {}) {
       const f = facet([ap, a, b], ti % 2 ? "pine" : "pine", mid); cl.push(f); fs.push([f, a, b]);
     }
     fs.forEach(([f, a, b], i) => {
-      if ((i + ti) % (hero ? 3 : 4) !== 1) return;
+      if ((i + ti) % (hero ? 4 : 5) !== 1) return;
       const g = [(a[0] + b[0] + ap[0]) / 3, (a[1] + b[1] + ap[1]) / 3, (a[2] + b[2] + ap[2]) / 3], t1 = unit([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), t2 = unit([ap[0] - (a[0] + b[0]) / 2, ap[1] - (a[1] + b[1]) / 2, ap[2] - (a[2] + b[2]) / 2]);
-      const s = 0.052, q = (x, y) => [0, 1, 2].map((k) => g[k] + t1[k] * x * s + t2[k] * y * s + f.n[k] * 0.012);
+      const s = 0.085, q = (x, y) => [0, 1, 2].map((k) => g[k] + t1[k] * x * s + t2[k] * y * s + f.n[k] * 0.012);
       cl.push({ pts: [q(0, -1), q(0.9, 0), q(0, 1), q(-0.9, 0)], n: f.n, mat: bauble[(i + ti) % 3] });
     });
   });
-  const star = (rot) => rotStar(extrude(Array.from({ length: 10 }, (_, i) => { const a = (-90 + i * 36) * RAD, q = i % 2 ? 0.045 : 0.1; return [Math.cos(a) * q, -Math.sin(a) * q]; }), "xz", [c, c, 1.6], 0.03, "gold", { bottom: true }), rot, c);
+  const star = (rot) => rotStar(extrude(Array.from({ length: 10 }, (_, i) => { const a = (-90 + i * 36) * RAD, q = i % 2 ? 0.065 : 0.15; return [Math.cos(a) * q, -Math.sin(a) * q]; }), "xz", [c, c, 1.58], 0.04, "gold", { bottom: true }), rot, c);
   cl.push(...star(0), ...star(1));
   p.push(cluster(cl));
   return G(p, "season-christmas-tree", [0.05, 0.05, 1.05, 1.05]);
@@ -460,12 +456,12 @@ function octa(x, y, z, r, mat) {
 function balloons(o = {}) {
   const hero = !!o.hero, p = [];
   p.push(cyl(0.4, 0.4, 0, 0.08, 0.06, "iron"), cyl(0.4, 0.4, 0.06, 0.03, 0.02, "steel"));
-  const bs = [[0.24, 0.3, 1.0, "red"], [0.54, 0.26, 1.3, "rug-teal"], [0.52, 0.56, 0.9, "gold"]];
-  const prof = [[0, 0.36], [0.08, 0.355], [0.14, 0.33], [0.17, 0.28], [0.165, 0.2], [0.12, 0.1], [0.06, 0.03], [0.025, 0]];
+  const bs = [[0.27, 0.3, 0.8, "red"], [0.53, 0.27, 1.02, "rug-teal"], [0.5, 0.53, 0.72, "gold"]];
+  const prof = [[0, 0.36], [0.08, 0.355], [0.14, 0.33], [0.17, 0.28], [0.165, 0.2], [0.12, 0.1], [0.06, 0.03], [0.025, 0]].map(([r, z]) => [r * 1.4, z * 1.25]);
   const cl = [];
   for (const [x, y, z, m] of bs) {
     p.push(lathe(x, y, z, prof, m, { extra: ({ at }) => [{ pts: [at(-0.1, 0.3), at(-0.04, 0.33), at(-0.07, 0.2), at(-0.11, 0.24)], mat: flat(mark("cream", "hi")) }] }));
-    cl.push(...strut([0.4, 0.4, 0.08], [x, y, z], 0.006, 0.006, "iron"));
+    cl.push(...strut([0.4, 0.4, 0.08], [x, y, z], 0.014, 0.014, "iron"));
   }
   if (hero) p.push(box(0.36, 0.36, 0.08, 0.08, 0.08, 0.02, "brass"));
   p.push(cluster(cl));
