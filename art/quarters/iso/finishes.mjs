@@ -19,7 +19,7 @@
 
 import { C } from "../kit.mjs";
 import { WALLPAPERS, FLOORINGS } from "../room.mjs";
-import { P, rotVec, rot, render } from "./kit.mjs";
+import { P, rotVec, rot, render, toneOf } from "./kit.mjs";
 import { buildRoom, STEPS, ROOMS } from "./room.mjs";
 
 export { WALLPAPERS, FLOORINGS };
@@ -83,11 +83,11 @@ const WALL = {
     L.f(C("canvas", 1), R(0, 0, 4, 3));
     const cols = [C("canvas", 2), C("olive", 1), C("leather", 1)];
     const sh = ["M0 0c.32-.24.73-.16.81.08c.24 0 .32.32.08.4c-.16.24-.57.24-.73.08c-.32.08-.49-.32-.16-.57z", "M0 0c.4-.1.9-.1 1.02.16c.12.3-.3.5-.7.46c-.4.1-.8-.1-.8-.3z", "M0 0c.2-.3.6-.3.7-.05c.3.1.3.45.05.55c-.1.3-.5.3-.65.1c-.3 0-.3-.3-.1-.6z"];
-    L.def = sh.map((d, k) => `<path id="${pre}c${k}" d="${d}"/>`).join("");
+    L.def = `<path id="${pre}c" d="${sh[1]}"/>`;
     const g = [[], [], []];
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 6; i++) {
       const x = ((i * 67) % 128) / 32, y = ((i * 41 + 13) % 96) / 32, c = i % 3, k = (i * 7) % 3;
-      each(4, 3, x - 0.2, y - 0.2, 1.1, 0.7, (dx, dy) => { g[c].push(`<use href="#${pre}c${k}" x="${n(x + dx)}" y="${n(y + dy)}"/>`); return ""; });
+      each(4, 3, x - 0.2, y - 0.2, 1.1, 0.7, (dx, dy) => { g[c].push(`<use href="#${pre}c" transform="translate(${n(x + dx)} ${n(y + dy)}) rotate(${k * 70}) scale(${1 + k * 0.25})"/>`); return ""; });
     }
     L.raw = cols.map((c, k) => `<g fill="${c}">${g[k].join("")}</g>`).join("");
   } },
@@ -157,31 +157,46 @@ export const kindOf = (id) => (id in WALL ? "wall" : "floor");
 /* ---- the projection of a plane ------------------------------------- */
 const LO = "var(--vb-hole)", LO_OP = ".22";
 /* matrix of the unit square of a plane: a wall running along world "x" or "y", or the "f"loor */
-export function planeMatrix(axis, view, S, W, D) {
-  const O = { W, D, ox: 0, oy: 0 }, p0 = (z) => P(0, 0, z, view, S, O), vec = (x, y) => { const q = P(x, y, 0, view, S, O), o = p0(0); return [q[0] - o[0], q[1] - o[1]]; };
-  if (axis === "f") { const a = vec(1, 0), b = vec(0, 1), o = p0(0); return [a[0], a[1], b[0], b[1], o[0], o[1]]; }
+export function planeMatrix(axis, view, S, W, D, at = [0, 0]) {
+  const O = { W, D, ox: 0, oy: 0 }, vec = (x, y) => { const q = P(x, y, 0, view, S, O), o = P(0, 0, 0, view, S, O); return [q[0] - o[0], q[1] - o[1]]; };
+  if (axis === "f") { const a = vec(1, 0), b = vec(0, 1), o = P(at[0], at[1], 0, view, S, O); return [a[0], a[1], b[0], b[1], o[0], o[1]]; }
   let u = axis === "x" ? vec(1, 0) : vec(0, 1); if (u[0] < 0) u = [-u[0], -u[1]]; // u always runs to the right on screen
-  const o = p0(3); return [u[0], u[1], 0, S, o[0], o[1]];
+  const o = P(at[0], at[1], 3, view, S, O); return [u[0], u[1], 0, S, o[0], o[1]];
 }
 
 /* ---- a registry of what a scene needs ------------------------------ */
 export function finisher({ view = 0, S = 32, W = 5, D = 4, pre = "f" } = {}) {
-  const need = new Map(); // pattern id -> { id (finish), axis, lo }
+  const need = new Map(); // pattern id -> { id (finish), axis, lo, at }
   const code = (id) => pre + id.replace(/^(wall|floor)-/, "").slice(0, 4);
-  /* the fill of one face: url(#...) of the finish's pattern on the plane, in the face's tone */
-  function fill(id, axis, lo) {
-    const pid = `${code(id)}${axis}${lo ? "l" : ""}`; need.set(pid, { id, axis, lo }); return `url(#${pid})`;
+  const c2 = (v) => Math.round(v * 100);
+  /* the fill of one face: url(#...) of the finish's pattern on its plane, in the face's tone.
+     A wall (axis "x" or "y" is the way it runs): c is the plane's coordinate across, room the room it
+     looks into: u = 0 at the room's far corner for this view and v = 0 at the wall top (z = 3), so bands,
+     stripes and courses meet at the corner at one height and run on across a doorway. A floor: c is
+     [x, y] of the room's min corner. */
+  function fill(id, axis, lo, c = 0, room = null) {
+    let at;
+    if (axis === "f") at = Array.isArray(c) ? c : [0, 0];
+    else {
+      const ends = axis === "x" ? [[room.x0, c], [room.x1, c]] : [[c, room.y0], [c, room.y1]];
+      const far = ends.map((q) => { const [rx, ry] = rot(q[0], q[1], view, W, D); return rx + ry; });
+      at = ends[far[0] <= far[1] ? 0 : 1];
+    }
+    const pid = `${code(id)}${axis}${lo ? "l" : ""}${c2(at[0])}_${c2(at[1])}`.replace(/-/g, "m");
+    need.set(pid, { id, axis, lo, at }); return `url(#${pid})`;
   }
   function defs() {
     const used = new Set([...need.values()].map((v) => v.id)); let s = "";
     for (const id of used) { const L = layers(), F = FINISH[id]; F.draw(code(id), L); s += `${L.def || ""}<g id="${code(id)}">${L.out()}${L.raw || ""}</g>`; }
     for (const [pid, v] of need) {
-      const F = FINISH[v.id], m = planeMatrix(v.axis, view, S, W, D).map((q) => n(q)).join(" ");
+      const F = FINISH[v.id], m = planeMatrix(v.axis, view, S, W, D, v.at).map((q) => n(q)).join(" ");
       s += `<pattern id="${pid}" width="${n(F.tw)}" height="${n(F.th)}" patternUnits="userSpaceOnUse" patternTransform="matrix(${m})"><use href="#${code(v.id)}"/>${v.lo ? `<rect width="${n(F.tw)}" height="${n(F.th)}" fill="${LO}" fill-opacity="${LO_OP}"/>` : ""}</pattern>`;
     }
     return `<defs>${s}</defs>`;
   }
-  return { fill, defs, code, need };
+  /* the drawings alone (shared by every plane) and one plane's pattern */
+  const content = (id) => { const L = layers(); FINISH[id].draw(code(id), L); return `${L.def || ""}<g id="${code(id)}">${L.out()}${L.raw || ""}</g>`; };
+  return { fill, defs, code, need, content };
 }
 
 /* The fill of one wall or floor face in a view: { defs, fill }.
@@ -191,7 +206,7 @@ export function finishFill(id, face, view = 0, S = 32, o = {}) {
   const [nx, ny] = rotVec(face.n[0], face.n[1], view);
   let f;
   if (kindOf(id) === "floor") f = fr.fill(id, "f", false);
-  else { const lo = nx > 0.5 && ny < 0.5 ? true : false; f = fr.fill(id, Math.abs(face.n[0]) > Math.abs(face.n[1]) ? "y" : "x", lo); }
+  else { const lo = nx > 0.5 && ny < 0.5 ? true : false; f = fr.fill(id, Math.abs(face.n[0]) > Math.abs(face.n[1]) ? "y" : "x", lo, o.c ?? 0, o.room || { x0: 0, y0: 0, x1: o.W ?? 5, y1: o.D ?? 4 }); }
   return { defs: fr.defs(), fill: f };
 }
 
@@ -205,23 +220,26 @@ const bbKey = (s) => s.bb.map((v) => Math.round(v * 100)).join(",");
 export function finishScene(scene, o = {}) {
   const { view = 0, S = 32, wall = null, floor = null, pre = "f" } = o;
   const fr = finisher({ view, S, W: scene.W, D: scene.D, pre });
-  const interior = o.interior || ((x, y) => (scene.plan || []).some((r) => inRect(r, x, y)));
+  const roomAt = o.roomAt || ((x, y) => (o.room && inRect(o.room, x, y) ? o.room : (scene.plan || []).find((r) => inRect(r, x, y)) || null));
+  const interior = o.interior || ((x, y) => !!roomAt(x, y));
   if (wall) for (const s of leaves(scene.solids)) {
     if (!s.polys || !s.polys.length) continue;
     const dx = s.bb[3] - s.bb[0], dy = s.bb[4] - s.bb[1], dz = s.bb[5] - s.bb[2];
-    const isWall = o.wallKeys ? o.wallKeys.has(bbKey(s)) : Math.min(dx, dy) > 0.25 - 1e-6 && dz >= 0.25;
+    const isWall = Math.min(dx, dy) > 0.25 - 1e-6 && dz >= 0.25 && (!o.wallKeys || o.wallKeys.has(bbKey(s)));
     if (!isWall) continue;
     for (const p of s.polys) {
       if (p.n[2] !== 0) continue;
+      const [rx, ry] = rotVec(p.n[0], p.n[1], view); if (rx + ry <= 1e-6) continue; // turned away: not drawn
       const cx = p.pts.reduce((a, q) => a + q[0], 0) / p.pts.length + p.n[0] * 0.06, cy = p.pts.reduce((a, q) => a + q[1], 0) / p.pts.length + p.n[1] * 0.06;
       if (!interior(cx, cy)) continue;
-      const axis = Math.abs(p.n[0]) > Math.abs(p.n[1]) ? "y" : "x", u = fr.fill(wall, axis, false), l = fr.fill(wall, axis, true);
-      p.mat = [u, u, l]; delete p.lines; delete p.lineMat;
+      const axis = Math.abs(p.n[0]) > Math.abs(p.n[1]) ? "y" : "x", rm = roomAt(cx, cy) || { x0: 0, y0: 0, x1: scene.W, y1: scene.D };
+      const c = axis === "x" ? p.pts[0][1] : p.pts[0][0], t = toneOf([rx, ry, 0]), u = fr.fill(wall, axis, t === 2, c, rm);
+      p.mat = [u, u, u]; delete p.lines; delete p.lineMat;
     }
   }
   if (floor) for (const s of leaves(scene.floor)) {
     if (!s.polys || s.bb[2] > -0.1 || s.bb[5] > 0.01) continue;
-    for (const p of s.polys) if (p.n[2] === 1 && typeof p.mat === "string" && p.mat !== "grass") { const u = fr.fill(floor, "f", false); p.mat = [u, u, u]; delete p.lines; delete p.lineMat; }
+    for (const p of s.polys) if (p.n[2] === 1 && typeof p.mat === "string" && p.mat !== "grass") { const u = fr.fill(floor, "f", false, [s.bb[0], s.bb[1]]); p.mat = [u, u, u]; delete p.lines; delete p.lineMat; }
   }
   return fr.defs();
 }

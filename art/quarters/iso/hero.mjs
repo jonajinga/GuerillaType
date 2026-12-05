@@ -134,8 +134,8 @@ const SCREEN_BOX = {}; // each machine's screen panel (its four corners, local),
 export const DESK_SPOTS = Object.freeze({
   lamp: [0.08, 0.08, 0.56, 0.56],
   keyboard: [0.6, 0.56, 1.34, 0.9],
-  book: [1.44, 0.34, 2.08, 0.98],
-  thing: [2.1, 0.1, 2.34, 0.4],
+  book: [1.44, 0.45, 2.08, 1.09],
+  thing: [1.88, 0.03, 2.33, 0.43],
 });
 const DESK_W = 2.4, DESK_D = 1.2, TOP = 1.0, TZ = TOP + 0.006;
 
@@ -186,7 +186,7 @@ function deskBuild(o = {}) {
   const spots = [];
   if (o.lamp !== false) spots.push(deskLamp(o));
   if (o.keyboard !== false) spots.push(deskKeyboard(o));
-  if (o.book !== false) spots.push(deskBook(o));
+  if (o.book !== false) spots.push(move(deskBook(o), 0, 0.11, 0)); // forward, to leave the thing spot its depth
   if (o.thing !== false) spots.push(deskThing(o));
   return group([...parts, ...spots], { id: "desk", shadow: [0, 0, w, d] });
 }

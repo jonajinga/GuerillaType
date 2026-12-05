@@ -17,7 +17,7 @@ const flat = (inner, vb) => `<svg viewBox="${vb}" width="170">${inner}</svg>`;
 /* a corner of two walls on a 4 by 4 floor */
 function corner(id, dark, view = 0) {
   const sc = { W: 4, D: 4, floor: [box(0, 0, -0.2, 4, 4, 0.2, "floor")], back: [], ground: [], solids: view === 2 ? [box(0, 3.75, 0, 4, 0.25, 3, "wood"), box(3.75, 0, 0, 0.25, 3.75, 3, "wood")] : [box(0, 0, 0, 4, 0.25, 3, "wood"), box(0, 0.25, 0, 0.25, 3.75, 3, "wood")] };
-  const defs = finishScene(sc, { view, wall: id, interior: (x, y) => x > 0.25 && y > 0.25 && x < 3.75 && y < 3.75, pre: `c${++UID}` });
+  const defs = finishScene(sc, { view, wall: id, room: view === 2 ? { x0: 0, y0: 0, x1: 3.75, y1: 3.75 } : { x0: 0.25, y0: 0.25, x1: 4, y1: 4 }, pre: `c${++UID}` });
   return withDefs(render(sc, { view, S: 32 }), defs).svg;
 }
 function floor4(id, view = 0) {
