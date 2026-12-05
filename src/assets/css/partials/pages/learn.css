@@ -144,3 +144,8 @@ a.endurance__plan:focus-visible{outline:2px solid var(--focus);outline-offset:3p
 .dispatcher__item dd{margin:0;color:var(--fg-2);overflow-wrap:anywhere}
 .dispatcher__points{font-variant-numeric:tabular-nums;font-weight:var(--fw-medium)}
 .dispatcher__item--missed .dispatcher__points{color:var(--bad)}
+/* Release 277: tiles whose figures never break inside a word (a unit may
+   wrap whole to its own line), sized to fit two across at 320 px. */
+.dispatcher__tiles .ap-tile{padding:var(--space-3) var(--space-4)}
+.dispatcher__tiles .ap-tile__value{font-size:clamp(1.25rem, .9rem + 1.6vw, 1.75rem);overflow-wrap:normal;word-break:normal}
+.dispatcher__tiles .ap-tile dd.ap-tile__sub{overflow-wrap:normal;word-break:normal}
