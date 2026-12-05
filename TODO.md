@@ -32,7 +32,7 @@ For the owner, by hand: delete these branches on GitHub (the Branches page, or `
 
 ## Next: the book's details, laid out plainly (owner, December 5, 2026)
 
-The owner: "I like the popup modal but the points it's trying to make is too clumpy." The book details dialog in the reader keeps its form; its contents are set in clear groups:
+The owner: "I like the popup modal but the points it's trying to make is too clumpy"; on the proposal, "I accept your recommendations" (December 5, 2026). The book details dialog in the reader keeps its form; its contents are set in clear groups:
 
 - **Head:** the cover with its credit, the title, the author and year.
 - **Progress:** a thin bar with "2% typed", and the chapter and paragraph counts as two small figures beside it.
