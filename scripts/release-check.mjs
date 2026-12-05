@@ -342,7 +342,10 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
   /* The 1911 encyclopedia (release 264): its page, the reader and the
      typing of it are built in both, and the menu that leads to it
      differs by build. */
-  "encyclopedia"];
+  "encyclopedia",
+  /* Nothing moves while a main page loads (release 284): the page of
+     You is checked only in the build with accounts. */
+  "cls"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

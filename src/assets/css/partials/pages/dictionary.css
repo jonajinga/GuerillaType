@@ -32,7 +32,7 @@
 /* Each page (about 32 KB of entries) is laid out only when it is near the screen, so a
    long scroll of S stays smooth. A page is laid out in full once when it
    comes, and only then (data-cv, pages/dictionary-page.js) is it left
-   out while far away, so the height kept for it is its own and nothing
+   out while far away, never while any of it shows (release 285), so the height kept for it is its own and nothing
    on the screen moves. */
 .dict-page{contain-intrinsic-size:auto 16000px}
 .dict-page[data-cv]{content-visibility:auto}
