@@ -141,7 +141,7 @@ export function tag(node, cls, test = () => true) {
 /* ---- the renderer ---------------------------------------------------------------------------------- */
 const TRANSLUCENT = /^(var\(--(vb-shadow|q-sheen|vb-glow|vb-shaft|vb-steam|vb-star|sx-(shadow|ao|sheen|glow|wet))\)|rgba|url\(#[^)]*(glow|pool)|none)/;
 const MARKER = /^var\((--[\w-]+),var\(\1\)\)$/;
-const toneVar = (m) => Array.isArray(m) ? m : typeof m === "string" ? [`var(--vb-${m}-hi)`, `var(--vb-${m})`, `var(--vb-${m}-lo)`] : m;
+const toneVar = (m) => { const t = Array.isArray(m) ? m : typeof m === "string" ? [`var(--vb-${m}-hi)`, `var(--vb-${m})`, `var(--vb-${m}-lo)`] : m; if (!t) throw new Error("scene: no tones for material " + JSON.stringify(m)); return t; };
 
 export const RANK = { out: 2.6, inner: 1.1, fine: 0.7, innerOpacity: 0.55 }; // px at S = 64
 
@@ -176,7 +176,8 @@ export function renderer({ view = 0, S = 64, W = 5, D = 4, pre = "s" } = {}) {
       out.push({ d: `M${A(cx - rx, ty)}A${num(rx)} ${num(ry)} 0 1 1 ${A(cx + rx, ty)}A${num(rx)} ${num(ry)} 0 1 1 ${A(cx - rx, ty)}Z`, fill: t[0], kind: "f", cls: cls() });
     }
     for (const p of s.polys || []) {
-      if (!vis(p.n)) continue;
+      // the kit's own grounding parts carry no material; the scene draws its own shadows
+      if (!vis(p.n) || p.mat == null) continue;
       const t = toneVar(p.mat), fill = t[tone(p)];
       const kind = TRANSLUCENT.test(fill) || MARKER.test(fill) || p.flat ? "t" : "f";
       out.push({ d: wpath(p.pts), fill, kind, cls: cls(p), op: p.op, rule: /-cut\)/.test(fill) ? "evenodd" : null });
