@@ -287,6 +287,9 @@ if (B && built) {
   const errors = [];
   const cors = API ? { "access-control-allow-origin": new URL(B).origin, "access-control-allow-credentials": "true", "access-control-allow-headers": "Content-Type", "access-control-allow-methods": "GET,POST,PUT,DELETE" } : {};
   const json = (r, body, status = 200) => r.fulfill({ status, contentType: "application/json", headers: cors, body: JSON.stringify(body) });
+  /* Four supply drops of 25 coins (the run's own earning, engine/depot.js)
+     leave the profile enough after the Hut for the Treehouse village (150),
+     which the missions alone no longer do. */
   async function seed(p, { own = [], achievements = ["days-10"] } = {}) {
     await p.evaluate(async ({ own, achievements }) => {
       const m = await import("/assets/js/profiles.js");
@@ -302,7 +305,7 @@ if (B && built) {
         x.sessions.sort((a, b) => (a.at < b.at ? 1 : -1));
         x.lifetime = { ...(x.lifetime || {}), sessions: x.sessions.length };
         x.achievements = achievements;
-        x.depot = { bought: Object.fromEntries(own.map((id) => [id, { at: new Date(now.getTime() - 86400000).toISOString(), price: 50 }])), banked: {}, drops: {} };
+        x.depot = { bought: Object.fromEntries(own.map((id) => [id, { at: new Date(now.getTime() - 86400000).toISOString(), price: 50 }])), banked: {}, drops: Object.fromEntries([1, 2, 3, 4].map((n) => [f.localDayIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 9)), { n: 25, at: new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 9).toISOString() }])) };
         x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal", quarters: { places: {} } };
         return x;
       });
