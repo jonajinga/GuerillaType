@@ -48,6 +48,8 @@ export const KIND_CARDS = [
   /* Correspondence and Myths (release 262). */
   { out: "og/correspondence.png", src: "lt:lincoln-to-bixby-1864-11-21", data: "src/data/correspondence" },
   { out: "og/myths.png", src: "my:cupid-and-psyche-1", data: "src/data/myths" },
+  /* The recipes (release 263): a cake everyone knows the shape of. */
+  { out: "og/recipes.png", src: "rc:31-quick-cake", data: "src/data/recipes" },
 ];
 
 /* The kinds whose items once had a card each, at og/<dir>/<id>.png, and

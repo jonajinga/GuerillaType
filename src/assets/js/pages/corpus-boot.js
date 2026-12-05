@@ -1,5 +1,5 @@
 /* The lists on /idioms/, /parables/, /poetry/, /proverbs/, /riddles/,
-   /correspondence/ and /myths/
+   /correspondence/, /myths/ and /recipes/
    (partials/corpus/list.njk).
 
    The rows are in the page's HTML: one per piece, its title linked to its
@@ -21,7 +21,7 @@ import { mountListControls } from "../util/list-controls.js";
 import { dropStaleMarks } from "../engine/stale-marks.js";
 import { itemFavoritesOf, itemRatingOf } from "../engine/social.js";
 
-const NOUN = { idiom: ["idiom", "idioms"], parable: ["parable", "parables"], poem: ["poem", "poems"], proverb: ["proverb", "proverbs"], riddle: ["riddle", "riddles"], correspondence: ["letter", "letters"], myth: ["myth", "myths"] };
+const NOUN = { idiom: ["idiom", "idioms"], parable: ["parable", "parables"], poem: ["poem", "poems"], proverb: ["proverb", "proverbs"], riddle: ["riddle", "riddles"], correspondence: ["letter", "letters"], myth: ["myth", "myths"], recipe: ["recipe", "recipes"] };
 
 const host = document.querySelector("[data-corpus-kind]");
 if (host) {

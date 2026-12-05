@@ -13,6 +13,7 @@ export const MODE_NAMES = {
   proverb: "Proverb", riddle: "Riddle", numbers: "Numbers and dates", morse: "Morse code", blank: "Fill in the blank", math: "Mental math", numpad: "Number pad",
   /* Release 262. */
   correspondence: "Letter", myth: "Myth",
+  recipe: "Recipe",
 };
 
 /* A mode this map does not know yet is shown with a capital letter

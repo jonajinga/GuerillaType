@@ -94,6 +94,18 @@ export const KINDS = {
     blurb: "type a myth as Thomas Bulfinch told it: Greek and Roman, Norse, or Arthurian.",
     hides: false, assists: false, literary: true, pd: true, badges: false,
   },
+  /* Recipes (release 263; scripts/import-recipes.mjs): a recipe from
+     Fannie Merritt Farmer's cookbook, its title, its ingredients one to
+     a line, and its method, typed as the book prints them: practice for
+     figures, fractions and measures. `chapter` in the address draws from
+     one of the book's chapters (the list at /recipes/). The recipes are
+     in one file for each chapter, so a test fetches only its own. */
+  recipe: {
+    id: "recipe", name: "Recipes", noun: "recipe", nouns: "recipes", label: "A recipe",
+    blurb: "type a recipe from an old cookbook, with its fractions and measures.",
+    hides: false, assists: false, literary: true, badges: false, keep: ["chapter"],
+    data: "/data/recipes/index.json", dir: "/data/recipes/",
+  },
 };
 
 export const PUZZLE_MODES = new Set(Object.keys(KINDS));
@@ -134,6 +146,27 @@ export function proverbRound(item, source) {
     source,
   };
 }
+
+/* A recipe as it is typed: its title, each ingredient, and each
+   paragraph of its method, a block each, the ingredients drawn close
+   together as a list (`joins`, the renderer's verse lines). The card
+   says which chapter it is from. */
+export function recipeRound(item, chapter, source) {
+  if (!item || typeof item.title !== "string" || !Array.isArray(item.ingredients) || !Array.isArray(item.method)) return null;
+  const text = [item.title, ...item.ingredients, ...item.method];
+  const joins = text.map((_, i) => i > 1 && i <= item.ingredients.length);
+  Object.defineProperty(text, "joins", { value: joins, enumerable: false });
+  return {
+    id: item.id,
+    title: item.title,
+    text,
+    reveal: chapter ? [`From chapter ${chapter.roman}, ${chapter.title}.`] : [],
+    source,
+  };
+}
+
+/* The chapter a recipe's id names ("31-quick-cake" is in chapter 31). */
+export const recipeChapter = (id) => { const m = /^(\d{1,2})-/.exec(String(id || "")); return m ? Number(m[1]) : 0; };
 
 /* A riddle: the riddle is shown, its answer typed (the book's answer in
    lower case, without its article; scripts/import-riddles.mjs), and the

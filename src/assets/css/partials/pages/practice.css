@@ -455,10 +455,11 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .tt-quiz__now{white-space:pre-wrap}
 .tt-quiz__review{margin:var(--space-3) 0}
 .tt-quiz__chain{overflow-wrap:anywhere}
-/* On a phone, the chain so far is its last four words. */
+/* On a phone, the chain so far is its last four words, and so is a
+   ladder (release 263). */
 @media (max-width:599.98px){
-  html[data-quiz="chain"] .tt-quiz__last[data-last4]:not([data-last4=""]){font-size:0}
-  html[data-quiz="chain"] .tt-quiz__last[data-last4]:not([data-last4=""])::after{content:attr(data-last4);font-size:var(--fs-200)}
+  html:is([data-quiz="chain"],[data-quiz="ladder"]) .tt-quiz__last[data-last4]:not([data-last4=""]){font-size:0}
+  html:is([data-quiz="chain"],[data-quiz="ladder"]) .tt-quiz__last[data-last4]:not([data-last4=""])::after{content:attr(data-last4);font-size:var(--fs-200)}
   .tt-quiz__prompt{font-size:var(--fs-700)}
 }
 /* Pi Day (March 14, the person's own date): one quiet line under the

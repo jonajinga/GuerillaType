@@ -17,7 +17,7 @@ import { runMissedWord, listLanguage, everyoneWords, personLanguage } from "../e
 import { createEndurance } from "./endurance-run.js";
 import { createDictation } from "./dictation-run.js";
 import { createPuzzle } from "./puzzle-run.js";
-import { isQuizMode, quizChoicesFromParams, quizAddress } from "../puzzles/quiz-modes.js";
+import { isQuizMode, hasLength, quizChoicesFromParams, quizAddress } from "../puzzles/quiz-modes.js";
 import { isPuzzleMode } from "../puzzles/kinds.js";
 import { normalChoices } from "../puzzles/math.js";
 import { hasMathChoices, mathFromParams, keptMath, toggleOp, mathAddress, mathPill, mathOptionsWord, morseFromParams, morseAddress, morseOptionsWord, padFromParams, padAddress, padPill, padOptionsWord } from "../puzzles/puzzle-bar.js";
@@ -5071,6 +5071,8 @@ function renderBackLink() {
   /* The letters' and the myths' lists (release 262). */
   else if (from === "correspondence") { place = "Correspondence"; href = "/correspondence/"; }
   else if (from === "myth") { place = "myths"; href = "/myths/"; }
+  /* The recipes, by chapter (release 263). */
+  else if (from === "recipe") { place = "recipes"; href = "/recipes/"; }
   else if (from === "dictionary") { place = "the dictionary"; href = "/library/dictionary/" + (/^[a-z0-9-]{1,80}$/.test(params.get("wid") || "") ? "#" + params.get("wid") : ""); }
   else if (state.bookSlug && state._bookMissing && isWiki()) { place = "Wikipedia"; href = "/wikipedia/"; }
   else if (state.bookSlug && state._bookMissing && isSong()) { place = "songs"; href = "/songs/"; }
@@ -7928,7 +7930,8 @@ document.getElementById("tt-mode-page-list")?.addEventListener("click", (e) => {
 });
 /* ── A quiz in the bar (release 183; art/more-modes/plan.md, board C) ──
    The mode button, then what the quiz asks and its length, each
-   rewriting the address in place; Word chain has the button alone. */
+   rewriting the address in place; Word chain has the button alone, and
+   Word ladder (release 263) its choice of ladder and no length. */
 const QUIZ_LENGTH_WORDS = { q10: "10", q20: "20", t60: "1 min", t120: "2 min" };
 function quizPill() {
   const name = seqModeName();
@@ -7950,7 +7953,7 @@ function syncQuizBar() {
   };
   for (const c of modeBar.querySelectorAll('.mode-bar__cluster[data-quiz]')) c.hidden = c.dataset.quiz !== state.mode;
   const lens = document.getElementById("tt-quiz-lengths");
-  if (lens) lens.hidden = state.mode === "chain";
+  if (lens) lens.hidden = !hasLength(state.mode);
   mark(`[data-quiz="${state.mode}"] [data-quiz-pick]`, "data-quiz-pick", quizChoice.pick);
   mark("#tt-quiz-lengths [data-quiz-length]", "data-quiz-length", quizChoice.length);
 }
@@ -7961,7 +7964,7 @@ async function chooseQuiz(change, { viaKeyboard = false } = {}) {
   if (!isQuizMode(mode)) return;
   const same = !change.mode && quizChoice && quizChoice.mode === mode;
   const pick = change.pick || (same ? quizChoice.pick : "");
-  const length = change.length || (same || (quizChoice && mode !== "chain") ? (quizChoice && quizChoice.length) || "" : "");
+  const length = change.length || (same || (quizChoice && hasLength(mode)) ? (quizChoice && quizChoice.length) || "" : "");
   activeChallenge = null;
   challengeId = null;
   state.lessonId = null;

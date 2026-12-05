@@ -43,6 +43,7 @@ export default [
       row("numbers", "Numbers and dates", "See figures, and type them in words.", "hash"),
       row("math", "Mental math", "Type the answer, and the next problem follows.", "calculator"),
       row("numpad", "Number pad", "Figures and Enter, in keystrokes per hour.", "grid-3x3"),
+      row("recipe", "Recipes", "An old recipe, its fractions and measures.", "chef-hat", { count: c.recipe, unit: "recipes" }),
     ],
   },
   {
@@ -96,6 +97,7 @@ export default [
     rows: [
       row("spelling", "Spelling bee", "Hear a word, and type it.", "ear"),
       row("chain", "Word chain", "Each word starts with the last letter of the one before.", "link"),
+      row("ladder", "Word ladder", "One word to another, a letter at a time.", "git-commit-vertical", { count: c.ladder, unit: "ladders" }),
     ],
   },
 ];
