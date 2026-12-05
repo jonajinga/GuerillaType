@@ -1014,7 +1014,7 @@ export function freshIds(before, after) {
 
 /* The one line on the results card for what a run completed, or "".
    Short enough for one line on a phone:
-     "Daily mission done: 4 of 7 days this week."
+     "Daily mission done: 4 of 7 days."
      "Daily mission done. Campaign complete."
      "Daily and weekly missions done."
    `before` and `after` are doneIds' answers. */
@@ -1028,7 +1028,7 @@ export function missionLine(before, after) {
   const list = names.length > 2 ? `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}` : names.join(" and ");
   const head = names.length ? `${list} ${names.length === 1 ? "mission" : "missions"} done` : "";
   if (campaign) return head ? `${head}. Campaign complete.` : "Campaign complete.";
-  if (kinds.length === 1 && kinds[0] === "daily") return `${head}: ${after.campaign.count} of 7 days this week.`;
+  if (kinds.length === 1 && kinds[0] === "daily") return `${head}: ${after.campaign.count} of 7 days.`;
   return `${head}.`;
 }
 

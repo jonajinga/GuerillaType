@@ -239,7 +239,7 @@ console.log("\n## B. Progress, counted from a profile");
   chk(all.campaignsWon === 1 && M.KINDS.every((k) => all[k] && all[k].tasks.length >= 2), "Missions as of now: four missions and the campaigns completed", all.campaignsWon);
   /* The results card's line. */
   const ids = (list, count = 3) => ({ ids: new Set(list), campaign: { count } });
-  chk(M.missionLine(ids([]), ids(["daily:x"], 4)) === "Daily mission done: 4 of 7 days this week.", "the card: a daily mission", M.missionLine(ids([]), ids(["daily:x"], 4)));
+  chk(M.missionLine(ids([]), ids(["daily:x"], 4)) === "Daily mission done: 4 of 7 days.", "the card: a daily mission", M.missionLine(ids([]), ids(["daily:x"], 4)));
   chk(M.missionLine(ids(["weekly:y"]), ids(["weekly:y", "daily:x", "campaign:w"], 7)) === "Daily mission done. Campaign complete.", "the card: the seventh daily completes the campaign");
   chk(M.missionLine(ids([]), ids(["daily:x", "weekly:y"])) === "Daily and weekly missions done." && M.missionLine(ids(["daily:x"]), ids(["daily:x"])) === "" && M.missionLine(null, ids(["daily:x"])) === "",
     "the card: two at once, and nothing for a run that completes nothing");
@@ -946,7 +946,7 @@ if (B && built) {
       const rewards = await p.evaluate(async () => (await import("/assets/js/engine/depot.js")).REWARDS);
       chk(note && note.coin === "GuerillaCoin" && Number(note.n.replace(/,/g, "")) >= rewards.daily && Number(note.n.replace(/,/g, "")) % 10 === 0 && !/coin/i.test(note.text.replace(note.link, "")),
         `the card's mission line: the coin drawing and what the missions earn, from the table`, JSON.stringify(note));
-      chk(note && /^Daily mission done(: \d of 7 days this week| and weekly missions done|\. Campaign complete)?\.?/.test(note.text) && note.href === "/you/missions/" && note.lines <= 1,
+      chk(note && /^Daily mission done(: \d of 7 days| and weekly missions done|\. Campaign complete)?\.?/.test(note.text) && note.href === "/you/missions/" && note.lines <= 1,
         `the card (task ${t.t} ${n}): one line, linking to Missions`, JSON.stringify(note));
       /* Release 201 (the owner's approval of 28 November 2026): a run that raises the coin balance shows one line under the numbers, the coin drawing, "+N" and the reason, in both builds. */
       const coin = await p.evaluate(() => {

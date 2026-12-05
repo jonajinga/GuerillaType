@@ -26,7 +26,7 @@ Until November 29, 2026, any one task completed a mission; those missions still 
 
 **What counts.** Everything you type that is saved counts, as it does for the daily goal: tests, lessons, drills, challenges, books, quotes, poems, your texts and the rounds of the games. Since November 29, 2026, a run counts toward a mission or an achievement when it lasts 15 seconds, types 10 words, or finishes a whole text, such as a quote, an idiom, or a poem. A run that fails a rule is not saved and does not count, and neither does a run flagged as faster than a person types. A day of practice is a day with a run in it; a day of games alone is not one, as with your streak. The day, week, month and year begin at midnight by your device's clock.
 
-When a run completes a mission, one line on its results card says so, such as "Daily mission done: 4 of 7 days this week.", with the coins it earns beside it. It links to Missions.
+When a run completes a mission, one line on its results card says so, such as "Daily mission done: 4 of 7 days.", with the coins it earns beside it. It links to Missions.
 
 **The mission log.** Stats, under Progress, keeps the record: the missions you have done, the longest run of days with the daily mission done, the campaigns finished, and each month's missions.
 
