@@ -122,7 +122,7 @@ const firstScreen = (p) => p.evaluate(() => {
   const bars = [".site-header", ".practice-bar"].map((s) => document.querySelector(s)).filter(Boolean)
     .filter((el) => ["sticky", "fixed"].includes(getComputedStyle(el).position))
     .map((el) => el.getBoundingClientRect().bottom);
-  const metric = (word) => [...document.querySelectorAll("#tt-results .results__head .results__metric")].find((m) => new RegExp(`^${word}$`).test(m.querySelector(".results__label")?.textContent.trim() || ""));
+  const metric = (word) => [...document.querySelectorAll("#tt-results .results__head .results__metric")].find((m) => word === "raw speed" ? m.dataset.measure === "raw" : new RegExp(`^${word}$`).test(m.querySelector(".results__label")?.textContent.trim() || ""));
   const buttons = [...document.querySelectorAll("#tt-results .results__actions > .results__btn")];
   const main = buttons.filter((b) => b.classList.contains("btn--primary") || b.hasAttribute("data-main"));
   const summary = document.querySelector("#tt-results-details > summary");

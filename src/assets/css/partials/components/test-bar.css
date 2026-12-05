@@ -248,7 +248,11 @@ html[data-bg-sound] .test-bar__sound{display:none}
 .mode-sheet .mode-pick__btn .icon{width:18px;height:18px;transform:rotate(-90deg)}
 /* A group's name is for a screen reader in the bar, and shown in the sheet. */
 .mode-bar__label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* A group of numbers names what they count, quiet, after the choices
+   ("15 30 60 120 seconds"); in the sheet the name sits above (pages/practice.css). */
+.test-bar__modes .mode-bar__label--unit{position:static;order:2;width:auto;height:auto;margin:0 .5rem 0 .35rem;padding:0;overflow:visible;clip:auto;color:var(--fg-2);font-size:var(--fs-150);font-weight:var(--fw-regular,400);text-transform:lowercase}
 
+.test-bar__modes [data-quiz-length^="q"]::after{content:"\00a0questions";font-weight:var(--fw-regular,400);color:var(--fg-2);font-size:var(--fs-150)}
 /* One choice: a 44 px target, with its fill drawn 4 px inside it. */
 .mode-bar__opt{
   display:inline-flex;align-items:center;justify-content:center;gap:.4rem;
