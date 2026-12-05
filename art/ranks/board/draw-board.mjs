@@ -225,7 +225,7 @@ function legendB(it, T) {
 }
 
 // C is the owner's choice: A's keycap patches, commander badges and Legend, with B's brass bars in the shields.
-const FAMILY = { A: [patchA, shieldA, roundA, legendA], B: [patchB, shieldB, roundB, legendB], C: [patchA, shieldB, roundA, legendA] };
+const FAMILY = { A: [patchA, shieldA, roundA, legendA], B: [patchB, shieldB, roundB, legendB] };
 const familyOf = (n) => (n <= 6 ? 0 : n <= 9 ? 1 : n <= 11 ? 2 : 3);
 export const insigniaBody = (dir, it, T) => FAMILY[dir][familyOf(it.n)](it, T);
 
@@ -249,9 +249,9 @@ export function stripesBody(n, y = 0) {
 /* ---- the whole svg ---------------------------------------------------
    size: the width of the insignia in px. Pips and stripes only from 48 up. */
 export function insigniaSvg(dir, it, size, { inline = false, pips = null, stripes = 0, label = true } = {}) {
-  const T = TIER(size);
-  let body = insigniaBody(dir, it, T), vb = T === "S" ? [16, 16] : [24, 24];
-  if (T !== "S" && (pips || stripes)) {
+  const isC = dir === "C", T = isC ? TIER4(size) : TIER(size), small = T === "S" || T === "S16" || T === "S24";
+  let body = isC ? insigniaC(it, T) : insigniaBody(dir, it, T), vb = T === "S" || T === "S16" ? [16, 16] : [24, 24];
+  if (!small && (pips || stripes)) {
     if (pips) body += pipsBody(pips.n, pips.filled, T);
     if (stripes) body += stripesBody(stripes, pips ? 29.8 : 26.4);
     vb = [24, stripes ? (pips ? 35 : 31.6) : 29.2];
@@ -315,6 +315,127 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(join(OUT, "svg", "rack.svg"), rackSvg(false, 294, false) + "\n"); n++;
   console.log("wrote", n, "svgs");
 }
+
+
+/* =============== C: the chosen set =====================================
+   The keycap runs through the ladder: a heavy ink skirt, a dished face set high
+   and narrower at the top, a lip below it (brass from Courier up). Ranks 7 to 9
+   keep B's brass bars inside a shield with a keycap's rounded shoulders; 10 and 11
+   are a plain circle and a circle with a coin-notched rim; Legend is a wreath
+   that breaks the circle. Four drawings: S16 and S24 are laid on the pixel grid
+   (straight edges on whole pixels, whole-pixel strokes), M is the 24 box at 48 px
+   and L the same box at 128 px with the depth added: a rim light on the skirt's
+   upper left, three tones of brass on the lip, a faint dish curve. */
+const TIER4 = (px) => (px <= 16 ? "S16" : px <= 24 ? "S24" : px <= 64 ? "M" : "L");
+const polar = (cx, cy, r, deg) => [cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180)];
+/* A coin's edge: N teeth, notches d deep, the outer radius R. */
+function gearD(cx, cy, R, d, N) {
+  const step = 360 / N, h = step * 0.27, pts = [];
+  for (let k = 0; k < N; k++) { const a = k * step; pts.push(polar(cx, cy, R - d, a - h), polar(cx, cy, R, a - h), polar(cx, cy, R, a + h), polar(cx, cy, R - d, a + h)); }
+  return P(pts);
+}
+const paperStroke = (w) => ({ style: `stroke:var(--paper-c);stroke-width:${w};stroke-linejoin:round` });
+function lipFill(T, mode) {
+  if (mode === "dark") return rect(3, 19.3, 18, 4, 0, "bl");
+  if (mode === "bright") return rect(3, 19.3, 18, 4, 0, "b", { style: `fill:${BRASS_HI}` });
+  if (T !== "L") return rect(3, 19.3, 18, 4, 0, "b");
+  const id = uid("lg");
+  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${BRASS_HI}"/><stop offset="0.45" stop-color="${BRASS}"/><stop offset="1" stop-color="${BRASS_LO}"/></linearGradient></defs>` + rect(3, 19.3, 18, 4, 0, "b", { style: `fill:url(#${id})` });
+}
+function patchC(it, T, o = {}) {
+  const n = ((it.n - 1) % 3) + 1, mode = o.lip || (it.n >= 4 ? "base" : "ink"), bar = mode !== "ink";
+  if (T === "S16") {
+    let s = rect(1, 1, 14, 14, 3, "i") + (bar ? rect(3, 13, 10, 1, 0, "b") : "") + path("M4,2 H12 L13,3 V13 H3 V3 Z", "p");
+    const d = 2, t = 2, p = 3, H = d + t + (n - 1) * p, top = Math.round(2 + (11 - H) / 2);
+    for (let i = 0; i < n; i++) s += chevron(8, top + i * p, 4, d, t, "ci", 0);
+    return s;
+  }
+  if (T === "S24") {
+    let s = rect(2, 1, 20, 22, 4, "i") + (bar ? rect(4, 19, 16, 2, 0, "b") : "") + path("M7,4 H17 L19,18 H5 Z", "p", paperStroke(2));
+    const d = 3, t = 2, p = 4, H = d + t + (n - 1) * p, top = Math.round(3 + (16 - H) / 2);
+    for (let i = 0; i < n; i++) s += chevron(12, top + i * p, 6, d, t, "ci", 0);
+    return s;
+  }
+  const L = T === "L", FB = [19.6, 19.6, 19.6, 19.6, 19.4, 19.2][it.n - 1], hw = 5.6, d = 3.6, t = 2.1, p = 3.5, H = d + t + (n - 1) * p, top = 10.9 - H / 2;
+  let s = rect(2.5, 1.5, 19, 21, 4.5, "i");
+  if (bar) { const id = uid("lc"); s += `<clipPath id="${id}"><rect x="3.3" y="2.3" width="17.4" height="19.4" rx="3.8"/></clipPath><g clip-path="url(#${id})" transform="translate(0 ${f(FB - 19.6)})">${lipFill(T, mode)}</g>`; }
+  if (L) s += path("M3.3,10 V6.4 Q3.3,2.3 7.4,2.3 H11.5", "ps", { "stroke-width": 0.4, "stroke-linecap": "round" });
+  s += path(`M6.8,4.1 H17.2 L18.8,${f(FB - 0.8)} H5.2 Z`, "p", paperStroke(1.6));
+  if (L) s += path(`M6.4,${f(FB - 1.5)} Q12,${f(FB + 0.1)} 17.6,${f(FB - 1.5)}`, "is", { "stroke-width": 0.3 });
+  for (let i = 0; i < n; i++) s += chevron(12, top + i * p, hw, d, t);
+  return s;
+}
+function shieldC(it, T) {
+  const n = it.n - 6, bars = (list, cls = "b") => list.map(([x, y, w, h, sl]) => path(P([[x + sl, y], [x + w, y], [x + w - sl, y + h], [x, y + h]]), cls)).join("");
+  if (T === "S16") {
+    let o = path("M1,5 Q1,1 5,1 H11 Q15,1 15,5 V9 L8,16 L1,9 Z", "i") + path("M3,5.5 Q3,3 5.5,3 H10.5 Q13,3 13,5.5 V8.2 L8,13.2 L3,8.2 Z", "p");
+    o += n === 1 ? bars([[5, 5, 6, 3, 0]]) : n === 2 ? bars([[5, 4, 6, 2, 0], [5, 7, 6, 2, 0]]) : bars([[5, 4, 6, 2, 0], [5, 7, 6, 2, 0], [6, 10, 4, 1, 0]]);
+    return o;
+  }
+  if (T === "S24") {
+    let o = path("M2,6 Q2,1 7,1 H17 Q22,1 22,6 V14 L12,24 L2,14 Z", "i") + path("M4,7 Q4,3 8,3 H16 Q20,3 20,7 V13 L12,21 L4,13 Z", "p");
+    o += n === 1 ? bars([[6, 7, 12, 3, 1]]) : n === 2 ? bars([[6, 6, 12, 2, 1], [6, 10, 12, 2, 1]]) : bars([[6, 5, 12, 2, 1], [6, 8, 12, 2, 1], [7, 11, 10, 2, 1]]);
+    return o;
+  }
+  const L = T === "L";
+  let o = path("M2.5,6 Q2.5,1.5 7,1.5 H17 Q21.5,1.5 21.5,6 V13 L12,22.5 L2.5,13 Z", "i") + path("M4.5,6.4 Q4.5,3.3 7.6,3.3 H16.4 Q19.5,3.3 19.5,6.4 V12.2 L12,19.7 L4.5,12.2 Z", "p");
+  if (L) o += path("M3.3,10.5 V6.4 Q3.3,2.3 7.4,2.3 H11.5", "ps", { "stroke-width": 0.4, "stroke-linecap": "round" });
+  o += path("M5.6,6.6 Q5.6,4.3 7.9,4.3 H16.1 Q18.4,4.3 18.4,6.6 V11.8 L12,18.2 L5.6,11.8 Z", "bs", { "stroke-width": 0.4, style: "stroke-linejoin:miter" });
+  const th = n === 1 ? 2.6 : n === 2 ? 2.2 : 2.0, gap = n === 2 ? 1.4 : 1.3, H = n * th + (n - 1) * gap, y0 = 9.6 - H / 2, list = [];
+  for (let i = 0; i < n; i++) { const y = y0 + i * (th + gap), yb = y + th, half = 7.4 - Math.max(0, yb - 12.2), bw = Math.min(11.2, 2 * half - 2); list.push([12 - bw / 2, y, bw, th, 1.1]); }
+  return o + bars(list);
+}
+function roundC(it, T) {
+  const n = it.n - 9;
+  if (T === "S16") {
+    if (n === 1) return roundA(it, "S");
+    return path(gearD(8, 8, 7.7, 0.8, 16), "i") + circ(8, 8, 6.4, "p") + circ(8, 8, 5.9, "bs", { "stroke-width": 1 }) + star(5, 8.3, 3.1, 0.5) + star(11, 8.3, 3.1, 0.5);
+  }
+  if (T === "S24") {
+    if (n === 1) {
+      let o = circ(12, 12, 10, "ip", { "stroke-width": 2 }) + circ(12, 12, 8.5, "bs", { "stroke-width": 1 }) + rect(7, 7, 10, 10, 2, "i") + rect(8, 8, 8, 7, 1, "p");
+      return o + starIn(8, 8, 8, 7, 3.2, 1, 0.5, "b");
+    }
+    return path(gearD(12, 12, 11.3, 1, 16), "i") + circ(12, 12, 9.3, "p") + circ(12, 12, 8.8, "bs", { "stroke-width": 1 }) + star(7.4, 12.6, 3.8, 0.5) + star(16.6, 12.6, 3.8, 0.5);
+  }
+  if (n === 1) return roundA(it, T);
+  return path(gearD(12, 12, 11.2, 0.6, 24), "i") + circ(12, 12, 9.9, "p") + circ(12, 12, 9.35, "bs", { "stroke-width": 1.1 }) + inkKeyStar(3.6, 8.3, 7.8, T, 2.2) + inkKeyStar(12.6, 8.3, 7.8, T, 2.2);
+}
+/* A wreath: a branch with pointed leaves, both sides, open at the top. */
+function wreath(cx, cy, R, a0, a1, leafAngles, { lw, lh, sw, leafCls = "i", branchCls = "is", out = 0.6, inn = 0.5 }) {
+  let o = "";
+  for (const side of [-1, 1]) {
+    const X = (x) => (side < 0 ? x : 2 * cx - x), pt = (deg, r = R) => polar(cx, cy, r, deg);
+    const [sx, sy] = pt(a0), [ex, ey] = pt(a1);
+    o += path(`M${f(X(sx))},${f(sy)} A${R},${R} 0 0 ${side < 0 ? 1 : 0} ${f(X(ex))},${f(ey)}`, branchCls, { "stroke-width": sw });
+    leafAngles.forEach((deg, k) => {
+      const isOut = k % 2 === 0, [lx, ly] = pt(deg, R + (isOut ? out : -inn)), tang = deg + 90 + (isOut ? -28 : 28), rot = side < 0 ? tang : 180 - tang;
+      o += path(`M${-lw},0 Q0,${-lh * 2} ${lw},0 Q0,${lh * 2} ${-lw},0 Z`, leafCls, { transform: `translate(${f(X(lx))} ${f(ly)}) rotate(${f(rot)})` });
+    });
+  }
+  return o;
+}
+const notches = (cx, cy, r, n, w, h) => { let o = ""; for (let i = 0; i < n; i++) { const a = -90 + (i - (n - 1) / 2) * 16, [x, y] = polar(cx, cy, r, a); o += rect(-w / 2, -h / 2, w, h, 0, "p", { transform: `translate(${f(x)} ${f(y)}) rotate(${f(a + 90)})` }); } return o; };
+function legendC(it, T) {
+  if (T === "S16") {
+    let o = wreath(8, 8, 6.3, 105, 238, [112, 135, 158, 181, 204, 227], { lw: 1.5, lh: 0.65, sw: 1.2, leafCls: "b", branchCls: "bs", out: 0.5, inn: 0.5 });
+    o += circ(8, 8, 4.4, "ip", { "stroke-width": 1 }) + rect(6, 6, 4, 4, 0, "bl") + rect(6, 6, 3, 3, 0, "b") + rect(7, 7, 1, 1, 0, "p");
+    return o;
+  }
+  if (T === "S24") {
+    let o = wreath(12, 12, 8.8, 105, 238, [112, 135, 158, 181, 204, 227], { lw: 2.0, lh: 0.85, sw: 1, out: 0.7, inn: 0.6 });
+    o += circ(12, 12, 6.5, "ip", { "stroke-width": 1 }) + circ(12, 12, 4.9, "bs", { "stroke-width": 1.6 }) + notches(12, 12, 4.9, it.grade, 1, 1.8);
+    return o + rect(10, 10, 4, 4, 0, "bl") + rect(10, 10, 3, 3, 0, "b") + rect(11, 11, 1, 1, 0, "p");
+  }
+  const L = T === "L", w = L ? 0.75 : 1.0, k = 6.2, kx = 8.9, ky = 9.3, sk = k * 0.13;
+  let o = wreath(12, 12, 10.2, 100, 238, [106, 124, 142, 160, 178, 196, 214], { lw: 2.0, lh: 0.95, sw: L ? 0.8 : 1.0 });
+  o += circ(12, 12, 8.2, "ip", { "stroke-width": w }) + circ(12, 12, 6.9, "bs", { "stroke-width": 2 }) + notches(12, 12, 6.9, it.grade, 0.9, 2);
+  o += brassKey(kx, ky, k, T) + starIn(kx + sk, ky + sk * 0.8, k - 2 * sk, k - sk * 0.8 - sk * 1.9, 2.1, 0.6, 0.5, "p");
+  return o;
+}
+const FAMILY_C = [patchC, shieldC, roundC, legendC];
+export const insigniaC = (it, T, o = {}) => FAMILY_C[familyOf(it.n)](it, T, o);
+export const patchCBody = patchC;
 
 /* Parts shared with honors.mjs. */
 export const uid = (p = "g") => p + ++gid;

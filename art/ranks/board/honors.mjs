@@ -9,54 +9,67 @@ const FONT = 'font-family="Inter,system-ui,sans-serif" font-weight="700"';
 const svgWrap = (vb, w, body, inline = true, title = "") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vb[0]} ${vb[1]}" width="${w}" height="${f((w * vb[1]) / vb[0])}"${inline ? ' aria-hidden="true"' : ""}>${inline ? "" : `<title>${title}</title><style>${CSS}</style>`}${body}</svg>`;
 
 /* =============== 24 ribbons ======================================= */
+/* Stripes only. The material and the edge stripes mark the group; the centre
+   stripes mark the family. Skill is olive, practice canvas, reading leather,
+   play and tests steel. */
+const GROUPS = {
+  skill: { name: "Skill", mat: "olive", edge: (A) => [2.2, 28].map((x) => rect(x, 1, 1.8, 10, 0, A)).join("") },
+  practice: { name: "Practice", mat: "canvas", edge: (A) => [2, 3.9, 27.1, 29].map((x) => rect(x, 1, 1.1, 10, 0, A)).join("") },
+  reading: { name: "Reading", mat: "leather", edge: (A) => [2, 27].map((x) => rect(x, 1, 3, 10, 0, A)).join("") },
+  play: { name: "Play and tests", mat: "steel", edge: (A) => [1.8, 3.4, 5, 26, 27.6, 29.2].map((x) => rect(x, 1, 1, 10, 0, A)).join("") },
+};
+const vs = (list, A, y = 1, h = 10) => list.map(([x, w]) => rect(x, y, w, h, 0, A)).join("");
+const dg = (x, w, sl = 3.2) => P([[x + sl, 1], [x + sl + w, 1], [x + w, 11], [x, 11]]);
+const seq = (widths, gap, cx = 16) => { const tot = widths.reduce((a, b) => a + b, 0) + gap * (widths.length - 1); let x = cx - tot / 2; return widths.map((w) => { const r = [x, w]; x += w + gap; return r; }); };
 const PATS = {
-  stripes3: (A) => [7, 15, 23].map((x) => rect(x, 1, 2, 10, 0, A)).join(""),
-  band: (A, B) => rect(11, 1, 10, 10, 0, A) + rect(14.5, 1, 3, 10, 0, B),
-  diag: (A) => [-2, 6, 14, 22, 30].map((x) => path(P([[x + 3, 1], [x + 5.2, 1], [x + 2.2, 11], [x, 11]]), A)).join(""),
-  dense: (A) => Array.from({ length: 10 }, (_, i) => rect(2.2 + i * 3, 1, 1.6, 10, 0, A)).join(""),
-  steps: (A) => [3, 4.5, 6, 7.5, 9].map((h, i) => rect(5 + i * 5.2, 11 - h, 3.2, h, 0, A)).join(""),
-  ring: (A, B) => circ(16, 6, 4.5, A) + circ(16, 6, 2.8, B) + circ(16, 6, 1.2, A),
-  lines3: (A) => [2.6, 5.2, 7.8].map((y) => rect(1, y, 30, 1.6, 0, A)).join(""),
-  diamonds3: (A) => [8, 16, 24].map((x) => path(P([[x, 3], [x + 3.4, 6], [x, 9], [x - 3.4, 6]]), A)).join(""),
-  diamond: (A, B) => path(P([[16, 1.5], [24, 6], [16, 10.5], [8, 6]]), A) + path(P([[16, 3.6], [20.2, 6], [16, 8.4], [11.8, 6]]), B),
-  wide: (A) => rect(12.5, 1, 7, 10, 0, A),
-  checker: (A, B) => { let s = rect(3, 2, 26, 8, 0, A); for (let r = 0; r < 2; r++) for (let c = 0; c < 6; c++) if ((r + c) % 2) s += rect(4 + c * 4, 3 + r * 3.5, 4, 3.5, 0, B); return s; },
-  book: (A, B) => rect(5, 2, 22, 8, 0.6, A) + rect(15.4, 2.8, 1.2, 6.4, 0, B),
-  spines: (A) => { let x = 4.5, s = ""; [3, 1.2, 3, 1.2, 3, 1.2, 3, 1.2, 3].forEach((w, i) => { s += rect(x, i % 2 ? 2.5 : 1.8, w, i % 2 ? 7 : 8.4, 0, A); x += w + 1.4; }); return s; },
-  dots: (A) => [6, 11, 16, 21, 26].map((x) => circ(x, 6, 1.8, A)).join(""),
-  star: (A) => star(16, 6.4, 4.9, 0.5, A),
-  frame: (A, B) => rect(4, 2, 24, 8, 0.8, A) + rect(6.2, 4, 19.6, 4, 0.4, B),
-  rails: (A) => [5, 10.5, 16, 21.5, 27].map((x) => rect(x - 0.7, 1, 1.4, 10, 0, A)).join(""),
-  vdiag2: (A) => [8, 20].map((x) => path(P([[x + 3, 1], [x + 8, 1], [x + 5, 11], [x, 11]]), A)).join(""),
-  chev: (A) => [6, 13, 20].map((x) => path(P([[x, 2], [x + 3, 2], [x + 7, 6], [x + 3, 10], [x, 10], [x + 4, 6]]), A)).join(""),
-  dashes: (A) => [0, 1].map((r) => Array.from({ length: 5 }, (_, i) => rect(3 + i * 5.6, 3.2 + r * 4, 3.6, 1.8, 0, A)).join("")).join(""),
-  keysgrid: (A) => [0, 1].map((r) => Array.from({ length: 6 }, (_, c) => rect(4.4 + c * 4.2, 2.6 + r * 4, 3, 3, 0.6, A)).join("")).join(""),
-  shapes: (A) => rect(5.5, 4, 4, 4, 0, A) + circ(16, 6, 2.4, A) + path(P([[24, 3.4], [26.6, 6], [24, 8.6], [21.4, 6]]), A),
-  plus: (A) => rect(13.5, 2, 5, 8, 0, A) + rect(10.5, 4.2, 11, 3.6, 0, A),
-  half: (A, B) => rect(1, 1, 15, 10, 0, A) + circ(8.5, 6, 2.7, B),
+  thin3: (A) => vs([[9.1, 1.8], [15.1, 1.8], [21.1, 1.8]], A),
+  widesplit: (A, B) => rect(12, 1, 8, 10, 0, A) + rect(15.4, 1, 1.2, 10, 0, B),
+  thin5: (A) => vs([9, 12.5, 16, 19.5, 23].map((x) => [x - 0.6, 1.2]), A),
+  wide3: (A) => vs([[8.5, 3], [14.5, 3], [20.5, 3]], A),
+  up: (A) => vs(seq([1, 1.8, 2.6, 3.4], 1.8), A),
+  diag3: (A) => [9, 15, 21].map((x) => path(dg(x - 1.6, 1.8, 2.4), A)).join(""),
+  diag2: (A) => [8, 16].map((x) => path(dg(x, 3.4, 3.4), A)).join(""),
+  pairs: (A) => vs([[9, 1.2], [11.2, 1.2], [19.6, 1.2], [21.8, 1.2]], A),
+  one: (A) => vs([[15.3, 1.4]], A),
+  down: (A) => vs(seq([3.4, 2.6, 1.8, 1], 1.8), A),
+  diagsplit: (A, B) => path(dg(11, 5.6, 3.4), A) + path(dg(13.2, 1.2, 3.4), B),
+  widethin: (A) => vs([[8.4, 3.6], [13, 1.2], [15.6, 3.6], [20.2, 1.2]], A),
+  hwide: (A) => rect(8, 4, 16, 4, 0, A),
+  h2: (A) => rect(8, 2.6, 16, 2, 0, A) + rect(8, 7.4, 16, 2, 0, A),
+  stage: (A) => vs([[8.5, 1.2], [11, 1.2], [13.5, 5.4]], A),
+  twowide: (A) => vs([[10, 4], [18, 4]], A),
+  books: (A) => vs(seq([2.6, 1, 2.6, 1, 2.6, 1, 2.6], 1.2), A),
+  thin2: (A) => vs([[12.2, 1.3], [18.6, 1.3]], A),
+  twosplit: (A, B) => rect(9, 1, 4.6, 10, 0, A) + rect(10.9, 1, 1, 10, 0, B) + rect(18.4, 1, 4.6, 10, 0, A) + rect(20.2, 1, 1, 10, 0, B),
+  h3: (A) => [2.6, 5.2, 7.8].map((y) => rect(8, y, 16, 1.4, 0, A)).join(""),
+  flank: (A) => vs([[9.4, 1.2], [13.5, 5], [21.4, 1.2]], A),
+  diag5: (A) => [7, 10.4, 13.8, 17.2, 20.6].map((x) => path(dg(x - 1.8, 1.4, 2.6), A)).join(""),
+  wtw: (A) => vs([[8.5, 4.2], [14.7, 1.2], [17.8, 4.2]], A),
+  diag1: (A) => path(dg(11, 5, 4.2), A),
 };
 export const RIBBONS = [
-  ["speed", "Speed", "olive", "stripes3"], ["accuracy", "Accuracy", "canvas", "band"], ["endurance", "Endurance", "leather", "diag"],
-  ["streaks", "Streaks", "steel", "dense"], ["volume", "Volume", "steel", "steps"], ["time", "Time", "canvas", "ring"],
-  ["lessons", "Lessons", "canvas", "lines3"], ["stages", "Course stages", "olive", "diamonds3"], ["challenges", "Challenges", "olive", "diamond"],
-  ["drills", "Drills", "olive", "wide"], ["games", "Games", "steel", "checker"], ["library", "Library", "leather", "book"],
-  ["books", "Books", "canvas", "spines"], ["poems", "Poems", "steel", "dots"], ["myths", "Myths", "leather", "star"],
-  ["recipes", "Recipes", "leather", "frame"], ["encyclopedia", "Encyclopedia", "steel", "rails"], ["languages", "Languages", "steel", "vdiag2"],
-  ["layouts", "Layouts", "canvas", "keysgrid"], ["rituals", "Rituals", "olive", "chev"], ["timeofday", "Time of day", "leather", "half"],
-  ["variety", "Variety", "canvas", "shapes"], ["consistency", "Consistency", "olive", "dashes"], ["recovery", "Recovery", "leather", "plus"],
-].map(([id, name, mat, pat]) => ({ id, name, mat, pat }));
+  ["speed", "Speed", "skill", "thin3"], ["accuracy", "Accuracy", "skill", "widesplit"], ["consistency", "Consistency", "skill", "thin5"],
+  ["recovery", "Recovery", "skill", "wide3"], ["variety", "Variety", "skill", "up"], ["layouts", "Layouts", "skill", "diag3"], ["languages", "Languages", "skill", "diag2"],
+  ["streaks", "Streaks", "practice", "pairs"], ["time", "Time", "practice", "one"], ["volume", "Volume", "practice", "down"], ["endurance", "Endurance", "practice", "diagsplit"],
+  ["rituals", "Rituals", "practice", "widethin"], ["timeofday", "Time of day", "practice", "hwide"], ["lessons", "Lessons", "practice", "h2"], ["stages", "Course stages", "practice", "stage"],
+  ["library", "Library", "reading", "twowide"], ["books", "Books", "reading", "books"], ["poems", "Poems", "reading", "thin2"], ["myths", "Myths", "reading", "twosplit"],
+  ["recipes", "Recipes", "reading", "h3"], ["encyclopedia", "Encyclopedia", "reading", "flank"],
+  ["games", "Games", "play", "diag5"], ["challenges", "Challenges", "play", "wtw"], ["drills", "Drills", "play", "diag1"],
+].map(([id, name, group, pat]) => ({ id, name, group, mat: GROUPS[group].mat, pat }));
+export const GROUP_LIST = Object.entries(GROUPS).map(([id, g]) => ({ id, name: g.name, mat: g.mat }));
 
-/* One to four small brass keycaps centred on a ribbon: tiers 2 to 5. */
-function devices(n) {
-  const k = 3.6, bw = k + 1, gap = 0.4, tot = n * bw + (n - 1) * gap, x0 = 16 - tot / 2;
-  let o = "";
-  for (let i = 0; i < n; i++) { const x = x0 + i * (bw + gap); o += rect(x, 6 - bw / 2, bw, bw, 0.9, "i") + brassKey(x + 0.5, 6 - k / 2, k, "M"); }
+/* One to four small brass keycaps on a clear centre band: tiers 2 to 5. The band
+   interrupts the family's stripes; the keys never sit on a pattern. */
+function devices(n, field) {
+  const k = 2.8, bw = 3.6, gap = 0.3, tot = n * bw + (n - 1) * gap, x0 = 16 - tot / 2;
+  let o = rect(7.4, 3.3, 17.2, 5.4, 0, "", { style: `fill:${field}` });
+  for (let i = 0; i < n; i++) { const x = x0 + i * (bw + gap); o += rect(x, 6 - bw / 2, bw, bw, 0.7, "i") + brassKey(x + (bw - k) / 2, 6 - k / 2, k, "M"); }
   return o;
 }
 export function ribbonBody(fam, dark, dev = 0) {
   const r = ribbonRoles(fam, dark), id = uid("rc");
   return rect(0, 0, 32, 12, 1.2, "b") + `<clipPath id="${id}"><rect x="1" y="1" width="30" height="10"/></clipPath>` + rect(1, 1, 30, 10, 0, "", { style: `fill:${r.field}` })
-    + `<g clip-path="url(#${id})">${PATS[fam.pat](r.A, r.B)}</g>` + (dev ? devices(dev) : "");
+    + `<g clip-path="url(#${id})">${GROUPS[fam.group].edge(r.A)}${PATS[fam.pat](r.A, r.B)}${dev ? devices(dev, r.field) : ""}</g>`;
 }
 export const ribbonSvg = (fam, dark, w = 32, dev = 0, inline = true) => svgWrap([32, 12], w, ribbonBody(fam, dark, dev), inline, fam.name);
 
@@ -98,49 +111,82 @@ const SHAPES = {
 const ringD = (r, h, sq) => sq ? `M${-r},${-r} H${r} V${r} H${-r} Z M${-h},${-h} V${h} H${h} V${-h} Z` : `M${-r},0 a${r},${r} 0 1 0 ${2 * r},0 a${r},${r} 0 1 0 ${-2 * r},0 Z M${-h},0 a${h},${h} 0 1 1 ${2 * h},0 a${h},${h} 0 1 1 ${-2 * h},0 Z`;
 const dot = (x, y, r) => `M${x - r},${y} a${r},${r} 0 1 0 ${2 * r},0 a${r},${r} 0 1 0 ${-2 * r},0 Z`;
 /* Struck designs, drawn around the medal's centre, full size and miniature. */
+const FLAME = `M0,-6.6 C1.2,-3.4 4.6,-2.4 4.6,1.8 C4.6,4.8 2.5,6.6 0,6.6 C-2.5,6.6 -4.6,4.8 -4.6,1.8 C-4.6,0 -3.6,-1 -2.8,-2.2 C-2.5,-.6 -1.6,.4 -.9,.6 C-1.1,-2.6 -.8,-4.6 0,-6.6 Z M0,2.6 C1.4,3.6 1.7,4.8 0,5.6 C-1.7,4.8 -1.4,3.6 0,2.6 Z`;
+/* Emblems are lists of [path, transform]. Two crossed keycaps for challenges, a flame for streaks. */
 const EMB = {
-  speed: [`M-7.25,-6 H-3.25 L1.75,0 L-3.25,6 H-7.25 L-2.25,0 Z`, `M-1.75,-6 H2.25 L7.25,0 L2.25,6 H-1.75 L3.25,0 Z`],
-  accuracy: [ringD(7, 4.4), dot(0, 0, 1.9)],
-  endurance: [P([[-8.5, 6], [-2.5, -5], [2.5, 3], [5.5, -1], [8.5, 6]])],
-  streaks: [`M0,-5.4 Q4.4,-.5 3.2,3.2 Q2,5.4 0,5.4 Q-2,5.4 -3.2,3.2 Q-4.4,-.5 0,-5.4 Z`],
-  library: ["-10,-5,6,1.1", "-10,-1.6,6,1.1", "-10,1.8,6,1.1", "4,-5,6,1.1", "4,-1.6,6,1.1", "4,1.8,6,1.1"].map((s) => { const [x, y, w, h] = s.split(",").map(Number); return `M${x},${y} h${w} v${h} h${-w} Z`; }),
-  games: [ringD(5.4, 3.5, true), dot(-1.8, -1.8, 0.95), dot(0, 0, 0.95), dot(1.8, 1.8, 0.95)],
-  lessons: [P([[3.5, -7], [6.5, -4], [-2, 5.5], [-5.8, 7], [-4.2, 3.2]])],
-  challenges: [`M0,-7.5 L6.5,0 L0,7.5 L-6.5,0 Z M0,-3.6 L-3.3,0 L0,3.6 L3.3,0 Z`],
+  speed: [[`M-7.25,-6 H-3.25 L1.75,0 L-3.25,6 H-7.25 L-2.25,0 Z`], [`M-1.75,-6 H2.25 L7.25,0 L2.25,6 H-1.75 L3.25,0 Z`]],
+  accuracy: [[ringD(7, 4.4)], [dot(0, 0, 1.9)]],
+  endurance: [[P([[-8.5, 6], [-2.5, -5], [2.5, 3], [5.5, -1], [8.5, 6]])]],
+  streaks: [[FLAME]],
+  library: ["-10,-5,6,1.1", "-10,-1.6,6,1.1", "-10,1.8,6,1.1", "4,-5,6,1.1", "4,-1.6,6,1.1", "4,1.8,6,1.1"].map((s) => { const [x, y, w, h] = s.split(",").map(Number); return [`M${x},${y} h${w} v${h} h${-w} Z`]; }),
+  games: [[ringD(5.4, 3.5, true)], [dot(-1.8, -1.8, 0.95)], [dot(0, 0, 0.95)], [dot(1.8, 1.8, 0.95)]],
+  lessons: [[P([[3.5, -7], [6.5, -4], [-2, 5.5], [-5.8, 7], [-4.2, 3.2]])]],
+  challenges: [[ringD(6, 4.1, true), "translate(-3 0) rotate(-26)"], [ringD(6, 4.1, true), "translate(3 0) rotate(26)", "M-6,-6 H6 V6 H-6 Z"]],
 };
 const MINI = {
   speed: [`M-1.8,-2.6 H0 L2.2,0 L0,2.6 H-1.8 L.3,0 Z`],
   accuracy: [ringD(2.9, 1.4)],
   endurance: [P([[-2.6, 2.4], [0, -2.5], [2.6, 2.4]])],
-  streaks: [`M0,-2.7 Q2.3,-.4 1.7,1.6 Q1.1,2.7 0,2.7 Q-1.1,2.7 -1.7,1.6 Q-2.3,-.4 0,-2.7 Z`],
+  streaks: [`M0,-2.8 C.6,-1.4 2,-1 2,.8 C2,2 1.1,2.8 0,2.8 C-1.1,2.8 -2,2 -2,.8 C-2,0 -1.6,-.4 -1.2,-1 C-1,-.3 -.7,.1 -.4,.3 C-.5,-1.1 -.4,-2 0,-2.8 Z`],
   library: [`M-.45,-2.6 h.9 v5.2 h-.9 Z`, `M-2.7,-1.4 h1.5 v.7 h-1.5 Z`, `M1.2,-1.4 h1.5 v.7 h-1.5 Z`],
   games: [dot(-1.5, -1.5, 0.8), dot(0, 0, 0.8), dot(1.5, 1.5, 0.8)],
   lessons: [P([[1.8, -2.8], [3, -1.6], [-.6, 2.4], [-2, 2.8], [-1.5, 1.4]])],
-  challenges: [`M0,-2.9 L2.9,0 L0,2.9 L-2.9,0 Z M0,-1.2 L-1.2,0 L0,1.2 L1.2,0 Z`],
+  challenges: [`M-.4,-2.4 L2,-.2 L-.4,2 L-2.8,-.2 Z M-.4,-1 L-1.2,-.2 L-.4,.6 L.4,-.2 Z`, `M.8,-1.8 L3,.2 L.8,2.4 L-1.4,.2 Z`],
 };
+/* Each medal hangs from its family's ribbon, so its group and material come from there. */
 export const MEDALS = [
-  ["speed", "Speed", "round", "olive"], ["accuracy", "Accuracy", "keycap", "canvas"], ["endurance", "Endurance", "hex", "leather"],
-  ["streaks", "Streaks", "star", "steel"], ["library", "Library", "book", "leather"], ["games", "Games", "octagon", "steel"],
-  ["lessons", "Lessons", "plaque", "canvas"], ["challenges", "Challenges", "shield", "olive"],
-].map(([id, name, shape, mat]) => ({ id, name, shape, mat }));
+  ["speed", "Speed", "round"], ["accuracy", "Accuracy", "keycap"], ["endurance", "Endurance", "hex"],
+  ["streaks", "Streaks", "star"], ["library", "Library", "book"], ["games", "Games", "octagon"],
+  ["lessons", "Lessons", "plaque"], ["challenges", "Challenges", "shield"],
+].map(([id, name, shape]) => ({ id, name, shape, ...RIBBONS.find((r) => r.id === id), name2: name })).map((m) => ({ ...m, name: m.name2 }));
 
-/* A full medal: a drape in the family's colors, a suspension bar, a link and a
-   three-tone brass piece (rim lit from the top left, a face turned the other way,
-   the design struck in relief). 32 by 52 box. */
-export function medalBody(m, dark) {
-  const r = ribbonRoles(m, dark), g1 = uid("mg"), g2 = uid("mg"), g3 = uid("mg");
+/* The drape: the family's ribbon, narrowed to a strap, hanging from a bar. A
+   crease across the strap and a lighter and darker half give it a fold; a flat
+   darker band under the bar is its shadow. Flat tones only. */
+function drape(m, dark, g3) {
+  const r = ribbonRoles(m, dark), id = uid("dc"), hi = mix(r.field, "#FFFFFF", 0.16), lo = mix(r.field, "#000000", 0.24);
+  let o = `<clipPath id="${id}"><path d="M7.5,0 H24.5 V16.2 L22.6,17.4 L20,16.4 L16,17.6 L12,16.4 L9.4,17.4 L7.5,16.2 Z"/></clipPath>`;
+  o += `<g clip-path="url(#${id})">${rect(7.5, 0, 17, 18, 0, "", { style: `fill:${r.field}` })}<g transform="translate(7.5 0) scale(0.56 1.7) translate(-1 -1)">${GROUPS[m.group].edge(r.A)}${PATS[m.pat](r.A, r.B)}</g>`
+    + path(P([[7.5, 0], [12, 0], [11, 18], [7.5, 18]]), "", { style: `fill:${hi};fill-opacity:0.4` })
+    + path(P([[19.5, 0], [24.5, 0], [24.5, 18], [20.5, 18]]), "", { style: `fill:${lo};fill-opacity:0.38` })
+    + path(P([[7.5, 6.4], [24.5, 5], [24.5, 7.4], [7.5, 8.8]]), "", { style: `fill:${lo};fill-opacity:0.55` })
+    + path(P([[7.5, 8.8], [24.5, 7.4], [24.5, 8.2], [7.5, 9.6]]), "", { style: `fill:${hi};fill-opacity:0.6` })
+    + path(P([[7.5, 13], [24.5, 13], [24.5, 18], [7.5, 18]]), "", { style: `fill:${lo};fill-opacity:0.5` }) + `</g>`;
+  o += path("M7.5,0 V16.2 L9.4,17.4 L12,16.4 L16,17.6 L20,16.4 L22.6,17.4 L24.5,16.2 V0", "", { fill: "none", style: `fill:none;stroke:${BRASS};stroke-width:0.6;stroke-linejoin:round` });
+  return o;
+}
+function brassGrads() {
+  const g1 = uid("mg"), g2 = uid("mg"), g3 = uid("mg");
   const grad = (id, a, b, c) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="0.5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
-  let o = `<defs>${grad(g1, BRASS_HI, BRASS, BRASS_LO)}${grad(g2, BRASS_LO, BRASS, BRASS_HI)}${grad(g3, BRASS_HI, BRASS, BRASS_LO)}</defs>`;
-  o += path(P([[4, 0], [28, 0], [20.5, 17], [11.5, 17]]), "", { style: `fill:${r.field};stroke:${BRASS};stroke-width:0.8;stroke-linejoin:round` });
-  o += path(P([[14, 0], [18, 0], [17.5, 17], [14.5, 17]]), r.A);
-  o += rect(9, 15.8, 14, 2.8, 1.3, "b", { style: `fill:url(#${g3});stroke:${BRASS};stroke-width:0.4` }) + `<circle cx="16" cy="21" r="1.7" fill="none" style="stroke:${BRASS};stroke-width:0.8"/>`;
-  const c = 'transform="translate(16 36.3)"', c2 = 'transform="translate(16 36.3) scale(0.8)"';
-  o += `<g ${c}>${SHAPES[m.shape](`style="fill:url(#${g1});stroke:${BRASS};stroke-width:0.5;stroke-linejoin:round"`)}</g>`;
-  o += `<g ${c2}>${SHAPES[m.shape](`style="fill:url(#${g2})"`)}</g>`;
-  const emb = (cls, dx) => `<g transform="translate(${16 + dx} ${36.3 + dx}) scale(${m.shape === "star" ? 0.8 : 0.95})">${EMB[m.id].map((d) => `<path d="${d}" fill-rule="evenodd" style="fill:${cls}"/>`).join("")}</g>`;
-  return o + emb(BRASS_LO, 0.5) + emb(mix(BRASS, "#FFFFFF", 0.4), 0);
+  return { g1, g2, g3, defs: `<defs>${grad(g1, BRASS_HI, BRASS, BRASS_LO)}${grad(g2, BRASS_LO, BRASS, BRASS_HI)}${grad(g3, BRASS_HI, BRASS, BRASS_LO)}</defs>` };
+}
+const embG = (m, tf, dx, cls, sc) => `<g transform="${tf} translate(${dx} ${dx}) scale(${sc})">${EMB[m.id].map(([d, t, cv]) => (cv ? `<path d="${cv}" transform="${t}" style="fill:${cls === BRASS_LO ? BRASS_LO : BRASS};stroke:${cls === BRASS_LO ? BRASS_LO : BRASS};stroke-width:1.2;stroke-linejoin:round"/>` : "") + `<path d="${d}"${t ? ` transform="${t}"` : ""} fill-rule="evenodd" style="fill:${cls};stroke:${cls};stroke-width:0.45;stroke-linejoin:round"/>`).join("")}</g>`;
+/* A full medal: the drape, a suspension bar, a link and a three-tone brass piece.
+   32 by 52 box. */
+export function medalBody(m, dark) {
+  const G = brassGrads();
+  let o = G.defs + drape(m, dark);
+  o += rect(6.5, 15.8, 19, 2.8, 1.3, "b", { style: `fill:url(#${G.g3});stroke:${BRASS};stroke-width:0.4` }) + `<circle cx="16" cy="21" r="1.7" fill="none" style="stroke:${BRASS};stroke-width:0.8"/>`;
+  const c = 'transform="translate(16 36.3)"', c2 = 'transform="translate(16 36.3) scale(0.8)"', sc = m.shape === "star" ? 0.8 : 0.95;
+  o += `<g ${c}>${SHAPES[m.shape](`style="fill:url(#${G.g1});stroke:${BRASS};stroke-width:0.5;stroke-linejoin:round"`)}</g>`;
+  o += `<g ${c2}>${SHAPES[m.shape](`style="fill:url(#${G.g2})"`)}</g>`;
+  return o + embG(m, "translate(16 36.3)", 0.5, BRASS_LO, sc) + embG(m, "translate(16 36.3)", 0, mix(BRASS, "#FFFFFF", 0.4), sc);
 }
 export const medalSvg = (m, dark, w = 64) => svgWrap([32, 52], w, medalBody(m, dark));
+
+/* The back of a medal: the same piece, engraved with a codename and a date. 60 by 64 box. */
+export function reverseBody(m, name, date) {
+  const G = brassGrads(), ink = mix(BRASS, "#000000", 0.62), lit = mix(BRASS, "#FFFFFF", 0.45);
+  let o = G.defs, c = 'transform="translate(30 32) scale(2.2)"', c2 = 'transform="translate(30 32) scale(1.78)"';
+  o += `<g ${c}>${SHAPES[m.shape](`style="fill:url(#${G.g1});stroke:${BRASS};stroke-width:0.25;stroke-linejoin:round"`)}</g><g ${c2}>${SHAPES[m.shape](`style="fill:url(#${G.g2})"`)}</g>`;
+  const t = (txt, y, size, dy) => `<text x="30" y="${y + dy}" text-anchor="middle" font-size="${size}" ${FONT} style="fill:${dy ? lit : ink}">${txt}</text>`;
+  const eng = (txt, y, size) => t(txt, y, size, 0.35) + t(txt, y, size, 0);
+  o += `<g transform="translate(30 17.5) scale(0.5)">${EMB[m.id].map(([d, tf]) => `<path d="${d}"${tf ? ` transform="${tf}"` : ""} fill-rule="evenodd" style="fill:${ink};stroke:${ink};stroke-width:0.6;stroke-linejoin:round"/>`).join("")}</g>`;
+  o += rect(14, 22.4, 32, 0.5, 0, "", { style: `fill:${ink}` });
+  o += eng(name, 31.5, 5.1) + eng("Earned", 38.6, 3.3) + eng(date, 43.4, 3.3);
+  return o;
+}
+export const reverseSvg = (m, name, date, w = 160) => svgWrap([60, 64], w, reverseBody(m, name, date));
 
 /* A miniature, a third of the size and drawn for it: a strap, a flat brass piece
    with a thin ink edge and one bold ink mark. 12 by 20 box. */
@@ -158,59 +204,102 @@ const SH = {
   circle: circleD(32, 32, 29.7),
   rrect: "M13,3.5 H51 Q60.5,3.5 60.5,13 V51 Q60.5,60.5 51,60.5 H13 Q3.5,60.5 3.5,51 V13 Q3.5,3.5 13,3.5 Z",
   portrait: "M18,3.5 H46 Q55,3.5 55,12.5 V51.5 Q55,60.5 46,60.5 H18 Q9,60.5 9,51.5 V12.5 Q9,3.5 18,3.5 Z",
-  shield: "M7,5 H57 V32 Q57,51 32,60 Q7,51 7,32 Z",
+  shield: "M7,6.5 Q7,3.5 10,3.5 H54 Q57,3.5 57,6.5 V32 Q57,51 32,60.5 Q7,51 7,32 Z",
   hex: P([0, 1, 2, 3, 4, 5].map((k) => [32 + 28.5 * Math.cos(((-90 + 60 * k) * Math.PI) / 180), 32.5 + 28.5 * Math.sin(((-90 + 60 * k) * Math.PI) / 180)])),
   tab: "M3,11 Q32,-3 61,11 L61,23 Q32,9 3,23 Z",
 };
 const arcText = (id, text, size) => `<text ${FONT} font-size="${size}" text-anchor="middle" class="@A"><textPath href="#${id}" startOffset="50%">${text}</textPath></text>`;
 const topArc = (id) => `<path id="${id}" d="M11.5,32 A20.5,20.5 0 0 1 52.5,32" fill="none"/>`;
 const chk = (A, d, w) => path(d, A === "i" ? "is" : "ps", { "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round" });
+const ln = (A, d, w = 2.2) => path(d, A === "i" ? "is" : "ps", { "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round" });
 const bookPath = (s, cx, cy) => `<path d="M0,-9.5 Q-7,-13.5 -13,-11.5 V10.5 Q-7,8.5 0,12.5 Q7,8.5 13,10.5 V-11.5 Q7,-13.5 0,-9.5 Z" transform="translate(${cx} ${cy}) scale(${s})" class="@A"/>`;
-export const PATCHES = [
-  // tabs
-  { id: "tab-touch", name: "Touch typist", kind: "Tab", shape: "tab", vb: [64, 28], mat: "olive", W: 2.4, defs: (i) => `<path id="${i}" d="M7,19.2 Q32,5.2 57,19.2" fill="none"/>`, body: (A, B, i) => arcText(i, "Touch typist", 5.8) },
-  { id: "tab-dvorak", name: "Dvorak", kind: "Tab", shape: "tab", vb: [64, 28], mat: "leather", W: 2.4, defs: (i) => `<path id="${i}" d="M7,19.2 Q32,5.2 57,19.2" fill="none"/>`, body: (A, B, i) => arcText(i, "Dvorak", 7.4) },
-  { id: "tab-marathon", name: "Marathon", kind: "Tab", shape: "tab", vb: [64, 28], mat: "steel", W: 2.4, defs: (i) => `<path id="${i}" d="M7,19.2 Q32,5.2 57,19.2" fill="none"/>`, body: (A, B, i) => arcText(i, "Marathon", 7) },
-  { id: "tab-spanish", name: "Spanish", kind: "Tab", shape: "tab", vb: [64, 28], mat: "canvas", W: 2.4, defs: (i) => `<path id="${i}" d="M7,19.2 Q32,5.2 57,19.2" fill="none"/>`, body: (A, B, i) => arcText(i, "Spanish", 7.2) },
-  // missions
-  { id: "mission-dec", name: "December 2026", kind: "Mission", shape: "circle", vb: [64, 64], mat: "olive", defs: topArc, body: (A, B, i) => arcText(i, "December 2026", 5.8) + inkKeyStar(23.5, 31, 17, "M", 6) },
-  { id: "mission-field", name: "Field report", kind: "Mission", shape: "circle", vb: [64, 64], mat: "steel", defs: topArc, body: (A, B, i) => arcText(i, "Field report", 6.6) + rect(22, 31, 20, 22, 2, A) + [35.5, 40, 44.5].map((y) => rect(25, y, 14, 1.8, 0, B)).join("") },
-  { id: "mission-campaign", name: "Campaign", kind: "Mission", shape: "circle", vb: [64, 64], mat: "leather", defs: topArc, body: (A, B, i) => arcText(i, "Campaign", 7) + rect(24, 29, 2.2, 25, 0, A) + path(P([[26.2, 29.5], [44, 35], [26.2, 41]]), A) + rect(20.5, 52, 11, 2.4, 0.8, A) },
-  // games
-  { id: "game-boss", name: "Boss defeated", kind: "Game", shape: "shield", vb: [64, 64], mat: "olive", body: (A, B) => path(P([[18, 43], [16.5, 24], [25.5, 33], [32, 21], [38.5, 33], [47.5, 24], [46, 43]]), A) + rect(18, 45.5, 28, 4.2, 1, A) + circ(32, 38.5, 1.9, B) + circ(24, 39, 1.3, B) + circ(40, 39, 1.3, B) },
-  { id: "game-score", name: "Top score", kind: "Game", shape: "hex", vb: [64, 64], mat: "leather", body: (A, B) => star(32, 33.5, 17, 0.5, A) + star(32, 35, 7.2, 0.5, B) },
-  { id: "game-perfect", name: "Perfect run", kind: "Game", shape: "rrect", vb: [64, 64], mat: "canvas", body: (A, B) => chk(A, "M19,33 L28.5,42.5 L46,22.5", 5.5) },
-  // library
-  { id: "lib-book", name: "Book finished", kind: "Library", shape: "portrait", vb: [64, 64], mat: "canvas", body: (A, B) => bookPath(1.2, 32, 27) + rect(31.3, 14.6, 1.4, 25.6, 0, B) + circ(32, 49.5, 6.2, A) + chk(B, "M29,49.5 L31.3,52 L35.4,47", 1.7) },
-  { id: "lib-set", name: "Collection complete", kind: "Library", shape: "portrait", vb: [64, 64], mat: "olive", body: (A, B) => star(32, 21, 8.5, 0.5, A) + rect(14.5, 36, 8, 18, 0.8, A) + rect(24.5, 31, 9, 23, 0.8, A) + rect(35.5, 34, 7, 20, 0.8, A) + rect(44, 38, 6, 16, 0.8, A) + [41, 40, 43.5].map((y, k) => rect([14.5, 24.5, 35.5][k], y, [8, 9, 7][k], 1.5, 0, B)).join("") + rect(12, 55, 40, 2, 0, A) },
-  // a camp
-  { id: "camp", name: "Northern Pines", kind: "Camp", shape: "circle", vb: [64, 64], mat: "canvas", defs: topArc, body: (A, B, i) => arcText(i, "Northern Pines", 6) + path(P([[32, 25], [40, 37], [24, 37]]), A) + path(P([[32, 31], [43, 46], [21, 46]]), A) + rect(29.8, 46, 4.4, 6, 0, A) },
+const tabP = (id, name, mat, size) => ({ id, name, kind: "Tab", shape: "tab", vb: [64, 28], mat, W: 2.4, defs: (i) => `<path id="${i}" d="M7,19.2 Q32,5.2 57,19.2" fill="none"/>`, body: (A, B, i) => arcText(i, name, size) });
+
+/* Twelve monthly emblems, each simple and drawn in the patch's two colors,
+   inside a box about 26 wide from x 19 and 22 high from y 22. */
+const ell = (cx, cy, rx, ry, A) => path(`M${cx - rx},${cy} A${rx},${ry} 0 1 1 ${cx + rx},${cy} A${rx},${ry} 0 1 1 ${cx - rx},${cy} Z`, A);
+const MONTHS = [
+  ["January", (A, B) => [0, 60, 120].map((d) => `<g transform="rotate(${d} 32 33)">${ln(A, "M32,22 V44", 2)}${ln(A, "M29,25 L32,28 L35,25 M29,41 L32,38 L35,41", 1.5)}</g>`).join("")],
+  ["February", (A, B) => path("M32,45 C20,37 20,26 27,26 C30,26 32,28 32,30 C32,28 34,26 37,26 C44,26 44,37 32,45 Z", A) + ln(B, "M25.5,30 Q26.5,28.5 28,28.5", 1.3)],
+  ["March", (A, B) => ln(A, "M32,45 V31", 2.4) + path("M32,35 C24,36 21,31 21,26 C27,26 32,29 32,35 Z", A) + path("M32,32 C40,33 43,28 43,23 C37,23 32,26 32,32 Z", A)],
+  ["April", (A, B) => path("M19,35 A13,12 0 0 1 45,35 Q41.5,32 38.5,35 Q35.5,32 32,35 Q28.5,32 25.5,35 Q22,32 19,35 Z", A) + ln(A, "M32,35 V43 Q32,46 29,46", 2) + ln(B, "M32,25 V35", 1.1)],
+  ["May", (A, B) => [0, 72, 144, 216, 288].map((d) => `<g transform="rotate(${d} 32 33)">${ell(32, 26.2, 3.3, 4, A)}</g>`).join("") + circ(32, 33, 3.2, B)],
+  ["June", (A, B) => circ(32, 33, 6, A) + [0, 45, 90, 135, 180, 225, 270, 315].map((d) => `<g transform="rotate(${d} 32 33)">${ln(A, "M32,22.5 V25.6", 2)}</g>`).join("")],
+  ["July", (A, B) => path("M19,29 H45 A13,13 0 0 1 19,29 Z", A) + path("M22.4,30.6 H41.6 A9.6,9.6 0 0 1 22.4,30.6 Z", B) + [26.5, 32, 37.5].map((x) => circ(x, 33.5, 1, A)).join("")],
+  ["August", (A, B) => ln(A, "M20,29 Q23.5,24 27,29 T34,29 T41,29 T48,29", 2).replace("T48,29", "T44,29") + ln(A, "M20,36 Q23.5,31 27,36 T34,36 T41,36 T44,36", 2) + ln(A, "M20,43 Q23.5,38 27,43 T34,43 T41,43 T44,43", 2)],
+  ["September", (A, B) => path("M32,28.5 C27,24.5 20.5,27.5 20.5,35 C20.5,41.5 25,46 29,46 Q32,44.8 35,46 C39,46 43.5,41.5 43.5,35 C43.5,27.5 37,24.5 32,28.5 Z", A) + ln(A, "M32,28 Q32,24 34,22.5", 1.8) + path("M34,25 C37,21.5 41,22 42.5,23 C41,26.5 37.5,27 34,25 Z", A)],
+  ["October", (A, B) => ell(32, 35, 12, 9.5, A) + ell(32, 35, 5.2, 9.5, B) + ell(32, 35, 1.6, 9.5, A) + path("M30,26 Q30.5,22 34.5,21.5 L34,25.5 Z", A)],
+  ["November", (A, B) => path("M32,46 C25.5,41 22,35 22,30.5 H42 C42,35 38.5,41 32,46 Z", A) + path("M20.5,31 C20.5,24 24.5,23 32,23 C39.5,23 43.5,24 43.5,31 Z", A) + rect(30.8, 19.5, 2.4, 4, 0.8, A) + ln(B, "M25.5,34.5 Q28,40 32,43", 1.2)],
+  ["December", (A, B) => path(P([[32, 21.5], [39, 31], [35, 31], [42, 40], [22, 40], [29, 31], [25, 31]]), A) + rect(29.6, 40, 4.8, 5.4, 0, A) + circ(32, 33, 1.3, B) + circ(30.2, 38, 1.1, B) + circ(34.4, 37.5, 1.1, B)],
 ];
+const monthP = (i, nm, fn) => ({ id: `month-${i + 1}`, name: nm, kind: "Month", shape: "circle", vb: [64, 64], mat: ["steel", "leather", "olive", "steel", "olive", "canvas", "leather", "steel", "leather", "canvas", "olive", "steel"][i], year: 2027, defs: topArc, body: (A, B, id) => arcText(id, nm, nm.length > 7 ? 5.4 : 6.2) + fn(A, B) + YEARBAR(), month: true });
+const YEARBAR = () => rect(23, 47, 18, 6.2, 1, "b", { style: "stroke:var(--ink-c);stroke-width:0.45" }) + `<text x="32" y="51.9" text-anchor="middle" font-size="4.6" ${FONT} class="i">2027</text>`;
+
+/* Game patches, each from its own game: Boss Battle's The Typo, The Slow Key,
+   Typing Golf and Skyline Guard. */
+const GAMES = [
+  { id: "game-typo", name: "The Typo", game: "Boss Battle", shape: "rrect", mat: "steel", body: (A, B) => ell(32, 37, 10.5, 12.5, A) + circ(32, 22.5, 5.2, A) + ln(B, "M32,27 V47", 1.4) + circ(29.7, 22, 1.1, B) + circ(34.3, 22, 1.1, B)
+      + ln(A, "M29,18 Q27,14.5 24,14.5 M35,18 Q37,14.5 40,14.5", 1.6) + [29, 36, 43].map((y, k) => ln(A, `M22,${y} L${15.5 - k * 0} ,${y - 4 + k * 3.5}`.replace(" ,", ","), 1.8) + ln(A, `M42,${y} L48.5,${y - 4 + k * 3.5}`, 1.8)).join("") },
+  { id: "game-slowkey", name: "The Slow Key", game: "Boss Battle", shape: "hex", mat: "olive", body: (A, B) => rect(17, 26, 28, 20, 8, A) + rect(21.5, 29.5, 19, 11, 4, B) + circ(49.5, 36.5, 4.6, A) + circ(50.8, 35.4, 0.9, B) + rect(20, 45, 6, 5.5, 1.5, A) + rect(36, 45, 6, 5.5, 1.5, A) + path(P([[17, 38], [11, 41], [17, 43]]), A) },
+  { id: "game-golf", name: "Typing Golf", game: "Typing Golf", shape: "circle", mat: "canvas", body: (A, B) => rect(35.2, 17, 1.8, 28, 0, A) + path(P([[37, 17], [48, 22], [37, 27.5]]), A) + ell(32, 47, 14, 3.6, A) + ell(32, 46.6, 6.6, 1.8, B) + circ(26, 43, 3.1, A) },
+  { id: "game-skyline", name: "Skyline Guard", game: "Skyline Guard", shape: "portrait", mat: "leather", body: (A, B) => ln(A, "M16,34 Q32,13 48,34", 2.6) + rect(17, 42, 6.5, 12, 0, A) + rect(24.5, 36, 7, 18, 0, A) + rect(33, 40, 6, 14, 0, A) + rect(40.5, 33, 6.5, 21, 0, A) + [[26, 40], [26, 45], [42.2, 37], [42.2, 42], [42.2, 47]].map(([x, y]) => rect(x, y, 2.4, 2, 0, B)).join("") + rect(14, 54, 36, 2, 0, A) },
+].map((g) => ({ ...g, kind: "Game", vb: [64, 64] }));
+
+/* The camp patch builder: six emblems, four borders and four materials. */
+const CAMP_EMB = {
+  pine: (A, B) => path(P([[32, 24], [39, 34], [25, 34]]), A) + path(P([[32, 30], [42, 43], [22, 43]]), A) + rect(29.8, 43, 4.4, 6, 0, A),
+  tent: (A, B) => path(P([[32, 24], [46, 49], [18, 49]]), A) + path(P([[32, 36], [37, 49], [27, 49]]), B) + rect(31.2, 20.5, 1.6, 4, 0, A),
+  fire: (A, B) => path("M32,23 C34,29 40,31 40,39 C40,45 36.5,49 32,49 C27.5,49 24,45 24,39 C24,35.5 26,33.5 27.5,31.5 C28,34 29.5,35.5 31,36 C30.5,31 30.5,27 32,23 Z", A) + path("M32,40 C34.5,42 35,44.5 32,46.5 C29,44.5 29.5,42 32,40 Z", B),
+  mountain: (A, B) => path(P([[17, 49], [28, 29], [34, 39], [38, 33], [48, 49]]), A) + path(P([[28, 29], [31.5, 35], [28, 34], [24.8, 35.5]]), B),
+  wave: (A, B) => ln(A, "M17,32 Q21,27 25,32 T33,32 T41,32 T47,32", 2.6) + ln(A, "M17,40 Q21,35 25,40 T33,40 T41,40 T47,40", 2.6) + ln(A, "M17,48 Q21,43 25,48 T33,48 T41,48 T47,48", 2.6),
+  lantern: (A, B) => ln(A, "M26,28 Q26,21 32,21 Q38,21 38,28", 1.8) + rect(24, 28, 16, 3, 1, A) + rect(25.5, 31, 13, 15, 2, A) + rect(29, 34, 6, 9, 2, B) + rect(24, 46, 16, 3, 1, A),
+};
+export const CAMP_EMBLEMS = [["pine", "Pine"], ["tent", "Tent"], ["fire", "Fire"], ["mountain", "Mountain"], ["wave", "Wave"], ["lantern", "Lantern"]];
+export const CAMP_BORDERS = [["circle", "Round"], ["rrect", "Square"], ["shield", "Shield"], ["hex", "Hexagon"]];
+export const campPatch = (name, emb, shape, mat) => {
+  const round = shape === "circle", sz = name.length > 12 ? 4.6 : 5.2;
+  return { id: `camp-${name}`, name, kind: "Camp", shape, vb: [64, 64], mat, defs: round ? topArc : (i) => `<path id="${i}" d="M13,31 A19,16 0 0 1 51,31" fill="none"/>`,
+    body: (A, B, i) => (round ? arcText(i, name, name.length > 12 ? 5.2 : 6) + CAMP_EMB[emb](A, B) : arcText(i, name, sz) + `<g transform="translate(32 41.5) scale(0.78) translate(-32 -36)">${CAMP_EMB[emb](A, B)}</g>`) };
+};
+export const CAMPS = [campPatch("Northern Pines", "pine", "circle", "canvas"), campPatch("Kettle Hollow", "fire", "hex", "olive"), campPatch("Quiet Lake", "wave", "rrect", "steel"), campPatch("Tall Fern Ridge", "mountain", "shield", "leather")];
+export const campBlank = (shape, mat) => ({ id: "blank", name: shape, kind: "Camp", shape, vb: [64, 64], mat, body: () => "" });
+export const campEmblemOnly = (emb, mat) => ({ id: "emb", name: emb, kind: "Camp", shape: "circle", vb: [64, 64], mat, body: (A, B) => CAMP_EMB[emb](A, B) });
+
+export const PATCHES = [
+  tabP("tab-touch", "Touch typist", "olive", 5.8), tabP("tab-dvorak", "Dvorak", "leather", 7.4), tabP("tab-marathon", "Marathon", "steel", 7), tabP("tab-spanish", "Spanish", "canvas", 7.2),
+  ...MONTHS.map(([nm, fn], i) => monthP(i, nm, fn)),
+  ...GAMES,
+  { id: "lib-book", name: "Book finished", kind: "Library", shape: "portrait", vb: [64, 64], mat: "canvas", body: (A, B) => bookPath(1.2, 32, 27) + rect(31.3, 14.6, 1.4, 25.6, 0, B) + circ(32, 49.5, 6.2, A) + chk(B, "M29,49.5 L31.3,52 L35.4,47", 1.7) },
+  { id: "lib-set", name: "Collection complete", kind: "Library", shape: "portrait", vb: [64, 64], mat: "olive", body: (A, B) => rect(14.5, 36, 8, 18, 0.8, A) + rect(24.5, 31, 9, 23, 0.8, A) + rect(35.5, 34, 7, 20, 0.8, A) + rect(44, 38, 6, 16, 0.8, A) + [41, 40, 43.5].map((y, k) => rect([14.5, 24.5, 35.5][k], y, [8, 9, 7][k], 1.5, 0, B)).join("") + rect(12, 55, 40, 2, 0, A) },
+  ...CAMPS,
+];
+/* The thread: a faint sheen on the stitched border, two stops, light at the top left. */
 export function patchBody(p, dark) {
   const field = matColor(p.mat, dark), r = ribbonRoles(p, dark), A = r.A, B = r.B, W = p.W || 3.4;
-  const wv = uid("wv"), tp = uid("tp"), weave = mix(field, dark ? "#FFFFFF" : "#000000", 0.18), d = SH[p.shape];
+  const wv = uid("wv"), tp = uid("tp"), sh = uid("sh"), weave = mix(field, dark ? "#FFFFFF" : "#000000", 0.18), d = SH[p.shape];
   const inner = (p.body(A, B, tp) || "").replace(/@A/g, A);
-  let o = `<defs><pattern id="${wv}" width="1.6" height="1.6" patternUnits="userSpaceOnUse"><path d="M0,0.8 H1.6 M0.8,0 V1.6" fill="none" stroke="${weave}" stroke-width="0.22"/></pattern>${p.defs ? p.defs(tp) : ""}</defs>`;
+  let o = `<defs><pattern id="${wv}" width="1.6" height="1.6" patternUnits="userSpaceOnUse"><path d="M0,0.8 H1.6 M0.8,0 V1.6" fill="none" stroke="${weave}" stroke-width="0.22"/></pattern><linearGradient id="${sh}" gradientUnits="userSpaceOnUse" x1="8" y1="2" x2="56" y2="62"><stop offset="0" stop-color="${BRASS_HI}"/><stop offset="1" stop-color="${BRASS}"/></linearGradient>${p.defs ? p.defs(tp) : ""}</defs>`;
   o += path(d, "", { style: `fill:${field}` }) + path(d, "", { style: `fill:url(#${wv})` }) + inner;
-  o += path(d, "bs", { style: `stroke:${BRASS_LO};stroke-linejoin:round`, "stroke-width": W }) + path(d, "bs", { "stroke-width": W, "stroke-dasharray": "1.1 0.55" });
+  o += path(d, "bs", { style: `stroke:${BRASS_LO};stroke-linejoin:round`, "stroke-width": W }) + path(d, "bs", { style: `stroke:url(#${sh});stroke-linejoin:round`, "stroke-width": W, "stroke-dasharray": "1.1 0.55" });
   return o;
 }
 export const patchSvg = (p, dark, w = 64) => svgWrap(p.vb, w, patchBody(p, dark));
 export const patchById = (id) => PATCHES.find((p) => p.id === id);
 export const patchRoles = (p, dark) => ribbonRoles(p, dark);
 
-/* A jacket sleeve with three patches (canvas or olive), 160 by 240 box. */
-export function sleeveBody(dark, mat = "olive") {
-  const field = matColor(mat, dark), lo = mix(field, "#000000", 0.22), hi = mix(field, dark ? "#FFFFFF" : "#FFFFFF", 0.14), weave = mix(field, dark ? "#FFFFFF" : "#000000", 0.14), w = uid("wv");
+/* A jacket sleeve, canvas by default, 160 by 240 box: the camp patch on top, tabs
+   above the rank, and no more than three patches. rankSvg is the rank's inline svg. */
+export function sleeveBody(dark, rankSvg = "", mat = "canvas") {
+  const field = matColor(mat, dark), lo = mix(field, "#000000", 0.22), hi = mix(field, "#FFFFFF", 0.14), weave = mix(field, dark ? "#FFFFFF" : "#000000", 0.14), w = uid("wv");
   const body = "M45,10 Q80,0 115,10 L140,222 Q80,236 20,222 Z";
   let o = `<defs><pattern id="${w}" width="1.6" height="1.6" patternUnits="userSpaceOnUse"><path d="M0,0.8 H1.6 M0.8,0 V1.6" fill="none" stroke="${weave}" stroke-width="0.22"/></pattern></defs>`;
   o += path(body, "", { style: `fill:${field};stroke:var(--ink-c);stroke-width:1.4;stroke-linejoin:round` }) + path(body, "", { style: `fill:url(#${w})` });
-  o += path("M22.6,200 Q80,213 137.4,200 L140,222 Q80,236 20,222 Z", "", { style: `fill:${lo}` }) + path("M23.5,205 Q80,218 136.5,205", "ps", { "stroke-width": 0.8, "stroke-dasharray": "2.4 1.6" });
+  o += path("M22.6,200 Q80,213 137.4,200 L140,222 Q80,236 20,222 Z", "", { style: `fill:${lo}` }) + path("M23.5,205 Q80,218 136.5,205", "ps", { "stroke-width": 0.8, "stroke-dasharray": "2.4 1.6", style: `stroke:${hi}` });
   o += path("M45,10 Q80,0 115,10", "bs", { "stroke-width": 1.2, style: `stroke:${hi}` });
-  const put = (id, x, y, s) => { const p = patchById(id); return `<g transform="translate(${x} ${y}) scale(${s})">${patchBody(p, dark)}</g>`; };
-  o += put("tab-touch", 44, 20, 1.1) + put("mission-dec", 55, 54, 0.8) + put("game-boss", 58, 110, 0.74) + put("lib-book", 61, 158, 0.52);
-  return o;
+  const put = (p, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${patchBody(p, dark)}</g>`;
+  o += put(CAMPS[0], 50, 18, 1) + put(patchById("tab-touch"), 46, 90, 1.08) + put(patchById("tab-marathon"), 46, 118, 1.08);
+  return o + rankSvg;
 }
-export const sleeveSvg = (dark, w = 200, mat = "olive") => svgWrap([160, 240], w, sleeveBody(dark, mat));
+export const sleeveSvg = (dark, rankSvg, w = 200, mat = "canvas") => svgWrap([160, 240], w, sleeveBody(dark, rankSvg, mat));
 
 export { matColor, MATERIALS };
