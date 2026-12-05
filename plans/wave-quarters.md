@@ -44,6 +44,10 @@ Asked while this plan was written; each took the choice recommended.
 19. **One finished scene sets the bar** before the remaining batches: one room and its outside, dressed, lit by day and by night, with the gorilla at the desk. Every later batch is judged beside it.
 20. **Movement, small and large** (December 5, 2026): smoke, leaves, water, flags and the pet's breath, and also large movements: the gorilla walking between places, climbing to the desk, the door swinging, the pet running to greet you. All of it stops with reduced motion, leaving still poses.
 21. **Sound, seasons and faces** (December 5, 2026): quiet sounds for switches, the fireplace and the radio, all under the Sound setting; seasons and weather outside (snow on roofs in winter, falling leaves in autumn, rain now and then); and more faces for the avatar (focused while typing, surprised at a new best, sleepy late at night).
+22. **In a room, the gorilla keeps its own ink** (December 5, 2026). Inside a room or an outside, the avatar is part of the picture: dark ink and paper face on both pages, lit by the room's own light. Everywhere else the mascot still follows the theme, as the rule of November 14 and 24 says.
+23. **The gorilla stands about 1.4 squares tall**, against a desk 1 square high, so the furniture reads at a person's scale and the gorilla is still the largest thing in the room. Seated, its shins reach the floor.
+24. **The avatar works the switches** (December 5, 2026): pressing a lamp, the radio or the fire sends the gorilla to it, and the thing changes when its hand reaches the switch. A second press while it walks finishes the change at once, and with reduced motion the change is immediate and the gorilla stays put.
+25. **Fur in any color a person chooses**, under the rule of December 1, 2026: a set of natural and bold coats, each tested to read on both pages, with the face, bandana and G board unchanged. The mascot itself keeps its rule.
 
 ## Designs first (the owner, December 5, 2026)
 
@@ -404,7 +408,7 @@ Live visits (after live races), a featured room each week, a camp's shared headq
 
 ## Open questions for the owner
 
-Answered so far: the thirteen above. Still open, each with the choice recommended:
+Answered so far: those above. Still open, each with the choice recommended:
 
 1. **Grades of the new things.** Wallpaper, flooring and seeds mostly Standard, a few Rare; nothing new at Unique but the three keyboards and the parrot already drawn. Recommended, so the new things are within a week's coins for a regular typist.
 2. **The knock.** A knock reaches the Inbox as a notification that starts on, at most one a visitor a day. Recommended: yes, with its own switch.
