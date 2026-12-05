@@ -36,6 +36,10 @@ Asked while this plan was written; each took the choice recommended.
 11. **Small signs of life:** the avatar blinks, the bandana tails stir as it walks, and the window's light follows the time of day. All of it stops with reduced motion.
 12. **Lights light the room at night:** the desk lamp, lanterns, candles and string lights cast a soft warm pool on the floor and walls after dark, and are dark by day.
 13. **Outsides are drawn by grade,** Rare first.
+14. **The outside is yours to dress, drawn to the best standard we can reach** (December 5, 2026): wall and roof finishes, trim and door colors, a yard you arrange on its own grid, and porch lights that come on at night. Each building grows with its steps, as the rooms do.
+15. **Gloves and footwear are gear,** bought in the Supply Depot and worn on the hands and feet (December 5, 2026), with four more kinds beside them: things on the wrists, belts and sashes, held things, and capes and cloaks. The first batch is a dozen of each.
+16. **Things you can switch** (December 5, 2026): lamps, lanterns, the radio, the stove and the fireplace, the fan, string lights and curtains each have a switch, knob or button drawn on them and an off and an on state. In the room, Enter on a chosen thing works it; the item sheet has an "On" switch for it. Off and on are both still pictures, so reduced motion changes nothing.
+17. **Every hand shows five digits,** four fingers and a thumb, and the near arm is always drawn in front of the face (December 5, 2026). The body's check fails any pose that breaks either rule, or where the near arm covers a key of the G.
 
 ## Designs first (the owner, December 5, 2026)
 
@@ -48,8 +52,10 @@ The owner: "I think I'd like you to build all of the items and quarters and what
 - **D11 to D13. The orangutan, the chimpanzee and the mandrill.**
 - **D14. Pets** in the new view, with beds, homes and the first-pet choice.
 - **D15. Keyboards** on the desk in the new view, and on the live keyboard and the Stats key map.
-- **D16. Garments** on the bodies.
-- **D17 to D22. The outsides** of the thirteen kinds, two or three a batch, each at five steps and in its styles.
+- **D16. Garments and gear** on the bodies: the Torso garments, then gloves, footwear and wrist things (D16a), and belts and sashes, held things, and capes and cloaks (D16b), a dozen of each.
+- **D17 to D22. The outsides** of the thirteen kinds, two or three a batch, each at five steps and in its styles. D17 is the treehouse and the houseboat; D18 the mountain cabin and the desert outpost.
+- **D19. The living things outside:** trees of six kinds, bushes, hedges, ferns, grass, flowers, reeds, rocks and chimney smoke, drawn as one kit every outside and yard shares. The owner asked for better trees than the first outsides had (December 5, 2026).
+- **D26. The outside's finishes and the yard:** wall and roof finishes, trim and door colors, porch lights, and the yard's grid with its things.
 - **D23. The Deck, the Cellar** and the larger plot. The rooms that come with the steps are drawn in D1.
 - **D24. The garden** through its growth and its rest, through the seasons.
 - **D25. The four places as one system** at phone and computer widths, light and dark, with real drawings in place of the swatches of the first board.
@@ -300,10 +306,12 @@ Two lanes, each piece coming to the owner as a design page before it is wired in
 - **Gates:** `quarters` (node: collision, undo, the merge), a new `quarters-place` gate (browser: each way of placing, in both builds, at 390 and 1280 px), `screen-reader` and the hand test, `quarters-perf`, `public-profile` (on), `sync-e2e` (on), `calm`.
 - **Calm:** Edit is a sheet over the page, measured as one; the page itself unchanged.
 - **Migration:** none: the layout is a preference. **Art:** none new.
+- **Also adds:** things you can switch. Enter on a chosen lamp, lantern, radio, stove, fireplace, fan, string of lights or pair of curtains turns it on or off, and the item sheet has an "On" switch; the state is kept with the layout. The screen reader hears "Desk lamp, on". If the radio plays, it plays only after you switch it on, and Sound in Settings mutes it.
 
 #### WQ12 to WQ17. Outsides, kind by kind
 
 - **Adds:** two kinds' outsides a release, in the order of their grade (the Rare kinds first, then the Unique, then the Airship and the Submarine), each at five steps and in its styles, with every outside place (door, roof, yard, flag) at every step, as release 261 holds today.
+- **Also adds,** in the first of these releases: wall and roof finishes and trim and door colors on the Depot's Outside shelf, the yard as its own grid with one Tab stop, and porch lights that come on at night.
 - **Files:** art/quarters/iso/kinds, its site copy.
 - **Gates:** `quarters-items`, `quarters-perf`.
 - **Calm:** none. **Migration:** none. **Art:** each pair's design page.
@@ -332,6 +340,12 @@ One release each, the same files and gates as WQ19; the mandrill waits for its h
 - **Adds:** the six garments of the Torso slot, worn on the body in the room and in your picture, blended with the G board as the owner asked on November 28.
 - **Files:** art/slots from art/items-1, engine/depot.js (the Torso slot), the picture code (lib/og/outfit-core.js).
 - **Gates:** `depot`, `depot-fit`, `avatar`, `calm`. **Migration:** none. **Art:** the slots board on art/items-1.
+
+#### WQ23a. Gear on the hands, feet and body
+
+- **Adds:** four new Depot groups worn on the body: hands (gloves), feet (footwear), wrists, and belts and sashes; held things in the near hand; capes and cloaks on the back. A dozen of each in the first release, at Standard and Rare, each in the picture as well as the room.
+- **Files:** engine/depot.js (the new slots), art/avatars (the wear hooks: hand, foot, wrist, held, cape, belt), the picture code.
+- **Gates:** `depot`, `depot-fit`, `avatar`, `calm`. **Migration:** none. **Art:** D16a and D16b approved.
 
 #### WQ24. Pets, II
 
