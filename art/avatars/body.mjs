@@ -110,6 +110,9 @@ function cap([x1, y1], [x2, y2], w) {
    short, the thumb small and set apart. */
 /* Every hand shows five digits: four fingers and a thumb (the owner,
    December 5, 2026). body-check counts them. */
+// a point drawn level (forward +X, down +Y) in the hand's own frame,
+// which points down +y with its front toward +x
+const lv = ([X, Y]) => [-Y, X];
 export const HANDS = {
   // knuckle-walking: the back of the hand, and the curled fingers as a
   // pad on the ground, notched at the knuckles
@@ -122,11 +125,14 @@ export const HANDS = {
     parts: [rr(-36, -16, 72, 56, 22), cap([-27, 30], [-28, 66], 15), cap([-9, 32], [-9, 76], 15), cap([9, 32], [10, 74], 15), cap([27, 30], [29, 62], 15), cap([-30, 8], [-52, 30], 17)],
     slits: ["M-18,40 V70", "M0,42 V80", "M18.5,40 V70"],
   },
-  // over the keys: four fingers come down to the keytops at y 46, and
-  // the thumb rests at the side
+  // over the keys, seen from the side: the back of the hand reaches
+  // forward from the wrist (the pose turns it to lie nearly level), the
+  // four fingers curl down to the keytops one behind another, and the
+  // thumb drops toward the space bar under the wrist
   type: {
-    parts: [rr(-32, -16, 66, 44, 18), cap([-21, 18], [-20, 44], 13), cap([-7, 20], [-4, 48], 13), cap([7, 20], [12, 48], 13), cap([21, 18], [28, 44], 13), cap([-30, 4], [-42, 28], 14)],
-    slits: ["M-13.5,30 L-12.5,50", "M0.5,30 L3.5,52", "M14.5,30 L19.5,50"],
+    // drawn level (forward +X, down +Y) and turned into the hand's frame
+    parts: [cap(lv([0, 0]), lv([50, 8]), 34), cap(lv([10, 12]), lv([24, 38]), 13), cap(lv([30, 10]), lv([40, 44]), 12), cap(lv([41, 11]), lv([51, 46]), 12), cap(lv([52, 12]), lv([62, 46]), 12), cap(lv([63, 12]), lv([74, 43]), 12)],
+    slits: [[[36, 26], [46, 50]], [[47, 27], [57, 51]], [[58, 27], [69, 50]], [[18, 24], [28, 44]]].map(([a, b]) => `M${lv(a).join(",")} L${lv(b).join(",")}`),
   },
   // holding a book: the fingers wrap forward round its edge
   hold: {
@@ -163,6 +169,10 @@ function ik(p, t, a, b, bend) {
 
 /* An open book, held up to read: ink boards, paper pages, a gutter. */
 const BOOK = `<path d="M-62,-40 L0,-30 L62,-40 V36 L0,46 L-62,36 Z" fill="${"var(--ink-c)"}"/><path d="M-54,-32 L-4,-24 V36 L-54,28 Z M4,-24 L54,-32 V28 L4,36 Z" fill="${"var(--paper-c)"}"/><path d="M-44,-14 L-14,-9 M-44,0 L-14,5 M-44,14 L-20,18 M14,-9 L44,-14 M14,5 L44,0" stroke="${"var(--ink-c)"}" stroke-width="4" stroke-linecap="round"/>`;
+/* A keyboard on the desk, seen from the side and a little above: an ink
+   case with a row of paper keytops along its top, sloping up toward the
+   back. The fingertips meet its top at y 0. */
+const KEYS = `<path d="M-10,0 L120,-8 L126,16 L-6,26 Z" fill="var(--ink-c)"/><path d="M-2,4 L18,2.8 L19,8.6 L-1,10 Z M24,2.4 L44,1.2 L45,7 L25,8.2 Z M50,0.8 L70,-0.4 L71,5.4 L51,6.6 Z M76,-0.8 L96,-2 L97,3.8 L77,5 Z M102,-2.4 L114,-3.1 L115,2.6 L103,3.4 Z" fill="var(--paper-c)"/>`;
 const P = (pt) => `${r1(pt[0])},${r1(pt[1])}`;
 const g = (tf, body) => `<g transform="${tf}">${body}</g>`;
 const INK = "var(--ink-c)", PAPER = "var(--paper-c)";
@@ -256,6 +266,7 @@ export function figure(pose, o = {}) {
     s += `<g transform="${boardTf}"><path d="${G_CASE}" fill="${PAPER}"/><path d="${G_BAR}" fill="${INK}"/>${G_KEYS.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${INK}"/>`).join("")}</g>`;
   }
   if (Dw.belt) s += `<g transform="${torsoTf}">${Dw.belt(tctx)}</g>`;
+  if (pose.prop === "keys") s += `<g transform="translate(${P([hands[0].at[0] - 24, hands[0].at[1] + 50])})">${KEYS}</g>`;
   if (pose.prop === "book") s += `<g transform="translate(${P([hands[0].at[0] + 6, hands[0].at[1] - 34])}) rotate(-16) scale(1.35)">${BOOK}</g>`;
   // The whole head, face included, is drawn before the near arm: the arm
   // nearest the viewer is always in front of everything else, so a hand
@@ -314,7 +325,7 @@ export const POSES = {
   idle: { hip: [160, 380], feet: [[192, 436], [144, 434]], hands: [{ at: [384, 412], kind: "knuckle", bend: 1 }, { at: [352, 410], kind: "knuckle", bend: 1 }] },
   walk1: { pitch: 2, hip: [160, 378], head: -2, feet: [[214, 436], [124, 434]], hands: [{ at: [356, 412], kind: "knuckle", bend: 1 }, { at: [404, 410], kind: "knuckle", bend: 1 }] },
   walk2: { pitch: -2, hip: [160, 382], head: 2, feet: [[170, 436], [184, 434]], hands: [{ at: [406, 412], kind: "knuckle", bend: 1 }, { at: [360, 410], kind: "knuckle", bend: 1 }] },
-  type: { up: true, hip: [170, 438], head: 10, feet: [[286, 428], [268, 426]], hands: [{ at: [404, 322], kind: "type", bend: -1, endAngle: -6 }, { at: [380, 318], kind: "type", bend: -1, endAngle: -6 }] },
+  type: { up: true, prop: "keys", hip: [170, 438], head: 10, feet: [[286, 428], [268, 426]], hands: [{ at: [384, 330], kind: "type", bend: -1, endAngle: -86 }, { at: [358, 326], kind: "type", bend: -1, endAngle: -86 }] },
   read: { up: true, prop: "book", hip: [170, 438], head: 18, feet: [[286, 428], [268, 426]], hands: [{ at: [368, 300], kind: "hold", bend: -1, endAngle: -80 }, { at: [352, 306], kind: "hold", bend: -1, endAngle: -80 }] },
   stretch: { up: true, raised: true, hip: [200, 368], head: 10, feet: [[246, 436], [196, 434]], hands: [{ at: [168, -24], kind: "open", bend: 1, endAngle: 195 }, { at: [140, -34], kind: "open", bend: 1, endAngle: 200 }] },
   wave: { up: true, raised: true, hip: [200, 368], head: 0, feet: [[246, 436], [196, 434]], hands: [{ at: [172, -116], kind: "open", bend: 1, endAngle: 172 }, { at: [290, 412], kind: "knuckle", bend: 1 }] },
