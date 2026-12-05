@@ -40,6 +40,7 @@ export function artSource() {
     eyeAt: ${j(c.eyeAt)}, mouthAt: ${j(c.mouthAt)},
     eyes: ${c.eyes ? j(c.eyes) : "null"},
     warm: ${!!c.warm},
+    pale: ${!!c.pale},
   },`;
   }).join("\n");
   return `/* The characters beside the mark's gorilla (plans/guerrilla-theme.md,

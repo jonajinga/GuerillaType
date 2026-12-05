@@ -7,7 +7,7 @@
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { MARK_HEAD, MARK_BANDANA, MARK_FACE, faceParts, BANDANAS } from "../../lib/og/picture.js";
+import { MARK_HEAD, MARK_BANDANA, MARK_FACE, faceParts, BANDANAS, APE_PALE, APE_DARK } from "../../lib/og/picture.js";
 import { HEADGEAR, FRAMES, STYLE as DEPOT_STYLE } from "../depot/draw.mjs";
 import { RANKS, patchSvg } from "../ranks/draw.mjs";
 import { eyesSvg as eyeSvg, EYE_STATES } from "./eyes.mjs";
@@ -126,7 +126,7 @@ export const ORANGUTANS = {
     name: "Orangutan",
     head: [["body", "hair", orangBody(false)], ["skin", "skin", orangSkin(false)]],
     face: ORANG_FACE,
-    eyeAt: [-2, -2, 1.15], mouthAt: [1, 4, 0.92], eyes: ORANG_EYES,
+    eyeAt: [-2, -2, 1.15], mouthAt: [1, 4, 0.92], eyes: ORANG_EYES, pale: true,
   },
   "orangutan-flanged": {
     name: "Orangutan, flanged",
@@ -136,7 +136,7 @@ export const ORANGUTANS = {
       ["flange", "paper", "M348,120 C326,124 309,144 308,170 C307,198 322,220 344,232 C337,216 333,196 333.5,174 C334,152 338,134 348,120 Z"],
     ],
     face: ORANG_FACE,
-    eyeAt: [-2, -2, 1.15], mouthAt: [1, 4, 0.92], eyes: ORANG_EYES,
+    eyeAt: [-2, -2, 1.15], mouthAt: [1, 4, 0.92], eyes: ORANG_EYES, pale: true,
   },
 };
 for (const [k, v] of Object.entries(ORANGUTANS)) {
@@ -212,7 +212,7 @@ const mandrill = (color) => ({
     ...(color ? [["grooves", "groove", MANDRILL_GROOVES]] : []),
     M_BEARD(color ? "gold" : "paper"),
   ],
-  accents: color,
+  accents: color, pale: true,
   eyeAt: [-14, -4, 1], mouthAt: [4, -6, 0.64, -9],
   eyes: [
     { cx: 375, cy: 151, w: 17, ht: 5, hb: 4.2, r: 2.9, ground: "ink", tilt: -3, stroke: 3.6, lidLine: 2.3 },
@@ -230,6 +230,18 @@ const EYE0 = [389, 155], MOUTH0 = [376, 196];
 const moveTo = ([x0, y0], [dx, dy, s, rot = 0]) => `translate(${f(x0 + dx)} ${f(y0 + dy)})${rot ? ` rotate(${rot})` : ""} scale(${s}) translate(${-x0} ${-y0})`;
 const EYE_IDS = new Set(["eye"]);
 const MOUTH_IDS = new Set(["smile", "lip", "mouth", "teeth"]);
+/* The orangutans and the mandrills keep pale skin around the mouth on the
+   dark page, with a dark smile and dark mouth lines, as their body drawings
+   do (art/avatars/apes.mjs; owner, 5 December 2026). Swapped, the pale
+   muzzle would turn black and the smile light, a scream. So the muzzle and
+   the lines on it, and the mouth, are class "muzzle" (pale) and "feature"
+   (dark): paper and ink on a light page, two fixed tones on a dark one. */
+const MUZZLE_IDS = new Set(["muzzle"]);
+const FEATURE_IDS = new Set(["nostril-left", "nostril-right", "groove-1", "groove-2"]);
+const toneClass = (ch, [id, cls], mouth) => !ch.pale ? cls
+  : mouth ? (cls === "ink" ? "feature" : cls === "paper" ? "muzzle" : cls)
+  : MUZZLE_IDS.has(id) ? "muzzle" : FEATURE_IDS.has(id) ? "feature" : cls;
+const TONES = { muzzle: `light-dark(var(--paper-c), ${APE_PALE})`, feature: `light-dark(var(--ink-c), ${APE_DARK})` };
 
 export const STYLE = DEPOT_STYLE.replace("</style>", `  .hair { fill: var(--hair, var(--ink-c)); }\n  </style>`);
 const GROOVE_STYLE = `fill:none;stroke:${GROOVE_DARK};stroke-width:2;stroke-linecap:round`;
@@ -246,10 +258,13 @@ export function picture(o = {}) {
   const bandFill = o.band || ink;
   const hair = (o.warm ?? ch.warm) ? WARM : ink;
   const fill = (cls) => ({ ink, skin: ink, hair, paper, "band-line": paper, band: bandFill, ...MANDRILL_COLORS })[cls];
-  const path = ([id, cls, d], extra = "") => `<path data-part="${id}" style="${cls === "groove" ? GROOVE_STYLE : `fill:${fill(cls)}`}"${extra} d="${d}"/>`;
+  const path = ([id, cls0, d], extra = "", mouth = false) => {
+    const cls = toneClass(ch, [id, cls0], mouth);
+    return `<path data-part="${id}" style="${cls === "groove" ? GROOVE_STYLE : `fill:${TONES[cls] ?? fill(cls)}`}"${extra} d="${d}"/>`;
+  };
   const fparts = faceParts(o.face || "original").filter(([id]) => EYE_IDS.has(id) || MOUTH_IDS.has(id));
   const eye = fparts.filter(([id]) => EYE_IDS.has(id)).map((p) => path(p)).join("");
-  const mouth = fparts.filter(([id]) => MOUTH_IDS.has(id)).map((p) => path(p)).join("");
+  const mouth = fparts.filter(([id]) => MOUTH_IDS.has(id)).map((p) => path(p, "", true)).join("");
   const body = ch.head.map((p) => path(p)).join("")
     + (ch.under || []).map((p) => path(p)).join("")
     + MARK_BANDANA.map((p) => path(p)).join("")
@@ -285,7 +300,7 @@ export { BANDANAS };
 export function fileSvg(who) {
   const ch = CHARACTERS[who];
   const warm = !!ch.warm;
-  const p = ([id, cls, d]) => `    <path id="${id}" class="${cls}" d="${d}" />`;
+  const p = ([id, cls, d], mouth = false) => `    <path id="${id}" class="${toneClass(ch, [id, cls], mouth)}" d="${d}" />`;
   const fp = faceParts("original");
   const eye = fp.filter(([id]) => EYE_IDS.has(id)), mouth = fp.filter(([id]) => MOUTH_IDS.has(id));
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${C.cx - C.r} ${C.cy - C.r} ${2 * C.r} ${2 * C.r}" width="512" height="512">
@@ -305,7 +320,9 @@ export function fileSvg(who) {
     .ink, .skin { fill: var(--ink-c); }
     .hair { fill: ${warm ? WARM : "var(--ink-c)"}; }
     .paper, .band-line, .disc { fill: var(--paper-c); }
-    .band { fill: var(--bandana, var(--ink-c)); }${ch.accents ? `
+    .band { fill: var(--bandana, var(--ink-c)); }${ch.pale ? `
+    .muzzle { fill: ${TONES.muzzle}; }
+    .feature { fill: ${TONES.feature}; }` : ""}${ch.accents ? `
     .red { fill: ${MANDRILL_COLORS.red}; } .blue { fill: ${MANDRILL_COLORS.blue}; } .gold { fill: ${MANDRILL_COLORS.gold}; }
     .groove { fill: none; stroke: ${GROOVE_DARK}; stroke-width: 2; stroke-linecap: round; }` : ""}
   </style>
@@ -313,18 +330,18 @@ export function fileSvg(who) {
   <circle class="disc" cx="${C.cx}" cy="${C.cy}" r="${C.r}" />
   <g clip-path="url(#cut)">
   <g id="head">
-${ch.head.map(p).join("\n")}
+${ch.head.map((x) => p(x)).join("\n")}
   </g>
   <g id="bandana">
-${MARK_BANDANA.map(p).join("\n")}
+${MARK_BANDANA.map((x) => p(x)).join("\n")}
   </g>
   <g id="face">
-${ch.face.map(p).join("\n")}
+${ch.face.map((x) => p(x)).join("\n")}
 ${ch.eyes
     ? EYE_STATES.map((st) => `    <g id="eye-${st}"${st === "original" ? "" : ' display="none"'}>${eyeSvg(ch.eyes, st, st, { ink: "var(--ink-c)", paper: "var(--paper-c)" })}</g>`).join("\n")
-    : `    <g id="eye-at" transform="${moveTo(EYE0, ch.eyeAt)}">\n${eye.map(p).join("\n")}\n    </g>`}
+    : `    <g id="eye-at" transform="${moveTo(EYE0, ch.eyeAt)}">\n${eye.map((x) => p(x)).join("\n")}\n    </g>`}
     <g id="mouth-at" transform="${moveTo(MOUTH0, ch.mouthAt)}">
-${mouth.map(p).join("\n")}
+${mouth.map((x) => p(x, true)).join("\n")}
     </g>
   </g>
   </g>
