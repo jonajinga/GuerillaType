@@ -76,6 +76,24 @@ The owner: "I think I'd like you to build all of the items and quarters and what
 
 Once a batch is approved, the releases that need it are built as planned below; they ship in their order once the owner gives the word.
 
+### Where the designs stand (December 5, 2026)
+
+Every batch is drawn and waits for the owner's approval. Each lives on an art branch, never on main, with a board, a check that passes, and the weak spots the drawing still has written beside it.
+
+| Batch | Branch | What is drawn | Weak spots still open |
+|---|---|---|---|
+| D1, D3, D19 | art/quarters-iso | The kit, the rooms at five steps, the hero items, and the nature kit | None known |
+| D0, D23 | art/quarters-iso | Field headquarters as a moving scene: the house, the yard, the Deck and the Cellar, by day and by night, walls fading by part in front of a character | On a slowed computer, one room shown at 1280 px wide misses about one frame in five; see below |
+| D2, D11 to D13, D16 | art/avatars | The four apes in every pose; garments and gear on the body; a close drawing of each of the 56 small items for shop rows | None known |
+| D4 to D10 | art/quarters-things | All 75 of today's things in the new view, their switch states, and 20 new things across the grades | The fireplace flames are small at phone size; the stove's two states differ only a little |
+| D14 | art/quarters-pets | Eleven pets in every pose and coat, their homes, beds, cloths, bowls and collars, and the first-pet choice | Under review |
+| D15 | art/quarters-keyboards | Keyboards on the desk, the computer behind them, the typewriter alone; the workbench drawn as a working page | None known |
+| D17, D18, D20 | art/quarters-iso | Seven outsides: the treehouse, the houseboat, the mountain cabin, the desert outpost, the lighthouse, the cave and the train car | None known |
+| D21, D22 | art/quarters-d21 | The castle, the observatory, the ruin, the airship and the submarine | Under review |
+| D24 | art/quarters-yard | The garden: five crops and a mixed plot through seven stages, rest, watered and dry soil, four seasons, day and night | Watered and dry soil differ only a little in the small bed |
+| D26 | art/quarters-yard | The cottage's walls, roofs, trims, doors and porch lights; 34 yard things | The porch lights are small; the yard has no spring yet |
+| D25 | (the board alone) | The four places as one system | Decided; see below |
+
 ## Records to bring in line (in the first release)
 
 - art/STANDARD.md, sections 3 and 6, still say a character's ink and paper follow the theme. Since December 1 an avatar may take any color the person chooses, each reading in both themes; the theme's ink and paper stay the default. The mascot alone keeps the old rule. The standard is changed to say so.
@@ -476,6 +494,41 @@ The rooms that come with the steps ship with the new view (WQ10), since the insi
 ### Later, not in this wave
 
 Live visits (after live races), a featured room each week, a camp's shared headquarters, photo mode, a blueprint code that shares a layout, and the G board's 28 finishes (answer 8). Each returns to the owner as a question when its turn comes.
+
+## Handing the designs to the build
+
+The design work was done in art/ so that the build can start from it. Not all of it carries over.
+
+### What the build keeps
+
+- **The isometric kit** (art/quarters/iso/kit.mjs): the projection, the three tones, depth order, the four views, and walls cut away inside. Every room, thing and outside is drawn with it, and the site's drawing code imports it as it stands.
+- **The drawings of things, finishes, nature, outsides, pets, garden and yard.** Each module returns an SVG string from data and the theme's colors, with no state of its own, so the site calls it as the boards do.
+- **The bodies and gear** (art/avatars): the four apes, their poses and sockets, the worn gear, and the item pictures for shop rows.
+- **The checks.** Each art check becomes a gate or part of one: `quarters`, `quarters-items`, `pets`, `keyboards` and `avatar` as listed under What is measured. Limits that were widened to let a drawing pass are listed in the batch's notes; each is tightened when the drawing is fixed, never loosened again.
+
+### What the build writes fresh
+
+- **The scene's logic** (art/quarters/iso/scene-hq): how the gorilla walks, which wall fades, the camera's moves, and the timing loop. It proved the design and set the budgets. The site's version is written for the room data above, the keyboard and screen reader paths under Accessibility, and the drawing budgets, and it is measured on a slow phone before it ships.
+  The scene was timed on December 5, 2026, with the processor slowed four and six times, at 390 and 1280 px wide (scene-hq/timing-2026-12-05.md). The usual frame takes 16.7 ms, a change of view or room 27 to 127 ms, and the first drawing 325 to 530 ms. Memory holds flat over five minutes. One case fails the budget: one room shown at 1280 px wide misses 16 to 20 percent of its frames, because the browser repaints the whole drawing, and the filter that dims the other rooms, on every frame of a camera move. The site's scene therefore dims the other rooms without a filter and moves the camera without repainting the whole drawing, and `quarters-perf` holds that case to the budget under Budgets.
+- **The workbench page.** The prototype shows the layout and the rules; the page is built with the site's shared parts and the settings keys in plans/keyboards.md.
+
+### What stays behind
+
+- The stand-ins, the demo controls, the frame counters and the board pages themselves. They served the review and never ship.
+
+### The branches
+
+- art/quarters-iso: the kit, the rooms, the hero items, the nature kit, seven outsides and the Field headquarters scene.
+- art/quarters-things: every thing and its states.
+- art/quarters-pets: the pets.
+- art/quarters-keyboards: keyboards on the desk.
+- art/quarters-d21: five outsides.
+- art/quarters-yard: the garden, the cottage's finishes and the yard.
+- art/avatars: the apes, garments, gear and item pictures.
+- task/keyboards-plan: plans/keyboards.md.
+- task/wave-quarters-plan: this plan and plans/wave-quarters-words.md.
+
+The first release merges art/quarters-iso and the branches built on it into one art branch, runs every art check, and then brings the kit into the site's code.
 
 ## What is measured
 
