@@ -162,7 +162,7 @@ const sections = [
     lead: "Type a test",
     page: {
       href: "/menu/practice/",
-      description: "Every way to type a test here: the typing test, today's quote, dialogue, your texts, endurance, dictation, and every mode, from pi to Morse code.",
+      description: "Every way to type a test here: the typing test, today's quote, dialogue, your texts, endurance, dictation, 911 calls, and every mode, from pi to Morse code.",
     },
     /* Practice keeps the ways to type a test (release 76, N.2): Letter
        practice and Adaptive practice moved to Learn's Training group. */
@@ -183,16 +183,19 @@ const sections = [
       {
         id: "other",
         label: "Other ways to type",
-        line: "Endurance and dictation",
+        line: "Endurance, dictation, and a dispatcher's calls",
         items: [
           /* Endurance (release 25): long runs with splits. */
           { label: "Endurance", href: "/endurance/", panel: "Other ways to type", at: 1, keywords: "endurance long run stamina hour minutes splits marathon" },
           /* Dictation (release 26): the device reads, the text stays hidden. */
           { label: "Dictation", href: "/dictation/", panel: "Other ways to type", at: 2, keywords: "dictation listen hear voice spoken read aloud hidden text spelling" },
+          /* 911 dispatcher (release 265): a made-up caller in the device's
+             voice, and the key facts typed into a dispatcher's fields. */
+          { label: "911 dispatcher", href: "/dispatcher/", panel: "Other ways to type", at: 3, keywords: "911 dispatcher emergency call taker dispatch listen voice address callback number fields tab data entry phonetic alphabet" },
           /* Every mode (releases 114 to 118 as More modes; renamed in
              release 185, the owner's decision 16 of 24 November 2026):
              the list of every mode, the small link under Type a test. */
-          { label: "Every mode", href: "/modes/", panel: "Other ways to type", at: 3, under: true, keywords: "every mode more modes all modes proverbs riddles numbers dates morse code fill in the blank puzzles mental math arithmetic number pad data entry quizzes endless runs sprints" },
+          { label: "Every mode", href: "/modes/", panel: "Other ways to type", at: 4, under: true, keywords: "every mode more modes all modes proverbs riddles numbers dates morse code fill in the blank puzzles mental math arithmetic number pad data entry recipes cooking fractions measures quizzes word ladder endless runs sprints" },
         ],
       },
       /* The modes brought forward (release 185; art/more-modes/plan.md,
@@ -226,12 +229,14 @@ const sections = [
       {
         id: "quizzes",
         label: "Quizzes",
-        line: "Capitals, elements, spelling, and chains",
+        line: "Capitals, elements, spelling, chains, and ladders",
         items: [
           { label: "Capitals", href: "/practice/?mode=capitals", panel: "Quizzes", at: 1, keywords: "capitals capital cities countries geography quiz" },
           { label: "Element symbols", href: "/practice/?mode=elements", panel: "Quizzes", at: 2, keywords: "element symbols elements chemistry periodic quiz" },
           { label: "Spelling bee", href: "/practice/?mode=spelling", panel: "Quizzes", at: 3, keywords: "spelling bee hear a word spoken spell quiz" },
           { label: "Word chain", href: "/practice/?mode=chain", panel: "Quizzes", at: 4, keywords: "word chain last letter words game chain" },
+          /* Release 263 (plans/modes.md, item 4). */
+          { label: "Word ladder", href: "/practice/?mode=ladder", keywords: "word ladder doublets one letter at a time change a letter cold warm daily puzzle steps game" },
         ],
       },
       {
@@ -338,7 +343,7 @@ const sections = [
     lead: "Explore the Library",
     page: {
       href: "/menu/library/",
-      description: "Everything in the library to read and type: today's picks, themed shelves, books, stories, speeches, plays, quotes, poems, songs, word lists, the dictionary, and facts.",
+      description: "Everything in the library to read and type: today's picks, themed shelves, books, stories, speeches, plays, the 1911 encyclopedia, quotes, poems, songs, word lists, the dictionary, facts, and recipes.",
     },
     /* Library's groups as drawn (release 76, N.4). Wikipedia's articles
        are typed a page at a time, as books and speeches are, so they sit
@@ -377,7 +382,7 @@ const sections = [
       {
         id: "long",
         label: "Long texts",
-        line: "Books, stories, speeches, plays, and Wikipedia",
+        line: "Books, stories, speeches, plays, and encyclopedias",
         items: [
           { label: "Books", href: "/library/", panel: "Long texts", at: 1, big: 1, keywords: "public domain books project gutenberg classics novels" },
           { label: "Short stories", href: "/stories/", panel: "Long texts", at: 2, big: 2, keywords: "short stories tales poe chekhov o henry maupassant standard ebooks" },
@@ -388,6 +393,10 @@ const sections = [
              November 2026). */
           { label: "Plays", href: "/plays/", panel: "Long texts", at: 4, keywords: "plays scenes drama theater shakespeare marlowe moliere wilde chekhov synge shaw collections" },
           { label: "Wikipedia", href: "/wikipedia/", keywords: "wikipedia articles encyclopedia featured article random vital articles search" },
+          /* The 1911 encyclopedia (release 264; plans/modes.md, item 7):
+             whole articles typed a section at a time, as Wikipedia's
+             are, so a long text. */
+          { label: "1911 encyclopedia", href: "/library/encyclopedia/", keywords: "1911 encyclopedia encyclopaedia britannica eleventh edition articles reference a to z old encyclopedia" },
         ],
       },
       {
@@ -427,7 +436,7 @@ const sections = [
       {
         id: "words",
         label: "Words and facts",
-        line: "Word lists, the dictionary, and facts",
+        line: "Word lists, the dictionary, facts, and recipes",
         items: [
           { label: "Word lists", href: "/wordlists/", panel: "Words and facts", at: 1, keywords: "word lists languages code vocabulary english 1k 5k 10k" },
           /* Dictionary (release 90): an entry of Webster's dictionary of
@@ -438,6 +447,23 @@ const sections = [
              stays on the mode bar. */
           { label: "Dictionary", href: "/library/dictionary/", panel: "Words and facts", at: 2, keywords: "dictionary definition definitions words meanings vocabulary webster word of the day today's word" },
           { label: "Facts", href: "/facts/", panel: "Words and facts", at: 3, keywords: "facts science trivia space human body animals plants earth weather oceans physics chemistry numbers inventions geography" },
+          /* The recipes, by the book's chapters (release 263; plans/modes.md,
+             item 5): a list as the proverbs are, and Recipes mode stays on
+             the mode bar and on Every mode. */
+          { label: "Recipes", href: "/recipes/", keywords: "recipes cookbook cooking baking fannie farmer boston cooking-school fractions measures cups teaspoons" },
+        ],
+      },
+      /* Correspondence and Myths (release 262; plans/modes.md, items 3
+         and 6), lists of their own: Long texts and Short texts hold six
+         each, the most a group may, so they are a group of their own,
+         on the Library's page and not in its panel. */
+      {
+        id: "letters-myths",
+        label: "Letters and myths",
+        line: "Famous letters, and myths as Bulfinch told them",
+        items: [
+          { label: "Correspondence", href: "/correspondence/", keywords: "correspondence letters famous letters lincoln bixby abigail adams remember the ladies keats fanny brawne jane austen darwin franklin jefferson napoleon josephine mark twain charles lamb" },
+          { label: "Myths", href: "/myths/", keywords: "myths mythology bulfinch greek roman norse arthurian king arthur gods heroes legends age of fable chivalry" },
         ],
       },
     ],

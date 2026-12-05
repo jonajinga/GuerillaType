@@ -1,0 +1,12 @@
+{
+  "page": "/correspondence/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 46, "first": 17, "screens": 7, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 73, "first": 19, "screens": 5.7 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 49, "first": 18, "screens": 7, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 84, "first": 20, "screens": 5.8 }
+  }
+}

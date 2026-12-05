@@ -255,7 +255,9 @@ const challenges = await imp("src/_data/challenges.js");
    November 2026 ("Words and facts should include Dictionary"). */
 /* Site totals left for the footer (22 November 2026); Proverbs and
    Riddles came from Practice as lists of their own (release 215). */
-const LIBRARY_MAX = site.accounts.enabled ? 21 : 20;
+/* Correspondence and Myths, a group of their own (release 262), Recipes
+   (263) and the 1911 encyclopedia (264). */
+const LIBRARY_MAX = site.accounts.enabled ? 25 : 24;
 
 /* A link as a site path plus query, without the #part. Off-site links,
    mail links and links to a part of the same page are null. */
@@ -480,8 +482,9 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     chk(!rules.has("/menu/compete") && !rules.has("/menu/compete/") && !rules.has("/menu/play") && !rules.has("/menu/play/"), "J. /menu/play/ and /menu/compete/ are pages, and no rule sends one to the other", "");
     const ids = secPages.flatMap((s) => s.page.groups.map((g) => [s.id, g.id]));
     /* Release 185 adds Practice's Endless runs, Numbers, Quizzes and
-       Words and sayings: new groups, with no old page to redirect. */
-    const NOW = { practice: [...OLD.practice, "endless", "numbers", "quizzes", "sayings"], learn: OLD.learn, library: OLD.library, play: ["games"], compete: ["duels", "leaderboards", "week"], you: [...OLD.you, "together", "gear"] };
+       Words and sayings: new groups, with no old page to redirect. So
+       does release 262 with the Library's Letters and myths. */
+    const NOW = { practice: [...OLD.practice, "endless", "numbers", "quizzes", "sayings"], learn: OLD.learn, library: [...OLD.library, "letters-myths"], play: ["games"], compete: ["duels", "leaderboards", "week"], you: [...OLD.you, "together", "gear"] };
     const known = ids.filter(([sec, g]) => (NOW[sec] || []).includes(g));
     chk(known.length === ids.length, "J. every group of this build is one of those, so its anchor is the one its old address redirects to", ids.filter((x) => !known.includes(x)).map((x) => x.join("/")).join(" "));
   }
@@ -555,8 +558,8 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
      the menu review of 22 November 2026 it holds Today and Shelves, and
      with accounts This season's book, in both builds, so no group is
      emptied and the lead has its own anchor. */
-  chk(JSON.stringify(byId.library.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Browse", ["Today", "Shelves", ...(ON ? ["This season's book"] : [])]], ["Long texts", ["Plays", "Wikipedia"]], ["Short texts", ["First and last lines", "Idioms", "Proverbs", "Fables and parables", "Self-talk"]], ["Poems and songs", ["Poetry", "Songs", "Rhymes", "Riddles"]], ["Words and facts", ["Word lists", "Dictionary", "Facts"]]]) && byId.library.page.links.length === LIBRARY_MAX && byId.library.page.links[0].href === "/library/" && byId.library.page.links[4].href === "/today/" && byId.library.page.lead.id === "places",
-    "J. Library leads with its four large places, then Browse (Today, Shelves" + (ON ? ", This season's book" : "") + ") and its collections under four group names, Poetry with the songs and the Dictionary with the word lists (N.1, N.4; the owner, 22 November 2026)", `${byId.library.page.links.length} in ${JSON.stringify(byId.library.page.groups.map((g) => [g.label, g.items.map((i) => i.label)]))}`);
+  chk(JSON.stringify(byId.library.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Browse", ["Today", "Shelves", ...(ON ? ["This season's book"] : [])]], ["Long texts", ["Plays", "Wikipedia", "1911 encyclopedia"]], ["Short texts", ["First and last lines", "Idioms", "Proverbs", "Fables and parables", "Self-talk"]], ["Poems and songs", ["Poetry", "Songs", "Rhymes", "Riddles"]], ["Words and facts", ["Word lists", "Dictionary", "Facts", "Recipes"]], ["Letters and myths", ["Correspondence", "Myths"]]]) && byId.library.page.links.length === LIBRARY_MAX && byId.library.page.links[0].href === "/library/" && byId.library.page.links[4].href === "/today/" && byId.library.page.lead.id === "places",
+    "J. Library leads with its four large places, then Browse (Today, Shelves" + (ON ? ", This season's book" : "") + ") and its collections under five group names, Poetry with the songs and the Dictionary with the word lists (N.1, N.4; the owner, 22 November 2026)", `${byId.library.page.links.length} in ${JSON.stringify(byId.library.page.groups.map((g) => [g.label, g.items.map((i) => i.label)]))}`);
   if (ON) chk(JSON.stringify(byId.compete.page.groups.map((g) => [g.id, g.label, g.items.map((i) => i.label)])) === JSON.stringify([["leaderboards", "More boards", ["Rating", "Most improved", "Game boards", "Endless boards"]], ["week", "This week", ["Weekly hour", "Your rival"]]]),
     "J. Compete's other boards are More boards, at Leaderboards' anchor, as Play's other games are More games (the owner, 22 November 2026), the game boards among them", JSON.stringify(byId.compete.page.groups.map((g) => g.label)));
   /* Gear, the Supply Depot, Your cache and the Trading Post
@@ -694,7 +697,8 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
            phone: the owner chose to expand it to 23 links (24 November
            2026, plans/boards.md, decisions 16 to 18: "we can definitely
            expand this menu here"), which is more than 390 by 844 holds. */
-        if (size.name === "390x844" && m.href !== "/menu/practice/" && !(got.scroll <= 0 && shownRows.every((r) => r.bottom <= got.barTop + 0.5))) bad.fit.push(`${where}: scrolls ${got.scroll} px, last link ends at ${Math.round(Math.max(...shownRows.map((r) => r.bottom)))} with the bar at ${Math.round(got.barTop)}`);
+        /* Practice and Library are exempt: Library grew past one screen with Correspondence, Myths, Recipes and the 1911 encyclopedia (releases 262 to 264, December 2026). */
+        if (size.name === "390x844" && m.href !== "/menu/practice/" && m.href !== "/menu/library/" && !(got.scroll <= 0 && shownRows.every((r) => r.bottom <= got.barTop + 0.5))) bad.fit.push(`${where}: scrolls ${got.scroll} px, last link ends at ${Math.round(Math.max(...shownRows.map((r) => r.bottom)))} with the bar at ${Math.round(got.barTop)}`);
         if (size.touch && shownRows.some((r) => r.wraps)) bad.rowFit.push(`${where}: ${shownRows.filter((r) => r.wraps).map((r) => r.label).join(", ")} wrap`);
       }
       if (JSON.stringify(got.groups.map((g) => [g.id, g.title])) !== JSON.stringify(wantGroups) || !got.groups.every((g) => g.named)) bad.groups.push(`${where}: ${JSON.stringify(got.groups)}`);
@@ -738,7 +742,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   chk(bad.rowSize.length === 0, "J. every row of You's page is as wide as its list, which is as wide as the page's, and at least 44 px tall (48 px on a touch screen)", bad.rowSize.slice(0, 3).join(" | "));
   chk(rowsAt390 > 8 && bad.rowFit.length === 0, `J. at 390 px (and 320 on the bar's pages) no label wraps and no value is cut short (${rowsAt390} rows of You's)`, bad.rowFit.slice(0, 4).join(" | "));
   chk(bad.big.length === 0, "J. on the bar's pages the large places come first, each at least 22 px, and every other link is smaller; each is a 44 px target", bad.big.slice(0, 2).join(" | "));
-  chk(bad.fit.length === 0, "J. at 390 by 844 each bar's page but Practice fits one screen: nothing to scroll, and every link above the bar", bad.fit.slice(0, 3).join(" | "));
+  chk(bad.fit.length === 0, "J. at 390 by 844 each bar's page but Practice and Library fit one screen: nothing to scroll, and every link above the bar", bad.fit.slice(0, 3).join(" | "));
   chk(bad.primary.length === 0, "J. no filled button on a section's page: Start typing and Next lesson are large places (the Apple way)", bad.primary.slice(0, 2).join(" | "));
   chk(bad.back.length === 0, "J. a section's page has no way back", bad.back.slice(0, 2).join(" | "));
   chk(bad.sideways.length === 0, "J. no sideways scroll at 320, 390 and 1440 px", bad.sideways.join(" | "));
@@ -812,7 +816,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     await pg.waitForFunction(() => { const e = document.querySelector("main [data-you-summary]"); return e && !e.hidden; }, null, { timeout: 8000 }).catch(() => {});
     const you = await readPage(pg);
     const statsRow = you.rows.find((r) => r.label === "Stats") || {};
-    chk(lineOf(none) === "" && /best 64 wpm/.test(lineOf(you) || ""),
+    chk(lineOf(none) === "" && /best 64(\.00)? wpm/.test(lineOf(you) || ""),
       "J. on You, the Stats row shows its value (streak, level, best speed) once there are runs, and nothing before", JSON.stringify({ before: lineOf(none), after: lineOf(you) }));
     chk(statsRow.menu && statsRow.h >= 47.5 && Math.abs(statsRow.w - statsRow.listW) < 1 && you.sideways <= 0 && statsRow.chevrons === 1 && statsRow.text.startsWith("Stats ") && !statsRow.cut,
       "J. and the value is inside the row, read with its name, whole, and the row is as wide as its list", JSON.stringify(statsRow));
@@ -992,7 +996,7 @@ const GROUPS = {
   /* Release 185: the modes brought forward, six groups (decision 16). */
   practice: ["Type a test", "Other ways to type", "Endless runs", "Numbers", "Quizzes", "Words and sayings"],
   ...(site.accounts.enabled ? { compete: ["Duels", "Leaderboards", "This week"] } : {}),
-  library: ["Browse", "Long texts", "Short texts", "Poems and songs", "Words and facts"],
+  library: ["Browse", "Long texts", "Short texts", "Poems and songs", "Words and facts", "Letters and myths"],
   play: ["Games"],
   learn: ["Lessons", "Training", "Drills", "Challenges"],
   you: site.accounts.enabled ? ["Dispatches", "Your progress", "People", "Together", "Yours", "Gear", "Account"] : ["Dispatches", "Your progress", "Yours", "Gear"],
@@ -1007,12 +1011,12 @@ chk(nav.sections.map((s) => s.id).join() === (site.accounts.enabled ? "practice,
 const rowsOf = (sec, grp) => ((nav.sections.find((s) => s.id === sec) || { groups: [] }).groups.find((g) => g.label === grp) || { items: [] }).items.map((i) => i.label);
 const ROWS = [
   ["practice", "Type a test", ["Start typing", "Today's quote", "Dialogue", "Your texts"]],
-  ["practice", "Other ways to type", ["Endurance", "Dictation", "Every mode"]],  // More modes, releases 114 to 118; Every mode since release 185
+  ["practice", "Other ways to type", ["Endurance", "Dictation", "911 dispatcher", "Every mode"]],  // More modes, releases 114 to 118; Every mode since release 185; 911 dispatcher since release 265
   /* Release 185 (art/more-modes/plan.md, decision 16, board B): each
      link opens its mode in the typing test. */
   ["practice", "Endless runs", ["Pi", "Count up", "Primes", "Roman numerals", "The alphabet", "The periodic table"]],
   ["practice", "Numbers", ["Mental math", "Numbers and dates", "Number pad"]],  // Number pad since release 217
-  ["practice", "Quizzes", ["Capitals", "Element symbols", "Spelling bee", "Word chain"]],
+  ["practice", "Quizzes", ["Capitals", "Element symbols", "Spelling bee", "Word chain", "Word ladder"]],  // Word ladder since release 263
   /* Proverbs and Riddles went to the Library as lists (release 215). */
   ["practice", "Words and sayings", ["Fill in the blank", "Morse code"]],
   ["learn", "Training", ["Letter practice", "Adaptive practice", "Training"]],

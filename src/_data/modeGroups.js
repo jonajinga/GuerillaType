@@ -16,6 +16,7 @@
 import endless from "./endless.js";
 import puzzleModes from "./puzzleModes.js";
 import { roman } from "../assets/js/sequences/sequences.js";
+import eb1911 from "./eb1911.js";
 
 const num = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");
 const href = (id) => `/practice/?mode=${id}`;
@@ -31,6 +32,11 @@ export default [
       row("riddle", "Riddles", "Read a riddle and type its answer.", "circle-help", { count: c.riddle, unit: "riddles" }),
       row("blank", "Fill in the blank", "A quote with one word missing.", "text-cursor-input", { count: c.blank, unit: "sentences" }),
       row("morse", "Morse code", "Read or hear the code, and type the letters.", "radio"),
+      /* Release 262 (plans/modes.md, items 3 and 6). */
+      row("correspondence", "Correspondence", "A famous letter, whole, as it was printed.", "feather", { count: c.correspondence, unit: "letters" }),
+      row("myth", "Myths", "A myth as Thomas Bulfinch told it.", "castle", { count: c.myth, unit: "myths" }),
+      /* The 1911 encyclopedia (release 264): an article drawn at random. */
+      row("encyclopedia", "Encyclopedia", "The opening paragraph of an article of 1911.", "book-open-text", { count: eb1911.total, unit: "articles" }),
     ],
   },
   {
@@ -40,6 +46,7 @@ export default [
       row("numbers", "Numbers and dates", "See figures, and type them in words.", "hash"),
       row("math", "Mental math", "Type the answer, and the next problem follows.", "calculator"),
       row("numpad", "Number pad", "Figures and Enter, in keystrokes per hour.", "grid-3x3"),
+      row("recipe", "Recipes", "An old recipe, its fractions and measures.", "chef-hat", { count: c.recipe, unit: "recipes" }),
     ],
   },
   {
@@ -93,6 +100,7 @@ export default [
     rows: [
       row("spelling", "Spelling bee", "Hear a word, and type it.", "ear"),
       row("chain", "Word chain", "Each word starts with the last letter of the one before.", "link"),
+      row("ladder", "Word ladder", "One word to another, a letter at a time.", "git-commit-vertical", { count: c.ladder, unit: "ladders" }),
     ],
   },
 ];

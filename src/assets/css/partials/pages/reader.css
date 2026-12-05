@@ -411,3 +411,9 @@ html[data-zen][data-read-mode] .test-bar{display:none !important}
 .reader__answer{margin-top:var(--space-5)}
 .reader__answer-text{margin:0;color:var(--text);font-style:italic}
 .reader__answer-text:focus{outline:none}
+/* An article of the 1911 encyclopedia (release 264; read-boot.js,
+   openEb): before its text, its printing, its length and its progress,
+   and the two ways to type it. */
+.reader__eb{margin:0 auto 1.2em;font-family:var(--font-sans);font-size:max(.8em, var(--fs-200));line-height:1.5;color:var(--text-muted, inherit)}
+.reader__eb p{margin:0 0 .4em;max-width:none}
+.reader__eb-actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:.8em}

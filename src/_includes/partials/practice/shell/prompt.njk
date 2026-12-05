@@ -18,13 +18,14 @@
     {#- A quiz and Word chain (release 183; pages/quiz-mode.js): the live
         numbers, then the prompt above the area in its forms (a question
         with its label and the last answer under it; Say it again for
-        Spelling bee; the letter with the chain so far for Word chain),
+        Spelling bee; the letter with the chain so far for Word chain;
+        the word the ladder is on, with the ladder so far, for Word ladder),
         then the area, where the answers given stay as typed words and
         the one being typed is judged when Space is pressed. The prompt
         is shown to the eye and said in words to a screen reader, once
         each, politely (#tt-quiz-said), and the box is described by it.
         html[data-quiz] is set from the address before the first paint. -#}
-    <script>(function(){var m=new URLSearchParams(location.search).get("mode");if(/^(capitals|elements|spelling|chain)$/.test(m||""))document.documentElement.setAttribute("data-quiz",m)})()</script>
+    <script>(function(){var m=new URLSearchParams(location.search).get("mode");if(/^(capitals|elements|spelling|chain|ladder)$/.test(m||""))document.documentElement.setAttribute("data-quiz",m)})()</script>
     <div class="tt-quiz" id="tt-quiz" hidden>
       <p class="tt-endless__live tt-quiz__live" id="tt-quiz-live" aria-hidden="true"><span class="tt-endless__num" id="tt-quiz-n1">0</span> <span class="tt-endless__unit" id="tt-quiz-u1">right</span><span class="tt-endless__num tt-quiz__n2" id="tt-quiz-n2">0</span> <span class="tt-endless__unit" id="tt-quiz-u2">missed</span><span class="tt-endless__num tt-endless__time" id="tt-quiz-time">0:00</span></p>
       <div class="tt-quiz__ask" id="tt-quiz-ask" aria-hidden="true">

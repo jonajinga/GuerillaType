@@ -35,6 +35,7 @@ const HOW = {
   race: "The server works out each speed again from the times of the keys, and takes only a win over the ghost.",
   bounds: "The server checks that each score is one its keys could earn, typed at a person's speed, in the time the mode allows. It cannot play the round again, since where the words fell is not kept.",
   chain: "The server draws each chain's first letter again from its ticket and types its keys again into words, each checked against the same dictionary, so every count here is its own.",
+  ladder: "The server draws the day's ladder again and types each ladder's keys again into steps, each checked against the same words, so every count here is its own. Of two ladders as short, the quicker is higher.",
 };
 const WINDOW_NAMES = { week: "This week", day: "Today", all: "All time" };
 
@@ -43,7 +44,7 @@ const find = (id) => {
   return null;
 };
 const modeName = (b) => (b.ghost ? ruleText(b.ghost, UNIT) : b.label);
-/* "Ciphers, Sprint"; a game's one board (Word chain) by the game alone. */
+/* "Ciphers, Sprint"; a game's one board (Word chain, Word ladder) by the game alone. */
 const boardName = (f) => (f.b.only ? f.g.title : `${f.g.title}, ${modeName(f.b)}`);
 
 let board = (() => { const b = new URLSearchParams(location.search).get("board"); return gameBoard(b) && find(b) ? b : (games[0] && games[0].boards[0].board) || "ciphers-classic"; })();

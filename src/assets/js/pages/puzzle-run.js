@@ -28,7 +28,8 @@
            in columns, and Enter ends each. Its card gives keystrokes per
            hour beside the speed, and its best is the most KPH. */
 
-import { KINDS, kindOf, isPuzzleMode, bestKey, pickOne, PUZZLE_ID, proverbRound, riddleRound } from "../puzzles/kinds.js";
+import { KINDS, kindOf, isPuzzleMode, bestKey, pickOne, PUZZLE_ID, proverbRound, riddleRound, pdRound, recipeRound, recipeChapter } from "../puzzles/kinds.js";
+import { PD_TEXTS, textShard } from "../puzzles/pd-texts.js";
 import { getActive, updateActive } from "../profiles.js";
 import { numbersRound, NUMBER_CHOICES, seeded } from "../puzzles/numbers.js";
 import { blankSaid } from "../puzzles/blank.js";
@@ -49,9 +50,26 @@ function load(url) {
   return files.get(url);
 }
 
+/* A letter or a myth (release 262; puzzles/pd-texts.js): the one the
+   address names, else one of every id at random, never the one just
+   typed; its record from the one file that holds it. */
+async function pdText(kind, pinned, last) {
+  const set = PD_TEXTS[kind];
+  const meta = await load(`/data/${set.dir}/meta.json`);
+  const ids = (meta && meta.ids) || [];
+  const id = pinned && ids.includes(pinned) ? pinned : (pickOne(ids.map((x) => ({ id: x })), last) || {}).id;
+  if (!id) return null;
+  const file = await load(`/data/${set.dir}/${textShard(kind, id)}.json`);
+  const r = file && Object.prototype.hasOwnProperty.call(file, id) ? file[id] : null;
+  const source = kind === "myth" ? meta.source : ((meta && meta.sources) || []).find((x) => r && x.id === r.source);
+  return pdRound(kind, id, r, source);
+}
+
 /* Each mode's round: { id, text, reveal: [lines], source, items?,
    choice? }. `pinned` is the id the address names, or "". */
 const ROUNDS = {
+  correspondence: ({ pinned, last }) => pdText("correspondence", pinned, last),
+  myth: ({ pinned, last }) => pdText("myth", pinned, last),
   async proverb({ pinned, last }) {
     const all = await load(KINDS.proverb.data);
     const list = (all && all.proverbs) || [];
@@ -64,6 +82,25 @@ const ROUNDS = {
     const item = (pinned && list.find((x) => x.id === pinned)) || pickOne(list, last);
     const src = item && ((all && all.sources) || []).find((x) => x.id === item.source);
     return riddleRound(item, src || null);
+  },
+  /* A recipe (release 263): the one ?pz= names, from its chapter's file;
+     else one at random from the chapter ?chapter= names, or from the
+     whole book, each chapter drawn as often as it has recipes. */
+  async recipe({ pinned, last, params }) {
+    const index = await load(KINDS.recipe.data);
+    const chapters = (index && index.chapters) || [];
+    if (!chapters.length) return null;
+    const want = Number(params.get("chapter"));
+    let ch = chapters.find((c) => c.n === recipeChapter(pinned)) || chapters.find((c) => c.n === want);
+    if (!ch) {
+      let k = Math.random() * chapters.reduce((n, c) => n + c.count, 0);
+      ch = chapters.find((c) => (k -= c.count) < 0) || chapters[chapters.length - 1];
+    }
+    const file = await load(`${KINDS.recipe.dir}${ch.n}.json`);
+    const list = (file && file.recipes) || [];
+    const item = (pinned && list.find((x) => x.id === pinned)) || pickOne(list, last);
+    const src = index.source || null;
+    return recipeRound(item, ch, src ? { title: src.title, by: src.by, printed: src.printed, url: src.url, host: src.host, rights: src.rights } : null);
   },
   /* Five numbers, years or dates, drawn from a seed: ?pz=<seed> draws
      the same five again. */
@@ -563,10 +600,11 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
         const p = getActive() || {};
         prevBest = (p.puzzleBests || {})[key] || null;
       }
-      /* A proverb or a riddle typed to its end at 80% accuracy or better
-         is marked typed on its list (release 215; /proverbs/, /riddles/),
-         as a poem or an idiom is (profile.corpusProgress). */
-      if (done && !result.suspect && Number(result.accuracy) >= 80 && (kind.id === "proverb" || kind.id === "riddle") && round.id) {
+      /* A proverb, a riddle or a recipe typed to its end at 80% accuracy
+         or better is marked typed on its list (release 215; /proverbs/,
+         /riddles/; /recipes/ since release 263), as a poem or an idiom is
+         (profile.corpusProgress). */
+      if (done && !result.suspect && Number(result.accuracy) >= 80 && (kind.id === "proverb" || kind.id === "riddle" || kind.id === "recipe") && round.id) {
         updateActive((p) => {
           p.corpusProgress = p.corpusProgress || {};
           const bucket = p.corpusProgress[kind.id] = p.corpusProgress[kind.id] || {};

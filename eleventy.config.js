@@ -361,9 +361,12 @@ const PAGE_CSS_RULES = [
   [/^\/(practice\/)?$/, "practice"],
   [/^\/practice\/(game|race|boss|storm|star-shooter|typing-golf|skyline-guard|ciphers)\/$/, "game"],
   [/^\/games\/$/, "games"],
-  [/^\/(library|quotes|poetry|idioms|parables|proverbs|riddles|stories|speeches|plays|songs|rhymes|tongue-twisters|self-talk|facts|authors|first-lines|last-lines)\/$/, "corpus"],
+  [/^\/(library|quotes|poetry|idioms|parables|proverbs|riddles|correspondence|myths|stories|speeches|plays|songs|rhymes|tongue-twisters|self-talk|facts|authors|first-lines|last-lines)\/$/, "corpus"],
   // The dictionary, A to Z (release 214), before the books' own pages.
   [/^\/library\/dictionary\/$/, "dictionary"],
+  /* The 1911 encyclopedia, A to Z (release 264), on the dictionary's
+     pattern and its stylesheet. */
+  [/^\/library\/encyclopedia\/$/, "dictionary"],
   // The library's further pages of books (src/library.njk), a hundred to a page,
   // and the quotes' (src/quotes.njk), two hundred to a page.
   [/^\/(library|quotes)\/page\/\d+\/$/, "corpus"],
@@ -423,7 +426,7 @@ const PAGE_CSS_RULES = [
   [/^\/(404\.html|s\/|sw-reset\/)$/, "notfound"],
   [/^\/menu\//, "section"],
   // Endless runs (plans/boards.md, "Endless runs"): grouped lists and one line of text.
-  [/^\/(endurance|long-run|dictation|endless)\/$/, "tools"],
+  [/^\/(endurance|long-run|dictation|dispatcher|endless)\/$/, "tools"],
   // The quiz modes (release quizzes): a setup list, then a prompt and a box.
   [/^\/modes\/(capitals|elements|spelling-bee|word-chain)\/$/, "tools"],
   // Today's picks (src/today.njk): a short grouped list, as a section page is.

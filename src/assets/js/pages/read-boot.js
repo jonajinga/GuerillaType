@@ -60,7 +60,7 @@ const mount = (h, opts) => mountReader(h, { zen: q.get("zen") === "1", ...opts }
 /* The address follows the reader's place and view. */
 function follow({ ch, para, view }) {
   const u = new URL(location.href);
-  if (u.searchParams.has("book") || u.searchParams.has("wiki") || u.searchParams.has("song") || u.searchParams.has("rhyme") || u.searchParams.has("twister")) u.searchParams.set("ch", String(ch || 0));
+  if (u.searchParams.has("book") || u.searchParams.has("wiki") || u.searchParams.has("song") || u.searchParams.has("eb") || u.searchParams.has("rhyme") || u.searchParams.has("twister")) u.searchParams.set("ch", String(ch || 0));
   u.searchParams.set("p", String(para || 0));
   if (view === "paragraph") u.searchParams.set("view", "paragraph"); else u.searchParams.delete("view");
   try { history.replaceState(history.state, "", u.pathname + u.search); } catch {}
@@ -542,6 +542,99 @@ async function openSong(id) {
   soundButton();
 }
 
+/* ── An article of the 1911 encyclopedia (release 264; notes/eb1911.md) ──
+   Opened as a song is: no page of its own, its words from the
+   encyclopedia's files (eb1911/data.js), read as a book whose chapters
+   are its sections. This is the article's page: before the text, what
+   it is and where it was printed (the encyclopedia credited, as the
+   owner asked, with the reminder that it is a reference of 1911), how
+   long it takes to type, at the person's own speed or at 40 wpm, how
+   much of it is typed, and the two ways to type it: the opening
+   paragraph as one test, or the whole article, section by section, from
+   where typing stopped. */
+async function openEb(id) {
+  const backA = document.getElementById("reader-back");
+  if (backA) backA.href = `/library/encyclopedia/#${id}`;
+  if (backLabel) backLabel.textContent = "Back to the encyclopedia";
+  say("Loading the article.");
+  const m = await import("../eb1911/data.js");
+  let a;
+  try { a = await m.loadArticle(id); } catch {
+    say(`This article did not load. Check your connection and reload the page, or choose another from the <a href="/library/encyclopedia/">1911 encyclopedia</a>.`);
+    return;
+  }
+  if (!a) {
+    say(`There is no article at this address. Choose one from the <a href="/library/encyclopedia/">1911 encyclopedia</a>.`);
+    return;
+  }
+  document.title = `${a.title} (reader) | ${SITE}`;
+  const slug = `eb:${id}`;
+  const chapters = a.chapters;
+  const sig = bookStructureSig(chapters);
+  const ch = whole(q.get("ch"));
+  const para = whole(q.get("p"));
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const { speedNow } = await import("../util/time-fill.js");
+  const sp = speedNow();
+  /* What is typed of it: the typed marks of its paragraphs, by their
+     characters, so the time left is the time of what is left. */
+  const lens = chapters.map((c) => c.paragraphs.map((p) => p.text.length));
+  const share = typedShare(null, slug, lens.map((l) => l.length), sig);
+  const bp = ((getActive() || {}).bookProgress || {})[slug];
+  let doneChars = 0;
+  if (bp && bp.typed && (!bp.sig || bp.sig === sig)) {
+    for (const k of Object.keys(bp.typed)) {
+      const mm = /^(\d+):p(\d+)$/.exec(k);
+      if (mm && lens[Number(mm[1])] && lens[Number(mm[1])][Number(mm[2])] != null) doneChars += lens[Number(mm[1])][Number(mm[2])];
+    }
+  }
+  const place = bookPlace(null, slug, sig);
+  const lead = document.createElement("div");
+  lead.className = "reader__eb";
+  const where = [a.volume ? `volume ${a.volume}` : "", a.page ? `page ${a.page}` : ""].filter(Boolean).join(", ");
+  const sections = chapters.length > 1 ? `${chapters.length} sections` : "one section";
+  const leftChars = Math.max(0, a.chars - doneChars);
+  const progress = share.done === 0 ? "Not typed yet."
+    : share.done >= share.total ? "Typed to its end."
+    : `${share.pct}% typed: ${m.ebLength(leftChars, sp.wpm)} left at ${sp.speed}.`;
+  lead.innerHTML = `<p class="reader__eb-credit">From <cite class="work">Encyclopædia Britannica</cite>, eleventh edition (1911)${where ? `, ${where}` : ""}, as printed. A reference work of 1911: later knowledge has overtaken it in places.</p>`
+    + `<p class="reader__eb-length" data-eb-length data-chars="${a.chars}">${a.chars.toLocaleString("en-US")} characters in ${sections}: ${m.ebLength(a.chars, sp.wpm)} to type at ${sp.speed}${sp.own ? ", your recent speed" : ""}.</p>`
+    + `<p class="reader__eb-progress" data-eb-progress data-done="${share.done}" data-total="${share.total}">${esc(progress)}</p>`
+    + `<p class="reader__eb-actions"><a class="btn btn--small" href="${esc(m.ebOpeningUrl(id))}" data-eb-opening>Type the opening paragraph</a> <a class="btn btn--small" href="${esc(m.ebPracticeUrl(id))}" data-eb-whole>${place ? "Go on typing the article" : "Type the whole article"}</a></p>`;
+  const foot = document.createElement("p");
+  foot.className = "reader__source";
+  foot.innerHTML = `From the transcription on <a href="${esc(m.ebSourceUrl(a))}" rel="noopener">Wikisource</a>, in the public domain.`;
+  mount(host, {
+    kind: "eb",
+    id,
+    heading: 1,
+    lead,
+    foot,
+    book: {
+      slug,
+      title: a.title,
+      author: m.ebByline(a),
+      unit: "section",
+      single: chapters.length === 1,
+      chapters: chapters.map((c) => ({ title: chapters.length > 1 ? c.title : "", n: c.paragraphs.length })),
+      sig,
+      load: async (n) => (chapters[n] ? chapters[n].paragraphs.map((p) => p.text) : []),
+    },
+    findHighlight: HL,
+    open: ch != null || para != null ? { ch: Math.min(ch || 0, chapters.length - 1), para } : null,
+    view: VIEW,
+    typing: true,
+    hrefFor: (spec) => practiceHref("book", slug, spec.at, { ch: spec.ch, page: spec.page }),
+    onChapter: (n) => {
+      const u = new URL(location.href);
+      u.searchParams.set("ch", String(n));
+      try { history.replaceState(history.state, "", u.pathname + u.search); } catch {}
+    },
+    onPlace: follow,
+  });
+  soundButton();
+}
+
 /* ── A self-talk line or a fact (shorts/data.js) ──
    Opened as a song is, by its address, and read as a book of one
    paragraph. A fact's source is linked under it (the owner's decision:
@@ -706,10 +799,12 @@ const slug = q.get("book");
 const want = Object.keys(KIND_INFO).map((k) => [k, q.get(k)]).find(([, v]) => v);
 const wiki = WIKI.exec(q.get("wiki") || "");
 const song = q.get("song");
+const eb = q.get("eb");
 const rhyme = ["rhyme", "twister"].map((k) => [k, q.get(k)]).find(([, v]) => v && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length <= 80);
 const short = ["selftalk", "fact"].map((k) => [k, q.get(k)]).find(([, v]) => v && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length <= 80);
 if (wiki) openWiki(wiki[1], Number(wiki[2]));
 else if (song && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(song) && song.length <= 80) openSong(song);
+else if (eb && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(eb) && eb.length <= 80) openEb(eb);
 else if (rhyme) openRhyme(rhyme[0], rhyme[1]);
 else if (short) openShort(short[0], short[1]);
 else if (slug && SLUG.test(slug)) openBook(slug);

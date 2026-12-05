@@ -36,7 +36,7 @@ import { buildFragment, prefsMask } from "./codec.js";
    the file, not a copy of it: a mode id added in one place cannot go
    missing in the other. */
 import { MODES, LANGS, LAYOUTS } from "../og/labels.js";
-import { isCustomBookSlug, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKindOf } from "../engine/book-structure.js";
+import { isCustomBookSlug, isWikiBookSlug, isSongBookSlug, isEbBookSlug, rhymeKindOf, shortKindOf } from "../engine/book-structure.js";
 /* Which runs may have a short link: one rule, shared with the Pages
    Function that keeps them (functions/s/index.js). */
 import { splitRunLink } from "../og/short-run.js";
@@ -143,6 +143,15 @@ export function srcFor(ctx) {
     return `sg:${id}:${ch}:${state.bookPage}`;
   }
 
+  /* An article of the 1911 encyclopedia, the same way ("eb"; release
+     264). */
+  if (isEbBookSlug(state.bookSlug)) {
+    const id = String(state.bookSlug).slice(3);
+    if (state.bookPage == null || state._resumeFrom || !okId(id)) return null;
+    const ch = state.bookCh != null ? state.bookCh : 0;
+    return `eb:${id}:${ch}:${state.bookPage}`;
+  }
+
   /* A self-talk line or a fact: its id, never its words (lib/og/
      resolve.js, "st" and "ft"). A run that did not start at its start
      keeps its words in the fragment instead. */
@@ -191,6 +200,7 @@ export function modeFor(ctx) {
   if (isCustomBookSlug(state.bookSlug)) return "custom";
   if (isWikiBookSlug(state.bookSlug)) return "wikipedia";
   if (isSongBookSlug(state.bookSlug)) return "song";
+  if (isEbBookSlug(state.bookSlug)) return "encyclopedia";
   if (shortKindOf(state.bookSlug)) return shortKindOf(state.bookSlug);
   if (rhymeKindOf(state.bookSlug)) return rhymeKindOf(state.bookSlug);
   const cm = state._customMeta || {};
@@ -295,6 +305,7 @@ export function shareText(ctx) {
     : state.lessonId != null ? `lesson ${state.lessonId}`
     : isWikiBookSlug(state.bookSlug) ? "Wikipedia article"
     : isSongBookSlug(state.bookSlug) ? "song"
+    : isEbBookSlug(state.bookSlug) ? "encyclopedia article"
     : shortKindOf(state.bookSlug) === "selftalk" ? "self-talk line"
     : shortKindOf(state.bookSlug) === "fact" ? "fact"
     : rhymeKindOf(state.bookSlug) === "rhyme" ? "rhyme"

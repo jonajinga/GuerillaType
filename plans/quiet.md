@@ -201,6 +201,8 @@ Phases 0 to 4, 6 and the building part of 7 went to main together on 14 November
 
 **The owner's decision on the ceilings (14 November).** The redesign exceeds some ceilings by design, and the owner chose to raise them to what the pages measure: the phone header's Search and Menu buttons add one control to nearly every phone page's first screen (decision 5); the section pages and the setup pages (Dictation, Endurance, Games, Your texts) open on their controls; Settings is ten groups, reached through You on a computer, so it is two levels down there; the results card's Details sits in its More; and the guide is taller, because the help from Settings, Compete, Stats and the setup pages moved into it. With accounts off, 65 ceilings were raised and 90 lowered in the same run; with accounts on, 48 raised and 112 lowered. Each one raised is listed in `notes/calm-raised-2026-11-14.md`.
 
+**The owner's decision on the ceilings (December 5, 2026).** Releases 262 to 265 add Correspondence, Myths, Recipes, the 1911 encyclopedia, Word ladder and the 911 dispatcher. Their links lengthen the Practice and Library menus and the Library page, their help lengthens the guide, and the encyclopedia's credit lengthens the license page. The owner chose to raise those five pages' ceilings to what they measure, in both builds; the Library menu may now scroll at 390 as Practice does.
+
 **Choices made without asking**, while the owner slept:
 - Small buttons keep their look, with the area that answers a press widened to 44 px.
 - Test rules has a default level, Standard, so Reset returns to it.

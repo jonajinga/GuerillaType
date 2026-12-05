@@ -10,7 +10,9 @@ import { checkRound } from "../../../../src/assets/js/games/game-check.js";
 import { cipherPool, golfShortPool } from "../../../../src/assets/js/games/pools.js";
 import PROVERBS from "../../../../src/data/proverbs.json";
 import CHAIN_WORDS from "../../../../src/data/quiz/chain-words.json";
+import LADDERS from "../../../../src/data/quiz/ladders.json";
 import { wordSet } from "../../../../src/assets/js/puzzles/chain.js";
+import { laddersOf } from "../../../../src/assets/js/puzzles/ladder.js";
 import type { Env } from "../env.js";
 
 /* The game boards (plans/boards.md, "Game boards"): one leaderboard for
@@ -28,6 +30,10 @@ import type { Env } from "../env.js";
    first letter from the seed, and its keys are typed again into words
    and judged against the dictionary's words the page uses (src/data/
    quiz/chain-words.json): the board shows this Worker's count.
+   Word ladder's daily ladder (release 263) is drawn from the ticket's
+   day out of the same ladders the page reads (src/data/quiz/
+   ladders.json), and its keys typed again into steps against the same
+   words: the board shows this Worker's steps over the shortest.
    The action games' rounds turn on where things fall and when, which a
    replay of keys cannot rebuild; for them the score must be one their
    right keys could earn, typed at a person's speed and timing, in the
@@ -58,6 +64,7 @@ const POOLS = {
   ciphers: cipherPool(PROVERBS),
   golfShort: golfShortPool(PROVERBS),
   get chainWords() { return (chainWords ??= wordSet(CHAIN_WORDS)); },
+  ladders: laddersOf(LADDERS),
 };
 
 const CREATE = [
@@ -128,14 +135,18 @@ export async function issueGameTicket(env: Env, userId: string, board: string, n
   if (!spec) throw new HttpError(400, "bad_board", "No such game board.");
   await ensureGameTables(env);
   const day = utcDay(nowMs);
-  /* Ciphers' Daily: one round a day for each account, since the
-     dispatch is everyone's and its answer is the same all day. */
+  /* Ciphers' Daily and Word ladder's: one round a day for each account,
+     since the puzzle is everyone's and its answer is the same all day.
+     Ciphers' day is kept as the day; another board's as the day and the
+     board ("2026-12-01/ladder"), so one daily never spends another's, and
+     the table needs no new column. */
   if (spec.daily) {
+    const key = board === "ciphers-daily" ? day : `${day}/${board}`;
     const r = await env.DB.prepare(
       `INSERT INTO game_daily (user_id, day, at) SELECT ?1, ?2, ?3 WHERE EXISTS (SELECT 1 FROM users WHERE id = ?1)
        ON CONFLICT (user_id, day) DO NOTHING`,
-    ).bind(userId, day, new Date(nowMs).toISOString()).run();
-    if (!r.meta.changes) throw new HttpError(409, "played_today", "You have had today's dispatch on this account. It counts once a day.");
+    ).bind(userId, key, new Date(nowMs).toISOString()).run();
+    if (!r.meta.changes) throw new HttpError(409, "played_today", board === "ciphers-daily" ? "You have had today's dispatch on this account. It counts once a day." : "You have had today's ladder on this account. It counts once a day.");
   }
   const payload: GameTicket = { v: 1, n: randomToken(16), u: userId, b: board, s: crypto.getRandomValues(new Uint32Array(1))[0]!, i: nowMs, d: day };
   const enc = b64urlText(JSON.stringify(payload));

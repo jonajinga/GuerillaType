@@ -283,6 +283,9 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
   /* The quiz modes and Word chain (release quizzes): every page is in
      both builds, and Word chain's board only in the one with accounts. */
   "quizzes",
+  /* Word ladder and Recipes (release 263): the mode in both builds, the
+     ladder's board only with accounts. */
+  "ladders", "recipes",
   /* Endless runs (plans/boards.md, "Endless runs"): the page in both
      builds, its boards only with accounts. */
   "sequences",
@@ -327,7 +330,11 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
   "stats-additions",
   /* Drills from your own mistakes (release 260): Stats' two offers and
      the results card's, in both builds. */
-  "confusions"];
+  "confusions",
+  /* The 1911 encyclopedia (release 264): its page, the reader and the
+     typing of it are built in both, and the menu that leads to it
+     differs by build. */
+  "encyclopedia"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {
