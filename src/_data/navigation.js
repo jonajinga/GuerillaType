@@ -433,19 +433,6 @@ const sections = [
           { label: "Riddles", href: "/riddles/", keywords: "riddles riddle answer puzzle conundrums" },
         ],
       },
-      /* Correspondence and Myths (release 262; plans/modes.md, items 3
-         and 6), lists of their own: Long texts and Short texts hold six
-         each, the most a group may, so they are a group of their own,
-         on the Library's page and not in its panel. */
-      {
-        id: "letters-myths",
-        label: "Letters and myths",
-        line: "Famous letters, and myths as Bulfinch told them",
-        items: [
-          { label: "Correspondence", href: "/correspondence/", keywords: "correspondence letters famous letters lincoln bixby abigail adams remember the ladies keats fanny brawne jane austen darwin franklin jefferson napoleon josephine mark twain charles lamb" },
-          { label: "Myths", href: "/myths/", keywords: "myths mythology bulfinch greek roman norse arthurian king arthur gods heroes legends age of fable chivalry" },
-        ],
-      },
       {
         id: "words",
         label: "Words and facts",
@@ -464,6 +451,19 @@ const sections = [
              item 5): a list as the proverbs are, and Recipes mode stays on
              the mode bar and on Every mode. */
           { label: "Recipes", href: "/recipes/", keywords: "recipes cookbook cooking baking fannie farmer boston cooking-school fractions measures cups teaspoons" },
+        ],
+      },
+      /* Correspondence and Myths (release 262; plans/modes.md, items 3
+         and 6), lists of their own: Long texts and Short texts hold six
+         each, the most a group may, so they are a group of their own,
+         on the Library's page and not in its panel. */
+      {
+        id: "letters-myths",
+        label: "Letters and myths",
+        line: "Famous letters, and myths as Bulfinch told them",
+        items: [
+          { label: "Correspondence", href: "/correspondence/", keywords: "correspondence letters famous letters lincoln bixby abigail adams remember the ladies keats fanny brawne jane austen darwin franklin jefferson napoleon josephine mark twain charles lamb" },
+          { label: "Myths", href: "/myths/", keywords: "myths mythology bulfinch greek roman norse arthurian king arthur gods heroes legends age of fable chivalry" },
         ],
       },
     ],
