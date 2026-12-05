@@ -23,7 +23,7 @@ import { K_MARK, SEAT_DZ, DESK_RAISE } from "../scene/inside.mjs";
 import { W, D, S as S0, ROOM_IDS, ROOM_INFO, ROOMS, roomAt, nearestRoom, FACE_R, DOORS, proj, unproj, rot, rotVec } from "./hq-lib.mjs";
 import { LAYOUT } from "./layout.mjs";
 import { doorLeaf, leafRects, doorway } from "./doors.mjs";
-import { lantern, LANTERN, switchPost, POST, JAR_SHELF, PEG_BOARD, SIDE_TABLE, SIDE_TOP, GLOBE, GLOBE_H, pedestal, FLAG_STAND, DISPLAY_CASE, clearGlass, CHALK, CHALKBOARD, BOWLS_SPEC } from "./stand-ins.mjs";
+import { lantern, LANTERN, switchPost, POST, JAR_SHELF, PEG_BOARD, SIDE_TABLE, SIDE_TOP, GLOBE, GLOBE_H, pedestal, FLAG_STAND, DISPLAY_CASE, clearGlass, CHALK, CHALKBOARD, WALL_CHALK, BOWLS_SPEC } from "./stand-ins.mjs";
 
 const E = 1e-6;
 const bbKey = (s) => s.bb.map((v) => Math.round(v * 100)).join(",");
@@ -202,6 +202,7 @@ export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
   seat.stool = stoolNode;
   // on the walls: a picture over the bookcase, a clock, curtains at the window
   add("picture", hang(PROPS.picture, MR, "N", 0.55, 1.75, { z: 1.75 }), { shadow: "wall" });
+  if (LAYOUT.chalkTry) { const T = LAYOUT.chalkTry; add("chalkwall", hang(WALL_CHALK, MR, T.side, T.a0, T.z ?? 1.45), { shadow: "wall" }); }
   add("clock", hang(WALL_THINGS.clock, MR, "N", 3.45, 1.7), { shadow: "wall" });
   add("curtains-main", hang(WINDOW_THINGS.curtains, MR, "E", 2.3, 0), { shadow: "wall" });
   add("curtains-main-n", hang(WINDOW_THINGS.curtains, MR, "N", 1.9, 0), { shadow: "wall" });

@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { buildHouse } from "./house.mjs";
+import { LAYOUT } from "./layout.mjs";
 import { makeRouter } from "./route.mjs";
 import { planView } from "./plan.mjs";
 import { ROOMS, DOORS, ROOM_IDS, VIEWS, S, BODY, proj, rot, rotVec } from "./hq-lib.mjs";
@@ -187,6 +188,47 @@ const perView = {};
     for (const r of hiddenDoorways(perView[v].h, v, S)) { if (r.frac > worst) worst = r.frac; if (r.frac > 0.03) bad.push(`view ${v}: ${r.id} covers ${(r.frac * 100).toFixed(0)} percent of the ${r.door} doorway`); }
   }
   ok(`no doorway is hidden (${tested} doorway views; the most covered is ${(worst * 100).toFixed(1)} percent)`, !bad.length, bad.slice(0, 8).join("; "));
+}
+
+/* 3d2. the dog's rest spots: on a floor cell of its own room, at least its radius from every wall (the walls worked out from the
+   shell's solids), outside every doorway (not within its radius of an opening), and not under a thing (the dog bed is the one thing
+   it lies on); the dog near a sleeping gorilla lies down (the page's task says so) */
+{
+  const bad = []; let n = 0;
+  for (const v of VIEWS) {
+    const h = perView[v].h, pl = planView(h, S), phys = physical(h);
+    for (const [id, t] of Object.entries(pl.tasks)) {
+      if (!t || !t.dog) continue; n++;
+      const [x, y] = t.dog, rm = ROOM_IDS.find((r) => x >= ROOMS[r].x0 && x <= ROOMS[r].x1 && y >= ROOMS[r].y0 && y <= ROOMS[r].y1), tag = `view ${v}: the dog's spot in ${id} (${x}, ${y})`;
+      if (!rm) { bad.push(`${tag} is not on a floor cell`); continue; }
+      for (const w of phys.walls) { const g = rectGap(x, y, w); if (g < BODY.dog - 1e-9) { bad.push(`${tag} is ${g.toFixed(2)} from a wall (less than ${BODY.dog})`); break; } }
+      for (const d of DOORS) { const g = rectGap(x, y, d); if (g < BODY.dog + 0.3) { bad.push(`${tag} is in or at the ${d.id} doorway (${g.toFixed(2)})`); break; } }
+      if (!t.dogLie) for (const o of phys.furniture) { const g = rectGap(x, y, o); if (g < BODY.dog - 1e-9) { bad.push(`${tag} is under ${o.id}`); break; } }
+    }
+    if (!pl.tasks.bunk.dogFloorLie) bad.push(`view ${v}: the dog does not lie down in the bunk room`);
+  }
+  ok(`the dog's rest spots are on the floor, clear of walls and doorways, not under a thing (${n} spots, 4 views)`, !bad.length, bad.slice(0, 4).join("; "));
+}
+
+/* 3d3. the chalkboard stays a floor board because no wall spot can show it in every view: every spot on the four walls of the main
+   room is tried (a board hung there, the doorway test run in each view); a wall that is cut to a low sill in a view has nothing to
+   hang it on, so the board is missing from that view. The test: the best wall spot is drawn in fewer than 4 views, and the floor
+   board is drawn in all 4 (it passes the doorway test in 3d). Many spots pass the doorway test where they are drawn. */
+{
+  let best = 0, bestAt = "", passing = 0, tried = 0, worstPass = 0;
+  for (const side of ["N", "E", "S", "W"]) {
+    const R = ROOMS.main, len = side === "N" || side === "S" ? R.x1 - R.x0 : R.y1 - R.y0;
+    for (let a0 = 0.1; a0 < len - 0.8; a0 += 0.4) {
+      LAYOUT.chalkTry = { side, a0: +a0.toFixed(2) }; tried++;
+      let drawn = 0, worst = 0;
+      for (const v of VIEWS) { const h = buildHouse({ view: v, S, pre: "h" }); if (!h.nodes.some((n) => n.id === "chalkwall")) continue; drawn++; for (const r of hiddenDoorways(h, v, S)) worst = Math.max(worst, r.frac); }
+      if (drawn && worst <= 0.03) { passing++; worstPass = Math.max(worstPass, worst); }
+      if (drawn > best) { best = drawn; bestAt = `${side} ${a0.toFixed(1)}`; }
+    }
+  }
+  LAYOUT.chalkTry = undefined;
+  const floorViews = VIEWS.filter((v) => perView[v].h.nodes.some((n) => n.id === "chalkboard") || perView[v].h.extras.chalk).length;
+  ok(`the chalkboard stays on the floor: of ${tried} wall spots (${passing} pass the doorway test where drawn, at most ${(worstPass * 100).toFixed(1)} percent) none is drawn in more than ${best} of 4 views; the floor board is in ${floorViews}`, best < 4 && floorViews === 4);
 }
 
 /* 3e. what stands against a wall that is cut in a view is cut down with it */
@@ -674,6 +716,113 @@ const yardWalks = [];
     if (r.worst > 1600) bad.push(`the live house has ${r.worst} elements`); if (r.y > 1600) bad.push(`the live yard has ${r.y} elements`); notes.push(`live: house worst ${r.worst}, yard ${r.y}`);
     const [dl] = await Promise.all([np.waitForEvent("download", { timeout: 15000 }).catch(() => null), np.click("#photo")]);
     if (!dl) bad.push("the photo did not download"); else { const p = await dl.path(); const head = fs.readFileSync(p).subarray(0, 8); if (head.toString("hex") !== "89504e470d0a1a0a") bad.push("the photo is not a PNG"); else notes.push("photo " + dl.suggestedFilename()); }
+  }
+
+  // 12j2. the photo through the viewer's own save, when it has one; a failure never throws
+  {
+    const r = await np.evaluate(async () => {
+      const out = [], errs = []; const onerr = (e) => errs.push(String(e.message || e.reason)); addEventListener("error", onerr); addEventListener("unhandledrejection", onerr);
+      HQ.EV.length = 0; window.__saves = [];
+      window.claude = { use: async (n) => (n === "downloads" ? { save: async (o) => { window.__saves.push(o); } } : null) };
+      await HQ.photo(); if (window.__saves.length !== 1 || !(window.__saves[0].data instanceof Blob) || window.__saves[0].data.type !== "image/png" || !/\.png$/.test(window.__saves[0].filename)) out.push("the viewer's save did not get one PNG with a filename"); if (!HQ.EV.some((e) => e.k === "photoSaved" && e.via === "viewer")) out.push("the page did not use the viewer's save");
+      window.claude = { downloads: { save: async (o) => { window.__saves.push(o); } } }; await HQ.photo(); if (window.__saves.length !== 2) out.push("window.claude.downloads.save was not used");
+      window.claude = { use: async () => { throw new Error("no"); } }; await HQ.photo(); if (!HQ.EV.some((e) => e.k === "photoSaved" && e.via === "plain")) out.push("a failing use() did not fall back to the plain download");
+      window.claude = { downloads: { save: async () => { throw new Error("refused"); } } }; await HQ.photo();
+      delete window.claude; await new Promise((r) => setTimeout(r, 100)); if (errs.length) out.push("errors: " + errs.join(","));
+      return out;
+    });
+    if (r.length) bad.push("photo save: " + r.join("; ")); else notes.push("photo through the viewer");
+  }
+
+  // 12j3. the ball is sorted among the things by its floor position at every frame, as the walkers are (the kit's box test, 0 out of order)
+  {
+    const r = await np.evaluate(async () => {
+      const E = 1e-6, TOL = 0.02, C = 0.8660254037844386, bad = []; let n = 0;
+      const behind = (a, b) => a[3] <= b[0] + E || a[4] <= b[1] + E || a[5] <= b[2] + E, sx = (q) => [(q[0] - q[4]) * C, (q[3] - q[1]) * C], sy = (q) => [(q[0] + q[1]) * 0.5 - q[5], (q[3] + q[4]) * 0.5 - q[2]];
+      const ov = (p, q) => p[0] < q[1] - TOL && q[0] < p[1] - TOL, meet = (a, b) => ov(sx(a), sx(b)) && ov(sy(a), sy(b));
+      const rot = (b, v) => { const f = (x, y) => [[x, y], [4 - y, x], [5 - x, 4 - y], [y, 5 - x]][v & 3]; const p = [f(b[0], b[1]), f(b[3], b[4])]; return [Math.min(p[0][0], p[1][0]), Math.min(p[0][1], p[1][1]), b[2], Math.max(p[0][0], p[1][0]), Math.max(p[0][1], p[1][1]), b[5]]; };
+      const test = (host, v, label) => {
+        const R = HQ.routerFor(host === "#yard" ? "out" : "in"), el = document.querySelector(host);
+        for (let x = 0.3; x < 9.7; x += 0.55) for (let y = 0.3; y < 9.7; y += 0.55) {
+          if (host === "#house" && !(x < 5 && y < 4.2)) continue; if (!R.free(x, y, 0.1)) continue;
+          for (const z of [0.12, 1.4]) {
+            HQ.ballAt(x, y, z); n++; const ball = el.querySelector("#ball"), order = [...el.querySelectorAll(".l-things > g[data-bb]")], at = order.indexOf(ball), mb = rot(ball.getAttribute("data-bb").split(" ").map(Number), host === "#yard" ? 0 : v);
+            for (const g of order) { if (g === ball || g.id === "mGor" || g.id === "mDog" || g.id === "yGor" || g.id === "yDog") continue; for (const t of g.getAttribute("data-bb").split(";")) { const p = rot(t.trim().split(" ").map(Number), host === "#yard" ? 0 : v); if (!meet(mb, p)) continue; const wb = behind(mb, p), bw = behind(p, mb), pos = order.indexOf(g);
+              if (wb && !bw && at > pos) { bad.push(`${label} at ${x.toFixed(1)},${y.toFixed(1)},${z}: over ${g.dataset.id}, which is in front`); break; } if (bw && !wb && at < pos) { bad.push(`${label} at ${x.toFixed(1)},${y.toFixed(1)},${z}: under ${g.dataset.id}, which is behind`); break; } } }
+            if (bad.length > 6) return;
+          }
+        }
+      };
+      await HQ.goOutside(); test("#yard", 0, "yard"); HQ.ballAt(0, 0, 0, false);
+      await HQ.goInside(); await HQ.goTo("main");
+      for (const v of [0, 1, 2, 3]) { HQ.setView(v); test("#house", v, "house view " + v); HQ.ballAt(0, 0, 0, false); }
+      HQ.setView(0); return { bad, n, inThings: !!document.querySelector("#house .l-things") };
+    });
+    if (r.bad.length) bad.push(`ball depth (${r.n} samples): ` + r.bad.slice(0, 3).join("; ")); else notes.push(`ball depth ${r.n} samples`);
+  }
+
+  // 12j4. the yard's camera: the same scale as inside, follows the gorilla, the whole yard on a button; the door in six frames; the bird's wings; the dog carrying the ball
+  {
+    const r = await np.evaluate(async () => {
+      const out = [], Y = document.querySelector("#yard"), vbOf = () => Y.getAttribute("viewBox").split(" ").map(Number);
+      if (HQ.CFG.OS !== HQ.CFG.S) out.push("the yard is drawn at scale " + HQ.CFG.OS + " against " + HQ.CFG.S + " inside");
+      const inW = HQ.CFG.views[0].frames.main[2]; await HQ.goOutside(); HQ.st.reduce = true; await HQ.walkAnywhere([6.0, 1.3]); const v0 = vbOf(); if (Math.abs(v0[2] - inW) > 0.5) out.push(`the yard window is ${v0[2]} wide, the room's is ${inW}`);
+      // the same size on screen: one world unit measured on the screen inside and outside
+      const px = (host) => { const r = host.getBoundingClientRect(), vb = host.getAttribute("viewBox").split(" ").map(Number); return r.width / vb[2]; };
+      const pOut = px(Y); await HQ.goInside(); const pIn = px(document.querySelector("#house")); await HQ.goOutside(); if (Math.abs(pOut - pIn) / pIn > 0.02) out.push(`screen scale ${pOut.toFixed(3)} outside against ${pIn.toFixed(3)} inside`);
+      // follow: to far corners, the gorilla stays inside the window (at once with reduced motion)
+      for (const w of [[8.5, 8.5], [-7, 8], [8.8, 0.8], [6, -0.5]]) { await HQ.walkAnywhere(w); if (Math.hypot(HQ.st.pos[0] - w[0], HQ.st.pos[1] - w[1]) > 0.8) out.push(`the gorilla did not get to ${w} (at ${HQ.st.pos})`); const v = vbOf(), [X, Yp] = HQ.PJ(HQ.st.pos[0], HQ.st.pos[1], 0.9, "out"); if (X < v[0] || X > v[0] + v[2] || Yp < v[1] || Yp > v[1] + v[3]) out.push(`the gorilla at ${HQ.st.pos} is out of the window ${v}`); }
+      // with motion: sampled every frame while the gorilla walks the long way: always in view, no jump
+      HQ.st.reduce = false; await HQ.walkAnywhere([6.0, 1.3]); HQ.st.reduce = false;
+      const samples = []; let stop = false; const sampler = (async () => { while (!stop) { samples.push({ v: vbOf(), g: HQ.PJ(HQ.st.pos[0], HQ.st.pos[1], 0.9, "out") }); await new Promise((r) => requestAnimationFrame(r)); } })();
+      HQ.st.quick = false; const w = HQ.walkAnywhere([-3, 8.2]); await new Promise((r) => setTimeout(r, 300)); await Promise.race([w, new Promise((r) => setTimeout(r, 20000))]); stop = true; await sampler;
+      let jump = 0, outside = 0; for (let i = 1; i < samples.length; i++) { jump = Math.max(jump, Math.hypot(samples[i].v[0] - samples[i - 1].v[0], samples[i].v[1] - samples[i - 1].v[1])); } for (const s of samples) if (s.g[0] < s.v[0] || s.g[0] > s.v[0] + s.v[2] || s.g[1] < s.v[1] || s.g[1] > s.v[1] + s.v[3]) outside++;
+      if (samples.length < 20) out.push("too few camera samples: " + samples.length); if (jump > 40) out.push(`the camera jumped ${jump.toFixed(0)} in one frame`); if (outside) out.push(`the gorilla was out of the window in ${outside} of ${samples.length} frames`);
+      // the whole yard: animates, ends at the padded whole; the button flips; with reduced motion at once
+      document.querySelector('[data-yfocus="all"]').click(); const a0 = vbOf(); await new Promise((r) => setTimeout(r, 250)); const a1 = vbOf(); await new Promise((r) => setTimeout(r, 700)); const a2 = vbOf();
+      if (a0.join() === a1.join() || a1.join() === a2.join()) out.push("the zoom out did not animate"); if (a2[2] < HQ.CFG.yard.vb[2] - 1 || a2[3] < HQ.CFG.yard.vb[3] - 1) out.push("the whole yard does not fit: " + a2); if (document.querySelector('[data-yfocus="all"]').getAttribute("aria-pressed") !== "true") out.push("Show the whole yard is not pressed");
+      HQ.st.reduce = true; document.querySelector('[data-yfocus="one"]').click(); if (Math.abs(vbOf()[2] - inW) > 0.5) out.push("Follow the gorilla did not return at once with reduced motion");
+      // the door: six frames each way
+      const seen = new Set(); const mo = new MutationObserver(() => { const m = /dr-(\d)/.exec(Y.getAttribute("class")); if (m) seen.add(+m[1]); }); mo.observe(Y, { attributes: true, attributeFilter: ["class"] });
+      HQ.st.reduce = false; HQ.st.quick = false; await HQ.goInside(); mo.disconnect(); if (seen.size < 6 && ![0, 1, 2, 3, 4, 5].every((i) => seen.has(i))) out.push(`the door showed frames ${[...seen].sort()}`);
+      if (document.querySelectorAll("#yard .df").length !== 6) out.push(`the yard has ${document.querySelectorAll("#yard .df").length} door frames`);
+      HQ.st.reduce = true; return out;
+    });
+    if (r.length) bad.push("yard camera and door: " + r.join("; ")); else notes.push("yard camera, door frames");
+    // the bird's wings: two flying frames used while it lands and leaves, folded when perched
+    const b = await np.evaluate(async () => { HQ.st.reduce = false; HQ.st.quick = false; await HQ.goOutside(); HQ.st.reduce = false; const seen = new Set(); let perched = false; const p = HQ.birdVisit(); const t0 = performance.now(); while (performance.now() - t0 < 9500) { const b = document.querySelector("#bird"); if (b) { const vis = [...b.querySelectorAll(".wf")].filter((e) => e.style.display !== "none").map((e) => e.getAttribute("class").split(" ")[1]).join(); seen.add(vis); if (HQ.EV.some((e) => e.k === "bird" && e.at === "landed") && vis === "wf0") perched = true; } await new Promise((r) => setTimeout(r, 25)); } await p; HQ.st.reduce = true; return { seen: [...seen], perched, frames: 3 }; });
+    if (!(b.seen.includes("wf1") && b.seen.includes("wf2") && b.perched)) bad.push("bird wings: " + JSON.stringify(b)); else notes.push("bird wing frames");
+  }
+
+  // 12j5. the dog carrying the ball shows a ball frame whenever it stands, sits or runs with it
+  {
+    const r = await np.evaluate(async () => {
+      const out = []; HQ.st.reduce = true; await HQ.goInside(); await HQ.goTo("main");
+      HQ.EV.length = 0; await HQ.throwBall(null); const ev = HQ.EV.filter((e) => (e.k === "pose" && e.w === "d") || e.k === "returned"), i0 = ev.findIndex((e) => e.name === "standB"), i1 = ev.findIndex((e) => e.k === "returned");
+      if (i0 < 0 || i1 < i0) out.push("no pickup frame before the return"); else { const mid = ev.slice(i0, i1).map((e) => e.name); if (mid[mid.length - 1] === "sitW") mid.pop(); if (mid.some((n) => !/^(standB|run[ABCD]b)$/.test(n))) out.push("frames while carrying: " + mid.join(",")); }
+      HQ.st.carry = true; for (const [n, want] of [["sit", "standB"], ["stand", "standB"], ["runA", "runAb"], ["runB", "runBb"], ["runC", "runCb"], ["runD", "runDb"]]) { HQ.setD(n); if (HQ.st.dogPose !== want) out.push(`${n} while carrying drew ${HQ.st.dogPose}, not ${want}`); }
+      HQ.st.carry = false; HQ.setD("sit"); if (HQ.st.dogPose !== "sit") out.push("the dog kept the ball frame after it dropped the ball"); return out;
+    });
+    if (r.length) bad.push("dog carrying: " + r.join("; ")); else notes.push("ball frames while carrying");
+  }
+
+  // 12j6. the Things menu lists every usable thing in the room and the yard by name, as real buttons, and each one works
+  {
+    const r = await np.evaluate(async () => {
+      const out = []; HQ.st.reduce = true; await HQ.goInside(); await HQ.goTo("study"); document.querySelector("#thingsBtn").click();
+      const names = (id) => [...document.querySelectorAll(`#${id} button`)].map((b) => b.textContent);
+      const room = names("thingsIn"), yard = names("thingsOut");
+      if (!room.includes("Armchair") || !room.includes("Bookcase")) out.push("the study's things: " + room.join(","));
+      if (room.includes("Stove") || room.includes("Workbench")) out.push("another room's things are listed: " + room.join(","));
+      for (const n of ["Garden bed", "Flagpole", "Porch switch", "Bird feeder"]) if (!yard.includes(n)) out.push("the yard's list lacks " + n);
+      for (const b of document.querySelectorAll("#thingsMenu button")) if (b.tagName !== "BUTTON" || b.type !== "button" || !b.textContent.trim()) out.push("not a named real button");
+      await HQ.goTo("workshop"); const room2 = names("thingsIn"); if (!room2.includes("Workbench") || room2.includes("Armchair")) out.push("the list did not follow the room: " + room2.join(","));
+      const bt = [...document.querySelectorAll("#thingsIn button")].find((b) => b.textContent === "Workbench"); await HQ.goTo("main"); const before = HQ.st.room;
+      const arm = [...document.querySelectorAll("#thingsIn button")]; void arm; await HQ.goTo("study"); const ab = [...document.querySelectorAll("#thingsIn button")].find((b) => b.textContent === "Armchair"); HQ.EV.length = 0; ab.click(); await new Promise((r) => setTimeout(r, 300)); if (!HQ.EV.some((e) => e.k === "use" && e.id === "armchair")) out.push("pressing Armchair did not use it"); void bt; void before;
+      await HQ.goOutside(); const o2 = names("thingsOut"); if (!o2.includes("Garden bed")) out.push("outside the yard list is missing"); HQ.EV.length = 0; [...document.querySelectorAll("#thingsOut button")].find((b) => b.textContent === "Bird feeder").click(); await new Promise((r) => setTimeout(r, 400)); if (!HQ.EV.some((e) => e.k === "use" && e.id === "feeder")) out.push("pressing Bird feeder did not use it");
+      document.querySelector("#thingsBtn").click(); await HQ.goInside(); return out;
+    });
+    if (r.length) bad.push("things menu: " + r.join("; ")); else notes.push("things menu by name");
   }
 
   // 12k. the controls: real buttons, the toggles carry aria-pressed, the menus carry aria-expanded, no text is cut

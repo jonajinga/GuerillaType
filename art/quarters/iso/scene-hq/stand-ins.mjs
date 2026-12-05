@@ -163,6 +163,9 @@ export const CHALKBOARD = spec("chalkboard", CHALK.w, CHALK.d, CHALK.h, () => gr
   box(CHALK.x0, 0.05, 0.13, CHALK.x1 - CHALK.x0, 0.2, 0.06, "woodDark"),
 ], { id: "chalkboard", shadow: true }));
 
+/* a chalkboard hung on a wall (used by the wall-spot search in check.mjs 3d3; the page keeps the floor board): a slate in a wood frame, flat to the wall */
+export const WALL_CHALK = (() => { const w = 0.72, d = 0.08, h = 0.56; const sp = spec("chalkwall", w, d, h, () => group([box(0, 0, 0, w, d, h, "wood"), box(0.05, d - 0.02, 0.05, w - 0.1, 0.03, h - 0.1, "iron")], { id: "chalkwall", shadow: false })); sp.hang = 1.45; return sp; })();
+
 /* ---- the dog's bowls: a food bowl and a water bowl; filled (class on-bowls) or empty (off-bowls) ---- */
 export const BOWLS = { w: 0.62, d: 0.3, h: 0.13 };
 export const BOWLS_SPEC = spec("bowls", BOWLS.w, BOWLS.d, BOWLS.h, () => {

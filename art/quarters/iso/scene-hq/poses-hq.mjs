@@ -17,21 +17,26 @@ export function handAt(base, S, dx, dy, tip, e) {
   return [t[0] - off[0], t[1] - off[1]];
 }
 
-/* a watering can drawn in the near hand's frame: the grip at the origin; tilt turns it about the grip (positive: the spout down) */
-const CAN_K = 1.55;
-const CAN_INK = "var(--ink-c)", CAN_PAPER = "var(--paper-c)";
+/* a watering can drawn in the near hand's frame: the grip at the origin; tilt turns it about the grip (positive: the spout down).
+   It is a prop, not the mascot: a blue can with a dark outline and a pale rose, so it reads against the dark body; the water is
+   three long streams that fall to the soil. */
+const CAN_K = 2.3;
+const CAN_INK = "var(--ink-c)", CAN_PAPER = "var(--paper-c)", CAN_BLUE = "var(--vb-water)", CAN_DEEP = "var(--vb-deep)";
 export function canSvg(at, tilt = 0, drops = 0) {
-  const body = `<path d="M-14,10 H46 V50 C46,56 42,60 36,60 H-4 C-10,60 -14,56 -14,50 Z" fill="${CAN_INK}"/>`;
-  const slit = `<path d="M-6,22 H38" fill="none" stroke="${CAN_PAPER}" stroke-width="5" stroke-linecap="round"/>`;
-  const handle = `<path d="M-2,12 C-2,-24 40,-24 40,12" fill="none" stroke="${CAN_INK}" stroke-width="9" stroke-linecap="round"/>`;
-  const spout = `<path d="M44,46 L96,8" fill="none" stroke="${CAN_INK}" stroke-width="11" stroke-linecap="round"/><path d="M92,-2 L104,16" fill="none" stroke="${CAN_INK}" stroke-width="13" stroke-linecap="round"/>`;
+  const body = `<path d="M-14,10 H46 V50 C46,56 42,60 36,60 H-4 C-10,60 -14,56 -14,50 Z" fill="${CAN_BLUE}" stroke="${CAN_INK}" stroke-width="4" stroke-linejoin="round"/>`;
+  const band = `<path d="M-12,24 H44" fill="none" stroke="${CAN_PAPER}" stroke-width="6" stroke-linecap="round"/><path d="M-10,48 H42" fill="none" stroke="${CAN_DEEP}" stroke-width="4" stroke-linecap="round" opacity=".55"/>`;
+  const handle = `<path d="M-2,12 C-2,-24 40,-24 40,12" fill="none" stroke="${CAN_INK}" stroke-width="12" stroke-linecap="round"/><path d="M-2,12 C-2,-24 40,-24 40,12" fill="none" stroke="${CAN_PAPER}" stroke-width="4" stroke-linecap="round"/>`;
+  const spout = `<path d="M44,46 L96,8" fill="none" stroke="${CAN_INK}" stroke-width="15" stroke-linecap="round"/><path d="M44,46 L96,8" fill="none" stroke="${CAN_BLUE}" stroke-width="8" stroke-linecap="round"/><path d="M90,-4 L106,18" fill="none" stroke="${CAN_INK}" stroke-width="20" stroke-linecap="round"/><path d="M90,-4 L106,18" fill="none" stroke="${CAN_PAPER}" stroke-width="12" stroke-linecap="round"/>`;
   let d = "";
   if (drops) {
-    // water leaves the rose: short strokes falling to the left or the right frame
-    const base = rotv([100 * CAN_K, 6 * CAN_K], tilt), n = [[0, 0], [5, 26], [-1, 54]], sh = drops === 1 ? 0 : 12;
-    for (const [dx, dy] of n) d += `<path d="M${r1(at[0] + base[0] + dx + 4)},${r1(at[1] + base[1] + dy + 10 + sh)} v11" stroke="var(--vb-water)" stroke-width="6" stroke-linecap="round" fill="none"/>`;
+    // water leaves the rose: three long streams that spread as they fall, in two frames that shift
+    const base = rotv([104 * CAN_K, 10 * CAN_K], tilt), sh = drops === 1 ? 0 : 14;
+    for (const [dx, len, dsh] of [[0, 110, 0], [22, 130, 6], [46, 96, 12]]) {
+      const x = r1(at[0] + base[0] + dx + 8), y = r1(at[1] + base[1] + 14 + (dsh ? sh * (dsh / 12) : sh * 0.3));
+      d += `<path d="M${x},${y} q${3 + dx / 8},${len * 0.6} ${5 + dx / 5},${len + sh}" stroke="${CAN_INK}" stroke-width="16" stroke-linecap="round" fill="none"/><path d="M${x},${y} q${3 + dx / 8},${len * 0.6} ${5 + dx / 5},${len + sh}" stroke="${CAN_BLUE}" stroke-width="10" stroke-linecap="round" fill="none"/>`;
+    }
   }
-  return `<g transform="translate(${r1(at[0])} ${r1(at[1])}) rotate(${tilt}) scale(${CAN_K})">${handle}${body}${slit}${spout}</g>${d}`;
+  return `<g transform="translate(${r1(at[0])} ${r1(at[1])}) rotate(${tilt}) scale(${CAN_K})">${handle}${body}${band}${spout}</g>${d}`;
 }
 
 /* a gorilla pose as the page's sprite markup: stand, or seat on a surface hipZ squares up */

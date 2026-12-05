@@ -73,12 +73,12 @@ of cups). The study map and the workshop's finishes are the kit's own.
 
 ## Element count and time
 
-Inside view, the whole house with both figures: 1,501 / 1,441 / 1,432 / 1,467 SVG elements for views 0 to 3 (was 2,453 for
+Inside view, the whole house with both figures: 1,494 / 1,434 / 1,436 / 1,465 SVG elements for views 0 to 3 (was 2,453 for
 view 0; the budget is 1,600). In one-room mode (view 0, main room) 1,435 are drawn; the rest are display none. What took them
 down: faces of a solid that share a fill are one path (when their boxes on the screen do not meet a part between them, so
 the order cannot change); faces too small to show a tone take the base tone; runs of low wall are one group each; every
 shadow of a room is one group. First draw: about 60 ms after the page started in headless Chromium, plus 200 ms in node to
-build all four views. Page: 400 KB (see How to run).
+build all four views. Page: 471 KB (see How to run).
 
 ## Checks (`check.mjs`)
 
@@ -181,8 +181,41 @@ are real buttons with aria-pressed or aria-expanded, no cut text, no dash, no em
 (0.72 wide) at (2.5, 2.7); the locker is at the bed's foot; the fruit tree is at (9.3, 9.1) so it does not hide the garden;
 the doorstep has an id (`doorstep`) so it is not an obstacle.
 
-**Weak now:** the gorilla is small in the yard (scale 30 against 56), so the watering can and the pour read faintly; there is
-no follow camera in the yard; the dog's ball-in-mouth run frames show only while a walk animates; the ball flies over the
-top of the drawing (not sorted among the things); the bird has no wing frames; the door's swing outside is three frames,
-not a continuous swing; a Tab stop for the scene means the things themselves cannot be reached one by one, only by the
-arrow keys and Enter.
+## Changed December 5, 2026 (second pass): the yard's scale, the dog, the ball, the bird, the door, the photo, the menu
+
+- **The yard at the house's scale.** The yard is now drawn at S (56), not 30 (`OUTS = S` in `build.mjs`), so the gorilla is the same
+  size on screen outside and in. The camera is a window as big as the main room's frame (636 by 487) that follows the gorilla and is
+  kept inside the yard: it eases toward the gorilla each frame (at once with Reduce motion). "Show the whole yard" zooms out in
+  650 ms to the whole yard padded to the same shape, "Follow the gorilla" returns (`yardCam` in `live.js`; `data-yfocus`). The fruit
+  tree moved to (2.2, 8.62), by the hedge in the front lawn: at the larger scale its crown hid the gorilla at the garden, and in
+  the middle of the lawn its trunk closed the corridor along the hall's front (the gorilla is 0.64 wide).
+- **The watering can** is redrawn larger (2.3 times, was 1.55) as a prop, not the mascot: a blue can with a dark outline, a pale
+  rose and band, and three long water streams in two frames, so it reads against the dark body. The garden spot is found so that
+  the rose and the water land on the soil (`CAN_REACH` in `yardplan.mjs`). The high five reads at the new scale.
+- **The dog's rest spots** (`rest` in `plan.mjs`): on the floor, 0.5 from every wall, 0.9 from every doorway, off the line between a
+  room's doors, not under a thing; in the bunk room also 1.4 from the bed, so the bed does not hide it, and it lies down
+  (`dogFloorLie`) near the sleeping gorilla. Before, it sat 0.3 from the bed by the study doorway and its head overlapped the cut
+  wall. Check 3d2 holds every spot (24, four views).
+- **The ball** lives among the things and is sorted by its floor position (its shadow's point) at every frame (`ballAt`). Check 12j3
+  tries 526 ball positions (yard and four house views, on the floor and in the air) against the kit's box test: none out of order.
+- **The bird** has folded wings when perched and two flight frames (up, down) that alternate while it lands and leaves, drawn at
+  the yard's scale. **The door** swings in six frames (0, 18, 36, 54, 72, 90 degrees), 110 ms each.
+- **The dog with the ball** shows its ball frame (`standB`, `runAb` to `runDb`) whenever it carries it, standing or running
+  (`st.carry`, mapped in `setPose`; cleared when the ball is dropped or the gorilla starts something else).
+- **The chalkboard stays a floor board.** A wall spot was tried again (`WALL_CHALK`, `LAYOUT.chalkTry`, check 3d3): of 38 spots on the
+  four walls of the main room, 8 pass the doorway test where drawn (worst 1.4 percent; the north wall, beside the window and in
+  the picture's place, and one on the east wall), but none is drawn in more than 2 of the 4 views, because a wall that is cut to a
+  low sill in a view has nothing to hang a board on. A board that is missing in two views breaks "Pretend a personal best" there,
+  so it stays on the floor, which is drawn in all four. (The picture over the desk has the same limit.)
+- **Take a photo** uses the viewer's own save when there is one: `claude.use("downloads")` then `.save({ filename, data })` (the
+  artifact runtime's documented call), or `window.claude.downloads.save({ name, filename, data })`, each inside try with a wait of
+  1.5 s for `use`; otherwise, or on any failure, the plain download. Nothing throws (check 12j2, four cases). The real contract in
+  this environment names the field `filename`, not `name`; the page sends both.
+- **The Things menu** lists every usable thing in the gorilla's room and in the yard, by name, as real buttons (`refreshThings`;
+  rebuilt when the room, view or scene changes). The scene is still one Tab stop with arrow keys and Enter. Check 12j6.
+
+**Weak now:** the pour is three streams, not a spray, and the water does not splash on the soil; the camera eases toward the
+gorilla but does not look ahead of a walk; the wall chalkboard exists only as a test stand-in; the ball in flight is a circle with
+a seam (no spin); the doorway frames of the door are clipped to the opening, so in the yard a wide leaf in the last frames is
+cut at the doorway edge; the dog's lying frame near a lying gorilla does not turn its head to it; the Things menu lists a
+trophy case once for the three cases (by name).

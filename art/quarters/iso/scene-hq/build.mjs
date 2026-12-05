@@ -55,7 +55,7 @@ for (const v of VIEWS) {
   built[v] = { h, p, sp };
 }
 export const drawMs = Date.now() - t0;
-export const OUTS = 30;
+export const OUTS = S;
 const yard = paintOutside(buildOutside({ S: OUTS, season: "summer", pre: "o" }));
 export { yard };
 const PORCH = ".sx:not(.s-porch) .on-porch,.sx.s-porch .off-porch{display:none}" + YARD_CSS;
@@ -77,7 +77,7 @@ export function livePage() {
   for (const v of VIEWS) views[v] = { vb: built[v].p.vb, body: built[v].p.body, plan: planView(built[v].h, S), frames: roomFrames(v, built[v].p.vb) };
   const { __router, ...yp } = YP;
   const cfg = { yardBody: yard.body, S, OS: OUTS, roomIds: ROOM_IDS, rooms: ROOMS, doors: DOORS, body: BODY, lie: SLEEP === "lie", poses: basePoses(S), dogs: dogSet(S), on: ON, views,
-    yard: { vb: yard.vb, plan: yp, feeder: yard.feeder, pole: yard.pole, garden: yard.garden, flagTop: yard.flagTop }, useMap: USE_MAP, yardUseMap: YARD_USE_MAP, roomSay: ROOM_SAY, roomName: Object.fromEntries(ROOM_IDS.map((r) => [r, ROOM_INFO[r].name])) };
+    yard: { vb: yard.vb, plan: yp, feeder: yard.feeder, pole: yard.pole, garden: yard.garden, flagTop: yard.flagTop, flagDrop: Math.round(54 * OUTS / 30) }, useMap: USE_MAP, yardUseMap: YARD_USE_MAP, roomSay: ROOM_SAY, roomName: Object.fromEntries(ROOM_IDS.map((r) => [r, ROOM_INFO[r].name])) };
   const all = Object.values(views).map((x) => x.body).join("") + yard.body;
   const css = [];
   for (const m of ["light", "dark"]) for (const t of ["day", "dusk", "night"]) { const k = tokens(m, t), names = usedNames(all + "var(--sx-mark-ink)var(--vb-water)var(--vb-cream)var(--vb-deep)").filter((n) => k[n] != null); css.push(`.sx.m-${m}.t-${t}{${cssDecl(k, names)}}`); }
@@ -86,7 +86,7 @@ export function livePage() {
   const sws = SWITCH_IDS.map((r) => btn(`data-sw="${r}"`, SWITCH_NAMES[r])).join("");
   const menu = (id, label, items, note = "") => `<span class="menuwrap"><button type="button" id="${id}Btn" aria-expanded="false" aria-controls="${id}Menu" data-menu="${id}">${label}</button><span class="menu" id="${id}Menu" role="group" aria-label="${label}" hidden>${items}</span>${note ? `<small class="note">${note}</small>` : ""}</span>`;
   const moves = menu("moves", "Moves", ["wave|Wave", "cheer|Cheer", "dance|Dance", "stretch|Stretch", "sitFloor|Sit on the floor"].map((m) => btn(`data-move="${m.split("|")[0]}"`, m.split("|")[1], false)).join(""));
-  const things = menu("things", "Things", `<span data-thing-set="in">${["desk|Desk", "bed|Bed", "armchair|Armchair", "bookcase|Bookcase", "window|Window", "workbench|Workbench", "case|Trophy case", "stove|Stove", "chalk|Chalkboard"].map((m) => btn(`data-thing="${m.split("|")[0]}"`, m.split("|")[1], false)).join("")}</span><span data-thing-set="out">${["garden|Garden bed", "flag|Flagpole", "porch|Porch lights", "feeder|Bird feeder"].map((m) => btn(`data-thing="${m.split("|")[0]}"`, m.split("|")[1], false)).join("")}</span>`);
+  const things = menu("things", "Things", `<span id="thingsIn" role="group" aria-label="In this room"></span><span id="thingsOut" role="group" aria-label="In the yard"></span>`);
   const tricks = menu("tricks", "Tricks", ["sit|Sit", "spin|Spin", "highfive|High five"].map((m) => btn(`data-trick="${m.split("|")[0]}"`, m.split("|")[1], false)).join(""), "Learned at practice milestones");
   const text = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Field headquarters, a working scene</title><style>
 :root{--pg:#f3ecdf;--ink:#2a2118;--line:#8a7a62;--btn:#fffaf0;--on:#2a2118;--onink:#fffaf0}body.dark{--pg:#16130f;--ink:#efe6d6;--line:#6d604d;--btn:#241f18;--on:#efe6d6;--onink:#16130f}
@@ -102,7 +102,7 @@ ${css.join("")}${STATE_CSS}${FOCUS_CSS}${PORCH}.sx.wet .wetbed{opacity:.5;transi
 <span id="houseCtl" class="row"><fieldset><legend>View, <span id="vlabel">View 1 of 4</span></legend>${[0, 1, 2, 3].map((v) => btn(`data-view="${v}"`, ["Front right", "Front left", "Back left", "Back right"][v])).join("")}</fieldset>
 <fieldset><legend>Focus</legend>${btn('data-focus="one"', "Show one room")}${btn('data-focus="all"', "Show the whole house")}</fieldset></span></div>
 <div class="row" id="placeRow"><span id="houseRow" class="row"><fieldset><legend>Rooms</legend>${rooms}</fieldset><fieldset><legend>Lights</legend>${sws}</fieldset></span>
-<fieldset id="yardCtl" hidden><legend>The yard</legend>${btn('data-yard="porch"', "Porch lights")}${btn('data-yard="flag"', "Flag raised")}${btn('data-yard="water"', "Water the garden", false)}</fieldset></div>
+<fieldset id="yardCtl" hidden><legend>The yard</legend>${btn('data-yfocus="one"', "Follow the gorilla")}${btn('data-yfocus="all"', "Show the whole yard")}${btn('data-yard="porch"', "Porch lights")}${btn('data-yard="flag"', "Flag raised")}${btn('data-yard="water"', "Water the garden", false)}</fieldset></div>
 <div class="row"><fieldset><legend>Gorilla</legend>${moves}${things}${btn('id="life"', "Life of its own")}</fieldset>
 <fieldset><legend>Dog</legend>${btn('data-dog="throw"', "Throw the ball", false)}${btn('id="aim"', "Aim the throw")}${btn('data-dog="call"', "Call the dog", false)}${btn('data-dog="bed"', "Send to bed", false)}${btn('data-dog="bowls"', "Fill the bowls", false)}${tricks}</fieldset></div>
 <div class="row"><fieldset><legend>Returning</legend>${btn('id="pb"', "Pretend a personal best", false)}${btn('id="photo"', "Take a photo", false)}</fieldset>

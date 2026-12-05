@@ -20,10 +20,12 @@ export function planYard(out, S) {
   plan.flag = reach(ring([fp.x - 0.7, fp.y], 0, 0.9, (x) => x < fp.x - 0.4), [fp.x - 0.06, fp.y, 1.25]);
   // the garden: the gorilla stands left of the bed's middle (on the screen) with the can's rose over the soil
   const gb = out.garden.bb, land = [(gb[0] + gb[3]) / 2 - 0.1, (gb[1] + gb[4]) / 2], L = pj(land[0], land[1], 0.3);
-  // stand in front of the bed (nearer the camera, so the can in the hand shows over the soil), a little to the screen-left of the bed's middle
-  let spot = null, side = -1, bestD = 1e9;
-  for (let x = 6.2; x <= 8.8; x += 0.1) for (let y = 5.2; y <= 5.9; y += 0.1) { if (!free(x, y)) continue; const p = pj(x, y, 0), d = Math.abs(p[0] - (L[0] - 26)); if (d < bestD) { bestD = d; spot = [r2(x), r2(y)]; } }
-  plan.garden = { spot, mir: side > 0, land: land.map(r2) };
+  // the can's rose is about CAN_REACH (screen units at scale S) right of and above the gorilla's feet, and the water falls a little
+  // further: stand where that lands on the soil, beside the bed's near-left end, on free ground nearest that point
+  const CAN_REACH = [80, 6], want = [L[0] - CAN_REACH[0] * (S / 56), L[1] - CAN_REACH[1] * (S / 56) + 0.3 * S];
+  let spot = null, bestD = 1e9;
+  for (let x = 4.6; x <= 8.8; x += 0.05) for (let y = 3.0; y <= 6.4; y += 0.05) { if (!free(x, y)) continue; const p = pj(x, y, 0), d = Math.hypot(p[0] - want[0], p[1] - want[1]); if (d < bestD) { bestD = d; spot = [r2(x), r2(y)]; } }
+  plan.garden = { spot, mir: false, land: land.map(r2) };
   // the feeder: stand west of it and watch
   const fd = out.feeder; plan.feeder = { spot: ring([fd.x - 0.9, fd.y + 0.3], 0, 0.8), at: [fd.x, fd.y, fd.z] };
   plan.arrive = ring([nav.door[0] + 0.9, nav.door[1] + 0.1], 0, 0.8) || [r2(nav.door[0] + 0.9), r2(nav.door[1])];

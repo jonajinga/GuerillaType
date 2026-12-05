@@ -17,10 +17,27 @@ export function planView(h, S) {
     }
     return [x, y];
   };
+  /* where the dog rests in a room: on the floor, clear of every wall (0.5 from its face) and of every doorway (0.9 from the
+     opening, and off the line between the room's doors, where the gorilla walks), not under a thing, as near `want` as that
+     allows (`gaps` asks for more room round a named thing: the bed, so that it does not hide the dog lying behind it). Searched on a 0.05 grid, nearest first. */
+  const rectDist = (x, y, o) => Math.hypot(Math.max(o.x0 - x, 0, x - o.x1), Math.max(o.y0 - y, 0, y - o.y1));
+  const walls = h.nav.obstacles.filter((o) => /^wall/.test(o.id)), things = h.nav.obstacles.filter((o) => !/^(wall|leaf)/.test(o.id));
+  const segDist = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t); };
+  const rest = (want, room, gaps = {}) => {
+    const ds = DOORS.filter((d) => d.a === room || d.b === room), cs = ds.map((d) => d.c);
+    let best = null, bd = 1e9;
+    for (let x = ROOMS[room].x0; x <= ROOMS[room].x1; x += 0.05) for (let y = ROOMS[room].y0; y <= ROOMS[room].y1; y += 0.05) {
+      if (roomAt(x, y) !== room || !router.free(x, y, RD + 0.1)) continue;
+      if (walls.some((o) => rectDist(x, y, o) < 0.5) || ds.some((d) => rectDist(x, y, d) < 0.9) || things.some((o) => rectDist(x, y, o) < (gaps[o.id] || 0.25))) continue;
+      if (cs.length > 1 && cs.some((c, i) => cs.slice(i + 1).some((e) => segDist(x, y, c, e) < 0.6))) continue;
+      const d = Math.hypot(x - want[0], y - want[1]); if (d < bd) { bd = d; best = [r2(x), r2(y)]; }
+    }
+    return best || snap(want[0], want[1], room, 0, RD);
+  };
   const seat = h.seat, tasks = {}, sw = {};
   const bed = h.extras.bed, chair = h.extras.chair, bench = rect("workbench");
   tasks.main = { kind: "type", hold: ["desk"], spot: [r2(seat.x), r2(seat.y)], mir: seat.mir, after: "stool", dog: h.extras.dogBed.map(r2), dogZ: 0.22, dogLie: true };
-  tasks.bunk = { kind: "sleep", spot: [r2(bed.x0 + bed.w / 2), r2(bed.y0 + bed.d / 2)], mir: false, after: "bed", dog: snap(-2.2, 2.3, "bunk", 0, RD) };
+  tasks.bunk = { kind: "sleep", spot: [r2(bed.x0 + bed.w / 2), r2(bed.y0 + bed.d / 2)], mir: false, after: "bed", dog: rest([-1.95, 3.36], "bunk", { bed: 1.4 }), dogFloorLie: true };
   tasks.study = { kind: "read", spot: [r2(chair.x), r2(chair.y)], mir: false, after: "armchair", dog: snap(-5.5, 1.8, "study", 0, RD) };
   { const bx = (bench.x0 + bench.x1) / 2 + 0.5, spot = snap(bx, bench.y0 - 0.45, "workshop"), target = [spot[0], bench.y0 + 0.12, TABLE_TOP];
     const b = benchPoses(h.view, S, spot, target);

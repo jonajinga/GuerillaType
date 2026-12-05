@@ -8,7 +8,7 @@
   const CFG = JSON.parse(await new Response(new Blob([Uint8Array.from(atob($("#cfg").textContent.trim()), (c) => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
   const ids = CFG.roomIds, S = CFG.S, OS = CFG.OS, COS = 0.8660254037844386, W = 5, D = 4, YP = CFG.yard.plan, BODY = CFG.body;
   const st = { view: 0, time: "day", dark: false, focus: true, outside: false, mute: false, reduce: matchMedia("(prefers-reduced-motion: reduce)").matches, on: new Set(), room: "main", task: "main", pos: [0, 0], mir: false, pose: "type0", state: "task", quick: false, dog: [0, 0], dogMir: false, dogZ: 0, dogPose: "lie", gz: 0, gafter: null, dogAfter: null, ctx: null,
-    gsc: "in", dsc: "in", porch: false, flag: true, dr: 0, book: true, life: true, aim: false, bowls: false, wet: false, best: 72, face: [1, 0], busy: false, idleSince: performance.now(), lifeMs: 20000, tok: 0, dtok: 0, custom: {}, dogRoom: "main" };
+    gsc: "in", dsc: "in", porch: false, flag: true, dr: 0, book: true, life: true, aim: false, bowls: false, wet: false, best: 72, face: [1, 0], busy: false, idleSince: performance.now(), lifeMs: 20000, tok: 0, dtok: 0, custom: {}, dogRoom: "main", yfocus: true };
   const svg = $("#house"), yard = $("#yard"), stage = $("#stage"), say$ = $("#say");
   const EV = []; const ev = (k, v) => { EV.push({ k, ...v }); if (EV.length > 6000) EV.shift(); };
   const rotp = (x, y, v) => { switch (v & 3) { case 0: return [x, y]; case 1: return [D - y, x]; case 2: return [W - x, D - y]; default: return [y, W - x]; } };
@@ -43,7 +43,10 @@
   };
   const tokOf = (w) => (w === "g" ? st.tok : st.dtok), live = (w, t) => tokOf(w) === t;
   const elOf = (w) => $("#" + A[w].ids[A[w].sc === "in" ? 0 : 1], A[w].sc === "in" ? svg : yard);
+  /* the dog with the ball in its mouth: every standing, sitting or running frame is its ball frame while it carries the ball */
+  const CARRY = { stand: "standB", sit: "standB", runA: "runAb", runB: "runBb", runC: "runCb", runD: "runDb" };
   const setPose = (w, name) => {
+    if (w === "d" && st.carry && CARRY[name]) name = CARRY[name];
     const a = A[w]; if (a.pose !== name) ev("pose", { w, name }); a.set$(name); const e = elOf(w), m = e && $(".mir", e);
     if (m && m._pose !== name) { m._pose = name; m.innerHTML = `<g class="lw">${a.dict()[name] || st.custom[name] || ""}</g>`; fitLie(w, m); }
   };
@@ -94,11 +97,23 @@
     const z = a.z; e._pb = null; e.setAttribute("data-bb", [a.x - a.rs, a.y - a.rs, z + FOOT, a.x + a.rs, a.y + a.rs, z + a.h].map(fmt).join(" "));
     const [X, Y] = PJ(a.x, a.y, 0); e.setAttribute("transform", `translate(${X.toFixed(1)} ${Y.toFixed(1)})`); $(".mir", e).setAttribute("transform", a.mir ? "scale(-1 1)" : "");
     sortSprite(e, a.x, a.y, a.rs, z + a.h, z + FOOT, a.after);
+    if (w === "g" && st.outside) yardCam("follow");
   }
   const redraw = (w) => { const e = elOf(w); if (!e) return; $(".mir", e)._pose = null; setPose(w, A[w].pose); render(w); };
   const putGor = (x, y, o = {}) => { if (o.z !== undefined) st.gz = o.z; if (o.after !== undefined) st.gafter = o.after; A.g.xy = [x, y]; render("g"); if (!o.keep && st.gsc === "in") setRoom(roomOf(x, y)); };
   const putDog = (x, y) => { A.d.xy = [x, y]; render("d"); };
-  const dim = () => { $$(".rm", svg).forEach((g) => g.classList.toggle("on", g.classList.contains("rm-" + st.room))); };
+  /* the Things menu: every usable thing in the gorilla's room and in the yard, by name, each a real button (a person who does not use
+     the arrow keys can pick one); rebuilt when the room, the view or the scene changes */
+  let thingsSig = "";
+  function refreshThings() {
+    const seen = new Map();
+    for (const g of $$("[data-id]", svg)) { const u = CFG.useMap[g.dataset.id]; if (!u || !g.hasAttribute("data-bb") || seen.has(u.name)) continue; const p = piecesOf(g)[0]; if (roomOf((p[0] + p[3]) / 2, (p[1] + p[4]) / 2) === st.room) seen.set(u.name, g.dataset.id); }
+    const out = new Map(); for (const [id, u] of Object.entries(CFG.yardUseMap)) if (!out.has(u.name)) out.set(u.name, id);
+    const sig = st.room + "|" + [...seen].join() + "|" + [...out].join(); if (sig === thingsSig) return; thingsSig = sig;
+    const fill = (host, map, label) => { host.setAttribute("aria-label", label); host.replaceChildren(...[...map].map(([name, id]) => { const b = document.createElement("button"); b.type = "button"; b.dataset.thingId = id; b.textContent = name.replace(/^the /, "").replace(/^./, (c) => c.toUpperCase()); b.addEventListener("click", () => useThing(id)); return b; })); };
+    fill($("#thingsIn"), seen, `In the ${CFG.roomName[st.room] ? CFG.roomName[st.room].toLowerCase() : "room"}`); fill($("#thingsOut"), out, "In the yard");
+  }
+  const dim = () => { refreshThings(); $$(".rm", svg).forEach((g) => g.classList.toggle("on", g.classList.contains("rm-" + st.room))); };
   const setRoom = (r) => { if (r !== st.room) { st.room = r; dim(); syncPressed(); camTo(); } };
   /* the yard's figures are made when the yard is first shown */
   function yardSprites() {
@@ -151,7 +166,7 @@
     const r = routeFor("d", [A.d.x, A.d.y], t.dog); if (!r) return;
     st.dogZ = 0; st.dogAfter = null; setD("runA");
     if (!(await walk("d", r, tk))) return;
-    st.dogZ = t.dogZ || 0; st.dogMir = !!t.dogLie || st.dogMir; st.dogAfter = t.dogLie ? "dogbed" : null; setD(t.dogLie ? "lie" : "sit"); putDog(t.dog[0], t.dog[1]);
+    st.dogZ = t.dogZ || 0; st.dogMir = t.dogFloorLie ? sideOf(t.spot, t.dog, "in") : !!t.dogLie || st.dogMir; st.dogAfter = t.dogLie ? "dogbed" : null; setD(t.dogLie || t.dogFloorLie ? "lie" : "sit"); putDog(t.dog[0], t.dog[1]);
   }
   async function dogFollow(delay = 700) {
     const tk = ++st.dtok; await sleep(delay); if (!live("d", tk) || A.d.sc !== A.g.sc) return;
@@ -176,7 +191,7 @@
     st.gz = z; st.gafter = t.after || null; putGor(t.spot[0], t.spot[1], { z, after: t.after }); dim(); syncPressed(); camTo();
   }
   const settle = () => { st.busy = false; st.idleSince = performance.now(); syncPressed(); };
-  const begin = (auto) => { st.tok++; st.dtok++; stopTyping(); st.busy = true; st.auto = !!auto; if (!auto) { st.lastPress = performance.now(); st.idleSince = performance.now(); } return st.tok; };
+  const begin = (auto) => { st.carry = false; st.tok++; st.dtok++; stopTyping(); st.busy = true; st.auto = !!auto; if (!auto) { st.lastPress = performance.now(); st.idleSince = performance.now(); } return st.tok; };
   async function goTo(task, o = {}) {
     wake(); if (A.g.sc !== "in" || st.outside) await goInside(o.auto); if (st.outside || A.g.sc !== "in") return;
     const tk = begin(o.auto); st.state = "walk"; st.want = task; st.quick = !!o.quick; st.pending = null; st.gz = 0; st.gafter = null; if (task !== "study") st.book = false; syncPressed();
@@ -229,6 +244,30 @@
     camT = requestAnimationFrame(tick);
   }
   const camTo = () => setCam(camVb(), true);
+  /* the yard's camera: a window the size of the room frame (so the gorilla is as big as inside), following the gorilla and kept
+     inside the yard; or the whole yard, padded to the same shape. Pans smoothly (at once with reduced motion). */
+  const YWIN = CFG.views[0].frames.main.slice(2), YWHOLE = (() => { const v = CFG.yard.vb, asp = YWIN[0] / YWIN[1]; let w = v[2], h = v[3]; if (w / h < asp) w = h * asp; else h = w / asp; return [v[0] + v[2] / 2 - w / 2, v[1] + v[3] / 2 - h / 2, w, h].map((n) => Math.round(n * 10) / 10); })();
+  const yardTarget = () => {
+    if (!st.yfocus) return YWHOLE.slice();
+    const [X, Y] = PJ(A.g.sc === "out" ? A.g.x : YP.arrive[0], A.g.sc === "out" ? A.g.y : YP.arrive[1], 0.9, "out"), [w, h] = YWIN;
+    return [Math.max(YWHOLE[0], Math.min(YWHOLE[0] + YWHOLE[2] - w, X - w / 2)), Math.max(YWHOLE[1], Math.min(YWHOLE[1] + YWHOLE[3] - h, Y - h / 2)), w, h].map((n) => +n.toFixed(1));
+  };
+  let yT = 0, yTween = null, yRun = false;
+  const yApply = () => yard.setAttribute("viewBox", st.ycam.map((v) => +v.toFixed(1)).join(" "));
+  function yardCam(mode) {
+    const to = yardTarget();
+    if (mode === "jump" || st.reduce || !st.ycam) { cancelAnimationFrame(yT); yRun = false; yTween = null; st.ycam = to; yApply(); return; }
+    if (mode === "ease") { cancelAnimationFrame(yT); yRun = false; yTween = { from: st.ycam.slice(), t0: performance.now() }; }
+    if (yRun) return; yRun = true;
+    const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
+    const tick = (now) => {
+      const tg = yardTarget(); let done;
+      if (yTween) { const k = Math.min(1, (now - yTween.t0) / 650), e = ease(k); st.ycam = yTween.from.map((v, i) => v + (tg[i] - v) * e); done = k >= 1; if (done) yTween = null; }
+      else { st.ycam = st.ycam.map((v, i) => v + (tg[i] - v) * 0.14); done = st.ycam.every((v, i) => Math.abs(v - tg[i]) < 0.4); if (done) st.ycam = tg; }
+      yApply(); if (done) yRun = false; else yT = requestAnimationFrame(tick);
+    };
+    yT = requestAnimationFrame(tick);
+  }
 
   /* ---- views ---- */
   function setView(v) {
@@ -239,22 +278,23 @@
   }
   function showScene() {
     if (st.outside && !yard.firstChild) { yard.innerHTML = CFG.yardBody; yardSprites(); applyFlag(false); }
+    if (st.outside) yardCam("jump");
     svg.style.display = st.outside ? "none" : ""; yard.style.display = st.outside ? "" : "none"; $("#houseCtl").hidden = st.outside; $("#houseRow").hidden = st.outside; $("#yardCtl").hidden = !st.outside;
-    $$("[data-thing-set]").forEach((s) => (s.hidden = s.dataset.thingSet !== (st.outside ? "out" : "in")));
+    refreshThings();
     for (const w of ["g", "d"]) if (A[w].sc === scn()) redraw(w);
   }
   function setOutside(o) { st.outside = o; showScene(); paintState(); syncPressed(); }
 
   /* ---- the front door: through it, from one scene to the other ---- */
-  const doorFrame = async (n) => { st.dr = n; paintState(); await sleep(230); };
-  const openDoor = async () => { await doorFrame(1); await doorFrame(2); blip(300, 0.08, 0.04, "sine"); };
-  const closeDoor = async () => { await doorFrame(1); await doorFrame(0); blip(200, 0.08, 0.04, "sine"); };
+  const doorFrame = async (n) => { st.dr = n; paintState(); await sleep(110); };
+  const openDoor = async () => { for (const n of [1, 2, 3, 4, 5]) await doorFrame(n); blip(300, 0.08, 0.04, "sine"); };
+  const closeDoor = async () => { for (const n of [4, 3, 2, 1, 0]) await doorFrame(n); blip(200, 0.08, 0.04, "sine"); };
   const DOOR = YP.door;
   async function goOutside(auto) {
     if (A.g.sc === "out") { if (!st.outside) setOutside(true); return; }
     await goTo("door", { auto }); if (st.outside || st.state !== "task" || st.task !== "door") return;
     const tk = begin(auto); st.state = "walk"; say("Going outside."); await sleep(200); if (tk !== st.tok) return;
-    st.dr = 2; A.g.sc = "out"; A.g.xy = [DOOR[0], DOOR[1]]; st.mir = false; st.face = [1, 0]; st.gz = 0; st.gafter = null; setOutside(true); setP("walk1"); await sleep(260); if (tk !== st.tok) return;
+    st.dr = 5; A.g.sc = "out"; A.g.xy = [DOOR[0], DOOR[1]]; st.mir = false; st.face = [1, 0]; st.gz = 0; st.gafter = null; setOutside(true); setP("walk1"); await sleep(260); if (tk !== st.tok) return;
     const dt = ++st.dtok; A.d.sc = "out"; A.d.xy = [DOOR[0] - 0.05, DOOR[1] + 0.05]; st.dogMir = false; st.dogZ = 0; st.dogAfter = null; setD("runA"); render("d");
     const r = routeFor("g", [A.g.x, A.g.y], YP.arrive), spotD = around("d", YP.arrive, 0.7, 1.8) || YP.arrive;
     const rd = walk("d", routeFor("d", [A.d.x, A.d.y], spotD) || [], dt);
@@ -469,8 +509,16 @@
     setP("idle"); setD("sit"); render("d"); st.state = "idle"; settle();
   }
   /* the ball: flies in an arc with a shadow to a spot the dog can reach; the dog runs to it, takes it and brings it back */
-  const ballEl = () => { const host = st.outside ? yard : svg; let b = $("#ball", host); if (!b) { host.insertAdjacentHTML("beforeend", `<g id="ball" style="display:none"><ellipse class="bsh" rx="${st.outside ? 4 : 7}" ry="${st.outside ? 1.8 : 3}" fill="var(--sx-shadow)" fill-opacity=".4"/><g class="bb"><circle r="${st.outside ? 4.5 : 8}" fill="var(--vb-cream)" stroke="var(--sx-mark-ink)" stroke-width="${st.outside ? 1.4 : 2}"/><path d="M-4,-1.6 Q0,1.8 4,-1.6" fill="none" stroke="var(--sx-mark-ink)" stroke-width="1.2"/></g></g>`); b = $("#ball", host); } return b; };
-  const ballAt = (x, y, z, show = true) => { const b = ballEl(), [X, Y] = PJ(x, y, 0), [, Yz] = PJ(x, y, z); b.style.display = show ? "" : "none"; const sh = $(".bsh", b), bb = $(".bb", b); sh.setAttribute("cx", X.toFixed(1)); sh.setAttribute("cy", Y.toFixed(1)); bb.setAttribute("transform", `translate(${X.toFixed(1)} ${(Yz - (st.outside ? 3 : 6)).toFixed(1)})`); st.ball = [x, y, z]; };
+  /* the ball lives among the things of its scene and is sorted by its floor position (its shadow's point) at every frame, as the
+     walkers are: behind a tree or the bed when it passes behind, in front when it passes in front */
+  const BALL_R = 0.1;
+  const ballEl = () => { const host = st.outside ? yard : svg; let b = $("#ball", host); if (!b) { $(".l-things", host).insertAdjacentHTML("beforeend", `<g id="ball" style="display:none"><ellipse class="bsh" rx="7" ry="3" fill="var(--sx-shadow)" fill-opacity=".4"/><g class="bb"><circle r="8" fill="var(--vb-cream)" stroke="var(--sx-mark-ink)" stroke-width="2"/><path d="M-5,-2 Q0,2.5 5,-2" fill="none" stroke="var(--sx-mark-ink)" stroke-width="1.4"/></g></g>`); b = $("#ball", host); } return b; };
+  const ballAt = (x, y, z, show = true) => {
+    const b = ballEl(), [X, Y] = PJ(x, y, 0), [, Yz] = PJ(x, y, z); b.style.display = show ? "" : "none"; const sh = $(".bsh", b), bb = $(".bb", b);
+    sh.setAttribute("cx", X.toFixed(1)); sh.setAttribute("cy", Y.toFixed(1)); bb.setAttribute("transform", `translate(${X.toFixed(1)} ${(Yz - 6).toFixed(1)})`); st.ball = [x, y, z];
+    b._pb = null;
+    if (show) { b.setAttribute("data-bb", [x - BALL_R, y - BALL_R, 0.02, x + BALL_R, y + BALL_R, z + 0.14].map(fmt).join(" ")); sortSprite(b, x, y, BALL_R, z + 0.14, 0.02, null); } else b.removeAttribute("data-bb");
+  };
   async function throwBall(want, auto) {
     wake(); st.aim = false; syncPressed(); if (!(await withDog(auto))) return; const tk = begin(auto), from = [A.g.x, A.g.y]; let land = null;
     if (want) land = reachable("d", want);
@@ -482,10 +530,10 @@
     if (T) for (;;) { if (tk !== st.tok) return; const u = Math.min(1, (performance.now() - t0) / T), x = hand[0] + (land[0] - hand[0]) * u, y = hand[1] + (land[1] - hand[1]) * u, z = 1.1 + 1.6 * 4 * u * (1 - u) - 1.1 * u; ballAt(x, y, Math.max(0.12, z)); if (u >= 1) break; await frame(); }
     ballAt(land[0], land[1], 0.12); ev("ball", { land }); setP("idle"); render("g");
     const dt = ++st.dtok, r1 = routeFor("d", [A.d.x, A.d.y], land); st.dogZ = 0; st.dogAfter = null; setD("runA"); if (r1 && !(await walk("d", r1, dt))) return; if (tk !== st.tok) return;
-    ballAt(land[0], land[1], 0.12, false); setD("standB"); render("d"); await sleep(260); if (tk !== st.tok) return;
+    ballAt(land[0], land[1], 0.12, false); st.carry = true; setD("standB"); render("d"); await sleep(260); if (tk !== st.tok) return;
     const feet = around("d", [A.g.x, A.g.y], 0.55, 1.4) || [A.g.x, A.g.y], r2 = routeFor("d", [A.d.x, A.d.y], feet); ev("fetch", { feet });
     if (r2 && !(await walk("d", r2, ++st.dtok, { ball: true }))) return; if (tk !== st.tok) return;
-    ballAt(feet[0] + 0.12, feet[1] + 0.08, 0.1); setD("sitW"); st.dogMir = sideOf([A.g.x, A.g.y], [A.d.x, A.d.y], A.d.sc); render("d"); ev("returned", { at: [A.d.x, A.d.y], gor: [A.g.x, A.g.y] }); say("The dog brought the ball back."); blip(700, 0.06, 0.04);
+    ballAt(feet[0] + 0.12, feet[1] + 0.08, 0.1); st.carry = false; setD("sitW"); st.dogMir = sideOf([A.g.x, A.g.y], [A.d.x, A.d.y], A.d.sc); render("d"); ev("returned", { at: [A.d.x, A.d.y], gor: [A.g.x, A.g.y] }); say("The dog brought the ball back."); blip(700, 0.06, 0.04);
     await sleep(1200); if (tk !== st.tok) return; ballAt(0, 0, 0, false); setD("sit"); st.state = "idle"; settle();
   }
   async function callDog() {
@@ -526,13 +574,18 @@
   }
 
   /* ---- returning: the bird, a photo ---- */
+  /* the bird: folded wings when perched, two wing frames (up, down) that alternate while it lands and while it leaves */
   async function birdVisit() {
     if (!st.outside || $("#bird", yard)) return;
-    const f = CFG.yard.feeder, [X, Y] = PJ(f.x, f.y, f.z + 0.1, "out"), from = [X + 150, Y - 120], to = [X, Y], T = quick() ? 0 : 1300;
-    yard.insertAdjacentHTML("beforeend", `<g id="bird"><ellipse cx="0" cy="-5" rx="7" ry="5" fill="var(--vb-water)" stroke="var(--sx-edge)" stroke-width="1.1"/><circle cx="5" cy="-10" r="3.6" fill="var(--vb-water)" stroke="var(--sx-edge)" stroke-width="1.1"/><path d="M8.2,-10.5 l3.2,1 l-3.2,1z" fill="var(--sx-edge)"/><path d="M-7,-5 l-6,-2 l1,5z" fill="var(--sx-edge)"/><ellipse cx="1" cy="-3" rx="4" ry="2.6" fill="var(--vb-cream)"/><circle cx="6" cy="-10.6" r=".8" fill="var(--sx-edge)"/></g>`);
-    const b = $("#bird", yard), mv = (p) => b.setAttribute("transform", `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})`); ev("bird", { at: "arrive" }); mv(from);
-    let t0 = performance.now(); if (T) for (;;) { const u = Math.min(1, (performance.now() - t0) / T); mv([from[0] + (to[0] - from[0]) * u, from[1] + (to[1] - from[1]) * u - Math.sin(u * Math.PI) * 14]); if (u >= 1) break; await frame(); } else mv(to);
-    await sleep(3200); t0 = performance.now(); if (T) for (;;) { const u = Math.min(1, (performance.now() - t0) / T); mv([to[0] + (from[0] - to[0]) * u * 1.4, to[1] + (from[1] - to[1]) * u * 1.4 - Math.sin(u * Math.PI) * 10]); if (u >= 1) break; await frame(); }
+    const f = CFG.yard.feeder, [X, Y] = PJ(f.x, f.y, f.z + 0.1, "out"), k = OS / 30, from = [X + 150 * k, Y - 120 * k], to = [X, Y], T = quick() ? 0 : 1300, WING = `fill="var(--vb-water-lo)" stroke="var(--sx-edge)" stroke-width="1.1" stroke-linejoin="round"`;
+    $(".l-things", yard).insertAdjacentHTML("beforeend", `<g id="bird"><g transform="scale(${fmt(k)})"><ellipse cx="0" cy="-5" rx="7" ry="5" fill="var(--vb-water)" stroke="var(--sx-edge)" stroke-width="1.1"/><circle cx="5" cy="-10" r="3.6" fill="var(--vb-water)" stroke="var(--sx-edge)" stroke-width="1.1"/><path d="M8.2,-10.5 l3.2,1 l-3.2,1z" fill="var(--sx-edge)"/><path d="M-7,-5 l-6,-2 l1,5z" fill="var(--sx-edge)"/><ellipse cx="1" cy="-3" rx="4" ry="2.6" fill="var(--vb-cream)"/><circle cx="6" cy="-10.6" r=".8" fill="var(--sx-edge)"/><path class="wf wf0" d="M-6,-6 q5,-4 10,0 q-4,5 -10,0z" ${WING}/><path class="wf wf1" style="display:none" d="M-3,-8 L-9,-21 L4,-10z" ${WING}/><path class="wf wf2" style="display:none" d="M-3,-3 L-10,7 L3,-2z" ${WING}/></g></g>`);
+    const b = $("#bird", yard), mv = (p) => b.setAttribute("transform", `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})`), wing = (n) => $$(".wf", b).forEach((e) => (e.style.display = e.classList.contains("wf" + n) ? "" : "none"));
+    ev("bird", { at: "arrive" }); mv(from);
+    const fly = async (a0, a1, lift) => { const t0 = performance.now(); for (;;) { const u = Math.min(1, (performance.now() - t0) / T); mv([a0[0] + (a1[0] - a0[0]) * u, a0[1] + (a1[1] - a0[1]) * u - Math.sin(u * Math.PI) * lift * k]); wing(u >= 1 ? 0 : 1 + (Math.floor((performance.now() - t0) / 90) % 2)); if (u >= 1) break; await frame(); } };
+    if (T) await fly(from, to, 14); else mv(to);
+    wing(0); ev("bird", { at: "landed" });
+    await sleep(3200);
+    if (T) { ev("bird", { at: "leaving" }); await fly(to, [to[0] + (from[0] - to[0]) * 1.4, to[1] + (from[1] - to[1]) * 1.4], 10); }
     b.remove(); ev("bird", { at: "gone" });
   }
   setInterval(() => { if (st.outside && !st.reduce && Math.random() < 0.35) birdVisit(); }, 9000);
@@ -542,7 +595,13 @@
     const css = [...document.styleSheets].map((sh) => { try { return [...sh.cssRules].map((r) => r.cssText).join(""); } catch (e) { return ""; } }).join(""); c.insertAdjacentHTML("afterbegin", `<style>${css}</style>`);
     const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(c)], { type: "image/svg+xml;charset=utf-8" })), img = new Image(); img.src = url; await img.decode();
     const k = Math.min(2, 1800 / vb[2]), cv = document.createElement("canvas"); cv.width = Math.round(vb[2] * k); cv.height = Math.round(vb[3] * k); const x = cv.getContext("2d"); x.fillStyle = getComputedStyle(document.body).backgroundColor; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
-    const blob = await new Promise((r) => cv.toBlob(r, "image/png")), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `field-headquarters-${st.outside ? "yard" : "house-view-" + (st.view + 1)}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); say("Saved a photo."); ev("photo", { w: cv.width, h: cv.height });
+    const blob = await new Promise((r) => cv.toBlob(r, "image/png")), name = `field-headquarters-${st.outside ? "yard" : "house-view-" + (st.view + 1)}.png`;
+    /* a viewer that blocks plain downloads offers its own save (the runtime's downloads capability: claude.use("downloads").save({ filename, data }),
+       or window.claude.downloads.save); each is tried inside try, and the plain download is the fallback. Nothing here throws. */
+    let saved = false;
+    try { const c = window.claude, dl = c && (typeof c.use === "function" ? await Promise.race([c.use("downloads"), new Promise((r) => setTimeout(() => r(null), 1500))]) : null) || (c && c.downloads); if (dl && typeof dl.save === "function") { await dl.save({ name, filename: name, data: blob }); saved = true; } } catch (e) { saved = false; }
+    if (!saved) { try { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } catch (e) { /* the viewer refused: the page stays as it is */ } }
+    ev("photoSaved", { via: saved ? "viewer" : "plain" }); say("Saved a photo."); ev("photo", { w: cv.width, h: cv.height });
   }
 
   /* ---- life of its own: after a while with no press, it does something that fits the time of day ---- */
@@ -568,7 +627,7 @@
     $$("[data-view]").forEach((b) => pr(b, +b.dataset.view === st.view)); $$("[data-room]").forEach((b) => pr(b, b.dataset.room === (st.state === "task" ? st.task : st.want)));
     $$("[data-sw]").forEach((b) => pr(b, st.on.has(b.dataset.sw))); $$("[data-time]").forEach((b) => pr(b, b.dataset.time === st.time));
     pr($("#mute"), st.mute); pr($("#reduce"), st.reduce); pr($("#dark"), st.dark); pr($("#life"), st.life); pr($("#aim"), st.aim);
-    $$("[data-focus]").forEach((b) => pr(b, (b.dataset.focus === "one") === st.focus)); $$("[data-where]").forEach((b) => pr(b, (b.dataset.where === "yard") === st.outside));
+    $$("[data-yfocus]").forEach((b) => pr(b, (b.dataset.yfocus === "one") === st.yfocus)); $$("[data-focus]").forEach((b) => pr(b, (b.dataset.focus === "one") === st.focus)); $$("[data-where]").forEach((b) => pr(b, (b.dataset.where === "yard") === st.outside));
     $$("[data-yard]").forEach((b) => pr(b, b.dataset.yard === "porch" ? st.porch : b.dataset.yard === "flag" ? st.flag : st.wet));
   }
   $$("[data-view]").forEach((b) => b.addEventListener("click", () => { wake(); setView(+b.dataset.view); }));
@@ -576,11 +635,10 @@
   $$("[data-sw]").forEach((b) => b.addEventListener("click", () => press(b.dataset.sw)));
   $$("[data-time]").forEach((b) => b.addEventListener("click", () => setTime(b.dataset.time)));
   $$("[data-focus]").forEach((b) => b.addEventListener("click", () => { st.focus = b.dataset.focus === "one"; paintState(); syncPressed(); camTo(); }));
+  $$("[data-yfocus]").forEach((b) => b.addEventListener("click", () => { st.yfocus = b.dataset.yfocus === "one"; syncPressed(); yardCam("ease"); }));
   $$("[data-where]").forEach((b) => b.addEventListener("click", async () => { wake(); if (b.dataset.where === "yard") await goOutside(); else { await goInside(); if (!st.outside && st.state === "task" && st.task === "door") goTo("main"); } }));
   $$("[data-move]").forEach((b) => b.addEventListener("click", () => moveDo(b.dataset.move)));
   $$("[data-trick]").forEach((b) => b.addEventListener("click", () => trick(b.dataset.trick)));
-  const THINGS = { desk: "desk", bed: "bed", armchair: "armchair", bookcase: "bookcase-b", window: "sills", workbench: "workbench", case: "case-a", stove: "stove", chalk: "chalkboard", garden: "garden-full", flag: "pole", porch: "porchSwitch", feeder: "feeder" };
-  $$("[data-thing]").forEach((b) => b.addEventListener("click", () => useThing(THINGS[b.dataset.thing])));
   $$("[data-yard]").forEach((b) => b.addEventListener("click", () => { const k = b.dataset.yard; useThing(k === "porch" ? "porchSwitch" : k === "flag" ? "pole" : "garden-full"); }));
   $$("[data-dog]").forEach((b) => b.addEventListener("click", () => { const k = b.dataset.dog; if (k === "throw") throwBall(null); else if (k === "call") callDog(); else if (k === "bed") sendBed(); else if (k === "bowls") fillBowls(); }));
   $("#aim").addEventListener("click", () => { st.aim = !st.aim; syncPressed(); say(st.aim ? "Press a spot to throw the ball there." : "Throwing at a spot is off."); });
@@ -594,7 +652,7 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") $$("[data-menu]").forEach((o) => { const m = $("#" + o.dataset.menu + "Menu"); if (!m.hidden) { m.hidden = true; o.setAttribute("aria-expanded", "false"); o.focus(); } }); });
 
   /* start: the gorilla at the desk, the dog in its bed, the day */
-  window.HQ = { st, A, EV, goTo, setCam, camVb, putDog, putGor, doTask, press, setView, setTime, setOutside, router: getRouter, routerFor, plan, pj, PJ, unPJ, doors: CFG.doors, room: (id) => CFG.rooms[id], useThing, moveDo, trick, throwBall, petDog, callDog, sendBed, fillBowls, birdVisit, photo, goOutside, goInside, walkAnywhere, lifeAct, waterGarden, flagToggle, porchToggle, say, MOVES, YP, CFG, nearUse, arrowStep, reachable, chalk };
+  window.HQ = { st, A, EV, goTo, setCam, camVb, yardCam, yardTarget, putDog, putGor, doTask, press, setView, setTime, setOutside, router: getRouter, routerFor, plan, pj, PJ, unPJ, doors: CFG.doors, room: (id) => CFG.rooms[id], useThing, moveDo, trick, throwBall, petDog, callDog, sendBed, fillBowls, birdVisit, photo, goOutside, goInside, walkAnywhere, lifeAct, ballAt, setD, waterGarden, flagToggle, porchToggle, say, MOVES, YP, CFG, nearUse, arrowStep, reachable, chalk };
   { const t0 = plan().tasks.main; st.dog = t0.dog.slice(); st.dogZ = t0.dogZ; st.dogAfter = "dogbed"; st.dogMir = true; }
   st.on = new Set(CFG.on.day); setView(0); window.HQ.ready = true; window.HQ.readyAt = performance.now();
   st.idleSince = performance.now();
