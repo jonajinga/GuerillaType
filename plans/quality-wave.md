@@ -79,7 +79,7 @@ The results card's design board is checked against the design standard first. Th
 
 ## After the wave
 
-The rest of Wave A's small items close the wave or follow it: the five 1911 articles restored with their note, Dialogue's typed marks and "Dialogue only", dispatcher calls in Stats, and the records refreshed. Wave B follows. The Quarters and Depot wave is planned in a session of its own meanwhile.
+The rest of Wave A's small items close the wave or follow it: the five 1911 articles restored with their note, Dialogue's typed marks and "Dialogue only", dispatcher calls in Stats, and the records refreshed. Wave B follows. The Quarters and Depot wave is planned in a session of its own meanwhile, and so is the achievements wave, with ranks and honors as its second half (plans/achievements.md, "The achievements wave"; plans/ranks-and-honors.md).
 
 ## When it is done
 

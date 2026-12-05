@@ -6,6 +6,7 @@ Six plans for making GuerillaType ready for launch, written on 15 October 2026 f
 |---|---|
 | [Accessibility](accessibility.md) | Keyboard, screen readers, low vision, motion, themes, games, and the tests that keep it all true. |
 | [Achievements](achievements.md) | Finishing the inspection, fixing the defects, one honest catalog, a display worth looking at. |
+| [Ranks and honors](ranks-and-honors.md) | Ranks earned and kept, grades and steps above Legend, the keycap insignia, ribbons, stripes and the promotion. |
 | [Lessons](lessons.md) | A new course: cumulative, layout-aware, graded, adaptive, and never memorized. |
 | [Design system and style guide](design-system.md) | Brand, tokens, components, layout, clean-up, and a living style guide. |
 | [Icons](icons.md) | One icon set, one meaning per symbol, complete app icons. |

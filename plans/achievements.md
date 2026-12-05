@@ -128,13 +128,40 @@ A new `check-achievements` gate runs the fixture harness and fails the build whe
 
 The gate passes. The baseline table from phase 0 shows every achievement earnable, none earned wrongly, none ever removed. The stats page shows families, ladders, progress and dates, reads correctly with a screen reader, and its total is the true total.
 
+## The achievements wave (December 5, 2026)
+
+The owner, December 5, 2026: "I see massive room for expanding our achievements tiers/options," and, on the recommendations below, "I accept your recommendations, write it into the plan for both achievements and rank structure." The rank half is plans/ranks-and-honors.md.
+
+**Where it starts.** The engine defines 534 achievements in 40 groups (506 shown without accounts). Seventeen are hidden. Stats shows progress on six ladders (speed, runs, streak, level, characters and hours); every other achievement is a card that is either earned or not. That is already more than most large games carry, so the wave expands in depth, not in count: a flat grid of a thousand cards would mean nothing and would break the Stats page's calm ceiling and size budget.
+
+**The owner's decisions:**
+
+1. **A wave of its own**, after the quality wave, planned in detail in a session of its own, with ranks and honors as its second half.
+2. **Plain numbered tiers** ("Endurance, tier 3"). Bronze to Diamond stays the name of the speed challenges alone.
+3. **Each tier pays a small amount of GuerillaCoin**, with the amounts set in the Quarters wave so the economy is planned in one place.
+4. **Rarity, with accounts.** "Earned by 4% of people," counted from the account service's totals of synced achievements, rounded, and shown only once 30 or more people have earned it. The build without accounts shows no rarity. This replaces decision 5 below for the build with accounts; nothing is gathered from anyone's browser beyond what sync already keeps.
+5. **Dated achievements are yearly only**, never a limited-time offer.
+
+**What it builds:**
+
+1. **Families with tiers.** The 534 cards fold into about 120 to 150 families, each one card with five to seven tiers, a progress bar and the next step named ("Endurance: tier 3 of 6, 41 of 60 minutes"). Every mode, text kind, game and layout has a family: play it, master it, go deep in it. About 1,200 to 1,500 tier steps behind fewer cards than today.
+2. **Collections that grow with the library.** Every myth, a whole book, a cookbook's recipes, each 911 call type, the encyclopedia from A to Z, each layout and each language, counted on the family's card ("12 of 94 myths typed"), never a card each. A collection's size is computed from the library.
+3. **Tiers above the present top** for people who stay for years: ten million characters, a 1,000-day longest streak, 500 hours.
+4. **More hidden achievements**, from 17 to 30 or 40, each judged from data the site already keeps, never from the typed text.
+5. **Dated achievements:** Your year in typing, the text of the year, and twelve monthly goals in one year, each earnable only in its year and kept forever.
+6. **Together**, in the build with accounts only: duels, camps, teams and classes, for practice, never for publicity.
+7. **Rarity**, as in decision 4.
+8. **Ribbons.** The top tier of each family awards a ribbon worn under the rank (plans/ranks-and-honors.md).
+
+**What comes first.** Phase 3 here (one card per ladder, partly built in `stats/achievements-view.js`, `ladderOf`), phase 4 (judging history on load, after an import and after a sync) and phase 5 (the words). Then each new family is mostly data, and the gate proves that every tier can be earned, is judged from data the site keeps, and states its condition exactly. No tier is ever taken away, and no earned achievement is lost when cards fold into families: each old id maps to its family's tier, dated as before.
+
 ## Decisions for you
 
 1. **The minimum for a run to count.** Decided on 15 October: at least 20 keystrokes and at least 5 seconds of typing, and not flagged as suspect. The same rule governs streaks and XP, so that "a run" means one thing everywhere.
 2. **Streak badges.** Recommendation: base them on the longest streak ever reached, so a missed day never costs a badge.
 3. **Easter eggs.** Recommendation: keep them, judged in memory at the end of the run, so nothing about the typed text is stored.
 4. **The size of the catalog.** Recommendation: 150 to 180 achievements, every one earnable.
-5. **Rarity** ("earned by 4 percent of people"). Recommendation: no. It needs data from everyone's browser, which the site's privacy rules rightly forbid.
+5. **Rarity** ("earned by 4 percent of people"). Recommendation: no. (Replaced for the build with accounts on December 5, 2026; see "The achievements wave".) It needs data from everyone's browser, which the site's privacy rules rightly forbid.
 6. **The hand-granted label on public profiles.** Decided 8 November 2026: removed. No badge is granted by hand; Early adopter, worked out from an account's age, is the only badge a public profile shows (migration 0010 drops the table that held hand-granted ones).
 
 ## Quiet standard (added 14 November 2026)

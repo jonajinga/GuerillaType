@@ -4,7 +4,7 @@ The owner's decisions of 22 November 2026, after the list of ideas offered in th
 
 ## Decided
 
-1. **Ranks** (plans in TODO.md, "Ranks with insignia"): twelve guerrilla ranks over the skill levels, following the current level up and down. Shown with every codename: "the owner: Definitely add their ranks to their handles."
+1. **Ranks** (plans in TODO.md, "Ranks with insignia"): twelve guerrilla ranks over the skill levels, following the current level up and down (replaced December 5, 2026: a rank is earned and kept, with the current pace beside it; plans/ranks-and-honors.md). Shown with every codename: "the owner: Definitely add their ranks to their handles."
 2. **Codenames.** "Rename handles to codenames": every visitor-facing "handle" becomes "codename" (addresses and internal names stay). A rank and codename read together, for example "Scout BrassKestrel482".
 3. **Missions.** **Built on task/missions (23 November 2026; plans/boards.md, "Missions and the field report").** Daily goals stay exactly as they are. Missions are added beside them: daily, weekly, monthly and annual, each a short set of tasks (for example "15 minutes, or three quotes at 95%"). A week of dailies completes a campaign.
 4. **The field report.** **Built on task/missions (23 November 2026; plans/boards.md, "Missions and the field report").** A weekly dispatch in the Field Post: what you typed, your best run, your rank's progress and one key to work on, written as a briefing.
