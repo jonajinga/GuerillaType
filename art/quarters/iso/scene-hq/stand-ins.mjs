@@ -68,48 +68,45 @@ export function switchPost(id) {
   });
 }
 
-/* ---- the pegboard rack -------------------------------------------------------------------------------- */
-export function pegRack() {
-  const w = 1.4, d = 0.16, h = 1.5, p = [], Y = d + 0.004;
-  p.push(box(0.05, 0, 0, 0.1, d, 0.1, "woodDark"), box(w - 0.15, 0, 0, 0.1, d, 0.1, "woodDark"));
-  p.push(box(0, 0.03, 0.1, w, 0.07, h - 0.1, "cork"));
-  p.push(box(0, 0.02, h - 0.04, w, 0.09, 0.04, "woodDark"));
-  const f = (pts, mat, y = Y) => leafOf([{ pts: pts.map(([x, z]) => [x, y, z]), n: [0, 1, 0], mat }]);
+/* ---- the pegboard: a panel that hangs on a wall, a frame round a cork-colored board, five tools and a shelf with tins ------- */
+export const PEG_W = 1.3, PEG_H = 1.0;
+export function pegBoard() {
+  const w = PEG_W, h = PEG_H, d = 0.07, Y = 0.05, p = [];
+  p.push(box(0, 0, 0, w, 0.04, h, "cork"));                                   // the board, against the wall
+  const f = 0.05;
+  p.push(box(0, 0, 0, w, d, f, "woodDark"), box(0, 0, h - f, w, d, f, "woodDark"), box(0, 0, f, f, d, h - 2 * f, "woodDark"), box(w - f, 0, f, f, d, h - 2 * f, "woodDark"));
+  const fl = (pts, mat) => leafOf([{ pts: pts.map(([x, z]) => [x, Y, z]), n: [0, 1, 0], mat }]);
   const rect = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
-  // a dotted grid of peg holes (one thin path of dots would be many elements: three rows of short dashes)
-  const holes = []; for (const zz of [0.3, 0.7, 1.1]) holes.push([[0.1, Y + 0.001, zz], [w - 0.1, Y + 0.001, zz]]);
-  p.push(leafOf([{ pts: rect(0.08, 0.28, w - 0.08, 0.32).map(([x, z]) => [x, Y, z]), n: [0, 1, 0], mat: "cork", lines: holes, lineMat: "cork", lineW: 1.6 }]));
-  // a hammer: handle and head
-  p.push(f(rect(0.17, 0.62, 0.21, 1.12), "wood"), f(rect(0.1, 1.06, 0.28, 1.17), "steel"));
-  // a saw: a long blade tapering, a handle
-  p.push(f([[0.42, 1.2], [0.8, 1.2], [0.8, 0.98], [0.42, 0.86]], "steel"), f(rect(0.8, 0.98, 0.9, 1.2), "woodDark"));
-  // a wrench
-  p.push(f(rect(0.98, 0.6, 1.03, 1.1), "iron"), f(rect(0.93, 1.06, 1.08, 1.18), "iron"));
-  // pliers, crossed, and a mallet
-  p.push(f(rect(1.14, 0.7, 1.18, 1.1), "iron"), f(rect(1.2, 0.7, 1.24, 1.1), "red"));
-  p.push(f(rect(0.5, 0.5, 0.78, 0.7), "wood"), f(rect(0.62, 0.3, 0.66, 0.5), "woodDark"));
-  // a shelf strip with a tin and a spirit level
-  p.push(box(0.4, d, 0.2, 0.8, 0.08, 0.03, "woodDark"));
-  p.push(cyl(0.58, d + 0.06, 0.23, 0.07, 0.12, "red"), cyl(0.86, d + 0.06, 0.23, 0.05, 0.1, "olive"));
-  return group(p, { id: "peg-rack", shadow: true });
+  // a row of peg holes, as short dashes
+  p.push(leafOf([{ pts: rect(0.1, 0.8, w - 0.1, 0.82).map(([x, z]) => [x, Y, z]), n: [0, 1, 0], mat: "cork", lines: [[[0.12, Y, 0.81], [w - 0.12, Y, 0.81]]], lineMat: "cork", lineW: 1.6 }]));
+  // a hammer: a wood handle, a steel head
+  p.push(fl(rect(0.16, 0.42, 0.22, 0.86), "wood"), fl(rect(0.09, 0.8, 0.3, 0.92), "steel"));
+  // a saw: a steel blade tapering to the tip, a dark handle
+  p.push(fl([[0.4, 0.88], [0.78, 0.88], [0.78, 0.7], [0.4, 0.6]], "steel"), fl(rect(0.78, 0.66, 0.9, 0.88), "woodDark"));
+  // a wrench, pliers (iron with red grips) and a mallet
+  p.push(fl(rect(0.98, 0.5, 1.04, 0.9), "iron"), fl(rect(0.93, 0.84, 1.09, 0.95), "iron"));
+  p.push(fl(rect(1.14, 0.55, 1.18, 0.88), "iron"), fl(rect(1.2, 0.55, 1.24, 0.88), "red"));
+  p.push(fl(rect(0.46, 0.4, 0.74, 0.55), "wood"), fl(rect(0.58, 0.18, 0.62, 0.4), "woodDark"));
+  // a shelf strip with two tins
+  p.push(box(0.3, 0.0, 0.1, 0.9, 0.16, 0.04, "wood"));
+  p.push(cyl(0.5, 0.09, 0.14, 0.06, 0.12, "red"), cyl(0.82, 0.09, 0.14, 0.05, 0.1, "olive"));
+  return group(p, { id: "peg-board", shadow: true });
 }
-export const PEG_RACK = spec("peg-rack", 1.4, 0.16, 1.5, pegRack);
+export const PEG_BOARD = spec("peg-board", PEG_W, 0.16, PEG_H, pegBoard);
 
-/* ---- the jar shelf ---------------------------------------------------------------------------------- */
+/* ---- the jar shelf: a wood frame and four boards, a dark back, jars of jam with brass lids ----------------------------- */
 export function jarShelf() {
   const w = 1.1, d = 0.42, h = 1.55, p = [];
   const jam = ["red", "marigold", "olive", "rose", "pumpkin", "blue"];
-  p.push(box(0, 0, 0, 0.07, d, h, "wood"), box(w - 0.07, 0, 0, 0.07, d, h, "wood"), box(0.07, 0.06, 0.1, w - 0.14, 0.03, h - 0.14, ["var(--vb-woodDark-lo)", "var(--vb-woodDark-lo)", "var(--vb-woodDark-lo)"]));
-  p.push(box(0, 0, h - 0.06, w, d, 0.06, "wood"), box(0.07, 0, 0, w - 0.14, d, 0.1, "woodDark"));
+  p.push(box(0, 0, 0, w, 0.04, h, ["var(--vb-woodDark-hi)", "var(--vb-woodDark)", "var(--vb-woodDark-lo)"]));            // the back
+  p.push(box(0, 0, 0, 0.07, d, h, "wood"), box(w - 0.07, 0, 0, 0.07, d, h, "wood"), box(0, 0, h - 0.06, w, d, 0.06, "wood"), box(0.07, 0.04, 0, w - 0.14, d - 0.04, 0.1, "woodDark"));
   const jars = [];
   [0.1, 0.62, 1.1].forEach((z, k) => {
     if (k) p.push(box(0.07, 0.04, z, w - 0.14, d - 0.04, 0.04, "wood"));
-    const zz = z + (k ? 0.04 : 0);
-    const n = k === 1 ? 3 : 4;
+    const zz = z + (k ? 0.04 : 0), n = k === 1 ? 3 : 4;
     for (let i = 0; i < n; i++) {
       const cx = 0.2 + i * (n === 4 ? 0.23 : 0.3), cy = 0.24, r = 0.075 + (i % 2) * 0.012, hh = 0.2 + ((i + k) % 3) * 0.04;
-      jars.push(cyl(cx, cy, zz, r, hh, jam[(i + k * 2) % jam.length]), cyl(cx, cy, zz + hh, r * 0.9, 0.025, "brass"));
-      jars.push(clearGlass(cyl(cx, cy, zz, r + 0.012, hh + 0.01, "glass")));
+      jars.push(cyl(cx, cy, zz, r, hh, jam[(i + k * 2) % jam.length]), cyl(cx, cy, zz + hh, r * 0.9, 0.03, "brass"));
     }
   });
   p.push(...jars);

@@ -169,7 +169,7 @@ function houseWalls(st, p, view, mode) {
       const jw = 0.1, { z1 } = o, hh = Math.min(z1, cap);
       out.push(ob(a0, a0 + jw, -0.2, hh, -0.03, T + 0.03, TRIM), ob(a1 - jw, a1, -0.2, hh, -0.03, T + 0.03, TRIM));
       if (cap >= z1) out.push(ob(a0 + jw, a1 - jw, z1 - 0.12, z1, -0.03, T + 0.03, TRIM)); // the lintel
-      out.push(ob(a0 + jw, a1 - jw, -0.2, 0.05, 0, T + 0.03, TRIM)); // the threshold
+      out.push(ob(a0 + jw, a1 - jw, -0.2, 0.03, 0, T, "stone")); // the threshold: a stone step the width of the wall, a thin one so it never reads as a slab on the floor
       if (!near && !inner && cap >= z1) out.push(ob(a0 + jw, a1 - jw, 0.05, z1 - 0.12, mid - 0.02, mid + 0.02, DARK)); // dark inside the frame
     }
   }

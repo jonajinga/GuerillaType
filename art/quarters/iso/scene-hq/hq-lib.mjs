@@ -9,6 +9,8 @@ import { RANK } from "../scene/lib.mjs";
 export const W = 5, D = 4;                      // the main room: the rotation origin of every view
 export const S = 56;                            // the scale of the inside view (one floor square is 56 px across)
 export const VIEWS = [0, 1, 2, 3];
+/* the walkers' bodies: the radius of the circle each keeps clear of walls and furniture, in floor squares */
+export const BODY = { gorilla: 0.32, dog: 0.2 };
 export const ROOM_IDS = ["main", "bunk", "study", "workshop", "hall"];
 export { ROOMS };
 /* what each room is called on its button, and its wallpaper and flooring (finishes.mjs) */
@@ -30,11 +32,13 @@ export function nearestRoom(x, y) {
 
 /* the doorways between rooms (plan rectangles, from room-hq.mjs's openings): where the walking search may cross a wall */
 export const DOORS = [
-  { id: "in", x0: 5, x1: 5.25, y0: 0.5, y1: 1.75, a: "main", b: null },
-  { id: "main-bunk", x0: -0.25, x1: 0, y0: 1.25, y1: 2.5, a: "main", b: "bunk" },
-  { id: "bunk-study", x0: -3.5, x1: -3.25, y0: 0.75, y1: 2, a: "bunk", b: "study" },
-  { id: "study-workshop", x0: -6.25, x1: -5, y0: 3, y1: 3.25, a: "study", b: "workshop" },
-  { id: "main-hall", x0: 1.75, x1: 3, y0: 4, y1: 4.25, a: "main", b: "hall" },
+  /* x0..y1: the opening in the wall; a, b: the rooms it joins; into: the unit vector of the room the leaf swings into (x, y);
+     hinge: the jamb that carries it, "lo" the low end of the opening along the wall, "hi" the high end */
+  { id: "in", x0: 5, x1: 5.25, y0: 0.5, y1: 1.75, a: "main", b: null, into: [-1, 0], hinge: "hi" },
+  { id: "main-bunk", x0: -0.25, x1: 0, y0: 1.25, y1: 2.5, a: "main", b: "bunk", into: [-1, 0], hinge: "hi" },
+  { id: "bunk-study", x0: -3.5, x1: -3.25, y0: 0.75, y1: 2, a: "bunk", b: "study", into: [-1, 0], hinge: "hi" },
+  { id: "study-workshop", x0: -6.25, x1: -5, y0: 3, y1: 3.25, a: "study", b: "workshop", into: [0, 1], hinge: "hi" },
+  { id: "main-hall", x0: 1.75, x1: 3, y0: 4, y1: 4.25, a: "main", b: "hall", into: [0, 1], hinge: "hi" },
 ];
 
 /* world to screen for a view, at scale s */
@@ -51,13 +55,51 @@ export const FACE_R = { S: 0, W: 1, N: 2, E: 3 };
 export const FACE_VEC = [[0, 1], [-1, 0], [0, -1], [1, 0]];
 
 /* ---- drawing one top-level thing ------------------------------------------------------------------------ */
+/* a face smaller than this (in floor squares across its screen box) takes its material's base tone: three tones on a book or a jar read as noise and cost three paths */
+export const SMALL = 0.5;
 const GLASS = /var\(--vb-glass/;
-/* like the scene renderer's drawThing, but glass is clear (a translucent flat that casts no outline), and the
-   parts carry no class unless the thing gave one. R is the scene renderer. */
+/* the screen box of a path made of M L V H A Z (as the renderer writes them); arcs add their radii, so it only errs wide */
+function pathBox(d) {
+  let x = 0, y = 0, x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const add = (px, py, r = 0, ry = r) => { x0 = Math.min(x0, px - r); x1 = Math.max(x1, px + r); y0 = Math.min(y0, py - ry); y1 = Math.max(y1, py + ry); };
+  for (const m of d.matchAll(/([MLVHAZ])([^MLVHAZ]*)/g)) {
+    const v = m[2].trim().split(/[ ,]+/).filter(Boolean).map(Number);
+    if (m[1] === "M" || m[1] === "L") { x = v[0]; y = v[1]; add(x, y); }
+    else if (m[1] === "V") { y = v[0]; add(x, y); }
+    else if (m[1] === "H") { x = v[0]; add(x, y); }
+    else if (m[1] === "A") { add(x, y, v[0], v[1]); x = v[5]; y = v[6]; add(x, y, v[0], v[1]); }
+  }
+  return [x0, y0, x1, y1];
+}
+const boxHit = (a, b, pad) => a[0] < b[2] + pad && b[0] < a[2] + pad && a[1] < b[3] + pad && b[1] < a[3] + pad;
+/* Merge parts that share a paint (fill, class, rule) into one path, wherever that cannot change what is seen: a part
+   moves back to the earliest part it matches only if its box misses every part drawn in between. */
+export function mergeParts(parts, pad = -1) {
+  const out = [];
+  for (const p of parts) {
+    if (p.kind === "r") { out.push({ ...p, box: null }); continue; }
+    const key = p.kind === "l" ? `l|${p.stroke}|${p.cls}|${p.w || ""}` : `${p.kind}|${p.fill}|${p.cls}|${p.rule || ""}|${p.op ?? ""}`;
+    const bx = pathBox(p.d);
+    let at = -1;
+    for (let j = out.length - 1; j >= 0; j--) {
+      const q = out[j];
+      if (q.key === key) { at = j; break; }
+      if (!q.box || boxHit(q.box, bx, pad)) break;
+    }
+    if (at >= 0) { const q = out[at]; q.d += p.d; q.box = [Math.min(q.box[0], bx[0]), Math.min(q.box[1], bx[1]), Math.max(q.box[2], bx[2]), Math.max(q.box[3], bx[3])]; }
+    else out.push({ ...p, key, box: bx });
+  }
+  return out;
+}
+/* like the scene renderer's drawThing, but glass is clear (a translucent flat that casts no outline), faces that share
+   a paint are one path, and the parts carry no class unless the thing gave one. R is the scene renderer. */
 export function drawThing(R, n, o = {}) {
   const k = R.k, OUT = RANK.out * k, IN = RANK.inner * k, FINE = RANK.fine * k, num = R.num;
-  const parts = R.nodeParts(n, o.cls || "");
+  let parts = R.nodeParts(n, o.cls || "");
   for (const p of parts) if (p.kind === "f" && GLASS.test(p.fill || "")) { p.kind = "t"; p.op = p.op ?? 0.3; }
+  const raw = parts.length;
+  if (o.collapse !== false) for (const p of parts) if (p.kind === "f" && p.fill && /-(hi|lo)\)$/.test(p.fill)) { const b = pathBox(p.d); if ((b[2] - b[0]) * (b[3] - b[1]) < (SMALL * R.S) ** 2) p.fill = p.fill.replace(/-(hi|lo)\)$/, ")"); }
+  parts = mergeParts(parts);
   const attr = (c) => (c ? ` class="${c}"` : "");
   const byCls = new Map();
   for (const p of parts) if (p.kind === "f") { if (!byCls.has(p.cls)) byCls.set(p.cls, []); byCls.get(p.cls).push(p.d); }
@@ -70,7 +112,7 @@ export function drawThing(R, n, o = {}) {
     else if (p.kind === "t") s += `<path${attr(p.cls)} d="${p.d}" fill="${p.fill}"${p.op ? ` fill-opacity="${p.op}"` : ""}${p.rule ? ` fill-rule="${p.rule}"` : ""}/>`;
     else s += `<path${attr(p.cls)} d="${p.d}" fill="none" stroke="${p.stroke}" stroke-width="${num(p.w ? p.w * k : FINE)}" stroke-linecap="round"/>`;
   }
-  return { svg: s, under: [...byCls.values()].flat().join(""), parts: parts.length };
+  return { svg: s, under: [...byCls.values()].flat().join(""), parts: parts.length, rawParts: raw };
 }
 
 /* a box a thing fills on the floor (world), from its solid */

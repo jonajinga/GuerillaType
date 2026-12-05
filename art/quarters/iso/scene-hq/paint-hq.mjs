@@ -13,7 +13,7 @@ import { group, order, rbb } from "../kit.mjs";
 import { leaves, bbOf, dirW, RIM_DEFS, STATE_RIM } from "../scene/lib.mjs";
 import { hullOf } from "../scene/paint.mjs";
 import { SWITCH_IDS } from "./house.mjs";
-import { ROOMS, ROOM_IDS, W, D, drawThing, roomAt, nearestRoom, r2, countEls } from "./hq-lib.mjs";
+import { ROOMS, ROOM_IDS, DOORS, W, D, drawThing, roomAt, nearestRoom, r2, countEls } from "./hq-lib.mjs";
 
 export const STATE_CSS = [
   ...SWITCH_IDS.map((s) => `.sx:not(.s-${s}) .on-${s},.sx.s-${s} .off-${s}{display:none}`),
@@ -23,14 +23,21 @@ export const STATE_CSS = [
   STATE_RIM,
   /* lamplight on the walls and rim at dusk and night belongs to the lit room only */
 ].join("");
-/* the focus option: a room not in focus is dimmed a little */
-export const FOCUS_CSS = `.sx.focus .rm:not(.on){filter:saturate(.45) brightness(.8)}.sx.focus.m-dark .rm:not(.on){filter:saturate(.45) brightness(.7)}`;
+/* the focus option: a room that is not in focus is much dimmer and drawn at low detail: walls and the outlines of things
+   only (no inner edges, no fine lines, no shadows, no light) */
+export const FOCUS_CSS = [
+  `.sx.focus.m-light .rm:not(.on){filter:url(#hdimL)}.sx.focus.m-dark .rm:not(.on){filter:url(#hdimD)}`,
+  `.sx.focus .rm:not(.on) path[stroke-opacity]{stroke:none}`,
+  `.sx.focus .rm:not(.on) path[fill=none],.sx.focus .rm.shd:not(.on){display:none}`,
+].join("");
+/* what the dimming does to a color: 30 percent of it, 70 percent of the page (a light page or a dark one) */
+export const dimFilters = (pre = "h") => [["L", [0.953, 0.925, 0.875]], ["D", [0.086, 0.075, 0.059]]].map(([k, c]) => `<filter id="${pre}dim${k}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feComponentTransfer>${["R", "G", "B"].map((ch, i) => `<feFunc${ch} type="linear" slope=".3" intercept="${(c[i] * 0.7).toFixed(3)}"/>`).join("")}</feComponentTransfer></filter>`).join("");
 
 const E = 1e-6;
 
 export function paintHouse(h, o = {}) {
   const { R, shell, nodes, pre, pj, view, S } = h, n = R.num;
-  const defs = [R.filters(), RIM_DEFS];
+  const defs = [R.filters(), RIM_DEFS, dimFilters(pre)];
   const P = (pts) => pts.map((q) => q.map(n).join(" ")).join("L");
   const poly = (pts) => `M${P(pts)}Z`;
   const stop = (of, c, a) => `<stop offset="${of}" style="stop-color:var(--${c});stop-opacity:${a}"/>`;
@@ -48,17 +55,19 @@ export function paintHouse(h, o = {}) {
   for (const [room, ls] of fgroups) floors += `<g class="${rmc(room)}" data-room="${room}">${drawThing(R, group(ls, { id: "floor-" + room }), edgeLine).svg}</g>`;
 
   /* 2. the standing walls, in the kit's order, in runs by room */
-  const stand = shell.standing, ord = order(stand, view, W, D);
+  // a doorway's own frame (its jambs, header and pane) is sorted with the things, so a figure in the doorway can stand behind the near jamb and in front of the far one
+  const inFrame = (s) => DOORS.some((d) => Math.min(s.bb[3], d.x1) - Math.max(s.bb[0], d.x0) > 0.04 && Math.min(s.bb[4], d.y1) - Math.max(s.bb[1], d.y0) > 0.04);
+  const stand = shell.standing.filter((s) => !inFrame(s)), frames = shell.standing.filter(inFrame), ord = order(stand, view, W, D);
   const roomOf = (s) => nearestRoom((s.bb[0] + s.bb[3]) / 2, (s.bb[1] + s.bb[4]) / 2);
   let walls = "", run = [], runRoom = null;
-  const flush = () => { if (run.length) walls += `<g class="${rmc(runRoom)}" data-room="${runRoom}">${drawThing(R, group(run, { id: "walls" }), edgeLine).svg}</g>`; run = []; };
+  const flush = () => { if (run.length) walls += `<g class="${rmc(runRoom)}" data-room="${runRoom}" data-bb="${run.map((q) => q.bb.map(r2).join(" ")).join(";")}">${drawThing(R, group(run, { id: "walls" }), edgeLine).svg}</g>`; run = []; };
   for (const i of ord) { const s = stand[i], rm = roomOf(s); if (rm !== runRoom) { flush(); runRoom = rm; } run.push(s); }
   flush();
 
   /* the volume of a room (its floor to the wall tops), for clipping its light to itself */
   const volHull = (r) => hullOf([[r.x0, r.y0], [r.x1, r.y0], [r.x1, r.y1], [r.x0, r.y1]].flatMap(([x, y]) => [pj(x, y, 0), pj(x, y, 3)]));
   for (const id of ROOM_IDS) defs.push(`<clipPath id="${pre}c-${id}"><path d="${poly(volHull(ROOMS[id]))}"/></clipPath>`);
-  const clipped = (room, cls, inner) => `<g clip-path="url(#${pre}c-${room})"${cls ? ` class="${cls}"` : ""}>${inner}</g>`;
+  const clipped = (room, cls, inner) => `<g clip-path="url(#${pre}c-${room})" class="rm rm-${room}${cls ? " " + cls : ""}">${inner}</g>`;
   const fl2 = (pts) => pts.map(([x, y]) => pj(x, y, 0));
   const matF = (() => { const o0 = pj(0, 0, 0), a = pj(1, 0, 0), b = pj(0, 1, 0); return [a[0] - o0[0], a[1] - o0[1], b[0] - o0[0], b[1] - o0[1], o0[0], o0[1]].map((q) => Math.round(q * 100) / 100); })();
   const ellW = (cx, cy, rx, ry, grad, cls) => `<ellipse class="${cls}" transform="matrix(${matF.join(" ")})" cx="${r2(cx)}" cy="${r2(cy)}" rx="${rx}" ry="${ry}" fill="url(#${pre}${grad})"/>`;
@@ -141,21 +150,25 @@ export function paintHouse(h, o = {}) {
     }
     if (wire) strings = `<path d="${wire}" fill="none" stroke="var(--sx-edge)" stroke-width="${n(R.FINE * 1.6)}"/>` + bulbs;
     pools += clipped("hall", "", ellW(2.6, 5.6, 2.3, 1.6, "gw", "pool on-hall"));
+    stringGlow = clipped("hall", "", stringGlow);
   }
 
   /* 7. the rugs, 8. every shadow on the floor */
   let rugs = "", shadows = "";
+  const shadowsBy = {};
   for (const q of nodes) if (q.ground) rugs += `<g class="${rmc(q.room)}">${drawThing(R, q.node).svg}</g>`;
   for (const q of nodes) {
     if (q.shadow !== "floor") continue;
     let b = bbOf([q.node]);
     if (q.foot) { const cx = (b[0] + b[3]) / 2, cy = (b[1] + b[4]) / 2, hh = q.foot / 2; b = [cx - hh, cy - hh, 0, cx + hh, cy + hh, b[5]]; }
-    shadows += R.footShadow(b, 0, { round: !!q.round });
+    (shadowsBy[q.room || "yard"] ||= []).push(R.footShadow(b, 0, { round: !!q.round }));
   }
+  for (const [room, list] of Object.entries(shadowsBy)) shadows += `<g class="${room === "yard" ? "" : `rm rm-${room} shd`}">${list.join("")}</g>`;
 
   /* 9. the things, the low walls and the figures, in the kit's painter's order */
   const items = [];
-  for (const s of shell.low) items.push({ wall: true, bb: s.bb, node: s, room: roomOf(s) });
+  for (const ch of wallChains(shell.low)) items.push({ wall: true, bb: ch.bb, node: ch.node, pieces: ch.pieces, room: roomOf(ch.node) });
+  for (const s of frames) items.push({ wall: true, bb: s.bb, node: s, pieces: [{ bb: s.bb }], room: roomOf(s) });
   for (const q of nodes) if (!q.ground) items.push({ ...q, bb: q.node.bb });
   for (const sp of o.sprites || []) items.push({ sprite: true, bb: sp.bb, node: { id: sp.id, bb: sp.bb, raw: sp.raw, sprite: true, polys: [] }, id: sp.id, room: sp.room, shadow: null });
   const sorted = order(items.map((q) => ({ bb: q.bb })), view, W, D).map((i) => items[i]);
@@ -164,11 +177,11 @@ export function paintHouse(h, o = {}) {
   const flushWalls = () => {
     if (!wallRun.length) return;
     const g = group(wallRun.map((q) => q.node), { id: "sills" }), d = drawThing(R, g, edgeLine);
-    things += `<g class="${rmc(wallRoom)}" data-id="sills" data-room="${wallRoom}" data-bb="${wallRun.map((q) => bbAttr(q.bb)).join(";")}">${d.svg}</g>`;
+    things += `<g class="${rmc(wallRoom)}" data-id="sills" data-room="${wallRoom}" data-bb="${wallRun.flatMap((q) => q.pieces.map((p) => bbAttr(p.bb))).join(";")}">${d.svg}</g>`;
     wallRun = [];
   };
   for (const q of sorted) {
-    if (q.wall) { if (q.room !== wallRoom) { flushWalls(); wallRoom = q.room; } wallRun.push(q); continue; }
+    if (q.wall) { flushWalls(); wallRoom = q.room; wallRun.push(q); continue; }
     flushWalls();
     const d = drawThing(R, q.node, { under: !q.sprite });
     let pre2 = "";
@@ -187,5 +200,31 @@ export function paintHouse(h, o = {}) {
     + `<g class="l-rugs">${rugs}</g><g class="l-sun">${sunS}</g><g class="l-pools">${pools}</g><g class="l-shadows">${shadows}</g>`
     + `<g class="l-things">${things}</g><g class="l-top">${glows}</g>`;
   return { body, vb, elements: countEls(body) };
+}
+/* The low walls and door frames, as runs along one wall line: pieces that lie on one line and touch end to end share a
+   group, so a gorilla can be drawn behind one run and in front of the next (a doorway splits a run in two). A piece
+   at a corner belongs to no run. Each run is one solid for the kit's sort, with the box of every piece kept for the page's own. */
+const LINE_H = (() => { const ys = new Set(), xs = new Set(); for (const id of ROOM_IDS) { const r = ROOMS[id]; ys.add(r2(r.y0 - 0.125)); ys.add(r2(r.y1 + 0.125)); xs.add(r2(r.x0 - 0.125)); xs.add(r2(r.x1 + 0.125)); } return { ys: [...ys], xs: [...xs] }; })();
+function wallChains(pieces) {
+  const near = (v, list) => list.some((q) => Math.abs(q - v) < 0.012);
+  const lines = new Map(), loose = [];
+  for (const s of pieces) {
+    const cx = (s.bb[0] + s.bb[3]) / 2, cy = (s.bb[1] + s.bb[4]) / 2, h = near(cy, LINE_H.ys), v = near(cx, LINE_H.xs);
+    // a piece square to both lines, or on neither, stands alone
+    // a threshold (flat in the doorway) stands alone, so it does not join the two jambs into one run
+    if (s.bb[5] < 0.1) loose.push([s]);
+    else if (h && !v) { const k = "H" + r2(cy); (lines.get(k) || lines.set(k, []).get(k)).push(s); }
+    else if (v && !h) { const k = "V" + r2(cx); (lines.get(k) || lines.set(k, []).get(k)).push(s); }
+    else loose.push([s]);
+  }
+  const runs = [...loose];
+  for (const [k, list] of lines) {
+    const ai = k[0] === "H" ? 0 : 1, lo = (s) => s.bb[ai], hi = (s) => s.bb[ai + 3];
+    list.sort((a, b) => lo(a) - lo(b));
+    let cur = [list[0]], end = hi(list[0]);
+    for (const s of list.slice(1)) { if (lo(s) <= end + 0.011) { cur.push(s); end = Math.max(end, hi(s)); } else { runs.push(cur); cur = [s]; end = hi(s); } }
+    runs.push(cur);
+  }
+  return runs.map((pcs) => { const node = pcs.length === 1 ? pcs[0] : group(pcs, { id: "run" }); return { node, bb: node.bb, pieces: pcs.map((p) => ({ bb: p.bb })) }; });
 }
 const rotVecLocal = (nx, ny, view) => { switch (view & 3) { case 0: return [nx, ny]; case 1: return [-ny, nx]; case 2: return [-nx, -ny]; default: return [ny, -nx]; } };

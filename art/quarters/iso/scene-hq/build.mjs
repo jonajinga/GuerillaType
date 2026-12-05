@@ -1,6 +1,7 @@
 /* The headquarters scene: node art/quarters/iso/scene-hq/build.mjs
    writes scene-hq/stills/*.svg (each view by day, dusk and night, in both themes, and the outside), then scene-hq.html. */
 import fs from "node:fs";
+import zlib from "node:zlib";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildHouse, SWITCH_IDS } from "./house.mjs";
@@ -11,7 +12,9 @@ import { sprites } from "./sprites.mjs";
 import { planView } from "./plan.mjs";
 import { buildOutside, paintOutside } from "./outside-hq.mjs";
 import { ROOMS, DOORS, ROOM_IDS, ROOM_INFO } from "./hq-lib.mjs";
-import { basePoses, dogSet } from "./figures-hq.mjs";
+import { basePoses, dogSet, SLEEP } from "./figures-hq.mjs";
+import { BODY } from "./hq-lib.mjs";
+import { P } from "../kit.mjs";
 import { SWITCH_NAMES } from "./house.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -26,6 +29,21 @@ export function svgDoc(body, vb, { mode = "light", time = "day", on = [], extra 
   return `<svg xmlns="http://www.w3.org/2000/svg" class="${classes}" viewBox="${vb.join(" ")}" width="${vb[2]}" height="${vb[3]}"><style>.sx{${cssDecl(t, names)}}${STATE_CSS}${FOCUS_CSS}${extra}</style>${body}</svg>`;
 }
 
+/* one-room mode: the frame that shows a room at full size, in the whole house's aspect, so the page does not change shape */
+export function roomFrames(view, vb) {
+  const out = {}, org = { W: 5, D: 4, ox: 0, oy: 0 }, pad = 0.3 * S;
+  for (const id of ROOM_IDS) {
+    const r = ROOMS[id], pts = [];
+    for (const [x, y] of [[r.x0 - 0.25, r.y0 - 0.25], [r.x1 + 0.25, r.y0 - 0.25], [r.x1 + 0.25, r.y1 + 0.25], [r.x0 - 0.25, r.y1 + 0.25]]) for (const z of [-0.2, 2.9]) pts.push(P(x, y, z, view, S, org));
+    const x0 = Math.min(...pts.map((q) => q[0])) - pad, x1 = Math.max(...pts.map((q) => q[0])) + pad, y0 = Math.min(...pts.map((q) => q[1])) - pad, y1 = Math.max(...pts.map((q) => q[1])) + pad;
+    const asp = vb[2] / vb[3]; let w = x1 - x0, h = y1 - y0;
+    if (w / h < asp) w = h * asp; else h = w / asp;
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    out[id] = [cx - w / 2, cy - h / 2, w, h].map((v) => Math.round(v * 10) / 10);
+  }
+  out.door = out.main;
+  return out;
+}
 export const built = {};
 const t0 = Date.now();
 for (const v of VIEWS) {
@@ -51,13 +69,13 @@ export function livePage() {
   const routeSrc = stripExport(fs.readFileSync(path.join(here, "route.mjs"), "utf8"));
   const liveSrc = fs.readFileSync(path.join(here, "live.js"), "utf8");
   const views = {};
-  for (const v of VIEWS) views[v] = { vb: built[v].p.vb, body: built[v].p.body, plan: planView(built[v].h, S) };
-  const cfg = { S, roomIds: ROOM_IDS, rooms: ROOMS, doors: DOORS, poses: basePoses(S), dogs: dogSet(S), on: ON, views };
+  for (const v of VIEWS) views[v] = { vb: built[v].p.vb, body: built[v].p.body, plan: planView(built[v].h, S), frames: roomFrames(v, built[v].p.vb) };
+  const cfg = { yardBody: yard.body, S, roomIds: ROOM_IDS, rooms: ROOMS, doors: DOORS, body: BODY, lie: SLEEP === "lie", poses: basePoses(S), dogs: dogSet(S), on: ON, views };
   const all = Object.values(views).map((x) => x.body).join("") + yard.body;
   const css = [];
   for (const m of ["light", "dark"]) for (const t of ["day", "dusk", "night"]) { const k = tokens(m, t), names = usedNames(all + "var(--sx-mark-ink)").filter((n) => k[n] != null); css.push(`.sx.m-${m}.t-${t}{${cssDecl(k, names)}}`); }
   const btn = (attrs, label) => `<button type="button" ${attrs} aria-pressed="false">${label}</button>`;
-  const rooms = ROOM_IDS.map((r) => btn(`data-room="${r}"`, ROOM_INFO[r].name)).join("");
+  const rooms = ROOM_IDS.map((r) => btn(`data-room="${r}"`, ROOM_INFO[r].name)).join("") + btn('data-room="door"', "Front door");
   const sws = SWITCH_IDS.map((r) => btn(`data-sw="${r}"`, SWITCH_NAMES[r])).join("");
   const text = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Field headquarters, a working scene</title><style>
 :root{--pg:#f3ecdf;--ink:#2a2118;--line:#8a7a62;--btn:#fffaf0;--on:#2a2118;--onink:#fffaf0}body.dark{--pg:#16130f;--ink:#efe6d6;--line:#6d604d;--btn:#241f18;--on:#efe6d6;--onink:#16130f}
@@ -73,8 +91,8 @@ ${css.join("")}${STATE_CSS}${FOCUS_CSS}${PORCH}
 <fieldset><legend>Focus</legend>${btn('data-focus="one"', "Show one room")}${btn('data-focus="all"', "Show the whole house")}</fieldset></div>
 <fieldset><legend>Time</legend>${btn('data-time="day"', "Day")}${btn('data-time="dusk"', "Dusk")}${btn('data-time="night"', "Night")}</fieldset>
 <fieldset><legend>Page</legend>${btn('id="mute"', "Mute")}${btn('id="reduce"', "Reduce motion")}${btn('id="dark"', "Dark page")}</fieldset>
-<div id="stage"><svg id="house" class="sx" role="img" aria-label="Field headquarters seen from above, with five rooms" viewBox="${views[0].vb.join(" ")}"></svg><svg id="yard" class="sx" role="img" aria-label="Field headquarters from outside, with its yard" viewBox="${yard.vb.join(" ")}" style="display:none">${yard.body}</svg></div>
-<script type="application/json" id="cfg">${JSON.stringify(cfg).replace(/</g, "\\u003c")}</script>
+<div id="stage"><svg id="house" class="sx" role="img" aria-label="Field headquarters seen from above, with five rooms" viewBox="${views[0].vb.join(" ")}"></svg><svg id="yard" class="sx" role="img" aria-label="Field headquarters from outside, with its yard" viewBox="${yard.vb.join(" ")}" style="display:none"></svg></div>
+<script type="application/octet-stream" id="cfg">${zlib.gzipSync(Buffer.from(JSON.stringify(cfg)), { level: 9 }).toString("base64")}</script>
 <script>${routeSrc}</script><script>${liveSrc}</script></main></body></html>`;
   return text;
 }

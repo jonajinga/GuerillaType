@@ -9,22 +9,27 @@ outside, and a check. Nothing outside this folder was edited.
     node art/quarters/iso/scene-hq/build.mjs      # writes stills/*.svg (4 views x light/dark x day/dusk/night, outside) and scene-hq.html
     node art/quarters/iso/scene-hq/check.mjs      # rebuilds the page and runs the checks in Chromium (/opt/pw-browsers/chromium)
 
-Open `scene-hq.html` in a browser. It is one self-contained file (about 3 MB: four drawings of the house).
+Open `scene-hq.html` in a browser. It is one self-contained file of about 400 KB: the page, its script, and the data (four
+drawings of the house, the poses, the outside) gzipped and written as base64, which the script opens with the browser's own
+`DecompressionStream` before the first draw (about 60 ms). Before that change the page was 3.1 MB, and 2.5 MB with the
+faces merged; the drawings themselves still total 2.2 MB of text once opened. `stills/` also holds the screenshots of the
+last change: `one-room-v0-day.png`, `house-v2-night.png`, `walk-front-door-v0.png` and `-v2.png`,
+`walk-doorway-main-bunk-v1.png`, `walk-doorway-study-workshop-v2.png`, `workshop-wall-v0.png` and `-v1.png`.
 
 ## What is on the page
 
 - Where: Inside or Outside.
 - View: four quarter turns. The near walls drop to a low sill and change with the view; the stool and the computer are
-  solved again for each view (see Weak).
-- Rooms: Main room, Bunk room, Study, Workshop, Trophy hall. The gorilla walks on all fours through the doorways (a grid
-  search around furniture, `route.mjs`) and does the room's thing: types at the desk, sleeps on the bed (seated pose),
-  reads in the armchair (`POSES.read`), works at the bench (hand to the bench top), looks at the cases. The dog follows
-  about a second behind and lies down near it (in its bed when the gorilla is at the desk).
-- Lights: one switch per room, worked by the gorilla walking to it and reaching (as `scene/switches.mjs`). A second
-  press finishes at once.
-- Focus: "Show one room" dims every room but the gorilla's; "Show the whole house" restores them.
-- Time: Day, Dusk, Night, with a cross-fade. At dusk and night lit rooms glow and unlit rooms are dark; the windows of
-  a lit room are lit from outside too.
+  solved again for each view (see Weak). Whatever stands with its back to a cut wall is cut down with it (below).
+- Rooms: Main room, Bunk room, Study, Workshop, Trophy hall, and Front door. The gorilla walks on all fours through the
+  doorways, on the center line, with a body (radius 0.32 floor squares, the dog 0.2), and does the room's thing: types at
+  the desk, sleeps on the bed (lying, `POSES.lie`), reads in the armchair (`POSES.read`), works at the bench, looks at the
+  cases, stands in the front doorway looking out. The dog follows about a second behind and lies down near it.
+- Lights: one switch per room, worked by the gorilla walking to it and reaching. A second press finishes at once.
+- Focus: the page opens on the gorilla's room, the camera framed on it, every other room dimmed (a filter that mixes 70
+  percent of the page color in) and plain (no strokes, no shadows). "Show the whole house" zooms out in 650 ms (at once
+  with Reduce motion); "Show one room" frames the gorilla's room again, and the camera follows it between rooms.
+- Time: Day, Dusk, Night, with a cross-fade. At dusk and night lit rooms glow and unlit rooms are dark.
 - Page: Mute, Reduce motion (everything immediate), Dark page. Sound starts only after a press.
 
 ## Files
@@ -37,53 +42,93 @@ Open `scene-hq.html` in a browser. It is one self-contained file (about 3 MB: fo
 | `house.mjs` | builds one view: shell, finishes per room, every thing placed, the seat solved, targets, lights, obstacles |
 | `paint-hq.mjs` | paints a built view as one SVG body with the state classes; returns the element count |
 | `figures-hq.mjs`, `sprites.mjs` | poses at the room's scale, anchored on the floor; the moving gorilla and dog |
+| `layout.mjs` | the few placements the checks move (bed, locker, bookcase, lamps, stove, case), read by `house.mjs` |
+| `doors.mjs` | the door leaf: a plank hinged at one jamb, upright, swinging into its room, flush in the frame when shut |
+| `doorview.mjs` | how much of each doorway's opening on the screen is covered by what stands in front of it |
 | `plan.mjs` | per view: where each room's task and each switch is done, the dog's places, the reach poses |
-| `route.mjs` | the walking search; pasted into the page and imported by the check, so both run the same code |
+| `route.mjs` | the walking search for a body: a plan with every wall, frame, open leaf and piece of furniture grown by the walker's radius, on a grid of 1/8, smoothed without cutting a corner, doorways crossed on the center line; pasted into the page and imported by the check, so both run the same code |
 | `outside-hq.mjs` | copy of `../scene/outside.mjs` with the hq house, chimney, six windows and the yard moved clear of the wings |
 | `live.js`, `build.mjs` | the page's script, and the generator for stills and `scene-hq.html` |
 | `check.mjs` | the checks |
 
 ## Stand-ins (drawn here because the kit has no such thing)
 
-lantern (dark and lit parts, `on-<room>` / `off-<room>`), switch post (the hall's switch), pegboard rack with tools,
-shelf of jars, side table, globe, pedestal with a cup (uses the kit's cup), flag stand, freestanding display case
-(glass on every side, two shelves of cups). The study map and the workshop's finishes are the kit's own.
+lantern (dark and lit parts, `on-<room>` / `off-<room>`), switch post (the hall's switch), pegboard hung on the workshop's
+west or east wall (frame, cork, hammer, saw, wrench, pliers, mallet, and a shelf of tins), shelf of jars, side table,
+globe, pedestal with a cup (uses the kit's cup), flag stand, freestanding display case (glass on every side, two shelves
+of cups). The study map and the workshop's finishes are the kit's own.
+
+## Walking, doors, depth
+
+- A walker has a body. Obstacles are plan rectangles (walls and frames from the shell, the open leaves, the furniture);
+  the walker's center keeps its radius from each. What the figure sits on (stool, bed, chair) stops counting within 1.0 of
+  that end of the walk, and the desk within 0.5 of the typing seat. A doorway is crossed on one straight line, square to
+  the wall: the approach point, the door's center and the exit point are collinear.
+- A door leaf is hinged at one jamb, stands upright, swings 90 degrees into the room it belongs to (`DOORS[].into`,
+  `hinge`), and when shut lies flush in the frame. In a view where its wall is cut, the leaf is cut to 0.3 with it.
+- Depth: the page sorts the figures among the things by the kit's own tests on the world boxes, a piece at a time (a run of
+  low wall, a jamb, a stool). A doorway's frame (jambs, header, pane) is sorted with the things, so a figure in the doorway
+  is behind the near jamb and in front of the far one. Where no place fits (a cycle between a figure and two things), the
+  page puts the whole list in order again, nearest the order it has, and the figure with it.
 
 ## Element count and time
 
-Inside view: 2,453 SVG elements in the page (view 0; the others are 2,387 to 2,404 plus the same sprites), which is about
-850 over the 1,600 budget. First draw: 60 ms after the page started in headless Chromium, plus about 150 ms in node
-to build all four views. Where they go (view 0): things 1,805, walls 270, finishes and defs 134, rugs 88, shadows 53.
-The kit draws each solid as an outline path plus a path for each face (a stool is 121 elements, the jar shelf 122, the
-display cases 66 each). What would bring it under 1,600: merge the faces of a solid that share a fill into one path
-(about 40 percent of "things"), and draw rooms out of focus at low detail (outline and one fill per solid, no inner
-lines), which the focus option already marks with `.rm.on`. Neither is done here.
+Inside view, the whole house with both figures: 1,501 / 1,441 / 1,432 / 1,467 SVG elements for views 0 to 3 (was 2,453 for
+view 0; the budget is 1,600). In one-room mode (view 0, main room) 1,435 are drawn; the rest are display none. What took them
+down: faces of a solid that share a fill are one path (when their boxes on the screen do not meet a part between them, so
+the order cannot change); faces too small to show a tone take the base tone; runs of low wall are one group each; every
+shadow of a room is one group. First draw: about 60 ms after the page started in headless Chromium, plus 200 ms in node to
+build all four views. Page: 400 KB (see How to run).
 
 ## Checks (`check.mjs`)
 
-var() colors only; every thing grounded (floor things have a floor shadow, things on surfaces a top shadow, the two
-figures carry theirs); the gorilla's ink dark in both themes and all times, with the rim light at dusk and night; a
-walk between every pair of rooms, in all four views, crossing no wall and no furniture (80 walks, plus the switches and
-the dog's places); depth order with the moving gorilla at every room's place and in every doorway; reduced motion
-makes walks immediate; aria-pressed in step; a live walk through a doorway and a second press; no console errors.
-All pass.
+All pass. var() colors only; every thing grounded; walkers' bodies clear (480 walks, 201,830 samples 0.02 apart, all four
+views, both figures, each sample measured against obstacles built again from the shell, the furniture and the leaf polygons,
+not from the router's own list); doorways crossed on the center line (592 crossings); doors hinged, upright, swinging in,
+flush when shut (5 doors, 20 door views); no doorway hidden (20 doorway views, at most 3 percent of an opening covered; the
+most today is 1.4); things with their back to a cut wall are cut down (10 cases, 4 views); at most 1,600 elements; page
+under 1.5 MB; the sleep hook; the gorilla's ink and rim light; depth order at every sample of every walk (31,137 samples:
+a box test finds a pair out of order, and the pair counts only if a picture with and without each shows the two drawings
+really overlap inside the piece's own screen box); reduced motion; aria-pressed; a live walk sampled every 8 ms (through
+the doorway, never in a wall, no jump); the page opens on one room framed, the zoom out animates, with Reduce motion it is
+at once, the front door button ends in the doorway; each room's glow stays inside the house (at night the pixels that
+change when the lights go on all lie inside a room's volume, in all four views and both page themes); no console errors.
+A standing wall more than 0.8 from the figure is left out of the depth check: another room's tall wall in front of a room
+behind it is the kit's own look.
+
+## Resolved in this change
+
+1. Walking through things: bodies, 1/8 grid, no corner cutting, center-line doorways, 200,000 samples checked.
+2. Front door: hinged, upright, swings in, flush when shut, in all four views, and every other door the same.
+3. Opens on one room, with a framed camera and a zoom out.
+4. Budget (above).
+5. Stand-ins: the pegboard on the wall with tools that read, a simpler jar shelf, the lantern, side table, globe, pedestals
+   and cases kept to three tones and the line ranks.
+6. Wall-backed things (two bookcases, the stove, the jar shelf) are cut to 0.46 where their back shows; the radio and the
+   pipe go with their host.
+7. Doorways: the bed, locker, bookcase, lamps, stove and the case in the hall were moved (`layout.mjs`); a check holds
+   every doorway open in every view.
+8. `POSES.lie`: the kit now defines it, so the bunk room already uses it; it falls back to the seated sleep if it is removed.
+9. Glow: kept; a check proves it stays inside the house.
 
 ## Weak
 
-- The body has no lying pose, so the gorilla sleeps in the seated pose on the mattress.
 - The chair and stool: the desk's seat is solved for each view, so the stool stands in a slightly different place in each.
-- Wall furniture seen from behind (the study bookcases and the workshop's shelves on a near wall) reads as a dark slab.
-- The doorway from the main room to the bunk room is partly hidden by the locker in view 1 and 2.
-- Element count is over budget (above). The page is 3 MB.
-- Outside has a still flag and smoke (the copy keeps the scene's drawing, not its animation); no weather.
+- The lying gorilla's feet reach past the bed's foot in view 0 by a little.
+- A tall standing wall of one room can cover part of the room behind it in a view; the kit draws such a wall under the
+  rooms' things, and so does this page.
+- The page needs `DecompressionStream` (Chrome 80, Safari 16.4, Firefox 113).
+- Outside has a still flag and smoke; no weather.
 - The reach to the workshop lantern and the hall switch is long in some views.
+- The router's grid is 1/8 of a floor square, not 1/4: at 1/4 a 0.75-wide corridor was missed.
 
 ## For the kit
 
-- Widen the five doorways to 1.25 squares (the gorilla at 1.4 squares tall does not read through 1.0).
-- A lying pose for the body (sleeping on the bed).
+- Widen the five doorways to 1.25 squares.
 - A lantern with lit and dark parts, a switch post, a pegboard with tools, a shelf of jars, a side table, a globe and a
   freestanding display case as real things in `things-more.mjs`.
 - `room.mjs` taking the per-room finishes (`finishScene`) and exposing the room rectangles and doorways as data.
-- A `drawThing` option for clear glass in `scene/lib.mjs` (here `hq-lib.mjs` does it).
+- A `drawThing` option for clear glass in `scene/lib.mjs` (here `hq-lib.mjs` does it), and one that merges faces of a solid
+  that share a fill (here `mergeParts` in `hq-lib.mjs`).
+- Door leaves as a kit thing (here `doors.mjs`), and a standing wall that can be cut piece by piece.
 - `scene/outside.mjs` taking a step id, so the copy here can go.

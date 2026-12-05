@@ -21,7 +21,9 @@ import { renderer, leaves, bbOf, tag, rotFacing, dirW, unrot } from "../scene/li
 import { deskPose, keyContact } from "../scene/figures.mjs";
 import { K_MARK, SEAT_DZ, DESK_RAISE } from "../scene/inside.mjs";
 import { W, D, S as S0, ROOM_IDS, ROOM_INFO, ROOMS, roomAt, nearestRoom, FACE_R, DOORS, proj, unproj, rot, rotVec } from "./hq-lib.mjs";
-import { lantern, LANTERN, switchPost, POST, PEG_RACK, JAR_SHELF, SIDE_TABLE, SIDE_TOP, GLOBE, GLOBE_H, pedestal, FLAG_STAND, DISPLAY_CASE, clearGlass } from "./stand-ins.mjs";
+import { LAYOUT } from "./layout.mjs";
+import { doorLeaf, leafRects, doorway } from "./doors.mjs";
+import { lantern, LANTERN, switchPost, POST, JAR_SHELF, PEG_BOARD, SIDE_TABLE, SIDE_TOP, GLOBE, GLOBE_H, pedestal, FLAG_STAND, DISPLAY_CASE, clearGlass } from "./stand-ins.mjs";
 
 const E = 1e-6;
 const bbKey = (s) => s.bb.map((v) => Math.round(v * 100)).join(",");
@@ -51,6 +53,36 @@ function splitWalls(solids) {
   }
   return out;
 }
+
+/* A thing against a wall that is cut away in this view shows its back to the room. It is cut down like the wall: its
+   lower part only (everything above the plane z is dropped, what crosses it ends in a flat top, a cut), so its back is a
+   low run of wood and never hides what lies behind it. */
+export const CUT_Z = 0.46;
+export function cutDown(node, zc = CUT_Z) {
+  const clampPts = (pts) => pts.map((q) => [q[0], q[1], Math.min(q[2], zc)]);
+  const walk = (n) => {
+    if (n.items) { const items = n.items.map(walk).filter(Boolean); if (!items.length) return null; return { ...group(items, { id: n.id }), layer: n.layer, shadow: n.shadow, ...(n.mount ? { mount: n.mount } : {}) }; }
+    if (n.raw) return n;
+    if (n.bb[2] >= zc - 1e-6) return null;
+    if (n.cyl) { const c = n.cyl, h = Math.min(c.h, zc - c.z); return { ...n, cyl: { ...c, h }, bb: [n.bb[0], n.bb[1], n.bb[2], n.bb[3], n.bb[4], c.z + h] }; }
+    const polys = [];
+    for (const p of n.polys) {
+      const pts = clampPts(p.pts), flat = p.n[2] !== 0, zs = pts.map((q) => q[2]);
+      if (!flat && Math.min(...zs) >= zc - 1e-6) continue;                       // a standing face wholly above the cut
+      if (flat && p.pts[0][2] > zc + 1e-6 && p.n[2] === 1) { polys.push({ ...p, pts, lines: p.lines && [] }); continue; }
+      const q = { ...p, pts };
+      if (p.lines) { q.lines = p.lines.map((l) => l.map((v) => [v[0], v[1], Math.min(v[2], zc)])).filter((l) => !(l[0][2] >= zc - 1e-6 && l[1][2] >= zc - 1e-6)); if (!q.lines.length) delete q.lines; }
+      polys.push(q);
+    }
+    const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+    for (const p of polys) for (const [x, y, z] of p.pts) { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.min(b[2], z); b[3] = Math.max(b[3], x); b[4] = Math.max(b[4], y); b[5] = Math.max(b[5], z); }
+    return polys.length ? { ...n, polys, bb: b } : null;
+  };
+  return walk(node);
+}
+/* the dark backdrop of a doorway (the yard seen through it) is no wall */
+export const isHole = (q) => !!q.hole;
+const BACK_N = { N: [0, -1], S: [0, 1], W: [-1, 0], E: [1, 0] };
 
 export const SWITCH_IDS = ["main", "bunk", "study", "workshop", "hall"];
 export const SWITCH_NAMES = { main: "Main lamp", bunk: "Bunk lantern", study: "Study lamp", workshop: "Workshop lantern", hall: "Hall lights" };
@@ -82,7 +114,7 @@ export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
   const panes = [], holes = [];
   for (const s of sc.solids) for (const p of s.polys || []) {
     if (Array.isArray(p.mat) && p.mat[1] === "var(--q-pane)" && p.n[2] === 0) { p.mat = [`url(#${pre}sky)`, `url(#${pre}sky)`, `url(#${pre}sky)`]; panes.push(p); }
-    if (Array.isArray(p.mat) && p.mat[1] === "var(--vb-hole)") { p.mat = [`url(#${pre}yard)`, `url(#${pre}yard)`, `url(#${pre}yard)`]; holes.push(p); }
+    if (Array.isArray(p.mat) && p.mat[1] === "var(--vb-hole)") { p.mat = [`url(#${pre}yard)`, `url(#${pre}yard)`, `url(#${pre}yard)`]; holes.push(p); s.hole = true; }
   }
   // standing walls and what hangs in their frames, against low sills and trim
   const standing = [], low = [];
@@ -112,38 +144,45 @@ export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
     return spec.window ? dr(spec, x, y, r, { ...o, z: undefined }) : dr(spec, x, y, r, { ...o, z: zz });
   };
   const obstacles = [];
+  /* the walls and the door frames are obstacles too: every solid of the shell that stands on the floor and is tall enough to stop a body */
+  sc.solids.forEach((q, i) => { if (q.bb[2] < 0.6 && q.bb[5] > 0.25 && q.polys && q.polys.length && !isHole(q)) obstacles.push({ id: `wall-${i}`, x0: +q.bb[0].toFixed(3), y0: +q.bb[1].toFixed(3), x1: +q.bb[3].toFixed(3), y1: +q.bb[4].toFixed(3) }); });
   const block = (id, node, pad = 0) => { const b = node.bb; if (b[5] - b[2] < 0.12 && b[5] < 0.12) return; obstacles.push({ id, x0: +(b[0] - pad).toFixed(3), y0: +(b[1] - pad).toFixed(3), x1: +(b[3] + pad).toFixed(3), y1: +(b[4] + pad).toFixed(3) }); };
-  const solid = (id, node, o = {}) => { add(id, node, o); if (!o.noBlock) block(id, node); return node; };
+  for (const D of DOORS) for (const r of leafRects(D, 90)) obstacles.push(r);   // an open leaf is in the way
+  /* a thing that stands with its back to a wall: when that wall is cut in this view, the back is cut down with it */
+  const exposed = (back) => { if (!back) return false; const [a, b] = rotVec(BACK_N[back][0], BACK_N[back][1], view); return a + b > 1e-6; };
+  const cutBack = (node, back) => (node.bb[5] > CUT_Z + 0.25 && exposed(back) ? cutDown(node) : node);
+  const solid = (id, node, o = {}) => { if (!o.noBlock) block(id, node); const shown = o.back ? cutBack(node, o.back) : node; if (shown !== node) cutIds.add(id); add(id, shown, o); return shown; };
+  const cutIds = new Set();
 
   const lights = {}, targets = {}, extras = { spots: {} };
 
   /* ===== main room ===== */
   const MR = ROOMS.main;
   // the desk, freestanding in the middle: its computer and stool are placed below for this view
-  const deskSpec = HERO.desk, dxy = [1.4, 1.45];
+  const deskSpec = HERO.desk, dxy = [0.85, 0.95];
   const desk = dr(deskSpec, dxy[0], dxy[1], 0, { keyboard: false, lamp: false, thing: false });
   solid("desk", desk, { shadow: "floor" });
-  const rug = putC(PROPS.rug, 2.6, 2.1, "S");
+  const rug = putC(PROPS.rug, 2.05, 1.6, "S");
   add("rug", rug, { shadow: null, ground: true });
-  add("mug", dr(DESK_THINGS.mug, 3.25, 1.62, 0, { z: DESK_SURFACE }), { shadow: "top", round: true });
-  add("pencils", dr(DESK_THINGS.pencils, 1.55, 1.58, 0, { z: DESK_SURFACE }), { shadow: "top", round: true });
+  add("mug", dr(DESK_THINGS.mug, 2.7, 1.12, 0, { z: DESK_SURFACE }), { shadow: "top", round: true });
+  add("pencils", dr(DESK_THINGS.pencils, 1.0, 1.08, 0, { z: DESK_SURFACE }), { shadow: "top", round: true });
 
   // the bookcase on the north wall, the radio on it
-  solid("bookcase", dr(HERO.library, 0.3, 0.02, 0), {});
-  add("radio", dr(PROPS.radio, 0.62, 0.1, 0, { z: 1.2 }), { shadow: "top" });
+  const bcShown = solid("bookcase", dr(HERO.library, 0.3, 0.02, 0), { back: "N" });
+  if (!cutIds.has("bookcase")) add("radio", dr(PROPS.radio, 0.62, 0.1, 0, { z: 1.2 }), { shadow: "top" });
   // the stove in the north-east corner, its pipe on up to the roof line
-  const stove = floorThing("floor-stove", 4.45, 0.42, "S");
+  const stove = floorThing("floor-stove", LAYOUT.stove.x, LAYOUT.stove.y, "S");
   tag(stove, "on-main flame", (p) => p && Array.isArray(p.mat) && /var\(--vb-(marigold|pumpkin|lit)\)/.test(p.mat[0]));
   for (const s of leaves([stove])) for (const p of s.polys || []) if (p.cls && p.cls.includes("on-main")) { const m = p.mat[0]; p.mat = flat(m.includes("lit") ? "sx-fire1" : m.includes("marigold") ? "sx-fire2" : "sx-fire3"); }
-  solid("stove", stove, {});
+  solid("stove", stove, { back: "N" });
   const pipeLeaf = leaves([stove]).find((s) => s.axis);
-  if (pipeLeaf) { const [px, py] = pipeLeaf.axis; add("pipe", group([cyl(px, py, 1.92, 0.068, 1.08, "iron"), cyl(px, py, 2.3, 0.082, 0.05, "brass"), cyl(px, py, 2.9, 0.11, 0.05, "steel")], { id: "pipe" }), { shadow: null, room: "main" }); }
+  if (pipeLeaf && !cutIds.has("stove")) { const [px, py] = pipeLeaf.axis; add("pipe", group([cyl(px, py, 1.92, 0.068, 1.08, "iron"), cyl(px, py, 2.3, 0.082, 0.05, "brass"), cyl(px, py, 2.9, 0.11, 0.05, "steel")], { id: "pipe" }), { shadow: null, room: "main" }); }
   // the dog's bed with its cushion
-  const dogBed = putC(HERO.petDog, 4.2, 3.22, "S");
+  const dogBed = putC(HERO.petDog, 4.5, 3.35, "W");
   for (const s of leaves([dogBed])) for (const p of s.polys) { if (p.mat === "brick") p.mat = "olive"; else if (Array.isArray(p.mat) && /brick/.test(p.mat[0])) p.mat = flat("olive-lo"); }
   { const bb = dogBed.bb; const cush = group([box(bb[0] + 0.17, bb[1] + 0.17, 0.05, bb[3] - bb[0] - 0.34, bb[4] - bb[1] - 0.34, 0.15, "cloth"), box(bb[0] + 0.21, bb[1] + 0.21, 0.2, bb[3] - bb[0] - 0.42, bb[4] - bb[1] - 0.42, 0.02, "cream")]); solid("dogbed", group([...dogBed.items, cush], { id: "bed" }), {}); extras.dogBed = [(bb[0] + bb[3]) / 2, (bb[1] + bb[4]) / 2]; }
   // the main lamp against the north wall under the window, clear of the doorways: its rocker faces +u in this view
-  const lampC = [3.4, 0.45];
+  const lampC = [LAYOUT.lampMain.x, LAYOUT.lampMain.y];
   const lamp = putC(PROPS.floorLamp, lampC[0], lampC[1], rotFacing(1, 0, view));
   renameCls(lamp, "lamp", "main");
   solid("lamp-main", lamp, { round: true });
@@ -162,35 +201,37 @@ export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
 
   /* ===== bunk room ===== */
   const BR = ROOMS.bunk;
-  const bedStatic = dr(MORE.bed, -3.2, 0.06, 0);
+  const BD = LAYOUT.bed, bedStatic = dr(MORE.bed, BD.x, BD.y, BD.r);
   solid("bed", bedStatic, {});
-  extras.bed = { x0: -3.2, y0: 0.06, w: 2, d: 1.1 };
+  extras.bed = { x0: BD.x, y0: BD.y, w: BD.r & 1 ? 1.1 : 2, d: BD.r & 1 ? 2 : 1.1 };
   add("mat-bunk", floorThing("floor-mat", -2.2, 2.55, "S"), { shadow: null, ground: true });
-  solid("locker", floorThing("floor-locker", -1.85, 3.54, "N"), {});
+  const LK = LAYOUT.locker;
+  solid("locker", floorThing("floor-locker", LK.x, LK.y, LK.face), {});
   const lb = lantern("bunk");
-  const lanternB = putC(lb, -1.85, 3.54, "S", { z: 0.52 });
+  const lanternB = putC(lb, LK.x, LK.y, "S", { z: 0.52 });
   add("lantern-bunk", lanternB, { shadow: "top" });
-  targets.bunk = { kind: "mid", pos: [-1.85, 3.54 + 0.07, 0.52 + LANTERN.base + 0.1], e: 195, t: 0.42 };
-  lights.bunk = { at: [-1.85, 3.54, 0.52 + 0.4], kind: "lantern" };
+  targets.bunk = { kind: "mid", pos: [LK.x, LK.y + 0.07, 0.52 + LANTERN.base + 0.1], e: 195, t: 0.42 };
+  lights.bunk = { at: [LK.x, LK.y, 0.52 + 0.4], kind: "lantern" };
   add("curtains-bunk", hang(WINDOW_THINGS.curtains, BR, "N", -2.35, 0), { shadow: "wall" });
   add("shelf-bunk", hang(HERO.shelfBamboo, BR, "S", -3.0, 1.5), { shadow: "wall" });
 
   /* ===== study ===== */
   const ST = ROOMS.study;
-  solid("bookcase-a", dr(THINGS.bookcase, -7.4, 0.02, 0), {});
-  solid("bookcase-b", dr(HERO.library, -4.95, 2.43, 2), {});
+  solid("bookcase-a", dr(THINGS.bookcase, -7.4, 0.02, 0), { back: "N" });
+  const BB = LAYOUT.bookcaseB;
+  solid("bookcase-b", dr(HERO.library, BB.x, BB.y, BB.r), { back: "S" });
   add("rug-study", floorThing("floor-rug-blue", -5.9, 1.5, "S"), { shadow: null, ground: true });
   // the armchair turns to face +u, so the reader sits with its back to the chair back and its face to the right
-  const chairC = [-6.45, 1.35], chairR = rotFacing(1, 0, view);
+  const chairC = [LAYOUT.armchair.x, LAYOUT.armchair.y], chairR = rotFacing(1, 0, view);
   const chair = putC(MORE.armchair, chairC[0], chairC[1], chairR);
   solid("armchair", chair, {});
-  const slamp = putC(PROPS.floorLamp, -7.1, 2.42, rotFacing(1, 0, view));
+  const SL = LAYOUT.lampStudy, slamp = putC(PROPS.floorLamp, SL.x, SL.y, rotFacing(1, 0, view));
   renameCls(slamp, "lamp", "study");
   solid("lamp-study", slamp, { round: true });
-  { const o = dirW(0.13, 0, view); targets.study = { kind: "low", pos: [-7.1 + o[0], 2.42 + o[1], 0.09], e: 0, t: 0.35 }; lights.study = { at: [-7.1, 2.42, 1.4], kind: "lamp" }; }
-  const table = putC(SIDE_TABLE, -5.55, 0.98, "S");
+  { const o = dirW(0.13, 0, view); targets.study = { kind: "low", pos: [SL.x + o[0], SL.y + o[1], 0.09], e: 0, t: 0.35 }; lights.study = { at: [SL.x, SL.y, 1.4], kind: "lamp" }; }
+  const STB = LAYOUT.sideTable, table = putC(SIDE_TABLE, STB.x, STB.y, "S");
   solid("side-table", table, { round: true });
-  add("globe", putC(GLOBE, -5.55, 0.98, "S", { z: SIDE_TOP }), { shadow: "top", round: true });
+  add("globe", putC(GLOBE, STB.x, STB.y, "S", { z: SIDE_TOP }), { shadow: "top", round: true });
   add("map", hang(WALL_THINGS.map, ST, "W", 0.02, 1.25), { shadow: "wall" });
   add("curtains-study", hang(WINDOW_THINGS.curtains, ST, "N", -5, 0), { shadow: "wall" });
   extras.chair = { x: chairC[0], y: chairC[1], r: chairR };
@@ -200,8 +241,10 @@ export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
   const benchX = -6.7, benchY = 6.43;
   solid("workbench", dr(MORE.workbench, benchX, benchY, 2), {});
   solid("stool-bench", putC(PROPS.stool, -6.5, 5.55, "S"), { round: true });
-  solid("peg-rack", dr(PEG_RACK, -4.95, 3.27, 0), {});
-  solid("jar-shelf", dr(JAR_SHELF, -7.48, 3.4, 3), {});
+  // a pegboard hangs on the workshop's west wall or its east wall, whichever stands in this view
+  add("peg-board-w", hang(PEG_BOARD, WS, "W", 5.88, 0.95), { shadow: "wall" });
+  add("peg-board-e", hang(PEG_BOARD, WS, "E", 3.45, 0.95), { shadow: "wall" });
+  solid("jar-shelf", dr(JAR_SHELF, -7.48, 3.4, 3), { back: "W" });
   const chestN = floorThing("floor-chest", -3.87, 5.8, "W");
   solid("chest", chestN, {});
   add("lantern-workshop", putC(lantern("workshop"), -3.87, 5.8, "S", { z: TABLE_TOP }), { shadow: "top" });
@@ -211,7 +254,7 @@ export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
 
   /* ===== trophy hall ===== */
   const HL = ROOMS.hall;
-  solid("case-a", putC(DISPLAY_CASE, 0.78, 5.0, "W"), {});
+  solid("case-a", putC(DISPLAY_CASE, LAYOUT.caseA.x, LAYOUT.caseA.y, "W"), {});
   solid("case-b", putC(DISPLAY_CASE, 0.78, 6.45, "W"), {});
   solid("case-c", putC(DISPLAY_CASE, 3.9, 6.68, "S"), {});
   solid("pedestal-1", putC(pedestal(false), 1.6, 6.5, "S"), {});
@@ -226,6 +269,16 @@ export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
   // the courtyard: a plant, so the grass is not bare
   solid("plant", floorThing("floor-plant", -1.8, 6.1, "S"), { round: true, room: "yard", foot: 0.5 });
 
+  /* ===== the doors: a leaf hinged at one jamb, open, standing square to the wall in the room it swings into ===== */
+  const doorInfo = {};
+  for (const D of DOORS) {
+    const w = doorway(D), mid = w.vertical ? [w.mid, (w.a0 + w.a1) / 2] : [(w.a0 + w.a1) / 2, w.mid];
+    const stands = standingAt(mid[0], mid[1], 2.5), leaf = doorLeaf(D, 90, stands ? {} : { cutZ: 0.3 });
+    const into = roomAt(mid[0] + D.into[0] * 0.6, mid[1] + D.into[1] * 0.6) || "main";
+    add(`door-${D.id}`, leaf, { shadow: "floor", room: into, noBlock: true });
+    doorInfo[D.id] = { stands, room: into };
+  }
+
   // glass is clear: trophies show through
   for (const q of nodes) clearGlass(q.node);
 
@@ -233,7 +286,7 @@ export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
   extras.seat = seat;
   const nav = { obstacles };
   /* where a room's task is done (world), and the spot the dog lies down */
-  return { view, S, R, pj, ctx, pre, sc, shell: { defs, floors, standing, low, panes, holes, wallBoxes }, nodes, seat, lights, targets, extras, nav, standingAt };
+  return { view, S, R, pj, ctx, pre, sc, doorInfo, cutIds, shell: { defs, floors, standing, low, panes, holes, wallBoxes }, nodes, seat, lights, targets, extras, nav, standingAt };
 
   /* ---- the desk's computer and stool for this view ----
      The seated pose puts the fingertips on the keys with the hip a fixed screen distance to the left of the keyboard
@@ -243,6 +296,8 @@ export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
     const f = S / K_MARK, pose = deskPose(SEAT_DZ, DESK_RAISE), c = keyContact(pose), hip = pose.hip, pjv = proj(view, S);
     const dk = { x0: dxy[0], y0: dxy[1], x1: dxy[0] + 2.4, y1: dxy[1] + 1.2 };
     const others = obstacles.filter((o) => o.id !== "desk");
+    // and the aprons in front of the main room's doorways stay clear, so no walk is shut off
+    others.push({ x0: 0, y0: 1.25, x1: 1.0, y1: 2.5 }, { x0: 1.75, y0: 3.25, x1: 3.0, y1: 4.0 }, { x0: 4.0, y0: 0.5, x1: 5.0, y1: 1.75 }, { x0: 3.25, y0: 0.95, x1: 5.0, y1: 3.0 });
     const rectDist = (x, y, r) => Math.hypot(Math.max(r.x0 - x, 0, x - r.x1), Math.max(r.y0 - y, 0, y - r.y1));
     let best = null;
     for (let rc = 0; rc < 4; rc++) {
@@ -259,6 +314,7 @@ export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
         const hipS = [K[0] - (mir ? -1 : 1) * f * (c[0] - hip[0]), K[1] - f * (c[1] - hip[1])];
         const [sx, sy] = unproj(view, hipS[0], hipS[1], SEAT_TOP, S);
         if (!(sx > 0.45 && sx < 4.55 && sy > 0.45 && sy < 3.55)) continue;
+        if (sy < dk.y0 + 0.25) continue;                          // not behind the desk: the corridor there is too narrow to walk out of
         const dd = rectDist(sx, sy, dk);
         if (dd < 0.1 || dd > 0.5) continue;
         if (others.some((o) => rectDist(sx, sy, o) < 0.42)) continue;

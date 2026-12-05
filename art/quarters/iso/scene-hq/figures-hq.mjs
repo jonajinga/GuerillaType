@@ -16,6 +16,11 @@ export const BED_TOP = 0.48;                    // the mattress of the kit's bed
 export const SLEEP_DZ = 48;                     // the sleep pose's own legs: soles 48 units below the hip, on the mattress
 export const readPose = () => seatedPose(POSES.read, READ_DZ);
 export const sleepPose = () => seatedPose(POSES.sleep, SLEEP_DZ);
+/* The hook for a lying pose. Today the body has none and the gorilla sleeps seated on the mattress. The day POSES.lie is
+   defined the bunk room uses it on the bed, with nothing else to change: pickSleep says which, basePoses draws "lie" only
+   when it exists, and the page switches on CFG.lie. The pose lies along the bed's long side, its hip at the mattress top. */
+export const pickSleep = (poses) => (poses && poses.lie ? "lie" : "seated");
+export const SLEEP = pickSleep(POSES);
 
 /* the poses that do not depend on the view */
 export function basePoses(S) {
@@ -28,6 +33,7 @@ export function basePoses(S) {
   seat("type0", dp, "focused", STOOL.seat); seat("type1", tap(0, 5), "focused", STOOL.seat); seat("type2", tap(1, 5), "focused", STOOL.seat);
   seat("read", readPose(), "focused", STOOL.seat);
   seat("sleep", sleepPose(), "sleepy", BED_TOP + SLEEP_DZ / K_MARK);
+  if (SLEEP === "lie") seat("lie", { ...POSES.lie }, "sleepy", BED_TOP);
   return out;
 }
 
