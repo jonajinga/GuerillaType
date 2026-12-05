@@ -34,7 +34,7 @@ export const GROUNDS = {
 /* The materials, by base color (light, dark). The hi and lo are made by
    tones(); a material keeps its hue in dark and drops a step in value. */
 export const MATERIALS = {
-  canvas: ["#98A257", "#565F33"],
+  canvas: ["#A6B064", "#68733B"],
   olive: ["#5F6B3A", "#4B552E"],
   leather: ["#7A4E2D", "#5E3B22"],
   brass: ["#CFA032", "#B08A25"],

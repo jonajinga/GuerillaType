@@ -359,9 +359,9 @@ function patchC(it, T, o = {}) {
   const L = T === "L", FB = [19.6, 19.6, 19.6, 19.6, 19.4, 19.2][it.n - 1], hw = 5.6, d = 3.6, t = 2.1, p = 3.5, H = d + t + (n - 1) * p, top = 10.9 - H / 2;
   let s = rect(2.5, 1.5, 19, 21, 4.5, "i");
   if (bar) { const id = uid("lc"); s += `<clipPath id="${id}"><rect x="3.3" y="2.3" width="17.4" height="19.4" rx="3.8"/></clipPath><g clip-path="url(#${id})" transform="translate(0 ${f(FB - 19.6)})">${lipFill(T, mode)}</g>`; }
-  if (L) s += path("M3.3,10 V6.4 Q3.3,2.3 7.4,2.3 H11.5", "ps", { "stroke-width": 0.4, "stroke-linecap": "round" });
+  if (L) s += path("M3.3,11.5 V6.6 Q3.3,2.3 7.8,2.3 H14 Q9,3.4 6.4,6 Q4.6,8 4.2,11.5 Z", "p", { style: "fill-opacity:0.2" });
   s += path(`M6.8,4.1 H17.2 L18.8,${f(FB - 0.8)} H5.2 Z`, "p", paperStroke(1.6));
-  if (L) s += path(`M6.4,${f(FB - 1.5)} Q12,${f(FB + 0.1)} 17.6,${f(FB - 1.5)}`, "is", { "stroke-width": 0.3 });
+  if (L) s += path(`M5.4,${f(FB - 2.4)} Q12,${f(FB - 0.8)} 18.6,${f(FB - 2.4)} L18.8,${f(FB - 0.8)} H5.2 Z`, "i", { style: "fill-opacity:0.1" });
   for (let i = 0; i < n; i++) s += chevron(12, top + i * p, hw, d, t);
   return s;
 }
@@ -379,7 +379,7 @@ function shieldC(it, T) {
   }
   const L = T === "L";
   let o = path("M2.5,6 Q2.5,1.5 7,1.5 H17 Q21.5,1.5 21.5,6 V13 L12,22.5 L2.5,13 Z", "i") + path("M4.5,6.4 Q4.5,3.3 7.6,3.3 H16.4 Q19.5,3.3 19.5,6.4 V12.2 L12,19.7 L4.5,12.2 Z", "p");
-  if (L) o += path("M3.3,10.5 V6.4 Q3.3,2.3 7.4,2.3 H11.5", "ps", { "stroke-width": 0.4, "stroke-linecap": "round" });
+  if (L) o += path("M3.3,11.5 V6.6 Q3.3,2.3 7.8,2.3 H14 Q9,3.4 6.4,6 Q4.6,8 4.2,11.5 Z", "p", { style: "fill-opacity:0.2" });
   o += path("M5.6,6.6 Q5.6,4.3 7.9,4.3 H16.1 Q18.4,4.3 18.4,6.6 V11.8 L12,18.2 L5.6,11.8 Z", "bs", { "stroke-width": 0.4, style: "stroke-linejoin:miter" });
   const th = n === 1 ? 2.6 : n === 2 ? 2.2 : 2.0, gap = n === 2 ? 1.4 : 1.3, H = n * th + (n - 1) * gap, y0 = 9.6 - H / 2, list = [];
   for (let i = 0; i < n; i++) { const y = y0 + i * (th + gap), yb = y + th, half = 7.4 - Math.max(0, yb - 12.2), bw = Math.min(11.2, 2 * half - 2); list.push([12 - bw / 2, y, bw, th, 1.1]); }

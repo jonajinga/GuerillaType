@@ -124,14 +124,14 @@ const EMB = {
   challenges: [[ringD(6, 4.1, true), "translate(-3 0) rotate(-26)"], [ringD(6, 4.1, true), "translate(3 0) rotate(26)", "M-6,-6 H6 V6 H-6 Z"]],
 };
 const MINI = {
-  speed: [`M-1.8,-2.6 H0 L2.2,0 L0,2.6 H-1.8 L.3,0 Z`],
-  accuracy: [ringD(2.9, 1.4)],
-  endurance: [P([[-2.6, 2.4], [0, -2.5], [2.6, 2.4]])],
-  streaks: [`M0,-2.8 C.6,-1.4 2,-1 2,.8 C2,2 1.1,2.8 0,2.8 C-1.1,2.8 -2,2 -2,.8 C-2,0 -1.6,-.4 -1.2,-1 C-1,-.3 -.7,.1 -.4,.3 C-.5,-1.1 -.4,-2 0,-2.8 Z`],
-  library: [`M-.45,-2.6 h.9 v5.2 h-.9 Z`, `M-2.7,-1.4 h1.5 v.7 h-1.5 Z`, `M1.2,-1.4 h1.5 v.7 h-1.5 Z`],
-  games: [dot(-1.5, -1.5, 0.8), dot(0, 0, 0.8), dot(1.5, 1.5, 0.8)],
-  lessons: [P([[1.8, -2.8], [3, -1.6], [-.6, 2.4], [-2, 2.8], [-1.5, 1.4]])],
-  challenges: [`M-.4,-2.4 L2,-.2 L-.4,2 L-2.8,-.2 Z M-.4,-1 L-1.2,-.2 L-.4,.6 L.4,-.2 Z`, `M.8,-1.8 L3,.2 L.8,2.4 L-1.4,.2 Z`],
+  speed: [[`M-1.8,-2.6 H0 L2.2,0 L0,2.6 H-1.8 L.3,0 Z`]],
+  accuracy: [[ringD(2.9, 1.4)]],
+  endurance: [[P([[-2.6, 2.4], [0, -2.5], [2.6, 2.4]])]],
+  streaks: [[`M0,-2.8 C.6,-1.4 2,-1 2,.8 C2,2 1.1,2.8 0,2.8 C-1.1,2.8 -2,2 -2,.8 C-2,0 -1.6,-.4 -1.2,-1 C-1,-.3 -.7,.1 -.4,.3 C-.5,-1.1 -.4,-2 0,-2.8 Z`]],
+  library: [[`M-.45,-2.6 h.9 v5.2 h-.9 Z`], [`M-2.7,-1.4 h1.5 v.7 h-1.5 Z`], [`M1.2,-1.4 h1.5 v.7 h-1.5 Z`]],
+  games: [[ringD(3.1, 1.9, true)], [dot(-.85, -.85, 0.6)], [dot(.85, .85, 0.6)]],
+  lessons: [[P([[1.8, -2.8], [3, -1.6], [-.6, 2.4], [-2, 2.8], [-1.5, 1.4]])]],
+  challenges: [[ringD(2.5, 1.45, true), "translate(-1.15 0) rotate(-26)"], [ringD(2.5, 1.45, true), "translate(1.15 0) rotate(26)", "M-2.5,-2.5 H2.5 V2.5 H-2.5 Z"]],
 };
 /* Each medal hangs from its family's ribbon, so its group and material come from there. */
 export const MEDALS = [
@@ -143,16 +143,22 @@ export const MEDALS = [
 /* The drape: the family's ribbon, narrowed to a strap, hanging from a bar. A
    crease across the strap and a lighter and darker half give it a fold; a flat
    darker band under the bar is its shadow. Flat tones only. */
-function drape(m, dark, g3) {
-  const r = ribbonRoles(m, dark), id = uid("dc"), hi = mix(r.field, "#FFFFFF", 0.16), lo = mix(r.field, "#000000", 0.24);
-  let o = `<clipPath id="${id}"><path d="M7.5,0 H24.5 V16.2 L22.6,17.4 L20,16.4 L16,17.6 L12,16.4 L9.4,17.4 L7.5,16.2 Z"/></clipPath>`;
-  o += `<g clip-path="url(#${id})">${rect(7.5, 0, 17, 18, 0, "", { style: `fill:${r.field}` })}<g transform="translate(7.5 0) scale(0.56 1.7) translate(-1 -1)">${GROUPS[m.group].edge(r.A)}${PATS[m.pat](r.A, r.B)}</g>`
-    + path(P([[7.5, 0], [12, 0], [11, 18], [7.5, 18]]), "", { style: `fill:${hi};fill-opacity:0.4` })
-    + path(P([[19.5, 0], [24.5, 0], [24.5, 18], [20.5, 18]]), "", { style: `fill:${lo};fill-opacity:0.38` })
-    + path(P([[7.5, 6.4], [24.5, 5], [24.5, 7.4], [7.5, 8.8]]), "", { style: `fill:${lo};fill-opacity:0.55` })
-    + path(P([[7.5, 8.8], [24.5, 7.4], [24.5, 8.2], [7.5, 9.6]]), "", { style: `fill:${hi};fill-opacity:0.6` })
-    + path(P([[7.5, 13], [24.5, 13], [24.5, 18], [7.5, 18]]), "", { style: `fill:${lo};fill-opacity:0.5` }) + `</g>`;
-  o += path("M7.5,0 V16.2 L9.4,17.4 L12,16.4 L16,17.6 L20,16.4 L22.6,17.4 L24.5,16.2 V0", "", { fill: "none", style: `fill:none;stroke:${BRASS};stroke-width:0.6;stroke-linejoin:round` });
+function drape(m, dark) {
+  const r = ribbonRoles(m, dark), id = uid("dc"), fg = uid("df"), lo = mix(r.field, "#000000", 0.5);
+  // a tapered strap: 19 wide at the top, 11 wide at the bar; the stripes are drawn in
+  // thin slices so they narrow with it, and one soft shadow crosses it as a fold
+  const wAt = (y) => 19 - (8 * y) / 16.4;
+  // every stripe is straight-edged, so its corners are mapped to the taper exactly
+  const tp = ([x, y]) => { const Y = (y - 1) * 1.7; return `${f(16 + ((x - 16) * wAt(Y)) / 32)},${f(Y)}`; };
+  const rectTo = (str) => str.replace(/<rect ([^>]*?)\/>/g, (_, at) => { const g = (k) => +new RegExp(`(?:^| )${k}="([^"]+)"`).exec(at)[1], x = g("x"), y = g("y"), w = g("width"), h = g("height"), cl = /class="([^"]*)"/.exec(at)[1]; return `<path d="M${tp([x, y])} L${tp([x + w, y])} L${tp([x + w, y + h])} L${tp([x, y + h])} Z" class="${cl}"/>`; });
+  const pathTo = (str) => str.replace(/<path d="([^"]+)" class="([^"]*)"[^>]*\/>/g, (_, d, cl) => `<path d="${d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (__, X, Y) => tp([+X, +Y]))}" class="${cl}"/>`);
+  const taper = (str) => rectTo(pathTo(str));
+  let o = `<clipPath id="${id}"><path d="M6.5,0 H25.5 L21.5,16.4 L19,15.4 L16,16.6 L13,15.4 L10.5,16.4 Z"/></clipPath>`
+    + `<linearGradient id="${fg}" x1="0" y1="0" x2="0.18" y2="1"><stop offset="0.3" stop-color="${lo}" stop-opacity="0"/><stop offset="0.5" stop-color="${lo}" stop-opacity="0.42"/><stop offset="0.7" stop-color="${lo}" stop-opacity="0"/></linearGradient>`;
+  o += `<g clip-path="url(#${id})">${rect(6, 0, 20, 18, 0, "", { style: `fill:${r.field}` })}`;
+  o += taper(GROUPS[m.group].edge(r.A) + PATS[m.pat](r.A, r.B));
+  o += rect(6, 0, 20, 17, 0, "", { style: `fill:url(#${fg})` }) + `</g>`;
+  o += path("M6.5,0 L10.5,16.4 L13,15.4 L16,16.6 L19,15.4 L21.5,16.4 L25.5,0", "", { fill: "none", style: `fill:none;stroke:${BRASS};stroke-width:0.6;stroke-linejoin:round` });
   return o;
 }
 function brassGrads() {
@@ -166,7 +172,7 @@ const embG = (m, tf, dx, cls, sc) => `<g transform="${tf} translate(${dx} ${dx})
 export function medalBody(m, dark) {
   const G = brassGrads();
   let o = G.defs + drape(m, dark);
-  o += rect(6.5, 15.8, 19, 2.8, 1.3, "b", { style: `fill:url(#${G.g3});stroke:${BRASS};stroke-width:0.4` }) + `<circle cx="16" cy="21" r="1.7" fill="none" style="stroke:${BRASS};stroke-width:0.8"/>`;
+  o += rect(8, 15.8, 16, 2.8, 1.3, "b", { style: `fill:url(#${G.g3});stroke:${BRASS};stroke-width:0.4` }) + `<circle cx="16" cy="21" r="1.7" fill="none" style="stroke:${BRASS};stroke-width:0.8"/>`;
   const c = 'transform="translate(16 36.3)"', c2 = 'transform="translate(16 36.3) scale(0.8)"', sc = m.shape === "star" ? 0.8 : 0.95;
   o += `<g ${c}>${SHAPES[m.shape](`style="fill:url(#${G.g1});stroke:${BRASS};stroke-width:0.5;stroke-linejoin:round"`)}</g>`;
   o += `<g ${c2}>${SHAPES[m.shape](`style="fill:url(#${G.g2})"`)}</g>`;
@@ -192,9 +198,9 @@ export const reverseSvg = (m, name, date, w = 160) => svgWrap([60, 64], w, rever
    with a thin ink edge and one bold ink mark. 12 by 20 box. */
 export function miniBody(m, dark) {
   const r = ribbonRoles(m, dark), s = 0.4;
-  let o = rect(3, 0, 6, 7.4, 0, "b") + rect(3.6, 0, 4.8, 6.8, 0, "", { style: `fill:${r.field}` }) + rect(5.4, 0, 1.2, 6.8, 0, r.A);
+  let o = path("M2.6,0 H9.4 L8.1,7.4 H3.9 Z", "b") + path("M3.2,0 H8.8 L7.7,6.8 H4.3 Z", "", { style: `fill:${r.field}` }) + path("M5.3,0 H6.7 L6.5,6.8 H5.5 Z", r.A);
   o += `<g transform="translate(6 13.4) scale(${s})">${SHAPES[m.shape](`style="fill:${BRASS};stroke:var(--ink-c);stroke-width:${f(0.7 / s)};stroke-linejoin:round"`)}</g>`;
-  return o + `<g transform="translate(6 13.4)">${MINI[m.id].map((d) => `<path d="${d}" class="i" fill-rule="evenodd"/>`).join("")}</g>`;
+  return o + `<g transform="translate(6 13.4)">${MINI[m.id].map(([d, t, cv]) => (cv ? `<path d="${cv}" transform="${t}" style="fill:${BRASS};stroke:${BRASS};stroke-width:0.9;stroke-linejoin:round"/>` : "") + `<path d="${d}"${t ? ` transform="${t}"` : ""} class="i" fill-rule="evenodd"/>`).join("")}</g>`;
 }
 export const miniSvg = (m, dark, w = 12) => svgWrap([12, 20], w, miniBody(m, dark));
 
@@ -225,24 +231,34 @@ const MONTHS = [
   ["April", (A, B) => path("M19,35 A13,12 0 0 1 45,35 Q41.5,32 38.5,35 Q35.5,32 32,35 Q28.5,32 25.5,35 Q22,32 19,35 Z", A) + ln(A, "M32,35 V43 Q32,46 29,46", 2) + ln(B, "M32,25 V35", 1.1)],
   ["May", (A, B) => [0, 72, 144, 216, 288].map((d) => `<g transform="rotate(${d} 32 33)">${ell(32, 26.2, 3.3, 4, A)}</g>`).join("") + circ(32, 33, 3.2, B)],
   ["June", (A, B) => circ(32, 33, 6, A) + [0, 45, 90, 135, 180, 225, 270, 315].map((d) => `<g transform="rotate(${d} 32 33)">${ln(A, "M32,22.5 V25.6", 2)}</g>`).join("")],
-  ["July", (A, B) => path("M19,29 H45 A13,13 0 0 1 19,29 Z", A) + path("M22.4,30.6 H41.6 A9.6,9.6 0 0 1 22.4,30.6 Z", B) + [26.5, 32, 37.5].map((x) => circ(x, 33.5, 1, A)).join("")],
+  ["July", (A, B) => ln(A, "M31.5,21.5 V41", 1.6) + path(P([[33,22.5], [44,40], [33,40]]), A) + path(P([[30,27], [30,40], [20.5,40]]), B) + path("M18,42 H46 L42,46.5 H22 Z", A)],
   ["August", (A, B) => ln(A, "M20,29 Q23.5,24 27,29 T34,29 T41,29 T48,29", 2).replace("T48,29", "T44,29") + ln(A, "M20,36 Q23.5,31 27,36 T34,36 T41,36 T44,36", 2) + ln(A, "M20,43 Q23.5,38 27,43 T34,43 T41,43 T44,43", 2)],
   ["September", (A, B) => path("M32,28.5 C27,24.5 20.5,27.5 20.5,35 C20.5,41.5 25,46 29,46 Q32,44.8 35,46 C39,46 43.5,41.5 43.5,35 C43.5,27.5 37,24.5 32,28.5 Z", A) + ln(A, "M32,28 Q32,24 34,22.5", 1.8) + path("M34,25 C37,21.5 41,22 42.5,23 C41,26.5 37.5,27 34,25 Z", A)],
-  ["October", (A, B) => ell(32, 35, 12, 9.5, A) + ell(32, 35, 5.2, 9.5, B) + ell(32, 35, 1.6, 9.5, A) + path("M30,26 Q30.5,22 34.5,21.5 L34,25.5 Z", A)],
+  ["October", (A, B) => `<g transform="rotate(28 32 34)">` + path("M32,21 C42,26 43,37 32,46 C21,37 22,26 32,21 Z", A) + ln(B, "M32,25 V45", 1.3) + ln(B, "M32,32 L37,28.5 M32,32 L27,28.5 M32,38 L36.5,35 M32,38 L27.5,35", 1) + ln(A, "M32,46 V49.5", 1.8) + `</g>`],
   ["November", (A, B) => path("M32,46 C25.5,41 22,35 22,30.5 H42 C42,35 38.5,41 32,46 Z", A) + path("M20.5,31 C20.5,24 24.5,23 32,23 C39.5,23 43.5,24 43.5,31 Z", A) + rect(30.8, 19.5, 2.4, 4, 0.8, A) + ln(B, "M25.5,34.5 Q28,40 32,43", 1.2)],
   ["December", (A, B) => path(P([[32, 21.5], [39, 31], [35, 31], [42, 40], [22, 40], [29, 31], [25, 31]]), A) + rect(29.6, 40, 4.8, 5.4, 0, A) + circ(32, 33, 1.3, B) + circ(30.2, 38, 1.1, B) + circ(34.4, 37.5, 1.1, B)],
 ];
 const monthP = (i, nm, fn) => ({ id: `month-${i + 1}`, name: nm, kind: "Month", shape: "circle", vb: [64, 64], mat: ["steel", "leather", "olive", "steel", "olive", "canvas", "leather", "steel", "leather", "canvas", "olive", "steel"][i], year: 2027, defs: topArc, body: (A, B, id) => arcText(id, nm, nm.length > 7 ? 5.4 : 6.2) + fn(A, B) + YEARBAR(), month: true });
 const YEARBAR = () => rect(23, 47, 18, 6.2, 1, "b", { style: "stroke:var(--ink-c);stroke-width:0.45" }) + `<text x="32" y="51.9" text-anchor="middle" font-size="4.6" ${FONT} class="i">2027</text>`;
 
-/* Game patches, each from its own game: Boss Battle's The Typo, The Slow Key,
-   Typing Golf and Skyline Guard. */
+/* Game patches: one for each game and one for each Boss Battle boss, each drawn
+   from its own game's world. */
+const sword = (A, B, rot) => `<g transform="rotate(${rot} 32 34)">` + path(P([[32, 14.5], [35, 19], [35, 38], [29, 38], [29, 19]]), A) + rect(31.4, 19, 1.2, 17, 0, B) + rect(24, 38, 16, 3, 1.2, A) + rect(30.4, 41, 3.2, 6, 0, A) + circ(32, 48.4, 2.1, A) + `</g>`;
 const GAMES = [
+  { id: "game-catch", name: "Catch the Word", game: "Catch the Word", shape: "portrait", mat: "canvas", body: (A, B) => [27, 37].map((x) => ln(A, `M${x},13 V19`, 1.6)).join("") + rect(16, 22.5, 32, 14, 3.5, A) + `<text x="32" y="32.6" text-anchor="middle" font-size="8.4" ${FONT} class="${B}">word</text>` + path("M26,43 L32,50 L38,43", "is".replace("is", A === "i" ? "is" : "ps"), { "stroke-width": 2.2, "stroke-linecap": "round", "stroke-linejoin": "round" }) },
+  { id: "game-race", name: "Typing Race", game: "Typing Race", shape: "rrect", mat: "olive", body: (A, B) => path(P([[22, 36], [27, 27], [39, 27], [45, 36]]), A) + path(P([[26, 35], [29, 29.4], [32, 29.4], [32, 35]]), B) + path(P([[34, 35], [34, 29.4], [38, 29.4], [41.4, 35]]), B) + rect(13, 35, 40, 9, 3, A) + circ(23, 46, 4.6, A) + circ(43, 46, 4.6, A) + circ(23, 46, 1.7, B) + circ(43, 46, 1.7, B) + ln(A, "M8,30 H15 M6,35 H12", 1.6) + rect(48, 18, 1.4, 8.5, 0, A) + rect(49.4, 18, 6, 4.2, 0, A) },
+  { id: "game-boss", name: "Boss Battle", game: "Boss Battle", shape: "shield", mat: "leather", body: (A, B) => sword(A, B, -38) + sword(A, B, 38) },
   { id: "game-typo", name: "The Typo", game: "Boss Battle", shape: "rrect", mat: "steel", body: (A, B) => ell(32, 37, 10.5, 12.5, A) + circ(32, 22.5, 5.2, A) + ln(B, "M32,27 V47", 1.4) + circ(29.7, 22, 1.1, B) + circ(34.3, 22, 1.1, B)
-      + ln(A, "M29,18 Q27,14.5 24,14.5 M35,18 Q37,14.5 40,14.5", 1.6) + [29, 36, 43].map((y, k) => ln(A, `M22,${y} L${15.5 - k * 0} ,${y - 4 + k * 3.5}`.replace(" ,", ","), 1.8) + ln(A, `M42,${y} L48.5,${y - 4 + k * 3.5}`, 1.8)).join("") },
+      + ln(A, "M29,18 Q27,14.5 24,14.5 M35,18 Q37,14.5 40,14.5", 1.6) + [29, 36, 43].map((y, k) => ln(A, `M22,${y} L15.5,${y - 4 + k * 3.5}`, 1.8) + ln(A, `M42,${y} L48.5,${y - 4 + k * 3.5}`, 1.8)).join("") },
   { id: "game-slowkey", name: "The Slow Key", game: "Boss Battle", shape: "hex", mat: "olive", body: (A, B) => rect(17, 26, 28, 20, 8, A) + rect(21.5, 29.5, 19, 11, 4, B) + circ(49.5, 36.5, 4.6, A) + circ(50.8, 35.4, 0.9, B) + rect(20, 45, 6, 5.5, 1.5, A) + rect(36, 45, 6, 5.5, 1.5, A) + path(P([[17, 38], [11, 41], [17, 43]]), A) },
+  { id: "game-shift", name: "The Stuck Shift", game: "Boss Battle", shape: "shield", mat: "steel", body: (A, B) => path(P([[32, 15], [47, 31], [38.5, 31], [38.5, 45], [25.5, 45], [25.5, 31], [17, 31]]), A) + ln(B, "M30,36 L33.5,40 M34.5,31 L31,34", 1.5) + rect(21, 48, 22, 3, 1, A) },
+  { id: "game-backspace", name: "The Backspace", game: "Boss Battle", shape: "hex", mat: "leather", body: (A, B) => path(P([[12, 33], [23, 21.5], [50, 21.5], [50, 44.5], [23, 44.5]]), A) + ln(B, "M31,28.5 L42,38.5 M42,28.5 L31,38.5", 2.4) },
+  { id: "game-deadline", name: "The Deadline", game: "Boss Battle", shape: "circle", mat: "canvas", body: (A, B) => circ(21.5, 20.5, 5.2, A) + circ(42.5, 20.5, 5.2, A) + circ(32, 34.5, 13.2, A) + circ(32, 34.5, 10.4, B) + ln(A, "M32,34.5 V27 M32,34.5 L38,38", 2) + ln(A, "M22,46 L19,51 M42,46 L45,51", 2) },
+  { id: "game-storm", name: "Punctuation Storm", game: "Punctuation Storm", shape: "circle", mat: "steel", body: (A, B) => circ(24, 29, 6.2, A) + circ(33, 24.5, 8.4, A) + circ(42, 29.5, 6, A) + rect(24, 29, 18, 6.6, 0, A) + ln(A, "M26,40.5 V45.5", 2.2) + circ(26, 49, 1.3, A) + circ(34, 44, 1.5, A) + ln(A, "M34,45 Q34,48.5 31.5,49.5", 1.7) + ln(A, "M42,40.5 V44.5", 2.2) + circ(42, 48.5, 1.3, A) },
+  { id: "game-stars", name: "Star Shooter", game: "Star Shooter", shape: "hex", mat: "olive", body: (A, B) => star(32, 24, 8.2, 0.45, A) + ln(B, "M32,35 V41", 1.8) + ln(A, "M20,24 H14.5 M50,24 H44.5", 1.4) + path(P([[32, 38], [39, 51], [32, 47.5], [25, 51]]), A) },
   { id: "game-golf", name: "Typing Golf", game: "Typing Golf", shape: "circle", mat: "canvas", body: (A, B) => rect(35.2, 17, 1.8, 28, 0, A) + path(P([[37, 17], [48, 22], [37, 27.5]]), A) + ell(32, 47, 14, 3.6, A) + ell(32, 46.6, 6.6, 1.8, B) + circ(26, 43, 3.1, A) },
   { id: "game-skyline", name: "Skyline Guard", game: "Skyline Guard", shape: "portrait", mat: "leather", body: (A, B) => ln(A, "M16,34 Q32,13 48,34", 2.6) + rect(17, 42, 6.5, 12, 0, A) + rect(24.5, 36, 7, 18, 0, A) + rect(33, 40, 6, 14, 0, A) + rect(40.5, 33, 6.5, 21, 0, A) + [[26, 40], [26, 45], [42.2, 37], [42.2, 42], [42.2, 47]].map(([x, y]) => rect(x, y, 2.4, 2, 0, B)).join("") + rect(14, 54, 36, 2, 0, A) },
+  { id: "game-ciphers", name: "Ciphers", game: "Ciphers", shape: "rrect", mat: "steel", body: (A, B) => circ(23, 33, 9.2, A) + circ(23, 33, 3.6, B) + rect(30, 31.2, 22, 3.8, 0, A) + rect(42, 35, 3.4, 6, 0, A) + rect(48, 35, 3.4, 8.5, 0, A) },
 ].map((g) => ({ ...g, kind: "Game", vb: [64, 64] }));
 
 /* The camp patch builder: six emblems, four borders and four materials. */

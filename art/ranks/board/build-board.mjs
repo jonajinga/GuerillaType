@@ -88,7 +88,7 @@ function medalCase(dark) {
 }
 function medals(dark) {
   const M = H.MEDALS, rev = ["speed", "endurance"].map((id) => M.find((m) => m.id === id));
-  return `<h5>Eight full-size medals: a brass piece with an emblem for its family, hung from the family's ribbon. The drape has a fold across it, a lighter and a darker half and a shadow under the bar, so it hangs like cloth. Emblems: speed chevrons, accuracy target, endurance mountain, streaks flame, library book, games die, lessons pencil, challenges two crossed keycaps</h5><div class="rib med">${M.map((m) => fig(H.medalSvg(m, dark, 96), `${m.name}, ${m.shape === "hex" ? "hexagon" : m.shape}`)).join("")}</div>
+  return `<h5>Eight full-size medals: a brass piece with an emblem for its family, hung from the family's ribbon. The drape is a tapered strap, wide at the top and narrow at the bar, with one soft shadow across it as a fold. Emblems: speed chevrons, accuracy target, endurance mountain, streaks flame, library book, games die, lessons pencil, challenges two crossed keycaps</h5><div class="rib med">${M.map((m) => fig(H.medalSvg(m, dark, 96), `${m.name}, ${m.shape === "hex" ? "hexagon" : m.shape}`)).join("")}</div>
   <h5>The reverse of two medals, engraved with the person's codename and the date earned (made-up examples)</h5><div class="rib med">${rev.map((m) => fig(H.reverseSvg(m, "IronFinch630", "December 5, 2026", 200), `${m.name}, reverse`)).join("")}</div>
   <h5>Each medal's miniature, a third of the size and drawn for it, at 3 times size and at its own size of 12 by 20 px</h5><div class="rib med">${M.map((m) => fig(H.miniSvg(m, dark, 36), m.name)).join("")}</div><div class="rib">${M.map((m) => H.miniSvg(m, dark, 12)).join("")}</div>
   <h5>The Honors section of a profile: Everyday shows ribbons, Dress shows a row of miniature medals</h5><div class="pcards">${profileCard(dark, "Everyday")}${profileCard(dark, "Dress")}</div>
@@ -98,17 +98,23 @@ function patches(dark) {
   const P = H.patchById, show = (ids, w) => `<div class="rib">${ids.map((id) => fig(H.patchSvg(P(id), dark, P(id).vb[1] === 28 ? w * 1.3 : w), P(id).name)).join("")}</div>`;
   const rankFor = (w) => sv("C", "marksman", w, { pips: pips("marksman", 1) }).replace("<svg ", '<svg x="54" y="150" ');
   const stack = `<div class="stack">${H.patchSvg(P("tab-touch"), dark, 110)}${H.patchSvg(P("tab-marathon"), dark, 110)}<div style="margin-top:4px">${sv("C", "marksman", 110, { pips: pips("marksman", 1) })}</div></div>`;
-  const months = H.PATCHES.filter((p) => p.kind === "Month"), games = H.PATCHES.filter((p) => p.kind === "Game");
+  const months = H.PATCHES.filter((p) => p.kind === "Month");
   const builder = `<div class="builder"><div><h6>6 emblems</h6><div class="rib">${H.CAMP_EMBLEMS.map(([id, nm]) => fig(H.patchSvg(H.campEmblemOnly(id, "canvas"), dark, 72), nm)).join("")}</div></div>
   <div><h6>4 borders</h6><div class="rib">${H.CAMP_BORDERS.map(([id, nm]) => fig(H.patchSvg(H.campBlank(id, "canvas"), dark, 72), nm)).join("")}</div></div>
   <div><h6>4 materials</h6><div class="rib">${["canvas", "olive", "leather", "steel"].map((m) => fig(H.patchSvg(H.campBlank("circle", m), dark, 72), m)).join("")}</div></div></div>`;
   return `<h5>Four tabs, an arched word above the rank</h5>${show(["tab-touch", "tab-dvorak", "tab-marathon", "tab-spanish"], 115)}
   <h5>Monthly mission patches: twelve, one for each month of 2027, each with a seasonal emblem, the month's name around the edge and a small brass year bar</h5><div class="rib">${months.map((p) => fig(H.patchSvg(p, dark, 112), p.name)).join("")}</div>
-  <h5>Game patches, each from its own game's world: The Typo and The Slow Key from Boss Battle, Typing Golf, and Skyline Guard</h5><div class="rib">${games.map((p) => fig(H.patchSvg(p, dark, 120), `${p.name}, ${p.game}`)).join("")}</div>
   <h5>Two library patches: a book finished and a collection complete</h5>${show(["lib-book", "lib-set"], 120)}
   <h5>The camp patch builder: a camp picks one of 6 emblems, one of 4 borders and one of 4 materials, and its name goes around the edge. Four made-up camps</h5>${builder}<div class="rib" style="margin-top:12px">${H.CAMPS.map((p) => fig(H.patchSvg(p, dark, 128), `${p.name}, ${p.shape === "rrect" ? "square" : p.shape}, ${p.mat}`)).join("")}</div>
   <h5>The thread: a faint sheen on the stitched border, light at the top left, two tones of brass and no more; shown at 4 times size</h5><div class="rib">${fig(H.patchSvg(P("camp-Northern Pines"), dark, 256), "Northern Pines")}${fig(H.patchSvg(P("month-6"), dark, 256), "June 2027")}</div>
-  <h5>Sleeve rules: a canvas sleeve by default; the camp patch on top, the tabs above the rank, and at most three patches</h5><div class="racks">${fig(stack, "Marksman with two tabs above it")}${fig(H.sleeveSvg(dark, rankFor(52), 220), "Canvas sleeve: camp patch, two tabs, rank. Three patches")}${fig(H.sleeveSvg(dark, rankFor(52), 220, "olive"), "The same sleeve in olive, a choice")}</div>`;
+  <h5>Sleeve rules: a canvas sleeve by default; the camp patch on top, the tabs above the rank, and at most three patches</h5><div class="racks">${fig(stack, "Marksman with two tabs above it")}${fig(H.sleeveSvg(dark, rankFor(52), 220), "Canvas sleeve: camp patch, two tabs, rank. Three patches")}${fig(H.sleeveSvg(dark, rankFor(52), 220, "olive"), "Olive jacket, from the Supply Depot")}</div>`;
+}
+function gamePatches(dark) {
+  const G = H.PATCHES.filter((p) => p.kind === "Game"), bosses = G.filter((p) => p.game === "Boss Battle" && p.id !== "game-boss"), games = G.filter((p) => !bosses.includes(p));
+  const row = (list) => `<div class="rib">${list.map((p) => fig(H.patchSvg(p, dark, 112), p.name)).join("")}</div>`;
+  return `<h5>One for each of the 8 games, in the order of the games page</h5>${row(["catch", "race", "boss", "storm", "stars", "golf", "skyline", "ciphers"].map((id) => G.find((p) => p.id === "game-" + id)))}
+  <h5>One for each of the 5 Boss Battle bosses, in the order they are fought</h5>${row(["typo", "slowkey", "shift", "backspace", "deadline"].map((id) => G.find((p) => p.id === "game-" + id)))}
+  <h5>All 13 at 48 px, the size on a profile</h5><div class="rib">${G.map((p) => H.patchSvg(p, dark, 48)).join("")}</div>`;
 }
 /* ---- the honor sheet and the one-family row ---- */
 function honorSheet(dark) {
@@ -220,11 +226,12 @@ function build(theme) {
 <div id="honors">
 <section><h2>3. Ribbons</h2><p class="cap2">One ribbon for each achievement family, stripes only. Four materials mark four groups: olive is skill, canvas is practice, leather is reading and steel is play and tests.</p>${ribbons(dark)}</section>
 <section><h2>4. Medals and miniature medals</h2><p class="cap2">A medal for each family's top tier, its reverse, its miniature for the Dress view of a profile, and the case for the trophy hall.</p>${medals(dark)}</section>
-<section><h2>5. Patches</h2><p class="cap2">Embroidery with a woven face and a stitched border with a faint sheen: tabs, twelve monthly missions, games, the library and the camp patch builder.</p>${patches(dark)}</section>
-<section><h2>6. An honor sheet, and one family</h2><p class="cap2">One medal's sheet, with a screen reader name written under it, and a rank, a ribbon, a medal and a patch side by side in one hand.</p>${honorSheet(dark)}<h5>One family: a rank, a ribbon, a medal and two patches</h5>${oneFamily(dark)}</section>
+<section><h2>5. Patches</h2><p class="cap2">Embroidery with a woven face and a stitched border with a faint sheen: tabs, twelve monthly missions, the library and the camp patch builder.</p>${patches(dark)}</section>
+<section><h2>6. Game patches</h2><p class="cap2">One patch for each game and one for each boss, each drawn from its own game's world.</p>${gamePatches(dark)}</section>
+<section><h2>7. An honor sheet, and one family</h2><p class="cap2">One medal's sheet, with a screen reader name written under it, and a rank, a ribbon, a medal and a patch side by side in one hand.</p>${honorSheet(dark)}<h5>One family: a rank, a ribbon, a medal and two patches</h5>${oneFamily(dark)}</section>
 </div>
-<section><h2>7. Earlier directions</h2><p class="cap2">Direction A, the keycap system, and direction B, a refined military set, kept for comparison. At 16 px the Legend grades are drawn like plain Legend.</p><h4>${DIRS.A}</h4>${sheet("A", { small: true })}<h4>${DIRS.B}</h4>${sheet("B", { small: true })}</section>
-<section><h2>8. Contrast and files</h2><p class="cap2">Every pair must reach 3:1 on both grounds in both themes, measured from the tokens.</p>${ct.html}
+<section><h2>8. Earlier directions</h2><p class="cap2">Direction A, the keycap system, and direction B, a refined military set, kept for comparison. At 16 px the Legend grades are drawn like plain Legend.</p><h4>${DIRS.A}</h4>${sheet("A", { small: true })}<h4>${DIRS.B}</h4>${sheet("B", { small: true })}</section>
+<section><h2>9. Contrast and files</h2><p class="cap2">Every pair must reach 3:1 on both grounds in both themes, measured from the tokens.</p>${ct.html}
 <p class="sum" style="margin-top:14px">Files: ${ft.count} drawings (insignia in 3 directions, 17 ranks and grades, 3 or 4 sizes; ribbons, medals, reverses, miniatures, patches and a sleeve in both themes), largest ${ft.worst} bytes (budget 6144); ${ft.bad.length} over budget or with point faults; closest point spacing ${ft.minSp} units on the 96 grid.</p></section>`;
   return { html: `<!doctype html><meta charset="utf-8"><title>Rank insignia board</title><style>${CSS}\n:root{--page:${t.page};--card:${t.card};--ink:${t.ink};--paper:${t.paper};--muted:${t.muted};--line:${t.line}}\n${PAGE_CSS}\n.pic>svg{--ink:${t.ink}}</style>${body}`, fails: ct.fail, ft };
 }
