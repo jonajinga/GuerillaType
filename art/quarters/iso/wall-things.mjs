@@ -280,8 +280,8 @@ function wheelBuild(o) {
   const H = !!o.hero, c = 0.75, nR = H ? 40 : 14, parts = [];
   const rO = 0.5, rI = 0.4, yw = 0.06, tw = 0.07;
   parts.push(solid(ringPolys(c, c, rI, rO, yw, tw, "leather", nR, H ? {} : { noInner: true })));
+  parts.push(solid(ringPolys(c, c, rO, rO + 0.045, yw - 0.005, tw + 0.01, "iron", nR, H ? { noInner: true } : { noInner: true })));
   if (H) {
-    parts.push(solid(ringPolys(c, c, rO, rO + 0.014, yw, tw, "brass", nR, { noInner: true })));
     parts.push(solid(ringPolys(c, c, rI - 0.014, rI, yw, tw, "brass", nR, { noOuter: true })));
     // a carved band on the rim's face, in the darker wood, with a stud between every handle
     { const arc = (r, i0, i1) => Array.from({ length: i1 - i0 + 1 }, (_, i) => { const t = ((i0 + i) * 2 * Math.PI) / nR; return [c + Math.cos(t) * r, c + Math.sin(t) * r]; }); parts.push(sheet(yw + tw + 0.004, [[0, nR / 2], [nR / 2, nR]].map(([i0, i1]) => D([...arc(0.465, i0, i1), ...arc(0.435, i0, i1).reverse()], "woodDark")))); }
@@ -291,9 +291,9 @@ function wheelBuild(o) {
   const spokes = [], handles = [], tips = [];
   for (let i = 0; i < 8; i++) {
     const a = rad(i * 45 + 90), dx = Math.cos(a), dz = Math.sin(a), px = -dz, pz = dx, P = (r, w) => [c + dx * r + px * w, c + dz * r + pz * w];
-    const hubR = H ? 0.15 : 0.14;
+    const hubR = H ? 0.17 : 0.16;
     spokes.push([P(hubR, 0.034), P(rI - 0.012, 0.022), P(rI - 0.012, -0.022), P(hubR, -0.034)]);
-    handles.push([P(rO + 0.016, 0.026), P(rO + 0.17, 0.018), P(rO + 0.17, -0.018), P(rO + 0.016, -0.026)]);
+    handles.push([P(rO + 0.04, 0.03), P(rO + 0.17, 0.022), P(rO + 0.17, -0.022), P(rO + 0.04, -0.03)]);
     if (H) {
       // turned swells on the spoke, a ferrule, then the handle's knob
       const mid = (hubR + rI) / 2;
@@ -303,23 +303,23 @@ function wheelBuild(o) {
     } else tips.push(D(circ(c + dx * (rO + 0.19), c + dz * (rO + 0.19), 0.045, 6), "brass"));
   }
   if (H) {
-    parts.push(...handles.map((q) => solid(prism(q, yw + 0.01, 0.05, "leather"))));
+    parts.push(...handles.map((q) => solid(prism(q, yw + 0.01, 0.05, "iron"))));
     parts.push(...spokes.map((q) => solid(prism(q, yw + 0.005, 0.06, "leather"))));
     parts.push(...tips);
   } else {
-    parts.push(sheet(yw + 0.05, [...spokes.map((q) => D(q, "leather")), ...handles.map((q) => D(q, "leather")), ...tips]));
+    parts.push(sheet(yw + 0.05, [...spokes.map((q) => D(q, "leather")), ...handles.map((q) => D(q, "iron")), ...tips]));
   }
   // the hub: a brass drum on a short shaft, a boss and, on it, a star
   parts.push(solid(prism(circ(c, c, 0.06, 10), 0, 0.06, "iron")));
-  parts.push(solid(prism(circ(c, c, 0.155, H ? 24 : 12), yw - 0.01, 0.1, "brass")));
+  parts.push(solid(prism(circ(c, c, 0.18, H ? 24 : 12), yw - 0.01, 0.1, "brass")));
   const hubTop = yw - 0.01 + 0.1;
   if (H) {
-    parts.push(solid(ringPolys(c, c, 0.075, 0.125, hubTop, 0.012, "brass-lo", 24, { noInner: true })));
+    parts.push(solid(ringPolys(c, c, 0.075, 0.145, hubTop, 0.012, "brass-lo", 24, { noInner: true })));
     parts.push(solid(prism(circ(c, c, 0.075, 16), hubTop, 0.03, "brass")));
     parts.push(sheet(hubTop + 0.034, [D(star(c, c, 0.055, 0.024), "gold")]));
     // the king spoke's turk's head: a rope band on the top spoke
     parts.push(sheet(yw + 0.0645, [D(rrect(c, c + 0.275, 0.1, 0.05, 0), "rope", { lines: [[[c - 0.045, c + 0.255], [c - 0.045, c + 0.295]], [[c - 0.015, c + 0.255], [c - 0.015, c + 0.295]], [[c + 0.015, c + 0.255], [c + 0.015, c + 0.295]], [[c + 0.045, c + 0.255], [c + 0.045, c + 0.295]]], lineMat: tri("rope") })]));
-  } else parts.push(solid(prism(circ(c, c, 0.07, 10), hubTop, 0.025, "brass")));
+  } else parts.push(solid(prism(circ(c, c, 0.09, 10), hubTop, 0.025, "gold")));
   return G(parts, "wheel");
 }
 
@@ -436,18 +436,10 @@ function mapBuild(o) {
 /* ======================================================================
    11. THE PAPEL PICADO BANNER (rare): five tissue flags, cut-out medallions, a fringe, on a string. */
 const PIC_COLORS = ["rose", "blue", "water", "marigold", "red"];
-function holey(outer, holes) { // a polygon with holes: each hole joins the outer outline by a seam (a cut)
-  const area = (p) => p.reduce((s, q, i) => { const r = p[(i + 1) % p.length]; return s + (q[0] * r[1] - r[0] * q[1]); }, 0);
-  let out = outer.slice(); if (area(out) < 0) out.reverse();
-  for (const h of holes) {
-    let hh = h.slice(); if (area(hh) > 0) hh.reverse();
-    let bi = 0, bd = Infinity, bj = 0;
-    out.forEach((p, i) => hh.forEach((q, j) => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < bd) { bd = d; bi = i; bj = j; } }));
-    const ring = [...hh.slice(bj), ...hh.slice(0, bj), hh[bj]];
-    out = [...out.slice(0, bi + 1), ...ring, out[bi], ...out.slice(bi + 1)];
-  }
-  return out;
-}
+/* A flag with cut-outs is one path of several outlines filled evenodd: the flag and its holes share a marker fill (the color's
+   own var, with a harmless fallback), the kit merges the neighbours into one path, and the render wrapper adds fill-rule="evenodd".
+   The kit could do this itself: a poly with a holes list. */
+const cutMat = (m) => ["hi", "", "lo"].map((t) => `var(--vb-${m}${t ? "-" + t : ""},var(--vb-${m}-cut))`);
 function picadoBuild(o) {
   const H = !!o.hero, a = [0.05, 0.72], b = [1.45, 0.72], parts = [];
   parts.push(hook(a[0], a[1]), hook(b[0], b[1]));
@@ -465,9 +457,9 @@ function picadoBuild(o) {
       holes.push([[cx - 0.015, 0.65], [cx, 0.67], [cx + 0.015, 0.65], [cx, 0.63]]);
       for (const s of [-1, 1]) holes.push([[cx + s * 0.07 - 0.012, 0.44], [cx + s * 0.07, 0.465], [cx + s * 0.07 + 0.012, 0.44]]);
     } else holes.push(circ(cx, 0.56, 0.03, 7));
-    fl.push({ m, pts: holey(outer, holes), cx });
+    fl.push({ m, outer, holes, cx });
   });
-  parts.push(...fl.map((f) => leafOf([decal({ pts: f.pts, mat: tri(f.m) }, 0.05 + (f.cx - 0.25) * 0.0)])));
+  parts.push(...fl.map((f) => leafOf([decal({ pts: f.outer, mat: cutMat(f.m) }, 0.05), ...f.holes.map((h) => decal({ pts: h, mat: cutMat(f.m) }, 0.05))])));
   // the header band folded over the string, a darker line
   parts.push(sheet(0.0525, fl.map((f) => D(rect(f.cx - 0.105, 0.69, f.cx + 0.105, 0.715), SHADE))));
   if (H) parts.push(sheet(0.0545, fl.map((f) => D(rect(f.cx - 0.105, 0.455, f.cx + 0.105, 0.47), SHEEN))));
@@ -477,29 +469,28 @@ function picadoBuild(o) {
 /* ======================================================================
    12. THE LUCKY KNOT (rare): a red cord, a gold bead, a woven knot, a tassel with a gold collar. */
 function knotBuild(o) {
-  const H = !!o.hero, parts = [], cx = 0.25, kz = 0.74;
+  const H = !!o.hero, parts = [], cx = 0.25, kz = 0.75, L = 0.165, wd = 0.1, offs = [-0.1, 0, 0.1];
   parts.push(hook(cx, 1.17));
-  parts.push(sheet(0.03, [D(seg([cx, 1.16], [cx, 0.95], 0.026), "red")]));
-  parts.push(solid(prism(circ(cx, 0.9, 0.04, 8), 0.0, 0.06, "gold")));
-  // the knot: three bars one way under three the other, drawn as bars with the crossings alternating over and under
-  const barQ = (off, ang) => { const a = rad(ang), dx = Math.cos(a), dz = Math.sin(a), mx = cx - dz * off, mz = kz + dx * off, L = 0.17; return seg([mx - dx * L, mz - dz * L], [mx + dx * L, mz + dz * L], H ? 0.06 : 0.07); };
-  const offs = [-0.085, 0, 0.085];
-  const back = offs.map((q) => D(barQ(q, 45), "red")), front = offs.map((q) => D(barQ(q, -45), "red"));
-  parts.push(sheet(0.04, back));
-  parts.push(sheet(0.062, front));
-  // over-crossings: a short piece of a bar carried over the other at alternate crossings
-  const over = [];
-  const cross = [[-0.0, 0.14], [0.14, 0], [0, -0.14], [-0.14, 0]];
-  cross.forEach(([x, z], t) => { if (!H && t > 1) return; over.push(D(seg([cx + x - 0.035, kz + z - 0.035], [cx + x + 0.035, kz + z + 0.035], H ? 0.036 : 0.05), "red")); });
-  parts.push(sheet(0.084, over));
-  // the collar and the tassel
-  const cz = 0.44;
-  parts.push(sheet(0.03, [D(seg([cx, 0.74 - 0.14], [cx, cz + 0.1], 0.026), "red")]));
-  parts.push(solid(prism(rect(cx - 0.05, cz + 0.02, cx + 0.05, cz + 0.1), 0.0, 0.06, "gold")));
+  parts.push(sheet(0.03, [D(seg([cx, 1.16], [cx, 0.99], 0.03), "red")]));
+  parts.push(solid(prism(circ(cx, 0.95, 0.045, 10), 0.0, 0.07, "gold")));
+  // the knot: three thick cords one way woven with three the other, at 45 degrees; a cord is a prism with chamfered ends
+  const bar = (off, ang, y0, t, len = L, a = 0) => {
+    const q = rad(ang), dx = Math.cos(q), dz = Math.sin(q), px = -dz, pz = dx, mx = cx + px * off + dx * a, mz = kz + pz * off + dz * a, c = wd * 0.3, h = wd / 2;
+    const P = (u, v) => [mx + dx * u + px * v, mz + dz * u + pz * v];
+    return prism([P(-len + c, -h), P(len - c, -h), P(len, -h + c), P(len, h - c), P(len - c, h), P(-len + c, h), P(-len, h - c), P(-len, -h + c)], y0, t, "red", H ? { lines: [[P(-len * 0.6, 0), P(len * 0.6, 0)]], lineMat: tri("red") } : {});
+  };
+  for (const f of offs) parts.push(solid(bar(f, 45, 0.03, 0.035)));
+  for (const f of offs) parts.push(solid(bar(f, -45, 0.065, 0.035)));
+  // the weave: at every other crossing the first cord is carried over the second, a short piece of it
+  offs.forEach((i, ii) => offs.forEach((j, jj) => { if ((ii + jj) % 2) parts.push(solid(bar(i, 45, 0.1, 0.03, wd * 0.6, j))); }));
+  // the collar, the cord and the tassel
+  const cz = 0.4;
+  parts.push(sheet(0.03, [D(seg([cx, kz - 0.17], [cx, cz + 0.1], 0.03), "red")]));
+  parts.push(solid(prism(rect(cx - 0.06, cz + 0.03, cx + 0.06, cz + 0.12), 0.0, 0.07, "gold")));
   const ts = H ? 5 : 4, tas = [];
-  for (let i = 0; i < ts; i++) { const u = i / (ts - 1) - 0.5, x = cx + u * 0.15; tas.push(D([[cx + u * 0.05 - 0.018, cz + 0.02], [cx + u * 0.05 + 0.018, cz + 0.02], [x + 0.024, 0.0], [x - 0.024, 0.0]], "red")); }
+  for (let i = 0; i < ts; i++) { const u = i / (ts - 1) - 0.5, x = cx + u * 0.2; tas.push(D([[cx + u * 0.07 - 0.024, cz + 0.03], [cx + u * 0.07 + 0.024, cz + 0.03], [x + 0.03, 0.0], [x - 0.03, 0.0]], "red")); }
   parts.push(sheet(0.034, tas));
-  if (H) parts.push(sheet(0.037, [D(rect(cx - 0.06, cz - 0.03, cx + 0.06, cz - 0.012), "gold")]));
+  parts.push(solid(prism(rect(cx - 0.075, cz - 0.03, cx + 0.075, cz - 0.005), 0.0, 0.075, "gold")));
   return G(parts, "knot");
 }
 
@@ -535,31 +526,26 @@ function curtainsBuild(o) {
   }
   return G(parts, "curtains");
 }
-/* 14. Shutters (standard): two louvered leaves swung open from the window's sides. */
-function shutterLeaf(H) {
-  const parts = [], x0 = 0.07, x1 = 0.55, z0 = 1.1, z1 = 2.1;
-  parts.push(boxB(x0, 0.0, z0, x1, 0.045, z1, "pine", H ? {} : { courses: Array.from({ length: 9 }, (_, i) => z0 + 0.1 * (i + 1)), lineMat: "pine" }));
+/* 14. Shutters (standard): two louvered leaves hinged on the window's outer frame, open flat against the wall on either side,
+   the same in every view. A leaf is 0.55 wide and 1.0 high; the hinge side (iron straps) is the side by the window. */
+function shutterLeaf(H, hingeRight) {
+  const parts = [], x0 = 0.0, x1 = 0.55, z0 = 1.1, z1 = 2.1;
+  parts.push(boxB(x0, 0.0, z0, x1, 0.05, z1, "pine", H ? {} : { courses: Array.from({ length: 9 }, (_, i) => z0 + 0.1 * (i + 1)), lineMat: "pine" }));
   if (H) {
-    for (let z = z0 + 0.1; z < z1 - 0.08; z += 0.088) parts.push(boxB(x0 + 0.06, 0.045, z, x1 - 0.06, 0.062, z + 0.036, "pine"));
-    parts.push(boxB(x0, 0.045, z0, x0 + 0.05, 0.065, z1, "olive"), boxB(x1 - 0.05, 0.045, z0, x1, 0.065, z1, "olive"), boxB(x0 + 0.05, 0.045, z0, x1 - 0.05, 0.065, z0 + 0.06, "olive"), boxB(x0 + 0.05, 0.045, z1 - 0.06, x1 - 0.05, 0.065, z1, "olive"));
-    parts.push(boxB(x0 + 0.05, 0.045, 1.58, x1 - 0.05, 0.065, 1.64, "olive"));
+    for (let z = z0 + 0.1; z < z1 - 0.08; z += 0.088) parts.push(boxB(x0 + 0.06, 0.05, z, x1 - 0.06, 0.068, z + 0.036, "pine"));
+    parts.push(boxB(x0, 0.05, z0, x0 + 0.05, 0.07, z1, "olive"), boxB(x1 - 0.05, 0.05, z0, x1, 0.07, z1, "olive"), boxB(x0 + 0.05, 0.05, z0, x1 - 0.05, 0.07, z0 + 0.06, "olive"), boxB(x0 + 0.05, 0.05, z1 - 0.06, x1 - 0.05, 0.07, z1, "olive"));
+    parts.push(boxB(x0 + 0.05, 0.05, 1.58, x1 - 0.05, 0.07, 1.64, "olive"));
   }
-  for (const z of [1.28, 1.92]) parts.push(boxB(x0, 0.045, z, x0 + 0.22, 0.056, z + 0.04, "iron"));
-  parts.push(boxB(x1 - 0.08, 0.065, 1.55, x1 - 0.045, 0.082, 1.66, "iron"));
+  const hx = hingeRight ? [x1 - 0.22, x1] : [x0, x0 + 0.22];
+  for (const z of [1.28, 1.92]) parts.push(boxB(hx[0], 0.05, z, hx[1], 0.062, z + 0.04, "iron"));
+  const lx = hingeRight ? x0 + 0.04 : x1 - 0.08;
+  parts.push(boxB(lx, 0.07, 1.55, lx + 0.035, 0.088, 1.66, "iron"));
   return G(parts, "leaf");
 }
 function shuttersBuild(o) {
-  const H = !!o.hero, parts = [], ang = rad(52);
-  const L = shutterLeaf(H);
-  parts.push(rotZ(L, ang, 0.07, 0.0));
-  // the right leaf: the mirror image, swung the other way
-  const mirror = (s) => {
-    const mp = (q) => [1.2 - q[0], q[1], q[2]];
-    const go = (n) => { if (n.items) return group(n.items.map(go), { id: n.id }); const polys = n.polys.map((p) => ({ ...p, pts: p.pts.map(mp).reverse(), n: [-p.n[0], p.n[1], p.n[2]], lines: p.lines && p.lines.map((l) => l.map(mp)) })); return leafOf(polys); };
-    return go(s);
-  };
-  parts.push(rotZ(mirror(L), -ang, 1.13, 0.0));
-  return G(parts, "shutters");
+  const H = !!o.hero;
+  // the left leaf lies against the wall beside the window (x -0.57 to -0.02), the right leaf on the other side (1.22 to 1.77)
+  return G([move(shutterLeaf(H, true), -0.57, 0, 0), move(shutterLeaf(H, false), 1.22, 0, 0)], "shutters");
 }
 /* 15. The window box (standard): a wooden planter on the sill, flowers in red, gold and rose. */
 function boxWinBuild(o) {
@@ -702,13 +688,13 @@ export const WALL_THINGS = {
   map: sp("wall-map", "Map", "standard", 1.36, 0.1, 1.06, mapBuild),
   picado: sp("season-dead-picado", "Papel picado banner", "rare", 1.5, 0.07, 0.4 + 0.35, picadoBuild),
   nyClock: sp("season-newyear-clock", "Clock at midnight", "rare", 0.9, 0.12, 0.9, (o) => clockBuild(o, nyKit)),
-  knot: sp("season-lunar-knot", "Lucky knot", "rare", 0.5, 0.1, 1.2, knotBuild),
+  knot: sp("season-lunar-knot", "Lucky knot", "rare", 0.52, 0.14, 1.2, knotBuild),
 };
 /* a window thing is built in the window's own frame (z absolute), so it hangs at 0 */
 const wsp = (id, name, grade, build, ex) => mk(id, name, grade, id, 1.2, 0.45, 1.2, 0, build, { window: true, ...ex });
 export const WINDOW_THINGS = {
   curtains: wsp("win-curtains", "Curtains", "standard", curtainsBuild),
-  shutters: wsp("win-shutters", "Shutters", "standard", shuttersBuild),
+  shutters: wsp("win-shutters", "Shutters", "standard", shuttersBuild, { wide: true }),
   box: wsp("win-box", "Window box", "standard", boxWinBuild),
   chime: wsp("win-chime", "Wind chime", "standard", chimeBuild, { lathe: true }),
   feeder: wsp("win-feeder", "Bird feeder", "rare", feederBuild),
@@ -716,7 +702,8 @@ export const WINDOW_THINGS = {
   roses: wsp("season-valentine-roses", "Roses in a jar", "standard", rosesBuild, { lathe: true }),
 };
 export const ALL_THINGS = { ...WALL_THINGS, ...WINDOW_THINGS };
-export const WINDOW_AREA = { x0: 0, x1: 1.2, z0: 1.0, z1: 2.2, ymin: -0.04, ymax: 0.45 };
+/* wide: a thing that lies on the wall beside the window (shutters) may reach 0.6 out on either side */
+export const WINDOW_AREA = { x0: 0, x1: 1.2, z0: 1.0, z1: 2.2, ymin: -0.04, ymax: 0.45, wide: 0.6 };
 
 /* ---- showing one thing alone ------------------------------------------------------------------- */
 /* The scenery a standalone drawing needs: a piece of wall (a wall thing), or the wall with the window's frame, sill and glass. */
@@ -729,8 +716,8 @@ function scenery(spec) {
     out.push(box(-0.12, -0.25, z0, spec.w + 0.24, 0.25, z1 - z0, WALL_MAT, WBOARD));
     return out;
   }
-  const wx0 = -0.45, wx1 = 1.65, zb = 0.7, zt = 2.7, f = 0.09, mid = 0.125;
-  out.push(box(wx0, -0.25, zb, 0.45, 0.25, zt - zb, WALL_MAT, WBOARD), box(1.2, -0.25, zb, wx1 - 1.2, 0.25, zt - zb, WALL_MAT, WBOARD));
+  const wx0 = -0.85, wx1 = 2.05, zb = 0.7, zt = 2.7, f = 0.09, mid = 0.125;
+  out.push(box(wx0, -0.25, zb, -wx0, 0.25, zt - zb, WALL_MAT, WBOARD), box(1.2, -0.25, zb, wx1 - 1.2, 0.25, zt - zb, WALL_MAT, WBOARD));
   out.push(box(0, -0.25, zb, 1.2, 0.25, 1.0 - zb, WALL_MAT, WBOARD), box(0, -0.25, 2.2, 1.2, 0.25, zt - 2.2, WALL_MAT, WBOARD));
   const ob = (a0, a1, z0, z1, u0, u1, mat) => box(a0, -0.25 + u0, z0, a1 - a0, u1 - u0, z1 - z0, mat);
   out.push(ob(0, f, 1, 2.2, mid - 0.06, mid + 0.06, TRIM), ob(1.2 - f, 1.2, 1, 2.2, mid - 0.06, mid + 0.06, TRIM), ob(f, 1.2 - f, 2.2 - f, 2.2, mid - 0.06, mid + 0.06, TRIM));
@@ -742,7 +729,7 @@ export const faces = (view) => { const r = rotVec(0, 1, view); return r[0] > 0 |
 /* the kit's render, then the translucent overlays lose their outline */
 export function render(scene, cam, o) {
   const r = heroRender(scene, cam, o);
-  r.svg = r.svg.replace(/(fill="var\(--(?:vb-shadow|q-sheen|vb-glow)\)")\/>/g, '$1 stroke="none"/>');
+  r.svg = r.svg.replace(/(fill="var\(--(?:vb-shadow|q-sheen|vb-glow)\)")\/>/g, '$1 stroke="none"/>').replace(/(fill="var\(--vb-[\w-]+,var\(--vb-[\w-]+-cut\)\)")\/>/g, '$1 fill-rule="evenodd"/>');
   r.bytes = Buffer.byteLength(r.svg);
   return r;
 }

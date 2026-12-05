@@ -10,6 +10,7 @@ import { place, group, rotVec } from "./kit.mjs";
 import { buildRoom } from "./room.mjs";
 import { makeRug } from "./things.mjs";
 import { HERO, move } from "./hero.mjs";
+import { finishScene, withDefs } from "./finishes.mjs";
 import { WALL_THINGS, WINDOW_THINGS, show, render } from "./wall-things.mjs";
 
 await loadMark();
@@ -64,8 +65,10 @@ function hung(sc, spec, side, along, view, o = {}) {
   void fw;
   sc.solids.push(spec.draw(x, y, ROT[side], { ...o, view, W: sc.W, D: sc.D }));
 }
-function bungalow(view) {
+const leavesOf = (list, out = []) => { for (const s of list || []) { if (s.items) leavesOf(s.items, out); else out.push(s); } return out; };
+function bungalow(view, wallId = null) {
   const sc = buildRoom("bungalow", { view, mode: "inside", things: false });
+  sc.keys = new Set(leavesOf(sc.solids).map((s) => s.bb.map((v) => Math.round(v * 100)).join(",")));
   const rw = 3, rd = 2.1;
   sc.ground.push(place(makeRug({ w: rw, d: rd }), 0, rw, rd, 1.4, 0.95));
   sc.solids.push(HERO.petDog.draw(3.3, 2.75, 0));
@@ -82,8 +85,17 @@ function bungalow(view) {
   hung(sc, X.box, "E", 2.3, view);
   return sc;
 }
-const sceneTile = (view, dark) => { const r = render(bungalow(view), { view, S: 46 }, { sw: 1.3 }); return tile(r, `Bungalow, view ${view}, ${dark ? "dark" : "light"}`, dark); };
+const sceneTile = (view, dark, wallId = null, label = "Bungalow") => {
+  const sc = bungalow(view, wallId);
+  let defs = "";
+  if (wallId) defs = finishScene(sc, { view, S: 46, wall: wallId, pre: `w${++FN}_`, wallKeys: sc.keys });
+  const r = withDefs(render(sc, { view, S: 46 }, { sw: 1.3 }), defs);
+  return tile(r, `${label}, view ${view}, ${dark ? "dark" : "light"}`, dark);
+};
 secs.push(`<section><h2>3. The Bungalow's main room</h2><p>Five wall things (clock and calendar on the north wall, notice board on the west wall, the ship's wheel and the pennants on the south wall) and two window things (curtains in the north window, a window box in the east window), in the four views. A thing is drawn only where its wall stands; where the camera cuts the wall to its sill (the near walls), the thing goes with it.</p><div class="row">${[0, 1, 2, 3].flatMap((v) => [sceneTile(v, false), sceneTile(v, true)]).join("")}</div></section>`);
+
+/* ---- the same five wall things and two window things on a plaster wall and on a stone wall ----------------------- */
+secs.push(`<section><h2>4. On plaster and on stone</h2><p>The same room and the same seven things, the walls papered with the whitewash finish (plaster) and with the stone finish (finishes.mjs), in views 0 and 1 (between them they show every wall that has a thing on it). The iron tire and brass hub keep the ship's wheel readable on both.</p><div class="row">${[["wall-whitewash", "Plaster"], ["wall-stone", "Stone"]].flatMap(([id, n]) => [0, 1].flatMap((v) => [sceneTile(v, false, id, n), sceneTile(v, true, id, n)])).join("")}</div></section>`);
 
 const html = `<!doctype html><meta charset="utf-8"><title>Isometric quarters, batch D5, the wall and window things</title><style>
 ${boardCss()}
