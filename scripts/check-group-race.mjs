@@ -164,7 +164,9 @@ console.log("## S. Signed out");
   await page.waitForTimeout(500);
   chk(await page.isVisible("#account-signed-out"), "/camps/race/ signed out offers Sign in");
   const crumb = await page.evaluate(() => [...document.querySelectorAll('nav[aria-label="Breadcrumb"] a')].map((a) => [a.textContent.trim(), a.getAttribute("href")]));
-  chk(JSON.stringify(crumb) === '[["Camps","/camps/"]]', "and its one way back is Camps, the page it is an item of", JSON.stringify(crumb));
+  /* With no earlier page, the way back is the list as it is, without a
+     remembered search (release 284: ?fresh=1). */
+  chk(JSON.stringify(crumb) === '[["Camps","/camps/?fresh=1"]]', "and its one way back is Camps, the page it is an item of", JSON.stringify(crumb));
   await ctx.close();
 }
 

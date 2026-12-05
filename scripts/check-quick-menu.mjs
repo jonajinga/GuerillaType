@@ -127,7 +127,12 @@ for (const [w, h, path, label] of [[390, 844, "/practice/?mode=time&duration=30"
   chk(pos1.pause && pos1.stop && pos1.restart && [pos1.pause, pos1.stop, pos1.restart].every((b) => b.w >= 44 && b.h >= 44) && pos1.restart.l + pos1.restart.w <= pos1.sound.l + 0.5 && pos1.stop.l + pos1.stop.w <= pos1.restart.l + 0.5 && pos1.pause.l + pos1.pause.w <= pos1.stop.l + 0.5,
     `A. ${label}: each is 44 px, in the order Pause, End test, Restart, your picture`, JSON.stringify(pos1));
   chk(during.scrollW <= during.vw && pos1.pause.l >= pos1.mark.l + pos1.mark.w - 0.5 && pos1.menu.l + pos1.menu.w <= during.vw + 0.5, `A. ${label}: nothing runs off the screen or over the mark`, JSON.stringify(during));
-  if (!plain) chk(pos0.back && pos1.back && pos0.back.l === pos1.back.l && pos1.back.w < pos0.back.w, `A. ${label}: the way back keeps its place and gives up its name for the run`, JSON.stringify([pos0.back, pos1.back]));
+  /* The name goes unseen and keeps its room, so nothing after it moves
+     (release 281). */
+  if (!plain) {
+    const nameShown = await p.evaluate(() => { const e = document.querySelector("#tt-back-link .tt-back-link__label"); return !!e && getComputedStyle(e).visibility !== "hidden"; });
+    chk(pos0.back && pos1.back && pos0.back.l === pos1.back.l && pos1.back.w === pos0.back.w && !nameShown, `A. ${label}: the way back keeps its place and its room, and gives up its name for the run`, JSON.stringify([pos0.back, pos1.back, nameShown]));
+  }
   const names = await p.evaluate(() => ({ pause: document.getElementById("tt-bar-pause").getAttribute("aria-label"), stop: document.getElementById("tt-bar-stop").getAttribute("aria-label"), visual: getComputedStyle(document.querySelector("#tt-bar-pause .test-bar__run-icon--pause")).display }));
   chk(names.pause === "Pause the test" && names.stop === "End the test" && names.visual !== "none", `A. ${label}: they are named Pause the test and End the test`, JSON.stringify(names));
   /* Focus, as a keyboard reaches it. */
