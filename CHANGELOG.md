@@ -19,7 +19,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release 278: Walls and floors for your quarters (2026-12-05)
 
-- New: Eight wallpapers and six floors are in the Supply Depot, for your quarters. Two new places in the room, Wallpaper and Flooring, hold them; a wallpaper or floor you place takes the kind's own, and with none placed the room is as it was. They show in the list view of Your quarters and in a visitor's view of your room.
+- New: Eight wallpapers and six floors are in the Supply Depot, for your quarters. Two new places in the room, Wallpaper and Flooring, hold them; a wallpaper or floor you place takes the place of the kind's own, and with none placed the room is as it was. They show in the list view of Your quarters and in a visitor's view of your room.
 
 ## Release 277: A name for every page (2026-12-05)
 
