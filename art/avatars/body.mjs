@@ -51,9 +51,9 @@ const MOUTH_SOFT = "M360,192 C367,195.5 376,197 385,196.5 C391,196 396,195 400,1
 const NECK = [318, 236]; // where the head sits on the body, in head units
 
 /* ---- the G board (the mark's keyboard), centered on its middle ------- */
-const G_CASE = "M149,202 C149,192.6 156.6,185 166,185 H250 C289,186 323.5,215 323.5,250 H359 V354 C359,363.4 351.4,371 342,371 H166 C156.6,371 149,363.4 149,354 Z";
+export const G_CASE = "M149,202 C149,192.6 156.6,185 166,185 H250 C289,186 323.5,215 323.5,250 H359 V354 C359,363.4 351.4,371 342,371 H166 C156.6,371 149,363.4 149,354 Z";
 const G_BAR = "M267,249 H360 V289 H267 C265,289 264,288 264,286 V252 C264,250 265,249 267,249 Z";
-const G_KEYS = [[177, 214, 24, 24], [212, 214, 24, 24], [247, 214, 24, 24], [283, 214, 24, 24], [177, 249, 38, 24], [227, 249, 24, 24], [177, 284, 57, 24], [247, 284, 32, 24], [177, 319, 24, 24], [212, 318, 119, 25]];
+export const G_KEYS = [[177, 214, 24, 24], [212, 214, 24, 24], [247, 214, 24, 24], [283, 214, 24, 24], [177, 249, 38, 24], [227, 249, 24, 24], [177, 284, 57, 24], [247, 284, 32, 24], [177, 319, 24, 24], [212, 318, 119, 25]];
 const G_MID = [254, 278];
 
 /* ---- the back slab, in torso units: hip pivot at the origin, the
@@ -226,9 +226,11 @@ function limb(kind, pivot, target, bend, handKind, near, o = {}) {
   const k0 = kind === "arm" ? (o.armScale ?? 1) : 1;
   const l1 = (kind === "arm" ? L.up : L.thigh) * k0, l2 = (kind === "arm" ? L.fore : L.shin) * k0;
   const k = ik(pivot, target, l1, l2, bend);
-  const s1 = slab(l1, L.w[0], L.w[1]);
+  // limbW thins or thickens the whole limb (a lighter build); 1 leaves it as drawn
+  const lw = o.limbW ?? 1, W3 = L.w.map((v) => v * lw);
+  const s1 = slab(l1, W3[0], W3[1]);
   // a shin ends flat inside the foot; a forearm ends round under the hand
-  const s2 = kind === "arm" ? slab(l2, L.w[1], L.w[2]) : shin(l2, L.w[1], L.w[2]);
+  const s2 = kind === "arm" ? slab(l2, W3[1], W3[2]) : shin(l2, W3[1], W3[2]);
   const t1 = `translate(${P(pivot)}) rotate(${r1(k.a1)})`;
   const t2 = `translate(${P(k.j)}) rotate(${r1(k.a2)})`;
   const endA = o.endAngle ?? (kind === "arm" && handKind !== "knuckle" ? k.a2 : 0);
@@ -253,11 +255,13 @@ function limb(kind, pivot, target, bend, handKind, near, o = {}) {
   const held = kind === "arm" && near && D.held ? D.held(ctx) : "";
   if (held) ctx.gripped = true;
   let out = "", endOut = "";
-  if (near && !o.tiny) out += keyline(s1, t1) + keyline(kind === "arm" ? s2 : shin(l2, L.w[1], L.w[2], 18), t2);
+  if (near && !o.tiny) out += keyline(s1, t1) + keyline(kind === "arm" ? s2 : shin(l2, W3[1], W3[2], 18), t2);
   if ((near || o.split) && !held && !o.tiny) endOut += kind === "arm"
     ? `<g transform="${tEnd}" fill="none" stroke="${PAPER}" stroke-width="${SLIT * 2}" stroke-linejoin="round">${end.parts.map((d) => `<path d="${d}"/>`).join("")}</g>`
     : `<path d="${FOOT.key}" transform="${tEnd}" fill="${PAPER}"/>`;
   out += `<path d="${s1}" transform="${t1}" fill="${BODY}"/><path d="${s2}" transform="${t2}" fill="${BODY}"/>`;
+  // a character's own hair on the limb (the orangutan's locks), in world units
+  if (o.fur?.limb) out += o.fur.limb({ kind, pivot, k, l1, l2, near, hand: handKind, w: W3 });
   const fillOf = (n) => (w && !(w.fingerless && n > 0) ? w.fill : BODY);
   endOut += `<g transform="${tEnd}">`;
   if (w && kind === "leg" && w.shaft) endOut += `<path d="${rr(-30, -58, 58, 40, 12)}" fill="${w.fill}"/>`;
@@ -330,11 +334,11 @@ export function figure(pose, o = {}) {
   // far side first: far arm and far leg behind the torso
   let s = "";
   const legs = pose.legs ? LEG_LONG : LEG, flat = !!o.flat || !!o.tiny, tiny = !!o.tiny;
-  const [farLeg, farFoot] = limb("leg", hpF, pose.feet[1], 1, null, false, { endAngle: footAngleOf(pose, 1), split: true, wear: o.wear, legs, flat, tiny });
+  const [farLeg, farFoot] = limb("leg", hpF, pose.feet[1], 1, null, false, { endAngle: footAngleOf(pose, 1), split: true, limbW: o.limbW, wear: o.wear, legs, flat, tiny });
   // the pillow lies behind everything, under the head and the far arm
   if (pose.pillow && o.pillow !== false) s += pillow(neck, pose.pillow, pose.pillowAt);
   s += farLeg;
-  s += limb("arm", shF, hands[1].at, hands[1].bend ?? -1, hands[1].kind, false, { ...hands[1], armScale: o.armScale, wear: o.wear, flat, tiny });
+  s += limb("arm", shF, hands[1].at, hands[1].bend ?? -1, hands[1].kind, false, { ...hands[1], armScale: o.armScale, limbW: o.limbW, fur: o.fur, wear: o.wear, flat, tiny });
   // A seat the body rests on, behind the near leg and under the slab:
   // a floor cushion in paper with an ink edge. pose.seat turns it on for
   // the sitting poses; o.seat false leaves it to a room's own chair.
@@ -342,7 +346,7 @@ export function figure(pose, o = {}) {
   // the pillow under a sleeper's head (pose.pillow, its lift in units);
   // o.pillow false leaves it to a room's own bed
   // the legs come from under the body, as the mark's do
-  const [nearLeg, nearFoot] = limb("leg", hpN, pose.feet[0], 1, null, true, { endAngle: footAngleOf(pose, 0), split: true, wear: o.wear, legs, flat, tiny });
+  const [nearLeg, nearFoot] = limb("leg", hpN, pose.feet[0], 1, null, true, { endAngle: footAngleOf(pose, 0), split: true, limbW: o.limbW, wear: o.wear, legs, flat, tiny });
   // standing, the legs come from under the slab; sitting, the near thigh
   // rises in front of it to the knee
   if (!pose.seat) s += nearLeg;
@@ -355,6 +359,8 @@ export function figure(pose, o = {}) {
   // A thing set down while both hands are busy (typing, reading, asleep):
   // leaned or slung behind the back, in the torso's frame, behind the body.
   if (Dw.stow && (pose.stow ?? (hands[0].kind === "type" || hands[0].kind === "hold"))) s += `<g transform="${torsoTf}">${Dw.stow(tctx)}</g>`;
+  // hair or a tail that stands out past the slab's edge, in the torso's frame, behind it
+  if (o.fur?.torso) s += `<g transform="${torsoTf}">${o.fur.torso({ up: !!pose.up, pitch, ground: r1((450 - hip[1]) / tsy) })}</g>`;
   s += `<path d="${TD}" transform="${torsoTf}" fill="${BODY}"/>`;
   if (pose.seat) s += nearLeg;
   // the feet stand in front of the body's foot, so their toes read
@@ -384,7 +390,7 @@ export function figure(pose, o = {}) {
     const face = o.back ? "" : `${FACE_PAPER.map((d) => `<path d="${d}" fill="${PAPER}"/>`).join("")}<path d="${eye}" fill="${PAPER}" class="eye"/>${FACE_INK.map((d, i) => `<path d="${i === 4 && pose.mouth === "soft" ? MOUTH_SOFT : d}" fill="${INK}"/>`).join("")}`;
     s += g(headTf, `<path d="${EAR}" fill="${PAPER}"/>${BAND.map((d) => `<path d="${d}" fill="var(--band-c)" class="tail"/>`).join("")}<path d="${BAND_LINE}" fill="${PAPER}"/>${face}`);
   }
-  s += limb("arm", shN, hands[0].at, hands[0].bend ?? -1, hands[0].kind, true, { ...hands[0], held: pose.held, armScale: o.armScale, wear: o.wear, flat, tiny });
+  s += limb("arm", shN, hands[0].at, hands[0].bend ?? -1, hands[0].kind, true, { ...hands[0], held: pose.held, armScale: o.armScale, limbW: o.limbW, fur: o.fur, wear: o.wear, flat, tiny });
   return s;
 }
 
@@ -406,10 +412,11 @@ export function layout(pose, o = {}) {
   // the legs, as hip, knee and ankle in world units, with the thigh's width
   // at each end, so a check can find the knee and the top of the lap
   const L = pose.legs ? LEG_LONG : LEG, hu = pose.hipUp ?? 0, hxs = pose.hipX ?? 0;
-  const legOf = (hipPt, foot) => { const hp = W([hipPt[0] + hxs, hipPt[1] - hu]), q = ik(hp, foot, L.thigh, L.shin, 1); return { hip: hp, knee: q.j, ankle: q.end, w: [L.w[0], L.w[1]] }; };
+  const legOf = (hipPt, foot) => { const hp = W([hipPt[0] + hxs, hipPt[1] - hu]), q = ik(hp, foot, L.thigh, L.shin, 1); return { hip: hp, knee: q.j, ankle: q.end, w: [L.w[0] * (o.limbW ?? 1), L.w[1] * (o.limbW ?? 1)] }; };
   const legs = { near: legOf(A.hipNear, pose.feet[0]), far: legOf(A.hipFar, pose.feet[1]) };
   const far = pose.hands[1], shF = W(A.shoulderFar), kf = ik(shF, far.at, ARM.up * k0, ARM.fore * k0, far.bend ?? -1);
-  return { arm: [[sh, k.j, ARM.w[0] / 2, ARM.w[1] / 2], [k.j, k.end, ARM.w[1] / 2, ARM.w[2] / 2]], hand: [k.end, 46], face, keys, legs, far: { end: kf.end, elbow: kf.j } };
+  const lw = o.limbW ?? 1;
+  return { arm: [[sh, k.j, (ARM.w[0] * lw) / 2, (ARM.w[1] * lw) / 2], [k.j, k.end, (ARM.w[1] * lw) / 2, (ARM.w[2] * lw) / 2]], hand: [k.end, 46], face, keys, legs, far: { end: kf.end, elbow: kf.j } };
 }
 
 /* Where worn gear attaches, in world units, for a pose: the hat on the
@@ -493,10 +500,10 @@ export function fit(name) {
    of the G and the paper keylines (under 1 px there) drop too, so the
    silhouette, the face, the G's bar and the bandana carry it. seat:
    false leaves the seat out. */
-export function svg(name, { size = 192, ink = "#111", paper = "#fff", band = "#C8372D", view = [-20, -110, 520, 580], mirror = false, eyes, extra = "", under = "", pose, back = false, headSvg, hair, coat, torso, armScale, wear, flat = size <= 32, tiny = size <= 20, seat } = {}) {
+export function svg(name, { size = 192, ink = "#111", paper = "#fff", band = "#C8372D", view = [-20, -110, 520, 580], mirror = false, eyes, extra = "", under = "", pose, back = false, headSvg, hair, coat, torso, armScale, limbW, fur, wear, flat = size <= 32, tiny = size <= 20, seat } = {}) {
   const p = { ...(pose || POSES[name]) };
   if (eyes) p.eyes = eyes;
-  const body = figure(p, { back, headSvg, torso, armScale, wear, flat, tiny, seat });
+  const body = figure(p, { back, headSvg, torso, armScale, limbW, fur, wear, flat, tiny, seat });
   const tf = mirror ? `transform="translate(${view[0] * 2 + view[2]},0) scale(-1,1)"` : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view.join(" ")}" width="${size}" height="${r1((size * view[3]) / view[2])}" style="--ink-c:${ink};--paper-c:${paper};--band-c:${band}${hair ? `;--hair:${hair}` : ""}${coat ? `;--body-c:${coat}` : ""}"><g ${tf}>${under}${body}${extra}</g></svg>`;
 }

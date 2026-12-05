@@ -9,9 +9,14 @@ import { POSES, HANDS, layout } from "./body.mjs";
    in the air by design, or hidden under the body. */
 export const RESTING = {
   lie: [{ hand: 0, on: "floor" }],
-  sitFloor: [{ hand: 0, on: "floor" }],
+  sitFloor: [{ hand: 0, on: "floor" }, { hand: 1, on: "floor" }],
   sitChair: [{ hand: 0, on: "thigh" }],
   pet: [{ hand: 0, on: "thigh" }, { hand: 1, on: "dog" }],
+  // on all fours, the knuckles bear weight on the floor
+  idle: [{ hand: 0, on: "floor" }, { hand: 1, on: "floor" }],
+  // (in walk1 the far hand is mid-stride, lifted a little by design)
+  walk1: [{ hand: 0, on: "floor" }],
+  walk2: [{ hand: 0, on: "floor" }, { hand: 1, on: "floor" }],
 };
 export const DOG = 450 - 60;
 
@@ -26,8 +31,8 @@ function thighTop(leg, x) {
 }
 /* The hand's flat underside, as points in the world: [[x, y], ...], using
    the browser's own path geometry. */
-export async function underside(page, name, hand) {
-  const pose = POSES[name], L = layout(pose), h = pose.hands[hand];
+export async function underside(page, name, hand, o = {}) {
+  const pose = o.pose ?? POSES[name], L = layout(pose, o), h = pose.hands[hand];
   const [end, elbow] = hand === 0 ? [L.arm[1][1], L.arm[0][1]] : [L.far.end, L.far.elbow];
   const angle = h.endAngle ?? (h.kind === "knuckle" ? 0 : -deg(Math.atan2(end[0] - elbow[0], end[1] - elbow[1])));
   const def = HANDS[h.kind], parts = def.parts.slice(0, def.contact ?? def.parts.length);
@@ -44,10 +49,10 @@ export async function underside(page, name, hand) {
 }
 /* How far the hand's lowest point lies from its surface: negative sinks
    into it, positive floats above it. */
-export async function gaps(page, name) {
-  const L = layout(POSES[name]), out = [];
+export async function gaps(page, name, o = {}) {
+  const L = layout(o.pose ?? POSES[name], o), out = [];
   for (const { hand, on } of RESTING[name] ?? []) {
-    const { pts } = await underside(page, name, hand);
+    const { pts } = await underside(page, name, hand, o);
     const low = pts.reduce((m, p) => (p[1] > m[1] ? p : m));
     const surface = on === "floor" ? 450 : on === "dog" ? DOG : thighTop(L.legs.near, low[0]);
     out.push({ hand, on, gap: surface - low[1] });
