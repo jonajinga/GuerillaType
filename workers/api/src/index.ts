@@ -21,6 +21,7 @@ import * as lbPosting from "./lb/posting.js";
 import * as lbGames from "./lb/games.js";
 import * as lbSeq from "./lb/sequences.js";
 import * as timeSkill from "./lb/time-skill.js";
+import * as service from "./lb/service.js";
 import * as social from "./social/routes.js";
 import * as pictures from "./social/pictures.js";
 import * as codenameFlag from "./social/codename-flag.js";
@@ -175,6 +176,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   // Time typed and Skill (release 88). See src/lb/time-skill.ts.
   if (m === "GET" && pathname === "/lb/time-typed") return timeSkill.timeBoard(request, env, ctx);
   if (m === "GET" && pathname === "/lb/skill") return timeSkill.skillBoard(request, env, ctx);
+  // Service, the effort board (release 276). See src/lb/service.ts.
+  if (m === "POST" && pathname === "/service/run") return service.postRun(request, env, ctx);
+  if (m === "GET" && pathname === "/service") return service.board(request, env, ctx);
   // The weekly typing hour (release 63). See src/lb/hour.ts.
   if (m === "GET" && pathname === "/lb/hour") return hour.board(request, env, ctx);
   // Weekly leagues (release 55). See src/lb/leagues.ts.

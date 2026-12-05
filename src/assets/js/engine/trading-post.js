@@ -16,6 +16,7 @@
 
 import { itemById, neverSold, idKind, REWARDS, DROP_MIN, DROP_MAX, PRICES, SOLD_GRADES, GRADE_NAMES, SLOTS } from "./depot.js";
 import { priceOfKey } from "./quarters.js";
+import { serviceIdEnd } from "./service.js";
 
 export { GRADE_NAMES, SLOTS };
 
@@ -100,6 +101,9 @@ export function periodEnd(id) {
   if (kind === "weekly" || kind === "campaign") { const [y, m, d] = key.split("-").map(Number); return utc(y, m - 1, d + 6); }
   if (kind === "monthly") { const [y, m] = key.split("-").map(Number); return utc(y, m, 0); }
   if (kind === "annual") return `${key}-12-31`;
+  /* A Service milestone, service:<week>:<n> (release 276): its week's
+     Sunday. */
+  if (kind === "service") return serviceIdEnd(id);
   return "";
 }
 const dayBefore = (day) => { const [y, m, d] = day.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10); };

@@ -30,6 +30,8 @@
    already here. The one exception is pressed on purpose: "Tell
    <handle>" at the end, in a build with accounts (_mountTell). */
 
+import { readLog } from "../engine/active-time.js";
+import { reportService } from "../service-report.js";
 import { TypingEngine, isMobileLike } from "../engine/typing-engine.js";
 import { loadReference } from "../engine/skill-ref.js";
 import { listLanguage, trackId } from "../engine/skill.js";
@@ -507,6 +509,13 @@ export class GhostTest {
     res.ime = !!res.ime && !res.touch;
     try { res.charStats = charStats(res.keylog, res.target, { ms: res.ms, prefs: this.viewerPrefs, locale: localeForList(res.lang) }); } catch {}
     try { res.errorKinds = errorKinds(res.keylog, res.target, { ms: res.ms, prefs: this.viewerPrefs, locale: localeForList(res.lang), layout: res.layout || undefined }); } catch {}
+    /* One measure of time typing (release 276; engine/active-time.js):
+       the run's active time for the totals, and its Service points. */
+    try {
+      const act = readLog(res.keylog);
+      res.activeMs = act.ms;
+      reportService({ activeMs: act.ms, acc: res.accuracy, keys: res.chars, suspect: !!res.suspect, even: act.even, run: true, profileId: this.profileId || undefined });
+    } catch {}
     let rec = null;
     try {
       rec = recordSession(res, this.model.serializeForSave(), {

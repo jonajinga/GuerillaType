@@ -9,6 +9,7 @@ import {
   cleanTerms, creditOf, importAllowance, importPlan, readyAt, sameTerms, sinceImport, tradable,
 } from "../../../../src/assets/js/engine/trading-post.js";
 import { priceOfKey } from "../../../../src/assets/js/engine/quarters.js";
+import { milestoneCounted, weekPointsOf } from "../lb/service.js";
 import type { Env } from "../env.js";
 
 /* The Trading Post (plans/guerrilla-theme.md, "The Trading Post";
@@ -491,6 +492,15 @@ export async function earn(request: Request, env: Env, ctx: ExecutionContext): P
     for (const id of (Array.isArray(body.earned) ? body.earned : []).slice(0, 2000)) {
       const c = creditOf("mission", id, { from, nowMs });
       if (c) asked.set(c.ref, c);
+    }
+    /* A Service milestone (release 276, service:<week>:<n>) is credited
+       only when this service's own count of its week reaches it
+       (lb/service.ts), so a milestone the browser claims and the service
+       never counted pays nothing here. */
+    const milestones = [...asked.keys()].filter((ref) => ref.startsWith("service:"));
+    if (milestones.length) {
+      const weeks = await weekPointsOf(env, user.id, milestones);
+      for (const ref of milestones) if (!milestoneCounted(ref, weeks)) asked.delete(ref);
     }
     const drops = body.drops && typeof body.drops === "object" && !Array.isArray(body.drops) ? body.drops as Record<string, any> : {};
     for (const [day, d] of Object.entries(drops).slice(0, 400)) {

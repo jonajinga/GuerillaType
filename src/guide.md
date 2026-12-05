@@ -79,6 +79,7 @@ cta:
 {% include "partials/guide/xp-and-levels.md" %}
 {% include "partials/guide/missions.md" %}
 {% include "partials/guide/supply-depot.md" %}
+{% include "partials/guide/service.md" %}
 {% if site.accounts.enabled %}{% include "partials/guide/accounts-leaderboards-and-public-profiles.md" %}
 {% endif %}{% include "partials/guide/stats.md" %}
 {% include "partials/guide/settings.md" %}

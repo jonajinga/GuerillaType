@@ -13,6 +13,7 @@ import { sweepRuns } from "./lb/improved.js";
 import { sweepTeams } from "./social/teams.js";
 import { sweepHourRuns } from "./lb/hour.js";
 import { sweepTimeSkill } from "./lb/time-skill.js";
+import { sweepService } from "./lb/service.js";
 import { sweepReports } from "./lb/reports.js";
 import { placeLeagues, sweepLeagues } from "./lb/leagues.js";
 import { sweepLogs } from "./lb/fairness.js";
@@ -289,6 +290,13 @@ export async function runSweep(env: Env): Promise<void> {
     await sweepTimeSkill(env, runsAt);
   } catch (e) {
     console.error("[guerillatype-api] the sweep of time typed failed; retrying next hour", e);
+  }
+  /* Service (release 276): the weeks before last week, the seasons
+     before the last, and a clock a few days old. */
+  try {
+    await sweepService(env, runsAt);
+  } catch (e) {
+    console.error("[guerillatype-api] the sweep of service points failed; retrying next hour", e);
   }
   /* Run fingerprints (release 246, lb/fairness.ts): the gaps of a
      period that has closed, and fingerprints a year old. */

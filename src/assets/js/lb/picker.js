@@ -14,7 +14,8 @@
 
    Games and Endless are not boards of this page: each game and each
    group of endless runs has a page of its own, and the choice leads
-   to it. */
+   to it. Service (release 276) is a page of its own too, and choosing
+   it opens that page. */
 
 import { CODE_LISTS, RANKED_LANGS, boardFor, boardTest, isQuoteBoard, testHasLanguages } from "../engine/ranked.js";
 import { RANKED_LANG_NAMES } from "../engine/ranked-words/langs.js";
@@ -23,6 +24,8 @@ import { boardName, hubName, hubBoardFor } from "./boards.js";
 export const KINDS = Object.freeze([
   { id: "timed", name: "Timed", tests: ["time-15", "time-30", "time-60", "time-120", "time-300", "time-600", "time-60-pn"], first: "time-60" },
   { id: "words", name: "Words", tests: ["words-10", "words-25", "words-50", "words-100", "words-200", "words-500"], first: "words-50" },
+  /* Service, the effort board (release 276): a page of its own. */
+  { id: "service", name: "Service", href: "/leaderboards/service/" },
   { id: "quotes", name: "Quotes", tests: ["quote-short", "quote-medium", "quote-long"], first: "quote-short" },
   { id: "daily", name: "Daily", tests: ["daily"], first: "daily" },
   { id: "weekly", name: "Weekly", tests: ["weekly"], first: "weekly" },

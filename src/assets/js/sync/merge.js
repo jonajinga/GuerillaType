@@ -71,6 +71,7 @@ import { localDayIso, localHourKey } from "../util/format.js";
 import { isOneChar, trimTyped } from "../engine/typed-instead.js";
 import { slowScore } from "../engine/slow-words.js";
 import { SLOW_WORDS_CAP } from "../engine/limits.js";
+import { isWeekKey } from "../engine/service.js";
 /* The cap of saved history filters, written out so the fold does not
    load the history page (stats/history.js PRESETS_MAX). */
 const PRESETS_MAX = 8;
@@ -136,6 +137,11 @@ export const ADDITIVE = {
      day the smaller (`min`). */
   works:         { sum: ["n", "ms", "ch", "er", "ws", "as"], max: ["b", "d1"], min: ["d0"] },
   workCh:        { sum: ["n", "ms", "ws", "as"], max: ["d1"] },
+  /* Service (release 276; engine/service.js): each UTC week's service
+     points, active time and runs, keyed by the week ("2026-W49"), so
+     a week typed on two devices is the sum of both, and its milestones
+     are counted from that sum. */
+  service:       { sum: ["pts", "ms", "runs"], max: [], key: isWeekKey },
 };
 /* Additive, but part of what "Reset adaptive model" clears, so they are
    only summed across devices that share the current model epoch. */
@@ -831,7 +837,7 @@ function uniqueRunTotals(L, remotes) {
   const out = { daily: {}, hourly: {}, lifetime: {} };
   const add = (map, key, run, short) => {
     const b = map[key] || (map[key] = { sessions: 0, timeMs: 0, chars: 0 });
-    b.sessions += 1; b.timeMs += num(run.ms); b.chars += num(run.chars);
+    b.sessions += 1; b.timeMs += num(run.am ?? run.ms); b.chars += num(run.chars);
     if (short) b.short = num(b.short) + 1;
   };
   const lt = out.lifetime;
@@ -846,7 +852,7 @@ function uniqueRunTotals(L, remotes) {
     lt.sessions = num(lt.sessions) + 1;
     lt.chars = num(lt.chars) + num(run.chars);
     lt.correctChars = num(lt.correctChars) + num(run.correctChars);
-    lt.totalMs = num(lt.totalMs) + num(run.ms);
+    lt.totalMs = num(lt.totalMs) + num(run.am ?? run.ms);
     if (short) lt.shortRuns = num(lt.shortRuns) + 1;
   }
   return out;

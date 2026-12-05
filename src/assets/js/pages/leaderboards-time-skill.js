@@ -236,7 +236,7 @@ function render(data) {
     : "Nobody is on this board yet.";
   paintMe(data, entries);
   el.note.textContent = kind === "time"
-    ? "Time typed counts ranked runs, duels and camp races the server replayed, each from its first key to its last, at 95% accuracy or better. A run that overlaps one already counted counts nothing."
+    ? "Time typed counts ranked runs, duels and camp races the server replayed, at 95% accuracy or better, with a gap between keys counting one second at most. A run that overlaps one already counted counts nothing."
     : `Skill XP is worked out by the server from each person's last ranked runs of 30 seconds or more on timed and word tests in ${langName()}, on the layout chosen in Settings, so it can differ from the XP on your Stats.`;
   el.note.hidden = false;
   paintPlay();

@@ -4,7 +4,8 @@
    and the leaderboards page share every rule here, and
    scripts/check-time-skill-boards.mjs holds them to their numbers.
 
-   TIME TYPED counts effort. Its figure is the time typed, in runs the
+   TIME TYPED counts effort. Its figure is the time typed (since release
+   276 the active time, by the site's one measure: typedMs), in runs the
    account service replayed and accepted itself: a ranked run with a
    ticket (POST /lb/submit, the weekly hour's included), a duel's run and
    a group race's run, the "counted runs" teams (release 65) count. Each
@@ -98,6 +99,19 @@ export function countedMs({ board, ms, acc } = {}) {
   return t;
 }
 
+/* The time a counted run adds to Time typed, in ms (release 276, one
+   measure of time typing sitewide; engine/active-time.js): its ACTIVE
+   time, the replay's gaps between keys each counted as one second at
+   most, never more than its length; 0 for a run countedMs refuses. A
+   run held for review before release 276 has no active time kept, and
+   counts its length, as it did. */
+export function typedMs(run = {}) {
+  const span = countedMs(run);
+  if (!span) return 0;
+  const a = Math.round(Number(run.active));
+  return run.active != null && Number.isFinite(a) && a >= 0 ? Math.min(span, a) : span;
+}
+
 /* Whether a ranked run feeds Skill: a timed or word test of a language's
    ranked words (not punctuation and numbers, code, quotes or a text
    everyone types the same), 30 seconds or longer. */
@@ -166,6 +180,6 @@ export function timeText(ms) {
 export const xpText = (xp) => `${Math.round(Number(xp) || 0).toLocaleString("en-US")} XP`;
 
 export default {
-  TIME_BOARD, SKILL_BOARD, TIME_WINDOWS, TIME_WINDOW_NAMES, FAIR_ACC, countedMs, isSkillRun, effectiveWpm, skillOf,
+  TIME_BOARD, SKILL_BOARD, TIME_WINDOWS, TIME_WINDOW_NAMES, FAIR_ACC, countedMs, typedMs, isSkillRun, effectiveWpm, skillOf,
   timeText, xpText, skillBoardFor, skillLangOf, isTimeSkillBoard,
 };
