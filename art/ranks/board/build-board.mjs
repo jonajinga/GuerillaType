@@ -4,8 +4,9 @@ import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
-import { contrast, MATERIALS } from "../../tokens.mjs";
-import { ITEMS, RANKS, FAMILIES, RACK, CSS, BRASS, BRASS_LO, insigniaSvg, ribbonSvg, ribbonRoles, matColor, rackSvg } from "./draw-board.mjs";
+import { contrast, mix, MATERIALS } from "../../tokens.mjs";
+import { ITEMS, RANKS, CSS, BRASS, BRASS_LO, BRASS_HI, insigniaSvg, ribbonRoles, matColor } from "./draw-board.mjs";
+import * as H from "./honors.mjs";
 import { pointCheck } from "../../check.mjs";
 
 const OUT = dirname(fileURLToPath(import.meta.url));
@@ -19,12 +20,13 @@ const THEMES = {
 const byId = (id) => ITEMS.find((r) => r.id === id);
 const sv = (d, id, size, o = {}) => insigniaSvg(d, byId(id), size, { inline: true, ...o });
 const pips = (id, filled) => { const r = byId(id); return r.bands ? { n: r.bands, filled } : null; };
-const DIRS = { A: "Direction A, the keycap system", B: "Direction B, a refined military set" };
+const DIRS = { A: "Direction A, the keycap system", B: "Direction B, a refined military set", C: "The chosen set" };
 
 /* ---- 1 and 2: every rank and grade at 128, 48 and 16 ---- */
-function sheet(d) {
-  return `<div class="cells">${ITEMS.map((it) => `<div class="cell"><div class="big">${insigniaSvg(d, it, 128, { inline: true })}</div>
-  <div class="chips"><span class="chip">${insigniaSvg(d, it, 48, { inline: true })}</span><span class="chip card">${insigniaSvg(d, it, 48, { inline: true })}</span><span class="chip s">${insigniaSvg(d, it, 16, { inline: true })}</span><span class="chip s card">${insigniaSvg(d, it, 16, { inline: true })}</span></div>
+function sheet(d, { pip = false, small = false } = {}) {
+  const big = small ? 96 : 128, fill = (it) => (pip && it.bands ? { n: it.bands, filled: Math.ceil(it.bands / 2) } : null);
+  return `<div class="cells${small ? " small" : ""}">${ITEMS.map((it) => `<div class="cell"><div class="big">${insigniaSvg(d, it, big, { inline: true, pips: fill(it) })}</div>
+  <div class="chips"><span class="chip">${insigniaSvg(d, it, 48, { inline: true, pips: fill(it) })}</span>${small ? "" : `<span class="chip card">${insigniaSvg(d, it, 48, { inline: true, pips: fill(it) })}</span>`}<span class="chip s">${insigniaSvg(d, it, 16, { inline: true })}</span>${small ? "" : `<span class="chip s card">${insigniaSvg(d, it, 16, { inline: true })}</span>`}</div>
   <div class="nm"><b>${it.name}</b><span>${it.grade ? "Grade above Legend" : `Rank ${it.n}, level${it.bands === 1 ? "" : "s"} ${it.from}${it.bands ? " to " + (it.from + it.bands - 1) : " and up"}`}</span></div></div>`).join("")}</div>`;
 }
 
@@ -33,8 +35,8 @@ function pipsSection() {
   const picks = ["recruit", "marksman", "commander"];
   return picks.map((id) => {
     const r = byId(id), cols = [...Array(r.bands + 1).keys()];
-    return `<div class="pipgroup"><h4>${r.name}, ${r.bands} pips</h4><div class="piprow">${["A", "B"].map((d) => cols.map((k) => `<figure>${sv(d, id, 48, { pips: pips(id, k) })}<figcaption>${d}, ${k} of ${r.bands}</figcaption></figure>`).join("")).join("")}</div></div>`;
-  }).join("") + `<div class="pipgroup"><h4>Marksman at 128 px, both directions</h4><div class="piprow">${["A", "B"].map((d) => sv(d, "marksman", 128, { pips: pips("marksman", 1) })).join("")}</div></div>`;
+    return `<div class="pipgroup"><h4>${r.name}, ${r.bands} pips</h4><div class="piprow">${["C"].map((d) => cols.map((k) => `<figure>${sv(d, id, 48, { pips: pips(id, k) })}<figcaption>${d}, ${k} of ${r.bands}</figcaption></figure>`).join("")).join("")}</div></div>`;
+  }).join("") + `<div class="pipgroup"><h4>Marksman at 128 px</h4><div class="piprow">${["C"].map((d) => sv(d, "marksman", 128, { pips: pips("marksman", 1) })).join("")}</div></div>`;
 }
 
 /* ---- 4: in context ---- */
@@ -53,18 +55,43 @@ function context(d) {
   return `<div class="ctx"><h4>${DIRS[d]}</h4><h5>Beside a codename, 16 px</h5><ul class="lines">${lines}</ul><h5>The badge at the lower left of a round picture, 96 and 48 px</h5><div class="mems">${pics}</div><h5>On the results card after a run</h5>${promo}<h5>A row on the Ranks page</h5><div class="rrows">${rows}</div></div>`;
 }
 
-/* ---- 5: ribbons, rack, stripes ---- */
-function honors(dark) {
-  const nat = FAMILIES.map((f) => `<figure>${ribbonSvg(f, dark, 32)}<figcaption>${f.name}</figcaption></figure>`).join("");
-  const x3 = FAMILIES.map((f) => `<figure>${ribbonSvg(f, dark, 96)}<figcaption>${f.name}, ${f.mat}</figcaption></figure>`).join("");
-  const under = (d, size, w) => `<div class="stack">${sv(d, "marksman", size, { pips: pips("marksman", 1) })}<div style="margin-top:6px">${rackSvg(dark, w)}</div></div>`;
-  const st = (d) => [1, 2, 4, 8].map((n) => `<figure>${sv(d, "marksman", 48, { stripes: n })}<figcaption>${d}, ${n} stripe${n > 1 ? "s" : ""}</figcaption></figure>`).join("");
-  return `<h5>Eight ribbons at 12 by 32 px (the size they are worn)</h5><div class="rib n">${nat}</div>
-  <h5>The same ribbons at 3 times size</h5><div class="rib x3">${x3}</div>
-  <h5>A rack of six under a rank, in the order the person sets: Streaks, Speed, Library, Accuracy, Games, Lessons</h5>
-  <div class="racks">${under("A", 48, 98)}${under("B", 48, 98)}${under("A", 128, 196)}${under("B", 128, 196)}</div>
-  <h5>Service stripes, one for each six months of practice: 1, 2, 4 and 8 under Marksman</h5><div class="piprow">${st("A")}${st("B")}</div>
-  <div class="piprow"><figure>${sv("A", "marksman", 128, { pips: pips("marksman", 1), stripes: 4 })}<figcaption>A at 128 px with 1 pip and 4 stripes</figcaption></figure><figure>${sv("B", "marksman", 128, { pips: pips("marksman", 1), stripes: 4 })}<figcaption>B at 128 px with 1 pip and 4 stripes</figcaption></figure></div>`;
+/* ---- ribbons, medals, patches, stripes ---- */
+const fig = (svg, cap) => `<figure>${svg}<figcaption>${cap}</figcaption></figure>`;
+function ribbons(dark) {
+  const R = H.RIBBONS, rk = (n, w) => H.rackSvg(H.rackItems(n), dark, w);
+  return `<h5>24 ribbons, one for each achievement family, at 12 by 32 px (the size they are worn)</h5><div class="rib n">${R.map((r) => fig(H.ribbonSvg(r, dark, 32), r.name)).join("")}</div>
+  <h5>The same 24 ribbons at 3 times size: each told apart by its pattern and its material (olive, canvas, leather, steel)</h5><div class="rib x3">${R.map((r) => fig(H.ribbonSvg(r, dark, 96), `${r.name}, ${r.mat}`)).join("")}</div>
+  <h5>Tier devices: one to four small brass keycaps for tiers 2 to 5, shown on Speed and on Streaks</h5><div class="rib x3">${[1, 2, 3, 4].map((n) => fig(H.ribbonSvg(R[0], dark, 96, n), `Speed, tier ${n + 1}`)).join("")}${[1, 4].map((n) => fig(H.ribbonSvg(R[3], dark, 96, n), `Streaks, tier ${n + 1}`)).join("")}</div>
+  <h5>Campaign ribbons, each with a small brass bar for its year, at 12 by 32 px and at 3 times size</h5><div class="rib x3">${[2026, 2027, 2028].map((y) => fig(H.campaignSvg(y, dark, 32), `${y}`)).join("")}${[2026, 2027, 2028].map((y) => fig(H.campaignSvg(y, dark, 96), `${y}`)).join("")}</div>
+  <h5>Racks in rows of three: one row, the profile rack of four rows (12), and the full rack of 24, at their size and enlarged</h5>
+  <div class="racks">${fig(rk(3, 98), "One row, 12 by 32 px each")}${fig(rk(12, 98), "Profile rack, 12 ribbons")}${fig(rk(12, 196), "Profile rack at 2 times")}${fig(rk(24, 98), "Full rack, 24 ribbons")}${fig(rk(24, 147), "Full rack at 1.5 times")}</div>`;
+}
+const profileCard = (dark, mode) => {
+  const body = mode === "Everyday" ? `<div class="hon">${H.rackSvg(H.rackItems(12), dark, 150)}</div>` : `<div class="hon minis">${H.MEDALS.map((m) => H.miniSvg(m, dark, 24)).join("")}</div>`;
+  return `<div class="pcard"><div class="ph"><div class="pn"><b>Marksman</b> IronFinch630</div><div class="seg"><span class="${mode === "Everyday" ? "on" : ""}">Everyday</span><span class="${mode === "Dress" ? "on" : ""}">Dress</span></div></div><div class="pbody"><div>${sv("C", "marksman", 96, { pips: pips("marksman", 1) })}</div><div><div class="hl">Honors, ${mode}</div>${body}</div></div></div>`;
+};
+function medalCase(dark) {
+  const wood = MATERIALS.wood[dark ? 1 : 0], lining = mix(matColor("leather", dark), "#000000", 0.6), row = (ms) => `<div class="shelf">${ms.map((m) => `<div class="slot">${H.medalSvg(m, dark, 84)}<span class="plq">${m.name}</span></div>`).join("")}</div>`;
+  return `<div class="case" style="--wood:${wood};--lining:${lining}">${row(H.MEDALS.slice(0, 4))}${row(H.MEDALS.slice(4))}</div>`;
+}
+function medals(dark) {
+  return `<h5>Eight full-size medals: a brass piece in a shape for its family, hung from the family's ribbon as a drape with a suspension bar</h5><div class="rib med">${H.MEDALS.map((m) => fig(H.medalSvg(m, dark, 96), `${m.name}, ${m.shape === "hex" ? "hexagon" : m.shape}`)).join("")}</div>
+  <h5>Each medal's miniature, a third of the size and drawn for it, at 3 times size and at its own size of 12 by 20 px</h5><div class="rib med">${H.MEDALS.map((m) => fig(H.miniSvg(m, dark, 36), m.name)).join("")}</div><div class="rib">${H.MEDALS.map((m) => H.miniSvg(m, dark, 12)).join("")}</div>
+  <h5>The Honors section of a profile: Everyday shows ribbons, Dress shows a row of miniature medals</h5><div class="pcards">${profileCard(dark, "Everyday")}${profileCard(dark, "Dress")}</div>
+  <h5>The medal case for the quarters' trophy hall: the eight full-size medals</h5>${medalCase(dark)}`;
+}
+function patches(dark) {
+  const P = H.patchById, show = (ids, w, wt) => `<div class="rib">${ids.map((id) => fig(H.patchSvg(P(id), dark, P(id).vb[1] === 28 ? wt : w), P(id).name)).join("")}</div>`;
+  const stack = `<div class="stack">${H.patchSvg(P("tab-touch"), dark, 110)}${H.patchSvg(P("tab-marathon"), dark, 110)}<div style="margin-top:4px">${sv("C", "marksman", 110, { pips: pips("marksman", 1) })}</div></div>`;
+  return `<h5>Four tabs, an arched word above the rank</h5>${show(["tab-touch", "tab-dvorak", "tab-marathon", "tab-spanish"], 0, 150)}
+  <h5>Three mission patches, round</h5>${show(["mission-dec", "mission-field", "mission-campaign"], 120, 0)}
+  <h5>Three game patches: a boss defeated, a top score and a perfect run</h5>${show(["game-boss", "game-score", "game-perfect"], 120, 0)}
+  <h5>Two library patches: a book finished and a collection complete, and one camp patch with a made-up camp</h5>${show(["lib-book", "lib-set", "camp"], 120, 0)}
+  <h5>A rank with two tabs above it, and a jacket sleeve with three patches and a tab</h5><div class="racks">${fig(stack, "Marksman with the Touch typist and Marathon tabs")}${fig(H.sleeveSvg(dark, 200), "Jacket sleeve")}${fig(H.sleeveSvg(dark, 200, "canvas"), "Jacket sleeve in canvas")}</div>`;
+}
+function stripesSection() {
+  const st = (d) => [1, 2, 4, 8].map((n) => fig(sv(d, "marksman", 48, { stripes: n }), `${n} stripe${n > 1 ? "s" : ""}`)).join("");
+  return `<h5>Service stripes, one for each six months of practice: 1, 2, 4 and 8 under Marksman</h5><div class="piprow">${st("C")}${fig(sv("C", "marksman", 128, { pips: pips("marksman", 1), stripes: 4 }), "At 128 px with 1 pip and 4 stripes")}</div>`;
 }
 
 /* ---- 6: contrast ---- */
@@ -82,10 +109,15 @@ function contrastRows() {
     add("Brass key skirt against the shield (paper)", BRASS_LO, t.paper, "inside");
     add("Legend star (paper) on the brass key face", t.paper, BRASS, "inside");
     add("Brass key face against its skirt (shading of the form, not a meaning part)", BRASS, BRASS_LO, "inside", 1.3, true);
-    for (const fam of FAMILIES) {
-      const r = ribbonRoles(fam, tn === "dark");
-      add(`Ribbon ${fam.name}: stripe against ${fam.mat}`, r.Acol, r.field, "inside");
+    for (const [what, list] of [["Ribbon stripes against their material", H.RIBBONS], ["Campaign ribbon stripes against their material", [2026, 2027, 2028].map((y) => ({ name: y, mat: { 2026: "olive", 2027: "canvas", 2028: "leather" }[y] }))], ["Patch text and designs against their material", H.PATCHES]]) {
+      let worst = null;
+      for (const fam of list) { const r = ribbonRoles(fam, tn === "dark"), c = contrast(r.Acol, r.field); if (!worst || c < worst.c) worst = { c, fam, r }; }
+      add(`${what}, lowest of ${list.length} (${worst.fam.name})`, worst.r.Acol, worst.r.field, "inside");
     }
+    for (const g of ["page", "card"]) add("Medal and device brass edge (base) against the ground", BRASS, t[g], `on the ${g}`);
+    add("Mini medal ink mark against its brass", t.ink, BRASS, "inside");
+    add("Medal case lining against the brass base", BRASS, mix(matColor("leather", tn === "dark"), "#000000", 0.6), "inside");
+    add("Tier device and year bar: ink outline against the brass", t.ink, BRASS, "inside");
   }
   return rows;
 }
@@ -101,6 +133,14 @@ function fileTable() {
     const pc = pointCheck(svg, 1 / 4);
     rows.push({ d, it: it.name, px, bytes: Buffer.byteLength(svg), pc });
   }
+  const hs = [];
+  for (const dk of [false, true]) {
+    for (const r of H.RIBBONS) hs.push([`ribbon ${r.id}`, H.ribbonSvg(r, dk, 32, 4), 1 / 3]);
+    for (const m of H.MEDALS) { hs.push([`medal ${m.id}`, H.medalSvg(m, dk, 64), 1 / 3]); hs.push([`mini ${m.id}`, H.miniSvg(m, dk, 12), 1 / 8]); }
+    for (const p of H.PATCHES) hs.push([`patch ${p.id}`, H.patchSvg(p, dk, 64), 2 / 3]);
+    hs.push(["sleeve", H.sleeveSvg(dk, 200), 5 / 3]);
+  }
+  for (const [name, svg, unit] of hs) rows.push({ d: "honors", it: name, px: 0, bytes: Buffer.byteLength(svg), pc: pointCheck(svg, unit) });
   const worst = Math.max(...rows.map((r) => r.bytes)), bad = rows.filter((r) => r.bytes > 6144 || !r.pc.pass);
   return { worst, bad, count: rows.length, minSp: Math.min(...rows.map((r) => r.pc.minSpacing ?? 99)) };
 }
@@ -124,32 +164,43 @@ svg{flex:none;display:block} figure{margin:0;display:flex;flex-direction:column;
 .rrows{max-width:470px} .rrow{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)} .ri{width:56px;display:flex;justify-content:center} .rn{display:flex;flex-direction:column;width:140px;font-size:13px} .rn span{color:var(--muted);font-size:12px}
 .bar{flex:1;height:8px;border-radius:4px;border:1px solid var(--ink);overflow:hidden} .bar i{display:block;height:100%;background:var(--ink)}
 .rib{display:flex;flex-wrap:wrap;gap:14px 18px} .racks{display:flex;gap:44px;align-items:flex-start;flex-wrap:wrap} .stack{display:flex;flex-direction:column;align-items:center}
-table{border-collapse:collapse;font-size:12px;width:100%} th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line)} td.n{font-variant-numeric:tabular-nums} tr.bad td{color:#B3261E;font-weight:600} .sw{display:inline-block;width:12px;height:12px;border:1px solid var(--line);margin-right:3px;vertical-align:-2px} .sum{margin:0 0 10px;color:var(--muted)}`;
+table{border-collapse:collapse;font-size:12px;width:100%} th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line)} td.n{font-variant-numeric:tabular-nums} tr.bad td{color:#B3261E;font-weight:600} .sw{display:inline-block;width:12px;height:12px;border:1px solid var(--line);margin-right:3px;vertical-align:-2px} .sum{margin:0 0 10px;color:var(--muted)}
+.cells.small{grid-template-columns:repeat(8,150px);gap:14px 10px} .cells.small .chip{width:44px;height:30px} .cells.small .chip.s{width:30px}
+.rib.med{gap:20px 22px;align-items:flex-start} .rib.x3{gap:14px 16px} .racks{gap:36px 44px}
+.pcards{display:flex;gap:24px;flex-wrap:wrap} .pcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;width:430px} .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px} .pn b{font-weight:600}
+.seg{display:flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden;font-size:12px} .seg span{padding:3px 12px} .seg span.on{background:var(--ink);color:var(--paper)}
+.pbody{display:flex;gap:18px;align-items:flex-start} .hl{font-size:12px;color:var(--muted);margin:2px 0 6px} .hon.minis{display:flex;gap:6px;flex-wrap:wrap;width:250px}
+.case{display:inline-block;background:var(--lining);border:12px solid var(--wood);border-radius:6px;padding:10px 14px} .shelf{display:flex;gap:18px;padding:4px 0 8px;border-bottom:5px solid var(--wood);margin-bottom:8px} .shelf:last-child{margin-bottom:0}
+.slot{display:flex;flex-direction:column;align-items:center;gap:6px} .plq{background:${BRASS};color:#111111;font-size:10px;font-weight:600;padding:1px 7px;border-radius:2px}`;
 
 function build(theme) {
   const t = THEMES[theme], rows = contrastRows(), ct = contrastTable(rows), ft = fileTable();
-  const body = `<header><h1>Rank insignia, ribbons and service stripes</h1><p>Phase 1 of the ranks plan. Two directions, drawn for 128, 48 and 16 px. Ink and paper follow the theme; rank brass ${BRASS} is the one fixed color. Shown here in the ${theme} theme.</p></header>
-<section><h2>1. ${DIRS.A}</h2><p class="cap2">Every rank and the five Legend grades, with the 128 px drawing above the 48 and 16 px drawings on the page and on a card. At 16 px the Legend grades are drawn like plain Legend, as pips are dropped.</p>${sheet("A")}</section>
-<section><h2>2. ${DIRS.B}</h2><p class="cap2">The same ranks with classic forms made better: chevrons, rockers, bars and stars. At 16 px the Legend grades are drawn like plain Legend.</p>${sheet("B")}</section>
-<section><h2>3. Pips</h2><p class="cap2">One slot for each level in the band, filled up to the current level. Pips show from 48 px up and are dropped at 16 px.</p>${pipsSection()}</section>
-<section><h2>4. In context</h2><p class="cap2">The 16 px badge beside a codename, on a round picture, on the results card and on a Ranks page row.</p><div class="cols">${context("A")}${context("B")}</div></section>
-<section><h2>5. Ribbons and service stripes</h2><p class="cap2">One ribbon design for each achievement family, told apart by stripe pattern and material, and a stripe for each six months.</p>${honors(theme === "dark")}</section>
-<section><h2>6. Contrast and files</h2><p class="cap2">Every pair must reach 3:1 on both grounds in both themes, measured from the tokens.</p>${ct.html}
-<p class="sum" style="margin-top:14px">Files: ${ft.count} insignia drawings (2 directions, 17 ranks and grades, 3 sizes), largest ${ft.worst} bytes (budget 6144); ${ft.bad.length} over budget or with point faults; closest point spacing ${ft.minSp} units on the 96 grid.</p></section>`;
+  const dark = theme === "dark";
+  const body = `<header><h1>Rank insignia, ribbons, medals and patches</h1><p>Ink and paper follow the theme; rank brass ${BRASS} is the one fixed color, with its shade and light. Shown here in the ${theme} theme.</p></header>
+<section><h2>1. ${DIRS.C}</h2><p class="cap2">The keycap patches, commander badges and Legend of direction A, with the brass bars of direction B in the three shields, at 128, 48 and 16 px with pips from 48 px up. At 16 px pips are dropped and the Legend grades are drawn like plain Legend.</p>${sheet("C", { pip: true })}</section>
+<div id="honors">
+<section><h2>2. Ribbons</h2><p class="cap2">One ribbon for each achievement family, a brass device for each tier above the first, campaign ribbons and racks in rows of three.</p>${ribbons(dark)}</section>
+<section><h2>3. Medals and miniature medals</h2><p class="cap2">A medal for each family's top tier, its miniature for the Dress view of a profile, and the case for the trophy hall.</p>${medals(dark)}</section>
+<section><h2>4. Patches</h2><p class="cap2">Embroidery with a raised stitched border and a woven face: tabs, missions, games, the library and a camp.</p>${patches(dark)}</section>
+</div>
+<section><h2>5. Pips, the badge in context and service stripes</h2><p class="cap2">One slot for each level in the band, filled up to the current level, then the chosen set beside a codename, on a picture, on the results card and on a Ranks page row.</p>${pipsSection()}<div class="cols" style="margin-top:14px">${context("C")}<div>${stripesSection()}</div></div></section>
+<section><h2>6. Earlier directions</h2><p class="cap2">Direction A, the keycap system, and direction B, a refined military set, kept for comparison. At 16 px the Legend grades are drawn like plain Legend.</p><h4>${DIRS.A}</h4>${sheet("A", { small: true })}<h4>${DIRS.B}</h4>${sheet("B", { small: true })}</section>
+<section><h2>7. Contrast and files</h2><p class="cap2">Every pair must reach 3:1 on both grounds in both themes, measured from the tokens.</p>${ct.html}
+<p class="sum" style="margin-top:14px">Files: ${ft.count} drawings (insignia in 2 directions, 17 ranks and grades, 3 sizes; ribbons, medals, miniatures, patches and a sleeve in both themes), largest ${ft.worst} bytes (budget 6144); ${ft.bad.length} over budget or with point faults; closest point spacing ${ft.minSp} units on the 96 grid.</p></section>`;
   return { html: `<!doctype html><meta charset="utf-8"><title>Rank insignia board</title><style>${CSS}\n:root{--page:${t.page};--card:${t.card};--ink:${t.ink};--paper:${t.paper};--muted:${t.muted};--line:${t.line}}\n${PAGE_CSS}\n.pic>svg{--ink:${t.ink}}</style>${body}`, fails: ct.fail, ft };
 }
 
 const zoomHtml = () => {
   const t = THEMES.light;
   return `<!doctype html><meta charset="utf-8"><style>${CSS}\n:root{--page:#fff;--card:#F4F4F3;--ink:#111;--paper:#fff;--muted:#5C5C5C;--line:#DCDCDA}${PAGE_CSS}\nbody{padding:24px 28px}.cells{grid-template-columns:repeat(6,170px)}.big{padding:6px 0}</style>
-<h2>Direction A at 128 px</h2><p class="cap2">The keycap system, every rank and Legend grade, drawn for 128 px.</p><div class="cells">${ITEMS.map((it) => `<div class="cell"><div class="big">${insigniaSvg("A", it, 128, { inline: true })}</div><div class="nm"><b>${it.name}</b></div></div>`).join("")}</div>`;
+<h2>The chosen set at 128 px</h2><p class="cap2">Keycap patches, commander badges and Legend from direction A, brass bars in the shields from direction B, with pips.</p><div class="cells">${ITEMS.map((it) => `<div class="cell"><div class="big">${insigniaSvg("C", it, 128, { inline: true, pips: it.bands ? { n: it.bands, filled: Math.ceil(it.bands / 2) } : null })}</div><div class="nm"><b>${it.name}</b></div></div>`).join("")}</div>`;
 };
 
 const html = build("light"), htmlDark = build("dark");
 writeFileSync(join(OUT, "board.html"), html.html);
 writeFileSync(join(OUT, "board-dark.html"), htmlDark.html);
 writeFileSync(join(OUT, "board-zoom.html"), zoomHtml());
-const sixteen = (theme) => { const t = THEMES[theme]; return `<!doctype html><meta charset="utf-8"><style>${CSS}\nbody{margin:0;background:${t.page};--ink:${t.ink};--paper:${t.paper}} .r{display:flex;gap:4px;padding:4px 4px 0} svg{flex:none}</style>${["A", "B"].map((d) => `<div class="r">${ITEMS.map((it) => insigniaSvg(d, it, 16, { inline: true })).join("")}</div>`).join("")}`; };
+const sixteen = (theme) => { const t = THEMES[theme]; return `<!doctype html><meta charset="utf-8"><style>${CSS}\nbody{margin:0;background:${t.page};--ink:${t.ink};--paper:${t.paper}} .r{display:flex;gap:4px;padding:4px 4px 0} svg{flex:none}</style>${["A", "B", "C"].map((d) => `<div class="r">${ITEMS.map((it) => insigniaSvg(d, it, 16, { inline: true })).join("")}</div>`).join("")}`; };
 
 const { chromium } = require("playwright");
 let browser;
@@ -158,13 +209,14 @@ const shoot = async (file, png, width, dsf) => { const page = await browser.newP
 await shoot("board.html", "board-light.png", 1400, 2);
 await shoot("board-dark.html", "board-dark.png", 1400, 2);
 await shoot("board-zoom.html", "board-zoom.png", 1180, 3);
+for (const [file, png] of [["board.html", "board-honors.png"], ["board-dark.html", "board-honors-dark.png"]]) { const page = await browser.newPage({ viewport: { width: 1400, height: 600 }, deviceScaleFactor: 2 }); await page.goto("file://" + join(OUT, file)); await page.locator("#honors").screenshot({ path: join(OUT, png) }); await page.close(); }
 // the true 16 px rendering, enlarged without smoothing, for the pixel check
 for (const theme of ["light", "dark"]) {
   writeFileSync(join(OUT, `board-16px-${theme}.html`), sixteen(theme));
-  const p = await browser.newPage({ viewport: { width: 17 * 20 + 8, height: 48 }, deviceScaleFactor: 1 });
+  const p = await browser.newPage({ viewport: { width: 17 * 20 + 8, height: 72 }, deviceScaleFactor: 1 });
   await p.goto("file://" + join(OUT, `board-16px-${theme}.html`));
   const raw = (await p.screenshot()).toString("base64"); await p.close();
-  const p2 = await browser.newPage({ viewport: { width: (17 * 20 + 8) * 4, height: 48 * 4 } });
+  const p2 = await browser.newPage({ viewport: { width: (17 * 20 + 8) * 4, height: 72 * 4 } });
   await p2.setContent(`<body style="margin:0"><img src="data:image/png;base64,${raw}" style="width:${(17 * 20 + 8) * 4}px;image-rendering:pixelated">`);
   await p2.screenshot({ path: join(OUT, `board-16px-${theme}.png`) }); await p2.close();
 }

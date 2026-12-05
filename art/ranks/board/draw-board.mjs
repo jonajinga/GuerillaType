@@ -224,7 +224,8 @@ function legendB(it, T) {
   return o + star(12, 13, 4.7, 0.42) + gradeStars(it.grade);
 }
 
-const FAMILY = { A: [patchA, shieldA, roundA, legendA], B: [patchB, shieldB, roundB, legendB] };
+// C is the owner's choice: A's keycap patches, commander badges and Legend, with B's brass bars in the shields.
+const FAMILY = { A: [patchA, shieldA, roundA, legendA], B: [patchB, shieldB, roundB, legendB], C: [patchA, shieldB, roundA, legendA] };
 const familyOf = (n) => (n <= 6 ? 0 : n <= 9 ? 1 : n <= 11 ? 2 : 3);
 export const insigniaBody = (dir, it, T) => FAMILY[dir][familyOf(it.n)](it, T);
 
@@ -314,3 +315,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(join(OUT, "svg", "rack.svg"), rackSvg(false, 294, false) + "\n"); n++;
   console.log("wrote", n, "svgs");
 }
+
+/* Parts shared with honors.mjs. */
+export const uid = (p = "g") => p + ++gid;
+export { rect, circ, path, star, starIn, brassKey, inkKeyStar, P, f, el };
