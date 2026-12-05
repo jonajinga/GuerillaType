@@ -75,10 +75,12 @@ const TORSO_UP = "M-110,-30 V-188 C-110,-203 -105,-212 -95,-219 L-64,-242 C-60,-
 const U = {
   neck: [52, -232],
   shoulderNear: [78, -186],
+  // with the arm raised, the shoulder turns back under the ear
+  shoulderRaised: [40, -190],
   shoulderFar: [50, -198],
   hipNear: [44, -14],
   hipFar: [8, -18],
-  board: [-6, -118],
+  board: [-20, -108],
 };
 
 /* ---- limbs: each a tapered slab with round ends, drawn pointing down
@@ -223,11 +225,11 @@ export function figure(pose, o = {}) {
   const A = pose.up ? U : T, TD = pose.up ? TORSO_UP : TORSO;
   const [tsx, tsy] = o.torso ?? [1, 1];
   const W = (pt) => { const q = rot([pt[0] * tsx, pt[1] * tsy], -pitch); return [hip[0] + q[0], hip[1] + q[1]]; };
-  const neck = W(A.neck), shN = W(A.shoulderNear), shF = W(A.shoulderFar);
+  const neck = W(A.neck), shN = W(pose.raised ? A.shoulderRaised : A.shoulderNear), shF = W(A.shoulderFar);
   const hpN = W(A.hipNear), hpF = W(A.hipFar), bd = W(A.board);
   const torsoTf = `translate(${P(hip)}) rotate(${r1(-pitch)})${o.torso ? ` scale(${o.torso[0]},${o.torso[1]})` : ""}`;
   const headTf = `translate(${P(neck)}) rotate(${r1(pose.head ?? 0)}) translate(${-NECK[0]},${-NECK[1]})`;
-  const bs = pose.board ?? (pose.up ? 0.84 : 1);
+  const bs = pose.board ?? (pose.up ? 0.8 : 1);
   const boardTf = `translate(${P(bd)}) scale(${r1(bs * 100) / 100}) translate(${-G_MID[0]},${-G_MID[1]})`;
   const eye = pose.eyes === "shut" ? EYE_SHUT : EYE_OPEN;
   const hands = pose.hands;
@@ -239,7 +241,6 @@ export function figure(pose, o = {}) {
   // the legs come from under the body, as the mark's do
   const [nearLeg, nearFoot] = limb("leg", hpN, pose.feet[0], 1, null, true, { split: true, wear: o.wear });
   s += nearLeg;
-  if (hands[0].behind) s += limb("arm", shN, hands[0].at, hands[0].bend ?? -1, hands[0].kind, false, { ...hands[0], armScale: o.armScale, wear: o.wear });
   // A cape hangs from the shoulders behind the body, drawn in the
   // torso's frame; a belt or sash rides over it, in the same frame.
   const Dw = o.wear?.draw ?? {}, tctx = { up: !!pose.up, pitch, back: !!o.back, neck: A.neck, shoulder: A.shoulderNear, board: A.board, hip: A.hipNear };
@@ -253,12 +254,36 @@ export function figure(pose, o = {}) {
   }
   if (Dw.belt) s += `<g transform="${torsoTf}">${Dw.belt(tctx)}</g>`;
   if (pose.prop === "book") s += `<g transform="translate(${P([hands[0].at[0] + 6, hands[0].at[1] - 34])}) rotate(-16) scale(1.35)">${BOOK}</g>`;
-  if (!hands[0].behind) s += limb("arm", shN, hands[0].at, hands[0].bend ?? -1, hands[0].kind, true, { ...hands[0], armScale: o.armScale, wear: o.wear });
-  if (o.headSvg) { s += o.headSvg(headTf, { back: o.back, eyes: pose.eyes }); return s; }
-  // From behind the face is hidden: the ear, the bandana and its knot remain.
-  const face = o.back ? "" : `${FACE_PAPER.map((d) => `<path d="${d}" fill="${PAPER}"/>`).join("")}<path d="${eye}" fill="${PAPER}" class="eye"/>${FACE_INK.map((d) => `<path d="${d}" fill="${INK}"/>`).join("")}`;
-  s += g(headTf, `<path d="${EAR}" fill="${PAPER}"/>${BAND.map((d) => `<path d="${d}" fill="var(--band-c)" class="tail"/>`).join("")}<path d="${BAND_LINE}" fill="${PAPER}"/>${face}`);
+  // The whole head, face included, is drawn before the near arm: the arm
+  // nearest the viewer is always in front of everything else, so a hand
+  // that crosses the face covers it, as it would. Poses keep the near
+  // hand off the face (body-check.mjs measures it).
+  if (o.headSvg) s += o.headSvg(headTf, { back: o.back, eyes: pose.eyes });
+  else {
+    // From behind the face is hidden: the ear, the bandana and its knot remain.
+    const face = o.back ? "" : `${FACE_PAPER.map((d) => `<path d="${d}" fill="${PAPER}"/>`).join("")}<path d="${eye}" fill="${PAPER}" class="eye"/>${FACE_INK.map((d) => `<path d="${d}" fill="${INK}"/>`).join("")}`;
+    s += g(headTf, `<path d="${EAR}" fill="${PAPER}"/>${BAND.map((d) => `<path d="${d}" fill="var(--band-c)" class="tail"/>`).join("")}<path d="${BAND_LINE}" fill="${PAPER}"/>${face}`);
+  }
+  s += limb("arm", shN, hands[0].at, hands[0].bend ?? -1, hands[0].kind, true, { ...hands[0], armScale: o.armScale, wear: o.wear });
   return s;
+}
+
+/* Where the near arm runs and where the face is, in world units, so a
+   check can prove the arm never crosses the face. */
+export function layout(pose, o = {}) {
+  const pitch = pose.pitch ?? 0, hip = pose.hip;
+  const A = pose.up ? U : T;
+  const [tsx, tsy] = o.torso ?? [1, 1];
+  const W = (pt) => { const q = rot([pt[0] * tsx, pt[1] * tsy], -pitch); return [hip[0] + q[0], hip[1] + q[1]]; };
+  const neck = W(A.neck), head = pose.head ?? 0;
+  const H = (pt) => { const q = rot([pt[0] - NECK[0], pt[1] - NECK[1]], head); return [neck[0] + q[0], neck[1] + q[1]]; };
+  const k0 = o.armScale ?? 1, sh = W(pose.raised ? A.shoulderRaised : A.shoulderNear), h = pose.hands[0];
+  const k = ik(sh, h.at, ARM.up * k0, ARM.fore * k0, h.bend ?? -1);
+  // the face: brow, cheek and muzzle, the eye and the mouth (head units)
+  const face = [[335, 127], [406, 127], [408, 200], [400, 222], [362, 230], [335, 200]].map(H);
+  const bs = pose.board ?? (pose.up ? 0.8 : 1), bd = W(A.board);
+  const keys = G_KEYS.map(([x, y, w, hh]) => [bd[0] + (x + w / 2 - G_MID[0]) * bs, bd[1] + (y + hh / 2 - G_MID[1]) * bs]);
+  return { arm: [[sh, k.j, ARM.w[0] / 2, ARM.w[1] / 2], [k.j, k.end, ARM.w[1] / 2, ARM.w[2] / 2]], hand: [k.end, 46], face, keys };
 }
 
 /* Where worn gear attaches, in world units, for a pose: the hat on the
@@ -288,10 +313,10 @@ export const POSES = {
   walk2: { pitch: -2, hip: [160, 382], head: 2, feet: [[170, 436], [184, 434]], hands: [{ at: [406, 412], kind: "knuckle", bend: 1 }, { at: [360, 410], kind: "knuckle", bend: 1 }] },
   type: { up: true, hip: [170, 438], head: 10, feet: [[286, 428], [268, 426]], hands: [{ at: [404, 322], kind: "type", bend: -1, endAngle: -6 }, { at: [380, 318], kind: "type", bend: -1, endAngle: -6 }] },
   read: { up: true, prop: "book", hip: [170, 438], head: 18, feet: [[286, 428], [268, 426]], hands: [{ at: [368, 300], kind: "hold", bend: -1, endAngle: -80 }, { at: [352, 306], kind: "hold", bend: -1, endAngle: -80 }] },
-  stretch: { up: true, hip: [200, 368], head: -14, feet: [[246, 436], [196, 434]], hands: [{ at: [250, -50], kind: "open", bend: 1, endAngle: 180, behind: true }, { at: [196, -56], kind: "open", bend: 1, endAngle: 185 }] },
-  wave: { up: true, hip: [200, 368], head: -4, feet: [[246, 436], [196, 434]], hands: [{ at: [430, 40], kind: "open", bend: 1, endAngle: 160 }, { at: [290, 412], kind: "knuckle", bend: 1 }] },
-  cheer: { up: true, hip: [200, 368], head: -10, feet: [[258, 436], [188, 434]], hands: [{ at: [420, 10], kind: "open", bend: 1, endAngle: 150 }, { at: [160, -30], kind: "open", bend: -1, endAngle: 205 }] },
-  sleep: { up: true, hip: [170, 438], head: 26, eyes: "shut", feet: [[286, 428], [268, 426]], hands: [{ at: [320, 392], kind: "hold", bend: -1, endAngle: -40 }, { at: [304, 396], kind: "hold", bend: -1, endAngle: -40 }] },
+  stretch: { up: true, raised: true, hip: [200, 368], head: 10, feet: [[246, 436], [196, 434]], hands: [{ at: [168, -24], kind: "open", bend: 1, endAngle: 195 }, { at: [140, -34], kind: "open", bend: 1, endAngle: 200 }] },
+  wave: { up: true, raised: true, hip: [200, 368], head: 0, feet: [[246, 436], [196, 434]], hands: [{ at: [172, -116], kind: "open", bend: 1, endAngle: 172 }, { at: [290, 412], kind: "knuckle", bend: 1 }] },
+  cheer: { up: true, raised: true, hip: [200, 368], head: 6, feet: [[258, 436], [188, 434]], hands: [{ at: [188, -118], kind: "open", bend: 1, endAngle: 168 }, { at: [96, -70], kind: "open", bend: 1, endAngle: 215 }] },
+  sleep: { up: true, hip: [170, 438], head: 16, eyes: "shut", feet: [[286, 428], [268, 426]], hands: [{ at: [320, 392], kind: "hold", bend: -1, endAngle: -40 }, { at: [304, 396], kind: "hold", bend: -1, endAngle: -40 }] },
 };
 
 /* A whole figure as an SVG, with its own colors. */

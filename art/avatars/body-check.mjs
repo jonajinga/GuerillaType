@@ -2,7 +2,7 @@
    is a variable, each pose is under the character budget of 16 KB, and
    the chosen colors on the board keep 3:1 at the outer edge on both
    pages (art/STANDARD.md, sections 1 and 6). */
-import { svg, POSES } from "./body.mjs";
+import { svg, POSES, layout } from "./body.mjs";
 import { CHOSEN, PAGES } from "./body-board.mjs";
 
 const lum = (hex) => {
@@ -21,6 +21,28 @@ for (const name of Object.keys(POSES)) {
   const kb = Buffer.byteLength(s) / 1024;
   if (kb > 16) fail(`${name}: ${kb.toFixed(1)} KB`);
   console.log(`${name.padEnd(8)} ${kb.toFixed(1)} KB`);
+}
+/* The near arm and hand must never cross the face: the distance from
+   the face's outline to each bone, less the bone's half width, stays
+   above zero in every pose. */
+const segDist = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1]; const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
+const inPoly = (p, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) c = !c; } return c; };
+for (const [name, pose] of Object.entries(POSES)) {
+  const L = layout(pose);
+  const samples = [];
+  for (const [a, b, ra, rb] of L.arm) for (let t = 0; t <= 1.0001; t += 0.1) samples.push([[a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], ra + (rb - ra) * t]);
+  samples.push([L.hand[0], L.hand[1]]);
+  let worst = Infinity;
+  for (const [p, r] of samples) {
+    const inside = inPoly(p, L.face);
+    const d = Math.min(...L.face.map((q, i) => segDist(p, q, L.face[(i + 1) % L.face.length])));
+    worst = Math.min(worst, inside ? -d - r : d - r);
+  }
+  // and no key of the G board may lie under the arm or hand
+  const covered = L.keys.filter((k) => samples.some(([p, r]) => Math.hypot(k[0] - p[0], k[1] - p[1]) < r + 4)).length;
+  if (covered) fail(`${name}: the near arm covers ${covered} of the G's keys`);
+  if (worst < 0) fail(`${name}: the near arm crosses the face by ${(-worst).toFixed(0)} units`);
+  console.log(`${name.padEnd(8)} near arm clear of the face by ${worst.toFixed(0)}`);
 }
 for (const c of CHOSEN) for (const [page, bg] of Object.entries(PAGES)) {
   const r = ratio(c.ink, bg);
