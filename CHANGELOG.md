@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 287: A quieter Library, with whole covers (2026-12-05)
+
+- The Library page loses the grid of large links under its shelves ("More in the Library"). The owner, December 5, 2026: that menu "definitely shouldn't be there like that"; it repeated the header's Library menu. `apple.links` and the `ap-links` styles were used nowhere else and went with it.
+- A shelf of covers (partials/shelf.njk, used by the Library, a kind's list and the themed shelves) now sizes its covers so a whole number fits the row at every width, 2 to 6 across, and snaps to a cover (mandatory). The last cover at the right edge was cut mid-title ("Metan" for Metamorphoses), against "text should never get cut off". The arrows move by the covers in view. `check-library-shelves` pins the removed grid and, at 320 to 1920 px, that every card in view sits whole inside its row.
+
 ## Release 286: The dictionary stays put (2026-12-05)
 
 - /library/dictionary/ shifted its layout by 0.20 on a phone and 0.10 on a computer under a CPU four times slower: two animation frames after the first page was drawn, pages/dictionary-page.js set `data-cv` on it (content-visibility:auto, dictionary.css), and the page on the screen was laid out again with its rows moved up 310 px. A page now takes `data-cv` only once none of it is on the screen, and a scroll that settles checks again (`settle`). Measured under 0.02 at both sizes.
