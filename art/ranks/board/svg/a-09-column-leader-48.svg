@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 29.2" width="48" height="58.4"><title>Column Leader</title><!-- GuerillaType rank design board, direction A. Ink and paper follow the theme; brass #A27A0C is the one fixed color. -->
+<style>svg{--ink-c:var(--ink,#111111);--paper-c:var(--paper,#FFFFFF)}
+.i{fill:var(--ink-c)}.p{fill:var(--paper-c)}.b{fill:#A27A0C}.bl{fill:#7E5F09}
+.is{fill:none;stroke:var(--ink-c);stroke-linejoin:round;stroke-linecap:round}
+.ps{fill:none;stroke:var(--paper-c)}
+.bs{fill:none;stroke:#A27A0C;stroke-linejoin:round}
+.ip{fill:var(--paper-c);stroke:var(--ink-c);stroke-linejoin:round}
+.ci{fill:var(--ink-c);stroke:var(--ink-c);stroke-linejoin:round}</style>
+<path d="M3,2.2 H21 V12.8 L12,22 L3,12.8 Z" class="ip" stroke-width="1" style="stroke-linejoin:miter"/><path d="M5.1,4.3 H18.9 V11.9 L12,18.8 L5.1,11.9 Z" class="bs" stroke-width="0.5" style="stroke-linejoin:miter"/><rect x="6.95" y="5.6" width="4.6" height="4.6" rx="1.01" class="bl"/><rect x="7.55" y="6.08" width="3.4" height="2.99" rx="0.69" class="b"/><rect x="12.45" y="5.6" width="4.6" height="4.6" rx="1.01" class="bl"/><rect x="13.05" y="6.08" width="3.4" height="2.99" rx="0.69" class="b"/><rect x="9.7" y="11.1" width="4.6" height="4.6" rx="1.01" class="bl"/><rect x="10.3" y="11.58" width="3.4" height="2.99" rx="0.69" class="b"/><circle cx="8.4" cy="26.7" r="1.25" class="i"/><circle cx="12" cy="26.7" r="1.25" class="i"/><circle cx="15.6" cy="26.7" r="0.85" class="p" style="stroke:var(--ink-c)" stroke-width="0.8"/></svg>

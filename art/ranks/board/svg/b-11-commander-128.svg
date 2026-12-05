@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 29.2" width="128" height="155.73"><title>Commander</title><!-- GuerillaType rank design board, direction B. Ink and paper follow the theme; brass #A27A0C is the one fixed color. -->
+<style>svg{--ink-c:var(--ink,#111111);--paper-c:var(--paper,#FFFFFF)}
+.i{fill:var(--ink-c)}.p{fill:var(--paper-c)}.b{fill:#A27A0C}.bl{fill:#7E5F09}
+.is{fill:none;stroke:var(--ink-c);stroke-linejoin:round;stroke-linecap:round}
+.ps{fill:none;stroke:var(--paper-c)}
+.bs{fill:none;stroke:#A27A0C;stroke-linejoin:round}
+.ip{fill:var(--paper-c);stroke:var(--ink-c);stroke-linejoin:round}
+.ci{fill:var(--ink-c);stroke:var(--ink-c);stroke-linejoin:round}</style>
+<circle cx="12" cy="12" r="10.8" class="ip" stroke-width="0.75"/><circle cx="12" cy="12" r="9.3" class="bs" stroke-width="1.2"/><path d="M7.9,8.2 L8.89,10.84 L11.7,10.96 L9.5,12.72 L10.25,15.44 L7.9,13.88 L5.55,15.44 L6.3,12.72 L4.1,10.96 L6.91,10.84 Z" class="b"/><path d="M16.1,8.2 L17.09,10.84 L19.9,10.96 L17.7,12.72 L18.45,15.44 L16.1,13.88 L13.75,15.44 L14.5,12.72 L12.3,10.96 L15.11,10.84 Z" class="b"/><circle cx="3" cy="26.7" r="1.25" class="i"/><circle cx="6.6" cy="26.7" r="1.25" class="i"/><circle cx="10.2" cy="26.7" r="1.25" class="i"/><circle cx="13.8" cy="26.7" r="0.97" class="p" style="stroke:var(--ink-c)" stroke-width="0.55"/><circle cx="17.4" cy="26.7" r="0.97" class="p" style="stroke:var(--ink-c)" stroke-width="0.55"/><circle cx="21" cy="26.7" r="0.97" class="p" style="stroke:var(--ink-c)" stroke-width="0.55"/></svg>

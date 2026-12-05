@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 12" width="96" height="36"><title>Streaks</title><style>svg{--ink-c:var(--ink,#111111);--paper-c:var(--paper,#FFFFFF)}
+.i{fill:var(--ink-c)}.p{fill:var(--paper-c)}.b{fill:#A27A0C}.bl{fill:#7E5F09}
+.is{fill:none;stroke:var(--ink-c);stroke-linejoin:round;stroke-linecap:round}
+.ps{fill:none;stroke:var(--paper-c)}
+.bs{fill:none;stroke:#A27A0C;stroke-linejoin:round}
+.ip{fill:var(--paper-c);stroke:var(--ink-c);stroke-linejoin:round}
+.ci{fill:var(--ink-c);stroke:var(--ink-c);stroke-linejoin:round}</style><rect x="0" y="0" width="32" height="12" rx="1.2" class="b"/><clipPath id="rc16"><rect x="1" y="1" width="30" height="10"/></clipPath><rect x="1" y="1" width="30" height="10" class="" style="fill:#8C949B"/><g clip-path="url(#rc16)"><rect x="2.2" y="1" width="1.6" height="10" class="i"/><rect x="5.2" y="1" width="1.6" height="10" class="i"/><rect x="8.2" y="1" width="1.6" height="10" class="i"/><rect x="11.2" y="1" width="1.6" height="10" class="i"/><rect x="14.2" y="1" width="1.6" height="10" class="i"/><rect x="17.2" y="1" width="1.6" height="10" class="i"/><rect x="20.2" y="1" width="1.6" height="10" class="i"/><rect x="23.2" y="1" width="1.6" height="10" class="i"/><rect x="26.2" y="1" width="1.6" height="10" class="i"/><rect x="29.2" y="1" width="1.6" height="10" class="i"/></g></svg>

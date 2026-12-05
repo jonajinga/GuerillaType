@@ -1,0 +1,313 @@
+// The rank insignia design board, phase 1 of plans/ranks-and-honors.md.
+// Two directions, each drawn for its size (art/STANDARD.md, section 4):
+//   A, the keycap system (leads)     B, a refined military set (for comparison)
+// plus pips, ribbons, a rack and service stripes. Pure functions that write SVG.
+// Run: node draw-board.mjs   (writes svg/ files; build-board.mjs makes the board)
+//
+// Tiers. L (96 to 128 px) and M (24 to 64 px) are drawn on the 24 box; their
+// outline is 0.75 and 1.0 units (the standard's 3 at 96 and 2 at 48). S (16 px)
+// is drawn on a 16 box, one unit to the pixel, so edges land on whole pixels.
+// Colors: ink and paper follow the theme (--ink, --paper); rank brass is the one
+// fixed color. Brass keycaps also use its shade and light (tones() rule).
+import { writeFileSync, mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { mix, contrast, MATERIALS, FIXED } from "../../tokens.mjs";
+
+const OUT = dirname(fileURLToPath(import.meta.url));
+export const BRASS = FIXED.rankBrass;
+export const BRASS_LO = mix(BRASS, "#000000", 0.22);
+export const BRASS_HI = mix(BRASS, "#FFFFFF", 0.18);
+const f = (n) => +n.toFixed(2);
+const P = (a) => "M" + a.map((p) => p.map(f).join(",")).join(" L") + " Z";
+
+export const CSS = `svg{--ink-c:var(--ink,#111111);--paper-c:var(--paper,#FFFFFF)}
+.i{fill:var(--ink-c)}.p{fill:var(--paper-c)}.b{fill:${BRASS}}.bl{fill:${BRASS_LO}}
+.is{fill:none;stroke:var(--ink-c);stroke-linejoin:round;stroke-linecap:round}
+.ps{fill:none;stroke:var(--paper-c)}
+.bs{fill:none;stroke:${BRASS};stroke-linejoin:round}
+.ip{fill:var(--paper-c);stroke:var(--ink-c);stroke-linejoin:round}
+.ci{fill:var(--ink-c);stroke:var(--ink-c);stroke-linejoin:round}`;
+
+/* ---- the ranks ------------------------------------------------------ */
+export const RANKS = [
+  ["recruit", "Recruit", 1, 4], ["lookout", "Lookout", 5, 2], ["scout", "Scout", 7, 2],
+  ["courier", "Courier", 9, 2], ["fighter", "Fighter", 11, 2], ["marksman", "Marksman", 13, 2],
+  ["squad-leader", "Squad Leader", 15, 2], ["platoon-leader", "Platoon Leader", 17, 2],
+  ["column-leader", "Column Leader", 19, 3], ["field-commander", "Field Commander", 22, 4],
+  ["commander", "Commander", 26, 6], ["legend", "Legend", 32, 0],
+].map(([id, name, from, bands], i) => ({ n: i + 1, id, name, from, bands, wpm: (from - 1) * 5, grade: 0 }));
+const GRADES = ["I", "II", "III", "IV", "V"].map((g, i) => ({ n: 12, id: `legend-${i + 1}`, name: `Legend ${g}`, from: 32, bands: 0, wpm: 155, grade: i + 1 }));
+export const ITEMS = [...RANKS, ...GRADES];
+
+const TIER = (px) => (px <= 24 ? "S" : px <= 64 ? "M" : "L");
+const el = (tag, a, extra = "") => `<${tag} ${Object.entries(a).map(([k, v]) => `${k}="${typeof v === "number" ? f(v) : v}"`).join(" ")}${extra}/>`;
+const rect = (x, y, w, h, r, cls, more = {}) => el("rect", { x, y, width: w, height: h, ...(r ? { rx: r } : {}), class: cls, ...more });
+const circ = (cx, cy, r, cls, more = {}) => el("circle", { cx, cy, r, class: cls, ...more });
+const path = (d, cls, more = {}) => el("path", { d, class: cls, ...(/^(is|bs|ps)$/.test(cls) ? { fill: "none" } : {}), ...more });
+
+let gid = 0;
+const star = (cx, cy, R, ratio, cls = "b") => {
+  const pts = [];
+  for (let i = 0; i < 10; i++) { const r = i % 2 ? R * ratio : R, a = -Math.PI / 2 + (i * Math.PI) / 5; pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+  return path(P(pts), cls);
+};
+const chevron = (cx, y, hw, d, t, cls = "ci", sw = 0.4) =>
+  path(P([[cx, y], [cx + hw, y + d], [cx + hw, y + d + t], [cx, y + t], [cx - hw, y + d + t], [cx - hw, y + d]]), cls, { "stroke-width": sw });
+
+/* A brass keycap (shield ranks): a darker skirt, a lighter dished face. */
+function brassKey(x, y, k, T) {
+  const s = k * 0.13, top = s * 0.8, bot = s * 1.9, fx = x + s, fy = y + top, fw = k - 2 * s, fh = k - top - bot;
+  let o = rect(x, y, k, k, k * 0.22, "bl");
+  if (T === "L") {
+    const id = `g${++gid}`;
+    o += `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="${mix(BRASS, "#FFFFFF", 0.3)}"/><stop offset="1" stop-color="${BRASS}"/></linearGradient></defs>`;
+    o += rect(fx, fy, fw, fh, k * 0.15, "b", { style: `fill:url(#${id})` });
+    o += path(`M${f(fx + k * 0.1)},${f(fy + fh * 0.62)} V${f(fy + k * 0.2)} Q${f(fx + k * 0.1)},${f(fy + k * 0.1)} ${f(fx + k * 0.22)},${f(fy + k * 0.1)} H${f(fx + fw * 0.55)}`, "bs", { style: `stroke:${BRASS_HI}`, "stroke-width": 0.3, "stroke-linecap": "round" });
+  } else o += rect(fx, fy, fw, fh, k * 0.15, "b");
+  return o;
+}
+/* An ink keycap holding a brass star (commander ranks): ink skirt, paper dished face. */
+function inkKeyStar(x, y, k, T, R) {
+  const s = k * 0.12, top = s * 0.8, bot = s * 1.8, fx = x + s, fy = y + top, fw = k - 2 * s, fh = k - top - bot;
+  let o = rect(x, y, k, k, k * 0.22, "i") + rect(fx, fy, fw, fh, k * 0.15, "p");
+  if (T === "L") o += rect(fx + 0.6, fy + 0.6, fw - 1.2, fh - 1.2, k * 0.11, "is", { "stroke-width": 0.3 });
+  return o + star(x + k / 2, fy + fh / 2 + 0.1, R, 0.5);
+}
+
+/* ---- the laurel and the grade ticks --------------------------------- */
+function laurel(T, cy, R, leaves) {
+  let o = "";
+  for (const side of [-1, 1]) {
+    const X = (x) => (side < 0 ? x : 24 - x), pt = (deg, r = R) => { const a = (deg * Math.PI) / 180; return [12 + r * Math.cos(a), cy + r * Math.sin(a)]; };
+    const [sx, sy] = pt(104), [ex, ey] = pt(212);
+    o += path(`M${f(X(sx))},${f(sy)} A${R},${R} 0 0 ${side < 0 ? 1 : 0} ${f(X(ex))},${f(ey)}`, "is", { "stroke-width": T === "L" ? 0.6 : 0.8 });
+    leaves.forEach((deg, k) => {
+      const out = k % 2 === 0, [lx, ly] = pt(deg, R + (out ? 0.5 : -0.5)), tang = deg + 90 + (out ? -24 : 24);
+      const rot = side < 0 ? tang : 180 - tang;
+      const lw = T === "L" ? 1.7 : 1.8, lh = T === "L" ? 0.75 : 0.85;
+      o += path(`M${-lw},0 Q0,${-lh * 2} ${lw},0 Q0,${lh * 2} ${-lw},0 Z`, "i", { transform: `translate(${f(X(lx))} ${f(ly)}) rotate(${f(rot)})` });
+    });
+  }
+  return o;
+}
+const ticks = (n, T) => {
+  if (!n) return "";
+  const w = 0.85, g = 0.85, tot = n * w + (n - 1) * g, x0 = 12 - tot / 2;
+  let o = ""; for (let i = 0; i < n; i++) o += rect(x0 + i * (w + g), 4.5, w, 2.6, 0, "b");
+  return o;
+};
+const ticksS = (n) => { let o = ""; for (let i = 0; i < n; i++) o += rect(8 - n + i * 2, 4, 1, 1.5, 0, "b"); return o; };
+
+/* =============== Direction A: the keycap system ====================== */
+function patchA(it, T) {
+  const bar = it.n >= 4, n = ((it.n - 1) % 3) + 1;
+  if (T === "S") {
+    let o = rect(2, 1, 12, 14, 3, "i") + rect(3, 2, 10, 12, 1.6, "p");
+    const t = 1.5, d = 2.2, p = bar ? 2.7 : 3, H = d + t + (n - 1) * p + (bar ? 2 : 0), top = Math.round((2 + (12 - H) / 2) * 2) / 2;
+    for (let i = 0; i < n; i++) o += chevron(8, top + i * p, 4, d, t, "ci", 0);
+    if (bar) o += rect(4, top + H - 1, 8, 1, 0, "b");
+    return o;
+  }
+  const L = T === "L", hw = 5.2, d = 3.3, t = 1.9, p = 3.2, H = d + t + (n - 1) * p + (bar ? 2.9 : 0), top = 11.4 - H / 2;
+  let o = rect(2.5, 1.5, 19, 21, 4.5, "i");
+  if (L) o += rect(3.5, 2.5, 17, 19, 3.6, it.n === 6 ? "bs" : "ps", { "stroke-width": 0.3, "stroke-dasharray": "1 0.8" });
+  o += rect(4.5, 3, 15, 17, 3, "p");
+  for (let i = 0; i < n; i++) o += chevron(12, top + i * p, hw, d, t);
+  if (bar) o += rect(12 - hw, top + H - 1.8, 2 * hw, 1.8, 0.5, "b");
+  return o;
+}
+function shieldA(it, T) {
+  const n = it.n - 6;
+  if (T === "S") {
+    let o = path("M2.5,1.5 H13.5 V8.5 L8,14 L2.5,8.5 Z", "ip", { "stroke-width": 1, style: "stroke-linejoin:miter" });
+    const k = (x, y, s) => rect(x, y, s, s, 0, "bl") + rect(x, y, s - 1, s - 1, 0, "b");
+    if (n === 1) o += k(5, 3.5, 6); else if (n === 2) o += k(4, 4, 3) + k(9, 4, 3); else o += k(4, 3, 3) + k(9, 3, 3) + k(6.5, 6.5, 3);
+    return o;
+  }
+  const w = T === "L" ? 0.75 : 1.0;
+  let o = path("M3,2.2 H21 V12.8 L12,22 L3,12.8 Z", "ip", { "stroke-width": w, style: "stroke-linejoin:miter" });
+  o += path("M5.1,4.3 H18.9 V11.9 L12,18.8 L5.1,11.9 Z", "bs", { "stroke-width": 0.5, style: "stroke-linejoin:miter" });
+  if (n === 1) o += brassKey(8.2, 5.8, 7.6, T);
+  else if (n === 2) o += brassKey(6.3, 6.9, 5.2, T) + brassKey(12.5, 6.9, 5.2, T);
+  else o += brassKey(6.95, 5.6, 4.6, T) + brassKey(12.45, 5.6, 4.6, T) + brassKey(9.7, 11.1, 4.6, T);
+  return o;
+}
+function roundA(it, T) {
+  const n = it.n - 9;
+  if (T === "S") {
+    let o = circ(8, 8, 7, "ip", { "stroke-width": 1 }) + circ(8, 8, 6, "bs", { "stroke-width": 1 });
+    if (n === 1) { o += rect(4, 4, 8, 8, 2, "i") + rect(5, 5, 6, 5, 1, "p") + star(8, 7.6, 2.5, 0.5); }
+    else o += star(5.3, 8.2, 2.35, 0.5) + star(10.7, 8.2, 2.35, 0.5);
+    return o;
+  }
+  const w = T === "L" ? 0.75 : 1.0;
+  let o = circ(12, 12, 10.8, "ip", { "stroke-width": w }) + circ(12, 12, 9.3, "bs", { "stroke-width": n === 1 ? 0.9 : 1.2 });
+  if (n === 1) o += inkKeyStar(6.7, 6.7, 10.6, T, 3.1);
+  else o += inkKeyStar(4.7, 8.5, 7, T, 2.1) + inkKeyStar(12.3, 8.5, 7, T, 2.1);
+  return o;
+}
+function legendA(it, T) {
+  if (T === "S") {
+    let o = circ(8, 8, 7, "ip", { "stroke-width": 1 }) + circ(8, 8, 6, "bs", { "stroke-width": 1 });
+    o += path("M5,12.4 A4.2,4.2 0 0 1 4,7.6", "is", { "stroke-width": 1 }) + path("M11,12.4 A4.2,4.2 0 0 0 12,7.6", "is", { "stroke-width": 1 });
+    o += rect(6, 6.5, 4, 4, 0, "bl") + rect(6, 6.5, 3, 3, 0, "b") + rect(7, 7.5, 1, 1, 0, "p");
+    return o + ticksS(it.grade);
+  }
+  const w = T === "L" ? 0.75 : 1.0;
+  let o = circ(12, 12, 10.8, "ip", { "stroke-width": w }) + circ(12, 12, 9.5, "bs", { "stroke-width": 1.6 });
+  o += laurel(T, 13, 5.9, T === "L" ? [122, 142, 164, 186, 206] : [130, 160, 192]);
+  o += brassKey(9.1, 10.1, 5.8, T);
+  o += star(12, 12.6, 1.8, 0.5, "p");
+  return o + ticks(it.grade, T);
+}
+
+/* =============== Direction B: a refined military set ================= */
+const rocker = (cx, y, hw, t, sag) => path(`M${f(cx - hw)},${f(y)} Q${cx},${f(y + 2 * sag)} ${f(cx + hw)},${f(y)} L${f(cx + hw)},${f(y + t)} Q${cx},${f(y + 2 * sag + t)} ${f(cx - hw)},${f(y + t)} Z`, "b");
+function patchB(it, T) {
+  const bar = it.n >= 4, n = ((it.n - 1) % 3) + 1;
+  if (T === "S") {
+    let o = rect(2.5, 1.5, 11, 13, 2.5, "ip", { "stroke-width": 1 });
+    const t = 1.5, d = 2.4, p = bar ? 2.7 : 3, H = d + t + (n - 1) * p + (bar ? 3.2 : 0), top = Math.round((2 + (12 - H) / 2) * 2) / 2;
+    for (let i = 0; i < n; i++) o += chevron(8, top + i * p, 4, d, t, "ci", 0);
+    if (bar) o += rocker(8, top + H - 2.4, 4, 1.1, 0.7);
+    return o;
+  }
+  const L = T === "L", w = L ? 0.75 : 1.0, hw = 6.4, d = 3.6, t = 2.0, p = 3.3, H = d + t + (n - 1) * p + (bar ? 1.2 + 2.9 : 0), top = 12 - H / 2;
+  let o = rect(2.5, 1.5, 19, 21, 4.5, "ip", { "stroke-width": w });
+  if (L) o += rect(3.8, 2.8, 16.4, 18.4, 3.4, it.n === 6 ? "bs" : "is", { "stroke-width": 0.3, "stroke-dasharray": "1.1 0.8", ...(it.n === 6 ? {} : {}) });
+  for (let i = 0; i < n; i++) o += chevron(12, top + i * p, hw, d, t, "ci", 0.3);
+  if (bar) o += rocker(12, top + H - 2.9, hw, 1.9, 0.5);
+  return o;
+}
+function shieldB(it, T) {
+  const n = it.n - 6;
+  if (T === "S") {
+    let o = path("M2.5,1.5 H13.5 V8.5 L8,14 L2.5,8.5 Z", "ip", { "stroke-width": 1, style: "stroke-linejoin:miter" });
+    const rows = [[3, 8], [6, 8], [9, 3]].slice(0, n === 3 ? 3 : n);
+    const pos = n === 1 ? [[4.5, 5, 7, 2.5]] : n === 2 ? [[4, 4, 8, 2], [4, 7.5, 8, 2]] : rows.map(([y, w]) => [8 - w / 2, y, w, 2]);
+    for (const [x, y, w, h] of pos) o += rect(x, y, w, h, 0, "b");
+    return o;
+  }
+  const w = T === "L" ? 0.75 : 1.0;
+  let o = path("M3,2.2 H21 V12.8 L12,22 L3,12.8 Z", "ip", { "stroke-width": w, style: "stroke-linejoin:miter" });
+  o += path("M5.1,4.3 H18.9 V11.9 L12,18.8 L5.1,11.9 Z", "bs", { "stroke-width": 0.5, style: "stroke-linejoin:miter" });
+  const th = n === 1 ? 2.6 : n === 2 ? 2.2 : 2.0, gap = n === 2 ? 1.4 : 1.3, H = n * th + (n - 1) * gap, y0 = 9.4 - H / 2;
+  for (let i = 0; i < n; i++) {
+    const y = y0 + i * (th + gap), yb = y + th, half = 6.9 - Math.max(0, yb - 11.9), bw = Math.min(12.4, 2 * half - 1.6), sl = 1.1, x0 = 12 - bw / 2;
+    o += path(P([[x0 + sl, y], [x0 + bw, y], [x0 + bw - sl, yb], [x0, yb]]), "b");
+  }
+  return o;
+}
+function roundB(it, T) {
+  const n = it.n - 9;
+  if (T === "S") {
+    let o = circ(8, 8, 7, "ip", { "stroke-width": 1 }) + circ(8, 8, 6, "bs", { "stroke-width": 1 });
+    return o + (n === 1 ? star(8, 8.3, 4, 0.45) : star(5.3, 8.3, 2.4, 0.45) + star(10.7, 8.3, 2.4, 0.45));
+  }
+  const w = T === "L" ? 0.75 : 1.0;
+  let o = circ(12, 12, 10.8, "ip", { "stroke-width": w }) + circ(12, 12, 9.3, "bs", { "stroke-width": n === 1 ? 0.9 : 1.2 });
+  return o + (n === 1 ? star(12, 12.3, 6.3, 0.42) : star(7.9, 12.2, 4.0, 0.42) + star(16.1, 12.2, 4.0, 0.42));
+}
+function legendB(it, T) {
+  if (T === "S") {
+    let o = circ(8, 8, 7, "ip", { "stroke-width": 1 }) + circ(8, 8, 6, "bs", { "stroke-width": 1 });
+    o += path("M5,12.4 A4.2,4.2 0 0 1 4,7.6", "is", { "stroke-width": 1 }) + path("M11,12.4 A4.2,4.2 0 0 0 12,7.6", "is", { "stroke-width": 1 });
+    return o + star(8, 8.6, 2.9, 0.45) + ticksS(it.grade);
+  }
+  const w = T === "L" ? 0.75 : 1.0;
+  let o = circ(12, 12, 10.8, "ip", { "stroke-width": w }) + circ(12, 12, 9.5, "bs", { "stroke-width": 1.6 });
+  o += laurel(T, 13, 5.9, T === "L" ? [122, 142, 164, 186, 206] : [130, 160, 192]);
+  return o + star(12, 12.9, 3.9, 0.42) + ticks(it.grade, T);
+}
+
+const FAMILY = { A: [patchA, shieldA, roundA, legendA], B: [patchB, shieldB, roundB, legendB] };
+const familyOf = (n) => (n <= 6 ? 0 : n <= 9 ? 1 : n <= 11 ? 2 : 3);
+export const insigniaBody = (dir, it, T) => FAMILY[dir][familyOf(it.n)](it, T);
+
+/* ---- pips: the level inside the rank, under the insignia (24 box) --- */
+export function pipsBody(n, filled, T) {
+  let o = ""; const pitch = 3.6, r = 1.25, sw = T === "L" ? 0.55 : 0.8;
+  for (let i = 0; i < n; i++) {
+    const cx = 12 + (i - (n - 1) / 2) * pitch;
+    o += i < filled ? circ(cx, 26.7, r, "i") : circ(cx, 26.7, r - sw / 2, "p", { style: "stroke:var(--ink-c)", "stroke-width": sw });
+  }
+  return o;
+}
+/* Service stripes: short slanted bars, one for each six months (24 box, brass). */
+export function stripesBody(n, y = 0) {
+  const w = 1.3, h = 4.6, sl = 1.5, pitch = 2.6, tot = (n - 1) * pitch + w + sl, x0 = 12 - tot / 2;
+  let o = "";
+  for (let i = 0; i < n; i++) { const x = x0 + i * pitch; o += path(P([[x + sl, y], [x + sl + w, y], [x + w, y + h], [x, y + h]]), "b"); }
+  return o;
+}
+
+/* ---- the whole svg ---------------------------------------------------
+   size: the width of the insignia in px. Pips and stripes only from 48 up. */
+export function insigniaSvg(dir, it, size, { inline = false, pips = null, stripes = 0, label = true } = {}) {
+  const T = TIER(size);
+  let body = insigniaBody(dir, it, T), vb = T === "S" ? [16, 16] : [24, 24];
+  if (T !== "S" && (pips || stripes)) {
+    if (pips) body += pipsBody(pips.n, pips.filled, T);
+    if (stripes) body += stripesBody(stripes, pips ? 29.8 : 26.4);
+    vb = [24, stripes ? (pips ? 35 : 31.6) : 29.2];
+  }
+  const h = f((size * vb[1]) / vb[0]);
+  const head = inline ? "" : `<title>${it.name}</title><!-- GuerillaType rank design board, direction ${dir}. Ink and paper follow the theme; brass ${BRASS} is the one fixed color. -->\n<style>${CSS}</style>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vb[0]} ${vb[1]}" width="${size}" height="${h}"${inline ? ' aria-hidden="true"' : ""}>${head}${body}</svg>`;
+}
+
+/* ---- ribbons: 32 by 12, a brass edge, a field and a stripe pattern ---- */
+export const FAMILIES = [
+  { id: "speed", name: "Speed", mat: "olive" }, { id: "accuracy", name: "Accuracy", mat: "canvas" },
+  { id: "endurance", name: "Endurance", mat: "leather" }, { id: "streaks", name: "Streaks", mat: "steel" },
+  { id: "library", name: "Library", mat: "leather" }, { id: "games", name: "Games", mat: "steel" },
+  { id: "lessons", name: "Lessons", mat: "canvas" }, { id: "challenges", name: "Challenges", mat: "olive" },
+];
+export const matColor = (mat, dark) => MATERIALS[mat][dark ? 1 : 0];
+/* Stripe colors by role: A is whichever of ink and paper reads best on the
+   field (3:1 or more), B is the other and only ever sits on A. */
+const THEME_INK = { light: ["#111111", "#FFFFFF"], dark: ["#EDEDED", "#111111"] };
+export function ribbonRoles(fam, dark) {
+  const [ink, paper] = THEME_INK[dark ? "dark" : "light"], field = matColor(fam.mat, dark);
+  const inkWins = contrast(ink, field) >= contrast(paper, field);
+  return { field, A: inkWins ? "i" : "p", B: inkWins ? "p" : "i", Acol: inkWins ? ink : paper, Bcol: inkWins ? paper : ink };
+}
+export function ribbonBody(fam, dark) {
+  const r = ribbonRoles(fam, dark), id = `rc${++gid}`, A = r.A, B = r.B;
+  let o = rect(0, 0, 32, 12, 1.2, "b") + `<clipPath id="${id}"><rect x="1" y="1" width="30" height="10"/></clipPath>` + rect(1, 1, 30, 10, 0, "", { style: `fill:${r.field}` });
+  let s = "";
+  switch (fam.id) {
+    case "speed": for (const x of [7, 15, 23]) s += rect(x, 1, 2, 10, 0, A); break;
+    case "accuracy": s += rect(11, 1, 10, 10, 0, A) + rect(14.5, 1, 3, 10, 0, B); break;
+    case "endurance": for (const x of [-2, 6, 14, 22, 30]) s += path(P([[x + 3, 1], [x + 5.2, 1], [x + 2.2, 11], [x, 11]]), A); break;
+    case "streaks": for (let i = 0; i < 10; i++) s += rect(2.2 + i * 3, 1, 1.6, 10, 0, A); break;
+    case "library": s += rect(5, 2, 22, 8, 0.6, A) + rect(15.4, 2.8, 1.2, 6.4, 0, B); break;
+    case "games": s += rect(3, 2, 26, 8, 0, A); for (let r2 = 0; r2 < 2; r2++) for (let c = 0; c < 6; c++) if ((r2 + c) % 2) s += rect(4 + c * 4, 3 + r2 * 3.5, 4, 3.5, 0, B); break;
+    case "lessons": s += rect(1, 2.6, 30, 1.6, 0, A) + rect(1, 5.2, 30, 1.6, 0, A) + rect(1, 7.8, 30, 1.6, 0, A); break;
+    case "challenges": s += path(P([[16, 1.5], [24, 6], [16, 10.5], [8, 6]]), A) + path(P([[16, 3.6], [20.2, 6], [16, 8.4], [11.8, 6]]), B); break;
+  }
+  return o + `<g clip-path="url(#${id})">${s}</g>`;
+}
+export function ribbonSvg(fam, dark, w = 32, inline = true) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 12" width="${w}" height="${f((w * 12) / 32)}"${inline ? ' aria-hidden="true"' : ""}>${inline ? "" : `<title>${fam.name}</title><style>${CSS}</style>`}${ribbonBody(fam, dark)}</svg>`;
+}
+export const RACK = ["streaks", "speed", "library", "accuracy", "games", "lessons"];
+export function rackSvg(dark, w = 98, inline = true) {
+  let o = "";
+  RACK.forEach((id, i) => { const fam = FAMILIES.find((x) => x.id === id), x = (i % 3) * 33, y = Math.floor(i / 3) * 13; o += `<g transform="translate(${x} ${y})">${ribbonBody(fam, dark)}</g>`; });
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 98 25" width="${w}" height="${f((w * 25) / 98)}"${inline ? ' aria-hidden="true"' : ""}>${inline ? "" : `<style>${CSS}</style>`}${o}</svg>`;
+}
+
+/* ---- write the files ---------------------------------------------------- */
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  mkdirSync(join(OUT, "svg"), { recursive: true });
+  let n = 0;
+  for (const dir of ["A", "B"]) for (const it of ITEMS) for (const size of [16, 48, 128]) {
+    const name = `${dir.toLowerCase()}-${String(ITEMS.indexOf(it) + 1).padStart(2, "0")}-${it.id}-${size}.svg`;
+    writeFileSync(join(OUT, "svg", name), insigniaSvg(dir, it, size, { pips: size > 24 && it.bands ? { n: it.bands, filled: Math.ceil(it.bands / 2) } : null }) + "\n"); n++;
+  }
+  for (const fam of FAMILIES) { writeFileSync(join(OUT, "svg", `ribbon-${fam.id}.svg`), ribbonSvg(fam, false, 96, false) + "\n"); n++; }
+  writeFileSync(join(OUT, "svg", "rack.svg"), rackSvg(false, 294, false) + "\n"); n++;
+  console.log("wrote", n, "svgs");
+}

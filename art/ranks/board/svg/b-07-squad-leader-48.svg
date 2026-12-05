@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 29.2" width="48" height="58.4"><title>Squad Leader</title><!-- GuerillaType rank design board, direction B. Ink and paper follow the theme; brass #A27A0C is the one fixed color. -->
+<style>svg{--ink-c:var(--ink,#111111);--paper-c:var(--paper,#FFFFFF)}
+.i{fill:var(--ink-c)}.p{fill:var(--paper-c)}.b{fill:#A27A0C}.bl{fill:#7E5F09}
+.is{fill:none;stroke:var(--ink-c);stroke-linejoin:round;stroke-linecap:round}
+.ps{fill:none;stroke:var(--paper-c)}
+.bs{fill:none;stroke:#A27A0C;stroke-linejoin:round}
+.ip{fill:var(--paper-c);stroke:var(--ink-c);stroke-linejoin:round}
+.ci{fill:var(--ink-c);stroke:var(--ink-c);stroke-linejoin:round}</style>
+<path d="M3,2.2 H21 V12.8 L12,22 L3,12.8 Z" class="ip" stroke-width="1" style="stroke-linejoin:miter"/><path d="M5.1,4.3 H18.9 V11.9 L12,18.8 L5.1,11.9 Z" class="bs" stroke-width="0.5" style="stroke-linejoin:miter"/><path d="M7,8.1 L18.1,8.1 L17,10.7 L5.9,10.7 Z" class="b"/><circle cx="10.2" cy="26.7" r="1.25" class="i"/><circle cx="13.8" cy="26.7" r="0.85" class="p" style="stroke:var(--ink-c)" stroke-width="0.8"/></svg>

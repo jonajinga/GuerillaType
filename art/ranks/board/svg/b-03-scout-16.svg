@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><title>Scout</title><!-- GuerillaType rank design board, direction B. Ink and paper follow the theme; brass #A27A0C is the one fixed color. -->
+<style>svg{--ink-c:var(--ink,#111111);--paper-c:var(--paper,#FFFFFF)}
+.i{fill:var(--ink-c)}.p{fill:var(--paper-c)}.b{fill:#A27A0C}.bl{fill:#7E5F09}
+.is{fill:none;stroke:var(--ink-c);stroke-linejoin:round;stroke-linecap:round}
+.ps{fill:none;stroke:var(--paper-c)}
+.bs{fill:none;stroke:#A27A0C;stroke-linejoin:round}
+.ip{fill:var(--paper-c);stroke:var(--ink-c);stroke-linejoin:round}
+.ci{fill:var(--ink-c);stroke:var(--ink-c);stroke-linejoin:round}</style>
+<rect x="2.5" y="1.5" width="11" height="13" rx="2.5" class="ip" stroke-width="1"/><path d="M8,3 L12,5.4 L12,6.9 L8,4.5 L4,6.9 L4,5.4 Z" class="ci" stroke-width="0"/><path d="M8,6 L12,8.4 L12,9.9 L8,7.5 L4,9.9 L4,8.4 Z" class="ci" stroke-width="0"/><path d="M8,9 L12,11.4 L12,12.9 L8,10.5 L4,12.9 L4,11.4 Z" class="ci" stroke-width="0"/></svg>

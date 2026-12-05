@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 12" width="96" height="36"><title>Endurance</title><style>svg{--ink-c:var(--ink,#111111);--paper-c:var(--paper,#FFFFFF)}
+.i{fill:var(--ink-c)}.p{fill:var(--paper-c)}.b{fill:#A27A0C}.bl{fill:#7E5F09}
+.is{fill:none;stroke:var(--ink-c);stroke-linejoin:round;stroke-linecap:round}
+.ps{fill:none;stroke:var(--paper-c)}
+.bs{fill:none;stroke:#A27A0C;stroke-linejoin:round}
+.ip{fill:var(--paper-c);stroke:var(--ink-c);stroke-linejoin:round}
+.ci{fill:var(--ink-c);stroke:var(--ink-c);stroke-linejoin:round}</style><rect x="0" y="0" width="32" height="12" rx="1.2" class="b"/><clipPath id="rc15"><rect x="1" y="1" width="30" height="10"/></clipPath><rect x="1" y="1" width="30" height="10" class="" style="fill:#7A4E2D"/><g clip-path="url(#rc15)"><path d="M1,1 L3.2,1 L0.2,11 L-2,11 Z" class="p"/><path d="M9,1 L11.2,1 L8.2,11 L6,11 Z" class="p"/><path d="M17,1 L19.2,1 L16.2,11 L14,11 Z" class="p"/><path d="M25,1 L27.2,1 L24.2,11 L22,11 Z" class="p"/><path d="M33,1 L35.2,1 L32.2,11 L30,11 Z" class="p"/></g></svg>

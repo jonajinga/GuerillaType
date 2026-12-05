@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="48" height="48"><title>Legend</title><!-- GuerillaType rank design board, direction B. Ink and paper follow the theme; brass #A27A0C is the one fixed color. -->
+<style>svg{--ink-c:var(--ink,#111111);--paper-c:var(--paper,#FFFFFF)}
+.i{fill:var(--ink-c)}.p{fill:var(--paper-c)}.b{fill:#A27A0C}.bl{fill:#7E5F09}
+.is{fill:none;stroke:var(--ink-c);stroke-linejoin:round;stroke-linecap:round}
+.ps{fill:none;stroke:var(--paper-c)}
+.bs{fill:none;stroke:#A27A0C;stroke-linejoin:round}
+.ip{fill:var(--paper-c);stroke:var(--ink-c);stroke-linejoin:round}
+.ci{fill:var(--ink-c);stroke:var(--ink-c);stroke-linejoin:round}</style>
+<circle cx="12" cy="12" r="10.8" class="ip" stroke-width="1"/><circle cx="12" cy="12" r="9.5" class="bs" stroke-width="1.6"/><path d="M10.57,18.72 A5.9,5.9 0 0 1 7,9.87" class="is" stroke-width="0.8"/><path d="M-1.8,0 Q0,-1.7 1.8,0 Q0,1.7 -1.8,0 Z" class="i" transform="translate(7.89 17.9) rotate(196)"/><path d="M-1.8,0 Q0,-1.7 1.8,0 Q0,1.7 -1.8,0 Z" class="i" transform="translate(6.93 14.85) rotate(274)"/><path d="M-1.8,0 Q0,-1.7 1.8,0 Q0,1.7 -1.8,0 Z" class="i" transform="translate(5.74 11.67) rotate(258)"/><path d="M13.43,18.72 A5.9,5.9 0 0 0 17,9.87" class="is" stroke-width="0.8"/><path d="M-1.8,0 Q0,-1.7 1.8,0 Q0,1.7 -1.8,0 Z" class="i" transform="translate(16.11 17.9) rotate(-16)"/><path d="M-1.8,0 Q0,-1.7 1.8,0 Q0,1.7 -1.8,0 Z" class="i" transform="translate(17.07 14.85) rotate(-94)"/><path d="M-1.8,0 Q0,-1.7 1.8,0 Q0,1.7 -1.8,0 Z" class="i" transform="translate(18.26 11.67) rotate(-78)"/><path d="M12,9 L12.96,11.57 L15.71,11.69 L13.56,13.41 L14.29,16.06 L12,14.54 L9.71,16.06 L10.44,13.41 L8.29,11.69 L11.04,11.57 Z" class="b"/></svg>

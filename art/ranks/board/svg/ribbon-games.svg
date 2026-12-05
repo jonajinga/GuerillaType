@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 12" width="96" height="36"><title>Games</title><style>svg{--ink-c:var(--ink,#111111);--paper-c:var(--paper,#FFFFFF)}
+.i{fill:var(--ink-c)}.p{fill:var(--paper-c)}.b{fill:#A27A0C}.bl{fill:#7E5F09}
+.is{fill:none;stroke:var(--ink-c);stroke-linejoin:round;stroke-linecap:round}
+.ps{fill:none;stroke:var(--paper-c)}
+.bs{fill:none;stroke:#A27A0C;stroke-linejoin:round}
+.ip{fill:var(--paper-c);stroke:var(--ink-c);stroke-linejoin:round}
+.ci{fill:var(--ink-c);stroke:var(--ink-c);stroke-linejoin:round}</style><rect x="0" y="0" width="32" height="12" rx="1.2" class="b"/><clipPath id="rc18"><rect x="1" y="1" width="30" height="10"/></clipPath><rect x="1" y="1" width="30" height="10" class="" style="fill:#8C949B"/><g clip-path="url(#rc18)"><rect x="3" y="2" width="26" height="8" class="i"/><rect x="8" y="3" width="4" height="3.5" class="p"/><rect x="16" y="3" width="4" height="3.5" class="p"/><rect x="24" y="3" width="4" height="3.5" class="p"/><rect x="4" y="6.5" width="4" height="3.5" class="p"/><rect x="12" y="6.5" width="4" height="3.5" class="p"/><rect x="20" y="6.5" width="4" height="3.5" class="p"/></g></svg>

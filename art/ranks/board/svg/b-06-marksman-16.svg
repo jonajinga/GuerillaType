@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><title>Marksman</title><!-- GuerillaType rank design board, direction B. Ink and paper follow the theme; brass #A27A0C is the one fixed color. -->
+<style>svg{--ink-c:var(--ink,#111111);--paper-c:var(--paper,#FFFFFF)}
+.i{fill:var(--ink-c)}.p{fill:var(--paper-c)}.b{fill:#A27A0C}.bl{fill:#7E5F09}
+.is{fill:none;stroke:var(--ink-c);stroke-linejoin:round;stroke-linecap:round}
+.ps{fill:none;stroke:var(--paper-c)}
+.bs{fill:none;stroke:#A27A0C;stroke-linejoin:round}
+.ip{fill:var(--paper-c);stroke:var(--ink-c);stroke-linejoin:round}
+.ci{fill:var(--ink-c);stroke:var(--ink-c);stroke-linejoin:round}</style>
+<rect x="2.5" y="1.5" width="11" height="13" rx="2.5" class="ip" stroke-width="1"/><path d="M8,2 L12,4.4 L12,5.9 L8,3.5 L4,5.9 L4,4.4 Z" class="ci" stroke-width="0"/><path d="M8,4.7 L12,7.1 L12,8.6 L8,6.2 L4,8.6 L4,7.1 Z" class="ci" stroke-width="0"/><path d="M8,7.4 L12,9.8 L12,11.3 L8,8.9 L4,11.3 L4,9.8 Z" class="ci" stroke-width="0"/><path d="M4,12.1 Q8,13.5 12,12.1 L12,13.2 Q8,14.6 4,13.2 Z" class="b"/></svg>

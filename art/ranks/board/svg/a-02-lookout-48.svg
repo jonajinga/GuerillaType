@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 29.2" width="48" height="58.4"><title>Lookout</title><!-- GuerillaType rank design board, direction A. Ink and paper follow the theme; brass #A27A0C is the one fixed color. -->
+<style>svg{--ink-c:var(--ink,#111111);--paper-c:var(--paper,#FFFFFF)}
+.i{fill:var(--ink-c)}.p{fill:var(--paper-c)}.b{fill:#A27A0C}.bl{fill:#7E5F09}
+.is{fill:none;stroke:var(--ink-c);stroke-linejoin:round;stroke-linecap:round}
+.ps{fill:none;stroke:var(--paper-c)}
+.bs{fill:none;stroke:#A27A0C;stroke-linejoin:round}
+.ip{fill:var(--paper-c);stroke:var(--ink-c);stroke-linejoin:round}
+.ci{fill:var(--ink-c);stroke:var(--ink-c);stroke-linejoin:round}</style>
+<rect x="2.5" y="1.5" width="19" height="21" rx="4.5" class="i"/><rect x="4.5" y="3" width="15" height="17" rx="3" class="p"/><path d="M12,7.2 L17.2,10.5 L17.2,12.4 L12,9.1 L6.8,12.4 L6.8,10.5 Z" class="ci" stroke-width="0.4"/><path d="M12,10.4 L17.2,13.7 L17.2,15.6 L12,12.3 L6.8,15.6 L6.8,13.7 Z" class="ci" stroke-width="0.4"/><circle cx="10.2" cy="26.7" r="1.25" class="i"/><circle cx="13.8" cy="26.7" r="0.85" class="p" style="stroke:var(--ink-c)" stroke-width="0.8"/></svg>
