@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 147 new posts, one feature each, oldest first.
+-- 150 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -919,3 +919,21 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-30T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-254' AND title = 'Compete''s countdown, on the screen' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Recipes and Word ladder', 'Recipes, a mode of recipes from Fannie Merritt Farmer''s *The Boston Cooking-School Cook Book*. Type a recipe''s title, its ingredients one to a line, and its method, with the book''s fractions and measures. A fraction the book prints as one sign is typed with a slash, as a keyboard types it: 1 1/2 for one and a half. Recipes in the Library lists every recipe in the book''s order. Choose a chapter, or search by a recipe''s name or an ingredient, and press one to type it. Word ladder, in Quizzes: change one word into another, one letter at a time, each step a word, as in COLD, CORD, CARD, WARD, WARM. Today''s ladder is the same for everyone, or choose Any ladder. The results card shows your steps against the fewest, your ladder, and a ladder of the fewest steps. Today''s Word ladder has a board for the fewest steps, and your first climb of the day posts itself. The achievement Every mode on More modes counts Recipes among the modes.', 'live', '["typing-test","library"]', NULL, NULL, 'release-263', 0, NULL, NULL, '2026-12-01T12:00:00.000Z', '2026-12-01T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-263' AND title = 'Recipes and Word ladder');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-01T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-263' AND title = 'Recipes and Word ladder' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Operations, season missions, and season honors', 'From December 14, 2026, each week''s campaign is an operation with a name and a shape, such as Operation Bookshelf: a different part of the library each day. Finish all seven days and the Missions page shows its dispatch. A campaign still earns the same coins. Each season has a long mission of its own on the Missions page. It earns that season''s badge, not coins, and the page lists the badges you have earned. A run that completes the season''s mission says so on its results card. When a season closes, the top three on each ranked board earn a season badge and a title, such as "Daily 50 words, fall 2026, 1st", kept for good. Your public page and You show them. Show my season honors, on Your public page, starts on. Turn it off and nobody else sees your honors.', 'live', '["profiles","compete"]', NULL, NULL, 'release-270', 0, NULL, NULL, '2026-12-01T12:00:00.000Z', '2026-12-01T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-270' AND title = 'Operations, season missions, and season honors');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-01T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-270' AND title = 'Operations, season missions, and season honors' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Old slips fade', 'Keys you mix up, in Stats, lets old slips fade. A pair''s count halves for every 30 days since you last mixed the two up, so a pair you have mended drops away on its own. The pairs you mix up now come first, in Stats, on a key in the keyboard, and in the drill the results card offers after a run. With an account, every device you sign in on agrees on when you last mixed up each pair.', 'live', '["stats"]', NULL, NULL, 'release-272', 0, NULL, NULL, '2026-12-01T12:00:00.000Z', '2026-12-01T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-272' AND title = 'Old slips fade');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-01T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-272' AND title = 'Old slips fade' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

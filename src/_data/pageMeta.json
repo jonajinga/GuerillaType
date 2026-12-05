@@ -89,6 +89,10 @@
   "title": "Contact and feedback",
   "description": "Report a problem, suggest an idea or something to type, leave a review, say thanks, or ask a question with one form that comes straight to me."
  },
+ "/correspondence/": {
+  "title": "Famous letters to type",
+  "description": "Type famous public-domain letters, from Lincoln, Keats, Darwin, and Jane Austen among others, each one whole as it was written."
+ },
  "/custom/": {
   "title": "Your texts",
   "description": "Type your own texts by pasting a chapter or adding a Word, EPUB, PDF, Markdown, or plain-text file, and whole books work by chapter or in short parts."
@@ -102,9 +106,17 @@
   "title": "Owner's desk",
   "description": "The owner's desk."
  },
+ "/dialogue/": {
+  "title": "Dialogue from books and stories",
+  "description": "Find the conversations in the library's novels and short stories, work by work and in order, and type any one of them."
+ },
  "/dictation/": {
   "title": "Dictation",
   "description": "Your device reads a quote or a list of words aloud, a part at a time, and you type what you hear while the text stays hidden until the end."
+ },
+ "/dispatcher/": {
+  "title": "911 dispatcher",
+  "description": "Take a made-up emergency call and type the address, the callback number, and the details, scored as the national standards score a call."
  },
  "/drills/": {
   "title": "Typing drills",
@@ -205,6 +217,10 @@
  "/library/dictionary/": {
   "title": "Dictionary of 1913",
   "description": "Read Webster's Revised Unabridged Dictionary of 1913, from A to Z, keep favorite entries, and type any one of them."
+ },
+ "/library/encyclopedia/": {
+  "title": "The 1911 encyclopedia",
+  "description": "Read articles of the encyclopedia of 1911, from A to Z, and type an article's opening paragraph or the whole of it a section at a time."
  },
  "/library/how-to-tell-the-birds-from-the-flowers-and-other-woodcuts/": {
   "title": "How to Tell the Birds from the Flowers",
@@ -328,6 +344,10 @@
   "description": "See this week's largest gains over each typist's own recent speed, by test and language, so a beginner can top the board.",
   "accounts": true
  },
+ "/myths/": {
+  "title": "Myths from Bulfinch",
+  "description": "Type Greek, Roman, Norse, and Arthurian myths as Thomas Bulfinch told them, one myth for each test."
+ },
  "/offline/": {
   "title": "You're offline",
   "description": "Pages you have opened before still work offline, and this page reloads by itself when your connection comes back."
@@ -342,7 +362,7 @@
   "description": "Read or type parables and fables in the public domain, and filter them by length or by what you have typed."
  },
  "/parables/p-aesop-pomegranate-the-apple-tree-and-the-bramble/": {
-  "title": "Pomegranate, Apple-Tree, and Bramble",
+  "title": "“Pomegranate, Apple-Tree, and Bramble”",
   "description": "Read and type the parable “The Pomegranate, the Apple-Tree, and the Bramble” on GuerillaType."
  },
  "/plays/": {
@@ -358,23 +378,26 @@
   "description": "Read or type public-domain poems by Frost, Dickinson, Whitman, Shakespeare, Blake, and others, and filter them by poet or length."
  },
  "/poetry/p-shakespeare-sonnet-18/": {
-  "title": "Sonnet 18 by Shakespeare",
+  "title": "“Sonnet 18” by Shakespeare",
   "description": "Read and type the poem “Sonnet 18: Shall I compare thee to a summer’s day?” by William Shakespeare."
  },
  "/poetry/p-shakespeare-sonnet-29/": {
-  "title": "Sonnet 29 by Shakespeare",
+  "title": "“Sonnet 29” by Shakespeare",
   "description": "Read and type the poem “Sonnet 29: When in disgrace with fortune and men’s eyes” by William Shakespeare."
  },
  "/poetry/p-stevens-thirteen-blackbird-i/": {
-  "title": "Thirteen Ways of Looking at a Blackbird",
+  "title": "“Thirteen Ways of Looking at a Blackbird”",
   "description": "Read and type the poem “Thirteen Ways of Looking at a Blackbird (I-IV)” by Wallace Stevens."
  },
  "/poetry/po-gray-elegy/": {
-  "title": "Elegy in a Country Churchyard by Gray",
+  "title": "“Elegy in a Country Churchyard” by Gray",
   "description": "Read and type the poem “Elegy Written in a Country Churchyard (opening)” by Thomas Gray."
  },
+ "/poetry/po-whitman-out-cradle/": {
+  "title": "“Out of the Cradle” by Whitman"
+ },
  "/poetry/po-wordsworth-prelude/": {
-  "title": "Tintern Abbey by Wordsworth",
+  "title": "“Tintern Abbey” by Wordsworth",
   "description": "Read and type the poem “Lines Composed a Few Miles Above Tintern Abbey (excerpt)” by William Wordsworth."
  },
  "/practice/": {
@@ -446,6 +469,10 @@
  "/read/": {
   "title": "Reader",
   "description": "Read a quote, poem, parable, song, rhyme, fact, or library book as plain prose, and type it from any paragraph."
+ },
+ "/recipes/": {
+  "title": "Old recipes to type",
+  "description": "Type recipes from Fannie Merritt Farmer's cookbook, in its chapters, with their fractions and measures."
  },
  "/relay/": {
   "title": "Camp relay",
@@ -545,65 +572,89 @@
   "title": "Speeches",
   "description": "Search speeches from every age, including inaugural addresses, orations, and sermons, and type one a page at a time."
  },
+ "/speeches/address-to-congress-1989/": {
+  "title": "“Address to Congress” (1989) by Bush"
+ },
  "/speeches/address-to-congress-1990-persian-gulf/": {
-  "title": "Persian Gulf Crisis address by Bush",
+  "title": "“Persian Gulf Crisis address” by Bush",
   "description": "Type “Address to Congress on the Persian Gulf Crisis,” given by George H. W. Bush in 1990, a page at a time, with your place kept."
  },
  "/speeches/address-to-congress-1991-end-of-the-gulf-war/": {
-  "title": "End of the Gulf War address by Bush",
+  "title": "“End of the Gulf War address” by Bush",
   "description": "Type “Address to Congress on the End of the Gulf War,” given by George H. W. Bush in 1991, a page at a time, with your place kept."
  },
+ "/speeches/address-to-congress-1993/": {
+  "title": "“Address to Congress” (1993) by Clinton"
+ },
+ "/speeches/address-to-congress-2001-02/": {
+  "title": "“Address to Congress” (February 2001) by Bush"
+ },
  "/speeches/address-to-congress-2001-09/": {
-  "title": "Address to Congress, 2001, by Bush",
+  "title": "“Address to Congress, 2001” by Bush",
   "description": "Type “Address to a Joint Session of Congress and the American People,” given by George W. Bush in 2001, a page at a time, with your place kept."
  },
+ "/speeches/address-to-congress-2009/": {
+  "title": "“Address to Congress” (2009) by Obama"
+ },
+ "/speeches/address-to-congress-2017/": {
+  "title": "“Address to Congress” (2017) by Trump"
+ },
+ "/speeches/address-to-congress-2021/": {
+  "title": "“Address to Congress” (2021) by Biden"
+ },
+ "/speeches/address-to-congress-2025/": {
+  "title": "“Address to Congress” (2025) by Trump"
+ },
  "/speeches/alcibiades-in-support-of-the-athenian-expedition-to-sicily/": {
-  "title": "Athenian Expedition to Sicily by Alcibiades",
+  "title": "“Athenian Expedition to Sicily” by Alcibiades",
   "description": "Type “In Support of the Athenian Expedition to Sicily,” given by Alcibiades in 414 BC, a page at a time, with your place kept."
  },
  "/speeches/burke-at-the-trial-of-warren-hastings/": {
-  "title": "Trial of Warren Hastings by Burke",
+  "title": "“Trial of Warren Hastings” by Burke",
   "description": "Type “At the Trial of Warren Hastings,” given by Edmund Burke in 1788, a page at a time, with your place kept."
  },
  "/speeches/caesar-on-the-punishment-of-the-catiline-conspirators-julius-caesar/": {
-  "title": "On the Catiline conspirators by Caesar",
+  "title": "“On the Catiline conspirators” by Caesar",
   "description": "Type “On the Punishment of the Catiline Conspirators (Julius Cæsar),” given by Julius Caesar in 63 BC, a page at a time, with your place kept."
  },
  "/speeches/campbell-bannerman-his-the-duma-is-dead-long-live-the-duma-speech/": {
-  "title": "The Duma is dead by Campbell-Bannerman",
+  "title": "“The Duma is dead” by Campbell-Bannerman",
   "description": "Type “His \"The Duma is Dead: Long Live the Duma,\" Speech,” given by Henry Campbell-Bannerman in 1906, a page at a time, with your place kept."
  },
  "/speeches/cato-the-younger-on-the-punishment-of-the-catiline-conspirators/": {
-  "title": "On the Catiline conspirators by Cato",
+  "title": "“On the Catiline conspirators” by Cato",
   "description": "Type “On the Punishment of the Catiline Conspirators,” given by Cato the Younger in 63 BC, a page at a time, with your place kept."
  },
  "/speeches/challenger-address/": {
-  "title": "Challenger address by Reagan",
+  "title": "“Challenger address” by Reagan",
   "description": "Type “Address on the Explosion of the Space Shuttle Challenger,” given by Ronald Reagan in 1986, a page at a time, with your place kept."
  },
  "/speeches/columbia-address/": {
-  "title": "Columbia address by Bush",
+  "title": "“Columbia address” by Bush",
   "description": "Type “Address on the Loss of the Space Shuttle Columbia,” given by George W. Bush in 2003, a page at a time, with your place kept."
  },
  "/speeches/coolidge-declaration-of-independence/": {
-  "title": "Inspiration of the Declaration by Coolidge",
+  "title": "“Inspiration of the Declaration” by Coolidge",
   "description": "Type “The Inspiration of the Declaration of Independence,” given by Calvin Coolidge in 1926, a page at a time, with your place kept."
  },
  "/speeches/cromwell-at-the-opening-of-parliament-under-the-protectorate/": {
-  "title": "Opening of Parliament by Cromwell",
+  "title": "“Opening of Parliament” by Cromwell",
   "description": "Type “At the Opening of Parliament Under the Protectorate,” given by Oliver Cromwell in 1654, a page at a time, with your place kept."
  },
  "/speeches/crummell-black-woman-of-the-south/": {
-  "title": "The Black Woman of the South by Crummell",
+  "title": "“The Black Woman of the South” by Crummell",
   "description": "Type “The Black Woman of the South: Her Neglects and Her Needs,” given by Alexander Crummell in 1883, a page at a time, with your place kept."
  },
  "/speeches/douglass-freedmens-monument/": {
-  "title": "Freedmen's Monument oration by Douglass",
+  "title": "“Freedmen's Monument oration” by Douglass",
   "description": "Type “Oration at the Unveiling of the Freedmen's Monument,” given by Frederick Douglass in 1876, a page at a time, with your place kept."
  },
  "/speeches/eliot-condition-of-england/": {
-  "title": "On the Condition of England by Eliot",
+  "title": "“On the Condition of England” by Eliot",
   "description": "Type “On the Condition of England under the Duke of Buckingham,” given by Sir John Eliot in 1628, a page at a time, with your place kept."
+ },
+ "/speeches/fireside-chat-1933-05-07/": {
+  "title": "Fireside chat on the New Deal, May 1933"
  },
  "/speeches/fireside-chat-1933-07-24/": {
   "title": "Fireside chat on recovery, July 1933",
@@ -626,83 +677,98 @@
   "description": "Type “Fireside Chat on Legislation to Be Recommended to the Extraordinary Session of the Congress,” given in 1937, with your place kept."
  },
  "/speeches/fireside-chat-1941-09-11/": {
-  "title": "Freedom of the Seas by Roosevelt",
+  "title": "“Freedom of the Seas” by Roosevelt",
   "description": "Type “Fireside Chat on Maintaining Freedom of the Seas,” given by Franklin D. Roosevelt in 1941, a page at a time, with your place kept."
  },
  "/speeches/fireside-chat-1941-12-09/": {
-  "title": "Declaration of War with Japan by Roosevelt",
+  "title": "“Declaration of War with Japan” by Roosevelt",
   "description": "Type “Fireside Chat on the Declaration of War with Japan,” given by Franklin D. Roosevelt in 1941, a page at a time, with your place kept."
  },
+ "/speeches/fireside-chat-1942-04-28/": {
+  "title": "Fireside chat on the economy, April 1942"
+ },
  "/speeches/fireside-chat-1943-12-24/": {
-  "title": "Tehran and Cairo Conferences by Roosevelt",
+  "title": "“Tehran and Cairo Conferences” by Roosevelt",
   "description": "Type “Fireside Chat on the Tehran and Cairo Conferences,” given by Franklin D. Roosevelt in 1943, a page at a time, with your place kept."
  },
  "/speeches/fireside-chat-1944-06-23/": {
-  "title": "Fifth War Loan Drive by Roosevelt",
+  "title": "“Fifth War Loan Drive” by Roosevelt",
   "description": "Type “Fireside Chat: Opening the Fifth War Loan Drive,” given by Franklin D. Roosevelt in 1944, a page at a time, with your place kept."
  },
  "/speeches/fox-bonapartes-overtures-of-peace/": {
-  "title": "Bonaparte's Overtures of Peace by Fox",
+  "title": "“Bonaparte's Overtures of Peace” by Fox",
   "description": "Type “On the Rejection of Bonaparte's Overtures of Peace,” given by Charles James Fox in 1800, a page at a time, with your place kept."
  },
+ "/speeches/frederick-the-great-to-his-generals-before-the-battle-of-leuthen/": {
+  "title": "“Before the Battle of Leuthen” by Frederick"
+ },
  "/speeches/harper-centennial-of-the-abolition-society/": {
-  "title": "Abolition Society Centennial by Harper",
+  "title": "“Abolition Society Centennial” by Harper",
   "description": "Type “Centennial Anniversary of the Pennsylvania Abolition Society,” given by Frances Ellen Watkins Harper in 1875, a page at a time, with your place kept."
  },
  "/speeches/johnson-renunciation-speech/": {
-  "title": "Renunciation Speech by Johnson",
+  "title": "“Renunciation Speech” by Johnson",
   "description": "Type “Address on Vietnam and the Decision Not to Seek Reelection,” given by Lyndon B. Johnson in 1968, a page at a time, with your place kept."
  },
  "/speeches/kennedy-united-nations-1961/": {
-  "title": "Address to the United Nations by Kennedy",
+  "title": "“Address to the United Nations” by Kennedy",
   "description": "Type “Address to the United Nations General Assembly,” given by John F. Kennedy in 1961, a page at a time, with your place kept."
  },
  "/speeches/mccune-smith-toussaint-louverture/": {
-  "title": "Toussaint L'Ouverture by McCune Smith",
+  "title": "“Toussaint L'Ouverture” by McCune Smith",
   "description": "Type “Toussaint L'Ouverture and the Haytian Revolutions,” given by James McCune Smith in 1841, a page at a time, with your place kept."
  },
  "/speeches/mirabeau-on-being-accused-of-treasonable-relations-to-the-court/": {
-  "title": "Accused of Treason by Mirabeau",
+  "title": "“Accused of Treason” by Mirabeau",
   "description": "Type “On Being Accused of Treasonable Relations to the Court,” given by Honoré Gabriel Riqueti, Comte de Mirabeau in 1790, with your place kept."
  },
  "/speeches/national-day-of-prayer-and-remembrance/": {
-  "title": "National Day of Prayer and Remembrance",
+  "title": "“National Day of Prayer and Remembrance”",
   "description": "Type “Remarks at the National Day of Prayer and Remembrance,” given by George W. Bush in 2001, a page at a time, with your place kept."
  },
+ "/speeches/oklahoma-city-memorial/": {
+  "title": "“Oklahoma City Memorial Service” by Clinton"
+ },
  "/speeches/parnell-on-the-forged-letter-printed-in-the-london-times/": {
-  "title": "The Forged Letter by Parnell",
+  "title": "“The Forged Letter” by Parnell",
   "description": "Type “On the Forged Letter Printed in the London Times,” given by Charles Stewart Parnell in 1887, a page at a time, with your place kept."
  },
  "/speeches/pearl-harbor-address/": {
-  "title": "Pearl Harbor Address by Roosevelt",
+  "title": "“Pearl Harbor Address” by Roosevelt",
   "description": "Type “Address to Congress on the Attack on Pearl Harbor,” given by Franklin D. Roosevelt in 1941, a page at a time, with your place kept."
  },
+ "/speeches/ransom-william-lloyd-garrison/": {
+  "title": "“William Lloyd Garrison” by Ransom"
+ },
+ "/speeches/reagan-westminster-address/": {
+  "title": "“Address to the British Parliament” by Reagan"
+ },
  "/speeches/september-11-address-to-the-nation/": {
-  "title": "September 11 Address to the Nation by Bush",
+  "title": "“September 11 Address to the Nation” by Bush",
   "description": "Type “Address to the Nation on the September 11 Attacks,” given by George W. Bush in 2001, a page at a time, with your place kept."
  },
  "/speeches/sheridan-at-the-trial-of-warren-hastings/": {
-  "title": "Trial of Warren Hastings by Sheridan",
+  "title": "“Trial of Warren Hastings” by Sheridan",
   "description": "Type “At the Trial of Warren Hastings,” given by Richard Brinsley Sheridan in 1788, a page at a time, with your place kept."
  },
  "/speeches/sojourner-truth-akron/": {
-  "title": "Women's Rights Convention speech by Truth",
+  "title": "“Women's Rights Convention speech” by Truth",
   "description": "Type “Speech at the Women's Rights Convention in Akron,” given by Sojourner Truth in 1851, a page at a time, with your place kept."
  },
  "/speeches/stevenson-security-council/": {
-  "title": "Cuban Missile Crisis speech by Stevenson",
+  "title": "“Cuban Missile Crisis speech” by Stevenson",
   "description": "Type “Address to the United Nations Security Council on the Missiles in Cuba,” given by Adlai Stevenson in 1962, a page at a time, with your place kept."
  },
  "/speeches/the-evil-empire/": {
-  "title": "Evil Empire speech by Reagan",
+  "title": "“Evil Empire speech” by Reagan",
   "description": "Type “Address to the National Association of Evangelicals,” given by Ronald Reagan in 1983, a page at a time, with your place kept."
  },
  "/speeches/washington-robert-gould-shaw/": {
-  "title": "Robert Gould Shaw address by Washington",
+  "title": "“Robert Gould Shaw address” by Washington",
   "description": "Type “Address at the Unveiling of the Robert Gould Shaw Monument,” given by Booker T. Washington in 1897, a page at a time, with your place kept."
  },
  "/speeches/we-choose-to-go-to-the-moon/": {
-  "title": "We choose to go to the moon by Kennedy",
+  "title": "“We choose to go to the moon” by Kennedy",
   "description": "Type “Address at Rice University on the Nation's Space Effort,” given by John F. Kennedy in 1962, a page at a time, with your place kept."
  },
  "/stats/": {
@@ -714,27 +780,33 @@
   "description": "Public-domain short stories, each typed whole from a named edition, a page at a time, with your place in each kept."
  },
  "/stories/filboid-studge-the-story-of-a-mouse-that-helped/": {
-  "title": "Filboid Studge by Saki",
+  "title": "“Filboid Studge” by Saki",
   "description": "Type “Filboid Studge, the Story of a Mouse that Helped,” a public-domain short story by Saki, a page at a time, with your place kept."
  },
  "/stories/how-one-came-as-was-foretold-to-the-city-of-never/": {
-  "title": "City of Never by Dunsany",
+  "title": "“City of Never” by Dunsany",
   "description": "Type “How One Came, as Was Foretold, to the City of Never,” a public-domain short story by Lord Dunsany, a page at a time, with your place kept."
  },
  "/stories/the-distressing-tale-of-thangobrind-the-jeweller/": {
-  "title": "Thangobrind the Jeweller by Dunsany",
+  "title": "“Thangobrind the Jeweller” by Dunsany",
   "description": "Type “The Distressing Tale of Thangobrind the Jeweller,” a public-domain short story by Lord Dunsany, a page at a time, with your place kept."
  },
+ "/stories/the-fortress-unvanquishable-save-for-sacnoth/": {
+  "title": "“The Fortress Unvanquishable” by Dunsany"
+ },
+ "/stories/the-injudicious-prayers-of-pombo-the-idolater/": {
+  "title": "“Prayers of Pombo the Idolater” by Dunsany"
+ },
  "/stories/the-probable-adventure-of-the-three-literary-men/": {
-  "title": "Three Literary Men by Dunsany",
+  "title": "“Three Literary Men” by Dunsany",
   "description": "Type “The Probable Adventure of the Three Literary Men,” a public-domain short story by Lord Dunsany, a page at a time, with your place kept."
  },
  "/stories/the-story-of-the-youth-who-went-forth-to-learn-what-fear-was/": {
-  "title": "Youth Who Went Forth to Learn Fear by Grimm",
+  "title": "“Youth Who Went Forth to Learn Fear” by Grimm",
   "description": "Type “The Story of the Youth Who Went Forth to Learn What Fear Was,” a public-domain short story by Brothers Grimm, a page at a time, with your place kept."
  },
  "/stories/the-wishing-table-the-gold-ass-and-the-cudgel-in-the-sack/": {
-  "title": "The Wishing-Table by Grimm",
+  "title": "“The Wishing-Table” by Grimm",
   "description": "Type “The Wishing-Table, the Gold-Ass, and the Cudgel in the Sack,” a public-domain short story by Brothers Grimm, a page at a time, with your place kept."
  },
  "/sw-reset/": {
