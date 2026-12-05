@@ -28,7 +28,9 @@ function depth(name, items, view, W, D) {
 for (const st of STEPS) for (const mode of ["inside", "outside"]) for (const view of [0, 1, 2, 3]) {
   const name = `${st.id} ${mode} view ${view}`, r = render(scene(st.id, { mode, view }), { view, S: 32 });
   look(name, r.svg);
-  if (r.elements >= 400) fails.push(`${name}: ${r.elements} elements (limit 400)`);
+  const rooms = Math.max(1, st.rooms.length), limit = Math.min(400 * rooms, 1600); // 400 a room, 1,600 a house
+  if (r.elements >= limit) fails.push(`${name}: ${r.elements} elements (limit ${limit})`);
+  if (st.tent && r.elements >= 400) fails.push(`${name}: ${r.elements} elements (limit 400)`);
   const sc = scene(st.id, { mode, view });
   depth(name + " (ground)", sc.ground, view, sc.W, sc.D); depth(name, sc.solids, view, sc.W, sc.D);
   // the same scene twice gives the same order and the same drawing

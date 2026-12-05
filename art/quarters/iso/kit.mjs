@@ -142,6 +142,44 @@ export function roofShell(x, y, z, W0, D0, h, mat, o = {}) {
   for (const [xx, nx] of [[0, -1], [w, 1]]) polys.push({ pts: [[xx, 0, 0], [xx, 0, t], [xx, hs, h + t], [xx, d, t], [xx, d, 0], [xx, hs, h]], n: [nx, 0, 0], mat: fm });
   return leaf(turnPolys(polys, axis === "x" ? 0 : 1, w, d, x, y, z), { id: o.id, layer: o.layer });
 }
+/* A roof wing: a gabled roof over one wing of a house. The roof rectangle x0..x1, y0..y1 (the overhang
+   included), eaves at z, ridge h above, thickness t (the fascia's height). axis: the ridge's direction.
+   o.ends = [min end, max end] along the ridge, each "open" (an overhang, the gable as wall, the rake
+   edge), "low" (flush against a lower neighbour: the gable shows above it, the rake edge too) or "flat"
+   (flush against an equal or higher roof: nothing). o.ovr = the overhang at each end; o.shrink = how far
+   the gable triangle stands in from each eave edge; o.gableMat, o.fascia as roofShell. At tier 2 the
+   slopes take courses. One solid: triangles first, then the roof. */
+export function roofWing(x0, y0, x1, y1, z, h, mat, o = {}) {
+  const axis = o.axis || "x", t = o.t ?? 0.12, ends = o.ends || ["open", "open"], ovr = o.ovr || [0, 0], sh = o.shrink || [0, 0];
+  const gm = o.gableMat || mat, fm = o.fascia || mat, sp = o.course ?? 0.34;
+  const A = axis === "x" ? x1 - x0 : y1 - y0, C = axis === "x" ? y1 - y0 : x1 - x0, a0 = axis === "x" ? x0 : y0, c0 = axis === "x" ? y0 : x0, hs = C / 2;
+  const M = (a, c, zz) => (axis === "x" ? [a0 + a, c0 + c, z + zz] : [c0 + c, a0 + a, z + zz]);
+  const N = (na, nc, nz) => (axis === "x" ? [na, nc, nz] : [nc, na, nz]);
+  const polys = [];
+  [[0, -1], [A, 1]].forEach(([ae, sg], e) => {
+    const m = ends[e];
+    if (m === "flat") return;
+    const a = m === "open" ? (e ? A - ovr[e] : ovr[e]) : ae;
+    polys.push({ pts: [M(a, sh[0], 0), M(a, C - sh[1], 0), M(a, hs, h)], n: N(sg, 0, 0), mat: gm });
+  });
+  const slope = (c, sg) => {
+    const p = { pts: [M(0, c, t), M(A, c, t), M(A, hs, h + t), M(0, hs, h + t)], n: N(0, sg * -h, hs), mat };
+    if (TIER >= 2) {
+      const ln = [], len = Math.hypot(hs, h), k = Math.floor(len / sp);
+      for (let i = 1; i < k; i++) { const u = i / k, cc = c + (hs - c) * u; ln.push([M(0, cc, t + h * u), M(A, cc, t + h * u)]); }
+      p.lines = ln; p.lineMat = mat;
+    }
+    return p;
+  };
+  polys.push(slope(0, 1), slope(C, -1));
+  polys.push({ pts: [M(0, 0, 0), M(A, 0, 0), M(A, 0, t), M(0, 0, t)], n: N(0, -1, 0), mat: fm });
+  polys.push({ pts: [M(0, C, 0), M(A, C, 0), M(A, C, t), M(0, C, t)], n: N(0, 1, 0), mat: fm });
+  [[0, -1], [A, 1]].forEach(([ae, sg], e) => {
+    if (ends[e] === "flat") return;
+    polys.push({ pts: [M(ae, 0, 0), M(ae, 0, t), M(ae, hs, h + t), M(ae, C, t), M(ae, C, 0), M(ae, hs, h)], n: N(sg, 0, 0), mat: fm });
+  });
+  return leaf(polys, { id: o.id, layer: o.layer });
+}
 /* A thin flat thing on the inside of a back wall (a picture, a window pane). room: { W, D };
    side: "W" (x = 0), "N" (y = 0), "E", "S"; a0..a1 along the wall; z0..z1 up it; t its thickness;
    off: how far it stands off the wall (negative: let into the wall). */
