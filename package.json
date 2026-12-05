@@ -255,6 +255,7 @@
     "no-email": "node scripts/check-no-email.mjs",
     "results-guard": "node scripts/check-results-guard.mjs",
     "mode-bar": "node scripts/check-mode-bar.mjs",
+    "bar-layout": "node scripts/check-bar-layout.mjs",
     "practice-shift": "node scripts/check-practice-shift.mjs",
     "font-shift": "node scripts/check-font-shift.mjs",
     "settings-page": "node scripts/check-settings-page.mjs",

@@ -280,7 +280,7 @@
            with choices their buttons, as syncPuzzleBar draws them (the
            last choices kept in the profile are read once the script is
            here, and press their buttons then). */
-        if (fromUrl && /^(proverb|riddle|numbers|morse|blank|math|numpad|recipe|correspondence|myth)$/.test(mode)) {
+        if (fromUrl && /^(proverb|riddle|numbers|morse|blank|math|numpad)$/.test(mode)) {
           bar.setAttribute("data-plain", "true");
           mb.setAttribute("data-mode", "puzzle");
           /* Mental math's answers sit in a short column under the
@@ -418,8 +418,9 @@
         else if (from === "quote") { L = "quotes"; H = "/quotes/"; }
         else if (from === "proverb") { L = "proverbs"; H = "/proverbs/"; }
         else if (from === "riddle") { L = "riddles"; H = "/riddles/"; }
-        else if (from === "correspondence") { L = "Correspondence"; H = "/correspondence/"; }
+        else if (from === "correspondence") { L = "correspondence"; H = "/correspondence/"; }
         else if (from === "myth") { L = "myths"; H = "/myths/"; }
+        else if (from === "recipe") { L = "recipes"; H = "/recipes/"; }
         else if (from === "dictionary") { L = "the dictionary"; H = "/library/dictionary/" + (/^[a-z0-9-]{1,80}$/.test(q.get("wid") || "") ? "#" + q.get("wid") : ""); }
         else if (from === "dialogue") { var dm = /^([a-z0-9-]{1,120})\.(\d+)\.(\d+(?::\d+)?)$/.exec(q.get("did") || ""); L = "dialogue"; H = "/dialogue/" + (dm ? "#w=" + dm[1] + "&x=" + dm[2] + "." + dm[3] : ""); }
         else if (book && /^wiki:[a-z]{2,3}:\d+$/.test(book)) { L = "the article"; H = "/read/?wiki=" + encodeURIComponent(book.slice(5)) + (q.get("ch") ? "&ch=" + encodeURIComponent(q.get("ch")) : ""); }
@@ -434,6 +435,9 @@
         else if (mode === "idiom") { L = "idioms"; H = "/idioms/"; }
         else if (mode === "poem") { L = "poetry"; H = "/poetry/"; }
         else if (mode === "parable") { L = "parables"; H = "/parables/"; }
+        else if (mode === "myth") { L = "myths"; H = "/myths/"; }
+        else if (mode === "recipe") { L = "recipes"; H = "/recipes/"; }
+        else if (mode === "correspondence") { L = "correspondence"; H = "/correspondence/"; }
         var back = d.getElementById("tt-back-link");
         if (L && back) { back.querySelector(".tt-back-link__label").textContent = "Back to " + L; back.href = H; back.hidden = false; }
         /* One header, one line: <header id class="tt-head"><h2>. A reader

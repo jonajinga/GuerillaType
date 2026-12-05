@@ -79,7 +79,7 @@ const READ_AFTER_MS = 1000;
 /* The kinds whose typed mark the reader page shows, as their own pages
    do (partials/corpus/detail-actions.njk). */
 const MARK_KINDS = new Set(["quote", "idiom", "poem", "parable"]);
-const NOUN = { book: "book", poem: "poem", parable: "parable", quote: "quote", idiom: "idiom", wiki: "article", eb: "article", song: "song", rhyme: "rhyme", twister: "tongue twister", selftalk: "line", fact: "fact" };
+const NOUN = { book: "book", myth: "myth", recipe: "recipe", correspondence: "letter", poem: "poem", parable: "parable", quote: "quote", idiom: "idiom", wiki: "article", eb: "article", song: "song", rhyme: "rhyme", twister: "tongue twister", selftalk: "line", fact: "fact" };
 
 /* A row of the reader's More: an icon and its words, as the test's More
    draws one (components/test-bar.css, .more-menu). read-boot.js builds
@@ -368,7 +368,7 @@ export function mountReader(host, opts) {
   }
   /* A quote's and an idiom's own line comes after the text (doc.byline,
      doc.note, below); a poem's, a parable's and a book's under the title. */
-  const lineFirst = kind === "poem" || kind === "parable" || isBook;
+  const lineFirst = kind === "poem" || kind === "parable" || kind === "myth" || kind === "recipe" || kind === "correspondence" || isBook;
   /* On the practice page a book's author is under the typing text, and
      its title is in the way back; the reader starts at the chapter. */
   if (byline && lineFirst && !(isBook && o.heading === 0)) headHtml += `<p class="reader__byline">${esc(byline)}</p>`;

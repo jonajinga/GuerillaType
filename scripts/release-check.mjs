@@ -342,7 +342,10 @@ const BOTH_BUILDS = ["page-meta", "ranks", "missions", "depot", "menu-subtext", 
   /* The 1911 encyclopedia (release 264): its page, the reader and the
      typing of it are built in both, and the menu that leads to it
      differs by build. */
-  "encyclopedia"];
+  "encyclopedia",
+  /* Where the test bar's controls sit (release 281): two clusters on every
+     page and mode, a long text with no Mode button, in both builds. */
+  "bar-layout"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

@@ -121,6 +121,10 @@ html[data-reading-font="typing"] .reader__text{font-family:var(--font-typing)}
 .reader[data-kind="poem"] .reader__body{width:fit-content;max-width:100%;margin:0 auto}
 .reader__line{display:block;white-space:pre-wrap;padding-left:1.5em;text-indent:-1.5em}
 .reader__para--moral .reader__p{font-style:italic;text-align:center;color:var(--fg-1)}
+/* A recipe: its ingredients are a block of lines, a list, and a blank
+   line comes before the method (release 281). */
+.reader__para--ingredients{margin-bottom:1.9em}
+.reader__para--ingredients .reader__line{padding-left:1.5em;text-indent:-1.5em}
 /* Text layout (Settings > Text and cursor > Text layout; look.js), as on
    the practice page: both edges of a prose line straight, and the first
    line of a paragraph in from its start edge. Verse (a poem, a song, a
