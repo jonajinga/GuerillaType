@@ -223,6 +223,10 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    lengths, no headings or footnote marks, no duplicates), and runs the
    mode in each build: it runs, credits and links its work, Next brings
    another, nothing shifts, and the menu's row is there (release 82);
+   dialogue-finder (node) holds the finder of every exchange to its
+   hand-marked sample (a precision of 99% for each rule), every stored
+   location to real paragraphs, the fair pick, and the ids of release
+   82 (release 266);
    add-friend holds that a build without accounts has no page with Add
    friend and no word of a friend request, and with accounts drives the
    button against a stand-in service on a profile, a leaderboard row's

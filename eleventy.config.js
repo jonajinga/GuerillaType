@@ -517,10 +517,11 @@ export default function (eleventyConfig) {
   // faster on this ~290-book directory. Wrapped in a single
   // eleventy.before hook so it runs before pagination starts.
   eleventyConfig.on("eleventy.before", () => {
-    /* Dialogue mode's passages (release 82, scripts/lib/dialogue.mjs):
-       gathered from the stories and the books of fiction as their parts
-       are written below, which reads each file once, and written to
-       /data/dialogue/ at the end. */
+    /* Dialogue mode's exchanges (release 82; every one since release
+       266, scripts/lib/dialogue.mjs): found in the stories and the books
+       of fiction as their parts are written below, which reads each file
+       once, and their locations written to /data/dialogue/ at the end.
+       About a minute of the build. */
     const dialogue = dialogueCollector({ meta: bookMetaData });
     try {
       const src = path.resolve("src/data");
@@ -675,9 +676,9 @@ export default function (eleventyConfig) {
       console.warn("[book-parts] failed:", e.message);
     }
     try {
-      const { passages, works } = dialogue.result();
-      writeDialogue(path.resolve("_site/data/dialogue"), passages);
-      console.log(`[dialogue] ${passages.length} passages from ${works.story} stories and ${works.book} books`);
+      const { works, counts } = dialogue.result();
+      writeDialogue(path.resolve("_site/data/dialogue"), works);
+      console.log(`[dialogue] ${counts.exchanges} exchanges (${counts.passages} passages: ${counts.short} short, ${counts.medium} medium, ${counts.long} long; ${counts.inParts} exchanges in parts) from ${counts.stories} stories and ${counts.books} books`);
     } catch (e) {
       console.warn("[dialogue] failed:", e.message);
     }

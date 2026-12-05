@@ -135,13 +135,72 @@
       }
     }
     else if (m === "dialogue" || (!m && !deep && saved.m === "dialogue")) {
-      /* One dialogue file (engine/dialogue.js, dialogueShardOf, a hand
-         copy): the passage's own, or one at random, which
-         typing-shell.njk then picks from (window.__ttDialogueShard). */
-      var DS = 64, did = q.get("did"), dn;
-      if (did) { var gh = 2166136261; for (var gi = 0; gi < did.length; gi++) { gh ^= did.charCodeAt(gi); gh = Math.imul(gh, 16777619); } dn = (gh >>> 0) % DS; }
-      else dn = window.__ttDialogueShard = Math.floor(Math.random() * DS);
-      f.push("/data/dialogue/" + dn + ".json");
+      /* A passage of dialogue (release 266; engine/dialogue.js, hand
+         copies of dialogueShardOf, dialogueTokens, findInWork, pickShard
+         and pickInShard): by its id (?did=), from its work's file; or by
+         the fair pick, a file weighed by its works with the length
+         chosen (index.json), one of those works evenly, and one of its
+         passages of that length evenly. Then the work's outline and the
+         part that holds the passage, which typing-shell.njk draws
+         (window.__ttDialogue). */
+      var DS = 64, did = q.get("did") || "", dsel = (q.has("mode") ? q.get("dialogue") : saved.dl) || "medium", dpick = null;
+      if (!/^(short|medium|long|any)$/.test(dsel)) dsel = "medium";
+      var dshard = function (s) { var h = 2166136261; for (var k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 16777619); } return (h >>> 0) % DS; };
+      var dtoks = function (w) {
+        var out = [], ex = -1, xs = String((w && w.x) || "").split(" ");
+        for (var k = 0; k < xs.length; k++) {
+          var mm = /^(\d+)\.(\d+)\.(\d+)([sml])(?::(\d+))?(\+?)$/.exec(xs[k]);
+          if (!mm) continue;
+          if (!mm[6] || ex < 0) ex++;
+          out.push({ c: +mm[1], p: +mm[2], n: +mm[3], b: { s: "short", m: "medium", l: "long" }[mm[4]], k: mm[5] == null ? null : +mm[5], ex: ex });
+        }
+        return out;
+      };
+      var dfits = function (t) { return dsel === "any" || t.b === dsel; };
+      var dm = /^([a-z0-9-]+)\.(\d+)\.(\d+)(?::(\d+))?$/.exec(did);
+      if (did && dm) dpick = get("/data/dialogue/" + dshard(dm[1]) + ".json").then(function (sh) {
+        var w = null, ws = (sh && sh.works) || [], k;
+        for (k = 0; k < ws.length; k++) if (ws[k] && ws[k].s === dm[1]) w = ws[k];
+        if (!w) return null;
+        var ts = dtoks(w), ch = +dm[2], p = +dm[3], hit = null, hold = null, near = null;
+        var far = function (t) { return Math.abs(t.c - ch) * 1e6 + Math.abs(t.p - p); };
+        for (k = 0; k < ts.length; k++) {
+          var t = ts[k];
+          if (!near || far(t) < far(near)) near = t;
+          if (t.c !== ch) continue;
+          if (t.p === p && (t.k || 0) === (+dm[4] || 0) && !hit) hit = t;
+          else if (t.p <= p && p < t.p + t.n && !hold) hold = t;
+        }
+        var tok = hit || hold || near;
+        return tok ? { w: w, t: tok } : null;
+      });
+      else if (!did) dpick = get("/data/dialogue/index.json").then(function (ix) {
+        var col = { short: 0, medium: 1, long: 2 }[dsel], tot = 0, k, n = -1;
+        if (col == null) col = 3;
+        for (k = 0; k < ix.w.length; k++) tot += ix.w[k][col];
+        if (!tot) return null;
+        var at = Math.floor(Math.random() * tot);
+        for (k = 0; k < ix.w.length && n < 0; k++) { at -= ix.w[k][col]; if (at < 0) n = k; }
+        return get("/data/dialogue/" + (n < 0 ? ix.w.length - 1 : n) + ".json");
+      }).then(function (sh) {
+        var ws = [], all = (sh && sh.works) || [];
+        for (var k = 0; k < all.length; k++) if (dtoks(all[k]).some(dfits)) ws.push(all[k]);
+        if (!ws.length) return null;
+        var w = ws[Math.floor(Math.random() * ws.length)], ts = dtoks(w).filter(dfits);
+        return { w: w, t: ts[Math.floor(Math.random() * ts.length)] };
+      });
+      if (dpick) window.__ttDialogue = dpick.then(function (pk) {
+        if (!pk) return null;
+        var base = "/data/books/" + encodeURIComponent(pk.w.s) + "/";
+        return get(base + "index.json").then(function (o) {
+          var info = o.chapters[pk.t.c];
+          if (!info) return null;
+          /* A work in one small part carries it in its outline (book-parts.mjs). */
+          return (info.part === 0 && o.text && o.text.chapters ? Promise.resolve(o.text) : get(base + info.part + ".json")).then(function (pt) {
+            return { w: pk.w, t: pk.t, o: o, part: pt, sel: did ? "id" : dsel };
+          });
+        });
+      }).catch(function () { return null; });
     }
     else if (m === "dictionary" || (!m && !deep && saved.m === "dictionary")) {
       /* One dictionary file (release 90; engine/dictionary.js,

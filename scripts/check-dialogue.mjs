@@ -1,29 +1,35 @@
 #!/usr/bin/env node
-/* Dialogue mode (release 82; plans/boards.md, "Release 82, Dialogue
-   mode"): passages of spoken lines from the library's books and short
-   stories, a passage to a test.
+/* Dialogue mode (release 82; every exchange since release 266,
+   plans/dialogue.md, DL1): passages of spoken lines from the library's
+   books and short stories, a passage to a test. The build stores where
+   each exchange lies (scripts/lib/dialogue.mjs); the words come from the
+   chapter files the reader serves. scripts/check-dialogue-finder.mjs
+   holds the finder to its hand-marked sample, the locations to real
+   paragraphs, the fair pick and the old ids.
 
-   The node half reads the passages the build wrote (_site/data/dialogue/,
-   scripts/lib/dialogue.mjs), or works them out from src/data when there
-   is no build, and holds them to the rules:
+   The node half reads the build's locations (_site/data/dialogue/), or
+   works them out from src/data when there is no build, reads every
+   passage's words from its work, and holds them to the rules:
 
      A. They come from the books of fiction on the site and the short
         stories only: never a speech, a play, a book of poems or songs,
         an essay or other nonfiction, nor a book held back.
-     B. Each is the edition's own words: its paragraphs are the ones at
-        its chapter and paragraph in its work, letter for letter, with
-        their curly quotes and dashes; it has its quotation marks, open
-        and closed, and every paragraph in it speaks.
+     B. Each is the edition's own words: every paragraph in it speaks,
+        with its quotation marks (or, where an edition prints speech so,
+        the dash before it), and an exchange ends with a speech closed
+        (a part of a long one may break between the sentences of a
+        speech).
      C. Each carries its work's title, author and slug, its chapter, and
         the reader's page that holds it.
      D. The lengths: every passage between the shortest and the longest
         (engine/dialogue.js), each of short, medium and long well
-        filled, and no work over its share (PER_WORK).
-     E. No chapter heading, footnote mark or markup in any passage, no
-        character a keyboard does not type, and no word too long for a
-        320 px phone's line.
-     F. No passage twice: no id twice, no words twice, and each in the
-        file its id names, the files of a size a phone fetches quickly.
+        filled; a long exchange kept whole, in parts.
+     E. Untidy text is kept (the owner, December 1, 2026), but every
+        character has a plain key, there is no line of verse, and no word
+        is too long for a 320 px phone's line.
+     F. No passage twice: no id twice, no paragraph in two passages, no
+        exchange's words twice, and the files of a size a phone fetches
+        quickly.
 
    The browser half, with BASE_URL, on a computer and a phone:
 
@@ -33,7 +39,8 @@
      H. Typed to its end, the results card credits the work, with a link
         to the place in the reader, which opens at the passage; the run
         sets a dialogue best for its length.
-     I. Next passage brings another, of the same length.
+     I. Next passage brings another, of the same length; a part of a
+        long exchange offers its next part instead.
      J. The menu's Practice holds Dialogue, which opens the mode; the
         phone sheet lists it.
 
@@ -43,11 +50,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { DIALOGUE_SHARDS, DIALOGUE_LENGTHS, DIALOGUE_MIN, DIALOGUE_MAX, dialogueShardOf, dialogueBucket, dialogueChars, dialogueHref } from "../src/assets/js/engine/dialogue.js";
-import { buildDialogue, FICTION_GENRES, PER_WORK, WORD_MAX, cleanParagraph } from "./lib/dialogue.mjs";
+import { DIALOGUE_SHARDS, DIALOGUE_LENGTHS, DIALOGUE_MIN, DIALOGUE_MAX, dialogueShardOf, dialogueBucket, dialogueChars, dialogueHref, dialogueTokens, dialogueIdOf, dialoguePieces } from "../src/assets/js/engine/dialogue.js";
+import { buildDialogue, dialogueFiles, FICTION_GENRES, WORD_MAX, cleanParagraph, workStyle, quoteShape } from "./lib/dialogue.mjs";
 import { bookFacts } from "./lib/book-facts.mjs";
 import { pageStarts, pageOf } from "../src/assets/js/engine/book-structure.js";
-import { typedOk } from "../src/assets/js/util/typeset.js";
 import { keyFor } from "../src/assets/js/engine/plain-keys.js";
 /* What a person types for a passage: the plain key for each character
    (engine/plain-keys.js): " for a curly quote, - for a dash. */
@@ -59,143 +65,122 @@ const imp = async (p) => (await import(pathToFileURL(path.resolve(p)).href)).def
 const drafts = await imp("src/_data/bookDrafts.js");
 const meta = await imp("src/_data/bookMeta.js");
 
-/* ── The passages ── */
+/* ── The locations ── */
 const OUT = path.resolve("_site/data/dialogue");
-let passages = [];
-let files = null;
-if (fs.existsSync(OUT)) {
-  files = fs.readdirSync(OUT).filter((f) => f.endsWith(".json")).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
-  for (const f of files) {
-    const list = JSON.parse(fs.readFileSync(path.join(OUT, f), "utf8"));
-    for (const x of list) passages.push({ ...x, _file: parseInt(f, 10) });
-  }
-  console.log(`The build's passages: ${passages.length} in ${files.length} files`);
+let shards, built = false;
+if (fs.existsSync(path.join(OUT, "index.json"))) {
+  built = true;
+  shards = Array.from({ length: DIALOGUE_SHARDS }, (_, n) => JSON.parse(fs.readFileSync(path.join(OUT, `${n}.json`), "utf8")));
+  console.log("The build's locations (_site/data/dialogue)");
 } else {
-  console.log("No build (_site/data/dialogue): working the passages out from src/data");
-  passages = buildDialogue({ drafts, meta }).passages.map((x) => ({ ...x, _file: dialogueShardOf(x.id) }));
+  console.log("No build (_site/data/dialogue): working the locations out from src/data");
+  shards = dialogueFiles(buildDialogue({ drafts, meta }).works).shards;
 }
+const works = shards.flatMap((s, n) => (s.works || []).map((w) => ({ ...w, _file: n })));
 
-const readWork = (() => {
-  const cache = new Map();
-  return (kind, slug) => {
-    const k = `${kind}:${slug}`;
-    if (!cache.has(k)) {
-      const f = path.resolve("src/data", kind === "story" ? "stories" : "books", `${slug}.json`);
-      let w = null;
-      try { w = JSON.parse(fs.readFileSync(f, "utf8")); } catch {}
-      cache.set(k, w);
+const readWork = (kind, slug) => {
+  const f = path.resolve("src/data", kind === "story" ? "stories" : "books", `${slug}.json`);
+  try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return null; }
+};
+
+const bad = { kind: [], notSame: [], noMarks: [], silent: [], noSource: [], badPage: [], length: [], heading: [], marks: [], typed: [], unclean: [], long: [], overlap: [], dupId: [], dupWords: [] };
+const by = Object.fromEntries(DIALOGUE_LENGTHS.map((b) => [b, 0]));
+let passages = 0, curly = 0, parted = 0;
+const storySlugs = new Set();
+const ids = new Set(), words = new Set();
+const hrefs = [];
+const elsewhere = ["speeches", "plays", "songs"].map((d) => path.resolve("src/data", d));
+for (const w of works) {
+  const kind = w.k;
+  const book = readWork(kind, w.s);
+  if (!book || (kind !== "book" && kind !== "story")) { bad.kind.push(`${w.s}: no ${kind}`); continue; }
+  if (kind === "book") {
+    if (Object.hasOwn(drafts, w.s)) bad.kind.push(`${w.s}: a book held back`);
+    const g = bookFacts(book, meta[w.s]).genre;
+    if (!FICTION_GENRES.has(g)) bad.kind.push(`${w.s}: a book of ${g}`);
+  } else storySlugs.add(w.s);
+  if (elsewhere.some((d) => fs.existsSync(path.join(d, `${w.s}.json`)))) bad.kind.push(`${w.s}: a speech, play or song has this slug`);
+  if (!(typeof w.t === "string" && w.t && typeof w.a === "string" && w.a && /^[a-z0-9-]+$/.test(w.s)) || book.title !== w.t || book.author !== w.a) bad.noSource.push(w.s);
+  const wstyle = workStyle(book), dash = wstyle === "dash";
+  const starts = new Map();
+  const used = new Set();
+  for (const t of dialogueTokens(w)) {
+    passages++;
+    const id = dialogueIdOf(w.s, t);
+    if (ids.has(id)) bad.dupId.push(id);
+    ids.add(id);
+    const c = book.chapters[t.c];
+    const paras = c ? c.paragraphs.map((p) => String(p.text || "")) : [];
+    let text = paras.slice(t.p, t.p + t.n);
+    if (!c || text.length !== t.n) { bad.notSame.push(id); continue; }
+    /* A piece of a paragraph too long for one test (dialoguePieces). */
+    if (t.k != null) text = [dialoguePieces(text[0])[t.k] || ""];
+    if (!starts.has(t.c)) starts.set(t.c, pageStarts(paras));
+    const page = pageOf(starts.get(t.c), t.p);
+    if (!Number.isInteger(page) || page < 0) bad.badPage.push(id);
+    if (hrefs.length < 50) hrefs.push(dialogueHref({ kind, slug: w.s, ch: t.c, page }));
+    for (let k = t.p; k < t.p + t.n; k++) { const key = `${t.c}:${k}${t.k != null ? `:${t.k}` : ""}`; if (used.has(key)) bad.overlap.push(id); used.add(key); }
+    if (t.part > 1) parted++;
+    if (t.part === 1) {
+      const key = text.join(" ").toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 400);
+      if (words.has(key)) bad.dupWords.push(id);
+      words.add(key);
     }
-    return cache.get(k);
-  };
-})();
+    const all = text.join(" ");
+    if (/’/.test(all)) curly++;
+    const style = wstyle;
+    const whole = paras.slice(t.p, t.p + t.n);
+    /* An exchange ends with a speech closed, or, where the chapter or a
+       paragraph that cannot be typed cuts it off, with a full sentence. */
+    const last = whole[whole.length - 1];
+    const endsOpen = t.part === t.parts && t.k == null && quoteShape(last, style).runsOn && !/[.!?][”’]?$/.test(last);
+    if (t.k == null && (dash ? !text.every((x) => /^[―—–]/.test(x)) : (t.part === 1 && !/[“‘]/.test(text[0])) || endsOpen)) bad.noMarks.push(id);
+    /* A paragraph of a long speech may be printed without marks; the
+       speech it carries on is in the passage or the part before. */
+    if (!dash && t.k == null && t.part === 1 && !/[“”‘’]/.test(text[text.length - 1]) && !quoteShape(text[text.length - 1], style, true).runsOn) bad.silent.push(id);
+    const n = dialogueChars(text);
+    if ((t.parts === 1 && n < DIALOGUE_MIN) || (n > DIALOGUE_MAX && !(t.k != null && dialoguePieces(text[0]).length === 1)) || dialogueBucket(text) !== t.b) bad.length.push(`${id} ${n}`);
+    by[t.b]++;
+    if (whole.some((x) => /\n/.test(x))) bad.typed.push(id);
+    if (whole.some((x) => !cleanParagraph(x))) bad.unclean.push(id);
+    if (text.some((x) => x.split(" ").some((y) => [...y].length > WORD_MAX))) bad.long.push(id);
+  }
+}
 
 console.log("\nA. Only books of fiction and short stories");
-{
-  const bad = [];
-  const elsewhere = ["speeches", "plays", "songs"].map((d) => path.resolve("src/data", d));
-  for (const x of passages) {
-    if (x.kind !== "book" && x.kind !== "story") { bad.push(`${x.id}: kind ${x.kind}`); continue; }
-    const w = readWork(x.kind, x.slug);
-    if (!w) { bad.push(`${x.id}: no ${x.kind} ${x.slug}`); continue; }
-    if (x.kind === "book") {
-      if (Object.hasOwn(drafts, x.slug)) bad.push(`${x.id}: a book held back`);
-      const g = bookFacts(w, meta[x.slug]).genre;
-      if (!FICTION_GENRES.has(g)) bad.push(`${x.id}: a book of ${g}`);
-    }
-    if (elsewhere.some((d) => fs.existsSync(path.join(d, `${x.slug}.json`)))) bad.push(`${x.id}: a speech, play or song has this slug`);
-  }
-  chk(passages.length > 1000 && bad.length === 0, "every passage is from a book of fiction on the site or a short story", bad.length ? bad.slice(0, 4).join("; ") : `${passages.length} passages`);
-  const works = new Set(passages.map((x) => `${x.kind}:${x.slug}`));
-  const stories = new Set(passages.filter((x) => x.kind === "story").map((x) => x.slug));
-  chk(works.size > 500 && stories.size > 100, "spread across the library", `${works.size} works, ${stories.size} of them stories`);
-}
+chk(passages > 100000 && bad.kind.length === 0, "every passage is from a book of fiction on the site or a short story", bad.kind.length ? bad.kind.slice(0, 4).join("; ") : `${passages} passages`);
+chk(works.length > 1000 && storySlugs.size > 300, "spread across the library", `${works.length} works, ${storySlugs.size} of them stories`);
 
 console.log("\nB and C. The edition's own words, with their source");
-{
-  const notSame = [], noMarks = [], silent = [], noSource = [], badPage = [];
-  for (const x of passages) {
-    if (!(typeof x.title === "string" && x.title && typeof x.author === "string" && x.author && typeof x.slug === "string" && /^[a-z0-9-]+$/.test(x.slug)
-      && Number.isInteger(x.ch) && x.ch >= 0 && Number.isInteger(x.p) && x.p >= 0 && Number.isInteger(x.page) && x.page >= 0 && typeof x.chapter === "string")) { noSource.push(x.id); continue; }
-    const w = readWork(x.kind, x.slug);
-    const c = w && w.chapters && w.chapters[x.ch];
-    const paras = c ? c.paragraphs.map((p) => String(p.text || "")) : [];
-    if (!Array.isArray(x.text) || !x.text.length || x.text.some((t, i) => paras[x.p + i] !== t)) { notSame.push(x.id); continue; }
-    if (w.title !== x.title || w.author !== x.author || String(c.title || "") !== x.chapter) noSource.push(`${x.id} (names)`);
-    if (pageOf(pageStarts(paras), x.p) !== x.page) badPage.push(x.id);
-    const all = x.text.join(" ");
-    const opens = (all.match(/“/g) || []).length, closes = (all.match(/”/g) || []).length;
-    if (!opens || !closes || !/”[^“]*$/.test(all)) noMarks.push(x.id);
-    if (x.text.some((t) => !/[“”]/.test(t))) silent.push(x.id);
-  }
-  chk(notSame.length === 0, "B. every passage is its work's paragraphs, letter for letter, at its chapter and paragraph", notSame.slice(0, 4).join(", "));
-  chk(noMarks.length === 0, "B. every passage has its quotation marks, and ends with a speech closed", noMarks.slice(0, 4).join(", "));
-  chk(silent.length === 0, "B. every paragraph of a passage holds speech", silent.slice(0, 4).join(", "));
-  const curly = passages.filter((x) => x.text.join(" ").includes("’")).length;
-  chk(curly > passages.length / 4, "B. the edition's curly apostrophes and quotes are kept", `${curly} passages with ’`);
-  chk(noSource.length === 0, "C. every passage names its work's title, author and slug, and its chapter", noSource.slice(0, 4).join(", "));
-  chk(badPage.length === 0, "C. and the reader's page that holds it", badPage.slice(0, 4).join(", "));
-  const hrefs = passages.slice(0, 50).map(dialogueHref);
-  chk(hrefs.every((h) => /^\/(library|stories)\/[a-z0-9-]+\/#ch=\d+&page=\d+$/.test(h)), "C. the link to the place is its work's page at that chapter and page", hrefs[0]);
-}
+chk(bad.notSame.length === 0, "B. every passage's paragraphs are in its work, at its chapter and paragraph", bad.notSame.slice(0, 4).join(", "));
+chk(bad.noMarks.length === 0, "B. every conversation opens on a quotation mark (or a dash) and ends with a speech closed, or with a full sentence where the chapter or an untypable paragraph cuts it off", bad.noMarks.slice(0, 4).join(", "));
+chk(bad.silent.length === 0, "B. every passage ends on speech (a paragraph of a long speech may be printed without marks)", bad.silent.slice(0, 4).join(", "));
+chk(curly > passages / 4, "B. the edition's curly apostrophes and quotes are kept", `${curly} passages with ’`);
+chk(bad.noSource.length === 0, "C. every work names its title, author and slug, as its book does", bad.noSource.slice(0, 4).join(", "));
+chk(bad.badPage.length === 0, "C. and the reader's page that holds each passage", bad.badPage.slice(0, 4).join(", "));
+chk(hrefs.every((h) => /^\/(library|stories)\/[a-z0-9-]+\/#ch=\d+&page=\d+$/.test(h)), "C. the link to the place is its work's page at that chapter and page", hrefs[0]);
 
 console.log("\nD. The lengths");
-{
-  const by = Object.fromEntries(DIALOGUE_LENGTHS.map((b) => [b, 0]));
-  const out = [];
-  for (const x of passages) {
-    const n = dialogueChars(x.text);
-    if (n < DIALOGUE_MIN || n > DIALOGUE_MAX) out.push(`${x.id} ${n}`);
-    by[dialogueBucket(x.text)]++;
-  }
-  chk(out.length === 0, `every passage is ${DIALOGUE_MIN} to ${DIALOGUE_MAX} characters`, out.slice(0, 4).join(", "));
-  chk(DIALOGUE_LENGTHS.every((b) => by[b] >= 500), "short, medium and long each have hundreds of passages", JSON.stringify(by));
-  const perWork = new Map();
-  for (const x of passages) {
-    const k = `${x.kind}:${x.slug}:${dialogueBucket(x.text)}`;
-    perWork.set(k, (perWork.get(k) || 0) + 1);
-  }
-  const over = [...perWork].filter(([k, n]) => n > PER_WORK[k.split(":")[2]]);
-  chk(over.length === 0, "no work gives more than its share of a length", over.slice(0, 3).map(([k, n]) => `${k} ${n}`).join(", "));
-}
+chk(bad.length.length === 0, `every passage is ${DIALOGUE_MIN} to ${DIALOGUE_MAX} characters, of the length stored (a piece of a long paragraph is cut only at sentence ends)`, bad.length.slice(0, 4).join(", "));
+chk(DIALOGUE_LENGTHS.every((b) => by[b] >= 10000), "short, medium and long each have thousands of passages", JSON.stringify(by));
+chk(parted > 1000, "a long exchange is kept whole, offered in parts", `${parted} later parts`);
 
 console.log("\nE. Clean");
-{
-  const heading = passages.filter((x) => x.text.some((t) => /^\s*[“‘]?\s*(chapter|book|part|volume|section|canto)\s+[\divxlc]+\b/i.test(t)));
-  const marks = passages.filter((x) => x.text.some((t) => /[[\]{}<>|_*#\\†‡§¹²³"]|\p{L}\d/u.test(t)));
-  const typed = passages.filter((x) => x.text.some((t) => !typedOk(t) || /\n/.test(t)));
-  const unclean = passages.filter((x) => x.text.some((t) => !cleanParagraph(t)));
-  const long = passages.filter((x) => x.text.some((t) => t.split(" ").some((w) => [...w].length > WORD_MAX)));
-  chk(long.length === 0, `no word over ${WORD_MAX} characters, so every line fits a 320 px phone`, long.slice(0, 3).map((x) => x.id).join(", "));
-  chk(heading.length === 0, "no chapter heading", heading.slice(0, 3).map((x) => x.id).join(", "));
-  chk(marks.length === 0, "no footnote mark, markup or straight double quote", marks.slice(0, 3).map((x) => x.id).join(", "));
-  chk(typed.length === 0, "every character is typed with a key (util/typeset.js, typedOk), and no line of verse", typed.slice(0, 3).map((x) => x.id).join(", "));
-  chk(unclean.length === 0, "every paragraph passes the extraction's own rule", unclean.slice(0, 3).map((x) => x.id).join(", "));
-}
+chk(bad.long.length === 0, `no word over ${WORD_MAX} characters, so every line fits a 320 px phone`, bad.long.slice(0, 3).join(", "));
+chk(bad.typed.length === 0, "no line of verse", bad.typed.slice(0, 3).join(", "));
+chk(bad.unclean.length === 0, "every character has a plain key (engine/plain-keys.js), and every paragraph passes the finder's own tests", bad.unclean.slice(0, 3).join(", "));
 
 console.log("\nF. No duplicates, and the files");
-{
-  const ids = passages.map((x) => x.id);
-  chk(new Set(ids).size === ids.length, "no id twice", ids.length - new Set(ids).size);
-  const key = (x) => x.text.join(" ").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-  const keys = passages.map(key);
-  chk(new Set(keys).size === keys.length, "no passage's words twice", keys.length - new Set(keys).size);
-  const firsts = new Map();
-  let overlap = 0;
-  for (const x of passages) {
-    for (let i = 0; i < x.text.length; i++) {
-      const k = `${x.kind}:${x.slug}:${x.ch}:${x.p + i}`;
-      if (firsts.has(k)) overlap++;
-      firsts.set(k, x.id);
-    }
-  }
-  chk(overlap === 0, "no two passages share a paragraph", overlap);
-  chk(passages.every((x) => x._file === dialogueShardOf(x.id)), "each passage is in the file its id names (engine/dialogue.js)");
-  if (files) {
-    chk(files.length === DIALOGUE_SHARDS && files.every((f, i) => f === `${i}.json`), `${DIALOGUE_SHARDS} files, 0.json to ${DIALOGUE_SHARDS - 1}.json, and nothing else`, files.length);
-    const sizes = files.map((f) => fs.statSync(path.join(OUT, f)).size);
-    const total = sizes.reduce((a, b) => a + b, 0);
-    chk(Math.max(...sizes) < 160 * 1024, "no file over 160 KB, so a test fetches one small file", `largest ${Math.round(Math.max(...sizes) / 1024)} KB, ${(total / 1e6).toFixed(2)} MB in all`);
-  }
+chk(bad.dupId.length === 0, "no id twice", bad.dupId.slice(0, 3).join(", "));
+chk(bad.overlap.length === 0, "no two passages share a paragraph", bad.overlap.slice(0, 3).join(", "));
+chk(bad.dupWords.length === 0, "no exchange's words twice", bad.dupWords.slice(0, 3).join(", "));
+chk(works.every((w) => w._file === dialogueShardOf(w.s)), "each work is in the file its slug names (engine/dialogue.js)");
+if (built) {
+  const files = fs.readdirSync(OUT).filter((f) => f.endsWith(".json"));
+  chk(files.length === DIALOGUE_SHARDS + 1 && files.includes("index.json"), `${DIALOGUE_SHARDS} files and index.json, and nothing else`, files.length);
+  const sizes = files.map((f) => fs.statSync(path.join(OUT, f)).size);
+  const total = sizes.reduce((a, b) => a + b, 0);
+  chk(Math.max(...sizes) < 160 * 1024, "no file over 160 KB, so a test fetches one small file", `largest ${Math.round(Math.max(...sizes) / 1024)} KB, ${(total / 1e6).toFixed(2)} MB in all`);
 }
 
 if (process.env.BASE_URL) await browserHalf(process.env.BASE_URL.replace(/\/$/, ""));
@@ -267,7 +252,7 @@ async function browserHalf(B) {
     const h = await p.evaluate(async () => {
       const row = document.querySelector("#results-source-row .results__row-body");
       const a = row && row.querySelector("a[data-dialogue-link]");
-      const next = [...document.querySelectorAll("#tt-results button, #tt-results a")].find((b) => /^\s*Next passage/.test(b.textContent));
+      const next = [...document.querySelectorAll("#tt-results button, #tt-results a")].find((b) => /^\s*Next (passage|part)/.test(b.textContent));
       const me = (await import("/assets/js/profiles.js")).getActive() || {};
       return {
         source: row ? row.textContent.replace(/\s+/g, " ").trim() : "",
@@ -276,25 +261,25 @@ async function browserHalf(B) {
         best: Object.keys(me.testBests || {}).filter((k) => k.startsWith("dialogue:")),
       };
     });
-    chk(/^From .+\. Read it in the (book|story)$/.test(h.source), `H. ${vpName}: the card's Source row credits the work`, h.source);
+    chk(/^From .+\.( Part \d+ of \d+\.)? Read it in the (book|story)$/.test(h.source), `H. ${vpName}: the card's Source row credits the work`, h.source);
     chk(/^\/(library|stories)\/[a-z0-9-]+\/#ch=\d+&page=\d+$/.test(h.href), `H. ${vpName}: and links to its place in the reader`, h.href);
     chk(h.best.length === 1 && /^dialogue:medium\|-\|-\|/.test(h.best[0]), `H. ${vpName}: the run sets a best for a medium dialogue`, JSON.stringify(h.best));
     if (vpName === "computer" && h.href) {
       const r = await ctx.newPage();
       await r.goto(B + h.href, { waitUntil: "load" });
-      /* The passage's first paragraph, from the data (the engine holds the
-         text as one string). */
-      const typed = passages.find((x) => x.text.join(" ") === text);
-      const first = typed ? typed.text[0] : text.slice(0, 20);
+      /* The passage's opening words, which begin its first paragraph. */
+      const first = text.slice(0, 40);
       const shown = await r.waitForFunction((f) => document.body.innerText.includes(f), first, { timeout: 15000 }).then(() => true).catch(() => false);
-      chk(!!typed && shown, "H. the reader opens at the passage", first);
+      chk(shown, "H. the reader opens at the passage", first);
       await r.close();
     }
 
     // I. Next passage.
-    chk(/^Next passage/.test(h.next), `I. ${vpName}: the card's next action is Next passage`, h.next);
+    /* A part of a long exchange offers its next part instead (release 266). */
+    const isPart = /^Next part/.test(h.next);
+    chk(/^Next (passage|part)/.test(h.next), `I. ${vpName}: the card's next action is Next passage, or Next part in a long exchange`, h.next);
     await p.evaluate(() => {
-      const b = [...document.querySelectorAll("#tt-results button, #tt-results a")].find((x) => /Next passage/.test(x.textContent));
+      const b = [...document.querySelectorAll("#tt-results button, #tt-results a")].find((x) => /Next (passage|part)/.test(x.textContent));
       if (b) b.click();
     });
     await p.waitForFunction((t) => {
@@ -303,7 +288,7 @@ async function browserHalf(B) {
       return s && s !== t && document.querySelector("#tt-text .tt-char");
     }, text, { timeout: 15000 }).catch(() => {});
     const again = await targetOf(p);
-    chk(again !== text && /[“”]/.test(again) && dialogueBucket([again]) === "medium" && await p.evaluate(() => window.__tt.mode) === "dialogue", `I. ${vpName}: Next passage brings another medium passage`, again.slice(0, 60));
+    chk(again !== text && /[“”]/.test(again) && (isPart || dialogueBucket([again]) === "medium") && await p.evaluate(() => window.__tt.mode) === "dialogue", `I. ${vpName}: ${isPart ? "Next part brings the exchange's next part" : "Next passage brings another medium passage"}`, again.slice(0, 60));
 
     // J. The phone sheet and the menu.
     if (vpName === "phone") {
