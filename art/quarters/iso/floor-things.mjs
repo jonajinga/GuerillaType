@@ -246,7 +246,7 @@ function stove(o = {}) {
   p.push(box(0.1, 0.04, 0.2, 0.7, 0.04, 0.46, "iron")); // the back panel
   p.push(box(0.36, 0, 0.42, 0.18, 0.04, 0.18, "steel")); // the flue collar's flange
   p.push(leafOf([{ pts: Array.from({ length: 8 }, (_, i) => [0.45 + Math.cos(i * Math.PI / 4 + 0.4) * 0.055, 0, 0.51 + Math.sin(i * Math.PI / 4 + 0.4) * 0.055]), n: [0, -1, 0], mat: flat(V("hole")) }]));
-  for (const x of [0.15, 0.73]) p.push(box(x, 0.005, 0.57, 0.04, 0.035, 0.04, "steel"), box(x, 0.005, 0.27, 0.04, 0.035, 0.04, "steel")); // rivets
+  if (hero) for (const x of [0.15, 0.73]) p.push(box(x, 0.005, 0.57, 0.04, 0.035, 0.04, "steel"), box(x, 0.005, 0.27, 0.04, 0.035, 0.04, "steel")); // rivets: a fine mark, under a pixel at the room scale
   p.push(box(0.04, 0.04, 0.69, 0.82, 0.72, 0.05, "iron")); // the top plate
   p.push(box(0.04, 0.745, 0.69, 0.82, 0.015, 0.05, "brass")); // its brass lip
   p.push(box(0.66, 0.755, 0.38, 0.03, 0.03, 0.16, "brass")); // the handle

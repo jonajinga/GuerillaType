@@ -144,7 +144,53 @@ let matched = 0;
   }
 }
 
+/* ---- 4. the dark page (art/quarters/kit.mjs: the room tones, q-pane, q-rim, q-lamp-pool) ---------- */
+/* A dark room reads floor, then wall, then the lit faces of what stands in it; a dark machine keeps its
+   edge against the page; a window at night is a deep blue, not the room's brightest block; a lamp is warm. */
+let night = 0;
+{
+  const D = (c) => rgba(resolve(c, "dark")).slice(0, 3), L = (c) => lum(D(c)), page = hex(PAGE.dark);
+  const ROOMS_OF = { tent: [["floor", "canvas"]] };
+  for (const st of STEPS) {
+    const sc = buildRoom(st.id, { view: 0, mode: "inside" });
+    const floors = new Set(), walls = new Set(), tops = [];
+    const walk = (l, room) => { for (const n of l || []) { if (n.items) { walk(n.items, room); continue; } for (const p of n.polys || []) { const m = Array.isArray(p.mat) && typeof p.mat[1] === "string" ? p.mat[1].match(/^var\(--q-(wall|floor)-(\w+)\)$/) : null; if (m) (m[1] === "wall" ? walls : floors).add(m[2]); else if (!room && p.n[2] > 0.5 && !p.ao && p.mat) { const c = matTone(p.mat, 0); if (c && !/url|rgba/.test(resolve(c, "dark"))) tops.push(L(c)); } } } };
+    walk(sc.floor, true); walk(sc.back, true); walk(sc.solids.filter((n) => !(n.shadow || n.mount)), true); walk(sc.solids.filter((n) => n.shadow || n.mount), false); // the things in the room give the lit faces
+    if (!floors.size || !walls.size) { fails.push(`${st.id}: the room's surfaces do not use the room tones`); continue; }
+    void ROOMS_OF;
+    tops.sort((a, b) => a - b); const litTop = tops[Math.floor(tops.length / 2)];
+    for (const f of floors) for (const w of walls) {
+      const fl = D(`var(--q-floor-${f}-hi)`), wb = D(`var(--q-wall-${w})`), k = ratio(fl, wb); night++;
+      if (!(lum(fl) < lum(wb)) || k < 1.25) fails.push(`${st.id}: at night the ${f} floor is ${k.toFixed(2)}:1 against the ${w} wall (the floor must sit under it, 1.25:1 or more)`);
+      if (ratio(fl, page) < 1.15) fails.push(`${st.id}: at night the ${f} floor is lost in the page`);
+      if (tops.length && !(litTop > lum(wb))) fails.push(`${st.id}: at night the ${w} wall is as light as the lit faces in the room`);
+    }
+  }
+  // the outline ring holds 3:1 against the dark page; a dark machine's rim reads on its face and on the page
+  if (ratio(D("var(--vb-line)"), page) < 3) fails.push("the dark outline is under 3:1 against the dark page");
+  const rim = rgba(resolve("var(--q-rim)", "dark"));
+  for (const m of ["iron", "steel"]) for (const t of ["-hi", ""]) {
+    const face = D(`var(--vb-${m}${t})`), lit = over(rim, face); night++;
+    if (ratio(lit, face) < 1.5) fails.push(`the rim on ${m}${t} is ${ratio(lit, face).toFixed(2)}:1 against its face (needs 1.5:1)`);
+    if (ratio(lit, page) < 3) fails.push(`the rim on ${m}${t} is under 3:1 against the dark page`);
+  }
+  if (rgba(resolve("var(--q-rim)", "light"))[3] !== 0) fails.push("the rim shows by day");
+  for (const [name, svg] of [["typewriter", deskShow(DESK_THINGS.typewriter, {}, 0, 0).svg], ["stove", floorShow(FLOOR_THINGS["floor-stove"], {}, 0, 0).svg], ["laptop", heroShow(HERO.laptop, { surround: false }, 0, 0).svg], ["terminal", heroShow(HERO.terminal, { surround: false }, 0, 0).svg]]) {
+    night++; if (!svg.includes('filter="url(#qrim)"')) fails.push(`${name}: no rim light`);
+  }
+  // the window at night: blue, darker than the lamplit pane outside, with its glow
+  const pane = D("var(--q-pane)"); night++;
+  if (!(pane[2] > pane[0] + 40)) fails.push("the night window is not blue");
+  if (!(lum(pane) < L("var(--q-win)") / 3)) fails.push("the night window is as bright as a lamplit one");
+  if (ratio(D("var(--q-pane-hi)"), D("var(--q-wall-woodDark)")) < 1.1 && lum(pane) > L("var(--q-wall-woodDark)")) fails.push("the night window is lost in the wall");
+  const lodge = render(buildRoom("lodge", { view: 0, mode: "inside" }), { view: 0, S: 32 }).svg;
+  if (!/<linearGradient id="qgpane-glow">/.test(lodge)) fails.push("lodge: the windows have no glow");
+  const pool = rgba(resolve("var(--q-lamp-pool)", "dark")); night++;
+  if (!(pool[0] > pool[2] + 80 && pool[3] > 0.2)) fails.push("the lamp's pool is not warm at night");
+  if (!heroShow(HERO.desk, { surround: false }, 0, 0).svg.includes("var(--q-lamp-pool)")) fails.push("desk: the lit lamp lays no pool");
+}
+
 void heroShow; void deskShow; void floorShow; void wallShow; void rot;
 
-console.log(fails.length ? "FAIL\n" + [...new Set(fails)].join("\n") : `PASS (${checked} shadows measured, ${weighed} drawings weighed, ${matched} drawings checked for materials)`);
+console.log(fails.length ? "FAIL\n" + [...new Set(fails)].join("\n") : `PASS (${checked} shadows measured, ${weighed} drawings weighed, ${matched} drawings checked for materials, ${night} night values)`);
 process.exit(fails.length ? 1 : 0);

@@ -38,7 +38,7 @@ export const STEPS = [
   { id: "lodge", name: "Lodge", W: 5, D: 4, layers: [[0, 3, "woodDark", { courses: [0.5, 1, 1.5, 2, 2.5] }]], roof: "woodDark", rooms: ["main", "bunk", "study", "workshop"] },
   { id: "hq", name: "Field headquarters", W: 5, D: 4, layers: [[0, 0.8, "stone", {}], [0.8, 3, "plaster", {}]], roof: "iron", rooms: ["main", "bunk", "study", "workshop", "hall"] },
 ];
-const WIN = ["var(--q-win-hi)", "var(--q-win)", "var(--q-win-lo)"];
+const WIN = ["var(--q-win-hi)", "var(--q-win)", "var(--q-win-lo)"], PANE = ["var(--q-pane-hi)", "var(--q-pane)", "var(--q-pane-lo)"];
 /* what shows through a doorway seen from inside: the dark of the room's own door hole */
 const DARK = ["var(--vb-hole)", "var(--vb-hole)", "var(--vb-hole)"];
 const TRIM = "woodDark", OV = 0.3;
@@ -59,8 +59,11 @@ const OPENINGS = [
 
 /* ---- floors ---------------------------------------------------------- */
 const floorMat = (k) => FLOOR_MAT[k];
+/* the room's own surfaces take the room tones (../kit.mjs: the same by day; by night the walls a step up,
+   the floor a step under them); their lines keep the material's own */
+const roomT = (role, m) => [`var(--q-${role}-${m}-hi)`, `var(--q-${role}-${m})`, `var(--q-${role}-${m}-lo)`];
 function roomFloor(rm) {
-  const w = rm.x1 - rm.x0, d = rm.y1 - rm.y0, f = box(rm.x0, rm.y0, -0.2, w, d, 0.2, floorMat(rm.floor));
+  const w = rm.x1 - rm.x0, d = rm.y1 - rm.y0, f = box(rm.x0, rm.y0, -0.2, w, d, 0.2, roomT("floor", floorMat(rm.floor)));
   const ln = [], X = (x) => rm.x0 + x, Y = (y) => rm.y0 + y;
   if (rm.floor === "planks") { // planks along x, 0.5 wide, joints staggered
     for (let k = 1; k < d * 2; k++) ln.push([[X(0), Y(k * 0.5), 0], [X(w), Y(k * 0.5), 0]]);
@@ -73,16 +76,16 @@ function roomFloor(rm) {
     for (let x = s; x < w - 0.05; x += s) ln.push([[X(x), Y(0), 0], [X(x), Y(d), 0]]);
     for (let y = s; y < d - 0.05; y += s) ln.push([[X(0), Y(y), 0], [X(w), Y(y), 0]]);
   }
-  f.polys[0].lines = ln; f.polys[0].lineMat = floorMat(rm.floor);
+  f.polys[0].lines = ln; f.polys[0].lineMat = roomT("floor", floorMat(rm.floor));
   return f;
 }
 /* the tent's floor: planks along x */
 function floorSlab(x0, y0, x1, y1, W, D) {
-  const f = box(x0, y0, -0.2, x1 - x0, y1 - y0, 0.2, "floor");
+  const f = box(x0, y0, -0.2, x1 - x0, y1 - y0, 0.2, roomT("floor", "floor"));
   const ln = [];
   for (let k = 1; k < D * 2; k++) ln.push([[0, k * 0.5, 0], [W, k * 0.5, 0]]);
   for (let k = 0; k < D * 2; k++) for (let jx = ((k * 0.7) % 1.8) + 0.3; jx < W - 0.2; jx += 1.8) ln.push([[jx, k * 0.5, 0], [jx, k * 0.5 + 0.5, 0]]);
-  f.polys[0].lines = ln; f.polys[0].lineMat = "floor";
+  f.polys[0].lines = ln; f.polys[0].lineMat = roomT("floor", "floor");
   return f;
 }
 
@@ -133,8 +136,8 @@ function houseWalls(st, p, view, mode) {
   for (const r of rects) {
     const o = r.oid === "-" ? null : open[open.findIndex((q) => String(q.id) === r.oid)];
     const w = r.x1 - r.x0, d = r.y1 - r.y0;
-    for (const [l0, l1, mat, lo] of st.layers) {
-      const zh = Math.min(l1, r.cap), zl = l0 === 0 ? -0.2 : l0, bo = { ...lo, lineMat: lo.lineMat || mat };
+    for (const [l0, l1, m0, lo] of st.layers) {
+      const mat = roomT("wall", m0), zh = Math.min(l1, r.cap), zl = l0 === 0 ? -0.2 : l0, bo = { ...lo, lineMat: lo.lineMat || m0 };
       if (zh <= l0) continue;
       if (!o) { out.push(box(r.x0, r.y0, zl, w, d, zh - zl, mat, bo)); continue; }
       if (o.z0 > l0 && o.z0 > 0) { const t = Math.min(zh, o.z0); if (t > l0) out.push(box(r.x0, r.y0, zl, w, d, t - zl, mat, bo)); }
@@ -152,7 +155,12 @@ function houseWalls(st, p, view, mode) {
       out.push(ob(a0, a0 + f, z0, z1, mid - 0.06, mid + 0.06, TRIM), ob(a1 - f, a1, z0, z1, mid - 0.06, mid + 0.06, TRIM));
       out.push(ob(a0 + f, a1 - f, z1 - f, z1, mid - 0.06, mid + 0.06, TRIM), ob(a0 + f, a1 - f, z0, z0 + f, -0.07, T + 0.07, "wood")); // the sill, standing out of the wall
       out.push(ob((a0 + a1) / 2 - 0.035, (a0 + a1) / 2 + 0.035, z0 + f, z1 - f, mid - 0.04, mid + 0.04, TRIM));
-      out.push(ob(a0 + f, a1 - f, z0 + f, z1 - f, mid - 0.02, mid + 0.02, WIN));
+      out.push(ob(a0 + f, a1 - f, z0 + f, z1 - f, mid - 0.02, mid + 0.02, mode === "outside" ? WIN : PANE));
+      if (mode !== "outside") { // the sky's glow at the head of the pane, seen from either side
+        const pn = out[out.length - 1], A = (a, u, z) => (ax ? [a, c0 + u, z] : [c0 + u, a, z]);
+        for (const sg of [-1, 1]) { const u = mid + sg * 0.021, n = ax ? [0, sg, 0] : [sg, 0, 0];
+          pn.polys.push({ pts: [A(a0 + f, u, z1 - f), A(a1 - f, u, z1 - f), A(a1 - f, u, z0 + f), A(a0 + f, u, z0 + f)], n, ao: { from: A(a0 + f, u, z1 - f), to: A(a0 + f, u, z0 + f), color: "q-pane-glow" } }); }
+      }
     }
     if (o.kind === "door") {
       const jw = 0.1, { z1 } = o, hh = Math.min(z1, cap);
@@ -246,7 +254,7 @@ function tentShell(rm, view, mode, mat) {
       const nn = [0, H, hs];
       if (!inward) out.push({ pts: off(win(wz0, wz1), nn, 0.02), n: nn, mat, tone: 0 });
       else {
-        out.push({ pts: off(win(wz0, wz1), nn, e), n: panels[1].n.map((v) => -v), mat: WIN, tone: 1 });
+        out.push({ pts: off(win(wz0, wz1), nn, e), n: panels[1].n.map((v) => -v), mat: PANE, tone: 1 });
         out.push({ pts: off(win(wz1, wz1 + 0.18), nn, e * 1.5), n: panels[1].n.map((v) => -v), mat, tone: 2 });
       }
     }
@@ -259,7 +267,7 @@ function tentShell(rm, view, mode, mat) {
   const back = [], solids = [];
   const visI = (n) => { const r = rotVec(-n[0], -n[1], view); return (r[0] + r[1] - n[2]) > 1e-6; }; // is the inside face turned to us
   panels.forEach((p, i) => {
-    if (visI(p.n)) back.push({ id: "tp" + i, polys: [lm({ pts: p.pts, n: p.n.map((v) => -v), mat, lines: p.lines }), ...extra(i, true)], bb: [0, 0, 0, W, D, H], layer: "back", shadow: null });
+    if (visI(p.n)) back.push({ id: "tp" + i, polys: [lm({ pts: p.pts, n: p.n.map((v) => -v), mat: roomT("wall", mat), lineMat: mat, lines: p.lines }), ...extra(i, true)], bb: [0, 0, 0, W, D, H], layer: "back", shadow: null });
   });
   // the panels turned away are cut to a low sill
   if (!visI(panels[0].n)) solids.push(box(0, 0, 0, W, 0.2, SILL, mat));

@@ -710,7 +710,7 @@ export const WINDOW_AREA = { x0: 0, x1: 1.2, z0: 1.0, z1: 2.2, ymin: -0.04, ymax
 /* ---- showing one thing alone ------------------------------------------------------------------- */
 /* The scenery a standalone drawing needs: a piece of wall (a wall thing), or the wall with the window's frame, sill and glass. */
 const WALL_MAT = "wood", WBOARD = { boards: 0.75, lineMat: WALL_MAT };
-const TRIM = "woodDark", WIN_GLASS = ["var(--q-win-hi)", "var(--q-win)", "var(--q-win-lo)"];
+const TRIM = "woodDark", WIN_GLASS = ["var(--q-pane-hi)", "var(--q-pane)", "var(--q-pane-lo)"];
 function scenery(spec) {
   const out = [];
   if (!spec.window) {

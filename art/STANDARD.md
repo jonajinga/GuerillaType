@@ -67,7 +67,7 @@ A drawing has its own versions for 16, 32 and 96 where the ladder says it change
 
 - **Tokens.** Every color comes from a named token in art/tokens (ink, paper, and the material colors: canvas, olive, leather, brass, steel, wood, fur tones). No color is typed into a drawing.
 - **Ink and paper follow the viewer's theme** (CLAUDE.md). The colors that keep their color are only the ones the owner has named: the bandana, the orangutan's hair (#B0521F), the beret's red and gold, the GuerillaCoin's brass, and the rank insignia's brass (#A27A0C).
-- **Dark theme.** A face or character swaps ink and paper, as today, and nothing else; its shapes are drawn so every feature still reads when swapped (the eye built for dark, E1, is a shape that stays an eye, not a colored iris). Objects keep their material colors and are checked on both grounds.
+- **Dark theme.** A face or character swaps ink and paper, as today, and nothing else; its shapes are drawn so every feature still reads when swapped (the eye built for dark, E1, is a shape that stays an eye, not a colored iris). Objects keep their material colors and are checked on both grounds. In the dark quarters a room reads by value: the floor sits under the walls, the walls under the lit faces of what stands in them; a dark machine (iron, steel) catches a thin rim of light on its upper-left edges; a window seen from inside is a deep night blue with a soft glow at its head; a lamp lays a warm pool. iso/kit-check.mjs measures each.
 - **Contrast.** Each drawing's outer edge at least 3:1 against both grounds; features that carry meaning (an eye, a rank's chevrons) at least 3:1 against their own surroundings.
 
 ## 7. Motion

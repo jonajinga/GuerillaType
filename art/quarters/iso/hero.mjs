@@ -142,7 +142,7 @@ const DESK_W = 2.4, DESK_D = 1.2, TOP = 1.0, TZ = TOP + 0.006;
 export function deskLamp(o = {}) {
   const lit = o.lit !== false, hero = !!o.hero, z = o.z ?? TZ;
   const p = [];
-  if (lit) p.push(leafOf([sheetTop([[0.24, 0.3], [0.54, 0.3], [0.56, 0.56], [0.2, 0.56]], TOP + 0.003, tri("straw"))], { id: "pool" }));
+  if (lit) p.push(leafOf([sheetTop([[0.24, 0.3], [0.54, 0.3], [0.56, 0.56], [0.2, 0.56]], TOP + 0.003, flat("var(--q-lamp-pool)"), { glow: true })], { id: "pool" }));
   p.push(cyl(0.2, 0.2, z, 0.1, 0.04, "brass"));
   p.push(box(0.185, 0.185, z + 0.04, 0.03, 0.03, 0.36, "brass"));
   p.push(box(0.16, 0.12, z + 0.4, 0.34, 0.26, 0.1, "pine"));

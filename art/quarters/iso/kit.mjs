@@ -331,7 +331,7 @@ function vertsOf(n) {
   const out = [];
   for (const l of leavesOf(n)) {
     if (l.cyl) { const c = l.cyl; for (let k = 0; k < 12; k++) { const a = (k * Math.PI) / 6, x = c.cx + Math.cos(a) * c.r, y = c.cy + Math.sin(a) * c.r; out.push([x, y, c.z], [x, y, c.z + c.h]); } }
-    for (const p of l.polys || []) for (const q of p.pts) out.push(q);
+    for (const p of l.polys || []) if (!p.glow) for (const q of p.pts) out.push(q); // light (a lamp's pool) casts nothing
   }
   return out;
 }
@@ -505,7 +505,7 @@ export const QM = {
   glass: { family: "glass" },
 };
 export const GLASS_OPACITY = 0.3;
-export const matName = (m) => (typeof m === "string" ? m : Array.isArray(m) && typeof m[1] === "string" ? (m[1].match(/^var\(--vb-([a-zA-Z]+)\)$/) || [])[1] || null : null);
+export const matName = (m) => (typeof m === "string" ? m : Array.isArray(m) && typeof m[1] === "string" ? (m[1].match(/^var\(--(?:vb|q-wall|q-floor)-([a-zA-Z]+)\)$/) || [])[1] || null : null);
 export const familyOf = (m) => (QM[matName(m)] || {}).family || null;
 const hash1 = (a) => { let h = 2166136261; for (const v of a) h = Math.imul(h ^ Math.round(v * 1000), 16777619); return ((h >>> 0) % 10007) / 10007; };
 
@@ -549,6 +549,7 @@ export function render(scene, cam, o = {}) {
   const els = []; // { d, fill, kind, sw?, stroke? }
   const ids = [];
   const push = (e) => els.push(e);
+  const bases = new Map();
 
   const face = (p) => {
     const [nx, ny] = rotVec(p.n[0], p.n[1], view), nz = p.n[2];
@@ -556,6 +557,7 @@ export function render(scene, cam, o = {}) {
     if (m[0] + m[1] + m[2] <= 1e-6) return;
     if (p.ao) return drawAo(p);
     const t = p.tone ?? toneOf([nx, ny, nz]), fam = familyOf(p.mat), T3 = tones(p.mat);
+    if (p.glow) return push({ d: poly(p.pts), fill: T3[t], kind: "s" }); // light, not a surface: no edge, no ring
     push({ d: poly(p.pts), fill: T3[t], kind: "f", ...(fam === "cloth" ? { stroke: T3[2] } : fam === "glass" ? { op: GLASS_OPACITY } : {}) });
     if (p.lines) push({ d: p.lines.map((l) => compact(l.map((q) => pj(...q)), false)).join(""), stroke: tones(p.lineMat || p.mat)[2], kind: "l", rank: fam === "cloth" ? "fine" : p.lineRank || "inner" });
     if (p.pts.length === 4 && !p.tone) {
@@ -599,9 +601,10 @@ export function render(scene, cam, o = {}) {
     const rx = r1(1.2247 * c.r * S), ry = r1(0.7071 * c.r * S), t = tones(c.mat), fam = familyOf(c.mat);
     const x0 = r1(cx), yb = r1(cy), yt = r1(ty);
     for (const q of [[x0 - rx, yb], [x0 + rx, yb], [x0, yb + ry], [x0, yt - ry]]) { minX = Math.min(minX, q[0]); maxX = Math.max(maxX, q[0]); minY = Math.min(minY, q[1]); maxY = Math.max(maxY, q[1]); }
-    push({ d: `M${x0 - rx} ${yt}V${yb}A${rx} ${ry} 0 0 0 ${x0} ${r1(yb + ry)}V${r1(yt + ry)}A${rx} ${ry} 0 0 1 ${x0 - rx} ${yt}Z`, fill: t[1], kind: "f" });
-    push({ d: `M${x0 + rx} ${yt}V${yb}A${rx} ${ry} 0 0 1 ${x0} ${r1(yb + ry)}V${r1(yt + ry)}A${rx} ${ry} 0 0 0 ${x0 + rx} ${yt}Z`, fill: t[2], kind: "f" });
-    push({ d: `M${x0 - rx} ${yt}A${rx} ${ry} 0 1 1 ${x0 + rx} ${yt}A${rx} ${ry} 0 1 1 ${x0 - rx} ${yt}Z`, fill: t[0], kind: "f" });
+    const xl = num(r1(x0 - rx)), xr = num(r1(x0 + rx)), xc = num(x0), Y = num(yt), A = `A${num(rx)} ${num(ry)} 0`;
+    push({ d: `M${xl} ${Y}V${num(yb)}${A} 0 0 ${xc} ${num(r1(yb + ry))}V${num(r1(yt + ry))}${A} 0 1 ${xl} ${Y}Z`, fill: t[1], kind: "f" });
+    push({ d: `M${xr} ${Y}V${num(yb)}${A} 0 1 ${xc} ${num(r1(yb + ry))}V${num(r1(yt + ry))}${A} 0 0 ${xr} ${Y}Z`, fill: t[2], kind: "f" });
+    push({ d: `M${xl} ${Y}${A} 1 1 ${xr} ${Y}${A} 1 1 ${xl} ${Y}Z`, fill: t[0], kind: "f" });
     if (fam === "glass") for (const e of els.slice(-3)) e.op = GLASS_OPACITY;
     // metal and glass: a streak down the lit side of the body
     if ((fam === "metal" || fam === "glass") && S >= 40 && rx >= 10 && yb - yt >= 8) {
@@ -626,7 +629,8 @@ export function render(scene, cam, o = {}) {
     let ex = e1[0] - e0[0], ey = e1[1] - e0[1]; const el = Math.hypot(ex, ey) || 1; ex /= el; ey /= el;
     const vx = b[0] - a[0], vy = b[1] - a[1], t = vx * ex + vy * ey, px = vx - t * ex, py = vy - t * ey;
     const ta = a[0] * ex + a[1] * ey, ox = a[0] - ta * ex, oy = a[1] - ta * ey;
-    const g = `x1="${r1(ox)}" y1="${r1(oy)}" x2="${r1(ox + px)}" y2="${r1(oy + py)}"`;
+    const base = s.ao.color ? "qg" + s.ao.color.replace(/^q-/, "") : "qao"; if (s.ao.color) bases.set(base, s.ao.color);
+    const g = `href="#${base}" x1="${r1(ox)}" y1="${r1(oy)}" x2="${r1(ox + px)}" y2="${r1(oy + py)}"`;
     let id = defs.get(g);
     if (!id) { let h = 0; for (const ch of g) h = (h * 31 + ch.charCodeAt(0)) >>> 0; id = "qao" + h.toString(36); defs.set(g, id); }
     push({ d: poly(pts), fill: `url(#${id})`, kind: "s" });
@@ -644,7 +648,12 @@ export function render(scene, cam, o = {}) {
      lays a ring of line ink round its silhouette, so only its outer edge reaches the full weight. Plain
      structure drawn one after another (wall pieces, floor slabs) shares one ring, so a wall reads as one. */
   let run = false;
-  const open = () => { push({ kind: "open" }); };
+  const open = (rim = false) => { push({ kind: "open", ...(rim ? { rim } : {}) }); };
+  // a dark machine: standing, and most of its surface iron or steel
+  const area3 = (P) => { let x = 0, y = 0, z = 0; for (let i = 1; i + 1 < P.length; i++) { const a = P[0], b = P[i], c = P[i + 1], u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; x += u[1] * v[2] - u[2] * v[1]; y += u[2] * v[0] - u[0] * v[2]; z += u[0] * v[1] - u[1] * v[0]; } return Math.hypot(x, y, z) / 2; };
+  const RIMMED = new Set(["iron", "steel", "lacquer"]);
+  const dark = (s) => { const b = s.bb; if (b && b[5] - b[2] < 0.3 * Math.max(b[3] - b[0], b[4] - b[1])) return false; // a standing machine, not a flat one
+    let n = 0, k = 0; for (const l of leavesOf(s)) for (const p of l.polys || []) { const a = area3(p.pts); n += a; if (RIMMED.has(matName(p.mat))) k += a; } return n > 0 && k / n > 0.5; };
   const close = () => { push({ kind: "close" }); };
   const isThing = (s) => !!(s.shadow || s.mount);
   const drawNode = (s, top = false) => {
@@ -653,7 +662,7 @@ export function render(scene, cam, o = {}) {
     if (top && plain) { if (!run) { open(); run = true; } return drawLeaf(s); }
     if (run) { close(); run = false; }
     const wrap = top || isThing(s);
-    if (wrap) open();
+    if (wrap) open(isThing(s) && dark(s));
     if (s.items) {
       // the shadows of the things on one surface (a desk's spots) go down together where the first falls:
       // all lie flat under whatever stands there, so one cast path and one contact path serve them all
@@ -700,9 +709,16 @@ export function render(scene, cam, o = {}) {
   // the ring's width, filled with line ink, and the thing drawn over it
   const ring = `<filter id="${fid}"><feComponentTransfer in="SourceAlpha"><feFuncA type="linear" slope="3" intercept="-1.6"/></feComponentTransfer><feMorphology operator="dilate" radius="${lw(L.ring)}" result="d"/><feFlood flood-color="var(--vb-line)"/><feComposite in2="d" operator="in"/><feComposite in="SourceGraphic"/></filter>`;
   // one gradient holds the stops; each band's gradient borrows them (href) and sets only its line
-  const grads = defs.size ? `<linearGradient id="qao"><stop offset="0" stop-color="var(--q-ao)"/><stop offset="1" stop-color="var(--q-ao)" stop-opacity="0"/></linearGradient>` + [...defs].map(([g, id]) => `<linearGradient id="${id}" href="#qao" gradientUnits="userSpaceOnUse" ${g}/>`).join("") : "";
-  const rings = out.filter((e) => e.kind === "open").length;
-  const body = `<defs>${grads}${rings ? ring : ""}</defs>`.replace("<defs></defs>", "") + out.map((e) => e.kind === "open" ? `<g filter="url(#${fid})">` : e.kind === "close" ? "</g>" : e.kind === "f" ? `<path d="${e.d}" fill="${e.fill}"${e.stroke ? ` stroke="${e.stroke}"` : ""}${e.op ? ` fill-opacity="${e.op}"` : ""}/>` : e.kind === "s" ? `<path d="${e.d}" fill="${e.fill}" stroke="none"/>` : e.rank === "fine" && !L.fine ? "" : `<path d="${e.d}" fill="none" stroke="${e.stroke}" stroke-width="${lw(e.rank === "fine" ? L.fine : L.inner)}"/>`).join("");
+  const stops = (id, c) => `<linearGradient id="${id}"><stop offset="0" stop-color="var(--${c})"/><stop offset="1" stop-color="var(--${c})" stop-opacity="0"/></linearGradient>`;
+  const usesAo = [...defs.keys()].some((g) => g.startsWith('href="#qao"'));
+  const grads = defs.size ? (usesAo ? stops("qao", "q-ao") : "") + [...bases].map(([id, c]) => stops(id, c)).join("") + [...defs].map(([g, id]) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" ${g}/>`).join("") : "";
+  const rings = out.filter((e) => e.kind === "open").length, rims = out.some((e) => e.kind === "open" && e.rim);
+  /* the rim: a dark thing (iron and steel machines) catches the light along its upper-left edges at night.
+     The thing's own shape, less itself moved down and right, is that edge; it is filled with --q-rim (clear
+     by day) over the thing, inside its outline ring (a second filter, inside the ring's group) */
+  const rw = lw(Math.max(1, L.inner * 1.2)), stack = [];
+  const rim = rims ? `<filter id="qrim"><feOffset in="SourceAlpha" dx="${rw}" dy="${rw}"/><feComposite in="SourceAlpha" operator="out" result="e"/><feFlood flood-color="var(--q-rim)"/><feComposite in2="e" operator="in"/><feComposite in2="SourceGraphic"/></filter>` : "";
+  const body = `<defs>${grads}${rings ? ring : ""}${rim}</defs>`.replace("<defs></defs>", "") + out.map((e) => e.kind === "open" ? (stack.push(!!e.rim), `<g filter="url(#${fid})">${e.rim ? '<g filter="url(#qrim)">' : ""}`) : e.kind === "close" ? (stack.pop() ? "</g></g>" : "</g>") : e.kind === "f" ? `<path d="${e.d}" fill="${e.fill}"${e.stroke ? ` stroke="${e.stroke}"` : ""}${e.op ? ` fill-opacity="${e.op}"` : ""}/>` : e.kind === "s" ? `<path d="${e.d}" fill="${e.fill}" stroke="none"/>` : e.rank === "fine" && !L.fine ? "" : `<path d="${e.d}" fill="none" stroke="${e.stroke}" stroke-width="${lw(e.rank === "fine" ? L.fine : L.inner)}"/>`).join("");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vx} ${vy} ${w} ${h}" width="${w}" height="${h}"><g stroke="var(--vb-line)" stroke-width="${lw(L.inner)}" stroke-linejoin="round">${body}</g></svg>`;
-  return { svg, body, elements: out.filter((e) => e.kind !== "close").length + 2 + (rings ? 6 : 0), bytes: Buffer.byteLength(svg), w, h, order: ids, grounds, weights: L };
+  return { svg, body, elements: out.filter((e) => e.kind !== "close").length + 2 + (rings ? 6 : 0) + (rims ? 6 + out.filter((e) => e.rim).length : 0), bytes: Buffer.byteLength(svg), w, h, order: ids, grounds, weights: L };
 }
