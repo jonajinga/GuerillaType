@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 278: A blank line before a recipe's method (2026-12-05)
+
+- Recipes: the ingredients are drawn close as one list and a blank line parts them from the method. The joins marked each ingredient as joined to the block before it, but a joined block sits close to the block after it, so the first ingredient stood apart and the last ran into the method (src/assets/js/puzzles/kinds.js recipeRound). check-recipes pins each join.
+
 ## Release 277: A name for every page (2026-12-05)
 
 The owner approved on December 3, 2026 new titles and descriptions for every page, as search results, the tab and link previews show them. Before, over 1,300 titles ran past 60 characters, 673 descriptions past 155, seven pairs of pages shared a title, and poems and parables showed a passage cut off with an ellipsis.
