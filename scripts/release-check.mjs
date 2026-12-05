@@ -394,6 +394,8 @@ function gatesFor(files) {
       for (const g of ["word-filter", "word-lists", "quotes", "idioms", "poetry", "parables", "book-chapters", "typeable-census", "og-images"]) add(g, f);
     }
     if (/\.(njk|md|html)$/.test(f) || /^src\/.*copy/.test(f)) add("voice", f);
+    /* Every script and stylesheet must minify (release-check gate "minify"). */
+    if (/^(scripts\/minify-js\.mjs|src\/assets\/(js|css)\/)/.test(f)) add("minify", f);
     /* Otherwise: every gate whose source names this file, or the page it
        builds. A module's name ("practice-boot", "settings.js") or a page's
        path ("/stats/") in a gate is how a gate says what it covers. */

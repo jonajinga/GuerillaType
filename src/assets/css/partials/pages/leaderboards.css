@@ -94,7 +94,6 @@
   .lb__table td{padding:0 .4rem}
   .lb__table td.lb__rank{padding-left:0}
 }
-}
 
 /* A row's sheet. */
 .lb-entry__who{display:flex;align-items:center;gap:var(--space-3);min-width:0;padding-top:var(--space-2)}

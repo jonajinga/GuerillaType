@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 276: Exact speeds in shared links (2026-12-05)
+
+- A saved run's link stored its speeds rounded to a tenth, so Stats' Share link said 154.3 where the card said 154.35; linkRecord (engine/session-recorder.js) now stores the exact speeds.
+- Every script and stylesheet minifies again. practice-boot.js awaits at its top level (release 264), which esbuild's es2020 target refused, so the file shipped unminified; the target is es2022. A stray closing brace in leaderboards.css made the minifier reject page-leaderboards.css and page-all.css, and made browsers drop the rule after it, the leaderboard row sheet's layout. The build now fails when a file does not minify, and check-minify guards it.
+- /quotes/ puts 150 quotes in each page's HTML, not 200, so the first page is under 300 KB with accounts on after batch 11's quotes; the page numbers and counts come from pagination.size.
+- The share-sheet, stats-share, share-replay, proverbs, riddles and short-links gates pin two-decimal speeds (release 257); content-style's J4 pins the guide's heatmap sentence as it reads since mastery joined it.
+- Watching a run from the leaderboards now carries its exact speed to the hundredth, as the board shows it; the replay page had rounded it to a whole number since release 257. The leaderboards check now expects hundredths in the row, the link, the replay and the standing line.
+
+## Release 275: A cleaner personal best line (2026-12-05)
+
+- The results card's line for a new best had a comma standing alone after a gap ("New personal best   , up 6.40 on 99.20"), because the line is a flex row and the comma began its second item. The gain is now its own phrase, in the person's unit: "6.40 wpm faster than your old best, 99.20 wpm". A custom layout that puts the best in its own paragraph gets the same gap, so the two never touch. The guide's example and check-stats-additions follow the new words.
+
 ## Release 274: The whole 1911 encyclopedia (2026-12-01)
 
 The owner, December 1, 2026: "I want all encyclopedia articles on the site except the insulting ones you flagged." Built beside releases 265 to 273 (WAITING in check-changelog), on release 264.

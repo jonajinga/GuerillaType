@@ -54,8 +54,10 @@ function linkRecord(result, link) {
   const out = {
     v: 1,
     exact: {
-      wpm: num4(result.wpm),
-      raw: num4(result.raw),
+      /* The exact speeds where the practice page kept them beside the
+         tenths (release 257), so the row's link is the card's link. */
+      wpm: num4(Number.isFinite(result._wpmExact) ? result._wpmExact : result.wpm),
+      raw: num4(Number.isFinite(result._rawExact) ? result._rawExact : result.raw),
       acc: num4(result.accuracy),
       con: num4(result.consistency),
       ms: num4(result.ms),

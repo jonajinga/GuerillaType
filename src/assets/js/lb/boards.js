@@ -391,6 +391,7 @@ function localDay(at) {
 }
 
 const clampInt = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(n) || 0)));
+const clamp2 = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.round((Number(n) || 0) * 100) / 100));
 
 /* proof (GET /lb/:board/proof/:handle) -> the /r/ address that plays it.
 
@@ -413,8 +414,10 @@ export async function watchUrl(proof, origin = "") {
   const text = spec.mode === "time" ? trimToRun(p.text, entries) : String(p.text || "");
   const q = new URLSearchParams();
   q.set("v", "1");
-  q.set("wpm", String(clampInt(p.wpm, 0, 400)));
-  q.set("raw", String(clampInt(p.raw, 0, 600)));
+  /* Speeds to the hundredth, as the board shows them (release 257), so
+     the /r/ card says what the row said. */
+  q.set("wpm", String(clamp2(p.wpm, 0, 400)));
+  q.set("raw", String(clamp2(p.raw, 0, 600)));
   q.set("acc", String(clampInt(p.acc, 0, 100)));
   if (p.consistency != null && Number.isFinite(Number(p.consistency))) q.set("con", String(clampInt(p.consistency, 0, 100)));
   q.set("dur", String(clampInt((Number(p.ms) || 0) / 1000, 0, 3600)));

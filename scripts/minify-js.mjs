@@ -13,6 +13,11 @@
    version-js-imports.mjs before this runs), so no module is loaded
    twice and no shared state is split. Licence comments are kept.
 
+   The target is es2022 because practice-boot.js awaits at the top level
+   (release 264), which esbuild refuses for any earlier target; for five
+   weeks that one file failed here and shipped unminified (December 5,
+   2026). The build now fails on it (scripts/check-minify.mjs).
+
    Left alone: /assets/js/og/, which is lib/og copied for the replay
    page and the browser-drawn card, and must stay byte-identical to it
    (check-share-local-png); and anything esbuild cannot parse, which is
@@ -44,7 +49,7 @@ for await (const file of walk(ROOT)) {
   if (SKIP.some((re) => re.test(rel))) continue;
   const src = await readFile(file, "utf8");
   try {
-    const { code } = await esbuild.transform(src, { minify: true, format: "esm", target: "es2020", legalComments: "inline", charset: "utf8" });
+    const { code } = await esbuild.transform(src, { minify: true, format: "esm", target: "es2022", legalComments: "inline", charset: "utf8" });
     await writeFile(file, code);
     files++; before += src.length; after += code.length;
   } catch (e) {

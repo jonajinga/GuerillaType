@@ -771,7 +771,7 @@ if (!legacyRow) await bail("E. an old record still gets a Share button");
 {
   const q = qOf(legacyRow.ds.shareShortUrl);
   const f = fragOf(legacyRow.ds.shareUrl);
-  chk(q.get("wpm") === "58" && q.get("acc") === "96" && q.get("n") === "154" && q.get("err") === "6",
+  chk(q.get("wpm") === "58.4" && q.get("raw") === "61.2" && q.get("acc") === "96" && q.get("n") === "154" && q.get("err") === "6",
     "E. the numbers travel", q.toString());
   chk(q.get("d") === "2026-03-14", "E. and the date is the day it happened, not today", q.get("d"));
   chk(q.get("mode") === "time" && q.get("dur") === "30", "E. the mode and the length it knew about", `${q.get("mode")} ${q.get("dur")}s`);
@@ -857,7 +857,8 @@ const afterEnter = await page.evaluate(() => {
 });
 chk(afterEnter.open, "F. Enter opens the share sheet", JSON.stringify(afterEnter).slice(0, 120));
 chk(afterEnter.targets >= 10, "F. with the full grid of destinations", String(afterEnter.targets));
-chk(/^\d+ wpm · \d+% accuracy/.test(afterEnter.preview || ""),
+/* Exact speeds (release 257): two decimal places. */
+chk(/^\d+\.\d{2} wpm · \d+% accuracy/.test(afterEnter.preview || ""),
   "F. and the preview is numbers first", JSON.stringify(afterEnter.preview));
 {
   const ev = (await events()).find((e) => e.name === "share_opened");
