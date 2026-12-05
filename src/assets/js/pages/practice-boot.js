@@ -6018,7 +6018,7 @@ function renderResults(r) {
   /* With it (release 256), what it beat: "2.47 wpm faster than your old
      best, 68.00 wpm", the gain to the place the leaderboards show and the
      old best as the card rounds a speed. Its own phrase in the line, with
-     no comma before it (release 285): the line is a flex row with a gap,
+     no comma before it (release 286): the line is a flex row with a gap,
      so a leading comma stood alone after the gap. A test that could set a best and did not says the best and
      your usual instead, in the same place: "Your best here: 72. Usual:
      64." (bestUsualLine). */
