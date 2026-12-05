@@ -1446,7 +1446,7 @@ function mixedPairs(r) {
     const tx = r && r.errorKinds && Array.isArray(r.errorKinds.tx) ? r.errorKinds.tx : null;
     if (!tx || !tx.length) return [];
     const p = getActive() || profile;
-    return runPairs(tx, p.typedInstead, { layout: state.layout || "qwerty", max: 3 });
+    return runPairs(tx, p.typedInstead, { layout: state.layout || "qwerty", last: p.typedInsteadDay, max: 3 });
   } catch { return []; }
 }
 

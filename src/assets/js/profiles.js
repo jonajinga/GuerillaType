@@ -932,9 +932,11 @@ export function resetAdaptiveModel() {
     p.perFinger = {}; p.perCharDetail = {};
     /* What you type instead (release 256) is part of the key model. */
     if (p.typedInstead) p.typedInstead = {};
+    /* And the day each slip was last made (release 272). */
+    if (p.typedInsteadDay) p.typedInsteadDay = {};
     p.modelEpoch = at;
     p.modelAt = null;
-    if (p.sync && p.sync.base) p.sync = { ...p.sync, base: { ...p.sync.base, perFinger: {}, perCharDetail: {}, typedInstead: {} } };
+    if (p.sync && p.sync.base) p.sync = { ...p.sync, base: { ...p.sync.base, perFinger: {}, perCharDetail: {}, typedInstead: {}, typedInsteadDay: {} } };
     return p;
   });
 }

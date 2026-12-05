@@ -705,7 +705,7 @@ function keyMoreHtml(ch, k) {
   if (t.rows.length) out.push(`<p class="kb-detail__more" data-key-typed>Typed instead: ${htmlEscape(typedText(t.rows))}.</p>`);
   /* A drill of the key against the key you mix it up with most
      (release 260; engine/confusions.js), once the pair is at the floor. */
-  const pair = ch ? pairsForKey(profile.typedInstead, ch, { layout: profile.settings.layout, max: 1 })[0] : null;
+  const pair = ch ? pairsForKey(profile.typedInstead, ch, { layout: profile.settings.layout, last: profile.typedInsteadDay, max: 1 })[0] : null;
   if (pair) {
     const me = pair.a === ch.toLowerCase() ? pair.a : pair.b, other = me === pair.a ? pair.b : pair.a;
     out.push(`<p class="kb-detail__more"><a class="btn btn--small" data-key-confusion href="${htmlEscape(drillHref([pair]))}">Practice ${htmlEscape(me)} against ${htmlEscape(other)}</a></p>`);
@@ -1548,11 +1548,13 @@ part("#summary-svg", () => {
 });
 /* Keys you mix up (release 260; engine/confusions.js): the pairs worth a
    drill, most first, each a link to its drill. From every run since
-   release 256 began counting, so it does not follow the report's range. */
+   release 256 began counting, so it does not follow the report's range;
+   each pair's count fades with the time since it last slipped (release
+   272), and the name says the raw count, which is true. */
 part("#mix-ups", () => {
   const host = document.getElementById("mix-ups");
   if (!host) return;
-  const pairs = confusionPairs(profile.typedInstead, { layout: profile.settings.layout, max: 3 });
+  const pairs = confusionPairs(profile.typedInstead, { layout: profile.settings.layout, last: profile.typedInsteadDay, max: 3 });
   host.hidden = !pairs.length;
   host.innerHTML = pairs.length
     ? `<span class="mix-ups__label">Keys you mix up</span>${pairs.map((p) => `<a class="btn btn--small" href="${htmlEscape(drillHref([p]))}" aria-label="Practice ${htmlEscape(p.a)} and ${htmlEscape(p.b)}, mixed up ${p.n.toLocaleString("en-US")} times">${htmlEscape(p.a)} and ${htmlEscape(p.b)}</a>`).join("")}`

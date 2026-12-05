@@ -11,11 +11,28 @@
    counts for r and t, and a slip of case alone (r for R) is not a pair
    at all; nor is a key typed on the wrong layer of the same key (a
    Shift slip), nor a pair with anything but a letter, since the drill
-   is made of words. A pair is worth drilling at CONFUSION_FLOOR times
-   or more. The map keeps only counts, not when each slip was made, so
-   pairs are ranked by count alone, the most first and the pair's
-   letters as the tiebreak; a slip you have since mended still counts
-   until "Reset adaptive model" clears the map.
+   is made of words.
+
+   FADING (release 272). A pair's count fades with the time since it
+   last slipped (profile.typedInsteadDay, engine/typed-instead.js): it
+   halves every HALF_LIFE_DAYS days, so 12 slips last made today weigh
+   12, a month ago 6, two months ago 3. A pair is worth drilling while
+   its faded count is CONFUSION_FLOOR or more, and pairs rank by it,
+   the most first, then the raw count and the pair's letters as the
+   tiebreaks. So a pair you have mended drops out on its own, while one
+   you still mix up stays, since each new slip makes the whole count
+   recent again (the map keeps one day per pair, not one per slip).
+   Thirty days, because a pair is a habit of the fingers, slower to
+   mend than a word (missed words fade over two weeks), and a month
+   without the slip is a fair sign it has gone: a pair at twice the
+   floor leaves in a month, one at four times it in two. The floor is
+   on the faded count because it asks whether the slip is still a
+   habit, which the raw count cannot answer; `n`, the raw count, is
+   still what a person is told ("mixed up 12 times"), since that is
+   true. A pair counted before release 272 has no day and is taken as
+   last slipped on SHIP_DAY, the day the release shipped, so nothing
+   vanishes at once. A day after today (a clock that runs fast) counts
+   as today. "Reset adaptive model" clears the counts and the days.
 
    CAUSE. Each pair is tagged by where its keys sit on the person's
    layout (engine/layouts.js): "mirror", the same finger of the other
@@ -39,8 +56,18 @@ import { keyCellFor } from "./layouts.js";
 import { besideOnLayout } from "./error-kinds.js";
 import { isBlocked } from "./wordfilter.js";
 import { mulberry32 } from "../util/rng.js";
+import { dayNumber } from "./typed-instead.js";
 
 export const CONFUSION_FLOOR = 5;
+export const HALF_LIFE_DAYS = 30;
+/* December 1, 2026, the day release 272 shipped. */
+export const SHIP_DAY = dayNumber(Date.UTC(2026, 11, 1));
+
+/* A count `n` last added to on `last`, faded to `today` (day numbers). */
+export function fadedCount(n, last, today) {
+  const age = Math.max(0, (Number(today) || 0) - (Number(last) || 0));
+  return (Number(n) || 0) * Math.pow(0.5, age / HALF_LIFE_DAYS);
+}
 export const DRILL_PAIRS = 3;
 export const CAUSES = ["mirror", "finger", "neighbor"];
 /* The words of a drill, about: enough for a short run. */
@@ -76,14 +103,20 @@ export function pairCause(a, b, layout = "qwerty") {
 }
 
 /* The pairs worth drilling, most first:
-   [{ id: "rt", a: "r", b: "t", n, tags, cause }]. `allowed`, when
-   given, is the letters a pair's two letters must both be among. */
-export function confusionPairs(map, { layout = "qwerty", floor = CONFUSION_FLOOR, allowed = null, max = Infinity } = {}) {
+   [{ id: "rt", a: "r", b: "t", n, w, last, tags, cause }], where `n` is
+   the raw count, `last` the day the pair last slipped and `w` the count
+   faded to `today`. `last` is the map of days (profile.typedInsteadDay);
+   `today` a day number, now by default. `allowed`, when given, is the
+   letters a pair's two letters must both be among. */
+export function confusionPairs(map, { layout = "qwerty", floor = CONFUSION_FLOOR, allowed = null, max = Infinity, last = null, today = dayNumber() } = {}) {
   const src = map && typeof map === "object" && !Array.isArray(map) ? map : {};
+  const days = last && typeof last === "object" && !Array.isArray(last) ? last : {};
   const ok = allowed ? new Set(Array.from(allowed).map(fold)) : null;
   const sum = new Map();
+  const lastOf = new Map();
   for (const want of Object.keys(src)) {
     const inner = src[want] && typeof src[want] === "object" && !Array.isArray(src[want]) ? src[want] : {};
+    const dayRow = days[want] && typeof days[want] === "object" ? days[want] : {};
     for (const typed of Object.keys(inner)) {
       const n = whole(inner[typed]);
       if (!n) continue;
@@ -93,19 +126,23 @@ export function confusionPairs(map, { layout = "qwerty", floor = CONFUSION_FLOOR
       if (ok && (!ok.has(a) || !ok.has(b))) continue;
       const id = pairId(a, b);
       sum.set(id, (sum.get(id) || 0) + n);
+      const d = whole(dayRow[typed]) || SHIP_DAY;
+      lastOf.set(id, Math.max(lastOf.get(id) || 0, d));
     }
   }
   const rows = [];
   for (const [id, n] of sum) {
-    if (n < floor) continue;
+    const day = lastOf.get(id);
+    const w = fadedCount(n, day, today);
+    if (w < floor) continue;
     const [a, b] = Array.from(id);
     const x = keyCellFor(a, layout), y = keyCellFor(b, layout);
     /* Two characters of one key: a Shift slip, not two keys. */
     if (x && y && x.code && x.code === y.code) continue;
     const tags = pairTags(a, b, layout);
-    rows.push({ id, a, b, n, tags, cause: tags[0] || "other" });
+    rows.push({ id, a, b, n, w, last: day, tags, cause: tags[0] || "other" });
   }
-  rows.sort((p, q) => (q.n - p.n) || (p.id < q.id ? -1 : 1));
+  rows.sort((p, q) => (q.w - p.w) || (q.n - p.n) || (p.id < q.id ? -1 : 1));
   return rows.slice(0, max);
 }
 
