@@ -9,14 +9,15 @@
 import { readEb1911, LETTERS } from "../../lib/eb1911.js";
 
 const d = readEb1911();
+/* A letter's page (library-encyclopedia-letter.njk) holds this many of
+   its first rows in its HTML, about a screen, as the dictionary's page
+   does; pages/encyclopedia-page.js draws the rest. */
+const FIRST_ROWS = 60;
 const letters = LETTERS.map((l) => {
   const pages = (d && d.index.l[l]) || [];
-  return { l, L: l.toUpperCase(), count: pages.reduce((n, [, c]) => n + c, 0), pages: pages.length, first: pages.length ? pages[0][0] : "" };
+  const rows = pages.length ? d.page(l, 0).slice(0, FIRST_ROWS).map(([id, title, chars, sections, paras]) => ({ id, title, chars, sections, paras })) : [];
+  return { l, L: l.toUpperCase(), count: pages.reduce((n, [, c]) => n + c, 0), pages: pages.length, first: pages.length ? pages[0][0] : "", rows };
 });
-const firstLetter = letters.find((L) => L.count) || null;
-/* A's first page is drawn about a screen at a time, as the dictionary's
-   is: this many rows, as pages/encyclopedia-page.js draws the rest. */
-const FIRST_ROWS = 60;
 
 export default {
   total: d ? d.index.n : 0,
@@ -25,9 +26,19 @@ export default {
      yet (release 274), counted by the import (index.json, u). */
   unproofread: d ? d.index.u || 0 : 0,
   letters,
-  first: firstLetter ? {
-    l: firstLetter.l,
-    L: firstLetter.L,
-    rows: d.page(firstLetter.l, 0).slice(0, FIRST_ROWS).map(([id, title, chars, sections, paras]) => ({ id, title, chars, sections, paras })),
-  } : null,
+  /* The pages of the encyclopedia (library-encyclopedia.njk): the one
+     that opens it, with the letters and the search, and a page for each
+     letter that has articles. A letter's title and description are
+     computed here so that each is its own. */
+  pages: [
+    { url: "/library/encyclopedia/", letter: "", title: "The 1911 encyclopedia", description: "Articles of the encyclopedia of 1911, A to Z, as printed: read one, type its opening paragraph, or type the whole article a section at a time." },
+    ...letters.filter((L) => L.count).map((L) => ({
+      url: `/library/encyclopedia/${L.l}/`,
+      letter: L.l,
+      L: L.L,
+      rows: L.rows,
+      title: `1911 encyclopedia: ${L.L}`,
+      description: `Articles of the 1911 encyclopedia beginning with ${L.L}, to read and type.`,
+    })),
+  ],
 };

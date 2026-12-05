@@ -1,20 +1,29 @@
 ---
 layout: layouts/base.njk
-title: "The 1911 encyclopedia"
-description: "Articles of the encyclopedia of 1911, A to Z, as printed: read one, type its opening paragraph, or type the whole article a section at a time."
-permalink: /library/encyclopedia/
+pagination:
+  data: eb1911.pages
+  size: 1
+  alias: pg
+permalink: "{{ pg.url }}"
 pageSlug: library-encyclopedia
 ogImage: "/og/encyclopedia.png"
 ogImageAlt: "The 1911 encyclopedia on GuerillaType: articles to read and type"
+eleventyComputed:
+  title: "{{ pg.title }}"
+  description: "{{ pg.description }}"
 ---
 {#- The 1911 encyclopedia, A to Z (release 264; plans/modes.md, item 7;
     notes/eb1911.md), on the pattern of the dictionary's page
-    (library-dictionary.njk): the articles in order, a page of about
-    32 KB of rows at a time from the files lib/eb1911.js writes, an index
-    of letters, and a search. The first screen of A is in the HTML;
-    pages/encyclopedia-page.js loads the rest as the reader nears the
-    end, or on Show more, finds a title, and marks each row with how much
-    of it is typed.
+    (library-dictionary.njk). Since release 275 it is a page for each
+    letter, because one page for all 36,000 articles was more than a
+    phone should be asked to hold: /library/encyclopedia/ opens it with
+    the letters and the search (pg.letter is empty), and
+    /library/encyclopedia/<letter>/ holds that letter's articles in
+    order, a page of about 32 KB of rows at a time from the files
+    lib/eb1911.js writes, with the letters beside it. The first screen of
+    a letter is in the HTML; pages/encyclopedia-page.js loads the rest as
+    the reader nears the end, or on Show more, finds a title in the whole
+    encyclopedia, and marks each row with how much of it is typed.
 
     A row is an article: its title, which opens it in the reader (the
     article's page: its credit, its length, its progress, and Type the
@@ -36,8 +45,8 @@ ogImageAlt: "The 1911 encyclopedia on GuerillaType: articles to read and type"
   <a class="btn btn--small lib-item__type" href="/practice/?book=eb:{{ r.id }}&amp;ch=0&amp;p=p0" aria-describedby="t-{{ r.id }}">Type</a>
 </li>
 {%- endmacro %}
-<div class="dict eb" id="eb" data-total="{{ eb.total }}">
-{{ apple.title("The 1911 encyclopedia", { cls: "dict__head", back: "Library", backHref: "/menu/library/", info: { label: "About the 1911 encyclopedia", guide: "the-1911-encyclopedia", opens: "eb-about", tip: true } }) }}
+<div class="dict eb{% if not pg.letter %} eb--hub{% endif %}" id="eb" data-total="{{ eb.total }}" data-letter="{{ pg.letter }}">
+{{ apple.title(pg.title if pg.letter else "The 1911 encyclopedia", { cls: "dict__head", back: "The 1911 encyclopedia" if pg.letter else "Library", backHref: "/library/encyclopedia/" if pg.letter else "/menu/library/", info: { label: "About the 1911 encyclopedia", guide: "the-1911-encyclopedia", opens: "eb-about", tip: true } }) }}
 
 <dl class="dict-stats" id="eb-stats">
   <div class="dict-stats__item"><dt>Articles</dt><dd>{{ eb.total | num }}</dd></div>
@@ -61,7 +70,7 @@ ogImageAlt: "The 1911 encyclopedia on GuerillaType: articles to read and type"
   <nav class="dict-index" id="eb-index" aria-label="Letters">
     <ol class="dict-index__list">
       {%- for L in eb.letters %}
-      <li>{% if L.count %}<a class="dict-index__a" href="#{{ L.first }}" data-letter="{{ L.l }}" data-count="{{ L.count }}" data-pages="{{ L.pages }}"><span class="dict-index__l">{{ L.L }}</span> <span class="dict-index__n">{{ L.count | num }}<span class="visually-hidden"> {{ "article" if L.count == 1 else "articles" }}</span></span></a>{% else %}<span class="dict-index__a dict-index__a--none" data-letter="{{ L.l }}"><span class="dict-index__l">{{ L.L }}</span><span class="visually-hidden">, no articles</span></span>{% endif %}</li>
+      <li>{% if L.count %}<a class="dict-index__a" href="/library/encyclopedia/{{ L.l }}/"{% if L.l == pg.letter %} aria-current="page"{% endif %} data-letter="{{ L.l }}" data-count="{{ L.count }}" data-pages="{{ L.pages }}"><span class="dict-index__l">{{ L.L }}</span> <span class="dict-index__n">{{ L.count | num }}<span class="visually-hidden"> {{ "article" if L.count == 1 else "articles" }}</span></span></a>{% else %}<span class="dict-index__a dict-index__a--none" data-letter="{{ L.l }}"><span class="dict-index__l">{{ L.L }}</span><span class="visually-hidden">, no articles</span></span>{% endif %}</li>
       {%- endfor %}
     </ol>
   </nav>
@@ -70,11 +79,11 @@ ogImageAlt: "The 1911 encyclopedia on GuerillaType: articles to read and type"
     <p class="dict-more dict-more--before" id="eb-before" hidden><button type="button" class="btn" id="eb-prev">Show earlier articles</button></p>
     <script>(function(s){try{if(location.hash.length>1){var h=s.parentNode;h.setAttribute("data-wait","");setTimeout(function(){h.removeAttribute("data-wait")},4000)}}catch(e){}})(document.currentScript)</script>
     <div class="dict-list" id="eb-list">
-      {%- if eb.first %}
-      <section class="dict-page" data-letter="{{ eb.first.l }}" data-n="0" aria-labelledby="eb-letter-{{ eb.first.l }}">
-        <h2 class="dict-letter" id="eb-letter-{{ eb.first.l }}">{{ eb.first.L }}</h2>
+      {%- if pg.letter %}
+      <section class="dict-page" data-letter="{{ pg.letter }}" data-n="0" aria-labelledby="eb-letter-{{ pg.letter }}">
+        <h2 class="dict-letter" id="eb-letter-{{ pg.letter }}">{{ pg.L }}</h2>
         <ul class="lib-list dict-rows" data-calm-content>
-          {%- for r in eb.first.rows %}
+          {%- for r in pg.rows %}
           {{ row(r) }}
           {%- endfor %}
         </ul>

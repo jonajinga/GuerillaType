@@ -554,7 +554,7 @@ async function openSong(id) {
    where typing stopped. */
 async function openEb(id) {
   const backA = document.getElementById("reader-back");
-  if (backA) backA.href = `/library/encyclopedia/#${id}`;
+  if (backA) backA.href = `/library/encyclopedia/${/^[a-z]/.test(id) ? id[0] + "/" : ""}#${id}`;
   if (backLabel) backLabel.textContent = "Back to the encyclopedia";
   say("Loading the article.");
   const m = await import("../eb1911/data.js");

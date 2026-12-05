@@ -118,3 +118,16 @@ a.dict-index__a:focus-visible{outline:2px solid var(--focus);outline-offset:-2px
 .eb-row__meta{margin:2px 0 0;font-size:var(--fs-200);color:var(--fg-2)}
 .eb-row__pct{font-size:var(--fs-100);color:var(--fg-2);font-variant-numeric:tabular-nums}
 .eb-basis{max-width:none;margin:0 0 var(--space-4);text-align:center;font-size:var(--fs-100);color:var(--fg-2)}
+
+/* The 1911 encyclopedia's first page (release 275): the letters are
+   the page, a grid of links to a page each, in the flow and not at the
+   edge of the screen. */
+.eb--hub .dict-body{grid-template-columns:minmax(0,1fr);gap:var(--space-4)}
+.eb--hub .dict-index{position:static;width:auto;max-height:none;overflow:visible;display:block}
+.eb--hub .dict-index__list{display:grid;grid-template-columns:repeat(auto-fill,minmax(7rem,1fr));gap:var(--space-2);width:auto;height:auto;max-height:none}
+.eb--hub .dict-index__list > li{display:block}
+.eb--hub .dict-index__a{min-height:48px;padding:var(--space-2) var(--space-3);border:1px solid var(--line, var(--bg-2));border-radius:var(--radius);font-size:var(--fs-300);line-height:1.3;align-items:center}
+.eb--hub .dict-index__a .dict-index__n{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto}
+.eb--hub .dict-main,.eb--hub .dict-bar,.eb--hub .dict-status{padding-right:0}
+.eb--hub:not([data-found]) .eb-basis{display:none}
+a.dict-index__a[aria-current="page"]{background:var(--bg-1);color:var(--fg-0);font-weight:var(--fw-semibold)}
