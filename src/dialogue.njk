@@ -27,7 +27,7 @@ permalink: /dialogue/
 {% import "partials/list-controls.njk" as lc %}
 {% set W = dialogueWorks %}
 {% set groups = [{ key: "book", label: "Books", rows: W.books }, { key: "story", label: "Short stories", rows: W.stories }] %}
-{% set cfg = { key: "dialogue", one: "work", many: "works", search: "Search titles and authors", placeholder: "Search titles and authors", searchId: "dialogue-search", countId: "dialogue-count", total: W.list.length, page: W.list.length or 200,
+{% set cfg = { key: "dialogue", one: "work", many: "works", search: "Search titles and authors", placeholder: "Search works", searchId: "dialogue-search", countId: "dialogue-count", total: W.list.length, page: W.list.length or 200,
   filters: [{ key: "kind", label: "Kind", all: "Books and stories", options: [["book", "Books"], ["story", "Short stories"]] }],
   sorts: [["", "Books, then stories", 1], ["name", "Title, A to Z", 1], ["author", "Author, A to Z", 1], ["count-desc", "Most conversations first", -1], ["count", "Fewest conversations first", 1]],
   random: { id: "dialogue-random", label: "Random passage", tip: "Type a passage of dialogue picked at random" } } %}

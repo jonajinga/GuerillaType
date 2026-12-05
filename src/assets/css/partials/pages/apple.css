@@ -82,10 +82,12 @@
 /* The title keeps room for two lines, so a card filled later takes the
    room it had; a longer title or line wraps and is never cut off, and
    the row's cards stretch to the tallest. */
-.shelf__card{gap:var(--space-1)}
+.shelf__card{gap:var(--space-1);container-type:inline-size}
+/* A title steps down on a narrow card so each word fits on its line;
+   a word is broken only when it is longer than the card. */
 .shelf__card .author-book__cover{margin-bottom:var(--space-1)}
-.shelf__name{display:block;overflow-wrap:anywhere;line-height:1.3;min-height:2.6em}
-.shelf__line{display:block;overflow-wrap:anywhere;line-height:1.4}
+.shelf__name{display:block;overflow-wrap:break-word;font-size:clamp(.75rem,10cqi,var(--fs-300));line-height:1.3;min-height:2.6em}
+.shelf__line{display:block;overflow-wrap:break-word;line-height:1.4}
 /* On a phone the row runs to the screen's edges, the covers smaller,
    so the next one shows at the edge and says the row goes on. */
 @media (max-width:767.98px){

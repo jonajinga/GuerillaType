@@ -17,6 +17,26 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 283: A unit after every number (2026-12-05)
+
+Item 13f of the sweep.
+
+- The typing bar's choices of seconds, words, and a quiz's questions now carry their noun after the choices (quiet, lowercase), from 1,024 px up; the group names were visually hidden before. The phone's button already said "Time · 30 s".
+- The results card's raw speed tile reads "362.40 wpm raw" (the person's unit, from the same unit the speed uses), also in Settings' card preview. Gate: check-results-card finds the tile by its measure, not its words.
+- Each modifier group's count stays a bare number on screen ("28", "1 of 28") with " modifiers" after it for a screen reader only, so Modifiers keeps its calm ceiling of words. To make room for the bar's unit word, the key hint under the typing text drops "the": "Esc end test" (calm: /, /practice/ and the 30 s test).
+- Game results: Accuracy says "Nothing typed" when no key was typed, and the live region says the same. Catch the Word's Caught and Missed, and Punctuation Storm's Cleared and Leaks, carry their noun.
+
+## Release 282: Nothing cut off (2026-12-05)
+
+Item 13f of the sweep. A new gate, `npm run no-cut` (scripts/check-no-cut.mjs, in both builds), measures a page of each list template and the pages the sweep named at 320, 390 and 1440 px: no placeholder wider than its box, no clipped or elided text, no word split over two lines.
+
+- Search placeholders say what is searched in two words ("Search songs"); the full description stays in each box's accessible label. Below 360 px Filters is its icon alone and the box trims its padding, so the longest still fits.
+- The typing bar's mode summary wraps to two lines inside its button instead of clipping.
+- A shelf card's title steps down with the card's width (container query) and breaks a word only when it is longer than the card.
+- A word longer than a word-list column takes two or three columns (built in, `wordlist-detail__word--w2` and `--w3`; the whole row on a phone), so no word splits, and the cells' padding is a little tighter so the list is no taller than before.
+- A drill's key string wraps between groups of six letters (`wbr`), in the build and when the page re-lays it for a layout.
+- The Settings font box's two hints are shorter.
+
 ## Release 281: One bar for every mode (2026-12-05)
 
 The owner, December 5, 2026: "we need a reading mode button for myths and cookbooks and to make sure the ui across modes is similar/same because for some reason myths has the pin button and a mode button front and center. deviations like this shouldn't be present across the site." Plan: the lead's decisions of that day; built on a survey of the bar in every mode at 1440 and 390 px.

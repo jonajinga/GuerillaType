@@ -35,7 +35,7 @@
         <span>{{ r.kindLabel }}</span>
         {%- if r.positional %}<span>Keys placed as on QWERTY</span>{% endif %}
         {%- if r.follows %}<span>Follows your keyboard layout</span>{% endif %}
-        {%- if r.keys %}<span><span class="lc-keys drill-row__keys" translate="no">{{ r.keys }}</span></span>{% endif %}
+        {%- if r.keys %}<span><span class="lc-keys drill-row__keys" translate="no">{% for i in range(0, r.keys.length, 6) %}{{ r.keys.slice(i, i + 6) }}<wbr>{% endfor %}</span></span>{% endif %}
       </p>
     </div>
     <span class="lc-row__progress" data-lc-progress></span>

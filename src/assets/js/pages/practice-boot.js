@@ -6505,7 +6505,7 @@ function renderResults(r) {
       speed: { value: cardSpeed(r.wpm, r._wpmExact), label: unitNow },
       cpm: { value: speedValue(exactWpm(r), "cpm"), label: "cpm" },
       accuracy: { value: `${shownAccuracy(r.accuracy, showDecimals(prefs))}%`, label: "accuracy" },
-      raw: { value: cardSpeed(r.raw, r._rawExact), label: "raw speed" },
+      raw: { value: cardSpeed(r.raw, r._rawExact), label: `${unitNow} raw` },
       /* A run with fewer than two finished words has no consistency: a
          dash, with its reason as the tip and for a screen reader. */
       consistency: shownConsistency(r.consistency) === null
