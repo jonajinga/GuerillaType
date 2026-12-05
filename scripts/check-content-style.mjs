@@ -665,16 +665,16 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   chk(!/Red keys are weak/.test(got.page), "J4 the guide no longer says Red keys are weak");
   chk(!/Green\/muted keys are strong/.test(got.page), "J4 the guide no longer says Green/muted keys are strong");
   if (got.para !== null) {
-    chk(got.para.includes("A pale key is clean."),
+    chk(got.para.includes("a pale key is clean"),
         "J4 the guide names the pale end of the ink ramp", got.para.slice(0, 70));
-    chk(got.para.includes("A darker key is slower or less accurate"),
+    chk(got.para.includes("a darker key is slower or less accurate"),
         "J4 the guide names the dark end of the ink ramp");
     chk(got.para.includes("A key with fewer than two samples is left unfilled"),
         "J4 the guide says what a key with no data looks like");
     chk(!got.para.includes("—") && !got.para.includes("–"),
         "J4 the guide's new sentence carries no em or en dash");
-    chk(got.para.includes("Each key\u2019s speed or error rate, as you choose at the top of Keys and fingers, drawn on your layout."),
-        "J4 the sentence that was already true is untouched", got.para.slice(0, 70));
+    chk(got.para.includes("Each key\u2019s speed, error rate or mastery, as you choose at the top of Keys and fingers, drawn on your layout."),
+        "J4 the sentence that was already true is untouched (mastery joined it with the key map's third measure)", got.para.slice(0, 70));
   }
   await ctx.close();
 }
