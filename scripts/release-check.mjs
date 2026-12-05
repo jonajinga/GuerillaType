@@ -345,7 +345,10 @@ const BOTH_BUILDS = ["page-meta", "ranks", "missions", "depot", "menu-subtext", 
   "encyclopedia",
   /* Where the test bar's controls sit (release 281): two clusters on every
      page and mode, a long text with no Mode button, in both builds. */
-  "bar-layout"];
+  "bar-layout",
+  /* Nothing moves while a main page loads (release 285): the page of
+     You is checked only in the build with accounts. */
+  "cls"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

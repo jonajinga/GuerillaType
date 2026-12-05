@@ -538,6 +538,7 @@ import { breakRowHtml, wireBreakScreen } from "./break-screen.js";
    of the phone's sheet, and Recent (pins-ui.js, pins.js). */
 import { mountPracticePins } from "../pins-ui.js";
 import { noteStarted } from "../pins.js";
+import { leadFor, freshHref } from "../util/back-trail.js";
 /* Shared test links (release 45): Share this test on the card, and the
    line above the text when a test link is opened (pages/test-link.js,
    engine/shared-test.js). */
@@ -5131,13 +5132,17 @@ function renderBackLink() {
   if (!el) return;
   let place = "";
   let href = "";
+  /* A way back to a list (quotes, idioms, poetry, parables) is where the
+     person came from when that page leads here, else the list as it is
+     (release 284; util/back-trail.js). */
+  let listBack = false;
   // ?from= tells us the corpus page the user came from when they
   // clicked "Type this" — overrides the generic /custom/ fallback.
   const from = params.get("from");
-  if (from === "idiom") { place = "idioms"; href = "/idioms/"; }
-  else if (from === "parable") { place = "parables"; href = "/parables/"; }
-  else if (from === "poem") { place = "poetry"; href = "/poetry/"; }
-  else if (from === "quote") { place = "quotes"; href = "/quotes/"; }
+  if (from === "idiom") { place = "idioms"; href = "/idioms/"; listBack = true; }
+  else if (from === "parable") { place = "parables"; href = "/parables/"; listBack = true; }
+  else if (from === "poem") { place = "poetry"; href = "/poetry/"; listBack = true; }
+  else if (from === "quote") { place = "quotes"; href = "/quotes/"; listBack = true; }
   /* The dictionary, A to Z (release 214): back to the entry typed. */
   /* The proverbs' and the riddles' lists (release 215). */
   else if (from === "proverb") { place = "proverbs"; href = "/proverbs/"; }
@@ -5171,9 +5176,9 @@ function renderBackLink() {
   else if (state.drillId) { place = "drills"; href = "/drills/"; }
   else if (state.customId) { place = "your texts"; href = "/custom/"; }
   else if (activeChallenge) { place = "challenges"; href = "/challenges/"; }
-  else if (state.mode === "idiom") { place = "idioms"; href = "/idioms/"; }
-  else if (state.mode === "poem") { place = "poetry"; href = "/poetry/"; }
-  else if (state.mode === "parable") { place = "parables"; href = "/parables/"; }
+  else if (state.mode === "idiom") { place = "idioms"; href = "/idioms/"; listBack = true; }
+  else if (state.mode === "poem") { place = "poetry"; href = "/poetry/"; listBack = true; }
+  else if (state.mode === "parable") { place = "parables"; href = "/parables/"; listBack = true; }
   /* Myths, recipes and letters are long texts, as a poem is (release
      281): a way back to their list, whether or not the address says
      where the test came from. */
@@ -5183,6 +5188,10 @@ function renderBackLink() {
   /* The mode's own button in the test bar names it now (release 184,
      decision 19), so there is no way back to the list from here. */
   else if (puzzle && puzzle.owns(state.mode) && !puzzleBarTest()) { place = "more modes"; href = "/modes/"; }
+  if (listBack) {
+    const lead = leadFor(href, place);
+    if (lead) { href = lead.href; place = lead.place; } else href = freshHref(href);
+  }
   const label = el.querySelector(".tt-back-link__label") || el;
   if (!href) {
     el.hidden = true;

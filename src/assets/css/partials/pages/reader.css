@@ -103,6 +103,8 @@ html[data-reading-font="typing"] .reader__text{font-family:var(--font-typing)}
   font-size:1.05em;line-height:1.3;text-align:center;
 }
 .reader__body{counter-reset:none}
+/* A long chapter's room while its text loads (reader.js, showChapter). */
+.reader__body[data-reserve]{min-height:100vh;min-height:100svh}
 .reader__para{position:relative;margin:0 0 var(--text-para-gap, .95em);scroll-margin-top:calc(var(--header-h, 56px) + var(--space-4))}
 .reader__para:focus{outline:none}
 .reader__para:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:4px}
