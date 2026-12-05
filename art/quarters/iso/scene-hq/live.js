@@ -125,7 +125,7 @@
   /* ---- seeing through what stands in front: a thing drawn after a figure (so in front of it) whose drawn box covers SEE_MIN of the figure's box fades
      (the class see, opacity .3, 200 ms; at once with reduced motion). Only the things after the figure in its scene's list are tested, each by the
      screen boxes of its pieces (cached for the view), at most once a frame, and only when a figure has moved or changed pose. ---- */
-  const SEE_MIN = 0.25;
+  const SEE_MIN = 0.25, SEE_PART = 0.1;   // a part of a tall thin thing fades from a tenth, a whole thing from a quarter
   /* what a figure sits on, lies on or uses stays solid: the task's seat and every thing that goes to the same task (the desk, the stool, the bed, the keg),
      the thing visited, the dog's bed. Named by data-id in st.using (cleared when a new action begins). */
   const usingSet = () => { const s = new Set(st.using || []); if (st.gafter) s.add(st.gafter); if (st.dogAfter) s.add(st.dogAfter); return s; };
@@ -166,8 +166,11 @@
       const b = figBox(w, e); if (!b) continue; const area = (b[2] - b[0]) * (b[3] - b[1]); if (area <= 0) continue; const ink = inkPts(w, e, b);
       for (let g = e.nextElementSibling; g; g = g.nextElementSibling) {
         if (!g.hasAttribute("data-bb") || mine.has(g.id) || g.style.display === "none" || want.has(g) || (g.dataset.id && own.has(g.dataset.id))) continue;
-        const sr = sRects(g), u = sr.u; if (u[0] >= b[2] || u[2] <= b[0] || u[1] >= b[3] || u[3] <= b[1]) continue;
-        for (const q of sr.r) { const ox = Math.min(q[2], b[2]) - Math.max(q[0], b[0]), oy = Math.min(q[3], b[3]) - Math.max(q[1], b[1]); if (ox > 0 && oy > 0 && ox * oy >= SEE_MIN * area && (!ink || inkCover(ink, q) >= SEE_MIN)) { want.add(g); break; } }
+        /* a thing drawn in parts (a lamp, a post, a rail) fades by part: only the part that covers the figure */
+        const fp = g._fp || (g._fp = [...g.children].filter((c) => c.classList && c.classList.contains("fp"))), units = fp.length ? fp : [g];
+        for (const gg of units) { if (want.has(gg)) continue;
+          const sr = sRects(gg), u = sr.u; if (u[0] >= b[2] || u[2] <= b[0] || u[1] >= b[3] || u[3] <= b[1]) continue;
+          for (const q of sr.r) { const ox = Math.min(q[2], b[2]) - Math.max(q[0], b[0]), oy = Math.min(q[3], b[3]) - Math.max(q[1], b[1]); if (ox > 0 && oy > 0 && ox * oy >= (fp.length ? SEE_PART : SEE_MIN) * area && (!ink || inkCover(ink, q) >= (fp.length ? SEE_PART : SEE_MIN))) { want.add(gg); break; } } }
       }
     }
     /* the Deck in one-room mode: what the hall's corner and the rooms beside it draw over the deck's own patch of the screen fades too, so the deck can be seen with no figure behind the wall */

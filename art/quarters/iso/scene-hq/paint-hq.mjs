@@ -14,7 +14,7 @@ import { leaves, bbOf, dirW, RIM_DEFS, STATE_RIM } from "../scene/lib.mjs";
 import { hullOf } from "../scene/paint.mjs";
 import { SWITCH_IDS } from "./house.mjs";
 import { DECK } from "./deck.mjs";
-import { fadeBoxes, ROOMS, ROOM_IDS, DOORS, W, D, drawThing, roomAt, nearestRoom, r2, countEls } from "./hq-lib.mjs";
+import { fadeBoxes, drawParts, ROOMS, ROOM_IDS, DOORS, W, D, drawThing, roomAt, nearestRoom, r2, countEls } from "./hq-lib.mjs";
 
 export const STATE_CSS = [
   ...[...SWITCH_IDS, "bowls"].map((s) => `.sx:not(.s-${s}) .on-${s},.sx.s-${s} .off-${s}{display:none}`),
@@ -218,7 +218,7 @@ export function paintHouse(h, o = {}) {
     if (q.strand) { flushWalls(); things += `<g class="rm rm-deck" data-room="deck" data-bb="${bbAttr(q.bb)}">${q.svg}</g>`; continue; }
     if (q.wall) { flushWalls(); wallRoom = q.room; wallRun.push(q); flushWalls(); continue; }
     flushWalls();
-    const d = drawThing(R, q.node, { under: !q.sprite });
+    const parts = q.sprite ? null : drawParts(R, q, view, W, D, { under: true }), d = parts || drawThing(R, q.node, { under: !q.sprite });
     let pre2 = "";
     if (q.shadow === "top") { const b = bbOf([q.node]); pre2 += R.footShadow(b, b[2], { round: !!q.round, cast: 0.08, pad: 0.015, contactOp: 0.5, castOp: 0.3 }); }
     if (q.shadow === "wall") pre2 += R.wallShadow(d.under);

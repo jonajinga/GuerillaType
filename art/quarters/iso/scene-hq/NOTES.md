@@ -335,4 +335,10 @@ through it (the hall corner over the deck chair, the lantern post in the cellar,
   thing to cover 25 percent of the figure's drawn parts (`inkPts` in `live.js`: sample points inside the pose's smaller parts), not only of its box. The typing state in four
   views is a case in check 14 (the lamp, the chalkboard, the flag stand and the stool stay solid). The cellar move overlaps: the house leaves in .3 s and the cellar
   starts arriving at .19 s, so no frame is empty and neither is ever full while the other shows.
+- **By part:** lamps, flag stands, posts, rails, pipes and the telescope (`PART_THINGS` in `hq-lib.mjs`) are drawn as one group per part (class `fp`, own `data-fb`, in the painter's
+  order of the part boxes; about 75 more elements in the busiest view: house 1,545 / 1,509 / 1,460 / 1,518, live worst 1,540). A part fades from 10 percent of the figure's
+  drawn parts (`SEE_PART`), the rest of the thing stays solid; a whole thing still needs 25 percent. In the view 3 typing state the lamp's shade fades, its pole and base do not
+  (check 14 sets the state with `goTo("main")` and asserts this).
+- **The doorway step:** the walk is timed, so a step between two samples is the walking speed times the frame's length (about 0.10 at 60 frames a second, 0.118 for a frame
+  of 20 ms). Ten solo runs gave 0.100 to 0.118, so a limit of 0.12 failed now and then under load. The limit is 0.2 (one late frame); a jump is far larger.
 - **Weak:** a chair the figure passes behind fades with its seat; small faces lose their light and dark sides, so far detail is a little flatter.

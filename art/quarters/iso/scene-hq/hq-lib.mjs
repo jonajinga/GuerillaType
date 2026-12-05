@@ -3,7 +3,7 @@
    The scene's own library (../scene/lib.mjs) supplies the renderer, the tokens and the time model. */
 
 import { ROOMS } from "./room-hq.mjs";
-import { P, rot, rotVec, order, rbb } from "../kit.mjs";
+import { P, rot, rotVec, order, rbb, group } from "../kit.mjs";
 import { RANK, leaves } from "../scene/lib.mjs";
 
 export const W = 5, D = 4;                      // the main room: the rotation origin of every view
@@ -128,14 +128,27 @@ export const r2 = (v) => Math.round(v * 100) / 100;
 export const r1 = (v) => Math.round(v * 10) / 10;
 
 /* Tight fade boxes for a thing: the boxes of its parts, joined while the join stays snug (the union's volume at most 1.6 times the two together), so a lamp is a base,
-   a thin pole and a shade, not one tall box round all three. A thing that is one snug box gets none (its sort box serves). Text for data-fb, or "". */
-export function fadeBoxes(node, sortBox) {
-  let bs = leaves([node]).map((l) => l.bb).filter((b) => b && b.every(Number.isFinite)).map((b) => b.slice());
+   a thin pole and a shade, not one tall box round all three. Returns the clusters, each with its box and its leaves ([] when the thing is one snug box). */
+export function fadeClusters(node, sortBox) {
+  let cs = leaves([node]).filter((l) => l.bb && l.bb.every(Number.isFinite)).map((l) => ({ box: l.bb.slice(), leaves: [l] }));
   const vol = (b) => Math.max(1e-4, (b[3] - b[0]) * (b[4] - b[1]) * (b[5] - b[2])), uni = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.min(a[2], b[2]), Math.max(a[3], b[3]), Math.max(a[4], b[4]), Math.max(a[5], b[5])];
   const near = (a, b) => a[0] <= b[3] + 0.02 && b[0] <= a[3] + 0.02 && a[1] <= b[4] + 0.02 && b[1] <= a[4] + 0.02 && a[2] <= b[5] + 0.02 && b[2] <= a[5] + 0.02;
   for (let again = true; again;) { again = false;
-    for (let i = 0; i < bs.length && !again; i++) for (let j = i + 1; j < bs.length && !again; j++) { const u = uni(bs[i], bs[j]); if (near(bs[i], bs[j]) && vol(u) <= 1.6 * (vol(bs[i]) + vol(bs[j]))) { bs[i] = u; bs.splice(j, 1); again = true; } } }
-  if (!bs.length || bs.length > 24) return "";
-  const u = bs.reduce((a, b) => uni(a, b)); if (bs.length === 1 && vol(u) >= 0.8 * vol(sortBox || u)) return "";
-  return bs.map((b) => b.map(r2).join(" ")).join(";");
+    for (let i = 0; i < cs.length && !again; i++) for (let j = i + 1; j < cs.length && !again; j++) { const u = uni(cs[i].box, cs[j].box); if (near(cs[i].box, cs[j].box) && vol(u) <= 1.6 * (vol(cs[i].box) + vol(cs[j].box))) { cs[i] = { box: u, leaves: [...cs[i].leaves, ...cs[j].leaves] }; cs.splice(j, 1); again = true; } } }
+  if (!cs.length || cs.length > 24) return [];
+  const u = cs.reduce((a, c) => uni(a, c.box), cs[0].box); if (cs.length === 1 && vol(u) >= 0.8 * vol(sortBox || u)) return [];
+  return cs;
+}
+export const fadeBoxes = (node, sortBox) => fadeClusters(node, sortBox).map((c) => c.box.map(r2).join(" ")).join(";");
+
+/* Tall thin things (a lamp, a flag stand, a post, a rail, a pipe, a telescope) are drawn in parts, one group each (class fp) in the painter's order of their boxes, so the
+   live page can fade the part that covers a figure and leave the rest solid. Returns { svg, fb } or null for a thing drawn whole. */
+export const PART_THINGS = /^(lamp-|flag-stand|post-|rail-|pipe|telescope)/;
+export function drawParts(R, q, view, W2, D2, o = {}) {
+  if (!PART_THINGS.test(q.id || "")) return null;
+  const cs = fadeClusters(q.node, q.bb); if (cs.length < 2 || cs.length > 8) return null;
+  const idx = order(cs.map((c) => ({ bb: c.box })), view, W2, D2);
+  let svg = "";
+  for (const i of idx) { const c = cs[i], d = drawThing(R, group(c.leaves, {}), o); svg += `<g class="fp" data-fb="${c.box.map(r2).join(" ")}">${d.svg}</g>`; }
+  return { svg, under: q.shadow === "wall" ? drawThing(R, q.node, o).under : "" };
 }

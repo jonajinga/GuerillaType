@@ -422,7 +422,7 @@ const DEPTH_JS = ({ who, view, pts }) => {
   const r = await page.evaluate(() => { clearInterval(window.__t); const R = HQ.router(), s = window.__s; let worst = 0, wall = null; for (let i = 0; i < s.length; i++) { if (!(R.inRoom(s[i][0], s[i][1]) || R.inDoor(s[i][0], s[i][1])) && !wall) wall = s[i]; if (i) worst = Math.max(worst, Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1])); } const d = HQ.doors.find((q) => q.id === "main-bunk"); return { n: s.length, wall, worst, crossed: s.some((p) => p[0] > d.x0 && p[0] < d.x1 && p[1] > d.y0 && p[1] < d.y1) }; });
   if (r.wall) bad.push(`the gorilla was in a wall at ${r.wall.map((v) => v.toFixed(2))}`);
   if (!r.crossed) bad.push("never seen in the main to bunk doorway");
-  if (r.worst > 0.12) bad.push(`a step of ${r.worst.toFixed(2)} floor squares between two frames: the walk jumps`);
+  if (r.worst > 0.2) bad.push(`a step of ${r.worst.toFixed(2)} floor squares between two samples: the walk jumps (a frame at walking speed is about 0.1; the walk is timed, so a late frame is longer)`);
   await page.click('[data-room="hall"]'); await page.waitForTimeout(150);
   await page.screenshot({ path: path.join(here, "stills", "walk-frame.png") });
   await page.click('[data-sw="study"]'); const before = await page.evaluate(() => HQ.st.on.has("study")); await page.waitForTimeout(100); await page.click('[data-sw="study"]'); await page.waitForTimeout(500);
@@ -1012,10 +1012,13 @@ const yardWalks = [];
       const chars = [];
       for (const w of ["g", "d"]) { if (HQ.A[w].sc !== sc) continue; const e = host.querySelector("#" + ids[w][k]); if (!e || e.style.display === "none") continue; const r = e.querySelector(".mir").getBoundingClientRect(); if (r.width * r.height > 0) chars.push({ w, e, at: kids.indexOf(e), r, area: r.width * r.height }); }
       const cover = (g, c) => { let best = 0; for (const t of (g.getAttribute("data-fb") || g.getAttribute("data-bb")).split(";")) { const p = proj(t.trim().split(" ").map(Number)), ox = Math.min(p[2], c.r.right) - Math.max(p[0], c.r.left), oy = Math.min(p[3], c.r.bottom) - Math.max(p[1], c.r.top); if (ox > 0 && oy > 0) best = Math.max(best, (ox * oy) / c.area); } return best; };
-      const using = new Set(HQ.see.using()), seen = kids.filter((g) => g.classList.contains("see"));
-      for (const g of seen) if (g.dataset.id && using.has(g.dataset.id)) out.fails.push(`the seat or thing in use fades (${g.dataset.id})`);
-      for (const g of seen) { out.faded++; if (sprites.has(g.id)) { out.fails.push(`a figure itself fades (${g.id})`); continue; } if (!(HQ.st.focus && HQ.st.room === "deck" && g.dataset.room !== "deck") && !chars.some((c) => kids.indexOf(g) > c.at && g.hasAttribute("data-bb") && cover(g, c) >= 0.245)) out.fails.push(`${g.dataset.id || g.getAttribute("data-bb")} fades with no figure it covers by a quarter (a thing hiding only a strip of a figure stays solid) (${HQ.A.g.x.toFixed(2)},${HQ.A.g.y.toFixed(2)}, dog ${HQ.A.d.x.toFixed(2)},${HQ.A.d.y.toFixed(2)})`); }
-      for (const c of chars) for (let i = c.at + 1; i < kids.length; i++) { const g = kids[i]; if (!g.hasAttribute("data-bb") || sprites.has(g.id) || g.style.display === "none" || (g.dataset.id && using.has(g.dataset.id))) continue; const f = cover(g, c); if (f > 0.27 && HQ.see.rects(g).r.some((q) => { const fb = HQ.see.box(c.w), ox = Math.min(q[2], fb[2]) - Math.max(q[0], fb[0]), oy = Math.min(q[3], fb[3]) - Math.max(q[1], fb[1]); return ox > 0 && oy > 0 && (ox * oy) / ((fb[2] - fb[0]) * (fb[3] - fb[1])) >= 0.27 && HQ.see.ink(c.w, q) >= 0.27; })) { out.must++; if (!g.classList.contains("see")) out.fails.push(`${g.dataset.id || g.getAttribute("data-bb").slice(0, 40)} covers ${(f * 100).toFixed(0)} percent of the ${c.w === "g" ? "gorilla" : "dog"} and does not fade (${HQ.A[c.w].x.toFixed(2)},${HQ.A[c.w].y.toFixed(2)})`); } }
+      const using = new Set(HQ.see.using()), unitsOf = (g) => { const fp = [...g.children].filter((c) => c.classList && c.classList.contains("fp")); return fp.length ? fp : [g]; };
+      const seen = kids.flatMap((g) => unitsOf(g).filter((u) => u.classList.contains("see")).map((u) => ({ u, g })));
+      for (const { g } of seen) if (g.dataset.id && using.has(g.dataset.id)) out.fails.push(`the seat or thing in use fades (${g.dataset.id})`);
+      for (const { u, g } of seen) { out.faded++; if (sprites.has(g.id)) { out.fails.push(`a figure itself fades (${g.id})`); continue; } const part = u !== g; if (!(HQ.st.focus && HQ.st.room === "deck" && g.dataset.room !== "deck") && !chars.some((c) => kids.indexOf(g) > c.at && g.hasAttribute("data-bb") && cover(u, c) >= (part ? 0.095 : 0.245))) out.fails.push(`${g.dataset.id || g.getAttribute("data-bb")}${part ? " (a part)" : ""} fades with no figure it covers enough (a thing hiding only a strip of a figure stays solid) (${HQ.A.g.x.toFixed(2)},${HQ.A.g.y.toFixed(2)}, dog ${HQ.A.d.x.toFixed(2)},${HQ.A.d.y.toFixed(2)})`); }
+      for (const c of chars) for (let i = c.at + 1; i < kids.length; i++) { const g = kids[i]; if (!g.hasAttribute("data-bb") || sprites.has(g.id) || g.style.display === "none" || (g.dataset.id && using.has(g.dataset.id))) continue;
+        for (const u of unitsOf(g)) { const part = u !== g, lim = part ? 0.13 : 0.27, f = cover(u, c);
+          if (f > lim && HQ.see.rects(u).r.some((q) => { const fb = HQ.see.box(c.w), ox = Math.min(q[2], fb[2]) - Math.max(q[0], fb[0]), oy = Math.min(q[3], fb[3]) - Math.max(q[1], fb[1]); return ox > 0 && oy > 0 && (ox * oy) / ((fb[2] - fb[0]) * (fb[3] - fb[1])) >= lim && HQ.see.ink(c.w, q) >= lim; })) { out.must++; if (!u.classList.contains("see")) out.fails.push(`${g.dataset.id || g.getAttribute("data-bb").slice(0, 40)}${part ? " (a part)" : ""} covers ${(f * 100).toFixed(0)} percent of the ${c.w === "g" ? "gorilla" : "dog"} and does not fade (${HQ.A[c.w].x.toFixed(2)},${HQ.A[c.w].y.toFixed(2)})`); } } }
       return out.fails.length;
     };
     window.__seeOut = out;
@@ -1090,16 +1093,21 @@ const yardWalks = [];
     for (const f of r) bad.push("speed: " + f);
     notes.push("200 ms (0 with reduced motion), one pass a frame, none at rest");
   }
-  // the typing state (gorilla at the main desk, dog on its bed): a thin thing fades only by what it covers, so the floor lamp's pole in view 3 stays solid, and the chalkboard, the flag stand and the hall's pole stay solid in view 0
+  // the typing state (gorilla at the main desk, dog on its bed): tall thin things fade by part. In view 3 the floor lamp's shade, which covers the gorilla's arm and lap, fades while its pole and base stay solid;
+  // the chalkboard, the flag stand and the stool stay solid in every view
   {
     const r = await sp.evaluate(async () => {
-      const out = []; HQ.st.reduce = true; HQ.st.life = false; await HQ.goInside();
-      for (const v of [0, 1, 2, 3]) { HQ.setView(v); await new Promise((r2) => setTimeout(r2, 400)); const seen = [...document.querySelectorAll(".l-things > .see")].map((g) => g.dataset.id);
-        for (const id of ["lamp-main", "chalkboard", "flag-stand", "stool"]) if (seen.includes(id)) out.push(`view ${v}: ${id} fades in the typing state`); }
+      const out = []; HQ.st.reduce = true; HQ.st.life = false; await HQ.goInside(); await HQ.goTo("main"); await new Promise((r2) => setTimeout(r2, 600));
+      if (Math.hypot(HQ.A.g.x - 1.93, HQ.A.g.y - 2.27) > 0.6) out.push(`the gorilla is not at the main desk (${HQ.A.g.x.toFixed(2)},${HQ.A.g.y.toFixed(2)})`);
+      for (const v of [0, 1, 2, 3]) { HQ.setView(v); await new Promise((r2) => setTimeout(r2, 600)); const seen = [...document.querySelectorAll(".l-things > .see")].map((g) => g.dataset.id);
+        for (const id of ["lamp-main", "chalkboard", "flag-stand", "stool"]) if (seen.includes(id)) out.push(`view ${v}: ${id} fades whole in the typing state`);
+        if (v === 3) { const lamp = document.querySelector('.l-things > [data-id="lamp-main"]'), parts = lamp ? [...lamp.querySelectorAll(":scope > .fp")] : [];
+          if (parts.length !== 3) out.push(`view 3: the lamp is drawn in ${parts.length} parts, not 3`);
+          else { const z = (p) => +p.getAttribute("data-fb").split(" ")[2], by = [...parts].sort((a, b) => z(a) - z(b)), f = by.map((p) => p.classList.contains("see")); if (!f[2] || f[0] || f[1]) out.push(`view 3: the lamp's parts (base, pole, shade) fade as ${f.join("/")} and must be false/false/true`); } } }
       return out;
     });
     for (const f of r) bad.push("typing state: " + f);
-    notes.push("typing state, four views: the thin lamp, the chalkboard and the flag stand stay solid");
+    notes.push("typing state, four views: the lamp's shade fades over the gorilla (view 3) with the pole and base solid; the chalkboard and the flag stand stay solid");
   }
   const sn = serr.slice(0, 3); await sp.close();
   ok(`seeing through: ${notes.join("; ")}; ${tot.must} must-fade tests, ${tot.n} samples in the last pass`, !bad.length && !sn.length, [...bad.slice(0, 6), ...sn].join(" || "));
