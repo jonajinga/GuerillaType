@@ -45,6 +45,12 @@ All five recommendations accepted:
   - Patches are drawn as embroidery (a stitched border, a woven face) in ink, paper, brass and the material colors. They show on the profile and on the jacket in the quarters; a person's picture keeps only the rank patch, so it stays clean at small sizes.
 - **Earned, never bought.** Ribbons, medals and patches are honors: never sold in the Depot, never traded, never given by hand. (Decided by the owner, December 5, 2026: "yes, earned only, I accept.")
 
+## The owner's answers on the fourth board (December 5, 2026)
+
+- Accepted, as the last round before approval: tapered medal drapes with one soft fold, miniatures carrying the full medals' emblems, a soft highlight on the keys, a sailboat for July and a falling leaf for October, and a lighter canvas so the groups part in a rack.
+- The canvas jacket is the default; an olive jacket is offered in the Supply Depot.
+- A patch for every game, and one for every boss.
+
 ## The insignia system
 
 - **Shape rises with the rank.** The first ranks wear a cloth patch, the leaders a framed shield, the commanders a round badge edged in brass, and Legend a badge of its own.
