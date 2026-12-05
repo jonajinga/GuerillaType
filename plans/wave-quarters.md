@@ -89,7 +89,7 @@ Every batch is drawn and waits for the owner's approval. Each lives on an art br
 | D14 | art/quarters-pets | Eleven pets in every pose and coat, their homes, beds, cloths, bowls and collars, and the first-pet choice | Under review |
 | D15 | art/quarters-keyboards | Keyboards on the desk, the computer behind them, the typewriter alone; the workbench drawn as a working page | None known |
 | D17, D18, D20 | art/quarters-iso | Seven outsides: the treehouse, the houseboat, the mountain cabin, the desert outpost, the lighthouse, the cave and the train car | None known |
-| D21, D22 | art/quarters-d21 | The castle, the observatory, the ruin, the airship and the submarine | Under review |
+| D21, D22 | art/quarters-d21 | The castle, the observatory, the jungle ruin, the sky station and the submarine | The sky station's second balloon is small; the submarine's hull is faint at phone size |
 | D24 | art/quarters-yard | The garden: five crops and a mixed plot through seven stages, rest, watered and dry soil, four seasons, day and night | Watered and dry soil differ only a little in the small bed |
 | D26 | art/quarters-yard | The cottage's walls, roofs, trims, doors and porch lights; 34 yard things | The porch lights are small; the yard has no spring yet |
 | D25 | (the board alone) | The four places as one system | Decided; see below |
