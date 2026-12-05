@@ -1118,7 +1118,16 @@
                 if (want ? bk === want : bk !== "very-long") pool.push(all[i]);
               }
               if (sel === "daily") it = pool.length ? pool[Math.floor(dh / QS) % pool.length] : null;
-              else it = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+              else if (pool.length) {
+                /* A work first (engine/quotes.js, pickQuote in a file):
+                   each quote weighed by 1 over its work's count of the
+                   length, wn, or of any length, wa. */
+                var tw = 0, ws = [], wj, wr;
+                for (wj = 0; wj < pool.length; wj++) { ws.push(1 / ((want ? pool[wj].wn : pool[wj].wa) || 1)); tw += ws[wj]; }
+                wr = Math.random() * tw;
+                it = pool[pool.length - 1];
+                for (wj = 0; wj < pool.length; wj++) { if (wr < ws[wj]) { it = pool[wj]; break; } wr -= ws[wj]; }
+              }
               norm = true;
             }
             if (!it || !it.text) return;

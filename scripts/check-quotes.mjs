@@ -177,6 +177,118 @@ const inside = [];
 for (let i = 0; i < a.length; i++) for (let j = 0; j < a.length; j++) if (i !== j && !(older.has(a[i].id) && older.has(a[j].id)) && !(isPassage(a[j]) && !isPassage(a[i])) && flatText[j].length > flatText[i].length && flatText[j].includes(flatText[i])) inside.push(`${a[i].id} in ${a[j].id}`);
 chk(inside.length === 0, "no quote is a part of another", inside.slice(0, 3).join("; "));
 
+console.log("\n## The quotes the finder found, by batch (notes/quotes.md, Exhaustive)");
+/* scripts/find-quotes.mjs proposes, a person reads every candidate,
+   notes/quotes-batch-<n>.md records the review, and
+   scripts/add-library-quotes.mjs writes the kept ones, marked `batch`. */
+{
+  const { DupIndex, words: fwords, collectionTooLate, MIN_WORDS, MAX_WORDS } = await import("./find-quotes.mjs");
+  const lib = new Map(JSON.parse(readFileSync(resolve("src/data/library.json"), "utf8")).map((b) => [b.slug, b]));
+  const batched = a.filter((q) => (sources[q.id] || {}).batch);
+  const batchNos = [...new Set(batched.map((q) => sources[q.id].batch))];
+  chk(batched.length > 0, "there are quotes the finder found", `${batched.length} in batch${batchNos.length === 1 ? "" : "es"} ${batchNos.join(", ")}`);
+  const LINK = /^\/read\/\?book=([a-z0-9-]+)&ch=(\d+)&p=(\d+)$/;
+  const noLink = batched.filter((q) => { const s = sources[q.id]; const m = LINK.exec(s.link || ""); return s.from !== "library" || !m || !lib.has(m[1]); });
+  chk(noLink.length === 0, "every one has its reader link: a book of the library, its chapter and its paragraph", noLink.slice(0, 3).map((q) => q.id).join(", "));
+  const offBounds = batched.filter((q) => fwords(q.text) < MIN_WORDS || fwords(q.text) > MAX_WORDS);
+  chk(offBounds.length === 0, `every one is ${MIN_WORDS} to ${MAX_WORDS} words`, offBounds.slice(0, 3).map((q) => `${q.id} (${fwords(q.text)})`).join(", "));
+  const late = batched.filter((q) => { const s = sources[q.id]; const b = lib.get(LINK.exec(s.link)[1]) || {}; return !(s.y <= 1930) || !(b.pubYear <= 1930) || (typeof q.year === "number" && q.year > 1930) || (q.sourceKind === "part" && collectionTooLate("Poetry", q.author)); });
+  chk(late.length === 0, "nothing dated after 1930: the work's year, and for a piece of a collection, its author died by 1930", late.slice(0, 3).map((q) => q.id).join(", "));
+  /* Near duplicates: each against every other quote but a passage (a
+     passage may hold a quote; the check above). */
+  const idx = new DupIndex();
+  const near = [];
+  for (const q of a) {
+    if (/^p-/.test(q.id)) continue;
+    const hit = (sources[q.id] || {}).batch ? idx.find(q.text) : null;
+    if (hit) near.push(`${q.id} ~ ${hit}`);
+    idx.add(q.id, q.text);
+  }
+  const idx2 = new DupIndex();
+  for (const q of [...a].reverse()) {
+    if (/^p-/.test(q.id)) continue;
+    const hit = (sources[q.id] || {}).batch ? idx2.find(q.text) : null;
+    if (hit) near.push(`${q.id} ~ ${hit}`);
+    idx2.add(q.id, q.text);
+  }
+  chk(near.length === 0, "no near duplicates: none shares most of its runs of three words with another quote", [...new Set(near)].slice(0, 3).join("; "));
+  /* The kept lists are the record: every kept line is on the site, and
+     every quote of a batch is a kept line. */
+  const kept = new Map();
+  for (const n of batchNos) {
+    const f = JSON.parse(readFileSync(resolve(`scripts/lib/quotes-batch-${n}.json`), "utf8"));
+    for (const k of f.kept) kept.set(`${n}\u0000${k.link}\u0000${k.text}`, true);
+  }
+  const unrecorded = batched.filter((q) => !kept.has(`${sources[q.id].batch}\u0000${sources[q.id].link}\u0000${q.text}`));
+  chk(unrecorded.length === 0 && kept.size === batched.length, "the quotes of each batch are exactly the lines its review kept (scripts/lib/quotes-batch-<n>.json)", `${batched.length} quotes, ${kept.size} kept${unrecorded.length ? `; ${unrecorded.slice(0, 3).map((q) => q.id).join(", ")}` : ""}`);
+}
+
+console.log("\n## The random quote picks a work first (engine/quotes.js, randomQuote)");
+{
+  const E = await import(pathToFileURL(resolve("src/assets/js/engine/quotes.js")).href);
+  const shards = (await import(pathToFileURL(resolve("src/_data/quoteShards.js")).href)).default;
+  const weights = (await import(pathToFileURL(resolve("src/_data/quoteWeights.js")).href)).default;
+  const live = a.filter((q) => q && q.id && q.text);
+  /* The chance of each work, worked out exactly from the files and their
+     weights: a file by its weight, then a quote in it by 1 over its
+     work's count. Every work with a quote of the length should have
+     1 in (number of works). */
+  for (const b of ["short", "medium", "long", "very-long", "any"]) {
+    const key = E.weightKey(b);
+    const W = weights[key];
+    const total = W.reduce((x, y) => x + y, 0);
+    const chance = new Map();
+    for (const sh of shards) {
+      const pool = Object.values(sh.items).filter((q) => E.inBand(q, b));
+      const ws = pool.map((q) => 1 / (key === "any" ? q.wa : q.wn));
+      const sum = ws.reduce((x, y) => x + y, 0);
+      pool.forEach((q, i) => { const k = E.workKey(q); chance.set(k, (chance.get(k) || 0) + (W[sh.n] / total) * (ws[i] / sum)); });
+    }
+    const works = new Set(live.filter((q) => E.inBand(q, b)).map(E.workKey));
+    const fair = 1 / works.size;
+    let worst = 0;
+    for (const k of works) worst = Math.max(worst, Math.abs((chance.get(k) || 0) / fair - 1));
+    chk(chance.size === works.size && worst < 0.02, `${b}: each of the ${works.size.toLocaleString("en-US")} works is as likely as any other`, `worst ${(worst * 100).toFixed(2)}% from even`);
+  }
+
+  /* And drawn many times through randomQuote itself, with the files
+     served from memory: the work with the most quotes comes up about
+     as often as any work, not as often as its quotes would make it. */
+  const prevFetch = globalThis.fetch;
+  globalThis.fetch = async (u) => {
+    const m = /\/data\/quotes\/(\d+)\.json$/.exec(String(u));
+    const body = m ? shards[Number(m[1])].items : /quote-weights\.json$/.test(String(u)) ? weights : null;
+    return { ok: !!body, status: body ? 200 : 404, json: async () => body };
+  };
+  try {
+    const pool = live.filter((q) => E.inBand(q, "any"));
+    const per = new Map();
+    for (const q of pool) per.set(E.workKey(q), (per.get(E.workKey(q)) || 0) + 1);
+    const [bigKey, bigN] = [...per.entries()].sort((x, y) => y[1] - x[1])[0];
+    const DRAWS = 20000;
+    let big = 0, last = "", repeats = 0;
+    for (let i = 0; i < DRAWS; i++) {
+      const q = await E.randomQuote("random", last);
+      if (!q) continue;
+      if (q.id === last) repeats++;
+      last = q.id;
+      if (E.workKey(q) === bigKey) big++;
+    }
+    const expect = DRAWS / per.size;
+    chk(big < expect * 2 + 5 * Math.sqrt(expect) && repeats === 0, `the work with the most quotes (${bigN}) comes up as often as any work, and never the same quote twice running`, `${big} of ${DRAWS} draws, about ${expect.toFixed(0)} for any work; by its quotes it would have had ${Math.round(DRAWS * bigN / pool.length)}`);
+    const FULL = 4000, expectFull = FULL / per.size;
+    let bigFull = 0;
+    for (let i = 0; i < FULL; i++) if (E.workKey(E.pickQuote(live, "any", "")) === bigKey) bigFull++;
+    chk(bigFull < expectFull * 2 + 5 * Math.sqrt(expectFull), "and the same over the whole list (pickQuote, for a tag)", `${bigFull} of ${FULL} draws, about ${expectFull.toFixed(1)} for any work; by its quotes ${Math.round(FULL * bigN / pool.length)}`);
+    const favs = live.slice(0, 50);
+    const seen = new Set();
+    for (let i = 0; i < 4000; i++) seen.add(E.pickQuote(favs, "all", "").id);
+    chk(seen.size === favs.length, "your favorites are still each as likely as the next (\"all\")", `${seen.size} of ${favs.length} seen`);
+  } finally {
+    globalThis.fetch = prevFetch;
+  }
+}
+
 console.log("\n## Passages (notes/quotes.md, Passages)");
 /* Until their release (src/_data/held.js) the passages wait in
    src/data/held/passages.json, and the quotes hold none. */
@@ -255,6 +367,22 @@ async function browserHalf(B) {
       await page.waitForTimeout(500);
       const okText = want ? t.replace(/\s+/g, " ").startsWith(String(want).replace(/\s+/g, " ").slice(0, 30)) : t.length > 0;
       chk(okText && !asked.includes("/data/quotes.json") && asked.some((u) => /^\/data\/quotes\/\d+\.json$/.test(u)), `the practice page types ${addr.split("?")[1]} from one quote file, without /data/quotes.json`, `${[...new Set(asked)].join(" ")} | ${t.slice(0, 30)}`);
+    }
+
+    /* A work first (engine/quotes.js, randomQuote): the head of the
+       page holds the files' weights, picks a file with a weight for
+       the length, and the files carry each quote's work counts. */
+    {
+      const weights = (await import(pathToFileURL(resolve("src/_data/quoteWeights.js")).href)).default;
+      asked.length = 0;
+      await page.goto(`${B}/practice/?mode=quote&quote=long`, { waitUntil: "domcontentloaded" });
+      await page.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 15000 }).catch(() => {});
+      const head = await page.evaluate(() => ({ qw: window.__ttQW || null, shard: window.__ttQuoteShard }));
+      const served = await page.evaluate(() => fetch("/data/quote-weights.json").then((r) => r.json()).catch(() => null));
+      const file = await page.evaluate((n) => fetch(`/data/quotes/${n}.json`).then((r) => r.json()).catch(() => null), head.shard);
+      const items = file ? Object.values(file) : [];
+      chk(!!head.qw && JSON.stringify(head.qw) === JSON.stringify(weights) && JSON.stringify(served) === JSON.stringify(weights), "the practice page's head and /data/quote-weights.json hold the quote files' weights, as the build works them out");
+      chk(head.shard >= 0 && weights.long[head.shard] > 0 && items.length > 0 && items.every((q) => q.wn >= 1 && (q.text.length >= 400 || q.wa >= 1)), "a long quote comes from a file with a weight for long, whose quotes carry their work's counts", `file ${head.shard}, weight ${weights.long[head.shard]}`);
     }
 
     /* The practice page: the link names a gone quote. */

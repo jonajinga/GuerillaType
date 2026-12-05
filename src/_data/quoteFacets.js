@@ -17,6 +17,11 @@ export default {
     dictionary: quotes.filter((q) => q.from === "dictionary").length,
     checked: quotes.filter((q) => q.from === "checked").length,
     bartlett: quotes.filter((q) => q.found && q.found.in === "bartlett").length,
-    read: quotes.filter((q) => q.from === "library" && !q.found).length,
+    /* Found by reading the site's texts with a list of an author's
+       known lines as a guide: not a passage (a "very long" quote, picked
+       by its own rule) and not one the finder proposed (batch). */
+    read: quotes.filter((q) => q.from === "library" && !q.found && !q.batch && !/^p-/.test(q.id)).length,
+    combed: quotes.filter((q) => q.from === "library" && q.batch).length,
+    passages: quotes.filter((q) => /^p-/.test(q.id)).length,
   },
 };

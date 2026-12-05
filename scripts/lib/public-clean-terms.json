@@ -90,7 +90,9 @@
       "scripts/lib/rhymes.json",
       "scripts/lib/twisters.json",
       "scripts/quotes-verification.json",
-      "notes/data/**"
+      "notes/data/**",
+      "scripts/lib/quotes-batch-*.json",
+      "notes/quotes-batch-*.md"
     ],
     "site": [
       "data/books/**",
