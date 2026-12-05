@@ -1,0 +1,386 @@
+# The Quarters wave: Quarters, the Supply Depot, Your cache, the Trading Post, avatars, keyboards, pets and coins
+
+The owner asked on December 5, 2026 for the revamp of Quarters and of everything tied to it to be a wave of its own. This plan cuts that wave into releases, smallest first. Each release stands alone, is true in both builds (`GT_ACCOUNTS=1` and off), and names what it adds, the files it touches, the gates it needs or changes, its effect on the calm ceilings, any migration in the account service (additive only), and the art it waits for.
+
+It builds on plans/quarters.md (Q1, Q2a, Q2b, QW1, QW2, the Art place of release 253 and Every place at every step of release 261 are live), on the owner's answers of December 1, 2026 (plans/next-2026-12-07.md, the three Quarters sections, kept on the planning branch), and on the answers of December 5 below. Where this plan and plans/quarters.md differ, this plan holds; QW3 to QW5 of plans/quarters.md are carried out here.
+
+## What is already decided (not reopened)
+
+- Free for everyone. Coins are earned by practice and never sold. Partner keyboards are bought or earned with coins only; a partner's name never appears in the repository or the built site.
+- Accounts are optional and lock nothing. Quarters, pets and keyboards work without an account, kept in this browser, and are kept the same on every device with one.
+- Every feature starts on and can be turned off; the privacy page says how.
+- An isometric view, built as a new layer, with today's art redrawn kind by kind. The front walls rise when the view is outside and drop, cut away, when it is inside. The camera turns in 90-degree steps.
+- Free placement on a grid on the floor, the walls and the ceiling: move, turn, put away, undo. Today's places stay as starting suggestions. A keyboard way to do all of it, and the list view kept.
+- Avatars with bodies, one rig per species, at hero finish, with eight poses: idle, walk, sit and type, read, stretch, sleep, wave and cheer. The fingers follow real keystrokes at the desk computer. Reduced motion shows still poses. Each species' body comes to the owner first as a design page with two or three variants.
+- Avatar and quarters colors are the person's choice; every color offered reads in both themes. The mascot keeps ink and paper, with only the bandana and the orangutan's hair (#B0521F) in color.
+- The G board is always in the body. A full keyboard sits on the desk, skins the live keyboard and the Stats key map, and shows on the profile, in the layout the person types on.
+- The desk computer runs any mode, and a run there counts as any other run.
+- A pet: the first is earned, the others are bought with coins. The garden may rest while its owner is away, and never dies.
+- Visits: a snapshot of the room with a guestbook first; live visits only after live races exist.
+- The order: QW3, then free placement, then the door and avatars, then the computer, then more rooms. The art order: the avatar rig, then the hero items (desk, computer, door, shelf, trophy case, pet, garden), then the rest at standard finish, about ten things a release.
+
+## The owner's answers (December 5, 2026)
+
+Asked while this plan was written; each took the choice recommended.
+
+1. **The new view ships when the inside is whole.** The isometric view reaches visitors once the room and all 75 things (with the 14 finishes) are redrawn in it, for every kind's inside at once. Outsides follow kind by kind; until a kind is redrawn, its outside keeps today's picture. No half-empty room is ever shown. Releases that need no new art (wallpaper, the shelves, keyboards, the Depot) ship meanwhile.
+2. **The rig moves with anime.js and SVG.** The site's own copy of anime.js moves SVG parts. Decision N1 (notes/decisions-2026-11-24.md) is closed without the Rive trial.
+3. **The first pet is chosen when the Hut is built:** any one Standard pet (dog, cat, tortoise, gecko or fish), free.
+4. **Pet names are chosen from a list** the site supplies, as handles are; never typed.
+5. **Quarters things join gear:** bought quarters things, pets and keyboards sell back at half and can be traded. Steps, kinds, styles, rooms and anything earned never can.
+6. **The room counts as one control:** one grid with one Tab stop, the arrow keys moving between things, and the calm gate taught to count such a grid once.
+7. **Visits come right after the computer,** before more rooms.
+8. **Full keyboards first.** The 28 finishes for the G board (art/slots on art/items-1) wait until people have had the full keyboards a while.
+
+## Designs first (the owner, December 5, 2026)
+
+The owner: "I think I'd like you to build all of the items and quarters and what not first. I'd like to see the designs for it all before getting you to ship it." So no release below ships until the designs it shows are drawn and approved. Every family comes to the owner as a design page (a private board, its link kept out of the repository), drawn by code in art/ as the standard requires, each piece in light and dark, at its sizes, beside today's drawing where there is one, with the checks' results under it. Batches, in order; independent ones are drawn at the same time:
+
+- **D1. The isometric kit and the room.** Projection, the three tones on the three faces, depth order, the camera's four views, walls up outside and cut away inside, and the room's shell at all five steps, with a desk, a bookcase and a rug to prove the kit.
+- **D2. The gorilla's body,** two or three variants, each in the eight poses, front and back three-quarter views, with its gear sockets.
+- **D3. The hero items:** desk, computer and its three old machines, door and its styles, shelf, trophy case, pet's bed, garden bed.
+- **D4 to D10. Every other thing** (the 75 of today and the 14 finishes) in the new view, about ten a batch.
+- **D11 to D13. The orangutan, the chimpanzee and the mandrill.**
+- **D14. Pets** in the new view, with beds, homes and the first-pet choice.
+- **D15. Keyboards** on the desk in the new view, and on the live keyboard and the Stats key map.
+- **D16. Garments** on the bodies.
+- **D17 to D22. The outsides** of the thirteen kinds, two or three a batch, each at five steps and in its styles.
+- **D23. Rooms** (Study, Bunk room, Workshop, Trophy hall, Deck, Cellar) and the larger plot.
+- **D24. The garden** through its growth and its rest, through the seasons.
+- **D25. The four places as one system** at phone and computer widths, light and dark, with real drawings in place of the swatches of the first board.
+
+Once a batch is approved, the releases that need it are built as planned below; they ship in their order once the owner gives the word.
+
+## Records to bring in line (in the first release)
+
+- art/STANDARD.md, sections 3 and 6, still say a character's ink and paper follow the theme. Since December 1 an avatar may take any color the person chooses, each reading in both themes; the theme's ink and paper stay the default. The mascot alone keeps the old rule. The standard is changed to say so.
+- notes/working-method.md, "Designs and the Apple rules", still allows a label cut with an ellipsis. CLAUDE.md (November 29, 2026) says text is never cut off; a label wraps. The note is changed to match.
+- plans/quarters.md gains one line under "World class" pointing here.
+
+## The four places as one system
+
+Today the Supply Depot, Your cache, the Trading Post and Your quarters are four pages with four layouts, three item sheets and two sets of group names. A person should feel one system with four verbs: **get** things in the Supply Depot, **keep** them in Your cache, **trade** them on the Trading Post, and **live with** them in Your quarters.
+
+### One catalog
+
+Everything a person can own is one kind of record, whatever it is: a hat, a keyboard, a pet, a desk, a wallpaper, a room. Each has an id, a name, a grade (Standard, Rare, Unique or Revolutionary), a price from the grade or "earned" with the feat that earns it, and where it goes (worn, on the desk, in the room, outside). The engine already prices gear and quarters from the same three numbers (50, 150 and 400); this wave makes the rest follow:
+
+- **Groups, in one order everywhere.** You (Head, Face, Neck, Back, Torso, Flag, Looks); Your picture (Frame, Bandana, Background, Nameplate); Typing (Keyboards, Cursor, Effects); Quarters (Rooms, Furniture, Walls and floors, Outside, Kinds and styles, Art frames); Pets.
+- **One switch on top.** The Supply Depot and Your cache open with a segmented switch of three: **You**, **Keyboards** and **Quarters** (pets sit in Quarters, where they live). Until keyboards are sold, the switch has two parts, You and Quarters, so nothing on the page promises what is not there.
+- **One item sheet.** The shared sheet, wherever a thing is pressed: the thing large, its name, its grade in words, its price with the coin drawing, a line on where it goes, and its state ("You own this", "Worn", "On your desk", "In the study"). Under that, at most two equal buttons that fit the state (Try on and Buy; Wear and Take off; Place in your quarters and Put away), and under them, as plain links, Sell back and, with accounts, List on the Trading Post. The same sheet opens from the Depot, Your cache, the Trading Post, the room and the list view.
+
+### The four pages
+
+Every page follows the design standard: a large title with its help button (the i box), one line of controls, quiet rows, the shared sheet, no chips, no cards and no arrows, every target at least 44 px, no sideways scroll on the page, and no words cut off.
+
+- **Supply Depot** (/you/depot/). The large title, your picture large with the balance beside it (the coin drawing and the number), then the switch. Under it, the group's shelves: each a quiet row with the group's name and how many you own of how many, which opens the shelf in place; a shelf is a line of pictures with names under them, scrolling inside itself, with See all. Two quiet rows at the foot: Missions (where coins come from) and Your cache.
+- **Your cache** (/you/cache/). The large title, your picture, the same switch, and what you own as quiet rows by group: each thing's picture, its name, and at the right where it is ("Worn", "On your desk", "Not placed"). The kits stay under You. A row at the foot leads to the Supply Depot, and with accounts a second leads to the Trading Post.
+- **Trading Post** (/you/trading-post/, with accounts only). The large title, your coins, then the same quiet rows: Offers to you first, then Open offers with one pop-up button to filter by group (the Depot's groups, in the same order), then Your listings. A thing opens the shared sheet with Take it, Offer, or Withdraw. Nothing changes in its rules (5 listings, 24-hour cooldown, 1 to 10,000 coins).
+- **Your quarters** (/you/quarters/). The scene is the page (QW1). Edit opens the tray of Your cache's Quarters group in the shared sheet, so the things to place are the same rows a person sees in Your cache. The list view stays, with the same rows.
+
+### What this changes in the calm ceilings
+
+The switch shows one of three groups at a time, so the Depot's interface words fall (179 words at 390 px today, most of them the twelve shelf titles of gear and the quarters shelves together). Your cache gains the switch (one control) and loses its slot filter (one control). The Trading Post's filters fold into one pop-up button. Each of these releases lowers ceilings with `CALM_WRITE=1`; none raises one.
+
+## Coins: what the wave costs and pays
+
+### What a typist earns
+
+From the rewards table (engine/depot.js: daily 10, weekly 50, monthly 200, the year's 1,000, a campaign 100, each achievement 10 once), the daily drop (5 to 25 coins on the first good run of a day, about 15 on average), and Service milestones once the Service release ships (20 coins for each 3,600 points, at most 100 a week; plans/next-2026-12-07.md):
+
+| Typist | A week | A year |
+|---|---|---|
+| Every day, every mission | about 390, and up to 490 with Service | about 20,300, and up to 25,500 with Service |
+| Regular: four days a week, 20 to 30 minutes | about 230 (dailies 40, the weekly 50, the monthly about 46, drops about 60, Service about 30) | about 12,000 |
+| Light: two days a week, 10 minutes | 50 to 100 | 2,500 to 5,000 |
+
+Achievements add about 5,050 once (505 achievements, 10 each), spread over the months they are earned.
+
+### What there is to buy
+
+| | Coins |
+|---|---|
+| Gear today, without the 249 country flags (78 Standard, 76 Rare, 9 Unique) | 18,900 |
+| Country flags | 12,450 |
+| Quarters today: steps 12,250; things 6,600 (54, 18 and 3); kinds 3,000; styles 1,650; art frames 800 | 24,300 |
+| **Added by the wave** (estimates where the art is not final) | |
+| Wallpaper and flooring, 14 already drawn | about 1,100 |
+| Full keyboards, 37 on art/items-1 | 5,500 |
+| Garments for the Torso slot, 6 | 850 |
+| Pets (5 Standard, 2 Rare, 1 Unique) and their beds and homes | about 1,850 |
+| The garden's seeds | about 400 |
+| Desk computers, 3 | 600 |
+| Rooms, 6 (prices below) | 9,800 |
+| Plot things outside (path, fence, gate, lookout, vehicle bay and the rest) | about 1,150 |
+| Door knockers and bells | about 200 |
+| **The wave in all** | **about 21,500** |
+
+After the wave, everything but the country flags costs about 64,700 coins. A person who types every day owns it all in about two and a half years; a regular typist in about five and a half.
+
+### Whether the prices still make sense
+
+They do, and they stay as they are (plans/coins.md, decision 3).
+
+- **Something to buy every week.** A regular typist earns a Standard thing (50) in under two days of practice and a Rare (150) in under a week. Most of what the wave adds is Standard or Rare.
+- **Steps are held back by practice, not coins.** A regular typist reaches the Lodge's hundred days in about 25 weeks with about 5,750 coins earned, of which the steps take 4,250. Coins pile up ahead of the steps, so the wave's new things give them somewhere to go instead of leaving a balance with nothing to spend on.
+- **Each room is affordable when its step opens.** The prices are set so a regular typist can buy a step's rooms within a few weeks of building it: the Study 600 (Bungalow), the Bunk room 1,200 and the Workshop 1,500 (Lodge), the Trophy hall 2,000, the Deck 2,000 and the Cellar 2,500 (Field headquarters).
+- **Nothing costs upkeep.** No pet, garden or room ever asks for coins to keep it; the garden rests and the pet waits.
+- **The economy stays closed.** No release adds a way to earn. Selling back returns half, so buying and selling always loses coins (check-depot holds this); trading moves coins between people and makes none. The first pet and the garden are free, so a new typist is never shut out of the parts that are alive.
+- **Earned things keep their place.** The owl (every lesson), the panther (100 wpm), the pup (a 100-day streak), the Airship and the Submarine stay earned only, goals coins cannot reach.
+
+## Budgets
+
+### Drawing on a mid-range phone
+
+The room is drawn as SVG built in the browser from code, as today (no canvas), so it stays sharp, follows the themes through CSS, and each thing can be a named part for a screen reader.
+
+- **First draw** of the room under 100 ms, and of the whole plot from outside under 200 ms, measured in a gate with Chromium's CPU slowed four times.
+- **At most 400 SVG elements** for the room in view and 1,200 for the plot from outside. Rooms not in view are drawn at low detail (their walls and the things' outlines).
+- **Turning the camera** under 150 ms: each of the four views is built once, when first asked for, and kept.
+- **Moving a thing** at 60 frames a second: a move changes only that thing's transform and the depth order of its neighbors.
+- **Motion** only by transform and opacity, at most 12 moving parts at once, paused when the page is out of view (as QW2 does), and none with reduced motion.
+- **Script.** The isometric core under 25 KB compressed. Art loads by family and by kind, when needed; the page's first load stays under 150 KB compressed. The typing engine loads only when the desk computer is pressed. Today's quarters script is 55.6 KB and its art 214 KB before compression.
+- A new gate, `quarters-perf`, holds these numbers.
+
+### Files per deploy
+
+Cloudflare Pages takes at most 20,000 files a deploy on the free plan (checked in Cloudflare's documentation, December 5, 2026), and `scripts/check-standard-ebooks.mjs` holds the build under 19,000. The wave adds very few files:
+
+- Art is written into JavaScript modules, as scripts/quarters-art.mjs does now: one module per family of things and one per kind, about 40 files in all.
+- No release adds a page for each thing, pet, keyboard or person. A visit uses the public page, which one Pages function already serves for every person (`/u/*`).
+- The wave's budget is 60 files. Each release states its count, and `check-standard-ebooks` fails past 19,000 as it does today.
+
+### The account service on the free plan
+
+The free plan allows 100,000 requests a day, 10 ms of CPU a request, and in D1 5 million rows read and 100,000 written a day, with 5 GB stored; since September 1, 2026, D1 refuses queries past those limits until midnight UTC (Cloudflare's documentation, December 5, 2026).
+
+- **The service never draws.** It only checks what it is sent (cleanQuarters), which stays well under 10 ms with a placed layout capped at 120 things.
+- **Placement costs no rows.** Where things sit is a preference, kept the same on every device through the existing sync, not a table.
+- **Purchases** cost one row each, as today (`trade_quarters`, `trade_holdings`).
+- **A visit** costs one read of the public summary and one read of at most 50 guestbook rows; the summary is cached at the edge for a minute.
+- **The guestbook** keeps the last 50 stickers a room, and one sticker from each visitor a day; a knock is one message in the Inbox, at most one a visitor a day.
+- **Partner keyboards** are one small table, read through one route that is cached at the edge for an hour.
+- The service's daily count (the one planned for live races) covers these routes too, and a visit that would pass the day's limit shows the snapshot without the guestbook, with a plain line saying why.
+
+## Accessibility
+
+Every release meets plans/accessibility.md: WCAG 2.2 AA, usable with any one input, nothing by color alone, and reduced motion respected.
+
+### Reading the room
+
+- **The room is one grid.** One Tab stop; the arrow keys move from thing to thing in the order a sighted person reads the room (back wall, then left wall, then the floor from back to front); Home and End go to the first and last; Enter opens the thing's sheet. Each thing is named with its state: "Oak desk, with your keyboard and today's mission. Press Enter for choices."
+- **Describe the room.** A button beside the title opens a plain description, written from the same data the drawing uses: "The main room, at night, with a waxing moon in the window. On the back wall, the window and your picture. Under the window, the oak desk with your keyboard. On the floor, the green rug and the cat asleep on its bed." The same text is the drawing's accessible name, so a screen reader meets the room as words.
+- **The list view stays** for everything, with the same rows and the same sheet.
+- **Forced colors:** every thing has an outline drawn in `CanvasText`, and focus is a drawn ring, never color alone.
+- **Zoom and small screens:** at 320 px and at 200 percent zoom the room scales to fit with no sideways scroll; the list view is one press away.
+
+### Placing things without a mouse
+
+- **In Edit,** Enter picks up the thing in focus. The arrow keys move it one square (up is away from the viewer, whichever way the camera faces), Page Up and Page Down move it between the floor, a wall and the ceiling, R turns it, Delete puts it away, Escape puts it back where it was, Enter sets it down. Control and Z undoes and Control, Shift and Z redoes; the left and right bracket keys turn the camera.
+- **Every move is spoken** through one polite live region: "Oak desk, floor, three squares from the left wall and two from the back, facing the window." A place it cannot go is said plainly: "It doesn't fit there: the bookcase is in the way."
+- **Buttons for the same moves** sit in the edit bar (Move, Turn, Put away, Undo, Done), each 44 px, so switch and voice users never need a key or a drag.
+- **The list view places too:** each thing's sheet has where it stands (Floor, a wall or the ceiling), its square as two steppers, and its facing, with the same checks.
+- **Drag is never the only way.** A pointer can drag a thing, and every drag has the buttons and keys above.
+
+### Visiting and the computer
+
+- A visit opens on the room's description, then the room as the same grid, read only. The guestbook is a list of buttons, one for each preset sticker; leaving one is confirmed in the live region.
+- The desk computer runs the same engine as the practice page, so a screen reader user has the same test, settings and announcements (accessibility phase 2). The zoom into the screen is skipped with reduced motion, and Escape steps back into the room.
+- The avatar's motion never carries meaning that the words do not: "Your gorilla is at the desk; you practiced today" is in the room's description.
+
+The screen reader hand tests (notes/) gain a page for placing a thing and for a visit, run before the free placement release and the visits release ship.
+
+## The releases
+
+Numbered WQ1 onward in the order they ship; each takes the site's next release number when it ships. Gates are named by their npm scripts; "both" means both builds. Every release also runs `voice`, `changelog`, `public-clean` and `no-ellipsis`, and carries its What's new entry and CHANGELOG line in the same commit.
+
+### Part 1. On today's room, while the new view is drawn
+
+These need no isometric art, so they ship while the art track below draws the room.
+
+#### WQ1. Wallpaper and flooring
+
+- **Adds:** the eight wallpapers and six floorings already drawn (art/quarters/room.mjs, lines 8 to 18) on sale in the Supply Depot, and two new places in the room, Walls and Floor; the records above (STANDARD.md, working-method.md, plans/quarters.md).
+- **Files:** art/quarters/room.mjs and items.mjs (into THINGS), engine/quarters.js (two places), quarters-page.js, pages/depot-quarters.js, workers/api profile/routes.ts (cleanQuarters learns the places), the trade catalog the service reads.
+- **Gates:** `quarters`, `quarters-items`, `depot` (both), `trading-post` (on), `calm` for /you/quarters/ and /you/depot/.
+- **Calm:** two rows in the list view and on the Depot's Quarters shelf; within today's ceilings if the help sheet's words do not grow, otherwise a raise of the measured amount with the owner's word.
+- **Migration:** none. **Art:** none new.
+
+#### WQ2. The room shows your practice, I (QW3)
+
+- **Adds:** a wall calendar that marks the days you practiced this month (from the Tent up), and today's mission on the desk, ticked as you go (from the Bungalow up). Nothing is ever taken away for a missed day.
+- **Files:** a new engine/quarters-state.js, a pure function from the profile to what the room shows (days practiced, today's mission and its state, trophies, books, practiced today), which the new view reads later unchanged; art/quarters/items.mjs (calendar, mission card); quarters-page.js; quarters-public.js (the public room shows the calendar only with Show my activity on).
+- **Gates:** `quarters` (node: the state function on fixed profiles), `quarters-items`, `missions`, `public-profile` (on), `calm`.
+- **Calm:** none expected; the room's parts are drawings with names, not new controls.
+- **Migration:** none. **Art:** two small drawings at standard finish.
+
+#### WQ3. The room shows your practice, II (QW3)
+
+- **Adds:** personal bests on the trophy shelf beside achievements (the best speed of each test kind you have run); a ribbon in the book you are typing at your place; pressing the library shelf opens the reader at your place; pressing the trophy case opens your achievements and season honors.
+- **Files:** engine/quarters-state.js, art/quarters/items.mjs, quarters-page.js, spots.js.
+- **Gates:** `quarters`, `quarters-items`, `achievements`, `calm`.
+- **Calm:** none expected.
+- **Migration:** none. **Art:** the ribbon and the best's plaque, standard finish.
+
+#### WQ4. One sheet for every thing
+
+- **Adds:** the shared item sheet in the Depot, Your cache, the Trading Post and Your quarters; the group order above everywhere; the switch (You and Quarters) on the Depot and Your cache; Your cache's slot filter retired for the switch; the coin drawing beside every price.
+- **Files:** a new shared partial for the item sheet, pages/depot-page.js, depot-quarters.js, cache-page.js, the Trading Post's script, quarters-page.js, src/you-depot.njk, you-cache.njk, you-trading-post.njk, the guide's Supply Depot part.
+- **Gates:** `depot`, `quarters`, `apple`, `calm` (both), `trading-post` (on), `anchors` if the guide's headings move.
+- **Calm:** lowers the Depot and Your cache, by measure.
+- **Migration:** none. **Art:** none.
+
+#### WQ5. Your cache holds quarters things
+
+- **Adds:** Your cache's Quarters group: every quarters thing you own, where it is, and Place it or Put away. Bought quarters things sell back at half and can be listed on the Trading Post (answer 5); steps, kinds, styles, rooms and earned things say why they cannot.
+- **Files:** engine/depot.js and engine/quarters.js (refunds and the never-sold list for quarters keys), cache-page.js, workers/api social/trading-post.ts (/trade/sell and listings learn `q:` keys).
+- **Gates:** `depot` (selling and buying again always loses coins, now for quarters keys too), `quarters`, `trading-post` (on), Worker tests, `calm`.
+- **Calm:** Your cache grows by one group under the switch; lower or equal on the first screen.
+- **Migration:** none: `trade_sales.item` and the listings already hold any item id. **Art:** none.
+
+#### WQ6. Keyboards, I: owned and on the desk
+
+- **Adds:** the 37 full keyboards (forms, keycap sets, cases, artisan keys, cables, wrist rests, hands) on sale under the Keyboards part of the switch, which appears now; the owned keyboard on the desk in the room (the `DESK` spot of art/quarters/room.mjs); Your cache's Keyboards group; the keyboard as a showcase on the public page, with Show my keyboard on from the start and a line on the privacy page.
+- **Files:** art/keyboards/ brought from art/items-1, a script to write its site copy (as quarters-art.mjs does), engine/depot.js (a keyboard slot), engine/quarters.js (KEYBOARD_PLACE), the Depot and cache scripts, quarters-public.js, profile/routes.ts (cleanQuarters already checks the keyboard place), the privacy page.
+- **Gates:** `depot`, `quarters`, `quarters-items`, a new `keyboards` gate from art/keyboards/check.mjs (each keyboard draws in every layout and both themes, inside its case), `trading-post` (on), `public-profile` (on), `settings-pages` for the switch, `calm` (both).
+- **Calm:** the switch's third part adds one control and a word on the Depot and Your cache.
+- **Migration:** none: holdings store item ids. **Art:** the keyboard board on art/items-1, approved under the standing approval of November 28, 2026; checked against the art standard before it is wired.
+
+#### WQ7. Keyboards, II: the live keyboard and Stats
+
+- **Adds:** the owned keyboard skins the on-screen keyboard under the typing text and the key map in Stats, in the layout the person types on (QWERTY, Dvorak, Colemak and the rest), with a switch in Settings to keep the plain keyboard.
+- **Files:** the on-screen keyboard's drawing (viz/keyboard-geometry.js and its caller), the Stats key map, settings.
+- **Gates:** `typing-perf` (the keyboard draws at once on a first visit, as the owner asked on December 3), `layouts`, `onscreen-keyboard`, the Stats gates (`stats-a11y`, `stats-numbers`), `settings-pages`, `anchors` and `calm`.
+- **Calm:** one switch in Settings.
+- **Migration:** none. **Art:** the same keyboards.
+
+#### WQ8. Partner keyboards
+
+- **Adds:** with accounts, keyboards made with partners, each one data definition by art/keyboards/schema.json, kept in the account service and added by the owner from the desk; the partner's name on that keyboard's own sheet and plate, served when the page loads. Sold for coins like any keyboard. With accounts off they are absent and nothing else changes.
+- **Files:** workers/api (a route that lists active partner keyboards, cached for an hour; a desk route to add, edit or retire one, checked against the schema), the Depot script (reads the list at run time), the desk page.
+- **Gates:** `depot` (on), `keyboards`, `public-clean` (no partner name in the repository or the build), Worker tests, `calm` (on).
+- **Calm:** none on the off build; a shelf's rows grow on the on build only when the owner adds a keyboard.
+- **Migration:** a new table for partner keyboards (id, definition, grade, active, added), additive. **Art:** none; examples in tests use the made-up maker already in art/keyboards/partners/.
+
+#### WQ9. Pets, I
+
+- **Adds:** the first pet, chosen free from the five Standard pets when the Hut is built (answer 3); the monkey, bat and parrot sold with coins; the owl, panther and pup earned by their feats; beds and homes in their solid colors and prints, the collar in a bandana color, and a name chosen from the site's list (answer 4). The pet lives in the pet's place of today's room, asleep or awake by the time of day.
+- **Files:** art/pets/ brought from art/pets, engine/quarters.js (pets as quarters keys, the earned one counted from the profile, never stored as a purchase), a names list in src/_data, quarters-page.js, the Depot and cache scripts, cleanQuarters.
+- **Gates:** `quarters`, `quarters-items`, a new `pets` gate (each pet and home draws in both themes and every coat), `depot`, `trading-post` (on), `voice` (the names list), `calm`.
+- **Calm:** one row in the list view.
+- **Migration:** none: the earned pet is computed, and bought ones are `q:` keys. **Art:** the pets board (art/pets, "not approved yet") comes to the owner as a design page first.
+- **Glossary:** "pet" in the site's words, one word for one thing; "companion" stays in the plans only.
+
+### Part 2. The new view
+
+#### The art track (beside Part 1, on art branches)
+
+Two lanes, each piece coming to the owner as a design page before it is wired in:
+
+- **Lane A, the avatar rig** (the owner's first art): the gorilla's body as a design page with two or three variants; then the orangutan, the chimpanzee and the mandrill (after its head is approved, J23). One rig per species: parts drawn in two views and mirrored to four, the ten faces, sockets for gear and the Torso slot, and the eight poses.
+- **Lane B, the room:** an isometric kit (boxes, slopes and cylinders lit by the standard's three tones, which suit the three visible faces of an isometric form), the room shell at five steps with each kind's wall material, then the hero items at hero finish (desk, computer, door, shelf, trophy case, pet's bed, garden bed), then the other things and the 14 finishes at standard finish, about ten a batch, each drawn in two views and mirrored to four.
+
+#### WQ10. The new view, inside
+
+- **Adds:** the isometric room for every kind, from the Tent to Field headquarters; the camera turning in four steps; the front walls up outside and down inside; the door taking you in, as QW1 does; the living sky in the window; Describe the room; the room as one grid (answer 6). Things stand at today's places as starting suggestions. Field's outside is redrawn; the other kinds keep today's outside picture.
+- **Files:** a new src/assets/js/quarters/iso/ (projection, depth order, cutaway, camera, hit areas, the grid widget), art/quarters/iso/ and its site copy, quarters-page.js, public-room.js (the public room in the new view), check-calm's measure (a composite grid counted once).
+- **Gates:** `quarters`, `quarters-items` (every thing at every step in four views, uncovered), a new `quarters-perf`, `screen-reader` (the room's grid and description), `calm` (both; the gate change with the owner's word, December 5), `apple`, `public-profile` (on).
+- **Calm:** /you/quarters/ measured afresh after the gate learns the grid; expected at or under today's 15 controls in the first screen.
+- **Migration:** none. **Art:** Lane B complete for the inside and Field's outside (answer 1).
+
+#### WQ11. Free placement
+
+- **Adds:** Edit: any thing on any square of the floor, a wall or the ceiling, moved, turned and put away, with undo and redo; a thing that does not fit is said and shown; the keyboard, button and list ways above; Put back the suggestions, with a confirmation. The layout is kept the same on every device, and the public room shows it.
+- **Files:** iso/ (placement, collision, history), engine/quarters.js (the layout preference, at most 120 things, merged by time as places are), quarters-public.js and cleanQuarters (the layout, checked square by square against the room's size), quarters-page.js.
+- **Gates:** `quarters` (node: collision, undo, the merge), a new `quarters-place` gate (browser: each way of placing, in both builds, at 390 and 1280 px), `screen-reader` and the hand test, `quarters-perf`, `public-profile` (on), `sync-e2e` (on), `calm`.
+- **Calm:** Edit is a sheet over the page, measured as one; the page itself unchanged.
+- **Migration:** none: the layout is a preference. **Art:** none new.
+
+#### WQ12 to WQ17. Outsides, kind by kind
+
+- **Adds:** two kinds' outsides a release, in the order of their grade (the Rare kinds first, then the Unique, then the Airship and the Submarine), each at five steps and in its styles, with every outside place (door, roof, yard, flag) at every step, as release 261 holds today.
+- **Files:** art/quarters/iso/kinds, its site copy.
+- **Gates:** `quarters-items`, `quarters-perf`.
+- **Calm:** none. **Migration:** none. **Art:** each pair's design page.
+
+### Part 3. The door and avatars
+
+#### WQ18. The door
+
+- **Adds:** the door opens and closes as you step in and out; its four styles redrawn; knockers and bells sold, which ring for a visitor once visits ship.
+- **Files:** iso/, art/quarters/iso/items, the Depot's Outside shelf.
+- **Gates:** `quarters`, `quarters-items`, `depot`, `calm`. **Migration:** none. **Art:** the door at hero finish.
+
+#### WQ19. The gorilla's body
+
+- **Adds:** your gorilla in the room, walking between places, at the desk when you practiced today and resting in the evening when not, reading at the shelf, stretching when a break reminder comes, asleep at night; waving when you come in and cheering for a new step or a new best. Your gear worn on the body. Your chosen colors, or the theme's ink and paper by default. Still poses with reduced motion.
+- **Files:** a new src/assets/js/avatar/ (the rig, the poses, anime.js timelines), art/avatars/gorilla, quarters-page.js, engine/quarters-state.js (what the avatar is doing and why, in words).
+- **Gates:** a new `avatar` gate (every pose in both themes, every gear slot fits, still frames with reduced motion), `depot-fit`, `quarters-perf`, `quarters`, `calm`.
+- **Calm:** none. **Migration:** none. **Art:** Lane A, the gorilla, approved.
+
+#### WQ20 to WQ22. The orangutan, the chimpanzee and the mandrill
+
+One release each, the same files and gates as WQ19; the mandrill waits for its head (J23).
+
+#### WQ23. Garments
+
+- **Adds:** the six garments of the Torso slot, worn on the body in the room and in your picture, blended with the G board as the owner asked on November 28.
+- **Files:** art/slots from art/items-1, engine/depot.js (the Torso slot), the picture code (lib/og/outfit-core.js).
+- **Gates:** `depot`, `depot-fit`, `avatar`, `calm`. **Migration:** none. **Art:** the slots board on art/items-1.
+
+#### WQ24. Pets, II
+
+- **Adds:** your pet follows your avatar, sleeps when it sleeps, and greets you at the door; each pet as its line on the pets board says (the fish swim faster while you type, the bat wakes in the dark theme).
+- **Files:** avatar/, art/pets, quarters-state.js. **Gates:** `pets`, `avatar`, `quarters-perf`. **Calm:** none. **Migration:** none. **Art:** the pets in motion.
+
+#### WQ25. The garden
+
+- **Adds:** a garden bed in the yard that grows with days of practice and rests, never dies, when you are away; seeds in the Supply Depot; the season shows in it.
+- **Files:** art/quarters/iso (garden), engine/quarters-state.js, the Depot's Outside shelf.
+- **Gates:** `quarters` (node: growth and rest on fixed calendars, never dead), `quarters-items`, `depot`. **Calm:** none. **Migration:** none. **Art:** the garden at hero finish.
+
+### Part 4. The computer
+
+#### WQ26. The desk computer
+
+- **Adds:** press the computer and the room steps back while the screen fills with a real test in any mode, counted as any other run; idle, the screen shows your last result; Escape steps back. The ape's fingers follow your real keystrokes, each key to its finger. Three old machines in the Depot (a terminal, a green screen, a laptop).
+- **Files:** quarters-page.js (loads the practice engine only when pressed), the practice shell's embedding, avatar/ (the typing pose driven by key events), art for the machines.
+- **Gates:** `typing-perf`, `screen-reader`, `quarters`, `avatar`, `depot`, `calm`, and the gates of the practice page the shell reaches.
+- **Calm:** the screen is a sheet over the room, measured as one. **Migration:** none. **Art:** the computer at hero finish.
+
+### Part 5. Visits and more rooms
+
+#### WQ27. Visits
+
+- **Adds:** with accounts, a visit to another person's quarters from their public page: the snapshot in the new view, the camera turning, read only, and Describe the room; a guestbook of preset stickers (Nice room, Great shelf, Race me, Keep it up), one a visitor a day; a knock that reaches the owner's Inbox. Let people visit my quarters and Let visitors leave stickers start on, on Your public page; the privacy page says how to turn them off. Blocks are respected.
+- **Files:** the public page's script (u.njk and its parts), workers/api (guestbook routes, the knock through the existing Inbox), the privacy page.
+- **Gates:** `public-profile` (on), `social` (on), `inbox` (on), `screen-reader`, `settings-pages`, Worker tests, `calm` (on).
+- **Calm:** the public page gains one row (Visit) on the on build.
+- **Migration:** a guestbook table (room owner, visitor, sticker, day), keeping the last 50 a room; additive. **Art:** the stickers as small drawings.
+
+#### WQ28 to WQ30. More rooms
+
+- **Adds:** rooms that open by step and coins (prices above): the Study and the Bunk room (WQ28), the Workshop and the Trophy hall (WQ29), the Deck and the Cellar with a larger plot outside, its path, fence, gate, lookout and vehicle bay (WQ30). Each room has its own grid for placement and its own place in the description.
+- **Files:** engine/quarters.js (rooms as `q:room-` keys after their step), iso/ (several rooms, the ones not in view drawn at low detail), art.
+- **Gates:** `quarters`, `quarters-items`, `quarters-place`, `quarters-perf`, `depot`, `trading-post` (on: rooms never sold back or traded), `calm`.
+- **Calm:** one row a room in the list view. **Migration:** none. **Art:** each room's design page.
+
+### Later, not in this wave
+
+Live visits (after live races), a featured room each week, a camp's shared headquarters, photo mode, a blueprint code that shares a layout, and the G board's 28 finishes (answer 8). Each returns to the owner as a question when its turn comes.
+
+## What is measured
+
+- `npm run quarters`, `quarters-items`, `depot` and `trading-post` grow with each release as above.
+- New gates: `quarters-perf` (the drawing budgets), `quarters-place` (every way of placing), `keyboards`, `pets` and `avatar`.
+- `npm run calm` learns to count a composite grid once (WQ10, with the owner's word of December 5); every other ceiling only goes down.
+- The screen reader hand tests gain placing a thing (before WQ11) and a visit (before WQ27).
+
+## Open questions for the owner
+
+Answered so far: the eight above. Still open, each with the choice recommended:
+
+1. **Room prices.** The Study 600, the Bunk room 1,200, the Workshop 1,500, the Trophy hall 2,000, the Deck 2,000 and the Cellar 2,500, so each can be bought within weeks of its step. Recommended as listed.
+2. **Grades of the new things.** Wallpaper, flooring and seeds mostly Standard, a few Rare; nothing new at Unique but the three keyboards and the parrot already drawn. Recommended, so the new things are within a week's coins for a regular typist.
+3. **The knock.** A knock reaches the Inbox as a notification that starts on, at most one a visitor a day. Recommended: yes, with its own switch.
+4. **Kinds' outsides, order.** By grade, Rare first. The alternative is by how many people live in each kind, which the service could count. Recommended: by grade, since it needs no new count and a count of kinds would be one more thing shown about people.
