@@ -43,7 +43,7 @@ All five recommendations accepted:
   - **Library patches:** a book finished, a collection completed.
   - **Camp patches** (with accounts): a camp's own patch, worn by its members.
   - Patches are drawn as embroidery (a stitched border, a woven face) in ink, paper, brass and the material colors. They show on the profile and on the jacket in the quarters; a person's picture keeps only the rank patch, so it stays clean at small sizes.
-- **Earned, never bought.** Ribbons, medals and patches are honors: never sold in the Depot, never traded, never given by hand. (Recommendation, for the owner to confirm.)
+- **Earned, never bought.** Ribbons, medals and patches are honors: never sold in the Depot, never traded, never given by hand. (Decided by the owner, December 5, 2026: "yes, earned only, I accept.")
 
 ## The insignia system
 
