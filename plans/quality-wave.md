@@ -12,6 +12,8 @@ All five recommendations accepted:
 4. The scorecard lives on the owner's desk and is never public.
 5. The owner runs the five-person test. Its script is ready by the end of Phase 2, so the people test the new menus.
 
+**The five-person test is standing** (owner, December 5, 2026: "I don't see why we wouldn't want that persistent so we can always ensure quality"). It runs after every wave and at least once a month, whichever comes first, with five people new to the site each round. The tasks are a fixed core of five (start a test, find today's mission, join a duel, find a book, change the keyboard layout) and two more each round on what was just built. Each round is written up in notes/people-tests/ (the date, the tasks, each hesitation, and its fix); a hesitation stays open until its fix ships, and the next round checks it again. Between rounds the twenty-task test guards the same ground on every release.
+
 ## Rules for the wave
 
 - Every release ships alone, in both builds, with its checks passing and its deploy confirmed.
@@ -62,7 +64,7 @@ The results card's design board is checked against the design standard first. Th
 
 22. **Structured data for search,** as decided: the logo, Article, Quotation, Course, and a check that reads every page's structured data in both builds; then the search console's reports read and what they flag fixed.
 23. **The scorecard,** on the owner's desk: first run started within 10 seconds of arrival; ready to type within 1 second on a phone; zero dropped keystrokes; 30-day improvement for people who practice regularly; the share of visitors back within 7 days; open findings from the accessibility statement. Measured from cookieless totals and the site's own run counts, with nothing personal collected.
-24. **Five people,** five tasks each, from a one-page script; the owner runs it, and each hesitation becomes a fix.
+24. **Five people, the first round** of the standing test: seven tasks from a one-page script and a template for notes/people-tests/; the owner runs it, and each hesitation becomes a fix.
 25. **A hand test with assistive technology:** a screen reader user and a keyboard-only user try the same five tasks; findings go into the accessibility statement and are fixed.
 
 ## After the wave
