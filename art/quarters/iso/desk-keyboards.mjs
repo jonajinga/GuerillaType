@@ -406,11 +406,11 @@ function bellSolids(cx, cy, z, ring) {
 }
 
 /* ---- the desk kit: the board, and what goes with it, on the desk ------------------------------------------------- */
-export const DESK_W = 2.4, DESK_D = 1.2, KB_CX = 0.86, KB_FRONT = 1.0;
+export const DESK_W = 2.4, DESK_D = 1.2, KB_CX = 1.2, KB_FRONT = 1.0;
 
 /* cable segments from the board's back to the desk's back edge, and over it */
-function cableSolids(def, x0, y0, z, w) {
-  const c = def.cable, out = [], cw = 0.014, xc = x0 + w / 2, jog = 0.1, xa = xc, xb = xc + jog, yBend = Math.max(0.22, y0 - 0.14);
+function cableSolids(def, x0, y0, z, w, o = {}) {
+  const c = def.cable, out = [], cw = 0.014, xc = x0 + w / 2, jog = o.jog ?? 0.1, xa = xc, xb = xc + jog, yBend = o.jog ? y0 - 0.035 : Math.max(0.22, y0 - 0.14);
   const seg = (xs, ys, xe, ye, zz) => { const bx = Math.min(xs, xe) - cw / 2, by = Math.min(ys, ye) - (xs === xe ? 0 : cw / 2); return box(bx, by, zz, Math.abs(xe - xs) + cw, Math.abs(ye - ys) + (xs === xe ? 0 : cw), cw, T("cable")); };
   out.push(box(xc - 0.016, y0 - 0.012, z + 0.006, 0.032, 0.014, 0.014, "steel"));                // the plug
   out.push(seg(xa, y0 - 0.012, xa, yBend, z), seg(xa, yBend, xb, yBend, z), seg(xb, yBend, xb, 0.004, z));
@@ -462,7 +462,7 @@ export function deskKit(def, o = {}) {
   if (hasLights) for (const p of poolSolids(w, d, z + 0.002, def.lights.scale ?? 1)) solids.push(move(p, x, y, 0));
   solids.push(move(kb, x, y, z));
   if (def.rest) solids.push(restSolid(def, x + w * 0.12, y + d + 0.012, z, w * 0.76));
-  if (def.cable) solids.push(...cableSolids(def, x, y, z, w));
+  if (def.cable) solids.push(...cableSolids(def, x, y, z, w, o));
   return solids;
 }
 
@@ -480,9 +480,17 @@ export function deskSolids(def, o = {}) {
   const night = o.mode === "dark", view = o.view ?? 0, solids = [];
   const desk = HERO.desk.build({ keyboard: false, book: false, thing: false, lit: night });
   solids.push(place(desk, 0, DESK_W, DESK_D, 0, 0));
-  if (o.computer !== false) solids.push(move(HERO.desktop.build({ screen: night ? "lit" : "idle", view }), 1.52, 0.08, DESK_SURFACE));
-  if (o.radio) solids.push(DESK_THINGS.radio.draw(1.0, 0.1, 0, { z: DESK_SURFACE, view, W: DESK_W, D: DESK_D }));
-  solids.push(...deskKit(def, { level: o.level ?? 1, ...(def.build || {}) }));
+  /* the computer stands at the back, centered behind the board, its screen toward the chair; its own little keyboard
+     is left off (the board is the keyboard). The typewriter needs no computer, so it stands alone, centered. */
+  const withComp = o.computer !== false && def.form !== "typewriter";
+  if (withComp) {
+    const c = HERO.desktop.build({ screen: night ? "lit" : "idle", view });
+    c.items = c.items.filter((it) => !(it.polys && it.polys.some((p) => p.mat === "cloth" && p.lines)));
+    const cm = group(c.items, { id: "desktop" }); cm.shadow = [0.04, 0.04, 0.8, 0.62];
+    solids.push(move(cm, KB_CX - 0.4, -0.04, DESK_SURFACE));
+  }
+  if (o.radio) solids.push(DESK_THINGS.radio.draw(1.78, 0.08, 0, { z: DESK_SURFACE, view, W: DESK_W, D: DESK_D }));
+  solids.push(...deskKit(def, { level: o.level ?? 1, jog: withComp ? 0.46 : undefined, ...(def.build || {}) }));
   return solids;
 }
 export function level(S) { return S < 48 ? 0 : S < 80 ? 1 : 2; }

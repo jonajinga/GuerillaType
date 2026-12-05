@@ -17,7 +17,7 @@ const row = (cells) => `<div class="row">${cells.join("")}</div>`;
 const sec = (h, p, body) => `<section><h2>${h}</h2><p>${p}</p>${body}</section>`;
 const secs = [];
 
-secs.push(sec("1. The seven forms on the redrawn desk", "The desk keeps its lamp; the computer stands to the right, and the board sits at the front, in the middle, a full one about half the desk's width. Four views, light page then dark page, at the room's scale with the keys as bold bands (S = 52).",
+secs.push(sec("1. The seven forms on the redrawn desk", "The desk keeps its lamp; the computer stands at the back, centered behind the board with its screen toward the chair (its own small keyboard left off), and the board sits at the front, in the middle, a full one about half the desk's width; the typewriter needs no computer, so it stands alone. Four views, light page then dark page, at the room's scale with the keys as bold bands (S = 52).",
   FORM_IDS.map((f) => `<h3>${FORM_NAMES[f]}</h3>` + row([0, 1, 2, 3].flatMap((v) => ["light", "dark"].map((m) => desk(BASE_FORM(f), m, 52, `view ${v}, ${m}`, { view: v }))))).join("")));
 
 secs.push(sec("2. Each form close, every key a cap", "View 0 and view 2 of each form, light and dark, at S = 200.",
