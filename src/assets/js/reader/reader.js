@@ -556,6 +556,10 @@ export function mountReader(host, opts) {
     chapterHead.classList.toggle("visually-hidden", o.quietChapter === c);
     paintPager();
     stopEnd();
+    /* A long chapter keeps the window's height while its text comes, so
+       the chapter buttons and the end controls under it are not in view
+       to be pushed down when it arrives (release 284). */
+    body.toggleAttribute("data-reserve", (o.book.chapters[c].n || 0) >= 12);
     body.innerHTML = `<p class="reader__status">Loading this ${chap}.</p>`;
     paras = [];
     let texts;
@@ -576,6 +580,7 @@ export function mountReader(host, opts) {
     tpHere = typingIn(c, list);
     if (!cursor && tpHere) cursor = { ch: c, para: tpHere.para, part: 0, char: tpHere.char, atStart: false };
     paint(list, cursor);
+    body.removeAttribute("data-reserve");
     if (o.onChapter) o.onChapter(c);
     if (at != null) goTo(at, false);
     return true;

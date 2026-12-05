@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 284: The reader holds its place (2026-12-05)
+
+- A long book opened in the reader (/read/?book=the-moon-pool) shifted its layout by 0.60 on a phone and 0.24 on a computer under a CPU four times slower (0.69 and 0.35 with &zen=1): the chapter's Previous and Next buttons and the end note sat under "Loading this chapter." and the text pushed them down. A chapter of 12 or more paragraphs now keeps the window's height while it loads (reader.js showChapter, reader.css `.reader__body[data-reserve]`), taken off when the text is drawn, so the buttons start below the window.
+- scripts/check-cls.mjs (npm run cls, in release-check, both builds) loads twenty main pages on a phone and a computer under the same slowdown and fails above 0.02. The dictionary's list, 0.20 and 0.10, is held to a ceiling that only goes down.
+
 ## Release 283: Back returns where you came from (2026-12-05)
 
 - The Back link on an item's page (a quote, an idiom, a poem, a parable, a book, a story, a speech and the rest) now returns to the page the person came from, when it was a page of this site that leads here: the search results, the item's own list with its filters, Home, Today, a shelf, an author or a collection. It is named for that page ("Back to search"). The browser's own Back is unchanged. util/back-trail.js reads the document's same-origin referrer; main.js sets the breadcrumb link, read-boot.js the quote reader's.
