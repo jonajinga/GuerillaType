@@ -84,8 +84,11 @@ export function planView(h, S) {
 
 /* the cellar's plan for one view: the keg to sit on, the lantern's lever, the jar on the ledge, and where the dog lies down */
 import { CEL, STAIR, TOP } from "./cellar-plan.mjs";
+export const CELLAR_CLEAR = 0.1;
 export function planCellar(c, S) {
-  const router = makeRouter({ rooms: { cellar: CEL }, doors: [], obstacles: c.nav.obstacles });
+  /* every route in the cellar keeps at least CLEAR beyond the body's radius from every wall and thing: the router sees each obstacle grown by it (the page and the check read these grown rectangles) */
+  const grown = c.nav.obstacles.map((o) => ({ ...o, x0: o.x0 - CELLAR_CLEAR, y0: o.y0 - CELLAR_CLEAR, x1: o.x1 + CELLAR_CLEAR, y1: o.y1 + CELLAR_CLEAR }));
+  const router = makeRouter({ rooms: { cellar: CEL }, doors: [], obstacles: grown });
   const RG = BODY.gorilla, RD = BODY.dog;
   const inCel = (x, y) => x > CEL.x0 && x < CEL.x1 && y > CEL.y0 && y < CEL.y1;
   const snap = (x, y, minR = 0, rad = RG) => {
@@ -109,5 +112,5 @@ export function planCellar(c, S) {
     const spot = best || snap(t.pos[0], t.pos[1], 0.5), rp = reachPoses(c.view, S, spot, t.pos, t.kind, t.e);
     sw.cellar = { spot, mir: rp.mir, svg: rp.svg, reach: Math.round(rp.reach) }; }
   let jar; { const j = c.extras.jar.at, spot = snap(j[0] + 0.85, j[1] - 0.1, 0.0), rp = reachPoses(c.view, S, spot, j, "mid", 195); jar = { spot, mir: rp.mir, svg: rp.svg, reach: Math.round(rp.reach) }; }
-  return { tasks, sw, jar, top: TOP, obstacles: c.nav.obstacles.map((o) => ({ id: o.id, x0: r2(o.x0), y0: r2(o.y0), x1: r2(o.x1), y1: r2(o.y1) })) };
+  return { tasks, sw, jar, top: TOP, obstacles: grown.map((o) => ({ id: o.id, x0: r2(o.x0), y0: r2(o.y0), x1: r2(o.x1), y1: r2(o.y1) })) };
 }

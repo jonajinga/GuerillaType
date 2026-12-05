@@ -23,7 +23,9 @@ const ZF = -CZ, T = 0.28, SILL = 0.45, BAND = ZF + 1.2;                 // wall 
 const BACK_N = { N: [0, -1], S: [0, 1], W: [-1, 0], E: [1, 0] };
 export const WELLS = [{ side: "N", a0: -6.35, a1: -5.55 }, { side: "S", a0: -5.45, a1: -4.65 }];          // the window wells: along the wall, z -0.85 .. -0.4
 export const WELL_Z = [-0.85, -0.4];
-export const LANTERN_AT = { x: -5.4, y: 5.0, hang: 1.32 };                                                // the lantern's box stands this far above the floor
+export const LANTERN_AT = { x: -5.2, y: 5.0, hang: 1.32 };
+export const KEG_AT = [-6.4, 4.4];
+export const BENCH_AT = { x0: -6.95, y0: 3.3, w: 0.9 };                                                // the lantern's box stands this far above the floor
 
 export function buildCellar({ view = 0, S = S0, pre = "c" } = {}) {
   const R = renderer({ view, S, W, D, pre }), pj = proj(view, S), ctx = { view, W, D };
@@ -57,12 +59,20 @@ export function buildCellar({ view = 0, S = S0, pre = "c" } = {}) {
     const into = side === "N" ? [0, 1] : side === "S" ? [0, -1] : side === "W" ? [1, 0] : [-1, 0];
     void into; void hz;
   }
-  for (const side of ["N", "S", "W", "E"]) {
-    const n = BACK_N[side]; if (near(n[0], n[1])) continue;
-    const hz = -0.3, along = side === "N" || side === "S", y0 = side === "N" ? CEL.y0 : CEL.y1 - 0.22, x0 = side === "W" ? CEL.x0 : CEL.x1 - 0.22;
-    if (along) { beams.push(box(CEL.x0, y0, hz, CEL.x1 - CEL.x0, 0.22, 0.28, "woodDark")); for (let a = CEL.x0 + 0.9; a < CEL.x1 - 0.4; a += 1.3) beams.push(box(a, side === "N" ? CEL.y0 + 0.22 : CEL.y1 - 1.0, hz, 0.2, 0.78, 0.28, "wood")); }
-    else { beams.push(box(x0, CEL.y0, hz, 0.22, CEL.y1 - CEL.y0, 0.28, "woodDark")); for (let a = CEL.y0 + 0.9; a < CEL.y1 - 0.4; a += 1.3) beams.push(box(side === "W" ? CEL.x0 + 0.22 : CEL.x1 - 1.0, a, hz, 0.78, 0.2, 0.28, "wood")); }
-  }
+  /* the ceiling, in section: the floor of the workshop above, a plank slab 0.28 thick along each far wall (0.9 deep), its free edge cut square like the near walls, and the joist ends
+     under it at the cut. Seen from above it lies over the strip of floor by the far walls only, so the rest of the cellar stays open. */
+  { const hz = -0.3, DEP = 0.9, far = (side) => !near(BACK_N[side][0], BACK_N[side][1]), farN = far("N"), farS = far("S"), sx1 = STAIR.x0;   // the stairwell is left open: the slab stops short of it
+    if (farN) beams.push(box(CEL.x0 - T, CEL.y0 - T, hz, sx1 - CEL.x0 + T, DEP + T, 0.28, "wood", { boards: 0.3 }));
+    if (farS) beams.push(box(CEL.x0 - T, CEL.y1 - DEP, hz, CEL.x1 - CEL.x0 + 2 * T, DEP + T, 0.28, "wood", { boards: 0.3 }));
+    const ya = farN ? CEL.y0 + DEP : CEL.y0 - T, yb = farS ? CEL.y1 - DEP : CEL.y1 + T, ye = Math.max(ya, STAIR.top);
+    if (far("W")) beams.push(box(CEL.x0 - T, ya, hz, DEP + T, yb - ya, 0.28, "wood", { boards: 0.3 }));
+    if (far("E") && yb > ye) beams.push(box(CEL.x1 - DEP, ye, hz, DEP + T, yb - ye, 0.28, "wood", { boards: 0.3 }));
+    // the joist ends under the free edge: a short beam every 1.3 along it
+    const joist = (x, y, w, d) => beams.push(box(x, y, hz - 0.14, w, d, 0.14, "woodDark"));
+    if (farN) for (let a = CEL.x0 + 0.9; a < sx1 - 0.4; a += 1.3) joist(a, CEL.y0 + DEP - 0.02, 0.2, 0.12);
+    if (farS) for (let a = CEL.x0 + 0.9; a < CEL.x1 - 0.4; a += 1.3) joist(a, CEL.y1 - DEP - 0.1, 0.2, 0.12);
+    if (far("W")) for (let a = ya + 0.9; a < yb - 0.4; a += 1.3) joist(CEL.x0 + DEP - 0.02, a, 0.12, 0.2);
+    if (far("E")) for (let a = ye + 0.9; a < yb - 0.4; a += 1.3) joist(CEL.x1 - DEP - 0.1, a, 0.12, 0.2); }
 
   /* ---- the things ---- */
   const nodes = [], obstacles = [], lights = {}, targets = {}, extras = {};
@@ -84,17 +94,17 @@ export function buildCellar({ view = 0, S = S0, pre = "c" } = {}) {
   add("jar-take", jarAt(ledgeY + 0.48, "pumpkin", 0.28), { shadow: "top", round: true });
   extras.jar = { at: [-7.3, ledgeY + 0.48, 1.12] };
   // a short bench on the north wall
-  { const x0 = -6.95, y0 = 3.3, w = 1.4, d = 0.62, h = 0.84, p = [box(x0, y0, ZF + h - 0.07, w, d, 0.07, "wood", { boards: 0.35 }), box(x0 + 0.05, y0 + 0.05, ZF, 0.09, 0.09, h - 0.07, "woodDark"), box(x0 + w - 0.14, y0 + 0.05, ZF, 0.09, 0.09, h - 0.07, "woodDark"), box(x0 + 0.05, y0 + d - 0.14, ZF, 0.09, 0.09, h - 0.07, "woodDark"), box(x0 + w - 0.14, y0 + d - 0.14, ZF, 0.09, 0.09, h - 0.07, "woodDark"), box(x0 + 0.1, y0 + 0.12, ZF + 0.3, w - 0.2, d - 0.24, 0.04, "wood")];
+  { const x0 = BENCH_AT.x0, y0 = BENCH_AT.y0, w = BENCH_AT.w, d = 0.62, h = 0.84, p = [box(x0, y0, ZF + h - 0.07, w, d, 0.07, "wood", { boards: 0.35 }), box(x0 + 0.05, y0 + 0.05, ZF, 0.09, 0.09, h - 0.07, "woodDark"), box(x0 + w - 0.14, y0 + 0.05, ZF, 0.09, 0.09, h - 0.07, "woodDark"), box(x0 + 0.05, y0 + d - 0.14, ZF, 0.09, 0.09, h - 0.07, "woodDark"), box(x0 + w - 0.14, y0 + d - 0.14, ZF, 0.09, 0.09, h - 0.07, "woodDark"), box(x0 + 0.1, y0 + 0.12, ZF + 0.3, w - 0.2, d - 0.24, 0.04, "wood")];
     solid("bench-cellar", group(p, { id: "bench-cellar" }), { back: "N" });
-    add("vise", group([box(x0 + 1.0, y0 + 0.12, ZF + h, 0.2, 0.16, 0.12, "iron"), box(x0 + 1.04, y0 + 0.28, ZF + h + 0.04, 0.12, 0.05, 0.05, "steel")], { id: "vise" }), { shadow: "top" }); }
+    add("vise", group([box(x0 + w - 0.4, y0 + 0.12, ZF + h, 0.2, 0.16, 0.12, "iron"), box(x0 + w - 0.36, y0 + 0.28, ZF + h + 0.04, 0.12, 0.05, 0.05, "steel")], { id: "vise" }), { shadow: "top" }); }
   // barrels, a cask and a keg to sit on
   const barrel = (id, cx, cy, k, h, mats) => { const r = (v) => v * k; return revolve(cx, cy, ZF, [[r(0.26), 0], [r(0.31), h * 0.22], [r(0.34), h * 0.5], [r(0.31), h * 0.78], [r(0.26), h], [0, h]], "wood", { n: 10, mats, id }); };
   const BM = ["wood", "iron", "wood", "iron", "woodDark"];
   solid("barrel-a", barrel("barrel-a", -6.15, 6.85, 1, 0.95, BM), { round: true });
   solid("barrel-b", barrel("barrel-b", -5.5, 6.9, 1, 0.8, BM), { round: true });
   solid("cask", barrel("cask", -4.75, 6.65, 1.5, 1.15, BM), { round: true });
-  solid("keg", barrel("keg", -5.0, 5.35, 0.85, 0.5, ["wood", "iron", "wood", "iron", "wood"]), { round: true });
-  extras.keg = { x: -5.0, y: 5.35, top: 0.5 };
+  solid("keg", barrel("keg", KEG_AT[0], KEG_AT[1], 0.85, 0.5, ["wood", "iron", "wood", "iron", "wood"]), { round: true });
+  extras.keg = { x: KEG_AT[0], y: KEG_AT[1], top: 0.5 };
   // crates in the south-east corner, one on another
   const crate = (id, x, y, s, z, h) => group([box(x, y, ZF + z, s, s, h, "wood", { boards: 0.2 }), box(x - 0.01, y - 0.01, ZF + z, 0.07, 0.07, h, "woodDark"), box(x + s - 0.06, y - 0.01, ZF + z, 0.07, 0.07, h, "woodDark"), box(x - 0.01, y + s - 0.06, ZF + z, 0.07, 0.07, h, "woodDark"), box(x + s - 0.06, y + s - 0.06, ZF + z, 0.07, 0.07, h, "woodDark")], { id });
   solid("crate-a", crate("crate-a", -4.18, 6.55, 0.62, 0, 0.5), {});
@@ -187,7 +197,10 @@ export function paintCellar(c, o = {}) {
   const B = R.B, pad = 0.2 * S, vb = [B.x0 - pad, B.y0 - pad - 0.1 * S, B.x1 - B.x0 + 2 * pad, B.y1 - B.y0 + 2 * pad + 0.1 * S].map(Math.round);
   const hull = hullOf([[CEL.x0 - T, CEL.y0 - T], [CEL.x1 + T, CEL.y0 - T], [CEL.x1 + T, CEL.y1 + T], [CEL.x0 - T, CEL.y1 + T]].flatMap(([x, y]) => [pj(x, y, ZF - 0.6), pj(x, y, 0)]));
   defs.push(`<clipPath id="${pre}cc"><path d="${poly(hull)}"/></clipPath>`);
-  const dark = `<g class="l-dark" pointer-events="none" clip-path="url(#${pre}cc)"><rect class="on-cellar" x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="url(#${pre}dk)"/><rect class="off-cellar" x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="var(--sx-ao)" fill-opacity=".55"/></g>`;
+  /* by day the cellar is much darker than the rooms above (a deeper dim, only a small lift round the lantern); at dusk and night the dim is as it was */
+  defs.push(`<radialGradient id="${pre}dkd" gradientUnits="userSpaceOnUse" cx="${n(lx)}" cy="${n(ly + 0.9 * S)}" r="${n(3.4 * S)}">${stop(0, "sx-ao", 0.2)}${stop(0.5, "sx-ao", 0.5)}${stop(1, "sx-ao", 0.74)}</radialGradient>`);
+  const rc = (cls, fill, extra = "") => `<rect class="${cls}" x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="${fill}"${extra}/>`;
+  const dark = `<g class="l-dark" pointer-events="none" clip-path="url(#${pre}cc)">${rc("on-cellar not-day", `url(#${pre}dk)`)}${rc("on-cellar only-day", `url(#${pre}dkd)`)}${rc("off-cellar not-day", "var(--sx-ao)", ' fill-opacity=".55"')}${rc("off-cellar only-day", "var(--sx-ao)", ' fill-opacity=".76"')}</g>`;
   const body = `<defs>${defs.join("")}</defs>`
     + `<g class="l-floors">${floors}</g><g class="l-walls">${walls}</g><g class="l-ao">${ao}</g><g class="l-window">${win}</g>`
     + `<g class="l-sun"><g class="only-day" opacity=".55">${patch}</g></g><g class="l-pools"><g ${rm}>${pool}</g></g><g class="l-shadows"><g ${rm.replace('class="', 'class="shd ')}>${mergeShadows(shadowsBy)}</g></g>`
