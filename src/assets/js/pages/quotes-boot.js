@@ -8,7 +8,7 @@
    hundred and fifty to a page, with a pager). This draws every other quote from
    /data/quotes-list.json (src/quotes-list-data.njk), in the same order
    and with the same words, hidden until the controls show them, as the
-   library does (library-boot.js): /quotes/ then shows every quote 150 at
+   library does (library-boot.js): /quotes/ then shows every quote 200 at
    a time, with Show more, and a page past the first shows its own
    hundred and fifty and the pager until a search, a filter or a sort is chosen.
    This adds a check to the quotes this profile has typed, an open book
