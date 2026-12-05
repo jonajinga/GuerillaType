@@ -217,9 +217,15 @@ Smallest first. K1 and K2 need no new art or coins and can ship at any time; K5 
 
 Before K1 and after each release: the keypress time with the keyboard on, the light loop's frame time on a mid-range phone, the live keyboard's compressed size, and the flash gate's worst count. After K3: how many people keep the keyboard on and how many make a build, from the site's own counts, shown only on the owner's desk.
 
+## The owner's answers on the details (December 5, 2026)
+
+The owner accepted all four recommendations:
+
+1. **The page is the workbench**, at `/keyboard/`, and in Your quarters it lives at the bench in the Workshop.
+2. **Six builds** a person may keep.
+3. **Synthesized sound only.** Every voice is made in the browser; recorded sets may come later as Rare items only if synthesis falls short.
+4. **Off on a first visit.** The keyboard starts off (plans/app.md, decision 39), and the workbench and Settings offer it plainly.
+
 ## Open questions for the owner
 
-1. **The name of the page.** I recommend "the workbench", because the Workshop in Your quarters already has a bench where it can live, and the word fits the site's field kit better than "studio".
-2. **How many builds.** I recommend six: enough for a calm keyboard, a lively one and a few to try, while the list stays short and the synced preferences stay small.
-3. **Sounds as recordings.** I recommend synthesis only, as planned: it costs no download, never repeats exactly, and every line is our own. Recorded sets could come later as Rare items if synthesis falls short.
-4. **The keyboard on by default.** Today it starts off (plans/app.md, decision 39). I recommend it stay off for a first visit and that the workbench and Settings offer it plainly, because the first test should show only the text.
+None open.
