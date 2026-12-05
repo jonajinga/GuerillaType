@@ -1,21 +1,29 @@
 /* The 1911 encyclopedia, A to Z (release 264; notes/eb1911.md), on
-   /library/encyclopedia/ (src/library-encyclopedia.njk), on the pattern
-   of the dictionary's page (pages/dictionary-page.js).
+   /library/encyclopedia/ and a page for each letter,
+   /library/encyclopedia/<letter>/ since release 275
+   (src/library-encyclopedia.njk), on the pattern of the dictionary's
+   page (pages/dictionary-page.js). The first page has the letters and
+   the search; a letter's page has that letter's articles, and a search
+   from either finds an article of any letter.
 
    FILES   /data/eb1911/index.json, each letter's pages of the A to Z
            list as [first id, count]; /data/eb1911/az/<l>-<n>.json, a
            page of rows up to about 32 KB, [id, title, characters,
-           sections, paragraphs]; /data/eb1911/titles.json, every row,
-           only for a search. Only one file is asked for at a time.
+           sections, paragraphs]; /data/eb1911/t/<c>.json, only for a
+           search, the rows of every article with a word in its title
+           that starts with c (release 274: one file of every row was
+           too much for a phone). Only one file is asked for at a time.
    PAGES   The list is a run of pages, each a <section> under its
-           letter. Show more, or nearing the end, brings the next page,
-           into the next letter; Show earlier articles the page above.
+           letter. Show more, or nearing the end, brings the next page
+           of the letter; Show earlier articles the page above.
    FINDING An id's page is the last of its letter whose first id is not
-           after it (the files are in id order). A letter goes to its
-           first page; the address names the article at the top
-           (#<id>), so Back returns to it and a link opens there.
-   SEARCH  Every word typed, capitals and accents aside, in a title:
-           the first 200 matches, in order, with a count.
+           after it (the files are in id order). The address names the
+           article at the top (#<id>), so Back returns to it and a link
+           opens there; an id of another letter goes to that letter's
+           page.
+   SEARCH  Every word typed, capitals and accents aside, starts a word
+           of a title: the first 200 matches, in order, with a count.
+           The longest word typed picks the one file to read.
    MARKS   How much of each article is typed, from the typed marks the
            practice page keeps (profile.bookProgress["eb:<id>"]): a
            check when every paragraph is typed, its share when begun.
@@ -30,6 +38,7 @@ import { icon } from "../util/icons.js";
 import { htmlEscape as esc } from "../util/dom.js";
 import { typeTime, DEFAULT_WPM } from "../util/time-text.js";
 import { speedNow, fillTimes } from "../util/time-fill.js";
+import { ebWords } from "../eb1911/slug.js";
 
 const root = document.getElementById("eb");
 if (root) mount();
@@ -42,9 +51,13 @@ function mount() {
   const status = $("eb-status"), empty = $("eb-empty");
   const input = $("eb-q");
   const fmt = (n) => Number(n).toLocaleString("en-US");
+  /* The page's own letter, none on the page that opens the encyclopedia
+     (release 275): its list is that letter's pages, and the other
+     letters are links to pages of their own. */
+  const mine = root.dataset.letter || "";
   const letters = [...document.querySelectorAll("#eb-index .dict-index__a[data-count]")].map((a) => ({ l: a.dataset.letter, pages: Number(a.dataset.pages), a }));
   const letterOf = new Map(letters.map((L) => [L.l, L]));
-  const allPages = letters.flatMap((L) => Array.from({ length: L.pages }, (_, n) => ({ l: L.l, n })));
+  const allPages = letters.filter((L) => L.l === mine).flatMap((L) => Array.from({ length: L.pages }, (_, n) => ({ l: L.l, n })));
   const pageIx = (l, n) => allPages.findIndex((p) => p.l === l && p.n === n);
 
   /* ---- the files, one at a time ---- */
@@ -182,6 +195,9 @@ function mount() {
   async function goTo(id, { focus = false } = {}) {
     const l = id[0];
     if (!letterOf.has(l)) return false;
+    /* An address from before the letters had pages of their own, or an
+       article of another letter: that letter's page, at the article. */
+    if (l !== mine) { location.replace(`/library/encyclopedia/${l}/#${id}`); return true; }
     const idx = await index();
     const pages = (idx.l && idx.l[l]) || [];
     let n = 0;
@@ -194,27 +210,13 @@ function mount() {
     if (focus) { el.tabIndex = -1; el.focus({ preventScroll: true }); }
     return true;
   }
-  for (const L of letters) {
-    L.a.addEventListener("click", async (e) => {
-      e.preventDefault();
-      clearSearch();
-      try {
-        await showPage(L.l, 0);
-        list.firstElementChild.scrollIntoView({ block: "start" });
-        try { history.pushState(null, "", `#${L.a.getAttribute("href").slice(1)}`); } catch {}
-        const h = list.querySelector("h2");
-        if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
-      } catch { status.textContent = "That letter did not load. Check your connection and try again."; }
-    });
-  }
-
   /* ---- search ---- */
   let searching = false;
-  const fold = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/æ/g, "ae").replace(/œ/g, "oe");
   let savedList = null;
   function clearSearch() {
     if (!searching) return;
     searching = false;
+    root.removeAttribute("data-found");
     empty.hidden = true;
     status.textContent = "";
     if (savedList != null) { list.innerHTML = savedList; savedList = null; paint(list); }
@@ -222,20 +224,26 @@ function mount() {
   }
   let timer = 0, ask = 0;
   async function search() {
-    const q = fold(input.value).trim();
-    if (!q) { clearSearch(); return; }
+    const words = ebWords(input.value);
+    if (!words.length) { clearSearch(); return; }
     const mine = ++ask;
     if (!searching) { savedList = list.innerHTML; searching = true; }
+    /* The file of the longest word's first character; none when no
+       title has a word that starts with it. */
+    const key = words.reduce((a, b) => (b.length > a.length ? b : a))[0];
     let rows;
-    try { rows = await one("/data/eb1911/titles.json"); } catch {
+    try {
+      const idx = await index();
+      rows = (idx.w || []).includes(key) ? await one(`/data/eb1911/t/${key}.json`) : [];
+    } catch {
       status.textContent = "The list of articles did not load. Check your connection and try again.";
       return;
     }
     if (mine !== ask) return;
-    const words = q.split(/\s+/).filter(Boolean);
-    const hits = rows.filter((r) => { const t = fold(r[1]); return words.every((w) => t.includes(w)); });
+    const hits = rows.filter((r) => { const t = ebWords(r[1]); return words.every((w) => t.some((x) => x.startsWith(w))); });
     list.innerHTML = hits.length ? `<section class="dict-page" aria-label="Articles found"><ul class="lib-list dict-rows">${hits.slice(0, 200).map(rowHtml).join("")}</ul></section>` : "";
     paint(list);
+    root.toggleAttribute("data-found", hits.length > 0);
     empty.hidden = hits.length > 0;
     empty.textContent = hits.length ? "" : `No article's title holds "${input.value.trim()}". Try fewer letters, or pick a letter.`;
     status.textContent = !hits.length ? "No articles found." : hits.length > 200 ? `${fmt(hits.length)} articles found. The first 200 show; type more to narrow them.` : `${fmt(hits.length)} ${hits.length === 1 ? "article" : "articles"} found.`;

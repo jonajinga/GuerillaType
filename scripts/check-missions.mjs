@@ -239,7 +239,7 @@ console.log("\n## B. Progress, counted from a profile");
   chk(all.campaignsWon === 1 && M.KINDS.every((k) => all[k] && all[k].tasks.length >= 2), "Missions as of now: four missions and the campaigns completed", all.campaignsWon);
   /* The results card's line. */
   const ids = (list, count = 3) => ({ ids: new Set(list), campaign: { count } });
-  chk(M.missionLine(ids([]), ids(["daily:x"], 4)) === "Daily mission done: 4 of 7 days this week.", "the card: a daily mission", M.missionLine(ids([]), ids(["daily:x"], 4)));
+  chk(M.missionLine(ids([]), ids(["daily:x"], 4)) === "Daily mission done: 4 of 7 days.", "the card: a daily mission", M.missionLine(ids([]), ids(["daily:x"], 4)));
   chk(M.missionLine(ids(["weekly:y"]), ids(["weekly:y", "daily:x", "campaign:w"], 7)) === "Daily mission done. Campaign complete.", "the card: the seventh daily completes the campaign");
   chk(M.missionLine(ids([]), ids(["daily:x", "weekly:y"])) === "Daily and weekly missions done." && M.missionLine(ids(["daily:x"]), ids(["daily:x"])) === "" && M.missionLine(null, ids(["daily:x"])) === "",
     "the card: two at once, and nothing for a run that completes nothing");
@@ -360,8 +360,8 @@ console.log("\n## M1. Missions widened (release 223, plans/missions.md)");
   const flat = Object.values(M.POOLS).flat().flat().flatMap((t) => (t.instead ? [t, t.instead] : [t]));
 
   /* 1. The pools reach the whole library, in step. */
-  chk(M.POOLS.daily.length >= 28 && M.POOLS.daily.length <= 32 && M.POOLS.weekly.length > 20 && M.POOLS.monthly.length > 15 && M.POOLS.annual.length > 5,
-    "the pools: about 30 dailies, and the week's, the month's and the year's grown in step", M.KINDS.map((k) => `${k} ${M.POOLS[k].length}`).join(", "));
+  chk(M.ERAS.daily[1].n >= 28 && M.ERAS.daily[1].n <= 32 && M.POOLS.daily.length >= 38 && M.POOLS.daily.length <= 42 && M.POOLS.weekly.length > 20 && M.POOLS.monthly.length > 15 && M.POOLS.annual.length > 5,
+    "the pools: about 30 dailies (about 40 from the operations of release 270), and the week's, the month's and the year's grown in step", M.KINDS.map((k) => `${k} ${M.POOLS[k].length}`).join(", "));
   const modes = new Set(flat.filter((t) => t.t === "mode").map((t) => t.mode));
   const LIB = ["dictionary", "proverb", "riddle", "wikipedia", "numbers", "parable", "rhyme", "numpad"];
   chk(LIB.every((m) => modes.has(m)) && flat.some((t) => t.t === "dict") && flat.some((t) => t.t === "code"), "the library: the dictionary, proverbs, riddles, Wikipedia, dictation, numbers, code, fables, rhymes and the number pad", [...modes].join(", "));
@@ -512,6 +512,108 @@ console.log("\n## M1. Missions widened (release 223, plans/missions.md)");
     chk(words.every((w) => w && /^[A-Z]/.test(w) && !DASH.test(w) && !/undefined|NaN|a game\b.*Catch/.test(w)) && M.taskText({ t: "gameKinds", n: gameIds.length }) === `Play all ${gameIds.length === 8 ? "eight" : gameIds.length} games` && M.taskText({ t: "mode", n: 3, mode: "riddle" }) === "Answer three riddles",
       "every new task has words, with no dash; a count of games is counted", words.filter((w) => !w || DASH.test(w)).join(" | "));
     chk(flat.filter((t) => t.t !== "days" && t.t !== "dailies" && t.t !== "campaigns").every((t) => M.taskHref(t)), "every task done somewhere links there");
+  }
+}
+
+/* ------------------------------------------------ M2. Operations */
+console.log("\n## M2. Operations and the season mission (release 270, plans/missions.md)");
+{
+  const D = await import("../src/assets/js/engine/depot.js");
+  const S = await import("../src/assets/js/engine/seasons.js");
+  const OPS = M.OPERATIONS;
+  const n = M.POOLS.daily.length;
+  /* The operations: 12 to 20, written fresh, each seven different
+     dailies of the pool, all of the pool between them. */
+  chk(OPS.length >= 12 && OPS.length <= 20 && new Set(OPS.map((o) => o.id)).size === OPS.length && new Set(OPS.map((o) => o.name)).size === OPS.length,
+    "12 to 20 operations, each with its own id and name", OPS.length);
+  chk(OPS.every((o) => o.days.length === 7 && new Set(o.days).size === 7 && o.days.every((i) => Number.isInteger(i) && i >= 0 && i < n)),
+    "each operation is seven different dailies of the pool, Monday first");
+  chk(new Set(OPS.flatMap((o) => o.days)).size === n, "between them, the operations use every daily of the pool", `${new Set(OPS.flatMap((o) => o.days)).size} of ${n}`);
+  chk(OPS.every((o) => /^Operation [A-Z]/.test(o.name) && /^[A-Z][^]*\.$/.test(o.shape) && /^[A-Z][^]*[.!]$/.test(o.dispatch) && o.dispatch.length <= 90 && ![o.name, o.shape, o.dispatch].some((w) => DASH.test(w) || /!|&|\+/.test(w))),
+    "each has a name, a shape and a short dispatch in the site's words: no dash, no exclamation, no ampersand", OPS.filter((o) => o.dispatch.length > 90).map((o) => o.id).join(", "));
+  /* Determinism: the week alone chooses, the same every time, and no
+     two weeks in a row share one; every operation comes up in turn. */
+  const mon0 = day(2026, 12, 14);
+  chk(M.OPS_FROM === "2026-12-14" && mon0.getDay() === 1 && M.OPS_FROM > "2026-12-07", "operations begin on Monday, December 14, 2026, after the era of release 223");
+  const weeks = Array.from({ length: 260 }, (_, i) => iso(add(mon0, 7 * i)));
+  const ids = weeks.map((w) => M.operationOf(w).id);
+  chk(weeks.every((w, i) => [0, 1, 2].every(() => M.operationOf(w).id === ids[i])), "the same week always has the same operation");
+  chk(ids.every((x, i) => !i || x !== ids[i - 1]), "no two weeks in a row share an operation", ids.slice(0, 16).join(" "));
+  chk(OPS.every((o) => ids.slice(0, OPS.length).includes(o.id)), "every operation comes up once in its first round of weeks");
+  chk(ids.slice(0, 6).join(" ") === "field-notes crossroads storyteller signal-corps old-ground record-book", "the first weeks' operations are pinned, so a change to the picker shows here", ids.slice(0, 6).join(" "));
+  const shapeBad = [];
+  for (const w of weeks.slice(0, 80)) {
+    const op = M.operationOf(w);
+    for (let i = 0; i < 7; i++) {
+      const k = iso(add(new Date(`${w}T12:00:00`), i));
+      if (M.pickOf("daily", k) !== op.days[i]) shapeBad.push(k);
+      const alt = M.altOf("daily", k);
+      if (op.days.includes(alt) || alt == null || alt >= n || alt !== M.altOf("daily", k)) shapeBad.push(`alt ${k}`);
+    }
+    const c = M.campaignOf(M.indexProfile({}), w, new Date(2027, 0, 1));
+    if (!c.operation || c.operation.id !== op.id || c.id !== `campaign:${w}`) shapeBad.push(`campaign ${w}`);
+  }
+  chk(!shapeBad.length, "an operation's week has its seven dailies in order, a second mission outside them, and the campaign under its own id", shapeBad.slice(0, 5).join(", "));
+  chk(D.REWARDS.campaign === 100 && D.idKind("campaign:2026-12-14", "2026-12-31") === "campaign", "an operation's campaign is still a campaign, for the rewards table's 100 coins");
+  /* Past weeks keep their missions: every day from November 1 to
+     December 13, 2026, and each one's second, as release 269 picked
+     them (the week of December 7 is release 223's era). */
+  const days = [], alts = [];
+  for (let d = day(2026, 11, 1); d < mon0; d = add(d, 1)) { days.push(M.pickOf("daily", iso(d)).toString(36)); alts.push(M.altOf("daily", iso(d)).toString(36)); }
+  chk(days.join("") === "354902ba598a672a231894268a03b806b4a9s0n2hoi" && alts.join("") === "08631786b3041b360b75605147951237512387eac1m",
+    "every day before December 14, 2026 keeps its daily mission and its second", `${days.join("")} ${alts.join("")}`);
+  chk([day(2026, 11, 30), day(2026, 12, 7)].every((d) => M.operationOf(iso(d)) === null && M.campaignOf(M.indexProfile({}), iso(d), new Date(2026, 11, 1)).operation === null),
+    "a week before December 14 has no operation, and its campaign is as it was");
+  chk(M.ERAS.daily[1].from === M.OPS_FROM && M.poolSize("daily", "2026-12-08") === M.ERAS.daily[1].n && M.poolSize("daily", "2026-12-15") === n, "the week of December 7 picks from the pool of release 223, the operations from the whole pool");
+
+  /* The season mission: long, a badge, never coins. */
+  chk(M.SEASON_FROM === "2026-Q4" && M.seasonPick("2026-Q3") === -1 && M.seasonMissionOf({ kind: "season", key: "2026-Q3", id: "season:2026-Q3", from: "2026-07-01", to: "2026-09-30" }) === null, "the season mission begins with fall 2026");
+  const qs = Array.from({ length: 60 }, (_, i) => S.shiftSeason("2026-Q4", i));
+  const picks = qs.map((q) => M.seasonPick(q));
+  chk(qs.every((q, i) => M.seasonPick(q) === picks[i]) && picks.every((x, i) => !i || x !== picks[i - 1]) && new Set(picks).size === M.SEASON_POOL.length, "the season alone chooses its mission, never the one before, each in turn", picks.slice(0, 8).join(""));
+  const TOTALS = new Set(["minutes", "runs", "words", "days", "games", "game", "gameKinds", "pb"]);
+  chk(M.SEASON_POOL.every((x) => x.every((t) => TOTALS.has(t.t))) && M.SEASON_POOL.every((x) => x.some((t) => (t.t === "days" && t.n >= 30) || (t.t === "minutes" && t.n >= 900) || (t.t === "words" && t.n >= 40000))),
+    "a season mission is long, and counted from each day's totals only, so a badge is never lost to the cap on runs");
+  chk(S.seasonName("2026-Q4") === "fall 2026" && S.seasonTitle("2027-Q1") === "Winter 2027" && S.seasonMonths("2027-Q2") === "April to June 2027" && JSON.stringify(S.seasonDays("2026-Q4")) === '{"from":"2026-10-01","to":"2026-12-31"}' && S.localSeasonOf(new Date(2026, 11, 31, 23)) === "2026-Q4",
+    "seasons: winter is January to March, fall October to December, by the device's calendar");
+  {
+    const now = new Date(2026, 11, 20, 12);
+    const P = M.seasonPeriodOf(now);
+    const m = M.seasonMissionOf(P);
+    const need = Object.fromEntries(m.tasks.map((t) => [t.t, t.n]));
+    /* A profile that does exactly what the season asks, by its totals,
+       and a day outside the season that must not count. */
+    const daysOf = {};
+    const nDays = need.days || 30;
+    const perDay = (k, total) => Math.ceil(total / nDays);
+    for (let i = 0; i < nDays; i++) {
+      const d = add(day(2026, 10, 1), i);
+      daysOf[iso(d)] = { sessions: perDay("runs", need.runs || nDays), timeMs: perDay("m", need.minutes || 10) * 60000, chars: perDay("w", need.words || 50) * 5, pbs: perDay("pb", need.pb || 1), games: 6, gameMs: 1, gameChars: 0, g_catch: 1, g_race: 1, g_boss: 1, g_storm: 1, g_stars: 1, g_golf: 1 };
+    }
+    const outside = { ...daysOf, "2026-09-30": { sessions: 900, timeMs: 9e7, chars: 9e6, pbs: 90 } };
+    const full = M.missionsNow(profile({ days: daysOf }), now);
+    chk(full.season && full.season.id === "season:2026-Q4" && full.season.done && full.season.tasks.every((t) => t.met) && full.badges.length === 1 && full.badges[0].key === "2026-Q4" && full.badges[0].name === "Fall 2026 season",
+      "the season's mission, done, earns the Fall 2026 season badge", JSON.stringify(full.season && full.season.tasks.map((t) => t.progress)));
+    const less = { ...daysOf }; delete less[iso(day(2026, 10, 1))];
+    const short = M.missionsNow(profile({ days: less }), now);
+    chk(!short.season.done && !short.badges.length && short.season.tasks.some((t) => !t.met && / of /.test(t.progress)), "a day short, it is not done, and the progress says how far", JSON.stringify(short.season.tasks.map((t) => t.progress)));
+    const before = M.missionsNow(profile({ days: { "2026-09-30": outside["2026-09-30"] } }), now);
+    chk(before.season.tasks.every((t) => t.count === 0), "a day before the season counts for nothing in it");
+    /* Kept: the next season still shows last season's badge, from each
+       day's totals, with the runs list empty. */
+    const later = M.missionsNow(profile({ days: daysOf }), new Date(2027, 1, 10, 12));
+    chk(later.season.id === "season:2027-Q1" && later.badges.map((b) => b.key).join() === "2026-Q4", "a badge earned stays, the next season with its own mission", later.badges.map((b) => b.key).join());
+    /* Never coins: the ledger pays no season id, and the card names it. */
+    const prof = profile({ days: daysOf });
+    const led = D.ledgerOf({ ...prof, depot: { banked: { "season:2026-Q4": 1 } } }, now);
+    chk(D.idKind("season:2026-Q4", "2026-12-31") === "" && !led.earned.some((e) => e.id.startsWith("season:")) && !("season" in D.REWARDS), "the season mission pays no coins: the ledger does not count it, even banked");
+    const a = M.doneIds(profile({ days: less }), now), b = M.doneIds(prof, now);
+    chk(!a.ids.has("season:2026-Q4") && b.ids.has("season:2026-Q4") && M.freshIds(a, b).includes("season:2026-Q4") && /Season mission done\.$/.test(M.missionLine(a, b)),
+      "the run that completes it says so on its results card", M.missionLine(a, b));
+    chk(m.tasks.map((t) => M.taskText(t)).every((w) => w && !DASH.test(w)), "its tasks have words, with no dash", M.missionText(m.tasks));
+    const guide = read("src/_includes/partials/guide/missions.md");
+    chk(guide.includes(`"${M.missionText(m.tasks)}"`) && guide.includes(`the ${m.badge} badge`) && guide.includes("From December 14, 2026, each week's campaign is an operation") && guide.includes(M.OPERATIONS.find((o) => o.id === "bookshelf").name),
+      "the guide quotes fall 2026's season mission, its badge and an operation as they are", M.missionText(m.tasks));
   }
 }
 
@@ -689,6 +791,29 @@ if (B && built) {
       const FOR = { daily: "for today", weekly: "for this week", monthly: "for this month", annual: "for this year" };
       chk(m1.swaps.length === Object.values(m1.other).filter(Boolean).length && m1.swaps.every(([k, t, pop, h]) => m1.other[k] && t === `Swap mission ${FOR[k]}` && pop === "dialog" && h <= 60),
         "under each mission not done, one row, Swap mission, named for its period and opening a window", JSON.stringify(m1.swaps));
+      /* Release 270 (M2): the week's operation, when the week has one,
+         under the campaign's heading, and its dispatch only once the
+         seven days are done; the season's mission with its badge beside
+         it in place of coins, its tasks as the profile has them. */
+      const m2 = await p.evaluate(async () => {
+        const m = await import("/assets/js/engine/missions.js");
+        const { getActive } = await import("/assets/js/profiles.js");
+        const x = m.missionsNow(getActive());
+        const op = document.querySelector("[data-missions-op]"), dis = document.querySelector("[data-missions-dispatch]");
+        const sec = document.querySelector("[data-missions-season]");
+        const badge = sec.querySelector("[data-missions-badge]");
+        return {
+          want: { op: x.campaign.operation ? `${x.campaign.operation.name}. ${x.campaign.operation.shape}` : "", dispatch: x.campaign.operation && x.campaign.done ? `Dispatch: ${x.campaign.operation.dispatch}` : "",
+            season: x.season ? x.season.tasks.map((t) => [t.text, t.met ? "Done" : t.progress]) : null, badge: x.season ? x.season.badge : "" },
+          got: { op: op.hidden ? "" : op.textContent, dispatch: dis.hidden ? "" : dis.textContent,
+            season: sec.hidden ? null : [...sec.querySelectorAll(".missions-task")].map((r) => [r.querySelector(".missions-task__text").textContent, r.querySelector(".missions-task__count").textContent.trim()]),
+            badge: badge.textContent.trim(), icon: !!badge.querySelector("svg"), coin: !!sec.querySelector(".coin"), note: sec.querySelector("[data-missions-season-note]").textContent },
+          over: document.documentElement.scrollWidth - window.innerWidth,
+        };
+      });
+      chk(m2.got.op === m2.want.op && m2.got.dispatch === m2.want.dispatch, `Missions (${where}): the week's operation and, once done, its dispatch (release 270)`, JSON.stringify({ got: m2.got.op, want: m2.want.op }));
+      chk(JSON.stringify(m2.got.season) === JSON.stringify(m2.want.season) && m2.got.badge === m2.want.badge && m2.got.icon && !m2.got.coin && /badge/.test(m2.got.note) && m2.over <= 1,
+        "the season's mission, its tasks as the profile has them, its badge beside it and no coins", JSON.stringify(m2.got));
       if (width === 390 && theme === "light") {
         /* The window: opened from the keyboard, it names the second
            mission and says a swap is final; Escape and Cancel change
@@ -821,7 +946,7 @@ if (B && built) {
       const rewards = await p.evaluate(async () => (await import("/assets/js/engine/depot.js")).REWARDS);
       chk(note && note.coin === "GuerillaCoin" && Number(note.n.replace(/,/g, "")) >= rewards.daily && Number(note.n.replace(/,/g, "")) % 10 === 0 && !/coin/i.test(note.text.replace(note.link, "")),
         `the card's mission line: the coin drawing and what the missions earn, from the table`, JSON.stringify(note));
-      chk(note && /^Daily mission done(: \d of 7 days this week| and weekly missions done|\. Campaign complete)?\.?/.test(note.text) && note.href === "/you/missions/" && note.lines <= 1,
+      chk(note && /^Daily mission done(: \d of 7 days| and weekly missions done|\. Campaign complete)?\.?/.test(note.text) && note.href === "/you/missions/" && note.lines <= 1,
         `the card (task ${t.t} ${n}): one line, linking to Missions`, JSON.stringify(note));
       /* Release 201 (the owner's approval of 28 November 2026): a run that raises the coin balance shows one line under the numbers, the coin drawing, "+N" and the reason, in both builds. */
       const coin = await p.evaluate(() => {

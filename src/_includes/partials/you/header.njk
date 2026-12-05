@@ -70,6 +70,19 @@
     name: since release 229 a row of its own under a small label, their
     picture, rank and codename, and whether they typed today. -#}
 <div class="you-partner" id="you-partner" data-signed-in-only hidden></div>
+{#- Your season honors (release 270; plans/coins.md, C2): each top three
+    place on a ranked board at a season's close, as the account service
+    recorded it, written by pages/you-honors.js and hidden with none (or
+    with an account service from before release 270). You see your own
+    whether Show my season honors is on or off. -#}
+<section class="glist you-honors" id="you-honors" data-signed-in-only aria-labelledby="you-honors-h" hidden>
+  <div class="glist__group">
+    <h2 class="glist__title" id="you-honors-h">Season honors</h2>
+    <ul class="glist__rows" id="you-honors-list"></ul>
+    <p class="glist__footnote" id="you-honors-note" hidden></p>
+  </div>
+</section>
+<script type="module" src="/assets/js/pages/you-honors.js?v={{ cssVersion }}"></script>
 <div class="glist you-head-signin" data-signed-out-only>
   <div class="glist__rows">
     <a class="glist__row" href="/you/account/">

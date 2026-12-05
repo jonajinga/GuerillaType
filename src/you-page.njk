@@ -72,6 +72,23 @@
       <p class="glist__footnote" id="account-rating-status" role="status" hidden></p>
     </div>
 
+    {#- Season honors' own switch (release 270; plans/coins.md, C2): on
+        from the start, as every switch is, and apart from the page's,
+        since the account service reads it itself. Wired by
+        pages/honors-switch.js (PUT /honors/public). -#}
+    <div class="glist__group" id="account-honors">
+      <ul class="glist__rows">
+        <li>
+          <label class="glist__row">
+            <span class="glist__label" id="account-honors-toggle-name">Show my season honors</span>
+            <span class="switch"><input type="checkbox" id="account-honors-toggle" aria-labelledby="account-honors-toggle-name" aria-describedby="account-honors-note" checked disabled><span class="switch__track"></span></span>
+          </label>
+        </li>
+      </ul>
+      <p class="glist__footnote" id="account-honors-note">Shows your top three places from past seasons on your public page.</p>
+      <p class="glist__footnote" id="account-honors-status" role="status" hidden></p>
+    </div>
+
     {#- What the page shows (release 23; engine/public-summary.js): each
         part a switch. Shown while the page is on. -#}
     <section class="glist__group" id="account-public-parts" aria-labelledby="account-public-parts-h" hidden>
@@ -155,12 +172,14 @@
     </div>
   </dialog>
   <script type="module" src="/assets/js/pages/rating-switch.js?v={{ cssVersion }}"></script>
+  <script type="module" src="/assets/js/pages/honors-switch.js?v={{ cssVersion }}"></script>
   <script type="application/json" id="account-public-langs">{{ uLangNames | dump | safe }}</script>
 
   {{ you.help("page-help", "What your page shows", [
     ["Always", "Your codename, the date your account was made, any badges, your picture unless you chose No picture, your level with the keyboard layout it is on, its XP, your current streak, how many achievements you have, and any leaderboard runs the server replayed itself."],
     ["Your choice", "Your best speed and accuracy for timed and word-count tests, how many runs you typed on each of the last 365 days, the books you typed in, your achievements, your favorites, your best speed for each length from 1 minute to 1 hour, your places on the leaderboards, and your quarters. Each starts on, and each has its own switch to turn it off."],
     ["Rating", "Your rating and tier for the season, while Show my rating is on. It starts on."],
+    ["Season honors", "Each time you were in the top three of a ranked board when a season closed, while Show my season honors is on. It starts on."],
     ["Starts on", "Your page starts on when you sign in, with every part on. Turn off Public page to delete it; it stays off, on every device, until you turn it on again."],
     ["Never", "A profile name, an email address, or text you typed."],
     ["Labeled", "The numbers from this browser are labeled as recorded here, not verified."],

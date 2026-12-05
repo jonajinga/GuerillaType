@@ -621,7 +621,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       rows,
       back: back ? { label: clean(back.textContent), href: back.getAttribute("href"), ...box(back) } : null,
       filled: main.querySelectorAll(".btn--primary").length,
-      glistW: main.querySelector(".glist")?.getBoundingClientRect().width || 0,
+      glistW: [...main.querySelectorAll(".glist")].map((l) => l.getBoundingClientRect().width).find((w) => w > 0) || 0,
       places: !!main.querySelector(".places"),
       scroll: document.documentElement.scrollHeight - innerHeight,
       barTop: bar && bar.getClientRects().length ? bar.getBoundingClientRect().top : innerHeight,

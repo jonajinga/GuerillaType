@@ -32,6 +32,7 @@ import { befriendEveryone } from "./social/owner-friend.js";
 import { sweepGameBoards } from "./lb/games.js";
 import { sweepSeqBoards } from "./lb/sequences.js";
 import { sweepActiveDays } from "./active-days.js";
+import { closeSeason } from "./lb/honors.js";
 import type { Env } from "./env.js";
 
 /* Retention, in one place.
@@ -104,7 +105,9 @@ import type { Env } from "./env.js";
      (push/send.ts);
    - the daily record of leaderboard places, a year after its day
      (lb/history.ts); in the last hours of each UTC day it also writes
-     that day's record, which is the one thing here that adds rows;
+     that day's record, which, with a season's honors (lb/honors.ts,
+     the top three of each ranked board, once, a week after the season
+     closes, kept for good), is one of the two things here that add rows;
    - the R2 objects of deleted accounts, which are swept once more each
      hour for a day after the deletion and then the id is forgotten.
 
@@ -384,6 +387,14 @@ export async function runSweep(env: Env): Promise<void> {
     await notifyResets(env, nowMs);
   } catch (e) {
     console.error("[guerillatype-api] the starred boards' notices failed", e);
+  }
+  /* Season honors (release 270, lb/honors.ts): the top three of each
+     ranked board, once, in the first sweep a week after a season
+     closes. A failure records nothing, so the next hour tries again. */
+  try {
+    await closeSeason(env, nowMs);
+  } catch (e) {
+    console.error("[guerillatype-api] recording the season's honors failed; retrying next hour", e);
   }
   if (new Date(nowMs).getUTCHours() >= RECORD_FROM_HOUR) {
     try {

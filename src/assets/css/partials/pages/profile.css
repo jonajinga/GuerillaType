@@ -194,6 +194,13 @@ html[data-age13="no"] .signin-under{display:flex}
 .missions-campaign__text{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.4;color:var(--fg-1)}
 .missions-rest{display:flex;flex-direction:column;gap:var(--space-5)}
 .missions-won[hidden]{display:none}
+/* The week's operation and its dispatch, and the season's badge beside
+   its mission (release 270). */
+.missions-campaign__op{margin:var(--space-1) 0 0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.4;color:var(--fg-1)}
+.missions-campaign__op strong{color:var(--fg-0);font-weight:var(--fw-semibold)}
+.missions-campaign__dispatch{margin:var(--space-2) 0 0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.4;color:var(--fg-0)}
+.missions-campaign__op[hidden],.missions-campaign__dispatch[hidden],[data-missions-season][hidden]{display:none}
+.missions-reward .icon{width:16px;height:16px;flex:none;align-self:center}
 /* Each mission's reward beside its title, the coin drawing and the
    number (release 223), and the row that swaps it, under it. */
 .missions-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-2)}

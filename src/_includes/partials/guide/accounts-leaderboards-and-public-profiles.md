@@ -112,6 +112,16 @@ Show my rating, on [Your public page](/you/page/), starts on: the Rating page li
 
 </details>
 
+### Season honors
+
+<details class="article-more"><summary>How season honors are given</summary>
+
+A season is a calendar quarter in UTC: winter is January to March, spring April to June, summer July to September, and fall October to December. A week after a season closes, the top three on each ranked board are recorded for good, in the board's own order: the faster run first and, at the same speed, the earlier one. A timed or word test's board counts its season; the Daily counts your fastest day in the season, and the Weekly challenge your fastest week that began in it. The text of the year has no season, so it gives none.
+
+Each place is a season badge and a title, such as "Daily 50 words, fall 2026, 1st". Honors are never coins. You and your public page show them. Show my season honors, on [Your public page](/you/page/) and in Settings under Privacy, starts on; turn it off and nobody else sees them, though you still do. Remove my entries leaves your honors; deleting your account deletes them.
+
+</details>
+
 ### Most improved
 
 <details class="article-more"><summary>How the gain is measured</summary>

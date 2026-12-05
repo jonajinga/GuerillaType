@@ -292,6 +292,7 @@ console.log("\n## F, G, H. The recorder keeps them");
   recordSession(result(), model.serializeForSave(), null, { modelOwner: id });
   let p = profiles.getActive();
   chk(JSON.stringify(p.typedInstead) === JSON.stringify({ e: { r: 1 } }), "what was typed in e's place is in the profile", JSON.stringify(p.typedInstead));
+  chk(JSON.stringify(p.typedInsteadDay) === JSON.stringify({ e: { r: Math.floor(Date.parse(p.sessions[0].at) / 86400000) } }), "and the day it was last typed there (release 272)", JSON.stringify(p.typedInsteadDay));
   chk(p.perCharDetail.e && p.perCharDetail.e.h1 === 6, "the key's bands are added on save", JSON.stringify(p.perCharDetail.e));
   chk(p.slowWords && p.slowWords.mat && p.slowWords.mat.n === 1 && p.slowWords.mat.s === 9 && !p.slowWords.mat.c, "the slow word is kept, with its pause as a multiple of the run's", JSON.stringify(p.slowWords));
   chk(!(p.sessions[0].tx || p.sessions[0].sw), "the run itself keeps neither: no word goes on a run");
@@ -305,7 +306,7 @@ console.log("\n## F, G, H. The recorder keeps them");
   recordSession(result({ suspect: true }), null, null, {});
   chk(profiles.getActive().slowWords.mat.n === 1, "a flagged run adds no slow word");
   profiles.resetAdaptiveModel();
-  chk(JSON.stringify(profiles.getActive().typedInstead) === "{}", "Reset adaptive model clears what you type instead with the rest of the key model");
+  chk(JSON.stringify(profiles.getActive().typedInstead) === "{}" && JSON.stringify(profiles.getActive().typedInsteadDay) === "{}", "Reset adaptive model clears what you type instead, and its days, with the rest of the key model");
 }
 
 /* ------------------------------------------------------------------ */
