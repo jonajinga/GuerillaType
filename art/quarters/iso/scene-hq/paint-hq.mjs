@@ -1,0 +1,191 @@
+/* Painting the house for one view: the layers of the inside, back to front, with light by time of day and one
+   switch for each room's light. As in ../scene/paint.mjs one body serves every time and every switch: parts of
+   a time carry only-day, only-dusk, only-night (or not-day), parts of a switch carry on-<room> or off-<room>, and
+   the svg's classes (t-day, t-dusk, t-night, s-main, s-bunk, ...) choose what shows. STATE_CSS is that choice.
+
+   Layers: the floors (one group for each room, so a room can be dimmed), the standing walls, the soft dark where
+   walls meet the floor, the windows' sky, the strings of lights, the rugs, the sun's patches and the lights' pools
+   on the floor, every shadow on the floor, then the things, the sills and the figures together in the kit's
+   painter's order, each a group with its world box (for the live page's sort), and last the light that falls on
+   what stands near a lamp. */
+
+import { group, order, rbb } from "../kit.mjs";
+import { leaves, bbOf, dirW, RIM_DEFS, STATE_RIM } from "../scene/lib.mjs";
+import { hullOf } from "../scene/paint.mjs";
+import { SWITCH_IDS } from "./house.mjs";
+import { ROOMS, ROOM_IDS, W, D, drawThing, roomAt, nearestRoom, r2, countEls } from "./hq-lib.mjs";
+
+export const STATE_CSS = [
+  ...SWITCH_IDS.map((s) => `.sx:not(.s-${s}) .on-${s},.sx.s-${s} .off-${s}{display:none}`),
+  `.sx:not(.t-day) .only-day,.sx:not(.t-dusk) .only-dusk,.sx:not(.t-night) .only-night,.sx.t-day .not-day,.sx.t-night .not-night{display:none}`,
+  `.sx.t-day .pool{opacity:.3}.sx.t-dusk .pool{opacity:.75}.sx.t-day .glow-top{opacity:.2}.sx.t-dusk .glow-top{opacity:.6}`,
+  `.sx .glow-top{mix-blend-mode:screen}`,
+  STATE_RIM,
+  /* lamplight on the walls and rim at dusk and night belongs to the lit room only */
+].join("");
+/* the focus option: a room not in focus is dimmed a little */
+export const FOCUS_CSS = `.sx.focus .rm:not(.on){filter:saturate(.45) brightness(.8)}.sx.focus.m-dark .rm:not(.on){filter:saturate(.45) brightness(.7)}`;
+
+const E = 1e-6;
+
+export function paintHouse(h, o = {}) {
+  const { R, shell, nodes, pre, pj, view, S } = h, n = R.num;
+  const defs = [R.filters(), RIM_DEFS];
+  const P = (pts) => pts.map((q) => q.map(n).join(" ")).join("L");
+  const poly = (pts) => `M${P(pts)}Z`;
+  const stop = (of, c, a) => `<stop offset="${of}" style="stop-color:var(--${c});stop-opacity:${a}"/>`;
+  const radial = (id, c, a) => `<radialGradient id="${pre}${id}">${stop(0, c, a)}${stop(0.42, c, Math.round(a * 0.5 * 100) / 100)}${stop(1, c, 0)}</radialGradient>`;
+  defs.push(radial("gw", "sx-warm", 0.62), radial("gb", "sx-bulb", 0.8));
+  defs.push(`<linearGradient id="${pre}sky" x1="0" y1="0" x2="0" y2="1">${stop(0, "sx-sky-top", 1)}${stop(1, "sx-sky-bot", 1)}</linearGradient>`);
+  defs.push(`<linearGradient id="${pre}yard" x1="0" y1="0" x2="0" y2="1">${stop(0, "sx-sky-top", 1)}${stop(0.55, "sx-sky-bot", 1)}${stop(0.56, "sx-sky-hill", 1)}${stop(1, "sx-sky-hill", 1)}</linearGradient>`);
+  const rmc = (room) => (room && room !== "yard" ? `rm rm-${room}` : "");
+  const edgeLine = { edge: "var(--vb-line)" };
+
+  /* 1. the floors, one group a room */
+  let floors = "";
+  const fgroups = new Map();
+  for (const f of shell.floors) { if (!fgroups.has(f.room)) fgroups.set(f.room, []); fgroups.get(f.room).push(f.leaf); }
+  for (const [room, ls] of fgroups) floors += `<g class="${rmc(room)}" data-room="${room}">${drawThing(R, group(ls, { id: "floor-" + room }), edgeLine).svg}</g>`;
+
+  /* 2. the standing walls, in the kit's order, in runs by room */
+  const stand = shell.standing, ord = order(stand, view, W, D);
+  const roomOf = (s) => nearestRoom((s.bb[0] + s.bb[3]) / 2, (s.bb[1] + s.bb[4]) / 2);
+  let walls = "", run = [], runRoom = null;
+  const flush = () => { if (run.length) walls += `<g class="${rmc(runRoom)}" data-room="${runRoom}">${drawThing(R, group(run, { id: "walls" }), edgeLine).svg}</g>`; run = []; };
+  for (const i of ord) { const s = stand[i], rm = roomOf(s); if (rm !== runRoom) { flush(); runRoom = rm; } run.push(s); }
+  flush();
+
+  /* the volume of a room (its floor to the wall tops), for clipping its light to itself */
+  const volHull = (r) => hullOf([[r.x0, r.y0], [r.x1, r.y0], [r.x1, r.y1], [r.x0, r.y1]].flatMap(([x, y]) => [pj(x, y, 0), pj(x, y, 3)]));
+  for (const id of ROOM_IDS) defs.push(`<clipPath id="${pre}c-${id}"><path d="${poly(volHull(ROOMS[id]))}"/></clipPath>`);
+  const clipped = (room, cls, inner) => `<g clip-path="url(#${pre}c-${room})"${cls ? ` class="${cls}"` : ""}>${inner}</g>`;
+  const fl2 = (pts) => pts.map(([x, y]) => pj(x, y, 0));
+  const matF = (() => { const o0 = pj(0, 0, 0), a = pj(1, 0, 0), b = pj(0, 1, 0); return [a[0] - o0[0], a[1] - o0[1], b[0] - o0[0], b[1] - o0[1], o0[0], o0[1]].map((q) => Math.round(q * 100) / 100); })();
+  const ellW = (cx, cy, rx, ry, grad, cls) => `<ellipse class="${cls}" transform="matrix(${matF.join(" ")})" cx="${r2(cx)}" cy="${r2(cy)}" rx="${rx}" ry="${ry}" fill="url(#${pre}${grad})"/>`;
+
+  /* 3. the soft dark along the foot of every standing wall, on the floor */
+  let ao = "";
+  for (const id of ROOM_IDS) {
+    const r = ROOMS[id], t = 0.55;
+    const sides = [["N", [r.x0, r.y0], [r.x1, r.y0], [0, t], (m) => [(r.x0 + r.x1) / 2, r.y0 - 0.12, m]], ["S", [r.x0, r.y1], [r.x1, r.y1], [0, -t], (m) => [(r.x0 + r.x1) / 2, r.y1 + 0.12, m]],
+      ["W", [r.x0, r.y0], [r.x0, r.y1], [t, 0], (m) => [r.x0 - 0.12, (r.y0 + r.y1) / 2, m]], ["E", [r.x1, r.y0], [r.x1, r.y1], [-t, 0], (m) => [r.x1 + 0.12, (r.y0 + r.y1) / 2, m]]];
+    for (const [, a, b, d, mid] of sides) { const [mx, my] = mid(0); if (!h.standingAt(mx, my, 2.5)) continue; ao += `<path d="${poly(fl2([a, b, [b[0] + d[0], b[1] + d[1]], [a[0] + d[0], a[1] + d[1]]]))}" fill="var(--sx-ao)" fill-opacity=".34" filter="url(#${pre}b2)"/>`; }
+  }
+
+  /* 4. the windows: a hill under the sky, stars at night, a glint, and where the sun comes in a patch on the floor */
+  let win = "", sun = "";
+  const seen = new Set();
+  for (const p of shell.panes) {
+    const xs = p.pts.map((q) => q[0]), ys = p.pts.map((q) => q[1]), zs = p.pts.map((q) => q[2]);
+    const alongX = Math.max(...xs) - Math.min(...xs) > 0.2, a0 = alongX ? Math.min(...xs) : Math.min(...ys), a1 = alongX ? Math.max(...xs) : Math.max(...ys), c = alongX ? ys[0] : xs[0];
+    if (Math.max(...xs) - Math.min(...xs) < 0.2 && Math.max(...ys) - Math.min(...ys) < 0.2) continue;   // the pane's thin end faces
+    const z0 = Math.min(...zs), z1 = Math.max(...zs);
+    const key = `${alongX}${r2(a0)}${r2(a1)}${r2(c)}`;
+    const W3 = (a, z, dc = 0) => (alongX ? pj(a, c + dc, z) : pj(c + dc, a, z));
+    // which face looks to the camera: the polygon is only drawn if its normal faces us (the renderer decides), so skip the far twin
+    const vis = (() => { const q = p.n; const [a, b] = rotVecLocal(q[0], q[1], view); return a + b > 1e-6; })();
+    if (!vis || seen.has(key)) continue;
+    seen.add(key);
+    const idx = seen.size;
+    const hill = [], N = 6;
+    for (let k = 0; k <= N; k++) { const a = a0 + (a1 - a0) * (k / N); hill.push(W3(a, z0 + 0.16 + 0.09 * Math.sin(k * 0.9 + idx * 2.1) + 0.05 * Math.sin(k * 2.3), 0.002)); }
+    hill.push(W3(a1, z0 + 0.0, 0.002), W3(a0, z0 + 0.0, 0.002));
+    let s = `<path d="${poly(hill)}" fill="var(--sx-sky-hill)"/>`;
+    const st = []; for (let k = 0; k < 6; k++) { const a = a0 + (a1 - a0) * ((k * 0.37 + idx * 0.21) % 0.9 + 0.05), z = z0 + 0.42 + (z1 - z0 - 0.55) * ((k * 0.61 + idx * 0.3) % 1), [x, y] = W3(a, z, 0.002); st.push(`M${n(x)} ${n(y)}h.1`); }
+    s += `<path class="only-night" d="${st.join("")}" stroke="var(--sx-star)" stroke-width="${n(0.034 * S)}" stroke-linecap="round" fill="none"/>`;
+    const g0 = a0 + (a1 - a0) * 0.55, g1 = a0 + (a1 - a0) * 0.75, sh = Math.min(0.25, (a1 - a0) * 0.3);
+    s += `<path d="${poly([W3(g0, z1 - 0.02, 0.002), W3(g1, z1 - 0.02, 0.002), W3(g1 - sh, z0 + 0.02, 0.002), W3(g0 - sh, z0 + 0.02, 0.002)])}" fill="var(--sx-sheen)" opacity=".5"/>`;
+    win += s;
+    // the sun's patch: only where the light travels into the room
+    const [lx, ly] = dirW(1, 0.62, view), nrm = alongX ? [0, 1] : [1, 0];
+    for (const sg of [1, -1]) {
+      const px = alongX ? (a0 + a1) / 2 : c + sg * 0.3, py = alongX ? c + sg * 0.3 : (a0 + a1) / 2, rid = roomAt(px, py);
+      if (!rid) continue;
+      // the light travels along (lx, ly); it enters the room when it moves toward the room's side of the wall
+      if (!((lx * nrm[0] + ly * nrm[1]) * sg < 0)) continue;
+      const q = [[a0, z1], [a1, z1], [a1, z0], [a0, z0]].map(([a, z]) => { const t = z / 0.95, [x, y] = alongX ? [a, c] : [c, a]; return pj(x + lx * t, y + ly * t, 0); });
+      sun += clipped(rid, "", `<path d="${poly(q)}"/>`);
+    }
+  }
+  const sunS = `<g class="only-day" fill="var(--sx-sun)" opacity=".62" filter="url(#${pre}b1)">${sun}</g>`;
+
+  /* 5. the lights: pools on the floor and glows over what stands near */
+  let pools = "", glows = "";
+  const L = h.lights;
+  const poolFor = (id, cx, cy, rx, ry) => { pools += clipped(id, "", ellW(cx, cy, rx, ry, "gw", `pool on-${id}`)); };
+  if (L.main) poolFor("main", L.main.at[0], L.main.at[1], 1.9, 1.7);
+  if (L.bunk) poolFor("bunk", L.bunk.at[0], L.bunk.at[1], 1.7, 1.5);
+  if (L.study) poolFor("study", L.study.at[0], L.study.at[1], 1.9, 1.7);
+  if (L.workshop) poolFor("workshop", L.workshop.at[0], L.workshop.at[1], 1.8, 1.6);
+  const glowAt = (id, x, y, z, r) => { const [sx, sy] = pj(x, y, z); glows += clipped(id, "", `<circle class="glow-top on-${id}" cx="${n(sx)}" cy="${n(sy)}" r="${n(r * S)}" fill="url(#${pre}gw)"/>`); };
+  for (const id of ["main", "bunk", "study", "workshop"]) if (L[id]) glowAt(id, L[id].at[0], L[id].at[1], L[id].at[2], id === "bunk" || id === "workshop" ? 1.7 : 2.1);
+
+  /* 6. string lights in the trophy hall, along the tops of whichever of its walls stand in this view */
+  let strings = "", stringGlow = "";
+  {
+    const r = ROOMS.hall, sides = [["N", [r.x0 + 0.1, r.y0 + 0.04], [r.x1 - 0.1, r.y0 + 0.04]], ["S", [r.x0 + 0.1, r.y1 - 0.04], [r.x1 - 0.1, r.y1 - 0.04]], ["W", [r.x0 + 0.04, r.y0 + 0.1], [r.x0 + 0.04, r.y1 - 0.1]], ["E", [r.x1 - 0.04, r.y0 + 0.1], [r.x1 - 0.04, r.y1 - 0.1]]];
+    const COLORS = ["sx-bulb", "vb-rose-hi", "vb-water-hi", "vb-marigold-hi", "vb-moss-hi"];
+    let bulbN = 0, wire = "", bulbs = "", zTop = 2.84, sag = 0.1;
+    for (const [side, A, B] of sides) {
+      const mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+      const out = { N: [0, -0.2], S: [0, 0.2], W: [-0.2, 0], E: [0.2, 0] }[side];
+      if (!h.standingAt(mid[0] + out[0], mid[1] + out[1], 2.9)) continue;
+      const len = Math.hypot(B[0] - A[0], B[1] - A[1]), nb = Math.max(3, Math.round(len / 0.5)), pt = (t, z) => pj(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, z);
+      const seg = [], K = 14; for (let k = 0; k <= K; k++) { const t = k / K; seg.push(pt(t, zTop - sag * 4 * t * (1 - t))); }
+      wire += "M" + seg.map((q) => `${n(q[0])} ${n(q[1])}`).join("L");
+      for (let b = 0; b < nb; b++) {
+        const t = (b + 0.5) / nb, z = zTop - sag * 4 * t * (1 - t), [x, y] = pt(t, z), c = COLORS[bulbN++ % COLORS.length], rx = 0.034 * S, ry = 0.05 * S;
+        bulbs += `<path d="M${n(x - rx * 0.4)} ${n(y)}h${n(rx * 0.8)}v${n(ry * 0.4)}h${n(-rx * 0.8)}Z" fill="var(--vb-iron)"/><ellipse class="off-hall" cx="${n(x)}" cy="${n(y + ry * 1.25)}" rx="${n(rx)}" ry="${n(ry)}" fill="var(--sx-bulb-off)" stroke="var(--sx-edge)" stroke-width="${n(R.OUT * 0.6)}"/><ellipse class="on-hall" cx="${n(x)}" cy="${n(y + ry * 1.25)}" rx="${n(rx)}" ry="${n(ry)}" fill="var(--${c})" stroke="var(--sx-edge)" stroke-width="${n(R.OUT * 0.6)}"/>`;
+        stringGlow += `<circle class="on-hall pool twinkle" cx="${n(x)}" cy="${n(y + ry * 1.3)}" r="${n(0.3 * S)}" fill="url(#${pre}gb)"/>`;
+      }
+    }
+    if (wire) strings = `<path d="${wire}" fill="none" stroke="var(--sx-edge)" stroke-width="${n(R.FINE * 1.6)}"/>` + bulbs;
+    pools += clipped("hall", "", ellW(2.6, 5.6, 2.3, 1.6, "gw", "pool on-hall"));
+  }
+
+  /* 7. the rugs, 8. every shadow on the floor */
+  let rugs = "", shadows = "";
+  for (const q of nodes) if (q.ground) rugs += `<g class="${rmc(q.room)}">${drawThing(R, q.node).svg}</g>`;
+  for (const q of nodes) {
+    if (q.shadow !== "floor") continue;
+    let b = bbOf([q.node]);
+    if (q.foot) { const cx = (b[0] + b[3]) / 2, cy = (b[1] + b[4]) / 2, hh = q.foot / 2; b = [cx - hh, cy - hh, 0, cx + hh, cy + hh, b[5]]; }
+    shadows += R.footShadow(b, 0, { round: !!q.round });
+  }
+
+  /* 9. the things, the low walls and the figures, in the kit's painter's order */
+  const items = [];
+  for (const s of shell.low) items.push({ wall: true, bb: s.bb, node: s, room: roomOf(s) });
+  for (const q of nodes) if (!q.ground) items.push({ ...q, bb: q.node.bb });
+  for (const sp of o.sprites || []) items.push({ sprite: true, bb: sp.bb, node: { id: sp.id, bb: sp.bb, raw: sp.raw, sprite: true, polys: [] }, id: sp.id, room: sp.room, shadow: null });
+  const sorted = order(items.map((q) => ({ bb: q.bb })), view, W, D).map((i) => items[i]);
+  let things = "", wallRun = [], wallRoom = null;
+  const bbAttr = (b) => b.map(r2).join(" ");
+  const flushWalls = () => {
+    if (!wallRun.length) return;
+    const g = group(wallRun.map((q) => q.node), { id: "sills" }), d = drawThing(R, g, edgeLine);
+    things += `<g class="${rmc(wallRoom)}" data-id="sills" data-room="${wallRoom}" data-bb="${wallRun.map((q) => bbAttr(q.bb)).join(";")}">${d.svg}</g>`;
+    wallRun = [];
+  };
+  for (const q of sorted) {
+    if (q.wall) { if (q.room !== wallRoom) { flushWalls(); wallRoom = q.room; } wallRun.push(q); continue; }
+    flushWalls();
+    const d = drawThing(R, q.node, { under: !q.sprite });
+    let pre2 = "";
+    if (q.shadow === "top") { const b = bbOf([q.node]); pre2 += R.footShadow(b, b[2], { round: !!q.round, cast: 0.08, pad: 0.015, contactOp: 0.5, castOp: 0.3 }); }
+    if (q.shadow === "wall") pre2 += R.wallShadow(d.under);
+    const idAttr = q.sprite ? "" : ` data-id="${q.id}"`;
+    if (q.sprite) things += d.svg.replace(/^<g /, `<g data-room="${q.room}" data-bb="${bbAttr(q.bb)}" `);
+    else things += `<g class="${rmc(q.room)}"${idAttr} data-room="${q.room}" data-bb="${bbAttr(q.bb)}">${pre2}${d.svg}</g>`;
+  }
+  flushWalls();
+
+  const B = R.B, pad = 0.2 * S;
+  const vb = [B.x0 - pad, B.y0 - pad - 0.1 * S, B.x1 - B.x0 + 2 * pad, B.y1 - B.y0 + 2 * pad + 0.1 * S].map((v) => Math.round(v));
+  const body = `<defs>${defs.join("")}</defs>${shell.defs.join("")}`
+    + `<g class="l-floors">${floors}</g><g class="l-walls">${walls}</g><g class="l-ao">${ao}</g><g class="l-window">${win}</g><g class="l-strings">${strings}</g><g class="l-stringglow">${stringGlow}</g>`
+    + `<g class="l-rugs">${rugs}</g><g class="l-sun">${sunS}</g><g class="l-pools">${pools}</g><g class="l-shadows">${shadows}</g>`
+    + `<g class="l-things">${things}</g><g class="l-top">${glows}</g>`;
+  return { body, vb, elements: countEls(body) };
+}
+const rotVecLocal = (nx, ny, view) => { switch (view & 3) { case 0: return [nx, ny]; case 1: return [-ny, nx]; case 2: return [-nx, -ny]; default: return [ny, -nx]; } };
