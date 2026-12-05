@@ -1,0 +1,298 @@
+/* Belts and sashes, held things and capes for the apes' new bodies
+   (batch D16b). Each item is { id, name, grade, slot, wear } where wear
+   is { draw: { belt | held | cape } } for body.mjs's svg(name, { wear }).
+
+   Frames (see body.mjs):
+   - belt and cape are drawn in the torso's frame (hip or seat at the
+     origin, the slab rising up -y). ctx.up is true when upright. A cape
+     is drawn behind the torso, a belt over the torso and the G board.
+   - held is drawn in the near hand's frame (wrist at the origin, the
+     hand pointing down +y). Each held thing is drawn the right way up
+     in its own frame (grip at the origin, up is -y) and turned to stand
+     up in the world whichever way the hand points. A fist closes over
+     the grip. Nothing is drawn for a knuckle or typing hand.
+
+   Colors: every one is a CSS variable. The materials are the quarters
+   kit's (--vb-<material>, -hi, -lo, art/quarters/kit.mjs). One variable
+   is added here, because no kit color keeps 3:1 against both pages:
+     --gb-edge   the outline of every silhouette: #7C776E in light and
+                 dark (3.9:1 on #f4f1ea, 3.6:1 on #1d1c1a). GEAR_VARS.
+   Light: upper left. Tier: a base, a lo and a hi tone, as the kit. */
+
+export const GEAR_VARS = { "gb-edge": ["#7C776E", "#7C776E"] };
+const E = "var(--gb-edge)";
+const N = (x) => Math.round(x * 10) / 10;
+const TONE = ["", "-hi", "-lo"];
+const V = (m, t = 0) => `var(--vb-${m}${TONE[t]})`;
+const INK = "var(--ink-c)", PAPER = "var(--paper-c)", BODY = "var(--body-c, var(--ink-c))";
+let uid = 0;
+
+/* ---- shapes ---------------------------------------------------------- */
+const rr = (x, y, w, h, r = 2) => `M${N(x + r)},${N(y)}H${N(x + w - r)}A${r},${r} 0 0 1 ${N(x + w)},${N(y + r)}V${N(y + h - r)}A${r},${r} 0 0 1 ${N(x + w - r)},${N(y + h)}H${N(x + r)}A${r},${r} 0 0 1 ${N(x)},${N(y + h - r)}V${N(y + r)}A${r},${r} 0 0 1 ${N(x + r)},${N(y)}Z`;
+const el = (cx, cy, rx, ry = rx) => `M${N(cx - rx)},${N(cy)}a${rx},${ry} 0 1 0 ${2 * rx},0a${rx},${ry} 0 1 0 ${-2 * rx},0Z`;
+const poly = (pts) => "M" + pts.map((p) => p.map(N).join(",")).join("L") + "Z";
+const star = (cx, cy, R, r = R * 0.45) => poly(Array.from({ length: 10 }, (_, i) => { const a = ((-90 + i * 36) * Math.PI) / 180, q = i % 2 ? r : R; return [cx + Math.cos(a) * q, cy + Math.sin(a) * q]; }));
+/* a part with no outline, a part with the outline, a line, a line with its outline */
+const fl = (d, m, t = 0) => `<path d="${d}" fill="${V(m, t)}"/>`;
+const bd = (d, m, w = 3, t = 0) => `<path d="${d}" fill="${V(m, t)}" stroke="${E}" stroke-width="${w}" stroke-linejoin="round"/>`;
+const ln = (d, m, w, t = 0, x = "") => `<path d="${d}" fill="none" stroke="${V(m, t)}" stroke-width="${w}" stroke-linecap="round"${x}/>`;
+const lo = (d, m, w, t = 0) => `<path d="${d}" fill="none" stroke="${E}" stroke-width="${w + 5}" stroke-linecap="round"/>` + ln(d, m, w, t);
+/* a union of parts outlined only on the outside */
+const un = (d, m, w = 3) => `<path d="${d}" fill="${E}" stroke="${E}" stroke-width="${w * 2}" stroke-linejoin="round"/>${fl(d, m)}`;
+const gb = (s) => `<g class="gb">${s}</g>`;
+
+const TORSO = "M-62,-154 C-62,-172 -57,-181 -46,-189 L-14,-210 C-11,-213 -8,-214 -4,-214 H110 C150,-216 186,-206 212,-182 C236,-160 249,-128 249,-96 V-26 C249,-9 238,6 220,6 H-36 C-51,6 -62,-5 -62,-20 Z";
+const TORSO_UP = "M-110,-30 V-188 C-110,-203 -105,-212 -95,-219 L-64,-242 C-60,-245 -56,-247 -51,-247 H58 C98,-247 126,-220 126,-182 V-30 C126,-12 114,0 96,0 H-80 C-97,0 -110,-13 -110,-30 Z";
+
+/* ---- belts and sashes ----------------------------------------------- */
+/* A belt is drawn along its own length: u runs along it, v across, 0 at
+   the middle. Upright it lies under the G (its top at y -38, the board's
+   lower edge at -40) and runs the width of the slab, clipped to it; on
+   all fours it wraps the rear of the slab as a strip, behind the G.
+   uB is where the front is: upright, the chest; on all fours, up the
+   strip. Things that hang go to v +26 at most. */
+/* On all fours the belt cannot wrap the slab without reading as a strap on
+   the G board, so only the underside shows, between the hind leg and the
+   forearm: A hides the band and shows what hangs from it; B shows the band
+   across the belly with what hangs from it. ctx.fours picks one;
+   FOURS_DEFAULT is the choice (see the board). */
+export const FOURS_DEFAULT = "B";
+function beltOf(spec) {
+  return (ctx) => {
+    const id = `gbk${++uid}`, up = ctx.up, L = up ? 236 : 196, uB = up ? 190 : 100, uP = up ? 190 : 100, h = up ? 10 : 11, mode = ctx.fours ?? FOURS_DEFAULT;
+    const draw = spec.draw({ up, L, uB, uP, h });
+    if (up) return gb(`<clipPath id="${id}"><path d="${TORSO_UP}"/></clipPath><g clip-path="url(#${id})"><g transform="translate(8 ${spec.y ?? -28}) rotate(${spec.tilt ?? 0}) translate(-118 0)">${draw}</g></g>`);
+    // the window: x 66 to 218 (past the hind leg, short of the forearm); A cuts it
+    // below the slab's own bottom edge (y 6) so only the hanging parts show
+    const A = mode === "A", y0 = A ? -4 : 7;
+    return gb(`<clipPath id="${id}"><path d="${rr(66, A ? 7 : -26, 152, 80, 0)}"/></clipPath><g clip-path="url(#${id})"><g transform="translate(34 ${y0}) scale(1.5)">${draw}</g></g>`);
+  };
+}
+const band = (L, h, m, w = 2.5) => bd(rr(-8, -h, L + 16, 2 * h, 3), m, w);
+const stitch = (L, h, m = "cream") => ln(`M0,${-h + 3.5}H${L}M0,${h - 3.5}H${L}`, m, 1.8, 0, ' stroke-dasharray="5 4"');
+const dots = (us, v, m, r = 2) => us.map((u) => fl(el(u, v, r), m, 2)).join("");
+
+const pouch = (u) => bd(rr(u - 15, 6, 30, 20, 4), "olive", 2.5) + fl(rr(u - 15, 6, 30, 9, 4), "olive", 1) + fl(el(u, 15, 2.8), "gold") + fl(rr(u - 15, 13, 30, 2, 0), "olive", 2);
+const BELTS = {
+  canvas: beltOf({ draw: ({ up, L, uB, h }) => band(L, h, "canvas") + stitch(L, h, "cork") + (up ? [30, 70, 110] : [24, 60, 140, 176]).map(pouch).join("") + bd(rr(uB - 10, -12, 20, 24, 4), "brass", 2.5) + fl(rr(uB - 5, -6, 10, 12, 2), "canvas", 2) }),
+  tool: beltOf({
+    draw: ({ up, L, uB, h }) => `<g>` + band(L, h, "leather") + stitch(L, h, "cork") + dots([14, 118, 160], 0, "brass", 2.6)
+      // hammer lying along the belt, handle and a steel head
+      + bd(rr(18, 10, 52, 9, 3), "wood", 2.5) + bd(rr(62, 5, 14, 22, 3), "steel", 2.5) + fl(rr(65, 7, 4, 16, 2), "steel", 1)
+      // tape measure: a yellow case, a black tab
+      + `<g transform="translate(${up ? 0 : 30})">` + bd(el(106, 17, 11), "marigold", 2.5) + fl(el(106, 17, 5), "iron") + fl(rr(112, 21, 14, 5, 2), "iron")
+      // tool pouch
+      + bd(rr(136, 6, 30, 22, 4), "cork", 2.5) + fl(rr(136, 6, 30, 9, 4), "cork", 1) + dots([145, 157], 15, "brass", 2.2) + "</g>"
+      + bd(rr(uB - 11, -12, 22, 24, 4), "brass", 2.5) + fl(rr(uB - 6, -7, 12, 14, 2), "leather") + `</g>`,
+  }),
+  rope: beltOf({
+    draw: ({ L, uB }) => bd(rr(-8, -6.5, L + 16, 13, 6), "rope", 2.5)
+      + ln(Array.from({ length: Math.floor(L / 10) }, (_, i) => `M${i * 10 + 2},-6.5l6,13`).join(""), "rope", 2.4, 2)
+      + bd(poly([[uB - 7, 4], [uB + 5, 6], [uB + 9, 26], [uB - 2, 27]]), "rope", 2.5) + bd(poly([[uB, 4], [uB + 12, 3], [uB + 26, 20], [uB + 18, 24]]), "rope", 2.5)
+      + ln(`M${uB - 2},27l-1,5M${uB + 3},27l1,4M${uB + 20},24l3,4`, "rope", 2.6, 2)
+      + bd(el(uB, 0, 10, 9), "rope", 2.5) + ln(`M${uB - 6},-5l12,10M${uB - 7},1l9,7`, "rope", 2.2, 2),
+  }),
+  leather: beltOf({
+    draw: ({ L, uB, h }) => band(L, h, "leather") + stitch(L, h, "cork") + dots([uB + 24, uB + 33], 0, "iron", 2.2)
+      + `<path d="${rr(uB - 18, -15, 36, 30, 8)}${rr(uB - 10, -8, 20, 16, 4)}" fill-rule="evenodd" fill="${V("brass")}" stroke="${E}" stroke-width="2.5" stroke-linejoin="round"/>`
+      + fl(rr(uB - 14, -2.5, 28, 5, 2.5), "brass", 2) + fl(rr(uB - 15, -13, 22, 4, 2), "brass", 1),
+  }),
+  utility: beltOf({
+    draw: ({ up, L, uB, h }) => band(L, h, "olive") + ln(Array.from({ length: Math.floor(L / 14) }, (_, i) => `M${i * 14 + 6},-10v20`).join(""), "olive", 1.6, 2) + `<g transform="translate(${up ? 0 : -48})">`
+      // canteen: a steel flask in a felt cover, a cork, a strap
+      + bd(rr(66, -11, 8, 18, 2), "olive", 2, 2) + bd(rr(66, -2, 8, 6, 2), "cork", 2) + bd(el(70, 14, 13, 13), "steel", 2.5) + fl(el(70, 15, 9.5, 9.5), "olive", 1) + fl(el(67, 11, 3, 4), "olive", 1)
+      + bd(rr(104, 6, 34, 20, 3), "moss", 2.5) + fl(rr(104, 6, 34, 8, 3), "moss", 1) + fl(rr(118, 10, 6, 7, 1), "gold")
+      + "</g>" + ln(`M${up ? 154 : 162},12a6,8 0 1 0 0.1,0`, "steel", 3)
+      + bd(rr(uB - 12, -9, 24, 18, 3), "iron", 2.5) + fl(rr(uB - 5, -3, 10, 6, 1), "steel"),
+  }),
+  sash: beltOf({
+    y: -22, tilt: -7, tiltF: 10, cy: -96,
+    draw: ({ L, uB }) => band(L, 13, "blue") + ln(`M0,-9H${L}M0,9H${L}`, "gold", 2.4) + ln(`M0,-12H${L}`, "blue", 1.6, 1)
+      + [0, 1, 2].map((k) => ln(`M${uB - 98 + k * 16},-7L${uB - 90 + k * 16},0L${uB - 98 + k * 16},7`, "gold", 3.6)).join("")
+      + bd(star(uB - 44, 0, 10), "gold", 2.2)
+      + bd(poly([[uB - 11, 10], [uB + 3, 10], [uB + 4, 33], [uB - 3, 27], [uB - 12, 33]]), "blue", 2.5) + fl(rr(uB - 11, 24, 15, 3, 0), "gold")
+      + `<g transform="rotate(-16 ${uB} 9)">` + bd(poly([[uB - 5, 10], [uB + 9, 10], [uB + 10, 33], [uB + 3, 27], [uB - 6, 33]]), "blue", 2.5) + fl(rr(uB - 5, 24, 15, 3, 0), "gold") + "</g>"
+      + bd(rr(uB - 9, -13, 18, 26, 5), "blue", 2.5) + fl(rr(uB - 9, -13, 18, 8, 4), "blue", 1) + fl(star(uB, 0, 5), "gold"),
+  }),
+  ribbon: beltOf({
+    y: -24, tilt: -6, tiltF: 8, cy: -96,
+    draw: ({ L, uB }) => band(L, 6.5, "rose", 2.4) + ln(`M0,-3H${L}`, "rose", 1.8, 1)
+      + bd(poly([[uB - 8, 6], [uB + 1, 7], [uB - 3, 30], [uB - 9, 25], [uB - 16, 30]]), "rose", 2.4)
+      + `<g transform="rotate(-18 ${uB} 6)">` + bd(poly([[uB - 2, 6], [uB + 8, 6], [uB + 14, 30], [uB + 6, 25], [uB, 30]]), "rose", 2.4) + "</g>"
+      + bd(`M${uB},0C${uB - 12},-26 ${uB - 42},-20 ${uB - 40},0C${uB - 42},20 ${uB - 12},26 ${uB},0Z`, "rose", 2.6) + fl(`M${uB - 6},-3C${uB - 12},-14 ${uB - 28},-14 ${uB - 32},-3C${uB - 26},-8 ${uB - 14},-8 ${uB - 6},-3Z`, "rose", 1)
+      + bd(`M${uB},0C${uB + 12},-26 ${uB + 42},-20 ${uB + 40},0C${uB + 42},20 ${uB + 12},26 ${uB},0Z`, "rose", 2.6) + fl(`M${uB + 6},-3C${uB + 12},-14 ${uB + 28},-14 ${uB + 32},-3C${uB + 26},-8 ${uB + 14},-8 ${uB + 6},-3Z`, "rose", 1)
+      + bd(rr(uB - 7, -8, 14, 16, 4), "rose", 2.4, 2),
+  }),
+  champion: beltOf({
+    draw: ({ up, L, uP, h }) => band(L, h + 1, "iron") + stitch(L, h + 1, "cream")
+      + bd(rr(uP - 76, -12, 28, 24, 6), "gold", 2.5) + dots([uP - 68, uP - 56], 0, "gold", 2.4)
+      + bd(el(uP, 0, 41, up ? 23 : 20), "gold", 3) + ln(el(uP, 0, 32, up ? 15 : 12), "gold", 2.4, 2) + fl(el(uP, 0, 29, up ? 12 : 9), "gold", 1)
+      + ln(`M${uP - 30},-9Q${uP - 22},-17 ${uP - 8},-18`, "gold", 3, 1)
+      + bd(el(uP, 0, 11), "red", 2.5) + fl(el(uP - 3, -3, 4, 3.4), "red", 1) + fl(star(uP - 25, 0, 4.4), "red") + fl(star(uP + 25, 0, 4.4), "red"),
+  }),
+};
+
+/* ---- held things ----------------------------------------------------- */
+/* Everything stands on a fist (its top at y -46), drawn the right way up,
+   and the whole is turned to stand up in the world: 180 degrees for an
+   open, raised hand (a wave, a cheer, a stretch), about 60 for a hand
+   that holds (a book, a sleeper). The hand's thumb shows beside the fist. */
+const fist = (fill) => `<g transform="rotate(180)"><path d="${rr(-38, -46, 76, 92, 28)}" fill="none" stroke="${PAPER}" stroke-width="12" stroke-linejoin="round"/><path d="${rr(-38, -46, 76, 92, 28)}" fill="${fill}"/><path d="M38,-24H6M38,-2H4M38,20H6" stroke="${PAPER}" stroke-width="5" stroke-linecap="round"/></g>`;
+/* Only an open hand carries a thing. Typing and reading hands (ctx.both)
+   and a pose with held: false show nothing; the item's stow draws it set
+   down behind the back instead, or not at all. The thing is turned by the
+   hand's own angle (ctx.angle) to stand upright in the world; the fist
+   takes a glove's color (ctx.glove) and stays in the hand's own frame. */
+const heldOf = (draw) => (ctx) => {
+  if (ctx.hand !== "open" || ctx.both || ctx.held === false) return "";
+  const a = ctx.angle ?? 180, gl = ctx.glove, fill = gl && !gl.fingerless ? gl.fill : BODY;
+  return gb(`<g transform="translate(0 34)"><g transform="rotate(${N(-a)})"><g transform="translate(0 -46) scale(1.4) translate(0 46)">${draw()}</g></g>${ctx.noFist ? "" : fist(fill)}</g>`);
+};
+const HELD = {
+  mug: () => lo("M26,-92C58,-96 58,-50 26,-54", "red", 8, 2) + ln("M-12,-112C-22,-122 -2,-126 -12,-138M10,-112C0,-122 20,-126 10,-138", "steel", 4.4).replace(V("steel"), E)
+    + bd(rr(-30, -104, 56, 64, 9), "red") + fl(rr(-30, -104, 56, 12, 6), "cream") + fl(rr(-30, -62, 56, 4, 0), "red", 2) + fl(rr(-24, -96, 6, 40, 3), "red", 1),
+  lantern: () => lo(el(0, -146, 9), "iron", 4.6)
+    + bd(rr(-23, -116, 46, 68, 8), "lit") + fl(`M0,-102C11,-90 13,-76 0,-66C-13,-76 -11,-90 0,-102Z`, "pumpkin") + fl(`M0,-92C5,-85 6,-79 0,-75C-6,-79 -5,-85 0,-92Z`, "lit", 1)
+    + ln("M-12,-114V-50M12,-114V-50", "iron", 3.4)
+    + bd(poly([[-31, -114], [31, -114], [19, -134], [-19, -134]]), "iron") + bd(rr(-29, -54, 58, 14, 4), "iron"),
+  flag: () => bd(rr(-3.5, -158, 7, 120, 3), "wood", 2.5) + bd(el(0, -162, 6.5), "gold", 2.2)
+    + bd("M3,-154C26,-164 44,-144 78,-154V-100C44,-90 26,-110 3,-100Z", "red") + fl(star(41, -127, 11), "cream") + ln("M8,-150C26,-157 40,-143 66,-148", "red", 3, 1),
+  map: () => `<g transform="scale(1.2)">` + bd("M-45,-96L-15,-104L-15,-44L-45,-36Z", "cream", 2.5) + bd("M-15,-104L15,-96L15,-36L-15,-44Z", "cream", 2.5, 2) + bd("M15,-96L45,-104L45,-44L15,-36Z", "cream", 2.5)
+    + ln("M-40,-94C-34,-82 -22,-90 -14,-72C-10,-62 -4,-76 10,-52", "water", 3.2) + ln("M-36,-52L-26,-66L-8,-58L8,-80L36,-68", "red", 2.6, 0, ' stroke-dasharray="5 4"')
+    + ln("M30,-62l12,-12M42,-62l-12,-12", "red", 3.4) + `</g>`,
+  treat: () => `<g transform="translate(0 -86) rotate(-28) scale(1.35)">` + un(rr(-26, -8, 52, 16, 6) + el(-33, -9, 10) + el(-33, 9, 10) + el(33, -9, 10) + el(33, 9, 10), "straw") + dots([-8, 6, 18, -18], 0, "cork", 1.8) + dots([-33, 33], -9, "straw", 3).replace(/var\(--vb-straw-lo\)/g, V("straw", 1)) + `</g>`,
+  umbrella: () => bd(rr(-3, -138, 6, 98, 3), "iron", 2.2)
+    + bd("M-88,-120C-88,-178 88,-178 88,-120Q66,-134 44,-120Q22,-134 0,-120Q-22,-134 -44,-120Q-66,-134 -88,-120Z", "blue")
+    + fl("M0,-166L-44,-121Q-22,-130 0,-121Z", "cream") + fl("M0,-166L44,-121Q22,-130 0,-121Z", "cream", 2)
+    + ln("M0,-168L-44,-121M0,-168L44,-121M0,-168V-121", "blue", 2.4, 2) + bd(el(0, -170, 4.5), "gold", 2),
+  net: () => `<g transform="rotate(12) translate(0 -46) scale(1.15) translate(0 46)">` + bd(rr(-3.5, -134, 7, 94, 3), "bamboo", 2.5)
+    + fl(el(0, -164, 32, 28), "cream") + ln("M-24,-178H24M-30,-164H30M-24,-150H24M-14,-188V-140M0,-192V-136M14,-188V-140", "cloth", 1.8, 2) + lo(el(0, -164, 33, 29), "woodDark", 5)
+    + fl(el(2, -165, 8, 6.5), "pumpkin") + fl(el(14, -165, 8, 6.5), "pumpkin") + fl(el(3, -156, 6, 5), "marigold") + fl(el(13, -156, 6, 5), "marigold") + fl(rr(7, -170, 3, 18, 1.5), "iron") + `</g>`,
+  trophy: () => lo("M-26,-124C-52,-126 -50,-96 -23,-92", "gold", 6) + lo("M26,-124C52,-126 50,-96 23,-92", "gold", 6)
+    + bd(rr(-5, -76, 10, 26, 2), "gold", 2.5) + bd(rr(-28, -54, 56, 14, 3), "wood") + fl(rr(-14, -51, 28, 8, 1), "gold")
+    + bd("M-30,-138H30C30,-102 18,-82 0,-76C-18,-82 -30,-102 -30,-138Z", "gold") + fl("M-24,-132C-24,-108 -16,-92 -8,-85C-18,-98 -19,-114 -17,-132Z", "gold", 1) + fl(star(2, -108, 11), "cream"),
+  balloon: () => ln("M0,-44C-12,-60 12,-76 2,-98", "steel", 3).replace(V("steel"), E)
+    + bd(el(4, -146, 35, 43), "rose") + fl(el(-8, -162, 7, 13), "rose", 1) + bd(poly([[4, -101], [-3, -93], [11, -93]]), "rose", 2) + fl("M26,-130C34,-146 28,-166 12,-176C34,-170 40,-146 28,-124Z", "rose", 2),
+  book: () => `<g transform="rotate(-6)">` + bd(rr(-32, -136, 62, 94, 5), "blue") + fl(rr(-32, -136, 12, 94, 5), "blue", 2) + bd(rr(30, -131, 7, 84, 2), "cream", 2.2)
+    + fl(rr(-12, -118, 34, 13, 3), "gold") + ln("M-8,-92H18M-8,-80H12M-8,-68H16", "cream", 3.4) + `</g>`,
+};
+
+/* ---- set down: where a held thing goes while both hands are busy ----- */
+/* Drawn in the torso's frame behind the body (body.mjs's stow hook), when
+   the hands type, read or sleep: leaned against the back, tied to it or
+   hung from it. A thing not listed here is not shown in those poses. */
+/* Ground at y 450 is y +12 in the torso's frame (the seat is at y 438 in
+   all three poses that stow). A stowed thing stands with its foot on the
+   ground and its top leaning against the back, partly behind the slab
+   (x -110, and a little inside it for the narrower ape), or is tied to it. */
+const lean = (inner, x = -160, a = 19.6) => `<g transform="translate(${x} 12) rotate(${a})">${inner}</g>`;
+const STOW = {
+  umbrella: () => lean(bd(rr(-3, -214, 6, 214), "iron", 2.2) + bd("M0,-136C11,-120 15,-62 9,-14H-9C-15,-62 -11,-120 0,-136Z", "blue") + fl("M-3,-124C-9,-96 -10,-50 -7,-18H-3Z", "blue", 1) + bd(rr(-11, -100, 22, 7, 2), "gold", 2) + bd(rr(-2.5, -10, 5, 10, 1), "iron", 1.5) + lo("M0,-206C0,-228 17,-228 17,-212", "wood", 5.5)),
+  flag: () => lean(bd(rr(-3.5, -214, 7, 214), "wood", 2.5) + bd(el(0, -218, 6.5), "gold", 2.2) + bd("M-3,-208C-26,-218 -44,-198 -80,-208V-160C-44,-150 -26,-170 -3,-160Z", "red") + fl(star(-42, -184, 10), "cream")),
+  net: () => lean(bd(rr(-3.5, -210, 7, 210), "bamboo", 2.5) + fl(el(0, -240, 29, 31), "cream") + ln("M-20,-252H20M-26,-240H26M-20,-228H20M-12,-264V-216M0,-270V-210M12,-264V-216", "cloth", 1.8, 2) + lo(el(0, -240, 30, 32), "woodDark", 5), -176, 18.4),
+  balloon: () => ln("M-95,-96C-108,-150 -84,-200 -118,-262", "steel", 3).replace(V("steel"), E) + bd(el(-118, -306, 34, 42), "rose") + fl(el(-130, -322, 7, 13), "rose", 1) + bd(poly([[-118, -263], [-125, -255], [-111, -255]]), "rose", 2) + bd(el(-95, -96, 4.5), "rose", 2),
+  lantern: () => `<g transform="translate(-150 40) scale(.7)">` + HELD.lantern() + "</g>",
+};
+
+/* ---- capes and cloaks ------------------------------------------------ */
+/* A cape hangs from the shoulders behind the body, so only an edge shows:
+   a rise above the back and the nape, and a flare out behind and below the
+   slab. T is how far the flare reaches past the slab, R the rise, H how far
+   it hangs below. sway turns it a few degrees about the nape. The same
+   outline is the fill, the clip for its patterns and the trim. */
+const PIVOT = { up: [-50, -240], on4: [50, -215] };
+function outline(up, { T, R, H }) {
+  if (up) return `M40,${-247 - R}C10,${-250 - R} -40,${-250 - R} -85,${N(-236 - R * 0.6)}C${N(-110 - T * 0.35)},-215 ${N(-110 - T * 0.75)},-120 ${-110 - T},${H - 8}Q${N(-110 - T * 0.55)},${H + 4} -75,${H}L-40,-4L60,-30Z`;
+  const h = H - 4;
+  return `M150,${-210 - R}C118,${-224 - R} 70,${-226 - R} 0,${-222 - R}C-40,${-218 - R} ${N(-62 - T * 0.3)},-196 ${N(-62 - T * 0.35)},-165C${N(-62 - T * 0.5)},-120 ${-62 - T},-40 ${-62 - T},${h - 6}Q${N(-62 - T * 0.5)},${h + 4} -58,${h - 4}L-30,-10L150,-60Z`;
+}
+/* a point on the tail: u down it (0 at the nape, 1 at the hem), v across (0 at the body, 1 at the outer edge) */
+function uvOf(up, { T, H }) {
+  const I0 = up ? [-100, -222] : [-30, -200], I1 = up ? [-80, -4] : [-48, -2];
+  const O0 = up ? [-110 - T * 0.35, -215] : [-62 - T * 0.3, -178], O1 = up ? [-110 - T, H - 8] : [-62 - T, H - 10];
+  return (u, v) => { const a = [I0[0] + (I1[0] - I0[0]) * u, I0[1] + (I1[1] - I0[1]) * u], b = [O0[0] + (O1[0] - O0[0]) * u, O0[1] + (O1[1] - O0[1]) * u]; return [N(a[0] + (b[0] - a[0]) * v), N(a[1] + (b[1] - a[1]) * v)]; };
+}
+const P = (f, pts) => pts.map(([u, v], i) => (i ? "L" : "M") + f(u, v).join(",")).join("");
+const curve = (f, a, b, c, d) => `M${f(...a)}C${f(...b)} ${f(...c)} ${f(...d)}`;
+const quad = (f, pts) => pts.map(([u, v]) => f(u, v).join(",")).join("L");
+const band4 = (f, u0, u1) => `M${quad(f, [[u0, -0.2], [u0, 1.4], [u1, 1.4], [u1, -0.2]])}Z`;
+
+const CAPES = {
+  field: { m: "olive", T: 62, R: 12, H: 10, deco: (f) => fl(band4(f, 0.86, 1.3), "olive", 2) + ln(curve(f, [0.06, 0.4], [0.3, 0.55], [0.6, 0.45], [0.95, 0.6]), "olive", 4, 2) + ln(curve(f, [0.06, 0.75], [0.3, 0.88], [0.6, 0.8], [0.95, 0.92]), "olive", 4, 2) + ln(curve(f, [0.04, 0.2], [0.3, 0.3], [0.6, 0.25], [0.9, 0.3]), "olive", 3, 1) },
+  red: { m: "red", T: 92, R: 17, H: 14, trim: "gold", deco: (f) => ln(curve(f, [0.06, 0.45], [0.3, 0.6], [0.6, 0.5], [0.95, 0.65]), "red", 4.5, 2) + ln(curve(f, [0.06, 0.8], [0.3, 0.92], [0.6, 0.85], [0.95, 0.95]), "red", 4.5, 2) + ln(curve(f, [0.05, 0.25], [0.3, 0.3], [0.6, 0.28], [0.9, 0.34]), "red", 3.4, 1), clasp: true },
+  poncho: { m: "marigold", T: 104, R: 25, H: 18, deco: (f) => ln(P(f, [[0.05, 0.4], [0.5, 0.45], [1, 0.5]]) + P(f, [[0.05, 0.7], [0.5, 0.78], [1, 0.85]]), "marigold", 3.4, 2) + fl(band4(f, 0.93, 1.3), "marigold", 2) + [0.2, 0.4, 0.6].map((u) => fl(el(...f(u, 0.3), 3.6), "steel")).join("") },
+  oilskin: { m: "cork", T: 54, R: 12, H: 28, deco: (f) => fl(band4(f, 0.1, 0.2), "leather") + fl(band4(f, 0.9, 1.3), "cork", 2) + ln(P(f, [[0.28, -0.1], [0.28, 1.2]]) + P(f, [[0.6, -0.1], [0.6, 1.2]]), "cork", 3, 2) + ln(P(f, [[0.2, 0.2], [0.9, 0.2]]), "cork", 1.8, 1, ' stroke-dasharray="5 4"') + [0.38, 0.5, 0.74].map((u) => fl(el(...f(u, 0.2), 3.4), "brass")).join("") },
+  starry: { m: "night", T: 100, R: 18, H: 16, trim: "blue", stars: [[0.12, 0.62, 9], [0.3, 0.9, 7], [0.42, 0.55, 11], [0.58, 0.85, 8], [0.7, 0.45, 9], [0.82, 0.78, 10], [0.94, 0.5, 6.5], [0.22, 0.3, 6]] },
+  shawl: { m: "brick", T: 36, R: 21, H: 6, fringe: true, deco: (f) => fl(band4(f, 0.5, 0.58), "cream") + fl(band4(f, 0.64, 0.68), "gold") + fl(band4(f, 0.8, 0.88), "cream") + fl(band4(f, 0.92, 0.96), "gold") },
+};
+function capeOf(key) {
+  const c = CAPES[key];
+  return (ctx) => {
+    const up = ctx.up, id = ++uid, a = `gba${id}`, k = `gbc${id}`, sway = ctx.sway ?? 0;
+    const f = uvOf(up, c), d = outline(up, c), pv = up ? PIVOT.up : PIVOT.on4;
+    let deco = c.deco ? c.deco(f) : "";
+    if (c.stars) deco += c.stars.map(([u, v, r]) => fl(star(...f(u, v), r), "lit")).join("");
+    if (c.trim) deco += `<use href="#${a}" fill="none" stroke="${V(c.trim, c.trim === "gold" ? 0 : 1)}" stroke-width="${c.trim === "gold" ? 9 : 7}"/>`;
+    let out = `<defs><path id="${a}" d="${d}"/><clipPath id="${k}"><use href="#${a}"/></clipPath></defs><use href="#${a}" fill="${V(c.m)}" stroke="${E}" stroke-width="3" stroke-linejoin="round"/><g clip-path="url(#${k})">${deco}</g>`;
+    if (c.clasp) out += up ? bd(el(-64, -244, 13), "gold", 2.5) + fl(el(-64, -244, 5.5), "red") : bd(el(70, -216, 13), "gold", 2.5) + fl(el(70, -216, 5.5), "red");
+    if (c.fringe) {
+      const [x0, y0] = f(1, 1), [x1, y1] = up ? [-75, c.H] : [-58, c.H - 8];
+      out += ln(Array.from({ length: 6 }, (_, i) => { const x = x0 + ((x1 - x0) * i) / 5 + 2, y = y0 + ((y1 - y0) * i) / 5 + 2; return `M${N(x)},${N(y)}l-1.5,8`; }).join(""), "cream", 0).replace(`stroke="${V("cream")}"`, `stroke="${E}"`).replace('stroke-width="0"', 'stroke-width="2.8"');
+    }
+    return gb(sway ? `<g transform="rotate(${sway} ${pv.join(" ")})">${out}</g>` : out);
+  };
+}
+
+/* From behind a cape lies over the back, the G and the belt: the slab's
+   own shape in the cape's cloth, with folds, a hem band and the cape's own
+   trim, stars or stripes (body.mjs's capeFront hook, drawn only when
+   ctx.back). */
+function capeFrontOf(key) {
+  const c = CAPES[key];
+  return (ctx) => {
+    const up = ctx.up, id = ++uid, d = up ? TORSO_UP : TORSO, B = up ? [-110, -247, 126, 0] : [-62, -214, 249, 6], w = B[2] - B[0];
+    let deco = [0.18, 0.4, 0.62, 0.84].map((t) => ln(`M${N(B[0] + w * t)},${B[1] - 4}C${N(B[0] + w * t + 8)},${B[1] + 80} ${N(B[0] + w * t - 8)},${B[1] + 160} ${N(B[0] + w * t)},${B[3] + 4}`, c.m, 4.5, 2)).join("");
+    deco += fl(rr(B[0] - 4, B[3] - 34, w + 8, 40, 0), c.m, 2);
+    if (c.stars) deco += c.stars.map(([u, v, r], i) => fl(star(N(B[0] + w * (0.1 + 0.8 * ((u * 5 + v * 3) % 1))), N(B[1] + 20 + (B[3] - B[1] - 70) * ((v * 7 + i * 0.37) % 1)), r * 1.15), "lit")).join("");
+    if (c.deco && key === "shawl") deco += fl(rr(B[0] - 4, B[1] + 60, w + 8, 12, 0), "cream") + fl(rr(B[0] - 4, B[1] + 80, w + 8, 5, 0), "gold") + fl(rr(B[0] - 4, B[3] - 70, w + 8, 12, 0), "cream");
+    if (key === "poncho") deco += ln(`M${N(B[0] + w * 0.5)},${B[1]}V${B[3]}`, c.m, 3, 2) + [0.35, 0.5, 0.65].map((t) => fl(el(N(B[0] + w * 0.5), N(B[1] + 30 + t * 40), 3.6), "steel")).join("");
+    if (key === "oilskin") deco += fl(rr(B[0] - 4, B[1] + 20, w + 8, 22, 0), "leather") + [0.4, 0.55, 0.7].map((t) => fl(el(N(B[0] + w * t), N(B[1] + 90), 3.6), "brass")).join("");
+    deco += `<use href="#gbf${id}" fill="none" stroke="${V(c.trim || c.m, c.trim === "gold" ? 0 : 2)}" stroke-width="9"/>`;
+    if (c.clasp) deco += bd(el(N(B[0] + w * 0.5), N(B[1] + 16), 13), "gold", 2.5) + fl(el(N(B[0] + w * 0.5), N(B[1] + 16), 5.5), "red");
+    return gb(`<defs><path id="gbf${id}" d="${d}"/><clipPath id="gbq${id}"><use href="#gbf${id}"/></clipPath></defs><use href="#gbf${id}" fill="${V(c.m)}" stroke="${E}" stroke-width="3" stroke-linejoin="round"/><g clip-path="url(#gbq${id})">${deco}</g>`);
+  };
+}
+/* the same belt with its all-fours form A or B */
+export const foursAs = (item, mode) => item.slot !== "belt" ? item : { ...item, wear: { draw: { ...item.wear.draw, belt: (ctx) => item.wear.draw.belt({ ...ctx, fours: mode }) } } };
+/* the same item with its cape swaying */
+export const swayed = (item, deg) => item.slot !== "cape" ? item : { ...item, wear: { draw: { ...item.wear.draw, cape: (ctx) => item.wear.draw.cape({ ...ctx, sway: deg }) } } };
+
+/* ---- the items ------------------------------------------------------- */
+const item = (id, name, grade, slot, key, fn) => ({ id, name, grade, slot, wear: { draw: { [slot]: fn, ...(slot === "cape" ? { capeFront: capeFrontOf(key) } : {}), ...(slot === "held" && STOW[key] ? { stow: gb0(STOW[key]) } : {}) } } });
+const gb0 = (f) => () => `<g class="gb st">${f()}</g>`;
+export const ITEMS = [
+  item("belt-canvas", "Canvas belt with pouches", "standard", "belt", "canvas", BELTS.canvas),
+  item("belt-tool", "Tool belt with hammer and tape", "standard", "belt", "tool", BELTS.tool),
+  item("belt-rope", "Rope belt", "standard", "belt", "rope", BELTS.rope),
+  item("belt-leather", "Leather belt with a brass buckle", "standard", "belt", "leather", BELTS.leather),
+  item("belt-utility", "Utility belt with a canteen", "standard", "belt", "utility", BELTS.utility),
+  item("sash-rank", "Rank sash", "standard", "belt", "sash", BELTS.sash),
+  item("sash-ribbon", "Ribbon sash", "standard", "belt", "ribbon", BELTS.ribbon),
+  item("belt-champion", "Championship belt", "rare", "belt", "champion", BELTS.champion),
+  item("held-mug", "Mug", "standard", "held", "mug", heldOf(HELD.mug)),
+  item("held-lantern", "Lantern, lit", "standard", "held", "lantern", heldOf(HELD.lantern)),
+  item("held-flag", "Flag on a stick", "standard", "held", "flag", heldOf(HELD.flag)),
+  item("held-map", "Paper map", "standard", "held", "map", heldOf(HELD.map)),
+  item("held-treat", "Pet treat", "standard", "held", "treat", heldOf(HELD.treat)),
+  item("held-umbrella", "Umbrella", "standard", "held", "umbrella", heldOf(HELD.umbrella)),
+  item("held-net", "Butterfly net", "standard", "held", "net", heldOf(HELD.net)),
+  item("held-trophy", "Small trophy", "rare", "held", "trophy", heldOf(HELD.trophy)),
+  item("held-balloon", "Balloon on a string", "standard", "held", "balloon", heldOf(HELD.balloon)),
+  item("held-book", "Book", "standard", "held", "book", heldOf(HELD.book)),
+  item("cape-field", "Field cloak", "standard", "cape", "field", capeOf("field")),
+  item("cape-red", "Red cape with a gold clasp", "rare", "cape", "red", capeOf("red")),
+  item("cape-poncho", "Rain poncho", "standard", "cape", "poncho", capeOf("poncho")),
+  item("cape-oilskin", "Explorer's oilskin", "standard", "cape", "oilskin", capeOf("oilskin")),
+  item("cape-starry", "Starry night cape", "unique", "cape", "starry", capeOf("starry")),
+  item("cape-shawl", "Woolen shawl", "standard", "cape", "shawl", capeOf("shawl")),
+];

@@ -216,7 +216,10 @@ function limb(kind, pivot, target, bend, handKind, near, o = {}) {
   // for a gauntlet, a flipper's blade, a watch or a band on the wrist,
   // and in the near hand, a held thing.
   const D = o.wear?.draw ?? {};
-  const ctx = { kind, hand: handKind, near, pose: o.poseName };
+  // angle: how far the hand's frame is turned in the world, so a held thing
+  // can stand upright; glove: the worn gloves, so a fist matches them; both:
+  // both hands are busy (typing or holding a book), so nothing else is held.
+  const ctx = { kind, hand: handKind, near, pose: o.poseName, angle: endA, glove: kind === "arm" ? o.wear?.hands : undefined, both: handKind === "type" || handKind === "hold", held: o.held };
   if (kind === "arm" && D.hand) endOut += D.hand(ctx);
   if (kind === "leg" && D.foot) endOut += D.foot(ctx);
   if (kind === "arm" && D.wrist) endOut += D.wrist(ctx);
@@ -258,6 +261,9 @@ export function figure(pose, o = {}) {
   // torso's frame; a belt or sash rides over it, in the same frame.
   const Dw = o.wear?.draw ?? {}, tctx = { up: !!pose.up, pitch, back: !!o.back, neck: A.neck, shoulder: A.shoulderNear, board: A.board, hip: A.hipNear };
   if (Dw.cape) s += `<g transform="${torsoTf}">${Dw.cape(tctx)}</g>`;
+  // A thing set down while both hands are busy (typing, reading, asleep):
+  // leaned or slung behind the back, in the torso's frame, behind the body.
+  if (Dw.stow && (hands[0].kind === "type" || hands[0].kind === "hold")) s += `<g transform="${torsoTf}">${Dw.stow(tctx)}</g>`;
   s += `<path d="${TD}" transform="${torsoTf}" fill="${BODY}"/>`;
   // the feet stand in front of the body's foot, so their toes read
   s += farFoot + nearFoot;
@@ -266,6 +272,8 @@ export function figure(pose, o = {}) {
     s += `<g transform="${boardTf}"><path d="${G_CASE}" fill="${PAPER}"/><path d="${G_BAR}" fill="${INK}"/>${G_KEYS.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${INK}"/>`).join("")}</g>`;
   }
   if (Dw.belt) s += `<g transform="${torsoTf}">${Dw.belt(tctx)}</g>`;
+  // From behind, a cape lies over the back: in front of the belt and the G.
+  if (Dw.capeFront && o.back) s += `<g transform="${torsoTf}">${Dw.capeFront(tctx)}</g>`;
   if (pose.prop === "keys") s += `<g transform="translate(${P([hands[0].at[0] - 24, hands[0].at[1] + 50])})">${KEYS}</g>`;
   if (pose.prop === "book") s += `<g transform="translate(${P([hands[0].at[0] + 6, hands[0].at[1] - 34])}) rotate(-16) scale(1.35)">${BOOK}</g>`;
   // The whole head, face included, is drawn before the near arm: the arm
@@ -278,7 +286,7 @@ export function figure(pose, o = {}) {
     const face = o.back ? "" : `${FACE_PAPER.map((d) => `<path d="${d}" fill="${PAPER}"/>`).join("")}<path d="${eye}" fill="${PAPER}" class="eye"/>${FACE_INK.map((d) => `<path d="${d}" fill="${INK}"/>`).join("")}`;
     s += g(headTf, `<path d="${EAR}" fill="${PAPER}"/>${BAND.map((d) => `<path d="${d}" fill="var(--band-c)" class="tail"/>`).join("")}<path d="${BAND_LINE}" fill="${PAPER}"/>${face}`);
   }
-  s += limb("arm", shN, hands[0].at, hands[0].bend ?? -1, hands[0].kind, true, { ...hands[0], armScale: o.armScale, wear: o.wear });
+  s += limb("arm", shN, hands[0].at, hands[0].bend ?? -1, hands[0].kind, true, { ...hands[0], held: pose.held, armScale: o.armScale, wear: o.wear });
   return s;
 }
 
