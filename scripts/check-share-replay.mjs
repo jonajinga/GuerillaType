@@ -143,7 +143,7 @@ const B = `http://127.0.0.1:${PORT}`;
 const { createHash } = await import("node:crypto");
 const md5 = (buf) => createHash("md5").update(buf).digest("hex");
 const probe = await fetch(B + "/r/").then((r) => r.text()).catch(() => "");
-const isThisProject = /<title>[^<]*GuerillaType<\/title>/.test(probe) && /id=["']?tt-shared["'\s>]/.test(probe);
+const isThisProject = /<title>[^<]*GuerillaType[^<]*<\/title>/.test(probe) && /id=["']?tt-shared["'\s>]/.test(probe);
 chk(isThisProject, `the server on ${PORT} is this project's /r/ page`);
 let sameBuild = false;
 try {

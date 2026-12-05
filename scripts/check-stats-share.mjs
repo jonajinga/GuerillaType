@@ -160,7 +160,7 @@ const B = `http://127.0.0.1:${PORT}`;
    HTTP and compared byte for byte with the one in this worktree's
    _site. */
 const probe = await fetch(B + "/stats/").then((r) => r.text()).catch(() => "");
-const isThisProject = /<title>[^<]*GuerillaType<\/title>/.test(probe) && /id=["']?history-root/.test(probe);
+const isThisProject = /<title>[^<]*GuerillaType[^<]*<\/title>/.test(probe) && /id=["']?history-root/.test(probe);
 chk(isThisProject, `server on ${PORT} is this project's /stats/ page`);
 const md5 = (buf) => createHash("md5").update(buf).digest("hex");
 let servedSame = false, servedHash = "", diskHash = "";
