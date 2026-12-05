@@ -72,7 +72,13 @@ function inkKeyStar(x, y, k, T, R) {
   const s = k * 0.12, top = s * 0.8, bot = s * 1.8, fx = x + s, fy = y + top, fw = k - 2 * s, fh = k - top - bot;
   let o = rect(x, y, k, k, k * 0.22, "i") + rect(fx, fy, fw, fh, k * 0.15, "p");
   if (T === "L") o += rect(fx + 0.6, fy + 0.6, fw - 1.2, fh - 1.2, k * 0.11, "is", { "stroke-width": 0.3 });
-  return o + star(x + k / 2, fy + fh / 2 + 0.1, R, 0.5);
+  return o + starIn(fx, fy, fw, fh, R, T === "L" ? 1.2 : 0.7, 0.5, "b");
+}
+/* A star fitted inside a key's face with a clear margin on every side, and
+   centred by its drawn height (a five-point star sits low of its centre). */
+function starIn(fx, fy, fw, fh, R, m, ratio, cls) {
+  const r = Math.min(R, (fw - 2 * m) / (2 * Math.sin((72 * Math.PI) / 180)), (fh - 2 * m) / (1 + Math.cos(Math.PI / 5)));
+  return star(fx + fw / 2, fy + fh / 2 + (r * (1 - Math.cos(Math.PI / 5))) / 2, r, ratio, cls);
 }
 
 /* ---- the laurel and the grade ticks --------------------------------- */
@@ -159,7 +165,7 @@ function legendA(it, T) {
   let o = circ(12, 12, 10.8, "ip", { "stroke-width": w }) + circ(12, 12, 9.5, "bs", { "stroke-width": 1.6 });
   o += laurel(T, 13, 6.4, T === "L" ? [128, 148, 168, 188, 207] : [125, 155, 190]);
   o += brassKey(8.5, 9.5, 7, T);
-  o += star(12, 12.8, 2.3, 0.5, "p");
+  { const k = 7, sk = k * 0.13, fy = 9.5 + sk * 0.8; o += starIn(8.5 + sk, fy, k - 2 * sk, k - sk * 0.8 - sk * 1.9, 2.3, 0.7, 0.5, "p"); }
   return o + gradeStars(it.grade);
 }
 
