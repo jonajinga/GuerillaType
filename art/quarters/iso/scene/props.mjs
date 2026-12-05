@@ -9,7 +9,7 @@
      wall switch  the lever is up when on, down when off (it works the string lights)
    The parts of each state carry the classes on-<name> and off-<name>, so a page shows one or the other. */
 
-import { box, cyl, group, place } from "../kit.mjs";
+import { box, cyl, group, place, SEAT_TOP } from "../kit.mjs";
 import { unrot, dirW } from "./lib.mjs";
 
 let SEQ = 0;
@@ -40,7 +40,7 @@ function lift(s, dz) {
 export { lift };
 
 /* ---- the stool at the desk: a round seat on four splayed legs, a foot ring at the height the feet rest -- */
-export const STOOL = { seat: 0.26, rest: 0.1 };
+export const STOOL = { seat: SEAT_TOP, rest: 0.12 }; // the seat top is the kit's SEAT_TOP (0.30)
 function stool() {
   const w = 0.6, p = [], lg = 0.065, z = STOOL.seat;
   for (const [x, y] of [[0.08, 0.08], [w - 0.08 - lg, 0.08], [0.08, w - 0.08 - lg], [w - 0.08 - lg, w - 0.08 - lg]]) p.push(box(x, y, 0, lg, lg, z - 0.07, "woodDark"));
@@ -145,7 +145,7 @@ function stoveLever() {
 }
 
 export const PROPS = {
-  stool: spec("stool", 0.6, 0.6, 0.64, stool),
+  stool: spec("stool", 0.6, 0.6, STOOL.seat + 0.04, stool),
   rug: spec("rug", 2.6, 1.6, 0.04, rug),
   floorLamp: spec("floor-lamp", 0.6, 0.6, 2.04, floorLamp),
   radio: spec("radio", 0.7, 0.36, 0.44, radio),

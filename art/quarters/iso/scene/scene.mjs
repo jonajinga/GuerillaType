@@ -21,7 +21,7 @@ import { POSES, FACES, gorilla, layout, deskPose } from "./figures.mjs";
 import { PROPS, STOOL } from "./props.mjs";
 import { HERO } from "../hero.mjs";
 import { FLOOR_THINGS, resolve } from "../floor-things.mjs";
-import { box } from "../kit.mjs";
+import { box, DESK_TOP } from "../kit.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(here, "stills");
@@ -73,8 +73,8 @@ for (const m of MODES) written.push(write(`poses-${m}.svg`, svgDoc(poses.body, p
   const S = 64, R = renderer({ view: 0, S, W: 12, D: 2, pre: "k" });
   const items = [], shadows = [];
   const put = (id, node, label, h) => { items.push({ id, node, label, h }); return node; };
-  put("stool", PROPS.stool.draw(0.3, 0.7, 0), `stool, seat ${STOOL.seat}, and the gorilla seated`, 0.64);
-  put("desk", HERO.desk.draw(1.2, 0.4, 0, { view: 0, W: 12, D: 2 }), "desk, top 1.0", 1.0);
+  put("stool", PROPS.stool.draw(0.3, 0.7, 0), `stool, seat ${STOOL.seat}, and the gorilla seated`, STOOL.seat + 0.04);
+  put("desk", HERO.desk.draw(1.2, 0.4, 0, { view: 0, W: 12, D: 2 }), `desk, top ${DESK_TOP}`, DESK_TOP);
   put("lamp", PROPS.floorLamp.draw(5.2, 0.7, 0), "floor lamp 2.0", 2.04);
   put("bookcase", HERO.library.draw(6.3, 0.6, 0, { view: 0, W: 12, D: 2 }), "bookcase 1.2", 1.2);
   put("stove", resolve(FLOOR_THINGS["floor-stove"].draw(8.3, 0.6, 0, { view: 0, W: 12, D: 2 }), 0, 12, 2), "stove", 1);

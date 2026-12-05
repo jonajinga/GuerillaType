@@ -11,6 +11,7 @@ import { place, group } from "./kit.mjs";
 import { buildRoom } from "./room.mjs";
 import { makeRug } from "./things.mjs";
 import { HERO, show, move, lift, render } from "./hero.mjs";
+import { DESK_SURFACE } from "./kit.mjs";
 
 await loadMark();
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -76,7 +77,7 @@ function bungalow(view) {
   sc.ground.push(place(makeRug({ w: rw, d: rd }), 0, rw, rd, 1.4, 0.95));
   // the desk with the computer on it in the keyboard's place (the desk's own spots stay clear)
   const dsk = HERO.desk.build({ keyboard: false });
-  const comp = move(HERO.desktop.build({ screen: "lit" }), 0.6, 0.1, 1.006);
+  const comp = move(HERO.desktop.build({ screen: "lit" }), 0.6, 0.1, DESK_SURFACE);
   const full = group([...dsk.items, comp], { id: "desk" }); full.shadow = [0, 0, 2.4, 1.2];
   sc.solids.push(place(full, 3, 2.4, 1.2, 0.12, 1.5));
   sc.solids.push(HERO.library.draw(0.0, 0.05, 3));

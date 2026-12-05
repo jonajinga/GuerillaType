@@ -14,6 +14,7 @@
 import { box, cyl, slope, group, place, rotVec, render as kitRender } from "./kit.mjs";
 import { latheLeaf, leafOf, move, DESK_SPOTS } from "./hero.mjs";
 import { mix } from "../kit.mjs";
+import { DESK_SURFACE } from "./kit.mjs";
 
 /* ---- local materials ------------------------------------------------- */
 export const LOCAL_MATS = {
@@ -114,7 +115,7 @@ function star(cx, cy, z, R, mat) {
 /* The footprint is the desk's thing spot (0.45 by 0.40). Each builder draws in the old 0.24 by 0.30 frame
    (CX, CY its centre); a spec's scale grows it to its true size against the desk, and it is centred. */
 export const W = 0.45, D = 0.40, CX = 0.12, CY = 0.15;
-export const DESK_Z = 1.006; // the desk top, as hero.mjs sets its things
+export const DESK_Z = DESK_SURFACE; // the desk top, as hero.mjs sets its things (kit.mjs DESK_TOP)
 
 /* A builder returns { parts: [solids], lathes: [[cx, cy, z, prof, mat]] }. */
 const wrap = (id, inner, ex = {}) => (o = {}) => {

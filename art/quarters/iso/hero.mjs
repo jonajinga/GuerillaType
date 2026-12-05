@@ -11,7 +11,7 @@
    the main features and stays under 6 KB in every view. Everything is the kit's solids, or solids made
    here from the kit's shapes (polys with outward normals), in the kit's material variables. */
 
-import { box, cyl, slope, group, place, render as kitRender, rot as camRot, rotVec } from "./kit.mjs";
+import { box, cyl, slope, group, place, render as kitRender, rot as camRot, rotVec, DESK_TOP, DESK_SURFACE } from "./kit.mjs";
 import { SPINE_MATS } from "./things.mjs";
 
 /* ---- small helpers on the kit ---------------------------------------- */
@@ -137,7 +137,8 @@ export const DESK_SPOTS = Object.freeze({
   book: [1.44, 0.45, 2.08, 1.09],
   thing: [1.88, 0.03, 2.33, 0.43],
 });
-const DESK_W = 2.4, DESK_D = 1.2, TOP = 1.0, TZ = TOP + 0.006;
+const DESK_W = 2.4, DESK_D = 1.2, TOP = DESK_TOP, TZ = DESK_SURFACE;
+export { DESK_TOP, DESK_SURFACE };
 
 export function deskLamp(o = {}) {
   const lit = o.lit !== false, hero = !!o.hero, z = o.z ?? TZ;
@@ -170,15 +171,15 @@ export function deskThing(o = {}) {
   return tag(G([cyl(2.2, 0.25, z, 0.09, 0.14, "clay"), cyl(2.2, 0.25, z + 0.14, 0.065, 0.004, "woodDark"), box(2.285, 0.235, z + 0.03, 0.04, 0.03, 0.08, "clay")]), "thing");
 }
 function deskBuild(o = {}) {
-  const hero = !!o.hero, w = DESK_W, d = DESK_D, zt = TOP - 0.12, lg = 0.14, parts = [];
+  const hero = !!o.hero, w = DESK_W, d = DESK_D, zt = TOP - 0.12, lg = 0.14, parts = [], k = TOP; // k: the parts under the top scale with the desk's height (they were drawn for a top of 1.0)
   for (const [x, y] of [[0.05, 0.05], [w - 0.05 - lg, 0.05], [0.05, d - 0.05 - lg], [w - 0.05 - lg, d - 0.05 - lg]]) parts.push(box(x, y, 0, lg, lg, zt, "woodDark"));
   if (hero) {
-    parts.push(box(0.05 + lg, 0.09, 0.2, w - 0.1 - 2 * lg, 0.06, 0.07, "woodDark"));
-    parts.push(box(0.09, 0.05 + lg, 0.2, 0.06, d - 0.1 - 2 * lg, 0.07, "woodDark"), box(w - 0.15, 0.05 + lg, 0.2, 0.06, d - 0.1 - 2 * lg, 0.07, "woodDark"));
+    parts.push(box(0.05 + lg, 0.09, 0.2 * k, w - 0.1 - 2 * lg, 0.06, 0.07 * k, "woodDark"));
+    parts.push(box(0.09, 0.05 + lg, 0.2 * k, 0.06, d - 0.1 - 2 * lg, 0.07 * k, "woodDark"), box(w - 0.15, 0.05 + lg, 0.2 * k, 0.06, d - 0.1 - 2 * lg, 0.07 * k, "woodDark"));
   }
-  parts.push(box(0.19, 0.1, zt - 0.17, w - 0.38, d - 0.2, 0.17, "wood"));
-  parts.push(box(1.0, d - 0.1, zt - 0.14, 0.8, 0.02, 0.11, "woodDark")); // the drawer front
-  parts.push(box(1.36, d - 0.075, zt - 0.1, 0.08, 0.03, 0.04, "brass")); // its pull
+  parts.push(box(0.19, 0.1, zt - 0.17 * k, w - 0.38, d - 0.2, 0.17 * k, "wood"));
+  parts.push(box(1.0, d - 0.1, zt - 0.14 * k, 0.8, 0.02, 0.11 * k, "woodDark")); // the drawer front
+  parts.push(box(1.36, d - 0.075, zt - 0.1 * k, 0.08, 0.03, 0.04 * k, "brass")); // its pull
   const top = box(0, 0, zt, w, d, 0.12, "wood");
   if (hero) { top.polys[0].lines = []; grain(top, 9, 4); }
   parts.push(top);
@@ -631,7 +632,7 @@ const mkSpec = (id, name, w, d, h, build0, ex = {}, build = grounded(build0, ex)
   },
 });
 export const HERO = {
-  desk: mkSpec("desk", "Desk", 2.4, 1.2, 1.54, deskBuild, { top: TOP, spots: DESK_SPOTS }),
+  desk: mkSpec("desk", "Desk", 2.4, 1.2, DESK_TOP + 0.54, deskBuild, { top: TOP, spots: DESK_SPOTS }),
   desktop: mkSpec("desktop", "Desk computer", 0.84, 0.86, 0.78, desktopBuild, { states: ["idle", "lit"] }),
   terminal: mkSpec("terminal", "Terminal", 0.8, 0.82, 0.62, terminalBuild, { states: ["idle", "lit"] }),
   greenscreen: mkSpec("greenscreen", "Green-screen", 0.84, 0.8, 0.68, greenBuild, { states: ["idle", "lit"] }),

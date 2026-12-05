@@ -59,6 +59,12 @@ for (const season of SEASONS) {
   G.pose.hands.forEach((h, i) => { const p = toScr([h.at[0] + 30, h.at[1] + 46]); const d = Math.hypot(p[0] - K[0], p[1] - K[1]); check(`hands: hand ${i} lands on the keyboard`, d < 0.3 * S, `${d.toFixed(1)} px from its middle`); });
 }
 
+/* 4b: the seated forearm is near level (within 12 degrees), the elbow to the wrist of the near arm */
+{
+  const [, [j, e]] = layout(sc.G.pose).arm, ang = (Math.atan2(e[1] - j[1], e[0] - j[0]) * 180) / Math.PI;
+  check("hands: the seated forearm is within 12 degrees of level", Math.abs(ang) <= 12, `${ang.toFixed(1)} degrees`);
+}
+
 /* 5: the near arm clear of the face */
 const segDist = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
 const inPoly = (p, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > p[1]) !== (yj > p[1]) && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) c = !c; } return c; };

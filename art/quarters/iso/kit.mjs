@@ -27,6 +27,15 @@
 import { tones, r2, TIER } from "../kit.mjs";
 
 export const COS = 0.8660254037844386;
+
+/* The furniture heights, in floor squares, built to the gorilla's scale (it stands 1.4 squares tall and sits on a
+   seat about 0.3 high, so its short legs reach the floor; owner, December 5, 2026). Every desk, table and
+   counter top reads DESK_TOP or TABLE_TOP, every seat reads SEAT_TOP, and what stands on a desk reads
+   DESK_SURFACE, so a number lives in one place. */
+export const DESK_TOP = 0.6;         // the top of the desk (the work surface at the gorilla's elbow)
+export const TABLE_TOP = 0.62;       // a workbench or table top, a little taller: it is worked at, not typed at
+export const SEAT_TOP = 0.3;         // a stool, chair or sofa seat
+export const DESK_SURFACE = DESK_TOP + 0.006; // where a thing on the desk stands (the top, and the grain's skin)
 const E = 1e-6;
 export const r1 = (v) => Math.round(v * 10) / 10;
 

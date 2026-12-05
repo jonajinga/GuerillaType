@@ -5,7 +5,7 @@
    keeps its place in the room whatever view the camera has: the view is applied by render().
    draw(x, y, rot) puts the min corner of the turned footprint at x, y. */
 
-import { box, cyl, group, place } from "./kit.mjs";
+import { box, cyl, group, place, DESK_TOP } from "./kit.mjs";
 
 /* The kit's ten spine colors (kit.mjs SPINES, drawn from hex) as the nearest material variables,
    so no hex is typed into a drawing and the books follow both themes. */
@@ -16,11 +16,11 @@ export const LOW = ["var(--vb-woodDark-lo)", "var(--vb-woodDark-lo)", "var(--vb-
 const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 function desk() {
-  const w = 2.4, d = 1.2, h = 1.0, tt = 0.12, lg = 0.14, zt = h - tt;
+  const w = 2.4, d = 1.2, h = DESK_TOP, tt = 0.12, lg = 0.14, zt = h - tt;
   const parts = [];
   for (const [x, y] of [[0, 0], [w - lg, 0], [0, d - lg], [w - lg, d - lg]]) parts.push(box(x, y, 0, lg, lg, zt, "woodDark"));
-  parts.push(box(w - 1.05, 0.1, 0.42, 0.91, d - 0.2, zt - 0.42, "wood")); // the drawer block under the top
-  parts.push(box(w - 0.78, d - 0.1, 0.62, 0.38, 0.05, 0.07, "brass")); // its pull
+  parts.push(box(w - 1.05, 0.1, 0.25, 0.91, d - 0.2, zt - 0.25, "wood")); // the drawer block under the top
+  parts.push(box(w - 0.78, d - 0.1, 0.37, 0.38, 0.05, 0.05, "brass")); // its pull
   parts.push(box(0, 0, zt, w, d, tt, "wood")); // the top
   parts.push(box(0.55, 0.38, h, 0.95, 0.34, 0.05, "iron")); // a keyboard
   parts.push(cyl(0.3, 0.9, h, 0.1, 0.17, "clay")); // a mug
@@ -66,7 +66,7 @@ const thing = (id, w, d, h, build) => ({
 });
 
 export const THINGS = {
-  desk: thing("desk", 2.4, 1.2, 1.0, desk),
+  desk: thing("desk", 2.4, 1.2, DESK_TOP, desk),
   bookcase: thing("bookcase", 2, 0.6, 2.4, bookcase),
   rug: thing("rug", 3, 2, 0.04, makeRug),
 };

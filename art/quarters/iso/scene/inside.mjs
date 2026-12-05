@@ -16,7 +16,7 @@
 
 import { buildRoom } from "../room.mjs";
 import { finishScene } from "../finishes.mjs";
-import { box, cyl, group, place } from "../kit.mjs";
+import { box, cyl, group, place, DESK_SURFACE, DESK_TOP } from "../kit.mjs";
 import { HERO, move } from "../hero.mjs";
 import { DESK_THINGS } from "../desk-things.mjs";
 import { WALL_THINGS, WINDOW_THINGS } from "../wall-things.mjs";
@@ -28,7 +28,12 @@ import { renderer, placeUV, unrot, leaves, bbOf, rbb, sorted, tag, RIM_ID } from
 export const CTX = { view: 2, W: 5, D: 4 };
 export const K_MARK = 284;     // the gorilla: mark units per floor square (1.4 squares standing: the scale sheet shows it)
 export const SEAT_DZ = Math.round(STOOL.seat * K_MARK);                    // the floor, below the seat, in mark units
-export const DESK_RAISE = Math.round((0.62 - STOOL.seat) * K_MARK * 0.8);        // the hands rise this far above the old pose's for the lower seat (four fifths: the rest the arms bend)
+/* The hands rise this far above the body's own typing pose. That pose has its keys 62 units above the hip; here the key
+   tops (the desk surface and the computer's keyboard, 0.05 high) stand (KEY_TOP - seat) squares above the seat. The hands
+   take three fifths of the difference, and the torso leans the rest, so the forearms come out nearly level (the check
+   reports the angle). The old desk (top 1.0) needed 82 units and left the forearms 30 degrees uphill. */
+export const KEY_TOP = DESK_SURFACE + 0.05;
+export const DESK_RAISE = Math.round(Math.max(0, (KEY_TOP - STOOL.seat) * K_MARK - 62) * 0.6);
 export const K_DOG = 122;      // the dog: its units per floor square
 export const WALL_FINISH = "wall-planks";
 const E = 1e-6;
@@ -72,7 +77,7 @@ function shell(S, pre) {
    shadow on the top) */
 function deskAndThings(ctx) {
   const dsk = HERO.desk.build({ keyboard: false, lamp: false, thing: false });
-  const comp = move(HERO.desktop.build({ screen: "lit" }), 0.62, 0.06, 1.006);
+  const comp = move(HERO.desktop.build({ screen: "lit" }), 0.62, 0.06, DESK_SURFACE);
   // the lit screen: its own light, so night does not dim it
   for (const s of leaves([comp])) for (const p of s.polys) if (Array.isArray(p.mat) && p.mat[0] === "var(--vb-sky)") { p.mat = flat("sx-screen"); p.lineMat = flat("sx-screen-ink"); p.cls = "screen"; }
   const full = group([...dsk.items, comp], { id: "desk" });
@@ -80,8 +85,8 @@ function deskAndThings(ctx) {
   const kb = leaves([placed]).find((s) => s.polys.some((p) => p.mat === "cloth" && p.lines));
   // desk things: a mug at the right, the pencil cup behind the book
   const things = [
-    placeUV(DESK_THINGS.mug, 2.0, 0.08, [0, 1], ctx, { z: 1.006 }),
-    placeUV(DESK_THINGS.pencils, 0.3, 0.12, [0, 1], ctx, { z: 1.006 }),
+    placeUV(DESK_THINGS.mug, 2.0, 0.08, [0, 1], ctx, { z: DESK_SURFACE }),
+    placeUV(DESK_THINGS.pencils, 0.3, 0.12, [0, 1], ctx, { z: DESK_SURFACE }),
   ];
   return { desk: placed, things, kb };
 }
@@ -155,7 +160,7 @@ export function buildInside(o = {}) {
   add(resolve(placeUV(FLOOR_THINGS["floor-plant"], 4.0, 2.95, [0, 1], ctx), ctx.view, ctx.W, ctx.D), "floor", { id: "plant", round: true, foot: 0.5 });
 
   // wall things: the picture and the clock over the desk; the curtains; the switch for the string lights
-  add(placeUV(PROPS.picture, 0.12, 0, [0, 1], ctx, { z: 1.66 }), "wall", { id: "picture" });
+  add(placeUV(PROPS.picture, 0.12, 0, [0, 1], ctx, { z: 1.66 - (1.0 - DESK_TOP) * 0.75 }), "wall", { id: "picture" });
   add(placeUV(WALL_THINGS.clock, 2.95, 0, [0, 1], ctx, { z: 1.78 }), "wall", { id: "clock" });
   add(placeUV(WINDOW_THINGS.curtains, 0, 0.5, [1, 0], ctx), "wall", { id: "curtains", wallDir: [0, 1] });
   add(placeUV(PROPS.wallSwitch, 0, 1.92, [1, 0], ctx, { z: 1.12 }), "wall", { id: "switch" });
