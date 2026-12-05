@@ -60,7 +60,7 @@ const TORSO_UP = "M-110,-30 V-188 C-110,-203 -105,-212 -95,-219 L-64,-242 C-60,-
    FOURS_DEFAULT is the choice (see the board). */
 export const FOURS_DEFAULT = "B";
 function beltOf(spec) {
-  return (ctx) => {
+  const f = (ctx) => {
     const id = `gbk${++uid}`, up = ctx.up, L = up ? 236 : 196, uB = up ? 190 : 100, uP = up ? 190 : 100, h = up ? 10 : 11, mode = ctx.fours ?? FOURS_DEFAULT;
     const draw = spec.draw({ up, L, uB, uP, h });
     if (up) return gb(`<clipPath id="${id}"><path d="${TORSO_UP}"/></clipPath><g clip-path="url(#${id})"><g transform="translate(8 ${spec.y ?? -28}) rotate(${spec.tilt ?? 0}) translate(-118 0)">${draw}</g></g>`);
@@ -69,6 +69,8 @@ function beltOf(spec) {
     const A = mode === "A", y0 = A ? -4 : 7;
     return gb(`<clipPath id="${id}"><path d="${rr(66, A ? 7 : -26, 152, 80, 0)}"/></clipPath><g clip-path="url(#${id})"><g transform="translate(34 ${y0}) scale(1.5)">${draw}</g></g>`);
   };
+  f.spec = spec; // the item pictures (gear-items.mjs) draw the belt along its own length
+  return f;
 }
 const band = (L, h, m, w = 2.5) => bd(rr(-8, -h, L + 16, 2 * h, 3), m, w);
 const stitch = (L, h, m = "cream") => ln(`M0,${-h + 3.5}H${L}M0,${h - 3.5}H${L}`, m, 1.8, 0, ' stroke-dasharray="5 4"');
@@ -157,13 +159,13 @@ const frontLayer = (fill) => `<g class="hf">${[12, 28, 44, 60].map((y, i) => `<p
    and a pose with held: false show nothing; the item's stow draws it set
    down behind the back instead, or not at all. The grip takes a glove's
    color (ctx.glove). */
-const heldOf = (draw, k = 1.25) => (ctx) => {
+const heldOf = (draw, k = 1.25) => Object.assign((ctx) => {
   if (ctx.hand !== "open" || ctx.both || ctx.held === false) return "";
   const c = ctx.held === "carry", kk = typeof k === "function" ? k(c) : k;
   const a = ctx.angle ?? 180, gl = ctx.glove, fill = gl && !gl.fingerless ? gl.fill : BODY;
   const item = `<g class="hi" transform="translate(0 34) rotate(${N(-a)}) scale(${kk})">${draw(c)}</g>`;
   return gb((ctx.noFist ? "" : backLayer(fill)) + item + (ctx.noFist ? "" : frontLayer(fill)), "hh");
-};
+}, { draw }); // the item pictures draw the thing alone
 const lanternBody = () => lo(el(0, -146, 9), "iron", 4.6)
   + bd(rr(-23, -116, 46, 68, 8), "lit") + fl(`M0,-102C11,-90 13,-76 0,-66C-13,-76 -11,-90 0,-102Z`, "pumpkin") + fl(`M0,-92C5,-85 6,-79 0,-75C-6,-79 -5,-85 0,-92Z`, "lit", 1)
   + ln("M-12,-114V-50M12,-114V-50", "iron", 3.4)
@@ -208,16 +210,17 @@ const HELD = {
   lantern: (c) => c ? lo("M0,0V34", "iron", 3.4) + `<g transform="translate(0 123) scale(.6)">` + lanternBody() + "</g>"
     : lo("M0,0C-18,4 -40,16 -46,44", "iron", 3.4) + `<g transform="translate(-46 196) scale(.9)">` + lanternBody() + "</g>",
   // carried, the flag leans a little forward
-  flag: (c) => `<g transform="rotate(${c ? 7 : 0})">` + bd(rr(-3.5, -190, 7, 232, 3), "wood", 2.5) + bd(el(0, -196, 6.5), "gold", 2.2)
+  // pic: the shorter pole of the item picture, with an iron tip
+  flag: (c, pic) => `<g transform="rotate(${c ? 7 : 0})">` + bd(rr(-3.5, -190, 7, pic ? 150 : 232, 3), "wood", 2.5) + (pic ? bd(rr(-5, -50, 10, 14, 3), "iron", 2.2) : "") + bd(el(0, -196, 6.5), "gold", 2.2)
     + bd("M3,-186C26,-196 44,-176 78,-186V-132C44,-122 26,-142 3,-132Z", "red") + fl(star(41, -159, 11), "cream") + ln("M8,-182C26,-189 40,-175 66,-180", "red", 3, 1) + "</g>",
   map: () => scroll(),
   treat: (c) => `<g transform="rotate(${c ? -6 : -20}) scale(1.5)">` + un(rr(-42, -8, 84, 16, 6) + el(-48, -9, 10) + el(-48, 9, 10) + el(48, -9, 10) + el(48, 9, 10), "straw") + dots([-26, -10, 10, 26], 0, "cork", 1.8) + dots([-48, 48], -9, "straw", 3).replace(/var\(--vb-straw-lo\)/g, V("straw", 1)) + `</g>`,
   // carried, the umbrella rests over the shoulder: the shaft runs up and back behind the head and the canopy, sized to shelter the head, opens above and behind it
-  umbrella: (c) => { const x = c ? 80 : 0, z = c ? 1.05 : 1; return `<g transform="rotate(${c ? -48 : 0})">` + bd(rr(-3, -138 - x, 6, 176 + x, 3), "iron", 2.2) + lo("M0,34C0,56 -20,56 -20,40", "wood", 6) + `<g transform="translate(0 ${-x - 120}) scale(${z}) translate(0 120)">`
+  umbrella: (c, pic) => { const x = c ? 80 : 0, z = c ? 1.05 : 1, sh = pic ? 46 : 0; return `<g transform="rotate(${c ? -48 : 0})">` + bd(rr(-3, -138 - x, 6, 176 + x - sh, 3), "iron", 2.2) + lo(`M0,${34 - sh}C0,${56 - sh} -20,${56 - sh} -20,${40 - sh}`, "wood", 6) + `<g transform="translate(0 ${-x - 120}) scale(${z}) translate(0 120)">`
     + bd("M-88,-120C-88,-178 88,-178 88,-120Q66,-134 44,-120Q22,-134 0,-120Q-22,-134 -44,-120Q-66,-134 -88,-120Z", "blue")
     + fl("M0,-166L-44,-121Q-22,-130 0,-121Z", "cream") + fl("M0,-166L44,-121Q22,-130 0,-121Z", "cream", 2)
     + ln("M0,-168L-44,-121M0,-168L44,-121M0,-168V-121", "blue", 2.4, 2) + bd(el(0, -170, 4.5), "gold", 2) + "</g></g>"; },
-  net: (c) => `<g transform="rotate(${c ? 22 : 12})">` + bd(rr(-3.5, -134, 7, 176, 3), "bamboo", 2.5)
+  net: (c, pic) => `<g transform="rotate(${c ? 22 : 12})">` + bd(rr(-3.5, -134, 7, pic ? 104 : 176, 3), "bamboo", 2.5) + (pic ? bd(rr(-5, -40, 10, 14, 3), "iron", 2.2) : "")
     + fl(el(0, -164, 32, 28), "cream") + ln("M-24,-178H24M-30,-164H30M-24,-150H24M-14,-188V-140M0,-192V-136M14,-188V-140", "cloth", 1.8, 2) + lo(el(0, -164, 33, 29), "woodDark", 5)
     + fl(el(2, -165, 8, 6.5), "pumpkin") + fl(el(14, -165, 8, 6.5), "pumpkin") + fl(el(3, -156, 6, 5), "marigold") + fl(el(13, -156, 6, 5), "marigold") + fl(rr(7, -170, 3, 18, 1.5), "iron") + `</g>`,
   trophy: () => lo("M-26,-124C-52,-126 -50,-96 -23,-92", "gold", 6) + lo("M26,-124C52,-126 50,-96 23,-92", "gold", 6)
@@ -282,7 +285,7 @@ const CAPES = {
 };
 function capeOf(key) {
   const c = CAPES[key];
-  return (ctx) => {
+  return Object.assign((ctx) => {
     const up = ctx.up, id = ++uid, a = `gba${id}`, k = `gbc${id}`, sway = ctx.sway ?? 0;
     const f = uvOf(up, c), d = outline(up, c), pv = up ? PIVOT.up : PIVOT.on4;
     let deco = c.deco ? c.deco(f) : "";
@@ -295,7 +298,7 @@ function capeOf(key) {
       out += ln(Array.from({ length: 6 }, (_, i) => { const x = x0 + ((x1 - x0) * i) / 5 + 2, y = y0 + ((y1 - y0) * i) / 5 + 2; return `M${N(x)},${N(y)}l-1.5,8`; }).join(""), "cream", 0).replace(`stroke="${V("cream")}"`, `stroke="${E}"`).replace('stroke-width="0"', 'stroke-width="2.8"');
     }
     return gb(sway ? `<g transform="rotate(${sway} ${pv.join(" ")})">${out}</g>` : out);
-  };
+  }, { key });
 }
 
 /* From behind a cape lies over the back, the G and the belt: the slab's
@@ -317,6 +320,9 @@ function capeFrontOf(key) {
     return gb(`<defs><path id="gbf${id}" d="${d}"/><clipPath id="gbq${id}"><use href="#gbf${id}"/></clipPath></defs><use href="#gbf${id}" fill="${V(c.m)}" stroke="${E}" stroke-width="3" stroke-linejoin="round"/><g clip-path="url(#gbq${id})">${deco}</g>`);
   };
 }
+/* The parts the item pictures (gear-items.mjs) draw from, so a picture and
+   the worn item are made of the same data. */
+export const PARTS = { CAPES, lanternBody, band4, fl, bd, ln, lo, el, rr, star, poly, V, E, N, P };
 /* the same belt with its all-fours form A or B */
 export const foursAs = (item, mode) => item.slot !== "belt" ? item : { ...item, wear: { draw: { ...item.wear.draw, belt: (ctx) => item.wear.draw.belt({ ...ctx, fours: mode }) } } };
 /* the same item with its cape swaying */
