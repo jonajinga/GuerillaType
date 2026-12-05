@@ -103,6 +103,21 @@ Every page follows the design standard: a large title with its help button (the 
 - **Trading Post** (/you/trading-post/, with accounts only). The large title, your coins, then the same quiet rows: Offers to you first, then Open offers with one pop-up button to filter by group (the Depot's groups, in the same order), then Your listings. A thing opens the shared sheet with Take it, Offer, or Withdraw. Nothing changes in its rules (5 listings, 24-hour cooldown, 1 to 10,000 coins).
 - **Your quarters** (/you/quarters/). The scene is the page (QW1). Edit opens the tray of Your cache's Quarters group in the shared sheet, so the things to place are the same rows a person sees in Your cache. The list view stays, with the same rows.
 
+### Decided on the design board (D25, December 5, 2026)
+
+The board drew the four pages in light and dark at 390 and 1280 px with real drawings. The owner accepted every recommendation made on it:
+
+1. **Typing's things under You.** Cursor and Effects sit under You, in a group titled Typing; the Keyboards part holds keyboards and their parts only, with a row "Build your keyboard" that opens the workbench (plans/keyboards.md).
+2. **Rooms show no grade.** The Deck and the Cellar show their price and the line "Needs Field headquarters" until it is built; a room is never Standard, Rare or Unique.
+3. **Buttons follow where a thing is.** A placed thing has Move in your quarters and Put away; a thing not placed has Place in your quarters alone.
+4. **The Trading Post's sheets.** Take it has a second button, Decline; Offer and Withdraw stand alone.
+5. **Paired buttons may wrap** to two lines inside the sheet, so a long label such as "Place in your quarters" is never cut off; the shared pair (`.ap-pair`) learns to allow it.
+6. **No balance after buying** in the sheet; the price and the balance are already on the page.
+7. **One filter list.** The Trading Post's filter is one scrolling sheet of every group in the Depot's order, with All groups first.
+8. **Chevrons.** A row that opens the item sheet has none; a row that opens a shelf shows a chevron down or up, and a row that goes to another page a chevron right.
+9. **Kits** sit as one titled group at the foot of Your cache's You part, each row the kit's name with Open at the right.
+10. **Small gear needs close drawings.** Belts, held things and wrist things are drawn as tight crops for rows before they are listed (in batch D16).
+
 ### What this changes in the calm ceilings
 
 The switch shows one of three groups at a time, so the Depot's interface words fall (179 words at 390 px today, most of them the twelve shelf titles of gear and the quarters shelves together). Your cache gains the switch (one control) and loses its slot filter (one control). The Trading Post's filters fold into one pop-up button. Each of these releases lowers ceilings with `CALM_WRITE=1`; none raises one.
