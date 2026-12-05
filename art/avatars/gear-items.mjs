@@ -38,7 +38,10 @@ export const ALL_ITEMS = [...BODY_ITEMS, ...GEAR_EXTREMITIES];
 export const KINDS = { hands: "Gloves", feet: "Footwear", wrist: "Wrist items", belt: "Belts and sashes", held: "Held things", cape: "Capes and cloaks" };
 export const itemById = (id) => ALL_ITEMS.find((i) => i.id === id);
 /* [x, y, w, h] of each drawing's shapes before its keyline, measured in a browser by gear-items-check.mjs --measure */
-const BOX = JSON.parse(readFileSync(new URL("./gear-items-box.json", import.meta.url), "utf8"));
+let BOX = JSON.parse(readFileSync(new URL("./gear-items-box.json", import.meta.url), "utf8"));
+
+/* the check measures the drawings afresh and uses them in the same run */
+export const setBoxes = (b) => { BOX = b; };
 
 const { CAPES, lanternBody, band4, fl, bd, ln, lo, el, rr, star, V, E, N } = PARTS;
 const INK = "var(--ink-c)", BODYC = "var(--body-c, var(--ink-c))";
@@ -71,7 +74,7 @@ function wrists(it, tier) {
    hammer, canteen or bow, cut between two features so each cut shows as a
    belt end. win is that stretch along the belt, bh the band's half width.
    A sash is a loop, tied: the ring with its knot and tails outside it. */
-const BELT = { L: 196, uB: 100, h: 11, from: -8, to: 204, n: 52, ov: 4 };
+const BELT = { L: 196, uB: 100, h: 11, from: -8, to: 204, n: 36, ov: 3 };
 const BELT_VIEW = {
   canvas: { win: [42, 158], bh: 11 }, tool: { win: [12, 160], bh: 11 }, rope: { win: [56, 146], bh: 6.5 }, leather: { win: [52, 150], bh: 11 },
   utility: { win: [4, 126], bh: 11 }, sash: { loop: true, bh: 13 }, ribbon: { win: [50, 150], bh: 6.5 }, champion: { win: [14, 148], bh: 12 },
@@ -80,12 +83,13 @@ function belts(it) {
   const { L, uB, h, from, to, n, ov } = BELT, key = { "sash-rank": "sash", "sash-ribbon": "ribbon" }[it.id] ?? it.id.replace(/^belt-/, ""), V = BELT_VIEW[key];
   const draw = it.wear.draw.belt.spec.draw({ up: false, L, uB, uP: uB, h });
   const R = (to - from) / (2 * Math.PI), w = (to - from) / n, v0 = -V.bh - 5, v1 = V.loop ? 44 : V.bh + 5;
-  let out = `<defs><g id="b">${draw}</g>${Array.from({ length: n }, (_, i) => `<clipPath id="s${i}"><rect x="${N(from + i * w - ov)}" y="${v0}" width="${N(w + 2 * ov)}" height="${v1 - v0}"/></clipPath>`).join("")}</defs>`;
+  let out = `<defs><g id="b">${draw}</g>${Array.from({ length: n }, (_, i) => `<clipPath id="s${i}"><rect x="${N(from + i * w - ov)}" y="${v0}" width="${N(w + 2 * ov)}" height="${v1 - v0}"/></clipPath>`).join("")}${Array.from({ length: n }, (_, i) => `<clipPath id="t${i}"><rect x="${N(from + (i + 0.5) * w - ov)}" y="${v0}" width="${N(w + 2 * ov)}" height="${v1 - v0}"/></clipPath>`).join("")}</defs>`;
+  // two passes, the second turned half a slice, laid under the first: a seam of one shows the other's body
   const ring = (cx, cy) => {
     let r = "";
-    for (let i = 0; i < n; i++) {
-      const uc = from + (i + 0.5) * w, t = (uc - uB) / R, x = R * Math.sin(t), y = R * Math.cos(t);
-      r += `<g transform="translate(${N(cx + x)} ${N(cy + y)}) rotate(${N((-t * 180) / Math.PI)}) translate(${-N(uc)} 0)"><use href="#b" clip-path="url(#s${i})"/></g>`;
+    for (const off of [0.5, 0]) for (let i = 0; i < n; i++) {
+      const j = (i + off) % n, uc = from + (j + 0.5) * w - (off ? 0 : 0), t = (uc - uB) / R, x = R * Math.sin(t), y = R * Math.cos(t);
+      r += `<g transform="translate(${N(cx + x)} ${N(cy + y)}) rotate(${N((-t * 180) / Math.PI)}) translate(${-N(uc)} 0)"><use href="#b" clip-path="url(#${off ? "t" : "s"}${i})"/></g>`;
     }
     return r;
   };

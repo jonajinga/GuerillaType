@@ -7,13 +7,13 @@
    node art/avatars/gear-items-check.mjs prints PASS or lists the failures
    and exits 1; the browser half is skipped, saying so, where Playwright
    or Chromium is missing. node art/avatars/gear-items-check.mjs --measure
-   re-measures every drawing and rewrites gear-items-box.json (run it after
-   an item's drawing changes). */
+   re-measures every drawing, rewrites gear-items-box.json and then runs
+   every check on the new boxes, in one run (use it after a drawing changes). */
 import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
 import { ITEMS as BODY_ITEMS } from "./gear-body.mjs";
 import { GEAR_EXTREMITIES } from "./gear-extremities.mjs";
-import { ALL_ITEMS, KINDS, itemPicture, itemParts, GEAR_VARS } from "./gear-items.mjs";
+import { ALL_ITEMS, KINDS, itemPicture, itemParts, setBoxes, GEAR_VARS } from "./gear-items.mjs";
 import { VARS, fileStyle } from "../quarters/kit.mjs";
 import { PAGES, THEME, SIZES } from "./gear-items-board.mjs";
 
@@ -28,6 +28,51 @@ const outlineHex = (v, m) => (v === "ink-c" ? THEME[m].ink : v === "gb-edge" ? G
 let bad = 0;
 const fail = (m) => { bad++; console.log("FAIL " + m); };
 
+/* ---- the half that needs a browser ---------------------------------- */
+/* the first Playwright that can start a browser: the project's own, then the machine's */
+async function launch() {
+  for (const base of [import.meta.url, "file:///opt/node-tools/package.json", "file:///home/user/GuerillaType/package.json"]) {
+    try { const pw = createRequire(base)("playwright"); return { browser: await pw.chromium.launch() }; } catch (e) { var why = String(e.message).split("\n")[0]; }
+  }
+  return { why };
+}
+const SIDE = 800;
+/* the box of everything drawn, in the item's own units, from a render at one pixel to the unit */
+async function alphaBox(page, svgText, w, h) {
+  return page.evaluate(async ([svgText, w, h]) => {
+    const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText); await img.decode();
+    const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.drawImage(img, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) if (d[(y * w + xx) * 4 + 3] > 20) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    return [x0, y0, x1, y1];
+  }, [svgText, w, h]);
+}
+const withVars = (body, m) => {
+  const style = `--ink-c:${THEME[m].ink};--paper-c:${THEME[m].paper};--gb-edge:${GEAR_VARS["gb-edge"][m === "dark" ? 1 : 0]}`;
+  return { style, body };
+};
+const standalone = (s, m, size) => {
+  const { style } = withVars("", m);
+  const css = fileStyle(s);
+  const mode = m === "dark" ? css.replace(/^<style>svg\{[^}]*\}/, "<style>").replace(/@media \(prefers-color-scheme:dark\)\{svg\{([^}]*)\}\}/, "svg{$1}") : css;
+  return s.replace(/^<svg /, `<svg `).replace(">", `>${mode}`).replace(/ style="[^"]*"/, "").replace(/^<svg /, `<svg style="${style}" `);
+};
+const { browser, why } = await launch();
+if (!browser) { console.log(`browser half skipped: no browser (${why})`); if (process.argv.includes("--measure")) process.exit(1); }
+if (process.argv.includes("--measure") && browser) {
+  const page = await browser.newPage(); await page.setContent("<html><body></body></html>");
+  const out = {};
+  for (const it of ALL_ITEMS) {
+    const g = itemParts(it.id, 192), body = `<g style="--ink-c:#1d1c1a;--paper-c:#fffdf8;--gb-edge:#7C776E">${g}</g>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIDE}" height="${SIDE}" viewBox="-400 -400 ${SIDE} ${SIDE}">${fileStyle(body)}${body}</svg>`;
+    const [x0, y0, x1, y1] = await alphaBox(page, svg, SIDE, SIDE);
+    out[it.id] = [x0 - 400, y0 - 400, x1 - x0 + 1, y1 - y0 + 1];
+  }
+  writeFileSync(new URL("./gear-items-box.json", import.meta.url), JSON.stringify(out).replace(/\],"/g, "],\n\"") + "\n");
+  setBoxes(out);
+  console.log(`measured ${Object.keys(out).length} drawings`);
+  await page.close();
+}
 /* ---- the half that needs no browser --------------------------------- */
 const counts = {};
 for (const it of ALL_ITEMS) counts[it.slot] = (counts[it.slot] ?? 0) + 1;
@@ -82,51 +127,6 @@ for (const it of ALL_ITEMS) { const n = itemPicture(it.id, 190).length; if (n > 
 const seen = new Map();
 for (const it of ALL_ITEMS) { const s = itemPicture(it.id, 48).replace(/ip[a-z0-9]+48-/g, ""); if (seen.has(s)) fail(`${it.id} draws the same as ${seen.get(s)}`); seen.set(s, it.id); }
 
-/* ---- the half that needs a browser ---------------------------------- */
-/* the first Playwright that can start a browser: the project's own, then the machine's */
-async function launch() {
-  for (const base of [import.meta.url, "file:///opt/node-tools/package.json", "file:///home/user/GuerillaType/package.json"]) {
-    try { const pw = createRequire(base)("playwright"); return { browser: await pw.chromium.launch() }; } catch (e) { var why = String(e.message).split("\n")[0]; }
-  }
-  return { why };
-}
-const SIDE = 800;
-/* the box of everything drawn, in the item's own units, from a render at one pixel to the unit */
-async function alphaBox(page, svgText, w, h) {
-  return page.evaluate(async ([svgText, w, h]) => {
-    const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText); await img.decode();
-    const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.drawImage(img, 0, 0, w, h);
-    const d = x.getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = -1, y1 = -1;
-    for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) if (d[(y * w + xx) * 4 + 3] > 20) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-    return [x0, y0, x1, y1];
-  }, [svgText, w, h]);
-}
-const withVars = (body, m) => {
-  const style = `--ink-c:${THEME[m].ink};--paper-c:${THEME[m].paper};--gb-edge:${GEAR_VARS["gb-edge"][m === "dark" ? 1 : 0]}`;
-  return { style, body };
-};
-const standalone = (s, m, size) => {
-  const { style } = withVars("", m);
-  const css = fileStyle(s);
-  const mode = m === "dark" ? css.replace(/^<style>svg\{[^}]*\}/, "<style>").replace(/@media \(prefers-color-scheme:dark\)\{svg\{([^}]*)\}\}/, "svg{$1}") : css;
-  return s.replace(/^<svg /, `<svg `).replace(">", `>${mode}`).replace(/ style="[^"]*"/, "").replace(/^<svg /, `<svg style="${style}" `);
-};
-const { browser, why } = await launch();
-if (!browser) { console.log(`browser half skipped: no browser (${why})`); if (process.argv.includes("--measure")) process.exit(1); }
-if (process.argv.includes("--measure") && browser) {
-  const page = await browser.newPage(); await page.setContent("<html><body></body></html>");
-  const out = {};
-  for (const it of ALL_ITEMS) {
-    const g = itemParts(it.id, 192), body = `<g style="--ink-c:#1d1c1a;--paper-c:#fffdf8;--gb-edge:#7C776E">${g}</g>`;
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIDE}" height="${SIDE}" viewBox="-400 -400 ${SIDE} ${SIDE}">${fileStyle(body)}${body}</svg>`;
-    const [x0, y0, x1, y1] = await alphaBox(page, svg, SIDE, SIDE);
-    out[it.id] = [x0 - 400, y0 - 400, x1 - x0 + 1, y1 - y0 + 1];
-  }
-  writeFileSync(new URL("./gear-items-box.json", import.meta.url), JSON.stringify(out).replace(/\],"/g, "],\n\"") + "\n");
-  console.log(`measured ${Object.keys(out).length} drawings`);
-  await browser.close();
-  process.exit(0);
-}
 const fills = [];
 if (browser) {
   const page = await browser.newPage(); await page.setContent("<html><body></body></html>");

@@ -37,6 +37,7 @@ export function cropOf(it, page, size) {
 const cell = (inner, page, label) => `<div class="${page === "dark" ? "qd" : "ql"}" style="background:${PAGES[page]};padding:6px;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:8px;${gv(page)}">${inner}<span style="font:600 10px Inter,system-ui;color:${page === "dark" ? "#c9c4b8" : "#6a665e"}">${label}</span></div>`;
 const panel = (it, page) => `<div style="display:flex;gap:4px;align-items:flex-end">${cell(cropOf(it, page, 56), page, "today 56")}${cell(cropOf(it, page, 190), page, "today 190")}${SIZES.map((s) => cell(itemPicture(it.id, s, THEME[page]), page, `${s}`)).join("")}</div>`;
 
+export function boardHtml() {
 let h = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Item pictures</title><style>${boardCss()} body{margin:0;background:#ebe6da;color:#1d1c1a;padding:20px 24px;font-family:Inter,system-ui;width:1760px}h2{font:700 15px Inter,system-ui;margin:0 0 4px}h2 span{font-weight:500;color:#6a665e}</style></head><body>`;
 h += `<h1 style="font:700 28px Inter,system-ui;margin:0 0 6px">Item pictures</h1><p style="font:400 14px/1.45 Inter,system-ui;color:#4a4842;max-width:1000px;margin:0 0 14px">Every gear item drawn alone, from the worn item's own data and colors, at the sizes of a shop row (34, 48, 56 px) and an item sheet (190 px), on the light page and the dark page. Left of each set: today's crop from the whole figure.</p>`;
 for (const [slot, title] of Object.entries(KINDS)) {
@@ -44,5 +45,6 @@ for (const [slot, title] of Object.entries(KINDS)) {
   for (const it of ALL_ITEMS.filter((i) => i.slot === slot)) h += `<section style="margin:0 0 10px"><h2>${it.name} <span>${it.id}, ${it.grade}</span></h2><div style="display:flex;gap:16px">${panel(it, "light")}${panel(it, "dark")}</div></section>`;
 }
 h += `</body></html>`;
-export const BOARD_HTML = h;
-if (process.argv[1] === fileURLToPath(import.meta.url)) { writeFileSync(new URL("./gear-items-board.html", import.meta.url), h); console.log("wrote gear-items-board.html"); }
+  return h;
+}
+if (process.argv[1] === fileURLToPath(import.meta.url)) { writeFileSync(new URL("./gear-items-board.html", import.meta.url), boardHtml()); console.log("wrote gear-items-board.html"); }
