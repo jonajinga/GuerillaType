@@ -258,11 +258,11 @@ if (B && built && API) {
   {
     const { ctx, p } = await open({ path: "/leaderboards/?board=time-typed" });
     await shown(p);
-    chk(await p.evaluate(() => document.querySelector("#lb-pop-kind .pop__text").textContent === "Time typed" && document.getElementById("lb-pop-test").hidden && document.getElementById("lb-pop-lang").hidden), "Time typed is a kind of the first choice, with no length and no word list");
-    await p.selectOption("#lb-kind", "skill");
+    chk(await p.evaluate(() => (document.querySelector('#lb-kind [aria-pressed="true"]') || {}).textContent === "Time typed" && document.getElementById("lb-which").hidden && document.getElementById("lb-language").hidden), "Time typed is a chip of What, with no Which and no Language (release 275)");
+    await p.click('#lb-kind [data-kind="skill"]');
     await p.waitForURL((u) => u.search === "?board=skill", { timeout: 10000, waitUntil: "commit" }).catch(() => {});
     await shown(p);
-    chk(await p.evaluate(() => document.querySelector("#lb-pop-kind .pop__text").textContent === "Skill" && !document.getElementById("lb-pop-lang").hidden), "choosing Skill opens its board, with the word list");
+    chk(await p.evaluate(() => (document.querySelector('#lb-kind [aria-pressed="true"]') || {}).textContent === "Skill" && !document.getElementById("lb-language").hidden), "choosing Skill opens its board, with Language");
     await ctx.close();
   }
   {
@@ -277,7 +277,7 @@ if (B && built && API) {
     chk(s.wide <= 0, "no sideways scroll at 390 px", String(s.wide));
     await p.click("#lb-filters-open");
     await p.waitForSelector("#lb-filters[open]", { timeout: 5000 }).catch(() => {});
-    chk(JSON.stringify(await fields(p)) === '["lb-span-pick"]', "Filters shows the window alone", JSON.stringify(await fields(p)));
+    chk(JSON.stringify(await fields(p)) === '["lb-span-pick"]', "More filters shows the window alone", JSON.stringify(await fields(p)));
     asked.length = 0;
     await p.selectOption("#lb-span-pick", "day");
     await p.waitForFunction(() => document.getElementById("lb-summary").textContent.startsWith("Today"), null, { timeout: 5000 }).catch(() => {});
@@ -295,9 +295,9 @@ if (B && built && API) {
     chk(/so it can differ from the XP on your Stats\.$/.test(s.note), "the note says the board's XP is the server's measure", s.note);
     await p.click("#lb-filters-open");
     await p.waitForSelector("#lb-filters[open]", { timeout: 5000 }).catch(() => {});
-    chk(JSON.stringify(await fields(p)) === '["lb-layout"]', "Filters shows the layout (the language is the pop-up button above the board)", JSON.stringify(await fields(p)));
+    chk(JSON.stringify(await fields(p)) === '["lb-layout"]', "More filters shows the layout (the language is a row of chips above the board)", JSON.stringify(await fields(p)));
     asked.length = 0;
-    await p.selectOption("#lb-lang", "pl");
+    await p.click('#lb-lang [data-lang="pl"]');
     await p.waitForFunction(() => document.getElementById("lb-heading").textContent === "Skill, Polish", null, { timeout: 5000 }).catch(() => {});
     await p.selectOption("#lb-layout", "dvorak");
     await p.waitForFunction(() => document.getElementById("lb-summary").textContent.startsWith("Dvorak"), null, { timeout: 5000 }).catch(() => {});

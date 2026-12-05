@@ -3,22 +3,21 @@
    page has their words, and their room, before its script brings them
    up to the visitor's own date and progress (pages/challenges-boot.js).
    A default export only (see src/_data/quotes.js). */
-import fs from "node:fs";
+import { yearPassage, yearPins } from "../../scripts/lib/year-texts.mjs";
 import { monthKey, yearKey, monthlyGoal, goalText, doneText, YEARLY_LADDERS, endsText, monthEnd, yearEnd } from "../assets/js/engine/periodic.js";
 
 const now = new Date();
 const year = yearKey(now);
-const texts = JSON.parse(fs.readFileSync("src/_data/yearTexts.json", "utf8"));
-const quotes = JSON.parse(fs.readFileSync("src/data/quotes.json", "utf8"));
-const list = Array.isArray(quotes) ? quotes : quotes.quotes || [];
-const byId = new Map(list.map((x) => [x.id, x]));
-const q = byId.get(texts[year]) || null;
+/* Each year's passage: a quote, or from 2027 a passage of a book
+   (scripts/lib/year-texts.mjs, release 275). */
+const pins = yearPins();
+const passages = Object.fromEntries(Object.entries(pins).map(([y, pin]) => [y, yearPassage(pin)]).filter(([, p]) => p));
+const q = passages[year] || null;
 /* /data/year-texts.json (src/year-texts-data.njk): each year's passage. */
 const OPEN = 6;
-const textsFile = Object.fromEntries(Object.entries(texts).filter(([, id]) => byId.has(id)).map(([y, id]) => {
-  const x = byId.get(id);
+const textsFile = Object.fromEntries(Object.entries(passages).map(([y, x]) => {
   const words = x.text.trim().split(/\s+/);
-  return [y, { id, author: x.author || "", source: x.source || "", part: x.sourceKind === "part", chars: x.text.length, opening: words.slice(0, OPEN).join(" ") + (words.length > OPEN ? "..." : "") }];
+  return [y, { id: x.id, author: x.author || "", source: x.source || "", part: x.part, chars: x.paragraphs.join(" ").length, opening: words.slice(0, OPEN).join(" ") + (words.length > OPEN ? "..." : "") }];
 }));
 const goal = monthlyGoal(monthKey(now));
 
@@ -30,5 +29,5 @@ export default {
   tiers: Object.fromEntries(YEARLY_LADDERS.map((l) => [l.kind, l.tiers])),
   ladders: YEARLY_LADDERS.map((l) => ({ kind: l.kind, done: doneText(l.kind, 0, l.tiers[0]), tiers: l.tiers.length })),
   textsJson: JSON.stringify(textsFile),
-  text: q ? { id: q.id, author: q.author || "", source: q.source || "", part: q.sourceKind === "part" } : null,
+  text: q ? { id: q.id, author: q.author || "", source: q.source || "", part: q.part } : null,
 };

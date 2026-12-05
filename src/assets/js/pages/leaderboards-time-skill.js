@@ -34,6 +34,7 @@ import { speedUnit, speedText } from "../util/speed-unit.js";
 import { swipeToClose } from "../util/sheet-swipe.js";
 import { kindById, boardOfChoice, isLanguage } from "../lb/picker.js";
 import { mountPicker, leftShort } from "../lb/picker-ui.js";
+import { mountSearch } from "../lb/search-ui.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -127,7 +128,15 @@ const picker = mountPicker({
   onLink() {},
 });
 
+/* The box that finds a board (release 275): a board found opens by its
+   address, which leaderboards-boot.js shows. */
+mountSearch({ lang: () => lang, onPick: (b) => location.assign(`/leaderboards/?board=${encodeURIComponent(b)}`) });
+
+/* The reset sits in the band at the top of the page (release 275),
+   whose place and gap are a speed board's: here only its reset shows. */
 function paintReset() {
+  const band = $("lb-stand");
+  if (band) band.hidden = false;
   const at = current && Date.parse(current.resetsAt);
   if (!Number.isFinite(at)) { el.reset.textContent = ""; el.reset.hidden = true; return; }
   const left = at - now();

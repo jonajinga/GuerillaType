@@ -72,7 +72,7 @@ import { confirmOk } from "./lib/confirm-ok.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
 
-const { rankedText, useRankedWords, useRankedQuotes, periodOf } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/ranked.js")).href);
+const { rankedText, useRankedWords, useRankedQuotes, periodOf, shiftPeriod } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/ranked.js")).href);
 /* Release 37: a board for every quote of the frozen list. */
 useRankedQuotes((await import(pathToFileURL(join(ROOT, "src/assets/js/engine/ranked-quotes.js")).href)).default);
 /* Release 31: a test's board opens on this week (plans/boards.md, L2). */
@@ -302,20 +302,28 @@ try {
   ap.on("request", (r) => { if (looksLikeApi(r.url())) anonApi.push({ m: r.method(), p: new URL(r.url()).pathname + new URL(r.url()).search, cookie: r.headers().cookie || "" }); });
   /* Release 202 (the owner's approval of November 28, 2026): /leaderboards/
      opens on a board, this week's 60 seconds, from one public board
-     request (check-leaderboards-hub holds the controls). */
+     request (check-leaderboards-hub holds the controls). Release 275 (the
+     owner's design of December 1, 2026) adds two more, each public with
+     no cookie: the week before, for how it finished, and the figures of
+     the list under the three choices (GET /lb/hub). */
   await ap.goto(B + "/leaderboards/", { waitUntil: "load" });
   await ap.waitForSelector("#lb-board:not([hidden])", { timeout: 15000 });
   await ap.waitForTimeout(600);
   chk(await ap.evaluate(() => !document.getElementById("lb-gate") && !document.getElementById("lb-show")), "the leaderboards page has no button in front of the board");
-  chk(anonApi.length === 1 && anonApi[0].m === "GET" && anonApi[0].p === `/lb/time-60?period=${periodOf("week", Date.now())}`, "opening it makes one public board request, for this week's 60-second board", anonApi.map((x) => `${x.m} ${x.p}`).join(", "));
-  chk(anonApi.length === 1 && !anonApi[0].cookie, "with no cookie on it");
+  {
+    const wk = periodOf("week", Date.now());
+    const want = [`/lb/time-60?period=${wk}`, `/lb/time-60?period=${shiftPeriod(wk, -1)}`, "/lb/hub?lang=en"].sort().join(" ");
+    chk(anonApi.every((x) => x.m === "GET") && anonApi.map((x) => x.p).sort().join(" ") === want, "opening it makes three public requests: this week's 60-second board, the week before, and the list's figures", anonApi.map((x) => `${x.m} ${x.p}`).join(", "));
+    chk(anonApi.length === 3 && anonApi.every((x) => !x.cookie), "with no cookie on any");
+  }
   chk(await ap.evaluate(() => /Nobody is on this board yet/.test(document.getElementById("lb-empty").textContent) && !document.getElementById("lb-empty").hidden), "an empty board says so");
   chk(await ap.evaluate(() => document.getElementById("lb-who-field").hidden && document.getElementById("lb-more-open").hidden), "no friends filter and no More (Remove my entries) while signed out");
   /* The owner's look-round (15 November 2026): Remove my entries is
      never on the page itself, only in More. */
   chk(await ap.evaluate(() => !!document.getElementById("lb-remove").closest("dialog#lb-more") && !/Your entries|comes off every board at once/.test(document.querySelector("main").textContent)), "Remove my entries and its sentence are not on the page");
-  /* Release 202: the test and the language are pop-up buttons above the
-     board; the window, the layout and who are in Filters. */
+  /* Release 275: What, Which and Language are rows of chips above the
+     board, the period its tabs; the window, the layout and who are in
+     More filters. */
   const head = await ap.evaluate(() => ({
     tabs: document.querySelectorAll(".lb__tabs, [data-board]").length, h: document.getElementById("lb-heading").textContent,
     period: document.getElementById("lb-period").textContent, prev: !document.getElementById("lb-window").hidden,
@@ -332,10 +340,10 @@ try {
   await ap.selectOption("#lb-window-pick", "month");
   await ap.waitForFunction(() => /period=\d{4}-\d{2}(&|$)/.test(location.search), null, { timeout: 5000 }).catch(() => {});
   await ap.click("#lb-filters .lc-sheet__foot [data-lb-close]");
-  await ap.selectOption("#lb-test", "time-60-pn");
-  await ap.selectOption("#lb-lang", "pl");
+  await ap.click('#lb-test [data-test="time-60-pn"]');
+  await ap.click('#lb-lang [data-lang="pl"]');
   await ap.waitForFunction(() => document.getElementById("lb-heading").textContent === "60 seconds with punctuation and numbers, Polish", null, { timeout: 10000 }).catch(() => {});
-  chk(await ap.evaluate(() => document.getElementById("lb-heading").textContent === "60 seconds with punctuation and numbers, Polish" && /board=time-60-pn-pl/.test(location.search)), "a change in the pop-up buttons shows its board at once, and the address carries it", await ap.evaluate(() => location.search));
+  chk(await ap.evaluate(() => document.getElementById("lb-heading").textContent === "60 seconds with punctuation and numbers, Polish" && /board=time-60-pn-pl/.test(location.search)), "a chip pressed shows its board at once, and the address carries it", await ap.evaluate(() => location.search));
   chk(anonApi.some((x) => x.p.startsWith("/lb/time-60-pn-pl?period=")), "and asks for that board", anonApi.map((x) => x.p).join(", "));
   /* Q, signed out: Play is there for the board shown, and opens sign-in. */
   await ap.waitForSelector("#lb-play:not([hidden])", { timeout: 10000 }).catch(() => {});
@@ -345,20 +353,21 @@ try {
   chk(new URL(ap.url()).hash === "#account-card", "and it opens sign-in", ap.url());
   await ap.evaluate(() => { try { localStorage.removeItem("tt:lb-lang"); } catch {} });
 
-  /* The Ranked runs page: five rows, each a run with its board beside
-     it; signed out it asks for nothing and says an account is needed. */
+  /* The Ranked runs page (release 275): a card per run, each with Start
+     and See the board; signed out it asks for nothing and says an
+     account is needed. */
   anonApi = [];
   await ap.goto(B + "/ranked/", { waitUntil: "load" });
   await ap.waitForTimeout(900);
   const rk = await ap.evaluate(() => ({
-    cards: [...document.querySelectorAll(".rk-shared")].map((a) => [a.getAttribute("href")]),
+    cards: [...document.querySelectorAll(".rk-card [data-ranked-go]")].map((a) => [a.getAttribute("href"), a.textContent.trim()]),
     start: document.getElementById("ranked-start").textContent.trim(), startHref: document.getElementById("ranked-start").getAttribute("href"),
     standing: document.getElementById("ranked-standing").hidden,
     reset: (document.querySelector("[data-ranked-reset]") || {}).textContent || "",
     signedOut: !document.getElementById("ranked-signed-out").hidden,
     info: (document.querySelector(".page-title .info-btn") || {}).getAttribute?.("href") || "",
   }));
-  chk(JSON.stringify(rk.cards.map((r) => r[0])) === JSON.stringify(["/you/account/", "/you/account/", "/you/account/"]) && rk.start === "Sign in" && rk.startHref === "/you/account/", "signed out, the Ranked runs page's three cards and its big button read Sign in", JSON.stringify(rk));
+  chk(rk.cards.length === 7 && rk.cards.every((r) => r[0] === "/you/account/" && r[1] === "Sign in") && rk.start === "Sign in" && rk.startHref === "/you/account/", "signed out, every card of the Ranked runs page, Another run's too, reads Sign in", JSON.stringify(rk));
   chk(rk.standing, "and shows no standing line");
   chk(/^Resets in /.test(rk.reset), "the daily card says when its board resets", rk.reset);
   chk(rk.info === "/guide/#ranked-runs", "the rules are in the guide, behind the information button", rk.info);
@@ -441,18 +450,19 @@ try {
       rank: tr.dataset.rank, wpm: tr.querySelector(".lb__wpm").textContent, acc: tr.querySelector(".lb__acc").textContent, mine: tr.classList.contains("is-me"),
       medal: !!tr.querySelector(".lb__rank .lb__medal--1"), disc: tr.querySelector(".lb__disc").textContent, pic: tr.querySelector(".lb__disc").dataset.pic || "", when: "January 1, 2026",
       buttons: tr.querySelectorAll("button, a").length, podium: !!document.querySelector(".lb__podium, #lb-podium"),
+      again: (tr.querySelector(".lb__act a") || {}).textContent, againHref: (tr.querySelector(".lb__act a") || { getAttribute: () => "" }).getAttribute("href"),
     };
   }, handleA);
   chk(rowA.rank === "1" && rowA.wpm === fmt1(best50.wpm), "my entry is at rank 1 with the server's wpm", JSON.stringify(rowA));
   chk(rowA.acc === `${fmt1(best50.acc)}%`, "and its accuracy", rowA.acc);
-  chk(rowA.mine && rowA.buttons === 1, "marked as mine, and the row is one control", JSON.stringify(rowA));
+  chk(rowA.mine && rowA.buttons === 2 && rowA.again === "Try again" && rowA.againHref === "/practice/?ranked=words-50", "marked as mine, with two controls: the name, which opens its sheet, and Try again, which starts the run (release 275)", JSON.stringify(rowA));
   chk(rowA.medal && !rowA.podium, "the first place is a plain row with its number on a medal's color, and there is no podium");
   /* Release 151: a profile that never chose a picture sends the default
      one like a chosen one, so the disc shows it, not the handle's letter. */
   chk(rowA.pic === "mark", "a disc shows the person's picture (the default one, release 151)", JSON.stringify(rowA));
   chk(/^[A-Z][a-z]+ \d{1,2}, \d{4}$/.test(rowA.when), "the date is in words, not an ISO date", rowA.when);
-  /* Release 202: your own row is in the list, below the top five and a gap when you are not among them. */
-  chk(await pa.evaluate(() => !document.querySelector("#lb-rows .lb__gap") && document.querySelectorAll("#lb-rows tr.is-me").length === 1 && !document.querySelector("#lb-me .lb__me-row")), "my own row is in the list (rank 1, so no gap)");
+  /* Release 275: your own row is in the list, below the top ten and a fold when you are not among them. */
+  chk(await pa.evaluate(() => !document.querySelector("#lb-rows .lb__fold") && document.querySelectorAll("#lb-rows tr.is-me").length === 1 && !document.querySelector("#lb-me .lb__me-row")), "my own row is in the list (rank 1, so no fold)");
   chk((await pa.textContent("#lb-summary")).trim() === "1 person", "one line says how many are on the board", await pa.textContent("#lb-summary"));
   const sheetA = await openRow(pa, handleA);
   chk(sheetA.watch && !sheetA.follow && !sheetA.report && !sheetA.block, "my row's sheet has Watch, and no Follow, Report or Block", JSON.stringify(sheetA));
@@ -464,7 +474,7 @@ try {
     const tr = document.querySelector(`#lb-rows tr[data-handle="${h}"]`);
     return { accGone: getComputedStyle(tr.querySelector(".lb__acc")).display === "none", rowH: tr.getBoundingClientRect().height, sideways: document.documentElement.scrollWidth - innerWidth };
   }, handleA);
-  chk(phone.accGone && phone.rowH >= 44 && phone.rowH <= 60 && phone.sideways <= 0, "at 390 px a row is on one line, and nothing scrolls sideways", JSON.stringify(phone));
+  chk(phone.accGone && phone.rowH >= 44 && phone.rowH <= 64 && phone.sideways <= 0, "at 390 px a row is on one line, and nothing scrolls sideways", JSON.stringify(phone));
   await pa.setViewportSize({ width: 1280, height: 720 });
 
   /* Release 22: a language's daily board, its text and its reset. */
@@ -479,7 +489,7 @@ try {
   chk(plSub.accepted === true && plSub.board === "daily-pl", "the service replays it against the same Polish words and takes it", JSON.stringify(plSub).slice(0, 160));
   await pa.goto(`${B}/leaderboards/?board=daily-pl`, { waitUntil: "load" });
   await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
-  const pl = await pa.evaluate(() => ({ h: document.getElementById("lb-heading").textContent, day: document.getElementById("lb-period").textContent, reset: document.getElementById("lb-reset").textContent, lang: document.getElementById("lb-lang").value, test: document.getElementById("lb-kind").value }));
+  const pl = await pa.evaluate(() => ({ h: document.getElementById("lb-heading").textContent, day: document.getElementById("lb-period").textContent, reset: document.getElementById("lb-reset").textContent, lang: (document.querySelector('#lb-lang [aria-pressed="true"]') || {}).dataset?.lang, test: (document.querySelector('#lb-kind [aria-pressed="true"]') || {}).dataset?.kind }));
   chk(pl.h === "Daily 50 words, Polish" && /^[A-Z][a-z]+ \d{1,2}, \d{4}$/.test(pl.day) && pl.lang === "pl" && pl.test === "daily", "the Polish daily board, its day in words between the arrows, with Daily and Polish chosen above the board", JSON.stringify(pl));
   chk(/^Resets in (\d+ d \d+ h|\d+ h \d+ min|\d+ min)$/.test(pl.reset), "it says how long is left until it resets (release 202)", pl.reset);
   /* The day before, and back: the daily board keeps its days. */
@@ -517,7 +527,7 @@ try {
   /* Back to the 50-word board, where my row's Watch is (F). */
   await pa.goto(`${B}/leaderboards/?board=words-50`, { waitUntil: "load" });
   await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
-  chk(await pa.evaluate(() => !document.getElementById("lb-who-field").hidden && !document.getElementById("lb-more-open").hidden && document.getElementById("lb-more-open").closest(".lb__foot-more").querySelector(".pin-btn + #lb-more-open") !== null), "signed in: the Friends filter, and More beside Filters and Pin under the board (release 202)");
+  chk(await pa.evaluate(() => !document.getElementById("lb-who-field").hidden && !document.getElementById("lb-more-open").hidden && document.getElementById("lb-more-open").closest(".lb__foot-more").querySelector(".pin-btn + #lb-more-open") !== null), "signed in: the Friends filter, and More beside Pin under the board (release 202; More filters is over the board since release 275)");
 
   /* ---- F ---- */
   console.log("\n## F. Watch the proof on /r/");
@@ -641,11 +651,11 @@ try {
   await pb.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
   const seenByB = await pb.evaluate((h) => {
     const tr = document.querySelector(`#lb-rows tr[data-handle="${h}"]`);
-    return { mine: tr.classList.contains("is-me"), me: document.getElementById("lb-me").textContent };
+    return { mine: tr.classList.contains("is-me"), me: document.getElementById("lb-stand-place").textContent, go: document.getElementById("lb-stand-go").textContent };
   }, handleA);
   const sheetB = await openRow(pb, handleA);
   chk(sheetB.watch && sheetB.follow && sheetB.report && sheetB.block && !seenByB.mine && sheetB.title === handleA, "someone else's row opens a sheet with Watch, Add friend, Report and Block", JSON.stringify(sheetB));
-  chk(/not on this board yet/.test(seenByB.me), "and the page says I am not on the board", seenByB.me);
+  chk(/^Not on it yet this week · 50 words · English$/.test(seenByB.me) && seenByB.go === "Get ranked", "and the top of the page says I am not on the board, with Get ranked (release 275)", JSON.stringify(seenByB));
   await pb.click("#lb-entry-report");
   await pb.waitForSelector("#lb-report[open]", { timeout: 5000 });
   chk(await pb.evaluate(() => document.querySelectorAll("dialog[open]").length === 1), "Report closes the sheet first: no dialog opens over another");
