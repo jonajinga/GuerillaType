@@ -129,5 +129,5 @@ export function buildBoat(step, view = 0) {
       solids.push(bx(x0 - 1.4, YC - B / 2 + 0.1, 0.5, 1.4, 0.18, 0.18, "woodDark"), bx(x0 - 1.4, YC + B / 2 - 0.28, 0.5, 1.4, 0.18, 0.18, "woodDark"));
     }
   }
-  return { name: BOAT_STEPS[step - 1], W, D, floor, back: [], ground, solids };
+  return { name: BOAT_STEPS[step - 1], W, D, floor, back: [], ground, solids, autoGround: true };
 }

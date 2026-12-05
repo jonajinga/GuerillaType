@@ -10,7 +10,10 @@ const look = (name, svg) => {
   if (/NaN|undefined|Infinity/.test(svg)) fails.push(`${name}: NaN or undefined in the output`);
   for (const m of svg.matchAll(/ d="([^"]*)"/g)) if (!/^[MmLlHhVvAaZz0-9 .,-]*$/.test(m[1])) fails.push(`${name}: bad path data`);
   if (hexRe.test(svg)) fails.push(`${name}: a typed hex color`);
-  if ((svg.match(/(fill|stroke)="([^"]*)"/g) || []).some((a) => !/="(var\(--[\w-]+\)|none)"$/.test(a))) fails.push(`${name}: a color that is not var(...)`);
+  if ((svg.match(/(fill|stroke)="([^"]*)"/g) || []).some((a) => !/="(var\(--[\w-]+\)|none|url\(#[\w-]+\))"$/.test(a))) fails.push(`${name}: a color that is not var(...)`);
+  // a gradient (the occlusion bands) is defined in the drawing, and its stops are var(...) too
+  for (const m of svg.matchAll(/url\(#([\w-]+)\)/g)) if (!svg.includes(`id="${m[1]}"`)) fails.push(`${name}: url(#${m[1]}) has no definition`);
+  if ((svg.match(/stop-color="([^"]*)"/g) || []).some((a) => !/="var\(--[\w-]+\)"$/.test(a))) fails.push(`${name}: a gradient stop that is not var(...)`);
 };
 const scene = (id, o) => buildRoom(id, o);
 /* The draw order of a list of solids, in the camera's frame, must respect every pair a plane separates

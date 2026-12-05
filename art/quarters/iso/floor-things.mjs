@@ -478,21 +478,23 @@ const mk = (id, name, w, d, h, grade, build, flatId = id, ex = {}) => ({
   fp: (rot = 0) => (rot & 1 ? [d, w] : [w, d]),
   draw: (x, y, rot = 0, o = {}) => place(build(o), rot, w, d, x, y),
 });
+/* every standing floor thing is grounded (kit.mjs: a contact and a cast shadow); a rug lies flat */
+const groundedMk = (...a) => { const m = mk(...a), b = m.build; m.build = (o) => { const g = b(o); if (g.layer !== "ground" && !g.shadow) g.shadow = true; return g; }; m.draw = (x, y, rot = 0, o = {}) => place(m.build(o), rot, m.w, m.d, x, y); return m; };
 export const FLOOR_THINGS = {
-  "floor-mat": mk("floor-mat", "Woven mat", 1.8, 1.1, 0.06, "standard", wovenMat),
-  "floor-locker": mk("floor-locker", "Footlocker", 1.1, 0.72, 0.52, "standard", footlocker),
-  "floor-hammock": mk("floor-hammock", "Hammock", 2.4, 0.9, 1.25, "rare", hammock),
-  "floor-stove": mk("floor-stove", "Wood stove", 0.9, 0.8, 1.93, "rare", stove),
-  "floor-palm": mk("floor-palm", "Potted palm", 1.3, 1.3, 1.2, "standard", palm),
-  "floor-cushion": mk("floor-cushion", "Floor cushion", 0.9, 0.9, 0.26, "standard", cushion),
-  ...Object.fromEntries(RUG_IDS.map((c) => [`floor-rug-${c}`, mk(`floor-rug-${c}`, `Rug, ${c}`, 2.4, 1.5, 0.05, "standard", rug(c))])),
-  "floor-chest": mk("floor-chest", "Chest", 1.0, 0.7, 0.62, "standard", chest),
-  "floor-plant": mk("floor-plant", "Plant", 1.0, 1.0, 1.05, "standard", plant),
-  "season-halloween-pumpkin": mk("season-halloween-pumpkin", "Carved pumpkin", 0.8, 0.8, 0.65, "standard", pumpkin),
-  "season-thanks-basket": mk("season-thanks-basket", "Harvest basket", 1.0, 1.0, 0.82, "standard", basket),
-  "season-christmas-tree": mk("season-christmas-tree", "Little tree", 1.1, 1.1, 1.72, "standard", tree),
-  "season-lunar-orange": mk("season-lunar-orange", "Orange tree", 1.0, 1.0, 1.5, "rare", orangeTree),
-  "season-birthday-balloons": mk("season-birthday-balloons", "Balloons", 0.8, 0.8, 1.66, "standard", balloons),
+  "floor-mat": groundedMk("floor-mat", "Woven mat", 1.8, 1.1, 0.06, "standard", wovenMat),
+  "floor-locker": groundedMk("floor-locker", "Footlocker", 1.1, 0.72, 0.52, "standard", footlocker),
+  "floor-hammock": groundedMk("floor-hammock", "Hammock", 2.4, 0.9, 1.25, "rare", hammock),
+  "floor-stove": groundedMk("floor-stove", "Wood stove", 0.9, 0.8, 1.93, "rare", stove),
+  "floor-palm": groundedMk("floor-palm", "Potted palm", 1.3, 1.3, 1.2, "standard", palm),
+  "floor-cushion": groundedMk("floor-cushion", "Floor cushion", 0.9, 0.9, 0.26, "standard", cushion),
+  ...Object.fromEntries(RUG_IDS.map((c) => [`floor-rug-${c}`, groundedMk(`floor-rug-${c}`, `Rug, ${c}`, 2.4, 1.5, 0.05, "standard", rug(c))])),
+  "floor-chest": groundedMk("floor-chest", "Chest", 1.0, 0.7, 0.62, "standard", chest),
+  "floor-plant": groundedMk("floor-plant", "Plant", 1.0, 1.0, 1.05, "standard", plant),
+  "season-halloween-pumpkin": groundedMk("season-halloween-pumpkin", "Carved pumpkin", 0.8, 0.8, 0.65, "standard", pumpkin),
+  "season-thanks-basket": groundedMk("season-thanks-basket", "Harvest basket", 1.0, 1.0, 0.82, "standard", basket),
+  "season-christmas-tree": groundedMk("season-christmas-tree", "Little tree", 1.1, 1.1, 1.72, "standard", tree),
+  "season-lunar-orange": groundedMk("season-lunar-orange", "Orange tree", 1.0, 1.0, 1.5, "rare", orangeTree),
+  "season-birthday-balloons": groundedMk("season-birthday-balloons", "Balloons", 0.8, 0.8, 1.66, "standard", balloons),
 };
 
 /* ---- showing one thing alone ---------------------------------------------------------- */

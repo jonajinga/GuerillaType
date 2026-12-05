@@ -259,7 +259,7 @@ function leanTo(sc, step) {
 }
 
 export function build(step, view = 0) {
-  const sc = { W, D, floor: [], back: [], ground: [], solids: [] };
+  const sc = { W, D, floor: [], back: [], ground: [], solids: [], autoGround: true };
   ground(sc, view); rocks(sc);
   const S = sc.solids;
   // trees

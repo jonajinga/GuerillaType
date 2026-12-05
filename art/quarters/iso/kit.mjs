@@ -216,15 +216,15 @@ export function place(s, r, w, d, x, y) {
   const [fw, fd] = r & 1 ? [d, w] : [w, d];
   const f = (px, py) => { const [rx, ry] = rotVec(px - w / 2, py - d / 2, r); return [x + fw / 2 + rx, y + fd / 2 + ry]; };
   const go = (n) => {
-    if (n.items) { const items = n.items.map(go); return { ...group(items, { id: n.id }), layer: n.layer, shadow: n.shadow ? shRect(n.shadow, f) : null }; }
+    if (n.items) { const items = n.items.map(go); return { ...group(items, { id: n.id }), layer: n.layer, shadow: n.shadow ? shRect(n.shadow, f) : null, ...(n.mount ? { mount: rotVec(n.mount[0], n.mount[1], r) } : {}) }; }
     const polys = n.polys.length ? turnPolys(n.polys, r, w, d, x, y, 0) : [];
-    const m = { ...n, polys, id: n.id, shadow: n.shadow ? shRect(n.shadow, f) : null };
+    const m = { ...n, polys, id: n.id, shadow: n.shadow ? shRect(n.shadow, f) : null, ...(n.mount ? { mount: rotVec(n.mount[0], n.mount[1], r) } : {}) };
     if (n.cyl) { const [a, b] = f(n.cyl.cx, n.cyl.cy); m.cyl = { ...n.cyl, cx: a, cy: b }; m.bb = [a - n.cyl.r, b - n.cyl.r, n.cyl.z, a + n.cyl.r, b + n.cyl.r, n.cyl.z + n.cyl.h]; } else m.bb = bbOf(polys);
     return m;
   };
   return go(s);
 }
-const shRect = (s, f) => { const a = f(s[0], s[1]), b = f(s[2], s[3]); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; };
+const shRect = (s, f) => { if (!Array.isArray(s)) return s; const a = f(s[0], s[1]), b = f(s[2], s[3]); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; };
 
 /* ---- light -------------------------------------------------------- */
 const LIGHT = [-1.5, 0.5, 1.5]; // in the rotated frame: from upper left, toward the viewer
@@ -272,6 +272,178 @@ export function order(items, view, W, D) {
   return res;
 }
 
+/* ---- grounding: contact and cast shadows ------------------------- */
+/* Every placed thing stands on something, and its shadows say so (art/STANDARD.md, section 3).
+   A thing marked with `shadow` (its footprint, or true) gets two shadows, worked out in render() for
+   the view, from its own vertices:
+     contact  the hull of its base, a little wider, tight under it (--q-contact);
+     cast     every vertex pushed along the light onto the surface it stands on, hulled (--q-cast),
+              so it starts at the base and falls to the lower right on screen (light from upper left).
+   The surface is found, not told: the floor slab under a thing on the floor, or the top of a solid at
+   the thing's base height (a desk, a shelf). Both shadows are clipped to that surface and drawn as a
+   flat solid lying on it, so the painter's sort puts them after the surface and before anything
+   standing on it. A thing alone (no surface) casts onto the page.
+   A thing marked with `mount` (the world normal of the wall it hangs on, pointing into the room) casts
+   onto that wall instead: its front faces, moved down and to the right on screen, twice (a tight
+   contact and a short cast), only when a wall is there to take them.
+   scene.autoGround: every top-level solid standing at z = 0 is grounded (the houses outside). */
+export const CAST = [0.3, 0.05]; // the cast, per unit of height, in the camera frame: lower right on screen
+const CAST_CAP = 1.8, CONTACT_M = 0.035;
+export function unrot(x, y, view, W, D) { switch (view & 3) { case 0: return [x, y]; case 1: return [y, D - x]; case 2: return [W - x, D - y]; default: return [W - y, x]; } }
+const hull2 = (pts) => {
+  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (p.length < 3) return p;
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 1e-9) lo.pop(); lo.push(q); }
+  for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 1e-9) up.pop(); up.push(q); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+};
+export const area2 = (h) => { let a = 0; for (let i = 0; i < h.length; i++) { const p = h[i], q = h[(i + 1) % h.length]; a += p[0] * q[1] - q[0] * p[1]; } return Math.abs(a) / 2; };
+/* clip a convex polygon to an axis-aligned rectangle [x0, y0, x1, y1] */
+function clipRect(poly, r) {
+  let out = poly;
+  const edges = [[(p) => p[0] - r[0], 0, r[0]], [(p) => r[2] - p[0], 0, r[2]], [(p) => p[1] - r[1], 1, r[1]], [(p) => r[3] - p[1], 1, r[3]]];
+  for (const [f, ax, v] of edges) {
+    const inp = out; out = [];
+    for (let i = 0; i < inp.length; i++) {
+      const a = inp[i], b = inp[(i + 1) % inp.length], fa = f(a), fb = f(b);
+      if (fa >= 0) out.push(a);
+      if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb), q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; q[ax] = v; out.push(q); }
+    }
+    if (!out.length) return out;
+  }
+  return out;
+}
+const leavesOf = (n, out = []) => { if (n.items) n.items.forEach((i) => leavesOf(i, out)); else if (!n.shade && !n.ao) out.push(n); return out; };
+/* every vertex of a solid, in the world */
+function vertsOf(n) {
+  const out = [];
+  for (const l of leavesOf(n)) {
+    if (l.cyl) { const c = l.cyl; for (let k = 0; k < 12; k++) { const a = (k * Math.PI) / 6, x = c.cx + Math.cos(a) * c.r, y = c.cy + Math.sin(a) * c.r; out.push([x, y, c.z], [x, y, c.z + c.h]); } }
+    for (const p of l.polys || []) for (const q of p.pts) out.push(q);
+  }
+  return out;
+}
+/* the surface a thing at base z stands on, over the plan point (x, y): { rect (world), top } or null */
+function surfaceUnder(scene, self, x, y, z) {
+  let best = null;
+  const consider = (l, tol, floor = false) => {
+    if (l === self || !l.polys || l.shade || l.ao) return;
+    const b = l.bb;
+    // a thing may stand a little sunk in the floor or the ground (a wall's footing): the floor still takes its shadow
+    if ((floor ? (b[5] < z - tol || b[5] > z + 0.35) : Math.abs(b[5] - z) > tol) || x < b[0] - 1e-6 || x > b[3] + 1e-6 || y < b[1] - 1e-6 || y > b[4] + 1e-6) return;
+    if (!l.polys.some((p) => p.n[2] > 0 && p.n[0] === 0 && p.n[1] === 0) && !l.cyl) return; // it has a flat top
+    const tp = l.polys.find((p) => p.n[2] > 0 && p.n[0] === 0 && p.n[1] === 0);
+    if (!best || b[5] > best.top) best = { rect: [b[0], b[1], b[3], b[4]], top: b[5], floor, mat: tp ? tp.mat : l.cyl ? l.cyl.mat : null };
+  };
+  for (const f of scene.floor || []) for (const l of leavesOf(f)) consider(l, 0.03, true);
+  if (z > 0.03) {
+    const mine = new Set(leavesOf(self));
+    for (const list of [scene.ground || [], scene.solids || []]) for (const t of list) for (const l of leavesOf(t)) if (!mine.has(l)) consider(l, 0.03);
+  }
+  return best;
+}
+/* the shadow leaves of one thing, in this view: [] if it casts none */
+function shadesOf(n, scene, view) {
+  const { W, D } = scene, R = (x, y) => rot(x, y, view, W, D);
+  const V = vertsOf(n);
+  if (!V.length) return [];
+  if (n.mount) return wallShades(n, V, scene, view);
+  const z0 = Math.min(...V.map((v) => v[2]));
+  const base = V.filter((v) => v[2] <= z0 + 0.03);
+  const bx = base.reduce((a, v) => a + v[0], 0) / base.length, by = base.reduce((a, v) => a + v[1], 0) / base.length;
+  const sf = surfaceUnder(scene, n, bx, by, z0);
+  const zs = sf ? sf.top : z0;
+  // contact: the base's hull, a little wider; a base that is only a line (a lathe's outline) is given depth
+  let cp = [];
+  for (const v of base) { const [x, y] = R(v[0], v[1]); for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) cp.push([x + dx * CONTACT_M, y + dy * CONTACT_M]); }
+  let ch = hull2(cp);
+  let L = 0; for (const a of ch) for (const b of ch) L = Math.max(L, Math.hypot(a[0] - b[0], a[1] - b[1]));
+  if (area2(ch) < 0.12 * L * L) {
+    const cx = ch.reduce((a, p) => a + p[0], 0) / ch.length, cy = ch.reduce((a, p) => a + p[1], 0) / ch.length;
+    // the line runs across the view (x' - y'), so its depth runs along x' + y'
+    const k = L * 0.3;
+    cp.push([cx + k, cy + k], [cx - k, cy - k]); ch = hull2(cp);
+  }
+  const cast = hull2([...ch, ...V.map((v) => { const [x, y] = R(v[0], v[1]), h = Math.max(0, Math.min(v[2] - zs, CAST_CAP)); return [x + CAST[0] * h, y + CAST[1] * h]; })]);
+  let rr = null;
+  if (sf) { const a = R(sf.rect[0], sf.rect[1]), b = R(sf.rect[2], sf.rect[3]); rr = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; }
+  const fit = (p) => (rr ? clipRect(p, rr) : p);
+  const castC = fit(cast), contC = fit(ch);
+  if (castC.length < 3) return [];
+  const toW = (p) => { const [x, y] = unrot(p[0], p[1], view, W, D); return [x, y, zs]; };
+  const cw = castC.map(toW), kw = contC.length >= 3 ? contC.map(toW) : null;
+  const xs = cw.map((p) => p[0]), ys = cw.map((p) => p[1]);
+  return [{ id: `${n.id}~sh`, polys: [], shade: [{ pts: cw, fill: "var(--q-cast)" }, ...(kw ? [{ pts: kw, fill: "var(--q-contact)" }] : [])], ground: { of: n.id, kind: "floor", base: base.map((v) => R(v[0], v[1])), contact: contC, surface: sf, zs },
+    bb: [Math.min(...xs), Math.min(...ys), zs, Math.max(...xs), Math.max(...ys), zs], layer: "solid", shadow: null }];
+}
+/* a hung thing's shadow on its wall: its front faces laid on the wall plane and moved down and right on screen */
+function wallShades(n, V, scene, view) {
+  const { W, D } = scene, [mx, my] = n.mount, [rx, ry] = rotVec(mx, my, view);
+  if (rx < -0.5 || ry < -0.5) return []; // the wall faces away: the thing is not drawn against it
+  const ax = Math.abs(mx) > 0.5 ? 0 : 1, sg = ax === 0 ? Math.sign(mx) : Math.sign(my);
+  const c = sg > 0 ? Math.min(...V.map((v) => v[ax])) : Math.max(...V.map((v) => v[ax]));
+  // a wall to take the shadow: a solid whose face lies at c
+  const t0 = Math.min(...V.map((v) => v[1 - ax])), t1 = Math.max(...V.map((v) => v[1 - ax])), z0 = Math.min(...V.map((v) => v[2])), z1 = Math.max(...V.map((v) => v[2]));
+  const mine = new Set(leavesOf(n));
+  let wall = false;
+  for (const t of scene.solids || []) for (const l of leavesOf(t)) {
+    if (mine.has(l) || !l.polys) continue;
+    const b = l.bb, face = sg > 0 ? b[3 + ax] : b[ax];
+    if (Math.abs(face - c) < 0.06 && b[1 - ax] < t1 && b[4 - ax] > t0 && b[2] < z1 && b[5] > z0) { const fp = l.polys.find((p) => p.n[ax] * sg > 0.7 && p.n[2] === 0); wall = { mat: fp ? fp.mat : l.polys[0].mat, n: fp ? fp.n : [mx, my, 0] }; break; }
+  }
+  if (!wall) return [];
+  // along the wall, the way that runs right on screen; then down
+  const along = (() => { const u = ax === 0 ? [0, 1] : [1, 0], r = rotVec(u[0], u[1], view), sx = r[0] - r[1]; return sx >= 0 ? u : [-u[0], -u[1]]; })();
+  const ru = rotVec(along[0], along[1], view), steep = ru[0] + ru[1] < 0; // the along direction climbs on screen: drop further
+  const front = [];
+  for (const l of leavesOf(n)) for (const p of l.polys || []) if (p.n[ax] * sg > 0.7 * Math.hypot(...p.n)) front.push(p.pts);
+  if (!front.length) front.push([[t0, z0], [t1, z0], [t1, z1], [t0, z1]].map(([t, z]) => (ax === 0 ? [c, t, z] : [t, c, z])));
+  // the further it stands out of the wall, the further its shadow falls
+  const dep = Math.max(...V.map((v) => Math.abs(v[ax] - c))), ka = 0.04 + 0.35 * dep, kz = (steep ? 0.08 : 0.05) + 0.45 * dep;
+  const lay = (k) => front.map((pts) => pts.map((q) => { const o = [...q]; o[ax] = c; o[0] += along[0] * ka * k; o[1] += along[1] * ka * k; o[2] -= kz * k; return o; }));
+  const cast = lay(1), cont = lay(0.4);
+  const all = cast.flat();
+  const bb = [Math.min(...all.map((p) => p[0])), Math.min(...all.map((p) => p[1])), Math.min(...all.map((p) => p[2])), Math.max(...all.map((p) => p[0])), Math.max(...all.map((p) => p[1])), Math.max(...all.map((p) => p[2]))];
+  bb[ax] = bb[ax + 3] = c;
+  return [{ id: `${n.id}~wsh`, polys: [], shade: [{ multi: cast, fill: "var(--q-cast)" }, { multi: cont, fill: "var(--q-contact)" }], ground: { of: n.id, kind: "wall", c, ax, surface: wall, front: front.length }, bb, layer: "solid", shadow: null }];
+}
+/* add the shadow leaves to a list (and inside groups), each beside the thing that casts it */
+function withShades(list, scene, view, top = false) {
+  const out = [];
+  for (const n of list) {
+    let m = n;
+    if (n.items) { const items = withShades(n.items, scene, view); if (items.length !== n.items.length) m = { ...n, items }; }
+    out.push(m);
+    const auto = top && scene.autoGround && n.shadow !== false && n.bb[2] <= 0.05 && n.layer !== "ground";
+    if (n.shadow || n.mount || auto) out.push(...shadesOf(n, scene, view));
+  }
+  return out;
+}
+
+/* ---- ambient occlusion -------------------------------------------- */
+/* A soft dark band where a wall meets the floor: on the floor along the wall, and up the wall's foot.
+   A flat leaf { ao: { pts (world), from, to } }: render() fills it with a gradient of --q-ao, dark at
+   `from` and clear at `to`. aoFloor and aoWall make them for a room's side. */
+export function aoBand(pts, from, to, o = {}) {
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), zs = pts.map((p) => p[2]);
+  return { id: o.id || `ao${++SEQ}`, polys: [], ao: { pts, from, to }, bb: [Math.min(...xs), Math.min(...ys), Math.min(...zs), Math.max(...xs), Math.max(...ys), Math.max(...zs)], layer: o.layer || "solid", shadow: null };
+}
+/* side: "N" (y = y0), "S", "W" (x = x0), "E"; r: the room's rectangle { x0, y0, x1, y1 }; wd the band's width */
+export function aoFloor(r, side, wd = 0.5) {
+  const { x0, y0, x1, y1 } = r;
+  if (side === "N") return aoBand([[x0, y0, 0], [x1, y0, 0], [x1, y0 + wd, 0], [x0, y0 + wd, 0]], [x0, y0, 0], [x0, y0 + wd, 0], { layer: "floor" });
+  if (side === "S") return aoBand([[x0, y1 - wd, 0], [x1, y1 - wd, 0], [x1, y1, 0], [x0, y1, 0]], [x0, y1, 0], [x0, y1 - wd, 0], { layer: "floor" });
+  if (side === "W") return aoBand([[x0, y0, 0], [x0 + wd, y0, 0], [x0 + wd, y1, 0], [x0, y1, 0]], [x0, y0, 0], [x0 + wd, y0, 0], { layer: "floor" });
+  return aoBand([[x1 - wd, y0, 0], [x1, y0, 0], [x1, y1, 0], [x1 - wd, y1, 0]], [x1, y0, 0], [x1 - wd, y0, 0], { layer: "floor" });
+}
+export function aoWall(r, side, ht = 0.45) {
+  const { x0, y0, x1, y1 } = r;
+  const q = side === "N" ? [[x0, y0], [x1, y0]] : side === "S" ? [[x0, y1], [x1, y1]] : side === "W" ? [[x0, y0], [x0, y1]] : [[x1, y0], [x1, y1]];
+  return aoBand([[...q[0], 0], [...q[1], 0], [...q[1], ht], [...q[0], ht]], [...q[0], 0], [...q[0], ht]);
+}
+
 /* ---- render ------------------------------------------------------- */
 /* scene: { W, D, floor, back (drawn in the order given, behind everything), ground (flat things), solids }
    cam: { view, S }. Returns { svg (the <svg> element), body, elements, bytes, w, h, order (ids) }. */
@@ -303,6 +475,7 @@ export function render(scene, cam, o = {}) {
     const [nx, ny] = rotVec(p.n[0], p.n[1], view), nz = p.n[2];
     const m = dnorm([nx, ny, nz]);
     if (m[0] + m[1] + m[2] <= 1e-6) return;
+    if (p.ao) return drawAo(p);
     const t = p.tone ?? toneOf([nx, ny, nz]);
     push({ d: poly(p.pts), fill: tones(p.mat)[t], kind: "f" });
     if (p.lines) push({ d: p.lines.map((l) => compact(l.map((q) => pj(...q)), false)).join(""), stroke: tones(p.lineMat || p.mat)[2], kind: "l" });
@@ -316,28 +489,56 @@ export function render(scene, cam, o = {}) {
     push({ d: `M${x0 + rx} ${yt}V${yb}A${rx} ${ry} 0 0 1 ${x0} ${r1(yb + ry)}V${r1(yt + ry)}A${rx} ${ry} 0 0 0 ${x0 + rx} ${yt}Z`, fill: t[2], kind: "f" });
     push({ d: `M${x0 - rx} ${yt}A${rx} ${ry} 0 1 1 ${x0 + rx} ${yt}A${rx} ${ry} 0 1 1 ${x0 - rx} ${yt}Z`, fill: t[0], kind: "f" });
   };
-  const drawLeaf = (s) => { ids.push(s.bb.map((v) => r1(v)).join(",")); if (s.cyl) drawCyl(s.cyl); for (const p of s.polys) face(p); };
+  const grounds = [], defs = new Map();
+  const drawShade = (s) => {
+    for (const sh of s.shade) {
+      const d = sh.multi ? sh.multi.map((pts) => poly(pts)).join("") : poly(sh.pts);
+      push({ d, fill: sh.fill, kind: "s" });
+    }
+    if (s.ground) grounds.push(s.ground);
+  };
+  const drawAo = (s) => {
+    // the band fades across its width: the gradient runs square to its long edge (pts[0] to pts[1]) on
+    // screen, from the point of that edge's line nearest the origin, so bands on one line share it
+    const pts = s.ao.pts || s.pts, a = pj(...s.ao.from), b = pj(...s.ao.to), e0 = pj(...pts[0]), e1 = pj(...pts[1]);
+    let ex = e1[0] - e0[0], ey = e1[1] - e0[1]; const el = Math.hypot(ex, ey) || 1; ex /= el; ey /= el;
+    const vx = b[0] - a[0], vy = b[1] - a[1], t = vx * ex + vy * ey, px = vx - t * ex, py = vy - t * ey;
+    const ta = a[0] * ex + a[1] * ey, ox = a[0] - ta * ex, oy = a[1] - ta * ey;
+    const g = `x1="${r1(ox)}" y1="${r1(oy)}" x2="${r1(ox + px)}" y2="${r1(oy + py)}"`;
+    let id = defs.get(g);
+    if (!id) { let h = 0; for (const ch of g) h = (h * 31 + ch.charCodeAt(0)) >>> 0; id = "qao" + h.toString(36); defs.set(g, id); }
+    push({ d: poly(pts), fill: `url(#${id})`, kind: "s" });
+  };
+  const drawLeaf = (s) => {
+    if (s.shade) return drawShade(s);
+    if (s.ao) return drawAo(s);
+    ids.push(s.bb.map((v) => r1(v)).join(",")); if (s.cyl) drawCyl(s.cyl); for (const p of s.polys) face(p);
+  };
   const drawNode = (s) => { if (s.items) { for (const i of order(s.items, view, W, D)) drawNode(s.items[i]); } else drawLeaf(s); };
   const drawList = (list) => { for (const i of order(list, view, W, D)) drawNode(list[i]); };
 
-  // 1. the floor, then flat things (a rug), then contact shadows, then everything standing.
+  // 1. the floor (and its occlusion bands), then flat things (a rug), then everything standing, each
+  // thing's shadows sorted in beside it (they lie flat on what it stands on).
   for (const s of scene.floor || []) drawNode(s);
   for (const s of scene.back || []) drawNode(s);
   drawList(scene.ground || []);
-  const sh = [];
-  for (const s of [...(scene.ground || []), ...(scene.solids || [])]) if (s.shadow) { const [a, b, c, d] = s.shadow, k = 0.14; sh.push(poly([[a + k, b + k, 0], [c + k, b + k, 0], [c + k, d + k, 0], [a + k, d + k, 0]])); }
-  const shapeAt = els.length;
-  if (sh.length) push({ d: sh.join(""), fill: "var(--vb-shadow)", kind: "s" });
-  drawList(scene.solids || []);
+  // shadows that lie on the ground (z = 0) are under everything standing, so they go down first, all the
+  // casts as one path and then all the contacts as one (overlapping casts do not darken twice)
+  const all = withShades(scene.solids || [], scene, view, true), low = all.filter((s) => s.shade && s.ground.kind === "floor" && (s.ground.surface ? s.ground.surface.floor : s.bb[5] <= 1e-3));
+  for (const k of [0, 1]) for (const s of low) if (s.shade[k]) push({ d: poly(s.shade[k].pts), fill: s.shade[k].fill, kind: "s" });
+  for (const s of low) grounds.push(s.ground);
+  drawList(all.filter((s) => !low.includes(s)));
 
   // merge neighbours with the same fill (the painter's order is kept)
   const out = []; let last = null;
   for (const e of els) {
-    if (last && e.kind === "f" && last.kind === "f" && e.fill === last.fill) last.d += e.d; else { last = { ...e }; out.push(last); }
+    if (last && (e.kind === "f" || e.kind === "s") && last.kind === e.kind && e.fill === last.fill) last.d += e.d; else { last = { ...e }; out.push(last); }
   }
   const pad = 3;
   const w = Math.ceil(maxX - minX + 2 * pad), h = Math.ceil(maxY - minY + 2 * pad), vx = r1(minX - pad), vy = r1(minY - pad);
-  const body = out.map((e) => e.kind === "f" ? `<path d="${e.d}" fill="${e.fill}"/>` : e.kind === "s" ? `<path d="${e.d}" fill="${e.fill}" stroke="none"/>` : `<path d="${e.d}" fill="none" stroke="${e.stroke}" stroke-width=".6"/>`).join("");
+  // one gradient holds the stops; each band's gradient borrows them (href) and sets only its line
+  const grads = defs.size ? `<linearGradient id="qao"><stop offset="0" stop-color="var(--q-ao)"/><stop offset="1" stop-color="var(--q-ao)" stop-opacity="0"/></linearGradient>` + [...defs].map(([g, id]) => `<linearGradient id="${id}" href="#qao" gradientUnits="userSpaceOnUse" ${g}/>`).join("") : "";
+  const body = (grads ? `<defs>${grads}</defs>` : "") + out.map((e) => e.kind === "f" ? `<path d="${e.d}" fill="${e.fill}"/>` : e.kind === "s" ? `<path d="${e.d}" fill="${e.fill}" stroke="none"/>` : `<path d="${e.d}" fill="none" stroke="${e.stroke}" stroke-width=".6"/>`).join("");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vx} ${vy} ${w} ${h}" width="${w}" height="${h}"><g stroke="var(--vb-line)" stroke-width="${o.sw ?? 1}" stroke-linejoin="round">${body}</g></svg>`;
-  return { svg, body, elements: out.length + 2, bytes: Buffer.byteLength(svg), w, h, order: ids };
+  return { svg, body, elements: out.length + 2, bytes: Buffer.byteLength(svg), w, h, order: ids, grounds };
 }

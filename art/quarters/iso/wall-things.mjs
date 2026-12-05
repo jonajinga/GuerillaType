@@ -665,12 +665,14 @@ function latheOf(wx, wy, z0, view, W, D, prof, mat) {
   return leafOf(p.slice(0, 3));
 }
 export function assemble(spec, o, rot, x, y) {
-  const lat = [], built = spec.build({ ...o, lat }), placed = place(built, rot, spec.w, spec.d, x, y), dz = o.z ?? spec.hang;
+  const lat = [], built = spec.build({ ...o, lat });
+  built.mount = [0, 1]; // it hangs on the wall behind it (local -y), so it casts there (kit.mjs)
+  const placed = place(built, rot, spec.w, spec.d, x, y), dz = o.z ?? spec.hang;
   let out = lift(placed, dz);
   if (lat.length) {
     const [fw, fd] = rot & 1 ? [spec.d, spec.w] : [spec.w, spec.d];
     const ls = lat.map(({ cx, cy, z, prof, mat }) => { const [rx, ry] = rotVec(cx - spec.w / 2, cy - spec.d / 2, rot); return latheOf(x + fw / 2 + rx, y + fd / 2 + ry, dz + z, o.view || 0, o.W, o.D, prof, mat); });
-    out = group([...out.items, ...ls], { id: spec.id });
+    out = group([...out.items, ...ls], { id: spec.id }); out.mount = placed.mount;
   }
   return out;
 }

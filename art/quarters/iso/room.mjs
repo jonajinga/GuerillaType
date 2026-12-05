@@ -15,7 +15,7 @@
    full height, each wing with its own gabled roof, abutting or meeting its neighbours). Things
    (things.mjs, things-more.mjs) keep their places in every view. */
 
-import { box, roofShell, roofWing, group, place, rotVec } from "./kit.mjs";
+import { box, roofShell, roofWing, group, place, rotVec, aoFloor } from "./kit.mjs";
 import { THINGS, lowBookcase, makeRug } from "./things.mjs";
 import { MORE } from "./things-more.mjs";
 
@@ -289,8 +289,30 @@ export function buildRoom(stepId, { view = 0, mode = "inside", things = true } =
   if (st.id === "hq") sc.floor.push(box(-3.25, 4.25, -0.2, 3, 3.25, 0.2, "grass")); // the courtyard
   for (const r of p.rooms) sc.floor.push(roomFloor(r));
   sc.solids.push(...houseWalls(st, p, view, mode));
-  if (mode === "outside") sc.solids.push(...houseRoofs(st, p));
-  else if (things) furnish(st, sc);
+  if (mode === "outside") { sc.solids.push(...houseRoofs(st, p)); sc.autoGround = true; }
+  else {
+    // the occlusion where a standing (far) wall meets the floor: a band on the floor and one up the wall
+    for (const r of p.rooms) for (const [side, out] of [["N", [0, -1]], ["S", [0, 1]], ["W", [-1, 0]], ["E", [1, 0]]]) {
+      const rv = rotVec(out[0], out[1], view);
+      if (rv[0] < -0.5 || rv[1] < -0.5) sc.floor.push(aoFloor(r, side));
+    }
+    // and up the foot of every standing wall face that looks into a room (a poly on the wall itself, so it sorts with it)
+    const inRoom = (x, y) => p.rooms.some((r) => x > r.x0 && x < r.x1 && y > r.y0 && y < r.y1);
+    for (const w of sc.solids) {
+      if (!w.polys || w.bb[5] <= SILL + 0.01 || w.bb[2] > 0 || Math.min(w.bb[3] - w.bb[0], w.bb[4] - w.bb[1]) < T - 1e-6) continue; // walls, not the trim
+      for (const q of [...w.polys]) {
+        if (q.n[2] !== 0) continue;
+        const xs = q.pts.map((v) => v[0]), ys = q.pts.map((v) => v[1]);
+        const cx = (Math.min(...xs) + Math.max(...xs)) / 2 + q.n[0] * 0.06, cy = (Math.min(...ys) + Math.max(...ys)) / 2 + q.n[1] * 0.06;
+        if (!inRoom(cx, cy) || Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) < 0.3) continue;
+        const ht = Math.min(0.45, w.bb[5]), a = [xs[0], ys[0]], b = [q.n[0] ? xs[0] : Math.max(...xs), q.n[1] ? ys[0] : Math.max(...ys)];
+        const a0 = [q.n[0] ? xs[0] : Math.min(...xs), q.n[1] ? ys[0] : Math.min(...ys)];
+        void a;
+        w.polys.push({ pts: [[...a0, 0], [...b, 0], [...b, ht], [...a0, ht]], n: q.n, ao: { from: [...a0, 0], to: [...a0, ht] } });
+      }
+    }
+    if (things) furnish(st, sc);
+  }
   return sc;
 }
 

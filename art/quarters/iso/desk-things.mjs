@@ -121,7 +121,7 @@ const wrap = (id, inner, ex = {}) => (o = {}) => {
   const { parts, lathes = [] } = inner({ hero: !!o.hero, ...o });
   const items = parts.flat().filter(Boolean);
   if (!o.noLathe && o.view !== undefined) for (const l of lathes) items.push(lathe(l, o.view, o.W ?? W, o.D ?? D, 0, 0, 0, 0));
-  return group(items, { id, shadow: null });
+  return group(items, { id, shadow: true });
 };
 /* a lathe leaf at a thing's local position, mapped into the world by (x, y, rot, z) */
 function lathe([cx, cy, z, prof, mat], view, WW, DD, x, y, rot, dz) {
@@ -168,7 +168,7 @@ const mkSpec = (id, name, grade, h0, inner0, ex = {}) => {
     draw: (x, y, rot = 0, o = {}) => {
       const g = place(build({ ...o, noLathe: true }), rot, W, D, x, y), items = [...g.items];
       if (lathes && o.view !== undefined) for (const l of inner({ hero: !!o.hero, ...o }).lathes) items.push(lathe(l, o.view, o.W, o.D, x, y, rot, 0));
-      const s = group(items, { id });
+      const s = group(items, { id, shadow: true });
       return o.z ? move(s, 0, 0, o.z) : s;
     },
   };

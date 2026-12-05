@@ -40,7 +40,7 @@ const sheetTop = (pts, z, mat, o = {}) => ({ pts: pts.map(([x, y]) => [x, y, z])
 
 /* move and turn a built solid (a leaf's polys, a group's items) */
 function mapSolid(s, fp, fn, fcyl) {
-  if (s.items) { const items = s.items.map((i) => mapSolid(i, fp, fn, fcyl)); const g = group(items, { id: s.id }); g.layer = s.layer; g.shadow = s.shadow ? fcyl(s.shadow) : null; g.spot = s.spot; return g; }
+  if (s.items) { const items = s.items.map((i) => mapSolid(i, fp, fn, fcyl)); const g = group(items, { id: s.id }); g.layer = s.layer; g.shadow = s.shadow ? (Array.isArray(s.shadow) ? fcyl(s.shadow) || true : s.shadow) : null; g.spot = s.spot; if (s.mount) g.mount = s.mount; return g; }
   const polys = s.polys.map((p) => { const q = { ...p, pts: p.pts.map(fp), n: fn(p.n) }; if (p.lines) q.lines = p.lines.map((l) => l.map(fp)); return q; });
   const m = { ...s, polys };
   if (s.cyl) { const [cx, cy, z] = fp([s.cyl.cx, s.cyl.cy, s.cyl.z]); m.cyl = { ...s.cyl, cx, cy, z }; m.bb = [cx - s.cyl.r, cy - s.cyl.r, z, cx + s.cyl.r, cy + s.cyl.r, z + s.cyl.h]; } else m.bb = bbOf(polys);
@@ -614,7 +614,9 @@ function gardenBed(o = {}) {
 /* ======================================================================
    The specs. draw(x, y, rot, o): the thing placed in the room; o.z lifts it (on a desk, on a wall). */
 export function lift(s, dz) { return dz ? move(s, 0, 0, dz) : s; }
-const mkSpec = (id, name, w, d, h, build, ex = {}) => ({
+/* grounding (kit.mjs): a hung thing casts on its wall (its front is local +y), a standing one on what it stands on */
+const grounded = (build, ex) => (o) => { const g = build(o); if (ex.hung) g.mount = [0, 1]; else if (!ex.doorway && !g.shadow) g.shadow = true; return g; };
+const mkSpec = (id, name, w, d, h, build0, ex = {}, build = grounded(build0, ex)) => ({
   id, name, w, d, h, build, ...ex,
   fp: (rot = 0) => (rot & 1 ? [d, w] : [w, d]),
   draw: (x, y, rot = 0, o = {}) => {
@@ -623,7 +625,7 @@ const mkSpec = (id, name, w, d, h, build, ex = {}) => ({
     const placed = lift(place(build({ ...o, noLathe: true }), rot, w, d, x, y), o.z || 0);
     const [fw, fd] = rot & 1 ? [d, w] : [w, d], [rx, ry] = rotVec(BELL_AX[0] - w / 2, BELL_AX[1] - d / 2, rot);
     const lathe = latheLeaf(x + fw / 2 + rx, y + fd / 2 + ry, o.z || 0, o.view || 0, o.W, o.D, BELL_PROF);
-    return group([...placed.items, lathe], { id: "bell" });
+    const g = group([...placed.items, lathe], { id: "bell" }); g.mount = placed.mount; return g;
   },
 });
 export const HERO = {

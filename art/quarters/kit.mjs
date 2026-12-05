@@ -56,6 +56,13 @@ const SINGLE = {
   /* the line of an object (the isometric rooms' edges): near-black by day, a deepened tone at night.
      The mark, the characters and key legends keep --q-ink. */
   "vb-line": ["#2B2219", "#77716A"],
+  /* grounding (iso/kit.mjs): the cast shadow a thing throws on what it stands on, the tight contact
+     shadow at its base (drawn over the cast, so the two together are darkest at the base), and the
+     occlusion band where a wall meets the floor. Ink by day; by night a shadow is black and denser,
+     or it would not part from a dark floor or the dark page (1.15:1 at the base, measured). */
+  "q-cast": ["rgba(43,34,25,.17)", "rgba(0,0,0,.36)"],
+  "q-contact": ["rgba(43,34,25,.2)", "rgba(0,0,0,.42)"],
+  "q-ao": ["rgba(43,34,25,.2)", "rgba(0,0,0,.38)"],
 };
 const THEMES = { light: theme("light"), dark: theme("dark") };
 /* Every variable, light and dark. */
