@@ -2,7 +2,7 @@
    is a variable, each pose is under the character budget of 16 KB, and
    the chosen colors on the board keep 3:1 at the outer edge on both
    pages (art/STANDARD.md, sections 1 and 6). */
-import { svg, POSES, layout } from "./body.mjs";
+import { svg, POSES, layout, HANDS } from "./body.mjs";
 import { CHOSEN, PAGES } from "./body-board.mjs";
 
 const lum = (hex) => {
@@ -48,6 +48,12 @@ for (const c of CHOSEN) for (const [page, bg] of Object.entries(PAGES)) {
   const r = ratio(c.ink, bg);
   if (r < 3) fail(`${c.name} ink on ${page}: ${r.toFixed(2)}`);
   console.log(`${c.name.padEnd(8)} ink on ${page}: ${r.toFixed(2)}`);
+}
+// Five digits on every hand: four fingers and a thumb. A knuckle hand's
+// fingers are one curled pad, parted by three notches.
+for (const [kind, h] of Object.entries(HANDS)) {
+  const digits = kind === "knuckle" ? h.slits.length + 1 + (h.parts.length - 2) : h.parts.length - 1;
+  if (digits !== 5) fail(`${kind} hand: ${digits} digits`);
 }
 console.log(bad ? `${bad} failed` : "PASS");
 process.exit(bad ? 1 : 0);

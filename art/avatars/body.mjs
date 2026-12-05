@@ -108,11 +108,13 @@ function cap([x1, y1], [x2, y2], w) {
 /* Hands are drawn at the wrist, pointing down (+y), the front of the
    figure toward +x. A gorilla's hand is broad and its fingers thick and
    short, the thumb small and set apart. */
-const HANDS = {
+/* Every hand shows five digits: four fingers and a thumb (the owner,
+   December 5, 2026). body-check counts them. */
+export const HANDS = {
   // knuckle-walking: the back of the hand, and the curled fingers as a
   // pad on the ground, notched at the knuckles
   knuckle: {
-    parts: [rr(-36, -18, 72, 42, 18), rr(-30, 6, 80, 32, 15)],
+    parts: [rr(-36, -18, 72, 42, 18), rr(-30, 6, 80, 32, 15), cap([-30, 2], [-42, 22], 14)],
     slits: ["M-4,26 V44", "M14,26 V44", "M32,26 V44"],
   },
   // open, palm to the viewer: four thick fingers and a thumb set low
@@ -120,15 +122,16 @@ const HANDS = {
     parts: [rr(-36, -16, 72, 56, 22), cap([-27, 30], [-28, 66], 15), cap([-9, 32], [-9, 76], 15), cap([9, 32], [10, 74], 15), cap([27, 30], [29, 62], 15), cap([-30, 8], [-52, 30], 17)],
     slits: ["M-18,40 V70", "M0,42 V80", "M18.5,40 V70"],
   },
-  // over the keys: three fingers come down to the keytops at y 46
+  // over the keys: four fingers come down to the keytops at y 46, and
+  // the thumb rests at the side
   type: {
-    parts: [rr(-32, -16, 66, 44, 18), cap([-16, 18], [-13, 46], 16), cap([2, 20], [7, 48], 16), cap([20, 18], [28, 44], 16)],
-    slits: ["M-5,30 L-4,52", "M13,30 L18,52"],
+    parts: [rr(-32, -16, 66, 44, 18), cap([-21, 18], [-20, 44], 13), cap([-7, 20], [-4, 48], 13), cap([7, 20], [12, 48], 13), cap([21, 18], [28, 44], 13), cap([-30, 4], [-42, 28], 14)],
+    slits: ["M-13.5,30 L-12.5,50", "M0.5,30 L3.5,52", "M14.5,30 L19.5,50"],
   },
   // holding a book: the fingers wrap forward round its edge
   hold: {
-    parts: [rr(-32, -16, 60, 52, 18), cap([16, 2], [42, 8], 15), cap([16, 18], [44, 22], 15), cap([14, 32], [38, 36], 14), cap([-12, -10], [12, -26], 16)],
-    slits: ["M24,10 L50,15", "M24,26 L48,30"],
+    parts: [rr(-32, -16, 60, 52, 18), cap([16, -2], [42, 3], 13), cap([16, 11], [44, 15], 13), cap([16, 24], [42, 28], 13), cap([14, 36], [36, 39], 12), cap([-12, -10], [12, -26], 16)],
+    slits: ["M24,4.5 L50,9", "M24,17.5 L49,21.5", "M24,30 L45,33.5"],
   },
 };
 /* The foot, at the ankle: a long heavy sole with a rounded heel and
