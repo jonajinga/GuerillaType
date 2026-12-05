@@ -169,14 +169,19 @@ function brassGrads() {
 const embG = (m, tf, dx, cls, sc) => `<g transform="${tf} translate(${dx} ${dx}) scale(${sc})">${EMB[m.id].map(([d, t, cv]) => (cv ? `<path d="${cv}" transform="${t}" style="fill:${cls === BRASS_LO ? BRASS_LO : BRASS};stroke:${cls === BRASS_LO ? BRASS_LO : BRASS};stroke-width:1.2;stroke-linejoin:round"/>` : "") + `<path d="${d}"${t ? ` transform="${t}"` : ""} fill-rule="evenodd" style="fill:${cls};stroke:${cls};stroke-width:0.45;stroke-linejoin:round"/>`).join("")}</g>`;
 /* A full medal: the drape, a suspension bar, a link and a three-tone brass piece.
    32 by 52 box. */
+const TOP = { round: 23.8, keycap: 23.8, hex: 23.5, star: 25.3, book: 24.9, octagon: 24.4, plaque: 24, shield: 24.9 };
 export function medalBody(m, dark) {
   const G = brassGrads();
   let o = G.defs + drape(m, dark);
-  o += rect(8, 15.8, 16, 2.8, 1.3, "b", { style: `fill:url(#${G.g3});stroke:${BRASS};stroke-width:0.4` }) + `<circle cx="16" cy="21" r="1.7" fill="none" style="stroke:${BRASS};stroke-width:0.8"/>`;
+  const top = TOP[m.shape], lugY = top - 0.5, ringTop = 19.3, ringBot = lugY + 0.6, ry = (ringBot - ringTop) / 2, bs = `fill:${BRASS};stroke:${BRASS_LO};stroke-width:0.35`;
+  const eye = (cy) => `<path d="M14.2,${f(cy)} a1.8,1.8 0 1 0 3.6,0 a1.8,1.8 0 1 0 -3.6,0 Z M15.2,${f(cy)} a0.8,0.8 0 1 1 1.6,0 a0.8,0.8 0 1 1 -1.6,0 Z" fill-rule="evenodd" style="${bs}"/>`;
+  o += rect(8, 15.8, 16, 2.8, 1.3, "b", { style: `fill:url(#${G.g3});stroke:${BRASS};stroke-width:0.4` }) + eye(19.4);
   const c = 'transform="translate(16 36.3)"', c2 = 'transform="translate(16 36.3) scale(0.8)"', sc = m.shape === "star" ? 0.8 : 0.95;
   o += `<g ${c}>${SHAPES[m.shape](`style="fill:url(#${G.g1});stroke:${BRASS};stroke-width:0.5;stroke-linejoin:round"`)}</g>`;
   o += `<g ${c2}>${SHAPES[m.shape](`style="fill:url(#${G.g2})"`)}</g>`;
-  return o + embG(m, "translate(16 36.3)", 0.5, BRASS_LO, sc) + embG(m, "translate(16 36.3)", 0, mix(BRASS, "#FFFFFF", 0.4), sc);
+  o += embG(m, "translate(16 36.3)", 0.5, BRASS_LO, sc) + embG(m, "translate(16 36.3)", 0, mix(BRASS, "#FFFFFF", 0.4), sc);
+  o += eye(lugY) + `<ellipse cx="16" cy="${f((ringTop + ringBot) / 2)}" rx="1.35" ry="${f(ry)}" fill="none" style="stroke:${BRASS_HI};stroke-width:0.8"/><ellipse cx="16" cy="${f((ringTop + ringBot) / 2)}" rx="1.35" ry="${f(ry)}" fill="none" style="stroke:${BRASS_LO};stroke-width:0.25"/>`;
+  return o;
 }
 export const medalSvg = (m, dark, w = 64) => svgWrap([32, 52], w, medalBody(m, dark));
 
@@ -199,6 +204,7 @@ export const reverseSvg = (m, name, date, w = 160) => svgWrap([60, 64], w, rever
 export function miniBody(m, dark) {
   const r = ribbonRoles(m, dark), s = 0.4;
   let o = path("M2.6,0 H9.4 L8.1,7.4 H3.9 Z", "b") + path("M3.2,0 H8.8 L7.7,6.8 H4.3 Z", "", { style: `fill:${r.field}` }) + path("M5.3,0 H6.7 L6.5,6.8 H5.5 Z", r.A);
+  o += rect(5.1, 6.4, 1.8, 3.2, 0.6, "b", { style: `stroke:var(--ink-c);stroke-width:0.35` });
   o += `<g transform="translate(6 13.4) scale(${s})">${SHAPES[m.shape](`style="fill:${BRASS};stroke:var(--ink-c);stroke-width:${f(0.7 / s)};stroke-linejoin:round"`)}</g>`;
   return o + `<g transform="translate(6 13.4)">${MINI[m.id].map(([d, t, cv]) => (cv ? `<path d="${cv}" transform="${t}" style="fill:${BRASS};stroke:${BRASS};stroke-width:0.9;stroke-linejoin:round"/>` : "") + `<path d="${d}"${t ? ` transform="${t}"` : ""} class="i" fill-rule="evenodd"/>`).join("")}</g>`;
 }
