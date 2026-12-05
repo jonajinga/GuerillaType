@@ -283,7 +283,7 @@ function stringLights(o) {
 /* The oil lamp (standard): a glass bowl of oil on a brass foot, a collar with a wick knob, a tall chimney and a flame. */
 function oilLamp(o) {
   const on = !!o.on, p = [], cx = 0.225, cy = 0.2;
-  p.push(revolve(cx, cy, 0, [[0.09, 0.03], [0.07, 0.03], [0.05, 0.06], [0.04, 0.12]], "brass", { n: 12 }));
+  p.push(revolve(cx, cy, 0, [[0.09, 0.0], [0.09, 0.03], [0.07, 0.03], [0.05, 0.06], [0.04, 0.12]], "brass", { n: 12 }));
   p.push(revolve(cx, cy, 0.12, [[0.05, 0.0], [0.115, 0.05], [0.125, 0.1], [0.105, 0.16], [0.04, 0.19]], "glass", { n: 12 }));
   p.push(revolve(cx, cy, 0.125, [[0.04, 0.0], [0.1, 0.045], [0.108, 0.09], [0.092, 0.14]], "marigold", { n: 12 }));
   p.push(cyl(cx, cy, 0.3, 0.05, 0.04, "brass"), cyl(cx, cy, 0.34, 0.035, 0.02, "brass"));
