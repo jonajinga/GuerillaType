@@ -787,7 +787,7 @@ const yardWalks = [];
       // the door: six frames each way
       const seen = new Set(); const mo = new MutationObserver(() => { const m = /dr-(\d)/.exec(Y.getAttribute("class")); if (m) seen.add(+m[1]); }); mo.observe(Y, { attributes: true, attributeFilter: ["class"] });
       HQ.st.reduce = false; HQ.st.quick = false; await HQ.goInside(); mo.disconnect(); if (seen.size < 6 && ![0, 1, 2, 3, 4, 5].every((i) => seen.has(i))) out.push(`the door showed frames ${[...seen].sort()}`);
-      if (document.querySelectorAll("#yard .df").length !== 6) out.push(`the yard has ${document.querySelectorAll("#yard .df").length} door frames`);
+      if (document.querySelectorAll("#yard .df").length !== 1 || HQ.CFG.doorFrames.length !== 6) out.push(`the yard holds ${document.querySelectorAll("#yard .df").length} door frames at a time of ${HQ.CFG.doorFrames.length}`);
       HQ.st.reduce = true; return out;
     });
     if (r.length) bad.push("yard camera and door: " + r.join("; ")); else notes.push("yard camera, door frames");
@@ -864,14 +864,14 @@ const yardWalks = [];
         let at = a; for (const q of way) { const n = Math.max(1, Math.ceil(Math.hypot(q[0] - at[0], q[1] - at[1]) / 0.05)); for (let i = 1; i <= n; i++) { const x = at[0] + ((q[0] - at[0]) * i) / n, y = at[1] + ((q[1] - at[1]) * i) / n; samples++;
           if (name === "keg" && (Math.hypot(x - b[0], y - b[1]) < 0.7 || Math.hypot(x - a[0], y - a[1]) < 0.7)) continue;
           if (x - r < CEL.x0 || x + r > CEL.x1 || y - r < CEL.y0 || y + r > CEL.y1) { bad.push(`view ${v}: the ${name} walk leaves the cellar at ${x.toFixed(2)},${y.toFixed(2)}`); break; }
-          for (const o of cp.obstacles) { const d = Math.hypot(Math.max(o.x0 - x, 0, x - o.x1), Math.max(o.y0 - y, 0, y - o.y1)); tight = Math.min(tight, d - r); if (d < r - 0.01 && !(held.includes(o))) { bad.push(`view ${v}: the ${name} walk touches ${o.id} at ${x.toFixed(2)},${y.toFixed(2)}`); break; } } } at = q; }
+          for (const o of built[v].c.nav.obstacles) { const d = Math.hypot(Math.max(o.x0 - x, 0, x - o.x1), Math.max(o.y0 - y, 0, y - o.y1)); if (!(name === "keg" && o.id === "keg")) tight = Math.min(tight, d - r); if (d < r + 0.1 - 0.005 && !(name === "keg" && o.id === "keg")) { bad.push(`view ${v}: the ${name} walk comes within ${(d - r).toFixed(3)} of ${o.id} at ${x.toFixed(2)},${y.toFixed(2)} (at least 0.1 is kept clear)`); break; } } } at = q; }
       }
       // the hatch is seen from every side: no more than a third of it is covered
       for (const r of hiddenRect(built[v].h, v, S, [HATCH.x0, HATCH.y0, HATCH.x1, HATCH.y1], 0.02, ["hatch", "hatch-hole"])) if (r.frac > 0.35) bad.push(`view ${v}: ${r.id} covers ${(r.frac * 100).toFixed(0)} percent of the cellar hatch`);
       // the cellar's own drawing keeps to its share of the page
       if (built[v].cp.elements > 500) bad.push(`view ${v}: the cellar has ${built[v].cp.elements} elements (at most 500)`);
     }
-    notes.push(`cellar walks ${walks}, ${samples} samples, closest pass ${tight.toFixed(2)}`);
+    notes.push(`cellar walks ${walks}, ${samples} samples, closest pass ${tight.toFixed(2)} (at least 0.1 kept clear)`);
   }
   // 13b. live: the deck's steps and the cellar's stair are ramps the figure follows; the figure sits, looks and takes; depth order on the stair and across the cellar
   const dp = await browser.newPage({ viewport: { width: 1280, height: 1500 } }); const derr = []; dp.on("console", (m) => { if (m.type() === "error") derr.push(m.text()); }); dp.on("pageerror", (e) => derr.push("page error: " + e.message));
@@ -1011,10 +1011,11 @@ const yardWalks = [];
       const proj = (b) => { const xs = [], ys = []; for (const X of [b[0], b[3]]) for (const Y of [b[1], b[4]]) for (const Z of [b[2], b[5]]) { const q = HQ.PJ(X, Y, Z, sc), pt = host.createSVGPoint(); pt.x = q[0]; pt.y = q[1]; const t = pt.matrixTransform(m); xs.push(t.x); ys.push(t.y); } return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
       const chars = [];
       for (const w of ["g", "d"]) { if (HQ.A[w].sc !== sc) continue; const e = host.querySelector("#" + ids[w][k]); if (!e || e.style.display === "none") continue; const r = e.querySelector(".mir").getBoundingClientRect(); if (r.width * r.height > 0) chars.push({ w, e, at: kids.indexOf(e), r, area: r.width * r.height }); }
-      const cover = (g, c) => { let best = 0; for (const t of g.getAttribute("data-bb").split(";")) { const p = proj(t.trim().split(" ").map(Number)), ox = Math.min(p[2], c.r.right) - Math.max(p[0], c.r.left), oy = Math.min(p[3], c.r.bottom) - Math.max(p[1], c.r.top); if (ox > 0 && oy > 0) best = Math.max(best, (ox * oy) / c.area); } return best; };
-      const seen = kids.filter((g) => g.classList.contains("see"));
-      for (const g of seen) { out.faded++; if (sprites.has(g.id)) { out.fails.push(`a figure itself fades (${g.id})`); continue; } if (!chars.some((c) => kids.indexOf(g) > c.at && g.hasAttribute("data-bb") && cover(g, c) >= HQ.see.min * 0.5)) out.fails.push(`${g.dataset.id || g.getAttribute("data-bb")} fades with no figure behind it to show (${HQ.A.g.x.toFixed(2)},${HQ.A.g.y.toFixed(2)}, dog ${HQ.A.d.x.toFixed(2)},${HQ.A.d.y.toFixed(2)})`); }
-      for (const c of chars) for (let i = c.at + 1; i < kids.length; i++) { const g = kids[i]; if (!g.hasAttribute("data-bb") || sprites.has(g.id) || g.style.display === "none") continue; const f = cover(g, c); if (f > 0.25) { out.must++; if (!g.classList.contains("see")) out.fails.push(`${g.dataset.id || g.getAttribute("data-bb").slice(0, 40)} covers ${(f * 100).toFixed(0)} percent of the ${c.w === "g" ? "gorilla" : "dog"} and does not fade (${HQ.A[c.w].x.toFixed(2)},${HQ.A[c.w].y.toFixed(2)})`); } }
+      const cover = (g, c) => { let best = 0; for (const t of (g.getAttribute("data-fb") || g.getAttribute("data-bb")).split(";")) { const p = proj(t.trim().split(" ").map(Number)), ox = Math.min(p[2], c.r.right) - Math.max(p[0], c.r.left), oy = Math.min(p[3], c.r.bottom) - Math.max(p[1], c.r.top); if (ox > 0 && oy > 0) best = Math.max(best, (ox * oy) / c.area); } return best; };
+      const using = new Set(HQ.see.using()), seen = kids.filter((g) => g.classList.contains("see"));
+      for (const g of seen) if (g.dataset.id && using.has(g.dataset.id)) out.fails.push(`the seat or thing in use fades (${g.dataset.id})`);
+      for (const g of seen) { out.faded++; if (sprites.has(g.id)) { out.fails.push(`a figure itself fades (${g.id})`); continue; } if (!(HQ.st.focus && HQ.st.room === "deck" && g.dataset.room !== "deck") && !chars.some((c) => kids.indexOf(g) > c.at && g.hasAttribute("data-bb") && cover(g, c) >= HQ.see.min * 0.5)) out.fails.push(`${g.dataset.id || g.getAttribute("data-bb")} fades with no figure behind it to show (${HQ.A.g.x.toFixed(2)},${HQ.A.g.y.toFixed(2)}, dog ${HQ.A.d.x.toFixed(2)},${HQ.A.d.y.toFixed(2)})`); }
+      for (const c of chars) for (let i = c.at + 1; i < kids.length; i++) { const g = kids[i]; if (!g.hasAttribute("data-bb") || sprites.has(g.id) || g.style.display === "none" || (g.dataset.id && using.has(g.dataset.id))) continue; const f = cover(g, c); if (f > 0.25) { out.must++; if (!g.classList.contains("see")) out.fails.push(`${g.dataset.id || g.getAttribute("data-bb").slice(0, 40)} covers ${(f * 100).toFixed(0)} percent of the ${c.w === "g" ? "gorilla" : "dog"} and does not fade (${HQ.A[c.w].x.toFixed(2)},${HQ.A[c.w].y.toFixed(2)})`); } }
       return out.fails.length;
     };
     window.__seeOut = out;
@@ -1031,7 +1032,7 @@ const yardWalks = [];
       await sp.evaluate(({ who, pts }) => { HQ.st.gz = 0; HQ.st.gafter = null; HQ.st.dogZ = 0; HQ.st.dogAfter = null; HQ.st.state = "walk"; for (const [x, y] of pts) { if (who === "g") HQ.putGor(x, y); else HQ.putDog(x, y); window.__see(); } }, { who, pts });
       add(await take(`view ${v} ${who} walks`));
     }
-    await sp.evaluate(async () => { for (const t of Object.keys(HQ.plan().tasks)) { if (t === "cellar" || t === "chalk") continue; await HQ.goTo(t); window.__see(); } for (const id of Object.keys(HQ.CFG.useMap)) { if (HQ.CFG.useMap[id].place === "cel") continue; await HQ.useThing(id); window.__see(); } });
+    await sp.evaluate(async () => { for (const t of Object.keys(HQ.plan().tasks)) { if (t === "cellar" || t === "chalk") continue; await HQ.goTo(t); window.__see(); const a = HQ.plan().tasks[t] && HQ.plan().tasks[t].after, e = a && document.querySelector(`#house [data-id="${a}"]`); if (e && e.classList.contains("see")) window.__seeOut.fails.push(`the seat ${a} fades under the figure using it (${t})`); } for (const id of Object.keys(HQ.CFG.useMap)) { if (HQ.CFG.useMap[id].place === "cel") continue; await HQ.useThing(id); window.__see(); } });
     add(await take(`view ${v} seats and uses`));
   }
   notes.push(`house ${tot.n} samples`);

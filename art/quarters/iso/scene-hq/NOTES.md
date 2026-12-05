@@ -311,6 +311,21 @@ through it (the hall corner over the deck chair, the lantern post in the cellar,
   and the cellar's stair and floor, each thing after a figure whose box (worked out apart from the page, from the eight corners of each
   world box) covers more than 25 percent of the figure's box must carry `see`; nothing before a figure and nothing that does not overlap
   may; with the figures away nothing is faded; the speed, the 200 ms and reduced motion, one pass a frame.
-- **Elements:** unchanged (house 1,593, 1,528, 1,507, 1,558; cellar 443, 453, 400, 407; live house worst 1,588, yard 1,482).
-- **Weak:** the yard's house is one drawing, so it fades whole when the gorilla stands behind it; a wall run that is one group fades as
-  a run; a chair the figure sits in fades too when it is drawn in front (the figure then seems to float in a ghost of its seat).
+- **Follow-up (every weak point of the first pass):**
+  1. The seat or thing in use never fades (`st.using`, set in `doTask`, `visit` and before each `reachAt`; also `gafter` and `dogAfter`); check 14 now asserts it.
+  2. The yard's house is split into parts by room, axis and side (`houseParts` in `outside-hq.mjs`); only solids with an outward south or east face
+     are kept, and each part carries `data-fb`, a fade box apart from its sort box. The door frames swap: one frame lives in the yard's DOM and
+     the other six are text in `CFG.doorFrames`, so the live yard count stays under 1,200.
+  3. Low-wall runs are one group per segment (`wallChains` returns `segs`, `flushWalls` emits one group each), so a long run fades where it covers.
+  4. The faded look in a dark context (cellar, night) is opacity .4 with a pale cream outline at .38, so it reads clean, not murky.
+  5. The cellar by day is clearly darker than the rooms above: a deeper dim for `only-day` (`dkd`), dusk and night as they were, the lantern still lifts it.
+  6. Budget: faces under 0.8 of a cell (`SMALL` in `hq-lib.mjs`, was 0.5) fold their shade into the base fill, which draws small and far
+     detail more simply. The deck chairs got their crossbars back, the glazed deck door its four panes and mullions.
+  7. The cellar camera lowers cleanly (ghost slide, then the cellar fades in; at once with reduced motion).
+  8. The cellar ceiling is a cut plane at the beams' height: a plank slab along each far wall with joist ends, the stairwell left open.
+  9. Every cellar route keeps 0.1 clear (`CELLAR_CLEAR` in `plan.mjs`, grown obstacles; check 13a measures against the true obstacles). To make room
+     the bench is 0.9 wide, the keg stands at (-6.4, 4.4) and the lantern at (-5.2, 5.0) (`BENCH_AT`, `KEG_AT`, `LANTERN_AT`).
+  10. The Deck, as the one-room focus, fades the hall corner that hides it (0.05 area threshold in `seeRun`).
+- **Elements:** house 1,472, 1,436, 1,387, 1,445 (were 1,593, 1,528, 1,507, 1,558 before this pass); cellar 403, 408, 361, 358 (were 443, 453, 400, 407);
+  yard 1,070 (was 1,371 for the static body); live worst 1,467 for the house and 1,187 for the yard (were 1,588 and 1,482).
+- **Weak:** a chair the figure passes behind fades with its seat; small faces lose their light and dark sides, so far detail is a little flatter.
