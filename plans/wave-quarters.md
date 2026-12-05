@@ -32,6 +32,10 @@ Asked while this plan was written; each took the choice recommended.
 7. **Visits come right after the computer,** before more rooms.
 8. **Full keyboards first.** The 28 finishes for the G board (art/slots on art/items-1) wait until people have had the full keyboards a while.
 9. **Each step brings a room, and the Deck and the Cellar stay** (December 5, 2026): the bunk room, the study, the workshop and the trophy hall come with their steps; the Deck (2,000) and the Cellar (2,500) are bought at Field headquarters.
+10. **The gorilla's body is drawn from the mark** (December 5, 2026): its head, face, bandana, G board and back slab, with heavy limbs set off by a slit of the page. The orangutan, the chimpanzee and the mandrill follow on the same body.
+11. **Small signs of life:** the avatar blinks, the bandana tails stir as it walks, and the window's light follows the time of day. All of it stops with reduced motion.
+12. **Lights light the room at night:** the desk lamp, lanterns, candles and string lights cast a soft warm pool on the floor and walls after dark, and are dark by day.
+13. **Outsides are drawn by grade,** Rare first.
 
 ## Designs first (the owner, December 5, 2026)
 
@@ -381,8 +385,7 @@ Live visits (after live races), a featured room each week, a camp's shared headq
 
 ## Open questions for the owner
 
-Answered so far: the nine above. Still open, each with the choice recommended:
+Answered so far: the thirteen above. Still open, each with the choice recommended:
 
 1. **Grades of the new things.** Wallpaper, flooring and seeds mostly Standard, a few Rare; nothing new at Unique but the three keyboards and the parrot already drawn. Recommended, so the new things are within a week's coins for a regular typist.
 2. **The knock.** A knock reaches the Inbox as a notification that starts on, at most one a visitor a day. Recommended: yes, with its own switch.
-3. **Kinds' outsides, order.** By grade, Rare first. The alternative is by how many people live in each kind, which the service could count. Recommended: by grade, since it needs no new count and a count of kinds would be one more thing shown about people.
