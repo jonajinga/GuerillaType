@@ -72,7 +72,7 @@
   const setPose = (w, name) => {
     if (w === "d" && st.carry && CARRY[name]) name = CARRY[name];
     const a = A[w]; if (a.pose !== name) ev("pose", { w, name }); a.set$(name); const e = elOf(w), m = e && $(".mir", e);
-    if (m && m._pose !== name) { m._pose = name; m._bb = null; m.innerHTML = `<g class="lw">${a.dict()[name] || st.custom[name] || ""}</g>`; fitLie(w, m); seeSoon(); }
+    if (m && m._pose !== name) { m._pose = name; m._bb = null; m._inkRel = null; m._ink = null; m.innerHTML = `<g class="lw">${a.dict()[name] || st.custom[name] || ""}</g>`; fitLie(w, m); seeSoon(); }
   };
   const setP = (name) => setPose("g", name), setD = (name) => setPose("d", name);
   /* the lying gorilla on the bed: the pose is drawn level; shear it along the bed's long side and scale it to the mattress */
@@ -153,9 +153,14 @@
     const m = $(".mir", e); if (!m || !m._bb) return null;
     if (!m._ink) { const A0 = (m._bb[2] - m._bb[0]) * (m._bb[3] - m._bb[1]); m._ink = []; for (const c of m.querySelectorAll("path,ellipse,circle,rect")) { try { const q = c.getBBox(), m2 = c.getCTM(), mm = m.getCTM(); if (!q.width || !q.height || q.width * q.height > A0 / 3) continue; const loc = mm.inverse().multiply(m2), pp = [[q.x, q.y], [q.x + q.width, q.y], [q.x, q.y + q.height], [q.x + q.width, q.y + q.height]].map(([x, y]) => [loc.a * x + loc.c * y + loc.e, loc.b * x + loc.d * y + loc.f]); m._ink.push([Math.min(...pp.map((t) => t[0])), Math.min(...pp.map((t) => t[1])), Math.max(...pp.map((t) => t[0])), Math.max(...pp.map((t) => t[1]))]); } catch (er) { /* skip */ } } }
     if (m._ink.length < 4) return null;
-    const at = e._at, k = at[2], c = Math.cos((at[3] * Math.PI) / 180), s2 = Math.sin((at[3] * Math.PI) / 180), mir = A[w].mir;
-    const rects = m._ink.map((r) => { const x0 = mir ? -r[2] : r[0], x1 = mir ? -r[0] : r[2], xs = [], ys = []; for (const [px, py] of [[x0, r[1]], [x1, r[1]], [x0, r[3]], [x1, r[3]]]) { xs.push(at[0] + (px * c - py * s2) * k); ys.push(at[1] + (px * s2 + py * c) * k); } return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; });
-    const pts = [], N = 22; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const x = b[0] + ((i + 0.5) / N) * (b[2] - b[0]), y = b[1] + ((j + 0.5) / N) * (b[3] - b[1]); if (rects.some((r) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3])) pts.push([x, y]); }
+    const at = e._at, key = `${A[w].mir}|${at[2]}|${at[3].toFixed(1)}|${b[2] - b[0]}`;
+    if (!m._inkRel || m._inkRel.key !== key) {
+      const k = at[2], c = Math.cos((at[3] * Math.PI) / 180), s2 = Math.sin((at[3] * Math.PI) / 180), mir = A[w].mir;
+      const rects = m._ink.map((r) => { const x0 = mir ? -r[2] : r[0], x1 = mir ? -r[0] : r[2], xs = [], ys = []; for (const [px, py] of [[x0, r[1]], [x1, r[1]], [x0, r[3]], [x1, r[3]]]) { xs.push((px * c - py * s2) * k); ys.push((px * s2 + py * c) * k); } return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; });
+      const rel = [], N = 22, bx = b[0] - at[0], by = b[1] - at[1], bw = b[2] - b[0], bh = b[3] - b[1]; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const x = bx + ((i + 0.5) / N) * bw, y = by + ((j + 0.5) / N) * bh; if (rects.some((r) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3])) rel.push([x, y]); }
+      m._inkRel = { key, rel };   // the points relative to where the figure stands: moving it does not change them, so a pass only shifts them
+    }
+    const pts = m._inkRel.rel.map((t) => [t[0] + at[0], t[1] + at[1]]);
     return pts.length >= 12 ? pts : null;
   }
   const inkCover = (pts, q) => { let n = 0; for (const t of pts) if (t[0] >= q[0] && t[0] <= q[2] && t[1] >= q[1] && t[1] <= q[3]) n++; return n / pts.length; };

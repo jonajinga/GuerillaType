@@ -59,20 +59,21 @@ export function buildCellar({ view = 0, S = S0, pre = "c" } = {}) {
     const into = side === "N" ? [0, 1] : side === "S" ? [0, -1] : side === "W" ? [1, 0] : [-1, 0];
     void into; void hz;
   }
-  /* the ceiling, in section: the floor of the workshop above, a plank slab 0.28 thick along each far wall (0.9 deep), its free edge cut square like the near walls, and the joist ends
-     under it at the cut. Seen from above it lies over the strip of floor by the far walls only, so the rest of the cellar stays open. */
-  { const hz = -0.3, DEP = 0.9, far = (side) => !near(BACK_N[side][0], BACK_N[side][1]), farN = far("N"), farS = far("S"), sx1 = STAIR.x0;   // the stairwell is left open: the slab stops short of it
-    if (farN) beams.push(box(CEL.x0 - T, CEL.y0 - T, hz, sx1 - CEL.x0 + T, DEP + T, 0.28, "wood", { boards: 0.3 }));
-    if (farS) beams.push(box(CEL.x0 - T, CEL.y1 - DEP, hz, CEL.x1 - CEL.x0 + 2 * T, DEP + T, 0.28, "wood", { boards: 0.3 }));
+  /* the ceiling, in section: the floor of the workshop above, shown only as its cut edge: a thin plank strip (0.1 high, 0.14 deep, the thickness of a wall's cut top) along each far wall at the
+     beams' height, with the joist ends under it. Nothing lies over the floor, so the tops of the shelves stay in full view. The stairwell is left open. */
+  { const hz = -0.12, DEP = 0.14, TH = 0.1, far = (side) => !near(BACK_N[side][0], BACK_N[side][1]), farN = far("N"), farS = far("S"), sx1 = STAIR.x0;
+    const edge = (x, y, w, d) => beams.push(box(x, y, hz, w, d, TH, "wood", { boards: 0.3 }));
+    if (farN) edge(CEL.x0 - T, CEL.y0 - T, sx1 - CEL.x0 + T, DEP + T);
+    if (farS) edge(CEL.x0 - T, CEL.y1 - DEP, CEL.x1 - CEL.x0 + 2 * T, DEP + T);
     const ya = farN ? CEL.y0 + DEP : CEL.y0 - T, yb = farS ? CEL.y1 - DEP : CEL.y1 + T, ye = Math.max(ya, STAIR.top);
-    if (far("W")) beams.push(box(CEL.x0 - T, ya, hz, DEP + T, yb - ya, 0.28, "wood", { boards: 0.3 }));
-    if (far("E") && yb > ye) beams.push(box(CEL.x1 - DEP, ye, hz, DEP + T, yb - ye, 0.28, "wood", { boards: 0.3 }));
+    if (far("W")) edge(CEL.x0 - T, ya, DEP + T, yb - ya);
+    if (far("E") && yb > ye) edge(CEL.x1 - DEP, ye, DEP + T, yb - ye);
     // the joist ends under the free edge: a short beam every 1.3 along it
     const joist = (x, y, w, d) => beams.push(box(x, y, hz - 0.14, w, d, 0.14, "woodDark"));
-    if (farN) for (let a = CEL.x0 + 0.9; a < sx1 - 0.4; a += 1.3) joist(a, CEL.y0 + DEP - 0.02, 0.2, 0.12);
-    if (farS) for (let a = CEL.x0 + 0.9; a < CEL.x1 - 0.4; a += 1.3) joist(a, CEL.y1 - DEP - 0.1, 0.2, 0.12);
-    if (far("W")) for (let a = ya + 0.9; a < yb - 0.4; a += 1.3) joist(CEL.x0 + DEP - 0.02, a, 0.12, 0.2);
-    if (far("E")) for (let a = ye + 0.9; a < yb - 0.4; a += 1.3) joist(CEL.x1 - DEP - 0.1, a, 0.12, 0.2); }
+    if (farN) for (let a = CEL.x0 + 0.9; a < sx1 - 0.4; a += 1.3) joist(a, CEL.y0 + DEP - 0.12, 0.2, 0.12);
+    if (farS) for (let a = CEL.x0 + 0.9; a < CEL.x1 - 0.4; a += 1.3) joist(a, CEL.y1 - DEP, 0.2, 0.12);
+    if (far("W")) for (let a = ya + 0.9; a < yb - 0.4; a += 1.3) joist(CEL.x0 + DEP - 0.12, a, 0.12, 0.2);
+    if (far("E")) for (let a = ye + 0.9; a < yb - 0.4; a += 1.3) joist(CEL.x1 - DEP, a, 0.12, 0.2); }
 
   /* ---- the things ---- */
   const nodes = [], obstacles = [], lights = {}, targets = {}, extras = {};

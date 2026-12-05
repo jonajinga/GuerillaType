@@ -342,3 +342,31 @@ through it (the hall corner over the deck chair, the lantern post in the cellar,
 - **The doorway step:** the walk is timed, so a step between two samples is the walking speed times the frame's length (about 0.10 at 60 frames a second, 0.118 for a frame
   of 20 ms). Ten solo runs gave 0.100 to 0.118, so a limit of 0.12 failed now and then under load. The limit is 0.2 (one late frame); a jump is far larger.
 - **Weak:** a chair the figure passes behind fades with its seat; small faces lose their light and dark sides, so far detail is a little flatter.
+
+## Timing on a slow browser (December 5, 2026; method and every number in `timing-2026-12-05.md`)
+
+CPU throttled 4x and 6x through CDP, 390 by 844 and 1280 by 900, median of three, `timing.mjs`. Before is cb58c7ea9, after is the commit that adds this table. Time in ms; frames over 18 ms in percent.
+
+| measure | 4x 390 before / after | 4x 1280 before / after | 6x 390 before / after | 6x 1280 before / after |
+|---|---|---|---|---|
+| first draw ms | 325 / 354 | 355 / 342 | 522 / 532 | 481 / 510 |
+| switch view ms | 71 / 72 | 88 / 87 | 117 / 117 | 111 / 127 |
+| switch room ms | 33 / 27 | 39 / 40 | 55 / 60 | 56 / 48 |
+| whole house ms | 26 / 29 | 33 / 32 | 40 / 65 | 39 / 28 |
+| go outside ms | 40 / 43 | 40 / 51 | 63 / 75 | 74 / 59 |
+| open cellar ms | 56 / 57 | 59 / 48 | 106 / 94 | 89 / 93 |
+| long walk: frames over 18 ms | 0.3% / 0.3% | 0.9% / 1.2% | 0.9% / 0.6% | 2.8% / 1.5% |
+| long walk, one room: frames over 18 ms | 0.3% / 0.9% | 17.6% / 16.3% | 9.8% / 6.0% | 19.9% / 19.6% |
+| walk behind walls: frames over 18 ms | 0.2% / 0.1% | 0.7% / 1.0% | 0.5% / 0.8% | 1.9% / 1.7% |
+| night, all lights: frames over 18 ms | 0.1% / 0.4% | 1.5% / 2.3% | 1.6% / 1.1% | 6.0% / 3.3% |
+| night, all lights, one room: frames over 18 ms | 1.5% / 1.8% | 9.4% / 9.4% | 9.7% / 8.0% | 14.1% / 14.0% |
+
+Memory after five minutes of Life of its own: heap 5.5 to 5.6 MB (5.1 to 5.2 at 6x, 390), flat; 1,674 DOM nodes, unchanged. Median frame is 16.7 ms everywhere. The slow case is one-room mode at 1280 wide
+(16 to 20 percent of frames over 18 ms in a long walk, p95 33 ms, against 1 percent with the whole house shown): the camera move repaints the whole SVG each frame and every other room carries
+a dim filter. Fixes tried (a cached fade sample, `feColorMatrix` for the filter) changed nothing beyond noise; the plan should take up dimming the other rooms without a filter per group.
+
+## The cellar ceiling is a thin cut edge (December 5, 2026)
+
+The plank slab is gone: a strip 0.1 high and 0.14 deep (about a wall's cut top) runs along each far wall at the beams' height, with the joist ends under it and the stairwell left open. The tops of
+the jar shelves and the shelf on the wall show in full in all four views, by day and at night. Cellar 404 / 409 / 364 / 356 elements; house 1,539 / 1,503 / 1,454 / 1,512. Check 13 does not measure the ceiling.
+The doorway step check now judges a step by the time since the position last changed (at most 1.25 times the walking speed plus 0.02) and fails a planted jump of 0.15.

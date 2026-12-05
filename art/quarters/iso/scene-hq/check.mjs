@@ -416,13 +416,19 @@ const DEPTH_JS = ({ who, view, pts }) => {
   await page.evaluate(() => { HQ.st.quick = false; });
   await page.click('[data-room="bunk"]');
   // sampled in the page every few milliseconds: the walk must pass through the doorway, never through a wall, and move by small steps
-  await page.evaluate(() => { window.__s = []; window.__t = setInterval(() => window.__s.push([...HQ.st.pos]), 8); });
-  await page.click('[data-room="bunk"]');
+  await page.evaluate(() => { window.__s = []; window.__run = true; const tick = () => { window.__s.push([...HQ.st.pos, performance.now()]); if (window.__run) requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
   for (let i = 0; i < 100; i++) { if ((await page.evaluate(() => HQ.st.state)) === "task" && i > 3) break; await page.waitForTimeout(100); }
-  const r = await page.evaluate(() => { clearInterval(window.__t); const R = HQ.router(), s = window.__s; let worst = 0, wall = null; for (let i = 0; i < s.length; i++) { if (!(R.inRoom(s[i][0], s[i][1]) || R.inDoor(s[i][0], s[i][1])) && !wall) wall = s[i]; if (i) worst = Math.max(worst, Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1])); } const d = HQ.doors.find((q) => q.id === "main-bunk"); return { n: s.length, wall, worst, crossed: s.some((p) => p[0] > d.x0 && p[0] < d.x1 && p[1] > d.y0 && p[1] < d.y1) }; });
+  const r = await page.evaluate(() => { window.__run = false; const R = HQ.router(), s = window.__s; let wall = null;
+    for (let i = 0; i < s.length; i++) if (!(R.inRoom(s[i][0], s[i][1]) || R.inDoor(s[i][0], s[i][1])) && !wall) wall = s[i];
+    const d = HQ.doors.find((q) => q.id === "main-bunk"); return { n: s.length, wall, s: s.map((q) => [q[0], q[1], q[2]]), crossed: s.some((p) => p[0] > d.x0 && p[0] < d.x1 && p[1] > d.y0 && p[1] < d.y1) }; });
+  // a step is judged by the time since the position last changed (the figure moves once a frame and the sampler runs once a frame): its speed must stay within 1.25 times the walking speed (1.5), with a floor of 0.02 for the sampler's own jitter
+  const stepJump = (s) => { let last = null, worst = 0, at = null; for (const q of s) { if (!last) { last = q; continue; } const d = Math.hypot(q[0] - last[0], q[1] - last[1]); if (d < 1e-9) continue; const dt = Math.max(1, q[2] - last[2]) / 1000, over = d - (1.25 * 1.5 * dt + 0.02); if (over > worst) { worst = over; at = [d, dt]; } last = q; } return worst > 0 ? at : null; };
+  const planted = []; { let t = 0, x = 0; for (let i = 0; i < 40; i++) { planted.push([x, 0, t]); t += 16; x += 0.024; } x += 0.15; planted.push([x, 0, t]); }
+  if (!stepJump(planted)) bad.push("the step check did not catch a planted jump of 0.15");
+  const late = []; { let t = 0, x = 0; for (let i = 0; i < 40; i++) { late.push([x, 0, t]); t += i === 20 ? 90 : 16; x += i === 20 ? 0.135 : 0.024; } } if (stepJump(late)) bad.push("the step check flagged a late frame");
+  const sj = stepJump(r.s); if (sj) bad.push(`a step of ${sj[0].toFixed(3)} floor squares in ${(sj[1] * 1000).toFixed(0)} ms is faster than the walk: the walk jumps`);
   if (r.wall) bad.push(`the gorilla was in a wall at ${r.wall.map((v) => v.toFixed(2))}`);
   if (!r.crossed) bad.push("never seen in the main to bunk doorway");
-  if (r.worst > 0.2) bad.push(`a step of ${r.worst.toFixed(2)} floor squares between two samples: the walk jumps (a frame at walking speed is about 0.1; the walk is timed, so a late frame is longer)`);
   await page.click('[data-room="hall"]'); await page.waitForTimeout(150);
   await page.screenshot({ path: path.join(here, "stills", "walk-frame.png") });
   await page.click('[data-sw="study"]'); const before = await page.evaluate(() => HQ.st.on.has("study")); await page.waitForTimeout(100); await page.click('[data-sw="study"]'); await page.waitForTimeout(500);

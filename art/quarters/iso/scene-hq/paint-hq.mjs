@@ -39,7 +39,7 @@ export const FOCUS_CSS = [
   `.sx.focus .rm:not(.on) path[fill=none],.sx.focus .rm.shd:not(.on){display:none}`,
 ].join("");
 /* what the dimming does to a color: 30 percent of it, 70 percent of the page (a light page or a dark one) */
-export const dimFilters = (pre = "h") => [["L", [0.953, 0.925, 0.875]], ["D", [0.086, 0.075, 0.059]]].map(([k, c]) => `<filter id="${pre}dim${k}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feComponentTransfer>${["R", "G", "B"].map((ch, i) => `<feFunc${ch} type="linear" slope=".3" intercept="${(c[i] * 0.7).toFixed(3)}"/>`).join("")}</feComponentTransfer></filter>`).join("");
+export const dimFilters = (pre = "h") => [["L", [0.953, 0.925, 0.875]], ["D", [0.086, 0.075, 0.059]]].map(([k, c]) => `<filter id="${pre}dim${k}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${[0, 1, 2].map((r) => [0, 1, 2].map((q) => (q === r ? ".3" : "0")).join(" ") + " 0 " + (c[r] * 0.7).toFixed(3)).join(" ")} 0 0 0 1 0"/></filter>`).join("");
 
 const E = 1e-6;
 const BAND = { x0: -3.6, x1: 0.15, y0: 4.0, y1: 7.6 };
