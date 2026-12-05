@@ -30,6 +30,17 @@ Done on 17 October: `/roadmap/` redirects (checked live again on 31 October); th
 
 For the owner, by hand: delete these branches on GitHub (the Branches page, or `git push origin --delete <name>`). Main holds every commit of each, so nothing is lost: `backup/main-2026-10-17`, `task/release-1017`, `task/sync-revision`, `task/polish-rest`, and the branches of the 31 October and 1 November releases: `task/redesign`, `task/next`, `task/sharing`, `task/home-mode-bar`, `task/release-sharing`, `task/followups`, `task/release-home` and `task/speed-variants`. The cloud session's git connection refuses deletions (403), as it did on 17 October.
 
+## Next: the book's details, laid out plainly (owner, December 5, 2026)
+
+The owner: "I like the popup modal but the points it's trying to make is too clumpy." The book details dialog in the reader keeps its form; its contents are set in clear groups:
+
+- **Head:** the cover with its credit, the title, the author and year.
+- **Progress:** a thin bar with "2% typed", and the chapter and paragraph counts as two small figures beside it.
+- **Time, as a small table:** rows for the whole book, this chapter and this page; columns for Read and Type. One quiet line under it: "Times at your recent speed, 432.50 cpm." No sentence carries a list of times, and no line ends on a stray dot.
+- **Popular passages:** each row names its count in words ("Typed once", "Highlighted 3 times"), and the first words of a passage wrap whole, never end in an ellipsis (the rule that text is never cut off). The note on how passages are counted moves into the section's i box.
+- **Source** at the foot, in quiet type, with the edition link; then Share, Suggest to a friend and Reset progress as now.
+- Checked at 320, 390 and 1440 px in both themes, in both builds, under the reader's calm ceiling.
+
 ## Next: three fixes from a personal best (owner, December 5, 2026)
 
 - **New personal best on its own line.** Release 275 made the gain its own phrase ("2.19 wpm faster than your old best, 101.40 wpm") but left it on the same line as the label. The label takes a line of its own, with the gain under it, at every width.
