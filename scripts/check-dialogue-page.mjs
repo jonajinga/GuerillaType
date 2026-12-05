@@ -204,12 +204,17 @@ console.log("\nD. The built page");
 const HTML = path.resolve("_site/dialogue/index.html");
 if (fs.existsSync(HTML)) {
   const html = fs.readFileSync(HTML, "utf8");
-  const rows = [...html.matchAll(/<li class="lib-item lc-row" data-id="([a-z0-9-]+)" data-f-kind="(book|story)"[^>]*data-s-count="(\d+)">[\s\S]*?<p class="lib-item__line">([^<]*)<\/p>/g)].map((m) => ({ s: m[1], k: m[2], e: Number(m[3]), line: m[4] }));
+  /* The build minifies the page: attributes may lose their quotes,
+     classes come sorted and closing tags are left out, so each row's attributes are read one by one. */
+  const attr = (tag, name) => { const m = new RegExp(`\\s${name}=(?:"([^"]*)"|([^\\s>]+))`).exec(tag); return m ? (m[1] ?? m[2]) : null; };
+  const rows = [...html.matchAll(/(<li\b[^>]*\bclass="?[^">]*\blib-item\b[^>]*>)[\s\S]*?<p class="?lib-item__line"?>([^<]*)/g)]
+    .map((m) => ({ s: attr(m[1], "data-id"), k: attr(m[1], "data-f-kind"), e: Number(attr(m[1], "data-s-count")), line: m[2] }))
+    .filter((r) => r.s && (r.k === "book" || r.k === "story"));
   const by = new Map(list.list.map((w) => [w.s, w]));
   const fmt = (n) => n.toLocaleString("en-US");
   const off = rows.filter((r) => !by.has(r.s) || by.get(r.s).e !== r.e || !r.line.endsWith(` · ${fmt(r.e)} ${r.e === 1 ? "conversation" : "conversations"}`));
   chk(rows.length === list.list.length && off.length === 0, "a row for every work, with its count", `${rows.length} rows; ${off.slice(0, 2).map((r) => r.s).join(", ")}`);
-  chk(/data-dlg-kind="book"[\s\S]*Books[\s\S]*data-dlg-kind="story"[\s\S]*Short stories/.test(html), "a fold for the books, then one for the stories");
+  chk(/data-dlg-kind="?book"?[\s\S]*Books[\s\S]*data-dlg-kind="?story"?[\s\S]*Short stories/.test(html), "a fold for the books, then one for the stories");
   chk(!/dlg-row__words|“[^”]{40,}”/.test(html.slice(html.indexOf('id="dlg-all"'), html.indexOf('id="dlg-work"'))), "no exchange's words are in the HTML: they are read when a work opens");
   chk(fs.statSync(HTML).size < 900 * 1024, "the page is under 900 KB", `${Math.round(fs.statSync(HTML).size / 1024)} KB`);
   const files = fs.readdirSync(OUT);
