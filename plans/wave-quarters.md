@@ -23,7 +23,7 @@ It builds on plans/quarters.md (Q1, Q2a, Q2b, QW1, QW2, the Art place of release
 
 Asked while this plan was written; each took the choice recommended.
 
-1. **The new view ships when the inside is whole.** The isometric view reaches visitors once the room and all 75 things (with the 14 finishes) are redrawn in it, for every kind's inside at once. Outsides follow kind by kind; until a kind is redrawn, its outside keeps today's picture. No half-empty room is ever shown. Releases that need no new art (wallpaper, the shelves, keyboards, the Depot) ship meanwhile.
+1. **The new view ships when the inside is whole.** The isometric view reaches visitors once every step's rooms and all 75 things (with the 14 finishes) are redrawn in it, for every kind's inside at once. Outsides follow kind by kind; until a kind is redrawn, its outside keeps today's picture. No half-empty room is ever shown. Releases that need no new art (wallpaper, the shelves, keyboards, the Depot) ship meanwhile.
 2. **The rig moves with anime.js and SVG.** The site's own copy of anime.js moves SVG parts. Decision N1 (notes/decisions-2026-11-24.md) is closed without the Rive trial.
 3. **The first pet is chosen when the Hut is built:** any one Standard pet (dog, cat, tortoise, gecko or fish), free.
 4. **Pet names are chosen from a list** the site supplies, as handles are; never typed.
@@ -36,7 +36,7 @@ Asked while this plan was written; each took the choice recommended.
 
 The owner: "I think I'd like you to build all of the items and quarters and what not first. I'd like to see the designs for it all before getting you to ship it." So no release below ships until the designs it shows are drawn and approved. Every family comes to the owner as a design page (a private board, its link kept out of the repository), drawn by code in art/ as the standard requires, each piece in light and dark, at its sizes, beside today's drawing where there is one, with the checks' results under it. Batches, in order; independent ones are drawn at the same time:
 
-- **D1. The isometric kit and the room.** Projection, the three tones on the three faces, depth order, the camera's four views, walls up outside and cut away inside, and the room's shell at all five steps, with a desk, a bookcase and a rug to prove the kit.
+- **D1. The isometric kit and the rooms.** Projection, the three tones on the three faces, depth order, the camera's four views, walls up outside and cut away inside, and the house at all five steps, with a desk, a bookcase and a rug to prove the kit. Each step adds a room, so the quarters grow rather than widen (the owner, December 5, 2026): the Tent is one room; the Hut adds a bunk room; the Bungalow adds a study; the Lodge adds a workshop wing, which makes an L; Field headquarters adds a trophy hall, closing the house into a U round a grass courtyard. Rooms keep their size from step to step, are joined by framed doorways, and outside each wing has its own roof.
 - **D2. The gorilla's body,** two or three variants, each in the eight poses, front and back three-quarter views, with its gear sockets.
 - **D3. The hero items:** desk, computer and its three old machines, door and its styles, shelf, trophy case, pet's bed, garden bed.
 - **D4 to D10. Every other thing** (the 75 of today and the 14 finishes) in the new view, about ten a batch.
@@ -45,7 +45,7 @@ The owner: "I think I'd like you to build all of the items and quarters and what
 - **D15. Keyboards** on the desk in the new view, and on the live keyboard and the Stats key map.
 - **D16. Garments** on the bodies.
 - **D17 to D22. The outsides** of the thirteen kinds, two or three a batch, each at five steps and in its styles.
-- **D23. Rooms** (Study, Bunk room, Workshop, Trophy hall, Deck, Cellar) and the larger plot.
+- **D23. The Deck, the Cellar** and the larger plot. The rooms that come with the steps are drawn in D1.
 - **D24. The garden** through its growth and its rest, through the seasons.
 - **D25. The four places as one system** at phone and computer widths, light and dark, with real drawings in place of the swatches of the first board.
 
@@ -110,12 +110,12 @@ Achievements add about 5,050 once (505 achievements, 10 each), spread over the m
 | Pets (5 Standard, 2 Rare, 1 Unique) and their beds and homes | about 1,850 |
 | The garden's seeds | about 400 |
 | Desk computers, 3 | 600 |
-| Rooms, 6 (prices below) | 9,800 |
+| Rooms bought at Field headquarters, 2 (the Deck and the Cellar; prices below) | 4,500 |
 | Plot things outside (path, fence, gate, lookout, vehicle bay and the rest) | about 1,150 |
 | Door knockers and bells | about 200 |
-| **The wave in all** | **about 21,500** |
+| **The wave in all** | **about 16,200** |
 
-After the wave, everything but the country flags costs about 64,700 coins. A person who types every day owns it all in about two and a half years; a regular typist in about five and a half.
+After the wave, everything but the country flags costs about 59,400 coins. A person who types every day owns it all in a little over two years; a regular typist in about five. The rooms that come with the steps cost nothing beyond the steps themselves.
 
 ### Whether the prices still make sense
 
@@ -123,7 +123,7 @@ They do, and they stay as they are (plans/coins.md, decision 3).
 
 - **Something to buy every week.** A regular typist earns a Standard thing (50) in under two days of practice and a Rare (150) in under a week. Most of what the wave adds is Standard or Rare.
 - **Steps are held back by practice, not coins.** A regular typist reaches the Lodge's hundred days in about 25 weeks with about 5,750 coins earned, of which the steps take 4,250. Coins pile up ahead of the steps, so the wave's new things give them somewhere to go instead of leaving a balance with nothing to spend on.
-- **Each room is affordable when its step opens.** The prices are set so a regular typist can buy a step's rooms within a few weeks of building it: the Study 600 (Bungalow), the Bunk room 1,200 and the Workshop 1,500 (Lodge), the Trophy hall 2,000, the Deck 2,000 and the Cellar 2,500 (Field headquarters).
+- **Each step brings its room.** Building a step adds its room at once, with no second price: the bunk room with the Hut, the study with the Bungalow, the workshop with the Lodge and the trophy hall with Field headquarters. Only the Deck (2,000) and the Cellar (2,500) are bought, at Field headquarters, where a regular typist has coins to spare.
 - **Nothing costs upkeep.** No pet, garden or room ever asks for coins to keep it; the garden rests and the pet waits.
 - **The economy stays closed.** No release adds a way to earn. Selling back returns half, so buying and selling always loses coins (check-depot holds this); trading moves coins between people and makes none. The first pet and the garden are free, so a new typist is never shut out of the parts that are alive.
 - **Earned things keep their place.** The owl (every lesson), the panther (100 wpm), the pup (a 100-day streak), the Airship and the Submarine stay earned only, goals coins cannot reach.
@@ -135,7 +135,7 @@ They do, and they stay as they are (plans/coins.md, decision 3).
 The room is drawn as SVG built in the browser from code, as today (no canvas), so it stays sharp, follows the themes through CSS, and each thing can be a named part for a screen reader.
 
 - **First draw** of the room under 100 ms, and of the whole plot from outside under 200 ms, measured in a gate with Chromium's CPU slowed four times.
-- **At most 400 SVG elements** for the room in view and 1,200 for the plot from outside. Rooms not in view are drawn at low detail (their walls and the things' outlines).
+- **At most 400 SVG elements** for the room in view, 1,600 for the whole house at Field headquarters, and 1,200 for the plot from outside. Rooms not in view are drawn at low detail (their walls and the things' outlines).
 - **Turning the camera** under 150 ms: each of the four views is built once, when first asked for, and kept.
 - **Moving a thing** at 60 frames a second: a move changes only that thing's transform and the depth order of its neighbors.
 - **Motion** only by transform and opacity, at most 12 moving parts at once, paused when the page is out of view (as QW2 does), and none with reduced motion.
@@ -282,7 +282,7 @@ Two lanes, each piece coming to the owner as a design page before it is wired in
 
 #### WQ10. The new view, inside
 
-- **Adds:** the isometric room for every kind, from the Tent to Field headquarters; the camera turning in four steps; the front walls up outside and down inside; the door taking you in, as QW1 does; the living sky in the window; Describe the room; the room as one grid (answer 6). Things stand at today's places as starting suggestions. Field's outside is redrawn; the other kinds keep today's outside picture.
+- **Adds:** the isometric house for every kind, from the Tent's one room to Field headquarters' five, each step bringing its room (D1): the main room, then the bunk room, the study, the workshop and the trophy hall, joined by doorways; the camera turning in four steps; the front walls up outside and down inside; the door taking you in, as QW1 does; the living sky in the window; Describe the room; each room as one grid (answer 6), with a list of the rooms to move between them. Things stand at today's places as starting suggestions. Field's outside is redrawn; the other kinds keep today's outside picture.
 - **Files:** a new src/assets/js/quarters/iso/ (projection, depth order, cutaway, camera, hit areas, the grid widget), art/quarters/iso/ and its site copy, quarters-page.js, public-room.js (the public room in the new view), check-calm's measure (a composite grid counted once).
 - **Gates:** `quarters`, `quarters-items` (every thing at every step in four views, uncovered), a new `quarters-perf`, `screen-reader` (the room's grid and description), `calm` (both; the gate change with the owner's word, December 5), `apple`, `public-profile` (on).
 - **Calm:** /you/quarters/ measured afresh after the gate learns the grid; expected at or under today's 15 controls in the first screen.
@@ -358,10 +358,12 @@ One release each, the same files and gates as WQ19; the mandrill waits for its h
 - **Calm:** the public page gains one row (Visit) on the on build.
 - **Migration:** a guestbook table (room owner, visitor, sticker, day), keeping the last 50 a room; additive. **Art:** the stickers as small drawings.
 
-#### WQ28 to WQ30. More rooms
+#### WQ28 to WQ30. The Deck, the Cellar and the larger plot
 
-- **Adds:** rooms that open by step and coins (prices above): the Study and the Bunk room (WQ28), the Workshop and the Trophy hall (WQ29), the Deck and the Cellar with a larger plot outside, its path, fence, gate, lookout and vehicle bay (WQ30). Each room has its own grid for placement and its own place in the description.
-- **Files:** engine/quarters.js (rooms as `q:room-` keys after their step), iso/ (several rooms, the ones not in view drawn at low detail), art.
+The rooms that come with the steps ship with the new view (WQ10), since the inside is not whole without them. What is left are the rooms bought at Field headquarters.
+
+- **Adds:** the Deck (WQ28) and the Cellar (WQ29), bought with coins at Field headquarters (prices above); the larger plot outside, with its path, fence, gate, lookout and vehicle bay (WQ30). Each room has its own grid for placement and its own place in the description.
+- **Files:** engine/quarters.js (the two rooms as `q:room-` keys after Field headquarters), iso/ (the rooms not in view drawn at low detail), art.
 - **Gates:** `quarters`, `quarters-items`, `quarters-place`, `quarters-perf`, `depot`, `trading-post` (on: rooms never sold back or traded), `calm`.
 - **Calm:** one row a room in the list view. **Migration:** none. **Art:** each room's design page.
 
@@ -380,7 +382,7 @@ Live visits (after live races), a featured room each week, a camp's shared headq
 
 Answered so far: the eight above. Still open, each with the choice recommended:
 
-1. **Room prices.** The Study 600, the Bunk room 1,200, the Workshop 1,500, the Trophy hall 2,000, the Deck 2,000 and the Cellar 2,500, so each can be bought within weeks of its step. Recommended as listed.
+1. **The Deck and the Cellar.** Each step now brings its own room. The Deck (2,000) and the Cellar (2,500) remain as rooms bought at Field headquarters, so the largest step still has something to grow into. Recommended as listed; the alternative is to drop them and let the larger plot be the last growth.
 2. **Grades of the new things.** Wallpaper, flooring and seeds mostly Standard, a few Rare; nothing new at Unique but the three keyboards and the parrot already drawn. Recommended, so the new things are within a week's coins for a regular typist.
 3. **The knock.** A knock reaches the Inbox as a notification that starts on, at most one a visitor a day. Recommended: yes, with its own switch.
 4. **Kinds' outsides, order.** By grade, Rare first. The alternative is by how many people live in each kind, which the service could count. Recommended: by grade, since it needs no new count and a count of kinds would be one more thing shown about people.
