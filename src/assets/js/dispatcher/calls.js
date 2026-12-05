@@ -348,10 +348,13 @@ export function scoreCall(call, typed = {}, seconds = 0) {
   const t = Object.fromEntries(FIELDS.map(([id]) => [id, String(typed[id] || "")]));
   const crossGrade = call.cross ? addressGrade(t.cross, call.cross.record) : "exact";
   const streetGrade = addressGrade(t.address, call.address.record);
+  /* The street address sends help. A cross street the caller named and
+     the record misses or gets wrong costs the address half its points,
+     as a slip in the street's name does, but help can still be sent. */
   const crossRight = crossGrade !== "wrong";
   const streetRight = streetGrade !== "wrong";
-  const addressRight = streetRight && crossRight;
-  const addressClose = addressRight && (streetGrade === "close" || crossGrade === "close");
+  const addressRight = streetRight;
+  const addressClose = addressRight && (streetGrade === "close" || crossGrade !== "exact");
   const callbackRight = digitsOf(t.callback) === digitsOf(call.callback.record) && digitsOf(t.callback).length === 10;
   const what = caught(t.what, call.natureWords);
   /* The urgent detail counts wherever the person recorded it. */
@@ -378,12 +381,12 @@ export function scoreCall(call, typed = {}, seconds = 0) {
   const possible = items.reduce((n, i) => n + i.possible, 0);
   const why = [];
   if (!streetRight) why.push("address");
-  if (!crossRight) why.push("cross");
   if (!callbackRight) why.push("callback");
   const secs = Math.max(0, Math.round(Number(seconds) || 0));
   return {
     items, points, possible, percent: possible ? Math.round((points / possible) * 100) : 0,
     dispatchable: addressRight && callbackRight, why, addressClose,
+    streetClose: streetGrade === "close", crossOff: crossGrade !== "exact",
     urgentCaught: !!urgent, natureCaught: !!what, slips: keys.filter((k) => k === "slip").length,
     seconds: secs, target: call.target, inTime: secs <= call.target,
   };

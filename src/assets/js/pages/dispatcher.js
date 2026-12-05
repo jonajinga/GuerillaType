@@ -191,7 +191,9 @@ function finish() {
   $("dispatcher-verdict").textContent = s.dispatchable ? "Ready to send help" : "Help can't be sent";
   const why = { address: "the address", cross: "the cross street", callback: "the callback number" };
   $("dispatcher-why").textContent = s.dispatchable
-    ? (s.addressClose ? "The callback number matches, and the address is close enough to send help: a street's name has one letter wrong." : "The address and the callback number match what the caller said.")
+    ? (s.addressClose
+      ? `The callback number matches, and the address is enough to send help, for half its points: ${[s.streetClose && "a street's name has one letter wrong", s.crossOff && "the cross street is missing or does not match"].filter(Boolean).join(", and ")}.`
+      : "The address and the callback number match what the caller said.")
     : `${list(s.why.map((w) => why[w])).replace(/^./, (c) => c.toUpperCase())} ${s.why.length > 1 ? "do" : "does"} not match what the caller said.`;
   $("dispatcher-score").textContent = `${s.percent}%`;
   $("dispatcher-points").textContent = `${s.points} of ${s.possible} points`;

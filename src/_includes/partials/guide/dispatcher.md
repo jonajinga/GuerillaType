@@ -27,7 +27,7 @@ Type the address as the caller gives it: the house number, a direction if there 
 {% endfor %}
 ### How a 911 call is scored
 
-The clock starts with the call and stops at **Send**. A call is ready to send help only when its address, with any cross street, and its callback number match what the caller said, since the call-processing standard asks for both to be checked with the caller. A street's name of five letters or more may have one letter wrong, and help can still be sent, though the address earns half its points. Any other mistake in the address or the callback number, a wrong house number or digit above all, and help can't be sent, whatever the points.
+The clock starts with the call and stops at **Send**. A call is ready to send help only when its street address and its callback number match what the caller said, since the call-processing standard asks for both to be checked with the caller. A street's name of five letters or more may have one letter wrong, and help can still be sent, though the address earns half its points. A cross street the caller named and the record misses or gets wrong also costs the address half its points, but help can still be sent. Any other mistake in the street address or the callback number, a wrong house number or digit above all, and help can't be sent, whatever the points.
 
 The points follow the sample score sheets of the national quality-assurance standard for emergency communications (2025). Each item is right or wrong and worth what those sheets give it, and the score is the share of the {{ dispatcher.possible }} points:
 

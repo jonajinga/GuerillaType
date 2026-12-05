@@ -20,6 +20,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release 277: A fairer 911 call (2026-12-05)
 
 - The 911 dispatcher marked down small things: "Parkway" for "Pkwy" cost the address, a caller's first name spelled Jaime for Jamie cost the name, and an urgent detail typed under What happened was missed unless Hazards held it too. Now a street type, direction or unit word may be written out or abbreviated; a street's name of five letters or more may have one letter wrong (help can still be sent, half the address's points, shown as close), but the house number and every other word must match; the family name must match and the first name may be a letter off or two letters swapped (a wrong first name with the family name right earns half); and the urgent detail counts in What happened or Hazards, with Hazards allowed to be empty. The results tiles use a smaller figure and normal word wrapping, so "13.86 wpm" and "Missed" are never broken inside a word at 320 px. The guide and notes/dispatcher-standards.md follow.
+- A cross street the caller named and the record misses or gets wrong costs the address half its points and no longer stops help (scoreCall's why lists only the street address and the callback number). The project's note on the standard says a wrong cross street loses the address's points, not that it stops help.
 
 ## Release 275: A cleaner personal best line (2026-12-05)
 
