@@ -11,7 +11,9 @@
    plate's face, in two states: as drawn, before the browser measures
    anything (the estimate must hold on the first paint), and after
    fitPlateText has measured it. A highlight copy and its ink must match.
-   The words as bars must stay inside the face too.
+   Every line is centered on the face (its middle within 1 unit of the
+   face's middle), one line or two. The words as bars stay inside the
+   face and are centered too.
 
    Node only for the drawings; the browser half needs BASE_URL.
    Run: BASE_URL=http://127.0.0.1:8765 npm run nameplate-fit */
@@ -32,12 +34,13 @@ const chk = (ok, name, extra = "") => {
 
 /* each plate's face in the drawing's own units (the plate's shape, from
    its drawing): the words must lie inside it, left, right, top, bottom */
+const CENTER = { brass: 126, ribbon: 126, crate: 126, dogtag: 127, stencil: 126, tape: 127, typewriter: 126 };
 const FACE = {
   brass: [2, 250, 2, 40], ribbon: [20, 232, 2, 36], crate: [2, 250, 2, 40], dogtag: [12, 242, 7, 35],
   stencil: [2, 250, 2, 40], tape: [4, 250, 2, 40], typewriter: [4, 248, 2, 40],
 };
 const plates = readdirSync(join(ROOT, "lib/og/depot-items")).map((f) => /^nameplate-(.+)\.js$/.exec(f)?.[1]).filter(Boolean).sort();
-chk(plates.length >= 7 && plates.every((p) => FACE[p]), `every nameplate has a face to be held to (${plates.join(", ")})`, plates.filter((p) => !FACE[p]).join(", "));
+chk(plates.length >= 7 && plates.every((p) => FACE[p] && CENTER[p]), `every nameplate has a face to be held to (${plates.join(", ")})`, plates.filter((p) => !FACE[p]).join(", "));
 
 /* the longest handle the account service can make (workers/api/src/auth/handle.ts) */
 const handleSrc = (await import("node:fs")).readFileSync(join(ROOT, "workers/api/src/auth/handle.ts"), "utf8");
@@ -62,6 +65,11 @@ for (const p of plates) {
     const rects = [...svg.matchAll(/<rect x="([\d.]+)" y="[\d.-]+" width="([\d.]+)" height="[\d.]+" rx="[\d.]+" style="fill:/g)];
     const over = rects.filter((m) => +m[1] < L || +m[1] + +m[2] > R);
     chk(over.length === 0 && rects.length > 0, `${p}: bars for ${rk} ${hd} stay on the face`, over.map((m) => `${m[1]}+${m[2]}`).join(" "));
+    /* each line of bars (the ink copy, the last of each y) centered */
+    const rows = new Map();
+    for (const m of svg.matchAll(/<rect x="([\d.]+)" y="([\d.-]+)" width="([\d.]+)"/g)) { const a = rows.get(m[2]) || [1e9, -1e9]; rows.set(m[2], [Math.min(a[0], +m[1]), Math.max(a[1], +m[1] + +m[3])]); }
+    const off = [...rows.values()].filter(([l, r]) => Math.abs((l + r) / 2 - CENTER[p]) > 1);
+    chk(off.length === 0, `${p}: bars for ${rk} ${hd} are centered`, JSON.stringify(off));
   }
 }
 
@@ -81,7 +89,7 @@ if (!B) {
     for (const p of plates) {
       for (const [rk, hd] of PAIRS) {
         const svg = nameplateSvg(art[p], { width: 264, rank: rk, handle: hd, seed: "yp" });
-        const res = await page.evaluate(async ({ svg, face }) => {
+        const res = await page.evaluate(async ({ svg, face, mid }) => {
           const host = document.createElement("div");
           host.style.cssText = "position:absolute;left:20px;top:20px;width:264px;font-size:16px";
           host.innerHTML = svg;
@@ -99,7 +107,7 @@ if (!B) {
               return { l: (b.left - r.left) * k - 6, r: (b.right - r.left) * k - 6, t: mid - 0.45 * fs, b: mid + 0.45 * fs, fs };
             });
           });
-          const bad = (ls) => ls.filter((b) => b.l < face[0] - 0.5 || b.r > face[1] + 0.5 || b.t < face[2] - 0.5 || b.b > face[3] + 0.5);
+          const bad = (ls) => ls.filter((b) => Math.abs((b.l + b.r) / 2 - mid) > 1 || b.l < face[0] - 0.5 || b.r > face[1] + 0.5 || b.t < face[2] - 0.5 || b.b > face[3] + 0.5);
           const before = lines();
           const sizes = [...el.querySelectorAll("text")].map((t) => t.getAttribute("font-size"));
           const m = await import("/assets/js/og/item-views.js");
@@ -107,10 +115,10 @@ if (!B) {
           const after = lines();
           const sizesAfter = [...el.querySelectorAll("text")].map((t) => t.getAttribute("font-size"));
           return { before: bad(before), after: bad(after), n: before.length, sizes, sizesAfter, two: !!el.querySelector("[data-line]"), matched: new Set(sizesAfter).size === 1 };
-        }, { svg, face: FACE[p] });
+        }, { svg, face: FACE[p], mid: CENTER[p] });
         const tag = `${p}: ${rk} ${hd}`;
-        chk(res.before.length === 0, `${tag}: inside the face as drawn (${res.two ? "two lines" : "one line"}, size ${res.sizes[0]})`, JSON.stringify(res.before));
-        chk(res.after.length === 0, `${tag}: inside the face after fitting (size ${res.sizesAfter[0]})`, JSON.stringify(res.after));
+        chk(res.before.length === 0, `${tag}: inside the face and centered as drawn (${res.two ? "two lines" : "one line"}, size ${res.sizes[0]})`, JSON.stringify(res.before));
+        chk(res.after.length === 0, `${tag}: inside the face and centered after fitting (size ${res.sizesAfter[0]})`, JSON.stringify(res.after));
         chk(res.matched, `${tag}: the plate's copies match`, res.sizesAfter.join(" "));
         await page.evaluate(() => document.body.lastChild.remove());
       }
