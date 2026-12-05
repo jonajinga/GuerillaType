@@ -3,9 +3,9 @@
    node art/avatars/body-board.mjs writes body-board.html beside it. */
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { svg as svg0, POSES, sockets, VIEW, fit } from "./body.mjs";
+import { svg as svg0, POSES, sockets, VIEW, fit, viewOf } from "./body.mjs";
 /* every figure on this board in the tall view, so a raised hand clears the card */
-const svg = (n, o = {}) => svg0(n, { view: VIEW, ...o });
+const svg = (n, o = {}) => svg0(n, { view: viewOf(n), ...o });
 
 export const PAGES = { light: "#f4f1ea", dark: "#1d1c1a" };
 const THEME = { light: { ink: "#1d1c1a", paper: "#fffdf8" }, dark: { ink: "#f4f1ea", paper: "#1d1c1a" } };
@@ -15,7 +15,7 @@ export const CHOSEN = [
   { name: "Olive", ink: "#5F7A2E", paper: "#fffdf8", band: "#C8372D" },
   { name: "Plum", ink: "#8A4FA0", paper: "#fffdf8", band: "#E0B33A" },
 ];
-const NAMES = { idle: "Idle", walk1: "Walk, step one", walk2: "Walk, step two", type: "Sit and type", read: "Read", stretch: "Stretch", sleep: "Sleep", wave: "Wave", cheer: "Cheer" };
+const NAMES = { idle: "Idle", walk1: "Walk, step one", walk2: "Walk, step two", type: "Sit and type", read: "Read", stretch: "Stretch", sleep: "Sleep", wave: "Wave", cheer: "Cheer", lie: "Lie, asleep", sitFloor: "Sit on the floor", pet: "Pet", throw: "Throw, wind-up", throw2: "Throw, follow-through", dance1: "Dance 1", dance2: "Dance 2", sitChair: "Sit in a chair" };
 
 const cell = (inner, label, bg) => `<figure style="margin:0;background:${bg};border-radius:14px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px">${inner}<figcaption style="font:600 14px Inter,system-ui;color:${bg === PAGES.dark ? "#f4f1ea" : "#1d1c1a"}">${label}</figcaption></figure>`;
 const sec = (t, p, body) => `<section style="margin:0 0 44px"><h2 style="font:700 26px Inter,system-ui;margin:0 0 6px">${t}</h2><p style="font:400 16px/1.5 Inter,system-ui;color:#4a4842;margin:0 0 16px;max-width:900px">${p}</p>${body}</section>`;
@@ -28,6 +28,10 @@ h += sec("Every pose, light page", "Idle and the two walking steps are on all fo
   row(Object.keys(POSES).map((n) => cell(svg(n, { size: 260, ...THEME.light }), NAMES[n], PAGES.light)), 5));
 h += sec("Every pose, dark page", "Ink and paper trade places, as the mark does in the dark theme. The bandana keeps its red.",
   row(Object.keys(POSES).map((n) => cell(svg(n, { size: 260, ...THEME.dark }), NAMES[n], PAGES.dark)), 5));
+const NEW = ["lie", "sitFloor", "pet", "throw", "throw2", "dance1", "dance2", "sitChair"];
+h += sec("Lying, sitting low, petting, throwing and dancing", "Eight more poses, drawn with the same parts. Lie sleeps on its back on a pillow (pose.pillow is the pillow's height; a room's own bed sets o.pillow false), one arm tucked under the head, the G showing on the flank; it is long and low and brings its own view. Sit on the floor and sit in a chair (a seat 85 units high) rest the hands on the knees and in the lap. Pet crouches with the near hand 60 units off the floor, where a dog's head would be. Throw winds up with the near fist round a ball and the far arm forward; the follow-through opens the hand and lets it go. The two dance frames sway with the arms at different heights. Held things are set down behind in all of them, and a cape is shed when lying.",
+  row(NEW.flatMap((n) => [cell(svg(n, { size: n === "lie" ? 300 : 260, ...THEME.light }), NAMES[n], PAGES.light)]), 4)
+  + row(NEW.flatMap((n) => [cell(svg(n, { size: n === "lie" ? 300 : 260, ...THEME.dark }), NAMES[n] + ", dark page", PAGES.dark)]), 4));
 h += sec("Without the seat", "The seat is an option of the pose: a room scene turns it off (seat: false) and sets the figure on its own chair or bench at the same height.",
   row(["type", "read", "sleep"].map((n) => cell(svg(n, { size: 220, seat: false, ...THEME.light }), `${NAMES[n]}, no seat`, PAGES.light)), 4));
 h += sec("Facing left", "The same drawing turned, for walking the other way across a room.",

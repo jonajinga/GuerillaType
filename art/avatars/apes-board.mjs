@@ -18,7 +18,8 @@ export const APES = [
   { kind: "mandrill", name: "Mandrill", note: "In ink and paper." },
   { kind: "mandrill-color", name: "Mandrill, in its colors", note: "Its own red nose and ridge, blue cheeks and gold beard, fixed accents offered as a choice." },
 ];
-const NAMES = { idle: "Idle", walk1: "Walk 1", walk2: "Walk 2", type: "Type", read: "Read", stretch: "Stretch", sleep: "Sleep (eyes shut)", wave: "Wave", cheer: "Cheer" };
+const NAMES = { idle: "Idle", walk1: "Walk 1", walk2: "Walk 2", type: "Type", read: "Read", stretch: "Stretch", sleep: "Sleep (eyes shut)", wave: "Wave", cheer: "Cheer", lie: "Lie, asleep", sitFloor: "Sit on the floor", pet: "Pet", throw: "Throw, wind-up", throw2: "Throw, follow-through", dance1: "Dance 1", dance2: "Dance 2", sitChair: "Sit in a chair" };
+const viewFor = (n) => (POSES[n].view ? { view: POSES[n].view } : {});
 
 const cell = (inner, label, bg) => `<figure style="margin:0;background:${bg};border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px">${inner}<figcaption style="font:600 13px Inter,system-ui;color:${bg === PAGES.dark ? "#f4f1ea" : "#1d1c1a"}">${label}</figcaption></figure>`;
 const row = (cells, cols) => `<div style="display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:12px;margin-bottom:12px">${cells.join("")}</div>`;
@@ -32,10 +33,10 @@ export function board() {
     const o = { warm: false };
     h += `<h1 style="font:700 30px Inter,system-ui;margin:36px 0 4px;border-top:3px solid #1d1c1a;padding-top:16px">${a.name}</h1><p style="margin:0 0 18px;font:400 15px Inter">${a.note}</p>`;
     for (const th of ["light", "dark"]) {
-      h += sec(`Every pose, ${th} page${warm ? ", ink hair" : ""}`, "", row(Object.keys(POSES).map((n) => cell(apeSvg(a.kind, n, { size: 230, ...THEME[th] }), NAMES[n], PAGES[th])), 5));
+      h += sec(`Every pose, ${th} page${warm ? ", ink hair" : ""}`, "", row(Object.keys(POSES).map((n) => cell(apeSvg(a.kind, n, { size: 230, ...viewFor(n), ...THEME[th] }), NAMES[n], PAGES[th])), 5));
     }
     if (warm) for (const th of ["light", "dark"]) {
-      h += sec(`Every pose, ${th} page, warm hair`, "The hair and the whole body take the fixed warm tint; the bare face stays ink.", row(Object.keys(POSES).map((n) => cell(apeSvg(a.kind, n, { size: 230, warm: true, ...THEME[th] }), NAMES[n], PAGES[th])), 5));
+      h += sec(`Every pose, ${th} page, warm hair`, "The hair and the whole body take the fixed warm tint; the bare face stays ink.", row(Object.keys(POSES).map((n) => cell(apeSvg(a.kind, n, { size: 230, warm: true, ...viewFor(n), ...THEME[th] }), NAMES[n], PAGES[th])), 5));
     }
     h += sec("From behind, and facing left", "No face: the hair, the ear and the bandana knot remain.",
       row([["idle", false, false], ["walk1", false, true], ["type", false, false], ["wave", true, false], ["idle", true, true], ["walk2", true, false]].map(([n, back, mirror]) => cell(apeSvg(a.kind, n, { size: 210, back, mirror, ...THEME.light }), `${NAMES[n]}${back ? ", from behind" : ""}${mirror ? ", facing left" : ""}`, PAGES.light)), 6));

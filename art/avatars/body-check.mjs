@@ -3,7 +3,7 @@
    the chosen colors on the board keep 3:1 at the outer edge on both
    pages (art/STANDARD.md, sections 1 and 6). */
 import { chromium } from "playwright";
-import { svg, POSES, layout, HANDS, VIEW } from "./body.mjs";
+import { svg, POSES, layout, HANDS, VIEW, viewOf } from "./body.mjs";
 import { apeSvg, HEADS } from "./apes.mjs";
 import { CHOSEN, PAGES } from "./body-board.mjs";
 
@@ -51,10 +51,30 @@ for (const c of CHOSEN) for (const [page, bg] of Object.entries(PAGES)) {
   if (r < 3) fail(`${c.name} ink on ${page}: ${r.toFixed(2)}`);
   console.log(`${c.name.padEnd(8)} ink on ${page}: ${r.toFixed(2)}`);
 }
+/* Every pose that stands or sits has its feet flat on the ground: the
+   ankle at y 436 puts the sole on y 450. A pose on all fours and the one
+   lying down (whose legs rest on the slab's own height) are left out. */
+for (const [name, p] of Object.entries(POSES)) {
+  if (!p.up || p.pitch === 90) continue;
+  for (const [i, f] of p.feet.entries()) if (f[1] !== 436) fail(`${name}: foot ${i} at y ${f[1]}, not on the ground (436)`);
+}
+// every hand a pose names is a hand the rig draws
+for (const [name, p] of Object.entries(POSES)) for (const h of p.hands) if (!HANDS[h.kind]) fail(`${name}: no hand kind ${h.kind}`);
+/* The poses that bring a thing with them: the pet reaches a dog's head
+   about 60 units above the floor, the throw holds a ball in the near
+   hand and lets it go in the follow-through, and the armchair seat
+   stands 85 units high. */
+const near = (name) => POSES[name].hands[0];
+// (the palm lies about 30 units on from the wrist, the way the fingers point)
+const palmY = near("pet").at[1] + 30 * Math.cos((near("pet").endAngle * Math.PI) / 180);
+if (Math.abs(450 - palmY - 60) > 14) fail(`pet: the palm is ${(450 - palmY).toFixed(0)} units above the floor, want about 60`);
+if (near("throw").kind !== "ball") fail("throw: the near hand does not hold the ball");
+if (near("throw2").kind === "ball") fail("throw2: the ball is still in the hand");
+if (450 - POSES.sitChair.hip[1] !== 85) fail(`sitChair: the seat is ${450 - POSES.sitChair.hip[1]} units high, want 85`);
 // Every open hand shows five digits: four fingers and a thumb. The
 // knuckle hand shows its four curled fingers (one pad, three notches) and
 // hides the thumb on its inner side, so it must show exactly four.
-const SHOWS = { knuckle: 4 };
+const SHOWS = { knuckle: 4, ball: 4 };
 for (const [kind, h] of Object.entries(HANDS)) {
   const digits = kind === "knuckle" ? h.slits.length + 1 + (h.parts.length - 2) : h.parts.length - 1;
   const want = SHOWS[kind] ?? 5;
@@ -72,11 +92,20 @@ for (const [kind, h] of Object.entries(HANDS)) {
 const SCALE = 2, MIN = 12 * SCALE * SCALE;
 const browser = await chromium.launch({ executablePath: process.env.GT_CHROMIUM_PATH || "/opt/pw-browsers/chromium" });
 const page = await browser.newPage({ viewport: { width: VIEW[2] * SCALE, height: VIEW[3] * SCALE } });
+const sizeOf = (v) => ({ width: Math.ceil(v[2] * SCALE), height: Math.ceil(v[3] * SCALE) });
 let islands = 0;
 for (const kind of ["gorilla", ...Object.keys(HEADS)]) for (const name of Object.keys(POSES)) {
-  const o = { size: VIEW[2] * SCALE, view: VIEW, ink: "#000000", paper: "#ffffff" };
+  const view = viewOf(name);
+  await page.setViewportSize(sizeOf(view));
+  const o = { size: view[2] * SCALE, view, ink: "#000000", paper: "#ffffff" };
   const s = kind === "gorilla" ? svg(name, o) : apeSvg(kind, name, o);
   await page.setContent(`<body style="margin:0;background:transparent">${s}</body>`);
+  // the lying pose is long and low; it must stay inside its own view
+  if (kind === "gorilla") {
+    const bb = await page.evaluate(() => { const b = document.querySelector("svg > g").getBBox(); return [b.x, b.y, b.width, b.height]; });
+    if (name === "lie" && bb[2] < 1.8 * bb[3]) fail(`lie: the box is ${bb[2].toFixed(0)} by ${bb[3].toFixed(0)}, want long and low`);
+    if (bb[0] < view[0] - 1 || bb[1] < view[1] - 1 || bb[0] + bb[2] > view[0] + view[2] + 1 || bb[1] + bb[3] > view[1] + view[3] + 1) fail(`${name}: the figure leaves its view (${bb.map(Math.round)})`);
+  }
   const png = await page.locator("svg").screenshot({ omitBackground: true });
   const found = await page.evaluate(async ({ b64, MIN, SCALE, colors }) => {
     const im = new Image();

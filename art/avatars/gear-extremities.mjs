@@ -54,9 +54,9 @@ const CUFF = [-40, -28, 80, 18, 8];
    KNUCKLES the finger bases, BACK a shift for marks on the back of the
    hand, TIPS the fingertips (a rect to keep the glove from covering them
    when fingerless, [x, y, w, h], and the hem line between). */
-const KNUCKLES = { knuckle: [[-24, 8], [-8, 8], [8, 8], [24, 8]], open: [[-27, 23], [-9, 25], [9, 25], [27, 23]], type: [[-14, 32], [-14, 43], [-14, 54], [-14, 65]], hold: [[24, 6], [24, 19], [22, 32]] };
-const BACK = { knuckle: [0, 0], open: [0, 0], type: [-6, 22], hold: [0, 0] };
-const KEEP = { knuckle: [-80, -60, 160, 86, "M-24,26H32"], open: [-80, -60, 160, 112, "M-24,52H26"], type: [-24, -60, 90, 160, "M-24,22V64"], hold: [-80, -60, 110, 120, "M30,0V40"] };
+const KNUCKLES = { knuckle: [[-24, 8], [-8, 8], [8, 8], [24, 8]], open: [[-27, 23], [-9, 25], [9, 25], [27, 23]], type: [[-14, 32], [-14, 43], [-14, 54], [-14, 65]], hold: [[24, 6], [24, 19], [22, 32]], ball: [[24, 6], [24, 19], [22, 32]] };
+const BACK = { knuckle: [0, 0], open: [0, 0], type: [-6, 22], hold: [0, 0], ball: [0, 0] };
+const KEEP = { knuckle: [-80, -60, 160, 86, "M-24,26H32"], open: [-80, -60, 160, 112, "M-24,52H26"], type: [-24, -60, 90, 160, "M-24,22V64"], hold: [-80, -60, 110, 120, "M30,0V40"], ball: [-80, -60, 110, 120, "M30,0V40"] };
 const onBack = (c, s) => (s ? `<g transform="translate(${BACK[c.hand].join(" ")})">${s}</g>` : "");
 /* a mitten fattens the digits until they fuse into one pouch */
 const MITT = 18;
@@ -92,7 +92,7 @@ function glove({ fill, cuff = fill, fingerless = false, mitten = false, clip, ov
 const ribs = (c, xs = [-26, -13, 0, 13, 26]) => Ls(3, [c, xs.map((x) => `M${x},-26V-12`).join("")]);
 
 /* the fingertips, where a rubber dip goes */
-const TIPS = { knuckle: "M-60,26h130v34h-130z", open: "M-70,52h140v60h-140z", type: "M-70,-10h46v110h-46z", hold: "M30,-30h50v90h-50z" };
+const TIPS = { knuckle: "M-60,26h130v34h-130z", open: "M-70,52h140v60h-140z", type: "M-70,-10h46v110h-46z", hold: "M30,-30h50v90h-50z", ball: "M30,-30h50v90h-50z" };
 const GLOVES = [
   {
     id: "work-gloves", name: "Work gloves", grade: "Standard",
