@@ -205,6 +205,8 @@ Phases 0 to 4, 6 and the building part of 7 went to main together on 14 November
 
 **And for Dialogue (December 5, 2026).** Release 267 puts Dialogue in the Library's page and menu: the owner raised those two pages' ceilings by the words it adds, in both builds, and the dialogue page took its first ceilings.
 
+**And for Missions (December 5, 2026).** Release 270 adds the seasons to Missions: the owner raised that page's word ceilings by the 31 words they add, in both builds. Batch 11's new quote credit on the license page was written shorter instead, so that page needed no raise.
+
 **Choices made without asking**, while the owner slept:
 - Small buttons keep their look, with the area that answers a press widened to 44 px.
 - Test rules has a default level, Standard, so Reset returns to it.
