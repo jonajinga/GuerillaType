@@ -86,7 +86,7 @@ export function livePage() {
     views[v] = { vb: built[v].p.vb, body: built[v].p.body, plan: planView(built[v].h, S), frames, cellar: { vb: cvb, body: built[v].cp.body, plan: planCellar(built[v].c, S), fit: [cvb[0] + cvb[2] / 2 - fw / 2, cvb[1] + cvb[3] / 2 - fh / 2, fw, fh].map((n) => Math.round(n * 10) / 10) } };
   }
   const { __router, ...yp } = YP;
-  const cfg = { yardBody: yard.body, S, OS: OUTS, roomIds: ROOM_IDS, rooms: ROOMS, deck: { x0: DECK.x0, x1: DECK.x1, y1: DECK.y1, stepY0: DECK.steps.y0, sx0: DECK.steps.x0, sx1: DECK.steps.x1, run: DECK.steps.tread, treads: TREAD_TOPS, drop: DECK.drop }, cellar: { zf: -CZ, cz: CZ, stair: STAIR, top: TOP, room: CEL, beamZ: -0.31 }, doors: DOORS, body: BODY, lie: SLEEP === "lie", poses: basePoses(S), dogs: dogSet(S), on: ON, views,
+  const cfg = { yardBody: yard.body, doorFrames: yard.doorFrames, S, OS: OUTS, roomIds: ROOM_IDS, rooms: ROOMS, deck: { x0: DECK.x0, x1: DECK.x1, y1: DECK.y1, stepY0: DECK.steps.y0, sx0: DECK.steps.x0, sx1: DECK.steps.x1, run: DECK.steps.tread, treads: TREAD_TOPS, drop: DECK.drop }, cellar: { zf: -CZ, cz: CZ, stair: STAIR, top: TOP, room: CEL, beamZ: -0.31 }, doors: DOORS, body: BODY, lie: SLEEP === "lie", poses: basePoses(S), dogs: dogSet(S), on: ON, views,
     yard: { vb: yard.vb, plan: yp, feeder: yard.feeder, pole: yard.pole, garden: yard.garden, flagTop: yard.flagTop, flagDrop: Math.round(54 * OUTS / 30) }, useMap: USE_MAP, yardUseMap: YARD_USE_MAP, roomSay: ROOM_SAY, roomName: { ...Object.fromEntries(ROOM_IDS.map((r) => [r, ROOM_INFO[r].name])), cellar: "Cellar" } };
   const all = Object.values(views).map((x) => x.body).join("") + yard.body;
   const css = [];

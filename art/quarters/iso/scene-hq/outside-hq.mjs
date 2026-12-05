@@ -9,8 +9,9 @@ import { buildRoom } from "./room-hq.mjs";
 import * as N from "../nature.mjs";
 import { HERO } from "../hero.mjs";
 import { renderer, sorted, leaves, bbOf, RIM_DEFS } from "../scene/lib.mjs";
-import { drawThing as hqDraw, ROOMS, DOORS } from "./hq-lib.mjs";
+import { drawThing as hqDraw, ROOMS, DOORS, nearestRoom } from "./hq-lib.mjs";
 import { doorLeaf } from "./doors.mjs";
+import { mergeShadows } from "./paint-hq.mjs";
 import { MARK_STYLE } from "../scene/inside.mjs";
 
 const VIEW = 0, W = 5, D = 4;
@@ -72,7 +73,13 @@ export function buildOutside({ S = 40, season = "summer", pre = "o" } = {}) {
 
   /* the house */
   const room = buildRoom("hq", { view: VIEW, mode: "outside" });
-  const houseItems = [...room.solids];
+  /* seen from outside, only what the camera can see is drawn: a wall piece or frame with a face toward the south or east that looks out of the house (the ceilings and roofs are kept; the rooms' inner walls, the north and west faces and the frames on them are hidden under them) */
+  const inRoom = (x, y) => Object.keys(ROOMS).some((id) => id !== "deck" && x > ROOMS[id].x0 && x < ROOMS[id].x1 && y > ROOMS[id].y0 && y < ROOMS[id].y1);
+  const seenOut = (q) => {
+    const b = q.bb, xs = [b[0] + 0.05, (b[0] + b[3]) / 2, b[3] - 0.05], ys = [b[1] + 0.05, (b[1] + b[4]) / 2, b[4] - 0.05];
+    return b[2] >= 2.9 || (xs.some((x) => inRoom(x, b[1] - 0.1)) && xs.some((x) => !inRoom(x, b[4] + 0.2))) || (ys.some((y) => inRoom(b[0] - 0.1, y)) && ys.some((y) => !inRoom(b[3] + 0.2, y)));
+  };
+  const keptSolids = room.solids.filter(seenOut), houseItems = [...keptSolids];
   if (winter) for (const s of leaves(houseItems)) for (const p of s.polys || []) if (p.mat === "clay" && p.n[2] > 0.2) { p.mat = "snow"; p.lines = null; }
   // the chimney: a brick stack against the south wall, through the eave, with a cap
   const ch = [box(CHIM.x - 0.3, CHIM.y, 0, 0.6, 0.46, 4.55, "brick", { courses: [0.6, 1.2, 1.8, 2.4, 3.0, 3.6, 4.2] }), box(CHIM.x - 0.36, CHIM.y - 0.06, 4.55, 0.72, 0.58, 0.12, "stone"), box(CHIM.x - 0.12, CHIM.y + 0.46, 2.0, 0.24, 0.1, 0.24, "iron")];
@@ -80,8 +87,19 @@ export function buildOutside({ S = 40, season = "summer", pre = "o" } = {}) {
   houseItems.push(...ch, porchLight(DOOR.y0 - 0.24), porchLight(DOOR.y1 + 0.24));
   // lit windows at dusk and night: a warm room seen through the glass (a gradient, the sash, a curtain edge)
   const wins = [{ face: "x", c: 5.255, a0: 2.3, a1: 3.5, room: "main" }, { face: "x", c: 5.255, a0: 5.1, a1: 6.3, room: "hall" }, { face: "y", c: 4.255, a0: -2.35, a1: -1.15, room: "bunk" }, { face: "y", c: 7.505, a0: 1.9, a1: 3.1, room: "hall" }, { face: "y", c: 7.505, a0: -6.1, a1: -4.9, room: "workshop" }, { face: "x", c: -3.245, a0: 5, a1: 6.2, room: "workshop" }];
-  const house = { id: "house", items: houseItems, bb: bbOf(houseItems) };
+  const house = { id: "house", items: houseItems, bb: bbOf(houseItems), hidden: true };
   add(house, { shadow: "house" });
+  /* the house is drawn in parts that can fade alone (a figure standing behind it shows through only what covers it): the wall pieces by room, by the line they stand on
+     and by the side of the room, the chimney, and the porch lights. Each part keeps the boxes of its own pieces for the page's fade (data-fb). */
+  const parts = new Map();
+  const partOf = (q, i) => {
+    if (i >= keptSolids.length) return i < houseItems.length - 2 ? "chimney" : "porch";
+    const cx = (q.bb[0] + q.bb[3]) / 2, cy = (q.bb[1] + q.bb[4]) / 2, rm = nearestRoom(cx, cy), r = ROOMS[rm], ax = q.bb[3] - q.bb[0] > q.bb[4] - q.bb[1] ? "x" : "y";
+    return `${rm}-${ax}${(ax === "x" ? cy : cx) > (ax === "x" ? (r.y0 + r.y1) / 2 : (r.x0 + r.x1) / 2) ? 1 : 0}`;
+  };
+  houseItems.forEach((q, i) => { const k = partOf(q, i); if (!parts.has(k)) parts.set(k, []); parts.get(k).push(q); });
+  const houseParts = [];
+  for (const [k, items] of parts) { const nd = { id: "house-" + k, items, bb: bbOf(items), solid: null, housePart: true, rm: k.split("-")[0], fb: items.map((q) => q.bb) }; houseParts.push(nd); add(nd, { shadow: null }); }
 
   /* the ground: grass (or snow) over a band of soil, cut square */
   const g = GROUND, gm = winter ? "snow" : "grass";
@@ -189,9 +207,9 @@ export function buildOutside({ S = 40, season = "summer", pre = "o" } = {}) {
   ob("deck", [DECK.x0 - 0.1, DECK.y0, 0, DECK.x1 + 0.1, DECK.y1 + 0.02, 1]);
   { const r = ROOMS.main; ob("room-main-a", [r.x0, r.y0, 0, r.x1, DOOR_IN.y0, 3]); ob("room-main-b", [r.x0, DOOR_IN.y1, 0, r.x1, r.y1, 3]); ob("room-main-c", [r.x0, DOOR_IN.y0, 0, 4.6, DOOR_IN.y1, 3]); }
   ob("chimney", [CHIM.x - 0.3, CHIM.y, 0, CHIM.x + 0.3, CHIM.y + 0.46, 4.5]);
-  for (const q of nodes) { const n = q.node; if (n.id === "house" || n.id === "doorstep" || n.id === "porchSwitch" || n.id === "deck-platform" || n.solid === null) continue; ob(n.id, n.solid || n.bb); }
+  for (const q of nodes) { const n = q.node; if (n.id === "house" || n.housePart || n.id === "doorstep" || n.id === "porchSwitch" || n.id === "deck-platform" || n.solid === null) continue; ob(n.id, n.solid || n.bb); }
 
-  return { R, nodes, flats, ground, house, wins, season, S, pre, flag: [fx, fy], chimTop: R.pj(CHIM.x, CHIM.y + 0.23, 4.67), porch: [R.pj(DOOR.x, DOOR.y0 - 0.24, 1.9), R.pj(DOOR.x, DOOR.y1 + 0.24, 1.9)], nav, feeder: FD, porchSwitch: SW, garden: { bb: [6.5, 3.9, 0, 8.5, 4.9, 0.7] }, pole: FP };
+  return { R, nodes, flats, ground, house, houseParts, wins, season, S, pre, flag: [fx, fy], chimTop: R.pj(CHIM.x, CHIM.y + 0.23, 4.67), porch: [R.pj(DOOR.x, DOOR.y0 - 0.24, 1.9), R.pj(DOOR.x, DOOR.y1 + 0.24, 1.9)], nav, feeder: FD, porchSwitch: SW, garden: { bb: [6.5, 3.9, 0, 8.5, 4.9, 0.7] }, pole: FP };
 }
 let GROW = null;
 function raw(r, tree = false) {
@@ -204,7 +222,7 @@ function raw(r, tree = false) {
 
 /* ---- paint -------------------------------------------------------------------------------------------- */
 export function paintOutside(o) {
-  const { R, nodes, flats, ground, wins, season, S, pre, flag, chimTop, porch } = o, n = R.num;
+  const { R, nodes, flats, ground, houseParts, wins, season, S, pre, flag, chimTop, porch } = o, n = R.num;
   const defs = [R.filters()];
   const stop = (of, c, a) => `<stop offset="${of}" style="stop-color:var(--${c});stop-opacity:${a}"/>`;
   defs.push(`<radialGradient id="${pre}gw">${stop(0, "sx-warm", 0.7)}${stop(0.45, "sx-warm", 0.3)}${stop(1, "sx-warm", 0)}</radialGradient>`);
@@ -231,8 +249,9 @@ export function paintOutside(o) {
   for (const y of [0.46, 1.94]) wallPools += `<ellipse class="on-porch pool" transform="matrix(${mL.join(" ")})" cx="${y}" cy="1.7" rx="0.9" ry="0.95" fill="url(#${pre}gw)"/>`;
   pools += `<ellipse class="on-porch pool" transform="matrix(${mF.join(" ")})" cx="6.1" cy="1.2" rx="1.5" ry="1.3" fill="url(#${pre}gw)"/>`;
   // lit windows (dusk and night)
-  let lit = "";
+  const litBy = {}, partOfWin = (w) => { const hit = houseParts.find((q) => q.fb && q.fb.some((b) => (w.face === "x" ? b[0] - 0.02 <= w.c && w.c <= b[3] + 0.02 && b[4] > w.a0 && b[1] < w.a1 : b[1] - 0.02 <= w.c && w.c <= b[4] + 0.02 && b[3] > w.a0 && b[0] < w.a1))); return hit ? hit.id : "house-main-y1"; };
   for (const w of wins) {
+    let lit = "";
     const z0 = 1.04, z1 = 2.16, i = 0.05, a0 = w.a0 + i, a1 = w.a1 - i;
     const pt = (a, z) => (w.face === "x" ? R.pj(w.c, a, z) : R.pj(a, w.c, z));
     const q = [pt(a0, z1), pt(a1, z1), pt(a1, z0), pt(a0, z0)], d = R.path(q, true, false);
@@ -243,9 +262,10 @@ export function paintOutside(o) {
     lit += `<g class="only-day"><path d="${d}" fill="url(#${pre}glass)"/><path d="${sk}" fill="var(--sx-sheen)" clip-path="url(#${pre}wc${wins.indexOf(w)})"/><path d="${bars}" fill="none" stroke="var(--vb-woodDark-lo)" stroke-width="${n(0.05 * S)}"/></g>`;
     defs.push(`<clipPath id="${pre}wc${wins.indexOf(w)}"><path d="${d}"/></clipPath>`);
     lit += `<g class="not-day off-${w.room}"><path d="${d}" fill="var(--vb-hole)"/><path d="${bars}" fill="none" stroke="var(--vb-woodDark-lo)" stroke-width="${n(0.05 * S)}"/></g><g class="not-day on-${w.room}"><path d="${d}" fill="url(#${pre}win)"/><path d="${cur}" fill="var(--sx-fire3)" fill-opacity=".8"/><path d="${bars}" fill="none" stroke="var(--vb-woodDark-lo)" stroke-width="${n(0.05 * S)}"/><path d="${d}" fill="none" stroke="var(--vb-woodDark-lo)" stroke-width="${n(0.03 * S)}"/></g>`;
+    litBy[partOfWin(w)] = (litBy[partOfWin(w)] || "") + lit;
   }
   // a window's glow onto the ground in front of it
-  lit += `<ellipse class="only-night pool on-main" transform="matrix(${mF.join(" ")})" cx="6.0" cy="2.9" rx="0.9" ry="0.7" fill="url(#${pre}gw)"/><ellipse class="only-night pool on-hall" transform="matrix(${mF.join(" ")})" cx="6.0" cy="5.7" rx="0.9" ry="0.7" fill="url(#${pre}gw)"/>`;
+  litBy["house-main-y1"] = (litBy["house-main-y1"] || "") + `<ellipse class="only-night pool on-main" transform="matrix(${mF.join(" ")})" cx="6.0" cy="2.9" rx="0.9" ry="0.7" fill="url(#${pre}gw)"/><ellipse class="only-night pool on-hall" transform="matrix(${mF.join(" ")})" cx="6.0" cy="5.7" rx="0.9" ry="0.7" fill="url(#${pre}gw)"/>`;
 
   /* autumn's fallen leaves, on the ground under the trees */
   let fallen = "";
@@ -265,22 +285,22 @@ export function paintOutside(o) {
   }
 
   /* things in the painter's order. Each thing carries the box the live page sorts its walkers by (data-bb). */
-  const order = sorted(nodes.map((q) => q.node), R.view, R.W, R.D);
+  const order = sorted(nodes.map((q) => q.node).filter((q) => !q.hidden), R.view, R.W, R.D);
   let things = "", low = "";
   const bbA = (b) => b.map((v) => Math.round(v * 100) / 100).join(" ");
   /* the house stands in pieces, a box for each room, so a walker in the courtyard or at the doorway is sorted by the part it stands beside; the doorway's own part (east of x 4.85) is left out */
-  const housePieces = Object.keys(ROOMS).filter((id) => id !== "deck").map((id) => { const r = ROOMS[id]; return bbA([r.x0 - (id === "hall" ? 0.7 : 0.25), r.y0 - 0.25, 0, Math.min(r.x1 + 0.25, 4.85), r.y1 + 0.25, 4.7]); }).join(";");
-  const leaves3 = doorFrames(R, defs, pre);
+  const roomBoxOf = {}; for (const id of Object.keys(ROOMS).filter((id) => id !== "deck")) { const r = ROOMS[id]; roomBoxOf[id] = bbA([r.x0 - (id === "hall" ? 0.7 : 0.25), r.y0 - 0.25, 0, Math.min(r.x1 + 0.25, 4.85), r.y1 + 0.25, 4.7]); }
+  const door3 = doorFrames(R, defs, pre), leaves3 = door3.holder;
   for (const node of order) {
     const q = nodes.find((x) => x.node === node);
     const kit = !node.raw && !node.sprite;
-    const d = kit ? hqDraw(R, node, { edge: node.id === "house" ? "var(--vb-line)" : undefined }) : R.drawThing(node, { under: false });
+    const isHouse = node.housePart, d = kit ? hqDraw(R, node, { edge: isHouse ? "var(--vb-line)" : undefined }) : R.drawThing(node, { under: false });
     let extra = "";
-    if (node.id === "house") extra = lit + wallPools + leaves3 + (season === "rain" ? wet(R, node, pre, defs) : "");
+    if (isHouse) extra = (litBy[node.id] || "") + (node.id === "house-main-y1" ? wallPools + leaves3 : "") + (season === "rain" ? wet(R, node, pre, defs) : "");
     if (node.id === "fruitTree" + Math.round(R.pj(FT[0], FT[1], 0)[0])) extra = petals;
     if (node.id === "garden-full") extra = wetBed(R, o.garden.bb);
-    const bb = node.id === "house" ? housePieces : node.sortbb === null ? "" : bbA(node.sortbb || node.bb);
-    const g = `<g data-id="${node.id}"${bb ? ` data-bb="${bb}"` : ""}>${d.svg}${extra}</g>`;
+    const bb = isHouse ? roomBoxOf[node.rm] || bbA(node.bb) : node.sortbb === null ? "" : bbA(node.sortbb || node.bb);
+    const g = `<g data-id="${node.id}"${bb ? ` data-bb="${bb}"` : ""}${isHouse ? ` data-fb="${node.fb.map(bbA).join(";")}"` : ""}>${d.svg}${extra}</g>`;
     if (node.id === "doorstep") low += g; else things += g;
   }
   /* weather over everything: rain streaks and a wet sheen; snow flakes in winter */
@@ -302,10 +322,10 @@ export function paintOutside(o) {
   }
   const smoke = N.smoke(chimTop[0], chimTop[1] - 2, 1.3, VIEW, { S, seed: 3, puffs: 5, noShadow: true });
   const flagSvg = flagAt(flag[0], flag[1], S);
-  const body = `<defs>${defs.join("")}</defs><g class="l-ground">${gd.svg}</g><g class="l-flat">${fallen}${flats.join("")}</g><g class="l-pools">${pools}</g><g class="l-shadows">${shadows}</g>`
+  const body = `<defs>${defs.join("")}</defs><g class="l-ground">${gd.svg}</g><g class="l-flat">${fallen}${flats.join("")}</g><g class="l-pools">${pools}</g><g class="l-shadows">${mergeShadows([shadows])}</g>`
     + `<g class="l-low">${low}</g><g class="l-things">${things}</g><g class="smoke" data-at="${n(chimTop[0])} ${n(chimTop[1])}">${smoke.body}</g><g class="flag" data-at="${n(flag[0])} ${n(flag[1])}"><g id="flagG">${flagSvg}</g></g><g class="l-weather">${weather}</g>`;
   defs.push(RIM_DEFS.replace('id="mrim"', 'id="yrim"'));
-  return { body: body.replace(/<defs>[^]*?<\/defs>/, `<defs>${defs.join("")}</defs>`), vb, nav: o.nav, feeder: o.feeder, porchSwitch: o.porchSwitch, pole: o.pole, garden: o.garden, flagTop: flag };
+  return { doorFrames: door3.frames, body: body.replace(/<defs>[^]*?<\/defs>/, `<defs>${defs.join("")}</defs>`), vb, nav: o.nav, feeder: o.feeder, porchSwitch: o.porchSwitch, pole: o.pole, garden: o.garden, flagTop: flag };
 }
 /* rain on the roof: a wet sheen in long diagonal glints over every roof slope that faces up */
 function wet(R, house, pre, defs) {
@@ -330,7 +350,7 @@ export function flagAt(x, y, S, ph = 0) {
 function doorFrames(R, defs, pre) {
   const D = DOORS.find((d) => d.id === "in"), pj = R.pj, q = [[D.x1, D.y0 + 0.1, 2.07], [D.x1, D.y1 - 0.1, 2.07], [D.x1, D.y1 - 0.1, 0.03], [D.x1, D.y0 + 0.1, 0.03]].map(([x, y, z]) => pj(x, y, z));
   defs.push(`<clipPath id="${pre}dc"><path d="M${q.map((p) => p.map((v) => Math.round(v * 10) / 10).join(" ")).join("L")}Z"/></clipPath>`);
-  return `<g clip-path="url(#${pre}dc)">` + [0, 18, 36, 54, 72, 90].map((t, i) => `<g class="df df${i}">${hqDraw(R, doorLeaf(D, t), {}).svg}</g>`).join("") + "</g>";
+  return { holder: `<g class="dfs" clip-path="url(#${pre}dc)"></g>`, frames: [0, 18, 36, 54, 72, 90].map((t, i) => `<g class="df df${i}">${hqDraw(R, doorLeaf(D, t), {}).svg}</g>`) };
 }
 export const YARD_CSS = [0, 1, 2, 3, 4, 5].map((i) => `.sx:not(.dr-${i}) .df${i}`).join(",") + "{display:none}" + [".sx:not(.s-deck) .on-deck,.sx.s-deck .off-deck", ".sx:not(.s-cellar) .on-cellar,.sx.s-cellar .off-cellar"].map((q) => q + "{display:none}").join("");
 /* the garden bed's soil, darkened after watering (the page raises .wetbed's opacity) */

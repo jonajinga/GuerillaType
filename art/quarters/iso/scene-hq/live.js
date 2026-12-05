@@ -126,11 +126,16 @@
      (the class see, opacity .3, 200 ms; at once with reduced motion). Only the things after the figure in its scene's list are tested, each by the
      screen boxes of its pieces (cached for the view), at most once a frame, and only when a figure has moved or changed pose. ---- */
   const SEE_MIN = 0.1;
+  /* what a figure sits on, lies on or uses stays solid: the task's seat and every thing that goes to the same task (the desk, the stool, the bed, the keg),
+     the thing visited, the dog's bed. Named by data-id in st.using (cleared when a new action begins). */
+  const usingSet = () => { const s = new Set(st.using || []); if (st.gafter) s.add(st.gafter); if (st.dogAfter) s.add(st.dogAfter); return s; };
+  const usingTask = (task) => { const s = new Set(), t = tp(task); if (t && t.after) s.add(t.after); for (const [id, u] of Object.entries(CFG.useMap)) if (u.act === "task" && u.arg === task) s.add(id); return s; };
+  const usingName = (map, name) => new Set(Object.entries(map).filter(([, u]) => u.name === name).map(([id]) => id));
   let seeQ = false, seeSet = new Set(), seeRuns = 0;
   const seeSoon = () => { if (!seeQ) { seeQ = true; requestAnimationFrame(seeRun); } };
   const sRects = (g) => {
     const k = VW() + "|" + scn(); if (g._sr && g._sr.k === k) return g._sr;
-    const s = SC(), r = piecesOf(g).map((p) => { const q = rbb(p), a = sx(q), b = sy(q); return [a[0] * s, b[0] * s, a[1] * s, b[1] * s]; });
+    const s = SC(), fb = g.getAttribute("data-fb"), bbs = fb ? fb.split(";").map((t) => t.trim().split(" ").map(Number)) : piecesOf(g), r = bbs.map((p) => { const q = rbb(p), a = sx(q), b = sy(q); return [a[0] * s, b[0] * s, a[1] * s, b[1] * s]; });
     return (g._sr = { k, r, u: [Math.min(...r.map((q) => q[0])), Math.min(...r.map((q) => q[1])), Math.max(...r.map((q) => q[2])), Math.max(...r.map((q) => q[3]))] });
   };
   /* the figure's drawn box on the screen: its pose's own bounds (measured once for each pose) moved to where it stands */
@@ -143,14 +148,24 @@
     return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   }
   function seeRun() {
-    seeQ = false; seeRuns++; const want = new Set(), things = thingsOf(), mine = new Set(["g", "d"].flatMap((w) => A[w].ids));
+    seeQ = false; seeRuns++; const own = usingSet(), want = new Set(), things = thingsOf(), mine = new Set(["g", "d"].flatMap((w) => A[w].ids));
     for (const w of ["g", "d"]) {
       const a = A[w], e = a.sc === scn() ? elOf(w) : null; if (!e || e.style.display === "none") continue;
       const b = figBox(w, e); if (!b) continue; const area = (b[2] - b[0]) * (b[3] - b[1]); if (area <= 0) continue;
       for (let g = e.nextElementSibling; g; g = g.nextElementSibling) {
-        if (!g.hasAttribute("data-bb") || mine.has(g.id) || g.style.display === "none" || want.has(g)) continue;
+        if (!g.hasAttribute("data-bb") || mine.has(g.id) || g.style.display === "none" || want.has(g) || (g.dataset.id && own.has(g.dataset.id))) continue;
         const sr = sRects(g), u = sr.u; if (u[0] >= b[2] || u[2] <= b[0] || u[1] >= b[3] || u[3] <= b[1]) continue;
         for (const q of sr.r) { const ox = Math.min(q[2], b[2]) - Math.max(q[0], b[0]), oy = Math.min(q[3], b[3]) - Math.max(q[1], b[1]); if (ox > 0 && oy > 0 && ox * oy >= SEE_MIN * area) { want.add(g); break; } }
+      }
+    }
+    /* the Deck in one-room mode: what the hall's corner and the rooms beside it draw over the deck's own patch of the screen fades too, so the deck can be seen with no figure behind the wall */
+    if (st.focus && st.room === "deck" && scn() === "in") {
+      const r = CFG.rooms.deck, q = rbb([r.x0, r.y0, 0, r.x1, r.y1, 1.4]), a = sx(q), b = sy(q), sc = SC(), box = [a[0] * sc, b[0] * sc, a[1] * sc, b[1] * sc], area = (box[2] - box[0]) * (box[3] - box[1]);
+      let started = false;
+      for (const g of things.children) {
+        if (g.dataset.room === "deck") { started = true; continue; }
+        if (!started || !g.hasAttribute("data-bb") || mine.has(g.id) || g.style.display === "none" || want.has(g) || (g.dataset.id && own.has(g.dataset.id))) continue;
+        for (const p of sRects(g).r) { const ox = Math.min(p[2], box[2]) - Math.max(p[0], box[0]), oy = Math.min(p[3], box[3]) - Math.max(p[1], box[1]); if (ox > 0 && oy > 0 && ox * oy >= 0.05 * area) { want.add(g); break; } }
       }
     }
     for (const g of seeSet) if (!want.has(g)) { g.classList.remove("see"); }
@@ -255,10 +270,10 @@
     else if (t.kind === "read") setP(st.book ? "read" : "sitChair"); else if (t.kind === "sit") setP("sitChair"); else if (t.kind === "sleep") setP(CFG.lie ? "lie" : "sleep");
     else if (t.kind === "bench") { st.custom = { ...st.custom, b0: t.svg[0], b1: t.svg[1] }; setP("b1"); if (!st.reduce) { let i = 0; typing = setInterval(() => { i++; setP(i % 2 ? "b0" : "b1"); if (i % 2) blip(520, 0.04, 0.03, "square"); }, 420); } }
     else setP("look");
-    st.gz = z; st.gafter = t.after || null; putGor(t.spot[0], t.spot[1], { z, after: t.after }); dim(); syncPressed(); camTo();
+    st.using = usingTask(task); st.gz = z; st.gafter = t.after || null; putGor(t.spot[0], t.spot[1], { z, after: t.after }); dim(); syncPressed(); camTo();
   }
   const settle = () => { st.busy = false; st.idleSince = performance.now(); syncPressed(); };
-  const begin = (auto) => { st.carry = false; st.tok++; st.dtok++; stopTyping(); st.busy = true; st.auto = !!auto; if (!auto) { st.lastPress = performance.now(); st.idleSince = performance.now(); } return st.tok; };
+  const begin = (auto) => { st.carry = false; st.using = null; st.tok++; st.dtok++; stopTyping(); st.busy = true; st.auto = !!auto; if (!auto) { st.lastPress = performance.now(); st.idleSince = performance.now(); } return st.tok; };
   async function goTo(task, o = {}) {
     wake(); if (!(await ensure(task === "cellar" ? "cel" : "in", o.auto))) return;
     const tk = begin(o.auto); st.state = "walk"; st.want = task; st.quick = !!o.quick; st.pending = null; st.gz = 0; st.gafter = null; if (task !== "study") st.book = false; syncPressed();
@@ -283,6 +298,7 @@
     wake(); blip(660, 0.05, 0.04); if (!(await ensure(room === "cellar" ? "cel" : "in"))) return;
     if (st.pending === room) { st.quick = true; return; }                       // a second press finishes at once
     const back = st.state === "task" ? st.task : st.want || st.task, tk = begin(); st.pending = room; st.quick = st.reduce; syncPressed();
+    st.using = new Set(Object.entries(CFG.useMap).filter(([, u]) => u.act === "switch" && u.arg === room).map(([id]) => id));
     const ok = await reachAt((room === "cellar" ? cplan() : plan()).sw[room], tk, () => { setLight(room, !st.on.has(room)); blip(st.on.has(room) ? 880 : 520, 0.08, 0.06); say(`${CFG.roomSay[room] || room}: the light is ${st.on.has(room) ? "on" : "off"}.`); });
     if (!ok) return; st.pending = null; st.quick = false; goTo(back);
   }
@@ -290,9 +306,11 @@
 
   /* ---- the state of the drawing: time, theme, lights, focus ---- */
   function classes(el) {
-    el.setAttribute("class", ["sx", "t-" + st.time, st.dark ? "m-dark" : "m-light", st.focus && el === svg ? "focus" : "", ...[...st.on].map((r) => "s-" + r), st.porch ? "s-porch" : "", st.bowls ? "s-bowls" : "", el === yard ? "dr-" + st.dr : "", el === yard && st.wet ? "wet" : ""].filter(Boolean).join(" "));
+    el.setAttribute("class", ["sx", "t-" + st.time, st.dark ? "m-dark" : "m-light", st.focus && el === svg ? "focus" : "", st.cel && el === svg ? "cel" : "", ...[...st.on].map((r) => "s-" + r), st.porch ? "s-porch" : "", st.bowls ? "s-bowls" : "", el === yard ? "dr-" + st.dr : "", el === yard && st.wet ? "wet" : ""].filter(Boolean).join(" "));
   }
-  const paintState = () => { classes(svg); classes(yard); document.body.classList.toggle("dark", st.dark); };
+  /* the front door: only the frame on show is in the drawing (six are kept as text), so the yard stays light */
+  function doorPaint() { const h = $(".dfs", yard); if (h && h._n !== st.dr) { h._n = st.dr; h.innerHTML = CFG.doorFrames[st.dr] || ""; } }
+  const paintState = () => { classes(svg); classes(yard); doorPaint(); document.body.classList.toggle("dark", st.dark); };
   function setTime(t) {
     if (t === st.time) return; wake();
     const host = st.outside ? yard : svg, ghost = !st.reduce ? host.cloneNode(true) : null; if (ghost) { ghost.removeAttribute("id"); ghost.classList.add("ghost"); ghost.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id")); host.after(ghost); }
@@ -353,7 +371,12 @@
     const from = (st.cam || camVb()).slice(); st.cel = on; svg.innerHTML = on ? V().cellar.body : V().body; syncFigs(); st.cam = from; svg.setAttribute("viewBox", from.join(" ")); setCam(camVb(), true);
     for (const w of ["g", "d"]) if (A[w].sc === scn()) redraw(w);
     dim(); paintState(); syncPressed();
-    if (ghost) { ghost.style.transition = "opacity .65s"; requestAnimationFrame(() => requestAnimationFrame(() => (ghost.style.opacity = 0))); setTimeout(() => ghost.remove(), 750); }
+    /* a clean change: the scene that leaves slides out (up when going down, down when coming up) and is gone before the other arrives */
+    if (ghost) {
+      ghost.style.transition = "opacity .28s ease-in, transform .28s ease-in"; requestAnimationFrame(() => requestAnimationFrame(() => { ghost.style.opacity = 0; ghost.style.transform = `translateY(${on ? -48 : 48}px)`; })); setTimeout(() => ghost.remove(), 330);
+      svg.style.transition = "none"; svg.style.opacity = "0";
+      setTimeout(() => { svg.style.transition = "opacity .35s ease-out"; svg.style.opacity = ""; }, 300); setTimeout(() => { svg.style.transition = ""; }, 720);
+    }
   }
   function showScene() {
     if (st.outside && !yard.firstChild) { yard.innerHTML = CFG.yardBody; yardSprites(); applyFlag(false); }
@@ -422,6 +445,7 @@
   /* the jar on the ledge: reach, take it, hold it a moment, put it back */
   async function takeJar(auto) {
     if (!(await ensure("cel", auto))) return; const tk = begin(auto); dogFollow(1200);
+    st.using = new Set(["jar-take", "jar-ledge"]);
     const done = await reachAt(cplan().jar, tk, async () => { const j = $('[data-id="jar-take"]', svg); if (j) j.style.display = "none"; st.jarOut = true; say("Took a jar from the shelf."); blip(500, 0.05, 0.03); await sleep(1500); });
     if (!done) return; st.state = "idle"; setP("idle"); settle();
     setTimeout(() => { const j = $('[data-id="jar-take"]', svg); if (j) j.style.display = ""; st.jarOut = false; }, quick() ? 50 : 4000);
@@ -429,6 +453,7 @@
   /* the telescope on the deck */
   async function scopeLook(auto) {
     if (!(await ensure("in", auto))) return; const tk = begin(auto); dogFollow(1200);
+    st.using = new Set(["telescope"]);
     const done = await reachAt(plan().scope, tk, async () => { say("Looking through the telescope."); blip(700, 0.05, 0.03, "sine"); await sleep(1300); }); if (!done) return;
     st.state = "idle"; setP("idle"); settle();
   }
@@ -450,11 +475,12 @@
     const tk = begin(auto), r = routeFor("g", [A.g.x, A.g.y], sp.spot, holds(null)); st.state = "walk"; st.gz = 0; st.gafter = null; st.pending = null; st.book = false; syncPressed();
     dogFollow(1100);
     if (r) { setP("walk1"); if (!(await walk("g", r, tk))) return; } if (tk !== st.tok) return;
-    st.mir = sideOf(sp.at, sp.spot, sc); setP(pose || "look"); putGor(...sp.spot); st.state = "idle"; ev("visit", { id }); settle();
+    st.mir = sideOf(sp.at, sp.spot, sc); setP(pose || "look"); st.using = usingName(sc === "out" ? CFG.yardUseMap : CFG.useMap, (sc === "out" ? CFG.yardUseMap : CFG.useMap)[id]?.name); putGor(...sp.spot); st.state = "idle"; ev("visit", { id }); settle();
   }
   /* the chalkboard: read it, or chalk a new number after a cheer */
   async function chalk(auto, cheer) {
     if (!(await ensure("in", auto))) return; const tk = begin(auto), sp = plan().sw.chalk; dogFollow(1200);
+    st.using = new Set(["chalkboard"]);
     const done = await reachAt(sp, tk, async () => { blip(900, 0.05, 0.03, "square"); }); if (!done) return;
     if (cheer) {
       st.best += 2 + Math.floor(Math.random() * 6); $$(".chalk-num").forEach((n) => (n.textContent = st.best)); ev("chalk", { best: st.best }); say(`The chalkboard says ${st.best} words per minute.`); blip(880, 0.1, 0.05); await sleep(500); if (tk !== st.tok) return;
@@ -471,6 +497,7 @@
     if (!(await ensure("in", auto))) return; const bk = plan().books[id] || Object.values(plan().books)[0], tk = begin(auto);
     if (!bk) { say("I cannot reach that bookcase from here."); settle(); return; }
     dogFollow(1200);
+    st.using = new Set(["bookcase", "bookcase-a", "bookcase-b"]);
     const done = await reachAt(bk, tk, async () => { st.book = true; say("Took a book from the bookcase."); blip(500, 0.05, 0.03); }); if (!done) return;
     st.pending = null; await goTo("study", { auto });
   }
@@ -486,11 +513,13 @@
   function applyFlag(animate) { const f = $("#flagG", yard); if (!f) return; f.style.transition = animate && !st.reduce ? "transform 1.6s ease-in-out" : "none"; f.style.transform = st.flag ? "translate(0,0)" : `translate(0,${CFG.yard.flagDrop || 54}px)`; }
   async function flagToggle(auto) {
     if (!(await ensure("out", auto))) return; const tk = begin(auto);
+    st.using = new Set(["pole"]);
     const done = await reachAt(YP.flag, tk, async () => { st.flag = !st.flag; applyFlag(true); syncPressed(); say(st.flag ? "The flag is up." : "The flag is down."); blip(260, 0.1, 0.03, "sine"); await sleep(900); });
     if (!done) return; setP("idle"); st.state = "idle"; settle();
   }
   async function porchToggle(auto) {
     if (!(await ensure("out", auto))) return; const tk = begin(auto);
+    st.using = new Set(["porchSwitch"]);
     const done = await reachAt(YP.porch, tk, async () => { st.porch = !st.porch; paintState(); syncPressed(); say(st.porch ? "The porch lights are on." : "The porch lights are off."); blip(st.porch ? 880 : 520, 0.08, 0.05); });
     if (!done) return; setP("idle"); st.state = "idle"; settle();
   }
@@ -775,7 +804,7 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") $$("[data-menu]").forEach((o) => { const m = $("#" + o.dataset.menu + "Menu"); if (!m.hidden) { m.hidden = true; o.setAttribute("aria-expanded", "false"); o.focus(); } }); });
 
   /* start: the gorilla at the desk, the dog in its bed, the day */
-  window.HQ = { see: { run: seeRun, runs: () => seeRuns, min: SEE_MIN }, st, A, EV, goTo, goDown, goUp, setCel, ground, slope, takeJar, scopeLook, cplan, setCam, camVb, yardCam, yardTarget, putDog, putGor, doTask, press, setView, setTime, setOutside, router: getRouter, routerFor, plan, pj, PJ, unPJ, doors: CFG.doors, room: (id) => CFG.rooms[id], useThing, moveDo, trick, throwBall, petDog, callDog, sendBed, fillBowls, birdVisit, photo, goOutside, goInside, walkAnywhere, lifeAct, ballAt, setD, waterGarden, flagToggle, porchToggle, say, MOVES, YP, CFG, nearUse, arrowStep, reachable, chalk };
+  window.HQ = { see: { run: seeRun, runs: () => seeRuns, min: SEE_MIN, using: () => [...usingSet()] }, st, A, EV, goTo, goDown, goUp, setCel, ground, slope, takeJar, scopeLook, cplan, setCam, camVb, yardCam, yardTarget, putDog, putGor, doTask, press, setView, setTime, setOutside, router: getRouter, routerFor, plan, pj, PJ, unPJ, doors: CFG.doors, room: (id) => CFG.rooms[id], useThing, moveDo, trick, throwBall, petDog, callDog, sendBed, fillBowls, birdVisit, photo, goOutside, goInside, walkAnywhere, lifeAct, ballAt, setD, waterGarden, flagToggle, porchToggle, say, MOVES, YP, CFG, nearUse, arrowStep, reachable, chalk };
   { const t0 = plan().tasks.main; st.dog = t0.dog.slice(); st.dogZ = t0.dogZ; st.dogAfter = "dogbed"; st.dogMir = true; }
   st.on = new Set(CFG.on.day); setView(0); window.HQ.ready = true; window.HQ.readyAt = performance.now();
   st.idleSince = performance.now();

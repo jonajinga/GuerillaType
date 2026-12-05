@@ -25,6 +25,9 @@ export const STATE_CSS = [
   /* a thing in front of a figure fades so the figure reads through it (live.js, seeRun) */
   `.sx .sg>*{transition:opacity var(--seeT,.2s),fill-opacity var(--seeT,.2s),stroke-opacity var(--seeT,.2s)}.sx .see>*{opacity:.3}`,
   `.sx .see>path[fill="var(--vb-line)"]{opacity:1;fill-opacity:0;stroke-opacity:.45;stroke-width:1.6px}`,
+  /* in the dark (night, dusk, the cellar, the dark page) the faded thing is a little more solid and its outline a pale line, so it reads clean and not as a dark haze */
+  `.sx.t-night .see>*,.sx.t-dusk .see>*,.sx.cel .see>*,.sx.m-dark .see>*{opacity:.4}`,
+  `.sx.t-night .see>path[fill="var(--vb-line)"],.sx.t-dusk .see>path[fill="var(--vb-line)"],.sx.cel .see>path[fill="var(--vb-line)"],.sx.m-dark .see>path[fill="var(--vb-line)"]{opacity:1;stroke:var(--vb-cream);stroke-opacity:.38}`,
   `@media (prefers-reduced-motion:reduce){.sx .sg{--seeT:0s}}`,
   /* lamplight on the walls and rim at dusk and night belongs to the lit room only */
 ].join("");
@@ -195,7 +198,7 @@ export function paintHouse(h, o = {}) {
 
   /* 9. the things, the low walls and the figures, in the kit's painter's order */
   const items = [];
-  for (const ch of wallChains(shell.low)) items.push({ wall: true, bb: ch.bb, node: ch.node, pieces: ch.pieces, room: roomOf(ch.node) });
+  for (const ch of wallChains(shell.low)) items.push({ wall: true, bb: ch.bb, node: ch.node, pieces: ch.pieces, segs: ch.segs, room: roomOf(ch.node) });
   for (const s of frames) items.push({ wall: true, bb: s.bb, node: s, pieces: [{ bb: s.bb }], room: roomOf(s) });
   for (const q of nodes) if (!q.ground) items.push({ ...q, bb: q.node.bb });
   for (const sp of o.sprites || []) items.push({ sprite: true, bb: sp.bb, node: { id: sp.id, bb: sp.bb, raw: sp.raw, sprite: true, polys: [] }, id: sp.id, room: sp.room, shadow: null });
@@ -203,15 +206,17 @@ export function paintHouse(h, o = {}) {
   const sorted = order(items.map((q) => ({ bb: q.bb })), view, W, D).map((i) => items[i]);
   let things = "", wallRun = [], wallRoom = null;
   const bbAttr = (b) => b.map(r2).join(" ");
+  /* a low wall is drawn by segment (a piece between two openings or corners, a sliver joined to its neighbor), each its own group, so only the segment that covers a figure fades */
   const flushWalls = () => {
-    if (!wallRun.length) return;
-    const g = group(wallRun.map((q) => q.node), { id: "sills" }), d = drawThing(R, g, edgeLine);
-    things += `<g class="${rmc(wallRoom)}" data-id="sills" data-room="${wallRoom}" data-bb="${wallRun.flatMap((q) => q.pieces.map((p) => bbAttr(p.bb))).join(";")}">${d.svg}</g>`;
+    for (const q of wallRun) for (const seg of q.segs || [[q.node]]) {
+      const nodes = seg, g = group(nodes, { id: "sills" }), d = drawThing(R, g, edgeLine);
+      things += `<g class="${rmc(wallRoom)}" data-id="sills" data-room="${wallRoom}" data-bb="${nodes.map((p) => bbAttr(p.bb)).join(";")}">${d.svg}</g>`;
+    }
     wallRun = [];
   };
   for (const q of sorted) {
     if (q.strand) { flushWalls(); things += `<g class="rm rm-deck" data-room="deck" data-bb="${bbAttr(q.bb)}">${q.svg}</g>`; continue; }
-    if (q.wall) { flushWalls(); wallRoom = q.room; wallRun.push(q); continue; }
+    if (q.wall) { flushWalls(); wallRoom = q.room; wallRun.push(q); flushWalls(); continue; }
     flushWalls();
     const d = drawThing(R, q.node, { under: !q.sprite });
     let pre2 = "";
@@ -271,7 +276,13 @@ function wallChains(pieces) {
     for (const s of list.slice(1)) { if (lo(s) <= end + 0.011) { cur.push(s); end = Math.max(end, hi(s)); } else { runs.push(cur); cur = [s]; end = hi(s); } }
     runs.push(cur);
   }
-  return runs.map((pcs) => { const node = pcs.length === 1 ? pcs[0] : group(pcs, { id: "run" }); return { node, bb: node.bb, pieces: pcs.map((p) => ({ bb: p.bb })) }; });
+  return runs.map((pcs) => {
+    const node = pcs.length === 1 ? pcs[0] : group(pcs, { id: "run" });
+    // the segments a run fades by: its pieces, with a sliver (under 0.35 long) joining its neighbor
+    const len = (q) => Math.max(q.bb[3] - q.bb[0], q.bb[4] - q.bb[1]), segs = [];
+    for (const q of pcs) { const last = segs[segs.length - 1]; if (last && (len(q) < 0.35 || len(last.at(-1)) < 0.35) && segs.length) last.push(q); else segs.push([q]); }
+    return { node, bb: node.bb, pieces: pcs.map((p) => ({ bb: p.bb })), segs };
+  });
 }
 const rotVecLocal = (nx, ny, view) => { switch (view & 3) { case 0: return [nx, ny]; case 1: return [-ny, nx]; case 2: return [-nx, -ny]; default: return [ny, -nx]; } };
 
