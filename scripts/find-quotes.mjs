@@ -52,10 +52,14 @@ export const SKIP = {
 };
 
 /* Books that stay in their batch's slice but give no candidates: found
-   while reviewing batch 1, after the slices were drawn, so the slices
+   while reviewing batch 1 or 2, after the slices were drawn, so the slices
    keep their books. */
 export const NO_CANDIDATES = {
   pinocchio: "a translation from the Italian the edition does not flag, of a year the data does not give",
+  /* Found while reviewing batch 2. */
+  "the-pearl": "a translation from Middle English (Sophie Jewett's) the edition does not flag, of a year the data does not give",
+  "vikram-and-the-vampire": "Burton's rendering of tales told in Sanskrit, a translation the edition does not flag",
+  "zuni-folktales": "Cushing's renderings of tales told in Zuni, a translation the edition does not flag",
 };
 
 /* A site collection gathers pieces of several years under the year of
