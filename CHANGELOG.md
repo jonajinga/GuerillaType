@@ -23,6 +23,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Every script and stylesheet minifies again. practice-boot.js awaits at its top level (release 264), which esbuild's es2020 target refused, so the file shipped unminified; the target is es2022. A stray closing brace in leaderboards.css made the minifier reject page-leaderboards.css and page-all.css, and made browsers drop the rule after it, the leaderboard row sheet's layout. The build now fails when a file does not minify, and check-minify guards it.
 - /quotes/ puts 150 quotes in each page's HTML, not 200, so the first page is under 300 KB with accounts on after batch 11's quotes; the page numbers and counts come from pagination.size.
 - The share-sheet, stats-share, share-replay, proverbs, riddles and short-links gates pin two-decimal speeds (release 257); content-style's J4 pins the guide's heatmap sentence as it reads since mastery joined it.
+- Watching a run from the leaderboards now carries its exact speed to the hundredth, as the board shows it; the replay page had rounded it to a whole number since release 257. The leaderboards check now expects hundredths in the row, the link, the replay and the standing line.
 
 ## Release 275: A cleaner personal best line (2026-12-05)
 
