@@ -99,7 +99,7 @@ Every part of the Library gets the same front: a title, search, a few rows, then
 - **Achievements:** a ribbon family for shelves (a shelf finished, five shelves finished), within the achievements wave.
 - **A printable reading list** of any shelf, as plain text with titles and authors.
 
-## 6. Shelves that follow the filters (proposed December 5, 2026)
+## 6. Shelves that follow the filters (approved December 5, 2026)
 
 The owner: "id also like us to smartly show shelves based on the filters users select in those pages." Today the front of a Library part steps aside while a search, a filter or a sort is on. Instead, the shelves stay and answer the filters.
 
@@ -113,6 +113,11 @@ The owner: "id also like us to smartly show shelves based on the filters users s
 - **See all keeps the filters,** in the address, so a filtered shelf can be bookmarked and shared.
 - **Worked out in the browser,** from the list data each page already loads; nothing is sent.
 - **Steady.** At most three rows above the results on a computer and one on a phone, so the list is never pushed far down; rows change only when a filter is chosen, never while a search is typed (they wait until typing pauses); nothing moves under the pointer, and reduced motion is respected. A screen reader hears one short summary of the change ("4 shelves, 212 texts").
+
+The owner accepted the recommendations ("I accept your recommendations, write it into the plan"):
+
+- **Rows above the results:** at most three on a computer and one on a phone.
+- **Save as a shelf needs no account.** A saved shelf is kept on the device without an account and synced with one, like the rest of Your shelves, so accounts lock nothing.
 
 This lands with phase 4, one part at a time, books first. A check fails if a filtered row shows fewer than its minimum, if a widen chip's count is wrong, or if the rows above the results pass their limit at 390 or 1280 px.
 
