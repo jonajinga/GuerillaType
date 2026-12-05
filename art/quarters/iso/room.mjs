@@ -168,8 +168,11 @@ function houseWalls(st, p, view, mode) {
 /* ---- roofs ------------------------------------------------------------- */
 const RIDGE_H = (r) => ((r.axis === "x" ? r.y1 - r.y0 : r.x1 - r.x0) + 2 * T + 2 * OV) * 0.28;
 function houseRoofs(st, p) {
-  const out = [], gm = st.layers[st.layers.length - 1][2];
+  const out = [], gm = st.layers[st.layers.length - 1][2], LIFT = 0.03;
   const rooms = p.rooms;
+  /* a deck over every room at the wall tops, in the roof's own material: where two roofs meet and a slit
+     is left, the deck shows (a gutter), never the wall or the room below */
+  for (const r of rooms) out.push(box(r.x0 - T, r.y0 - T, WALL_H, r.x1 - r.x0 + 2 * T, r.y1 - r.y0 + 2 * T, LIFT, st.roof));
   /* the room across the wall on a side (the one it shares most of that side with) */
   const across = (r, side) => {
     let best = null, bestN = 0;
@@ -193,7 +196,7 @@ function houseRoofs(st, p) {
       return RIDGE_H(q) < h - 1e-6 ? "low" : "flat";
     };
     const [sMin, sMax] = ax === "x" ? ["w", "e"] : ["n", "s"], [aMin, aMax] = ax === "x" ? ["n", "s"] : ["w", "e"];
-    out.push(roofWing(x0, y0, x1, y1, WALL_H, h, st.roof, {
+    out.push(roofWing(x0, y0, x1, y1, WALL_H + LIFT, h, st.roof, {
       axis: ax, ends: [endMode(sMin), endMode(sMax)], ovr: [nb[sMin] ? 0 : OV, nb[sMax] ? 0 : OV], shrink: [nb[aMin] ? 0 : OV, nb[aMax] ? 0 : OV], gableMat: gm, fascia: TRIM,
     }));
   }

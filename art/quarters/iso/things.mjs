@@ -11,6 +11,8 @@ import { box, cyl, group, place } from "./kit.mjs";
    so no hex is typed into a drawing and the books follow both themes. */
 export const SPINE_MATS = ["brick", "blue", "olive", "marigold", "night", "pine", "red", "leather", "rose", "copper"];
 
+/* the lo tone of dark wood, flat: what shows inside a recessed back */
+export const LOW = ["var(--vb-woodDark-lo)", "var(--vb-woodDark-lo)", "var(--vb-woodDark-lo)"];
 const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 function desk() {
@@ -30,19 +32,20 @@ function bookcase({ w = 2, h = 2.4, shelves = 3 } = {}) {
   const parts = [
     box(0, 0, 0, side, d, h, "wood"), box(w - side, 0, 0, side, d, h, "wood"),
     box(side, 0, 0, w - 2 * side, d, plinth, "woodDark"),
-    box(side, 0, plinth, w - 2 * side, 0.05, h - plinth - topT, "woodDark"),
+    box(side, 0.08, plinth, w - 2 * side, 0.04, h - plinth - topT, LOW), // the back panel, recessed in its frame (the sides, top and plinth), in the lo tone
+
     box(0, 0, h - topT, w, d, topT, "wood"),
   ];
   const step = (h - plinth - topT) / shelves;
   for (let k = 0; k < shelves; k++) {
     const zs = k === 0 ? plinth : plinth + k * step + 0;
-    if (k > 0) parts.push(box(side, 0.05, zs, w - 2 * side, d - 0.05, bt, "wood"));
+    if (k > 0) parts.push(box(side, 0.12, zs, w - 2 * side, d - 0.12, bt, "wood"));
     const z0 = zs + (k === 0 ? 0 : bt), z1 = k === shelves - 1 ? h - topT : plinth + (k + 1) * step;
     const books = []; let x = side + 0.06, i = k * 7 + 1;
     const fill = 0.62 + hash(k + 3) * 0.2, xEnd = side + (w - 2 * side) * fill;
     while (x < xEnd) {
       const bw = 0.17 + hash(i) * 0.13, bh = Math.min(z1 - z0 - 0.1, 0.5 + hash(i + 9) * 0.22);
-      books.push(box(x, 0.1, z0, bw, 0.38, bh, SPINE_MATS[Math.floor(hash(i + 2) * SPINE_MATS.length)]));
+      books.push(box(x, 0.16, z0, bw, 0.38, bh, SPINE_MATS[Math.floor(hash(i + 2) * SPINE_MATS.length)]));
       x += bw; i++;
     }
     parts.push(group(books, { id: `books${k}` }));

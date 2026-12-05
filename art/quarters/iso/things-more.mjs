@@ -2,6 +2,7 @@
    cabinet, each a few boxes. Same conventions as things.mjs: built at the origin, front toward +y,
    draw(x, y, rot) puts the min corner of the turned footprint at x, y. */
 import { box, group, place } from "./kit.mjs";
+import { LOW } from "./things.mjs";
 
 const mk = (id, w, d, h, build) => ({ id, w, d, h, build, fp: (r = 0) => (r & 1 ? [d, w] : [w, d]), draw: (x, y, rot = 0) => place(build(), rot, w, d, x, y) });
 
@@ -40,12 +41,12 @@ const cabinet = () => {
   const w = 1.3, d = 0.5, h = 2.0, s = 0.08;
   const parts = [
     box(0, 0, 0, w, d, 0.18, "woodDark"), box(0, 0, 0.18, s, d, h - 0.18, "wood"), box(w - s, 0, 0.18, s, d, h - 0.18, "wood"),
-    box(s, 0, 0.18, w - 2 * s, 0.05, h - 0.18, "woodDark"), box(0, 0, h - 0.1, w, d, 0.1, "wood"),
+    box(s, 0.08, 0.18, w - 2 * s, 0.04, h - 0.18, LOW), box(0, 0, h - 0.1, w, d, 0.1, "wood"),
   ];
   for (let k = 0; k < 3; k++) {
     const z = 0.18 + k * 0.55;
-    if (k) parts.push(box(s, 0.05, z, w - 2 * s, d - 0.05, 0.05, "wood"));
-    parts.push(box(0.25, 0.15, z + (k ? 0.05 : 0), 0.18, 0.18, 0.22, "gold"), box(0.55, 0.15, z + (k ? 0.05 : 0), 0.14, 0.14, 0.3, "gold"), box(0.85, 0.15, z + (k ? 0.05 : 0), 0.2, 0.2, 0.16, "brass"));
+    if (k) parts.push(box(s, 0.12, z, w - 2 * s, d - 0.12, 0.05, "wood"));
+    parts.push(box(0.25, 0.2, z + (k ? 0.05 : 0), 0.18, 0.18, 0.22, "gold"), box(0.55, 0.2, z + (k ? 0.05 : 0), 0.14, 0.14, 0.3, "gold"), box(0.85, 0.2, z + (k ? 0.05 : 0), 0.2, 0.2, 0.16, "brass"));
   }
   parts.push(box(s, d - 0.04, 0.18, w - 2 * s, 0.04, h - 0.28, "glass")); // the glass front
   return group(parts, { id: "cabinet", shadow: [0, 0, w, d] });
