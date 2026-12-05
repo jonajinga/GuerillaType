@@ -4,6 +4,8 @@
    second key press"); search.js uses them for its own pages, and for
    everything where a module worker cannot run. */
 
+import { ebSlug } from "./eb1911/slug.js";
+
 /* A loose match (letters in order, not side by side) is tried only on a
    field this short: on a sentence nearly any word would match. */
 const LOOSE_MAX = 40;
@@ -93,12 +95,16 @@ export function* textEntries({ quotes, library, stories, speeches, idioms, parab
     f: [[low(s.title), 1, true], [low(s.writer), 0.8, true], [low(s.first), 0.6, false]],
   });
   /* An article of the 1911 encyclopedia (release 264) opens in the
-     reader too, found by its title (/data/eb1911/titles.json, the A to Z
-     list's rows: [id, title, ...]). */
-  for (const r of encyclopedia) if (Array.isArray(r) && r[0] && r[1]) yield ({
-    kind: "Encyclopedia article", title: r[1], sub: "The 1911 encyclopedia", url: `/read/?eb=${encodeURIComponent(r[0])}`,
-    f: [[low(r[1]), 1, true]], mult: 0.8,
-  });
+     reader too, found by its title (/data/eb1911/titles.json: since
+     release 274 the bare title, whose slug is the article's id, or
+     [id, title] where the two differ; eb1911/slug.js). */
+  for (const r of encyclopedia) {
+    const [id, title] = typeof r === "string" ? [ebSlug(r), r] : Array.isArray(r) ? r : [];
+    if (id && title) yield ({
+      kind: "Encyclopedia article", title, sub: "The 1911 encyclopedia", url: `/read/?eb=${encodeURIComponent(id)}`,
+      f: [[low(title), 1, true]], mult: 0.8,
+    });
+  }
   /* A self-talk line and a fact open in the reader too, found by their
      words (/data/self-talk.json, /data/facts.json). */
   for (const l of selftalk) yield ({

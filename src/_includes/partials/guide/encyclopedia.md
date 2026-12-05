@@ -10,6 +10,6 @@ The [1911 encyclopedia](/library/encyclopedia/) holds {{ eb1911.total | num }} a
 <details class="article-more">
 <summary>What is here, and what is left out</summary>
 
-The articles are the ones Wikisource credits to the people who wrote them, from its transcription, each on printed pages proofread there. The words are as printed, its capitals, spellings and abbreviations among them. A word in another alphabet stays as printed, and the cursor passes over it as you type, counted neither right nor wrong. Left out are tables, pictures, formulas and the marks that point to footnotes, which no one can type, and an article made mostly of those. Left out too are articles whose purpose is to demean a group of people.
+The articles are all those in Wikisource's transcription with text of their own. Most are on printed pages proofread there; {{ eb1911.unproofread | num }} are not proofread there yet and may hold a misread letter. The words are as printed, its capitals, spellings and abbreviations among them. A word in another alphabet stays as printed, and the cursor passes over it as you type, counted neither right nor wrong. A note printed in the margin is not typed; it names the section it starts. Left out are tables, pictures, formulas and the marks that point to footnotes, which no one can type. Left out too are articles whose purpose is to demean a group of people.
 
 </details>

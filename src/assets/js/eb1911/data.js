@@ -11,13 +11,19 @@
      /data/eb1911/az/<l>-<k>.json the A to Z list, page k of letter l:
                                   [[id, title, characters, sections,
                                   paragraphs], ...]
-     /data/eb1911/titles.json     every row of the A to Z list, for its
-                                  search and the site's
+     /data/eb1911/titles.json     every title, for site search: the
+                                  bare title when the id is its slug
+                                  (eb1911/slug.js), else [id, title]
+     /data/eb1911/t/<c>.json      the A to Z page's search: the rows of
+                                  every article with a word in its title
+                                  that starts with c (release 274)
 
    An article: { t (its title as printed), by (the contributor
    Wikisource credits), v, pg (volume and page where it begins in
-   print), n (its characters), c: [[section title, [paragraph, ...]],
-   ...] }. Its book slug is "eb:<id>" (engine/book-structure.js); the
+   print; pg 0 when Wikisource does not give it), q (release 274, only
+   when its pages are not yet proofread on Wikisource: 1 or 2, or 0 when
+   it is set on Wikisource's own page and not from the scans), n (its
+   characters), c: [[section title, [paragraph, ...]], ...] }. Its book slug is "eb:<id>" (engine/book-structure.js); the
    reader opens it at /read/?eb=<id>, the practice page types it at
    /practice/?book=eb:<id>, the opening paragraph alone with &ch=0&p=p0. */
 
