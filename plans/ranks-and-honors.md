@@ -51,6 +51,14 @@ All five recommendations accepted:
 - The canvas jacket is the default; an olive jacket is offered in the Supply Depot.
 - A patch for every game, and one for every boss.
 
+## The owner's approval (December 5, 2026)
+
+"I approve the design, I accept your recommendations." The final board (art/ranks/board/ on the art/ranks-board branch) is the design to build. With it:
+
+- The lighter canvas (#A6B064 light, #68733B dark) is for honors only, as its own token; the quarters keep today's canvas until the Quarters wave settles one canvas for everything.
+- Boss Battle's crossed swords and The Stuck Shift's arrow are drawn bolder when the game patches are built.
+- Building starts with phase 2, the kept rank, in the achievements wave.
+
 ## The insignia system
 
 - **Shape rises with the rank.** The first ranks wear a cloth patch, the leaders a framed shield, the commanders a round badge edged in brass, and Legend a badge of its own.

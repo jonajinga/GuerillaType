@@ -109,8 +109,8 @@ Every part of the Library gets the same front: a title, search, a few rows, then
 
 Each phase is its own release or releases, in both builds, with its checks passing, its page under the size budget and the calm ceiling, and its What's new entry. A check fails if any shelf shows fewer than its minimum, if any count is typed, or if any card's text is cut off at 320, 390, 768, 1280 or 1440 px.
 
-## Decisions for the owner
+## Decided by the owner (December 5, 2026: "I accept your recommendations")
 
-1. **Places.** Recommendation: yes, after phase 4, from the author notes reviewed by hand.
-2. **Shelves from the site's life** (most typed, finished by the most). Recommendation: yes, with accounts only, counted from totals, shown only once 30 or more people have typed in a shelf.
-3. **Shared shelves on public profiles.** Recommendation: yes, starting on and able to be turned off, as the rule for every feature says.
+1. **Places:** yes, after phase 4, from the author notes reviewed by hand.
+2. **Shelves from the site's life** (most typed, finished by the most): yes, with accounts only, counted from totals, shown only once 30 or more people have typed in a shelf.
+3. **Shared shelves on public profiles:** yes, starting on and able to be turned off, as the rule for every feature says.
