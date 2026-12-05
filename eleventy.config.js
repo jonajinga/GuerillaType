@@ -38,6 +38,7 @@ import { fillContents } from "./lib/contents-list.js";
 import { guideSection, fillPage as fillGuideSheets, fillOpenings, sheet as guideSheet } from "./scripts/lib/guide-sheets.mjs";
 import { soundLabel } from "./lib/rhyme-list.js";
 import { buildAuthorIndex } from "./lib/authors.js";
+import { pageMeta } from "./lib/page-meta.js";
 import { writeDictionaryAz } from "./lib/dictionary-az.js";
 import { authorLinksHtml, workLinkHtml, sourceHref as linkHref } from "./src/assets/js/util/work-links.js";
 const themesCss = themesData.themesCss;
@@ -455,8 +456,9 @@ function minifyCss(filename, css) {
   try {
     return lightningcss.transform({ filename, code: Buffer.from(css), minify: true, sourceMap: false }).code.toString("utf8");
   } catch (err) {
-    console.warn(`[lightningcss] ${filename} minify failed:`, err?.message || err);
-    return css;
+    /* A stylesheet that will not minify fails the build (December 5, 2026):
+       two shipped unminified for weeks behind a warning. */
+    throw new Error(`[lightningcss] ${filename} minify failed: ${err?.message || err}`);
   }
 }
 const readPartial = (partial) => {
@@ -821,6 +823,10 @@ export default function (eleventyConfig) {
   /* The page bundles (see PAGE_BUNDLES above): written once the build
      is done, beside global.css, and named by base.njk through pageCss. */
   eleventyConfig.addFilter("pageCss", (url) => pageCssFor(url));
+  // Search and tab titles and descriptions for pages made from a template
+  // (lib/page-meta.js); the page's heading still reads from `title`.
+  eleventyConfig.addFilter("metaTitle", (item, kind, all) => pageMeta(kind, item, all).title);
+  eleventyConfig.addFilter("metaDescription", (item, kind, all) => pageMeta(kind, item, all).description);
   /* The announcements a page carries (release 108; partials/announcement.njk):
      those that end on or after the day of the build and start within the
      next 45 days, only the build's own (an accounts line only with
@@ -875,7 +881,7 @@ export default function (eleventyConfig) {
         const css = bundleOrder(name).map(readPartial).join("\n");
         fs.writeFileSync(path.join(dir, `page-${name}.css`), minifyCss(`page-${name}.css`, css));
       }
-    } catch (e) { console.warn("[11ty:page-css] failed:", e && e.message); }
+    } catch (e) { if (/minify failed/.test(String(e && e.message))) throw e; console.warn("[11ty:page-css] failed:", e && e.message); }
     /* Every theme but Light and Dark, one small file each, loaded only
        while it is in use (see the comment above DEFAULT_THEMES in
        src/_data/themes.js). Written as generated: each is one rule set
@@ -981,8 +987,7 @@ export default function (eleventyConfig) {
           });
           return result.code.toString("utf8");
         } catch (err) {
-          console.warn("[lightningcss] minify failed:", err?.message || err);
-          return concatenated;
+          throw new Error(`[lightningcss] global.css minify failed: ${err?.message || err}`);
         }
       };
     },
@@ -1074,15 +1079,14 @@ export default function (eleventyConfig) {
        for the reason the cards and the versioner are: Cloudflare Pages
        runs Eleventy directly, and the first release with the step in
        `npm run build` shipped every script unminified (1 November 2026).
-       Build mode only, never under --serve. A failure is loud but does
-       not stop the deploy: an unminified script still works. */
+       Build mode only, never under --serve. A failure stops the build
+       (December 5, 2026): one file shipped unminified for weeks behind
+       a warning nobody read. */
     if (ev.runMode === "build" || ev.runMode == null) {
-      try {
+      {
         const { spawnSync } = await import("node:child_process");
         const r = spawnSync(process.execPath, ["scripts/minify-js.mjs"], { stdio: "inherit", env: process.env });
-        if (r.status !== 0) console.warn(`[11ty:minify-js] exited ${r.status}; some scripts ship unminified`);
-      } catch (e) {
-        console.warn("[11ty:minify-js] failed:", e && e.message);
+        if (r.status !== 0) throw new Error(`[11ty:minify-js] exited ${r.status}; some scripts would ship unminified`);
       }
     }
   });

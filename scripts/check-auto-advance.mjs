@@ -118,7 +118,7 @@ const B = `http://127.0.0.1:${PORT}`;
 
 /* Prove what is answering before believing anything it says. */
 const probe = await fetch(B + "/practice/").then((r) => r.text()).catch(() => "");
-const isThisProject = /<title>[^<]*GuerillaType<\/title>/.test(probe)
+const isThisProject = /<title>[^<]*GuerillaType[^<]*<\/title>/.test(probe)
   && /id=["']?tt-stage["'\s>]/.test(probe);
 chk(isThisProject, `server on ${PORT} is this project's /practice/`);
 if (!isThisProject) {

@@ -123,7 +123,7 @@ export async function checkPreviews(chk, prefix, { label = "", shell = null } = 
   // A link preview.
   r = await run(`/${prefix}/abcd-efgh`, bot);
   body = await r.text();
-  const want = prefix === "d" ? `${handle} challenges you: 87 wpm` : `${handle} invites you to GuerillaType`;
+  const want = prefix === "d" ? `${handle} challenges you: 87.40 wpm` : `${handle} invites you to GuerillaType`;
   chk(r.status === 200 && new RegExp(`<title>${want}</title>`).test(body) && contentOf(body, "property", "og:title") === want && contentOf(body, "name", "twitter:title") === want,
     L(`a link preview reads "${want}"`), tagOf(body, /<title>[^<]*<\/title>/));
   chk(contentOf(body, "property", "og:url") === `https://guerillatype.com/${prefix}/${code}` && /href="https:\/\/guerillatype\.com\/[df]\/ABCD-EFGH"/.test(tagOf(body, /<link\b[^>]*\brel=["']?canonical["']?[^>]*>/i)),

@@ -17,6 +17,28 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 277: A name for every page (2026-12-05)
+
+The owner approved on December 3, 2026 new titles and descriptions for every page, as search results, the tab and link previews show them. Before, over 1,300 titles ran past 60 characters, 673 descriptions past 155, seven pairs of pages shared a title, and poems and parables showed a passage cut off with an ellipsis.
+
+- The head reads, in order: the page's line in `src/_data/pageMeta.json`, a template's `metaTitle` and `metaDescription`, then `title` and `description` (`src/_includes/layouts/base.njk`). The page's heading still reads `title`, so no heading changed.
+- `lib/page-meta.js` holds one rule per template (books, stories, speeches, plays, poems, parables, idioms): a longest form first and shorter ones after, the first that fits winning, so no word is cut. A story that shares its title with a library book says it is a short story; two speeches of one title and year are told apart by month. Short works are quoted in descriptions by the Standard Ebooks rule; idiom titles start with a capital. The numbered library and quote pages each name their page.
+- `src/_data/pageMeta.json` gives 209 pages their own words: the hand-made pages, and works whose own title is longer than 45 characters. The home page carries the owner's title, "GuerillaType | The maximalist typing site, free for everyone", and the description "Power to the typists: lessons, tests, books, and games, from timed words to Morse code, with no account needed."
+- The owner approved the head title matching the description: a short story, poem, speech, or parable's name is in curly quotation marks in the title too (`qt` in `lib/page-meta.js`; a name that is itself a quotation takes single marks inside), and the hand-made lines for those works in `pageMeta.json` were quoted likewise; a book or play stays plain, since a title tag cannot set italics. The quotes cost two characters, so nine more works and seven State of the Union addresses to Congress got their own lines. Release 285 also gives /correspondence/, /dialogue/, /dispatcher/, /library/encyclopedia/, /myths/ and /recipes/ (releases 262 to 274) their own lines.
+- New gate `page-meta`, in both builds: every title 60 characters or fewer and unique, every description 155 or fewer, no ellipsis, the home title as the owner set it, and every line in `pageMeta.json` naming a built page.
+- Seven gates that check they are talking to this site found "GuerillaType" only at the end of a title; they now find it anywhere, since the home page's title begins with it.
+## Release 276: Exact speeds in shared links (2026-12-05)
+
+- A saved run's link stored its speeds rounded to a tenth, so Stats' Share link said 154.3 where the card said 154.35; linkRecord (engine/session-recorder.js) now stores the exact speeds.
+- Every script and stylesheet minifies again. practice-boot.js awaits at its top level (release 264), which esbuild's es2020 target refused, so the file shipped unminified; the target is es2022. A stray closing brace in leaderboards.css made the minifier reject page-leaderboards.css and page-all.css, and made browsers drop the rule after it, the leaderboard row sheet's layout. The build now fails when a file does not minify, and check-minify guards it.
+- /quotes/ puts 150 quotes in each page's HTML, not 200, so the first page is under 300 KB with accounts on after batch 11's quotes; the page numbers and counts come from pagination.size.
+- The share-sheet, stats-share, share-replay, proverbs, riddles and short-links gates pin two-decimal speeds (release 257); content-style's J4 pins the guide's heatmap sentence as it reads since mastery joined it.
+- Watching a run from the leaderboards now carries its exact speed to the hundredth, as the board shows it; the replay page had rounded it to a whole number since release 257. The leaderboards check now expects hundredths in the row, the link, the replay and the standing line.
+
+## Release 275: A cleaner personal best line (2026-12-05)
+
+- The results card's line for a new best had a comma standing alone after a gap ("New personal best   , up 6.40 on 99.20"), because the line is a flex row and the comma began its second item. The gain is now its own phrase, in the person's unit: "6.40 wpm faster than your old best, 99.20 wpm". A custom layout that puts the best in its own paragraph gets the same gap, so the two never touch. The guide's example and check-stats-additions follow the new words.
+
 ## Release 274: The whole 1911 encyclopedia (2026-12-01)
 
 The owner, December 1, 2026: "I want all encyclopedia articles on the site except the insulting ones you flagged." Built beside releases 265 to 273 (WAITING in check-changelog), on release 264.
