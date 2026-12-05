@@ -96,15 +96,27 @@ function ctx(kind, x, y, size, view, o = {}) {
   if (o.scene) [ax, ay] = P(x, y, 0, view, S, { W: o.scene.W, D: o.scene.D, ox: o.scene.ox || 0, oy: o.scene.oy || 0 });
   return { kind, x, y, ax, ay, S, view, o, k: size * S / 32, size, sx: view & 1 ? -1 : 1, B: { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 }, rng: rnd((o.seed ?? 1) * 7919 + hashStr(kind) + (MIRRORS.has(kind) ? 0 : (view & 1) * 101)) };
 }
+const boxHit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 function finish(c, els, h, o = {}) {
   const { B, ax, ay, k, S } = c, rs = o.shadow ?? 0;
-  let shadow = "";
-  if (rs && !c.o.noShadow) { shadow = `<path d="${ellD(B, ax + rs * 0.28, ay + rs * 0.1, rs, rs * 0.46)}" fill="${SHADOW}"/>`; }
+  let shadow = "", contact = null, cast = null;
+  if (!c.o.noShadow) {
+    if (o.shadowPath) { // a drift or a bank: its own shape, pushed down and right, twice
+      const [x0, y0, x1, y1] = o.shadowBox, ds = [[3.2 * k, 3.8 * k], [1.2 * k, 1.6 * k]];
+      shadow = ds.map(([dx, dy]) => `<path d="${o.shadowPath}" fill="${SHADOW}" transform="translate(${f1(dx)} ${f1(dy)})"/>`).join("");
+      cast = [x0 + ds[0][0], y0 + ds[0][1], x1 + ds[0][0], y1 + ds[0][1]]; contact = [x0 + ds[1][0], y0 + ds[1][1], x1 + ds[1][0], y1 + ds[1][1]];
+      B.x1 = Math.max(B.x1, cast[2]); B.y1 = Math.max(B.y1, cast[3]);
+    } else if (rs) {
+      const cr = o.contact ?? rs * 0.5, cry = o.cry ?? 0.42, el = (cx, cy, rx, ry) => { const d = ellD(B, cx, cy, rx, ry); return [`<path d="${d}" fill="${SHADOW}"/>`, [cx - rx, cy - ry, cx + rx, cy + ry]]; };
+      const [e1, b1] = el(ax + rs * 0.42, ay + rs * 0.1, rs, rs * 0.4), [e2, b2] = el(ax, ay + 0.04 * rs, cr, cr * cry), [e3, b3] = el(ax + 0.03 * rs, ay + 0.05 * rs, cr * 0.62, cr * cry * 0.62);
+      shadow = e1 + e2 + e3; cast = b1; contact = b2;
+    }
+  }
   const body = `<g stroke-linejoin="round" stroke-linecap="round">${els.join("")}</g>`;
   const r = o.r ?? 0.35 * c.size;
   const bb = c.o.scene ? [c.x - r, c.y - r, 0, c.x + r, c.y + r, Math.max(0.2, h / S)] : null;
   const svg = shadow + body;
-  return { id: c.kind, svg, shadow, body, bb, bbox: [B.x0 - 1, B.y0 - 1, B.x1 + 1, B.y1 + 1], bytes: Buffer.byteLength(svg), flat: !!o.flat };
+  return { id: c.kind, svg, shadow, body, bb, bbox: [B.x0 - 1, B.y0 - 1, B.x1 + 1, B.y1 + 1], bytes: Buffer.byteLength(svg), flat: !!o.flat, anchor: [ax, ay], contact, cast, S };
 }
 /* the iso screen unit vectors of a world axis and of the ground direction toward the viewer */
 function frame(c, axis = "x") {
@@ -130,38 +142,38 @@ const RAMP = {
 const byDepth = (r, d) => [r[2 - d], r[3 - d], r[4 - d]];
 const TRI = (m) => [m + "-hi", m, m + "-lo"];
 
-/* ---- the trunk: tapering, a root flare splitting into curved roots, bark lines -------------------- */
+/* ---- the trunk: an S curve, a root flare splitting into curved roots, knots, bark lines that follow the curve --- */
 function trunk(c, o) {
-  const { B, rng, sx, ax, ay } = c, { H, b, t } = o, lean = (o.lean || 0) * sx, sway = (o.sway || 0) * sx, pw = o.pow ?? 1.5;
+  const { B, rng, sx, ax, ay, k } = c, { H, b, t } = o, lean = (o.lean || 0) * sx, sway = (o.sway || 0) * sx, pw = o.pow ?? 1.5;
   const tri = o.tri || TRI("wood");
-  const cxAt = (u) => ax + lean * u + sway * Math.sin(u * Math.PI * 1.3), yAt = (u) => ay - H * u;
+  const cxAt = (u) => ax + lean * u + sway * Math.sin(u * Math.PI * 1.7), yAt = (u) => ay - H * u;
   const w = (u) => t + (b - t) * Math.pow(1 - u, pw);
-  const us = [1, 0.62, 0.34, 0.18], Lp = us.map((u) => [cxAt(u) - w(u), yAt(u)]), Rp = us.map((u) => [cxAt(u) + w(u), yAt(u)]);
-  const rl = 1.9 + rng() * 0.5, rr = 1.8 + rng() * 0.5, three = o.roots === 3 || (o.roots == null && rng() < 0.5);
-  const tipL = [ax - rl * b, ay + 0.1 * b], tipR = [ax + rr * b, ay + 0.2 * b], tipF = [ax + (rng() - 0.5) * 0.6 * b, ay + 0.85 * b];
-  const nL = [ax - 0.8 * b, ay + 0.1 * b], nR = [ax + 0.8 * b, ay + 0.1 * b], nM = [ax, ay + 0.3 * b];
-  const L2 = Lp[3], R2 = Rp[3];
-  const flareL = [L2[0] - 0.15 * b, tipL[1] - 0.15 * b], flareR = [R2[0] + 0.15 * b, tipR[1] - 0.15 * b];
+  const us = [1, 0.74, 0.5, 0.3, 0.16], nU = us.length - 1;
+  const Lp = us.map((u) => [cxAt(u) - w(u), yAt(u)]), Rp = us.map((u) => [cxAt(u) + w(u), yAt(u)]);
+  const rl = 2.0 + rng() * 0.6, rr = 1.9 + rng() * 0.6, three = o.roots === 3 || (o.roots == null && rng() < 0.5);
+  const tipL = [ax - rl * b, ay + 0.1 * b], tipR = [ax + rr * b, ay + 0.2 * b], tipF = [ax + (rng() - 0.5) * 0.6 * b, ay + 0.9 * b];
+  const nL = [ax - 0.8 * b, ay + 0.05 * b], nR = [ax + 0.8 * b, ay + 0.08 * b], nM = [ax, ay + 0.3 * b];
+  const L2 = Lp[nU], R2 = Rp[nU], flareL = [L2[0] - 0.1 * b, tipL[1] - 0.1 * b], flareR = [R2[0] + 0.1 * b, tipR[1] - 0.1 * b];
   const p = pb(B); p.M(...Lp[0]); chain(p, Lp);
   p.Q(...flareL, ...tipL);
-  const under = (a, d, k2) => { const m = mid(a, d); return [m[0], m[1] + k2 * b]; };
-  if (three) { p.Q(...under(tipL, nL, 0.5), ...nL); p.Q(...under(nL, tipF, 0.6), ...tipF); p.Q(...under(tipF, nR, 0.6), ...nR); p.Q(...under(nR, tipR, 0.5), ...tipR); }
-  else { p.Q(...under(tipL, nM, 0.6), ...nM); p.Q(...under(nM, tipR, 0.6), ...tipR); }
+  const under = (a2, d2, k2) => { const m = mid(a2, d2); return [m[0], m[1] + k2 * b]; };
+  if (three) { p.Q(...under(tipL, nL, 0.45), ...nL); p.Q(...under(nL, tipF, 0.55), ...tipF); p.Q(...under(tipF, nR, 0.55), ...nR); p.Q(...under(nR, tipR, 0.45), ...tipR); }
+  else { p.Q(...under(tipL, nM, 0.55), ...nM); p.Q(...under(nM, tipR, 0.55), ...tipR); }
   p.Q(...flareR, ...R2); chain(p, [...Rp].reverse()); p.Z();
   const els = [inkEl(p.d, V(tri[1]))];
-  // lo: the right side, inset from the ink line
-  const ins = 0.7, lo = pb(B); lo.M(Rp[0][0] - ins, Rp[0][1]); chain(lo, Rp.map(([x, y]) => [x - ins, y]));
+  const ins = 0.7, lo = pb(B), kx = 0.1; lo.M(Rp[0][0] - ins, Rp[0][1]); chain(lo, Rp.map(([x, y]) => [x - ins, y]));
   lo.Q(flareR[0] - ins, flareR[1], tipR[0] - 1.2, tipR[1] - 0.4);
-  lo.Q(...(three ? under(nR, tipR, 0.5) : under(nM, tipR, 0.6)).map((v, i) => v - (i ? 0.4 : 1)), ...(three ? nR : nM));
-  lo.L(cxAt(0.18) + 0.2 * w(0.18), yAt(0.18)); chain(lo, [0.18, 0.34, 0.62, 1].map((u) => [cxAt(u) + 0.22 * w(u), yAt(u)]));
-  lo.Z();
-  els.push(pathEl(lo.d, V(tri[2])));
+  lo.Q(...(three ? under(nR, tipR, 0.45) : under(nM, tipR, 0.55)).map((v, i) => v - (i ? 0.4 : 1)), ...(three ? nR : nM));
+  lo.L(cxAt(0.16) + kx * w(0.16), yAt(0.16)); chain(lo, [0.16, 0.3, 0.5, 0.74, 1].map((u) => [cxAt(u) + kx * w(u), yAt(u)]));
+  lo.Z(); els.push(pathEl(lo.d, V(tri[2])));
   const hi = pb(B); hi.M(Lp[0][0] + ins, Lp[0][1]); chain(hi, Lp.map(([x, y]) => [x + ins, y]));
-  chain(hi, [[Lp[3][0] + ins, Lp[3][1]], ...[0.34, 0.62, 1].map((u) => [cxAt(u) - 0.4 * w(u), yAt(u)])]); hi.Z();
+  chain(hi, [[Lp[nU][0] + ins, Lp[nU][1]], ...[0.3, 0.5, 0.74, 1].map((u) => [cxAt(u) - 0.3 * w(u), yAt(u)])]); hi.Z();
   els.push(pathEl(hi.d, V(tri[0])));
-  // bark lines
+  // knots
+  if ((o.knots ?? 2) > 0) { const kn = pb(B); for (let i = 0; i < (o.knots ?? 2); i++) { const u = 0.4 + i * 0.22 + rng() * 0.05, f = (i % 2 ? 0.35 : -0.2), x0 = cxAt(u) + f * w(u), y0 = yAt(u), rx = Math.max(1.1, w(u) * 0.22), ry = rx * 1.45; kn.M(x0 - rx, y0); kn.Q(x0 - rx, y0 - ry, x0, y0 - ry); kn.Q(x0 + rx, y0 - ry, x0 + rx, y0); kn.Q(x0 + rx, y0 + ry, x0, y0 + ry); kn.Q(x0 - rx, y0 + ry, x0 - rx, y0); kn.Z(); } els.push(pathEl(kn.d, V(tri[2]))); }
+  // bark lines, bending with the trunk
   const bk = pb(B), nb = o.bark ?? 3;
-  for (let i = 0; i < nb; i++) { const f = (i / Math.max(1, nb - 1) - 0.5) * 1.1, u0 = 0.16 + rng() * 0.15, u1 = u0 + 0.22 + rng() * 0.2; bk.M(cxAt(u0) + f * w(u0), yAt(u0)); bk.Q(cxAt((u0 + u1) / 2) + (f + 0.15) * w(u0), yAt((u0 + u1) / 2), cxAt(u1) + f * w(u1), yAt(u1)); }
+  for (let i = 0; i < nb; i++) { const f = (i / Math.max(1, nb - 1) - 0.5) * 1.2 + (rng() - 0.5) * 0.1, u0 = 0.12 + rng() * 0.15, u1 = Math.min(0.92, u0 + 0.3 + rng() * 0.25), pts = [0, 1, 2, 3].map((j) => { const u = lerp(u0, u1, j / 3); return [cxAt(u) + (f + (j % 2 ? 0.08 : -0.04)) * w(u), yAt(u)]; }); bk.M(...pts[0]); chain(bk, pts); }
   els.push(strokeEl(bk.d, V(tri[2]), 0.9));
   return { els, top: [cxAt(1), yAt(1)], at: (u) => [cxAt(u), yAt(u)], w };
 }
@@ -176,70 +188,91 @@ function branches(c, list, tri) {
   return inkEl(p.d, V(tri[1]));
 }
 
-/* ---- leafy trees -------------------------------------------------------------------------------- */
-const OAK = [[0, -0.58, 0.5, 0], [-0.6, -0.36, 0.46, 0], [0.62, -0.3, 0.44, 0], [-0.8, 0.02, 0.4, 1], [0.82, 0.08, 0.38, 1], [-0.62, 0.36, 0.37, 2], [0.62, 0.4, 0.35, 2], [0.02, -0.3, 0.36, 0], [-0.3, 0.64, 0.2, 2]];
+/* ---- leafy trees: one mass --------------------------------------------------------------------------------
+   A back silhouette of the whole crown in the darkest tone, then the branches and the trunk, then the clumps
+   from the back forward. Every branch runs into a clump and ends under it. */
+const OAK = [[-0.64, -0.3, 0.52, 0], [0.12, -0.52, 0.5, 0], [0.74, -0.24, 0.46, 0], [-1.08, 0.06, 0.32, 0], [1.14, 0.12, 0.3, 0],
+  [-0.4, -0.1, 0.4, 1], [0.44, -0.08, 0.42, 1], [-0.9, 0.24, 0.35, 1], [0.94, 0.28, 0.33, 1], [0.0, -0.3, 0.3, 1],
+  [-0.5, 0.34, 0.36, 2], [0.5, 0.4, 0.32, 2]];
 const BIRCH = [[0.02, -0.82, 0.3, 0], [-0.46, -0.56, 0.3, 0], [0.44, -0.62, 0.29, 0], [-0.2, -0.3, 0.29, 1], [0.3, -0.2, 0.28, 1], [-0.66, -0.12, 0.27, 2], [0.68, -0.02, 0.26, 2], [0.0, 0.12, 0.24, 2]];
+const WILLOW = [[-0.56, -0.3, 0.5, 0], [0.56, -0.3, 0.5, 0], [0.0, -0.58, 0.46, 0], [-0.8, -0.02, 0.36, 1], [0.8, -0.02, 0.36, 1], [-0.3, -0.12, 0.36, 1], [0.3, -0.1, 0.34, 2]];
 function leafTree(c, cfg) {
   const { B, rng, sx, ax, ay, k } = c, R = cfg.R * k, H = cfg.H * k;
   const cx = ax + (cfg.lean || 0) * sx * R, cy = ay - H;
   const keep = cfg.layout.slice(0, cfg.count ?? cfg.layout.length);
-  const cl = keep.map(([dx, dy, r, d], i) => ({ x: cx + (dx * sx + (rng() - 0.5) * 0.12) * R, y: cy + (dy + (rng() - 0.5) * 0.1) * R, r: r * (0.92 + rng() * 0.22) * R, d, i }));
+  const cl = keep.map(([dx, dy, r, d], i) => ({ x: cx + (dx * sx + (rng() - 0.5) * 0.1) * R, y: cy + (dy + (rng() - 0.5) * 0.08) * R, r: r * (0.86 + rng() * 0.3) * R, d, i }));
   const ramp = (i) => RAMP[cfg.ramps[i % cfg.ramps.length]];
-  const nl = (r) => 6;
-  const make = (m) => clump(B, rng, m.x, m.y, m.r * cfg.sq, m.r * 0.86, nl(m.r), byDepth(ramp(m.i), m.d), { noHi: (m.d === 0 && cfg.thin) || (m.d === 1 && m.i % 2) });
   const els = [];
-  const tr = trunk(c, { H: H + 0.12 * R, b: cfg.b * R, t: cfg.t * R, lean: (cfg.lean || 0) * R, sway: cfg.sway * R, tri: cfg.tri, bark: cfg.bark, roots: cfg.roots, pow: cfg.pow });
-  { const bk = cl.filter((q) => q.d === 0).map((m) => clumpParts(B, rng, m.x, m.y, m.r * cfg.sq, m.r * 0.86, nl(m.r), byDepth(ramp(m.i), 0), { noHi: true }));
-    const mg = (key) => bk.map((q) => q[key]).join("");
-    for (const g of [0, 1, 2]) { const pick = bk.filter((q) => q.bf === bk[g]?.bf); }
-    // one ink path per tone of the back tier (clumps of the same ramp share a fill)
-    for (const q of bk) els.push(inkEl(q.base, q.bf)); }
-  const top = tr.top, bl = cfg.branches.map(([ex, ey, w0, w1, bend]) => [[top[0], top[1] + 0.2 * R], [cx + ex * sx * R, cy + ey * R], w0 * R, w1 * R, bend * R * sx]);
+  // the back silhouette: the whole crown, darkest tone
+  const xs = cl.map((m) => m.x - m.r), xe = cl.map((m) => m.x + m.r), ys = cl.map((m) => m.y - m.r * 0.86), ye = cl.map((m) => m.y + m.r * 0.86);
+  const sx0 = Math.min(...xs), sx1 = Math.max(...xe), sy0 = Math.min(...ys), sy1 = Math.max(...ye) - 0.1 * R;
+  const sil = ring(rng, (sx0 + sx1) / 2, (sy0 + sy1) / 2, (sx1 - sx0) * 0.46, (sy1 - sy0) * 0.44, 11, { jit: 0.1, bulge: 0.55 });
+  els.push(inkEl(full(B, sil), V(ramp(0)[4])));
+  const hk = cfg.hook ? cfg.hook({ cx, cy, R, cl }) : null;
+  if (hk) els.push(...hk.back);
+  const tr = trunk(c, { H: H + 0.1 * R, b: cfg.b * R, t: cfg.t * R, lean: (cfg.lean || 0) * R, sway: cfg.sway * R, tri: cfg.tri, bark: cfg.bark, roots: cfg.roots, pow: cfg.pow, knots: cfg.knots });
+  // branches: to every clump hanging below the fork and to the largest ones above it
+  const F = [tr.top[0], tr.top[1] + 0.05 * R], low = cl.filter((m) => m.y > F[1] - 0.1 * R), up = cl.filter((m) => m.y <= F[1] - 0.1 * R).sort((a, b) => b.r - a.r).slice(0, cfg.upBranches ?? 3);
+  const bl = [...low, ...up].map((m) => { const e = [lerp(m.x, F[0], 0.25), lerp(m.y, F[1], 0.25)], d = Math.hypot(e[0] - F[0], e[1] - F[1]); return [F, e, cfg.bw * R, cfg.bw * 0.4 * R, (m.x > F[0] ? -1 : 1) * 0.1 * d * (rng() < 0.5 ? 1 : -0.6)]; });
   els.push(branches(c, bl, cfg.tri), ...tr.els);
-  for (const m of cl.filter((q) => q.d > 0)) els.push(...make(m));
+  if (hk) els.push(...hk.front);
+  // clumps, back to front; marks in the hi tone on the lit side, in the lo tone on the shaded side
+  const order2 = [...cl].sort((a, b) => a.d - b.d || a.y - b.y);
+  for (const m of order2) {
+    const tn = byDepth(ramp(m.i), m.d), lit = m.x < cx + 0.05 * R, mk = [];
+    const q = clumpParts(B, rng, m.x, m.y, m.r * cfg.sq, m.r * 0.86, m.r > 12 * k ? 7 : 6, tn, {});
+    els.push(...partEls(q));
+    if (m.d === 0) continue;
+    const n = Math.max(2, Math.round(m.r / (5 * k))), p = pb(B);
+    for (let j = 0; j < n; j++) { const a = rng() * 6.28, rr = (0.15 + rng() * 0.35) * m.r, x0 = m.x + Math.cos(a) * rr * 0.9 + (lit ? 0.1 : -0.05) * m.r, y0 = m.y + Math.sin(a) * rr * 0.5, w2 = (1.5 + rng() * 1.3) * k; p.M(x0 - w2, y0); p.Q(x0 - w2 * 0.2, y0 - w2 * 1.1, x0 + w2, y0 - w2 * 0.2); }
+    els.push(strokeEl(p.d, V(lit ? tn[0] : tn[2]), 0.9));
+  }
   const fr = cfg.fruit;
   if (fr) {
     const pts = [];
     for (const m of cl.filter((q) => q.d > 0)) for (let j = 0; j < 2; j++) { const a = 0.4 + rng() * 1.8; pts.push([m.x + Math.cos(a) * m.r * 0.6, m.y + Math.sin(a) * m.r * 0.4]); }
     els.push(strokeEl(dotsD(B, pts), LINE, 4.6 * Math.max(1, k * 0.9)), strokeEl(dotsD(B, pts), V(fr), 3.2 * Math.max(1, k * 0.9)), strokeEl(dotsD(B, pts.map(([x, y]) => [x - 0.6, y - 0.7])), V(fr + "-hi"), 1.1));
   }
-  return finish(c, els, H + 0.95 * R, { shadow: 0.72 * R, r: cfg.r ?? 0.32 * c.size });
+  const res = { els, cl, cx, cy, R, tr };
+  if (cfg.extra) cfg.extra(res, els);
+  return finish(c, els, H + 1.0 * R, { shadow: 1.0 * R, contact: Math.max(0.4 * R, 2.6 * cfg.b * R), r: cfg.r ?? 0.32 * c.size });
 }
-/* Broadleaf (oak-like). opts: seed, autumn, tall (extra trunk height in px), trunkW (a multiplier). size 0.6, 1, 1.4 */
+/* Broadleaf (oak-like), wider than tall. opts: seed, autumn, tall (extra trunk height in px), trunkW (a multiplier). size 0.6, 1, 1.4 */
 export function broadleaf(x, y, size = 1, view = 0, o = {}) {
   const c = ctx("broadleaf", x, y, size, view, o);
-  return leafTree(c, { R: 34, H: 41 + (o.tall || 0) / c.k, layout: OAK, count: size < 0.8 ? 7 : 9, sq: 1.12, ramps: o.autumn ? ["autumnA", "autumnB"] : ["leaf"], b: 0.2 * (o.trunkW || 1), t: 0.1 * (o.trunkW || 1), sway: 0.05 * (c.rng() - 0.5) * 2, lean: (c.rng() - 0.5) * 0.12, branches: [[-0.5, -0.22, 0.07, 0.025, 0.1], [0.52, -0.3, 0.07, 0.025, -0.08], [0.0, -0.5, 0.05, 0.02, 0.05]], tri: TRI("wood"), thin: true, fruit: o.fruit, bark: 2 });
+  return leafTree(c, { R: 30, H: 34 + (o.tall || 0) / c.k, layout: OAK, count: size < 0.8 ? 7 : 9, sq: 1.14, ramps: o.autumn ? ["autumnA", "autumnB"] : ["leaf"], b: 0.2 * (o.trunkW || 1), t: 0.1 * (o.trunkW || 1), sway: 0.1 * (c.rng() < 0.5 ? 1 : -1), lean: (c.rng() - 0.5) * 0.1, bw: 0.07, tri: TRI("wood"), fruit: o.fruit, bark: 3, knots: 2 });
 }
 export function fruitTree(x, y, size = 1, view = 0, o = {}) { const r = broadleaf(x, y, size, view, { ...o, fruit: o.fruit || "red" }); r.id = "fruitTree"; return r; }
 /* Birch: a slim pale trunk with dark marks, an airy lighter crown. */
 export function birch(x, y, size = 1, view = 0, o = {}) {
-  const c = ctx("birch", x, y, size, view, o);
-  const r = leafTree(c, { R: 33, H: 48, layout: BIRCH, count: 8, sq: 1.05, ramps: ["birch"], b: 0.1, t: 0.055, sway: 0.1 * (c.rng() - 0.5) * 2, lean: (c.rng() - 0.5) * 0.16, branches: [[-0.4, -0.35, 0.04, 0.015, 0.06], [0.42, -0.4, 0.04, 0.015, -0.05], [0.02, -0.7, 0.03, 0.012, 0.03]], tri: TRI("cream"), bark: 0, roots: 2, pow: 1.8, r: 0.25 * size });
-  // dark bark marks across the pale trunk
-  const { B, rng, ax, ay, k } = c, p = pb(B), n = 6; for (let i = 0; i < n; i++) { const yy = ay - (6 + i * 7 + rng() * 3) * k, xx = ax + (rng() - 0.5) * 2.2 * k + c.sx * 0.6 * i * 0.3 * k, w = (1.6 + rng() * 2) * k; p.M(xx - w / 2, yy); p.L(xx + w / 2, yy + 0.3); }
-  const at = r.body.indexOf("</g>"); r.body = r.body.slice(0, at) + strokeEl(p.d, V("hole"), 1.5 * Math.max(0.8, k * 0.8)) + r.body.slice(at);
-  r.svg = r.shadow + r.body; r.bytes = Buffer.byteLength(r.svg); r.bbox = [B.x0 - 1, B.y0 - 1, B.x1 + 1, B.y1 + 1]; return r;
+  const c = ctx("birch", x, y, size, view, o), { B, rng, ax, ay, k } = c;
+  const marks = [];
+  const r = leafTree(c, { R: 33, H: 46, layout: BIRCH, count: 8, sq: 1.05, ramps: ["birch"], b: 0.09, t: 0.05, sway: 0.1 * (c.rng() - 0.5) * 2, lean: (c.rng() - 0.5) * 0.14, bw: 0.04, upBranches: 2, tri: TRI("cream"), bark: 0, knots: 0, roots: 2, pow: 1.8, r: 0.25 * size,
+    extra: (res, els) => { const p = pb(B), n = 7; for (let i = 0; i < n; i++) { const u = 0.1 + i * 0.11 + rng() * 0.04, [x0, y0] = res.tr.at(u), w = (1.7 + rng() * 2.2) * k, ww = res.tr.w(u); p.M(x0 - ww * 0.5 + rng() * ww * 0.6, y0); p.L(x0 + w * 0.5, y0 + 0.3); } els.push(strokeEl(p.d, V("hole"), 1.5 * Math.max(0.8, k * 0.8))); } });
+  return r;
 }
-/* Willow: a drooping dome with hanging strands. */
-const WILLOW = [[-0.5, -0.3, 0.5, 0], [0.5, -0.3, 0.5, 0], [0.0, -0.58, 0.46, 0], [-0.72, -0.02, 0.34, 1], [0.72, -0.02, 0.34, 1], [0.0, -0.12, 0.38, 2]];
+/* Willow: a drooping dome with curtains of hanging strands that sway. */
 export function willow(x, y, size = 1, view = 0, o = {}) {
-  const c = ctx("willow", x, y, size, view, o), R0 = 32;
-  const r = leafTree(c, { R: R0, H: 36, layout: WILLOW, sq: 1.15, ramps: ["willow"], b: 0.2, t: 0.12, sway: 0.06 * (c.rng() - 0.5) * 2, lean: (c.rng() - 0.5) * 0.1, branches: [[-0.4, -0.3, 0.07, 0.025, 0.08], [0.4, -0.3, 0.07, 0.025, -0.06]], tri: TRI("woodDark"), thin: true, bark: 3, r: 0.32 * size });
-  const { B, rng, ax, ay, k, sx } = c, R = R0 * k, cy = ay - 36 * k;
-  const strand = (p, i, n, lenK) => { const f = (i + 0.5) / n * 2 - 1, x0 = ax + f * R * 1.02, y0 = cy + (0.05 + 0.3 * f * f) * R, len = (0.45 + rng() * 0.5) * R * lenK * (1.1 - 0.3 * Math.abs(f)), dx = (rng() - 0.5) * 3 * k - f * 2 * k; p.M(x0, y0); p.Q(x0 + dx * 0.6, y0 + len * 0.5, x0 + dx, y0 + len); };
-  const back = pb(B), front = pb(B), hi = pb(B);
-  for (let i = 0; i < 7; i++) strand(back, i, 7, 0.85);
-  for (let i = 0; i < 9; i++) strand(front, i, 9, 1);
-  // light strands, thin, over the front ones on the lit side
-  for (let i = 0; i < 3; i++) { const f = -0.8 + i * 0.4, x0 = ax + f * R * 1.0 - 1.2 * k, y0 = cy + (0.1 + 0.3 * f * f) * R; hi.M(x0, y0); hi.Q(x0 - 0.5 * k, y0 + 0.35 * R, x0 - 1 * k, y0 + (0.5 + rng() * 0.3) * R); }
-  const els = [strokeEl(back.d, LINE, 3.2 * Math.max(1, k)), strokeEl(back.d, V("moss-lo"), 1.9 * Math.max(1, k))];
-  const front2 = [strokeEl(front.d, LINE, 3.2 * Math.max(1, k)), strokeEl(front.d, V("moss"), 1.9 * Math.max(1, k)), strokeEl(hi.d, V("moss-hi"), 0.9)];
-  // back strands go under the crown (after the trunk is drawn), front strands over it
-  const g0 = r.body.indexOf(">") + 1, g1 = r.body.lastIndexOf("</g>");
-  const inner = r.body.slice(g0, g1), firstClump = inner.indexOf("<path");
-  r.body = r.body.slice(0, g0) + els.join("") + inner + front2.join("") + r.body.slice(g1);
-  r.svg = r.shadow + r.body; r.bytes = Buffer.byteLength(r.svg); r.bbox = [B.x0 - 1, B.y0 - 1, B.x1 + 1, B.y1 + 1]; r.id = "willow"; return r;
+  const c = ctx("willow", x, y, size, view, o), { B, rng, sx, ax, ay, k } = c;
+  const curtain = (res, x0, x1, fillName, lineName, behind) => {
+    const { cx, cy, R } = res, n = Math.max(4, Math.round((x1 - x0) / (5 * k))), top = (x) => cy0(res, x) - 2 * k, ph = rng() * 6, sw = (y) => Math.sin(y / (11 * k) + ph) * 2.6 * k;
+    const tips = []; for (let i = 0; i < n; i++) { const x = lerp(x0, x1, (i + 0.5) / n), t0 = top(x), room = ay - 3 * k - t0, len = room * (behind ? 0.62 : 0.8) * (0.74 + rng() * 0.3) * (1 - 0.25 * Math.pow(Math.abs(x - cx) / (1.1 * R), 2)); tips.push({ x, t0, tx: x + sw(t0 + len) , ty: t0 + len }); }
+    const p = pb(B), ln = pb(B);
+    p.M(x0, top(x0));
+    tips.forEach((t, i) => { const nx = tips[i + 1], px = i ? tips[i - 1].tx : x0, bx = lerp(px, t.tx, 0.5); p.Q(lerp(bx, t.tx, 0.4), lerp(t.t0, t.ty, 0.7), t.tx, t.ty); const mx = (t.tx + (nx ? nx.tx : x1)) / 2, my = nx ? Math.min(t.ty, nx.ty) - (2 + rng() * 6) * k : top(x1) + 8 * k; p.Q(lerp(t.tx, mx, 0.5), lerp(t.ty, my, 0.2), mx, my); });
+    p.L(x1, top(x1)); p.Z();
+    for (const t of tips) { ln.M(t.x, t.t0 + 3 * k); ln.Q(lerp(t.x, t.tx, 0.2), lerp(t.t0, t.ty, 0.55), t.tx, t.ty - 3 * k); }
+    return [inkEl(p.d, V(fillName)), strokeEl(ln.d, V(lineName), 0.8)];
+  };
+  const r = leafTree(c, { R: 30, H: 44, layout: WILLOW, sq: 1.18, ramps: ["willow"], b: 0.18, t: 0.11, sway: 0.08 * (c.rng() < 0.5 ? 1 : -1), lean: (c.rng() - 0.5) * 0.1, bw: 0.07, upBranches: 2, tri: TRI("woodDark"), bark: 3, knots: 1, r: 0.32 * size,
+    hook: (res) => {
+      const R = res.R, cx = res.cx, hl = pb(B);
+      for (let i = 0; i < 6; i++) { const x = cx - 1.0 * R + i * 0.16 * R, y0 = cy0(res, x); hl.M(x - 1 * k, y0 + 6 * k); hl.Q(x - 1.5 * k, y0 + 0.35 * R, x - 2.4 * k, y0 + (0.5 + rng() * 0.3) * R); }
+      return { back: curtain(res, cx - 1.15 * R, cx + 1.15 * R, "moss-lo", "pine-lo", true), front: [...curtain(res, cx - 1.1 * R, cx - 0.28 * R, "moss", "moss-lo", false), ...curtain(res, cx + 0.3 * R, cx + 1.05 * R, "moss", "moss-lo", false), strokeEl(hl.d, V("moss-hi"), 0.9)] };
+    } });
+  return r;
 }
+const cy0 = (res, x) => res.cy + (0.02 + 0.34 * Math.pow((x - res.cx) / (1.05 * res.R), 2)) * res.R;
 
 /* ---- feathered fronds (palm, fern) ---------------------------------------------------------------- */
 function frond(p, K, th, L, o = {}) {
@@ -259,11 +292,11 @@ export function palm(x, y, size = 1, view = 0, o = {}) {
   const els = [...tr.els], K = [tr.top[0], tr.top[1] + 1.5 * k];
   const rp = pb(B); for (let i = 1; i <= 9; i++) { const u = i / 10.5, [cx2, y2] = tr.at(u), w = tr.w(u); rp.M(cx2 - w, y2); rp.Q(cx2, y2 + 1.8 * k, cx2 + w, y2); }
   els.push(strokeEl(rp.d, V("cork-lo"), 0.9));
-  const n = o.fronds || 8, fr = [];
+  const n = o.fronds || 11, fr = [];
   for (let i = 0; i < n; i++) { const th = Math.PI + ((i + 0.5) / n) * Math.PI + (rng() - 0.5) * 0.2, up = -Math.sin(th); fr.push({ th, L: R * (0.95 + rng() * 0.2) * (0.75 + 0.3 * up), up }); }
-  fr.push({ th: Math.PI / 2 + (rng() - 0.5) * 0.9, L: R * 0.78, up: -1, front: true });
+  fr.push({ th: Math.PI / 2 + (rng() - 0.5) * 0.9, L: R * 0.78, up: -1, front: true }, { th: Math.PI / 2 + 0.9 + rng() * 0.3, L: R * 0.7, up: -0.6 }, { th: Math.PI / 2 - 0.9 - rng() * 0.3, L: R * 0.7, up: -0.6 });
   fr.sort((a, b) => b.up - a.up);
-  const paint = (f) => { const p = pb(B), cs = Math.cos(f.th); frond(p, K, f.th, f.L, { m: 5, wd: 0.17, g: 0.9 + 0.7 * Math.abs(cs) }); return inkEl(p.d, V(cs < -0.3 ? "leaf-hi" : cs > 0.3 ? "leaf-lo" : "leaf")); };
+  const paint = (f) => { const p = pb(B), cs = Math.cos(f.th); frond(p, K, f.th, f.L, { m: 5, wd: 0.21, g: 0.9 + 0.7 * Math.abs(cs) }); return inkEl(p.d, V(cs < -0.3 ? "leaf-hi" : cs > 0.3 ? "leaf-lo" : "leaf")); };
   for (const f of fr.filter((f) => f.up > 0.45)) els.push(paint(f));
   const nuts = [[-2.4, 2.6], [0.8, 3.4], [2.8, 2.2]].map(([a, b]) => [K[0] + a * k, K[1] + b * k]);
   els.push(strokeEl(dotsD(B, nuts), LINE, 5.4 * Math.max(1, k)), strokeEl(dotsD(B, nuts), V("woodDark"), 3.8 * Math.max(1, k)), strokeEl(dotsD(B, nuts.map(([a, b]) => [a - 0.7, b - 0.8])), V("woodDark-hi"), 1.1));
@@ -312,21 +345,36 @@ export function pine(x, y, size = 1, view = 0, o = {}) {
 }
 
 /* ---- low plants ----------------------------------------------------------------------------------- */
-/* Bush (round, lobed). opts: autumn, mat (a ramp name), flowers. */
+/* Bush (round, lobed): a dark back mass, clumps over it, leaf marks. opts: autumn, ramp. */
 export function bush(x, y, size = 1, view = 0, o = {}) {
-  const c = ctx("bush", x, y, size, view, o), { B, rng, sx, ax, ay, k } = c, R = 15 * k, rp = RAMP[o.ramp || (o.autumn ? "autumnA" : "leaf")];
-  const L = [[0.0, -0.5, 0.62, 0], [-0.55, -0.1, 0.52, 1], [0.58, -0.05, 0.5, 2]];
-  const els = [];
-  for (const [dx, dy, r, d] of L) els.push(...clump(B, rng, ax + dx * sx * R, ay - R * 0.5 + dy * R * 0.9, r * R * 1.2, r * R, 6, byDepth(rp, d), { noHi: d === 0 }));
-  return finish(c, els, 1.7 * R, { shadow: 1.05 * R, r: 0.25 * size });
+  const c = ctx("bush", x, y, size, view, o), { B, rng, sx, ax, ay, k } = c, R = 15 * k, rp = RAMP[o.ramp || (o.autumn ? "autumnA" : "leaf")], els = [];
+  const L = [[0, -0.5, 0.58, 0], [-0.66, -0.08, 0.5, 1], [0.7, -0.04, 0.46, 1], [-0.1, 0.1, 0.44, 2], [0.38, -0.5, 0.34, 1]];
+  const cl = L.map(([dx, dy, r, d]) => ({ x: ax + (dx * sx + (rng() - 0.5) * 0.08) * R, y: ay - 0.5 * R + (dy + (rng() - 0.5) * 0.06) * R * 0.95, r: r * (0.9 + rng() * 0.2) * R, d }));
+  els.push(inkEl(full(B, ring(rng, ax, ay - 0.62 * R, 1.3 * R, 0.78 * R, 9, { jit: 0.08, bulge: 0.5 })), V(rp[4])));
+  for (const m of cl.sort((a, b) => a.d - b.d || a.y - b.y)) {
+    const tn = byDepth(rp, m.d), lit = m.x < ax + 0.05 * R;
+    els.push(...partEls(clumpParts(B, rng, m.x, m.y, m.r * 1.15, m.r * 0.9, 6, tn, {})));
+    if (m.d) { const p = pb(B); for (let j = 0; j < 2; j++) { const x0 = m.x + (rng() - 0.5) * m.r, y0 = m.y + (rng() - 0.4) * m.r * 0.4, w2 = 1.5 * k; p.M(x0 - w2, y0); p.Q(x0 - w2 * 0.2, y0 - w2 * 1.1, x0 + w2, y0 - w2 * 0.2); } els.push(strokeEl(p.d, V(lit ? tn[0] : tn[2]), 0.9)); }
+    if (o.flowers) els.push(strokeEl(dotsD(B, [[m.x - 0.3 * m.r, m.y - 0.2 * m.r], [m.x + 0.3 * m.r, m.y]]), V(o.flowers), 2.8 * Math.max(1, k)));
+  }
+  return finish(c, els, 1.7 * R, { shadow: 1.2 * R, contact: 1.1 * R, r: 0.25 * size });
 }
-/* Hedge segment along a world axis. opts: axis "x" or "y", len (world units, 2). */
+/* Hedge segment along a world axis: a dark back mass, two rows of clumps, berries optional. opts: axis, len, berries. */
 export function hedge(x, y, size = 1, view = 0, o = {}) {
-  const c = ctx("hedge", x, y, size, view, o), { B, rng, ax, ay, k, S } = c, { u } = frame(c, o.axis || "x"), R = 11 * k, len = (o.len || 2) * S * c.size, n = Math.max(3, Math.round(len / (1.5 * R))), els = [];
-  const cl = []; for (let i = 0; i < n; i++) { const s = (i / (n - 1) - 0.5) * len; cl.push([ax + u[0] * s, ay + u[1] * s + (rng() - 0.5) * 1.5 * k]); }
-  cl.sort((a, b) => a[1] - b[1]);
-  cl.forEach((q, i) => els.push(...clump(B, rng, q[0], q[1] - R * 0.7, R * 1.15, R * 0.95, 6, byDepth(RAMP.leaf, 1 + (i % 2)), { noHi: i === 0 })));
-  const r = finish(c, els, 2 * R, { shadow: len * 0.55, r: 0.25 * size });
+  const c = ctx("hedge", x, y, size, view, o), { B, rng, ax, ay, k, S } = c, { u } = frame(c, o.axis || "x"), R = 11 * k, len = (o.len || 2) * S * c.size, n = Math.max(4, Math.round(len / (1.2 * R))), els = [];
+  const pts = []; for (let i = 0; i < n; i++) { const s = (i / (n - 1) - 0.5) * len; pts.push({ x: ax + u[0] * s, y: ay + u[1] * s, r: R * (0.92 + rng() * 0.3), up: (rng() - 0.5) * 2 * k }); }
+  pts.sort((a, b) => a.y - b.y);
+  const sd = pb(B); for (const m of pts) { const cy = m.y - m.r * 0.5, e = ring(rng, m.x, cy, m.r * 1.35, m.r * 1.05, 6, { jit: 0.06, bulge: 0.5 }); sd.M(...e.v[0]); for (let i = 0; i < 6; i++) sd.Q(...e.c[i], ...e.v[(i + 1) % 6]); sd.Z(); }
+  els.push(inkEl(sd.d, V("pine-lo")));
+  pts.forEach((m, i) => {
+    const tn = byDepth(RAMP.leaf, 1 + (i % 2)), lit = m.x < ax;
+    els.push(...partEls(clumpParts(B, rng, m.x, m.y - m.r * 0.95 + m.up, m.r * 1.15, m.r * 0.9, 6, tn, {})));
+    const p = pb(B); for (let j = 0; j < 2; j++) { const x0 = m.x + (rng() - 0.5) * m.r, y0 = m.y - m.r * 0.95 + (rng() - 0.4) * m.r * 0.4, w2 = 1.5 * k; p.M(x0 - w2, y0); p.Q(x0 - w2 * 0.2, y0 - w2 * 1.1, x0 + w2, y0 - w2 * 0.2); } els.push(strokeEl(p.d, V(lit ? tn[0] : tn[2]), 0.9));
+    if (o.berries) els.push(strokeEl(dotsD(B, [[m.x - 0.3 * m.r, m.y - 1.1 * m.r], [m.x + 0.35 * m.r, m.y - 0.7 * m.r]]), V(o.berries), 2.6 * Math.max(1, k)));
+  });
+  const shp = pb(B); for (const m of pts) shp.M(m.x - 1.2 * m.r, m.y), shp.Q(m.x - 1.2 * m.r, m.y - 0.5 * m.r, m.x, m.y - 0.5 * m.r), shp.Q(m.x + 1.2 * m.r, m.y - 0.5 * m.r, m.x + 1.2 * m.r, m.y), shp.Q(m.x + 1.2 * m.r, m.y + 0.5 * m.r, m.x, m.y + 0.5 * m.r), shp.Q(m.x - 1.2 * m.r, m.y + 0.5 * m.r, m.x - 1.2 * m.r, m.y), shp.Z();
+  const bx = pts.map((m) => m.x), by = pts.map((m) => m.y), mr = Math.max(...pts.map((m) => m.r));
+  const r = finish(c, els, 2.2 * R, { shadowPath: shp.d, shadowBox: [Math.min(...bx) - 1.2 * mr, Math.min(...by) - 0.5 * mr, Math.max(...bx) + 1.2 * mr, Math.max(...by) + 0.5 * mr], r: 0.25 * size });
   if (c.o.scene) { const hl = (o.len || 2) / 2 * c.size, [dx, dy] = (o.axis || "x") === "x" ? [hl, 0.3 * c.size] : [0.3 * c.size, hl]; r.bb = [c.x - dx, c.y - dy, 0, c.x + dx, c.y + dy, 0.8]; }
   return r;
 }
@@ -373,42 +421,39 @@ function rockFaces(B, rng, cx, cy, rx, h, o = {}) {
   const n = o.n || 6, ry = rx * 0.56, g = [], m = [], t = [], ang = [], ph = rng() * 6;
   for (let i = 0; i < n; i++) { const a = ph + (i / n) * Math.PI * 2 + (rng() - 0.5) * 0.4, r = 1 + (rng() - 0.5) * 0.3; ang.push(a); g.push([cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r]); }
   const h1 = h * (0.5 + rng() * 0.15), h2 = h;
-  g.forEach((p, i) => { const a = ang[i], sh = 0.86 + rng() * 0.1; m.push([cx + (p[0] - cx) * sh, cy + (p[1] - cy) * sh - h1 * (0.85 + rng() * 0.3)]); t.push([cx + (p[0] - cx) * (0.42 + rng() * 0.12), cy + (p[1] - cy) * (0.42 + rng() * 0.12) - h2 * (0.9 + rng() * 0.2)]); });
+  g.forEach((p) => { const sh = 0.86 + rng() * 0.1; m.push([cx + (p[0] - cx) * sh, cy + (p[1] - cy) * sh - h1 * (0.85 + rng() * 0.3)]); t.push([cx + (p[0] - cx) * (0.42 + rng() * 0.12), cy + (p[1] - cy) * (0.42 + rng() * 0.12) - h2 * (0.9 + rng() * 0.2)]); });
   const polys = [], tone = (a, up) => { const c2 = Math.cos(a); return up ? (c2 < -0.45 ? 0 : c2 < 0.35 ? 1 : 2) : (c2 < -0.2 ? 1 : 2); };
   for (let i = 0; i < n; i++) {
     const j = (i + 1) % n, a = ang[i] + (ang[j] - ang[i] + (j === 0 ? Math.PI * 2 : 0)) / 2, sn = Math.sin(a);
-    if (sn > -0.25) polys.push({ pts: [g[i], g[j], m[j], m[i]], tone: tone(a, false) });
-    if (sn > -0.7) polys.push({ pts: [m[i], m[j], t[j], t[i]], tone: tone(a, true) });
+    if (sn > -0.25) polys.push({ pts: [g[i], g[j], m[j], m[i]], tone: tone(a, false), kind: "side" });
+    if (sn > -0.7) polys.push({ pts: [m[i], m[j], t[j], t[i]], tone: tone(a, true), kind: "slope" });
   }
-  polys.push({ pts: t, tone: 0, top: true });
+  polys.push({ pts: t, tone: 0, kind: "top" });
   return polys;
 }
-function rockEls(B, polys, tones, snowTop) {
-  const g = [[], [], []];
-  for (const q of polys) { const tn = q.top ? (snowTop ? "top" : 0) : q.tone; g[q.top ? 0 : q.tone].push(q); }
-  const els = [];
-  for (const tIdx of [2, 1, 0]) { if (!g[tIdx].length) continue; const p = pb(B); for (const q of g[tIdx]) { p.M(...q.pts[0]); for (let i = 1; i < q.pts.length; i++) p.L(...q.pts[i]); p.Z(); } els.push(inkEl(p.d, V(tones[tIdx]))); }
+const hullOf = (pts) => { const P2 = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o2, a, b) => (a[0] - o2[0]) * (b[1] - o2[1]) - (a[1] - o2[1]) * (b[0] - o2[0]), lo = [], up = []; for (const q of P2) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); } for (const q of [...P2].reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); } return [...lo.slice(0, -1), ...up.slice(0, -1)]; };
+/* faces by tone without ink, hairline edges in the lo tone, one ink line round the whole rock */
+function rockEls(B, polys, tones, cap) {
+  const els = [], all = polys.flatMap((q) => q.pts);
+  for (const tIdx of [2, 1, 0]) { const fl = polys.filter((q) => (q.kind === "top" ? 0 : q.tone) === tIdx); if (!fl.length) continue; const p = pb(B); for (const q of fl) polyD(p, q.pts); els.push(pathEl(p.d, V(tones[tIdx]))); }
+  if (cap) { const t3 = TRI(cap); for (const tIdx of [2, 1, 0]) { const fl = polys.filter((q) => q.kind !== "side" && (q.kind === "top" ? 0 : q.tone) === tIdx); if (!fl.length) continue; const p = pb(B); for (const q of fl) polyD(p, q.pts); els.push(pathEl(p.d, V(t3[tIdx]))); } }
+  const ed = pb(B); for (const q of polys) polyD(ed, q.pts); els.push(strokeEl(ed.d, V(tones[2]), 0.6));
+  const hp = pb(B); polyD(hp, hullOf(all)); els.push(pathEl(hp.d, "none", ` stroke="${LINE}"`));
   return els;
 }
 /* Boulder with flat faces in three tones. opts: moss, snow. */
 export function boulder(x, y, size = 1, view = 0, o = {}) {
   const c = ctx("boulder", x, y, size, view, o), { B, rng, ax, ay, k } = c, rx = 11 * k, h = 11 * k;
   const polys = rockFaces(B, rng, ax, ay - 1 * k, rx, h, {});
-  const cap = o.snow ? "snow" : o.moss ? "moss" : null;
-  const els = rockEls(B, polys, TRI("stone"));
-  if (cap) { // the top and the lit upper faces take the cap's tones
-    const p = [pb(B), pb(B), pb(B)]; for (const q of polys) { if (!q.top && q.pts[0][1] < ay - h * 0.3) continue; const tIdx = q.top ? 0 : q.tone; if (!q.top && q.pts[3][1] > ay - h * 0.55) continue; p[q.top ? 0 : Math.min(2, q.tone + 0)].M(...q.pts[0]); for (let i = 1; i < q.pts.length; i++) p[q.top ? 0 : Math.min(2, q.tone)].L(...q.pts[i]); p[q.top ? 0 : Math.min(2, q.tone)].Z(); }
-    const t3 = TRI(cap); [2, 1, 0].forEach((i) => { if (p[i].d) els.push(inkEl(p[i].d, V(t3[i]))); });
-  }
-  return finish(c, els, h + 4 * k, { shadow: 1.1 * rx, r: 0.3 * size });
+  const els = rockEls(B, polys, TRI("stone"), o.snow ? "snow" : o.moss ? "moss" : null);
+  return finish(c, els, h + 4 * k, { shadow: 1.5 * rx, contact: 1.15 * rx, r: 0.3 * size });
 }
 /* A pile of three rocks, back to front. */
 export function rocks(x, y, size = 1, view = 0, o = {}) {
   const c = ctx("rocks", x, y, size, view, o), { B, rng, sx, ax, ay, k } = c, els = [];
   const spec = [[-0.3 * sx, -0.5, 8.5, 9], [0.65 * sx, -0.15, 6.5, 6], [-0.35 * sx, 0.3, 5.5, 5]];
-  for (const [dx, dy, rx, h] of spec) { const polys = rockFaces(B, rng, ax + dx * 12 * k, ay + dy * 6 * k - 1 * k, rx * k, h * k, { n: 5 }); els.push(...rockEls(B, polys, TRI("stone"))); }
-  if (o.moss) { const p = pb(B); p.M(ax - 7 * k, ay - 14 * k); p.Q(ax - 3 * k, ay - 17 * k, ax + 1 * k, ay - 13 * k); p.Q(ax - 2 * k, ay - 11 * k, ax - 7 * k, ay - 14 * k); p.Z(); els.push(inkEl(p.d, V("moss"))); }
-  return finish(c, els, 18 * k, { shadow: 17 * k, r: 0.5 * size });
+  for (const [dx, dy, rx, h] of spec) { const polys = rockFaces(B, rng, ax + dx * 12 * k, ay + dy * 6 * k - 1 * k, rx * k, h * k, { n: 5 }); els.push(...rockEls(B, polys, TRI("stone"), o.moss ? "moss" : null)); }
+  return finish(c, els, 18 * k, { shadow: 21 * k, contact: 15 * k, r: 0.5 * size });
 }
 
 /* ---- smoke ---------------------------------------------------------------------------------------- */
@@ -425,21 +470,22 @@ export function smoke(x, y, size = 1, view = 0, o = {}) {
 }
 
 /* ---- the ground ------------------------------------------------------------------------------------ */
-/* a mound: Lp, scalloped bottom, Rp, then a crest over a shoulder and the peak; hi upper left, lo lower right */
+/* a mound with two humps: scalloped bottom edge on the ground, a crest over shoulders and peaks; hi upper left, lo lower right */
 function moundEls(B, rng, cx, cy, rx, h, tn, o = {}) {
-  const ry = rx * 0.42, m = o.m || Math.max(4, Math.round(rx / 7)), v = [], c = [];
-  const Lp = [cx - rx, cy], Rp = [cx + rx * (0.9 + rng() * 0.2), cy + ry * 0.1];
+  const ry = rx * 0.4, m = o.m || Math.max(5, Math.round(rx / 5.5)), v = [], c = [];
+  const Lp = [cx - rx, cy], Rp = [cx + rx * (0.92 + rng() * 0.16), cy + ry * 0.1];
   v.push(Lp);
-  for (let i = 1; i <= m; i++) { const a = Math.PI - (i / (m + 1)) * Math.PI, r = 1 + (rng() - 0.5) * 0.18; v.push([cx + Math.cos(a) * rx * 0.97 * r, cy + 0.05 * ry + Math.sin(a) * ry * r]); }
+  for (let i = 1; i <= m; i++) { const a = Math.PI - (i / (m + 1)) * Math.PI, r = 1 + (rng() - 0.5) * 0.2; v.push([cx + Math.cos(a) * rx * 0.97 * r, cy + 0.05 * ry + Math.sin(a) * ry * r]); }
   v.push(Rp);
-  const pk = [cx + (rng() - 0.5) * rx * 0.5, cy - h], P1 = [cx + rx * (0.45 + rng() * 0.15), cy - h * (0.5 + rng() * 0.2)], P2 = [cx - rx * (0.5 + rng() * 0.15), cy - h * (0.4 + rng() * 0.25)];
-  v.push(P1, pk, P2);
+  const pk = [cx + rx * (0.15 + rng() * 0.25), cy - h], pk2 = [cx - rx * (0.35 + rng() * 0.2), cy - h * (0.62 + rng() * 0.2)];
+  v.push([cx + rx * (0.66 + rng() * 0.1), cy - h * (0.4 + rng() * 0.15)], pk, [cx - rx * 0.05, cy - h * (0.8 + rng() * 0.1)], pk2, [cx - rx * (0.75 + rng() * 0.08), cy - h * (0.3 + rng() * 0.1)]);
   const n = v.length;
-  for (let i = 0; i < n; i++) { const a = v[i], b = v[(i + 1) % n], mm = mid(a, b), ch = Math.hypot(b[0] - a[0], b[1] - a[1]); if (i < m + 1) c.push([mm[0], mm[1] + 0.3 * ch * (0.8 + rng() * 0.4)]); else c.push([mm[0] + (i === m + 1 ? 0.15 : 0) * ch, mm[1] - 0.22 * ch]); }
+  for (let i = 0; i < n; i++) { const a = v[i], b = v[(i + 1) % n], mm = mid(a, b), ch = Math.hypot(b[0] - a[0], b[1] - a[1]); if (i < m + 1) c.push([mm[0], mm[1] + 0.3 * ch * (0.8 + rng() * 0.4)]); else c.push([mm[0], mm[1] - 0.16 * ch * (0.7 + rng() * 0.6)]); }
   const sh = { v, c, ctr: [cx, cy - h * 0.35], R: rx * 0.7 }, k = Math.max(0.8, 1 - 0.9 / rx);
-  const els = [inkEl(full(B, sh), V(tn[1]))];
-  els.push(pathEl(patch(B, sh, m - 0, 4, k, 0.5, 0.8), V(tn[2])), pathEl(patch(B, sh, m + 3, 4, k, 0.55, 0.8), V(tn[0])));
-  return els;
+  const d = full(B, sh), els = [inkEl(d, V(tn[1]))];
+  els.push(pathEl(patch(B, sh, m - 0, 4, k, 0.5, 0.8), V(tn[2])), pathEl(patch(B, sh, m + 3, 5, k, 0.55, 0.8), V(tn[0])));
+  const xs = v.map((q) => q[0]), ys = v.map((q) => q[1]);
+  return { els, d, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
 }
 /* a banked wall (snow or sand): a straight back edge against the wall, a scalloped front edge on the ground */
 function bankEls(c, tn, o) {
@@ -452,22 +498,28 @@ function bankEls(c, tn, o) {
   const n = v.length;
   for (let i = 0; i < n; i++) { const a = v[i], b = v[(i + 1) % n], mm = mid(a, b), ch = Math.hypot(b[0] - a[0], b[1] - a[1]); if (i === 0) cs.push(pt(0, 0, hw * 1.75)); else if (i === 1) cs.push(pt(L * 1.08, Dq * 0.1, hw * 0.05)); else if (i === n - 1) cs.push(pt(-L * 1.08, Dq * 0.1, hw * 0.05)); else cs.push([mm[0] + w[0] * 0.3 * ch, mm[1] + w[1] * 0.3 * ch]); }
   const sh = { v, c: cs, ctr: pt(0, Dq * 0.3, hw * 0.35), R: Math.max(L, 8) * 0.55 }, kk = Math.max(0.82, 1 - 0.9 / Math.max(L * 0.5, 6));
-  const els = [inkEl(full(B, sh), V(tn[1]))];
+  const d = full(B, sh), els = [inkEl(d, V(tn[1]))];
   els.push(pathEl(patch(B, sh, 1, 4, kk, 0.5, 0.7), V(tn[2])), pathEl(patch(B, sh, n - 1, 3, kk, 0.55, 0.7), V(tn[0])));
-  return { els, pt, L, Dq, hw, u, w };
+  const xs = v.concat(cs).map((q) => q[0]), ys = v.map((q) => q[1]);
+  return { els, d, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], pt, L, Dq, hw, u, w };
 }
 const spark = (B, rng, cx, cy, rx, ry, n, k) => { const p = pb(B); for (let i = 0; i < n; i++) { const x = cx + (rng() - 0.5) * 2 * rx, y = cy + (rng() - 0.5) * 2 * ry; p.M(x - 1.5 * k, y); p.L(x + 1.5 * k, y); p.M(x, y - 1.5 * k); p.L(x, y + 1.5 * k); } return strokeEl(p.d, V("water-hi"), 0.8); };
 /* Snow drift. opts.kind: "free" (default), "wall" (banked against a wall, opts.axis), "rock" (capping a rock), "stump" (capping a stump). */
 export function snowDrift(x, y, size = 1, view = 0, o = {}) {
   const kind = o.kind || "free", c = ctx("snowDrift", x, y, size, view, o), { B, rng, ax, ay, k } = c, tn = ["snow-hi", "snow", "snow-lo"];
-  if (kind === "wall") { const b = bankEls(c, tn, o); b.els.push(spark(B, rng, ax, ay - b.hw * 0.4, b.L * 0.5, 2, 3, k)); const r = finish(c, b.els, b.hw + 3, { flat: false, shadow: 0, r: 0.2 * size }); if (c.o.scene) { const hl = (o.len || 1.4) / 2 * c.size; r.bb = (o.axis || "x") === "x" ? [c.x - hl, c.y, 0, c.x + hl, c.y + 0.5 * c.size, 0.4] : [c.x, c.y - hl, 0, c.x + 0.5 * c.size, c.y + hl, 0.4]; } return r; }
-  if (kind === "rock" || kind === "stump") {
-    const base = moundEls(B, rng, ax + 3 * k, ay + 1 * k, 16 * k, 4.5 * k, tn), r2 = kind === "rock" ? boulder(ax - 1 * k, ay - 1 * k, 0.9 * size, view, { ...o, snow: true, noShadow: true, scene: null, seed: o.seed }) : stump(ax - 1 * k, ay - 1 * k, 0.9 * size, view, { ...o, snow: true, noShadow: true, scene: null });
-    const body = r2.body.replace(/^<g[^>]*>|<\/g>$/g, "");
-    const rr = finish(c, [...base, body], 20 * k, { shadow: 0, r: 0.3 * size }); rr.bbox = [Math.min(rr.bbox[0], r2.bbox[0]), Math.min(rr.bbox[1], r2.bbox[1]), Math.max(rr.bbox[2], r2.bbox[2]), Math.max(rr.bbox[3], r2.bbox[3])]; return rr;
+  if (kind === "wall") {
+    const b = bankEls(c, tn, o); b.els.push(spark(B, rng, ax, ay - b.hw * 0.4, b.L * 0.5, 2, 3, k));
+    const r = finish(c, b.els, b.hw + 3, { shadowPath: b.d, shadowBox: b.box, r: 0.2 * size });
+    if (c.o.scene) { const hl = (o.len || 1.4) / 2 * c.size; r.bb = (o.axis || "x") === "x" ? [c.x - hl, c.y, 0, c.x + hl, c.y + 0.5 * c.size, 0.4] : [c.x, c.y - hl, 0, c.x + 0.5 * c.size, c.y + hl, 0.4]; }
+    return r;
   }
-  const els = moundEls(B, rng, ax, ay, 15 * k, 8 * k, tn); els.push(spark(B, rng, ax, ay - 3 * k, 8 * k, 1.5 * k, 3, k));
-  return finish(c, els, 7 * k, { shadow: 0, r: 0.3 * size });
+  if (kind === "rock" || kind === "stump") {
+    const bs = moundEls(B, rng, ax + 4 * k, ay + 1 * k, 21 * k, 6 * k, tn), r2 = kind === "rock" ? boulder(ax - 1 * k, ay - 1 * k, 0.9 * size, view, { ...o, snow: true, noShadow: true, scene: null, seed: o.seed }) : stump(ax - 1 * k, ay - 1 * k, 0.9 * size, view, { ...o, snow: true, noShadow: true, scene: null });
+    const body = r2.body.replace(/^<g[^>]*>|<\/g>$/g, "");
+    const rr = finish(c, [...bs.els, body], 20 * k, { shadowPath: bs.d, shadowBox: bs.box, r: 0.3 * size }); rr.bbox = [Math.min(rr.bbox[0], r2.bbox[0]), Math.min(rr.bbox[1], r2.bbox[1]), Math.max(rr.bbox[2], r2.bbox[2]), Math.max(rr.bbox[3], r2.bbox[3])]; return rr;
+  }
+  const bs = moundEls(B, rng, ax, ay, 24 * k, 11 * k, tn), els = bs.els; els.push(spark(B, rng, ax, ay - 5 * k, 12 * k, 2.5 * k, 4, k));
+  return finish(c, els, 12 * k, { shadowPath: bs.d, shadowBox: bs.box, r: 0.3 * size });
 }
 /* Sand dune: a sharp crest, a lit windward slope, a shaded lee slope, ripple lines. opts: axis, peaks (1 or 2), len (world units), ripples (default 3). */
 export function dune(x, y, size = 1, view = 0, o = {}) {
@@ -506,35 +558,46 @@ export function dune(x, y, size = 1, view = 0, o = {}) {
 /* Sand drift banked against a wall. opts: axis, len, h. */
 export function sandBank(x, y, size = 1, view = 0, o = {}) {
   const c = ctx("sandBank", x, y, size, view, o), { B, rng, ax, ay, k } = c, b = bankEls(c, ["sand-hi", "sand", "sand-lo"], { h: 0.34, ...o });
-  const rp = pb(B); for (let i = 0; i < 2; i++) { const q = b.Dq * (0.28 + i * 0.25); rp.M(...b.pt(-b.L * 0.7, q, 0)); rp.Q(...b.pt(0, q + 1.5, 0), ...b.pt(b.L * 0.6, q, 0)); }
+  const rp = pb(B); for (let i = 0; i < 3; i++) { const q = b.Dq * (0.25 + i * 0.2); rp.M(...b.pt(-b.L * 0.7, q, 0)); rp.Q(...b.pt(0, q + 1.5, 0), ...b.pt(b.L * 0.6, q, 0)); }
   b.els.push(strokeEl(rp.d, V("sand-lo"), 0.8));
-  const r = finish(c, b.els, b.hw + 3, { shadow: 0, r: 0.2 * size });
+  const r = finish(c, b.els, b.hw + 3, { shadowPath: b.d, shadowBox: b.box, r: 0.2 * size });
   if (c.o.scene) { const hl = (o.len || 1.4) / 2 * c.size; r.bb = (o.axis || "x") === "x" ? [c.x - hl, c.y, 0, c.x + hl, c.y + 0.5 * c.size, 0.4] : [c.x, c.y - hl, 0, c.x + 0.5 * c.size, c.y + hl, 0.4]; }
   return r;
 }
-/* Snow mottling and a few sparkle marks, flat on the ground. */
+/* an irregular flat patch of ground: a lobed blob, long along u */
+const blobD = (B, rng, cx, cy, rx, ry, n = 9, o = {}) => { const e = ring(rng, cx, cy, rx, ry, n, { jit: o.jit ?? 0.14, bulge: o.bulge ?? 0.3 }), p = pb(B); p.M(...e.v[0]); for (let i = 0; i < n; i++) p.Q(...e.c[i], ...e.v[(i + 1) % n]); p.Z(); return p.d; };
+const pebbleEls = (B, rng, list, k) => { const dk = Math.max(1, k); return [strokeEl(dotsD(B, list.map(([a, b]) => [a + 0.9 * dk, b + 0.9 * dk])), V("stone-lo"), 3.6 * dk), strokeEl(dotsD(B, list), V("stone"), 3 * dk), strokeEl(dotsD(B, list.map(([a, b]) => [a - 0.5, b - 0.6])), V("stone-hi"), 1.1)]; };
+/* Snow mottling: shallow hollows with a shaded lower rim, and a few sparkle marks, part of the ground. */
 export function snowMottle(x, y, size = 1, view = 0, o = {}) {
-  const c = ctx("snowMottle", x, y, size, view, o), { B, rng, ax, ay, k } = c, p = pb(B), rx = 22 * k;
-  for (let i = 0; i < 5; i++) { const cx = ax + (rng() - 0.5) * 2 * rx, cy = ay + (rng() - 0.5) * rx * 0.7, r = (2.5 + rng() * 4) * k, sh = ring(rng, cx, cy, r, r * 0.42, 5, { bulge: 0.3 }); const q = pb(B); q.M(...sh.v[0]); for (let j = 0; j < 5; j++) q.Q(...sh.c[j], ...sh.v[(j + 1) % 5]); q.Z(); p.M(...sh.v[0]); for (let j = 0; j < 5; j++) p.Q(...sh.c[j], ...sh.v[(j + 1) % 5]); p.Z(); }
-  return finish(c, [pathEl(p.d, V("snow-lo")), spark(B, rng, ax, ay, rx, rx * 0.3, 5, k)], 0, { flat: true, shadow: 0, r: 0.5 * size });
+  const c = ctx("snowMottle", x, y, size, view, o), { B, rng, ax, ay, k } = c, els = [];
+  for (let i = 0; i < 4; i++) {
+    const cx = ax + (i - 1.5) * 13 * k + (rng() - 0.5) * 6 * k, cy = ay + (rng() - 0.5) * 9 * k, rx = (8 + rng() * 6) * k, ry = rx * 0.42;
+    els.push(pathEl(blobD(B, rng, cx, cy, rx, ry, 8), V("snow-lo")), pathEl(blobD(B, rng, cx - 1.1 * k, cy - 0.9 * k, rx * 0.88, ry * 0.8, 8), V("snow")));
+  }
+  els.push(pathEl(blobD(B, rng, ax - 6 * k, ay - 7 * k, 18 * k, 2.6 * k, 8), V("snow-hi")), spark(B, rng, ax, ay, 24 * k, 8 * k, 6, k));
+  return finish(c, els, 0, { flat: true, r: 0.5 * size });
 }
-/* Sand ripples and scattered pebbles, flat on the ground. */
+/* Sand ripples and half-buried pebbles: a wind-swept patch with a lighter top and ripples that follow it. */
 export function sandRipples(x, y, size = 1, view = 0, o = {}) {
-  const c = ctx("sandRipples", x, y, size, view, o), { B, rng, ax, ay, k } = c, { u } = frame(c, o.axis || "x"), rp = pb(B), pe = [];
-  for (let i = 0; i < 4; i++) { const q = (i - 1.5) * 4.5 * k, s0 = -(11 + rng() * 5) * k, s1 = (8 + rng() * 8) * k, o0 = (rng() - 0.5) * 5 * k; rp.M(ax + u[0] * s0 - u[1] * 0 + o0, ay + u[1] * s0 + q); rp.Q(ax + u[0] * (s0 + s1) / 2 + o0, ay + u[1] * (s0 + s1) / 2 + q - 1.4 * k, ax + u[0] * s1 + o0, ay + u[1] * s1 + q); }
-  for (let i = 0; i < 4; i++) pe.push([ax + (rng() - 0.5) * 30 * k, ay + (rng() - 0.5) * 12 * k]);
-  const dk = Math.max(1, k);
-  return finish(c, [strokeEl(rp.d, V("sand-lo"), 0.8), strokeEl(dotsD(B, pe), LINE, 3.8 * dk), strokeEl(dotsD(B, pe), V("stone"), 2.4 * dk), strokeEl(dotsD(B, pe.map(([a, b]) => [a - 0.4, b - 0.5])), V("stone-hi"), 0.9)], 0, { flat: true, shadow: 0, r: 0.5 * size });
+  const c = ctx("sandRipples", x, y, size, view, o), { B, rng, ax, ay, k } = c, { u } = frame(c, o.axis || "x"), els = [], rx = 24 * k, ry = 10 * k;
+  els.push(pathEl(blobD(B, rng, ax + 1.2 * k, ay + 1.2 * k, rx, ry, 10), V("sand-lo")), pathEl(blobD(B, rng, ax, ay, rx * 0.97, ry * 0.9, 10), V("sand-hi")));
+  const rp = pb(B), pt = (s, q, lift = 0) => [ax + u[0] * s, ay + u[1] * s + q + lift];
+  for (let i = 0; i < 5; i++) { const q = (i - 2) * 3.4 * k, half = rx * (0.78 - Math.abs(i - 2) * 0.16); rp.M(...pt(-half, q)); rp.Q(...pt(-half * 0.3, q, -1.8 * k), ...pt(0, q)); rp.Q(...pt(half * 0.4, q, 1.8 * k), ...pt(half, q)); }
+  els.push(strokeEl(rp.d, V("sand-lo"), 0.8));
+  els.push(...pebbleEls(B, rng, [[ax - 9 * k, ay + 3 * k], [ax + 7 * k, ay - 2 * k], [ax + 13 * k, ay + 4 * k]], k));
+  return finish(c, els, 0, { flat: true, r: 0.5 * size });
 }
-/* A worn dirt path along a world axis. opts: axis, len (world units, 3). */
+/* A worn dirt path along a world axis: scalloped edges, tapered ends, ruts, pebbles, grass at the edge. opts: axis, len. */
 export function dirtPath(x, y, size = 1, view = 0, o = {}) {
-  const c = ctx("dirtPath", x, y, size, view, o), { B, rng, ax, ay, k, S } = c, { u } = frame(c, o.axis || "y"), L = (o.len || 2.4) * S * 0.5 * c.size, wd = 9.5 * k, n = 6, cl = [];
-  const nrm = [-u[1], u[0]];
-  for (let i = 0; i <= n; i++) { const s = lerp(-L, L, i / n), off = Math.sin(i * 1.3 + rng()) * 2.5 * k; cl.push([ax + u[0] * s + nrm[0] * off, ay + u[1] * s + nrm[1] * off, wd * (0.85 + rng() * 0.35) * (i === 0 || i === n ? 0.55 : 1)]); }
-  const edge = (e) => { const p = pb(B), a = cl.map(([px, py, ww]) => [px + nrm[0] * ww * e, py + nrm[1] * ww * e * 0.55]), b = cl.map(([px, py, ww]) => [px - nrm[0] * ww * e, py - nrm[1] * ww * e * 0.55]); p.M(...a[0]); chain(p, a); chain(p, [a[n], ...b.reverse()]); p.Z(); return p.d; };
-  const rut = pb(B); for (const sg of [-0.35, 0.35]) { rut.M(cl[1][0] + nrm[0] * wd * sg, cl[1][1] + nrm[1] * wd * sg * 0.55); for (let i = 2; i < n; i++) rut.L(cl[i][0] + nrm[0] * wd * sg, cl[i][1] + nrm[1] * wd * sg * 0.55); }
-  const pe = []; for (let i = 0; i < 4; i++) pe.push([ax + (rng() - 0.5) * 2 * L * u[0] * 0.9 + (rng() - 0.5) * 5 * k, ay + (rng() - 0.5) * 2 * L * u[1] * 0.9]);
-  return finish(c, [pathEl(edge(1.25), V("dirt-lo")), pathEl(edge(0.95), V("dirt")), strokeEl(rut.d, V("dirt-lo"), 0.9), strokeEl(dotsD(B, pe), V("stone"), 2.2 * Math.max(1, k)), strokeEl(dotsD(B, pe.map(([a, b]) => [a - 0.4, b - 0.5])), V("stone-hi"), 0.8)], 0, { flat: true, shadow: 0, r: 0.4 * size });
+  const c = ctx("dirtPath", x, y, size, view, o), { B, rng, ax, ay, k, S } = c, { u } = frame(c, o.axis || "y"), L = (o.len || 2.4) * S * 0.5 * c.size, wd = 9 * k, n = 9, nrm = [-u[1], u[0]], cl = [];
+  for (let i = 0; i <= n; i++) { const t = i / n, s = lerp(-L, L, t), off = Math.sin(i * 1.1 + rng() * 2) * 3 * k, ww = wd * Math.pow(Math.sin(Math.PI * (0.06 + 0.88 * t)), 0.55) * (0.85 + rng() * 0.3); cl.push([ax + u[0] * s + nrm[0] * off, ay + u[1] * s + nrm[1] * off, ww]); }
+  const side = (e, sg) => cl.map(([px, py, ww]) => [px + nrm[0] * ww * e * sg, py + nrm[1] * ww * e * sg * 0.55]);
+  const outline = (e) => { const a = side(e, 1), b = side(e, -1).reverse(), p = pb(B); p.M(...a[0]); chain(p, a); chain(p, [a[n], ...b]); p.Z(); return p.d; };
+  const rut = pb(B); for (const sg of [-0.38, 0.38]) { const q = cl.slice(1, n).map(([px, py, ww]) => [px + nrm[0] * ww * sg, py + nrm[1] * ww * sg * 0.55]); rut.M(...q[0]); chain(rut, q); }
+  const gr = pb(B); for (let i = 0; i < 10; i++) { const j = 1 + Math.floor(rng() * (n - 1)), sg = rng() < 0.5 ? 1 : -1, [px, py, ww] = cl[j], x0 = px + nrm[0] * ww * 1.3 * sg, y0 = py + nrm[1] * ww * 1.3 * sg * 0.55; gr.M(x0, y0); gr.Q(x0 + (rng() - 0.5) * 2 * k, y0 - 2.5 * k, x0 + (rng() - 0.5) * 3 * k, y0 - 4.5 * k); gr.M(x0 + 1.2 * k, y0); gr.Q(x0 + 1.8 * k, y0 - 2 * k, x0 + 2.6 * k, y0 - 3.4 * k); }
+  const pe = []; for (let i = 0; i < 4; i++) { const j = 1 + Math.floor(rng() * (n - 1)); pe.push([cl[j][0] + (rng() - 0.5) * cl[j][2], cl[j][1] + (rng() - 0.5) * cl[j][2] * 0.4]); }
+  const els = [pathEl(outline(1.22), V("dirt-lo")), pathEl(outline(0.98), V("dirt")), strokeEl(rut.d, V("dirt-lo"), 1), pathEl(blobD(B, rng, ax - nrm[0] * 2 * k, ay - nrm[1] * 2 * k, L * 0.4, 2.6 * k, 7), V("dirt-hi")), strokeEl(gr.d, V("leaf"), 0.9), ...pebbleEls(B, rng, pe, k)];
+  return finish(c, els, 0, { flat: true, r: 0.4 * size });
 }
 /* a flat-topped stone with a visible thickness: returns the top polygon and the side (the top shifted down) */
 function stoneShape(rng, cx, cy, rx, th) {
@@ -604,39 +667,39 @@ export function firePit(x, y, size = 1, view = 0, o = {}) {
 /* ---- the catalogue, and the painter's sort for a scene of nature things ------------------------------ */
 /* id, label, size, opts, budget (bytes of SVG at that size), what to call */
 export const KINDS = [
-  { id: "broadleafS", label: "Broadleaf, small", fn: broadleaf, size: 0.6, budget: 2800 },
-  { id: "broadleafM", label: "Broadleaf, medium", fn: broadleaf, size: 1, budget: 3300 },
-  { id: "broadleafL", label: "Broadleaf, large", fn: broadleaf, size: 1.4, budget: 3400 },
-  { id: "broadleafAutumn", label: "Broadleaf, autumn", fn: broadleaf, size: 1, opts: { autumn: true }, budget: 3400 },
-  { id: "birch", label: "Birch", fn: birch, size: 1, budget: 3300 },
-  { id: "fruitTree", label: "Fruit tree", fn: fruitTree, size: 1, opts: { fruit: "red" }, budget: 3900 },
-  { id: "pine", label: "Pine", fn: pine, size: 1.2, budget: 3100 },
-  { id: "pineSnow", label: "Pine, snow", fn: pine, size: 1.2, opts: { snow: true }, budget: 3500 },
-  { id: "palm", label: "Palm", fn: palm, size: 1.2, budget: 3500 },
-  { id: "willow", label: "Willow", fn: willow, size: 1, budget: 3700 },
-  { id: "bush", label: "Bush", fn: bush, size: 1.2, budget: 1200 },
-  { id: "hedge", label: "Hedge segment", fn: hedge, size: 1, budget: 1500 },
-  { id: "fern", label: "Fern", fn: fern, size: 1.2, budget: 1000 },
-  { id: "grass", label: "Grass tuft", fn: grass, size: 1.2, budget: 700 },
-  { id: "flowers", label: "Flower clump", fn: flowers, size: 1.2, opts: { color: "rose" }, budget: 1200 },
-  { id: "reeds", label: "Reeds", fn: reeds, size: 1, budget: 1100 },
-  { id: "boulder", label: "Boulder", fn: boulder, size: 1.2, budget: 1000 },
-  { id: "boulderMoss", label: "Boulder, moss", fn: boulder, size: 1.2, opts: { moss: true }, budget: 1200 },
-  { id: "rocks", label: "Pile of three", fn: rocks, size: 1.2, budget: 1800 },
-  { id: "smoke", label: "Smoke plume", fn: smoke, size: 1.4, budget: 1500 },
-  { id: "snowFree", label: "Snow drift, free", fn: snowDrift, size: 1.4, budget: 1000 },
-  { id: "snowWall", label: "Snow drift, banked on a wall", fn: snowDrift, size: 1.4, opts: { kind: "wall" }, budget: 1000 },
-  { id: "snowRock", label: "Snow on a rock", fn: snowDrift, size: 1.2, opts: { kind: "rock" }, budget: 1600 },
-  { id: "snowStump", label: "Snow on a stump", fn: snowDrift, size: 1.2, opts: { kind: "stump" }, budget: 1600 },
-  { id: "duneSmall", label: "Dune, small", fn: dune, size: 1, opts: { len: 1.1 }, budget: 1000 },
-  { id: "duneLong", label: "Dune, long", fn: dune, size: 1.2, opts: { peaks: 2 }, budget: 1000 },
-  { id: "sandBank", label: "Sand drift on a wall", fn: sandBank, size: 1.4, budget: 1000 },
-  { id: "snowMottle", label: "Snow mottling", fn: snowMottle, size: 1.4, budget: 800 },
-  { id: "sandRipples", label: "Sand ripples, pebbles", fn: sandRipples, size: 1.4, budget: 800 },
-  { id: "dirtPath", label: "Worn dirt path", fn: dirtPath, size: 1, budget: 1000 },
-  { id: "steppingStones", label: "Stepping stones", fn: steppingStones, size: 1, budget: 1000 },
-  { id: "stump", label: "Stump with rings", fn: stump, size: 1.4, budget: 1100 },
-  { id: "firePit", label: "Fire pit", fn: firePit, size: 1.2, budget: 2500 },
+  { id: "broadleafS", label: "Broadleaf, small", fn: broadleaf, size: 0.6, budget: 6000 },
+  { id: "broadleafM", label: "Broadleaf, medium", fn: broadleaf, size: 1, budget: 6000 },
+  { id: "broadleafL", label: "Broadleaf, large", fn: broadleaf, size: 1.4, budget: 6000 },
+  { id: "broadleafAutumn", label: "Broadleaf, autumn", fn: broadleaf, size: 1, opts: { autumn: true }, budget: 6000 },
+  { id: "birch", label: "Birch", fn: birch, size: 1, budget: 6000 },
+  { id: "fruitTree", label: "Fruit tree", fn: fruitTree, size: 1, opts: { fruit: "red" }, budget: 6700 },
+  { id: "pine", label: "Pine", fn: pine, size: 1.2, budget: 6000 },
+  { id: "pineSnow", label: "Pine, snow", fn: pine, size: 1.2, opts: { snow: true }, budget: 6000 },
+  { id: "palm", label: "Palm", fn: palm, size: 1.2, budget: 6000 },
+  { id: "willow", label: "Willow", fn: willow, size: 1, budget: 6700 },
+  { id: "bush", label: "Bush", fn: bush, size: 1.2, budget: 2700 },
+  { id: "hedge", label: "Hedge segment", fn: hedge, size: 1, budget: 3800 },
+  { id: "fern", label: "Fern", fn: fern, size: 1.2, budget: 2000 },
+  { id: "grass", label: "Grass tuft", fn: grass, size: 1.2, budget: 1200 },
+  { id: "flowers", label: "Flower clump", fn: flowers, size: 1.2, opts: { color: "rose" }, budget: 2000 },
+  { id: "reeds", label: "Reeds", fn: reeds, size: 1, budget: 2000 },
+  { id: "boulder", label: "Boulder", fn: boulder, size: 1.2, budget: 2000 },
+  { id: "boulderMoss", label: "Boulder, moss", fn: boulder, size: 1.2, opts: { moss: true }, budget: 2000 },
+  { id: "rocks", label: "Pile of three", fn: rocks, size: 1.2, budget: 2800 },
+  { id: "smoke", label: "Smoke plume", fn: smoke, size: 1.4, budget: 2000 },
+  { id: "snowFree", label: "Snow drift, free", fn: snowDrift, size: 1.4, budget: 2000 },
+  { id: "snowWall", label: "Snow drift, banked on a wall", fn: snowDrift, size: 1.4, opts: { kind: "wall" }, budget: 2000 },
+  { id: "snowRock", label: "Snow on a rock", fn: snowDrift, size: 1.2, opts: { kind: "rock" }, budget: 3000 },
+  { id: "snowStump", label: "Snow on a stump", fn: snowDrift, size: 1.2, opts: { kind: "stump" }, budget: 3000 },
+  { id: "duneSmall", label: "Dune, small", fn: dune, size: 1, opts: { len: 1.1 }, budget: 2000 },
+  { id: "duneLong", label: "Dune, long", fn: dune, size: 1.2, opts: { peaks: 2 }, budget: 2000 },
+  { id: "sandBank", label: "Sand drift on a wall", fn: sandBank, size: 1.4, budget: 2000 },
+  { id: "snowMottle", label: "Snow mottling", fn: snowMottle, size: 1.4, budget: 2000 },
+  { id: "sandRipples", label: "Sand ripples, pebbles", fn: sandRipples, size: 1.4, budget: 2000 },
+  { id: "dirtPath", label: "Worn dirt path", fn: dirtPath, size: 1, budget: 2400 },
+  { id: "steppingStones", label: "Stepping stones", fn: steppingStones, size: 1, budget: 2000 },
+  { id: "stump", label: "Stump with rings", fn: stump, size: 1.4, budget: 2000 },
+  { id: "firePit", label: "Fire pit", fn: firePit, size: 1.2, budget: 3000 },
 ];
 export const make = (k, x, y, view, o = {}) => k.fn(x, y, k.size, view, { ...(k.opts || {}), ...o });
 

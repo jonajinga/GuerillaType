@@ -55,7 +55,7 @@ const SINGLE = {
   "q-sheen": ["rgba(255,255,255,.4)", "rgba(255,255,255,.12)"],
   /* the line of an object (the isometric rooms' edges): near-black by day, a deepened tone at night.
      The mark, the characters and key legends keep --q-ink. */
-  "vb-line": ["#2B2219", "#120D08"],
+  "vb-line": ["#2B2219", "#77716A"],
 };
 const THEMES = { light: theme("light"), dark: theme("dark") };
 /* Every variable, light and dark. */
