@@ -119,7 +119,7 @@ const mark = (m, k) => { const n = m + (k ? "-" + k : ""); return `var(--vb-${n}
 const tri3 = (m) => [V(m + "-hi"), V(m), V(m + "-lo")];
 /* a deferred lathe form: prof = [radius, height] pairs from the top down, axis (cx, cy), base height z */
 export const lathe = (cx, cy, z, prof, mat, o = {}) => ({
-  id: `l${++SEQ}`, polys: [{ pts: [[cx, cy, z], [cx, cy, z], [cx, cy, z]], n: [0, 0, -1], mat: "iron" }], bb: [cx, cy, z, cx, cy, z], layer: "solid", shadow: null,
+  id: `l${++SEQ}`, polys: [{ pts: [[cx, cy, z], [o.hideBack ? o.hideBack[0] : cx, o.hideBack ? o.hideBack[1] : cy, z], [cx, cy, z]], n: [0, 0, -1], mat: "iron" }], bb: [cx, cy, z, cx, cy, z], layer: "solid", shadow: null,
   lathe: { prof, mat, o, r: Math.max(...prof.map((q) => q[0])) },
 });
 /* ball: a sphere of radius r with its centre at z + r (a fruit, a bauble) */
@@ -152,8 +152,15 @@ export function latheLeaf(wx, wy, z0, view, W, D, prof, mat, o = {}) {
 }
 /* Turn every deferred lathe into its drawing for the camera view and sort every cluster back to front. */
 export function resolve(s, view, W, D) {
-  if (s.items) { const g = group(s.items.map((i) => resolve(i, view, W, D)), { id: s.id }); g.layer = s.layer; g.shadow = s.shadow; return g; }
-  if (s.lathe) { const [x, y, z] = s.polys[0].pts[0]; return latheLeaf(x, y, z, view, W, D, s.lathe.prof, s.lathe.mat, s.lathe.o); }
+  if (s.items) { const g = group(s.items.map((i) => resolve(i, view, W, D)).filter(Boolean), { id: s.id }); g.layer = s.layer; g.shadow = s.shadow; return g; }
+  if (s.lathe) {
+    const [x, y, z] = s.polys[0].pts[0];
+    if (s.lathe.o.hideBack) { // a fruit on the far side of its crown is hidden by it: drop it for this view
+      const [mx, my] = s.polys[0].pts[1], [ax, ay] = camRot(x, y, view, W, D), [bx, by] = camRot(mx, my, view, W, D);
+      if (ax - bx + (ay - by) <= 0.02) return null;
+    }
+    return latheLeaf(x, y, z, view, W, D, s.lathe.prof, s.lathe.mat, s.lathe.o);
+  }
   if (s.cluster) {
     const key = (p) => { let a = 0, b = 0, c = 0; for (const q of p.pts) { a += q[0]; b += q[1]; c += q[2]; } const n = p.pts.length, [rx, ry] = camRot(a / n, b / n, view, W, D); return rx + ry + c / n; };
     return { ...s, polys: s.polys.map((p) => [key(p), p]).sort((a, b) => a[0] - b[0]).map((a) => a[1]) };
@@ -236,6 +243,10 @@ function stove(o = {}) {
   p.push(box(0.06, 0.06, 0.12, 0.78, 0.68, 0.07, "iron"));
   p.push(box(0.08, 0.08, 0.19, 0.74, 0.64, 0.5, "iron", hero ? { boards: 0.185, lineMat: "iron" } : {}));
   p.push(box(0.2, 0.72, 0.25, 0.5, 0.035, 0.4, "steel")); // the door frame
+  p.push(box(0.1, 0.04, 0.2, 0.7, 0.04, 0.46, "iron")); // the back panel
+  p.push(box(0.36, 0, 0.42, 0.18, 0.04, 0.18, "steel")); // the flue collar's flange
+  p.push(leafOf([{ pts: Array.from({ length: 8 }, (_, i) => [0.45 + Math.cos(i * Math.PI / 4 + 0.4) * 0.055, 0, 0.51 + Math.sin(i * Math.PI / 4 + 0.4) * 0.055]), n: [0, -1, 0], mat: flat(V("hole")) }]));
+  for (const x of [0.15, 0.73]) p.push(box(x, 0.005, 0.57, 0.04, 0.035, 0.04, "steel"), box(x, 0.005, 0.27, 0.04, 0.035, 0.04, "steel")); // rivets
   p.push(box(0.04, 0.04, 0.69, 0.82, 0.72, 0.05, "iron")); // the top plate
   p.push(box(0.04, 0.745, 0.69, 0.82, 0.015, 0.05, "brass")); // its brass lip
   p.push(box(0.66, 0.755, 0.38, 0.03, 0.03, 0.16, "brass")); // the handle
@@ -279,25 +290,32 @@ function palm(o = {}) {
 }
 function plant(o = {}) {
   const hero = !!o.hero, cx = 0.5, cy = 0.5, p = pot(cx, cy, 0.22, 0.32, "clay"), cl = [], z = 0.34;
-  const n = hero ? 8 : 6;
-  for (let k = 0; k < n; k++) cl.push(...blade([cx, cy, z], k * (360 / n) + 12, 36 + (k % 3) * 8, 0.5 + (k % 2) * 0.1, 0.4, 0.9, k % 2 ? "leaf" : "pine", { segs: 2, fold: 0.35 }));
-  for (const [y, l] of hero ? [[40, 0.8], [160, 0.72], [270, 0.76]] : [[40, 0.8], [220, 0.72]]) cl.push(...blade([cx, cy, z], y, 68, l * 0.75, 0.28, 0.5, "leaf", { segs: 2, fold: 0.35 }));
+  cl.push(...strut([cx, cy, z], [cx, cy, 0.6], 0.07, 0.05, "pine"));
+  const n = hero ? 6 : 5;
+  /* outer leaves rise, arch outward and droop at their tips; a few taller ones stand in the middle */
+  for (let k = 0; k < n; k++) cl.push(...blade([cx, cy, 0.62], k * (360 / n) + 12, 42 + (k % 2) * 8, 0.5 + (k % 2) * 0.06, 0.42, 1.25, k % 2 ? "leaf" : "pine", { segs: 3, fold: 0.15 }));
+  for (const [y, l] of hero ? [[40, 0.7], [160, 0.64], [270, 0.68]] : [[40, 0.7], [220, 0.64]]) cl.push(...blade([cx, cy, 0.6], y, 74, l, 0.3, 1.0, "leaf", { segs: 3, fold: 0.15 }));
   p.push(cluster(cl));
   return G(p, "floor-plant", [0.27, 0.27, 0.73, 0.73]);
 }
 
 /* ---- the cushion ------------------------------------------------------------------ */
 function cushion(o = {}) {
-  const hero = !!o.hero, m = "rug-" + (o.band || "orange"), c = 0.45, p = [];
-  const ring = (s) => Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * 2 * Math.PI, q = 2.7, ca = Math.cos(a), sa = Math.sin(a); return [c + Math.sign(ca) * Math.pow(Math.abs(ca), 2 / q) * 0.45 * s, c + Math.sign(sa) * Math.pow(Math.abs(sa), 2 / q) * 0.45 * s]; });
-  p.push(X(ring(0.9), "xy", [0, 0, 0], 0.07, m));
-  p.push(X(ring(1), "xy", [0, 0, 0.07], 0.09, m));
-  p.push(X(ring(0.95), "xy", [0, 0, 0.16], 0.05, m));
-  p.push(X(ring(0.78), "xy", [0, 0, 0.21], 0.04, m));
-  const dg = [0, 4, 8, 12].map((i) => [[c, c], ring(0.72)[i]]);
-  p.push(X(ring(0.5), "xy", [0, 0, 0.25], 0.025, m, { lines: hero ? dg : dg.slice(0, 2), lineMat: m }));
-  p.push(cyl(c, c, 0.275, 0.04, 0.012, m));
-  if (hero) for (const [x, y] of [[0.06, 0.06], [0.84, 0.06], [0.06, 0.84], [0.84, 0.84]]) p.push(cyl(x, y, 0.06, 0.03, 0.05, "gold"));
+  const hero = !!o.hero, m = "rug-" + (o.band || "orange"), c = 0.45, p = [], n = hero ? 20 : 16;
+  const ring = (s, z) => Array.from({ length: n }, (_, i) => { const a = (i / n) * 2 * Math.PI, ca = Math.cos(a), sa = Math.sin(a); return [c + Math.sign(ca) * Math.pow(Math.abs(ca), 0.5) * 0.44 * s, c + Math.sign(sa) * Math.pow(Math.abs(sa), 0.5) * 0.44 * s, z]; });
+  const R2 = (s) => ring(s, 0).map(([x, y]) => [x, y]);
+  p.push(X(R2(0.97), "xy", [0, 0, 0], 0.15, m)); // the soft sides
+  p.push(X(R2(1), "xy", [0, 0, 0.15], 0.02, m)); // the piping round the edge
+  const e = ring(0.97, 0.17), mid = ring(0.7, 0.225).map(([x, y, z]) => [x, y, z]), top = [c, c, 0.255], f = [];
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n, h = [(e[i][0] + e[j][0]) / 2 - c, (e[i][1] + e[j][1]) / 2 - c, 0.5];
+    f.push(facet([e[i], e[j], mid[j], mid[i]], flat(mark(m, "hi")), h), facet([mid[i], mid[j], top], flat(mark(m, "hi")), [h[0], h[1], 1]));
+  }
+  const tuft = [0, 4, 8, 12].map((i) => [mid[i], [c, c, 0.255]]);
+  tuft.forEach((l, k) => { const fc = f[((k * n) / 4) * 2 + 1]; fc.lines = [l.map((q) => [q[0], q[1], q[2] + 0.004])]; fc.lineMat = m; }); // creases running to the button
+  p.push(cluster(f)); // the puffed top
+  p.push(cyl(c, c, 0.25, 0.04, 0.014, m)); // the one tufted button
+  if (hero) for (const i of [0, 5, 10, 15]) p.push(cyl(e[i][0] + (c - e[i][0]) * 0.05, e[i][1] + (c - e[i][1]) * 0.05, 0.14, 0.03, 0.05, "gold"));
   return G(p, "floor-cushion", [0.04, 0.04, 0.86, 0.86]);
 }
 
@@ -402,7 +420,7 @@ function rotStar(polys, q, c) {
 }
 function orangeTree(o = {}) {
   const hero = !!o.hero, c = 0.5, p = [];
-  p.push(cyl(c, c, 0, 0.19, 0.03, "gold"));
+  p.push(cyl(c, c, 0, 0.18, 0.03, "gold"));
   const band = ({ ring, at }) => {
     const out = [{ lines: [ring(0.3, 0.2, -1, 1, 10), ring(0.3, 0.12, -1, 1, 10)], lineMat: "gold" }];
     out.push({ pts: [at(0, 0.27), at(0.07, 0.2), at(0, 0.13), at(-0.07, 0.2)], mat: flat(V("gold")) });
@@ -411,30 +429,26 @@ function orangeTree(o = {}) {
   };
   p.push(lathe(c, c, 0.03, [[0.26, 0.37], [0.31, 0.27], [0.3, 0.15], [0.2, 0.04], [0.17, 0]], "blue", { extra: band }));
   p.push(cyl(c, c, 0.4, 0.27, 0.045, "gold"), cyl(c, c, 0.445, 0.23, 0.012, "leather"));
-  const zc = 1.12, R = 0.26, cl = [];
-  cl.push(...strut([c, c, 0.45], [c + 0.02, c - 0.01, 0.75], 0.09, 0.07, "woodDark"), ...strut([c + 0.02, c - 0.01, 0.75], [c, c, zc - 0.1], 0.07, 0.06, "woodDark"));
-  cl.push(...box(c - 0.07, c - 0.07, 0.62, 0.14, 0.14, 0.05, "red").polys);
-  // the crown's core: a faceted ball in the dark green
-  const ns = 6, rings = [[-90, 0], [-40, 1], [10, 1], [55, 1], [90, 0]];
-  const rp = (a, i, s) => { const e = rings[a][0] * RAD, r = rings[a][1] ? R * Math.cos(e) : 0, th = (i * 2 * Math.PI) / ns + (a % 2) * 0.3; return [c + Math.cos(th) * r * s, c + Math.sin(th) * r * s, zc + R * Math.sin(e) * s]; };
-  for (let a = 0; a < 4; a++) for (let i = 0; i < ns; i++) {
-    const q = a === 0 ? [rp(0, 0, 1), rp(1, i, 1), rp(1, i + 1, 1)] : a === 3 ? [rp(3, i, 1), rp(3, i + 1, 1), rp(4, 0, 1)] : [rp(a, i, 1), rp(a, i + 1, 1), rp(a + 1, i + 1, 1), rp(a + 1, i, 1)];
-    cl.push(facet(q, "pine", [(q[0][0] + q[1][0]) / 2 - c, (q[0][1] + q[1][1]) / 2 - c, (q[0][2] + q[q.length - 1][2]) / 2 - zc]));
+  // the trunk, ending under the crown, with a red lucky knot
+  const tr = [...strut([c, c, 0.457], [c + 0.02, c - 0.01, 0.58], 0.09, 0.075, "woodDark"), ...strut([c + 0.02, c - 0.01, 0.58], [c, c, 0.69], 0.075, 0.07, "woodDark"), ...box(c - 0.065, c - 0.065, 0.52, 0.13, 0.13, 0.045, "red").polys];
+  p.push(cluster(tr));
+  // the crown: one rounded mass of leaves, lit from the upper left in three tones, its edge scalloped
+  const zc = 0.99, R = 0.31, prof = [];
+  for (let a = 90; a >= -90; a -= 15) { const e = a * RAD; prof.push([R * Math.cos(e) * (1 + 0.05 * Math.sin(a * 0.42 * 2)), zc + R * 0.92 * Math.sin(e)]); }
+  const leafMark = ({ at }) => {
+    const out = [], L = (u, z, w, h, kind) => ({ pts: [at(u, z - h), at(u + w, z), at(u, z + h), at(u - w * 0.4, z)], mat: flat(mark("leaf", kind)) });
+    const spots = [[-0.17, zc + 0.17, "hi"], [-0.05, zc + 0.24, "hi"], [-0.22, zc + 0.02, "hi"], [-0.1, zc - 0.07, "hi"], [0.14, zc + 0.15, ""], [0.04, zc + 0.06, ""], [0.2, zc - 0.05, "lo"], [0.1, zc - 0.17, "lo"], [-0.04, zc - 0.2, "lo"], [0.22, zc + 0.04, "lo"]];
+    spots.slice(0, hero ? 10 : 7).forEach(([u, z, k]) => out.push(L(u * 0.9, z, 0.07, 0.045, k)));
+    return out;
+  };
+  p.push(lathe(c, c, 0, prof, "pine", { extra: leafMark }));
+  // oranges, small and round, on the half of the crown that faces the viewer
+  const n = hero ? 8 : 7;
+  for (let k = 0; k < n; k++) {
+    const az = (k * 360) / n + 12, el = -12 + (k % 3) * 24, r = 0.055, rr = R + 0.02;
+    const ox = c + Math.cos(az * RAD) * rr * Math.cos(el * RAD), oy = c + Math.sin(az * RAD) * rr * Math.cos(el * RAD), oz = zc + rr * 0.92 * Math.sin(el * RAD) - r;
+    p.push(lathe(ox, oy, oz, ballProf(r), "pumpkin", { hideBack: [c, c], extra: hero ? ({ at }) => [{ pts: [at(-0.4 * r, 1.75 * r), at(-0.1 * r, 1.9 * r), at(-0.3 * r, 1.5 * r)], mat: flat(mark("cream", "hi")) }] : undefined }));
   }
-  const nl = hero ? 16 : 10;
-  for (let k = 0; k < nl; k++) {
-    const az = k * 137.5, el = -35 + hash(k + 4) * 95, ec = Math.cos(el * RAD), es = Math.sin(el * RAD);
-    cl.push(...blade([c + Math.cos(az * RAD) * R * ec, c + Math.sin(az * RAD) * R * ec, zc + R * es], az, el * 0.7 + 22, 0.24, 0.19, 0.3, k % 3 ? "leaf" : "moss", { segs: hero ? 2 : 1, fold: 0.4 }));
-  }
-  const ors = hero ? 8 : 5;
-  for (let k = 0; k < ors; k++) {
-    const az = k * 360 / ors + 20, el = -20 + (k % 3) * 28, ec = Math.cos(el * RAD), r = 0.07, rr = R + 0.05;
-    const ox = c + Math.cos(az * RAD) * rr * ec, oy = c + Math.sin(az * RAD) * rr * ec, oz = zc + rr * Math.sin(el * RAD);
-    cl.push(...octa(ox, oy, oz, r, "pumpkin"));
-  }
-  const env = (x, y, z) => { cl.push(...strut([x, y, z + 0.17], [x, y, z + 0.09], 0.012, 0.012, "gold"), ...box(x - 0.05, y - 0.012, z - 0.04, 0.1, 0.024, 0.13, "red").polys, ...box(x - 0.012, y - 0.014, z - 0.0, 0.024, 0.028, 0.05, "gold").polys); };
-  env(c - 0.34, c + 0.02, 0.9); if (hero) env(c + 0.33, c - 0.1, 0.84);
-  p.push(cluster(cl));
   return G(p, "season-lunar-orange", [0.2, 0.2, 0.8, 0.8]);
 }
 /* a small octahedron: a gem, a fruit at room scale */
