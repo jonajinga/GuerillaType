@@ -142,7 +142,7 @@ export const HANDS = {
 };
 /* The foot, at the ankle: a long heavy sole with a rounded heel and
    short broad toes, notched apart. The sole sits on y 14. */
-const FOOT = {
+export const FOOT = {
   parts: ["M-38,-2 C-38,-17 -27,-28 -12,-28 H8 C26,-28 38,-21 45,-12 C50,-15 57,-15 62,-10 C69,-5 71,4 68,9 C66,13 62,14 58,14 H-30 C-35,14 -38,10 -38,4 Z"],
   slits: ["M46,-12 L49,6", "M57,-10 L59,6"],
 };
@@ -223,7 +223,7 @@ function limb(kind, pivot, target, bend, handKind, near, o = {}) {
   if (kind === "arm" && near && D.held) endOut += D.held(ctx);
   // fingers and toes are notched apart by a cut of the page, as the
   // mark's legs are parted from its body
-  for (const sl of end.slits) endOut += `<path d="${sl}" stroke="${PAPER}" stroke-width="5" stroke-linecap="round"/>`;
+  if (!w?.noSlits) for (const sl of end.slits) endOut += `<path d="${sl}" stroke="${PAPER}" stroke-width="5" stroke-linecap="round"/>`;
   endOut += `</g>`;
   if (o.split) return [out, endOut];
   return out + endOut;
