@@ -125,7 +125,7 @@
   /* ---- seeing through what stands in front: a thing drawn after a figure (so in front of it) whose drawn box covers SEE_MIN of the figure's box fades
      (the class see, opacity .3, 200 ms; at once with reduced motion). Only the things after the figure in its scene's list are tested, each by the
      screen boxes of its pieces (cached for the view), at most once a frame, and only when a figure has moved or changed pose. ---- */
-  const SEE_MIN = 0.1;
+  const SEE_MIN = 0.25;
   /* what a figure sits on, lies on or uses stays solid: the task's seat and every thing that goes to the same task (the desk, the stool, the bed, the keg),
      the thing visited, the dog's bed. Named by data-id in st.using (cleared when a new action begins). */
   const usingSet = () => { const s = new Set(st.using || []); if (st.gafter) s.add(st.gafter); if (st.dogAfter) s.add(st.dogAfter); return s; };
@@ -804,7 +804,7 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") $$("[data-menu]").forEach((o) => { const m = $("#" + o.dataset.menu + "Menu"); if (!m.hidden) { m.hidden = true; o.setAttribute("aria-expanded", "false"); o.focus(); } }); });
 
   /* start: the gorilla at the desk, the dog in its bed, the day */
-  window.HQ = { see: { run: seeRun, runs: () => seeRuns, min: SEE_MIN, using: () => [...usingSet()] }, st, A, EV, goTo, goDown, goUp, setCel, ground, slope, takeJar, scopeLook, cplan, setCam, camVb, yardCam, yardTarget, putDog, putGor, doTask, press, setView, setTime, setOutside, router: getRouter, routerFor, plan, pj, PJ, unPJ, doors: CFG.doors, room: (id) => CFG.rooms[id], useThing, moveDo, trick, throwBall, petDog, callDog, sendBed, fillBowls, birdVisit, photo, goOutside, goInside, walkAnywhere, lifeAct, ballAt, setD, waterGarden, flagToggle, porchToggle, say, MOVES, YP, CFG, nearUse, arrowStep, reachable, chalk };
+  window.HQ = { see: { run: seeRun, runs: () => seeRuns, min: SEE_MIN, using: () => [...usingSet()], box: (w) => figBox(w, elOf(w)), rects: sRects }, st, A, EV, goTo, goDown, goUp, setCel, ground, slope, takeJar, scopeLook, cplan, setCam, camVb, yardCam, yardTarget, putDog, putGor, doTask, press, setView, setTime, setOutside, router: getRouter, routerFor, plan, pj, PJ, unPJ, doors: CFG.doors, room: (id) => CFG.rooms[id], useThing, moveDo, trick, throwBall, petDog, callDog, sendBed, fillBowls, birdVisit, photo, goOutside, goInside, walkAnywhere, lifeAct, ballAt, setD, waterGarden, flagToggle, porchToggle, say, MOVES, YP, CFG, nearUse, arrowStep, reachable, chalk };
   { const t0 = plan().tasks.main; st.dog = t0.dog.slice(); st.dogZ = t0.dogZ; st.dogAfter = "dogbed"; st.dogMir = true; }
   st.on = new Set(CFG.on.day); setView(0); window.HQ.ready = true; window.HQ.readyAt = performance.now();
   st.idleSince = performance.now();

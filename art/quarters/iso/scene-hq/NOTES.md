@@ -303,7 +303,7 @@ through it (the hall corner over the deck chair, the lantern post in the cellar,
 - **How** (`live.js`, `seeRun`): after a figure moves or changes pose, one pass a frame (`requestAnimationFrame`, none when nothing
   moves) takes the figure's drawn box (its pose's `getBBox`, measured once per pose, moved to where it stands and leaned on a stair) and
   walks the groups after the figure in its scene's `.l-things` (those are the ones in front). A group whose piece boxes (`data-bb`,
-  projected and cached for the view) cover 10 percent of the figure's box takes the class `see`; one that no longer does loses it. Floors,
+  projected and cached for the view) cover 25 percent of the figure's box takes the class `see`; one that no longer does loses it. Floors,
   rugs, standing walls and everything before the figure are never tested. Nothing is added to the drawing: no elements, no rebuild.
 - **Look** (`STATE_CSS` in `paint-hq.mjs`): the children of a faded group go to opacity .3, and the group's dark outline path keeps a
   thin line at .45, so a wall still reads as a wall. 200 ms; 0 with Reduce motion or the system setting.
@@ -328,4 +328,7 @@ through it (the hall corner over the deck chair, the lantern post in the cellar,
   10. The Deck, as the one-room focus, fades the hall corner that hides it (0.05 area threshold in `seeRun`).
 - **Elements:** house 1,472, 1,436, 1,387, 1,445 (were 1,593, 1,528, 1,507, 1,558 before this pass); cellar 403, 408, 361, 358 (were 443, 453, 400, 407);
   yard 1,070 (was 1,371 for the static body); live worst 1,467 for the house and 1,187 for the yard (were 1,588 and 1,482).
+- **Strip fix:** the first follow-up faded things that hid only a strip of a figure (the chalkboard over the typing gorilla's feet, a flag stand's box over the
+  dog's corner), which read as a ghosted stool and a ghost column. The trigger is now 25 percent of the figure's box (`SEE_MIN`); check 14 fails a fade that covers
+  less than 24.5 percent of every figure (it fails on the typing state with the old 10 percent).
 - **Weak:** a chair the figure passes behind fades with its seat; small faces lose their light and dark sides, so far detail is a little flatter.
