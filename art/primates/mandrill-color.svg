@@ -3,7 +3,7 @@
   <!-- A base character for member pictures, drawn fresh in the mark's manner
        (src/assets/img/mark/mark.svg), in the mark's 512 units, cut as the head picture
        (circle 338, 158, r 88). Colors: the custom properties ink, paper and bandana, as in the mark.
-       The red ridge and nose, blue sides and gold beard are fixed accents, an
+       The red ridge and nose, blue grooved cheeks and gold beard are fixed accents, an
        exception for the owner to approve.
        The bandana is the mark's own, path for path, so every Depot hat and bandana fits.
        The eyes are drawn for this head: one group per face (#eye-original shows; the
@@ -16,6 +16,7 @@
     .paper, .band-line, .disc { fill: var(--paper-c); }
     .band { fill: var(--bandana, var(--ink-c)); }
     .red { fill: #C2352F; } .blue { fill: #3E7CC7; } .gold { fill: #C9971C; }
+    .groove { fill: none; stroke: #1B1B1B; stroke-width: 2; stroke-linecap: round; }
   </style>
   <clipPath id="cut"><circle cx="338" cy="158" r="88" /></clipPath>
   <circle class="disc" cx="338" cy="158" r="88" />
@@ -32,12 +33,12 @@
   <g id="face">
     <path id="brow" class="paper" d="M342,148 C341,136 350,127 362,126 C372,125.5 380,129 386,133 C392,132 398,132 402,134 C404,137 404,140 402,143 L397,140.5 L393,142.5 L389,144.5 L385,142.5 L381,144.5 L377,142.5 L373,144 C366,140 358,139.5 352,141 C347,142.5 344,145 342,148 Z" />
     <path id="muzzle" class="paper" d="M342,165 C350,160.4 361,158.6 372,158 L398,155.5 C402,155.5 405,157 407,159.5 L412,165 C410.8,170 410.5,175 410.8,180 C410.6,183 409.6,185.6 407.4,187.6 C400,195 390,201 378,204 C368,206 359.5,204 354,198.5 C348,192.5 344,180 342,165 Z" />
-    <path id="side" class="blue" d="M342.4,165.4 C350,160.6 361,158.6 372,158 L398,155.5 C402,155.5 405,157 407,159.5 L411.6,164.6 C411,168.6 410.7,172 410.7,175.4 C390,175.6 367,177.2 345.6,180.2 C344,175.6 343,170.6 342.4,165.4 Z" />
-    <path id="groove-1" class="ink" d="M356,164.6 C372,160.8 392,160.8 407.8,164.4 C392,162.9 372,163.8 356.4,166.6 C355.4,166.2 355.4,165 356,164.6 Z" />
-    <path id="groove-2" class="ink" d="M360,177 C376,171.4 394,168.6 409.8,169.6 C394,170.8 376,174.2 360.6,179.2 C359.6,178.8 359.4,177.4 360,177 Z" />
+    <path id="cheek" class="blue" d="M352,163.4 C360,160 368,158.4 376,157.8 L398,155.4 C402.6,155.2 406,156.8 408.4,159.6 L412.6,164.8 C411.4,168.4 411,171.6 411,174.6 C404,178.6 394,181.6 382,182.6 C371,183.4 361,181.6 355,177.4 C350.6,174.2 349,168.4 352,163.4 Z" />
+    <path id="ridge-top" class="red" d="M350,161.6 C358,158.6 366,157.6 374,157.2 L398,154.8 C402,154.8 405.5,156.4 407.5,159 L413,165 C412,167 411.4,169 411.2,171 C408,166.6 403.6,164.6 398.4,164.4 L376,164 C366,163.8 357,163.2 350,161.6 Z" />
     <path id="ridge" class="red" d="M399.5,146.5 L412.8,163 L416,160.5 L403,143.5 Z" />
     <path id="nose" class="red" d="M412.8,163.5 C416.5,160.5 421,162 422.2,167.5 C423.2,173 421.6,179 417,182.5 C414.8,184 412.6,183.4 411.8,180.5 C410.8,175 410.8,168.5 412.8,163.5 Z" />
     <path id="nostril" class="ink" d="M414.5,178.5 C416.5,177 419.5,177.3 420.5,179 C418.5,180.6 416,180.4 414.5,178.5 Z" />
+    <path id="grooves" class="groove" d="M357,168.4 C370,167.6 390,168.2 407.6,171.4 M358.8,173.8 C372,174 391,174.4 408.6,175.2 M365,179.2 C376,180 389,179.6 400,178" />
     <path id="beard" class="gold" d="M362,211 C370,212 378,211 385.5,208.5 C384,214.5 381,220.5 377.5,226 C374,220 369,215 362,211 Z" />
     <g id="eye-original"><g transform="rotate(-3 375 151)"><clipPath id="eye-original-0"><path d="M358.5,146 L391.5,146 L391.5,171 L358.5,171 Z"/></clipPath><g clip-path="url(#eye-original-0)"><path d="M366.5,151 C370.24,144.33 379.76,144.33 383.5,151 C379.76,156.6 370.24,156.6 366.5,151 Z" fill="var(--paper-c)"/><path d="M375.5,151 a2.9,2.9 0 1 0 5.8,0 a2.9,2.9 0 1 0 -5.8,0 Z" fill="var(--ink-c)"/></g><path d="M378.34,149.96 a1.04,1.04 0 1 0 2.09,0 a1.04,1.04 0 1 0 -2.09,0 Z" fill="var(--paper-c)"/></g><g transform="rotate(4 395.5 150)"><clipPath id="eye-original-1"><path d="M383.5,145.4 L407.5,145.4 L407.5,170 L383.5,170 Z"/></clipPath><g clip-path="url(#eye-original-1)"><path d="M391.5,150 C393.26,143.87 397.74,143.87 399.5,150 C397.74,155.07 393.26,155.07 391.5,150 Z" fill="var(--paper-c)"/><path d="M395,150 a2.1,2.1 0 1 0 4.2,0 a2.1,2.1 0 1 0 -4.2,0 Z" fill="var(--ink-c)"/></g><path d="M397.06,149.24 a0.76,0.76 0 1 0 1.51,0 a0.76,0.76 0 1 0 -1.51,0 Z" fill="var(--paper-c)"/></g></g>
     <g id="eye-grin" display="none"><g transform="rotate(-3 375 151)"><clipPath id="eye-grin-0"><path d="M358.5,146.46 L391.5,146.46 L391.5,171 L358.5,171 Z"/></clipPath><g clip-path="url(#eye-grin-0)"><path d="M366.5,151 C370.24,144.33 379.76,144.33 383.5,151 C379.76,156.6 370.24,156.6 366.5,151 Z" fill="var(--paper-c)"/><path d="M375.5,151 a2.9,2.9 0 1 0 5.8,0 a2.9,2.9 0 1 0 -5.8,0 Z" fill="var(--ink-c)"/></g><path d="M378.34,149.96 a1.04,1.04 0 1 0 2.09,0 a1.04,1.04 0 1 0 -2.09,0 Z" fill="var(--paper-c)"/></g><g transform="rotate(4 395.5 150)"><clipPath id="eye-grin-1"><path d="M383.5,145.82 L407.5,145.82 L407.5,170 L383.5,170 Z"/></clipPath><g clip-path="url(#eye-grin-1)"><path d="M391.5,150 C393.26,143.87 397.74,143.87 399.5,150 C397.74,155.07 393.26,155.07 391.5,150 Z" fill="var(--paper-c)"/><path d="M395,150 a2.1,2.1 0 1 0 4.2,0 a2.1,2.1 0 1 0 -4.2,0 Z" fill="var(--ink-c)"/></g><path d="M397.06,149.24 a0.76,0.76 0 1 0 1.51,0 a0.76,0.76 0 1 0 -1.51,0 Z" fill="var(--paper-c)"/></g></g>

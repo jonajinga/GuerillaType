@@ -10,7 +10,7 @@
    orangutan's warm hair (fixed #B0521F, a choice); the bare face is always ink, so it stays ink on a warm body. */
 import { MARK_BANDANA, faceParts } from "../../lib/og/picture.js";
 import { eyesSvg as eyeSvg } from "../primates/eyes.mjs";
-import { CHARACTERS, MANDRILL_COLORS, WARM } from "../primates/draw.mjs";
+import { CHARACTERS, MANDRILL_COLORS, MANDRILL_GROOVES, WARM } from "../primates/draw.mjs";
 import { svg, POSES } from "./body.mjs";
 
 export { WARM, MANDRILL_COLORS };
@@ -45,19 +45,12 @@ const CUTS = {
 };
 let uid = 0;
 
-/* The mandrill in its colors, on the body: the muzzle as the animal's. A
-   long red ridge runs along the top of the snout from under the brow into
-   the red nose; below it the blue cheek swells along the side, ridged by
-   three grooves that follow its curve; the pale lip and the mouth below.
-   (The member picture in art/primates/draw.mjs still has the flat blue
-   band; this replaces it here only.) */
-/* the grooves are dark on the blue on both pages (see MUZZLE below) */
+/* The mandrill in its colors, on the body: the muzzle is the one drawn for
+   the member picture (MANDRILL_MUZZLE and MANDRILL_GROOVES, art/primates/
+   draw.mjs). Here the grooves are the page's own dark on both pages (see
+   MUZZLE below) and are drawn last, over the face. */
 const FEATURE_ = "var(--ape-feature, var(--ink-c))";
-const MANDRILL_MUZZLE = [
-  ["cheek", "blue", "M352,163.4 C360,160 368,158.4 376,157.8 L398,155.4 C402.6,155.2 406,156.8 408.4,159.6 L412.6,164.8 C411.4,168.4 411,171.6 411,174.6 C404,178.6 394,181.6 382,182.6 C371,183.4 361,181.6 355,177.4 C350.6,174.2 349,168.4 352,163.4 Z"],
-  ["ridge-top", "red", "M350,161.6 C358,158.6 366,157.6 374,157.2 L398,154.8 C402,154.8 405.5,156.4 407.5,159 L413,165 C412,167 411.4,169 411.2,171 C408,166.6 403.6,164.6 398.4,164.4 L376,164 C366,163.8 357,163.2 350,161.6 Z"],
-];
-const MANDRILL_GROOVES = `<path d="M357,168.4 C370,167.6 390,168.2 407.6,171.4 M358.8,173.8 C372,174 391,174.4 408.6,175.2 M365,179.2 C376,180 389,179.6 400,178" fill="none" stroke="${FEATURE_}" stroke-width="2" stroke-linecap="round"/>`;
+const MANDRILL_GROOVES_SVG = `<path d="${MANDRILL_GROOVES}" fill="none" stroke="${FEATURE_}" stroke-width="2" stroke-linecap="round"/>`;
 /* The pale muzzle of the orangutan and the mandrill, drawn for dark (art/STANDARD.md, section
    6): inverted, a dark oval with a light smile in it reads as a mouth
    open in a scream. On a dark page the muzzle stays pale (the ink, a
@@ -77,7 +70,7 @@ const mixHex = (a, b, t) => {
   return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join("");
 };
 const FACES = {
-  "mandrill-color": (face) => [...face.filter(([id]) => !["side", "groove-1", "groove-2"].includes(id)).flatMap((p) => (p[0] === "muzzle" ? [p, ...MANDRILL_MUZZLE] : [p]))],
+  "mandrill-color": (face) => face.filter(([id]) => id !== "grooves"),
 };
 
 function headFor(key, o = {}) {
@@ -94,7 +87,7 @@ function headFor(key, o = {}) {
       // the orangutans and the mandrills keep a pale muzzle on both pages
       const orang = key.startsWith("orangutan") || key.startsWith("mandrill");
       s += (FACES[key] ? FACES[key](ch.face) : ch.face).map(orang ? orangPart : part).join("");
-      if (key === "mandrill-color") s += MANDRILL_GROOVES;
+      if (key === "mandrill-color") s += MANDRILL_GROOVES_SVG;
       s += eyeSvg(ch.eyes, eyes === "shut" ? "calm" : "original", id, F);
       s += `<g transform="${moveTo(MOUTH0, ch.mouthAt)}">${mouthParts.map(orang ? ([i, , d]) => `<path fill="${FEATURE}" d="${d}"/>` : part).join("")}</g>`;
     }

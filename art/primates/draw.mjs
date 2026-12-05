@@ -180,7 +180,18 @@ export const MANDRILL_COLORS = { red: "#C2352F", blue: "#3E7CC7", gold: "#C9971C
 const MANDRILL_BODY = `M238,166 C250,158 262,146 270,132 L278,112 C282,100 290,92 302,88 C306,84 309,80 312,76 C316,79 318,82 320,85 C322,80 324,76 326,72 C330,76 333,80 334,83 C336,79 338,76 340,73 C344,77 346,81 348,85 C364,88 376,94 384,100 C391,108 395,116 397,124 C400,127 403,130 405,134 C406,137 406,139 405,141 L417,157 C421,160 423.5,165 423.5,171 C423.5,177 421,182 416.5,185 C415,189 414.5,194 414,198.5 C412.5,200 409,204 403,207.5 C397,211 392,213 389,215 L380,233 C376,237 365,242 356,248 C372,254 390,264 400,280 C406,290 409,300 409,312 ${BUST_FOOT} Z`;
 const M_BROW = ["brow", "paper", "M342,148 C341,136 350,127 362,126 C372,125.5 380,129 386,133 C392,132 398,132 402,134 C404,137 404,140 402,143 L397,140.5 L393,142.5 L389,144.5 L385,142.5 L381,144.5 L377,142.5 L373,144 C366,140 358,139.5 352,141 C347,142.5 344,145 342,148 Z"];
 const M_MUZZLE = ["muzzle", "paper", "M342,165 C350,160.4 361,158.6 372,158 L398,155.5 C402,155.5 405,157 407,159.5 L412,165 C410.8,170 410.5,175 410.8,180 C410.6,183 409.6,185.6 407.4,187.6 C400,195 390,201 378,204 C368,206 359.5,204 354,198.5 C348,192.5 344,180 342,165 Z"];
-const M_SIDE = "M342.4,165.4 C350,160.6 361,158.6 372,158 L398,155.5 C402,155.5 405,157 407,159.5 L411.6,164.6 C411,168.6 410.7,172 410.7,175.4 C390,175.6 367,177.2 345.6,180.2 C344,175.6 343,170.6 342.4,165.4 Z";
+/* The colored mandrill's own muzzle, as the animal's: a long red ridge runs
+   along the top of the snout from under the brow into the red nose; below
+   it the blue cheek swells along the side and tapers toward the back; three
+   grooves follow its curve. The grooves are dark on the blue on both pages
+   (a fixed dark here, the page's own dark in art/avatars/apes.mjs, which
+   takes these parts from here). The pale muzzle below stays as the lip. */
+export const MANDRILL_MUZZLE = [
+  ["cheek", "blue", "M352,163.4 C360,160 368,158.4 376,157.8 L398,155.4 C402.6,155.2 406,156.8 408.4,159.6 L412.6,164.8 C411.4,168.4 411,171.6 411,174.6 C404,178.6 394,181.6 382,182.6 C371,183.4 361,181.6 355,177.4 C350.6,174.2 349,168.4 352,163.4 Z"],
+  ["ridge-top", "red", "M350,161.6 C358,158.6 366,157.6 374,157.2 L398,154.8 C402,154.8 405.5,156.4 407.5,159 L413,165 C412,167 411.4,169 411.2,171 C408,166.6 403.6,164.6 398.4,164.4 L376,164 C366,163.8 357,163.2 350,161.6 Z"],
+];
+export const MANDRILL_GROOVES = "M357,168.4 C370,167.6 390,168.2 407.6,171.4 M358.8,173.8 C372,174 391,174.4 408.6,175.2 M365,179.2 C376,180 389,179.6 400,178";
+export const GROOVE_DARK = "#1B1B1B";
 const M_GROOVES = [
   ["groove-1", "ink", "M356,164.6 C372,160.8 392,160.8 407.8,164.4 C392,162.9 372,163.8 356.4,166.6 C355.4,166.2 355.4,165 356,164.6 Z"],
   ["groove-2", "ink", "M360,177 C376,171.4 394,168.6 409.8,169.6 C394,170.8 376,174.2 360.6,179.2 C359.6,178.8 359.4,177.4 360,177 Z"],
@@ -192,13 +203,13 @@ const mandrill = (color) => ({
   face: [
     M_BROW,
     M_MUZZLE,
-    ...(color ? [["side", "blue", M_SIDE]] : []),
-    ...M_GROOVES,
+    ...(color ? MANDRILL_MUZZLE : M_GROOVES),
     color
       ? ["ridge", "red", "M399.5,146.5 L412.8,163 L416,160.5 L403,143.5 Z"]
       : ["ridge", "paper", "M400.5,146 L413.6,162 L415.4,160.8 L402.4,144.6 Z"],
     ...(color ? [["nose", "red", "M412.8,163.5 C416.5,160.5 421,162 422.2,167.5 C423.2,173 421.6,179 417,182.5 C414.8,184 412.6,183.4 411.8,180.5 C410.8,175 410.8,168.5 412.8,163.5 Z"]] : []),
     ["nostril", color ? "ink" : "paper", "M414.5,178.5 C416.5,177 419.5,177.3 420.5,179 C418.5,180.6 416,180.4 414.5,178.5 Z"],
+    ...(color ? [["grooves", "groove", MANDRILL_GROOVES]] : []),
     M_BEARD(color ? "gold" : "paper"),
   ],
   accents: color,
@@ -221,6 +232,7 @@ const EYE_IDS = new Set(["eye"]);
 const MOUTH_IDS = new Set(["smile", "lip", "mouth", "teeth"]);
 
 export const STYLE = DEPOT_STYLE.replace("</style>", `  .hair { fill: var(--hair, var(--ink-c)); }\n  </style>`);
+const GROOVE_STYLE = `fill:none;stroke:${GROOVE_DARK};stroke-width:2;stroke-linecap:round`;
 let uid = 0;
 
 /* o: who (a CHARACTERS key), face, markEyes (the mark's eye moved
@@ -234,7 +246,7 @@ export function picture(o = {}) {
   const bandFill = o.band || ink;
   const hair = (o.warm ?? ch.warm) ? WARM : ink;
   const fill = (cls) => ({ ink, skin: ink, hair, paper, "band-line": paper, band: bandFill, ...MANDRILL_COLORS })[cls];
-  const path = ([id, cls, d], extra = "") => `<path data-part="${id}" style="fill:${fill(cls)}"${extra} d="${d}"/>`;
+  const path = ([id, cls, d], extra = "") => `<path data-part="${id}" style="${cls === "groove" ? GROOVE_STYLE : `fill:${fill(cls)}`}"${extra} d="${d}"/>`;
   const fparts = faceParts(o.face || "original").filter(([id]) => EYE_IDS.has(id) || MOUTH_IDS.has(id));
   const eye = fparts.filter(([id]) => EYE_IDS.has(id)).map((p) => path(p)).join("");
   const mouth = fparts.filter(([id]) => MOUTH_IDS.has(id)).map((p) => path(p)).join("");
@@ -283,7 +295,7 @@ export function fileSvg(who) {
        (circle 338, 158, r 88). Colors: the custom properties ink, paper and bandana, as in the mark.${warm ? `
        The hair is the fixed warm tint ${WARM}, an exception for the owner to approve;
        the bare face stays ink.` : ""}${ch.accents ? `
-       The red ridge and nose, blue sides and gold beard are fixed accents, an
+       The red ridge and nose, blue grooved cheeks and gold beard are fixed accents, an
        exception for the owner to approve.` : ""}
        The bandana is the mark's own, path for path, so every Depot hat and bandana fits.
        ${ch.eyes ? "The eyes are drawn for this head: one group per face (#eye-original shows; the\n       others are hidden until chosen). " : "#eye-at moves the mark's eye onto this head. "}#mouth-at moves the mark's smile, lip,
@@ -294,7 +306,8 @@ export function fileSvg(who) {
     .hair { fill: ${warm ? WARM : "var(--ink-c)"}; }
     .paper, .band-line, .disc { fill: var(--paper-c); }
     .band { fill: var(--bandana, var(--ink-c)); }${ch.accents ? `
-    .red { fill: ${MANDRILL_COLORS.red}; } .blue { fill: ${MANDRILL_COLORS.blue}; } .gold { fill: ${MANDRILL_COLORS.gold}; }` : ""}
+    .red { fill: ${MANDRILL_COLORS.red}; } .blue { fill: ${MANDRILL_COLORS.blue}; } .gold { fill: ${MANDRILL_COLORS.gold}; }
+    .groove { fill: none; stroke: ${GROOVE_DARK}; stroke-width: 2; stroke-linecap: round; }` : ""}
   </style>
   <clipPath id="cut"><circle cx="${C.cx}" cy="${C.cy}" r="${C.r}" /></clipPath>
   <circle class="disc" cx="${C.cx}" cy="${C.cy}" r="${C.r}" />
