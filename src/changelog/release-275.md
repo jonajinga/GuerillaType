@@ -1,7 +1,7 @@
 ---
-release: 286
+release: 275
 date: 2026-12-05
-order: 314
+order: 303
 title: "A cleaner personal best line"
 labels: [typing-test]
 ---
