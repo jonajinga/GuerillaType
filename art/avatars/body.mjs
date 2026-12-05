@@ -452,9 +452,9 @@ export const POSES = {
   // sitting on the floor, legs forward, hands on the knees
   sitFloor: { up: true, seat: "floor", held: false, stow: true, legs: true, hipUp: 30, hipX: 60, footAngle: -72, hip: [130, 448], head: 4, feet: [[340, 412], [318, 412]], hands: [{ at: [184, 412], kind: "knuckle", bend: 1 }, { at: [150, 412], kind: "knuckle", bend: 1 }] },
   // crouched, the near hand reaching forward and down to a dog's head
-  pet: { up: true, seat: "crouch", legs: true, held: false, stow: true, pitch: -12, hip: [200, 410], head: 12, feet: [[306, 436], [272, 436]], hands: [{ at: [326, 315.7], kind: "rest", bend: 1, endAngle: -88 }, { at: [412, 352.9], kind: "rest", bend: 1, endAngle: -80 }] },
+  pet: { up: true, seat: "crouch", legs: true, held: false, stow: true, pitch: -12, hip: [200, 410], head: 12, feet: [[306, 436], [272, 436]], hands: [{ at: [302, 307.9], kind: "knuckle", bend: 1, endAngle: 0 }, { at: [412, 352.9], kind: "rest", bend: 1, endAngle: -80 }] },
   // winding up: the near fist, with the ball, swung back; the far arm forward
-  throw: { up: true, stow: true, legs: true, raised: true, pitch: 8, hip: [196, 334], head: -2, feet: [[296, 436], [160, 436]], hands: [{ at: [128, 60], kind: "ball", bend: 1, endAngle: -90 }, { at: [410, 160], kind: "rest", bend: -1, endAngle: -98 }] },
+  throw: { up: true, stow: true, legs: true, raised: true, pitch: 14, hip: [200, 334], head: -2, feet: [[296, 436], [160, 436]], hands: [{ at: [86, 62], kind: "ball", bend: 1, endAngle: -122 }, { at: [410, 160], kind: "rest", bend: -1, endAngle: -98 }] },
   // the follow-through: the near hand open, forward, the ball gone
   throw2: { up: true, stow: true, held: false, legs: true, pitch: -14, hip: [214, 338], footAngle: [0, 34], head: 6, feet: [[292, 436], [150, 404]], hands: [{ at: [398, 252], kind: "rest", bend: -1, endAngle: -62 }, { at: [112, 232], kind: "rest", bend: -1, endAngle: 70 }] },
   // a simple sway, arms at different heights
