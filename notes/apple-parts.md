@@ -95,13 +95,7 @@ Class `ap-pair`; each button 52 px tall. On a phone it is the column's width.
 
 ## Plain links in titled groups
 
-The Library's other parts: each group's small title over its links, large and plain, no box and no chevron; columns on a computer, one column on a phone.
-
-```njk
-{{ apple.links([{ id: "read", label: "Read", items: [{ label: "Short stories", href: "/stories/" }] }], { id: "library-parts", title: "More in the Library" }) }}
-```
-
-Classes: `ap-links`, `ap-links__group`, `ap-links__title`, `ap-links__list`, `ap-links__link`. The bar's section pages (`/menu/practice/` and its siblings) draw the same idea in their own one-screen layout (`places`, pages/section-page.css), with the large places first.
+Retired (release 286): the grid of plain links under the Library's shelves repeated the header's Library menu, and the owner asked for it gone (December 5, 2026). The part, `apple.links` and its `ap-links` classes, were removed with it. The bar's section pages (`/menu/practice/` and its siblings) draw the idea in their own one-screen layout (`places`, pages/section-page.css).
 
 ## The sheet
 

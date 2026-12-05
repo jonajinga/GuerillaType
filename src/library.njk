@@ -66,7 +66,6 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
 {% call lc.bar(cfg) %}{{ time.basis() }} <a class="lib-summary__link" href="/authors/">Browse by author</a>{% endcall %}
 {% if pagination.pageNumber == 0 %}
 {% import "partials/shelf.njk" as shelfUi %}
-{%- set libNavs = [] %}{% for sec in navigation.sections %}{% if sec.id == "library" %}{% set libNavs = (libNavs.push(sec), libNavs) %}{% endif %}{% endfor %}{% set libNav = libNavs[0] %}
 <div class="lib-front" id="library-front">
 {#- Continue reading: the books this browser has started and not typed
     to the end, the latest first; See all is the list chosen by Started,
@@ -95,11 +94,6 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
   {%- endfor %}
 {% endcall %}
 {%- endfor %}
-{#- The other parts of the Library, as the menu groups them, each a
-    large plain link; Books is this page. -#}
-{%- set partGroups = [] %}
-{%- for g in libNav.groups %}{% set links = [] %}{% for it in g.items %}{% if it.href != "/library/" %}{% set links = (links.push(it), links) %}{% endif %}{% endfor %}{% set partGroups = (partGroups.push({ id: g.id, label: g.label, items: links }), partGroups) %}{% endfor %}
-{{ apple.links(partGroups, { id: "library-parts", title: "More in the Library", cls: "lib-parts" }) }}
 <h2 class="lib-front__all" id="library-all">All books</h2>
 </div>
 {% endif %}

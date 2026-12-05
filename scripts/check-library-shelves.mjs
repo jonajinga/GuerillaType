@@ -5,12 +5,11 @@
    src/assets/js/pages/library-shelves.js, library-extras.css).
 
      A. The build: the first page has the title, the search, the shelves
-        and the Library's other parts before the list; Continue reading
-        is there, hidden; every themed shelf with a cover on it is a
-        shelf, its See all its own page, each card a link to a real page
-        and its cover a lazy picture with its size; every link of the
-        menu's Library groups is on the page (Books is the page itself),
-        in the menu's groups; a page past the first has no front.
+        and All books before the list, with no grid of the menu's links
+        under the shelves (release 286); Continue reading is there,
+        hidden; every themed shelf with a cover on it is a shelf, its See
+        all its own page, each card a link to a real page and its cover a
+        lazy picture with its size; a page past the first has no front.
      B. A new visitor: no Continue reading; Short books to start with
         has no See all; nothing moves while the page loads; no sideways
         scroll on the page, while a shelf scrolls sideways inside itself
@@ -23,6 +22,10 @@
         focused card is in view with a ring, and See all is a stop. On a
         computer with a mouse the arrows move a row, at least 44 px, and
         are off at its end.
+     G. Whole covers (release 286): at 390, 768, 1280 and 1440 px every
+        card in view of a row, its title and line included, sits wholly
+        inside the row's visible box, and the arrows stop on a whole
+        cover; a title wraps and is never cut.
      E. A search: the front steps aside and the list is under the search;
         cleared, the front is back. An address with a filter opens on the
         list.
@@ -71,11 +74,8 @@ if (!SITE) {
     if (new Set(imgs.map((t) => (/src="?([^" >]+)/.exec(t) || [])[1])).size !== imgs.length) bad.push(`${id}: a cover twice`);
   }
   chk(bad.length === 0, "A4 each shelf's See all is its own page, each card a link to a real page, each cover lazy with its size, no cover twice", bad.slice(0, 4).join("; "));
-  const want = lib.groups.map((g) => [g.label, g.items.filter((i) => i.href !== "/library/").map((i) => [i.label, i.href])]).filter((g) => g[1].length);
-  const parts = front.slice(front.indexOf("lib-parts"));
-  const got = [...parts.matchAll(/<h3[^>]*>([^<]+)<\/h3>([\s\S]*?)<\/ul>/g)].map((m) => [m[1], [...m[2].matchAll(/<a[^>]*href="?([^" >]+)"?[^>]*>([^<]+)<\/a>/g)].map((x) => [x[2].replace(/&#39;|’/g, "'"), x[1].replace(/&amp;/g, "&")])]);
-  const norm = (g) => JSON.stringify(g.map(([l, items]) => [l, items.map(([a, h]) => [a.replace(/’/g, "'"), h])]));
-  chk(norm(got) === norm(want), `A5 every link of the menu's Library groups, in its groups (${want.reduce((n, g) => n + g[1].length, 0)} links${ON ? ", with this season's book" : ""})`, norm(got).slice(0, 200));
+  chk(!/library-parts|lib-parts|ap-links|More in the Library/.test(front), "A5 the menu's links are not repeated on the page (no grid of the Library's parts under the shelves)");
+  chk(/id="?library-all"?/.test(front) && front.lastIndexOf("library-shelf-") < front.indexOf("library-all"), "A5b All books follows the last shelf");
   const p2 = readFileSync(`${SITE}/library/page/2/index.html`, "utf8");
   chk(!/library-front/.test(p2) && /id="?library-list/.test(p2), "A6 a page past the first is the list alone");
 }
@@ -210,6 +210,51 @@ try {
     const shown = await q.evaluate(() => [...document.querySelectorAll("[data-shelf-arrows]")].some((b) => getComputedStyle(b).display !== "none"));
     chk(!shown, "D5 a touch screen has no arrows: a swipe moves the row");
     await ph.close();
+  }
+
+  /* ── G. whole covers (release 286) ─────────────────────────────── */
+  console.log("\nG. whole covers");
+  for (const w of [320, 390, 768, 1280, 1440, 1920]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, serviceWorkers: "block" });
+    const p = await ctx.newPage();
+    await p.goto(`${B}/library/`, { waitUntil: "networkidle" });
+    const bad = [];
+    for (const where of ["start", "middle", "end"]) {
+      const r = await p.evaluate(async (where) => {
+        const out = [];
+        for (const row of document.querySelectorAll("#library-front .shelf:not([hidden]) [data-shelf-row]")) {
+          const box = row.getBoundingClientRect();
+          const room = row.scrollWidth - row.clientWidth;
+          row.style.scrollBehavior = "auto";
+          row.scrollLeft = where === "start" ? 0 : where === "end" ? room : Math.round(room / 2);
+          await new Promise((res) => setTimeout(res, 150));
+          const id = row.closest(".shelf").id;
+          let whole = 0;
+          for (const li of row.children) {
+            const b = li.getBoundingClientRect();
+            const seen = Math.min(b.right, box.right) - Math.max(b.left, box.left);
+            if (seen <= 1) continue;
+            const t = li.querySelector(".shelf__name"), tb = t.getBoundingClientRect();
+            const fully = b.left >= box.left - 1 && b.right <= box.right + 1 && tb.left >= box.left - 1 && tb.right <= box.right + 1;
+            if (fully) whole++;
+            else if (where !== "middle") out.push(id + ": " + t.textContent.trim().slice(0, 30) + " is cut (" + Math.round(b.left - box.left) + ".." + Math.round(b.right - box.left) + " of " + Math.round(box.width) + ")");
+            if (t.scrollWidth > t.clientWidth + 1) out.push(id + ": a title is clipped");
+          }
+          if (!whole) out.push(id + ": no whole card in view");
+          if (where === "middle" && room > 0 && Math.abs(row.scrollLeft - Math.round(room / 2)) > 1) { /* snapping may settle on a cover */ }
+        }
+        return out;
+      }, where);
+      bad.push(...r.map((x) => `${where} ${x}`));
+    }
+    chk(bad.length === 0, `G1 ${w} px: every card in view of every row is whole, its title inside the row and never clipped (start and end of each row)`, bad.slice(0, 4).join("; "));
+    const n = await p.evaluate(() => {
+      const row = document.querySelector("#library-shelf-mysteries [data-shelf-row]");
+      const cols = getComputedStyle(row).gridTemplateColumns.split(" ").length;
+      return { cols, w: Math.round(row.querySelector(".shelf__item").getBoundingClientRect().width), snap: getComputedStyle(row).scrollSnapType };
+    });
+    chk(n.w >= 100 && /mandatory/.test(n.snap), `G2 ${w} px: a cover is ${n.w} px wide, and the row snaps to a cover`, JSON.stringify(n));
+    await ctx.close();
   }
 
   /* ── E. a search ───────────────────────────────────────────────── */
