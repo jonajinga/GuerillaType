@@ -72,7 +72,7 @@ function fanBuild(o) {
 /* ---- the wood stove ---------------------------------------------------------------------------------- */
 function stoveBuild(o) {
   const on = !!o.on, spec = FLOOR_THINGS["floor-stove"], base = resolve(spec.draw(0, 0, 0, { hero: o.hero }), o.view ?? 0, spec.w, spec.d);
-  const Y = 0.7615, ex = [sw(B(0.14, 0.745, 0.6, 0.22, 0.78, 0.64, on ? "gold" : "brass")), B(0.17, 0.745, 0.6, 0.19, 0.78, 0.58, "brass")];
+  const Y = 0.7615, ex = [sw(B(0.14, 0.745, 0.6, 0.22, 0.78, 0.64, on ? "gold" : "red")), B(0.17, 0.745, 0.6, 0.19, 0.78, 0.58, "brass")];
   if (!on) {
     ex.push(leaf([{ pts: [[0.27, Y, 0.31], [0.63, Y, 0.31], [0.63, Y, 0.57], [0.27, Y, 0.57]], n: [0, 1, 0], mat: flat(V("hole")) }], { id: "shut" }));
     ex.push(B(0.3, Y, 0.31, 0.56, Y + 0.012, 0.37, "woodDark"), B(0.34, Y, 0.37, 0.52, Y + 0.012, 0.42, "wood"), B(0.4, Y, 0.31, 0.6, Y + 0.008, 0.33, "iron"));
@@ -85,8 +85,8 @@ function stoveBuild(o) {
 /* ---- the curtains ------------------------------------------------------------------------------------ */
 function curtainBuild(o) {
   const on = !!o.on, base = WINDOW_THINGS.curtains.build(o);
-  const ex = [sw(rod([0.1, 0.19, 2.1], [0.1, 0.19, 1.5], 0.008, "brass"))];
-  ex.push(sw(box(0.085, 0.175, 1.44, 0.03, 0.03, 0.07, "gold")));
+  const ex = [rod([0.1, 0.19, 2.1], [0.1, 0.19, 1.5], 0.008, "brass")];
+  ex.push(sw(box(0.085, 0.175, 1.44, 0.03, 0.03, 0.07, on ? "gold" : "red")));
   if (on) {
     const strips = [], n = 12, zt = 2.13;
     for (let i = 0; i < n; i++) {

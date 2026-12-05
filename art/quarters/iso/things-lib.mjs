@@ -164,11 +164,13 @@ export const shift = (s, dx, dy, dz = 0) => xf(s, ([x, y, z]) => [x + dx, y + dy
 /* A pool of warm light on a flat surface at height z: two nested ellipses of the kit's lamp-pool color, so the
    middle is warmer than the edge. It casts nothing (kit.mjs: glow). */
 export function pool(cx, cy, z, rx, ry = rx * 0.8, o = {}) {
+  rx *= 0.72; ry *= 0.72; // a soft pool that stays on the surface and leaves the thing clear
   const p = (k) => ({ pts: ngon(cx, cy, rx * k, 14, 0, ry * k).map(([x, y]) => [x, y, z]), n: [0, 0, 1], mat: POOL, glow: true });
   return leaf([p(1), p(0.6)], { id: o.id || "pool", glow: true });
 }
 /* the same on a wall (a plane with normal +y at depth y; ellipse in (x, z)) */
 export function wallPool(cx, cz, y, rx, rz = rx, o = {}) {
+  rx *= 0.6; rz *= 0.6;
   const p = (k) => ({ pts: ngon(cx, cz, rx * k, 14, 0, rz * k).map(([x, z]) => [x, y, z]), n: [0, 1, 0], mat: POOL, glow: true });
   return leaf([p(1), p(0.6)], { id: o.id || "pool", glow: true });
 }
@@ -176,9 +178,8 @@ export function wallPool(cx, cz, y, rx, rz = rx, o = {}) {
    drawn after what they light. */
 export function halo(cx, cz, Y, cy, X, r, o = {}) {
   const sheet = (pts, n, mat) => two(pts, mat, n).map((p) => ({ ...p, glow: true }));
-  const xz = ngon(cx, cz, r, 14).map(([x, z]) => [x, Y, z]), yz = ngon(cy, cz, r, 14).map(([y, z]) => [X, y, z]);
-  const xz2 = ngon(cx, cz, r * 0.55, 12).map(([x, z]) => [x, Y + 0.002, z]), yz2 = ngon(cy, cz, r * 0.55, 12).map(([y, z]) => [X + 0.002, y, z]);
-  return [leaf([...sheet(xz, [0, 1, 0], GLOW), ...sheet(xz2, [0, 1, 0], GLOW)], { id: "halo-a", glow: true }), leaf([...sheet(yz, [1, 0, 0], GLOW), ...sheet(yz2, [1, 0, 0], GLOW)], { id: "halo-b", glow: true })];
+  const xz = ngon(cx, cz, r * 0.65, 14).map(([x, z]) => [x, Y, z]), yz = ngon(cy, cz, r * 0.65, 14).map(([y, z]) => [X, y, z]);
+  return [leaf(sheet(xz, [0, 1, 0], GLOW), { id: "halo-a", glow: true }), leaf(sheet(yz, [1, 0, 0], GLOW), { id: "halo-b", glow: true })];
 }
 /* a flame: two crossing teardrop sheets, one flat color each, facing every way */
 export function flame(cx, cy, z, h, w, outer = "marigold", inner = "lit") {
@@ -230,6 +231,8 @@ function scenery(spec, view) {
 }
 /* Draw a thing in a view. px: 0 for the room scale (S = 32), else the target size of the longer side at hero detail. */
 export function showThing(spec, o = {}, view = 0, px = 0) {
+  /* a wall thing is seen from the room side: views 1 and 2 would show the back of its wall, so they show the two room-side views (3 and 0) */
+  if ((spec.kind === "wall" || spec.kind === "window") && (view === 1 || view === 2)) view = view === 1 ? 3 : 0;
   if (spec.show) return spec.show(o, view, px);
   const hero = px > 0, W = spec.w, D = spec.d;
   const mk = (S, sw, wall = true) => {

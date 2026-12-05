@@ -32,32 +32,31 @@ function thing(spec, d) {
   }
   if (spec.frames) {
     const fr = [];
-    for (let i = 0; i < spec.frames; i++) for (const dark of [false, true]) fr.push(tile(draw(spec, { on: true, frame: i }, 0, 160), `frame ${i + 1}: ${spec.frameNames ? spec.frameNames[i] : ""}${dark ? " (dark)" : ""}`, dark));
+    for (let i = 0; i < spec.frames; i++) for (const dark of [false, true]) fr.push(tile(draw(spec, { on: true, frame: i }, 0, 160), `frame ${i + 1}${spec.frameNames ? ": " + spec.frameNames[i] : ""}${dark ? " (dark)" : ""}`, dark));
     rows.push(`<div class="row frames">${fr.join("")}</div>`);
   }
   return `<div class="variant"><h3>${name} <span class="id">${spec.id}, ${spec.grade}${spec.switchable ? `, switch: ${spec.switchName}` : ""}</span></h3>${desc}${rows.join("")}</div>`;
 }
 
-/* the scale row: things at S = 64 beside the gorilla (1.4 squares tall), on a strip of floor */
+/* the scale row: each thing at S = 64 with the gorilla standing beside it (1.4 squares tall), a dashed line at the gorilla's height */
 async function scaleRow(dark) {
-  let gor = "";
-  try {
-    const { gorillaSvg } = await import("./scene/inside.mjs"), { POSES } = await import("./scene/figures.mjs");
-    gor = gorillaSvg(POSES.idle, "plain", 70, 310, 64 / 284, [POSES.idle.hip[0], 450], false, "gorilla", false);
-  } catch { gor = ""; }
-  const ids = ["floor-stool", "floor-wingback", "floor-fireplace", "yard-bike", "light-candles", "floor-fig", "lib-orrery", "floor-drawers"];
-  const all = { ...GAP_THINGS, ...NEW_THINGS };
-  let x = 150, parts = "";
-  for (const id of ids) {
-    const s = all[id]; if (!s) continue;
+  const { gorillaSvg } = await import("./scene/inside.mjs"), { POSES } = await import("./scene/figures.mjs");
+  const all = { ...GAP_THINGS, ...NEW_THINGS, ...SWITCH_THINGS };
+  const ids = ["floor-stool", "floor-bench", "floor-wingback", "floor-wardrobe", "floor-fireplace", "floor-fig", "floor-rack", "yard-bike", "yard-swing", "pet-aquarium", "lib-ladder", "light-oil", "desk-record-player", "floor-drawers"];
+  const cells = ids.map((id) => {
+    const s = all[id];
     idSpace(`s${++N}_`);
-    const r = showThing({ ...s, kind: s.kind === "wall" ? "floor" : s.kind }, { on: true, frame: 0 }, 0, 0);
-    const k = 64 / 32, vb = (r.svg.match(/viewBox="([^"]+)"/) || [0, "0 0 0 0"])[1].split(" ").map(Number), w = vb[2] * k, h = vb[3] * k;
-    parts += `<g transform="translate(${x} ${318 - h + 8}) scale(${k}) translate(${-vb[0]} ${-vb[1]})">${r.svg.replace(/^<svg[^>]*>/, "<g>").replace(/<\/svg>$/, "</g>")}</g>`;
-    x += w + 20;
-  }
-  const W = Math.max(x + 20, 900);
-  return `<figure class="${dark ? "qd" : "ql"}"><svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="340" viewBox="0 0 ${W} 340"><line x1="10" x2="${W - 10}" y1="318" y2="318" stroke="var(--vb-line)" stroke-opacity=".4"/><g style="--ink-c:#1d1c1a;--paper-c:#f4f1ea;--band-c:#1F8585">${gor}</g>${parts}</svg><figcaption>scale: the gorilla (1.4 squares) beside, left to right, the stool, wingback, fireplace, bicycle, candles, fig tree, orrery, drawers (S = 64)</figcaption></figure>`;
+    const on = !!s.states, r = showThing({ ...s, kind: s.kind === "wall" ? "floor" : s.kind }, { on, frame: 0 }, 0, 0);
+    const k = 2, vb = r.svg.match(/viewBox="([^"]+)"/)[1].split(" ").map(Number), w = vb[2] * k, h = vb[3] * k, base = Math.round(Math.max(h, 1.4 * 64 + 30) + 14);
+    /* the thing's own floor point is the middle of its footprint's front corner; the kit's viewBox starts at the top left of the drawing */
+    const gx = 60, tx = 130;
+    const line = `<line x1="8" x2="${tx + w + 10}" y1="${base - 1.4 * 64}" y2="${base - 1.4 * 64}" stroke="var(--vb-line)" stroke-opacity=".35" stroke-dasharray="5 4"/>`;
+    const g = `<g style="--ink-c:#1d1c1a;--paper-c:#f4f1ea;--band-c:#1F8585">${gorillaSvg(POSES.idle, "plain", gx, base - 6, 64 / 284, [POSES.idle.hip[0], 450], false, "gorilla", false)}</g>`;
+    const body = r.svg.replace(/^<svg[^>]*>/, "<g>").replace(/<\/svg>$/, "</g>");
+    const W = tx + w + 14;
+    return `<figure class="${dark ? "qd" : "ql"}"><svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${base + 16}" viewBox="0 0 ${W} ${base + 16}"><line x1="8" x2="${W - 8}" y1="${base}" y2="${base}" stroke="var(--vb-line)" stroke-opacity=".4"/>${line}${g}<g transform="translate(${tx} ${base - h + 6}) scale(${k}) translate(${-vb[0]} ${-vb[1]})">${body}</g></svg><figcaption>${s.name || NEW_DATA[id]?.name || id}, S = 64, the gorilla 1.4 squares</figcaption></figure>`;
+  });
+  return cells.join("");
 }
 
 const sec = (t, list, data) => `<section><h2>${t}</h2>${Object.values(list).map((s) => thing(s, data?.[s.id])).join("")}</section>`;
@@ -75,7 +74,7 @@ figcaption{font-size:10.5px;margin-top:3px;max-width:230px}
 .art svg{display:block}.blur .art{filter:grayscale(1) blur(1.4px)}
 </style><h1>Isometric quarters: the twenty things that had no drawing, the five switched, the twenty new</h1>
 <p>Each thing: two views on the light and dark pages at 192 px, then phone size (48 px) and the same blurred to gray. Switchable things show off and on. Unique things show their frames side by side.</p>
-<section><h2>Scale</h2><div class="row">${await scaleRow(false)}${await scaleRow(true)}</div></section>
+<section><h2>Scale</h2><p>Each thing at the room scale beside the standing gorilla; the dashed line is the gorilla's height, 1.4 squares.</p><div class="row">${await scaleRow(false)}</div><div class="row">${await scaleRow(true)}</div></section>
 ${sec("The twenty gap things", GAP_THINGS)}${sec("The five switched things", SWITCH_THINGS)}
 ${["standard", "rare", "unique"].map((g) => sec(`New things, ${g}`, byGrade(g), NEW_DATA)).join("")}`;
 fs.writeFileSync(path.join(here, "things-board.html"), html);

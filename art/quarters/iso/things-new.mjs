@@ -17,7 +17,7 @@
    drawn with things-lib.mjs, in the kit's materials, in the same frame as the other modules. Heights follow the
    scale of plans/wave-quarters.md, answer 23: a seat 0.3, a desk or cabinet top about 0.6, the gorilla 1.4. */
 
-import { box, cyl, revolve, V, tri, flat, fl, hi, GLOW, leaf, face, facing, two, ngon, prismPlan, prismXZ, prismYZ, rod, annulusXZ, ball, xf, turnZ, tipX, tipY, shift, pool, wallPool, halo, flame, G, mkThing } from "./things-lib.mjs";
+import { rotVec, box, cyl, revolve, V, tri, flat, fl, hi, GLOW, leaf, face, facing, two, ngon, prismPlan, prismXZ, prismYZ, rod, annulusXZ, ball, xf, turnZ, tipX, tipY, shift, pool, wallPool, halo, flame, G, mkThing } from "./things-lib.mjs";
 
 const B = (x0, y0, z0, x1, y1, z1, mat, o) => box(x0, y0, z0, x1 - x0, y1 - y0, z1 - z0, mat, o);
 const sw = (s) => ({ ...s, part: "switch" });
@@ -142,14 +142,14 @@ function drawers() {
 /* The leather armchair: a deep seat, high wings and a rolled back, brass studs, wood feet. */
 function wingback() {
   const p = [];
-  for (const [x, y] of [[0.08, 0.08], [0.82, 0.08], [0.08, 0.82], [0.82, 0.82]]) p.push(B(x, y, 0, x + 0.1, y + 0.1, 0.1, "woodDark"));
-  p.push(B(0.05, 0.05, 0.1, 0.95, 0.95, 0.3, "leather"));
-  p.push(B(0.1, 0.18, 0.3, 0.9, 0.95, 0.4, "leather"), B(0.1, 0.18, 0.4, 0.9, 0.9, 0.405, "leather"));
-  p.push(B(0.05, 0.05, 0.3, 0.95, 0.24, 1.15, "leather"), B(0.05, 0.05, 1.1, 0.95, 0.24, 1.2, "leather"));
-  p.push(B(0.05, 0.1, 0.3, 0.2, 0.95, 0.72, "leather"), B(0.8, 0.1, 0.3, 0.95, 0.95, 0.72, "leather"), B(0.05, 0.1, 0.72, 0.2, 0.95, 0.8, "leather"), B(0.8, 0.1, 0.72, 0.95, 0.95, 0.8, "leather"));
-  p.push(B(0.05, 0.05, 0.9, 0.2, 0.2, 1.1, "leather"), B(0.8, 0.05, 0.9, 0.95, 0.2, 1.1, "leather"));
-  for (let i = 0; i < 6; i++) p.push(B(0.2 + i * 0.12, 0.236, 0.55 + (i % 2) * 0.18, 0.23 + i * 0.12, 0.246, 0.58 + (i % 2) * 0.18, "gold"));
-  for (let i = 0; i < 5; i++) p.push(B(0.955, 0.2 + i * 0.15, 0.36, 0.965, 0.23 + i * 0.15, 0.39, "gold"));
+  for (const [x, y] of [[0.08, 0.08], [0.82, 0.08], [0.08, 0.82], [0.82, 0.82]]) p.push(B(x, y, 0, x + 0.1, y + 0.1, 0.07, "woodDark"));
+  p.push(B(0.05, 0.05, 0.07, 0.95, 0.95, 0.2, "leather"));
+  p.push(B(0.1, 0.18, 0.2, 0.9, 0.95, 0.3, "leather"), B(0.1, 0.18, 0.3, 0.9, 0.9, 0.305, "leather"));
+  p.push(B(0.05, 0.05, 0.2, 0.95, 0.24, 1.0, "leather"), B(0.05, 0.05, 0.98, 0.95, 0.24, 1.08, "leather"));
+  p.push(B(0.05, 0.1, 0.2, 0.2, 0.95, 0.58, "leather"), B(0.8, 0.1, 0.2, 0.95, 0.95, 0.58, "leather"), B(0.05, 0.1, 0.58, 0.2, 0.95, 0.66, "leather"), B(0.8, 0.1, 0.58, 0.95, 0.95, 0.66, "leather"));
+  p.push(B(0.05, 0.05, 0.78, 0.2, 0.2, 0.98, "leather"), B(0.8, 0.05, 0.78, 0.95, 0.2, 0.98, "leather"));
+  for (let i = 0; i < 6; i++) p.push(B(0.2 + i * 0.12, 0.236, 0.5 + (i % 2) * 0.16, 0.23 + i * 0.12, 0.246, 0.53 + (i % 2) * 0.16, "gold"));
+  for (let i = 0; i < 5; i++) p.push(B(0.955, 0.2 + i * 0.15, 0.3, 0.965, 0.23 + i * 0.15, 0.33, "gold"));
   return G(p, "floor-wingback");
 }
 
@@ -169,6 +169,7 @@ function fig() {
   p.push(revolve(c, c, 0, [[0.3, 0.42], [0.3, 0.36], [0.26, 0.1], [0.22, 0.0]], "copper", { n: 12 }), cyl(c, c, 0.38, 0.3, 0.04, "copper"), cyl(c, c, 0.41, 0.26, 0.012, "dirt"));
   const tr = [[c, c, 0.42], [c + 0.02, c, 0.8], [c - 0.02, c + 0.02, 1.15], [c + 0.01, c, 1.5]];
   for (let i = 0; i < 3; i++) p.push(rod(tr[i], tr[i + 1], 0.025 - i * 0.004, "woodDark"));
+  p.push(rod(tr[3], [c + 0.01, c, 1.72], 0.014, "woodDark"));
   const leaves = [[0.85, 0.0, 0.2], [0.95, 2.4, 0.3], [1.2, 4.2, 0.25], [1.28, 1.2, 0.35], [1.5, 3.2, 0.3], [1.55, 5.4, 0.25], [1.72, 0.6, 0.15]];
   leaves.forEach(([z, a, up], i) => {
     const ln = ngon(0.13, 0, 0.13, 9, 0, 0.1).map(([x, y]) => [x, y]);
@@ -220,21 +221,28 @@ const FISH = (cx, cz, dir, L, mat, y) => {
   const body = [[0, 0], [0.3, 0.45], [0.7, 0.45], [1.0, 0.1], [1.3, 0.55], [1.3, -0.45], [1.0, -0.1], [0.7, -0.45], [0.3, -0.45]].map(([a, b]) => [cx + dir * (a - 0.5) * L * 0.5, cz + b * L * 0.28]);
   return leaf(prismXZ(body, y, 0.012, mat).polys, { id: "fish", free: true });
 };
-/* The aquarium: a wood stand, a glass tank on a blue backing with sand, stones, plants and a hood; three fish swim and bubbles rise (frame 0 to 2). */
+/* The aquarium: a wood stand and an open glass tank of blue water, with gravel, stones and plants; three bright fish swim and bubbles rise (frame 0 to 2). */
 function aquarium(o) {
   const f = o.frame || 0, p = [], z0 = 0.4;
   for (const [x, y] of [[0.05, 0.05], [1.15, 0.05], [0.05, 0.45], [1.15, 0.45]]) p.push(B(x, y, 0, x + 0.1, y + 0.1, z0, "woodDark"));
   p.push(B(0.04, 0.04, 0.08, 1.26, 0.58, 0.12, "wood"), B(0.0, 0.0, z0, 1.3, 0.62, z0 + 0.06, "woodDark"));
-  const t0 = z0 + 0.06, t1 = t0 + 0.58;
-  p.push(B(0.06, 0.06, t0, 1.24, 0.1, t1, "night"), B(0.06, 0.1, t0, 0.1, 0.56, t1, "night"), B(0.06, 0.1, t0, 1.24, 0.56, t0 + 0.07, "sand"));
-  p.push(B(0.3, 0.3, t0 + 0.07, 0.5, 0.44, t0 + 0.17, "stone"), B(0.36, 0.33, t0 + 0.17, 0.48, 0.42, t0 + 0.25, "stone"), B(0.92, 0.22, t0 + 0.07, 1.08, 0.38, t0 + 0.14, "stone"));
-  for (const [x, y, h, m] of [[0.18, 0.2, 0.3, "pine"], [0.25, 0.32, 0.4, "leaf"], [0.13, 0.38, 0.22, "leaf"], [1.12, 0.42, 0.34, "pine"], [1.18, 0.3, 0.26, "leaf"], [0.7, 0.2, 0.2, "pine"]]) p.push(rod([x, y, t0 + 0.07], [x + 0.03, y, t0 + 0.07 + h], 0.014, m, { tip: 0.05 }));
+  const t0 = z0 + 0.06, t1 = t0 + 0.58, wl = t1 - 0.06;
+  /* the water shows as blue on the three far walls only; the near walls are clear glass, so the fish show through */
+  const near = (dx, dy) => { const r = rotVec(dx, dy, o.view || 0); return r[0] + r[1] > 0; };
+  if (!near(0, -1)) p.push(B(0.06, 0.06, t0, 1.24, 0.1, t1, "water"));
+  if (!near(-1, 0)) p.push(B(0.06, 0.1, t0, 0.1, 0.56, t1, "water"));
+  if (!near(1, 0)) p.push(B(1.2, 0.1, t0, 1.24, 0.56, t1, "water"));
+  if (!near(0, 1)) p.push(B(0.06, 0.56, t0, 1.24, 0.6, t1, "water"));
+  p.push(B(0.1, 0.1, t0, 1.2, 0.56, t0 + 0.08, "sand"));
+  for (const [x, y] of [[0.2, 0.46], [0.55, 0.5], [0.8, 0.47], [1.05, 0.5], [0.4, 0.2], [0.95, 0.18]]) p.push(B(x, y, t0 + 0.08, x + 0.05, y + 0.04, t0 + 0.105, "stone"));
+  p.push(B(0.3, 0.3, t0 + 0.08, 0.5, 0.44, t0 + 0.18, "stone"), B(0.36, 0.33, t0 + 0.18, 0.48, 0.42, t0 + 0.26, "stone"), B(0.92, 0.22, t0 + 0.08, 1.08, 0.38, t0 + 0.15, "stone"));
+  for (const [x, y, h, m] of [[0.16, 0.2, 0.36, "pine"], [0.24, 0.3, 0.46, "leaf"], [0.13, 0.4, 0.26, "leaf"], [1.12, 0.42, 0.4, "pine"], [1.18, 0.3, 0.3, "leaf"], [0.7, 0.2, 0.24, "pine"], [0.66, 0.4, 0.18, "leaf"]]) p.push(rod([x, y, t0 + 0.08], [x + 0.03, y, t0 + 0.08 + h], 0.03, m, { tip: 0.06 }));
   const X = [[0.3, 0.85, 0.55], [0.6, 0.55, 0.95], [0.9, 0.3, 0.7]][f], Z = [t0 + 0.42, t0 + 0.3, t0 + 0.2];
-  p.push(FISH(X[0], Z[0], 1, 0.5, "marigold", 0.3), FISH(X[1], Z[1], -1, 0.42, "red", 0.38), FISH(X[2], Z[2], f === 1 ? -1 : 1, 0.34, "rose", 0.26));
-  [0, 1, 2, 3].forEach((i) => { const z = t0 + 0.16 + ((i * 0.13 + f * 0.14) % 0.42); p.push(leaf(ball(0.66 + (i % 2) * 0.03, 0.34, z, 0.02 + (i % 2) * 0.006, hi("glass")).polys, { id: "bubble", free: true })); });
-  p.push(B(0.06, 0.1, t0, 1.24, 0.56, t1, "glass"));
-  p.push(B(0.0, 0.0, t1, 1.3, 0.62, t1 + 0.05, "woodDark"), B(0.45, 0.12, t1 + 0.05, 0.85, 0.5, t1 + 0.09, "iron"));
-  p.push(B(0.9, 0.62, t1 + 0.01, 1.02, 0.64, t1 + 0.04, "brass"));
+  p.push(FISH(X[0], Z[0], 1, 0.9, "marigold", 0.3), FISH(X[1], Z[1], -1, 0.8, "pumpkin", 0.38), FISH(X[2], Z[2], f === 1 ? -1 : 1, 0.7, "rose", 0.26));
+  [0, 1, 2, 3, 4].forEach((i) => { const z = t0 + 0.14 + ((i * 0.11 + f * 0.15) % 0.4); p.push(leaf(ball(0.66 + (i % 2) * 0.05, 0.34, z, 0.032 + (i % 2) * 0.008, fl("eye-white")).polys, { id: "bubble", free: true })); });
+  p.push(B(0.06, 0.1, t0, 1.24, 0.56, wl, "glass"));
+  for (const [a, b, c, d] of [[0.0, 0.0, 1.3, 0.04], [0.0, 0.58, 1.3, 0.62], [0.0, 0.04, 0.04, 0.58], [1.26, 0.04, 1.3, 0.58]]) p.push(B(a, b, t1, c, d, t1 + 0.04, "woodDark"));
+  p.push(B(0.2, 0.04, t1 + 0.04, 1.1, 0.14, t1 + 0.1, "iron"), B(0.9, 0.58, t1, 1.02, 0.6, t1 + 0.03, "brass"));
   return G(p, "pet-aquarium");
 }
 
@@ -299,15 +307,15 @@ function recordPlayer(o) {
 function fireplace(o) {
   const on = !!o.on, f = o.frame || 0, p = [];
   const SB = { courses: [0.25, 0.5, 0.75, 1.0], lineMat: "stone" };
-  p.push(B(0.0, 0.0, 0.0, 0.4, 0.7, 1.25, "stone", SB), B(1.4, 0.0, 0.0, 1.8, 0.7, 1.25, "stone", SB), B(0.0, 0.0, 1.25, 1.8, 0.7, 1.4, "stone"), B(0.4, 0.0, 0.0, 1.4, 0.12, 1.25, "hole"));
+  p.push(B(0.0, 0.0, 0.0, 0.4, 0.7, 1.25, "stone", SB), B(1.4, 0.0, 0.0, 1.8, 0.7, 1.25, "stone", SB), B(0.0, 0.0, 1.25, 1.8, 0.7, 1.4, "stone"), B(0.4, 0.0, 0.0, 1.4, 0.04, 1.25, "stone", SB), B(0.4, 0.04, 0.0, 1.4, 0.12, 1.25, "hole"));
   p.push(B(-0.06, -0.0, 1.4, 1.86, 0.82, 1.48, "wood"), B(0.32, 0.0, 1.48, 1.48, 0.46, 1.9, "stone", SB));
   p.push(B(0.35, 0.1, 0.0, 1.45, 0.88, 0.06, "stone"), B(0.4, 0.1, 0.06, 1.4, 0.6, 0.07, "hole"));
   p.push(rod([0.5, 0.2, 0.0], [0.5, 0.2, 0.14], 0.02, "iron"), rod([1.3, 0.2, 0.0], [1.3, 0.2, 0.14], 0.02, "iron"), rod([0.5, 0.6, 0.0], [0.5, 0.6, 0.14], 0.02, "iron"), rod([1.3, 0.6, 0.0], [1.3, 0.6, 0.14], 0.02, "iron"));
   for (const y of [0.22, 0.4, 0.58]) p.push(B(0.46, y - 0.015, 0.13, 1.34, y + 0.015, 0.16, "iron"));
   const lz = [0.34, 0.27, 0.2][on ? f : 0];
   p.push(B(0.52, 0.2, 0.17, 1.28, 0.34, 0.31, "woodDark"), B(0.56, 0.44, 0.17, 1.24, 0.58, 0.3, "wood"));
-  p.push(f === 1 && on ? B(0.6, 0.3, 0.3, 1.2, 0.44, 0.44, "woodDark") : rod([0.6, 0.38, lz + 0.1], [1.2, 0.34, lz + 0.14 - (on && f === 2 ? 0.02 : 0)], 0.07, "woodDark", { cap: true }));
-  p.push(sw(B(1.5, 0.7, 0.78, 1.62, 0.74, 0.9, on ? "gold" : "brass")));
+  p.push(f === 1 && on ? B(0.6, 0.3, 0.3, 1.2, 0.44, 0.44, "woodDark") : rod([0.6, 0.38, lz + 0.05], [1.2, 0.34, lz + 0.09 - (on && f === 2 ? 0.02 : 0)], 0.07, "woodDark", { cap: true }));
+  p.push(sw(B(1.5, 0.7, 0.78, 1.62, 0.74, 0.9, on ? "gold" : "red")));
   if (on) {
     const h = [0.55, 0.42, 0.34][f];
     p.push(flame(0.7, 0.4, 0.32, h, 0.28), flame(0.95, 0.4, 0.3, h * 1.15, 0.3, "pumpkin", "marigold"), flame(1.2, 0.4, 0.3, h * 0.8, 0.26));
@@ -349,7 +357,7 @@ export const NEW_THINGS = {
   "yard-blanket": m("yard-blanket", "yard", 1.8, 1.4, 0.07, blanket, { flat: true }),
   "wall-mirror": m("wall-mirror", "wall", 0.8, 0.1, 0.85, mirror, { hang: 0.7 }),
   "floor-drawers": m("floor-drawers", "floor", 0.8, 0.74, 0.6, drawers),
-  "floor-wingback": m("floor-wingback", "floor", 1.0, 1.0, 1.2, wingback),
+  "floor-wingback": m("floor-wingback", "floor", 1.0, 1.0, 1.1, wingback),
   "floor-wardrobe": m("floor-wardrobe", "floor", 1.14, 0.62, 1.9, wardrobe),
   "floor-fig": m("floor-fig", "floor", 0.9, 0.9, 1.75, fig),
   "floor-runner": m("floor-runner", "floor", 2.6, 0.9, 0.03, runner, { flat: true }),

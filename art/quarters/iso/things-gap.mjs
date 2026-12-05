@@ -197,6 +197,7 @@ function bike(o) {
   p.push(rod([H[0], y, H[1]], [H[0] - 0.03, y, 0.74], 0.014, "iron"), B(H[0] - 0.05, y - 0.15, 0.735, H[0] - 0.01, y + 0.15, 0.755, "iron"), B(H[0] - 0.06, y - 0.19, 0.725, H[0], y - 0.14, 0.765, "red"), B(H[0] - 0.06, y + 0.14, 0.725, H[0], y + 0.19, 0.765, "red"));
   p.push(B(Bb[0] - 0.015, y - 0.1, Bb[1] - 0.015, Bb[0] + 0.015, y + 0.1, Bb[1] + 0.015, "iron"), B(Bb[0] - 0.05, y + 0.1, Bb[1] - 0.025, Bb[0] + 0.05, y + 0.135, Bb[1] + 0.01, "iron"));
   p.push(B(1.03, y - 0.1, 0.76, 1.23, y + 0.1, 0.88 - 0.0, "straw"), B(1.03, y + 0.098, 0.76, 1.23, y + 0.102, 0.88, "rope"));
+  p.push(B(0.94, y - 0.02, 0.73, 1.05, y + 0.02, 0.78, "iron"));
   return G(p, "yard-bike");
 }
 
@@ -261,16 +262,16 @@ function lantern(o) {
 
 /* String lights (standard): a wire sagging between two nails, eight bulbs, and a switch box with a red button on the cord. */
 function stringLights(o) {
-  const on = !!o.on, p = [], x0 = 0.1, x1 = 1.5, zt = 0.46, sag = 0.18, n = 8, cols = ["marigold", "rose", "blue", "pine"];
+  const on = !!o.on, p = [], x0 = 0.1, x1 = 1.5, zt = 0.46, sag = 0.18, n = 7, cols = ["marigold", "rose", "blue", "pine"];
   const at = (u) => [x0 + (x1 - x0) * u, zt - sag * 4 * u * (1 - u)];
   p.push(B(x0 - 0.02, 0, zt - 0.02, x0 + 0.02, 0.06, zt + 0.02, "iron"), B(x1 - 0.02, 0, zt - 0.02, x1 + 0.02, 0.06, zt + 0.02, "iron"));
   const wire = [];
-  for (let i = 0; i < 12; i++) { const a = at(i / 12), b = at((i + 1) / 12), dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), nx = (-dz / l) * 0.008, nz = (dx / l) * 0.008; wire.push(...two([[a[0] + nx, 0.05, a[1] + nz], [b[0] + nx, 0.05, b[1] + nz], [b[0] - nx, 0.05, b[1] - nz], [a[0] - nx, 0.05, a[1] - nz]], fl("iron"), [0, 1, 0])); }
+  for (let i = 0; i < 8; i++) { const a = at(i / 8), b = at((i + 1) / 8), dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), nx = (-dz / l) * 0.008, nz = (dx / l) * 0.008; wire.push(facing([[a[0] + nx, 0.05, a[1] + nz], [b[0] + nx, 0.05, b[1] + nz], [b[0] - nx, 0.05, b[1] - nz], [a[0] - nx, 0.05, a[1] - nz]], fl("iron"), [0, 1, 0])); }
   p.push(leaf(wire, { id: "wire" }));
   for (let i = 0; i < n; i++) {
     const u = (i + 0.5) / n, [x, z] = at(u), m = cols[i % 4];
-    p.push(cyl(x, 0.05, z - 0.045, 0.014, 0.04, "iron"), ball(x, 0.05, z - 0.075, 0.034, on ? hi(m) : tri("glass")));
-    if (on) p.push(leaf(two(ngon(x, z - 0.075, 0.1, 10).map(([a, b]) => [a, 0.075, b]), GLOW, [0, 1, 0]).map((q) => ({ ...q, glow: true })), { id: "halo", glow: true }));
+    p.push(cyl(x, 0.05, z - 0.045, 0.014, 0.04, "iron", { n: 6 }), revolve(x, 0.05, z - 0.109, [[0.0, 0.0], [0.034, 0.03], [0.03, 0.058], [0, 0.07]], on ? hi(m) : tri("glass"), { n: 5 }));
+    if (on) p.push(leaf(two(ngon(x, z - 0.075, 0.09, 8).map(([a, b]) => [a, 0.075, b]), GLOW, [0, 1, 0]).slice(0, 1).map((q) => ({ ...q, glow: true })), { id: "halo", glow: true }));
   }
   // the switch: a small box on the cord near the left nail, with a red button
   const [bx, bz] = at(0.04);
@@ -313,15 +314,15 @@ function candles(o) {
 /* The firefly jar (rare): a glass jar with a brass lid and a wire bail, grass and a twig, and small lights. Off by day they are dim bodies. */
 function fireflies(o) {
   const on = !!o.on, p = [], cx = 0.175, cy = 0.175;
-  p.push(revolve(cx, cy, 0, [[0.1, 0.34], [0.12, 0.3], [0.125, 0.15], [0.115, 0.04], [0.09, 0.0]], "glass", { n: 12 }));
+  p.push(revolve(cx, cy, 0, [[0.1, 0.34], [0.12, 0.3], [0.125, 0.15], [0.115, 0.04], [0.09, 0.0]], "glass", { n: 10 }));
   p.push(cyl(cx, cy, 0.34, 0.1, 0.045, "brass"), cyl(cx, cy, 0.385, 0.06, 0.015, "brass"));
   p.push(rod([cx - 0.12, cy, 0.3], [cx, cy, 0.46], 0.008, "iron"), rod([cx + 0.12, cy, 0.3], [cx, cy, 0.46], 0.008, "iron"));
   p.push(rod([cx - 0.04, cy + 0.02, 0.005], [cx + 0.03, cy - 0.02, 0.24], 0.009, "woodDark"));
   for (const [dx, dy, h] of [[-0.06, 0.04, 0.16], [0.05, 0.05, 0.2], [0.0, -0.06, 0.14], [0.07, -0.03, 0.12]]) p.push(rod([cx + dx, cy + dy, 0.005], [cx + dx * 1.5, cy + dy * 1.2, h], 0.005, "leaf"));
   const fl2 = [[-0.05, 0.0, 0.22], [0.06, 0.03, 0.27], [0.01, 0.07, 0.15], [-0.03, -0.06, 0.1], [0.05, -0.05, 0.19]];
   fl2.forEach(([dx, dy, z], i) => {
-    p.push(leaf(ball(cx + dx, cy + dy, z, 0.016, on ? hi("lit") : tri("olive")).polys, { id: "firefly", free: true }));
-    if (on) p.push(leaf(two(ngon(cx + dx, z, 0.07, 10).map(([x, zz]) => [x, cy + 0.14, zz]), GLOW, [0, 1, 0]).map((q) => ({ ...q, glow: true })), { id: "halo", glow: true }));
+    p.push(leaf(ball(cx + dx, cy + dy, z, 0.016, on ? hi("lit") : tri("olive"), { n: 5 }).polys, { id: "firefly", free: true }));
+    if (on) p.push(leaf(two(ngon(cx + dx, z, 0.07, 10).map(([x, zz]) => [x, cy + 0.14, zz]), GLOW, [0, 1, 0]).slice(0, 1).map((q) => ({ ...q, glow: true })), { id: "halo", glow: true }));
   });
   if (on) p.push(pool(cx, cy, 0, 0.3, 0.24));
   return G(p, "light-fireflies");

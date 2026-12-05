@@ -37,7 +37,7 @@ import { ALL_THINGS } from "./wall-things.mjs";
 export const ALL = { ...GAP_THINGS, ...NEW_THINGS, ...SWITCH_THINGS };
 /* three drawings have a ring of parts that no one order puts right (a cage round a glass, cubbies in a frame); the kit breaks the loop by position and the pictures were checked by eye */
 const CYCLE_OK = new Set(["light-lantern", "desk-pigeonholes"]);
-const fails = [], LIMIT = 16000, EPS = 1e-6, TOUCH = 0.1, OVER = 0.15;
+const fails = [], LIMIT = 10000, LIMIT_UNIQUE = 14000, EPS = 1e-6, TOUCH = 0.03, OVER = 0.1;
 const PAGE = { light: "#f4f1ea", dark: "#1d1c1a" };
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const rgba = (s) => { const m = s.match(/rgba?\(([^)]*)\)/); if (!m) return [...hex(s), 1]; const v = m[1].split(",").map(Number); return [v[0], v[1], v[2], v[3] ?? 1]; };
@@ -80,7 +80,7 @@ for (const spec of Object.values(ALL)) {
       for (const m of uniq([...r.svg.matchAll(/var\(--([\w-]+)/g)].map((x) => x[1]))) if (VARS.light[m] == null || VARS.dark[m] == null) fail(`${tag}: var(--${m}) is not a kit variable in both themes`);
       if (!hero && v === 0) {
         const bare = showThing({ ...spec, kind: spec.kind === "wall" || spec.kind === "desk" || spec.kind === "roof" ? "floor" : spec.kind }, o, v, 0);
-        if (!spec.show && bare.bytes >= LIMIT) fail(`${tag}: ${bare.bytes} bytes at room scale (limit ${LIMIT})`);
+        if (!spec.show && bare.bytes >= (spec.grade === "unique" ? LIMIT_UNIQUE : LIMIT)) fail(`${tag}: ${bare.bytes} bytes at room scale (limit ${spec.grade === "unique" ? LIMIT_UNIQUE : LIMIT})`);
         // line weight: the outline is the full weight, inner lines 60 percent of it
         const L = lineWeights(1);
         if (Math.abs(L.inner / L.outline - RANK.inner) > 1e-9) fail(`${tag}: inner lines are not 60 percent of the outline`);
@@ -128,7 +128,7 @@ for (const spec of Object.values(ALL)) {
   if (/stool|bench/.test(id)) {
     const g = place(spec.build({}), 0, W, D, 0, 0), tops = leavesOf(g).filter((s) => s.bb[3] - s.bb[0] > 0.3 * W && s.bb[4] - s.bb[1] > 0.3 * D && s.bb[5] < 0.5).map((s) => s.bb[5]);
     const seat = Math.max(...tops);
-    if (Math.abs(seat - 0.3) > 0.06) fail(`${id}: the seat top is ${seat.toFixed(2)}, not about 0.3`);
+    if (Math.abs(seat - 0.3) > 0.04) fail(`${id}: the seat top is ${seat.toFixed(2)}, not about 0.3`);
   }
   if (id === "floor-drawers") { const g = place(spec.build({}), 0, W, D, 0, 0), top = Math.max(...leavesOf(g).map((s) => s.bb[5])); if (Math.abs(top - 0.6) > 0.05) fail(`${id}: the top is ${top.toFixed(2)}, not about 0.6`); }
 
@@ -145,7 +145,7 @@ for (const spec of Object.values(ALL)) {
       if (!sws.length) fail(`${id}${o.on ? " on" : " off"}: no drawn switch (a part marked "switch")`);
       for (const s of sws) for (const mode of ["light", "dark"]) {
         if (!s.polys.length) { if (s.cyl || s.rev) continue; fail(`${id}: a switch part with no faces`); continue; } const mt = s.polys[0].mat, base = solidColor(Array.isArray(mt) ? mt[1] : `var(--vb-${mt})`, mode), k = ratio(rgba(base), hex(VARS[mode]["vb-line"]));
-        if (k < 1.4) fail(`${id}${o.on ? " on" : " off"} (${mode}): the switch is ${k.toFixed(2)}:1 against its outline (needs 1.4:1)`);
+        if (k < 1.5) fail(`${id}${o.on ? " on" : " off"} (${mode}): the switch is ${k.toFixed(2)}:1 against its outline (needs 1.5:1)`);
       }
     }
     if (spec.lit && !showThing(spec, { on: true }, 0, 0).svg.includes("var(--q-lamp-pool)") && !showThing(spec, { on: true }, 0, 0).svg.includes("var(--vb-glow)")) fail(`${id}: its on state lays no light`);
