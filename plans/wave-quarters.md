@@ -51,6 +51,8 @@ Asked while this plan was written; each took the choice recommended.
 26. **You move and play with your gorilla** (December 5, 2026): press any spot on the floor or in the yard and it walks there, and the arrow keys move it a square at a time; press a thing and it uses it (sits in the chair, lies on the bed, takes a book, looks out the window, waters the garden, types at the computer); a short menu of moves (wave, cheer, dance, stretch, sit on the floor), and a visitor sees the wave; and, left alone, a life of its own by the clock and by your practice, with a switch to turn it off. Every walk keeps the gorilla's width clear of walls, doors and furniture.
 27. **You play with your pet** (December 5, 2026): pet it, throw a ball for it to fetch, call it or send it to its bed, and it follows from room to room and into the yard; it learns tricks at practice milestones, earned and never bought; and its food and water bowls are filled by the gorilla. A pet is happier when cared for and is never sick or harmed by neglect, as the garden never dies.
 28. **The quarters reward a visit without asking for one** (December 5, 2026): the owner asked for whatever makes people want to come back and play. The rule that holds it in bounds: nothing nags, nothing is lost by staying away, and every notification can be turned off. What brings people back is that the place answers their practice: the gorilla cheers a personal best and chalks it on the wall, the garden grows with minutes practiced, a small surprise waits some days (a bird at the feeder, a letter with today's mission at the door), the seasons and the real date dress the yard, the radio plays a few short tunes of the site's own, and a photo of your quarters can be saved or shared. Every one is free and starts on.
+29. **The new things span all three grades** (December 5, 2026): Standard, Rare and Unique, so there is something within a week's coins and something worth saving toward. A Unique thing earns its grade with something the others lack: a movement, a light, a sound or a state of its own (an aquarium whose fish swim, a mantel clock that chimes the hour, a lamp with a colored shade that glows at night). The coin tables below are recomputed when the catalog of new things is drawn.
+30. **The knock reaches the Inbox** (December 5, 2026): a notification that starts on, with its own switch and a line on the privacy page; one a visitor a day, and at most 20 a day in all. The limit is one setting the owner can change.
 
 ## Designs first (the owner, December 5, 2026)
 
@@ -411,7 +413,4 @@ Live visits (after live races), a featured room each week, a camp's shared headq
 
 ## Open questions for the owner
 
-Answered so far: those above. Still open, each with the choice recommended:
-
-1. **Grades of the new things.** Wallpaper, flooring and seeds mostly Standard, a few Rare; nothing new at Unique but the three keyboards and the parrot already drawn. Recommended, so the new things are within a week's coins for a regular typist.
-2. **The knock.** A knock reaches the Inbox as a notification that starts on, at most one a visitor a day. Recommended: yes, with its own switch.
+None open. Every question asked while this plan was written is answered above.
