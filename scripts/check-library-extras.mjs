@@ -203,22 +203,28 @@ console.log("\nD. a book's page");
 {
   const html = await (await fetch(`${B}/library/${BOOK}/`)).text();
   /* The minifier may drop quotes and order attributes its own way. */
-  const tag = (html.match(/<p\b[^>]*\bid="?book-time"?[^>]*>/) || [""])[0];
-  chk(/data-time-est/.test(tag) && /data-time-chars="?\d+/.test(tag) && /data-time-words="?\d+/.test(tag) && /id="?book-time"?[^>]*><span class="?time-est__part"?>About [^<]+ to read<\/span> · <span class="?time-est__part"?>about [^<]+ to type at <span data-speed-wpm="?40"?>40 wpm<\/span><\/span>/.test(html), "D. the HTML gives the time at 40 wpm, true for anyone", tag);
+  /* The minifier drops closing tags and quotes. */
+  const row = (html.match(/<tr\b[^>]*\bid="?book-time"?[^>]*>[\s\S]{0,300}/) || [""])[0];
+  chk(/data-time-row/.test(row) && /data-time-chars="?\d+/.test(row) && /data-time-words="?\d+/.test(row) && /<th scope="?row"?>Book(?:<\/th>)?<td data-time-cell="?read"?>About [^<]+(?:<\/td>)?<td data-time-cell="?type"?>About /.test(row), "D. the HTML gives the book's Read and Type times in a table row", row);
+  chk(/<table\b[^>]*\bid="?book-times"?[\s\S]*?<caption[^>]*>[^<]+(?:<\/caption>)?<thead><tr><th scope="?col"?>[\s\S]*?<th scope="?col"?>Read(?:<\/th>)?<th scope="?col"?>Type/.test(html) && /<th scope="?row"?>Page/.test(html), "D. the times are a real table, with a caption, column headers and row headers (Book, Page)");
+  chk(/data-time-note[^>]*>Times at <span data-speed-wpm="?40"?>40 wpm<\/span>\./.test(html) && !/time-est/.test(row), "D. the line under it says the speed, true for anyone: Times at 40 wpm.");
   /* The minifier drops quotes and orders attributes its own way. */
   if (SIMILAR) chk(/<section\b[^>]*\bclass="?similar"?[\s>][^>]*>|<section\b[^>]*aria-labelledby="?similar-title"?[^>]*class="?similar"?>/.test(html) && /id="?similar-title"?>Similar books<\/h2>/.test(html), "D. Similar books is in the HTML");
   else chk(!/class="similar"/.test(html), "D. Similar books is held back: not in the HTML");
   const { ctx, page, errors } = await fresh();
   await page.goto(`${B}/library/${BOOK}/`, { waitUntil: "networkidle" });
-  const t0 = await page.textContent("#book-time");
-  chk(/^About [\d.]+ hours to read · about [\d,.]+ hours to type at 40 wpm$/.test(t0), "D. a new visitor: at 40 wpm", t0);
-  const foot = await page.textContent("#book-page-time");
-  chk(/This page: .* to read, .* to type\. This chapter: .* to read, .* to type\./.test(foot), "D. under the page: the page's and the chapter's times", foot);
+  const cells = (id) => page.$$eval(`#${id} td`, (tds) => tds.map((t) => t.textContent.trim()));
+  const note = () => page.textContent("[data-time-note]");
+  const [r0, t0] = await cells("book-time");
+  chk(/^About [\d.]+ hours$/.test(r0) && /^About [\d,.]+ hours$/.test(t0) && (await note()).trim() === "Times at 40 wpm.", "D. a new visitor: at 40 wpm", `${r0} | ${t0} | ${await note()}`);
+  const [pr, pt] = await cells("book-time-page");
+  const [cr, ct] = await cells("book-time-chapter");
+  chk(pr && pt && cr && ct && (await page.$$eval("#book-times tbody th", (h) => h.map((x) => x.textContent.trim()))).join() === "Book,Chapter,Page", "D. the table has rows for the book, the chapter and the page", [pr, pt, cr, ct].join(" | "));
   await seed(page, RUNS + " p.preferences.speedUnit = 'cpm';", 60);
   await page.reload({ waitUntil: "networkidle" });
-  const t1 = await page.textContent("#book-time");
-  chk(/to type at 300\.00 cpm, your recent speed$/.test(t1), "D. with runs: the recent speed, in the person's unit", t1);
-  const hours = (s) => Number((s.match(/about ([\d,.]+) hours? (?:left )?to type/) || [, "0"])[1].replace(/,/g, ""));
+  const t1 = (await cells("book-time"))[1];
+  chk((await note()).trim() === "Times at your recent speed, 300.00 cpm.", "D. with runs: the recent speed, in the person's unit, under the table", await note());
+  const hours = (s) => Number((s.match(/about ([\d,.]+) hours?/i) || [, "0"])[1].replace(/,/g, ""));
   chk(hours(t1) > 0 && hours(t1) < hours(t0), "D. faster, so less time", `${hours(t0)} then ${hours(t1)}`);
   /* Typed marks, against the book's structure as the page checks it
      (engine/book-structure.js). */
@@ -230,8 +236,8 @@ console.log("\nD. a book's page");
   /* Its first ten chapters typed. */
   await seed(page, `p.bookProgress = p.bookProgress || {}; const typed = {}; a.counts.slice(0, 10).forEach((n, c) => { for (let i = 0; i < n; i++) typed[c + ':p' + i] = { at: new Date().toISOString() }; }); p.bookProgress['${BOOK}'] = { typed, lastChapter: 0, lastParagraphId: null, sig: a.sig };`, sig);
   await page.reload({ waitUntil: "networkidle" });
-  const t2 = await page.textContent("#book-time");
-  chk(/left to type at 300\.00 cpm, your recent speed$/.test(t2) && hours(t2) < hours(t1), "D. part typed: the time left from the place", t2);
+  const t2 = (await cells("book-time"))[1];
+  chk(/left$/.test(t2) && hours(t2) < hours(t1), "D. part typed: the time left from the place", t2);
   if (SIMILAR) {
   const links = await page.$$eval(".similar .lib-item__title", (as) => as.map((a) => a.getAttribute("href")));
   chk(links.length >= 3 && links.length <= 6, "D. three to six similar books", links.length);
@@ -436,6 +442,22 @@ console.log("\nH. a cover, larger");
   await page.waitForSelector("dialog.pv[open]", { timeout: 5000 }).catch(() => {});
   const lv = await page.evaluate(() => { const d = document.querySelector("dialog.pv"); return d && d.open && d.querySelector(".pv__img").getAttribute("src"); });
   chk(/\.avif$/.test(lv || "") && got.length === 1, "H. a thumbnail opens the whole picture, fetched on the click", `${lv} ${got.length}`);
+  /* The credit is one line under the picture, with the work in italics
+     (the owner, December 5, 2026), and the rights are behind an i button. */
+  const cl = await page.evaluate(() => {
+    const c = document.querySelector("dialog.pv .pv__credit"), b = document.querySelector("dialog.pv .pv__info");
+    const lh = parseFloat(getComputedStyle(c).lineHeight) || 20;
+    return { text: c.textContent, italic: (c.querySelector("i") || {}).textContent || "", h: c.getBoundingClientRect().height, lh, btn: b && { name: b.getAttribute("aria-label"), hidden: b.hidden, w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height, opens: b.getAttribute("data-opens") }, oldParts: document.querySelectorAll("dialog.pv .pv__title, dialog.pv .pv__license").length };
+  });
+  chk(cl.italic.length > 2 && cl.text.startsWith(cl.italic + ", ") && cl.h <= cl.lh * 1.6 && !/\u2026|\.\.\./.test(cl.text) && cl.oldParts === 0, "H. under the picture: one line, the work in italics, the artist and the year", JSON.stringify(cl));
+  chk(cl.btn && !cl.btn.hidden && /^About /.test(cl.btn.name) && cl.btn.w >= 42 && cl.btn.h >= 42 && cl.btn.opens === "pv-rights", "H. a named i button, the site's 42.7 px target, opens the rights", JSON.stringify(cl.btn));
+  await page.click("dialog.pv .pv__info");
+  await page.waitForSelector("#pv-rights[open]", { timeout: 5000 }).catch(() => {});
+  const rt = await page.evaluate(() => { const d = document.getElementById("pv-rights"); return d && { open: d.open, title: d.querySelector(".info-sheet__title").textContent, text: d.querySelector(".pv__rights").textContent, label: d.getAttribute("aria-labelledby") }; });
+  chk(rt && rt.open && rt.text.length > 40 && !/LICENSE|Uncopyright|repository|CC0|\.md\b/.test(rt.text) && /public domain/.test(rt.text), "H. the i box says where it comes from and why it is free, in plain words, with no file named", rt && rt.text);
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !document.getElementById("pv-rights").open, null, { timeout: 3000 }).catch(() => {});
+  chk(await page.evaluate(() => !document.getElementById("pv-rights").open && document.querySelector("dialog.pv").open), "H. Esc closes the i box and leaves the picture open");
   await page.mouse.click(5, 5);
   await page.waitForFunction(() => !document.querySelector("dialog.pv").open, null, { timeout: 5000 }).catch(() => {});
   chk(await page.evaluate(() => !document.querySelector("dialog.pv").open), "H. a click outside the picture closes it");

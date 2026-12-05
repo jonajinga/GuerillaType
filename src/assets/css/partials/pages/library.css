@@ -33,9 +33,10 @@ body:has(.book-header) .breadcrumbs__link .icon{display:none}
 /* The description, as prose. */
 .book-header__about{display:flex;flex-direction:column;gap:var(--space-3);max-width:40rem;font-family:var(--font-body);font-size:var(--fs-400);line-height:1.6;color:var(--fg-0)}
 .book-header__credit{font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
-.book-header__credit a{display:inline-block;padding:3px 0;color:var(--fg-2)}
+.book-header__credit{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--space-2)}
+.book-header__credit a{display:inline-flex;align-items:center;min-height:var(--tap-target);color:var(--fg-2)}
 .book-header__more{
-  display:inline-flex;align-items:center;min-height:var(--tap-target);margin:0 .5rem 0 0;padding:0;
+  display:inline-flex;align-items:center;min-height:var(--tap-target);margin:0;padding:0;
   border:0;background:none;color:var(--fg-0);font:inherit;font-weight:var(--fw-medium);cursor:pointer;
   text-decoration:underline;text-underline-offset:3px;
 }
@@ -113,17 +114,40 @@ body:has(.book-header) .breadcrumbs__link .icon{display:none}
 /* The details sheet: the cover and its credit beside the facts, then
    Share and Reset progress as a grouped list. */
 @media (min-width:640px){.book-details{width:min(34rem,92vw)}}
-.book-details__about{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4);margin-bottom:var(--space-4)}
-.book-details__about--cover{grid-template-columns:120px minmax(0,1fr);align-items:start}
+.book-details__about{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-3);margin-bottom:var(--space-3)}
+.book-details__about--cover{grid-template-columns:96px minmax(0,1fr);align-items:start}
 .book-details__cover{margin:0}
-.book-details__cover img{margin:0}
+.book-details__cover img{margin:0;width:96px;height:144px}
 .book-details__cover .item-cover__credit{margin:var(--space-2) 0 0;font-size:var(--fs-100);line-height:1.4}
 .book-details__facts{min-width:0}
 .book-details__facts p{max-width:none}
 .book-details__byline{margin:0 0 var(--space-2);font-size:var(--fs-300);color:var(--fg-0)}
-.book-details__meta,.book-details__credit,.book-details .book-reader__time{margin:0 0 var(--space-1);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.book-details__meta,.book-details__credit{margin:0 0 var(--space-1);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2);font-variant-numeric:tabular-nums}
 .book-details__meta strong{font-weight:var(--fw-medium);color:var(--fg-1)}
-.book-details__credit,.book-details__time{margin-top:var(--space-2)}
+/* How far it is typed: a thin bar, the share and the read mark under it at
+   the left, and the counts as two small figures at the right. */
+.book-details__progress{display:flex;flex-direction:column;gap:var(--space-1);margin-bottom:var(--space-3)}
+.book-details__bar{display:block;height:4px;border-radius:2px;background:var(--bg-2);overflow:hidden}
+.book-details__bar > span{display:block;width:0;height:100%;border-radius:2px;background:var(--fg-0)}
+.book-details__progress-line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-1) var(--space-4)}
+.book-details__progress-line p{margin:0}
+.book-details__figures{display:flex;flex-wrap:wrap;gap:0 var(--space-3);font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
+.book-details__figure strong{font-weight:var(--fw-medium);color:var(--fg-1)}
+/* The times: a small table, Read and Type, and one quiet line under it. */
+.book-times{margin-bottom:var(--space-2)}
+.book-times__table{width:100%;border-collapse:collapse;font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+.book-times__table th,.book-times__table td{padding:2px var(--space-2) 2px 0;line-height:1.35;text-align:left;font-weight:var(--fw-regular);color:var(--fg-0);vertical-align:baseline;overflow-wrap:anywhere}
+.book-times__table thead th{font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-2)}
+.book-times__table tbody th{color:var(--fg-2)}
+.book-times__table tr[hidden]{display:none}
+.book-times__note{margin:2px 0 0;font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
+/* Popular passages: the title with its i button at the right. */
+.book-details__sechead{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.book-details__sechead .glist__title{min-width:0}
+.book-details__popular .glist__label{white-space:normal;overflow-wrap:anywhere}
+/* The source, at the foot, with its i button hung in the line. */
+.book-details__credit{margin:var(--space-2) 0 var(--space-2)}
+.book-details__credit .info-btn--hang{margin-block:-14px;vertical-align:middle}
 /* The read mark, at the end of the line (engine/reading.js). */
 .book-details__read{color:var(--fg-1);font-weight:var(--fw-medium);white-space:nowrap}
 .book-details__read[hidden]{display:none}
@@ -135,10 +159,6 @@ body:has(.book-header) .breadcrumbs__link .icon{display:none}
 /* Popular passages (release 74): above the actions, with accounts only. */
 .book-details__popular{margin:0 0 var(--space-4)}
 .book-details__popular[hidden]{display:none}
-@media (max-width:400px){
-  .book-details__about--cover{grid-template-columns:96px minmax(0,1fr)}
-  .book-details__cover img{width:96px;height:144px}
-}
 
 /* The reader is a column of about 75 letters of the reading face. Its
    paragraphs take that width, in rem, not the site's default of 68ch

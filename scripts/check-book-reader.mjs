@@ -103,8 +103,10 @@ const shellOf = (html) => {
        typing, 154; the footer's directory, 155), which took the largest,
        poetry-bierce with its 929 chapters, past 200 KB to 211 KB
        (measured 23 November 2026, plans/boards.md). It was 200 KB,
-       measured 31 October 2026, with about 125 KB carried by every page. */
-    chk(biggest.size < 220 * 1024, "no book page is over 220 KB (War and Peace was 3.4 MB)", `${Math.round(biggest.size / 1024)} KB, ${biggest.slug}`);
+       measured 31 October 2026, with about 125 KB carried by every page.
+       Release 291 (the details in groups, with the source's i box) added
+       about 2 KB to every book page, and the budget went to 224 KB. */
+    chk(biggest.size < 224 * 1024, "no book page is over 224 KB (War and Peace was 3.4 MB)", `${Math.round(biggest.size / 1024)} KB, ${biggest.slug}`);
     chk(noFirst.length === 0, "every page has its first paragraph in the HTML, outside any script", noFirst.slice(0, 5).join(", "));
     chk(leaks.length === 0, "no page holds the second chapter's text", leaks.slice(0, 5).join(", "));
     chk(badYear.length === 0, "every byline gives the year of publication, not the e-text's release date", badYear.slice(0, 3).join(" | "));

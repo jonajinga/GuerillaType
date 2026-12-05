@@ -82,8 +82,10 @@ console.log("\n## B. What anyone sees");
   chk(J(topAnswer([{ ch: 0, para: 1, n: 1 }])) === '{"passages":[{"c":0,"p":1,"n":1}]}' && J(topAnswer([{ ch: 0, para: 1, n: 2 }, { ch: 2, para: 0, n: 1 }])) === '{"passages":[{"c":0,"p":1,"n":2},{"c":2,"p":0,"n":1}]}', "a passage counted once shows, and so do two counted twice and once");
   chk(J(topAnswer([{ ch: 0, para: 1, n: 0 }])) === '{"passages":[]}' && J(topAnswer(null)) === '{"passages":[]}', "a count of none, or no rows: nothing");
   chk(!/"book"|"at"|"time"|"device"|"who"/.test(J(a)), "the answer carries only the numbers and the count");
-  chk(passageLabel("Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse") === "Call me Ishmael. Some years ago—never mind how…" && passageLabel("Short one.") === "Short one.", "a row is the passage's first words, cut at a word", passageLabel("Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse"));
-  chk(timesText(14) === "14 times" && timesText(1200) === "1,200 times" && timesText(2) === "2 times" && timesText(1) === "once", "and how many times, in words");
+  const ish = "Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse";
+  chk(passageLabel(ish) === "Call me Ishmael. Some years ago—never mind how" && passageLabel("Short one.") === "Short one." && !/[…]|\.\.\./.test(passageLabel(ish)), "a row is the passage's first words, whole, with no ellipsis", passageLabel(ish));
+  chk(passageLabel("One, two, three, four, five, six, seven, eight, nine, ten") === "One, two, three, four, five, six, seven, eight", "and it ends at a word, never on a comma");
+  chk(timesText(14) === "Counted 14 times" && timesText(1200) === "Counted 1,200 times" && timesText(2) === "Counted 2 times" && timesText(1) === "Counted once", "and how many times, in words");
   chk(passageHref("moby-dick", 3, 12) === "/practice/?book=moby-dick&ch=3&p=p12", "each opens a test of that passage alone");
 }
 
@@ -220,7 +222,7 @@ if (B) {
   const section = (p) => p.evaluate(() => {
     const s = document.getElementById("book-popular");
     if (!s) return null;
-    return { hidden: s.hidden, shown: s.getClientRects().length > 0, rows: [...s.querySelectorAll(".glist__row")].map((a) => ({ label: a.querySelector(".glist__label").textContent, value: a.querySelector(".glist__value").textContent, href: a.getAttribute("href"), h: a.getBoundingClientRect().height })) };
+    return { hidden: s.hidden, shown: s.getClientRects().length > 0, info: (() => { const b = s.querySelector(".info-btn"); const sh = b && document.getElementById(b.getAttribute("data-opens")); return b && { name: b.getAttribute("aria-label"), has: !!sh, text: sh ? sh.querySelector(".info-sheet__text").textContent : "" }; })(), footnote: !!s.querySelector(".glist__footnote"), rows: [...s.querySelectorAll(".glist__row")].map((a) => ({ label: a.querySelector(".glist__label").textContent, value: a.querySelector(".glist__value").textContent, href: a.getAttribute("href"), h: a.getBoundingClientRect().height })) };
   });
 
   const probe = await browser.newPage();
@@ -271,6 +273,8 @@ if (B) {
       const want = answer.passages.map((x) => [firstWord(x.c, x.p), timesText(x.n), passageHref(BOOK, x.c, x.p)]);
       const got = s ? s.rows.map((r) => [r.label, r.value, r.href]) : [];
       chk(s && s.shown && s.rows.length === 3 && got.every((r, i) => r[0].includes(want[i][0]) && r[1] === want[i][1] && r[2] === want[i][2]), "the details show the three passages, by their first words, with how many times, each a test of that passage (74.6 A)", J([got, want]));
+      chk(s && !s.footnote && s.info && /^About popular passages/.test(s.info.name) && s.info.has && /never who/.test(s.info.text) && /from its first count/.test(s.info.text), "how they are counted is in the section's i box, with a name, and no footnote under the rows", J(s && [s.info, s.footnote]));
+      chk(s && s.rows.every((r) => !/…|\.\.\./.test(r.label)), "no row ends in an ellipsis", J(s && s.rows.map((r) => r.label)));
       chk(s && s.rows.every((r) => r.h >= 44), "each row is 44 px or more to press", J(s && s.rows.map((r) => r.h)));
       chk(asked.length === 1 && !asked[0].cookie && asked[0].url.endsWith(`/totals/passages/${BOOK}`), "asked once, by the book alone, with no cookie", J(asked));
       await p.click("#book-details .dialog__close");

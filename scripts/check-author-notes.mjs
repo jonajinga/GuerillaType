@@ -142,7 +142,7 @@ if (existsSync(page)) {
   /* A short description is shown whole, as prose in the head, with the
      credit to the edition, and no button or dialog. */
   const about = (head.match(/<div class=book-header__about>[\s\S]*?<\/div>/) || [""])[0];
-  chk(/Ebenezer Scrooge/.test(about) && (about.match(/<p>/g) || []).length === descs["a-christmas-carol"].paras.length && /Standard Ebooks edition<\/a>/.test(about) && !/id=book-about/.test(html), "A Christmas Carol: its description as prose in the head, whole, credited, with no button or dialog", about.replace(/\s+/g, " ").slice(0, 200));
+  chk(/Ebenezer Scrooge/.test(about) && (about.match(/<p>/g) || []).length === descs["a-christmas-carol"].paras.length && />Description: Standard Ebooks<\/a>/.test(about) && !/From the description/.test(about) && !/id=book-about/.test(html), "A Christmas Carol: its description as prose in the head, whole, credited, with no button or dialog", about.replace(/\s+/g, " ").slice(0, 200));
   chk(!/info-btn/.test(head) && !/id=author-about/.test(html), "no information button in the head, and no author's dialog");
   chk(/book-header__details[\s\S]*book-header__title[\s\S]*book-header__byline[\s\S]*book-header__about[\s\S]*book-header__progress[\s\S]*book-header__go[\s\S]*id=book-resume[^>]*>Continue<[\s\S]*zen=1[^>]*id=book-read-link/.test(head.replace(/id=book-read-link([^>]*)href=(\S+)/, "href=$2$1id=book-read-link")), "the cover, the title, the author, the description, the progress line, then Continue and Read, with Read opening Zen", head.replace(/\s+/g, " ").slice(-300));
   chk(/class=book-header__byline>[\s\S]*Charles Dickens[\s\S]*, 1843</.test(head), "the author and the year on one line", (head.match(/<p class=book-header__byline>[\s\S]*?<\/p>/) || [""])[0]);

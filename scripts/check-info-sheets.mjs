@@ -304,7 +304,10 @@ if (B && pages.length) {
         /* With accounts on, the board on /leaderboards/, the card on
            /u/ and the league head on /leagues/ (release 55) stay hidden until the account service answers, and this
            gate starts none: their buttons are read in B, not pressed. */
-        const waits = ACCOUNTS && await p.$$eval("a.info-btn", (els) => els.length > 0 && els.every((a) => a.closest("#lb-board[hidden], #u-card[hidden], #wl-head[hidden]")));
+        const waits = (ACCOUNTS && await p.$$eval("a.info-btn", (els) => els.length > 0 && els.every((a) => a.closest("#lb-board[hidden], #u-card[hidden], #wl-head[hidden]"))))
+          /* A book's details hold two (release 291): they show when the
+             details open, which check-book-page G presses. */
+          || await p.$$eval("a.info-btn", (els) => els.length > 0 && els.every((a) => a.closest("#book-details:not([open])")));
         (waits ? C.waits : C.none).push(`${vw.width}px ${url}`);
       }
     } catch (e) {
