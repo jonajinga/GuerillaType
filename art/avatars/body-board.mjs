@@ -1,0 +1,41 @@
+/* The design board for the gorilla's body: every pose, both pages,
+   facing both ways, the sizes from 192 down to 32, and chosen colors.
+   node art/avatars/body-board.mjs writes body-board.html beside it. */
+import { writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { svg, POSES } from "./body.mjs";
+
+export const PAGES = { light: "#f4f1ea", dark: "#1d1c1a" };
+const THEME = { light: { ink: "#1d1c1a", paper: "#fffdf8" }, dark: { ink: "#f4f1ea", paper: "#1d1c1a" } };
+/* Colors a person might choose: each ink keeps 3:1 on both pages. */
+export const CHOSEN = [
+  { name: "Blue", ink: "#2F6DB5", paper: "#fffdf8", band: "#1d1c1a" },
+  { name: "Olive", ink: "#5F7A2E", paper: "#fffdf8", band: "#C8372D" },
+  { name: "Plum", ink: "#8A4FA0", paper: "#fffdf8", band: "#E0B33A" },
+];
+const NAMES = { idle: "Idle", walk1: "Walk, step one", walk2: "Walk, step two", type: "Sit and type", read: "Read", stretch: "Stretch", sleep: "Sleep", wave: "Wave", cheer: "Cheer" };
+
+const cell = (inner, label, bg) => `<figure style="margin:0;background:${bg};border-radius:14px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px">${inner}<figcaption style="font:600 14px Inter,system-ui;color:${bg === PAGES.dark ? "#f4f1ea" : "#1d1c1a"}">${label}</figcaption></figure>`;
+const sec = (t, p, body) => `<section style="margin:0 0 44px"><h2 style="font:700 26px Inter,system-ui;margin:0 0 6px">${t}</h2><p style="font:400 16px/1.5 Inter,system-ui;color:#4a4842;margin:0 0 16px;max-width:900px">${p}</p>${body}</section>`;
+const row = (cells, cols) => `<div style="display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:14px">${cells.join("")}</div>`;
+
+let h = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>The gorilla's body</title><style>body{margin:0;background:#ebe6da;color:#1d1c1a;padding:48px 56px;font-family:Inter,system-ui}</style></head><body>`;
+h += `<h1 style="font:700 40px Inter,system-ui;margin:0 0 8px">The gorilla's body</h1><p style="font:400 18px/1.5 Inter,system-ui;color:#4a4842;margin:0 0 36px;max-width:980px">Drawn from the mark itself: its head, face, bandana and G board are the mark's own paths, and its back is the mark's slab. Arms and legs are heavy columns parted from the body by a slit of the page, as the mark's legs are. On all fours the arms are long and straight to the knuckles; sitting or standing, the slab stands upright and the G stays level so it always reads.</p>`;
+
+h += sec("Every pose, light page", "Idle and the two walking steps are on all fours, as the mark stands. The others sit or stand. The book is a prop the hands hold.",
+  row(Object.keys(POSES).map((n) => cell(svg(n, { size: 260, ...THEME.light }), NAMES[n], PAGES.light)), 5));
+h += sec("Every pose, dark page", "Ink and paper trade places, as the mark does in the dark theme. The bandana keeps its red.",
+  row(Object.keys(POSES).map((n) => cell(svg(n, { size: 260, ...THEME.dark }), NAMES[n], PAGES.dark)), 5));
+h += sec("Facing left", "The same drawing turned, for walking the other way across a room.",
+  row(["idle", "walk1", "type", "wave"].map((n) => cell(svg(n, { size: 220, mirror: true, ...THEME.light }), NAMES[n], PAGES.light)), 4));
+h += sec("Sizes", "192, 96, 64, 48 and 32 pixels wide. Below 48 the knuckle and toe slits drop out by eye; the silhouette, the G and the bandana still read.",
+  `<div style="display:flex;gap:28px;align-items:flex-end;background:${PAGES.light};border-radius:14px;padding:20px">${[192, 96, 64, 48, 32].map((s) => `<div style="text-align:center">${svg("idle", { size: s, ...THEME.light })}<div style="font:600 13px Inter">${s}</div></div>`).join("")}</div>
+   <div style="display:flex;gap:28px;align-items:flex-end;background:${PAGES.dark};border-radius:14px;padding:20px;margin-top:14px;color:#f4f1ea">${[192, 96, 64, 48, 32].map((s) => `<div style="text-align:center">${svg("type", { size: s, ...THEME.dark })}<div style="font:600 13px Inter">${s}</div></div>`).join("")}</div>`);
+h += sec("Chosen colors", "A person may choose the ink, the paper and the bandana. Each ink offered keeps 3:1 against both pages; the check measures these.",
+  row(CHOSEN.flatMap((c) => [cell(svg("wave", { size: 200, ...c }), `${c.name}, light page`, PAGES.light), cell(svg("wave", { size: 200, ...c }), `${c.name}, dark page`, PAGES.dark)]), 6));
+h += `</body></html>`;
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  writeFileSync(new URL("./body-board.html", import.meta.url), h);
+  console.log("wrote body-board.html");
+}
