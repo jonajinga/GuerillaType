@@ -46,6 +46,8 @@ const FACE_INK = [
   "M342,187 C344,182 347,177 352,175 L355,177 C352,179 351,182 352,184 C358,190 366,194 378,195.5 C390,195 400,191 406,189 L408,194 C400,197 390,200 378,200.5 C366,201 356,196 352,190 C350,187 346,186 342,187 Z",
   "M372,207.5 C384,206 394,203 402,201 C398,205 392,208.5 384,208.5 C380,208.5 376,208 372,207.5 Z",
 ];
+// a small, relaxed smile for a sleeper (pose.mouth "soft"), in place of the wide grin
+const MOUTH_SOFT = "M360,192 C367,195.5 376,197 385,196.5 C391,196 396,195 400,193.5 L401.5,197.5 C396,199.5 390,200.5 384.5,201 C376,201.3 367,199.5 360,196 Z";
 const NECK = [318, 236]; // where the head sits on the body, in head units
 
 /* ---- the G board (the mark's keyboard), centered on its middle ------- */
@@ -366,7 +368,7 @@ export function figure(pose, o = {}) {
   if (o.headSvg) s += o.headSvg(headTf, { back: o.back, eyes: pose.eyes });
   else {
     // From behind the face is hidden: the ear, the bandana and its knot remain.
-    const face = o.back ? "" : `${FACE_PAPER.map((d) => `<path d="${d}" fill="${PAPER}"/>`).join("")}<path d="${eye}" fill="${PAPER}" class="eye"/>${FACE_INK.map((d) => `<path d="${d}" fill="${INK}"/>`).join("")}`;
+    const face = o.back ? "" : `${FACE_PAPER.map((d) => `<path d="${d}" fill="${PAPER}"/>`).join("")}<path d="${eye}" fill="${PAPER}" class="eye"/>${FACE_INK.map((d, i) => `<path d="${i === 4 && pose.mouth === "soft" ? MOUTH_SOFT : d}" fill="${INK}"/>`).join("")}`;
     s += g(headTf, `<path d="${EAR}" fill="${PAPER}"/>${BAND.map((d) => `<path d="${d}" fill="var(--band-c)" class="tail"/>`).join("")}<path d="${BAND_LINE}" fill="${PAPER}"/>${face}`);
   }
   s += limb("arm", shN, hands[0].at, hands[0].bend ?? -1, hands[0].kind, true, { ...hands[0], held: pose.held, armScale: o.armScale, wear: o.wear, flat, tiny });
@@ -427,7 +429,7 @@ export const POSES = {
   cheer: { up: true, legs: true, raised: true, hip: [200, 332], head: 6, feet: [[260, 436], [188, 436]], hands: [{ at: [188, -154], kind: "open", bend: 1, endAngle: 168 }, { at: [96, -106], kind: "open", bend: 1, endAngle: 215 }] },
   // lying asleep, head to the left on a pillow (pose.pillow, its lift),
   // knees drawn up a little, the near arm tucked under the head
-  lie: { view: [-60, 150, 670, 320], bottom: 450, up: true, seat: "lie", stow: true, held: false, cape: false, legs: true, pitch: 90, pillow: 100, headAt: [-80, 0], pillowAt: [-22, 0], hipX: -60, hip: [420, 340], head: -14, eyes: "shut", feet: [[486, 436], [496, 436]], hands: [{ at: [398, 238], kind: "open", bend: -1 }, { at: [96, 404], kind: "open", bend: 1, endAngle: 75 }] },
+  lie: { view: [-60, 150, 670, 320], bottom: 450, up: true, seat: "lie", stow: true, held: false, cape: false, legs: true, pitch: 90, pillow: 100, headAt: [-80, 0], pillowAt: [-22, 0], hipX: -60, hip: [420, 340], head: -14, mouth: "soft", eyes: "shut", feet: [[486, 436], [496, 436]], hands: [{ at: [400, 242], kind: "open", bend: -1, endAngle: -25 }, { at: [96, 404], kind: "open", bend: 1, endAngle: 75 }] },
   // sitting on the floor, legs forward, hands on the knees
   sitFloor: { up: true, seat: "floor", held: false, stow: true, legs: true, hipUp: 30, hipX: 60, footAngle: -72, hip: [130, 448], head: 4, feet: [[340, 412], [318, 412]], hands: [{ at: [232, 338], kind: "open", bend: 1, endAngle: -86 }, { at: [222, 348], kind: "open", bend: -1, endAngle: -86 }] },
   // crouched, the near hand reaching forward and down to a dog's head
