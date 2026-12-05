@@ -51,11 +51,14 @@ for (const c of CHOSEN) for (const [page, bg] of Object.entries(PAGES)) {
   if (r < 3) fail(`${c.name} ink on ${page}: ${r.toFixed(2)}`);
   console.log(`${c.name.padEnd(8)} ink on ${page}: ${r.toFixed(2)}`);
 }
-// Five digits on every hand: four fingers and a thumb. A knuckle hand's
-// fingers are one curled pad, parted by three notches.
+// Every open hand shows five digits: four fingers and a thumb. The
+// knuckle hand shows its four curled fingers (one pad, three notches) and
+// hides the thumb on its inner side, so it must show exactly four.
+const SHOWS = { knuckle: 4 };
 for (const [kind, h] of Object.entries(HANDS)) {
   const digits = kind === "knuckle" ? h.slits.length + 1 + (h.parts.length - 2) : h.parts.length - 1;
-  if (digits !== 5) fail(`${kind} hand: ${digits} digits`);
+  const want = SHOWS[kind] ?? 5;
+  if (digits !== want) fail(`${kind} hand: ${digits} digits, want ${want}`);
 }
 /* No stray islands. Each pose, on the gorilla and every ape, is rendered
    to a PNG with Playwright (ink black, paper white, on a clear ground,

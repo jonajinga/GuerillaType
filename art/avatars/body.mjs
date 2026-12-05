@@ -118,8 +118,11 @@ function cap([x1, y1], [x2, y2], w) {
 /* Hands are drawn at the wrist, pointing down (+y), the front of the
    figure toward +x. A gorilla's hand is broad and its fingers thick and
    short, the thumb small and set apart. */
-/* Every hand shows five digits: four fingers and a thumb (the owner,
-   December 5, 2026). body-check counts them. */
+/* Every open hand shows five digits: four fingers and a thumb (the
+   owner, December 5, 2026). A hand seen from the thumb's far side hides
+   it, as a real one would: the knuckle-walking hand, whose thumb stays
+   free on the inner side, and a fist gripping a thing. body-check counts
+   them. */
 // a point drawn level (forward +X, down +Y) in the hand's own frame,
 // which points down +y with its front toward +x
 const lv = ([X, Y]) => [-Y, X];
@@ -127,7 +130,7 @@ export const HANDS = {
   // knuckle-walking: the back of the hand, and the curled fingers as a
   // pad on the ground, notched at the knuckles
   knuckle: {
-    parts: [rr(-36, -18, 72, 42, 18), rr(-30, 6, 80, 32, 15), cap([-30, 2], [-42, 22], 14)],
+    parts: [rr(-36, -18, 72, 42, 18), rr(-30, 6, 80, 32, 15)],
     slits: ["M-4,26 V35", "M14,26 V35", "M32,26 V35"],
   },
   // open, palm to the viewer: four thick fingers and a thumb set low
