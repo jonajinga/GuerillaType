@@ -30,6 +30,15 @@ Done on 17 October: `/roadmap/` redirects (checked live again on 31 October); th
 
 For the owner, by hand: delete these branches on GitHub (the Branches page, or `git push origin --delete <name>`). Main holds every commit of each, so nothing is lost: `backup/main-2026-10-17`, `task/release-1017`, `task/sync-revision`, `task/polish-rest`, and the branches of the 31 October and 1 November releases: `task/redesign`, `task/next`, `task/sharing`, `task/home-mode-bar`, `task/release-sharing`, `task/followups`, `task/release-home` and `task/speed-variants`. The cloud session's git connection refuses deletions (403), as it did on 17 October.
 
+## Next: a picture's credit in one line, its rights in an i box (owner, December 5, 2026)
+
+The owner, on the picture viewer's caption for a book cover ("Le Chef de l'Hôtel Chatham, Paris" with two paragraphs under it): "too much text, we can use an i modal here." In `src/assets/js/util/picture-viewer.js`:
+
+- **Under the picture, one line:** the work in italics, the artist and the year ("*Le Chef de l'Hôtel Chatham, Paris*, William Orpen, 1921"), then a small i button.
+- **In the i box:** where the picture comes from and why it is free to use, in plain words: "Adapted for the Standard Ebooks cover from William Orpen's painting of 1921. The cover is dedicated to the public domain, and the painting is in the public domain in the United States." No mention of a repository's files (LICENSE.md, the Uncopyright page); those are how the build checks the rights (scripts/fetch-covers.mjs), not something a reader needs.
+- The same rule for every picture the viewer shows (covers, myth pictures, backgrounds, Wikipedia images): one line of credit, the rights in the i box.
+- The wording in scripts/fetch-covers.mjs and scripts/lib/covers.json changes with it; any gate that pins the old sentence changes in the same commit.
+
 ## Next: the book's details, laid out plainly (owner, December 5, 2026)
 
 The owner: "I like the popup modal but the points it's trying to make is too clumpy"; on the proposal, "I accept your recommendations" (December 5, 2026). The book details dialog in the reader keeps its form; its contents are set in clear groups:
