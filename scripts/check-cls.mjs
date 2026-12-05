@@ -52,11 +52,6 @@ const PAGES = [
   ["ranks", "/ranks/"],
   ["games", "/games/"],
 ];
-/* A page that moves more than the limit today, with the most it moves.
-   A ceiling only goes down: fix the page, then take it out. The
-   dictionary's first screen is drawn again by its script after the page
-   has loaded (pages/dictionary-page.js), and the rows move up. */
-const KNOWN = { "the dictionary": { phone: 0.2, computer: 0.1 } };
 const SIZES = [["phone", { width: 390, height: 844 }, true], ["computer", { width: 1440, height: 900 }, false]];
 
 const OBSERVE = () => {
@@ -97,9 +92,7 @@ for (const [sizeName, viewport, phone] of SIZES) {
     const total = ls.reduce((n, e) => n + e.v, 0);
     const worst = ls.slice().sort((a, b) => b.v - a.v).slice(0, 2).map((e) => `${e.v.toFixed(4)} ${e.src}`).join(" | ");
     chk(status === 200, `${name}: the page is there`, `${status} ${path}`);
-    const known = KNOWN[name] && KNOWN[name][sizeName];
-    if (known) chk(total <= known, `${name}: loading shifts no more than ${known} (the known ceiling; the aim is ${LIMIT})`, `${total.toFixed(4)} ${worst}`);
-    else chk(total <= LIMIT, `${name}: loading shifts no more than ${LIMIT}`, `${total.toFixed(4)} ${worst}`);
+    chk(total <= LIMIT, `${name}: loading shifts no more than ${LIMIT}`, `${total.toFixed(4)} ${worst}`);
     await ctx.close();
   }
 }

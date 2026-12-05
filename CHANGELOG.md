@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 286: The dictionary stays put (2026-12-05)
+
+- /library/dictionary/ shifted its layout by 0.20 on a phone and 0.10 on a computer under a CPU four times slower: two animation frames after the first page was drawn, pages/dictionary-page.js set `data-cv` on it (content-visibility:auto, dictionary.css), and the page on the screen was laid out again with its rows moved up 310 px. A page now takes `data-cv` only once none of it is on the screen, and a scroll that settles checks again (`settle`). Measured under 0.02 at both sizes.
+- scripts/check-cls.mjs (npm run cls, in release-check; the same file as release 285's) holds the dictionary to 0.02 with the rest.
+
 ## Release 285: The reader holds its place (2026-12-05)
 
 - A long book opened in the reader (/read/?book=the-moon-pool) shifted its layout by 0.60 on a phone and 0.24 on a computer under a CPU four times slower (0.69 and 0.35 with &zen=1): the chapter's Previous and Next buttons and the end note sat under "Loading this chapter." and the text pushed them down. A chapter of 12 or more paragraphs now keeps the window's height while it loads (reader.js showChapter, reader.css `.reader__body[data-reserve]`), taken off when the text is drawn, so the buttons start below the window.

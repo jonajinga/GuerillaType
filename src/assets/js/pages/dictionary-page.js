@@ -134,8 +134,16 @@ function mount() {
   /* A page is laid out in full once, then left out while far from the
      screen (dictionary.css, data-cv). */
   const settle = () => requestAnimationFrame(() => requestAnimationFrame(() => {
-    for (const s of list.querySelectorAll(".dict-page:not([data-cv])")) s.dataset.cv = "";
+    for (const s of list.querySelectorAll(".dict-page:not([data-cv])")) {
+      /* Not while any of it is on the screen: leaving a page out as it is
+         shown moved its rows (release 286), so it waits until it has
+         been scrolled past. */
+      const r = s.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) s.dataset.cv = "";
+    }
   }));
+  let settleLater = 0;
+  window.addEventListener("scroll", () => { clearTimeout(settleLater); settleLater = setTimeout(settle, 250); }, { passive: true });
 
   /* ---- the entries ---- */
   const typeHref = (id) => `/practice/?mode=dictionary&wid=${encodeURIComponent(id)}&from=dictionary`;
