@@ -128,7 +128,7 @@ console.log("\n## E. The site's source");
   chk(/lib\.kind == "recipe" %\}\{% set items = recipes\.items/.test(list) && /key: "chapter", label: "Chapter", all: "Every chapter"/.test(list) && /data-f-chapter="\{\{ it\.chapter \}\}"/.test(list), "the list: a row for each recipe and a Chapter filter, in the book's order");
   chk(/recipes: \(\) => import\("\.\/pages\/corpus-boot\.js"/.test(read("src/assets/js/main.js")) && /recipe: \["recipe", "recipes"\]/.test(read("src/assets/js/pages/corpus-boot.js")) && /\|recipes\|/.test(read("src/assets/js/nav-current.js")), "the list runs on the corpus lists' script, under the Library's tab");
   chk(/kind\.id === "recipe"\) && round\.id/.test(read("src/assets/js/pages/puzzle-run.js")) && /from === "recipe"/.test(read("src/assets/js/pages/practice-boot.js")), "a recipe typed is marked on the list, and the page leads back to it");
-  chk(/numpad\|recipe/.test(pageSource("src/_includes/partials/practice/typing-shell.njk")), "the first paint knows the mode");
+  chk(/from === "recipe"/.test(pageSource("src/_includes/partials/practice/typing-shell.njk")) && /myth\|recipe\|correspondence/.test(pageSource("src/_includes/partials/practice/early-data.njk")), "the first paint knows the mode: a recipe is a long text with Read, and its way back is drawn");
   const { KIND_CARDS } = await import("./lib/og-cards.mjs");
   const { resolveSrcNode } = await import("./lib/og-node.mjs");
   const cardSrc = KIND_CARDS.find((c) => c.out === "og/recipes.png");

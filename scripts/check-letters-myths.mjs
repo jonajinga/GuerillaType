@@ -160,8 +160,12 @@ if (B) {
     chk((await p.getAttribute("#modes-correspondence", "href")) === "/practice/?mode=correspondence" && (await p.getAttribute("#modes-myth", "href")) === "/practice/?mode=myth", "More modes opens each");
     await p.goto(B + "/practice/?mode=myth", { waitUntil: "load" });
     await ready(p);
-    const bar = await p.evaluate(() => ({ name: document.getElementById("tt-mode-pick-name").textContent.trim(), rows: [...document.querySelectorAll('#tt-mode-panel [data-mode-row="correspondence"], #tt-mode-panel [data-mode-row="myth"]')].map((a) => a.getAttribute("href")) }));
-    chk(bar.name === "Myths" && bar.rows.join() === "/practice/?mode=correspondence,/practice/?mode=myth", "the mode bar names the mode, and its panel has both", JSON.stringify(bar));
+    /* Long texts, as a poem is (release 279): no Mode button, but Read and the paragraph actions; the panel of every mode still has both rows. */
+    const bar = await p.evaluate(() => {
+      const shown = (e) => !!e && e.getBoundingClientRect().width > 4 && getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden";
+      return { mode: shown(document.getElementById("tt-mode-pick")), read: shown(document.getElementById("tt-read-btn")), para: ["tt-para-restart", "tt-skip-sentence", "tt-skip-para"].filter((id) => shown(document.getElementById(id))).length, back: (document.querySelector("#tt-back-link .tt-back-link__label") || {}).textContent || "", rows: [...document.querySelectorAll('#tt-mode-panel [data-mode-row="correspondence"], #tt-mode-panel [data-mode-row="myth"]')].map((a) => a.getAttribute("href")) };
+    });
+    chk(!bar.mode && bar.read && bar.para === 3 && bar.back === "Back to myths" && bar.rows.join() === "/practice/?mode=correspondence,/practice/?mode=myth", "a myth has the long-text bar: no Mode button, Read, the paragraph actions, the way back; the panel of every mode has both", JSON.stringify(bar));
     const guide = await (await p.goto(B + "/guide/")).text();
     chk(/id="?correspondence-mode/.test(guide) && /id="?myths-mode/.test(guide) && guide.includes(`${L.meta.ids.length} famous letters`) && guide.includes(`${M.meta.ids.length} myths`), "the guide has a section for each, with the counts of the data");
     await ctx.close();
@@ -194,7 +198,7 @@ if (B) {
   {
     const x = L.items.reduce((a, b) => (b.words < a.words ? b : a));
     const ed = L.meta.sources.find((s) => s.id === x.source);
-    await typeOne("correspondence", x, "/correspondence/", "Back to Correspondence", `To ${x.recipient}`, [x.writer, x.dateText, ed.title]);
+    await typeOne("correspondence", x, "/correspondence/", "Back to correspondence", `To ${x.recipient}`, [x.writer, x.dateText, ed.title]);
   }
   console.log("\n## G. A myth");
   {
@@ -216,7 +220,7 @@ if (B) {
         return { rows: rows.length, ids: shown.map((x) => x.dataset.id), href: r.querySelector(".lib-item__title").getAttribute("href"), text: r.querySelector(".lib-item__title").textContent.trim(), line: r.querySelector(".lib-item__line").textContent.replace(/\s+/g, " ").trim(), read: rows.filter((x) => x.querySelector(".lib-item__type")).length, filters: [...document.querySelectorAll("[data-lc] [data-lc-filter], [data-lc] .lc-filter__label, [data-lc] label")].map((n) => n.textContent.trim()).join(" | "), h1: document.querySelector("h1").textContent.trim(), clipped: [...document.querySelectorAll("#corpus-list .lib-item__title, #corpus-list .lib-item__line")].filter((n) => n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).textOverflow === "ellipsis").length };
       });
       const first = D.items[0];
-      chk(st.rows === D.items.length && st.ids.join() === D.meta.ids.slice(0, st.ids.length).join() && st.ids.length === Math.min(200, D.items.length) && st.href === `/practice/?mode=${kind}&pz=${first.id}&from=${kind}` && st.text === first.title && st.read === 0, `${url} ${vp.width}: every one of the ${one} is a row in order, each typing that one`, JSON.stringify({ rows: st.rows, href: st.href, text: st.text }));
+      chk(st.rows === D.items.length && st.ids.join() === D.meta.ids.slice(0, st.ids.length).join() && st.ids.length === Math.min(200, D.items.length) && st.href === `/practice/?mode=${kind}&pz=${first.id}&from=${kind}` && st.text === first.title && st.read === st.rows, `${url} ${vp.width}: every one of the ${one} is a row in order, each typing that one, each with Read`, JSON.stringify({ rows: st.rows, href: st.href, text: st.text }));
       chk(st.line.startsWith(kind === "myth" ? first.traditionName || M.meta.traditions.find((t) => t.id === first.tradition).name : first.dateText) && st.line.includes("·"), `${url} ${vp.width}: a row's line is its ${kind === "myth" ? "tradition" : "date"} and its typing time`, st.line);
       chk(st.clipped === 0, `${url} ${vp.width}: no title or line is cut off`);
       const o = await overflow(p);
