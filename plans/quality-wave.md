@@ -42,6 +42,9 @@ Built and waiting, each its own push:
 12. **Steady checks.** The public-profile race (publishing at startup against taking in the server's copy, sync/publish.js) fixed; every check that failed once and passed on retry in the last month examined, and its cause fixed or written down.
 13. **Small polish, one release.** Chip rows on one line, scrolling inside themselves on narrow screens; the flag nearer the avatar's left edge; the results card header; the two Samuel Butlers told apart by birth year.
 
+13a. **The 911 dispatcher, fair on small things** (owner, December 5, 2026: "so people don't fail on little things"). A street type or direction counts in its full word or its abbreviation (Parkway or Pkwy); the house number must be exact; a one-letter slip in the street name still sends help, for half the address points. The caller's first name, which is only spoken, counts within a one-letter slip (Jaime for Jamie); the spelled last name must be exact. The urgent detail counts in What happened as well as under hazards. The result tiles go two by two on a phone and never break a word.
+13b. **One mode bar everywhere, and reading for myths and recipes** (owner, December 5, 2026: "deviations like this shouldn't be present across the site"). A survey of every mode and text kind lists where the typing page's top area departs from the common pattern (Myths shows a Pin and a Mode button front and center); each departure is removed, and a check fails on any new one. Myths and recipes gain the same reading option the other texts have.
+
 ## Phase 2. Find your way: the menu redesign
 
 The owner's decisions of December 5, 2026, in four releases and a test:
