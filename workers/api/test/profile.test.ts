@@ -266,6 +266,16 @@ describe("public profile: the picture (release 38)", () => {
 });
 
 describe("public profile: your quarters (plans/quarters.md, Q2b)", () => {
+  it("keeps a wallpaper and a flooring in their own places, and drops any other id (release 278)", () => {
+    const places = (pl: Record<string, unknown>) => cleanSummary({ show: { quarters: true }, quarters: { step: 3, kind: "field", places: pl } }).quarters!.places;
+    expect(places({ wallpaper: "wall-camo", flooring: "floor-herring" })).toEqual({ wallpaper: "wall-camo", flooring: "floor-herring" });
+    // A flooring is not a wallpaper, and a made-up id, a number or a wall thing is dropped.
+    expect(places({ wallpaper: "floor-tile", flooring: "wall-stone" })).toEqual({});
+    expect(places({ wallpaper: "wall-nothing", flooring: 7 })).toEqual({});
+    expect(places({ wallpaper: "wall-clock", flooring: "floor-mat" })).toEqual({});
+    // The Wall and Floor places keep to their own things.
+    expect(places({ wall: "wall-stone", floor: "floor-reed" })).toEqual({});
+  });
   it("keeps the step, the kind, the style and each place as ids from the quarters' lists, only when it is on", () => {
     const on = cleanSummary({ show: { quarters: true }, quarters: {
       step: 2, kind: "field", style: "style-treehut", since: "2026-11-20", day: "2026-11-28", note: "hi",
