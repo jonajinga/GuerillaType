@@ -1,0 +1,113 @@
+# The finished scene: notes
+
+The Bungalow's main room and the same house's outside (Field kind), finished. This is the bar later batches are judged against. Nothing in `kit.mjs`, `nature.mjs` or the avatar body was edited. Every fix below is local to `scene/`. The last section lists the fixes the kit should take over, so the two can be merged.
+
+## Running it
+
+```
+node art/quarters/iso/scene/scene.mjs         # stills in scene/stills, then scene.html
+node art/quarters/iso/scene/scene-board.mjs   # scene-board.html and .png, scene-walk.png, scene-night.png
+node art/quarters/iso/scene/scene-check.mjs   # the checks
+```
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `lib.mjs` | Color helpers, the scene's own tokens (`--sx-*`), time of day, the frame helpers, and the renderer (line ranks, contact and cast shadows, wall shadows, light planes) |
+| `figures.mjs` | The gorilla, built by wrapping the body's `headSvg` (faces: plain, focused, surprised, sleepy), the desk pose, the key contact, and the dog (lie, sit, runA, runB) |
+| `props.mjs` | The stool, rug, floor lamp, radio, picture, wall switch, stove lever and door leaf, each switch in its on and off state |
+| `inside.mjs` | The room: shell, finish, every placed thing, the seated gorilla, the dog |
+| `paint.mjs` | The room's layers, light pools, sun patch and beam, string lights, and the state CSS |
+| `outside.mjs` | The house outside, in four seasons and rain, with porch lights, lit windows, smoke and a flag |
+| `doc.mjs` | Writes one standalone SVG for a theme, a time and a set of switches |
+| `scene.mjs` | Writes every still, then runs `scene-page.mjs` |
+| `scene-page.mjs` and `scene-live.js` | The live page: inline SVG, one shared token style, anime.js inlined with its MIT notice, motion and sound |
+| `scene-board.mjs` | The board and the two live frames |
+| `scene-check.mjs` | The checks |
+
+## Line weights by rank (S = 64; scale with S)
+
+| Rank | What | Width | Color |
+|---|---|---|---|
+| 1. Outer line of the room or plot | The room shell and the ground plot against the page | 2.6 px (drawn as a 5.2 px underlay) | `--vb-line`, kept for 3:1 against both pages |
+| 2. Silhouette of a thing | Each top-level thing, drawn as an underlay of its own faces | 2.6 px (5.2 px underlay) | `--sx-edge` (#2B2219 light, #0f0c0a dark) |
+| 3. Inner edges | Where two faces of one thing meet | 1.1 px at 55% opacity | `--sx-edge` |
+| 4. Fine lines | Boards, seams, book spines, text on the screen | 0.7 px | The material's own low tone |
+
+An inner line is therefore never as heavy as an outline. The audit's "grey web" of light inner lines on the dark page is gone, because inner lines use the dark edge color and not the page line.
+
+## Light and time
+
+- Light comes from the upper left. Cast shadows go down and to the right on screen: frame +u, a little +v.
+- Every placed thing has two floor shadows: a tight contact shadow (blur 0.022 S, 42%) and a soft cast shadow (blur 0.07 S, 26%). Things on the desk have the same pair on the desk top. Wall things throw their own shape onto the wall, down and right.
+- There is soft shading where the walls meet the floor and under the furniture.
+- **Day:** a slanted sun patch on the floor from the window's panes, and a faint beam (16% fading to 0).
+- **Dusk:** a warm, low patch, and the lamp and string lights on.
+- **Night:** every color is mixed toward night blue (56% light, 50% dark).
+  - Lights, ink and paper, the fire, the screen and the stars are exempt.
+  - The window shows a deep blue sky with stars, a moon and a dark hill.
+  - The lamp, fire and screen cast radial pools on the floor and walls, clipped to the room's own silhouette.
+  - The gorilla and the dog are dimmed (brightness 0.7 at night, 0.88 at dusk), so they belong to the lit room and do not look pasted on.
+
+## Fixes made after looking (rounds 1 to 4)
+
+1. Every still was using the dark tokens. Inline `<style>` blocks clash in one HTML page, so each still is now its own SVG file. The live page uses one shared style scoped by `m-light`/`m-dark` and `t-*`.
+2. Inner lines read as a light grey web on the dark page. They now use `--sx-edge` at 55% opacity.
+3. The sun beam washed out the gorilla. It was lowered, moved under the things, and turned toward the floor.
+4. Glows spilled onto the page. Pools and glows are now clipped to the room's exact silhouette, with one clip path per sub-path, because a single combined path cut holes by its winding and left a checkered pattern by the door.
+5. The trophy case crowded the radio. The case moved over the desk and the clock over the radio.
+6. The brick dog bed read as a tray, and the dog was too small. The bed is now olive with a cloth cushion, and the dog was scaled up.
+7. The dog's paper slits read as holes. They are now open strokes clipped to the body.
+8. The gorilla glowed white in the dark night room. It is now dimmed by the time of day.
+9. Outside, a pine behind the house was drawn over the roof. Nature items now sort on their trunk box, and their full box is kept for shadows.
+10. Outside, the nature kit's shadows are light-page only and fall the wrong way. They are turned off and replaced by the scene's own contact and cast shadows.
+11. Outside, the window panes were flat orange by day on the dark page. The panes are now drawn per time: glass reflecting the sky with a sheen by day, and a warm gradient with a sash cross and a curtain edge at dusk and night.
+12. The chimney first sat inside the eave. It now stands outside the eave line as an exterior brick stack, with a stove connector through the wall.
+13. Snow drifts "banked on a wall" lay in open ground and read as boats. They were replaced with free drifts.
+14. Snowfall and rain spilled onto the page. Both are now masked to a soft oval over the scene.
+15. Blossom was too sparse to read. Petals now fill the canopy, measured from the tree's own drawn box.
+16. The birch stayed green in autumn. In autumn it is replaced by a small autumn broadleaf.
+17. The wet sheen was missing, because roof normals are not unit length. The normals are now normalized, and the sheen is a striped pattern over the slopes.
+18. In the greet, the dog sat inside the gorilla's outline. It now sits one square away, facing the gorilla.
+19. The body changed (446a8f55f). The desk pose now passes `seat: false` and `desk: false` and keeps no prop. The room's stool and keyboard are used instead. The check confirms the key contact sits on the keyboard's middle within 1 px.
+
+## The audit's faults, and where the scene stands
+
+| Fault | In the scene |
+|---|---|
+| Desk and wall things have no shadows | Every thing has a contact shadow, or a stated reason it needs none (pipe, lever, door, seated figures); the check enforces this |
+| The floor shadow is light-page only and falls the wrong way | `--sx-shadow` in both themes, falling down and right |
+| Inner lines are as heavy as outlines | Ranks as in the table above |
+| Dark rooms read as brown mud | Night is a blue shift with warm pools, and walls keep their teal; the gray copy on the board shows the value steps |
+| Night windows are flat orange | Inside: sky, stars and moon. Outside: a gradient, a sash and a curtain edge |
+| Grey machines lose their edges on the dark page | Thing silhouettes use the dark edge color; the room and plot outline keeps `--vb-line` for the page |
+| Glass is opaque | Window panes show the sky and a sheen; the porch lamps show glass by day and a lit core when on |
+| The dog bed and cat basket read wrong | The dog's bed is olive with a cushion; no cat basket is used |
+| The rugs' squares read as holes | The scene's rug has a woven field and a lozenge, with no cut squares |
+| Avatar hip slivers (Wave, Cheer) | Those poses are not used here |
+| A wisp on the stretch hand | It does not show at the room's scale (poses sheet); it is fixed in the body at 446a8f55f |
+| The off-hand gear peeks out as a nub | The scene uses no gear |
+
+## Local fixes the kit should own
+
+1. **Line ranks.** `kit.mjs render` strokes every face alike. It should draw a silhouette underlay per top-level thing, inner edges at 1.1 px and 55% opacity in an edge color, and fine lines in the material's low tone (`lib.mjs renderer.drawThing`).
+2. **An edge token for things.** Add `--vb-edge` (#2B2219 light, #0f0c0a dark), separate from `--vb-line`, which stays for outlines against the page.
+3. **Shadows in both themes, falling down and right.** `--vb-shadow` should exist for dark, and every placed solid should get a contact and cast pair from its footprint (`renderer.footShadow`). Desk things should get the pair on the top, and wall things a shifted copy of their shape (`renderer.wallShadow`).
+4. **The nature kit's shadows** (`nature.mjs finish`) should use the same pair and direction, or take the scene's shadow function as an option.
+5. **Nature sort boxes.** `bb` should be the trunk box, about 0.2 across, with the canopy box kept separately for shadows. With the current `r`, trees behind a house sort in front of its roof.
+6. **Roof normals** in `roofWing` are not unit length. Normalize them, or note it, since any test on `n[2]` breaks.
+7. **Window panes by time** (room.mjs `WIN`): glass with a sky gradient and a sheen by day, and a lit gradient with the sash at night, in place of the flat `--q-win`.
+8. **Clip paths from underlays** must be one `<path>` per sub-path, or winding leaves holes.
+9. **Time of day as tokens** (`lib.mjs tokens` and `timeShift`): a night and a dusk shift of every material, with a keep list for lights, ink and paper. The kit's VARS would carry it.
+10. **The pet bed's material** (HERO.petDog): brick reads as a tray. Use cloth or olive with a cushion.
+11. **The trophy case's back** (HERO.shelfGlass): "night" reads as a navy slab in a room. Use dark wood.
+12. **The chimney.** The Bungalow has none, and the inside's stove pipe needs one outside. Add an exterior stack to `houseRoofs` or the outside builder, at the stove's wall.
+
+## What is still weak
+
+- The gorilla at the desk is large next to the room's things: it is 1.7 squares tall standing, and the desk is 1.0. It reads as the mascot, not as a person-sized figure. The scale sheet shows the ratio.
+- The seated legs are short stubs on the stool, because the body's type pose tucks the feet. A seated pose with the shins down to the floor would sit better.
+- The outside house is long and plain from view 0. The study and bunk room add length without much to look at.
+- The flag, smoke and leaves move simply, and the dog's run has only two frames.
+- Day, dusk and night switch at once on the live page, with no crossfade.
