@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 288: Names that fit their plates (2026-12-05)
+
+The owner's screenshot showed "Squad Leader CrimsonCypress" running past the right edge of the brass nameplate on the You page. Text is never cut off, so a long rank and handle now stay on the plate.
+
+- `nameplateSvg` (`lib/og/item-views.js`) fits each plate's words to a text box kept in one table (`PLATE_BOX`): from the words' x to a right limit that leaves the margin the plate leaves on the left (a ribbon against its band, not its tails). The size steps down from the drawing's to 12 as the estimate needs; past that the rank takes one line and the handle the next, both centered on the face, each sized to fit and never under 10. A plate's highlight copy and its ink get the same size and lines. The words drawn as bars fit the same way.
+- `fitPlateText(svg)` measures the lines in the browser and nudges the size down until every line fits, from the estimate each time; no `textLength` stretching. `you-head.js` calls it when the plate is set and again when the fonts are ready.
+- New gate `nameplate-fit`: all seven plates with the longest rank and handle and with short pairs, in light and dark, as drawn and after fitting, each line inside the plate's face.
+
 ## Release 287: A quieter Library, with whole covers (2026-12-05)
 
 - The Library page loses the grid of large links under its shelves ("More in the Library"). The owner, December 5, 2026: that menu "definitely shouldn't be there like that"; it repeated the header's Library menu. `apple.links` and the `ap-links` styles were used nowhere else and went with it.
