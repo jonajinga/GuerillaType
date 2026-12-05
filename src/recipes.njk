@@ -22,7 +22,7 @@ ogImageAlt: "Recipes on GuerillaType: an old cookbook's recipes to type"
   <div class="corpus-about">
     <p>{{ recipes.items.length | num }} recipes from Fannie Merritt Farmer's <cite class="work">The Boston Cooking-School Cook Book</cite>, in {{ recipes.chapters.length | num }} of its chapters and in its order. Each is a test: its title, its ingredients one to a line, and its method, in the book's own words. Chapter shows the recipes of one chapter, and search finds a recipe by its name or an ingredient.</p>
     <p>A fraction the book prints as one sign is typed as a keyboard types it, with a slash: 1/2 for one half, and 1 1/2 for one and a half. A recipe with a sign no key types, such as a degree sign, is left out.</p>
-    <p>Press a recipe to type it. A check marks one you typed to its end at 80% accuracy or better.</p>
+    <p>Press a recipe to type it, or Read to read it first. A check marks one you typed to its end at 80% accuracy or better.</p>
     {%- if src %}
     <p>From <cite class="work">{{ src.title }}</cite>, by {{ src.by }}, first printed in {{ src.first }}; this is the {{ src.printed }}. {{ src.rights }} Typed from <a href="{{ src.url }}" rel="noopener">{{ src.host }}</a>.</p>
     {%- endif %}

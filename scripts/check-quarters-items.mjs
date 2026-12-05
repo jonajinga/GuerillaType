@@ -83,7 +83,7 @@ const K = await import("../art/quarters/kit.mjs");
 const KD = await import("../art/quarters/kinds.mjs");
 await K.loadMark();
 const BYID = Object.fromEntries(I.ITEMS.map((i) => [i.id, i]));
-/* the wallpapers and floorings are drawn by the room (release 278) */
+/* the wallpapers and floorings are drawn by the room (release 288) */
 const FINISH = Object.fromEntries([...R.WALLPAPERS, ...R.FLOORINGS].map((i) => [i.id, i]));
 /* the Wallpaper and Flooring are the walls and floor as a whole, not things standing in the room: checked below, not placed and measured one by one */
 const INSIDE = Q.PLACES.map((p) => p.id).filter((id) => !["wallpaper", "flooring"].includes(id)), OUTSIDE = Q.OUTSIDE.map((p) => p.id);
@@ -91,7 +91,7 @@ const FLAG = OUTSIDE.includes("flag");
 const THINGS = (place) => Q.THINGS.filter((t) => t.place === place).map((t) => t.id);
 const placesWithThings = [...INSIDE, "wallpaper", "flooring", ...OUTSIDE].filter((p) => THINGS(p).length);
 chk(Q.THINGS.length >= 50 && Q.THINGS.every((t) => (BYID[t.id] || FINISH[t.id]) && (BYID[t.id] || FINISH[t.id]).place === t.place), `${Q.THINGS.length} things on sale in ${placesWithThings.length} places, each with its drawing in its own place`);
-/* Wallpaper and flooring (release 278): each of the 14 changes the room's
+/* Wallpaper and flooring (release 288): each of the 14 changes the room's
    drawing when placed, in the Tent and above, and a room with none placed
    is the room as it was. */
 {
@@ -365,7 +365,7 @@ if (!B || !built) {
     /* A place the Tent does not draw yet says so in its sheet. */
     const notYet = [];
     for (const [pl, from] of Object.entries(FROM)) {
-      if (!THINGS(pl).length || pl === "wallpaper") continue; // the Wallpaper has a row in List view, not a spot (release 278)
+      if (!THINGS(pl).length || pl === "wallpaper") continue; // the Wallpaper has a row in List view, not a spot (release 288)
       await state(p, { kind: "field", step: from - 1, own: [THINGS(pl)[0]], places: { [pl]: THINGS(pl)[0] } });
       await p.evaluate((pl) => { const b = document.querySelector(`.qspot[data-place="${pl}"]`); b.click(); }, pl);
       await p.waitForSelector("#quarters-sheet[open]", { timeout: 3000 }).catch(() => {});

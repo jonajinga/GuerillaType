@@ -191,8 +191,10 @@ function finish() {
   $("dispatcher-verdict").textContent = s.dispatchable ? "Ready to send help" : "Help can't be sent";
   const why = { address: "the address", cross: "the cross street", callback: "the callback number" };
   $("dispatcher-why").textContent = s.dispatchable
-    ? "The address and the callback number match what the caller said."
-    : `${list(s.why.map((w) => why[w])).replace(/^./, (c) => c.toUpperCase())} ${s.why.length > 1 ? "do" : "does"} not match what the caller said, character for character.`;
+    ? (s.addressClose
+      ? `The callback number matches, and the address is enough to send help, for half its points: ${[s.streetClose && "a street's name has one letter wrong", s.crossOff && "the cross street is missing or does not match"].filter(Boolean).join(", and ")}.`
+      : "The address and the callback number match what the caller said.")
+    : `${list(s.why.map((w) => why[w])).replace(/^./, (c) => c.toUpperCase())} ${s.why.length > 1 ? "do" : "does"} not match what the caller said.`;
   $("dispatcher-score").textContent = `${s.percent}%`;
   $("dispatcher-points").textContent = `${s.points} of ${s.possible} points`;
   $("dispatcher-time").textContent = mmss(s.seconds);
@@ -206,13 +208,13 @@ function finish() {
   const typedText = (v) => (String(v).trim() ? String(v).trim() : "nothing");
   for (const item of s.items) {
     const wrap = document.createElement("div");
-    wrap.className = `dispatcher__item${item.ok ? "" : " dispatcher__item--missed"}`;
+    wrap.className = `dispatcher__item${item.ok ? "" : item.close ? " dispatcher__item--close" : " dispatcher__item--missed"}`;
     const dt = document.createElement("dt");
     const name = document.createElement("span");
     name.textContent = ITEM_NAMES[item.id];
     const pts = document.createElement("span");
     pts.className = "dispatcher__points";
-    pts.textContent = `${item.points} of ${item.possible}`;
+    pts.textContent = `${item.points} of ${item.possible}${item.close ? ", close" : ""}`;
     dt.append(name, pts);
     wrap.append(dt);
     if (item.id === "address") {
@@ -222,7 +224,7 @@ function finish() {
     else if (item.id === "what") wrap.append(said("You typed", typedText(typed.what)), said("Key words", call.natureWords.join(", ")));
     else if (item.id === "hurt") wrap.append(said("You typed", typedText(typed.hurt)), said("The caller said", String(call.hurt)));
     else if (item.id === "name") wrap.append(said("You typed", typedText(typed.name)), said("The caller said", right.name));
-    else if (item.id === "complete") wrap.append(said("Hazards typed", typedText(typed.hazards)), said("Urgent detail", `${call.urgent} (key words: ${call.urgentWords.join(", ")})`));
+    else if (item.id === "complete") wrap.append(said("What happened typed", typedText(typed.what)), said("Hazards typed", typedText(typed.hazards)), said("Urgent detail", `${call.urgent} (key words: ${call.urgentWords.join(", ")})`));
     else if (item.id === "accurate") wrap.append(said("Words with a slip", String(s.slips)));
     dl.append(wrap);
   }

@@ -267,7 +267,7 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    and, with accounts against a stand-in service, the maker's run as a
    second cursor; and that a build without accounts says none of it. */
 const BOTH_BUILDS = ["page-meta", "ranks", "missions", "depot", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
-  "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "settings-pages", "changelog", "pinned",
+  "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "no-cut", "anchors", "settings-copy", "settings-pages", "changelog", "pinned",
   "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "dialogue-page", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "dictionary-page", "friend-invites", "account-invite", "announcements", "open-duels",
   /* The tour has steps only with accounts (release 120). */
   "tour",
@@ -342,7 +342,13 @@ const BOTH_BUILDS = ["page-meta", "ranks", "missions", "depot", "menu-subtext", 
   /* The 1911 encyclopedia (release 264): its page, the reader and the
      typing of it are built in both, and the menu that leads to it
      differs by build. */
-  "encyclopedia"];
+  "encyclopedia",
+  /* Where the test bar's controls sit (release 281): two clusters on every
+     page and mode, a long text with no Mode button, in both builds. */
+  "bar-layout",
+  /* Nothing moves while a main page loads (release 285): the page of
+     You is checked only in the build with accounts. */
+  "cls"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

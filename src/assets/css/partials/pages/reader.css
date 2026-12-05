@@ -103,6 +103,8 @@ html[data-reading-font="typing"] .reader__text{font-family:var(--font-typing)}
   font-size:1.05em;line-height:1.3;text-align:center;
 }
 .reader__body{counter-reset:none}
+/* A long chapter's room while its text loads (reader.js, showChapter). */
+.reader__body[data-reserve]{min-height:100vh;min-height:100svh}
 .reader__para{position:relative;margin:0 0 var(--text-para-gap, .95em);scroll-margin-top:calc(var(--header-h, 56px) + var(--space-4))}
 .reader__para:focus{outline:none}
 .reader__para:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:4px}
@@ -121,6 +123,10 @@ html[data-reading-font="typing"] .reader__text{font-family:var(--font-typing)}
 .reader[data-kind="poem"] .reader__body{width:fit-content;max-width:100%;margin:0 auto}
 .reader__line{display:block;white-space:pre-wrap;padding-left:1.5em;text-indent:-1.5em}
 .reader__para--moral .reader__p{font-style:italic;text-align:center;color:var(--fg-1)}
+/* A recipe: its ingredients are a block of lines, a list, and a blank
+   line comes before the method (release 281). */
+.reader__para--ingredients{margin-bottom:1.9em}
+.reader__para--ingredients .reader__line{padding-left:1.5em;text-indent:-1.5em}
 /* Text layout (Settings > Text and cursor > Text layout; look.js), as on
    the practice page: both edges of a prose line straight, and the first
    line of a paragraph in from its start edge. Verse (a poem, a song, a
@@ -412,8 +418,14 @@ html[data-zen][data-read-mode] .test-bar{display:none !important}
 .reader__answer-text{margin:0;color:var(--text);font-style:italic}
 .reader__answer-text:focus{outline:none}
 /* An article of the 1911 encyclopedia (release 264; read-boot.js,
-   openEb): before its text, its printing, its length and its progress,
-   and the two ways to type it. */
-.reader__eb{margin:0 auto 1.2em;font-family:var(--font-sans);font-size:max(.8em, var(--fs-200));line-height:1.5;color:var(--text-muted, inherit)}
-.reader__eb p{margin:0 0 .4em;max-width:none}
-.reader__eb-actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:.8em}
+   openEb): the title with its information button, one quiet line of how
+   far it is typed, and the two ways to type it, as a book's page has
+   them. The rest is in the information sheet. */
+.reader__titlerow{display:flex;align-items:center;justify-content:center;gap:var(--space-1)}
+.reader__titlerow .reader__title{margin:0 0 .35em}
+.reader__eb{margin:0 auto 1.2em;font-family:var(--font-sans)}
+.reader__eb p{margin:0;max-width:none}
+.reader__eb-place{font-size:max(.8em, var(--fs-200));line-height:1.4;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.reader__eb-place{text-align:center}
+.reader__eb-go{margin:var(--space-4) auto 0;grid-template-columns:repeat(auto-fit, minmax(min(100%, 15rem), 1fr));white-space:normal}
+#eb-article-about .info-sheet__text p{margin:0 0 var(--space-3)}

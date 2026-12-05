@@ -34,13 +34,8 @@
 /* Recommended for you writes why under each book: the starting books
    keep that line's room. */
 .rec:not([data-personal="true"]) .shelf__card::after{content:"";display:block;height:calc(var(--fs-200) * 1.4)}
-.shelf--reading .shelf__row{min-height:calc(8.75rem * 1.5 + 2.6em + var(--fs-200) * 1.4 + var(--space-1) * 3 + 6px + var(--space-3))}
-@media (max-width:767.98px){
-  .shelf--reading .shelf__row{min-height:calc(7.25rem * 1.5 + 2.6em + var(--fs-200) * 1.4 + var(--space-1) * 3 + 6px + var(--space-3))}
-}
+.shelf--reading .shelf__row{min-height:calc(var(--shelf-card) * 1.5 + 2.6em + var(--fs-200) * 1.4 + var(--space-1) * 3 + 6px + var(--space-3))}
 
-/* The Library's other parts are the shared plain links in titled
-   groups (.ap-links, pages/apple.css). */
 .lib-front__all{margin:0 0 var(--space-3);max-width:none;font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.2;letter-spacing:-.012em}
 @media (max-width:767.98px){.lib-front__all{font-size:var(--fs-500)}}
 

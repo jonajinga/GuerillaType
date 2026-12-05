@@ -59,7 +59,7 @@
       {#- A box that narrows the list as you type (settings-text-layout.js):
           {{ typingFonts.length - 1 }} fonts is a long list to scroll. #}
       <div class="settings__row glist__row settings__row--block" data-kind="custom">
-        <input type="search" class="font-find" id="font-find" placeholder="Find a font, or a kind: serif, Cyrillic" autocomplete="off" spellcheck="false" aria-label="Find a font" aria-controls="pref-typingFont" aria-describedby="font-find-count">
+        <input type="search" class="font-find" id="font-find" placeholder="Find a font or a kind" autocomplete="off" spellcheck="false" aria-label="Find a font" aria-controls="pref-typingFont" aria-describedby="font-find-count">
         <span class="font-find__count" id="font-find-count" role="status"></span>
       </div>
       {# Generated from assets/js/engine/typing-fonts.js via
@@ -92,7 +92,7 @@
           <p class="own-font__status" id="own-font-status" role="status"></p>
         </div>
       </div>
-      {{ row.text("pref-typingFontLocal", { maxlength: 60, placeholder: "For example, Berkeley Mono", attrs: 'spellcheck="false"' }) }}
+      {{ row.text("pref-typingFontLocal", { maxlength: 60, placeholder: "A font name", attrs: 'spellcheck="false"' }) }}
     {{ row.endgroup("typing-font") }}
   {{ row.endsubpage() }}
 

@@ -28,7 +28,7 @@
 
 import { getActive, updateActive, markReset } from "../profiles.js";
 
-export const READ_KINDS = ["quote", "idiom", "parable", "poem", "book", "wiki", "song", "rhyme", "twister", "selftalk", "fact", "eb"];
+export const READ_KINDS = ["quote", "idiom", "parable", "poem", "myth", "recipe", "correspondence", "book", "wiki", "song", "rhyme", "twister", "selftalk", "fact", "eb"];
 
 /* Kinds read by chapter, whose place carries its chapter and the
    structure it was saved for: a library book, and a Wikipedia article

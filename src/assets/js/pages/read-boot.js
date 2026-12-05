@@ -41,6 +41,8 @@ import { siblingsOf } from "../reader/siblings.js";
 const q = new URLSearchParams(location.search);
 const host = document.getElementById("reader-host");
 const backLabel = document.getElementById("reader-back-label");
+/* A quote has no page of its own: its way back is the page it came from, or the list (release 284). */
+if (new URLSearchParams(location.search).get("quote")) import("../util/back-trail.js").then((m) => m.applyBackTrail(document.getElementById("reader-back"), backLabel, "quotes")).catch(() => {});
 const SITE = document.title.replace(/^.*\|\s*/, "");
 
 function say(html) {
@@ -597,10 +599,32 @@ async function openEb(id) {
   const progress = share.done === 0 ? "Not typed yet."
     : share.done >= share.total ? "Typed to its end."
     : `${share.pct}% typed: ${m.ebLength(leftChars, sp.wpm)} left at ${sp.speed}.`;
-  lead.innerHTML = `<p class="reader__eb-credit">From <cite class="work">Encyclopædia Britannica</cite>, eleventh edition (1911)${where ? `, ${where}` : ""}, as printed. A reference work of 1911: later knowledge has overtaken it in places.</p>`
-    + `<p class="reader__eb-length" data-eb-length data-chars="${a.chars}">${a.chars.toLocaleString("en-US")} characters in ${sections}: ${m.ebLength(a.chars, sp.wpm)} to type at ${sp.speed}${sp.own ? ", your recent speed" : ""}.</p>`
-    + `<p class="reader__eb-progress" data-eb-progress data-done="${share.done}" data-total="${share.total}">${esc(progress)}</p>`
-    + `<p class="reader__eb-actions"><a class="btn btn--small" href="${esc(m.ebOpeningUrl(id))}" data-eb-opening>Type the opening paragraph</a> <a class="btn btn--small" href="${esc(m.ebPracticeUrl(id))}" data-eb-whole>${place ? "Go on typing the article" : "Type the whole article"}</a></p>`;
+  /* The page opens as a book's does: the title with its information
+     button, one quiet line of how far it is typed, and the two ways to
+     type it, the whole article first. What the article is, where it was
+     printed, its length and the time left are one press down, in the
+     information sheet. */
+  const place0 = share.done === 0 ? "Not typed yet." : share.done >= share.total ? "Typed to its end." : `${share.pct}% typed.`;
+  lead.innerHTML = `<p class="reader__eb-place" data-eb-place>${esc(place0)}</p>`
+    + `<div class="reader__eb-go ap-pair"><a class="btn btn--primary" href="${esc(m.ebPracticeUrl(id))}" data-eb-whole>${place ? "Go on typing the article" : "Type the whole article"}</a><a class="btn" href="${esc(m.ebOpeningUrl(id))}" data-eb-opening>Type the opening paragraph</a></div>`;
+  const sheetId = "eb-article-about";
+  const oldSheet = document.getElementById(sheetId);
+  if (oldSheet) oldSheet.remove();
+  const sheet = document.createElement("dialog");
+  sheet.className = "dialog info-sheet";
+  sheet.id = sheetId;
+  sheet.dataset.guide = "the-1911-encyclopedia";
+  sheet.setAttribute("aria-labelledby", `${sheetId}-title`);
+  sheet.innerHTML = `<div class="sheet__grip info-sheet__grip" aria-hidden="true"></div>`
+    + `<div class="dialog__head info-sheet__head"><h2 class="dialog__title info-sheet__title" id="${sheetId}-title">About this article</h2>`
+    + `<button type="button" class="dialog__close info-sheet__close" data-closes><svg class="icon" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="visually-hidden">Close</span></button></div>`
+    + `<div class="dialog__body info-sheet__body"><div class="info-sheet__text">`
+    + `<p>From the <cite class="work">Encyclopædia Britannica</cite>, eleventh edition (1911)${where ? `, ${where}` : ""}${a.by ? `, by ${esc(a.by)}` : ""}, as printed.</p>`
+    + `<p>A reference work of 1911: later knowledge has overtaken it in places.</p>`
+    + `<p data-eb-length data-chars="${a.chars}">${a.chars.toLocaleString("en-US")} characters in ${sections}: ${m.ebLength(a.chars, sp.wpm)} to type at ${sp.speed}${sp.own ? ", your recent speed" : ""}.</p>`
+    + `<p data-eb-progress data-done="${share.done}" data-total="${share.total}">${esc(progress)}</p>`
+    + `</div><p class="info-sheet__more"><a class="info-sheet__link" href="/guide/#the-1911-encyclopedia">More in the Field Manual</a></p></div>`;
+  document.body.appendChild(sheet);
   const foot = document.createElement("p");
   foot.className = "reader__source";
   foot.innerHTML = `From the transcription on <a href="${esc(m.ebSourceUrl(a))}" rel="noopener">Wikisource</a>, in the public domain.`;
@@ -632,6 +656,14 @@ async function openEb(id) {
     },
     onPlace: follow,
   });
+  const ebTitle = host.querySelector(".reader__title");
+  if (ebTitle && !ebTitle.parentElement.classList.contains("reader__titlerow")) {
+    const row = document.createElement("div");
+    row.className = "reader__titlerow";
+    ebTitle.replaceWith(row);
+    row.appendChild(ebTitle);
+    row.insertAdjacentHTML("beforeend", `<a class="info-btn" href="/guide/#the-1911-encyclopedia" aria-label="About this article" aria-haspopup="dialog" data-opens="${sheetId}" data-tip="About this article"><svg class="icon" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></a>`);
+  }
   soundButton();
 }
 
@@ -795,7 +827,50 @@ async function openRhyme(kind, id) {
   soundButton();
 }
 
+/* ── A myth, a recipe or a letter (release 281) ──
+   Opened as a song is, by its address: ?myth=<id>, ?recipe=<id> or
+   ?correspondence=<id>. Their own pages are the lists, so the way back
+   is the list. A myth is read a part at a time, as it is typed, with the
+   part either side one press away; a recipe shows its ingredients as a
+   list, then its method. */
+async function openPd(kind, id) {
+  const m = await import("../reader/pd-items.js");
+  const info = m.PD_INFO[kind];
+  const backA = document.getElementById("reader-back");
+  if (backA) backA.href = info.list;
+  if (backLabel) backLabel.textContent = `Back to ${info.listName}`;
+  say(`Loading the ${info.one}.`);
+  let got;
+  try { got = await m.loadPdItem(kind, id); } catch {
+    say(`This ${info.one} did not load. Check your connection and reload the page, or choose another from the <a href="${info.list}">${info.listName}</a>.`);
+    return;
+  }
+  if (!got) {
+    say(`There is no ${info.one} at this address. Choose one from the <a href="${info.list}">${info.listName}</a>.`);
+    return;
+  }
+  const doc = itemDoc(kind, got.item, got.target);
+  document.title = `${got.item.title} (reader) | ${SITE}`;
+  const para = whole(q.get("p"));
+  mount(host, {
+    kind,
+    id,
+    heading: 1,
+    doc,
+    siblings: siblingsOf(kind, id, got.ids, got.hrefOf, got.titleOf),
+    srTitle: got.item.title,
+    open: para != null ? { para } : null,
+    view: VIEW,
+    typing: true,
+    hrefFor: (s) => practiceHref(kind, id, s.at),
+    onPlace: follow,
+    findHighlight: HL,
+  });
+  soundButton();
+}
+
 const slug = q.get("book");
+const pd = ["myth", "recipe", "correspondence"].map((k) => [k, q.get(k)]).find(([, v]) => v && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length <= 90);
 const want = Object.keys(KIND_INFO).map((k) => [k, q.get(k)]).find(([, v]) => v);
 const wiki = WIKI.exec(q.get("wiki") || "");
 const song = q.get("song");
@@ -807,6 +882,7 @@ else if (song && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(song) && song.length <= 80) o
 else if (eb && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(eb) && eb.length <= 80) openEb(eb);
 else if (rhyme) openRhyme(rhyme[0], rhyme[1]);
 else if (short) openShort(short[0], short[1]);
+else if (pd) openPd(pd[0], pd[1]);
 else if (slug && SLUG.test(slug)) openBook(slug);
 else if (want && ID.test(want[1])) openItem(want[0], want[1]);
-else say(`This address names no text to read. Choose one in the <a href="/library/">library</a>, <a href="/quotes/">quotes</a>, <a href="/poetry/">poetry</a>, <a href="/songs/">songs</a>, <a href="/rhymes/">rhymes</a>, <a href="/tongue-twisters/">tongue twisters</a>, <a href="/self-talk/">self-talk</a>, <a href="/facts/">facts</a>, <a href="/idioms/">idioms</a> or <a href="/parables/">parables</a>.`);
+else say(`This address names no text to read. Choose one in the <a href="/library/">library</a>, <a href="/quotes/">quotes</a>, <a href="/poetry/">poetry</a>, <a href="/myths/">myths</a>, <a href="/recipes/">recipes</a>, <a href="/correspondence/">correspondence</a>, <a href="/songs/">songs</a>, <a href="/rhymes/">rhymes</a>, <a href="/tongue-twisters/">tongue twisters</a>, <a href="/self-talk/">self-talk</a>, <a href="/facts/">facts</a>, <a href="/idioms/">idioms</a> or <a href="/parables/">parables</a>.`);

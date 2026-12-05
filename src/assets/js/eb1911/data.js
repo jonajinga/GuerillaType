@@ -31,7 +31,7 @@ import { EB_ID } from "../engine/book-structure.js";
 import { durationText, typeMinutes } from "../util/time-text.js";
 
 export const isEbId = (id) => typeof id === "string" && id.length <= 120 && EB_ID.test(id);
-export const EB_CREDIT = "Encyclopædia Britannica, eleventh edition (1911)";
+export const EB_CREDIT = "Encyclopedia Britannica, 1911";
 export const WS_BASE = "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/";
 
 const json = (url) => fetch(url, { cache: "default" }).then((r) => {

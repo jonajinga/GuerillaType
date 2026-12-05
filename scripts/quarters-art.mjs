@@ -117,7 +117,7 @@ export async function catalogFile() {
   const frames = F.FRAMES.map((f) => ({ id: f.id, name: f.name, grade: f.grade }));
   const rows = I.ITEMS.filter((it) => it.id !== "desk-lamp" && !WAITS.has(it.id) && Q1_PLACES.includes(it.place) && !it.season && ["standard", "rare", "unique"].includes(it.grade))
     .map((it) => ({ id: it.id, name: it.name.replace(/^Rug, (\w)/, (m, c) => `Rug, ${c}`), place: it.place, grade: it.grade, ...(it.motion ? { motion: it.motion } : {}) }));
-  /* Wallpapers and floorings (release 278): drawn by room.mjs, sold like any thing. */
+  /* Wallpapers and floorings (release 288): drawn by room.mjs, sold like any thing. */
   const R = await import(join(ART, "quarters/room.mjs"));
   for (const w of [...R.WALLPAPERS, ...R.FLOORINGS]) rows.push({ id: w.id, name: w.name, place: w.place, grade: w.grade });
   return `/* The quarters things on sale (plans/quarters.md; quarters boards 1 and 2,

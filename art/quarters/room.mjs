@@ -304,7 +304,7 @@ function library(step, id) {
 
 export function roomBody(o = {}) {
   const pl = o.places || {}, get = (p) => BYID[pl[p]];
-  /* the wallpaper and flooring a person placed (release 278) take the
+  /* the wallpaper and flooring a person placed (release 288) take the
      place of the kind's own; with none placed the room is as it was */
   const wallId = pl.wallpaper && WALLBYID[pl.wallpaper] ? pl.wallpaper : o.wall;
   const floorId = pl.flooring && FLOORBYID[pl.flooring] ? pl.flooring : o.floor;

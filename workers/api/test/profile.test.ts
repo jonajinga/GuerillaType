@@ -266,7 +266,7 @@ describe("public profile: the picture (release 38)", () => {
 });
 
 describe("public profile: your quarters (plans/quarters.md, Q2b)", () => {
-  it("keeps a wallpaper and a flooring in their own places, and drops any other id (release 278)", () => {
+  it("keeps a wallpaper and a flooring in their own places, and drops any other id (release 288)", () => {
     const places = (pl: Record<string, unknown>) => cleanSummary({ show: { quarters: true }, quarters: { step: 3, kind: "field", places: pl } }).quarters!.places;
     expect(places({ wallpaper: "wall-camo", flooring: "floor-herring" })).toEqual({ wallpaper: "wall-camo", flooring: "floor-herring" });
     // A flooring is not a wallpaper, and a made-up id, a number or a wall thing is dropped.

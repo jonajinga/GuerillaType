@@ -61,7 +61,7 @@ chk(!stale.length, "the site's drawing code, catalog and tokens are art/quarters
 /* The copy is checked current above, so its source draws the same. */
 const I = await import("../art/quarters/items.mjs").catch((e) => ({ err: e }));
 const RM = await import("../art/quarters/room.mjs").catch((e) => ({ err: e }));
-/* the wallpapers and floorings are drawn by the room itself (release 278) */
+/* the wallpapers and floorings are drawn by the room itself (release 288) */
 const FINISHES = RM.err ? [] : [...RM.WALLPAPERS, ...RM.FLOORINGS];
 chk(!I.err && !RM.err && Q.THINGS.every((t) => [...I.ITEMS, ...FINISHES].some((it) => it.id === t.id && it.place === t.place)), "every thing on sale has its drawing, in its place", I.err || RM.err);
 chk(Q.THINGS.length >= 50 && Q.THINGS.every((t) => ["standard", "rare", "unique"].includes(t.grade)), `Standard, Rare and Unique things, all sold (D1): ${Q.THINGS.length}`);
@@ -619,7 +619,7 @@ if (B && built) {
     const i = await aligned(p, "[data-quarters-room]");
     const st = await p.evaluate(() => ({ hash: location.hash, out: !document.querySelector("[data-quarters-outside]").hidden, inn: !document.querySelector("[data-quarters-room]").hidden }));
     chk(st.hash === "#inside" && st.inn && !st.out, `${where}: the door takes you inside, and the address says #inside`, JSON.stringify(st));
-    /* the Wallpaper and the Flooring are the walls and the floor as a whole: rows in List view, not spots (release 278) */
+    /* the Wallpaper and the Flooring are the walls and the floor as a whole: rows in List view, not spots (release 288) */
     chk(i.n === 10 && !i.bad.length && Q.PLACES.filter((pl) => !["wallpaper", "flooring"].includes(pl.id)).every((pl) => i.names.some((x) => x.startsWith(`${pl.name}: `))), `${where}: inside, a named button over each of the ten places with a spot, lined up with the drawing`, i.bad.concat(i.names).join(" | "));
     if (theme === "light" && width === 1440) {
       await p.locator('.qspot[data-place="desk"]').click();
