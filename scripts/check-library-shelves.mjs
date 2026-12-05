@@ -253,7 +253,7 @@ try {
       const cols = getComputedStyle(row).gridTemplateColumns.split(" ").length;
       return { cols, w: Math.round(row.querySelector(".shelf__item").getBoundingClientRect().width), snap: getComputedStyle(row).scrollSnapType };
     });
-    chk(n.w >= 100 && /mandatory/.test(n.snap), `G2 ${w} px: a cover is ${n.w} px wide, and the row snaps to a cover`, JSON.stringify(n));
+    chk(n.w >= 100 && n.w <= 180 && /mandatory/.test(n.snap), `G2 ${w} px: a cover is ${n.w} px wide (100 to 180), and the row snaps to a cover`, JSON.stringify(n));
     await ctx.close();
   }
 

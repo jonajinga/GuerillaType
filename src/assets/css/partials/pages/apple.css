@@ -52,8 +52,7 @@
    screen a swipe moves it, on a computer the arrows do, and the
    keyboard brings each cover into view as it reaches it. ---- */
 .shelf[hidden]{display:none}
-.shelf{margin:0 0 var(--space-7);container-type:inline-size;--shelf-n:3;--shelf-gap:var(--space-4);
-  --shelf-card:calc((100cqw - (var(--shelf-n) - 1) * var(--shelf-gap)) / var(--shelf-n))}
+.shelf{margin:0 0 var(--space-7);container-type:inline-size}
 .shelf__head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:var(--tap-target);margin:0 0 var(--space-2)}
 .shelf__title{margin:0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.2;letter-spacing:-.012em}
 .shelf__tools{display:flex;align-items:center;gap:var(--space-3);flex:none}
@@ -71,7 +70,8 @@
 .shelf__arrow:disabled{opacity:.35;cursor:default}
 .shelf__arrow svg{width:1.25rem;height:1.25rem}
 .shelf__row{
-  display:grid;grid-auto-flow:column;grid-auto-columns:var(--shelf-card);gap:var(--shelf-gap);
+  display:grid;--shelf-n:3;--shelf-gap:var(--space-4);--shelf-card:calc((100cqw - (var(--shelf-n) - 1) * var(--shelf-gap)) / var(--shelf-n));
+  grid-auto-flow:column;grid-auto-columns:var(--shelf-card);gap:var(--shelf-gap);
   list-style:none;margin:0 -6px;padding:6px 6px var(--space-3);
   overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
   scroll-snap-type:x mandatory;scroll-padding-inline:6px;scrollbar-width:none;
@@ -93,16 +93,16 @@
    narrower than 8.25 rem on a computer and 6.5 rem on a phone. The row
    snaps to a cover and the arrows move it by the covers in view. On a
    phone the row runs to the screen's edges. */
-@container (min-width:36rem){.shelf{--shelf-n:4}}
-@container (min-width:45.25rem){.shelf{--shelf-n:5}}
-@container (min-width:54.5rem){.shelf{--shelf-n:6}}
-@container (min-width:63.75rem){.shelf{--shelf-n:7}}
+@container (min-width:36rem){.shelf__row{--shelf-n:4}}
+@container (min-width:45.25rem){.shelf__row{--shelf-n:5}}
+@container (min-width:54.5rem){.shelf__row{--shelf-n:6}}
+@container (min-width:63.75rem){.shelf__row{--shelf-n:7}}
 @media (max-width:767.98px){
-  .shelf{--shelf-n:2}
-  @container (min-width:21.5rem){.shelf{--shelf-n:3}}
-  @container (min-width:29rem){.shelf{--shelf-n:4}}
-  @container (min-width:36.5rem){.shelf{--shelf-n:5}}
-  @container (min-width:44rem){.shelf{--shelf-n:6}}
+  .shelf__row{--shelf-n:2}
+  @container (min-width:21.5rem){.shelf__row{--shelf-n:3}}
+  @container (min-width:29rem){.shelf__row{--shelf-n:4}}
+  @container (min-width:36.5rem){.shelf__row{--shelf-n:5}}
+  @container (min-width:44rem){.shelf__row{--shelf-n:6}}
   .shelf__title{font-size:var(--fs-500)}
   .shelf__row{margin-inline:calc(-1 * var(--gutter));padding-inline:var(--gutter);scroll-padding-inline:var(--gutter)}
 }
