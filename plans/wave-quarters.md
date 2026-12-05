@@ -40,6 +40,10 @@ Asked while this plan was written; each took the choice recommended.
 15. **Gloves and footwear are gear,** bought in the Supply Depot and worn on the hands and feet (December 5, 2026), with four more kinds beside them: things on the wrists, belts and sashes, held things, and capes and cloaks. The first batch is a dozen of each.
 16. **Things you can switch** (December 5, 2026): lamps, lanterns, the radio, the stove and the fireplace, the fan, string lights and curtains each have a switch, knob or button drawn on them and an off and an on state. In the room, Enter on a chosen thing works it; the item sheet has an "On" switch for it. Off and on are both still pictures, so reduced motion changes nothing.
 17. **Every hand shows five digits,** four fingers and a thumb, and the near arm is always drawn in front of the face (December 5, 2026). The body's check fails any pose that breaks either rule, or where the near arm covers a key of the G.
+18. **World class, by rule and by check** (December 5, 2026). Where quality and bytes pull apart, quality wins within the budgets below. Every drawing sits on its surface, with a contact shadow and soft shading where walls meet floors; a scale sheet shows the gorilla beside every thing; line weights follow one table in art/STANDARD.md; each board keeps reference pictures, so a later change that breaks an earlier drawing is caught; and every board shows each thing at phone size, blurred and in gray, to prove its shape and its light read.
+19. **One finished scene sets the bar** before the remaining batches: one room and its outside, dressed, lit by day and by night, with the gorilla at the desk. Every later batch is judged beside it.
+20. **Movement, small and large** (December 5, 2026): smoke, leaves, water, flags and the pet's breath, and also large movements: the gorilla walking between places, climbing to the desk, the door swinging, the pet running to greet you. All of it stops with reduced motion, leaving still poses.
+21. **Sound, seasons and faces** (December 5, 2026): quiet sounds for switches, the fireplace and the radio, all under the Sound setting; seasons and weather outside (snow on roofs in winter, falling leaves in autumn, rain now and then); and more faces for the avatar (focused while typing, surprised at a new best, sleepy late at night).
 
 ## Designs first (the owner, December 5, 2026)
 
@@ -55,6 +59,7 @@ The owner: "I think I'd like you to build all of the items and quarters and what
 - **D16. Garments and gear** on the bodies: the Torso garments, then gloves, footwear and wrist things (D16a), and belts and sashes, held things, and capes and cloaks (D16b), a dozen of each.
 - **D17 to D22. The outsides** of the thirteen kinds, two or three a batch, each at five steps and in its styles. D17 is the treehouse and the houseboat; D18 the mountain cabin and the desert outpost.
 - **D19. The living things outside:** trees of six kinds, bushes, hedges, ferns, grass, flowers, reeds, rocks and chimney smoke, drawn as one kit every outside and yard shares. The owner asked for better trees than the first outsides had (December 5, 2026).
+- **D0. The finished scene:** the Bungalow's main room and its outside at hero finish, by day and by night, with the gorilla typing at the desk, the pet, lit lamps, the nature kit, and motion and sound shown in a moving page. It is drawn before the remaining batches and sets the bar for them.
 - **D26. The outside's finishes and the yard:** wall and roof finishes, trim and door colors, porch lights, and the yard's grid with its things.
 - **D23. The Deck, the Cellar** and the larger plot. The rooms that come with the steps are drawn in D1.
 - **D24. The garden** through its growth and its rest, through the seasons.
