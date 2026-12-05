@@ -296,17 +296,18 @@ export function palm(x, y, size = 1, view = 0, o = {}) {
   const rp = pb(B); for (let i = 1; i <= 9; i++) { const u = i / 10.5, [cx2, y2] = tr.at(u), w = tr.w(u); rp.M(cx2 - w, y2); rp.Q(cx2, y2 + 1.8 * k, cx2 + w, y2); }
   els.push(strokeEl(rp.d, V("cork-lo"), 0.9));
   const kw = Math.max(1, k);
-  // [side, rise, reach, length, leaflet tone, midrib tone]; the first four are behind, in the dark; the lit ones come last, on top
-  const back = [[-1, 0.25, 0.95, 1.0, "pine", "leaf-lo"], [1, 0.25, 0.95, 1.0, "pine", "leaf-lo"], [-1, 0.7, 0.72, 0.86, "pine", "leaf-lo"], [1, 0.7, 0.72, 0.86, "pine", "leaf-lo"]];
-  const front = [[-1, 0.02, 0.95, 0.94, "leaf", "leaf-hi"], [1, 0.02, 0.95, 0.94, "leaf-lo", "leaf"], [-1, 0.42, 0.95, 1.0, "leaf", "leaf-hi"], [1, 0.42, 0.95, 1.0, "leaf-lo", "leaf"], [-1, 0.7, 0.75, 0.8, "leaf-hi", "canvas-hi"], [1, 0.7, 0.75, 0.8, "leaf", "leaf-hi"]];
-  const drawFrond = ([side0, rise, reach, ln, tl, tr2]) => {
-    const side = side0 * sx, Lf = R * ln, a = K, b = [K[0] + side * reach * Lf * 0.55, K[1] - rise * Lf * 0.8], e = [K[0] + side * reach * Lf, K[1] + Lf * (0.45 - 0.95 * rise) * 0.8];
-    const at = (t) => [(1 - t) ** 2 * a[0] + 2 * (1 - t) * t * b[0] + t * t * e[0], (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * b[1] + t * t * e[1]];
-    const dt = (t) => { const v = [2 * (1 - t) * (b[0] - a[0]) + 2 * t * (e[0] - b[0]), 2 * (1 - t) * (b[1] - a[1]) + 2 * t * (e[1] - b[1])], l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
-    const lf = pb(B), rb = pb(B), n = 7;
-    rb.M(...a); rb.Q(...b, ...e);
+  // [side, rise, reach, length, tip drop, leaflet tone, midrib tone]: each frond rises from the crown, arches over and droops at the tip.
+  // The first four are behind, in the dark; two hang low below the crown and two cross in front of the trunk.
+  const back = [[-1, 0.6, 0.95, 1.0, 0.5, "pine", "leaf-lo"], [1, 0.55, 1.0, 1.0, 0.55, "pine", "leaf-lo"], [-1, 1, 0.3, 0.78, -0.25, "pine", "leaf-lo"], [1, 1, 0.32, 0.72, -0.2, "pine", "leaf-lo"]];
+  const front = [[-1, 0.8, 0.72, 0.95, 0.2, "leaf", "leaf-hi"], [1, 0.8, 0.78, 0.92, 0.25, "leaf-lo", "leaf"], [-1, 0.28, 0.62, 0.82, 0.8, "leaf", "leaf-hi"], [1, 0.3, 0.58, 0.85, 0.85, "leaf-lo", "leaf"], [-1, 0.4, 0.16, 0.72, 0.95, "leaf", "leaf-hi"], [1, 0.4, 0.2, 0.66, 0.9, "leaf-lo", "leaf"]];
+  const drawFrond = ([side0, rise, reach, ln, drop, tl, tr2]) => {
+    const side = side0 * sx, Lf = R * ln, P1 = [K[0] + side * 0.12 * reach * Lf, K[1] - rise * 0.85 * Lf], P2 = [K[0] + side * 0.7 * reach * Lf, K[1] - rise * 0.72 * Lf], P3 = [K[0] + side * reach * Lf, K[1] + drop * Lf];
+    const at = (t) => { const m = 1 - t, a0 = m * m * m, a1 = 3 * m * m * t, a2 = 3 * m * t * t, a3 = t * t * t; return [a0 * K[0] + a1 * P1[0] + a2 * P2[0] + a3 * P3[0], a0 * K[1] + a1 * P1[1] + a2 * P2[1] + a3 * P3[1]]; };
+    const dt = (t) => { const m = 1 - t, v = [0, 1].map((i) => 3 * m * m * (P1[i] - K[i]) + 6 * m * t * (P2[i] - P1[i]) + 3 * t * t * (P3[i] - P2[i])), l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
+    const lf = pb(B), rb = pb(B), n = 8;
+    rb.M(...K); rb.C(...P1, ...P2, ...P3);
     for (let j = 1; j <= n; j++) {
-      const t = 0.1 + 0.88 * (j / n), P0 = at(t), T = dt(t), env = Math.sin(Math.PI * Math.min(0.97, 0.12 + 0.82 * t)) ** 0.7, len = Lf * 0.27 * env;
+      const t = 0.12 + 0.86 * (j / n), P0 = at(t), T = dt(t), env = Math.sin(Math.PI * Math.min(0.97, 0.12 + 0.82 * t)) ** 0.7, len = Lf * 0.3 * env;
       for (const sg of [1, -1]) {
         const vx = T[0] * 0.5 - T[1] * sg, vy = T[1] * 0.5 + T[0] * sg + 0.75, l = Math.hypot(vx, vy) || 1, ll = len * (sg > 0 ? 1 : 0.8);
         lf.M(...P0); lf.L(P0[0] + vx / l * ll, P0[1] + vy / l * ll);
@@ -505,23 +506,25 @@ function moundEls(B, rng, cx, cy, rx, h, tn, o = {}) {
   const xs = v.map((q) => q[0]), ys = v.map((q) => q[1]);
   return { els, d, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
 }
-/* a banked wall (snow or sand): a straight back edge against the wall, a scalloped front edge on the ground */
+/* a banked wall (snow or sand): a wedge that ramps up against an implied wall. Low and long at the toe, steep near the wall, flat on top, with a crisp cornice lip along the top edge. */
 function bankEls(c, tn, o) {
-  const { B, rng, ax, ay, k } = c, { u, w } = frame(c, o.axis || "x"), L = (o.len || 1.4) * c.S * 0.5 * c.size, Dq = (o.depth || 0.55) * c.S * c.size, hw = (o.h || 0.5) * c.S * c.size;
+  const { B, rng, ax, ay, k } = c, { u, w } = frame(c, o.axis || "x"), L = (o.len || 1.4) * c.S * 0.5 * c.size, Dq = (o.depth || 0.62) * c.S * c.size, hw = (o.h || 0.42) * c.S * c.size;
   const pt = (s, q, t) => [ax + u[0] * s + w[0] * q, ay + u[1] * s + w[1] * q - t];
-  const A = pt(-L, 0, hw * 0.28), Bp = pt(L, 0, hw * 0.22), BG = pt(L, Dq * 0.55, 0), AG = pt(-L, Dq * 0.5, 0);
-  const m = Math.max(3, Math.round(L / (5 * k))), v = [A, Bp, BG], cs = [];
-  for (let i = 1; i <= m; i++) { const s = lerp(L, -L, i / (m + 1)); v.push(pt(s, Dq * (0.8 + 0.2 * Math.sin(Math.PI * i / (m + 1)) + (rng() - 0.5) * 0.15), 0)); }
-  v.push(AG);
-  const n = v.length;
-  for (let i = 0; i < n; i++) { const a = v[i], b = v[(i + 1) % n], mm = mid(a, b), ch = Math.hypot(b[0] - a[0], b[1] - a[1]); if (i === 0) cs.push(pt(0, 0, hw * 1.75)); else if (i === 1) cs.push(pt(L * 1.08, Dq * 0.1, hw * 0.05)); else if (i === n - 1) cs.push(pt(-L * 1.08, Dq * 0.1, hw * 0.05)); else cs.push([mm[0] + w[0] * 0.3 * ch, mm[1] + w[1] * 0.3 * ch]); }
-  const sh = { v, c: cs, ctr: pt(0, Dq * 0.3, hw * 0.35), R: Math.max(L, 8) * 0.55 }, kk = Math.max(0.82, 1 - 0.9 / Math.max(L * 0.5, 6));
-  const d = full(B, sh), els = [inkEl(d, V(tn[1]))];
-  els.push(pathEl(patch(B, sh, 1, 4, kk, 0.5, 0.7), V(tn[2])), pathEl(patch(B, sh, n - 1, 3, kk, 0.55, 0.7), V(tn[0])));
-  const xs = v.concat(cs).map((q) => q[0]), ys = v.map((q) => q[1]);
-  return { els, d, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], pt, L, Dq, hw, u, w };
+  const F = [-1, -0.92, -0.5, 0, 0.5, 0.92, 1], Hh = [0.1, 0.9, 1, 1, 1, 0.9, 0.1], line = (q, f = 1, dh = 0) => F.map((g, i) => pt(g * L, q, Math.max(0, hw * Hh[i] * f - dh)));
+  const m = Math.max(3, Math.round(L / (5 * k))), p = pb(B), top = line(0);
+  p.M(...top[0]); chain(p, top); p.Q(...pt(L * 1.02, Dq * 0.3, 0), ...pt(L * 0.84, Dq * 0.75, 0));
+  for (let i = 1; i <= m; i++) { const f = 0.84 - (1.68 * i) / (m + 1), b = 0.92 + 0.12 * Math.sin(Math.PI * i / (m + 1)) + (rng() - 0.5) * 0.1; p.Q(...pt(L * (f + 0.84 / (m + 1)), Dq * (b + 0.14), 0), ...pt(L * f, Dq * b, 0)); }
+  p.Q(...pt(-L * 1.02, Dq * 0.3, 0), ...top[0]); p.Z();
+  const d = p.d, els = [inkEl(d, V(tn[1]))];
+  const band = (qa, fa, qb, fb, dh) => { const q = pb(B), A = line(qa, fa, dh), Bq = line(qb, fb, dh).reverse(); q.M(...A[0]); chain(q, A); chain(q, [A[A.length - 1], ...Bq]); q.Z(); return q.d; };
+  els.push(pathEl(band(0.05 * Dq, 1, 0.17 * Dq, 1, 0.7), V(tn[0])), pathEl(band(0.17 * Dq, 1, 0.3 * Dq, 0.72, 0.7), V(tn[2])));
+  const lip = pb(B), lp = line(0.17 * Dq, 1, 0.7); lip.M(...lp[0]); chain(lip, lp); els.push(strokeEl(lip.d, V(tn[2]), 0.9));
+  const rp = pb(B); for (let i = 0; i < 3; i++) { const q = Dq * (0.42 + i * 0.16), t = hw * (0.34 - i * 0.1); rp.M(...pt(-L * 0.55, q, t)); rp.Q(...pt(0, q + 1, t + 0.8), ...pt(L * 0.45, q, t)); }
+  els.push(strokeEl(rp.d, V(tn[2]), 0.7, ' opacity=".7"'));
+  const xs = [-L, L].map((s) => pt(s, 0, 0)[0]).concat([pt(0, Dq * 1.25, 0)[0]]), ys = [pt(0, 0, hw)[1], pt(0, Dq * 1.2, 0)[1]];
+  return { els, d, box: [Math.min(...xs) - 2, ys[0], Math.max(...xs) + 2, ys[1]], pt, L, Dq, hw, u, w };
 }
-const spark = (B, rng, cx, cy, rx, ry, n, k) => { const p = pb(B); for (let i = 0; i < n; i++) { const x = cx + (rng() - 0.5) * 2 * rx, y = cy + (rng() - 0.5) * 2 * ry; p.M(x - 1.5 * k, y); p.L(x + 1.5 * k, y); p.M(x, y - 1.5 * k); p.L(x, y + 1.5 * k); } return strokeEl(p.d, V("water-hi"), 0.8); };
+const spark = (B, rng, cx, cy, rx, ry, n, k) => { const pts = []; for (let i = 0; i < n; i++) pts.push([cx + (rng() - 0.5) * 2 * rx, cy + (rng() - 0.5) * 2 * ry]); return strokeEl(dotsD(B, pts), V("snow-hi"), 1.3 * Math.max(0.8, k)); };
 /* a long, low drift: a gentle windward slope up to a crest, then a wind-carved face that drops steeply in a hollow curve to a sharp toe, and a low tail */
 function driftEls(B, rng, cx, cy, rx, h, tn, sg = 1) {
   const ry = rx * 0.15, X = (f) => cx + sg * rx * f, Y = (f, g = 0) => cy - h * f + ry * g, m = 6, v = [], p = pb(B), pt = [[X(-1), Y(0)], [X(-0.42), Y(0.55)], [X(0.3), Y(1)], [X(0.38), Y(0.78)], [X(0.62), Y(0.02)], [X(1), Y(-0.04)]];
@@ -625,13 +628,12 @@ function wavy(p, ax, ay, u, w, s0, s1, q, amp, lam, ph, step) {
   const pts = []; for (let s = s0; s <= s1 + 0.01; s += step) { const o = q + amp * Math.sin(s / lam + ph); pts.push([ax + u[0] * s + w[0] * o, ay + u[1] * s + w[1] * o]); }
   p.M(...pts[0]); chain(p, pts);
 }
-/* Snow mottling: soft shallow hollows and wind-packed patches in two tones of snow, a few wind lines, a few glints. */
+/* Snow mottling: on a snow ground it is barely there. A few long, low, wind-scoured streaks in a faintly darker snow tone, and two or three tiny lit glints. */
 export function snowMottle(x, y, size = 1, view = 0, o = {}) {
-  const c = ctx("snowMottle", x, y, size, view, o), { B, rng, ax, ay, k } = c, { u, w } = frame(c, o.axis || "x"), ang = Math.atan2(u[1], u[0]), els = [], lo = [], hi = [];
-  for (let i = 0; i < 6; i++) { const cx = ax + (i - 2.5) * 9 * k + (rng() - 0.5) * 7 * k, cy = ay + (rng() - 0.5) * 12 * k, a = (7 + rng() * 9) * k; lo.push(raggedD(B, rng, cx, cy, a, a * 0.36, ang, 14)); hi.push(raggedD(B, rng, cx - 2 * k, cy - 1.5 * k, a * 0.6, a * 0.2, ang, 12)); }
-  els.push(pathEl(lo.join(""), V("snow-lo"), ' opacity=".45"'), pathEl(hi.join(""), V("snow-hi"), ' opacity=".6"'));
-  const wl = pb(B); for (let i = 0; i < 4; i++) { const q = (rng() - 0.5) * 11 * k, s0 = (rng() - 0.5) * 30 * k - 8 * k; wavy(wl, ax, ay, u, w, s0, s0 + (9 + rng() * 9) * k, q, 0.8 * k, 7 * k, rng() * 6, 4.5 * k); }
-  els.push(strokeEl(wl.d, V("snow-lo"), 0.8, ' opacity=".75"'), spark(B, rng, ax, ay, 24 * k, 7 * k, 3, 0.6 * k));
+  const c = ctx("snowMottle", x, y, size, view, o), { B, rng, ax, ay, k } = c, { u, w } = frame(c, o.axis || "x"), ang = Math.atan2(u[1], u[0]), lo = [], ln = pb(B);
+  for (let i = 0; i < 5; i++) { const q = (i - 2) * 4.2 * k + (rng() - 0.5) * 3 * k, s0 = (rng() - 0.5) * 34 * k, a = (11 + rng() * 14) * k; lo.push(raggedD(B, rng, ax + u[0] * s0 + w[0] * q, ay + u[1] * s0 + w[1] * q, a, (1.3 + rng() * 1.2) * k, ang, 10, 0.2)); }
+  for (let i = 0; i < 3; i++) { const q = (rng() - 0.5) * 14 * k, s0 = (rng() - 0.5) * 36 * k; wavy(ln, ax, ay, u, w, s0 - 7 * k, s0 + (7 + rng() * 6) * k, q, 0.7 * k, 6 * k, rng() * 6, 4.5 * k); }
+  const els = [pathEl(lo.join(""), V("snow-lo"), ' opacity=".28"'), strokeEl(ln.d, V("snow-lo"), 0.6, ' opacity=".5"'), spark(B, rng, ax, ay, 20 * k, 5 * k, 3, 0.7 * k)];
   return finish(c, els, 0, { flat: true, r: 0.5 * size });
 }
 /* Sand ripples and a few pebbles: thin wavy lines in the lo tone of the sand, straight on the ground, each with a lit line beside it. */
@@ -731,7 +733,7 @@ export const KINDS = [
   { id: "fruitTree", label: "Fruit tree", fn: fruitTree, size: 1, opts: { fruit: "red" }, budget: 6700 },
   { id: "pine", label: "Pine", fn: pine, size: 1.2, budget: 6000 },
   { id: "pineSnow", label: "Pine, snow", fn: pine, size: 1.2, opts: { snow: true }, budget: 6000 },
-  { id: "palm", label: "Palm", fn: palm, size: 1.2, budget: 6000 },
+  { id: "palm", label: "Palm", fn: palm, size: 1.2, budget: 6400 },
   { id: "willow", label: "Willow", fn: willow, size: 1, budget: 6700 },
   { id: "bush", label: "Bush", fn: bush, size: 1.2, budget: 2700 },
   { id: "hedge", label: "Hedge segment", fn: hedge, size: 1, budget: 3800 },
