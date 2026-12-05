@@ -2,7 +2,7 @@
 layout: layouts/base.njk
 pagination:
   data: quotes
-  size: 200
+  size: 150
   alias: shelf
   addAllPagesToCollections: true
 permalink: "{% if pagination.pageNumber == 0 %}/quotes/{% else %}/quotes/page/{{ pagination.pageNumber + 1 }}/{% endif %}"
@@ -31,16 +31,18 @@ ogImageAlt: "Quotes on GuerillaType: lines from books, poems, plays and speeches
    a collection (?collect=<id>); the collections themselves are on their
    own page under You (src/you-collections.njk).
 
-   The HTML holds this page's two hundred quotes, so without JavaScript
-   the list is two hundred to a page with a pager (every quote in one
-   page's HTML was 3.7 MB). With it, quotes-boot.js draws every other
+   The HTML holds this page's hundred and fifty quotes, so without
+   JavaScript the list is a hundred and fifty to a page with a pager
+   (every quote in one page's HTML was 3.7 MB; two hundred a page took
+   the first page past 300 KB in the build with accounts, December 5,
+   2026). With it, quotes-boot.js draws every other
    quote from /data/quotes-list.json (src/quotes-list-data.njk), in the
    same order and with the same words, as /library/ does, and the
    controls run over all of them, 200 at a time. A page past the first
-   shows its own two hundred and the pager until something is chosen. #}
+   shows its own hundred and fifty and the pager until something is chosen. #}
 {% import "partials/list-controls.njk" as lc %}
 {%- set authorOpts = [] %}{% for a in quoteFacets.authors %}{% set authorOpts = (authorOpts.push([a | slugify, a]), authorOpts) %}{% endfor %}
-{% set FROM = pagination.pageNumber * 200 %}
+{% set FROM = pagination.pageNumber * pagination.size %}
 {% set countText = (quotes.length | num) + " quotes" %}
 {% if pagination.pages.length > 1 %}{% set countText = countText + ", " + ((FROM + 1) | num) + " to " + ((FROM + shelf.length) | num) + " on this page" %}{% endif %}
 {% set cfg = { key: "quotes", one: "quote", many: "quotes", search: "Search quotes", placeholder: "Search words, authors, works and years", searchId: "quote-search", countId: "quotes-count", total: quotes.length, countText: countText,

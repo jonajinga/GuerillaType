@@ -456,8 +456,9 @@ function minifyCss(filename, css) {
   try {
     return lightningcss.transform({ filename, code: Buffer.from(css), minify: true, sourceMap: false }).code.toString("utf8");
   } catch (err) {
-    console.warn(`[lightningcss] ${filename} minify failed:`, err?.message || err);
-    return css;
+    /* A stylesheet that will not minify fails the build (December 5, 2026):
+       two shipped unminified for weeks behind a warning. */
+    throw new Error(`[lightningcss] ${filename} minify failed: ${err?.message || err}`);
   }
 }
 const readPartial = (partial) => {
@@ -880,7 +881,7 @@ export default function (eleventyConfig) {
         const css = bundleOrder(name).map(readPartial).join("\n");
         fs.writeFileSync(path.join(dir, `page-${name}.css`), minifyCss(`page-${name}.css`, css));
       }
-    } catch (e) { console.warn("[11ty:page-css] failed:", e && e.message); }
+    } catch (e) { if (/minify failed/.test(String(e && e.message))) throw e; console.warn("[11ty:page-css] failed:", e && e.message); }
     /* Every theme but Light and Dark, one small file each, loaded only
        while it is in use (see the comment above DEFAULT_THEMES in
        src/_data/themes.js). Written as generated: each is one rule set
@@ -986,8 +987,7 @@ export default function (eleventyConfig) {
           });
           return result.code.toString("utf8");
         } catch (err) {
-          console.warn("[lightningcss] minify failed:", err?.message || err);
-          return concatenated;
+          throw new Error(`[lightningcss] global.css minify failed: ${err?.message || err}`);
         }
       };
     },
@@ -1079,15 +1079,14 @@ export default function (eleventyConfig) {
        for the reason the cards and the versioner are: Cloudflare Pages
        runs Eleventy directly, and the first release with the step in
        `npm run build` shipped every script unminified (1 November 2026).
-       Build mode only, never under --serve. A failure is loud but does
-       not stop the deploy: an unminified script still works. */
+       Build mode only, never under --serve. A failure stops the build
+       (December 5, 2026): one file shipped unminified for weeks behind
+       a warning nobody read. */
     if (ev.runMode === "build" || ev.runMode == null) {
-      try {
+      {
         const { spawnSync } = await import("node:child_process");
         const r = spawnSync(process.execPath, ["scripts/minify-js.mjs"], { stdio: "inherit", env: process.env });
-        if (r.status !== 0) console.warn(`[11ty:minify-js] exited ${r.status}; some scripts ship unminified`);
-      } catch (e) {
-        console.warn("[11ty:minify-js] failed:", e && e.message);
+        if (r.status !== 0) throw new Error(`[11ty:minify-js] exited ${r.status}; some scripts would ship unminified`);
       }
     }
   });
