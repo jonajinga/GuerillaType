@@ -4,13 +4,13 @@
    (plans/quiet.md, section 7, answer 4), its author, work and year, a
    space kept for its marks, and Read, which opens it in the reader (no
    quote has a page of its own; notes/quotes.md). The page's HTML holds
-   its own two hundred, which is the list without JavaScript (two
-   hundred to a page, with a pager). This draws every other quote from
+   its own hundred and fifty, which is the list without JavaScript (a
+   hundred and fifty to a page, with a pager). This draws every other quote from
    /data/quotes-list.json (src/quotes-list-data.njk), in the same order
    and with the same words, hidden until the controls show them, as the
-   library does (library-boot.js): /quotes/ then shows every quote 200 at
-   a time, with Show more, and a page past the first shows its own two
-   hundred and the pager until a search, a filter or a sort is chosen.
+   library does (library-boot.js): /quotes/ then shows every quote 150 at
+   a time, with Show more, and a page past the first shows its own
+   hundred and fifty and the pager until a search, a filter or a sort is chosen.
    This adds a check to the quotes this profile has typed, an open book
    to the ones it has read in the reader (engine/reading.js) and a heart
    to its favorites, runs the search and the filters, picks one at
@@ -80,7 +80,7 @@ const searchEl = lcRoot.querySelector("[data-lc-q]");
 const got = window.__quotesList || fetch("/data/quotes-list.json").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
 got.then(mount).catch((e) => {
   console.warn("[quotes] list", e);
-  /* The page's own two hundred and its pager stay; the controls, which
+  /* The page's own hundred and fifty and its pager stay; the controls, which
      need every quote, go. */
   results.removeAttribute("data-lc-wait");
   const bar = lcRoot.querySelector(".lc-bar");
@@ -160,7 +160,7 @@ function mountQuotes() { return mountListControls({
   results,
   /* The reader's Previous and Next follow this list (reader/siblings.js). */
   keepOrder: true,
-  /* A page past the first shows its own two hundred until something is
+  /* A page past the first shows its own hundred and fifty until something is
      chosen, with its pager; /quotes/ shows them all. */
   idle: FROM > 0 ? (r) => own.has(r.id) : null,
   idleCount: pageCount,

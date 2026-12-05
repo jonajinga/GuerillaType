@@ -185,7 +185,7 @@ for (const [path, sel] of [["/quotes/", "#quotes-list"], ["/poetry/", "#corpus-l
      draw the rest from /data/library-list.json, below them. */
   if (path === "/library/") chk(inHtml === 100 && got.rows > inHtml, `D1 ${path}: the first hundred rows are in the page's HTML`, `${inHtml} of ${got.rows}`);
   else if (path === "/quotes/") {
-    /* The quotes' HTML holds 200 to a page, /quotes/ and then
+    /* The quotes' HTML holds 150 to a page, /quotes/ and then
        /quotes/page/2/ and on, for a reader without JavaScript; the list
        controls draw the rest from /data/quotes-list.json. Every quote is
        in the HTML of one of those pages, once. */
@@ -202,7 +202,7 @@ for (const [path, sel] of [["/quotes/", "#quotes-list"], ["/poetry/", "#corpus-l
         if (id) { ids.add(id); seen++; }
       }
     }
-    chk(inHtml === 200 && got.rows > inHtml, `D1 ${path}: the first 200 rows are in the page's HTML`, `${inHtml} of ${got.rows}`);
+    chk(inHtml === (path === "/quotes/" ? 150 : 200) && got.rows > inHtml, `D1 ${path}: the first ${path === "/quotes/" ? 150 : 200} rows are in the page's HTML`, `${inHtml} of ${got.rows}`);
     chk(ids.size === got.rows && seen === got.rows, `D1 ${path}: every row is in the HTML of one of its ${pages.length} pages`, `${ids.size} of ${got.rows} (${seen} rows)`);
   }
   else chk(inHtml === got.rows, `D1 ${path}: every row is in the page's HTML`, `${inHtml} of ${got.rows}`);

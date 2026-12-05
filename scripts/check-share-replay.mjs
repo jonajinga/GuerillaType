@@ -227,7 +227,7 @@ await waitOr((t) => page.waitForFunction(() => {
 const live = await page.evaluate(() => ({
   correct: document.querySelectorAll("#tt-text .tt-char--correct").length,
   incorrect: document.querySelectorAll("#tt-text .tt-char--incorrect").length,
-  wpm: parseInt(document.querySelector(".results__title-num").textContent, 10),
+  wpm: parseFloat(document.querySelector(".results__title-num").textContent),   /* exact speeds (release 257): 157.60 */
   acc: parseInt(Array.from(document.querySelectorAll(".results__metric"))
     .find((m) => /accuracy/.test(m.textContent)).querySelector(".results__value").textContent, 10),
 }));
@@ -593,7 +593,7 @@ console.log("\nD. a link with no replay in it");
   chk(d.surfaces === 0, "D. and no replay surface was built at all", `${d.surfaces} found`);
   chk(d.ready === false && d.played === false, "D. __ttReplay answers no rather than throwing", String(d.played));
   chk(d.textShown, "D. a link with no replay keeps the words at rest");
-  chk(d.wpm === QUERY.get("wpm") && d.text.length > 5,
+  chk(/^\d+\.\d{2}$/.test(d.wpm) && Number(d.wpm) === Number(QUERY.get("wpm")) && d.text.length > 5,
     "D. the page is otherwise exactly what D2 left: numbers and text", `${d.wpm} wpm, text "${d.text}"`);
   chk(dErrors.length === 0, "D. and it threw nothing", dErrors.join(" | "));
   await ctxD.close();
@@ -1134,6 +1134,7 @@ console.log("\nK. Type this test: the same test, their run as a ghost, a run of 
       storedKeys: stored ? (stored.keylog || []).length : -1,
       youWpm: vs ? Number(vs.querySelector('[data-ghost-side="you"] [data-ghost-wpm]').textContent) : null,
       themWpm: vs ? Number(vs.querySelector('[data-ghost-side="them"] [data-ghost-wpm]').textContent) : null,
+      themText: vs ? vs.querySelector('[data-ghost-side="them"] [data-ghost-wpm]').textContent.trim() : "",
       where: !!document.querySelector("[data-ghost-where] .ghost-where__words"),
       savedLine: (document.querySelector("[data-ghost-saved]") || {}).textContent || "",
       shareUrl: shareBtn ? shareBtn.getAttribute("data-share-url") : null,
@@ -1152,8 +1153,8 @@ console.log("\nK. Type this test: the same test, their run as a ghost, a run of 
      the one-decimal ones it lists: 101.46 is stored as 101.5 for the
      list, which rounds to 102 where the card said 101. */
   const exactWpm = rec.link && rec.link.exact ? rec.link.exact.wpm : null;
-  chk(rec.id === (done.st.saved && done.st.saved.id) && Math.round(exactWpm) === viewer.wpm
-    && Math.abs(rec.wpm - viewer.wpm) < 1 && Math.round(rec.acc) === 100,
+  chk(rec.id === (done.st.saved && done.st.saved.id) && exactWpm === viewer.wpm
+    && Math.abs(rec.wpm - viewer.wpm) < 0.1 && Math.round(rec.acc) === 100,
     "K. with the viewer's numbers", JSON.stringify({ id: rec.id, wpm: rec.wpm, exact: exactWpm, acc: rec.acc }));
   chk(rec.mode === "words" && rec.len === `w:${TARGET.split(/\s+/).filter(Boolean).length}`,
     "K. filed as the same kind of test, at the same length", `${rec.mode} ${rec.len}`);
@@ -1162,7 +1163,9 @@ console.log("\nK. Type this test: the same test, their run as a ghost, a run of 
   chk(done.storedKeys === viewer.keylog && done.storedKeys !== LOG.entries.length,
     "K. the keystrokes kept with it are the viewer's, not the sharer's log",
     `${done.storedKeys} kept, viewer ${viewer.keylog}, sharer ${LOG.entries.length}`);
-  chk(done.youWpm === viewer.wpm && done.themWpm === endState.wpm,
+  /* Exact speeds (release 257): the side-by-side shows the replay's own
+     computed speed to two places; endState.wpm is that speed rounded. */
+  chk(done.youWpm === viewer.wpm && /^\d+\.\d{2}$/.test(done.themText) && Math.round(done.themWpm) === endState.wpm,
     "K. the two runs side by side: the viewer's speed and the sharer's, as the replay computes it",
     `you ${done.youWpm}, them ${done.themWpm} (replay ${endState.wpm})`);
   chk(done.where && done.st.compare && done.st.compare.youFaster + done.st.compare.themFaster <= TARGET.split(" ").length,
