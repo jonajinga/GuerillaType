@@ -302,9 +302,10 @@ export function figure(pose, o = {}) {
   // PILLOW0 units holds the head where the slab puts it, a lower one lets
   // it down and a higher one lifts it.
   const lift = headLift(pose);
-  const neck = ((n) => [n[0], n[1] - lift])(W(A.neck)), shN = W(pose.raised ? A.shoulderRaised : A.shoulderNear), shF = W(A.shoulderFar);
+  const neck = ((n) => [n[0] + (pose.headAt?.[0] ?? 0), n[1] - lift + (pose.headAt?.[1] ?? 0)])(W(A.neck)), shN = W(pose.raised ? A.shoulderRaised : A.shoulderNear), shF = W(A.shoulderFar);
   const hu = pose.hipUp ?? 0; // legs set higher on the slab, for a seat on the floor
-  const hpN = W([A.hipNear[0], A.hipNear[1] - hu]), hpF = W([A.hipFar[0], A.hipFar[1] - hu]), bd = W(A.board);
+  const hx = pose.hipX ?? 0; // and set forward (or back) along the slab
+  const hpN = W([A.hipNear[0] + hx, A.hipNear[1] - hu]), hpF = W([A.hipFar[0] + hx, A.hipFar[1] - hu]), bd = W(A.board);
   const torsoTf = `translate(${P(hip)}) rotate(${r1(-pitch)})${o.torso ? ` scale(${o.torso[0]},${o.torso[1]})` : ""}`;
   const headTf = `translate(${P(neck)}) rotate(${r1(pose.head ?? 0)}) translate(${-NECK[0]},${-NECK[1]})`;
   const bs = pose.board ?? (pose.up ? 0.8 : 1);
@@ -314,7 +315,7 @@ export function figure(pose, o = {}) {
   // far side first: far arm and far leg behind the torso
   let s = "";
   const legs = pose.legs ? LEG_LONG : LEG, flat = !!o.flat || !!o.tiny, tiny = !!o.tiny;
-  const [farLeg, farFoot] = limb("leg", hpF, pose.feet[1], 1, null, false, { split: true, wear: o.wear, legs, flat, tiny });
+  const [farLeg, farFoot] = limb("leg", hpF, pose.feet[1], 1, null, false, { endAngle: pose.footAngle, split: true, wear: o.wear, legs, flat, tiny });
   // the pillow lies behind everything, under the head and the far arm
   if (pose.pillow && o.pillow !== false) s += pillow(neck, pose.pillow, pose.pillowAt);
   s += farLeg;
@@ -326,7 +327,7 @@ export function figure(pose, o = {}) {
   // the pillow under a sleeper's head (pose.pillow, its lift in units);
   // o.pillow false leaves it to a room's own bed
   // the legs come from under the body, as the mark's do
-  const [nearLeg, nearFoot] = limb("leg", hpN, pose.feet[0], 1, null, true, { split: true, wear: o.wear, legs, flat, tiny });
+  const [nearLeg, nearFoot] = limb("leg", hpN, pose.feet[0], 1, null, true, { endAngle: pose.footAngle, split: true, wear: o.wear, legs, flat, tiny });
   // standing, the legs come from under the slab; sitting, the near thigh
   // rises in front of it to the knee
   if (!pose.seat) s += nearLeg;
@@ -379,7 +380,7 @@ export function layout(pose, o = {}) {
   const A = pose.up ? U : T;
   const [tsx, tsy] = o.torso ?? [1, 1];
   const W = (pt) => { const q = rot([pt[0] * tsx, pt[1] * tsy], -pitch); return [hip[0] + q[0], hip[1] + q[1]]; };
-  const neck = ((n) => [n[0], n[1] - headLift(pose)])(W(A.neck)), head = pose.head ?? 0;
+  const neck = ((n) => [n[0] + (pose.headAt?.[0] ?? 0), n[1] - headLift(pose) + (pose.headAt?.[1] ?? 0)])(W(A.neck)), head = pose.head ?? 0;
   const H = (pt) => { const q = rot([pt[0] - NECK[0], pt[1] - NECK[1]], head); return [neck[0] + q[0], neck[1] + q[1]]; };
   const k0 = o.armScale ?? 1, sh = W(pose.raised ? A.shoulderRaised : A.shoulderNear), h = pose.hands[0];
   const k = ik(sh, h.at, ARM.up * k0, ARM.fore * k0, h.bend ?? -1);
@@ -398,7 +399,7 @@ export function sockets(pose) {
   const pitch = pose.pitch ?? 0, hip = pose.hip;
   const A = pose.up ? U : T;
   const W = (pt) => { const q = rot(pt, -pitch); return [r1(hip[0] + q[0]), r1(hip[1] + q[1])]; };
-  const neck = ((n) => [n[0], n[1] - headLift(pose)])(W(A.neck)), head = pose.head ?? 0;
+  const neck = ((n) => [n[0] + (pose.headAt?.[0] ?? 0), n[1] - headLift(pose) + (pose.headAt?.[1] ?? 0)])(W(A.neck)), head = pose.head ?? 0;
   const H = (pt) => { const q = rot([pt[0] - NECK[0], pt[1] - NECK[1]], head); return [r1(neck[0] + q[0]), r1(neck[1] + q[1])]; };
   return {
     head: { at: H([330, 70]), angle: head },
@@ -426,9 +427,9 @@ export const POSES = {
   cheer: { up: true, legs: true, raised: true, hip: [200, 332], head: 6, feet: [[260, 436], [188, 436]], hands: [{ at: [188, -154], kind: "open", bend: 1, endAngle: 168 }, { at: [96, -106], kind: "open", bend: 1, endAngle: 215 }] },
   // lying asleep, head to the left on a pillow (pose.pillow, its lift),
   // knees drawn up a little, the near arm tucked under the head
-  lie: { view: [-20, 150, 580, 320], up: true, stow: true, held: false, cape: false, legs: true, pitch: 90, pillow: 130, hip: [420, 340], head: -100, eyes: "shut", feet: [[462, 388], [450, 410]], hands: [{ at: [148, 404], kind: "open", bend: 1, endAngle: 100 }, { at: [380, 262], kind: "open", bend: -1 }] },
+  lie: { view: [-60, 150, 670, 320], bottom: 450, up: true, seat: "lie", stow: true, held: false, cape: false, legs: true, pitch: 90, pillow: 100, headAt: [-80, 0], pillowAt: [-22, 0], hipX: -60, hip: [420, 340], head: -14, eyes: "shut", feet: [[486, 436], [496, 436]], hands: [{ at: [398, 238], kind: "open", bend: -1 }, { at: [96, 404], kind: "open", bend: 1, endAngle: 75 }] },
   // sitting on the floor, legs forward, hands on the knees
-  sitFloor: { up: true, seat: "floor", held: false, stow: true, legs: true, hipUp: 36, hip: [130, 448], head: 4, feet: [[274, 436], [252, 436]], hands: [{ at: [232, 346], kind: "open", bend: 1, endAngle: -25 }, { at: [212, 354], kind: "open", bend: -1, endAngle: -25 }] },
+  sitFloor: { up: true, seat: "floor", held: false, stow: true, legs: true, hipUp: 30, hipX: 60, footAngle: -72, hip: [130, 448], head: 4, feet: [[340, 412], [318, 412]], hands: [{ at: [232, 338], kind: "open", bend: 1, endAngle: -86 }, { at: [222, 348], kind: "open", bend: -1, endAngle: -86 }] },
   // crouched, the near hand reaching forward and down to a dog's head
   pet: { up: true, seat: "crouch", legs: true, held: false, stow: true, pitch: -10, hip: [180, 410], head: 12, feet: [[286, 436], [252, 436]], hands: [{ at: [394, 366], kind: "open", bend: -1, endAngle: -45 }, { at: [296, 366], kind: "open", bend: -1, endAngle: -20 }] },
   // winding up: the near fist, with the ball, swung back; the far arm forward
@@ -452,6 +453,10 @@ export const VIEW = [-30, -190, 550, 670];
 
 /* The view that shows one pose whole: the tall view, except for a pose
    that lies down, which is long and low and brings its own (pose.view). */
+/* Where the lowest point of a pose lies, as y in the world: the ground
+   line (450) for all, and for a pose lying down the bottom of the slab
+   and the pillow, which a scene sets on a mattress line. */
+export const bottomOf = (name) => (POSES[name] ?? name).bottom ?? 450;
 export const viewOf = (name) => (POSES[name] ?? name).view ?? VIEW;
 
 /* A tight view for a small picture (16 and 32 px), by the pose's family:

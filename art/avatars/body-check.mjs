@@ -55,7 +55,7 @@ for (const c of CHOSEN) for (const [page, bg] of Object.entries(PAGES)) {
    ankle at y 436 puts the sole on y 450. A pose on all fours and the one
    lying down (whose legs rest on the slab's own height) are left out. */
 for (const [name, p] of Object.entries(POSES)) {
-  if (!p.up || p.pitch === 90) continue;
+  if (!p.up || p.pitch === 90 || p.footAngle !== undefined) continue; // (feet turned toes up have no flat sole)
   for (const [i, f] of p.feet.entries()) if (f[1] !== 436) fail(`${name}: foot ${i} at y ${f[1]}, not on the ground (436)`);
 }
 // every hand a pose names is a hand the rig draws
