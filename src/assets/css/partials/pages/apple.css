@@ -52,7 +52,7 @@
    screen a swipe moves it, on a computer the arrows do, and the
    keyboard brings each cover into view as it reaches it. ---- */
 .shelf[hidden]{display:none}
-.shelf{margin:0 0 var(--space-7);container-type:inline-size;--shelf-n:3;--shelf-gap:var(--space-5);
+.shelf{margin:0 0 var(--space-7);container-type:inline-size;--shelf-n:3;--shelf-gap:var(--space-4);
   --shelf-card:calc((100cqw - (var(--shelf-n) - 1) * var(--shelf-gap)) / var(--shelf-n))}
 .shelf__head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:var(--tap-target);margin:0 0 var(--space-2)}
 .shelf__title{margin:0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.2;letter-spacing:-.012em}
@@ -90,14 +90,15 @@
 /* A row shows whole covers only (owner, December 5, 2026: "text should
    never get cut off"): the row's width is shared out so a whole number
    of covers fits, the number growing with the room, a cover never
-   narrower than 8.75 rem on a computer and 6.5 rem on a phone. The row
+   narrower than 8.25 rem on a computer and 6.5 rem on a phone. The row
    snaps to a cover and the arrows move it by the covers in view. On a
    phone the row runs to the screen's edges. */
-@container (min-width:38rem){.shelf{--shelf-n:4}}
-@container (min-width:48.5rem){.shelf{--shelf-n:5}}
-@container (min-width:59rem){.shelf{--shelf-n:6}}
+@container (min-width:36rem){.shelf{--shelf-n:4}}
+@container (min-width:45.25rem){.shelf{--shelf-n:5}}
+@container (min-width:54.5rem){.shelf{--shelf-n:6}}
+@container (min-width:63.75rem){.shelf{--shelf-n:7}}
 @media (max-width:767.98px){
-  .shelf{--shelf-n:2;--shelf-gap:var(--space-4)}
+  .shelf{--shelf-n:2}
   @container (min-width:21.5rem){.shelf{--shelf-n:3}}
   @container (min-width:29rem){.shelf{--shelf-n:4}}
   @container (min-width:36.5rem){.shelf{--shelf-n:5}}
