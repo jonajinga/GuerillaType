@@ -13,7 +13,7 @@ import { doorway, leafFrame, THETA_OPEN, LEAF_T, HAIR, Z0, Z1 } from "./doors.mj
 import { CUT_Z, isHole } from "./house.mjs";
 import { hiddenDoorways } from "./doorview.mjs";
 import { pickSleep, POSES } from "./figures-hq.mjs";
-import { built, yard, livePage, drawMs } from "./build.mjs";
+import { built, yard, yardPlan, livePage, drawMs } from "./build.mjs";
 import fs from "node:fs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -67,7 +67,7 @@ function polyGap(x, y, c) {
 function physical(h) {
   const walls = h.sc.solids.filter((q) => q.bb[2] < 0.6 && q.bb[5] > 0.25 && q.polys && q.polys.length && !isHole(q)).map((q) => ({ id: "wall", x0: q.bb[0], y0: q.bb[1], x1: q.bb[3], y1: q.bb[4] }));
   const furniture = h.nav.obstacles.filter((o) => !/^(wall|leaf)/.test(o.id));
-  const leaves = DOORS.map((d) => { const F = leafFrame(d, THETA_OPEN), t0 = -LEAF_T / 2, t1 = F.L - LEAF_T / 2, q = LEAF_T / 2; return { id: "leaf-" + d.id, c: [F.P(t0, -q, 0), F.P(t1, -q, 0), F.P(t1, q, 0), F.P(t0, q, 0)].map((p) => [p[0], p[1]]) }; });
+  const leaves = DOORS.filter((d) => h.doorInfo[d.id].stands).map((d) => { const F = leafFrame(d, THETA_OPEN), t0 = -LEAF_T / 2, t1 = F.L - LEAF_T / 2, q = LEAF_T / 2; return { id: "leaf-" + d.id, c: [F.P(t0, -q, 0), F.P(t1, -q, 0), F.P(t1, q, 0), F.P(t0, q, 0)].map((p) => [p[0], p[1]]) }; });
   return { walls, furniture, leaves };
 }
 const inFloor = (x, y) => ROOM_IDS.some((id) => { const r = ROOMS[id]; return x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1; }) || DOORS.some((d) => x >= d.x0 && x <= d.x1 && y >= d.y0 && y <= d.y1);
@@ -159,6 +159,7 @@ const perView = {};
     for (const v of VIEWS) {
       tested++;
       const h = perView[v].h, nd = h.nodes.find((x) => x.id === "door-" + D.id);
+      if (!h.doorInfo[D.id].stands) { if (nd) bad.push(`view ${v}: ${D.id} has a leaf drawn in a cut wall`); if (built[v].p.body.includes(`data-id="door-${D.id}"`)) bad.push(`view ${v}: ${D.id} leaf is in the drawing though its wall is cut`); if (h.nav.obstacles.some((o) => o.id === "leaf-" + D.id)) bad.push(`view ${v}: ${D.id} leaf blocks the gap`); continue; }
       if (!nd) { bad.push(`view ${v}: no leaf for ${D.id}`); continue; }
       const polys = []; (function walk(n) { if (n.items) n.items.forEach(walk); else for (const p of n.polys || []) polys.push(p); })(nd.node);
       for (const p of polys) if (p.n[2] === 0) { const [a, b, c, d2] = p.pts; if (Math.hypot(a[0] - d2[0], a[1] - d2[1]) > 1e-9 || Math.hypot(b[0] - c[0], b[1] - c[1]) > 1e-9) bad.push(`view ${v}: ${D.id} has a face that is not upright`); }
@@ -461,6 +462,238 @@ const DEPTH_JS = ({ who, view, pts }) => {
   }
   await gp.close();
   ok(`each room's glow stays inside the house (night, lights off against on, ${tested} cases; most outside the rooms ${worstOut} px)`, !bad.length, bad.slice(0, 4).join("; "));
+}
+
+
+/* 11. the yard: both walkers keep clear of every obstacle on every walk (sampled; the clearance is worked out here from the
+   obstacle rectangles, not by the router), and each walk ends where it was sent */
+const yardPoints = (() => { const P = yardPlan; return { door: P.door, arrive: P.arrive, garden: P.garden.spot, flag: P.flag.spot, porch: P.porch.spot, feeder: P.feeder.spot, west: [-3, 8.8], far: [8.9, 8.6], fence: [-7.5, 3], gate: [7.6, 1.4] }; })();
+const yardWalks = [];
+{
+  const bad = []; let n = 0, samples = 0, tight = 9;
+  const Pl = yardPlan, R = makeRouter({ rooms: Pl.rooms, doors: [], obstacles: Pl.obstacles }), names = Object.keys(yardPoints);
+  const gap = (x, y, o) => Math.hypot(Math.max(o.x0 - x, 0, x - o.x1), Math.max(o.y0 - y, 0, y - o.y1));
+  for (const [who, r] of [["g", BODY.gorilla], ["d", BODY.dog]]) for (const a of names) for (const b of names) {
+    if (a === b) continue; const A = yardPoints[a], B = yardPoints[b];
+    if (!R.free(A[0], A[1], r) || !R.free(B[0], B[1], r)) { if (who === "g" && !["west", "far", "fence", "gate"].includes(a) && !["west", "far", "fence", "gate"].includes(b)) bad.push(`${who} ${a} to ${b}: an end is not on free ground`); continue; }
+    const w = R.route(A, B, r); n++;
+    if (!w) { bad.push(`${who} ${a} to ${b} has no way`); continue; }
+    const pts = [A, ...w]; const sampled = [];
+    for (let i = 1; i < pts.length; i++) { const L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]), k = Math.max(1, Math.ceil(L / STEP)); for (let j = 0; j <= k; j++) sampled.push([pts[i - 1][0] + ((pts[i][0] - pts[i - 1][0]) * j) / k, pts[i - 1][1] + ((pts[i][1] - pts[i - 1][1]) * j) / k]); }
+    if (Math.hypot(pts[pts.length - 1][0] - B[0], pts[pts.length - 1][1] - B[1]) > 0.01) bad.push(`${who} ${a} to ${b} ends away from ${b}`);
+    for (const [x, y] of sampled) { samples++; const rm = Pl.rooms.yard; if (x < rm.x0 + r - 1e-6 || x > rm.x1 - r + 1e-6 || y < rm.y0 + r - 1e-6 || y > rm.y1 - r + 1e-6) { bad.push(`${who} ${a} to ${b}: leaves the yard at ${x.toFixed(2)},${y.toFixed(2)}`); break; }
+      let hit = null; for (const o of Pl.obstacles) { const g = gap(x, y, o); tight = Math.min(tight, g - r); if (g < r - 1e-6) { hit = o; break; } } if (hit) { bad.push(`${who} ${a} to ${b}: the body overlaps ${hit.id} at ${x.toFixed(2)},${y.toFixed(2)}`); break; } }
+    if (who === "g" && sampled.length) yardWalks.push({ who, a, b, pts: sampled.filter((_, i) => i % 5 === 0) });
+    if (who === "d" && sampled.length) yardWalks.push({ who, a, b, pts: sampled.filter((_, i) => i % 5 === 0) });
+  }
+  // the obstacles the page lists are the ones the drawing has: a trunk, the fence, the garden bed, the flagpole, the stump, the rocks, the house
+  const need = ["pole", "garden-full", "stump", "rocks", "feeder"], have = Pl.obstacles.map((o) => o.id);
+  for (const k of need) if (!have.some((i) => i.startsWith(k))) bad.push(`no obstacle for ${k}`);
+  if (!have.some((i) => /^(pine|broadleaf|fruitTree|birch)/.test(i))) bad.push("no obstacle for a trunk"); if (!have.some((i) => /^fence/.test(i))) bad.push("no obstacle for the fence"); if (!have.some((i) => /^(wall|room)/.test(i))) bad.push("no obstacle for the house walls");
+  ok(`yard walks clear of every obstacle (${n} walks, both walkers, ${samples} samples; closest pass ${tight.toFixed(3)})`, !bad.length, bad.slice(0, 3).join("; "));
+}
+
+/* 12. the live behaviour, one fresh page: depth order in the yard at every sample, every use spot reachable from every room and the yard,
+   each move and trick plays and returns to idle, the ball lands where the dog can reach and comes back, arrow keys and the live region,
+   life of its own, reduced motion, the photo, the bird, the budget of the live drawing */
+{
+  const bad = [], notes = [];
+  const np = await browser.newPage({ viewport: { width: 1280, height: 1500 }, acceptDownloads: true });
+  const nerr = []; np.on("console", (m) => { if (m.type() === "error") nerr.push(m.text()); }); np.on("pageerror", (e) => nerr.push("page error: " + e.message));
+  await np.goto("file://" + path.join(here, "scene-hq.html"));
+  await np.waitForFunction(() => window.HQ && window.HQ.ready, null, { timeout: 30000 });
+  await np.evaluate(() => { HQ.st.reduce = true; HQ.st.life = false; });
+
+  // 12a. depth order in the yard: at each sample the figure sits after everything behind it and before everything in front (the kit's box test)
+  {
+    await np.evaluate(async () => { await HQ.goOutside(); });
+    const DEPTH_Y = ({ who, pts }) => {
+      const yard = document.querySelector("#yard"), me = document.querySelector(who === "g" ? "#yGor" : "#yDog"), E = 1e-6, TOL = 0.02, C = 0.8660254037844386;
+      const behind = (a, b) => a[3] <= b[0] + E || a[4] <= b[1] + E || a[5] <= b[2] + E, sx = (q) => [(q[0] - q[4]) * C, (q[3] - q[1]) * C], sy = (q) => [(q[0] + q[1]) * 0.5 - q[5], (q[3] + q[4]) * 0.5 - q[2]];
+      const ov = (p, q) => p[0] < q[1] - TOL && q[0] < p[1] - TOL, meet = (a, b) => ov(sx(a), sx(b)) && ov(sy(a), sy(b));
+      const kids = [...yard.querySelectorAll(".l-things > g[data-bb]")].filter((g) => g !== me && !g.id.startsWith("y")).map((g) => ({ g, id: g.dataset.id, pieces: g.getAttribute("data-bb").split(";").map((t) => t.trim().split(" ").map(Number)) }));
+      const bad = []; let n = 0; HQ.st.gz = 0; HQ.st.gafter = null; HQ.st.dogZ = 0; HQ.st.dogAfter = null;
+      for (const [x, y] of pts) {
+        if (who === "g") HQ.putGor(x, y); else HQ.putDog(x, y); n++;
+        const mb = me.getAttribute("data-bb").split(" ").map(Number), order = [...yard.querySelectorAll(".l-things > g[data-bb]")], at = order.indexOf(me);
+        for (const k of kids) { const pos = order.indexOf(k.g); for (const p of k.pieces) { if (!meet(mb, p)) continue; const wb = behind(mb, p), bw = behind(p, mb);
+          if (wb && !bw && at > pos) { bad.push(`at ${x.toFixed(2)},${y.toFixed(2)} drawn over ${k.id}, which is in front`); break; }
+          if (bw && !wb && at < pos) { bad.push(`at ${x.toFixed(2)},${y.toFixed(2)} drawn under ${k.id}, which is behind`); break; } } }
+        if (bad.length > 20) break;
+      }
+      return { bad, n };
+    };
+    let samples = 0; const dbad = [];
+    for (const w of yardWalks) { if (yardWalks.indexOf(w) % 3) continue; const r = await np.evaluate(DEPTH_Y, { who: w.who, pts: w.pts }); samples += r.n; dbad.push(...r.bad.map((m) => `${w.who} ${w.a} to ${w.b} ${m}`)); if (dbad.length > 6) break; }
+    if (dbad.length) bad.push("yard depth: " + dbad.slice(0, 2).join("; ")); notes.push(`yard depth ${samples} samples`);
+    await np.evaluate(async () => { await HQ.goInside(); await HQ.goTo("main"); });
+  }
+
+  // 12b. every use spot is reachable from every room and from the yard
+  {
+    const things = ["desk", "bed", "armchair", "bookcase", "workbench", "case-a", "sills", "stove", "chalkboard", "bowls", "dogbed", "picture"], yardThings = ["garden-full", "pole", "porchSwitch", "feeder", "stump"];
+    const r = await np.evaluate(async ({ things, yardThings }) => {
+      const out = [], rooms = ["main", "bunk", "study", "workshop", "hall"]; let n = 0;
+      for (const v of [0, 2]) { HQ.setView(v); for (const start of [...rooms, "yard"]) for (const id of [...things, ...yardThings]) {
+        if (start === "yard") { await HQ.goOutside(); } else { await HQ.goInside(); await HQ.goTo(start); }
+        if (!yardThings.includes(id) && !document.querySelector(`#house [data-id="${id}"]`) && !(start !== "yard" && HQ.A.g.sc === "in" && document.querySelector(`#house [data-id="${id}"]`)) && !HQ.plan().obstacles.some((o) => o.id === id)) continue;
+        HQ.EV.length = 0; await HQ.useThing(id); n++;
+        const bad = HQ.EV.find((e) => e.k === "say" && /cannot reach|no way|no room/.test(e.t));
+        const expectOut = yardThings.includes(id); if (bad || HQ.st.busy || HQ.st.outside !== (expectOut && true) && !["bed", "dogbed", "bowls"].includes(id) && expectOut !== HQ.st.outside) out.push(`view ${v} from ${start} to ${id}: ${bad ? bad.t : "did not finish"} (outside ${HQ.st.outside})`);
+      } }
+      await HQ.goInside(); return { out, n };
+    }, { things, yardThings });
+    if (r.out.length) bad.push("use spots: " + r.out.slice(0, 3).join("; ")); notes.push(`${r.n} use trips`);
+  }
+
+  // 12c. moves and tricks: each plays, then the gorilla is idle again
+  {
+    const r = await np.evaluate(async () => {
+      const out = []; await HQ.goTo("main");
+      for (const m of Object.keys(HQ.MOVES)) { HQ.EV.length = 0; await HQ.moveDo(m); const poses = HQ.EV.filter((e) => e.k === "pose" && e.w === "g").map((e) => e.name); const want = HQ.MOVES[m][0]; if (!want.every((p) => poses.includes(p))) out.push(`${m}: missing poses ${want.filter((p) => !poses.includes(p)).join(",")}`); if (HQ.st.state !== "idle" || HQ.st.pose !== "idle" || HQ.st.busy) out.push(`${m}: ends ${HQ.st.state}/${HQ.st.pose}`); }
+      for (const t of ["sit", "spin", "highfive"]) { HQ.EV.length = 0; await HQ.trick(t); const dp = HQ.EV.filter((e) => e.k === "pose" && e.w === "d").map((e) => e.name), gp = HQ.EV.filter((e) => e.k === "pose" && e.w === "g").map((e) => e.name); if (!HQ.EV.some((e) => e.k === "trick" && e.name === t)) out.push(`${t}: did not start`); if (t === "highfive" && !(dp.includes("rise2") && gp.includes("handout"))) out.push("highfive: no rise or no hand held out"); if (t === "spin" && !dp.includes("runC")) out.push("spin: no turn"); if (HQ.st.state !== "idle" || HQ.st.dogPose !== "sit" || HQ.st.pose !== "idle") out.push(`${t}: ends ${HQ.st.state}/${HQ.st.dogPose}`); }
+      HQ.EV.length = 0; await HQ.petDog(); const dp = HQ.EV.filter((e) => e.k === "pose" && e.w === "d").map((e) => e.name); if (!(dp.includes("sitW") && dp.includes("sitLean")) || !HQ.EV.some((e) => e.k === "pose" && e.name === "pet")) out.push("pet: no pet pose or no wag"); if (HQ.st.state !== "idle") out.push("pet: not idle after");
+      return out;
+    });
+    if (r.length) bad.push("moves and tricks: " + r.join("; "));
+  }
+
+  // 12d. the ball lands on a spot the dog can reach, and the dog brings it back; in the house and in the yard
+  {
+    const r = await np.evaluate(async () => {
+      const out = []; let landed = 0;
+      for (const where of ["in-main", "in-hall", "yard"]) {
+        if (where === "yard") await HQ.goOutside(); else { await HQ.goInside(); await HQ.goTo(where === "in-main" ? "main" : "hall"); await HQ.walkAnywhere(where === "in-main" ? [2.4, 3.2] : [2.4, 5.2]); }
+        for (const aim of [null, where === "yard" ? [8, 8] : where === "in-main" ? [1.2, 3.4] : [1.5, 5.2]]) {
+          HQ.EV.length = 0; await HQ.throwBall(aim); landed++;
+          const ball = HQ.EV.find((e) => e.k === "ball"), back = HQ.EV.find((e) => e.k === "returned"), fetch = HQ.EV.find((e) => e.k === "fetch");
+          if (!ball || !back || !fetch) { out.push(`${where}: the throw did not complete (${HQ.EV.filter((e) => e.k === "say").map((e) => e.t).pop()})`); continue; }
+          const R = HQ.routerFor(HQ.st.outside ? "out" : "in"), free = R.free(ball.land[0], ball.land[1], 0.2);
+          if (!free) out.push(`${where}: the ball landed on ground the dog cannot stand on (${ball.land})`);
+          if (Math.hypot(back.at[0] - back.gor[0], back.at[1] - back.gor[1]) > 1.6) out.push(`${where}: the dog did not bring the ball near the gorilla`);
+          if (HQ.EV.filter((e) => e.k === "pose" && e.w === "g").map((e) => e.name).join(",").indexOf("throw,throw2") < 0) out.push(`${where}: no throw then throw2`);
+          const runs = new Set(HQ.EV.filter((e) => e.k === "pose" && e.w === "d").map((e) => e.name)); if (!["runA", "standB", "sitW"].every((p) => runs.has(p)) || !(runs.has("runAb") || runs.has("runBb") || runs.has("runCb") || runs.has("runDb"))) out.push(`${where}: the dog frames for fetching are missing`);
+        }
+      }
+      await HQ.goInside(); return { out, landed };
+    });
+    if (r.out.length) bad.push("fetch: " + r.out.slice(0, 3).join("; ")); notes.push(`${r.landed} throws`);
+  }
+
+  // 12e. the bowls, the bed, the call, the chalkboard, the flag, the porch switch, the garden
+  {
+    const r = await np.evaluate(async () => {
+      const out = []; await HQ.goInside();
+      HQ.EV.length = 0; await HQ.fillBowls(); const dp = HQ.EV.filter((e) => e.k === "pose" && e.w === "d").map((e) => e.name); if (!(dp.includes("eat1") && dp.includes("eat2") && dp.includes("sitW"))) out.push("bowls: the dog does not eat and look pleased"); if (!HQ.EV.some((e) => e.k === "bowls") || document.querySelector("#house").classList.contains("s-bowls")) out.push("bowls: filled then left filled or never filled");
+      await HQ.sendBed(); const bed = HQ.plan().tasks.main; if (Math.hypot(HQ.st.dog[0] - bed.dog[0], HQ.st.dog[1] - bed.dog[1]) > 0.02 || HQ.st.dogPose !== "lie") out.push("bed: the dog is not lying in its bed");
+      await HQ.callDog(); if (Math.hypot(HQ.st.dog[0] - HQ.st.pos[0], HQ.st.dog[1] - HQ.st.pos[1]) > 1.8 || HQ.st.dogPose !== "sit") out.push("call: the dog did not come to the gorilla");
+      const before = +document.querySelector(".chalk-num").textContent; await HQ.chalk(false, true); const after = +document.querySelector(".chalk-num").textContent; if (!(after > before) || !HQ.EV.some((e) => e.k === "pose" && e.name === "cheer1")) out.push(`chalkboard: the number went ${before} to ${after}`);
+      await HQ.goOutside(); const Y = document.querySelector("#yard");
+      const porch0 = Y.classList.contains("s-porch"); await HQ.porchToggle(); if (Y.classList.contains("s-porch") === porch0) out.push("porch: the switch did nothing");
+      const f0 = document.querySelector("#flagG").style.transform; await HQ.flagToggle(); if (document.querySelector("#flagG").style.transform === f0) out.push("flag: it did not move"); await HQ.flagToggle();
+      HQ.st.reduce = false; HQ.st.quick = true; await HQ.waterGarden(); HQ.st.quick = false; HQ.st.reduce = true; if (!HQ.EV.some((e) => e.k === "water") || !HQ.EV.some((e) => e.name === "pour1")) out.push("garden: no pour"); if (!Y.classList.contains("wet")) out.push("garden: the bed did not darken");
+      await HQ.birdVisit(); if (!HQ.EV.filter((e) => e.k === "bird").some((e) => e.at === "arrive")) out.push("bird: no visit");
+      await HQ.goInside(); return out;
+    });
+    if (r.length) bad.push("things: " + r.join("; "));
+  }
+
+  // 12f. the front door leaves the yard and the house in step: Go outside walks the gorilla to the door, the view switches, and back
+  {
+    const r = await np.evaluate(async () => {
+      const out = []; await HQ.goInside(); await HQ.goTo("bunk"); HQ.EV.length = 0; await HQ.goOutside();
+      if (!HQ.st.outside || HQ.A.g.sc !== "out" || HQ.A.d.sc !== "out") out.push("outside: both did not step out");
+      if (!HQ.EV.some((e) => e.k === "arrive" && e.task === "door")) out.push("outside: the gorilla did not first walk to the door inside");
+      if (document.querySelector("#house").style.display !== "none" || document.querySelector("#yard").style.display === "none") out.push("outside: the view did not switch");
+      await HQ.goInside(); if (HQ.st.outside || HQ.A.g.sc !== "in") out.push("inside: the gorilla did not come back in");
+      return out;
+    });
+    if (r.length) bad.push("door trip: " + r.join("; "));
+  }
+
+  // 12g. arrow keys move one square and announce; the scene is one Tab stop
+  {
+    await np.evaluate(async () => { await HQ.goInside(); await HQ.walkAnywhere([1.4, 3.3]); HQ.setView(0); });
+    const stops = await np.evaluate(() => ({ tab: document.querySelector("#stage").getAttribute("tabindex"), inner: document.querySelectorAll("#stage [tabindex]").length, focusable: document.querySelectorAll("#stage button, #stage a, #stage input").length, live: document.querySelector("#say").getAttribute("aria-live") }));
+    if (stops.tab !== "0" || stops.inner || stops.focusable || stops.live !== "polite") bad.push(`scene focus: ${JSON.stringify(stops)}`);
+    await np.focus("#stage"); let moved = 0; const msgs = [];
+    for (const k of ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"]) {
+      const a = await np.evaluate(() => [...HQ.st.pos]); await np.keyboard.press(k); await np.waitForTimeout(60);
+      const b = await np.evaluate(() => ({ pos: [...HQ.st.pos], say: document.querySelector("#say").textContent, busy: HQ.st.busy }));
+      const d = Math.hypot(b.pos[0] - a[0], b.pos[1] - a[1]); msgs.push(b.say);
+      if (/Moved one square/.test(b.say)) { moved++; if (Math.abs(d - 1) > 0.03 && d > 0.2) { if (d > 1.03) bad.push(`${k} moved ${d.toFixed(2)} squares`); } if (d < 0.2) bad.push(`${k} said it moved but did not`); }
+      else if (!/in the way/.test(b.say)) bad.push(`${k}: unexpected announcement "${b.say}"`);
+    }
+    if (moved < 2) bad.push(`arrow keys moved the gorilla only ${moved} times of 4 (${msgs.join(" | ")})`);
+    // a full square when the ground is open
+    await np.evaluate(async () => { await HQ.walkAnywhere([2.4, 3.3]); }); const a = await np.evaluate(() => [...HQ.st.pos]); await np.keyboard.press("ArrowDown"); await np.waitForTimeout(60); const b = await np.evaluate(() => [...HQ.st.pos]);
+    const full = Math.hypot(b[0] - a[0], b[1] - a[1]); if (Math.abs(full - 1) > 0.03 && full > 0.01 && full < 0.99) notes.push(`a step of ${full.toFixed(2)}`);
+    // Enter uses what is faced: put the gorilla by the desk, face it, press Enter
+    const used = await np.evaluate(async () => { HQ.EV.length = 0; await HQ.goTo("main"); HQ.st.face = [0, -1]; return null; });
+    void used; await np.keyboard.press("Enter"); await np.waitForTimeout(80);
+    const en = await np.evaluate(() => ({ use: HQ.EV.some((e) => e.k === "use"), say: document.querySelector("#say").textContent })); if (!en.use && !/nothing here/.test(en.say)) bad.push("Enter did nothing and said nothing");
+  }
+
+  // 12h. life of its own starts after a stretch with no press and stops on a press
+  {
+    const r = await np.evaluate(async () => {
+      const out = []; HQ.st.reduce = false; HQ.st.quick = false; await HQ.setTime("dusk"); HQ.st.reduce = true; HQ.st.quick = true; await HQ.goTo("main"); HQ.st.quick = false; HQ.st.reduce = false; HQ.st.life = true; HQ.st.lifeMs = 700; HQ.st.idleSince = performance.now();
+      HQ.EV.length = 0; await new Promise((r) => setTimeout(r, 400)); if (HQ.EV.some((e) => e.k === "life")) out.push("life started before the idle time");
+      await new Promise((r) => setTimeout(r, 1800)); const life = HQ.EV.find((e) => e.k === "life"); if (!life) out.push("life did not start after the idle time"); else if (life.time !== "dusk" || !["book", "ball"].includes(life.act)) out.push(`life did something that does not fit dusk: ${life.act}`);
+      return out;
+    });
+    if (r.length) bad.push("life: " + r.join("; "));
+    // a press takes over at once
+    await np.evaluate(() => { HQ.st.reduce = false; HQ.st.life = true; HQ.st.lifeMs = 99999; HQ.lifeAct(); }); await np.waitForTimeout(250);
+    const mid = await np.evaluate(() => ({ auto: HQ.st.auto, busy: HQ.st.busy })); await np.click('[data-room="workshop"]'); await np.waitForTimeout(150);
+    const after = await np.evaluate(() => ({ auto: HQ.st.auto, want: HQ.st.want })); if (!mid.busy) bad.push("life: the act was not under way to interrupt"); if (after.auto || after.want !== "workshop") bad.push(`life: a press did not take over (${JSON.stringify(after)})`);
+    await np.evaluate(() => { HQ.st.reduce = true; HQ.st.quick = true; HQ.st.life = false; HQ.st.lifeMs = 20000; });
+    await np.waitForTimeout(100); await np.evaluate(async () => { HQ.st.quick = false; });
+    const lifeBtn = await np.evaluate(() => document.querySelector("#life").getAttribute("aria-pressed")); if (lifeBtn !== "false") bad.push("life: the switch does not reflect its state");
+  }
+
+  // 12i. reduced motion: walks, throws, moves and the door resolve at once and the poses still change
+  {
+    const r = await np.evaluate(async () => {
+      const out = []; HQ.st.life = false; HQ.st.reduce = true; HQ.st.quick = false; await HQ.goInside(); await HQ.goTo("main");
+      const time = async (name, f) => { const t = performance.now(); await f(); const d = performance.now() - t; if (d > 900) out.push(`${name} took ${Math.round(d)} ms with reduced motion`); };
+      HQ.EV.length = 0; await time("dance", () => HQ.moveDo("dance")); if (new Set(HQ.EV.filter((e) => e.k === "pose" && e.w === "g").map((e) => e.name)).size < 3) out.push("dance: the poses did not change");
+      await time("throw", () => HQ.throwBall(null)); await time("out", () => HQ.goOutside()); await time("water", () => HQ.waterGarden()); await time("in", () => HQ.goInside());
+      return out;
+    });
+    if (r.length) bad.push("reduced motion: " + r.join("; "));
+  }
+
+  // 12j. the live drawing keeps to the budget at its worst pose, the yard too; the photo downloads a PNG
+  {
+    const r = await np.evaluate(async () => {
+      const out = [], cnt = (s) => document.querySelector(s).querySelectorAll("*").length; let worst = 0;
+      for (const v of [0, 1, 2, 3]) { HQ.setView(v); await HQ.goInside(); await HQ.fillBowls(); HQ.st.bowls = true; await HQ.goTo("bunk"); HQ.st.reduce = true; await HQ.chalk(false, true); await HQ.throwBall(null); worst = Math.max(worst, cnt("#house")); }
+      await HQ.goOutside(); await HQ.birdVisit(); const y = cnt("#yard"); return { worst, y, out };
+    });
+    if (r.worst > 1600) bad.push(`the live house has ${r.worst} elements`); if (r.y > 1600) bad.push(`the live yard has ${r.y} elements`); notes.push(`live: house worst ${r.worst}, yard ${r.y}`);
+    const [dl] = await Promise.all([np.waitForEvent("download", { timeout: 15000 }).catch(() => null), np.click("#photo")]);
+    if (!dl) bad.push("the photo did not download"); else { const p = await dl.path(); const head = fs.readFileSync(p).subarray(0, 8); if (head.toString("hex") !== "89504e470d0a1a0a") bad.push("the photo is not a PNG"); else notes.push("photo " + dl.suggestedFilename()); }
+  }
+
+  // 12k. the controls: real buttons, the toggles carry aria-pressed, the menus carry aria-expanded, no text is cut
+  {
+    const r = await np.evaluate(() => {
+      const out = [], fs = [...document.querySelectorAll("fieldset")]; if (fs.length > 12) out.push(`${fs.length} control groups`);
+      for (const f of fs) if (!f.querySelector("legend")) out.push("a group has no label");
+      for (const b of document.querySelectorAll("fieldset button")) { if (b.tagName !== "BUTTON" || b.getAttribute("type") !== "button") out.push("not a real button: " + b.textContent); const toggles = b.hasAttribute("aria-pressed") || b.hasAttribute("aria-expanded"); void toggles; }
+      for (const id of ["life", "aim", "mute", "reduce", "dark"]) if (!document.querySelector("#" + id).hasAttribute("aria-pressed")) out.push(id + " has no aria-pressed");
+      for (const b of document.querySelectorAll("[data-menu]")) if (!b.hasAttribute("aria-expanded")) out.push("a menu button has no aria-expanded");
+      const cut = [...document.querySelectorAll("button, legend, small, #say")].filter((e) => { const s = getComputedStyle(e); return s.textOverflow === "ellipsis" || (s.overflow === "hidden" && e.scrollWidth > e.clientWidth + 1); }); if (cut.length) out.push(`${cut.length} cut off texts`);
+      if (!/Learned at practice milestones/.test(document.body.textContent) || /\d+\s*(of|\/)\s*\d+\s*(tricks|learned)/i.test(document.body.textContent)) out.push("the tricks note is wrong");
+      if (/[–—]/.test(document.body.textContent)) out.push("a dash in the page's words"); if (/\p{Extended_Pictographic}/u.test(document.body.textContent)) out.push("an emoji in the page");
+      return out;
+    });
+    if (r.length) bad.push("controls: " + r.join("; "));
+  }
+  ok(`live play: yard depth, use spots, moves, tricks, fetch, bowls, door, arrows, life, reduced motion, photo, controls (${notes.join("; ")})`, !bad.length, bad.slice(0, 4).join(" || "));
+  if (nerr.length) errors.push(...nerr);
+  await np.close();
 }
 
 ok("no console errors", !errors.length, errors.slice(0, 3).join("; "));

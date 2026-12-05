@@ -10,7 +10,9 @@ import { tokens, cssDecl, usedNames, PAGES } from "../scene/lib.mjs";
 import { S, VIEWS } from "./hq-lib.mjs";
 import { sprites } from "./sprites.mjs";
 import { planView } from "./plan.mjs";
-import { buildOutside, paintOutside } from "./outside-hq.mjs";
+import { planYard } from "./yardplan.mjs";
+import { USE_MAP, YARD_USE_MAP, ROOM_SAY } from "./uses.mjs";
+import { buildOutside, paintOutside, YARD_CSS } from "./outside-hq.mjs";
 import { ROOMS, DOORS, ROOM_IDS, ROOM_INFO } from "./hq-lib.mjs";
 import { basePoses, dogSet, SLEEP } from "./figures-hq.mjs";
 import { BODY } from "./hq-lib.mjs";
@@ -53,45 +55,61 @@ for (const v of VIEWS) {
   built[v] = { h, p, sp };
 }
 export const drawMs = Date.now() - t0;
-const OUTS = 30, yard = paintOutside(buildOutside({ S: OUTS, season: "summer", pre: "o" }));
+export const OUTS = 30;
+const yard = paintOutside(buildOutside({ S: OUTS, season: "summer", pre: "o" }));
 export { yard };
-const PORCH = ".sx:not(.s-porch) .on-porch,.sx.s-porch .off-porch{display:none}";
+const PORCH = ".sx:not(.s-porch) .on-porch,.sx.s-porch .off-porch{display:none}" + YARD_CSS;
 if (process.argv[1] === fileURLToPath(import.meta.url) || process.env.HQ_STILLS) {
   for (const v of VIEWS) for (const m of ["light", "dark"]) for (const t of ["day", "dusk", "night"]) write(`inside-v${v}-${m}-${t}.svg`, svgDoc(built[v].p.body, built[v].p.vb, { mode: m, time: t, on: ON[t] }));
-  for (const m of ["light", "dark"]) for (const t of ["day", "dusk", "night"]) write(`outside-${m}-${t}.svg`, svgDoc(yard.body, yard.vb, { mode: m, time: t, on: t === "day" ? [] : ["porch", ...ON[t]], extra: PORCH }));
+  for (const m of ["light", "dark"]) for (const t of ["day", "dusk", "night"]) write(`outside-${m}-${t}.svg`, svgDoc(yard.body, yard.vb, { mode: m, time: t, on: t === "day" ? ["dr-0"] : ["porch", "dr-0", ...ON[t]], extra: PORCH }));
   for (const v of VIEWS) console.log(`view ${v}: ${built[v].p.elements} elements`);
   console.log("built in", drawMs, "ms");
 }
 
 /* ---- the live page ---- */
+const YP = planYard(yard, S);
+export const yardPlan = YP;
 export function livePage() {
   const stripExport = (s) => s.replace(/^export \{[^}]*\};?$/m, "");
   const routeSrc = stripExport(fs.readFileSync(path.join(here, "route.mjs"), "utf8"));
   const liveSrc = fs.readFileSync(path.join(here, "live.js"), "utf8");
   const views = {};
   for (const v of VIEWS) views[v] = { vb: built[v].p.vb, body: built[v].p.body, plan: planView(built[v].h, S), frames: roomFrames(v, built[v].p.vb) };
-  const cfg = { yardBody: yard.body, S, roomIds: ROOM_IDS, rooms: ROOMS, doors: DOORS, body: BODY, lie: SLEEP === "lie", poses: basePoses(S), dogs: dogSet(S), on: ON, views };
+  const { __router, ...yp } = YP;
+  const cfg = { yardBody: yard.body, S, OS: OUTS, roomIds: ROOM_IDS, rooms: ROOMS, doors: DOORS, body: BODY, lie: SLEEP === "lie", poses: basePoses(S), dogs: dogSet(S), on: ON, views,
+    yard: { vb: yard.vb, plan: yp, feeder: yard.feeder, pole: yard.pole, garden: yard.garden, flagTop: yard.flagTop }, useMap: USE_MAP, yardUseMap: YARD_USE_MAP, roomSay: ROOM_SAY, roomName: Object.fromEntries(ROOM_IDS.map((r) => [r, ROOM_INFO[r].name])) };
   const all = Object.values(views).map((x) => x.body).join("") + yard.body;
   const css = [];
-  for (const m of ["light", "dark"]) for (const t of ["day", "dusk", "night"]) { const k = tokens(m, t), names = usedNames(all + "var(--sx-mark-ink)").filter((n) => k[n] != null); css.push(`.sx.m-${m}.t-${t}{${cssDecl(k, names)}}`); }
-  const btn = (attrs, label) => `<button type="button" ${attrs} aria-pressed="false">${label}</button>`;
+  for (const m of ["light", "dark"]) for (const t of ["day", "dusk", "night"]) { const k = tokens(m, t), names = usedNames(all + "var(--sx-mark-ink)var(--vb-water)var(--vb-cream)var(--vb-deep)").filter((n) => k[n] != null); css.push(`.sx.m-${m}.t-${t}{${cssDecl(k, names)}}`); }
+  const btn = (attrs, label, pressed = true) => `<button type="button" ${attrs}${pressed ? ' aria-pressed="false"' : ""}>${label}</button>`;
   const rooms = ROOM_IDS.map((r) => btn(`data-room="${r}"`, ROOM_INFO[r].name)).join("") + btn('data-room="door"', "Front door");
   const sws = SWITCH_IDS.map((r) => btn(`data-sw="${r}"`, SWITCH_NAMES[r])).join("");
+  const menu = (id, label, items, note = "") => `<span class="menuwrap"><button type="button" id="${id}Btn" aria-expanded="false" aria-controls="${id}Menu" data-menu="${id}">${label}</button><span class="menu" id="${id}Menu" role="group" aria-label="${label}" hidden>${items}</span>${note ? `<small class="note">${note}</small>` : ""}</span>`;
+  const moves = menu("moves", "Moves", ["wave|Wave", "cheer|Cheer", "dance|Dance", "stretch|Stretch", "sitFloor|Sit on the floor"].map((m) => btn(`data-move="${m.split("|")[0]}"`, m.split("|")[1], false)).join(""));
+  const things = menu("things", "Things", `<span data-thing-set="in">${["desk|Desk", "bed|Bed", "armchair|Armchair", "bookcase|Bookcase", "window|Window", "workbench|Workbench", "case|Trophy case", "stove|Stove", "chalk|Chalkboard"].map((m) => btn(`data-thing="${m.split("|")[0]}"`, m.split("|")[1], false)).join("")}</span><span data-thing-set="out">${["garden|Garden bed", "flag|Flagpole", "porch|Porch lights", "feeder|Bird feeder"].map((m) => btn(`data-thing="${m.split("|")[0]}"`, m.split("|")[1], false)).join("")}</span>`);
+  const tricks = menu("tricks", "Tricks", ["sit|Sit", "spin|Spin", "highfive|High five"].map((m) => btn(`data-trick="${m.split("|")[0]}"`, m.split("|")[1], false)).join(""), "Learned at practice milestones");
   const text = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Field headquarters, a working scene</title><style>
 :root{--pg:#f3ecdf;--ink:#2a2118;--line:#8a7a62;--btn:#fffaf0;--on:#2a2118;--onink:#fffaf0}body.dark{--pg:#16130f;--ink:#efe6d6;--line:#6d604d;--btn:#241f18;--on:#efe6d6;--onink:#16130f}
 body{margin:0;background:var(--pg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}main{max-width:1180px;margin:0 auto;padding:16px}h1{font-size:1.4rem;margin:.2em 0}p{max-width:62ch}
-fieldset{border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:6px 10px;display:inline-block;vertical-align:top}legend{padding:0 6px;font-size:.85rem}
-button{font:inherit;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin:2px;cursor:pointer;min-height:36px}button[aria-pressed=true]{background:var(--on);color:var(--onink)}button:focus-visible{outline:3px solid #2b7fff;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:0 8px;align-items:flex-start}fieldset{border:1px solid var(--line);border-radius:8px;margin:6px 0;padding:4px 10px 6px;display:inline-block;vertical-align:top;min-width:0}legend{padding:0 6px;font-size:.85rem}
+button{font:inherit;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin:2px;cursor:pointer;min-height:36px}button[aria-pressed=true]{background:var(--on);color:var(--onink)}button[aria-expanded=true]{border-color:var(--ink)}button:focus-visible,#stage:focus-visible{outline:3px solid #2b7fff;outline-offset:2px}
+.menuwrap{display:inline-flex;flex-wrap:wrap;align-items:center}.menu{display:inline-flex;flex-wrap:wrap}.menu[hidden],[hidden]{display:none!important}.note{flex-basis:100%;margin:0 4px 2px;opacity:.8}
 #stage{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden}#stage svg{display:block;width:100%;height:auto}.ghost{position:absolute;left:0;top:0;pointer-events:none}
-${css.join("")}${STATE_CSS}${FOCUS_CSS}${PORCH}
-</style></head><body><main><h1>Field headquarters</h1><p>The whole house, all five rooms. Pick a room and the gorilla walks there on all fours, with the dog a little behind. The switches are worked by the gorilla, so press one and watch. Sound starts only after a press.</p>
-<div role="group" aria-label="Where"><fieldset><legend>Where</legend>${btn('data-where="house"', "Inside")}${btn('data-where="yard"', "Outside")}</fieldset></div>
-<div id="houseCtl"><fieldset><legend>View, <span id="vlabel">View 1 of 4</span></legend>${[0, 1, 2, 3].map((v) => btn(`data-view="${v}"`, ["Front right", "Front left", "Back left", "Back right"][v])).join("")}</fieldset>
-<fieldset><legend>Rooms</legend>${rooms}</fieldset><fieldset><legend>Lights</legend>${sws}</fieldset>
-<fieldset><legend>Focus</legend>${btn('data-focus="one"', "Show one room")}${btn('data-focus="all"', "Show the whole house")}</fieldset></div>
+#say{margin:6px 2px;min-height:1.5em;font-size:.95rem}
+${css.join("")}${STATE_CSS}${FOCUS_CSS}${PORCH}.sx.wet .wetbed{opacity:.5;transition:opacity .5s}.sx .wetbed{transition:opacity 2.5s}.sx .flag{pointer-events:none}
+</style></head><body><main><h1>Field headquarters</h1><p>The whole house, all five rooms, and the yard. Press a room, a thing or any spot and the gorilla walks there on all fours, with the dog a little behind. Press the dog to pet it. Sound starts only after a press.</p>
+<div class="row"><fieldset><legend>Where</legend>${btn('data-where="house"', "Go inside")}${btn('data-where="yard"', "Go outside")}</fieldset>
+<span id="houseCtl" class="row"><fieldset><legend>View, <span id="vlabel">View 1 of 4</span></legend>${[0, 1, 2, 3].map((v) => btn(`data-view="${v}"`, ["Front right", "Front left", "Back left", "Back right"][v])).join("")}</fieldset>
+<fieldset><legend>Focus</legend>${btn('data-focus="one"', "Show one room")}${btn('data-focus="all"', "Show the whole house")}</fieldset></span></div>
+<div class="row" id="placeRow"><span id="houseRow" class="row"><fieldset><legend>Rooms</legend>${rooms}</fieldset><fieldset><legend>Lights</legend>${sws}</fieldset></span>
+<fieldset id="yardCtl" hidden><legend>The yard</legend>${btn('data-yard="porch"', "Porch lights")}${btn('data-yard="flag"', "Flag raised")}${btn('data-yard="water"', "Water the garden", false)}</fieldset></div>
+<div class="row"><fieldset><legend>Gorilla</legend>${moves}${things}${btn('id="life"', "Life of its own")}</fieldset>
+<fieldset><legend>Dog</legend>${btn('data-dog="throw"', "Throw the ball", false)}${btn('id="aim"', "Aim the throw")}${btn('data-dog="call"', "Call the dog", false)}${btn('data-dog="bed"', "Send to bed", false)}${btn('data-dog="bowls"', "Fill the bowls", false)}${tricks}</fieldset></div>
+<div class="row"><fieldset><legend>Returning</legend>${btn('id="pb"', "Pretend a personal best", false)}${btn('id="photo"', "Take a photo", false)}</fieldset>
 <fieldset><legend>Time</legend>${btn('data-time="day"', "Day")}${btn('data-time="dusk"', "Dusk")}${btn('data-time="night"', "Night")}</fieldset>
-<fieldset><legend>Page</legend>${btn('id="mute"', "Mute")}${btn('id="reduce"', "Reduce motion")}${btn('id="dark"', "Dark page")}</fieldset>
-<div id="stage"><svg id="house" class="sx" role="img" aria-label="Field headquarters seen from above, with five rooms" viewBox="${views[0].vb.join(" ")}"></svg><svg id="yard" class="sx" role="img" aria-label="Field headquarters from outside, with its yard" viewBox="${yard.vb.join(" ")}" style="display:none"></svg></div>
+<fieldset><legend>Page</legend>${btn('id="mute"', "Mute")}${btn('id="reduce"', "Reduce motion")}${btn('id="dark"', "Dark page")}</fieldset></div>
+<div id="stage" tabindex="0" role="group" aria-roledescription="scene" aria-label="Field headquarters scene. Press a spot or a thing to send the gorilla there. Arrow keys move it one square. Enter uses what it faces." aria-describedby="say"><svg id="house" class="sx" role="img" aria-label="Field headquarters seen from above, with five rooms" viewBox="${views[0].vb.join(" ")}"></svg><svg id="yard" class="sx" role="img" aria-label="Field headquarters from outside, with its yard" viewBox="${yard.vb.join(" ")}" style="display:none"></svg></div>
+<p id="say" role="status" aria-live="polite"></p>
 <script type="application/octet-stream" id="cfg">${zlib.gzipSync(Buffer.from(JSON.stringify(cfg)), { level: 9 }).toString("base64")}</script>
 <script>${routeSrc}</script><script>${liveSrc}</script></main></body></html>`;
   return text;

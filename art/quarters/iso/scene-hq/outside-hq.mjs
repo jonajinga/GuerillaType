@@ -5,12 +5,15 @@ import { box, cyl } from "../kit.mjs";
 import { buildRoom } from "./room-hq.mjs";
 import * as N from "../nature.mjs";
 import { HERO } from "../hero.mjs";
-import { renderer, sorted, leaves, bbOf } from "../scene/lib.mjs";
+import { renderer, sorted, leaves, bbOf, RIM_DEFS } from "../scene/lib.mjs";
+import { drawThing as hqDraw, ROOMS, DOORS } from "./hq-lib.mjs";
+import { doorLeaf } from "./doors.mjs";
+import { MARK_STYLE } from "../scene/inside.mjs";
 
 const VIEW = 0, W = 5, D = 4;
 export const SEASONS = ["spring", "summer", "autumn", "winter", "rain"];
 const GROUND = { x0: -8.9, y0: -1.6, x1: 10.2, y1: 9.8 };
-const DOOR = { x: 5.25, y0: 0.7, y1: 1.7 }, CHIM = { x: 0.8, y: -0.71 };
+const DOOR = { x: 5.25, y0: 0.7, y1: 1.7 }, CHIM = { x: 0.8, y: -0.71 }, DOOR_IN = DOORS.find((d) => d.id === "in");
 const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 /* a picket fence run from (x0, y0) to (x1, y1) (one axis), as short segments so the painter's sort holds */
@@ -85,7 +88,7 @@ export function buildOutside({ S = 40, season = "summer", pre = "o" } = {}) {
   else flats.push(N_(N.dirtPath, 7.7, 1.2, 1.25, { axis: "x", len: 3.6, seed: 3 }).svg.replace(/var\(--vb-dirt(-hi|-lo)?\)/g, (m, t) => `var(--vb-snow${t === "-hi" ? "" : "-lo"})`));
   flats.push(N_(N.steppingStones, 6.2, 3.1, 0.9, { axis: "y", n: 3, len: 1.4, seed: 2 }).svg);
   // a doormat and a step
-  add(box(5.25, 0.76, 0, 0.42, 0.88, 0.14, "stone"), { shadow: "foot" });
+  { const stp = box(5.25, 0.76, 0, 0.42, 0.88, 0.14, "stone"); stp.id = "doorstep"; add(stp, { shadow: "foot" }); }
 
   /* the garden bed, south of the path, by the door */
   const stage = { spring: 1, summer: 3, autumn: 3, winter: 4, rain: 3 }[season];
@@ -96,23 +99,23 @@ export function buildOutside({ S = 40, season = "summer", pre = "o" } = {}) {
   for (let x = -8.4; x < 4.6; x += 2.05) add(raw(N_(N.hedge, x + 1, 9.2, 1, { axis: "x", len: 2, seed: Math.round(x * 3) })), { shadow: "round", pad: 0.1 });
 
   /* trees and plants by season */
-  const tree = (fn, x, y, size, o = {}, shadowR = 0.8) => add(raw(N_(fn, x, y, size, o)), { shadow: "tree", r: shadowR });
+  const tree = (fn, x, y, size, o = {}, shadowR = 0.8) => add(raw(N_(fn, x, y, size, o), true), { shadow: "tree", r: shadowR });
   if (season === "winter") {
-    for (const [x, y, sd, k] of [[7.9, 5.6, 4, 1.7], [-8.4, 4.4, 9, 2]]) { const [ax, ay] = R.pj(x, y, 0); add({ id: "bare" + sd, bb: [x - 0.3, y - 0.3, 0, x + 0.3, y + 0.3, 2.6], raw: bareTree(ax, ay, k * S / 32, sd) }, { shadow: "tree", r: 0.5 }); }
+    for (const [x, y, sd, k] of [[9.3, 9.1, 4, 1.7], [-8.4, 4.4, 9, 2]]) { const [ax, ay] = R.pj(x, y, 0); add({ id: "bare" + sd, bb: [x - 0.3, y - 0.3, 0, x + 0.3, y + 0.3, 2.6], raw: bareTree(ax, ay, k * S / 32, sd), sortbb: [x - 0.3, y - 0.3, 0, x + 0.3, y + 0.3, 2.6], solid: [x - 0.22, y - 0.22, 0, x + 0.22, y + 0.22, 2.6] }, { shadow: "tree", r: 0.5 }); }
   } else if (season === "autumn") {
-    tree(N.broadleaf, 7.9, 5.6, 2.0, { autumn: true, seed: 4 }, 1.2);
+    tree(N.broadleaf, 9.3, 9.1, 2.0, { autumn: true, seed: 4 }, 1.2);
     tree(N.broadleaf, -8.4, 4.4, 2.3, { autumn: true, seed: 9 }, 1.5);
   } else {
-    tree(N.fruitTree, 7.9, 5.6, 2.0, { seed: 4, fruit: season === "spring" ? "rose" : "red" }, 1.2);
+    tree(N.fruitTree, 9.3, 9.1, 2.0, { seed: 4, fruit: season === "spring" ? "rose" : "red" }, 1.2);
     tree(N.broadleaf, -8.4, 4.4, 2.3, { seed: 9 }, 1.5);
   }
   tree(N.pine, -8.0, -0.6, 2.4, { snow: winter, seed: 2 }, 0.6);
   tree(N.pine, -1.6, -1.0, 2.1, { snow: winter, seed: 5 }, 0.55);
   tree(N.pine, 8.9, -0.9, 1.9, { snow: winter, seed: 7 }, 0.5);
   if (!winter) {
-    if (season === "autumn") tree(N.broadleaf, 6.8, 7.4, 1.3, { seed: 3, autumn: true }, 0.8); else tree(N.birch, 6.8, 7.4, 1.7, { seed: 3 }, 0.7);
+    if (season === "autumn") tree(N.broadleaf, 5.9, 8.4, 1.3, { seed: 3, autumn: true }, 0.8); else tree(N.birch, 5.9, 8.4, 1.7, { seed: 3 }, 0.7);
     for (const [x, y, sd] of [[6.4, 6.4, 1], [-8.4, 2.2, 2], [5.85, -0.4, 3]]) add(raw(N_(N.bush, x, y, 1.6, { seed: sd, autumn: season === "autumn" })), { shadow: "round", pad: 0.05 });
-    for (const [x, y, sd, c] of [[-8.3, 6.2, 1, "rose"], [-8.3, 7.8, 2, "marigold"], [5.65, 2.45, 3, "rose"], [8.6, 3.2, 4, "blue"]]) add(raw(N_(N.flowers, x, y, 1.4, { seed: sd, color: season === "autumn" ? "pumpkin" : c })), { shadow: "small" });
+    for (const [x, y, sd, c] of [[-8.3, 6.2, 1, "rose"], [-8.3, 7.8, 2, "marigold"], [5.65, 2.45, 3, "rose"], [8.6, 3.2, 4, "blue"]]) add(Object.assign(raw(N_(N.flowers, x, y, 1.4, { seed: sd, color: season === "autumn" ? "pumpkin" : c })), { solid: null }), { shadow: "small" });
   } else {
     for (const [x, y, sd] of [[6.4, 6.4, 1], [-8.4, 2.2, 2]]) add(raw(N_(N.snowDrift, x, y, 1.1, { seed: sd })), { shadow: "none" });
     add(raw(N_(N.snowDrift, 5.85, -0.4, 1.2, { seed: 5, kind: "rock" })), { shadow: "round", pad: 0.05 });
@@ -128,13 +131,35 @@ export function buildOutside({ S = 40, season = "summer", pre = "o" } = {}) {
   add(pole, { shadow: "round", pad: 0.06 });
   const [fx, fy] = R.pj(FP.x, FP.y, 3.3);
 
-  return { R, nodes, flats, ground, house, wins, season, S, pre, flag: [fx, fy], chimTop: R.pj(CHIM.x, CHIM.y + 0.23, 4.67), porch: [R.pj(DOOR.x, DOOR.y0 - 0.24, 1.9), R.pj(DOOR.x, DOOR.y1 + 0.24, 1.9)] };
+  /* the bird feeder: a post with a small house on it, east of the garden; the bird perches on its tray */
+  const FD = { x: 8.95, y: 4.4, z: 1.3 };
+  { const it = [cyl(FD.x, FD.y, 0, 0.05, FD.z, "woodDark"), box(FD.x - 0.24, FD.y - 0.18, FD.z, 0.48, 0.36, 0.04, "woodDark"), box(FD.x - 0.15, FD.y - 0.1, FD.z + 0.04, 0.3, 0.2, 0.2, "wood"), box(FD.x - 0.2, FD.y - 0.14, FD.z + 0.24, 0.4, 0.28, 0.05, "red")];
+    const bb = [FD.x - 0.24, FD.y - 0.18, 0, FD.x + 0.24, FD.y + 0.18, FD.z + 0.29];
+    add({ id: "feeder", items: it, bb, solid: [FD.x - 0.1, FD.y - 0.1, 0, FD.x + 0.1, FD.y + 0.1, FD.z + 0.3] }, { shadow: "round", pad: 0.04 }); }
+  /* the switch for the porch lights: a plate on the wall north of the door, its lever up when they are lit */
+  const SW = { x: DOOR.x, y: 0.2, z: 1.3 };
+  { const cl = (b, c) => { b.polys.forEach((q) => (q.cls = c)); return b; };
+    const it = [box(SW.x, SW.y - 0.08, SW.z - 0.14, 0.035, 0.16, 0.28, "iron"), cl(box(SW.x + 0.035, SW.y - 0.025, SW.z, 0.05, 0.05, 0.11, "lit"), "on-porch"), cl(box(SW.x + 0.035, SW.y - 0.025, SW.z - 0.1, 0.05, 0.05, 0.11, "steel"), "off-porch")];
+    add({ id: "porchSwitch", items: it, bb: bbOf(it), plate: true, sortbb: null, solid: null }, { shadow: null }); }
+
+  /* where walkers may go: the plot inside the fence and hedge, round the house's walls and doorway, the fixed things */
+  const nav = { rooms: { yard: { id: "yard", x0: -8.7, y0: -1.4, x1: 9.6, y1: 9.5 } }, obstacles: [], door: [(DOOR_IN.x0 + DOOR_IN.x1) / 2, (DOOR_IN.y0 + DOOR_IN.y1) / 2] };
+  const ob = (id, b, pad = 0) => nav.obstacles.push({ id, x0: +(b[0] - pad).toFixed(3), y0: +(b[1] - pad).toFixed(3), x1: +(b[3] + pad).toFixed(3), y1: +(b[4] + pad).toFixed(3) });
+  room.solids.forEach((q, i) => { if (q.bb[2] < 0.6 && q.bb[5] > 0.25 && q.polys && q.polys.length) ob(`wall-${i}`, q.bb); });
+  for (const id of Object.keys(ROOMS)) { const r = ROOMS[id]; if (id !== "main") ob(`room-${id}`, [r.x0, r.y0, 0, r.x1, r.y1, 3]); }
+  { const r = ROOMS.main; ob("room-main-a", [r.x0, r.y0, 0, r.x1, DOOR_IN.y0, 3]); ob("room-main-b", [r.x0, DOOR_IN.y1, 0, r.x1, r.y1, 3]); ob("room-main-c", [r.x0, DOOR_IN.y0, 0, 4.6, DOOR_IN.y1, 3]); }
+  ob("chimney", [CHIM.x - 0.3, CHIM.y, 0, CHIM.x + 0.3, CHIM.y + 0.46, 4.5]);
+  for (const q of nodes) { const n = q.node; if (n.id === "house" || n.id === "doorstep" || n.id === "porchSwitch" || n.solid === null) continue; ob(n.id, n.solid || n.bb); }
+
+  return { R, nodes, flats, ground, house, wins, season, S, pre, flag: [fx, fy], chimTop: R.pj(CHIM.x, CHIM.y + 0.23, 4.67), porch: [R.pj(DOOR.x, DOOR.y0 - 0.24, 1.9), R.pj(DOOR.x, DOOR.y1 + 0.24, 1.9)], nav, feeder: FD, porchSwitch: SW, garden: { bb: [6.5, 3.9, 0, 8.5, 4.9, 0.7] }, pole: FP };
 }
 let GROW = null;
-function raw(r) {
+function raw(r, tree = false) {
   if (GROW) { GROW(r.bbox[0], r.bbox[1]); GROW(r.bbox[2], r.bbox[3]); }
   const cx = (r.bb[0] + r.bb[3]) / 2, cy = (r.bb[1] + r.bb[4]) / 2, hx = Math.min(0.22, (r.bb[3] - r.bb[0]) / 2), hy = Math.min(0.22, (r.bb[4] - r.bb[1]) / 2);
-  return { id: r.id + Math.round(r.anchor[0]), sbox: r.bbox, bb: [cx - hx, cy - hy, r.bb[2], cx + hx, cy + hy, r.bb[5]], raw: r.body, sprite: true, wide: r.bb };
+  const bb = [cx - hx, cy - hy, r.bb[2], cx + hx, cy + hy, r.bb[5]];
+  /* sortbb: the box the live page sorts a walker by, and the walkers keep clear of: a tree's trunk, a low thing's whole body */
+  return { id: r.id + Math.round(r.anchor[0]), sbox: r.bbox, bb, raw: r.body, sprite: true, wide: r.bb, sortbb: tree ? bb : r.bb.slice(), solid: tree ? bb : [r.bb[0] + 0.05, r.bb[1] + 0.05, r.bb[2], r.bb[3] - 0.05, r.bb[4] - 0.05, r.bb[5]] };
 }
 
 /* ---- paint -------------------------------------------------------------------------------------------- */
@@ -186,7 +211,7 @@ export function paintOutside(o) {
   let fallen = "";
   if (season === "autumn") {
     const cols = ["sx-leafA", "sx-leafB", "sx-leafC"];
-    for (const [cx, cy, rr, m] of [[7.9, 5.6, 1.7, 60], [-4.2, 5.9, 2.0, 70], [1.9, 6.6, 1.0, 24], [7.2, 1.6, 1.2, 12]]) for (let i = 0; i < m; i++) {
+    for (const [cx, cy, rr, m] of [[9.3, 9.1, 1.7, 60], [-4.2, 5.9, 2.0, 70], [1.9, 6.6, 1.0, 24], [7.2, 1.6, 1.2, 12]]) for (let i = 0; i < m; i++) {
       const a = hash(i * 2.3 + cx) * 6.283, r = Math.sqrt(hash(i * 4.1 + cy)) * rr, [x, y] = R.pj(cx + Math.cos(a) * r + 0.3, cy + Math.sin(a) * r * 0.8, 0), rot = Math.round(hash(i) * 180);
       fallen += `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(0.1 * S)}" ry="${n(0.05 * S)}" transform="rotate(${rot} ${n(x)} ${n(y)})" fill="var(--${cols[i % 3]})" stroke="var(--sx-edge)" stroke-opacity=".5" stroke-width=".6"/>`;
     }
@@ -196,19 +221,27 @@ export function paintOutside(o) {
   if (season === "spring") {
     const t = nodes.find((q) => q.node.id && q.node.id.startsWith("fruitTree"));
     if (t) { const bx = t.node.sbox, cx = (bx[0] + bx[2]) / 2, cy = bx[1] + (bx[3] - bx[1]) * 0.32, rx = (bx[2] - bx[0]) * 0.4, ry = (bx[3] - bx[1]) * 0.26; for (let i = 0; i < 90; i++) { const a = hash(i * 1.7) * 6.283, r = Math.sqrt(hash(i * 3.3)); const x = cx + Math.cos(a) * r * rx, y = cy + Math.sin(a) * r * ry; petals += `<circle cx="${n(x)}" cy="${n(y)}" r="${n(0.075 * S)}" fill="var(--sx-blossom)" stroke="var(--sx-edge)" stroke-opacity=".45" stroke-width=".6"/><circle cx="${n(x - 0.015 * S)}" cy="${n(y - 0.015 * S)}" r="${n(0.028 * S)}" fill="var(--sx-blossom-hi)"/>`; } }
-    for (let i = 0; i < 24; i++) { const [x, y] = R.pj(7.9 + (hash(i * 9.1) - 0.3) * 2.4, 5.6 + (hash(i * 7.7) - 0.5) * 2, 0); petals += `<circle cx="${n(x)}" cy="${n(y)}" r="${n(0.03 * S)}" fill="var(--sx-blossom)"/>`; }
+    for (let i = 0; i < 24; i++) { const [x, y] = R.pj(9.3 + (hash(i * 9.1) - 0.3) * 2.4, 9.1 + (hash(i * 7.7) - 0.5) * 2, 0); petals += `<circle cx="${n(x)}" cy="${n(y)}" r="${n(0.03 * S)}" fill="var(--sx-blossom)"/>`; }
   }
 
-  /* things in the painter's order */
+  /* things in the painter's order. Each thing carries the box the live page sorts its walkers by (data-bb). */
   const order = sorted(nodes.map((q) => q.node), R.view, R.W, R.D);
-  let things = "";
+  let things = "", low = "";
+  const bbA = (b) => b.map((v) => Math.round(v * 100) / 100).join(" ");
+  /* the house stands in pieces, a box for each room, so a walker in the courtyard or at the doorway is sorted by the part it stands beside; the doorway's own part (east of x 4.85) is left out */
+  const housePieces = Object.keys(ROOMS).map((id) => { const r = ROOMS[id]; return bbA([r.x0 - 0.25, r.y0 - 0.25, 0, Math.min(r.x1 + 0.25, 4.85), r.y1 + 0.25, 4.7]); }).join(";");
+  const leaves3 = doorFrames(R, defs, pre);
   for (const node of order) {
     const q = nodes.find((x) => x.node === node);
-    const d = R.drawThing(node, { under: !node.sprite && !node.raw, edge: node.id === "house" ? "var(--vb-line)" : undefined });
+    const kit = !node.raw && !node.sprite;
+    const d = kit ? hqDraw(R, node, { edge: node.id === "house" ? "var(--vb-line)" : undefined }) : R.drawThing(node, { under: false });
     let extra = "";
-    if (node.id === "house") extra = lit + wallPools + (season === "rain" ? wet(R, node, pre, defs) : "");
-    if (node.id === "fruitTree" + Math.round(R.pj(7.9, 5.6, 0)[0])) extra = petals;
-    things += `<g data-id="${node.id}">${d.svg}${extra}</g>`;
+    if (node.id === "house") extra = lit + wallPools + leaves3 + (season === "rain" ? wet(R, node, pre, defs) : "");
+    if (node.id === "fruitTree" + Math.round(R.pj(9.3, 9.1, 0)[0])) extra = petals;
+    if (node.id === "garden-full") extra = wetBed(R, o.garden.bb);
+    const bb = node.id === "house" ? housePieces : node.sortbb === null ? "" : bbA(node.sortbb || node.bb);
+    const g = `<g data-id="${node.id}"${bb ? ` data-bb="${bb}"` : ""}>${d.svg}${extra}</g>`;
+    if (node.id === "doorstep") low += g; else things += g;
   }
   /* weather over everything: rain streaks and a wet sheen; snow flakes in winter */
   let weather = "";
@@ -230,8 +263,9 @@ export function paintOutside(o) {
   const smoke = N.smoke(chimTop[0], chimTop[1] - 2, 1.3, VIEW, { S, seed: 3, puffs: 5, noShadow: true });
   const flagSvg = flagAt(flag[0], flag[1], S);
   const body = `<defs>${defs.join("")}</defs><g class="l-ground">${gd.svg}</g><g class="l-flat">${fallen}${flats.join("")}</g><g class="l-pools">${pools}</g><g class="l-shadows">${shadows}</g>`
-    + `<g class="l-things">${things}</g><g class="smoke" data-at="${n(chimTop[0])} ${n(chimTop[1])}">${smoke.body}</g><g class="flag" data-at="${n(flag[0])} ${n(flag[1])}">${flagSvg}</g><g class="l-weather">${weather}</g>`;
-  return { body, vb };
+    + `<g class="l-low">${low}</g><g class="l-things">${things}</g><g class="smoke" data-at="${n(chimTop[0])} ${n(chimTop[1])}">${smoke.body}</g><g class="flag" data-at="${n(flag[0])} ${n(flag[1])}"><g id="flagG">${flagSvg}</g></g><g class="l-weather">${weather}</g>`;
+  defs.push(RIM_DEFS.replace('id="mrim"', 'id="yrim"'));
+  return { body: body.replace(/<defs>[^]*?<\/defs>/, `<defs>${defs.join("")}</defs>`), vb, nav: o.nav, feeder: o.feeder, porchSwitch: o.porchSwitch, pole: o.pole, garden: o.garden, flagTop: flag };
 }
 /* rain on the roof: a wet sheen in long diagonal glints over every roof slope that faces up */
 function wet(R, house, pre, defs) {
@@ -249,4 +283,18 @@ export function flagAt(x, y, S, ph = 0) {
   const d = `M${[...top, ...bot.reverse()].map((p) => p.map((v) => v.toFixed(1)).join(" ")).join("L")}Z`;
   const band = `M${top.slice(0, 9).map((p) => [p[0], p[1] + H * 0.36].map((v) => v.toFixed(1)).join(" ")).join("L")}`;
   return `<path class="flag-cloth" d="${d}" fill="var(--sx-flag)" stroke="var(--sx-edge)" stroke-width="${(0.04 * S).toFixed(1)}" stroke-linejoin="round"/><path class="flag-band" d="${band}" fill="none" stroke="var(--sx-flag-lo)" stroke-width="${(0.09 * S).toFixed(1)}"/>`;
+}
+
+/* the front door as three leaf frames (shut, half open, open), each in a group df0, df1, df2 that the page shows one at a time
+   (the class dr-N on the svg). The open leaf stands inside the house, so the frames are clipped to the doorway's opening. */
+function doorFrames(R, defs, pre) {
+  const D = DOORS.find((d) => d.id === "in"), pj = R.pj, q = [[D.x1, D.y0 + 0.1, 2.07], [D.x1, D.y1 - 0.1, 2.07], [D.x1, D.y1 - 0.1, 0.03], [D.x1, D.y0 + 0.1, 0.03]].map(([x, y, z]) => pj(x, y, z));
+  defs.push(`<clipPath id="${pre}dc"><path d="M${q.map((p) => p.map((v) => Math.round(v * 10) / 10).join(" ")).join("L")}Z"/></clipPath>`);
+  return `<g clip-path="url(#${pre}dc)">` + [0, 45, 90].map((t, i) => `<g class="df df${i}">${hqDraw(R, doorLeaf(D, t), {}).svg}</g>`).join("") + "</g>";
+}
+export const YARD_CSS = [0, 1, 2].map((i) => `.sx:not(.dr-${i}) .df${i}`).join(",") + "{display:none}";
+/* the garden bed's soil, darkened after watering (the page raises .wetbed's opacity) */
+function wetBed(R, b) {
+  const z = 0.27, pj = R.pj, pts = [[b[0] + 0.08, b[1] + 0.08], [b[3] - 0.08, b[1] + 0.08], [b[3] - 0.08, b[4] - 0.08], [b[0] + 0.08, b[4] - 0.08]].map(([x, y]) => pj(x, y, z));
+  return `<path class="wetbed" d="M${pts.map((p) => p.map((v) => Math.round(v * 10) / 10).join(" ")).join("L")}Z" fill="var(--vb-deep)" opacity="0"/>`;
 }

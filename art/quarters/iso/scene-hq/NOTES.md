@@ -114,11 +114,12 @@ behind it is the kit's own look.
 ## Weak
 
 - The chair and stool: the desk's seat is solved for each view, so the stool stands in a slightly different place in each.
-- The lying gorilla's feet reach past the bed's foot in view 0 by a little.
+- The lying gorilla is sheared along the bed's long side and scaled to 0.8 of the mattress (`fitLie` in live.js); the pose is
+  still the body's, so the arm and hand rest on the bed's edge in some views.
 - A tall standing wall of one room can cover part of the room behind it in a view; the kit draws such a wall under the
   rooms' things, and so does this page.
 - The page needs `DecompressionStream` (Chrome 80, Safari 16.4, Firefox 113).
-- Outside has a still flag and smoke; no weather.
+- Outside has smoke and a flag that raises and lowers (no wave); no weather.
 - The reach to the workshop lantern and the hall switch is long in some views.
 - The router's grid is 1/8 of a floor square, not 1/4: at 1/4 a 0.75-wide corridor was missed.
 
@@ -132,3 +133,56 @@ behind it is the kit's own look.
   that share a fill (here `mergeParts` in `hq-lib.mjs`).
 - Door leaves as a kit thing (here `doors.mjs`), and a standing wall that can be cut piece by piece.
 - `scene/outside.mjs` taking a step id, so the copy here can go.
+
+## Added December 5, 2026: doors, the yard, play
+
+The owner's decisions of December 5 (A to E), all working on the page.
+
+**Doors.** Where a door's wall is cut in a view, no leaf is drawn and none blocks: a clean gap with the threshold and the
+jamb stubs cut like the wall. The leaf stays where the wall stands (`doorInfo[id].stands`). `check.mjs` 3c fails if a leaf is
+in a cut wall in any view; `physical()` and the router list leaves only for standing walls.
+
+**The yard is a scene of its own** (`outside-hq.mjs`, `yardplan.mjs`, `live.js`): its own router (`nav` rooms and obstacles:
+house walls, trunks, fence, garden bed, flagpole, stump, rocks, feeder), the same body radii. The front door opens (three
+leaf frames `df0..df2`, the class `dr-N`); the gorilla walks to the door inside, the view switches, it steps out and the
+door closes; the dog follows. "Go inside" is the reverse. The porch switch (a plate by the door) is a real switch, the flag
+raises and lowers, the garden bed darkens after a pour (`.wetbed`), windows light by room, and a bird visits the feeder.
+
+**Play** (`uses.mjs` maps what is in the drawing to what pressing it does, and to plain words for the live region):
+- Press a floor spot, inside or in the yard: it walks to the nearest reachable point if blocked. Press a thing: it uses it
+  (desk type, bed lie, armchair sit, bookcase take a book then read, window and cases look, workbench, stove and lamps their
+  switch, chalkboard, bowls, dog bed, garden, flagpole, porch switch, feeder).
+- The scene is one Tab stop (`#stage`). Arrow keys move the gorilla one square (a shorter step if blocked, then "Something is
+  in the way."), Enter uses what it faces, and every move is announced in a polite live region (`#say`).
+- Moves menu: wave, cheer, dance (dance1 and dance2 for about 3 s), stretch, sit on the floor; each returns to idle.
+- Life of its own (on by default): after 20 s with no press, day: type, read, look out, water; dusk: read, play with the
+  dog; night: lie on the bed. Any press takes over at once (`begin()` bumps the token every action checks).
+- The dog: pet (it leans in, the tail wags), Throw the ball (and Aim the throw, then press a spot), Call the dog, Send to bed,
+  Fill the bowls (the gorilla pours, the dog eats with head down, then looks pleased; no hunger), Tricks (sit, spin, high five;
+  "Learned at practice milestones", no counts). Otherwise it follows a little behind, room to room and outdoors.
+- Returning: a chalkboard in the main room shows "Best: 72 wpm"; "Pretend a personal best" makes the gorilla chalk a new
+  number, step aside and cheer; "Take a photo" saves the view as a PNG (the SVG, with the page's style, drawn on a canvas).
+- Reduced motion (the page toggle or the system setting): walks, throws and the door resolve at once; poses still change.
+
+**New files:** `poses-hq.mjs` (wave, cheer, dance, sit on the floor, pet, throw, high five hand, watering can pours; all
+poses of the body with hands moved, never an edit to it), `dogs-hq.mjs` (dog frames in the same ink and slit language: wag,
+lean, eat, rise for the high five, run with the ball), `uses.mjs`, `yardplan.mjs`. `plan.mjs` also plans the chalkboard
+reach and the bookcases' book reach.
+
+**New checks** (11 and 12): yard walks clear of every obstacle (both walkers, 0.02 apart, clearance worked out from the
+rectangles); depth order in the yard at every sample; every use spot reachable from every room and the yard (204 trips);
+each move and trick plays and returns to idle; the ball lands on ground the dog can stand on and the dog returns it (house
+and yard, thrown and aimed); bowls, bed, call, chalkboard number, porch, flag, garden, bird; the door trip both ways;
+arrow keys and the live region, one Tab stop; life of its own starts after idle, fits the time of day and stops on a press;
+reduced motion; the live drawing under 1,600 elements at its worst pose (house and yard); the photo is a PNG; the controls
+are real buttons with aria-pressed or aria-expanded, no cut text, no dash, no emoji.
+
+**Placements that moved to keep every doorway visible and every walk possible:** the chalkboard is a small floor board
+(0.72 wide) at (2.5, 2.7); the locker is at the bed's foot; the fruit tree is at (9.3, 9.1) so it does not hide the garden;
+the doorstep has an id (`doorstep`) so it is not an obstacle.
+
+**Weak now:** the gorilla is small in the yard (scale 30 against 56), so the watering can and the pour read faintly; there is
+no follow camera in the yard; the dog's ball-in-mouth run frames show only while a walk animates; the ball flies over the
+top of the drawing (not sorted among the things); the bird has no wing frames; the door's swing outside is three frames,
+not a continuous swing; a Tab stop for the scene means the things themselves cannot be reached one by one, only by the
+arrow keys and Enter.

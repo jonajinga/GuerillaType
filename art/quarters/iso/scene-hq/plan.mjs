@@ -1,7 +1,7 @@
 /* What the gorilla and the dog do in each room, worked out for one view: where each stands, which pose, and the
    reach poses for the switches. Everything here is world coordinates, so the page and check.mjs read the same plan. */
 import { makeRouter } from "./route.mjs";
-import { ROOMS, DOORS, ROOM_IDS, roomAt, r2, BODY } from "./hq-lib.mjs";
+import { ROOMS, DOORS, ROOM_IDS, roomAt, r2, BODY, rotVec } from "./hq-lib.mjs";
 import { reachPoses, benchPoses } from "./figures-hq.mjs";
 import { TABLE_TOP } from "../kit.mjs";
 
@@ -38,5 +38,24 @@ export function planView(h, S) {
   /* the front door: the gorilla stands in the doorway, on its center line, and looks out */
   { const d = DOORS.find((q) => q.id === "in"), c = [r2((d.x0 + d.x1) / 2), r2((d.y0 + d.y1) / 2)], out = [1, 0];
     tasks.door = { kind: "door", spot: c, mir: h.pj(c[0] + out[0], c[1] + out[1], 0)[0] < h.pj(c[0], c[1], 0)[0], dog: snap(4.3, 1.0, "main", 0, RD) }; }
-  return { tasks, sw, obstacles: h.nav.obstacles.map((o) => ({ id: o.id, x0: r2(o.x0), y0: r2(o.y0), x1: r2(o.x1), y1: r2(o.y1) })) };
+  /* writing on the chalkboard: the gorilla stands on the face the camera sees and reaches to the slate's middle */
+  { const c = h.extras.chalk, along = (c.a0 + c.a1) / 2, zz = (c.z0 + c.z1) / 2 + 0.05, vis = (sg) => { const nv = c.along === "x" ? [0, sg] : [sg, 0], r = rotVec(nv[0], nv[1], h.view); return r[0] + r[1] > 1e-6; };
+    const sg = vis(1) ? 1 : -1, plane = sg > 0 ? c.p1 : c.p0, pos = c.along === "x" ? [along, plane, zz] : [plane, along, zz];
+    let best = null;
+    for (let r = 0.5; r < 1.4 && !best; r += 0.05) for (const da of [0, -0.3, 0.3, -0.6, 0.6]) { const px = c.along === "x" ? pos[0] + da : pos[0] + sg * r, py = c.along === "x" ? pos[1] + sg * r : pos[1] + da; if (router.free(px, py, RG + 0.04)) { best = [r2(px), r2(py)]; break; } }
+    const rp = reachPoses(h.view, S, best, pos, "mid", 195);
+    tasks.chalk = null; sw.chalk = { spot: best, mir: rp.mir, svg: rp.svg, reach: Math.round(rp.reach), pos: pos.map(r2) }; }
+  /* taking a book: the gorilla stands at a bookcase's front and reaches to a shelf */
+  const books = {};
+  for (const [id, front] of [["bookcase", "S"], ["bookcase-a", "S"], ["bookcase-b", "N"]]) {
+    const o = h.nodes.find((q) => q.id === id); if (!o) continue;
+    const b = o.node.bb, cx = (b[0] + b[3]) / 2, pos = [cx, front === "S" ? b[4] : b[1], 0.9];
+    let best = null;
+    for (let r = 0.5; r < 1.0 && !best; r += 0.05) { const a0 = front === "S" ? 1 : -1; for (const da of [0, -0.4, 0.4, -0.8, 0.8]) { const px = pos[0] + da, py = pos[1] + a0 * r; if (router.free(px, py, RG + 0.04) && roomAt(px, py) === o.room) { best = [r2(px), r2(py)]; break; } } }
+    if (!best) continue;
+    const rp = reachPoses(h.view, S, best, pos, "mid", 195);
+    if (rp.reach > 330) continue;
+    books[id] = { spot: best, mir: rp.mir, svg: rp.svg, reach: Math.round(rp.reach), room: o.room };
+  }
+  return { tasks, sw, books, obstacles: h.nav.obstacles.map((o) => ({ id: o.id, x0: r2(o.x0), y0: r2(o.y0), x1: r2(o.x1), y1: r2(o.y1) })) };
 }

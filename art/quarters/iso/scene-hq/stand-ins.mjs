@@ -152,3 +152,25 @@ export const DISPLAY_CASE = spec("display-case", 1.1, 0.55, 1.62, () => {
   ], { id: "display-case", shadow: true });
 });
 export { medalSolid, flat };
+
+/* ---- the chalkboard: a slate in a wood frame on two feet, written on both faces (the page draws the words) ---- */
+export const CHALK = { w: 0.72, d: 0.3, h: 0.78, face: { front: 0.19, back: 0.11 }, x0: 0.09, x1: 0.63, z0: 0.2, z1: 0.7 };
+export const CHALKBOARD = spec("chalkboard", CHALK.w, CHALK.d, CHALK.h, () => group([
+  box(0.03, 0.02, 0, 0.14, 0.26, 0.05, "woodDark"), box(CHALK.w - 0.17, 0.02, 0, 0.14, 0.26, 0.05, "woodDark"),
+  box(0.05, 0.09, 0.05, 0.06, 0.12, CHALK.h - 0.1, "wood"), box(CHALK.w - 0.11, 0.09, 0.05, 0.06, 0.12, CHALK.h - 0.1, "wood"),
+  box(0.03, 0.09, CHALK.h - 0.07, CHALK.w - 0.06, 0.12, 0.07, "wood"),
+  box(CHALK.x0, CHALK.face.back, CHALK.z0, CHALK.x1 - CHALK.x0, CHALK.face.front - CHALK.face.back, CHALK.z1 - CHALK.z0, "iron"),
+  box(CHALK.x0, 0.05, 0.13, CHALK.x1 - CHALK.x0, 0.2, 0.06, "woodDark"),
+], { id: "chalkboard", shadow: true }));
+
+/* ---- the dog's bowls: a food bowl and a water bowl; filled (class on-bowls) or empty (off-bowls) ---- */
+export const BOWLS = { w: 0.62, d: 0.3, h: 0.13 };
+export const BOWLS_SPEC = spec("bowls", BOWLS.w, BOWLS.d, BOWLS.h, () => {
+  const p = [];
+  for (const [cx, food] of [[0.16, true], [0.46, false]]) {
+    p.push(cyl(cx, 0.15, 0, 0.125, 0.085, "steel"), cyl(cx, 0.15, 0.085, 0.1, 0.012, "iron"));
+    p.push(cls(cyl(cx, 0.15, 0.085, 0.095, 0.03, food ? "clay" : "water"), "on-bowls"));
+    p.push(cls(cyl(cx, 0.15, 0.085, 0.095, 0.01, "iron"), "off-bowls"));
+  }
+  return group(p, { id: "bowls", shadow: true });
+});

@@ -6,6 +6,8 @@ import { gorilla, POSES, layout, deskPose, keyContact, dog, DOG_POSES } from "..
 import { gorillaSvg, dogSvg, K_MARK, K_DOG, SEAT_DZ, DESK_RAISE } from "../scene/inside.mjs";
 import { STOOL } from "../scene/props.mjs";
 import { proj, S as S0 } from "./hq-lib.mjs";
+import { dogExtra } from "./dogs-hq.mjs";
+import { playPoses } from "./poses-hq.mjs";
 
 export { POSES, layout, deskPose, keyContact, dog, DOG_POSES, K_MARK, K_DOG, SEAT_DZ, DESK_RAISE };
 
@@ -34,6 +36,7 @@ export function basePoses(S) {
   seat("read", readPose(), "focused", STOOL.seat);
   seat("sleep", sleepPose(), "sleepy", BED_TOP + SLEEP_DZ / K_MARK);
   if (SLEEP === "lie") seat("lie", { ...POSES.lie }, "sleepy", BED_TOP);
+  Object.assign(out, playPoses(S));
   return out;
 }
 
@@ -65,4 +68,4 @@ export function benchPoses(view, S, spot, target) {
   return a;
 }
 
-export const dogSet = (S) => { const out = {}; for (const pn of ["lie", "sit", "runA", "runC", "runB", "runD"]) out[pn] = dogSvg(pn, 0, 0, S / K_DOG, false, "dog", false); return out; };
+export const dogSet = (S) => { const out = {}; for (const pn of ["lie", "sit", "runA", "runC", "runB", "runD"]) out[pn] = dogSvg(pn, 0, 0, S / K_DOG, false, "dog", false); return { ...out, ...dogExtra(S) }; };

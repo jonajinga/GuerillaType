@@ -23,7 +23,7 @@ import { K_MARK, SEAT_DZ, DESK_RAISE } from "../scene/inside.mjs";
 import { W, D, S as S0, ROOM_IDS, ROOM_INFO, ROOMS, roomAt, nearestRoom, FACE_R, DOORS, proj, unproj, rot, rotVec } from "./hq-lib.mjs";
 import { LAYOUT } from "./layout.mjs";
 import { doorLeaf, leafRects, doorway } from "./doors.mjs";
-import { lantern, LANTERN, switchPost, POST, JAR_SHELF, PEG_BOARD, SIDE_TABLE, SIDE_TOP, GLOBE, GLOBE_H, pedestal, FLAG_STAND, DISPLAY_CASE, clearGlass } from "./stand-ins.mjs";
+import { lantern, LANTERN, switchPost, POST, JAR_SHELF, PEG_BOARD, SIDE_TABLE, SIDE_TOP, GLOBE, GLOBE_H, pedestal, FLAG_STAND, DISPLAY_CASE, clearGlass, CHALK, CHALKBOARD, BOWLS_SPEC } from "./stand-ins.mjs";
 
 const E = 1e-6;
 const bbKey = (s) => s.bb.map((v) => Math.round(v * 100)).join(",");
@@ -147,7 +147,9 @@ export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
   /* the walls and the door frames are obstacles too: every solid of the shell that stands on the floor and is tall enough to stop a body */
   sc.solids.forEach((q, i) => { if (q.bb[2] < 0.6 && q.bb[5] > 0.25 && q.polys && q.polys.length && !isHole(q)) obstacles.push({ id: `wall-${i}`, x0: +q.bb[0].toFixed(3), y0: +q.bb[1].toFixed(3), x1: +q.bb[3].toFixed(3), y1: +q.bb[4].toFixed(3) }); });
   const block = (id, node, pad = 0) => { const b = node.bb; if (b[5] - b[2] < 0.12 && b[5] < 0.12) return; obstacles.push({ id, x0: +(b[0] - pad).toFixed(3), y0: +(b[1] - pad).toFixed(3), x1: +(b[3] + pad).toFixed(3), y1: +(b[4] + pad).toFixed(3) }); };
-  for (const D of DOORS) for (const r of leafRects(D, 90)) obstacles.push(r);   // an open leaf is in the way
+  /* an open leaf is in the way only where it is drawn: a door whose wall is cut in this view has no leaf at all (a doorway, a clean gap) */
+  const doorStands = (D) => { const w = doorway(D), mid = w.vertical ? [w.mid, (w.a0 + w.a1) / 2] : [(w.a0 + w.a1) / 2, w.mid]; return standingAt(mid[0], mid[1], 2.5); };
+  for (const D of DOORS) if (doorStands(D)) for (const r of leafRects(D, 90)) obstacles.push(r);
   /* a thing that stands with its back to a wall: when that wall is cut in this view, the back is cut down with it */
   const exposed = (back) => { if (!back) return false; const [a, b] = rotVec(BACK_N[back][0], BACK_N[back][1], view); return a + b > 1e-6; };
   const cutBack = (node, back) => (node.bb[5] > CUT_Z + 0.25 && exposed(back) ? cutDown(node) : node);
@@ -181,6 +183,11 @@ export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
   const dogBed = putC(HERO.petDog, 4.5, 3.35, "W");
   for (const s of leaves([dogBed])) for (const p of s.polys) { if (p.mat === "brick") p.mat = "olive"; else if (Array.isArray(p.mat) && /brick/.test(p.mat[0])) p.mat = flat("olive-lo"); }
   { const bb = dogBed.bb; const cush = group([box(bb[0] + 0.17, bb[1] + 0.17, 0.05, bb[3] - bb[0] - 0.34, bb[4] - bb[1] - 0.34, 0.15, "cloth"), box(bb[0] + 0.21, bb[1] + 0.21, 0.2, bb[3] - bb[0] - 0.42, bb[4] - bb[1] - 0.42, 0.02, "cream")]); solid("dogbed", group([...dogBed.items, cush], { id: "bed" }), {}); extras.dogBed = [(bb[0] + bb[3]) / 2, (bb[1] + bb[4]) / 2]; }
+  // the chalkboard stands on the floor, written on both faces, so it reads from every view; the dog's bowls by its bed
+  { const C = LAYOUT.chalk, bd = putC(CHALKBOARD, C.x, C.y, C.face); solid("chalkboard", bd, {});
+    const sl = leaves([bd]).find((q) => q.polys && q.polys.some((p) => p.mat === "iron")).bb, thinX = sl[3] - sl[0] < sl[4] - sl[1];
+    extras.chalk = { along: thinX ? "y" : "x", a0: thinX ? sl[1] : sl[0], a1: thinX ? sl[4] : sl[3], p0: thinX ? sl[0] : sl[1], p1: thinX ? sl[3] : sl[4], z0: sl[2], z1: sl[5], at: [C.x, C.y] };
+    const B = LAYOUT.bowls; { const bw = putC(BOWLS_SPEC, B.x, B.y, "S"); solid("bowls", bw, {}); const q = bw.bb; if (!obstacles.some((o) => o.id === "bowls")) obstacles.push({ id: "bowls", x0: +q[0].toFixed(3), y0: +q[1].toFixed(3), x1: +q[3].toFixed(3), y1: +q[4].toFixed(3) }); } extras.bowls = [B.x, B.y]; }
   // the main lamp against the north wall under the window, clear of the doorways: its rocker faces +u in this view
   const lampC = [LAYOUT.lampMain.x, LAYOUT.lampMain.y];
   const lamp = putC(PROPS.floorLamp, lampC[0], lampC[1], rotFacing(1, 0, view));
@@ -273,9 +280,10 @@ export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
   const doorInfo = {};
   for (const D of DOORS) {
     const w = doorway(D), mid = w.vertical ? [w.mid, (w.a0 + w.a1) / 2] : [(w.a0 + w.a1) / 2, w.mid];
-    const stands = standingAt(mid[0], mid[1], 2.5), leaf = doorLeaf(D, 90, stands ? {} : { cutZ: 0.3 });
-    const into = roomAt(mid[0] + D.into[0] * 0.6, mid[1] + D.into[1] * 0.6) || "main";
-    add(`door-${D.id}`, leaf, { shadow: "floor", room: into, noBlock: true });
+    const stands = doorStands(D), into = roomAt(mid[0] + D.into[0] * 0.6, mid[1] + D.into[1] * 0.6) || "main";
+    /* where the wall is cut the leaf is not drawn at all: the gap in the low wall, the stone sill flat in it and the two jamb
+       stubs cut like the wall are the doorway (a leaf cut to the same height read as a slab lying on the floor) */
+    if (stands) add(`door-${D.id}`, doorLeaf(D, 90), { shadow: "floor", room: into, noBlock: true });
     doorInfo[D.id] = { stands, room: into };
   }
 

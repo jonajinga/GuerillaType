@@ -16,7 +16,7 @@ import { SWITCH_IDS } from "./house.mjs";
 import { ROOMS, ROOM_IDS, DOORS, W, D, drawThing, roomAt, nearestRoom, r2, countEls } from "./hq-lib.mjs";
 
 export const STATE_CSS = [
-  ...SWITCH_IDS.map((s) => `.sx:not(.s-${s}) .on-${s},.sx.s-${s} .off-${s}{display:none}`),
+  ...[...SWITCH_IDS, "bowls"].map((s) => `.sx:not(.s-${s}) .on-${s},.sx.s-${s} .off-${s}{display:none}`),
   `.sx:not(.t-day) .only-day,.sx:not(.t-dusk) .only-dusk,.sx:not(.t-night) .only-night,.sx.t-day .not-day,.sx.t-night .not-night{display:none}`,
   `.sx.t-day .pool{opacity:.3}.sx.t-dusk .pool{opacity:.75}.sx.t-day .glow-top{opacity:.2}.sx.t-dusk .glow-top{opacity:.6}`,
   `.sx .glow-top{mix-blend-mode:screen}`,
@@ -189,7 +189,7 @@ export function paintHouse(h, o = {}) {
     if (q.shadow === "wall") pre2 += R.wallShadow(d.under);
     const idAttr = q.sprite ? "" : ` data-id="${q.id}"`;
     if (q.sprite) things += d.svg.replace(/^<g /, `<g data-room="${q.room}" data-bb="${bbAttr(q.bb)}" `);
-    else things += `<g class="${rmc(q.room)}"${idAttr} data-room="${q.room}" data-bb="${bbAttr(q.bb)}">${pre2}${d.svg}</g>`;
+    else things += `<g class="${rmc(q.room)}"${idAttr} data-room="${q.room}" data-bb="${bbAttr(q.bb)}">${pre2}${d.svg}${q.id === "chalkboard" ? chalkText(h) : ""}</g>`;
   }
   flushWalls();
 
@@ -228,3 +228,18 @@ function wallChains(pieces) {
   return runs.map((pcs) => { const node = pcs.length === 1 ? pcs[0] : group(pcs, { id: "run" }); return { node, bb: node.bb, pieces: pcs.map((p) => ({ bb: p.bb })) }; });
 }
 const rotVecLocal = (nx, ny, view) => { switch (view & 3) { case 0: return [nx, ny]; case 1: return [-ny, nx]; case 2: return [-nx, -ny]; default: return [ny, -nx]; } };
+
+/* The words on the chalkboard, on the face the camera sees, reading left to right on the screen. One text with two lines;
+   the number is its own tspan (class chalk-num) so the page can chalk a new one. The matrix lays the text on the slate:
+   a local unit is a hundredth of a floor square, the x axis runs along the board, the y axis down it. */
+export function chalkText(h, best = 72) {
+  const { pj, view, S, extras: { chalk: c } } = h, n = h.R.num, x = c.along === "x";
+  const nrm = (sg) => (x ? [0, sg] : [sg, 0]);
+  const vis = (sg) => { const [a, b] = rotVecLocal(...nrm(sg), view); return a + b > 1e-6; };
+  const front = vis(1), plane = (front ? c.p1 : c.p0) + (front ? 0.004 : -0.004);
+  const at = (t, z) => (x ? pj(t, plane, z) : pj(plane, t, z));
+  const s = at(c.a0 + 1, c.z1)[0] >= at(c.a0, c.z1)[0] ? 1 : -1, t0 = s > 0 ? c.a0 : c.a1, p0 = at(t0, c.z1), p1 = at(t0 + s, c.z1);
+  const m = [(p1[0] - p0[0]) / 100, (p1[1] - p0[1]) / 100, 0, S / 100, p0[0], p0[1]].map((v) => Math.round(v * 1e4) / 1e4);
+  const wid = (c.a1 - c.a0) * 100, k = Math.min(1, wid / 76), f = (v) => n(v * k);
+  return `<text transform="matrix(${m.join(" ")})" x="${n(wid / 2)}" y="${f(27)}" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="${f(14)}" fill="var(--vb-cream)" data-chalk="1"><tspan>Best:</tspan><tspan x="${n(wid / 2)}" dy="${f(24)}" font-size="${f(17)}" class="chalk-line"><tspan class="chalk-num">${best}</tspan> wpm</tspan></text>`;
+}
