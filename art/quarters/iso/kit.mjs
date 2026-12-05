@@ -216,15 +216,15 @@ export function place(s, r, w, d, x, y) {
   const [fw, fd] = r & 1 ? [d, w] : [w, d];
   const f = (px, py) => { const [rx, ry] = rotVec(px - w / 2, py - d / 2, r); return [x + fw / 2 + rx, y + fd / 2 + ry]; };
   const go = (n) => {
-    if (n.items) { const items = n.items.map(go); return { ...group(items, { id: n.id }), layer: n.layer, shadow: n.shadow ? shRect(n.shadow, f) : null }; }
+    if (n.items) { const items = n.items.map(go); return { ...group(items, { id: n.id }), layer: n.layer, shadow: n.shadow ? shRect(n.shadow, f) : null, ...(n.mount ? { mount: rotVec(n.mount[0], n.mount[1], r) } : {}) }; }
     const polys = n.polys.length ? turnPolys(n.polys, r, w, d, x, y, 0) : [];
-    const m = { ...n, polys, id: n.id, shadow: n.shadow ? shRect(n.shadow, f) : null };
+    const m = { ...n, polys, id: n.id, shadow: n.shadow ? shRect(n.shadow, f) : null, ...(n.mount ? { mount: rotVec(n.mount[0], n.mount[1], r) } : {}) };
     if (n.cyl) { const [a, b] = f(n.cyl.cx, n.cyl.cy); m.cyl = { ...n.cyl, cx: a, cy: b }; m.bb = [a - n.cyl.r, b - n.cyl.r, n.cyl.z, a + n.cyl.r, b + n.cyl.r, n.cyl.z + n.cyl.h]; } else m.bb = bbOf(polys);
     return m;
   };
   return go(s);
 }
-const shRect = (s, f) => { const a = f(s[0], s[1]), b = f(s[2], s[3]); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; };
+const shRect = (s, f) => { if (!Array.isArray(s)) return s; const a = f(s[0], s[1]), b = f(s[2], s[3]); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; };
 
 /* ---- light -------------------------------------------------------- */
 const LIGHT = [-1.5, 0.5, 1.5]; // in the rotated frame: from upper left, toward the viewer
@@ -272,6 +272,257 @@ export function order(items, view, W, D) {
   return res;
 }
 
+/* ---- grounding: contact and cast shadows ------------------------- */
+/* Every placed thing stands on something, and its shadows say so (art/STANDARD.md, section 3).
+   A thing marked with `shadow` (its footprint, or true) gets two shadows, worked out in render() for
+   the view, from its own vertices:
+     contact  the hull of its base, a little wider, tight under it (--q-contact);
+     cast     every vertex pushed along the light onto the surface it stands on, hulled (--q-cast),
+              so it starts at the base and falls to the lower right on screen (light from upper left).
+   The surface is found, not told: the floor slab under a thing on the floor, or the top of a solid at
+   the thing's base height (a desk, a shelf). Both shadows are clipped to that surface and drawn as a
+   flat solid lying on it, so the painter's sort puts them after the surface and before anything
+   standing on it. A thing alone (no surface) casts onto the page.
+   A thing marked with `mount` (the world normal of the wall it hangs on, pointing into the room) casts
+   onto that wall instead: its front faces, moved down and to the right on screen, twice (a tight
+   contact and a short cast), only when a wall is there to take them.
+   scene.autoGround: every top-level solid standing at z = 0 is grounded (the houses outside). */
+export const CAST = [0.3, 0.05]; // the cast, per unit of height, in the camera frame: lower right on screen
+const CAST_CAP = 1.8, CONTACT_M = 0.035;
+export function unrot(x, y, view, W, D) { switch (view & 3) { case 0: return [x, y]; case 1: return [y, D - x]; case 2: return [W - x, D - y]; default: return [W - y, x]; } }
+const hull2 = (pts) => {
+  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (p.length < 3) return p;
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 1e-9) lo.pop(); lo.push(q); }
+  for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 1e-9) up.pop(); up.push(q); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+};
+/* a hull with at most n corners: drop the corner that cuts least, one at a time (a shadow needs no more) */
+const thin = (h, n = 8) => {
+  h = [...h];
+  while (h.length > n) {
+    let k = 0, best = Infinity;
+    for (let i = 0; i < h.length; i++) { const a = h[(i + h.length - 1) % h.length], b = h[i], c = h[(i + 1) % h.length], t = Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])); if (t < best) { best = t; k = i; } }
+    h.splice(k, 1);
+  }
+  return h;
+};
+export const area2 = (h) => { let a = 0; for (let i = 0; i < h.length; i++) { const p = h[i], q = h[(i + 1) % h.length]; a += p[0] * q[1] - q[0] * p[1]; } return Math.abs(a) / 2; };
+/* clip a convex polygon to an axis-aligned rectangle [x0, y0, x1, y1] */
+function clipRect(poly, r) {
+  let out = poly;
+  const edges = [[(p) => p[0] - r[0], 0, r[0]], [(p) => r[2] - p[0], 0, r[2]], [(p) => p[1] - r[1], 1, r[1]], [(p) => r[3] - p[1], 1, r[3]]];
+  for (const [f, ax, v] of edges) {
+    const inp = out; out = [];
+    for (let i = 0; i < inp.length; i++) {
+      const a = inp[i], b = inp[(i + 1) % inp.length], fa = f(a), fb = f(b);
+      if (fa >= 0) out.push(a);
+      if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb), q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; q[ax] = v; out.push(q); }
+    }
+    if (!out.length) return out;
+  }
+  return out;
+}
+const leavesOf = (n, out = []) => { if (n.items) n.items.forEach((i) => leavesOf(i, out)); else if (!n.shade && !n.ao) out.push(n); return out; };
+/* every vertex of a solid, in the world */
+function vertsOf(n) {
+  const out = [];
+  for (const l of leavesOf(n)) {
+    if (l.cyl) { const c = l.cyl; for (let k = 0; k < 12; k++) { const a = (k * Math.PI) / 6, x = c.cx + Math.cos(a) * c.r, y = c.cy + Math.sin(a) * c.r; out.push([x, y, c.z], [x, y, c.z + c.h]); } }
+    for (const p of l.polys || []) if (!p.glow) for (const q of p.pts) out.push(q); // light (a lamp's pool) casts nothing
+  }
+  return out;
+}
+/* the surface a thing at base z stands on, over the plan point (x, y): { rect (world), top } or null */
+function surfaceUnder(scene, self, x, y, z) {
+  let best = null;
+  const consider = (l, tol, floor = false) => {
+    if (l === self || !l.polys || l.shade || l.ao) return;
+    const b = l.bb;
+    // a thing may stand a little sunk in the floor or the ground (a wall's footing): the floor still takes its shadow
+    if ((floor ? (b[5] < z - tol || b[5] > z + 0.35) : Math.abs(b[5] - z) > tol) || x < b[0] - 1e-6 || x > b[3] + 1e-6 || y < b[1] - 1e-6 || y > b[4] + 1e-6) return;
+    if (!l.polys.some((p) => p.n[2] > 0 && p.n[0] === 0 && p.n[1] === 0) && !l.cyl) return; // it has a flat top
+    const tp = l.polys.find((p) => p.n[2] > 0 && p.n[0] === 0 && p.n[1] === 0);
+    if (!best || b[5] > best.top) best = { rect: [b[0], b[1], b[3], b[4]], top: b[5], floor, mat: tp ? tp.mat : l.cyl ? l.cyl.mat : null };
+  };
+  for (const f of scene.floor || []) for (const l of leavesOf(f)) consider(l, 0.03, true);
+  if (z > 0.03) {
+    const mine = new Set(leavesOf(self));
+    for (const list of [scene.ground || [], scene.solids || []]) for (const t of list) for (const l of leavesOf(t)) if (!mine.has(l)) consider(l, 0.03);
+  }
+  return best;
+}
+/* the shadow leaves of one thing, in this view: [] if it casts none */
+function shadesOf(n, scene, view) {
+  const { W, D } = scene, R = (x, y) => rot(x, y, view, W, D);
+  const V = vertsOf(n);
+  if (!V.length) return [];
+  if (n.mount) return wallShades(n, V, scene, view);
+  const z0 = Math.min(...V.map((v) => v[2]));
+  const base = V.filter((v) => v[2] <= z0 + 0.03);
+  const bx = base.reduce((a, v) => a + v[0], 0) / base.length, by = base.reduce((a, v) => a + v[1], 0) / base.length;
+  let sf = surfaceUnder(scene, n, bx, by, z0), aloft = false;
+  if (!sf && n.aloft) { // held up off the ground outside (a platform, a hut on stilts): it casts onto the floor below, with no contact
+    for (const f of scene.floor || []) for (const l of leavesOf(f)) { const b = l.bb; if (l.polys && b[5] <= z0 && bx >= b[0] && bx <= b[3] && by >= b[1] && by <= b[4] && (!sf || b[5] > sf.top)) sf = { rect: [b[0], b[1], b[3], b[4]], top: b[5], floor: true, mat: (l.polys.find((p) => p.n[2] > 0) || {}).mat }; }
+    if (!sf) return [];
+    aloft = true;
+  }
+  const zs = sf ? sf.top : z0;
+  // contact: the base's hull, a little wider; a base that is only a line (a lathe's outline) is given depth
+  let cp = hull2(base.map((v) => R(v[0], v[1])));
+  { // a base that is only a line (a lathe's outline, built facing the camera) is a round foot: give it as much depth as width
+    let L0 = 0, A = cp[0], B = cp[0]; for (const a of cp) for (const b of cp) { const l = Math.hypot(a[0] - b[0], a[1] - b[1]); if (l > L0) { L0 = l; A = a; B = b; } }
+    if (L0 > 0.02 && (cp.length < 3 || area2(cp) < 0.05 * L0 * L0)) {
+      const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, ux = (B[0] - A[0]) / L0, uy = (B[1] - A[1]) / L0, h = L0 / 2;
+      cp = Array.from({ length: 8 }, (_, i) => { const t = (i * Math.PI) / 4, c = Math.cos(t) * h, d = Math.sin(t) * h; return [mx + ux * c - uy * d, my + uy * c + ux * d]; });
+    }
+  }
+  { // each corner pushed out from the middle by the margin (as many points as the base's hull)
+    const mx = cp.reduce((a, p) => a + p[0], 0) / cp.length, my = cp.reduce((a, p) => a + p[1], 0) / cp.length;
+    cp = cp.map(([x, y]) => { const l = Math.hypot(x - mx, y - my) || 1; return [x + ((x - mx) / l) * CONTACT_M * 1.4, y + ((y - my) / l) * CONTACT_M * 1.4]; });
+    if (cp.length < 3) cp = cp.flatMap(([x, y]) => [[x - CONTACT_M, y], [x + CONTACT_M, y], [x, y - CONTACT_M], [x, y + CONTACT_M]]);
+  }
+  let ch = hull2(cp);
+  let L = 0; for (const a of ch) for (const b of ch) L = Math.max(L, Math.hypot(a[0] - b[0], a[1] - b[1]));
+  if (area2(ch) < 0.12 * L * L) {
+    const cx = ch.reduce((a, p) => a + p[0], 0) / ch.length, cy = ch.reduce((a, p) => a + p[1], 0) / ch.length;
+    // the line runs across the view (x' - y'), so its depth runs along x' + y'
+    const k = L * 0.3;
+    cp.push([cx + k, cy + k], [cx - k, cy - k]); ch = hull2(cp);
+  }
+  const proj = (vs) => vs.map((v) => { const [x, y] = R(v[0], v[1]), h = Math.max(0, Math.min(v[2] - zs, CAST_CAP)); return [x + CAST[0] * h, y + CAST[1] * h]; });
+  const cast = hull2([...(aloft ? [] : ch), ...proj(V)]);
+  // an open thing (a hammock between its posts, a table on legs) casts the shadows of its parts, not one
+  // block: when its parts' shadows cover well under the whole hull, each part casts its own
+  let parts = null;
+  if (n.items && n.items.length > 1 && n.items.length <= 12) {
+    const ph = n.items.map((it) => vertsOf(it)).filter((vs) => vs.length).map((vs) => hull2(proj(vs))).filter((h) => h.length >= 3);
+    if (ph.reduce((a, h) => a + area2(h), 0) < 0.7 * area2(cast)) parts = [...(aloft ? [] : [ch]), ...ph];
+  }
+  let rr = null;
+  if (sf) { const a = R(sf.rect[0], sf.rect[1]), b = R(sf.rect[2], sf.rect[3]); rr = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; }
+  const fit = (p) => (rr ? clipRect(p, rr) : p);
+  const castC = fit(thin(cast)), contC = fit(thin(ch));
+  if (castC.length < 3) return [];
+  const toW = (p) => { const [x, y] = unrot(p[0], p[1], view, W, D); return [x, y, zs]; };
+  const cw = castC.map(toW), kw = contC.length >= 3 && !aloft ? contC.map(toW) : null;
+  const pw = parts ? parts.map((h) => fit(thin(h, 6))).filter((h) => h.length >= 3).map((h) => h.map(toW)) : null;
+  const xs = cw.map((p) => p[0]), ys = cw.map((p) => p[1]);
+  return [{ id: `${n.id}~sh`, polys: [], shade: [pw ? { multi: pw, fill: "var(--q-cast)" } : { pts: cw, fill: "var(--q-cast)" }, ...(kw ? [{ pts: kw, fill: "var(--q-contact)" }] : [])], ground: { of: n.id, kind: "floor", base: base.map((v) => R(v[0], v[1])), contact: contC, surface: sf, zs },
+    bb: [Math.min(...xs), Math.min(...ys), zs, Math.max(...xs), Math.max(...ys), zs], layer: "solid", shadow: null }];
+}
+/* a hung thing's shadow on its wall: its front faces laid on the wall plane and moved down and right on screen */
+function wallShades(n, V, scene, view) {
+  const { W, D } = scene, [mx, my] = n.mount, [rx, ry] = rotVec(mx, my, view);
+  if (rx < -0.5 || ry < -0.5) return []; // the wall faces away: the thing is not drawn against it
+  const ax = Math.abs(mx) > 0.5 ? 0 : 1, sg = ax === 0 ? Math.sign(mx) : Math.sign(my);
+  const c = sg > 0 ? Math.min(...V.map((v) => v[ax])) : Math.max(...V.map((v) => v[ax]));
+  // a wall to take the shadow: a solid whose face lies at c
+  const t0 = Math.min(...V.map((v) => v[1 - ax])), t1 = Math.max(...V.map((v) => v[1 - ax])), z0 = Math.min(...V.map((v) => v[2])), z1 = Math.max(...V.map((v) => v[2]));
+  const mine = new Set(leavesOf(n));
+  let wall = false;
+  for (const t of scene.solids || []) for (const l of leavesOf(t)) {
+    if (mine.has(l) || !l.polys) continue;
+    const b = l.bb, face = sg > 0 ? b[3 + ax] : b[ax];
+    if (Math.abs(face - c) < 0.06 && b[1 - ax] < t1 && b[4 - ax] > t0 && b[2] < z1 && b[5] > z0) { const fp = l.polys.find((p) => p.n[ax] * sg > 0.7 && p.n[2] === 0); wall = { mat: fp ? fp.mat : l.polys[0].mat, n: fp ? fp.n : [mx, my, 0] }; break; }
+  }
+  if (!wall) return [];
+  // along the wall, the way that runs right on screen; then down
+  const along = (() => { const u = ax === 0 ? [0, 1] : [1, 0], r = rotVec(u[0], u[1], view), sx = r[0] - r[1]; return sx >= 0 ? u : [-u[0], -u[1]]; })();
+  const ru = rotVec(along[0], along[1], view), steep = ru[0] + ru[1] < 0; // the along direction climbs on screen: drop further
+  const front = [];
+  for (const l of leavesOf(n)) for (const p of l.polys || []) if (p.n[ax] * sg > 0.7 * Math.hypot(...p.n)) front.push(p.pts);
+  if (!front.length) front.push([[t0, z0], [t1, z0], [t1, z1], [t0, z1]].map(([t, z]) => (ax === 0 ? [c, t, z] : [t, c, z])));
+  // the further it stands out of the wall, the further its shadow falls
+  const dep = Math.max(...V.map((v) => Math.abs(v[ax] - c))), ka = 0.04 + 0.35 * dep, kz = (steep ? 0.08 : 0.05) + 0.45 * dep;
+  const lay = (k) => front.map((pts) => pts.map((q) => { const o = [...q]; o[ax] = c; o[0] += along[0] * ka * k; o[1] += along[1] * ka * k; o[2] -= kz * k; return o; }));
+  const cast = lay(1), cont = lay(0.4);
+  const all = cast.flat();
+  const bb = [Math.min(...all.map((p) => p[0])), Math.min(...all.map((p) => p[1])), Math.min(...all.map((p) => p[2])), Math.max(...all.map((p) => p[0])), Math.max(...all.map((p) => p[1])), Math.max(...all.map((p) => p[2]))];
+  bb[ax] = bb[ax + 3] = c;
+  return [{ id: `${n.id}~wsh`, polys: [], shade: [{ multi: cast, fill: "var(--q-cast)" }, { multi: cont, fill: "var(--q-contact)" }], ground: { of: n.id, kind: "wall", c, ax, surface: wall, front: front.length }, bb, layer: "solid", shadow: null }];
+}
+/* add the shadow leaves to a list (and inside groups), each beside the thing that casts it */
+function withShades(list, scene, view, top = false) {
+  const out = [];
+  for (const n of list) {
+    let m = n;
+    if (n.items) { const items = withShades(n.items, scene, view); if (items.length !== n.items.length) m = { ...n, items }; }
+    out.push(m);
+    const auto = top && scene.autoGround && n.shadow !== false && n.layer !== "ground" && !n.shade && !n.ao;
+    // held up: only what has a real footprint (a deck, a hut, a crown) throws a shadow down; posts and rails do not
+    const up = auto && !n.shadow && n.bb[2] > 0.05, big = (n.bb[3] - n.bb[0]) * (n.bb[4] - n.bb[1]) >= 0.8 && Math.min(n.bb[3] - n.bb[0], n.bb[4] - n.bb[1]) >= 0.5;
+    if (n.shadow || n.mount || (auto && (!up || big))) out.push(...shadesOf(up ? { ...n, aloft: true } : n, scene, view));
+  }
+  return out;
+}
+
+/* ---- ambient occlusion -------------------------------------------- */
+/* A soft dark band where a wall meets the floor: on the floor along the wall, and up the wall's foot.
+   A flat leaf { ao: { pts (world), from, to } }: render() fills it with a gradient of --q-ao, dark at
+   `from` and clear at `to`. aoFloor and aoWall make them for a room's side. */
+export function aoBand(pts, from, to, o = {}) {
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), zs = pts.map((p) => p[2]);
+  return { id: o.id || `ao${++SEQ}`, polys: [], ao: { pts, from, to }, bb: [Math.min(...xs), Math.min(...ys), Math.min(...zs), Math.max(...xs), Math.max(...ys), Math.max(...zs)], layer: o.layer || "solid", shadow: null };
+}
+/* side: "N" (y = y0), "S", "W" (x = x0), "E"; r: the room's rectangle { x0, y0, x1, y1 }; wd the band's width */
+export function aoFloor(r, side, wd = 0.5) {
+  const { x0, y0, x1, y1 } = r;
+  if (side === "N") return aoBand([[x0, y0, 0], [x1, y0, 0], [x1, y0 + wd, 0], [x0, y0 + wd, 0]], [x0, y0, 0], [x0, y0 + wd, 0], { layer: "floor" });
+  if (side === "S") return aoBand([[x0, y1 - wd, 0], [x1, y1 - wd, 0], [x1, y1, 0], [x0, y1, 0]], [x0, y1, 0], [x0, y1 - wd, 0], { layer: "floor" });
+  if (side === "W") return aoBand([[x0, y0, 0], [x0 + wd, y0, 0], [x0 + wd, y1, 0], [x0, y1, 0]], [x0, y0, 0], [x0 + wd, y0, 0], { layer: "floor" });
+  return aoBand([[x1 - wd, y0, 0], [x1, y0, 0], [x1, y1, 0], [x1 - wd, y1, 0]], [x1, y0, 0], [x1 - wd, y0, 0], { layer: "floor" });
+}
+export function aoWall(r, side, ht = 0.45) {
+  const { x0, y0, x1, y1 } = r;
+  const q = side === "N" ? [[x0, y0], [x1, y0]] : side === "S" ? [[x0, y1], [x1, y1]] : side === "W" ? [[x0, y0], [x0, y1]] : [[x1, y0], [x1, y1]];
+  return aoBand([[...q[0], 0], [...q[1], 0], [...q[1], ht], [...q[0], ht]], [...q[0], 0], [...q[0], ht]);
+}
+
+/* ---- materials -------------------------------------------------- */
+/* The four families every quarters thing is made of, drawn one way each (the audit of 5 December 2026
+   found wood, metal, cloth and glass drawn four ways). A solid only names its material (a token name, or
+   the kit's three tones of one); render() gives the family's treatment:
+     wood   three tones and the one edge ink, and one grain: a few fine lines along the face's long side,
+            staggered (a fine mark, so it shows from about 96 px up and never at room scale);
+     metal  brass and gold (warm), iron and steel (cool): a hard highlight streak along the edge of each
+            lit face nearest the light, and down the lit side of a round body, where a face is big enough
+            to hold it (12 px across) and the drawing is above the room scale (S 40 and up: at S = 32 a
+            room keeps its bytes for its things). Copper and leather are colours here (book spines), not families;
+     cloth  soft: its inner edges are drawn in its own shadow tone, never the line ink, and it takes no
+            fine marks; the outline ring still holds its silhouette;
+     glass  translucent: what stands behind shows through at reduced strength, with a pale highlight
+            streak across the face; never an opaque panel. (A window's glass is the sky outside, q-win,
+            and stays as it is.)
+   QM lists them; matName() reads a material from a token name or from tones made of one token. */
+export const QM = {
+  wood: { family: "wood" }, woodDark: { family: "wood" }, floor: { family: "wood" }, cork: { family: "wood" }, bamboo: { family: "wood" },
+  brass: { family: "metal", shine: "warm" }, gold: { family: "metal", shine: "warm" },
+  iron: { family: "metal", shine: "cool" }, steel: { family: "metal", shine: "cool" },
+  cloth: { family: "cloth" }, canvas: { family: "cloth" }, cream: { family: "cloth" },
+  glass: { family: "glass" },
+};
+export const GLASS_OPACITY = 0.3;
+export const matName = (m) => (typeof m === "string" ? m : Array.isArray(m) && typeof m[1] === "string" ? (m[1].match(/^var\(--(?:vb|q-wall|q-floor)-([a-zA-Z]+)\)$/) || [])[1] || null : null);
+export const familyOf = (m) => (QM[matName(m)] || {}).family || null;
+const hash1 = (a) => { let h = 2166136261; for (const v of a) h = Math.imul(h ^ Math.round(v * 1000), 16777619); return ((h >>> 0) % 10007) / 10007; };
+
+/* ---- line weight by rank (art/STANDARD.md, section 5) --------------- */
+/* sw is the outline: the outer silhouette, at full weight. Inner edges (where two faces of a thing meet,
+   seams, mullions, panel and stone courses) are 60 percent of it; fine marks (key grids, grain, a screen's
+   text) 40 percent, and they are dropped when they would show under 1 px (k: the smallest size the drawing
+   is shown at over the size it is drawn at, default 1). The outer ring makes up the rest of the outline:
+   a face's stroke shows half its width outside the fill, the ring adds sw - inner beyond that, so the
+   outer edge is never under 1 px (and the ring never under half a pixel: a filter's dilation snaps to
+   whole device pixels). */
+export const RANK = { inner: 0.6, fine: 0.4 };
+export function lineWeights(sw = 1, k = 1) {
+  const inner = RANK.inner * sw, fine = RANK.fine * sw;
+  return { outline: Math.max(sw, 1), inner, fine: fine * k >= 1 ? fine : 0, ring: Math.max(sw - inner, 1 - inner, 0.5) };
+}
+
 /* ---- render ------------------------------------------------------- */
 /* scene: { W, D, floor, back (drawn in the order given, behind everything), ground (flat things), solids }
    cam: { view, S }. Returns { svg (the <svg> element), body, elements, bytes, w, h, order (ids) }. */
@@ -298,46 +549,176 @@ export function render(scene, cam, o = {}) {
   const els = []; // { d, fill, kind, sw?, stroke? }
   const ids = [];
   const push = (e) => els.push(e);
+  const bases = new Map();
 
   const face = (p) => {
     const [nx, ny] = rotVec(p.n[0], p.n[1], view), nz = p.n[2];
     const m = dnorm([nx, ny, nz]);
     if (m[0] + m[1] + m[2] <= 1e-6) return;
-    const t = p.tone ?? toneOf([nx, ny, nz]);
-    push({ d: poly(p.pts), fill: tones(p.mat)[t], kind: "f" });
-    if (p.lines) push({ d: p.lines.map((l) => compact(l.map((q) => pj(...q)), false)).join(""), stroke: tones(p.lineMat || p.mat)[2], kind: "l" });
+    if (p.ao) return drawAo(p);
+    const t = p.tone ?? toneOf([nx, ny, nz]), fam = familyOf(p.mat), T3 = tones(p.mat);
+    if (p.glow) return push({ d: poly(p.pts), fill: T3[t], kind: "s" }); // light, not a surface: no edge, no ring
+    push({ d: poly(p.pts), fill: T3[t], kind: "f", ...(fam === "cloth" ? { stroke: T3[2] } : fam === "glass" ? { op: GLASS_OPACITY } : {}) });
+    if (p.lines) push({ d: p.lines.map((l) => compact(l.map((q) => pj(...q)), false)).join(""), stroke: tones(p.lineMat || p.mat)[2], kind: "l", rank: fam === "cloth" ? "fine" : p.lineRank || "inner" });
+    if (p.pts.length === 4 && !p.tone) {
+      if (fam === "wood" && !p.lines) woodGrain(p);
+      else if (fam === "metal" && t < 2) cand.push([p, QM[matName(p.mat)].shine === "warm" ? "var(--q-shine-warm)" : "var(--q-shine-cool)", 0.2, false]);
+      else if (fam === "glass") cand.push([p, "var(--q-glass-streak)", 0.16, true]);
+    }
+  };
+  /* wood: up to five fine lines along the long side of a face, each over part of its length */
+  const woodGrain = (p) => {
+    const [a, b, , d] = p.pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+    const lu = Math.hypot(...u), lv = Math.hypot(...v), [L, Sd, sw] = lu >= lv ? [u, v, false] : [v, u, true], ls = Math.min(lu, lv);
+    if (ls < 0.06 || Math.max(lu, lv) < 0.2) return;
+    const n = Math.max(1, Math.min(5, Math.round(ls / 0.09))), seed = hash1(a.concat(b)), ln = [];
+    for (let i = 0; i < n; i++) {
+      const f = (i + 0.5) / n, s0 = 0.06 + hash1([seed, i]) * 0.3, s1 = Math.min(0.96, s0 + 0.3 + hash1([i, seed]) * 0.4);
+      const P = (g) => [a[0] + L[0] * g + Sd[0] * f, a[1] + L[1] * g + Sd[1] * f, a[2] + L[2] * g + Sd[2] * f];
+      ln.push(compact([pj(...P(s0)), pj(...P(s1))], false));
+    }
+    void sw;
+    push({ d: ln.join(""), stroke: tones(p.mat)[2], kind: "l", rank: "fine" });
+  };
+  /* metal and glass: a hard streak. Metal: a band along the face's edge nearest the light, inset at the
+     ends. Glass: a slanted band across the face. Only where the face is 12 px across or more. */
+  const streak = (p, fill, wd, slant = false) => {
+    const q = p.pts.map((v) => pj(...v));
+    const side = (i, j) => Math.hypot(q[j][0] - q[i][0], q[j][1] - q[i][1]);
+    if (Math.min(side(0, 1), side(1, 2)) < 12) return;
+    // the pair of opposite edges that runs longer; of the two, the one nearer the upper left
+    const pairs = side(0, 1) >= side(1, 2) ? [[0, 1], [3, 2]] : [[1, 2], [0, 3]];
+    const mid = ([i, j]) => (q[i][0] + q[j][0] + q[i][1] + q[j][1]) / 2;
+    const [e, f] = mid(pairs[0]) <= mid(pairs[1]) ? pairs : [pairs[1], pairs[0]];
+    const L = (g, h) => [q[e[0]][0] + (q[e[1]][0] - q[e[0]][0]) * g + (q[f[0]][0] - q[e[0]][0] + (q[f[1]][0] - q[f[0]][0] - q[e[1]][0] + q[e[0]][0]) * g) * h,
+      q[e[0]][1] + (q[e[1]][1] - q[e[0]][1]) * g + (q[f[0]][1] - q[e[0]][1] + (q[f[1]][1] - q[f[0]][1] - q[e[1]][1] + q[e[0]][1]) * g) * h];
+    const pts = slant ? [L(0.18, 0.04), L(0.3, 0.04), L(0.12, 0.96), L(0.0 + 0.02, 0.96)] : [L(0.12, 0.12), L(0.88, 0.12), L(0.88, 0.12 + wd), L(0.12, 0.12 + wd)];
+    push({ d: compact(pts, true), fill, kind: "s" });
+    if (slant) push({ d: compact([L(0.36, 0.04), L(0.4, 0.04), L(0.3, 0.96), L(0.26, 0.96)], true), fill, kind: "s" });
   };
   const drawCyl = (c) => {
     const [cx, cy] = pj(c.cx, c.cy, c.z), [, ty] = pj(c.cx, c.cy, c.z + c.h);
-    const rx = r1(1.2247 * c.r * S), ry = r1(0.7071 * c.r * S), t = tones(c.mat);
+    const rx = r1(1.2247 * c.r * S), ry = r1(0.7071 * c.r * S), t = tones(c.mat), fam = familyOf(c.mat);
     const x0 = r1(cx), yb = r1(cy), yt = r1(ty);
     for (const q of [[x0 - rx, yb], [x0 + rx, yb], [x0, yb + ry], [x0, yt - ry]]) { minX = Math.min(minX, q[0]); maxX = Math.max(maxX, q[0]); minY = Math.min(minY, q[1]); maxY = Math.max(maxY, q[1]); }
-    push({ d: `M${x0 - rx} ${yt}V${yb}A${rx} ${ry} 0 0 0 ${x0} ${r1(yb + ry)}V${r1(yt + ry)}A${rx} ${ry} 0 0 1 ${x0 - rx} ${yt}Z`, fill: t[1], kind: "f" });
-    push({ d: `M${x0 + rx} ${yt}V${yb}A${rx} ${ry} 0 0 1 ${x0} ${r1(yb + ry)}V${r1(yt + ry)}A${rx} ${ry} 0 0 0 ${x0 + rx} ${yt}Z`, fill: t[2], kind: "f" });
-    push({ d: `M${x0 - rx} ${yt}A${rx} ${ry} 0 1 1 ${x0 + rx} ${yt}A${rx} ${ry} 0 1 1 ${x0 - rx} ${yt}Z`, fill: t[0], kind: "f" });
+    const xl = num(r1(x0 - rx)), xr = num(r1(x0 + rx)), xc = num(x0), Y = num(yt), A = `A${num(rx)} ${num(ry)} 0`;
+    push({ d: `M${xl} ${Y}V${num(yb)}${A} 0 0 ${xc} ${num(r1(yb + ry))}V${num(r1(yt + ry))}${A} 0 1 ${xl} ${Y}Z`, fill: t[1], kind: "f" });
+    push({ d: `M${xr} ${Y}V${num(yb)}${A} 0 1 ${xc} ${num(r1(yb + ry))}V${num(r1(yt + ry))}${A} 0 0 ${xr} ${Y}Z`, fill: t[2], kind: "f" });
+    push({ d: `M${xl} ${Y}${A} 1 1 ${xr} ${Y}${A} 1 1 ${xl} ${Y}Z`, fill: t[0], kind: "f" });
+    if (fam === "glass") for (const e of els.slice(-3)) e.op = GLASS_OPACITY;
+    // metal and glass: a streak down the lit side of the body
+    if ((fam === "metal" || fam === "glass") && S >= 40 && rx >= 10 && yb - yt >= 8) {
+      const a = r1(x0 - rx * 0.62), b = r1(x0 - rx * (fam === "glass" ? 0.5 : 0.42)), k = (x) => r1(ry * Math.sqrt(Math.max(0, 1 - ((x - x0) / rx) ** 2)));
+      push({ d: `M${a} ${r1(yt + k(a) + 1)}H${b}V${r1(yb + k(b) - 1)}H${a}Z`, fill: fam === "glass" ? "var(--q-glass-streak)" : QM[matName(c.mat)].shine === "warm" ? "var(--q-shine-warm)" : "var(--q-shine-cool)", kind: "s" });
+    }
   };
-  const drawLeaf = (s) => { ids.push(s.bb.map((v) => r1(v)).join(",")); if (s.cyl) drawCyl(s.cyl); for (const p of s.polys) face(p); };
-  const drawNode = (s) => { if (s.items) { for (const i of order(s.items, view, W, D)) drawNode(s.items[i]); } else drawLeaf(s); };
-  const drawList = (list) => { for (const i of order(list, view, W, D)) drawNode(list[i]); };
+  const grounds = [], defs = new Map();
+  let cand = [];
+  const shPath = (sh) => (sh.multi ? sh.multi.map((pts) => poly(pts)).join("") : poly(sh.pts));
+  const drawShade = (s) => {
+    for (const sh of s.shade) {
+      const d = shPath(sh);
+      push({ d, fill: sh.fill, kind: "s" });
+    }
+    if (s.ground) grounds.push(s.ground);
+  };
+  const drawAo = (s) => {
+    // the band fades across its width: the gradient runs square to its long edge (pts[0] to pts[1]) on
+    // screen, from the point of that edge's line nearest the origin, so bands on one line share it
+    const pts = s.ao.pts || s.pts, a = pj(...s.ao.from), b = pj(...s.ao.to), e0 = pj(...pts[0]), e1 = pj(...pts[1]);
+    let ex = e1[0] - e0[0], ey = e1[1] - e0[1]; const el = Math.hypot(ex, ey) || 1; ex /= el; ey /= el;
+    const vx = b[0] - a[0], vy = b[1] - a[1], t = vx * ex + vy * ey, px = vx - t * ex, py = vy - t * ey;
+    const ta = a[0] * ex + a[1] * ey, ox = a[0] - ta * ex, oy = a[1] - ta * ey;
+    const base = s.ao.color ? "qg" + s.ao.color.replace(/^q-/, "") : "qao"; if (s.ao.color) bases.set(base, s.ao.color);
+    const g = `href="#${base}" x1="${r1(ox)}" y1="${r1(oy)}" x2="${r1(ox + px)}" y2="${r1(oy + py)}"`;
+    let id = defs.get(g);
+    if (!id) { let h = 0; for (const ch of g) h = (h * 31 + ch.charCodeAt(0)) >>> 0; id = "qao" + h.toString(36); defs.set(g, id); }
+    push({ d: poly(pts), fill: `url(#${id})`, kind: "s" });
+  };
+  const drawLeaf = (s) => {
+    if (s.shade) return drawShade(s);
+    if (s.ao) return drawAo(s);
+    ids.push(s.bb.map((v) => r1(v)).join(",")); if (s.cyl) drawCyl(s.cyl);
+    cand = []; for (const p of s.polys) face(p);
+    // one streak a part: on its biggest lit metal or glass face
+    if (cand.length && S >= 40) { const ar = (p) => { const q = p.pts.map((v) => pj(...v)); return area2(q); }; cand.sort((a, b) => ar(b[0]) - ar(a[0])); streak(...cand[0]); }
+  };
+  /* Line weight by rank (art/STANDARD.md, section 5): every face is stroked at the inner weight, and each
+     thing (a top-level solid, or a nested one that casts its own shadow) is wrapped in a group whose filter
+     lays a ring of line ink round its silhouette, so only its outer edge reaches the full weight. Plain
+     structure drawn one after another (wall pieces, floor slabs) shares one ring, so a wall reads as one. */
+  let run = false;
+  const open = (rim = false) => { push({ kind: "open", ...(rim ? { rim } : {}) }); };
+  // a dark machine: standing, and most of its surface iron or steel
+  const area3 = (P) => { let x = 0, y = 0, z = 0; for (let i = 1; i + 1 < P.length; i++) { const a = P[0], b = P[i], c = P[i + 1], u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; x += u[1] * v[2] - u[2] * v[1]; y += u[2] * v[0] - u[0] * v[2]; z += u[0] * v[1] - u[1] * v[0]; } return Math.hypot(x, y, z) / 2; };
+  const RIMMED = new Set(["iron", "steel", "lacquer"]);
+  const dark = (s) => { const b = s.bb; if (b && b[5] - b[2] < 0.3 * Math.max(b[3] - b[0], b[4] - b[1])) return false; // a standing machine, not a flat one
+    let n = 0, k = 0; for (const l of leavesOf(s)) for (const p of l.polys || []) { const a = area3(p.pts); n += a; if (RIMMED.has(matName(p.mat))) k += a; } return n > 0 && k / n > 0.5; };
+  const close = () => { push({ kind: "close" }); };
+  const isThing = (s) => !!(s.shadow || s.mount);
+  const drawNode = (s, top = false) => {
+    if (s.shade || s.ao) { if (run) { close(); run = false; } return drawLeaf(s); }
+    const plain = !s.items && !isThing(s);
+    if (top && plain) { if (!run) { open(); run = true; } return drawLeaf(s); }
+    if (run) { close(); run = false; }
+    const wrap = top || isThing(s);
+    if (wrap) open(isThing(s) && dark(s));
+    if (s.items) {
+      // the shadows of the things on one surface (a desk's spots) go down together where the first falls:
+      // all lie flat under whatever stands there, so one cast path and one contact path serve them all
+      const flat = s.items.filter((i) => i.shade && i.ground && i.ground.kind === "floor"), done = new Set();
+      for (const i of order(s.items, view, W, D)) {
+        const it = s.items[i], shs = flat.includes(it) ? flat.filter((q) => Math.abs(q.ground.zs - it.ground.zs) < 1e-6) : [];
+        if (shs.length > 1) {
+          if (done.has(it.ground.zs)) continue; done.add(it.ground.zs);
+          for (const k of [0, 1]) for (const q of shs) if (q.shade[k]) push({ d: shPath(q.shade[k]), fill: q.shade[k].fill, kind: "s" });
+          for (const q of shs) grounds.push(q.ground);
+          continue;
+        }
+        drawNode(it);
+      }
+    } else drawLeaf(s);
+    if (wrap) close();
+  };
+  const drawList = (list) => { for (const i of order(list, view, W, D)) drawNode(list[i], true); if (run) { close(); run = false; } };
 
-  // 1. the floor, then flat things (a rug), then contact shadows, then everything standing.
-  for (const s of scene.floor || []) drawNode(s);
-  for (const s of scene.back || []) drawNode(s);
+  // 1. the floor (and its occlusion bands), then flat things (a rug), then everything standing, each
+  // thing's shadows sorted in beside it (they lie flat on what it stands on).
+  for (const s of scene.floor || []) drawNode(s, true);
+  for (const s of scene.back || []) drawNode(s, true);
+  if (run) { close(); run = false; }
   drawList(scene.ground || []);
-  const sh = [];
-  for (const s of [...(scene.ground || []), ...(scene.solids || [])]) if (s.shadow) { const [a, b, c, d] = s.shadow, k = 0.14; sh.push(poly([[a + k, b + k, 0], [c + k, b + k, 0], [c + k, d + k, 0], [a + k, d + k, 0]])); }
-  const shapeAt = els.length;
-  if (sh.length) push({ d: sh.join(""), fill: "var(--vb-shadow)", kind: "s" });
-  drawList(scene.solids || []);
+  // shadows that lie on the ground (z = 0) are under everything standing, so they go down first, all the
+  // casts as one path and then all the contacts as one (overlapping casts do not darken twice)
+  const all = withShades(scene.solids || [], scene, view, true), low = all.filter((s) => s.shade && s.ground.kind === "floor" && (s.ground.surface ? s.ground.surface.floor : s.bb[5] <= 1e-3));
+  for (const k of [0, 1]) for (const s of low) if (s.shade[k]) push({ d: shPath(s.shade[k]), fill: s.shade[k].fill, kind: "s" });
+  for (const s of low) grounds.push(s.ground);
+  drawList(all.filter((s) => !low.includes(s)));
 
-  // merge neighbours with the same fill (the painter's order is kept)
+  // merge neighbours with the same fill (the painter's order is kept); drop empty rings
   const out = []; let last = null;
   for (const e of els) {
-    if (last && e.kind === "f" && last.kind === "f" && e.fill === last.fill) last.d += e.d; else { last = { ...e }; out.push(last); }
+    if (e.kind === "close" && last && last.kind === "open") { out.pop(); last = out[out.length - 1] || null; continue; }
+    if (last && (e.kind === "f" || e.kind === "s") && last.kind === e.kind && e.fill === last.fill && e.stroke === last.stroke && e.op === last.op) last.d += e.d; else { last = { ...e }; out.push(last); }
   }
   const pad = 3;
   const w = Math.ceil(maxX - minX + 2 * pad), h = Math.ceil(maxY - minY + 2 * pad), vx = r1(minX - pad), vy = r1(minY - pad);
-  const body = out.map((e) => e.kind === "f" ? `<path d="${e.d}" fill="${e.fill}"/>` : e.kind === "s" ? `<path d="${e.d}" fill="${e.fill}" stroke="none"/>` : `<path d="${e.d}" fill="none" stroke="${e.stroke}" stroke-width=".6"/>`).join("");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vx} ${vy} ${w} ${h}" width="${w}" height="${h}"><g stroke="var(--vb-line)" stroke-width="${o.sw ?? 1}" stroke-linejoin="round">${body}</g></svg>`;
-  return { svg, body, elements: out.length + 2, bytes: Buffer.byteLength(svg), w, h, order: ids };
+  const L = lineWeights(o.sw ?? 1, (o.minShow ?? h) / h), lw = (v) => String(Math.round(v * 100) / 100).replace(/^0\./, ".");
+  const fid = "qol" + lw(L.ring).replace(".", "_");
+  // the ring: the thing's solid parts (alpha over about half, so glows and sheens are left out), grown by
+  // the ring's width, filled with line ink, and the thing drawn over it
+  const ring = `<filter id="${fid}"><feComponentTransfer in="SourceAlpha"><feFuncA type="linear" slope="3" intercept="-1.6"/></feComponentTransfer><feMorphology operator="dilate" radius="${lw(L.ring)}" result="d"/><feFlood flood-color="var(--vb-line)"/><feComposite in2="d" operator="in"/><feComposite in="SourceGraphic"/></filter>`;
+  // one gradient holds the stops; each band's gradient borrows them (href) and sets only its line
+  const stops = (id, c) => `<linearGradient id="${id}"><stop offset="0" stop-color="var(--${c})"/><stop offset="1" stop-color="var(--${c})" stop-opacity="0"/></linearGradient>`;
+  const usesAo = [...defs.keys()].some((g) => g.startsWith('href="#qao"'));
+  const grads = defs.size ? (usesAo ? stops("qao", "q-ao") : "") + [...bases].map(([id, c]) => stops(id, c)).join("") + [...defs].map(([g, id]) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" ${g}/>`).join("") : "";
+  const rings = out.filter((e) => e.kind === "open").length, rims = out.some((e) => e.kind === "open" && e.rim);
+  /* the rim: a dark thing (iron and steel machines) catches the light along its upper-left edges at night.
+     The thing's own shape, less itself moved down and right, is that edge; it is filled with --q-rim (clear
+     by day) over the thing, inside its outline ring (a second filter, inside the ring's group) */
+  const rw = lw(Math.max(1, L.inner * 1.2)), stack = [];
+  const rim = rims ? `<filter id="qrim"><feOffset in="SourceAlpha" dx="${rw}" dy="${rw}"/><feComposite in="SourceAlpha" operator="out" result="e"/><feFlood flood-color="var(--q-rim)"/><feComposite in2="e" operator="in"/><feComposite in2="SourceGraphic"/></filter>` : "";
+  const body = `<defs>${grads}${rings ? ring : ""}${rim}</defs>`.replace("<defs></defs>", "") + out.map((e) => e.kind === "open" ? (stack.push(!!e.rim), `<g filter="url(#${fid})">${e.rim ? '<g filter="url(#qrim)">' : ""}`) : e.kind === "close" ? (stack.pop() ? "</g></g>" : "</g>") : e.kind === "f" ? `<path d="${e.d}" fill="${e.fill}"${e.stroke ? ` stroke="${e.stroke}"` : ""}${e.op ? ` fill-opacity="${e.op}"` : ""}/>` : e.kind === "s" ? `<path d="${e.d}" fill="${e.fill}" stroke="none"/>` : e.rank === "fine" && !L.fine ? "" : `<path d="${e.d}" fill="none" stroke="${e.stroke}" stroke-width="${lw(e.rank === "fine" ? L.fine : L.inner)}"/>`).join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vx} ${vy} ${w} ${h}" width="${w}" height="${h}"><g stroke="var(--vb-line)" stroke-width="${lw(L.inner)}" stroke-linejoin="round">${body}</g></svg>`;
+  return { svg, body, elements: out.filter((e) => e.kind !== "close").length + 2 + (rings ? 6 : 0) + (rims ? 6 + out.filter((e) => e.rim).length : 0), bytes: Buffer.byteLength(svg), w, h, order: ids, grounds, weights: L };
 }

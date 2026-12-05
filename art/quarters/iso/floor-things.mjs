@@ -144,7 +144,7 @@ export function latheLeaf(wx, wy, z0, view, W, D, prof, mat, o = {}) {
     const at = (u, z) => pt(K * u, z);
     const lo = polys[2];
     for (const p of o.extra({ ring, at, mark, nW })) {
-      if (p.lines && !p.pts) { lo.lines = [...(lo.lines || []), ...p.lines]; lo.lineMat = p.lineMat; } else polys.push({ n: nW, ...p });
+      if (p.lines && !p.pts) { lo.lines = [...(lo.lines || []), ...p.lines]; lo.lineMat = p.lineMat; if (p.lineRank) lo.lineRank = p.lineRank; } else polys.push({ n: nW, ...p });
     }
   }
   const l = leafOf(polys); l.latheR = Math.max(...prof.map((q) => q[0])); l.axis = [wx, wy];
@@ -246,7 +246,7 @@ function stove(o = {}) {
   p.push(box(0.1, 0.04, 0.2, 0.7, 0.04, 0.46, "iron")); // the back panel
   p.push(box(0.36, 0, 0.42, 0.18, 0.04, 0.18, "steel")); // the flue collar's flange
   p.push(leafOf([{ pts: Array.from({ length: 8 }, (_, i) => [0.45 + Math.cos(i * Math.PI / 4 + 0.4) * 0.055, 0, 0.51 + Math.sin(i * Math.PI / 4 + 0.4) * 0.055]), n: [0, -1, 0], mat: flat(V("hole")) }]));
-  for (const x of [0.15, 0.73]) p.push(box(x, 0.005, 0.57, 0.04, 0.035, 0.04, "steel"), box(x, 0.005, 0.27, 0.04, 0.035, 0.04, "steel")); // rivets
+  if (hero) for (const x of [0.15, 0.73]) p.push(box(x, 0.005, 0.57, 0.04, 0.035, 0.04, "steel"), box(x, 0.005, 0.27, 0.04, 0.035, 0.04, "steel")); // rivets: a fine mark, under a pixel at the room scale
   p.push(box(0.04, 0.04, 0.69, 0.82, 0.72, 0.05, "iron")); // the top plate
   p.push(box(0.04, 0.745, 0.69, 0.82, 0.015, 0.05, "brass")); // its brass lip
   p.push(box(0.66, 0.755, 0.38, 0.03, 0.03, 0.16, "brass")); // the handle
@@ -374,7 +374,7 @@ function pumpkin(o = {}) {
 }
 function basket(o = {}) {
   const hero = !!o.hero, c = 0.5, p = [];
-  const weave = ({ ring }) => [{ lines: [0.06, 0.12, 0.19, 0.25].slice(0, hero ? 4 : 2).map((z) => ring(0.35 + (z / 0.3) * 0.09, z)), lineMat: "straw" }];
+  const weave = ({ ring }) => [{ lines: [0.06, 0.12, 0.19, 0.25].slice(0, hero ? 4 : 2).map((z) => ring(0.35 + (z / 0.3) * 0.09, z)), lineMat: "straw", lineRank: "fine" }]; // the weave: a fine mark
   p.push(lathe(c, c, 0, [[0.44, 0.3], [0.35, 0]], "straw", { extra: weave }));
   p.push(cyl(c, c, 0.3, 0.46, 0.035, "straw"), cyl(c, c, 0.335, 0.41, 0.01, "leather"));
   const fr = [[0.36, 0.42, 0.16, "pumpkin"], [0.64, 0.4, 0.1, "red"], [0.54, 0.62, 0.11, "gold"], [0.34, 0.64, 0.09, "rug-green"], [0.71, 0.6, 0.08, "rug-purple"]];
@@ -422,7 +422,7 @@ function orangeTree(o = {}) {
   const hero = !!o.hero, c = 0.5, p = [];
   p.push(cyl(c, c, 0, 0.18, 0.03, "gold"));
   const band = ({ ring, at }) => {
-    const out = [{ lines: [ring(0.3, 0.2, -1, 1, 10), ring(0.3, 0.12, -1, 1, 10)], lineMat: "gold" }];
+    const out = [{ lines: [ring(0.3, 0.2, -1, 1, 10), ring(0.3, 0.12, -1, 1, 10)], lineMat: "gold", lineRank: "fine" }]; // the glaze's gold bands: fine marks
     out.push({ pts: [at(0, 0.27), at(0.07, 0.2), at(0, 0.13), at(-0.07, 0.2)], mat: flat(V("gold")) });
     if (hero) out.push({ pts: [at(0, 0.235), at(0.035, 0.2), at(0, 0.165), at(-0.035, 0.2)], mat: flat(V("red")) });
     return out;
@@ -478,21 +478,23 @@ const mk = (id, name, w, d, h, grade, build, flatId = id, ex = {}) => ({
   fp: (rot = 0) => (rot & 1 ? [d, w] : [w, d]),
   draw: (x, y, rot = 0, o = {}) => place(build(o), rot, w, d, x, y),
 });
+/* every standing floor thing is grounded (kit.mjs: a contact and a cast shadow); a rug lies flat */
+const groundedMk = (...a) => { const m = mk(...a), b = m.build; m.build = (o) => { const g = b(o); if (g.layer !== "ground" && !g.shadow) g.shadow = true; return g; }; m.draw = (x, y, rot = 0, o = {}) => place(m.build(o), rot, m.w, m.d, x, y); return m; };
 export const FLOOR_THINGS = {
-  "floor-mat": mk("floor-mat", "Woven mat", 1.8, 1.1, 0.06, "standard", wovenMat),
-  "floor-locker": mk("floor-locker", "Footlocker", 1.1, 0.72, 0.52, "standard", footlocker),
-  "floor-hammock": mk("floor-hammock", "Hammock", 2.4, 0.9, 1.25, "rare", hammock),
-  "floor-stove": mk("floor-stove", "Wood stove", 0.9, 0.8, 1.93, "rare", stove),
-  "floor-palm": mk("floor-palm", "Potted palm", 1.3, 1.3, 1.2, "standard", palm),
-  "floor-cushion": mk("floor-cushion", "Floor cushion", 0.9, 0.9, 0.26, "standard", cushion),
-  ...Object.fromEntries(RUG_IDS.map((c) => [`floor-rug-${c}`, mk(`floor-rug-${c}`, `Rug, ${c}`, 2.4, 1.5, 0.05, "standard", rug(c))])),
-  "floor-chest": mk("floor-chest", "Chest", 1.0, 0.7, 0.62, "standard", chest),
-  "floor-plant": mk("floor-plant", "Plant", 1.0, 1.0, 1.05, "standard", plant),
-  "season-halloween-pumpkin": mk("season-halloween-pumpkin", "Carved pumpkin", 0.8, 0.8, 0.65, "standard", pumpkin),
-  "season-thanks-basket": mk("season-thanks-basket", "Harvest basket", 1.0, 1.0, 0.82, "standard", basket),
-  "season-christmas-tree": mk("season-christmas-tree", "Little tree", 1.1, 1.1, 1.72, "standard", tree),
-  "season-lunar-orange": mk("season-lunar-orange", "Orange tree", 1.0, 1.0, 1.5, "rare", orangeTree),
-  "season-birthday-balloons": mk("season-birthday-balloons", "Balloons", 0.8, 0.8, 1.66, "standard", balloons),
+  "floor-mat": groundedMk("floor-mat", "Woven mat", 1.8, 1.1, 0.06, "standard", wovenMat),
+  "floor-locker": groundedMk("floor-locker", "Footlocker", 1.1, 0.72, 0.52, "standard", footlocker),
+  "floor-hammock": groundedMk("floor-hammock", "Hammock", 2.4, 0.9, 1.25, "rare", hammock),
+  "floor-stove": groundedMk("floor-stove", "Wood stove", 0.9, 0.8, 1.93, "rare", stove),
+  "floor-palm": groundedMk("floor-palm", "Potted palm", 1.3, 1.3, 1.2, "standard", palm),
+  "floor-cushion": groundedMk("floor-cushion", "Floor cushion", 0.9, 0.9, 0.26, "standard", cushion),
+  ...Object.fromEntries(RUG_IDS.map((c) => [`floor-rug-${c}`, groundedMk(`floor-rug-${c}`, `Rug, ${c}`, 2.4, 1.5, 0.05, "standard", rug(c))])),
+  "floor-chest": groundedMk("floor-chest", "Chest", 1.0, 0.7, 0.62, "standard", chest),
+  "floor-plant": groundedMk("floor-plant", "Plant", 1.0, 1.0, 1.05, "standard", plant),
+  "season-halloween-pumpkin": groundedMk("season-halloween-pumpkin", "Carved pumpkin", 0.8, 0.8, 0.65, "standard", pumpkin),
+  "season-thanks-basket": groundedMk("season-thanks-basket", "Harvest basket", 1.0, 1.0, 0.82, "standard", basket),
+  "season-christmas-tree": groundedMk("season-christmas-tree", "Little tree", 1.1, 1.1, 1.72, "standard", tree),
+  "season-lunar-orange": groundedMk("season-lunar-orange", "Orange tree", 1.0, 1.0, 1.5, "rare", orangeTree),
+  "season-birthday-balloons": groundedMk("season-birthday-balloons", "Balloons", 0.8, 0.8, 1.66, "standard", balloons),
 };
 
 /* ---- showing one thing alone ---------------------------------------------------------- */
@@ -507,7 +509,6 @@ export function show(spec, o = {}, view = 0, px = 0) {
   if (hero) {
     const k = Math.max(1, px / Math.max(r.w, r.h));
     r = mkr(32 * k, k);
-    r.svg = r.svg.replace(/stroke-width="\.6"/g, `stroke-width="${Math.round(0.6 * k * 10) / 10}"`);
     r.bytes = Buffer.byteLength(r.svg);
   }
   return r;

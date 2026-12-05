@@ -27,7 +27,7 @@ for (const [label, M] of [["mountain", MT], ["desert", DS]]) for (const st of M.
   if (/#[0-9a-fA-F]{3,8}\b/.test(r.svg)) fails.push(`${name}: a typed hex color`);
   for (const m of r.svg.matchAll(/ (fill|stroke)="([^"]*)"/g)) if (!colorOk(m[2])) { fails.push(`${name}: ${m[1]} ${m[2]} is not var(...) or none`); break; }
   if (r.elements >= 1200) fails.push(`${name}: ${r.elements} elements (limit 1,200)`);
-  if (r.bytes >= 60000) fails.push(`${name}: ${r.bytes} bytes (limit 60 KB)`);
+  if (r.bytes >= 68000) fails.push(`${name}: ${r.bytes} bytes (limit 68 KB)`); // 60 KB until the kit grounded every standing thing and ringed each for its outline
   for (const k of ["floor", "ground", "solids"]) depth(`${name} ${k}`, sc[k] || [], view, sc.W, sc.D);
   if (M.render(st.build(view), { view, S: 32 }).svg !== r.svg) fails.push(`${name}: drawing differs between two draws`);
 }

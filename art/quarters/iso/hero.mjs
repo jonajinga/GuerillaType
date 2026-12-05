@@ -40,7 +40,7 @@ const sheetTop = (pts, z, mat, o = {}) => ({ pts: pts.map(([x, y]) => [x, y, z])
 
 /* move and turn a built solid (a leaf's polys, a group's items) */
 function mapSolid(s, fp, fn, fcyl) {
-  if (s.items) { const items = s.items.map((i) => mapSolid(i, fp, fn, fcyl)); const g = group(items, { id: s.id }); g.layer = s.layer; g.shadow = s.shadow ? fcyl(s.shadow) : null; g.spot = s.spot; return g; }
+  if (s.items) { const items = s.items.map((i) => mapSolid(i, fp, fn, fcyl)); const g = group(items, { id: s.id }); g.layer = s.layer; g.shadow = s.shadow ? (Array.isArray(s.shadow) ? fcyl(s.shadow) || true : s.shadow) : null; g.spot = s.spot; if (s.mount) g.mount = s.mount; return g; }
   const polys = s.polys.map((p) => { const q = { ...p, pts: p.pts.map(fp), n: fn(p.n) }; if (p.lines) q.lines = p.lines.map((l) => l.map(fp)); return q; });
   const m = { ...s, polys };
   if (s.cyl) { const [cx, cy, z] = fp([s.cyl.cx, s.cyl.cy, s.cyl.z]); m.cyl = { ...s.cyl, cx, cy, z }; m.bb = [cx - s.cyl.r, cy - s.cyl.r, z, cx + s.cyl.r, cy + s.cyl.r, z + s.cyl.h]; } else m.bb = bbOf(polys);
@@ -83,7 +83,7 @@ function grain(b, n, seed = 0) {
     const y = y0 + (y1 - y0) * (i + 0.5) / n, a = x0 + (x1 - x0) * (0.04 + hash(seed + i) * 0.3), c = a + (x1 - x0) * (0.3 + hash(seed + i + 9) * 0.4);
     ln.push([[a, y, z], [Math.min(c, x1 - 0.03), y, z]]);
   }
-  p.lines = [...(p.lines || []), ...ln]; p.lineMat = p.lineMat || p.mat; return b;
+  p.lines = [...(p.lines || []), ...ln]; p.lineMat = p.lineMat || p.mat; p.lineRank = "fine"; return b;
 }
 
 /* a sloped keyboard: back height hb, front height hf (it falls toward +y); keys as lines on the top */
@@ -104,7 +104,7 @@ function wedge(x, y, z, w, d, hb, hf, mat, o = {}) {
     const Y0 = y + m + (d - 2 * m) * r / (rows + 1), Y1 = y + m + (d - 2 * m) * (r + 1) / (rows + 1);
     for (let c = 1; c < cols; c++) { const X = x + m + (w - 2 * m) * (c + (r % 2 ? 0.5 : 0)) / cols; if (X < x1 - m) ln.push([[X, Y0, zAt(Y0)], [X, Y1, zAt(Y1)]]); }
   }
-  if (ln.length) { polys[0].lines = ln; polys[0].lineMat = o.lineMat || mat; }
+  if (ln.length) { polys[0].lines = ln; polys[0].lineMat = o.lineMat || mat; polys[0].lineRank = "fine"; }
   return leafOf(polys, o);
 }
 
@@ -117,7 +117,7 @@ export function screenPolys(Y, x0, x1, z0, z1, bg, ink, back = false) {
     lines.push([[a, Y, zz], [a + Wd * len * 0.88, Y, zz]], [[a, Y, zz - 0.018], [a + Wd * len * 0.88, Y, zz - 0.018]]);
   });
   const pts = [[x0, Y, z0], [x1, Y, z0], [x1, Y, z1], [x0, Y, z1]];
-  return [{ pts, n: [0, 1, 0], mat: bg, lines, lineMat: flat(ink) }];
+  return [{ pts, n: [0, 1, 0], mat: bg, lines, lineMat: flat(ink), lineRank: "fine" }];
 }
 const SCR = {
   desktop: { idle: [flat(V("hole")), V("glass")], lit: [flat(V("sky")), V("iron-lo")] },
@@ -142,7 +142,7 @@ const DESK_W = 2.4, DESK_D = 1.2, TOP = 1.0, TZ = TOP + 0.006;
 export function deskLamp(o = {}) {
   const lit = o.lit !== false, hero = !!o.hero, z = o.z ?? TZ;
   const p = [];
-  if (lit) p.push(leafOf([sheetTop([[0.24, 0.3], [0.54, 0.3], [0.56, 0.56], [0.2, 0.56]], TOP + 0.003, tri("straw"))], { id: "pool" }));
+  if (lit) p.push(leafOf([sheetTop([[0.24, 0.3], [0.54, 0.3], [0.56, 0.56], [0.2, 0.56]], TOP + 0.003, flat("var(--q-lamp-pool)"), { glow: true })], { id: "pool" }));
   p.push(cyl(0.2, 0.2, z, 0.1, 0.04, "brass"));
   p.push(box(0.185, 0.185, z + 0.04, 0.03, 0.03, 0.36, "brass"));
   p.push(box(0.16, 0.12, z + 0.4, 0.34, 0.26, 0.1, "pine"));
@@ -160,8 +160,8 @@ export function deskBook(o = {}) {
   const L = box(1.49, 0.39, z + 0.03, 0.265, 0.5, 0.04, "page"), R = box(1.765, 0.39, z + 0.03, 0.265, 0.5, 0.04, "page");
   if (hero) for (const [b, x0] of [[L, 1.49], [R, 1.765]]) {
     const ln = []; for (let i = 0; i < 6; i++) { const y = 0.45 + i * 0.062, len = i === 5 ? 0.1 : 0.19; ln.push([[x0 + 0.03, y, z + 0.07], [x0 + 0.03 + len, y, z + 0.07]]); }
-    b.polys[0].lines = ln; b.polys[0].lineMat = tri("iron");
-  } else { L.polys[0].lines = [[[1.52, 0.5, z + 0.07], [1.72, 0.5, z + 0.07]], [[1.52, 0.65, z + 0.07], [1.72, 0.65, z + 0.07]]]; L.polys[0].lineMat = tri("iron"); }
+    b.polys[0].lines = ln; b.polys[0].lineMat = tri("iron"); b.polys[0].lineRank = "fine";
+  } else { L.polys[0].lines = [[[1.52, 0.5, z + 0.07], [1.72, 0.5, z + 0.07]], [[1.52, 0.65, z + 0.07], [1.72, 0.65, z + 0.07]]]; L.polys[0].lineMat = tri("iron"); L.polys[0].lineRank = "fine"; }
   const ribbon = leafOf([sheetTop([[1.75, 0.8], [1.78, 0.8], [1.78, 0.96], [1.75, 0.96]], z + 0.072, tri("red"))]);
   return tag(G([cover, L, R, ribbon]), "book");
 }
@@ -188,6 +188,7 @@ function deskBuild(o = {}) {
   if (o.keyboard !== false) spots.push(deskKeyboard(o));
   if (o.book !== false) spots.push(move(deskBook(o), 0, 0.11, 0)); // forward, to leave the thing spot its depth
   if (o.thing !== false) spots.push(deskThing(o));
+  for (const sp of spots) sp.shadow = true; // each casts on the desk top (kit.mjs)
   return group([...parts, ...spots], { id: "desk", shadow: [0, 0, w, d] });
 }
 
@@ -467,17 +468,18 @@ function shelfGlass(o = {}) {
   p.push(box(0, 0, H - 0.1, w, d, 0.1, "woodDark"));
   if (hero) p.push(box(-0.02, -0.0, H - 0.02, w + 0.04, d + 0.02, 0.025, "woodDark"));
   for (const [x, y] of [[0, 0], [w - 0.04, 0], [0, d - 0.04], [w - 0.04, d - 0.04]]) p.push(box(x, y, 0.14, 0.04, 0.04, H - 0.24, "woodDark"));
-  p.push(box(0.04, 0, 0.14, w - 0.08, 0.03, H - 0.24, "night"));
-  p.push(box(0.04, 0.03, 0.14, w - 0.08, d - 0.07, 0.012, "night"));
+  // a pale cloth lining at the back and on the floor of the case, so the glass reads as clear (the kit's glass)
+  p.push(box(0.04, 0, 0.14, w - 0.08, 0.03, H - 0.24, "cloth"));
+  p.push(box(0.04, 0.03, 0.14, w - 0.08, d - 0.07, 0.012, "cloth"));
   const set = o.set || ["medal", "cup", "plaque"];
   // the stands: three steps, so each trophy shows
   const xs = [0.25, 0.65, 1.05], zs = [0.152, 0.152, 0.152];
   if (hero) { p.push(box(0.13, 0.12, 0.152, 0.24, 0.2, 0.06, "woodDark"), box(0.53, 0.12, 0.152, 0.24, 0.2, 0.1, "woodDark"), box(0.93, 0.12, 0.152, 0.24, 0.2, 0.04, "woodDark")); zs[0] = 0.212; zs[1] = 0.252; zs[2] = 0.192; }
   set.forEach((kd, i) => p.push(tro(kd, xs[i], 0.22, zs[i], 1.0, { hero, rare: kd !== "medal", ribbon: "blue" })));
-  // the glass: the sheen on the front pane, and the pane's edge at the end
-  p.push(box(0.12, d - 0.012, 0.2, 0.07, 0.012, H - 0.4, "glass"));
-  p.push(box(0.24, d - 0.012, 0.2, 0.025, 0.012, H - 0.4, "glass"));
-  if (hero) { p.push(box(w - 0.012, 0.1, 0.2, 0.012, 0.06, H - 0.4, "glass"), box(w - 0.3, d - 0.012, 0.2, 0.04, 0.012, H - 0.4, "glass")); p.push(box(0.6, d - 0.0, 0.05, 0.1, 0.012, 0.04, "brass")); }
+  // the glass: one clear front pane and one end pane (the kit draws glass translucent, with its streak)
+  p.push(box(0.04, d - 0.012, 0.14, w - 0.08, 0.012, H - 0.24, "glass"));
+  p.push(box(w - 0.016, 0.04, 0.14, 0.012, d - 0.08, H - 0.24, "glass"));
+  if (hero) p.push(box(0.6, d - 0.0, 0.05, 0.1, 0.012, 0.04, "brass"));
   return group(p, { id: "shelf-glass" });
 }
 
@@ -614,7 +616,9 @@ function gardenBed(o = {}) {
 /* ======================================================================
    The specs. draw(x, y, rot, o): the thing placed in the room; o.z lifts it (on a desk, on a wall). */
 export function lift(s, dz) { return dz ? move(s, 0, 0, dz) : s; }
-const mkSpec = (id, name, w, d, h, build, ex = {}) => ({
+/* grounding (kit.mjs): a hung thing casts on its wall (its front is local +y), a standing one on what it stands on */
+const grounded = (build, ex) => (o) => { const g = build(o); if (ex.hung) g.mount = [0, 1]; else if (!ex.doorway && !g.shadow) g.shadow = true; return g; };
+const mkSpec = (id, name, w, d, h, build0, ex = {}, build = grounded(build0, ex)) => ({
   id, name, w, d, h, build, ...ex,
   fp: (rot = 0) => (rot & 1 ? [d, w] : [w, d]),
   draw: (x, y, rot = 0, o = {}) => {
@@ -623,7 +627,7 @@ const mkSpec = (id, name, w, d, h, build, ex = {}) => ({
     const placed = lift(place(build({ ...o, noLathe: true }), rot, w, d, x, y), o.z || 0);
     const [fw, fd] = rot & 1 ? [d, w] : [w, d], [rx, ry] = rotVec(BELL_AX[0] - w / 2, BELL_AX[1] - d / 2, rot);
     const lathe = latheLeaf(x + fw / 2 + rx, y + fd / 2 + ry, o.z || 0, o.view || 0, o.W, o.D, BELL_PROF);
-    return group([...placed.items, lathe], { id: "bell" });
+    const g = group([...placed.items, lathe], { id: "bell" }); g.mount = placed.mount; return g;
   },
 });
 export const HERO = {
@@ -674,7 +678,6 @@ export function show(spec, o = {}, view = 0, px = 0) {
   if (hero) {
     const k = Math.max(1, px / Math.max(r.w, r.h));
     r = mk(32 * k, k);
-    r.svg = r.svg.replace(/stroke-width="\.6"/g, `stroke-width="${Math.round(0.6 * k * 10) / 10}"`);
   }
   return r;
 }

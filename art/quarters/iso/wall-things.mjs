@@ -89,7 +89,7 @@ function ringPolys(cx, cz, r0, r1, y0, t, mat, n, o = {}) {
 /* A decal: a flat sheet on the plane y = y, facing the room. d: { pts, mat, lines?, lineMat?, dy? } */
 const decal = (d, y) => {
   const yy = y + (d.dy || 0), p = { pts: d.pts.map(([x, z]) => [x, yy, z]), n: FRONT, mat: d.mat };
-  if (d.lines) { p.lines = d.lines.map((l) => l.map(([x, z]) => [x, yy, z])); p.lineMat = d.lineMat || d.mat; }
+  if (d.lines) { p.lines = d.lines.map((l) => l.map(([x, z]) => [x, yy, z])); p.lineMat = d.lineMat || d.mat; p.lineRank = "fine"; } // marks on a sheet: fine
   if (d.tone != null) p.tone = d.tone;
   return p;
 };
@@ -665,12 +665,14 @@ function latheOf(wx, wy, z0, view, W, D, prof, mat) {
   return leafOf(p.slice(0, 3));
 }
 export function assemble(spec, o, rot, x, y) {
-  const lat = [], built = spec.build({ ...o, lat }), placed = place(built, rot, spec.w, spec.d, x, y), dz = o.z ?? spec.hang;
+  const lat = [], built = spec.build({ ...o, lat });
+  built.mount = [0, 1]; // it hangs on the wall behind it (local -y), so it casts there (kit.mjs)
+  const placed = place(built, rot, spec.w, spec.d, x, y), dz = o.z ?? spec.hang;
   let out = lift(placed, dz);
   if (lat.length) {
     const [fw, fd] = rot & 1 ? [spec.d, spec.w] : [spec.w, spec.d];
     const ls = lat.map(({ cx, cy, z, prof, mat }) => { const [rx, ry] = rotVec(cx - spec.w / 2, cy - spec.d / 2, rot); return latheOf(x + fw / 2 + rx, y + fd / 2 + ry, dz + z, o.view || 0, o.W, o.D, prof, mat); });
-    out = group([...out.items, ...ls], { id: spec.id });
+    out = group([...out.items, ...ls], { id: spec.id }); out.mount = placed.mount;
   }
   return out;
 }
@@ -708,7 +710,7 @@ export const WINDOW_AREA = { x0: 0, x1: 1.2, z0: 1.0, z1: 2.2, ymin: -0.04, ymax
 /* ---- showing one thing alone ------------------------------------------------------------------- */
 /* The scenery a standalone drawing needs: a piece of wall (a wall thing), or the wall with the window's frame, sill and glass. */
 const WALL_MAT = "wood", WBOARD = { boards: 0.75, lineMat: WALL_MAT };
-const TRIM = "woodDark", WIN_GLASS = ["var(--q-win-hi)", "var(--q-win)", "var(--q-win-lo)"];
+const TRIM = "woodDark", WIN_GLASS = ["var(--q-pane-hi)", "var(--q-pane)", "var(--q-pane-lo)"];
 function scenery(spec) {
   const out = [];
   if (!spec.window) {
@@ -745,7 +747,6 @@ export function show(spec, o = {}, view = 0, px = 0) {
   if (hero) {
     const a0 = spec.window ? r : mk2(32, 1, false), k = Math.max(1, px * (spec.window ? 1.7 : 1) / Math.max(a0.w, a0.h));
     r = mk2(32 * k, k * 0.55);
-    r.svg = r.svg.replace(/stroke-width="\.6"/g, `stroke-width="${Math.round(0.6 * k * 5.5) / 10}"`);
     r.bytes = Buffer.byteLength(r.svg);
   }
   return r;

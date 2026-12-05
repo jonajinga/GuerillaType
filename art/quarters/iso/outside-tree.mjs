@@ -335,7 +335,7 @@ export function buildTree(step, view = 0) {
   if (step >= 4) decor.push([T2[0] - 3.0, 9.8, 0.55, "moss"], [T2[0] + 1.4, 10.0, 0.6]);
   if (step >= 5) decor.push([T3[0] - 3.0, 9.6, 0.6, "pine"], [T3[0] + 1.4, 2.6, 0.6, "moss"]);
   for (const [x, y, r, m] of decor) solids.push(fern(x, y, r, m));
-  return { name: TREE_STEPS[step - 1], W: CTX.W, D: CTX.D, floor, back: [], ground, solids };
+  return { name: TREE_STEPS[step - 1], W: CTX.W, D: CTX.D, floor, back: [], ground, solids, autoGround: true };
 }
 /* shift a built solid up (the balcony's rails, built at the deck's height) */
 function move(s, dz) {
