@@ -26,6 +26,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - The Back link on an item's page (a quote, an idiom, a poem, a parable, a book, a story, a speech and the rest) now returns to the page the person came from, when it was a page of this site that leads here: the search results, the item's own list with its filters, Home, Today, a shelf, an author or a collection. It is named for that page ("Back to search"). The browser's own Back is unchanged. util/back-trail.js reads the document's same-origin referrer; main.js sets the breadcrumb link, read-boot.js the quote reader's.
 - With no such page (a typed address, a bookmark, a shared link) the link goes to the item's list, unfiltered. A list remembers its last search and filters; the link carries `?fresh=1`, which util/list-controls.js takes off the address after forgetting them.
+- The typing page's own Back to quotes, idioms, poetry and parables (practice-boot.js renderBackLink, and the early script in typing-shell.njk, which says the same inline) takes the same rule, so the link is right from the first paint.
 - The books', stories' and speeches' pages already drew the link (the breadcrumb "Books", "Short stories", "Speeches"); they follow the same rule.
 
 ## Release 275: A cleaner personal best line (2026-12-05)

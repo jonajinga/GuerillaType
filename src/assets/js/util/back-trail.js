@@ -30,20 +30,29 @@ const LEADS = [
    name keeps its capitals. */
 const lower = (s) => (/^[A-Z][a-z]+(?: [a-z]+)*$/.test(s) && !/^(Wikipedia|Today|Home)$/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 
-/* Where Back goes from a page whose list is `parent` (a path such as
-   "/quotes/", named `parentName`), or null when the visit says nothing:
-   { href, label }. */
-export function backFor(parent, parentName, ref = document.referrer, here = location) {
+/* The page the person came from, when it leads to a page of the list
+   `parent` (a path such as "/quotes/", named `parentName`): { href,
+   place }, "place" being what follows "Back to". Null when the visit says
+   nothing. The typing page's own link (pages/practice-boot.js and the
+   early script in partials/practice/typing-shell.njk, which says the
+   same inline) takes it too. */
+export function leadFor(parent, parentName, ref = document.referrer, here = location) {
   let from;
   try { from = new URL(ref); } catch { return null; }
   if (!ref || from.origin !== here.origin) return null;
   const same = from.pathname + from.search === here.pathname + here.search;
   if (same) return null;
-  if (from.pathname === parent) return { href: from.pathname + from.search, label: `Back to ${lower(parentName)}` };
+  if (from.pathname === parent) return { href: from.pathname + from.search, place: lower(parentName) };
   for (const [re, name] of LEADS) {
-    if (re.test(from.pathname)) return { href: from.pathname + from.search, label: `Back to ${name}` };
+    if (re.test(from.pathname)) return { href: from.pathname + from.search, place: name };
   }
   return null;
+}
+
+/* Where Back goes from an item's page: { href, label } or null. */
+export function backFor(parent, parentName, ref, here) {
+  const l = leadFor(parent, parentName, ref, here);
+  return l ? { href: l.href, label: `Back to ${l.place}` } : null;
 }
 
 /* The list's address with the remembered search and filters left out

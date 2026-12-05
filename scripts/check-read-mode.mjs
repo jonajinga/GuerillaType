@@ -1274,6 +1274,22 @@ console.log("\nBack returns where you came from (release 283)");
   await Promise.all([p.waitForURL((u) => u.pathname === "/quotes/"), p.click("#reader-back")]);
   await p.waitForTimeout(800);
   chk(new URL(p.url()).search === "" && (await p.evaluate(() => localStorage.getItem("tt:list:quotes"))) === null, "the link back to the list forgets the remembered search", p.url());
+  /* The typing page's own link takes the same rule (practice-boot.js and
+     the early script in typing-shell.njk): the page that led here, else
+     the list as it is. */
+  const tt = () => p.evaluate(() => { const a = document.getElementById("tt-back-link"); return a && !a.hidden ? [a.getAttribute("href"), a.textContent.trim()] : null; });
+  const typed = async (url, ref) => { await p.goto(B + url, { waitUntil: "load", ...(ref ? { referer: ref.startsWith("http") ? ref : B + ref } : {}) }); await p.waitForSelector("#tt-text .tt-char", { timeout: 20000 }).catch(() => {}); const early = await tt(); await p.waitForTimeout(400); return [early, await tt()]; };
+  const typeQuote = `/practice/?mode=quote&quote=id&qid=${qid}&from=quote`;
+  let t = await typed(typeQuote, "/search/?q=moon");
+  chk(t[1] && t[1][0] === "/search/?q=moon" && t[1][1] === "Back to search" && JSON.stringify(t[0]) === JSON.stringify(t[1]), "typing a quote found by the search: Back goes to the results, from the first paint and after the script", JSON.stringify(t));
+  t = await typed(typeQuote, "/quotes/?q=liberty");
+  chk(t[1] && t[1][0] === "/quotes/?q=liberty" && t[1][1] === "Back to quotes" && JSON.stringify(t[0]) === JSON.stringify(t[1]), "typing a quote from a filtered list: Back goes to the list with its filters", JSON.stringify(t));
+  t = await typed(typeQuote);
+  chk(t[1] && t[1][0] === "/quotes/?fresh=1" && t[1][1] === "Back to quotes" && JSON.stringify(t[0]) === JSON.stringify(t[1]), "typing a quote with no earlier page: Back goes to the list, unfiltered", JSON.stringify(t));
+  t = await typed(`/practice/?mode=idiom&iid=${idiom[1]}&from=idiom`, "/search/?q=moon");
+  chk(t[1] && t[1][0] === "/search/?q=moon" && t[1][1] === "Back to search", "typing an idiom found by the search: Back goes to the results", JSON.stringify(t));
+  t = await typed(`/practice/?mode=idiom&iid=${idiom[1]}&from=idiom`, idiomPage);
+  chk(t[1] && t[1][0] === "/idioms/?fresh=1" && t[1][1] === "Back to idioms", "typing an idiom from its own page: Back goes to the list, unfiltered", JSON.stringify(t));
   /* A book's, a story's and a speech's pages draw the link too. */
   for (const u of ["/library/the-moon-pool/", "/stories/a-case-of-identity/", "/speeches/a-new-beginning/"]) {
     b = await from(u, "/search/?q=moon");
