@@ -1015,7 +1015,7 @@ const yardWalks = [];
       const using = new Set(HQ.see.using()), seen = kids.filter((g) => g.classList.contains("see"));
       for (const g of seen) if (g.dataset.id && using.has(g.dataset.id)) out.fails.push(`the seat or thing in use fades (${g.dataset.id})`);
       for (const g of seen) { out.faded++; if (sprites.has(g.id)) { out.fails.push(`a figure itself fades (${g.id})`); continue; } if (!(HQ.st.focus && HQ.st.room === "deck" && g.dataset.room !== "deck") && !chars.some((c) => kids.indexOf(g) > c.at && g.hasAttribute("data-bb") && cover(g, c) >= 0.245)) out.fails.push(`${g.dataset.id || g.getAttribute("data-bb")} fades with no figure it covers by a quarter (a thing hiding only a strip of a figure stays solid) (${HQ.A.g.x.toFixed(2)},${HQ.A.g.y.toFixed(2)}, dog ${HQ.A.d.x.toFixed(2)},${HQ.A.d.y.toFixed(2)})`); }
-      for (const c of chars) for (let i = c.at + 1; i < kids.length; i++) { const g = kids[i]; if (!g.hasAttribute("data-bb") || sprites.has(g.id) || g.style.display === "none" || (g.dataset.id && using.has(g.dataset.id))) continue; const f = cover(g, c); if (f > 0.25) { out.must++; if (!g.classList.contains("see")) out.fails.push(`${g.dataset.id || g.getAttribute("data-bb").slice(0, 40)} covers ${(f * 100).toFixed(0)} percent of the ${c.w === "g" ? "gorilla" : "dog"} and does not fade (${HQ.A[c.w].x.toFixed(2)},${HQ.A[c.w].y.toFixed(2)})`); } }
+      for (const c of chars) for (let i = c.at + 1; i < kids.length; i++) { const g = kids[i]; if (!g.hasAttribute("data-bb") || sprites.has(g.id) || g.style.display === "none" || (g.dataset.id && using.has(g.dataset.id))) continue; const f = cover(g, c); if (f > 0.27 && HQ.see.rects(g).r.some((q) => { const fb = HQ.see.box(c.w), ox = Math.min(q[2], fb[2]) - Math.max(q[0], fb[0]), oy = Math.min(q[3], fb[3]) - Math.max(q[1], fb[1]); return ox > 0 && oy > 0 && (ox * oy) / ((fb[2] - fb[0]) * (fb[3] - fb[1])) >= 0.27 && HQ.see.ink(c.w, q) >= 0.27; })) { out.must++; if (!g.classList.contains("see")) out.fails.push(`${g.dataset.id || g.getAttribute("data-bb").slice(0, 40)} covers ${(f * 100).toFixed(0)} percent of the ${c.w === "g" ? "gorilla" : "dog"} and does not fade (${HQ.A[c.w].x.toFixed(2)},${HQ.A[c.w].y.toFixed(2)})`); } }
       return out.fails.length;
     };
     window.__seeOut = out;
@@ -1089,6 +1089,17 @@ const yardWalks = [];
     });
     for (const f of r) bad.push("speed: " + f);
     notes.push("200 ms (0 with reduced motion), one pass a frame, none at rest");
+  }
+  // the typing state (gorilla at the main desk, dog on its bed): a thin thing fades only by what it covers, so the floor lamp's pole in view 3 stays solid, and the chalkboard, the flag stand and the hall's pole stay solid in view 0
+  {
+    const r = await sp.evaluate(async () => {
+      const out = []; HQ.st.reduce = true; HQ.st.life = false; await HQ.goInside();
+      for (const v of [0, 1, 2, 3]) { HQ.setView(v); await new Promise((r2) => setTimeout(r2, 400)); const seen = [...document.querySelectorAll(".l-things > .see")].map((g) => g.dataset.id);
+        for (const id of ["lamp-main", "chalkboard", "flag-stand", "stool"]) if (seen.includes(id)) out.push(`view ${v}: ${id} fades in the typing state`); }
+      return out;
+    });
+    for (const f of r) bad.push("typing state: " + f);
+    notes.push("typing state, four views: the thin lamp, the chalkboard and the flag stand stay solid");
   }
   const sn = serr.slice(0, 3); await sp.close();
   ok(`seeing through: ${notes.join("; ")}; ${tot.must} must-fade tests, ${tot.n} samples in the last pass`, !bad.length && !sn.length, [...bad.slice(0, 6), ...sn].join(" || "));

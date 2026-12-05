@@ -10,7 +10,7 @@ import { MORE } from "../things-more.mjs";
 import { renderer, bbOf } from "../scene/lib.mjs";
 import { lift } from "../scene/props.mjs";
 import { place } from "../kit.mjs";
-import { W, D, S as S0, proj, rotVec, drawThing, countEls, r2 } from "./hq-lib.mjs";
+import { W, D, S as S0, proj, rotVec, drawThing, countEls, r2, fadeBoxes } from "./hq-lib.mjs";
 import { JAR_SHELF, lantern, LANTERN, clearGlass } from "./stand-ins.mjs";
 import { bar } from "./deck.mjs";
 import { cutDown, CUT_Z } from "./house.mjs";
@@ -192,7 +192,8 @@ export function paintCellar(c, o = {}) {
     if (q.wall) { things += `<g ${rm} data-bb="${bbAttr(q.bb)}">${drawThing(R, q.node, edgeLine).svg}</g>`; continue; }
     const d = drawThing(R, q.node, { under: true });
     let pre2 = ""; if (q.shadow === "top") { const b = bbOf([q.node]); pre2 += R.footShadow(b, b[2], { round: !!q.round, cast: 0.08, pad: 0.015, contactOp: 0.5, castOp: 0.3 }); }
-    things += `<g ${rm} data-id="${q.id}" data-bb="${q.node.pieces ? q.node.pieces.map(bbAttr).join(";") : bbAttr(q.bb)}">${pre2}${d.svg}</g>`;
+    const fb = fadeBoxes(q.node, q.bb);
+    things += `<g ${rm} data-id="${q.id}" data-bb="${q.node.pieces ? q.node.pieces.map(bbAttr).join(";") : bbAttr(q.bb)}"${fb ? ` data-fb="${fb}"` : ""}>${pre2}${d.svg}</g>`;
   }
   const B = R.B, pad = 0.2 * S, vb = [B.x0 - pad, B.y0 - pad - 0.1 * S, B.x1 - B.x0 + 2 * pad, B.y1 - B.y0 + 2 * pad + 0.1 * S].map(Math.round);
   const hull = hullOf([[CEL.x0 - T, CEL.y0 - T], [CEL.x1 + T, CEL.y0 - T], [CEL.x1 + T, CEL.y1 + T], [CEL.x0 - T, CEL.y1 + T]].flatMap(([x, y]) => [pj(x, y, ZF - 0.6), pj(x, y, 0)]));

@@ -14,7 +14,7 @@ import { leaves, bbOf, dirW, RIM_DEFS, STATE_RIM } from "../scene/lib.mjs";
 import { hullOf } from "../scene/paint.mjs";
 import { SWITCH_IDS } from "./house.mjs";
 import { DECK } from "./deck.mjs";
-import { ROOMS, ROOM_IDS, DOORS, W, D, drawThing, roomAt, nearestRoom, r2, countEls } from "./hq-lib.mjs";
+import { fadeBoxes, ROOMS, ROOM_IDS, DOORS, W, D, drawThing, roomAt, nearestRoom, r2, countEls } from "./hq-lib.mjs";
 
 export const STATE_CSS = [
   ...[...SWITCH_IDS, "bowls"].map((s) => `.sx:not(.s-${s}) .on-${s},.sx.s-${s} .off-${s}{display:none}`),
@@ -224,7 +224,7 @@ export function paintHouse(h, o = {}) {
     if (q.shadow === "wall") pre2 += R.wallShadow(d.under);
     const idAttr = q.sprite ? "" : ` data-id="${q.id}"`;
     if (q.sprite) things += d.svg.replace(/^<g /, `<g data-room="${q.room}" data-bb="${bbAttr(q.bb)}" `);
-    else things += `<g class="${rmc(q.room)}"${idAttr} data-room="${q.room}" data-bb="${bbAttr(q.bb)}">${pre2}${d.svg}${q.id === "chalkboard" ? chalkText(h) : ""}</g>`;
+    else { const fb = fadeBoxes(q.node, q.bb); things += `<g class="${rmc(q.room)}"${idAttr} data-room="${q.room}" data-bb="${bbAttr(q.bb)}"${fb ? ` data-fb="${fb}"` : ""}>${pre2}${d.svg}${q.id === "chalkboard" ? chalkText(h) : ""}</g>`; }
   }
   flushWalls();
 

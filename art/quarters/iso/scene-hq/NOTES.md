@@ -331,4 +331,8 @@ through it (the hall corner over the deck chair, the lantern post in the cellar,
 - **Strip fix:** the first follow-up faded things that hid only a strip of a figure (the chalkboard over the typing gorilla's feet, a flag stand's box over the
   dog's corner), which read as a ghosted stool and a ghost column. The trigger is now 25 percent of the figure's box (`SEE_MIN`); check 14 fails a fade that covers
   less than 24.5 percent of every figure (it fails on the typing state with the old 10 percent).
+- **Thin things:** a thing's `data-fb` is now the snug boxes of its parts (`fadeBoxes` in `hq-lib.mjs`: a lamp is a base, a pole and a shade), and a fade also needs the
+  thing to cover 25 percent of the figure's drawn parts (`inkPts` in `live.js`: sample points inside the pose's smaller parts), not only of its box. The typing state in four
+  views is a case in check 14 (the lamp, the chalkboard, the flag stand and the stool stay solid). The cellar move overlaps: the house leaves in .3 s and the cellar
+  starts arriving at .19 s, so no frame is empty and neither is ever full while the other shows.
 - **Weak:** a chair the figure passes behind fades with its seat; small faces lose their light and dark sides, so far detail is a little flatter.

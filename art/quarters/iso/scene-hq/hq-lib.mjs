@@ -4,7 +4,7 @@
 
 import { ROOMS } from "./room-hq.mjs";
 import { P, rot, rotVec, order, rbb } from "../kit.mjs";
-import { RANK } from "../scene/lib.mjs";
+import { RANK, leaves } from "../scene/lib.mjs";
 
 export const W = 5, D = 4;                      // the main room: the rotation origin of every view
 export const S = 56;                            // the scale of the inside view (one floor square is 56 px across)
@@ -126,3 +126,16 @@ export const footOf = (node) => [node.bb[0], node.bb[1], node.bb[3], node.bb[4]]
 export const countEls = (s) => (s.match(/<[a-zA-Z]/g) || []).length;
 export const r2 = (v) => Math.round(v * 100) / 100;
 export const r1 = (v) => Math.round(v * 10) / 10;
+
+/* Tight fade boxes for a thing: the boxes of its parts, joined while the join stays snug (the union's volume at most 1.6 times the two together), so a lamp is a base,
+   a thin pole and a shade, not one tall box round all three. A thing that is one snug box gets none (its sort box serves). Text for data-fb, or "". */
+export function fadeBoxes(node, sortBox) {
+  let bs = leaves([node]).map((l) => l.bb).filter((b) => b && b.every(Number.isFinite)).map((b) => b.slice());
+  const vol = (b) => Math.max(1e-4, (b[3] - b[0]) * (b[4] - b[1]) * (b[5] - b[2])), uni = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.min(a[2], b[2]), Math.max(a[3], b[3]), Math.max(a[4], b[4]), Math.max(a[5], b[5])];
+  const near = (a, b) => a[0] <= b[3] + 0.02 && b[0] <= a[3] + 0.02 && a[1] <= b[4] + 0.02 && b[1] <= a[4] + 0.02 && a[2] <= b[5] + 0.02 && b[2] <= a[5] + 0.02;
+  for (let again = true; again;) { again = false;
+    for (let i = 0; i < bs.length && !again; i++) for (let j = i + 1; j < bs.length && !again; j++) { const u = uni(bs[i], bs[j]); if (near(bs[i], bs[j]) && vol(u) <= 1.6 * (vol(bs[i]) + vol(bs[j]))) { bs[i] = u; bs.splice(j, 1); again = true; } } }
+  if (!bs.length || bs.length > 24) return "";
+  const u = bs.reduce((a, b) => uni(a, b)); if (bs.length === 1 && vol(u) >= 0.8 * vol(sortBox || u)) return "";
+  return bs.map((b) => b.map(r2).join(" ")).join(";");
+}

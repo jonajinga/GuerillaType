@@ -147,15 +147,27 @@
     const xs = [], ys = []; for (const [px, py] of [[x0, b[1]], [x1, b[1]], [x0, b[3]], [x1, b[3]]]) { xs.push(at[0] + (px * c - py * s) * k); ys.push(at[1] + (px * s + py * c) * k); }
     return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   }
+  /* where a figure is really drawn inside its box: sample points of the box that fall inside the bounds of the pose's smaller parts (a part under a third of the box; the
+     outline that wraps the whole figure is left out), so a thing that only crosses an empty corner of the box does not count as covering the figure */
+  function inkPts(w, e, b) {
+    const m = $(".mir", e); if (!m || !m._bb) return null;
+    if (!m._ink) { const A0 = (m._bb[2] - m._bb[0]) * (m._bb[3] - m._bb[1]); m._ink = []; for (const c of m.querySelectorAll("path,ellipse,circle,rect")) { try { const q = c.getBBox(), m2 = c.getCTM(), mm = m.getCTM(); if (!q.width || !q.height || q.width * q.height > A0 / 3) continue; const loc = mm.inverse().multiply(m2), pp = [[q.x, q.y], [q.x + q.width, q.y], [q.x, q.y + q.height], [q.x + q.width, q.y + q.height]].map(([x, y]) => [loc.a * x + loc.c * y + loc.e, loc.b * x + loc.d * y + loc.f]); m._ink.push([Math.min(...pp.map((t) => t[0])), Math.min(...pp.map((t) => t[1])), Math.max(...pp.map((t) => t[0])), Math.max(...pp.map((t) => t[1]))]); } catch (er) { /* skip */ } } }
+    if (m._ink.length < 4) return null;
+    const at = e._at, k = at[2], c = Math.cos((at[3] * Math.PI) / 180), s2 = Math.sin((at[3] * Math.PI) / 180), mir = A[w].mir;
+    const rects = m._ink.map((r) => { const x0 = mir ? -r[2] : r[0], x1 = mir ? -r[0] : r[2], xs = [], ys = []; for (const [px, py] of [[x0, r[1]], [x1, r[1]], [x0, r[3]], [x1, r[3]]]) { xs.push(at[0] + (px * c - py * s2) * k); ys.push(at[1] + (px * s2 + py * c) * k); } return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; });
+    const pts = [], N = 22; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const x = b[0] + ((i + 0.5) / N) * (b[2] - b[0]), y = b[1] + ((j + 0.5) / N) * (b[3] - b[1]); if (rects.some((r) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3])) pts.push([x, y]); }
+    return pts.length >= 12 ? pts : null;
+  }
+  const inkCover = (pts, q) => { let n = 0; for (const t of pts) if (t[0] >= q[0] && t[0] <= q[2] && t[1] >= q[1] && t[1] <= q[3]) n++; return n / pts.length; };
   function seeRun() {
     seeQ = false; seeRuns++; const own = usingSet(), want = new Set(), things = thingsOf(), mine = new Set(["g", "d"].flatMap((w) => A[w].ids));
     for (const w of ["g", "d"]) {
       const a = A[w], e = a.sc === scn() ? elOf(w) : null; if (!e || e.style.display === "none") continue;
-      const b = figBox(w, e); if (!b) continue; const area = (b[2] - b[0]) * (b[3] - b[1]); if (area <= 0) continue;
+      const b = figBox(w, e); if (!b) continue; const area = (b[2] - b[0]) * (b[3] - b[1]); if (area <= 0) continue; const ink = inkPts(w, e, b);
       for (let g = e.nextElementSibling; g; g = g.nextElementSibling) {
         if (!g.hasAttribute("data-bb") || mine.has(g.id) || g.style.display === "none" || want.has(g) || (g.dataset.id && own.has(g.dataset.id))) continue;
         const sr = sRects(g), u = sr.u; if (u[0] >= b[2] || u[2] <= b[0] || u[1] >= b[3] || u[3] <= b[1]) continue;
-        for (const q of sr.r) { const ox = Math.min(q[2], b[2]) - Math.max(q[0], b[0]), oy = Math.min(q[3], b[3]) - Math.max(q[1], b[1]); if (ox > 0 && oy > 0 && ox * oy >= SEE_MIN * area) { want.add(g); break; } }
+        for (const q of sr.r) { const ox = Math.min(q[2], b[2]) - Math.max(q[0], b[0]), oy = Math.min(q[3], b[3]) - Math.max(q[1], b[1]); if (ox > 0 && oy > 0 && ox * oy >= SEE_MIN * area && (!ink || inkCover(ink, q) >= SEE_MIN)) { want.add(g); break; } }
       }
     }
     /* the Deck in one-room mode: what the hall's corner and the rooms beside it draw over the deck's own patch of the screen fades too, so the deck can be seen with no figure behind the wall */
@@ -371,11 +383,11 @@
     const from = (st.cam || camVb()).slice(); st.cel = on; svg.innerHTML = on ? V().cellar.body : V().body; syncFigs(); st.cam = from; svg.setAttribute("viewBox", from.join(" ")); setCam(camVb(), true);
     for (const w of ["g", "d"]) if (A[w].sc === scn()) redraw(w);
     dim(); paintState(); syncPressed();
-    /* a clean change: the scene that leaves slides out (up when going down, down when coming up) and is gone before the other arrives */
+    /* a clean change: the scene that leaves slides out (up when going down, down when coming up) and the other starts to arrive as it finishes leaving: never both full, never an empty frame */
     if (ghost) {
-      ghost.style.transition = "opacity .28s ease-in, transform .28s ease-in"; requestAnimationFrame(() => requestAnimationFrame(() => { ghost.style.opacity = 0; ghost.style.transform = `translateY(${on ? -48 : 48}px)`; })); setTimeout(() => ghost.remove(), 330);
+      ghost.style.transition = "opacity .3s linear, transform .3s ease-in"; requestAnimationFrame(() => requestAnimationFrame(() => { ghost.style.opacity = 0; ghost.style.transform = `translateY(${on ? -48 : 48}px)`; })); setTimeout(() => ghost.remove(), 340);
       svg.style.transition = "none"; svg.style.opacity = "0";
-      setTimeout(() => { svg.style.transition = "opacity .35s ease-out"; svg.style.opacity = ""; }, 300); setTimeout(() => { svg.style.transition = ""; }, 720);
+      setTimeout(() => { svg.style.transition = "opacity .34s ease-out"; svg.style.opacity = ""; }, 190); setTimeout(() => { svg.style.transition = ""; }, 600);
     }
   }
   function showScene() {
@@ -804,7 +816,7 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") $$("[data-menu]").forEach((o) => { const m = $("#" + o.dataset.menu + "Menu"); if (!m.hidden) { m.hidden = true; o.setAttribute("aria-expanded", "false"); o.focus(); } }); });
 
   /* start: the gorilla at the desk, the dog in its bed, the day */
-  window.HQ = { see: { run: seeRun, runs: () => seeRuns, min: SEE_MIN, using: () => [...usingSet()], box: (w) => figBox(w, elOf(w)), rects: sRects }, st, A, EV, goTo, goDown, goUp, setCel, ground, slope, takeJar, scopeLook, cplan, setCam, camVb, yardCam, yardTarget, putDog, putGor, doTask, press, setView, setTime, setOutside, router: getRouter, routerFor, plan, pj, PJ, unPJ, doors: CFG.doors, room: (id) => CFG.rooms[id], useThing, moveDo, trick, throwBall, petDog, callDog, sendBed, fillBowls, birdVisit, photo, goOutside, goInside, walkAnywhere, lifeAct, ballAt, setD, waterGarden, flagToggle, porchToggle, say, MOVES, YP, CFG, nearUse, arrowStep, reachable, chalk };
+  window.HQ = { see: { run: seeRun, runs: () => seeRuns, min: SEE_MIN, using: () => [...usingSet()], box: (w) => figBox(w, elOf(w)), rects: sRects, ink: (w, q) => { const e = elOf(w), b = figBox(w, e), p = b && inkPts(w, e, b); return p ? inkCover(p, q) : 1; } }, st, A, EV, goTo, goDown, goUp, setCel, ground, slope, takeJar, scopeLook, cplan, setCam, camVb, yardCam, yardTarget, putDog, putGor, doTask, press, setView, setTime, setOutside, router: getRouter, routerFor, plan, pj, PJ, unPJ, doors: CFG.doors, room: (id) => CFG.rooms[id], useThing, moveDo, trick, throwBall, petDog, callDog, sendBed, fillBowls, birdVisit, photo, goOutside, goInside, walkAnywhere, lifeAct, ballAt, setD, waterGarden, flagToggle, porchToggle, say, MOVES, YP, CFG, nearUse, arrowStep, reachable, chalk };
   { const t0 = plan().tasks.main; st.dog = t0.dog.slice(); st.dogZ = t0.dogZ; st.dogAfter = "dogbed"; st.dogMir = true; }
   st.on = new Set(CFG.on.day); setView(0); window.HQ.ready = true; window.HQ.readyAt = performance.now();
   st.idleSince = performance.now();
