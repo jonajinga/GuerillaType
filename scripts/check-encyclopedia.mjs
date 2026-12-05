@@ -236,14 +236,14 @@ if (B) {
      article opens at the second. */
   const chapters = target.a.c.map(([title, paras]) => ({ title, paragraphs: paras.map((text, i) => ({ id: `p${i}`, text })) }));
   const sig = bookStructureSig(chapters);
-  await p.evaluate(({ slug, sig, n }) => {
-    const all = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
-    if (!all[0]) return;
+  /* Through the site's own profile code, which makes the profile when a
+     fresh browser has none yet. */
+  await p.evaluate(async ({ slug, sig, n }) => {
+    const m = await import("/assets/js/profiles.js");
     const at = new Date(Date.now() - 60000).toISOString();
     const typed = {};
     for (let i = 0; i < n; i++) typed[`0:p${i}`] = { wpm: 50, acc: 98, at };
-    all[0].bookProgress = { ...(all[0].bookProgress || {}), [slug]: { typed, sig, lastChapter: 0 } };
-    localStorage.setItem("tt:profiles", JSON.stringify(all));
+    m.updateActive((q) => { q.bookProgress = { ...(q.bookProgress || {}), [slug]: { typed, sig, lastChapter: 0 } }; return q; });
   }, { slug: `eb:${target.id}`, sig, n: chapters[0].paragraphs.length });
   await p.goto(`${B}/practice/?book=eb:${target.id}`, { waitUntil: "load" });
   await p.waitForFunction(() => new URLSearchParams(location.search).has("ch"), null, { timeout: 15000 }).catch(() => {});

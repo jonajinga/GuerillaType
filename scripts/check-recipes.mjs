@@ -153,7 +153,7 @@ if (B) {
     await ready(p);
     const st = await p.evaluate(() => ({ target: window.__tt.target, paras: [...document.querySelectorAll("#tt-text .tt-paragraph")].length, joined: document.querySelectorAll("#tt-text .tt-paragraph--joined").length }));
     chk(st.target === linesOf(r).join(" ") && st.paras === linesOf(r).length && st.joined === r.ingredients.length - 1, "the recipe's blocks: its title, each ingredient, drawn close, and its method", JSON.stringify({ paras: st.paras, joined: st.joined }));
-    await typeRun(p, { pace: 25 });
+    await typeRun(p, { pace: 50 });
     const c = await card(p);
     chk(c.kind === "recipe" && c.title === "Quick Cake" && c.notes[0] === "From chapter XXXI, Cake." && /The Boston Cooking-School Cook Book/.test(c.credit) && /Fannie Merritt Farmer/.test(c.credit), "the card names the recipe, its chapter and the book", JSON.stringify(c));
     const mark = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return Object.keys(((m.getActive().corpusProgress || {}).recipe) || {}); });
