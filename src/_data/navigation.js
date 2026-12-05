@@ -463,7 +463,7 @@ const sections = [
       {
         id: "letters-myths",
         label: "Letters, myths, and dialogue",
-        line: "Famous letters, myths as Bulfinch told them, and the talk in books and stories",
+        line: "Famous letters, Bulfinch's myths, and talk from books",
         items: [
           { label: "Correspondence", href: "/correspondence/", keywords: "correspondence letters famous letters lincoln bixby abigail adams remember the ladies keats fanny brawne jane austen darwin franklin jefferson napoleon josephine mark twain charles lamb" },
           { label: "Myths", href: "/myths/", keywords: "myths mythology bulfinch greek roman norse arthurian king arthur gods heroes legends age of fable chivalry" },
