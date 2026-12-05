@@ -323,7 +323,9 @@ for (const [kind, id, dir] of ITEMS) {
   const titled = kind === "poem" || kind === "parable";
   chk(h1.n === 1 && (titled ? h1.text === item.title && !h1.sr : h1.sr && h1.text.length > 3), `${kind}: one h1, ${titled ? "its title" : "for a screen reader"}`, JSON.stringify(h1));
   if (kind === "poem") chk((await p.$$eval(".reader__stanza", (e) => e.length)) === item.text.split(/\n[ \t]*\n+/).filter((s) => s.trim()).length, "poem: one block per stanza");
-  chk(await p.evaluate(() => document.getElementById("reader-back").getAttribute("href")) === (kind === "quote" ? dir : dir + id + "/"), `${kind}: the way back goes to ${kind === "quote" ? "the list" : "its page"}`);
+  /* The list, as it is with no remembered search (release 283: ?fresh=1). */
+  const backHref = await p.evaluate(() => document.getElementById("reader-back").getAttribute("href"));
+  chk(kind === "quote" ? backHref === dir + "?fresh=1" : backHref === dir + id + "/", `${kind}: the way back goes to ${kind === "quote" ? "the list, unfiltered" : "its page"}`, backHref);
   /* And a press reaches it, and More beside it (the owner, 24 November
      2026: the text's box rose over the way back and took its presses). */
   const hit = await p.evaluate(() => {
@@ -1238,6 +1240,47 @@ console.log("\nP. no typing control while reading");
 }
 
 chk(errs.length === 0, "no page errors", errs.slice(0, 3).join(" | "));
+/* ---------------------------------------------------------------- Back */
+console.log("\nBack returns where you came from (release 283)");
+{
+  const qid = ITEMS.find(([k]) => k === "quote")[1];
+  const quote = `/read/?quote=${qid}`;
+  const idiom = ITEMS.find(([k]) => k === "idiom");
+  const idiomPage = idiom[2] + idiom[1] + "/";
+  const crumb = () => p.evaluate(() => { const a = document.querySelector("nav.breadcrumbs .breadcrumbs__link, #reader-back"); return a ? [a.getAttribute("href"), a.textContent.trim()] : null; });
+  const from = async (url, ref) => { await p.goto(B + url, { waitUntil: "load", ...(ref ? { referer: ref.startsWith("http") ? ref : B + ref } : {}) }); await p.waitForTimeout(500); return crumb(); };
+  let b = await from(quote, "/search/?q=moon");
+  chk(b && b[0] === "/search/?q=moon" && b[1] === "Back to search", "a quote opened from the search results goes back to them", JSON.stringify(b));
+  b = await from(quote, "/quotes/?q=liberty");
+  chk(b && b[0] === "/quotes/?q=liberty" && b[1] === "Back to quotes", "a quote opened from a filtered list goes back to it, filters kept", JSON.stringify(b));
+  b = await from(quote, "/");
+  chk(b && b[0] === "/" && b[1] === "Back to Home", "a quote opened from Home goes back to Home", JSON.stringify(b));
+  b = await from(quote);
+  chk(b && b[0] === "/quotes/?fresh=1" && b[1] === "Back to quotes", "a quote opened with no earlier page goes to the list, unfiltered", JSON.stringify(b));
+  b = await from(quote, "https://example.com/page");
+  chk(b && b[0] === "/quotes/?fresh=1", "a quote opened from another site goes to the list", JSON.stringify(b));
+  b = await from(quote, "/practice/");
+  chk(b && b[0] === "/quotes/?fresh=1", "a page that does not lead to a quote is not a way back", JSON.stringify(b));
+  b = await from(idiomPage, "/search/?q=moon");
+  chk(b && b[0] === "/search/?q=moon" && b[1] === "Back to search", "an idiom's page opened from the search goes back to it", JSON.stringify(b));
+  b = await from(idiomPage, "/idioms/?q=bird");
+  chk(b && b[0] === "/idioms/?q=bird" && b[1] === "Back to idioms", "an idiom's page opened from its list goes back to it, filters kept", JSON.stringify(b));
+  b = await from(idiomPage);
+  chk(b && b[0] === "/idioms/?fresh=1", "an idiom's page opened with no earlier page goes to its list, unfiltered", JSON.stringify(b));
+  /* A list that remembers a search opens clean from the link. */
+  await p.goto(B + "/quotes/?q=liberty", { waitUntil: "load" });
+  await p.waitForFunction(() => localStorage.getItem("tt:list:quotes"), null, { timeout: 10000 }).catch(() => {});
+  await from(quote);
+  await Promise.all([p.waitForURL((u) => u.pathname === "/quotes/"), p.click("#reader-back")]);
+  await p.waitForTimeout(800);
+  chk(new URL(p.url()).search === "" && (await p.evaluate(() => localStorage.getItem("tt:list:quotes"))) === null, "the link back to the list forgets the remembered search", p.url());
+  /* A book's, a story's and a speech's pages draw the link too. */
+  for (const u of ["/library/the-moon-pool/", "/stories/a-case-of-identity/", "/speeches/a-new-beginning/"]) {
+    b = await from(u, "/search/?q=moon");
+    chk(b && b[0] === "/search/?q=moon" && b[1] === "Back to search", `${u}: the way back goes to the search results`, JSON.stringify(b));
+  }
+}
+
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

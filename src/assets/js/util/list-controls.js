@@ -428,6 +428,14 @@ export function mountListControls(opts) {
 
   /* ── the first draw ──────────────────────────────────────────────── */
   const sp = new URLSearchParams(location.search);
+  /* ?fresh=1 is the way back from an item to the list as it is, with no
+     remembered search (util/back-trail.js): forget it and drop the mark. */
+  if (sp.has("fresh")) {
+    sp.delete("fresh");
+    try { localStorage.removeItem(NS + page); } catch {}
+    const rest = sp.toString();
+    try { history.replaceState(history.state, "", location.pathname + (rest ? "?" + rest : "") + location.hash); } catch {}
+  }
   let stored = null;
   if (!anyOurs(sp)) { try { stored = localStorage.getItem(NS + page); } catch {} }
   Object.assign(state, fromParams(stored ? new URLSearchParams(stored) : sp));

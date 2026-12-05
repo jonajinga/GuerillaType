@@ -58,6 +58,13 @@ if (document.querySelector("[data-time-est], [data-time-type], [data-time-basis]
    control marked data-opens its dialog (util/opens.js). */
 wireOpens();
 
+/* An item page's way back goes where the person came from (release 283;
+   util/back-trail.js). The reader's own link is set in read-boot.js. */
+{
+  const crumb = document.querySelector("nav.breadcrumbs .breadcrumbs__link");
+  if (crumb && crumb.lastElementChild) import("./util/back-trail.js").then((m) => m.applyBackTrail(crumb, crumb.lastElementChild, crumb.textContent.trim())).catch(() => {});
+}
+
 /* A picture of a work, larger (util/picture-viewer.js): a cover on an
    item's page, or a list's thumbnail. Loaded on the first click. */
 document.addEventListener("click", (e) => {

@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 283: Back returns where you came from (2026-12-05)
+
+- The Back link on an item's page (a quote, an idiom, a poem, a parable, a book, a story, a speech and the rest) now returns to the page the person came from, when it was a page of this site that leads here: the search results, the item's own list with its filters, Home, Today, a shelf, an author or a collection. It is named for that page ("Back to search"). The browser's own Back is unchanged. util/back-trail.js reads the document's same-origin referrer; main.js sets the breadcrumb link, read-boot.js the quote reader's.
+- With no such page (a typed address, a bookmark, a shared link) the link goes to the item's list, unfiltered. A list remembers its last search and filters; the link carries `?fresh=1`, which util/list-controls.js takes off the address after forgetting them.
+- The books', stories' and speeches' pages already drew the link (the breadcrumb "Books", "Short stories", "Speeches"); they follow the same rule.
+
 ## Release 275: A cleaner personal best line (2026-12-05)
 
 - The results card's line for a new best had a comma standing alone after a gap ("New personal best   , up 6.40 on 99.20"), because the line is a flex row and the comma began its second item. The gain is now its own phrase, in the person's unit: "6.40 wpm faster than your old best, 99.20 wpm". A custom layout that puts the best in its own paragraph gets the same gap, so the two never touch. The guide's example and check-stats-additions follow the new words.

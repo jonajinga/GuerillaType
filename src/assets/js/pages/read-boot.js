@@ -41,6 +41,8 @@ import { siblingsOf } from "../reader/siblings.js";
 const q = new URLSearchParams(location.search);
 const host = document.getElementById("reader-host");
 const backLabel = document.getElementById("reader-back-label");
+/* A quote has no page of its own: its way back is the page it came from, or the list (release 283). */
+if (new URLSearchParams(location.search).get("quote")) import("../util/back-trail.js").then((m) => m.applyBackTrail(document.getElementById("reader-back"), backLabel, "quotes")).catch(() => {});
 const SITE = document.title.replace(/^.*\|\s*/, "");
 
 function say(html) {
