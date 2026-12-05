@@ -196,6 +196,16 @@ function limb(kind, pivot, target, bend, handKind, near, o = {}) {
   if (w && kind === "leg") endOut += `<path d="${rr(-40, 6, 112, 11, 5)}" fill="${w.sole ?? INK}"/>`;
   if (w && kind === "leg" && w.laces) endOut += `<path d="M2,-22 L14,-12 M12,-25 L24,-15 M22,-26 L33,-17" stroke="${w.laces}" stroke-width="4" stroke-linecap="round"/>`;
   if (w && kind === "arm") endOut += `<path d="${rr(-40, -28, 80, 18, 8)}" fill="${w.cuff ?? w.fill}"/>`;
+  // Gear drawn by its own module in the hand's or foot's frame (wrist at
+  // the origin, the hand pointing down +y, the front toward +x): a flare
+  // for a gauntlet, a flipper's blade, a watch or a band on the wrist,
+  // and in the near hand, a held thing.
+  const D = o.wear?.draw ?? {};
+  const ctx = { kind, hand: handKind, near, pose: o.poseName };
+  if (kind === "arm" && D.hand) endOut += D.hand(ctx);
+  if (kind === "leg" && D.foot) endOut += D.foot(ctx);
+  if (kind === "arm" && D.wrist) endOut += D.wrist(ctx);
+  if (kind === "arm" && near && D.held) endOut += D.held(ctx);
   // fingers and toes are notched apart by a cut of the page, as the
   // mark's legs are parted from its body
   for (const sl of end.slits) endOut += `<path d="${sl}" stroke="${PAPER}" stroke-width="5" stroke-linecap="round"/>`;
@@ -230,6 +240,10 @@ export function figure(pose, o = {}) {
   const [nearLeg, nearFoot] = limb("leg", hpN, pose.feet[0], 1, null, true, { split: true, wear: o.wear });
   s += nearLeg;
   if (hands[0].behind) s += limb("arm", shN, hands[0].at, hands[0].bend ?? -1, hands[0].kind, false, { ...hands[0], armScale: o.armScale, wear: o.wear });
+  // A cape hangs from the shoulders behind the body, drawn in the
+  // torso's frame; a belt or sash rides over it, in the same frame.
+  const Dw = o.wear?.draw ?? {}, tctx = { up: !!pose.up, pitch, back: !!o.back, neck: A.neck, shoulder: A.shoulderNear, board: A.board, hip: A.hipNear };
+  if (Dw.cape) s += `<g transform="${torsoTf}">${Dw.cape(tctx)}</g>`;
   s += `<path d="${TD}" transform="${torsoTf}" fill="${BODY}"/>`;
   // the feet stand in front of the body's foot, so their toes read
   s += farFoot + nearFoot;
@@ -237,6 +251,7 @@ export function figure(pose, o = {}) {
   if (pose.boardOn !== false) {
     s += `<g transform="${boardTf}"><path d="${G_CASE}" fill="${PAPER}"/><path d="${G_BAR}" fill="${INK}"/>${G_KEYS.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${INK}"/>`).join("")}</g>`;
   }
+  if (Dw.belt) s += `<g transform="${torsoTf}">${Dw.belt(tctx)}</g>`;
   if (pose.prop === "book") s += `<g transform="translate(${P([hands[0].at[0] + 6, hands[0].at[1] - 34])}) rotate(-16) scale(1.35)">${BOOK}</g>`;
   if (!hands[0].behind) s += limb("arm", shN, hands[0].at, hands[0].bend ?? -1, hands[0].kind, true, { ...hands[0], armScale: o.armScale, wear: o.wear });
   if (o.headSvg) { s += o.headSvg(headTf, { back: o.back, eyes: pose.eyes }); return s; }
