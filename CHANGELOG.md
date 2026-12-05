@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 285: A name for every page (2026-12-05)
+## Release 276: A name for every page (2026-12-05)
 
 The owner approved on December 3, 2026 new titles and descriptions for every page, as search results, the tab and link previews show them. Before, over 1,300 titles ran past 60 characters, 673 descriptions past 155, seven pairs of pages shared a title, and poems and parables showed a passage cut off with an ellipsis.
 
@@ -27,6 +27,9 @@ The owner approved on December 3, 2026 new titles and descriptions for every pag
 - The owner approved the head title matching the description: a short story, poem, speech, or parable's name is in curly quotation marks in the title too (`qt` in `lib/page-meta.js`; a name that is itself a quotation takes single marks inside), and the hand-made lines for those works in `pageMeta.json` were quoted likewise; a book or play stays plain, since a title tag cannot set italics. The quotes cost two characters, so nine more works and seven State of the Union addresses to Congress got their own lines. Release 285 also gives /correspondence/, /dialogue/, /dispatcher/, /library/encyclopedia/, /myths/ and /recipes/ (releases 262 to 274) their own lines.
 - New gate `page-meta`, in both builds: every title 60 characters or fewer and unique, every description 155 or fewer, no ellipsis, the home title as the owner set it, and every line in `pageMeta.json` naming a built page.
 - Seven gates that check they are talking to this site found "GuerillaType" only at the end of a title; they now find it anywhere, since the home page's title begins with it.
+## Release 275: A cleaner personal best line (2026-12-05)
+
+- The results card's line for a new best had a comma standing alone after a gap ("New personal best   , up 6.40 on 99.20"), because the line is a flex row and the comma began its second item. The gain is now its own phrase, in the person's unit: "6.40 wpm faster than your old best, 99.20 wpm". A custom layout that puts the best in its own paragraph gets the same gap, so the two never touch. The guide's example and check-stats-additions follow the new words.
 
 ## Release 274: The whole 1911 encyclopedia (2026-12-01)
 
@@ -39,6 +42,7 @@ The owner, December 1, 2026: "I want all encyclopedia articles on the site excep
 - The page's search reads the one t file of the longest word typed and matches the start of a title's words (pages/encyclopedia-page.js); site search makes each id from its bare title (search-core.js).
 - No candidate excluded by the agent; two put to the owner (Freedmen's Bureau and Union League of America, both by the author of Ku Klux Klan), who excluded both.
 - A centered formula line (an "=" or another sign of mathematics) is no longer a section heading (owner approved): 134 such names in 19 articles went, Mechanics among them; their lines are typed as paragraphs.
+- A page for each letter (/library/encyclopedia/<letter>/, src/library-encyclopedia.njk paginated over _data/eb1911.js pages): one page could not hold 36,695 articles within the quiet ceiling (its first A page alone drew 803 rows). /library/encyclopedia/ is now the letters (with their counts) and the search, no list; each letter's page has that letter's first 60 rows in its HTML, the rest by pages as before, within the letter, a letter bar, and its own title and description. The search, from any page, still finds every article. An old address /library/encyclopedia/#<id> goes to that article on its letter's page; the reader's Back link goes there too. check-encyclopedia, section H, follows.
 - Gate: check-encyclopedia gains the titles and title search files, the report and notes counts, the proofreading marks and the guide's count from data; the page given when Wikisource gives it.
 
 ## Release 273: Quotes found with Wikiquote, to full advantage (2026-12-01)

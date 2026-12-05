@@ -204,7 +204,7 @@ One for each setup of a timed, word or quote test: its length, word list, punctu
 
 A run sets a best only if it counts: not practice, an early end, a pause, a repeat, a run from a link, a run under the minimum length, or a flagged run.
 
-On the results card a new best says what it beat, "New personal best, up 2.4 on 68": the gain to a tenth and your old best. A test that could set a best and did not says your best for its setup and your usual speed there, the middle of your last 10 counted runs of it once there are 3: "Your best here: 72. Usual: 64."
+On the results card a new best says what it beat: "New personal best" and then "2.40 wpm faster than your old best, 68.00 wpm". A test that could set a best and did not says your best for its setup and your usual speed there, the middle of your last 10 counted runs of it once there are 3: "Your best here: 72. Usual: 64."
 
 **Its history**, on a best, opens the runs that raised that best, newest first, among the runs the profile keeps. A best whose run is no longer kept still counts, so a slower run after it is not called a new best. The day you earned each achievement is under Achievements.
 

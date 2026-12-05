@@ -39,9 +39,10 @@
         import makes of it (scripts/import-eb1911.mjs --check).
 
    With BASE_URL, a browser:
-     H. /library/encyclopedia/ draws its rows, each with its time to type
-        and Type; a letter goes to its articles; the search finds an
-        article by its title.
+     H. /library/encyclopedia/ links each letter to a page of its own,
+        which draws its rows, each with its time to type and Type, under
+        a letter bar, a title and a description of its own; the search,
+        from another letter's page, finds an article by its title.
      I. /read/?eb=<id> is the article's page: the credit, the length, the
         progress, Type the opening paragraph and Type the whole article.
      J. /practice/?book=eb:<id>&ch=0&p=p0 types the opening paragraph
@@ -233,18 +234,27 @@ if (B) {
   const p = await ctx.newPage();
   const errors = [];
   p.on("pageerror", (e) => errors.push(String(e)));
-  console.log("H. The A to Z page");
+  console.log("H. The A to Z pages");
+  /* The first page: the letters, each a link to a page of its own, and
+     the search; no list of articles (release 275). */
   await p.goto(`${B}/library/encyclopedia/`, { waitUntil: "load" });
-  await p.waitForFunction(() => document.querySelectorAll("#eb-list .eb-row").length > 60, null, { timeout: 15000 }).catch(() => {});
+  const hub = await p.evaluate(() => ({ links: [...document.querySelectorAll("#eb-index a[data-letter]")].map((a) => [a.dataset.letter, a.getAttribute("href")]), rows: document.querySelectorAll("#eb-list .eb-row").length, title: document.title }));
+  const have = Object.keys(index.l);
+  chk(JSON.stringify(hub.links) === JSON.stringify(have.map((l) => [l, `/library/encyclopedia/${l}/`])) && hub.rows === 0, "the first page links every letter that has articles to a page of its own, and lists no article", JSON.stringify(hub.links.slice(0, 3)) + " " + hub.rows);
+  const L = index.l.m ? "m" : have[1];
+  await p.goto(`${B}/library/encyclopedia/${L}/`, { waitUntil: "load" });
+  await p.waitForFunction((n) => document.querySelectorAll("#eb-list .eb-row").length > n, 60, { timeout: 15000 }).catch(() => {});
   const first = await p.evaluate(() => [...document.querySelectorAll("#eb-list .eb-row")].map((li) => ({ id: li.dataset.id, time: (li.querySelector("[data-time-type]") || {}).textContent || "", type: (li.querySelector(".lib-item__type") || {}).getAttribute("href") || "" })));
-  chk(first.length > 60, "the first letter's page draws past its first screen", first.length);
+  chk(first.length > 60, `a letter's page (${L.toUpperCase()}) draws past its first screen`, first.length);
+  chk(first.every((r) => r.id[0] === L), "and holds only that letter's articles");
   chk(first.every((r) => /^(about \d[\d,.]* (minute|minutes|hour|hours)|under a minute) to type$/.test(r.time) && r.type === `/practice/?book=eb:${r.id}&ch=0&p=p0`), "every row says how long it takes to type, and Type types its opening paragraph", JSON.stringify(first.find((r) => !/to type$/.test(r.time)) || ""));
-  const L = index.l.m ? "m" : Object.keys(index.l)[1];
-  await p.click(`#eb-index a[data-letter="${L}"]`);
-  await p.waitForFunction((l) => document.querySelector("#eb-list .dict-page") && document.querySelector("#eb-list .dict-page").dataset.letter === l, L, { timeout: 10000 }).catch(() => {});
-  chk(await p.evaluate((l) => document.querySelector("#eb-list .dict-page").dataset.letter === l && document.querySelector("#eb-list .eb-row").dataset.id[0] === l, L), `a letter (${L.toUpperCase()}) goes to its articles`);
+  const bar = await p.evaluate(() => ({ cur: [...document.querySelectorAll('#eb-index a[aria-current="page"]')].map((a) => a.dataset.letter), n: document.querySelectorAll("#eb-index a[data-letter]").length, title: document.title, desc: (document.querySelector('meta[name="description"]') || {}).content || "" }));
+  chk(bar.n === have.length && bar.cur.join() === L, "it has the letter bar, with its own letter marked", JSON.stringify(bar));
+  chk(bar.title === `1911 encyclopedia: ${L.toUpperCase()} | GuerillaType` && bar.desc === `Articles of the 1911 encyclopedia beginning with ${L.toUpperCase()}, to read and type.`, "and a title and description of its own", bar.title + " / " + bar.desc);
   const target = many || all[0];
   const word = target.a.t.split(/[\s,]+/).find((w) => w.length >= 5) || target.a.t;
+  /* The search finds an article of any letter, from any of the pages. */
+  await p.goto(`${B}/library/encyclopedia/${target.id[0] === "a" ? "b" : "a"}/`, { waitUntil: "load" });
   await p.fill("#eb-q", word);
   await p.waitForFunction((id) => !!document.getElementById(`a-${id}`), target.id, { timeout: 10000 }).catch(() => {});
   chk(await p.evaluate((id) => !!document.getElementById(`a-${id}`), target.id), `the search finds an article by a word of its title ("${word}")`);

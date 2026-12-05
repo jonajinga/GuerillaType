@@ -76,7 +76,7 @@
 /* What a new best beat, after it, and a test's best and usual in its
    place (release 256): quiet words, not a badge. */
 .results__gain,.results__usual{font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);font-variant-numeric:tabular-nums}
-.results__gain{color:var(--fg-0)}
+.results__gain{color:var(--fg-0);text-wrap:balance}
 .results__pr[hidden]{display:none}
 .results__side{grid-column:3;grid-row:1;display:flex;gap:var(--space-5);align-items:flex-end}
 .results__metric{display:flex;flex-direction:column;gap:.15rem;min-width:0}
@@ -137,7 +137,9 @@
 .results__numbers{margin:0 0 var(--space-4)}
 .results__numbers .results__value{font-size:var(--fs-600)}
 /* The personal best, when a part comes before it, on a line of its own. */
-.results__pb{margin:0 0 var(--space-3)}
+/* The best and what it beat, side by side with a gap, as in the line
+   over the speed (release 275). */
+.results__pb{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .75rem;margin:0 0 var(--space-3)}
 .results__xp-part{margin:0 0 var(--space-4)}
 .results__xp-part .results__xp{margin:0}
 /* Missed words: each word the run had a wrong key in. */
