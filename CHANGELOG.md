@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 281: Nothing cut off (2026-12-05)
+
+Item 13f of the sweep. A new gate, `npm run no-cut` (scripts/check-no-cut.mjs, in both builds), measures a page of each list template and the pages the sweep named at 320, 390 and 1440 px: no placeholder wider than its box, no clipped or elided text, no word split over two lines.
+
+- Search placeholders say what is searched in two words ("Search songs"); the full description stays in each box's accessible label. Below 360 px Filters is its icon alone and the box trims its padding, so the longest still fits.
+- The typing bar's mode summary wraps to two lines inside its button instead of clipping.
+- A shelf card's title steps down with the card's width (container query) and breaks a word only when it is longer than the card.
+- A word longer than a word-list column takes two or three columns (built in, `wordlist-detail__word--w2` and `--w3`; the whole row on a phone), so no word splits, and the cells' padding is a little tighter so the list is no taller than before.
+- A drill's key string wraps between groups of six letters (`wbr`), in the build and when the page re-lays it for a layout.
+- The Settings font box's two hints are shorter.
+
 ## Release 275: A cleaner personal best line (2026-12-05)
 
 - The results card's line for a new best had a comma standing alone after a gap ("New personal best   , up 6.40 on 99.20"), because the line is a flex row and the comma began its second item. The gain is now its own phrase, in the person's unit: "6.40 wpm faster than your old best, 99.20 wpm". A custom layout that puts the best in its own paragraph gets the same gap, so the two never touch. The guide's example and check-stats-additions follow the new words.

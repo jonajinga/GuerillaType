@@ -42,7 +42,7 @@ ogImageAlt: "Quotes on GuerillaType: lines from books, poems, plays and speeches
 {% set FROM = pagination.pageNumber * 200 %}
 {% set countText = (quotes.length | num) + " quotes" %}
 {% if pagination.pages.length > 1 %}{% set countText = countText + ", " + ((FROM + 1) | num) + " to " + ((FROM + shelf.length) | num) + " on this page" %}{% endif %}
-{% set cfg = { key: "quotes", one: "quote", many: "quotes", search: "Search quotes", placeholder: "Search words, authors, works and years", searchId: "quote-search", countId: "quotes-count", total: quotes.length, countText: countText,
+{% set cfg = { key: "quotes", one: "quote", many: "quotes", search: "Search words, authors, works and years", placeholder: "Search quotes", searchId: "quote-search", countId: "quotes-count", total: quotes.length, countText: countText,
   filters: [
     { key: "era", label: "Published", all: "Any time", options: quoteFacets.eras },
     { key: "by", label: "Author", all: "Every author", options: authorOpts },

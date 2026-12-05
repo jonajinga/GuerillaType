@@ -1,0 +1,166 @@
+#!/usr/bin/env node
+/* Nothing is cut off (CLAUDE.md, "Text is never cut off"; the owner,
+   November 29, 2026). On one page of each list template and on the pages a
+   sweep found cut (release 281), at 320, 390 and 1440 px wide:
+
+     A. No search box's placeholder is wider than its text box (measured
+        with a canvas in the input's own font). The input's accessible label
+        keeps the full description of what is searched.
+     B. No visible text element has overflow hidden, no wrapping, and more
+        text than it shows.
+     C. No visible text carries an ellipsis or a line clamp that is cutting
+        it. (A person's own typed text, a field's value, scrolls inside its
+        field and is left out; so is the reader's book text, whose
+        automatic hyphens are by design.)
+     D. No word of a card's title, a word-list cell, a drill row or the
+        typing bar's mode summary sits on two lines.
+
+   Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-no-cut.mjs
+          (npm run no-cut; needs _site served, an OG_SKIP=1 build is fine) */
+import { chromium } from "./lib/gate-browser.mjs";
+
+const BASE = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
+const WIDTHS = [[320, 700], [390, 844], [1440, 900]];
+
+/* One page of each list template, then the pages the sweep named. A page
+   a build does not have (accounts only) is skipped. */
+const PAGES = [
+  "/songs/", "/first-lines/", "/last-lines/", "/quotes/", "/library/", "/lessons/",
+  "/riddles/", "/dialogue/", "/parables/", "/proverbs/", "/facts/", "/recipes/",
+  "/self-talk/", "/myths/", "/correspondence/", "/idioms/", "/poetry/", "/rhymes/",
+  "/tongue-twisters/", "/speeches/", "/plays/", "/stories/", "/authors/", "/challenges/",
+  "/drills/", "/wikipedia/", "/wordlists/", "/wordlists/mk-5k/", "/wordlists/el-5k/",
+  "/settings/", "/", "/practice/", "/practice/?mode=phonetic", "/practice/?mode=sqrt2",
+];
+const SHELVES = "/shelves/";
+
+const fails = [];
+let checked = 0, skipped = 0;
+const fail = (where, msg) => fails.push(`${where}: ${msg}`);
+
+const browser = await chromium.launch();
+
+/* The in-page measurements. Returns a list of problem strings. */
+const measure = () => {
+  const out = [];
+  const seen = (el) => {
+    const r = el.getBoundingClientRect();
+    if (r.width < 3 || r.height < 3) return false;
+    for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (cs.display === "none" || cs.visibility === "hidden" || cs.opacity === "0") return false;
+      if (e.hidden || e.inert) return false;
+    }
+    return true;
+  };
+  const name = (el) => `${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}${el.className && typeof el.className === "string" ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : ""}`;
+  const own = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+  const inBook = (el) => !!el.closest(".reader, .book-text, [data-reader], textarea, .uploader__box");
+
+  /* A. placeholders. */
+  const canvas = document.createElement("canvas").getContext("2d");
+  for (const inp of document.querySelectorAll("input[placeholder], textarea[placeholder]")) {
+    if (inp.value || !seen(inp) || inp.tagName === "TEXTAREA") continue;
+    const cs = getComputedStyle(inp);
+    canvas.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const w = canvas.measureText(inp.placeholder).width + (parseFloat(cs.letterSpacing) || 0) * inp.placeholder.length;
+    const box = inp.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth);
+    if (w > box + 0.5) out.push(`placeholder "${inp.placeholder}" is ${Math.round(w)} px in a ${Math.round(box)} px box (${name(inp)})`);
+  }
+
+  /* B and C. Text that is clipped or elided. */
+  for (const el of document.body.querySelectorAll("*")) {
+    if (!own(el) || inBook(el) || !seen(el)) continue;
+    const cs = getComputedStyle(el);
+    const clipX = cs.overflowX === "hidden" || cs.overflowX === "clip";
+    if (clipX && cs.whiteSpace.startsWith("nowrap") && el.scrollWidth > el.clientWidth + 1) {
+      out.push(`"${el.textContent.trim().slice(0, 40)}" is clipped, ${el.scrollWidth} px in ${el.clientWidth} (${name(el)})`);
+    }
+    if (cs.textOverflow === "ellipsis" && el.scrollWidth > el.clientWidth + 1) {
+      out.push(`"${el.textContent.trim().slice(0, 40)}" ends in an ellipsis (${name(el)})`);
+    }
+    const clamp = cs.webkitLineClamp || cs.getPropertyValue("-webkit-line-clamp");
+    if (clamp && clamp !== "none" && el.scrollHeight > el.clientHeight + 1) {
+      out.push(`"${el.textContent.trim().slice(0, 40)}" is cut by a line clamp (${name(el)})`);
+    }
+  }
+
+  /* D. Words on two lines. */
+  const SEL = ".shelf__name, .wordlist-detail__word, .drill-row .lib-item__title, .drill-row .lc-meta > span:not(:has(.lc-keys)), .test-bar__summary-text, .author-book__title, .lib-item__title";
+  let words = 0;
+  for (const el of document.querySelectorAll(SEL)) {
+    if (!seen(el) || inBook(el)) continue;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let t; (t = walker.nextNode());) {
+      const re = /[^\s­​\-‐‑‒–—―]+/g;
+      for (let m; (m = re.exec(t.data));) {
+        const rg = document.createRange();
+        rg.setStart(t, m.index); rg.setEnd(t, m.index + m[0].length);
+        const rects = [...rg.getClientRects()].filter((r) => r.width > 0.5);
+        if (!rects.length) continue;
+        words++;
+        const top = Math.min(...rects.map((r) => r.top)), bot = Math.max(...rects.map((r) => r.bottom));
+        const h = Math.min(...rects.map((r) => r.height));
+        if (bot - top > h * 1.5) out.push(`the word "${m[0]}" is split over two lines (${name(el)})`);
+      }
+    }
+  }
+  return { out, words };
+};
+
+async function run(path, label, width, height, prep) {
+  const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: width < 600, isMobile: width < 600, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  try {
+    const res = await page.goto(BASE + path, { waitUntil: "load" });
+    if (!res || res.status() >= 400) { skipped++; return; }
+    await page.waitForTimeout(700);
+    if (prep) await prep(page);
+    const r = await page.evaluate(measure);
+    checked++;
+    for (const m of new Set(r.out)) fail(`${label || path} at ${width}`, m);
+  } catch (e) {
+    fail(`${label || path} at ${width}`, `could not be measured: ${e.message.split("\n")[0]}`);
+  } finally {
+    await ctx.close();
+  }
+}
+
+/* A shelf and a drill list, found from their index pages. */
+async function firstLink(prefix, index) {
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  try {
+    const res = await page.goto(BASE + index, { waitUntil: "load" });
+    if (!res || res.status() >= 400) return null;
+    return await page.evaluate((p) => {
+      const a = [...document.querySelectorAll(`a[href^="${p}"]`)].find((x) => x.getAttribute("href").length > p.length);
+      return a ? a.getAttribute("href") : null;
+    }, prefix);
+  } finally { await ctx.close(); }
+}
+const shelf = await firstLink("/shelves/", "/library/");
+const pages = PAGES.slice();
+if (shelf) pages.push(shelf);
+const drill = await firstLink("/drills/", "/drills/");
+if (drill && drill !== "/drills/") pages.push(drill);
+
+for (const [w, h] of WIDTHS) {
+  for (const p of pages) {
+    await run(p, null, w, h, p === "/settings/"
+      ? async (page) => {
+        /* The typing font field sits in the text card's group. */
+        await page.evaluate(() => { const f = document.getElementById("pref-typingFontLocal"); if (f) { f.scrollIntoView(); for (let e = f.parentElement; e; e = e.parentElement) { if (e.tagName === "DETAILS") e.open = true; e.hidden = false; } } });
+        await page.waitForTimeout(200);
+      } : null);
+  }
+}
+await browser.close();
+
+console.log(`no-cut: ${checked} page measures, ${skipped} skipped (not in this build)`);
+if (fails.length) {
+  console.log(`FAIL ${fails.length}`);
+  for (const f of fails) console.log("  " + f);
+  process.exit(1);
+}
+console.log("PASS: nothing is cut off");

@@ -303,6 +303,7 @@
     "swipe": "node scripts/check-swipe.mjs",
     "texts-extras": "node scripts/check-texts-extras.mjs",
     "calm": "node scripts/check-calm.mjs",
+    "no-cut": "node scripts/check-no-cut.mjs",
     "anchors": "node scripts/check-anchors.mjs",
     "info-sheets": "node scripts/check-info-sheets.mjs",
     "settings-copy": "node scripts/check-settings-copy.mjs"

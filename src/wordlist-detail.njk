@@ -72,8 +72,12 @@ eleventyComputed:
     </label>
     <p class="wordlist-detail__count" id="wordlist-count" aria-live="polite">{{ list.count | num }} words</p>
   </div>
+  {#- A word longer than a column takes two or three, so no word is split
+      and the columns stay as narrow as they were. -#}
+  {%- set wide = (list.lang or "") in ["zh", "ja", "ko"] or (list.lang or "").startsWith("zh") %}
+  {%- set per = 1.1 if wide else 0.75 %}
   <ul class="wordlist-detail__list" id="wordlist-words"{% if list.lang %} lang="{{ list.lang }}"{% endif %}{% if list.dir %} dir="{{ list.dir }}"{% endif %}>
-    {% for w in list.words %}<li class="wordlist-detail__word">{{ w }}</li>{% endfor %}
+    {% for w in list.words %}{% set span = ((w.length * per / 6.4) | round(0, "ceil")) %}<li class="wordlist-detail__word{% if span > 1 %} wordlist-detail__word--w{{ 3 if span > 3 else span }}{% endif %}">{{ w }}</li>{% endfor %}
   </ul>
 </section>
 

@@ -37,7 +37,7 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
 {% set FROM = pagination.pageNumber * 100 %}
 {% set countText = (books.length | num) + " books" %}
 {% if pagination.pages.length > 1 %}{% set countText = countText + ", " + (FROM + 1) + " to " + (FROM + shelf.length) + " on this page" %}{% endif %}
-{% set cfg = { key: "library", one: "book", many: "books", search: "Search the library", placeholder: "Search titles and authors", searchId: "library-search", countId: "library-count", total: books.length, countText: countText,
+{% set cfg = { key: "library", one: "book", many: "books", search: "Search titles and authors", placeholder: "Search books", searchId: "library-search", countId: "library-count", total: books.length, countText: countText,
   filters: [
     { key: "genre", label: "Genre", all: "All genres", options: bookGenres.list },
     { key: "era", label: "Era", all: "All eras", options: [["ancient", "Before 1500"], ["early", "1500 to 1799"], ["1800s", "19th century"], ["1900s", "20th century"]] },

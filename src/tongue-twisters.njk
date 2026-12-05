@@ -18,7 +18,7 @@ ogImageAlt: "Tongue twisters on GuerillaType: old tongue twisters to type"
    decision), and each links to the other. #}
 {% import "partials/list-controls.njk" as lc %}
 {%- set soundOpts = [] %}{% for k, n in rhymeSources.sounds | dictsort %}{% set soundOpts = (soundOpts.push([k | replace("-", "end-"), k | soundLabel]), soundOpts) %}{% endfor %}
-{% set cfg = { key: "twisters", one: "tongue twister", many: "tongue twisters", search: "Search the tongue twisters", placeholder: "Search titles and words", searchId: "twisters-search", countId: "twisters-count", total: twisters.length,
+{% set cfg = { key: "twisters", one: "tongue twister", many: "tongue twisters", search: "Search titles and words", placeholder: "Search twisters", searchId: "twisters-search", countId: "twisters-count", total: twisters.length,
   filters: [
     { key: "sound", label: "Sound", all: "Every sound", options: soundOpts },
     { key: "length", label: "Length", all: "Any length", options: [["short", "Under 15 words"], ["medium", "15 to 39 words"], ["long", "40 words or more"]] },
