@@ -107,7 +107,7 @@ console.log("\n## D. Titles, ingredients and methods");
   chk(CHAPTERS.every((c) => toc.includes(c.roman)), "the chapters are the book's, by its table of contents", CHAPTERS.map((c) => c.roman).join(" "));
   const r = RECIPES.find((x) => x.id === "31-quick-cake");
   const round = recipeRound(r, CHAPTERS.find((c) => c.n === 31), INDEX.source);
-  chk(round && round.text.length === 1 + r.ingredients.length + r.method.length && round.text.joins.filter(Boolean).length === r.ingredients.length - 1 && !round.text.joins[1] && round.reveal[0] === "From chapter XXXI, Cake.", "a test: the title, each ingredient drawn close to the one before, the method, and the card's chapter");
+  chk(round && round.text.length === 1 + r.ingredients.length + r.method.length && round.text.joins.filter(Boolean).length === r.ingredients.length - 1 && !round.text.joins[0] && round.text.joins.slice(1, r.ingredients.length).every(Boolean) && !round.text.joins[r.ingredients.length] && round.reveal[0] === "From chapter XXXI, Cake.", "a test: the title apart, each ingredient but the last drawn close to the next, a blank line before the method, and the card's chapter");
 }
 
 console.log("\n## E. The site's source");

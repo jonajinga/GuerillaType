@@ -149,12 +149,14 @@ export function proverbRound(item, source) {
 
 /* A recipe as it is typed: its title, each ingredient, and each
    paragraph of its method, a block each, the ingredients drawn close
-   together as a list (`joins`, the renderer's verse lines). The card
-   says which chapter it is from. */
+   together as a list (`joins`, the renderer's verse lines: a joined
+   block sits close to the block after it, so every ingredient but the
+   last is joined, and a blank line parts the list from the method).
+   The card says which chapter it is from. */
 export function recipeRound(item, chapter, source) {
   if (!item || typeof item.title !== "string" || !Array.isArray(item.ingredients) || !Array.isArray(item.method)) return null;
   const text = [item.title, ...item.ingredients, ...item.method];
-  const joins = text.map((_, i) => i > 1 && i <= item.ingredients.length);
+  const joins = text.map((_, i) => i >= 1 && i < item.ingredients.length);
   Object.defineProperty(text, "joins", { value: joins, enumerable: false });
   return {
     id: item.id,
