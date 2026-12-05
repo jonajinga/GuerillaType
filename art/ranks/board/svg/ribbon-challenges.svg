@@ -4,4 +4,4 @@
 .ps{fill:none;stroke:var(--paper-c)}
 .bs{fill:none;stroke:#A27A0C;stroke-linejoin:round}
 .ip{fill:var(--paper-c);stroke:var(--ink-c);stroke-linejoin:round}
-.ci{fill:var(--ink-c);stroke:var(--ink-c);stroke-linejoin:round}</style><rect x="0" y="0" width="32" height="12" rx="1.2" class="b"/><clipPath id="rc20"><rect x="1" y="1" width="30" height="10"/></clipPath><rect x="1" y="1" width="30" height="10" class="" style="fill:#5F6B3A"/><g clip-path="url(#rc20)"><path d="M16,1.5 L24,6 L16,10.5 L8,6 Z" class="p"/><path d="M16,3.6 L20.2,6 L16,8.4 L11.8,6 Z" class="i"/></g></svg>
+.ci{fill:var(--ink-c);stroke:var(--ink-c);stroke-linejoin:round}</style><rect x="0" y="0" width="32" height="12" rx="1.2" class="b"/><clipPath id="rc26"><rect x="1" y="1" width="30" height="10"/></clipPath><rect x="1" y="1" width="30" height="10" class="" style="fill:#5F6B3A"/><g clip-path="url(#rc26)"><path d="M16,1.5 L24,6 L16,10.5 L8,6 Z" class="p"/><path d="M16,3.6 L20.2,6 L16,8.4 L11.8,6 Z" class="i"/></g></svg>

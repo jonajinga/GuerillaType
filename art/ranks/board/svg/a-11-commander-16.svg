@@ -6,4 +6,4 @@
 .bs{fill:none;stroke:#A27A0C;stroke-linejoin:round}
 .ip{fill:var(--paper-c);stroke:var(--ink-c);stroke-linejoin:round}
 .ci{fill:var(--ink-c);stroke:var(--ink-c);stroke-linejoin:round}</style>
-<circle cx="8" cy="8" r="7" class="ip" stroke-width="1"/><circle cx="8" cy="8" r="6" class="bs" stroke-width="1"/><path d="M5.3,5.85 L5.99,7.25 L7.53,7.47 L6.42,8.56 L6.68,10.1 L5.3,9.38 L3.92,10.1 L4.18,8.56 L3.07,7.47 L4.61,7.25 Z" class="b"/><path d="M10.7,5.85 L11.39,7.25 L12.93,7.47 L11.82,8.56 L12.08,10.1 L10.7,9.38 L9.32,10.1 L9.58,8.56 L8.47,7.47 L10.01,7.25 Z" class="b"/></svg>
+<circle cx="8" cy="8" r="7" class="ip" stroke-width="1"/><circle cx="8" cy="8" r="6" class="bs" stroke-width="1"/><path d="M5,5.2 L5.91,7.05 L7.95,7.34 L6.47,8.78 L6.82,10.81 L5,9.85 L3.18,10.81 L3.53,8.78 L2.05,7.34 L4.09,7.05 Z" class="b"/><path d="M11,5.2 L11.91,7.05 L13.95,7.34 L12.47,8.78 L12.82,10.81 L11,9.85 L9.18,10.81 L9.53,8.78 L8.05,7.34 L10.09,7.05 Z" class="b"/></svg>

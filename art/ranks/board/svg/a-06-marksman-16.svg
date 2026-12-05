@@ -6,4 +6,4 @@
 .bs{fill:none;stroke:#A27A0C;stroke-linejoin:round}
 .ip{fill:var(--paper-c);stroke:var(--ink-c);stroke-linejoin:round}
 .ci{fill:var(--ink-c);stroke:var(--ink-c);stroke-linejoin:round}</style>
-<rect x="2" y="1" width="12" height="14" rx="3" class="i"/><rect x="3" y="2" width="10" height="12" rx="1.6" class="p"/><path d="M8,2.5 L12,4.7 L12,6.2 L8,4 L4,6.2 L4,4.7 Z" class="ci" stroke-width="0"/><path d="M8,5.2 L12,7.4 L12,8.9 L8,6.7 L4,8.9 L4,7.4 Z" class="ci" stroke-width="0"/><path d="M8,7.9 L12,10.1 L12,11.6 L8,9.4 L4,11.6 L4,10.1 Z" class="ci" stroke-width="0"/><rect x="4" y="12.6" width="8" height="1" class="b"/></svg>
+<rect x="2" y="1" width="12" height="14" rx="3" class="i"/><rect x="3" y="12.5" width="10" height="1.5" class="b"/><path d="M4.5,2.5 H11.5 L12.5,12 H3.5 Z" class="p" style="stroke:var(--paper-c);stroke-width:1;stroke-linejoin:round"/><path d="M8,2.5 L11.5,4.7 L11.5,6.2 L8,4 L4.5,6.2 L4.5,4.7 Z" class="ci" stroke-width="0"/><path d="M8,5.3 L11.5,7.5 L11.5,9 L8,6.8 L4.5,9 L4.5,7.5 Z" class="ci" stroke-width="0"/><path d="M8,8.1 L11.5,10.3 L11.5,11.8 L8,9.6 L4.5,11.8 L4.5,10.3 Z" class="ci" stroke-width="0"/></svg>

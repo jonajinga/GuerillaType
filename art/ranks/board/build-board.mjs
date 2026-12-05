@@ -129,8 +129,8 @@ table{border-collapse:collapse;font-size:12px;width:100%} th,td{text-align:left;
 function build(theme) {
   const t = THEMES[theme], rows = contrastRows(), ct = contrastTable(rows), ft = fileTable();
   const body = `<header><h1>Rank insignia, ribbons and service stripes</h1><p>Phase 1 of the ranks plan. Two directions, drawn for 128, 48 and 16 px. Ink and paper follow the theme; rank brass ${BRASS} is the one fixed color. Shown here in the ${theme} theme.</p></header>
-<section><h2>1. ${DIRS.A}</h2><p class="cap2">Every rank and the five Legend grades, with the 128 px drawing above the 48 and 16 px drawings on the page and on a card.</p>${sheet("A")}</section>
-<section><h2>2. ${DIRS.B}</h2><p class="cap2">The same ranks with classic forms made better: chevrons, rockers, bars and stars.</p>${sheet("B")}</section>
+<section><h2>1. ${DIRS.A}</h2><p class="cap2">Every rank and the five Legend grades, with the 128 px drawing above the 48 and 16 px drawings on the page and on a card. At 16 px the Legend grades are drawn like plain Legend, as pips are dropped.</p>${sheet("A")}</section>
+<section><h2>2. ${DIRS.B}</h2><p class="cap2">The same ranks with classic forms made better: chevrons, rockers, bars and stars. At 16 px the Legend grades are drawn like plain Legend.</p>${sheet("B")}</section>
 <section><h2>3. Pips</h2><p class="cap2">One slot for each level in the band, filled up to the current level. Pips show from 48 px up and are dropped at 16 px.</p>${pipsSection()}</section>
 <section><h2>4. In context</h2><p class="cap2">The 16 px badge beside a codename, on a round picture, on the results card and on a Ranks page row.</p><div class="cols">${context("A")}${context("B")}</div></section>
 <section><h2>5. Ribbons and service stripes</h2><p class="cap2">One ribbon design for each achievement family, told apart by stripe pattern and material, and a stripe for each six months.</p>${honors(theme === "dark")}</section>

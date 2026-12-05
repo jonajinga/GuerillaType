@@ -80,41 +80,42 @@ function laurel(T, cy, R, leaves) {
   let o = "";
   for (const side of [-1, 1]) {
     const X = (x) => (side < 0 ? x : 24 - x), pt = (deg, r = R) => { const a = (deg * Math.PI) / 180; return [12 + r * Math.cos(a), cy + r * Math.sin(a)]; };
-    const [sx, sy] = pt(104), [ex, ey] = pt(212);
-    o += path(`M${f(X(sx))},${f(sy)} A${R},${R} 0 0 ${side < 0 ? 1 : 0} ${f(X(ex))},${f(ey)}`, "is", { "stroke-width": T === "L" ? 0.6 : 0.8 });
+    const [sx, sy] = pt(112), [ex, ey] = pt(214);
+    o += path(`M${f(X(sx))},${f(sy)} A${R},${R} 0 0 ${side < 0 ? 1 : 0} ${f(X(ex))},${f(ey)}`, "is", { "stroke-width": T === "L" ? 0.9 : 1.1 });
     leaves.forEach((deg, k) => {
-      const out = k % 2 === 0, [lx, ly] = pt(deg, R + (out ? 0.5 : -0.5)), tang = deg + 90 + (out ? -24 : 24);
+      const out = k % 2 === 0, [lx, ly] = pt(deg, R + (out ? 0.6 : -0.4)), tang = deg + 90 + (out ? -24 : 24);
       const rot = side < 0 ? tang : 180 - tang;
-      const lw = T === "L" ? 1.7 : 1.8, lh = T === "L" ? 0.75 : 0.85;
+      const lw = 2.1, lh = 1.0;
       o += path(`M${-lw},0 Q0,${-lh * 2} ${lw},0 Q0,${lh * 2} ${-lw},0 Z`, "i", { transform: `translate(${f(X(lx))} ${f(ly)}) rotate(${f(rot)})` });
     });
   }
   return o;
 }
-const ticks = (n, T) => {
-  if (!n) return "";
-  const w = 0.85, g = 0.85, tot = n * w + (n - 1) * g, x0 = 12 - tot / 2;
-  let o = ""; for (let i = 0; i < n; i++) o += rect(x0 + i * (w + g), 4.5, w, 2.6, 0, "b");
+/* Grades I to V: one to five small brass stars in an arc along the top of the rim. */
+const gradeStars = (n) => {
+  let o = "";
+  for (let i = 0; i < n; i++) { const a = ((-90 + (i - (n - 1) / 2) * 17) * Math.PI) / 180; o += star(12 + 7.3 * Math.cos(a), 12 + 7.3 * Math.sin(a), 1.25, 0.5); }
   return o;
 };
-const ticksS = (n) => { let o = ""; for (let i = 0; i < n; i++) o += rect(8 - n + i * 2, 4, 1, 1.5, 0, "b"); return o; };
 
 /* =============== Direction A: the keycap system ====================== */
 function patchA(it, T) {
-  const bar = it.n >= 4, n = ((it.n - 1) % 3) + 1;
+  // The patch is a keycap seen from the front: an ink skirt, a dished face set
+  // high and narrower at the top, and a lower lip (brass from Courier up).
+  const bar = it.n >= 4, n = ((it.n - 1) % 3) + 1, lip = bar ? "b" : "i";
+  const faceStyle = (w) => ({ style: `stroke:var(--paper-c);stroke-width:${w};stroke-linejoin:round` });
   if (T === "S") {
-    let o = rect(2, 1, 12, 14, 3, "i") + rect(3, 2, 10, 12, 1.6, "p");
-    const t = 1.5, d = 2.2, p = bar ? 2.7 : 3, H = d + t + (n - 1) * p + (bar ? 2 : 0), top = Math.round((2 + (12 - H) / 2) * 2) / 2;
-    for (let i = 0; i < n; i++) o += chevron(8, top + i * p, 4, d, t, "ci", 0);
-    if (bar) o += rect(4, top + H - 1, 8, 1, 0, "b");
+    let o = rect(2, 1, 12, 14, 3, "i") + (bar ? rect(3, 12.5, 10, 1.5, 0, "b") : "");
+    o += path("M4.5,2.5 H11.5 L12.5,12 H3.5 Z", "p", faceStyle(1));
+    const t = 1.5, d = 2.2, p = 2.8, H = d + t + (n - 1) * p, top = Math.round((2 + (10.5 - H) / 2) * 2) / 2;
+    for (let i = 0; i < n; i++) o += chevron(8, top + i * p, 3.5, d, t, "ci", 0);
     return o;
   }
-  const L = T === "L", hw = 5.2, d = 3.3, t = 1.9, p = 3.2, H = d + t + (n - 1) * p + (bar ? 2.9 : 0), top = 11.4 - H / 2;
+  const hw = 5.6, d = 3.6, t = 2.1, p = 3.5, H = d + t + (n - 1) * p, FB = [19.6, 19.6, 19.6, 19.6, 19.4, 19.2][it.n - 1], top = (3.3 + FB) / 2 + 0.2 - H / 2;
   let o = rect(2.5, 1.5, 19, 21, 4.5, "i");
-  if (L) o += rect(3.5, 2.5, 17, 19, 3.6, it.n === 6 ? "bs" : "ps", { "stroke-width": 0.3, "stroke-dasharray": "1 0.8" });
-  o += rect(4.5, 3, 15, 17, 3, "p");
+  if (bar) { const id = `lc${++gid}`; o += `<clipPath id="${id}"><rect x="3.3" y="2.3" width="17.4" height="19.4" rx="3.8"/></clipPath>` + rect(3, FB - 0.3, 18, 4, 0, "b", { "clip-path": `url(#${id})` }); }
+  o += path(`M6.8,4.1 H17.2 L18.8,${f(FB - 0.8)} H5.2 Z`, "p", faceStyle(1.6));
   for (let i = 0; i < n; i++) o += chevron(12, top + i * p, hw, d, t);
-  if (bar) o += rect(12 - hw, top + H - 1.8, 2 * hw, 1.8, 0.5, "b");
   return o;
 }
 function shieldA(it, T) {
@@ -138,28 +139,28 @@ function roundA(it, T) {
   if (T === "S") {
     let o = circ(8, 8, 7, "ip", { "stroke-width": 1 }) + circ(8, 8, 6, "bs", { "stroke-width": 1 });
     if (n === 1) { o += rect(4, 4, 8, 8, 2, "i") + rect(5, 5, 6, 5, 1, "p") + star(8, 7.6, 2.5, 0.5); }
-    else o += star(5.3, 8.2, 2.35, 0.5) + star(10.7, 8.2, 2.35, 0.5);
+    else o += star(5, 8.3, 3.1, 0.5) + star(11, 8.3, 3.1, 0.5);
     return o;
   }
   const w = T === "L" ? 0.75 : 1.0;
-  let o = circ(12, 12, 10.8, "ip", { "stroke-width": w }) + circ(12, 12, 9.3, "bs", { "stroke-width": n === 1 ? 0.9 : 1.2 });
+  let o = circ(12, 12, 10.8, "ip", { "stroke-width": w }) + circ(12, 12, 9.85, "bs", { "stroke-width": n === 1 ? 0.8 : 1.1 });
   if (n === 1) o += inkKeyStar(6.7, 6.7, 10.6, T, 3.1);
-  else o += inkKeyStar(4.7, 8.5, 7, T, 2.1) + inkKeyStar(12.3, 8.5, 7, T, 2.1);
+  else o += inkKeyStar(3.6, 8.3, 7.8, T, 2.2) + inkKeyStar(12.6, 8.3, 7.8, T, 2.2);
   return o;
 }
+const legendS = (center) => {
+  let o = circ(8, 8, 7, "ip", { "stroke-width": 1 }) + circ(8, 8, 6, "bs", { "stroke-width": 1 });
+  o += path("M5.49,11.29 A3.9,3.9 0 0 1 4.81,6.06", "bs", { "stroke-width": 1.6, "stroke-linecap": "round" }) + path("M10.51,11.29 A3.9,3.9 0 0 0 11.19,6.06", "bs", { "stroke-width": 1.6, "stroke-linecap": "round" });
+  return o + center;
+};
 function legendA(it, T) {
-  if (T === "S") {
-    let o = circ(8, 8, 7, "ip", { "stroke-width": 1 }) + circ(8, 8, 6, "bs", { "stroke-width": 1 });
-    o += path("M5,12.4 A4.2,4.2 0 0 1 4,7.6", "is", { "stroke-width": 1 }) + path("M11,12.4 A4.2,4.2 0 0 0 12,7.6", "is", { "stroke-width": 1 });
-    o += rect(6, 6.5, 4, 4, 0, "bl") + rect(6, 6.5, 3, 3, 0, "b") + rect(7, 7.5, 1, 1, 0, "p");
-    return o + ticksS(it.grade);
-  }
+  if (T === "S") return legendS(rect(6, 6.5, 4, 4, 0, "bl") + rect(6, 6.5, 3, 3, 0, "b") + rect(7, 7.5, 1, 1, 0, "p"));
   const w = T === "L" ? 0.75 : 1.0;
   let o = circ(12, 12, 10.8, "ip", { "stroke-width": w }) + circ(12, 12, 9.5, "bs", { "stroke-width": 1.6 });
-  o += laurel(T, 13, 5.9, T === "L" ? [122, 142, 164, 186, 206] : [130, 160, 192]);
-  o += brassKey(9.1, 10.1, 5.8, T);
-  o += star(12, 12.6, 1.8, 0.5, "p");
-  return o + ticks(it.grade, T);
+  o += laurel(T, 13, 6.4, T === "L" ? [128, 148, 168, 188, 207] : [125, 155, 190]);
+  o += brassKey(8.5, 9.5, 7, T);
+  o += star(12, 12.8, 2.3, 0.5, "p");
+  return o + gradeStars(it.grade);
 }
 
 /* =============== Direction B: a refined military set ================= */
@@ -210,15 +211,11 @@ function roundB(it, T) {
   return o + (n === 1 ? star(12, 12.3, 6.3, 0.42) : star(7.9, 12.2, 4.0, 0.42) + star(16.1, 12.2, 4.0, 0.42));
 }
 function legendB(it, T) {
-  if (T === "S") {
-    let o = circ(8, 8, 7, "ip", { "stroke-width": 1 }) + circ(8, 8, 6, "bs", { "stroke-width": 1 });
-    o += path("M5,12.4 A4.2,4.2 0 0 1 4,7.6", "is", { "stroke-width": 1 }) + path("M11,12.4 A4.2,4.2 0 0 0 12,7.6", "is", { "stroke-width": 1 });
-    return o + star(8, 8.6, 2.9, 0.45) + ticksS(it.grade);
-  }
+  if (T === "S") return legendS(star(8, 8.5, 2.6, 0.45));
   const w = T === "L" ? 0.75 : 1.0;
   let o = circ(12, 12, 10.8, "ip", { "stroke-width": w }) + circ(12, 12, 9.5, "bs", { "stroke-width": 1.6 });
-  o += laurel(T, 13, 5.9, T === "L" ? [122, 142, 164, 186, 206] : [130, 160, 192]);
-  return o + star(12, 12.9, 3.9, 0.42) + ticks(it.grade, T);
+  o += laurel(T, 13, 6.4, T === "L" ? [128, 148, 168, 188, 207] : [125, 155, 190]);
+  return o + star(12, 13, 4.7, 0.42) + gradeStars(it.grade);
 }
 
 const FAMILY = { A: [patchA, shieldA, roundA, legendA], B: [patchB, shieldB, roundB, legendB] };
