@@ -4,6 +4,7 @@
    pages (art/STANDARD.md, sections 1 and 6). */
 import { chromium } from "playwright";
 import { svg, POSES, layout, HANDS, VIEW, viewOf } from "./body.mjs";
+import { gaps, RESTING } from "./body-contact.mjs";
 import { apeSvg, HEADS } from "./apes.mjs";
 import { CHOSEN, PAGES } from "./body-board.mjs";
 
@@ -65,18 +66,15 @@ for (const [name, p] of Object.entries(POSES)) for (const h of p.hands) if (!HAN
    hand and lets it go in the follow-through, and the armchair seat
    stands 85 units high. */
 const near = (name) => POSES[name].hands[0];
-// (the palm lies about 30 units on from the wrist, the way the fingers point)
-const palmY = near("pet").at[1] + 30 * Math.cos((near("pet").endAngle * Math.PI) / 180);
-if (Math.abs(450 - palmY - 60) > 14) fail(`pet: the palm is ${(450 - palmY).toFixed(0)} units above the floor, want about 60`);
 if (near("throw").kind !== "ball") fail("throw: the near hand does not hold the ball");
 if (near("throw2").kind === "ball") fail("throw2: the ball is still in the hand");
 if (450 - POSES.sitChair.hip[1] !== 85) fail(`sitChair: the seat is ${450 - POSES.sitChair.hip[1]} units high, want 85`);
 // Every open hand shows five digits: four fingers and a thumb. The
 // knuckle hand shows its four curled fingers (one pad, three notches) and
 // hides the thumb on its inner side, so it must show exactly four.
-const SHOWS = { knuckle: 4, ball: 4 };
+const SHOWS = { knuckle: 4, ball: 4, rest: 4 };
 for (const [kind, h] of Object.entries(HANDS)) {
-  const digits = kind === "knuckle" ? h.slits.length + 1 + (h.parts.length - 2) : h.parts.length - 1;
+  const digits = kind === "rest" ? h.slits.length + 1 : kind === "knuckle" ? h.slits.length + 1 + (h.parts.length - 2) : h.parts.length - 1;
   const want = SHOWS[kind] ?? 5;
   if (digits !== want) fail(`${kind} hand: ${digits} digits, want ${want}`);
 }
@@ -92,6 +90,12 @@ for (const [kind, h] of Object.entries(HANDS)) {
 const SCALE = 2, MIN = 12 * SCALE * SCALE;
 const browser = await chromium.launch({ executablePath: process.env.GT_CHROMIUM_PATH || "/opt/pw-browsers/chromium" });
 const page = await browser.newPage({ viewport: { width: VIEW[2] * SCALE, height: VIEW[3] * SCALE } });
+/* Every resting hand meets its surface within 3 units: the floor or the
+   mattress line, the top of a thigh, a dog's head. */
+for (const name of Object.keys(RESTING)) for (const g of await gaps(page, name)) {
+  if (Math.abs(g.gap) > 3) fail(`${name}: hand ${g.hand} is ${g.gap.toFixed(1)} units from the ${g.on}`);
+  else console.log(`${name.padEnd(8)} hand ${g.hand} rests on the ${g.on} (gap ${g.gap.toFixed(1)})`);
+}
 const sizeOf = (v) => ({ width: Math.ceil(v[2] * SCALE), height: Math.ceil(v[3] * SCALE) });
 let islands = 0;
 for (const kind of ["gorilla", ...Object.keys(HEADS)]) for (const name of Object.keys(POSES)) {

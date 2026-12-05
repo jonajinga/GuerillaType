@@ -149,6 +149,18 @@ export const HANDS = {
     parts: [cap(lv([0, 0]), lv([50, 8]), 34), cap(lv([10, 12]), lv([24, 38]), 13), cap(lv([30, 10]), lv([40, 44]), 12), cap(lv([41, 11]), lv([51, 46]), 12), cap(lv([52, 12]), lv([62, 46]), 12), cap(lv([63, 12]), lv([74, 43]), 12)],
     slits: [[[36, 26], [46, 50]], [[47, 27], [57, 51]], [[58, 27], [69, 50]], [[18, 24], [28, 44]]].map(([a, b]) => `M${lv(a).join(",")} L${lv(b).join(",")}`),
   },
+  // a hand at rest, seen from the side, palm down: the back of the hand is
+  // a flat paddle, the four fingers lie together along it and their tips
+  // curl down over whatever it rests on (a knee, a dog's head), and the
+  // thumb is hidden on the far side. Drawn level and turned into the
+  // hand's frame, as the typing hand is; a pose sets endAngle -90 to lay
+  // it flat, or a little less to follow a slope. The first two parts are
+  // its underside, the flat the hand rests on (contact).
+  rest: {
+    contact: 2,
+    parts: [cap(lv([0, 0]), lv([56, 2]), 46), cap(lv([48, 3]), lv([90, 8]), 38), cap(lv([88, 11]), lv([96, 38]), 30)],
+    slits: [[[66, -6], [84, 14]], [[78, 2], [96, 24]], [[58, 8], [72, 26]]].map(([a, b]) => `M${lv(a).join(",")} L${lv(b).join(",")}`),
+  },
   // a closed fist round a small ball: four fingers curl over it, and the
   // thumb is hidden behind, as in any gripping fist. The ball is drawn
   // under the fingers (a paper ball with an ink edge and a seam).
@@ -279,6 +291,7 @@ function seat(h, flat) {
   return `<path d="${d}" fill="${PAPER}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>${seam}`;
 }
 
+const footAngleOf = (pose, i) => (Array.isArray(pose.footAngle) ? pose.footAngle[i] : pose.footAngle); // [near, far] or one for both
 const PILLOW0 = 160;
 const headLift = (pose) => (pose.pillow == null ? 0 : pose.pillow - PILLOW0);
 /* The pillow: a plump paper slab with an ink edge and a seam, its top
@@ -317,7 +330,7 @@ export function figure(pose, o = {}) {
   // far side first: far arm and far leg behind the torso
   let s = "";
   const legs = pose.legs ? LEG_LONG : LEG, flat = !!o.flat || !!o.tiny, tiny = !!o.tiny;
-  const [farLeg, farFoot] = limb("leg", hpF, pose.feet[1], 1, null, false, { endAngle: pose.footAngle, split: true, wear: o.wear, legs, flat, tiny });
+  const [farLeg, farFoot] = limb("leg", hpF, pose.feet[1], 1, null, false, { endAngle: footAngleOf(pose, 1), split: true, wear: o.wear, legs, flat, tiny });
   // the pillow lies behind everything, under the head and the far arm
   if (pose.pillow && o.pillow !== false) s += pillow(neck, pose.pillow, pose.pillowAt);
   s += farLeg;
@@ -329,7 +342,7 @@ export function figure(pose, o = {}) {
   // the pillow under a sleeper's head (pose.pillow, its lift in units);
   // o.pillow false leaves it to a room's own bed
   // the legs come from under the body, as the mark's do
-  const [nearLeg, nearFoot] = limb("leg", hpN, pose.feet[0], 1, null, true, { endAngle: pose.footAngle, split: true, wear: o.wear, legs, flat, tiny });
+  const [nearLeg, nearFoot] = limb("leg", hpN, pose.feet[0], 1, null, true, { endAngle: footAngleOf(pose, 0), split: true, wear: o.wear, legs, flat, tiny });
   // standing, the legs come from under the slab; sitting, the near thigh
   // rises in front of it to the knee
   if (!pose.seat) s += nearLeg;
@@ -390,7 +403,13 @@ export function layout(pose, o = {}) {
   const face = [[335, 127], [406, 127], [408, 200], [400, 222], [362, 230], [335, 200]].map(H);
   const bs = pose.board ?? (pose.up ? 0.8 : 1), bd = W(A.board);
   const keys = G_KEYS.map(([x, y, w, hh]) => [bd[0] + (x + w / 2 - G_MID[0]) * bs, bd[1] + (y + hh / 2 - G_MID[1]) * bs]);
-  return { arm: [[sh, k.j, ARM.w[0] / 2, ARM.w[1] / 2], [k.j, k.end, ARM.w[1] / 2, ARM.w[2] / 2]], hand: [k.end, 46], face, keys };
+  // the legs, as hip, knee and ankle in world units, with the thigh's width
+  // at each end, so a check can find the knee and the top of the lap
+  const L = pose.legs ? LEG_LONG : LEG, hu = pose.hipUp ?? 0, hxs = pose.hipX ?? 0;
+  const legOf = (hipPt, foot) => { const hp = W([hipPt[0] + hxs, hipPt[1] - hu]), q = ik(hp, foot, L.thigh, L.shin, 1); return { hip: hp, knee: q.j, ankle: q.end, w: [L.w[0], L.w[1]] }; };
+  const legs = { near: legOf(A.hipNear, pose.feet[0]), far: legOf(A.hipFar, pose.feet[1]) };
+  const far = pose.hands[1], shF = W(A.shoulderFar), kf = ik(shF, far.at, ARM.up * k0, ARM.fore * k0, far.bend ?? -1);
+  return { arm: [[sh, k.j, ARM.w[0] / 2, ARM.w[1] / 2], [k.j, k.end, ARM.w[1] / 2, ARM.w[2] / 2]], hand: [k.end, 46], face, keys, legs, far: { end: kf.end, elbow: kf.j } };
 }
 
 /* Where worn gear attaches, in world units, for a pose: the hat on the
@@ -429,20 +448,20 @@ export const POSES = {
   cheer: { up: true, legs: true, raised: true, hip: [200, 332], head: 6, feet: [[260, 436], [188, 436]], hands: [{ at: [188, -154], kind: "open", bend: 1, endAngle: 168 }, { at: [96, -106], kind: "open", bend: 1, endAngle: 215 }] },
   // lying asleep, head to the left on a pillow (pose.pillow, its lift),
   // knees drawn up a little, the near arm tucked under the head
-  lie: { view: [-60, 150, 670, 320], bottom: 450, up: true, seat: "lie", stow: true, held: false, cape: false, legs: true, pitch: 90, pillow: 100, headAt: [-80, 0], pillowAt: [-22, 0], hipX: -60, hip: [420, 340], head: -14, mouth: "soft", eyes: "shut", feet: [[486, 436], [496, 436]], hands: [{ at: [400, 242], kind: "open", bend: -1, endAngle: -25 }, { at: [96, 404], kind: "open", bend: 1, endAngle: 75 }] },
+  lie: { view: [-80, 150, 700, 320], bottom: 450, up: true, seat: "lie", stow: true, held: false, cape: false, legs: true, pitch: 90, pillow: 100, headAt: [-98, 0], pillowAt: [-30, 0], hipX: -60, hip: [420, 340], head: -14, mouth: "soft", eyes: "shut", feet: [[486, 436], [496, 436]], hands: [{ at: [158, 412.7], kind: "knuckle", bend: 1 }, { at: [150, 300], kind: "knuckle", bend: 1 }] },
   // sitting on the floor, legs forward, hands on the knees
-  sitFloor: { up: true, seat: "floor", held: false, stow: true, legs: true, hipUp: 30, hipX: 60, footAngle: -72, hip: [130, 448], head: 4, feet: [[340, 412], [318, 412]], hands: [{ at: [232, 338], kind: "open", bend: 1, endAngle: -86 }, { at: [222, 348], kind: "open", bend: -1, endAngle: -86 }] },
+  sitFloor: { up: true, seat: "floor", held: false, stow: true, legs: true, hipUp: 30, hipX: 60, footAngle: -72, hip: [130, 448], head: 4, feet: [[340, 412], [318, 412]], hands: [{ at: [184, 412], kind: "knuckle", bend: 1 }, { at: [150, 412], kind: "knuckle", bend: 1 }] },
   // crouched, the near hand reaching forward and down to a dog's head
-  pet: { up: true, seat: "crouch", legs: true, held: false, stow: true, pitch: -10, hip: [180, 410], head: 12, feet: [[286, 436], [252, 436]], hands: [{ at: [394, 366], kind: "open", bend: -1, endAngle: -45 }, { at: [296, 366], kind: "open", bend: -1, endAngle: -20 }] },
+  pet: { up: true, seat: "crouch", legs: true, held: false, stow: true, pitch: -12, hip: [200, 410], head: 12, feet: [[306, 436], [272, 436]], hands: [{ at: [326, 315.7], kind: "rest", bend: 1, endAngle: -88 }, { at: [412, 352.9], kind: "rest", bend: 1, endAngle: -80 }] },
   // winding up: the near fist, with the ball, swung back; the far arm forward
-  throw: { up: true, stow: true, legs: true, raised: true, pitch: -10, hip: [210, 334], head: -2, feet: [[268, 436], [176, 436]], hands: [{ at: [118, 88], kind: "ball", bend: -1, endAngle: 84, flip: true }, { at: [382, 232], kind: "open", bend: -1, endAngle: -70 }] },
+  throw: { up: true, stow: true, legs: true, raised: true, pitch: 8, hip: [196, 334], head: -2, feet: [[296, 436], [160, 436]], hands: [{ at: [128, 60], kind: "ball", bend: 1, endAngle: -90 }, { at: [410, 160], kind: "rest", bend: -1, endAngle: -98 }] },
   // the follow-through: the near hand open, forward, the ball gone
-  throw2: { up: true, stow: true, held: false, legs: true, pitch: -14, hip: [210, 336], head: 6, feet: [[282, 436], [160, 436]], hands: [{ at: [420, 200], kind: "open", bend: -1, endAngle: -75 }, { at: [120, 240], kind: "open", bend: -1, endAngle: 30 }] },
+  throw2: { up: true, stow: true, held: false, legs: true, pitch: -14, hip: [214, 338], footAngle: [0, 34], head: 6, feet: [[292, 436], [150, 404]], hands: [{ at: [398, 252], kind: "rest", bend: -1, endAngle: -62 }, { at: [112, 232], kind: "rest", bend: -1, endAngle: 70 }] },
   // a simple sway, arms at different heights
-  dance1: { up: true, stow: true, held: false, legs: true, raised: true, pitch: 5, hip: [196, 334], head: 8, feet: [[252, 436], [190, 436]], hands: [{ at: [172, -12], kind: "open", bend: 1, endAngle: 172 }, { at: [330, 236], kind: "open", bend: -1, endAngle: -20 }] },
-  dance2: { up: true, stow: true, held: false, legs: true, pitch: -5, hip: [204, 334], head: -6, feet: [[262, 436], [200, 436]], hands: [{ at: [326, 238], kind: "open", bend: -1, endAngle: -25 }, { at: [140, 6], kind: "open", bend: 1, endAngle: 168 }] },
+  dance1: { up: true, stow: true, held: false, legs: true, raised: true, pitch: 5, hip: [196, 334], head: 8, feet: [[252, 436], [190, 436]], hands: [{ at: [172, -12], kind: "open", bend: 1, endAngle: 172 }, { at: [330, 236], kind: "rest", bend: -1, endAngle: -55 }] },
+  dance2: { up: true, stow: true, held: false, legs: true, pitch: -5, hip: [204, 334], head: -6, feet: [[262, 436], [200, 436]], hands: [{ at: [326, 238], kind: "rest", bend: -1, endAngle: -55 }, { at: [140, 6], kind: "open", bend: 1, endAngle: 168 }] },
   // seated in an armchair (a seat 85 units high), feet flat, hands in the lap
-  sitChair: { up: true, seat: true, held: false, stow: true, legs: true, hip: [170, 365], head: 6, feet: [[290, 436], [270, 436]], hands: [{ at: [268, 336], kind: "open", bend: -1, endAngle: -70 }, { at: [250, 336], kind: "open", bend: -1, endAngle: -70 }] },
+  sitChair: { up: true, seat: true, held: false, stow: true, legs: true, head: 6, hip: [170, 365], feet: [[290, 436], [270, 436]], hands: [{ at: [228, 321.9], kind: "rest", bend: 1, endAngle: -90 }, { at: [214, 326], kind: "rest", bend: -1, endAngle: -90 }] },
   sleep: { up: true, stow: true, seat: true, legs: true, hip: [170, 402], head: 16, eyes: "shut", feet: [[300, 436], [280, 436]], hands: [{ at: [300, 352], kind: "knuckle", bend: -1, endAngle: 0 }, { at: [284, 350], kind: "knuckle", bend: -1, endAngle: 0 }] },
 };
 
