@@ -53,6 +53,7 @@ cta:
 {% include "partials/guide/new-to-touch-typing.md" %}
 {% include "partials/guide/practice-modes.md" %}
 {% include "partials/guide/dictation.md" %}
+{% include "partials/guide/dispatcher.md" %}
 {% include "partials/guide/more-modes.md" %}
 {% include "partials/guide/endless-runs.md" %}
 {% include "partials/guide/endurance.md" %}

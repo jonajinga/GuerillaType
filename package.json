@@ -80,6 +80,7 @@
     "endurance-training": "node scripts/check-endurance-training.mjs",
     "endurance": "node scripts/check-endurance.mjs",
     "dictation": "node scripts/check-dictation.mjs",
+    "dispatcher": "node scripts/check-dispatcher.mjs",
     "proverbs": "node scripts/check-proverbs.mjs",
     "riddles": "node scripts/check-riddles.mjs",
     "letters-myths": "node scripts/check-letters-myths.mjs",
