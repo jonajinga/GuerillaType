@@ -426,7 +426,7 @@ else {
   const pid = [...practice.matchAll(/\sid="?([\w-]+)"?/g)].map((m) => m[1]);
   chk(pid.length && pid.length === new Set(pid).size, "no id twice in the practice page", pid.filter((x, i) => pid.indexOf(x) !== i).join(" "));
   const n = (re) => (practice.match(re) || []).length;
-  chk(n(/\sdata-quiz-pick="?\w/g) === 7 && n(/\sdata-quiz-length="?\w/g) === 4 && n(/\sdata-group="?quiz-pick/g) === 3 && n(/\sid="?tt-quiz-lengths[">\s]/g) === 1 && n(/\sid="?tt-quiz-prompt[">\s]/g) === 1, "the practice page holds the quiz's prompt and the bar's seven picks and four lengths", `${n(/\sdata-quiz-pick="?\w/g)} / ${n(/\sdata-quiz-length="?\w/g)}`);
+  chk(n(/\sdata-quiz-pick="?\w/g) === 9 && n(/\sdata-quiz-length="?\w/g) === 4 && n(/\sdata-group="?quiz-pick/g) === 4 && n(/\sid="?tt-quiz-lengths[">\s]/g) === 1 && n(/\sid="?tt-quiz-prompt[">\s]/g) === 1, "the practice page holds the quiz's prompt and the bar's nine picks (the quizzes' seven and Word ladder's two) and four lengths", `${n(/\sdata-quiz-pick="?\w/g)} / ${n(/\sdata-quiz-length="?\w/g)}`);
   const guide = text(site("guide/index.html"));
   const at = guide.indexOf("a letter is drawn and shown above the area");
   const chainGuide = guide.slice(at, at + 1600);

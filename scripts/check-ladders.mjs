@@ -209,7 +209,7 @@ if (B) {
     const { ctx, p } = await page({ width: 1280, height: 900 });
     await p.goto(B + "/practice/?mode=ladder", { waitUntil: "load" });
     await p.waitForFunction(() => document.getElementById("tt-quiz-prompt") && document.getElementById("tt-quiz-prompt").textContent.trim(), null, { timeout: 20000 });
-    const radios = await p.evaluate(() => [...document.querySelectorAll('[data-quiz="ladder"] [data-quiz-pick]')].map((b) => [b.dataset.quizPick, b.getAttribute("aria-checked")]));
+    const radios = await p.evaluate(() => [...document.querySelectorAll('.mode-bar__cluster[data-quiz="ladder"] [data-quiz-pick]')].map((b) => [b.dataset.quizPick, b.getAttribute("aria-checked")]));
     chk(JSON.stringify(radios) === '[["daily","true"],["any","false"]]', "the bar: Today's ladder chosen, Any ladder beside it", JSON.stringify(radios));
     await p.click('[data-quiz="ladder"] [data-quiz-pick="any"]');
     await p.waitForFunction(() => location.search === "?mode=ladder&ladder=any", null, { timeout: 8000 }).catch(() => {});
