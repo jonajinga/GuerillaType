@@ -64,17 +64,36 @@ function wrists(it, tier) {
   return stub + it.wear.draw.wrist({ tier });
 }
 
-/* ---- belts: the straight drawing bent along an arc ------------------ */
-const BELT = { L: 196, uB: 100, h: 11, R: 120, from: -10, to: 206, n: 24, ov: 3 };
+/* ---- belts: coiled, with the loose end beside it ------------------- */
+/* The belt is rolled into a ring (the band only, bent in narrow slices
+   round a circle, the buckle at the front), and beside it lies the loose
+   end: the stretch of the straight drawing with the buckle and its pouch,
+   hammer, canteen or bow, cut between two features so each cut shows as a
+   belt end. win is that stretch along the belt, bh the band's half width.
+   A sash is a loop, tied: the ring with its knot and tails outside it. */
+const BELT = { L: 196, uB: 100, h: 11, from: -8, to: 204, n: 52, ov: 4 };
+const BELT_VIEW = {
+  canvas: { win: [42, 158], bh: 11 }, tool: { win: [12, 160], bh: 11 }, rope: { win: [56, 146], bh: 6.5 }, leather: { win: [52, 150], bh: 11 },
+  utility: { win: [4, 126], bh: 11 }, sash: { loop: true, bh: 13 }, ribbon: { win: [50, 150], bh: 6.5 }, champion: { win: [14, 148], bh: 12 },
+};
 function belts(it) {
-  const { L, uB, h, R, from, to, n, ov } = BELT, draw = it.wear.draw.belt.spec.draw({ up: false, L, uB, uP: uB, h });
-  const w = (to - from) / n, mid = (L) / 2;
-  let out = `<defs><g id="b">${draw}</g>${Array.from({ length: n }, (_, i) => `<clipPath id="s${i}"><rect x="${N(from + i * w - ov)}" y="-60" width="${N(w + 2 * ov)}" height="140"/></clipPath>`).join("")}</defs>`;
-  for (let i = 0; i < n; i++) {
-    const uc = from + (i + 0.5) * w, phi = (uc - mid) / R, x = R * Math.sin(phi), y = -R * (1 - Math.cos(phi)), a = (-phi * 180) / Math.PI;
-    out += `<g transform="translate(${N(x)} ${N(y)}) rotate(${N(a)}) translate(${-N(uc)} 0)"><use href="#b" clip-path="url(#s${i})"/></g>`;
-  }
-  return out;
+  const { L, uB, h, from, to, n, ov } = BELT, key = { "sash-rank": "sash", "sash-ribbon": "ribbon" }[it.id] ?? it.id.replace(/^belt-/, ""), V = BELT_VIEW[key];
+  const draw = it.wear.draw.belt.spec.draw({ up: false, L, uB, uP: uB, h });
+  const R = (to - from) / (2 * Math.PI), w = (to - from) / n, v0 = -V.bh - 5, v1 = V.loop ? 44 : V.bh + 5;
+  let out = `<defs><g id="b">${draw}</g>${Array.from({ length: n }, (_, i) => `<clipPath id="s${i}"><rect x="${N(from + i * w - ov)}" y="${v0}" width="${N(w + 2 * ov)}" height="${v1 - v0}"/></clipPath>`).join("")}</defs>`;
+  const ring = (cx, cy) => {
+    let r = "";
+    for (let i = 0; i < n; i++) {
+      const uc = from + (i + 0.5) * w, t = (uc - uB) / R, x = R * Math.sin(t), y = R * Math.cos(t);
+      r += `<g transform="translate(${N(cx + x)} ${N(cy + y)}) rotate(${N((-t * 180) / Math.PI)}) translate(${-N(uc)} 0)"><use href="#b" clip-path="url(#s${i})"/></g>`;
+    }
+    return r;
+  };
+  if (V.loop) return `<g class="gb">${out}${ring(0, 0)}</g>`;
+  const [u0, u1] = V.win, mid = (u0 + u1) / 2, bh = V.bh;
+  const cut = (u) => `<path d="M${u},${-bh}V${bh}" fill="none" stroke="${E}" stroke-width="2.6" stroke-linecap="round"/>`;
+  const strip = `<defs><clipPath id="sw"><rect x="${u0}" y="-34" width="${u1 - u0}" height="100"/></clipPath></defs><g clip-path="url(#sw)"><use href="#b"/></g>${cut(u0 + 0.6)}${cut(u1 - 0.6)}`;
+  return `<g class="gb">${out}<g transform="translate(8 38) rotate(-5) translate(${-N(mid)} 0)">${strip}</g>${ring(-38, -30)}</g>`;
 }
 
 /* ---- held things: alone, at a natural angle ------------------------- */

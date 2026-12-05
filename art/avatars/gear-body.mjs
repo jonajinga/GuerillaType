@@ -216,11 +216,11 @@ const HELD = {
   map: () => scroll(),
   treat: (c) => `<g transform="rotate(${c ? -6 : -20}) scale(1.5)">` + un(rr(-42, -8, 84, 16, 6) + el(-48, -9, 10) + el(-48, 9, 10) + el(48, -9, 10) + el(48, 9, 10), "straw") + dots([-26, -10, 10, 26], 0, "cork", 1.8) + dots([-48, 48], -9, "straw", 3).replace(/var\(--vb-straw-lo\)/g, V("straw", 1)) + `</g>`,
   // carried, the umbrella rests over the shoulder: the shaft runs up and back behind the head and the canopy, sized to shelter the head, opens above and behind it
-  umbrella: (c, pic) => { const x = c ? 80 : 0, z = c ? 1.05 : 1, sh = pic ? 46 : 0; return `<g transform="rotate(${c ? -48 : 0})">` + bd(rr(-3, -138 - x, 6, 176 + x - sh, 3), "iron", 2.2) + lo(`M0,${34 - sh}C0,${56 - sh} -20,${56 - sh} -20,${40 - sh}`, "wood", 6) + `<g transform="translate(0 ${-x - 120}) scale(${z}) translate(0 120)">`
+  umbrella: (c, pic) => { const x = c ? 80 : 0, z = c ? 1.05 : 1, sh = pic ? 92 : 0; return `<g transform="rotate(${c ? -48 : 0})">` + bd(rr(-3, -138 - x, 6, 176 + x - sh, 3), "iron", 2.2) + lo(`M0,${34 - sh}C0,${56 - sh} -20,${56 - sh} -20,${40 - sh}`, "wood", 6) + `<g transform="translate(0 ${-x - 120}) scale(${z}) translate(0 120)">`
     + bd("M-88,-120C-88,-178 88,-178 88,-120Q66,-134 44,-120Q22,-134 0,-120Q-22,-134 -44,-120Q-66,-134 -88,-120Z", "blue")
     + fl("M0,-166L-44,-121Q-22,-130 0,-121Z", "cream") + fl("M0,-166L44,-121Q22,-130 0,-121Z", "cream", 2)
     + ln("M0,-168L-44,-121M0,-168L44,-121M0,-168V-121", "blue", 2.4, 2) + bd(el(0, -170, 4.5), "gold", 2) + "</g></g>"; },
-  net: (c, pic) => `<g transform="rotate(${c ? 22 : 12})">` + bd(rr(-3.5, -134, 7, pic ? 104 : 176, 3), "bamboo", 2.5) + (pic ? bd(rr(-5, -40, 10, 14, 3), "iron", 2.2) : "")
+  net: (c, pic) => `<g transform="rotate(${c ? 22 : 12})">` + bd(rr(-3.5, -134, 7, pic ? 58 : 176, 3), "bamboo", 2.5) + (pic ? bd(rr(-5, -88, 10, 14, 3), "iron", 2.2) : "")
     + fl(el(0, -164, 32, 28), "cream") + ln("M-24,-178H24M-30,-164H30M-24,-150H24M-14,-188V-140M0,-192V-136M14,-188V-140", "cloth", 1.8, 2) + lo(el(0, -164, 33, 29), "woodDark", 5)
     + fl(el(2, -165, 8, 6.5), "pumpkin") + fl(el(14, -165, 8, 6.5), "pumpkin") + fl(el(3, -156, 6, 5), "marigold") + fl(el(13, -156, 6, 5), "marigold") + fl(rr(7, -170, 3, 18, 1.5), "iron") + `</g>`,
   trophy: () => lo("M-26,-124C-52,-126 -50,-96 -23,-92", "gold", 6) + lo("M26,-124C52,-126 50,-96 23,-92", "gold", 6)

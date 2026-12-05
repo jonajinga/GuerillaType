@@ -136,6 +136,7 @@ if (browser) {
     const [x0, y0, x1, y1] = await alphaBox(page, s, size, size);
     if (x1 < 0) { fail(`${it.id} ${size} ${m}: nothing drawn`); continue; }
     const w = x1 - x0 + 1, h = y1 - y0 + 1, fill = Math.max(w, h) / size;
+    if (size === 34 && it.slot === "belt" && h / size < 0.55) fail(`${it.id} 34 ${m}: the belt fills ${((h / size) * 100).toFixed(0)}% of the square's height (wants 55%)`);
     if (size === 34) { fills.push(fill); if (fill < least[1]) least = [it.id, fill]; if (fill < 0.55) fail(`${it.id} 34 ${m}: the drawing fills ${(fill * 100).toFixed(0)}% of the square (wants 55%)`); }
     if (x0 < 1 || y0 < 1 || x1 > size - 2 || y1 > size - 2) fail(`${it.id} ${size} ${m}: touches the edge of the square (${x0},${y0})-(${x1},${y1})`);
     // centered: the box's middle within 6% of the square's middle
