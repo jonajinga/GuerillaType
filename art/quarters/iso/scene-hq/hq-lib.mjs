@@ -60,7 +60,7 @@ export const FACE_VEC = [[0, 1], [-1, 0], [0, -1], [1, 0]];
 
 /* ---- drawing one top-level thing ------------------------------------------------------------------------ */
 /* a face smaller than this (in floor squares across its screen box) takes its material's base tone: three tones on a book or a jar read as noise and cost three paths */
-export const SMALL = 0.5;
+export const SMALL = 0.8;
 const GLASS = /var\(--vb-glass/;
 /* the screen box of a path made of M L V H A Z (as the renderer writes them); arcs add their radii, so it only errs wide */
 function pathBox(d) {

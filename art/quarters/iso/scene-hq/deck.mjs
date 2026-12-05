@@ -64,6 +64,9 @@ export const deckChair = (id = "deck-chair") => spec(id, CHAIR.w, CHAIR.d, CHAIR
   const back = prism([w / 2, 0.2, 0.34], [w / 2, 0.04, 0.9], [(w - 0.2) / 2, 0, 0], [0, 0.0175, 0.0055], "blue");
   p.push(back);
   for (const x of [0.08, w - 0.08]) p.push(bar([x, 0.2, 0.3], [x, 0.03, 0.92], 0.05, "woodDark"));
+  // the crossbars: two rails across the leaning back and a stretcher between the front legs
+  for (const t of [0.45, 0.82]) p.push(bar([0.08, 0.2 - 0.17 * t, 0.3 + 0.62 * t], [w - 0.08, 0.2 - 0.17 * t, 0.3 + 0.62 * t], 0.035, "woodDark"));
+  p.push(bar([0.065, 0.74, 0.12], [w - 0.065, 0.74, 0.12], 0.03, "woodDark"));
   // the arms: a board on each side, on a front post
   for (const x of [0, w - 0.07]) p.push(box(x, 0.18, 0.46, 0.07, 0.62, 0.04, "woodDark"), box(x + 0.01, 0.74, 0.26, 0.05, 0.05, 0.2, "woodDark"));
   return group(p, { id, shadow: true });

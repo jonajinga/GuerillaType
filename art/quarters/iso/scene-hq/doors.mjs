@@ -55,7 +55,7 @@ export function doorLeaf(d, theta = THETA_OPEN, o = {}) {
     const st = 0.1, kick = 0.34, top = Math.max(zt - 0.1, Z0 + kick + 0.1), pane = (a, b, z0, z1) => obox(F, a, b, -q * 0.45, q * 0.45, z0, z1, "glass");
     items.push(obox(F, t0, t0 + st, -q, q, Z0, zt, "woodDark"), obox(F, t1 - st, t1, -q, q, Z0, zt, "woodDark"));
     items.push(obox(F, t0 + st, t1 - st, -q, q, Z0, Z0 + kick, "woodDark"), obox(F, t0 + st, t1 - st, -q, q, top, zt, "woodDark"));
-    if (zt > 1.2 && d.id !== "hall-deck") {
+    if (zt > 1.2) {
       items.push(obox(F, t0 + st, t1 - st, -q, q, 1.08, 1.14, "woodDark"), obox(F, (t0 + t1) / 2 - 0.02, (t0 + t1) / 2 + 0.02, -q, q, Z0 + kick, top, "woodDark"));
       items.push(pane(t0 + st, (t0 + t1) / 2 - 0.02, Z0 + kick, 1.08), pane((t0 + t1) / 2 + 0.02, t1 - st, Z0 + kick, 1.08), pane(t0 + st, (t0 + t1) / 2 - 0.02, 1.14, top), pane((t0 + t1) / 2 + 0.02, t1 - st, 1.14, top));
     } else items.push(pane(t0 + st, t1 - st, Z0 + kick, top));
