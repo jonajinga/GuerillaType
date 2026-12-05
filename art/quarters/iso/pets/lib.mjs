@@ -20,7 +20,7 @@ const f = (v) => String(r1(v)).replace(/^(-?)0\./, "$1.");
 /* ---- shapes in a frame -------------------------------------------------- */
 export class Fr {
   constructor(x = 0, y = 0, rot = 0, fx = 1, sc = 1) { this.x = x; this.y = y; this.rot = rot * Math.PI / 180; this.fx = fx; this.sc = sc; this.c = Math.cos(this.rot); this.s = Math.sin(this.rot); }
-  p([x, y]) { const X = x * this.fx * this.sc, Y = y * this.sc; return [this.x + X * this.c - Y * this.s, this.y + X * this.s + Y * this.c]; }
+  p([x, y]) { const X = x * this.fx * this.sc, Y = y * this.sc; return [this.x + X * this.c - Y * this.s, this.y + X * this.s + Y * this.c + Fr.DY]; }
   ang(a) { return this.rot + this.fx * a; }
   sh(d, bb, r, o = {}) { return { d, bb, r, ...o }; }
   ell(cx, cy, rx, ry, r, o = {}) {
@@ -65,6 +65,7 @@ export class Fr {
 }
 export const F0 = new Fr();
 /* two-bone leg: the knee of a leg from root to foot, bending toward dir (+1 forward, -1 back) */
+Fr.DY = 0; // a drawing-wide vertical shift, used to settle a pose's lowest silhouette point on y = 0
 export function knee(root, foot, l1, l2, dir) {
   let dx = foot[0] - root[0], dy = foot[1] - root[1], d = Math.hypot(dx, dy);
   const m = (l1 + l2) * 0.999; if (d > m) { dx *= m / d; dy *= m / d; d = m; foot = [root[0] + dx, root[1] + dy]; }
@@ -111,15 +112,16 @@ export const bboxOf = (shapes, test = inRing) => {
 /* the SVG group of a sprite. o.id is the prefix of its clip id; o.ring false leaves the outline off */
 export function draw(shapes, o = {}) {
   const id = `${o.id || "p"}c`, sil = shapes.filter((s) => SIL.has(s.r) && !s.fx && s.sil !== false);
-  const ring = o.ring === false ? "" : `<g fill="var(--po)" stroke="var(--po)" stroke-width="${f(OW * 2)}" stroke-linejoin="round" stroke-linecap="round">${sil.map((s) => `<path d="${s.d}"/>`).join("")}</g>`;
+  const ix = new Map(sil.map((s, i) => [s, i])), ref = (s) => ix.has(s) ? `<use href="#${id}${ix.get(s)}"/>` : `<path d="${s.d}"/>`; // a path is written once and used again
+  const ring = o.ring === false ? "" : `<g fill="var(--po)" stroke="var(--po)" stroke-width="${f(OW * 2)}" stroke-linejoin="round" stroke-linecap="round">${sil.map((s) => `<path id="${id}${ix.get(s)}" d="${s.d}"/>`).join("")}</g>`;
   const furs = shapes.filter((s) => (s.r === "fur" || s.r === "ph") && !s.fx && s.sil !== false && !s.nolit);
-  const clip = `<clipPath id="${id}">${shapes.filter((s) => SIL.has(s.r) && s.r !== "wing" && !s.fx && s.sil !== false).map((s) => `<path d="${s.d}"/>`).join("")}</clipPath>`;
+  const clip = `<clipPath id="${id}">${shapes.filter((s) => SIL.has(s.r) && s.r !== "wing" && !s.fx && s.sil !== false).map(ref).join("")}</clipPath>`;
   let body = "";
   for (const s of shapes) {
     if (s.r === "line") { body += `<path d="${s.d}" fill="none" stroke="var(--${s.c || "pi"})" stroke-width="${f(s.sw)}" stroke-linecap="round" stroke-linejoin="round"${s.op ? ` opacity="${s.op}"` : ""}/>`; continue; }
     const fill = `var(--${FILL[s.r]})`, st = s.ln ? ` stroke="var(--pl)" stroke-width="1.3" stroke-linejoin="round"` : "";
     if (s.clip) { body += `<g clip-path="url(#${id})"><path d="${s.d}" fill="${fill}"${st}/></g>`; continue; }
-    if (s.r === "fur") body += `<path d="${s.d}" fill="var(--ps)"${st}/><g clip-path="url(#${id})"><path d="${s.d}" fill="${fill}" transform="translate(${LIT[0]} ${LIT[1]})"/></g>`;
+    if (s.r === "fur") body += `<path d="${s.d}" fill="var(--ps)"${st}/><g clip-path="url(#${id})">${ix.has(s) ? `<use href="#${id}${ix.get(s)}"` : `<path d="${s.d}"`} fill="${fill}" transform="translate(${LIT[0]} ${LIT[1]})"/></g>`;
     else body += `<path d="${s.d}" fill="${fill}"${st}${s.op ? ` fill-opacity="${s.op}"` : ""}/>`;
   }
   void furs;

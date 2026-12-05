@@ -113,15 +113,17 @@ const placeTile = (spec, o, cap, dark = false) => { const r = drawPlace(spec, { 
 }
 /* ---- 9. the first-pet choice --------------------------------------------------------------------------------- */
 {
-  const card = (page, pick) => {
-    const items = STANDARD.map((id) => {
-      const s = id === "dog" ? 0.46 : id === "cat" ? 0.62 : id === "tortoise" ? 0.9 : id === "gecko" ? 1.15 : 1.3;
-      const back = id === "fish" ? `<div class="bowl"></div>` : "";
-      return `<div class="pick ${id === pick ? "on" : ""}"><div class="stage">${back}${spr(id, "sit", 0, { page, k: s })}</div><div class="nm">${PET_NAMES[id]}</div></div>`;
-    }).join("");
-    return `<div class="phone ${PG[page]}"><div class="scr"><div class="h1">Your Hut is built</div><div class="sub">Choose your first pet. It lives with you in the Hut, and it costs nothing.</div><div class="picks">${items}</div><div class="foot"><span class="btn">Choose ${PET_NAMES[pick]}</span></div><div class="small">You can get more pets later.</div></div></div>`;
+  /* a 390 px screen with 16 px margins: three tiles, then two; every tile is at least 44 px and every pet is scaled to sit wholly inside its tile */
+  const fit = (id, page) => {
+    const ct = COATS[id][0], p = getPose(id, "sit", 0, { coat: ct.id }), r = sprite(p.shapes, { id: "m", style: "" });
+    return Math.min(92 / r.w, 66 / r.h, 1.4);
   };
-  secs.push(`<section><h2>9. The first-pet choice</h2><p>The moment the Hut is built: the five Standard pets side by side, each awake, with its name. A phone screen, light and dark, with the dog chosen and then the fish. A screen mock, not the page.</p><div class="row phones">${card("light", "dog")}${card("dark", "dog")}${card("light", "fish")}${card("dark", "tortoise")}</div></section>`);
+  const card = (page, pick) => {
+    const tile = (id) => `<div class="pick ${id === pick ? "on" : ""}"><div class="stage">${spr(id, "sit", 0, { page, k: fit(id, page) })}</div><div class="nm">${PET_NAMES[id]}</div></div>`;
+    const [r1, r2] = [STANDARD.slice(0, 3), STANDARD.slice(3)];
+    return `<div class="phone ${PG[page]}"><div class="scr"><div class="h1">Your Hut is built</div><div class="sub">Choose your first pet. It lives with you in the Hut, and it costs no coins.</div><div class="picks">${r1.map(tile).join("")}</div><div class="picks two">${r2.map(tile).join("")}</div><div class="foot"><span class="btn">Choose ${PET_NAMES[pick]}</span></div><div class="small">You can get more pets later.</div></div></div>`;
+  };
+  secs.push(`<section><h2>9. The first-pet choice</h2><p>The moment the Hut is built: the five Standard pets, each awake, with its name under it, in two rows (three and two) on a 390 px screen with 16 px margins. Each tile is 112 px wide by 120 px tall; the chosen one is outlined. Light and dark, with the dog chosen and then the fish. A screen mock, not the page.</p><div class="row phones">${card("light", "dog")}${card("dark", "dog")}${card("light", "fish")}${card("dark", "fish")}</div></section>`);
 }
 
 const css = `${boardCss()}
@@ -136,13 +138,13 @@ figcaption{font-size:10px;max-width:150px;text-align:center;margin-top:2px;opaci
 figure.home{padding:6px;border-radius:6px;background:var(--q-paper);color:var(--q-ink)}
 .fig{padding:8px;border-radius:6px;margin:0 0 6px;background:var(--q-paper);display:inline-block}.fig .t{font:11px Inter,sans-serif;fill:var(--q-ink);opacity:.8}
 .phones{gap:18px;background:transparent;align-items:flex-start}
-.phone{width:390px;height:620px;border-radius:30px;padding:10px;box-sizing:border-box;border:2px solid #555}.scr{height:100%;border-radius:22px;padding:34px 12px 12px;box-sizing:border-box;position:relative}
+.phone{width:390px;height:640px;border-radius:30px;box-sizing:border-box;border:2px solid #555;overflow:hidden}.scr{height:100%;padding:34px 16px 12px;box-sizing:border-box;position:relative}
 .h1{font:600 24px Inter,sans-serif;text-align:center}.sub{font:15px/1.35 Inter,sans-serif;text-align:center;margin:10px 14px 28px;opacity:.9}
-.picks{display:flex;justify-content:space-between;gap:4px;align-items:flex-end;margin:0 0}
-.pick{flex:1;display:flex;flex-direction:column;align-items:center;border-radius:12px;padding:10px 2px 8px;border:2px solid transparent}.pick.on{border-color:currentColor}
-.stage{height:92px;display:flex;align-items:flex-end;justify-content:center;position:relative}.stage svg{display:block}.stage .bowl{position:absolute;left:50%;bottom:14px;width:66px;height:46px;margin-left:-33px;border-radius:50% 50% 46% 46%/30% 30% 70% 70%;background:#6aa2c0;opacity:.45}
+.picks{display:flex;justify-content:center;gap:10px;margin:0 0 10px}.picks.two{margin-top:0}
+.pick{width:112px;height:120px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border-radius:12px;padding:6px 4px 8px;border:2px solid transparent}.pick.on{border-color:currentColor}
+.stage{height:76px;display:flex;align-items:flex-end;justify-content:center}.stage svg{display:block;max-width:100%}
 .nm{font:600 14px Inter,sans-serif;margin-top:8px}
-.foot{position:absolute;left:12px;right:12px;bottom:46px;text-align:center}.btn{display:inline-block;padding:12px 26px;border-radius:10px;font:600 15px Inter,sans-serif;border:2px solid currentColor}
+.foot{position:absolute;left:16px;right:16px;bottom:46px;text-align:center}.btn{display:inline-block;padding:12px 26px;border-radius:10px;font:600 15px Inter,sans-serif;border:2px solid currentColor}
 .small{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:12px;opacity:.75}
 .pl .scr{background:#f4f1ea}.pd .scr{background:#26241f}
 `;

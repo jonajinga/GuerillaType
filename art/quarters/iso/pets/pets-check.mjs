@@ -44,7 +44,7 @@ for (const id of PETS) {
 }
 
 /* ---- every sprite -------------------------------------------------------------------------------- */
-const SIZE = { dog: [88, 124], cat: [50, 90], tortoise: [26, 46], gecko: [10, 24], fish: [18, 34], monkey: [60, 100], bat: [34, 68], parrot: [60, 88], owl: [70, 98], panther: [86, 124], pup: [56, 100] };
+const SIZE = { dog: [88, 124], cat: [50, 77], tortoise: [26, 46], gecko: [10, 24], fish: [18, 34], monkey: [60, 90], bat: [34, 66], parrot: [60, 88], owl: [70, 98], panther: [86, 124], pup: [56, 92] };
 const GORILLA = 1.4 * K_DOG;
 const frames = (id, p) => (id === "fish" && p === "trick" ? [0, 1, 2, 3] : [undefined]);
 let sprites = 0, maxBytes = 0;
@@ -56,7 +56,7 @@ for (const id of SPECIES) {
     const r = getPose(id, p, v, { frame: fr, coat: c.id }), g = draw(r.shapes, { id: "k" });
     sprites++; maxBytes = Math.max(maxBytes, Buffer.byteLength(g));
     varOnly(tag, g);
-    if (Buffer.byteLength(g) > 16000) bad(`${tag}: ${Buffer.byteLength(g)} bytes (limit 16000)`);
+    if (Buffer.byteLength(g) > 11500) bad(`${tag}: ${Buffer.byteLength(g)} bytes (limit 11500)`);
     if (g !== draw(getPose(id, p, v, { frame: fr, coat: c.id }).shapes, { id: "k" })) bad(`${tag}: drawing differs between two draws`);
     if (!r.shapes.every((s) => s.d && s.bb && s.bb.every(Number.isFinite))) bad(`${tag}: a shape with no path or bounds`);
     const sil = r.shapes.filter((s) => (["fur", "ph", "ps", "belly", "wing", "gor"].includes(s.r) || s.ring) && !s.fx && s.sil !== false);
@@ -67,7 +67,7 @@ for (const id of SPECIES) {
     void bbBody;
     if (sup.type === "ground") {
       const bot = Math.max(...body.map((s) => s.bb[3]));
-      if (bot > 3.2 || bot < -3.2) bad(`${tag}: its feet are at ${bot.toFixed(1)}, not on the floor (y = 0)`);
+      if (bot > 1.3 || bot < -1.3) bad(`${tag}: its feet are at ${bot.toFixed(1)}, not on the floor (y = 0)`);
     } else if (sup.type === "perch" || sup.type === "shoulder") {
       if (!feet.length) bad(`${tag}: no feet marked`);
       else { const fb = Math.max(...feet.map((s) => s.bb[3])); if (fb > 1.8 || fb < -1.8) bad(`${tag}: its feet are at ${fb.toFixed(1)}, not on the perch (y = 0)`); }
@@ -122,6 +122,7 @@ for (const spec of Object.values(PLACES)) {
       if (b[0] < -EPS || b[1] < -EPS || b[3] > spec.w + EPS || b[4] > spec.d + EPS) bad(`${tag}: a solid [${b.slice(0, 5).map((x) => x.toFixed(2))}] leaves the footprint ${spec.w} by ${spec.d}`);
     }
   }
+  const TOL = spec.kind === "perch" ? 9 : 4; // a bird's tail hangs past its bar; every other pet stays within 4 units of its home
   // the pet in its place: inside the bounds, in every pose it can have there, every view and facing
   const POSE_SET = spec.pets[0] === "fish" || spec.pets[0] === "gecko" || spec.pets[0] === "tortoise" ? POSES : ["sleep", "sit", "happy"];
   for (const pid of spec.pets) for (const p of POSE_SET) for (let v = 0; v < 4; v++) for (const fac of [0, 1, 2, 3]) {
@@ -140,7 +141,7 @@ for (const spec of Object.values(PLACES)) {
         if (pb[0] < bx[0] - 1 || pb[2] > bx[2] + 1 || pb[1] < bx[1] - 1 || pb[3] > bx[3] + 1) bad(`${tag}: the pet [${pb.map((q) => q.toFixed(0))}] leaves its home's inside [${bx.map((q) => q.toFixed(0))}]`);
       } else {
         const hb = [r.home[0], r.home[1], r.home[2], r.home[3]], pb = r.pet;
-        if (pb[0] < hb[0] - 9 || pb[2] > hb[2] + 9) bad(`${tag}: the pet [${pb.map((q) => q.toFixed(0))}] leaves its ${spec.name.toLowerCase()} sideways [${hb.map((q) => q.toFixed(0))}]`);
+        if (pb[0] < hb[0] - TOL || pb[2] > hb[2] + TOL) bad(`${tag}: the pet [${pb.map((q) => q.toFixed(0))}] leaves its ${spec.name.toLowerCase()} sideways [${hb.map((q) => q.toFixed(0))}]`);
         if (pb[3] > hb[3] + 1) bad(`${tag}: the pet's feet are below its ${spec.name.toLowerCase()}`);
       }
     }

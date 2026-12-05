@@ -11,7 +11,7 @@ export function tortoise(name, view = 0) {
   const out = [], E = (a) => out.push(...a.filter(Boolean)), back = view === 1;
   const walk = name === "walkA" || name === "walkB", A = name === "walkA", sleep = name === "sleep", happy = name === "happy", stretch = name === "trick";
   const bob = walk && !A ? -1.5 : 0;
-  const leg = (x, lift, near, hind) => { const L = (near ? 1 : 0); return [F0.cap([x, -9 + bob], [x + (lift ? 3 : 0.5), -lift - 2.5], 12, 9.5, near ? "fur" : "ps", near ? { ln: true } : {}), F0.ell(x + 3 + (lift ? 3 : 0), -lift - 2, 7.5, 3.4, near ? "fur" : "ps", near ? { ln: true } : {})].filter(() => L || true); };
+  const leg = (x, lift, near, hind) => { const L = (near ? 1 : 0); return [F0.cap([x, -9 + bob], [x + (lift ? 3 : 0.5), -lift - 4.8], 12, 9.5, near ? "fur" : "ps", near ? { ln: true } : {}), F0.ell(x + 3 + (lift ? 3 : 0), -lift - 3.4, 7.5, 3.4, near ? "fur" : "ps", near ? { ln: true } : {})].filter(() => L || true); };
   const hind = -22, fore = 22;
   const lf = walk ? (A ? [4, 0, 0, 5] : [0, 5, 5, 0]) : [0, 0, 0, 0]; // near fore, far fore, near hind, far hind: lifts
   // far legs first
@@ -61,7 +61,7 @@ export function gecko(name, view = 0) {
   const tail = [];
   for (let i = 0; i + 1 < tailPts.length; i++) tail.push(F0.cap(tailPts[i], tailPts[i + 1], 11 * (1 - i * 0.19), 11 * (1 - (i + 1) * 0.19), "ps", { tail: true }));
   if (!back) E(tail);
-  const leg = (x, dx, near, lift = 0) => { const root = [x, -H + 1 + bob], g = [x + dx, -lift - 2], K = knee(root, g, 8, 8, dx > 0 ? -1 : 1); return [F0.cap(root, K.knee, 5.5, 5, near ? "fur" : "ps", near ? { ln: true } : {}), F0.cap(K.knee, K.foot, 4.8, 4, near ? "fur" : "ps", near ? { ln: true } : {}), F0.ell(K.foot[0] + 2.5, -lift - 1.6, 5.5, 2.4, near ? "fur" : "ps", near ? { ln: true } : {})]; };
+  const leg = (x, dx, near, lift = 0) => { const root = [x, -H + 1 + bob], g = [x + dx, -lift - 2.6], K = knee(root, g, 8, 8, dx > 0 ? 1 : -1); return [F0.cap(root, K.knee, 5.5, 5, near ? "fur" : "ps", near ? { ln: true } : {}), F0.cap(K.knee, K.foot, 4.8, 4, near ? "fur" : "ps", near ? { ln: true } : {}), F0.ell(K.foot[0] + 2.5, -lift - 2.4, 5.5, 2.4, near ? "fur" : "ps", near ? { ln: true } : {})]; };
   const lf = walk ? (A ? [0, 4, 4, 0] : [4, 0, 0, 4]) : [0, 0, 0, 0];
   E([...leg(12, up ? 2 : 8, false, lf[1]), ...leg(-10, up ? -2 : -7, false, lf[3])]);
   if (back) E(tail);
@@ -112,34 +112,37 @@ export function fish(name, view = 0, o = {}) {
 export function bat(name, view = 0) {
   const G = 1.3, F0 = new Fr(0, 0, 0, 1, G), out = [], E = (a) => out.push(...a.filter(Boolean)), back = view === 1;
   const sleep = name === "sleep", happy = name === "happy", spread = name === "trick", walk = name === "walkA" || name === "walkB", A = name === "walkA";
-  const sh = walk ? (A ? -3 : 3) : 0;
-  // the feet and the bar's grip
+  // walking is a sway about the grip: the whole body swings one way, then the other
+  const tilt = walk ? (A ? -16 : 16) : happy ? 7 : 0, sh = walk ? (A ? -4 : 4) : 0;
   E([F0.cap([-4 + sh, 7], [-5 + sh, 0], 4.6, 3.8, "ps", { foot: true, ln: true }), F0.cap([4 + sh, 7], [5 + sh, 0], 4.6, 3.8, "ps", { foot: true, ln: true })]);
-  const wspan = spread ? 52 : happy ? 30 : 0;
+  const bf = new Fr(sh * G, 4 * G, tilt, 1, G); // the body's frame turns about a point just below the feet
+  const wspan = spread ? 52 : happy ? 34 : 0;
   if (wspan) {
-    const w = (s) => [F0.blob([[0, 14], [s * wspan * 0.5, 8], [s * wspan, 14], [s * wspan * 0.78, 22], [s * wspan * 0.62, 18], [s * wspan * 0.42, 27], [s * wspan * 0.24, 22], [s * 5, 30]], "wing", { ln: true, nolit: true }),
-      F0.curve([[s * 4, 18], [s * wspan * 0.9, 14]], { sw: 1.1, c: "pl" }), F0.curve([[s * 4, 20], [s * wspan * 0.62, 18]], { sw: 1.1, c: "pl" }), F0.curve([[s * 4, 24], [s * wspan * 0.4, 27]], { sw: 1.1, c: "pl" })];
+    const w = (s) => [bf.blob([[0, 10], [s * wspan * 0.5, 4], [s * wspan, happy ? 6 : 10], [s * wspan * 0.78, happy ? 16 : 18], [s * wspan * 0.62, 13], [s * wspan * 0.42, 23], [s * wspan * 0.24, 18], [s * 5, 26]], "wing", { ln: true, nolit: true }),
+      bf.curve([[s * 4, 14], [s * wspan * 0.9, happy ? 9 : 12]], { sw: 1.1, c: "pl" }), bf.curve([[s * 4, 16], [s * wspan * 0.62, 14]], { sw: 1.1, c: "pl" }), bf.curve([[s * 4, 20], [s * wspan * 0.4, 23]], { sw: 1.1, c: "pl" })];
     E(w(-1)); E(w(1));
   }
-  const bf = new Fr(sh * G, 0, 0, 1, G);
-  E([bf.blob([[0, 4], [9, 10], [11, 22], [6, 33], [0, 36], [-6, 33], [-11, 22], [-9, 10]], "fur")]);
-  if (!back) E([bf.ell(0, 21, 5.5, 11, "belly", { clip: true })]);
+  E([bf.blob([[0, 0], [9, 6], [11, 18], [6, 29], [0, 32], [-6, 29], [-11, 18], [-9, 6]], "fur")]);
+  if (!back) E([bf.ell(0, 17, 5.5, 11, "belly", { clip: true })]);
   if (!wspan) {
-    // the wings folded round the body, with a seam
-    E([bf.blob([[-1, 5], [10, 11], [12, 24], [5, 36], [-2, 34], [-6, 20], [-5, 10]], "wing", { ln: true })]);
-    E([bf.curve([[3, 9], [5, 22], [1, 32]], { sw: 1.1, c: "pl" })]);
-    E([bf.poly([[-7, 10], [-17, 3], [-11, 15]], "wing", { ln: true }), bf.poly([[8, 10], [17, 3], [12, 15]], "wing", { ln: true })]);
-    if (sleep) E([bf.blob([[-10, 12], [-9, 24], [0, 36], [9, 24], [10, 12], [0, 6]], "wing", { ln: true, nolit: true })]);
+    // the wings folded round the body, with a seam; a walking bat lets one wrist hook out
+    E([bf.blob([[-1, 1], [10, 7], [12, 20], [5, 32], [-2, 30], [-6, 16], [-5, 6]], "wing", { ln: true })]);
+    E([bf.curve(back ? [[0, 5], [0, 30]] : [[3, 5], [5, 18], [1, 28]], { sw: 1.1, c: "pl" })]);
+    E([bf.poly([[-7, 6], [-17, walk ? (A ? -3 : 3) : -1], [-11, 11]], "wing", { ln: true }), bf.poly([[8, 6], [17, walk ? (A ? 3 : -3) : -1], [12, 11]], "wing", { ln: true })]);
+    if (sleep) E([bf.blob([[-10, 8], [-9, 20], [0, 32], [9, 20], [10, 8], [0, 2]], "wing", { ln: true, nolit: true })]);
   }
-  // the head at the bottom, ears down, the face toward +x
-  const hf = new Fr((5 + sh) * G, (sleep ? 33 : 38) * G, 0, 1, G);
-  E([hf.poly([[-6, -3], [-14, 4], [-8, 8]], "fur", {}), hf.poly([[1, -3], [8, 6], [1, 9]], "ps", {})]);
-  E([hf.ell(0, 0, 10, 8.4, "fur")]);
+  // the head at the bottom of the body; ears point down (up and out when happy); the face toward +x, or the nape toward the viewer
+  
+  const H = new Fr(...(() => { const r = (tilt * Math.PI) / 180, lx = back ? 0 : 5, ly = sleep ? 27 : 29; return [bf.x + (lx * Math.cos(r) - ly * Math.sin(r)) * G, bf.y + (lx * Math.sin(r) + ly * Math.cos(r)) * G, tilt, 1, G]; })());
+  const ear = happy ? [[[-6, -1], [-19, -7], [-9, 5]], [[3, -1], [14, -7], [8, 5]]] : back ? [[[-9, 2], [-12, 11], [-3, 7]], [[3, 7], [11, 11], [10, 2]]] : [[[-8, 3], [-11, 11], [-3, 7]], [[2, 7], [9, 12], [9, 3]]];
+  E([H.poly(ear[0], "fur", {}), H.poly(ear[1], "ps", {})]);
+  E([H.ell(0, 0, 10, 8.4, "fur")]);
+  if (back) E([H.curve([[-4, -2], [0, 3], [4, -2]], { sw: 1, c: "pl" })]);
   if (!back) {
-    E([hf.ell(5, 2, 5, 4, "belly", { sil: false })]); E([hf.ell(8, 1.4, 1.5, 1.2, "nose", { sil: false })]);
+    E([H.ell(5, 2, 5, 4, "belly", { sil: false })]); E([H.ell(8, 1.4, 1.5, 1.2, "nose", { sil: false })]);
     const st = sleep ? "closed" : happy || spread ? "happy" : "open";
-    E(arc(hf, 3.4, -1.4, 2.4, st));
-    E([hf.curve(happy || spread ? [[3, 4.6], [6.6, 6.4], [9, 3.6]] : [[3.6, 4.6], [6.4, 5.2], [8.4, 3.8]], { sw: 1 })]);
+    E(arc(H, 3.4, -1.4, 2.4, st));
+    E([H.curve(happy || spread ? [[3, 4.6], [6.6, 6.4], [9, 3.6]] : [[3.6, 4.6], [6.4, 5.2], [8.4, 3.8]], { sw: 1 })]);
   }
   return { shapes: out, support: { type: "hang", y: 0 } };
 }

@@ -6,10 +6,10 @@ import { Fr, F0, knee } from "./lib.mjs";
 
 export const QUAD = {
   dog: { name: "Dog", hsc: 1, k: 1, sx: 1, hh: 59, bw: 40, lw: 15, tl: 1, tw: 10, head: "dog", trick: "beg", collar: true, lean: 34, tilt: 0, fore: 1 },
-  cat: { name: "Cat", hsc: 0.8, k: 0.62, sx: 1.18, hh: 62, bw: 38, lw: 13, tl: 1.9, tw: 10, head: "cat", trick: "roll", collar: true, lean: 34, tilt: 0, fore: 1 },
+  cat: { name: "Cat", hsc: 0.8, k: 0.53, sx: 1.18, hh: 62, bw: 38, lw: 13, tl: 1.9, tw: 10, head: "cat", trick: "roll", collar: true, lean: 34, tilt: 0, fore: 1 },
   panther: { name: "Panther", hsc: 0.96, k: 1.0, sx: 1.15, hh: 54, bw: 35, lw: 15, tl: 1.5, tw: 12, head: "panther", trick: "spin", collar: true, lean: 34, tilt: 0, fore: 1 },
-  monkey: { name: "Monkey", hsc: 0.84, k: 0.74, sx: 0.92, hh: 52, bw: 36, lw: 13, tl: 1.9, tw: 8, head: "monkey", trick: "wave", collar: true, lean: 14, tilt: 12, fore: 1.2 },
-  pup: { name: "Gorilla pup", hsc: 0.84, k: 0.7, sx: 0.88, hh: 50, bw: 42, lw: 16, tl: 0, tw: 0, head: "pup", trick: "roll", collar: false, lean: 12, tilt: 16, fore: 1.3, band: true },
+  monkey: { name: "Monkey", hsc: 0.84, k: 0.66, sx: 0.92, hh: 52, bw: 36, lw: 13, tl: 1.9, tw: 8, head: "monkey", trick: "wave", collar: true, lean: 14, tilt: 12, fore: 1.2 },
+  pup: { name: "Gorilla pup", hsc: 0.84, k: 0.66, sx: 0.88, hh: 50, bw: 42, lw: 16, tl: 0, tw: 0, head: "pup", trick: "roll", collar: false, lean: 12, tilt: 16, fore: 1.3, band: true },
 };
 export const QUAD_IDS = Object.keys(QUAD);
 
@@ -232,7 +232,10 @@ function beg(sp, view, o0 = {}) {
 }
 export function pose(id, name, view = 0, o = {}) { // o.coat: the coat's id, for its markings
   const sp = QUAD[id], p = name === "trick" ? sp.trick : name;
-  const shapes = build(sp, p, view, o);
+  let shapes = build(sp, p, view, o);
+  const low = (l) => Math.max(...l.flat().filter((s) => s && (["fur", "ph", "ps", "belly"].includes(s.r) || s.ring) && !s.fx && s.sil !== false && !s.tail && !s.ghost).map((s) => s.bb[3]));
+  const bot = low(shapes);
+  if (Math.abs(bot) > 0.4) { Fr.DY = -bot; try { shapes = build(sp, p, view, o); } finally { Fr.DY = 0; } } // settle the pose on the floor
   return { shapes: shapes.filter(Boolean).flat(), support: { type: "ground", y: 0 }, trick: sp.trick };
 }
 export const QUAD_POSES = ["sleep", "sit", "walkA", "walkB", "happy", "trick"];
