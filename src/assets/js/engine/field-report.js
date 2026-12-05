@@ -181,7 +181,7 @@ const article = (word) => (/^[aeiou]/i.test(word) ? "an" : "a");
 const RUN_KINDS = {
   time: "a timed test", words: "a word test", quote: "a quote", lesson: "a lesson", book: "a page of a book",
   custom: "one of your texts", poem: "a poem", idiom: "an idiom", parable: "a parable", drill: "a drill",
-  challenge: "a challenge", wikipedia: "a Wikipedia article", speech: "a speech", song: "a song",
+  challenge: "a challenge", wikipedia: "a Wikipedia article", speech: "a speech", song: "a song", encyclopedia: "an encyclopedia article",
 };
 function runKind(mode) {
   if (RUN_KINDS[mode]) return RUN_KINDS[mode];

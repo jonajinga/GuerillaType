@@ -1,0 +1,8 @@
+{
+  "rule": "An article of the 1911 encyclopedia is left out when its purpose is to demean a group of people: when what it sets out to argue is that a people or a race is lesser, or it defends violence against them. An article that describes a people, a belief or a practice in the words and with the views of 1911 is kept, its words unchanged (notes/eb1911.md, Excluded).",
+  "articles": [
+    { "title": "Ku Klux Klan", "reason": "It presents the Klan's terror against Black Americans after the Civil War as self-protection and a justified revolution." },
+    { "title": "Lynch Law", "reason": "Its account of lynching in the South blames the Black Americans who were lynched and excuses the killings." },
+    { "title": "Negro", "reason": "Its argument is that Black people are by nature mentally inferior. Not signed on Wikisource, so outside this release's scope already, and listed so that a wider scope leaves it out too." }
+  ]
+}

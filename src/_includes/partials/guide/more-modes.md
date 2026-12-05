@@ -2,9 +2,9 @@
 
 The [More modes page](/modes/) lists short runs with a twist in seven groups. Press a group to open it, then a row, and the mode opens in the typing test at once.
 
-The groups are Words and sayings, Numbers, Quizzes, Endless runs, Counting, Sprints, and Games of words. Each row is a mode's name, and the information button beside the title says in a line what each one is. Some rows say how many proverbs, riddles, sentences, recipes, countries, elements or ladders the mode holds, and the rows of Endless runs, Counting and Sprints show your best on this device, once you have one. A mode's choices are beside the test, not on the list. The Practice menu names many of the modes too, and Every mode there opens the list.
+The groups are Words and sayings, Numbers, Quizzes, Endless runs, Counting, Sprints, and Games of words. Each row is a mode's name, and the information button beside the title says in a line what each one is. Some rows say how many proverbs, riddles, sentences, recipes, articles, countries, elements or ladders the mode holds, and the rows of Endless runs, Counting and Sprints show your best on this device, once you have one. A mode's choices are beside the test, not on the list. The Practice menu names many of the modes too, and Every mode there opens the list.
 
-Proverbs, Riddles, Numbers and dates, Morse code, Fill in the blank, Correspondence, Myths and Recipes run under your own settings, and **Next** on the results card brings another of the same kind.
+Proverbs, Riddles, Numbers and dates, Morse code, Fill in the blank, Correspondence, Myths and Recipes run under your own settings, and **Next** on the results card brings another of the same kind. **Encyclopedia**, in Words and sayings, types the opening paragraph of an article of [the 1911 encyclopedia](#the-1911-encyclopedia) drawn at random.
 
 The runs of the modes on the practice page are practice: saved, and counted toward your stats, XP and streak like a poem or an idiom, and kept as their own mode in your history. Each mode also keeps a best of its own, for each set of rules: the fastest run typed to its end with no word shown, except in mental math and Number pad, whose bests are told below. The results card says when a run sets one.
 

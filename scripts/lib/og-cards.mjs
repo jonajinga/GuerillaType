@@ -34,6 +34,7 @@ import { MODES } from "../../lib/og/labels.js";
 export const KIND_CARDS = [
   { out: "og/quotes.png", src: "q:q-thousand-miles", data: "src/data/quotes.json" },
   { out: "og/songs.png", src: "sg:auld-lang-syne:0:0", data: "src/data/songs" },
+  { out: "og/encyclopedia.png", src: "eb:alphabet:0:0", data: "src/data/eb1911" },
   { out: "og/self-talk.png", src: "st:marcus-37", data: "src/data/self-talk" },
   { out: "og/facts.png", src: "ft:space-21", data: "src/data/facts" },
   { out: "og/rhymes.png", src: "rh:the-owl-and-the-pussy-cat:0:0", data: "src/data/rhymes" },

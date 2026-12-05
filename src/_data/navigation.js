@@ -340,7 +340,7 @@ const sections = [
     lead: "Explore the Library",
     page: {
       href: "/menu/library/",
-      description: "Everything in the library to read and type: today's picks, themed shelves, books, stories, speeches, plays, quotes, poems, songs, word lists, the dictionary, facts, and recipes.",
+      description: "Everything in the library to read and type: today's picks, themed shelves, books, stories, speeches, plays, the 1911 encyclopedia, quotes, poems, songs, word lists, the dictionary, facts, and recipes.",
     },
     /* Library's groups as drawn (release 76, N.4). Wikipedia's articles
        are typed a page at a time, as books and speeches are, so they sit
@@ -379,7 +379,7 @@ const sections = [
       {
         id: "long",
         label: "Long texts",
-        line: "Books, stories, speeches, plays, and Wikipedia",
+        line: "Books, stories, speeches, plays, and encyclopedias",
         items: [
           { label: "Books", href: "/library/", panel: "Long texts", at: 1, big: 1, keywords: "public domain books project gutenberg classics novels" },
           { label: "Short stories", href: "/stories/", panel: "Long texts", at: 2, big: 2, keywords: "short stories tales poe chekhov o henry maupassant standard ebooks" },
@@ -390,6 +390,10 @@ const sections = [
              November 2026). */
           { label: "Plays", href: "/plays/", panel: "Long texts", at: 4, keywords: "plays scenes drama theater shakespeare marlowe moliere wilde chekhov synge shaw collections" },
           { label: "Wikipedia", href: "/wikipedia/", keywords: "wikipedia articles encyclopedia featured article random vital articles search" },
+          /* The 1911 encyclopedia (release 264; plans/modes.md, item 7):
+             whole articles typed a section at a time, as Wikipedia's
+             are, so a long text. */
+          { label: "1911 encyclopedia", href: "/library/encyclopedia/", keywords: "1911 encyclopedia encyclopaedia britannica eleventh edition articles reference a to z old encyclopedia" },
         ],
       },
       {

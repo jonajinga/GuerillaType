@@ -330,7 +330,11 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
   "stats-additions",
   /* Drills from your own mistakes (release 260): Stats' two offers and
      the results card's, in both builds. */
-  "confusions"];
+  "confusions",
+  /* The 1911 encyclopedia (release 264): its page, the reader and the
+     typing of it are built in both, and the menu that leads to it
+     differs by build. */
+  "encyclopedia"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

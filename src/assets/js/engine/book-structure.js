@@ -140,6 +140,15 @@ export const rhymeKindOf = (slug) => {
   return m && m[2].length <= 80 ? m[1] : null;
 };
 export const isRhymeBookSlug = (slug) => rhymeKindOf(slug) != null;
+/* An article of the 1911 encyclopedia (release 264; eb1911/data.js), as
+   a song is: ?book=eb:<id>, its sections the chapters, read at
+   /read/?eb=<id>, its words from the encyclopedia's files, its runs
+   their own mode ("encyclopedia"), and no library badge. */
+export const EB_BOOK_PREFIX = "eb:";
+export const EB_ID = SONG_ID;
+export const isEbBookSlug = (slug) =>
+  typeof slug === "string" && slug.startsWith(EB_BOOK_PREFIX) && slug.length <= 123 && EB_ID.test(slug.slice(EB_BOOK_PREFIX.length));
 /* Not a library book: a text of your own, a Wikipedia article, a song,
-   a rhyme, a tongue twister, a self-talk line or a fact. */
-export const isOutsideLibrarySlug = (slug) => isCustomBookSlug(slug) || isWikiBookSlug(slug) || isSongBookSlug(slug) || isRhymeBookSlug(slug) || isShortBookSlug(slug);
+   a rhyme, a tongue twister, a self-talk line, a fact or an article of
+   the 1911 encyclopedia. */
+export const isOutsideLibrarySlug = (slug) => isCustomBookSlug(slug) || isWikiBookSlug(slug) || isSongBookSlug(slug) || isRhymeBookSlug(slug) || isShortBookSlug(slug) || isEbBookSlug(slug);

@@ -16,6 +16,7 @@
 import endless from "./endless.js";
 import puzzleModes from "./puzzleModes.js";
 import { roman } from "../assets/js/sequences/sequences.js";
+import eb1911 from "./eb1911.js";
 
 const num = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");
 const href = (id) => `/practice/?mode=${id}`;
@@ -34,6 +35,8 @@ export default [
       /* Release 262 (plans/modes.md, items 3 and 6). */
       row("correspondence", "Correspondence", "A famous letter, whole, as it was printed.", "feather", { count: c.correspondence, unit: "letters" }),
       row("myth", "Myths", "A myth as Thomas Bulfinch told it.", "castle", { count: c.myth, unit: "myths" }),
+      /* The 1911 encyclopedia (release 264): an article drawn at random. */
+      row("encyclopedia", "Encyclopedia", "The opening paragraph of an article of 1911.", "book-open-text", { count: eb1911.total, unit: "articles" }),
     ],
   },
   {

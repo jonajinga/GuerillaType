@@ -79,7 +79,7 @@ const READ_AFTER_MS = 1000;
 /* The kinds whose typed mark the reader page shows, as their own pages
    do (partials/corpus/detail-actions.njk). */
 const MARK_KINDS = new Set(["quote", "idiom", "poem", "parable"]);
-const NOUN = { book: "book", poem: "poem", parable: "parable", quote: "quote", idiom: "idiom", wiki: "article", song: "song", rhyme: "rhyme", twister: "tongue twister", selftalk: "line", fact: "fact" };
+const NOUN = { book: "book", poem: "poem", parable: "parable", quote: "quote", idiom: "idiom", wiki: "article", eb: "article", song: "song", rhyme: "rhyme", twister: "tongue twister", selftalk: "line", fact: "fact" };
 
 /* A row of the reader's More: an icon and its words, as the test's More
    draws one (components/test-bar.css, .more-menu). read-boot.js builds
