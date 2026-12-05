@@ -90,22 +90,51 @@ function slab(len, w0, w1) {
 /* Gorilla proportions in mark units: long, heavy arms with the forearm
    as thick as the upper arm; short, bowed legs. */
 const ARM = { up: 86, fore: 82, w: [80, 66, 70] };
-const LEG = { thigh: 42, shin: 38, w: [74, 64, 60] };
+const LEG = { thigh: 42, shin: 38, w: [74, 62, 46] };
 
 /* Hands and feet, drawn at the wrist or ankle, pointing down, palm
    toward +x (the way the figure faces). */
+/* Shapes for hands and feet: rounded slabs and capsules, the mark's own
+   vocabulary. Each part is its own path, so a near hand's keyline parts
+   the fingers with the same slit of the page as the limbs. */
+const rr = (x, y, w, h, r) => `M${x + r},${y} H${x + w - r} A${r},${r} 0 0 1 ${x + w},${y + r} V${y + h - r} A${r},${r} 0 0 1 ${x + w - r},${y + h} H${x + r} A${r},${r} 0 0 1 ${x},${y + h - r} V${y + r} A${r},${r} 0 0 1 ${x + r},${y} Z`;
+function cap([x1, y1], [x2, y2], w) {
+  const r = w / 2, dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
+  const nx = (-dy / L) * r, ny = (dx / L) * r;
+  return `M${r1(x1 + nx)},${r1(y1 + ny)} L${r1(x2 + nx)},${r1(y2 + ny)} A${r},${r} 0 0 0 ${r1(x2 - nx)},${r1(y2 - ny)} L${r1(x1 - nx)},${r1(y1 - ny)} A${r},${r} 0 0 0 ${r1(x1 + nx)},${r1(y1 + ny)} Z`;
+}
+/* Hands are drawn at the wrist, pointing down (+y), the front of the
+   figure toward +x. A gorilla's hand is broad and its fingers thick and
+   short, the thumb small and set apart. */
 const HANDS = {
-  // on the knuckles: a broad fist with three paper slits between fingers
-  knuckle: { ink: "M-34,-6 C-34,-14 -27,-18 -18,-18 H22 C30,-18 36,-12 36,-4 V22 C36,32 28,38 18,38 H-22 C-30,38 -36,32 -36,24 Z", slits: ["M-14,20 V38", "M2,20 V38", "M18,20 V38"] },
-  // open, fingers spread (wave, cheer, stretch)
-  open: { ink: "M-26,-8 C-26,-16 -20,-20 -12,-20 H14 C22,-20 28,-15 28,-7 V18 L40,6 C45,1 52,4 50,11 L34,40 C32,44 30,46 26,46 L26,74 C26,80 18,80 17,74 L15,52 L10,82 C9,88 1,88 1,82 L1,52 L-6,80 C-7,86 -15,86 -15,80 L-12,50 L-20,72 C-22,78 -30,77 -28,71 L-24,44 C-26,40 -26,34 -26,28 Z", slits: [] },
-  // over the keys: curved fingers whose tips land at (0, 40)
-  type: { ink: "M-30,-8 C-30,-16 -24,-20 -16,-20 H18 C26,-20 32,-15 32,-7 V20 C32,28 30,34 26,40 L22,44 C20,47 16,47 15,44 L14,38 L8,46 C6,49 2,49 1,46 L0,38 L-6,46 C-8,49 -12,49 -13,46 L-14,38 L-20,44 C-22,47 -26,46 -27,43 C-30,36 -30,28 -30,20 Z", slits: [] },
-  // holding: a rounded cup open to +x
-  hold: { ink: "M-30,-8 C-30,-16 -24,-20 -16,-20 H16 C24,-20 30,-15 30,-7 V26 C30,36 22,42 12,42 H-12 C-22,42 -30,36 -30,26 Z", slits: ["M30,6 H12", "M30,20 H12"] },
+  // knuckle-walking: the back of the hand, and the curled fingers as a
+  // pad on the ground, notched at the knuckles
+  knuckle: {
+    parts: [rr(-36, -18, 72, 42, 18), rr(-30, 6, 80, 32, 15)],
+    slits: ["M-4,26 V44", "M14,26 V44", "M32,26 V44"],
+  },
+  // open, palm to the viewer: four thick fingers and a thumb set low
+  open: {
+    parts: [rr(-36, -16, 72, 56, 22), cap([-27, 30], [-28, 66], 15), cap([-9, 32], [-9, 76], 15), cap([9, 32], [10, 74], 15), cap([27, 30], [29, 62], 15), cap([-30, 8], [-52, 30], 17)],
+    slits: ["M-18,40 V70", "M0,42 V80", "M18.5,40 V70"],
+  },
+  // over the keys: three fingers come down to the keytops at y 46
+  type: {
+    parts: [rr(-32, -16, 66, 44, 18), cap([-16, 18], [-13, 46], 16), cap([2, 20], [7, 48], 16), cap([20, 18], [28, 44], 16)],
+    slits: ["M-5,30 L-4,52", "M13,30 L18,52"],
+  },
+  // holding a book: the fingers wrap forward round its edge
+  hold: {
+    parts: [rr(-32, -16, 60, 52, 18), cap([16, 2], [42, 8], 15), cap([16, 18], [44, 22], 15), cap([14, 32], [38, 36], 14), cap([-12, -10], [12, -26], 16)],
+    slits: ["M24,10 L50,15", "M24,26 L48,30"],
+  },
 };
-const FOOT = "M-30,-6 C-30,-14 -24,-18 -16,-18 H18 C38,-18 54,-8 60,2 C63,8 60,14 52,14 H-24 C-28,14 -30,10 -30,6 Z";
-const TOES = ["M34,4 V14", "M46,4 V14"];
+/* The foot, at the ankle: a long heavy sole with a rounded heel and
+   short broad toes, notched apart. The sole sits on y 14. */
+const FOOT = {
+  parts: ["M-38,-2 C-38,-17 -27,-28 -12,-28 H8 C26,-28 38,-21 45,-12 C50,-15 57,-15 62,-10 C69,-5 71,4 68,9 C66,13 62,14 58,14 H-30 C-35,14 -38,10 -38,4 Z"],
+  slits: ["M46,-12 L49,6", "M57,-10 L59,6"],
+};
 
 /* Two-bone inverse kinematics: from p to target t with bones a and b;
    bend +1 bends the joint toward +x (a knee), -1 toward -x (an elbow
@@ -147,15 +176,21 @@ function limb(kind, pivot, target, bend, handKind, near, o = {}) {
   const s1 = slab(l1, L.w[0], L.w[1]), s2 = slab(l2, L.w[1], L.w[2]);
   const t1 = `translate(${P(pivot)}) rotate(${r1(k.a1)})`;
   const t2 = `translate(${P(k.j)}) rotate(${r1(k.a2)})`;
-  const endA = o.endAngle ?? (kind === "arm" ? k.a2 : 0);
+  const endA = o.endAngle ?? (kind === "arm" && handKind !== "knuckle" ? k.a2 : 0);
   const tEnd = `translate(${P(k.end)}) rotate(${r1(endA)})${o.flip ? " scale(-1,1)" : ""}`;
-  const end = kind === "arm" ? HANDS[handKind] : { ink: FOOT, slits: TOES };
-  let out = "";
-  if (near) out += keyline(s1, t1) + keyline(s2, t2) + keyline(end.ink, tEnd);
+  const end = kind === "arm" ? HANDS[handKind] : FOOT;
+  let out = "", endOut = "";
+  if (near) out += keyline(s1, t1) + keyline(s2, t2);
+  if (near || o.split) endOut += `<g transform="${tEnd}" fill="none" stroke="${PAPER}" stroke-width="${SLIT * 2}" stroke-linejoin="round">${end.parts.map((d) => `<path d="${d}"/>`).join("")}</g>`;
   out += `<path d="${s1}" transform="${t1}" fill="${BODY}"/><path d="${s2}" transform="${t2}" fill="${BODY}"/>`;
-  out += `<path d="${end.ink}" transform="${tEnd}" fill="${BODY}"/>`;
-  for (const sl of end.slits) out += `<path d="${sl}" transform="${tEnd}" stroke="${PAPER}" stroke-width="3.2" stroke-linecap="round"/>`;
-  return out;
+  // fingers are parted from one another by a thin line of the page
+  endOut += `<g transform="${tEnd}">${end.parts.map((d) => `<path d="${d}" fill="${BODY}"/>`).join("")}`;
+  // fingers and toes are notched apart by a cut of the page, as the
+  // mark's legs are parted from its body
+  for (const sl of end.slits) endOut += `<path d="${sl}" stroke="${PAPER}" stroke-width="5" stroke-linecap="round"/>`;
+  endOut += `</g>`;
+  if (o.split) return [out, endOut];
+  return out + endOut;
 }
 
 /* A pose: where the hip is, the torso's pitch, the head's tilt, and the
@@ -177,12 +212,16 @@ export function figure(pose, o = {}) {
   const hands = pose.hands;
   // far side first: far arm and far leg behind the torso
   let s = "";
-  s += limb("leg", hpF, pose.feet[1], 1, null, false);
+  const [farLeg, farFoot] = limb("leg", hpF, pose.feet[1], 1, null, false, { split: true });
+  s += farLeg;
   s += limb("arm", shF, hands[1].at, hands[1].bend ?? -1, hands[1].kind, false, { ...hands[1], armScale: o.armScale });
   // the legs come from under the body, as the mark's do
-  s += limb("leg", hpN, pose.feet[0], 1, null, true);
+  const [nearLeg, nearFoot] = limb("leg", hpN, pose.feet[0], 1, null, true, { split: true });
+  s += nearLeg;
   if (hands[0].behind) s += limb("arm", shN, hands[0].at, hands[0].bend ?? -1, hands[0].kind, false, { ...hands[0], armScale: o.armScale });
   s += `<path d="${TD}" transform="${torsoTf}" fill="${BODY}"/>`;
+  // the feet stand in front of the body's foot, so their toes read
+  s += farFoot + nearFoot;
   if (!o.headSvg) s += `<path d="${HEAD_D}" transform="${headTf}" fill="${BODY}"/>`;
   if (pose.boardOn !== false) {
     s += `<g transform="${boardTf}"><path d="${G_CASE}" fill="${PAPER}"/><path d="${G_BAR}" fill="${INK}"/>${G_KEYS.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${INK}"/>`).join("")}</g>`;
