@@ -62,7 +62,7 @@ All five recommendations accepted:
 ## Honors besides rank
 
 - **Ribbons**, as in decision 4: one design per achievement family, in ink and paper with a brass edge, worn up to six at a time in an order the person sets. Like every feature they start on and can be turned off (CLAUDE.md), and the privacy page says how.
-- **Service stripes.** One small stripe for each six months of regular practice, with "regular" defined from the run rule (plans/achievements.md, decision 1) before the design page.
+- **Service stripes.** One small bar for each six months of regular practice, with "regular" defined from the run rule (plans/achievements.md, decision 1) before the design page.
 
 ## The promotion
 
