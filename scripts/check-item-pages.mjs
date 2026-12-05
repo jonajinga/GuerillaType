@@ -548,7 +548,7 @@ console.log("\nN. a parable's picture is its one file");
 
 console.log("\nE. the server answering is this build");
 const probe = await fetch(B + "/practice/").then((r) => r.text()).catch(() => "");
-const isThisProject = /<title>[^<]*GuerillaType<\/title>/.test(probe) && /id=["']?tt-stage["'\s>]/.test(probe);
+const isThisProject = /<title>[^<]*GuerillaType[^<]*<\/title>/.test(probe) && /id=["']?tt-stage["'\s>]/.test(probe);
 chk(isThisProject, `server on ${PORT} is this project's /practice/`,
   isThisProject ? "" : `${probe.length} bytes back`);
 if (!isThisProject) { server.close(); abort("refusing to test something that is not this build."); }

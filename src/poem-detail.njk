@@ -14,6 +14,8 @@ eleventyComputed:
   # See quote-detail.njk for why every one of these carries `| safe`.
   title: "{{ poem.title | safe }} by {{ poem.author | safe }}"
   description: "{{ poem.text | truncate(160) | safe }}"
+  metaTitle: "{{ poem | metaTitle('poem') | safe }}"
+  metaDescription: "{{ poem | metaDescription('poem') | safe }}"
   # One card for every poem (release 218).
   ogImage: "/og/poems.png"
   ogImageAlt: "Poems on GuerillaType: poems in the public domain to type"
