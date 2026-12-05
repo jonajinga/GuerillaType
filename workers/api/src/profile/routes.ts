@@ -1,5 +1,6 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { publicRating } from "../lb/rating.js";
+import { publicHonors } from "../lb/honors.js";
 import { requireUser } from "../auth/session.js";
 import { DAY_MS, nowIso } from "../crypto.js";
 import { PROFILE_RE } from "../sync/routes.js";
@@ -348,7 +349,7 @@ export async function verifiedFor(env: Env, userId: string, handle: string) {
   return out;
 }
 
-/* GET /u/:handle -> { handle, since, updatedAt, summary, verified, badges, pic, ranks?, placesOver?, rating? }
+/* GET /u/:handle -> { handle, since, updatedAt, summary, verified, badges, pic, ranks?, placesOver?, rating?, honors?, honorsTotal? }
 
    Public, cached for a minute. 404 when the handle is unknown or its
    owner has not turned a public profile on: the two are deliberately
@@ -376,6 +377,9 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
   /* The season's rating and tier (release 37, Q10), only when its own
      switch is on. */
   const rating = await publicRating(env, row.id);
+  /* Season honors (release 270, lb/honors.ts), only while Show my
+     season honors is on, which the server reads itself. */
+  const honors = await publicHonors(env, row.id);
   return json({
     handle: row.handle,
     since: row.created_at.slice(0, 10),
@@ -387,5 +391,6 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
     ...(ranks ? { ranks } : {}),
     ...(placesOver ? { placesOver } : {}),
     ...(rating ? { rating } : {}),
+    ...(honors ? { honors: honors.list, honorsTotal: honors.total } : {}),
   }, request, env, { headers: cacheHeaders(false) });
 }

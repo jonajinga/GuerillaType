@@ -291,3 +291,10 @@ html:not([data-signed-in]) .glist__rows > [data-signed-in-only]:first-child + li
 /* The owner's picture beside the welcome's P.S. (22 November 2026). */
 .inbox__welcome-ps:has(.inbox__welcome-pic){display:flex;align-items:flex-start;gap:var(--space-2)}
 .inbox__welcome .inbox__welcome-pic{flex:none;width:2.5rem;height:2.5rem}
+/* Season honors (release 270), on a public profile and on You: the
+   award drawing, then the title, which wraps rather than being cut. */
+.u-honor{gap:var(--space-3)}
+.u-honor__mark{display:grid;place-items:center;flex:none;color:var(--fg-0)}
+.u-honor__mark .icon{width:20px;height:20px}
+.you-honors{margin:0 0 var(--space-5)}
+.you-honors[hidden]{display:none}
