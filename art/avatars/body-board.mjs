@@ -3,7 +3,7 @@
    node art/avatars/body-board.mjs writes body-board.html beside it. */
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { svg, POSES } from "./body.mjs";
+import { svg, POSES, sockets } from "./body.mjs";
 
 export const PAGES = { light: "#f4f1ea", dark: "#1d1c1a" };
 const THEME = { light: { ink: "#1d1c1a", paper: "#fffdf8" }, dark: { ink: "#f4f1ea", paper: "#1d1c1a" } };
@@ -28,6 +28,14 @@ h += sec("Every pose, dark page", "Ink and paper trade places, as the mark does 
   row(Object.keys(POSES).map((n) => cell(svg(n, { size: 260, ...THEME.dark }), NAMES[n], PAGES.dark)), 5));
 h += sec("Facing left", "The same drawing turned, for walking the other way across a room.",
   row(["idle", "walk1", "type", "wave"].map((n) => cell(svg(n, { size: 220, mirror: true, ...THEME.light }), NAMES[n], PAGES.light)), 4));
+h += sec("Walking away", "Seen from behind, the face is hidden and the ear, the bandana and its knot remain. With the drawing facing left and right, this covers the four ways a person walks across an isometric room.",
+  row([["idle", false], ["walk1", false], ["idle", true], ["walk2", true]].map(([n, m]) => cell(svg(n, { size: 220, back: true, mirror: m, ...THEME.light }), `${NAMES[n]}, from behind${m ? ", facing left" : ""}`, PAGES.light)), 4));
+const DOT = (p, label) => `<circle cx="${p[0]}" cy="${p[1]}" r="11" fill="#C8372D" stroke="#fffdf8" stroke-width="4"/><text x="${p[0] + 16}" y="${p[1] + 6}" font-family="Inter" font-weight="700" font-size="22" fill="#C8372D" stroke="#fffdf8" stroke-width="5" paint-order="stroke">${label}</text>`;
+const sock = (n) => { const k = sockets(POSES[n]); return Object.entries(k).map(([key, v]) => DOT(v.at, key)).join(""); };
+h += sec("Where gear attaches", "Each pose gives six points with the angle of the part beneath: a hat on the crown, glasses at the eye, a scarf at the neck, a pack on the back, a garment over the torso and the G, and a held thing in the near hand. Gear drawn for today's picture is placed at these points.",
+  row(["idle", "type", "wave"].map((n) => cell(svg(n, { size: 300, extra: sock(n), ...THEME.light }), NAMES[n], PAGES.light)), 3));
+h += sec("A blink", "Open, then shut for a tenth of a second every few seconds, at random. It stops with reduced motion. The bandana tails sway a little as the gorilla walks, on the same rule.",
+  row(["open", "shut"].map((e) => cell(svg("idle", { size: 240, eyes: e, ...THEME.light }), e === "open" ? "Eyes open" : "Eyes shut", PAGES.light)), 4));
 h += sec("Sizes", "192, 96, 64, 48 and 32 pixels wide. Below 48 the knuckle and toe slits drop out by eye; the silhouette, the G and the bandana still read.",
   `<div style="display:flex;gap:28px;align-items:flex-end;background:${PAGES.light};border-radius:14px;padding:20px">${[192, 96, 64, 48, 32].map((s) => `<div style="text-align:center">${svg("idle", { size: s, ...THEME.light })}<div style="font:600 13px Inter">${s}</div></div>`).join("")}</div>
    <div style="display:flex;gap:28px;align-items:flex-end;background:${PAGES.dark};border-radius:14px;padding:20px;margin-top:14px;color:#f4f1ea">${[192, 96, 64, 48, 32].map((s) => `<div style="text-align:center">${svg("type", { size: s, ...THEME.dark })}<div style="font:600 13px Inter">${s}</div></div>`).join("")}</div>`);

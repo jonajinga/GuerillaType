@@ -178,14 +178,37 @@ export function figure(pose, o = {}) {
   s += limb("leg", hpN, pose.feet[0], 1, null, true);
   if (hands[0].behind) s += limb("arm", shN, hands[0].at, hands[0].bend ?? -1, hands[0].kind, false, hands[0]);
   s += `<path d="${TD}" transform="${torsoTf}" fill="${INK}"/>`;
-  s += `<path d="${HEAD_D}" transform="${headTf}" fill="${INK}"/>`;
+  if (!o.headSvg) s += `<path d="${HEAD_D}" transform="${headTf}" fill="${INK}"/>`;
   if (pose.boardOn !== false) {
     s += `<g transform="${boardTf}"><path d="${G_CASE}" fill="${PAPER}"/><path d="${G_BAR}" fill="${INK}"/>${G_KEYS.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${INK}"/>`).join("")}</g>`;
   }
   if (pose.prop === "book") s += `<g transform="translate(${P([hands[0].at[0] + 6, hands[0].at[1] - 34])}) rotate(-16) scale(1.35)">${BOOK}</g>`;
   if (!hands[0].behind) s += limb("arm", shN, hands[0].at, hands[0].bend ?? -1, hands[0].kind, true, hands[0]);
-  s += g(headTf, `<path d="${EAR}" fill="${PAPER}"/>${BAND.map((d) => `<path d="${d}" fill="var(--band-c)"/>`).join("")}<path d="${BAND_LINE}" fill="${PAPER}"/>${FACE_PAPER.map((d) => `<path d="${d}" fill="${PAPER}"/>`).join("")}<path d="${eye}" fill="${PAPER}"/>${FACE_INK.map((d) => `<path d="${d}" fill="${INK}"/>`).join("")}`);
+  if (o.headSvg) { s += o.headSvg(headTf, { back: o.back, eyes: pose.eyes }); return s; }
+  // From behind the face is hidden: the ear, the bandana and its knot remain.
+  const face = o.back ? "" : `${FACE_PAPER.map((d) => `<path d="${d}" fill="${PAPER}"/>`).join("")}<path d="${eye}" fill="${PAPER}" class="eye"/>${FACE_INK.map((d) => `<path d="${d}" fill="${INK}"/>`).join("")}`;
+  s += g(headTf, `<path d="${EAR}" fill="${PAPER}"/>${BAND.map((d) => `<path d="${d}" fill="var(--band-c)" class="tail"/>`).join("")}<path d="${BAND_LINE}" fill="${PAPER}"/>${face}`);
   return s;
+}
+
+/* Where worn gear attaches, in world units, for a pose: the hat on the
+   crown, glasses at the eye, a scarf at the neck, a pack on the back,
+   a garment over the torso, and the near hand for a held thing. Each
+   gives a point and the angle of the part it rides on. */
+export function sockets(pose) {
+  const pitch = pose.pitch ?? 0, hip = pose.hip;
+  const A = pose.up ? U : T;
+  const W = (pt) => { const q = rot(pt, -pitch); return [r1(hip[0] + q[0]), r1(hip[1] + q[1])]; };
+  const neck = W(A.neck), head = pose.head ?? 0;
+  const H = (pt) => { const q = rot([pt[0] - NECK[0], pt[1] - NECK[1]], head); return [r1(neck[0] + q[0]), r1(neck[1] + q[1])]; };
+  return {
+    head: { at: H([330, 70]), angle: head },
+    face: { at: H([389, 155]), angle: head },
+    neck: { at: neck, angle: -pitch },
+    back: { at: W(pose.up ? [-80, -150] : [40, -200]), angle: -pitch },
+    torso: { at: W(A.board), angle: 0, scale: pose.up ? 0.84 : 1 },
+    hand: { at: pose.hands[0].at, angle: pose.hands[0].endAngle ?? 0 },
+  };
 }
 
 /* The eight poses (walk has two steps). Ground at y = 450. */
@@ -202,10 +225,10 @@ export const POSES = {
 };
 
 /* A whole figure as an SVG, with its own colors. */
-export function svg(name, { size = 192, ink = "#111", paper = "#fff", band = "#C8372D", view = [-20, -110, 520, 580], mirror = false, eyes, extra = "", under = "", pose } = {}) {
+export function svg(name, { size = 192, ink = "#111", paper = "#fff", band = "#C8372D", view = [-20, -110, 520, 580], mirror = false, eyes, extra = "", under = "", pose, back = false, headSvg, hair } = {}) {
   const p = { ...(pose || POSES[name]) };
   if (eyes) p.eyes = eyes;
-  const body = figure(p);
+  const body = figure(p, { back, headSvg });
   const tf = mirror ? `transform="translate(${view[0] * 2 + view[2]},0) scale(-1,1)"` : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view.join(" ")}" width="${size}" height="${r1((size * view[3]) / view[2])}" style="--ink-c:${ink};--paper-c:${paper};--band-c:${band}"><g ${tf}>${under}${body}${extra}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view.join(" ")}" width="${size}" height="${r1((size * view[3]) / view[2])}" style="--ink-c:${ink};--paper-c:${paper};--band-c:${band}${hair ? `;--hair:${hair}` : ""}"><g ${tf}>${under}${body}${extra}</g></svg>`;
 }
