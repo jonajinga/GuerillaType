@@ -104,6 +104,29 @@ for (const it of ITEMS.filter((i) => i.wear.draw.stow)) for (const pose of ["typ
   if (!r.n) fail(`${it.id} ${pose}: nothing stowed`);
   else if (!(r.inside || r.maxY >= 448)) fail(`${it.id} ${pose}${ape ? " " + ape : ""}: floats (lowest ${r.maxY.toFixed(0)}, no contact with the body)`);
 }
+// 6. a real grip: the grip point (hand 0, 34) lies inside the fist's back layer, the thing
+// touches the hand (some point of it inside the back layer, so within 2 units), and at least
+// one front-layer finger is drawn after the thing (element order)
+for (const it of ITEMS.filter((i) => i.slot === "held")) for (const pose of ["wave", "stretch", "cheer"]) for (const ape of KINDS) {
+  const s = fig(it, pose, { ape, wear: it.wear, ...THEME.light, view: TALL, size: 520 });
+  await page.setContent(`<body style="margin:0"><div style="${cssVars("light")}">${s}</div></body>`);
+  const r = await page.evaluate(() => {
+    const g = document.querySelector(".gb.hh");
+    if (!g) return { none: 1 };
+    const back = g.querySelector(".hb path:last-child"), item = g.querySelector(".hi"), fingers = [...g.querySelectorAll(".hf path")];
+    const grip = back.isPointInFill(new DOMPoint(0, 34));
+    const after = fingers.filter((f) => item.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING).length;
+    const inv = back.getScreenCTM().inverse();
+    let touch = 0;
+    for (const e of item.querySelectorAll("path")) { const T = inv.multiply(e.getScreenCTM()), len = e.getTotalLength(); for (let l = 0; l <= len && !touch; l += 3) { const p = e.getPointAtLength(l), q = new DOMPoint(p.x, p.y).matrixTransform(T); if (back.isPointInFill(q)) touch = 1; } }
+    return { grip, after, touch, fingers: fingers.length };
+  });
+  const who = `${it.id} ${pose}${ape ? " " + ape : ""}`;
+  if (r.none) fail(`${who}: nothing held`);
+  else if (!r.grip) fail(`${who}: the grip point is outside the fist`);
+  else if (!r.after) fail(`${who}: no finger is drawn after the thing`);
+  else if (!r.touch) fail(`${who}: the thing is more than 2 units from the hand`);
+}
 await b.close();
 console.log(bad ? `${bad} failed` : "PASS");
 process.exit(bad ? 1 : 0);

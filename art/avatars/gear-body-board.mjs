@@ -14,7 +14,7 @@ export const PAGES = { light: "#f4f1ea", dark: "#1d1c1a" };
 const THEME = { light: { ink: "#1d1c1a", paper: "#fffdf8" }, dark: { ink: "#f4f1ea", paper: "#1d1c1a" } };
 /* raised hands carry a thing high: the view reaches higher for them */
 export const TALL = [-20, -360, 520, 830];
-const POSE_NAME = { idle: "Idle", wave: "Wave", stretch: "Stretch", read: "Read, both hands hold the book", type: "Type, both hands busy", walk1: "Walking away" };
+const POSE_NAME = { idle: "Idle", cheer: "Cheer", wave: "Wave", stretch: "Stretch", read: "Read, both hands hold the book", type: "Type, both hands busy", walk1: "Walking away" };
 
 const cell = (inner, label, page) => `<figure class="${page === "dark" ? "qd" : "ql"}" style="margin:0;background:${PAGES[page]};border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px">${inner}<figcaption style="font:600 12px Inter,system-ui;color:${page === "dark" ? "#f4f1ea" : "#1d1c1a"}">${label}</figcaption></figure>`;
 const vars = (mode) => `${Object.entries(GEAR_VARS).map(([k, v]) => `--${k}:${v[mode === "dark" ? 1 : 0]}`).join(";")}`;
@@ -28,7 +28,7 @@ export function figureOf(it, { pose, page = "light", size = 190, ape, back, sway
   return wrap(s, page);
 }
 const row = (it) => {
-  const poses = it.slot === "held" ? ["wave", "stretch", "read", "type"] : ["idle", "wave", "stretch"];
+  const poses = it.slot === "held" ? ["wave", "stretch", "cheer", "read", "type"] : ["idle", "wave", "stretch"];
   const cells = poses.map((p) => cell(figureOf(it, { pose: p }), POSE_NAME[p], "light"));
   if (it.slot === "cape") cells.push(cell(figureOf(it, { pose: "walk1", back: true, sway: 5 }), "Walking away, sway 5", "light"));
   const pp = it.slot === "held" ? "wave" : "idle";

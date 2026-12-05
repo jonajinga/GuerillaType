@@ -39,7 +39,7 @@ const ln = (d, m, w, t = 0, x = "") => `<path d="${d}" fill="none" stroke="${V(m
 const lo = (d, m, w, t = 0) => `<path d="${d}" fill="none" stroke="${E}" stroke-width="${w + 5}" stroke-linecap="round"/>` + ln(d, m, w, t);
 /* a union of parts outlined only on the outside */
 const un = (d, m, w = 3) => `<path d="${d}" fill="${E}" stroke="${E}" stroke-width="${w * 2}" stroke-linejoin="round"/>${fl(d, m)}`;
-const gb = (s) => `<g class="gb">${s}</g>`;
+const gb = (s, c = "") => `<g class="gb${c ? " " + c : ""}">${s}</g>`;
 
 const TORSO = "M-62,-154 C-62,-172 -57,-181 -46,-189 L-14,-210 C-11,-213 -8,-214 -4,-214 H110 C150,-216 186,-206 212,-182 C236,-160 249,-128 249,-96 V-26 C249,-9 238,6 220,6 H-36 C-51,6 -62,-5 -62,-20 Z";
 const TORSO_UP = "M-110,-30 V-188 C-110,-203 -105,-212 -95,-219 L-64,-242 C-60,-245 -56,-247 -51,-247 H58 C98,-247 126,-220 126,-182 V-30 C126,-12 114,0 96,0 H-80 C-97,0 -110,-13 -110,-30 Z";
@@ -133,48 +133,62 @@ const BELTS = {
 };
 
 /* ---- held things ----------------------------------------------------- */
-/* Everything stands on a fist (its top at y -46), drawn the right way up,
-   and the whole is turned to stand up in the world: 180 degrees for an
-   open, raised hand (a wave, a cheer, a stretch), about 60 for a hand
-   that holds (a book, a sleeper). The hand's thumb shows beside the fist. */
-const fist = (fill) => `<g transform="rotate(180)"><path d="${rr(-38, -46, 76, 92, 28)}" fill="none" stroke="${PAPER}" stroke-width="12" stroke-linejoin="round"/><path d="${rr(-38, -46, 76, 92, 28)}" fill="${fill}"/><path d="M38,-24H6M38,-2H4M38,20H6" stroke="${PAPER}" stroke-width="5" stroke-linecap="round"/></g>`;
+/* A real grip, in three layers in the hand's own frame (wrist at the
+   origin, fingers toward +y): the back of the hand and palm (hb), the
+   thing (hi), then the four curled fingers and the thumb over it (hf), each
+   finger parted by a slit of the page, as the other hands are. The grip
+   point is the middle of the fist, hand (0, 34); every thing passes
+   through it, so a pole shows a butt below the little finger and its length
+   above. The thing is drawn the right way up in its own frame (grip at the
+   origin, up is -y) and turned by the hand's angle (ctx.angle) to stand
+   upright in the world; the layers keep the hand's own turn.
+   Grips: flag, umbrella, net and trophy: a pole or stem through the fist;
+   mug: the handle held in the fingers, the mug standing off to the side;
+   lantern: its bail held, the lantern hanging below and behind the hand;
+   balloon: the string through the fist; map: one edge pinched, the sheet
+   tilted out behind the hand; treat: across the palm, both ends showing;
+   book: the lower part of its cover gripped. */
+const capP = ([x1, y1], [x2, y2], w) => { const r = w / 2, dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, nx = (-dy / L) * r, ny = (dx / L) * r; return `M${N(x1 + nx)},${N(y1 + ny)}L${N(x2 + nx)},${N(y2 + ny)}A${r},${r} 0 0 0 ${N(x2 - nx)},${N(y2 - ny)}L${N(x1 - nx)},${N(y1 - ny)}A${r},${r} 0 0 0 ${N(x1 + nx)},${N(y1 + ny)}Z`; };
+const backLayer = (fill) => `<g class="hb"><path d="${rr(-38, -9, 76, 89, 26)}" fill="none" stroke="${PAPER}" stroke-width="12" stroke-linejoin="round"/><path d="${rr(-38, -9, 76, 89, 26)}" fill="${fill}"/></g>`;
+const frontLayer = (fill) => `<g class="hf">${[12, 28, 44, 60].map((y, i) => `<path d="${capP([-30, y], [i % 2 ? 32 : 35, y + 1], 14)}" fill="${fill}" stroke="${PAPER}" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/>`).join("")}<path d="${capP([-36, 22], [-12, 52], 14)}" fill="${fill}" stroke="${PAPER}" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/></g>`;
 /* Only an open hand carries a thing. Typing and reading hands (ctx.both)
    and a pose with held: false show nothing; the item's stow draws it set
-   down behind the back instead, or not at all. The thing is turned by the
-   hand's own angle (ctx.angle) to stand upright in the world; the fist
-   takes a glove's color (ctx.glove) and stays in the hand's own frame. */
-const heldOf = (draw) => (ctx) => {
+   down behind the back instead, or not at all. The grip takes a glove's
+   color (ctx.glove). */
+const heldOf = (draw, k = 1.25) => (ctx) => {
   if (ctx.hand !== "open" || ctx.both || ctx.held === false) return "";
   const a = ctx.angle ?? 180, gl = ctx.glove, fill = gl && !gl.fingerless ? gl.fill : BODY;
-  return gb(`<g transform="translate(0 34)"><g transform="rotate(${N(-a)})"><g transform="translate(0 -46) scale(1.4) translate(0 46)">${draw()}</g></g>${ctx.noFist ? "" : fist(fill)}</g>`);
+  const item = `<g class="hi" transform="translate(0 34) rotate(${N(-a)}) scale(${k})">${draw()}</g>`;
+  return gb((ctx.noFist ? "" : backLayer(fill)) + item + (ctx.noFist ? "" : frontLayer(fill)), "hh");
 };
+const lanternBody = () => lo(el(0, -146, 9), "iron", 4.6)
+  + bd(rr(-23, -116, 46, 68, 8), "lit") + fl(`M0,-102C11,-90 13,-76 0,-66C-13,-76 -11,-90 0,-102Z`, "pumpkin") + fl(`M0,-92C5,-85 6,-79 0,-75C-6,-79 -5,-85 0,-92Z`, "lit", 1)
+  + ln("M-12,-114V-50M12,-114V-50", "iron", 3.4)
+  + bd(poly([[-31, -114], [31, -114], [19, -134], [-19, -134]]), "iron") + bd(rr(-29, -54, 58, 14, 4), "iron");
 const HELD = {
-  mug: () => lo("M26,-92C58,-96 58,-50 26,-54", "red", 8, 2) + ln("M-12,-112C-22,-122 -2,-126 -12,-138M10,-112C0,-122 20,-126 10,-138", "steel", 4.4).replace(V("steel"), E)
-    + bd(rr(-30, -104, 56, 64, 9), "red") + fl(rr(-30, -104, 56, 12, 6), "cream") + fl(rr(-30, -62, 56, 4, 0), "red", 2) + fl(rr(-24, -96, 6, 40, 3), "red", 1),
-  lantern: () => lo(el(0, -146, 9), "iron", 4.6)
-    + bd(rr(-23, -116, 46, 68, 8), "lit") + fl(`M0,-102C11,-90 13,-76 0,-66C-13,-76 -11,-90 0,-102Z`, "pumpkin") + fl(`M0,-92C5,-85 6,-79 0,-75C-6,-79 -5,-85 0,-92Z`, "lit", 1)
-    + ln("M-12,-114V-50M12,-114V-50", "iron", 3.4)
-    + bd(poly([[-31, -114], [31, -114], [19, -134], [-19, -134]]), "iron") + bd(rr(-29, -54, 58, 14, 4), "iron"),
-  flag: () => bd(rr(-3.5, -158, 7, 120, 3), "wood", 2.5) + bd(el(0, -162, 6.5), "gold", 2.2)
-    + bd("M3,-154C26,-164 44,-144 78,-154V-100C44,-90 26,-110 3,-100Z", "red") + fl(star(41, -127, 11), "cream") + ln("M8,-150C26,-157 40,-143 66,-148", "red", 3, 1),
-  map: () => `<g transform="scale(1.2)">` + bd("M-45,-96L-15,-104L-15,-44L-45,-36Z", "cream", 2.5) + bd("M-15,-104L15,-96L15,-36L-15,-44Z", "cream", 2.5, 2) + bd("M15,-96L45,-104L45,-44L15,-36Z", "cream", 2.5)
+  mug: () => lo("M44,-34C-2,-44 -2,24 44,12", "red", 8, 2) + ln("M60,-66C50,-76 70,-80 60,-92M82,-66C72,-76 92,-80 82,-92", "steel", 4.4).replace(V("steel"), E)
+    + bd(rr(40, -62, 70, 86, 9), "red") + fl(rr(40, -62, 70, 12, 6), "cream") + fl(rr(40, 18, 70, 4, 0), "red", 2) + fl(rr(46, -52, 6, 50, 3), "red", 1),
+  lantern: () => lo("M0,0C-18,4 -40,16 -46,44", "iron", 3.4) + `<g transform="translate(-46 196) scale(.9)">` + lanternBody() + "</g>",
+  flag: () => bd(rr(-3.5, -190, 7, 232, 3), "wood", 2.5) + bd(el(0, -196, 6.5), "gold", 2.2)
+    + bd("M3,-186C26,-196 44,-176 78,-186V-132C44,-122 26,-142 3,-132Z", "red") + fl(star(41, -159, 11), "cream") + ln("M8,-182C26,-189 40,-175 66,-180", "red", 3, 1),
+  map: () => `<g transform="rotate(-14 20 0) translate(-34 79) scale(1.2)">` + bd("M-45,-96L-15,-104L-15,-44L-45,-36Z", "cream", 2.5) + bd("M-15,-104L15,-96L15,-36L-15,-44Z", "cream", 2.5, 2) + bd("M15,-96L45,-104L45,-44L15,-36Z", "cream", 2.5)
     + ln("M-40,-94C-34,-82 -22,-90 -14,-72C-10,-62 -4,-76 10,-52", "water", 3.2) + ln("M-36,-52L-26,-66L-8,-58L8,-80L36,-68", "red", 2.6, 0, ' stroke-dasharray="5 4"')
-    + ln("M30,-62l12,-12M42,-62l-12,-12", "red", 3.4) + `</g>`,
-  treat: () => `<g transform="translate(0 -86) rotate(-28) scale(1.35)">` + un(rr(-26, -8, 52, 16, 6) + el(-33, -9, 10) + el(-33, 9, 10) + el(33, -9, 10) + el(33, 9, 10), "straw") + dots([-8, 6, 18, -18], 0, "cork", 1.8) + dots([-33, 33], -9, "straw", 3).replace(/var\(--vb-straw-lo\)/g, V("straw", 1)) + `</g>`,
-  umbrella: () => bd(rr(-3, -138, 6, 98, 3), "iron", 2.2)
+    + ln("M-30,-62l12,-12M-18,-62l-12,-12", "red", 3.4) + `</g>`,
+  treat: () => `<g transform="rotate(-20) scale(1.5)">` + un(rr(-42, -8, 84, 16, 6) + el(-48, -9, 10) + el(-48, 9, 10) + el(48, -9, 10) + el(48, 9, 10), "straw") + dots([-26, -10, 10, 26], 0, "cork", 1.8) + dots([-48, 48], -9, "straw", 3).replace(/var\(--vb-straw-lo\)/g, V("straw", 1)) + `</g>`,
+  umbrella: () => bd(rr(-3, -138, 6, 176, 3), "iron", 2.2) + lo("M0,34C0,56 -20,56 -20,40", "wood", 6)
     + bd("M-88,-120C-88,-178 88,-178 88,-120Q66,-134 44,-120Q22,-134 0,-120Q-22,-134 -44,-120Q-66,-134 -88,-120Z", "blue")
     + fl("M0,-166L-44,-121Q-22,-130 0,-121Z", "cream") + fl("M0,-166L44,-121Q22,-130 0,-121Z", "cream", 2)
     + ln("M0,-168L-44,-121M0,-168L44,-121M0,-168V-121", "blue", 2.4, 2) + bd(el(0, -170, 4.5), "gold", 2),
-  net: () => `<g transform="rotate(12) translate(0 -46) scale(1.15) translate(0 46)">` + bd(rr(-3.5, -134, 7, 94, 3), "bamboo", 2.5)
+  net: () => `<g transform="rotate(12)">` + bd(rr(-3.5, -134, 7, 176, 3), "bamboo", 2.5)
     + fl(el(0, -164, 32, 28), "cream") + ln("M-24,-178H24M-30,-164H30M-24,-150H24M-14,-188V-140M0,-192V-136M14,-188V-140", "cloth", 1.8, 2) + lo(el(0, -164, 33, 29), "woodDark", 5)
     + fl(el(2, -165, 8, 6.5), "pumpkin") + fl(el(14, -165, 8, 6.5), "pumpkin") + fl(el(3, -156, 6, 5), "marigold") + fl(el(13, -156, 6, 5), "marigold") + fl(rr(7, -170, 3, 18, 1.5), "iron") + `</g>`,
   trophy: () => lo("M-26,-124C-52,-126 -50,-96 -23,-92", "gold", 6) + lo("M26,-124C52,-126 50,-96 23,-92", "gold", 6)
-    + bd(rr(-5, -76, 10, 26, 2), "gold", 2.5) + bd(rr(-28, -54, 56, 14, 3), "wood") + fl(rr(-14, -51, 28, 8, 1), "gold")
+    + bd(rr(-5, -76, 10, 110, 2), "gold", 2.5) + bd(rr(-28, 30, 56, 14, 3), "wood") + fl(rr(-14, 33, 28, 8, 1), "gold")
     + bd("M-30,-138H30C30,-102 18,-82 0,-76C-18,-82 -30,-102 -30,-138Z", "gold") + fl("M-24,-132C-24,-108 -16,-92 -8,-85C-18,-98 -19,-114 -17,-132Z", "gold", 1) + fl(star(2, -108, 11), "cream"),
-  balloon: () => ln("M0,-44C-12,-60 12,-76 2,-98", "steel", 3).replace(V("steel"), E)
-    + bd(el(4, -146, 35, 43), "rose") + fl(el(-8, -162, 7, 13), "rose", 1) + bd(poly([[4, -101], [-3, -93], [11, -93]]), "rose", 2) + fl("M26,-130C34,-146 28,-166 12,-176C34,-170 40,-146 28,-124Z", "rose", 2),
-  book: () => `<g transform="rotate(-6)">` + bd(rr(-32, -136, 62, 94, 5), "blue") + fl(rr(-32, -136, 12, 94, 5), "blue", 2) + bd(rr(30, -131, 7, 84, 2), "cream", 2.2)
-    + fl(rr(-12, -118, 34, 13, 3), "gold") + ln("M-8,-92H18M-8,-80H12M-8,-68H16", "cream", 3.4) + `</g>`,
+  balloon: () => ln("M0,30C-12,-30 12,-60 2,-92", "steel", 3).replace(V("steel"), E)
+    + bd(el(4, -136, 35, 43), "rose") + fl(el(-8, -152, 7, 13), "rose", 1) + bd(poly([[4, -92], [-3, -84], [11, -84]]), "rose", 2) + fl("M26,-120C34,-136 28,-156 12,-166C34,-160 40,-136 28,-114Z", "rose", 2),
+  book: () => `<g transform="rotate(-6)">` + bd(rr(-34, -100, 68, 130, 5), "blue") + fl(rr(-34, -100, 12, 130, 5), "blue", 2) + bd(rr(34, -96, 7, 120, 2), "cream", 2.2)
+    + fl(rr(-14, -82, 36, 13, 3), "gold") + ln("M-10,-54H20M-10,-42H14M-10,-30H18", "cream", 3.4) + `</g>`,
 };
 
 /* ---- set down: where a held thing goes while both hands are busy ----- */
@@ -191,7 +205,7 @@ const STOW = {
   flag: () => lean(bd(rr(-3.5, -214, 7, 214), "wood", 2.5) + bd(el(0, -218, 6.5), "gold", 2.2) + bd("M-3,-208C-26,-218 -44,-198 -80,-208V-160C-44,-150 -26,-170 -3,-160Z", "red") + fl(star(-42, -184, 10), "cream")),
   net: () => lean(bd(rr(-3.5, -210, 7, 210), "bamboo", 2.5) + fl(el(0, -240, 29, 31), "cream") + ln("M-20,-252H20M-26,-240H26M-20,-228H20M-12,-264V-216M0,-270V-210M12,-264V-216", "cloth", 1.8, 2) + lo(el(0, -240, 30, 32), "woodDark", 5), -176, 18.4),
   balloon: () => ln("M-95,-96C-108,-150 -84,-200 -118,-262", "steel", 3).replace(V("steel"), E) + bd(el(-118, -306, 34, 42), "rose") + fl(el(-130, -322, 7, 13), "rose", 1) + bd(poly([[-118, -263], [-125, -255], [-111, -255]]), "rose", 2) + bd(el(-95, -96, 4.5), "rose", 2),
-  lantern: () => `<g transform="translate(-150 40) scale(.7)">` + HELD.lantern() + "</g>",
+  lantern: () => `<g transform="translate(-150 40) scale(.7)">` + lanternBody() + "</g>",
 };
 
 /* ---- capes and cloaks ------------------------------------------------ */
