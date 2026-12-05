@@ -31,6 +31,7 @@ Asked while this plan was written; each took the choice recommended.
 6. **The room counts as one control:** one grid with one Tab stop, the arrow keys moving between things, and the calm gate taught to count such a grid once.
 7. **Visits come right after the computer,** before more rooms.
 8. **Full keyboards first.** The 28 finishes for the G board (art/slots on art/items-1) wait until people have had the full keyboards a while.
+9. **Each step brings a room, and the Deck and the Cellar stay** (December 5, 2026): the bunk room, the study, the workshop and the trophy hall come with their steps; the Deck (2,000) and the Cellar (2,500) are bought at Field headquarters.
 
 ## Designs first (the owner, December 5, 2026)
 
@@ -380,9 +381,8 @@ Live visits (after live races), a featured room each week, a camp's shared headq
 
 ## Open questions for the owner
 
-Answered so far: the eight above. Still open, each with the choice recommended:
+Answered so far: the nine above. Still open, each with the choice recommended:
 
-1. **The Deck and the Cellar.** Each step now brings its own room. The Deck (2,000) and the Cellar (2,500) remain as rooms bought at Field headquarters, so the largest step still has something to grow into. Recommended as listed; the alternative is to drop them and let the larger plot be the last growth.
-2. **Grades of the new things.** Wallpaper, flooring and seeds mostly Standard, a few Rare; nothing new at Unique but the three keyboards and the parrot already drawn. Recommended, so the new things are within a week's coins for a regular typist.
-3. **The knock.** A knock reaches the Inbox as a notification that starts on, at most one a visitor a day. Recommended: yes, with its own switch.
-4. **Kinds' outsides, order.** By grade, Rare first. The alternative is by how many people live in each kind, which the service could count. Recommended: by grade, since it needs no new count and a count of kinds would be one more thing shown about people.
+1. **Grades of the new things.** Wallpaper, flooring and seeds mostly Standard, a few Rare; nothing new at Unique but the three keyboards and the parrot already drawn. Recommended, so the new things are within a week's coins for a regular typist.
+2. **The knock.** A knock reaches the Inbox as a notification that starts on, at most one a visitor a day. Recommended: yes, with its own switch.
+3. **Kinds' outsides, order.** By grade, Rare first. The alternative is by how many people live in each kind, which the service could count. Recommended: by grade, since it needs no new count and a count of kinds would be one more thing shown about people.
