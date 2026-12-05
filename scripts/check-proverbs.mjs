@@ -91,7 +91,7 @@ if (B) {
   await typeRun(p, { pace: 90 });
   const c = await card(p);
   chk(c.kind === "proverb" && c.notes[0] === `Preston files it under ${item.subject.toLowerCase()}.`, "the card says where Preston files it", c.notes.join(" | "));
-  chk(/^From A Dictionary of English Proverbs and Proverbial Phrases, by Thomas Preston, Whittaker and Co\., London, 1880, Project Gutenberg\. Printed in 1880, so in the public domain in the United States\.$/.test(c.credit) && c.creditLink === "https://www.gutenberg.org/ebooks/39281", "and names the book, its printing and its rights", c.credit);
+  chk(c.credit === "From A Dictionary of English Proverbs and Proverbial Phrases, by Thomas Preston, 1880, Project Gutenberg." && c.creditLink === "https://www.gutenberg.org/ebooks/39281", "and names the book, its author, its year and its link, and no more (the owner, December 5, 2026)", c.credit);
   chk(c.notes.some((t) => /^Your first best for proverbs: \d+ wpm\.$/.test(t)), "the first run sets a best", c.notes.join(" | "));
   chk(/Next proverb/.test(c.next), "Next brings another proverb", c.next);
   const s1 = await session(p);

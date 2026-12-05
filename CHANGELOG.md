@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 287: Whole myths, short credits (2026-12-05)
+
+The owner, December 5, 2026, with screenshots of the recipe card and the encyclopedia's About window: "Entirely too much credit text here, essentials (and hyperlinks) only. For the myths do NOT break them up into separate parts, keep whole only. The encyclopedia i modal has poor formatting here."
+
+- Myths (scripts/import-myths.mjs): a telling longer than 600 words is no longer cut into parts; each runs from one of Bulfinch's headings to the next, whole. 314 parts become 148 myths (median 836 words, the longest 5,879). The guide and the Myths page say so; check-letters-myths keeps the 100-word floor and no ceiling. The parts' ids are gone, so a best or favorite kept for a part no longer finds it.
+- The puzzle card's credit (pages/puzzle-run.js) is the work, its author, the year and the link: the edition's publisher and the rights sentence are left to the license page and the guide. check-letters-myths, check-proverbs, check-riddles and check-blank hold the new line.
+- Information sheets space every paragraph after another (components/info-button.css), so the About sheets that wrap theirs in a div (dictionary, encyclopedia) no longer run them together.
+
 ## Release 265: Take a 911 call (2026-12-01)
 
 plans/modes.md, item 2, in batch 9 of plans/next-2026-12-01.md. Built beside releases 257 to 264, which the changelog gate lists as waiting.

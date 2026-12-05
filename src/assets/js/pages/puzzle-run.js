@@ -630,7 +630,12 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
       else if (o.counts && o.prevBest) lines.push(esc(`Your best for ${k.nouns}: ${speed(o.prevBest.wpm)}.`));
       else if (!o.done) lines.push(esc(`Type the ${k.noun} to its end to set a best.`));
       const src = r.source;
-      const credit = src && !src.title && src.by ? `By ${esc(src.by)}${src.printed ? `, ${esc(src.printed)}` : ""}.${src.rights ? ` ${esc(src.rights)}` : ""}` : src ? `From <cite class="work">${esc(src.title)}</cite>${src.by ? `, by ${esc(src.by)}` : ""}${src.printed ? `, ${esc(src.printed)}` : ""}${src.url ? `, <a href="${esc(src.url)}" rel="noopener">${esc(src.host || "its source")}</a>` : ""}.${src.rights ? ` ${esc(src.rights)}` : ""}` : "";
+      /* The credit is the essentials and the link (the owner, December 5,
+         2026: "essentials (and hyperlinks) only"): the work, its author,
+         its year and its source. The edition and its rights are on the
+         license page and in the guide. */
+      const year = src && src.printed ? (String(src.printed).match(/\b1\d{3}\b/g) || [src.printed]).pop() : "";
+      const credit = src && !src.title && src.by ? `By ${esc(src.by)}${year ? `, ${esc(year)}` : ""}.` : src ? `From <cite class="work">${esc(src.title)}</cite>${src.by ? `, by ${esc(src.by)}` : ""}${year ? `, ${esc(year)}` : ""}${src.url ? `, <a href="${esc(src.url)}" rel="noopener">${esc(src.host || "its source")}</a>` : ""}.` : "";
       return `<section class="results__puzzle" id="tt-puzzle-card" aria-labelledby="tt-puzzle-title" data-kind="${esc(o.kind)}">
       <h3 class="results__letters-title" id="tt-puzzle-title">${esc(r.title || k.label)}</h3>
       ${lines.map((t, i) => `<p class="results__note"${i === 0 ? ' id="tt-puzzle-reveal"' : ""}>${t}</p>`).join("")}

@@ -21,11 +21,10 @@
    tellings of them.
 
    Each chapter is cut where Bulfinch cuts it, at his headings ("APOLLO
-   AND DAPHNE"). A telling longer than MAX_WORDS is cut again at
-   paragraph breaks into parts as even as they can be, each under
-   MAX_WORDS ("Perseus and Medusa, part 1 of 2"); a telling shorter than
-   MIN_WORDS joins the one before it in its chapter, or is left out when
-   there is none. Bulfinch's words are kept as he printed them: only the
+   AND DAPHNE"), and each myth is kept whole, however long (the owner,
+   December 5, 2026: "keep whole only"); a telling shorter than MIN_WORDS
+   joins the one before it in its chapter, or is left out when there is
+   none. Bulfinch's words are kept as he printed them: only the
    footnotes, set inline in this text, are taken out, and the text is set
    as all literature on the site is (real dashes, curly quotes).
 
@@ -45,7 +44,6 @@ import { writeShards, shardsCurrent } from "./lib/pd-shards.mjs";
 export const OUT = "src/data/myths";
 export const CACHE = ".cache/myths-src";
 export const MIN_WORDS = 100;
-export const MAX_WORDS = 600;
 export const SOURCE = {
   title: "Bulfinch’s Mythology",
   by: "Thomas Bulfinch",
@@ -169,51 +167,16 @@ export function cut(text) {
     const { trad, c } = s;
     {
       const words = wordCount(s.paras);
-      const n = Math.ceil(words / MAX_WORDS);
-      const parts = n <= 1 ? [s.paras] : splitEven(s.paras);
-      /* A telling that no break cuts within the bounds is left out. */
-      if (!parts) { skipped.push(`${s.title} (${words} words)`); continue; }
-      parts.forEach((paras, k) => {
-        const title = parts.length > 1 ? `${s.title}, part ${k + 1} of ${parts.length}` : s.title;
-        out.push({
-          id: slugOf(parts.length > 1 ? `${s.title} ${k + 1}` : s.title, 9),
-          title, story: s.title, part: parts.length > 1 ? k + 1 : 0, parts: parts.length > 1 ? parts.length : 0,
-          tradition: trad, chapter: `${c.part === "chivalry" ? "The Age of Chivalry, King Arthur and His Knights" : "The Age of Fable"}, chapter ${c.n}`,
-          paras, words: wordCount(paras), ref: `Project Gutenberg ebook 4928, line ${s.line}`,
-        });
+      out.push({
+        id: slugOf(s.title, 9), title: s.title, story: s.title, part: 0, parts: 0,
+        tradition: trad, chapter: `${c.part === "chivalry" ? "The Age of Chivalry, King Arthur and His Knights" : "The Age of Fable"}, chapter ${c.n}`,
+        paras: s.paras, words, ref: `Project Gutenberg ebook 4928, line ${s.line}`,
       });
     }
   }
   return { myths: out, skipped };
 }
 
-/* Paragraphs into the fewest parts that each hold MIN_WORDS to
-   MAX_WORDS, and of those cuts the most even, cut only at paragraph
-   breaks; null when no cut keeps every part inside the bounds (a
-   paragraph longer than MAX_WORDS). */
-function splitEven(paras) {
-  const sizes = paras.map((p) => wordCount([p]));
-  const n = sizes.length;
-  const pre = [0];
-  for (const s of sizes) pre.push(pre[pre.length - 1] + s);
-  /* best[i]: the cut of the first i paragraphs, [parts, sum of squares]. */
-  const best = [[0, 0, -1]];
-  for (let i = 1; i <= n; i++) {
-    let b = null;
-    for (let j = i - 1; j >= 0; j--) {
-      const w = pre[i] - pre[j];
-      if (w > MAX_WORDS) break;
-      if (w < MIN_WORDS || !best[j]) continue;
-      const c = [best[j][0] + 1, best[j][1] + w * w, j];
-      if (!b || c[0] < b[0] || (c[0] === b[0] && c[1] < b[1])) b = c;
-    }
-    best[i] = b;
-  }
-  if (!best[n]) return null;
-  const out = [];
-  for (let i = n; i > 0; i = best[i][2]) out.unshift(paras.slice(best[i][2], i));
-  return out;
-}
 
 export async function build() {
   const text = await sourceText(SOURCE.fetched, CACHE, "pg4928.txt");
@@ -226,7 +189,7 @@ export async function build() {
     ids.add(id);
   }
   const bad = myths.filter((m) => !m.paras.every(typedOk));
-  return { data: { source: SOURCE, traditions: TRADITIONS, minWords: MIN_WORDS, maxWords: MAX_WORDS, myths }, bad, skipped };
+  return { data: { source: SOURCE, traditions: TRADITIONS, minWords: MIN_WORDS, maxWords: null, myths }, bad, skipped };
 }
 
 const isMain = import.meta.url === `file://${process.argv[1]}`;

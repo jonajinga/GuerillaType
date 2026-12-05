@@ -108,7 +108,7 @@ if (B) {
   console.log("\n## D. The card");
   const c = await card(p);
   chk(c.kind === "blank" && c.notes[0] === `The missing word: ${word(pick)}.`, "the card names the missing word", c.notes.join(" | "));
-  chk(c.credit.includes(pick.author) && /public domain/.test(c.credit), "and the quote's author", c.credit);
+  chk(c.credit.includes(pick.author) && !/public domain/.test(c.credit), "and the quote's author, with no rights sentence (the owner, December 5, 2026)", c.credit);
   const s1 = await session(p);
   chk(s1.mode === "blank" && s1.bests[`blank:${s1.rule}`], "the run is kept as a blank, with a best", JSON.stringify(s1));
   chk(!(await visible(p)).length || (await p.evaluate(() => document.querySelectorAll(".tt-char--blank").length)) === 0, "the blank is filled in at the end");

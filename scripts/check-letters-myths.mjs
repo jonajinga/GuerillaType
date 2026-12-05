@@ -78,12 +78,13 @@ console.log("\n## A. Every text has its source and its credit");
 }
 
 console.log("\n## B. Inside their bounds, none empty");
-for (const [name, D, min, max] of [["letter", L, 30, 1000], ["myth", M, 100, 600]]) {
-  chk(D.meta.minWords === min && D.meta.maxWords === max, `the ${name}s' bounds are ${min} to ${max} words, as the import keeps them`);
+/* A myth is kept whole, however long (the owner, December 5, 2026), so it has no upper bound. */
+for (const [name, D, min, max] of [["letter", L, 30, 1000], ["myth", M, 100, null]]) {
+  chk(D.meta.minWords === min && D.meta.maxWords === max, `the ${name}s' bounds are ${min} to ${max ?? "any number of"} words, as the import keeps them`);
   const empty = D.items.filter((x) => !Array.isArray(x.paras) || !x.paras.length || x.paras.some((p) => typeof p !== "string" || !p.trim()));
   chk(empty.length === 0, `no ${name} is empty, nor any of its paragraphs`, empty.slice(0, 5).map((x) => x.id).join(", "));
-  const out = D.items.filter((x) => !Array.isArray(x.paras) || x.words !== wordCount(x.paras) || x.words < min || x.words > max);
-  chk(out.length === 0, `every ${name} is ${min} to ${max} words, and its count is its text's own`, out.slice(0, 5).map((x) => `${x.id} ${x.words}`).join(", "));
+  const out = D.items.filter((x) => !Array.isArray(x.paras) || x.words !== wordCount(x.paras) || x.words < min || (max !== null && x.words > max));
+  chk(out.length === 0, `every ${name} is ${max === null ? `at least ${min}` : `${min} to ${max}`} words, and its count is its text's own`, out.slice(0, 5).map((x) => `${x.id} ${x.words}`).join(", "));
   const keys = D.items.filter((x) => !(x.paras || []).every(typedOk));
   chk(keys.length === 0, `every character of every ${name} is one a key types`, keys.slice(0, 5).map((x) => x.id).join(", "));
   /* An elision ("...") at a paragraph's end marks a letter its editor
@@ -183,7 +184,7 @@ if (B) {
     await typeRun(p, { pace: 60 });
     const c = await card(p);
     const s = await session(p);
-    chk(c.kind === kind && /public domain in the United States/.test(c.credit) && /gutenberg\.org\/ebooks\/\d+/.test(c.creditLink), `${kind}: the card credits the edition, its rights and its link`, c.credit);
+    chk(c.kind === kind && /^From .+, \d{4}, Project Gutenberg\.$/.test(c.credit) && /gutenberg\.org\/ebooks\/\d+/.test(c.creditLink), `${kind}: the card credits the work, its author where it has one, its year and its link, and no more (the owner, December 5, 2026)`, c.credit);
     chk(s.mode === kind, `${kind}: the run is kept as its own mode`, JSON.stringify(s));
     await p.goto(B + list, { waitUntil: "load" });
     await p.waitForTimeout(500);
