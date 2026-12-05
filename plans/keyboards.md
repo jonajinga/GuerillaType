@@ -34,11 +34,24 @@ What coins buy is the look and the voice: case materials and colors, keycap sets
 
 ## The workbench
 
-The keyboard is built at the **workbench**, one page (`/keyboard/`) reached from Settings (Keyboard, "Build your keyboard"), from the Supply Depot's Keyboards part, and in Your quarters from the bench in the Workshop. The page is the keyboard, large, with a line to type on beneath it, and the parts in quiet groups below. Every change shows on the keyboard at once and is kept at once, with Undo; nothing needs saving.
-
-The groups, in this order: Form, Case, Keycaps, Legends, Switches and sound, Lights, Settings keys, Teaching, Extras. Each group is a row that opens in place, as the Depot's shelves do. A part the person does not own shows in its place with its price and Buy, so the workbench is also the best shop window for keyboards; buying opens the same item sheet as everywhere else.
+The keyboard is built at the **workbench**, one page (`/keyboard/`) reached from Settings (Keyboard, "Build your keyboard"), from the Supply Depot's Keyboards part, and in Your quarters from the bench in the Workshop. Every change shows on the keyboard at once and is kept at once, with Undo; nothing needs saving.
 
 A person keeps up to six **builds** (a name chosen from the site's list, as pets' names are) and picks one to type on. A whole keyboard bought from the Depot arrives as a build of its own.
+
+### The Apple way
+
+The owner approved this plan on December 5, 2026, on the condition that the workbench and every place a keyboard shows follow the site's Apple design standard: plans/apple-sitewide.md and the quiet standard of plans/quiet.md, section 3, built from the shared parts in partials/apple.njk and held by `check-apple` and `calm`. So:
+
+1. **One idea on the screen.** The page opens on the keyboard, large, with the large title "Workbench", its way back, and the information button; the line under the title lives in the information window, never on the page. Under the keyboard is one line to type on, to try the build. Nothing else is in the first screen but the build's name and the two equal buttons.
+2. **Two equal buttons:** Type on it (makes this build the one under the typing text) and Share (the picture, and the public page when Show my keyboard is on). Undo is a plain link beside the build's name.
+3. **Quiet rows.** The parts are the shared grouped list, in the order of the sections below: Form, Case, Keycaps, Legends, Switches and sound, Lights, Settings keys, Extras. Each row shows its name and its value at the right ("Keycaps: Olive", "Lights: Glow on press") and opens in place, as the Depot's shelves do. Inside, choices are the shared rows, the shared switch, and the segmented switch where there are two to four choices (feel: Linear, Tactile, Clicky; depth: Shallow, Normal, Deep; while typing: Calm, Effects). Colors are a row of round swatches, each a 44 px target with its name for screen readers; no chips, boxes or arrows.
+4. **One sheet.** A part the person does not own shows in its row with its price; choosing it opens the shared item sheet (the one sheet of plans/wave-quarters.md, "The four places as one system"), with its picture, its grade, Buy and the way to earn it. The sheet opens nothing further. The builds list (six at most) opens from the build's name in the same sheet.
+5. **One setting, one home.** The workbench holds the build: how the keyboard looks and sounds and lights. Settings, Keyboard holds how it behaves for the person: shown or not, size, layout, the teaching aids, Calm or Effects while typing, and reduced motion; Settings, Sound holds volume and the choice of "Your keyboard". Each is changed in one place, and each place links to the other in a plain line.
+6. **Depth.** Every control is at most two levels from the page: a row, then its choice.
+7. **Phone.** The same in one column, the keyboard scaled to fit with no sideways scroll; every target 44 px, the knob included (on a phone the drawn knob is a picture, and the volume is the slider in Settings, Sound); no text under 12 px; legends never cut off.
+8. **Words and controls.** The workbench gets its own ceilings in `calm`, measured at 390 px, both builds, with the parts' rows closed: the title, the keyboard, the line to type on, the build's name, the two buttons and the eight rows.
+9. **Icons and motion.** Lucide only. Motion is small and has a purpose (a press, a light, a row opening), and stops with reduced motion.
+10. **Every place a keyboard shows.** The Depot's Keyboards part, Your cache, the Trading Post, Stats and the public page use the same rows and sheet; the keyboard is a picture in them, never a new kind of control.
 
 ### Form
 
@@ -79,6 +92,8 @@ Modes: Off, Steady, Glow on press, Trail, Ripple, Wave, Breathing, Color cycle, 
 A **Fn key** on the bottom row. Held, it shows second legends on the number row and the arrows: brightness down and up, effect back and forward, volume down and up, and sound on and off; pressed with Fn, they change the setting at once. A browser cannot read a real keyboard's Fn key, so the layer opens by holding the drawn Fn key, or from a switch in the workbench; no real key is borrowed for it, so no shortcut a person already uses is lost. The 75 percent form's **knob** turns the volume when dragged, or with the arrow keys when it has focus, and says its value to a screen reader. Fn shortcuts never act during a run, so they cannot cost a keystroke.
 
 ### Teaching
+
+The teaching aids are switches in Settings, Keyboard (rule 5 above); the workbench's line to type on shows them at work.
 
 - **Mistakes on the keys.** A missed key glows warm for 400 ms and shakes 2 px (still, when motion is reduced), and the key that should have been pressed is outlined. After a run, the results show the keyboard with the keys where you slowed or slipped, for ten seconds or until you start again.
 - **Home row and fingers.** Bumps on F and J (or the home keys of the person's layout), and finger zones as tints on the caps in the hand guide's colors.
@@ -156,7 +171,7 @@ The teaching switches, Calm or Effects, and the flash and motion settings live b
 - **New `flash`:** presses keys at 20 a second for two seconds in every lighting mode, both themes, and reads each key's brightness frame by frame; no key may swing sharply more than three times in a second, and no red may flash.
 - **New `workbench`:** every control works by keyboard alone; each colorway and legend choice holds its contrast; a build survives a reload and a sync; a part sold away falls back cleanly.
 - **New `keyboards`** (from art/keyboards/check.mjs, WQ6): every keyboard draws in every layout and both themes, now with the new fields.
-- **Existing:** `typing-perf` (with the keyboard on), `onscreen-keyboard`, `layouts`, `hand-guide`, `sounds-backgrounds`, `screen-reader`, `anchors`, `settings-pages`, `stats-a11y`, `depot`, `trading-post` (on), `public-profile` (on), `voice`, `public-clean`, and `calm` with a ceiling for the workbench.
+- **Existing:** `check-apple` (the large title, the shared rows and sheet, 44 px targets, no sideways scroll), `typing-perf` (with the keyboard on), `onscreen-keyboard`, `layouts`, `hand-guide`, `sounds-backgrounds`, `screen-reader`, `anchors`, `settings-pages`, `stats-a11y`, `depot`, `trading-post` (on), `public-profile` (on), `voice`, `public-clean`, and `calm` with a ceiling for the workbench.
 
 ## The releases
 
@@ -176,9 +191,9 @@ Smallest first. K1 and K2 need no new art or coins and can ship at any time; K5 
 
 #### K3. The workbench, free
 
-- **Adds:** the `/keyboard/` page with every free control: forms of today, ink and paper caps, legends, the three feels and their press motion, the calm lights, Calm or Effects, and builds (one to start). The active build draws under the typing text.
+- **Adds:** the `/keyboard/` page on the Apple way's shared parts, with every free control: forms of today, ink and paper caps, legends, the three feels and their press motion, the calm lights, and builds (one to start). Calm or Effects joins Settings, Keyboard. The active build draws under the typing text.
 - **Files:** a new page and script, preferences.keyboard with its merge rule, live-keyboard.js (draws from a build).
-- **Gates:** new `workbench`, `onscreen-keyboard`, `sync`, `voice`, `calm` (a new ceiling).
+- **Gates:** new `workbench`, `check-apple`, `onscreen-keyboard`, `sync`, `voice`, `anchors`, `calm` (a new ceiling).
 
 #### K4. Your keyboard's sound
 
