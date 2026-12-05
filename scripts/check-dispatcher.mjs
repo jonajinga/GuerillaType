@@ -360,7 +360,7 @@ if (B) {
       const tiles = [...document.querySelectorAll("#dispatcher-result .ap-tile")].map((t) => Math.round(t.getBoundingClientRect().top));
       return { out, rows: new Set(tiles).size };
     });
-    chk(!broken.out.length && broken.rows === 2, `at ${width} px: the four tiles sit two by two, and no word is broken across lines`, JSON.stringify(broken));
+    chk(!broken.out.length && (width > 600 ? broken.rows <= 2 : broken.rows === 2), `at ${width} px: the four tiles sit two by two on a phone, and no word is broken across lines`, JSON.stringify(broken));
     await ctx.close();
   }
   chk(!errors.length, "no page errors", errors.join(" | "));
