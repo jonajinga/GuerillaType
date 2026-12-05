@@ -45,6 +45,41 @@ const CUTS = {
 };
 let uid = 0;
 
+/* The mandrill in its colors, on the body: the muzzle as the animal's. A
+   long red ridge runs along the top of the snout from under the brow into
+   the red nose; below it the blue cheek swells along the side, ridged by
+   three grooves that follow its curve; the pale lip and the mouth below.
+   (The member picture in art/primates/draw.mjs still has the flat blue
+   band; this replaces it here only.) */
+/* the grooves are dark on the blue on both pages (see MUZZLE below) */
+const FEATURE_ = "var(--ape-feature, var(--ink-c))";
+const MANDRILL_MUZZLE = [
+  ["cheek", "blue", "M352,163.4 C360,160 368,158.4 376,157.8 L398,155.4 C402.6,155.2 406,156.8 408.4,159.6 L412.6,164.8 C411.4,168.4 411,171.6 411,174.6 C404,178.6 394,181.6 382,182.6 C371,183.4 361,181.6 355,177.4 C350.6,174.2 349,168.4 352,163.4 Z"],
+  ["ridge-top", "red", "M350,161.6 C358,158.6 366,157.6 374,157.2 L398,154.8 C402,154.8 405.5,156.4 407.5,159 L413,165 C412,167 411.4,169 411.2,171 C408,166.6 403.6,164.6 398.4,164.4 L376,164 C366,163.8 357,163.2 350,161.6 Z"],
+];
+const MANDRILL_GROOVES = `<path d="M357,168.4 C370,167.6 390,168.2 407.6,171.4 M358.8,173.8 C372,174 391,174.4 408.6,175.2 M365,179.2 C376,180 389,179.6 400,178" fill="none" stroke="${FEATURE_}" stroke-width="2" stroke-linecap="round"/>`;
+/* The pale muzzle of the orangutan and the mandrill, drawn for dark (art/STANDARD.md, section
+   6): inverted, a dark oval with a light smile in it reads as a mouth
+   open in a scream. On a dark page the muzzle stays pale (the ink, a
+   quarter toward the paper) and the mouth and nostrils turn dark, so the
+   smile reads calm on both pages. apeSvg sets the two variables when the
+   paper is darker than the ink; a theme's CSS may set them instead. */
+const MUZZLE = "var(--ape-muzzle, var(--paper-c))", FEATURE = "var(--ape-feature, var(--ink-c))";
+const ORANG_FILL = { muzzle: MUZZLE, "nostril-left": FEATURE, "nostril-right": FEATURE, "groove-1": FEATURE, "groove-2": FEATURE };
+const orangPart = ([id, cls, d]) => `<path fill="${ORANG_FILL[id] ?? FILL[cls]}" d="${d}"/>`;
+const hexLum = (hex) => {
+  const h = hex.replace("#", ""), f6 = h.length === 3 ? [...h].map((c) => c + c).join("") : h;
+  return f6.match(/../g).map((v) => parseInt(v, 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+};
+const mixHex = (a, b, t) => {
+  const p = (h) => { const x = h.replace("#", ""); return (x.length === 3 ? [...x].map((c) => c + c).join("") : x).match(/../g).map((v) => parseInt(v, 16)); };
+  const A = p(a), B = p(b);
+  return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join("");
+};
+const FACES = {
+  "mandrill-color": (face) => [...face.filter(([id]) => !["side", "groove-1", "groove-2"].includes(id)).flatMap((p) => (p[0] === "muzzle" ? [p, ...MANDRILL_MUZZLE] : [p]))],
+};
+
 function headFor(key, o = {}) {
   const ch = CHARACTERS[key];
   return (headTf, { back, eyes } = {}) => {
@@ -56,9 +91,12 @@ function headFor(key, o = {}) {
     s += `<g clip-path="url(#${id})">${heads.map(part).join("")}</g>`;
     s += MARK_BANDANA.map(part).join("");
     if (!back) {
-      s += ch.face.map(part).join("");
+      // the orangutans and the mandrills keep a pale muzzle on both pages
+      const orang = key.startsWith("orangutan") || key.startsWith("mandrill");
+      s += (FACES[key] ? FACES[key](ch.face) : ch.face).map(orang ? orangPart : part).join("");
+      if (key === "mandrill-color") s += MANDRILL_GROOVES;
       s += eyeSvg(ch.eyes, eyes === "shut" ? "calm" : "original", id, F);
-      s += `<g transform="${moveTo(MOUTH0, ch.mouthAt)}">${mouthParts.map(part).join("")}</g>`;
+      s += `<g transform="${moveTo(MOUTH0, ch.mouthAt)}">${mouthParts.map(orang ? ([i, , d]) => `<path fill="${FEATURE}" d="${d}"/>` : part).join("")}</g>`;
     }
     return s + "</g>";
   };
@@ -96,5 +134,10 @@ export function apePose(kind, name) {
 /* A whole ape: kind is a key of HEADS; opts as body.mjs svg, plus warm. */
 export function apeSvg(kind, name, { warm = false, ...opts } = {}) {
   const b = BODIES[kind];
+  const ink = opts.ink ?? "#111", paper = opts.paper ?? "#fff";
+  if ((kind.startsWith("orangutan") || kind.startsWith("mandrill")) && hexLum(paper) < hexLum(ink)) {
+    const s = svg(name, { ...opts, pose: apePose(kind, name), headSvg: HEADS[kind], hair: warm ? WARM : undefined, coat: warm && b.warmCoat ? WARM : undefined, torso: b.torso, armScale: b.armScale });
+    return s.replace('style="', `style="--ape-muzzle:${mixHex(ink, paper, 0.25)};--ape-feature:${paper};`);
+  }
   return svg(name, { ...opts, pose: apePose(kind, name), headSvg: HEADS[kind], hair: warm ? WARM : undefined, coat: warm && b.warmCoat ? WARM : undefined, torso: b.torso, armScale: b.armScale });
 }

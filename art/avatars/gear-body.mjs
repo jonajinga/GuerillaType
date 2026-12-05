@@ -19,6 +19,8 @@
                  dark (3.9:1 on #f4f1ea, 3.6:1 on #1d1c1a). GEAR_VARS.
    Light: upper left. Tier: a base, a lo and a hi tone, as the kit. */
 
+import { HANDS, POSES } from "./body.mjs";
+
 export const GEAR_VARS = { "gb-edge": ["#7C776E", "#7C776E"] };
 const E = "var(--gb-edge)";
 const N = (x) => Math.round(x * 10) / 10;
@@ -150,43 +152,80 @@ const BELTS = {
    book: the lower part of its cover gripped. */
 const capP = ([x1, y1], [x2, y2], w) => { const r = w / 2, dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, nx = (-dy / L) * r, ny = (dx / L) * r; return `M${N(x1 + nx)},${N(y1 + ny)}L${N(x2 + nx)},${N(y2 + ny)}A${r},${r} 0 0 0 ${N(x2 - nx)},${N(y2 - ny)}L${N(x1 - nx)},${N(y1 - ny)}A${r},${r} 0 0 0 ${N(x1 + nx)},${N(y1 + ny)}Z`; };
 const backLayer = (fill) => `<g class="hb"><path d="${rr(-38, -9, 76, 89, 26)}" fill="none" stroke="${PAPER}" stroke-width="12" stroke-linejoin="round"/><path d="${rr(-38, -9, 76, 89, 26)}" fill="${fill}"/></g>`;
-const frontLayer = (fill) => `<g class="hf">${[12, 28, 44, 60].map((y, i) => `<path d="${capP([-30, y], [i % 2 ? 32 : 35, y + 1], 14)}" fill="${fill}" stroke="${PAPER}" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/>`).join("")}<path d="${capP([-36, 22], [-12, 52], 14)}" fill="${fill}" stroke="${PAPER}" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/></g>`;
+const frontLayer = (fill) => `<g class="hf">${[12, 28, 44, 60].map((y, i) => `<path d="${capP([-30, y], [i % 2 ? 32 : 35, y + 1], 14)}" fill="${fill}" stroke="${PAPER}" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/>`).join("")}</g>`; // no thumb: it wraps round the far side of the pole and is hidden
 /* Only an open hand carries a thing. Typing and reading hands (ctx.both)
    and a pose with held: false show nothing; the item's stow draws it set
    down behind the back instead, or not at all. The grip takes a glove's
    color (ctx.glove). */
 const heldOf = (draw, k = 1.25) => (ctx) => {
   if (ctx.hand !== "open" || ctx.both || ctx.held === false) return "";
+  const c = ctx.held === "carry", kk = typeof k === "function" ? k(c) : k;
   const a = ctx.angle ?? 180, gl = ctx.glove, fill = gl && !gl.fingerless ? gl.fill : BODY;
-  const item = `<g class="hi" transform="translate(0 34) rotate(${N(-a)}) scale(${k})">${draw()}</g>`;
+  const item = `<g class="hi" transform="translate(0 34) rotate(${N(-a)}) scale(${kk})">${draw(c)}</g>`;
   return gb((ctx.noFist ? "" : backLayer(fill)) + item + (ctx.noFist ? "" : frontLayer(fill)), "hh");
 };
 const lanternBody = () => lo(el(0, -146, 9), "iron", 4.6)
   + bd(rr(-23, -116, 46, 68, 8), "lit") + fl(`M0,-102C11,-90 13,-76 0,-66C-13,-76 -11,-90 0,-102Z`, "pumpkin") + fl(`M0,-92C5,-85 6,-79 0,-75C-6,-79 -5,-85 0,-92Z`, "lit", 1)
   + ln("M-12,-114V-50M12,-114V-50", "iron", 3.4)
   + bd(poly([[-31, -114], [31, -114], [19, -134], [-19, -134]]), "iron") + bd(rr(-29, -54, 58, 14, 4), "iron");
+/* The map, rolled: a baton of paper through the fist, both ends showing
+   with the spiral of the paper's edge, a red cord tied round above the
+   fist, and the outer sheet curling out a little below it, with a hint of
+   the map's lines and the red mark. Grip at the origin, up is -y. */
+const scroll = () => {
+  const T = -74, B = 72, W = 16;
+  const spiral = (y, d) => ln(`M${-W + 4},${y}C${-W + 4},${y - 3.6 * d} ${W - 4},${y - 3.6 * d} ${W - 4},${y}C${W - 4},${y + 2.6 * d} ${-W + 9},${y + 2.6 * d} ${-W + 9},${y - 0.4 * d}C${-W + 9},${y - 2 * d} ${W - 9},${y - 2 * d} ${W - 9},${y - 0.2 * d}`, "leather", 1.8);
+  return bd(el(0, B, W, 6), "cream", 2.5, 2)
+    + bd(`M${-W},${T}V${B}A${W},6 0 0 0 ${W},${B}V${T}Z`, "cream") + fl(`M${-W + 1},${T}H${-W + 7}V${B}H${-W + 1}Z`, "cream", 2)
+    + spiral(B + 1, -1)
+    + bd(el(0, T, W, 6), "cream", 2.5, 1) + spiral(T, 1)
+    // the cord, with its knot and two tails
+    + lo(`M${-W - 1},-46C-6,-40 6,-40 ${W + 1},-46`, "red", 6) + lo("M8,-42C6,-32 0,-26 -2,-18M8,-42C12,-34 18,-30 20,-24", "red", 3.2) + bd(el(8, -42, 5), "red", 2)
+    // the outer sheet, curling away from the roll below the fist
+    + bd("M15,36C34,36 42,52 34,66C28,62 22,58 15,58Z", "cream", 2.2, 1) + ln("M20,43C28,44 32,50 28,58", "water", 2) + ln("M21,50l7,-4M21,46l7,4", "red", 2.2)
+    // a hint of the map on the roll itself
+    + ln("M-10,-62C-4,-58 2,-66 9,-60", "water", 2.2) + ln("M-9,-52l7,-5M-9,-57l7,5", "red", 2.4);
+};
+/* The map, opened, in the read pose (in place of the book, which it
+   covers): three panels folded along two creases, the middle one a little
+   higher, the whole sheet sagging between the hands, held at its two lower
+   corners with the fingers over the edge. Drawn in the book's own frame. */
+const OPEN = "M-68,-42L-22,-35H22L68,-42V48L22,56H-22L-68,48Z";
+const openMap = (ctx) => {
+  const gl = ctx.glove, fill = gl && !gl.fingerless ? gl.fill : BODY, parts = HANDS.hold.parts;
+  const sheet = un(OPEN, "cream", 2.6) + fl("M-22,-35H22V56H-22Z", "cream", 1)
+    + ln("M-22,-35V56M22,-35V56", "cream", 1.8, 2)
+    + ln("M-58,-30C-48,-18 -36,-30 -28,-8C-24,2 -34,12 -30,28", "water", 3.4) + ln("M-14,-26C-4,-14 8,-26 16,-6C22,6 8,20 14,38", "water", 3.4)
+    + ln("M26,36L38,18L50,26L60,0", "red", 2.8, 0, ' stroke-dasharray="6 5"') + ln("M30,-24l14,-14M44,-24l-14,-14", "red", 4);
+  const id = `gbh${++uid}`, d = parts.join("");
+  const hand = `<path id="${id}" d="${d}" fill="${fill}" stroke="${PAPER}" stroke-width="14" stroke-linejoin="round" paint-order="stroke"/>`;
+  return gb(`<g class="hi" transform="rotate(${N(-(ctx.angle ?? -80))}) translate(6 -34) rotate(-16) scale(1.35)">${sheet}</g><g class="hf">${hand}</g>`, "hh om");
+};
 const HELD = {
   mug: () => lo("M44,-34C-2,-44 -2,24 44,12", "red", 8, 2) + ln("M60,-66C50,-76 70,-80 60,-92M82,-66C72,-76 92,-80 82,-92", "steel", 4.4).replace(V("steel"), E)
     + bd(rr(40, -62, 70, 86, 9), "red") + fl(rr(40, -62, 70, 12, 6), "cream") + fl(rr(40, 18, 70, 4, 0), "red", 2) + fl(rr(46, -52, 6, 50, 3), "red", 1),
-  lantern: () => lo("M0,0C-18,4 -40,16 -46,44", "iron", 3.4) + `<g transform="translate(-46 196) scale(.9)">` + lanternBody() + "</g>",
-  flag: () => bd(rr(-3.5, -190, 7, 232, 3), "wood", 2.5) + bd(el(0, -196, 6.5), "gold", 2.2)
-    + bd("M3,-186C26,-196 44,-176 78,-186V-132C44,-122 26,-142 3,-132Z", "red") + fl(star(41, -159, 11), "cream") + ln("M8,-182C26,-189 40,-175 66,-180", "red", 3, 1),
-  map: () => `<g transform="rotate(-14 20 0) translate(-34 79) scale(1.2)">` + bd("M-45,-96L-15,-104L-15,-44L-45,-36Z", "cream", 2.5) + bd("M-15,-104L15,-96L15,-36L-15,-44Z", "cream", 2.5, 2) + bd("M15,-96L45,-104L45,-44L15,-36Z", "cream", 2.5)
-    + ln("M-40,-94C-34,-82 -22,-90 -14,-72C-10,-62 -4,-76 10,-52", "water", 3.2) + ln("M-36,-52L-26,-66L-8,-58L8,-80L36,-68", "red", 2.6, 0, ' stroke-dasharray="5 4"')
-    + ln("M-30,-62l12,-12M-18,-62l-12,-12", "red", 3.4) + `</g>`,
-  treat: () => `<g transform="rotate(-20) scale(1.5)">` + un(rr(-42, -8, 84, 16, 6) + el(-48, -9, 10) + el(-48, 9, 10) + el(48, -9, 10) + el(48, 9, 10), "straw") + dots([-26, -10, 10, 26], 0, "cork", 1.8) + dots([-48, 48], -9, "straw", 3).replace(/var\(--vb-straw-lo\)/g, V("straw", 1)) + `</g>`,
-  umbrella: () => bd(rr(-3, -138, 6, 176, 3), "iron", 2.2) + lo("M0,34C0,56 -20,56 -20,40", "wood", 6)
+  // carried, the lantern hangs straight down from its bail, a little way below the fist
+  lantern: (c) => c ? lo("M0,0V34", "iron", 3.4) + `<g transform="translate(0 123) scale(.6)">` + lanternBody() + "</g>"
+    : lo("M0,0C-18,4 -40,16 -46,44", "iron", 3.4) + `<g transform="translate(-46 196) scale(.9)">` + lanternBody() + "</g>",
+  // carried, the flag leans a little forward
+  flag: (c) => `<g transform="rotate(${c ? 7 : 0})">` + bd(rr(-3.5, -190, 7, 232, 3), "wood", 2.5) + bd(el(0, -196, 6.5), "gold", 2.2)
+    + bd("M3,-186C26,-196 44,-176 78,-186V-132C44,-122 26,-142 3,-132Z", "red") + fl(star(41, -159, 11), "cream") + ln("M8,-182C26,-189 40,-175 66,-180", "red", 3, 1) + "</g>",
+  map: () => scroll(),
+  treat: (c) => `<g transform="rotate(${c ? -6 : -20}) scale(1.5)">` + un(rr(-42, -8, 84, 16, 6) + el(-48, -9, 10) + el(-48, 9, 10) + el(48, -9, 10) + el(48, 9, 10), "straw") + dots([-26, -10, 10, 26], 0, "cork", 1.8) + dots([-48, 48], -9, "straw", 3).replace(/var\(--vb-straw-lo\)/g, V("straw", 1)) + `</g>`,
+  // carried, the umbrella rests over the shoulder: the shaft runs up and back behind the head and the canopy, sized to shelter the head, opens above and behind it
+  umbrella: (c) => { const x = c ? 80 : 0, z = c ? 1.05 : 1; return `<g transform="rotate(${c ? -48 : 0})">` + bd(rr(-3, -138 - x, 6, 176 + x, 3), "iron", 2.2) + lo("M0,34C0,56 -20,56 -20,40", "wood", 6) + `<g transform="translate(0 ${-x - 120}) scale(${z}) translate(0 120)">`
     + bd("M-88,-120C-88,-178 88,-178 88,-120Q66,-134 44,-120Q22,-134 0,-120Q-22,-134 -44,-120Q-66,-134 -88,-120Z", "blue")
     + fl("M0,-166L-44,-121Q-22,-130 0,-121Z", "cream") + fl("M0,-166L44,-121Q22,-130 0,-121Z", "cream", 2)
-    + ln("M0,-168L-44,-121M0,-168L44,-121M0,-168V-121", "blue", 2.4, 2) + bd(el(0, -170, 4.5), "gold", 2),
-  net: () => `<g transform="rotate(12)">` + bd(rr(-3.5, -134, 7, 176, 3), "bamboo", 2.5)
+    + ln("M0,-168L-44,-121M0,-168L44,-121M0,-168V-121", "blue", 2.4, 2) + bd(el(0, -170, 4.5), "gold", 2) + "</g></g>"; },
+  net: (c) => `<g transform="rotate(${c ? 22 : 12})">` + bd(rr(-3.5, -134, 7, 176, 3), "bamboo", 2.5)
     + fl(el(0, -164, 32, 28), "cream") + ln("M-24,-178H24M-30,-164H30M-24,-150H24M-14,-188V-140M0,-192V-136M14,-188V-140", "cloth", 1.8, 2) + lo(el(0, -164, 33, 29), "woodDark", 5)
     + fl(el(2, -165, 8, 6.5), "pumpkin") + fl(el(14, -165, 8, 6.5), "pumpkin") + fl(el(3, -156, 6, 5), "marigold") + fl(el(13, -156, 6, 5), "marigold") + fl(rr(7, -170, 3, 18, 1.5), "iron") + `</g>`,
   trophy: () => lo("M-26,-124C-52,-126 -50,-96 -23,-92", "gold", 6) + lo("M26,-124C52,-126 50,-96 23,-92", "gold", 6)
     + bd(rr(-5, -76, 10, 110, 2), "gold", 2.5) + bd(rr(-28, 30, 56, 14, 3), "wood") + fl(rr(-14, 33, 28, 8, 1), "gold")
     + bd("M-30,-138H30C30,-102 18,-82 0,-76C-18,-82 -30,-102 -30,-138Z", "gold") + fl("M-24,-132C-24,-108 -16,-92 -8,-85C-18,-98 -19,-114 -17,-132Z", "gold", 1) + fl(star(2, -108, 11), "cream"),
-  balloon: () => ln("M0,30C-12,-30 12,-60 2,-92", "steel", 3).replace(V("steel"), E)
-    + bd(el(4, -136, 35, 43), "rose") + fl(el(-8, -152, 7, 13), "rose", 1) + bd(poly([[4, -92], [-3, -84], [11, -84]]), "rose", 2) + fl("M26,-120C34,-136 28,-156 12,-166C34,-160 40,-136 28,-114Z", "rose", 2),
+  // carried, a long string rises from the fist to a balloon floating above the head
+  balloon: (c) => { const x = c ? 276 : 0, dx = c ? -26 : 0; return ln(c ? "M0,30C-8,-120 14,-260 -22,-368" : "M0,30C-12,-30 12,-60 2,-92", "steel", 3).replace(V("steel"), E)
+    + `<g transform="translate(${dx} ${-x})">` + bd(el(4, -136, 35, 43), "rose") + fl(el(-8, -152, 7, 13), "rose", 1) + bd(poly([[4, -92], [-3, -84], [11, -84]]), "rose", 2) + fl("M26,-120C34,-136 28,-156 12,-166C34,-160 40,-136 28,-114Z", "rose", 2) + "</g>"; },
   book: () => `<g transform="rotate(-6)">` + bd(rr(-34, -100, 68, 130, 5), "blue") + fl(rr(-34, -100, 12, 130, 5), "blue", 2) + bd(rr(34, -96, 7, 120, 2), "cream", 2.2)
     + fl(rr(-14, -82, 36, 13, 3), "gold") + ln("M-10,-54H20M-10,-42H14M-10,-30H18", "cream", 3.4) + `</g>`,
 };
@@ -199,13 +238,15 @@ const HELD = {
    all three poses that stow). A stowed thing stands with its foot on the
    ground and its top leaning against the back, partly behind the slab
    (x -110, and a little inside it for the narrower ape), or is tied to it. */
-const lean = (inner, x = -160, a = 19.6) => `<g transform="translate(${x} 12) rotate(${a})">${inner}</g>`;
+const lean = (g, inner, x = -160, a = 19.6) => `<g transform="translate(${x} ${g}) rotate(${a})">${inner}</g>`;
 const STOW = {
-  umbrella: () => lean(bd(rr(-3, -214, 6, 214), "iron", 2.2) + bd("M0,-136C11,-120 15,-62 9,-14H-9C-15,-62 -11,-120 0,-136Z", "blue") + fl("M-3,-124C-9,-96 -10,-50 -7,-18H-3Z", "blue", 1) + bd(rr(-11, -100, 22, 7, 2), "gold", 2) + bd(rr(-2.5, -10, 5, 10, 1), "iron", 1.5) + lo("M0,-206C0,-228 17,-228 17,-212", "wood", 5.5)),
-  flag: () => lean(bd(rr(-3.5, -214, 7, 214), "wood", 2.5) + bd(el(0, -218, 6.5), "gold", 2.2) + bd("M-3,-208C-26,-218 -44,-198 -80,-208V-160C-44,-150 -26,-170 -3,-160Z", "red") + fl(star(-42, -184, 10), "cream")),
-  net: () => lean(bd(rr(-3.5, -210, 7, 210), "bamboo", 2.5) + fl(el(0, -240, 29, 31), "cream") + ln("M-20,-252H20M-26,-240H26M-20,-228H20M-12,-264V-216M0,-270V-210M12,-264V-216", "cloth", 1.8, 2) + lo(el(0, -240, 30, 32), "woodDark", 5), -176, 18.4),
+  umbrella: (c) => lean(c.ground, bd(rr(-3, -214, 6, 214), "iron", 2.2) + bd("M0,-136C11,-120 15,-62 9,-14H-9C-15,-62 -11,-120 0,-136Z", "blue") + fl("M-3,-124C-9,-96 -10,-50 -7,-18H-3Z", "blue", 1) + bd(rr(-11, -100, 22, 7, 2), "gold", 2) + bd(rr(-2.5, -10, 5, 10, 1), "iron", 1.5) + lo("M0,-206C0,-228 17,-228 17,-212", "wood", 5.5)),
+  flag: (c) => lean(c.ground, bd(rr(-3.5, -214, 7, 214), "wood", 2.5) + bd(el(0, -218, 6.5), "gold", 2.2) + bd("M-3,-208C-26,-218 -44,-198 -80,-208V-160C-44,-150 -26,-170 -3,-160Z", "red") + fl(star(-42, -184, 10), "cream")),
+  net: (c) => lean(c.ground, bd(rr(-3.5, -210, 7, 210), "bamboo", 2.5) + fl(el(0, -240, 29, 31), "cream") + ln("M-20,-252H20M-26,-240H26M-20,-228H20M-12,-264V-216M0,-270V-210M12,-264V-216", "cloth", 1.8, 2) + lo(el(0, -240, 30, 32), "woodDark", 5), -176, 18.4),
   balloon: () => ln("M-95,-96C-108,-150 -84,-200 -118,-262", "steel", 3).replace(V("steel"), E) + bd(el(-118, -306, 34, 42), "rose") + fl(el(-130, -322, 7, 13), "rose", 1) + bd(poly([[-118, -263], [-125, -255], [-111, -255]]), "rose", 2) + bd(el(-95, -96, 4.5), "rose", 2),
-  lantern: () => `<g transform="translate(-150 40) scale(.7)">` + lanternBody() + "</g>",
+  lantern: (c) => `<g transform="translate(-150 ${c.ground + 28}) scale(.7)">` + lanternBody() + "</g>",
+  // the rolled map stands on the ground, leaning on the back like the umbrella
+  map: (c) => lean(c.ground, `<g transform="translate(0 -125) scale(1.6)">` + scroll() + "</g>", -150, 16),
 };
 
 /* ---- capes and cloaks ------------------------------------------------ */
@@ -282,8 +323,23 @@ export const foursAs = (item, mode) => item.slot !== "belt" ? item : { ...item, 
 export const swayed = (item, deg) => item.slot !== "cape" ? item : { ...item, wear: { draw: { ...item.wear.draw, cape: (ctx) => item.wear.draw.cape({ ...ctx, sway: deg }) } } };
 
 /* ---- the items ------------------------------------------------------- */
-const item = (id, name, grade, slot, key, fn) => ({ id, name, grade, slot, wear: { draw: { [slot]: fn, ...(slot === "cape" ? { capeFront: capeFrontOf(key) } : {}), ...(slot === "held" && STOW[key] ? { stow: gb0(STOW[key]) } : {}) } } });
-const gb0 = (f) => () => `<g class="gb st">${f()}</g>`;
+const item = (id, name, grade, slot, key, fn, more = {}) => ({ id, name, grade, slot, wear: { draw: { [slot]: fn, ...(slot === "cape" ? { capeFront: capeFrontOf(key) } : {}), ...(slot === "held" && STOW[key] ? { stow: gb0(STOW[key], key) } : {}), ...more } } });
+/* The map is shown open in the read pose, in place of the book, so its
+   rolled copy stands down there. The stow hook runs before the hands are
+   drawn and cannot know the pose, so the open map's hook hides it with a
+   rule for its id (a stow that is told the book is in use, ctx.prop ===
+   "book", draws nothing instead). */
+let lastStow = 0;
+const gb0 = (f, key) => (ctx) => {
+  if (key === "map") { if (ctx.prop === "book") return ""; lastStow = ++uid; }
+  return `<g class="gb st"${key === "map" ? ` id="gbs${lastStow}"` : ""}>${f(ctx)}</g>`;
+};
+const mapHand = (ctx) => {
+  if (!ctx.near || ctx.hand !== "hold" || (ctx.angle ?? 0) > -70) return "";
+  const hide = lastStow ? `<style>#gbs${lastStow}{display:none}</style>` : "";
+  lastStow = 0;
+  return hide + openMap(ctx);
+};
 export const ITEMS = [
   item("belt-canvas", "Canvas belt with pouches", "standard", "belt", "canvas", BELTS.canvas),
   item("belt-tool", "Tool belt with hammer and tape", "standard", "belt", "tool", BELTS.tool),
@@ -294,9 +350,9 @@ export const ITEMS = [
   item("sash-ribbon", "Ribbon sash", "standard", "belt", "ribbon", BELTS.ribbon),
   item("belt-champion", "Championship belt", "rare", "belt", "champion", BELTS.champion),
   item("held-mug", "Mug", "standard", "held", "mug", heldOf(HELD.mug)),
-  item("held-lantern", "Lantern, lit", "standard", "held", "lantern", heldOf(HELD.lantern)),
+  item("held-lantern", "Lantern, lit", "standard", "held", "lantern", heldOf(HELD.lantern, (c) => (c ? 1 : 1.25))),
   item("held-flag", "Flag on a stick", "standard", "held", "flag", heldOf(HELD.flag)),
-  item("held-map", "Paper map", "standard", "held", "map", heldOf(HELD.map)),
+  item("held-map", "Paper map", "standard", "held", "map", heldOf(HELD.map, 1.6), { hand: mapHand }),
   item("held-treat", "Pet treat", "standard", "held", "treat", heldOf(HELD.treat)),
   item("held-umbrella", "Umbrella", "standard", "held", "umbrella", heldOf(HELD.umbrella)),
   item("held-net", "Butterfly net", "standard", "held", "net", heldOf(HELD.net)),
@@ -310,3 +366,36 @@ export const ITEMS = [
   item("cape-starry", "Starry night cape", "unique", "cape", "starry", capeOf("starry")),
   item("cape-shawl", "Woolen shawl", "standard", "cape", "shawl", capeOf("shawl")),
 ];
+
+/* ---- carry poses ----------------------------------------------------- */
+/* Each held thing has its own way to be carried, a pose object for
+   body.mjs's svg(null, { pose }) built on the standing torso with the
+   near arm lowered (raised: false), the far hand hanging behind. held:
+   "carry" tells the thing it is carried (a longer shaft, a longer string,
+   a shorter hang) and not raised in a wave. The hands are chosen so the
+   arm never crosses the face or the G board's keys: the elbow tucks back
+   against the ribs (bend -1) and the fist is out in front of the chest. */
+const STAND = { up: true, legs: true, hip: [200, 332], head: 0, feet: [[248, 436], [196, 436]], held: "carry" };
+const FAR = { at: [240, 222], kind: "open", bend: -1, endAngle: 0 };
+const carry = (at, endAngle) => ({ ...STAND, hands: [{ at, kind: "open", bend: -1, endAngle }, FAR] });
+export const CARRY = {
+  // fist in front of the chest, the shaft upright, the canopy over the head
+  umbrella: carry([338, 202], -90),
+  // the handle in a fist at chest height, the mug upright
+  mug: carry([330, 232], -90),
+  // the arm hangs relaxed and a little forward, the lantern from its bail at hip height
+  lantern: carry([326, 292], -12),
+  // raised high, with a slight lean
+  flag: { ...POSES.wave, held: "carry" },
+  // the arm lowered to the waist, the string up to a balloon above the head
+  balloon: carry([350, 288], -70),
+  // held at the shoulder, angled forward
+  net: carry([330, 205], -90),
+  // offered forward at waist height
+  treat: carry([365, 278], -80),
+  // raised, as in a wave
+  trophy: { ...POSES.wave, held: "carry" },
+  // the rolled map at chest height
+  map: carry([335, 215], -90),
+};
+export const carryOf = (it) => CARRY[it.id.replace("held-", "")];

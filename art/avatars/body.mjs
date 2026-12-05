@@ -93,6 +93,16 @@ function slab(len, w0, w1) {
    as thick as the upper arm; short, bowed legs. */
 const ARM = { up: 86, fore: 82, w: [80, 66, 70] };
 const LEG = { thigh: 42, shin: 38, w: [74, 62, 46] };
+/* Sitting on a seat or standing, the legs show their length: a thigh and
+   a shin long enough for a knee and an ankle to read (a pose sets
+   pose.legs to this). On all fours the short legs stay tucked. */
+const LEG_LONG = { thigh: 62, shin: 58, w: [74, 58, 44] };
+/* The shin ends flat at the ankle, inside the foot, so no round end
+   shows under the sole; its keyline stops short of the ankle. */
+function shin(len, w0, w1, cut = 0) {
+  const a = w0 / 2, b = w1 / 2;
+  return `M${-a},0 A${a},${a} 0 0 1 ${a},0 L${b},${len - cut} H${-b} Z`;
+}
 
 /* Hands and feet, drawn at the wrist or ankle, pointing down, palm
    toward +x (the way the figure faces). */
@@ -118,7 +128,7 @@ export const HANDS = {
   // pad on the ground, notched at the knuckles
   knuckle: {
     parts: [rr(-36, -18, 72, 42, 18), rr(-30, 6, 80, 32, 15), cap([-30, 2], [-42, 22], 14)],
-    slits: ["M-4,26 V44", "M14,26 V44", "M32,26 V44"],
+    slits: ["M-4,26 V35", "M14,26 V35", "M32,26 V35"],
   },
   // open, palm to the viewer: four thick fingers and a thumb set low
   open: {
@@ -143,6 +153,9 @@ export const HANDS = {
 /* The foot, at the ankle: a long heavy sole with a rounded heel and
    short broad toes, notched apart. The sole sits on y 14. */
 export const FOOT = {
+  // the keyline: the sole grown by the slit, flat on the ground line, so
+  // nothing of it shows below the foot
+  key: "M-45,14 V-2 C-45,-21 -31,-35 -12,-35 H8 C28,-35 41,-29 48,-20 C54,-22 61,-21 67,-15 C76,-8 78,5 74,12 L73,14 Z",
   parts: ["M-38,-2 C-38,-17 -27,-28 -12,-28 H8 C26,-28 38,-21 45,-12 C50,-15 57,-15 62,-10 C69,-5 71,4 68,9 C66,13 62,14 58,14 H-30 C-35,14 -38,10 -38,4 Z"],
   slits: ["M46,-12 L49,6", "M57,-10 L59,6"],
 };
@@ -168,7 +181,7 @@ function ik(p, t, a, b, bend) {
 }
 
 /* An open book, held up to read: ink boards, paper pages, a gutter. */
-const BOOK = `<path d="M-62,-40 L0,-30 L62,-40 V36 L0,46 L-62,36 Z" fill="${"var(--ink-c)"}"/><path d="M-54,-32 L-4,-24 V36 L-54,28 Z M4,-24 L54,-32 V28 L4,36 Z" fill="${"var(--paper-c)"}"/><path d="M-44,-14 L-14,-9 M-44,0 L-14,5 M-44,14 L-20,18 M14,-9 L44,-14 M14,5 L44,0" stroke="${"var(--ink-c)"}" stroke-width="4" stroke-linecap="round"/>`;
+const BOOK = `<path d="M-62,-40 L0,-30 L62,-40 V36 L0,46 L-62,36 Z" fill="${"var(--ink-c)"}"/><path d="M-54,-32 L-4,-24 V36 L-54,28 Z M4,-24 L54,-32 V28 L4,36 Z" fill="${"var(--paper-c)"}"/><path d="M-44,-14 L-14,-9 M-34,1.7 L-14,5 M-44,14 L-20,18 M14,-9 L44,-14 M14,5 L44,0" stroke="${"var(--ink-c)"}" stroke-width="4" stroke-linecap="round"/>`;
 /* A keyboard on the desk, seen from the side and a little above: an ink
    case with a row of paper keytops along its top, sloping up toward the
    back. The fingertips meet its top at y 0. */
@@ -184,33 +197,23 @@ const SLIT = 7;
 const keyline = (d, tf) => `<path d="${d}" transform="${tf}" fill="none" stroke="${PAPER}" stroke-width="${SLIT * 2}" stroke-linejoin="round"/>`;
 
 function limb(kind, pivot, target, bend, handKind, near, o = {}) {
-  const L = kind === "arm" ? ARM : LEG;
+  const L = kind === "arm" ? ARM : (o.legs ?? LEG);
   const k0 = kind === "arm" ? (o.armScale ?? 1) : 1;
   const l1 = (kind === "arm" ? L.up : L.thigh) * k0, l2 = (kind === "arm" ? L.fore : L.shin) * k0;
   const k = ik(pivot, target, l1, l2, bend);
-  const s1 = slab(l1, L.w[0], L.w[1]), s2 = slab(l2, L.w[1], L.w[2]);
+  const s1 = slab(l1, L.w[0], L.w[1]);
+  // a shin ends flat inside the foot; a forearm ends round under the hand
+  const s2 = kind === "arm" ? slab(l2, L.w[1], L.w[2]) : shin(l2, L.w[1], L.w[2]);
   const t1 = `translate(${P(pivot)}) rotate(${r1(k.a1)})`;
   const t2 = `translate(${P(k.j)}) rotate(${r1(k.a2)})`;
   const endA = o.endAngle ?? (kind === "arm" && handKind !== "knuckle" ? k.a2 : 0);
   const tEnd = `translate(${P(k.end)}) rotate(${r1(endA)})${o.flip ? " scale(-1,1)" : ""}`;
   const end = kind === "arm" ? HANDS[handKind] : FOOT;
-  let out = "", endOut = "";
-  if (near) out += keyline(s1, t1) + keyline(s2, t2);
-  if (near || o.split) endOut += `<g transform="${tEnd}" fill="none" stroke="${PAPER}" stroke-width="${SLIT * 2}" stroke-linejoin="round">${end.parts.map((d) => `<path d="${d}"/>`).join("")}</g>`;
-  out += `<path d="${s1}" transform="${t1}" fill="${BODY}"/><path d="${s2}" transform="${t2}" fill="${BODY}"/>`;
-  // fingers are parted from one another by a thin line of the page
   // Worn on the hand or foot: a glove takes the hand's own shape in its
   // material, with a cuff at the wrist (fingerless leaves the fingers
   // bare); a shoe takes the foot's shape, with a sole and, for a boot,
   // a shaft round the ankle.
   const w = kind === "arm" ? o.wear?.hands : o.wear?.feet;
-  const fillOf = (n) => (w && !(w.fingerless && n > 0) ? w.fill : BODY);
-  endOut += `<g transform="${tEnd}">`;
-  if (w && kind === "leg" && w.shaft) endOut += `<path d="${rr(-30, -58, 58, 40, 12)}" fill="${w.fill}"/>`;
-  endOut += end.parts.map((d, n) => `<path d="${d}" fill="${fillOf(n)}"/>`).join("");
-  if (w && kind === "leg") endOut += `<path d="${rr(-40, 6, 112, 11, 5)}" fill="${w.sole ?? INK}"/>`;
-  if (w && kind === "leg" && w.laces) endOut += `<path d="M2,-22 L14,-12 M12,-25 L24,-15 M22,-26 L33,-17" stroke="${w.laces}" stroke-width="4" stroke-linecap="round"/>`;
-  if (w && kind === "arm") endOut += `<path d="${rr(-40, -28, 80, 18, 8)}" fill="${w.cuff ?? w.fill}"/>`;
   // Gear drawn by its own module in the hand's or foot's frame (wrist at
   // the origin, the hand pointing down +y, the front toward +x): a flare
   // for a gauntlet, a flipper's blade, a watch or a band on the wrist,
@@ -220,16 +223,46 @@ function limb(kind, pivot, target, bend, handKind, near, o = {}) {
   // can stand upright; glove: the worn gloves, so a fist matches them; both:
   // both hands are busy (typing or holding a book), so nothing else is held.
   const ctx = { kind, hand: handKind, near, pose: o.poseName, angle: endA, glove: kind === "arm" ? o.wear?.hands : undefined, both: handKind === "type" || handKind === "hold", held: o.held };
+  // A held thing brings its own fist, thumb and fingers: the open hand
+  // under it is not drawn, so no thumb or finger shows beside the grip.
+  const held = kind === "arm" && near && D.held ? D.held(ctx) : "";
+  if (held) ctx.gripped = true;
+  let out = "", endOut = "";
+  if (near && !o.tiny) out += keyline(s1, t1) + keyline(kind === "arm" ? s2 : shin(l2, L.w[1], L.w[2], 18), t2);
+  if ((near || o.split) && !held && !o.tiny) endOut += kind === "arm"
+    ? `<g transform="${tEnd}" fill="none" stroke="${PAPER}" stroke-width="${SLIT * 2}" stroke-linejoin="round">${end.parts.map((d) => `<path d="${d}"/>`).join("")}</g>`
+    : `<path d="${FOOT.key}" transform="${tEnd}" fill="${PAPER}"/>`;
+  out += `<path d="${s1}" transform="${t1}" fill="${BODY}"/><path d="${s2}" transform="${t2}" fill="${BODY}"/>`;
+  const fillOf = (n) => (w && !(w.fingerless && n > 0) ? w.fill : BODY);
+  endOut += `<g transform="${tEnd}">`;
+  if (w && kind === "leg" && w.shaft) endOut += `<path d="${rr(-30, -58, 58, 40, 12)}" fill="${w.fill}"/>`;
+  if (!held) endOut += end.parts.map((d, n) => `<path d="${d}" fill="${fillOf(n)}"/>`).join("");
+  if (w && kind === "leg") endOut += `<path d="${rr(-40, 6, 112, 11, 5)}" fill="${w.sole ?? INK}"/>`;
+  if (w && kind === "leg" && w.laces) endOut += `<path d="M2,-22 L14,-12 M12,-25 L24,-15 M22,-26 L33,-17" stroke="${w.laces}" stroke-width="4" stroke-linecap="round"/>`;
+  if (w && kind === "arm" && !held) endOut += `<path d="${rr(-40, -28, 80, 18, 8)}" fill="${w.cuff ?? w.fill}"/>`;
   if (kind === "arm" && D.hand) endOut += D.hand(ctx);
   if (kind === "leg" && D.foot) endOut += D.foot(ctx);
   if (kind === "arm" && D.wrist) endOut += D.wrist(ctx);
-  if (kind === "arm" && near && D.held) endOut += D.held(ctx);
+  endOut += held;
   // fingers and toes are notched apart by a cut of the page, as the
-  // mark's legs are parted from its body
-  if (!w?.noSlits) for (const sl of end.slits) endOut += `<path d="${sl}" stroke="${PAPER}" stroke-width="5" stroke-linecap="round"/>`;
+  // mark's legs are parted from its body; small figures drop them
+  // (art/STANDARD.md, section 4)
+  if (!w?.noSlits && !held && !o.flat) for (const sl of end.slits) endOut += `<path d="${sl}" stroke="${PAPER}" stroke-width="5" stroke-linecap="round"/>`;
   endOut += `</g>`;
   if (o.split) return [out, endOut];
   return out + endOut;
+}
+
+/* The seat: a low floor cushion, its top at the seat (y 0) and its foot on
+   the ground (y h), wider than the slab so it shows on both sides. Paper
+   with an ink edge and a seam, so it reads on both pages; at small sizes
+   (flat) the seam drops. */
+function seat(h, flat) {
+  const t = -8, x0 = -126, x1 = 104;
+  h -= 3; // the ink edge ends on the ground line
+  const d = `M${x0 + 10},${t} H${x1 - 10} C${x1 - 2},${t} ${x1 + 4},${t + 6} ${x1 + 4},${r1(t + h * 0.45)} C${x1 + 4},${h - 8} ${x1 - 2},${h} ${x1 - 10},${h} H${x0 + 10} C${x0 + 2},${h} ${x0 - 4},${h - 8} ${x0 - 4},${r1(t + h * 0.45)} C${x0 - 4},${t + 6} ${x0 + 2},${t} ${x0 + 10},${t} Z`;
+  const seam = flat ? "" : `<path d="M${x0 + 4},${r1(h * 0.5)} C${x0 + 60},${r1(h * 0.5 + 4)} ${x1 - 60},${r1(h * 0.5 + 4)} ${x1},${r1(h * 0.5)}" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/>`;
+  return `<path d="${d}" fill="${PAPER}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>${seam}`;
 }
 
 /* A pose: where the hip is, the torso's pitch, the head's tilt, and the
@@ -251,30 +284,45 @@ export function figure(pose, o = {}) {
   const hands = pose.hands;
   // far side first: far arm and far leg behind the torso
   let s = "";
-  const [farLeg, farFoot] = limb("leg", hpF, pose.feet[1], 1, null, false, { split: true, wear: o.wear });
+  const legs = pose.legs ? LEG_LONG : LEG, flat = !!o.flat || !!o.tiny, tiny = !!o.tiny;
+  const [farLeg, farFoot] = limb("leg", hpF, pose.feet[1], 1, null, false, { split: true, wear: o.wear, legs, flat, tiny });
   s += farLeg;
-  s += limb("arm", shF, hands[1].at, hands[1].bend ?? -1, hands[1].kind, false, { ...hands[1], armScale: o.armScale, wear: o.wear });
+  s += limb("arm", shF, hands[1].at, hands[1].bend ?? -1, hands[1].kind, false, { ...hands[1], armScale: o.armScale, wear: o.wear, flat, tiny });
+  // A seat the body rests on, behind the near leg and under the slab:
+  // a floor cushion in paper with an ink edge. pose.seat turns it on for
+  // the sitting poses; o.seat false leaves it to a room's own chair.
+  if (pose.seat && o.seat !== false) s += `<g transform="translate(${P(hip)})">${seat(450 - hip[1], flat)}</g>`;
   // the legs come from under the body, as the mark's do
-  const [nearLeg, nearFoot] = limb("leg", hpN, pose.feet[0], 1, null, true, { split: true, wear: o.wear });
-  s += nearLeg;
+  const [nearLeg, nearFoot] = limb("leg", hpN, pose.feet[0], 1, null, true, { split: true, wear: o.wear, legs, flat, tiny });
+  // standing, the legs come from under the slab; sitting, the near thigh
+  // rises in front of it to the knee
+  if (!pose.seat) s += nearLeg;
   // A cape hangs from the shoulders behind the body, drawn in the
   // torso's frame; a belt or sash rides over it, in the same frame.
-  const Dw = o.wear?.draw ?? {}, tctx = { up: !!pose.up, pitch, back: !!o.back, neck: A.neck, shoulder: A.shoulderNear, board: A.board, hip: A.hipNear };
+  // ground: where the floor is, in the torso's frame, for a thing set down.
+  const Dw = o.wear?.draw ?? {}, tctx = { up: !!pose.up, pitch, back: !!o.back, neck: A.neck, shoulder: A.shoulderNear, board: A.board, hip: A.hipNear, ground: r1((450 - hip[1]) / tsy) };
   if (Dw.cape) s += `<g transform="${torsoTf}">${Dw.cape(tctx)}</g>`;
   // A thing set down while both hands are busy (typing, reading, asleep):
   // leaned or slung behind the back, in the torso's frame, behind the body.
-  if (Dw.stow && (hands[0].kind === "type" || hands[0].kind === "hold")) s += `<g transform="${torsoTf}">${Dw.stow(tctx)}</g>`;
+  if (Dw.stow && (pose.stow ?? (hands[0].kind === "type" || hands[0].kind === "hold"))) s += `<g transform="${torsoTf}">${Dw.stow(tctx)}</g>`;
   s += `<path d="${TD}" transform="${torsoTf}" fill="${BODY}"/>`;
+  if (pose.seat) s += nearLeg;
   // the feet stand in front of the body's foot, so their toes read
   s += farFoot + nearFoot;
   if (!o.headSvg) s += `<path d="${HEAD_D}" transform="${headTf}" fill="${BODY}"/>`;
   if (pose.boardOn !== false) {
-    s += `<g transform="${boardTf}"><path d="${G_CASE}" fill="${PAPER}"/><path d="${G_BAR}" fill="${INK}"/>${G_KEYS.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${INK}"/>`).join("")}</g>`;
+    s += `<g transform="${boardTf}"><path d="${G_CASE}" fill="${PAPER}"/><path d="${G_BAR}" fill="${INK}"/>${(o.tiny ? [] : G_KEYS).map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${INK}"/>`).join("")}</g>`;
   }
   if (Dw.belt) s += `<g transform="${torsoTf}">${Dw.belt(tctx)}</g>`;
   // From behind, a cape lies over the back: in front of the belt and the G.
   if (Dw.capeFront && o.back) s += `<g transform="${torsoTf}">${Dw.capeFront(tctx)}</g>`;
-  if (pose.prop === "keys") s += `<g transform="translate(${P([hands[0].at[0] - 24, hands[0].at[1] + 50])})">${KEYS}</g>`;
+  // the keyboard rests on a small desk, so it never hovers; a room turns
+  // the desk off (pose.desk false) and uses its own
+  if (pose.prop === "keys") {
+    const kx = hands[0].at[0] - 24, ky = hands[0].at[1] + 50;
+    if (pose.desk !== false) s += `<path d="M${kx - 40},${ky + 20} H${kx + 156} V${ky + 42} H${kx - 40} Z M${kx + 122},${ky + 42} H${kx + 144} V438 H${kx + 122} Z" fill="${INK}" stroke="${PAPER}" stroke-width="4" stroke-linejoin="round"/>`;
+    s += `<g transform="translate(${P([kx, ky])})">${KEYS}</g>`;
+  }
   if (pose.prop === "book") s += `<g transform="translate(${P([hands[0].at[0] + 6, hands[0].at[1] - 34])}) rotate(-16) scale(1.35)">${BOOK}</g>`;
   // The whole head, face included, is drawn before the near arm: the arm
   // nearest the viewer is always in front of everything else, so a hand
@@ -286,7 +334,7 @@ export function figure(pose, o = {}) {
     const face = o.back ? "" : `${FACE_PAPER.map((d) => `<path d="${d}" fill="${PAPER}"/>`).join("")}<path d="${eye}" fill="${PAPER}" class="eye"/>${FACE_INK.map((d) => `<path d="${d}" fill="${INK}"/>`).join("")}`;
     s += g(headTf, `<path d="${EAR}" fill="${PAPER}"/>${BAND.map((d) => `<path d="${d}" fill="var(--band-c)" class="tail"/>`).join("")}<path d="${BAND_LINE}" fill="${PAPER}"/>${face}`);
   }
-  s += limb("arm", shN, hands[0].at, hands[0].bend ?? -1, hands[0].kind, true, { ...hands[0], held: pose.held, armScale: o.armScale, wear: o.wear });
+  s += limb("arm", shN, hands[0].at, hands[0].bend ?? -1, hands[0].kind, true, { ...hands[0], held: pose.held, armScale: o.armScale, wear: o.wear, flat, tiny });
   return s;
 }
 
@@ -328,24 +376,47 @@ export function sockets(pose) {
   };
 }
 
-/* The eight poses (walk has two steps). Ground at y = 450. */
+/* The eight poses (walk has two steps). Ground at y = 450. Sitting poses
+   rest on a seat (pose.seat) with the hip a cushion's height off the
+   floor; standing poses stand on long legs (pose.legs) with a knee and
+   an ankle. Feet stand flat: the ankle at y 436 puts the sole on y 450.
+   In wave the far hand hangs behind the slab, wholly hidden. */
 export const POSES = {
-  idle: { hip: [160, 380], feet: [[192, 436], [144, 434]], hands: [{ at: [384, 412], kind: "knuckle", bend: 1 }, { at: [352, 410], kind: "knuckle", bend: 1 }] },
-  walk1: { pitch: 2, hip: [160, 378], head: -2, feet: [[214, 436], [124, 434]], hands: [{ at: [356, 412], kind: "knuckle", bend: 1 }, { at: [404, 410], kind: "knuckle", bend: 1 }] },
-  walk2: { pitch: -2, hip: [160, 382], head: 2, feet: [[170, 436], [184, 434]], hands: [{ at: [406, 412], kind: "knuckle", bend: 1 }, { at: [360, 410], kind: "knuckle", bend: 1 }] },
-  type: { up: true, prop: "keys", hip: [170, 438], head: 10, feet: [[286, 428], [268, 426]], hands: [{ at: [384, 330], kind: "type", bend: -1, endAngle: -86 }, { at: [358, 326], kind: "type", bend: -1, endAngle: -86 }] },
-  read: { up: true, prop: "book", hip: [170, 438], head: 18, feet: [[286, 428], [268, 426]], hands: [{ at: [368, 300], kind: "hold", bend: -1, endAngle: -80 }, { at: [352, 306], kind: "hold", bend: -1, endAngle: -80 }] },
-  stretch: { up: true, raised: true, hip: [200, 368], head: 10, feet: [[246, 436], [196, 434]], hands: [{ at: [168, -24], kind: "open", bend: 1, endAngle: 195 }, { at: [140, -34], kind: "open", bend: 1, endAngle: 200 }] },
-  wave: { up: true, raised: true, hip: [200, 368], head: 0, feet: [[246, 436], [196, 434]], hands: [{ at: [172, -116], kind: "open", bend: 1, endAngle: 172 }, { at: [290, 412], kind: "knuckle", bend: 1 }] },
-  cheer: { up: true, raised: true, hip: [200, 368], head: 6, feet: [[258, 436], [188, 434]], hands: [{ at: [188, -118], kind: "open", bend: 1, endAngle: 168 }, { at: [96, -70], kind: "open", bend: 1, endAngle: 215 }] },
-  sleep: { up: true, hip: [170, 438], head: 16, eyes: "shut", feet: [[286, 428], [268, 426]], hands: [{ at: [320, 392], kind: "hold", bend: -1, endAngle: -40 }, { at: [304, 396], kind: "hold", bend: -1, endAngle: -40 }] },
+  idle: { hip: [160, 380], feet: [[192, 436], [144, 436]], hands: [{ at: [384, 412], kind: "knuckle", bend: 1 }, { at: [388, 412], kind: "knuckle", bend: 1 }] },
+  walk1: { pitch: 2, hip: [160, 378], head: -2, feet: [[214, 436], [124, 436]], hands: [{ at: [356, 412], kind: "knuckle", bend: 1 }, { at: [404, 410], kind: "knuckle", bend: 1 }] },
+  walk2: { pitch: -2, hip: [160, 382], head: 2, feet: [[170, 436], [140, 436]], hands: [{ at: [406, 412], kind: "knuckle", bend: 1 }, { at: [410, 412], kind: "knuckle", bend: 1 }] },
+  type: { up: true, seat: true, legs: true, prop: "keys", hip: [170, 402], head: 10, feet: [[300, 436], [280, 436]], hands: [{ at: [384, 294], kind: "type", bend: -1, endAngle: -86 }, { at: [358, 290], kind: "type", bend: -1, endAngle: -86 }] },
+  read: { up: true, seat: true, legs: true, prop: "book", hip: [170, 402], head: 18, feet: [[300, 436], [280, 436]], hands: [{ at: [368, 264], kind: "hold", bend: -1, endAngle: -80 }, { at: [362, 266], kind: "hold", bend: -1, endAngle: -80 }] },
+  stretch: { up: true, legs: true, raised: true, hip: [200, 332], head: 10, feet: [[248, 436], [196, 436]], hands: [{ at: [168, -60], kind: "open", bend: 1, endAngle: 195 }, { at: [340, -110], kind: "open", bend: -1, endAngle: 155 }] },
+  wave: { up: true, legs: true, raised: true, hip: [200, 332], head: 0, feet: [[248, 436], [196, 436]], hands: [{ at: [172, -152], kind: "open", bend: 1, endAngle: 172 }, { at: [240, 222], kind: "open", bend: -1, endAngle: 0 }] },
+  cheer: { up: true, legs: true, raised: true, hip: [200, 332], head: 6, feet: [[260, 436], [188, 436]], hands: [{ at: [188, -154], kind: "open", bend: 1, endAngle: 168 }, { at: [96, -106], kind: "open", bend: 1, endAngle: 215 }] },
+  sleep: { up: true, stow: true, seat: true, legs: true, hip: [170, 402], head: 16, eyes: "shut", feet: [[300, 436], [280, 436]], hands: [{ at: [300, 352], kind: "knuckle", bend: -1, endAngle: 0 }, { at: [284, 350], kind: "knuckle", bend: -1, endAngle: 0 }] },
 };
 
 /* A whole figure as an SVG, with its own colors. */
-export function svg(name, { size = 192, ink = "#111", paper = "#fff", band = "#C8372D", view = [-20, -110, 520, 580], mirror = false, eyes, extra = "", under = "", pose, back = false, headSvg, hair, coat, torso, armScale, wear } = {}) {
+/* The view a board shows a figure in: room above the raised hand of the
+   tallest pose on the longest-armed ape, and room for the seat and the
+   feet below. svg's own default view is kept as it was for callers that
+   pass none. */
+export const VIEW = [-30, -190, 550, 670];
+
+/* A tight view for a small picture (16 and 32 px), by the pose's family:
+   on all fours, sitting, or standing with a hand raised. */
+export function fit(name) {
+  const p = POSES[name] ?? name;
+  return p.raised ? [60, -175, 360, 640] : p.up ? [10, -60, 500, 520] : [70, 30, 445, 440];
+}
+
+/* flat: the small figure of the detail ladder (art/STANDARD.md, section
+   4), on by default at 32 px and under: the slits between fingers and
+   toes and the seat's seam drop. tiny, on at 20 px and under: the keys
+   of the G and the paper keylines (under 1 px there) drop too, so the
+   silhouette, the face, the G's bar and the bandana carry it. seat:
+   false leaves the seat out. */
+export function svg(name, { size = 192, ink = "#111", paper = "#fff", band = "#C8372D", view = [-20, -110, 520, 580], mirror = false, eyes, extra = "", under = "", pose, back = false, headSvg, hair, coat, torso, armScale, wear, flat = size <= 32, tiny = size <= 20, seat } = {}) {
   const p = { ...(pose || POSES[name]) };
   if (eyes) p.eyes = eyes;
-  const body = figure(p, { back, headSvg, torso, armScale, wear });
+  const body = figure(p, { back, headSvg, torso, armScale, wear, flat, tiny, seat });
   const tf = mirror ? `transform="translate(${view[0] * 2 + view[2]},0) scale(-1,1)"` : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view.join(" ")}" width="${size}" height="${r1((size * view[3]) / view[2])}" style="--ink-c:${ink};--paper-c:${paper};--band-c:${band}${hair ? `;--hair:${hair}` : ""}${coat ? `;--body-c:${coat}` : ""}"><g ${tf}>${under}${body}${extra}</g></svg>`;
 }

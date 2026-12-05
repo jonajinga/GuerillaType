@@ -66,6 +66,9 @@ function glove({ fill, cuff = fill, fingerless = false, mitten = false, clip, ov
     draw: {
       hand(c) {
         const t = tierOf(c), id = `ge${++uid}`;
+        // a held thing draws its own fist in the glove's color: only the
+        // cuff and the glove's own marks remain
+        if (c.gripped) return og(10, R(...CUFF, cuff.b)) + (over ? over(c, t) : "");
         const parts = HAND_PARTS(c.hand);
         // the hand once, in defs; the keyline pass and the fill pass both <use> it
         const cl = clip;

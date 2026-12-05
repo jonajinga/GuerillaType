@@ -5,8 +5,11 @@
    gear-extremities-board.html beside it. */
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { svg } from "./body.mjs";
-import { apeSvg } from "./apes.mjs";
+import { svg as svg0, VIEW, fit } from "./body.mjs";
+import { apeSvg as apeSvg0 } from "./apes.mjs";
+/* every figure in the tall view, so a raised hand clears the card; 32 px and under framed close */
+const svg = (n, o = {}) => svg0(n, { view: (o.size ?? 192) <= 32 ? fit(n) : VIEW, ...o });
+const apeSvg = (k, n, o = {}) => apeSvg0(k, n, { view: VIEW, ...o });
 import { boardCss } from "../quarters/kit.mjs";
 import { GEAR_EXTREMITIES, wearFor, combine } from "./gear-extremities.mjs";
 
@@ -29,7 +32,7 @@ const SIX = ["gala-gloves", "high-tops", "field-watch", "mittens", "flippers", "
 h += `<h2>On the other apes</h2><p style="font:400 14px Inter;color:#4a4842">Orangutan (warm), chimpanzee and mandrill, wave pose.</p>`;
 h += `<div class="g" style="grid-template-columns:repeat(6,minmax(0,1fr))">${SIX.flatMap((it) => [["orangutan", true], ["chimpanzee", false], ["mandrill", false]].map(([k, warm]) => cell(apeSvg(k, "wave", { size: 170, warm, ...THEME.light, wear: wearFor(it, 170) }), it.name, "light", k))).join("")}</div>`;
 const SZ = ["work-gloves", "trainers", "field-watch"].map((id) => GEAR_EXTREMITIES.find((i) => i.id === id));
-h += `<h2>Sizes</h2>` + [["light", "type"], ["dark", "wave"]].map(([m, p]) => `<div style="display:flex;gap:30px;align-items:flex-end;background:${PAGES[m]};border-radius:12px;padding:16px;margin-bottom:10px;color:${m === "dark" ? "#f4f1ea" : "#1d1c1a"}">${SZ.map((it) => [192, 96, 48].map((s) => `<div style="text-align:center">${mode(m, gor(it, p, m, s))}<div style="font:600 11px Inter">${it.name} ${s}</div></div>`).join("")).join("")}</div>`).join("");
+h += `<h2>Sizes</h2><p style="font:400 14px Inter;color:#4a4842">192, 96, 48, 32 and 16 pixels wide; at 32 and 16 the figure is framed close and the gear drops to its flat tier.</p>` + [["light", "type"], ["dark", "wave"]].map(([m, p]) => SZ.map((it) => `<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;justify-items:center;background:${PAGES[m]};border-radius:12px;padding:16px;margin-bottom:10px;color:${m === "dark" ? "#f4f1ea" : "#1d1c1a"}">${[192, 96, 48, 32, 16].map((s) => `<div style="text-align:center">${mode(m, gor(it, p, m, s))}<div style="font:600 11px Inter">${it.name} ${s}</div></div>`).join("")}</div>`).join("")).join("");
 const OUTFIT = combine(GEAR_EXTREMITIES.find((i) => i.id === "gauntlets"), GEAR_EXTREMITIES.find((i) => i.id === "hiking-boots"), GEAR_EXTREMITIES.find((i) => i.id === "keycap-bracelet"));
 h += `<h2>Combined</h2><div class="g">${["idle", "wave", "type"].map((p) => cell(svg(p, { size: 240, ...THEME.light, wear: OUTFIT }), "Gauntlets, hiking boots, keycap bracelet", "light", p)).join("")}</div></body></html>`;
 
