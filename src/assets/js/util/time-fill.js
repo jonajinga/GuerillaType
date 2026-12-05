@@ -15,11 +15,17 @@
      [data-time-scoped]  "This page: ...", data-time-label naming the part
      [data-time-type]    a list row's "about 49 hours to type", with
                          data-time-left for a text in progress
-     [data-time-basis]   a list's "Typing times at 40 wpm." */
+     [data-time-basis]   a list's "Typing times at 40 wpm."
+     [data-time-row]     a row of a time table (the book details): its
+                         data-time-chars and data-time-words, and
+                         data-time-left, fill the [data-time-cell="read"]
+                         and [data-time-cell="type"] cells inside it
+     [data-time-note]    the line under such a table: "Times at your
+                         recent speed, 432.50 cpm." */
 
 import { getActive } from "../profiles.js";
 import { speedUnit, speedText, ruleText } from "./speed-unit.js";
-import { DEFAULT_WPM, timeLine, scopedLine, typeTime } from "./time-text.js";
+import { DEFAULT_WPM, timeLine, scopedLine, typeTime, readCell, typeCell } from "./time-text.js";
 
 /* How many runs the recent speed is taken from, and how few will do. */
 export const RECENT_RUNS = 20;
@@ -88,6 +94,15 @@ export function fillTimes(root, profile) {
   });
   r.querySelectorAll("[data-time-type]").forEach((el) => {
     put(el, typeTime(numAttr(el, "data-time-chars") || 0, s.wpm, numAttr(el, "data-time-left")));
+  });
+  r.querySelectorAll("[data-time-row]").forEach((row) => {
+    const chars = numAttr(row, "data-time-chars") || 0, words = numAttr(row, "data-time-words") || 0;
+    const read = row.querySelector('[data-time-cell="read"]'), type = row.querySelector('[data-time-cell="type"]');
+    if (read) put(read, readCell(words));
+    if (type) put(type, typeCell(chars, s.wpm, numAttr(row, "data-time-left")));
+  });
+  r.querySelectorAll("[data-time-note]").forEach((el) => {
+    put(el, s.own ? `Times at your recent speed, ${s.speed}.` : `Times at ${s.speed}.`);
   });
   r.querySelectorAll("[data-time-basis]").forEach((el) => {
     put(el, `Typing times at ${s.speed}${s.own ? ", your recent speed" : ""}.`);

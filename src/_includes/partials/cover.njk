@@ -28,8 +28,8 @@
 {%- if cv %}
 <figure class="item-cover item-cover--{{ "art" if cv.art else "book" }}">
   {#- A click or Enter opens the picture larger (util/picture-viewer.js,
-      loaded by main.js on the first one), with its credit and license. -#}
-  <button type="button" class="item-cover__open" data-picture data-picture-src="{{ cv.avif }}" data-picture-w="{{ cv.width }}" data-picture-h="{{ cv.height }}" data-picture-alt="{{ cv.alt }}" data-picture-title="{{ cv.picture.title or cv.work }}" data-picture-credit="{{ cv.credit }}" data-picture-license="{{ cv.license }}" data-tip="View larger"><span class="visually-hidden">View larger: </span>
+      loaded by main.js on the first one), with its credit line and, behind an i button, its rights. -#}
+  <button type="button" class="item-cover__open" data-picture data-picture-src="{{ cv.avif }}" data-picture-w="{{ cv.width }}" data-picture-h="{{ cv.height }}" data-picture-alt="{{ cv.alt }}" data-picture-title="{{ cv.picture.title or cv.work }}" data-picture-artist="{{ cv.picture.artist }}" data-picture-year="{{ cv.picture.year }}" data-picture-license="{{ cv.license }}" data-tip="View larger"><span class="visually-hidden">View larger: </span>
   <img src="{{ cv.avif }}" alt="{{ cv.alt }}" width="{{ cv.pageSize[0] }}" height="{{ cv.pageSize[1] }}" loading="lazy" decoding="async" onerror="this.closest('figure').remove()">
   </button>
   <figcaption class="item-cover__credit">{{ cv.picture.artist or "Artist unknown" }}{% if cv.picture.year %}, {{ cv.picture.year }}{% endif %}{% if of %}, {{ of }}{% endif %}</figcaption>

@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 291: Plainer book pages (2026-12-05)
+
+The first of the owner's tidying wave (TODO.md, "plainer pages, crowded text tidied"; accepted December 5, 2026): the book pages and the picture viewer, set out as plainly as the book details dialog was asked to be.
+
+- A book's, story's, speech's or play's source is one line under the details ("Text from the Standard Ebooks edition. Translated by ..."); its rights reason and release date moved into an i box beside it (`partials/book-reader.njk`, an `infoSheet` beside the dialog). The description's credit in the head is a small "Description: Standard Ebooks" beside More.
+- The details are in groups: the head, a thin bar with the share typed and the counts as two figures (chapters and paragraphs for a book, words and parts for a story, speech or play), a Read and Type table for the book, the chapter and the page with "Times at your recent speed, N cpm." under it (in the person's unit, `util/time-fill.js`, `[data-time-row]` and `[data-time-note]`), the popular passages, then the source at the foot.
+- Popular passages show their first eight words whole, never an ellipsis, and "Counted once" or "Counted 14 times"; the note on how they are counted is in the section's i box. (The service counts highlights and typed ends together, so the rows say "Counted", not "Typed" or "Highlighted".)
+- The picture viewer shows one line, the work in italics, the artist and the year, with an i button for the rights. `scripts/lib/cover-rights.mjs` writes those words; `scripts/fetch-covers.mjs` and every `license` in `scripts/lib/covers.json` now use them, with no mention of a repository's files. `THIRD-PARTY-NOTICES.md` is written again from the record. Two artists the colophon parser had misread were set right (Thomas Lawrence; Giovanni Bellini and Titian).
+- Gates changed with the sentences they pinned: `author-notes`, `book-page` (new section G), `library-extras`, `popular-passages`, `covers`.
+
 ## Release 277: A name for every page (2026-12-05)
 
 The owner approved on December 3, 2026 new titles and descriptions for every page, as search results, the tab and link previews show them. Before, over 1,300 titles ran past 60 characters, 673 descriptions past 155, seven pairs of pages shared a title, and poems and parables showed a passage cut off with an ellipsis.
