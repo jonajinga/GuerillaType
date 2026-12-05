@@ -210,11 +210,13 @@ if (B) {
       await p.waitForTimeout(400);
       const st = await p.evaluate(() => {
         const rows = [...document.querySelectorAll("#corpus-list .lib-item")];
-        const r = rows[0];
-        return { rows: rows.length, ids: rows.map((x) => x.dataset.id), href: r.querySelector(".lib-item__title").getAttribute("href"), text: r.querySelector(".lib-item__title").textContent.trim(), line: r.querySelector(".lib-item__line").textContent.replace(/\s+/g, " ").trim(), read: rows.filter((x) => x.querySelector(".lib-item__type")).length, filters: [...document.querySelectorAll("[data-lc] [data-lc-filter], [data-lc] .lc-filter__label, [data-lc] label")].map((n) => n.textContent.trim()).join(" | "), h1: document.querySelector("h1").textContent.trim(), clipped: [...document.querySelectorAll("#corpus-list .lib-item__title, #corpus-list .lib-item__line")].filter((n) => n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).textOverflow === "ellipsis").length };
+        /* The list shows its first 200 and keeps the rest hidden (Show more), so a row's place in the page is read from the ones shown. */
+        const shown = rows.filter((x) => !x.hidden);
+        const r = shown[0];
+        return { rows: rows.length, ids: shown.map((x) => x.dataset.id), href: r.querySelector(".lib-item__title").getAttribute("href"), text: r.querySelector(".lib-item__title").textContent.trim(), line: r.querySelector(".lib-item__line").textContent.replace(/\s+/g, " ").trim(), read: rows.filter((x) => x.querySelector(".lib-item__type")).length, filters: [...document.querySelectorAll("[data-lc] [data-lc-filter], [data-lc] .lc-filter__label, [data-lc] label")].map((n) => n.textContent.trim()).join(" | "), h1: document.querySelector("h1").textContent.trim(), clipped: [...document.querySelectorAll("#corpus-list .lib-item__title, #corpus-list .lib-item__line")].filter((n) => n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).textOverflow === "ellipsis").length };
       });
       const first = D.items[0];
-      chk(st.rows === D.items.length && st.ids.join() === D.meta.ids.join() && st.href === `/practice/?mode=${kind}&pz=${first.id}&from=${kind}` && st.text === first.title && st.read === 0, `${url} ${vp.width}: every one of the ${one} is a row in order, each typing that one`, JSON.stringify({ rows: st.rows, href: st.href, text: st.text }));
+      chk(st.rows === D.items.length && st.ids.join() === D.meta.ids.slice(0, st.ids.length).join() && st.ids.length === Math.min(200, D.items.length) && st.href === `/practice/?mode=${kind}&pz=${first.id}&from=${kind}` && st.text === first.title && st.read === 0, `${url} ${vp.width}: every one of the ${one} is a row in order, each typing that one`, JSON.stringify({ rows: st.rows, href: st.href, text: st.text }));
       chk(st.line.startsWith(kind === "myth" ? first.traditionName || M.meta.traditions.find((t) => t.id === first.tradition).name : first.dateText) && st.line.includes("·"), `${url} ${vp.width}: a row's line is its ${kind === "myth" ? "tradition" : "date"} and its typing time`, st.line);
       chk(st.clipped === 0, `${url} ${vp.width}: no title or line is cut off`);
       const o = await overflow(p);
