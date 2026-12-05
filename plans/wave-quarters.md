@@ -187,6 +187,64 @@ The free plan allows 100,000 requests a day, 10 ms of CPU a request, and in D1 5
 - **Partner keyboards** are one small table, read through one route that is cached at the edge for an hour.
 - The service's daily count (the one planned for live races) covers these routes too, and a visit that would pass the day's limit shows the snapshot without the guestbook, with a plain line saying why.
 
+## Room data
+
+Where every part of the quarters is kept, with accounts off and on, how two devices agree, and what a visitor is sent. Written December 5, 2026, from a survey of today's code (engine/quarters.js, engine/depot.js, the sync merge, quarters-public.js and the account service). The rule throughout: **keep what a person chose; work out everything else from their practice.** A pet's tricks, the garden's growth, the chalked best and the day's surprise are never stored, so they can never be lost, faked or fall out of step.
+
+### What is kept today
+
+- **Accounts off:** one browser, in `tt:profiles` in local storage. Owned steps, kinds, styles and things are keys in `depot.bought` (`q:...`); the room is `preferences.quarters`: the kind, a style for each step, `places` (each place's thing) and `art` (up to 50 pieces).
+- **Accounts on:** the same profile, kept as a gzipped copy for each device in the account service's storage, never read by the server, and merged in the browser: owned things as a union, and `quarters` part by part, the newer change winning (`DEEP_PREFERENCES`).
+- **The public room:** `quartersPart` sends the step, kind, style, places, the start date and today; the service checks every id (`cleanQuarters`) and keeps the page's summary under 16 KB.
+
+### What the wave adds
+
+All in `preferences.quarters`, with a version number (`v: 2`) so an old page can tell a new layout from an old one:
+
+| Part | Kept as | Why it is kept |
+|---|---|---|
+| `rooms` | for each room the person has (main, bunk, study, workshop, hall, deck, cellar), a list of placed things: `[thing, x, y, turn, surface]`, x and y in eighths of a square, turn 0 to 3, surface floor, a wall by side, or ceiling | the person placed them |
+| `yard` | the same list on the yard's grid | the same |
+| `outside` | wall and roof finish, trim and door colors, porch lights on or off | chosen |
+| `on` | the things that are switched on, by thing id | chosen (answer 16) |
+| `pets` | for each owned pet: its name (an id from the site's list), its coat, and the day its bowls were last filled | chosen, and the one act of care |
+| `garden` | the day it was last watered | the one act of care |
+| `life` | Life of its own on or off | a setting (answer 26) |
+| `seen` | the surprises already opened, by date, kept for 14 days | so a letter is not opened twice |
+
+The avatar's coat (answer 25) is kept with the picture's settings, not here, because the picture shows it on every page.
+
+**Never stored, worked out each time:** a pet's tricks (from practice milestones), how content it is (from the bowls' day; never below content, answer 27), the garden's growth (from minutes practiced) and its rest (from days away), the chalked best (from personal bests), the day's surprise (from the date and the profile, the same on every device), and the lights' glow (from the time of day and `on`).
+
+**One of each.** As today, a person owns a thing once and places it once; a pair (two deck chairs) is one thing. So a thing's id is its place's key, and the layout cannot hold a thing twice.
+
+**Limits.** At most 120 things in all rooms and the yard together (WQ11), 60 in one room. Seven full rooms come to about 4 KB before compression.
+
+### Two devices
+
+Each part of `quarters` already merges by its own time. The wave keeps times by room (`quarters.rooms.study`), not for the whole layout, so arranging the study on a phone and the yard on a computer both survive. If two devices move one thing into two different rooms, the newer move wins and the thing is taken out of the other room when the profile loads. A thing sold or traded away leaves the layout quietly on the next load; Your cache no longer lists it, and nothing else changes.
+
+### From today's places
+
+On the first load after WQ10, each thing in `places` is put in the main room at that place's starting spot (the suggestions of answer 6), and `places` is kept, read only, until WQ11 ships, so a page still open on the old view draws the same room. The step-up is in the browser, needs no server change, and runs once; a gate loads every saved shape of `places` the site has ever written and checks the result.
+
+### What a visitor is sent
+
+The public snapshot grows to: the step, kind and style; each room's layout and the yard's (rooms limited to those the step has); the outside's finishes; `on`; each pet's id, name, coat and the room it rests in; the avatar's coat; the start date and today. It stays under the 16 KB cap with room to spare (about 6 KB at the 120-thing limit). The service checks each id against the catalog, each position against the room's size, each turn and surface, and drops anything it cannot place.
+
+It never carries `seen`, the bowls' or the garden's days, or Life of its own. The chalked best shows to a visitor only when the person's public page already shows their bests; otherwise the board is blank.
+
+### Visits, knocks and stickers (WQ27)
+
+- **The guestbook:** a new table (room owner, visitor, sticker, day), one sticker a visitor a day, the last 50 kept a room.
+- **The knock:** a new table (room owner, visitor, day), unique on all three, so a visitor knocks once a day; the service counts the owner's knocks for the day and stops at the limit, 20, which is one setting in the service the owner can change without a release (answer 30). Each knock is a notice in the Inbox, of a new kind with its own column in `inbox_prefs` (`knocks`, on from the start), and follows the push rules every notice does.
+- **Turned off:** Let people visit my quarters off means no snapshot is served and no knock or sticker is taken; blocks are respected both ways.
+- Both tables are additive; neither stores anything about a visitor beyond their account id and the day, and the privacy page says so.
+
+### Gates for the data
+
+`quarters` (the layout's shape, limits, one of each, the step-up from `places`), `sync-merge` (two devices arranging two rooms; one thing moved to two rooms; a thing sold away), `public-profile` (on: the snapshot's size and checks, the blank board), `inbox` and Worker tests (the knock's limits and its switch), and `public-clean`.
+
 ## Accessibility
 
 Every release meets plans/accessibility.md: WCAG 2.2 AA, usable with any one input, nothing by color alone, and reduced motion respected.
