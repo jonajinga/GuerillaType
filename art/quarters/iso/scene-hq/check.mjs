@@ -992,6 +992,107 @@ const yardWalks = [];
   ok(`the deck and the cellar: ${notes.join("; ")}`, !bad.length && !dn.length, [...bad.slice(0, 4), ...dn].join(" || "));
 }
 
+/* 14. seeing through what stands in front: at every walk sample the other checks step through (house in four views, the yard, the cellar) and at every seat and use spot,
+   each thing drawn after a figure whose box covers more than a quarter of the figure's box carries the class see; nothing drawn before a figure fades for it, nothing
+   fades that does not overlap, and with no figure on show nothing is faded. The boxes here are worked out apart from the page: the figure's drawn box is its own bounding
+   rectangle on the screen, a thing's boxes are the eight corners of each world box projected and carried to the screen by the svg's matrix. */
+{
+  const bad = [], notes = [];
+  const sp = await browser.newPage({ viewport: { width: 1280, height: 1500 } }); const serr = []; sp.on("console", (m) => { if (m.type() === "error") serr.push(m.text()); }); sp.on("pageerror", (e) => serr.push("page error: " + e.message));
+  await sp.goto("file://" + path.join(here, "scene-hq.html"));
+  await sp.waitForFunction(() => window.HQ && window.HQ.ready, null, { timeout: 30000 });
+  await sp.evaluate(() => { HQ.st.reduce = true; HQ.st.life = false; });
+  const SEE = () => {
+    const out = { fails: [], must: 0, faded: 0, samples: 0 };
+    window.__see = () => {
+      HQ.see.run(); out.samples++;
+      const sc = HQ.st.outside ? "out" : HQ.st.cel ? "cel" : "in", host = document.querySelector(sc === "out" ? "#yard" : "#house"), things = host.querySelector(".l-things"), kids = [...things.children], m = host.getScreenCTM();
+      const ids = { g: ["mGor", "yGor", "cGor"], d: ["mDog", "yDog", "cDog"] }, k = { in: 0, out: 1, cel: 2 }[sc], sprites = new Set([...ids.g, ...ids.d]);
+      const proj = (b) => { const xs = [], ys = []; for (const X of [b[0], b[3]]) for (const Y of [b[1], b[4]]) for (const Z of [b[2], b[5]]) { const q = HQ.PJ(X, Y, Z, sc), pt = host.createSVGPoint(); pt.x = q[0]; pt.y = q[1]; const t = pt.matrixTransform(m); xs.push(t.x); ys.push(t.y); } return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+      const chars = [];
+      for (const w of ["g", "d"]) { if (HQ.A[w].sc !== sc) continue; const e = host.querySelector("#" + ids[w][k]); if (!e || e.style.display === "none") continue; const r = e.querySelector(".mir").getBoundingClientRect(); if (r.width * r.height > 0) chars.push({ w, e, at: kids.indexOf(e), r, area: r.width * r.height }); }
+      const cover = (g, c) => { let best = 0; for (const t of g.getAttribute("data-bb").split(";")) { const p = proj(t.trim().split(" ").map(Number)), ox = Math.min(p[2], c.r.right) - Math.max(p[0], c.r.left), oy = Math.min(p[3], c.r.bottom) - Math.max(p[1], c.r.top); if (ox > 0 && oy > 0) best = Math.max(best, (ox * oy) / c.area); } return best; };
+      const seen = kids.filter((g) => g.classList.contains("see"));
+      for (const g of seen) { out.faded++; if (sprites.has(g.id)) { out.fails.push(`a figure itself fades (${g.id})`); continue; } if (!chars.some((c) => kids.indexOf(g) > c.at && g.hasAttribute("data-bb") && cover(g, c) >= HQ.see.min * 0.5)) out.fails.push(`${g.dataset.id || g.getAttribute("data-bb")} fades with no figure behind it to show (${HQ.A.g.x.toFixed(2)},${HQ.A.g.y.toFixed(2)}, dog ${HQ.A.d.x.toFixed(2)},${HQ.A.d.y.toFixed(2)})`); }
+      for (const c of chars) for (let i = c.at + 1; i < kids.length; i++) { const g = kids[i]; if (!g.hasAttribute("data-bb") || sprites.has(g.id) || g.style.display === "none") continue; const f = cover(g, c); if (f > 0.25) { out.must++; if (!g.classList.contains("see")) out.fails.push(`${g.dataset.id || g.getAttribute("data-bb").slice(0, 40)} covers ${(f * 100).toFixed(0)} percent of the ${c.w === "g" ? "gorilla" : "dog"} and does not fade (${HQ.A[c.w].x.toFixed(2)},${HQ.A[c.w].y.toFixed(2)})`); } }
+      return out.fails.length;
+    };
+    window.__seeOut = out;
+  };
+  await sp.evaluate(SEE);
+  const take = async (label) => { const r = await sp.evaluate(() => { const o = window.__seeOut, f = o.fails.splice(0); return { f: [...new Set(f)].slice(0, 6), must: o.must, faded: o.faded, n: o.samples }; }); for (const f of r.f) bad.push(`${label}: ${f}`); return r; };
+  const tot = { n: 0, must: 0, faded: 0 }; const add = (r) => { tot.n = r.n; tot.must = r.must; tot.faded = r.faded; };
+
+  // 14a. the house: every walk sample (every 25th) of both walkers in four views, and a seat or use at every spot
+  for (const v of VIEWS) {
+    await sp.evaluate(async (v) => { await HQ.goInside(); HQ.setView(v); }, v);
+    for (const who of ["g", "d"]) {
+      const pts = []; for (const w of walksData[v]) if (w.who === who && w.kind !== "switch back") for (let i = 0; i < w.pts.length; i += 25) pts.push([+w.pts[i][0].toFixed(3), +w.pts[i][1].toFixed(3)]);
+      await sp.evaluate(({ who, pts }) => { HQ.st.gz = 0; HQ.st.gafter = null; HQ.st.dogZ = 0; HQ.st.dogAfter = null; HQ.st.state = "walk"; for (const [x, y] of pts) { if (who === "g") HQ.putGor(x, y); else HQ.putDog(x, y); window.__see(); } }, { who, pts });
+      add(await take(`view ${v} ${who} walks`));
+    }
+    await sp.evaluate(async () => { for (const t of Object.keys(HQ.plan().tasks)) { if (t === "cellar" || t === "chalk") continue; await HQ.goTo(t); window.__see(); } for (const id of Object.keys(HQ.CFG.useMap)) { if (HQ.CFG.useMap[id].place === "cel") continue; await HQ.useThing(id); window.__see(); } });
+    add(await take(`view ${v} seats and uses`));
+  }
+  notes.push(`house ${tot.n} samples`);
+  // 14b. the yard
+  await sp.evaluate(async () => { await HQ.goOutside(); });
+  for (const who of ["g", "d"]) {
+    const pts = []; for (const w of yardWalks) if (w.who === who && yardWalks.indexOf(w) % 3 === 0) for (let i = 0; i < w.pts.length; i += 2) pts.push(w.pts[i]);
+    await sp.evaluate(({ who, pts }) => { HQ.st.gz = 0; HQ.st.gafter = null; HQ.st.dogZ = 0; HQ.st.dogAfter = null; for (const [x, y] of pts) { if (who === "g") HQ.putGor(x, y); else HQ.putDog(x, y); window.__see(); } }, { who, pts });
+  }
+  await sp.evaluate(async () => { for (const id of Object.keys(HQ.CFG.yardUseMap)) { await HQ.useThing(id); window.__see(); } });
+  add(await take("yard")); notes.push(`yard to ${tot.n}`);
+  // 14c. the cellar, in four views: down the stair and across the floor to the keg, the jar, the lantern and the dog's place
+  for (const v of VIEWS) {
+    await sp.evaluate(async (v) => { await HQ.goInside(); HQ.setView(v); await HQ.goTo("cellar"); }, v);
+    await sp.evaluate(async () => {
+      const R = HQ.routerFor("cel"), cp = HQ.cplan(), foot = [HQ.CFG.cellar.top[0], HQ.CFG.cellar.stair.bot + 0.1], top = HQ.CFG.cellar.top;
+      const spots = [cp.tasks.cellar.spot, cp.jar.spot, cp.sw.cellar.spot, cp.tasks.cellar.dog, top];
+      HQ.st.gz = 0; HQ.st.gafter = null; HQ.st.dogZ = 0; HQ.st.dogAfter = null;
+      for (const [who, r] of [["g", HQ.CFG.body.gorilla], ["d", HQ.CFG.body.dog]]) for (const to of spots) { const way = R.route(foot, to, r); if (!way) continue; let at = foot; for (const q of [foot, ...way]) { const n = Math.max(1, Math.ceil(Math.hypot(q[0] - at[0], q[1] - at[1]) / 0.1)); for (let i = 1; i <= n; i++) { const x = at[0] + ((q[0] - at[0]) * i) / n, y = at[1] + ((q[1] - at[1]) * i) / n; if (who === "g") HQ.putGor(x, y); else HQ.putDog(x, y); window.__see(); } at = q; } }
+      for (const t of ["cellar"]) { await HQ.goTo(t); window.__see(); }
+      await HQ.takeJar(); window.__see(); await HQ.useThing("keg"); window.__see();
+    });
+    add(await take(`cellar view ${v}`));
+  }
+  notes.push(`cellar to ${tot.n}`);
+  // 14d. nothing is faded when no figure is on show (the figures are outside, the house is drawn), and a figure that moves clear of a faded thing frees it
+  {
+    const r = await sp.evaluate(async () => {
+      const out = []; await HQ.goInside(); HQ.setView(3); await HQ.goTo("deckB"); window.__see(); const n0 = document.querySelectorAll("#house .see").length;
+      if (!n0) out.push("the deck chair seat faded nothing in view 3");
+      await HQ.goTo("main"); window.__see(); const here = [...document.querySelectorAll("#house .see")].filter((g) => g.dataset.room === "deck").length;
+      // the figures go outside while the house stays drawn: nothing in it may stay faded
+      HQ.A.g.sc = "out"; HQ.A.d.sc = "out"; HQ.see.run(); const n1 = document.querySelectorAll("#house .see").length; if (n1) out.push(`${n1} things stay faded with no figure in the house`);
+      HQ.A.g.sc = "in"; HQ.A.d.sc = "in"; HQ.putGor(...HQ.plan().tasks.main.spot); HQ.putDog(...HQ.plan().tasks.main.dog); return { out, n0, here };
+    });
+    for (const f of r.out) bad.push("no figure near: " + f);
+    notes.push(`deck chair view 3 fades ${r.n0}, clear after the walk to the main room`);
+  }
+  // 14e. the speed: 200 ms, at once with reduced motion; one pass a frame while a figure moves, none when nothing moves
+  {
+    const r = await sp.evaluate(async () => {
+      const out = []; await HQ.goInside(); HQ.setView(3); await HQ.goTo("deckB"); HQ.see.run();
+      const g = document.querySelector("#house .see"); if (!g) { return ["nothing faded to time"]; }
+      const kid = g.firstElementChild, tr = (e) => [...new Set(getComputedStyle(e).transitionDuration.split(", "))].join(), op = (e) => getComputedStyle(e).opacity;
+      HQ.st.reduce = true; HQ.putGor(HQ.A.g.x, HQ.A.g.y); HQ.see.run(); if (tr(kid) !== "0s") out.push("reduced motion keeps a transition of " + tr(kid));
+      // motion on: walk the figure clear (the class goes, the fade is 200 ms), then back
+      HQ.st.reduce = false; HQ.see.run(); const ch = [...document.querySelectorAll("#house .see")]; HQ.putGor(1, 1); await new Promise((r2) => requestAnimationFrame(r2)); await new Promise((r2) => requestAnimationFrame(r2));
+      const freed = ch.filter((q) => !q.classList.contains("see")).length; if (!freed) out.push("walking clear freed nothing");
+      const q = ch.find((c) => !c.classList.contains("see")); if (q) { const kid2 = q.firstElementChild; if (tr(kid2) !== "0.2s") out.push("the fade lasts " + tr(kid2) + ", not 0.2s"); }
+      HQ.st.reduce = true; await HQ.goTo("deckB"); HQ.see.run(); await new Promise((r2) => setTimeout(r2, 1200));
+      const a = HQ.see.runs(); for (let i = 0; i < 5; i++) await new Promise((r2) => requestAnimationFrame(r2)); if (HQ.see.runs() !== a) out.push("a pass ran while nothing moved");
+      const b0 = HQ.see.runs(); for (let i = 0; i < 20; i++) HQ.putGor(HQ.A.g.x + i * 0.001, HQ.A.g.y); await new Promise((r2) => requestAnimationFrame(r2)); await new Promise((r2) => requestAnimationFrame(r2)); const d = HQ.see.runs() - b0; if (d < 1 || d > 1) out.push(`twenty moves in a frame ran ${d} passes`);
+      return out;
+    });
+    for (const f of r) bad.push("speed: " + f);
+    notes.push("200 ms (0 with reduced motion), one pass a frame, none at rest");
+  }
+  const sn = serr.slice(0, 3); await sp.close();
+  ok(`seeing through: ${notes.join("; ")}; ${tot.must} must-fade tests, ${tot.n} samples in the last pass`, !bad.length && !sn.length, [...bad.slice(0, 6), ...sn].join(" || "));
+}
+
 ok("no console errors", !errors.length, errors.slice(0, 3).join("; "));
 await browser.close();
 process.exit(results.every(Boolean) ? 0 : 1);

@@ -72,7 +72,7 @@
   const setPose = (w, name) => {
     if (w === "d" && st.carry && CARRY[name]) name = CARRY[name];
     const a = A[w]; if (a.pose !== name) ev("pose", { w, name }); a.set$(name); const e = elOf(w), m = e && $(".mir", e);
-    if (m && m._pose !== name) { m._pose = name; m.innerHTML = `<g class="lw">${a.dict()[name] || st.custom[name] || ""}</g>`; fitLie(w, m); }
+    if (m && m._pose !== name) { m._pose = name; m._bb = null; m.innerHTML = `<g class="lw">${a.dict()[name] || st.custom[name] || ""}</g>`; fitLie(w, m); seeSoon(); }
   };
   const setP = (name) => setPose("g", name), setD = (name) => setPose("d", name);
   /* the lying gorilla on the bed: the pose is drawn level; shear it along the bed's long side and scale it to the mattress */
@@ -122,11 +122,47 @@
     let d = (Math.atan2(r[1], r[0]) - Math.atan2(f[1], f[0])) * 57.2958; while (d > 90) d -= 180; while (d < -90) d += 180;
     return Math.max(-24, Math.min(24, d * 0.55));
   }
+  /* ---- seeing through what stands in front: a thing drawn after a figure (so in front of it) whose drawn box covers SEE_MIN of the figure's box fades
+     (the class see, opacity .3, 200 ms; at once with reduced motion). Only the things after the figure in its scene's list are tested, each by the
+     screen boxes of its pieces (cached for the view), at most once a frame, and only when a figure has moved or changed pose. ---- */
+  const SEE_MIN = 0.1;
+  let seeQ = false, seeSet = new Set(), seeRuns = 0;
+  const seeSoon = () => { if (!seeQ) { seeQ = true; requestAnimationFrame(seeRun); } };
+  const sRects = (g) => {
+    const k = VW() + "|" + scn(); if (g._sr && g._sr.k === k) return g._sr;
+    const s = SC(), r = piecesOf(g).map((p) => { const q = rbb(p), a = sx(q), b = sy(q); return [a[0] * s, b[0] * s, a[1] * s, b[1] * s]; });
+    return (g._sr = { k, r, u: [Math.min(...r.map((q) => q[0])), Math.min(...r.map((q) => q[1])), Math.max(...r.map((q) => q[2])), Math.max(...r.map((q) => q[3]))] });
+  };
+  /* the figure's drawn box on the screen: its pose's own bounds (measured once for each pose) moved to where it stands */
+  function figBox(w, e) {
+    const m = $(".mir", e); if (!m) return null;
+    if (!m._bb) { try { const b = m.getBBox(); m._bb = b.width ? [b.x, b.y, b.x + b.width, b.y + b.height] : null; } catch (er) { m._bb = null; } }
+    const b = m._bb, at = e._at; if (!b || !at) return null;
+    const x0 = A[w].mir ? -b[2] : b[0], x1 = A[w].mir ? -b[0] : b[2], k = at[2], c = Math.cos((at[3] * Math.PI) / 180), s = Math.sin((at[3] * Math.PI) / 180);
+    const xs = [], ys = []; for (const [px, py] of [[x0, b[1]], [x1, b[1]], [x0, b[3]], [x1, b[3]]]) { xs.push(at[0] + (px * c - py * s) * k); ys.push(at[1] + (px * s + py * c) * k); }
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  }
+  function seeRun() {
+    seeQ = false; seeRuns++; const want = new Set(), things = thingsOf(), mine = new Set(["g", "d"].flatMap((w) => A[w].ids));
+    for (const w of ["g", "d"]) {
+      const a = A[w], e = a.sc === scn() ? elOf(w) : null; if (!e || e.style.display === "none") continue;
+      const b = figBox(w, e); if (!b) continue; const area = (b[2] - b[0]) * (b[3] - b[1]); if (area <= 0) continue;
+      for (let g = e.nextElementSibling; g; g = g.nextElementSibling) {
+        if (!g.hasAttribute("data-bb") || mine.has(g.id) || g.style.display === "none" || want.has(g)) continue;
+        const sr = sRects(g), u = sr.u; if (u[0] >= b[2] || u[2] <= b[0] || u[1] >= b[3] || u[3] <= b[1]) continue;
+        for (const q of sr.r) { const ox = Math.min(q[2], b[2]) - Math.max(q[0], b[0]), oy = Math.min(q[3], b[3]) - Math.max(q[1], b[1]); if (ox > 0 && oy > 0 && ox * oy >= SEE_MIN * area) { want.add(g); break; } }
+      }
+    }
+    for (const g of seeSet) if (!want.has(g)) { g.classList.remove("see"); }
+    for (const g of want) if (!seeSet.has(g)) { g.classList.add("sg", "see"); g.style.setProperty("--seeT", st.reduce ? "0s" : ""); }
+    for (const g of seeSet) if (!want.has(g)) g.style.setProperty("--seeT", st.reduce ? "0s" : "");
+    seeSet = new Set([...want].filter((g) => g.isConnected));
+  }
   /* draw a figure where its record says, if its scene is the one on show */
   function render(w) {
     const a = A[w]; if (a.sc !== scn()) return; const e = elOf(w); if (!e) return;
     const G = ground(a.sc, a.x, a.y), z = a.z + G.b, top = a.sc === "cel" ? Math.min(z + a.h, CFG.cellar.beamZ) : z + a.h; e._pb = null; e.style.display = ""; e.setAttribute("data-bb", [a.x - a.rs, a.y - a.rs, z + FOOT, a.x + a.rs, a.y + a.rs, top].map(fmt).join(" "));
-    const [X, Y] = PJ(a.x, a.y, G.s), sl = a.sc === "out" ? 0 : slope(a.sc, a.x, a.y); e.setAttribute("transform", `translate(${X.toFixed(1)} ${Y.toFixed(1)})${sl ? ` rotate(${sl.toFixed(1)})` : ""}`); $(".mir", e).setAttribute("transform", a.mir ? "scale(-1 1)" : "");
+    const [X, Y] = PJ(a.x, a.y, G.s), sl = a.sc === "out" ? 0 : slope(a.sc, a.x, a.y); e.setAttribute("transform", `translate(${X.toFixed(1)} ${Y.toFixed(1)})${sl ? ` rotate(${sl.toFixed(1)})` : ""}`); e._at = [X, Y, a.sc === "out" ? OS / S : 1, sl]; seeSoon(); $(".mir", e).setAttribute("transform", a.mir ? "scale(-1 1)" : "");
     sortSprite(e, a.x, a.y, a.rs, top, z + FOOT, a.after);
     if (w === "g" && st.outside) yardCam("follow");
   }
@@ -739,7 +775,7 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") $$("[data-menu]").forEach((o) => { const m = $("#" + o.dataset.menu + "Menu"); if (!m.hidden) { m.hidden = true; o.setAttribute("aria-expanded", "false"); o.focus(); } }); });
 
   /* start: the gorilla at the desk, the dog in its bed, the day */
-  window.HQ = { st, A, EV, goTo, goDown, goUp, setCel, ground, slope, takeJar, scopeLook, cplan, setCam, camVb, yardCam, yardTarget, putDog, putGor, doTask, press, setView, setTime, setOutside, router: getRouter, routerFor, plan, pj, PJ, unPJ, doors: CFG.doors, room: (id) => CFG.rooms[id], useThing, moveDo, trick, throwBall, petDog, callDog, sendBed, fillBowls, birdVisit, photo, goOutside, goInside, walkAnywhere, lifeAct, ballAt, setD, waterGarden, flagToggle, porchToggle, say, MOVES, YP, CFG, nearUse, arrowStep, reachable, chalk };
+  window.HQ = { see: { run: seeRun, runs: () => seeRuns, min: SEE_MIN }, st, A, EV, goTo, goDown, goUp, setCel, ground, slope, takeJar, scopeLook, cplan, setCam, camVb, yardCam, yardTarget, putDog, putGor, doTask, press, setView, setTime, setOutside, router: getRouter, routerFor, plan, pj, PJ, unPJ, doors: CFG.doors, room: (id) => CFG.rooms[id], useThing, moveDo, trick, throwBall, petDog, callDog, sendBed, fillBowls, birdVisit, photo, goOutside, goInside, walkAnywhere, lifeAct, ballAt, setD, waterGarden, flagToggle, porchToggle, say, MOVES, YP, CFG, nearUse, arrowStep, reachable, chalk };
   { const t0 = plan().tasks.main; st.dog = t0.dog.slice(); st.dogZ = t0.dogZ; st.dogAfter = "dogbed"; st.dogMir = true; }
   st.on = new Set(CFG.on.day); setView(0); window.HQ.ready = true; window.HQ.readyAt = performance.now();
   st.idleSince = performance.now();

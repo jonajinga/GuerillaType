@@ -295,3 +295,22 @@ Walks in the cellar are tight beside the keg and the lantern post (the closest p
 - A painter's-order helper that reports cycles for a set of boxes (we wrote the check by hand in `check.mjs` 13c and in the debugging).
 - A `glazedDoor` variant of `doorLeaf` with an option for the number of panes.
 - A kit way to ask "what is the height of the ground here" for a scene with steps (`ground(sc, x, y)` is the page's own).
+
+## Added December 5, 2026 (fourth pass): see through what stands in front of a figure
+
+The owner's decision: whatever is drawn in front of the gorilla or the dog and covers part of it fades to 30 percent so the figure reads
+through it (the hall corner over the deck chair, the lantern post in the cellar, an inner wall, a tree).
+- **How** (`live.js`, `seeRun`): after a figure moves or changes pose, one pass a frame (`requestAnimationFrame`, none when nothing
+  moves) takes the figure's drawn box (its pose's `getBBox`, measured once per pose, moved to where it stands and leaned on a stair) and
+  walks the groups after the figure in its scene's `.l-things` (those are the ones in front). A group whose piece boxes (`data-bb`,
+  projected and cached for the view) cover 10 percent of the figure's box takes the class `see`; one that no longer does loses it. Floors,
+  rugs, standing walls and everything before the figure are never tested. Nothing is added to the drawing: no elements, no rebuild.
+- **Look** (`STATE_CSS` in `paint-hq.mjs`): the children of a faded group go to opacity .3, and the group's dark outline path keeps a
+  thin line at .45, so a wall still reads as a wall. 200 ms; 0 with Reduce motion or the system setting.
+- **Check** (`check.mjs` 14): at every walk sample (every 25th, four views, both walkers), seat and use spot in the house, the yard walks,
+  and the cellar's stair and floor, each thing after a figure whose box (worked out apart from the page, from the eight corners of each
+  world box) covers more than 25 percent of the figure's box must carry `see`; nothing before a figure and nothing that does not overlap
+  may; with the figures away nothing is faded; the speed, the 200 ms and reduced motion, one pass a frame.
+- **Elements:** unchanged (house 1,593, 1,528, 1,507, 1,558; cellar 443, 453, 400, 407; live house worst 1,588, yard 1,482).
+- **Weak:** the yard's house is one drawing, so it fades whole when the gorilla stands behind it; a wall run that is one group fades as
+  a run; a chair the figure sits in fades too when it is drawn in front (the figure then seems to float in a ghost of its seat).

@@ -22,6 +22,10 @@ export const STATE_CSS = [
   `.sx.t-day .pool{opacity:.3}.sx.t-dusk .pool{opacity:.75}.sx.t-day .glow-top{opacity:.2}.sx.t-dusk .glow-top{opacity:.6}`,
   `.sx .glow-top{mix-blend-mode:screen}`,
   STATE_RIM,
+  /* a thing in front of a figure fades so the figure reads through it (live.js, seeRun) */
+  `.sx .sg>*{transition:opacity var(--seeT,.2s),fill-opacity var(--seeT,.2s),stroke-opacity var(--seeT,.2s)}.sx .see>*{opacity:.3}`,
+  `.sx .see>path[fill="var(--vb-line)"]{opacity:1;fill-opacity:0;stroke-opacity:.45;stroke-width:1.6px}`,
+  `@media (prefers-reduced-motion:reduce){.sx .sg{--seeT:0s}}`,
   /* lamplight on the walls and rim at dusk and night belongs to the lit room only */
 ].join("");
 /* the focus option: a room that is not in focus is much dimmer and drawn at low detail: walls and the outlines of things
