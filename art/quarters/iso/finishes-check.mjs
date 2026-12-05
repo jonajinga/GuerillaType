@@ -19,14 +19,14 @@ for (const id of ids) for (const view of [0, 1, 2, 3]) {
   const d = fr.defs();
   look(`${id} view ${view} defs`, d);
   }
-// what a room carries: the drawing of each finish under 2 KB (the patterns on each plane are ~250 bytes), the Bungalow within 440 elements
-// (400 until the kit grounded every thing: each casts two shadows and each standing wall has an occlusion band, about 35 more)
+// what a room carries: the drawing of each finish under 2 KB (the patterns on each plane are ~250 bytes), the Bungalow within 460 elements
+// (400 until the kit grounded every thing, about 35 more for the shadows and occlusion bands, and ringed every thing for its outline, a group each)
 for (const id of ids) { const c = finisher({ pre: "t" }).content(id); if (c.length >= 2048) fails.push(`${id}: drawing ${c.length} bytes (limit 2048)`); }
 for (const [w, f] of [["wall-whitewash", "floor-planks"], ["wall-bamboo", "floor-reed"], ["wall-palms", "floor-tile"], ["wall-maps", "floor-check"], ["wall-ticking", "floor-flag"], ["wall-camo", "floor-herring"], ["wall-planks", "floor-planks"], ["wall-stone", "floor-flag"]]) for (const view of [0, 1, 2, 3]) {
   const name = `bungalow ${w} ${f} view ${view}`, r = drawFinished("bungalow", { view, wall: w, floor: f });
   look(name, r.svg);
   for (const pat of r.defs.match(/<pattern[\s\S]*?<\/pattern>/g) || []) if (pat.length >= 420) fails.push(`${name}: a pattern is ${pat.length} bytes`);
-  if (r.total > 440) fails.push(`${name}: ${r.total} elements (limit 440)`);
+  if (r.total > 460) fails.push(`${name}: ${r.total} elements (limit 460)`);
   if (r.svg !== drawFinished("bungalow", { view, wall: w, floor: f }).svg) fails.push(`${name}: drawing differs between two draws`);
 }
 console.log(fails.length ? "FAIL\n" + [...new Set(fails)].join("\n") : "PASS");

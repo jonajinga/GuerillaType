@@ -299,6 +299,16 @@ const hull2 = (pts) => {
   for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 1e-9) up.pop(); up.push(q); }
   return lo.slice(0, -1).concat(up.slice(0, -1));
 };
+/* a hull with at most n corners: drop the corner that cuts least, one at a time (a shadow needs no more) */
+const thin = (h, n = 8) => {
+  h = [...h];
+  while (h.length > n) {
+    let k = 0, best = Infinity;
+    for (let i = 0; i < h.length; i++) { const a = h[(i + h.length - 1) % h.length], b = h[i], c = h[(i + 1) % h.length], t = Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])); if (t < best) { best = t; k = i; } }
+    h.splice(k, 1);
+  }
+  return h;
+};
 export const area2 = (h) => { let a = 0; for (let i = 0; i < h.length; i++) { const p = h[i], q = h[(i + 1) % h.length]; a += p[0] * q[1] - q[0] * p[1]; } return Math.abs(a) / 2; };
 /* clip a convex polygon to an axis-aligned rectangle [x0, y0, x1, y1] */
 function clipRect(poly, r) {
@@ -353,11 +363,27 @@ function shadesOf(n, scene, view) {
   const z0 = Math.min(...V.map((v) => v[2]));
   const base = V.filter((v) => v[2] <= z0 + 0.03);
   const bx = base.reduce((a, v) => a + v[0], 0) / base.length, by = base.reduce((a, v) => a + v[1], 0) / base.length;
-  const sf = surfaceUnder(scene, n, bx, by, z0);
+  let sf = surfaceUnder(scene, n, bx, by, z0), aloft = false;
+  if (!sf && n.aloft) { // held up off the ground outside (a platform, a hut on stilts): it casts onto the floor below, with no contact
+    for (const f of scene.floor || []) for (const l of leavesOf(f)) { const b = l.bb; if (l.polys && b[5] <= z0 && bx >= b[0] && bx <= b[3] && by >= b[1] && by <= b[4] && (!sf || b[5] > sf.top)) sf = { rect: [b[0], b[1], b[3], b[4]], top: b[5], floor: true, mat: (l.polys.find((p) => p.n[2] > 0) || {}).mat }; }
+    if (!sf) return [];
+    aloft = true;
+  }
   const zs = sf ? sf.top : z0;
   // contact: the base's hull, a little wider; a base that is only a line (a lathe's outline) is given depth
-  let cp = [];
-  for (const v of base) { const [x, y] = R(v[0], v[1]); for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) cp.push([x + dx * CONTACT_M, y + dy * CONTACT_M]); }
+  let cp = hull2(base.map((v) => R(v[0], v[1])));
+  { // a base that is only a line (a lathe's outline, built facing the camera) is a round foot: give it as much depth as width
+    let L0 = 0, A = cp[0], B = cp[0]; for (const a of cp) for (const b of cp) { const l = Math.hypot(a[0] - b[0], a[1] - b[1]); if (l > L0) { L0 = l; A = a; B = b; } }
+    if (L0 > 0.02 && (cp.length < 3 || area2(cp) < 0.05 * L0 * L0)) {
+      const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, ux = (B[0] - A[0]) / L0, uy = (B[1] - A[1]) / L0, h = L0 / 2;
+      cp = Array.from({ length: 8 }, (_, i) => { const t = (i * Math.PI) / 4, c = Math.cos(t) * h, d = Math.sin(t) * h; return [mx + ux * c - uy * d, my + uy * c + ux * d]; });
+    }
+  }
+  { // each corner pushed out from the middle by the margin (as many points as the base's hull)
+    const mx = cp.reduce((a, p) => a + p[0], 0) / cp.length, my = cp.reduce((a, p) => a + p[1], 0) / cp.length;
+    cp = cp.map(([x, y]) => { const l = Math.hypot(x - mx, y - my) || 1; return [x + ((x - mx) / l) * CONTACT_M * 1.4, y + ((y - my) / l) * CONTACT_M * 1.4]; });
+    if (cp.length < 3) cp = cp.flatMap(([x, y]) => [[x - CONTACT_M, y], [x + CONTACT_M, y], [x, y - CONTACT_M], [x, y + CONTACT_M]]);
+  }
   let ch = hull2(cp);
   let L = 0; for (const a of ch) for (const b of ch) L = Math.max(L, Math.hypot(a[0] - b[0], a[1] - b[1]));
   if (area2(ch) < 0.12 * L * L) {
@@ -366,14 +392,14 @@ function shadesOf(n, scene, view) {
     const k = L * 0.3;
     cp.push([cx + k, cy + k], [cx - k, cy - k]); ch = hull2(cp);
   }
-  const cast = hull2([...ch, ...V.map((v) => { const [x, y] = R(v[0], v[1]), h = Math.max(0, Math.min(v[2] - zs, CAST_CAP)); return [x + CAST[0] * h, y + CAST[1] * h]; })]);
+  const cast = hull2([...(aloft ? [] : ch), ...V.map((v) => { const [x, y] = R(v[0], v[1]), h = Math.max(0, Math.min(v[2] - zs, CAST_CAP)); return [x + CAST[0] * h, y + CAST[1] * h]; })]);
   let rr = null;
   if (sf) { const a = R(sf.rect[0], sf.rect[1]), b = R(sf.rect[2], sf.rect[3]); rr = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; }
   const fit = (p) => (rr ? clipRect(p, rr) : p);
-  const castC = fit(cast), contC = fit(ch);
+  const castC = fit(thin(cast)), contC = fit(thin(ch));
   if (castC.length < 3) return [];
   const toW = (p) => { const [x, y] = unrot(p[0], p[1], view, W, D); return [x, y, zs]; };
-  const cw = castC.map(toW), kw = contC.length >= 3 ? contC.map(toW) : null;
+  const cw = castC.map(toW), kw = contC.length >= 3 && !aloft ? contC.map(toW) : null;
   const xs = cw.map((p) => p[0]), ys = cw.map((p) => p[1]);
   return [{ id: `${n.id}~sh`, polys: [], shade: [{ pts: cw, fill: "var(--q-cast)" }, ...(kw ? [{ pts: kw, fill: "var(--q-contact)" }] : [])], ground: { of: n.id, kind: "floor", base: base.map((v) => R(v[0], v[1])), contact: contC, surface: sf, zs },
     bb: [Math.min(...xs), Math.min(...ys), zs, Math.max(...xs), Math.max(...ys), zs], layer: "solid", shadow: null }];
@@ -416,8 +442,10 @@ function withShades(list, scene, view, top = false) {
     let m = n;
     if (n.items) { const items = withShades(n.items, scene, view); if (items.length !== n.items.length) m = { ...n, items }; }
     out.push(m);
-    const auto = top && scene.autoGround && n.shadow !== false && n.bb[2] <= 0.05 && n.layer !== "ground";
-    if (n.shadow || n.mount || auto) out.push(...shadesOf(n, scene, view));
+    const auto = top && scene.autoGround && n.shadow !== false && n.layer !== "ground" && !n.shade && !n.ao;
+    // held up: only what has a real footprint (a deck, a hut, a crown) throws a shadow down; posts and rails do not
+    const up = auto && !n.shadow && n.bb[2] > 0.05, big = (n.bb[3] - n.bb[0]) * (n.bb[4] - n.bb[1]) >= 0.8 && Math.min(n.bb[3] - n.bb[0], n.bb[4] - n.bb[1]) >= 0.5;
+    if (n.shadow || n.mount || (auto && (!up || big))) out.push(...shadesOf(up ? { ...n, aloft: true } : n, scene, view));
   }
   return out;
 }
@@ -442,6 +470,20 @@ export function aoWall(r, side, ht = 0.45) {
   const { x0, y0, x1, y1 } = r;
   const q = side === "N" ? [[x0, y0], [x1, y0]] : side === "S" ? [[x0, y1], [x1, y1]] : side === "W" ? [[x0, y0], [x0, y1]] : [[x1, y0], [x1, y1]];
   return aoBand([[...q[0], 0], [...q[1], 0], [...q[1], ht], [...q[0], ht]], [...q[0], 0], [...q[0], ht]);
+}
+
+/* ---- line weight by rank (art/STANDARD.md, section 5) --------------- */
+/* sw is the outline: the outer silhouette, at full weight. Inner edges (where two faces of a thing meet,
+   seams, mullions, panel and stone courses) are 60 percent of it; fine marks (key grids, grain, a screen's
+   text) 40 percent, and they are dropped when they would show under 1 px (k: the smallest size the drawing
+   is shown at over the size it is drawn at, default 1). The outer ring makes up the rest of the outline:
+   a face's stroke shows half its width outside the fill, the ring adds sw - inner beyond that, so the
+   outer edge is never under 1 px (and the ring never under half a pixel: a filter's dilation snaps to
+   whole device pixels). */
+export const RANK = { inner: 0.6, fine: 0.4 };
+export function lineWeights(sw = 1, k = 1) {
+  const inner = RANK.inner * sw, fine = RANK.fine * sw;
+  return { outline: Math.max(sw, 1), inner, fine: fine * k >= 1 ? fine : 0, ring: Math.max(sw - inner, 1 - inner, 0.5) };
 }
 
 /* ---- render ------------------------------------------------------- */
@@ -478,7 +520,7 @@ export function render(scene, cam, o = {}) {
     if (p.ao) return drawAo(p);
     const t = p.tone ?? toneOf([nx, ny, nz]);
     push({ d: poly(p.pts), fill: tones(p.mat)[t], kind: "f" });
-    if (p.lines) push({ d: p.lines.map((l) => compact(l.map((q) => pj(...q)), false)).join(""), stroke: tones(p.lineMat || p.mat)[2], kind: "l" });
+    if (p.lines) push({ d: p.lines.map((l) => compact(l.map((q) => pj(...q)), false)).join(""), stroke: tones(p.lineMat || p.mat)[2], kind: "l", rank: p.lineRank || "inner" });
   };
   const drawCyl = (c) => {
     const [cx, cy] = pj(c.cx, c.cy, c.z), [, ty] = pj(c.cx, c.cy, c.z + c.h);
@@ -514,13 +556,45 @@ export function render(scene, cam, o = {}) {
     if (s.ao) return drawAo(s);
     ids.push(s.bb.map((v) => r1(v)).join(",")); if (s.cyl) drawCyl(s.cyl); for (const p of s.polys) face(p);
   };
-  const drawNode = (s) => { if (s.items) { for (const i of order(s.items, view, W, D)) drawNode(s.items[i]); } else drawLeaf(s); };
-  const drawList = (list) => { for (const i of order(list, view, W, D)) drawNode(list[i]); };
+  /* Line weight by rank (art/STANDARD.md, section 5): every face is stroked at the inner weight, and each
+     thing (a top-level solid, or a nested one that casts its own shadow) is wrapped in a group whose filter
+     lays a ring of line ink round its silhouette, so only its outer edge reaches the full weight. Plain
+     structure drawn one after another (wall pieces, floor slabs) shares one ring, so a wall reads as one. */
+  let run = false;
+  const open = () => { push({ kind: "open" }); };
+  const close = () => { push({ kind: "close" }); };
+  const isThing = (s) => !!(s.shadow || s.mount);
+  const drawNode = (s, top = false) => {
+    if (s.shade || s.ao) { if (run) { close(); run = false; } return drawLeaf(s); }
+    const plain = !s.items && !isThing(s);
+    if (top && plain) { if (!run) { open(); run = true; } return drawLeaf(s); }
+    if (run) { close(); run = false; }
+    const wrap = top || isThing(s);
+    if (wrap) open();
+    if (s.items) {
+      // the shadows of the things on one surface (a desk's spots) go down together where the first falls:
+      // all lie flat under whatever stands there, so one cast path and one contact path serve them all
+      const flat = s.items.filter((i) => i.shade && i.ground && i.ground.kind === "floor"), done = new Set();
+      for (const i of order(s.items, view, W, D)) {
+        const it = s.items[i], shs = flat.includes(it) ? flat.filter((q) => Math.abs(q.ground.zs - it.ground.zs) < 1e-6) : [];
+        if (shs.length > 1) {
+          if (done.has(it.ground.zs)) continue; done.add(it.ground.zs);
+          for (const k of [0, 1]) for (const q of shs) if (q.shade[k]) push({ d: poly(q.shade[k].pts), fill: q.shade[k].fill, kind: "s" });
+          for (const q of shs) grounds.push(q.ground);
+          continue;
+        }
+        drawNode(it);
+      }
+    } else drawLeaf(s);
+    if (wrap) close();
+  };
+  const drawList = (list) => { for (const i of order(list, view, W, D)) drawNode(list[i], true); if (run) { close(); run = false; } };
 
   // 1. the floor (and its occlusion bands), then flat things (a rug), then everything standing, each
   // thing's shadows sorted in beside it (they lie flat on what it stands on).
-  for (const s of scene.floor || []) drawNode(s);
-  for (const s of scene.back || []) drawNode(s);
+  for (const s of scene.floor || []) drawNode(s, true);
+  for (const s of scene.back || []) drawNode(s, true);
+  if (run) { close(); run = false; }
   drawList(scene.ground || []);
   // shadows that lie on the ground (z = 0) are under everything standing, so they go down first, all the
   // casts as one path and then all the contacts as one (overlapping casts do not darken twice)
@@ -529,16 +603,23 @@ export function render(scene, cam, o = {}) {
   for (const s of low) grounds.push(s.ground);
   drawList(all.filter((s) => !low.includes(s)));
 
-  // merge neighbours with the same fill (the painter's order is kept)
+  // merge neighbours with the same fill (the painter's order is kept); drop empty rings
   const out = []; let last = null;
   for (const e of els) {
+    if (e.kind === "close" && last && last.kind === "open") { out.pop(); last = out[out.length - 1] || null; continue; }
     if (last && (e.kind === "f" || e.kind === "s") && last.kind === e.kind && e.fill === last.fill) last.d += e.d; else { last = { ...e }; out.push(last); }
   }
   const pad = 3;
   const w = Math.ceil(maxX - minX + 2 * pad), h = Math.ceil(maxY - minY + 2 * pad), vx = r1(minX - pad), vy = r1(minY - pad);
+  const L = lineWeights(o.sw ?? 1, (o.minShow ?? h) / h), lw = (v) => String(Math.round(v * 100) / 100).replace(/^0\./, ".");
+  const fid = "qol" + lw(L.ring).replace(".", "_");
+  // the ring: the thing's solid parts (alpha over about half, so glows and sheens are left out), grown by
+  // the ring's width, filled with line ink, and the thing drawn over it
+  const ring = `<filter id="${fid}"><feComponentTransfer in="SourceAlpha"><feFuncA type="linear" slope="3" intercept="-1.6"/></feComponentTransfer><feMorphology operator="dilate" radius="${lw(L.ring)}" result="d"/><feFlood flood-color="var(--vb-line)"/><feComposite in2="d" operator="in"/><feComposite in="SourceGraphic"/></filter>`;
   // one gradient holds the stops; each band's gradient borrows them (href) and sets only its line
   const grads = defs.size ? `<linearGradient id="qao"><stop offset="0" stop-color="var(--q-ao)"/><stop offset="1" stop-color="var(--q-ao)" stop-opacity="0"/></linearGradient>` + [...defs].map(([g, id]) => `<linearGradient id="${id}" href="#qao" gradientUnits="userSpaceOnUse" ${g}/>`).join("") : "";
-  const body = (grads ? `<defs>${grads}</defs>` : "") + out.map((e) => e.kind === "f" ? `<path d="${e.d}" fill="${e.fill}"/>` : e.kind === "s" ? `<path d="${e.d}" fill="${e.fill}" stroke="none"/>` : `<path d="${e.d}" fill="none" stroke="${e.stroke}" stroke-width=".6"/>`).join("");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vx} ${vy} ${w} ${h}" width="${w}" height="${h}"><g stroke="var(--vb-line)" stroke-width="${o.sw ?? 1}" stroke-linejoin="round">${body}</g></svg>`;
-  return { svg, body, elements: out.length + 2, bytes: Buffer.byteLength(svg), w, h, order: ids, grounds };
+  const rings = out.filter((e) => e.kind === "open").length;
+  const body = `<defs>${grads}${rings ? ring : ""}</defs>`.replace("<defs></defs>", "") + out.map((e) => e.kind === "open" ? `<g filter="url(#${fid})">` : e.kind === "close" ? "</g>" : e.kind === "f" ? `<path d="${e.d}" fill="${e.fill}"/>` : e.kind === "s" ? `<path d="${e.d}" fill="${e.fill}" stroke="none"/>` : e.rank === "fine" && !L.fine ? "" : `<path d="${e.d}" fill="none" stroke="${e.stroke}" stroke-width="${lw(e.rank === "fine" ? L.fine : L.inner)}"/>`).join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vx} ${vy} ${w} ${h}" width="${w}" height="${h}"><g stroke="var(--vb-line)" stroke-width="${lw(L.inner)}" stroke-linejoin="round">${body}</g></svg>`;
+  return { svg, body, elements: out.filter((e) => e.kind !== "close").length + 2 + (rings ? 6 : 0), bytes: Buffer.byteLength(svg), w, h, order: ids, grounds, weights: L };
 }

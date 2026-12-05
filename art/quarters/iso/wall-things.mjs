@@ -89,7 +89,7 @@ function ringPolys(cx, cz, r0, r1, y0, t, mat, n, o = {}) {
 /* A decal: a flat sheet on the plane y = y, facing the room. d: { pts, mat, lines?, lineMat?, dy? } */
 const decal = (d, y) => {
   const yy = y + (d.dy || 0), p = { pts: d.pts.map(([x, z]) => [x, yy, z]), n: FRONT, mat: d.mat };
-  if (d.lines) { p.lines = d.lines.map((l) => l.map(([x, z]) => [x, yy, z])); p.lineMat = d.lineMat || d.mat; }
+  if (d.lines) { p.lines = d.lines.map((l) => l.map(([x, z]) => [x, yy, z])); p.lineMat = d.lineMat || d.mat; p.lineRank = "fine"; } // marks on a sheet: fine
   if (d.tone != null) p.tone = d.tone;
   return p;
 };
@@ -747,7 +747,6 @@ export function show(spec, o = {}, view = 0, px = 0) {
   if (hero) {
     const a0 = spec.window ? r : mk2(32, 1, false), k = Math.max(1, px * (spec.window ? 1.7 : 1) / Math.max(a0.w, a0.h));
     r = mk2(32 * k, k * 0.55);
-    r.svg = r.svg.replace(/stroke-width="\.6"/g, `stroke-width="${Math.round(0.6 * k * 5.5) / 10}"`);
     r.bytes = Buffer.byteLength(r.svg);
   }
   return r;

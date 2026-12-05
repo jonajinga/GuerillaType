@@ -380,11 +380,11 @@ function radio(o) {
   p.push(box(0.03, 0.095, 0.13, 0.18, 0.14, 0.008, "woodDark"));
   const sp = [{ pts: [[0.036, y1 + 0.0005, 0.062], [0.204, y1 + 0.0005, 0.062], [0.204, y1 + 0.0005, 0.118], [0.036, y1 + 0.0005, 0.118]], n: [0, 1, 0], mat: lo("cloth") }];
   const lines = []; for (let i = 0; i < (H ? 7 : 4); i++) { const z = 0.068 + i * (H ? 0.0075 : 0.014); lines.push([[0.042, y1 + 0.0006, z], [0.198, y1 + 0.0006, z]]); }
-  sp[0].lines = lines; sp[0].lineMat = flat("cloth");
+  sp[0].lines = lines; sp[0].lineMat = flat("cloth"); sp[0].lineRank = "fine";
   p.push(solid(sp));
   p.push(box(0.06, y1 - 0.002, 0.016, 0.12, 0.004, 0.034, "cream"));
   p.push(box(0.113, y1 + 0.001, 0.016, 0.006, 0.003, 0.034, "red"));
-  if (H) { const tk = []; for (let i = 0; i < 9; i++) tk.push([[0.058 + i * 0.0155, y1 + 0.0021, 0.04], [0.058 + i * 0.0155, y1 + 0.0021, 0.048]]); p.push(solid([{ pts: [[0.05, y1 + 0.002, 0.036], [0.19, y1 + 0.002, 0.036], [0.19, y1 + 0.002, 0.037], [0.05, y1 + 0.002, 0.037]], n: [0, 1, 0], mat: tri("iron"), lines: tk, lineMat: tri("iron") }])); }
+  if (H) { const tk = []; for (let i = 0; i < 9; i++) tk.push([[0.058 + i * 0.0155, y1 + 0.0021, 0.04], [0.058 + i * 0.0155, y1 + 0.0021, 0.048]]); p.push(solid([{ pts: [[0.05, y1 + 0.002, 0.036], [0.19, y1 + 0.002, 0.036], [0.19, y1 + 0.002, 0.037], [0.05, y1 + 0.002, 0.037]], n: [0, 1, 0], mat: tri("iron"), lines: tk, lineMat: tri("iron"), lineRank: "fine" }])); }
   p.push(prismY(disc2(0.038, 0.033, 0.015, 8), y1, 0.014, "woodDark"), prismY(disc2(0.202, 0.033, 0.015, 8), y1, 0.014, "woodDark"));
   p.push(rod([0.2, 0.115, 0.138], [0.225, 0.1, 0.285], 0.004, "steel"));
   p.push(cyl(0.2, 0.115, 0.138, 0.012, 0.01, "steel"));
@@ -534,7 +534,6 @@ export function show(spec, o = {}, view = 0, px = 0) {
   if (hero) {
     const k = Math.max(1, px / Math.max(r.w, r.h));
     r = mk(32 * k, 1.3);
-    r.svg = r.svg.replace(/stroke-width="\.6"/g, `stroke-width=".7"`);
     r.bytes = Buffer.byteLength(r.svg);
   }
   return r;

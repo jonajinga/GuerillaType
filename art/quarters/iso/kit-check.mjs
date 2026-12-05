@@ -5,7 +5,12 @@
       that touches its base: a floor or desk thing's contact hull holds the middle of its base; a hung
       thing's shadow lies on its wall. The darkest part of the shadow (the contact over the cast) parts
       from the surface it lies on at 1.15:1 or better in both themes; a thing alone casts onto the page,
-      #f4f1ea by day and #1d1c1a by night. */
+      #f4f1ea by day and #1d1c1a by night.
+   2. Line weight by rank (art/STANDARD.md, section 5). In every drawing the faces are stroked at the inner
+      weight, 60 percent of the outline; seams at the inner weight and fine marks at 40 percent, or left
+      out where they would show under 1 px; every thing has its outline ring, and the outer edge (a face's
+      stroke and the ring) comes to the full outline, never under 1 px; the outsides draw with the rooms'
+      weights. */
 import { render, rot, area2 } from "./kit.mjs";
 import { VARS } from "../kit.mjs";
 import { STEPS, buildRoom } from "./room.mjs";
@@ -89,7 +94,37 @@ for (const spec of Object.values(ALL_THINGS)) for (const view of [0, 3]) {
   const sol = spec.draw(0, 0, 0, { view, W: spec.w, D: spec.d });
   grounding(`${spec.id} view ${view}`, sceneOf(sol, spec.w, spec.d, [box(x0, -0.25, z0, x1 - x0, 0.25, z1 - z0, "wood")]), view, { wall: true });
 }
+/* ---- 2. line weight by rank ---- */
+import { lineWeights, RANK } from "./kit.mjs";
+import { buildTree, renderQ } from "./outside-tree.mjs";
+import * as MT from "./outside-mountain.mjs";
+let weighed = 0;
+function weights(name, r, sw0, things = 1) {
+  weighed++;
+  const sw = r.weights ? r.weights.outline : sw0, svg = r.svg, L = lineWeights(sw, 1), near = (a, b) => Math.abs(a - b) < 0.011;
+  const g = svg.match(/^<svg[^>]*><g stroke="[^"]*" stroke-width="([\d.]+)"/);
+  if (!g) { fails.push(`${name}: no outer group with the inner stroke weight`); return; }
+  const inner = +g[1];
+  if (!near(inner, Math.round(RANK.inner * sw * 100) / 100) && sw > 1) fails.push(`${name}: faces stroked at ${inner}, not 60 percent of the ${sw} outline`);
+  for (const m of svg.matchAll(/fill="none" stroke="[^"]*" stroke-width="([\d.]+)"/g)) { const w = +m[1]; if (!near(w, inner) && !(L.fine && near(w, Math.round(L.fine * 100) / 100))) fails.push(`${name}: a line at ${w}, neither inner (${L.inner.toFixed(2)}) nor fine (${L.fine ? L.fine.toFixed(2) : "dropped"})`); }
+  const rings = (svg.match(/<g filter="url\(#qol/g) || []).length, rad = svg.match(/<feMorphology[^>]*radius="([\d.]+)"/);
+  if (rings < things) fails.push(`${name}: ${rings} outline rings for ${things} things`);
+  if (rings && rad) { const outer = inner / 2 + +rad[1] + inner / 2; if (outer < sw - 0.011) fails.push(`${name}: the outer edge is ${outer.toFixed(2)}, under the ${sw} outline`); if (outer < 1 - 0.011) fails.push(`${name}: the outer edge is under 1 px`); }
+}
+for (const st of STEPS) for (const view of [0, 2]) weights(`${st.id} inside view ${view}`, render(buildRoom(st.id, { view }), { view, S: 32 }), 1);
+for (const spec of Object.values(FLOOR_THINGS)) for (const px of [0, 192]) { const r = floorShow(spec, {}, 0, px), k = px ? Math.max(1, px / Math.max(floorShow(spec, {}, 0, 0).w, floorShow(spec, {}, 0, 0).h)) : 1; weights(`${spec.id} at ${px || "room scale"}`, r, k); }
+for (const spec of Object.values(HERO)) weights(`${spec.id} room scale`, heroShow(spec, { surround: false }, 0, 0), 1);
+for (const spec of Object.values(ALL_THINGS)) weights(`${spec.id} room scale`, wallShow(spec, {}, 0, 0), 1);
+for (const spec of Object.values(DESK_THINGS)) weights(`${spec.id} room scale`, deskShow(spec, {}, 0, 0), 0.6);
+// the outsides draw with the rooms' weights at the same scale
+for (const view of [0, 1]) {
+  const room = render(buildRoom("lodge", { view, mode: "outside" }), { view, S: 32 }), tree = renderQ(buildTree(3, view), view, 32), mt = MT.render(MT.STEPS[2].build(view), { view, S: 32 });
+  weights(`lodge outside view ${view}`, room, 1); weights(`treehouse view ${view}`, tree, 1); weights(`mountain view ${view}`, mt, 1);
+  const w = (r) => r.svg.match(/stroke-width="([\d.]+)"/)[1] + "/" + (r.svg.match(/radius="([\d.]+)"/) || [0, "-"])[1];
+  if (w(tree) !== w(room) || w(mt) !== w(room)) fails.push(`outsides view ${view}: weights ${w(tree)}, ${w(mt)} differ from the rooms' ${w(room)}`);
+}
+
 void heroShow; void deskShow; void floorShow; void wallShow; void rot;
 
-console.log(fails.length ? "FAIL\n" + [...new Set(fails)].join("\n") : `PASS (${checked} shadows measured)`);
+console.log(fails.length ? "FAIL\n" + [...new Set(fails)].join("\n") : `PASS (${checked} shadows measured, ${weighed} drawings weighed)`);
 process.exit(fails.length ? 1 : 0);

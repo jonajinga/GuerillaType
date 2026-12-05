@@ -83,7 +83,7 @@ function grain(b, n, seed = 0) {
     const y = y0 + (y1 - y0) * (i + 0.5) / n, a = x0 + (x1 - x0) * (0.04 + hash(seed + i) * 0.3), c = a + (x1 - x0) * (0.3 + hash(seed + i + 9) * 0.4);
     ln.push([[a, y, z], [Math.min(c, x1 - 0.03), y, z]]);
   }
-  p.lines = [...(p.lines || []), ...ln]; p.lineMat = p.lineMat || p.mat; return b;
+  p.lines = [...(p.lines || []), ...ln]; p.lineMat = p.lineMat || p.mat; p.lineRank = "fine"; return b;
 }
 
 /* a sloped keyboard: back height hb, front height hf (it falls toward +y); keys as lines on the top */
@@ -104,7 +104,7 @@ function wedge(x, y, z, w, d, hb, hf, mat, o = {}) {
     const Y0 = y + m + (d - 2 * m) * r / (rows + 1), Y1 = y + m + (d - 2 * m) * (r + 1) / (rows + 1);
     for (let c = 1; c < cols; c++) { const X = x + m + (w - 2 * m) * (c + (r % 2 ? 0.5 : 0)) / cols; if (X < x1 - m) ln.push([[X, Y0, zAt(Y0)], [X, Y1, zAt(Y1)]]); }
   }
-  if (ln.length) { polys[0].lines = ln; polys[0].lineMat = o.lineMat || mat; }
+  if (ln.length) { polys[0].lines = ln; polys[0].lineMat = o.lineMat || mat; polys[0].lineRank = "fine"; }
   return leafOf(polys, o);
 }
 
@@ -117,7 +117,7 @@ export function screenPolys(Y, x0, x1, z0, z1, bg, ink, back = false) {
     lines.push([[a, Y, zz], [a + Wd * len * 0.88, Y, zz]], [[a, Y, zz - 0.018], [a + Wd * len * 0.88, Y, zz - 0.018]]);
   });
   const pts = [[x0, Y, z0], [x1, Y, z0], [x1, Y, z1], [x0, Y, z1]];
-  return [{ pts, n: [0, 1, 0], mat: bg, lines, lineMat: flat(ink) }];
+  return [{ pts, n: [0, 1, 0], mat: bg, lines, lineMat: flat(ink), lineRank: "fine" }];
 }
 const SCR = {
   desktop: { idle: [flat(V("hole")), V("glass")], lit: [flat(V("sky")), V("iron-lo")] },
@@ -160,8 +160,8 @@ export function deskBook(o = {}) {
   const L = box(1.49, 0.39, z + 0.03, 0.265, 0.5, 0.04, "page"), R = box(1.765, 0.39, z + 0.03, 0.265, 0.5, 0.04, "page");
   if (hero) for (const [b, x0] of [[L, 1.49], [R, 1.765]]) {
     const ln = []; for (let i = 0; i < 6; i++) { const y = 0.45 + i * 0.062, len = i === 5 ? 0.1 : 0.19; ln.push([[x0 + 0.03, y, z + 0.07], [x0 + 0.03 + len, y, z + 0.07]]); }
-    b.polys[0].lines = ln; b.polys[0].lineMat = tri("iron");
-  } else { L.polys[0].lines = [[[1.52, 0.5, z + 0.07], [1.72, 0.5, z + 0.07]], [[1.52, 0.65, z + 0.07], [1.72, 0.65, z + 0.07]]]; L.polys[0].lineMat = tri("iron"); }
+    b.polys[0].lines = ln; b.polys[0].lineMat = tri("iron"); b.polys[0].lineRank = "fine";
+  } else { L.polys[0].lines = [[[1.52, 0.5, z + 0.07], [1.72, 0.5, z + 0.07]], [[1.52, 0.65, z + 0.07], [1.72, 0.65, z + 0.07]]]; L.polys[0].lineMat = tri("iron"); L.polys[0].lineRank = "fine"; }
   const ribbon = leafOf([sheetTop([[1.75, 0.8], [1.78, 0.8], [1.78, 0.96], [1.75, 0.96]], z + 0.072, tri("red"))]);
   return tag(G([cover, L, R, ribbon]), "book");
 }
@@ -188,6 +188,7 @@ function deskBuild(o = {}) {
   if (o.keyboard !== false) spots.push(deskKeyboard(o));
   if (o.book !== false) spots.push(move(deskBook(o), 0, 0.11, 0)); // forward, to leave the thing spot its depth
   if (o.thing !== false) spots.push(deskThing(o));
+  for (const sp of spots) sp.shadow = true; // each casts on the desk top (kit.mjs)
   return group([...parts, ...spots], { id: "desk", shadow: [0, 0, w, d] });
 }
 
@@ -676,7 +677,6 @@ export function show(spec, o = {}, view = 0, px = 0) {
   if (hero) {
     const k = Math.max(1, px / Math.max(r.w, r.h));
     r = mk(32 * k, k);
-    r.svg = r.svg.replace(/stroke-width="\.6"/g, `stroke-width="${Math.round(0.6 * k * 10) / 10}"`);
   }
   return r;
 }

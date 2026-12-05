@@ -31,6 +31,7 @@ The mark (the logo), every face and every character are black and white only: in
 - **One light, top left, 45 degrees, slightly in front.** Every highlight and every shadow agrees with it.
 - **Three tones for a form, never more:** the base; a shadow on the side away from the light (base mixed 22 percent toward ink); a highlight on the side toward it (base mixed 18 percent toward paper). Fabric and fur use soft-edged shadow shapes; metal and lenses use a hard highlight and a hard reflected light.
 - **A contact shadow** where a form sits on another (a hat on a head, a hand on a keyboard): ink at 18 percent, 1 to 2 units, following the edge.
+- **Grounding in the quarters.** Every thing that stands casts two shadows onto what it stands on (the floor, a desk, a shelf): a tight contact shadow at its base and a short cast shadow joined to it, falling to the lower right, away from the light. A hung thing casts on its wall, down and right. Ink by day; by night black and denser, so it still reads at 1.15:1 against its surface or the dark page. Where a wall meets the floor, a soft occlusion band. The kit draws all of it (art/quarters/iso/kit.mjs) and iso/kit-check.mjs measures it.
 - **No gradients across a whole form.** Gradients only inside metal, glass and the GuerillaCoin's brass, and only as 2 to 3 stops.
 - **No drop shadows** under a drawing; the page gives any shadow a card needs.
 
@@ -50,6 +51,15 @@ A drawing has its own versions for 16, 32 and 96 where the ladder says it change
 
 - **Outline:** 3 units at 96, 2 at 48, 1.5 at 24; never thinner than 1 px as shown.
 - **Inner lines** (folds, seams): 60 percent of the outline.
+- **Line weight by rank.** Every line has one of three ranks, and the weight follows the rank:
+
+  | Rank | What | Weight | Below the threshold |
+  |---|---|---|---|
+  | Outline | the outer silhouette of a thing, where it meets the ground or what stands behind it | 100 percent | never under 1 px as shown |
+  | Inner | edges inside a thing: where two faces meet, seams, mullions, panel, plank and stone lines | 60 percent | kept |
+  | Fine | marks: key grids, grain, a screen's text, a weave, a page's lines | 40 percent | dropped where it would show under 1 px (so never at room scale, and never at 48 px tall) |
+
+  In the isometric quarters the kit does this (art/quarters/iso/kit.mjs, lineWeights): faces are stroked at the inner weight, every thing gets an outline ring round its silhouette that brings its outer edge to the full weight, and a fine line is left out when it would be under 1 px. Rooms, things and the outsides take one rule: the outline is 1 at the room scale (S = 32) and grows with the scale. iso/kit-check.mjs measures it on every board.
 - **Corners:** 2 units on hard objects (keycaps, buckles), 4 on soft ones (cloth, caps); fur and skin have no hard corners.
 - **Ends:** round caps and joins, except on hard machined edges.
 

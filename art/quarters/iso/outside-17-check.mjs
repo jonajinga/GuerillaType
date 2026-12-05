@@ -30,12 +30,12 @@ function cycles(name, items, view, W, D) {
   for (let u = 0; u < n; u++) if (st[u] === 0 && dfs(u, [])) break;
   for (const s of items) if (s.items) cycles(name + " > " + s.id, s.items, view, W, D);
 }
-const KB = 66 * 1000; // 60 KB until the kit grounded every standing thing (a contact and a cast shadow each, about 3 KB)
+const KB = 68 * 1000; // 60 KB until the kit grounded every standing thing and every deck held up (shadows, about 5 KB) and ringed each for its outline
 for (const [kind, build] of [["tree", buildTree], ["boat", buildBoat]]) for (let step = 1; step <= 5; step++) for (let view = 0; view < 4; view++) {
   const name = `${kind} step ${step} view ${view}`, sc = build(step, view), r = renderQ(sc, view, 32);
   look(name, r.svg);
   if (count(r.svg) >= 1200) fails.push(`${name}: ${count(r.svg)} SVG elements (limit 1,200)`);
-  if (r.bytes >= KB) fails.push(`${name}: ${r.bytes} bytes (limit 66 KB)`);
+  if (r.bytes >= KB) fails.push(`${name}: ${r.bytes} bytes (limit 68 KB)`);
   cycles(name, sc.ground, view, sc.W, sc.D); cycles(name, sc.solids, view, sc.W, sc.D);
   const again = renderQ(build(step, view), view, 32);
   if (again.svg !== r.svg) fails.push(`${name}: drawing differs between two draws`);

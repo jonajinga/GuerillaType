@@ -144,7 +144,7 @@ export function latheLeaf(wx, wy, z0, view, W, D, prof, mat, o = {}) {
     const at = (u, z) => pt(K * u, z);
     const lo = polys[2];
     for (const p of o.extra({ ring, at, mark, nW })) {
-      if (p.lines && !p.pts) { lo.lines = [...(lo.lines || []), ...p.lines]; lo.lineMat = p.lineMat; } else polys.push({ n: nW, ...p });
+      if (p.lines && !p.pts) { lo.lines = [...(lo.lines || []), ...p.lines]; lo.lineMat = p.lineMat; if (p.lineRank) lo.lineRank = p.lineRank; } else polys.push({ n: nW, ...p });
     }
   }
   const l = leafOf(polys); l.latheR = Math.max(...prof.map((q) => q[0])); l.axis = [wx, wy];
@@ -374,7 +374,7 @@ function pumpkin(o = {}) {
 }
 function basket(o = {}) {
   const hero = !!o.hero, c = 0.5, p = [];
-  const weave = ({ ring }) => [{ lines: [0.06, 0.12, 0.19, 0.25].slice(0, hero ? 4 : 2).map((z) => ring(0.35 + (z / 0.3) * 0.09, z)), lineMat: "straw" }];
+  const weave = ({ ring }) => [{ lines: [0.06, 0.12, 0.19, 0.25].slice(0, hero ? 4 : 2).map((z) => ring(0.35 + (z / 0.3) * 0.09, z)), lineMat: "straw", lineRank: "fine" }]; // the weave: a fine mark
   p.push(lathe(c, c, 0, [[0.44, 0.3], [0.35, 0]], "straw", { extra: weave }));
   p.push(cyl(c, c, 0.3, 0.46, 0.035, "straw"), cyl(c, c, 0.335, 0.41, 0.01, "leather"));
   const fr = [[0.36, 0.42, 0.16, "pumpkin"], [0.64, 0.4, 0.1, "red"], [0.54, 0.62, 0.11, "gold"], [0.34, 0.64, 0.09, "rug-green"], [0.71, 0.6, 0.08, "rug-purple"]];
@@ -422,7 +422,7 @@ function orangeTree(o = {}) {
   const hero = !!o.hero, c = 0.5, p = [];
   p.push(cyl(c, c, 0, 0.18, 0.03, "gold"));
   const band = ({ ring, at }) => {
-    const out = [{ lines: [ring(0.3, 0.2, -1, 1, 10), ring(0.3, 0.12, -1, 1, 10)], lineMat: "gold" }];
+    const out = [{ lines: [ring(0.3, 0.2, -1, 1, 10), ring(0.3, 0.12, -1, 1, 10)], lineMat: "gold", lineRank: "fine" }]; // the glaze's gold bands: fine marks
     out.push({ pts: [at(0, 0.27), at(0.07, 0.2), at(0, 0.13), at(-0.07, 0.2)], mat: flat(V("gold")) });
     if (hero) out.push({ pts: [at(0, 0.235), at(0.035, 0.2), at(0, 0.165), at(-0.035, 0.2)], mat: flat(V("red")) });
     return out;
@@ -509,7 +509,6 @@ export function show(spec, o = {}, view = 0, px = 0) {
   if (hero) {
     const k = Math.max(1, px / Math.max(r.w, r.h));
     r = mkr(32 * k, k);
-    r.svg = r.svg.replace(/stroke-width="\.6"/g, `stroke-width="${Math.round(0.6 * k * 10) / 10}"`);
     r.bytes = Buffer.byteLength(r.svg);
   }
   return r;
