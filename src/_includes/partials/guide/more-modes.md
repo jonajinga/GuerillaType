@@ -4,7 +4,7 @@ The [More modes page](/modes/) lists short runs with a twist in seven groups. Pr
 
 The groups are Words and sayings, Numbers, Quizzes, Endless runs, Counting, Sprints, and Games of words. Each row is a mode's name, and the information button beside the title says in a line what each one is. Some rows say how many proverbs, riddles, sentences, countries or elements the mode holds, and the rows of Endless runs, Counting and Sprints show your best on this device, once you have one. A mode's choices are beside the test, not on the list. The Practice menu names many of the modes too, and Every mode there opens the list.
 
-Proverbs, Riddles, Numbers and dates, Morse code and Fill in the blank run under your own settings, and **Next** on the results card brings another of the same kind.
+Proverbs, Riddles, Numbers and dates, Morse code, Fill in the blank, Correspondence and Myths run under your own settings, and **Next** on the results card brings another of the same kind.
 
 The runs of the modes on the practice page are practice: saved, and counted toward your stats, XP and streak like a poem or an idiom, and kept as their own mode in your history. Each mode also keeps a best of its own, for each set of rules: the fastest run typed to its end with no word shown, except in mental math and Number pad, whose bests are told below. The results card says when a run sets one.
 
@@ -17,6 +17,14 @@ Type one of {{ puzzleModes.counts.proverb | num }} proverbs from Thomas Preston'
 A riddle is shown, and you type its answer. The answer stays hidden: each letter shows as a line until you type it, and a wrong letter shows as a red mark without the letter. Capitals and punctuation do not count, so a riddle's run is assisted. Type the answer as the book gives it, without a first "a", "an" or "the": *A walnut* is typed `walnut`. Stuck? **Show the word**, or <kbd>Ctrl</kbd> <kbd>Enter</kbd>, shows the word you are on, and the card counts it. At the end the card shows the riddle in full, with its answer as the book prints it.
 
 The {{ puzzleModes.counts.riddle | num }} riddles are the riddles among the [rhymes](/rhymes/), from books printed in 1842 to 1886, and true riddles chosen from Dean Rivers's *Conundrums, Riddles and Puzzles* (1903), all in the public domain. Riddles whose answer is a pun that needs its spelling explained, or that mock a group of people, were not chosen. The Library menu's **Riddles** lists [them all](/riddles/), each with its book and its answer hidden until you press **Show the answer**; press a riddle to type its answer.
+
+<h3 id="correspondence-mode">Correspondence</h3>
+
+Type one of {{ puzzleModes.counts.correspondence | num }} famous letters, each whole, as its edition prints it: Abraham Lincoln's to Lydia Bixby, Abigail Adams's asking her husband to "remember the ladies," John Keats's to Fanny Brawne, and letters by Jane Austen, Charles Darwin, Benjamin Franklin, Thomas Jefferson, Mark Twain, Charles Lamb, and Napoleon, his in a translation of 1901. Every edition was printed before 1931, so the letters are in the public domain. A letter keeps its own spelling and punctuation, its dashes and curly quotes too, and the plain keys type them. Over the text is the person it was written to, and under it the writer, the date and the edition; the results card names the edition and links to it. The Library menu's **Correspondence** lists [them all](/correspondence/), in the order they were written: search them by writer, by the person written to, or by year, and press one to type it. It is called Correspondence so it is not taken for [Letter practice](/practice/?mode=letters).
+
+<h3 id="myths-mode">Myths</h3>
+
+Type one of {{ puzzleModes.counts.myth | num }} myths as Thomas Bulfinch told them: Greek and Roman and Norse from *The Age of Fable* (1855), and Arthurian from *The Age of Chivalry* (1858), both in the public domain. Each is cut where Bulfinch starts a new heading, and a long one at the end of a paragraph into parts of {{ myths.minWords | num }} to {{ myths.maxWords | num }} words, such as *Cupid and Psyche, part 1 of 8*. His words are as he printed them; only his footnotes are left out. The Library menu's **Myths** lists [them all](/myths/), in the book's order: choose a tradition under Filters, search by name, and press one to type it.
 
 <h3 id="numbers-mode">Numbers and dates</h3>
 

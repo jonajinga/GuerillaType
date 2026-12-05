@@ -74,6 +74,9 @@ const DATA = {
   /* A language's drills, a page each (src/drills-language.njk). */
   drillsEn: ((await imp("src/_data/drillsByLanguage.js")).find((l) => l.code === "en") || { drills: [] }).drills.length,
   speeches: (await imp("src/_data/speeches.js")).length,
+  /* Correspondence and Myths (release 262). */
+  correspondence: (await imp("src/_data/correspondence.js")).items.length,
+  myths: (await imp("src/_data/myths.js")).items.length,
 };
 /* The library's books, in the list's order, as the build wrote them
    (reading src/_data/books.js here would read every book). */
@@ -118,6 +121,8 @@ const PAGES = [
   { key: "stories", path: "/stories/", many: "stories" },
   { key: "library", path: "/library/", many: "books", paged: 100, pager: "library" },
   { key: "speeches", path: "/speeches/", many: "speeches" },
+  { key: "correspondence", path: "/correspondence/", many: "letters", data: "correspondence" },
+  { key: "myth", path: "/myths/", many: "myths", data: "myths" },
 ];
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(",")) : null;
 const PHONE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";

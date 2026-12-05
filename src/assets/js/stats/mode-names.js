@@ -11,6 +11,8 @@ export const MODE_NAMES = {
   rhyme: "Rhyme", twister: "Tongue twister",
   /* The modes on /modes/ (release 114 on). */
   proverb: "Proverb", riddle: "Riddle", numbers: "Numbers and dates", morse: "Morse code", blank: "Fill in the blank", math: "Mental math", numpad: "Number pad",
+  /* Release 262. */
+  correspondence: "Letter", myth: "Myth",
 };
 
 /* A mode this map does not know yet is shown with a capital letter

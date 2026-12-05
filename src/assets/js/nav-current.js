@@ -31,14 +31,14 @@
    release 76 (N.2), in its Training group. The Dictionary mode is the
    Library's since 22 November 2026 (the owner: "Words and facts should
    include Dictionary"), and so are the proverbs' and the riddles' lists
-   (release 215). Since release 185 Practice names every mode
+   (release 215) and the letters' and the myths' (release 262). Since release 185 Practice names every mode
    (art/more-modes/plan.md, decisions 16 and 17): its list, /modes/, is
    Practice's, and so is each mode, at /practice/?mode=<id>, which the
    practice page's rule below already gives Practice. */
 
 const PRACTICE = /^\/(custom|endurance|dictation|modes)\//;
 const LEARN = /^\/(lessons|drills|challenges)\//;
-const LIBRARY = /^\/(today|shelves|site-book|totals|library|stories|speeches|plays|collections|songs|rhymes|tongue-twisters|self-talk|facts|quotes|poetry|idioms|parables|proverbs|riddles|wikipedia|wordlists|first-lines|last-lines|authors)\//;
+const LIBRARY = /^\/(today|shelves|site-book|totals|library|stories|speeches|plays|collections|songs|rhymes|tongue-twisters|self-talk|facts|quotes|poetry|idioms|parables|proverbs|riddles|correspondence|myths|wikipedia|wordlists|first-lines|last-lines|authors)\//;
 const YOU = /^\/(stats|settings|highlights|camps|camp-boss|camp-league|groups|group-boss|teams|classes|families)\//;
 const PLAY = /^\/games\/|^\/you\/missions\/$/;
 const COMPETE = /^\/(leaderboards|ranked|rating|most-improved|leagues|weekly-hour|d)\/|^\/you\/rival\/$/;

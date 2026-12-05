@@ -82,6 +82,7 @@
     "dictation": "node scripts/check-dictation.mjs",
     "proverbs": "node scripts/check-proverbs.mjs",
     "riddles": "node scripts/check-riddles.mjs",
+    "letters-myths": "node scripts/check-letters-myths.mjs",
     "numbers": "node scripts/check-numbers.mjs",
     "morse": "node scripts/check-morse.mjs",
     "mental-math": "node scripts/check-mental-math.mjs",

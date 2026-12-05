@@ -275,7 +275,7 @@
            with choices their buttons, as syncPuzzleBar draws them (the
            last choices kept in the profile are read once the script is
            here, and press their buttons then). */
-        if (fromUrl && /^(proverb|riddle|numbers|morse|blank|math|numpad)$/.test(mode)) {
+        if (fromUrl && /^(proverb|riddle|numbers|morse|blank|math|numpad|correspondence|myth)$/.test(mode)) {
           bar.setAttribute("data-plain", "true");
           mb.setAttribute("data-mode", "puzzle");
           /* Mental math's answers sit in a short column under the
@@ -413,6 +413,8 @@
         else if (from === "quote") { L = "quotes"; H = "/quotes/"; }
         else if (from === "proverb") { L = "proverbs"; H = "/proverbs/"; }
         else if (from === "riddle") { L = "riddles"; H = "/riddles/"; }
+        else if (from === "correspondence") { L = "Correspondence"; H = "/correspondence/"; }
+        else if (from === "myth") { L = "myths"; H = "/myths/"; }
         else if (from === "dictionary") { L = "the dictionary"; H = "/library/dictionary/" + (/^[a-z0-9-]{1,80}$/.test(q.get("wid") || "") ? "#" + q.get("wid") : ""); }
         else if (book && /^wiki:[a-z]{2,3}:\d+$/.test(book)) { L = "the article"; H = "/read/?wiki=" + encodeURIComponent(book.slice(5)) + (q.get("ch") ? "&ch=" + encodeURIComponent(q.get("ch")) : ""); }
         else if (book && /^song:[a-z0-9-]+$/.test(book)) { L = "the song"; H = "/read/?song=" + encodeURIComponent(book.slice(5)) + (q.get("ch") && q.get("ch") !== "0" ? "&ch=" + encodeURIComponent(q.get("ch")) : ""); }
@@ -458,7 +460,7 @@
           else if (q.get("cm") === "1") { if (item.meta && item.title) put("tt-attribution", "tt-attribution__title", false, item.title); }
           else put("tt-custom-header", "tt-custom-title", false, item.title || "Untitled");
         }
-        else if (mode === "poem" || mode === "parable") put("tt-attribution", "tt-attribution__title", true, "");
+        else if (mode === "poem" || mode === "parable" || mode === "correspondence" || mode === "myth") put("tt-attribution", "tt-attribution__title", true, "");
       }catch(e){}
     })();
   {% endminscript %}</script>

@@ -2348,7 +2348,13 @@ async function buildText() {
   /* The modes on /modes/ (release 114 on): one round of the mode. */
   if (puzzle && puzzle.owns(state.mode)) {
     state._missingText = "";
-    return await puzzle.text();
+    const text = await puzzle.text();
+    /* A letter or a myth (release 262) names itself over the text and
+       its writer and edition under it, as a poem does, and a run typed
+       to its end marks it typed on its list (corpusProgress, below). */
+    const round = puzzle.round;
+    if (round && round.meta && puzzle.kind && puzzle.kind.pd) state._customMeta = { ...round.meta };
+    return text;
   }
   if (state.mode === "idiom") {
     try {
@@ -5062,6 +5068,9 @@ function renderBackLink() {
   /* The proverbs' and the riddles' lists (release 215). */
   else if (from === "proverb") { place = "proverbs"; href = "/proverbs/"; }
   else if (from === "riddle") { place = "riddles"; href = "/riddles/"; }
+  /* The letters' and the myths' lists (release 262). */
+  else if (from === "correspondence") { place = "Correspondence"; href = "/correspondence/"; }
+  else if (from === "myth") { place = "myths"; href = "/myths/"; }
   else if (from === "dictionary") { place = "the dictionary"; href = "/library/dictionary/" + (/^[a-z0-9-]{1,80}$/.test(params.get("wid") || "") ? "#" + params.get("wid") : ""); }
   else if (state.bookSlug && state._bookMissing && isWiki()) { place = "Wikipedia"; href = "/wikipedia/"; }
   else if (state.bookSlug && state._bookMissing && isSong()) { place = "songs"; href = "/songs/"; }

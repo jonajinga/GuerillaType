@@ -24,7 +24,7 @@ export default {
       row("quote", "Quote", "/practice/?mode=quote"), row("dialogue", "Dialogue", "/practice/?mode=dialogue"),
       row("dictionary", "Dictionary", "/practice/?mode=dictionary"), row("zen", "Zen", "/practice/?mode=zen", true),
     ] },
-    { id: "sayings", title: "Words and sayings", rows: ["proverb", "riddle", "blank", "morse"].map(kind) },
+    { id: "sayings", title: "Words and sayings", rows: ["proverb", "riddle", "blank", "morse", "correspondence", "myth"].map(kind) },
     { id: "numbers", title: "Numbers", rows: ["numbers", "math", "numpad"].map(kind) },
     { id: "quizzes", title: "Quizzes", rows: quizPages.map(quiz) },
     { id: "constants", title: "Endless runs", rows: runs("constants") },

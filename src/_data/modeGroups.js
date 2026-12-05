@@ -31,6 +31,9 @@ export default [
       row("riddle", "Riddles", "Read a riddle and type its answer.", "circle-help", { count: c.riddle, unit: "riddles" }),
       row("blank", "Fill in the blank", "A quote with one word missing.", "text-cursor-input", { count: c.blank, unit: "sentences" }),
       row("morse", "Morse code", "Read or hear the code, and type the letters.", "radio"),
+      /* Release 262 (plans/modes.md, items 3 and 6). */
+      row("correspondence", "Correspondence", "A famous letter, whole, as it was printed.", "feather", { count: c.correspondence, unit: "letters" }),
+      row("myth", "Myths", "A myth as Thomas Bulfinch told it.", "castle", { count: c.myth, unit: "myths" }),
     ],
   },
   {
