@@ -10,14 +10,18 @@
   let reduced = media.matches;
   window.sceneRunning = () => RUN.size;
 
-  /* run an anime.js animation of a plain object; resolves when done (at once under reduced motion) */
+  /* run an anime.js animation of a plain object; resolves when done (at once under reduced motion). A tween
+     given a job (o.job) can be cut short: job.cancel() stops it and resolves it where it stands. */
   function tween(obj, to, o = {}) {
     if (reduced && !o.force) { Object.assign(obj, to); o.onUpdate && o.onUpdate(); return Promise.resolve(); }
+    if (o.job && o.job.dead) return Promise.resolve();
     return new Promise((res) => {
-      const a = animate(obj, { ...to, duration: o.duration || 600, ease: o.ease || "linear", loop: o.loop || 0, alternate: !!o.alternate, delay: o.delay || 0,
+      const rec = { a: null, res };
+      const a = rec.a = animate(obj, { ...to, duration: o.duration || 600, ease: o.ease || "linear", loop: o.loop || 0, alternate: !!o.alternate, delay: o.delay || 0,
         onUpdate: () => o.onUpdate && o.onUpdate(),
-        onComplete: () => { RUN.delete(a); res(); } });
+        onComplete: () => { RUN.delete(a); o.job && o.job.tweens.delete(rec); res(); } });
       RUN.add(a);
+      if (o.job) o.job.tweens.add(rec);
     });
   }
   const loops = [];
@@ -26,7 +30,7 @@
       stop() { if (L.a) { L.a.pause(); RUN.delete(L.a); L.a = null; } o.rest && o.rest(); } };
     loops.push(L); return L;
   }
-  const wait = (ms) => (reduced ? Promise.resolve() : tween({ t: 0 }, { t: 1 }, { duration: ms }));
+  const wait = (ms, job) => (reduced ? Promise.resolve() : tween({ t: 0 }, { t: 1 }, { duration: ms, job }));
   const setCls = (c, on) => svgs.forEach((s) => s.classList.toggle(c, on));
   const press = (id, on) => { const b = document.getElementById(id); if (b) b.setAttribute("aria-pressed", on ? "true" : "false"); };
 
@@ -101,24 +105,59 @@
   }
   const gor = figure($("#mGor"), "gp"), dog = figure($("#mDog"), "dp");
   const deskGor = $("#deskGor"), bedDog = $("#bedDog");
-  // walking along the floor grid: one straight leg at a time, the two walk frames swapping by distance
-  async function walkTo(F, pts, frames, speed) {
+  // walking along the floor grid: one straight leg at a time, the walk frames swapping by distance (step)
+  async function walkTo(F, pts, frames, speed, job, step = 0.22) {
     for (const [u, v] of pts) {
+      if (job && job.dead) return;
       const du = u - F.u, dv = v - F.v, len = Math.hypot(du, dv); if (len < 1e-3) continue;
-      // the sprite faces screen right (+u, -v); it turns for the other two directions
-      F.face(du < -1e-3 || dv > 1e-3);
+      // the sprite faces screen right; it turns for a leg that runs left on the screen (a pure diagonal keeps its facing)
+      if (Math.abs(du - dv) > 1e-3) F.face(du - dv < 0);
       const o = { u: F.u, v: F.v }, start = [F.u, F.v];
-      await tween(o, { u, v }, { duration: len * speed, onUpdate: () => { F.place(o.u, o.v); const d = Math.hypot(o.u - start[0], o.v - start[1]); F.show(frames[Math.floor(d / 0.22) % 2]); } });
+      await tween(o, { u, v }, { job, duration: len * speed, onUpdate: () => { F.place(o.u, o.v); const d = Math.hypot(o.u - start[0], o.v - start[1]); F.show(frames[Math.floor(d / step) % frames.length]); } });
+      if (job && job.dead) return;
       F.place(u, v);
     }
   }
-  const SEAT_OFF = [0.5, 1.8], DOOR_SPOT = [0.85, 2.75];
-  let where = "desk", busy = false;
+  const CFG = __CFG__, SEAT_OFF = CFG.seat, DOOR_SPOT = [0.85, 2.75];
+  let where = "desk", busy = false, job = null;
   const lock = async (fn) => { if (busy) return; busy = true; try { await fn(); } finally { busy = false; } };
-  async function standUp() { if (where !== "desk") return; deskGor.style.display = "none"; gor.on(true); gor.face(false); gor.show("idle"); gor.place(...SEAT_OFF); where = "floor"; await wait(250); }
-  async function sitDown() { await walkTo(gor, [[SEAT_OFF[0], 1.8], SEAT_OFF], ["walk1", "walk2"], 650); gor.show("idle"); await wait(200); gor.on(false); deskGor.style.display = ""; where = "desk"; }
+  async function standUp(j) { if (where !== "desk") return; deskGor.style.display = "none"; gor.on(true); gor.face(false); gor.show("idle"); gor.place(...SEAT_OFF); where = "floor"; await wait(250, j); }
+  async function sitDown(j) { await walkTo(gor, [SEAT_OFF], ["walk1", "walk2"], 650, j); if (j && j.dead) return; gor.show("idle"); await wait(200, j); if (j && j.dead) return; gor.on(false); deskGor.style.display = ""; where = "desk"; }
+  const snapDesk = () => { gor.on(false); deskGor.style.display = ""; where = "desk"; };
   const toDoor = async () => { await standUp(); if (where === "door") return; await walkTo(gor, [[1.7, SEAT_OFF[1]], [1.7, DOOR_SPOT[1]], DOOR_SPOT], ["walk1", "walk2"], 650); gor.face(true); gor.show("idle"); where = "door"; };
   const fromDoor = async () => { await walkTo(gor, [[1.7, DOOR_SPOT[1]], [1.7, SEAT_OFF[1]], SEAT_OFF], ["walk1", "walk2"], 650); await sitDown(); };
+
+  /* ---- a way across the floor: round the furniture (a grid search over the things' footprints, pulled straight) ---- */
+  const BLOCK = ["desk", "bookcase", "stove", "bed", "lamp", "plant", "stool"];
+  function route(from, to) {
+    const rects = BLOCK.map((id) => $(`.l-things > [data-id="${id}"]`, room)).filter(Boolean).map((g) => g.dataset.fb.split(" ").map(Number));
+    const H = 0.1, R = 0.27, U0 = 0.2, U1 = 4.85, V0 = 0.2, V1 = 3.85, NU = Math.round((U1 - U0) / H) + 1, NV = Math.round((V1 - V0) / H) + 1;
+    const near = (u, v, p) => Math.hypot(u - p[0], v - p[1]) < 0.45;
+    const free = (u, v) => near(u, v, from) || near(u, v, to) || (u >= U0 && u <= U1 && v >= V0 && v <= V1 && !rects.some(([a, b, c, d]) => u > a - R && u < c + R && v > b - R && v < d + R));
+    const clear = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.04); for (let i = 0; i <= n; i++) if (!free(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)) return false; return true; };
+    if (clear(from, to)) return [to];
+    const cell = (p) => [Math.max(0, Math.min(NU - 1, Math.round((p[0] - U0) / H))), Math.max(0, Math.min(NV - 1, Math.round((p[1] - V0) / H)))];
+    const pos = (i, k) => [U0 + i * H, V0 + k * H], key = (i, k) => i * NV + k;
+    const [si, sk] = cell(from), [gi, gk] = cell(to), g = new Map([[key(si, sk), 0]]), prev = new Map(), open = [[0, si, sk]], done = new Set();
+    let found = false;
+    while (open.length) {
+      open.sort((a, b) => a[0] - b[0]); const [, i, k] = open.shift(), kk = key(i, k);
+      if (done.has(kk)) continue; done.add(kk);
+      if (i === gi && k === gk) { found = true; break; }
+      for (const [di, dk] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        const a = i + di, b = k + dk; if (a < 0 || b < 0 || a >= NU || b >= NV) continue;
+        const [pu, pv] = pos(a, b); if (!free(pu, pv)) continue;
+        const c = g.get(kk) + Math.hypot(di, dk); if (c >= (g.get(key(a, b)) ?? 1e9)) continue;
+        g.set(key(a, b), c); prev.set(key(a, b), kk); open.push([c + Math.hypot(a - gi, b - gk), a, b]);
+      }
+    }
+    if (!found) return [to];
+    const pts = []; for (let n = key(gi, gk); n !== undefined; n = prev.get(n)) pts.unshift(pos(Math.floor(n / NV), n % NV));
+    pts[0] = from; pts[pts.length - 1] = to;
+    const out = [], at0 = [0]; let a = 0;                      // pull the string straight: the farthest point still in sight
+    while (a < pts.length - 1) { let b = pts.length - 1; while (b > a + 1 && !clear(pts[a], pts[b])) b--; out.push(pts[b]); a = b; }
+    return out;
+  }
 
   /* ---- the door: a flipbook of its leaf every 7.5 degrees ---- */
   const dfs = $$(".df", room);
@@ -133,10 +172,10 @@
     if (!dogOut) {
       await toDoor(); if (doorA < 90) await door(true);
       bedDog.style.display = "none"; dog.on(true); dog.face(true); dog.show("sit"); dog.place(...BED); await wait(300);
-      await walkTo(dog, [[BED[0], 2.3], [2.55, 2.3], [2.55, 2.95]], ["runA", "runB"], 260); dog.face(true);
+      await walkTo(dog, [[BED[0], 2.3], [2.55, 2.3], [2.55, 2.95]], ["runA", "runC", "runB", "runD"], 260, null, 0.12); dog.face(true);
       dog.face(true); dog.show("sit"); gor.face(false); gor.show("greet"); dogOut = true; await wait(900); gor.show("idle");
     } else {
-      await walkTo(dog, [[2.55, 2.3], [BED[0], 2.3], BED], ["runA", "runB"], 330);
+      await walkTo(dog, [[2.55, 2.3], [BED[0], 2.3], BED], ["runA", "runC", "runB", "runD"], 330, null, 0.12);
       dog.on(false); bedDog.style.display = ""; dogOut = false;
     }
   }
@@ -145,6 +184,7 @@
     await standUp(); gor.show("stretch"); await wait(1500); gor.show("idle"); await wait(250);
     if (back) await sitDown();
   }
+
 
   /* ---- small movements ---- */
   // typing: the hands take turns on the keys
@@ -183,17 +223,66 @@
   });
   const startAll = () => loops.forEach((l) => l.start()), stopAll = () => { loops.forEach((l) => l.stop()); for (const a of RUN) a.pause(); RUN.clear(); };
 
-  /* ---- buttons ---- */
+  /* ---- the switches: the gorilla goes to each one, reaches it, and the thing changes as the hand lands ---- */
   const on = { lamp: false, radio: false, fire: false, lights: false };
+  function setSwitch(s, v) { on[s] = v; click(v); setCls("s-" + s, v); press("s-" + s, v); if (s === "fire") fireSound(v && !muted); if (s === "radio") radioSound(v && !muted); }
+  const newJob = () => { const j = { dead: false, tweens: new Set(), phase: "", applied: false, apply: null,
+    cancel() { j.dead = true; for (const t of [...j.tweens]) { t.a.pause(); RUN.delete(t.a); t.res(); } j.tweens.clear(); },
+    finish() { if (!j.applied) { j.applied = true; j.apply && j.apply(); } } }; return j; };
+  window.sceneJob = () => (job ? job.phase : "");
+  async function operate(s) {
+    const flip = () => setSwitch(s, !on[s]);
+    if (reduced) { flip(); return; }                      // reduced motion: it changes at once, the gorilla stays at the desk
+    if (job) { const old = job; job = null; old.cancel(); old.finish(); }   // a second press: the pending change lands now, the new one starts from here
+    else if (busy) { flip(); return; }                    // another move holds the gorilla: the switch just changes
+    const j = newJob(); job = j; busy = true; j.apply = flip;
+    const cfg = CFG.sw[s], gone = () => j.dead;
+    try {
+      if (where === "desk") { j.phase = "up"; await standUp(j); if (gone()) return; }
+      j.phase = "walk"; gor.show("walk1");
+      await walkTo(gor, route([gor.u, gor.v], cfg.spot), ["walk1", "walk2"], 650, j); if (gone()) return;
+      gor.face(cfg.mir); gor.show("idle"); await wait(160, j); if (gone()) return;
+      j.phase = "reach";
+      gor.show(`r-${s}-0`); await wait(240, j); if (gone()) return;
+      gor.show(`r-${s}-1`); await wait(100, j); if (gone()) return;
+      j.phase = "touch"; j.finish();                       // the hand is on it: the thing changes now, with its click
+      await wait(560, j); if (gone()) return;
+      gor.show(`r-${s}-0`); await wait(200, j); if (gone()) return;
+      gor.show("idle"); await wait(160, j); if (gone()) return;
+      j.phase = "back"; gor.show("walk1");
+      await walkTo(gor, route([gor.u, gor.v], SEAT_OFF), ["walk1", "walk2"], 650, j); if (gone()) return;
+      j.phase = "sit"; await sitDown(j);
+    } finally { if (job === j) { job = null; busy = false; j.phase = ""; } }
+  }
+
+  /* ---- a fade between times of day: a still copy of what was there fades out over the new look ---- */
+  const dropGhosts = () => $$(".ghost").forEach((g) => g.parentNode.removeChild(g));
+  function crossfade() {
+    if (reduced) return;
+    dropGhosts();
+    const ghosts = svgs.map((sv) => {
+      const w = document.createElement("div");
+      w.innerHTML = sv.outerHTML.replace(/\bid="([^"]+)"/g, 'id="$1-g"').replace(/url\(#([^)]+)\)/g, "url(#$1-g)");
+      const g = w.firstElementChild; g.classList.add("ghost"); g.removeAttribute("role"); g.setAttribute("aria-hidden", "true");
+      sv.parentNode.appendChild(g); return g;
+    });
+    const o = { t: 1 };
+    tween(o, { t: 0 }, { duration: 600, ease: "inOutSine", onUpdate: () => ghosts.forEach((g) => (g.style.opacity = o.t.toFixed(3))) }).then(() => ghosts.forEach((g) => g.parentNode && g.parentNode.removeChild(g)));
+  }
+
+  /* ---- buttons ---- */
   const go = (id, fn) => document.getElementById(id).addEventListener("click", () => { audio(); fn(); });
   go("walk", () => lock(async () => { click(); if (where === "door") await fromDoor(); else await toDoor(); }));
   go("stretch", () => lock(async () => { click(); await stretch(); }));
   go("door", () => lock(async () => { click(); await door(doorA < 45); }));
   go("greet", () => lock(async () => { click(); await greet(); }));
-  for (const t of ["day", "dusk", "night"]) go("t-" + t, () => { click(); ["day", "dusk", "night"].forEach((x) => { setCls("t-" + x, x === t); press("t-" + x, x === t); }); setCls("s-porch", t !== "day"); });
-  for (const s of Object.keys(on)) go("s-" + s, () => { on[s] = !on[s]; click(on[s]); setCls("s-" + s, on[s]); press("s-" + s, on[s]); if (s === "fire") fireSound(on[s] && !muted); if (s === "radio") radioSound(on[s] && !muted); });
+  for (const t of ["day", "dusk", "night"]) go("t-" + t, () => { click(); if (!svgs[0].classList.contains("t-" + t)) crossfade(); ["day", "dusk", "night"].forEach((x) => { setCls("t-" + x, x === t); press("t-" + x, x === t); }); setCls("s-porch", t !== "day"); });
+  for (const s of Object.keys(on)) go("s-" + s, () => operate(s));
   go("mute", () => { muted = !muted; press("mute", muted); master.gain.value = muted ? 0 : 0.5; if (muted) { fireSound(false); radioSound(false); } else { fireSound(on.fire); radioSound(on.radio); } });
-  const setReduced = (r) => { reduced = r; press("reduce", r); if (r) stopAll(); else startAll(); };
+  const setReduced = (r) => {
+    reduced = r; press("reduce", r);
+    if (r) { if (job) { const j = job; job = null; j.cancel(); j.finish(); busy = false; snapDesk(); } dropGhosts(); stopAll(); } else startAll();
+  };
   document.getElementById("reduce").addEventListener("click", () => setReduced(!reduced));
   media.addEventListener("change", () => setReduced(media.matches));
   const setTheme = (dark) => { document.body.classList.toggle("dark", dark); svgs.forEach((s) => { s.classList.toggle("m-dark", dark); s.classList.toggle("m-light", !dark); }); press("theme", dark); };

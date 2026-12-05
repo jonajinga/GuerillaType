@@ -1,5 +1,5 @@
 /* The scene's board: node art/quarters/iso/scene/scene-board.mjs (after scene.mjs) -> scene-board.html and
-   scene-board.png, and two frames of the live page: scene-walk.png (mid-walk) and scene-night.png.
+   scene-board.png, and two frames of the live page: scene-walk.png (mid-walk) scene-night.png and scene-switch.png (the gorilla's hand on the radio).
    Every still on its own page color at phone width (390 px), and blurred and gray copies of the inside by
    day and by night, to judge the value structure. */
 import fs from "node:fs";
@@ -47,5 +47,14 @@ await lp.waitForTimeout(4200);
 for (const id of ["#t-night", "#s-lamp", "#s-fire", "#s-lights", "#s-radio", "#theme"]) await lp.click(id);
 await lp.waitForTimeout(600);
 await lp.screenshot({ path: path.join(here, "scene-night.png"), fullPage: true });
+// the gorilla at a switch: the radio, the hand on it, at dusk
+const sp = await b.newPage({ viewport: { width: 1280, height: 1000 } });
+await sp.goto("file://" + path.join(here, "scene.html"));
+await sp.waitForTimeout(500);
+await sp.click("#t-dusk"); await sp.waitForTimeout(800);
+await sp.click("#s-radio");
+for (let i = 0; i < 400; i++) { if ((await sp.evaluate(() => window.sceneJob())) === "touch") break; await sp.waitForTimeout(40); }
+await sp.waitForTimeout(100);
+await sp.screenshot({ path: path.join(here, "scene-switch.png"), fullPage: true });
 await b.close();
-console.log("scene-board.png, scene-walk.png, scene-night.png written");
+console.log("scene-board.png, scene-walk.png, scene-night.png, scene-switch.png written");

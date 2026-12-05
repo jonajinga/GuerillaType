@@ -13,6 +13,7 @@ import { paintInside, STATE_CSS, SWITCHES } from "./paint.mjs";
 import { buildOutside, paintOutside } from "./outside.mjs";
 import { tokens, cssDecl, usedNames, PAGES } from "./lib.mjs";
 import { POSES } from "./figures.mjs";
+import { switchPoses } from "./switches.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const S = 64, OS = 40, f = S / K_MARK, fd = S / K_DOG;
@@ -59,12 +60,20 @@ room = room.replace('<g data-id="dog"', '<g id="bedDog" data-id="dog"');
 }
 // the figures that move: each pose drawn at its ground point (0, 0), shown one at a time; a shadow under it
 const shadowE = (rx, ry) => `<ellipse cx="${(0.06 * S).toFixed(1)}" cy="${(0.02 * S).toFixed(1)}" rx="${(rx * S).toFixed(1)}" ry="${(ry * S).toFixed(1)}" fill="var(--sx-shadow)" fill-opacity=".34" filter="url(#ib1)"/>`;
-const gPose = (pn, face) => gorillaSvg(POSES[pn], face, 0, 0, f, [POSES[pn].hip[0], 450]);
-const mGor = `<g id="mGor" data-id="gorilla-floor" style="display:none" transform="translate(0 0)">${shadowE(0.5, 0.2)}<g class="mir">`
+// the rim light sits on one group that is never mirrored (the filter's offsets are in screen px), so a figure
+// facing left is lit from the same side as one facing right
+const gPose = (pn, face) => gorillaSvg(POSES[pn], face, 0, 0, f, [POSES[pn].hip[0], 450], false, "gorilla", false);
+const gPoseOf = (pose, face = "plain") => gorillaSvg(pose, face, 0, 0, f, [pose.hip[0], 450], false, "gorilla", false);
+
+const { REACH, SWITCH_CFG } = switchPoses(sc, f);
+
+const mGor = `<g id="mGor" data-id="gorilla-floor" style="display:none" transform="translate(0 0)">${shadowE(0.5, 0.2)}<g class="rimwrap" filter="url(#mrim)"><g class="mir">`
   + ["idle", "walk1", "walk2", "stretch"].map((pn) => `<g class="gp" data-p="${pn}"${pn === "idle" ? "" : ' visibility="hidden"'}>${gPose(pn, "plain")}</g>`).join("")
-  + `<g class="gp" data-p="greet" visibility="hidden">${gPose("idle", "surprised")}</g></g></g>`;
-const mDog = `<g id="mDog" data-id="dog-floor" style="display:none" transform="translate(0 0)">${shadowE(0.36, 0.13)}<g class="mir">`
-  + ["sit", "runA", "runB"].map((pn, i) => `<g class="dp" data-p="${pn}"${i ? ' visibility="hidden"' : ""}>${dogSvg(pn, 0, 0, fd)}</g>`).join("") + `</g></g>`;
+  + Object.entries(REACH).map(([id, ps]) => ps.map((p, i) => `<g class="gp" data-p="r-${id}-${i}" visibility="hidden">${gPoseOf(p, "plain")}</g>`).join("")).join("")
+  + `<g class="gp" data-p="greet" visibility="hidden">${gPose("idle", "surprised")}</g></g></g></g>`;
+const RUNS = ["runA", "runC", "runB", "runD"];
+const mDog = `<g id="mDog" data-id="dog-floor" style="display:none" transform="translate(0 0)">${shadowE(0.36, 0.13)}<g class="rimwrap" filter="url(#mrim)"><g class="mir">`
+  + ["sit", ...RUNS].map((pn, i) => `<g class="dp" data-p="${pn}"${i ? ' visibility="hidden"' : ""}>${dogSvg(pn, 0, 0, fd, false, "dog", false)}</g>`).join("") + `</g></g></g>`;
 room = replaceG(room, 'class="l-things"', (g) => g.slice(0, -4) + mGor + mDog + "</g>");
 
 /* ---- the outside (summer), with falling leaves over the trees ---- */
@@ -106,6 +115,8 @@ button[aria-pressed="true"]{background:#2b2219;color:#f4f1ea}
 body.dark button[aria-pressed="true"]{background:#eee6d8;color:#1d1c1a}
 button:focus-visible{outline:3px solid #c8372d;outline-offset:2px}
 svg{display:block;width:100%;height:auto}
+.pane{position:relative}
+.ghost{position:absolute;left:0;top:0;pointer-events:none}
 .views{display:grid;grid-template-columns:1fr;gap:12px}
 @media (min-width:900px){.views{grid-template-columns:1.1fr 1fr;align-items:center}}
 ${css}
@@ -118,8 +129,8 @@ ${css}
 <div class="bar" role="group" aria-label="Switches"><span>Switches</span>${btn("s-lamp", "Lamp", ' aria-pressed="false"')}${btn("s-radio", "Radio", ' aria-pressed="false"')}${btn("s-fire", "Fireplace", ' aria-pressed="false"')}${btn("s-lights", "Lights", ' aria-pressed="false"')}</div>
 <div class="bar" role="group" aria-label="Page"><span>Page</span>${btn("mute", "Mute", ' aria-pressed="false"')}${btn("reduce", "Reduce motion", ' aria-pressed="false"')}${btn("theme", "Dark page", ' aria-pressed="false"')}</div>
 <div class="views">
-${svgOpen(base.vb, "room", "The main room: a gorilla types at a desk, a dog sleeps in its bed by the stove")}${room}</svg>
-${svgOpen(out.vb, "yard", "The house from outside in summer, with a garden, a path, a fence and a flag")}${outside}</svg>
+<div class="pane">${svgOpen(base.vb, "room", "The main room: a gorilla types at a desk, a dog sleeps in its bed by the stove")}${room}</svg></div>
+<div class="pane">${svgOpen(out.vb, "yard", "The house from outside in summer, with a garden, a path, a fence and a flag")}${outside}</svg></div>
 </div>
 </main>
 <script>
@@ -129,7 +140,7 @@ ${license.replace(/\*\//g, "* /")}
 ${anime}
 </script>
 <script>
-${fs.readFileSync(path.join(here, "scene-live.js"), "utf8").replace("__S__", S).replace("__OS__", OS)}
+${fs.readFileSync(path.join(here, "scene-live.js"), "utf8").replace("__S__", S).replace("__OS__", OS).replace("__CFG__", JSON.stringify({ seat: [Math.round((G.u + 0.1) * 100) / 100, Math.round((G.v + 0.5) * 100) / 100], sw: SWITCH_CFG }))}
 </script>
 </body></html>`;
 fs.writeFileSync(path.join(here, "scene.html"), html);

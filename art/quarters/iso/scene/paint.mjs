@@ -7,7 +7,7 @@
 
 import { group } from "../kit.mjs";
 import { rot } from "../kit.mjs";
-import { leaves, bbOf, sorted, unrot } from "./lib.mjs";
+import { leaves, bbOf, sorted, unrot, STATE_RIM, RIM_DEFS } from "./lib.mjs";
 import { STOOL, LAMP } from "./props.mjs";
 
 export const SWITCHES = ["lamp", "radio", "fire", "lights", "porch"];
@@ -16,14 +16,14 @@ export const STATE_CSS = [
   `.sx:not(.t-day) .only-day,.sx:not(.t-dusk) .only-dusk,.sx:not(.t-night) .only-night,.sx.t-day .not-day,.sx.t-night .not-night{display:none}`,
   `.sx.t-day .pool{opacity:.28}.sx.t-dusk .pool{opacity:.75}.sx.t-day .glow-top{opacity:.18}.sx.t-dusk .glow-top{opacity:.6}`,
   `.sx .glow-top{mix-blend-mode:screen}`,
-  `.sx.t-dusk .gorilla,.sx.t-dusk .dog{filter:brightness(.88)}.sx.t-night .gorilla,.sx.t-night .dog{filter:brightness(.7)}`,
+  STATE_RIM,
 ].join("");
 
 const fr = (x, y) => rot(x, y, 2, 5, 4); // world to frame, for the inside's view 2
 
 export function paintInside(sc) {
   const { R, sh, nodes, rug, S, pre } = sc, at = R.at, n = R.num;
-  const defs = [R.filters()], out = {};
+  const defs = [R.filters(), RIM_DEFS], out = {};
   const P = (pts) => pts.map((q) => q.map(n).join(" ")).join(" ");
   const poly = (pts) => `M${P(pts)}Z`;
   const stop = (o, c, a) => `<stop offset="${o}" style="stop-color:var(--${c});stop-opacity:${a}"/>`;
@@ -147,6 +147,7 @@ export function paintInside(sc) {
   let shadows = "";
   for (const q of nodes) {
     if (q.shadow !== "floor") continue;
+    if (q.feet) { for (const [x, y, rx, ry] of q.feet) shadows += `<ellipse cx="${n(x + 0.05 * S)}" cy="${n(y + 0.01 * S)}" rx="${n(rx * 1.3)}" ry="${n(ry * 1.5)}" fill="var(--sx-shadow)" fill-opacity=".32" filter="url(#${pre}b2)"/><ellipse cx="${n(x)}" cy="${n(y + 0.01 * S)}" rx="${n(rx * 1.05)}" ry="${n(ry * 1.15)}" fill="var(--sx-shadow)" fill-opacity=".62" filter="url(#${pre}b1)"/>`; continue; }
     if (q.sprite) { const [u, v, rx, ry] = q.sprite, [x, y] = at(u, v, 0), [x2, y2] = at(u + 0.15, v + 0.04, 0); shadows += `<ellipse cx="${n(x2)}" cy="${n(y2)}" rx="${n(rx * 1.22 * S)}" ry="${n(ry * 0.9 * S)}" fill="var(--sx-shadow)" fill-opacity=".28" filter="url(#${pre}b2)"/><ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(rx * S)}" ry="${n(ry * 0.6 * S)}" fill="var(--sx-shadow)" fill-opacity=".42" filter="url(#${pre}b1)"/>`; continue; }
     let b = bbOf([q.node]);
     if (q.foot) { const cx = (b[0] + b[3]) / 2, cy = (b[1] + b[4]) / 2, h = q.foot / 2; b = [cx - h, cy - h, 0, cx + h, cy + h, b[5]]; }

@@ -12,7 +12,7 @@
    The dog. Pets are ink with paper slits, in the mark's language (STANDARD, section 3): flat slabs, round
    ends, the near legs parted from the body by a slit of the page, and the bandana's red as the one color.
    Drawn in its own grid: ground at y 0, facing +x, about 130 units long. Poses: lie (asleep in its bed),
-   runA and runB (two frames of a run), sit (greeting). */
+   runA, runC, runB, runD (four frames of a run, in that order), sit (greeting). */
 
 import { figure, POSES, layout } from "/home/user/gt-avatars/art/avatars/body.mjs";
 export { POSES, layout, figure };
@@ -47,11 +47,22 @@ function faceBody(kind) {
 export const faceHead = (kind = "plain") => (tf, o = {}) => `<path d="${HEAD_D}" transform="${tf}" fill="${BODY}"/><g transform="${tf}"${o.back ? "" : ` class="face face-${kind}"`}>${o.back ? FACE.replace(/<path d="M3[3-9]\d[^"]*" fill="var\(--paper-c\)"[^>]*\/>/g, "") : faceBody(kind)}</g>`;
 
 /* ---- the gorilla's poses for the scene ------------------------------------------------------------------ */
-/* At the desk: the body's type pose, its hands and head unchanged, on the room's own chair (seat: false),
-   with the feet set down on the floor below the chair's seat (dz, in mark units: the seat's height). */
-export function deskPose(dz) {
-  const p = POSES.type;
-  return { ...p, prop: undefined, seat: false, desk: false, feet: [[p.hip[0] + 74, p.hip[1] + dz - 14], [p.hip[0] + 58, p.hip[1] + dz - 16]] };
+/* At the desk: the body's type pose on the room's own stool (o.seat false in gorilla()), its head unchanged.
+   dz is how far the floor lies below the seat, in mark units (the stool's seat height times K_MARK); raise lifts
+   both hands by that many units, so the fingertips still meet the keys when the seat is lower than the pose's
+   own cushion. The feet come down to the floor: the thigh runs forward from the hip and the shin down, the
+   sole flat on the floor plane (the body solves both bones by IK from the hip to the ankle). The near hip,
+   the thigh and the shin lengths are the body's (body.mjs: U.hipNear, LEG_LONG). */
+export const SEATED = { hipNear: [44, -14], hipFar: [8, -18], thigh: 62, shin: 58, footX: [96, 78] };
+export function deskPose(dz, raise = 0) {
+  const p = POSES.type, [hx, hy] = p.hip;
+  return { ...p, prop: undefined, desk: false, hands: p.hands.map((h) => ({ ...h, at: [h.at[0], h.at[1] - raise] })), feet: [[hx + SEATED.footX[0], hy + dz - 14], [hx + SEATED.footX[1], hy + dz - 14]] };
+}
+/* how the seated legs sit: for each foot the hip pivot, the ankle asked for, the distance and the most the
+   two bones can reach (the body clamps the ankle when it is out of reach, and the sole would float) */
+export function deskLegs(pose) {
+  const [hx, hy] = pose.hip, max = SEATED.thigh + SEATED.shin;
+  return pose.feet.map((f, i) => { const pv = [hx + SEATED[i ? "hipFar" : "hipNear"][0], hy + SEATED[i ? "hipFar" : "hipNear"][1]], d = Math.hypot(f[0] - pv[0], f[1] - pv[1]); return { pivot: pv, ankle: f, d, max, reach: d <= max - 0.01 }; });
 }
 /* where the fingertips meet the keys, in mark units: the pose's own key prop sits 50 below the wrist and
    24 behind it, its keytops rising to y = -8; the fingers land on it about 30 ahead of the wrist */
@@ -86,6 +97,43 @@ function parted(bodyDs, parts) {
 function arcSlit(bodyDs, d) { const id = `dogc${++DID}`; return `<clipPath id="${id}">${bodyDs.map((b) => `<path d="${b}"/>`).join("")}</clipPath><path d="${d}" fill="none" stroke="${PAPER}" stroke-width="6" stroke-linecap="round" clip-path="url(#${id})"/>`; }
 const leg = (a, b, w = 15) => cap(a, b, w);
 const paw = (x, y, f = 1) => ell(x + 4 * f, y - 3.5, 8, 4.5);
+/* a run frame from its numbers: the body slab, the neck, the tail, the collar, the head (x, y, tilt), the far
+   legs (hip, paw point and the paw's own x, y, direction), the near front leg, the near back thigh and shin.
+   A and B are the two extremes drawn first (reaching, then gathered); C and D lie between them, each with a
+   different pair of paws off the ground, so the cycle A C B D has a visible lift and a bob. */
+const mix = (a, b, t) => (Array.isArray(a) ? a.map((v, i) => mix(v, b[i], t)) : a + (b - a) * t);
+const RUN = {
+  A: { body: [[-38, -56], [34, -58]], neck: [[26, -60], [42, -82]], tail: [[-46, -64], [-68, -84]], band: [[28, -72], [46, -64]], head: [56, -90, -6],
+    ff: [[30, -44], [52, -10]], pff: [52, 0, 1], bf: [[-30, -46], [-54, -14]], pbf: [-60, 0, -1],
+    nf: [[26, -46], [58, -12]], bt: [[-26, -52], [-40, -28]], bs: [[-40, -28], [-64, -10]], pnf: [60, 0, 1], pnb: [-70, 0, -1] },
+  B: { body: [[-38, -58], [34, -60]], neck: [[26, -62], [42, -86]], tail: [[-46, -66], [-62, -90]], band: [[28, -74], [46, -66]], head: [56, -92, -2],
+    ff: [[24, -44], [8, -8]], pff: [6, 0, 1], bf: [[-30, -46], [-12, -8]], pbf: [-12, 0, 1],
+    nf: [[28, -46], [16, -8]], bt: [[-26, -54], [-14, -28]], bs: [[-14, -28], [-4, -8]], pnf: [16, 0, 1], pnb: [-2, 0, 1] },
+};
+{
+  const mid = Object.fromEntries(Object.keys(RUN.A).map((k) => [k, mix(RUN.A[k], RUN.B[k], 0.5)]));
+  // C: gathering. The body rides highest, the tail lifts, the front paws come off the ground, the back paws stay planted
+  RUN.C = JSON.parse(JSON.stringify(mid));
+  for (const k of ["body", "neck", "tail", "band"]) RUN.C[k] = RUN.C[k].map(([x, y]) => [x, y - 4]);
+  RUN.C.head = [mid.head[0], mid.head[1] - 4, mid.head[2] - 1];
+  RUN.C.ff[1][1] -= 2; RUN.C.nf[1][1] -= 4; RUN.C.pff[1] = -3; RUN.C.pnf[1] = -5;
+  RUN.C.bf[1][1] += 0; RUN.C.pbf[2] = 0; RUN.C.pnb[2] = 0;
+  // D: reaching again. The body is low and stretched, the back paws are off the ground, the front paws about to land
+  RUN.D = JSON.parse(JSON.stringify(mid));
+  for (const k of ["body", "neck", "tail", "band"]) RUN.D[k] = RUN.D[k].map(([x, y]) => [x + (k === "tail" ? -2 : 1), y - 1]);
+  RUN.D.head = [mid.head[0] + 1, mid.head[1] - 1, mid.head[2] - 3];
+  RUN.D.bf[1][1] -= 4; RUN.D.bs[1][1] -= 5; RUN.D.pbf[1] = -4; RUN.D.pnb[1] = -6; RUN.D.pbf[2] = 0; RUN.D.pnb[2] = 0;
+  RUN.D.nf[1][0] += 4; RUN.D.ff[1][0] += 4; RUN.D.pff[0] += 4; RUN.D.pnf[0] += 4;
+}
+function runFrame(P) {
+  const body = cap(P.body[0], P.body[1], 40), neck = cap(P.neck[0], P.neck[1], 30);
+  let s = ink(cap(P.tail[0], P.tail[1], 10));
+  s += ink(leg(P.ff[0], P.ff[1])) + ink(paw(P.pff[0], P.pff[1], P.pff[2])) + ink(leg(P.bf[0], P.bf[1])) + ink(paw(P.pbf[0], P.pbf[1], P.pbf[2])); // far legs
+  s += ink(body) + ink(neck) + band(cap(P.band[0], P.band[1], 10));
+  s += parted([body, neck], [leg(P.nf[0], P.nf[1]), cap(P.bt[0], P.bt[1], 26), leg(P.bs[0], P.bs[1])]);
+  s += ink(paw(P.pnf[0], P.pnf[1], P.pnf[2])) + ink(paw(P.pnb[0], P.pnb[1], P.pnb[2]));
+  return s + dogHead(P.head[0], P.head[1], P.head[2]);
+}
 const DOG = {
   // asleep in its bed, curled: the body a low loaf, the head down on the front paws, the tail round its feet
   lie: () => {
@@ -96,26 +144,10 @@ const DOG = {
     s += dogHead(58, -17, 8, true);
     return s;
   },
-  runA: () => {
-    const body = cap([-38, -56], [34, -58], 40), neck = cap([26, -60], [42, -82], 30);
-    let s = ink(cap([-46, -64], [-68, -84], 10)); // the tail, up
-    s += ink(leg([30, -44], [52, -10])) + ink(paw(52, 0)) + ink(leg([-30, -46], [-54, -14])) + ink(paw(-60, 0, -1)); // far legs
-    s += ink(body) + ink(neck) + band(cap([28, -72], [46, -64], 10));
-    s += parted([body, neck], [leg([26, -46], [58, -12]), cap([-26, -52], [-40, -28], 26), leg([-40, -28], [-64, -10])]);
-    s += ink(paw(60, 0)) + ink(paw(-70, 0, -1));
-    s += dogHead(56, -90, -6);
-    return s;
-  },
-  runB: () => {
-    const body = cap([-38, -58], [34, -60], 40), neck = cap([26, -62], [42, -86], 30);
-    let s = ink(cap([-46, -66], [-62, -90], 10));
-    s += ink(leg([24, -44], [8, -8])) + ink(paw(6, 0)) + ink(leg([-30, -46], [-12, -8])) + ink(paw(-12, 0)); // far legs, gathered
-    s += ink(body) + ink(neck) + band(cap([28, -74], [46, -66], 10));
-    s += parted([body, neck], [leg([28, -46], [16, -8]), cap([-26, -54], [-14, -28], 26), leg([-14, -28], [-4, -8])]);
-    s += ink(paw(16, 0)) + ink(paw(-2, 0));
-    s += dogHead(56, -92, -2);
-    return s;
-  },
+  runA: () => runFrame(RUN.A),
+  runC: () => runFrame(RUN.C),   // between A and B: the legs gather under the body, the front paws lifted, the body at its highest
+  runB: () => runFrame(RUN.B),
+  runD: () => runFrame(RUN.D),   // between B and A: the legs reach out again, the back paws lifted
   sit: () => {
     const body = cap([-18, -26], [16, -70], 40), haunch = ell(-14, -21, 27, 20);
     let s = ink(cap([-36, -6], [-68, -9], 10)); // the tail on the floor

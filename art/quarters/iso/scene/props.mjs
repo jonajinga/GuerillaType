@@ -40,7 +40,7 @@ function lift(s, dz) {
 export { lift };
 
 /* ---- the stool at the desk: a round seat on four splayed legs, a foot ring at the height the feet rest -- */
-export const STOOL = { seat: 0.62, rest: 0.2 };
+export const STOOL = { seat: 0.26, rest: 0.1 };
 function stool() {
   const w = 0.6, p = [], lg = 0.065, z = STOOL.seat;
   for (const [x, y] of [[0.08, 0.08], [w - 0.08 - lg, 0.08], [0.08, w - 0.08 - lg], [w - 0.08 - lg, w - 0.08 - lg]]) p.push(box(x, y, 0, lg, lg, z - 0.07, "woodDark"));

@@ -23,10 +23,12 @@ import { WALL_THINGS, WINDOW_THINGS } from "../wall-things.mjs";
 import { FLOOR_THINGS, resolve } from "../floor-things.mjs";
 import { PROPS, STOOL, LAMP, doorLeaf, frameBox, leafOf, flat, lift } from "./props.mjs";
 import { gorilla, deskPose, keyContact, dog, POSES } from "./figures.mjs";
-import { renderer, placeUV, unrot, leaves, bbOf, rbb, sorted, tag } from "./lib.mjs";
+import { renderer, placeUV, unrot, leaves, bbOf, rbb, sorted, tag, RIM_ID } from "./lib.mjs";
 
 export const CTX = { view: 2, W: 5, D: 4 };
-export const K_MARK = 235;     // the gorilla: mark units per floor square (the scale sheet shows why)
+export const K_MARK = 284;     // the gorilla: mark units per floor square (1.4 squares standing: the scale sheet shows it)
+export const SEAT_DZ = Math.round(STOOL.seat * K_MARK);                    // the floor, below the seat, in mark units
+export const DESK_RAISE = Math.round((0.62 - STOOL.seat) * K_MARK * 0.8);        // the hands rise this far above the old pose's for the lower seat (four fifths: the rest the arms bend)
 export const K_DOG = 122;      // the dog: its units per floor square
 export const WALL_FINISH = "wall-planks";
 const E = 1e-6;
@@ -88,8 +90,7 @@ function deskAndThings(ctx) {
    the seat in the frame. */
 function seatGorilla(R, kb) {
   const b = kb.bb, K = R.pj((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, b[5]);
-  const dz = Math.round((STOOL.seat - STOOL.rest) * K_MARK);
-  const pose = deskPose(dz), c = keyContact(pose), f = R.S / K_MARK, hip = pose.hip;
+  const pose = deskPose(SEAT_DZ, DESK_RAISE), c = keyContact(pose), f = R.S / K_MARK, hip = pose.hip;
   const sx = K[0] - f * (c[0] - hip[0]), sy = K[1] - f * (c[1] - hip[1]);
   // the frame point under (sx, sy) at the seat's height
   const cS = 0.8660254037844386 * R.S, du = sx / cS, sv = 2 * (sy + STOOL.seat * R.S) / R.S;
@@ -100,12 +101,13 @@ function seatGorilla(R, kb) {
 function spriteNode(id, fb, raw, cls) {
   return { id, bb: worldBB(...fb), raw, cls, polys: [], sprite: true };
 }
-const GOR_STYLE = "--ink-c:var(--q-ink);--paper-c:var(--q-paper);--band-c:var(--sx-band)";
-export function gorillaSvg(pose, face, x, y, f, hip, mirror = false, cls = "gorilla") {
-  return `<g class="${cls}" style="${GOR_STYLE}" transform="translate(${r2(x)} ${r2(y)}) scale(${mirror ? -r4(f) : r4(f)} ${r4(f)}) translate(${-hip[0]} ${-hip[1]})">${gorilla(pose, face)}</g>`;
+export const MARK_STYLE = "--ink-c:var(--sx-mark-ink);--paper-c:var(--sx-mark-paper);--band-c:var(--sx-band)";
+const GOR_STYLE = MARK_STYLE;
+export function gorillaSvg(pose, face, x, y, f, hip, mirror = false, cls = "gorilla", rim = true) {
+  return `<g class="${cls}" style="${GOR_STYLE}"${rim ? ` filter="url(#${RIM_ID})"` : ""}><g transform="translate(${r2(x)} ${r2(y)}) scale(${mirror ? -r4(f) : r4(f)} ${r4(f)}) translate(${-hip[0]} ${-hip[1]})">${gorilla(pose, face)}</g></g>`;
 }
-export function dogSvg(pose, x, y, f, mirror = false, cls = "dog") {
-  return `<g class="${cls}" style="${GOR_STYLE}" transform="translate(${r2(x)} ${r2(y)}) scale(${mirror ? -r4(f) : r4(f)} ${r4(f)})">${dog(pose)}</g>`;
+export function dogSvg(pose, x, y, f, mirror = false, cls = "dog", rim = true) {
+  return `<g class="${cls}" style="${GOR_STYLE}"${rim ? ` filter="url(#${RIM_ID})"` : ""}><g transform="translate(${r2(x)} ${r2(y)}) scale(${mirror ? -r4(f) : r4(f)} ${r4(f)})">${dog(pose)}</g></g>`;
 }
 const r2 = (v) => Math.round(v * 100) / 100, r4 = (v) => Math.round(v * 10000) / 10000;
 
@@ -170,7 +172,11 @@ export function buildInside(o = {}) {
   const atDesk = !o.gorillaAt || o.gorillaAt === "desk";
   add(stool, "floor", { id: "stool", round: true });
   let gor = null;
-  if (atDesk) gor = add(spriteNode("gorilla", [G.u - 0.34, G.v - 0.28, STOOL.seat + 0.02, G.u + 0.34, G.v + 0.3, 2.4], gorillaSvg(G.pose, o.face || "focused", G.sx, G.sy, G.f, G.hip)), null, { id: "gorilla" });
+  if (atDesk) {
+    // the soles rest on the floor plane: a contact shadow under each foot (the heel to the toe is about 112 units)
+    const feet = G.pose.feet.map((ft) => [G.sx + G.f * (ft[0] + 16 - G.hip[0]), G.sy + G.f * (ft[1] + 14 - G.hip[1]), 0.5 * G.f * 112, 0.035 * S]);
+    gor = add(spriteNode("gorilla", [G.u - 0.34, G.v - 0.28, STOOL.seat + 0.02, G.u + 0.34, G.v + 0.3, 2.4], gorillaSvg(G.pose, o.face || "focused", G.sx, G.sy, G.f, G.hip)), "floor", { id: "gorilla", feet });
+  }
   else {
     const [gu, gv, pn, mir] = o.gorillaAt, p = POSES[pn], [x, y] = R.at(gu, gv, 0), f = S / K_MARK;
     // the pose's ground (y 450) sits on the floor

@@ -59,6 +59,8 @@ const SX = {
   dial: ["#ffd27a", "#ffcb66"], "dial-off": ["#8a7d63", "#5a5244"],
   star: ["#fff6d8", "#fff6d8"],
   band: [BAND, BAND],
+  "mark-ink": ["#1d1c1a", "#1d1c1a"],     // the characters' ink and paper in a room: fixed on both pages (owner, December 5, 2026)
+  "mark-paper": ["#f4f1ea", "#f4f1ea"],
   rain: ["#6f8ea3", "#a9c4d6"], wet: ["#ffffff", "#cfe3f0"],
   leafA: ["#c8641e", "#a8521a"], leafB: ["#d9a02a", "#b38420"], leafC: ["#9a3c1c", "#80301a"],
   blossom: ["#f6d5dc", "#c9a3ab"], "blossom-hi": ["#fff4f6", "#e8cdd2"],
@@ -74,7 +76,7 @@ const SKY = {
 };
 /* what time does to a token: night moves every color toward the night's blue and down in value; dusk
    warms and dims a little. Lights and the characters' ink and paper are left as they are. */
-const KEEP = /^(q-ink|q-paper|vb-line|sx-(edge|fire\d|bulb|bulb-hi|screen|screen-ink|dial|star|band|sky\w*|warm|fire|cool|sun|shadow|ao|sheen))$|^vb-lit/;
+const KEEP = /^(q-ink|q-paper|vb-line|sx-(edge|fire\d|bulb|bulb-hi|screen|screen-ink|dial|star|band|mark-ink|mark-paper|sky\w*|warm|fire|cool|sun|shadow|ao|sheen))$|^vb-lit/;
 const NIGHT = { light: ["#0f1a3a", 0.56], dark: ["#060b1e", 0.5] };
 const DUSK = { light: ["#5a3a5e", 0.2], dark: ["#2a1a30", 0.18] };
 const RAIN = { light: ["#5f6f7d", 0.2], dark: ["#26313b", 0.18] };
@@ -97,12 +99,26 @@ export function tokens(mode, time = "day") {
   const sky = (SKY[time] || SKY.day)[mode];
   out["sx-sky-top"] = sky[0]; out["sx-sky-bot"] = sky[1]; out["sx-sky-hill"] = sky[2];
   out["sx-page"] = PAGES[mode];
+  // the characters keep their ink at every hour; only their paper is eased a little, so it does not glow in a dark room
+  if (time !== "day") out["sx-mark-paper"] = time === "night" ? mixc("#f4f1ea", "#0f1a3a", 0.22) : mixc("#f4f1ea", "#2a1a30", 0.07);
   return out;
 }
 export const TIMES = ["day", "dusk", "night"];
 export const cssDecl = (t, names) => (names || Object.keys(t)).filter((n) => t[n] != null).map((n) => `--${n}:${t[n]}`).join(";");
 /* the variables a body of SVG uses */
 export const usedNames = (s) => [...new Set([...s.matchAll(/var\(--([a-zA-Z0-9-]+)/g)].map((m) => m[1]))];
+
+/* The rim light on a character (dusk and night): a thin edge of the screen's cool light on the side that faces
+   the screen (right and up) and of the lamp's warm light on the side that faces the lamp (left), laid along the
+   silhouette inside it. Its strength is set by the state rules (STATE_RIM below), so it needs no brightness
+   change on the ink. The offsets are in screen px, because the filter sits on an untransformed group. */
+export const RIM_ID = "mrim";
+export const RIM_DEFS = `<filter id="${RIM_ID}" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB"><feOffset in="SourceAlpha" dx="-1.1" dy="0.7" result="oc"/><feComposite in="SourceAlpha" in2="oc" operator="out" result="ec"/><feFlood class="rimc" style="flood-color:var(--sx-cool)" result="fc"/><feComposite in="fc" in2="ec" operator="in" result="rc"/><feOffset in="SourceAlpha" dx="1.1" dy="-0.3" result="ow"/><feComposite in="SourceAlpha" in2="ow" operator="out" result="ew"/><feFlood class="rimw" style="flood-color:var(--sx-warm)" result="fw"/><feComposite in="fw" in2="ew" operator="in" result="rw"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="rc"/><feMergeNode in="rw"/></feMerge></filter>`;
+export const STATE_RIM = [
+  `.sx .rimc,.sx .rimw{flood-opacity:0}`,
+  `.sx.t-dusk .rimc{flood-opacity:.4}.sx.t-night .rimc{flood-opacity:.75}`,
+  `.sx.t-dusk.s-lamp .rimw{flood-opacity:.5}.sx.t-night.s-lamp .rimw{flood-opacity:.8}`,
+].join("");
 
 /* ---- the frame ------------------------------------------------------------------------------------- */
 /* The room is laid out in the camera's own frame (u, v): u runs down to the right on screen, v down to the

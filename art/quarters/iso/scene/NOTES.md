@@ -15,7 +15,8 @@ node art/quarters/iso/scene/scene-check.mjs   # the checks
 | File | What it holds |
 |---|---|
 | `lib.mjs` | Color helpers, the scene's own tokens (`--sx-*`), time of day, the frame helpers, and the renderer (line ranks, contact and cast shadows, wall shadows, light planes) |
-| `figures.mjs` | The gorilla, built by wrapping the body's `headSvg` (faces: plain, focused, surprised, sleepy), the desk pose, the key contact, and the dog (lie, sit, runA, runB) |
+| `figures.mjs` | The gorilla, built by wrapping the body's `headSvg` (faces: plain, focused, surprised, sleepy), the desk pose with its legs, the key contact, and the dog (lie, sit, and the four run frames runA, runC, runB, runD) |
+| `switches.mjs` | Where each switch is, where the gorilla stands to reach it, and the two reach poses for each (hand halfway, hand on it) |
 | `props.mjs` | The stool, rug, floor lamp, radio, picture, wall switch, stove lever and door leaf, each switch in its on and off state |
 | `inside.mjs` | The room: shell, finish, every placed thing, the seated gorilla, the dog |
 | `paint.mjs` | The room's layers, light pools, sun patch and beam, string lights, and the state CSS |
@@ -48,9 +49,9 @@ An inner line is therefore never as heavy as an outline. The audit's "grey web" 
   - Lights, ink and paper, the fire, the screen and the stars are exempt.
   - The window shows a deep blue sky with stars, a moon and a dark hill.
   - The lamp, fire and screen cast radial pools on the floor and walls, clipped to the room's own silhouette.
-  - The gorilla and the dog are dimmed (brightness 0.7 at night, 0.88 at dusk), so they belong to the lit room and do not look pasted on.
+  - The gorilla and the dog keep their own ink at every hour (`--sx-mark-ink` #1d1c1a, kept by the night tint like `q-ink`). Only their paper (`--sx-mark-paper` #f4f1ea) is eased a little (22% toward night blue, 7% at dusk). A thin rim light (`RIM_DEFS` in `lib.mjs`) runs along the silhouette: the screen's cool light on the right and top, the lamp's warm light on the left (only while the lamp is on), at dusk and night only.
 
-## Fixes made after looking (rounds 1 to 4)
+## Fixes made after looking (rounds 1 to 5)
 
 1. Every still was using the dark tokens. Inline `<style>` blocks clash in one HTML page, so each still is now its own SVG file. The live page uses one shared style scoped by `m-light`/`m-dark` and `t-*`.
 2. Inner lines read as a light grey web on the dark page. They now use `--sx-edge` at 55% opacity.
@@ -71,6 +72,12 @@ An inner line is therefore never as heavy as an outline. The audit's "grey web" 
 17. The wet sheen was missing, because roof normals are not unit length. The normals are now normalized, and the sheen is a striped pattern over the slopes.
 18. In the greet, the dog sat inside the gorilla's outline. It now sits one square away, facing the gorilla.
 19. The body changed (446a8f55f). The desk pose now passes `seat: false` and `desk: false` and keeps no prop. The room's stool and keyboard are used instead. The check confirms the key contact sits on the keyboard's middle within 1 px.
+20. Round 5 (owner, December 5, 2026). **Ink.** The characters no longer follow the page theme inside a room: fixed `--sx-mark-ink` and `--sx-mark-paper`, the brightness dimming is gone, and the rim light keeps a black gorilla apart from the dark night wall (looked at: it reads on both pages). The faces sheet outside a room keeps the theme. The poses sheet now sits its cells on room wall and floor so the dark ink shows on the dark page.
+21. **Scale.** `K_MARK` is 284: the gorilla stands 1.40 squares tall (398 units). Walk paths, sprite boxes and the switch spots all derive from it. The upright poses (stretch, reach) are taller than that by nature (about 1.8 squares).
+22. **Seated feet on the floor.** The stool's seat is now 0.26 (a low stool; its foot ring 0.10). The desk pose keeps the body's seated drawing (`seat` true, so the thighs come forward in front of the slab), asks for the ankles at the floor plane (`SEAT_DZ` = 74 units below the seat) and lifts both hands by `DESK_RAISE` (four fifths of the drop from the old 0.62 seat, 82 units) so the fingertips still meet the keys (within 1 px). The thigh runs forward and the shin down, the sole flat, with a contact shadow under each foot. The legs reach with their two bones (the check measures the reach, and each sole against the floor plane, within 2 px). The scale sheet now shows the gorilla seated beside the standing one.
+23. **Time fades.** On the live page a change of time lays a still copy of the old look over the new one and fades it out in 600 ms (ids renamed in the copy). Under reduced motion (the toggle or the media query) there is no copy and the change is at once.
+24. **The dog's run** has four frames, cycled in the order runA, runC, runB, runD (drawn from numbers, so A and B are unchanged): C gathers with the front paws lifted and the body at its highest, D reaches with the back paws lifted.
+25. **The gorilla works the switches.** Lamp, radio, fireplace and lights: the gorilla steps off the stool, walks on all fours round the furniture (a grid search over the things' footprints, pulled straight, so it also works from wherever it is), turns, reaches (hand halfway, then on the switch), and the change lands with its click as the hand touches. It stays a moment, walks back and sits. The arm is forward at chest height with the elbow down, so it never crosses the face (the check covers every reach frame). A second press finishes the pending change at once and the new one starts from where the gorilla stands. With reduced motion the change is at once and the gorilla stays at the desk. The buttons' `aria-pressed` changes when the thing does. While a Moves button holds the gorilla, a switch just changes at once. The lamp's switch is its foot rocker, so that one uses the all-fours pose with the near knuckle on the base. The rim light sits on one unmirrored group per figure, so it stays on the same side when the gorilla faces left. The gorilla's depth order uses the page's own sort by floor position (`resort`).
 
 ## The audit's faults, and where the scene stands
 
@@ -106,8 +113,12 @@ An inner line is therefore never as heavy as an outline. The audit's "grey web" 
 
 ## What is still weak
 
-- The gorilla at the desk is large next to the room's things: it is 1.7 squares tall standing, and the desk is 1.0. It reads as the mascot, not as a person-sized figure. The scale sheet shows the ratio.
-- The seated legs are short stubs on the stool, because the body's type pose tucks the feet. A seated pose with the shins down to the floor would sit better.
+- At the desk the arms are raised: the seat is 0.26 and the desk is 1.0, so the forearm climbs to the keys (see section 6). The seated knee is high and the far foot is mostly hidden.
+- The lamp's reach is the weakest frame: the gorilla hides its own base.
 - The outside house is long and plain from view 0. The study and bunk room add length without much to look at.
-- The flag, smoke and leaves move simply, and the dog's run has only two frames.
-- Day, dusk and night switch at once on the live page, with no crossfade.
+- The flag, smoke and leaves move simply.
+
+## 6 (continued). For the kit and the body, from round 5
+
+13. **Desk height.** The body's legs (thigh 62, shin 58 units) reach the floor from a seat no higher than about 0.30 square at 284 units per square, and its natural keyboard height is 62 units above the hip (0.22 square). The room's desk (top 1.0) is therefore too high for a seat the legs can reach. The scene lifts the hands 82 units to compensate, so the forearms climb about 30 degrees. I would recommend a desk top of 0.60 for the 0.26 seat (seat plus 0.34), or a longer shin in the body (about 90 units) so a 0.5 seat reaches the floor with the desk at 1.0. The kit was not edited.
+14. **Seated pose in the body.** `deskPose` in `figures.mjs` is a copy of the type pose with the feet and hands moved. The body could take a `seatHeight` option and solve both: feet to the floor, hands to the key line.
