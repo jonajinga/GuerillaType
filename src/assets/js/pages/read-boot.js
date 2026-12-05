@@ -597,10 +597,32 @@ async function openEb(id) {
   const progress = share.done === 0 ? "Not typed yet."
     : share.done >= share.total ? "Typed to its end."
     : `${share.pct}% typed: ${m.ebLength(leftChars, sp.wpm)} left at ${sp.speed}.`;
-  lead.innerHTML = `<p class="reader__eb-credit">From <cite class="work">Encyclopædia Britannica</cite>, eleventh edition (1911)${where ? `, ${where}` : ""}, as printed. A reference work of 1911: later knowledge has overtaken it in places.</p>`
-    + `<p class="reader__eb-length" data-eb-length data-chars="${a.chars}">${a.chars.toLocaleString("en-US")} characters in ${sections}: ${m.ebLength(a.chars, sp.wpm)} to type at ${sp.speed}${sp.own ? ", your recent speed" : ""}.</p>`
-    + `<p class="reader__eb-progress" data-eb-progress data-done="${share.done}" data-total="${share.total}">${esc(progress)}</p>`
-    + `<p class="reader__eb-actions"><a class="btn btn--small" href="${esc(m.ebOpeningUrl(id))}" data-eb-opening>Type the opening paragraph</a> <a class="btn btn--small" href="${esc(m.ebPracticeUrl(id))}" data-eb-whole>${place ? "Go on typing the article" : "Type the whole article"}</a></p>`;
+  /* The page opens as a book's does: the title with its information
+     button, one quiet line of how far it is typed, and the two ways to
+     type it, the whole article first. What the article is, where it was
+     printed, its length and the time left are one press down, in the
+     information sheet. */
+  const place0 = share.done === 0 ? "Not typed yet." : share.done >= share.total ? "Typed to its end." : `${share.pct}% typed.`;
+  lead.innerHTML = `<p class="reader__eb-place" data-eb-place>${esc(place0)}</p>`
+    + `<div class="reader__eb-go ap-pair"><a class="btn btn--primary" href="${esc(m.ebPracticeUrl(id))}" data-eb-whole>${place ? "Go on typing the article" : "Type the whole article"}</a><a class="btn" href="${esc(m.ebOpeningUrl(id))}" data-eb-opening>Type the opening paragraph</a></div>`;
+  const sheetId = "eb-article-about";
+  const oldSheet = document.getElementById(sheetId);
+  if (oldSheet) oldSheet.remove();
+  const sheet = document.createElement("dialog");
+  sheet.className = "dialog info-sheet";
+  sheet.id = sheetId;
+  sheet.dataset.guide = "the-1911-encyclopedia";
+  sheet.setAttribute("aria-labelledby", `${sheetId}-title`);
+  sheet.innerHTML = `<div class="sheet__grip info-sheet__grip" aria-hidden="true"></div>`
+    + `<div class="dialog__head info-sheet__head"><h2 class="dialog__title info-sheet__title" id="${sheetId}-title">About this article</h2>`
+    + `<button type="button" class="dialog__close info-sheet__close" data-closes><svg class="icon" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="visually-hidden">Close</span></button></div>`
+    + `<div class="dialog__body info-sheet__body"><div class="info-sheet__text">`
+    + `<p>From the <cite class="work">Encyclopædia Britannica</cite>, eleventh edition (1911)${where ? `, ${where}` : ""}${a.by ? `, by ${esc(a.by)}` : ""}, as printed.</p>`
+    + `<p>A reference work of 1911: later knowledge has overtaken it in places.</p>`
+    + `<p data-eb-length data-chars="${a.chars}">${a.chars.toLocaleString("en-US")} characters in ${sections}: ${m.ebLength(a.chars, sp.wpm)} to type at ${sp.speed}${sp.own ? ", your recent speed" : ""}.</p>`
+    + `<p data-eb-progress data-done="${share.done}" data-total="${share.total}">${esc(progress)}</p>`
+    + `</div><p class="info-sheet__more"><a class="info-sheet__link" href="/guide/#the-1911-encyclopedia">More in the Field Manual</a></p></div>`;
+  document.body.appendChild(sheet);
   const foot = document.createElement("p");
   foot.className = "reader__source";
   foot.innerHTML = `From the transcription on <a href="${esc(m.ebSourceUrl(a))}" rel="noopener">Wikisource</a>, in the public domain.`;
@@ -632,6 +654,14 @@ async function openEb(id) {
     },
     onPlace: follow,
   });
+  const ebTitle = host.querySelector(".reader__title");
+  if (ebTitle && !ebTitle.parentElement.classList.contains("reader__titlerow")) {
+    const row = document.createElement("div");
+    row.className = "reader__titlerow";
+    ebTitle.replaceWith(row);
+    row.appendChild(ebTitle);
+    row.insertAdjacentHTML("beforeend", `<a class="info-btn" href="/guide/#the-1911-encyclopedia" aria-label="About this article" aria-haspopup="dialog" data-opens="${sheetId}" data-tip="About this article"><svg class="icon" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></a>`);
+  }
   soundButton();
 }
 

@@ -5895,7 +5895,7 @@ function sourceCreditLines() {
   if (isEb() && state._eb) {
     const a = state._eb;
     const src = `https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/${encodeURIComponent(String(a.title).replace(/ /g, "_"))}`;
-    out.push(line(`From <cite class="work">Encyclopædia Britannica</cite>, eleventh edition (1911)${a.volume ? `, volume ${a.volume}${a.page ? `, page ${a.page}` : ""}` : ""}${a.by ? `, by ${htmlEscape(a.by)}` : ""}, as printed, from the transcription on <a href="${htmlEscape(src)}" rel="noopener">Wikisource</a>. In the public domain. A reference work of 1911: later knowledge has overtaken it in places.`));
+    out.push(line(`From <cite class="work">Encyclopedia Britannica</cite>, eleventh edition (1911)${a.volume ? `, volume ${a.volume}${a.page ? `, page ${a.page}` : ""}` : ""}${a.by ? `, by ${htmlEscape(a.by)}` : ""}, as printed, from the transcription on <a href="${htmlEscape(src)}" rel="noopener">Wikisource</a>. In the public domain. A reference work of 1911: later knowledge has overtaken it in places.`));
   }
   /* A self-talk line's book and printing, and a fact's source (notes/
      self-talk.md, notes/facts.md), out of the way of the words. */
