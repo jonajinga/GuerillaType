@@ -184,7 +184,18 @@ function limb(kind, pivot, target, bend, handKind, near, o = {}) {
   if (near || o.split) endOut += `<g transform="${tEnd}" fill="none" stroke="${PAPER}" stroke-width="${SLIT * 2}" stroke-linejoin="round">${end.parts.map((d) => `<path d="${d}"/>`).join("")}</g>`;
   out += `<path d="${s1}" transform="${t1}" fill="${BODY}"/><path d="${s2}" transform="${t2}" fill="${BODY}"/>`;
   // fingers are parted from one another by a thin line of the page
-  endOut += `<g transform="${tEnd}">${end.parts.map((d) => `<path d="${d}" fill="${BODY}"/>`).join("")}`;
+  // Worn on the hand or foot: a glove takes the hand's own shape in its
+  // material, with a cuff at the wrist (fingerless leaves the fingers
+  // bare); a shoe takes the foot's shape, with a sole and, for a boot,
+  // a shaft round the ankle.
+  const w = kind === "arm" ? o.wear?.hands : o.wear?.feet;
+  const fillOf = (n) => (w && !(w.fingerless && n > 0) ? w.fill : BODY);
+  endOut += `<g transform="${tEnd}">`;
+  if (w && kind === "leg" && w.shaft) endOut += `<path d="${rr(-30, -58, 58, 40, 12)}" fill="${w.fill}"/>`;
+  endOut += end.parts.map((d, n) => `<path d="${d}" fill="${fillOf(n)}"/>`).join("");
+  if (w && kind === "leg") endOut += `<path d="${rr(-40, 6, 112, 11, 5)}" fill="${w.sole ?? INK}"/>`;
+  if (w && kind === "leg" && w.laces) endOut += `<path d="M2,-22 L14,-12 M12,-25 L24,-15 M22,-26 L33,-17" stroke="${w.laces}" stroke-width="4" stroke-linecap="round"/>`;
+  if (w && kind === "arm") endOut += `<path d="${rr(-40, -28, 80, 18, 8)}" fill="${w.cuff ?? w.fill}"/>`;
   // fingers and toes are notched apart by a cut of the page, as the
   // mark's legs are parted from its body
   for (const sl of end.slits) endOut += `<path d="${sl}" stroke="${PAPER}" stroke-width="5" stroke-linecap="round"/>`;
@@ -212,13 +223,13 @@ export function figure(pose, o = {}) {
   const hands = pose.hands;
   // far side first: far arm and far leg behind the torso
   let s = "";
-  const [farLeg, farFoot] = limb("leg", hpF, pose.feet[1], 1, null, false, { split: true });
+  const [farLeg, farFoot] = limb("leg", hpF, pose.feet[1], 1, null, false, { split: true, wear: o.wear });
   s += farLeg;
-  s += limb("arm", shF, hands[1].at, hands[1].bend ?? -1, hands[1].kind, false, { ...hands[1], armScale: o.armScale });
+  s += limb("arm", shF, hands[1].at, hands[1].bend ?? -1, hands[1].kind, false, { ...hands[1], armScale: o.armScale, wear: o.wear });
   // the legs come from under the body, as the mark's do
-  const [nearLeg, nearFoot] = limb("leg", hpN, pose.feet[0], 1, null, true, { split: true });
+  const [nearLeg, nearFoot] = limb("leg", hpN, pose.feet[0], 1, null, true, { split: true, wear: o.wear });
   s += nearLeg;
-  if (hands[0].behind) s += limb("arm", shN, hands[0].at, hands[0].bend ?? -1, hands[0].kind, false, { ...hands[0], armScale: o.armScale });
+  if (hands[0].behind) s += limb("arm", shN, hands[0].at, hands[0].bend ?? -1, hands[0].kind, false, { ...hands[0], armScale: o.armScale, wear: o.wear });
   s += `<path d="${TD}" transform="${torsoTf}" fill="${BODY}"/>`;
   // the feet stand in front of the body's foot, so their toes read
   s += farFoot + nearFoot;
@@ -227,7 +238,7 @@ export function figure(pose, o = {}) {
     s += `<g transform="${boardTf}"><path d="${G_CASE}" fill="${PAPER}"/><path d="${G_BAR}" fill="${INK}"/>${G_KEYS.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${INK}"/>`).join("")}</g>`;
   }
   if (pose.prop === "book") s += `<g transform="translate(${P([hands[0].at[0] + 6, hands[0].at[1] - 34])}) rotate(-16) scale(1.35)">${BOOK}</g>`;
-  if (!hands[0].behind) s += limb("arm", shN, hands[0].at, hands[0].bend ?? -1, hands[0].kind, true, { ...hands[0], armScale: o.armScale });
+  if (!hands[0].behind) s += limb("arm", shN, hands[0].at, hands[0].bend ?? -1, hands[0].kind, true, { ...hands[0], armScale: o.armScale, wear: o.wear });
   if (o.headSvg) { s += o.headSvg(headTf, { back: o.back, eyes: pose.eyes }); return s; }
   // From behind the face is hidden: the ear, the bandana and its knot remain.
   const face = o.back ? "" : `${FACE_PAPER.map((d) => `<path d="${d}" fill="${PAPER}"/>`).join("")}<path d="${eye}" fill="${PAPER}" class="eye"/>${FACE_INK.map((d) => `<path d="${d}" fill="${INK}"/>`).join("")}`;
@@ -269,10 +280,10 @@ export const POSES = {
 };
 
 /* A whole figure as an SVG, with its own colors. */
-export function svg(name, { size = 192, ink = "#111", paper = "#fff", band = "#C8372D", view = [-20, -110, 520, 580], mirror = false, eyes, extra = "", under = "", pose, back = false, headSvg, hair, coat, torso, armScale } = {}) {
+export function svg(name, { size = 192, ink = "#111", paper = "#fff", band = "#C8372D", view = [-20, -110, 520, 580], mirror = false, eyes, extra = "", under = "", pose, back = false, headSvg, hair, coat, torso, armScale, wear } = {}) {
   const p = { ...(pose || POSES[name]) };
   if (eyes) p.eyes = eyes;
-  const body = figure(p, { back, headSvg, torso, armScale });
+  const body = figure(p, { back, headSvg, torso, armScale, wear });
   const tf = mirror ? `transform="translate(${view[0] * 2 + view[2]},0) scale(-1,1)"` : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view.join(" ")}" width="${size}" height="${r1((size * view[3]) / view[2])}" style="--ink-c:${ink};--paper-c:${paper};--band-c:${band}${hair ? `;--hair:${hair}` : ""}${coat ? `;--body-c:${coat}` : ""}"><g ${tf}>${under}${body}${extra}</g></svg>`;
 }

@@ -36,6 +36,13 @@ h += sec("Where gear attaches", "Each pose gives six points with the angle of th
   row(["idle", "type", "wave"].map((n) => cell(svg(n, { size: 300, extra: sock(n), ...THEME.light }), NAMES[n], PAGES.light)), 3));
 h += sec("A blink", "Open, then shut for a tenth of a second every few seconds, at random. It stops with reduced motion. The bandana tails sway a little as the gorilla walks, on the same rule.",
   row(["open", "shut"].map((e) => cell(svg("idle", { size: 240, eyes: e, ...THEME.light }), e === "open" ? "Eyes open" : "Eyes shut", PAGES.light)), 4));
+const WEAR = [
+  ["Work gloves and laced boots", { hands: { fill: "#B08A4F", cuff: "#7A5A2E" }, feet: { fill: "#7A4A26", sole: "#1d1c1a", shaft: true, laces: "#E8D9B0" } }],
+  ["Fingerless typing gloves and trainers", { hands: { fill: "#5F7A2E", fingerless: true, cuff: "#3F5A1E" }, feet: { fill: "#C8372D", sole: "#E8D9B0", laces: "#fffdf8" } }],
+  ["Mittens and snow boots", { hands: { fill: "#2F6DB5", cuff: "#fffdf8" }, feet: { fill: "#5D6B78", sole: "#1d1c1a", shaft: true } }],
+];
+h += sec("Gloves and footwear", "A glove takes the hand's own shape in its material, with a cuff at the wrist; fingerless gloves leave the fingers bare. A shoe takes the foot's shape, with a sole, laces where it has them, and a shaft round the ankle for a boot. Each fits every pose, because it is drawn from the same parts as the hand and foot it covers. Colors here are examples; the gear would use the kit's materials.",
+  row(WEAR.flatMap(([label, wear]) => ["idle", "wave", "type"].map((n) => cell(svg(n, { size: 220, wear, ...THEME.light }), `${label}, ${NAMES[n].toLowerCase()}`, PAGES.light))), 3));
 h += sec("Sizes", "192, 96, 64, 48 and 32 pixels wide. Below 48 the knuckle and toe slits drop out by eye; the silhouette, the G and the bandana still read.",
   `<div style="display:flex;gap:28px;align-items:flex-end;background:${PAGES.light};border-radius:14px;padding:20px">${[192, 96, 64, 48, 32].map((s) => `<div style="text-align:center">${svg("idle", { size: s, ...THEME.light })}<div style="font:600 13px Inter">${s}</div></div>`).join("")}</div>
    <div style="display:flex;gap:28px;align-items:flex-end;background:${PAGES.dark};border-radius:14px;padding:20px;margin-top:14px;color:#f4f1ea">${[192, 96, 64, 48, 32].map((s) => `<div style="text-align:center">${svg("type", { size: s, ...THEME.dark })}<div style="font:600 13px Inter">${s}</div></div>`).join("")}</div>`);
