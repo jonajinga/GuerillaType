@@ -76,7 +76,7 @@ Modes: Off, Steady, Glow on press, Trail, Ripple, Wave, Breathing, Color cycle, 
 
 ### Settings keys
 
-A **Fn key** on the bottom row. Held, it shows second legends on the number row and the arrows: brightness down and up, effect back and forward, volume down and up, and sound on and off; pressed with Fn, they change the setting at once, on the drawn keyboard and on the real one. The 75 percent form's **knob** turns the volume when dragged, or with the arrow keys when it has focus, and says its value to a screen reader. Fn shortcuts never act during a run, so they cannot cost a keystroke.
+A **Fn key** on the bottom row. Held, it shows second legends on the number row and the arrows: brightness down and up, effect back and forward, volume down and up, and sound on and off; pressed with Fn, they change the setting at once. A browser cannot read a real keyboard's Fn key, so the layer opens by holding the drawn Fn key, or from a switch in the workbench; no real key is borrowed for it, so no shortcut a person already uses is lost. The 75 percent form's **knob** turns the volume when dragged, or with the arrow keys when it has focus, and says its value to a screen reader. Fn shortcuts never act during a run, so they cannot cost a keystroke.
 
 ### Teaching
 
