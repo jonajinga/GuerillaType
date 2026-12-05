@@ -50,6 +50,19 @@ export function doorLeaf(d, theta = THETA_OPEN, o = {}) {
   const F = leafFrame(d, theta), zt = o.cutZ ?? Z1, items = [];
   const t0 = -LEAF_T / 2, t1 = F.L - LEAF_T / 2, q = LEAF_T / 2;
   const seams = []; for (let t = 0.26; t < F.L - 0.1; t += 0.26) seams.push(t);
+  if (d.glazed) {
+    /* a glazed door: two stiles, a kick panel, a top rail, a mid rail and one clear pane (clearGlass makes it a translucent flat) */
+    const st = 0.1, kick = 0.34, top = Math.max(zt - 0.1, Z0 + kick + 0.1), pane = (a, b, z0, z1) => obox(F, a, b, -q * 0.45, q * 0.45, z0, z1, "glass");
+    items.push(obox(F, t0, t0 + st, -q, q, Z0, zt, "woodDark"), obox(F, t1 - st, t1, -q, q, Z0, zt, "woodDark"));
+    items.push(obox(F, t0 + st, t1 - st, -q, q, Z0, Z0 + kick, "woodDark"), obox(F, t0 + st, t1 - st, -q, q, top, zt, "woodDark"));
+    if (zt > 1.2 && d.id !== "hall-deck") {
+      items.push(obox(F, t0 + st, t1 - st, -q, q, 1.08, 1.14, "woodDark"), obox(F, (t0 + t1) / 2 - 0.02, (t0 + t1) / 2 + 0.02, -q, q, Z0 + kick, top, "woodDark"));
+      items.push(pane(t0 + st, (t0 + t1) / 2 - 0.02, Z0 + kick, 1.08), pane((t0 + t1) / 2 + 0.02, t1 - st, Z0 + kick, 1.08), pane(t0 + st, (t0 + t1) / 2 - 0.02, 1.14, top), pane((t0 + t1) / 2 + 0.02, t1 - st, 1.14, top));
+    } else items.push(pane(t0 + st, t1 - st, Z0 + kick, top));
+    const g = group(items.filter(Boolean), { id: `door-${d.id}` });
+    g.leaf = { F, theta };
+    return g;
+  }
   items.push(obox(F, t0, t1, -q, q, Z0, zt, "wood", { seams }));
   if (zt > 0.5) {
     for (const z of [0.32, 1.62]) items.push(obox(F, t0 + 0.04, t1 - 0.04, q, q + 0.025, z, z + 0.14, "woodDark"));

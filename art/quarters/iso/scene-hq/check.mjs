@@ -12,7 +12,9 @@ import { planView } from "./plan.mjs";
 import { ROOMS, DOORS, ROOM_IDS, VIEWS, S, BODY, proj, rot, rotVec } from "./hq-lib.mjs";
 import { doorway, leafFrame, THETA_OPEN, LEAF_T, HAIR, Z0, Z1 } from "./doors.mjs";
 import { CUT_Z, isHole } from "./house.mjs";
-import { hiddenDoorways } from "./doorview.mjs";
+import { hiddenDoorways, hiddenRect } from "./doorview.mjs";
+import { planCellar } from "./plan.mjs";
+import { CEL, STAIR, TOP, HATCH, CZ } from "./cellar-plan.mjs";
 import { pickSleep, POSES } from "./figures-hq.mjs";
 import { built, yard, yardPlan, livePage, drawMs } from "./build.mjs";
 import fs from "node:fs";
@@ -490,8 +492,8 @@ const DEPTH_JS = ({ who, view, pts }) => {
     await gp.evaluate((d) => { if (document.body.classList.contains("dark") !== d) document.querySelector("#dark").click(); }, dark);
     for (const v of VIEWS) {
       await gp.evaluate((v) => { HQ.setView(v); document.querySelector("#mGor").style.display = "none"; document.querySelector("#mDog").style.display = "none"; }, v);
-      const setLights = (on) => gp.evaluate((on) => { const svg = document.querySelector("#house"); for (const id of ["main", "bunk", "study", "workshop", "hall"]) svg.classList.toggle("s-" + id, on); }, on);
-      const geo = await gp.evaluate(() => { const svg = document.querySelector("#house"), m = svg.getScreenCTM(), out = {}; for (const id of ["main", "bunk", "study", "workshop", "hall"]) { const r = HQ.room(id); const pts = []; for (const [x, y] of [[r.x0, r.y0], [r.x1, r.y0], [r.x1, r.y1], [r.x0, r.y1]]) for (const z of [0, 3]) { const q = HQ.pj(x, y, z), pt = svg.createSVGPoint(); pt.x = q[0]; pt.y = q[1]; const t = pt.matrixTransform(m); pts.push([t.x + scrollX, t.y + scrollY]); } out[id] = pts; } const b = document.querySelector("#stage").getBoundingClientRect(); return { out, box: [b.left + scrollX, b.top + scrollY, b.width, b.height] }; });
+      const setLights = (on) => gp.evaluate((on) => { const svg = document.querySelector("#house"); for (const id of ["main", "bunk", "study", "workshop", "hall", "deck"]) svg.classList.toggle("s-" + id, on); }, on);
+      const geo = await gp.evaluate(() => { const svg = document.querySelector("#house"), m = svg.getScreenCTM(), out = {}; for (const id of ["main", "bunk", "study", "workshop", "hall", "deck"]) { const r = HQ.room(id); const pts = []; for (const [x, y] of [[r.x0, r.y0], [r.x1, r.y0], [r.x1, r.y1], [r.x0, r.y1]]) for (const z of [0, 3]) { const q = HQ.pj(x, y, z), pt = svg.createSVGPoint(); pt.x = q[0]; pt.y = q[1]; const t = pt.matrixTransform(m); pts.push([t.x + scrollX, t.y + scrollY]); } out[id] = pts; } const b = document.querySelector("#stage").getBoundingClientRect(); return { out, box: [b.left + scrollX, b.top + scrollY, b.width, b.height] }; });
       const hs = Object.values(geo.out).map(poly);
       const shot = async () => sharp(await gp.screenshot({ clip: { x: geo.box[0], y: geo.box[1], width: geo.box[2], height: geo.box[3] }, fullPage: true })).raw().toBuffer({ resolveWithObject: true });
       await setLights(false); const A = await shot(); await setLights(true); const B = await shot();
@@ -553,7 +555,7 @@ const yardWalks = [];
       const yard = document.querySelector("#yard"), me = document.querySelector(who === "g" ? "#yGor" : "#yDog"), E = 1e-6, TOL = 0.02, C = 0.8660254037844386;
       const behind = (a, b) => a[3] <= b[0] + E || a[4] <= b[1] + E || a[5] <= b[2] + E, sx = (q) => [(q[0] - q[4]) * C, (q[3] - q[1]) * C], sy = (q) => [(q[0] + q[1]) * 0.5 - q[5], (q[3] + q[4]) * 0.5 - q[2]];
       const ov = (p, q) => p[0] < q[1] - TOL && q[0] < p[1] - TOL, meet = (a, b) => ov(sx(a), sx(b)) && ov(sy(a), sy(b));
-      const kids = [...yard.querySelectorAll(".l-things > g[data-bb]")].filter((g) => g !== me && !g.id.startsWith("y")).map((g) => ({ g, id: g.dataset.id, pieces: g.getAttribute("data-bb").split(";").map((t) => t.trim().split(" ").map(Number)) }));
+      const kids = [...yard.querySelectorAll(".l-things > g[data-bb]")].filter((g) => g !== me && !g.id.startsWith("y")).map((g) => ({ g, id: g.dataset.id || g.id || g.getAttribute("class"), pieces: g.getAttribute("data-bb").split(";").map((t) => t.trim().split(" ").map(Number)) }));
       const bad = []; let n = 0; HQ.st.gz = 0; HQ.st.gafter = null; HQ.st.dogZ = 0; HQ.st.dogAfter = null;
       for (const [x, y] of pts) {
         if (who === "g") HQ.putGor(x, y); else HQ.putDog(x, y); n++;
@@ -843,6 +845,151 @@ const yardWalks = [];
   ok(`live play: yard depth, use spots, moves, tricks, fetch, bowls, door, arrows, life, reduced motion, photo, controls (${notes.join("; ")})`, !bad.length, bad.slice(0, 4).join(" || "));
   if (nerr.length) errors.push(...nerr);
   await np.close();
+}
+
+
+/* 13. the deck and the cellar */
+{
+  const bad = [], notes = [];
+  // 13a. the cellar's walks (every view): from the foot of the stair to the keg, the jar, the lantern's switch and the dog's place, and back up, with the body clear of every wall and thing
+  {
+    let walks = 0, samples = 0, tight = 9;
+    for (const v of VIEWS) {
+      const cp = planCellar(built[v].c, S), router = makeRouter({ rooms: { cellar: CEL }, doors: [], obstacles: cp.obstacles });
+      const foot = [TOP[0], STAIR.bot + 0.1], spots = { keg: cp.tasks.cellar.spot, jar: cp.jar.spot, lantern: cp.sw.cellar.spot, dog: cp.tasks.cellar.dog };
+      for (const [name, to] of Object.entries(spots)) for (const [a, b, tag] of [[foot, to, "down"], [to, foot, "up"]]) {
+        const r = name === "dog" ? BODY.dog : BODY.gorilla, held = cp.obstacles.filter((o) => name === "keg" && o.id === "keg");
+        const way = router.route(a, b, r, held); walks++;
+        if (!way) { bad.push(`view ${v}: ${tag} to the cellar's ${name} has no way`); continue; }
+        let at = a; for (const q of way) { const n = Math.max(1, Math.ceil(Math.hypot(q[0] - at[0], q[1] - at[1]) / 0.05)); for (let i = 1; i <= n; i++) { const x = at[0] + ((q[0] - at[0]) * i) / n, y = at[1] + ((q[1] - at[1]) * i) / n; samples++;
+          if (name === "keg" && (Math.hypot(x - b[0], y - b[1]) < 0.7 || Math.hypot(x - a[0], y - a[1]) < 0.7)) continue;
+          if (x - r < CEL.x0 || x + r > CEL.x1 || y - r < CEL.y0 || y + r > CEL.y1) { bad.push(`view ${v}: the ${name} walk leaves the cellar at ${x.toFixed(2)},${y.toFixed(2)}`); break; }
+          for (const o of cp.obstacles) { const d = Math.hypot(Math.max(o.x0 - x, 0, x - o.x1), Math.max(o.y0 - y, 0, y - o.y1)); tight = Math.min(tight, d - r); if (d < r - 0.01 && !(held.includes(o))) { bad.push(`view ${v}: the ${name} walk touches ${o.id} at ${x.toFixed(2)},${y.toFixed(2)}`); break; } } } at = q; }
+      }
+      // the hatch is seen from every side: no more than a third of it is covered
+      for (const r of hiddenRect(built[v].h, v, S, [HATCH.x0, HATCH.y0, HATCH.x1, HATCH.y1], 0.02, ["hatch", "hatch-hole"])) if (r.frac > 0.35) bad.push(`view ${v}: ${r.id} covers ${(r.frac * 100).toFixed(0)} percent of the cellar hatch`);
+      // the cellar's own drawing keeps to its share of the page
+      if (built[v].cp.elements > 500) bad.push(`view ${v}: the cellar has ${built[v].cp.elements} elements (at most 500)`);
+    }
+    notes.push(`cellar walks ${walks}, ${samples} samples, closest pass ${tight.toFixed(2)}`);
+  }
+  // 13b. live: the deck's steps and the cellar's stair are ramps the figure follows; the figure sits, looks and takes; depth order on the stair and across the cellar
+  const dp = await browser.newPage({ viewport: { width: 1280, height: 1500 } }); const derr = []; dp.on("console", (m) => { if (m.type() === "error") derr.push(m.text()); }); dp.on("pageerror", (e) => derr.push("page error: " + e.message));
+  await dp.goto("file://" + path.join(here, "scene-hq.html"));
+  await dp.waitForFunction(() => window.HQ && window.HQ.ready, null, { timeout: 30000 });
+  await dp.evaluate(() => { HQ.st.reduce = true; HQ.st.life = false; });
+  {
+    const r = await dp.evaluate(({ CZ, STAIR }) => {
+      const out = [], D = HQ.CFG.deck;
+      // the stair: the smooth height rises from the floor to the house floor by a seventh of the climb at most between two samples of 0.05
+      let prev = null, worst = 0; for (let y = STAIR.bot - 0.1; y <= STAIR.top + 0.1; y += 0.05) { const g = HQ.ground("cel", (STAIR.x0 + STAIR.x1) / 2, y); if (prev !== null) { if (g.s < prev - 1e-6) out.push("the stair's height falls going up at y " + y.toFixed(2)); worst = Math.max(worst, g.s - prev); } prev = g.s; }
+      if (Math.abs(HQ.ground("cel", (STAIR.x0 + STAIR.x1) / 2, STAIR.bot - 0.1).s + CZ) > 1e-6 || Math.abs(HQ.ground("cel", (STAIR.x0 + STAIR.x1) / 2, STAIR.top + 0.1).s) > 1e-6) out.push("the stair does not run from the cellar floor to the house floor");
+      if (worst > 0.12) out.push("the stair's smooth height jumps " + worst.toFixed(3) + " in 0.05");
+      if (Math.abs(HQ.slope("cel", (STAIR.x0 + STAIR.x1) / 2, STAIR.top - 1.0)) < 1) out.push("a figure on the stair does not lean with it");
+      if (HQ.slope("cel", -6, 5) !== 0) out.push("a figure leans on the flat cellar floor");
+      // the deck's steps: from the deck's height down to the lawn, a ramp
+      const sx = (D.sx0 + D.sx1) / 2; prev = null; for (let y = D.stepY0 - 0.2; y <= D.stepY0 + D.run * D.treads.length + 0.3; y += 0.05) { const g = HQ.ground("in", sx, y); if (prev !== null && g.s > prev + 1e-6) out.push("the deck steps rise going down at y " + y.toFixed(2)); prev = g.s; }
+      if (Math.abs(HQ.ground("in", sx, D.stepY0 - 0.2).s) > 1e-6 || Math.abs(HQ.ground("in", sx, D.stepY0 + D.run * D.treads.length + 0.3).s + D.drop) > 1e-6) out.push("the deck steps do not run from the deck to the lawn");
+      if (HQ.ground("in", -6, 5).s !== 0) out.push("the ground is not flat away from the steps");
+      return out;
+    }, { CZ, STAIR });
+    if (r.length) bad.push("ramps: " + r.join("; ")); else notes.push("stair and step ramps");
+  }
+  // 13c. depth order at every sample of a walk down the stair and across the cellar, in all four views (the kit's box test, as in the yard)
+  {
+    let n = 0; const dbad = [];
+    for (const v of VIEWS) {
+      const r = await dp.evaluate(async ({ v, STAIR, TOP, CEL }) => {
+        HQ.setView(v); await HQ.goTo("workshop"); await HQ.goDown(); HQ.st.gz = 0; HQ.st.gafter = null; HQ.putDog(...HQ.cplan().tasks.cellar.dog);
+        const svg = document.querySelector("#house"), E = 1e-6, TOL = 0.02, C = 0.8660254037844386, W = 5, D = 4;
+        const behind = (a, b) => a[3] <= b[0] + E || a[4] <= b[1] + E || a[5] <= b[2] + E, sx = (q) => [(q[0] - q[4]) * C, (q[3] - q[1]) * C], sy = (q) => [(q[0] + q[1]) * 0.5 - q[5], (q[3] + q[4]) * 0.5 - q[2]];
+        const ov = (p, q) => p[0] < q[1] - TOL && q[0] < p[1] - TOL, meet = (a, b) => ov(sx(a), sx(b)) && ov(sy(a), sy(b));
+        const f = (x, y) => { switch (v & 3) { case 0: return [x, y]; case 1: return [D - y, x]; case 2: return [W - x, D - y]; default: return [y, W - x]; } };
+        const rot = (b) => { const a = f(b[0], b[1]), c = f(b[3], b[4]); return [Math.min(a[0], c[0]), Math.min(a[1], c[1]), b[2], Math.max(a[0], c[0]), Math.max(a[1], c[1]), b[5]]; };
+        const kids = [...svg.querySelectorAll(".l-things > g[data-bb]")].filter((g) => g.id !== "cGor" && g.id !== "cDog").map((g) => ({ g, id: g.dataset.id || g.id || g.getAttribute("class"), pieces: g.getAttribute("data-bb").split(";").map((t) => rot(t.trim().split(" ").map(Number))) }));
+        const me = document.querySelector("#cGor"), bad = []; let cnt = 0;
+        const pts = []; for (let y = STAIR.top + 0.1; y >= STAIR.bot + 0.1; y -= 0.07) pts.push([TOP[0], y]);
+        for (let x = CEL.x0 + 0.4; x < CEL.x1 - 0.4; x += 0.35) for (let y = CEL.y0 + 0.4; y < CEL.y1 - 0.4; y += 0.35) pts.push([x, y]);
+        const rt = HQ.routerFor("cel");
+        for (const [x, y] of pts) {
+          if (!rt.free(x, y, 0.32, new Map())) continue;
+          HQ.putGor(x, y, { keep: true }); cnt++;
+          const mb = rot(me.getAttribute("data-bb").split(" ").map(Number)), order = [...svg.querySelectorAll(".l-things > g[data-bb]")], at = order.indexOf(me);
+          for (const k of kids) { const pos = order.indexOf(k.g); for (const p of k.pieces) { if (!meet(mb, p)) continue; const wb = behind(mb, p), bw = behind(p, mb);
+            if (wb && !bw && at > pos) { bad.push(`at ${x.toFixed(2)},${y.toFixed(2)} drawn over ${k.id}, which is in front`); break; }
+            if (bw && !wb && at < pos) { bad.push(`at ${x.toFixed(2)},${y.toFixed(2)} drawn under ${k.id}, which is behind`); break; } } }
+          if (bad.length > 8) break;
+        }
+        await HQ.goUp(); return { bad, cnt };
+      }, { v, STAIR, TOP, CEL });
+      n += r.cnt; dbad.push(...r.bad.map((m) => `view ${v} ${m}`));
+    }
+    if (dbad.length) bad.push("cellar depth: " + dbad.slice(0, 3).join("; ")); else notes.push(`cellar depth ${n} samples`);
+  }
+  // 13d. the cellar view: "Show the cellar" lowers the camera (the frame moves down, at once with reduced motion), the Cellar button walks down, the lantern's switch lights it, and "Show the whole house" brings the house back
+  {
+    const r = await dp.evaluate(async () => {
+      const out = [], svg = document.querySelector("#house"), vb = () => svg.getAttribute("viewBox").split(" ").map(Number), btn = (q) => document.querySelector(q);
+      HQ.st.reduce = true; HQ.setView(0); await HQ.goInside(); await HQ.goTo("workshop"); const v0 = vb(), cel = HQ.CFG.views[0].cellar;
+      btn('[data-cel="1"]').click(); const v1 = vb(); if (!HQ.st.cel) out.push("Show the cellar did not show it"); if (v1[1] <= v0[1] + 10) out.push(`the camera did not lower (${v0[1]} to ${v1[1]})`);
+      if (btn('[data-cel="1"]').getAttribute("aria-pressed") !== "true") out.push("the cellar button is not pressed");
+      if (!svg.querySelector('[data-id="keg"]') && !svg.querySelector('[data-id="cask"]')) out.push("the cellar's things are not drawn");
+      HQ.st.reduce = false; HQ.st.quick = false; btn('[data-cel="1"]').click(); const t0 = vb(); await new Promise((r) => setTimeout(r, 200)); const t1 = vb(); await new Promise((r) => setTimeout(r, 1400)); const t2 = vb();
+      if (t0.join() === t1.join() && t1.join() === t2.join()) out.push("the camera did not animate back up"); if (HQ.st.cel) out.push("pressing the cellar button again did not leave it");
+      HQ.st.reduce = true; await HQ.goTo("cellar"); if (!HQ.st.cel || HQ.A.g.sc !== "cel") out.push("the Cellar room button did not go down"); if (!/Cellar/.test(document.querySelector("#say").textContent) && HQ.st.room !== "cellar") out.push("the page did not name the cellar");
+      // the lantern: the switch lights and darkens the cellar (class on the page) and the window well outside
+      const on0 = svg.classList.contains("s-cellar"); btn('[data-sw="cellar"]').click(); await new Promise((r) => setTimeout(r, 50)); const on1 = svg.classList.contains("s-cellar"); if (on0 === on1) out.push("the cellar's switch changed nothing"); btn('[data-sw="cellar"]').click(); await new Promise((r) => setTimeout(r, 50));
+      if (btn('[data-sw="cellar"]').getAttribute("aria-pressed") !== String(svg.classList.contains("s-cellar"))) out.push("the cellar switch's aria-pressed is out of step");
+      // take a jar, sit on the keg
+      HQ.EV.length = 0; await HQ.takeJar(); if (!HQ.EV.some((e) => e.k === "say" && /jar/i.test(e.t))) out.push("taking a jar said nothing"); const jarShown = svg.querySelector('[data-id="jar-take"]'); if (jarShown && jarShown.style.display === "none") { await new Promise((r) => setTimeout(r, 120)); }
+      await HQ.goTo("cellar"); await HQ.useThing("keg"); if (HQ.A.g.pose !== "sitChair" && !/sit/.test(HQ.A.g.pose)) out.push("the gorilla did not sit on the keg (" + HQ.A.g.pose + ")");
+      await HQ.goUp(); if (HQ.st.cel || HQ.A.g.sc !== "in" || HQ.st.room !== "workshop") out.push("going up did not return to the workshop"); if (!/[wW]orkshop/.test(document.querySelector("#say").textContent)) out.push("going up did not say where it is");
+      return out;
+    });
+    if (r.length) bad.push("cellar view: " + r.join("; ")); else notes.push("the cellar view, button, switch, jar, keg, stair");
+  }
+  // 13e. the deck: a seat in each chair, the telescope, the string lights' switch, the Things menu names them; the dog follows
+  {
+    const r = await dp.evaluate(async () => {
+      const out = []; HQ.st.reduce = true; HQ.setView(0); await HQ.goInside();
+      for (const [task, pose] of [["deck", "sitChair"], ["deckB", "sitChair"]]) { await HQ.goTo("main"); await HQ.goTo(task); if (HQ.A.g.pose !== pose) out.push(`${task}: pose ${HQ.A.g.pose}`); if (HQ.st.room !== "deck") out.push(`${task}: room ${HQ.st.room}`); }
+      await HQ.goTo("main"); HQ.EV.length = 0; await HQ.scopeLook(); if (!HQ.EV.some((e) => e.k === "say" && /telescope/i.test(e.t))) out.push("the telescope said nothing"); if (HQ.st.room !== "deck") out.push("the telescope is not on the deck");
+      const svg = document.querySelector("#house"), a = svg.classList.contains("s-deck"); document.querySelector('[data-sw="deck"]').click(); await new Promise((r) => setTimeout(r, 50)); if (svg.classList.contains("s-deck") === a) out.push("the deck's string lights did not switch");
+      document.querySelector('[data-sw="deck"]').click();
+      await HQ.goTo("deck"); document.querySelector("#thingsBtn").click(); const names = [...document.querySelectorAll("#thingsIn button")].map((b) => b.textContent); document.querySelector("#thingsBtn").click();
+      for (const n of ["Deck chair", "Telescope"]) if (!names.some((q) => q.includes(n))) out.push("the deck's things lack " + n + ": " + names.join(","));
+      await HQ.goTo("workshop"); document.querySelector("#thingsBtn").click(); const w = [...document.querySelectorAll("#thingsIn button")].map((b) => b.textContent); document.querySelector("#thingsBtn").click(); if (!w.some((q) => /cellar/i.test(q))) out.push("the workshop's things lack the cellar hatch: " + w.join(","));
+      // the whole path: workshop to deck on foot, never through a wall (the router found one, and the walk ends there)
+      await HQ.goTo("workshop"); await HQ.goTo("deck"); if (HQ.st.room !== "deck") out.push("workshop to deck did not arrive");
+      return out;
+    });
+    if (r.length) bad.push("deck: " + r.join("; ")); else notes.push("deck seats, telescope, switch, things menu");
+  }
+  // 13f. the lantern's glow stays inside the cellar (night, lantern off against on)
+  {
+    const r = await dp.evaluate(async () => { HQ.st.reduce = true; HQ.setView(0); await HQ.goInside(); document.querySelector('[data-time="night"]').click(); await HQ.goTo("cellar"); document.querySelector("#cGor").style.display = "none"; document.querySelector("#cDog").style.display = "none";
+      const svg = document.querySelector("#house"), m = svg.getScreenCTM(), pts = [], C = HQ.CFG.cellar.room;
+      for (const [x, y] of [[C.x0 - 0.35, C.y0 - 0.35], [C.x1 + 0.35, C.y0 - 0.35], [C.x1 + 0.35, C.y1 + 0.35], [C.x0 - 0.35, C.y1 + 0.35]]) for (const z of [-HQ.CFG.cellar.cz - 0.5, 0.3]) { const q = HQ.PJ(x, y, z, "cel"), pt = svg.createSVGPoint(); pt.x = q[0]; pt.y = q[1]; const sp = pt.matrixTransform(m); pts.push([sp.x + scrollX, sp.y + scrollY]); }
+      return { pts, stage: document.querySelector("#stage").getBoundingClientRect().toJSON(), sy: scrollY }; });
+    const set = (on) => dp.evaluate((on) => document.querySelector("#house").classList.toggle("s-cellar", on), on);
+    const st = r.stage, shot = async () => sharp(await dp.screenshot({ clip: { x: st.x, y: st.y + r.sy, width: st.width, height: st.height }, fullPage: true })).raw().toBuffer({ resolveWithObject: true });
+    await set(false); const A = await shot(); await set(true); const B = await shot();
+    const { width, height, channels } = A.info; let changed = 0, out = 0;
+    const hullOf = (pts) => { const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = []; for (const q of p) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); } for (const q of [...p].reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); } return lo.slice(0, -1).concat(up.slice(0, -1)); };
+    const inHull = (pt, h) => { let c = false; for (let i = 0, j = h.length - 1; i < h.length; j = i++) if ((h[i][1] > pt[1]) !== (h[j][1] > pt[1]) && pt[0] < ((h[j][0] - h[i][0]) * (pt[1] - h[i][1])) / (h[j][1] - h[i][1]) + h[i][0]) c = !c; return c; };
+    const hull = hullOf(r.pts.map((q) => [q[0] - st.x, q[1] - (st.y + r.sy)]));
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) { const i = (y * width + x) * channels; if (Math.abs(A.data[i] - B.data[i]) + Math.abs(A.data[i + 1] - B.data[i + 1]) + Math.abs(A.data[i + 2] - B.data[i + 2]) < 6) continue; changed++; if (!(inHull([x, y], hull) || inHull([x + 3, y], hull) || inHull([x - 3, y], hull) || inHull([x, y + 3], hull) || inHull([x, y - 3], hull))) out++; }
+    if (changed < 1500) bad.push(`the cellar's lantern changes almost nothing (${changed} px)`); if (out > 12) bad.push(`${out} pixels of the cellar's light fall outside the cellar`); else notes.push(`cellar glow ${changed} px, ${out} outside`);
+  }
+  // 13g. dark by day: the cellar has its own dim layer, on in every light (with the lantern off it is a flat dim, with it on a dim that lifts round the lantern)
+  {
+    const r = await dp.evaluate(async () => { HQ.st.reduce = true; document.querySelector('[data-time="day"]').click(); await HQ.goTo("cellar"); const svg = document.querySelector("#house"), out = {};
+      for (const on of [false, true]) { svg.classList.toggle("s-cellar", on); const l = svg.querySelector(".l-dark"); const rects = [...l.querySelectorAll("rect")].filter((q) => getComputedStyle(q).display !== "none"); out[on] = rects.length; }
+      svg.classList.add("s-cellar"); return out; });
+    if (!r.false || !r.true) bad.push("the cellar's dim layer is missing in some state: " + JSON.stringify(r)); else notes.push("dim layer in both states");
+  }
+  const dn = derr.slice(0, 3); await dp.close();
+  ok(`the deck and the cellar: ${notes.join("; ")}`, !bad.length && !dn.length, [...bad.slice(0, 4), ...dn].join(" || "));
 }
 
 ok("no console errors", !errors.length, errors.slice(0, 3).join("; "));

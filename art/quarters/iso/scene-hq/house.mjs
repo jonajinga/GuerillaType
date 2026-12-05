@@ -20,8 +20,10 @@ import { PROPS, STOOL, flat } from "../scene/props.mjs";
 import { renderer, leaves, bbOf, tag, rotFacing, dirW, unrot } from "../scene/lib.mjs";
 import { deskPose, keyContact } from "../scene/figures.mjs";
 import { K_MARK, SEAT_DZ, DESK_RAISE } from "../scene/inside.mjs";
-import { W, D, S as S0, ROOM_IDS, ROOM_INFO, ROOMS, roomAt, nearestRoom, FACE_R, DOORS, proj, unproj, rot, rotVec } from "./hq-lib.mjs";
+import { W, D, S as S0, ROOM_IDS, HOUSE_IDS, ROOM_INFO, ROOMS, roomAt, nearestRoom, FACE_R, DOORS, proj, unproj, rot, rotVec } from "./hq-lib.mjs";
+import { DECK, deckChair, telescope, lightPost, potPlant, railRun, platformSlab, POST_TOP, CHAIR } from "./deck.mjs";
 import { LAYOUT } from "./layout.mjs";
+import { STAIR, HATCH, treadTop } from "./cellar-plan.mjs";
 import { doorLeaf, leafRects, doorway } from "./doors.mjs";
 import { lantern, LANTERN, switchPost, POST, JAR_SHELF, PEG_BOARD, SIDE_TABLE, SIDE_TOP, GLOBE, GLOBE_H, pedestal, FLAG_STAND, DISPLAY_CASE, clearGlass, CHALK, CHALKBOARD, WALL_CHALK, BOWLS_SPEC } from "./stand-ins.mjs";
 
@@ -37,8 +39,8 @@ export function renameCls(node, from, to) {
 
 /* A wall piece the kit merged along a whole side of the house is cut at every room's edge, so each room's wallpaper
    covers its own wall (a face is papered by the room its middle lies in). */
-const XS = [...new Set(ROOM_IDS.flatMap((id) => [ROOMS[id].x0, ROOMS[id].x1]))].sort((a, b) => a - b);
-const YS = [...new Set(ROOM_IDS.flatMap((id) => [ROOMS[id].y0, ROOMS[id].y1]))].sort((a, b) => a - b);
+const XS = [...new Set(HOUSE_IDS.flatMap((id) => [ROOMS[id].x0, ROOMS[id].x1]))].sort((a, b) => a - b);
+const YS = [...new Set(HOUSE_IDS.flatMap((id) => [ROOMS[id].y0, ROOMS[id].y1]))].sort((a, b) => a - b);
 function splitWalls(solids) {
   const out = [];
   for (const s of solids) {
@@ -84,8 +86,8 @@ export function cutDown(node, zc = CUT_Z) {
 export const isHole = (q) => !!q.hole;
 const BACK_N = { N: [0, -1], S: [0, 1], W: [-1, 0], E: [1, 0] };
 
-export const SWITCH_IDS = ["main", "bunk", "study", "workshop", "hall"];
-export const SWITCH_NAMES = { main: "Main lamp", bunk: "Bunk lantern", study: "Study lamp", workshop: "Workshop lantern", hall: "Hall lights" };
+export const SWITCH_IDS = ["main", "bunk", "study", "workshop", "hall", "deck", "cellar"];
+export const SWITCH_NAMES = { main: "Main lamp", bunk: "Bunk lantern", study: "Study lamp", workshop: "Workshop lantern", hall: "Hall lights", deck: "Deck lights", cellar: "Cellar lantern" };
 
 export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
   const R = renderer({ view, S, W, D, pre }), pj = proj(view, S);
@@ -97,17 +99,20 @@ export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
   const wallLeaf = (s) => s.polys && s.polys.length && Math.min(s.bb[3] - s.bb[0], s.bb[4] - s.bb[1]) >= 0.25 - E && s.bb[5] - s.bb[2] >= 0.25 && s.bb[5] > 0.81;
   const wallKeys = new Set(sc.solids.filter(wallLeaf).map(bbKey));
   const defs = [];
-  for (const id of ROOM_IDS) {
+  for (const id of HOUSE_IDS) {
     const r = ROOMS[id];
     defs.push(finishScene(sc, { view, S, wall: ROOM_INFO[id].wall, pre: `${pre}${id[0]}${id[1]}`, wallKeys, interior: (x, y) => x > r.x0 && x < r.x1 && y > r.y0 && y < r.y1, roomAt: () => r }));
   }
   // the floors: each room's own flooring, laid on its floor slab
   const fl = finisher({ view, S, W, D, pre: `${pre}fl` });
   const floors = [];
+  // the deck: a platform flush with the house floor (boards and a darker skirt) and a lawn patch below its steps
+  const deckTone = ["var(--q-floor-wood-hi)", "var(--q-floor-wood)", "var(--q-floor-wood-lo)"];
+  sc.floor.push(box(DECK.x0, DECK.y0, -0.65, DECK.x1 - DECK.x0, DECK.y1 - DECK.y0 - 0.0, 0.45, "woodDark"), platformSlab(deckTone), box(DECK.x0, DECK.lawn.y0, -0.65, DECK.x1 - DECK.x0, DECK.lawn.y1 - DECK.lawn.y0, 0.2, "grass"));
   for (const s of sc.floor) {
     if (!s.polys || !s.polys.length || !s.polys.some((p) => p.n[2] === 1 && p.mat != null)) continue;
     const cx = (s.bb[0] + s.bb[3]) / 2, cy = (s.bb[1] + s.bb[4]) / 2, rid = roomAt(cx, cy);
-    for (const p of s.polys) if (p.n[2] === 1 && typeof p.mat !== "undefined" && p.mat !== "grass" && rid) { const u = fl.fill(ROOM_INFO[rid].floor, "f", false, [s.bb[0], s.bb[1]]); p.mat = [u, u, u]; delete p.lines; delete p.lineMat; }
+    for (const p of s.polys) if (p.n[2] === 1 && typeof p.mat !== "undefined" && p.mat !== "grass" && rid && ROOM_INFO[rid].floor) { const u = fl.fill(ROOM_INFO[rid].floor, "f", false, [s.bb[0], s.bb[1]]); p.mat = [u, u, u]; delete p.lines; delete p.lineMat; }
     floors.push({ leaf: s, room: rid || "yard" });
   }
   defs.push(fl.defs());
@@ -221,7 +226,7 @@ export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
   targets.bunk = { kind: "mid", pos: [LK.x, LK.y + 0.07, 0.52 + LANTERN.base + 0.1], e: 195, t: 0.42 };
   lights.bunk = { at: [LK.x, LK.y, 0.52 + 0.4], kind: "lantern" };
   add("curtains-bunk", hang(WINDOW_THINGS.curtains, BR, "N", -2.35, 0), { shadow: "wall" });
-  add("shelf-bunk", hang(HERO.shelfBamboo, BR, "S", -3.0, 1.5), { shadow: "wall" });
+  add("shelf-bunk", hang(HERO.shelfBamboo, BR, "S", -1.0, 1.5), { shadow: "wall" });
 
   /* ===== study ===== */
   const ST = ROOMS.study;
@@ -246,24 +251,36 @@ export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
 
   /* ===== workshop ===== */
   const WS = ROOMS.workshop;
-  const benchX = -6.7, benchY = 6.43;
+  const benchX = -6.9, benchY = 6.43;
   solid("workbench", dr(MORE.workbench, benchX, benchY, 2), {});
   solid("stool-bench", putC(PROPS.stool, -6.5, 5.55, "S"), { round: true });
   // a pegboard hangs on the workshop's west wall or its east wall, whichever stands in this view
   add("peg-board-w", hang(PEG_BOARD, WS, "W", 5.88, 0.95), { shadow: "wall" });
   add("peg-board-e", hang(PEG_BOARD, WS, "E", 3.45, 0.95), { shadow: "wall" });
   solid("jar-shelf", dr(JAR_SHELF, -7.48, 3.4, 3), { back: "W" });
-  const chestN = floorThing("floor-chest", -3.87, 5.8, "W");
+  const chestN = floorThing("floor-chest", -3.87, 6.75, "W");
   solid("chest", chestN, {});
-  add("lantern-workshop", putC(lantern("workshop"), -3.87, 5.8, "S", { z: TABLE_TOP }), { shadow: "top" });
-  targets.workshop = { kind: "mid", pos: [-3.87, 5.8 + 0.07, TABLE_TOP + LANTERN.base + 0.1], e: 195, t: 0.42 };
-  lights.workshop = { at: [-3.87, 5.8, TABLE_TOP + 0.4], kind: "lantern" };
+  add("lantern-workshop", putC(lantern("workshop"), -3.87, 6.75, "S", { z: TABLE_TOP }), { shadow: "top" });
+  targets.workshop = { kind: "mid", pos: [-3.87, 6.75 + 0.07, TABLE_TOP + LANTERN.base + 0.1], e: 195, t: 0.42 };
+  lights.workshop = { at: [-3.87, 6.75, TABLE_TOP + 0.4], kind: "lantern" };
+  /* the hatch to the cellar: a dark opening in the floor, a low frame of boards on three sides, and the first treads going down into it;
+     the south end is open, and a walker stands on its lip (cellar-plan.mjs) */
+  {
+    const hole = box(HATCH.x0, HATCH.y0, 0.003, HATCH.x1 - HATCH.x0, HATCH.y1 - HATCH.y0, 0.01, "iron");
+    for (const p of hole.polys) p.mat = flat("sx-ao");
+    add("hatch-hole", hole, { shadow: null, ground: true });
+    const trd = [0, 1, 2].map((i) => box(STAIR.x0, STAIR.top - STAIR.run * (i + 1), treadTop(i) - 0.14, STAIR.x1 - STAIR.x0, STAIR.run, 0.14, "wood"));
+    const fr = [box(HATCH.x0 - 0.08, HATCH.y0 - 0.08, 0, HATCH.x1 - HATCH.x0 + 0.08, 0.08, 0.1, "woodDark"), box(HATCH.x0 - 0.08, HATCH.y0, 0, 0.08, HATCH.y1 - HATCH.y0, 0.1, "woodDark")];
+    const frame = group([...fr, ...trd], { id: "hatch" });
+    solid("hatch", frame, { shadow: "floor" });
+    const o = obstacles.find((q) => q.id === "hatch"); if (o) o.y1 = +(STAIR.top + 0.1).toFixed(3);
+  }
   add("curtains-workshop", hang(WINDOW_THINGS.curtains, WS, "W", 4.6, 0), { shadow: "wall" });
 
   /* ===== trophy hall ===== */
   const HL = ROOMS.hall;
   solid("case-a", putC(DISPLAY_CASE, LAYOUT.caseA.x, LAYOUT.caseA.y, "W"), {});
-  solid("case-b", putC(DISPLAY_CASE, 0.78, 6.45, "W"), {});
+  solid("case-b", putC(DISPLAY_CASE, 2.2, 6.75, "W"), {});
   solid("case-c", putC(DISPLAY_CASE, 3.9, 6.68, "S"), {});
   solid("pedestal-1", putC(pedestal(false), 1.6, 6.5, "S"), {});
   solid("pedestal-2", putC(pedestal(true), 4.35, 5.7, "S"), {});
@@ -274,8 +291,39 @@ export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
   lights.hall = { kind: "strings" };
   add("pennants", hang(WALL_THINGS.pennants, HL, "E", 4.3, 1.9), { shadow: "wall" });
   add("curtains-hall", hang(WINDOW_THINGS.curtains, HL, "E", 5.1, 0), { shadow: "wall" });
-  // the courtyard: a plant, so the grass is not bare
-  solid("plant", floorThing("floor-plant", -1.8, 6.1, "S"), { round: true, room: "yard", foot: 0.5 });
+  /* ===== the deck: in the courtyard, through the glazed door in the hall's west wall ===== */
+  const DK = ROOMS.deck, near = (nx, ny) => { const r = rotVec(nx, ny, view); return r[0] + r[1] > 1e-6; };       // is the side whose outward normal is (nx, ny) on the camera's near side?
+  // the rail runs on the open sides: the south edge either side of the steps, and the west and east edges beyond the wings' fronts; a near run is cut to a low sill, as a wall is
+  const RY = DECK.y1 - 0.06, STP = DECK.steps;
+  solid("rail-sw", railRun("rail-sw", "x", DECK.x0 + 0.04, STP.x0 - 0.08, RY, near(0, 1)), { round: false });
+  solid("rail-se", railRun("rail-se", "x", STP.x1 + 0.08, DECK.x1 - 0.04, RY, near(0, 1)), {});
+  solid("rail-w", railRun("rail-w", "y", 7.45, RY - 0.04, DECK.x0 + 0.05, near(-1, 0)), {});
+  solid("rail-e", railRun("rail-e", "y", 7.45, RY - 0.04, DECK.x1 - 0.05, near(1, 0)), {});
+  // two steps down to the lawn, with a cheek of boards at each side
+  // the steps and their two cheek boards are one thing, so the walkers on them sort against one box
+  solid("step-a", group([box(STP.x0, STP.y0, -DECK.drop, STP.x1 - STP.x0, STP.tread, 0.3, "woodDark"), box(STP.x0, STP.y0 + STP.tread, -DECK.drop, STP.x1 - STP.x0, STP.tread, 0.15, "woodDark"),
+    box(STP.x0 - 0.08, STP.y0, -DECK.drop, 0.08, STP.y1 - STP.y0, DECK.drop, "woodDark"), box(STP.x1, STP.y0, -DECK.drop, 0.08, STP.y1 - STP.y0, DECK.drop, "woodDark")], { id: "step-a" }), { sz: -DECK.drop, noBlock: true });
+  obstacles.push({ id: "cheek-w", x0: +(STP.x0 - 0.08).toFixed(3), y0: STP.y0, x1: STP.x0, y1: +STP.y1.toFixed(3) }, { id: "cheek-e", x0: STP.x1, y0: STP.y0, x1: +(STP.x1 + 0.08).toFixed(3), y1: +STP.y1.toFixed(3) });
+  // the lights: two tall posts at the south corners, a string between them; the east post carries the switch
+  const PW = [DECK.x0 + 0.2, 7.8], PE = [DECK.x1 - 0.2, 7.8];
+  solid("post-deck-w", putC(lightPost("deck-w", false), PW[0], PW[1], "S"), {});
+  const postE = putC(lightPost("deck", true), PE[0], PE[1], "S");
+  solid("post-deck", postE, {});
+  targets.deck = { kind: "mid", pos: [PE[0], PE[1] + 0.08, 0.84], e: 195, t: 0.42 };
+  lights.deck = { kind: "strings" };
+  extras.deckStrings = { a: [PW[0], PW[1], POST_TOP], b: [PE[0], PE[1], POST_TOP] };
+  // a seat for each of two: the chairs turn to face +u (screen right), where the gorilla looks when it sits; a round table with a mug between them
+  const chairR2 = rotFacing(1, 0, view), CA = [-2.75, 4.8], CB = [-2.75, 6.4];
+  solid("deck-chair-a", putC(deckChair("deck-chair-a"), CA[0], CA[1], chairR2), {});
+  solid("deck-chair-b", putC(deckChair("deck-chair-b"), CB[0], CB[1], chairR2), {});
+  const TB = [-2.75, 5.62];
+  solid("deck-table", putC(SIDE_TABLE, TB[0], TB[1], "S"), { round: true });
+  extras.deckChair = { x: CA[0], y: CA[1], r: chairR2 }; extras.deckChairB = { x: CB[0], y: CB[1], r: chairR2 };
+  solid("telescope", putC(telescope, -2.45, 7.2, "S"), {});
+  extras.telescope = { x: -2.45, y: 7.2 - 0.28, z: 0.95 };
+  solid("plant", putC(potPlant("plant", 1.25), -0.6, 7.3, "S"), { round: true });
+  solid("pot-deck-a", putC(potPlant("pot-deck-a", 0.95), -3.0, 6.95, "S"), { round: true });
+  solid("pot-deck-b", putC(potPlant("pot-deck-b", 0.7, "pine"), -0.55, 7.35, "S"), { round: true });
 
   /* ===== the doors: a leaf hinged at one jamb, open, standing square to the wall in the room it swings into ===== */
   const doorInfo = {};

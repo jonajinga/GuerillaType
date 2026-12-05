@@ -1,7 +1,10 @@
 /* Field headquarters from outside: a copy of scene/outside.mjs with the house changed to the hq step (the door, the
    chimney on the north wall, six windows that light by room, the yard moved clear of the wings). The plot, the fence,
    the hedge and the nature kit are the scene's own. */
-import { box, cyl } from "../kit.mjs";
+import { box, cyl, group } from "../kit.mjs";
+import { lift, flat } from "../scene/props.mjs";
+import { DECK, deckChair, lightPost, potPlant, railRun, platformSlab, bar, POST_TOP } from "./deck.mjs";
+import { FACE_R } from "./hq-lib.mjs";
 import { buildRoom } from "./room-hq.mjs";
 import * as N from "../nature.mjs";
 import { HERO } from "../hero.mjs";
@@ -16,7 +19,7 @@ const GROUND = { x0: -8.9, y0: -1.6, x1: 10.2, y1: 9.8 };
 const DOOR = { x: 5.25, y0: 0.7, y1: 1.7 }, CHIM = { x: 0.8, y: -0.71 }, DOOR_IN = DOORS.find((d) => d.id === "in");
 const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 /* the fruit tree: in the front lawn beside the hall, clear of the garden and the porch (at the yard's larger scale a tree by the garden hid the gorilla watering) */
-const FT = [2.2, 8.62];
+const FT = [4.9, 9.0];
 
 /* a picket fence run from (x0, y0) to (x1, y1) (one axis), as short segments so the painter's sort holds */
 function fenceRun(x0, y0, x1, y1, mat = "cream") {
@@ -92,6 +95,40 @@ export function buildOutside({ S = 40, season = "summer", pre = "o" } = {}) {
   // a doormat and a step
   { const stp = box(5.25, 0.76, 0, 0.42, 0.88, 0.14, "stone"); stp.id = "doorstep"; add(stp, { shadow: "foot" }); }
 
+  /* the deck, in the courtyard: a platform 0.45 above the lawn, a rail on its open sides, two steps at the front, two chairs, a table and the posts
+     that carry the string of lights (the bulbs are lit by the deck's switch); and at the foot of the workshop's south wall a window well */
+  {
+    const RZ = 0.45, DK = DECK, L = (n, z = RZ) => lift(n, z), cl = (b, c) => { b.polys.forEach((q) => (q.cls = c)); return b; };
+    const at = (spec, cx, cy, rot, o = {}) => { const sw = rot & 1 ? spec.d : spec.w, sd = rot & 1 ? spec.w : spec.d; return spec.draw(cx - sw / 2, cy - sd / 2, rot, o); };
+    const slab = lift(platformSlab("wood"), RZ + 0.2);
+    const base = box(DK.x0, DK.y0, 0, DK.x1 - DK.x0, DK.y1 - DK.y0, RZ - 0.01, "woodDark", { boards: 0.5 });
+    const st = DK.steps, STZ = [0.3, 0.15];
+    const steps = [box(st.x0, st.y0, 0, st.x1 - st.x0, st.tread, STZ[0], "wood", { boards: 0.4 }), box(st.x0, st.y0 + st.tread, 0, st.x1 - st.x0, st.tread, STZ[1], "wood", { boards: 0.4 }),
+      box(st.x0 - 0.08, st.y0, 0, 0.08, st.y1 - st.y0, RZ, "woodDark"), box(st.x1, st.y0, 0, 0.08, st.y1 - st.y0, RZ, "woodDark")];
+    const RY = DK.y1 - 0.06;
+    add(group([base, slab, ...steps], { id: "deck-platform" }), { shadow: "foot" });
+    for (const [id, ax, a0, a1, c] of [["rail-sw", "x", DK.x0 + 0.04, st.x0 - 0.08, RY], ["rail-se", "x", st.x1 + 0.08, DK.x1 - 0.04, RY], ["rail-w", "y", 7.45, RY - 0.04, DK.x0 + 0.05], ["rail-e", "y", 7.45, RY - 0.04, DK.x1 - 0.05]]) add(L(railRun(id, ax, a0, a1, c, false)), { shadow: null });
+    const PW = [DK.x0 + 0.2, 7.8], PE = [DK.x1 - 0.2, 7.8];
+    add(L(lightPost("deck-w", false).draw(PW[0] - 0.1, PW[1] - 0.1, 0)), { shadow: null }); add(L(lightPost("deck", false).draw(PE[0] - 0.1, PE[1] - 0.1, 0)), { shadow: null });
+    // the string: a sagging wire in short bars, and five bulbs that light with the switch
+    { const seg = 8, pts = Array.from({ length: seg + 1 }, (_, k) => { const t = k / seg; return [PW[0] + (PE[0] - PW[0]) * t, PW[1], RZ + POST_TOP - 0.2 * 4 * t * (1 - t)]; });
+      const wire = group(pts.slice(1).map((q, i) => bar(pts[i], q, 0.03, "iron")), { id: "deck-wire" }); wire.bb = [PW[0], PW[1] - 0.05, RZ + POST_TOP - 0.25, PE[0], PW[1] + 0.05, RZ + POST_TOP + 0.04]; add(wire, { shadow: null });
+      const bu = [1, 2, 3, 5, 6, 7].map((k) => { const [x, y, z] = pts[k]; return cl(box(x - 0.045, y - 0.045, z - 0.11, 0.09, 0.09, 0.1, "lit"), "on-deck"); });
+      const bo = [1, 2, 3, 5, 6, 7].map((k) => { const [x, y, z] = pts[k]; return cl(box(x - 0.045, y - 0.045, z - 0.11, 0.09, 0.09, 0.1, "steel"), "off-deck"); });
+      add(group([...bu, ...bo], { id: "deck-bulbs" }), { shadow: null }); }
+    add(L(at(deckChair("deck-chair-a"), -2.75, 4.8, FACE_R.S)), { shadow: null }); add(L(at(deckChair("deck-chair-b"), -2.75, 6.4, FACE_R.S)), { shadow: null });
+    add(L(potPlant("pot-deck-a", 0.95).draw(-3.0 - 0.23, 6.95 - 0.23, 0)), { shadow: null });
+    // the window well: a stone curb round a pit in the lawn, and the cellar's little window low in the wall above it (the cellar lantern shows in it)
+    const wx0 = -5.45, wx1 = -4.65, wy = 7.5, pit = [-5.55, wy, -4.55, wy + 0.55];
+    const hole = box(pit[0] + 0.1, wy, 0.003, pit[2] - pit[0] - 0.2, 0.45, 0.01, "iron"); for (const q of hole.polys) q.mat = flat("sx-ao");
+    add(hole, { shadow: null, solid: null });
+    const curb = [box(pit[0], wy, 0, 0.1, 0.55, 0.2, "stone", { courses: [0.1] }), box(pit[2] - 0.1, wy, 0, 0.1, 0.55, 0.2, "stone", { courses: [0.1] }), box(pit[0], wy + 0.45, 0, pit[2] - pit[0], 0.1, 0.2, "stone", { courses: [0.1] })];
+    add(group(curb, { id: "window-well" }), { shadow: "foot" });
+    const fr = [box(wx0, wy - 0.02, 0.0, wx1 - wx0, 0.03, 0.05, "woodDark"), box(wx0, wy - 0.02, 0.4, wx1 - wx0, 0.03, 0.05, "woodDark"), box(wx0, wy - 0.02, 0.0, 0.05, 0.03, 0.45, "woodDark"), box(wx1 - 0.05, wy - 0.02, 0.0, 0.05, 0.03, 0.45, "woodDark"), box((wx0 + wx1) / 2 - 0.025, wy - 0.02, 0.0, 0.05, 0.03, 0.45, "woodDark")];
+    const pane = [cl(box(wx0 + 0.05, wy - 0.015, 0.05, wx1 - wx0 - 0.1, 0.01, 0.35, "lit"), "on-cellar"), cl(box(wx0 + 0.05, wy - 0.015, 0.05, wx1 - wx0 - 0.1, 0.01, 0.35, "iron"), "off-cellar")];
+    const wnd = group([...fr, ...pane], { id: "well-window" }); wnd.bb = [wx0, wy - 0.03, 0, wx1, wy + 0.0, 0.45]; add(wnd, { shadow: null, solid: null });
+  }
+
   /* the garden bed, south of the path, by the door */
   const stage = { spring: 1, summer: 3, autumn: 3, winter: 4, rain: 3 }[season];
   add(HERO.garden.draw(6.5, 3.9, 0, { stage, view: VIEW, W, D }), { shadow: "foot" });
@@ -148,10 +185,11 @@ export function buildOutside({ S = 40, season = "summer", pre = "o" } = {}) {
   const nav = { rooms: { yard: { id: "yard", x0: -8.7, y0: -1.4, x1: 9.6, y1: 9.5 } }, obstacles: [], door: [(DOOR_IN.x0 + DOOR_IN.x1) / 2, (DOOR_IN.y0 + DOOR_IN.y1) / 2] };
   const ob = (id, b, pad = 0) => nav.obstacles.push({ id, x0: +(b[0] - pad).toFixed(3), y0: +(b[1] - pad).toFixed(3), x1: +(b[3] + pad).toFixed(3), y1: +(b[4] + pad).toFixed(3) });
   room.solids.forEach((q, i) => { if (q.bb[2] < 0.6 && q.bb[5] > 0.25 && q.polys && q.polys.length) ob(`wall-${i}`, q.bb); });
-  for (const id of Object.keys(ROOMS)) { const r = ROOMS[id]; if (id !== "main") ob(`room-${id}`, [r.x0, r.y0, 0, r.x1, r.y1, 3]); }
+  for (const id of Object.keys(ROOMS)) { const r = ROOMS[id]; if (id !== "main" && id !== "deck") ob(`room-${id}`, [r.x0, r.y0, 0, r.x1, r.y1, 3]); }
+  ob("deck", [DECK.x0 - 0.1, DECK.y0, 0, DECK.x1 + 0.1, DECK.y1 + 0.02, 1]);
   { const r = ROOMS.main; ob("room-main-a", [r.x0, r.y0, 0, r.x1, DOOR_IN.y0, 3]); ob("room-main-b", [r.x0, DOOR_IN.y1, 0, r.x1, r.y1, 3]); ob("room-main-c", [r.x0, DOOR_IN.y0, 0, 4.6, DOOR_IN.y1, 3]); }
   ob("chimney", [CHIM.x - 0.3, CHIM.y, 0, CHIM.x + 0.3, CHIM.y + 0.46, 4.5]);
-  for (const q of nodes) { const n = q.node; if (n.id === "house" || n.id === "doorstep" || n.id === "porchSwitch" || n.solid === null) continue; ob(n.id, n.solid || n.bb); }
+  for (const q of nodes) { const n = q.node; if (n.id === "house" || n.id === "doorstep" || n.id === "porchSwitch" || n.id === "deck-platform" || n.solid === null) continue; ob(n.id, n.solid || n.bb); }
 
   return { R, nodes, flats, ground, house, wins, season, S, pre, flag: [fx, fy], chimTop: R.pj(CHIM.x, CHIM.y + 0.23, 4.67), porch: [R.pj(DOOR.x, DOOR.y0 - 0.24, 1.9), R.pj(DOOR.x, DOOR.y1 + 0.24, 1.9)], nav, feeder: FD, porchSwitch: SW, garden: { bb: [6.5, 3.9, 0, 8.5, 4.9, 0.7] }, pole: FP };
 }
@@ -231,7 +269,7 @@ export function paintOutside(o) {
   let things = "", low = "";
   const bbA = (b) => b.map((v) => Math.round(v * 100) / 100).join(" ");
   /* the house stands in pieces, a box for each room, so a walker in the courtyard or at the doorway is sorted by the part it stands beside; the doorway's own part (east of x 4.85) is left out */
-  const housePieces = Object.keys(ROOMS).map((id) => { const r = ROOMS[id]; return bbA([r.x0 - 0.25, r.y0 - 0.25, 0, Math.min(r.x1 + 0.25, 4.85), r.y1 + 0.25, 4.7]); }).join(";");
+  const housePieces = Object.keys(ROOMS).filter((id) => id !== "deck").map((id) => { const r = ROOMS[id]; return bbA([r.x0 - (id === "hall" ? 0.7 : 0.25), r.y0 - 0.25, 0, Math.min(r.x1 + 0.25, 4.85), r.y1 + 0.25, 4.7]); }).join(";");
   const leaves3 = doorFrames(R, defs, pre);
   for (const node of order) {
     const q = nodes.find((x) => x.node === node);
@@ -294,7 +332,7 @@ function doorFrames(R, defs, pre) {
   defs.push(`<clipPath id="${pre}dc"><path d="M${q.map((p) => p.map((v) => Math.round(v * 10) / 10).join(" ")).join("L")}Z"/></clipPath>`);
   return `<g clip-path="url(#${pre}dc)">` + [0, 18, 36, 54, 72, 90].map((t, i) => `<g class="df df${i}">${hqDraw(R, doorLeaf(D, t), {}).svg}</g>`).join("") + "</g>";
 }
-export const YARD_CSS = [0, 1, 2, 3, 4, 5].map((i) => `.sx:not(.dr-${i}) .df${i}`).join(",") + "{display:none}";
+export const YARD_CSS = [0, 1, 2, 3, 4, 5].map((i) => `.sx:not(.dr-${i}) .df${i}`).join(",") + "{display:none}" + [".sx:not(.s-deck) .on-deck,.sx.s-deck .off-deck", ".sx:not(.s-cellar) .on-cellar,.sx.s-cellar .off-cellar"].map((q) => q + "{display:none}").join("");
 /* the garden bed's soil, darkened after watering (the page raises .wetbed's opacity) */
 function wetBed(R, b) {
   const z = 0.27, pj = R.pj, pts = [[b[0] + 0.08, b[1] + 0.08], [b[3] - 0.08, b[1] + 0.08], [b[3] - 0.08, b[4] - 0.08], [b[0] + 0.08, b[4] - 0.08]].map(([x, y]) => pj(x, y, z));

@@ -31,6 +31,9 @@ export const ROOMS = {
   study: { id: "study", name: "Study", x0: -7.5, y0: 0, x1: -3.5, y1: 3, floor: "planks", axis: "x" },
   workshop: { id: "workshop", name: "Workshop", x0: -7.5, y0: 3.25, x1: -3.5, y1: 7.25, floor: "stone", axis: "y" },
   hall: { id: "hall", name: "Trophy hall", x0: 0, y0: 4.25, x1: 5, y1: 7.25, floor: "tile", axis: "x" },
+  /* the deck (scene-hq/NOTES.md): an open platform in the courtyard, out past the wings' fronts, down to a lawn patch by steps.
+     It has no walls and no roof, so it is not in STEPS.hq.rooms; y1 stops short of the lawn patch's far edge (9.5) so a body stays on it. */
+  deck: { id: "deck", name: "Deck", x0: -3.25, y0: 4.25, x1: -0.25, y1: 9.2, floor: "boards", axis: "x", open: true },
 };
 /* walls: layers of [z0, z1, material, options]; roof: its material; rooms: the rooms it has. W and D
    are the main room's size. */
@@ -51,13 +54,14 @@ const FLOOR_MAT = { planks: "floor", boards: "wood", stone: "stone", tile: "clay
    A doorway between two rooms is an inner doorway; the east door of the main room is the way in. */
 const WINZ = [1.0, 2.2], DOORZ = [0, 2.2];
 const W_ = (x0, x1, y0, y1, from = 1) => ({ x0, x1, y0, y1, z0: WINZ[0], z1: WINZ[1], kind: "win", from });
-const D_ = (x0, x1, y0, y1, from = 1) => ({ x0, x1, y0, y1, z0: DOORZ[0], z1: DOORZ[1], kind: "door", from });
+const D_ = (x0, x1, y0, y1, from = 1, extra = {}) => ({ x0, x1, y0, y1, z0: DOORZ[0], z1: DOORZ[1], kind: "door", from, ...extra });
 const OPENINGS = [
   D_(5, 5.25, 0.5, 1.75), W_(5, 5.25, 2.3, 3.5), W_(1.9, 3.1, -0.25, 0), // the main room: the way in, a front window, a back window
   D_(-0.25, 0, 1.25, 2.5), W_(-2.35, -1.15, -0.25, 0), W_(-2.35, -1.15, 4, 4.25), // bunk room: doorway from the main room, two windows
   D_(-3.5, -3.25, 0.75, 2, 2), W_(-5, -3.8, -0.25, 0, 2), W_(-7.75, -7.5, 1.4, 2.6, 2), // study
   D_(-6.25, -5, 3, 3.25, 3), W_(-7.75, -7.5, 4.6, 5.8, 3), W_(-6.1, -4.9, 7.25, 7.5, 3), W_(-3.5, -3.25, 5, 6.2, 3), // workshop
   D_(1.75, 3, 4, 4.25, 4), W_(5, 5.25, 5.1, 6.3, 4), W_(1.9, 3.1, 7.25, 7.5, 4), // trophy hall
+  D_(-0.25, 0, 5, 6.25, 4, { glazed: true }), // the glazed door from the trophy hall onto the deck
 ];
 
 /* ---- floors ---------------------------------------------------------- */
@@ -170,7 +174,7 @@ function houseWalls(st, p, view, mode) {
       out.push(ob(a0, a0 + jw, -0.2, hh, -0.03, T + 0.03, TRIM), ob(a1 - jw, a1, -0.2, hh, -0.03, T + 0.03, TRIM));
       if (cap >= z1) out.push(ob(a0 + jw, a1 - jw, z1 - 0.12, z1, -0.03, T + 0.03, TRIM)); // the lintel
       out.push(ob(a0 + jw, a1 - jw, -0.2, 0.03, 0, T, "stone")); // the threshold: a stone step the width of the wall, a thin one so it never reads as a slab on the floor
-      if (!near && !inner && cap >= z1) out.push(ob(a0 + jw, a1 - jw, 0.05, z1 - 0.12, mid - 0.02, mid + 0.02, DARK)); // dark inside the frame
+      if (!near && !inner && !o.glazed && cap >= z1) out.push(ob(a0 + jw, a1 - jw, 0.05, z1 - 0.12, mid - 0.02, mid + 0.02, DARK)); // dark inside the frame (not where the door is glazed: the deck shows through)
     }
   }
   return out;
@@ -297,7 +301,7 @@ export function buildRoom(stepId, { view = 0, mode = "inside", things = true } =
   }
   const p = plan(st);
   sc.plan = st.rooms.map((id) => ROOMS[id]);
-  if (st.id === "hq") sc.floor.push(box(-3.25, 4.25, -0.2, 3, 3.25, 0.2, "grass")); // the courtyard
+  if (st.id === "hq" && mode === "outside") sc.floor.push(box(-3.25, 4.25, -0.2, 3, 3.25, 0.2, "grass")); // the courtyard (inside, the deck is laid there: house.mjs)
   for (const r of p.rooms) sc.floor.push(roomFloor(r));
   sc.solids.push(...houseWalls(st, p, view, mode));
   if (mode === "outside") { sc.solids.push(...houseRoofs(st, p)); sc.autoGround = true; }

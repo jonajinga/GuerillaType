@@ -13,6 +13,7 @@ import { group, order, rbb } from "../kit.mjs";
 import { leaves, bbOf, dirW, RIM_DEFS, STATE_RIM } from "../scene/lib.mjs";
 import { hullOf } from "../scene/paint.mjs";
 import { SWITCH_IDS } from "./house.mjs";
+import { DECK } from "./deck.mjs";
 import { ROOMS, ROOM_IDS, DOORS, W, D, drawThing, roomAt, nearestRoom, r2, countEls } from "./hq-lib.mjs";
 
 export const STATE_CSS = [
@@ -34,6 +35,7 @@ export const FOCUS_CSS = [
 export const dimFilters = (pre = "h") => [["L", [0.953, 0.925, 0.875]], ["D", [0.086, 0.075, 0.059]]].map(([k, c]) => `<filter id="${pre}dim${k}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feComponentTransfer>${["R", "G", "B"].map((ch, i) => `<feFunc${ch} type="linear" slope=".3" intercept="${(c[i] * 0.7).toFixed(3)}"/>`).join("")}</feComponentTransfer></filter>`).join("");
 
 const E = 1e-6;
+const BAND = { x0: -3.6, x1: 0.15, y0: 4.0, y1: 7.6 };
 
 export function paintHouse(h, o = {}) {
   const { R, shell, nodes, pre, pj, view, S } = h, n = R.num;
@@ -57,7 +59,9 @@ export function paintHouse(h, o = {}) {
   /* 2. the standing walls, in the kit's order, in runs by room */
   // a doorway's own frame (its jambs, header and pane) is sorted with the things, so a figure in the doorway can stand behind the near jamb and in front of the far one
   const inFrame = (s) => DOORS.some((d) => Math.min(s.bb[3], d.x1) - Math.max(s.bb[0], d.x0) > 0.04 && Math.min(s.bb[4], d.y1) - Math.max(s.bb[1], d.y0) > 0.04);
-  const stand = shell.standing.filter((s) => !inFrame(s)), frames = shell.standing.filter(inFrame), ord = order(stand, view, W, D);
+  // the walls round the courtyard are part of the deck's own sort: a thing on the deck behind one of them is behind it, not over it
+  const inBand = (s) => s.bb[3] > BAND.x0 && s.bb[0] < BAND.x1 && s.bb[4] > BAND.y0 && s.bb[1] < BAND.y1;
+  const stand = shell.standing.filter((s) => !inFrame(s) && !inBand(s)), frames = shell.standing.filter((s) => inFrame(s) || inBand(s)), ord = order(stand, view, W, D);
   const roomOf = (s) => nearestRoom((s.bb[0] + s.bb[3]) / 2, (s.bb[1] + s.bb[4]) / 2);
   let walls = "", run = [], runRoom = null;
   const flush = () => { if (run.length) walls += `<g class="${rmc(runRoom)}" data-room="${runRoom}" data-bb="${run.map((q) => q.bb.map(r2).join(" ")).join(";")}">${drawThing(R, group(run, { id: "walls" }), edgeLine).svg}</g>`; run = []; };
@@ -116,7 +120,7 @@ export function paintHouse(h, o = {}) {
       sun += clipped(rid, "", `<path d="${poly(q)}"/>`);
     }
   }
-  const sunS = `<g class="only-day" fill="var(--sx-sun)" opacity=".62" filter="url(#${pre}b1)">${sun}</g>`;
+  const sunS = () => `<g class="only-day" fill="var(--sx-sun)" opacity=".62" filter="url(#${pre}b1)">${sun}</g>`;
 
   /* 5. the lights: pools on the floor and glows over what stands near */
   let pools = "", glows = "";
@@ -130,27 +134,47 @@ export function paintHouse(h, o = {}) {
   for (const id of ["main", "bunk", "study", "workshop"]) if (L[id]) glowAt(id, L[id].at[0], L[id].at[1], L[id].at[2], id === "bunk" || id === "workshop" ? 1.7 : 2.1);
 
   /* 6. string lights in the trophy hall, along the tops of whichever of its walls stand in this view */
-  let strings = "", stringGlow = "";
+  let strings = "", stringGlow = "", deckString = null;
   {
     const r = ROOMS.hall, sides = [["N", [r.x0 + 0.1, r.y0 + 0.04], [r.x1 - 0.1, r.y0 + 0.04]], ["S", [r.x0 + 0.1, r.y1 - 0.04], [r.x1 - 0.1, r.y1 - 0.04]], ["W", [r.x0 + 0.04, r.y0 + 0.1], [r.x0 + 0.04, r.y1 - 0.1]], ["E", [r.x1 - 0.04, r.y0 + 0.1], [r.x1 - 0.04, r.y1 - 0.1]]];
     const COLORS = ["sx-bulb", "vb-rose-hi", "vb-water-hi", "vb-marigold-hi", "vb-moss-hi"];
-    let bulbN = 0, wire = "", bulbs = "", zTop = 2.84, sag = 0.1;
-    for (const [side, A, B] of sides) {
-      const mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+    let bulbN = 0, wire = "", zTop = 2.84, sag = 0.1;
+    const B = bulbSet(R, n);
+    for (const [side, A, B2] of sides) {
+      const mid = [(A[0] + B2[0]) / 2, (A[1] + B2[1]) / 2];
       const out = { N: [0, -0.2], S: [0, 0.2], W: [-0.2, 0], E: [0.2, 0] }[side];
       if (!h.standingAt(mid[0] + out[0], mid[1] + out[1], 2.9)) continue;
-      const len = Math.hypot(B[0] - A[0], B[1] - A[1]), nb = Math.max(3, Math.round(len / 0.5)), pt = (t, z) => pj(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, z);
+      const len = Math.hypot(B2[0] - A[0], B2[1] - A[1]), nb = Math.max(3, Math.round(len / 0.5)), pt = (t, z) => pj(A[0] + (B2[0] - A[0]) * t, A[1] + (B2[1] - A[1]) * t, z);
       const seg = [], K = 14; for (let k = 0; k <= K; k++) { const t = k / K; seg.push(pt(t, zTop - sag * 4 * t * (1 - t))); }
       wire += "M" + seg.map((q) => `${n(q[0])} ${n(q[1])}`).join("L");
       for (let b = 0; b < nb; b++) {
-        const t = (b + 0.5) / nb, z = zTop - sag * 4 * t * (1 - t), [x, y] = pt(t, z), c = COLORS[bulbN++ % COLORS.length], rx = 0.034 * S, ry = 0.05 * S;
-        bulbs += `<path d="M${n(x - rx * 0.4)} ${n(y)}h${n(rx * 0.8)}v${n(ry * 0.4)}h${n(-rx * 0.8)}Z" fill="var(--vb-iron)"/><ellipse class="off-hall" cx="${n(x)}" cy="${n(y + ry * 1.25)}" rx="${n(rx)}" ry="${n(ry)}" fill="var(--sx-bulb-off)" stroke="var(--sx-edge)" stroke-width="${n(R.OUT * 0.6)}"/><ellipse class="on-hall" cx="${n(x)}" cy="${n(y + ry * 1.25)}" rx="${n(rx)}" ry="${n(ry)}" fill="var(--${c})" stroke="var(--sx-edge)" stroke-width="${n(R.OUT * 0.6)}"/>`;
-        stringGlow += `<circle class="on-hall pool twinkle" cx="${n(x)}" cy="${n(y + ry * 1.3)}" r="${n(0.3 * S)}" fill="url(#${pre}gb)"/>`;
+        const t = (b + 0.5) / nb, z = zTop - sag * 4 * t * (1 - t), [x, y] = pt(t, z), c = COLORS[bulbN++ % COLORS.length];
+        B.add(x, y, c);
+        if (b % 2 === 0) stringGlow += `<circle class="on-hall pool twinkle" cx="${n(x)}" cy="${n(y + 0.05 * S * 1.3)}" r="${n(0.3 * S)}" fill="url(#${pre}gb)"/>`;
       }
     }
+    const bulbs = B.svg("hall");
     if (wire) strings = `<path d="${wire}" fill="none" stroke="var(--sx-edge)" stroke-width="${n(R.FINE * 1.6)}"/>` + bulbs;
     pools += clipped("hall", "", ellW(2.6, 5.6, 2.3, 1.6, "gw", "pool on-hall"));
     stringGlow = clipped("hall", "", stringGlow);
+  }
+  /* the deck's string: one loop of wire from post to post, a bulb every third of a square, and its light on the boards */
+  {
+    const { a, b } = h.extras.deckStrings, K = 16, NB = 8, sag = 0.2, zAt = (t) => a[2] - sag * 4 * t * (1 - t);
+    const pt = (t) => pj(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, zAt(t));
+    const wire = "M" + Array.from({ length: K + 1 }, (_, k) => pt(k / K).map(n).join(" ")).join("L");
+    const COLORS = ["sx-bulb", "vb-marigold-hi", "vb-rose-hi", "vb-water-hi"];
+    const B = bulbSet(R, n); let glow = "";
+    for (let i = 0; i < NB; i++) {
+      const [x, y] = pt((i + 0.5) / NB); B.add(x, y, COLORS[i % COLORS.length]);
+      if (i % 2 === 0) glow += `<circle class="on-deck pool twinkle" cx="${n(x)}" cy="${n(y + 0.055 * S * 1.3)}" r="${n(0.34 * S)}" fill="url(#${pre}gb)"/>`;
+    }
+    const bulbs = B.svg("deck");
+    // the string is sorted with the things (it hangs over the chairs and under nothing): a stand-in with the wire's box
+    deckString = { strand: true, bb: [a[0], a[1] - 0.12, 2.0, b[0], a[1] + 0.12, a[2] + 0.04], svg: `<path d="${wire}" fill="none" stroke="var(--sx-edge)" stroke-width="${n(R.FINE * 1.6)}"/>${bulbs}` };
+    stringGlow += clipped("deck", "", glow);
+    pools += clipped("deck", "", ellW((a[0] + b[0]) / 2, 6.5, 1.7, 2.3, "gw", "pool on-deck"));
+    sun += `<g class="rm rm-deck"><path class="deck-sun" fill-opacity=".3" d="${poly(fl2([[DECK.x0, DECK.y0], [DECK.x1, DECK.y0], [DECK.x1, DECK.y1], [DECK.x0, DECK.y1]]))}"/></g>`;
   }
 
   /* 7. the rugs, 8. every shadow on the floor */
@@ -161,9 +185,9 @@ export function paintHouse(h, o = {}) {
     if (q.shadow !== "floor") continue;
     let b = bbOf([q.node]);
     if (q.foot) { const cx = (b[0] + b[3]) / 2, cy = (b[1] + b[4]) / 2, hh = q.foot / 2; b = [cx - hh, cy - hh, 0, cx + hh, cy + hh, b[5]]; }
-    (shadowsBy[q.room || "yard"] ||= []).push(R.footShadow(b, 0, { round: !!q.round }));
+    (shadowsBy[q.room || "yard"] ||= []).push(R.footShadow(b, q.sz ?? 0, { round: !!q.round }));
   }
-  for (const [room, list] of Object.entries(shadowsBy)) shadows += `<g class="${room === "yard" ? "" : `rm rm-${room} shd`}">${list.join("")}</g>`;
+  for (const [room, list] of Object.entries(shadowsBy)) shadows += `<g class="${room === "yard" ? "" : `rm rm-${room} shd`}">${mergeShadows(list)}</g>`;
 
   /* 9. the things, the low walls and the figures, in the kit's painter's order */
   const items = [];
@@ -171,6 +195,7 @@ export function paintHouse(h, o = {}) {
   for (const s of frames) items.push({ wall: true, bb: s.bb, node: s, pieces: [{ bb: s.bb }], room: roomOf(s) });
   for (const q of nodes) if (!q.ground) items.push({ ...q, bb: q.node.bb });
   for (const sp of o.sprites || []) items.push({ sprite: true, bb: sp.bb, node: { id: sp.id, bb: sp.bb, raw: sp.raw, sprite: true, polys: [] }, id: sp.id, room: sp.room, shadow: null });
+  if (deckString) items.push(deckString);
   const sorted = order(items.map((q) => ({ bb: q.bb })), view, W, D).map((i) => items[i]);
   let things = "", wallRun = [], wallRoom = null;
   const bbAttr = (b) => b.map(r2).join(" ");
@@ -181,6 +206,7 @@ export function paintHouse(h, o = {}) {
     wallRun = [];
   };
   for (const q of sorted) {
+    if (q.strand) { flushWalls(); things += `<g class="rm rm-deck" data-room="deck" data-bb="${bbAttr(q.bb)}">${q.svg}</g>`; continue; }
     if (q.wall) { flushWalls(); wallRoom = q.room; wallRun.push(q); continue; }
     flushWalls();
     const d = drawThing(R, q.node, { under: !q.sprite });
@@ -197,9 +223,25 @@ export function paintHouse(h, o = {}) {
   const vb = [B.x0 - pad, B.y0 - pad - 0.1 * S, B.x1 - B.x0 + 2 * pad, B.y1 - B.y0 + 2 * pad + 0.1 * S].map((v) => Math.round(v));
   const body = `<defs>${defs.join("")}</defs>${shell.defs.join("")}`
     + `<g class="l-floors">${floors}</g><g class="l-walls">${walls}</g><g class="l-ao">${ao}</g><g class="l-window">${win}</g><g class="l-strings">${strings}</g><g class="l-stringglow">${stringGlow}</g>`
-    + `<g class="l-rugs">${rugs}</g><g class="l-sun">${sunS}</g><g class="l-pools">${pools}</g><g class="l-shadows">${shadows}</g>`
+    + `<g class="l-rugs">${rugs}</g><g class="l-sun">${sunS()}</g><g class="l-pools">${pools}</g><g class="l-shadows">${shadows}</g>`
     + `<g class="l-things">${things}</g><g class="l-top">${glows}</g>`;
   return { body, vb, elements: countEls(body) };
+}
+/* A string's bulbs as a few paths: the caps in one, the unlit glass in one, the lit glass in one path for each color. */
+function bulbSet(R, n) {
+  const rx = 0.034 * R.S, ry = 0.05 * R.S, caps = [], off = [], on = new Map(), ell = (x, y) => `M${n(x - rx)} ${n(y)}a${n(rx)} ${n(ry)} 0 1 0 ${n(2 * rx)} 0a${n(rx)} ${n(ry)} 0 1 0 ${n(-2 * rx)} 0Z`;
+  const edge = `stroke="var(--sx-edge)" stroke-width="${n(R.OUT * 0.6)}"`;
+  return {
+    add(x, y, c) { caps.push(`M${n(x - rx * 0.4)} ${n(y)}h${n(rx * 0.8)}v${n(ry * 0.4)}h${n(-rx * 0.8)}Z`); const d = ell(x, y + ry * 1.25); off.push(d); on.set(c, (on.get(c) || "") + d); },
+    svg(room) { return `<path d="${caps.join("")}" fill="var(--vb-iron)"/><path class="off-${room}" d="${off.join("")}" fill="var(--sx-bulb-off)" ${edge}/>` + [...on].map(([c, d]) => `<path class="on-${room}" d="${d}" fill="var(--${c})" ${edge}/>`).join(""); },
+  };
+}
+/* The shadows of a room's things, each a soft cast and a tight contact path, become one path of each kind: the same fill, opacity and blur
+   for every shape, so where two overlap they read as one shadow (they would only darken twice). */
+export function mergeShadows(list) {
+  const by = new Map();
+  for (const m of list.join("").matchAll(/<path d="([^"]*)" fill="var\(--sx-shadow\)" fill-opacity="([^"]*)" filter="url\(#(\w+)\)"\/>/g)) { const k = `${m[2]}|${m[3]}`; by.set(k, (by.get(k) || "") + m[1]); }
+  return [...by].map(([k, d]) => { const [op, f] = k.split("|"); return `<path d="${d}" fill="var(--sx-shadow)" fill-opacity="${op}" filter="url(#${f})"/>`; }).join("");
 }
 /* The low walls and door frames, as runs along one wall line: pieces that lie on one line and touch end to end share a
    group, so a gorilla can be drawn behind one run and in front of the next (a doorway splits a run in two). A piece

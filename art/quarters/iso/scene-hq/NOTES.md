@@ -219,3 +219,79 @@ gorilla but does not look ahead of a walk; the wall chalkboard exists only as a 
 a seam (no spin); the doorway frames of the door are clipped to the opening, so in the yard a wide leaf in the last frames is
 cut at the doorway edge; the dog's lying frame near a lying gorilla does not turn its head to it; the Things menu lists a
 trophy case once for the three cases (by name).
+
+## Added December 5, 2026 (third pass): the Deck and the Cellar
+
+Two rooms the owner approved, the Deck (2,000 coins) and the Cellar (2,500 coins). Both are in the same scene, with the same walkers,
+switches, Things menu and checks as the five rooms. The kit was not edited; what was wanted of it is under "For the kit" below.
+
+**The Deck** (`deck.mjs`, `ROOMS.deck`, x -3.25 to -0.25, y 4.25 to 9.2). A platform of boards with seams, flush with the house floor, in
+the courtyard notch west of the trophy hall. It is reached by the glazed door `hall-deck` in the hall's west wall (the leaf swings into
+the hall and stands open at the north jamb) and by two steps down to the lawn at the south edge. Rails on the open sides are cut low on
+the near sides in each view (the same `cutDown` the walls use). It holds two blue deck chairs (`deck`, `deckB`: the gorilla sits), a small
+table, a telescope (`scopeLook`: the gorilla bends to the eyepiece), two potted plants and a potted pine, and two posts with a string of
+six bulbs between them; the post at the east end carries the switch (`deck`, "Deck lights"). No roof. By day a sun patch lies on the
+boards; at dusk and night the bulbs light, with a warm pool on the boards and a glow clipped to the deck's volume. It shows in the inside
+view and in the yard view (platform, rails, chairs, posts, wire and bulbs, with the same switch class on both). The steps are a ramp:
+`ground("in", x, y)` gives the smooth foot height (a ramp through the middle of each tread top) and the stepped height of the box, so
+the figure walks down them leaning with the slope (`slope`).
+
+**The Cellar** (`cellar-plan.mjs`, `cellar.mjs`). Not a sixth room of the house drawing. It is a body of its own, in the same plan
+coordinates as the workshop (x -7.5 to -3.5, y 3.25 to 7.25) with its floor `CZ = 2.24` below the house floor, drawn once for each view
+(`paintCellar`, 400 to 453 elements) and shown in section:
+- `Show the cellar` (`data-cel`) and the `Cellar` room button switch the page to it (`setCel`). The camera lowers: the viewBox moves from
+  the workshop's frame to the cellar's, shifted down by `(CZ + 0.35) * S`, while a ghost of the house fades (at once with reduced
+  motion). Earth and stone walls are cut like the house walls (near walls low, far walls standing), with a low beamed ceiling suggested by
+  six beams (a hint, not a ceiling).
+- It holds two shelves of jars, a jar ledge (the gorilla takes a jar: `takeJar`), a wine rack, a bench, two barrels, a cask, a keg (the
+  gorilla sits on it: task `cellar`), crates, a lantern on a hook on a post (the switch `cellar`, "Cellar lantern"), and a small high
+  window in the south wall with a window well in the lawn outside (the lantern shows in it from the yard).
+- The way down is a hatch in the workshop floor (`hatch`, a dark opening, a low frame, the first treads) and a stair of seven open treads
+  along the east wall (each tread its own thing, so a walker is sorted against the tread under its feet and the ones above it). `goDown`
+  walks to the hatch's lip, switches to the cellar scene and walks down; `goUp` walks back and returns to the workshop. The gorilla and the
+  dog follow. Any use or room button anywhere goes down or up by itself.
+- Darker than the rooms above even by day: a dim layer (`l-dark`, clipped to the cellar's hull) is on in every light, flat with the lantern
+  off, lifted round the lantern when it is on. The lantern is on by day (`ON.day = ["cellar"]`) so the first look shows the room.
+- Scenes are `"in"`, `"out"` and `"cel"`. The cellar's sort box for a walker is cut at the beams' underside (`CFG.cellar.beamZ`), so the
+  walker on the stair is not drawn over the ceiling beams.
+
+**Element counts and size.** House per view: 1,593, 1,528, 1,507, 1,558 (limit 1,600; before the rooms, 1,490); cellar per view: 443, 453,
+400, 407; the live house at its worst pose 1,588, the yard 1,482; page 639 KB (limit 1.5 MB). To make room: all shadow paths of a room are
+merged into one (`mergeShadows`), the bulbs of the strings into a few paths (`bulbSet`), the deck chair lost its crossbars, the posts their
+feet, the glazed door its mullions, and the hatch and deck steps their board seams. The yard view counts 1,482 live (the check's limit is 1,600); the plan's 1,200 for the plot from outside is passed (noted under Weak).
+
+**Checks added** (`check.mjs`, all pass): section 13 (the deck and the cellar). 13a: 32 cellar walks (stair foot to keg, jar, switch and dog
+place and back, four views), 1,684 samples, the body clear of every wall and thing, the hatch not more than a third covered, the cellar
+at most 500 elements. 13b: the stair and the steps are ramps (monotone, from floor to floor, leaning with the slope, flat elsewhere).
+13c: depth order at every sample down the stair and across the cellar floor in four views (204 samples). 13d: the cellar view, the camera
+lowers (animated, at once with reduced motion), the Cellar button, the lantern switch and its aria-pressed, taking a jar, sitting on the
+keg, going up. 13e: both deck chairs, the telescope, the deck switch, the Things menu (Deck chair, Telescope, the hatch in the workshop),
+workshop to deck on foot. 13f: the lantern's glow stays inside the cellar's hull (lantern off against on, 8 pixels outside). 13g: the dim
+layer in both lantern states. The older checks now cover the deck as a room: doorways crossed on their center line (6 doors), no doorway
+hidden (the glazed door too), bodies clear of the deck's rails, posts and chairs, depth at every sample, the glow of the deck inside its
+volume, the budget, and the yard walks (the deck steps are walkable in the yard, the deck's platform is not).
+
+**What changed for the house to fit.** The hall's display cases moved east (`LAYOUT.caseA`, `case-b`) and the bunk shelf and the plant
+moved, so the new glazed door is seen in every view (at most 3 percent hidden). The yard's fruit tree moved to (4.9, 9.0) so there is a
+walkway south of the deck; the deck's obstacle in the yard stops at its south rail, and the yard's house pieces for sorting give the hall
+a wider west edge (`id === "hall"` in `paintOutside`), because the deck sits in the notch of the house and one box per room made a cycle
+in the painter's order with a walker in the yard.
+
+**Weak.** The cellar is only a little darker than the rooms by day in the light theme (the lantern lifts it; it reads best at dusk and
+night). The camera lowering is a crossfade between two bodies, so for half a second the house and the cellar overlap. The ceiling is hinted
+by beams, not drawn. The glazed door has one pane (mullions cost 6 elements). The deck chairs lost their crossbars to fit the budget and
+read a little plain. The deck is mostly hidden behind the hall's corner in the front-right view when the room is not the focus. The
+cellar's stair is seven boxes with bars, not a real ramp, and the lowest treads are open to the west so a walker can step off.
+Walks in the cellar are tight beside the keg and the lantern post (the closest pass is 0.02 of a square). The yard view is over the plan's
+1,200 elements (1,482).
+
+**For the kit** (what would make this simpler and cheaper; none of it is needed for the scene to work):
+- A `mergeShadows`-style merge for `drawThing` (many thing shadows into one path) in the kit: the scene had to do it by hand per room.
+- Thing outlines that combine a group's edges into one path per material, so a chair costs 4 elements, not 8 to 16.
+- A `stairs(x, y, dir, n, run, rise)` kit thing with one box per tread and carriage segments, and a matching ground function.
+- `box` with a `cutTop` option for walls cut at a height in a view, so `cutDown` is not a copy in the scene.
+- A `pieces` list on a thing (several sort boxes for one drawing), used by the live page's `data-bb` for L-shaped and stepped things (the
+  house in the yard, the cellar stair).
+- A painter's-order helper that reports cycles for a set of boxes (we wrote the check by hand in `check.mjs` 13c and in the debugging).
+- A `glazedDoor` variant of `doorLeaf` with an option for the number of panes.
+- A kit way to ask "what is the height of the ground here" for a scene with steps (`ground(sc, x, y)` is the page's own).

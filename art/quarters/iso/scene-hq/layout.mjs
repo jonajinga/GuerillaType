@@ -5,7 +5,7 @@ export const LAYOUT = {
   locker: { x: -0.56, y: 3.4, face: "W" },
   bookcaseB: { x: -4.35, y: 2.4, r: 2 },
   lampStudy: { x: -7.1, y: 0.8 },
-  caseA: { x: 0.7, y: 4.4 },
+  caseA: { x: 4.5, y: 4.4 },
   lampMain: { x: 0.4, y: 3.5 },
   stove: { x: 4.25, y: 0.37 },
   sideTable: { x: -5.55, y: 0.98 },

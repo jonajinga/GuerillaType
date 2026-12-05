@@ -11,7 +11,8 @@ export const S = 56;                            // the scale of the inside view 
 export const VIEWS = [0, 1, 2, 3];
 /* the walkers' bodies: the radius of the circle each keeps clear of walls and furniture, in floor squares */
 export const BODY = { gorilla: 0.32, dog: 0.2 };
-export const ROOM_IDS = ["main", "bunk", "study", "workshop", "hall"];
+export const HOUSE_IDS = ["main", "bunk", "study", "workshop", "hall"];     // the rooms with walls and a roof
+export const ROOM_IDS = [...HOUSE_IDS, "deck"];                            // every room a button, a switch and a walk reach
 export { ROOMS };
 /* what each room is called on its button, and its wallpaper and flooring (finishes.mjs) */
 export const ROOM_INFO = {
@@ -20,13 +21,14 @@ export const ROOM_INFO = {
   study: { name: "Study", wall: "wall-maps", floor: "floor-herring" },
   workshop: { name: "Workshop", wall: "wall-stone", floor: "floor-flag" },
   hall: { name: "Trophy hall", wall: "wall-whitewash", floor: "floor-check" },
+  deck: { name: "Deck", wall: null, floor: null },
 };
 export const roomAt = (x, y, pad = 0) => ROOM_IDS.find((id) => { const r = ROOMS[id]; return x > r.x0 - pad && x < r.x1 + pad && y > r.y0 - pad && y < r.y1 + pad; }) || null;
 export const roomRect = (id) => ROOMS[id];
 /* the nearest room to a point (for a wall piece, which stands between rooms) */
 export function nearestRoom(x, y) {
   let best = null, bd = Infinity;
-  for (const id of ROOM_IDS) { const r = ROOMS[id], dx = Math.max(r.x0 - x, 0, x - r.x1), dy = Math.max(r.y0 - y, 0, y - r.y1), d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = id; } }
+  for (const id of HOUSE_IDS) { const r = ROOMS[id], dx = Math.max(r.x0 - x, 0, x - r.x1), dy = Math.max(r.y0 - y, 0, y - r.y1), d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = id; } }
   return best;
 }
 
@@ -39,6 +41,8 @@ export const DOORS = [
   { id: "bunk-study", x0: -3.5, x1: -3.25, y0: 0.75, y1: 2, a: "bunk", b: "study", into: [-1, 0], hinge: "hi" },
   { id: "study-workshop", x0: -6.25, x1: -5, y0: 3, y1: 3.25, a: "study", b: "workshop", into: [0, 1], hinge: "hi" },
   { id: "main-hall", x0: 1.75, x1: 3, y0: 4, y1: 4.25, a: "main", b: "hall", into: [0, 1], hinge: "hi" },
+  /* the glazed door onto the deck: the leaf swings into the hall and stands open at the north jamb */
+  { id: "hall-deck", x0: -0.25, x1: 0, y0: 5, y1: 6.25, a: "hall", b: "deck", into: [1, 0], hinge: "lo", glazed: true },
 ];
 
 /* world to screen for a view, at scale s */

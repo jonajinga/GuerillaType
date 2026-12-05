@@ -34,7 +34,7 @@ export function planView(h, S) {
     }
     return best || snap(want[0], want[1], room, 0, RD);
   };
-  const seat = h.seat, tasks = {}, sw = {};
+  const seat = h.seat, tasks = {}, sw = {}; let plan_scope = null;
   const bed = h.extras.bed, chair = h.extras.chair, bench = rect("workbench");
   tasks.main = { kind: "type", hold: ["desk"], spot: [r2(seat.x), r2(seat.y)], mir: seat.mir, after: "stool", dog: h.extras.dogBed.map(r2), dogZ: 0.22, dogLie: true };
   tasks.bunk = { kind: "sleep", spot: [r2(bed.x0 + bed.w / 2), r2(bed.y0 + bed.d / 2)], mir: false, after: "bed", dog: rest([-1.95, 3.36], "bunk", { bed: 1.4 }), dogFloorLie: true };
@@ -45,6 +45,11 @@ export function planView(h, S) {
   { const spot = snap(1.0, 5.3, "hall"), cs = rect("case-a"), cx = (cs.x0 + cs.x1) / 2, cy = (cs.y0 + cs.y1) / 2;
     const gx = h.pj(spot[0], spot[1], 0)[0], tx = h.pj(cx, cy, 1)[0];
     tasks.hall = { kind: "look", spot, mir: gx > tx, dog: snap(2.4, 5.2, "hall", 0.5, RD) }; }
+  /* the deck: sit in either chair, and look through the telescope */
+  { const mk = (c, id, want) => ({ kind: "sit", spot: [r2(c.x), r2(c.y)], mir: false, z: 0.3, after: id, dog: rest(want, "deck") });
+    tasks.deck = mk(h.extras.deckChair, "deck-chair-a", [-1.6, 4.85]); tasks.deckB = mk(h.extras.deckChairB, "deck-chair-b", [-1.6, 6.5]);
+    const te = h.extras.telescope, spot = snap(te.x, te.y - 0.62, "deck"), rp = reachPoses(h.view, S, spot, [te.x, te.y, te.z], "mid", 195);
+    plan_scope = { spot, mir: rp.mir, svg: rp.svg, reach: Math.round(rp.reach) }; }
   for (const id of ROOM_IDS) {
     const t = h.targets[id]; if (!t) continue;
     let best = null;
@@ -74,5 +79,35 @@ export function planView(h, S) {
     if (rp.reach > 330) continue;
     books[id] = { spot: best, mir: rp.mir, svg: rp.svg, reach: Math.round(rp.reach), room: o.room };
   }
-  return { tasks, sw, books, obstacles: h.nav.obstacles.map((o) => ({ id: o.id, x0: r2(o.x0), y0: r2(o.y0), x1: r2(o.x1), y1: r2(o.y1) })) };
+  return { tasks, sw, books, scope: plan_scope, obstacles: h.nav.obstacles.map((o) => ({ id: o.id, x0: r2(o.x0), y0: r2(o.y0), x1: r2(o.x1), y1: r2(o.y1) })) };
+}
+
+/* the cellar's plan for one view: the keg to sit on, the lantern's lever, the jar on the ledge, and where the dog lies down */
+import { CEL, STAIR, TOP } from "./cellar-plan.mjs";
+export function planCellar(c, S) {
+  const router = makeRouter({ rooms: { cellar: CEL }, doors: [], obstacles: c.nav.obstacles });
+  const RG = BODY.gorilla, RD = BODY.dog;
+  const inCel = (x, y) => x > CEL.x0 && x < CEL.x1 && y > CEL.y0 && y < CEL.y1;
+  const snap = (x, y, minR = 0, rad = RG) => {
+    for (let r = minR; r < 3; r += 0.05) for (let a = 0; a < 24; a++) { const px = x + Math.cos((a / 24) * 6.2832) * r, py = y + Math.sin((a / 24) * 6.2832) * r; if (router.free(px, py, rad + 0.04) && inCel(px, py)) return [r2(px), r2(py)]; }
+    return [x, y];
+  };
+  const walls = c.nav.obstacles.filter((o) => /^wall/.test(o.id)), things = c.nav.obstacles.filter((o) => !/^wall/.test(o.id));
+  const rd = (x, y, o) => Math.hypot(Math.max(o.x0 - x, 0, x - o.x1), Math.max(o.y0 - y, 0, y - o.y1));
+  const rest = (want) => {
+    let best = null, bd = 1e9;
+    for (let x = CEL.x0; x <= CEL.x1; x += 0.05) for (let y = CEL.y0; y <= CEL.y1; y += 0.05) {
+      if (!router.free(x, y, RD + 0.1) || walls.some((o) => rd(x, y, o) < 0.5) || things.some((o) => rd(x, y, o) < 0.3) || x > STAIR.x0 - 0.5) continue;
+      const d = Math.hypot(x - want[0], y - want[1]); if (d < bd) { bd = d; best = [r2(x), r2(y)]; }
+    }
+    return best || snap(want[0], want[1], 0, RD);
+  };
+  const k = c.extras.keg, tasks = {}, sw = {};
+  tasks.cellar = { kind: "sit", spot: [k.x, k.y], mir: false, z: k.top, after: "keg", dog: rest([-5.9, 4.6]) };
+  { const t = c.targets.cellar; let best = null;
+    for (let r = 0.45; r < 1.4 && !best; r += 0.05) for (let a = 0; a < 24 && !best; a++) { const px = t.pos[0] + Math.cos((a / 24) * 6.2832) * r, py = t.pos[1] + Math.sin((a / 24) * 6.2832) * r; if (router.free(px, py, RG + 0.04) && inCel(px, py) && px < STAIR.x0 - 0.45) best = [r2(px), r2(py)]; }
+    const spot = best || snap(t.pos[0], t.pos[1], 0.5), rp = reachPoses(c.view, S, spot, t.pos, t.kind, t.e);
+    sw.cellar = { spot, mir: rp.mir, svg: rp.svg, reach: Math.round(rp.reach) }; }
+  let jar; { const j = c.extras.jar.at, spot = snap(j[0] + 0.85, j[1] - 0.1, 0.0), rp = reachPoses(c.view, S, spot, j, "mid", 195); jar = { spot, mir: rp.mir, svg: rp.svg, reach: Math.round(rp.reach) }; }
+  return { tasks, sw, jar, top: TOP, obstacles: c.nav.obstacles.map((o) => ({ id: o.id, x0: r2(o.x0), y0: r2(o.y0), x1: r2(o.x1), y1: r2(o.y1) })) };
 }
