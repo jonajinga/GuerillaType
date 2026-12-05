@@ -53,6 +53,9 @@ export const QMAT = {
 const SINGLE = {
   "q-win": ["#CFE6EE", "#F2C25A"], "q-win-hi": ["#EEF7FA", "#FFE7A0"], "q-win-lo": ["#9FC4D3", "#C98A2E"],
   "q-sheen": ["rgba(255,255,255,.4)", "rgba(255,255,255,.12)"],
+  /* the line of an object (the isometric rooms' edges): near-black by day, a deepened tone at night.
+     The mark, the characters and key legends keep --q-ink. */
+  "vb-line": ["#2B2219", "#120D08"],
 };
 const THEMES = { light: theme("light"), dark: theme("dark") };
 /* Every variable, light and dark. */
