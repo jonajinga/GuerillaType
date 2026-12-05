@@ -48,7 +48,7 @@ Item 13f of the sweep.
 - Each modifier group's count stays a bare number on screen ("28", "1 of 28") with " modifiers" after it for a screen reader only, so Modifiers keeps its calm ceiling of words. To make room for the bar's unit word, the key hint under the typing text drops "the": "Esc end test" (calm: /, /practice/ and the 30 s test).
 - Game results: Accuracy says "Nothing typed" when no key was typed, and the live region says the same. Catch the Word's Caught and Missed, and Punctuation Storm's Cleared and Leaks, carry their noun.
 
-## Release 282: Nothing cut off (2026-12-05)
+## Release 282: Whole words at every width (2026-12-05)
 
 Item 13f of the sweep. A new gate, `npm run no-cut` (scripts/check-no-cut.mjs, in both builds), measures a page of each list template and the pages the sweep named at 320, 390 and 1440 px: no placeholder wider than its box, no clipped or elided text, no word split over two lines.
 

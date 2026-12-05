@@ -2,7 +2,7 @@
 release: 282
 date: 2026-12-05
 order: 310
-title: "Nothing cut off"
+title: "Whole words at every width"
 labels: [accessibility, library, typing-test]
 ---
 - Fixed: Search boxes on lists of songs, quotes, books, lessons and the rest show their whole hint on a small phone. Each now says what it searches in a few words, and the full description is still read out by a screen reader.
