@@ -175,8 +175,11 @@ const sections = [
           { label: "Start typing", href: "/", panel: "Type a test", at: 1, big: 1, keywords: "test typing test start begin timed words quote zen tape" },
           { label: "Today's quote", href: "/practice/?mode=quote&quote=daily", panel: "Type a test", at: 2, big: 2, keywords: "daily quote one quote per day shared" },
           /* Dialogue (release 82): spoken lines from the library's books
-             and short stories, a passage to a test. */
-          { label: "Dialogue", href: "/practice/?mode=dialogue", panel: "Type a test", at: 3, big: 4, keywords: "dialogue conversation spoken lines speech said characters books stories" },
+             and short stories, a passage to a test. Since release 267 it
+             opens the dialogue page, every work's exchanges in order
+             (plans/dialogue.md, DL2), as the Library's Dialogue does: one
+             label, one place. The mode stays on the mode bar. */
+          { label: "Dialogue", href: "/dialogue/", panel: "Type a test", at: 3, big: 4, keywords: "dialogue conversation conversations exchanges spoken lines speech said characters books stories" },
           { label: "Your texts", href: "/custom/", panel: "Type a test", at: 4, big: 3, keywords: "paste upload file chapter your own text" },
         ],
       },
@@ -343,7 +346,7 @@ const sections = [
     lead: "Explore the Library",
     page: {
       href: "/menu/library/",
-      description: "Everything in the library to read and type: today's picks, themed shelves, books, stories, speeches, plays, the 1911 encyclopedia, quotes, poems, songs, word lists, the dictionary, facts, and recipes.",
+      description: "Everything in the library to read and type: today's picks, themed shelves, books, stories, speeches, plays, dialogue, the 1911 encyclopedia, quotes, poems, songs, word lists, the dictionary, facts, and recipes.",
     },
     /* Library's groups as drawn (release 76, N.4). Wikipedia's articles
        are typed a page at a time, as books and speeches are, so they sit
@@ -454,16 +457,22 @@ const sections = [
         ],
       },
       /* Correspondence and Myths (release 262; plans/modes.md, items 3
-         and 6), lists of their own: Long texts and Short texts hold six
+         and 6), and Dialogue (267), lists of their own: Long texts and Short texts hold six
          each, the most a group may, so they are a group of their own,
          on the Library's page and not in its panel. */
       {
         id: "letters-myths",
-        label: "Letters and myths",
-        line: "Famous letters, and myths as Bulfinch told them",
+        label: "Letters, myths, and dialogue",
+        line: "Famous letters, myths as Bulfinch told them, and the talk in books and stories",
         items: [
           { label: "Correspondence", href: "/correspondence/", keywords: "correspondence letters famous letters lincoln bixby abigail adams remember the ladies keats fanny brawne jane austen darwin franklin jefferson napoleon josephine mark twain charles lamb" },
           { label: "Myths", href: "/myths/", keywords: "myths mythology bulfinch greek roman norse arthurian king arthur gods heroes legends age of fable chivalry" },
+          /* The dialogue page (release 267, plans/dialogue.md, DL2): the
+             exchanges of the books and stories, work by work. Long texts
+             holds six since the 1911 encyclopedia, so it joins the letters
+             and the myths. On the Library's page and not in its panel;
+             Practice's Type a test links the same page. */
+          { label: "Dialogue", href: "/dialogue/", keywords: "dialogue conversation conversations exchanges spoken lines speech said characters books stories" },
         ],
       },
     ],
@@ -923,7 +932,7 @@ function parentOf(url) {
    2026); a page of no section (the guide, the legal pages) opens The
    site, and a page of You's opens none. */
 const DIRECTORY = [
-  { id: "practice", label: "Practice", section: ["practice"], items: [["/"], ["/practice/?mode=quote&quote=daily"], ["/custom/"], ["/practice/?mode=dialogue"], ["/modes/"]] },
+  { id: "practice", label: "Practice", section: ["practice"], items: [["/"], ["/practice/?mode=quote&quote=daily"], ["/custom/"], ["/dialogue/"], ["/modes/"]] },
   { id: "play", label: ACCOUNTS ? "Play and Compete" : "Play", section: ["play", "compete"], items: [["/games/", "Games"], ["/you/missions/"], ...(ACCOUNTS ? [["/ranked/"], ["/leaderboards/"], ["/leagues/"]] : [])] },
   { id: "library", label: "Library", section: ["library"], items: [["/library/"], ["/stories/"], ["/quotes/"], ["/poetry/"], ["/shelves/"]] },
   { id: "learn", label: "Learn", section: ["learn"], items: [["/lessons/", "Lessons"], ["/lessons/?view=training"], ["/drills/", "Drills"], ["/challenges/", "Challenges"]] },
@@ -956,7 +965,9 @@ export default {
   /* The site search's entries for every place the navigation names,
      with the section it sits in ("More" for the footer). */
   searchIndex: [
-    ...allItems().map((i) => ({ title: i.label, url: i.href, section: i.section.label, keywords: i.keywords || "" })),
+    /* A page two sections link (Dialogue, in Practice and the Library,
+       release 267) is found once, under the first. */
+    ...allItems().filter((i, n, all) => all.findIndex((x) => x.href === i.href) === n).map((i) => ({ title: i.label, url: i.href, section: i.section.label, keywords: i.keywords || "" })),
     /* A footer link a section lists too (the Assembly, You's) is found
        once, under its section. */
     ...footer.filter((i) => !allItems().some((x) => x.href === i.href)).map((i) => ({ title: i.label, url: i.href, section: "More", keywords: i.keywords || "" })),

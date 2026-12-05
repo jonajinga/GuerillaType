@@ -256,8 +256,8 @@ const challenges = await imp("src/_data/challenges.js");
 /* Site totals left for the footer (22 November 2026); Proverbs and
    Riddles came from Practice as lists of their own (release 215). */
 /* Correspondence and Myths, a group of their own (release 262), Recipes
-   (263) and the 1911 encyclopedia (264). */
-const LIBRARY_MAX = site.accounts.enabled ? 25 : 24;
+   (263) and the 1911 encyclopedia (264), and Dialogue (267). */
+const LIBRARY_MAX = site.accounts.enabled ? 26 : 25;
 
 /* A link as a site path plus query, without the #part. Off-site links,
    mail links and links to a part of the same page are null. */
@@ -483,7 +483,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     const ids = secPages.flatMap((s) => s.page.groups.map((g) => [s.id, g.id]));
     /* Release 185 adds Practice's Endless runs, Numbers, Quizzes and
        Words and sayings: new groups, with no old page to redirect. So
-       does release 262 with the Library's Letters and myths. */
+       does release 262 with the Library's Letters, myths, and dialogue. */
     const NOW = { practice: [...OLD.practice, "endless", "numbers", "quizzes", "sayings"], learn: OLD.learn, library: [...OLD.library, "letters-myths"], play: ["games"], compete: ["duels", "leaderboards", "week"], you: [...OLD.you, "together", "gear"] };
     const known = ids.filter(([sec, g]) => (NOW[sec] || []).includes(g));
     chk(known.length === ids.length, "J. every group of this build is one of those, so its anchor is the one its old address redirects to", ids.filter((x) => !known.includes(x)).map((x) => x.join("/")).join(" "));
@@ -558,7 +558,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
      the menu review of 22 November 2026 it holds Today and Shelves, and
      with accounts This season's book, in both builds, so no group is
      emptied and the lead has its own anchor. */
-  chk(JSON.stringify(byId.library.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Browse", ["Today", "Shelves", ...(ON ? ["This season's book"] : [])]], ["Long texts", ["Plays", "Wikipedia", "1911 encyclopedia"]], ["Short texts", ["First and last lines", "Idioms", "Proverbs", "Fables and parables", "Self-talk"]], ["Poems and songs", ["Poetry", "Songs", "Rhymes", "Riddles"]], ["Words and facts", ["Word lists", "Dictionary", "Facts", "Recipes"]], ["Letters and myths", ["Correspondence", "Myths"]]]) && byId.library.page.links.length === LIBRARY_MAX && byId.library.page.links[0].href === "/library/" && byId.library.page.links[4].href === "/today/" && byId.library.page.lead.id === "places",
+  chk(JSON.stringify(byId.library.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Browse", ["Today", "Shelves", ...(ON ? ["This season's book"] : [])]], ["Long texts", ["Plays", "Wikipedia", "1911 encyclopedia"]], ["Short texts", ["First and last lines", "Idioms", "Proverbs", "Fables and parables", "Self-talk"]], ["Poems and songs", ["Poetry", "Songs", "Rhymes", "Riddles"]], ["Words and facts", ["Word lists", "Dictionary", "Facts", "Recipes"]], ["Letters, myths, and dialogue", ["Correspondence", "Myths", "Dialogue"]]]) && byId.library.page.links.length === LIBRARY_MAX && byId.library.page.links[0].href === "/library/" && byId.library.page.links[4].href === "/today/" && byId.library.page.lead.id === "places",
     "J. Library leads with its four large places, then Browse (Today, Shelves" + (ON ? ", This season's book" : "") + ") and its collections under five group names, Poetry with the songs and the Dictionary with the word lists (N.1, N.4; the owner, 22 November 2026)", `${byId.library.page.links.length} in ${JSON.stringify(byId.library.page.groups.map((g) => [g.label, g.items.map((i) => i.label)]))}`);
   if (ON) chk(JSON.stringify(byId.compete.page.groups.map((g) => [g.id, g.label, g.items.map((i) => i.label)])) === JSON.stringify([["leaderboards", "More boards", ["Rating", "Most improved", "Game boards", "Endless boards"]], ["week", "This week", ["Weekly hour", "Your rival"]]]),
     "J. Compete's other boards are More boards, at Leaderboards' anchor, as Play's other games are More games (the owner, 22 November 2026), the game boards among them", JSON.stringify(byId.compete.page.groups.map((g) => g.label)));
@@ -996,7 +996,7 @@ const GROUPS = {
   /* Release 185: the modes brought forward, six groups (decision 16). */
   practice: ["Type a test", "Other ways to type", "Endless runs", "Numbers", "Quizzes", "Words and sayings"],
   ...(site.accounts.enabled ? { compete: ["Duels", "Leaderboards", "This week"] } : {}),
-  library: ["Browse", "Long texts", "Short texts", "Poems and songs", "Words and facts", "Letters and myths"],
+  library: ["Browse", "Long texts", "Short texts", "Poems and songs", "Words and facts", "Letters, myths, and dialogue"],
   play: ["Games"],
   learn: ["Lessons", "Training", "Drills", "Challenges"],
   you: site.accounts.enabled ? ["Dispatches", "Your progress", "People", "Together", "Yours", "Gear", "Account"] : ["Dispatches", "Your progress", "Yours", "Gear"],

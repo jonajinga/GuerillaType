@@ -421,6 +421,7 @@
         else if (from === "correspondence") { L = "Correspondence"; H = "/correspondence/"; }
         else if (from === "myth") { L = "myths"; H = "/myths/"; }
         else if (from === "dictionary") { L = "the dictionary"; H = "/library/dictionary/" + (/^[a-z0-9-]{1,80}$/.test(q.get("wid") || "") ? "#" + q.get("wid") : ""); }
+        else if (from === "dialogue") { var dm = /^([a-z0-9-]{1,120})\.(\d+)\.(\d+(?::\d+)?)$/.exec(q.get("did") || ""); L = "dialogue"; H = "/dialogue/" + (dm ? "#w=" + dm[1] + "&x=" + dm[2] + "." + dm[3] : ""); }
         else if (book && /^wiki:[a-z]{2,3}:\d+$/.test(book)) { L = "the article"; H = "/read/?wiki=" + encodeURIComponent(book.slice(5)) + (q.get("ch") ? "&ch=" + encodeURIComponent(q.get("ch")) : ""); }
         else if (book && /^song:[a-z0-9-]+$/.test(book)) { L = "the song"; H = "/read/?song=" + encodeURIComponent(book.slice(5)) + (q.get("ch") && q.get("ch") !== "0" ? "&ch=" + encodeURIComponent(q.get("ch")) : ""); }
         else if (book && /^eb:[a-z0-9-]+$/.test(book)) { L = "the article"; H = "/read/?eb=" + encodeURIComponent(book.slice(3)) + (q.get("ch") && q.get("ch") !== "0" ? "&ch=" + encodeURIComponent(q.get("ch")) : ""); }

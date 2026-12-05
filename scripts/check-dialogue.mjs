@@ -41,8 +41,9 @@
         sets a dialogue best for its length.
      I. Next passage brings another, of the same length; a part of a
         long exchange offers its next part instead.
-     J. The menu's Practice holds Dialogue, which opens the mode; the
-        phone sheet lists it.
+     J. The menu's Practice and Library pages hold Dialogue, which opens
+        the dialogue page (release 267); the mode stays on the mode bar,
+        and the phone sheet lists it.
 
    Run: node scripts/check-dialogue.mjs
         BASE_URL=http://127.0.0.1:PORT node scripts/check-dialogue.mjs */
@@ -298,9 +299,12 @@ async function browserHalf(B) {
       chk(inSheet, "J. phone: the sheet lists Dialogue");
       await p.keyboard.press("Escape").catch(() => {});
     } else {
-      await p.goto(B + "/menu/practice/", { waitUntil: "load" });
-      const row = await p.evaluate(() => { const a = [...document.querySelectorAll("a")].find((x) => x.textContent.trim().startsWith("Dialogue")); return a ? a.getAttribute("href") : ""; });
-      chk(row === "/practice/?mode=dialogue", "J. the menu's Practice page holds Dialogue, which opens the mode", row);
+      const rows = [];
+      for (const m of ["/menu/practice/", "/menu/library/"]) {
+        await p.goto(B + m, { waitUntil: "load" });
+        rows.push(await p.evaluate(() => { const a = [...document.querySelectorAll("main a")].find((x) => x.textContent.trim().startsWith("Dialogue")); return a ? a.getAttribute("href") : ""; }));
+      }
+      chk(rows.every((r) => r === "/dialogue/"), "J. the menu's Practice and Library pages hold Dialogue, which opens the dialogue page (release 267)", rows.join(" "));
     }
     chk(errs.length === 0, `${vpName}: no page errors`, errs.join(" | "));
     await ctx.close();
