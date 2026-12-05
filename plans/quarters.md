@@ -74,3 +74,49 @@ The owner, November 30, 2026: an art section inside quarters, the site's backgro
 ## Every place at every step (release 261)
 
 The owner accepted on December 1, 2026: release 240 left the Country flag out of the Airship and the Submarine, and some kinds without a door or a yard at some steps. Now every outside place is drawn at every step of every kind and in every style (art/quarters/kinds.mjs): the flag on a short staff where there is no ground (`COUNTRY_FLAG` entries `[x, foot, height, brace]`: the balloon's basket, the gondola's stern, the bell's side, the conning tower's after deck), a way in drawn for each kind that had none, and a yard where there is no ground (`mooredFloat`, `trackPlatform`, `skyDeck`, `seaLedge`). The sheets no longer say a place is missing. scripts/check-quarters-items.mjs A holds every place at every scene in node, and C proves each thing drawn, uncovered and covering nothing.
+
+## The compound (approved December 5, 2026)
+
+The owner, December 5, 2026: "I'm envisioning an isometric trading post, supply depot and cache just outside their quarters so they can travel to them and get to these that way ... to take it further camps could connect players quarters." On the proposal: "I accept your recommendations, write it into the plan." It is planned now and built later, so that the isometric layer is made to carry it (next-2026-12-07.md, the owner's answers of December 1).
+
+**What it is.** Outside the door of your quarters, a small isometric yard with a path to three buildings:
+
+- **The Supply Depot:** a quartermaster's hut with a counter.
+- **The Trading Post:** a market stall.
+- **Your cache:** a locked footlocker under a tree.
+
+Later the yard can take more places, each opening a part of the site that already exists: a mission board, a Field Post mailbox, a firing range that opens the typing test, and a reading hut for the Library.
+
+**The buildings show what is waiting,** so the yard is worth visiting and not a longer way to a menu:
+
+- a flag on the Depot when new stock arrives;
+- a lit lantern on the Trading Post when an offer waits;
+- a glow on the cache when something is unopened;
+- the mailbox flag up when mail has come.
+
+Each sign is computed from data the page already has, and each is said in the building's name for a screen reader ("Supply Depot: new stock").
+
+**Travel is never a chore:**
+
+- One click on a building takes you there. Your avatar walks the path in a second or two once avatars have bodies; a second click, or reduced motion, skips the walk.
+- The menu links stay. Every building is a real button with a name, reached by Tab, and the List view shows the same places as a plain list.
+- Nothing is locked behind the yard: every page it opens is reached the same way as before.
+
+**The buildings grow** with the step of your quarters, as the room does, and their styles are sold in the Supply Depot for GuerillaCoin, like the door, roof and yard.
+
+**Camps, with accounts only.** The camp ground (Q5, decisions 28 to 39) becomes the camp's own yard:
+
+- The members' quarters sit around a shared fire and a camp headquarters, which holds the camp's goal and a notice board.
+- You walk to a neighbor's quarters to visit: a snapshot of the room and its guestbook first, live visits after live races are built (the owner's answer of December 1, 2026, on visits).
+- Only members with Show my quarters on appear. Like every feature it starts on and can be turned off, and the privacy page says how.
+- With accounts off there is no camp yard, and no sentence on the site says there is.
+
+**Order:**
+
+1. The yard and its three buildings come with the first isometric release, as entrances you click, with no walking. They need no avatar.
+2. Walking comes with the avatar rig.
+3. The camp yard comes after the room snapshot and guestbook.
+
+A design board, "The compound", comes to the owner before any of it is built, as the isometric board did.
+
+**Measured:** the quarters check grows to hold that every building is a named button and its page opens by click and by keyboard; that the signs match the data; that reduced motion skips every walk; that nothing is cut off at 320, 390, 768, 1280 and 1440 px; and that the camp yard shows only in the build with accounts and only members with Show my quarters on.
