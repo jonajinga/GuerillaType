@@ -2199,18 +2199,20 @@ async function buildText() {
        does; one picked at random has no place to come back to. */
     return q && q.id && params.get("qid") === q.id ? resumeAt(spotKey({ kind: "quote", id: q.id }), qt) : qt;
   }
-  /* Dialogue (release 82): one passage of spoken lines from a book or a
-     short story on the site, of the length chosen (engine/dialogue.js),
-     read from one of its files. One by its id (?did=) when the address
-     names it; otherwise one at random, never the one just typed. The
-     early script (typing-shell.njk) may have drawn one already, from
-     the file early-data.njk asked for: the test types that one. */
+  /* Dialogue (release 82; every exchange since release 266): one
+     passage of spoken lines from a book or a short story on the site, of
+     the length chosen (engine/dialogue.js), its words read from the
+     work's own text. One by its id (?did=) when the address names it;
+     otherwise one by the fair pick (a work first, then a passage in it),
+     never the one just typed. The early script (typing-shell.njk) may
+     have drawn one already, the one early-data.njk picked: the test
+     types that one. */
   if (state.mode === "dialogue") {
     const lastId = (state._lastCorpusId && state._lastCorpusId.dialogue) || null;
     const early = window.__ttFirst && window.__ttFirst.variant === "dialogue" ? window.__ttFirst : null;
     const did = params.get("did");
     let d = null;
-    if (early && (did ? early.did === did : early.sel === state.dialogue)) d = await dialogueById(early.did);
+    if (early && (did ? early.sel === "id" : early.sel === state.dialogue)) d = await dialogueById(early.did);
     if (!d && did) {
       d = await dialogueById(did);
       if (!d) toast("The passage that link opened is no longer on the site, so here is another one.");
@@ -2236,6 +2238,11 @@ async function buildText() {
       ch: d.ch,
       chapter: d.chapter || "",
       page: d.page,
+      /* A long exchange is typed in parts (release 266): which part this
+         is, and the next one's id. */
+      part: d.part || 1,
+      parts: d.parts || 1,
+      nextId: d.nextId || "",
     };
     state._dialogueLen = dialogueBucket(d.text);
     /* Each speech its own paragraph, crossed with one typed space, as a
@@ -5129,6 +5136,9 @@ function renderBackLink() {
   /* The recipes, by chapter (release 263). */
   else if (from === "recipe") { place = "recipes"; href = "/recipes/"; }
   else if (from === "dictionary") { place = "the dictionary"; href = "/library/dictionary/" + (/^[a-z0-9-]{1,80}$/.test(params.get("wid") || "") ? "#" + params.get("wid") : ""); }
+  /* The dialogue page (release 267): back to the exchange typed, in its
+     work. */
+  else if (from === "dialogue") { const dm = /^([a-z0-9-]{1,120})\.(\d+)\.(\d+(?::\d+)?)$/.exec(params.get("did") || ""); place = "dialogue"; href = "/dialogue/" + (dm ? `#w=${dm[1]}&x=${dm[2]}.${dm[3]}` : ""); }
   else if (state.bookSlug && state._bookMissing && isWiki()) { place = "Wikipedia"; href = "/wikipedia/"; }
   else if (state.bookSlug && state._bookMissing && isSong()) { place = "songs"; href = "/songs/"; }
   else if (state.bookSlug && state._bookMissing && isEb()) { place = "the 1911 encyclopedia"; href = "/library/encyclopedia/"; }
@@ -5853,7 +5863,9 @@ function sourceCreditLines() {
     const ch = meta.chapter && meta.chapter.length <= 70 && meta.chapter !== meta.source ? `, ${htmlEscape(meta.chapter)}` : "";
     const where = meta.workKind === "story" ? "Read it in the story" : "Read it in the book";
     const href = dialogueHref({ kind: meta.workKind, slug: meta.slug, ch: meta.ch, page: meta.page });
-    out.push(line(`From ${work}${by}${ch}. <a href="${htmlEscape(href)}" data-credit-more data-dialogue-link>${where}</a>`));
+    /* A long exchange, typed in parts (release 266). */
+    const part = meta.parts > 1 ? ` Part ${meta.part} of ${meta.parts}.` : "";
+    out.push(line(`From ${work}${by}${ch}.${part} <a href="${htmlEscape(href)}" data-credit-more data-dialogue-link>${where}</a>`));
   }
   /* A dictionary entry (release 90): the edition, and where the words
      came from; then, for a word missed, when it comes back. */
@@ -6139,6 +6151,9 @@ function renderResults(r) {
     /* Dialogue (release 82): another passage of the length chosen; after
        one opened by its id, any passage of that length. */
     if (state.mode === "dialogue") {
+      /* The next part of a long exchange, when there is one (release 266). */
+      const cm = state._customMeta;
+      if (cm && cm.kind === "dialogue" && cm.nextId) return link("Next part", `/practice/?mode=dialogue&dialogue=${encodeURIComponent(state.dialogue)}&did=${encodeURIComponent(cm.nextId)}`, `Type part ${cm.part + 1} of ${cm.parts} of this conversation.`);
       const tip = state.dialogue === "any" ? "Type another passage of dialogue, of any length." : `Type another ${state.dialogue} passage of dialogue.`;
       return params.get("did") ? link("Next passage", `/practice/?mode=dialogue&dialogue=${encodeURIComponent(state.dialogue)}`, tip) : fresh("Next passage", tip);
     }

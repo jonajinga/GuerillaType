@@ -6,7 +6,7 @@ import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
 import { cachedMinifier } from "./scripts/lib/html-min-cache.mjs";
 import * as lightningcss from "lightningcss";
 import { writeBookParts } from "./scripts/lib/book-parts.mjs";
-import { dialogueCollector, writeDialogue } from "./scripts/lib/dialogue.mjs";
+import { dialogueCollector, writeDialogue, dialogueWorkList } from "./scripts/lib/dialogue.mjs";
 import bookMetaData from "./src/_data/bookMeta.js";
 import { readingForm, smartQuotes } from "./src/assets/js/util/typeset.js";
 import { timeLine, scopedLine, typeTime, countWords, DEFAULT_WPM } from "./src/assets/js/util/time-text.js";
@@ -361,7 +361,7 @@ const PAGE_CSS_RULES = [
   [/^\/(practice\/)?$/, "practice"],
   [/^\/practice\/(game|race|boss|storm|star-shooter|typing-golf|skyline-guard|ciphers)\/$/, "game"],
   [/^\/games\/$/, "games"],
-  [/^\/(library|quotes|poetry|idioms|parables|proverbs|riddles|correspondence|myths|stories|speeches|plays|songs|rhymes|tongue-twisters|self-talk|facts|authors|first-lines|last-lines)\/$/, "corpus"],
+  [/^\/(library|quotes|poetry|idioms|parables|proverbs|riddles|dialogue|correspondence|myths|stories|speeches|plays|songs|rhymes|tongue-twisters|self-talk|facts|authors|first-lines|last-lines)\/$/, "corpus"],
   // The dictionary, A to Z (release 214), before the books' own pages.
   [/^\/library\/dictionary\/$/, "dictionary"],
   /* The 1911 encyclopedia, A to Z (release 264), on the dictionary's
@@ -516,11 +516,26 @@ export default function (eleventyConfig) {
   // fs.cpSync (Node 16.7+) is sync, atomic per file, and noticeably
   // faster on this ~290-book directory. Wrapped in a single
   // eleventy.before hook so it runs before pagination starts.
+  /* The dialogue page's list of works (release 267, src/dialogue.njk):
+     the finder runs in the hook below, so the templates read the list
+     through this holder, an object Eleventy passes by reference, whose
+     getters are read when a page is drawn, after the hook. */
+  class DialogueWorks {
+    constructor() { this.held = { list: [], books: [], stories: [], exchanges: 0 }; }
+    set(x) { this.held = x; }
+    get list() { return this.held.list; }
+    get books() { return this.held.books; }
+    get stories() { return this.held.stories; }
+    get exchanges() { return this.held.exchanges; }
+  }
+  const DIALOGUE_WORKS = new DialogueWorks();
+  eleventyConfig.addGlobalData("dialogueWorks", () => DIALOGUE_WORKS);
   eleventyConfig.on("eleventy.before", () => {
-    /* Dialogue mode's passages (release 82, scripts/lib/dialogue.mjs):
-       gathered from the stories and the books of fiction as their parts
-       are written below, which reads each file once, and written to
-       /data/dialogue/ at the end. */
+    /* Dialogue mode's exchanges (release 82; every one since release
+       266, scripts/lib/dialogue.mjs): found in the stories and the books
+       of fiction as their parts are written below, which reads each file
+       once, and their locations written to /data/dialogue/ at the end.
+       About a minute of the build. */
     const dialogue = dialogueCollector({ meta: bookMetaData });
     try {
       const src = path.resolve("src/data");
@@ -675,9 +690,10 @@ export default function (eleventyConfig) {
       console.warn("[book-parts] failed:", e.message);
     }
     try {
-      const { passages, works } = dialogue.result();
-      writeDialogue(path.resolve("_site/data/dialogue"), passages);
-      console.log(`[dialogue] ${passages.length} passages from ${works.story} stories and ${works.book} books`);
+      const { works, counts } = dialogue.result();
+      writeDialogue(path.resolve("_site/data/dialogue"), works);
+      DIALOGUE_WORKS.set(dialogueWorkList(works));
+      console.log(`[dialogue] ${counts.exchanges} exchanges (${counts.passages} passages: ${counts.short} short, ${counts.medium} medium, ${counts.long} long; ${counts.inParts} exchanges in parts) from ${counts.stories} stories and ${counts.books} books`);
     } catch (e) {
       console.warn("[dialogue] failed:", e.message);
     }

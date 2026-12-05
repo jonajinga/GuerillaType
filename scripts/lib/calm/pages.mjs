@@ -120,6 +120,9 @@ export const PAGES = [
   /* The recipes, a list as the proverbs are (release 263): its first
      ceilings are written with CALM_WRITE=1 in the batch's builds. */
   { slug: "recipes", url: "/recipes/", builds: BOTH },
+  /* The dialogue page (release 267, plans/dialogue.md, DL2): the list
+     of works, as a visitor first meets it. */
+  { slug: "dialogue", url: "/dialogue/", builds: BOTH },
   /* The dictionary, A to Z (release 214, plans/dictionary.md): its first
      fifty entries, as the page opens (it loads more only as a reader
      scrolls by hand). */
