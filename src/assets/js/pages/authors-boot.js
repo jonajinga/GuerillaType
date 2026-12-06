@@ -117,8 +117,8 @@ function render(slug, a) {
   });
 }
 
-/* An address that once named two people of one name at once (release
-   283, lib/authors.js, SPLIT_NAMES): a choice between them, each by the
+/* An address that once named two people of one name at once
+   (lib/authors.js, SPLIT_NAMES): a choice between them, each by the
    name and year it now has, with their life in one line. */
 function renderSplit(a) {
   title.textContent = a.n;

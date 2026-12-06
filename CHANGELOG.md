@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 999: Two Samuel Butlers (2026-12-06)
+
+The number is a placeholder; the coordinator sets it at ship time (src/changelog/release-999.md).
+
+- Two writers had one entry: the poet of Hudibras (1612 to 1680) and the novelist of Erewhon (1835 to 1902). The data now names them "Samuel Butler (1612)" and "Samuel Butler (1835)" (library.json and the four books' files, quotes.json by source, the Erewhon lesson passage, the Way of All Flesh ranked passage; quote-authors.js rebuilt), and lib/authors.js `authorKey` keeps a bracketed birth year as part of the name (any other bracket is still a gloss), so each has an entry, a slug (`samuel-butler-1612`, `samuel-butler-1835`), a note (src/_data/authorNotes.json) and a life line of his own.
+- The old address `/authors/?a=samuel-butler` becomes a choice between the two (`SPLIT_NAMES` in lib/authors.js, written into the authors' files by src/_data/authorIndex.js, drawn by `renderSplit` in pages/authors-boot.js).
+- Gate: check-source-links gains node checks (two entries, no bare name, each book and quote with its writer, counts), a build check (the choice in /data/authors, links.json) and a browser check (the choice, each page's books and life, the bylines of Hudibras and Erewhon).
+
 ## Release 298: One profile, not two (2026-12-06)
 
 - Signing in on a new device after typing there first no longer leaves your work split in two. The Default made on first visit joined the account as a second profile once it held a run or a changed setting. It is now offered a join into the profile you used last (Account page, "Join your work"): Join folds its runs, bests, totals, keys, words, achievements and progress into that profile, keeps that profile's name and settings, and removes the Default from this device; Keep both lets it join the account as before and is not asked again. Nothing is uploaded or removed until you answer. A Default you renamed is yours and is not asked about. Accounts build only.
