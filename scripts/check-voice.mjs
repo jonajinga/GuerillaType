@@ -342,6 +342,11 @@ console.log("\nI. the catalogs");
     pick("modes.js", (await load("src/_data/modes.js")).default, items);
     pick("achievements.js", (await load("src/assets/js/engine/achievements.js")).ALL_ACHIEVEMENTS, items);
     pick("navigation.js", (await load("src/_data/navigation.js")).default, items);
+    /* the pets (release 307): each pet's name, line and place, each home, and the names a pet is given */
+    const PC = await load("src/assets/js/engine/pet-catalog.js");
+    for (const x of PC.PET_ANIMALS) for (const k of ["name", "line", "lives"]) items.push([`pet-catalog.js ${x.id} ${k}`, x[k]]);
+    for (const x of PC.PET_HOMES) items.push([`pet-catalog.js ${x.id} name`, x.name]);
+    for (const n of (await load("src/_data/pet-names.js")).default) items.push(["pet-names.js", n]);
   } finally { process.chdir(cwd); }
   chk(items.length > 1000, `catalog names and descriptions are read (${items.length})`);
   area("challenges, drills, word lists, lessons, stages and achievements keep the voice", items);

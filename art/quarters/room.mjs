@@ -181,6 +181,44 @@ export const SLOTS = {
   top: { label: "Along the top", box: [0, 0, 400, 14] },
   wallpaper: { label: "Wallpaper", box: [124, 112, 50, 24] }, flooring: { label: "Flooring", box: [150, 230, 60, 18] },
 };
+/* The pets' places (the Pets board, art/pets, approved by the owner on
+   December 6, 2026; plans/wave-quarters.md, WQ9). A pet is drawn larger
+   than board 2's things: the floor place is sized for a pet in its bed,
+   in front of the bookcase. The high place is a ledge above the window,
+   drawn into the frame when a pet uses it: the owl stands on it, the bat
+   hangs under it. The desk, the wall under the window and the top take
+   the tank, the gecko and the hammock. A pet's drawing is on the 48
+   square; anchor "base" puts its foot line (24, 44) on at, "top" puts its
+   top middle (24, 0) there. The tank stands at the desk's right end,
+   where the desk place's thing stands (and takes its place while the
+   tank is there), clear of the keyboard, the book and the lamp; on the
+   crate desk of the first two steps it stands on the crate. */
+export const PET_SLOTS = {
+  floor: { label: "Pet's place", at: [344, 246], s: 1.6, anchor: "base" },
+  high: { label: "High place", at: [70, 31], s: 1, anchor: "base", ledge: true },
+  under: { label: "Under the high place", at: [70, 34.4], s: 0.9, anchor: "top", ledge: true },
+  desk: { label: "Desk", at: [286, 140], s: 0.8, anchor: "base" },
+  wall: { label: "Wall under the window", at: [70, 136], s: 0.8, anchor: "top" },
+  top: { label: "Along the top", at: [69.6, -2], s: 1.4, anchor: "top" },
+};
+/* The first step each pets' place is drawn at: the Tent has no window,
+   wall or desk of its own (PLACE_FROM), so what lives there waits. */
+export const PET_FROM = Object.freeze({ floor: 1, high: 2, under: 2, desk: 2, wall: 2, top: 2 });
+/* The high place: a plank ledge on two brackets, above the window. */
+export function highLedge() {
+  const x = 34, y = 31, w = 72;
+  return castOn(rect(x, y, w, 3.4)) + sh(poly([[x + 6, y + 3], [x + 11, y + 3], [x + 6, y + 8]]), "woodDark", { lo: [0.8, 0], hi: 0 }) + sh(poly([[x + w - 11, y + 3], [x + w - 6, y + 3], [x + w - 6, y + 8]]), "woodDark", { lo: [0.8, 0], hi: 0 })
+    + plank(x, y, w, 3.4, "woodDark");
+}
+/* o.pet: { id, slot, body }, the pet in its home as one drawing; tagged
+   as a thing of the Pet place. */
+function petLayer(p, step) {
+  const S = PET_SLOTS[p.slot] || PET_SLOTS.floor, k = S.s, dy = S.anchor === "base" ? 44 : 0;
+  let [x, y] = S.at;
+  if (p.slot === "desk" && step <= 2) { x = 256; y = 156; }
+  return tagged(p.id || "pet", "pet", (S.ledge ? highLedge() : "") + `<g transform="translate(${r2(x - 24 * k)} ${r2(y - dy * k)}) scale(${k})">${p.body}</g>`);
+}
+
 /* Every thing placed carries data-q-item and data-q-place, so a page or
    a check can find it in the drawing (scripts/check-quarters-items.mjs). */
 export const tagged = (id, slot, body, attrs = "") => `<g data-q-item="${id}" data-q-place="${slot}"${attrs}>${body}</g>`;
@@ -386,6 +424,12 @@ function missionAt(m, step) {
 }
 
 export function roomBody(o = {}) {
+  const pet = o.pet && !o.empty && (o.step || 5) >= (PET_FROM[o.pet.slot] || 1) ? o.pet : null;
+  /* a tank on the desk takes the desk place's thing's spot while it is there */
+  const base = pet && pet.slot === "desk" ? { ...o, places: { ...(o.places || {}), desk: undefined } } : o;
+  return roomBase(base) + (pet ? petLayer(pet, o.step || 5) : "");
+}
+function roomBase(o = {}) {
   const pl = o.places || {}, get = (p) => BYID[pl[p]];
   /* the wallpaper and flooring a person placed (release 288) take the
      place of the kind's own; with none placed the room is as it was */

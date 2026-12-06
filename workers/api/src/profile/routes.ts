@@ -10,7 +10,7 @@ import { placesFor, proofPath } from "../lb/routes.js";
 import { deletePlaceDays, placeHistory } from "../lb/history.js";
 import { REGISTRY } from "../../../../src/assets/js/engine/layout-registry.js";
 import { ensureDefaults, optedOut, setOptOut } from "../social/defaults.js";
-import { THINGS, KINDS, STYLES, PLACES, OUTSIDE, KEYBOARD_PLACE, FLAG_PLACE, ART_PLACE } from "../../../../src/assets/js/engine/quarters.js";
+import { THINGS, KINDS, STYLES, PLACES, OUTSIDE, KEYBOARD_PLACE, FLAG_PLACE, ART_PLACE, PET_PLACE, petOfThing, petLook } from "../../../../src/assets/js/engine/quarters.js";
 import { cleanArt } from "../../../../src/assets/js/engine/quarters-art.js";
 import { itemById } from "../../../../src/assets/js/engine/depot.js";
 import { loadPartnerKeyboards } from "../social/partner-keyboards.js";
@@ -87,7 +87,7 @@ export interface Summary {
   pic?: string;
   /* Release 196 on (plans/quarters.md, Q2b; engine/quarters-public.js):
      your quarters, as ids from the quarters' own lists and two dates. */
-  quarters?: { step: number; kind: string; style?: string; places: Record<string, string | QuartersArt>; since?: string; day?: string };
+  quarters?: { step: number; kind: string; style?: string; places: Record<string, string | QuartersArt>; pet?: PetLook; since?: string; day?: string };
   /* Release 303 (WQ6; plans/keyboards.md): the keyboard on the desk of
      their quarters, a keyboard of the Supply Depot by id. Kept only
      while Show my keyboard is on, and then in the room's desk too. */
@@ -95,6 +95,7 @@ export interface Summary {
 }
 /* The Art place (release 253): the site's background pictures by id, a
    frame of the list, and how often the art changes. */
+export interface PetLook { name: string; coat: string; home: string; cloth: string; collar: string }
 export interface QuartersArt { pieces: string[]; frame: string; every: string }
 export const SHOW_PARTS = ["records", "activity", "library", "achievements", "favorites", "curve", "ranks", "quarters", "keyboard"] as const;
 export const CURVE_MINUTES = ["1", "5", "10", "20", "30", "60"] as const;
@@ -250,6 +251,11 @@ export function cleanQuarters(v: unknown): Summary["quarters"] | undefined {
       if (ok) out.places[pl.id] = id;
     }
   }
+  /* the pet in the Pet's bed place (release 307): its looks, each from the
+     site's own lists (a name from the names list, never typed) */
+  const petId = out.places[PET_PLACE];
+  const animal = typeof petId === "string" ? petOfThing(petId) : null;
+  if (animal) out.pet = petLook(v.pet, animal.id);
   if (isDay(v.since)) out.since = v.since as string;
   if (isDay(v.day)) out.day = v.day as string;
   return out;

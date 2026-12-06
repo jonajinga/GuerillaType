@@ -131,6 +131,26 @@ export const SLOTS = {
   top: { label: "Along the top", box: [0, 0, 400, 14] },
   wallpaper: { label: "Wallpaper", box: [124, 112, 50, 24] }, flooring: { label: "Flooring", box: [150, 230, 60, 18] },
 };
+export const PET_SLOTS = {
+  floor: { label: "Pet's place", at: [344, 246], s: 1.6, anchor: "base" },
+  high: { label: "High place", at: [70, 31], s: 1, anchor: "base", ledge: true },
+  under: { label: "Under the high place", at: [70, 34.4], s: 0.9, anchor: "top", ledge: true },
+  desk: { label: "Desk", at: [286, 140], s: 0.8, anchor: "base" },
+  wall: { label: "Wall under the window", at: [70, 136], s: 0.8, anchor: "top" },
+  top: { label: "Along the top", at: [69.6, -2], s: 1.4, anchor: "top" },
+};
+export const PET_FROM = Object.freeze({ floor: 1, high: 2, under: 2, desk: 2, wall: 2, top: 2 });
+export function highLedge() {
+  const x = 34, y = 31, w = 72;
+  return castOn(rect(x, y, w, 3.4)) + sh(poly([[x + 6, y + 3], [x + 11, y + 3], [x + 6, y + 8]]), "woodDark", { lo: [0.8, 0], hi: 0 }) + sh(poly([[x + w - 11, y + 3], [x + w - 6, y + 3], [x + w - 6, y + 8]]), "woodDark", { lo: [0.8, 0], hi: 0 })
+    + plank(x, y, w, 3.4, "woodDark");
+}
+function petLayer(p, step) {
+  const S = PET_SLOTS[p.slot] || PET_SLOTS.floor, k = S.s, dy = S.anchor === "base" ? 44 : 0;
+  let [x, y] = S.at;
+  if (p.slot === "desk" && step <= 2) { x = 256; y = 156; }
+  return tagged(p.id || "pet", "pet", (S.ledge ? highLedge() : "") + `<g transform="translate(${r2(x - 24 * k)} ${r2(y - dy * k)}) scale(${k})">${p.body}</g>`);
+}
 export const tagged = (id, slot, body, attrs = "") => `<g data-q-item="${id}" data-q-place="${slot}"${attrs}>${body}</g>`;
 function place(item, slot, o, at2 = null) {
   if (!item) return "";
@@ -272,6 +292,11 @@ function missionAt(m, step) {
   return `<g data-q-fixed="mission"><title>${escT(missionName(m))}</title><g transform="translate(244.4 96.2) scale(0.8)">${missionArt(m)}</g></g>`;
 }
 export function roomBody(o = {}) {
+  const pet = o.pet && !o.empty && (o.step || 5) >= (PET_FROM[o.pet.slot] || 1) ? o.pet : null;
+  const base = pet && pet.slot === "desk" ? { ...o, places: { ...(o.places || {}), desk: undefined } } : o;
+  return roomBase(base) + (pet ? petLayer(pet, o.step || 5) : "");
+}
+function roomBase(o = {}) {
   const pl = o.places || {}, get = (p) => BYID[pl[p]];
   const wallId = pl.wallpaper && WALLBYID[pl.wallpaper] ? pl.wallpaper : o.wall;
   const floorId = pl.flooring && FLOORBYID[pl.flooring] ? pl.flooring : o.floor;
