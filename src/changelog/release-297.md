@@ -2,7 +2,7 @@
 release: 297
 date: 2026-12-06
 order: 325
-title: "Steadier pages"
+title: "Pages that hold still"
 labels: [typing-test, profiles, accessibility]
 ---
 - Fixed: In a Dialogue test, the passage no longer changes a moment after it appears.

@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 153 new posts, one feature each, oldest first.
+-- 155 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -955,3 +955,15 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-05T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-292' AND title = 'Plainer book pages' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Who sees what, plainly', 'Your rival''s page lists what each of you sees about the other as five short items: rank, codename, speed this week, change since last week, and whether they practiced today. The rest is behind the i. When you join a class, what your teacher sees is a short list under the code: lessons passed, speed and accuracy, minutes this week, and your five weakest keys. The longer explanation is behind the i. The notes on Account are one clause each. Post my runs to the boards says: Off: runs are not sent and do not count.', 'live', '["friends","profiles"]', NULL, NULL, 'release-295', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-295' AND title = 'Who sees what, plainly');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-295' AND title = 'Who sees what, plainly' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Plainer games, Depot and Settings', 'What it takes to rise in rank is a table of four rows. In the Supply Depot, the flag sentence, a flag says nothing about where you live, is said once, in the page''s i box, and not again beside the picker. A picture''s credit in Settings is one line, the work, the artist and the year, with an i beside it for where the picture comes from and why it is free to use. A recorded sound''s credit is one line, Sound by its maker, with its source and license behind an i. If a set does not load, the line says: Did not load. Playing Click. The Trading Post shows its limits as three figures: listings at once, hours before received gear can be listed, and days before a trade''s coins arrive. Teams, Camps and the Endless boards say in one line under the table what a score counts. How it is worked out is behind the i. The handicap duel''s scoring rule is behind an i beside its note.', 'live', '["games","settings"]', NULL, NULL, 'release-296', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-296' AND title = 'Plainer games, Depot and Settings');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-296' AND title = 'Plainer games, Depot and Settings' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
