@@ -623,4 +623,31 @@ describe("keyboards (release 303)", () => {
     expect(await holdings(a)).toEqual([]);
     expect(await holdings(b)).toEqual(["keyboard-form-60"]);
   });
+
+  /* Parts of a keyboard (release K5): profiles, voices and desk mats are
+     Depot items of the same slot, so they need no route and no migration. */
+  it("sells the parts of a keyboard at their grades and sells them back for half", async () => {
+    const a = await signIn();
+    await start(a, { earned: dailies(80) });
+    const before = await coins(a);
+    await buy(a, "keyboard-profile-sculpted");
+    await buy(a, "keyboard-voice-deep");
+    await buy(a, "keyboard-mat-olive");
+    expect(await coins(a)).toBe(before - 150 - 150 - 50);
+    expect((await holdings(a)).sort()).toEqual(["keyboard-mat-olive", "keyboard-profile-sculpted", "keyboard-voice-deep"]);
+    expect((await (await sell(a, "keyboard-mat-olive")).json<any>()).sold).toEqual({ item: "keyboard-mat-olive", coins: 25 });
+    expect((await (await sell(a, "keyboard-voice-deep")).json<any>()).sold.coins).toBe(75);
+    // A made-up part is no item.
+    expect((await buy(a, "keyboard-voice-loud")).status).toBe(409);
+  });
+
+  it("lists a part and trades it for coins, as gear is", async () => {
+    const a = await signIn(), b = await signIn();
+    await start(a, { bought: { "keyboard-profile-sculpted": { at: longAgo(5) } }, earned: dailies(20) });
+    await start(b, { earned: dailies(20) });
+    const lid = (await (await listIt(a, "keyboard-profile-sculpted", { coins: 100 })).json<any>()).mine[0].id;
+    expect((await offer(b, lid, { coins: 100 })).status).toBe(200);
+    expect(await holdings(a)).toEqual([]);
+    expect(await holdings(b)).toEqual(["keyboard-profile-sculpted"]);
+  });
 });

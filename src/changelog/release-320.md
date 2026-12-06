@@ -1,7 +1,7 @@
 ---
-release: 999
+release: 320
 date: 2026-12-06
-order: 999
+order: 348
 title: "A test is never cut short by an update"
 labels: [typing-test]
 ---

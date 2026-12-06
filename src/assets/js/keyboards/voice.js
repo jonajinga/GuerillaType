@@ -7,18 +7,22 @@
 
      feel      linear, tactile or clicky: the active build's, as the
                workbench decides it (keyboards/build.js, resolveBuild);
-     case      plastic, wood, metal or acrylic: the material of the case of
-               the keyboard on the desk of the person's quarters. A build
-               has no case of its own yet, so the desk's is the one; with
-               no keyboard on the desk the case is plain plastic.
+     case      plastic, wood, metal or acrylic: the material of the case the
+               active build wears (a case the person owns, keyboards/
+               parts.js) and, where it wears none, of the keyboard on the
+               desk of the person's quarters; with neither, plain plastic.
+     tone      a voice the build wears (Deep, Quiet or Typewriter, bought in
+               the Supply Depot and checked against what is owned), which
+               takes the place of the feel's own voice; "" for the feel's.
 
-   Both follow the one rule of the workbench: what a build sets, the build
+   All follow the one rule of the workbench: what a build sets, the build
    wins; what it leaves unset follows what it always followed. */
 
 import { getActive } from "../profiles.js";
 import { CASES } from "../quarters/art/art-tokens.js";
 import { resolveBuild } from "./build.js";
 import { deskKeyboardId } from "./skin.js";
+import { wornFor } from "./parts.js";
 import { keyboardInfo } from "./draw.js";
 
 export const MATERIALS = ["plastic", "wood", "metal", "acrylic"];
@@ -32,14 +36,20 @@ export function caseKindOf(def) {
   return MATERIALS.includes(kind) ? kind : "plastic";
 }
 
-/* The feel and the case now, for a profile (the active one by default). */
-export function voiceOf(p = getActive()) {
+/* The feel, the case and the voice now, for a profile (the active one by
+   default; `build` to ask of another). */
+export function voiceOf(p = getActive(), build) {
   const prefs = (p && p.preferences) || {};
-  let material = "plastic";
+  let material = "plastic", tone = "";
   try {
-    const id = deskKeyboardId(p);
-    const info = id && keyboardInfo(id);
-    if (info) material = caseKindOf(info.def);
-  } catch { /* no desk keyboard */ }
-  return { feel: resolveBuild(prefs).feel, material };
+    const worn = wornFor(p, build).values;
+    tone = worn.voice || "";
+    if (worn.case) material = caseKindOf({ case: { material: worn.case } });
+    else {
+      const id = deskKeyboardId(p);
+      const info = id && keyboardInfo(id);
+      if (info) material = caseKindOf(info.def);
+    }
+  } catch { /* nothing worn, no desk keyboard */ }
+  return { feel: resolveBuild(prefs, build).feel, material, tone };
 }

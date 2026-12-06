@@ -24,9 +24,8 @@ pageSlug: leaderboards
     named for its board and opening it at once.
   - The board's name, with Change board beside it. Change board opens
     every board in one sheet (#lb-find, a modal dialog; lb/finder.js):
-    a box that finds a board by words, What and Which, each a row of
-    chips that never wraps (it scrolls sideways inside itself), Language
-    as a pop-up list, and the list of the boards of the What chosen: the
+    a box that finds a board by words, What, Which and Language,
+    each a pop-up list, and the list of the boards of the What chosen: the
     boards with typists first, then the empty ones, marked Open, with
     Take 1st place. Quote boards are reached from the quote itself, not
     from here.
@@ -191,9 +190,8 @@ pageSlug: leaderboards
 </dialog>
 
 {# Change board (release 275, the owner's design of December 1, 2026):
-   every board in one sheet. A box that finds a board by words; What and
-   Which as rows of chips that never wrap (each scrolls sideways inside
-   itself); Language as a pop-up button; and the boards of the What
+   every board in one sheet. A box that finds a board by words; What,
+   Which and Language as pop-up buttons; and the boards of the What
    chosen, in the language chosen, the ones with typists first, then the
    empty ones, marked Open, with Take 1st place. Choosing a board closes
    the sheet and shows it; What and Language keep it open. Quote boards
@@ -213,19 +211,19 @@ pageSlug: leaderboards
       <span class="visually-hidden" id="lb-search-said" role="status"></span>
       <ul class="lb-search__results" id="lb-search-results" hidden></ul>
     </div>
-    {#- The chips are drawn by the script (lb/picker-ui.js). -#}
+    {#- What, Which and Language are pop-up lists; the script (lb/picker-ui.js) fills What and Which. -#}
     <div class="lb__controls" id="lb-controls" hidden>
-      <div class="chips-field" id="lb-what">
-        <span class="chips-field__label" id="lb-kind-label">What</span>
-        <div class="chips" id="lb-kind" role="toolbar" aria-labelledby="lb-kind-label"></div>
+      <div class="lb__field" id="lb-what">
+        <span class="lb__field-label" id="lb-kind-label">What</span>
+        <label class="pop lb__pop" id="lb-pop-kind"><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select id="lb-kind" aria-labelledby="lb-kind-label"></select></label>
       </div>
-      <div class="chips-field" id="lb-which" hidden>
-        <span class="chips-field__label" aria-hidden="true">Which</span>
-        <div class="chips" id="lb-test" role="toolbar" aria-label="Which"></div>
+      <div class="lb__field" id="lb-which" hidden>
+        <span class="lb__field-label" aria-hidden="true">Which</span>
+        <label class="pop lb__pop" id="lb-pop-test"><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select id="lb-test" aria-label="Which"></select></label>
       </div>
-      <div class="chips-field" id="lb-language" hidden>
-        <span class="chips-field__label" id="lb-lang-label">Language</span>
-        <label class="pop lb__lang-pop" id="lb-pop-lang"><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select id="lb-lang" aria-labelledby="lb-lang-label"></select></label>
+      <div class="lb__field" id="lb-language" hidden>
+        <span class="lb__field-label" id="lb-lang-label">Language</span>
+        <label class="pop lb__pop" id="lb-pop-lang"><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select id="lb-lang" aria-labelledby="lb-lang-label"></select></label>
       </div>
     </div>
     {#- The boards of the What chosen, in the language chosen. -#}

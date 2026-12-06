@@ -22,6 +22,14 @@ export const FORMS = {
 };
 export const FORM_IDS = Object.keys(FORMS);
 export const PRICE = { standard: 50, rare: 150, unique: 400 };
+export const PROFILES = { low: { name: "Low" }, sculpted: { name: "Sculpted", note: "Each row tilted and set at its own height." }, round: { name: "Round", note: "Tall caps with round tops." } };
+export const VOICES = { deep: { name: "Deep", note: "A lower, heavier knock with a longer body." }, quiet: { name: "Quiet", note: "Soft and damped, with little high end." }, typewriter: { name: "Typewriter", note: "A sharp strike, and a heavier thunk on the space bar." } };
+export const MATS = {
+  olive: { name: "Olive", color: "#6B7A3A" },
+  navy: { name: "Navy", color: "#2F4A78" },
+  sand: { name: "Sand", color: "#CDB98A" },
+  charcoal: { name: "Charcoal", color: "#3A3D40" },
+};
 const SHAPE = { split: "split", ortho: "matrix" };
 const isLetter = (c) => typeof c === "string" && /^\p{L}$/u.test(c);
 export function legendOf(cap) {
@@ -191,9 +199,12 @@ export function flat(def, o = {}) {
   const u = o.u || 20, th = o.th || "light", form = def.form || "60", layout = o.layout || def.layout || "qwerty";
   const C = colorsOf(def, th), t = C.t, idp = `${o.idp || "k"}_${(++N).toString(36)}`;
   C.sculptAt = o.detail === "desk" ? 6 : 14; C.legendMin = o.detail === "desk" ? 3 : LEGEND_MIN;
+  PROF = def.profile === "sculpted" || def.profile === "round" ? def.profile : "low";
+  if (PROF !== "low") C.sculptAt = Math.min(C.sculptAt, 6);
   const CAPS = def._caps || capsFor(form, layout), { W, H } = CAPS;
   const B = caseBox(form, W, H, u, (def.case && def.case.shape) || "rounded");
   const rects = capRects(form, layout, u, B, CAPS), st = o.state || {};
+  PROW = { min: Math.min(...rects.map((r) => r.py)), max: Math.max(...rects.map((r) => r.py)) };
   const d = caseD(B);
   let s = "", defs = "";
   const lib = { map: new Map(), defs: [], idp };
@@ -243,7 +254,15 @@ export function flat(def, o = {}) {
   defs += lib.defs.length ? `<defs>${lib.defs.join("")}</defs>` : "";
   return { svg: defs + s, w: B.w, h: B.h, B, rects, C };
 }
-const face = (r, u) => { const side = Math.min(r.pw, r.ph) * 0.12, front = r.ph * 0.2; return { x: side, y: side * 0.6, w: r.pw - side * 2, h: r.ph - front - side * 0.6 }; };
+let PROF = "low", PROW = { min: 0, max: 1 };
+const face = (r, u) => {
+  const m = Math.min(r.pw, r.ph);
+  let side = m * 0.12, front = r.ph * 0.2;
+  if (PROF === "sculpted") { const t = PROW.max > PROW.min ? (r.py - PROW.min) / (PROW.max - PROW.min) : 0.5; front = r.ph * (0.3 - 0.14 * t); side = m * 0.14; }
+  else if (PROF === "round") { side = m * 0.2; front = r.ph * 0.3; }
+  return { x: side, y: side * 0.6, w: r.pw - side * 2, h: r.ph - front - side * 0.6 };
+};
+const fr = (r, f) => (PROF === "round" ? Math.min(f.w, f.h) * 0.4 : r.rad * 0.8);
 function capDraw(r, T, u, C, dy, idp) {
   if (r.round) {
     const cx = r.px + r.pw / 2, cy = r.py + r.ph / 2 + dy, R = Math.min(r.pw, r.ph) / 2;
@@ -253,14 +272,14 @@ function capDraw(r, T, u, C, dy, idp) {
   const shapeD = (x, y, w, h, rad) => r.notch ? isoEnter(x, y, w, h, rad, r.notch * u) : `M${r2(x + rad)},${r2(y)}H${r2(x + w - rad)}A${r2(rad)},${r2(rad)} 0 0 1 ${r2(x + w)},${r2(y + rad)}V${r2(y + h - rad)}A${r2(rad)},${r2(rad)} 0 0 1 ${r2(x + w - rad)},${r2(y + h)}H${r2(x + rad)}A${r2(rad)},${r2(rad)} 0 0 1 ${r2(x)},${r2(y + h - rad)}V${r2(y + rad)}A${r2(rad)},${r2(rad)} 0 0 1 ${r2(x + rad)},${r2(y)}Z`;
   let s = `<path d="${shapeD(r.px, r.py + dy, r.pw, r.ph - dy, r.rad)}" fill="${C.two ? T[1] : T[2]}"/>`;
   if (C.two) {
-    if (u >= C.sculptAt) { const f = face(r, u); s += `<path d="${shapeD(r.px + f.x, r.py + f.y + dy, f.w, f.h, r.rad * 0.8)}" fill="none" stroke="${C.t.paper}" stroke-width="${r2(Math.max(0.6, u * 0.03))}"/>`; }
+    if (u >= C.sculptAt) { const f = face(r, u); s += `<path d="${shapeD(r.px + f.x, r.py + f.y + dy, f.w, f.h, fr(r, f))}" fill="none" stroke="${C.t.paper}" stroke-width="${r2(Math.max(0.6, u * 0.03))}"/>`; }
     return s;
   }
   if (u < C.sculptAt) return s + `<path d="${shapeD(r.px, r.py + dy, r.pw, (r.ph - dy) * 0.8, r.rad)}" fill="${T[1]}"/>`;
   const f = face(r, u);
-  s += `<path d="${shapeD(r.px + f.x, r.py + f.y + dy, f.w, f.h, r.rad * 0.8)}" fill="${T[1]}"/>`;
+  s += `<path d="${shapeD(r.px + f.x, r.py + f.y + dy, f.w, f.h, fr(r, f))}" fill="${T[1]}"/>`;
   if (f.w > 4 && f.h > 4) { const ix = f.w * 0.16, iy = f.h * 0.18; s += `<path d="${shapeD(r.px + f.x + ix, r.py + f.y + iy + dy, f.w - 2 * ix, f.h - 2 * iy, r.rad * 0.6)}" fill="${mix(T[1], T[2], 0.22)}" fill-opacity=".55"/>`; }
-  s += `<path d="M${r2(r.px + f.x + u * 0.04)},${r2(r.py + f.y + f.h - r.rad)}V${r2(r.py + f.y + r.rad + dy)}Q${r2(r.px + f.x + u * 0.04)},${r2(r.py + f.y + u * 0.04 + dy)} ${r2(r.px + f.x + r.rad)},${r2(r.py + f.y + u * 0.04 + dy)}H${r2(r.px + f.x + f.w - r.rad)}" fill="none" stroke="${T[0]}" stroke-width="${r2(u * 0.05)}" stroke-linecap="round"/>`;
+  s += `<path d="M${r2(r.px + f.x + u * 0.04)},${r2(r.py + f.y + f.h - fr(r, f) / 0.8)}V${r2(r.py + f.y + fr(r, f) / 0.8 + dy)}Q${r2(r.px + f.x + u * 0.04)},${r2(r.py + f.y + u * 0.04 + dy)} ${r2(r.px + f.x + fr(r, f) / 0.8)},${r2(r.py + f.y + u * 0.04 + dy)}H${r2(r.px + f.x + f.w - fr(r, f) / 0.8)}" fill="none" stroke="${T[0]}" stroke-width="${r2(u * 0.05)}" stroke-linecap="round"/>`;
   return s;
 }
 function isoEnter(x, y, w, h, rad, notch) {
