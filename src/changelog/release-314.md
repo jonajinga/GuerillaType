@@ -7,6 +7,7 @@ labels: [typing-test, stats, compete]
 ---
 - Fixed: A replay of a run shows the same speed and accuracy as the run's own card, to the last digit shown.
 - Fixed: Accuracy on the results card is rounded down, as everywhere else, so 96.97% reads 96.9% and never 97.0%.
+- Better: A run typed to its end stops its clock on the last key, so its speed is exactly what you typed, on any device.
 - Fixed: A replay's clock starts at the test's own length, so a 30-second test reads 30 seconds left, not 31.
 {% if site.accounts.enabled -%}
 - Fixed: A board run that said 100% on its card and 99% in its replay now says the same in both.
