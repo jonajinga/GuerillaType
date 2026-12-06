@@ -18,7 +18,7 @@ import { parsePicture } from "../og/picture.js";
 import { outfitSvgWith } from "../og/outfit-core.js";
 import { localDayIso } from "../util/format.js";
 import { kindOrder } from "../engine/test-rules.js";
-import { speedText } from "../util/speed-unit.js";
+import { ruleText } from "../util/speed-unit.js";
 import { flagOfText } from "../engine/countries.js";
 
 const W = 320;
@@ -68,7 +68,7 @@ export function publicRoom(q, { achievements = 0, pic = "", handle = "", now = n
   if (bests && typeof bests === "object") {
     o.bests = Object.keys(bests).filter((k) => /^(time|words):\d{1,4}$/.test(k) && bests[k] && Number.isFinite(Number(bests[k].wpm))).sort(kindOrder).map((key) => {
       const [mode, len] = key.split(":"), length = Number(len), wpm = Number(bests[key].wpm);
-      return { key, mode, length, wpm, line: `${handle ? `${handle}'s` : "Their"} best is ${speedText(wpm, "wpm")} in the ${mode === "time" ? `${length}-second` : `${length}-word`} test.` };
+      return { key, mode, length, wpm, line: `${handle ? `${handle}'s` : "Their"} best is ${ruleText(wpm)} in the ${mode === "time" ? `${length}-second` : `${length}-word`} test.` };
     });
   }
   if (art && art.piece && art.href) o.art = { frame: art.frame, pieces: [{ id: art.piece, href: art.href }] };
