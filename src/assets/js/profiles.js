@@ -199,6 +199,10 @@ const DEFAULT_PREFERENCES = {
   keyboardShape: "staggered", // staggered | split | matrix | split-matrix | alice | steno | steno-matrix
   keyboardLabels: "lower",    // lower | upper | blank | shift
   keyboardKeys: "numbers",    // letters | numbers | full
+  /* Reduced motion on the keyboard (release 304): a mistake is a still
+     mark and the next key does not pulse. Off; a device that asks for
+     less motion gets it anyway (live-aids.css). */
+  keyboardStill: false,
   /* The layout it draws: "" follows the keyboard layout (drawnLayout()
      in viz/keyboard-geometry.js); a layout id draws that one instead. */
   keyboardLayout: "",

@@ -269,20 +269,19 @@ html[data-age13="no"] .signin-under{display:flex}
 .depot-purse__line{margin:var(--space-1) 0 0;color:var(--fg-1);font-family:var(--font-sans)}
 .depot-catalog{display:flex;flex-direction:column;gap:var(--space-5);margin-top:var(--space-5)}
 .depot-group .glist__title,.cache-group .glist__title{margin:0 0 var(--space-2)}
-.depot-grid,.cache-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:var(--space-3)}
+.depot-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:var(--space-3)}
 .depot-card{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);padding:var(--space-3);border-radius:var(--radius);background:var(--bg-1);text-align:center;font-family:var(--font-sans);--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
 /* The kinds drawn in their own box (release 195; lib/og/item-views.js). */
 .depot-card__art .item-bg{border-radius:var(--radius-sm, 6px)}
 .item-cursor-line{display:inline-flex;align-items:flex-end;font-family:var(--font-mono);font-size:calc(var(--cursor-h, 48px) * .62);line-height:1;color:var(--fg-1);gap:.02em}
 .depot-card__how{font-size:var(--fs-200);color:var(--fg-2)}
-.depot-card__art,.cache-tile__art{display:block;width:112px;height:112px;line-height:0}
-.depot-card__art svg,.cache-tile__art svg{width:100%;height:100%}
+.depot-card__art{display:block;width:112px;height:112px;line-height:0}
+.depot-card__art svg{width:100%;height:100%}
 .depot-card__name{font-weight:var(--fw-medium);color:var(--fg-0);line-height:1.3}
 .depot-card__season{font-size:var(--fs-100);color:var(--fg-1)}
 .depot-card__meta{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-1) var(--space-3);font-size:var(--fs-200);color:var(--fg-1)}
-.depot-grade,.depot-price,.cache-tile__grade{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-.depot-grade svg,.depot-price svg,.cache-tile__grade svg{flex:none}
-.cache-tile__grade{white-space:normal;justify-content:center}
+.depot-grade,.depot-price{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.depot-grade svg,.depot-price svg{flex:none}
 .depot-price{color:var(--fg-0);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
 /* The Trading Post's tile of coins: the drawing, then the number. */
 .trading-tiles .ap-tile__value .coin{display:inline-block;width:24px;height:24px;margin-right:.25em;vertical-align:-.12em}
@@ -309,9 +308,10 @@ html[data-age13="no"] .signin-under{display:flex}
 .depot-me .depot-purse__count{justify-content:center;margin-top:var(--space-3)}
 .depot-me__line{margin:var(--space-1) 0 0;color:var(--fg-1);font-family:var(--font-sans)}
 .depot-rows{margin:0 0 var(--space-6)}
-.depot-gear{margin-top:calc(var(--space-7) + 2.5rem)}
-.depot-gear--quarters{margin-top:var(--space-7)}
-.depot-gear__title{margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold)}
+.depot-foot{margin:var(--space-6) 0 0}
+.depot-group{margin:0 0 var(--space-5)}
+.depot-group__title{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold)}
+.depot-group__shelves{display:flex;flex-direction:column;gap:var(--space-2)}
 .depot-catalog{gap:var(--space-2);margin-top:0}
 .depot-catalog > *,.depot-sec__body{min-width:0}
 .depot-sec{border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans)}
@@ -371,45 +371,49 @@ html[data-age13="no"] .signin-under{display:flex}
   .depot-layout{display:grid;grid-template-columns:20rem minmax(0,1fr);gap:var(--space-6);align-items:start}
   .depot-side{max-width:none;margin:0;position:sticky;top:calc(var(--header-h, 64px) + var(--space-4))}
   .depot-side[data-unstuck]{position:static}
-  .depot-main > .depot-gear:first-child{margin-top:0}
 }
 .item-sheet{--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
 .item-sheet__body{display:flex;flex-direction:column;align-items:center;text-align:center;font-family:var(--font-sans)}
 .item-sheet__pic{width:200px;height:200px;display:flex;align-items:center;justify-content:center;line-height:0;border-radius:50%}
-.item-sheet__pic svg{max-width:100%;max-height:100%}
+.item-sheet__pic:empty{display:none}
+.item-sheet__pic svg{width:100%;height:100%}
+.item-sheet__pic--scene{width:min(100%,15rem);height:auto;aspect-ratio:8/5;border-radius:var(--radius);overflow:hidden}
 .item-sheet__pic--try{outline:2px dashed var(--fg-1);outline-offset:4px}
-.item-sheet__name{margin:var(--space-3) 0 0;font-size:var(--fs-400);font-weight:var(--fw-semibold)}
-.item-sheet__meta{margin:0;color:var(--fg-1);font-size:var(--fs-200)}
-.item-sheet__line{margin:var(--space-3) 0;color:var(--fg-0);max-width:32rem}
-.item-sheet__pair{margin:0 auto}
+/* The grade, the price with its coin, where it goes, and its state: one quiet line each. */
+.item-sheet__meta{margin:var(--space-3) 0 0;color:var(--fg-1);font-size:var(--fs-200)}
+.item-sheet__price{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;margin:var(--space-1) 0 0;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;color:var(--fg-0)}
+.item-sheet__price[hidden],.item-sheet__meta[hidden],.item-sheet__where[hidden],.item-sheet__state[hidden]{display:none}
+.item-sheet__price .coin{flex:none;width:18px;height:18px}
+.item-sheet__where{margin:var(--space-1) 0 0;max-width:32rem;color:var(--fg-1);font-size:var(--fs-200)}
+.item-sheet__state{margin:var(--space-2) 0 0;font-weight:var(--fw-semibold);color:var(--fg-0)}
+.item-sheet__line{margin:var(--space-3) 0 0;color:var(--fg-0);max-width:32rem}
+.item-sheet__extra{width:100%;margin:var(--space-3) 0 0;text-align:left}
+.item-sheet__extra:empty{display:none}
+.item-sheet__pair{margin:var(--space-4) auto 0}
+.item-sheet__pair[hidden]{display:none}
 .item-sheet__pair--one{grid-template-columns:1fr}
-.item-sheet__more{margin:var(--space-3) 0 0;color:var(--fg-1)}
-.item-sheet__link{min-height:44px;border:0;background:none;padding:0 var(--space-2);color:var(--fg-0);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.item-sheet__more{display:flex;flex-direction:column;align-items:center;margin:var(--space-2) 0 0;color:var(--fg-1)}
+.item-sheet__more[hidden]{display:none}
+.item-sheet__aside{margin:var(--space-1) 0;color:var(--fg-1)}
+.item-sheet__link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:0;background:none;padding:0 var(--space-2);color:var(--fg-0);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;overflow-wrap:anywhere}
 .item-sheet__note{margin:var(--space-3) 0 0;color:var(--fg-1);font-size:var(--fs-200)}
-.cache-tile__more{position:absolute;inset-block-start:var(--space-1);inset-inline-end:var(--space-1);width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--fg-1);cursor:pointer}
-.cache-tile__more:hover{background:var(--bg-2)}
-.cache-tile__more svg{width:20px;height:20px}
-.cache-tile{position:relative}
 .cache-wear{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);margin:calc(var(--space-5) + 2.5rem) 0 var(--space-6)}
 .cache-page .cache-wear__pic{width:9rem;height:9rem;font-size:3.5rem}
 .cache-wear__text{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-family:var(--font-sans);margin-top:var(--space-4)}
 .cache-wear__count{font-weight:var(--fw-semibold);color:var(--fg-0)}
 .cache-wear__list{color:var(--fg-1);max-width:36ch}
 .cache-note{text-align:center;color:var(--fg-1)}
-.cache-filter{margin:0 0 var(--space-4)}
 .cache-items{display:flex;flex-direction:column;gap:var(--space-5)}
-.cache-tile{display:flex}
-.cache-tile__btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:var(--space-1);padding:var(--space-3);border:2px solid transparent;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font:inherit;font-family:var(--font-sans);text-align:center;cursor:pointer;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
-.cache-tile__btn[aria-pressed="true"]{border-color:var(--fg-0)}
-.cache-tile__btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.cache-tile__art{width:96px;height:96px}
-.cache-tile__name{font-weight:var(--fw-medium);line-height:1.3}
-.cache-tile__grade{font-size:var(--fs-100);color:var(--fg-1)}
-.cache-tile__state{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-200);color:var(--fg-1)}
-.cache-tile__btn[aria-pressed="true"] .cache-tile__state{color:var(--fg-0);font-weight:var(--fw-semibold)}
-.cache-tile__state svg{width:16px;height:16px}
+.cache-part,.depot-part{margin:0 0 var(--space-4)}
+/* A row of Your cache: the thing's picture, its name, and where it is at the right. It opens the one sheet, so it has no chevron. */
+.cache-row{align-items:center;gap:var(--space-3);min-height:64px;text-align:left;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.cache-row__name{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-weight:var(--fw-medium);color:var(--fg-0)}
+.cache-row__art{flex:none;display:block;width:48px;height:48px;line-height:0}
+.cache-row__art svg{width:100%;height:100%}
+.cache-row__state{flex:none;max-width:45%;white-space:normal;text-align:right}
+.cache-foot{margin-top:var(--space-6)}
 /* The empty Cache is the Apple way's empty state (apple.empty, ap-empty--in). */
-.cache-empty[hidden],.cache-kits[hidden],.cache-filter[hidden],.cache-note[hidden],.cache-flag[hidden]{display:none}
+.cache-empty[hidden],.cache-kits[hidden],.cache-note[hidden],.cache-flag[hidden],[data-cache-panel][hidden],.depot-panel[hidden]{display:none}
 .cache-flag{margin:0 0 var(--space-4)}
 .cache-kits{margin-top:var(--space-6)}
 /* The Trading Post (src/you-trading-post.njk; pages/trading-post-page.js):
@@ -424,6 +428,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .trading-row .glist__label{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .trading-row__art{flex:none;display:block;width:48px;height:48px;line-height:0}
 .trading-row__art svg,.trading-sheet__art svg{width:100%;height:100%}
+.trading-row__art .qart{display:block;width:100%;height:100%}
 .trading-row__name{font-weight:var(--fw-medium);color:var(--fg-0)}
 .trading-row__value{flex:none;max-width:45%;white-space:normal;text-align:right}
 .trading-row__value .depot-grade{white-space:normal}
@@ -598,3 +603,13 @@ a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decorati
 .od-page--list .page-title__heading{text-align:left}
 .od-bar .pop-anchor{flex:none}
 .od-bar .seg > .seg__opt{padding-inline:var(--space-2)}
+
+/* Keyboards (release 303, WQ6): a drawing of a whole keyboard in a card, a
+   row or a sheet fills its box, whatever its shape (keyboards/draw.js). */
+.kb-art{display:block;line-height:0}
+.kb-art svg{display:block;width:100%;height:100%}
+.cache-row__art--kb{width:64px;height:48px}
+.trading-row__art .trading-row__kb{width:100%;height:100%}
+.u-keyboard{margin:var(--space-2) 0 0;display:flex;flex-direction:column;align-items:center;gap:var(--space-2)}
+.u-keyboard__art{width:min(100%,24rem)}
+.u-keyboard__name{color:var(--fg-1);font-size:var(--fs-200);text-align:center;overflow-wrap:anywhere}

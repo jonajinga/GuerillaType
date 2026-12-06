@@ -29,7 +29,7 @@
 
 import { mainTrack, parseTrackId } from "./skill-summary.js";
 import { localDayIso } from "../util/format.js";
-import { parseTestKey } from "./test-rules.js";
+import { kindBests } from "./test-rules.js";
 import { isOutsideLibrarySlug } from "./book-structure.js";
 import { speedByLength } from "./endurance-analysis.js";
 import { defaultPicture } from "../util/default-picture.js";
@@ -45,8 +45,8 @@ import { defaultPicture } from "../util/default-picture.js";
    which the account service works out itself, so the switch is all
    this browser sends. Unset means on: showOf reads a part the profile
    does not hold as SHOW_DEFAULT says. */
-export const SHOW_PARTS = ["records", "activity", "library", "achievements", "favorites", "curve", "ranks", "quarters"];
-export const SHOW_DEFAULT = Object.freeze({ records: true, activity: true, library: true, achievements: true, favorites: true, curve: true, ranks: true, quarters: true });
+export const SHOW_PARTS = ["records", "activity", "library", "achievements", "favorites", "curve", "ranks", "quarters", "keyboard"];
+export const SHOW_DEFAULT = Object.freeze({ records: true, activity: true, library: true, achievements: true, favorites: true, curve: true, ranks: true, quarters: true, keyboard: true });
 export const MAX_LIBRARY = 24;
 export const MAX_PINNED = 3;
 export const MAX_FAV_MODS = 3;
@@ -59,8 +59,6 @@ export function showOf(prefs) {
    first when a profile has more: the standard lengths, in the order a
    reader looks for them, then anything else in key order. */
 export const MAX_BESTS = 16;
-const PREFERRED = ["time:15", "time:30", "time:60", "time:120", "words:10", "words:25", "words:50", "words:100"];
-const BEST_KEY = /^(time|words):\d{1,4}$/;
 
 /* The server keeps the last 365 days; this sends the last 365 local
    days, today included. */
@@ -128,27 +126,11 @@ export function buildSummary(profile, now = new Date()) {
      there, and never a flagged run (session-recorder.js). The old mode
      bests are not read: schema 7 removed them. */
   const bests = {};
-  const mb = {};
-  const tb = p.testBests && typeof p.testBests === "object" ? p.testBests : {};
-  for (const [key, rec] of Object.entries(tb)) {
-    const setup = parseTestKey(key);
-    if (!setup || (setup.mode !== "time" && setup.mode !== "words") || setup.rule === "assisted") continue;
-    if (!rec || typeof rec !== "object" || !Number.isFinite(Number(rec.wpm))) continue;
-    const k = `${setup.mode}:${setup.length}`;
-    const cur = mb[k];
-    if (!cur || Number(rec.wpm) > Number(cur.wpm) || (Number(rec.wpm) === Number(cur.wpm) && String(rec.at || "") < String(cur.at || ""))) mb[k] = rec;
-  }
-  const keys = Object.keys(mb).filter((k) => BEST_KEY.test(k));
-  keys.sort((a, b) => {
-    const ia = PREFERRED.indexOf(a), ib = PREFERRED.indexOf(b);
-    if (ia !== ib) return (ia < 0 ? 1e9 : ia) - (ib < 0 ? 1e9 : ib);
-    return a < b ? -1 : a > b ? 1 : 0;
-  });
-  for (const k of keys) {
+  for (const b of kindBests(p.testBests)) {
     if (Object.keys(bests).length >= MAX_BESTS) break;
-    const wpm = two(mb[k].wpm), acc = two(mb[k].acc);
+    const wpm = two(b.wpm), acc = two(b.acc);
     if (wpm == null || acc == null) continue;
-    bests[k] = { wpm, acc };
+    bests[b.key] = { wpm, acc };
   }
 
   /* Activity: the number of sessions on each of the last 365 local

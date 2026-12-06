@@ -1,29 +1,41 @@
-/* The item sheet (release 196; the owner's answers B11 to B20 of
-   November 24, 2026, notes/decisions-2026-11-24.md), for the Supply
-   Depot and Your cache (partials/you/item-sheet.njk).
+/* The one sheet for every thing (release 196, made the shared sheet of the
+   four places in release 301, WQ4; plans/wave-quarters.md, "The four
+   places as one system", D25). The Supply Depot, Your cache, the
+   Trading Post and Your quarters open this sheet and no other when a
+   thing is pressed (partials/you/item-sheet.njk).
 
-     Trying on      an item you do not own, on your character inside a
-                    dashed ring: its grade and season, what it takes the
-                    place of, the price and what you would have left, and
-                    Buy and Not now. Short of coins, Buy becomes Missions.
-                    Nothing is saved: Not now, the close button, Escape
-                    or a press outside leave your picture as it was.
-     Bought         the line, and Wear it and Done.
-     In your Cache  an item you own: when it came and for what, Wear or
-                    Take off and Not now, and Sell back for half of what
-                    it cost, rounded down; or why it cannot be sold back.
-     Sell it back?  in the same sheet: the line, what you will have, and
-                    Sell back and Keep it. Then the result; no undo.
+   What it shows, top to bottom: the thing large; its name (the sheet's
+   title); its grade in words (a room has none); its price with the coin
+   drawing; a line on where it goes; its state ("You own this", "Worn",
+   "On your desk", "Not placed"); at most two equal buttons that fit the
+   state; and under them plain links (Sell back, List on the Trading
+   Post). Paired buttons may wrap to two lines; text is never cut off. The
+   sheet never shows a balance after a purchase: the page has it.
 
-   The page gives what differs: how to draw (`art` for an item alone,
-   `picture` for your character wearing a list), the balance, and how a
-   purchase or a sale is made (in this browser, or by the account service
-   once the Trading Post keeps your coins). */
+   This file has two layers.
+
+     sheetCore()       the sheet itself: show(spec) fills it from a plain
+                       description of one thing (the Trading Post and
+                       Your quarters give theirs), close(), and the way
+                       back to what was pressed.
+     mountItemSheet(o) the gear of the Depot and the Cache on top of it:
+                       a thing not yet yours (Try on, Buy), yours (Wear
+                       or Take off, Sell back, List on the Trading Post),
+                       and the steps after each, in the same sheet.
+
+   A spec: { name, pic (html, or a function giving a promise of it),
+   wide (a scene, not a square), ring (dashed: only tried on), grade,
+   price (coins), priceText (words instead of coins), where, state, line,
+   note, buttons [{ label, act, href }], links [{ label, act, href } or
+   { text }], extra (an element the page keeps its form in), focus (a
+   selector inside the sheet), onAct(act), onClose() }. */
 
 import { getActive } from "../profiles.js";
 import { itemById, priceOf, forSale, owns, ownedIds, tryOn, depotOf, purchasesOf, cleanTrade, SEASON_NAMES, SEASON_WHEN, GRADE_NAMES, FEATS } from "../engine/depot.js";
+import { tradable } from "../engine/trading-post.js";
 import { myWorn, mySellable, setWorn, toggleItem } from "./my-outfit.js";
 import { flagOfText } from "../engine/countries.js";
+import { htmlEscape } from "../util/dom.js";
 
 const n = (v) => Number(v).toLocaleString("en-US");
 const lower = (s) => s.replace(/^./, (c) => c.toLowerCase());
@@ -35,73 +47,181 @@ export const theItem = (it) => (it.country ? flagOfText(it.country) : `the ${it.
 const yourItem = (it) => (it.country ? flagOfText(it.country) : `your ${lower(it.name)}`);
 /* The kinds drawn in the picture; the rest are shown alone. */
 const IN_PICTURE = new Set(["head", "face", "neck", "back", "flag", "frame", "bandana", "look"]);
+/* Where each kind of gear goes, in a line. */
+const WHERE = {
+  head: "Goes on your head. Gear shows on pictures of 96 pixels and up.",
+  face: "Goes on your face, and shows on every picture.",
+  neck: "Goes at your neck. Gear shows on pictures of 96 pixels and up.",
+  back: "Goes on your back. Gear shows on pictures of 96 pixels and up.",
+  flag: "Flies beside your picture, in place of any other flag.",
+  frame: "Frames your picture.",
+  bandana: "Ties on your picture.",
+  look: "Part of your look, not gear: it never counts toward the four.",
+  background: "Goes behind your picture and name, at the head of the You page.",
+  cursor: "Your cursor in the typing test.",
+  nameplate: "What your name sits on, under your picture on the You page.",
+  effect: "Plays once on the results card when you set a new personal best.",
+  keyboard: "A whole keyboard, for the desk of your quarters.",
+};
 
-export function mountItemSheet(o) {
+/* Where a kind of gear goes, for the pages that show gear outside the
+   gear's own sheet (the Trading Post). */
+export const whereOfGear = (it) => WHERE[it.slot] || "";
+
+const cores = new WeakMap();
+/* The sheet itself, or null on a page without it. One for the page. */
+export function sheetCore() {
   const dlg = document.getElementById("item-sheet");
   if (!dlg) return null;
+  if (cores.has(dlg)) return cores.get(dlg);
   const $ = (sel) => dlg.querySelector(sel);
-  const title = $("#item-sheet-title"), pic = $("[data-item-pic]"), name = $("[data-item-name]"), meta = $("[data-item-meta]"), line = $("[data-item-line]");
-  const yes = $("[data-item-yes]"), no = $("[data-item-no]"), more = $("[data-item-more]"), note = $("[data-item-note]");
-  let cur = null, opener = null, busy = false, ticket = 0;
+  const title = $("#item-sheet-title"), pic = $("[data-item-pic]"), meta = $("[data-item-meta]"), priceEl = $("[data-item-price]"), where = $("[data-item-where]"), stateEl = $("[data-item-state]");
+  const lineEl = $("[data-item-line]"), extraBox = $("[data-item-extra]"), btns = $("[data-item-buttons]"), more = $("[data-item-more]"), note = $("[data-item-note]");
+  const marks = $("[data-item-marks]");
+  let spec = null, opener = null, ticket = 0, copies = 0;
 
-  const show = (el, html) => { el.innerHTML = html || ""; el.hidden = !html; };
-  async function drawPic(it, worn, ring) {
+  const coin = () => {
+    const el = marks && marks.content.firstElementChild;
+    if (!el) return "";
+    const id = `is${++copies}`;
+    return el.outerHTML.replace(/\b(coin-[gc])-[a-z0-9]+\b/g, `$1-${id}`);
+  };
+  const text = (el, v) => { el.textContent = v || ""; el.hidden = !v; };
+  const parkExtra = () => { for (const k of [...extraBox.children]) (k._home || document.body).append(k); };
+
+  async function drawPic(s) {
     const t = ++ticket;
-    pic.classList.toggle("item-sheet__pic--try", !!ring);
+    pic.classList.toggle("item-sheet__pic--try", !!s.ring);
+    pic.classList.toggle("item-sheet__pic--scene", !!s.wide);
     pic.innerHTML = "";
     let svg = "";
-    try {
-      svg = IN_PICTURE.has(it.slot) ? await o.picture(worn, { size: 200, seed: "is" }) : await o.art(it.id, { size: 160, seed: "is" });
-    } catch { svg = ""; }
+    try { svg = typeof s.pic === "function" ? await s.pic() : s.pic || ""; } catch { svg = ""; }
     if (t === ticket) pic.innerHTML = svg;
   }
-  function metaOf(it) {
-    const bits = [GRADE_NAMES[it.grade]];
-    if (it.season) bits.push(`${SEASON_NAMES[it.season]} only`);
-    return bits.join(" · ");
-  }
-  function buttons(a, b) {
-    yes.textContent = a.label; yes.dataset.act = a.act; yes.hidden = false;
-    if (b) { no.textContent = b.label; no.dataset.act = b.act; no.hidden = false; } else no.hidden = true;
-    yes.parentElement.classList.toggle("item-sheet__pair--one", !b);
-  }
 
-  /* Trying on: `ready` (a card's Buy) puts the focus on Buy. */
-  function tryIt(id, ready) {
+  /* Fill the sheet from a spec and open it, or change what it shows. */
+  function show(next) {
+    spec = next;
+    parkExtra();
+    title.textContent = spec.name || "";
+    text(meta, spec.grade);
+    if (spec.price != null) { priceEl.innerHTML = `${coin()}<span>${n(spec.price)}</span>`; priceEl.hidden = false; }
+    else if (spec.priceText) { priceEl.textContent = spec.priceText; priceEl.hidden = false; }
+    else { priceEl.innerHTML = ""; priceEl.hidden = true; }
+    text(where, spec.where);
+    text(stateEl, spec.state);
+    text(lineEl, spec.line);
+    text(note, spec.note);
+    if (spec.extra) { if (!spec.extra._home) spec.extra._home = spec.extra.parentNode; extraBox.append(spec.extra); spec.extra.hidden = false; }
+    extraBox.hidden = !spec.extra;
+    const bs = (spec.buttons || []).slice(0, 2);
+    btns.innerHTML = bs.map((b, i) => {
+      const cls = `btn${i === 0 ? " btn--primary" : ""}`;
+      return b.href ? `<a class="${cls}" href="${htmlEscape(b.href)}"${b.act ? ` data-act="${htmlEscape(b.act)}"` : ""}><span>${htmlEscape(b.label)}</span></a>`
+        : `<button type="button" class="${cls}" data-act="${htmlEscape(b.act)}"><span>${htmlEscape(b.label)}</span></button>`;
+    }).join("");
+    btns.hidden = !bs.length;
+    btns.classList.toggle("item-sheet__pair--one", bs.length === 1);
+    const ls = spec.links || [];
+    more.innerHTML = ls.map((l) => (l.text ? `<p class="item-sheet__aside">${htmlEscape(l.text)}</p>`
+      : l.href ? `<a class="item-sheet__link" href="${htmlEscape(l.href)}">${htmlEscape(l.label)}</a>`
+      : `<button type="button" class="item-sheet__link" data-act="${htmlEscape(l.act)}">${htmlEscape(l.label)}</button>`)).join("");
+    more.hidden = !ls.length;
+    drawPic(spec);
+    if (!dlg.open) {
+      const a = document.activeElement;
+      opener = { el: a, sel: selectorOf(a) };
+      dlg.showModal();
+    }
+    const f = spec.focus ? dlg.querySelector(spec.focus) : null;
+    (f || title).focus();
+  }
+  /* The way back is kept as a selector too: the page may draw its
+     cards again while the sheet is open. */
+  const KEYS = ["try", "buy", "more", "wear", "seeQ", "buyQ", "qSee", "thing"];
+  function selectorOf(a) {
+    if (!a || !a.dataset) return "";
+    const k = KEYS.find((x) => a.dataset[x] != null);
+    if (k) return `[data-${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}="${CSS.escape(a.dataset[k])}"]`;
+    return a.id ? `#${CSS.escape(a.id)}` : "";
+  }
+  function close() { if (dlg.open) dlg.close(); }
+  dlg.addEventListener("close", () => {
+    ticket++;
+    pic.innerHTML = "";
+    parkExtra();
+    const s = spec, was = opener;
+    spec = null; opener = null;
+    if (s && s.onClose) s.onClose();
+    const back = was && was.el && was.el.isConnected ? was.el : was && was.sel ? document.querySelector(was.sel) || (was.sel.startsWith("[data-buy") ? document.querySelector(was.sel.replace("data-buy", "data-try")) : null) : null;
+    if (back) back.focus();
+  });
+  dlg.addEventListener("click", async (e) => {
+    if (e.target === dlg) { close(); return; }
+    if (e.target.closest("[data-item-close]")) { close(); return; }
+    const b = e.target.closest("[data-act]");
+    if (!b || !spec) return;
+    const act = b.dataset.act;
+    if (act === "close" || act === "done") { close(); return; }
+    if (spec.onAct) await spec.onAct(act, b);
+  });
+  const core = { show, close, el: dlg, get open() { return dlg.open; }, get spec() { return spec; }, set: (patch) => { if (spec) show({ ...spec, ...patch }); } };
+  cores.set(dlg, core);
+  return core;
+}
+
+/* The sheet for gear: the Depot's and the Cache's. The page gives what
+   differs: how to draw (`art` for an item alone, `picture` for your
+   character wearing a list), the balance, and how a purchase or a sale
+   is made (in this browser, or by the account service once the Trading
+   Post keeps your coins). */
+export function mountItemSheet(o) {
+  const core = sheetCore();
+  if (!core) return null;
+  const ACCOUNTS = !!document.querySelector('meta[name="gt-api"]');
+  let cur = null, busy = false;
+  const nameOf = (it) => (it.country ? cap(flagOfText(it.country)) : it.name);
+  const gradeOf = (it) => [GRADE_NAMES[it.grade], it.season ? `${SEASON_NAMES[it.season]} only` : ""].filter(Boolean).join(", ");
+  const alone = (it) => () => o.art(it.id, { size: 160, seed: "is" });
+  const base = (it, over) => ({
+    name: nameOf(it), grade: gradeOf(it), price: priceOf(it), priceText: FEATS[it.id] ? FEATS[it.id].how : "", where: WHERE[it.slot] || "",
+    pic: alone(it), onAct: (act) => act_(act), onClose: () => { cur = null; if (o.onClose) o.onClose(); },
+    ...over,
+  });
+
+  /* A thing not yet yours: its picture alone, Try on (in the picture) and Buy. */
+  function tryIt(id, ready, trying = false) {
     const it = itemById(id);
     const p = getActive();
     if (!it || !p) return;
     if (owns(p, id)) { ownIt(id); return; }
     cur = { id, mode: "try" };
+    const wearable = IN_PICTURE.has(it.slot);
     const r = tryOn(myWorn(p), id, ownedIds(p));
-    title.textContent = "Trying on";
-    name.textContent = it.country ? cap(flagOfText(it.country)) : it.name;
-    meta.textContent = metaOf(it);
-    drawPic(it, r.worn, true);
     const price = priceOf(it), bal = o.balanceNow();
-    const instead = r.replaced.map((x) => yourItem(itemById(x)));
+    const instead = trying ? r.replaced.map((x) => yourItem(itemById(x))) : [];
     const parts = [];
     if (instead.length) parts.push(`In place of ${list(instead)}.`);
+    const buttons = [];
+    if (wearable && !trying) buttons.push({ label: "Try on", act: "try" });
+    const over = { state: trying ? "Trying on" : "Not yours yet" };
     if (!forSale(it, new Date())) {
       parts.push(FEATS[id] ? `${FEATS[id].how}, never sold.` : "Not on sale today.");
-      line.textContent = parts.join(" ");
-      buttons({ label: "Not now", act: "close" });
+      over.price = null; over.priceText = "";
     } else if (bal < price) {
-      parts.push(`${cap(theItem(it))} costs ${n(price)} GuerillaCoin. You have ${n(bal)}. Missions, achievements, and supply drops earn more.`);
-      line.textContent = parts.join(" ");
-      buttons({ label: "Missions", act: "missions" }, { label: "Not now", act: "close" });
-    } else {
-      parts.push(`${n(price)} GuerillaCoin. You have ${n(bal)}, and would have ${n(bal - price)} left.`);
-      line.textContent = parts.join(" ");
-      buttons({ label: "Buy", act: "buy" }, { label: "Not now", act: "close" });
-    }
-    show(more, "");
-    note.textContent = "Only a preview: your picture is as it was until you choose to wear it.";
-    note.hidden = false;
-    open(ready ? yes : title);
+      parts.push(`You have ${n(bal)}. Missions, achievements, and supply drops earn more.`);
+      buttons.push({ label: "Missions", act: "missions" });
+    } else buttons.push({ label: "Buy", act: "buy" });
+    if (!buttons.length) buttons.push({ label: "Close", act: "close" });
+    core.show(base(it, {
+      ...over, line: parts.join(" "), buttons,
+      ring: trying, pic: trying ? () => o.picture(r.worn, { size: 200, seed: "is" }) : alone(it),
+      note: trying ? "Only a preview: your picture is as it was until you choose to wear it." : "",
+      focus: ready || trying ? "[data-act=buy]" : "",
+    }));
   }
 
-  /* In your Cache. */
+  /* A thing of yours. */
   function ownIt(id, said) {
     const it = itemById(id);
     const p = getActive();
@@ -109,17 +229,17 @@ export function mountItemSheet(o) {
     cur = { id, mode: "own" };
     const worn = myWorn(p);
     const on = worn.includes(id);
-    title.textContent = "In your Cache";
-    name.textContent = it.country ? cap(flagOfText(it.country)) : it.name;
-    meta.textContent = metaOf(it);
-    drawPic(it, on ? worn : tryOn(worn, id, ownedIds(p)).worn, false);
-    line.textContent = said || cameHow(p, it);
-    buttons(on ? { label: "Take off", act: "off" } : { label: "Wear", act: "wear" }, { label: "Not now", act: "close" });
     const s = mySellable(id);
-    if (s.ok) show(more, `<button type="button" class="item-sheet__link" data-act="sell">Sell back for ${n(s.coins)} GuerillaCoin</button>`);
-    else show(more, s.reason === "earned" ? "Earned gear is never sold back." : s.reason === "cooldown" ? `Just received in a trade. It can be sold back ${longDay(s.ready) === longDay(new Date().toISOString()) ? "later today" : `on ${longDay(s.ready)}`}.` : "");
-    note.hidden = true;
-    open(title);
+    const links = [];
+    if (s.ok) links.push({ label: `Sell back for ${n(s.coins)} GuerillaCoin`, act: "sell" });
+    if (ACCOUNTS && tradable(id)) links.push({ label: "List on the Trading Post", href: `/you/trading-post/#list-${id}` });
+    let note = "";
+    if (!s.ok) note = s.reason === "earned" ? "Earned gear is never sold back." : s.reason === "cooldown" ? `Just received in a trade. It can be sold back ${longDay(s.ready) === longDay(new Date().toISOString()) ? "later today" : `on ${longDay(s.ready)}`}.` : "";
+    core.show(base(it, {
+      state: on ? "Worn" : "You own this", line: said || cameHow(p, it), note,
+      pic: () => (IN_PICTURE.has(it.slot) ? o.picture(on ? worn : tryOn(worn, id, ownedIds(p)).worn, { size: 200, seed: "is" }) : o.art(it.id, { size: 160, seed: "is" })),
+      buttons: [on ? { label: "Take off", act: "off" } : { label: "Wear", act: "wear" }], links,
+    }));
   }
   function cameHow(p, it) {
     if (FEATS[it.id] && !purchasesOf(depotOf(p)).some((b) => b.id === it.id)) return `${FEATS[it.id].how}.`;
@@ -138,44 +258,18 @@ export function mountItemSheet(o) {
     const s = mySellable(cur.id);
     if (!s.ok) { ownIt(cur.id); return; }
     cur = { id: cur.id, mode: "sell" };
-    title.textContent = "Sell it back?";
-    const after = o.balanceNow() + s.coins;
     const again = forSale(it, new Date()) ? `Buying it again costs ${n(priceOf(it))}.` : it.season ? `It is sold again ${SEASON_WHEN[it.season]}.` : "";
-    line.textContent = `Sell back ${theItem(it)} for ${n(s.coins)} GuerillaCoin? It leaves your Cache and your picture. You will have ${n(after)}.${again ? ` ${again}` : ""}`;
-    buttons({ label: "Sell back", act: "sold" }, { label: "Keep it", act: "keep" });
-    show(more, "");
-    yes.focus();
+    core.show(base(it, {
+      state: "Sell it back?", price: null, priceText: "",
+      line: `Sell back ${theItem(it)} for ${n(s.coins)} GuerillaCoin? It leaves your Cache and your picture.${again ? ` ${again}` : ""}`,
+      buttons: [{ label: "Sell back", act: "sold" }, { label: "Keep it", act: "keep" }], focus: "[data-act=sold]",
+    }));
   }
 
-  function open(focus) {
-    if (!dlg.open) {
-      const a = document.activeElement;
-      /* The page may draw its cards again while the sheet is open: the
-         way back is kept as a selector too. */
-      opener = { el: a, sel: a && a.dataset ? (a.dataset.try ? `[data-try="${a.dataset.try}"]` : a.dataset.buy ? `[data-buy="${a.dataset.buy}"]` : a.dataset.more ? `[data-more="${a.dataset.more}"]` : a.dataset.wear ? `[data-wear="${a.dataset.wear}"]` : "") : "" };
-      dlg.showModal();
-    }
-    (focus || title).focus();
-  }
-  function close() { if (dlg.open) dlg.close(); }
-  dlg.addEventListener("close", () => {
-    ticket++;
-    pic.innerHTML = "";
-    cur = null;
-    const was = opener;
-    opener = null;
-    if (o.onClose) o.onClose();
-    const back = was && was.el && was.el.isConnected ? was.el : was && was.sel ? document.querySelector(was.sel) || (was.sel.startsWith("[data-buy") ? document.querySelector(was.sel.replace("data-buy", "data-try")) : null) : null;
-    if (back) back.focus();
-  });
-  dlg.addEventListener("click", async (e) => {
-    if (e.target === dlg) { close(); return; }
-    if (e.target.closest("[data-item-close]")) { close(); return; }
-    const b = e.target.closest("[data-act]");
-    if (!b || !cur || busy) return;
+  async function act_(act) {
+    if (!cur || busy) return;
     const it = itemById(cur.id);
-    const act = b.dataset.act;
-    if (act === "close" || act === "done") { close(); return; }
+    if (act === "try") { tryIt(cur.id, false, true); return; }
     if (act === "missions") { location.href = "/you/missions/"; return; }
     if (act === "keep") { ownIt(cur.id); return; }
     if (act === "sell") { askSell(); return; }
@@ -183,7 +277,7 @@ export function mountItemSheet(o) {
       const r = act === "wear" ? wearIt(cur.id) : toggleItem(cur.id);
       const text = act === "wear" ? r : r.ok ? `Took off ${yourItem(it)}.` : "This browser could not save that. Try again.";
       if (o.say) o.say(text);
-      close();
+      core.close();
       return;
     }
     if (act === "buy") {
@@ -191,20 +285,14 @@ export function mountItemSheet(o) {
       const r = await o.buyVia(it);
       busy = false;
       if (!r.ok) {
-        line.textContent = r.reason === "short" ? "Not enough coins for that yet. Missions, achievements, and supply drops earn more."
+        const line = r.reason === "short" ? "Not enough coins for that yet. Missions, achievements, and supply drops earn more."
           : r.reason === "not-sold" ? `${cap(theItem(it))} is not on sale today.`
           : r.reason === "service" ? `${r.text} Nothing was spent.` : "This browser could not save that, so nothing was spent. Try again.";
-        buttons({ label: "Not now", act: "close" });
-        title.focus();
+        core.set({ line, buttons: [{ label: "Close", act: "close" }], focus: "" });
         return;
       }
-      cur = { id: it.id, mode: "bought" };
-      title.textContent = "Bought";
-      line.textContent = `Bought. You have ${n(r.balance)} GuerillaCoin left.`;
-      if (o.say) o.say(`Bought ${theItem(it)}. ${n(r.balance)} GuerillaCoin left. It is in your cache.`);
-      buttons({ label: "Wear it", act: "wear" }, { label: "Done", act: "done" });
-      note.hidden = true;
-      title.focus();
+      if (o.say) o.say(`Bought ${theItem(it)}. It is in your cache.`);
+      ownIt(it.id, "Bought.");
       if (o.onChange) o.onChange();
       return;
     }
@@ -212,18 +300,14 @@ export function mountItemSheet(o) {
       busy = true;
       const r = await o.sellVia(it);
       busy = false;
-      cur = { id: it.id, mode: "after" };
-      title.textContent = r.ok ? "Sold back" : "Not sold back";
-      line.textContent = r.ok ? `Sold back ${theItem(it)}. ${n(r.coins)} GuerillaCoin added: you have ${n(r.balance)}.`
+      const line = r.ok ? `Sold back ${theItem(it)} for ${n(r.coins)} GuerillaCoin.`
         : r.reason === "service" ? `${r.text} Nothing changed.` : r.reason === "cooldown" ? "Just received in a trade. It can be sold back a day after it came." : "That could not be sold back, so nothing changed. Try again.";
-      if (r.ok && o.say) o.say(line.textContent);
-      buttons({ label: "Done", act: "done" });
-      show(more, "");
-      drawPic(it, myWorn(), false);
-      title.focus();
+      if (r.ok && o.say) o.say(line);
+      cur = { id: it.id, mode: "after" };
+      core.show(base(it, { state: r.ok ? "Sold back" : "Not sold back", price: null, priceText: "", line, buttons: [{ label: "Done", act: "done" }], pic: () => (IN_PICTURE.has(it.slot) ? o.picture(myWorn(), { size: 200, seed: "is" }) : o.art(it.id, { size: 160, seed: "is" })) }));
       if (o.onChange) o.onChange();
     }
-  });
+  }
 
   /* Wear it, by the wearing rules: a fifth piece of gear takes the place
      of the last one (B13), and the line names what came off. */
@@ -236,7 +320,7 @@ export function mountItemSheet(o) {
     return `Wearing ${it.country ? flagOfText(it.country) : lower(it.name)}${off.length ? `, in place of ${list(off)}` : ""}.`;
   }
 
-  return { tryIt, ownIt, get open() { return dlg.open; }, get id() { return cur && cur.id; } };
+  return { tryIt, ownIt, core, get open() { return core.open; }, get id() { return cur && cur.id; } };
 }
 
 /* A sale back, made where your coins are kept: by the account service

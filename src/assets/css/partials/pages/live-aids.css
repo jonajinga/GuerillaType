@@ -41,6 +41,59 @@
 .live-kb__key.is-pressed .live-kb__cap{fill:var(--bg-3);stroke:var(--accent);stroke-width:2}
 .live-kb__key.is-pressed .live-kb__lbl{fill:var(--fg-0);font-weight:700}
 
+/* HOME ROW BUMPS (release 304): a short ridge on the keys where the
+   index fingers rest, as on a hardware keyboard (viz/live-keyboard.js,
+   keyboard-geometry.js homeBumps). Muted ink on the cap, drawn under
+   the letter's own place, so it reads in both themes and on a tinted
+   finger zone alike. */
+.live-kb__bump{fill:var(--fg-2);pointer-events:none}
+
+/* MISTAKES ON THE KEYS (release 304): the key that should have been
+   pressed glows warm for 400 ms (is-missed), the key that was pressed is
+   outlined with a dashed line (is-wrong, so it is told apart by its
+   shape and not by its color alone) and shakes 2 units (is-shaking).
+   The selectors with [data-finger-colors] are there to beat the finger
+   zone's own fill, which is as specific as the plain ones. */
+.live-kb__key.is-missed .live-kb__cap,
+[data-finger-colors] .live-kb__key.is-missed[data-finger] .live-kb__cap{
+  fill:color-mix(in oklab, var(--warn) 30%, var(--bg-2));
+  stroke:color-mix(in oklab, var(--warn) 72%, var(--fg-0));stroke-width:2.5;
+}
+.live-kb__key.is-missed .live-kb__lbl{fill:var(--fg-0);font-weight:700}
+.live-kb__key.is-wrong .live-kb__cap,
+[data-finger-colors] .live-kb__key.is-wrong[data-finger] .live-kb__cap{
+  stroke:var(--fg-0);stroke-width:3;stroke-dasharray:7 3;
+}
+.live-kb__key.is-shaking .live-kb__cap,
+.live-kb__key.is-shaking .live-kb__lbl,
+.live-kb__key.is-shaking .live-kb__bump{animation:liveKbShake .16s linear 1}
+@keyframes liveKbShake{
+  0%   { transform:translateX(0); }
+  25%  { transform:translateX(-2px); }
+  75%  { transform:translateX(2px); }
+  100% { transform:translateX(0); }
+}
+/* Reduced motion, from the device or from the switch in Settings >
+   Keyboard (data-still on the keyboard): the same marks, still. The
+   shake and the pulse stop; the glow and the outline stay. */
+@media (prefers-reduced-motion: reduce){
+  .live-kb__key.is-shaking .live-kb__cap,
+  .live-kb__key.is-shaking .live-kb__lbl,
+  .live-kb__key.is-shaking .live-kb__bump{animation:none}
+  .live-kb__cap{transition:none}
+}
+.live-kb[data-still] .live-kb__key.is-shaking .live-kb__cap,
+.live-kb[data-still] .live-kb__key.is-shaking .live-kb__lbl,
+.live-kb[data-still] .live-kb__key.is-shaking .live-kb__bump,
+.live-kb[data-still] .live-kb__key.is-next .live-kb__cap{animation:none}
+.live-kb[data-still] .live-kb__cap{transition:none}
+@media (forced-colors:active){
+  .live-kb__bump{fill:CanvasText}
+  .live-kb__key.is-missed .live-kb__cap{fill:Highlight;stroke:CanvasText}
+  .live-kb__key.is-missed .live-kb__lbl{fill:HighlightText}
+  .live-kb__key.is-wrong .live-kb__cap{stroke:CanvasText}
+}
+
 /* Pulsing ring on the next-expected key when the finger-colors view
    is on — gives a clear "this is the next key" cue. */
 [data-finger-colors] .live-kb__key.is-next::after,

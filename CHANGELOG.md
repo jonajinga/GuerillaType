@@ -17,6 +17,51 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 305: Two Samuel Butlers (2026-12-06)
+
+- Two writers had one entry: the poet of Hudibras (1612 to 1680) and the novelist of Erewhon (1835 to 1902). The data now names them "Samuel Butler (1612)" and "Samuel Butler (1835)" (library.json and the four books' files, quotes.json by source, the Erewhon lesson passage, the Way of All Flesh ranked passage; quote-authors.js rebuilt), and lib/authors.js `authorKey` keeps a bracketed birth year as part of the name (any other bracket is still a gloss), so each has an entry, a slug (`samuel-butler-1612`, `samuel-butler-1835`), a note (src/_data/authorNotes.json) and a life line of his own.
+- The old address `/authors/?a=samuel-butler` becomes a choice between the two (`SPLIT_NAMES` in lib/authors.js, written into the authors' files by src/_data/authorIndex.js, drawn by `renderSplit` in pages/authors-boot.js).
+- Gate: check-source-links gains node checks (two entries, no bare name, each book and quote with its writer, counts), a build check (the choice in /data/authors, links.json) and a browser check (the choice, each page's books and life, the bylines of Hudibras and Erewhon).
+
+## Release 304: The keyboard teaches (2026-12-06)
+
+Release K1 of the keyboards plan (`plans/keyboards.md`), the owner's answers of December 5, 2026: all four teaching aids, Calm by default, and the on-screen keyboard still off on a first visit.
+
+- Mistakes on the keys (`viz/live-keyboard.js`, `markMistake`; `practice-boot.js` passes the engine's `onError` to it): the key that should have been pressed glows warm (`is-missed`), the key pressed is outlined with a dashed line (`is-wrong`) and shakes 2 units (`is-shaking`), for 400 ms, on the right caps of every layout. The key handler only passes the two characters on; the marks are drawn in the next frame. Nothing in the "static" mode. With reduced motion, from the device or the new switch, the same marks show and nothing moves (`live-aids.css`).
+- Home row bumps (`keyboard-geometry.js`, `homeBumps`): a short bar near the top of each index finger's resting key, by physical key, so Dvorak's carry U and H and Colemak's T and N; J on the left-handed one-handed Dvorak, G on the right-handed one, 5 on the numpad. They match the hand guide's resting keys, and `onscreen-keyboard` holds the two together for every layout and shape.
+- Finger zones: the tints already there (Settings, Keyboard, Color-code keyboard by finger, on by default) are now held to 4.5 to 1 for every legend in both themes by `onscreen-keyboard`, section F. No change to their colors.
+- The switch: `keyboardStill` (Settings, Keyboard, "Keep the keyboard still", anchor `pref-keyboardStill`), off by default, sets `data-still` on the keyboard.
+- The flash guard (`viz/flash-guard.js`): a cap goes from dark to lit only if fewer than three flashes began or ended on it in the last second, and a saturated red (WCAG's definition) is refused outright. The next key, the key pressed and the mistake marks all ask it, and a repeated letter no longer clears and lights its cap again. New gate `flash` (`npm run flash`): the guard in node, the stylesheet's animations, and the keyboard in a browser at 20 keys a second in both themes and each lighting mode, read frame by frame.
+- `typing-perf` now runs with the keyboard on (both lighting modes, every fifth key wrong): the keydown handler's 99th percentile, the frame callbacks', and the layout reads per key.
+
+## Release 303: Keyboards, I: owned and on the desk (2026-12-06)
+
+- New: The Supply Depot and Your cache gain a third part, Keyboards (You, Keyboards, Quarters): 31 keyboards in six groups (Boards, Keycaps, Cases, Artisan keys, Cables, Wrist rests), priced by grade (50, 150, 400). A keyboard is a Depot item of a Keyboard slot, bought, sold back at half and traded as gear is, and never worn: the body always holds the G board.
+- New: One keyboard is on the desk of your quarters at a time (Put on your desk, Take off your desk), drawn on the room's desk from the Bungalow up, in the layout you type on.
+- New: The public profile shows the keyboard as a showcase, with a Show my keyboard setting that starts on; the privacy page says so. With accounts, keyboards can be listed on the Trading Post.
+- Gates: a keyboards gate draws every keyboard in every layout and both themes inside its case.
+
+## Release 302: Quarters things in Your cache (2026-12-06)
+
+- New: The Quarters part of Your cache lists every thing, kind, style and frame you own for your quarters, in the groups' one order (Furniture, Walls and floors, Outside, Kinds and styles, Art frames), each row its picture, its name and where it is (On your desk, In your window, Not placed). A row opens the one sheet, with Place in your quarters when it is not placed, or Move in your quarters and Put away when it is.
+- New: A thing or a frame you bought for your quarters sells back for half its price, rounded down, as gear does, from the sheet in Your cache or the Supply Depot. It leaves its place in your quarters. Buying it again costs the full price, so selling and buying again always loses coins. A kind, a style and anything earned says in one line why it is never sold back.
+- New: With accounts, a bought thing or frame can be listed on the Trading Post, offered and traded like gear. The Trading Post's Slot list gains a Quarters group, and the account service keeps these under the same rules (one of each, a day's wait after a trade, five listings), with no new table.
+
+## Release 301: One sheet for every thing (2026-12-06)
+
+- Better: The Supply Depot, Your cache, the Trading Post (with accounts) and Your quarters open one sheet for a thing, in place of three: the thing large, its name, its grade in words, its price with the coin drawing, a line on where it goes, and its state (You own this, Worn, On your desk, Not placed). Under them are at most two equal buttons that fit the state (Try on and Buy; Wear or Take off; Place in your quarters, or Move in your quarters and Put away for a placed one; Take it and Offer, or Take it and Decline, or Withdraw at the Trading Post) and plain links (Sell back, List on the Trading Post). The sheet shows no balance after a purchase. Paired buttons may wrap to two lines.
+- Better: The Supply Depot and Your cache open on a switch of two parts, You and Quarters, in place of Your cache's slot filter. Groups follow one order everywhere: You (Head, Face, Neck, Back, Flag, Looks), Your picture (Frame, Bandana, Background, Nameplate), Typing (Cursor, Effects), and Quarters (Furniture, Walls and floors, Outside, Kinds and styles, Art frames). A shelf with nothing in it does not show. Your cache lists what you own as quiet rows, and its Quarters part lists your quarters things with where each one is.
+- Better: A row that opens the sheet has no chevron; a row that opens a shelf shows one down or up; a row that goes to another page shows one right. The Trading Post's Slot list follows the groups' order.
+
+## Release 300: Your bests on the shelf (2026-12-06)
+
+- New: Your best speed for each kind of test stands on the trophy shelf of your quarters, a small plaque for each, marked with a clock for a timed test and with lines for a test of words. A plaque takes a place the trophies leave free, so as many show as the shelf has room for at your step. A visitor sees them only with Show my records on.
+- New: A ribbon hangs from a book of the library shelf when you are in the middle of a book in the reader. Pressing the library shelf still opens its sheet, which now has one link that opens the book at your place; the trophy shelf's sheet has one that opens your achievements. A visitor never sees the ribbon. The room's description gains a sentence for each.
+
+## Release 299: Your quarters keep your days (2026-12-06)
+
+- New: A calendar on the wall of your quarters marks the days you practiced this month. At the Tent, which has no wall, it hangs on the canvas behind the crate (on the rope at the open quarters, on the rock and the shell at the cave and the bell). A day you did not practice is a quiet dot, never crossed out. A visitor sees it only with Show my activity on.
+- New: From the Bungalow up, today's mission is a card pinned over the desk, ticked as you go. A visitor never sees it. The room's description gains a sentence for each.
 ## Release 298: One profile, not two (2026-12-06)
 
 - Signing in on a new device after typing there first no longer leaves your work split in two. The Default made on first visit joined the account as a second profile once it held a run or a changed setting. It is now offered a join into the profile you used last (Account page, "Join your work"): Join folds its runs, bests, totals, keys, words, achievements and progress into that profile, keeps that profile's name and settings, and removes the Default from this device; Keep both lets it join the account as before and is not asked again. Nothing is uploaded or removed until you answer. A Default you renamed is yours and is not asked about. Accounts build only.

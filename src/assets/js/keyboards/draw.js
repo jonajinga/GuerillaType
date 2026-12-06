@@ -1,0 +1,104 @@
+/* Drawing a keyboard the site sells (release 303, WQ6; plans/keyboards.md).
+
+   A keyboard is one definition (engine/keyboard-catalog.js), and the
+   approved drawing code (keyboards/art, written by scripts/keyboards-art.mjs)
+   draws it in each place it shows: a card in the Supply Depot, Your cache
+   and the Trading Post, the keyboard on the desk of a room, and the
+   showcase on a public page. That code loads only when a page asks for a
+   drawing, so no other page carries it.
+
+   A keyboard owns its colors, which differ by mode: it is drawn for
+   "light" or "dark" paper, whichever the page has now (util/theme-pair.js
+   modeNow), and drawn again if the person changes the theme while it is
+   on the page. It takes the layout the person types on (their layout
+   preference) when the drawing has it, else QWERTY.
+
+   A page puts a mark where a keyboard goes,
+
+     <span class="kb-art" data-kb="<item id>" data-kb-view="card|desk|showcase"
+           data-kb-width="120"></span>
+
+   and calls fillKeyboards(root). Nothing here draws a keyboard on the
+   gorilla: the body always holds the G board. */
+
+import { KEYBOARDS } from "../engine/keyboard-catalog.js";
+import { modeNow } from "../util/theme-pair.js";
+import { getActive } from "../profiles.js";
+
+const BY = new Map(KEYBOARDS.map((k) => [k.id, k]));
+export const isKeyboardId = (id) => BY.has(id);
+export const keyboardInfo = (id) => BY.get(id) || null;
+
+let views = null, loading = null;
+export const loadKeyboardArt = () => (loading ||= import("./art/views.js").then((m) => (views = m)));
+
+/* The layout a person types on, when the drawing has it. */
+export function layoutOf(profile = getActive()) {
+  const id = profile && profile.preferences && profile.preferences.layout;
+  return views && typeof id === "string" && Object.prototype.hasOwnProperty.call(views.LAYOUT_NAME, id) ? id : "qwerty";
+}
+
+/* Each clip and gradient in a drawing carries an id made for it, so the
+   same keyboard drawn twice on a page never shares one. */
+let copies = 0;
+function unique(svg) {
+  const n = ++copies;
+  return svg.replace(/\bid="([^"]+)"/g, (m, id) => `id="${id}-k${n}"`)
+    .replace(/url\(#([^)]+)\)/g, (m, id) => `url(#${id}-k${n})`)
+    .replace(/href="#([^"]+)"/g, (m, id) => `href="#${id}-k${n}"`);
+}
+/* A drawing's own width and height give way to its box, so a page sets
+   the size in its stylesheet. */
+const fluid = (svg) => svg.replace(/^(<svg [^>]*?) width="[^"]*" height="[^"]*"/, "$1");
+
+/* The drawing, sync once the code is loaded (loadKeyboardArt()). `view`:
+   card (the Depot's card), showcase (on its stand, under a spotlight),
+   desk (markup in the room's units, for roomBody's keyboard). */
+export function keyboardMarkup(id, view = "card", o = {}) {
+  const k = BY.get(id);
+  if (!k || !views) return "";
+  const th = o.mode || modeNow(), layout = o.layout || layoutOf(o.profile);
+  const def = { ...k.def, id: k.id };
+  try {
+    if (view === "desk") return views.desk(def, { th, roomPx: 800, layout }).svg;
+    if (view === "showcase") return fluid(views.showcase(def, { th, layout }).svg);
+    return fluid(views.depotCard(def, { th, layout, width: Math.max(80, Math.min(400, Number(o.width) || 300)) }));
+  } catch { return ""; }
+}
+export async function keyboardSvg(id, view = "card", o = {}) {
+  try { await loadKeyboardArt(); } catch { return ""; }
+  const m = keyboardMarkup(id, view, o);
+  return view === "desk" ? m : unique(m);
+}
+/* The desk keyboard for a room, once the code is here; "" until then, and
+   `again` is called when it has loaded. */
+export function deskMarkup(id, again) {
+  if (!id || !BY.has(id)) return "";
+  if (!views) { loadKeyboardArt().then(() => again && again()).catch(() => {}); return ""; }
+  return keyboardMarkup(id, "desk");
+}
+
+/* Fill every mark under `root`. */
+export async function fillKeyboards(root = document) {
+  const marks = [...root.querySelectorAll("[data-kb]")];
+  if (!marks.length) return;
+  try { await loadKeyboardArt(); } catch { return; }
+  watchMode();
+  const mode = modeNow();
+  for (const el of marks) {
+    if (!el.isConnected) continue;
+    const key = `${el.dataset.kb}|${el.dataset.kbView || "card"}|${el.dataset.kbWidth || ""}|${mode}`;
+    if (el.dataset.kbDone === key) continue;
+    el.innerHTML = unique(keyboardMarkup(el.dataset.kb, el.dataset.kbView || "card", { width: el.dataset.kbWidth, mode }));
+    el.dataset.kbDone = key;
+  }
+}
+/* A change of theme draws the keyboards on the page again. */
+let watching = false;
+function watchMode() {
+  if (watching || typeof MutationObserver !== "function") return;
+  watching = true;
+  let last = modeNow();
+  new MutationObserver(() => { const m = modeNow(); if (m !== last) { last = m; fillKeyboards(document); } })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-theme-mode", "class", "style"] });
+}

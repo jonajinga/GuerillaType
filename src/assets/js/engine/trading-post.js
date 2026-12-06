@@ -15,7 +15,7 @@
    storage. */
 
 import { itemById, neverSold, idKind, REWARDS, DROP_MIN, DROP_MAX, PRICES, SOLD_GRADES, GRADE_NAMES, SLOTS } from "./depot.js";
-import { priceOfKey } from "./quarters.js";
+import { priceOfKey, sellPriceOfKey, isSellableKey, SELL_SHARE, THINGS, FRAMES } from "./quarters.js";
 
 export { GRADE_NAMES, SLOTS };
 
@@ -51,9 +51,13 @@ const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 
 /* May this item change hands? It must be in the catalog (the berets
-   included, since the owner's answer C2 of November 24, 2026). */
+   included, since the owner's answer C2 of November 24, 2026), or a
+   bought thing or frame of your quarters (release 302, WQ5; the owner's
+   answer 5 of December 5, 2026: "q:<id>"). Steps, kinds, styles and
+   anything earned never are. */
 export function tradable(id) {
   if (typeof id !== "string") return false;
+  if (isSellableKey(id)) return true;
   const it = itemById(id);
   return !!it && !neverSold(it);
 }
@@ -70,10 +74,16 @@ export const sameTerms = (a, b) => !!a && !!b && (a.item ?? null) === (b.item ??
 
 const n = (v) => Number(v).toLocaleString("en-US");
 export const coinsText = (c) => `${n(c)} GuerillaCoin`;
+/* A quarters thing's or frame's name, by its key ("q:desk-mug"), or "". */
+export const quartersNameOf = (key) => {
+  const id = isSellableKey(key) ? key.slice(2) : "";
+  const t = id && (THINGS.find((x) => x.id === id) || FRAMES.find((x) => x.id === id));
+  return t ? t.name : "";
+};
 /* "Rope frame", or "120 GuerillaCoin". */
 export function termsText(t) {
   if (!t) return "";
-  if (t.item) { const it = itemById(t.item); return it ? it.name : "an item this site no longer has"; }
+  if (t.item) { const it = itemById(t.item); return it ? it.name : quartersNameOf(t.item) || "an item this site no longer has"; }
   return coinsText(t.coins);
 }
 
@@ -84,7 +94,12 @@ export function numberText(serial, of) {
   const s = Number(serial), o = Number(of);
   return Number.isInteger(s) && Number.isInteger(o) && s >= 1 && s <= o ? `${n(s)} of ${n(o)}` : "";
 }
-export const gradeName = (id) => { const it = itemById(id); return it ? GRADE_NAMES[it.grade] : ""; };
+export const gradeName = (id) => {
+  const it = itemById(id);
+  if (it) return GRADE_NAMES[it.grade];
+  const t = isSellableKey(id) ? THINGS.find((x) => x.id === id.slice(2)) || FRAMES.find((x) => x.id === id.slice(2)) : null;
+  return t ? GRADE_NAMES[t.grade] || "" : "";
+};
 
 /* When an item received at `gotAt` may be listed or offered. */
 export const readyAt = (gotAt) => new Date(Date.parse(gotAt) + COOLDOWN_MS).toISOString();
@@ -189,8 +204,9 @@ export function importPlan(body, nowMs = Date.now()) {
   let lost = 0;
   for (const x of (Array.isArray(b.sold) ? b.sold : []).slice(0, 2000)) {
     const it = itemById(obj(x).item);
-    if (!it || PRICES[it.grade] == null) continue;
-    lost += PRICES[it.grade] - Math.floor(PRICES[it.grade] / 2);
+    const price = it ? PRICES[it.grade] : sellPriceOfKey(obj(x).item);
+    if (price == null) continue;
+    lost += price - Math.floor(price * SELL_SHARE);
   }
   const spent = items.reduce((a, x) => a + PRICES[itemById(x.id).grade], 0) + lost + quarters.reduce((a, q) => a + q.price, 0);
   const earned = [...credits.values()].reduce((a, c) => a + c.coins, 0);

@@ -194,6 +194,110 @@ for (const c of [CASES[0], CASES[1], CASES[2]]) {
   }
 }
 
+console.log("\nkeyboard on — the keypress stays fast with the on-screen keyboard showing");
+/* Release 304 (plans/keyboards.md, Speed): the keyboard's script runs in
+   the key handler only to pass the key on; the marks (the next key, the
+   key pressed, a mistake's glow and outline) are drawn in the next frame.
+   So with the keyboard on, in each mode that lights keys, with finger
+   colors, home row bumps and every fifth key wrong, three things hold
+   as they do with it off: the handler's time at the 99th percentile,
+   the time of the frame callbacks the page asks for, and the layout
+   reads (none per key). The handler's time is read the way the page
+   sees it: from the first listener the event reaches (the window, in the
+   capture phase) to the last (the window, in the bubble phase), so every
+   handler between is in it. The browser's own event timing reports only
+   events over 16 ms, which is too coarse to guard 4. */
+const pctOf = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * p))] : 0; };
+async function runKeyboard(c, prefs, { mistakes = true } = {}) {
+  const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  try {
+    await page.goto(BASE + "/practice/", { waitUntil: "networkidle" });
+    await page.evaluate(async (prefs) => {
+      const m = await import("/assets/js/profiles.js");
+      m.updateActive((pr) => { pr.preferences = { ...(pr.preferences || {}), ...prefs }; return pr; });
+    }, prefs);
+    await page.goto(BASE + c.url, { waitUntil: "networkidle" });
+    await page.waitForSelector(".tt-char", { timeout: 10000 });
+    await page.click(".tt-stage").catch(() => {});
+    await page.waitForTimeout(300);
+    const shown = await page.evaluate(() => { const k = document.getElementById("tt-live-keyboard"); return !!k && !k.hidden && k.querySelectorAll(".live-kb__key").length; });
+    await page.evaluate(() => {
+      window.__hs = []; window.__raf = []; window.__gbcr = 0; window.__kbr = 0;
+      let t0 = 0;
+      window.addEventListener("keydown", () => { t0 = performance.now(); }, true);
+      window.addEventListener("keydown", () => { window.__hs.push(performance.now() - t0); });
+      const frame = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (cb) => frame((t) => { const s = performance.now(); cb(t); window.__raf.push(performance.now() - s); });
+      const orig = Element.prototype.getBoundingClientRect;
+      /* The renderer's own measuring (a font arriving, a resize) reads every glyph once, as the checks above allow; it is not a keypress's, so it is not counted. */
+      Element.prototype.getBoundingClientRect = function () {
+        const st = new Error().stack || "";
+        if (!/_measure/.test(st)) window.__gbcr++;
+        if (/live-keyboard|flash-guard/.test(st)) window.__kbr++;
+        return orig.apply(this, arguments);
+      };
+    });
+    const target = await page.$$eval(".tt-char", (els) => els.slice(0, 600).map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+    await page.evaluate(() => { window.__gbcr = 0; window.__kbr = 0; });
+    /* Short of the end of the text: the last key ends the run, and the results card is not what is timed here. */
+    const sent = target.slice(0, Math.min(c.type, target.length - 5));
+    for (let i = 0; i < sent.length; i++) {
+      const ch = mistakes && i % 5 === 4 ? (sent[i].toLowerCase() === "q" ? "w" : "q") : sent[i];
+      await page.keyboard.type(ch, { delay: 6 });
+    }
+    /* The reads are counted as the typing ends, before the check below reads rects itself. */
+    const typed = await page.evaluate(() => ({ reads: window.__gbcr, kbReads: window.__kbr, hs: window.__hs.slice(), raf: window.__raf.slice() }));
+    await page.waitForTimeout(400);
+    const r = await page.evaluate(() => {
+      const caret = document.querySelector(".tt-caret"), cont = document.querySelector(".tt-text");
+      const chars = [...document.querySelectorAll(".tt-char")].filter((e) => !e.classList.contains("tt-char--extra"));
+      let i = chars.findIndex((e) => !e.classList.contains("tt-char--correct") && !e.classList.contains("tt-char--incorrect"));
+      if (i < 0) i = chars.length - 1;
+      const cr = cont.getBoundingClientRect(), ch = chars[i].getBoundingClientRect(), ca = caret.getBoundingClientRect();
+      return { dx: Math.abs((ca.left - cr.left) - (ch.left - cr.left)), tape: cont.classList.contains("tt-text--tape"),
+        marks: document.querySelectorAll(".live-kb__bump").length };
+    });
+    return { ...r, ...typed, shown, errors, keys: sent.length };
+  } finally {
+    await page.close();
+  }
+}
+/* Enough keys that the 99th percentile is not the single slowest one. The
+   first key of a run is left out of the timings: it starts the run (the
+   timer, the run's record), which it does with the keyboard off as well. */
+const KB_CASES = [{ ...CASES[0], type: 300 }, { ...LONG_CASE, name: "words (long passage)" }, { ...CASES[2], type: 110 }];
+for (const c of KB_CASES) {
+  const off = await runKeyboard(c, { showVirtualKeyboard: false }, { mistakes: true }).catch((e) => ({ failed: e.message }));
+  for (const lights of ["next", "react"]) {
+    try {
+      const on = await runKeyboard(c, { showVirtualKeyboard: true, keyboardMode: lights, keyboardFingerColors: true, keyboardStill: false });
+      const perKey = on.reads / on.keys, perKeyOff = off.reads != null ? off.reads / off.keys : 0;
+      const hs = on.hs.slice(1), p99 = pctOf(hs, 0.99), raf99 = pctOf(on.raf, 0.99);
+      /* Layout reads: the keyboard adds none. The text's own, with a wrong key now and then, are in the off run too. */
+      const readsOk = perKey <= perKeyOff + 0.1 && perKey < 0.5 && on.kbReads === 0;
+      const why = [];
+      if (!(on.shown > 0 && on.marks >= 2)) why.push("the keyboard was not drawn with its bumps");
+      /* 4 ms, or, where the text alone is slower (the quote's full branch, on a key that wraps a line), 1 ms more than the text alone. */
+      const offP99 = off.hs ? pctOf(off.hs.slice(1), 0.99) : 0, offRaf99 = off.raf ? pctOf(off.raf, 0.99) : 0;
+      const limit = Math.max(P99_BUDGET_MS, offP99 + 1), rafLimit = Math.max(P99_BUDGET_MS, offRaf99 + 1);
+      if (!(p99 <= limit)) why.push(`keydown p99 ${p99.toFixed(2)} over ${limit.toFixed(2)}`);
+      if (!(raf99 <= rafLimit)) why.push(`frame callbacks p99 ${raf99.toFixed(2)} over ${rafLimit.toFixed(2)}`);
+      if (!readsOk) why.push(`${perKey.toFixed(2)} layout reads a key, ${perKeyOff.toFixed(2)} with the keyboard off, ${on.kbReads} from the keyboard`);
+      if (!(on.dx < 3)) why.push(`caret off by ${on.dx.toFixed(1)}px`);
+      if (on.errors.length) why.push(on.errors.join(" | "));
+      if (!(hs.length >= on.keys * 0.9)) why.push(`only ${hs.length} key events`);
+      const ok = why.length === 0;
+      console.log(`  ${ok ? "PASS" : "FAIL"}  ${c.name}, keyboard on (${lights}), ${on.keys} keys: keydown p50=${pctOf(hs, 0.5).toFixed(2)} p99=${p99.toFixed(2)} ms (off: ${off.hs ? `p50=${pctOf(off.hs.slice(1), 0.5).toFixed(2)} p99=${pctOf(off.hs.slice(1), 0.99).toFixed(2)}` : "n/a"}; must be <= ${limit.toFixed(1)}), frame callbacks p99=${raf99.toFixed(2)} ms (off: ${off.raf ? pctOf(off.raf, 0.99).toFixed(2) : "n/a"}), layout reads ${perKey.toFixed(2)}/key (off: ${perKeyOff.toFixed(2)}), caret dx=${on.dx.toFixed(2)}px, ${on.shown} caps, ${on.marks} home bumps${why.length ? "  WHY: " + why.join("; ") : ""}`);
+      ok ? pass++ : fail++;
+    } catch (e) {
+      console.log(`  FAIL  ${c.name}, keyboard on (${lights})  ${e.message.split("\n")[0]}`);
+      fail++;
+    }
+  }
+}
+
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

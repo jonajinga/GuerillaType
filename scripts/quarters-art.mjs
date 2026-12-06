@@ -79,7 +79,7 @@ const SITE_CODE = {
 /* Comments out: a block comment that starts a line, and a line that is
    only a line comment. Nothing inside a string or a pattern starts a
    line with them in these files. */
-function strip(src) {
+export function strip(src) {
   return src
     .replace(/^[ \t]*\/\*[\s\S]*?\*\/[ \t]*\n/gm, "")
     .replace(/^[ \t]*\/\/[^\n]*\n/gm, "")
