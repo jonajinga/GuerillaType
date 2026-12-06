@@ -207,6 +207,8 @@ Phases 0 to 4, 6 and the building part of 7 went to main together on 14 November
 
 **And for Missions (December 5, 2026).** Release 270 adds the seasons to Missions: the owner raised that page's word ceilings by the 31 words they add, in both builds. Batch 11's new quote credit on the license page was written shorter instead, so that page needed no raise.
 
+**And for walls and floors (December 5, 2026).** Release 288 adds two shelves to the Supply Depot's Quarters section, Wallpaper and Flooring. Under the owner's standing word of December 5, 2026, to accept the recommendations made as the quarters wave goes live, /you/depot/ was raised by what they add, in both builds: words 179 to 187 and 204 to 212 with accounts off, 185 to 193 and 215 to 223 with accounts on, and screens tall at 390 from 4.3 to 4.6, and at 1440 with accounts on from 3.3 to 3.5. /you/quarters/ needed no raise, since the two places have list rows and no spots in the picture.
+
 **Choices made without asking**, while the owner slept:
 - Small buttons keep their look, with the area that answers a press widened to 44 px.
 - Test rules has a default level, Standard, so Reset returns to it.

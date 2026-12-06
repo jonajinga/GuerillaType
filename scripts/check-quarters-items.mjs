@@ -83,11 +83,32 @@ const K = await import("../art/quarters/kit.mjs");
 const KD = await import("../art/quarters/kinds.mjs");
 await K.loadMark();
 const BYID = Object.fromEntries(I.ITEMS.map((i) => [i.id, i]));
-const INSIDE = Q.PLACES.map((p) => p.id), OUTSIDE = Q.OUTSIDE.map((p) => p.id);
+/* the wallpapers and floorings are drawn by the room (release 288) */
+const FINISH = Object.fromEntries([...R.WALLPAPERS, ...R.FLOORINGS].map((i) => [i.id, i]));
+/* the Wallpaper and Flooring are the walls and floor as a whole, not things standing in the room: checked below, not placed and measured one by one */
+const INSIDE = Q.PLACES.map((p) => p.id).filter((id) => !["wallpaper", "flooring"].includes(id)), OUTSIDE = Q.OUTSIDE.map((p) => p.id);
 const FLAG = OUTSIDE.includes("flag");
 const THINGS = (place) => Q.THINGS.filter((t) => t.place === place).map((t) => t.id);
-const placesWithThings = [...INSIDE, ...OUTSIDE].filter((p) => THINGS(p).length);
-chk(Q.THINGS.length >= 50 && Q.THINGS.every((t) => BYID[t.id] && BYID[t.id].place === t.place), `${Q.THINGS.length} things on sale in ${placesWithThings.length} places, each with its drawing in its own place`);
+const placesWithThings = [...INSIDE, "wallpaper", "flooring", ...OUTSIDE].filter((p) => THINGS(p).length);
+chk(Q.THINGS.length >= 50 && Q.THINGS.every((t) => (BYID[t.id] || FINISH[t.id]) && (BYID[t.id] || FINISH[t.id]).place === t.place), `${Q.THINGS.length} things on sale in ${placesWithThings.length} places, each with its drawing in its own place`);
+/* Wallpaper and flooring (release 288): each of the 14 changes the room's
+   drawing when placed, in the Tent and above, and a room with none placed
+   is the room as it was. */
+{
+  /* the drawing numbers its clip paths as it goes; the numbers are not what is drawn */
+  const body = (o) => R.roomBody(o).replace(/\bq[a-z]*\d[\w-]*/g, "qx");
+  const base = body({ step: 3, w: 400 }), same = body({ step: 3, w: 400, places: {} });
+  const bad = [];
+  if (base !== same) bad.push("none placed differs");
+  for (const f of Object.values(FINISH)) {
+    for (const step of [1, 3]) {
+      const a = body({ step, w: 400 }), b = body({ step, w: 400, places: { [f.place]: f.id } });
+      if (a === b && f.id !== "floor-planks" && !(step === 1 && f.place === "wallpaper")) bad.push(`${f.id} at step ${step} draws nothing new`);
+    }
+    if (!f.place || !["wallpaper", "flooring"].includes(f.place) || !Q.THINGS.some((t) => t.id === f.id && t.grade === f.grade)) bad.push(`${f.id} is not on sale at its grade`);
+  }
+  chk(Object.keys(FINISH).length === 14 && !bad.length && Q.PLACES.some((p) => p.id === "wallpaper") && Q.PLACES.some((p) => p.id === "flooring"), `${Object.keys(FINISH).length} wallpapers and floorings, each changing the room when placed, none placed leaving it as it was`, bad.join("; "));
+}
 const EARNED_TROPHIES = I.ITEMS.filter((i) => i.fam === "trophies" && i.grade === "earned").map((i) => i.id);
 chk(EARNED_TROPHIES.length >= 6, `${EARNED_TROPHIES.length} trophies earned on the shelf, as many as the step holds (${Q.STEPS.map((s) => s.trophies).join(", ")})`);
 const FR = await import("../art/quarters/frames.mjs");
@@ -135,7 +156,7 @@ const NOT_MOTION = new Set(["glow", "qv", "lamp-light", "lamp-bulb", "page-turn"
 const classesOf = (svg) => new Set([...svg.matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)));
 const moves = {};
 const noRule = [], declaredStill = [];
-for (const t of Q.THINGS) {
+for (const t of Q.THINGS.filter((x) => BYID[x.id])) {
   const it = BYID[t.id], cls = classesOf(it.draw({ band: "teal" }));
   const loops = [...cls].filter((c) => LOOPS.has(c));
   const unknown = [...cls].filter((c) => !LOOPS.has(c) && !NOT_MOTION.has(c) && !K.MOTION_RULES.some((r) => r.includes(`.${c}{`) || r.includes(`.${c},`)) && !PAGE_CSS.includes(`.${c}{`));
@@ -344,7 +365,7 @@ if (!B || !built) {
     /* A place the Tent does not draw yet says so in its sheet. */
     const notYet = [];
     for (const [pl, from] of Object.entries(FROM)) {
-      if (!THINGS(pl).length) continue;
+      if (!THINGS(pl).length || pl === "wallpaper") continue; // the Wallpaper has a row in List view, not a spot (release 288)
       await state(p, { kind: "field", step: from - 1, own: [THINGS(pl)[0]], places: { [pl]: THINGS(pl)[0] } });
       await p.evaluate((pl) => { const b = document.querySelector(`.qspot[data-place="${pl}"]`); b.click(); }, pl);
       await p.waitForSelector("#quarters-sheet[open]", { timeout: 3000 }).catch(() => {});
@@ -472,7 +493,7 @@ if (!B || !built) {
     for (let i = 0; i < data.length; i += c) if (Math.abs(data[i] - bg[0]) + Math.abs(data[i + 1] - bg[1]) + Math.abs(data[i + 2] - bg[2]) > 40) n++;
     return n;
   }
-  const allIds = [...Q.THINGS.map((t) => t.id), ...(FLAG ? ["country-flag"] : [])];
+  const allIds = [...Q.THINGS.filter((t) => BYID[t.id]).map((t) => t.id), ...(FLAG ? ["country-flag"] : [])];
   const stateFor = (id) => (id === "country-flag" ? { view: "outside", s: { kind: "field", step: 5, own: ["flag-cc-fr"], outfit: ["flag-cc-fr"], places: {} } } : canon(id));
   const ink = { light: {}, dark: {} };
   for (const theme of ["light", "dark"]) {

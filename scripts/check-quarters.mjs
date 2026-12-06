@@ -60,7 +60,10 @@ const stale = Object.entries(files).filter(([p, t]) => !existsSync(p) || readFil
 chk(!stale.length, "the site's drawing code, catalog and tokens are art/quarters's own, current (node scripts/quarters-art.mjs)", stale.join(", "));
 /* The copy is checked current above, so its source draws the same. */
 const I = await import("../art/quarters/items.mjs").catch((e) => ({ err: e }));
-chk(!I.err && Q.THINGS.every((t) => I.ITEMS.some((it) => it.id === t.id && it.place === t.place)), "every thing on sale has its drawing, in its place", I.err);
+const RM = await import("../art/quarters/room.mjs").catch((e) => ({ err: e }));
+/* the wallpapers and floorings are drawn by the room itself (release 288) */
+const FINISHES = RM.err ? [] : [...RM.WALLPAPERS, ...RM.FLOORINGS];
+chk(!I.err && !RM.err && Q.THINGS.every((t) => [...I.ITEMS, ...FINISHES].some((it) => it.id === t.id && it.place === t.place)), "every thing on sale has its drawing, in its place", I.err || RM.err);
 chk(Q.THINGS.length >= 50 && Q.THINGS.every((t) => ["standard", "rare", "unique"].includes(t.grade)), `Standard, Rare and Unique things, all sold (D1): ${Q.THINGS.length}`);
 chk(!Q.THINGS.some((t) => t.id === "desk-lamp"), "the desk lamp comes with the desk and is not sold (the owner, November 28, 2026)");
 chk(!Q.THINGS.some((t) => /beret/i.test(t.id + t.name)), "no beret among quarters things");
@@ -284,6 +287,9 @@ if (B && built) {
   const errors = [];
   const cors = API ? { "access-control-allow-origin": new URL(B).origin, "access-control-allow-credentials": "true", "access-control-allow-headers": "Content-Type", "access-control-allow-methods": "GET,POST,PUT,DELETE" } : {};
   const json = (r, body, status = 200) => r.fulfill({ status, contentType: "application/json", headers: cors, body: JSON.stringify(body) });
+  /* Four supply drops of 25 coins (the run's own earning, engine/depot.js)
+     leave the profile enough after the Hut for the Treehouse village (150),
+     which the missions alone no longer do. */
   async function seed(p, { own = [], achievements = ["days-10"] } = {}) {
     await p.evaluate(async ({ own, achievements }) => {
       const m = await import("/assets/js/profiles.js");
@@ -299,7 +305,7 @@ if (B && built) {
         x.sessions.sort((a, b) => (a.at < b.at ? 1 : -1));
         x.lifetime = { ...(x.lifetime || {}), sessions: x.sessions.length };
         x.achievements = achievements;
-        x.depot = { bought: Object.fromEntries(own.map((id) => [id, { at: new Date(now.getTime() - 86400000).toISOString(), price: 50 }])), banked: {}, drops: {} };
+        x.depot = { bought: Object.fromEntries(own.map((id) => [id, { at: new Date(now.getTime() - 86400000).toISOString(), price: 50 }])), banked: {}, drops: Object.fromEntries([1, 2, 3, 4].map((n) => [f.localDayIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 9)), { n: 25, at: new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 9).toISOString() }])) };
         x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal", quarters: { places: {} } };
         return x;
       });
@@ -341,7 +347,7 @@ if (B && built) {
     chk((await stepText(p)) === "Step 1 of 5: Tent", `${where}: its step under it`);
     chk(await p.locator(".quarters-outside__svg").count() === 1, `${where}: the quarters from outside`);
     const rows = await p.locator("[data-quarters-places] button").count();
-    chk(rows === 10, `${where}: the ten places of the room, the desk's Keyboard and the Art place among them`, rows);
+    chk(rows === 12, `${where}: the twelve places of the room, the desk's Keyboard, the Art place, the Wallpaper and the Flooring among them`, rows);
     chk(await p.locator("[data-quarters-outside-list] button").count() === 6 && await p.locator('.qscene [data-look="kind"]').count() === 1, `${where}: outside, the Kind, Outside, Door, Roof, Yard and Country flag rows`);
     const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     chk(over <= 0, `${where}: nothing runs off the page sideways`, over);
@@ -613,7 +619,8 @@ if (B && built) {
     const i = await aligned(p, "[data-quarters-room]");
     const st = await p.evaluate(() => ({ hash: location.hash, out: !document.querySelector("[data-quarters-outside]").hidden, inn: !document.querySelector("[data-quarters-room]").hidden }));
     chk(st.hash === "#inside" && st.inn && !st.out, `${where}: the door takes you inside, and the address says #inside`, JSON.stringify(st));
-    chk(i.n === 10 && !i.bad.length && Q.PLACES.every((pl) => i.names.some((x) => x.startsWith(`${pl.name}: `))), `${where}: inside, a named button over each of the ten places, lined up with the drawing`, i.bad.concat(i.names).join(" | "));
+    /* the Wallpaper and the Flooring are the walls and the floor as a whole: rows in List view, not spots (release 288) */
+    chk(i.n === 10 && !i.bad.length && Q.PLACES.filter((pl) => !["wallpaper", "flooring"].includes(pl.id)).every((pl) => i.names.some((x) => x.startsWith(`${pl.name}: `))), `${where}: inside, a named button over each of the ten places with a spot, lined up with the drawing`, i.bad.concat(i.names).join(" | "));
     if (theme === "light" && width === 1440) {
       await p.locator('.qspot[data-place="desk"]').click();
       await p.waitForTimeout(250);
@@ -655,7 +662,7 @@ if (B && built) {
       await p.reload({ waitUntil: "load" });
       await p.waitForTimeout(300);
       const b2 = await lv();
-      chk(a.pressed === "true" && !a.scene && a.list && a.rows === 10 && JSON.stringify(a) === JSON.stringify(b2), "List view shows the same ten places as rows, and stays after a reload", JSON.stringify([a, b2]));
+      chk(a.pressed === "true" && !a.scene && a.list && a.rows === 12 && JSON.stringify(a) === JSON.stringify(b2), "List view shows the twelve places as rows, and stays after a reload", JSON.stringify([a, b2]));
       await p.locator("[data-quarters-listview]").click();
       chk((await lv()).scene, "List view off brings the scene back");
     }
