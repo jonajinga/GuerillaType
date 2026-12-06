@@ -85,7 +85,9 @@ const PRIVACY = [
   "Leaving the team deletes your weekly typing at once, and the account service keeps that you left until the season ends, so that joining again counts as your change.",
   "A team stays yours until you leave it or delete your account. A week's typing for your team is deleted within an hour of the end of the week after it, or at once when you leave, and the record that you left goes within an hour of the end of that season.",
 ];
-const PAGE_NOTE = "A team's score is the characters its members typed correctly this week, in runs the site replayed, divided by the number who typed. It shows once 3 have typed.";
+/* Release 296: one line under the table; the rule, with its own number, is in the page's i box. */
+const PAGE_NOTE = "Characters typed correctly, per member who typed.";
+const HELP_RULE = "A score shows once 3 of a team's members have typed that week.";
 
 console.log("\n## A. The rules");
 {
@@ -151,7 +153,7 @@ console.log("\n## C. The site's source");
   chk(/\{%- for t in teamList %\}\s*<label class="glist__row"><span class="team-mark">\{\{ t\.pick \| safe \}\}<\/span><span class="glist__label">\{\{ t\.name \}\}<\/span><input type="radio" name="team"/.test(page),
     "every team to choose from shows its emblem and its name (65.4 A)");
   chk(/<button type="button" class="btn btn--primary" id="teams-join">Join a team<\/button>/.test(page) && /id="teams-any">Choose for me</.test(page) && (page.match(/btn--primary/g) || []).length === 1, "one primary button, Join, and Choose for me (65.1 A)");
-  chk(squash(page).includes(PAGE_NOTE) && /once 3 have typed/.test(PAGE_NOTE) && MIN_TYPISTS === 3, "the page says how a score is made, with the rule's own number");
+  chk(squash(page).includes(PAGE_NOTE) && squash(page).includes(HELP_RULE) && MIN_TYPISTS === 3, "the page says in one line what a score is, and its i box has the rule with its own number");
   chk(!/handle|member list|data-members/i.test(page.replace(/\{#[\s\S]*?#\}/g, "").replace(/\{#-[\s\S]*?-#\}/g, "")), "the page has no place for a member list or a handle");
   const values = read("src/assets/js/lb/compete-values.js");
   chk(/if \(u\.pathname === "\/teams\/"\) return \{ kind: "team" \};/.test(values) && /if \(!who\) \{ for \(const slot of slots\)/.test(values) && /teamRowText\(box\)/.test(values),

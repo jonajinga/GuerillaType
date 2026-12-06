@@ -810,7 +810,7 @@ try {
     await rv.waitForFunction(() => !document.getElementById("desk-cols").hidden, null, { timeout: 10000 });
     await rv.waitForFunction(() => !document.getElementById("desk-review").hidden, null, { timeout: 8000 }).catch(() => {});
     const row = await rv.evaluate(() => (document.querySelector('#desk-review-list [data-review="rv1"]') || {}).textContent || "");
-    chk(/SwiftOtter123, 201\.5 wpm/.test(row) && /Watch/.test(row) && /Clear/.test(row) && /Remove/.test(row), "a run to review shows its codename and speed, with Watch, Clear and Remove", row);
+    chk(/SwiftOtter123, 201\.50 wpm/.test(row) && /Watch/.test(row) && /Clear/.test(row) && /Remove/.test(row), "a run to review shows its codename and speed, with Watch, Clear and Remove", row);
     await rv.click('#desk-review-list [data-review="rv1"] .btn--primary');
     await rv.waitForFunction(() => document.getElementById("desk-review").hidden, null, { timeout: 5000 }).catch(() => {});
     chk(sr.sent.includes("POST /desk/review/rv1") && (await rv.evaluate(() => document.getElementById("desk-review").hidden)), "Clear sends the decision and the list empties");

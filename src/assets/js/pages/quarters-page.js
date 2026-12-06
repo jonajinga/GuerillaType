@@ -393,7 +393,12 @@ function setView(v, { animate = true, focus = true } = {}) {
     if (toIn) fadeArt();
     if (focus) {
       const f = toIn ? inView : q("[data-quarters-in]");
-      if (f) f.focus({ preventScroll: true });
+      /* Focus goes to the new view only if the person has not already moved
+         into it: a key pressed on a spot while the door was still opening
+         must not lose its focus when the move ends. */
+      const a = document.activeElement;
+      const moved = a && a !== to && a !== f && to.contains(a);
+      if (f && !moved) f.focus({ preventScroll: true });
     }
   };
   if (!animate || reduced() || typeof to.animate !== "function") return done();

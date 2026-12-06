@@ -479,5 +479,13 @@ if (B && built && API) {
   console.log("\n(BASE_URL not set: the browser checks E are skipped)");
 }
 
+/* Release 296: the limits are three figures, each named for what it counts. */
+{
+  const page = read("src/you-trading-post.njk");
+  const figs = (page.match(/<dl class="figs"[^>]*>[\s\S]*?<\/dl>/) || [""])[0];
+  chk(/aria-label="Limits on listings"/.test(figs) && (figs.match(/<div><dt>/g) || []).length === 3 && /\{\{ tradingRules\.cap \}\}/.test(figs) && /\{\{ tradingRules\.cooldownHours \}\}/.test(figs) && /\{\{ tradingRules\.holdDays \}\}/.test(figs), "the Trading Post's limits are three figures, from the rules and not typed in");
+  chk(!/Up to \{\{ tradingRules\.cap \}\} at once\./.test(page), "and no longer a sentence under Your listings");
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -91,7 +91,11 @@
         <div class="glist__rows">
           <button type="button" class="glist__row" id="trading-new-open"><span class="glist__icon">{% inlineSvg "plus" %}</span><span class="glist__label">List an item</span></button>
         </div>
-        <p class="glist__footnote">Up to {{ tradingRules.cap }} at once. Gear you just received can be listed {{ tradingRules.cooldownHours }} hours after it arrives. Coins you receive in a trade arrive {{ tradingRules.holdDays }} days later.</p>
+        <dl class="figs" aria-label="Limits on listings">
+          <div><dt>listings at once</dt><dd>{{ tradingRules.cap }}</dd></div>
+          <div><dt>hours before gear you received can be listed</dt><dd>{{ tradingRules.cooldownHours }}</dd></div>
+          <div><dt>days before the coins from a trade arrive</dt><dd>{{ tradingRules.holdDays }}</dd></div>
+        </dl>
       </div>
     </section>
 

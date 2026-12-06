@@ -598,7 +598,7 @@ if (!BASE) {
     await page.waitForFunction(() => { const p = document.getElementById("pref-soundTheme-credit"); return p && !p.hidden; }, null, { timeout: 10000 }).catch(() => {});
     const said = await page.evaluate(() => document.getElementById("pref-soundTheme-credit").textContent);
     const fb = synth.find((s) => s.id === set.fallback);
-    chk(said.includes("did not load") && said.includes(fb.name) && /choose the set again/.test(said), "Settings says the set did not load, what plays instead and what to do", said);
+    chk(said === `Did not load. Playing ${fb.name}.` && !(await page.isVisible("#pref-soundTheme-info")), "Settings says in one short line that the set did not load and what plays instead, with no i box for a sound that is not playing", said);
     await page.click("#sound-preview");
     const before = requests.filter((u) => u.includes("/assets/sounds/")).length;
     const osc0 = await page.evaluate(() => window.__audio.osc);
@@ -757,9 +757,10 @@ if (!BASE) {
     const cc = recorded.find((t) => t.credit.license !== "CC0") || recorded[0];
     await page.selectOption("#pref-soundTheme", cc.id);
     await page.waitForFunction(() => { const p = document.getElementById("pref-soundTheme-credit"); return p && !p.hidden; }, null, { timeout: 10000 }).catch(() => {});
-    const credit = await page.evaluate(() => { const p = document.getElementById("pref-soundTheme-credit"); return { text: p.textContent, links: [...p.querySelectorAll("a")].map((a) => a.href) }; });
-    chk(credit.text.includes(cc.credit.by) && credit.text.includes(cc.credit.license) && credit.links.includes(cc.credit.url) && credit.links.includes(cc.credit.licenseUrl) && /Cut into single keys/.test(credit.text),
-      `${cc.name}: Settings credits the author, the work, the licence and the change`, credit.text);
+    const credit = await page.evaluate(() => { const p = document.getElementById("pref-soundTheme-credit"); const r = document.getElementById("sound-rights-text"); return { line: document.getElementById("pref-soundTheme-credit-text").textContent, info: !document.getElementById("pref-soundTheme-info").hidden, text: r.textContent, links: [...r.querySelectorAll("a")].map((a) => a.href), lineLinks: p.querySelectorAll("#pref-soundTheme-credit-text a").length }; });
+    chk(credit.line === `Sound by ${cc.credit.by}` && credit.info && credit.lineLinks === 0, `${cc.name}: Settings gives one line, "Sound by ..." and the author, with an i button beside it`, credit.line);
+    chk(credit.text.includes(cc.credit.license) && credit.links.includes(cc.credit.url) && credit.links.includes(cc.credit.licenseUrl) && /Cut into single keys/.test(credit.text),
+      `${cc.name}: its i box credits the work, the license and the change`, credit.text);
     await page.selectOption("#pref-soundTheme", "click");
     await page.waitForTimeout(100);
     chk(await page.evaluate(() => document.getElementById("pref-soundTheme-credit").hidden), "no credit line for a theme made in the browser");
@@ -865,6 +866,9 @@ if (!BASE) {
     await page.waitForTimeout(150);
     const mc = await page.evaluate((id) => document.querySelector(`[data-background-credit="${id}"]`).textContent, met.id);
     chk(mc.includes("Metropolitan Museum of Art") && mc.includes("Open Access") && mc.includes(met.artist), "a Met picture is credited to the Met, public domain (Open Access)", mc);
+    /* Release 296: the picture viewer's rule, in Settings: one line (the work in italics, the artist, the year) and an i button for the source and license. */
+    const bl = await page.evaluate((id) => { const l = document.querySelector(`[data-background-credit="${id}"] .background-credit__line`); return { first: l.firstChild.tagName, text: l.textContent.replace(/\s+/g, " ").trim(), btn: !!l.querySelector('a.info-btn[data-opens="bg-rights"][aria-label]'), links: l.querySelectorAll("a:not(.info-btn)").length, h: Math.round(l.getBoundingClientRect().height) }; }, met.id);
+    chk(bl.first === "I" && bl.text.includes(met.artist) && bl.btn && bl.links === 0, "a museum picture's credit is one line, the work in italics and the artist, with an i button beside it", JSON.stringify(bl));
     const mark = await page.evaluate((id) => document.querySelector(`#bg-grid .bg-card[data-background-id="${id}"] .bg-card__pick`).getAttribute("aria-pressed"), met.id);
     chk(mark === "true", "a choice made through the select (Reset, a preset) moves the mark too");
     await page.selectOption("#pref-background", "");
@@ -906,7 +910,7 @@ if (!BASE) {
       const b = B.BACKGROUNDS.find((x) => x.source === src);
       await page.selectOption("#pref-background", b.id);
       await page.waitForTimeout(80);
-      const c = await page.evaluate((id) => { const p = document.querySelector(`[data-background-credit="${id}"]`); return { text: p.textContent, href: (p.querySelector("a") || {}).href }; }, b.id);
+      const c = await page.evaluate((id) => { const p = document.querySelector(`[data-background-credit="${id}"]`); return { text: p.textContent, href: (p.querySelector(".bg-rights__text a") || {}).href }; }, b.id);
       chk(c.text.includes(B.SOURCES[src].name) && c.text.includes(B.SOURCES[src].license) && c.text.includes(b.title) && c.href === B.museumPage(b), `a picture from the ${B.SOURCES[src].name} is credited to it, ${B.SOURCES[src].license}, with a link to its page`, c.text);
     }
     await page.selectOption("#pref-background", "");
@@ -981,7 +985,7 @@ if (!BASE) {
         value: document.getElementById("pref-background").value, layer: document.documentElement.getAttribute("data-backdrop"),
         src: img && img.currentSrc, w: img && img.naturalWidth, alt: img && img.getAttribute("alt"),
         pressed: [...document.querySelectorAll("#bg-grid .bg-card__pick[aria-pressed=true]")].map((b) => b.closest(".bg-card").dataset.backgroundId),
-        credit: credit && !credit.hidden ? { text: credit.textContent, href: (credit.querySelector("a") || {}).href } : null,
+        credit: credit && !credit.hidden ? { text: credit.textContent, href: (credit.querySelector(".bg-rights__text a") || {}).href } : null,
         museumCredits: [...document.querySelectorAll("[data-background-credit]")].filter((p) => !p.hidden).length,
         dimHidden: document.getElementById("pref-backgroundDim-row").hidden,
       };
@@ -1106,7 +1110,7 @@ if (!BASE) {
       return {
         value: document.getElementById("pref-background").value, layer: document.documentElement.getAttribute("data-backdrop"),
         src: img && img.currentSrc, w: img && img.naturalWidth, alt: img && img.getAttribute("alt"),
-        credit: credit && !credit.hidden ? { text: credit.textContent, links: [...credit.querySelectorAll("a")].map((a) => a.href) } : null,
+        credit: credit && !credit.hidden ? { text: credit.textContent, links: [...credit.querySelectorAll(".bg-rights__text a")].map((a) => a.href) } : null,
         others: [...document.querySelectorAll("[data-background-credit]")].filter((p) => !p.hidden).length,
         dimHidden: document.getElementById("pref-backgroundDim-row").hidden,
       };
@@ -1135,7 +1139,7 @@ if (!BASE) {
        2026), so the NASA picture is chosen first. */
     await page.evaluate((id) => { const s = document.getElementById("pref-background"); s.value = id; s.dispatchEvent(new Event("change", { bubbles: true })); }, nasa.id);
     await page.waitForTimeout(200);
-    const nc = await page.evaluate((id) => { const p = document.querySelector(`[data-background-credit="${id}"]`); return p && { text: p.textContent, links: [...p.querySelectorAll("a")].map((a) => a.href) }; }, nasa.id);
+    const nc = await page.evaluate((id) => { const p = document.querySelector(`[data-background-credit="${id}"]`); return p && { text: p.textContent, links: [...p.querySelectorAll(".bg-rights__text a")].map((a) => a.href) }; }, nasa.id);
     chk(!!nc && straight(nc.text).includes(straight(nasa.credit)) && /public domain/.test(nc.text) && nc.links.join() === SP.spacePage(nasa), "a NASA picture's credit names NASA's credit, says public domain and links its page", JSON.stringify(nc));
     /* (Quick settings offered this too, until it went on 13 November 2026: plans/quiet.md, S3.) */
     chk(errors.length === 0, "no uncaught error", errors.join(" | "));

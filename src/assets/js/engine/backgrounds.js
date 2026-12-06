@@ -811,16 +811,27 @@ export function coverChoice(row) {
   const [key, v, group, title, by, more, tone, sheet, col, row_, picTitle, artist, year, work] = row;
   return { id: coverBackgroundId(key), key, v, group, title, by, more, tone, sheet, col, row: row_, picTitle, artist, year, work };
 }
-/* The credit of a cover as a background, as Settings shows it under the
-   picker: [text, link text, address, text after]. A Standard Ebooks
-   cover links its edition, a fable's picture the scanned book. */
-export function coverCredit(c) {
-  const what = [c.picTitle || "A picture", c.artist || "artist unknown", c.year].filter(Boolean).join(", ");
+/* The credit of a cover as a background, in two parts (release 296):
+   the line Settings shows under the picker, the work in italics, the
+   artist and the year ([work, "artist, year"]), and where it comes from
+   and why it is free, which waits behind the i button beside the line:
+   [text, link text, address, text after]. A Standard Ebooks cover links
+   its edition, a fable's picture the scanned book. */
+export function coverLine(c) {
+  return [c.picTitle || "A picture", [c.artist || "artist unknown", c.year].filter(Boolean).join(", ")];
+}
+export function coverRights(c) {
   if (/^aesop-/.test(c.key)) {
     const winter = /^aesop-winter-/.test(c.key);
-    return [`${what}. From `, winter ? "The Aesop for Children" : "Aesop's Fables", `https://www.gutenberg.org/ebooks/${winter ? 19994 : 11339}`, ", scanned by Project Gutenberg, public domain."];
+    return ["From ", winter ? "The Aesop for Children" : "Aesop's Fables", `https://www.gutenberg.org/ebooks/${winter ? 19994 : 11339}`, ", scanned by Project Gutenberg, public domain."];
   }
-  return [`${what}. The cover of `, `the Standard Ebooks edition of ${c.work || c.title}`, `https://standardebooks.org/ebooks/${c.key.replace(/_/g, "/")}`, ", public domain (CC0)."];
+  return ["The cover of ", `the Standard Ebooks edition of ${c.work || c.title}`, `https://standardebooks.org/ebooks/${c.key.replace(/_/g, "/")}`, ", public domain (CC0)."];
+}
+/* The whole credit as one sentence, as it was written before. */
+export function coverCredit(c) {
+  const [work, rest] = coverLine(c);
+  const [before, label, href, after] = coverRights(c);
+  return [`${[work, rest].filter(Boolean).join(", ")}. ${before}`, label, href, after];
 }
 
 /* A random picture after each run (the owner's request of 2 November

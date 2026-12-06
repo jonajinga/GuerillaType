@@ -2220,6 +2220,13 @@ async function buildText() {
      types that one. */
   if (state.mode === "dialogue") {
     const lastId = (state._lastCorpusId && state._lastCorpusId.dialogue) || null;
+    /* The early script's passage is still on its way (its work's text is
+       fetched in three steps): wait for it, a moment at most, and type that
+       one. Picking another here would let the early script draw its own a
+       moment later, and the text would change under the reader's eyes. */
+    if (!(window.__ttFirst && window.__ttFirst.variant === "dialogue") && window.__ttDialogue && window.__ttWait && !window.__ttBooted) {
+      await Promise.race([window.__ttWait, new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
+    }
     const early = window.__ttFirst && window.__ttFirst.variant === "dialogue" ? window.__ttFirst : null;
     const did = params.get("did");
     let d = null;
