@@ -12,6 +12,7 @@
 
 import { getActive, updateActive } from "../profiles.js";
 import { writePreference } from "../util/pref-write.js";
+import { setSoundPrefs, soundPrefsOf, previewKeyboardKey, playMistake } from "../engine/sounds.js";
 import { keyboardLook, drawnLayout } from "../viz/keyboard-geometry.js";
 import { mountLiveKeyboard, showLiveKeyboard, highlightChar, markMistake, setKeyboardBuild, setKeyboardSize, setKeyboardStill, setKeyboardSkin } from "../viz/live-keyboard.js";
 import { patchKeyboardBox } from "./settings-keyboard.js";
@@ -209,19 +210,43 @@ function drawLine() {
   const line = $("wb-line");
   line.replaceChildren(h("span", { class: "is-done", text: LINE.slice(0, pos) }), h("span", { class: "is-cur", text: LINE[pos] || "" }), h("span", { text: LINE.slice(pos + 1) }));
 }
+/* The sound of the build being made (release K4), when Sound is on: the
+   feel is the build's and the case is the desk keyboard's. The code that
+   reads the desk loads here, once, and the case is read again as the page
+   redraws. */
+let caseKind = "plastic", feelNow = "linear", voiceMod = null;
+const heard = () => ({ feel: feelNow, material: caseKind });
+function readCase() {
+  if (voiceMod) { try { caseKind = voiceMod.voiceOf().material; } catch { caseKind = "plastic"; } }
+}
+/* The page's sound settings, read again when something changed. */
+const syncSound = () => setSoundPrefs(soundPrefsOf(prefs()));
+function wireSound() {
+  syncSound();
+  import("../keyboards/voice.js").then((m) => { voiceMod = m; readCase(); }).catch(() => {});
+}
 function wireTry() {
   const input = $("wb-try-input");
+  wireSound();
+  input.addEventListener("keyup", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || (e.key.length !== 1 && !["Enter", "Shift", "Backspace"].includes(e.key))) return;
+    previewKeyboardKey(e.key, heard(), true);
+  });
   input.addEventListener("keydown", (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "Shift" || e.key === "Backspace" || e.key === "Enter") { if (!e.repeat) { previewKeyboardKey(e.key, heard()); } return; }
+    if (e.key.length !== 1) return;
     e.preventDefault();
     const want = LINE[pos];
     if (e.key === want) {
+      previewKeyboardKey(e.key, heard());
       pos++;
       if (pos >= LINE.length) { pos = 0; }
       drawLine();
       highlightChar(LINE[pos]);
     } else {
       markMistake(e.key, want);
+      playMistake();
     }
   });
   $("wb-try").addEventListener("click", () => input.focus());
@@ -270,6 +295,7 @@ function askDelete(b) {
 function refresh() {
   if (!current()) return;
   editId = current().id;
+  readCase(); syncSound(); feelNow = resolved().feel;
   drawKeyboard(); drawParts(); drawName(); drawBuilds();
   const on = $("wb-show-kb");
   if (on) on.checked = prefs().showVirtualKeyboard === true;

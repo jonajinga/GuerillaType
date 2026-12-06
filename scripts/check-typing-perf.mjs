@@ -234,7 +234,13 @@ async function runKeyboard(c, prefs, { mistakes = true, desk = "", learned = fal
     /* With a keyboard on the desk the skin is on the box before the first key. */
     const skinned = await page.evaluate(() => (document.getElementById("tt-live-keyboard") || document.body).getAttribute("data-skin") || "");
     await page.evaluate(() => {
-      window.__hs = []; window.__raf = []; window.__gbcr = 0; window.__kbr = 0;
+      window.__hs = []; window.__raf = []; window.__gbcr = 0; window.__kbr = 0; window.__snd = 0;
+      /* The sounds scheduled (release K4): every source node a key starts. */
+      for (const N of [window.AudioBufferSourceNode, window.OscillatorNode]) {
+        if (!N) continue;
+        const start = N.prototype.start;
+        N.prototype.start = function () { window.__snd++; return start.apply(this, arguments); };
+      }
       let t0 = 0;
       window.addEventListener("keydown", () => { t0 = performance.now(); }, true);
       window.addEventListener("keydown", () => { window.__hs.push(performance.now() - t0); });
@@ -269,7 +275,8 @@ async function runKeyboard(c, prefs, { mistakes = true, desk = "", learned = fal
       return { dx: Math.abs((ca.left - cr.left) - (ch.left - cr.left)), tape: cont.classList.contains("tt-text--tape"),
         marks: document.querySelectorAll(".live-kb__bump").length };
     });
-    return { ...r, ...typed, shown, skinned, errors, keys: sent.length };
+    const sounds = await page.evaluate(() => window.__snd);
+    return { ...r, ...typed, shown, skinned, sounds, errors, keys: sent.length };
   } finally {
     await page.close();
   }
@@ -278,22 +285,28 @@ async function runKeyboard(c, prefs, { mistakes = true, desk = "", learned = fal
    first key of a run is left out of the timings: it starts the run (the
    timer, the run's record), which it does with the keyboard off as well. */
 const KB_CASES = [{ ...CASES[0], type: 300 }, { ...LONG_CASE, name: "words (long passage)" }, { ...CASES[2], type: 110 }];
+/* "sound" runs it with Your keyboard as the key sound (release K4): a clicky build on a walnut case, with the sound on at half volume and the release sound on. The keypress costs what it did, and the keys do sound. */
+const SOUND_PREFS = { soundTheme: "keyboard", soundVolume: 0.5, soundRelease: true, keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: [], settings: { feel: "clicky" } }] } };
 /* "skin" runs the same with a keyboard on the desk (release 306): the colors are custom properties on the box, so the keypress costs what it did. */
 for (const c of KB_CASES) {
   const off = await runKeyboard(c, { showVirtualKeyboard: false }, { mistakes: true }).catch((e) => ({ failed: e.message }));
   /* "fading" is the fading keyboard with every letter learned and the hidden board on (release 312): blank caps, and the board out of sight and back at each mistake. */
-  for (const lights of ["next", "react", "skin", "fading"]) {
+  for (const lights of ["next", "react", "skin", "fading", "sound"]) {
     try {
-      const skin = lights === "skin", fading = lights === "fading";
-      const on = await runKeyboard(c, { showVirtualKeyboard: true, keyboardMode: skin ? "react" : fading ? "next" : lights, keyboardFingerColors: true, keyboardStill: false, ...(fading ? { keyboardLabels: "fading", keyboardHidden: true } : {}) }, { desk: skin ? "keyboard-caps-navy" : "", learned: fading });
+      const skin = lights === "skin", fading = lights === "fading", sound = lights === "sound";
+      const deskId = skin ? "keyboard-caps-navy" : sound ? "keyboard-case-walnut" : "";
+      const on = await runKeyboard(c, { showVirtualKeyboard: true, keyboardMode: skin || sound ? "react" : fading ? "next" : lights, keyboardFingerColors: true, keyboardStill: false, ...(fading ? { keyboardLabels: "fading", keyboardHidden: true } : {}), ...(sound ? SOUND_PREFS : {}) }, { desk: deskId, learned: fading });
       const perKey = on.reads / on.keys, perKeyOff = off.reads != null ? off.reads / off.keys : 0;
       const hs = on.hs.slice(1), p99 = pctOf(hs, 0.99), raf99 = pctOf(on.raf, 0.99);
       /* Layout reads: the keyboard adds none. The text's own, with a wrong key now and then, are in the off run too. */
       const readsOk = perKey <= perKeyOff + 0.1 && perKey < 0.5 && on.kbReads === 0;
       const why = [];
       if (!(on.shown > 0 && on.marks >= 2)) why.push("the keyboard was not drawn with its bumps");
-      if (skin && on.skinned !== "keyboard-caps-navy") why.push(`the desk keyboard's skin was not on (${on.skinned || "none"})`);
-      if (!skin && on.skinned) why.push("a skin was on with no keyboard on the desk");
+      if (deskId && on.skinned !== deskId) why.push(`the desk keyboard's skin was not on (${on.skinned || "none"})`);
+      if (!deskId && on.skinned) why.push("a skin was on with no keyboard on the desk");
+      /* Each right key starts a handful of nodes (at least two); a key coming up, a few more. */
+      if (sound && !(on.sounds >= on.keys * 2)) why.push(`Your keyboard made ${on.sounds} sounds for ${on.keys} keys`);
+      if (!sound && on.sounds > 0) why.push(`${on.sounds} sounds with the key sound off`);
       /* 4 ms, or, where the text alone is slower (the quote's full branch, on a key that wraps a line), 1 ms more than the text alone. */
       const offP99 = off.hs ? pctOf(off.hs.slice(1), 0.99) : 0, offRaf99 = off.raf ? pctOf(off.raf, 0.99) : 0;
       const limit = Math.max(P99_BUDGET_MS, offP99 + 1), rafLimit = Math.max(P99_BUDGET_MS, offRaf99 + 1);
@@ -304,7 +317,7 @@ for (const c of KB_CASES) {
       if (on.errors.length) why.push(on.errors.join(" | "));
       if (!(hs.length >= on.keys * 0.9)) why.push(`only ${hs.length} key events`);
       const ok = why.length === 0;
-      console.log(`  ${ok ? "PASS" : "FAIL"}  ${c.name}, keyboard on (${skin ? "react, with a keyboard on the desk" : lights}), ${on.keys} keys: keydown p50=${pctOf(hs, 0.5).toFixed(2)} p99=${p99.toFixed(2)} ms (off: ${off.hs ? `p50=${pctOf(off.hs.slice(1), 0.5).toFixed(2)} p99=${pctOf(off.hs.slice(1), 0.99).toFixed(2)}` : "n/a"}; must be <= ${limit.toFixed(1)}), frame callbacks p99=${raf99.toFixed(2)} ms (off: ${off.raf ? pctOf(off.raf, 0.99).toFixed(2) : "n/a"}), layout reads ${perKey.toFixed(2)}/key (off: ${perKeyOff.toFixed(2)}), caret dx=${on.dx.toFixed(2)}px, ${on.shown} caps, ${on.marks} home bumps${why.length ? "  WHY: " + why.join("; ") : ""}`);
+      console.log(`  ${ok ? "PASS" : "FAIL"}  ${c.name}, keyboard on (${skin ? "react, with a keyboard on the desk" : sound ? "react, Your keyboard sounding, clicky on walnut" : lights}), ${on.keys} keys: keydown p50=${pctOf(hs, 0.5).toFixed(2)} p99=${p99.toFixed(2)} ms (off: ${off.hs ? `p50=${pctOf(off.hs.slice(1), 0.5).toFixed(2)} p99=${pctOf(off.hs.slice(1), 0.99).toFixed(2)}` : "n/a"}; must be <= ${limit.toFixed(1)}), frame callbacks p99=${raf99.toFixed(2)} ms (off: ${off.raf ? pctOf(off.raf, 0.99).toFixed(2) : "n/a"}), layout reads ${perKey.toFixed(2)}/key (off: ${perKeyOff.toFixed(2)}), caret dx=${on.dx.toFixed(2)}px, ${on.sounds} sound nodes, ${on.shown} caps, ${on.marks} home bumps${why.length ? "  WHY: " + why.join("; ") : ""}`);
       ok ? pass++ : fail++;
     } catch (e) {
       console.log(`  FAIL  ${c.name}, keyboard on (${lights})  ${e.message.split("\n")[0]}`);

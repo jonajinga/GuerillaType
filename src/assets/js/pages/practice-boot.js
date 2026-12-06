@@ -43,7 +43,7 @@ import { localeForList } from "../engine/case-fold.js";
 import { dirForList } from "../engine/text-direction.js";
 import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/piece-target.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKindOf, isShortBookSlug, isEbBookSlug } from "../engine/book-structure.js";
-import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
+import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning, playRelease, releaseSoundOn, keyboardSoundOn } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
 import { getActive, getActiveId, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, lessonBestsOf, NO_ROOM_MESSAGE, markRunning, noteRun, liveSpeedOn } from "../profiles.js";
 import { noteModelLoaded } from "../engine/model-seen.js";
@@ -836,6 +836,22 @@ if (capsEl) {
   document.addEventListener("keydown", fromKey, true);
   document.addEventListener("keyup", fromKey, true);
 }
+/* Your keyboard (release K4; engine/sounds.js): the keys that make no
+   letter, Shift and Backspace, sound as keys too, and every key makes its
+   quieter sound as it comes up, while a run is going. Each handler asks
+   one question and leaves at once when the sound is another, so a
+   keypress costs nothing more; the sound itself is scheduled on the audio
+   clock. */
+const typingRun = () => !!(engine && engine.running && engine.host && engine.host.dataset.state === "running");
+const RELEASED = new Set(["Enter", "Backspace", "Shift", " "]);
+document.addEventListener("keydown", (e) => {
+  if (e.repeat || (e.key !== "Shift" && e.key !== "Backspace") || !keyboardSoundOn() || !typingRun()) return;
+  if (e.key === "Backspace" || !(e.ctrlKey || e.metaKey || e.altKey)) playKey(e.key);
+}, true);
+document.addEventListener("keyup", (e) => {
+  if (!releaseSoundOn() || e.ctrlKey || e.metaKey || e.altKey || (e.key.length !== 1 && !RELEASED.has(e.key)) || !typingRun()) return;
+  playRelease(e.key);
+}, true);
 /* Out-of-focus warning (Settings > While you type > Around the text,
    off by default): while a run is going and the text has lost the
    keyboard, a line says so where the readouts are, until it has the
@@ -3582,7 +3598,7 @@ function startEngine(target) {
     // Per-keystroke audio feedback. setSoundPrefs is called once
     // at boot from the user's settings so playKey/playMistake know
     // which theme + volume to use.
-    if (ok) playKey(); else playMistake();
+    if (ok) playKey(ch); else playMistake();
     // After advancement (engine.cursor moved), the next expected char
     // is at engine.targetArr[engine.cursor]. Defer to next tick so the
     // engine has finished updating the cursor.
