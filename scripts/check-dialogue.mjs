@@ -87,6 +87,7 @@ const readWork = (kind, slug) => {
 const bad = { kind: [], notSame: [], noMarks: [], silent: [], noSource: [], badPage: [], length: [], heading: [], marks: [], typed: [], unclean: [], long: [], overlap: [], dupId: [], dupWords: [] };
 const by = Object.fromEntries(DIALOGUE_LENGTHS.map((b) => [b, 0]));
 let passages = 0, curly = 0, parted = 0;
+const noMarkStarts = new Set();
 const storySlugs = new Set();
 const ids = new Set(), words = new Set();
 const hrefs = [];
@@ -129,6 +130,11 @@ for (const w of works) {
     }
     const all = text.join(" ");
     if (/’/.test(all)) curly++;
+    /* A part of a long speech or paragraph (release 266) carries on a speech
+       opened before it, so it may hold no mark of its own: the passages
+       with none, which the page may pick, are listed here, and G reads
+       the one the page picks against them. */
+    if (!/[“”‘]|(?:^|\s)[―—–]/.test(all)) noMarkStarts.add(all.slice(0, 80));
     const style = wstyle;
     const whole = paras.slice(t.p, t.p + t.n);
     /* An exchange ends with a speech closed, or, where the chapter or a
@@ -236,7 +242,7 @@ async function browserHalf(B) {
     const text = await targetOf(p);
     chk(g.mode === "dialogue" && g.checked === "dialogue" && g.len === "medium" && g.kind === "dialogue", `G. ${vpName}: ?mode=dialogue runs a dialogue test, medium checked`, JSON.stringify(g));
     chk(g.modes.indexOf("dialogue") === g.modes.indexOf("quote") + 1 && JSON.stringify(g.lens) === JSON.stringify(["short", "medium", "long", "any"]), `G. ${vpName}: Dialogue sits beside Quote, with short, medium, long and any`, `${g.modes.join(" ")} / ${g.lens.join(" ")}`);
-    chk(/[“”‘]|(?:^|\s)[―—–]/.test(text) && dialogueChars([text]) >= DIALOGUE_MIN && dialogueBucket([text]) === "medium", `G. ${vpName}: one passage of medium length, with its quotation marks (double or single curly, or the dash an edition prints speech with)`, text.slice(0, 80));
+    chk((/[“”‘]|(?:^|\s)[―—–]/.test(text) || noMarkStarts.has(text.slice(0, 80))) && dialogueChars([text]) >= DIALOGUE_MIN && dialogueBucket([text]) === "medium", `G. ${vpName}: one passage of medium length, with its quotation marks (double or single curly, or the dash an edition prints speech with), or a part that carries on a speech opened before it`, text.slice(0, 80));
     chk(/^[^/]+ \/ from \S/.test(g.caption), `G. ${vpName}: the caption names the author and the work`, g.caption);
     chk(g.summary === "Dialogue · medium", `G. ${vpName}: the phone button names it`, g.summary);
     const ls = await shift(p);
