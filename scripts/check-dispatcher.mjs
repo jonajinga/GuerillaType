@@ -35,6 +35,10 @@
         in order with the first focused, Tab and Enter move on, Enter in
         the last sends, and the card says help can be sent, 100%, the
         urgent detail caught, and the time against its target.
+     F2. (release 999) Time typed in a call counts once in Stats' totals
+        (lifetime, the day, the hour), the same figure Service counts, with
+        no run made; a call left with the page counts, and sending or
+        leaving after counts nothing more.
      G. A wrong address character fails the call; Once has no Play
         again; with no voice the caller's words are shown.
      H. Nothing wider than the screen at 320, 390 and 1440 px, on the
@@ -306,6 +310,44 @@ if (B) {
     }));
     chk(r.verdict === "Ready to send help" && r.score === "100%" && r.urgent === "Caught" && r.focus === "dispatcher-verdict", "Tab and Enter move on, Enter in the last field sends, and the card says help can be sent, 100%, the urgent detail caught", JSON.stringify(r));
     chk(/^Within the (60|90) seconds asked for$/.test(r.target) && /\d/.test(r.speed) && r.items === ITEMS.length, "the time against its target, the speed, and every item of the record", JSON.stringify(r));
+    await ctx.close();
+  }
+
+  console.log("\n## F2. Time typed in a call reaches Stats' totals, once (release 999)");
+  {
+    const { ctx, p } = await open({ width: 1280, height: 900 });
+    const mine = () => p.evaluate(() => {
+      const pr = JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {};
+      const day = Object.values(pr.daily || {})[0] || {}, hour = Object.values(pr.hourly || {})[0] || {};
+      const wk = Object.values(pr.service || {})[0] || {};
+      return { total: (pr.lifetime || {}).totalMs || 0, day: day.timeMs || 0, hour: hour.timeMs || 0, sessions: day.sessions || 0, runs: (pr.lifetime || {}).sessions || 0, svc: wk.ms || 0, svcRuns: wk.runs || 0 };
+    });
+    const before = await mine();
+    chk(before.total === 0 && before.day === 0 && before.svc === 0, "nothing is stored before a key is typed", JSON.stringify(before));
+    await p.click("#dispatcher-start button[type=submit]");
+    await p.waitForFunction(() => window.__dispatcher, null, { timeout: 5000 });
+    await p.focus("#dispatcher-address");
+    for (const ch of "12 N ELM") { await p.keyboard.type(ch); await p.waitForTimeout(150); }
+    const mid = await mine();
+    chk(mid.total === 0 && mid.svc === 0, "typing alone stores nothing until the call is sent or left", JSON.stringify(mid));
+    await p.evaluate(() => dispatchEvent(new Event("pagehide")));
+    const left = await mine();
+    chk(left.total > 0 && left.total === left.day && left.total === left.hour && left.total === left.svc && left.svcRuns === 1,
+      "a call left with the page counts its active time in Stats' lifetime, day and hour, and in Service, the same figure", JSON.stringify(left));
+    chk(left.sessions === 0 && left.runs === 0, "and makes no run", JSON.stringify(left));
+    await p.click("#dispatcher-send");
+    await p.waitForSelector("#dispatcher-result:not([hidden])", { timeout: 5000 }).catch(() => {});
+    await p.evaluate(() => dispatchEvent(new Event("pagehide")));
+    const sent = await mine();
+    chk(sent.total === left.total && sent.svcRuns === 1, "sending it after, or leaving after sending, counts it no more", JSON.stringify([left, sent]));
+    await p.click("#dispatcher-next");
+    await p.waitForFunction(() => window.__dispatcher && !document.getElementById("dispatcher-call").hidden, null, { timeout: 5000 }).catch(() => {});
+    await p.focus("#dispatcher-address");
+    for (const ch of "5 OAK") { await p.keyboard.type(ch); await p.waitForTimeout(150); }
+    await p.click("#dispatcher-send");
+    await p.waitForSelector("#dispatcher-result:not([hidden])", { timeout: 5000 }).catch(() => {});
+    const second = await mine();
+    chk(second.total > left.total && second.total === second.day && second.total === second.svc && second.svcRuns === 2, "a second call adds to the same figures", JSON.stringify(second));
     await ctx.close();
   }
 

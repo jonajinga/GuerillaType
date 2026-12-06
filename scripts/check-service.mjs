@@ -37,6 +37,14 @@
         out one request with no cookie, the table, the windows and the
         address, an older service's one line, your week from the
         profile. No sideways scroll at 390 px, nothing cut off.
+   Loose ends (release 999):
+     H. Node: the dispatcher's typing time reaches Stats' totals (lifetime,
+        the day, the hour) once, makes no run and no streak day, and sync
+        still adds a day across devices. Browser, in both builds: a shared
+        race (/r/, Type this test) begun again, left with Back, ended with
+        Esc or left with the page counts its typing to Service once, a
+        finished race once, never again when left or the page closes after,
+        and its card has the milestone line when it lands one.
    SHOTS=<dir> saves the board and Stats' section at 390 and 1440 px.
 
    Usage: node scripts/check-service.mjs
@@ -199,6 +207,34 @@ console.log("\n## D. One measure of time typing: site totals");
   ];
   const sum = st.summarize(rows, "2026-12-03");
   chk(sum.all.typed === 1200 && sum.all.secs === 1400, "Time typed on /totals/: the typed counter, and a day's seconds before it was counted", JSON.stringify(sum.all));
+}
+
+/* ================================================================ H */
+console.log("\n## H. Loose ends of release 311: a race left, the dispatcher's time in Stats");
+{
+  const rep = await import("../src/assets/js/service-report.js");
+  const { recomputeStreak, ADDITIVE, addMaps } = await import("../src/assets/js/sync/merge.js");
+  /* The dispatcher's typing time goes to Stats' totals in the three
+     places a run's save puts it, and counts no run and no streak day. */
+  const at = new Date(2026, 11, 6, 14, 30);
+  const prof = { sessions: [], daily: { "2026-12-05": { sessions: 2, timeMs: 60_000, chars: 100 } } };
+  rep.addTypedTime(prof, 5400, at);
+  rep.addTypedTime(prof, 2600, at);
+  const dayKey = Object.keys(prof.daily).find((k) => k !== "2026-12-05");
+  chk(prof.lifetime.totalMs === 8000 && prof.daily[dayKey].timeMs === 8000 && Object.values(prof.hourly)[0].timeMs === 8000, "time typed in a call goes to lifetime, today's day and this hour, added up", JSON.stringify([prof.lifetime, prof.daily[dayKey]]));
+  chk(prof.daily[dayKey].sessions === 0 && prof.lifetime.sessions === 0 && Object.keys(prof.hourly)[0].endsWith("T" + String(new Date().getHours()).padStart(2, "0")) === (new Date().getHours() === at.getHours()), "a call is no run: no run counted");
+  chk(recomputeStreak(prof.daily).lastDay === "2026-12-05", "and no streak day: a day's streak is read from its runs");
+  const before = JSON.stringify(prof);
+  rep.addTypedTime(prof, 0); rep.addTypedTime(prof, NaN); rep.addTypedTime(prof, -50); rep.addTypedTime(null, 1000);
+  chk(JSON.stringify(prof) === before, "no time, no number and no profile change nothing");
+  const two = addMaps({ [dayKey]: { sessions: 0, timeMs: 8000, chars: 0 } }, { [dayKey]: { sessions: 1, timeMs: 3000, chars: 50 } }, ADDITIVE.daily);
+  chk(two[dayKey] && two[dayKey].timeMs === 11_000 && two[dayKey].sessions === 1, "sync adds today's time across devices as before (release 248): a call here, a run there", JSON.stringify(two[dayKey]));
+
+  /* The pages keep the one-count rule in their code. */
+  const ghost = read("src/assets/js/share/ghost.js"), disp = read("src/assets/js/pages/dispatcher.js"), report = read("src/assets/js/service-report.js");
+  chk(/stats && b\.why !== "timing"\) addTypedTime\(p, ms\)/.test(report) && /run: true, stats: true \}\)/.test(disp), "the dispatcher sends its time to Stats through Service's one save, never timing no person could make");
+  chk(/start\(\) \{[^}]*?this\._reportLeft\(\);\s*this\._teardownRun\(\)/s.test(ghost) && /leave\(\) \{\s*this\._reportLeft\(\);/.test(ghost) && /destroy\(\) \{[^}]*?this\._reportLeft\(\)/s.test(ghost) && /addEventListener\("pagehide", this\._hide\)/.test(ghost), "a shared race reports when begun again, left, destroyed and left with the page");
+  chk(/e\._svcDone/.test(ghost) && /this\.engine\._svcDone = true/.test(ghost) && /res\._serviceLine = got\.line/.test(ghost) && /id="tt-service"/.test(ghost), "once for an engine, and the card has the line from the one report");
 }
 
 /* ================================================================ E */
@@ -385,6 +421,88 @@ if (B && built) {
       chk(!s.board && s.status === "The Service board is not open yet. Your points are kept, and go on it when it opens." && s.big === "5,400 service points", "an older service: one line, and your week still shows", JSON.stringify([s.status, s.board]));
       await ctx.close();
     }
+  }
+
+  /* ============================================================ H, browser */
+  console.log(`\n## H. A shared race: begun again, left, finished, accounts ${API ? "on" : "off"}`);
+  {
+    const LINK = `${B}/r/?v=1&wpm=62&raw=70&acc=96&con=88&dur=30&n=180&err=7&mode=words&lang=en-1k&lay=qwerty&d=2026-09-16#v=1&t=the%20quick%20brown%20fox%20jumps%20over%20it&o=3`;
+    const TEXT = "the quick brown fox jumps over it";
+    const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 }, serviceWorkers: "block" });
+    if (API) await ctx.route(`${API}/**`, (r) => r.fulfill({ status: 401, contentType: "application/json", body: '{"error":"unauthenticated"}', headers: { "access-control-allow-origin": new URL(B).origin, "access-control-allow-credentials": "true" } }));
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => errors.push(`race: ${String(e).slice(0, 200)}`));
+    await p.goto(LINK, { waitUntil: "load" });
+    await p.waitForSelector("#tt-type-this", { state: "visible", timeout: 15000 }).catch(() => {});
+    const plain = await p.evaluate(() => localStorage.getItem("tt:profiles"));
+    const week = weekOf(Date.now());
+    const mine = () => p.evaluate((wk) => { const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]"); const e = ((ps[0] || {}).service || {})[wk] || {}; return { pts: e.pts || 0, ms: e.ms || 0, runs: e.runs || 0 }; }, week);
+    const begin = async () => {
+      await p.evaluate(() => { const b = document.getElementById("tt-type-this"); if (b && b.offsetParent) b.click(); else { const a = document.querySelector("[data-ghost-again]"); if (a) a.click(); else document.querySelector("[data-ghost-restart]").click(); } });
+      await p.waitForSelector("#tt-ghost-input", { timeout: 8000 });
+      await p.click("#tt-ghost-input", { force: true }).catch(() => {});
+    };
+    const type = async (n, gap = 120) => { for (let i = 0; i < n; i++) { await p.keyboard.type(TEXT[i]); await p.waitForTimeout(gap); } };
+    await begin();
+    chk(plain === null || !/service/.test(plain), "a plain visit to a shared run stores no Service count", String(plain).slice(0, 60));
+    chk((await mine()).runs === 0 && (await mine()).ms === 0, "and nothing is counted before a key");
+
+    /* Begun again. */
+    await type(12);
+    await p.click("[data-ghost-restart]");
+    await p.waitForSelector("#tt-ghost-input", { timeout: 8000 });
+    const a = await mine();
+    chk(a.runs === 1 && a.ms >= 1000 && a.ms <= 3000, "a race begun again counts the typing it had, as one run", JSON.stringify(a));
+    /* Left with Back to their run. */
+    await p.click("#tt-ghost-input", { force: true }).catch(() => {});
+    await type(12);
+    await p.click("[data-ghost-leave]");
+    await p.waitForTimeout(200);
+    const b = await mine();
+    chk(b.runs === 2 && b.ms > a.ms, "a race left with Back to their run counts too", JSON.stringify(b));
+    /* Left with the page, twice: once. */
+    await begin();
+    await type(12);
+    await p.evaluate(() => { dispatchEvent(new Event("pagehide")); dispatchEvent(new Event("pagehide")); });
+    const c = await mine();
+    chk(c.runs === 3 && c.ms > b.ms, "a race left with the page counts, and a second pagehide counts nothing more", JSON.stringify(c));
+    await p.click("[data-ghost-restart]");
+    await p.waitForSelector("#tt-ghost-input", { timeout: 8000 });
+    await p.click("[data-ghost-leave]");
+    await p.evaluate(() => dispatchEvent(new Event("pagehide")));
+    const d = await mine();
+    chk(d.runs === 3 && d.ms === c.ms, "and begun again or left after that does not count it again", JSON.stringify([c, d]));
+    /* Ended with Esc. */
+    await begin();
+    await type(12);
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(250);
+    await p.evaluate(() => { const l = document.querySelector("[data-ghost-leave]"); if (l) l.click(); dispatchEvent(new Event("pagehide")); });
+    const e1 = await mine();
+    chk(e1.runs === 4 && e1.ms > d.ms, "a race ended with Esc counts once, however it is left after", JSON.stringify(e1));
+
+    /* Finished: counted once, with the milestone line when it lands one. */
+    await p.evaluate(async ({ wk }) => {
+      const m = await import("/assets/js/profiles.js");
+      m.updateActive((pr) => { pr.service[wk].pts = 3597; return pr; });
+    }, { wk: week });
+    await begin();
+    await type(TEXT.length, 250);
+    await p.waitForSelector("[data-ghost-vs]", { timeout: 15000 });
+    const f = await mine();
+    const line = await p.evaluate(() => (document.getElementById("tt-service") || {}).textContent || "");
+    chk(f.runs === 5 && f.ms > e1.ms && f.pts >= 3600, "a finished race counts once", JSON.stringify(f));
+    chk(line === milestoneLine(3597, 3610) && line === "Service milestone: +20 coins", "and the card shows the milestone line the solo card shows", line);
+    await p.click("[data-ghost-leave]");
+    await p.evaluate(() => dispatchEvent(new Event("pagehide")));
+    const g = await mine();
+    chk(g.runs === 5 && g.ms === f.ms, "a finished race is not counted again when it is left or the page closes", JSON.stringify([f, g]));
+    /* A race that lands no milestone has no line. */
+    await begin();
+    await type(TEXT.length);
+    await p.waitForSelector("[data-ghost-vs]", { timeout: 15000 });
+    chk(!(await p.$("#tt-service")), "a race that lands no milestone has no line");
+    await ctx.close();
   }
   chk(!errors.length, "no page errors", errors.join(" | "));
   await browser.close();
