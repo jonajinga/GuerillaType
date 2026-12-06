@@ -390,7 +390,11 @@
 /* A new personal best, said once, in the line over the speed: words in
    the ink, no pill and no picture. */
 .results--run .results__lead .results__pr{padding:0;background:transparent;color:var(--fg-0);border-radius:0;font-size:var(--fs-200)}
-.results--run .results__lead--best{margin-bottom:var(--space-1)}
+/* The label has a line of its own, with what it beat under it, at every
+   width; both wrap rather than run past the card. */
+.results--run .results__lead--best{flex-direction:column;flex-wrap:nowrap;gap:.15rem;margin-bottom:var(--space-1)}
+.results--run .results__lead--best > *{max-width:100%;overflow-wrap:anywhere}
+.results--run .results__lead--best .results__pr{white-space:normal}
 /* A flex line, so the space between the number and its unit is not a
    space of the number's size. The size follows the figure's length
    (--len, util/results-layout.js), so a speed to two places in any

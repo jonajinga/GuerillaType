@@ -30,6 +30,16 @@
         covers three to a row, and every link and button at least 44 px
         tall.
      F. No errors on any page.
+     G. A book's details, set in groups (the owner, December 5, 2026), at
+        1440, 390 and 320: the head, a thin bar with the share typed and
+        the chapter and paragraph counts beside it, the times as a real
+        table (Read and Type; the book, the chapter, the page) with one
+        line under it that names the speed, the source at the foot as one
+        line with a named i button, its rights and release date only in
+        the i box, no ellipsis anywhere, and nothing spilling sideways. A
+        story, a speech and a play show their words and parts the same way.
+        The description's credit is a small "Description: Standard Ebooks"
+        beside More.
 
    Run: BASE_URL=http://127.0.0.1:8910 node scripts/check-book-page.mjs */
 
@@ -246,6 +256,72 @@ for (const w of [390, 320]) {
   const s2 = await short(page, ".author-view__back");
   chk(s.length === 0 && s2.length === 0, `${w}: every link and button at least 44 px tall`, JSON.stringify([...s, ...s2].slice(0, 6)));
   await ctx.close();
+}
+
+console.log("\nG. a book's details, set in groups");
+const DETAILS = [
+  ["/library/a-christmas-carol/", "book", "Standard Ebooks"],
+  ["/library/dracula/", "book", ""],
+  ["/stories/" + (process.env.STORY || "the-1000000-bank-note"), "story", ""],
+  ["/speeches/gettysburg-address/", "speech", ""],
+  ["/plays/hamlet-act-3-scene-1/", "play", "Standard Ebooks"],
+];
+for (const [url, kind] of DETAILS) {
+  for (const w of [1440, 390, 320]) {
+    const { ctx, page } = await open(url, w);
+    const miss = await page.$("#book-details-open");
+    if (!miss) { chk(false, `${kind} ${url}: the page has its details button`); await ctx.close(); continue; }
+    const head = await page.evaluate(() => { const c = document.querySelector(".book-header__credit"); return c && { text: c.textContent.replace(/\s+/g, " ").trim(), more: !!c.querySelector(".book-header__more") }; });
+    if (head) chk(/Description: Standard Ebooks$/.test(head.text) && !/From the description/.test(head.text), `${kind} ${w}: the description's credit is "Description: Standard Ebooks"${head.more ? ", beside More" : ""}`, head.text);
+    await page.click("#book-details-open");
+    await page.waitForSelector("#book-details[open]", { timeout: 5000 });
+    await page.waitForTimeout(300);
+    const v = await page.evaluate(() => {
+      const d = document.getElementById("book-details");
+      const q = (s) => d.querySelector(s);
+      const bar = q("#book-details-bar");
+      const rows = [...d.querySelectorAll("#book-times tbody tr")].filter((r) => !r.hidden && r.getClientRects().length).map((r) => [r.querySelector("th").textContent.trim(), ...[...r.querySelectorAll("td")].map((t) => t.textContent.trim())]);
+      const credit = q(".book-details__credit");
+      const info = credit && credit.querySelector(".info-btn");
+      const sheet = info && document.getElementById(info.getAttribute("data-opens"));
+      const order = ["#book-details-bar", ".book-times", ".book-details__credit", ".book-details__actions"].map((s) => { const e = q(s); return e ? Math.round(e.getBoundingClientRect().top) : -1; });
+      return {
+        bar: bar && { role: bar.getAttribute("role"), name: bar.getAttribute("aria-label"), h: bar.getBoundingClientRect().height },
+        typed: q("#book-progress").parentElement.textContent.replace(/\s+/g, " ").trim(),
+        figures: [...d.querySelectorAll(".book-details__figure")].map((f) => f.textContent.replace(/\s+/g, " ").trim()),
+        table: !!q("table#book-times") && !!q("#book-times caption") && [...d.querySelectorAll("#book-times thead th")].map((h) => h.getAttribute("scope") + ":" + h.textContent.trim()).join("|"),
+        rowHeads: [...d.querySelectorAll("#book-times tbody th")].every((h) => h.getAttribute("scope") === "row"),
+        rows,
+        note: q("[data-time-note]").textContent.trim(),
+        credit: credit && credit.textContent.replace(/\s+/g, " ").trim(),
+        creditHasRights: credit && /public domain|released on|dedicate/.test(credit.textContent),
+        info: info && { name: info.getAttribute("aria-label"), h: info.getBoundingClientRect().height, w: info.getBoundingClientRect().width, sheet: !!sheet, sheetText: sheet ? sheet.querySelector(".info-sheet__text").textContent.trim() : "", sheetLink: sheet ? [...sheet.querySelectorAll(".info-sheet__text a")].map((a) => a.textContent) : [], lineLinks: credit ? credit.querySelectorAll("a:not(.info-btn)").length : 0 },
+        order,
+        text: d.innerText,
+        side: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        dlgSide: d.scrollWidth - d.clientWidth,
+      };
+    });
+    const tag = `${kind} ${w}`;
+    chk(v.bar && v.bar.role === "progressbar" && v.bar.name === "Typed" && v.bar.h <= 6 && /^\d+% typed/.test(v.typed), `${tag}: a thin bar with the share typed`, JSON.stringify([v.bar, v.typed]));
+    chk(v.figures.length >= (kind === "book" ? 2 : 1) && v.figures.every((f) => /^[\d,]+ [a-z]+$/.test(f)), `${tag}: the counts as small figures (${v.figures.join(", ")})`, JSON.stringify(v.figures));
+    chk(/^col:Part of the [a-z]+\|col:Read\|col:Type$/.test(v.table) && v.rowHeads && v.rows.length >= 1 && v.rows[0][0] === kind[0].toUpperCase() + kind.slice(1) && v.rows.every((r) => r.length === 3 && /^(About|Under) /i.test(r[1]) && /^(About|Under) /i.test(r[2])), `${tag}: the times are a real table, Read and Type, with row headers (${v.rows.map((r) => r[0]).join(", ")})`, JSON.stringify(v));
+    chk(/^Times at (your recent speed, )?[\d.,]+ [a-z]+\.$/.test(v.note), `${tag}: one line under it names the speed`, v.note);
+    chk(v.credit && /^Text from /.test(v.credit) && !v.creditHasRights, `${tag}: the source is one line, its rights not in it`, v.credit);
+    chk(!!(v.info && v.info.sheet && /^About /.test(v.info.name) && v.info.h >= 44 && v.info.w >= 44 && v.info.sheetText.length > 20) || (kind === "book" && !v.info), `${tag}: the i box beside it has a name and carries the rights`, JSON.stringify(v.info));
+    chk(!v.info || (v.info.lineLinks === 0 && v.info.sheetLink.includes("Open the edition")), `${tag}: the edition's link is in the i box, so the line holds one control`, JSON.stringify(v.info && [v.info.lineLinks, v.info.sheetLink]));
+    chk(!/\u2026|\.\.\./.test(v.text), `${tag}: no ellipsis in the details`);
+    chk(v.order.every((t, i) => t >= 0 && (i === 0 || t >= v.order[i - 1])), `${tag}: in order: progress, times, source, then Share and Reset`, JSON.stringify(v.order));
+    chk(v.side <= 0 && v.dlgSide <= 0, `${tag}: nothing spills sideways`, `${v.side} ${v.dlgSide}`);
+    if (kind === "play") chk(/\bFirst released on|first released on/i.test(v.info ? v.info.sheetText : ""), `${tag}: the i box gives the edition's release date`, v.info && v.info.sheetText);
+    if (w === 1440 && v.info) {
+      await page.click("#book-details .book-details__credit .info-btn");
+      await page.waitForSelector("#book-source-about[open]", { timeout: 4000 }).catch(() => {});
+      chk(await page.evaluate(() => document.getElementById("book-source-about").open), `${tag}: the i button opens its box`);
+      await page.keyboard.press("Escape");
+    }
+    await ctx.close();
+  }
 }
 
 console.log("\nF. no errors");

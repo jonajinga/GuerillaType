@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 304: The keyboard teaches (2026-12-06)
+
+Release K1 of the keyboards plan (`plans/keyboards.md`), the owner's answers of December 5, 2026: all four teaching aids, Calm by default, and the on-screen keyboard still off on a first visit.
+
+- Mistakes on the keys (`viz/live-keyboard.js`, `markMistake`; `practice-boot.js` passes the engine's `onError` to it): the key that should have been pressed glows warm (`is-missed`), the key pressed is outlined with a dashed line (`is-wrong`) and shakes 2 units (`is-shaking`), for 400 ms, on the right caps of every layout. The key handler only passes the two characters on; the marks are drawn in the next frame. Nothing in the "static" mode. With reduced motion, from the device or the new switch, the same marks show and nothing moves (`live-aids.css`).
+- Home row bumps (`keyboard-geometry.js`, `homeBumps`): a short bar near the top of each index finger's resting key, by physical key, so Dvorak's carry U and H and Colemak's T and N; J on the left-handed one-handed Dvorak, G on the right-handed one, 5 on the numpad. They match the hand guide's resting keys, and `onscreen-keyboard` holds the two together for every layout and shape.
+- Finger zones: the tints already there (Settings, Keyboard, Color-code keyboard by finger, on by default) are now held to 4.5 to 1 for every legend in both themes by `onscreen-keyboard`, section F. No change to their colors.
+- The switch: `keyboardStill` (Settings, Keyboard, "Keep the keyboard still", anchor `pref-keyboardStill`), off by default, sets `data-still` on the keyboard.
+- The flash guard (`viz/flash-guard.js`): a cap goes from dark to lit only if fewer than three flashes began or ended on it in the last second, and a saturated red (WCAG's definition) is refused outright. The next key, the key pressed and the mistake marks all ask it, and a repeated letter no longer clears and lights its cap again. New gate `flash` (`npm run flash`): the guard in node, the stylesheet's animations, and the keyboard in a browser at 20 keys a second in both themes and each lighting mode, read frame by frame.
+- `typing-perf` now runs with the keyboard on (both lighting modes, every fifth key wrong): the keydown handler's 99th percentile, the frame callbacks', and the layout reads per key.
+
 ## Release 303: Keyboards, I: owned and on the desk (2026-12-06)
 
 - New: The Supply Depot and Your cache gain a third part, Keyboards (You, Keyboards, Quarters): 31 keyboards in six groups (Boards, Keycaps, Cases, Artisan keys, Cables, Wrist rests), priced by grade (50, 150, 400). A keyboard is a Depot item of a Keyboard slot, bought, sold back at half and traded as gear is, and never worn: the body always holds the G board.
@@ -45,6 +56,42 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - New: A calendar on the wall of your quarters marks the days you practiced this month. At the Tent, which has no wall, it hangs on the canvas behind the crate (on the rope at the open quarters, on the rock and the shell at the cave and the bell). A day you did not practice is a quiet dot, never crossed out. A visitor sees it only with Show my activity on.
 - New: From the Bungalow up, today's mission is a card pinned over the desk, ticked as you go. A visitor never sees it. The room's description gains a sentence for each.
+## Release 293: Pictures for the myths (2026-12-05)
+
+The owner's request (December 5, 2026: "myths should have artwork if we can find some that go well with them"; plans/quality-wave.md, item 13c, and the owner's answer under it).
+
+- Each myth story has one public-domain picture, 136 of the 137 stories. Sir Gawain's Marriage goes without: the page its only candidate came from names no artist, date or origin, so its rights cannot be confirmed. The pictures and their thumbnails are in `src/assets/img/myths/`; `src/data/myth-pictures.json` holds each one's work, artist, year, source, kind, alt text and rights, and the part of every telling that shows it. `scripts/make-myth-pictures.mjs` writes both from the folder the pictures were found in; `scripts/lib/myth-rights.mjs` writes the rights words from each picture's basis, as `cover-rights.mjs` does for the covers. The notes on how well a picture fits its story were for the owner's review and are not in the data. `src/_data/myths.js` joins each part to its picture.
+- On /myths/ a row shows the thumbnail, 40 pixels square with its size set, loaded lazily, with the picture's alt text. A print or a drawing sits on a light mat (`--mat`, in both themes). The pictures are never on the typing page.
+- In the reading view (`/read/?myth=`) the picture sits at the top, fetched before the text is drawn so nothing moves, with one line of credit (work in italics, artist, year) and an i button (`reader/myth-picture.js`). The picture viewer opens it, with the same line and the same rights, from the picture in the reader or a thumbnail on the list (`data-picture`, `data-picture-mat`, and `data-cover="myth:<id>"`, read from `/data/myth-pictures.json`). `pages/library-extras.css` joined the reader's stylesheets.
+- The Myths page's About sheet and the site map link /myths/credits/ (menu-coverage needs the page within two clicks); /myths/credits/ lists every work with its artist, year, source and rights; /license/ names the pictures and links it; THIRD-PARTY-NOTICES.md lists each in a new "Myth pictures" section.
+- New gate `check-myth-pictures` (`npm run myth-pictures`).
+
+## Release 292: Plainer book pages (2026-12-05)
+
+The first of the owner's tidying wave (TODO.md, "plainer pages, crowded text tidied"; accepted December 5, 2026): the book pages and the picture viewer, set out as plainly as the book details dialog was asked to be.
+
+- A book's, story's, speech's or play's source is one line under the details ("Text from the Standard Ebooks edition. Translated by ..."); its rights reason and release date moved into an i box beside it (`partials/book-reader.njk`, an `infoSheet` beside the dialog). The description's credit in the head is a small "Description: Standard Ebooks" beside More.
+- The details are in groups: the head, a thin bar with the share typed and the counts as two figures (chapters and paragraphs for a book, words and parts for a story, speech or play), a Read and Type table for the book, the chapter and the page with "Times at your recent speed, N cpm." under it (in the person's unit, `util/time-fill.js`, `[data-time-row]` and `[data-time-note]`), the popular passages, then the source at the foot.
+- Popular passages show their first eight words whole, never an ellipsis, and "Counted once" or "Counted 14 times"; the note on how they are counted is in the section's i box. (The service counts highlights and typed ends together, so the rows say "Counted", not "Typed" or "Highlighted".)
+- The picture viewer shows one line, the work in italics, the artist and the year, with an i button for the rights. `scripts/lib/cover-rights.mjs` writes those words; `scripts/fetch-covers.mjs` and every `license` in `scripts/lib/covers.json` now use them, with no mention of a repository's files. `THIRD-PARTY-NOTICES.md` is written again from the record. Two artists the colophon parser had misread were set right (Thomas Lawrence; Giovanni Bellini and Titian).
+- Gates changed with the sentences they pinned: `author-notes`, `book-page` (new section G), `library-extras`, `popular-passages`, `covers`.
+
+## Release 291: A personal best, plainly (2026-12-05)
+
+- The card's New personal best label has a line of its own, with the gain under it (`.results--run .results__lead--best` is a column; both wrap, never cut), at 320 to 1440 px in both themes.
+- The Depot effect a person wears is kept on the card's data (`card.fx`, like `who` and `coins`), so a card laid out again (a rank line, the crowd line, a board's reply: `head.innerHTML` is rebuilt each time) puts the same node back and sets its animations to the time it had run, rather than losing it or starting it over. The fireworks layer was not the cause. `check-results-card` section P covers both.
+
+## Release 290: Silver Blaze's race card (2026-12-05)
+
+- The saved text of "Silver Blaze" had dropped the numbers before the six horses on the race card, so it no longer matched what the import gives from its source. Regenerated from the source; the stories list, the search list and /stories/ agree again (665).
+
+## Release 289: Names that fit their plates (2026-12-05)
+
+The owner's screenshot showed "Squad Leader CrimsonCypress" running past the right edge of the brass nameplate on the You page. Text is never cut off, so a long rank and handle now stay on the plate.
+
+- `nameplateSvg` (`lib/og/item-views.js`) fits each plate's words to a text box kept in one table (`PLATE_BOX`): from the words' x to a right limit that leaves the margin the plate leaves on the left (a ribbon against its band, not its tails). The size steps down from the drawing's to 12 as the estimate needs; past that the rank takes one line and the handle the next, both centered on the face, each sized to fit and never under 10. A plate's highlight copy and its ink get the same size and lines. The words drawn as bars fit the same way.
+- `fitPlateText(svg)` measures the lines in the browser and nudges the size down until every line fits, from the estimate each time; no `textLength` stretching. `you-head.js` calls it when the plate is set and again when the fonts are ready.
+- New gate `nameplate-fit`: all seven plates with the longest rank and handle and with short pairs, in light and dark, as drawn and after fitting, each line inside the plate's face.
 
 ## Release 288: Walls and floors for your quarters (2026-12-05)
 

@@ -45,6 +45,7 @@ const PAGES = [
   ["a long book, zen", "/read/?book=the-moon-pool&zen=1"],
   ["an encyclopedia article", "/read/?eb=a"],
   ["myths", "/myths/"],
+  ["a myth, with its picture", "/read/?myth=prometheus-and-pandora-1"],
   ["recipes", "/recipes/"],
   ["the dictionary", "/library/dictionary/"],
   ["guide", "/guide/"],

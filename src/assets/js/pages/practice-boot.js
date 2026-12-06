@@ -62,7 +62,7 @@ import { getLessonById, lessonText, loadCourseOrder, loadLessons, reviewText, ke
 import { weakestKeys } from "../engine/weak-keys.js";
 import { passRule, missedRule, lessonPassed, nextInCourse, courseNumber, isRetiredLesson, RETIRED_LINE, reviewAfter } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules, sourceLists, sourceCount, streamPool, drillOutcome } from "../engine/challenge-runner.js";
-import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize } from "../viz/live-keyboard.js";
+import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize, setKeyboardStill, markMistake } from "../viz/live-keyboard.js";
 import { mountHandGuide, showHandGuide, handGuideNext, handGuideWanted, handGuideShown } from "../viz/hand-guide.js";
 import { keyboardLook, boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm, setTickerUnit } from "../viz/live-ticker.js";
@@ -506,13 +506,18 @@ function paintBestEffect(r) {
     await lazy.loadDepotItems([id]);
     const art = lazy.depotItemArt(id);
     const head = resultsEl.querySelector(".results__head");
-    if (!art || art.kind !== "effect" || !head || head.querySelector(".results__fx")) return;
+    const card = resultsEl._card;
+    if (!art || art.kind !== "effect" || !head || !card || card.fx || head.querySelector(".results__fx")) return;
     const play = !r._fxPlayed && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     r._fxPlayed = true;
     const el = document.createElement("span");
     el.className = "results__fx";
     el.setAttribute("aria-hidden", "true");
     el.innerHTML = views.effectSvg(art, { width: 240, seed: "fx", play, withCss: true });
+    /* Kept on the card's data, so a card laid out again (util/results-
+       layout.js) puts this same node back and resumes it. */
+    el._fxAt = document.timeline.currentTime;
+    card.fx = el;
     head.appendChild(el);
   }).catch(() => {});
 }
@@ -3665,6 +3670,13 @@ function startEngine(target) {
     ...modKeys(layoutInputOptions(), modIds),
     adaptive: adaptiveStream,
     onTick: onEngineTick,
+    /* A wrong key shows on the on-screen keyboard (viz/live-keyboard.js,
+       markMistake): the key that was meant and the key that was pressed.
+       The key handler only passes the two characters on; the marks are
+       drawn in the next frame. */
+    onError: (ch, expected) => {
+      if (engine) markMistake(ch, hintKey(keyFor(expected, engine.plainLetters)));
+    },
     onFinish: handleFinish,
     onRunning: markRunning,
     onBegin: () => { runProfileId = getActiveId(); noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; },
@@ -3909,6 +3921,7 @@ function startEngine(target) {
     /* What it lights and how wide it is (Settings > Visual aids). */
     setKeyboardMode(prefs.keyboardMode);
     setKeyboardSize(prefs.keyboardSize);
+    setKeyboardStill(prefs.keyboardStill === true);
     showLiveKeyboard(true);
     rememberKeyboardBox(boxKey(drawnLayout(prefs, runLayout()), look));
     highlightChar(firstCh || null);

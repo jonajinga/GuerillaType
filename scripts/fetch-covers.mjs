@@ -78,6 +78,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { standardEbooksRights, GUTENBERG_RIGHTS, tidyArtist, tidyYear } from "./lib/cover-rights.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "src/assets/img/covers");
@@ -251,9 +252,12 @@ async function fetchRepo(repo, work, rec, { cut: doCut = !NO_CUT } = {}) {
       commit,
       file: `https://github.com/standardebooks/${repo}/blob/${commit}/images/cover.jpg`,
       original: `${size.width}x${size.height}`,
-      picture: { title: pic.title, form: pic.form, year: pic.year, artist: pic.artist },
+      picture: { title: pic.title, form: pic.form, year: tidyYear(pic.year), artist: tidyArtist(pic.artist) },
       credit: pic.sentence,
-      license: "Standard Ebooks dedicates its cover art to the public domain under CC0 1.0, and the work it is adapted from is believed to be in the US public domain (the repository's LICENSE.md and Uncopyright page).",
+      /* The rights in plain words, for the picture viewer's i box
+         (lib/cover-rights.mjs). The checks above (LICENSE.md and the
+         Uncopyright page) are how the build knows; a reader needs not. */
+      license: standardEbooksRights({ ...pic, year: tidyYear(pic.year), artist: tidyArtist(pic.artist) }),
       alt: altFor(pic),
       ...out,
       v,
@@ -336,12 +340,10 @@ const EDITIONS = {
   R: {
     artist: "Arthur Rackham", year: "1912", ebook: 11339,
     book: "Aesop's Fables, translated by V. S. Vernon Jones, illustrated by Arthur Rackham (London: Heinemann; New York: Doubleday, Page, 1912)",
-    license: "Published in 1912, so in the US public domain; Rackham died in 1939, so it is in the public domain wherever the term is the artist's life plus 70 years. The scan is Project Gutenberg's (ebook 11339), a faithful copy, which adds no copyright.",
   },
   W: {
     artist: "Milo Winter", year: "1919", ebook: 19994,
     book: "The Aesop for Children, with pictures by Milo Winter (Chicago: Rand McNally, 1919)",
-    license: "Published in 1919 and in the US public domain since 1 January 2015. Winter died in 1956, so where the term is the artist's life plus 70 years it ends on 1 January 2027. The scan is Project Gutenberg's (ebook 19994), a faithful copy, which adds no copyright.",
   },
 };
 
@@ -416,7 +418,7 @@ async function aesop(rDir, wDir, rec) {
       original: `${pick.w}x${pick.h}`,
       picture: { title: caption, form: "illustration", year: e.year, artist: e.artist },
       credit: `${e.artist}'s picture for "${caption}" in ${e.book}.`,
-      license: e.license,
+      license: GUTENBERG_RIGHTS[e.artist],
       alt: `${e.artist}'s picture for ${caption}`,
       ...out,
     };

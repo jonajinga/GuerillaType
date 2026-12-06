@@ -213,6 +213,8 @@ Phases 0 to 4, 6 and the building part of 7 went to main together on 14 November
 
 **And for one sheet for every thing (December 6, 2026).** Release 301 puts a You and Quarters switch on the Supply Depot and Your cache, and rows at their foot. The Depot fell by far more than it gained: 187 interface words to 122 at 390 with accounts off (193 to 128 on), and 4.6 screens tall to 3.2. Under the same standing word, the few measures the switch adds were raised to what they measure, in both builds: the Depot's controls in the first screen at 390 from 12 to 14 off and 13 to 15 on; Your cache's words from 64 to 68 and 89 to 93 off, 72 to 76 and 102 to 106 on, and its controls in the first screen at 1440 from 11 to 12 off and 13 to 14 on. Every other measure on the two pages was lowered to what it measures.
 
+**And for the keyboard that teaches (December 6, 2026).** Release 304 adds one switch to Settings, Keyboard: "Keep the keyboard still". Under the owner's standing word of December 5, 2026, /settings/keyboard/ was raised by what it adds, in both builds: words 111 to 115 and 171 to 175 with accounts off, 114 to 118 and 185 to 189 with accounts on, and controls in the first screen at 1440 from 28 to 29 off and 30 to 31 on.
+
 **Choices made without asking**, while the owner slept:
 - Small buttons keep their look, with the area that answers a press widened to 44 px.
 - Test rules has a default level, Standard, so Reset returns to it.
