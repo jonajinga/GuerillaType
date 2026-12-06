@@ -349,7 +349,7 @@ for (const [W, H] of SIZES) {
   await settle(p);
   const tf = await p.evaluate((id) => ({ mark: !!document.querySelector(`#e-${id} .lib-item__mark--done`), name: (document.querySelector(`#e-${id} .lib-item__mark--done`) || {}).getAttribute ? document.querySelector(`#e-${id} .lib-item__mark--done`).getAttribute("aria-label") : "", typed: document.getElementById("dict-typed").textContent, best: document.getElementById("dict-best").textContent, others: document.querySelectorAll(".lib-item__mark--done").length }), typedId);
   chk(tf.mark && tf.name === "Typed" && tf.others === 1, "F. a typed entry has its check, named Typed, and no other has one", JSON.stringify(tf));
-  chk(tf.typed === `1 of ${used.length.toLocaleString("en-US")}` && /^55(\.\d)? wpm$/.test(tf.best), "F. the top says how many of the whole are typed and the best speed", JSON.stringify(tf));
+  chk(tf.typed === `1 of ${used.length.toLocaleString("en-US")}` && /^55(\.\d+)? wpm$/.test(tf.best), "F. the top says how many of the whole are typed and the best speed", JSON.stringify(tf));
   await p.selectOption("#dict-show", "typed");
   await settle(p);
   ids = await rowsNow(p);

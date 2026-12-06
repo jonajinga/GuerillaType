@@ -370,10 +370,11 @@ console.log("\nThe page of every list, folded");
       "the credits are folded, whole, under Sources and credits, the Tatoeba CC BY credit and its deed among them", srcText.slice(0, 80));
     /* Release 294 (the owner, December 5, 2026): the credits are a small
        table of list, source and license, not three paragraphs. */
-    const trows = [...src.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((m) => m[1]);
-    chk(/<table\b[^>]*fact-table/.test(src) && /<caption[^>]*>[^<]*<\/caption>/.test(src)
-      && /<th scope="col">List<\/th><th scope="col">Source<\/th><th scope="col">License<\/th>/.test(src)
-      && trows.length >= 6 && trows.every((r) => /^<th scope="row">/.test(r) && (r.match(/<td>/g) || []).length === 2),
+    /* The built page is minified (closing tags left out), so rows are cut at each <tr>. */
+    const trows = src.split(/<tr\b[^>]*>/).slice(2);
+    chk(/<table\b[^>]*fact-table/.test(src) && /<caption\b/.test(src)
+      && /<th scope=(?:"|)col(?:"|)>List(?=<)[\s\S]*?<th scope=(?:"|)col(?:"|)>Source(?=<)[\s\S]*?<th scope=(?:"|)col(?:"|)>License(?=<)/.test(src)
+      && trows.length >= 6 && trows.every((r) => /^<th scope=(?:"|)row(?:"|)>/.test(r) && (r.match(/<td\b/g) || []).length === 2),
       "the credits are a table with a caption and the columns List, Source and License, a row header in each of its rows", `${trows.length} rows`);
     chk(!/wordlist-group__note/.test(src.replace(/<p class="fact-table-note">/g, "")) && (src.match(/<p\b/g) || []).length === 1,
       "the credits hold one short note under the table and no paragraphs of source");
