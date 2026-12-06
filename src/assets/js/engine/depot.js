@@ -69,14 +69,22 @@
 
    Pure: no DOM, no storage. scripts/check-depot.mjs tests it in node. */
 
-import { ITEMS, SEASON_NAMES } from "./depot-catalog.js";
+import { ITEMS as GEAR, SEASON_NAMES } from "./depot-catalog.js";
+import { KEYBOARDS } from "./keyboard-catalog.js";
+import { partnerItem, partnerOnSale } from "./partner-keyboards.js";
 import { indexProfile, missionOf, progressOf, campaignOf, weekStart, usualSpeed, hash, KINDS, periodsOf, SWAP_ID } from "./missions.js";
 import { localDayIso } from "../util/format.js";
-import { spentOf as quartersSpent } from "./quarters.js";
+import { spentOf as quartersSpent, refundedOf as quartersRefunded, SELL_SHARE, COOLDOWN_MS, sellPriceOfKey, isSellableKey, purchasesQ, tradesQ, heldKeys, PREFIX as Q_PREFIX } from "./quarters.js";
 import { rankById } from "./rank.js";
 import { ACHIEVEMENT_IDS, ACHIEVEMENT_ALIASES } from "./achievement-ids.js";
 
-export { ITEMS, SEASON_NAMES };
+/* The keyboards (release 303, WQ6; plans/keyboards.md) are Depot items of
+   the Keyboard slot: bought, sold back at half and traded as gear is, by
+   id and by grade. Each carries the definition that draws it. None is
+   worn: the body always holds the G board (the owner, November 28, 2026),
+   and a keyboard a person owns sits on the desk in their quarters. */
+export const ITEMS = Object.freeze([...GEAR, ...KEYBOARDS.map((k) => Object.freeze({ id: k.id, name: k.name, slot: "keyboard", group: k.group, grade: k.grade, season: null, ...(k.note ? { note: k.note } : {}) }))]);
+export { SEASON_NAMES };
 
 /* ---------------------------------------------------------------- *
  * Prices and rewards                                                 *
@@ -109,7 +117,12 @@ export const SLOTS = Object.freeze([
   { id: "cursor", name: "Cursor" },
   { id: "nameplate", name: "Nameplate" },
   { id: "effect", name: "Personal best effect" },
+  { id: "keyboard", name: "Keyboard" },
 ]);
+/* Owned but never worn in the picture: a keyboard sits on the desk of
+   your quarters (engine/quarters.js, the Keyboard place). */
+export const NOT_WORN = Object.freeze(["keyboard"]);
+const wearable = (it) => !!it && !NOT_WORN.includes(it.slot);
 /* One of each is worn, and none counts as gear: the frame, the bandana,
    and the four that are not drawn in the picture (release 195). */
 export const ONE_SLOTS = Object.freeze(["frame", "bandana", "background", "cursor", "nameplate", "effect"]);
@@ -118,7 +131,8 @@ export const ONE_SLOTS = Object.freeze(["frame", "bandana", "background", "curso
 export const GEAR_SLOTS = Object.freeze(["head", "face", "neck", "back", "flag"]);
 export const MAX_GEAR = 4;
 
-export const itemById = (id) => ITEMS.find((it) => it.id === id) || null;
+/* The catalog, then the keyboards made with partners (engine/partner-keyboards.js; none unless the account service has told this page of them). */
+export const itemById = (id) => ITEMS.find((it) => it.id === id) || partnerItem(id);
 export const priceOf = (it) => (it && PRICES[it.grade] != null ? PRICES[it.grade] : null);
 /* Nothing in the catalog is held back by name: the owner's red and gold
    beret joined the Depot as a Unique item, and the olive, navy and sand
@@ -184,6 +198,7 @@ export const SEASON_WHEN = Object.freeze({
 /* Is the item sold on `date`? A grade that is sold (not Revolutionary),
    and in season if it has one. */
 export function forSale(it, date = new Date()) {
+  if (it && it.partner && !partnerOnSale(it, date)) return false;
   if (!it || neverSold(it) || !SOLD_GRADES.includes(it.grade) || priceOf(it) == null) return false;
   return !it.season || inSeason(it.season, date);
 }
@@ -214,7 +229,7 @@ export function depotOf(profile) {
    only ever loses coins; and the latest event of an item (bought, traded
    in or out, sold back) decides whether it is held, so an older record
    from another device cannot bring a sold item back. */
-export const SELL_SHARE = 0.5;
+export { SELL_SHARE };
 export const refundOf = (it) => (priceOf(it) == null ? 0 : Math.floor(priceOf(it) * SELL_SHARE));
 const atOf = (r) => (typeof obj(r).at === "string" ? r.at : "");
 export function purchasesOf(dep) {
@@ -251,7 +266,7 @@ const TRADE_ID_RE = /^[A-Za-z0-9_-]{4,64}$/;
 export function cleanTrade(id, t) {
   const r = obj(t);
   if (!TRADE_ID_RE.test(String(id || "")) || typeof r.at !== "string" || !r.at) return null;
-  const ids = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string" && itemById(x)) : []);
+  const ids = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string" && (itemById(x) || isSellableKey(x))) : []);
   const coins = Math.round(Number(r.coins) || 0);
   return { at: r.at, in: ids(r.in), out: ids(r.out), coins: Math.abs(coins) <= 1e6 ? coins : 0 };
 }
@@ -408,7 +423,7 @@ export function ledgerOf(profile, now = new Date()) {
      record, as "q:" ids, each priced from its own tables. */
   const quarters = quartersSpent(profile);
   const spentTotal = bought.reduce((a, b) => a + b.price, 0) + quarters;
-  const soldTotal = sold.reduce((a, x) => a + x.coins, 0);
+  const soldTotal = sold.reduce((a, x) => a + x.coins, 0) + quartersRefunded(profile);
   const fresh = [...counted].filter((id) => !dep.banked[id] && idKind(id, today));
   return { earned, drops, bought, sold, quarters, earnedTotal, spentTotal, soldTotal, traded, balance: Math.max(0, earnedTotal - spentTotal + traded + soldTotal), fresh };
 }
@@ -493,20 +508,26 @@ export function withPurchase(dep, id, at, price) {
    sold in the Depot); "cooldown" (a trade brought it in under 24 hours
    ago: `ready` is when it can go); "unknown". Listings and offers are
    the account service's to check (POST /trade/sell). */
-const COOLDOWN_MS = 24 * 3600 * 1000;
+/* A quarters thing or frame is sold back by the same rule, through
+   engine/quarters.js (its key is "q:<id>"): a bought one for half its
+   price, steps, kinds, styles and anything earned never ("kept"). */
+export const isQuartersKey = (id) => typeof id === "string" && id.startsWith(Q_PREFIX);
 export function sellable(profile, id, now = new Date()) {
-  const it = itemById(id);
-  if (!it) return { ok: false, reason: "unknown" };
-  if (!owns(profile, id)) return { ok: false, reason: "not-owned" };
+  const q = isQuartersKey(id);
+  const it = q ? null : itemById(id);
+  if (!q && !it) return { ok: false, reason: "unknown" };
+  if (q && !isSellableKey(id)) return { ok: false, reason: "kept" };
+  if (q ? !heldKeys(profile).has(id) : !owns(profile, id)) return { ok: false, reason: "not-owned" };
   const dep = depotOf(profile);
+  const price = q ? sellPriceOfKey(id) : priceOf(it);
+  const half = Math.floor(price * SELL_SHARE);
   /* The event that brought it in last: a purchase or a trade. */
   let best = null;
-  for (const b of purchasesOf(dep)) if (b.id === id && (!best || b.at >= best.at)) best = { key: b.key, at: b.at, coins: Math.floor(b.price * SELL_SHARE) };
-  for (const [tid, t] of Object.entries(dep.trades)) {
-    const c = cleanTrade(tid, t);
-    if (c && c.in.includes(id) && (!best || c.at > best.at)) best = { key: `t:${tid}:${id}`, at: c.at, coins: refundOf(it), traded: true };
+  for (const b of q ? purchasesQ(profile) : purchasesOf(dep)) if (b.id === id && (!best || b.at >= best.at)) best = { key: b.key, at: b.at, coins: Math.floor(b.price * SELL_SHARE) };
+  for (const c of q ? tradesQ(profile).map((t) => ({ ...t, id: t.tid })) : Object.entries(dep.trades).map(([tid, t]) => ({ ...cleanTrade(tid, t), id: tid }))) {
+    if (c.at && c.in && c.in.includes(id) && (!best || c.at > best.at)) best = { key: `t:${c.id}:${id}`, at: c.at, coins: half, traded: true };
   }
-  if (!best || FEATS[id] || PRICES[it.grade] == null) return { ok: false, reason: "earned" };
+  if (!best || (!q && (FEATS[id] || PRICES[it.grade] == null))) return { ok: false, reason: "earned" };
   if (dep.sold[best.key]) return { ok: false, reason: "not-owned" };
   if (best.traded && Date.parse(best.at) + COOLDOWN_MS > +new Date(now)) return { ok: false, reason: "cooldown", ready: new Date(Date.parse(best.at) + COOLDOWN_MS).toISOString() };
   return { ok: true, key: best.key, coins: best.coins, at: best.at };
@@ -579,7 +600,7 @@ export function cleanWorn(worn, owned) {
   const byGroup = new Map();
   for (const id of Array.isArray(worn) ? worn : []) {
     const it = itemById(id);
-    if (!it || !have.has(id)) continue;
+    if (!wearable(it) || !have.has(id)) continue;
     const g = ONE_SLOTS.includes(it.slot) ? it.slot : `${it.slot}:${it.group || it.slot}`;
     byGroup.delete(g);
     byGroup.set(g, id);
@@ -610,7 +631,7 @@ export function toggleWorn(worn, id, owned) {
   const now = cleanWorn(worn, owned);
   if (now.includes(id)) return { worn: now.filter((x) => x !== id), removed: [] };
   const it = itemById(id);
-  if (!it || !(owned || []).includes(id)) return { worn: now, removed: [] };
+  if (!wearable(it) || !(owned || []).includes(id)) return { worn: now, removed: [] };
   const same = now.filter((x) => { const o = itemById(x); return o.slot === it.slot && (ONE_SLOTS.includes(it.slot) || (o.group || o.slot) === (it.group || it.slot)); });
   const rest = now.filter((x) => !same.includes(x));
   if (GEAR_SLOTS.includes(it.slot) && gearCount(rest) >= MAX_GEAR) return { worn: now, removed: [], full: true };
@@ -625,7 +646,7 @@ export function toggleWorn(worn, id, owned) {
 export function tryOn(worn, id, owned) {
   const it = itemById(id);
   const now = cleanWorn(worn, owned);
-  if (!it || now.includes(id)) return { worn: now, replaced: [] };
+  if (!wearable(it) || now.includes(id)) return { worn: now, replaced: [] };
   const same = now.filter((x) => { const o = itemById(x); return o.slot === it.slot && (ONE_SLOTS.includes(it.slot) || (o.group || o.slot) === (it.group || it.slot)); });
   let rest = now.filter((x) => !same.includes(x));
   const replaced = [...same];

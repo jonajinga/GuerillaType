@@ -62,7 +62,8 @@ import { getLessonById, lessonText, loadCourseOrder, loadLessons, reviewText, ke
 import { weakestKeys } from "../engine/weak-keys.js";
 import { passRule, missedRule, lessonPassed, nextInCourse, courseNumber, isRetiredLesson, RETIRED_LINE, reviewAfter } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules, sourceLists, sourceCount, streamPool, drillOutcome } from "../engine/challenge-runner.js";
-import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize } from "../viz/live-keyboard.js";
+import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize, setKeyboardStill, setKeyboardSkin, markMistake } from "../viz/live-keyboard.js";
+import { skinNow, skinLater } from "../keyboards/skin.js";
 import { mountHandGuide, showHandGuide, handGuideNext, handGuideWanted, handGuideShown } from "../viz/hand-guide.js";
 import { keyboardLook, boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm, setTickerUnit } from "../viz/live-ticker.js";
@@ -3678,6 +3679,13 @@ function startEngine(target) {
     ...modKeys(layoutInputOptions(), modIds),
     adaptive: adaptiveStream,
     onTick: onEngineTick,
+    /* A wrong key shows on the on-screen keyboard (viz/live-keyboard.js,
+       markMistake): the key that was meant and the key that was pressed.
+       The key handler only passes the two characters on; the marks are
+       drawn in the next frame. */
+    onError: (ch, expected) => {
+      if (engine) markMistake(ch, hintKey(keyFor(expected, engine.plainLetters)));
+    },
     onFinish: handleFinish,
     onRunning: markRunning,
     onBegin: () => { runProfileId = getActiveId(); noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; },
@@ -3922,6 +3930,13 @@ function startEngine(target) {
     /* What it lights and how wide it is (Settings > Visual aids). */
     setKeyboardMode(prefs.keyboardMode);
     setKeyboardSize(prefs.keyboardSize);
+    setKeyboardStill(prefs.keyboardStill === true);
+    /* The keyboard on the desk, as colors (release 306; keyboards/skin.js):
+       the kept skin at once, or worked out and put on when its code has
+       loaded. Nothing moves either way. "Use the plain keyboard" keeps it off. */
+    const wear = skinNow(freshProfile);
+    setKeyboardSkin(wear);
+    if (!wear && prefs.plainKeyboard !== true) skinLater(freshProfile).then((sk) => { if (sk) setKeyboardSkin(sk); });
     showLiveKeyboard(true);
     rememberKeyboardBox(boxKey(drawnLayout(prefs, runLayout()), look));
     highlightChar(firstCh || null);
@@ -8704,7 +8719,7 @@ let quickReboot = false;
    switch as the test is drawn, so Highlight the current word needs the
    test drawn again too. */
 const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm", "highlightWord",
-  "keyboardShape", "keyboardLabels", "keyboardKeys", "keyboardLayout", "mobileKeyboard", "handGuide",
+  "keyboardShape", "keyboardLabels", "keyboardKeys", "keyboardLayout", "mobileKeyboard", "handGuide", "plainKeyboard",
   /* Justify puts gaps between the words as they are drawn (renderer.js). */
   "textJustify"]);
 const QUICK_LOOK = new Set(["speedUnit", "showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "liveColor", "liveFade", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect", "wordEffectOn"]);

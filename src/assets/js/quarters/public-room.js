@@ -9,7 +9,7 @@
    part is there. Since release 234 the outside comes first, larger,
    and the room is a press away (publicOutside). */
 
-import { roomBody } from "./art/room.js";
+import { roomBody, calendarName, PET_FROM } from "./art/room.js";
 import { atTier } from "./art/kit.js";
 import { KINDS as KIND_ART, STYLES as STYLE_ART, sceneBody } from "./art/kinds.js";
 import { outsideSpots, OUTSIDE as OUT_BOX } from "./spots.js";
@@ -17,9 +17,11 @@ import { STEPS, PLACES, OUTSIDE, kindById, styleById, thingById } from "../engin
 import { parsePicture } from "../og/picture.js";
 import { outfitSvgWith } from "../og/outfit-core.js";
 import { localDayIso } from "../util/format.js";
+import { kindOrder } from "../engine/test-rules.js";
 import { flagOfText } from "../engine/countries.js";
 
 const W = 320;
+const pl_isPet = (pl) => pl.id === "pet";
 const artKind = (id) => KIND_ART.find((k) => k.id === id) || KIND_ART[0];
 const stepName = (kind, n) => (kind.steps && kind.steps[n - 1]) || STEPS[n - 1].name;
 
@@ -36,7 +38,7 @@ const bandOf = (pic) => { const p = parsePicture(pic); return p && p.kind === "m
    frame, label }, worked out by the page (pages/u-boot.js, from
    engine/quarters-art.js, loaded only when the part has art); none, no
    painting, as when the account service is older than the Art place. */
-export function publicRoom(q, { achievements = 0, pic = "", handle = "", now = new Date(), w = W, art = null } = {}) {
+export function publicRoom(q, { achievements = 0, pic = "", handle = "", now = new Date(), w = W, art = null, activity = null, bests = null, keyboard = null, pet = null } = {}) {
   const kind = q && kindById(q.kind);
   const step = q && Number.isInteger(q.step) && q.step >= 1 && q.step <= 5 ? q.step : 0;
   if (!kind || !step) return null;
@@ -50,11 +52,39 @@ export function publicRoom(q, { achievements = 0, pic = "", handle = "", now = n
     band: bandOf(pic),
     picture: step >= 2 && pic ? picture(pic, 32 * w / 400) : null,
   };
+  /* The wall calendar (release 299): only when the person shows their
+     activity, `activity` being the summary's { "YYYY-MM-DD": runs } and
+     null when it is off. Today's mission is never shown to a visitor. */
+  if (activity && typeof activity === "object") {
+    const y = now.getFullYear(), m = now.getMonth(), length = new Date(y, m + 1, 0).getDate(), days = [];
+    for (let d = 1; d <= Math.min(length, now.getDate()); d++) if (Number(activity[localDayIso(new Date(y, m, d))]) > 0) days.push(d);
+    o.calendar = { first: (new Date(y, m, 1).getDay() + 6) % 7, length, days };
+  }
+  /* The bests on the trophy shelf (release 300): only when the profile
+     shows its bests, `bests` being the summary's { "time:60": { wpm,
+     acc } } and null when they are off. The reading ribbon and its
+     link are never shown to a visitor. */
+  if (bests && typeof bests === "object") {
+    o.bests = Object.keys(bests).filter((k) => /^(time|words):\d{1,4}$/.test(k) && bests[k] && Number.isFinite(Number(bests[k].wpm))).sort(kindOrder).map((key) => {
+      const [mode, len] = key.split(":"), length = Number(len), wpm = Number(bests[key].wpm);
+      return { key, mode, length, wpm, line: `${handle ? `${handle}'s` : "Their"} best is ${Math.round(wpm * 10) / 10} wpm in the ${mode === "time" ? `${length}-second` : `${length}-word`} test.` };
+    });
+  }
   if (art && art.piece && art.href) o.art = { frame: art.frame, pieces: [{ id: art.piece, href: art.href }] };
+  /* The keyboard on the desk (release 303, WQ6): its drawing, made by
+     keyboards/draw.js, for a profile that shows its keyboard; the room
+     draws it from the Bungalow up. */
+  if (keyboard && keyboard.markup) o.keyboard = keyboard.markup;
+  /* The pet (release 308, WQ9): its drawing, made by pets/draw.js, asleep
+     or awake by the visitor's own clock. */
+  if (pet && pet.part) o.pet = pet.part;
   const name = stepName(kind, step);
-  const things = PLACES.map((pl) => ({ pl, t: thingById(places[pl.id]) })).filter((x) => x.t).map(({ pl, t }) => t.name.replace(/^./, (c) => c.toLowerCase()) + (pl.id === "wallpaper" ? " on the walls" : pl.id === "flooring" ? " on the floor" : ""));
+  const things = PLACES.map((pl) => ({ pl, t: thingById(places[pl.id]) })).filter((x) => x.t && !(pl_isPet(x.pl) && o.pet)).map(({ pl, t }) => t.name.replace(/^./, (c) => c.toLowerCase()) + (pl.id === "wallpaper" ? " on the walls" : pl.id === "flooring" ? " on the floor" : ""));
   const hung = o.art && step >= 2 && art.label ? ` On the wall: ${art.label}.` : "";
-  const label = `${handle ? `${handle}'s quarters` : "Quarters"}, the ${name}${kind.id === "field" ? "" : `, ${kind.name}`}.${things.length ? ` In it: ${things.join(", ")}.` : ""}${hung}`;
+  const petNow = o.pet && step >= (PET_FROM[o.pet.slot] || 1) && pet.name ? ` ${pet.name}, the ${pet.kind}, is ${pet.asleep ? "asleep" : "awake"}.` : "";
+  const onDesk = o.keyboard && step >= 3 && keyboard.name ? ` On the desk: ${keyboard.name.replace(/^./, (c) => c.toLowerCase())}.` : "";
+  const bestsDrawn = o.bests && o.bests.length && step >= 2 ? o.bests.slice(0, Math.max(0, st.trophies - o.trophies)).map((b) => b.line).join(" ") : "";
+  const label = `${handle ? `${handle}'s quarters` : "Quarters"}, the ${name}${kind.id === "field" ? "" : `, ${kind.name}`}.${things.length ? ` In it: ${things.join(", ")}.` : ""}${petNow}${hung}${onDesk}${o.calendar ? ` ${calendarName(o.calendar)}` : ""}${bestsDrawn ? ` ${bestsDrawn}` : ""}`;
   const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
   /* The detail ladder (art/STANDARD.md, section 4): under 400 px wide
      the highlights drop, as in Your quarters. */

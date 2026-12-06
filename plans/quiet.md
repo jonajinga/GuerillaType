@@ -209,6 +209,16 @@ Phases 0 to 4, 6 and the building part of 7 went to main together on 14 November
 
 **And for walls and floors (December 5, 2026).** Release 288 adds two shelves to the Supply Depot's Quarters section, Wallpaper and Flooring. Under the owner's standing word of December 5, 2026, to accept the recommendations made as the quarters wave goes live, /you/depot/ was raised by what they add, in both builds: words 179 to 187 and 204 to 212 with accounts off, 185 to 193 and 215 to 223 with accounts on, and screens tall at 390 from 4.3 to 4.6, and at 1440 with accounts on from 3.3 to 3.5. /you/quarters/ needed no raise, since the two places have list rows and no spots in the picture.
 
+**And for keyboards (December 6, 2026).** Release 303 puts a third part, Keyboards, in the switch on the Supply Depot and Your cache. Under the owner's standing word of December 5, 2026, both pages were raised by the one word and one control it adds, at both widths and in both builds. The Depot's "How GuerillaCoin works" grew with releases 302 and 303, which say what sells back and where a keyboard goes: raised from 212 to 264 words with accounts off and 265 to 317 with accounts on, and in screens tall to 1.4 at 390 off, 1.7 at 390 on and 1.1 at 1440 on.
+
+**And for one sheet for every thing (December 6, 2026).** Release 301 puts a You and Quarters switch on the Supply Depot and Your cache, and rows at their foot. The Depot fell by far more than it gained: 187 interface words to 122 at 390 with accounts off (193 to 128 on), and 4.6 screens tall to 3.2. Under the same standing word, the few measures the switch adds were raised to what they measure, in both builds: the Depot's controls in the first screen at 390 from 12 to 14 off and 13 to 15 on; Your cache's words from 64 to 68 and 89 to 93 off, 72 to 76 and 102 to 106 on, and its controls in the first screen at 1440 from 11 to 12 off and 13 to 14 on. Every other measure on the two pages was lowered to what it measures.
+
+**And for the keyboard that teaches (December 6, 2026).** Release 304 adds one switch to Settings, Keyboard: "Keep the keyboard still". Under the owner's standing word of December 5, 2026, /settings/keyboard/ was raised by what it adds, in both builds: words 111 to 115 and 171 to 175 with accounts off, 114 to 118 and 185 to 189 with accounts on, and controls in the first screen at 1440 from 28 to 29 off and 30 to 31 on.
+
+**And for your keyboard under your hands (December 6, 2026).** Release 306 adds a second switch to Settings, Keyboard: "Use the plain keyboard". Under the owner's standing word, /settings/keyboard/ was raised by what it adds, in both builds: words 115 to 119 and 175 to 179 with accounts off, 118 to 122 and 189 to 193 with accounts on, and screens tall at 390 from 2.2 to 2.4.
+
+**And for pets (December 6, 2026).** Release 308 adds a Pets entry to "How quarters work" on Your quarters, written short. Under the owner's standing word, its word ceilings were raised by the 19 words it adds: 296 to 315 with accounts off and 298 to 317 with accounts on.
+
 **Choices made without asking**, while the owner slept:
 - Small buttons keep their look, with the area that answers a press widened to 44 px.
 - Test rules has a default level, Standard, so Reset returns to it.

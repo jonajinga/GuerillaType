@@ -32,6 +32,37 @@
    the space bar: named in small words, quieter than the characters. */
 .live-kb__lbl--mod{font-family:var(--font-sans);font-size:14px;fill:var(--fg-2);letter-spacing:.04em}
 .live-kb__key--mod .live-kb__cap{fill:var(--bg-1)}
+/* THE KEYBOARD ON YOUR DESK (release 306, WQ7; keyboards/skin.js). The
+   colors of the keyboard a person keeps on the desk of their quarters,
+   as custom properties on the box (--kbs-*), drawn on the same caps: the
+   case is the box, each kind of key has its cap and its legend, and the
+   finger colors mix their tints into the cap (--kbs-base) as they mix
+   them into the plain one. Every pair is worked out to 4.6:1 in
+   skin.js. The lit states below (the next key, the key pressed, a
+   mistake) come after and keep their own colors, so what is lit reads
+   on any skin. A forced-colors page gets the system's colors. */
+@media not (forced-colors:active){
+  .live-kb[data-skin]{background:var(--kbs-case);border-color:var(--kbs-edge);color:var(--kbs-case-ink)}
+  .live-kb[data-skin] .live-kb__legend,
+  .live-kb[data-skin] .live-kb__finger{color:var(--kbs-case-ink)}
+  .live-kb[data-skin] .live-kb__key{--kbs-base:var(--kbs-a);--kbs-ink:var(--kbs-a-ink)}
+  .live-kb[data-skin] .live-kb__key--mod{--kbs-base:var(--kbs-m);--kbs-ink:var(--kbs-m-ink)}
+  .live-kb[data-skin] .live-kb__key--space{--kbs-base:var(--kbs-s);--kbs-ink:var(--kbs-s-ink)}
+  .live-kb[data-skin] .live-kb__key[data-key="_enter"]{--kbs-base:var(--kbs-x);--kbs-ink:var(--kbs-x-ink)}
+  [data-finger-colors] .live-kb[data-skin] .live-kb__key{--kbs-base:var(--kbs-a-f);--kbs-ink:var(--kbs-a-fink)}
+  [data-finger-colors] .live-kb[data-skin] .live-kb__key--mod{--kbs-base:var(--kbs-m-f);--kbs-ink:var(--kbs-m-fink)}
+  [data-finger-colors] .live-kb[data-skin] .live-kb__key--space{--kbs-base:var(--kbs-s-f);--kbs-ink:var(--kbs-s-fink)}
+  [data-finger-colors] .live-kb[data-skin] .live-kb__key[data-key="_enter"]{--kbs-base:var(--kbs-x-f);--kbs-ink:var(--kbs-x-fink)}
+  .live-kb[data-skin] .live-kb__cap{fill:var(--kbs-base);stroke:var(--kbs-edge)}
+  .live-kb[data-skin] .live-kb__lbl{fill:var(--kbs-ink)}
+  .live-kb[data-skin] .live-kb__bump{fill:var(--kbs-ink);opacity:.85}
+  /* The next key keeps its cap and its legend (the finger colors keep
+     the tint, which the legend was worked out on) and is told by a
+     heavier outline in the case's own ink, which reads on the case, and
+     a bold legend. */
+  .live-kb[data-skin] .live-kb__key.is-next .live-kb__cap{fill:var(--kbs-base);stroke:var(--kbs-case-ink);stroke-width:3}
+  .live-kb[data-skin] .live-kb__key.is-next .live-kb__lbl{fill:var(--kbs-ink);font-weight:700}
+}
 .live-kb__key.is-next .live-kb__cap{
   fill:var(--bg-3);
   stroke:var(--fg-0);stroke-width:2;
@@ -40,6 +71,59 @@
 /* React (What the keyboard lights): the key just pressed, for a moment. */
 .live-kb__key.is-pressed .live-kb__cap{fill:var(--bg-3);stroke:var(--accent);stroke-width:2}
 .live-kb__key.is-pressed .live-kb__lbl{fill:var(--fg-0);font-weight:700}
+
+/* HOME ROW BUMPS (release 304): a short ridge on the keys where the
+   index fingers rest, as on a hardware keyboard (viz/live-keyboard.js,
+   keyboard-geometry.js homeBumps). Muted ink on the cap, drawn under
+   the letter's own place, so it reads in both themes and on a tinted
+   finger zone alike. */
+.live-kb__bump{fill:var(--fg-2);pointer-events:none}
+
+/* MISTAKES ON THE KEYS (release 304): the key that should have been
+   pressed glows warm for 400 ms (is-missed), the key that was pressed is
+   outlined with a dashed line (is-wrong, so it is told apart by its
+   shape and not by its color alone) and shakes 2 units (is-shaking).
+   The selectors with [data-finger-colors] are there to beat the finger
+   zone's own fill, which is as specific as the plain ones. */
+.live-kb__key.is-missed .live-kb__cap,
+[data-finger-colors] .live-kb__key.is-missed[data-finger] .live-kb__cap{
+  fill:color-mix(in oklab, var(--warn) 30%, var(--bg-2));
+  stroke:color-mix(in oklab, var(--warn) 72%, var(--fg-0));stroke-width:2.5;
+}
+.live-kb__key.is-missed .live-kb__lbl{fill:var(--fg-0);font-weight:700}
+.live-kb__key.is-wrong .live-kb__cap,
+[data-finger-colors] .live-kb__key.is-wrong[data-finger] .live-kb__cap{
+  stroke:var(--fg-0);stroke-width:3;stroke-dasharray:7 3;
+}
+.live-kb__key.is-shaking .live-kb__cap,
+.live-kb__key.is-shaking .live-kb__lbl,
+.live-kb__key.is-shaking .live-kb__bump{animation:liveKbShake .16s linear 1}
+@keyframes liveKbShake{
+  0%   { transform:translateX(0); }
+  25%  { transform:translateX(-2px); }
+  75%  { transform:translateX(2px); }
+  100% { transform:translateX(0); }
+}
+/* Reduced motion, from the device or from the switch in Settings >
+   Keyboard (data-still on the keyboard): the same marks, still. The
+   shake and the pulse stop; the glow and the outline stay. */
+@media (prefers-reduced-motion: reduce){
+  .live-kb__key.is-shaking .live-kb__cap,
+  .live-kb__key.is-shaking .live-kb__lbl,
+  .live-kb__key.is-shaking .live-kb__bump{animation:none}
+  .live-kb__cap{transition:none}
+}
+.live-kb[data-still] .live-kb__key.is-shaking .live-kb__cap,
+.live-kb[data-still] .live-kb__key.is-shaking .live-kb__lbl,
+.live-kb[data-still] .live-kb__key.is-shaking .live-kb__bump,
+.live-kb[data-still] .live-kb__key.is-next .live-kb__cap{animation:none}
+.live-kb[data-still] .live-kb__cap{transition:none}
+@media (forced-colors:active){
+  .live-kb__bump{fill:CanvasText}
+  .live-kb__key.is-missed .live-kb__cap{fill:Highlight;stroke:CanvasText}
+  .live-kb__key.is-missed .live-kb__lbl{fill:HighlightText}
+  .live-kb__key.is-wrong .live-kb__cap{stroke:CanvasText}
+}
 
 /* Pulsing ring on the next-expected key when the finger-colors view
    is on — gives a clear "this is the next key" cue. */
@@ -61,18 +145,18 @@
    When `data-finger-colors` is set on <html>, each key gets a tint
    matching the finger that should press it. 10 finger buckets, paired
    warm-to-cool so left/right are distinguishable at a glance. */
-[data-finger-colors] .live-kb__key[data-finger="L_pinky"]  .live-kb__cap{ fill:color-mix(in oklab, #c1413c 22%, var(--bg-2)); }
-[data-finger-colors] .live-kb__key[data-finger="L_ring"]   .live-kb__cap{ fill:color-mix(in oklab, #e58060 22%, var(--bg-2)); }
-[data-finger-colors] .live-kb__key[data-finger="L_middle"] .live-kb__cap{ fill:color-mix(in oklab, #e3b873 22%, var(--bg-2)); }
-[data-finger-colors] .live-kb__key[data-finger="L_index"]  .live-kb__cap{ fill:color-mix(in oklab, #b58900 22%, var(--bg-2)); }
-[data-finger-colors] .live-kb__key[data-finger="R_index"]  .live-kb__cap{ fill:color-mix(in oklab, #859900 22%, var(--bg-2)); }
-[data-finger-colors] .live-kb__key[data-finger="R_middle"] .live-kb__cap{ fill:color-mix(in oklab, #6ba9b3 22%, var(--bg-2)); }
-[data-finger-colors] .live-kb__key[data-finger="R_ring"]   .live-kb__cap{ fill:color-mix(in oklab, #6c71c4 22%, var(--bg-2)); }
-[data-finger-colors] .live-kb__key[data-finger="R_pinky"]  .live-kb__cap{ fill:color-mix(in oklab, #d33682 22%, var(--bg-2)); }
-[data-finger-colors] .live-kb__key[data-finger="R_thumb"]  .live-kb__cap{ fill:color-mix(in oklab, #b88930 22%, var(--bg-2)); }
-[data-finger-colors] .live-kb__key[data-finger="L_thumb"]  .live-kb__cap{ fill:color-mix(in oklab, #b88930 22%, var(--bg-2)); }
+[data-finger-colors] .live-kb__key[data-finger="L_pinky"]  .live-kb__cap{ fill:color-mix(in oklab, #c1413c 22%, var(--kbs-base, var(--bg-2))); }
+[data-finger-colors] .live-kb__key[data-finger="L_ring"]   .live-kb__cap{ fill:color-mix(in oklab, #e58060 22%, var(--kbs-base, var(--bg-2))); }
+[data-finger-colors] .live-kb__key[data-finger="L_middle"] .live-kb__cap{ fill:color-mix(in oklab, #e3b873 22%, var(--kbs-base, var(--bg-2))); }
+[data-finger-colors] .live-kb__key[data-finger="L_index"]  .live-kb__cap{ fill:color-mix(in oklab, #b58900 22%, var(--kbs-base, var(--bg-2))); }
+[data-finger-colors] .live-kb__key[data-finger="R_index"]  .live-kb__cap{ fill:color-mix(in oklab, #859900 22%, var(--kbs-base, var(--bg-2))); }
+[data-finger-colors] .live-kb__key[data-finger="R_middle"] .live-kb__cap{ fill:color-mix(in oklab, #6ba9b3 22%, var(--kbs-base, var(--bg-2))); }
+[data-finger-colors] .live-kb__key[data-finger="R_ring"]   .live-kb__cap{ fill:color-mix(in oklab, #6c71c4 22%, var(--kbs-base, var(--bg-2))); }
+[data-finger-colors] .live-kb__key[data-finger="R_pinky"]  .live-kb__cap{ fill:color-mix(in oklab, #d33682 22%, var(--kbs-base, var(--bg-2))); }
+[data-finger-colors] .live-kb__key[data-finger="R_thumb"]  .live-kb__cap{ fill:color-mix(in oklab, #b88930 22%, var(--kbs-base, var(--bg-2))); }
+[data-finger-colors] .live-kb__key[data-finger="L_thumb"]  .live-kb__cap{ fill:color-mix(in oklab, #b88930 22%, var(--kbs-base, var(--bg-2))); }
 [data-finger-colors] .live-kb__key:not([data-finger]) .live-kb__cap,
-[data-finger-colors] .live-kb__key[data-finger=""] .live-kb__cap{ fill:var(--bg-2); }
+[data-finger-colors] .live-kb__key[data-finger=""] .live-kb__cap{ fill:var(--kbs-base, var(--bg-2)); }
 
 /* Mini-legend strip rendered above the keyboard when finger-colors
    are enabled. Populated by JS in live-keyboard.js. */

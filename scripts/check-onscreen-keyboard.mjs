@@ -51,6 +51,30 @@
         one tap, focusing the input for the phone's keyboard; Quick
         settings turns it on and off.
 
+     G. The keyboard on the desk (release 306, WQ7). With a keyboard owned
+        and placed on the desk, the on-screen keyboard wears its colors on
+        the same caps (the same count, the same box, so nothing moves) in
+        QWERTY, Dvorak, Colemak and AZERTY, in both themes, with the finger
+        colors on and off: every legend reads 4.5 to 1 on its cap, the
+        words on the case do too, the next key and a mistake still show,
+        and the first paint puts the colors on the box before any script
+        has run. Use the plain keyboard, with a keyboard on the desk or
+        none, keeps the plain style; Settings has the switch, off by
+        default.
+
+     F. The keyboard teaches (release 304). Home row bumps are on the keys
+        where the index fingers rest, by physical key, on every layout
+        (F and J, which carry U and H on Dvorak and T and N on Colemak;
+        J or G on the one-handed boards; 5 on the numpad), in every shape
+        and key count, and match the hand guide's resting keys. A mistake
+        shows the key meant (the warm glow) and the key pressed (a dashed
+        outline, which shakes unless motion is reduced) on the right caps
+        of the layout, for 400 ms, and in the "static" mode nothing. The
+        finger zones, the glow and the outline keep their legends
+        readable (4.5 to 1) and their marks visible (3 to 1) in both
+        themes. The switch for reduced motion is in Settings, off by
+        default, saved, found by search, and sets the keyboard still.
+
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-onscreen-keyboard.mjs
           (npm run onscreen-keyboard; needs _site served, an OG_SKIP=1
           build is fine; without BASE_URL only the node half runs) */
@@ -153,6 +177,30 @@ console.log("A. Every layout's drawing matches its emulation map");
   chk(/^;qbyurso/.test(dvl) && /kcdtheaz/.test(dvl) && /pfmlj/.test(dvlFull) && /orsuyb/.test(dvr) && /zaehtdck/.test(dvr),
     "the one-handed Dvoraks draw their own arrangement, letters on the number row included in the board with it", `${dvl} | ${dvr}`);
   chk(G.viewBoxFor("numpad") === "0 0 282 308", "the numpad keeps its own box");
+}
+
+/* ---- F, node: the home row bumps ---- */
+console.log("F. The keyboard teaches");
+{
+  const H = await import("../src/assets/js/viz/hand-guide.js");
+  const bad = [];
+  for (const id of [...LAYOUT_IDS, "numpad"]) {
+    const bumps = G.homeBumps(id), home = H.homeKeys(id);
+    /* The index fingers' resting keys; the numpad's ridge is under the middle finger, on 5. */
+    const want = id === "numpad" ? [home.R_middle] : ["L_index", "R_index"].map((f) => home[f]).filter(Boolean);
+    if (JSON.stringify(bumps.slice().sort()) !== JSON.stringify(want.slice().sort())) bad.push(`${id}: ${bumps} not ${want}`);
+    if (id === "numpad") continue;
+    for (const look of LOOKS) {
+      const codes = G.keyboardCaps(id, look).caps.map((c) => c.code);
+      const missing = bumps.filter((c) => !codes.includes(c));
+      /* A one-handed board's letters-only drawing may leave its key out only if it leaves out every letter row. */
+      if (missing.length && look.keys !== "letters") bad.push(`${id} ${look.shape}/${look.keys} does not draw ${missing}`);
+      if (missing.length && look.keys === "letters" && !look.shape.startsWith("steno")) bad.push(`${id} ${look.shape}/letters does not draw ${missing}`);
+    }
+  }
+  chk(bad.length === 0, `F. on all ${LAYOUT_IDS.length} layouts and the numpad, the home row bumps are on the index fingers' resting keys (the hand guide's), and those keys are drawn in every shape and key count`, bad.slice(0, 4).join("; "));
+  chk(JSON.stringify(G.homeBumps("qwerty")) === '["KeyF","KeyJ"]' && JSON.stringify(G.homeBumps("dvorak-l")) === '["KeyJ"]' && JSON.stringify(G.homeBumps("dvorak-r")) === '["KeyG"]' && JSON.stringify(G.homeBumps("numpad")) === '["5"]',
+    "F. QWERTY's are F and J, the left-handed Dvorak's J, the right-handed Dvorak's G, and the numpad's 5");
 }
 
 if (!BASE) {
@@ -662,6 +710,260 @@ console.log("E. The typing keyboard");
     chk(kbd === on.cursor + 1 && names === 0, "E. every key is a button with a name, and Enter on a focused key types it", JSON.stringify({ kbd, names }));
     await ctx.close();
   }
+}
+
+
+/* ---- F, in a browser: bumps, mistakes, zones and the switch ---- */
+console.log("F. The keyboard teaches, in a browser");
+{
+  const FL = await import("../src/assets/js/viz/flash-guard.js");
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const p = await newPage(ctx);
+  /* The bumps. */
+  const bad = [];
+  for (const [layout, look] of [["qwerty", {}], ["dvorak", {}], ["colemak", {}], ["azerty", {}], ["dvorak-l", {}], ["dvorak-r", {}], ["qwerty", { keyboardKeys: "letters" }], ["qwerty", { keyboardShape: "split-matrix" }], ["qwerty", { keyboardShape: "alice", keyboardKeys: "full" }], ["qwertz", { keyboardLabels: "blank" }], ["numpad", {}]]) {
+    await setPrefs(p, { showVirtualKeyboard: true, keyboardMode: "next", keyboardShape: "staggered", keyboardLabels: "lower", keyboardKeys: "numbers", ...look }, { layout });
+    await p.goto(BASE + "/practice/?mode=words&words=10");
+    await ready(p);
+    await p.waitForTimeout(250);
+    const got = await p.evaluate(() => [...document.querySelectorAll("#tt-live-keyboard-svg [data-home]")].map((g) => {
+      const cap = g.querySelector(".live-kb__cap").getBBox(), b = g.querySelector(".live-kb__bump");
+      const r = b && b.getBBox();
+      return { id: g.dataset.code || g.dataset.key, inside: !!r && r.x >= cap.x && r.x + r.width <= cap.x + cap.width && r.y >= cap.y && r.y + r.height <= cap.y + cap.height, first: g.firstElementChild.classList.contains("live-kb__cap"), label: (g.querySelector("text") || {}).textContent || "", bumps: g.querySelectorAll(".live-kb__bump").length };
+    }));
+    const want = G.homeBumps(layout);
+    const ids = got.map((g) => g.id).sort();
+    if (JSON.stringify(ids) !== JSON.stringify(want.slice().sort()) || got.some((g) => !g.inside || !g.first || g.bumps !== 1)) bad.push(`${layout} ${JSON.stringify(look)}: ${JSON.stringify(got)}`);
+    if (layout === "dvorak" && !(got.length === 2 && got.map((g) => g.label).sort().join("") === "hu")) bad.push(`dvorak's are on ${got.map((g) => g.label)}`);
+    if (layout === "colemak" && got.map((g) => g.label).sort().join("") !== "nt") bad.push(`colemak's are on ${got.map((g) => g.label)}`);
+    const total = await p.evaluate(() => document.querySelectorAll("#tt-live-keyboard-svg .live-kb__bump").length);
+    if (total !== want.length) bad.push(`${layout} draws ${total} bumps`);
+  }
+  chk(bad.length === 0, "F. the drawing carries one bump on each home key (inside its cap, under the letter), on QWERTY, Dvorak (U and H), Colemak (T and N), AZERTY, QWERTZ, both one-handed Dvoraks, the numpad, letters only, split, Alice and blank caps", bad.slice(0, 3).join("; "));
+
+  /* Mistakes. */
+  const miss = [];
+  for (const layout of ["qwerty", "dvorak", "colemak", "azerty"]) {
+    await setPrefs(p, { showVirtualKeyboard: true, keyboardMode: "next", keyboardKeys: "numbers", keyboardStill: false }, { layout });
+    await p.goto(BASE + "/practice/?mode=words&words=30");
+    await ready(p);
+    await p.click("#tt-stage").catch(() => {});
+    await p.waitForTimeout(250);
+    const want = await p.evaluate(() => window.__tt.targetArr[window.__tt.cursor]);
+    const wrongCh = want === "q" ? "w" : "q";
+    const code = (ch) => (L.keyCellFor(ch, layout) || {}).code;
+    await p.keyboard.type(wrongCh);
+    await p.waitForTimeout(120);
+    const during = await p.evaluate(() => ({ missed: [...document.querySelectorAll("#tt-live-keyboard-svg .is-missed")].map((g) => g.dataset.code || g.dataset.key), wrong: [...document.querySelectorAll("#tt-live-keyboard-svg .is-wrong")].map((g) => g.dataset.code || g.dataset.key), shaking: document.querySelectorAll("#tt-live-keyboard-svg .is-shaking").length }));
+    await p.waitForTimeout(700);
+    const after = await p.evaluate(() => document.querySelectorAll("#tt-live-keyboard-svg .is-missed, #tt-live-keyboard-svg .is-wrong, #tt-live-keyboard-svg .is-shaking").length);
+    const wantCode = want === " " ? "_space" : code(want), wrongCode = code(wrongCh);
+    if (!(during.missed.includes(wantCode) && during.wrong.includes(wrongCode) && during.shaking >= 1 && after === 0)) miss.push(`${layout}: meant ${want} (${wantCode}), pressed ${wrongCh} (${wrongCode}); ${JSON.stringify(during)}, ${after} left`);
+  }
+  chk(miss.length === 0, "F. a wrong key marks the cap that was meant (glow) and the cap that was pressed (outline, shake) on QWERTY, Dvorak, Colemak and AZERTY, and both are gone within 700 ms", miss.join("; "));
+  /* A right key marks nothing; "static" lights nothing even for a mistake. */
+  await setPrefs(p, { showVirtualKeyboard: true, keyboardMode: "static" }, { layout: "qwerty" });
+  await p.goto(BASE + "/practice/?mode=words&words=30");
+  await ready(p);
+  await p.click("#tt-stage").catch(() => {});
+  await p.keyboard.type("q");
+  await p.waitForTimeout(120);
+  const none = await p.evaluate(() => document.querySelectorAll("#tt-live-keyboard-svg .is-missed, #tt-live-keyboard-svg .is-wrong, #tt-live-keyboard-svg .is-next").length);
+  chk(none === 0, "F. with the keyboard lighting nothing, a mistake lights nothing", String(none));
+  await setPrefs(p, { showVirtualKeyboard: true, keyboardMode: "next" }, { layout: "qwerty" });
+  await p.goto(BASE + "/practice/?mode=words&words=30");
+  await ready(p);
+  await p.click("#tt-stage").catch(() => {});
+  await p.keyboard.type(await p.evaluate(() => window.__tt.targetArr[window.__tt.cursor]));
+  await p.waitForTimeout(120);
+  const right = await p.evaluate(() => document.querySelectorAll("#tt-live-keyboard-svg .is-missed, #tt-live-keyboard-svg .is-wrong").length);
+  chk(right === 0, "F. a right key leaves no mistake mark", String(right));
+
+  /* Contrast, in both themes: legends on the finger zones and on the marks, and the marks against their surroundings. */
+  const measured = {};
+  for (const theme of ["light", "dark"]) {
+    await setPrefs(p, { showVirtualKeyboard: true, keyboardMode: "next", keyboardFingerColors: true }, { layout: "qwerty" });
+    await p.goto(BASE + "/practice/?mode=words&words=30");
+    await ready(p);
+    await p.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await p.waitForTimeout(300);
+    measured[theme] = await p.evaluate(() => {
+      const svg = document.getElementById("tt-live-keyboard-svg");
+      const cvs = document.createElement("canvas"); cvs.width = cvs.height = 1;
+      const cx = cvs.getContext("2d", { willReadFrequently: true }), seen = new Map();
+      /* A computed color as sRGB, whatever its notation (a mix in oklab is computed as oklab()). */
+      const rgb = (c) => {
+        if (!c || c === "none") return null;
+        if (seen.has(c)) return seen.get(c);
+        cx.clearRect(0, 0, 1, 1); cx.fillStyle = "#000"; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1);
+        const d = cx.getImageData(0, 0, 1, 1).data, v = [d[0], d[1], d[2], d[3] / 255];
+        seen.set(c, v);
+        return v;
+      };
+      const out = { zones: {}, bg: rgb(getComputedStyle(document.querySelector(".live-kb")).backgroundColor) };
+      for (const g of svg.querySelectorAll(".live-kb__key")) {
+        const f = g.dataset.finger;
+        if (!f || out.zones[f]) continue;
+        const cs = getComputedStyle(g.querySelector(".live-kb__cap")), ls = getComputedStyle(g.querySelector(".live-kb__lbl") || g.querySelector(".live-kb__cap"));
+        out.zones[f] = { fill: rgb(cs.fill), label: rgb(ls.fill) };
+      }
+      const g = svg.querySelector('[data-code="KeyG"]');
+      /* The caps ease between states; read each state as it settles. */
+      for (const c of svg.querySelectorAll(".live-kb__cap")) c.style.transition = "none";
+      const probe = (cls) => { g.classList.add(...cls); const cap = getComputedStyle(g.querySelector(".live-kb__cap")), lbl = getComputedStyle(g.querySelector(".live-kb__lbl")); const r = { fill: rgb(cap.fill), stroke: rgb(cap.stroke), width: parseFloat(cap.strokeWidth), label: rgb(lbl.fill) }; g.classList.remove(...cls); return r; };
+      out.rest = probe([]);
+      out.missed = probe(["is-missed"]);
+      out.wrong = probe(["is-wrong"]);
+      out.paper = rgb(getComputedStyle(document.body).backgroundColor);
+      out.bump = rgb(getComputedStyle(svg.querySelector(".live-kb__bump")).fill);
+      out.capFill = rgb(getComputedStyle(svg.querySelector('[data-code="KeyF"] .live-kb__cap')).fill);
+      return out;
+    });
+  }
+  const ratio = (a, b) => { const la = FL.relativeLuminance(...a), lb = FL.relativeLuminance(...b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); };
+  const weak = [];
+  const low = [];
+  for (const theme of ["light", "dark"]) {
+    const m = measured[theme];
+    for (const [f, z] of Object.entries(m.zones)) { const r = ratio(z.fill, z.label); low.push(r); if (r < 4.5) weak.push(`${theme} ${f} legend ${r.toFixed(2)}`); }
+    const r1 = ratio(m.missed.fill, m.missed.label); if (r1 < 4.5) weak.push(`${theme} glow legend ${r1.toFixed(2)}`);
+    const r2 = ratio(m.missed.stroke, m.missed.fill); if (r2 < 3) weak.push(`${theme} glow edge ${r2.toFixed(2)}`);
+    const r3 = ratio(m.wrong.stroke, m.paper); if (r3 < 3) weak.push(`${theme} outline on paper ${r3.toFixed(2)}`);
+    const r4 = ratio(m.bump, m.capFill); if (r4 < 3) weak.push(`${theme} bump ${r4.toFixed(2)}`);
+    const r5 = ratio(m.missed.fill, m.rest.fill); if (r5 < 1.15) weak.push(`${theme} glow against a plain cap ${r5.toFixed(2)}`);
+  }
+  chk(weak.length === 0, `F. in both themes, every finger zone's legend holds 4.5 to 1 (the lowest ${Math.min(...low).toFixed(2)}), the glow's legend 4.5 and its edge 3, the outline 3 against the page, the bump 3 against its cap, and the glow shows against a plain cap`, weak.join("; "));
+  const colors = Object.keys(measured.light.zones);
+  chk(colors.length >= 8, `F. finger zones tint ${colors.length} fingers' keys on the board (the legend's own colors), with finger colors on`, colors.join(" "));
+
+  /* The switch. */
+  await p.goto(BASE + "/settings/keyboard/");
+  await settingsReady(p);
+  const sw = await p.evaluate(() => { const el = document.getElementById("pref-keyboardStill"); const lab = el && document.getElementById("pref-keyboardStill-name"); return el ? { checked: el.checked, role: el.getAttribute("role") || el.type, name: lab ? lab.textContent.trim() : "", changed: !!el.closest(".settings__row").querySelector(".settings-reset:not([hidden])") } : null; });
+  chk(!!sw && sw.checked === false && !sw.changed && sw.name === "Keep the keyboard still", "F. Settings, Keyboard has the switch for reduced motion, named, off by default and not marked changed", JSON.stringify(sw));
+  chk((await findsSetting(p, "reduce motion", "pref-keyboardStill")) === true && (await findsSetting(p, "shake", "pref-keyboardStill")) === true, "F. and search finds it for \"reduce motion\" and \"shake\"");
+  await p.locator("#pref-keyboardStill").evaluate((el) => el.closest("label").scrollIntoView({ block: "center" }));
+  await p.locator("#pref-keyboardStill").locator("xpath=..").click();
+  await p.waitForTimeout(200);
+  const saved2 = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences.keyboardStill);
+  await setPrefs(p, { showVirtualKeyboard: true, keyboardMode: "next" }, { layout: "qwerty" });
+  await p.goto(BASE + "/practice/?mode=words&words=30");
+  await ready(p);
+  await p.waitForTimeout(250);
+  const still = await p.evaluate(() => document.getElementById("tt-live-keyboard").hasAttribute("data-still"));
+  chk(saved2 === true && still === true, "F. turning it on is saved and the keyboard on the practice page is still", JSON.stringify({ saved2, still }));
+  const fresh = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return m.newProfile("y").preferences.keyboardStill; });
+  chk(fresh === false, "F. a new profile has it off", String(fresh));
+  await ctx.close();
+}
+
+/* ---- G, in a browser: the keyboard on the desk ---- */
+console.log("G. The keyboard on the desk, under the text");
+{
+  const FL = await import("../src/assets/js/viz/flash-guard.js");
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const p = await newPage(ctx);
+  const ratio = (a, b) => { const la = FL.relativeLuminance(...a), lb = FL.relativeLuminance(...b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); };
+  const own = async (id, plain = false) => { if (!/\/practice\/|\/settings\//.test(p.url())) await p.goto(BASE + "/practice/"); return p.evaluate(async ({ id, plain }) => {
+    const m = await import("/assets/js/profiles.js"), d = await import("/assets/js/engine/depot.js");
+    localStorage.removeItem("tt:kb-skin");
+    m.updateActive((pr) => {
+      const dep = d.depotOf(pr);
+      if (id) d.withPurchase(dep, id, new Date().toISOString(), 50);
+      pr.depot = dep;
+      const q = { ...((pr.preferences || {}).quarters || {}) };
+      q.places = id ? { ...(q.places || {}), keyboard: id } : {};
+      pr.preferences = { ...(pr.preferences || {}), quarters: q, plainKeyboard: plain };
+      return pr;
+    });
+  }, { id, plain }); };
+  const open = async (layout, extra = {}) => {
+    await setPrefs(p, { showVirtualKeyboard: true, keyboardMode: "next", keyboardKeys: "full", keyboardFingerColors: true, ...extra }, { layout });
+    await p.goto(BASE + "/practice/?mode=words&words=30");
+    await ready(p);
+    await p.waitForTimeout(500);
+  };
+  const read = () => p.evaluate(() => {
+    const host = document.getElementById("tt-live-keyboard"), svg = document.getElementById("tt-live-keyboard-svg");
+    const cvs = document.createElement("canvas"); cvs.width = cvs.height = 1;
+    const cx = cvs.getContext("2d", { willReadFrequently: true }), seen = new Map();
+    const rgb = (c) => { if (!c || c === "none") return null; if (seen.has(c)) return seen.get(c); cx.clearRect(0, 0, 1, 1); cx.fillStyle = "#000"; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; const v = [d[0], d[1], d[2], d[3] / 255]; seen.set(c, v); return v; };
+    for (const c of svg.querySelectorAll(".live-kb__cap")) c.style.transition = "none";
+    const caps = [...svg.querySelectorAll(".live-kb__key")].map((g) => ({ kind: g.dataset.key === "_enter" ? "enter" : /--(mod|space)/.test(g.getAttribute("class")) ? g.getAttribute("class").match(/--(mod|space)/)[1] : "char", fill: rgb(getComputedStyle(g.querySelector(".live-kb__cap")).fill), label: g.querySelector(".live-kb__lbl") ? rgb(getComputedStyle(g.querySelector(".live-kb__lbl")).fill) : null, text: (g.querySelector(".live-kb__lbl") || {}).textContent || "" }));
+    const next = svg.querySelector(".is-next");
+    const nx = next && { fill: rgb(getComputedStyle(next.querySelector(".live-kb__cap")).fill), label: rgb(getComputedStyle(next.querySelector(".live-kb__lbl")).fill), stroke: rgb(getComputedStyle(next.querySelector(".live-kb__cap")).stroke) };
+    const hs = getComputedStyle(host), r = host.getBoundingClientRect(), sr = svg.getBoundingClientRect();
+    return { skin: host.getAttribute("data-skin"), caps, next: nx, bg: rgb(hs.backgroundColor), ink: rgb(hs.color), fingerText: rgb(getComputedStyle(document.getElementById("tt-live-keyboard-finger")).color), box: [Math.round(r.width), Math.round(r.height)], vb: svg.getAttribute("viewBox"), n: svg.querySelectorAll(".live-kb__key").length, kept: !!localStorage.getItem("tt:kb-skin") };
+  });
+  /* The plain board, to hold the skin to: the same caps, the same box. */
+  const plain = {};
+  for (const layout of ["qwerty", "dvorak", "colemak", "azerty"]) { await own("keyboard-caps-navy", true); await open(layout); plain[layout] = await read(); }
+  chk(Object.values(plain).every((r) => r.skin === null && !r.kept), "G. with Use the plain keyboard on, the keyboard under the text has no skin and none is kept, with a keyboard on the desk", JSON.stringify(Object.values(plain).map((r) => r.skin)));
+  const weak = [], moved = [], gone = [];
+  let looked = 0;
+  for (const id of ["keyboard-caps-navy", "keyboard-caps-white", "keyboard-caps-retro", "keyboard-case-walnut", "keyboard-form-60", "keyboard-case-acrylic"]) {
+    for (const layout of ["qwerty", "dvorak", "colemak", "azerty"]) {
+      for (const fingers of [true, false]) {
+        await own(id);
+        await open(layout, { keyboardFingerColors: fingers });
+        for (const theme of ["light", "dark"]) {
+          await p.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+          await p.waitForTimeout(150);
+          const r = await read();
+          looked++;
+          const tag = `${id} ${layout} ${theme} fingers ${fingers}`;
+          if (r.skin !== id) { gone.push(`${tag}: skin ${r.skin}`); continue; }
+          if (r.n !== plain[layout].n || r.vb !== plain[layout].vb || r.box[0] !== plain[layout].box[0]) moved.push(`${tag}: ${r.n} caps ${r.vb} ${r.box} against ${plain[layout].n} ${plain[layout].vb} ${plain[layout].box}`);
+          const worst = Math.min(...r.caps.filter((c) => c.text && c.fill && c.label).map((c) => ratio(c.fill, c.label)));
+          if (worst < 4.5) weak.push(`${tag}: legend ${worst.toFixed(2)}`);
+          if (!r.bg || ratio(r.bg, r.ink) < 4.5 || ratio(r.bg, r.fingerText) < 4.5) weak.push(`${tag}: case ink`);
+          if (r.next && (ratio(r.next.fill, r.next.label) < 4.5 || ratio(r.next.stroke, r.bg) < 3)) weak.push(`${tag}: next key ${JSON.stringify(r.next)}`);
+          if (!r.next) weak.push(`${tag}: no next key`);
+        }
+      }
+    }
+  }
+  chk(gone.length === 0, `G. a keyboard on the desk skins the keyboard under the text in QWERTY, Dvorak, Colemak and AZERTY (${looked} looks)`, gone.slice(0, 4).join("; "));
+  chk(moved.length === 0, "G. the skin changes colors only: the same caps, the same drawing box and the same width as the plain keyboard", moved.slice(0, 3).join("; "));
+  chk(weak.length === 0, "G. in both themes, with finger colors on and off, every legend reads 4.5 to 1 on its cap (full keyboard, Shift, Enter and the space bar included), the words on the case do too, and the next key's legend does and its outline shows against the case", weak.slice(0, 4).join("; "));
+  /* Mistakes and the next key still show on a skin. */
+  await own("keyboard-caps-olive");
+  await open("qwerty");
+  await p.click("#tt-stage").catch(() => {});
+  const want = await p.evaluate(() => window.__tt.targetArr[window.__tt.cursor]);
+  await p.keyboard.type(want === "q" ? "w" : "q");
+  await p.waitForTimeout(120);
+  const marks = await p.evaluate(() => ({ missed: document.querySelectorAll("#tt-live-keyboard-svg .is-missed").length, wrong: document.querySelectorAll("#tt-live-keyboard-svg .is-wrong").length, bumps: document.querySelectorAll("#tt-live-keyboard-svg .live-kb__bump").length }));
+  chk(marks.missed >= 1 && marks.wrong >= 1 && marks.bumps === 2, "G. on a skin a mistake still marks the key meant and the key pressed, and the home keys keep their bumps", JSON.stringify(marks));
+  /* The first paint. */
+  const kept = await p.evaluate(() => localStorage.getItem("tt:kb-skin"));
+  const painted = await newPage(ctx);
+  await painted.route("**/assets/js/**", (r) => r.abort());
+  await painted.goto(BASE + "/practice/?mode=time&duration=30");
+  const early = await painted.evaluate(() => { const h = document.getElementById("tt-live-keyboard"); return { skin: h.getAttribute("data-skin"), case: h.style.getPropertyValue("--kbs-case"), hidden: h.hidden }; });
+  await painted.close();
+  chk(!!kept && early.skin === "keyboard-caps-olive" && /^light-dark\(/.test(early.case), "G. the first paint puts the kept colors on the keyboard's box before any script has loaded", JSON.stringify(early));
+  /* No keyboard on the desk, and the switch. */
+  await own(null);
+  await open("qwerty");
+  const bare = await read();
+  chk(bare.skin === null && !bare.kept && bare.n === plain.qwerty.n, "G. with no keyboard on the desk the keyboard is plain and nothing is kept", JSON.stringify([bare.skin, bare.kept]));
+  await own("keyboard-caps-navy");
+  await p.goto(BASE + "/settings/keyboard/");
+  await settingsReady(p);
+  const sw = await p.evaluate(() => { const el = document.getElementById("pref-plainKeyboard"); const lab = el && document.getElementById("pref-plainKeyboard-name"); return el ? { checked: el.checked, name: lab ? lab.textContent.trim() : "", changed: !!el.closest(".settings__row").querySelector(".settings-reset:not([hidden])") } : null; });
+  chk(!!sw && sw.checked === false && !sw.changed && sw.name === "Use the plain keyboard", "G. Settings, Keyboard has Use the plain keyboard, off by default and not marked changed", JSON.stringify(sw));
+  chk((await findsSetting(p, "plain keyboard", "pref-plainKeyboard")) === true && (await findsSetting(p, "keycaps", "pref-plainKeyboard")) === true, "G. and search finds it for \"plain keyboard\" and \"keycaps\"");
+  await p.locator("#pref-plainKeyboard").evaluate((el) => el.closest("label").scrollIntoView({ block: "center" }));
+  await p.locator("#pref-plainKeyboard").locator("xpath=..").click();
+  await p.waitForTimeout(250);
+  const saved = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences.plainKeyboard);
+  await open("qwerty");
+  const after = await read();
+  chk(saved === true && after.skin === null, "G. turning it on is saved and the keyboard under the text is plain again, the desk keyboard still on the desk", JSON.stringify({ saved, skin: after.skin }));
+  const fresh = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return m.newProfile("y").preferences.plainKeyboard; });
+  chk(fresh === false, "G. a new profile has it off", String(fresh));
+  await ctx.close();
 }
 
 chk(errors.length === 0, "no page raised an uncaught error", errors.slice(0, 3).join(" | "));

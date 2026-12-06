@@ -325,8 +325,8 @@ const { localDayIso } = await mod("src/assets/js/util/format.js");
 
 /* ---- A0 ---- */
 console.log("\n## A0. Every part starts on (23 November 2026)");
-chk(Object.values(showOf({})).every((v) => v === true) && Object.keys(showOf({})).length === 8, "a profile that never chose shows every part", JSON.stringify(showOf({})));
-chk(JSON.stringify(showOf({ publicShow: { library: false } })) === JSON.stringify({ records: true, activity: true, library: false, achievements: true, favorites: true, curve: true, ranks: true, quarters: true }), "a part the person turned off stays off, and the rest are on", JSON.stringify(showOf({ publicShow: { library: false } })));
+chk(Object.values(showOf({})).every((v) => v === true) && Object.keys(showOf({})).length === 9, "a profile that never chose shows every part", JSON.stringify(showOf({})));
+chk(JSON.stringify(showOf({ publicShow: { library: false } })) === JSON.stringify({ records: true, activity: true, library: false, achievements: true, favorites: true, curve: true, ranks: true, quarters: true, keyboard: true }), "a part the person turned off stays off, and the rest are on", JSON.stringify(showOf({ publicShow: { library: false } })));
 
 /* The profile this browser holds: known numbers, a name that must never
    be published, and things that must be left out (a quote best, a day
@@ -691,7 +691,7 @@ try {
   await page.waitForSelector("#account-public-parts:not([hidden])", { timeout: 10000 });
   await page.waitForFunction(() => document.querySelector('[data-pub-fav="layout"]').options.length > 1, null, { timeout: 10000 });
   const partsAt = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll("[data-pub-part]")].map((b) => [b.dataset.pubPart, b.checked])));
-  chk(JSON.stringify(partsAt) === '{"records":true,"curve":false,"ranks":false,"activity":true,"achievements":false,"favorites":false,"library":false,"quarters":true}', "the parts as this profile chose them before every part started on: best runs and activity on, the rest off; Show my quarters, which came later, starts on", JSON.stringify(partsAt));
+  chk(JSON.stringify(partsAt) === '{"records":true,"curve":false,"ranks":false,"activity":true,"achievements":false,"favorites":false,"library":false,"quarters":true,"keyboard":true}', "the parts as this profile chose them before every part started on: best runs and activity on, the rest off; Show my quarters and Show my keyboard, which came later, start on", JSON.stringify(partsAt));
   /* A part's switch is pressed by its row, which is its label. */
   const putNext = () => page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 15000 });
   await Promise.all([putNext(), page.click('label:has([data-pub-part="achievements"])')]);
@@ -731,7 +731,7 @@ try {
     trophiesShown: !document.getElementById("u-trophies").hidden,
     shelfShown: !document.getElementById("u-shelf").hidden,
   }));
-  chk(JSON.stringify(seen.parts) === '{"quarters":true,"records":true,"curve":false,"ranks":false,"activity":false,"achievements":true,"favorites":true,"library":false}', "a visitor sees exactly the parts chosen", JSON.stringify(seen.parts));
+  chk(JSON.stringify(seen.parts) === '{"quarters":true,"keyboard":false,"records":true,"curve":false,"ranks":false,"activity":false,"achievements":true,"favorites":true,"library":false}', "a visitor sees exactly the parts chosen", JSON.stringify(seen.parts));
   /* Your quarters (plans/quarters.md, Q2b): the profile has run, so its
      tent is up; the first trophy of the shelf is the pin, and the
      library shelf stays hidden with Show my library off. */

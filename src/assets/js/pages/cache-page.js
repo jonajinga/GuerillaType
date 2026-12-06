@@ -2,17 +2,26 @@
    "Outfitting, kits and holidays"). Both builds.
 
    Your picture large, wearing what you chose, with the gear counted
-   ("Gear 2 of 4"); then every item you own, filtered by slot (a quiet
-   row with one list, since family F), each a
-   toggle button (aria-pressed) that puts it on or takes it off; then
+   ("Gear 2 of 4"); then a switch of three parts, You, Keyboards and
+   Quarters (release 301, WQ4, and Keyboards in 303, WQ6;
+   plans/wave-quarters.md), the one shown kept for the
+   visit and shared with the Supply Depot; then what you own as quiet
+   rows by group (the groups in the one order every place uses), each
+   row its picture, its name and where it is at the right ("Worn", "On
+   your desk", "Not placed"). A row opens the one sheet for every thing
+   (social/item-sheet.js), which wears it or takes it off, places it or
+   puts it away, sells it back, or lists it on the Trading Post; then
    your kits. A fifth piece of gear is refused with a line that says
    what to do, rather than taking one off unasked. Saved at once
    (social/my-outfit.js): there is nothing to save. */
 
 import { getActive } from "../profiles.js";
-import { itemById, ownedIds, SLOTS, MAX_GEAR, gearCount, GRADE_NAMES, SEASON_NAMES } from "../engine/depot.js";
+import { itemById, ownedIds, MAX_GEAR, gearCount } from "../engine/depot.js";
 import { myWorn, myKits, toggleItem, saveKit, deleteKit, wearKit, onMyOutfit, codenameFlagOn, setCodenameFlag, myLedger } from "../social/my-outfit.js";
 import { mountItemSheet, sellBackWhereKept } from "../social/item-sheet.js";
+import { allEntries, stateOf, drawEntry, openQuarters, SECTIONS } from "./depot-quarters.js";
+import { allEntries as keyboardEntries, SECTIONS as KEYBOARD_SECTIONS, stateOf as keyboardState, openKeyboard } from "./depot-keyboards.js";
+import { fillKeyboards, knowPartnerKeyboards } from "../keyboards/draw.js";
 import { myPicture } from "../social/my-picture.js";
 import { parsePicture } from "../og/picture.js";
 import { itemArtSvg, outfitSvg } from "../og/outfit.js";
@@ -26,14 +35,22 @@ wireOpens();
 
 const root = document.querySelector("[data-cache]");
 const q = (sel) => root.querySelector(sel);
-const marks = document.getElementById("cache-marks");
-const mark = (name) => { const el = marks && marks.content.querySelector(`[data-mark="${name}"]`); return el ? el.innerHTML : ""; };
 const status = document.getElementById("cache-status");
 const say = (t) => { status.textContent = t; status.hidden = !t; };
 const list = (names) => (names.length > 2 ? `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}` : names.join(" and "));
-const KEY = "tt:cache-slot";
-let slot = "all";
-try { slot = sessionStorage.getItem(KEY) || "all"; } catch {}
+/* The groups, in the order every place shows them. */
+const GROUPS = [
+  { title: "You", slots: ["head", "face", "neck", "back", "flag", "look"] },
+  { title: "Your picture", slots: ["frame", "bandana", "background", "nameplate"] },
+  { title: "Typing", slots: ["cursor", "effect"] },
+];
+/* The switch: shared with the Supply Depot, and named by an address. */
+const PART_KEY = "tt:thing-part";
+const PARTS = ["you", "keyboards", "quarters"];
+const partOfHash = (h) => (/^#q-/.test(h) ? "quarters" : /^#keyboard-/.test(h) ? "keyboards" : /^#[a-z]/.test(h) ? "you" : "");
+let part = "you";
+try { const was = sessionStorage.getItem(PART_KEY); part = PARTS.includes(was) ? was : "you"; } catch {}
+part = partOfHash(location.hash) || part;
 
 function wearer() {
   const pic = parsePicture(myPicture());
@@ -44,6 +61,8 @@ function paint() {
   const p = getActive();
   if (!p) return;
   const owned = ownedIds(p);
+  /* Gear is what the picture can wear; a keyboard sits on the desk. */
+  const gearOwned = owned.filter((id) => itemById(id).slot !== "keyboard");
   const worn = myWorn(p);
   const s = readSessionCache();
   const handle = (s && s.user && s.user.handle) || "";
@@ -52,7 +71,7 @@ function paint() {
   const g = gearCount(worn);
   q("[data-cache-count]").textContent = `Gear ${g} of ${MAX_GEAR}`;
   q("[data-cache-worn]").textContent = worn.length ? `Wearing ${list(worn.map((id) => itemById(id).name.replace(/^./, (c) => c.toLowerCase())))}.` : "Nothing worn.";
-  q("[data-cache-nopic]").hidden = !!wearer() || !owned.length;
+  q("[data-cache-nopic]").hidden = !!wearer() || !gearOwned.length;
   /* Show my flag beside my codename (accounts only): once a country
      flag is yours. */
   const flagRow = q("[data-cache-flag]");
@@ -61,43 +80,81 @@ function paint() {
     q("[data-cache-flag-toggle]").checked = codenameFlagOn(p);
   }
 
-  /* The slots you own something in, and All. */
-  const slots = SLOTS.filter((x) => owned.some((id) => itemById(id).slot === x.id));
-  if (slot !== "all" && !slots.some((x) => x.id === slot)) slot = "all";
-  const filter = q("[data-cache-filter]");
-  filter.hidden = slots.length < 2;
-  const choices = [{ id: "all", name: "All" }, ...slots];
-  const pick = q("[data-cache-slot]");
-  pick.innerHTML = choices.map((c) => `<option value="${c.id}"${c.id === slot ? " selected" : ""}>${htmlEscape(c.name)}</option>`).join("");
-  pick.value = slot;
+  /* The switch. */
+  for (const b of root.querySelectorAll("[data-part]")) b.setAttribute("aria-pressed", String(b.dataset.part === part));
+  for (const pnl of root.querySelectorAll("[data-cache-panel]")) pnl.hidden = pnl.dataset.cachePanel !== part;
 
-  /* The items. */
+  /* What you own, by group, a quiet row each (the You part). */
   const w = wearer() || { who: "gorilla", face: "original", band: "own" };
-  const shown = owned.filter((id) => slot === "all" || itemById(id).slot === slot);
-  const groups = SLOTS.filter((x) => shown.some((id) => itemById(id).slot === x.id));
   const itemsEl = q("[data-cache-items]");
-  const focusId = document.activeElement && itemsEl.contains(document.activeElement) ? document.activeElement.dataset.wear : "";
-  itemsEl.innerHTML = groups.map((grp) => {
-    const tiles = shown.filter((id) => itemById(id).slot === grp.id).map((id) => {
+  const focusId = document.activeElement && itemsEl.contains(document.activeElement) ? document.activeElement.dataset.more : "";
+  itemsEl.innerHTML = GROUPS.map((grp) => {
+    const ids = grp.slots.flatMap((slot) => owned.filter((id) => itemById(id).slot === slot));
+    if (!ids.length) return "";
+    const rows = ids.map((id) => {
       const it = itemById(id);
       const on = worn.includes(id);
       const art = itemArtSvg(id, { who: w.who, face: w.face, band: w.band, cut: "head", size: 96, seed: `ca${id}`, tight: true });
-      const season = it.season ? `, ${SEASON_NAMES[it.season]}` : "";
-      return `<li class="cache-tile" id="${htmlEscape(id)}"><button type="button" class="cache-tile__btn" data-wear="${htmlEscape(id)}" aria-pressed="${on}">`
-        + `<span class="cache-tile__art" aria-hidden="true">${art}</span>`
-        + `<span class="cache-tile__name">${htmlEscape(it.name)}</span>`
-        + `<span class="cache-tile__grade">${mark(it.grade)}<span>${GRADE_NAMES[it.grade]}${htmlEscape(season)}</span></span>`
-        + `<span class="cache-tile__state">${on ? `${icon("check")}<span>Worn</span>` : "<span>Wear</span>"}</span>`
-        + `</button><button type="button" class="cache-tile__more" data-more="${htmlEscape(id)}" aria-label="More about ${htmlEscape(it.name)}">${icon("ellipsis")}</button></li>`;
+      return `<li id="${htmlEscape(id)}"><button type="button" class="glist__row cache-row" data-more="${htmlEscape(id)}" aria-haspopup="dialog">`
+        + `<span class="cache-row__art" aria-hidden="true">${art}</span>`
+        + `<span class="glist__label cache-row__name">${htmlEscape(it.name)}</span>`
+        + `<span class="glist__value cache-row__state">${on ? "Worn" : `<span class="visually-hidden">Not worn</span>`}</span></button></li>`;
     }).join("");
-    return `<section class="cache-group" aria-labelledby="cache-${grp.id}-h"><h2 class="glist__title" id="cache-${grp.id}-h">${htmlEscape(grp.name)}</h2><ul class="cache-grid">${tiles}</ul></section>`;
+    const gid = `cache-${grp.title.toLowerCase().replace(/[^a-z]+/g, "-")}-h`;
+    return `<section class="glist ap-rows cache-group" aria-labelledby="${gid}"><div class="glist__group"><h2 class="glist__title" id="${gid}">${htmlEscape(grp.title)}</h2><ul class="glist__rows">${rows}</ul></div></section>`;
   }).join("");
-  if (focusId) { const b = itemsEl.querySelector(`[data-wear="${CSS.escape(focusId)}"]`); if (b) b.focus(); }
-  q("[data-cache-empty]").hidden = owned.length > 0;
+  if (focusId) { const b = itemsEl.querySelector(`[data-more="${CSS.escape(focusId)}"]`); if (b) b.focus(); }
+  q("[data-cache-empty]").hidden = gearOwned.length > 0 || part !== "you";
+
+  /* What you own as keyboards (the Keyboards part): by their groups, each
+     with its drawing and whether it is on your desk. */
+  const mineK = keyboardEntries(p).filter((e) => e.mine);
+  const kEl = q("[data-cache-keyboards]");
+  const kFocus = document.activeElement && kEl.contains(document.activeElement) ? document.activeElement.dataset.keyboard : "";
+  kEl.innerHTML = KEYBOARD_SECTIONS.map((sec) => {
+    const mine = mineK.filter((e) => e.slot === sec.slot);
+    if (!mine.length) return "";
+    const gid = `cache-${sec.slot}-h`;
+    return `<section class="glist ap-rows cache-group" aria-labelledby="${gid}"><div class="glist__group"><h2 class="glist__title" id="${gid}">${htmlEscape(sec.head)}</h2><ul class="glist__rows">`
+      + mine.map((e) => { const st = keyboardState(e, p); return `<li id="${htmlEscape(e.key)}"><button type="button" class="glist__row cache-row" data-keyboard="${htmlEscape(e.key)}" aria-haspopup="dialog">`
+        + `<span class="cache-row__art cache-row__art--kb kb-art" data-kb="${htmlEscape(e.key)}" data-kb-view="card" data-kb-width="96" aria-hidden="true"></span>`
+        + `<span class="glist__label cache-row__name">${htmlEscape(e.name)}</span>`
+        + `<span class="glist__value cache-row__state">${st.placed ? "On your desk" : `<span class="visually-hidden">Not on your desk</span>`}</span></button></li>`; }).join("")
+      + `</ul></div></section>`;
+  }).join("");
+  q("[data-cache-keyboards-empty]").hidden = mineK.length > 0 || part !== "keyboards";
+  if (kFocus) { const b = kEl.querySelector(`[data-keyboard="${CSS.escape(kFocus)}"]`); if (b) b.focus(); }
+  fillKeyboards(kEl);
+
+  /* What you own for your quarters (the Quarters part): the things, the
+     kinds, the styles and the frames, each with where it is. */
+  const mineQ = allEntries(p).filter((e) => e.mine);
+  const qEl = q("[data-cache-quarters]");
+  const qFocus = document.activeElement && qEl.contains(document.activeElement) ? document.activeElement.dataset.thing : "";
+  /* By the Quarters groups, in their one order (Furniture, Walls and
+     floors, Outside, Kinds and styles, Art frames): a group you own
+     nothing in does not show. */
+  qEl.innerHTML = SECTIONS.map((sec) => {
+    const mine = mineQ.filter((e) => e.slot === sec.slot);
+    if (!mine.length) return "";
+    const gid = `cache-${sec.slot}-h`;
+    return `<section class="glist ap-rows cache-group" aria-labelledby="${gid}"><div class="glist__group"><h2 class="glist__title" id="${gid}">${htmlEscape(sec.head)}</h2><ul class="glist__rows">`
+      + mine.map((e) => `<li id="q-${htmlEscape(e.key)}"><button type="button" class="glist__row cache-row" data-thing="${htmlEscape(e.key)}" aria-haspopup="dialog">`
+        + `<span class="cache-row__art qart" data-qart="${htmlEscape(e.key)}" aria-hidden="true"></span>`
+        + `<span class="glist__label cache-row__name">${htmlEscape(e.name)}</span>`
+        + `<span class="glist__value cache-row__state">${htmlEscape(stateOf(e, p).text)}</span></button></li>`).join("")
+      + `</ul></div></section>`;
+  }).join("");
+  q("[data-cache-quarters-empty]").hidden = mineQ.length > 0 || part !== "quarters";
+  if (qFocus) { const b = qEl.querySelector(`[data-thing="${CSS.escape(qFocus)}"]`); if (b) b.focus(); }
+  for (const span of qEl.querySelectorAll("[data-qart]")) {
+    const e = mineQ.find((x) => x.key === span.dataset.qart);
+    if (e) drawEntry(e, 48).then((svg) => { if (span.isConnected) span.innerHTML = svg; });
+  }
 
   /* Kits. */
   const kitsEl = q("[data-cache-kits]");
-  kitsEl.hidden = !owned.length;
+  kitsEl.hidden = !gearOwned.length;
   const kits = myKits(p);
   const rows = q("[data-cache-kit-rows]");
   const kitFocus = document.activeElement && rows.contains(document.activeElement) ? document.activeElement.dataset.kit : "";
@@ -120,11 +177,6 @@ root.addEventListener("change", (e) => {
     say(f.checked ? (worn ? "Your codename shows the flag you wear." : "Your codename will show a country flag while you wear one.") : "Your codename shows no flag.");
     return;
   }
-  const r = e.target.closest("[data-cache-slot]");
-  if (!r) return;
-  slot = r.value;
-  try { sessionStorage.setItem(KEY, slot); } catch {}
-  paint();
 });
 /* More on a tile (release 196; the owner's answer B16): the item sheet,
    "In your Cache", with Wear or Take off, and Sell back. A tile's own
@@ -146,24 +198,37 @@ const sheet = mountItemSheet({
   say,
   onChange: () => paint(),
 });
+/* A quarters thing sold back goes by the same road as gear: the account
+   service once it keeps your coins, else this browser. */
+const sellQuarters = async (key) => {
+  const r = await sellBackWhereKept({ id: key });
+  if (ACCOUNTS) { const m = await import("../social/trade-sync.js"); const v = m.keptPurse(); purseCoins = v ? v.coins : null; }
+  return r;
+};
+/* A keyboard is a Depot item, sold back by gear's road (an item, not a key). */
+const sellKeyboard = async (it) => {
+  const r = await sellBackWhereKept(it);
+  if (ACCOUNTS) { const m = await import("../social/trade-sync.js"); const v = m.keptPurse(); purseCoins = v ? v.coins : null; }
+  return r;
+};
+const keyboardCtx = { balanceNow: () => (purseCoins != null ? purseCoins : (myLedger() || { balance: 0 }).balance), say, changed: () => paint(), onClose: () => {}, sell: sellKeyboard };
+const quartersCtx = { balanceNow: () => (purseCoins != null ? purseCoins : (myLedger() || { balance: 0 }).balance), say, changed: () => paint(), onClose: () => {}, sell: sellQuarters };
 root.addEventListener("click", (e) => {
-  const more = e.target.closest("[data-more]");
-  if (more && sheet) { sheet.ownIt(more.dataset.more); return; }
-  const b = e.target.closest("[data-wear]");
-  if (b) {
-    const id = b.dataset.wear;
-    const it = itemById(id);
-    const r = toggleItem(id);
-    if (r.full) say(`Four pieces of gear are worn already. Take one off to wear ${it.name.replace(/^./, (c) => c.toLowerCase())}.`);
-    else if (!r.ok) say("This browser could not save that. Try again.");
-    else {
-      const off = (r.removed || []).map((x) => itemById(x).name.replace(/^./, (c) => c.toLowerCase()));
-      const on = r.worn.includes(id);
-      say(on ? `Wearing ${it.name.replace(/^./, (c) => c.toLowerCase())}${off.length ? `, in place of ${list(off)}` : ""}.` : `Took off ${it.name.replace(/^./, (c) => c.toLowerCase())}.`);
-    }
+  const sw = e.target.closest("[data-part]");
+  if (sw) {
+    part = PARTS.includes(sw.dataset.part) ? sw.dataset.part : "you";
+    try { sessionStorage.setItem(PART_KEY, part); } catch {}
     paint();
     return;
   }
+  /* A row opens the one sheet for every thing: wear it, put it away,
+     sell it back. */
+  const more = e.target.closest("[data-more]");
+  if (more && sheet) { sheet.ownIt(more.dataset.more); return; }
+  const kb = e.target.closest("[data-keyboard]");
+  if (kb) { const en = keyboardEntries(getActive()).find((x) => x.key === kb.dataset.keyboard); if (en) openKeyboard(en, keyboardCtx); return; }
+  const thing = e.target.closest("[data-thing]");
+  if (thing) { const en = allEntries(getActive()).find((x) => x.key === thing.dataset.thing); if (en) openQuarters(en, quartersCtx); return; }
   const k = e.target.closest("[data-kit]");
   if (k) { if (wearKit(k.dataset.kit)) say(`Wearing the kit ${k.dataset.kit}.`); paint(); return; }
   const d = e.target.closest("[data-kit-delete]");
@@ -187,10 +252,9 @@ q("[data-cache-kit-form]").addEventListener("submit", (e) => {
   paint();
 });
 
-/* Arrived from a card in the Depot ("#<item id>"): show every slot and
-   bring that item into view. */
-if (location.hash) slot = "all";
 onMyOutfit(paint);
+/* Keyboards made with partners (release 307): known once the service has told this page of them. */
+knowPartnerKeyboards().then((count) => { if (count) paint(); });
 window.addEventListener("gt:account", paint);
 /* With accounts, the items the service holds for you, so a purchase or
    a trade made on another device is here at once (social/trade-sync.js:
@@ -200,6 +264,8 @@ if (document.querySelector('meta[name="gt-api"]')) {
   refresh();
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
 }
+/* Arrived at a row ("#<item id>", or "#q-<key>" for a quarters thing):
+   its part is shown, and the row comes into view. */
 if (location.hash) {
   const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
   if (el) { el.scrollIntoView({ block: "center" }); const b = el.querySelector("button"); if (b) b.focus({ preventScroll: true }); }

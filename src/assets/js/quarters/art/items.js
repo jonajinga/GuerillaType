@@ -576,3 +576,45 @@ export const CELEBRATIONS = [
   { id: "celebrate-best", name: "A new personal best, or a first place on a board", time: 3.2, quiet: "A new personal best: 72 wpm.", colors: ["#C8372D", "#E2B227", "#3E8E4F", "#8350C8"] },
 ].map((c) => ({ ...c, fam: "celebrations", place: "celebration", grade: "earned", how: `${c.time} seconds behind the words, never while you type${c.accounts ? "; with accounts only" : ""}`, motion: "burst",
   draw: () => burst(16, 18, 13, c.colors, 0, c.time) + burst(34, 14, 10, c.colors.slice().reverse(), c.time * 0.35, c.time) + burst(30, 32, 11, c.colors.slice(1).concat(c.colors[0]), c.time * 0.65, c.time) }));
+export function calendarArt(m = {}) {
+  const first = Math.max(0, Math.min(6, m.first | 0)), length = Math.max(28, Math.min(31, m.length | 0 || 30));
+  const done = new Set(Array.isArray(m.days) ? m.days : []);
+  let s = ln("M16,4.4L24,0.8L32,4.4", "rope", 0.7) + castOn(rect(8, 4, 32, 40, 1.5))
+    + sh(rect(8, 4, 32, 40, 1.5), "page", { lo: [1, 1.2], hi: [0.6, 0.6] })
+    + sh(rect(8, 4, 32, 9.4, 1.5), "red", { lo: [0, 1], hi: 0 });
+  s += metal(ell(16, 5, 1.5, 2), "steel") + metal(ell(32, 5, 1.5, 2), "steel") + fl(ell(24, 1.2, 0.9), "brass");
+  const dots = [], marks = [];
+  for (let d = 1; d <= length; d++) {
+    const i = first + d - 1, cx = 11.6 + (i % 7) * 4.1, cy = 17.6 + Math.floor(i / 7) * 4.2;
+    if (done.has(d)) marks.push(rect(cx - 1.7, cy - 1.7, 3.4, 3.4, 0.7));
+    else dots.push(ell(cx, cy, 0.62));
+  }
+  return s + (dots.length ? fl(dots.join(""), "steel") : "") + (marks.length ? fl(marks.join(""), "leaf") : "");
+}
+export function missionArt(m = {}) {
+  const raw = Array.isArray(m.tasks) ? m.tasks : [], tasks = (raw.length ? raw : [false]).slice(0, 4).map((t) => !!(m.complete || (t && typeof t === "object" ? t.met : t)));
+  let s = castOn(rect(12, 6, 24, 34)) + sh(rect(12, 6, 24, 34, 1), "cream", { lo: [1, 1], hi: [0.6, 0.6] }) + sh(rect(12, 6, 24, 6, 1), "olive", { lo: [0, 0.8], hi: 0 });
+  s += at(1, fl(rect(16, 8.4, 12, 1.2), "cream"));
+  tasks.forEach((met, i) => {
+    const y = 15 + i * 6.2;
+    if (met) s += fl(rect(15, y, 3.8, 3.8, 0.7), "leaf") + ln(`M15.9,${r2(y + 2)}L16.8,${r2(y + 2.9)}L18,${r2(y + 0.9)}`, "page", 0.8);
+    else s += ln(rect(15.3, y + 0.3, 3.2, 3.2, 0.6), "leather", 0.7);
+    s += fl(rect(20.6, y + 1.3, met ? 11 : 9, 1.2, 0.5), met ? "leaf" : "steel");
+  });
+  return s + metal(ell(24, 6.6, 1.4), "red");
+}
+export function bestArt(m = {}) {
+  const words = m.mode === "words";
+  let s = contact(24, 45, 12.5, 1.5) + sh(rect(14, 11, 20, 31, 2), "wood", { lo: [1.4, 1.4], hi: [0.9, 0.9] })
+    + at(2, fl(rect(15.2, 12.6, 1.3, 27, 0.6), "wood-hi"))
+    + sh(rect(11, 41, 26, 4, 1.2), "woodDark", { lo: [0, 0.9], hi: [0, 0.5] })
+    + metal(rect(17, 15, 14, 13, 1), "brass");
+  if (words) s += fl(rect(19.4, 18.4, 9.2, 1.5, 0.7), "woodDark") + fl(rect(19.4, 21.6, 6.6, 1.5, 0.7), "woodDark") + fl(rect(19.4, 24.8, 8.2, 1.5, 0.7), "woodDark");
+  else s += ln(ell(24, 22.2, 4.2), "woodDark", 1.1) + ln("M24,22.2V19.2M24,22.2L26.2,23.6", "woodDark", 1) + fl(rect(22.8, 16.4, 2.4, 1.1, 0.4), "woodDark");
+  return s + fl(rect(18.2, 31.2, 11.6, 1.3, 0.6), C("brass", 2)) + fl(rect(19.8, 34, 8.4, 1.1, 0.5), C("brass", 2));
+}
+export function ribbonArt() {
+  const body = "M21,5L27,5L27.6,37L24,33.4L20.4,37Z";
+  return contact(24, 40, 6, 1) + sh(body, "#E8B91F", { lo: [1.4, 0.4], hi: [0.9, 0.2] })
+    + at(1, fl("M21,5L22.6,5L22.4,35L20.4,37Z", C("#E8B91F", 0))) + sh(rect(20, 3.4, 8, 3, 1), "leather", { lo: [0, 0.8], hi: [0, 0.4] });
+}

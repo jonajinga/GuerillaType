@@ -82,10 +82,10 @@ export function pointCheck(svg, unit = 1) {
 /* ---- contrast on the rendered pixels ---- */
 const lumRGB = (r, g, b) => { const c = [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const hexLum = (h) => lumRGB(parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16));
-export async function edgeContrast(page, svg, ground, scale = 4) {
+export async function edgeContrast(page, svg, ground, scale = 4, clear = 20) {
   await page.setContent(`<body style="margin:0;background:transparent"><div id="x" style="display:inline-block;line-height:0;transform-origin:0 0;zoom:${scale}">${svg}</div></body>`);
   const shot = await page.locator("#x").screenshot({ omitBackground: true });
-  return page.evaluate(async ([b64, ground]) => {
+  return page.evaluate(async ([b64, ground, clear]) => {
     const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode();
     const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
     const g = c.getContext("2d"); g.drawImage(img, 0, 0);
@@ -96,13 +96,13 @@ export async function edgeContrast(page, svg, ground, scale = 4) {
     const vals = [];
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       if (a(x, y) < 250) continue;
-      if (a(x - 1, y) > 20 && a(x + 1, y) > 20 && a(x, y - 1) > 20 && a(x, y + 1) > 20) continue;
+      if (a(x - 1, y) > clear && a(x + 1, y) > clear && a(x, y - 1) > clear && a(x, y + 1) > clear) continue;
       const o = (y * W + x) * 4, l = L(data[o], data[o + 1], data[o + 2]);
       vals.push((Math.max(l, gl) + 0.05) / (Math.min(l, gl) + 0.05));
     }
     vals.sort((p, q) => p - q);
-    return { n: vals.length, min: vals[0], p01: vals[Math.floor(vals.length * 0.01)] };
-  }, [shot.toString("base64"), ground]);
+    return { n: vals.length, min: vals[0], p01: vals[Math.floor(vals.length * 0.01)], p02: vals[Math.floor(vals.length * 0.02)] };
+  }, [shot.toString("base64"), ground, clear]);
 }
 
 /* ---- today against ours, pixel by pixel ---- */

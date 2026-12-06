@@ -116,6 +116,9 @@ describe("the one import", () => {
     // A frame for the Art place (release 253): Standard, 50; the plain wood frame is everyone's, never sold.
     expect((await buyQ("q:frame-wood")).status).toBe(409);
     expect((await (await buyQ("q:frame-oak")).json<any>()).coins).toBe(150);
+    // Pets (release 308): a Rare pet is bought at 150 as a q: key; the owl, panther and pup are earned and never sold, the first pet is a choice and no key.
+    expect((await (await buyQ("q:animal-monkey")).json<any>()).coins).toBe(0);
+    for (const earned of ["q:animal-owl", "q:animal-panther", "q:animal-pup"]) expect((await buyQ(earned)).status).toBe(409);
     // Not started: nothing is sold.
     expect((await call("POST", "/trade/quarters", (await signIn()).h, { key: "q:kind-tree" })).status).toBe(409);
   });
@@ -411,6 +414,122 @@ describe("selling back (release 196)", () => {
   });
 });
 
+/* Quarters things join gear (release 302, WQ5; the owner's answer 5 of
+   December 5, 2026): a bought thing or frame is held under its "q:" key
+   in trade_holdings (no migration), sells back for half, and is listed
+   and traded like gear; a step, a kind, a style, the plain frame and
+   anything earned never is. */
+describe("quarters things (release 302)", () => {
+  const buyQ = (w: Who, key: unknown) => call("POST", "/trade/quarters", w.h, { key });
+  const sell = (w: Who, item: unknown) => call("POST", "/trade/sell", w.h, { item });
+  const quarterRows = async (w: Who) => (await env.DB.prepare("SELECT key FROM trade_quarters WHERE user_id = ? ORDER BY key").bind(w.u.id).all<{ key: string }>()).results.map((r) => r.key);
+
+  it("holds a bought thing as gear is held, and sells it back for half, once; buying again costs the full price", async () => {
+    const a = await signIn();
+    await start(a, { earned: dailies(10) });
+    const bought = await (await buyQ(a, "q:desk-mug")).json<any>();
+    expect(bought.coins).toBe(50);
+    expect(await holdings(a)).toEqual(["q:desk-mug"]);
+    expect(await quarterRows(a)).toEqual([]);
+    expect(bought.things.map((t: any) => t.key)).toEqual(["q:desk-mug"]);
+    expect(bought.quarters.map((q: any) => q.key)).toEqual(["q:desk-mug"]);
+    // Asking twice buys once.
+    expect((await (await buyQ(a, "q:desk-mug")).json<any>()).coins).toBe(50);
+    const r = await sell(a, "q:desk-mug");
+    expect(r.status).toBe(200);
+    const v = await r.json<any>();
+    expect(v.sold).toEqual({ item: "q:desk-mug", coins: 25 });
+    expect(v.coins).toBe(75);
+    expect(v.things).toEqual([]);
+    expect(v.quarters).toEqual([]);
+    expect(await holdings(a)).toEqual([]);
+    // Asked twice, sold once.
+    expect((await (await sell(a, "q:desk-mug")).json<any>()).error).toBe("not_held");
+    expect(await coins(a)).toBe(75);
+    // Buy and sell again: each loop loses coins, the Rare and Unique grades too.
+    await buyQ(a, "q:desk-mug");
+    await sell(a, "q:desk-mug");
+    expect(await coins(a)).toBe(50);
+    await start(a, {});
+    const rare = await signIn();
+    await start(rare, { earned: dailies(30) });
+    await buyQ(rare, "q:shelf-brass");
+    expect(await coins(rare)).toBe(150);
+    expect((await (await sell(rare, "q:shelf-brass")).json<any>()).sold.coins).toBe(75);
+    // A frame is a thing too.
+    await buyQ(rare, "q:frame-oak");
+    expect((await (await sell(rare, "q:frame-oak")).json<any>()).coins).toBe(200);
+  });
+
+  it("moves what the import counted, and what was bought before this release, into holdings", async () => {
+    const a = await signIn();
+    const v = await start(a, { bought: { "q:step-2": { at: longAgo(3) }, "q:shelf-brass": { at: longAgo(3) }, "q:kind-tree": { at: longAgo(3) } }, earned: dailies(80) });
+    expect(await holdings(a)).toEqual(["q:shelf-brass"]);
+    expect(await quarterRows(a)).toEqual(["q:kind-tree", "q:step-2"]);
+    expect(v.quarters.map((q: any) => q.key).sort()).toEqual(["q:kind-tree", "q:shelf-brass", "q:step-2"]);
+    // A row left in trade_quarters by an older service is moved on the next request.
+    await env.DB.prepare("INSERT INTO trade_quarters (user_id, key, price, at, how) VALUES (?, 'q:desk-mug', 50, ?, 'buy')").bind(a.u.id, longAgo(2)).run();
+    expect((await (await sell(a, "q:desk-mug")).json<any>()).sold.coins).toBe(25);
+    expect(await quarterRows(a)).toEqual(["q:kind-tree", "q:step-2"]);
+    expect(await holdings(a)).toEqual(["q:shelf-brass"]);
+  });
+
+  it("never sells back, lists or trades a step, a kind, a style, the plain frame or anything earned", async () => {
+    const a = await signIn();
+    await start(a, { earned: dailies(80) });
+    for (const key of ["q:kind-tree", "q:style-treehut", "q:step-2"]) {
+      await buyQ(a, key);
+      expect((await (await sell(a, key)).json<any>()).error).toBe("not_sellable");
+      expect((await (await listIt(a, key, { coins: 30 })).json<any>()).error).toBe("not_tradable");
+    }
+    for (const key of ["q:kind-airship", "q:style-lighthouse-hq", "q:frame-wood", "q:nothing", "q:"]) {
+      expect((await sell(a, key)).status).toBe(409);
+      expect((await listIt(a, key, { coins: 30 })).status).toBe(400);
+    }
+    expect(importPlan({ bought: { "q:kind-tree": { at: longAgo(1) } } }, Date.now()).quarters.map((q: any) => q.id)).toEqual(["q:kind-tree"]);
+    expect(tradable("q:desk-mug") && tradable("q:frame-oak") && !tradable("q:kind-tree") && !tradable("q:step-2") && !tradable("q:frame-wood")).toBe(true);
+    // Wanting one that cannot change hands is refused.
+    await buyQ(a, "q:desk-mug");
+    expect((await listIt(a, "q:desk-mug", { item: "q:kind-tree" })).status).toBe(400);
+  });
+
+  it("lists a quarters thing, keeps it from being sold back while listed, and trades it like gear", async () => {
+    const a = await signIn(), b = await signIn();
+    await start(a, { bought: { "q:shelf-brass": { at: longAgo(5) } }, earned: dailies(20) });
+    await start(b, { earned: dailies(20) });
+    const lr = await listIt(a, "q:shelf-brass", { coins: 60 });
+    expect(lr.status).toBe(200);
+    const lv = await lr.json<any>();
+    expect(lv.mine.map((l: any) => l.item)).toEqual(["q:shelf-brass"]);
+    expect((await (await sell(a, "q:shelf-brass")).json<any>()).error).toBe("listed");
+    // Another account sees it, and cannot list what it does not hold.
+    expect((await view(b)).listings.map((l: any) => l.item)).toEqual(["q:shelf-brass"]);
+    expect((await (await listIt(b, "q:desk-mug", { coins: 30 })).json<any>()).error).toBe("not_owned");
+    const lid = lv.mine[0].id;
+    const taken = await (await offer(b, lid, { coins: 60 })).json<any>();
+    expect(typeof taken.traded).toBe("string");
+    expect(await holdings(a)).toEqual([]);
+    expect(await holdings(b)).toEqual(["q:shelf-brass"]);
+    const bv = await view(b);
+    expect(bv.things.map((t: any) => t.key)).toEqual(["q:shelf-brass"]);
+    expect(bv.trades[0]).toMatchObject({ in: ["q:shelf-brass"], out: [], coins: -60 });
+    expect(bv.coins).toBe(140);
+    // It just came to B in a trade: it waits a day before it can be sold back.
+    expect((await (await sell(b, "q:shelf-brass")).json<any>()).error).toBe("cooldown");
+    expect((await view(a)).quarters.map((q: any) => q.key)).toEqual([]);
+  });
+
+  it("swaps a quarters thing for gear, or for another thing, when both sides hold what they give", async () => {
+    const a = await signIn(), b = await signIn();
+    await start(a, { bought: { "q:shelf-brass": { at: longAgo(5) } }, earned: dailies(20) });
+    await start(b, { bought: { "frame-rope": { at: longAgo(5) }, "q:desk-mug": { at: longAgo(5) } }, earned: dailies(20) });
+    const lid = (await (await listIt(a, "q:shelf-brass", { item: "frame-rope" })).json<any>()).mine[0].id;
+    expect(typeof (await (await offer(b, lid, { item: "frame-rope" })).json<any>()).traded).toBe("string");
+    expect(await holdings(a)).toEqual(["frame-rope"]);
+    expect(await holdings(b)).toEqual(["q:desk-mug", "q:shelf-brass"]);
+  });
+});
+
 /* Achievements pay (release 206; plans/coins.md, C1): each one in the
    catalog 10 coins, once, whenever it is reported, so an account that
    started before they paid gets its back pay; a made-up id pays nothing,
@@ -457,5 +576,51 @@ describe("achievements earn coins (release 206)", () => {
     const plan = importPlan({ earned: [ach(0), ach(1), ach(1), "ach:made-up-feat", "ach:"] }, Date.now());
     expect(plan.earned).toBe(20);
     expect(plan.credits.map((c: any) => c.ref).sort()).toEqual([ach(0), ach(1)].sort());
+  });
+});
+
+/* Keyboards join gear (release 303, WQ6): a keyboard is a Depot item of the
+   Keyboard slot, so it is held in trade_holdings under its own id, sells
+   back for half and is listed and traded as gear is (no new route). */
+describe("keyboards (release 303)", () => {
+  const buy = (w: Who, item: unknown) => call("POST", "/trade/buy", w.h, { item });
+  const sell = (w: Who, item: unknown) => call("POST", "/trade/sell", w.h, { item });
+
+  it("sells a keyboard by its grade, holds it, and sells it back for half, once", async () => {
+    const a = await signIn();
+    await start(a, { earned: dailies(80) });
+    const std = await (await buy(a, "keyboard-form-60")).json<any>();
+    expect(typeof std.coins).toBe("number");
+    const before = await coins(a);
+    expect(await holdings(a)).toEqual(["keyboard-form-60"]);
+    // Asking twice buys once.
+    await buy(a, "keyboard-form-60");
+    expect(await coins(a)).toBe(before);
+    const r = await (await sell(a, "keyboard-form-60")).json<any>();
+    expect(r.sold).toEqual({ item: "keyboard-form-60", coins: 25 });
+    expect(await coins(a)).toBe(before + 25);
+    expect((await (await sell(a, "keyboard-form-60")).json<any>()).error).toBe("not_held");
+    // Rare and Unique: 150 and 400, half back, and buying again always loses coins.
+    await buy(a, "keyboard-form-75");
+    await buy(a, "keyboard-form-split");
+    const at = await coins(a);
+    expect((await (await sell(a, "keyboard-form-75")).json<any>()).sold.coins).toBe(75);
+    expect((await (await sell(a, "keyboard-form-split")).json<any>()).sold.coins).toBe(200);
+    expect(await coins(a)).toBe(at + 275);
+    expect(await holdings(a)).toEqual([]);
+    // A made-up keyboard is no item.
+    expect((await buy(a, "keyboard-nothing")).status).toBe(409);
+  });
+
+  it("lists a keyboard and trades it for coins, as gear is; one you do not hold is not listed", async () => {
+    const a = await signIn(), b = await signIn();
+    await start(a, { bought: { "keyboard-form-60": { at: longAgo(5) } }, earned: dailies(20) });
+    await start(b, { earned: dailies(20) });
+    expect(await holdings(a)).toEqual(["keyboard-form-60"]);
+    const lid = (await (await listIt(a, "keyboard-form-60", { coins: 30 })).json<any>()).mine[0].id;
+    expect((await listIt(b, "keyboard-form-60", { coins: 30 })).status).toBe(409);
+    expect((await offer(b, lid, { coins: 30 })).status).toBe(200);
+    expect(await holdings(a)).toEqual([]);
+    expect(await holdings(b)).toEqual(["keyboard-form-60"]);
   });
 });

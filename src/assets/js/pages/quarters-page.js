@@ -20,19 +20,24 @@
    another tab, a sync). */
 
 import { getActive } from "../profiles.js";
-import { THINGS, STEPS, PLACES, OUTSIDE, KINDS as KIND_LIST, STYLES as STYLE_LIST, NEED_NAMES, PREFIX, priceOfKey, stepOf, nextOf, placesOf, ownedThings, thingById, typedOn, kindOf, styleOf, ownsKind, ownsStyle, FRAMES, ART_PLACE, ART_EVERY, ART_MAX, frameById, ownsFrame, artIndex, artChangesIn } from "../engine/quarters.js";
+import { THINGS, STEPS, PLACES, OUTSIDE, KINDS as KIND_LIST, STYLES as STYLE_LIST, NEED_NAMES, PREFIX, priceOfKey, stepOf, nextOf, placesOf, ownedThings, thingById, typedOn, kindOf, styleOf, ownsKind, ownsStyle, FRAMES, ART_PLACE, ART_EVERY, ART_MAX, frameById, ownsFrame, artIndex, artChangesIn,
+  PET_PLACE, PET_ANIMALS, PET_SOLIDS, PET_PRINTS, PET_COLLARS, PET_NAMES, FIRST_PETS, petById, petOfThing, petLook, petLookOf, petsOwned, petAsleep, homesOf, homeById, firstPetDue } from "../engine/quarters.js";
+import { roomState } from "../engine/quarters-state.js";
 import { myArt, isPiece, pieceThumb, pieceName, pieceBy, pieceLabel, pieceMatches, ART_PIECES, ART_GROUPS } from "../engine/quarters-art.js";
 import { myLedger, myWorn } from "../social/my-outfit.js";
-import { buildNext, placeThing, myKeyboards, chooseKind, chooseStyle, chooseArt, QUARTERS_EVENT } from "../social/my-quarters.js";
+import { buildNext, placeThing, myKeyboards, chooseKind, chooseStyle, chooseArt, chooseFirstPetNow, choosePetLook, QUARTERS_EVENT } from "../social/my-quarters.js";
+import { loadPetArt, petArtLoaded, roomPet, petThumb, homeThumb } from "../pets/draw.js";
+import { deskMarkup, fillKeyboards, knowPartnerKeyboards } from "../keyboards/draw.js";
 import { itemById, countryWorn, ownedIds } from "../engine/depot.js";
 import { flagOfText } from "../engine/countries.js";
+import { sheetCore } from "../social/item-sheet.js";
 import { parsePicture } from "../og/picture.js";
 import { loadDepotItems, outfitSvgLoaded } from "../og/outfit-lazy.js";
 import { localDayIso } from "../util/format.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { wireOpens } from "../util/opens.js";
-import { roomBody, PLACE_FROM, finishThumb } from "../quarters/art/room.js";
+import { roomBody, PLACE_FROM, PET_FROM, FIXED_FROM, finishThumb, calendarName, readingLine } from "../quarters/art/room.js";
 import { framePreview } from "../quarters/art/frames.js";
 import { atTier, keyed, VARS } from "../quarters/art/kit.js";
 import { ITEMS } from "../quarters/art/items.js";
@@ -106,13 +111,33 @@ function pictureSvg(p, px) {
 }
 const bandOf = (p) => { const pic = parsePicture(p && p.preferences && p.preferences.picture); return pic && pic.kind === "mark" && pic.band && pic.band !== "own" ? pic.band : "teal"; };
 
-function roomLabel(kind, step, places, art = null) {
+/* Your pet, in words: "Biscuit, the field dog, asleep in its straw
+   basket"; short, "Biscuit the field dog". */
+function petPhrase(p, places, now = new Date(), short = false) {
+  const a = places[PET_PLACE] ? petOfThing(places[PET_PLACE]) : null;
+  if (!a) return "";
+  const look = petLookOf(p, a.id), h = homeById(look.home);
+  if (short) return `${look.name} the ${lower(a.name)}`;
+  return `${look.name}, the ${lower(a.name)}, ${petAsleep(a, now) ? "asleep" : "awake"} ${h && h.slot !== "floor" ? "at" : "in"} its ${lower(h ? h.name : "bed")}`;
+}
+let petWords = "";
+function roomLabel(kind, step, places, art = null, state = null) {
   const n = Math.max(1, step);
-  const things = PLACES.filter((pl) => places[pl.id]).map((pl) => nameOf(pl.id, places[pl.id]).replace(/^./, (c) => c.toLowerCase()) + (pl.id === "wallpaper" ? " on the walls" : pl.id === "flooring" ? " on the floor" : ""));
+  const things = PLACES.filter((pl) => places[pl.id] && !(pl.id === PET_PLACE && petOfThing(places[pl.id]))).map((pl) => nameOf(pl.id, places[pl.id]).replace(/^./, (c) => c.toLowerCase()) + (pl.id === "wallpaper" ? " on the walls" : pl.id === "flooring" ? " on the floor" : ""));
   const what = kind.id === "field" ? ` ${FIELD_LINES[n]}` : ` ${kind.name}, step ${n} of 5.`;
   /* the Art place (release 253): the piece up now, in its frame */
   const hung = art && art.piece && n >= (PLACE_FROM[ART_PLACE] || 2) ? ` On the wall: ${pieceLabel(art.piece)}, in the ${lower(frameById(art.frame).name)}.` : "";
-  return `Your quarters, the ${stepName(kind, n)}.${what}${things.length ? ` In it: ${things.join(", ")}.` : ""}${hung}`;
+  /* what the room shows of your practice (release 299): the calendar
+     from the Tent, today's mission from the Bungalow */
+  const days = state ? ` ${calendarName({ days: state.daysThisMonth })}` : "";
+  const mission = state && state.mission && n >= FIXED_FROM.mission ? ` ${state.mission.line}` : "";
+  /* release 300: the bests the shelf has room for after its trophies,
+     and the ribbon in the book in progress, both from the Hut up */
+  const free = state && n >= FIXED_FROM.best ? Math.max(0, STEPS[n - 1].trophies - state.trophies) : 0;
+  const bests = state ? state.bests.slice(0, free).map((b) => ` ${b.line}`).join("") : "";
+  const ribbon = state && state.reading && n >= FIXED_FROM.ribbon ? ` ${readingLine(state.reading)}` : "";
+  const pet = petWords ? ` Your pet: ${petWords}.` : "";
+  return `Your quarters, the ${stepName(kind, n)}.${what}${things.length ? ` In it: ${things.join(", ")}.` : ""}${pet}${hung}${days}${mission}${bests}${ribbon}`;
 }
 
 /* ---- the scene ----
@@ -145,16 +170,33 @@ function redraw(box, html) {
 function drawRoom(p, kind, step, places, values, art) {
   const box = q("[data-quarters-art]");
   const w = Math.round(scene.getBoundingClientRect().width) || 360;
-  const ach = Array.isArray(p.achievements) ? p.achievements.filter((x) => typeof x === "string").length : 0;
-  const st = STEPS[Math.max(1, step) - 1];
-  const o = { ...artKind(kind.id).room, step: Math.max(1, step), places, trophies: Math.min(st.trophies, ach), lamp: typedOn(p, localDayIso(new Date())) ? 1 : 0, band: bandOf(p), w, picture: step >= 2 ? pictureSvg(p, 32 * w / 400) : null };
+  /* the calendar and the mission card (release 299), from the profile */
+  const rs = roomState(p, new Date(), { accounts: !!document.querySelector('meta[name="gt-api"]') && document.documentElement.hasAttribute("data-signed-in") });
+  const o = { ...artKind(kind.id).room, step: Math.max(1, step), places, trophies: rs.trophies, lamp: typedOn(p, localDayIso(new Date())) ? 1 : 0, band: bandOf(p), w, picture: step >= 2 ? pictureSvg(p, 32 * w / 400) : null,
+    calendar: { first: rs.month.first, length: rs.month.length, days: rs.daysThisMonth }, mission: rs.mission, bests: rs.bests, reading: rs.reading };
+  /* The keyboard on the desk (release 303, WQ6): drawn by keyboards/draw.js,
+     which loads with the first one and draws the room again once here. */
+  /* The pet in its bed or home (release 308, WQ9), drawn by pets/draw.js,
+     which loads with the first one and draws the room again once here;
+     asleep or awake by the clock. */
+  const pa = places[PET_PLACE] ? petOfThing(places[PET_PLACE]) : null;
+  petWords = "";
+  if (pa) {
+    if (!petArtLoaded()) loadPetArt().then(() => window.dispatchEvent(new CustomEvent(QUARTERS_EVENT))).catch(() => {});
+    else {
+      const rp = roomPet(pa.id, petLookOf(p, pa.id), artClock());
+      if (rp) { o.pet = rp; if (Math.max(1, step) >= (PET_FROM[rp.slot] || 1)) petWords = petPhrase(p, places, artClock()); }
+      petWake();
+    }
+  }
+  if (places.keyboard) { const kb = deskMarkup(places.keyboard, () => window.dispatchEvent(new CustomEvent(QUARTERS_EVENT))); if (kb) o.keyboard = kb; }
   /* the Art place: the piece the frame shows now; a change fades in
      over it (fadeArt below) */
   if (artShown) o.art = { frame: art.frame, pieces: [{ id: artShown, href: pieceThumb(artShown) }] };
   /* The detail ladder (art/STANDARD.md, section 4): under 400 px wide
      the highlights drop, as on a profile. */
   const body = w < 400 ? atTier(1, () => roomBody(o)) : roomBody(o);
-  box.innerHTML = `<svg class="quarters-room__svg" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid meet" data-view="${htmlEscape(o.view || "")}" role="img" aria-label="${htmlEscape(roomLabel(kind, step, places, { piece: artTarget, frame: art.frame }))}">${body}</svg>`;
+  box.innerHTML = `<svg class="quarters-room__svg" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid meet" data-view="${htmlEscape(o.view || "")}" role="img" aria-label="${htmlEscape(roomLabel(kind, step, places, { piece: artTarget, frame: art.frame }, rs))}">${body}</svg>`;
   const name = `Inside the ${stepName(kind, Math.max(1, step))}`;
   inView.setAttribute("aria-label", name);
   redraw(q("[data-quarters-spots]"), roomSpots(step, places).map((sp) => {
@@ -191,6 +233,15 @@ function artState(art) {
   clearTimeout(artTimer);
   const wait = artChangesIn(art, artClock());
   if (wait != null) artTimer = setTimeout(() => window.dispatchEvent(new CustomEvent(QUARTERS_EVENT)), Math.min(wait + 50, 2 ** 31 - 1));
+}
+/* The pet wakes and sleeps by the clock: the room is drawn again at 7 in
+   the morning and 9 at night. */
+let petTimer = 0;
+function petWake() {
+  clearTimeout(petTimer);
+  const t = artClock(), at = (hh, add) => new Date(t.getFullYear(), t.getMonth(), t.getDate() + add, hh);
+  const next = [at(7, 0), at(21, 0), at(7, 1)].find((d) => d > t);
+  petTimer = setTimeout(() => window.dispatchEvent(new CustomEvent(QUARTERS_EVENT)), Math.min(next - t + 50, 2 ** 31 - 1));
 }
 function fadeArt() {
   if (!artTarget || artTarget === artShown || inView.hidden || root.classList.contains("is-list")) return;
@@ -271,6 +322,7 @@ function paint() {
     const count = pl.id === "keyboard" ? keys.length : pl.id === "flag" ? (country ? 1 : 0) : [...owned].filter((x) => thingById(x).place === pl.id).length;
     values[pl.id] = id ? (pl.id === "keyboard" ? nameOf(pl.id, id) : lower(nameOf(pl.id, id))) : count ? "nothing" : "nothing yet";
   }
+  if (places[PET_PLACE] && petOfThing(places[PET_PLACE])) values[PET_PLACE] = petPhrase(p, places, artClock(), true);
   const art = myArt(p);
   artState(art);
   values[ART_PLACE] = artTarget ? pieceName(artTarget) : "nothing yet";
@@ -291,6 +343,8 @@ function paint() {
     tools.push(`<button type="button" class="btn btn--small" data-opens="quarters-look" data-look="kind" aria-haspopup="dialog" data-spot="kind">Kind: ${htmlEscape(kind.name)}</button>`);
     if (kind.id === "field" && STYLE_LIST.some((x) => x.step === step)) tools.push(`<button type="button" class="btn btn--small" data-opens="quarters-look" data-look="style" aria-haspopup="dialog" data-spot="style">Style: ${htmlEscape(style ? style.name : "As built")}</button>`);
   }
+  const firstDue = firstPetDue(p);
+  if (firstDue) tools.push(`<button type="button" class="btn btn--small" data-quarters-first-open>Choose your first pet</button>`);
   redraw(q("[data-quarters-tools]"), tools.join(""));
 
   /* The next step: its coins and its practice, one row each, and Build,
@@ -321,6 +375,14 @@ function paint() {
       + `<span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></button></li>`;
   }).join("");
 
+  /* Your pet, one row: the first pet to choose, free, or its looks. */
+  const owned2 = petsOwned(p);
+  if (firstDue || owned2.length) {
+    const inPlace = places[PET_PLACE] && petOfThing(places[PET_PLACE]);
+    const value = firstDue ? "Free" : inPlace ? petLookOf(p, inPlace.id).name : petById(owned2[0]).name;
+    q("[data-quarters-places]").insertAdjacentHTML("beforeend", `<li><button type="button" class="glist__row" ${firstDue ? "data-quarters-first-open" : "data-quarters-pet-open"} aria-label="${htmlEscape(`${firstDue ? "Choose your first pet" : "Your pet"}: ${value}`)}"><span class="glist__label">${firstDue ? "Choose your first pet" : "Your pet"}</span><span class="glist__value">${htmlEscape(value)}</span><span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></button></li>`);
+  }
+
   /* The path of five, in the kind's own names. */
   q("[data-quarters-path]").innerHTML = STEPS.map((s) => {
     const v = s.n <= step ? "Built" : s.n === step + 1 && step ? "Next" : s.coins ? `${n(s.coins)} coins` : "First run";
@@ -341,6 +403,8 @@ function paint() {
   if (sheet.open && sheetPlace) paintSheet(sheetPlace);
   if (artSheet.open) paintArt(false);
   if (look.open && lookWhat) paintLook(lookWhat);
+  if (petDlg.open) paintPet();
+  if (firstDlg.open) paintFirst();
 }
 
 /* A thing's name: a quarters thing's, or a keyboard's from the Depot. */
@@ -518,11 +582,19 @@ const artSheet = document.getElementById("quarters-art");
 const nextSheet = document.getElementById("quarters-next-sheet");
 const GRADE = { standard: "Standard", rare: "Rare", unique: "Unique", revolutionary: "Revolutionary" };
 /* What the Depot's section of each place sells, for its button. */
-const SHOP = { shelf: "trophy shelves", library: "library shelves", desk: "desk things", wall: "wall things", window: "windows", floor: "floor things", wallpaper: "wallpapers", flooring: "floorings", light: "lights", pet: "pet beds", door: "doors", roof: "roof things", yard: "yard things" };
+const SHOP = { shelf: "trophy shelves", library: "library shelves", desk: "desk things", wall: "wall things", window: "windows", floor: "floor things", wallpaper: "wallpapers", flooring: "floorings", light: "lights", pet: "pets", door: "doors", roof: "roof things", yard: "yard things" };
 const THING_ART = new Map(ITEMS.map((it) => [it.id, it]));
 /* The Country flag's card: the flag on its pole, small, as it flies. */
 const flagCardSvg = (cc) => `<svg viewBox="4 6 40 40" width="96" height="96" aria-hidden="true" focusable="false">${countryFlag(18, 44, cc)}</svg>`;
-const thingSvg = (id, band) => { const it = THING_ART.get(id); if (!it && finishThumb(id)) return `<svg viewBox="0 0 48 48" width="96" height="96" aria-hidden="true" focusable="false">${keyed(() => finishThumb(id))}</svg>`; return it ? `<svg viewBox="0 0 48 48" width="96" height="96" aria-hidden="true" focusable="false">${keyed(() => it.draw({ ctx: true, band }))}</svg>` : ""; };
+/* A pet's card: the pet by itself, from the code that loads with the first
+   one (pets/draw.js); empty until it is here, and the page is drawn again. */
+const petSvg = (id, look = {}, px = 96) => {
+  const a = petOfThing(id);
+  if (!a) return "";
+  if (!petArtLoaded()) { loadPetArt().then(() => window.dispatchEvent(new CustomEvent(QUARTERS_EVENT))).catch(() => {}); return ""; }
+  return `<svg viewBox="0 0 48 48" width="${px}" height="${px}" aria-hidden="true" focusable="false">${petThumb(a.id, look)}</svg>`;
+};
+const thingSvg = (id, band) => { if (petOfThing(id)) return petSvg(id); const it = THING_ART.get(id); if (!it && finishThumb(id)) return `<svg viewBox="0 0 48 48" width="96" height="96" aria-hidden="true" focusable="false">${keyed(() => finishThumb(id))}</svg>`; return it ? `<svg viewBox="0 0 48 48" width="96" height="96" aria-hidden="true" focusable="false">${keyed(() => it.draw({ ctx: true, band }))}</svg>` : ""; };
 function sceneSvg(x, step, band) {
   const art = x.id ? (STYLE_ART.find((s) => s.id === x.id) || KIND_ART.find((k) => k.id === x.id)) : artKind("field");
   return `<svg viewBox="0 0 240 150" width="240" height="150" aria-hidden="true" focusable="false">${atTier(1, () => sceneBody(art, x.step || step, { band }))}</svg>`;
@@ -575,9 +647,10 @@ function paintSheet(place) {
   sheet.querySelector("[data-quarters-sheet-legend]").textContent = `What stands in the ${pl.name.toLowerCase()} place`;
   const entries = [];
   if (mine.length) entries.push({ id: "", key: "", name: "Nothing", mine: true, here: !here, none: true });
-  for (const id of mine) entries.push({ id, key: id, name: isFlag ? "Your flag" : nameOf(place, id), mine: true, here: id === here, pic: isKey ? icon("keyboard") : isFlag ? flagCardSvg(cc) : thingSvg(id, band) });
-  for (const t of sale) entries.push({ id: t.id, key: t.id, name: t.name, grade: t.grade, price: priceOfKey(PREFIX + t.id), pic: thingSvg(t.id, band) });
+  for (const id of mine) entries.push({ id, key: id, name: isFlag ? "Your flag" : nameOf(place, id), mine: true, here: id === here, pic: isKey ? `<span class="kb-art" data-kb="${htmlEscape(id)}" data-kb-view="card" data-kb-width="120"></span>` : isFlag ? flagCardSvg(cc) : thingSvg(id, band) });
+  for (const t of sale) entries.push({ id: t.id, key: t.id, name: t.name, grade: t.grade, earn: t.earn || "", price: t.earn ? null : priceOfKey(PREFIX + t.id), pic: thingSvg(t.id, band), line: petOfThing(t.id) ? petOfThing(t.id).line : "" });
   fillGrid(sheet, sheet.querySelector("[data-quarters-choices]"), entries, "quarters-choice");
+  if (isKey) fillKeyboards(sheet);
   /* The lead line says what the sheet needs said first: a place this
      step does not draw yet (the Tent has no window), and for the Country
      flag, whose it is or how to have one. Outside, every kind has every
@@ -591,9 +664,17 @@ function paintSheet(place) {
       : `Wear a country flag in your picture and it flies here. ${have ? `<a href="/you/cache/">Your cache</a> holds the flags you own.` : `<a href="/you/depot/#depot-sec-flag">The Supply Depot</a> sells them.`}`;
   }
   sheet.querySelector("[data-quarters-sheet-lead]").innerHTML = [where, lead].filter(Boolean).join(" ");
-  sheet.querySelector("[data-quarters-sheet-foot]").innerHTML = sale.length
+  /* Pressing the trophy shelf or the library still opens the sheet that
+     chooses its shelf (release 300); a link in it goes on to the
+     achievements, or to the book in progress, opened by the reader at
+     the saved place. */
+  const rd = place === "library" ? roomState(p).reading : null;
+  const go = place === "pet" ? (firstPetDue(p) ? `<button type="button" class="btn btn--primary qsheet__go" data-quarters-first-open>Choose your first pet</button>` : petsOwned(p).length ? `<button type="button" class="btn qsheet__go" data-quarters-pet-open>Your pet</button>` : "")
+    : place === "shelf" ? `<a class="btn qsheet__go" href="/stats/#achievements">See your achievements</a>`
+    : rd ? `<a class="btn qsheet__go" href="${htmlEscape(rd.href)}">Open your book at your place</a>` : "";
+  sheet.querySelector("[data-quarters-sheet-foot]").innerHTML = (sale.length
     ? `<a class="btn${mine.length ? "" : " btn--primary"} qsheet__shop" href="/you/depot/#depot-sec-q-${place}">Shop ${SHOP[place] || "more"} in the Supply Depot</a>`
-    : "";
+    : "") + go;
 }
 /* The spots and rows are drawn again as you choose, so on closing, the
    place's own spot or row takes the focus back. */
@@ -603,8 +684,8 @@ root.addEventListener("click", (e) => {
   const inn = e.target.closest("[data-quarters-in]");
   if (inn) { goIn(); return; }
   const b = e.target.closest("[data-place]");
-  if (b && b.dataset.place === ART_PLACE) { artOpenedFrom = b.classList.contains("qspot") ? ".qspot" : ".glist__row"; closeDetail(artSheet, false); closeFrames(false); paintArt(true); artSheet.querySelector("[data-quarters-art-note]").textContent = ""; beside(artSheet, b); }
-  else if (b) { openedFrom = b.classList.contains("qspot") ? ".qspot" : ".glist__row"; closeDetail(sheet, false); paintSheet(b.dataset.place); sheet.querySelector("[data-quarters-sheet-note]").textContent = ""; beside(sheet, b); }
+  if (b && b.dataset.place === ART_PLACE) { artOpenedFrom = b.classList.contains("qspot") ? ".qspot" : ".glist__row"; closeFrames(false); paintArt(true); artSheet.querySelector("[data-quarters-art-note]").textContent = ""; beside(artSheet, b); }
+  else if (b) { openedFrom = b.classList.contains("qspot") ? ".qspot" : ".glist__row"; paintSheet(b.dataset.place); sheet.querySelector("[data-quarters-sheet-note]").textContent = ""; beside(sheet, b); }
   const sc = e.target.closest("[data-quarters-scaffold]");
   if (sc) beside(nextSheet, sc);
   const lk = e.target.closest("[data-look]");
@@ -637,6 +718,8 @@ async function doBuild(from) {
   else msg = "This browser could not save that, so nothing was spent. Try again.";
   say(msg);
   paint();
+  /* The Hut built: the first pet is yours to choose (release 308). */
+  if (r.ok && r.step && r.step.n === 2 && firstPetDue(getActive())) { if (nextSheet.open) nextSheet.close(); openFirst(); return; }
   if (inPop && nextSheet.open) {
     const f = nextSheet.querySelector("[data-quarters-build]") || nextSheet.querySelector("[data-closes]");
     if (f) f.focus();
@@ -683,7 +766,7 @@ function paintLook(what) {
 }
 document.addEventListener("click", (e) => {
   const lk = e.target.closest("[data-look]");
-  if (lk) { paintLook(lk.dataset.look); look.querySelector("[data-quarters-look-note]").textContent = ""; closeDetail(look, false); }
+  if (lk) { paintLook(lk.dataset.look); look.querySelector("[data-quarters-look-note]").textContent = ""; }
 });
 
 /* ---- the Art place's sheet (release 253) ----
@@ -784,7 +867,7 @@ artSheet.addEventListener("close", () => { const b = opener(`[data-place="${ART_
    to the Frame button. */
 const framesBox = artSheet.querySelector("[data-q-frames]");
 function openFrames() {
-  closeDetail(artSheet, false);
+  
   artSheet.querySelector("[data-q-main]").hidden = true;
   framesBox.hidden = false;
   artSheet.scrollTop = 0;
@@ -803,62 +886,129 @@ artSheet.addEventListener("click", (e) => {
   if (e.target.closest("[data-quarters-art-frame-open]")) openFrames();
   else if (e.target.closest("[data-q-frames-back]")) closeFrames();
 });
-artSheet.addEventListener("cancel", (ev) => { if (artSheet.querySelector("[data-q-detail]").hidden && closeFrames()) ev.preventDefault(); });
-artSheet.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && artSheet.querySelector("[data-q-detail]").hidden && !framesBox.hidden) { ev.preventDefault(); ev.stopPropagation(); closeFrames(); } });
-artSheet.addEventListener("close", () => { closeDetail(artSheet, false); artSheet.dataset.panel = ""; closeFrames(false); });
+artSheet.addEventListener("cancel", (ev) => { if (closeFrames()) ev.preventDefault(); });
+artSheet.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !framesBox.hidden) { ev.preventDefault(); ev.stopPropagation(); closeFrames(); } });
+artSheet.addEventListener("close", () => { artSheet.dataset.panel = ""; closeFrames(false); });
+
+/* ---- Your pet, and the first pet (release 308, WQ9) ----
+   The first pet is chosen free, once, when the Hut is built (or at once
+   by anyone at the Hut or above): one of the five Standard pets, then its
+   name from the site's list. After that, Your pet changes its name, coat,
+   bed or home, cloth and collar, each from a list. Nothing is typed, and
+   each change is kept as it is made. */
+const petDlg = document.getElementById("quarters-pet");
+const firstDlg = document.getElementById("quarters-first");
+let petWhich = "", firstWhich = "";
+const opts = (rows, cur) => rows.map(([v, t]) => `<option value="${htmlEscape(v)}"${v === cur ? " selected" : ""}>${htmlEscape(t)}</option>`).join("");
+const fieldHtml = (name, label, html) => `<label class="qpet__field"><span class="qpet__label">${htmlEscape(label)}</span><select class="qart-every__select qpet__select" data-pet-field="${name}">${html}</select></label>`;
+function petPicture(animal, look) {
+  if (!petArtLoaded()) { loadPetArt().then(() => window.dispatchEvent(new CustomEvent(QUARTERS_EVENT))).catch(() => {}); return ""; }
+  const rp = roomPet(animal, look, artClock());
+  return rp ? `<svg viewBox="0 0 48 48" width="144" height="144" aria-hidden="true" focusable="false">${rp.body}</svg>` : "";
+}
+function paintPet() {
+  const p = getActive();
+  if (!p) return;
+  const owned = petsOwned(p);
+  if (!owned.length) { petDlg.close(); return; }
+  if (!owned.includes(petWhich)) petWhich = petOfThing(placesOf(p, myKeyboards(p), countryWorn(p))[PET_PLACE] || "") ? petOfThing(placesOf(p, myKeyboards(p), countryWorn(p))[PET_PLACE]).id : owned[0];
+  const a = petById(petWhich), look = petLookOf(p, petWhich);
+  const at = document.activeElement, was = at && petDlg.contains(at) ? at.dataset.petField : "";
+  petDlg.querySelector("[data-quarters-pet-pic]").innerHTML = petPicture(petWhich, look);
+  petDlg.querySelector("[data-quarters-pet-lead]").textContent = `${look.name} the ${lower(a.name)}. ${a.line}`;
+  const fields = [];
+  if (owned.length > 1) fields.push(fieldHtml("pet", "Pet", opts(owned.map((id) => [id, petById(id).name]), petWhich)));
+  fields.push(fieldHtml("name", "Name", opts(PET_NAMES.map((x) => [x, x]), look.name)));
+  fields.push(fieldHtml("coat", "Coat", opts(a.coats, look.coat)));
+  fields.push(fieldHtml("home", "Bed or home", opts(homesOf(p, petWhich).map((id) => [id, homeById(id).name]), look.home)));
+  fields.push(fieldHtml("cloth", "Cloth", `<optgroup label="Colors">${opts(PET_SOLIDS.map((c) => [c.id, c.name]), look.cloth)}</optgroup><optgroup label="Prints">${opts(PET_PRINTS.map((c) => [c.id, c.name]), look.cloth)}</optgroup>`));
+  if (a.collar || a.band) fields.push(fieldHtml("collar", a.band ? "Bandana" : "Collar", opts(PET_COLLARS.map((c) => [c.id, c.name]), look.collar)));
+  petDlg.querySelector("[data-quarters-pet-fields]").innerHTML = fields.join("");
+  if (was) { const f = petDlg.querySelector(`[data-pet-field="${was}"]`); if (f) f.focus({ preventScroll: true }); }
+  const more = PET_ANIMALS.some((x) => !owned.includes(x.id));
+  petDlg.querySelector("[data-quarters-pet-foot]").innerHTML = more ? `<a class="btn qsheet__shop" href="/you/depot/#depot-sec-q-pets">Shop pets and homes in the Supply Depot</a>` : "";
+}
+petDlg.addEventListener("change", (e) => {
+  const f = e.target.closest("[data-pet-field]");
+  if (!f) return;
+  const note = petDlg.querySelector("[data-quarters-pet-note]");
+  if (f.dataset.petField === "pet") { petWhich = f.value; note.textContent = ""; paintPet(); return; }
+  const ok = choosePetLook(petWhich, { [f.dataset.petField]: f.value });
+  const msg = ok ? "Kept." : "This browser could not save that. Try again.";
+  say(ok ? "Your pet is kept as you chose." : msg);
+  note.textContent = msg;
+  paint();
+  paintPet();
+});
+function openPet() { if (sheet.open) sheet.close(); paintPet(); if (!petDlg.open) petDlg.showModal(); }
+petDlg.addEventListener("close", () => { const b = opener("[data-quarters-pet-open]") || opener('[data-place="pet"]'); if (b) b.focus(); });
+
+function paintFirst() {
+  const p = getActive();
+  if (!p) return;
+  const grid = firstDlg.querySelector("[data-quarters-first-grid]");
+  grid.innerHTML = FIRST_PETS.map((id) => { const a = petById(id); return `<button type="button" class="qcard" data-first-pet="${id}"><span class="qcard__pic qart" aria-hidden="true">${petSvg(`animal-${id}`)}</span><span class="qcard__name">${htmlEscape(a.name)}</span></button>`; }).join("");
+  if (firstWhich) {
+    const a = petById(firstWhich), nm = firstDlg.querySelector("[data-quarters-first-name]");
+    firstDlg.querySelector("[data-quarters-first-pic]").innerHTML = petPicture(firstWhich, {});
+    if (!nm.options.length) nm.innerHTML = opts(PET_NAMES.map((x) => [x, x]), petLook({}, firstWhich).name);
+    firstDlg.querySelector("[data-quarters-first-title]").textContent = `Name your ${lower(a.name)}`;
+  }
+  firstDlg.querySelector("[data-first-pick]").hidden = !!firstWhich;
+  firstDlg.querySelector("[data-first-name]").hidden = !firstWhich;
+}
+function openFirst() {
+  firstWhich = "";
+  firstDlg.querySelector("[data-quarters-first-name]").innerHTML = "";
+  if (sheet.open) sheet.close();
+  paintFirst();
+  if (!firstDlg.open) firstDlg.showModal();
+}
+firstDlg.addEventListener("click", (e) => {
+  const c = e.target.closest("[data-first-pet]");
+  if (c) {
+    firstWhich = c.dataset.firstPet;
+    paintFirst();
+    firstDlg.querySelector("[data-quarters-first-title]").focus();
+    return;
+  }
+  if (e.target.closest("[data-quarters-first-choose]")) {
+    const name = firstDlg.querySelector("[data-quarters-first-name]").value;
+    const a = petById(firstWhich);
+    const ok = !!a && chooseFirstPetNow(firstWhich, name);
+    if (!ok) { firstDlg.querySelector("[data-quarters-first-note]").textContent = "This browser could not save that. Try again."; return; }
+    firstDlg.close();
+    say(`${name} the ${lower(a.name)} is yours, free. It is in your pet's bed place.`);
+    paint();
+  }
+});
+firstDlg.addEventListener("close", () => { const b = opener("[data-quarters-first-open]") || opener('[data-place="pet"]'); if (b) b.focus(); });
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-quarters-first-open]")) openFirst();
+  else if (e.target.closest("[data-quarters-pet-open]")) openPet();
+});
 
 /* ---- the card of something not yet yours ----
-   Inside the sheet, in place of the grid: the thing larger, its name,
-   its grade and price (or the achievement that earns it), and one way
-   to it. Back, or Escape, returns to the grid and to the card pressed. */
+   The one sheet for every thing (social/item-sheet.js), over the choice
+   sheet: the thing large, its name, its grade and price (or the
+   achievement that earns it), where it goes, and one way to it. Close,
+   or Escape, returns to the grid and to the card pressed. */
 function openDetail(d, key) {
   const e = (shown.get(d.id) || new Map()).get(key);
-  if (!e) return;
-  const box = d.querySelector("[data-q-detail]");
-  const meta = e.earn
-    ? `<p class="qdetail__meta">${icon("award")}<span>Earned with ${htmlEscape(NEED_NAMES[e.earn] || "an achievement")}</span></p>`
-    : `<p class="qdetail__meta"><span>${GRADE[e.grade]}</span><span class="qdetail__price">${coin("GuerillaCoin")}<span>${n(e.price)}</span></span></p>`;
-  const go = e.earn
-    ? `<a class="btn btn--primary qdetail__go" href="/stats/#achievements">See achievements</a>`
-    : `<a class="btn btn--primary qdetail__go" href="/you/depot/#item-q-${htmlEscape(e.key)}">Get it in the Supply Depot</a>`;
-  box.innerHTML = `<button type="button" class="btn btn--small qdetail__back" data-q-back>${icon("chevron-left")}<span>Back</span></button>`
-    + `<div class="qdetail__pic qart${e.scene ? " qdetail__pic--scene" : ""}" aria-hidden="true">${e.pic}</div>`
-    + `<h3 class="qdetail__name" tabindex="-1">${htmlEscape(e.name)}</h3>${meta}${e.line ? `<p class="qdetail__line">${htmlEscape(e.line)}</p>` : ""}${go}`;
-  d.dataset.from = key;
-  /* from the Art sheet's frames' panel, Back returns there */
-  const fr = d.querySelector("[data-q-frames]");
-  d.dataset.panel = fr && !fr.hidden ? "frames" : "";
-  if (fr) fr.hidden = true;
-  d.querySelector("[data-q-main]").hidden = true;
-  box.hidden = false;
-  d.scrollTop = 0;
-  box.querySelector(".qdetail__name").focus();
-  if (d.classList.contains("is-pop")) beside(d, popFrom.get(d));
-}
-function closeDetail(d, focus = true) {
-  const box = d.querySelector("[data-q-detail]");
-  if (!box || box.hidden) return false;
-  box.hidden = true;
-  box.innerHTML = "";
-  if (d.dataset.panel === "frames") d.querySelector("[data-q-frames]").hidden = false;
-  else d.querySelector("[data-q-main]").hidden = false;
-  if (focus) {
-    const c = [...d.querySelectorAll("[data-q-see]")].find((b) => b.dataset.qSee === d.dataset.from);
-    if (c) c.focus();
-    if (d.classList.contains("is-pop")) beside(d, popFrom.get(d));
-  }
-  return true;
+  const core = sheetCore();
+  if (!e || !core) return;
+  core.show({
+    name: e.name, grade: e.earn ? "" : GRADE[e.grade], price: e.earn ? null : e.price,
+    priceText: e.earn ? `Earned with ${NEED_NAMES[e.earn] || "an achievement"}` : "",
+    where: e.line || "", state: "Not yours yet", pic: e.pic, wide: !!e.scene,
+    buttons: [e.earn ? { label: "See achievements", href: "/stats/#achievements" } : { label: "Get it in the Supply Depot", href: `/you/depot/#item-q-${e.key}` }],
+  });
 }
 for (const d of [sheet, look, artSheet]) {
   d.addEventListener("click", (ev) => {
     const see = ev.target.closest("[data-q-see]");
-    if (see) { openDetail(d, see.dataset.qSee); return; }
-    if (ev.target.closest("[data-q-back]")) closeDetail(d);
+    if (see) openDetail(d, see.dataset.qSee);
   });
-  /* Escape goes back one step: from the card to the grid, then shut. */
-  d.addEventListener("cancel", (ev) => { if (closeDetail(d)) ev.preventDefault(); });
-  d.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !d.querySelector("[data-q-detail]").hidden) { ev.preventDefault(); ev.stopPropagation(); closeDetail(d); } });
-  d.addEventListener("close", () => closeDetail(d, false));
 }
 look.addEventListener("change", (e) => {
   const r = e.target.closest("input[type=radio]");
@@ -880,6 +1030,8 @@ if (root) {
   const again = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); };
   sky = livingSky({ scene, outView, inView, tokens: VARS.light, clock: clockFrom(location.search), onChange: again });
   paint();
+  /* A keyboard made with a partner (release 307) is known once the service has told the page. */
+  knowPartnerKeyboards().then((count) => { if (count) again(); });
   setView(wantView(), { animate: false, focus: false });
   for (const ev of ["gt:synced", "storage", "gt:picture", QUARTERS_EVENT]) window.addEventListener(ev, again);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") again(); });

@@ -8,7 +8,8 @@ import {
   AUDIENCES, COOLDOWN_HOURS, COOLDOWN_MS, DEFAULT_AUDIENCE, HOLD_DAYS, HOLD_MS, IMPORT_DAY_COINS, IMPORT_START_COINS, LISTING_CAP, OFFER_CAP,
   cleanTerms, creditOf, importAllowance, importPlan, readyAt, sameTerms, sinceImport, tradable,
 } from "../../../../src/assets/js/engine/trading-post.js";
-import { priceOfKey } from "../../../../src/assets/js/engine/quarters.js";
+import { priceOfKey, sellPriceOfKey, isSellableKey } from "../../../../src/assets/js/engine/quarters.js";
+import { loadPartnerKeyboards, retiredHeldBy } from "./partner-keyboards.js";
 import type { Env } from "../env.js";
 
 /* The Trading Post (plans/guerrilla-theme.md, "The Trading Post";
@@ -67,6 +68,14 @@ import type { Env } from "../env.js";
    or traded on before then. Both arrive in `settle`, which every route
    runs first, and in the hourly sweep.
 
+   Your quarters (release 302, WQ5; the owner's answer 5 of December 5,
+   2026). A bought thing or frame of your quarters is gear's equal here:
+   it is held in trade_holdings under its "q:" key (no migration: the
+   item columns hold any id), sold back for half its price, listed and
+   traded. A step, a kind or a style, and anything earned, never is; they
+   stay in trade_quarters. A thing bought before this release sits in
+   trade_quarters until the account's next request moves it (promote).
+
    With accounts off none of this exists: the Depot, the Cache and
    wearing gear stay in the browser. */
 
@@ -84,6 +93,25 @@ async function guarded<T>(f: () => Promise<T>): Promise<T> {
 }
 
 const iso = (ms: number) => new Date(ms).toISOString();
+
+/* A thing or frame bought before they were held (or counted by the one
+   import) moves from trade_quarters to trade_holdings, once; running it
+   again changes nothing. Which keys move is the engine's own rule
+   (engine/quarters.js isSellableKey), so a step, a kind, a style and
+   anything earned always stay where they are. */
+async function promoteQuarters(env: Env, userId: string): Promise<void> {
+  try {
+    const rows = await env.DB.prepare(`SELECT key, at, how FROM trade_quarters WHERE user_id = ? AND key LIKE 'q:%'`).bind(userId).all();
+    const move = (rows.results ?? []).filter((r: any) => isSellableKey(r.key));
+    if (!move.length) return;
+    await env.DB.batch(move.flatMap((r: any) => [
+      env.DB.prepare(`INSERT OR IGNORE INTO trade_holdings (user_id, item, serial, got_at, how) VALUES (?, ?, NULL, ?, ?)`).bind(userId, r.key, r.at, r.how),
+      env.DB.prepare(`DELETE FROM trade_quarters WHERE user_id = ? AND key = ?`).bind(userId, r.key),
+    ]));
+  } catch (e) {
+    if (!isMissingTable(e)) throw e;
+  }
+}
 
 const CREATE = [
   `CREATE TABLE IF NOT EXISTS trade_arrivals (
@@ -221,6 +249,7 @@ const noOffer = () => new HttpError(404, "no_offer", "That offer is no longer op
    they have. Throws a refusal that says what to do. */
 async function canGive(env: Env, who: string, t: Terms, nowMs: number, mine: boolean): Promise<void> {
   if ("item" in t) {
+    if (isSellableKey(t.item)) await promoteQuarters(env, who);
     const h = await holdingOf(env, who, t.item);
     if (!h) throw mine ? new HttpError(409, "not_owned", "You do not own that item. Only gear in your cache can be traded.") : new HttpError(409, "not_theirs", "They do not have that item to trade.");
     if (Date.parse(h.got_at) + COOLDOWN_MS > nowMs) {
@@ -233,6 +262,7 @@ async function canGive(env: Env, who: string, t: Terms, nowMs: number, mine: boo
   }
 }
 async function mustNotHold(env: Env, who: string, t: Terms, mine: boolean): Promise<void> {
+  if ("item" in t && isSellableKey(t.item)) await promoteQuarters(env, who);
   if ("item" in t && (await holdingOf(env, who, t.item))) {
     throw mine ? new HttpError(409, "have_it", "You already have that item.") : new HttpError(409, "they_have_it", "They already have that item.");
   }
@@ -265,6 +295,8 @@ async function tradeNotice(env: Env, to: string, from: string, kind: "trade", da
 export type Swap = { listingId: string; offerId: string | null; expect: "open" | "countered" | null; a: string; x: string; b: string; y: string | null; n: number | null };
 export async function runSwap(env: Env, s: Swap, nowMs = Date.now()): Promise<string> {
   await ensureArrivals(env);
+  /* A thing either side bought before it was held counts as held. */
+  if (isSellableKey(s.x) || (s.y && isSellableKey(s.y))) { await promoteQuarters(env, s.a); await promoteQuarters(env, s.b); }
   const id = randomToken(12), now = iso(nowMs), cutoff = iso(nowMs - COOLDOWN_MS);
   const db = env.DB;
   const stmts: D1PreparedStatement[] = [
@@ -371,12 +403,18 @@ async function view(env: Env, userId: string, nowMs = Date.now()) {
     coins: purse.coins,
     arriving: way.arriving,
     carried: way.carried,
-    quarters: await quartersOf(env, userId),
+    quarters: [...(await quartersOf(env, userId)), ...(items!.results ?? []).filter((r: any) => isSellableKey(r.item)).map((r: any) => ({ key: r.item, at: r.got_at }))].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)),
     importedAt: purse.imported_at,
+    /* A retired partner keyboard this account holds or sees listed, whole, so the site can draw it and sell it back (release 307). */
+    retiredKeyboards: await retiredHeldBy(env, userId),
     items: (items!.results ?? []).filter((r: any) => itemById(r.item)).map((r: any) => ({
       id: r.item, serial: r.serial ?? null, gotAt: r.got_at, readyAt: readyAt(r.got_at), how: r.how, listed: r.listed ?? null,
     })),
-    listings: (listings!.results ?? []).filter((r: any) => itemById(r.item)).map((r: any) => ({
+    /* The quarters things and frames held (release 302), as items are. */
+    things: (items!.results ?? []).filter((r: any) => isSellableKey(r.item)).map((r: any) => ({
+      key: r.item, gotAt: r.got_at, readyAt: readyAt(r.got_at), how: r.how, listed: r.listed ?? null,
+    })),
+    listings: (listings!.results ?? []).filter((r: any) => itemById(r.item) || isSellableKey(r.item)).map((r: any) => ({
       id: r.id, item: r.item, serial: r.serial ?? null, want: termsOf(r.want_item, r.want_coins), audience: r.audience, at: r.created_at, handle: r.handle, offered: r.offered ?? null,
     })),
     mine: (mine!.results ?? []).map((r: any) => ({ id: r.id, item: r.item, want: termsOf(r.want_item, r.want_coins), audience: r.audience, at: r.created_at, offers: r.offers })),
@@ -418,8 +456,12 @@ async function signedIn(request: Request, env: Env, ctx: ExecutionContext, write
   if (write) assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
+  /* The keyboards made with partners (release 307), retired ones too, are
+     known to every lookup below. */
+  await loadPartnerKeyboards(env);
   /* Coins that are due arrive before anything is read or spent. */
   await settle(env, user.id);
+  await promoteQuarters(env, user.id);
   return user;
 }
 
@@ -469,6 +511,7 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
       /* Two tabs at once: the other made the purse first. */
       if (!/UNIQUE|PRIMARY KEY/i.test(String((e as Error)?.message ?? e))) throw e;
     }
+    await promoteQuarters(env, user.id);
     return json(await view(env, user.id, nowMs), request, env);
   });
 }
@@ -580,6 +623,10 @@ export async function buyQuarters(request: Request, env: Env, ctx: ExecutionCont
     const nowMs = Date.now(), now = iso(nowMs);
     const have = new Set((await quartersOf(env, user.id)).map((q) => q.key));
     if (have.has(key)) return json(await view(env, user.id, nowMs), request, env);
+    /* A thing or a frame is held, as gear is, so it can be sold back and
+       traded (release 302); a step, a kind and a style are only kept. */
+    const held = isSellableKey(key);
+    if (held && (await holdingOf(env, user.id, key))) return json(await view(env, user.id, nowMs), request, env);
     const step = /^q:step-([2-5])$/.exec(key);
     if (step && Number(step[1]) > 2 && !have.has(`q:step-${Number(step[1]) - 1}`)) {
       throw new HttpError(409, "step_first", "Build the step before this one first.");
@@ -587,7 +634,9 @@ export async function buyQuarters(request: Request, env: Env, ctx: ExecutionCont
     try {
       await env.DB.batch([
         env.DB.prepare(`UPDATE trade_purses SET coins = coins - ?, updated_at = ? WHERE user_id = ?`).bind(price, now, user.id),
-        env.DB.prepare(`INSERT INTO trade_quarters (user_id, key, price, at, how) VALUES (?, ?, ?, ?, 'buy')`).bind(user.id, key, price, now),
+        held
+          ? env.DB.prepare(`INSERT INTO trade_holdings (user_id, item, serial, got_at, how) VALUES (?, ?, NULL, ?, 'buy')`).bind(user.id, key, now)
+          : env.DB.prepare(`INSERT INTO trade_quarters (user_id, key, price, at, how) VALUES (?, ?, ?, ?, 'buy')`).bind(user.id, key, price, now),
       ]);
     } catch (e) {
       const m = String((e as Error)?.message ?? e);
@@ -613,8 +662,10 @@ export async function sell(request: Request, env: Env, ctx: ExecutionContext): P
     const id = typeof body.item === "string" ? body.item : "";
     const it = itemById(id);
     const nowMs = Date.now(), now = iso(nowMs);
-    const price = it ? priceOf(it) : null;
-    if (!it || price == null) throw new HttpError(409, "not_sellable", "Gear earned by a feat is never sold back.");
+    const q = id.startsWith("q:");
+    const price = it ? priceOf(it) : sellPriceOfKey(id);
+    if (q && price == null) throw new HttpError(409, "not_sellable", "A step, a kind, or a style of your quarters, and anything earned, is never sold back.");
+    if (price == null) throw new HttpError(409, "not_sellable", "Gear earned by a feat is never sold back.");
     const h = await holdingOf(env, user.id, id);
     if (!h) throw new HttpError(409, "not_held", "That item is no longer in your cache.");
     const cutoff = iso(nowMs - COOLDOWN_MS);
