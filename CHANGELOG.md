@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 294: Plainer library pages (2026-12-06)
+
+The second of the tidying wave (TODO.md, "plainer pages", item 2).
+
+- The Word lists page's three paragraphs of credits are one table, `.fact-table` (a shared small table in `pages/apple.css`): a caption for screen readers, the columns List, Source and License, a row header in each row, the links kept, and one note under it ("A list under CC BY-SA 4.0 is shared under the same license. Each list page names its source."). The credits are still folded under "Sources and credits".
+- The 1911 encyclopedia's and the dictionary's About sheets are a `dl` of three labeled lines, Source, Left out and How to use (`.dict-about` in `pages/dictionary.css`). The sentences that say the encyclopedia is a reference work of 1911, unchecked, are kept whole.
+- Gates: `word-lists` (the table, its columns and one note), `encyclopedia` and `dictionary-page` (the three labels).
+
 ## Release 291: Plainer book pages (2026-12-05)
 
 The first of the owner's tidying wave (TODO.md, "plainer pages, crowded text tidied"; accepted December 5, 2026): the book pages and the picture viewer, set out as plainly as the book details dialog was asked to be.

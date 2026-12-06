@@ -445,6 +445,7 @@ for (const [W, H] of SIZES) {
   await p.click(".page-title .info-btn");
   await p.waitForTimeout(250);
   chk(await p.evaluate(() => document.getElementById("dict-about").open), "I. the i box opens the explanation");
+  chk(JSON.stringify(await p.evaluate(() => [...document.querySelectorAll("#dict-about dl.dict-about dt")].map((d) => d.textContent))) === JSON.stringify(["Source", "Left out", "How to use"]), "I. the explanation is three labeled lines: Source, Left out and How to use (release 294)");
   await p.keyboard.press("Escape");
   /* The keyboard reaches a letter and goes to it. */
   await p.focus('.dict-index__a[data-letter="q"]');
