@@ -75,6 +75,11 @@ export const PAUSE_CAP_MS = 1500;
    the page says plainly that its numbers were counted the old way. */
 const MATCH_TEXT = "Matches the shared numbers";
 const OLD_TEXT = "Made before release 257; its numbers were counted the old way";
+/* A board link made before December 6, 2026 rounded its accuracy to the
+   nearest percent where every card rounds down, so 99.54 went in as 100.
+   New links round down, so an accuracy that agrees only when the replay's
+   is rounded to the nearest can come only from such a link. */
+const ROUNDED_TEXT = "Made before December 6, 2026; this link rounded its accuracy to the nearest percent";
 const DIFFER_TEXT = "Replay differs from the shared numbers";
 
 const isMark = (ch) => ch === MARK_BACKSPACE || ch === MARK_WORD_BACKSPACE
@@ -857,10 +862,12 @@ export class ReplayPlayer {
        before it hands it over. */
     this.playedAll = this.idx >= this.events.length;
     const ok = exact && this.playedAll;
-    const old = !ok && oldWay && this.playedAll;
+    const roundedUp = !ok && wpmOk && sharedAcc != null && accNow !== Number(sharedAcc)
+      && Math.round(res.accuracy) === Number(sharedAcc) && this.playedAll;
+    const old = !ok && (oldWay || roundedUp) && this.playedAll;
 
     this.verdict = ok ? "match" : old ? "old" : "differ";
-    this.verdictText = ok ? MATCH_TEXT : old ? OLD_TEXT : DIFFER_TEXT;
+    this.verdictText = ok ? MATCH_TEXT : old ? (oldWay ? OLD_TEXT : ROUNDED_TEXT) : DIFFER_TEXT;
     if (this.verdictEl && !this.own) {
       this.verdictEl.textContent = ok ? `✓ ${MATCH_TEXT}` : this.verdictText;
       this.verdictEl.classList.toggle("replay__verdict--match", ok);

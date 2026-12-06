@@ -1421,10 +1421,21 @@ console.log("\nM. one count: the card, the replay, the chart and the character l
     "M. so the line accounts for every wrong key the accuracy counts",
     `${same.fixed} fixed + ${same.stats.slice(1).join(" + ")} vs ${truth.wrongKeys} wrong keys`);
 
+  /* A board link made before the fix rounded its accuracy to the nearest
+     percent: 100 for a replay of 99.54. It says so, with no tick and no
+     "differs". A new link's 99 matches; 98 differs. */
+  {
+    const r = await replayOf(link(String(wpm2), "100"));
+    chk(r.s.verdict === "old" && /rounded its accuracy to the nearest percent/.test(r.verdict) && !/✓|Matches|differs/.test(r.verdict),
+      "M. an old board link with 100 against a replay of 99.54 says it rounded its accuracy up", `${r.s.verdict}: ${r.verdict}`);
+    const r98 = await replayOf(link(String(wpm2), String(acc - 1)));
+    chk(r98.s.verdict === "differ", "M. 98 against 99.54 differs", `${r98.s.verdict}: ${r98.verdict}`);
+  }
+
   /* Not within a point: a card that reads 100% over a replay that reads
      99%, or a speed a hundredth off, is not the same run. */
   for (const [name, w, a] of [
-    ["a point of accuracy", String(wpm2), String(acc + 1)],
+    ["two points of accuracy", String(wpm2), String(acc - 2)],
     ["a hundredth of speed", String(Math.round((wpm2 + 0.01) * 100) / 100), String(acc)],
     ["a whole wpm", String(wpm2 + 1), String(acc)],
   ]) {
