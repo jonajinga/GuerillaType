@@ -25,13 +25,19 @@ import { KEYBOARDS } from "../engine/keyboard-catalog.js";
 import { modeNow } from "../util/theme-pair.js";
 import { getActive } from "../profiles.js";
 import { partnerDef, partnerItem, isPartnerKeyboard } from "../engine/partner-keyboards.js";
+import { wearDef } from "./parts.js";
 
 const BY = new Map(KEYBOARDS.map((k) => [k.id, k]));
 /* A keyboard made with a partner (engine/partner-keyboards.js) is known
    only once the account service has told the page of it. */
 export const isKeyboardId = (id) => BY.has(id) || isPartnerKeyboard(id);
 export const keyboardInfo = (id) => BY.get(id) || partnerItem(id);
-const defOfId = (id) => { const k = BY.get(id); if (k) return { ...k.def, id: k.id }; const d = partnerDef(id); return d ? { ...d } : null; };
+/* The desk of a person who has made a build and put no keyboard of the Depot
+   on it (release K7): the site's own board, in ink and paper, wearing the
+   build's parts. */
+export const PLAIN_ID = "plain";
+const PLAIN_DEF = Object.freeze({ id: PLAIN_ID, form: "60", keycaps: { colorway: null } });
+const defOfId = (id) => { if (id === PLAIN_ID) return { ...PLAIN_DEF }; const k = BY.get(id); if (k) return { ...k.def, id: k.id }; const d = partnerDef(id); return d ? { ...d } : null; };
 /* Asks the account service for the partner keyboards, once a page, in a
    build with accounts; resolves to how many are known, and to 0 with no
    accounts or when the service does not answer. Nothing is fetched in the
@@ -76,7 +82,9 @@ export function keyboardMarkup(id, view = "card", o = {}) {
   if (!base || !views) return "";
   /* A cable, a wrist rest and a desk mat of the person's build (release K5;
      keyboards/parts.js) are laid over the keyboard's own. */
-  const def = o.extras ? { ...base, ...Object.fromEntries(["cable", "rest", "mat"].filter((k) => o.extras[k]).map((k) => [k, o.extras[k]])) } : base;
+  let def = o.extras ? { ...base, ...Object.fromEntries(["cable", "rest", "mat"].filter((k) => o.extras[k]).map((k) => [k, o.extras[k]])) } : base;
+  /* The whole build (release K7): the parts it wears over the keyboard's own. */
+  if (o.worn) def = wearDef(def, o.worn);
   const th = o.mode || modeNow(), layout = o.layout || layoutOf(o.profile);
   try {
     if (view === "desk") return views.desk(def, { th, roomPx: 800, layout }).svg;
@@ -92,10 +100,10 @@ export async function keyboardSvg(id, view = "card", o = {}) {
 }
 /* The desk keyboard for a room, once the code is here; "" until then, and
    `again` is called when it has loaded. */
-export function deskMarkup(id, again, extras) {
-  if (!id || !isKeyboardId(id)) return "";
+export function deskMarkup(id, again, extras, worn) {
+  if (!id || (id !== PLAIN_ID && !isKeyboardId(id))) return "";
   if (!views) { loadKeyboardArt().then(() => again && again()).catch(() => {}); return ""; }
-  return keyboardMarkup(id, "desk", { extras });
+  return keyboardMarkup(id, "desk", { extras, worn });
 }
 
 /* Fill every mark under `root`. */

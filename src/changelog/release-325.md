@@ -1,7 +1,7 @@
 ---
-release: 999
+release: 325
 date: 2026-12-06
-order: 999
+order: 353
 title: "Your rank, sent once"
 labels: [profiles, compete]
 accounts: true

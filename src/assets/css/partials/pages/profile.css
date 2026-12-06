@@ -613,3 +613,11 @@ a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decorati
 .u-keyboard{margin:var(--space-2) 0 0;display:flex;flex-direction:column;align-items:center;gap:var(--space-2)}
 .u-keyboard__art{width:min(100%,24rem)}
 .u-keyboard__name{color:var(--fg-1);font-size:var(--fs-200);text-align:center;overflow-wrap:anywhere}
+/* The build on the workbench (release K7): a still frame of the active build
+   under its name, the run typed out under it while Play is on. The box keeps
+   its room before the drawing arrives. */
+.u-build__fig{margin:var(--space-2) 0 0;display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
+.u-build__board.live-kb{margin-top:0;min-height:8rem}
+.u-build__name{color:var(--fg-1);font-size:var(--fs-200);text-align:center;overflow-wrap:anywhere}
+.u-build__typed{margin:var(--space-2) 0 0;font-family:var(--font-mono);font-size:var(--fs-300);line-height:1.5;color:var(--fg-1);overflow-wrap:anywhere}
+.u-build__typed[hidden]{display:none}

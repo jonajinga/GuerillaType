@@ -324,6 +324,18 @@ const { withQuarters } = await mod("src/assets/js/engine/quarters-public.js");
 const { localDayIso } = await mod("src/assets/js/util/format.js");
 
 /* ---- A0 ---- */
+console.log("\n## A1. The build a profile carries (release K7)");
+{
+  const pb = await import(pathToFileURL(join(ROOT, "src/assets/js/keyboards/public-build.js")).href);
+  const pt = await import(pathToFileURL(join(ROOT, "src/assets/js/keyboards/parts.js")).href);
+  const prefs = { keyboard: { active: "b2", builds: [{ id: "b1", name: "Everyday", parts: [], settings: {} }, { id: "b2", name: "Sprint", parts: ["keyboard-caps-navy", "keyboard-case-silver", "keyboard-voice-deep"], settings: { feel: "clicky", form: "split" } }] } };
+  const got = pb.publicBuildOf(prefs, new Set(["keyboard-caps-navy", "keyboard-voice-deep"]), pt.partOf);
+  chk(JSON.stringify(got) === JSON.stringify({ name: "Sprint", settings: { form: "split", feel: "clicky" }, parts: ["keyboard-caps-navy", "keyboard-voice-deep"] }), "only the active build, with only the parts the person owns", JSON.stringify(got));
+  chk(pb.publicBuildOf({}, new Set(), pt.partOf) === null, "a person who has made no build shows none");
+  chk(pb.cleanPublicBuild({ name: "Typed by hand", settings: {}, parts: [] }, pt.partOf) === null, "a name that is not on the site's list is no build: nothing typed can show");
+  chk(JSON.stringify(pb.cleanPublicBuild({ name: "Sprint", settings: { feel: "<b>" }, parts: ["frame-rope", 7] }, pt.partOf)) === '{"name":"Sprint","settings":{},"parts":[]}', "a choice or an id the site does not have is dropped");
+}
+
 console.log("\n## A0. Every part starts on (23 November 2026)");
 chk(Object.values(showOf({})).every((v) => v === true) && Object.keys(showOf({})).length === 10, "a profile that never chose shows every part", JSON.stringify(showOf({})));
 chk(JSON.stringify(showOf({ publicShow: { library: false } })) === JSON.stringify({ records: true, activity: true, library: false, achievements: true, favorites: true, curve: true, ranks: true, quarters: true, keyboard: true, service: true }), "a part the person turned off stays off, and the rest are on", JSON.stringify(showOf({ publicShow: { library: false } })));
@@ -908,6 +920,114 @@ try {
     page.click("label:has(#account-honors-toggle)"),
   ]);
   chk(onH.status() === 200 && (await onH.json()).on === true && (await (await fetch(`${API}/u/${handle}`)).json()).honors.length === 2, "turned on again, the honors are back");
+
+  /* ---- G5 ---- */
+  console.log("\n## G5. The build on the page, and Play (release K7)");
+  /* The owner has made a build, owns one of its two parts, and a made-up id
+     rides in the list. Show my keyboard is on from the start. */
+  const BUILD = { id: "b1", name: "Evening", parts: ["keyboard-caps-olive", "keyboard-case-walnut", "keyboard-nothing"], settings: { feel: "tactile", light: { mode: "press" }, legend: { size: "large" } } };
+  await page.goto(B + "/stats/", { waitUntil: "load" });
+  await page.waitForTimeout(1200);
+  await page.evaluate(([b]) => {
+    const ps = JSON.parse(localStorage.getItem("tt:profiles"));
+    ps[0].preferences = { ...(ps[0].preferences || {}), keyboard: { active: b.id, builds: [b] } };
+    ps[0].depot = { ...(ps[0].depot || {}), bought: { ...((ps[0].depot || {}).bought || {}), "keyboard-caps-olive": { at: "2026-11-01T00:00:00.000Z" } } };
+    localStorage.setItem("tt:profiles", JSON.stringify(ps));
+  }, [BUILD]);
+  const [buildPut] = await Promise.all([
+    page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 15000 }),
+    page.evaluate(() => window.dispatchEvent(new CustomEvent("gt:synced", { detail: { changed: [] } }))),
+  ]);
+  chk(buildPut.status() === 200, "a build made after the page was published republishes it", buildPut.status());
+  await sleep(800);
+  const withB = await (await fetch(`${API}/u/${handle}`)).json();
+  const wantBuild = { name: "Evening", settings: { feel: "tactile", light: { mode: "press" }, legend: { size: "large" } }, parts: ["keyboard-caps-olive"] };
+  const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
+  chk(canon(withB.summary.build) === canon(wantBuild), "the public summary carries the active build: its name, its choices and the parts it wears that the owner owns", JSON.stringify(withB.summary.build));
+  chk(JSON.stringify(withB.summary.build).length < 1024, "well under 1 KB", JSON.stringify(withB.summary.build).length);
+
+  /* A visitor, with the verified run given a proof, and the proof answered
+     here: a small typed run, "hello", a backspace and an "o". */
+  const codec = await import(pathToFileURL(join(ROOT, "src/assets/js/share/codec.js")).href);
+  const run = [["h", 0], ["e", 120], ["l", 110], ["l", 100], ["o", 90], ["\u0001", 80], ["o", 100], ["\u0004", 50]];
+  const log = codec.toBase64Url(codec.encodeLog(run));
+  const fnB = await runFunction(`/u/${handle}`);
+  const patched = fnB.html.replace(/(<script type="application\/json" id="gt-u-data">)([\s\S]*?)(<\/script>)/, (m, a, json, c) => {
+    const d = JSON.parse(json);
+    d.verified["time-60"].proof = `/lb/time-60/proof/${handle}?period=all`;
+    return a + JSON.stringify(d).replace(/</g, "\\u003c") + c;
+  });
+  chk(patched !== fnB.html, "the page carries the profile for the visitor to read", "");
+  const kctx = await browser.newContext({ serviceWorkers: "block" });
+  const kp = await kctx.newPage();
+  const kErrors = [], kApi = [], kJs = [];
+  kp.on("pageerror", (e) => kErrors.push(String(e)));
+  kp.on("console", (m) => { if (m.type() === "error" && !/status of 404/.test(m.text())) kErrors.push("console: " + m.text()); });
+  kp.on("request", (r) => { const u = r.url(); if (looksLikeApi(u)) kApi.push(new URL(u).pathname); if (/keyboards\/showcase\.js/.test(u)) kJs.push(u); });
+  await kp.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: 200, headers: { "content-type": "text/html; charset=utf-8" }, body: patched }));
+  await kp.route(/\/lb\/time-60\/proof\//, (route) => {
+    const cors = { "access-control-allow-origin": B, "access-control-allow-credentials": "true", "access-control-allow-headers": "*", "access-control-allow-methods": "GET, OPTIONS" };
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+    return route.fulfill({ status: 200, headers: { "content-type": "application/json", ...cors }, body: JSON.stringify({ board: "time-60", period: "all", handle, log, wpm: 88.5 }) });
+  });
+  await kp.goto(`${B}/u/${handle}`, { waitUntil: "load" });
+  await kp.waitForSelector("#u-card:not([hidden])", { timeout: 15000 });
+  await kp.waitForSelector("#tt-live-keyboard-svg .live-kb__key", { timeout: 15000 });
+  const built = await kp.evaluate(() => {
+    const host = document.getElementById("tt-live-keyboard");
+    const sec = document.getElementById("u-build");
+    return {
+      shown: !sec.hidden, heading: document.getElementById("u-build-h").textContent, name: document.getElementById("u-build-name").textContent,
+      keys: document.querySelectorAll("#tt-live-keyboard-svg .live-kb__key").length, feel: host.dataset.feel, legend: host.dataset.legendSize, skin: host.getAttribute("data-skin") || "",
+      still: host.hasAttribute("data-still"), light: host.dataset.light,
+      label: document.getElementById("u-build-fig").getAttribute("aria-label"),
+      hear: !!document.getElementById("u-build-hear") && document.getElementById("u-build-hear").offsetParent !== null,
+      play: document.getElementById("u-build-play-row").hidden === false, soundOn: document.getElementById("u-build-sound").checked,
+      typedHidden: document.getElementById("u-build-typed").hidden,
+    };
+  });
+  chk(built.shown && built.heading === "Workbench" && built.name === "Evening", "the build shows under a heading, with its name", JSON.stringify(seen));
+  chk(built.keys > 40 && built.feel === "tactile" && built.legend === "large" && /olive/.test(built.skin) && built.light === "press", "drawn as the owner built it: the keys, the feel, big legends, the olive caps they own and the light they chose", JSON.stringify(seen));
+  chk(built.still, "in a still frame, until Play");
+  chk(/Evening/.test(built.label) && /tactile/.test(built.label), "a screen reader is told which keyboard it is", built.label);
+  chk(built.hear && built.play && !built.soundOn && built.typedHidden, "Hear it, Play and Sound with Play (off) are there, and nothing plays by itself", JSON.stringify(seen));
+  chk(kJs.length === 1, "the drawing's code was fetched once, when the part came on screen", kJs.length);
+  chk(!kApi.some((p) => /\/lb\//.test(p)), "and the replay was not asked for until Play is pressed", kApi.join(" "));
+  await kp.evaluate(() => {
+    window.__marks = new Set();
+    new MutationObserver((ms) => { for (const m of ms) { const c = m.target.classList; if (c && (c.contains("is-pressed") || c.contains("is-down"))) window.__marks.add(m.target.dataset.key); } })
+      .observe(document.getElementById("tt-live-keyboard-svg"), { attributes: true, attributeFilter: ["class"], subtree: true });
+  });
+  await kp.click("#u-build-play");
+  await kp.waitForFunction(() => /^(Done\.|The replay could not)/.test(document.getElementById("u-build-status").textContent), null, { timeout: 15000 });
+  const played = await kp.evaluate(() => ({ status: document.getElementById("u-build-status").textContent, typed: document.getElementById("u-build-typed").textContent, marks: [...window.__marks].sort().join(""), pressed: document.getElementById("u-build-play").getAttribute("aria-pressed"), name: document.getElementById("u-build-play-name").textContent, still: document.getElementById("tt-live-keyboard").hasAttribute("data-still") }));
+  chk(played.typed === "hello", "Play types the run out: h e l l o, a backspace, o", JSON.stringify(played));
+  chk(["h", "e", "l", "o"].every((k) => played.marks.includes(k)), "and presses its keys on the drawing, with their lights", played.marks);
+  chk(played.pressed === "false" && played.name === "Play their best run" && played.still, "then it is Play again, and the keyboard is still", JSON.stringify(played));
+  chk(kApi.filter((p) => /\/lb\//.test(p)).length === 1, "one request for the replay, made by the press", kApi.join(" "));
+  chk(kErrors.length === 0, "no console errors", kErrors.join(" | "));
+  await kctx.close();
+
+  /* The seeded run has no proof: no Play, and nothing about it. */
+  const kctx2 = await browser.newContext({ serviceWorkers: "block" });
+  const kp2 = await kctx2.newPage();
+  await kp2.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: 200, headers: { "content-type": "text/html; charset=utf-8" }, body: fnB.html }));
+  await kp2.goto(`${B}/u/${handle}`, { waitUntil: "load" });
+  await kp2.waitForSelector("#tt-live-keyboard-svg .live-kb__key", { timeout: 15000 });
+  const noRun = await kp2.evaluate(() => ({ shown: !document.getElementById("u-build").hidden, play: !document.getElementById("u-build-play-row").hidden, sound: !document.getElementById("u-build-sound-row").hidden, hear: !document.getElementById("u-build-hear").closest("li").hidden }));
+  chk(noRun.shown && !noRun.play && !noRun.sound && noRun.hear, "with no replay kept, the build shows and there is no Play and no sound switch", JSON.stringify(noRun));
+  await kctx2.close();
+
+  /* Show my keyboard off takes the build off the page. */
+  await page.evaluate(() => { const ps = JSON.parse(localStorage.getItem("tt:profiles")); ps[0].preferences = { ...(ps[0].preferences || {}), publicShow: { ...((ps[0].preferences || {}).publicShow || {}), keyboard: false } }; localStorage.setItem("tt:profiles", JSON.stringify(ps)); });
+  const [offPut] = await Promise.all([
+    page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 15000 }),
+    page.evaluate(() => window.dispatchEvent(new CustomEvent("gt:synced", { detail: { changed: [] } }))),
+  ]);
+  await sleep(800);
+  const offB = await (await fetch(`${API}/u/${handle}`)).json();
+  chk(offPut.status() === 200 && offB.summary.build === undefined && offB.summary.keyboard === undefined, "with Show my keyboard off, the build is not sent and not served", JSON.stringify(offB.summary.build));
+  await page.evaluate(() => { const ps = JSON.parse(localStorage.getItem("tt:profiles")); delete ps[0].preferences.publicShow.keyboard; delete ps[0].preferences.keyboard; localStorage.setItem("tt:profiles", JSON.stringify(ps)); });
 
   /* ---- H ---- */
   console.log("\n## H. Turning it off");

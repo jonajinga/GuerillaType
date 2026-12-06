@@ -145,6 +145,30 @@
           <figcaption class="u-keyboard__name" id="u-keyboard-name"></figcaption>
         </figure>
       </section>
+      {#- The build on the workbench (release K7, "The showcase"; plans/
+          keyboards.md): the active build as a still frame, with its name,
+          under Show my keyboard (on from the start). Its drawing loads
+          only when this part comes on screen or Play is pressed
+          (keyboards/showcase.js). Play types the owner's best verified run
+          on it, from the keystrokes the account service keeps for the
+          leaderboards; there is no Play where there is no such run. Sound is
+          off until a visitor turns it on. In the build without accounts
+          there is no public page, so none of this is on it. -#}
+      <section class="glist__group u-build" aria-labelledby="u-build-h" id="u-build" data-u-part="keyboard" hidden>
+        <h2 class="glist__title" id="u-build-h">Workbench</h2>
+        <figure class="u-build__fig" id="u-build-fig" role="img">
+          <div class="live-kb u-build__board" id="tt-live-keyboard" hidden><svg id="tt-live-keyboard-svg" class="live-kb__svg" viewBox="0 0 720 220" focusable="false"></svg></div>
+          <figcaption class="u-build__name" id="u-build-name"></figcaption>
+        </figure>
+        <p class="u-build__typed" id="u-build-typed" aria-hidden="true" hidden></p>
+        <ul class="glist__rows">
+          <li><button type="button" class="glist__row" id="u-build-hear"><span class="glist__label">Hear it</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "volume-2" %}</span></button></li>
+          <li id="u-build-sound-row" hidden><label class="glist__row" for="u-build-sound"><span class="glist__label" id="u-build-sound-name">Sound with Play</span><span class="switch"><input type="checkbox" id="u-build-sound" aria-labelledby="u-build-sound-name"><span class="switch__track"></span></span></label></li>
+          <li id="u-build-play-row" hidden><button type="button" class="glist__row" id="u-build-play" aria-pressed="false"><span class="glist__label" id="u-build-play-name">Play their best run</span><span class="glist__value" id="u-build-play-value"></span><span class="glist__chevron" aria-hidden="true" id="u-build-play-icon">{% inlineSvg "play" %}</span></button></li>
+        </ul>
+        <p class="glist__footnote" id="u-build-status" role="status"></p>
+        <template id="u-build-icons"><span data-icon="play">{% inlineSvg "play" %}</span><span data-icon="square">{% inlineSvg "square" %}</span></template>
+      </section>
       <section class="glist__group" aria-labelledby="u-trophies-h" id="u-trophies" hidden>
         <h2 class="glist__title" id="u-trophies-h">Trophy shelf</h2>
         <ul class="u-pins" id="u-trophy-list"></ul>

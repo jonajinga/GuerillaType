@@ -27,8 +27,9 @@ import { myArt, isPiece, pieceThumb, pieceName, pieceBy, pieceLabel, pieceMatche
 import { myLedger, myWorn } from "../social/my-outfit.js";
 import { buildNext, placeThing, myKeyboards, chooseKind, chooseStyle, chooseArt, chooseFirstPetNow, choosePetLook, QUARTERS_EVENT } from "../social/my-quarters.js";
 import { loadPetArt, petArtLoaded, roomPet, petThumb, homeThumb } from "../pets/draw.js";
-import { deskMarkup, fillKeyboards, knowPartnerKeyboards } from "../keyboards/draw.js";
+import { deskMarkup, fillKeyboards, knowPartnerKeyboards, PLAIN_ID } from "../keyboards/draw.js";
 import { wornFor } from "../keyboards/parts.js";
+import { cleanKeyboard } from "../keyboards/build.js";
 import { itemById, countryWorn, ownedIds } from "../engine/depot.js";
 import { flagOfText } from "../engine/countries.js";
 import { sheetCore } from "../social/item-sheet.js";
@@ -190,7 +191,13 @@ function drawRoom(p, kind, step, places, values, art) {
       petWake();
     }
   }
-  if (places.keyboard) { const kb = deskMarkup(places.keyboard, () => window.dispatchEvent(new CustomEvent(QUARTERS_EVENT)), wornFor(getActive()).values); if (kb) o.keyboard = kb; }
+  /* The desk draws the active build small (release K7; plans/keyboards.md,
+     "Where the keyboard shows"): the keyboard chosen for the desk wearing
+     the build's parts, or, with none chosen and a build made, the site's
+     own board wearing them. Its light is Steady: the desk draws no moving
+     light. */
+  const deskKb = places.keyboard || (cleanKeyboard(p.preferences && p.preferences.keyboard) ? PLAIN_ID : "");
+  if (deskKb) { const kb = deskMarkup(deskKb, () => window.dispatchEvent(new CustomEvent(QUARTERS_EVENT)), null, wornFor(getActive()).values); if (kb) o.keyboard = kb; }
   /* the Art place: the piece the frame shows now; a change fades in
      over it (fadeArt below) */
   if (artShown) o.art = { frame: art.frame, pieces: [{ id: artShown, href: pieceThumb(artShown) }] };

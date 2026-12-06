@@ -182,6 +182,7 @@ function paint(data) {
   if (sh.library) paintLibrary(Array.isArray(s.library) ? s.library : [], s.fav && s.fav.book).catch(() => {});
   if (sh.curve) paintCurve(s.curve);
   paintKeyboard(s, sh).catch(() => { $("u-keyboard-h").closest("section").hidden = true; });
+  paintBuild(s, sh, data).catch(() => { $("u-build").hidden = true; });
   paintQuarters(s, data, sh).catch(() => { for (const id of ["u-trophies", "u-shelf"]) $(id).hidden = true; $("u-quarters-h").closest("section").hidden = true; });
   paintRating(data.rating);
   paintService(data.service, sh);
@@ -210,6 +211,101 @@ async function paintKeyboard(s, sh) {
   $("u-keyboard-art").closest("figure").setAttribute("aria-label", `Keyboard: ${info.name}`);
   $("u-keyboard-name").textContent = info.name;
   sec.hidden = false;
+}
+
+/* The build on the workbench (release K7, "The showcase"; plans/keyboards.md):
+   the active build the summary carries while Show my keyboard is on, as a
+   still frame under its name. The drawing, and the code that moves it, load
+   only when this part comes on screen or Play is pressed (keyboards/
+   showcase.js). Play types the owner's fastest verified run on it, from the
+   keystrokes the account service keeps as its proof; with no such run, or
+   with the best runs turned off, there is no Play. Hear it plays a few keys
+   when pressed, and Play is silent unless Sound with Play is on. Nothing
+   here plays by itself. */
+async function paintBuild(s, sh, data) {
+  const sec = $("u-build");
+  sec.hidden = true;
+  const raw = sh.keyboard && s.build && typeof s.build === "object" && !Array.isArray(s.build) ? s.build : null;
+  if (!raw) return;
+  const { BUILD_NAMES } = await import("../keyboards/build.js");
+  if (!BUILD_NAMES.includes(raw.name)) return;
+  $("u-build-name").textContent = raw.name;
+
+  let run = null;
+  if (sh.records && data.handle && data.verified && typeof data.verified === "object") {
+    for (const [board, v] of Object.entries(data.verified)) {
+      const wpm = v && num(v.wpm, 0, 400);
+      if (v && v.proof && wpm != null && (!run || wpm > run.wpm)) run = { board, period: typeof v.period === "string" ? v.period : "all", wpm };
+    }
+  }
+  $("u-build-play-row").hidden = !run;
+  $("u-build-sound-row").hidden = !run;
+  if (run) $("u-build-play-value").textContent = `${speedValue(run.wpm, UNIT)} ${UNIT}`;
+  sec.hidden = false;
+
+  let mod = null, pub = null, drawing = null, player = null;
+  const status = (t) => { $("u-build-status").textContent = t; };
+  const load = async () => (mod ||= await import("../keyboards/showcase.js"));
+  const visitor = async () => {
+    try {
+      const prefs = ((await import("../profiles.js")).getActive() || {}).preferences || {};
+      return { volume: typeof prefs.soundVolume === "number" ? prefs.soundVolume : 0.5, still: prefs.keyboardStill === true };
+    } catch { return { volume: 0.5, still: false }; }
+  };
+  /* The drawing, once. A page that cannot draw it hides the part. */
+  const draw = () => (drawing ||= (async () => {
+    const m = await load();
+    pub = m.checked(raw);
+    if (!pub) { sec.hidden = true; throw new Error("build"); }
+    const fav = s.fav && typeof s.fav.layout === "string" ? s.fav.layout : "qwerty";
+    const label = await m.drawBuild(pub, { layout: fav, keepStill: (await visitor()).still });
+    $("u-build-fig").setAttribute("aria-label", `${data.handle ? `${data.handle}'s keyboard` : "Keyboard"}, ${label}`);
+  })());
+  if (typeof IntersectionObserver === "function") {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); draw().catch(() => {}); } }, { rootMargin: "200px" });
+    io.observe(sec);
+  } else draw().catch(() => {});
+
+  $("u-build-hear").addEventListener("click", async () => {
+    try { await draw(); status(""); await mod.sample(pub, (await visitor()).volume); } catch { status("The sound could not be played here."); }
+  });
+
+  const btn = $("u-build-play"), name = $("u-build-play-name"), icon$ = $("u-build-play-icon");
+  const mark = (on) => {
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    name.textContent = on ? "Stop" : "Play their best run";
+    const tpl = $("u-build-icons").content.querySelector(`[data-icon="${on ? "square" : "play"}"]`);
+    if (tpl) icon$.innerHTML = tpl.innerHTML;
+  };
+  btn.addEventListener("click", async () => {
+    if (player && player.playing()) { player.stop(); return; }
+    if (!run) return;
+    btn.disabled = true;
+    status("Opening the replay…");
+    try {
+      const [{ getProof }] = await Promise.all([import("../net/lb-api.js"), draw()]);
+      const proof = await getProof(run.board, data.handle, run.period);
+      const entries = mod.entriesOfProof(proof && proof.log);
+      if (!entries.length) throw new Error("log");
+      const v = await visitor();
+      const sound = $("u-build-sound").checked ? { s: await mod.readySound(v.volume), heard: mod.heardOf(pub) } : null;
+      const typed = $("u-build-typed");
+      typed.textContent = "";
+      typed.hidden = false;
+      mod.setMoving(true, v.still);
+      mark(true);
+      status("Playing.");
+      player = mod.play(entries, {
+        sound,
+        onText: (t) => { typed.textContent = t; },
+        onEnd: (done) => { mod.setMoving(false, v.still); mark(false); status(done ? "Done." : "Stopped."); },
+      });
+    } catch {
+      status("The replay could not be opened. Try again in a moment.");
+    } finally {
+      btn.disabled = false;
+    }
+  });
 }
 
 /* Your quarters (plans/quarters.md, Q2b; quarters board 1, decisions
@@ -244,14 +340,25 @@ async function paintQuarters(s, data, sh) {
   /* The keyboard on the desk, while Show my keyboard is on (the summary
      carries it only then): its drawing loads here, with the room. */
   let keyboard = null;
-  const kid = sh.keyboard && q.places && typeof q.places.keyboard === "string" ? q.places.keyboard : "";
-  if (kid) {
+  const chosen = sh.keyboard && q.places && typeof q.places.keyboard === "string" ? q.places.keyboard : "";
+  /* The desk draws the build the summary carries (release K7), small, on the
+     keyboard chosen for the desk or, with none, on the site's own board; its
+     light is Steady. */
+  const hasBuild = sh.keyboard && s.build && typeof s.build === "object" && !Array.isArray(s.build);
+  if (chosen || hasBuild) {
     try {
       const K = await import("../keyboards/draw.js");
       await K.loadKeyboardArt();
       await K.knowPartnerKeyboards();
-      const info = K.keyboardInfo(kid);
-      if (info) keyboard = { markup: K.keyboardMarkup(kid, "desk", { layout: "qwerty" }), name: info.name };
+      let worn = null, pub = null;
+      if (hasBuild) {
+        const [P, B] = await Promise.all([import("../keyboards/parts.js"), import("../keyboards/public-build.js")]);
+        pub = B.cleanPublicBuild(s.build, P.partOf);
+        if (pub) worn = P.wornOf(B.buildOfPublic(pub), new Set(pub.parts)).values;
+      }
+      const kid = chosen || (pub ? K.PLAIN_ID : "");
+      const info = kid && (kid === K.PLAIN_ID ? { name: `A keyboard, the ${pub.name} build` } : K.keyboardInfo(kid));
+      if (info) keyboard = { markup: K.keyboardMarkup(kid, "desk", { layout: "qwerty", worn }), name: info.name };
     } catch { keyboard = null; }
   }
   /* The pet in its bed or home (release 308, WQ9): its looks are ids of the

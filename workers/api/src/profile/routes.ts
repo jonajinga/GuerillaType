@@ -16,6 +16,8 @@ import { itemById } from "../../../../src/assets/js/engine/depot.js";
 import { ensureService } from "../lb/service.js";
 import { weekOf } from "../../../../src/assets/js/engine/service.js";
 import { loadPartnerKeyboards } from "../social/partner-keyboards.js";
+import { cleanPublicBuild } from "../../../../src/assets/js/keyboards/public-build.js";
+import { partOf } from "../../../../src/assets/js/keyboards/parts.js";
 import type { Env } from "../env.js";
 
 /* Public profiles (M4).
@@ -94,6 +96,11 @@ export interface Summary {
      their quarters, a keyboard of the Supply Depot by id. Kept only
      while Show my keyboard is on, and then in the room's desk too. */
   keyboard?: string;
+  /* Release K7 (plans/keyboards.md, "The showcase"): the active build of
+     the keyboard, under the same switch: its name from the site's list,
+     its free choices and the ids of the parts it wears, well under 1 KB
+     (keyboards/public-build.js). */
+  build?: { name: string; settings: object; parts: string[] };
 }
 /* The Art place (release 253): the site's background pictures by id, a
    frame of the list, and how often the art changes. */
@@ -216,6 +223,13 @@ export function cleanSummary(input: unknown, nowMs: number = Date.now()): Summar
   }
   /* A keyboard of the Depot, by id, while Show my keyboard is on. */
   if (out.show?.keyboard && typeof s.keyboard === "string" && (itemById(s.keyboard) as { slot?: string } | null)?.slot === "keyboard") out.keyboard = s.keyboard;
+  /* The active build, while Show my keyboard is on, cleaned against the
+     build's own schema and the parts the site sells. The server never reads
+     what a person owns, so it is the browser that sends only owned parts. */
+  if (out.show?.keyboard) {
+    const build = cleanPublicBuild(s.build, partOf as (id: string) => { kind: string } | null);
+    if (build) out.build = build;
+  }
   const pic = cleanPicture(s.pic);
   if (pic) out.pic = pic;
   return out;

@@ -111,3 +111,18 @@ export function withPart(kb, buildId, kind, id) {
     builds: k.builds.map((b) => (b.id === buildId ? { ...b, parts: [...b.parts.filter(keep), ...(id && BY_ID.has(id) && BY_ID.get(id).kind === kind ? [id] : [])] } : b)),
   });
 }
+
+/* A keyboard's definition with the parts a build wears laid over it (release
+   K7): the build's keycaps, case, profile, artisan key, cable, wrist rest and
+   desk mat win over the keyboard's own, as they do under the typing text
+   (keyboards/skin.js). `values` is wornOf().values. Pure; the desk of a room
+   and the public page draw the result. */
+export function wearDef(def, values) {
+  const v = values || {}, out = { ...def };
+  if (v.keycaps) out.keycaps = { ...(out.keycaps || {}), colorway: v.keycaps };
+  if (v.case) out.case = { ...(out.case || {}), material: v.case };
+  if (v.profile) out.profile = v.profile;
+  if (v.artisan) out.artisan = { ...(out.artisan || {}), shape: v.artisan };
+  for (const k of ["cable", "rest", "mat"]) if (v[k]) out[k] = v[k];
+  return out;
+}

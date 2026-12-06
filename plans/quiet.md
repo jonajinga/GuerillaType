@@ -227,6 +227,8 @@ Phases 0 to 4, 6 and the building part of 7 went to main together on 14 November
 
 **And for the lights (December 6, 2026).** K6 adds the "Lights while you type" row to Settings, Keyboard, and a drawn Fn key to /keyboard/. Under the owner's standing word, the two pages were raised by those alone, in both builds. /settings/keyboard/: words 128 to 133 at 390 and 188 to 193 at 1440 off, 131 to 136 at 390 and 202 to 207 at 1440 on; screens tall 2.4 to 2.6 at 390 off and on. /keyboard/: words 148 to 149 at 390 and 173 to 174 at 1440 off, 154 to 155 at 390 and 184 to 185 at 1440 on. The Fn key adds the one word "Fn", and the strip that names the settings keys shows only while the layer is shown.
 
+**And for the showcase (December 6, 2026).** K7 adds Save a picture and Play my best run to /keyboard/. Under the owner's standing word, /keyboard/ was raised by those buttons alone: words from 149 to 152 at 390 and 174 to 177 at 1440 off, 155 to 158 and 185 to 188 on; controls in the first screen at 1440 from 13 to 14 off and 14 to 15 on.
+
 **Choices made without asking**, while the owner slept:
 - Small buttons keep their look, with the area that answers a press widened to 44 px.
 - Test rules has a default level, Standard, so Reset returns to it.

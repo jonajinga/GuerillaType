@@ -148,6 +148,20 @@ chk(!/buyQuartersLook|buyQuartersThing|data-buy-look/.test(qpage) && /buyQuarter
   "things, kinds and styles are bought in the Depot alone, at the tables' price; Your quarters builds the steps");
 const kb = { ...r2.profile, preferences: { quarters: { places: { keyboard: "kb-test" } } } };
 chk(!Q.placesOf(kb, []).keyboard && Q.placesOf(kb, ["kb-test"]).keyboard === "kb-test" && Q.setPlace(kb, "keyboard", "kb-other", ["kb-test"]) === null, "the Keyboard place holds only a keyboard owned in the Depot (the owner, November 28, 2026)");
+/* The desk draws the active build (release K7): the parts it wears over the keyboard's own, and a board of the site's own where none is chosen. */
+{
+  const PT = await import("../src/assets/js/keyboards/parts.js");
+  const PB = await import("../src/assets/js/keyboards/public-build.js");
+  const base = { id: "kb-x", form: "60", keycaps: { colorway: "retro" }, case: { material: "graphite" }, cable: "red" };
+  const dressed = PT.wearDef(base, { keycaps: "olive", case: "walnut", profile: "round", artisan: "gorilla", rest: "leather", mat: "navy" });
+  chk(dressed.keycaps.colorway === "olive" && dressed.case.material === "walnut" && dressed.profile === "round" && dressed.artisan.shape === "gorilla" && dressed.rest === "leather" && dressed.mat === "navy" && dressed.cable === "red" && dressed.id === "kb-x", "the desk keyboard wears the build's parts over its own, and keeps what the build does not wear");
+  chk(JSON.stringify(PT.wearDef(base, {})) === JSON.stringify(base) && base.keycaps.colorway === "retro", "a build that wears nothing leaves the keyboard as it was, and the definition is not changed");
+  const pub = PB.cleanPublicBuild({ name: "Everyday", settings: {}, parts: ["keyboard-caps-olive"] }, PT.partOf);
+  chk(PT.wornOf(PB.buildOfPublic(pub), new Set(pub.parts)).values.keycaps === "olive", "a build on a public page wears the parts its summary names");
+  const mine = QP0.withQuarters({ show: { keyboard: true, quarters: false } }, { preferences: { keyboard: { active: "b1", builds: [{ id: "b1", name: "Sprint", parts: [], settings: { feel: "linear" } }] } } });
+  chk(mine.build && mine.build.name === "Sprint", "the summary carries the active build while Show my keyboard is on");
+  chk(QP0.withQuarters({ show: { keyboard: false } }, { preferences: { keyboard: { active: "b1", builds: [{ id: "b1", name: "Sprint", parts: [], settings: {} }] } } }).build === undefined && QP0.withQuarters({ show: { keyboard: true } }, { preferences: {} }).build === undefined, "and not while it is off, nor for a person who made no build");
+}
 
 /* The Country flag place (release 240): the flag worn, free and up from
    the first wear; Nothing keeps it down through other choices; the
@@ -214,7 +228,7 @@ const youPageSrc = readFileSync(join(ROOT, "src/you-page.njk"), "utf8"), privacy
 chk(/Show my quarters<\/span><span class="switch"><input type="checkbox" data-pub-part="quarters">/.test(youPageSrc) && /Show my quarters, on Your public page, turns the room off/.test(privacySrc), "Your public page has the switch, and the privacy page says how to turn it off");
 const routesTs = readFileSync(join(ROOT, "workers/api/src/profile/routes.ts"), "utf8"), tpTs = readFileSync(join(ROOT, "workers/api/src/social/trading-post.ts"), "utf8");
 const mig74 = existsSync(join(ROOT, "workers/api/migrations/0074_trade_quarters.sql")) ? readFileSync(join(ROOT, "workers/api/migrations/0074_trade_quarters.sql"), "utf8") : "";
-chk(/"quarters", "keyboard"\] as const/.test(routesTs) && /cleanQuarters/.test(routesTs) && /CREATE TABLE IF NOT EXISTS trade_quarters/.test(mig74) && !/DROP|ALTER/i.test(mig74.replace(/--.*$/gm, "")) && /export async function buyQuarters/.test(tpTs), "the account service checks the part, and learns quarters purchases in migration 0074 (additive)");
+chk(/"quarters", "keyboard"(, "[a-z]+")*\] as const/.test(routesTs) && /cleanQuarters/.test(routesTs) && /CREATE TABLE IF NOT EXISTS trade_quarters/.test(mig74) && !/DROP|ALTER/i.test(mig74.replace(/--.*$/gm, "")) && /export async function buyQuarters/.test(tpTs), "the account service checks the part, and learns quarters purchases in migration 0074 (additive)");
 
 /* ---------------------------------------------------------------- C */
 const built = existsSync(join(SITE, "you/quarters/index.html"));
