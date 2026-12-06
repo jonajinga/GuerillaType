@@ -6,7 +6,7 @@
    Redesigned") put where you stand first, then your boards on one line,
    then the board as a real table with folded places, its name beside
    Change board, which opens every board in one sheet: a search, What and
-   Which (rows of chips that never wrap), Language as a pop-up list, and
+   Which and Language, each a pop-up list, and
    the list of a kind's boards (src/leaderboards.njk,
    pages/leaderboards-boot.js, lb/finder.js, lb/picker.js,
    lb/picker-ui.js, lb/standing.js). The account service's side (each
@@ -30,16 +30,16 @@
      E. It opens on 60 seconds this week with you on it: your place with
         its gap and its button, your boards on one line, Change board
         opening its sheet as a dialog (focus in, Escape and Close shut
-        it, focus back), each row of chips in it on one line at 320, 390
-        and 1440 px (scrolling inside itself, no chip cut), Language a
-        pop-up list, the search, the list with the open boards
+        it, focus back), What, Which and Language in it three pop-up
+        lists, 44 px, one under another at 320, 390 and 1440 px, no name
+        cut, the search, the list with the open boards
         last, and the board as a table with a caption, a header for each
         column and each row, the top ten, folds that open, and your row
         marked; each choice changes the board and the address; an old
-        address opens its board; the keyboard moves along a row; Games
+        address opens its board; the keyboard moves a pop-up list; Games
         and Endless lead to their pages; the service unreachable says so.
      F. (release 250) The owner's board, one row of their own, at 390
-        and 1440 px: Play, More filters, Pin, More, the chips, the tabs
+        and 1440 px: Play, More filters, Pin, More, the pop-up lists, the tabs
         and the white space never open the run, and nothing in a row is
         a layer stretched over the page; a press on the row opens it,
         with its exact stored speed in the person's unit; the flag, on
@@ -209,7 +209,7 @@ console.log("\n## C. The site's source");
   const fin = read("src/assets/js/lb/finder.js");
   chk(/sheet\.showModal\(\)/.test(fin) && /\$\("lb-find-title"\)\.focus/.test(fin) && /addEventListener\("close", \(\) => \{ try \{ button\.focus/.test(fin), "the sheet opens modal, focus moves to its title, and on close it goes back to Change board");
   chk(/id="lb-stand-place"/.test(page) && /id="lb-stand-gap"/.test(page) && /id="lb-stand-go"/.test(page) && /id="lb-reset"/.test(page) && /id="lb-stand-last"/.test(page), "your place, its gap, its one button, the reset and how the period before finished");
-  chk((page.match(/role="toolbar"/g) || []).length === 2 && /<select id="lb-lang" aria-labelledby="lb-lang-label"><\/select>/.test(page) && /role="tablist" aria-label="Period"/.test(page) && /<span>More filters<\/span>/.test(page), "What and Which are toolbars, Language a pop-up list; the period a tablist; More filters");
+  chk(!/role="toolbar"/.test(page) && ["lb-kind", "lb-test", "lb-lang"].every((id) => new RegExp(`<label class="pop lb__pop" id="lb-pop-\\w+"><span class="pop__text"></span>[\\s\\S]*?<select id="${id}"`).test(page)) && /<select id="lb-lang" aria-labelledby="lb-lang-label"><\/select>/.test(page) && /role="tablist" aria-label="Period"/.test(page) && /<span>More filters<\/span>/.test(page), "What, Which and Language are pop-up lists; the period a tablist; More filters");
   chk(/<caption class="visually-hidden" id="lb-caption">/.test(page) && (page.match(/<th scope="col"/g) || []).length >= 6 && />Place<\/th>/.test(page) && />Typist<\/th>/.test(page) && />Accuracy<\/th>/.test(page) && />When<\/th>/.test(page), "the board is a real table: a caption, Place, Typist, Speed, Accuracy, When and the action, each a column header");
   const icons = [...page.matchAll(/inlineSvg "([^"]+)"/g)].map((m) => m[1]);
   const lucide = new Set(["chevron-left", "chevron-right", "chevron-down", "info", "sliders-horizontal", "pin", "ellipsis", "x", "check", "play", "flag", "search", "arrow-left-right"]);
@@ -222,7 +222,7 @@ console.log("\n## C. The site's source");
   chk(/lb\.getHub\(l, \{ anonymous: !signed \}\)/.test(boot) && !/lb\.getMine\(\)/.test(boot) && /near: true/.test(boot), "the list asks GET /lb/hub (signed out without a cookie), and the places around yours near=1; your boards ask for nothing more");
   chk(!existsSync(join(ROOT, "src/assets/js/pages/leaderboards-hub.js")) && !existsSync(join(ROOT, "src/assets/js/pages/leaderboards-games-hub.js")), "the hub's scripts are gone");
   const css = read("src/assets/css/partials/pages/leaderboards.css");
-  chk(/\.chips\{display:flex;flex-wrap:nowrap;[^}]*overflow-x:auto/.test(css) && /\.chip\{flex:none;[^}]*white-space:nowrap/.test(css) && !/\.chips?\{[^}]*(text-overflow|overflow:hidden|max-width)/.test(css), "a row of chips never wraps: it scrolls inside itself, and a chip is as wide as its words, never cut");
+  chk(!/\.chips?[{:\[ ,]/.test(css) && /\.lb-find \.lb__pop\{[^}]*align-self:flex-start/.test(css) && !/\.lb__pop\{[^}]*(text-overflow|overflow:hidden)/.test(css), "no row of chips: What, Which and Language are pop-up lists, and their words are never cut");
   chk(/\.lb-grid tr\.is-me > \*\{position:sticky;top:[^;]+;bottom:0/.test(css), "your row stays in view");
   const guide = squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md"));
   chk(guide.includes("page opens on a board, this week's 60 seconds or the board chosen last, in the word list chosen last, with you on it.") && guide.includes("Change board, beside the board's name, opens every board in one sheet. There, a board is three choices away") && guide.includes("Choosing a board closes the sheet and shows it.") && guide.includes("Your boards is one line of up to four boards") && guide.includes("marked Open, with a button to take first place"), "the guide says what the page opens on, your boards, Change board with its three choices, and the open boards");
@@ -315,7 +315,7 @@ if (B && built && API) {
   }
   const ready = (p) => p.waitForSelector("#lb-rows tr", { timeout: 10000 }).catch(() => {});
   const texts = (p) => p.evaluate(() => {
-    const on = (id) => { const box = document.getElementById(id); const b = box && box.querySelector('[aria-pressed="true"]'); return box && !box.closest("[hidden]") && b ? b.textContent : null; };
+    const on = (id) => { const l = document.getElementById(id); return l && !l.closest("[hidden]") && l.selectedIndex >= 0 ? l.options[l.selectedIndex].textContent : null; };
     const tabs = document.getElementById("lb-periods");
     return {
       kind: on("lb-kind"), test: on("lb-test"), lang: (() => { const l = document.getElementById("lb-lang"); return l && !l.closest("[hidden]") && l.selectedIndex >= 0 ? l.options[l.selectedIndex].textContent : null; })(),
@@ -359,8 +359,8 @@ if (B && built && API) {
     await p.click('#lb-yours-list [data-board="time-60"]');
     await p.waitForFunction(() => /board=time-60/.test(location.search) && document.querySelector('#lb-rows tr[data-rank="40"]'), null, { timeout: 8000 }).catch(() => {});
     /* Change board: one sheet, a real dialog. */
-    const shut = await p.evaluate(() => ({ open: document.getElementById("lb-find").open, head: !document.getElementById("lb-boardhead").hidden, heading: document.getElementById("lb-heading").textContent, change: document.getElementById("lb-change").textContent.trim(), chips: document.getElementById("lb-kind").getClientRects().length }));
-    chk(!shut.open && shut.head && shut.heading === "60-second test" && shut.change === "Change board" && shut.chips === 0, "the board's name with Change board beside it, and no chips on the page", JSON.stringify(shut));
+    const shut = await p.evaluate(() => ({ open: document.getElementById("lb-find").open, head: !document.getElementById("lb-boardhead").hidden, heading: document.getElementById("lb-heading").textContent, change: document.getElementById("lb-change").textContent.trim(), pops: document.getElementById("lb-kind").getClientRects().length }));
+    chk(!shut.open && shut.head && shut.heading === "60-second test" && shut.change === "Change board" && shut.pops === 0, "the board's name with Change board beside it, and no choices on the page", JSON.stringify(shut));
     await p.focus("#lb-change");
     await p.keyboard.press("Enter");
     await p.waitForFunction(() => document.getElementById("lb-find").open, null, { timeout: 5000 }).catch(() => {});
@@ -414,22 +414,22 @@ if (B && built && API) {
       return { top: r.top, bottom: r.bottom, h: innerHeight };
     });
     chk(kept.top >= 0 && kept.bottom <= kept.h + 1, "your row stays in view while the board scrolls past it", JSON.stringify(kept));
-    /* The keyboard along a row of chips, in the sheet. */
+    /* The keyboard on a pop-up list, in the sheet. */
     await openFind();
     const keys = await p.evaluate(() => {
-      const row = document.getElementById("lb-kind");
-      const stops = [...row.querySelectorAll("button")].filter((b) => b.tabIndex === 0);
-      stops[0].focus();
-      row.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
-      return { stops: stops.length, moved: document.activeElement && document.activeElement.dataset.kind };
+      const sel = ["lb-kind", "lb-test", "lb-lang"].map((id) => document.getElementById(id));
+      return { stops: sel.filter((e) => e.tagName === "SELECT" && e.tabIndex === 0).length, kind: sel[0].value };
     });
-    chk(keys.stops === 1 && keys.moved === "words", "a row of chips is one stop for the Tab key; the arrow keys move along it", JSON.stringify(keys));
+    await p.focus("#lb-kind");
+    await p.keyboard.press("ArrowDown");
+    await p.waitForFunction(() => document.getElementById("lb-kind").value === "words", null, { timeout: 5000 }).catch(() => {});
+    chk(keys.stops === 3 && keys.kind === "timed" && (await p.evaluate(() => document.getElementById("lb-kind").value)) === "words", "each pop-up list is one stop for the Tab key; the arrow keys move along its options", JSON.stringify(keys));
     /* The choices. */
-    await p.click('#lb-kind [data-kind="words"]');
+    await p.selectOption("#lb-kind", "words");
     await p.waitForFunction(() => /words-50/.test(location.search), null, { timeout: 8000 }).catch(() => {});
     chk(/board=words-50/.test((await texts(p)).search) && (await texts(p)).test === "50 words", "What changes the board and the address");
     chk(await p.evaluate(() => document.getElementById("lb-find").open), "What keeps the sheet open, for Which");
-    await p.click('#lb-test [data-test="words-100"]');
+    await p.selectOption("#lb-test", "words-100");
     await p.waitForFunction(() => !document.getElementById("lb-find").open, null, { timeout: 5000 }).catch(() => {});
     chk(await p.evaluate(() => !document.getElementById("lb-find").open && document.activeElement && document.activeElement.id === "lb-change"), "choosing a board closes the sheet and shows it, focus back on Change board");
     await openFind();
@@ -444,11 +444,11 @@ if (B && built && API) {
     await p.waitForFunction(() => /period=all/.test(location.search) && !document.getElementById("lb-reset").textContent, null, { timeout: 8000 }).catch(() => {});
     chk(/period=all/.test((await texts(p)).search) && (await texts(p)).reset === "" && (await texts(p)).seg === "all", "the All time tab: its period in the address, and no reset", JSON.stringify(await texts(p)));
     await openFind();
-    await p.click('#lb-kind [data-kind="daily"]');
+    await p.selectOption("#lb-kind", "daily");
     await p.waitForFunction(() => /daily/.test(location.search) && /^Resets in/.test(document.getElementById("lb-reset").textContent), null, { timeout: 8000 }).catch(() => {});
     const d = await texts(p);
     chk(d.kind === "Daily" && d.test === null && d.tabs === "Today" && d.seg === "day" && /^Resets in/.test(d.reset), "the Daily has no Which, one tab, Today, and its own reset", JSON.stringify(d));
-    await p.click('#lb-kind [data-kind="code"]');
+    await p.selectOption("#lb-kind", "code");
     await p.waitForFunction(() => /code-/.test(location.search), null, { timeout: 8000 }).catch(() => {});
     chk((await texts(p)).lang === null && /^[A-Z]/.test((await texts(p)).test || ""), "Code's Which is the language of the code, with no Language");
     /* Search, in the sheet. */
@@ -463,11 +463,11 @@ if (B && built && API) {
     await p.fill("#lb-search", "zzzz");
     chk((await p.textContent("#lb-search-said")) === "No board has those words." && await p.evaluate(() => document.getElementById("lb-search-results").hidden), "nothing found says so");
     await p.fill("#lb-search", "");
-    await p.click('#lb-kind [data-kind="games"]');
+    await p.selectOption("#lb-kind", "games");
     chk(await p.evaluate(() => !document.getElementById("lb-link").hidden && document.getElementById("lb-board").hidden && /leaderboards\/games\//.test(document.getElementById("lb-link-a").getAttribute("href"))), "Games leads to its page");
-    await p.click('#lb-kind [data-kind="endless"]');
+    await p.selectOption("#lb-kind", "endless");
     chk(await p.evaluate(() => /leaderboards\/endless\//.test(document.getElementById("lb-link-a").getAttribute("href")) && /kind=endless/.test(location.search)), "Endless too");
-    await Promise.all([p.waitForURL(/\/leaderboards\/service\//, { timeout: 15000 }).catch(() => {}), p.click('#lb-kind [data-kind="service"]')]);
+    await Promise.all([p.waitForURL(/\/leaderboards\/service\//, { timeout: 15000 }).catch(() => {}), p.selectOption("#lb-kind", "service")]);
     chk(/\/leaderboards\/service\/$/.test(await p.evaluate(() => location.pathname)), "Service (release 311) opens its own page", await p.evaluate(() => location.pathname));
     await ctx.close();
   }
@@ -500,11 +500,10 @@ if (B && built && API) {
     await p.waitForFunction(() => document.getElementById("lb-find").open, null, { timeout: 5000 }).catch(() => {});
     await p.waitForTimeout(300);
     const m = await p.evaluate(() => {
-      const rows = [...document.querySelectorAll(".chips")].filter((r) => r.getClientRects().length).map((r) => {
-        const chips = [...r.querySelectorAll(".chip")];
-        const tops = new Set(chips.map((c) => Math.round(c.offsetTop)));
-        return { id: r.id, lines: tops.size, h: Math.round(r.getBoundingClientRect().height), chipH: Math.round(chips[0].getBoundingClientRect().height), scrolls: r.scrollWidth > r.clientWidth + 1, overflowX: getComputedStyle(r).overflowX,
-          cut: chips.filter((c) => c.scrollWidth > c.clientWidth + 1 || getComputedStyle(c).textOverflow === "ellipsis").map((c) => c.textContent) };
+      const sheetBox = document.getElementById("lb-find").getBoundingClientRect();
+      const rows = ["lb-pop-kind", "lb-pop-test", "lb-pop-lang"].map((id) => document.getElementById(id)).filter((r) => r.getClientRects().length).map((r) => {
+        const t = r.querySelector(".pop__text"), b = r.getBoundingClientRect();
+        return { id: r.id, h: Math.round(b.height), top: Math.round(b.top), cut: t.scrollWidth > t.clientWidth + 1 || getComputedStyle(t).textOverflow === "ellipsis", inSheet: b.left >= sheetBox.left - 0.5 && b.right <= sheetBox.right + 0.5 };
       });
       const tabs = document.getElementById("lb-periods");
       const tabTops = new Set([...tabs.querySelectorAll("[role=tab]")].map((b) => Math.round(b.offsetTop)));
@@ -512,7 +511,7 @@ if (B && built && API) {
       const box = document.getElementById("lb-search"), icon = document.querySelector(".lb-search__icon .icon");
       const clear = icon.getBoundingClientRect().right + 2 <= box.getBoundingClientRect().left + parseFloat(getComputedStyle(box).paddingLeft);
       const lang = { clear, h: Math.round(pop.getBoundingClientRect().height), cut: popText.scrollWidth > popText.clientWidth + 1 || getComputedStyle(popText).textOverflow === "ellipsis", options: document.getElementById("lb-lang").options.length, inSheet: sheet.left >= -0.5 && sheet.right <= innerWidth + 0.5 };
-      const targets = [...document.querySelectorAll(".chip, .lb-tab, .lb__fold-btn, .lb__play, .lb__filters-open, .lb-stand__go, .lb-list__go, .lb-yours__btn, .lb__change, .lb-find .pop, .lb__act-btn, .lb-search__box")].filter((e) => e.getClientRects().length).map((e) => Math.round(e.getBoundingClientRect().height));
+      const targets = [...document.querySelectorAll(".lb-tab, .lb__fold-btn, .lb__play, .lb__filters-open, .lb-stand__go, .lb-list__go, .lb-yours__btn, .lb__change, .lb-find .pop, .lb__act-btn, .lb-search__box")].filter((e) => e.getClientRects().length).map((e) => Math.round(e.getBoundingClientRect().height));
       const names = [...document.querySelectorAll(".lb__open")].every((o) => o.scrollWidth <= o.clientWidth + 1);
       return { rows, lang, tabLines: tabTops.size, targets: Math.min(...targets), names, wide: document.documentElement.scrollWidth - innerWidth,
         acc: getComputedStyle(document.querySelector("#lb-table td.lb__acc")).display, when: getComputedStyle(document.querySelector("#lb-table td.lb__when")).display,
@@ -520,7 +519,7 @@ if (B && built && API) {
         actWord: (() => { const w = document.querySelector("#lb-table .lb__act-word"); const r = w.getBoundingClientRect(); return r.width > 1 ? "shown" : "hidden"; })(),
         rk: (() => { const k = document.querySelector(".lb__rk"), cs = getComputedStyle(k), r = k.getBoundingClientRect(); return { display: cs.display, hidden: cs.position === "absolute" && r.width <= 1 && r.height <= 1, text: k.textContent }; })() };
     });
-    chk(m.rows.length === 2 && m.rows.every((r) => r.lines === 1 && r.h <= r.chipH + 8 && r.overflowX === "auto" && !r.cut.length) && m.tabLines === 1, `at ${width} px: in the sheet, What and Which each on one line, scrolling inside themselves, no chip's words cut; the tabs on one line`, JSON.stringify(m.rows));
+    chk(m.rows.length === 3 && m.rows.every((r, i) => r.h >= 44 && !r.cut && r.inSheet && (i === 0 || r.top > m.rows[i - 1].top)) && m.tabLines === 1, `at ${width} px: in the sheet, What, Which and Language are three pop-up lists one under another, 44 px, no name cut; the tabs on one line`, JSON.stringify(m.rows));
     chk(m.lang.clear, `at ${width} px: the search's words start clear of its icon`, JSON.stringify(m.lang));
     chk(m.lang.h >= 44 && !m.lang.cut && m.lang.options >= 30 && m.lang.inSheet, `at ${width} px: Language is one pop-up list of every language, 44 px, its name never cut, and the sheet fits the screen`, JSON.stringify(m.lang));
     chk(m.targets >= 44 && m.names && m.wide <= 0, `at ${width} px: 44 px targets, no name cut, no sideways scroll of the page`, JSON.stringify({ targets: m.targets, names: m.names, wide: m.wide }));
@@ -625,11 +624,11 @@ if (B && built && API) {
         for (const sel of controls) landed[sel] = await lands(p, sel);
         await p.click("#lb-change");
         await p.waitForFunction(() => document.getElementById("lb-find").open, null, { timeout: 5000 }).catch(() => {});
-        for (const sel of ['#lb-kind [data-kind="timed"]', '#lb-test [data-test="time-60"]', "#lb-pop-lang", "#lb-search"]) landed[sel] = await lands(p, sel);
+        for (const sel of ["#lb-pop-kind", "#lb-pop-test", "#lb-pop-lang", "#lb-search"]) landed[sel] = await lands(p, sel);
         await p.keyboard.press("Escape");
         await p.waitForTimeout(200);
         const missed = Object.entries(landed).filter(([s, v]) => v !== "ok" && !(v === "absent" && s === "#lb-pin"));
-        chk(!missed.length, `${where}: a press on Play, More filters, Pin, More, Change board and the tabs lands on it, not on the row; in the sheet, a chip of each row, Language and the search`, JSON.stringify(landed));
+        chk(!missed.length, `${where}: a press on Play, More filters, Pin, More, Change board and the tabs lands on it, not on the row; in the sheet, What, Which, Language and the search`, JSON.stringify(landed));
         /* Pressed, each does its own job, and none opens the run. */
         const did = {};
         for (const [sel, sheet] of [["#lb-filters-open", "#lb-filters"], ["#lb-more-open", "#lb-more"], ["#lb-change", "#lb-find"]]) {

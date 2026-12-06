@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 999: Change board, plainer (2026-12-06)
+
+The no-chips rule of `check-apple` (rule C), met in the accounts build. Provisional number.
+
+- Change board (`leaderboards.njk`, `lb/picker-ui.js`): What and Which are pop-up lists like Language (`#lb-kind`, `#lb-test`, each a `.pop` label with a native select), one under another; a change does what a chip press did (Games and Endless lead to their link panel, Service opens its page). The rows of chips, their sideways scroll and the roving Tab stop are gone, with their CSS.
+- Who sees what, on Join a class and Rival: `sees-list`, a plain list with a middle dot between the items, in place of outlined pills (`grouped-list.css`).
+- Guide: the sentence about a row of choices scrolling sideways is gone. Gates `leaderboards-hub`, `leaderboards` and `time-skill-boards` drive the selects.
+
 ## Release 312: The keyboard lets go (2026-12-06)
 
 Release K2 of the keyboards plan (`plans/keyboards.md`), the owner's answers of December 5, 2026 (3 and 4): the fading keyboard, blank caps, the hidden board, and the keys where you slowed or slipped on the results. The number is provisional; release 309 is another session's.

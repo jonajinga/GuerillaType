@@ -262,11 +262,11 @@ if (B && built && API) {
     await p.click("#lb-change");
     await p.waitForFunction(() => document.getElementById("lb-find").open, null, { timeout: 5000 }).catch(() => {});
     chk(await p.evaluate(() => document.getElementById("lb-find").open && document.activeElement && document.activeElement.id === "lb-find-title"), "Change board opens its sheet here too, focus on its title");
-    chk(await p.evaluate(() => (document.querySelector('#lb-kind [aria-pressed="true"]') || {}).textContent === "Time typed" && document.getElementById("lb-which").hidden && document.getElementById("lb-language").hidden), "Time typed is a chip of What, with no Which and no Language (release 275)");
-    await p.click('#lb-kind [data-kind="skill"]');
+    chk(await p.evaluate(() => (() => { const k = document.getElementById("lb-kind"); return k.options[k.selectedIndex].textContent; })() === "Time typed" && document.getElementById("lb-which").hidden && document.getElementById("lb-language").hidden), "Time typed is an option of What, with no Which and no Language (release 275)");
+    await p.selectOption("#lb-kind", "skill");
     await p.waitForURL((u) => u.search === "?board=skill", { timeout: 10000, waitUntil: "commit" }).catch(() => {});
     await shown(p);
-    chk(await p.evaluate(() => (document.querySelector('#lb-kind [aria-pressed="true"]') || {}).textContent === "Skill" && !document.getElementById("lb-language").hidden && document.getElementById("lb-lang").tagName === "SELECT"), "choosing Skill opens its board, with Language, a pop-up list");
+    chk(await p.evaluate(() => (() => { const k = document.getElementById("lb-kind"); return k.options[k.selectedIndex].textContent; })() === "Skill" && !document.getElementById("lb-language").hidden && document.getElementById("lb-lang").tagName === "SELECT"), "choosing Skill opens its board, with Language, a pop-up list");
     await ctx.close();
   }
   {
