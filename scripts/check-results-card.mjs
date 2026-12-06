@@ -61,7 +61,7 @@
         Standard keeps the time in Details, with the line under it; a
         layout with the time on the card has it there, and the card
         still fits at 360x640.
-     N. (release 322) A Service row in More about this run says what the
+     N. (release 323) A Service row in More about this run says what the
         run earned in service points and the week's total, "+120 service
         points, 1,840 this week", drawn with the card, not added after.
      L. The layout (util/results-layout.js; the owner's request of 8
@@ -233,7 +233,7 @@ for (const size of [
   });
   chk(!!setupLine && setupLine.text === "10 words · English 1k", `A. ${size.name}: the line over the speed says the setup in words`, JSON.stringify(setupLine));
   chk(!!setupLine && setupLine.top >= s.floor - 1 && setupLine.bottom <= s.vh + 1 && setupLine.h <= setupLine.fs * 2.2 && !!s.parts.speed && setupLine.bottom <= s.parts.speed.top + 1, `A. ${size.name}: on one line, over the speed, on the first screen`, JSON.stringify([setupLine, s.parts.speed]));
-  /* Service (release 322): More about this run has a Service row that
+  /* Service (release 323): More about this run has a Service row that
      says what the run earned and the week's total, drawn with the card
      (it is in the page at once and stays where it was). The first
      screen holds no more lines than it did. */

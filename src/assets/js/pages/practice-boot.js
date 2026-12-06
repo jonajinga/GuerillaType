@@ -7059,7 +7059,7 @@ function paintPercentile(r) {
    figures when the run lands a milestone, "Service milestone: +20
    coins". Nothing on any other run. The run's own points and the
    week's total ("+120 service points, 1,840 this week", or why it
-   earned none; release 322, util/service-line.js) are the Service row
+   earned none; release 323, util/service-line.js) are the Service row
    of More about this run, drawn with the card: the first screen holds
    no more lines (plans/quiet.md, S8; check-results-card, A, B, J, K). */
 function paintServiceLine(r) {

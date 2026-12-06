@@ -45,7 +45,7 @@
         Esc or left with the page counts its typing to Service once, a
         finished race once, never again when left or the page closes after,
         and its card has the milestone line when it lands one.
-     I. Where people look (release 322): the one line, "+120 service points,
+     I. Where people look (release 323): the one line, "+120 service points,
         1,840 this week", or why a run earned none; on the results card, a
         game's last screen, a race and a dispatcher call; the You page's
         link, your picture's menu and the public page's switch; the
@@ -246,7 +246,7 @@ console.log("\n## H. Loose ends of release 311: a race left, the dispatcher's ti
 
 /* ================================================================ I */
 {
-  console.log("\n## I. Service where people look (release 322)");
+  console.log("\n## I. Service where people look (release 323)");
   const read = (f) => readFileSync(join(ROOT, f), "utf8");
   const run = (o) => ({ ...pointsOf(o) });
   chk(serviceText(run({ activeMs: 121_000, acc: 99.6 }), 1840) === "+120 service points, 1,840 this week", "a run's line: its points and the week's", serviceText(run({ activeMs: 121_000, acc: 99.6 }), 1840));
@@ -379,7 +379,7 @@ if (B && built) {
     await ctx.close();
   }
 
-  /* The You page and your picture's menu (release 322): this week's
+  /* The You page and your picture's menu (release 323): this week's
      points, and all time's, from the profile, in both builds. */
   console.log(`\n## I2. The You page's head and your picture's menu, accounts ${API ? "on" : "off"}`);
   {

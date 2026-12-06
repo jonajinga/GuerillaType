@@ -141,7 +141,7 @@
 .you-head__rank:hover{text-decoration-color:currentColor}
 .section-page .you-tiles{display:none;width:100%;margin-top:var(--space-3);text-align:left}
 .section-page .you-head[data-runs] .you-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-/* Your service points, a line under the numbers (release 322): shown
+/* Your service points, a line under the numbers (release 323): shown
    with them, its one line's room held, and a 44 px target. */
 .section-page .you-head__service{display:none;margin:0;min-height:44px;align-items:center;justify-content:center}
 .section-page .you-head[data-runs] .you-head__service{display:flex}

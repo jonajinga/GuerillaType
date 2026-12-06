@@ -379,7 +379,7 @@ describe("public profile: the pet (release 308, WQ9)", () => {
   });
 });
 
-describe("public profile: your service points (release 322)", () => {
+describe("public profile: your service points (release 323)", () => {
   const rows = async (userId: string, week: string) => {
     const at = new Date().toISOString();
     await env.DB.batch([

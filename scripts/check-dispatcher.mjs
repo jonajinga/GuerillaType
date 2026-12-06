@@ -311,7 +311,7 @@ if (B) {
     }));
     chk(r.verdict === "Ready to send help" && r.score === "100%" && r.urgent === "Caught" && r.focus === "dispatcher-verdict", "Tab and Enter move on, Enter in the last field sends, and the card says help can be sent, 100%, the urgent detail caught", JSON.stringify(r));
     chk(/^Within the (60|90) seconds asked for$/.test(r.target) && /\d/.test(r.speed) && r.items === ITEMS.length, "the time against its target, the speed, and every item of the record", JSON.stringify(r));
-    /* Service (release 322): the result says the call's service points and the week's, or why none, and is hidden when nothing was counted. */
+    /* Service (release 323): the result says the call's service points and the week's, or why none, and is hidden when nothing was counted. */
     chk(r.svc.hidden ? r.svc.text === "" : /^(\+[\d,]+ service points?, [\d,]+ this week\.|No service points.*\.)$/.test(r.svc.text), "the result says the call's service points and the week's, or why it earned none", JSON.stringify(r.svc));
     await ctx.close();
   }
