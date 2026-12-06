@@ -197,13 +197,13 @@ const DEFAULT_PREFERENCES = {
      keyboardLook() in viz/keyboard-geometry.js, which turns anything
      else into these defaults: the board the site always drew. */
   keyboardShape: "staggered", // staggered | split | matrix | split-matrix | alice | steno | steno-matrix
-  keyboardLabels: "fading",   // fading | lower | upper | blank | shift (fading since release 310)
+  keyboardLabels: "fading",   // fading | lower | upper | blank | shift (fading since release 312)
   keyboardKeys: "numbers",    // letters | numbers | full
   /* Reduced motion on the keyboard (release 304): a mistake is a still
      mark and the next key does not pulse. Off; a device that asks for
      less motion gets it anyway (live-aids.css). */
   keyboardStill: false,
-  /* Hide the keyboard while I type (release 310): out of sight from the
+  /* Hide the keyboard while I type (release 312): out of sight from the
      first key of a run, back at a mistake until two seconds without one
      (viz/live-keyboard.js). Off: a learner who turned the keyboard on to
      see the keys would otherwise watch it go. */
@@ -340,7 +340,7 @@ export function testConfig(profile) {
 /* Break reminders joined it in release 247 (the owner, November 30,
    2026: on by default, every 25 minutes of typing), and Show decimals
    in release 257 (the owner, December 1, 2026: "Show exact speeds to
-   two decimal places"), and Fading key labels in release 310: a letter
+   two decimal places"), and Fading key labels in release 312: a letter
    keeps its label until Stats shows the key is learned, so a beginner
    sees every label; a profile that chose Lowercase keeps it. */
 export const ON_BY_DEFAULT = Object.freeze({ statsSummary: true, breakReminder: "25", showDecimals: true, keyboardLabels: "fading" });

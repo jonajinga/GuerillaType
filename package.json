@@ -171,6 +171,7 @@
     "quiet-header": "node scripts/check-quiet-header.mjs",
     "qualifying-runs": "node scripts/check-qualifying-runs.mjs",
     "time-skill-boards": "node scripts/check-time-skill-boards.mjs",
+    "service": "node scripts/check-service.mjs",
     "board": "node scripts/check-board.mjs",
     "votes": "node scripts/check-votes.mjs",
     "roadmap": "node scripts/check-roadmap.mjs",

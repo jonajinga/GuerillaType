@@ -14,6 +14,8 @@
                1,000, campaign:<Monday> 100), of every achievement
                earned, once (ach:<achievement id> 10, release 206; the
                owner's decision of November 29, 2026, plans/coins.md),
+               of every Service milestone, once (service:<week>:<n> 20,
+               up to 100 a week, release 311; engine/service.js),
                plus each supply drop
      spent   = the price of every item bought, and of every step and
                thing of your quarters (engine/quarters.js)
@@ -77,6 +79,7 @@ import { localDayIso } from "../util/format.js";
 import { spentOf as quartersSpent, refundedOf as quartersRefunded, SELL_SHARE, COOLDOWN_MS, sellPriceOfKey, isSellableKey, purchasesQ, tradesQ, heldKeys, PREFIX as Q_PREFIX } from "./quarters.js";
 import { rankById } from "./rank.js";
 import { ACHIEVEMENT_IDS, ACHIEVEMENT_ALIASES } from "./achievement-ids.js";
+import { isServiceId, serviceIdsEarned, MILESTONE_COINS } from "./service.js";
 
 /* The keyboards (release 303, WQ6; plans/keyboards.md) are Depot items of
    the Keyboard slot: bought, sold back at half and traded as gear is, by
@@ -101,7 +104,7 @@ export { SEASON_NAMES };
 export const PRICES = Object.freeze({ standard: 50, rare: 150, unique: 400, revolutionary: null });
 export const GRADE_NAMES = Object.freeze({ standard: "Standard", rare: "Rare", unique: "Unique", revolutionary: "Revolutionary" });
 export const SOLD_GRADES = Object.freeze(["standard", "rare", "unique"]);
-export const REWARDS = Object.freeze({ daily: 10, weekly: 50, monthly: 200, annual: 1000, campaign: 100, achievement: 10 });
+export const REWARDS = Object.freeze({ daily: 10, weekly: 50, monthly: 200, annual: 1000, campaign: 100, achievement: 10, service: MILESTONE_COINS });
 export const DROP_MIN = 5, DROP_MAX = 25;
 
 export const SLOTS = Object.freeze([
@@ -325,6 +328,9 @@ const ACH_IDS = new Set(ACHIEVEMENT_IDS);
 export const isAchievementId = (id) => typeof id === "string" && id.startsWith("ach:") && ACH_IDS.has(id.slice(4));
 export function idKind(id, today) {
   if (isAchievementId(id)) return "achievement";
+  /* A Service milestone (release 311): a week begun by today, and one
+     of its five (engine/service.js). */
+  if (isServiceId(id, today)) return "service";
   const m = /^(daily|weekly|monthly|annual|campaign):(\d{4}(?:-\d{2}(?:-\d{2})?)?)$/.exec(String(id || ""));
   if (!m) return "";
   const [, kind, key] = m;
@@ -400,6 +406,8 @@ export function ledgerOf(profile, now = new Date()) {
   const today = localDayIso(now);
   const counted = missionIdsDone(profile, now);
   for (const id of achievementIdsEarned(profile)) counted.add(id);
+  /* Service milestones (release 311), from the profile's weeks. */
+  for (const id of serviceIdsEarned(profile)) counted.add(id);
   const all = new Set([...counted, ...Object.keys(dep.banked)]);
   const earned = [];
   for (const id of all) {
@@ -446,7 +454,9 @@ export function coinsEarned(before, after) {
   if (!before || !after) return null;
   const had = new Set(before.earned.map((e) => e.id));
   const hadDrop = new Set(before.drops.map((d) => d.day));
-  const gained = after.earned.filter((e) => !had.has(e.id));
+  /* A Service milestone has a quiet line of its own on the card
+     (engine/service.js, milestoneLine), so it is left out here. */
+  const gained = after.earned.filter((e) => !had.has(e.id) && e.kind !== "service");
   const dropped = after.drops.filter((d) => !hadDrop.has(d.day));
   const n = gained.reduce((a, e) => a + e.coins, 0) + dropped.reduce((a, d) => a + d.coins, 0);
   if (!(n > 0)) return null;
@@ -760,7 +770,7 @@ export function missionLog(profile, now = new Date()) {
     return `${key}-12-31`;
   };
   for (const e of l.earned) {
-    if (e.kind === "achievement") continue;
+    if (e.kind === "achievement" || e.kind === "service") continue;
     const key = e.id.slice(e.kind.length + 1);
     const end = endOf(e.kind, key);
     const month = (end > today ? today : end).slice(0, 7);

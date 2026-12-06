@@ -44,7 +44,7 @@
    looking, "shift" prints the unshifted layer and switches to the
    Shift layer while Shift is held (viz/live-keyboard.js), and "fading"
    prints each letter's lowercase until the person has learned the key,
-   then nothing (release 310; viz/key-fade.js says which). */
+   then nothing (release 312; viz/key-fade.js says which). */
 
 import { layoutRows, getLayout, ROW_CODES } from "../engine/layouts.js";
 import { REGISTRY } from "../engine/layout-registry.js";

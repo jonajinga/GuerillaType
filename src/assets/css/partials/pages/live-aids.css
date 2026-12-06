@@ -125,7 +125,7 @@
   .live-kb__key.is-wrong .live-kb__cap{stroke:CanvasText}
 }
 
-/* THE FADING KEYBOARD AND THE HIDDEN BOARD (release 310; viz/key-fade.js,
+/* THE FADING KEYBOARD AND THE HIDDEN BOARD (release 312; viz/key-fade.js,
    viz/live-keyboard.js). A cap whose key is learned has no legend: the
    legend is drawn at the contrast every legend holds, or not drawn, so
    there is no half tone between. A mistake takes the mark off the cap

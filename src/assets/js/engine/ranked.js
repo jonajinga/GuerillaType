@@ -134,7 +134,9 @@ export const TESTS = Object.freeze({
   "quote-long": T("words", 0, { list: "quote", bucket: "long", english: true, ttlMin: 15 }),
   "daily": T("words", 50, { fixed: "day" }),
   "weekly": T("words", 0, { list: "passage", fixed: "week", english: true, ttlMin: 15 }),
-  "year": T("words", 0, { fixed: "year", english: true }),
+  /* From 2027 the year's text is 380 to 480 words (release 275), so its
+     ticket lasts as long as 500 words' does. */
+  "year": T("words", 0, { fixed: "year", english: true, ttlMin: 45 }),
   "time-60-pn": T("time", 60, { decor: "pn" }),
   /* A 60-second run for each code word list the site shows (the owner's
      answer of 14 November): "code-js", "code-py"... */
@@ -366,11 +368,15 @@ export function rankedWords(board, seed) {
   const spec = boardSpec(board);
   if (!spec) throw new Error("unknown board " + board);
   if (!isSeed(seed)) throw new Error("bad seed");
-  /* The year's board: its seed is the year, its text that year's passage. */
+  /* The year's board: its seed is the year, its text that year's passage.
+     From 2027 a passage keeps its paragraphs, joined by "\n"
+     (ranked-year-texts.js); each break is typed as one space, as a
+     book's paragraphs are, so the text a run types and the server
+     replays has a space there. 2026's text has none. */
   if (spec.yearly) {
     const t = YEAR_TEXTS[String(seed)];
     if (!t) throw new Error("no text for the year " + seed);
-    return String(t.text).split(" ");
+    return String(t.text).replace(/\n/g, " ").split(" ");
   }
   /* A quote's own board: that quote, whatever the seed. */
   if (spec.list === "quote-one") return String(QUOTE_BY_ID.get(String(spec.quote))).split(" ");
@@ -441,5 +447,11 @@ export function rankedText(board, seed) {
 /* The year's board: the year its seed names, and that year's passage. */
 export const yearSeed = (year) => Number(year);
 export const yearText = (year) => YEAR_TEXTS[String(year)] || null;
+/* The year's passage as its paragraphs, for the page to draw each as a
+   block (typing-engine.js joins them with one space, the text above). */
+export const yearParagraphs = (year) => {
+  const t = YEAR_TEXTS[String(year)];
+  return t ? String(t.text).split("\n") : null;
+};
 
 export default { BOARDS, BOARD_IDS, RANKED_PREFS, boardSpec, periodFor, utcDay, dailySeed, weeklySeed, isSeed, rankedWords, rankedText };

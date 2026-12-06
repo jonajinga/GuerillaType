@@ -89,6 +89,8 @@ const PARTS = {
   "../stats/endurance-view.js": ["mountEndurance"],
   "../stats/training-view.js": ["mountTraining"],
   "../stats/mission-log-view.js": ["paintMissionLog"],
+  /* Release 311: Service. */
+  "../stats/service-view.js": ["paintService"],
   /* Release 256: measured speed, the slowest pairs, key hesitation and
      the keys typed instead. */
   "../stats/measured-view.js": ["measuredReadings", "measuredSeries", "trendOf", "trendLine"],
@@ -152,6 +154,7 @@ const mountWorks = lazy("../stats/works-view.js", "mountWorks");
 const mountEndurance = lazy("../stats/endurance-view.js", "mountEndurance");
 const mountTraining = lazy("../stats/training-view.js", "mountTraining");
 const paintMissionLog = lazy("../stats/mission-log-view.js", "paintMissionLog");
+const paintService = lazy("../stats/service-view.js", "paintService");
 const measuredReadings = lazy("../stats/measured-view.js", "measuredReadings");
 const measuredSeries = lazy("../stats/measured-view.js", "measuredSeries");
 const trendOf = lazy("../stats/measured-view.js", "trendOf");
@@ -400,6 +403,7 @@ paintAccuracy(acc, UNIT);
 paintTotals(totalsOf(lt));
 paintYear(profile);
 part("#mission-log-tiles", () => paintMissionLog(profile));
+part("#service-tiles", () => paintService(profile));
 paintNow(profile, UNIT);
 part("#progress-svg", () => paintSpeed(profile, UNIT));
 document.querySelectorAll("#speed-by [data-unit]").forEach((b) => b.addEventListener("click", () => { progressUnit = b.dataset.unit; part("#progress-svg", () => paintProgress(getActive(), UNIT)); }, { signal }));

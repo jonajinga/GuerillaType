@@ -75,7 +75,7 @@
         themes. The switch for reduced motion is in Settings, off by
         default, saved, found by search, and sets the keyboard still.
 
-     H. Fading, blank and hidden (release 310). With Key labels on Fading,
+     H. Fading, blank and hidden (release 312). With Key labels on Fading,
         a letter's legend is drawn until Stats counts the key as mastered
         (the same keyMastery), and then the cap is blank; a key that is
         mastered over its life but missed over its last presses keeps its

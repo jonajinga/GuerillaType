@@ -308,6 +308,10 @@ console.log("\n## G. Census: who reads the raw storage key");
        shortcuts switch before main.js runs, so "/" is not kept when it
        is off. */
     "src/_includes/layouts/base.njk",
+    /* Since release 309: a book's page writes the way back to it for
+       the test (tt:book-first) only when saved data exists; it asks
+       whether the key is there and never reads the profile. */
+    "src/_includes/partials/book-reader.njk",
     "src/_includes/partials/practice/typing-shell.njk",
     /* Since 8 November: the background sound follows a change made in
        another tab. It only compares a storage event's key with the
@@ -316,6 +320,10 @@ console.log("\n## G. Census: who reads the raw storage key");
     /* Since 31 October: the line beside Stats and the unread count,
        which moved here from main.js with the old menu's profile card. */
     "src/assets/js/nav.js",
+    /* Since release 309: rememberBookName() writes tt:book-first only
+       when saved data exists; it asks whether the key is there and never
+       reads the profile. */
+    "src/assets/js/pages/practice-boot.js",
     /* Since release 200: your picture's menu says whether sound is on
        beside Sound, read without loading profiles.js, inside a try; it
        skips a null element and null-checks the one it settles on. */

@@ -1,4 +1,4 @@
-/* The fading keyboard (release 310; plans/keyboards.md, "The fading
+/* The fading keyboard (release 312; plans/keyboards.md, "The fading
    keyboard"; plans/lessons.md, phase 3, item 5). With Key labels set to
    Fading, a letter's legend goes when Stats says the person has learned
    that key, and a cap that has gone blank is a plain cap. No DOM here:

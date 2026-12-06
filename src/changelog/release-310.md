@@ -2,10 +2,17 @@
 release: 310
 date: 2026-12-06
 order: 338
-title: "The keyboard lets go"
-labels: [typing-test, settings, accessibility]
+title: "Your place on the boards, and a longer text of the year"
+labels: [compete, accessibility]
 ---
-- New: The on-screen keyboard's labels now fade as you learn. A key goes blank once Stats shows you have learned it, and its label comes back if you start to miss it. Settings, Keyboard, Key labels can turn this off.
-- New: Settings, Keyboard has a switch, Hide the keyboard while I type. The keyboard goes out of sight with your first key, comes back when you make a mistake, and goes again after two seconds without one. The text never moves.
-- New: After a test, Details shows the keys where you slowed or slipped on a small keyboard. The warmer the key, the more it cost you, and a dashed edge means you missed it. The same keys are listed in words with it.
-- Better: Every label that shows is as easy to read as ever. A label is on a key or it is gone; none is half faded.
+{% if site.accounts.enabled -%}
+- New: The leaderboards page opens on where you stand on the board shown, such as 12th of 1,204 this week, how far you are from the next place and the top ten, and one button for that run, such as Try for 11th.
+- New: Beside your place are when the board resets and how you finished last time.
+- New: Your boards: one line of up to four boards you play, from your own runs and pins. A press shows one.
+- New: Change board, beside the board's name, opens every board in one sheet: What, Which and Language, and a box that finds a board by its words, such as 60 polish or python.
+- New: The boards of a kind are listed with the busiest first. An empty board says Open, with a button to take first place.
+- Better: A board is a real table in larger type, with Place, Typist, Speed, Accuracy and When, and Watch, Race or Try again on each row. Places far from yours fold into one row you can open, and your row is marked (you) and stays in view.
+- Better: Language is one list instead of a row of every language. A row of choices never wraps to a second line; when it does not fit, it scrolls sideways.
+- Better: Ranked runs is a short list, grouped by when each board resets. Each row has the run, your place or your best, and its goal, such as Try for 22nd. The run that needs you today is marked.
+{% endif -%}
+- New: From 2027 the text of the year is a whole scene from a book on the site, 5 to 10 minutes long, typed as its paragraphs. The first, for 2027, is the Mad Tea-Party from *Alice's Adventures in Wonderland*.

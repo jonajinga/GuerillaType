@@ -119,7 +119,7 @@ export const DEFAULTS = {
   "pref-keyboardSize": "100",
   "pref-keyboardShape": "staggered",
   "pref-keyboardLayout": "",
-  "pref-keyboardLabels": "fading",   // since release 310 (profiles.js, ON_BY_DEFAULT)
+  "pref-keyboardLabels": "fading",   // since release 312 (profiles.js, ON_BY_DEFAULT)
   "pref-keyboardKeys": "numbers",
   "pref-mobileKeyboard": false,
   "pref-keyboardFingerColors": true,

@@ -1,4 +1,4 @@
-/* The keys where you slowed or slipped, on a small keyboard (release 310;
+/* The keys where you slowed or slipped, on a small keyboard (release 312;
    plans/keyboards.md, "Where the keyboard shows": Results shows Heat only,
    with no lights and no sound). A row of the results card draws it from
    the run's own numbers (pages/practice-boot.js, slowKeysOfRun): each

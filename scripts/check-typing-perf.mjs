@@ -221,7 +221,7 @@ async function runKeyboard(c, prefs, { mistakes = true, desk = "", learned = fal
         pr.preferences = { ...(pr.preferences || {}), ...prefs };
         /* A keyboard bought and put on the desk (release 306): the skin is worn. */
         if (desk) { const dep = d.depotOf(pr); d.withPurchase(dep, desk, new Date().toISOString(), 50); pr.depot = dep; pr.preferences.quarters = { ...(pr.preferences.quarters || {}), places: { keyboard: desk } }; }
-        /* Every letter learned, as Stats counts it (release 310): the fading keyboard draws them blank. */
+        /* Every letter learned, as Stats counts it (release 312): the fading keyboard draws them blank. */
         if (learned) { pr.perCharDetail = {}; for (const ch of "abcdefghijklmnopqrstuvwxyz") pr.perCharDetail[ch] = { n: 200, errors: 0, sumMs: 40000, t: 200, tMs: 40000, lastSeen: Date.now(), lastError: null }; }
         return pr;
       });
@@ -281,7 +281,7 @@ const KB_CASES = [{ ...CASES[0], type: 300 }, { ...LONG_CASE, name: "words (long
 /* "skin" runs the same with a keyboard on the desk (release 306): the colors are custom properties on the box, so the keypress costs what it did. */
 for (const c of KB_CASES) {
   const off = await runKeyboard(c, { showVirtualKeyboard: false }, { mistakes: true }).catch((e) => ({ failed: e.message }));
-  /* "fading" is the fading keyboard with every letter learned and the hidden board on (release 310): blank caps, and the board out of sight and back at each mistake. */
+  /* "fading" is the fading keyboard with every letter learned and the hidden board on (release 312): blank caps, and the board out of sight and back at each mistake. */
   for (const lights of ["next", "react", "skin", "fading"]) {
     try {
       const skin = lights === "skin", fading = lights === "fading";
