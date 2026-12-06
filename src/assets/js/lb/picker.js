@@ -160,6 +160,11 @@ export function findBoards(query, { lang = "en", links = { games: [], endless: [
       }
       continue;
     }
+    /* Service (release 311): one board, on a page of its own. */
+    if (kind.href) {
+      if (matches(q, ["service", "effort", "points"])) out.push({ kind: kind.id, href: kind.href, name: "Service board" });
+      continue;
+    }
     for (const test of kind.tests) {
       const many = hasWordList(kind.id, test);
       for (const l of many ? langs : ["en"]) {
