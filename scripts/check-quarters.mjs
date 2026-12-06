@@ -575,8 +575,8 @@ if (B && built) {
     chk(bam.meta === "Standard" && bam.where === "For the trophy shelf place." && bam.state === "Not yours yet" && JSON.stringify(bam.buttons) === '["Buy"]' && bam.svg === 1 && bam.coin, "Buy opens the one sheet, with the thing drawn larger, its grade, its price with the coin, where it goes", JSON.stringify(bam));
     await p.locator("#item-sheet [data-act='buy']").click();
     await p.waitForTimeout(250);
-    const placed = await p.evaluate(() => { const d = document.getElementById("item-sheet"); return { state: d.querySelector("[data-item-state]").textContent, line: d.querySelector("[data-item-line]").textContent, buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), links: d.querySelectorAll("[data-item-more] .item-sheet__link").length }; });
-    chk(placed.state === "Not placed" && placed.line === "Bought." && JSON.stringify(placed.buttons) === '["Place in your quarters"]' && placed.links === 0, "bought: Not placed, with Place in your quarters alone, and no Sell back for a quarters thing", JSON.stringify(placed));
+    const placed = await p.evaluate(() => { const d = document.getElementById("item-sheet"); return { state: d.querySelector("[data-item-state]").textContent, line: d.querySelector("[data-item-line]").textContent, buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), links: [...d.querySelectorAll("[data-item-more] .item-sheet__link")].map((l) => l.textContent.trim()) }; });
+    chk(placed.state === "Not placed" && placed.line === "Bought." && JSON.stringify(placed.buttons) === '["Place in your quarters"]' && JSON.stringify(placed.links) === JSON.stringify(API ? ["Sell back for 25 GuerillaCoin", "List on the Trading Post"] : ["Sell back for 25 GuerillaCoin"]), "bought: Not placed, with Place in your quarters alone, and under it Sell back for half its price (release 302) and, with accounts, List on the Trading Post", JSON.stringify(placed));
     await p.keyboard.press("Escape");
     await p.waitForTimeout(100);
     const after = Number((await p.locator("[data-depot-balance]").textContent()).replace(/,/g, ""));
@@ -630,6 +630,90 @@ if (B && built) {
       return !n;
     }).map((e) => e.outerHTML.slice(0, 80)));
     chk(!unnamed.length, "every control on the page has a name", unnamed.join(" | "));
+    await ctx.close();
+  }
+
+  /* H. Your cache holds your quarters things (release 302, WQ5): every
+     thing, kind, style and frame you own, by the Quarters groups in
+     their one order, each with where it is; the one sheet places it,
+     moves it, puts it away and sells it back at half. */
+  for (const width of [390, 1280]) {
+    const wp = Q.THINGS.find((x) => x.place === "wallpaper");
+    const own = ["q:shelf-bamboo", "q:desk-mug", "q:roof-gorilla", `q:${wp.id}`, "q:frame-oak", "q:kind-tree", "q:style-treehut"];
+    const { ctx, p } = await open("/you/cache/", { width, seedWith: { own, achievements: ["days-10", "wpm-100"] } });
+    /* A year's mission banked (1,000 coins), so the balance stays above zero and each change of it can be read. */
+    await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.depot = { ...x.depot, banked: { ...x.depot.banked, [`annual:${new Date().getFullYear() - 1}`]: 1 } }; return x; }); });
+    await p.reload({ waitUntil: "load" });
+    await p.waitForSelector(".cache-row, [data-cache-empty]", { timeout: 10000 }).catch(() => {});
+    await p.click('#cache-part [data-part="quarters"]');
+    await p.waitForFunction(() => { const a = document.querySelectorAll("[data-cache-quarters] .cache-row .qart"); return a.length > 0 && [...a].every((x) => x.querySelector("svg")); }, null, { timeout: 15000 }).catch(() => {});
+    const g = await p.evaluate(() => ({
+      groups: [...document.querySelectorAll("[data-cache-quarters] .glist__title")].map((h) => h.textContent),
+      rows: [...document.querySelectorAll("[data-cache-quarters] .cache-row")].map((b) => `${b.dataset.thing}:${b.querySelector(".cache-row__name").textContent}:${b.querySelector(".cache-row__state").textContent}`),
+      drawn: [...document.querySelectorAll("[data-cache-quarters] .cache-row")].filter((b) => b.querySelector(".qart svg")).length,
+      empty: document.querySelector("[data-cache-quarters-empty]").hidden, youHidden: document.querySelector('[data-cache-panel="you"]').hidden,
+    }));
+    chk(JSON.stringify(g.groups) === JSON.stringify(["Furniture", "Walls and floors", "Outside", "Kinds and styles", "Art frames"]) && g.empty && g.youHidden, `${width} px: Your cache's Quarters part lists the groups you own something in, in the one order`, JSON.stringify(g));
+    const want = [`shelf-bamboo:Bamboo shelf:Not placed`, `desk-mug:Tin mug:Not placed`, `${wp.id}:${wp.name}:Not placed`, `roof-gorilla:${Q.thingById("roof-gorilla").name}:Not placed`, `kind-tree:${Q.kindById("tree").name}:Not placed`, `style-treehut:${Q.styleById("style-treehut").name}:Not placed`, `kind-airship:${Q.kindById("airship").name}:Not placed`, `frame-oak:${Q.frameById("frame-oak").name}:Not placed`];
+    chk(g.rows.length === want.length && want.every((w) => g.rows.includes(w)) && g.drawn === g.rows.length, `${width} px: every thing you own is a row, with its drawing, its name and where it is`, JSON.stringify(g.rows));
+    const sheet = () => p.evaluate(() => { const d = document.getElementById("item-sheet"), t = (s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent.replace(/\s+/g, " ").trim() : ""; }; return { open: d.open, name: t("#item-sheet-title"), state: t("[data-item-state]"), line: t("[data-item-line]"), note: t("[data-item-note]"), buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), links: [...d.querySelectorAll("[data-item-more] .item-sheet__link")].map((l) => l.textContent.trim()) }; });
+    const rowState = (key) => p.locator(`[data-thing="${key}"] .cache-row__state`).textContent();
+    const ledger = () => p.evaluate(async () => (await import("/assets/js/engine/depot.js")).ledgerOf((await import("/assets/js/profiles.js")).getActive()).balance);
+    /* Place, move, put away. */
+    await p.locator('[data-thing="desk-mug"]').click();
+    await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
+    const sellLinks = API ? ["Sell back for 25 GuerillaCoin", "List on the Trading Post"] : ["Sell back for 25 GuerillaCoin"];
+    let sh = await sheet();
+    chk(sh.name === "Tin mug" && sh.state === "Not placed" && JSON.stringify(sh.buttons) === '["Place in your quarters"]' && JSON.stringify(sh.links) === JSON.stringify(sellLinks), `${width} px: a thing not placed has Place in your quarters, and under it Sell back${API ? " and List on the Trading Post" : ""}`, JSON.stringify(sh));
+    await p.locator("#item-sheet [data-act='place']").click();
+    await p.waitForTimeout(250);
+    chk((await rowState("desk-mug")) === "On your desk", `${width} px: Place in your quarters, and the row says On your desk`, await rowState("desk-mug"));
+    await p.locator('[data-thing="desk-mug"]').click();
+    await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
+    sh = await sheet();
+    chk(sh.state === "On your desk" && JSON.stringify(sh.buttons) === '["Move in your quarters","Put away"]', `${width} px: a thing placed has Move in your quarters and Put away`, JSON.stringify(sh));
+    await p.locator("#item-sheet [data-act='away']").click();
+    await p.waitForTimeout(250);
+    chk((await rowState("desk-mug")) === "Not placed", `${width} px: Put away, and the row says Not placed`);
+    /* A kind, a style and an earned kind say why they are never sold back, in one line, and offer no link. */
+    for (const [key, line] of [["kind-tree", "A kind shapes every step of your quarters, so it is never sold back."], ["style-treehut", "A style shapes the outside of a step, so it is never sold back."], ["kind-airship", "Earned things are never sold back."]]) {
+      await p.locator(`[data-thing="${key}"]`).click();
+      await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
+      sh = await sheet();
+      chk(sh.note === line && !sh.links.length, `${width} px: ${key} says in one line why it is never sold back, and offers no link`, JSON.stringify(sh));
+      await p.keyboard.press("Escape");
+      await p.waitForTimeout(150);
+    }
+    /* Selling a placed thing takes it out of its place, pays half, and a second purchase loses coins. */
+    await p.locator('[data-thing="desk-mug"]').click();
+    await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
+    await p.locator("#item-sheet [data-act='place']").click();
+    await p.waitForTimeout(250);
+    const before = await ledger();
+    await p.locator('[data-thing="desk-mug"]').click();
+    await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
+    await p.locator("#item-sheet [data-act='sell']").click();
+    await p.waitForTimeout(150);
+    sh = await sheet();
+    chk(sh.state === "Sell it back?" && sh.line === "Sell back the tin mug for 25 GuerillaCoin? It leaves your Cache and your quarters. Buying it again costs 50." && JSON.stringify(sh.buttons) === '["Sell back","Keep it"]', `${width} px: Sell back asks once, and says it leaves the quarters too`, JSON.stringify(sh));
+    await p.locator("#item-sheet [data-act='sold']").click();
+    await p.waitForTimeout(400);
+    sh = await sheet();
+    const after = await p.evaluate(async () => {
+      const q = await import("/assets/js/engine/quarters.js"), { getActive } = await import("/assets/js/profiles.js");
+      const me = getActive();
+      return { owns: q.ownsThing(me, "desk-mug"), desk: (me.preferences.quarters && me.preferences.quarters.places || {}).desk || "", rows: document.querySelectorAll('[data-thing="desk-mug"]').length };
+    });
+    chk(sh.state === "Sold back" && sh.line === "Sold back the tin mug for 25 GuerillaCoin." && JSON.stringify(sh.buttons) === '["Done"]' && !after.owns && !after.desk && !after.rows && (await ledger()) === before + 25, `${width} px: sold back for half, taken out of its place, gone from the cache, the coins added`, JSON.stringify({ sh, after }));
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(150);
+    const rebuy = await p.evaluate(async () => {
+      const m = await import("/assets/js/social/my-quarters.js"), d = await import("/assets/js/engine/depot.js"), { getActive } = await import("/assets/js/profiles.js");
+      const b0 = d.ledgerOf(getActive()).balance;
+      const r = m.buyQuartersThing("desk-mug");
+      return { ok: r.ok, lost: b0 - d.ledgerOf(getActive()).balance };
+    });
+    chk(rebuy.ok && rebuy.lost === 50 && (await ledger()) === before - 25, `${width} px: buying it again costs the full 50, so selling and buying again lost 25`, JSON.stringify(rebuy));
     await ctx.close();
   }
 

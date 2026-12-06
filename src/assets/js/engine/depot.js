@@ -72,7 +72,7 @@
 import { ITEMS, SEASON_NAMES } from "./depot-catalog.js";
 import { indexProfile, missionOf, progressOf, campaignOf, weekStart, usualSpeed, hash, KINDS, periodsOf, SWAP_ID } from "./missions.js";
 import { localDayIso } from "../util/format.js";
-import { spentOf as quartersSpent } from "./quarters.js";
+import { spentOf as quartersSpent, refundedOf as quartersRefunded, SELL_SHARE, COOLDOWN_MS, sellPriceOfKey, isSellableKey, purchasesQ, tradesQ, heldKeys, PREFIX as Q_PREFIX } from "./quarters.js";
 import { rankById } from "./rank.js";
 import { ACHIEVEMENT_IDS, ACHIEVEMENT_ALIASES } from "./achievement-ids.js";
 
@@ -214,7 +214,7 @@ export function depotOf(profile) {
    only ever loses coins; and the latest event of an item (bought, traded
    in or out, sold back) decides whether it is held, so an older record
    from another device cannot bring a sold item back. */
-export const SELL_SHARE = 0.5;
+export { SELL_SHARE };
 export const refundOf = (it) => (priceOf(it) == null ? 0 : Math.floor(priceOf(it) * SELL_SHARE));
 const atOf = (r) => (typeof obj(r).at === "string" ? r.at : "");
 export function purchasesOf(dep) {
@@ -251,7 +251,7 @@ const TRADE_ID_RE = /^[A-Za-z0-9_-]{4,64}$/;
 export function cleanTrade(id, t) {
   const r = obj(t);
   if (!TRADE_ID_RE.test(String(id || "")) || typeof r.at !== "string" || !r.at) return null;
-  const ids = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string" && itemById(x)) : []);
+  const ids = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string" && (itemById(x) || isSellableKey(x))) : []);
   const coins = Math.round(Number(r.coins) || 0);
   return { at: r.at, in: ids(r.in), out: ids(r.out), coins: Math.abs(coins) <= 1e6 ? coins : 0 };
 }
@@ -408,7 +408,7 @@ export function ledgerOf(profile, now = new Date()) {
      record, as "q:" ids, each priced from its own tables. */
   const quarters = quartersSpent(profile);
   const spentTotal = bought.reduce((a, b) => a + b.price, 0) + quarters;
-  const soldTotal = sold.reduce((a, x) => a + x.coins, 0);
+  const soldTotal = sold.reduce((a, x) => a + x.coins, 0) + quartersRefunded(profile);
   const fresh = [...counted].filter((id) => !dep.banked[id] && idKind(id, today));
   return { earned, drops, bought, sold, quarters, earnedTotal, spentTotal, soldTotal, traded, balance: Math.max(0, earnedTotal - spentTotal + traded + soldTotal), fresh };
 }
@@ -493,20 +493,26 @@ export function withPurchase(dep, id, at, price) {
    sold in the Depot); "cooldown" (a trade brought it in under 24 hours
    ago: `ready` is when it can go); "unknown". Listings and offers are
    the account service's to check (POST /trade/sell). */
-const COOLDOWN_MS = 24 * 3600 * 1000;
+/* A quarters thing or frame is sold back by the same rule, through
+   engine/quarters.js (its key is "q:<id>"): a bought one for half its
+   price, steps, kinds, styles and anything earned never ("kept"). */
+export const isQuartersKey = (id) => typeof id === "string" && id.startsWith(Q_PREFIX);
 export function sellable(profile, id, now = new Date()) {
-  const it = itemById(id);
-  if (!it) return { ok: false, reason: "unknown" };
-  if (!owns(profile, id)) return { ok: false, reason: "not-owned" };
+  const q = isQuartersKey(id);
+  const it = q ? null : itemById(id);
+  if (!q && !it) return { ok: false, reason: "unknown" };
+  if (q && !isSellableKey(id)) return { ok: false, reason: "kept" };
+  if (q ? !heldKeys(profile).has(id) : !owns(profile, id)) return { ok: false, reason: "not-owned" };
   const dep = depotOf(profile);
+  const price = q ? sellPriceOfKey(id) : priceOf(it);
+  const half = Math.floor(price * SELL_SHARE);
   /* The event that brought it in last: a purchase or a trade. */
   let best = null;
-  for (const b of purchasesOf(dep)) if (b.id === id && (!best || b.at >= best.at)) best = { key: b.key, at: b.at, coins: Math.floor(b.price * SELL_SHARE) };
-  for (const [tid, t] of Object.entries(dep.trades)) {
-    const c = cleanTrade(tid, t);
-    if (c && c.in.includes(id) && (!best || c.at > best.at)) best = { key: `t:${tid}:${id}`, at: c.at, coins: refundOf(it), traded: true };
+  for (const b of q ? purchasesQ(profile) : purchasesOf(dep)) if (b.id === id && (!best || b.at >= best.at)) best = { key: b.key, at: b.at, coins: Math.floor(b.price * SELL_SHARE) };
+  for (const c of q ? tradesQ(profile).map((t) => ({ ...t, id: t.tid })) : Object.entries(dep.trades).map(([tid, t]) => ({ ...cleanTrade(tid, t), id: tid }))) {
+    if (c.at && c.in && c.in.includes(id) && (!best || c.at > best.at)) best = { key: `t:${c.id}:${id}`, at: c.at, coins: half, traded: true };
   }
-  if (!best || FEATS[id] || PRICES[it.grade] == null) return { ok: false, reason: "earned" };
+  if (!best || (!q && (FEATS[id] || PRICES[it.grade] == null))) return { ok: false, reason: "earned" };
   if (dep.sold[best.key]) return { ok: false, reason: "not-owned" };
   if (best.traded && Date.parse(best.at) + COOLDOWN_MS > +new Date(now)) return { ok: false, reason: "cooldown", ready: new Date(Date.parse(best.at) + COOLDOWN_MS).toISOString() };
   return { ok: true, key: best.key, coins: best.coins, at: best.at };

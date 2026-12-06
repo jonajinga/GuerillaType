@@ -28,7 +28,9 @@
 import { getActive } from "../profiles.js";
 import { THINGS, PLACES, OUTSIDE, KINDS, STYLES, STEPS, PREFIX, GRADE_NAMES, NEED_NAMES, FRAMES, FREE_FRAME, priceOfKey, ownsThing, ownsKind, ownsStyle, ownsFrame, stepOf, placesOf, thingById, kindOf, styleOf, artOf } from "../engine/quarters.js";
 import { countryWorn } from "../engine/depot.js";
-import { buyQuartersThing, buyQuartersLook, buyQuartersFrame, chooseKind, chooseStyle, chooseArt, placeThing, myKeyboards } from "../social/my-quarters.js";
+import { buyQuartersThing, buyQuartersLook, buyQuartersFrame, chooseKind, chooseStyle, chooseArt, placeThing, myKeyboards, clearPlacedKey } from "../social/my-quarters.js";
+import { mySellable } from "../social/my-outfit.js";
+import { tradable } from "../engine/trading-post.js";
 import { sheetCore } from "../social/item-sheet.js";
 import { parsePicture } from "../og/picture.js";
 import { htmlEscape } from "../util/dom.js";
@@ -36,6 +38,7 @@ import { htmlEscape } from "../util/dom.js";
 const n = (v) => Number(v).toLocaleString("en-US");
 const low = (s) => s.replace(/^./, (c) => c.toLowerCase());
 const GRADES = { ...GRADE_NAMES, revolutionary: "Revolutionary" };
+const withAccounts = () => typeof document !== "undefined" && !!document.querySelector('meta[name="gt-api"]');
 const has = (place) => THINGS.some((t) => t.place === place);
 
 /* The shelves, in the group's order (Rooms and Pets are not here yet: a
@@ -83,6 +86,12 @@ export function entriesOf(slot, p) {
 /* Everything, for a link to one card. */
 export const allEntries = (p) => SECTIONS.flatMap((s) => entriesOf(s.slot, p).map((e) => ({ ...e, slot: s.slot })));
 export function findEntry(key, p = getActive()) { return allEntries(p).find((e) => e.key === key) || null; }
+/* A quarters thing or frame by its key ("q:desk-mug", release 302, WQ5),
+   for the Trading Post: its entry (name, grade, where it goes, the shelf
+   it sits on) or null. */
+export function infoOfKey(key, p = getActive()) {
+  return typeof key === "string" && key.startsWith(PREFIX) ? findEntry(key.slice(PREFIX.length), p) : null;
+}
 /* A thing and a frame are drawn square; a kind and a style as a scene. */
 export const square = (e) => e.what === "thing" || e.what === "frame";
 export const priceOf = (e) => (e.earn ? null : priceOfKey(PREFIX + e.key));
@@ -139,8 +148,10 @@ export async function drawEntry(e, px = 112) {
 }
 
 /* ---- the one sheet, for a quarters thing ----
-   ctx: { balanceNow, say, changed(), onClose, buy(e) } where buy is given
-   only on the Supply Depot, the one place a quarters thing is bought. */
+   ctx: { balanceNow, say, changed(), onClose, buy(e), sell(key) } where buy
+   is given only on the Supply Depot, the one place a quarters thing is
+   bought, and sell(key) (a key is "q:<id>") sells one back: { ok, coins,
+   reason, text }. */
 export function openQuarters(e, ctx, said = "") {
   const core = sheetCore();
   const fresh = e && findEntry(e.key);
@@ -154,6 +165,8 @@ export function openQuarters(e, ctx, said = "") {
     where: e.line || "", wide: !square(e), pic: () => drawEntry(e, square(e) ? 200 : 240),
     line: said, buttons: [], links: [], onClose: ctx.onClose,
   };
+  const key = PREFIX + e.key;
+  let sale = null;
   if (e.mine) {
     const st = stateOf(e, p);
     spec.state = st.text;
@@ -161,6 +174,18 @@ export function openQuarters(e, ctx, said = "") {
       spec.buttons.push({ label: "Move in your quarters", href: "/you/quarters/" });
       if (e.what !== "kind") spec.buttons.push({ label: "Put away", act: "away" });
     } else spec.buttons.push({ label: "Place in your quarters", act: "place" });
+    /* Sell back, and list on the Trading Post: a bought thing or frame.
+       A kind, a style and anything earned says why not, in one line. */
+    sale = mySellable(key);
+    if (sale.ok && ctx.sell) {
+      spec.links.push({ label: `Sell back for ${n(sale.coins)} GuerillaCoin`, act: "sell" });
+      if (withAccounts() && tradable(key)) spec.links.push({ label: "List on the Trading Post", href: `/you/trading-post/#list-${key}` });
+    } else if (!sale.ok) {
+      spec.note = e.earn ? "Earned things are never sold back."
+        : e.what === "kind" ? "A kind shapes every step of your quarters, so it is never sold back."
+        : e.what === "style" ? "A style shapes the outside of a step, so it is never sold back."
+        : sale.reason === "cooldown" ? `Just received in a trade. It can be sold back ${new Date(sale.ready).toDateString() === new Date().toDateString() ? "later today" : `on ${new Date(sale.ready).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}`}.` : "";
+    }
   } else {
     spec.state = "Not yours yet";
     if (e.earn) spec.buttons.push({ label: "See achievements", href: "/stats/#achievements" });
@@ -173,6 +198,29 @@ export function openQuarters(e, ctx, said = "") {
   let busy = false;
   spec.onAct = async (act) => {
     if (busy) return;
+    if (act === "keep") { openQuarters(e, ctx); return; }
+    if (act === "sell" && sale && sale.ok) {
+      const placed = stateOf(e, getActive()).placed;
+      const again = priceOf(e) != null ? ` Buying it again costs ${n(priceOf(e))}.` : "";
+      core.show({
+        ...spec, state: "Sell it back?", price: null, priceText: "", links: [], note: "",
+        line: `Sell back the ${low(e.name)} for ${n(sale.coins)} GuerillaCoin? It leaves your Cache${placed ? " and your quarters" : ""}.${again}`,
+        buttons: [{ label: "Sell back", act: "sold" }, { label: "Keep it", act: "keep" }], focus: "[data-act=sold]",
+      });
+      return;
+    }
+    if (act === "sold" && ctx.sell) {
+      busy = true;
+      let r;
+      try { r = await ctx.sell(key); } finally { busy = false; }
+      if (r.ok) clearPlacedKey(key);
+      const line = r.ok ? `Sold back the ${low(e.name)} for ${n(r.coins)} GuerillaCoin.`
+        : r.reason === "service" ? `${r.text} Nothing changed.` : r.reason === "cooldown" ? "Just received in a trade. It can be sold back a day after it came." : "That could not be sold back, so nothing changed. Try again.";
+      if (r.ok) ctx.say(line);
+      core.show({ ...spec, state: r.ok ? "Sold back" : "Not sold back", price: null, priceText: "", links: [], note: "", line, buttons: [{ label: "Done", act: "done" }] });
+      if (ctx.changed) await ctx.changed();
+      return;
+    }
     if (act === "place" || act === "away") {
       const ok = placeIt(e, act === "place");
       ctx.say(ok ? placedLine(e, act === "place") : "This browser could not save that. Try again.");
@@ -247,7 +295,7 @@ export function mountQuarters(ctx) {
     if (ctx.purse()) return (await ctx.loadSync()).buyQuartersHere(PREFIX + e.key);
     return e.what === "thing" ? buyQuartersThing(e.key) : e.what === "frame" ? buyQuartersFrame(e.key) : buyQuartersLook(e.key);
   };
-  const sheetCtx = { balanceNow: ctx.balanceNow, say: ctx.say, buy, changed: () => ctx.onBought(), onClose: () => ctx.onClose?.() };
+  const sheetCtx = { balanceNow: ctx.balanceNow, say: ctx.say, buy, sell: ctx.sell, changed: () => ctx.onBought(), onClose: () => ctx.onClose?.() };
   /* A card pressed: the one sheet. */
   document.addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-buy-q], [data-see-q]");

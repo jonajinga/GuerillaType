@@ -18,7 +18,7 @@ import { getActive } from "../profiles.js";
 import { itemById, ownedIds, MAX_GEAR, gearCount } from "../engine/depot.js";
 import { myWorn, myKits, toggleItem, saveKit, deleteKit, wearKit, onMyOutfit, codenameFlagOn, setCodenameFlag, myLedger } from "../social/my-outfit.js";
 import { mountItemSheet, sellBackWhereKept } from "../social/item-sheet.js";
-import { allEntries, stateOf, drawEntry, openQuarters } from "./depot-quarters.js";
+import { allEntries, stateOf, drawEntry, openQuarters, SECTIONS } from "./depot-quarters.js";
 import { myPicture } from "../social/my-picture.js";
 import { parsePicture } from "../og/picture.js";
 import { itemArtSvg, outfitSvg } from "../og/outfit.js";
@@ -105,12 +105,20 @@ function paint() {
   const mineQ = allEntries(p).filter((e) => e.mine);
   const qEl = q("[data-cache-quarters]");
   const qFocus = document.activeElement && qEl.contains(document.activeElement) ? document.activeElement.dataset.thing : "";
-  qEl.innerHTML = mineQ.length ? `<section class="glist ap-rows cache-group" aria-labelledby="cache-quarters-h"><div class="glist__group"><h2 class="glist__title" id="cache-quarters-h">Quarters</h2><ul class="glist__rows">`
-    + mineQ.map((e) => `<li id="q-${htmlEscape(e.key)}"><button type="button" class="glist__row cache-row" data-thing="${htmlEscape(e.key)}" aria-haspopup="dialog">`
-      + `<span class="cache-row__art qart" data-qart="${htmlEscape(e.key)}" aria-hidden="true"></span>`
-      + `<span class="glist__label cache-row__name">${htmlEscape(e.name)}</span>`
-      + `<span class="glist__value cache-row__state">${htmlEscape(stateOf(e, p).text)}</span></button></li>`).join("")
-    + `</ul></div></section>` : "";
+  /* By the Quarters groups, in their one order (Furniture, Walls and
+     floors, Outside, Kinds and styles, Art frames): a group you own
+     nothing in does not show. */
+  qEl.innerHTML = SECTIONS.map((sec) => {
+    const mine = mineQ.filter((e) => e.slot === sec.slot);
+    if (!mine.length) return "";
+    const gid = `cache-${sec.slot}-h`;
+    return `<section class="glist ap-rows cache-group" aria-labelledby="${gid}"><div class="glist__group"><h2 class="glist__title" id="${gid}">${htmlEscape(sec.head)}</h2><ul class="glist__rows">`
+      + mine.map((e) => `<li id="q-${htmlEscape(e.key)}"><button type="button" class="glist__row cache-row" data-thing="${htmlEscape(e.key)}" aria-haspopup="dialog">`
+        + `<span class="cache-row__art qart" data-qart="${htmlEscape(e.key)}" aria-hidden="true"></span>`
+        + `<span class="glist__label cache-row__name">${htmlEscape(e.name)}</span>`
+        + `<span class="glist__value cache-row__state">${htmlEscape(stateOf(e, p).text)}</span></button></li>`).join("")
+      + `</ul></div></section>`;
+  }).join("");
   q("[data-cache-quarters-empty]").hidden = mineQ.length > 0 || part !== "quarters";
   if (qFocus) { const b = qEl.querySelector(`[data-thing="${CSS.escape(qFocus)}"]`); if (b) b.focus(); }
   for (const span of qEl.querySelectorAll("[data-qart]")) {
@@ -164,7 +172,14 @@ const sheet = mountItemSheet({
   say,
   onChange: () => paint(),
 });
-const quartersCtx = { balanceNow: () => (purseCoins != null ? purseCoins : (myLedger() || { balance: 0 }).balance), say, changed: () => paint(), onClose: () => {} };
+/* A quarters thing sold back goes by the same road as gear: the account
+   service once it keeps your coins, else this browser. */
+const sellQuarters = async (key) => {
+  const r = await sellBackWhereKept({ id: key });
+  if (ACCOUNTS) { const m = await import("../social/trade-sync.js"); const v = m.keptPurse(); purseCoins = v ? v.coins : null; }
+  return r;
+};
+const quartersCtx = { balanceNow: () => (purseCoins != null ? purseCoins : (myLedger() || { balance: 0 }).balance), say, changed: () => paint(), onClose: () => {}, sell: sellQuarters };
 root.addEventListener("click", (e) => {
   const sw = e.target.closest("[data-part]");
   if (sw) {

@@ -289,6 +289,63 @@ console.log("\n## C2. Selling back (release 196; the owner's answers B17 to B23)
   chk(TP.importPlan({ earned: [...done] }, nowMs).coins - TP.importPlan({ earned: [...done], sold: [{ item: "frame-rope", at: t(1).toISOString() }] }, nowMs).coins === 25, "the import takes what each sale back lost, so selling first never makes coins");
 }
 
+/* ---------------------------------------------------------------- C3 */
+console.log("\n## C3. Quarters things sell back by the same rule (release 302, WQ5; the owner's answer 5)");
+{
+  const Q = await import("../src/assets/js/engine/quarters.js");
+  const TP = await import("../src/assets/js/engine/trading-post.js");
+  const t = (k) => new Date(NOW.getTime() + k * 60000);
+  const grade = (g) => Q.THINGS.find((x) => x.grade === g);
+  const std = grade("standard"), rare = grade("rare"), uniq = grade("unique");
+  const key = (x) => `q:${x.id}`;
+  const base = D.ledgerOf(P, NOW).balance;
+  /* half of 50, 150 and 400, rounded down, as gear: 25, 75 and 200 */
+  for (const [x, half] of [[std, 25], [rare, 75], [uniq, 200]]) {
+    const bought = Q.buyThing(P, x.id, base, t(0));
+    const s = D.sellBack(bought.profile, key(x), t(1));
+    chk(bought.ok && s.ok && s.coins === half && D.refundOf(D.itemById("frame-rope")) === 25 && !Q.ownsThing(s.profile, x.id) && D.ledgerOf(s.profile, t(1)).balance === base - Q.priceOfThing(x) + half,
+      `selling back a ${x.grade} quarters thing pays half its price (${half}), and it leaves your quarters`, JSON.stringify({ ok: s.ok, coins: s.coins }));
+  }
+  /* sell, buy again, sell: every loop loses coins (the same B23 rule, for quarters keys) */
+  let y = Q.buyThing(P, std.id, base, t(0)).profile;
+  const bal = [D.ledgerOf(y, t(0)).balance];
+  for (let k = 0; k < 3; k++) {
+    y = D.sellBack(y, key(std), t(1 + 2 * k)).profile;
+    bal.push(D.ledgerOf(y, t(1 + 2 * k)).balance);
+    const again = Q.buyThing(y, std.id, bal[bal.length - 1], t(2 + 2 * k));
+    y = again.profile;
+    bal.push(D.ledgerOf(y, t(2 + 2 * k)).balance);
+  }
+  chk(bal.every((v, i) => !i || (i % 2 ? v === bal[i - 1] + 25 : v === bal[i - 1] - 50)) && bal[bal.length - 1] === bal[0] - 75 && Q.ownsThing(y, std.id) && Object.keys(D.depotOf(y).buys).length === 3 && Object.keys(D.depotOf(y).sold).length === 3,
+    "sell, buy again, sell, buy again: each loop loses 25, each purchase is its own record, and what is sold stays sold once", JSON.stringify(bal));
+  chk(D.sellBack(D.sellBack(Q.buyThing(P, std.id, base, t(0)).profile, key(std), t(1)).profile, key(std), t(2)).reason === "not-owned", "sold once: asked again, nothing changes");
+  /* a frame sells as a thing does; a step, a kind and a style never */
+  const fr = Q.FRAMES.find((f) => f.grade === "rare");
+  const fb = Q.buyFrame(P, fr.id, base, t(0));
+  const fs = D.sellBack(fb.profile, `q:${fr.id}`, t(1));
+  chk(fb.ok && fs.ok && fs.coins === 75 && !Q.ownsFrame(fs.profile, fr.id) && Q.artOf({ ...fs.profile, preferences: { quarters: { places: { art: { frame: fr.id } } } } }).frame === Q.FREE_FRAME, "a frame sells back for half too, and the Art place falls back to the plain wood frame");
+  const rich = Q.buyLook(P, "kind-tree", base, t(0)).profile;
+  chk(D.sellable(rich, "q:kind-tree", t(1)).reason === "kept" && D.sellable(rich, "q:style-treehut", t(1)).reason === "kept" && D.sellable(rich, "q:step-2", t(1)).reason === "kept" && D.sellable(P, "q:frame-wood", t(1)).reason === "kept" && D.sellBack(rich, "q:kind-tree", t(1)).ok === false, "steps, kinds, styles and the free frame are never sold back");
+  chk(Q.sellPriceOfKey("q:kind-airship") === null && Q.sellPriceOfKey("q:style-lighthouse-hq") === null && !Q.THINGS.some((x) => Q.priceOfThing(x) == null && Q.isSellableKey(key(x))), "anything earned is never sold back");
+  chk(D.sellable(P, key(std), t(1)).reason === "not-owned", "what is not yours cannot be sold back");
+  /* an older record from another device cannot bring a sold thing back, and a sale with no purchase counts nothing */
+  const own1 = Q.buyThing(P, std.id, base, t(0)).profile, sold1 = D.sellBack(own1, key(std), t(1)).profile;
+  const stale = D.mergeDepot(D.depotOf(sold1), D.depotOf(own1));
+  chk(!Q.ownsThing({ ...P, depot: stale }, std.id) && D.ledgerOf({ ...P, depot: stale }, t(9)).balance === D.ledgerOf(sold1, t(9)).balance && JSON.stringify(D.mergeDepot(stale, D.depotOf(sold1))) === JSON.stringify(D.mergeDepot(stale, stale)), "folded with a device that still holds the old purchase, the thing stays sold, the coins are the same, and the fold is idempotent");
+  const forged = { ...own1, depot: { ...D.depotOf(own1), sold: { "q:nothing": { item: `q:${std.id}`, at: t(5).toISOString() }, [key(std)]: { item: key(std), at: "2020-01-01T00:00:00.000Z" } } } };
+  chk(Q.ownsThing(forged, std.id) && D.ledgerOf(forged, t(5)).balance === D.ledgerOf(own1, t(5)).balance, "a sale of no purchase, or from before its purchase, counts nothing");
+  /* a copy a trade brought waits a day, then sells back for half */
+  const trade = { ...P, depot: { bought: {}, banked: {}, drops: {}, trades: { tr0002: { at: t(0).toISOString(), in: [key(rare)], out: [], coins: -30 } } } };
+  chk(Q.ownsThing(trade, rare.id) && D.sellable(trade, key(rare), t(60)).reason === "cooldown" && D.sellable(trade, key(rare), t(24 * 60 + 1)).coins === 75, "a quarters thing from a trade waits 24 hours, then sells back for half its grade's price");
+  /* a trade takes it out of the hands that gave it */
+  const gone = { ...own1, depot: { ...D.depotOf(own1), trades: { tr0003: { at: t(5).toISOString(), in: [], out: [key(std)], coins: 30 } } } };
+  chk(!Q.ownsThing(gone, std.id), "a quarters thing traded away is no longer held");
+  /* the Trading Post: only a thing or frame you can sell back may change hands, and the one import counts what a sale lost */
+  chk(TP.tradable(key(std)) && TP.tradable(`q:${fr.id}`) && !TP.tradable("q:kind-tree") && !TP.tradable("q:step-2") && !TP.tradable("q:style-treehut") && !TP.tradable("q:frame-wood") && !TP.tradable("q:nothing"), "the Trading Post takes a thing or frame of your quarters, never a step, a kind, a style or the plain frame");
+  chk(JSON.stringify(TP.cleanTerms({ item: key(std) })) === JSON.stringify({ item: key(std) }) && TP.cleanTerms({ item: "q:kind-tree" }) === null && TP.termsText({ item: key(std) }) === std.name, "a listing may want a quarters thing, by its name");
+  chk(TP.importPlan({ earned: [...done] }, NOW.getTime()).coins - TP.importPlan({ earned: [...done], sold: [{ item: key(std), at: t(1).toISOString() }] }, NOW.getTime()).coins === 25, "the import takes what each sale of a quarters thing lost");
+}
+
 /* ---------------------------------------------------------------- D */
 console.log("\n## D. Supply drops");
 const today = dayStr(NOW);

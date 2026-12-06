@@ -404,6 +404,7 @@ root.addEventListener("click", (e) => {
    as /you/depot/#depot-sec-q-kind from Your quarters, opens it. */
 quarters = mountQuarters({
   balanceNow, purse: () => purse, loadSync, say, mark,
+  sell: (key) => sellVia({ id: key }),
   onBought: async () => { if (purse) purse = (await loadSync()).keptPurse(); paint(); },
   onClose: () => { openNow = ""; paint(); },
 });

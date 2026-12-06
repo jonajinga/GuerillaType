@@ -28,6 +28,8 @@ import { parsePicture } from "../og/picture.js";
 import { itemArtSvg } from "../og/outfit.js";
 import { fold, openTradingPost } from "../social/trade-sync.js";
 import { sheetCore, whereOfGear } from "../social/item-sheet.js";
+import { infoOfKey, drawEntry } from "./depot-quarters.js";
+import { THINGS, FRAMES, PREFIX } from "../engine/quarters.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/trade-api.js"));
@@ -54,14 +56,28 @@ export function mountTrading() {
     const pic = parsePicture(p && p.preferences && p.preferences.picture);
     return pic && pic.kind === "mark" ? { who: pic.who, face: pic.face, band: pic.band } : { who: "gorilla", face: "original", band: "own" };
   };
-  const art = (id, size, seed) => itemArtSvg(id, { ...wearer(), cut: "head", size, seed, tight: true });
-  const nameOf = (id) => { const it = itemById(id); return it ? it.name : "An item this site no longer has"; };
+  /* A thing of your quarters is "q:<id>" (release 302, WQ5); its
+     picture is drawn after the row is, as the Depot draws its shelves. */
+  const isQ = (id) => typeof id === "string" && id.startsWith(PREFIX);
+  const art = (id, size, seed) => (isQ(id) ? `<span class="qart" data-qkey="${htmlEscape(id)}" data-qsize="${size}"></span>` : itemArtSvg(id, { ...wearer(), cut: "head", size, seed, tight: true }));
+  const picOf = (id, size, seed) => (isQ(id) ? async () => { const e = infoOfKey(id); return e ? drawEntry(e, size) : ""; } : () => art(id, size, seed));
+  const fillQ = (host) => {
+    for (const span of host.querySelectorAll("[data-qkey]")) {
+      const e = infoOfKey(span.dataset.qkey);
+      if (e) drawEntry(e, Number(span.dataset.qsize) || 96).then((svg) => { if (span.isConnected) { span.innerHTML = svg; span.removeAttribute("data-qkey"); } });
+    }
+  };
+  /* What a thing of either kind is: { name, grade, slot } or null. */
+  const known = (id) => { const it = itemById(id); if (it) return { name: it.name, grade: it.grade, slot: it.slot }; const e = isQ(id) ? infoOfKey(id) : null; return e ? { name: e.name, grade: e.grade, slot: e.slot, where: e.line } : null; };
+  const nameOf = (id) => { const k = known(id); return k ? k.name : "An item this site no longer has"; };
   const gradeHtml = (id, serial, of) => {
-    const it = itemById(id);
+    const it = known(id);
     if (!it) return "";
     const num = numberText(serial, of);
     return `<span class="depot-grade">${mark(it.grade)}<span>${GRADE_NAMES[it.grade]}${num ? `, ${num}` : ""}</span></span>`;
   };
+  /* Everything of yours that is held, gear and quarters things alike. */
+  const heldAll = () => [...((box && box.items) || []), ...(((box && box.things) || []).map((t) => ({ id: t.key, gotAt: t.gotAt, readyAt: t.readyAt, how: t.how, listed: t.listed })))];
   const termsHtml = (t) => (t && t.coins ? `<span class="depot-price">${mark("coin")}<span>${n(t.coins)}</span></span>` : htmlEscape(termsText(t)));
 
   let box = null;
@@ -110,7 +126,7 @@ export function mountTrading() {
     const list = q("[data-trading-list]");
     const all = (box && box.listings) || [];
     const shown = all.filter((l) => {
-      const it = itemById(l.item);
+      const it = known(l.item);
       return it && (filter.slot === "all" || it.slot === filter.slot) && (filter.grade === "all" || it.grade === filter.grade);
     });
     list.textContent = "";
@@ -123,6 +139,7 @@ export function mountTrading() {
     }
     fillCodenames(list);
     list.removeAttribute("aria-busy");
+    fillQ(list);
     const note = q("[data-trading-list-note]");
     const empty = $("[data-trading-empty]");
     if (!all.length) {
@@ -174,6 +191,7 @@ export function mountTrading() {
       }));
     }
     fillCodenames(toRows);
+    fillQ(toRows);
     toGroup.hidden = !(box.offersToMe || []).length;
 
     /* Your listings. */
@@ -186,6 +204,7 @@ export function mountTrading() {
         value: gradeHtml(l.item),
       }));
     }
+    fillQ(mineRows);
     $("#trading-new-open").disabled = (box.mine || []).length >= LISTING_CAP;
 
     /* Your offers. */
@@ -199,12 +218,13 @@ export function mountTrading() {
       }));
     }
     fillCodenames(outRows);
+    fillQ(outRows);
     $("#trading-out").hidden = !(box.myOffers || []).length;
     paintList();
     /* A dispatch's Open lands on its offer (/you/trading-post/#offer-<id>). */
     /* "List on the Trading Post" in the one sheet (#list-<item id>) opens
        the new listing with that item chosen. */
-    const want = /^#list-([a-z0-9-]+)$/.exec(location.hash);
+    const want = /^#list-((?:q:)?[a-z0-9-]+)$/.exec(decodeURIComponent(location.hash));
     if (want && !paint.landed) { paint.landed = true; showNew(want[1]); return; }
     if (location.hash && !paint.landed) {
       const target = document.getElementById(location.hash.slice(1)) || document.getElementById(`out-${location.hash.replace(/^#(offer|out)-/, "")}`);
@@ -275,14 +295,14 @@ export function mountTrading() {
     return Number.isInteger(c) && c >= 1 ? { coins: c } : null;
   };
   /* Your items that can go now: owned, past the cooldown, not listed. */
-  const readyItems = (except) => ((box && box.items) || []).filter((h) => itemById(h.id) && h.id !== except && ready(h.gotAt) && !h.listed);
+  const readyItems = (except) => heldAll().filter((h) => known(h.id) && h.id !== except && ready(h.gotAt) && !h.listed);
   const options = (sel, ids, blank) => {
     sel.textContent = "";
     if (blank) sel.append(new Option(blank, ""));
     for (const id of ids) sel.append(new Option(nameOf(id), id));
   };
   /* Every item that can change hands, in the catalog's order. */
-  const CATALOG = ITEMS.filter((it) => tradable(it.id)).map((it) => it.id);
+  const CATALOG = [...ITEMS.map((it) => it.id), ...[...THINGS, ...FRAMES].map((t) => PREFIX + t.id)].filter(tradable);
 
   /* The second confirmation: both sides confirm. */
   let pendingTrade = null;
@@ -314,12 +334,12 @@ export function mountTrading() {
      coins are the price with the coin drawing, an item is words. */
   const priceOf = (t) => (t && t.coins ? { price: t.coins } : { price: null, priceText: t && t.item ? `The ${nameOf(t.item)}` : "" });
   const gradeText = (id, serial, of) => {
-    const it = itemById(id);
+    const it = known(id);
     if (!it) return "";
     const num = numberText(serial, of);
     return `${GRADE_NAMES[it.grade]}${num ? `, ${num}` : ""}`;
   };
-  const whereOf = (id) => { const it = itemById(id); return it ? whereOfGear(it) : ""; };
+  const whereOf = (id) => { const it = itemById(id); if (it) return whereOfGear(it); const k = known(id); return (k && k.where) || ""; };
 
   /* A listing of someone else's, or of yours. */
   let current = null;
@@ -328,7 +348,7 @@ export function mountTrading() {
   function showListing(l, own, formOpen = false) {
     current = { l, own };
     if (!formOpen) remember();
-    const have = new Set(((box && box.items) || []).map((h) => h.id));
+    const have = new Set(heldAll().map((h) => h.id));
     const cannot = have.has(l.item) || (l.want.item ? !readyItems().some((h) => h.id === l.want.item) : (box.coins < l.want.coins));
     const why = have.has(l.item) ? "You have this item already."
       : l.want.item ? `Taking it needs the ${nameOf(l.want.item)}, ready to trade, in your cache. You can offer something else.`
@@ -350,7 +370,7 @@ export function mountTrading() {
     core.show({
       name: nameOf(l.item), grade: gradeText(l.item, l.serial), ...priceOf(l.want), where: whereOf(l.item),
       state: own ? "Your listing" : l.offered ? "Your offer waits" : "Not yours yet", line,
-      pic: () => art(l.item, 160, "ts"), buttons, extra: formOpen ? offerForm : null,
+      pic: picOf(l.item, 160, "ts"), buttons, extra: formOpen ? offerForm : null,
       focus: formOpen ? "#trading-offer-form input:checked" : "",
       onAct: (what) => {
         if (what === "take") {
@@ -397,7 +417,7 @@ export function mountTrading() {
     }
     core.show({
       name: nameOf(o.item), grade: gradeText(o.item), ...priceOf(mineOut && o.state === "countered" ? o.counter : o.give), where: whereOf(o.item),
-      state: mineOut ? "Your offer" : "An offer to you", line, pic: () => art(o.item, 160, "to"), buttons, links, extra: formOpen ? counterForm : null,
+      state: mineOut ? "Your offer" : "An offer to you", line, pic: picOf(o.item, 160, "to"), buttons, links, extra: formOpen ? counterForm : null,
       focus: formOpen ? "#trading-counter-form input:checked" : "",
       onAct: (what) => {
         if (what === "accept") {
@@ -432,7 +452,7 @@ export function mountTrading() {
     if ((box.mine || []).length >= LISTING_CAP) { say(`You have ${LISTING_CAP} listings open, the most at once. Withdraw one to list another.`); return; }
     const sel = $("#trading-new-item");
     sel.textContent = "";
-    const items = ((box.items) || []).filter((h) => itemById(h.id) && !h.listed);
+    const items = heldAll().filter((h) => known(h.id) && !h.listed);
     for (const h of items) {
       const o = new Option(nameOf(h.id), h.id);
       if (!ready(h.gotAt)) { o.disabled = true; o.textContent = `${nameOf(h.id)} (${cooldownText(h.gotAt).replace(/^Just received\. It can be traded /, "").replace(/\.$/, "")})`; }
@@ -444,8 +464,8 @@ export function mountTrading() {
     options(wantSel, CATALOG, "");
     pickWant();
     const note = newForm.querySelector("[data-new-note]");
-    note.textContent = !items.length ? "You have no gear to list yet. The Supply Depot sells gear for the coins your missions earn."
-      : !first ? "Your gear arrived in the last day. It can be listed 24 hours after it arrived." : "";
+    note.textContent = !items.length ? "You have nothing to list yet. The Supply Depot sells gear and things for your quarters for the coins your missions earn."
+      : !first ? "What you own arrived in the last day. It can be listed 24 hours after it arrived." : "";
     newForm.querySelector('button[type="submit"]').disabled = !first;
     open(newSheet);
     (first ? sel : newSheet.querySelector(".dialog__close")).focus();

@@ -9,7 +9,7 @@
    (profiles.js KEEP_ON_RESET). */
 
 import { getActive, updateActive } from "../profiles.js";
-import { build, buyThing, setPlace, buyLook, setKind, setStyle, buyFrame, setArt } from "../engine/quarters.js";
+import { build, buyThing, setPlace, buyLook, setKind, setStyle, buyFrame, setArt, thingById, frameById, FREE_FRAME, PREFIX } from "../engine/quarters.js";
 import { myLedger } from "./my-outfit.js";
 import { ownedIds, itemById, countryWorn } from "../engine/depot.js";
 
@@ -107,3 +107,18 @@ export function buyQuartersFrame(id, now = new Date()) {
   return { ok: out.ok, reason: out.reason, balance: out.balance, price: out.price };
 }
 export const chooseArt = (patch, isPiece = null) => { const p = getActive(); return !!p && savePrefsQ(setArt(p, patch, isPiece)); };
+
+/* A thing or frame sold back (release 302, WQ5) leaves the place it
+   held: its place is cleared, or the Art place goes back to the plain
+   wood frame. Only where it was; another thing's place is not touched.
+   true when kept (or when nothing needed doing). */
+export function clearPlacedKey(key) {
+  const p = getActive();
+  if (!p || typeof key !== "string" || !key.startsWith(PREFIX)) return false;
+  const id = key.slice(PREFIX.length);
+  const places = (p.preferences && p.preferences.quarters && p.preferences.quarters.places) || {};
+  const t = thingById(id);
+  if (t) return places[t.place] === id ? placeThing(t.place, null) : true;
+  if (frameById(id)) return (places.art && places.art.frame) === id ? chooseArt({ frame: FREE_FRAME }) : true;
+  return true;
+}

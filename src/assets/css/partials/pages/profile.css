@@ -428,6 +428,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .trading-row .glist__label{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .trading-row__art{flex:none;display:block;width:48px;height:48px;line-height:0}
 .trading-row__art svg,.trading-sheet__art svg{width:100%;height:100%}
+.trading-row__art .qart{display:block;width:100%;height:100%}
 .trading-row__name{font-weight:var(--fw-medium);color:var(--fg-0)}
 .trading-row__value{flex:none;max-width:45%;white-space:normal;text-align:right}
 .trading-row__value .depot-grade{white-space:normal}
