@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 999: Service reaches every race and call (2026-12-06)
+## Release 317: Service reaches every race and call (2026-12-06)
 
 Three loose ends of release 311. The number is provisional.
 
@@ -25,6 +25,14 @@ Three loose ends of release 311. The number is provisional.
 - The race's result card has the milestone line, `Service milestone: +20 coins` (`id="tt-service"`), from the same `reportService` answer and `milestoneLine` the practice card reads; the guide says so.
 - The dispatcher's typing time goes to Stats' totals of time typed (`service-report.js`, `addTypedTime`, reached by `reportService({ stats: true })` in one save with Service's points): `lifetime.totalMs`, today's `daily` bucket's `timeMs` and this hour's `hourly` bucket, by the same active time Service and site totals count, nothing when the timing is not a person's. No run and no streak day is made (sync/merge.js reads a streak from a day's `sessions`), and sync adds `timeMs` across devices as it always has, so release 248's today-across-devices still holds. The guide's dispatcher section no longer says calls are kept out of Stats' time. A call left with the page, or another taken after one is abandoned, counts once (`reportTyping` clears the clock).
 - Gates: `service` (section H: the shared race, the typing time and the card line, in node and in a browser), `dispatcher` (F2: Stats' totals, once, left with the page).
+## Release 315: One cursor choice (2026-12-06)
+
+The owner's request of December 5, 2026 ("three fixes from a personal best"). The label on its own line and the Depot effect through a new layout were built in release 291; this release adds the cursor rule.
+
+- New: Cursor style in Settings lists the cursors you own from the Supply Depot, in a group of their own. (Settings lists them with `depotCursorGroup` in pages/settings-boot.js.)
+- Better: A cursor is one choice, in either place. The one you wear from the Depot shows as chosen in Cursor style, and one chosen there shows as worn in Your cache. (util/pref-write.js `cursorChoice`, `isDepotCursor`: the worn cursor is the id beginning `cursor-` in `preferences.outfit`; the shape stays in `settings.caret`. No new key, so sync is unchanged.)
+- Fixed: Choosing a cursor style in Settings no longer leaves a Depot cursor drawn over it. `writeSetting("caret", ...)` takes the worn cursor off, and the command line's undo puts it back. The practice page draws the change at once (`gt:outfit`).
+- The effect's node has its own layer (`will-change: transform`). check-depot section J and check-results-card section P (360 px added) pin all of it.
 ## Release 314: Your keyboard's sound (2026-12-06)
 
 Release K4 of the keyboards plan (`plans/keyboards.md`). The number is provisional.

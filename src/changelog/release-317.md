@@ -1,7 +1,7 @@
 ---
-release: 999
+release: 317
 date: 2026-12-06
-order: 999
+order: 345
 title: "Service reaches every race and call"
 labels: [stats, compete, typing-test]
 ---
