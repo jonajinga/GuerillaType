@@ -6,9 +6,9 @@
    for the book's three most counted passages (engine/popular-passages.js,
    topPassages), without a cookie. With none counted 10 times or more,
    no answer, or an older service, the section stays hidden and nothing
-   is said. Otherwise each passage is one row: its first words, from the
-   book's own text (loaded as the reader loads it), how many times it
-   was counted, and a link that opens a test of that passage alone
+   is said. Otherwise each passage is one row: its first words, whole and
+   with no ellipsis, from the book's own text (loaded as the reader loads
+   it), how many times it was counted, in words ("Counted once"), and a link that opens a test of that passage alone
    (74.6 A). A passage the book no longer has is passed over. */
 
 import { topPassages, passageLabel, timesText, passageHref } from "../engine/popular-passages.js";

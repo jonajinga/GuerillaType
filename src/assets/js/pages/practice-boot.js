@@ -506,13 +506,18 @@ function paintBestEffect(r) {
     await lazy.loadDepotItems([id]);
     const art = lazy.depotItemArt(id);
     const head = resultsEl.querySelector(".results__head");
-    if (!art || art.kind !== "effect" || !head || head.querySelector(".results__fx")) return;
+    const card = resultsEl._card;
+    if (!art || art.kind !== "effect" || !head || !card || card.fx || head.querySelector(".results__fx")) return;
     const play = !r._fxPlayed && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     r._fxPlayed = true;
     const el = document.createElement("span");
     el.className = "results__fx";
     el.setAttribute("aria-hidden", "true");
     el.innerHTML = views.effectSvg(art, { width: 240, seed: "fx", play, withCss: true });
+    /* Kept on the card's data, so a card laid out again (util/results-
+       layout.js) puts this same node back and resumes it. */
+    el._fxAt = document.timeline.currentTime;
+    card.fx = el;
     head.appendChild(el);
   }).catch(() => {});
 }

@@ -49,11 +49,16 @@ dialog.pv::backdrop{background:rgba(0,0,0,.8)}
 .pv__inner{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--space-3);max-height:96vh;overflow:auto;padding:var(--space-4);background:var(--bg-0);border-radius:var(--radius);box-shadow:var(--shadow-2)}
 .pv__frame{display:flex;justify-content:center;max-width:100%}
 .pv__img{display:block;max-width:min(100%,40rem);max-height:72vh;width:auto;height:auto;object-fit:contain;border-radius:var(--radius-sm);background:var(--bg-1)}
-.pv__text{max-width:40rem;font-family:var(--font-sans);text-align:center}
-.pv__title{margin:0;font-size:var(--fs-400);font-weight:var(--fw-semibold);line-height:1.3}
+.pv__text{max-width:min(48rem,100%);font-family:var(--font-sans);text-align:center}
+/* One line of credit and the i button beside it; it wraps under 320 px, never cut. */
+.pv__line{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 var(--space-1)}
+.pv__info[hidden]{display:none}
+.pv__info{margin-block:-6px}
+.pv__rights{overflow-wrap:anywhere}
 .pv__status:empty{display:none}
-.pv__status,.pv__credit,.pv__license{margin:var(--space-1) 0 0;max-width:none;font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
-.pv__credit{color:var(--fg-1)}
+.pv__status,.pv__credit{margin:var(--space-1) 0 0;max-width:none;font-size:var(--fs-300);line-height:1.5;color:var(--fg-2);overflow-wrap:anywhere}
+.pv__credit{margin:0;color:var(--fg-1);font-size:var(--fs-200)}
+.pv__credit i{font-style:italic}
 .pv__close{position:absolute;top:var(--space-2);right:var(--space-2);display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--bg-1);color:var(--fg-0);cursor:pointer}
 .pv__close:hover{background:var(--bg-2)}
 .pv__close:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

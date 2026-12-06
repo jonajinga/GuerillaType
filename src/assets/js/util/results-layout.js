@@ -295,6 +295,20 @@ export function arrangeCard(card, layout, data) {
     if (slot && node) slot.append(node.isConnected && !card.contains(node) ? node.cloneNode(true) : node);
   }
 
+  /* The best effect the person wears (practice-boot.js, paintBestEffect)
+     is kept the same way: a later line (the rank, the crowd, a board's
+     answer) lays the card out again, and the effect must neither vanish
+     nor start over. Taken out and put back, a CSS animation starts at
+     its first frame, so each is set to the time the effect has run. */
+  const fx = data.fx;
+  if (fx && !fx.isConnected) {
+    head.append(fx);
+    if (fx._fxAt != null && fx.getAnimations) {
+      const ran = Math.max(0, document.timeline.currentTime - fx._fxAt);
+      for (const a of fx.getAnimations({ subtree: true })) { try { a.currentTime = ran; } catch { /* a still frame */ } }
+    }
+  }
+
   box.querySelectorAll("[data-part-made]").forEach((el) => el.remove());
   const want = [];
   let numbers = null;
