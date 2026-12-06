@@ -1,7 +1,7 @@
 ---
-release: 315
+release: 314
 date: 2026-12-06
-order: 343
+order: 342
 title: "Your keyboard's sound"
 labels: [typing-test, settings]
 ---
