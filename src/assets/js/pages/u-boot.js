@@ -250,7 +250,19 @@ async function paintQuarters(s, data, sh) {
       if (info) keyboard = { markup: K.keyboardMarkup(kid, "desk", { layout: "qwerty" }), name: info.name };
     } catch { keyboard = null; }
   }
-  const room = publicRoom(q, { keyboard, achievements: num(s.achievements, 0, 10000) ?? 0, pic: data.pic || "", handle: data.handle, w: Math.max(320, w), art, activity: sh.activity && s.activity && typeof s.activity === "object" ? s.activity : null, bests: sh.records && s.bests && typeof s.bests === "object" ? s.bests : null });
+  /* The pet in its bed or home (release 307, WQ9): its looks are ids of the
+     site's own lists, each made whole here again, and its drawing loads
+     here, with the room. */
+  let pet = null;
+  const pid = q.places && typeof q.places.pet === "string" ? q.places.pet : "";
+  if (pid) {
+    try {
+      const { petOfThing, petLook } = await import("../engine/quarters.js");
+      const a = petOfThing(pid), D = await import("../pets/draw.js");
+      if (a) { await D.loadPetArt(); const look = petLook(q.pet, a.id); const part = D.roomPet(a.id, look, new Date()); if (part) pet = { part, name: look.name, kind: a.name.replace(/^./, (c) => c.toLowerCase()), asleep: D.petAsleepNow(a.id) }; }
+    } catch { pet = null; }
+  }
+  const room = publicRoom(q, { keyboard, pet, achievements: num(s.achievements, 0, 10000) ?? 0, pic: data.pic || "", handle: data.handle, w: Math.max(320, w), art, activity: sh.activity && s.activity && typeof s.activity === "object" ? s.activity : null, bests: sh.records && s.bests && typeof s.bests === "object" ? s.bests : null });
   if (!room) return;
   $("u-quarters-art").innerHTML = room.svg;
   /* Outside first (release 234), with the door to press; Go inside and

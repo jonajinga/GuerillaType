@@ -181,6 +181,48 @@
       </div>
     </div>
   </dialog>
+  {#- Your pet (release 307, WQ9): its name from the site's list, its
+      coat, its bed or home, its cloth and its collar, each chosen from a
+      list and kept as you choose. Filled by pages/quarters-page.js
+      (paintPet). -#}
+  <dialog class="sheet dialog quarters-sheet qsheet qsheet--pet" id="quarters-pet" aria-labelledby="quarters-pet-title">
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head dialog__head">
+      <h2 class="sheet__title dialog__title" id="quarters-pet-title" tabindex="-1">Your pet</h2>
+      <button type="button" class="sheet__close dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="sheet__body">
+      <div class="qsheet__main">
+        <div class="qpet__pic qart" data-quarters-pet-pic role="img" aria-label="Your pet at home"></div>
+        <p class="qsheet__lead" data-quarters-pet-lead></p>
+        <div class="qpet__fields" data-quarters-pet-fields></div>
+        <div class="qsheet__foot" data-quarters-pet-foot></div>
+        <p class="qsheet__note" data-quarters-pet-note role="status"></p>
+      </div>
+    </div>
+  </dialog>
+  {#- The first pet, free, chosen when the Hut is built (the owner's answer 3
+      of December 5, 2026), then its name from the list. -#}
+  <dialog class="sheet dialog quarters-sheet qsheet qsheet--pet" id="quarters-first" aria-labelledby="quarters-first-title">
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head dialog__head">
+      <h2 class="sheet__title dialog__title" id="quarters-first-title" tabindex="-1">Choose your first pet</h2>
+      <button type="button" class="sheet__close dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="sheet__body">
+      <div class="qsheet__main" data-first-pick>
+        <p class="qsheet__lead">It is yours to keep, free. You can add others later.</p>
+        <div class="qgrid" data-quarters-first-grid></div>
+      </div>
+      <div class="qsheet__main" data-first-name hidden>
+        <div class="qpet__pic qart" data-quarters-first-pic aria-hidden="true"></div>
+        <h3 class="qframes__title" data-quarters-first-title tabindex="-1">Name your pet</h3>
+        <label class="qpet__field"><span class="qpet__label">Name</span><select class="qart-every__select qpet__select" data-quarters-first-name></select></label>
+        <div class="qsheet__foot"><button type="button" class="btn btn--primary" data-quarters-first-choose>Choose</button></div>
+        <p class="qsheet__note" data-quarters-first-note role="status"></p>
+      </div>
+    </div>
+  </dialog>
   <template id="quarters-marks"><span data-mark="coin">{{ depotArt.coin(16) | safe }}</span></template>
   {#- How quarters work is said here only (release 258, the quiet pass,
       plans/quiet.md): List view keeps no note of its own. -#}
@@ -189,7 +231,8 @@
     ["The steps", "The Tent is yours from your first run. Each step after it takes GuerillaCoin and practice together, as its scaffolding shows."],
     ["Never lost", "Days and hours count different days, not a streak, so a missed day never takes a step away. Coins are spent once, when you build."],
     ["Spots", "Hide spots, under the picture, takes away the dots over its places. Each place still opens when you press it."],
-    ["Things", "The Supply Depot sells things for each place: Standard 50 coins, Rare 150, Unique 400. Each place but Art holds one thing, and the desk's Keyboard holds a keyboard you own. The pet sleeps and never needs feeding."],
+    ["Things", "The Supply Depot sells things for each place: Standard 50 coins, Rare 150, Unique 400. Each place but Art holds one thing, and the desk's Keyboard holds a keyboard you own."],
+    ["Pets", "When you build the Hut, you choose a first pet, free: a dog, a cat, a tortoise, a gecko or a fish. More pets are in the Supply Depot, and three are earned. A pet takes a name from a list, and a bed or home, a cloth and a collar of your choice. It sleeps at night and wakes in the day, and never needs feeding."],
     ["Kinds", "Twelve more kinds, from a treehouse village to a castle keep, sold in the Supply Depot at 150 or 400 coins. Each step of the field quarters has styles of its own. The Airship and the Submarine are earned, never sold. Changing kind keeps every step and every thing in place."],
     ["The trophy shelf", "Your achievements stand on it, as many as your step holds: 1, 3, 4, 6 or 8."],
     ["The desk lamp", "It is lit on a day you typed, and dark on a day you did not."],

@@ -116,6 +116,9 @@ describe("the one import", () => {
     // A frame for the Art place (release 253): Standard, 50; the plain wood frame is everyone's, never sold.
     expect((await buyQ("q:frame-wood")).status).toBe(409);
     expect((await (await buyQ("q:frame-oak")).json<any>()).coins).toBe(150);
+    // Pets (release 307): a Rare pet is bought at 150 as a q: key; the owl, panther and pup are earned and never sold, the first pet is a choice and no key.
+    expect((await (await buyQ("q:animal-monkey")).json<any>()).coins).toBe(0);
+    for (const earned of ["q:animal-owl", "q:animal-panther", "q:animal-pup"]) expect((await buyQ(earned)).status).toBe(409);
     // Not started: nothing is sold.
     expect((await call("POST", "/trade/quarters", (await signIn()).h, { key: "q:kind-tree" })).status).toBe(409);
   });
