@@ -1,7 +1,7 @@
 ---
-release: 321
+release: 322
 date: 2026-12-06
-order: 349
+order: 350
 title: "Lights, all of them"
 labels: [typing-test, look-and-sound, accessibility]
 ---
