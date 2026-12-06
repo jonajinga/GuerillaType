@@ -287,7 +287,8 @@ async function openRow(page, handle) {
 const closeRow = async (page) => { await page.click("#lb-entry-close"); await page.waitForSelector("#lb-entry:not([open])", { state: "attached", timeout: 5000 }); };
 
 const resultsShown = (page) => page.evaluate(() => !document.getElementById("tt-results").hidden);
-const fmt1 = (n) => (Math.round(Number(n) * 10) / 10).toFixed(1);
+/* Accuracy as every card shows it: rounded down, to the tenth here. */
+const fmt1 = (n) => (Math.floor(Number(n) * 10 + 1e-6) / 10).toFixed(1);
 
 const errors = [];
 let handleA = null;

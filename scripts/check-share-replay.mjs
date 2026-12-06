@@ -1334,6 +1334,114 @@ console.log("\nL. a timed run replays only the words it reached");
   await ctxL.close();
 }
 
+// =============================================================== M
+console.log("\nM. one count: the card, the replay, the chart and the character line agree");
+/* The owner's report of December 6, 2026: a 60-second board run said 100%
+   on its card and 99% in its replay, the replay still read "Matches the
+   shared numbers", the chart marked two errors beside a character line of
+   nothing wrong, and the replay's speed was 83.76 beside the chart's 83.77.
+   A 60-second run with two wrong keys, each fixed, and its last key logged
+   three milliseconds past the bell (the log's gaps are each rounded, so
+   that is what a real log can read). The numbers it is judged by are the
+   account service's own function, analyseRun with the bell as its deadline
+   (engine/verify.js), not anything the replay computes. */
+{
+  const { analyseRun } = await import("../src/assets/js/engine/metrics.js");
+  const { speedFigure } = await import("../src/assets/js/util/speed-figure.js");
+  const WORDS = ("the of and to in is it you that he was for on are with as his they be at one have this from or had by hot "
+    + "but some what there we can out other were all your when up use word how said an each she which do their time if "
+    + "will way about many then them would write like so these her long make thing see him two has look more day could "
+    + "go come did my sound no most number who over know water than call first people may down side been now find").split(" ");
+  let text = "";
+  for (let i = 0; text.length < 640; i++) text += (text ? " " : "") + WORDS[(i * 7) % WORDS.length];
+  const FIXES = new Set([100, 300]);
+  const keys = [];
+  for (let i = 0; i < 433; i++) {
+    if (FIXES.has(i)) { keys.push(text[i] === "q" ? "z" : "q"); keys.push(String.fromCharCode(1)); }
+    keys.push(text[i]);
+  }
+  const gaps = keys.length - 1;
+  const BELL = 60000, LAST = BELL + 3;
+  const base = Math.floor(LAST / gaps), extra = LAST - base * gaps;
+  const entries = keys.map((k, i) => [k, i === 0 ? 0 : base + (i <= extra ? 1 : 0)]);
+  const sum = entries.reduce((a, e) => a + e[1], 0);
+  chk(sum === LAST, "M. the recorded run's last key falls three milliseconds past the bell", `${sum} ms`);
+
+  /* What the link carries, read back: the codec may keep the gaps to a
+     coarser step to fit, and the replay plays what the link holds. */
+  const frag = await codec.buildFragment({ keylog: entries, text, prefs: 0 });
+  const fp = new URLSearchParams(frag.fragment);
+  const held = await codec.unpackLog({ r: fp.get("r"), ru: fp.get("ru") });
+  if (!held) await bail("M. the link's log has to decode");
+  const logEnd = held.entries.reduce((a, e) => a + e[1], 0);
+  chk(logEnd >= BELL && logEnd <= BELL + 250,
+    "M. the log the link holds ends on or just past the bell", `${logEnd} ms`);
+
+  const truth = analyseRun(held.entries, text, { prefs: {}, ms: BELL, deadline: BELL, mode: "time" });
+  const wpm2 = Number(speedFigure(truth.wpm, 2));
+  const acc = Math.floor(truth.accuracy + 1e-6);
+  chk(truth.wrongKeys === 2 && acc === 99 && Math.round(truth.accuracy) === 100,
+    "M. with two wrong keys, an accuracy that rounds up to 100 and reads 99 rounded down",
+    `${truth.accuracy.toFixed(2)}%, ${truth.wrongKeys} wrong keys`);
+
+  const link = (w, a) => `${B}/r/?v=1&wpm=${w}&acc=${a}&dur=60&mode=time#${frag.fragment}`;
+  const replayOf = async (url) => {
+    const ctx = await mkContext();
+    const pg = await ctx.newPage();
+    await pg.goto(url, { waitUntil: "networkidle" });
+    await pg.waitForFunction(() => window.__ttReplay && window.__ttReplay.ready, null, { timeout: 15000 });
+    await pg.evaluate(() => { window.__ttReplay.seek(0); window.__ttReplay.play(16); });
+    await pg.waitForFunction(() => window.__ttReplay.state().finished, null, { timeout: 30000 });
+    const out = await pg.evaluate(() => ({
+      s: window.__ttReplay.state(),
+      verdict: ((document.querySelector("[data-replay-verdict]") || {}).textContent || "").trim(),
+      live: Object.fromEntries([...document.querySelectorAll("[data-replay-live] [data-live]")].map((e) => [e.dataset.live, e.textContent])),
+      chart: ((document.querySelector("#tt-run-detail .visually-hidden") || {}).textContent || ""),
+      fixed: Number(((document.querySelector('#tt-run-detail [data-chars="fixed"]') || {}).textContent) || NaN),
+      stats: [...document.querySelectorAll("#tt-run-detail [data-chars]:not([data-chars=\"fixed\"])")].map((e) => Number(e.textContent)),
+    }));
+    await ctx.close();
+    return out;
+  };
+
+  const same = await replayOf(link(String(wpm2), String(acc)));
+  chk(same.s.wpmShown === wpm2 && same.s.accuracyShown === acc,
+    "M. the replay reads the run's speed to two places and its accuracy as the card does",
+    `replay ${same.s.wpmShown} wpm ${same.s.accuracyShown}% vs ${wpm2} wpm ${acc}%`);
+  chk(same.live.wpm === speedFigure(truth.wpm, 2) && same.live.acc === String(acc),
+    "M. and so does its own readout", JSON.stringify(same.live));
+  chk(same.s.verdict === "match" && /Matches the shared numbers/.test(same.verdict),
+    "M. so it says it matches", same.verdict);
+  const chartWpm = (/finished at ([\d.,]+) wpm/.exec(same.chart) || [])[1];
+  chk(Number(chartWpm) === wpm2, "M. the chart ends on the same speed, to the hundredth", `${chartWpm} vs ${wpm2}`);
+  chk(same.fixed === 2 && same.stats.join() === [truth.chars.correct, truth.chars.incorrect, truth.chars.extra, truth.chars.missed].join(),
+    "M. the character line counts the two wrong keys that were fixed, beside the four it always had",
+    `fixed ${same.fixed}, counts ${same.stats.join("/")}`);
+  chk(same.fixed + same.stats[1] + same.stats[2] + same.stats[3] === truth.wrongKeys,
+    "M. so the line accounts for every wrong key the accuracy counts",
+    `${same.fixed} fixed + ${same.stats.slice(1).join(" + ")} vs ${truth.wrongKeys} wrong keys`);
+
+  /* Not within a point: a card that reads 100% over a replay that reads
+     99%, or a speed a hundredth off, is not the same run. */
+  for (const [name, w, a] of [
+    ["a point of accuracy", String(wpm2), String(acc + 1)],
+    ["a hundredth of speed", String(Math.round((wpm2 + 0.01) * 100) / 100), String(acc)],
+    ["a whole wpm", String(wpm2 + 1), String(acc)],
+  ]) {
+    const r = await replayOf(link(w, a));
+    chk(r.s.verdict === "differ" && /Replay differs/.test(r.verdict),
+      `M. a link ${name} away is no match`, `${r.s.verdict}: ${r.verdict}`);
+  }
+
+  /* A link made before the speed carried decimals holds a whole number,
+     and is read in those terms; it says so, and does not claim a match. */
+  if (wpm2 !== Math.round(wpm2)) {
+    const r = await replayOf(link(String(Math.round(wpm2)), String(Math.round(truth.accuracy))));
+    chk(r.s.verdict === "old" && /counted the old way/.test(r.verdict) && !/✓|Matches/.test(r.verdict),
+      "M. a whole-number link of the old kind says its numbers were counted the old way", `${r.s.verdict}: ${r.verdict}`);
+  }
+}
+
 // ---------------------------------------------------------------- done
 chk(pageErrors.length === 0, "the practice page threw nothing either", pageErrors.join(" | "));
 await browser.close();
