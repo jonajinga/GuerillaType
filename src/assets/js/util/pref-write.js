@@ -46,12 +46,39 @@ export function writePreference(key, value, { quiet = false } = {}) {
 
 const PRIVATE_KEYS = new Set(["backgroundUrl"]);
 
+/* The Depot's cursors are items whose ids begin "cursor-"
+   (engine/depot-catalog.js), worn from preferences.outfit. */
+export const isDepotCursor = (id) => typeof id === "string" && id.startsWith("cursor-");
+/* The cursor chosen, in either place: the Depot cursor worn, else the
+   shape in Settings. */
+export function cursorChoice(profile) {
+  const p = profile || getActive() || {};
+  const o = p.preferences && Array.isArray(p.preferences.outfit) ? p.preferences.outfit : [];
+  return o.find(isDepotCursor) || (p.settings && p.settings.caret) || "line";
+}
+
 /* One of the settings kept in profile.settings rather than in the
    preferences: the word list ("language"), the keyboard layout
    ("layout"), the cursor's shape ("caret"), smooth cursor motion
    ("smoothCaret"), and the mode bar's punctuation and numbers. */
 export function writeSetting(key, value) {
-  const saved = updateActive((p) => { p.settings = p.settings || {}; p.settings[key] = value; return p; });
+  let freed = false;
+  const saved = updateActive((p) => {
+    p.settings = p.settings || {};
+    p.settings[key] = value;
+    /* One cursor choice (the owner, December 5, 2026): a Depot cursor is a
+       cursor style like the rest, so choosing a shape takes the worn one
+       off. The outfit's other pieces stay. */
+    if (key === "caret") {
+      const o = p.preferences && p.preferences.outfit;
+      if (Array.isArray(o) && o.some(isDepotCursor)) {
+        p.preferences = { ...p.preferences, outfit: o.filter((id) => !isDepotCursor(id)) };
+        freed = true;
+      }
+    }
+    return p;
+  });
+  if (freed && saved) { try { window.dispatchEvent(new CustomEvent("gt:outfit")); } catch { /* no window */ } }
   if (key === "layout") Analytics.layoutChanged({ layout: value });
   else if (key === "caret") Analytics.caretStyleChanged({ caret: value });
   else Analytics.prefToggled({ key, value });

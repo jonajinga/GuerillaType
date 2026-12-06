@@ -615,7 +615,7 @@
    paintBestEffect): at the head's right side, behind its words, taking
    no room. */
 .results__head{position:relative;isolation:isolate}
-.results__fx{position:absolute;z-index:-1;inset-block-start:-1rem;inset-inline-end:0;width:min(240px,45%);pointer-events:none;line-height:0;--ink-c:var(--fg-0);--paper-c:var(--bg-0)}
+.results__fx{will-change:transform;position:absolute;z-index:-1;inset-block-start:-1rem;inset-inline-end:0;width:min(240px,45%);pointer-events:none;line-height:0;--ink-c:var(--fg-0);--paper-c:var(--bg-0)}
 .results__fx svg{width:100%;height:auto;overflow:visible}
 
 /* Letter practice's block (release 201; the owner's approval of 28

@@ -9,6 +9,8 @@
 
 import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings, setFailRulesFor, runningProfileId } from "../profiles.js";
 import { listWordLists } from "../engine/own-lists.js";
+import { ownedIds, itemById } from "../engine/depot.js";
+import { toggleItem, OUTFIT_EVENT } from "../social/my-outfit.js";
 import { quotaUsed, clearAllAppData } from "../storage.js";
 import { $, toast, htmlEscape } from "../util/dom.js";
 import { confirmModal, promptModal } from "../util/modal.js";
@@ -30,7 +32,7 @@ import { mountReadingSettings } from "./settings-reading.js";
 import { mountGoalSettings } from "./settings-goal.js";
 import { mountTextLayoutSettings } from "./settings-text-layout.js";
 import { mountCardSettings } from "./settings-card.js";
-import { writePreference, writeLiveSpeed, applyPreference, writeSetting, writeStopOnError, writeAutoAdvance } from "../util/pref-write.js";
+import { writePreference, writeLiveSpeed, applyPreference, writeSetting, cursorChoice, isDepotCursor, writeStopOnError, writeAutoAdvance } from "../util/pref-write.js";
 import { mountKeyboardSettings } from "./settings-keyboard.js";
 import { mountSpeechSettings } from "./settings-speech.js";
 import { mountLettersSettings } from "./settings-letters.js";
@@ -245,6 +247,30 @@ export async function mountSettings({ signal } = {}) {
     for (const l of lists) { const o = document.createElement("option"); o.value = l.id; o.textContent = l.name; g.appendChild(o); }
     setLang.appendChild(g);
   }
+  /* One cursor choice (the owner, December 5, 2026): the cursors you own
+     from the Supply Depot are options of Cursor style, in a group at the
+     end. The worn one shows as chosen here and in the Depot; choosing a
+     shape takes it off (util/pref-write.js writeSetting). */
+  function depotCursorGroup(p) {
+    if (!setCaret) return;
+    let g = setCaret.querySelector("optgroup[data-depot]");
+    if (g) g.remove();
+    let ids = [];
+    try { ids = ownedIds(p).filter(isDepotCursor); } catch { ids = []; }
+    if (!ids.length) return;
+    g = document.createElement("optgroup");
+    g.label = "From the Supply Depot";
+    g.dataset.depot = "";
+    for (const id of ids) {
+      const it = itemById(id);
+      if (!it) continue;
+      const o = document.createElement("option");
+      o.value = id;
+      o.textContent = it.name;
+      g.appendChild(o);
+    }
+    if (g.children.length) setCaret.appendChild(g);
+  }
   function syncSettings() {
     const p = getActive();
     ownListGroup();
@@ -257,7 +283,7 @@ export async function mountSettings({ signal } = {}) {
       if (setLang.value !== p.settings.language) setLang.value = "en-1k";
     }
     if (setLayout) setLayout.value = p.settings.layout;
-    if (setCaret) setCaret.value = p.settings.caret || "line";
+    if (setCaret) { depotCursorGroup(p); setCaret.value = cursorChoice(p); }
     /* The same choice as Stop on error, Letter (profiles.js testConfig). */
     if (setFreedom) setFreedom.checked = testConfig(p).stopOnError !== "letter";
     if (setLiveWpm) setLiveWpm.checked = liveSpeedOn(p);
@@ -272,7 +298,15 @@ export async function mountSettings({ signal } = {}) {
   }
   bindSetting(setLang, "language");
   bindSetting(setLayout, "layout");
-  bindSetting(setCaret, "caret");
+  if (setCaret) {
+    setCaret.addEventListener("change", () => {
+      if (isDepotCursor(setCaret.value)) {
+        if (cursorChoice(getActive()) !== setCaret.value) toggleItem(setCaret.value);
+      } else writeSetting("caret", setCaret.value);
+    });
+    /* The Depot, another tab or a synced device may change the worn cursor. */
+    for (const ev of [OUTFIT_EVENT, "gt:synced"]) window.addEventListener(ev, () => { if (setCaret.isConnected) syncSettings(); });
+  }
   /* Allow forward typing past errors: off is Stop on error, Letter. It
      writes that one preference, so the three controls that show it (this
      switch, "Stop cursor on error" and the Stop on error list), and Test

@@ -3212,6 +3212,8 @@ function warmWho() {
 window.addEventListener("gt:account", warmWho);
 window.addEventListener("gt:picture", warmWho);
 window.addEventListener("gt:outfit", warmWho);
+/* A Depot cursor put on or taken off elsewhere (Settings, the command line) shows at once. */
+window.addEventListener("gt:outfit", () => paintDepotCursor(stage, (getActive() || {}).preferences));
 /* What the run added to the purse, under the numbers: the coin line,
    and a supply drop's crate with its own coins (release 229), the coin
    line then holding only the rest. */
