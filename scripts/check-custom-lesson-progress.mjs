@@ -178,20 +178,19 @@ const card = await p.evaluate(() => {
   return { mastered: a.dataset.mastered || null, text: a.textContent.replace(/\s+/g, " ").trim() };
 });
 chk(card.mastered === "true", "the card is marked mastered", JSON.stringify(card));
-chk(/best \d+ wpm/.test(card.text), "…and shows the best run", JSON.stringify(card.text));
+chk(/best \d+\.\d\d wpm/.test(card.text), "…and shows the best run", JSON.stringify(card.text));
 
 await p.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
-/* Until the trend chart has drawn its panels, not a fixed 800 ms: on a
-   busy machine the chart came later and the check read an empty chart. */
-await p.waitForFunction(() => document.querySelectorAll("#lesson-trends-svg .chart__panel-title").length > 0, null, { timeout: 15000 }).catch(() => {});
-const trends = await p.evaluate(() => {
-  const svg = document.getElementById("lesson-trends-svg");
-  return [...svg.querySelectorAll(".chart__panel-title")].map((t) => t.textContent);
-});
+/* Since release 255 the lessons in Stats are a list, one row a lesson
+   (stats/viz-lesson-trends.js), its title the row's label. Until the list
+   has drawn its rows, not a fixed 800 ms: on a busy machine it came later
+   and the check read an empty list. */
+await p.waitForFunction(() => document.querySelectorAll("#lesson-trends-list .lesson-row .glist__label").length > 0, null, { timeout: 15000 }).catch(() => {});
+const trends = await p.evaluate(() => [...document.querySelectorAll("#lesson-trends-list .lesson-row .glist__label")].map((t) => t.firstChild.textContent.trim()));
 chk(trends.some((t) => t.startsWith("The Reclassified")),
-  "the stats panel is titled with the text, not with its internal id",
+  "the stats row is titled with the text, not with its internal id",
   JSON.stringify(trends));
-chk(!trends.some((t) => /custom:/.test(t)), "…and no panel leaks the raw id", JSON.stringify(trends));
+chk(!trends.some((t) => /custom:/.test(t)), "…and no row leaks the raw id", JSON.stringify(trends));
 
 console.log("\n## C. An UNPINNED text is not recorded — the anti-vacuity half");
 /* Without this, a build recording every custom session would pass every
