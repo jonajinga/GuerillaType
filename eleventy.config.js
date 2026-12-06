@@ -9,7 +9,7 @@ import { writeBookParts } from "./scripts/lib/book-parts.mjs";
 import { dialogueCollector, writeDialogue, dialogueWorkList } from "./scripts/lib/dialogue.mjs";
 import bookMetaData from "./src/_data/bookMeta.js";
 import { readingForm, smartQuotes } from "./src/assets/js/util/typeset.js";
-import { timeLine, scopedLine, typeTime, countWords, DEFAULT_WPM } from "./src/assets/js/util/time-text.js";
+import { timeLine, scopedLine, typeTime, readCell, typeCell, countWords, DEFAULT_WPM } from "./src/assets/js/util/time-text.js";
 /* The books held back until their text is clean (src/_data/bookDrafts.js).
    src/_data/books.js leaves them out of every page; the copy of src/data
    below leaves their files out of _site/data. */
@@ -304,7 +304,7 @@ const PAGE_BUNDLES = {
      picker for its sheet, and its own tiles. */
   picture: ["pages/apple.css", "pages/profile.css", "pages/background-picker.css", "pages/picture.css"],
   practice: ["pages/apple.css", "pages/live-aids.css", "pages/virtual-keyboard.css", "pages/pins.css", "pages/practice.css", "pages/reader.css", "pages/highlights.css"],
-  read: ["pages/apple.css", "pages/reader.css", "pages/highlights.css"],
+  read: ["pages/apple.css", "pages/reader.css", "pages/highlights.css", "pages/library-extras.css"],
   highlights: ["pages/apple.css", "pages/highlights.css"],
   /* The games share one shell and one stylesheet (notes/games-review.md). */
   game: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/game.css"],
@@ -1292,6 +1292,9 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("timeLine", (chars, words) => timeParts(timeLine({ chars: Number(chars) || 0, words: Number(words) || 0, wpm: DEFAULT_WPM, speed: SPEED_HTML })));
   eleventyConfig.addFilter("scopedTime", (label, chars, words) => scopedLine({ label, chars: Number(chars) || 0, words: Number(words) || 0, wpm: DEFAULT_WPM }));
   eleventyConfig.addFilter("typeTime", (chars) => typeTime(Number(chars) || 0, DEFAULT_WPM));
+  /* The cells of the book details' time table (partials/book-reader.njk). */
+  eleventyConfig.addFilter("readCell", (words) => readCell(Number(words) || 0));
+  eleventyConfig.addFilter("typeCell", (chars) => typeCell(Number(chars) || 0, DEFAULT_WPM));
   eleventyConfig.addFilter("countWords", (text) => countWords(Array.isArray(text) ? text.join(" ") : text));
   eleventyConfig.addGlobalData("timeDefaultWpm", DEFAULT_WPM);
   /* A sound a tongue twister drills, as its list names it (lib/rhyme-list.js). */
@@ -1353,8 +1356,10 @@ export default function (eleventyConfig) {
   /* Every picture a list's thumbnail can open larger
      (util/picture-viewer.js; src/covers-data.njk): by "book:<slug>",
      "story:<slug>" or "parable:<id>", [address, width, height, alt,
-     the picture's title, credit, license], the license as a number in
-     `licenses`, since most pictures share one. */
+     the picture's title, artist, year, rights], the rights, in plain
+     words, as a number in `licenses`, since the fables' pictures share
+     two. The viewer sets the title, artist and year as one line of
+     credit, and the rights behind its i button. */
   eleventyConfig.addFilter("coverViewData", (books, stories, parables) => {
     const images = [], at = new Map(), licenses = [], lic = new Map(), items = {};
     const add = (kind, list, idOf) => {
@@ -1364,7 +1369,7 @@ export default function (eleventyConfig) {
         if (!at.has(cv.key)) {
           if (!lic.has(cv.license)) { lic.set(cv.license, licenses.length); licenses.push(cv.license); }
           at.set(cv.key, images.length);
-          images.push([cv.avif, cv.width, cv.height, cv.alt, (cv.picture && cv.picture.title) || cv.work || "", cv.credit || "", lic.get(cv.license)]);
+          images.push([cv.avif, cv.width, cv.height, cv.alt, (cv.picture && cv.picture.title) || cv.work || "", (cv.picture && cv.picture.artist) || "", (cv.picture && cv.picture.year) || "", lic.get(cv.license)]);
         }
         items[`${kind}:${idOf(it)}`] = at.get(cv.key);
       }

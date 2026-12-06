@@ -45,6 +45,7 @@ import sharp from "sharp";
 import { loadCovers, coverOf, keyOf, noCoverReason } from "../lib/covers.js";
 import { SHOWN, DENSITY, COLS, PER_SHEET } from "../lib/cover-sheets.js";
 import { coverChoice } from "../src/assets/js/engine/backgrounds.js";
+import { standardEbooksRights } from "./lib/cover-rights.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = path.join(ROOT, "_site");
@@ -76,8 +77,11 @@ const undated = (r) => !r.picture.year && !/\b\d{3,4}s?\b/.test(r.credit);
 const missing = records.filter(([, r]) => need.some((k) => !String(r[k] || "").trim()) || !r.picture || !r.picture.artist || (!r.picture.year && !undated(r)) || !Number.isInteger(r.v));
 chk(records.length > 0 && missing.length === 0, `${records.length} records each name source, file, artist, date (${records.filter(([, r]) => undated(r)).length} whose colophon gives none), license and alt`, missing.map(([k]) => k).slice(0, 10).join(" "));
 const se = records.filter(([, r]) => isSE(r));
-chk(se.every(([k, r]) => r.repository === `https://github.com/standardebooks/${k}` && /^[0-9a-f]{40}$/.test(r.commit) && /CC0/.test(r.license) && r.file.startsWith(`https://github.com/standardebooks/${k}/blob/${r.commit}/`)),
-  `${se.length} Standard Ebooks covers name their repository, commit, file on GitHub and CC0 basis`);
+chk(se.every(([k, r]) => r.repository === `https://github.com/standardebooks/${k}` && /^[0-9a-f]{40}$/.test(r.commit) && r.file.startsWith(`https://github.com/standardebooks/${k}/blob/${r.commit}/`)),
+  `${se.length} Standard Ebooks covers name their repository, commit and file on GitHub`);
+chk(se.every(([, r]) => r.license === standardEbooksRights(r.picture)) && records.every(([, r]) => !/LICENSE\.md|Uncopyright|repository|CC0|\.md\b/.test(r.license) && /public domain/.test(r.license) && !/[\u2013\u2014\u2026]/.test(r.license)),
+  `${se.length} Standard Ebooks covers say, in plain words, whose picture they are adapted from and why it is free (lib/cover-rights.mjs), with no file of the repository named`);
+chk(records.every(([, r]) => !/\.{3}|\u2026/.test(r.license)), "no rights text has an ellipsis");
 const art = records.filter(([, r]) => !isSE(r));
 chk(art.every(([, r]) => r.source === "Project Gutenberg" && /^\d{4}$/.test(r.picture.year) && Number(r.picture.year) < 1931 && /public domain/.test(r.license)),
   `${art.length} Aesop pictures were published before 1931 and say why they are public domain`);

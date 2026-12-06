@@ -45,6 +45,7 @@
    Shift layer while Shift is held (viz/live-keyboard.js). */
 
 import { layoutRows, getLayout, ROW_CODES } from "../engine/layouts.js";
+import { REGISTRY } from "../engine/layout-registry.js";
 
 export const KB_SHAPES = ["staggered", "split", "matrix", "split-matrix", "alice", "steno", "steno-matrix"];
 export const KB_LABELS = ["lower", "upper", "blank", "shift"];
@@ -315,4 +316,24 @@ export function viewBoxFor(layoutId, look) {
   const W = Math.round(width * PITCH_X * 100) / 100;
   const H = (height - 1) * PITCH_Y + CELL_H + 24;
   return `0 0 ${W} ${H}`;
+}
+
+/* HOME ROW BUMPS (release 304). A hardware keyboard has a small ridge
+   on the keys where the index fingers rest, so a typist finds the home
+   row by touch. The drawing marks the same keys, by physical key, so
+   each layout's own letters carry it: F and J on QWERTY, U and H on
+   Dvorak, T and N on Colemak. A one-handed layout rests one hand in
+   the middle of the board (engine/layouts.js, oneHandFinger): the left
+   hand's index finger on J, the right hand's on G. The numpad's ridge is
+   on 5. These are the resting keys the hand guide uses, read from the
+   same registry (viz/hand-guide.js, homeKeys; check-onscreen-keyboard.mjs
+   holds the two together). Codes, except for the numpad, whose keys have
+   none and go by character. */
+const ONE_HAND = {};
+for (const e of REGISTRY) if (e.hand) ONE_HAND[e.id] = e.hand;
+export function homeBumps(layoutId) {
+  if (layoutId === "numpad") return ["5"];
+  if (ONE_HAND[layoutId] === "left") return ["KeyJ"];
+  if (ONE_HAND[layoutId] === "right") return ["KeyG"];
+  return ["KeyF", "KeyJ"];
 }
