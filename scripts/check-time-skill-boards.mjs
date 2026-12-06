@@ -296,9 +296,15 @@ if (B && built && API) {
     await p.click("#lb-filters-open");
     await p.waitForSelector("#lb-filters[open]", { timeout: 5000 }).catch(() => {});
     chk(JSON.stringify(await fields(p)) === '["lb-layout"]', "More filters shows the layout (the language is a row of chips above the board)", JSON.stringify(await fields(p)));
+    /* The language is on the page, under the sheet: close it first, as a
+       person would, and open it again for the layout. */
+    await p.keyboard.press("Escape");
+    await p.waitForSelector("#lb-filters:not([open])", { state: "attached", timeout: 5000 }).catch(() => {});
     asked.length = 0;
     await p.click('#lb-lang [data-lang="pl"]');
     await p.waitForFunction(() => document.getElementById("lb-heading").textContent === "Skill, Polish", null, { timeout: 5000 }).catch(() => {});
+    await p.click("#lb-filters-open");
+    await p.waitForSelector("#lb-filters[open]", { timeout: 5000 }).catch(() => {});
     await p.selectOption("#lb-layout", "dvorak");
     await p.waitForFunction(() => document.getElementById("lb-summary").textContent.startsWith("Dvorak"), null, { timeout: 5000 }).catch(() => {});
     const q = await state(p);

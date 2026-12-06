@@ -451,6 +451,7 @@ if (B && built && API) {
       const names = [...document.querySelectorAll(".lb__open")].every((o) => o.scrollWidth <= o.clientWidth + 1);
       return { rows, tabLines: tabTops.size, targets: Math.min(...targets), names, wide: document.documentElement.scrollWidth - innerWidth,
         acc: getComputedStyle(document.querySelector("#lb-table td.lb__acc")).display, when: getComputedStyle(document.querySelector("#lb-table td.lb__when")).display,
+        act: getComputedStyle(document.querySelector("#lb-table td.lb__act")).display, actHead: getComputedStyle(document.querySelector("#lb-table th.lb__act")).display,
         actWord: (() => { const w = document.querySelector("#lb-table .lb__act-word"); const r = w.getBoundingClientRect(); return r.width > 1 ? "shown" : "hidden"; })(),
         rk: (() => { const k = document.querySelector(".lb__rk"), cs = getComputedStyle(k), r = k.getBoundingClientRect(); return { display: cs.display, hidden: cs.position === "absolute" && r.width <= 1 && r.height <= 1, text: k.textContent }; })() };
     });
@@ -460,7 +461,8 @@ if (B && built && API) {
     /* The rank's name leaves only the eye (release 252): a screen reader
        still hears it, since the patch on the picture says nothing. */
     chk(width < 400 ? m.acc === "none" && m.rk.display !== "none" && m.rk.hidden && !!m.rk.text : m.acc !== "none" && m.rk.display !== "none" && !m.rk.hidden, width < 400 ? "below 400 px accuracy leaves the row, and the rank title is hidden from the eye only" : "above 400 px the row has them", JSON.stringify(m.rk));
-    chk(width < 640 ? m.when === "none" && m.actWord === "hidden" : m.when !== "none" && m.actWord === "shown", width < 640 ? "below 640 px When leaves the row, and an action is its icon, its words still its name" : "from 640 px the row has When and the action's words", JSON.stringify({ when: m.when, act: m.actWord }));
+    chk(width < 480 ? m.when === "none" && m.act === "none" && m.actHead === "none" : width < 640 ? m.when === "none" && m.act !== "none" && m.actWord === "hidden" : m.when !== "none" && m.act !== "none" && m.actWord === "shown",
+      width < 480 ? "below 480 px When and the action leave the row (its sheet holds Watch and Race), so the name keeps its line" : width < 640 ? "below 640 px When leaves the row, and an action is its icon, its words still its name" : "from 640 px the row has When and the action's words", JSON.stringify({ when: m.when, act: m.act, actWord: m.actWord }));
     await ctx.close();
   }
   {

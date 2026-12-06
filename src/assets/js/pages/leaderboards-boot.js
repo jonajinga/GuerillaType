@@ -726,7 +726,10 @@ function row(e, me, mine) {
   open.setAttribute("aria-haspopup", "dialog");
   const name = span("codename", String(e.handle || ""));
   const flag = flagNode(flagFor(e.handle));
-  if (flag) name.append(flag);
+  /* A space before the flag, in a text node of its own: a long name
+     breaks there, so the name itself is never split to keep the flag
+     beside it, and the name's own text stays the handle. */
+  if (flag) name.append(" ", flag);
   open.append(name);
   const r = rankByNo(rankFor(e.handle, e.rankNo));
   if (r) open.append(" ", span("lb__rk", r.name));
