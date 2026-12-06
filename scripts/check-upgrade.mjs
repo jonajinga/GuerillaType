@@ -334,8 +334,8 @@ if (begun) {
   }
   await page.waitForTimeout(1500);
 }
-const kept = begun && await page.evaluate(() => window.__upgradeMark === 1 && !!document.querySelector('[data-state="running"]')).catch(() => false);
-chk(kept, "B. a test begun on that first page view is not replaced when the new service worker takes over");
+const testKept = begun && await page.evaluate(() => window.__upgradeMark === 1 && !!document.querySelector('[data-state="running"]')).catch(() => false);
+chk(testKept, "B. a test begun on that first page view is not replaced when the new service worker takes over");
 /* pwa.js reloads the page once when the new service worker takes over
    (controllerchange), which is how a returning tab gets onto the new
    build. Wait for that handover before testing, or a check lands in the
