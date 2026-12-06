@@ -1,7 +1,7 @@
 ---
-release: 299
+release: 305
 date: 2026-12-06
-order: 327
+order: 333
 title: "Two Samuel Butlers"
 labels: [library]
 ---

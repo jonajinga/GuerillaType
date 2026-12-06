@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 299: Two Samuel Butlers (2026-12-06)
+## Release 305: Two Samuel Butlers (2026-12-06)
 
 - Two writers had one entry: the poet of Hudibras (1612 to 1680) and the novelist of Erewhon (1835 to 1902). The data now names them "Samuel Butler (1612)" and "Samuel Butler (1835)" (library.json and the four books' files, quotes.json by source, the Erewhon lesson passage, the Way of All Flesh ranked passage; quote-authors.js rebuilt), and lib/authors.js `authorKey` keeps a bracketed birth year as part of the name (any other bracket is still a gloss), so each has an entry, a slug (`samuel-butler-1612`, `samuel-butler-1835`), a note (src/_data/authorNotes.json) and a life line of his own.
 - The old address `/authors/?a=samuel-butler` becomes a choice between the two (`SPLIT_NAMES` in lib/authors.js, written into the authors' files by src/_data/authorIndex.js, drawn by `renderSplit` in pages/authors-boot.js).
