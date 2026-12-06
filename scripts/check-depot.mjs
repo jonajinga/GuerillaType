@@ -275,7 +275,7 @@ console.log("\n## C2. Selling back (release 196; the owner's answers B17 to B23)
   /* earned gear is never sold back (B18) */
   const legend = { ...P, skill: { peak: 40, kept: { n: 12, held: {} } } };
   chk(D.owns(legend, "effect-aurora") && D.sellable(legend, "effect-aurora", NOW).reason === "earned", "gear earned by a feat is never sold back");
-  /* The Aurora follows the kept rank (release 999): a level that was once high earns nothing alone, and the one-time backfill gives a profile that had reached Legend the rank, so it keeps the item. */
+  /* The Aurora follows the kept rank (release 316): a level that was once high earns nothing alone, and the one-time backfill gives a profile that had reached Legend the rank, so it keeps the item. */
   const lvl = { ...P, skill: { peak: 40, tracks: {}, days: {} } };
   chk(!D.owns({ ...P, skill: { peak: 40, kept: { n: 11, held: {} } } }, "effect-aurora") && !D.owns(lvl, "effect-aurora"), "the Aurora needs the Legend rank kept, not a high level alone");
   const KR = await import("../src/assets/js/engine/kept-rank.js");

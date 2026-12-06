@@ -371,7 +371,7 @@ export async function verifiedFor(env: Env, userId: string, handle: string) {
 
 /* A person's service points this week and all time, from the account
    service's own count (lb/service.ts), never the browser's. Only while
-   Show my service points is on (release 999). It never fails the
+   Show my service points is on (release 322). It never fails the
    answer: with no table yet or no count, nothing is added. */
 export async function publicService(env: Env, userId: string, nowMs: number): Promise<{ week: number; all: number } | undefined> {
   try {
@@ -415,7 +415,7 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
   /* Season honors (release 270, lb/honors.ts), only while Show my
      season honors is on, which the server reads itself. */
   const honors = await publicHonors(env, row.id);
-  /* Service points (release 999), only while Show my service points is on. */
+  /* Service points (release 322), only while Show my service points is on. */
   const service = summary.show?.service ? await publicService(env, row.id, nowMs) : undefined;
   return json({
     handle: row.handle,
