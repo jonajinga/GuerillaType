@@ -5230,6 +5230,8 @@ function renderBackLink() {
 function rememberBookName(slug, book) {
   if (!slug || !/^[a-z0-9-]+$/.test(slug) || !book || !book.title) return;
   try {
+    /* A visit stores nothing until the first save (storage.js). */
+    if (!localStorage.getItem("tt:profiles")) return;
     const KEY = "tt:book-first";
     const had = localStorage.getItem(KEY);
     const seen = JSON.parse(had || "[]") || [];

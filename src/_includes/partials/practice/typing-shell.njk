@@ -1349,6 +1349,9 @@
           var BF = "tt:book-first", key = (ch != null ? ch : 0) + "|" + page, seen = [];
           try { seen = JSON.parse(localStorage.getItem(BF) || "[]") || []; } catch (e4) {}
           var keep = function (b) {
+            /* A visit stores nothing until the first save (storage.js):
+               a browser with no saved profile keeps no list either. */
+            if (!localStorage.getItem("tt:profiles")) return;
             var ci = ch != null && b.chapters[ch] ? ch : 0, info = b.chapters[ci];
             if (!info || !b.title) return;
             var e = { s: slug, n: b.alone || b.title, t: b.title, a: b.author || "" };
