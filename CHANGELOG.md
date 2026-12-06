@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 999: One count for a run, its replay and its chart (2026-12-06)
+## Release 321: One count for a run, its replay and its chart (2026-12-06)
 
 The owner's report of December 6, 2026: a 60-second board run showed 100% on its card and 99% in its replay, the replay still read "Matches the shared numbers", the chart marked two errors beside a character line of 0 incorrect, 0 extra and 0 missed, and the replay's speed was 83.76 beside the chart's 83.77.
 
@@ -29,6 +29,12 @@ The owner's report of December 6, 2026: a 60-second board run showed 100% on its
 - The card's own accuracy: practice-boot.js roundRun rounded accuracy to the nearest tenth before the card, the link, lessons, goals and bests read it, so 96.97% (64 of 66) read 97.0 and shared as 97 over a replay of 96. It now rounds down (shownAccuracy, release 241); speed, raw and consistency keep the nearest tenth. Runs already stored are not rewritten. check-share-replay A pins it.
 - The end of a run typed out: typing-engine.js finish() ended a words or quote run at the moment it was called, after its last key was handled, so a busy device added milliseconds the keystroke log, the replay and the server cannot see. A run typed to its end (not timed, not stopped) now ends at its last key (the owner, December 6, 2026). check-engine-math 2b pins it.
 - Gates: check-share-replay (a 60-second run with two fixed keys: speed, accuracy and the character line agree between card, chart and replay, a one-point difference is not a match, an old link says so), check-leaderboards and check-stats-history follow the rounding and the fifth count.
+## Release 320: A test is never cut short by an update (2026-12-06)
+
+The owner, December 6, 2026: a test begun on the home page as it first loaded was replaced by a new one, usually once, on the first visit. pwa.js reloaded the page whenever a new service worker took over from an old one, and after every deploy that is the first page view, which already has this build (pages and scripts come from the network first). The number is given when it ships.
+
+- pwa.js reloads on `controllerchange` only when the page is of an older build than the worker's shell cache (`window.__cssVersion` against `gt-shell-<version>`), and while a test is going (`[data-state="running"]`) it waits until the page is hidden.
+- Gate: `upgrade` B, a test begun on the first page view after the deploy is still going after the handover.
 ## Release 319: Change board, plainer (2026-12-06)
 
 The no-chips rule of `check-apple` (rule C), met in the accounts build. Provisional number.

@@ -1,7 +1,7 @@
 ---
-release: 999
+release: 321
 date: 2026-12-06
-order: 999
+order: 349
 title: "One count for a run, its replay and its chart"
 labels: [typing-test, stats, compete]
 ---
