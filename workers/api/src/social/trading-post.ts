@@ -93,20 +93,20 @@ async function guarded<T>(f: () => Promise<T>): Promise<T> {
 
 const iso = (ms: number) => new Date(ms).toISOString();
 
-/* The quarters keys that may be held and traded: every "q:" key but a
-   step, a kind and a style (the tables' own rule, engine/quarters.js
-   sellPriceOfKey, is what the routes check; this is its shape in SQL). */
-const HELD_Q = `key LIKE 'q:%' AND key NOT LIKE 'q:step-%' AND key NOT LIKE 'q:kind-%' AND key NOT LIKE 'q:style-%'`;
 /* A thing or frame bought before they were held (or counted by the one
-   import) moves from trade_quarters to trade_holdings, once, in one
-   batch; running it again changes nothing. */
+   import) moves from trade_quarters to trade_holdings, once; running it
+   again changes nothing. Which keys move is the engine's own rule
+   (engine/quarters.js isSellableKey), so a step, a kind, a style and
+   anything earned always stay where they are. */
 async function promoteQuarters(env: Env, userId: string): Promise<void> {
   try {
-    await env.DB.batch([
-      env.DB.prepare(`INSERT OR IGNORE INTO trade_holdings (user_id, item, serial, got_at, how)
-        SELECT user_id, key, NULL, at, how FROM trade_quarters WHERE user_id = ?1 AND ${HELD_Q}`).bind(userId),
-      env.DB.prepare(`DELETE FROM trade_quarters WHERE user_id = ?1 AND ${HELD_Q}`).bind(userId),
-    ]);
+    const rows = await env.DB.prepare(`SELECT key, at, how FROM trade_quarters WHERE user_id = ? AND key LIKE 'q:%'`).bind(userId).all();
+    const move = (rows.results ?? []).filter((r: any) => isSellableKey(r.key));
+    if (!move.length) return;
+    await env.DB.batch(move.flatMap((r: any) => [
+      env.DB.prepare(`INSERT OR IGNORE INTO trade_holdings (user_id, item, serial, got_at, how) VALUES (?, ?, NULL, ?, ?)`).bind(userId, r.key, r.at, r.how),
+      env.DB.prepare(`DELETE FROM trade_quarters WHERE user_id = ? AND key = ?`).bind(userId, r.key),
+    ]));
   } catch (e) {
     if (!isMissingTable(e)) throw e;
   }
