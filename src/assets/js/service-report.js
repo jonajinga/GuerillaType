@@ -17,6 +17,7 @@
 
 import { pointsOf, addTo, totalsOf, milestoneLine } from "./engine/service.js";
 import { updateActive } from "./profiles.js";
+import { serviceText } from "./util/service-line.js";
 import { todayIso, localHourKey } from "./util/format.js";
 
 const hasApi = () => typeof document !== "undefined" && !!document.querySelector('meta[name="gt-api"]');
@@ -49,19 +50,22 @@ export function addTypedTime(p, activeMs, at = new Date()) {
    an account. `run` says it ends a run (a piece does not). `stats` says
    the page records no run of its own, so the time goes to Stats' totals
    too (addTypedTime), except timing no person could produce.
-   -> { b, line }: pointsOf's breakdown, and the card's milestone line
-   ("Service milestone: +20 coins") when this landed one, else null. */
+   -> { b, line, text }: pointsOf's breakdown, the card's milestone line
+   ("Service milestone: +20 coins") when this landed one, else null, and
+   the card's points line ("+120 service points, 1,840 this week",
+   util/service-line.js), null when nothing was counted. */
 export function reportService({ activeMs, acc, keys, suspect = false, even = false, run = true, stats = false, profileId } = {}) {
   const ms = Math.max(0, Math.round(Number(activeMs) || 0));
   const b = pointsOf({ activeMs: ms, acc, suspect, even });
-  if (!(ms > 0)) return { b, line: null };
-  let before = 0, after = 0;
+  if (!(ms > 0)) return { b, line: null, text: null };
+  let before = 0, after = 0, counted = false;
   try {
     updateActive((p) => {
       before = totalsOf(p).week.pts;
       addTo(p, b, { activeMs: ms, run });
       if (stats && b.why !== "timing") addTypedTime(p, ms);
       after = totalsOf(p).week.pts;
+      counted = true;
       return p;
     }, profileId ? { id: profileId } : {});
   } catch {}
@@ -71,7 +75,7 @@ export function reportService({ activeMs, acc, keys, suspect = false, even = fal
     const body = { ms, acc: Math.max(0, Math.min(100, Number(acc) || 0)), keys: Math.max(1, Math.round(Number(keys) || 0)), even: !!even, at: new Date().toISOString(), ...(run ? {} : { piece: true }) };
     import("./net/service-api.js").then((m) => m.postService(body)).catch(() => {});
   }
-  return { b, line: milestoneLine(before, after) };
+  return { b, line: milestoneLine(before, after), text: counted ? serviceText(b, after) : null };
 }
 
 /* Time typed to site totals (release 311) for a page with no run record

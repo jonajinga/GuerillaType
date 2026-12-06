@@ -53,6 +53,7 @@ import { rankByNo } from "../engine/rank.js";
 import { mountAddFriend, signedInHandle } from "../social/add-friend.js";
 import { wireOpens } from "../util/opens.js";
 import { icon } from "../util/icons.js";
+import { pointsText } from "../engine/service.js";
 
 const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
 const $ = (id) => document.getElementById(id);
@@ -183,6 +184,7 @@ function paint(data) {
   paintKeyboard(s, sh).catch(() => { $("u-keyboard-h").closest("section").hidden = true; });
   paintQuarters(s, data, sh).catch(() => { for (const id of ["u-trophies", "u-shelf"]) $(id).hidden = true; $("u-quarters-h").closest("section").hidden = true; });
   paintRating(data.rating);
+  paintService(data.service, sh);
   paintHonors(data.honors, data.honorsTotal).catch(() => { $("u-honors-part").hidden = true; });
   if (sh.ranks) paintRanks(data.ranks).catch(() => { $("u-ranks").closest("section").hidden = true; });
   if (sh.ranks) paintPlacesOver(data.placesOver).catch(() => { $("u-ranks-time").closest("section").hidden = true; });
@@ -323,6 +325,19 @@ function setQuartersView(fig, v) {
 
 /* The season's rating and tier (release 37): present only when the owner
    turned on Show my rating. The account service counts it. */
+/* Service points (release 999; engine/service.js): this week's and all
+   time's, as the account service counted them, with Show my service
+   points on. A service from before sends none, and the part stays
+   hidden. */
+function paintService(v, sh) {
+  const sec = $("u-service-h").closest("section");
+  const week = v && typeof v === "object" ? num(v.week, 0, 1e9) : null, all = v && typeof v === "object" ? num(v.all, 0, 1e10) : null;
+  if (!sh.service || week == null || all == null) { sec.hidden = true; return; }
+  $("u-service-week").textContent = pointsText(week);
+  $("u-service-all").textContent = pointsText(all);
+  sec.hidden = false;
+}
+
 function paintRating(r) {
   const sec = $("u-rating-part");
   const pts = r && typeof r === "object" ? num(r.points, 0.1, 1000) : null;

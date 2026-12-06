@@ -55,6 +55,8 @@
     <div class="pm-card__text">
       <p class="pm-card__name" data-pm-name>Signed out</p>
       <p class="pm-card__sub" data-pm-sub hidden></p>
+      {#- This week's service points (release 999; engine/service.js), a link to Stats' Service section, hidden until there are some. -#}
+      <p class="pm-card__sub pm-card__service" data-pm-service-row hidden><a href="/stats/#service" data-pm-service></a></p>
     </div>
     <p class="pm-card__coins"><span class="pm-coin" role="img" aria-label="GuerillaCoin">{{ depotArt.coin(20) | safe }}</span><span data-pm-coins>0</span></p>
   </div>

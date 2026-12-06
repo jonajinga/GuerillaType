@@ -25,6 +25,8 @@ import { ownShown } from "./engine/kept-rank.js";
 import { setCodename } from "./social/rank-tag.js";
 import { ledgerOf } from "./engine/depot.js";
 import { keptPurse } from "./social/trade-sync.js";
+import { totalsOf } from "./engine/service.js";
+import { weekLine } from "./util/service-line.js";
 
 export function paintCard(root = document) {
   const card = root.querySelector("[data-pm-card]");
@@ -64,6 +66,14 @@ export function paintCard(root = document) {
   } else name.textContent = "Signed out";
   sub.textContent = cur && cur.l >= 1 ? `Level ${cur.l.toLocaleString("en-US")}` : "";
   sub.hidden = !sub.textContent;
+  /* This week's service points, once there are any (release 999). */
+  const svc = card.querySelector("[data-pm-service]");
+  if (svc) {
+    let t = null;
+    try { t = p ? totalsOf(p) : null; } catch {}
+    svc.textContent = t && t.all.pts > 0 ? weekLine(t.week.pts) : "";
+    svc.closest("[data-pm-service-row]").hidden = !svc.textContent;
+  }
   let n = 0;
   try {
     const purse = keptPurse();

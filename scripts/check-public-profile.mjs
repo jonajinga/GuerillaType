@@ -325,8 +325,8 @@ const { localDayIso } = await mod("src/assets/js/util/format.js");
 
 /* ---- A0 ---- */
 console.log("\n## A0. Every part starts on (23 November 2026)");
-chk(Object.values(showOf({})).every((v) => v === true) && Object.keys(showOf({})).length === 9, "a profile that never chose shows every part", JSON.stringify(showOf({})));
-chk(JSON.stringify(showOf({ publicShow: { library: false } })) === JSON.stringify({ records: true, activity: true, library: false, achievements: true, favorites: true, curve: true, ranks: true, quarters: true, keyboard: true }), "a part the person turned off stays off, and the rest are on", JSON.stringify(showOf({ publicShow: { library: false } })));
+chk(Object.values(showOf({})).every((v) => v === true) && Object.keys(showOf({})).length === 10, "a profile that never chose shows every part", JSON.stringify(showOf({})));
+chk(JSON.stringify(showOf({ publicShow: { library: false } })) === JSON.stringify({ records: true, activity: true, library: false, achievements: true, favorites: true, curve: true, ranks: true, quarters: true, keyboard: true, service: true }), "a part the person turned off stays off, and the rest are on", JSON.stringify(showOf({ publicShow: { library: false } })));
 
 /* The profile this browser holds: known numbers, a name that must never
    be published, and things that must be left out (a quote best, a day
@@ -691,7 +691,7 @@ try {
   await page.waitForSelector("#account-public-parts:not([hidden])", { timeout: 10000 });
   await page.waitForFunction(() => document.querySelector('[data-pub-fav="layout"]').options.length > 1, null, { timeout: 10000 });
   const partsAt = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll("[data-pub-part]")].map((b) => [b.dataset.pubPart, b.checked])));
-  chk(JSON.stringify(partsAt) === '{"records":true,"curve":false,"ranks":false,"activity":true,"achievements":false,"favorites":false,"library":false,"quarters":true,"keyboard":true}', "the parts as this profile chose them before every part started on: best runs and activity on, the rest off; Show my quarters and Show my keyboard, which came later, start on", JSON.stringify(partsAt));
+  chk(JSON.stringify(partsAt) === '{"records":true,"curve":false,"ranks":false,"activity":true,"achievements":false,"favorites":false,"library":false,"quarters":true,"keyboard":true,"service":true}', "the parts as this profile chose them before every part started on: best runs and activity on, the rest off; Show my quarters, Show my keyboard and Show my service points, which came later, start on", JSON.stringify(partsAt));
   /* A part's switch is pressed by its row, which is its label. */
   const putNext = () => page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 15000 });
   await Promise.all([putNext(), page.click('label:has([data-pub-part="achievements"])')]);
@@ -731,7 +731,31 @@ try {
     trophiesShown: !document.getElementById("u-trophies").hidden,
     shelfShown: !document.getElementById("u-shelf").hidden,
   }));
-  chk(JSON.stringify(seen.parts) === '{"quarters":true,"keyboard":false,"records":true,"curve":false,"ranks":false,"activity":false,"achievements":true,"favorites":true,"library":false}', "a visitor sees exactly the parts chosen", JSON.stringify(seen.parts));
+  chk(JSON.stringify(seen.parts) === '{"quarters":true,"keyboard":false,"records":true,"service":false,"curve":false,"ranks":false,"activity":false,"achievements":true,"favorites":true,"library":false}', "a visitor sees exactly the parts chosen", JSON.stringify(seen.parts));
+  /* Service points (release 999): this week's and all time's, as the
+     account service counted them, shown only with Show my service
+     points on and a figure from the service. */
+  {
+    const withService = (service, on) => fn2.html.replace(/(<script type="application\/json" id="gt-u-data">)([\s\S]*?)(<\/script>)/, (m, a, b, c) => {
+      const d = JSON.parse(b);
+      if (service) d.service = service; else delete d.service;
+      d.summary = { ...d.summary, show: { ...(d.summary && d.summary.show), service: on } };
+      return a + JSON.stringify(d).replace(/</g, "\\u003c") + c;
+    });
+    const look = async (service, on) => {
+      const pg = await v2.newPage();
+      await pg.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: 200, headers: { "content-type": "text/html; charset=utf-8" }, body: withService(service, on) }));
+      await pg.goto(`${B}/u/${handle}`, { waitUntil: "load" });
+      await pg.waitForSelector("#u-card:not([hidden])", { timeout: 15000 }).catch(() => {});
+      const out = await pg.evaluate(() => ({ shown: !document.getElementById("u-service-h").closest("section").hidden, week: document.getElementById("u-service-week").textContent, all: document.getElementById("u-service-all").textContent, wide: document.documentElement.scrollWidth > innerWidth }));
+      await pg.close();
+      return out;
+    };
+    const onSvc = await look({ week: 1840, all: 52300 }, true);
+    chk(onSvc.shown && onSvc.week === "1,840 service points" && onSvc.all === "52,300 service points" && !onSvc.wide, "a visitor sees this week's and all time's service points with Show my service points on", JSON.stringify(onSvc));
+    chk(!(await look({ week: 1840, all: 52300 }, false)).shown, "and none with it off, whatever the service sent");
+    chk(!(await look(null, true)).shown, "and none from a service that sends none");
+  }
   /* Your quarters (plans/quarters.md, Q2b): the profile has run, so its
      tent is up; the first trophy of the shelf is the pin, and the
      library shelf stays hidden with Show my library off. */

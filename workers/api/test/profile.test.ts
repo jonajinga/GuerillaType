@@ -204,7 +204,7 @@ describe("public profile: the parts a person chooses (release 23)", () => {
       pinned: ["ten-k-chars", "not-earned"],
       fav: { book: "emma", layout: "dvorak", lang: "pl", mods: ["backward", "a b"], note: "hello" },
     });
-    expect(s.show).toEqual({ records: false, activity: true, library: true, achievements: true, favorites: true, curve: false, ranks: false, quarters: false, keyboard: false });
+    expect(s.show).toEqual({ records: false, activity: true, library: true, achievements: true, favorites: true, curve: false, ranks: false, quarters: false, keyboard: false, service: false });
     expect(s.bests).toEqual({});
     expect(s.library).toEqual([{ s: "emma", n: 12, r: true }, { s: "persuasion", n: 0 }]);
     expect(s.ach).toEqual(["first-session", "ten-k-chars"]);
@@ -376,5 +376,40 @@ describe("public profile: the pet (release 308, WQ9)", () => {
   });
   it("keeps an earned pet too, since it is counted from the profile and not bought", () => {
     expect(pet({ pet: "animal-owl" }, {})!.places).toEqual({ pet: "animal-owl" });
+  });
+});
+
+describe("public profile: your service points (release 999)", () => {
+  const rows = async (userId: string, week: string) => {
+    const at = new Date().toISOString();
+    await env.DB.batch([
+      env.DB.prepare("INSERT OR REPLACE INTO service_points (period, user_id, pts, ms, runs, at) VALUES (?, ?, 1840, 1900000, 12, ?)").bind(week, userId, at),
+      env.DB.prepare("INSERT OR REPLACE INTO service_points (period, user_id, pts, ms, runs, at) VALUES ('all', ?, 52300, 54000000, 400, ?)").bind(userId, at),
+    ]);
+  };
+  it("keeps the switch as a part, on unless the person turned it off", () => {
+    expect(cleanSummary({ show: { service: true } }).show!.service).toBe(true);
+    expect(cleanSummary({ show: { service: false } }).show!.service).toBe(false);
+    expect(cleanSummary({ show: {} }).show!.service).toBe(false);
+  });
+  it("adds this week's and all time's points, from the service's own count, only while Show my service points is on", async () => {
+    const { weekOf } = await import("../../../src/assets/js/engine/service.js");
+    const { ensureService } = await import("../src/lb/service.js");
+    const { u, h } = await signIn();
+    await ensureService(env);
+    await rows(u.id, weekOf(Date.now()));
+    const put = (service: boolean) => call("PUT", "/me/public", h, { profileId: PROFILE, summary: { streakDays: 1, show: { service } } });
+    expect((await put(true)).status).toBe(200);
+    const on = await (await call("GET", `/u/${u.handle}`, anonHeaders())).json<any>();
+    expect(on.service).toEqual({ week: 1840, all: 52300 });
+    // A figure the browser publishes is never read: only the service's own rows are.
+    expect((await put(false)).status).toBe(200);
+    const off = await (await call("GET", `/u/${u.handle}`, anonHeaders())).json<any>();
+    expect(off.service).toBeUndefined();
+    // Nothing counted yet reads as zero, not as missing.
+    const other = await signIn();
+    await call("PUT", "/me/public", other.h, { profileId: "11111111-2222-4333-8444-666666666666", summary: { streakDays: 1, show: { service: true } } });
+    const none = await (await call("GET", `/u/${other.u.handle}`, anonHeaders())).json<any>();
+    expect(none.service).toEqual({ week: 0, all: 0 });
   });
 });

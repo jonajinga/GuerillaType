@@ -13,6 +13,8 @@ import { ensureDefaults, optedOut, setOptOut } from "../social/defaults.js";
 import { THINGS, KINDS, STYLES, PLACES, OUTSIDE, KEYBOARD_PLACE, FLAG_PLACE, ART_PLACE, PET_PLACE, petOfThing, petLook } from "../../../../src/assets/js/engine/quarters.js";
 import { cleanArt } from "../../../../src/assets/js/engine/quarters-art.js";
 import { itemById } from "../../../../src/assets/js/engine/depot.js";
+import { ensureService } from "../lb/service.js";
+import { weekOf } from "../../../../src/assets/js/engine/service.js";
 import { loadPartnerKeyboards } from "../social/partner-keyboards.js";
 import type { Env } from "../env.js";
 
@@ -97,7 +99,7 @@ export interface Summary {
    frame of the list, and how often the art changes. */
 export interface PetLook { name: string; coat: string; home: string; cloth: string; collar: string }
 export interface QuartersArt { pieces: string[]; frame: string; every: string }
-export const SHOW_PARTS = ["records", "activity", "library", "achievements", "favorites", "curve", "ranks", "quarters", "keyboard"] as const;
+export const SHOW_PARTS = ["records", "activity", "library", "achievements", "favorites", "curve", "ranks", "quarters", "keyboard", "service"] as const;
 export const CURVE_MINUTES = ["1", "5", "10", "20", "30", "60"] as const;
 /* The most boards a profile lists its places on. */
 export const MAX_PLACES = 24;
@@ -367,7 +369,21 @@ export async function verifiedFor(env: Env, userId: string, handle: string) {
   return out;
 }
 
-/* GET /u/:handle -> { handle, since, updatedAt, summary, verified, badges, pic, ranks?, placesOver?, rating?, honors?, honorsTotal? }
+/* A person's service points this week and all time, from the account
+   service's own count (lb/service.ts), never the browser's. Only while
+   Show my service points is on (release 999). It never fails the
+   answer: with no table yet or no count, nothing is added. */
+export async function publicService(env: Env, userId: string, nowMs: number): Promise<{ week: number; all: number } | undefined> {
+  try {
+    await ensureService(env);
+    const week = weekOf(nowMs);
+    const { results } = await env.DB.prepare(`SELECT period, pts FROM service_points WHERE user_id = ? AND period IN (?, 'all')`).bind(userId, week).all<{ period: string; pts: number }>();
+    const by = new Map((results ?? []).map((r) => [r.period, r.pts]));
+    return { week: by.get(week) ?? 0, all: by.get("all") ?? 0 };
+  } catch { return undefined; }
+}
+
+/* GET /u/:handle -> { handle, since, updatedAt, summary, verified, badges, pic, ranks?, placesOver?, rating?, honors?, honorsTotal?, service? }
 
    Public, cached for a minute. 404 when the handle is unknown or its
    owner has not turned a public profile on: the two are deliberately
@@ -399,6 +415,8 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
   /* Season honors (release 270, lb/honors.ts), only while Show my
      season honors is on, which the server reads itself. */
   const honors = await publicHonors(env, row.id);
+  /* Service points (release 999), only while Show my service points is on. */
+  const service = summary.show?.service ? await publicService(env, row.id, nowMs) : undefined;
   return json({
     handle: row.handle,
     since: row.created_at.slice(0, 10),
@@ -411,5 +429,6 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
     ...(placesOver ? { placesOver } : {}),
     ...(rating ? { rating } : {}),
     ...(honors ? { honors: honors.list, honorsTotal: honors.total } : {}),
+    ...(service ? { service } : {}),
   }, request, env, { headers: cacheHeaders(false) });
 }

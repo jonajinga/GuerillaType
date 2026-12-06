@@ -529,6 +529,7 @@ export class GhostTest {
       if (this.engine) this.engine._svcDone = true;
       const got = reportService({ activeMs: act.ms, acc: res.accuracy, keys: res.chars, suspect: !!res.suspect, even: act.even, run: true, profileId: this.profileId || undefined });
       res._serviceLine = got.line;
+      res._serviceText = got.text;
       reportTime(act.ms, { suspect: !!res.suspect, even: act.even });
     } catch {}
     let rec = null;
@@ -638,6 +639,7 @@ export class GhostTest {
         <p class="ghost-where__legend"><span><span class="ghost-where__swatch" style="background:var(--fg-0)"></span>you were faster</span><span><span class="ghost-where__swatch" style="box-shadow:inset 0 0 0 1.5px var(--fg-1)"></span>${this.name ? `${esc(this.name)} was faster` : "they were faster"}</span></p>
       </div>
       <p class="ghost-run__note" data-ghost-saved${res._notSaved ? ' role="alert"' : ""}>${esc(savedLine)}</p>
+      ${res._serviceText ? `<p class="ghost-run__note" id="tt-service-points">${esc(res._serviceText)}</p>` : ""}
       ${res._serviceLine ? `<p class="ghost-run__note" id="tt-service">${esc(res._serviceLine)}</p>` : ""}
       <div class="ghost-run__actions">
         <button type="button" class="btn btn--primary" data-ghost-again>Type it again</button>

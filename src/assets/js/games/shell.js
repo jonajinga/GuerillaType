@@ -47,6 +47,7 @@ import { getActive, updateActive } from "../profiles.js";
 import { activeClock } from "../engine/active-time.js";
 import { FLAG_WPM } from "../engine/limits.js";
 import { reportService, reportTime, preloadTotals } from "../service-report.js";
+import { sentences } from "../util/service-line.js";
 import { todayIso } from "../util/format.js";
 import { setRunning, setPaused } from "../util/run-state.js";
 import { speedUnit, speedText, ruleText } from "../util/speed-unit.js";
@@ -678,8 +679,9 @@ export function runGame(game) {
     const bestText = isBest
       ? (before.score ? `Your last best was ${fmt(before.score)}.` : "Your first personal best in this mode.")
       : after.score ? `Your personal best: ${fmt(after.score)}.` : "";
-    /* A Service milestone's quiet line (engine/service.js, milestoneLine). */
-    el.endBest.textContent = [bestText, service.line ? `${service.line}.` : ""].filter(Boolean).join(" ");
+    /* The round's service points (util/service-line.js) and a Service
+       milestone's quiet line (engine/service.js, milestoneLine). */
+    el.endBest.textContent = [bestText, sentences(service.text, service.line)].filter(Boolean).join(" ");
     el.endNote.hidden = kept;
     el.endNote.textContent = kept ? "" : `This round is not kept: it had fewer than ${MIN_KEYS} right keys.`;
     if (earned.length) {

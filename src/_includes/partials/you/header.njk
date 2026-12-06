@@ -49,6 +49,10 @@
     {{ apple.tile("Average speed", '<span class="ap-tile__pair"><span data-you-speed>0</span> <span class="ap-tile__unit" data-you-speed-unit>wpm</span></span>', "", '<span data-you-speed-sub>Last 30 days</span>') }}
     {{ apple.tile("Streak", '<span class="ap-tile__pair"><span data-you-streak>0</span> <span class="ap-tile__unit" data-you-streak-unit>days</span></span>', "", "Days in a row") }}
   {% endcall %}
+  {#- Your service points (release 999; engine/service.js), one quiet
+      link to Stats' Service section: this week's and all time's. Its
+      room is held with the numbers (data-runs), so it moves nothing. -#}
+  <p class="you-head__service" data-you-service-row><a href="/stats/#service" data-you-service>Service points</a></p>
 </div>
 {#- Decided before the first paint (TODO.md, "The You head should not
     jump"): signed out, with no picture on this browser or only the

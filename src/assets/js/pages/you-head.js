@@ -34,6 +34,8 @@ import { nextRankText, paceLine } from "../engine/rank.js";
 import { ownShown } from "../engine/kept-rank.js";
 import { setCodename, rankTag } from "../social/rank-tag.js";
 import { speedText, speedUnit, speedValue, speedUnitOf, ruleText } from "../util/speed-unit.js";
+import { totalsOf } from "../engine/service.js";
+import { headLine } from "../util/service-line.js";
 import { daysBack, rangeEnd, speedDays, meanOf } from "../stats/kept-range.js";
 
 const ACCOUNTS = !!document.querySelector('meta[name="gt-api"]');
@@ -157,6 +159,9 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
       head.querySelector("[data-you-streak]").textContent = streak.toLocaleString();
       head.querySelector("[data-you-streak-unit]").textContent = streak === 1 ? "day" : "days";
     }
+    /* Your service points, this week and all time (util/service-line.js). */
+    const svc = head.querySelector("[data-you-service]");
+    if (svc) { const t = p ? totalsOf(p) : null; svc.textContent = t ? headLine(t.week.pts, t.all.pts) : "Service points"; }
     if (runs) head.setAttribute("data-runs", ""); else head.removeAttribute("data-runs");
     /* Remembered for the next first paint (partials/you/header.njk):
        "2" a head with its numbers, "1" a head, "0" none. */
